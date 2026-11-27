@@ -166,6 +166,48 @@ module's `FollowMe` as `follow_me`.
 **Checked** on the sample: every door gone through (`doors.gd`) leads to its
 map with the screen as it should be, the scenes given a minute to play.
 
+## Sheets animated, characters led, paths found (step 5)
+
+The sample's elevator animates its floor and doors from their sheets
+(`animate_from_charset`, 193 times with the routes' steps) and waits for
+them (`wait_charset_animation`); its guides lead the player
+(`get_character(20).set_follower(gp)`), find their way
+(`find_path(to: [18, 46])`, 39 times) and are waited for (`wait_event(20)`,
+31 times). Without these words nothing moves: the tower's tour stands
+still, the elevator shows no ride.
+
+**The engine's**, for any game:
+
+| Word | Does |
+|---|---|
+| `WgWalker.animate_sheet(cells, ticks, options)` | shows cells of its sheet in turn (`Vector2i(column, row)`), each `ticks` of RPG Maker's 60 a second, its own walking animation held meanwhile; options `repeat` (true: for ever; n: n times), `last_frame_delay` (the last cell held its ticks too), `reset_at_end` (back to the first cell, else the last stays); `is_sheet_animating()`, `stop_sheet_animation()` |
+| `WgWalker.wait_for_sheet` | true: it takes no step of its own, imposed or not, while an animation that ends runs (a route's `wait_charset_animation`) |
+| `Wildgrass.walkers.lead(leader, follower)`, `let_go(leader)` | `follower` takes a step each time `leader` does, toward the cell `leader` left, at its pace, as the reference's followers (its cases by the leader's facing); the player led too, whoever drives it |
+| `Wildgrass.events.walk_path(walker, target, options)` | a path from `walker` to `target` (a cell, or a walker), found over a few frames as the walkers' own, imposed as a route: a list's `WgEventWaitForMoves` waits for it, searching included; options `radius` (stops that many cells away at most), `running`; none found: `tries` more searches as it waits (`-1`: until found), else it stops; `stop_path(walker)` |
+| `WgEventWaitForMoves.character` | -2 (the default): every route; else that character's only (RPG Maker's `wait_character_move_completion`) |
+
+**Studio's**, in the Studio layer:
+
+| Studio | Words |
+|---|---|
+| a character's `animate_from_charset(lines, duration, reverse:, repeat:, last_frame_delay:, reset_at_end:)` | `animate_sheet()`: each line its 4 columns, `duration` RPG Maker frames shared out (`round(duration / cells)` ticks each), `reverse` the cells backwards; `repeat` true, false or a count; also a script's own word (this event's) and a route's step |
+| `wait_charset_animation(id)` | the list waits until that character's animation ends, unless it repeats for ever; in a route, the character waits for its own |
+| `cancel_charset_animation` | `stop_sheet_animation()` |
+| a character's `set_follower(other)`, `set_follower(nil)` | `lead(self, other)`, `let_go(self)`; `reset_follower` lets go of the one following (step 4 put the player's line back; an event's led one goes now too) |
+| a character's `find_path(to:, radius:, tries:, running:)` | `walk_path()`: `to` a cell `[x, y]` (from the map's origin) or a character; `tries: :infinity` searches until found |
+| `stop_path` | `stop_path()` |
+| `wait_character_move_completion(id)`, `wait_event(id)` | `WgEventWaitForMoves` for that character |
+
+**The translator**: these calls on a character (`gp`, `ge(n)`,
+`get_character(n)`) and as a script's own (this event's); a route's step
+calling them on the moving character; `find_path`'s keyword arguments as
+the Dictionary last, `:infinity` as `&"infinity"`.
+
+**Checked** on the sample: the tower's tour played from its door, the
+player and Malo where Studio's scene leaves them at each stop; the
+elevator's ride, its two sheets animated their count of times before the
+doors open; every door still.
+
 ## The Studio importer
 
 A script command (355 and its 655 lines), a script condition, a route's
@@ -223,6 +265,8 @@ function. The Studio importer writes scripts in their place.
    choice written by hand in the sample).
 4. Characters lifted and the view nudged: the look and shadow offsets,
    the view scrolled by pixels, the followers' line; their Studio words.
+5. Sheets animated, characters led, paths found; their Studio words.
+6. Emotions over characters: Studio's particles (`Particles.dat`).
 
 ## Tests
 
