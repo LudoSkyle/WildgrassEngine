@@ -114,9 +114,14 @@ func unlock() -> void:
 		turn(_before_lock)
 
 
+## A sheet animation ended on `column`: it shows it at rest from now.
+func _rest_on(column: int) -> void:
+	pattern = column
+
+
 func _animate() -> void:
 	super()
-	if page == null or pattern == 0 or is_moving or always_stepping or _sprite == null or _sprite.sprite_frames == null:
+	if page == null or pattern == 0 or is_sheet_animating() or is_moving or always_stepping or _sprite == null or _sprite.sprite_frames == null:
 		return
 	var walk := "walk_" + DIRECTION_NAMES[facing]
 	if _sprite.sprite_frames.has_animation(walk) and pattern < _sprite.sprite_frames.get_frame_count(walk):

@@ -32,6 +32,11 @@ var frequency := 3
 ## The route a command imposed, or null.
 var forced: WgMoveRoute
 var forced_index := 0
+## The path it walks (`Wildgrass.events.walk_path`), or null: before the
+## route imposed, as the reference's.
+var path: RefCounted
+## Its pace before a path walked running.
+var _pace_before_path := -1.0
 
 var _events: WeakRef
 var _wait_ticks := 0
@@ -88,7 +93,27 @@ func force(route: WgMoveRoute) -> void:
 
 ## True while it needs driving: a route imposed, or a page moving by itself.
 func is_needed() -> bool:
-	return forced != null or move_type != WgEventPage.MoveType.FIXED
+	return forced != null or path != null or move_type != WgEventPage.MoveType.FIXED
+
+
+## Walks `walking` (a path) from now; running: an event at RPG Maker's speed
+## 4, the player running.
+func walk_path(walking: RefCounted) -> void:
+	end_path()
+	path = walking
+	if walking.get(&"running") and not _is_player():
+		_pace_before_path = walker.pace
+		walker.pace = pace_of(4)
+
+
+## Its path ends: its pace back.
+func end_path() -> void:
+	if path == null:
+		return
+	path = null
+	if _pace_before_path >= 0.0:
+		walker.pace = _pace_before_path
+		_pace_before_path = -1.0
 
 
 ## Asked by the walkers service each time the walker is free to step.
@@ -105,6 +130,12 @@ func _tick() -> void:
 	_stop_ticks += 1
 	if _wait_ticks > 0:
 		_wait_ticks -= 1
+		return
+	# The reference's `wait_charset_animation`: after its waits, before all.
+	if walker.waits_for_sheet():
+		return
+	if path != null:
+		_walk_path()
 		return
 	if forced != null:
 		_custom(true)
@@ -357,6 +388,27 @@ func _special(command: WgMoveStep) -> void:
 				events.call(&"report_unsupported", "a route's call")
 			else:
 				events.call(&"run_step_script", walker, command.call)
+
+
+## The path's next step, once found; blocked, it stays to take, the path
+## searched again as it sees.
+func _walk_path() -> void:
+	if path.call(&"is_pending") or not path.call(&"watch"):
+		return
+	var direction: Vector2i = path.call(&"next_step")
+	if direction == Vector2i.ZERO:
+		return
+	if walker.step(direction, bool(path.get(&"running")) and _is_player()):
+		path.set(&"index", int(path.get(&"index")) + 1)
+		_stop_ticks = 0
+	else:
+		var events: Object = _events.get_ref()
+		if events != null:
+			events.call(&"bumped", walker, direction)
+
+
+func _is_player() -> bool:
+	return walker == _player()
 
 
 func _player() -> WgWalker:

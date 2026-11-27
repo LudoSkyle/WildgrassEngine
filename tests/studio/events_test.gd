@@ -179,6 +179,27 @@ func test_a_script_of_studio_s_words_is_written_in_gdscript_others_kept_raw() ->
 	assert_array(kept.map(func(built: WgEventCommand) -> bool: return built is WgEventRaw)).is_equal([true, true, true, true, true])
 
 
+func test_sheets_followers_and_paths_are_written_in_gdscript() -> void:
+	var cases := {
+		"get_character(20).find_path(to: [18, 46])\nwait_event(20)": "get_character(20).find_path({to = [18, 46]})\nwait_event(20)",
+		"find_path(to:[21, 27], tries: :infinity)": "find_path({to = [21, 27], tries = &\"infinity\"})",
+		"find_path(to: [gp.x - 1, gp.y])": "find_path({to = [gp.x - 1, gp.y]})",
+		"animate_from_charset([0,1,2,3],80,reverse:false,repeat:true)": "animate_from_charset([0, 1, 2, 3], 80, {reverse = false, repeat = true})",
+		"ge(4).animate_from_charset([0,1,2,3],45,repeat:gv[27],reset_at_end:true,last_frame_delay:true)": "ge(4).animate_from_charset([0, 1, 2, 3], 45, {repeat = gv(27), reset_at_end = true, last_frame_delay = true})",
+		"wait_charset_animation(5)": "wait_charset_animation(5)",
+		"get_character(20).set_follower(gp)": "get_character(20).set_follower(gp)",
+		"gp.set_follower(get_character(0))": "gp.set_follower(get_character(0))",
+		"gp.reset_follower\nget_character(3).stop_path": "gp.reset_follower()\nget_character(3).stop_path()",
+		"ge(2).cancel_charset_animation; ge(2).wait_charset_animation": "ge(2).cancel_charset_animation()\nge(2).wait_charset_animation()",
+		"detect_player(4, :right)": "detect_player(4, &\"right\")",
+		"$game_variables[27] = ($game_variables[103] - $game_variables[26]).abs": "set_gv(27, abs(gv(103) - gv(26)))",
+	}
+	for ruby: String in cases:
+		var made := _built(355, [ruby]) as WgEventScript
+		assert_object(made).override_failure_message(ruby).is_not_null()
+		assert_str(made.source).override_failure_message(ruby).is_equal(cases[ruby])
+
+
 func test_a_script_condition_is_written_as_a_gdscript_expression() -> void:
 	var cases := {
 		"trainer_spotted(4)": "trainer_spotted(4)",

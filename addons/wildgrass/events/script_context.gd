@@ -13,6 +13,9 @@ const DISSOLVE_SECONDS := 20.0 / 60.0
 
 ## The event running the script, or null (a common event; its map left).
 var this: WgEvent
+## The character whose route runs the script (a route's step), the player
+## too; null in a list.
+var moving: WgWalker
 ## Kept for the whole list: what a script leaves for the next to read.
 var memory: Dictionary = {}
 ## The player, null before a game starts.
@@ -208,6 +211,40 @@ func erase_forever(event: WgEvent = null) -> void:
 ## Runs common event `number` as soon as no list holds the player.
 func start_common(number: int) -> void:
 	_events().call(&"start_common", number)
+
+
+## The list waits, once this script ends, until the routes imposed have
+## ended, paths included: every one's (-2), or character `number`'s (as
+## `character()` names it). Nothing in a route's step.
+func wait_for_moves(number := -2) -> void:
+	var run := _run()
+	if run == null:
+		return
+	var events := _events()
+	if number == -2:
+		run.call(&"hold", func() -> bool: return bool(events.call(&"any_forced_route")))
+		return
+	var moved := character(number)
+	if moved != null:
+		run.call(&"hold", func() -> bool: return is_instance_valid(moved) and bool(events.call(&"is_forced", moved)))
+
+
+## The list waits, once this script ends, until character `number`'s sheet
+## animation ends, unless it repeats for ever; every character's with -2.
+## In a route's step, the character moving waits for its own instead.
+func wait_for_sheet(number := 0) -> void:
+	var run := _run()
+	if run == null:
+		if moving != null:
+			moving.wait_for_sheet = true
+		return
+	if number == -2:
+		var walkers: Object = _events().get(&"walkers")
+		run.call(&"hold", func() -> bool: return (walkers.call(&"all") as Array).any(func(walker: WgWalker) -> bool: return walker.is_sheet_animation_ending()))
+		return
+	var animated := character(number)
+	if animated != null:
+		run.call(&"hold", func() -> bool: return is_instance_valid(animated) and animated.is_sheet_animation_ending())
 
 
 ## Plays sound effect `sound_name`.

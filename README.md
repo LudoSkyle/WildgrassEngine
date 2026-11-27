@@ -165,6 +165,13 @@ await Wildgrass.walkers.walk(guard, [Vector2i.LEFT, Vector2i.UP])
 await Wildgrass.walkers.walk_to(guard, Vector2i(12, 7))
 ```
 
+A character leads another a step behind it
+(`Wildgrass.walkers.lead(guide, player)`, `let_go(guide)`), finds its way
+round what stands in it (`Wildgrass.events.walk_path(guide, Vector2i(18, 46))`,
+searched again when blocked; a `WgEventWaitForMoves` waits for it), and
+shows cells of its sheet in turn
+(`door.animate_sheet([Vector2i(0, 0), Vector2i(1, 0)], 4)`).
+
 **Story**: flags and values, and conditions written in the inspector
 (`bell_told, !bell_hung, badges >= 3, local:taken`). A `WgShowIf` child keeps
 its parent off a map unless its condition holds; `states` on `WgTalk` and

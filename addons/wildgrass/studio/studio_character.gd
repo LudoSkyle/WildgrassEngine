@@ -65,18 +65,117 @@ func moveto(to_x: int, to_y: int) -> void:
 	walker.place_at(_origin() + Vector2i(to_x, to_y), walker.level)
 
 
+## A keyword argument of Studio's, given as a String or a StringName key.
+static func _option(options: Dictionary, key: String, default: Variant) -> Variant:
+	return options.get(key, options.get(StringName(key), default))
+
+
+## The engine's character of `character` (one of these, or a walker), or null.
+static func _walker_of(character: Variant) -> WgWalker:
+	if character is WgWalker:
+		return character
+	if character is RefCounted and (character as RefCounted).get(&"walker") is WgWalker:
+		return (character as RefCounted).get(&"walker")
+	return null
+
+
 func _origin() -> Vector2i:
 	var events: Object = _events.get_ref()
 	return events.call(&"map_origin_of", walker) if events != null else Vector2i.ZERO
 
 
-## Studio lets go of the characters following this one: the player's line
-## is put back on its cell; no event leads a line.
+## Studio lets go of the characters following this one, down the line of
+## those led; the player's line is put back on its cell.
 func reset_follower() -> void:
 	var events: Object = _events.get_ref()
-	var followers: Object = events.get(&"followers") if events != null else null
+	if events == null:
+		return
+	var walkers: Object = events.get(&"walkers")
+	var leader := walker
+	var seen: Array[WgWalker] = []
+	while leader != null and leader not in seen:
+		seen.append(leader)
+		var next: WgWalker = walkers.call(&"led_by", leader)
+		walkers.call(&"let_go", leader)
+		leader = next
+	var followers: Object = events.get(&"followers")
 	if followers != null and walker == events.get(&"maps").get(&"traveller"):
 		followers.call(&"put_back")
+
+
+## Has `other` (a character, or null: none) follow this one, a step after
+## each of its own (`Wildgrass.walkers.lead`).
+func set_follower(other: Variant) -> void:
+	var events: Object = _events.get_ref()
+	if events == null:
+		return
+	var follower := _walker_of(other)
+	if follower == null:
+		reset_follower()
+		return
+	events.get(&"walkers").call(&"lead", walker, follower)
+
+
+## Studio's sheet animation: each line of `lines` (0 down, 1 left, 2 right,
+## 3 up) its four columns, the whole lasting `duration` of RPG Maker's 60
+## frames a second. Options: `reverse`, `repeat` (true, false or a count),
+## `last_frame_delay`, `reset_at_end`.
+func animate_from_charset(lines: Array, duration: int, options := {}) -> bool:
+	var cells: Array[Vector2i] = []
+	for line: Variant in lines:
+		for pattern in 4:
+			cells.append(Vector2i(pattern, int(line)))
+	if bool(_option(options, "reverse", false)):
+		cells.reverse()
+	if cells.is_empty():
+		return false
+	var repeat: Variant = _option(options, "repeat", false)
+	walker.animate_sheet(cells, roundi(float(duration) / cells.size()), {
+		"repeat": repeat if repeat is int or repeat is bool else repeat != null,
+		"last_frame_delay": bool(_option(options, "last_frame_delay", false)),
+		"reset_at_end": bool(_option(options, "reset_at_end", false)),
+	})
+	return true
+
+
+func cancel_charset_animation() -> void:
+	walker.stop_sheet_animation()
+
+
+## It takes no step of its own until its sheet animation ends.
+func wait_charset_animation() -> void:
+	walker.wait_for_sheet = true
+
+
+## Finds its way and walks it (`Wildgrass.events.walk_path`): `to` a cell
+## `[x, y]` of its map or a character; `radius`, `tries` (`&"infinity"`),
+## `running`.
+func find_path(options: Dictionary) -> void:
+	var events: Object = _events.get_ref()
+	if events == null:
+		return
+	var to: Variant = _option(options, "to", null)
+	var target: Variant = null
+	if _walker_of(to) != null:
+		target = _walker_of(to)
+	elif to is Array and (to as Array).size() >= 2:
+		target = _origin() + Vector2i(int(to[0]), int(to[1]))
+	if target == null:
+		events.call(&"report_unsupported", "find_path to %s" % str(to))
+		return
+	if _option(options, "type", null) != null:
+		events.call(&"report_unsupported", "find_path of type %s" % str(_option(options, "type", null)))
+	var walking := {}
+	for key: String in ["radius", "tries", "running"]:
+		if _option(options, key, null) != null:
+			walking[key] = _option(options, key, null)
+	events.call(&"walk_path", walker, target, walking)
+
+
+func stop_path() -> void:
+	var events: Object = _events.get_ref()
+	if events != null:
+		events.call(&"stop_path", walker)
 
 
 ## Nothing: the engine has no bike yet, the player never rides.

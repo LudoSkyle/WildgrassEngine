@@ -15,6 +15,7 @@ const _Clock := preload("res://addons/wildgrass/core/clock/clock.gd")
 const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 const _Mover := preload("res://addons/wildgrass/events/mover.gd")
 const _Scripts := preload("res://addons/wildgrass/events/scripts.gd")
+const _Path := preload("res://addons/wildgrass/events/path.gd")
 ## The local flag of an event erased for good.
 const DELETED := &"deleted"
 
@@ -75,6 +76,8 @@ var weather: Object
 var followers: Object
 ## A common event to run first as soon as no list holds the player.
 var _common_wanted := 0
+## Time not yet counted in the paths' ticks.
+var _path_time := 0.0
 
 
 func _init(paths: _Paths, logger: _Log, hooks: _Hooks, maps_service: _Maps, story_service: _Story, walkers_service: _Walkers, clock_service: _Clock) -> void:
@@ -103,6 +106,7 @@ func advance(delta: float) -> void:
 		for event in shown():
 			refresh(event)
 	_prune_movers()
+	_advance_paths(delta)
 	var current := events_of(maps.current)
 	for event in current:
 		_check_auto(event)
@@ -231,13 +235,67 @@ func force_route(walker: WgWalker, route: WgMoveRoute) -> void:
 	mover.force(route)
 
 
-## True while a walker follows a route a command imposed.
+## True while a walker follows a route a command imposed, or a path.
 func any_forced_route() -> bool:
 	_prune_movers()
 	for mover: _Mover in _movers.values():
-		if mover.forced != null:
+		if mover.forced != null or mover.path != null:
 			return true
 	return false
+
+
+## True while `walker` follows a route a command imposed, or a path.
+func is_forced(walker: WgWalker) -> bool:
+	_prune_movers()
+	var mover := _movers.get(walker) as _Mover
+	return mover != null and (mover.forced != null or mover.path != null)
+
+
+## Has `walker` find its way to `target` (a world cell, or a walker) and
+## walk it, before any route imposed on it, as the reference's path
+## requests (see `events/path.gd`): searched over a few frames, searched
+## again when its way is blocked, until it stands within `radius` cells of
+## `target`. `WgEventWaitForMoves` waits for it, searching included.
+## Options: `radius` (0), `running` (an event at RPG Maker's speed 4, the
+## player running), `tries` (searches when none is found, 5; -1 or
+## `&"infinity"`: until one is).
+func walk_path(walker: WgWalker, target: Variant, options := {}) -> void:
+	if walker == null or not (target is Vector2i or target is WgWalker):
+		return
+	var walking := _Path.new(walker, _hooks, options)
+	if target is WgWalker:
+		walking.to_walker(target)
+	else:
+		walking.to_cell(target)
+	var mover := _movers.get(walker) as _Mover
+	if mover == null:
+		mover = _Mover.new(self, walker)
+		_movers[walker] = mover
+	walkers.drive(walker, mover.drive)
+	mover.walk_path(walking)
+
+
+## `walker` stops following its path, if it has one.
+func stop_path(walker: WgWalker) -> void:
+	var mover := _movers.get(walker) as _Mover
+	if mover == null or mover.path == null:
+		return
+	mover.end_path()
+	route_ended(walker)
+
+
+## The paths' ticks, at RPG Maker's 60 a second: one ended stops.
+func _advance_paths(delta: float) -> void:
+	_path_time += delta
+	while _path_time >= _Mover.TICK * 0.999:
+		_path_time -= _Mover.TICK
+		for walker: WgWalker in _movers.keys():
+			var mover := _movers[walker]
+			if mover.path == null:
+				continue
+			mover.path.call(&"tick")
+			if mover.path.get(&"ended"):
+				stop_path(walker)
 
 
 ## True if `watcher` sees the player, as RPG Maker's trainers do: the
@@ -308,6 +366,7 @@ func run_step_script(walker: WgWalker, source: String) -> void:
 	var place := "%s %s, a route's step" % [maps.id_of(map) if map != null else &"", walker.name]
 	var made := scripts.make(source, false, place, self, null, walker as WgEvent, {})
 	if made != null:
+		made.moving = walker
 		made.call(&"run")
 
 
@@ -435,7 +494,7 @@ func game_value(which: int) -> int:
 func _set_moves(event: WgEvent) -> void:
 	var moved: WgWalker = event
 	var mover := _movers.get(moved) as _Mover
-	if event.page != null and event.page.move_type != WgEventPage.MoveType.FIXED:
+	if event.page != null and event.page.move_type != WgEventPage.MoveType.FIXED or mover != null and mover.path != null:
 		if mover == null:
 			mover = _Mover.new(self, event)
 			_movers[moved] = mover
@@ -521,6 +580,7 @@ func stop_all(_saved: Dictionary = {}) -> void:
 	_release_player()
 	for walker: Variant in _movers.keys():
 		if is_instance_valid(walker):
+			(_movers[walker] as _Mover).end_path()
 			walkers.undrive(walker)
 	_movers.clear()
 

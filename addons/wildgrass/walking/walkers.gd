@@ -57,6 +57,13 @@ var _scripts: Dictionary[WgWalker, Walk] = {}
 var _still: Dictionary[WgWalker, bool] = {}
 ## True while a path is searched: characters do not block it, they move.
 var _searching := false
+## Leader -> the walker it leads (`lead()`). Untyped: a freed walker stays
+## a key until pruned.
+var _led: Dictionary = {}
+## A walker led -> its leader, while its step waits for the one under way.
+var _late: Dictionary = {}
+## Leader -> the callables its signals call, to disconnect them.
+var _lead_calls: Dictionary = {}
 
 const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 const WALK_OPTIONS: Array[String] = ["face", "run", "skip_blocked"]
@@ -316,6 +323,8 @@ func drive_script(walker: WgWalker, delta: float) -> void:
 			_drivers.erase(walker)
 		return
 	var request := _scripts[walker]
+	if walker.waits_for_sheet():
+		return
 	while request.index < request.steps.size():
 		var direction := request.steps[request.index]
 		if walker.can_step(direction):
@@ -394,6 +403,105 @@ func _moves_from(walker: WgWalker, here: Vector3i) -> Array[Array]:
 			continue
 		moves.append([Vector3i(after.x, after.y, level), direction])
 	return moves
+
+
+## Has `follower` take a step each time `leader` does, as the reference's
+## followers: toward the cell `leader` left (by the way `leader` faces), the
+## same way for a diagonal step, at `leader`'s pace; put on `leader`'s cell
+## when `leader` is. Any walker, the player too, whoever drives it. One
+## leads one; a walker led may lead another. Null `follower`: `let_go()`.
+func lead(leader: WgWalker, follower: WgWalker) -> void:
+	if leader == null:
+		return
+	if follower == null or follower == leader:
+		let_go(leader)
+		return
+	for known: Variant in _led.keys():
+		if not is_instance_valid(known):
+			_led.erase(known)
+			_lead_calls.erase(known)
+	_led[leader] = follower
+	if not _lead_calls.has(leader):
+		var calls := [_on_leader_stepped.bind(leader), _on_leader_placed.bind(leader)]
+		_lead_calls[leader] = calls
+		leader.step_started.connect(calls[0])
+		leader.placed.connect(calls[1])
+
+
+## `leader` leads no one any more.
+func let_go(leader: WgWalker) -> void:
+	if leader == null or not _led.has(leader):
+		return
+	var follower: Variant = _led[leader]
+	_led.erase(leader)
+	if is_instance_valid(follower):
+		_late.erase(follower)
+	var calls: Array = _lead_calls.get(leader, [])
+	_lead_calls.erase(leader)
+	if is_instance_valid(leader) and not calls.is_empty():
+		leader.step_started.disconnect(calls[0])
+		leader.placed.disconnect(calls[1])
+
+
+## The walker `leader` leads, or null.
+func led_by(leader: WgWalker) -> WgWalker:
+	var follower: Variant = _led.get(leader)
+	return follower as WgWalker if is_instance_valid(follower) else null
+
+
+func _on_leader_stepped(_from: Vector2i, _to: Vector2i, leader: WgWalker) -> void:
+	var follower := led_by(leader)
+	if follower == null:
+		let_go(leader)
+		return
+	if follower.is_moving:
+		# Its step under way ends first: it follows then.
+		if not _late.has(follower):
+			follower.step_finished.connect(_on_late_follower.bind(follower), CONNECT_ONE_SHOT)
+		_late[follower] = leader
+		return
+	_follow(leader, follower)
+
+
+func _on_late_follower(_cell: Vector2i, follower: WgWalker) -> void:
+	var leader: Variant = _late.get(follower)
+	_late.erase(follower)
+	if is_instance_valid(leader) and led_by(leader as WgWalker) == follower and not follower.is_moving:
+		_follow(leader as WgWalker, follower)
+
+
+func _on_leader_placed(at: Vector2i, leader: WgWalker) -> void:
+	var follower := led_by(leader)
+	if follower != null:
+		follower.place_at(at, leader.level, leader.facing)
+
+
+## `follower`'s step after `leader`'s, as the reference's cases: by the way
+## `leader` faces, the axis apart first, then along it when two cells or
+## more apart, back when on the same line.
+func _follow(leader: WgWalker, follower: WgWalker) -> void:
+	var heading := leader.heading
+	var direction := Vector2i.ZERO
+	if heading.x != 0 and heading.y != 0:
+		direction = heading
+	else:
+		var apart := leader.destination - follower.cell
+		match leader.facing:
+			Vector2i.DOWN:
+				direction = Vector2i.LEFT if apart.x < 0 else Vector2i.RIGHT if apart.x > 0 else Vector2i.DOWN if apart.y > 1 else Vector2i.UP if apart.y == 0 else Vector2i.ZERO
+			Vector2i.LEFT:
+				direction = Vector2i.UP if apart.y < 0 else Vector2i.DOWN if apart.y > 0 else Vector2i.LEFT if apart.x < -1 else Vector2i.RIGHT if apart.x == 0 else Vector2i.ZERO
+			Vector2i.RIGHT:
+				direction = Vector2i.UP if apart.y < 0 else Vector2i.DOWN if apart.y > 0 else Vector2i.RIGHT if apart.x > 1 else Vector2i.LEFT if apart.x == 0 else Vector2i.ZERO
+			Vector2i.UP:
+				direction = Vector2i.LEFT if apart.x < 0 else Vector2i.RIGHT if apart.x > 0 else Vector2i.UP if apart.y < -1 else Vector2i.DOWN if apart.y == 0 else Vector2i.ZERO
+	if direction == Vector2i.ZERO:
+		return
+	var kept := follower.pace
+	if not leader.is_jumping and leader.step_pace > 0.0:
+		follower.pace = leader.step_pace
+	follower.step(direction)
+	follower.pace = kept
 
 
 ## Keeps `walker`'s controller from acting, while it talks say.

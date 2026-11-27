@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const Events := preload("res://tests/events/events_test.gd")
+const Moves := preload("res://tests/events/moves_test.gd")
 const T := preload("res://tests/support/tile_builder.gd")
 const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
@@ -387,6 +388,73 @@ func test_follow_me_turns_the_line_off_and_back_as_it_was() -> void:
 	_world.followers.enabled = false
 	await _script("follow_me.update()\nfollow_me.reset_position()\nfollow_me.smart_enable()")
 	assert_bool(_world.followers.enabled).is_true()
+
+
+func test_a_sheet_animated_as_studio_shares_its_duration_out() -> void:
+	var event := _event(Vector2i(2, 3), 4)
+	await _script("get_character(4).animate_from_charset([0, 1], 20, {reverse = true})", event)
+	# Eight cells, 20 frames: 3 ticks each, from the last backwards.
+	var sprite := event.get_node("Sprite") as AnimatedSprite2D
+	assert_array([sprite.animation, sprite.frame, event.facing]).is_equal([&"walk_left", 3, Vector2i.LEFT])
+	for _tick in 2:
+		event.advance(1.0 / 60.0)
+	assert_int(sprite.frame).is_equal(3)
+	event.advance(1.0 / 60.0)
+	assert_int(sprite.frame).is_equal(2)
+	await _script("animate_from_charset([2], 8, {repeat = 3, last_frame_delay = true, reset_at_end = true})", event)
+	assert_bool(event.is_sheet_animation_ending()).is_true()
+	assert_array([sprite.animation, sprite.frame]).is_equal([&"walk_right", 0])
+	await _script("ge(4).cancel_charset_animation()", event)
+	assert_bool(event.is_sheet_animating()).is_false()
+
+
+func test_waiting_for_a_character_by_studio_s_numbers() -> void:
+	var event := _event(Vector2i(2, 3), 4)
+	var run := _Run.new(_world.events)
+	run.setup([] as Array[WgEventCommand], event)
+	await run.run_script("wait_event(0)
+wait_event()
+wait_charset_animation(4)")
+	assert_int(run.holds.size()).is_equal(3)
+	assert_array(run.holds.map(func(until: Callable) -> bool: return until.call())).is_equal([false, false, false])
+	_world.events.force_route(_player, Moves.route([WgMoveStep.Kind.MOVE_LEFT]))
+	event.animate_sheet([Vector2i(0, 0), Vector2i(1, 0)] as Array[Vector2i], 5)
+	assert_array(run.holds.map(func(until: Callable) -> bool: return until.call())).is_equal([true, false, true])
+
+
+func test_paths_as_studio_asks_for_them() -> void:
+	var event := _event(Vector2i(2, 3), 4)
+	await _script("get_character(4).find_path({to = [7, 3], radius = 1, tries = &\"infinity\", running = true})", event)
+	var path: RefCounted = _world.events._movers[event].path
+	assert_array([path.target_cell, path.radius, path.tries, path.running]).is_equal([Vector2i(7, 3), 1, -1, true])
+	# From the map's origin, not the world's.
+	_world.maps.current.position = Vector2(32, 16)
+	await _script("get_character(4).find_path({to = [7, 3]})", event)
+	assert_that(_world.events._movers[event].path.target_cell).is_equal(Vector2i(9, 4))
+	_world.maps.current.position = Vector2.ZERO
+	await _script("find_path({to = gp})", event)
+	assert_object(_world.events._movers[event].path.target).is_same(_player)
+	await _script("stop_path()", event)
+	assert_bool(_world.events.is_forced(event)).is_false()
+	await _script("gp.find_path({to = [5, 1]})\ngp.stop_path()", event)
+	assert_bool(_world.events.is_forced(_player)).is_false()
+
+
+func test_a_character_set_to_follow_and_the_line_let_go() -> void:
+	var first := _event(Vector2i(2, 3), 4)
+	var second := _event(Vector2i(2, 4), 5)
+	await _script("get_character(4).set_follower(gp)\nge(5).set_follower(ge(4))", first)
+	assert_array([_world.walkers.led_by(first), _world.walkers.led_by(second)]).is_equal([_player, first])
+	await _script("ge(5).reset_follower()", first)
+	assert_array([_world.walkers.led_by(first), _world.walkers.led_by(second)]).is_equal([null, null])
+	await _script("get_character(4).set_follower(gp)\nget_character(4).set_follower(null)", first)
+	assert_object(_world.walkers.led_by(first)).is_null()
+
+
+func test_a_route_s_step_animates_and_waits_for_the_character_moving() -> void:
+	_world.events.run_step_script(_player, "animate_from_charset([3], 8)\nwait_charset_animation()")
+	assert_bool(_player.is_sheet_animating()).is_true()
+	assert_bool(_player.wait_for_sheet).is_true()
 
 
 func _shadow_of() -> Sprite2D:
