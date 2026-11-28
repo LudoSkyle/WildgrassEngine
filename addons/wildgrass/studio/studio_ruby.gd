@@ -24,7 +24,10 @@ const CHARACTER_MEMBERS: Array[String] = [
 const CHARACTER_WRITTEN: Array[String] = [
 	"direction", "offset_screen_x", "offset_screen_y", "offset_shadow_screen_x", "offset_shadow_screen_y", "shadow_disabled",
 ]
-const CHARACTER_METHODS: Array[String] = ["moveto", "reset_follower", "leave_cycling_state"]
+const CHARACTER_METHODS: Array[String] = [
+	"moveto", "reset_follower", "leave_cycling_state", "animate_from_charset", "cancel_charset_animation", "wait_charset_animation",
+	"set_follower", "find_path", "stop_path",
+]
 ## The map's view's (`gm`) and the followers' line's (`follow_me`), called.
 const MAP_METHODS: Array[String] = ["scroll_up", "scroll_down", "scroll_left", "scroll_right"]
 const FOLLOW_ME_METHODS: Array[String] = ["smart_disable", "smart_enable", "update", "reset_position"]
@@ -57,6 +60,7 @@ var method_of := Callable()
 var _tokens: Array[String] = []
 var _at := 0
 var _failed := false
+var _word_end := RegEx.create_from_string("^[A-Za-z0-9_]$")
 var _scanner := RegEx.create_from_string("[ \\t\\r]*(\\n|;|&&|\\|\\||==|!=|>=|<=|\\+=|-=|::|[A-Za-z_$@][\\w]*[?!]?|:[A-Za-z_]\\w*[?!]?|\\d+\\.\\d+|\\d+|'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"\\\\]|\\\\.)*\"|\\S)")
 
 
@@ -118,6 +122,12 @@ func _start(ruby: String) -> bool:
 			depth -= 1
 		# A line goes on inside brackets.
 		if token == "\n" and depth > 0:
+			continue
+		# `reverse:true`, a keyword argument, not a name then a symbol.
+		var start := found.get_start(1)
+		if token.length() > 1 and token.begins_with(":") and token != "::" and start > 0 and _word_end.search(ruby.substr(start - 1, 1)) != null:
+			_tokens.append(":")
+			_tokens.append(token.substr(1))
 			continue
 		_tokens.append(token)
 	if ruby.contains("#{"):
@@ -390,7 +400,8 @@ func _arguments(closing: String) -> Array[String]:
 	return listed
 
 
-## `.member` and `.method(…)` after a value: a character's, the texts'.
+## `.member` and `.method(…)` after a value: a character's, the texts';
+## a number's `.abs`.
 func _postfix(value: Array) -> Array:
 	while not _failed and _peek() == ".":
 		var member := _peek(1).trim_suffix("?")
@@ -406,6 +417,9 @@ func _postfix(value: Array) -> Array:
 			if _take("("):
 				listed = _arguments(")")
 			value = ["%s.%s(%s)" % [value[0], member, ", ".join(listed)], 8]
+		elif member == "abs" and _peek() != "(":
+			# Ruby's `(a - b).abs`: GDScript's `abs()`.
+			value = ["abs(%s)" % value[0], 8]
 		elif is_character and member in CHARACTER_MEMBERS or is_pokemon and member in POKEMON_MEMBERS:
 			value = ["%s.%s" % [value[0], member], 8]
 		else:

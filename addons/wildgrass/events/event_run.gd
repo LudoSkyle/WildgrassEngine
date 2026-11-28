@@ -20,6 +20,9 @@ var event: WgEvent
 var wait_left := 0.0
 ## Set while the run waits for something to end (a message, a walk).
 var waiting := false
+## What it waits for once its script ends (`hold()`): callables answering
+## true while it waits.
+var holds: Array[Callable] = []
 ## The list of a common event it called, running first.
 var child: RefCounted
 var depth := 0
@@ -75,6 +78,7 @@ func setup(commands: Array[WgEventCommand], by: WgEvent) -> void:
 		_map_id = maps.get(&"current_id")
 	wait_left = 0.0
 	waiting = false
+	holds.clear()
 	child = null
 	_branches.clear()
 	_answers.clear()
@@ -102,6 +106,10 @@ func advance(delta: float) -> void:
 			child = null
 		if waiting:
 			return
+		if not holds.is_empty():
+			holds = holds.filter(func(until: Callable) -> bool: return until.is_valid() and bool(until.call()))
+			if not holds.is_empty():
+				return
 		if wait_left > 0.0:
 			wait_left -= delta
 			return
@@ -244,6 +252,13 @@ func run_script(source: String) -> void:
 	var mine := _start_wait()
 	await made.call(&"run")
 	_end_wait(mine)
+
+
+## The list waits, from the end of the command running, while `until`
+## answers true: a script asking it to wait for a character, as the
+## reference's interpreter flags.
+func hold(until: Callable) -> void:
+	holds.append(until)
 
 
 ## True if `source`, a script's expression, is: false if it does not

@@ -40,6 +40,8 @@ const SOUND_ROLES: Dictionary[String, String] = {
 const SOUND_KINDS: Dictionary[String, String] = {
 	"soundEffects": "effect", "musicEffects": "jingle", "backgroundMusic": "music", "backgroundSound": "ambience",
 }
+## What Studio's paths cost through a cell of these system tags; others 10.
+const PATH_COSTS: Dictionary[String, int] = {"road": 2, "sand": 4, "swamp_border": 20, "deep_swamp": 30, "mach_bike": 1000, "grass": 20}
 ## The keys of the engine's words, and the Studio text line that says them.
 ## The others (a line with Studio's own variables, or none) are the game's.
 const LABELS: Dictionary[String, String] = {
@@ -124,6 +126,16 @@ func is_project() -> bool:
 	return FileAccess.file_exists(_paths.resolve(&"studio", "project.studio"))
 
 
+## The `path_cost` filter hook: what Studio's paths cost through a cell, by
+## its system tag (its tile data `system_tag`), as the reference weighs
+## them; others the engine's.
+func path_cost(cost: int, cell: Vector2i, walker: WgWalker) -> int:
+	if walker == null or walker.walkers == null:
+		return cost
+	var tag: Variant = walker.walkers.tiles.data(cell, &"system_tag")
+	return PATH_COSTS.get(str(tag), cost) if tag != null else cost
+
+
 ## Plugs the project into the engine: its configs as sources, its texts, its
 ## items, pockets, quests, species, types, moves, abilities, natures,
 ## Pokédexes, wild groups and zones, its words for events' scripts. Done
@@ -146,6 +158,7 @@ func install(engine_texts: _Texts, items: _Items, quests: _Quests, species: _Spe
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)
 	texts.language_of = engine_texts.reading_language
 	_hooks.add(&"text_tokens", &"wildgrass_studio", texts.tokens)
+	_hooks.add(&"path_cost", &"wildgrass_studio", path_cost)
 	items.add_source(_items.read, _items.ids)
 	quests.add_source(_quests.read_all)
 	species.add_source(_species.read_species, _species.species_ids)

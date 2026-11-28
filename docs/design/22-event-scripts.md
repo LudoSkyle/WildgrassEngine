@@ -2,8 +2,10 @@
 
 Status: in progress. Done: step 1 (scripts, script conditions, route
 steps' scripts, the engine's first words, the setting), step 2 (Studio's
-first words, the importer's translation, the project's translations).
-Next: each feature adds its words (step 3).
+first words, the importer's translation, the project's translations),
+step 3 (the party's words), step 4 (characters lifted, the view nudged),
+step 5 (sheets animated, characters led, paths found). Next: step 6,
+emotions.
 
 Events say most things with commands (feature 21). What commands cannot say,
 a script says: a few lines of GDScript an event runs, or a condition it
@@ -166,6 +168,52 @@ module's `FollowMe` as `follow_me`.
 **Checked** on the sample: every door gone through (`doors.gd`) leads to its
 map with the screen as it should be, the scenes given a minute to play.
 
+## Sheets animated, characters led, paths found (step 5)
+
+The sample's elevator animates its floor and doors from their sheets
+(`animate_from_charset`, 193 times with the routes' steps) and waits for
+them (`wait_charset_animation`); its guides lead the player
+(`get_character(20).set_follower(gp)`), find their way
+(`find_path(to: [18, 46])`, 39 times) and are waited for (`wait_event(20)`,
+31 times). Without these words nothing moves: the tower's tour stands
+still, the elevator shows no ride.
+
+**The engine's**, for any game:
+
+| Word | Does |
+|---|---|
+| `WgWalker.animate_sheet(cells, ticks, options)` | shows cells of its sheet in turn (`Vector2i(column, row)`, the rows in its sprite's order), each `ticks` of RPG Maker's 60 a second, the first at once, facing each cell's row, its own walking animation held meanwhile; options `repeat` (true: for ever; n: n times), `last_frame_delay` (when it repeats, the last cell held its ticks once more, as the reference's), `reset_at_end` (the first cell shown at the end; else the last stays, and an event shows its column at rest from then); `is_sheet_animating()`, `is_sheet_animation_ending()` (one that does not repeat for ever), `stop_sheet_animation()`; not saved |
+| `WgWalker.wait_for_sheet` | true: it takes no step of its own (its route, a walk, its controller) while an animation that ends runs, a route's waits counted first; false again once one ends (a route's `wait_charset_animation`) |
+| `Wildgrass.walkers.lead(leader, follower)`, `let_go(leader)`, `led_by(leader)` | `follower` takes a step each time `leader` starts one, as the reference's followers: by the way `leader` faces, the other axis first, then along it two cells or more apart, back when on its cell; the same way for a diagonal step; at `leader`'s pace; one still stepping follows once its step ends; put on `leader`'s cell when `leader` is (`WgWalker.placed`). The player led too, whoever drives it |
+| `Wildgrass.events.walk_path(walker, target, options)` | `events/path.gd`, the reference's path requests: a search over a few ticks (150 cells a tick), the cheapest cells first, a cell costing 10 or what the `path_cost(cost, cell, walker)` filter hook says, going on straight one less; the walker walks the way found before any route imposed on it; on its cell before each step, the way blocked within 9 steps, or the walker it goes to moved: searched again; it ends once the walker stands or steps within `radius` cells of `target` (a world cell, or a walker); none found: searched again a second later while `tries` (5; -1 or `&"infinity"`: always) last, else it ends; `running`: an event at RPG Maker's speed 4, the player running. `is_forced(walker)`, `stop_path(walker)` |
+| `WgEventWaitForMoves.character` | -2 (the default): every route and path; else that character's only (RPG Maker's `wait_character_move_completion`) |
+| a script's `wait_for_moves(number)`, `wait_for_sheet(number)` | the list waits, once the script ends, as the command does, or until that character's sheet animation ends; the run's `hold(until)`, as the reference's interpreter flags. A route's step: `moving`, the character whose route runs it; its `wait_for_sheet()` makes that character wait |
+
+**Studio's**, in the Studio layer:
+
+| Studio | Words |
+|---|---|
+| a character's `animate_from_charset(lines, duration, reverse:, repeat:, last_frame_delay:, reset_at_end:)` | `animate_sheet()`: each line its 4 columns, `duration` RPG Maker frames shared out (`round(duration / cells)` ticks each), `reverse` the cells backwards; `repeat` true, false or a count; also a script's own word (this event's, a route step's character) |
+| `wait_charset_animation(id)` | `wait_for_sheet()`: Studio's 0 the player, none this event; in a route's step, the character waits for its own |
+| `cancel_charset_animation` | `stop_sheet_animation()` |
+| a character's `set_follower(other)`, `set_follower(nil)` | `lead(self, other)`; nil: as `reset_follower`, which now lets go of the whole line led, then puts the player's line back (step 4) |
+| a character's `find_path(to:, radius:, tries:, running:)`, a script's own (this event's) | `walk_path()`: `to` a cell `[x, y]` (from the map's origin) or a character; `tries: :infinity` searches until found; a `type:` reported |
+| `stop_path` | `stop_path()` |
+| `wait_character_move_completion(id)`, `wait_event(id)` | `wait_for_moves()`, Studio's 0 the player, none this event |
+| the paths' costs | the `path_cost` hook by system tag, as the reference's: road 2, sand 4, grass 20, swamp border 20, deep swamp 30, Mach bike 1000, others 10 |
+
+**The translator**: these calls on a character (`gp`, `ge(n)`,
+`get_character(n)`) and as a script's own (this event's); a route's step
+calling them on the moving character; `find_path`'s keyword arguments as
+the Dictionary last, `:infinity` as `&"infinity"`; Ruby's `reverse:true`,
+a keyword argument without a space, read as one.
+
+**Checked** on the sample: the tower's tour played from its door, at each
+stop Malo on his path's cell and the player he leads right behind him;
+the elevator's ride, its two sheets animated their count of times, every
+cell shown, the list held until the doors' ends, the ride as long as
+Studio's; every door still.
+
 ## The Studio importer
 
 A script command (355 and its 655 lines), a script condition, a route's
@@ -223,6 +271,8 @@ function. The Studio importer writes scripts in their place.
    choice written by hand in the sample).
 4. Characters lifted and the view nudged: the look and shadow offsets,
    the view scrolled by pixels, the followers' line; their Studio words.
+5. Sheets animated, characters led, paths found; their Studio words.
+6. Emotions over characters: Studio's particles (`Particles.dat`).
 
 ## Tests
 
@@ -239,4 +289,11 @@ winning, a file to translate written once and kept; each of Studio's
 words run (variables, switches, characters from their map's origin, local
 switches of a map by its number, the detections, events deleted for good
 and still deleted when their map is built again, text variables); the
-Studio layer naming its context, unless the game names one.
+Studio layer naming its context, unless the game names one. Step 5: a
+sheet animation's cells and ticks, a count, its last cell held, back to
+the first, for ever; a route and a list waiting for a sheet; a walker led
+into the cell its leader left, late, put with its leader, let go; a path
+round a wall waited for, the reference's way, its radius, searched again
+then given up, searched again when blocked, toward a walker moving,
+running, steered by the hook; waiting for one character's moves; Studio's
+words for all of these and their translation.

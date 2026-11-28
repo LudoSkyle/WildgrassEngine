@@ -182,6 +182,55 @@ func delete_event(event_id: int) -> bool:
 	return delete_event_forever(event_id)
 
 
+## This event's sheet animation (in a route's step, the character
+## moving's), as a character's `animate_from_charset`.
+func animate_from_charset(lines: Array, duration: int, options := {}) -> bool:
+	var animated := _self_character()
+	return animated.animate_from_charset(lines, duration, options) if animated != null else false
+
+
+## The list waits, once this script ends, until character `event_id`'s sheet
+## animation ends (Studio's numbers: 0 the player; none: this event); in a
+## route's step, the character moving waits for its own.
+func wait_charset_animation(event_id := -1) -> void:
+	wait_for_sheet(_engine_number(event_id))
+
+
+## The list waits, once this script ends, until character `event_id`'s
+## route or path ends (Studio's numbers: 0 the player; none: this event).
+func wait_event(event_id := -1) -> void:
+	wait_for_moves(_engine_number(event_id))
+
+
+func wait_character_move_completion(event_id := -1) -> void:
+	wait_event(event_id)
+
+
+## This event finds its way (a character's `find_path`).
+func find_path(options: Dictionary) -> void:
+	var walking := _self_character()
+	if walking != null:
+		walking.find_path(options)
+
+
+func stop_path() -> void:
+	var walking := _self_character()
+	if walking != null:
+		walking.stop_path()
+
+
+## This event, or in a route's step the character moving, as Studio's.
+func _self_character() -> _StudioCharacter:
+	var found: WgWalker = moving if moving != null else this
+	return _StudioCharacter.new(found, _events()) if found != null else null
+
+
+## Studio's number of a character (0 the player, -1 this event) as the
+## engine's (`character()`).
+static func _engine_number(event_id: int) -> int:
+	return -1 if event_id == 0 else 0 if event_id < 0 else event_id
+
+
 ## Plays species `id`'s cry (`options`: `volume`, `tempo`, `form`, as Studio's
 ## keyword arguments).
 func cry_pokemon(id: Variant, options := {}) -> void:

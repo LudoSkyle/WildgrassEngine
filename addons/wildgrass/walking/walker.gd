@@ -6,6 +6,8 @@ extends Node2D
 const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
 ## The z index of a walker drawn on top.
 const ON_TOP_Z := 100
+## A tick of a sheet animation: RPG Maker's 60 a second.
+const SHEET_TICK := 1.0 / 60.0
 const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
 	Vector2i.DOWN: "down", Vector2i.UP: "up", Vector2i.LEFT: "left", Vector2i.RIGHT: "right",
 }
@@ -18,6 +20,8 @@ signal step_started(from: Vector2i, to: Vector2i)
 signal step_finished(cell: Vector2i)
 ## The walker started pushing against something in `direction`.
 signal bumped(direction: Vector2i)
+## The walker was put on `at` at once (`place_at`).
+signal placed(at: Vector2i)
 
 @export var facing := Vector2i.DOWN
 ## 0 is the ground; see the tiles' levels and bridges.
@@ -73,6 +77,9 @@ var shadow_shown := true:
 		shadow_shown = value
 		if is_node_ready():
 			_lift()
+## True: it takes no step of its own, imposed or not, while a sheet
+## animation that ends runs (see `animate_sheet`); false again once one ends.
+var wait_for_sheet := false
 ## Drawn over the map's tiles and walkers.
 @export var on_top := false:
 	set(value):
@@ -107,6 +114,10 @@ var destination_level: int:
 var step_progress: float:
 	get:
 		return _progress if is_moving else 0.0
+## The pace of its step under way, in cells a second; 0 at rest.
+var step_pace: float:
+	get:
+		return _pace if is_moving else 0.0
 ## How long its step under way lasts, in seconds; 0 at rest.
 var step_seconds: float:
 	get:
@@ -135,6 +146,12 @@ var _shadow: CanvasItem
 var _jump_height := 0.0
 var _sprite_rest := Vector2.ZERO
 var _shadow_rest := Vector2.ZERO
+## The sheet animation under way, as `animate_sheet` set it; empty: none.
+var _sheet_animation := {}
+## Time not yet counted in ticks of the sheet animation.
+var _sheet_time := 0.0
+## The cell of its sheet the animation shows.
+var _sheet_cell := Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -178,6 +195,7 @@ func _process(delta: float) -> void:
 ## Moves on by `delta` seconds: the step under way, then the next ones that a
 ## slide or the controller starts, with the time left.
 func advance(delta: float) -> void:
+	_advance_sheet(delta)
 	var left := delta
 	for _round in 64:
 		if not is_moving:
@@ -186,7 +204,7 @@ func advance(delta: float) -> void:
 					is_sliding = false
 			elif walkers.is_scripted(self):
 				walkers.drive_script(self, left)
-			elif controller != null and walkers.may_act(self):
+			elif controller != null and not waits_for_sheet() and walkers.may_act(self):
 				controller._drive(self, left)
 			if not is_moving:
 				break
@@ -199,6 +217,45 @@ func advance(delta: float) -> void:
 	_pushing = _pushed
 	_pushed = false
 	_animate()
+
+
+## Shows `cells` of its sheet in turn (`Vector2i(column, row)`, the rows in
+## its sprite's order), each for `ticks` of RPG Maker's 60 a second, the
+## first at once; its walking animation is held meanwhile, it faces each
+## cell's row. Options: `repeat` (true: for ever; n: n times; else once),
+## `last_frame_delay` (the last cell holds its ticks too, when it repeats),
+## `reset_at_end` (the first cell shown at the end; else the last stays,
+## its column the one it shows at rest). Not saved.
+func animate_sheet(cells: Array[Vector2i], ticks: int, options := {}) -> void:
+	if cells.is_empty():
+		stop_sheet_animation()
+		return
+	_sheet_animation = {
+		"cells": cells.duplicate(), "delay": maxi(ticks, 1), "repeat": options.get("repeat", false),
+		"last_frame_delay": bool(options.get("last_frame_delay", false)), "reset_at_end": bool(options.get("reset_at_end", false)),
+		"counter": -1, "index": 0,
+	}
+	_sheet_time = 0.0
+	_tick_sheet()
+	if is_node_ready():
+		_animate()
+
+
+## True while a sheet animation runs.
+func is_sheet_animating() -> bool:
+	return not _sheet_animation.is_empty()
+
+
+## True while a sheet animation runs that ends: not one repeating for ever.
+func is_sheet_animation_ending() -> bool:
+	return is_sheet_animating() and not (_sheet_animation["repeat"] is bool and _sheet_animation["repeat"])
+
+
+## Ends the sheet animation where it is: its walking animation back.
+func stop_sheet_animation() -> void:
+	_sheet_animation = {}
+	if is_node_ready():
+		_animate()
 
 
 ## True while it keeps walking into something.
@@ -362,6 +419,7 @@ func place_at(at: Vector2i, on_level := level, direction := Vector2i.ZERO) -> vo
 	_settle()
 	if direction != Vector2i.ZERO:
 		_face(direction)
+	placed.emit(_cell)
 
 
 ## Stops any step and takes the cell under the walker, at its centre.
@@ -483,6 +541,9 @@ func _lift() -> void:
 func _animate() -> void:
 	if _sprite == null or _sprite.sprite_frames == null:
 		return
+	if is_sheet_animating():
+		_show_cell(_sheet_cell)
+		return
 	var state := "idle"
 	if is_jumping:
 		state = "jump"
@@ -519,6 +580,91 @@ func _animate() -> void:
 		_play("walk" + suffix, _pace / walkers.movement().walk_pace if is_moving and not always_stepping else 1.0)
 	if _legs_still():
 		_sprite.pause()
+
+
+## True while it takes no step of its own: `wait_for_sheet` and a sheet
+## animation that ends under way.
+func waits_for_sheet() -> bool:
+	return wait_for_sheet and is_sheet_animation_ending()
+
+
+func _advance_sheet(delta: float) -> void:
+	if not is_sheet_animating():
+		return
+	_sheet_time += delta
+	while is_sheet_animating() and _sheet_time >= SHEET_TICK * 0.999:
+		_sheet_time -= SHEET_TICK
+		_tick_sheet()
+
+
+## A tick of the sheet animation, as the reference's: a new cell each
+## `delay` ticks; at the end, again if it repeats, else the last cell kept
+## (or the first, `reset_at_end`).
+func _tick_sheet() -> void:
+	var animation := _sheet_animation
+	animation["counter"] += 1
+	if animation["counter"] % animation["delay"] != 0:
+		return
+	var cells: Array[Vector2i] = animation["cells"]
+	if animation["index"] < cells.size():
+		_show_sheet_cell(cells[animation["index"]])
+	animation["index"] += 1
+	if animation["index"] < cells.size():
+		return
+	var repeat: Variant = animation["repeat"]
+	var held: bool = repeat - 1 == 0 if repeat is int else bool(repeat)
+	if animation["last_frame_delay"] and animation["index"] == cells.size() and held:
+		return
+	if repeat is bool and repeat:
+		animation["index"] = 0
+		return
+	if repeat is int and repeat > 0:
+		animation["repeat"] = repeat - 1
+		if repeat - 1 > 0:
+			animation["index"] = 0
+			return
+	if animation["reset_at_end"]:
+		_show_sheet_cell(cells[0])
+	else:
+		_rest_on(_sheet_cell.x)
+	_sheet_animation = {}
+	wait_for_sheet = false
+
+
+## Shows `sheet_cell` from now: it faces its row.
+func _show_sheet_cell(sheet_cell: Vector2i) -> void:
+	_sheet_cell = sheet_cell
+	var direction := _row_direction(sheet_cell.y)
+	if direction != Vector2i.ZERO:
+		facing = direction
+	if is_node_ready() and _sprite != null and _sprite.sprite_frames != null:
+		_show_cell(sheet_cell)
+
+
+## The direction of row `row` of its sheet, or zero.
+func _row_direction(row: int) -> Vector2i:
+	var rows: Array[String] = ["down", "left", "right", "up"]
+	if _sprite is WgCharacterSprite:
+		rows = (_sprite as WgCharacterSprite).rows_order
+	if row < 0 or row >= rows.size():
+		return Vector2i.ZERO
+	return DIRECTION_NAMES.find_key(rows[row]) if DIRECTION_NAMES.values().has(rows[row]) else Vector2i.ZERO
+
+
+## Shows column `sheet_cell.x` of its walk facing its row's way.
+func _show_cell(sheet_cell: Vector2i) -> void:
+	var direction := _row_direction(sheet_cell.y)
+	var walk := "walk_" + DIRECTION_NAMES[direction if direction != Vector2i.ZERO else facing]
+	if _sprite.sprite_frames.has_animation(walk) and sheet_cell.x < _sprite.sprite_frames.get_frame_count(walk):
+		_sprite.animation = walk
+		_sprite.frame = sheet_cell.x
+		_sprite.pause()
+
+
+## A sheet animation ended on column `column`: the one it shows at rest,
+## for a walker that has one.
+func _rest_on(_column: int) -> void:
+	pass
 
 
 ## True while its legs stay still: sliding.
