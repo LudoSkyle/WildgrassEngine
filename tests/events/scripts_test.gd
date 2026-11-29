@@ -81,6 +81,16 @@ func _logged(text: String) -> Array:
 	return _world.logged.filter(func(line: String) -> bool: return line.contains(text))
 
 
+func test_an_event_freed_by_a_list_before_its_turn_runs_nothing() -> void:
+	var frees := WgEventScript.new()
+	frees.source = "var other := character(2)\nif other != null:\n\tother.free()"
+	_event(Vector2i(1, 1), [Events.page([frees] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL})] as Array[WgEventPage], 1)
+	_event(Vector2i(2, 1), [Events.page([Events.switch_on(9)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL})] as Array[WgEventPage], 2)
+	_world.events.advance(1.0 / 60.0)
+	_world.events.advance(1.0 / 60.0)
+	assert_bool(_world.story.has(&"switch_9")).is_false()
+
+
 func test_a_script_runs_its_lines_with_the_engine_s_words() -> void:
 	_world.story.set_value(&"variable_2", 4)
 	var event := _autorun([_script("set_flag(&\"switch_1\")\nset_value(&\"variable_2\", value(&\"variable_2\") + 5)\nif this.event_id == 1 and character(-1) == player:\n\tset_local(\"B\")")] as Array[WgEventCommand])

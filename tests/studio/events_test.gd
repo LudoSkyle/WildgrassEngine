@@ -204,6 +204,33 @@ func test_sheets_followers_and_paths_are_written_in_gdscript() -> void:
 		assert_str(made.source).override_failure_message(ruby).is_equal(cases[ruby])
 
 
+func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() -> void:
+	var root := "user://studio_intro_test"
+	for file: String in ["audio/bgm/Wild Battle.ogg", "Data/x"]:
+		DirAccess.make_dir_recursive_absolute(root.path_join(file).get_base_dir())
+		FileAccess.open(root.path_join(file), FileAccess.WRITE).store_string("x")
+	_events = StudioEvents.new(root.path_join("Data"))
+	var sheet := ImageTexture.create_from_image(Image.create(2, 2, false, Image.FORMAT_RGBA8))
+	_events.texture_of = func(path: String) -> Texture2D: return sheet if path == "res://graphics/characters/hero.png" else null
+	var given := _built(125, [0, 0, 3000]) as WgEventChangeMoney
+	var taken := _built(125, [1, 1, 12]) as WgEventChangeMoney
+	assert_array([given.take, given.by_variable, given.amount, taken.take, taken.by_variable, taken.variable]).is_equal([false, false, 3000, true, true, 12])
+	var music := _built(132, [{"class": "RPG::AudioFile", "name": "Wild Battle", "volume": 90, "pitch": 110}]) as WgEventBattleMusic
+	assert_array([music.music, music.volume, music.pitch]).is_equal([&"Wild Battle.ogg", 0.9, 1.1])
+	assert_object(_built(132, [{"class": "RPG::AudioFile", "name": "Lost", "volume": 100, "pitch": 100}]) as WgEventRaw).is_not_null()
+	assert_object((_built(322, [1, "", 0, "hero", 0]) as WgEventPlayerGraphic).sheet).is_same(sheet)
+	assert_object(_built(322, [2, "", 0, "hero", 0]) as WgEventRaw).is_not_null()
+	# The sheets they show, copied with the maps'.
+	var lists := [[command(322, [1, "", 0, "hero", 0]), command(355, ["$game_player.set_appearance_set('player')"])]]
+	assert_array(StudioEvents.sheets_of([], lists)).is_equal(["hero", "player_m_walk", "player_m_run", "player_f_walk", "player_f_run"])
+	var cases := {
+		"$trainer.define_gender(false)\n$trainer.name = 'Ethan'": "game_trainer.define_gender(false)\ngame_trainer.name = \"Ethan\"",
+		"$game_player.set_appearance_set('player')": "gp.set_appearance_set(\"player\")",
+	}
+	for ruby: String in cases:
+		assert_str((_built(355, [ruby]) as WgEventScript).source).override_failure_message(ruby).is_equal(cases[ruby])
+
+
 func test_a_script_condition_is_written_as_a_gdscript_expression() -> void:
 	var cases := {
 		"trainer_spotted(4)": "trainer_spotted(4)",

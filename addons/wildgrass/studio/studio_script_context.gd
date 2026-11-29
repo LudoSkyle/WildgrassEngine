@@ -12,6 +12,7 @@ const _StudioActors := preload("res://addons/wildgrass/studio/studio_actors.gd")
 const _StudioParty := preload("res://addons/wildgrass/studio/studio_party.gd")
 const _StudioMap := preload("res://addons/wildgrass/studio/studio_map.gd")
 const _StudioFollowMe := preload("res://addons/wildgrass/studio/studio_follow_me.gd")
+const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
 
 ## Studio's common event shown as a trainer appears (a player seen in a band).
 const APPEARANCE := 2
@@ -46,6 +47,10 @@ var text: _StudioText:
 		return events.get_meta(&"studio_text")
 
 
+## The player as a trainer, as Studio's scripts name it (`$trainer`).
+var game_trainer: _StudioTrainer:
+	get:
+		return _StudioTrainer.new(_events())
 ## The map's view, as Studio's scripts nudge it (`gm`, `$game_map`).
 var gm: _StudioMap:
 	get:

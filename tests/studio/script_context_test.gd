@@ -489,6 +489,26 @@ func test_emotions_as_studio_shows_them_and_waits() -> void:
 	assert_array([_world.particles.shown.size(), _world.events._movers[event]._wait_ticks]).is_equal([5, 12])
 
 
+func test_the_trainer_and_the_player_s_look_as_studio_s_scripts_set_them() -> void:
+	_world.trainer.reset()
+	await _script("game_trainer.define_gender(true)\ngame_trainer.name = \"Lyra\"")
+	assert_array([_world.trainer.girl, _world.trainer.girl_name, _world.story.has(&"switch_1")]).is_equal([true, "Lyra", true])
+	assert_bool(_holds("game_trainer.name == \"Lyra\"", null)).is_true()
+	await _script("game_trainer.set_gender(false)")
+	assert_array([_world.trainer.girl, _world.story.has(&"switch_1")]).is_equal([false, false])
+	var folder := _world.sandbox.root + "graphics/characters/"
+	DirAccess.make_dir_recursive_absolute(folder)
+	for name: String in ["player_m_walk", "player_f_walk", "player_f_run"]:
+		Image.create(64, 64, false, Image.FORMAT_RGBA8).save_png(folder + name + ".png")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "graphics/")
+	var event := _event(Vector2i(2, 3), 4)
+	await _script("ge(4).set_appearance_set(\"player\")", event)
+	assert_object(_world.player_look.look).is_null()
+	await _script("gp.set_appearance_set(\"player\")", event)
+	var look := _world.player_look.look
+	assert_array([look.boy.keys(), look.girl.keys()]).is_equal([[&"walk"], [&"walk", &"run"]])
+
+
 func _shadow_of() -> Sprite2D:
 	var shadow := Sprite2D.new()
 	shadow.name = "Shadow"

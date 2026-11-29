@@ -26,8 +26,12 @@ const CHARACTER_WRITTEN: Array[String] = [
 ]
 const CHARACTER_METHODS: Array[String] = [
 	"moveto", "reset_follower", "leave_cycling_state", "animate_from_charset", "cancel_charset_animation", "wait_charset_animation",
-	"set_follower", "find_path", "stop_path", "emotion",
+	"set_follower", "find_path", "stop_path", "emotion", "set_appearance_set",
 ]
+## The trainer's (`$trainer`): read and written, called.
+const TRAINER_MEMBERS: Array[String] = ["name"]
+const TRAINER_METHODS: Array[String] = ["define_gender", "set_gender"]
+const TRAINER := "$trainer"
 ## The map's view's (`gm`) and the followers' line's (`follow_me`), called.
 const MAP_METHODS: Array[String] = ["scroll_up", "scroll_down", "scroll_left", "scroll_right"]
 const FOLLOW_ME_METHODS: Array[String] = ["smart_disable", "smart_enable", "update", "reset_position"]
@@ -215,7 +219,7 @@ func _writable(text: String) -> bool:
 		return false
 	var base := text.substr(0, dot)
 	var member := text.substr(dot + 1)
-	return _is_character(base) and member in CHARACTER_WRITTEN or _is_pokemon_member(text, POKEMON_WRITTEN)
+	return _is_character(base) and member in CHARACTER_WRITTEN or _is_pokemon_member(text, POKEMON_WRITTEN) or base == "game_trainer" and member in TRAINER_MEMBERS
 
 
 ## True if `text` is a character of Studio's words: `gp`, `ge(…)`,
@@ -358,6 +362,8 @@ func _primary() -> Array:
 		return ["actors.at(%s)" % index[0], 8]
 	if token == PARTY:
 		return ["pokemon_party", 8]
+	if token == TRAINER:
+		return ["game_trainer", 8]
 	return _call(token)
 
 
@@ -412,7 +418,7 @@ func _postfix(value: Array) -> Array:
 		if is_text and member in TEXT_METHODS or is_character and member in CHARACTER_METHODS \
 				or is_pokemon and member in POKEMON_METHODS or value[0] == "actors" and member in ACTORS_METHODS \
 				or value[0] == "pokemon_party" and member in PARTY_METHODS or value[0] == "gm" and member in MAP_METHODS \
-				or value[0] == "follow_me" and member in FOLLOW_ME_METHODS:
+				or value[0] == "follow_me" and member in FOLLOW_ME_METHODS or value[0] == "game_trainer" and member in TRAINER_METHODS:
 			var listed: Array[String] = []
 			if _take("("):
 				listed = _arguments(")")
@@ -420,7 +426,7 @@ func _postfix(value: Array) -> Array:
 		elif member == "abs" and _peek() != "(":
 			# Ruby's `(a - b).abs`: GDScript's `abs()`.
 			value = ["abs(%s)" % value[0], 8]
-		elif is_character and member in CHARACTER_MEMBERS or is_pokemon and member in POKEMON_MEMBERS:
+		elif is_character and member in CHARACTER_MEMBERS or is_pokemon and member in POKEMON_MEMBERS or value[0] == "game_trainer" and member in TRAINER_MEMBERS:
 			value = ["%s.%s" % [value[0], member], 8]
 		else:
 			_fail("%s.%s" % [value[0], member])
