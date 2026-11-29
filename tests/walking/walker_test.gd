@@ -271,6 +271,49 @@ func test_feet_go_on_from_step_to_step_and_freeze_on_ice() -> void:
 	assert_bool(sprite.is_playing()).is_false()
 
 
+## A walker drawn from a 4 × 4 character sheet: a standing drawing, a
+## foot, standing, the other foot.
+func _sheet_walker(cell: Vector2i) -> WgWalker:
+	var walker := _world.walker(cell)
+	var sprite := WgCharacterSprite.new()
+	sprite.name = "Sprite"
+	sprite.sheet = ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
+	walker.add_child(sprite)
+	walker._sprite = sprite
+	return walker
+
+
+func test_a_step_from_rest_starts_on_a_foot_the_other_one_each_time() -> void:
+	_world.map({}, Vector2i(10, 10))
+	var walker := _sheet_walker(Vector2i(2, 2))
+	var sprite := _sprite(walker)
+	walker.step(RIGHT)
+	walker.advance(0.0)
+	assert_array([sprite.animation, sprite.frame]).is_equal([&"walk_right", 1])
+	walker.advance(1.0)
+	assert_str(sprite.animation).is_equal("idle_right")
+	walker.step(RIGHT)
+	walker.advance(0.0)
+	assert_int(sprite.frame).is_equal(3)
+
+
+func test_a_turn_or_a_run_while_stepping_goes_on_with_the_same_foot() -> void:
+	_world.map({}, Vector2i(10, 10))
+	var walker := _sheet_walker(Vector2i(2, 2))
+	var steady := Steady.new()
+	walker.add_child(steady)
+	walker.controller = steady
+	var sprite := _sprite(walker)
+	walker.advance(0.0)
+	assert_array([sprite.animation, sprite.frame]).is_equal([&"walk_right", 1])
+	sprite.frame = 2
+	# The next step, down and running, starts as the first ends.
+	steady.direction = DOWN
+	steady.run = true
+	walker.advance(1.0 / walker.walkers.movement().walk_pace + 0.001)
+	assert_array([sprite.animation, sprite.frame, walker.is_running]).is_equal([&"run_down" if sprite.sprite_frames.has_animation(&"run_down") else &"walk_down", 2, true])
+
+
 func test_movement_config_resets_impossible_values_and_keeps_unset_actions() -> void:
 	var config := WgMovementConfig.new()
 	var problems := config.load_data({"walk_pace": 0, "jump_height": -2, "hold_seconds": -1, "actions": {"run": "dash", "jump": "x"}}, "movement.json")

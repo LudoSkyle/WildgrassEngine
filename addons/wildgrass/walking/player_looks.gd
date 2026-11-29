@@ -43,12 +43,14 @@ func show_graphic(sheet: Texture2D) -> void:
 	apply()
 
 
-## Each frame: its state from the player's step, its sheet shown.
+## Each frame, once every walker has moved: its state from the player's
+## step, its sheet shown.
 func advance() -> void:
 	var player := _maps.traveller as WgWalker
 	if player == null:
 		return
-	var state: StringName = &"run" if player.is_running else &"walk"
+	# Running only while it runs: stopped, it stands as it walks.
+	var state: StringName = &"run" if player.is_running and player.is_moving else &"walk"
 	if state != _state:
 		_state = state
 		if look != null:

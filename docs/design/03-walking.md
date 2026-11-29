@@ -162,7 +162,13 @@ Animations of the `AnimatedSprite2D`, named `<state>_<direction>`:
 Directions: `down`, `up`, `left`, `right`. The filter hook
 `walker_animation(state, walker)` may name another state: `bike`, `surf`.
 The walk animation runs on from step to step, so feet alternate; it is drawn
-for the walk pace and sped up with the pace.
+for the walk pace and sped up with the pace. A walk or run of four drawings
+or more (a standing one, a foot, standing, the other foot) started from
+rest starts on a foot, the other one than the last time: started on the
+standing drawing, a character standing between steps (an event moving by
+itself) seemed to slide, frozen, at each step's start, as the reference's.
+One started while another step's plays (turning while walking, walking to
+running) goes on with the same drawing.
 
 ## Camera
 

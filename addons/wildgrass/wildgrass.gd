@@ -50,7 +50,7 @@ const _Party := preload("res://addons/wildgrass/party/party.gd")
 const _Screen := preload("res://addons/wildgrass/screen/screen.gd")
 const _ScreenView := preload("res://addons/wildgrass/screen/screen_view.gd")
 const _Particles := preload("res://addons/wildgrass/particles/particles.gd")
-const _ParticlesDriver := preload("res://addons/wildgrass/particles/particles_driver.gd")
+const _AfterWalkers := preload("res://addons/wildgrass/walking/after_walkers.gd")
 const _PlayerLooks := preload("res://addons/wildgrass/walking/player_looks.gd")
 
 ## A project setting here names a subclass to use instead of a service.
@@ -186,9 +186,9 @@ func _init() -> void:
 	events.particles = particles
 	player_look = _service(&"player_look", _PlayerLooks, [maps, trainer])
 	events.player_look = player_look
-	var particles_driver := _ParticlesDriver.new()
-	particles_driver.particles = particles
-	add_child(particles_driver)
+	var after_walkers := _AfterWalkers.new()
+	after_walkers.calls = [particles.advance, func(_delta: float) -> void: player_look.advance()]
+	add_child(after_walkers)
 	grass = _service(&"grass", _TallGrass, [hooks, walkers, tiles])
 	footprints = _service(&"footprints", _Footprints, [paths, config, maps, walkers, tiles])
 	reflections = _service(&"reflections", _Reflections, [config, walkers, tiles])
@@ -342,7 +342,6 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	clock.advance(delta)
 	events.advance(delta)
-	player_look.advance()
 	screen.advance(delta)
 	daytime.tint_share = screen.day_share
 	daytime.advance(delta)
