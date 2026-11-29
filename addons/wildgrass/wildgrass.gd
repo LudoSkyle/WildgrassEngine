@@ -49,6 +49,8 @@ const _PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
 const _Party := preload("res://addons/wildgrass/party/party.gd")
 const _Screen := preload("res://addons/wildgrass/screen/screen.gd")
 const _ScreenView := preload("res://addons/wildgrass/screen/screen_view.gd")
+const _Particles := preload("res://addons/wildgrass/particles/particles.gd")
+const _ParticlesDriver := preload("res://addons/wildgrass/particles/particles_driver.gd")
 
 ## A project setting here names a subclass to use instead of a service.
 const SERVICE_SETTING_PREFIX := "wildgrass/services/"
@@ -90,6 +92,8 @@ var pokemon: _PokemonMaker
 var party: _Party
 ## What scenes do to the screen: tone, flash, shake, scroll, pictures.
 var screen: _Screen
+## Particles over characters: emotions (feature 22).
+var particles: _Particles
 var pokedex: _Pokedex
 var encounters: _Encounters
 var audio: _Audio
@@ -174,6 +178,12 @@ func _init() -> void:
 	followers = _service(&"followers", _Followers, [log, hooks, maps, walkers, species])
 	followers.watch_party(party)
 	events.followers = followers
+	particles = _service(&"particles", _Particles, [paths, log, walkers])
+	maps.cleared.connect(particles.clear)
+	events.particles = particles
+	var particles_driver := _ParticlesDriver.new()
+	particles_driver.particles = particles
+	add_child(particles_driver)
 	grass = _service(&"grass", _TallGrass, [hooks, walkers, tiles])
 	footprints = _service(&"footprints", _Footprints, [paths, config, maps, walkers, tiles])
 	reflections = _service(&"reflections", _Reflections, [config, walkers, tiles])
@@ -186,6 +196,7 @@ func _init() -> void:
 	add_child(audio_host)
 	audio = _service(&"audio", _Audio, [paths, log, config, species, audio_host])
 	events.audio = audio
+	particles.audio = audio
 	audio.follow(maps)
 	story.add_tags(dialogue)
 	bag.add_tags(dialogue, screens)

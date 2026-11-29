@@ -457,6 +457,38 @@ func test_a_route_s_step_animates_and_waits_for_the_character_moving() -> void:
 	assert_bool(_player.wait_for_sheet).is_true()
 
 
+func test_emotions_as_studio_shows_them_and_waits() -> void:
+	var event := _event(Vector2i(2, 3), 4)
+	_player.add_child(_shadow_of())
+	var sprite := AnimatedSprite2D.new()
+	sprite.name = "Sprite"
+	_player.add_child(sprite)
+	var feeling := WgParticle.new()
+	feeling.enter = WgParticleState.new()
+	feeling.enter.actions = [{"texture": _sheet, "offset_y": 10}]
+	_world.particles._loaded[&"joy"] = feeling
+	var run := _Run.new(_world.events)
+	run.setup([] as Array[WgEventCommand], event)
+	await run.run_script("emotion(&\"joy\", -1, 20, {oy_offset = 6})")
+	var shown: RefCounted = _world.particles.shown[0]
+	assert_array([shown.walker, shown.offset.y, run.wait_left]).is_equal([_player, 16.0, 20.0 / 60.0])
+	# Ruby's `emotion(:joy, wait=70, oy_offset: 4)`: 70 is the character; none.
+	run.wait_left = 0.0
+	await run.run_script("emotion(&\"joy\", 70, {oy_offset = 4})")
+	assert_array([_world.particles.shown.size(), run.wait_left]).is_equal([1, 0.0])
+	# Its keyword arguments in place of the wait: the wait is Studio's 34.
+	await run.run_script("emotion(&\"joy\", -1, {oy_offset = 4})")
+	assert_array([_world.particles.shown[1].offset.y, run.wait_left]).is_equal([14.0, 34.0 / 60.0])
+	_world.particles.shown.pop_back()
+	await run.run_script("emotion(&\"joy\")\nemotion_on_multiple_npc(&\"joy\", [-1, 4], 50)")
+	assert_array(_world.particles.shown.map(func(item: RefCounted) -> WgWalker: return item.walker)).is_equal([_player, event, _player, event])
+	assert_float(run.wait_left).is_equal_approx(50.0 / 60.0, 0.0001)
+	# A character's: its route waits.
+	_world.events.force_route(event, Moves.route([WgMoveStep.Kind.WAIT]))
+	await _script("ge(4).emotion(&\"joy\", 12, {oy_offset = 2})", event)
+	assert_array([_world.particles.shown.size(), _world.events._movers[event]._wait_ticks]).is_equal([5, 12])
+
+
 func _shadow_of() -> Sprite2D:
 	var shadow := Sprite2D.new()
 	shadow.name = "Shadow"

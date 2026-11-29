@@ -42,6 +42,7 @@ const Reflections := preload("res://addons/wildgrass/life/reflections.gd")
 const Zones := preload("res://addons/wildgrass/maps/zones.gd")
 const Debug := preload("res://addons/wildgrass/debug/debug.gd")
 const Events := preload("res://addons/wildgrass/events/events.gd")
+const Particles := preload("res://addons/wildgrass/particles/particles.gd")
 const EngineTools := preload("res://addons/wildgrass/debug/engine_tools.gd")
 const Sandbox := preload("res://tests/support/sandbox.gd")
 const T := preload("res://tests/support/tile_builder.gd")
@@ -55,6 +56,7 @@ var screens: ScreenRegistry
 var maps: Maps
 var tiles: Tiles
 var walkers: Walkers
+var particles: Particles
 var followers: Followers
 var dialogue: Dialogue
 var texts: Texts
@@ -200,11 +202,14 @@ func _init(parent: Node, map_config := {}) -> void:
 	followers = Followers.new(logger, hooks, maps, walkers, species)
 	followers.watch_party(party)
 	events.followers = followers
+	particles = Particles.new(paths, logger, walkers)
+	events.particles = particles
 	grass = TallGrass.new(hooks, walkers, tiles)
 	footprints = Footprints.new(paths, config, maps, walkers, tiles)
 	reflections = Reflections.new(config, walkers, tiles)
 	audio = Audio.new(paths, logger, config, species, root)
 	events.audio = audio
+	particles.audio = audio
 	daytime = Daytime.new(logger, config, hooks)
 	daytime.follow(maps)
 	weather = Weather.new(paths, logger)

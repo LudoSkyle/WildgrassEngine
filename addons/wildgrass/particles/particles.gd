@@ -1,0 +1,266 @@
+## Particles over characters (feature 22, step 6), as the reference's: what
+## a `WgParticle` says, tick by tick, at RPG Maker's 60 a second, drawn on a
+## character's cell among the walkers. `show()` starts one; it enters, stays
+## while its character stays on that cell, then leaves; a state over that
+## does not loop ends it. Gone with its map; not saved.
+extends RefCounted
+
+const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
+const _Log := preload("res://addons/wildgrass/core/log/log.gd")
+const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
+
+## A tick: RPG Maker's 60 a second.
+const TICK := 1.0 / 60.0
+## The keys of an action, in the order the reference does them.
+const ORDER: Array[String] = [
+	"state", "zoom", "texture", "place", "angle", "z", "offset_y", "offset_x", "opacity", "sound", "player_sound", "wait", "chara", "rect",
+]
+const ROWS: Array[String] = ["down", "left", "right", "up"]
+
+
+## One particle shown.
+class Shown:
+	extends RefCounted
+	var walker: WgWalker
+	var particle: WgParticle
+	var options: Dictionary
+	## Holds it among the walkers, at the depth it sorts at.
+	var node: Node2D
+	var sprite: Sprite2D
+	## The cell it was shown on.
+	var cell := Vector2i.ZERO
+	var state: StringName = &"enter"
+	var counter := 0
+	var wait := 0
+	var place: StringName = &"center"
+	var z := 0.0
+	## Its foot in its picture, and the offset an action set.
+	var foot := Vector2.ZERO
+	var offset := Vector2.ZERO
+	var ended := false
+
+var log: _Log
+## Plays the particles' sounds; set once the audio service exists.
+var audio: Object
+## Every particle shown, oldest first.
+var shown: Array[Shown] = []
+
+var _paths: _Paths
+var _walkers: _Walkers
+var _loaded: Dictionary[StringName, WgParticle] = {}
+var _time := 0.0
+
+
+func _init(paths: _Paths, logger: _Log, walkers: _Walkers) -> void:
+	_paths = paths
+	log = logger
+	_walkers = walkers
+
+
+## The particle `id` (`res://particles/<id>.tres`), loaded once; null,
+## reported, if missing.
+func particle(id: StringName) -> WgParticle:
+	if not _loaded.has(id):
+		var path := _paths.resolve(&"particles", "%s.tres" % id)
+		var found: WgParticle = load(path) as WgParticle if ResourceLoader.exists(path) else null
+		if found == null:
+			log.error(&"particles", "no particle '%s' (%s)" % [id, path])
+		_loaded[id] = found
+	return _loaded[id]
+
+
+## Shows `what` (a `WgParticle`, or its id) on `walker`'s cell, its first
+## tick at once. Options: `offset_y`, `offset_x` (added to the offsets its
+## actions set), `state` (the one it starts in: `&"enter"`). Null for a
+## walker that shows nothing, a particle missing.
+func show(walker: WgWalker, what: Variant, options := {}) -> Shown:
+	var made := what as WgParticle if what is WgParticle else (particle(StringName(str(what))) if what != null else null)
+	if made == null or walker == null or not walker.is_inside_tree() or not _shows_something(walker):
+		return null
+	var map := _Walkers.map_of(walker)
+	var holder: Node = map.entities_node() if map != null else walker.get_parent()
+	var item := Shown.new()
+	item.walker = walker
+	item.particle = made
+	item.options = options
+	item.cell = walker.destination
+	item.state = StringName(str(options.get("state", &"enter")))
+	item.node = Node2D.new()
+	item.node.name = "Particle"
+	item.sprite = Sprite2D.new()
+	item.sprite.centered = false
+	item.sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	item.node.add_child(item.sprite)
+	holder.add_child(item.node)
+	shown.append(item)
+	_tick(item)
+	return item
+
+
+## Every particle on, by `delta` seconds.
+func advance(delta: float) -> void:
+	if shown.is_empty():
+		_time = 0.0
+		return
+	_time += delta
+	while _time >= TICK * 0.999:
+		_time -= TICK
+		for item: Shown in shown.duplicate():
+			_tick(item)
+	shown = shown.filter(func(item: Shown) -> bool: return not item.ended)
+
+
+## Ends every particle: back at the title.
+func clear() -> void:
+	for item in shown:
+		_end(item)
+	shown.clear()
+
+
+## A tick, as the reference's particle: still while it waits; else its
+## state's action of this tick, or, its state over, the next one.
+func _tick(item: Shown) -> void:
+	if item.ended:
+		return
+	if not is_instance_valid(item.node) or not is_instance_valid(item.walker):
+		_end(item)
+		return
+	if item.wait > 0:
+		item.wait -= 1
+		_place(item)
+		return
+	var data := item.particle.state(item.state)
+	if data == null:
+		_end(item)
+		return
+	if item.counter < data.ticks:
+		var action: Variant = data.actions[item.counter] if item.counter < data.actions.size() else null
+		if action is Dictionary:
+			_do(item, action)
+		item.counter += 1
+	elif _flow(item):
+		pass
+	elif not data.loop:
+		_end(item)
+		return
+	else:
+		item.counter = 0
+	_place(item)
+
+
+## Its next state, its state over: `enter` stays; `stay` goes on, or leaves
+## once its character left its cell; false after `leave`.
+func _flow(item: Shown) -> bool:
+	match item.state:
+		&"enter":
+			item.state = &"stay"
+		&"stay":
+			if item.walker.destination != item.cell:
+				item.state = &"leave"
+		_:
+			return false
+	item.counter = 0
+	return true
+
+
+func _do(item: Shown, action: Dictionary) -> void:
+	for key in ORDER:
+		var value: Variant = action.get(key)
+		if value == null or value is bool and not value:
+			continue
+		match key:
+			"state":
+				item.state = StringName(str(value))
+			"zoom":
+				item.sprite.scale = Vector2.ONE * float(value)
+			"texture":
+				var texture := value as Texture2D
+				item.sprite.texture = texture
+				item.sprite.region_enabled = false
+				if texture != null:
+					item.foot = Vector2(floorf(texture.get_width() / 2.0), texture.get_height())
+			"place":
+				item.place = StringName(str(value))
+			"angle":
+				item.sprite.rotation_degrees = -float(value)
+			"z":
+				item.z = float(value)
+			"offset_y":
+				item.offset.y = float(value) + float(item.options.get("offset_y", 0))
+			"offset_x":
+				item.offset.x = float(value) + float(item.options.get("offset_x", 0))
+			"opacity":
+				item.sprite.modulate.a = clampf(float(value) / 255.0, 0.0, 1.0)
+			"sound":
+				_play(value)
+			"player_sound":
+				if item.walker == _walkers.maps.traveller:
+					_play(value)
+			"wait":
+				item.wait = int(value)
+			"chara":
+				_show_chara(item)
+			"rect":
+				var rect: Rect2i = value
+				item.sprite.region_enabled = true
+				item.sprite.region_rect = Rect2(rect)
+				item.foot = Vector2(floorf(rect.size.x / 2.0), rect.size.y)
+
+
+## Its picture as a character sheet: the cell its character shows.
+func _show_chara(item: Shown) -> void:
+	var texture := item.sprite.texture
+	if texture == null:
+		return
+	var size := Vector2i(floori(texture.get_width() / 4.0), floori(texture.get_height() / 4.0))
+	var column := (item.walker as WgEvent).pattern if item.walker is WgEvent else 0
+	var row := maxi(ROWS.find(WgWalker.DIRECTION_NAMES[item.walker.facing]), 0)
+	item.sprite.region_enabled = true
+	item.sprite.region_rect = Rect2(Vector2(column * size.x, row * size.y), Vector2(size))
+	item.foot = Vector2(floorf(size.x / 2.0), floorf(size.y / 2.0))
+
+
+## Where it shows: its foot on its place, sorted among the walkers at its
+## character's depth and `z` lower.
+func _place(item: Shown) -> void:
+	var tiles := _walkers.tiles
+	var half := float(_walkers.maps.tile_size()) / 2.0
+	var anchor: Vector2
+	var sort_y: float
+	if item.place == &"character":
+		var at := item.walker.global_position
+		anchor = at + item.walker.look_offset + Vector2(0.0, half)
+		sort_y = at.y + item.z
+	else:
+		var center := tiles.center_of(item.cell)
+		anchor = center + Vector2(0.0, half)
+		var z := item.z
+		if item.place == &"grass" and anchor.y < item.walker.global_position.y + item.walker.look_offset.y + half:
+			z = -1.0
+		sort_y = center.y + z
+	item.node.z_index = item.walker.z_index
+	item.node.global_position = Vector2(anchor.x, sort_y)
+	item.sprite.position = anchor - item.node.global_position
+	item.sprite.offset = -(item.foot + item.offset)
+
+
+func _play(sound: Variant) -> void:
+	if audio == null:
+		return
+	if sound is Array and not (sound as Array).is_empty():
+		var listed: Array = sound
+		audio.call(&"effect", StringName(str(listed[0])), float(listed[1]) / 100.0 if listed.size() > 1 else 1.0, float(listed[2]) / 100.0 if listed.size() > 2 else 1.0)
+	else:
+		audio.call(&"effect", StringName(str(sound)))
+
+
+func _end(item: Shown) -> void:
+	item.ended = true
+	if is_instance_valid(item.node):
+		item.node.queue_free()
+
+
+## The reference shows no particle on a character with no picture.
+static func _shows_something(walker: WgWalker) -> bool:
+	var sprite := walker.get_node_or_null(walker.sprite) as CanvasItem
+	return sprite != null and sprite.visible

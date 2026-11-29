@@ -247,6 +247,25 @@ func wait_for_sheet(number := 0) -> void:
 		run.call(&"hold", func() -> bool: return is_instance_valid(animated) and animated.is_sheet_animation_ending())
 
 
+## Shows `particle` (a `WgParticle`, or its id) over character `number`
+## (as `character()` names it), as `Wildgrass.particles.show()`.
+func show_particle(number: int, particle: Variant, options := {}) -> void:
+	var particles: Object = _events().get(&"particles")
+	var shown := character(number)
+	if particles == null or shown == null:
+		_unsupported("a particle over character %d (none)" % number)
+		return
+	particles.call(&"show", shown, particle, options)
+
+
+## The list waits `seconds` once this script ends (the reference's
+## interpreter wait); nothing in a route's step.
+func wait_after(seconds: float) -> void:
+	var run := _run()
+	if run != null:
+		run.set(&"wait_left", seconds)
+
+
 ## Plays sound effect `sound_name`.
 func play_effect(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
 	var audio: Object = _events().get(&"audio")

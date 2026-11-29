@@ -214,6 +214,46 @@ the elevator's ride, its two sheets animated their count of times, every
 cell shown, the list held until the doors' ends, the ride as long as
 Studio's; every door still.
 
+## Emotions over characters (step 6)
+
+The sample's characters show what they feel over their heads: a trainer's
+`!` before he walks to the player, a `?`, a note, a heart
+(`emotion(:exclamation)`, 47 scripts and 4 routes' steps). Studio draws
+them as its particles: `Data/Animations/Particles.dat`, a small program
+per particle, its picture in `graphics/particles/emotions.png`, its sound in
+`audio/particles/`. Without them the scenes play, but nobody reacts.
+
+**The engine's**, for any game: particles, as the reference's.
+
+| Word | Does |
+|---|---|
+| `WgParticle` (a resource) | three states, `enter`, `stay`, `leave`, each a `WgParticleState`: `ticks` (its length), `loop`, `actions` (one Dictionary or none per tick, done in the reference's order: `state` (another state), `zoom`, `texture`, `place` (`center`: the foot of its cell; `grass`: the same, under its character standing above it; `character`: its character's foot, following it), `angle`, `z` (drawn as if so many pixels lower), `offset_y`, `offset_x` (raised, moved left), `opacity`, `sound` (an effect played; `player_sound`: only for the player), `wait` (ticks still), `chara` (its picture a character sheet), `rect` (the part shown)) |
+| `Wildgrass.particles.show(walker, particle, options)` | shows `particle` (a `WgParticle`, or its id: `res://particles/<id>.tres`) on the cell `walker` stands or steps into, its first tick at once, then at RPG Maker's 60 ticks a second once every walker has moved: `enter`, then `stay`; once its character leaves the cell, `leave`; a state over that does not loop ends it. Options: `offset_y`, `offset_x` (added to its actions' own), `state` (the one it starts in). None on a character showing nothing. Drawn among the walkers, sorted with them; gone with its map; not saved |
+| a script's `show_particle(number, particle, options)` | the same on character `number` (as `character()` names it) |
+| a script's `wait_after(seconds)` | the list waits so long once the script ends (the reference's interpreter wait) |
+| `Wildgrass.events.wait_moves(walker, ticks)` | the route or the moves of its own of `walker` wait so many ticks; in a route's step, the step takes its tick |
+
+**Studio's**, in the Studio layer:
+
+| Studio | Words |
+|---|---|
+| `Particles.dat` | the importer writes each particle of terrain 0 named by a symbol as `res://particles/<name>.tres` (the 12 emotions, the dust, the sand, the snow, the splashes…); its pictures to `res://graphics/particles/`, its sounds to the effects (`audio/effects/particles/`); Studio's depth (`add_z`) in its screen units, at its characters' tile zoom (`display_config.json`). Reported and left: a particle of another terrain, or numbered (the grass: the engine's grass and prints stay its own), a sound whose file is missing (Studio plays nothing), an action the engine has not (`set_z`) |
+| `emotion(type, char_id = 0, wait = 34, params = {})` | `show_particle()`, then `wait_after(wait / 60)`; `params`' `oy_offset`, `ox_offset` as the offset; a character not found reported (Studio raises) |
+| `emotion_on_multiple_npc(type, ids, wait, params)` | `emotion()` on each |
+| a character's `emotion(type, wait = 34, params = {})` | `show_particle()` on it, then `wait_moves(wait)`: in a route's step, the route waits |
+
+**The translator**: `emotion` on a character (`gp`, `ge(n)`,
+`get_character(n)`); the script's own `emotion` and
+`emotion_on_multiple_npc` are words of the context. Ruby's
+`emotion(:exclamation, wait=70)` gives 70 as the second argument, the
+character, as Ruby does.
+
+**Checked** on the sample: each particle imported compared with Studio's
+`Particles.dat.yml`, read apart (a new judge); in the tower, Malo's `!`
+at his welcome (a route's step) and at the end of his tour (a script, on
+event 20), each shown over his cell as long as Studio's, the list waiting
+its 34 ticks; every door still.
+
 ## The Studio importer
 
 A script command (355 and its 655 lines), a script condition, a route's

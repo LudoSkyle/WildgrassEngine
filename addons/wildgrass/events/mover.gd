@@ -106,6 +106,12 @@ func walk_path(walking: RefCounted) -> void:
 		walker.pace = pace_of(4)
 
 
+## It waits `ticks` before its next move, as the reference's character's
+## `@wait_count`.
+func wait(ticks: int) -> void:
+	_wait_ticks = maxi(ticks, 0)
+
+
 ## Its path ends: its pace back.
 func end_path() -> void:
 	if path == null:
@@ -205,8 +211,9 @@ func _custom(imposed: bool) -> void:
 		elif command.kind <= WgMoveStep.Kind.TURN_AWAY_FROM_PLAYER:
 			_turn(command.kind)
 		else:
-			takes_tick = false
 			_special(command)
+			# A step's script that makes it wait takes the tick, as the reference's.
+			takes_tick = command.kind == WgMoveStep.Kind.CALL and _wait_ticks > 0
 		if advance:
 			if imposed:
 				forced_index += 1

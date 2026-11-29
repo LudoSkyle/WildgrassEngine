@@ -26,6 +26,7 @@ const DEFAULTS: Dictionary[StringName, String] = {
 	&"weather": "res://weather/",
 	&"zones": "res://zones/",
 	&"common_events": "res://common_events/",
+	&"particles": "res://particles/",
 	&"studio": "res://",
 }
 
