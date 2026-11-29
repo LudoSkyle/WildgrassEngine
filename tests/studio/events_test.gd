@@ -193,6 +193,10 @@ func test_sheets_followers_and_paths_are_written_in_gdscript() -> void:
 		"ge(2).cancel_charset_animation; ge(2).wait_charset_animation": "ge(2).cancel_charset_animation()\nge(2).wait_charset_animation()",
 		"detect_player(4, :right)": "detect_player(4, &\"right\")",
 		"$game_variables[27] = ($game_variables[103] - $game_variables[26]).abs": "set_gv(27, abs(gv(103) - gv(26)))",
+		"emotion(:exclamation, wait=70, oy_offset: 4)": "emotion(&\"exclamation\", 70, {oy_offset = 4})",
+		"emotion(:music, 0, 0, oy_offset: 10)": "emotion(&\"music\", 0, 0, {oy_offset = 10})",
+		"emotion_on_multiple_npc(:poison, [-1, 5], 34, oy_offset: 10)": "emotion_on_multiple_npc(&\"poison\", [-1, 5], 34, {oy_offset = 10})",
+		"gp.emotion(:joy, 60)": "gp.emotion(&\"joy\", 60)",
 	}
 	for ruby: String in cases:
 		var made := _built(355, [ruby]) as WgEventScript

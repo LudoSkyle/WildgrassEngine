@@ -6,6 +6,7 @@ extends SceneTree
 
 const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
+const _StudioParticles := preload("res://addons/wildgrass/studio/studio_particles.gd")
 
 
 func _initialize() -> void:
@@ -25,6 +26,8 @@ func _initialize() -> void:
 	written.append_array(importer.write_sheets(wanted))
 	written.append_array(importer.write_effects(wanted))
 	written.append_array(importer.write_media(wanted))
+	var particles := _StudioParticles.new(args[0])
+	written.append_array(particles.write_media())
 	if not written.is_empty():
 		print("%d textures and sounds written; Godot imports them" % written.size())
 		var output: Array = []
@@ -36,6 +39,8 @@ func _initialize() -> void:
 			print("%s: imported" % symbol)
 	importer.save_tile_set()
 	print("%d common events written" % importer.write_common_events())
+	print("%d particles written (res://particles/)" % particles.write_particles())
+	importer.problems.append_array(particles.problems)
 	var numbers := importer.write_map_numbers()
 	if not numbers.is_empty():
 		print("map numbers, for transfers: %s" % numbers)

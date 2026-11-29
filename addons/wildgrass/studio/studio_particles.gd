@@ -1,0 +1,195 @@
+## Studio's particles (`Data/Animations/Particles.dat`) as the engine's
+## (feature 22, step 6): each particle of terrain 0 named by a symbol (the
+## emotions, the dust, the sand…) written as `res://particles/<name>.tres`,
+## its pictures copied to `res://graphics/particles/`, its sounds to the
+## effects (`audio/effects/particles/`). A numbered one (the grass: the
+## engine's own), one of another terrain, an action the engine has not:
+## reported and left.
+extends RefCounted
+
+const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
+
+## Studio's places, as the engine names them.
+const PLACES: Dictionary[StringName, StringName] = {&"center_pos": &"center", &"grass_pos": &"grass", &"character_pos": &"character"}
+## Studio's action keys the engine reads as they are, by its names.
+const KEYS: Dictionary[StringName, String] = {
+	&"state": "state", &"zoom": "zoom", &"angle": "angle", &"oy_offset": "offset_y", &"ox_offset": "offset_x",
+	&"opacity": "opacity", &"wait": "wait", &"chara": "chara",
+}
+const SOUND_FORMATS: Array[String] = ["ogg", "wav", "mp3"]
+
+## What was met and left, for the report.
+var problems: Array[String] = []
+var particles_folder := "res://particles"
+var pictures_folder := "res://graphics/particles"
+var sounds_folder := "res://audio/effects/particles"
+
+## Studio's project root (the folder holding `Data`).
+var _root := ""
+var _data: Array = []
+## Studio's screen units a game pixel is: its characters' tile zoom.
+var _zoom := 0.5
+
+
+## `data_folder`: Studio's `Data` folder.
+func _init(data_folder: String) -> void:
+	_root = data_folder.get_base_dir()
+	var read: Variant = _Reader.new().read_file(data_folder.path_join("Animations/Particles.dat"))
+	if read is Array:
+		_data = read
+	elif FileAccess.file_exists(data_folder.path_join("Animations/Particles.dat")):
+		problems.append("Animations/Particles.dat could not be read")
+	var display := data_folder.path_join("configs/display_config.json")
+	if FileAccess.file_exists(display):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(display))
+		var settings: Variant = (parsed as Dictionary).get("tilemapSettings") if parsed is Dictionary else null
+		if settings is Dictionary:
+			_zoom = float((settings as Dictionary).get("characterTileZoom", _zoom))
+
+
+## The particles the engine takes: name -> Studio's Hash of states.
+func named() -> Dictionary:
+	var found := {}
+	if _data.is_empty() or not _data[0] is Dictionary:
+		return found
+	for key: Variant in _data[0]:
+		if key is StringName:
+			found[key] = _data[0][key]
+	return found
+
+
+## Copies the pictures and sounds the particles taken use; the paths written.
+func write_media() -> Array[String]:
+	var written: Array[String] = []
+	var copies := {}
+	for name: StringName in named():
+		for action in _actions(named()[name]):
+			if action.get(&"file") != null:
+				var source := _root.path_join("graphics/particles/%s.png" % action[&"file"])
+				if FileAccess.file_exists(source):
+					copies[source] = pictures_folder.path_join("%s.png" % action[&"file"])
+			for key: StringName in [&"se_play", &"se_player_play"]:
+				if action.get(key) != null:
+					var source := _sound_file(action[key])
+					if not source.is_empty():
+						copies[source] = sounds_folder.path_join(source.get_file())
+	for source: String in copies:
+		var target: String = copies[source]
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(target.get_base_dir()))
+		if FileAccess.file_exists(target) and FileAccess.get_modified_time(ProjectSettings.globalize_path(target)) >= FileAccess.get_modified_time(source):
+			continue
+		if DirAccess.copy_absolute(source, ProjectSettings.globalize_path(target)) == OK:
+			written.append(target)
+	return written
+
+
+## Writes each particle taken; how many. The pictures must be imported.
+func write_particles() -> int:
+	for index in _data.size():
+		if index > 0 and _data[index] is Dictionary and not (_data[index] as Dictionary).is_empty():
+			problems.append("particles of terrain %d left: %s" % [index, ", ".join((_data[index] as Dictionary).keys().map(func(key: Variant) -> String: return str(key)))])
+	if not _data.is_empty() and _data[0] is Dictionary:
+		for key: Variant in _data[0]:
+			if not key is StringName:
+				problems.append("particle %s of terrain 0 left: numbered (the engine's grass)" % key)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(particles_folder))
+	var count := 0
+	var taken := named()
+	for name: StringName in taken:
+		var made := particle(name, taken[name])
+		if ResourceSaver.save(made, particles_folder.path_join("%s.tres" % name)) == OK:
+			count += 1
+	return count
+
+
+## Studio's particle `name` (its Hash of states) as the engine's.
+func particle(name: StringName, states: Dictionary) -> WgParticle:
+	var made := WgParticle.new()
+	for state_name: StringName in [&"enter", &"stay", &"leave"]:
+		var state: Variant = states.get(state_name)
+		if not state is Dictionary:
+			continue
+		var built := WgParticleState.new()
+		built.ticks = int(state.get(&"max_counter", 1))
+		built.loop = bool(state.get(&"loop", false))
+		var actions: Array = []
+		for action: Variant in state.get(&"data", []):
+			actions.append(_action(name, action) if action is Dictionary else null)
+		built.actions = actions
+		made.set(state_name, built)
+	return made
+
+
+## Studio's action as the engine's.
+func _action(name: StringName, action: Dictionary) -> Dictionary:
+	var made := {}
+	for key: Variant in action:
+		var value: Variant = action[key]
+		if KEYS.has(key):
+			made[KEYS[key]] = value
+		elif key == &"file":
+			var texture := _texture(pictures_folder.path_join("%s.png" % value))
+			if texture != null:
+				made["texture"] = texture
+			else:
+				problems.append("particle %s: no picture graphics/particles/%s.png" % [name, value])
+		elif key == &"position":
+			made["place"] = PLACES.get(value, &"center")
+		elif key == &"add_z":
+			made["z"] = float(value) * _zoom
+		elif key == &"rect" and value is Array and (value as Array).size() == 4:
+			made["rect"] = Rect2i(int(value[0]), int(value[1]), int(value[2]), int(value[3]))
+		elif key in [&"se_play", &"se_player_play"]:
+			var sound: Variant = _sound(value)
+			if sound.is_empty():
+				problems.append("particle %s: no sound %s" % [name, value[0] if value is Array else value])
+			else:
+				made["sound" if key == &"se_play" else "player_sound"] = sound
+		else:
+			problems.append("particle %s: its %s left" % [name, key])
+	return made
+
+
+## Studio's sound (a path, or [path, volume, pitch]) as an effect's name,
+## or [name, volume, pitch]; empty if its file is missing.
+func _sound(value: Variant) -> Variant:
+	var file := _sound_file(value)
+	if file.is_empty():
+		return []
+	var sound_name := "particles/" + file.get_file().get_basename()
+	if value is Array and (value as Array).size() > 1:
+		var listed: Array = [sound_name]
+		listed.append_array((value as Array).slice(1))
+		return listed
+	return sound_name
+
+
+## The file of Studio's sound `value`, in any of its formats; "" if none.
+func _sound_file(value: Variant) -> String:
+	var path := str(value[0] if value is Array else value)
+	for format in SOUND_FORMATS:
+		var file := _root.path_join("%s.%s" % [path, format])
+		if FileAccess.file_exists(file):
+			return file
+	return ""
+
+
+## The picture at `path`: imported, else read from its file; null if none.
+static func _texture(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	if not FileAccess.file_exists(path):
+		return null
+	var image := Image.load_from_file(path)
+	return ImageTexture.create_from_image(image) if image != null else null
+
+
+## Every action of a particle's states.
+static func _actions(states: Dictionary) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for state: Variant in states.values():
+		if state is Dictionary:
+			for action: Variant in state.get(&"data", []):
+				if action is Dictionary:
+					found.append(action)
+	return found

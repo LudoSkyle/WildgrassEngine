@@ -26,7 +26,7 @@ const CHARACTER_WRITTEN: Array[String] = [
 ]
 const CHARACTER_METHODS: Array[String] = [
 	"moveto", "reset_follower", "leave_cycling_state", "animate_from_charset", "cancel_charset_animation", "wait_charset_animation",
-	"set_follower", "find_path", "stop_path",
+	"set_follower", "find_path", "stop_path", "emotion",
 ]
 ## The map's view's (`gm`) and the followers' line's (`follow_me`), called.
 const MAP_METHODS: Array[String] = ["scroll_up", "scroll_down", "scroll_left", "scroll_right"]

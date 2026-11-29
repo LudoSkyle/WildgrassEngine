@@ -65,6 +65,35 @@ func moveto(to_x: int, to_y: int) -> void:
 	walker.place_at(_origin() + Vector2i(to_x, to_y), walker.level)
 
 
+## Studio's emotion over it, as a script's `emotion()`; then its route or
+## its moves of its own wait `wait` ticks (in a route's step, the step takes
+## its tick).
+func emotion(type: Variant, wait: Variant = 34, params: Variant = {}) -> void:
+	var events: Object = _events.get_ref()
+	if events == null:
+		return
+	if wait is Dictionary:
+		params = wait
+		wait = 34
+	var particles: Object = events.get(&"particles")
+	if particles != null:
+		particles.call(&"show", walker, StringName(str(type)), particle_options(params))
+	events.call(&"wait_moves", walker, int(wait))
+
+
+## The options of a particle from Studio's `params`: `oy_offset`,
+## `ox_offset`, `state`.
+static func particle_options(params: Variant) -> Dictionary:
+	var made := {}
+	if not params is Dictionary:
+		return made
+	for pair: Array in [["oy_offset", "offset_y"], ["ox_offset", "offset_x"], ["state", "state"]]:
+		var value: Variant = _option(params, pair[0], null)
+		if value != null:
+			made[pair[1]] = value
+	return made
+
+
 ## A keyword argument of Studio's, given as a String or a StringName key.
 static func _option(options: Dictionary, key: String, default: Variant) -> Variant:
 	return options.get(key, options.get(StringName(key), default))

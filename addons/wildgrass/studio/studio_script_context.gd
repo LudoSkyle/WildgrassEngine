@@ -219,6 +219,28 @@ func stop_path() -> void:
 		walking.stop_path()
 
 
+## Studio's emotion over character `char_id` (-1 the player, 0 this event):
+## its particle `type` (`res://particles/<type>.tres`), `params`' `oy_offset`
+## and `ox_offset` added to its offsets; then the list waits `wait` ticks.
+## Ruby's keyword arguments come last: `emotion(:x, 70, oy_offset: 4)` has
+## no `wait`. A character missing: reported, no wait, as Studio raises.
+func emotion(type: Variant, char_id := 0, wait: Variant = 34, params: Variant = {}) -> void:
+	if wait is Dictionary:
+		params = wait
+		wait = 34
+	if character(char_id) == null:
+		_unsupported("an emotion over character %d (none)" % char_id)
+		return
+	show_particle(char_id, StringName(str(type)), _StudioCharacter.particle_options(params))
+	wait_after(float(wait) / 60.0)
+
+
+## `emotion()` over each of `chars_id`.
+func emotion_on_multiple_npc(type: Variant, chars_id: Array = [0], wait: Variant = 34, params: Variant = {}) -> void:
+	for char_id: Variant in chars_id:
+		emotion(type, int(char_id), wait, params)
+
+
 ## This event, or in a route's step the character moving, as Studio's.
 func _self_character() -> _StudioCharacter:
 	var found: WgWalker = moving if moving != null else this

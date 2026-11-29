@@ -74,6 +74,8 @@ var screen: Object
 var weather: Object
 ## The followers' line, for scripts' words.
 var followers: Object
+## The particles over characters, for scripts' words.
+var particles: Object
 ## A common event to run first as soon as no list holds the player.
 var _common_wanted := 0
 ## Time not yet counted in the paths' ticks.
@@ -273,6 +275,15 @@ func walk_path(walker: WgWalker, target: Variant, options := {}) -> void:
 		_movers[walker] = mover
 	walkers.drive(walker, mover.drive)
 	mover.walk_path(walking)
+
+
+## The route or the moves of its own of `walker` wait `ticks` of RPG
+## Maker's (the reference's character's wait): nothing for a walker with
+## neither. In a route's step, the step takes its tick.
+func wait_moves(walker: WgWalker, ticks: int) -> void:
+	var mover := _movers.get(walker) as _Mover
+	if mover != null:
+		mover.wait(ticks)
 
 
 ## `walker` stops following its path, if it has one.
