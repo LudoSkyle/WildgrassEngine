@@ -152,6 +152,8 @@ var _sheet_animation := {}
 var _sheet_time := 0.0
 ## The cell of its sheet the animation shows.
 var _sheet_cell := Vector2i.ZERO
+## The frame its next step from rest starts on: one foot, then the other.
+var _next_foot := 1
 
 
 func _ready() -> void:
@@ -672,7 +674,28 @@ func _legs_still() -> bool:
 	return is_sliding
 
 
+## Plays `animation_name` at `speed`. A step's animation (walk, run)
+## started from rest starts on a foot, the other one than last time, not on
+## the standing drawing the cycle begins with: the reference's character
+## stands still a moment at each step's start, as if it slid. One started
+## while another step's plays (a turn, walk to run) goes on where it was.
 func _play(animation_name: String, speed: float) -> void:
 	_sprite.speed_scale = speed
-	if _sprite.animation != animation_name or not _sprite.is_playing():
-		_sprite.play(animation_name)
+	if _sprite.animation == animation_name and _sprite.is_playing():
+		return
+	var was_stepping := _sprite.is_playing() and _is_step(_sprite.animation)
+	var kept_frame := _sprite.frame
+	var kept_progress := _sprite.frame_progress
+	_sprite.play(animation_name)
+	var count := _sprite.sprite_frames.get_frame_count(animation_name)
+	if always_stepping or not _is_step(animation_name) or count < 4:
+		return
+	if was_stepping:
+		_sprite.set_frame_and_progress(kept_frame % count, kept_progress)
+	else:
+		_sprite.frame = _next_foot
+		_next_foot = 4 - _next_foot
+
+
+static func _is_step(animation_name: StringName) -> bool:
+	return animation_name.begins_with("walk_") or animation_name.begins_with("run_")

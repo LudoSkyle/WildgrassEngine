@@ -40,10 +40,10 @@ func test_the_autoload_provides_every_service() -> void:
 	var driver := engine.get_node("Reflections")
 	assert_object(driver.get(&"reflections")).is_same(engine.reflections)
 	assert_int(driver.process_priority).is_greater(0)
-	# The particles move on once every walker has.
-	var particles := engine.get_node("Particles")
-	assert_object(particles.get(&"particles")).is_same(engine.particles)
-	assert_int(particles.process_priority).is_greater(0)
+	# The particles and the player's look move on once every walker has.
+	var after := engine.get_node("AfterWalkers")
+	assert_array(after.get(&"calls").map(func(call: Callable) -> int: return call.get_object_id() if call.get_object() == engine.particles else 0)).contains([engine.particles.get_instance_id()])
+	assert_int(after.process_priority).is_greater(0)
 	assert_array(engine.save.part_names()).is_equal([&"story", &"quests", &"bag", &"trainer", &"pokemon", &"party", &"clock", &"daytime", &"pokedex", &"followers", &"map", &"screen", &"look", &"audio", &"lists"])
 	assert_array(engine.hooks.names(&"save_summary")).is_equal([&"wildgrass_clock", &"wildgrass_map", &"wildgrass_pokedex"])
 	# The tests run in a debug build: the Debug entry shows.

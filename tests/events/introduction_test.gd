@@ -74,6 +74,10 @@ func test_the_look_shows_the_sheet_of_the_player_s_state_and_gender() -> void:
 	_player.step(Vector2i.RIGHT, true)
 	looks.advance()
 	assert_object(_shown()).is_same(_sheets["girl_run"])
+	# Stopped, it stands as it walks, though its last step was a run.
+	_player.advance(1.0)
+	looks.advance()
+	assert_object(_shown()).is_same(_sheets["girl_walk"])
 	# A look with no sheet for running shows its walk's.
 	var walking := WgPlayerLook.new()
 	walking.girl = {&"walk": _sheets["girl_walk"]}

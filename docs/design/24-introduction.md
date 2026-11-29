@@ -25,7 +25,7 @@ The sample's own start (the Hub's boat) goes: its new game starts on
 
 | Word | Does |
 |---|---|
-| `Wildgrass.player_look` | the player's sheets: `set_look()` a `WgPlayerLook` (a resource), a sheet for each state it knows (`walk`, `run`; none for running: its walk's), for a boy and a girl; the player shows the one of its state and of `Wildgrass.trainer.girl`, again whenever either changes; none: its own sheet; kept by the save (`look`), a new game shows its own |
+| `Wildgrass.player_look` | the player's sheets: `set_look()` a `WgPlayerLook` (a resource), a sheet for each state it knows (`walk`, `run`; none for running: its walk's), for a boy and a girl; the player shows the one of its state (running only while it runs: stopped, it stands as it walks, where the reference left it in its running stance) and of `Wildgrass.trainer.girl`, again whenever either changes, once every walker has moved; none: its own sheet; kept by the save (`look`), a new game shows its own |
 | `WgEventPlayerGraphic` | RPG Maker's *Change Actor Graphic* on the player (actor 1): the player shows that sheet (none: nothing) until a look is set, or, with a look, until its state changes, as the reference's |
 
 **Studio's**:
