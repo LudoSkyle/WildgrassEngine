@@ -1,0 +1,74 @@
+# Feature 24 — The introduction
+
+Status: designed.
+
+A new game of a Studio project starts where Studio's does, and plays its
+introduction: the sample's professor shows the team, asks the player to
+choose a boy or a girl, then a name, gives some money and sends the player
+on the boat to the Hub (`map002`, its event 1). Today the sample starts at
+the Hub's boat, as if the introduction had been played: the player keeps
+the sample's own sheet, its name and money are the engine's defaults.
+
+## The start
+
+| Studio | The engine |
+|---|---|
+| `System.rxdata`'s `start_map_id`, `start_x`, `start_y` | the title config's `start_map`, `start_cell` (feature 11), given by the Studio layer as a config source; the player faces down, as RPG Maker's |
+
+The sample's own `config/title.json` (the Hub's boat) goes: its new game
+starts on `map002`.
+
+## The player's look
+
+**The engine's**, for any game:
+
+| Word | Does |
+|---|---|
+| `Wildgrass.maps.traveller`'s `look` | the player's sheets: `WgPlayerLook` (a resource), a sheet for each state it knows (`walk`, `run`), for a boy and a girl; the player shows the one of its state and of `Wildgrass.trainer.girl`, again whenever either changes; kept by the save |
+| `WgEventPlayerGraphic` | RPG Maker's *Change Actor Graphic* on the player (actor 1): the player shows that sheet, whatever its state, until a look is set again |
+
+**Studio's**:
+
+| Studio | Words |
+|---|---|
+| command 322 on actor 1 | `WgEventPlayerGraphic`, the sheet from `graphics/characters/` (copied with the maps' sheets); another actor reported |
+| `$game_player.set_appearance_set(base)` | a `WgPlayerLook` of `<base>_m_walk`, `<base>_m_run`, `<base>_f_walk`, `<base>_f_run` (the reference's names; the other states' sheets, cycling, surfing, fishing…, wait for their features) |
+| `$trainer.define_gender(girl)`, `set_gender` | `Wildgrass.trainer.girl`; Studio's gender switch too (its number in Studio's switches) |
+| `$trainer.name = …` | the name of the one played |
+
+## Money and the battles' music
+
+| RPG Maker | The engine |
+|---|---|
+| 125 *Change Gold* (a value or a variable, added or taken) | `WgEventChangeMoney`, on the bag's money |
+| 132 *Change Battle BGM* | `WgEventBattleMusic`: the music battles will play, kept by the save (`Wildgrass.audio.battle_music`), nothing plays it yet |
+
+## Naming the player
+
+RPG Maker's *Name Input Processing* (303: actor 1, at most n letters):
+the engine's naming screen, `WgNamingScreen`, as the reference's: the name
+so far, a keyboard of letters (the language's), erase and done, the
+player's sheet beside it; typed on a keyboard too. Its result is the name
+of the one played. The list waits until it closes. A game opens it with
+`await Wildgrass.screens.open(&"naming", {"max": 12})`.
+
+## Left for later, reported
+
+The introduction also sets the sample's shops (`add_limited_shop`, the
+farmer's Pokémon shop), its berries (`init_berry`) and the day's tints (`tint_time_set`): they wait for the
+shops, the berries and Studio's day and night; the importer reports them
+as today.
+
+## In steps
+
+1. The start, the player's look (its sheets, the graphic command, the
+   gender and the name), money and the battles' music.
+2. The naming screen.
+
+## Checked
+
+On the sample: a new game plays its introduction from `map002`, a boy and
+a girl in turn: the pictures shown and gone, the choices taken, the name
+typed, then the player arrives on the Hub where Studio's introduction
+leaves it, with Studio's sheets for its gender, its name in the messages,
+its money; every door still.
