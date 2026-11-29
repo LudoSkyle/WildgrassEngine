@@ -128,6 +128,18 @@ func test_the_title_s_words_are_studio_s() -> void:
 	assert_array(words).is_equal(["JOUER", "APPUYEZ SUR START", "Quitter", "Nouvelle partie", "Continuer", "Effacer"])
 
 
+func test_the_naming_screen_s_words_are_studio_s_its_name_in_the_engine_s_way() -> void:
+	var lines := PackedStringArray(["en,fr"])
+	for row in 164:
+		lines.append("x,x")
+	lines[163] = "Use your keyboard and press ENTER,Utilisez le clavier"
+	lines[164] = "How would you name %<name>s?,Comment renommer %<name>s ?"
+	_world.sandbox.write("Data/Text/Dialogs/9000.csv", "\n".join(lines) + "\n")
+	_studio = StudioProject.install(_world)
+	_world.texts.language = "fr"
+	assert_array([_world.texts.label("wg.naming.hint"), _world.texts.label("wg.naming.phrase", {"name": "Max"})]).is_equal(["Utilisez le clavier", "Comment renommer Max ?"])
+
+
 func test_studio_s_pockets_come_in_studio_s_order_with_its_names() -> void:
 	_world.sandbox.write("Data/Text/Dialogs/100015.csv", "en,fr\nMedicine,Soins\nPoké Balls,Poké Balls\nBattle Items,Objets de combat\nBerries,Baies\nOther Items,Objets\nTMs,CT\nTreasures,Trésors\nIngredients,Ingrédients\nKey Items,Objets rares\n")
 	_studio = StudioProject.install(_world)

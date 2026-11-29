@@ -220,6 +220,8 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 	assert_object(_built(132, [{"class": "RPG::AudioFile", "name": "Lost", "volume": 100, "pitch": 100}]) as WgEventRaw).is_not_null()
 	assert_object((_built(322, [1, "", 0, "hero", 0]) as WgEventPlayerGraphic).sheet).is_same(sheet)
 	assert_object(_built(322, [2, "", 0, "hero", 0]) as WgEventRaw).is_not_null()
+	assert_int((_built(303, [1, 12]) as WgEventNameInput).letters).is_equal(12)
+	assert_object(_built(303, [2, 12]) as WgEventRaw).is_not_null()
 	# The sheets they show, copied with the maps'.
 	var lists := [[command(322, [1, "", 0, "hero", 0]), command(355, ["$game_player.set_appearance_set('player')"])]]
 	assert_array(StudioEvents.sheets_of([], lists)).is_equal(["hero", "player_m_walk", "player_m_run", "player_f_walk", "player_f_run"])

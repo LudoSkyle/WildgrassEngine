@@ -347,3 +347,9 @@ msgstr "no description"
 
 msgid "wg.debug.no_picture"
 msgstr "No picture:"
+
+msgid "wg.naming.hint"
+msgstr "Use your keyboard and press ENTER"
+
+msgid "wg.naming.phrase"
+msgstr "How would you name {name}?"

@@ -568,6 +568,11 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			kept_music.code = code
 			kept_music.parameters = p
 			return kept_music
+		303:
+			if int(p[0]) == 1:
+				var named := WgEventNameInput.new()
+				named.letters = int(p[1])
+				return named
 		322:
 			if int(p[0]) == 1:
 				var graphic := WgEventPlayerGraphic.new()

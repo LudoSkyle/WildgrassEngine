@@ -153,6 +153,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	screens.register(&"splash", "res://addons/wildgrass/title/splash_screen.tscn")
 	screens.register(&"language_choice", "res://addons/wildgrass/title/language_choice_screen.tscn")
 	screens.register(&"message_box", "res://addons/wildgrass/dialogue/message_box.tscn")
+	screens.register(&"naming", "res://addons/wildgrass/naming/naming_screen.tscn")
 	screens.register(&"item_reveal", "res://addons/wildgrass/bag/item_reveal.tscn")
 	screens.register(&"bag", "res://addons/wildgrass/bag/bag_screen.tscn")
 	screens.register(&"save", "res://addons/wildgrass/save/save_screen.tscn")
