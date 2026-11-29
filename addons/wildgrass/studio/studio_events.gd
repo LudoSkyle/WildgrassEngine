@@ -38,6 +38,8 @@ const EVENT_SOUNDS: Dictionary[int, Array] = {
 	241: [WgEventSound.Kind.MUSIC, "music", "bgm"], 245: [WgEventSound.Kind.AMBIENCE, "ambience", "bgs"],
 	249: [WgEventSound.Kind.JINGLE, "jingles", "me"], 250: [WgEventSound.Kind.EFFECT, "effects", "se"],
 }
+## The states a player's look has sheets for, by Studio's names.
+const LOOK_STATES: Array[String] = ["walk", "run"]
 ## RPG Maker's weathers by number.
 const WEATHERS: Array[StringName] = [&"none", &"rain", &"storm", &"snow"]
 ## RPG Maker's directions.
@@ -76,6 +78,8 @@ var to_translate: Dictionary[String, bool] = {}
 ## A script's `ext_text(file, line)`.
 var _ext_text := RegEx.create_from_string("ext_text\\((\\d+), *(\\d+)\\)")
 ## A script's text naming a line of Studio's files: `"19, 168 …"`.
+## Studio's scripts setting the player's look: `set_appearance_set('base')`.
+static var _appearance_set := RegEx.create_from_string("set_appearance_set\\(\\s*['\"]([^'\"]+)['\"]")
 var _text_reference := RegEx.create_from_string("\"([0-9]+),( |)([0-9]+)")
 ## Each Studio map's id (its RPG Maker number) and its dbSymbol, the engine's
 ## map id: where a transfer goes.
@@ -147,6 +151,24 @@ static func sheets_of(events: Array[Dictionary], lists: Array = []) -> Array[Str
 		var name := str((step.get("parameters", [""]) as Array)[0])
 		if not name.is_empty() and not name in found:
 			found.append(name)
+	for list: Variant in all_lists:
+		for command: Variant in list if list is Array else []:
+			if not command is Dictionary:
+				continue
+			var parameters: Array = command.get("parameters", [])
+			var names: Array[String] = []
+			# The player's graphic (322), and the sheets of a look Studio's
+			# scripts set (`set_appearance_set('player')`).
+			if int(command.get("code", 0)) == 322 and parameters.size() > 3:
+				names.append(str(parameters[3]))
+			elif int(command.get("code", 0)) in [355, 655] and not parameters.is_empty():
+				for found_set in _appearance_set.search_all(str(parameters[0])):
+					for who: String in ["m", "f"]:
+						for state: String in LOOK_STATES:
+							names.append("%s_%s_%s" % [found_set.get_string(1), who, state])
+			for name in names:
+				if not name.is_empty() and not name in found:
+					found.append(name)
 	return found
 
 
@@ -167,10 +189,12 @@ static func event_sounds_of(lists: Array) -> Array[Array]:
 	var found: Array[Array] = []
 	for list: Variant in lists:
 		for command: Variant in list if list is Array else []:
-			if command is Dictionary and EVENT_SOUNDS.has(int(command.get("code", 0))):
+			var code := int(command.get("code", 0)) if command is Dictionary else 0
+			# The battles' music (132) is copied as music.
+			if EVENT_SOUNDS.has(code) or code == 132:
 				var sound: Variant = (command.get("parameters", [{}]) as Array)[0]
 				var name := str((sound as Dictionary).get("name", "")) if sound is Dictionary else ""
-				var entry := [EVENT_SOUNDS[int(command["code"])][2], name]
+				var entry := [EVENT_SOUNDS[241 if code == 132 else code][2], name]
 				if not name.is_empty() and not entry in found:
 					found.append(entry)
 	return found
@@ -278,6 +302,24 @@ func _sound_command(code: int, sound: Dictionary) -> WgEventSound:
 		raw_counts[what] = raw_counts.get(what, 0) + 1
 		return null
 	made.sound = StringName(source.get_file())
+	return made
+
+
+## The battles' music `sound` (an RPG Maker sound) as the engine's command,
+## its file copied as music; null if no file Godot plays.
+func _battle_music(sound: Dictionary) -> WgEventBattleMusic:
+	var made := WgEventBattleMusic.new()
+	made.volume = int(sound.get("volume", 100)) / 100.0
+	made.pitch = int(sound.get("pitch", 100)) / 100.0
+	var name := str(sound.get("name", ""))
+	if name.is_empty():
+		return made
+	var source := sound_file(data_folder, "bgm", name)
+	if source.is_empty() or source.get_extension().to_lower() not in PLAYED_FORMATS:
+		var what := "%s: a sound with no file Godot plays" % COMMANDS[132]
+		raw_counts[what] = raw_counts.get(what, 0) + 1
+		return null
+	made.music = StringName(source.get_file())
 	return made
 
 
@@ -508,6 +550,30 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			scrolled.cells = int(p[1])
 			scrolled.speed = clampi(int(p[2]), 1, 6)
 			return scrolled
+		125:
+			var money := WgEventChangeMoney.new()
+			money.take = int(p[0]) == 1
+			money.by_variable = int(p[1]) == 1
+			if money.by_variable:
+				money.variable = int(p[2])
+			else:
+				money.amount = int(p[2])
+			return money
+		132:
+			var battle := _battle_music(p[0] if p[0] is Dictionary else {})
+			if battle != null:
+				return battle
+			# Counted by what it lacks.
+			var kept_music := WgEventRaw.new()
+			kept_music.code = code
+			kept_music.parameters = p
+			return kept_music
+		322:
+			if int(p[0]) == 1:
+				var graphic := WgEventPlayerGraphic.new()
+				var sheet := str(p[3]) if p.size() > 3 else ""
+				graphic.sheet = texture_of.call(sheet_path(sheet)) if not sheet.is_empty() and texture_of.is_valid() else null
+				return graphic
 		221:
 			return WgEventFreezeScreen.new()
 		222:

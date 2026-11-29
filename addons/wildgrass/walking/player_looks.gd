@@ -1,0 +1,129 @@
+## How the player looks (feature 24): its own sheet, a `WgPlayerLook` (the
+## sheet of its state, `walk` or `run`, and of the trainer played, again
+## whenever either changes), or a sheet a list set (RPG Maker's Change Actor
+## Graphic: shown until a look is set, or, with a look, until its state
+## changes, as the reference's). Kept by the save.
+extends RefCounted
+
+const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
+
+## The look, or null: the player's own sheet.
+var look: WgPlayerLook
+## The sheet a list set, while `graphic_set`; null: nothing shown.
+var graphic: Texture2D
+var graphic_set := false
+
+var _maps: _Maps
+var _trainer: Object
+## The traveller whose own sheet `_own` is.
+var _owner: WgWalker
+var _own: Texture2D
+var _state: StringName = &"walk"
+
+
+func _init(maps: _Maps, trainer: Object) -> void:
+	_maps = maps
+	_trainer = trainer
+
+
+## Shows `made` from now (null: the player's own sheet); a sheet a list set
+## goes.
+func set_look(made: WgPlayerLook) -> void:
+	look = made
+	graphic = null
+	graphic_set = false
+	apply()
+
+
+## Shows `sheet` (null: nothing) until a look is set or, with a look, its
+## state changes.
+func show_graphic(sheet: Texture2D) -> void:
+	graphic = sheet
+	graphic_set = true
+	apply()
+
+
+## Each frame: its state from the player's step, its sheet shown.
+func advance() -> void:
+	var player := _maps.traveller as WgWalker
+	if player == null:
+		return
+	var state: StringName = &"run" if player.is_running else &"walk"
+	if state != _state:
+		_state = state
+		if look != null:
+			graphic_set = false
+	apply()
+
+
+## Shows the sheet it should on the player's sprite now.
+func apply() -> void:
+	var sprite := _sprite()
+	if sprite == null:
+		return
+	var wanted := _own
+	if graphic_set:
+		wanted = graphic
+	elif look != null:
+		wanted = look.sheet(bool(_trainer.get(&"girl")) if _trainer != null else false, _state)
+	if sprite.sheet != wanted:
+		sprite.sheet = wanted
+
+
+## The `look` part of a saved game: the look's sheets and the sheet set.
+func state() -> Dictionary:
+	var saved := {"graphic_set": graphic_set, "graphic": _path(graphic)}
+	if look != null:
+		for who: String in ["boy", "girl"]:
+			var sheets := {}
+			var given: Dictionary = look.get(who)
+			for state_name: StringName in given:
+				sheets[str(state_name)] = _path(given[state_name])
+			saved[who] = sheets
+	return saved
+
+
+func restore(saved: Dictionary) -> void:
+	look = null
+	if saved.get("boy") is Dictionary or saved.get("girl") is Dictionary:
+		look = WgPlayerLook.new()
+		for who: String in ["boy", "girl"]:
+			var given: Variant = saved.get(who, {})
+			var sheets: Dictionary[StringName, Texture2D] = {}
+			if given is Dictionary:
+				for state_name: Variant in given:
+					var sheet := _load(str(given[state_name]))
+					if sheet != null:
+						sheets[StringName(str(state_name))] = sheet
+			look.set(who, sheets)
+	graphic_set = bool(saved.get("graphic_set", false))
+	graphic = _load(str(saved.get("graphic", "")))
+	apply()
+
+
+## A new game: the player's own sheet.
+func reset() -> void:
+	look = null
+	graphic = null
+	graphic_set = false
+	_state = &"walk"
+	apply()
+
+
+func _sprite() -> WgCharacterSprite:
+	var player := _maps.traveller as WgWalker
+	if player == null:
+		return null
+	var sprite := player.get_node_or_null(player.sprite) as WgCharacterSprite
+	if player != _owner:
+		_owner = player
+		_own = sprite.sheet if sprite != null else null
+	return sprite
+
+
+static func _path(texture: Texture2D) -> String:
+	return texture.resource_path if texture != null else ""
+
+
+static func _load(path: String) -> Texture2D:
+	return load(path) as Texture2D if not path.is_empty() and ResourceLoader.exists(path) else null

@@ -302,6 +302,27 @@ func is_jingle_playing() -> bool:
 	return not _jingle.is_empty()
 
 
+
+## The music battles play, as a list set it: `name`, `volume`, `pitch`;
+## empty: the config's. Kept by the save.
+var battle_music: Dictionary = {}
+
+
+## The `audio` part of a saved game: the battles' music.
+func battle_state() -> Dictionary:
+	return {"battle_music": {"name": str(battle_music.get("name", "")), "volume": battle_music.get("volume", 1.0), "pitch": battle_music.get("pitch", 1.0)}} if not battle_music.is_empty() else {}
+
+
+func restore_battle(saved: Dictionary) -> void:
+	var music: Variant = saved.get("battle_music", {})
+	battle_music = {}
+	if music is Dictionary and not (music as Dictionary).is_empty():
+		battle_music = {"name": StringName(str(music.get("name", ""))), "volume": float(music.get("volume", 1.0)), "pitch": float(music.get("pitch", 1.0))}
+
+
+func reset_battle() -> void:
+	battle_music = {}
+
 ## Plays effect `sound_name` over everything, on a free voice, else the first.
 func effect(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
 	setup()

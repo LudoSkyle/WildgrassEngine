@@ -76,6 +76,8 @@ var weather: Object
 var followers: Object
 ## The particles over characters, for scripts' words.
 var particles: Object
+## How the player looks (feature 24).
+var player_look: Object
 ## A common event to run first as soon as no list holds the player.
 var _common_wanted := 0
 ## Time not yet counted in the paths' ticks.
@@ -110,10 +112,13 @@ func advance(delta: float) -> void:
 	_prune_movers()
 	_advance_paths(delta)
 	var current := events_of(maps.current)
+	# A list may free an event before its turn (a warp, a script).
 	for event in current:
-		_check_auto(event)
+		if is_instance_valid(event):
+			_check_auto(event)
 	for event in current:
-		_run_parallel(event, delta)
+		if is_instance_valid(event):
+			_run_parallel(event, delta)
 	_run_common_parallel(delta)
 	if not main.is_running():
 		_start_next()

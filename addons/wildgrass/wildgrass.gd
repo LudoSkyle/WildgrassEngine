@@ -51,6 +51,7 @@ const _Screen := preload("res://addons/wildgrass/screen/screen.gd")
 const _ScreenView := preload("res://addons/wildgrass/screen/screen_view.gd")
 const _Particles := preload("res://addons/wildgrass/particles/particles.gd")
 const _ParticlesDriver := preload("res://addons/wildgrass/particles/particles_driver.gd")
+const _PlayerLooks := preload("res://addons/wildgrass/walking/player_looks.gd")
 
 ## A project setting here names a subclass to use instead of a service.
 const SERVICE_SETTING_PREFIX := "wildgrass/services/"
@@ -94,6 +95,8 @@ var party: _Party
 var screen: _Screen
 ## Particles over characters: emotions (feature 22).
 var particles: _Particles
+## How the player looks: its sheets (feature 24).
+var player_look: _PlayerLooks
 var pokedex: _Pokedex
 var encounters: _Encounters
 var audio: _Audio
@@ -181,6 +184,8 @@ func _init() -> void:
 	particles = _service(&"particles", _Particles, [paths, log, walkers])
 	maps.cleared.connect(particles.clear)
 	events.particles = particles
+	player_look = _service(&"player_look", _PlayerLooks, [maps, trainer])
+	events.player_look = player_look
 	var particles_driver := _ParticlesDriver.new()
 	particles_driver.particles = particles
 	add_child(particles_driver)
@@ -278,6 +283,8 @@ func _add_parts() -> void:
 	save.add_part(&"followers", followers.state, followers.restore, followers.reset)
 	save.add_part(&"map", walkers.map_state, walkers.restore_map, walkers.reset_map, walkers.check_map)
 	save.add_part(&"screen", screen.state, screen.restore, screen.reset)
+	save.add_part(&"look", player_look.state, player_look.restore, player_look.reset)
+	save.add_part(&"audio", audio.battle_state, audio.restore_battle, audio.reset_battle)
 	save.add_part(&"lists", events.lists_state, events.stop_all, events.stop_all)
 	hooks.add(&"save_summary", &"wildgrass_clock", clock.save_summary)
 	hooks.add(&"save_summary", &"wildgrass_map", walkers.map_summary)
@@ -334,6 +341,7 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	clock.advance(delta)
 	events.advance(delta)
+	player_look.advance()
 	screen.advance(delta)
 	daytime.tint_share = screen.day_share
 	daytime.advance(delta)

@@ -87,6 +87,7 @@ const DATA: Dictionary[String, int] = {
 	"terrain_tag": TYPE_INT, "bush": TYPE_BOOL, "counter": TYPE_BOOL, "floor": TYPE_INT, "ramp": TYPE_BOOL,
 }
 
+const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 
 ## Problems met, each a line: a map or a tileset missing, a layer unread.
@@ -1060,6 +1061,44 @@ func write_map_numbers() -> String:
 		if record.has("id"):
 			numbers[str(int(record["id"]))] = symbol
 	data["numbers"] = numbers
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(config_folder))
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		problems.append("%s: cannot be written" % path)
+		return ""
+	file.store_string(JSON.stringify(data, "\t") + "\n")
+	return path
+
+
+## Writes where a new game starts, Studio's (`System.rxdata`'s start map and
+## cell), into the game's title config (`start_map`, `start_cell`,
+## `start_direction` down; its other fields kept, a start point dropped).
+## Returns its path, or "" if Studio's start is not one of its maps.
+func write_start() -> String:
+	var system: Variant = _Reader.new().read_file(data_folder.path_join("System.rxdata"))
+	if not system is Dictionary:
+		problems.append("System.rxdata could not be read: the start not written")
+		return ""
+	var number := int((system as Dictionary).get("start_map_id", 0))
+	var start := ""
+	for symbol in map_symbols():
+		if int(map_record(symbol).get("id", -1)) == number:
+			start = symbol
+	if start.is_empty():
+		problems.append("Studio's start map %d is none of its maps: the start not written" % number)
+		return ""
+	var path := config_folder.path_join("title.json")
+	var data: Dictionary = {}
+	if FileAccess.file_exists(path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not parsed is Dictionary:
+			problems.append("%s: not a JSON object, the start not written" % path)
+			return ""
+		data = parsed
+	data.erase("start_point")
+	data["start_map"] = start
+	data["start_cell"] = {"x": int(system.get("start_x", 0)), "y": int(system.get("start_y", 0))}
+	data["start_direction"] = {"x": 0, "y": 1}
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(config_folder))
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:

@@ -81,6 +81,39 @@ func emotion(type: Variant, wait: Variant = 34, params: Variant = {}) -> void:
 	events.call(&"wait_moves", walker, int(wait))
 
 
+## The player's look from now: the sheets `<base>_m_walk`, `<base>_m_run`,
+## `<base>_f_walk`, `<base>_f_run` of the game's characters, as the
+## reference's names them. Nothing on another character.
+func set_appearance_set(base: Variant) -> void:
+	var events: Object = _events.get_ref()
+	if events == null or base == null or walker != events.get(&"maps").get(&"traveller"):
+		return
+	var looks: Object = events.get(&"player_look")
+	if looks == null:
+		return
+	var look := WgPlayerLook.new()
+	var folder := str(ProjectSettings.get_setting("wildgrass/paths/graphics", "res://graphics/")).trim_suffix("/") + "/characters/"
+	for who: String in ["boy", "girl"]:
+		var sheets: Dictionary[StringName, Texture2D] = {}
+		for state: String in ["walk", "run"]:
+			var path := folder + "%s_%s_%s.png" % [base, "f" if who == "girl" else "m", state]
+			var sheet := _sheet(path)
+			if sheet != null:
+				sheets[StringName(state)] = sheet
+		look.set(who, sheets)
+	looks.call(&"set_look", look)
+
+
+## The sheet at `path`: imported, else read from its file; null if none.
+static func _sheet(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	if not FileAccess.file_exists(path):
+		return null
+	var image := Image.load_from_file(path)
+	return ImageTexture.create_from_image(image) if image != null else null
+
+
 ## The options of a particle from Studio's `params`: `oy_offset`,
 ## `ox_offset`, `state`.
 static func particle_options(params: Variant) -> Dictionary:

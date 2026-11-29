@@ -43,6 +43,7 @@ const Zones := preload("res://addons/wildgrass/maps/zones.gd")
 const Debug := preload("res://addons/wildgrass/debug/debug.gd")
 const Events := preload("res://addons/wildgrass/events/events.gd")
 const Particles := preload("res://addons/wildgrass/particles/particles.gd")
+const PlayerLooks := preload("res://addons/wildgrass/walking/player_looks.gd")
 const EngineTools := preload("res://addons/wildgrass/debug/engine_tools.gd")
 const Sandbox := preload("res://tests/support/sandbox.gd")
 const T := preload("res://tests/support/tile_builder.gd")
@@ -57,6 +58,7 @@ var maps: Maps
 var tiles: Tiles
 var walkers: Walkers
 var particles: Particles
+var player_look: PlayerLooks
 var followers: Followers
 var dialogue: Dialogue
 var texts: Texts
@@ -204,6 +206,8 @@ func _init(parent: Node, map_config := {}) -> void:
 	events.followers = followers
 	particles = Particles.new(paths, logger, walkers)
 	events.particles = particles
+	player_look = PlayerLooks.new(maps, trainer)
+	events.player_look = player_look
 	grass = TallGrass.new(hooks, walkers, tiles)
 	footprints = Footprints.new(paths, config, maps, walkers, tiles)
 	reflections = Reflections.new(config, walkers, tiles)

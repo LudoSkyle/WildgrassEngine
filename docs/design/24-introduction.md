@@ -1,6 +1,7 @@
 # Feature 24 — The introduction
 
-Status: designed.
+Status: in progress. Done: step 1 (the start, the player's look, money,
+the battles' music).
 
 A new game of a Studio project starts where Studio's does, and plays its
 introduction: the sample's professor shows the team, asks the player to
@@ -13,10 +14,10 @@ the sample's own sheet, its name and money are the engine's defaults.
 
 | Studio | The engine |
 |---|---|
-| `System.rxdata`'s `start_map_id`, `start_x`, `start_y` | the title config's `start_map`, `start_cell` (feature 11), given by the Studio layer as a config source; the player faces down, as RPG Maker's |
+| `System.rxdata`'s `start_map_id`, `start_x`, `start_y` | the title config's `start_map`, `start_cell` (feature 11), written by the maps' importer into `config/title.json` (its other fields kept, a start point dropped), as it writes the maps' numbers; the player faces down, as RPG Maker's |
 
-The sample's own `config/title.json` (the Hub's boat) goes: its new game
-starts on `map002`.
+The sample's own start (the Hub's boat) goes: its new game starts on
+`map002`.
 
 ## The player's look
 
@@ -24,24 +25,24 @@ starts on `map002`.
 
 | Word | Does |
 |---|---|
-| `Wildgrass.maps.traveller`'s `look` | the player's sheets: `WgPlayerLook` (a resource), a sheet for each state it knows (`walk`, `run`), for a boy and a girl; the player shows the one of its state and of `Wildgrass.trainer.girl`, again whenever either changes; kept by the save |
-| `WgEventPlayerGraphic` | RPG Maker's *Change Actor Graphic* on the player (actor 1): the player shows that sheet, whatever its state, until a look is set again |
+| `Wildgrass.player_look` | the player's sheets: `set_look()` a `WgPlayerLook` (a resource), a sheet for each state it knows (`walk`, `run`; none for running: its walk's), for a boy and a girl; the player shows the one of its state and of `Wildgrass.trainer.girl`, again whenever either changes; none: its own sheet; kept by the save (`look`), a new game shows its own |
+| `WgEventPlayerGraphic` | RPG Maker's *Change Actor Graphic* on the player (actor 1): the player shows that sheet (none: nothing) until a look is set, or, with a look, until its state changes, as the reference's |
 
 **Studio's**:
 
 | Studio | Words |
 |---|---|
-| command 322 on actor 1 | `WgEventPlayerGraphic`, the sheet from `graphics/characters/` (copied with the maps' sheets); another actor reported |
+| command 322 on actor 1 | `WgEventPlayerGraphic`, the sheet from `graphics/characters/` (copied with the maps' sheets, one missing reported: the sample's `hero_01_ethan` and `hero_01_lyra` are); another actor reported |
 | `$game_player.set_appearance_set(base)` | a `WgPlayerLook` of `<base>_m_walk`, `<base>_m_run`, `<base>_f_walk`, `<base>_f_run` (the reference's names; the other states' sheets, cycling, surfing, fishing…, wait for their features) |
 | `$trainer.define_gender(girl)`, `set_gender` | `Wildgrass.trainer.girl`; Studio's gender switch too (its number in Studio's switches) |
-| `$trainer.name = …` | the name of the one played |
+| `$trainer.name = …` | the name of the one played (`game_trainer` in Studio's words) |
 
 ## Money and the battles' music
 
 | RPG Maker | The engine |
 |---|---|
 | 125 *Change Gold* (a value or a variable, added or taken) | `WgEventChangeMoney`, on the bag's money |
-| 132 *Change Battle BGM* | `WgEventBattleMusic`: the music battles will play, kept by the save (`Wildgrass.audio.battle_music`), nothing plays it yet |
+| 132 *Change Battle BGM* | `WgEventBattleMusic`: the music battles will play, its file copied as music, kept by the save (`audio`: `Wildgrass.audio.battle_music`), nothing plays it yet |
 
 ## Naming the player
 
@@ -70,5 +71,7 @@ as today.
 On the sample: a new game plays its introduction from `map002`, a boy and
 a girl in turn: the pictures shown and gone, the choices taken, the name
 typed, then the player arrives on the Hub where Studio's introduction
-leaves it, with Studio's sheets for its gender, its name in the messages,
-its money; every door still.
+leaves it (its transfer, then the arrival's walk), with Studio's sheets for
+its gender, its name, its money, no picture left; every door still; the
+other judges start past the introduction. Step 1 checks all but the name
+typed.

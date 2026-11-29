@@ -538,6 +538,23 @@ func test_the_map_numbers_go_into_the_game_s_map_config_its_other_fields_kept() 
 	assert_dict(written).is_equal({"tile_size": 32.0, "numbers": {"1": "map001", "2": "map002", "5": "harbour"}})
 
 
+func test_a_new_game_starts_where_studio_s_does_the_title_config_s_other_fields_kept() -> void:
+	const Writer := preload("res://tests/support/marshal_writer.gd")
+	var file := FileAccess.open(_data + "System.rxdata", FileAccess.WRITE)
+	file.store_buffer(Writer.bytes_of({"class": "RPG::System", "start_map_id": 2, "start_x": 16, "start_y": 17}))
+	file.close()
+	_world.sandbox.write_json("config/title.json", {"name": "Test", "start_point": "Boat", "start_map": "map001"})
+	_importer.config_folder = _world.sandbox.root + "config"
+	assert_str(_importer.write_start()).is_equal(_world.sandbox.root + "config/title.json")
+	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/title.json"))
+	assert_dict(written).is_equal({"name": "Test", "start_map": "map002", "start_cell": {"x": 16.0, "y": 17.0}, "start_direction": {"x": 0.0, "y": 1.0}})
+	file = FileAccess.open(_data + "System.rxdata", FileAccess.WRITE)
+	file.store_buffer(Writer.bytes_of({"class": "RPG::System", "start_map_id": 9, "start_x": 1, "start_y": 1}))
+	file.close()
+	assert_str(_importer.write_start()).is_empty()
+	assert_bool(_importer.problems.has("Studio's start map 9 is none of its maps: the start not written")).is_true()
+
+
 func test_a_map_s_events_are_written_in_its_scene_their_sheets_and_common_events_too() -> void:
 	const Events := preload("res://tests/studio/events_test.gd")
 	const Writer := preload("res://tests/support/marshal_writer.gd")
