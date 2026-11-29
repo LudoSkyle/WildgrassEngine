@@ -46,6 +46,8 @@ const PATH_COSTS: Dictionary[String, int] = {"road": 2, "sand": 4, "swamp_border
 ## The others (a line with Studio's own variables, or none) are the game's.
 const LABELS: Dictionary[String, String] = {
 	"wg.yes": "100011:27",
+	"wg.naming.hint": "9000:162",
+	"wg.naming.phrase": "9000:163",
 	"wg.trainer.boy": "9000:2",
 	"wg.trainer.girl": "9000:3",
 	"wg.no": "100011:28",
@@ -282,6 +284,9 @@ func _pokedex() -> Dictionary:
 	return {"dexes": ["regional"]} if _species.has_regional() else {}
 
 
+var _placeholders := RegEx.create_from_string("%<(\\w+)>s")
+
+
 ## A translation per language of Studio's texts, saying the engine's labels
 ## with Studio's words.
 func _add_translations() -> void:
@@ -295,7 +300,8 @@ func _add_translations() -> void:
 				var translation := Translation.new()
 				translation.locale = _locale_of(column, columns)
 				by_column[column] = translation
-			by_column[column].add_message(label, cells[column])
+			# Studio's `%<name>s` is the engine's `{name}`.
+			by_column[column].add_message(label, _placeholders.sub(cells[column], "{$1}", true))
 	for column: String in by_column:
 		TranslationServer.add_translation(by_column[column])
 		_translations.append(by_column[column])

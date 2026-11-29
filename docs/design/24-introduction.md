@@ -1,7 +1,7 @@
 # Feature 24 — The introduction
 
-Status: in progress. Done: step 1 (the start, the player's look, money,
-the battles' music).
+Status: done: step 1 (the start, the player's look, money, the battles'
+music), step 2 (the naming screen).
 
 A new game of a Studio project starts where Studio's does, and plays its
 introduction: the sample's professor shows the team, asks the player to
@@ -47,11 +47,18 @@ The sample's own start (the Hub's boat) goes: its new game starts on
 ## Naming the player
 
 RPG Maker's *Name Input Processing* (303: actor 1, at most n letters):
-the engine's naming screen, `WgNamingScreen`, as the reference's: the name
-so far, a keyboard of letters (the language's), erase and done, the
-player's sheet beside it; typed on a keyboard too. Its result is the name
-of the one played. The list waits until it closes. A game opens it with
-`await Wildgrass.screens.open(&"naming", {"max": 12})`.
+`WgEventNameInput`, the engine's naming screen, `WgNamingScreen`
+(`naming`), as the reference's: the map behind, blurred; a window with
+the player's sheet (its first cell), a phrase (`wg.naming.phrase`: "How
+would you name {name}?"), the name so far in as many slots as it may have
+letters, the next one blinking; a hint below (`wg.naming.hint`). Typed on
+a keyboard, as the reference's: a letter adds itself, Backspace erases,
+Ctrl+V pastes, Enter confirms the name typed, or the one it started with
+if none is left; no cancel, nothing for a joypad (the reference has
+none). It starts with the trainer's name; the name confirmed is the
+trainer's. The list waits until it closes. A game opens it with
+`Wildgrass.screens.open(&"naming", {"name": …, "max": 12})`, its `result`
+once `closed`. Another actor's: reported.
 
 ## Left for later, reported
 
@@ -72,6 +79,6 @@ On the sample: a new game plays its introduction from `map002`, a boy and
 a girl in turn: the pictures shown and gone, the choices taken, the name
 typed, then the player arrives on the Hub where Studio's introduction
 leaves it (its transfer, then the arrival's walk), with Studio's sheets for
-its gender, its name, its money, no picture left; every door still; the
-other judges start past the introduction. Step 1 checks all but the name
-typed.
+its gender, its name typed (erased and typed again as a boy, kept as a
+girl), its money, no picture left; every door still; the other judges
+start past the introduction.

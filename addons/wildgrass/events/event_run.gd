@@ -302,6 +302,32 @@ func say(text: String) -> void:
 	_end_wait(mine)
 
 
+## RPG Maker's name input for the player (feature 24): the naming screen,
+## starting with the trainer's name, at most `letters` letters, the
+## player's sheet beside it; the name confirmed is the trainer's. The list
+## waits until it closes.
+func name_player(letters: int) -> void:
+	var walkers: Object = events.get(&"walkers")
+	var screens: Object = walkers.get(&"screens") if walkers != null else null
+	var trainer: Object = events.get(&"trainer")
+	if screens == null or trainer == null:
+		unsupported("naming the player (no screens or trainer)")
+		return
+	var player := events.get(&"maps").get(&"traveller") as WgWalker
+	var sprite := player.get_node_or_null(player.sprite) as WgCharacterSprite if player != null else null
+	var mine := _start_wait()
+	var screen: WgScreen = screens.call(&"open", &"naming", {
+		"name": str(trainer.get(&"name")), "max": letters, "character": sprite.sheet if sprite != null else null, "texts": events.get(&"texts"),
+	})
+	if screen == null:
+		_end_wait(mine)
+		return
+	if not screen.is_closed():
+		await screen.closed
+	trainer.set(&"name", str(screen.get(&"result")))
+	_end_wait(mine)
+
+
 ## Asks `question` and `choices`; the answer is kept for the `WgEventWhen`
 ## at `at`. `cancel_answer`: what cancel answers, -1 nothing.
 func ask(question: String, choices: Array[String], cancel_answer: int, at: int) -> void:
