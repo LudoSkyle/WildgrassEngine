@@ -10,6 +10,7 @@ const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_regi
 const _Display := preload("res://addons/wildgrass/core/display/display.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _Clock := preload("res://addons/wildgrass/core/clock/clock.gd")
+const _DataLoader := preload("res://addons/wildgrass/core/data/data_loader.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
 const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
@@ -64,6 +65,8 @@ var config: _ConfigRegistry
 var display: _Display
 var hooks: _Hooks
 var clock: _Clock
+## Reads every data resource at start (foundation: Data).
+var data: _DataLoader
 var texts: _Texts
 var screens: _ScreenRegistry
 var maps: _Maps
@@ -242,6 +245,11 @@ func _init() -> void:
 	studio = _service(&"studio", _Studio, [paths, log, config, hooks])
 	if studio.is_project():
 		studio.install(texts, items, quests, species, types, moves, abilities, natures, pokedex, encounters, zones)
+	# Every item, species, move, ability, nature and type read once, while
+	# the title shows: no screen reads a list as it opens.
+	data = _service(&"data", _DataLoader, [log])
+	data.start([items, species.get(&"_catalog"), moves.get(&"_catalog"), abilities.get(&"_catalog"), natures.get(&"_catalog"), types.get(&"_catalog")])
+	title.data = data
 	menu.services.merge({"pokedex": pokedex, "species": species, "types": types, "screens": screens, "party": party, "items": items, "moves": moves, "audio": audio, "abilities": abilities, "natures": natures, "zones": zones, "maker": pokemon, "config": config})
 	menu.add_entry(&"pokedex", "wg.menu.pokedex", _open_pokedex, (config.get_config(&"pokedex") as WgPokedexConfig).condition, &"bag")
 	hooks.add(&"story_term", &"wildgrass_party", party.read_term)
@@ -364,6 +372,7 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
+	data.advance()
 	clock.advance(delta)
 	events.advance(delta)
 	screen.advance(delta)

@@ -63,6 +63,52 @@ func ids() -> Array[StringName]:
 	return known
 
 
+## Every file of the folder not read yet, `[id, path]`: what the data
+## loader reads at start (foundation: Data).
+func pending_loads() -> Array:
+	var pending := []
+	var folder := _paths.root(&"items")
+	if folder.is_empty() or not DirAccess.dir_exists_absolute(folder):
+		return pending
+	for file in DirAccess.get_files_at(folder):
+		var name := file.trim_suffix(".remap")
+		if name.ends_with(".tres") and not _items.has(StringName(name.get_basename())):
+			pending.append([StringName(name.get_basename()), folder.path_join(name)])
+	return pending
+
+
+## The ids the sources list that nothing gave yet, nor the folder has.
+func source_ids() -> Array[StringName]:
+	var listed: Array[StringName] = []
+	for lister in _listers:
+		var given: Variant = lister.call()
+		for id: Variant in given if given is Array else []:
+			var known := StringName(str(id))
+			if not _items.has(known) and known not in listed and _from_folder_path(known).is_empty():
+				listed.append(known)
+	return listed
+
+
+## Takes `resource`, read for `id` by the data loader, unless one is known
+## for that id already (registered wins).
+func adopt(id: StringName, resource: Resource) -> void:
+	if _items.has(id) or not resource is WgItem:
+		return
+	if (resource as WgItem).id.is_empty():
+		(resource as WgItem).id = id
+	_items[id] = resource
+
+
+## `find` for the data loader: `report` false keeps an unknown one quiet.
+func find(id: StringName, report := true) -> WgItem:
+	return item(id) if report else _find(id)
+
+
+func _from_folder_path(id: StringName) -> String:
+	var path := _paths.resolve(&"items", "%s.tres" % id)
+	return path if not path.is_empty() and ResourceLoader.exists(path) else ""
+
+
 ## The item of that id; null, logged once, if unknown.
 func item(id: StringName) -> WgItem:
 	var found := _find(id)

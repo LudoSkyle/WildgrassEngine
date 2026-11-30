@@ -87,6 +87,23 @@ Then:
   at any refresh rate. Controls stay snapped to game pixels;
 - aspect ratio kept, height filled, bars on the sides; nearest filtering.
 
+## Data
+
+A game reads its data once, at start, as the reference does: every item,
+species, move, ability, nature and type (`Wildgrass.data`, the data
+loader). The folders' files are asked of Godot's threads as the engine
+starts, while the splash and the title show; what a source gives (a Studio
+project's) is read after them, a little each frame (4 ms, one at least).
+Each catalog keeps what is read; one registered by the game wins.
+
+- `Wildgrass.data.is_loaded()`, signal `loaded`, `await
+  Wildgrass.data.wait()`. A new game and a continued one wait for it
+  (feature 11); a game that starts its own way awaits it.
+- Measured on the sample (2746 resources): read 0.56 s after start, the
+  title showing; a full bag then opens in 31 ms.
+- Exported, Godot turns the text resources into binary ones, faster to
+  read again.
+
 ## Screens
 
 ```gdscript
@@ -100,6 +117,11 @@ if bag and not bag.is_closed():
   `wildgrass/screens/<name>`, the registered default.
 - `open()` returns `null`, logged, if the name is unknown, the scene missing,
   or its root not a `WgScreen`.
+- **A screen opens at once, however full what it lists.** The data it lists
+  is read at start (above); a screen reads nothing more of it as it opens,
+  and anything heavier it shows (a picture of each entry) a little each
+  frame. Its first opening is measured in a fresh game, the list full: the
+  bag with every item, the species view with every species.
 - `WgScreen`: override `_on_open(args)`, `_on_close()`, `_on_input(event)`,
   `_repeats(key)` (false keeps a held key from going again, feature 4);
   call `close()`; signal `closed`, emitted once. A screen freed or removed

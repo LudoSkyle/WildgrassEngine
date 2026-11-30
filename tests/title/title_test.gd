@@ -206,6 +206,33 @@ func test_with_no_point_a_new_game_starts_on_the_start_cell_facing_its_way() -> 
 	assert_that(_player.cell).is_equal(Vector2i(4, 2))
 
 
+func test_a_game_starts_once_the_data_is_read() -> void:
+	_settings({"start_map": "home", "start_cell": {"x": 2, "y": 3}})
+	_world.title.show_title()
+	var loader := preload("res://addons/wildgrass/core/data/data_loader.gd").new(_world.logger)
+	_world.sandbox.set_setting("wildgrass/paths/items", _world.sandbox.root + "items/")
+	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "items/")
+	ResourceSaver.save(WgItem.new(), _world.sandbox.root + "items/potion.tres")
+	loader.start([_world.items])
+	_world.title.data = loader
+	var started := []
+	var starting := func() -> void: started.append(await _world.title.new_game(1))
+	starting.call()
+	for _frame in 3:
+		await get_tree().process_frame
+	assert_array(started).is_empty()
+	assert_str(_world.maps.current_id).is_not_equal("home")
+	while not loader.is_loaded():
+		loader.advance()
+		await get_tree().process_frame
+	for _frame in 30:
+		await get_tree().process_frame
+		if not started.is_empty():
+			break
+	assert_array(started).is_equal([true])
+	_world.title.data = null
+
+
 func test_a_new_game_with_no_start_map_or_no_traveller_is_logged_and_the_title_stays() -> void:
 	_world.title.show_title()
 	_world.story.set_flag(&"kept")
