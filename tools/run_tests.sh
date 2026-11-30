@@ -1,11 +1,15 @@
 #!/bin/bash
-# Runs the engine tests headless. Usage: tools/run_tests.sh [res://tests/path]
+# Runs the engine tests headless. Usage: tools/run_tests.sh [res://tests/path …]
+# (every path given, each a folder or a file; none: every test)
 # GODOT: the Godot 4.7 binary (default: "godot" from PATH).
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 godot="${GODOT:-godot}"
-target="${1:-res://tests}"
+targets=()
+for path in "${@:-res://tests}"; do
+	targets+=(-a "$path")
+done
 
 if [ ! -f "$root/addons/gdUnit4/plugin.cfg" ]; then
 	echo "gdUnit4 is missing: run tools/install_gdunit4.sh first." >&2
@@ -34,7 +38,7 @@ trap 'rm -f "$log"' EXIT
 status=0
 "$godot" --headless --path "$root" -s -d --remote-debug tcp://127.0.0.1:0 \
 	res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
-	-a "$target" -c --ignoreHeadlessMode -- --test 2>&1 | tee "$log" || status=$?
+	"${targets[@]}" -c --ignoreHeadlessMode -- --test 2>&1 | tee "$log" || status=$?
 
 # Godot only warns about objects left alive at exit: fail on it.
 if grep -q "leaked at exit" "$log"; then
