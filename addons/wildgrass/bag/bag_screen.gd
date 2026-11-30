@@ -129,7 +129,7 @@ func refresh() -> void:
 			var row := tree.create_item(root)
 			row.set_text(0, texts.label(item.name))
 			if tree.columns > 1:
-				var count := "×%d" % bag.count(id) if item.consumed else ""
+				var count := "×%d" % bag.count(id) if item.consumed or item.stacks else ""
 				row.set_text(1, count)
 				row.set_text_alignment(1, HORIZONTAL_ALIGNMENT_RIGHT)
 				widest = maxf(widest, font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 2 * tree.get_theme_constant(&"h_separation"))

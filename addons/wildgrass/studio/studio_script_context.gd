@@ -13,6 +13,7 @@ const _StudioParty := preload("res://addons/wildgrass/studio/studio_party.gd")
 const _StudioMap := preload("res://addons/wildgrass/studio/studio_map.gd")
 const _StudioFollowMe := preload("res://addons/wildgrass/studio/studio_follow_me.gd")
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
+const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
 
 ## Studio's common event shown as a trainer appears (a player seen in a band).
 const APPEARANCE := 2
@@ -33,6 +34,20 @@ const HASH_OPTIONS: Dictionary[String, String] = {
 const TEXT_REFERENCE := "^([0-9]+),( |)([0-9]+)"
 ## Studio's names of the directions.
 const NAMED_DIRECTIONS: Dictionary[StringName, int] = {&"down": 2, &"left": 4, &"right": 6, &"up": 8}
+## Studio's item messages (its text file 41), imported as keys.
+const ITEM_TEXTS := 100041
+## Its lines: an item given, a key item given, a TM given, an item found, a
+## TM found, no room.
+const ITEM_GIVEN := 0
+const KEY_ITEM_GIVEN := 1
+const TM_GIVEN := 3
+const ITEM_FOUND := 4
+const TM_FOUND := 6
+const NO_ROOM := 7
+## Studio's colors of an item's name and of the text after it.
+const ITEM_COLOR := 11
+## The placeholders of a line of Studio's, its own values: `{trname_0}`.
+const STUDIO_VALUE := "\\{([a-z0-9_]+)\\}"
 
 ## The player, as Studio's scripts see it (`$game_player`).
 var gp: _StudioCharacter:
@@ -55,6 +70,10 @@ var game_trainer: _StudioTrainer:
 var gm: _StudioMap:
 	get:
 		return _StudioMap.new(_events())
+## The bag, as Studio's scripts change and count it (`$bag`).
+var bag: _StudioBag:
+	get:
+		return _StudioBag.new(_events().get(&"bag"), _events().get(&"items"))
 ## The followers' line, as Studio's scripts turn it off and back.
 var follow_me: _StudioFollowMe:
 	get:
@@ -167,6 +186,105 @@ func detect_player_rect(across: int, along: int) -> bool:
 
 func detect_player_circle(distance_squared: int) -> bool:
 	return player_in_circle(distance_squared)
+
+
+## Studio's `pick_item`: an item found on the ground, its event gone for
+## good unless `no_delete`.
+func pick_item(id: Variant, count := 1, no_delete := false) -> void:
+	add_item(id, no_delete, {"text_id": ITEM_FOUND, "count": count})
+
+
+## Studio's `give_item`: an item given, its event staying; a key item's
+## text its own. False if it did not fit.
+func give_item(id: StringName, count := 1) -> bool:
+	var item: WgItem = _item(id)
+	var key_item := item != null and item.pocket == &"key_items"
+	return add_item(id, true, {"text_id": KEY_ITEM_GIVEN if key_item else ITEM_GIVEN, "count": count})
+
+
+## Studio's `add_item` (`options`: `text_id` 4, `no_space_text_id` 7,
+## `color` 11, `count` 1, as its keyword arguments): the bag too full, its
+## text `no_space_text_id` said and nothing given; else the items in the
+## bag (their jingle played), this event deleted for good unless
+## `no_delete`, its text `text_id` said (a TM's or an HM's 3 or 6, with its
+## move). Said once the script ends, as the reference's; then the list
+## waits 2 ticks. False if it did not fit.
+func add_item(id: Variant, no_delete := false, options := {}) -> bool:
+	var count := int(_option(options, "count", 1))
+	var color := int(_option(options, "color", ITEM_COLOR))
+	var item_id := bag.item_id(id)
+	var item: WgItem = _item(item_id)
+	var given := false
+	if item == null:
+		_unsupported("an item Studio's scripts name but the game has not")
+	elif not bool(_events().get(&"bag").call(&"can_add", item_id, count)):
+		_say_item(int(_option(options, "no_space_text_id", NO_ROOM)), item, count, color, 0)
+	else:
+		var text_id := int(_option(options, "text_id", ITEM_FOUND))
+		var move := ""
+		if item.kind == &"tech" and item.data.has("move"):
+			text_id = TM_GIVEN if text_id <= TM_GIVEN else TM_FOUND
+			move = _move_name(StringName(str(item.data["move"])))
+		_events().get(&"bag").call(&"give", item_id, count)
+		_say_item(text_id, item, count, color, 1, move)
+		given = true
+		if not no_delete:
+			delete_this_event_forever()
+	wait_after(2.0 / 60.0)
+	return given
+
+
+## Says line `text_id` of Studio's item messages, once the script ends, as
+## the reference fills it: the player's name, the item's (its plural past
+## one) in color `color` in slot `slot`, the move's, the count and a space;
+## every other code nothing. Its own message: no speaker, the game's voice.
+func _say_item(text_id: int, item: WgItem, count: int, color: int, slot: int, move := "") -> void:
+	var texts: Object = _events().get(&"texts")
+	if texts == null:
+		_unsupported("messages (no texts)")
+		return
+	var key := "dialogs.%d.%d" % [ITEM_TEXTS, text_id]
+	var line := str(texts.call(&"translate", key))
+	if line == key:
+		# Not imported: the engine's own words.
+		line = "wg.item.no_room" if text_id == NO_ROOM else "wg.item.found"
+		line = str(texts.call(&"translate", line)).replace("{item}", "{item2_%d}" % slot)
+	var values := {
+		"trname_0": game_trainer.name, "item2_%d" % slot: str(texts.call(&"label", item.name_for(count))),
+		"move_2": move, "count_1": "%d " % count,
+	}
+	var shade := _studio_color(color)
+	for colored: String in ["item2_%d" % slot, "move_2"]:
+		if shade != "":
+			line = line.replace("{%s}" % colored, "[color=%s]{%s}[/color]" % [shade, colored])
+	# Studio's other codes, as the reference cleans them: those the game has
+	# no value for.
+	for found in RegEx.create_from_string(STUDIO_VALUE).search_all(line):
+		if not values.has(found.get_string(1)) and texts.call(&"value", StringName(found.get_string(1))) == null:
+			values[found.get_string(1)] = ""
+	say_after(line, {"values": values})
+
+
+## Color `index` of Studio's palette, as the dialogue config has it
+## (`#rrggbb`); "" without one.
+func _studio_color(index: int) -> String:
+	var dialogue: Object = _events().get(&"dialogue")
+	var colors: Array = dialogue.call(&"config").colors if dialogue != null else []
+	return "#" + str(colors[index]).trim_prefix("#") if index >= 0 and index < colors.size() else ""
+
+
+## The item `id`, or null (logged once by the items).
+func _item(id: StringName) -> WgItem:
+	var items: Object = _events().get(&"items")
+	return items.call(&"item", id) if items != null and not id.is_empty() else null
+
+
+## The name of move `id`, as the game shows it.
+func _move_name(id: StringName) -> String:
+	var moves: Object = _events().get(&"moves")
+	var texts: Object = _events().get(&"texts")
+	var move: WgMove = moves.call(&"find", id) if moves != null else null
+	return str(texts.call(&"label", move.name)) if move != null and texts != null else str(id)
 
 
 ## Removes this event for good.

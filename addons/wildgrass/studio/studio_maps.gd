@@ -1131,6 +1131,31 @@ func write_movement() -> String:
 	return path
 
 
+## Writes Studio's text colors into the `dialogue` config (`colors`), the
+## rest of it kept: a script's messages color their words at play time.
+## Returns its path, or "" without a palette.
+func write_text_colors() -> String:
+	var colors := _events_reader().messages.palette()
+	if colors.is_empty():
+		return ""
+	var path := config_folder.path_join("dialogue.json")
+	var data: Dictionary = {}
+	if FileAccess.file_exists(path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not parsed is Dictionary:
+			problems.append("%s: not a JSON object, the colors not written" % path)
+			return ""
+		data = parsed
+	data["colors"] = colors
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(config_folder))
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		problems.append("%s: cannot be written" % path)
+		return ""
+	file.store_string(JSON.stringify(data, "\t") + "\n")
+	return path
+
+
 ## Writes the words of the messages and choices imported so far into the
 ## translation file `dialogs.csv` beside the maps, which the game lists in its
 ## localization settings. Returns its path, or "".

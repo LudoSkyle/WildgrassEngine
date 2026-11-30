@@ -130,6 +130,27 @@ func test_a_file_copied_already_the_same_is_not_copied_again() -> void:
 	assert_str(FileAccess.get_file_as_string(_world.sandbox.root + "game/audio/cries/0172.ogg")).is_equal("another cry")
 
 
+func test_items_become_the_game_s_their_icons_copied_studio_s_number_kept() -> void:
+	_world.sandbox.write_json("Data/Studio/items/stardust.json", {"klass": "Item", "id": 90, "dbSymbol": "stardust", "icon": "090", "price": 3000, "socket": 1, "isLimited": true})
+	_world.sandbox.write_json("Data/Studio/items/hm03.json", {"klass": "TechItem", "id": 422, "dbSymbol": "hm03", "icon": "422", "socket": 3, "isLimited": false, "move": "surf"})
+	_world.sandbox.write("graphics/icons/090.png", "icon")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "game/graphics/")
+	_texts(100012, {90: "Stardust,Poussière Étoile", 422: "HM03,CS03"})
+	_texts(9001, {90: "Stardusts,Poussières Étoile"})
+	assert_int(_importer.write_items()).is_equal(2)
+	var stardust := load(_world.sandbox.root + "items/stardust.tres") as WgItem
+	var game := _world.sandbox.root + "game/"
+	assert_array([stardust.name, stardust.plural, stardust.pocket, stardust.price, stardust.stacks, stardust.data["number"], stardust.icon_path]).is_equal(["item.stardust.name", "item.stardust.plural", &"items", 3000, true, 90, game + "graphics/icons/090.png"])
+	assert_str(FileAccess.get_file_as_string(game + "graphics/icons/090.png")).is_equal("icon")
+	# A TM's move kept; an icon Studio has not, none.
+	var hm := load(_world.sandbox.root + "items/hm03.tres") as WgItem
+	assert_array([hm.kind, hm.data["move"], hm.icon_path, hm.consumed]).is_equal([&"tech", "surf", "", false])
+	_importer.write_translations()
+	var words := FileAccess.get_file_as_string(_world.sandbox.root + "locale/data.csv")
+	for line: String in ["item.stardust.name,Stardust,Poussière Étoile", "item.stardust.plural,Stardusts,Poussières Étoile", "item.hm03.name,HM03,CS03"]:
+		assert_str(words).contains(line)
+
+
 func test_types_and_their_names() -> void:
 	_world.sandbox.write_json("Data/Studio/types/fire.json", {"klass": "Type", "id": 2, "dbSymbol": "fire", "textId": 2, "color": "#ff0000", "damageTo": [{"defensiveType": "grass", "factor": 2}]})
 	_texts(100003, {2: "Fire,Feu"})

@@ -33,6 +33,10 @@ var walkers: _Walkers
 var tiles: Object
 ## Set once the bag exists: money and items for conditions and variables.
 var bag: Object
+## The items service: what an item is (set by the engine).
+var items: Object
+## The moves service: a TM's move (set by the engine).
+var moves: Object
 ## Set once the audio exists: a route's sounds.
 var audio: Object
 ## Set once the dialogue exists: messages and choices.

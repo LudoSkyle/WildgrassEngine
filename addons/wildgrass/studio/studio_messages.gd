@@ -11,6 +11,12 @@ const _StudioTexts := preload("res://addons/wildgrass/studio/studio_texts.gd")
 const MONEY := " $"
 ## The flag Studio reads as the player's gender (switch 1: a girl).
 const GIRL := "switch_1"
+## Studio's item messages (its text file 41): the lines the items' words
+## say (found, given, a TM's, no room), and the one code the reference
+## fills in them, the count and a space.
+const ITEM_FILE := 100041
+const ITEM_LINES: Array[int] = [0, 1, 3, 4, 6, 7]
+const ITEM_COUNT := "[VAR 1402(0001)]"
 ## Studio's names of the keys, as Godot's input actions.
 const KEYS: Dictionary[String, String] = {
 	"a": "ui_accept", "b": "ui_cancel", "x": "ui_focus_next", "y": "ui_focus_prev",
@@ -157,14 +163,26 @@ func text_key(file: int, at: int) -> String:
 	return _key(file, at)
 
 
-func _key(file: int, at: int) -> String:
+## The lines of Studio's item messages as keys, the count kept as
+## `{count_1}`.
+func item_keys() -> void:
+	for at in ITEM_LINES:
+		_key(ITEM_FILE, at, {ITEM_COUNT: "{count_1}"})
+
+
+## The key of line `at` of `file`, its words written in each language;
+## `replaced`: Studio's codes given another text first.
+func _key(file: int, at: int, replaced := {}) -> String:
 	var key := "dialogs.%d.%d" % [file, at]
 	if not translations.has(key):
 		var words := {}
 		for code in languages():
 			# What cannot be shown is counted once, in the first language.
 			_counting = code == languages()[0]
-			words[code] = convert_text(line(file, at, code), code)
+			var said := line(file, at, code)
+			for code_text: String in replaced:
+				said = said.replace(code_text, replaced[code_text])
+			words[code] = convert_text(said, code)
 		_counting = true
 		translations[key] = words
 	return key
@@ -191,10 +209,14 @@ func _gendered(found: RegExMatch) -> String:
 ## Studio's `[VAR NAME(000n)]`: the value `name_n`, as the Studio layer reads it.
 func _var(found: RegExMatch) -> String:
 	var value_name := found.get_string(1).to_lower()
+	# A code of digits alone (a format code: an article, a particle) shows
+	# nothing, with an argument or not.
+	if value_name.is_valid_int():
+		return ""
 	var index := found.get_string(2).get_slice(",", 0).strip_edges()
 	if index.is_valid_hex_number():
 		value_name += "_%d" % index.hex_to_int()
-	return "" if value_name.is_valid_int() else "{%s}" % value_name
+	return "{%s}" % value_name
 
 
 ## The properties of `:[name=…;align=…]:` as the engine's tags.
@@ -261,14 +283,35 @@ func _markers(text: String) -> String:
 
 
 ## Studio's text colour `index`: the fill row of its colour picture.
+## Studio's text colors, by number, as `#rrggbb`: its palette's second row
+## (`graphics/windowskins/_colors.png`); empty without one.
+func palette() -> Array[String]:
+	var colors: Array[String] = []
+	if not FileAccess.file_exists(_palette_file()):
+		return colors
+	for index in _colors_image().get_width():
+		colors.append("#" + _color(index).to_html(false))
+	return colors
+
+
 func _color(index: int) -> Color:
+	var image := _colors_image()
+	return image.get_pixel(clampi(index, 0, image.get_width() - 1), 1)
+
+
+## Studio's palette, read once; white without one.
+func _colors_image() -> Image:
 	if _colors == null:
-		var path := data_folder.path_join("../graphics/windowskins/_colors.png").simplify_path()
+		var path := _palette_file()
 		_colors = Image.load_from_file(path) if FileAccess.file_exists(path) else null
 		if _colors == null:
 			_colors = Image.create(1, 3, false, Image.FORMAT_RGBA8)
 			_colors.fill(Color.WHITE)
-	return _colors.get_pixel(clampi(index, 0, _colors.get_width() - 1), 1)
+	return _colors
+
+
+func _palette_file() -> String:
+	return data_folder.path_join("../graphics/windowskins/_colors.png").simplify_path()
 
 
 ## `[` written as text, never read as a tag.

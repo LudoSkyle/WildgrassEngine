@@ -42,6 +42,8 @@ const TEXT_METHODS: Array[String] = ["set_variable", "unset_variable", "reset_va
 const POKEMON_MEMBERS: Array[String] = ["id", "db_symbol", "form", "level", "loyalty", "shiny", "hp", "max_hp", "given_name", "name"]
 const POKEMON_WRITTEN: Array[String] = ["form", "loyalty", "given_name", "hp"]
 const POKEMON_METHODS: Array[String] = ["egg", "dead", "cure"]
+## The bag's (`$bag`), called.
+const BAG_METHODS: Array[String] = ["add_item", "remove_item", "contain_item", "has_item", "item_quantity"]
 ## `$actors`'s and `$pokemon_party`'s, called.
 const ACTORS_METHODS: Array[String] = ["empty", "size"]
 const PARTY_METHODS: Array[String] = ["heal_party", "pokemon_alive", "size", "empty", "full"]
@@ -52,6 +54,7 @@ const SWITCHES: Array[String] = ["gs", "$game_switches"]
 const TEXT_MODULE := "PFM::Text"
 const ACTORS := "$actors"
 const PARTY := "$pokemon_party"
+const BAG := "$bag"
 
 ## The methods of the words (a method of the script context, with its
 ## inherited ones): a call to any other is not translated.
@@ -364,6 +367,8 @@ func _primary() -> Array:
 		return ["pokemon_party", 8]
 	if token == TRAINER:
 		return ["game_trainer", 8]
+	if token == BAG:
+		return ["bag", 8]
 	return _call(token)
 
 
@@ -418,7 +423,8 @@ func _postfix(value: Array) -> Array:
 		if is_text and member in TEXT_METHODS or is_character and member in CHARACTER_METHODS \
 				or is_pokemon and member in POKEMON_METHODS or value[0] == "actors" and member in ACTORS_METHODS \
 				or value[0] == "pokemon_party" and member in PARTY_METHODS or value[0] == "gm" and member in MAP_METHODS \
-				or value[0] == "follow_me" and member in FOLLOW_ME_METHODS or value[0] == "game_trainer" and member in TRAINER_METHODS:
+				or value[0] == "follow_me" and member in FOLLOW_ME_METHODS or value[0] == "game_trainer" and member in TRAINER_METHODS \
+				or value[0] == "bag" and member in BAG_METHODS:
 			var listed: Array[String] = []
 			if _take("("):
 				listed = _arguments(")")

@@ -547,6 +547,20 @@ func test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_field
 	assert_float(written["cadence"][2][1]).is_equal_approx(60.0 / 9.0, 0.0001)
 
 
+func test_studio_s_text_colors_go_into_the_dialogue_config_its_other_fields_kept() -> void:
+	_world.sandbox.write_json("config/dialogue.json", {"letters_per_second": 30})
+	_importer.config_folder = _world.sandbox.root + "config"
+	assert_str(_importer.write_text_colors()).is_equal("")
+	var colors := Image.create(2, 3, false, Image.FORMAT_RGBA8)
+	colors.fill(Color.WHITE)
+	colors.set_pixel(1, 1, Color8(255, 0, 0))
+	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "graphics/windowskins")
+	colors.save_png(_world.sandbox.root + "graphics/windowskins/_colors.png")
+	assert_str(_importer.write_text_colors()).is_equal(_world.sandbox.root + "config/dialogue.json")
+	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/dialogue.json"))
+	assert_dict(written).is_equal({"letters_per_second": 30.0, "colors": ["#ffffff", "#ff0000"]})
+
+
 func test_a_new_game_starts_where_studio_s_does_the_title_config_s_other_fields_kept() -> void:
 	const Writer := preload("res://tests/support/marshal_writer.gd")
 	var file := FileAccess.open(_data + "System.rxdata", FileAccess.WRITE)

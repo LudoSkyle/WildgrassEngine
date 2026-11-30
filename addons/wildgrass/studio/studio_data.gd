@@ -1,16 +1,18 @@
 ## A Studio project's data written as a Godot project's own, so that the
-## game reads no Studio file: its species, types, moves, abilities and
-## natures as resources in the engine's folders (`res://pokemon/<id>.tres`,
-## `res://moves/<id>.tres`…), each text a key (`move.<id>.name`) whose words
-## in each language go into one translation file; the species' pictures
-## copied into the game's `graphics/` as Studio places them, their cries
-## into `audio/cries/`; its highest level as the `pokemon` config. Run by
+## game reads no Studio file: its species, types, moves, abilities, natures
+## and items as resources in the engine's folders (`res://pokemon/<id>.tres`,
+## `res://moves/<id>.tres`, `res://items/<id>.tres`…), each text a key
+## (`move.<id>.name`) whose words in each language go into one translation
+## file; the species' pictures copied into the game's `graphics/` as Studio
+## places them, their cries into `audio/cries/`, the items' icons into
+## `graphics/icons/`; its highest level as the `pokemon` config. Run by
 ## `import_data.gd`.
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
+const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 
@@ -21,6 +23,7 @@ const TEXT_FIELDS: Dictionary[StringName, Array] = {
 	&"nature": [&"name"],
 	&"type": [&"name"],
 	&"species": [&"name", &"genus", &"description"],
+	&"item": [&"name", &"plural", &"description"],
 }
 ## Where the cries go, in the game's `audio` folder.
 const CRIES := "cries/"
@@ -51,6 +54,7 @@ var problems: Array[String] = []
 
 var _paths: _StudioPaths
 var _reader: _StudioSpecies
+var _items: _StudioItems
 var _words: _StudioMessages
 var _label := RegEx.create_from_string("^\\{text:([0-9]+):([0-9]+)\\}$")
 
@@ -63,6 +67,7 @@ func _init(data: String) -> void:
 	var found := problems
 	logger.logged.connect(func(_level: _Log.Level, _channel: StringName, message: String) -> void: found.append(message))
 	_reader = _StudioSpecies.new(_paths, logger)
+	_items = _StudioItems.new(_paths, logger)
 	_words = _StudioMessages.new(data)
 
 
@@ -92,6 +97,11 @@ func write_abilities() -> int:
 ## Writes every nature; returns how many.
 func write_natures() -> int:
 	return _write(&"natures", &"nature", _reader.nature_ids(), _reader.read_nature)
+
+
+## Writes every item, its icon copied; returns how many.
+func write_items() -> int:
+	return _write(&"items", &"item", _items.ids(), _item_with_icon)
 
 
 ## Writes the words of every text written so far into `texts_file`, a column
@@ -158,6 +168,22 @@ func _species_with_files(id: StringName) -> WgSpecies:
 			else:
 				form.pictures[key] = target
 	return species
+
+
+## The item of `id`, its icon copied into the game's `graphics/icons/`; an
+## icon Studio names but has not is left out.
+func _item_with_icon(id: StringName) -> WgItem:
+	var item := _items.read(id)
+	if item == null:
+		return null
+	var source := item.icon_path
+	item.icon_path = ""
+	item.on_missing_icon = Callable()
+	if not source.is_empty():
+		var target := _Paths.new(false).resolve(&"graphics", source.trim_prefix(_paths.root(&"graphics")))
+		if source.begins_with(_paths.root(&"graphics")) and _copy(source, target):
+			item.icon_path = target
+	return item
 
 
 ## Copies `source` to `target`, unless it is there already the same; false

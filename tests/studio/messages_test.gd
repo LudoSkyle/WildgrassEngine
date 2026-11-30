@@ -107,3 +107,17 @@ func test_messages_choices_numbers_and_text_options_are_the_engine_s_commands() 
 	assert_array([number.variable, number.digits]).is_equal([7, 3])
 	var options := built[5] as WgEventTextOptions
 	assert_array([options.place, options.frame]).is_equal([WgEventTextOptions.Place.TOP, false])
+
+
+func test_the_item_messages_are_keys_the_count_kept_and_the_palette_read() -> void:
+	var rows := PackedStringArray(["en,fr"])
+	for at in 8:
+		rows.append("\"[VAR TRNAME(0000)] got [VAR 1402(0001)][VAR BD00(0007,0000,0000)][VAR ITEM2(0001)][VAR BD01] %d!\",\"[VAR TRNAME(0000)] a [VAR 1402(0001)][VAR ITEM2(0001)] %d !\"" % [at, at])
+	_sandbox.write("Data/Text/Dialogs/100041.csv", "\n".join(rows) + "\n")
+	_messages.item_keys()
+	assert_array(_messages.translations.keys()).is_equal(["dialogs.100041.0", "dialogs.100041.1", "dialogs.100041.3", "dialogs.100041.4", "dialogs.100041.6", "dialogs.100041.7"])
+	assert_dict(_messages.translations["dialogs.100041.4"]).is_equal({"en": "{trname_0} got {count_1}{bd00_7}{item2_1}{bd01} 4!", "fr": "{trname_0} a {count_1}{item2_1} 4 !"})
+	# Elsewhere a code of digits shows nothing, its argument too.
+	assert_str(_converted("[VAR 1402(0001)][VAR ITEM2(0001)][VAR 1900]")).is_equal("{item2_1}")
+	assert_array(_messages.palette()).is_equal(["#000000", "#000000", "#ff0000", "#000000"])
+	assert_array(StudioMessages.new(_sandbox.root + "Elsewhere/Data").palette()).is_empty()

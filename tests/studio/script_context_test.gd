@@ -196,6 +196,136 @@ func _logged(text: String) -> Array:
 	return _world.logged.filter(func(line: String) -> bool: return line.contains(text))
 
 
+## Studio's item messages as an imported game has them, a few items, a
+## move, the trainer Lyra, Studio's palette (color 11 red).
+func _items_world() -> Translation:
+	var words := Translation.new()
+	words.locale = "en"
+	words.add_message("dialogs.100041.0", "{trname_0} obtained {icolor2_1}{item2_1}!")
+	words.add_message("dialogs.100041.1", "{trname_0} obtained the {item2_1}!")
+	words.add_message("dialogs.100041.3", "{trname_0} obtained {item2_1} {bd00_7}{move_2}{bd01}!")
+	words.add_message("dialogs.100041.4", "{trname_0} found {count_1}{bd00_7}{item2_1}{bd01}!")
+	words.add_message("dialogs.100041.7", "Too bad, {player}! There is no more room for {item2_0} in your Bag!")
+	TranslationServer.add_translation(words)
+	var colors := []
+	colors.resize(12)
+	colors.fill("#ffffff")
+	colors[11] = "#ff0000"
+	_world.dialogue.config().colors = colors
+	_world.items.bag_config().max_count = 3
+	for spec: Array in [[&"stardust", "Stardust", "Stardusts", &"items", &"", 90], [&"intriguing_stone", "Intriguing Stone", "", &"key_items", &"", 697], [&"hm03", "HM03", "", &"tms", &"tech", 422]]:
+		var item := WgItem.new()
+		item.id = spec[0]
+		item.name = spec[1]
+		item.plural = spec[2]
+		item.pocket = spec[3]
+		item.kind = spec[4]
+		item.consumed = spec[0] == &"stardust"
+		item.stacks = true
+		item.data["number"] = spec[5]
+		if spec[0] == &"hm03":
+			item.data["move"] = "surf"
+		_world.items.register(item)
+	var surf := WgMove.new()
+	surf.id = &"surf"
+	surf.name = "Surf"
+	_world.moves.register(surf)
+	_world.trainer.name = "Lyra"
+	_world.texts.set_value(&"player", "Lyra")
+	return words
+
+
+## Runs `source` as event 4's list, the box written out; then switch 9.
+func _list(source: String, before: Array[WgEventCommand] = []) -> WgEvent:
+	var event := _event(Vector2i(3, 3), 4)
+	var commands: Array[WgEventCommand] = before.duplicate()
+	commands.append_array([_said_script(source), Events.switch_on(9)])
+	event.pages[0].commands.assign(commands)
+	_world.events.start(event)
+	for _frame in 3:
+		_world.events.advance(1.0 / 60.0)
+	_world.dialogue.box.set_process(false)
+	_world.dialogue.box.advance(10.0)
+	return event
+
+
+static func _said_script(source: String) -> WgEventScript:
+	var made := WgEventScript.new()
+	made.source = source
+	return made
+
+
+## The box's words as written (its colors), and whether a speaker shows.
+func _box() -> Array:
+	var box := _world.dialogue.box
+	var speaker: Control = box.get(&"_speaker")
+	return [(box.get(&"_text") as RichTextLabel).text.strip_edges(), speaker != null and speaker.visible]
+
+
+func _read_on(frames := 3) -> void:
+	_press("ui_accept")
+	for _frame in frames:
+		_world.events.advance(1.0 / 60.0)
+
+
+func test_an_item_picked_up_is_in_the_bag_its_event_gone_for_good_as_studio_s_words_show() -> void:
+	var words := _items_world()
+	# Malo spoke before: the item's words are the game's, no speaker.
+	var malo := WgEventSay.new()
+	malo.text = "[speaker=Malo]Look!"
+	var event := _list("pick_item(&\"stardust\")", [malo] as Array[WgEventCommand])
+	assert_bool(_box()[1]).is_true()
+	_read_on(3)
+	_world.dialogue.box.advance(10.0)
+	# Said once the script ended, as the reference's: the item already in the
+	# bag, the ball already gone; its name in Studio's color 11, the codes
+	# the reference cleans out, none; the game's voice, no speaker.
+	assert_array(_box()).is_equal(["Lyra found 1 [color=#ff0000]Stardust[/color]!", false])
+	assert_array([_world.bag.count(&"stardust"), event.erased, _world.story.has(&"switch_9")]).is_equal([1, true, false])
+	# Read, the list waits Studio's 2 ticks.
+	_read_on(2)
+	assert_bool(_world.story.has(&"switch_9")).is_false()
+	_read_on(1)
+	assert_bool(_world.story.has(&"switch_9")).is_true()
+	TranslationServer.remove_translation(words)
+
+
+func test_items_given_stay_their_event_a_key_item_and_a_tm_with_their_own_words() -> void:
+	var words := _items_world()
+	var event := _list("give_item(&\"stardust\", 2)\ngive_item(&\"intriguing_stone\")\ngive_item(&\"intriguing_stone\")\ngive_item(&\"hm03\")")
+	var said: Array = [_box()[0]]
+	for _message in 3:
+		_read_on(4)
+		_world.dialogue.box.advance(10.0)
+		said.append(_box()[0])
+	assert_array(said).is_equal([
+		"Lyra obtained [color=#ff0000]Stardusts[/color]!",
+		"Lyra obtained the [color=#ff0000]Intriguing Stone[/color]!",
+		"Lyra obtained the [color=#ff0000]Intriguing Stone[/color]!",
+		"Lyra obtained [color=#ff0000]HM03[/color] [color=#ff0000]Surf[/color]!",
+	])
+	# Two key items not consumed, held twice as in Studio.
+	assert_array([_world.bag.count(&"stardust"), _world.bag.count(&"intriguing_stone"), _world.bag.count(&"hm03"), event.erased]).is_equal([2, 2, 1, false])
+	TranslationServer.remove_translation(words)
+
+
+func test_no_room_says_so_and_gives_nothing_the_ball_staying() -> void:
+	var words := _items_world()
+	_world.bag.add(&"stardust", 3)
+	var event := _list("pick_item(90)")
+	assert_array(_box()).is_equal(["Too bad, Lyra! There is no more room for [color=#ff0000]Stardust[/color] in your Bag!", false])
+	_read_on(3)
+	assert_array([_world.bag.count(&"stardust"), event.erased]).is_equal([3, false])
+	TranslationServer.remove_translation(words)
+
+
+func test_studio_s_bag_is_changed_and_counted_silently_by_symbol_or_number() -> void:
+	_items_world()
+	await _script("bag.add_item(&\"stardust\", 2)\nbag.add_item(697)\nset_gs(4, bag.contain_item(&\"stardust\", 2) and bag.has_item(697))\nset_gv(5, bag.item_quantity(&\"stardust\"))\nbag.remove_item(&\"stardust\")\nset_gv(6, bag.item_quantity(&\"stardust\"))")
+	assert_array([_world.story.has(&"switch_4"), _world.story.value(&"variable_5"), _world.story.value(&"variable_6"), _world.bag.count(&"intriguing_stone")]).is_equal([true, 2, 0, 1])
+	assert_bool(_world.dialogue.is_busy()).is_false()
+
+
 func test_actors_as_studio_s_scripts_see_the_party() -> void:
 	_party_data()
 	_world.party.add(_world.pokemon.make(&"pikachu", 10, {"nickname": "Sparky"}))

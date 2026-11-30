@@ -258,6 +258,18 @@ func show_particle(number: int, particle: Variant, options := {}) -> void:
 	particles.call(&"show", shown, particle, options)
 
 
+## Says `text` once this script ends, the list waiting until it is read, as
+## the reference's interpreter shows a script's messages; the script goes
+## on meanwhile. `options` as `say()`'s in the dialogue (`values`,
+## `speaker`…). Nothing in a route's step (logged).
+func say_after(text: String, options := {}) -> void:
+	var run := _run()
+	if run == null:
+		_unsupported("a message in a route's step")
+		return
+	(run.get(&"said_after") as Array).append([text, options])
+
+
 ## The list waits `seconds` once this script ends (the reference's
 ## interpreter wait); nothing in a route's step.
 func wait_after(seconds: float) -> void:

@@ -98,9 +98,10 @@ func tokens(text: String) -> String:
 	for found: RegExMatch in _token.search_all(text):
 		var value_name := found.get_string(1).to_lower()
 		var index := found.get_string(2).get_slice(",", 0).strip_edges()
+		var format_code := value_name.is_valid_int()
 		if index.is_valid_hex_number():
 			value_name += "_%d" % index.hex_to_int()
-		result += text.substr(from, found.get_start() - from) + ("" if value_name.is_valid_int() else "{%s}" % value_name)
+		result += text.substr(from, found.get_start() - from) + ("" if format_code else "{%s}" % value_name)
 		from = found.get_end()
 	return result + text.substr(from)
 

@@ -55,13 +55,13 @@ func add_tags(dialogue: _Dialogue, screens: _ScreenRegistry) -> void:
 
 
 ## True if `count` of `id` would fit: a known item, not past `maxCount`, nor
-## past 1 for an item not consumed.
+## past 1 for an item not consumed that does not stack.
 func can_add(id: StringName, count := 1) -> bool:
 	var found := _items.item(id)
 	if found == null or count <= 0:
 		return false
 	var after: int = _counts.get(id, 0) + count
-	if not found.consumed:
+	if not found.consumed and not found.stacks:
 		return after <= 1
 	var limit := _items.bag_config().max_count
 	return limit == 0 or after <= limit

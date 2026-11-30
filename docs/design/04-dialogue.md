@@ -230,9 +230,15 @@ a television) is a game's subclass overriding `_interact()`.
 	"repeating": ["up", "down", "left", "right"],
 	"repeat_delay": 0.35,
 	"repeat_interval": 0.11,
-	"frames": [{ "style": "", "name": "Plain" }, { "style": "gold", "name": "Gold" }]
+	"frames": [{ "style": "", "name": "Plain" }, { "style": "gold", "name": "Gold" }],
+	"colors": ["#ffffff", "#ff0000"]
 }
 ```
+
+`colors` are the game's text colors by number (`#rrggbb`): what a game
+calls by its number, as a Studio project's `\c[n]` (its palette, which the
+Studio importer writes there). One that is not a color is logged and shown
+white.
 
 `frames` lists the frames the player may pick in the options (feature 10):
 a `style` and its name; a frame with no style is logged and dropped.
