@@ -1,0 +1,142 @@
+extends GdUnitTestSuite
+
+# Studio's look (feature 27): windowskins cut by their builders, the theme,
+# the configs read, the message box placed as Studio's, the importer.
+
+const World := preload("res://tests/support/walking_world.gd")
+const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
+const Source := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
+const Arrow := preload("res://addons/wildgrass/studio/look/studio_pause_arrow.gd")
+const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
+
+var _world: World
+var _skins := ""
+
+
+func before_test() -> void:
+	_world = World.new(self)
+	_skins = _world.sandbox.root + "graphics/windowskins/"
+	DirAccess.make_dir_recursive_absolute(_skins)
+	for pair: Array in [["message", 40, 40], ["m_1", 44, 22], ["pause2", 20, 24], ["cursor", 16, 16]]:
+		Image.create(pair[1], pair[2], false, Image.FORMAT_RGBA8).save_png(_skins + pair[0] + ".png")
+
+
+func after_test() -> void:
+	_world.root.free()
+	_world.cleanup()
+
+
+func _look() -> WgStudioLookConfig:
+	var look := WgStudioLookConfig.new()
+	look.skins_folder = _skins
+	look.fonts_folder = _world.sandbox.root + "Fonts/"
+	look.frames = [{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}]
+	return look
+
+
+func test_a_skin_named_m_is_cut_by_the_message_box_builder_any_other_by_the_generic_one() -> void:
+	var builders := {"generic": [16, 16, 8, 8, 16, 8], "message_box": [14, 7, 8, 8, 16, 8, 12, 6]}
+	assert_array(Look.builder_of("m_12", builders)).is_equal([14, 7, 8, 8, 16, 8, 12, 6])
+	assert_array(Look.builder_of("M_3", builders)).is_equal([14, 7, 8, 8, 16, 8, 12, 6])
+	# Six numbers: the right and bottom margins are the left and top ones.
+	assert_array(Look.builder_of("message", builders)).is_equal([16, 16, 8, 8, 16, 8, 16, 8])
+
+
+func test_a_skin_keeps_its_corners_tiles_its_edges_and_holds_its_text_in_its_margins() -> void:
+	var texture := ImageTexture.create_from_image(Image.create(44, 22, false, Image.FORMAT_RGBA8))
+	var box := Look.skin_box(texture, [14, 7, 8, 8, 16, 8, 16, 8])
+	assert_array([box.texture_margin_left, box.texture_margin_top, box.texture_margin_right, box.texture_margin_bottom]).is_equal([14.0, 7.0, 22.0, 7.0])
+	assert_array([box.content_margin_left, box.content_margin_top, box.content_margin_right, box.content_margin_bottom]).is_equal([16.0, 8.0, 16.0, 8.0])
+	assert_array([box.axis_stretch_horizontal, box.axis_stretch_vertical]).is_equal([StyleBoxTexture.AXIS_STRETCH_MODE_TILE, StyleBoxTexture.AXIS_STRETCH_MODE_TILE])
+
+
+func test_the_theme_has_a_frame_and_a_choices_window_for_each_frame_and_the_name_s_window() -> void:
+	var theme := Look.message_theme(_look())
+	var plain := theme.get_stylebox(&"panel", &"MessageFrame_message") as StyleBoxTexture
+	var gold := theme.get_stylebox(&"panel", &"StudioChoices_m_1") as StyleBoxTexture
+	assert_float(plain.texture_margin_left).is_equal(16.0)
+	assert_float((theme.get_stylebox(&"panel", &"MessageFrame_m_1") as StyleBoxTexture).texture_margin_left).is_equal(14.0)
+	# An m_ skin's choices are 10 pixels wider.
+	assert_float(gold.content_margin_right).is_equal(26.0)
+	assert_float((theme.get_stylebox(&"panel", &"StudioChoices_message") as StyleBoxTexture).content_margin_right).is_equal(16.0)
+	assert_bool(theme.has_stylebox(&"panel", &"StudioName")).is_true()
+	assert_array([theme.default_font_size, theme.get_color(&"default_color", &"RichTextLabel"), theme.get_color(&"font_shadow_color", &"RichTextLabel")]) \
+		.is_equal([13, Color("101821"), Color("d0d0c8")])
+	assert_array([theme.get_constant(&"shadow_offset_x", &"RichTextLabel"), theme.get_constant(&"shadow_offset_y", &"RichTextLabel"), theme.get_constant(&"line_separation", &"RichTextLabel")]).is_equal([1, 1, 3])
+	# No font file: Godot's.
+	assert_object(Look.font(_look(), "0")).is_null()
+
+
+func test_studio_s_configs_give_the_fonts_the_box_s_lines_the_builders_and_the_frames_in_order() -> void:
+	_world.sandbox.write_json("Data/configs/texts_config.json", {"fonts": {"ttfFiles": [{"id": 0, "name": "PokemonDS", "size": 13, "lineHeight": 16}, {"id": 20, "name": "PowerGreenSmall", "size": 11, "lineHeight": 13}]},
+		"messages": {"any": {"lineCount": 3, "borderSpacing": 4}}})
+	# Written as Studio writes it: the frames in its order, the first the default.
+	_world.sandbox.write("Data/configs/window.json", '{"message_frames": {"message": "X/Y", "m_1": "Gold"}, "builders": {"generic": [16, 16, 8, 8, 16, 8]}}')
+	var read := Source.read(_world.sandbox.root + "Data", "res://fonts/", "res://graphics/windowskins/")
+	assert_dict(read).is_equal({"fonts_folder": "res://fonts/", "skins_folder": "res://graphics/windowskins/",
+		"fonts": {"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}, "20": {"file": "PowerGreenSmall.ttf", "size": 11, "line": 13}},
+		"message_lines": 3, "border": 4, "builders": {"generic": [16.0, 16.0, 8.0, 8.0, 16.0, 8.0]},
+		"frames": [{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}]})
+	assert_array(Source.dialogue_frames(read)).is_equal([{"style": "message", "name": "X/Y"}, {"style": "m_1", "name": "Gold"}])
+
+
+func test_the_arrow_shows_its_four_drawings_each_16_frames_and_the_cursor_pulses() -> void:
+	assert_array([Arrow.cell_at(0.0), Arrow.cell_at(16.0 / 60.0 + 0.001), Arrow.cell_at(48.0 / 60.0 + 0.001), Arrow.cell_at(64.0 / 60.0 + 0.001)]).is_equal([0, 1, 3, 0])
+	assert_array([WgStudioMessageBox.cursor_alpha(0), WgStudioMessageBox.cursor_alpha(64), WgStudioMessageBox.cursor_alpha(96), WgStudioMessageBox.cursor_alpha(128)]).is_equal([255.0, 127.0, 192.0, 255.0])
+
+
+func test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_them() -> void:
+	_world.config.register(&"look", WgStudioLookConfig, "look")
+	_world.sandbox.write_json("config/look.json", {"skins_folder": _skins, "fonts_folder": _world.sandbox.root + "Fonts/", "frames": [{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}]})
+	_world.screens.set_scene(&"message_box", "res://addons/wildgrass/studio/look/studio_message_box.tscn")
+	_world.dialogue.say("Hello there.", {"speaker": "Malo"})
+	await get_tree().process_frame
+	var box := _world.dialogue.box as WgStudioMessageBox
+	assert_object(box).is_not_null()
+	box.advance(10.0)
+	await get_tree().process_frame
+	var frame := (box.get_node("Frame") as Control).get_global_rect()
+	var screen := box.get_global_rect()
+	assert_array([frame.position.x, frame.size.y, screen.end.x - frame.end.x, screen.end.y - frame.end.y]).is_equal([2.0, 48.0, 2.0, 2.0])
+	assert_str(String((box.get_node("Frame") as Control).theme_type_variation)).is_equal("MessageFrame_message")
+	# Its line inside the generic builder's margins (16 pixels a line with
+	# Studio's font: 32; the tests have Godot's).
+	var speaker := (box.get_node("Speaker") as Control).get_global_rect()
+	var line := (box.get_node("Speaker/Name") as Control).size.y
+	assert_array([speaker.position.x, speaker.size.y, frame.position.y - speaker.end.y]).is_equal([2.0, line + 16.0, 2.0])
+	assert_that((box.get_node("Waiting") as Control).get_global_position()).is_equal(frame.end - Vector2(13, 16))
+	_world.dialogue.close()
+	await get_tree().process_frame
+	_world.dialogue.ask("Which?", ["One", "Two"], {"style": "m_1"})
+	await get_tree().process_frame
+	box = _world.dialogue.box as WgStudioMessageBox
+	box.advance(10.0)
+	for _frame in 2:
+		await get_tree().process_frame
+	var choices := (box.get_node("Choices") as Control)
+	var rect := choices.get_global_rect()
+	frame = (box.get_node("Frame") as Control).get_global_rect()
+	var first := choices.get_node("Indent/List").get_child(0) as Button
+	assert_array([rect.end.x, frame.position.y - rect.end.y, rect.size.y]).is_equal([frame.end.x, 2.0, 2 * first.size.y + 16.0])
+	assert_str(String(choices.theme_type_variation)).is_equal("StudioChoices_m_1")
+	var cursor := (box.get_node("Cursor") as Control).get_global_rect()
+	assert_that(cursor.position).is_equal(Vector2(rect.position.x + 12, first.get_global_rect().position.y + (first.size.y - 16) / 2.0))
+	# Each choice written by a Label of its own, its shadow drawn.
+	assert_str((first.get_child(0) as Label).text).is_equal("One")
+
+
+func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_dialogue_s_frames() -> void:
+	_world.sandbox.write("Data/configs/window.json", '{"message_frames": {"message": "X/Y", "m_1": "Gold"}}')
+	_world.sandbox.write("Fonts/PokemonDS.ttf", "not a real font")
+	_world.sandbox.write_json("config/dialogue.json", {"colors": ["#ffffff"]})
+	var importer := StudioMaps.new(_world.sandbox.root + "Data", _world.sandbox.root + "maps")
+	importer.config_folder = _world.sandbox.root + "config"
+	importer.fonts_folder = _world.sandbox.root + "game/fonts/"
+	importer.skins_folder = _world.sandbox.root + "game/skins/"
+	assert_str(importer.write_look()).is_equal(_world.sandbox.root + "config/look.json")
+	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/fonts/PokemonDS.ttf")).is_true()
+	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/skins/m_1.png")).is_true()
+	var look: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/look.json"))
+	assert_array(look["frames"]).is_equal([{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}])
+	var dialogue: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/dialogue.json"))
+	assert_dict(dialogue).is_equal({"colors": ["#ffffff"], "frames": [{"style": "message", "name": "X/Y"}, {"style": "m_1", "name": "Gold"}], "advance": "scroll", "scroll_speed": 60.0})
