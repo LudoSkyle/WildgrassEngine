@@ -500,3 +500,138 @@ msgstr "No more than four Pokémon may enter."
 
 msgid "wg.party.no_more_five"
 msgstr "No more than five Pokémon may enter."
+
+msgid "wg.pokemon.egg"
+msgstr "Egg"
+
+msgid "wg.summary.name"
+msgstr "Name"
+
+msgid "wg.summary.dex_number"
+msgstr "Dex No."
+
+msgid "wg.summary.level"
+msgstr "Lv."
+
+msgid "wg.summary.type"
+msgstr "Type"
+
+msgid "wg.summary.trainer"
+msgstr "OT"
+
+msgid "wg.summary.trainer_id"
+msgstr "ID No."
+
+msgid "wg.summary.experience"
+msgstr "Exp. Points"
+
+msgid "wg.summary.to_next"
+msgstr "To Next Lv."
+
+msgid "wg.summary.item"
+msgstr "Item"
+
+msgid "wg.summary.no_item"
+msgstr "None"
+
+msgid "wg.summary.met"
+msgstr "We first met one another on {month}/{day}/{year}, and it was {zone}! At the time, this Pokémon was Lv. {level}."
+
+msgid "wg.summary.nature"
+msgstr "This Pokémon is pretty {nature} by nature."
+
+msgid "wg.summary.hp"
+msgstr "HP"
+
+msgid "wg.summary.attack"
+msgstr "Attack"
+
+msgid "wg.summary.defense"
+msgstr "Defense"
+
+msgid "wg.summary.special_attack"
+msgstr "Sp. Atk"
+
+msgid "wg.summary.special_defense"
+msgstr "Sp. Def"
+
+msgid "wg.summary.speed"
+msgstr "Speed"
+
+msgid "wg.summary.evs"
+msgstr "EV: {value}"
+
+msgid "wg.summary.ivs"
+msgstr "IV: {value}"
+
+msgid "wg.summary.ability"
+msgstr "Ability"
+
+msgid "wg.summary.pp"
+msgstr "PP"
+
+msgid "wg.summary.category"
+msgstr "Category"
+
+msgid "wg.summary.power"
+msgstr "Power"
+
+msgid "wg.summary.accuracy"
+msgstr "Accuracy"
+
+msgid "wg.summary.none"
+msgstr "---"
+
+msgid "wg.summary.physical"
+msgstr "Physical"
+
+msgid "wg.summary.special"
+msgstr "Special"
+
+msgid "wg.summary.status"
+msgstr "Status"
+
+msgid "wg.summary.shiny"
+msgstr "★"
+
+msgid "wg.summary.pokerus"
+msgstr "PKRS"
+
+msgid "wg.summary.cured"
+msgstr "PKRS ✓"
+
+msgid "wg.summary.egg_long"
+msgstr "It looks like this Egg will take a long time yet to hatch."
+
+msgid "wg.summary.egg_far"
+msgstr "What will hatch from this? It doesn't seem close to hatching."
+
+msgid "wg.summary.egg_close"
+msgstr "It appears to move occasionally. It may be close to hatching."
+
+msgid "wg.summary.egg_soon"
+msgstr "Sounds can be heard coming from inside! It will hatch soon!"
+
+msgid "wg.summary.key_next"
+msgstr "Up/Down: next"
+
+msgid "wg.summary.key_quit"
+msgstr "Cancel: quit"
+
+msgid "wg.summary.key_switch"
+msgstr "Confirm: switch"
+
+msgid "wg.summary.key_cancel"
+msgstr "Cancel: cancel"
+
+msgid "wg.summary.key_select"
+msgstr "Confirm: select"
+
+msgid "wg.summary.page_memo"
+msgstr "Memo"
+
+msgid "wg.summary.page_stats"
+msgstr "Stats"
+
+msgid "wg.summary.page_moves"
+msgstr "Moves"

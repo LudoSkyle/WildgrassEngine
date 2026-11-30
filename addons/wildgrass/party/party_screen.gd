@@ -104,11 +104,14 @@ var excluded: Array[StringName] = []
 var leave := true
 
 var _places: Array[WgPartyPlace] = []
+## The arguments it was opened with: the services it hands on.
+var _given := {}
 var _picked := -1
 var _busy := false
 
 
 func _on_open(args: Dictionary) -> void:
+	_given = args.duplicate()
 	party = _service(args, &"party")
 	bag = _service(args, &"bag")
 	dialogue = _service(args, &"dialogue")
@@ -422,7 +425,10 @@ func _use_move(common_event: int) -> void:
 
 
 func _summary() -> void:
-	var opened := screens.open(&"summary", {"pokemon": party.at(index), "party": party.all(), "index": index, "dialogue": dialogue, "texts": texts})
+	var given := _given.duplicate()
+	given.erase("mode")
+	given.merge({"pokemon": party.at(index), "list": party.all(), "index": index}, true)
+	var opened := screens.open(&"summary", given)
 	if opened != null and not opened.is_closed():
 		await opened.closed
 	_places[index].refresh()

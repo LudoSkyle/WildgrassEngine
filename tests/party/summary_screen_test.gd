@@ -1,0 +1,333 @@
+extends GdUnitTestSuite
+
+# A Pokémon's summary (feature 26): Pokémon made by the tests' maker, their
+# names keys as an imported game's, keys simulated.
+
+const World := preload("res://tests/support/walking_world.gd")
+
+var _world: World
+var _words := Translation.new()
+var _front: Texture2D
+
+
+func before_test() -> void:
+	_world = World.new(self)
+	_world.trainer.reset()
+	_world.pokemon.reset()
+	_world.screens.register(&"summary", "res://addons/wildgrass/party/summary_screen.tscn")
+	_front = ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
+	_words.locale = "en"
+	for pair: Array in [["species.pichu", "Pichu"], ["species.ralts", "Ralts"], ["type.electric", "Electric"], ["type.fairy", "Fairy"],
+			["nature.lonely", "Lonely"], ["ability.static", "Static"], ["ability.static.text", "May paralyze on contact."],
+			["move.cut", "Cut"], ["move.cut.text", "Cuts the foe."], ["move.growl", "Growl"], ["move.tackle", "Tackle"],
+			["zone.route", "Route 1"], ["item.potion", "Potion"], ["item.poke_ball", "Poké Ball"]]:
+		_words.add_message(pair[0], pair[1])
+	TranslationServer.add_translation(_words)
+	for id: StringName in [&"electric", &"fairy"]:
+		var type := WgType.new()
+		type.id = id
+		type.name = "type.%s" % id
+		_world.types.register(type)
+	for pair: Array in [[&"pichu", 172, [&"electric"]], [&"ralts", 280, [&"electric", &"fairy"]]]:
+		var species := WgSpecies.new()
+		species.id = pair[0]
+		species.number = pair[1]
+		species.name = "species.%s" % pair[0]
+		var form := WgSpeciesForm.new()
+		form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
+		form.abilities.assign([&"static", &"static", &"static"])
+		form.types.assign(pair[2])
+		form.growth_rate = WgExperience.Growth.NORMAL
+		form.female_rate = -1.0
+		form.pictures[&"front"] = _front
+		species.forms.append(form)
+		_world.species.register(species)
+	for pair: Array in [[&"cut", WgMove.Category.PHYSICAL, 50, 95], [&"growl", WgMove.Category.STATUS, 0, 0], [&"tackle", WgMove.Category.PHYSICAL, 40, 100]]:
+		var move := WgMove.new()
+		move.id = pair[0]
+		move.name = "move.%s" % pair[0]
+		move.description = "move.%s.text" % pair[0]
+		move.type = &"electric"
+		move.category = pair[1]
+		move.power = pair[2]
+		move.accuracy = pair[3]
+		move.pp = 30
+		_world.moves.register(move)
+	var ability := WgAbility.new()
+	ability.id = &"static"
+	ability.name = "ability.static"
+	ability.description = "ability.static.text"
+	_world.abilities.register(ability)
+	# Lonely: Attack raised, Defense lowered.
+	var nature := WgNature.new()
+	nature.id = &"lonely"
+	nature.name = "nature.lonely"
+	nature.stats.assign({&"attack": 110, &"defense": 90})
+	_world.natures.register(nature)
+	var zone := WgZone.new()
+	zone.id = &"route"
+	zone.name = "zone.route"
+	_world.zones.register(zone)
+	for pair: Array in [[&"potion", "item.potion"], [&"poke_ball", "item.poke_ball"]]:
+		var item := WgItem.new()
+		item.id = pair[0]
+		item.name = pair[1]
+		_world.items.register(item)
+
+
+func after_test() -> void:
+	TranslationServer.remove_translation(_words)
+	_world.root.free()
+	_world.cleanup()
+
+
+func _made(id: StringName, options := {}) -> WgPokemon:
+	var made := _world.pokemon.make(id, int(options.get("level", 10)), {"moves": options.get("moves", [&"tackle"]), "nature": &"lonely"})
+	made.trainer_name = "Alex"
+	made.trainer_id = 1234567
+	made.caught_in = &"route"
+	made.caught_at = 1700000000
+	made.caught_level = 5
+	made.held_item = options.get("held", &"")
+	made.steps_left = options.get("egg", 0)
+	made.pokerus = options.get("pokerus", 0)
+	made.status = options.get("status", &"")
+	return made
+
+
+func _open(shown: WgPokemon, list: Array = []) -> WgSummaryScreen:
+	var given := _world.party.screen_services.duplicate()
+	given.merge({"pokemon": shown, "list": list if not list.is_empty() else [shown]}, true)
+	return _world.screens.open(&"summary", given) as WgSummaryScreen
+
+
+func _press(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	_world.screens.handle_input(event)
+
+
+## The page's texts, in the order written.
+func _page(screen: WgSummaryScreen) -> Array[String]:
+	var shown: Array[String] = []
+	for child in screen.get_node("Page").get_children():
+		if child is Label:
+			shown.append((child as Label).text)
+	return shown
+
+
+func _top(screen: WgSummaryScreen, node: String) -> String:
+	return (screen.get_node("Top/" + node) as Label).text
+
+
+func test_memo_shows_where_it_comes_from_its_level_and_its_memo() -> void:
+	var pichu := _made(&"pichu", {"held": &"potion", "pokerus": 0x13, "status": &"burn"})
+	var screen := _open(pichu)
+	assert_array([_top(screen, "Name"), _top(screen, "Marks")]).is_equal(["Pichu", "Poké Ball  PKRS  BRN"])
+	assert_object((screen.get_node("Top/Picture") as TextureRect).texture).is_same(_front)
+	var to_next := WgExperience.total(WgExperience.Growth.NORMAL, 11) - pichu.experience
+	var day := Time.get_datetime_dict_from_unix_time(1700000000 + Time.get_time_zone_from_system().get("bias", 0) * 60)
+	assert_array(_page(screen)).is_equal(["Name", "Pichu", "Dex No.", "172", "Lv.", "10", "Type", "Electric", "OT", "Alex", "ID No.", "34567",
+		"Exp. Points", str(pichu.experience), "To Next Lv.", str(to_next), "Item", "Potion",
+		"We first met one another on %02d/%02d/%04d, and it was Route 1! At the time, this Pokémon was Lv. 5." % [day["month"], day["day"], day["year"]]])
+	assert_int(screen.dex_number()).is_equal(172)
+	assert_float(screen.level_progress()).is_equal(0.0)
+
+
+func test_the_level_limit_needs_nothing_more_and_a_cured_pokemon_says_so() -> void:
+	var pichu := _made(&"pichu", {"level": 100, "pokerus": 0x10})
+	var screen := _open(pichu)
+	assert_array([screen.to_next_level(), screen.level_progress()]).is_equal([0, 1.0])
+	assert_str(_top(screen, "Marks")).is_equal("Poké Ball  PKRS ✓")
+	assert_str(_page(screen)[17]).is_equal("None")
+
+
+func test_an_egg_says_how_close_it_is_to_hatching_and_stays_on_memo() -> void:
+	var expected := {10241: "It looks like this Egg will take a long time yet to hatch.", 2561: "What will hatch from this? It doesn't seem close to hatching.",
+		1281: "It appears to move occasionally. It may be close to hatching.", 1280: "Sounds can be heard coming from inside! It will hatch soon!"}
+	for steps: int in expected:
+		var screen := _open(_made(&"ralts", {"egg": steps}))
+		assert_array(_page(screen)).is_equal(["Name", "Egg", expected[steps]])
+		assert_array([_top(screen, "Name"), _top(screen, "Gender"), _top(screen, "Marks")]).is_equal(["Egg", "", "Poké Ball"])
+		_press("ui_right")
+		assert_str(screen.page_shown).is_equal("memo")
+		screen.close()
+		await get_tree().process_frame
+
+
+func test_stats_mark_the_nature_s_stats_and_show_the_ability() -> void:
+	var pichu := _made(&"pichu")
+	pichu.evs[&"attack"] = 12
+	pichu.ivs[&"attack"] = 31
+	var screen := _open(pichu)
+	_press("ui_right")
+	var shown := _page(screen)
+	assert_str(shown[0]).is_equal("This Pokémon is pretty Lonely by nature.")
+	assert_array(shown.slice(1, 3)).is_equal(["HP", "%d/%d" % [pichu.hp, pichu.max_hp()]])
+	var attack := shown.find("Attack ▲")
+	assert_array([shown[attack + 1], shown[attack + 2], shown[attack + 3]]).is_equal([str(pichu.stat(&"attack")), "EV: 12", "IV: 31"])
+	assert_bool(shown.has("Defense ▼")).is_true()
+	assert_bool(shown.has("Speed")).is_true()
+	assert_array(shown.slice(shown.size() - 2)).is_equal(["Ability : Static", "May paralyze on contact."])
+	var labels := screen.get_node("Page").get_children().filter(func(node: Node) -> bool: return node is Label)
+	var colors := {}
+	for label: Label in labels:
+		colors[label.text] = label.modulate
+	assert_array([colors["Attack ▲"], colors["Defense ▼"], colors["Speed"]]).is_equal([WgSummaryConfig.new().raised_color, WgSummaryConfig.new().lowered_color, Color.WHITE])
+
+
+func test_moves_show_their_pp_and_the_one_under_the_cursor() -> void:
+	var pichu := _made(&"pichu", {"moves": [&"cut", &"growl"]})
+	var screen := _open(pichu)
+	_press("ui_left")
+	assert_str(screen.page_shown).is_equal("moves")
+	assert_array(_page(screen)).is_equal(["Cut", "Electric", "PP 30/30", "Growl", "Electric", "PP 30/30",
+		"Type", "Electric", "Category", "Physical", "Power", "50", "Accuracy", "95", "Cuts the foe."])
+	_press("ui_accept")
+	_press("ui_right")
+	assert_array(_page(screen).slice(6)).is_equal(["Type", "Electric", "Category", "Status", "Power", "---", "Accuracy", "---", "move.growl.text"])
+
+
+func test_moves_are_picked_and_swapped_cancel_letting_go_then_stopping() -> void:
+	var pichu := _made(&"pichu", {"moves": [&"cut", &"growl", &"tackle"]})
+	var screen := _open(pichu)
+	_press("ui_left")
+	_press("ui_accept")
+	assert_bool(screen.picking).is_true()
+	assert_str((screen.get_node("Keys") as Label).text).is_equal("Confirm: switch  Cancel: cancel")
+	_press("ui_accept")
+	assert_int(screen.move_held).is_equal(0)
+	_press("ui_down")
+	_press("ui_accept")
+	assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"tackle", &"growl", &"cut"])
+	assert_int(screen.move_held).is_equal(-1)
+	# While picking, the Pokémon and the page stay.
+	_press("ui_accept")
+	_press("ui_cancel")
+	assert_array([screen.picking, screen.move_held, screen.page_shown]).is_equal([true, -1, &"moves"])
+	_press("ui_cancel")
+	assert_bool(screen.picking).is_false()
+	assert_bool(screen.is_closed()).is_false()
+	_press("ui_cancel")
+	assert_bool(screen.is_closed()).is_true()
+
+
+func test_the_move_cursor_wraps_as_the_reference_s() -> void:
+	assert_array([WgSummaryScreen.move_above(0, 4), WgSummaryScreen.move_above(1, 4), WgSummaryScreen.move_above(0, 2), WgSummaryScreen.move_above(1, 3), WgSummaryScreen.move_above(3, 4)]).is_equal([2, 3, 0, 1, 1])
+	assert_array([WgSummaryScreen.move_below(0, 4), WgSummaryScreen.move_below(2, 4), WgSummaryScreen.move_below(3, 4), WgSummaryScreen.move_below(1, 3)]).is_equal([2, 0, 1, 1])
+	var screen := _open(_made(&"pichu", {"moves": [&"cut", &"growl", &"tackle"]}))
+	_press("ui_left")
+	_press("ui_accept")
+	var seen: Array[int] = []
+	for action: String in ["ui_left", "ui_right", "ui_right", "ui_up"]:
+		_press(action)
+		seen.append(screen.move_cursor)
+	assert_array(seen).is_equal([2, 0, 1, 1])
+
+
+func test_up_and_down_show_the_list_s_other_pokemon_an_egg_on_memo() -> void:
+	var pichu := _made(&"pichu")
+	var egg := _made(&"ralts", {"egg": 100})
+	var screen := _open(pichu, [pichu, egg])
+	_press("ui_right")
+	_press("ui_down")
+	assert_array([screen.pokemon, screen.page_shown, _top(screen, "Name")]).is_equal([egg, &"memo", "Egg"])
+	_press("ui_down")
+	assert_object(screen.pokemon).is_same(pichu)
+	_press("ui_up")
+	assert_object(screen.pokemon).is_same(egg)
+	assert_str((screen.get_node("Keys") as Label).text).is_equal("Up/Down: next  Cancel: quit")
+
+
+func test_the_pages_turn_round_and_the_keys_name_where_they_lead() -> void:
+	var screen := _open(_made(&"pichu"))
+	assert_str((screen.get_node("Keys") as Label).text).is_equal("< Moves  Stats >  Cancel: quit")
+	var seen: Array[StringName] = []
+	for _turn in 3:
+		_press("ui_right")
+		seen.append(screen.page_shown)
+	assert_array(seen).is_equal([&"stats", &"moves", &"memo"])
+
+
+func test_the_party_screen_opens_it_on_the_pokemon_with_its_party() -> void:
+	var pichu := _made(&"pichu")
+	var ralts := _made(&"ralts")
+	_world.party.add(pichu)
+	_world.party.add(ralts)
+	_world.screens.open(&"party", _world.party.screen_services.merged({"party": _world.party}))
+	_press("ui_right")
+	_press("ui_accept")
+	_world.dialogue.box.set_process(false)
+	_world.dialogue.box.advance(10.0)
+	_press("ui_accept")
+	for _frame in 3:
+		await get_tree().process_frame
+	var screen := _world.screens.top() as WgSummaryScreen
+	assert_object(screen).is_not_null()
+	assert_array([screen.pokemon, screen.list.size(), screen.index]).is_equal([ralts, 2, 1])
+	assert_object(screen.zones).is_same(_world.zones)
+	assert_str(_page(screen)[1]).is_equal("Ralts")
+
+
+## Counts the cries asked for.
+class CountingAudio:
+	extends RefCounted
+	var cries: Array[StringName] = []
+
+	func cry(species: StringName, _form := 0, _volume := 1.0, _force := false) -> bool:
+		cries.append(species)
+		return true
+
+
+func test_its_cry_plays_on_opening_and_on_each_other_pokemon_never_an_egg_s() -> void:
+	var audio := CountingAudio.new()
+	var pichu := _made(&"pichu")
+	var egg := _made(&"ralts", {"egg": 100})
+	var given := _world.party.screen_services.duplicate()
+	given.merge({"pokemon": pichu, "list": [pichu, egg], "audio": audio}, true)
+	_world.screens.open(&"summary", given)
+	_press("ui_down")
+	_press("ui_down")
+	assert_array(audio.cries).is_equal([&"pichu", &"pichu"])
+	# Alone in its list: up and down do nothing, no cry again.
+	given["list"] = [pichu]
+	_world.screens.top().close()
+	await get_tree().process_frame
+	audio.cries.clear()
+	_world.screens.open(&"summary", given)
+	_press("ui_down")
+	assert_array(audio.cries).is_equal([&"pichu"])
+
+
+func test_its_number_is_the_shown_pokedex_s_and_000_when_not_in_it() -> void:
+	_world.sandbox.write_json("config/pokedex.json", {"dexes": ["local"]})
+	var local := WgDex.new()
+	local.id = &"local"
+	local.creatures.assign([{"species": &"ralts", "form": 0}, {"species": &"pichu", "form": 0}])
+	_world.pokedex.register(local)
+	assert_int(_open(_made(&"pichu")).dex_number()).is_equal(2)
+	local.creatures.assign([{"species": &"ralts", "form": 0}])
+	var screen := _open(_made(&"pichu"))
+	assert_str(_page(screen)[3]).is_equal("000")
+
+
+func test_a_shiny_one_is_marked_and_a_species_naming_its_gender_shows_no_sign() -> void:
+	_world.sandbox.write_json("config/summary.json", {"gender_in_name": ["pichu"]})
+	var pichu := _made(&"pichu")
+	pichu.set_shiny(true)
+	pichu.gender = WgPokemon.Gender.MALE
+	var ralts := _made(&"ralts")
+	ralts.gender = WgPokemon.Gender.FEMALE
+	var screen := _open(pichu, [pichu, ralts])
+	assert_array([_top(screen, "Gender"), _top(screen, "Marks")]).is_equal(["", "Poké Ball  ★"])
+	_press("ui_down")
+	assert_str(_top(screen, "Gender")).is_equal("♀")
+
+
+func test_the_memo_s_date_is_the_machine_s_day() -> void:
+	var pichu := _made(&"pichu")
+	# 23:30 in Greenwich: another day east of it.
+	pichu.caught_at = 1700004600
+	var day := Time.get_datetime_dict_from_unix_time(1700004600 + Time.get_time_zone_from_system().get("bias", 0) * 60)
+	assert_str(_open(pichu).memo()).contains("%02d/%02d/%04d" % [day["month"], day["day"], day["year"]])

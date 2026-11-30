@@ -220,6 +220,7 @@ func _init() -> void:
 	title.audio = audio
 	audio.follow_game(screens, dialogue, save, bag, items)
 	config.register(&"log", WgLogConfig, "log")
+	config.register(&"summary", WgSummaryConfig, "summary")
 	config.register(&"display", WgDisplayConfig, "display")
 	config.register(&"language", WgLanguageConfig, "language")
 	config.register(&"bag", WgBagConfig, "bag")
@@ -241,7 +242,7 @@ func _init() -> void:
 	studio = _service(&"studio", _Studio, [paths, log, config, hooks])
 	if studio.is_project():
 		studio.install(texts, items, quests, species, types, moves, abilities, natures, pokedex, encounters, zones)
-	menu.services.merge({"pokedex": pokedex, "species": species, "types": types, "screens": screens, "party": party, "items": items, "moves": moves, "audio": audio})
+	menu.services.merge({"pokedex": pokedex, "species": species, "types": types, "screens": screens, "party": party, "items": items, "moves": moves, "audio": audio, "abilities": abilities, "natures": natures, "zones": zones, "maker": pokemon, "config": config})
 	menu.add_entry(&"pokedex", "wg.menu.pokedex", _open_pokedex, (config.get_config(&"pokedex") as WgPokedexConfig).condition, &"bag")
 	hooks.add(&"story_term", &"wildgrass_party", party.read_term)
 	party.screens = screens
@@ -250,6 +251,7 @@ func _init() -> void:
 	party.screen_services.erase("party")
 	menu.add_entry(&"pokemon", "wg.menu.pokemon", _open_party, "party:any", &"bag")
 	screens.register(&"party", "res://addons/wildgrass/party/party_screen.tscn")
+	screens.register(&"summary", "res://addons/wildgrass/party/summary_screen.tscn")
 	screens.register(&"transition_none", "res://addons/wildgrass/maps/transitions/none.tscn")
 	screens.register(&"transition_fade", "res://addons/wildgrass/maps/transitions/fade.tscn")
 	screens.register(&"transition_dissolve", "res://addons/wildgrass/maps/transitions/dissolve.tscn")

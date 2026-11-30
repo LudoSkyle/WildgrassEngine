@@ -133,6 +133,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	config.register(&"title", WgTitleConfig, "title")
 	config.register(&"pokemon", WgPokemonConfig, "pokemon")
 	config.register(&"party", WgPartyConfig, "party")
+	config.register(&"summary", WgSummaryConfig, "summary")
 	config.register(&"pokedex", WgPokedexConfig, "pokedex")
 	config.register(&"encounters", WgEncountersConfig, "encounters")
 	config.register(&"audio", WgAudioConfig, "audio")
@@ -219,7 +220,8 @@ func _init(parent: Node, map_config := {}) -> void:
 	footprints = Footprints.new(paths, config, maps, walkers, tiles)
 	reflections = Reflections.new(config, walkers, tiles)
 	audio = Audio.new(paths, logger, config, species, root)
-	party.screen_services = {"bag": bag, "dialogue": dialogue, "texts": texts, "items": items, "moves": moves, "audio": audio, "screens": screens}
+	party.screen_services = {"bag": bag, "dialogue": dialogue, "texts": texts, "items": items, "moves": moves, "audio": audio, "screens": screens,
+		"species": species, "types": types, "abilities": abilities, "natures": natures, "zones": zones, "pokedex": pokedex, "maker": pokemon, "config": config}
 	events.audio = audio
 	particles.audio = audio
 	daytime = Daytime.new(logger, config, hooks)

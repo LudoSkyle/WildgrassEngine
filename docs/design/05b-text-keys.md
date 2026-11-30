@@ -253,3 +253,53 @@ project does).
 | `wg.debug.no_name` | no name | — |
 | `wg.debug.no_description` | no description | — |
 | `wg.debug.no_picture` | No picture: | — |
+
+## Summary
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.pokemon.egg` | Egg | `100000:0` |
+| `wg.summary.name` | Name | `100027:2` |
+| `wg.summary.dex_number` | Dex No. | `100027:0` |
+| `wg.summary.level` | Lv. | `100027:29` |
+| `wg.summary.type` | Type | `100027:3` |
+| `wg.summary.trainer` | OT | `100027:8` |
+| `wg.summary.trainer_id` | ID No. | `100027:9` |
+| `wg.summary.experience` | Exp. Points | `100027:10` |
+| `wg.summary.to_next` | To Next Lv. | `100027:12` |
+| `wg.summary.item` | Item | `100023:7` |
+| `wg.summary.no_item` | None | `100012:0` |
+| `wg.summary.met` | We first met one another on {month}/{day}/{year}, and it was {zone}! At the time, this Pokémon was Lv. {level}. | `100028:25` |
+| `wg.summary.nature` | This Pokémon is pretty {nature} by nature. | `100028:0` |
+| `wg.summary.hp` | HP | `100027:15` |
+| `wg.summary.attack` | Attack | `100027:18` |
+| `wg.summary.defense` | Defense | `100027:20` |
+| `wg.summary.special_attack` | Sp. Atk | `100027:22` |
+| `wg.summary.special_defense` | Sp. Def | `100027:24` |
+| `wg.summary.speed` | Speed | `100027:26` |
+| `wg.summary.evs` | EV: {value} | — |
+| `wg.summary.ivs` | IV: {value} | — |
+| `wg.summary.ability` | Ability | `100033:142` |
+| `wg.summary.pp` | PP | `100027:32` |
+| `wg.summary.category` | Category | `100027:36` |
+| `wg.summary.power` | Power | `100027:37` |
+| `wg.summary.accuracy` | Accuracy | `100027:39` |
+| `wg.summary.none` | --- | `100011:12` |
+| `wg.summary.physical` | Physical | — |
+| `wg.summary.special` | Special | — |
+| `wg.summary.status` | Status | — |
+| `wg.summary.shiny` | ★ | — |
+| `wg.summary.pokerus` | PKRS | — |
+| `wg.summary.cured` | PKRS ✓ | — |
+| `wg.summary.egg_long` | It looks like this Egg will take a long time yet to hatch. | `100028:87` |
+| `wg.summary.egg_far` | What will hatch from this? It doesn't seem close to hatching. | `100028:86` |
+| `wg.summary.egg_close` | It appears to move occasionally. It may be close to hatching. | `100028:85` |
+| `wg.summary.egg_soon` | Sounds can be heard coming from inside! It will hatch soon! | `100028:84` |
+| `wg.summary.key_next` | Up/Down: next | — |
+| `wg.summary.key_quit` | Cancel: quit | — |
+| `wg.summary.key_switch` | Confirm: switch | — |
+| `wg.summary.key_cancel` | Cancel: cancel | — |
+| `wg.summary.key_select` | Confirm: select | — |
+| `wg.summary.page_memo` | Memo | — |
+| `wg.summary.page_stats` | Stats | — |
+| `wg.summary.page_moves` | Moves | — |
