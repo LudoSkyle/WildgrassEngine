@@ -4,7 +4,7 @@ Status: implemented.
 
 What a game's maker reaches for while building it: jumping through a
 quest, filling the bag or the Pokédex, forcing the hour or the weather,
-speeding the game up, checking every species' data. A **Debug** entry of
+speeding the player up, checking every species' data. A **Debug** entry of
 the pause menu opens them, in debug builds only. The engine's tools and the
 game's own are kept apart: what the engine gives works in every game, what
 a game adds (its quests' steps, its own gifts) belongs to it.
@@ -61,7 +61,7 @@ On the **Engine** page, in this order, then Back:
 | Weather: Clear | `weather.cycle()`; on a map with a weather of its own, which shows instead, the label says it too ("(this map: Rain)"); stays open |
 | Species | the species view (below); hidden without species |
 | Fill the Pokédex | in the dex shown, one species in three caught, the next seen, the next left as it was |
-| Speed: x1 | cycles the `debug` config's `speeds` (1, 2, 4, 8): `clock.speed`; stays open |
+| Speed: x1 | cycles the `debug` config's `speeds` (1, 2, 4; 4 at most): the player's steps that many times faster (the `step_pace` hook), its followers keeping up; the rest of the game at its own speed; stays open |
 
 Better than Mirage, after them:
 
@@ -141,12 +141,13 @@ tests, say. `maps.maps_folder()` gives the folder Warp lists.
 {
 	"enabled": "auto",
 	"hours": [["dawn", 6.5], ["day", 12], ["dusk", 19], ["night", 23]],
-	"speeds": [1, 2, 4, 8]
+	"speeds": [1, 2, 4]
 }
 ```
 
 A wrong `enabled`, an hour out of 0 to 24 or given twice, a speed not
-positive are logged and reset.
+above 0 or above 4 are logged and reset: faster than 4 times, a running
+step crosses most of a cell in a frame.
 
 ## A Studio project
 
@@ -166,7 +167,7 @@ console is its engine's, not its project's: nothing to read.
 | National Pokédex: the debug view (list, card, names and descriptions in French and English, missing data in red, the sheet turning on a checkerboard at 4 screen pixels a pixel of a 1152 × 648 view) | the species view, every language offered, at 2 screen pixels a pixel of the game's 320 × 240 |
 | Fill the Pokédex: one in three caught, one in three seen | Fill the Pokédex |
 | Test field: `tests/maps/field.tscn`, its spawn point | dropped: the engine has its own tests; Mirage may keep it in Game, the map by its path |
-| Speed: x1, x2, x4, x8 (`Engine.time_scale`) | Speed, `clock.speed` |
+| Speed: x1, x2, x4, x8 (`Engine.time_scale`) | Speed: the player's steps only, x4 at most; the whole game sped up (its messages, its characters, its clock) was not what one checks a map with |
 
 ## Later
 

@@ -150,15 +150,22 @@ func test_fill_the_pokedex_catches_one_in_three_sees_the_next_and_empty_forgets_
 	assert_int(pokedex.seen_count()).is_equal(0)
 
 
-func test_the_speed_cycles_the_config_s_speeds() -> void:
+func test_the_speed_cycles_the_config_s_speeds_for_the_player_s_steps_only() -> void:
 	var seen: Array[String] = []
-	for step in 4:
+	for step in 3:
 		assert_bool(_tools.next_speed()).is_true()
 		seen.append(_tools.speed_label())
-	assert_array(seen).is_equal(["Speed: x2", "Speed: x4", "Speed: x8", "Speed: x1"])
-	_world.clock.speed = 3.0
+	assert_array(seen).is_equal(["Speed: x2", "Speed: x4", "Speed: x1"])
+	_tools.speed = 3.0
 	_tools.next_speed()
-	assert_float(_world.clock.speed).is_equal(1.0)
+	assert_float(_tools.speed).is_equal(1.0)
+	_tools.next_speed()
+	# Twice as fast: the player's steps, running too; not another walker's,
+	# nor the game's time.
+	var other := WgWalker.new()
+	var paces := [_world.hooks.filter(&"step_pace", 4.0, [_player, Vector2i.UP, false]), _world.hooks.filter(&"step_pace", 8.0, [_player, Vector2i.UP, true]), _world.hooks.filter(&"step_pace", 4.0, [other, Vector2i.UP, false])]
+	other.free()
+	assert_array(paces + [Engine.time_scale]).is_equal([8.0, 16.0, 4.0, 1.0])
 
 
 func test_a_quest_moves_on_finishes_and_starts_over_each_said_then_the_map_reloaded() -> void:
