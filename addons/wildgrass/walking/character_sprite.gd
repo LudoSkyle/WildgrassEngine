@@ -57,9 +57,23 @@ func _build() -> void:
 		frames.set_animation_speed("walk_" + direction, fps)
 		for column in columns:
 			frames.add_frame("walk_" + direction, _cut(Vector2(column, row) * size, size))
+	# A new sheet (walk to run…) goes on with the drawing shown, as the
+	# reference's character keeps its pattern: the same animation, frame and
+	# progress, playing or not. Setting the frames stops and rewinds them.
+	var kept := animation
+	var kept_frame := frame
+	var kept_progress := frame_progress
+	var was_playing := is_playing()
 	sprite_frames = frames
 	centered = true
-	animation = "idle_" + rows_order[0]
+	if frames.has_animation(kept):
+		if was_playing:
+			play(kept)
+		else:
+			animation = kept
+		set_frame_and_progress(kept_frame, kept_progress)
+	else:
+		animation = "idle_" + rows_order[0]
 	_place_feet()
 
 

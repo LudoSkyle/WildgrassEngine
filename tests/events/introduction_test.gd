@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const Events := preload("res://tests/events/events_test.gd")
+const Steady := preload("res://tests/support/steady_controller.gd")
 
 var _world: World
 var _player: WgWalker
@@ -85,6 +86,35 @@ func test_the_look_shows_the_sheet_of_the_player_s_state_and_gender() -> void:
 	assert_object(_shown()).is_same(_sheets["girl_walk"])
 	looks.set_look(null)
 	assert_object(_shown()).is_same(_own)
+
+
+func test_running_on_shows_the_run_frame_by_frame_and_stops_standing_as_it_walks() -> void:
+	var steady := Steady.new()
+	steady.run = true
+	_player.add_child(steady)
+	_player.controller = steady
+	var looks := _world.player_look
+	looks.set_look(_look())
+	var sprite := _player.get_node("Sprite") as WgCharacterSprite
+	_player._sprite = sprite
+	# 8 cells a second, 64 frames a second: each step ends right at a frame's end.
+	_player.advance(1.0 / 64.0)
+	looks.advance()
+	# Its run's sheet from its first frame on, its legs where its walk put them.
+	assert_array([sprite.sheet, sprite.animation, sprite.frame]).is_equal([_sheets["boy_run"], &"walk_right", 1])
+	sprite.set_frame_and_progress(2, 0.25)
+	for frame in 23:
+		_player.advance(1.0 / 64.0)
+		looks.advance()
+		# Never a frame standing between two steps, nor another sheet.
+		assert_array([frame, _player.is_moving, sprite.sheet, sprite.animation]).is_equal([frame, true, _sheets["boy_run"], &"walk_right"])
+	# Three cells on, its legs went on as they were.
+	assert_array([_player.cell, sprite.frame, sprite.frame_progress]).is_equal([Vector2i(8, 5), 2, 0.25])
+	steady.direction = Vector2i.ZERO
+	_player.advance(1.0)
+	looks.advance()
+	# Stopped, it stands facing its way on its walk's sheet.
+	assert_array([sprite.sheet, sprite.animation, sprite.frame]).is_equal([_sheets["boy_walk"], &"idle_right", 0])
 
 
 func test_a_graphic_set_shows_until_the_look_is_set_or_its_state_changes() -> void:
