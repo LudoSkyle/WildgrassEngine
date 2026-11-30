@@ -107,6 +107,43 @@ func ids() -> Array[StringName]:
 	return known
 
 
+## Every file of the folder not read yet, `[id, path]`: what the data
+## loader reads at start (foundation: Data).
+func pending_loads() -> Array:
+	var pending := []
+	var folder := _paths.root(_kind)
+	if folder.is_empty() or not DirAccess.dir_exists_absolute(folder):
+		return pending
+	for file in DirAccess.get_files_at(folder):
+		var name := file.trim_suffix(".remap")
+		if name.ends_with(".tres") and not _found.has(StringName(name.get_basename())):
+			pending.append([StringName(name.get_basename()), folder.path_join(name)])
+	return pending
+
+
+## The ids the sources list that nothing gave yet, nor the folder has.
+func source_ids() -> Array[StringName]:
+	var listed: Array[StringName] = []
+	var folder := _paths.root(_kind)
+	for source: Dictionary in _sources:
+		var given: Variant = (source["ids"] as Callable).call() if (source["ids"] as Callable).is_valid() else []
+		for id: Variant in given:
+			var known := StringName(str(id))
+			if not _found.has(known) and known not in listed and not (not folder.is_empty() and ResourceLoader.exists(folder.path_join("%s.tres" % known))):
+				listed.append(known)
+	return listed
+
+
+## Takes `resource`, read for `id` by the data loader, unless one is known
+## for that id already (registered wins).
+func adopt(id: StringName, resource: Resource) -> void:
+	if _found.has(id) or not _is_ours(resource):
+		return
+	if StringName(resource.get(&"id")).is_empty():
+		resource.set(&"id", id)
+	_found[id] = resource
+
+
 ## Every resource known, read.
 func all() -> Array[Resource]:
 	var found: Array[Resource] = []

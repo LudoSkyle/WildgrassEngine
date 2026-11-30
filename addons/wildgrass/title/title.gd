@@ -30,6 +30,8 @@ var services := {}
 var screen: WgScreen
 ## The sound service (feature 15): the title's music.
 var audio: RefCounted
+## The data loader: a game starts once everything is read.
+var data: RefCounted
 ## Called by the `quit` choice; the engine's quits the game.
 var quit_game := func() -> void: (Engine.get_main_loop() as SceneTree).quit()
 
@@ -163,6 +165,8 @@ func shown() -> Array[Dictionary]:
 ## title closes. False, logged, the title staying, with no start map, no
 ## traveller, or a start map that cannot be reached.
 func new_game(slot := 1) -> bool:
+	if data != null:
+		await data.call(&"wait")
 	var settings := config()
 	var map_id := StringName(settings.start_map)
 	if not _maps.has_map(map_id):
@@ -193,6 +197,8 @@ func new_game(slot := 1) -> bool:
 ## Continues the game of `slot`, leaving the title as a new game does. False,
 ## the title staying, if it cannot be loaded.
 func continue_game(slot: int) -> bool:
+	if data != null:
+		await data.call(&"wait")
 	var veil := await _cover()
 	if not await _save.load_game(slot):
 		await _uncover(veil)
