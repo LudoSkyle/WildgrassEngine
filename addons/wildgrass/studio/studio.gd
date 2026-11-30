@@ -40,6 +40,14 @@ const SOUND_ROLES: Dictionary[String, String] = {
 const SOUND_KINDS: Dictionary[String, String] = {
 	"soundEffects": "effect", "musicEffects": "jingle", "backgroundMusic": "music", "backgroundSound": "ambience",
 }
+## Studio's player walks at RPG Maker's speed 3 and runs at speed 4 (cells a
+## second: 60 × 2^speed / 128); a character's drawings change every
+## `floor((18 - 2 × speed) / 1.5) + 1` frames of 60 a second, its walk at
+## each speed as the cadence. Jumps stay the engine's.
+const MOVEMENT := {
+	"walk_pace": 3.75, "run_pace": 7.5,
+	"cadence": [[0.9375, 60.0 / 11.0], [1.875, 6.0], [3.75, 60.0 / 9.0], [7.5, 60.0 / 7.0], [15.0, 10.0], [30.0, 12.0]],
+}
 ## What Studio's paths cost through a cell of these system tags; others 10.
 const PATH_COSTS: Dictionary[String, int] = {"road": 2, "sand": 4, "swamp_border": 20, "deep_swamp": 30, "mach_bike": 1000, "grass": 20}
 ## The keys of the engine's words, and the Studio text line that says them.
@@ -157,6 +165,7 @@ func install(engine_texts: _Texts, items: _Items, quests: _Quests, species: _Spe
 	_config.add_source(&"pokemon", _pokemon)
 	_config.add_source(&"pokedex", _pokedex)
 	_config.add_source(&"audio", _audio)
+	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)
 	texts.language_of = engine_texts.reading_language
 	_hooks.add(&"text_tokens", &"wildgrass_studio", texts.tokens)

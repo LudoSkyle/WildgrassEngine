@@ -91,6 +91,26 @@ func test_an_event_freed_by_a_list_before_its_turn_runs_nothing() -> void:
 	assert_bool(_world.story.has(&"switch_9")).is_false()
 
 
+func test_a_map_s_scripts_are_compiled_ahead_a_few_each_frame() -> void:
+	var said := WgEventScript.new()
+	said.source = "set_flag(&\"switch_4\")"
+	var broken := WgEventScript.new()
+	broken.source = "func broken(:"
+	var event := _event(Vector2i(1, 1), [Events.page([said, broken] as Array[WgEventCommand])] as Array[WgEventPage], 1)
+	_world.events._on_map_built(_world.maps.current)
+	await assert_error(func() -> void: _world.events.advance(1.0 / 60.0)).is_runtime_error("Parse Error: Expected parameter name.")
+	var scripts := _world.events.scripts
+	assert_bool(scripts._compiled.has(scripts._key(said.source, false))).is_true()
+	# One that does not compile is told with its place when it runs, once,
+	# not compiled again.
+	_world.logged.clear()
+	_world.events.start(event)
+	for _frame in 3:
+		_world.events.advance(1.0 / 60.0)
+	assert_bool(_world.story.has(&"switch_4")).is_true()
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("does not compile"))).has_size(1)
+
+
 func test_a_script_runs_its_lines_with_the_engine_s_words() -> void:
 	_world.story.set_value(&"variable_2", 4)
 	var event := _autorun([_script("set_flag(&\"switch_1\")\nset_value(&\"variable_2\", value(&\"variable_2\") + 5)\nif this.event_id == 1 and character(-1) == player:\n\tset_local(\"B\")")] as Array[WgEventCommand])

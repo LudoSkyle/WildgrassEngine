@@ -6,10 +6,15 @@ extends RefCounted
 ## event -> entries {"name": StringName, "callable": Callable, "priority": int, "order": int}
 var _events: Dictionary[StringName, Array] = {}
 var _next_order := 0
+## event -> its entries in run order, sorted once: some events run for each
+## cell looked at (`can_step`). Dropped when a handler is added or removed;
+## a run under way keeps the array it took.
+var _run_order: Dictionary[StringName, Array] = {}
 
 
 func add(event: StringName, handler_name: StringName, callable: Callable, priority := 0) -> void:
 	var entries: Array = _events.get_or_add(event, [])
+	_run_order.erase(event)
 	for entry: Dictionary in entries:
 		if entry["name"] == handler_name:
 			entry["callable"] = callable
@@ -25,6 +30,7 @@ func remove(event: StringName, handler_name: StringName) -> bool:
 	for index in entries.size():
 		if entries[index]["name"] == handler_name:
 			entries.remove_at(index)
+			_run_order.erase(event)
 			return true
 	return false
 
@@ -63,9 +69,14 @@ func filter(event: StringName, value: Variant, args: Array = []) -> Variant:
 	return value
 
 
-## A snapshot, so handlers may add or remove handlers while running.
+## A snapshot, so handlers may add or remove handlers while running: an
+## array never changed once made.
 func _sorted(event: StringName) -> Array:
+	var cached: Variant = _run_order.get(event)
+	if cached != null:
+		return cached
 	var entries: Array = _events.get(event, []).duplicate()
 	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a["priority"] < b["priority"] or (a["priority"] == b["priority"] and a["order"] < b["order"]))
+	_run_order[event] = entries
 	return entries

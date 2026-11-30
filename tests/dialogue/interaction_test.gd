@@ -158,6 +158,7 @@ func test_a_counter_reaches_the_cell_beyond_and_a_wall_does_not() -> void:
 	assert_str(_shown()).is_equal("Welcome!")
 	_world.dialogue.close()
 	(_world.maps.current.get_child(1) as TileMapLayer).set_cell(Vector2i(5, 4), 0, T.WALL)
+	_world.tiles.forget_layers()
 	_interact()
 	assert_bool(_world.dialogue.is_open()).is_false()
 

@@ -15,6 +15,8 @@ var log: _Log
 ## Compiled scripts, by their context's path, kind and text.
 var _compiled: Dictionary[String, GDScript] = {}
 var _failed: Dictionary[String, bool] = {}
+## Failed when prepared ahead, its place not yet logged.
+var _unlogged: Dictionary[String, bool] = {}
 var _context_problem_logged := false
 
 
@@ -49,14 +51,26 @@ func make(source: String, condition: bool, place: String, events: Object, run: R
 	return made
 
 
-func _compile(source: String, condition: bool, place: String) -> GDScript:
-	var context := context_script()
-	var key := "%s\n%s\n%s" % [context.resource_path, "check" if condition else "run", source]
-	if _compiled.has(key):
-		return _compiled[key]
-	if _failed.has(key):
-		return null
-	var text := "extends \"%s\"\n%s\n" % [context.resource_path, IGNORED]
+## Compiles `source` now, unless it is already: it runs at once when asked.
+## One that does not compile is logged when asked, with its place.
+func prepare(source: String, condition: bool) -> void:
+	var key := _key(source, condition)
+	if _compiled.has(key) or _failed.has(key):
+		return
+	var made := _build(source, condition)
+	if made != null:
+		_compiled[key] = made
+	else:
+		_unlogged[key] = true
+
+
+func _key(source: String, condition: bool) -> String:
+	return "%s\n%s\n%s" % [context_script().resource_path, "check" if condition else "run", source]
+
+
+## `source` wrapped and compiled, or null; logs nothing (Godot does).
+func _build(source: String, condition: bool) -> GDScript:
+	var text := "extends \"%s\"\n%s\n" % [context_script().resource_path, IGNORED]
 	if condition:
 		# Untyped: an answer that is not true or false is seen as it is.
 		text += "func check():\n\treturn (%s\n\t)\n" % source.strip_edges()
@@ -67,7 +81,18 @@ func _compile(source: String, condition: bool, place: String) -> GDScript:
 		text += "\tpass\n"
 	var made := GDScript.new()
 	made.source_code = text
-	if made.reload() != OK:
+	return made if made.reload() == OK else null
+
+
+func _compile(source: String, condition: bool, place: String) -> GDScript:
+	var key := _key(source, condition)
+	if _compiled.has(key):
+		return _compiled[key]
+	if _failed.has(key):
+		return null
+	var made: GDScript = null if _unlogged.has(key) else _build(source, condition)
+	_unlogged.erase(key)
+	if made == null:
 		_failed[key] = true
 		log.error(&"events", "%s: its script does not compile (Godot's error above; the script's line n is its line n + %d)" % [place, HEADER_LINES])
 		return null

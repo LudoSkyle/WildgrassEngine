@@ -14,6 +14,8 @@ enum State { SEARCH, WATCH, WAIT, RELOAD }
 
 ## Cells looked at in a tick, at most.
 const CELLS_PER_TICK := 150
+## Time a tick's search may take, at most, in microseconds.
+const TICK_BUDGET_USEC := 4000
 ## Searches when none is found, by default.
 const TRIES := 5
 ## Ticks waited before searching again when none was found.
@@ -52,6 +54,8 @@ var _wait := 0
 var _open: Array[Array] = []
 ## Cells looked at: Vector3i -> [the cell before, direction].
 var _closed: Dictionary[Vector3i, Array] = {}
+## The cells in `_open`, to tell at once.
+var _opened: Dictionary[Vector3i, bool] = {}
 ## Where the search starts.
 var _start := Vector3i.ZERO
 ## Where the target walker was last seen.
@@ -129,6 +133,7 @@ func _reload() -> void:
 	_open = [[0, _start, Vector2i.ZERO]]
 	_closed = {}
 	_closed[_start] = []
+	_opened = {}
 	state = State.SEARCH
 
 
@@ -136,7 +141,12 @@ func _search() -> void:
 	if target != null and _target_moved():
 		state = State.RELOAD
 		return
+	var started := Time.get_ticks_usec()
 	for _cell in CELLS_PER_TICK:
+		# The reference's count of cells, but never more than a slice of a
+		# frame: a big map's cells cost more here, the way found a tick later.
+		if Time.get_ticks_usec() - started > TICK_BUDGET_USEC:
+			return
 		var found: Variant = _look()
 		if found is bool:
 			if not found:
@@ -162,6 +172,7 @@ func _look() -> Variant:
 		return false
 	var node: Array = _open.pop_front()
 	var here: Vector3i = node[1]
+	_opened.erase(here)
 	if not _closed.has(here):
 		_closed[here] = [node[3], node[2]] if node.size() > 3 else []
 	for direction in DIRECTIONS:
@@ -174,13 +185,14 @@ func _look() -> Variant:
 		if _reached(Vector2i(next.x, next.y)):
 			_closed[next] = [here, direction]
 			return _way(next)
-		if _closed.has(next) or _open.any(func(open: Array) -> bool: return open[1] == next):
+		if _closed.has(next) or _opened.has(next):
 			continue
 		var cost: int = node[0] + _cost(Vector2i(next.x, next.y)) - (1 if node[2] == direction else 0)
 		var at := 0
 		while at < _open.size() and _open[at][0] < cost:
 			at += 1
 		_open.insert(at, [cost, next, direction, here])
+		_opened[next] = true
 	return true
 
 

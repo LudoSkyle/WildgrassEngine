@@ -44,6 +44,9 @@ func _initialize() -> void:
 	var numbers := importer.write_map_numbers()
 	if not numbers.is_empty():
 		print("map numbers, for transfers: %s" % numbers)
+	var movement := importer.write_movement()
+	if not movement.is_empty():
+		print("Studio's paces and cadence: %s" % movement)
 	var start := importer.write_start()
 	if not start.is_empty():
 		print("a new game starts as Studio's: %s" % start)

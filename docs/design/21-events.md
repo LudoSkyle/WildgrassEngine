@@ -275,6 +275,19 @@ as it does sheets and sounds already. A sound with no file Godot plays
 stays raw, counted by what it lacks; a picture that is no PNG (a GIF)
 shows nothing, reported.
 
+## Scripts compiled ahead
+
+Compiling a script takes some milliseconds: a list running several at
+its first run held its frame (a third of a second at the tower's
+welcome). As a map is built, its events' scripts (lists, conditions,
+routes' steps) are queued and compiled a few each frame, three
+milliseconds at most; one needed before is compiled then. One that does
+not compile is told with its place when it runs, once.
+
+A game loaded stops every list and every route a list imposed; the
+events' own ways of moving stay (they had been wiped: nobody walked after
+a load).
+
 ## Script calls
 
 Studio's events call Ruby methods (`give_item`, `animate_from_charset`, a

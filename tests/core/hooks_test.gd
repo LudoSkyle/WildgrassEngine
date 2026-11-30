@@ -87,3 +87,18 @@ func test_changes_made_while_running_apply_from_the_next_run() -> void:
 	_calls.clear()
 	_hooks.run(&"e")
 	assert_array(_calls).is_equal(["a", "c"])
+
+
+func test_a_handler_added_or_removed_after_a_run_counts_from_the_next() -> void:
+	var hooks := Hooks.new()
+	var order: Array[String] = []
+	hooks.add(&"e", &"b", func() -> void: order.append("b"), 5)
+	hooks.run(&"e")
+	hooks.add(&"e", &"a", func() -> void: order.append("a"), 1)
+	hooks.run(&"e")
+	hooks.remove(&"e", &"b")
+	hooks.run(&"e")
+	hooks.add(&"e", &"a", func() -> void: order.append("a2"), 9)
+	hooks.add(&"e", &"c", func() -> void: order.append("c"), 3)
+	hooks.run(&"e")
+	assert_array(order).is_equal(["b", "a", "b", "a", "c", "a2"])

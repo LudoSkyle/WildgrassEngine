@@ -571,7 +571,7 @@ func _animate() -> void:
 	if frames.has_animation(state + suffix):
 		var scale := 1.0
 		if is_moving and not always_stepping:
-			scale = _pace / (walkers.movement().run_pace if state == "run" else walkers.movement().walk_pace)
+			scale = _cadence(state + suffix, _pace / (walkers.movement().run_pace if state == "run" else walkers.movement().walk_pace))
 		_play(state + suffix, scale)
 	elif state == "idle":
 		if frames.has_animation("walk" + suffix):
@@ -579,7 +579,7 @@ func _animate() -> void:
 			_sprite.frame = 0
 			_sprite.pause()
 	elif frames.has_animation("walk" + suffix):
-		_play("walk" + suffix, _pace / walkers.movement().walk_pace if is_moving and not always_stepping else 1.0)
+		_play("walk" + suffix, _cadence("walk" + suffix, _pace / walkers.movement().walk_pace) if is_moving and not always_stepping else 1.0)
 	if _legs_still():
 		_sprite.pause()
 
@@ -667,6 +667,14 @@ func _show_cell(sheet_cell: Vector2i) -> void:
 ## for a walker that has one.
 func _rest_on(_column: int) -> void:
 	pass
+
+
+## The speed `animation_name` plays at while moving: the movement config's
+## cadence at its pace, else `scale` (the pace's ratio to the walk's).
+func _cadence(animation_name: String, scale: float) -> float:
+	var drawings := walkers.movement().drawings_at(_pace)
+	var own := _sprite.sprite_frames.get_animation_speed(animation_name)
+	return drawings / own if drawings > 0.0 and own > 0.0 else scale
 
 
 ## True while its legs stay still: sliding.

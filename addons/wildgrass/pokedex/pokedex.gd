@@ -131,11 +131,16 @@ func national() -> WgDex:
 		_national = WgDex.new()
 		_national.id = &"national"
 		_national.name = "wg.pokedex.national"
-		var every := _species.all()
-		for species in every:
-			_national.creatures.append({"species": species.id, "form": 0})
+		# Ordered by number, none read when the species have their index.
+		var every := _species.ids()
+		var numbers := {}
+		for id in every:
+			numbers[id] = _species.number_of(id)
+		every.sort_custom(func(a: StringName, b: StringName) -> bool: return numbers[a] < numbers[b] or numbers[a] == numbers[b] and String(a) < String(b))
+		for id in every:
+			_national.creatures.append({"species": id, "form": 0})
 		if not every.is_empty():
-			_national.start = every[0].number
+			_national.start = numbers[every[0]]
 	return _national
 
 
@@ -157,18 +162,35 @@ func entries(id: StringName = dex) -> Array[Dictionary]:
 			continue
 		var number := found.start + index
 		if found == _national:
-			number = _species.find(species).number
+			number = _species.number_of(species)
 		listed.append({"species": species, "form": int(creature.get("form", 0)), "number": number})
 	return listed
 
 
 ## The species of Pokédex `id` seen, any form.
 func seen_count(id: StringName = dex) -> int:
-	return entries(id).filter(func(entry: Dictionary) -> bool: return is_seen(entry["species"])).size()
+	return _count(id, _seen)
 
 
 func caught_count(id: StringName = dex) -> int:
-	return entries(id).filter(func(entry: Dictionary) -> bool: return is_caught(entry["species"])).size()
+	return _count(id, _caught)
+
+
+## The species of Pokédex `id` in `forms` (seen, caught), any form, none
+## read: the national Pokédex is every species known, reading them all to
+## order them would take seconds (a save's card counts them).
+func _count(id: StringName, forms: Dictionary[StringName, Array]) -> int:
+	if id == &"national" and _catalog.find(id, false) == null:
+		return forms.keys().filter(func(species: StringName) -> bool: return _species.has(species)).size()
+	var found := find(id)
+	if found == null:
+		return 0
+	var counted := {}
+	for creature: Dictionary in found.creatures:
+		var species := StringName(str(creature.get("species", "")))
+		if forms.has(species) and _species.has(species):
+			counted[species] = true
+	return counted.size()
 
 
 ## Gives the player Pokédex `id`, last; false if it is unknown or theirs

@@ -21,6 +21,24 @@ var _maps: _Maps
 ## TileSet -> how many cells away a tile's polygons can reach. Emptied when a
 ## map leaves, so TileSets are not kept alive.
 var _reach: Dictionary[TileSet, int] = {}
+## A map's tile layers, top first, as `_layers_from_top()` finds them: asked
+## for each cell looked at (several times for a step), found once per map.
+## Emptied when a map leaves; `forget_layers()` for a game changing them.
+var _layers: Dictionary = {}
+## What `is_solid()` and `has_edge()` found, by cell: the maps' tiles do
+## not change but by `forget_layers()`.
+var _solid: Dictionary[Vector3i, bool] = {}
+## data name -> cell -> what `data()` found.
+var _data: Dictionary[StringName, Dictionary] = {}
+var _edges: Dictionary[String, bool] = {}
+## The maps whose children are watched. Untyped: a map freed stays a key.
+var _watched: Dictionary = {}
+## "map id:bit" -> its layers with tiles colliding on that bit.
+var _colliding: Dictionary[String, Array] = {}
+## "TileSet id:bit" -> the physics layers on that collision bit.
+var _physics: Dictionary[String, Array] = {}
+## "TileSet id:name" -> the index of that custom data layer, or -1.
+var _data_index: Dictionary[String, int] = {}
 
 
 func _init(logger: _Log, config: _ConfigRegistry, hooks: _Hooks, maps: _Maps) -> void:
@@ -28,7 +46,11 @@ func _init(logger: _Log, config: _ConfigRegistry, hooks: _Hooks, maps: _Maps) ->
 	_config = config
 	_hooks = hooks
 	_maps = maps
-	_hooks.add(&"map_leaving", &"wildgrass_tiles", _forget_reach)
+	_hooks.add(&"map_leaving", &"wildgrass_tiles", _forget_map)
+	_hooks.add(&"map_built", &"wildgrass_tiles", _prepare)
+	_maps.cleared.connect(forget_layers)
+	_maps.neighbours_loaded.connect(_forget_cells)
+	_maps.map_changed.connect(func(_map: WgMap) -> void: _forget_cells())
 
 
 ## The side of a cell, in pixels.
@@ -51,9 +73,15 @@ func center_of(cell: Vector2i) -> Vector2:
 func is_solid(cell: Vector2i, level := 0) -> bool:
 	if not _has_level(level):
 		return true
+	var key := Vector3i(cell.x, cell.y, level)
+	var known: Variant = _solid.get(key)
+	if known != null:
+		return known
 	var point := center_of(cell)
 	var map := _maps.map_at(point)
-	return map == null or _covered(map, point, _config_of().solid_layers[level])
+	var solid := map == null or _covered(map, point, _config_of().solid_layers[level])
+	_solid[key] = solid
+	return solid
 
 
 ## True if an edge stands on `level` between `cell` and the next cell in
@@ -61,13 +89,20 @@ func is_solid(cell: Vector2i, level := 0) -> bool:
 func has_edge(cell: Vector2i, direction: Vector2i, level := 0) -> bool:
 	if not _valid_direction(direction) or not _has_level(level):
 		return false
+	var key := "%d,%d,%d,%d,%d" % [cell.x, cell.y, direction.x, direction.y, level]
+	var known: Variant = _edges.get(key)
+	if known != null:
+		return known
 	var layer: int = _config_of().edge_layers[level]
 	var border := center_of(cell) + Vector2(direction) * _tile_size() * 0.5
+	var edge := false
 	for point: Vector2 in [border - Vector2(direction) * EDGE_PROBE, border + Vector2(direction) * EDGE_PROBE]:
 		var map := _maps.map_at(point)
 		if map != null and _covered(map, point, layer):
-			return true
-	return false
+			edge = true
+			break
+	_edges[key] = edge
+	return edge
 
 
 ## True if a walker on `level` can step from `cell` into the next cell in
@@ -106,17 +141,26 @@ func level_after(cell: Vector2i, direction: Vector2i, level := 0) -> int:
 ## `covers` hides the tiles below. Unset: the type's default, or null if no
 ## TileSet of the cell has that data.
 func data(cell: Vector2i, data_name: StringName) -> Variant:
+	var known: Dictionary = _data.get_or_add(data_name, {})
+	if known.has(cell):
+		return known[cell]
+	var found: Variant = _read_data(cell, data_name)
+	known[cell] = found
+	return found
+
+
+func _read_data(cell: Vector2i, data_name: StringName) -> Variant:
 	var point := center_of(cell)
 	var map := _maps.map_at(point)
 	if map == null:
 		return null
 	var fallback: Variant = null
 	var known := false
-	for layer: TileMapLayer in _layers_from_top(map):
+	for layer: TileMapLayer in _layers_of(map):
 		var tile := layer.get_cell_tile_data(layer.local_to_map(layer.to_local(point)))
 		if tile == null:
 			continue
-		var index := layer.tile_set.get_custom_data_layer_by_name(data_name)
+		var index := _data_index_of(layer.tile_set, data_name)
 		if index != -1:
 			var default: Variant = type_convert(null, layer.tile_set.get_custom_data_layer_type(index))
 			if not known:
@@ -125,7 +169,7 @@ func data(cell: Vector2i, data_name: StringName) -> Variant:
 			var value: Variant = tile.get_custom_data_by_layer_id(index)
 			if value != default:
 				return value
-		if layer.tile_set.get_custom_data_layer_by_name(COVERS) != -1:
+		if _data_index_of(layer.tile_set, COVERS) != -1:
 			var covers: Variant = tile.get_custom_data(COVERS)
 			if covers is bool and covers:
 				break
@@ -134,19 +178,39 @@ func data(cell: Vector2i, data_name: StringName) -> Variant:
 
 func _covered(map: WgMap, point: Vector2, layer_number: int) -> bool:
 	var bit := 1 << (layer_number - 1)
-	for layer: TileMapLayer in _layers_from_top(map):
-		if layer.collision_enabled and _layer_covers(layer, point, bit):
+	for layer: TileMapLayer in _colliding_layers(map, bit):
+		if _layer_covers(layer, point, bit):
 			return true
 	return false
+
+
+## `map`'s layers, top first, with a tile whose polygons are on collision
+## `bit`: the others (most of a map's, its pictures) never block, and are
+## not looked at again. Found once per map and bit.
+func _colliding_layers(map: WgMap, bit: int) -> Array[TileMapLayer]:
+	var key := "%d:%d" % [map.get_instance_id(), bit]
+	if _colliding.has(key):
+		return _colliding[key]
+	var found: Array[TileMapLayer] = []
+	for layer: TileMapLayer in _layers_of(map):
+		if not layer.collision_enabled:
+			continue
+		var physics := _physics_of(layer.tile_set, bit)
+		if physics.is_empty():
+			continue
+		for used: Vector2i in layer.get_used_cells():
+			var tile := layer.get_cell_tile_data(used)
+			if tile != null and physics.any(func(index: int) -> bool: return tile.get_collision_polygons_count(index) > 0):
+				found.append(layer)
+				break
+	_colliding[key] = found
+	return found
 
 
 ## True if a polygon of `layer`, on a physics layer with `bit`, covers `point`.
 func _layer_covers(layer: TileMapLayer, point: Vector2, bit: int) -> bool:
 	var tile_set := layer.tile_set
-	var physics: Array[int] = []
-	for index in tile_set.get_physics_layers_count():
-		if tile_set.get_physics_layer_collision_layer(index) & bit:
-			physics.append(index)
+	var physics := _physics_of(tile_set, bit)
 	if physics.is_empty():
 		return false
 	var local := layer.to_local(point)
@@ -178,8 +242,94 @@ static func _untransform(offset: Vector2, alternative: int) -> Vector2:
 	return result
 
 
-func _forget_reach(_map: WgMap) -> void:
+## A map leaves: what was found of it goes.
+func _forget_map(map: WgMap) -> void:
 	_reach.clear()
+	_layers.erase(map)
+	for key: String in _colliding.keys():
+		if key.begins_with("%d:" % map.get_instance_id()):
+			_colliding.erase(key)
+	_forget_cells()
+
+
+## What was found cell by cell goes: maps came or went, a cell is another's.
+func _forget_cells() -> void:
+	_solid.clear()
+	_edges.clear()
+	_data.clear()
+
+
+## Forgets what it found of the maps' tiles. Done by itself when a map
+## changes, a layer is added or removed, or Godot says a layer or a tile set
+## changed (at the next frame); a game changing a cell, a tile's data, or
+## enabling or moving a layer calls it to be seen in the same frame.
+func forget_layers() -> void:
+	_layers.clear()
+	_colliding.clear()
+	_solid.clear()
+	_edges.clear()
+	_data.clear()
+	_physics.clear()
+	_data_index.clear()
+
+
+## `map`'s tile layers, top first, found once.
+func _layers_of(map: WgMap) -> Array[TileMapLayer]:
+	var found: Variant = _layers.get(map)
+	if found == null:
+		found = _layers_from_top(map)
+		_layers[map] = found
+		# A cell or a tile set changed (Godot says so at the next frame): the
+		# cells found again. A layer added or gone: the map's layers too.
+		for layer: TileMapLayer in found:
+			if not layer.changed.is_connected(_forget_cells):
+				layer.changed.connect(_forget_cells)
+			if not layer.tile_set.changed.is_connected(_forget_cells):
+				layer.tile_set.changed.connect(_forget_cells)
+		if not _watched.has(map):
+			_watched[map] = true
+			map.child_entered_tree.connect(_on_map_child.bind(map, true))
+			map.child_exiting_tree.connect(_on_map_child.bind(map, false))
+	return found
+
+
+## A child of `map` came (`entering`) or goes: a layer not known coming, or
+## a known one going while its map stays, makes the map's layers found again.
+func _on_map_child(node: Node, map: WgMap, entering: bool) -> void:
+	if not node is TileMapLayer:
+		return
+	var known: bool = node in (_layers.get(map, []) as Array)
+	if entering and not known or not entering and known and not map.is_queued_for_deletion():
+		_forget_map(map)
+
+
+## A map just built, not yet shown: its layers that block are found now,
+## while the screen is covered, rather than at the first step.
+func _prepare(map: Node, _map_id: StringName = &"") -> void:
+	if not map is WgMap:
+		return
+	var config := _config_of()
+	for layer_number: int in config.solid_layers + config.edge_layers:
+		_colliding_layers(map, 1 << (layer_number - 1))
+
+
+## The physics layers of `tile_set` on collision bit `bit`.
+func _physics_of(tile_set: TileSet, bit: int) -> Array:
+	var key := "%d:%d" % [tile_set.get_instance_id(), bit]
+	if not _physics.has(key):
+		var physics: Array[int] = []
+		for index in tile_set.get_physics_layers_count():
+			if tile_set.get_physics_layer_collision_layer(index) & bit:
+				physics.append(index)
+		_physics[key] = physics
+	return _physics[key]
+
+
+func _data_index_of(tile_set: TileSet, data_name: StringName) -> int:
+	var key := "%d:%s" % [tile_set.get_instance_id(), data_name]
+	if not _data_index.has(key):
+		_data_index[key] = tile_set.get_custom_data_layer_by_name(data_name)
+	return _data_index[key]
 
 
 ## How many cells away from its own the polygons of a tile of `tile_set` can

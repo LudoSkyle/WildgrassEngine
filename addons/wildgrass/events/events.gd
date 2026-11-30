@@ -82,6 +82,10 @@ var player_look: Object
 var _common_wanted := 0
 ## Time not yet counted in the paths' ticks.
 var _path_time := 0.0
+## [source, condition] of the maps' scripts not yet compiled.
+var _to_compile: Array[Array] = []
+## A frame's time compiling scripts ahead, at most, in microseconds.
+const COMPILE_BUDGET_USEC := 3000
 
 
 func _init(paths: _Paths, logger: _Log, hooks: _Hooks, maps_service: _Maps, story_service: _Story, walkers_service: _Walkers, clock_service: _Clock) -> void:
@@ -110,6 +114,7 @@ func advance(delta: float) -> void:
 		for event in shown():
 			refresh(event)
 	_prune_movers()
+	_compile_ahead(COMPILE_BUDGET_USEC)
 	_advance_paths(delta)
 	var current := events_of(maps.current)
 	# A list may free an event before its turn (a warp, a script).
@@ -552,6 +557,41 @@ func _on_map_built(map: Node, built_id: StringName = &"") -> void:
 		event.erased = story.has(_Story.local_on(map_id, place, DELETED))
 		event.page = null
 		refresh(event)
+		for shown in event.pages:
+			_queue_scripts(shown.commands, shown.move_route)
+
+
+## The scripts of `commands` and the routes in them (and `route`), to compile
+## ahead, a few each frame: compiling one takes some milliseconds, a list
+## running several at its first run held the frame.
+func _queue_scripts(commands: Array[WgEventCommand], route: WgMoveRoute = null) -> void:
+	for command in commands:
+		if command is WgEventScript:
+			_to_compile.append([(command as WgEventScript).source, false])
+		elif command is WgEventIf:
+			var asked := command as WgEventIf
+			if asked.kind == WgEventIf.Kind.SCRIPT:
+				_to_compile.append([asked.source, true])
+			_queue_scripts(asked.terms)
+		elif command is WgEventMoveRoute:
+			_queue_route((command as WgEventMoveRoute).route)
+	_queue_route(route)
+
+
+func _queue_route(route: WgMoveRoute) -> void:
+	if route == null:
+		return
+	for step in route.steps:
+		if step.kind == WgMoveStep.Kind.CALL and not step.call.strip_edges().is_empty():
+			_to_compile.append([step.call, false])
+
+
+## Compiles queued scripts for `budget_usec` at most.
+func _compile_ahead(budget_usec: int) -> void:
+	var started := Time.get_ticks_usec()
+	while not _to_compile.is_empty() and Time.get_ticks_usec() - started < budget_usec:
+		var next: Array = _to_compile.pop_back()
+		scripts.prepare(next[0], next[1])
 
 
 ## `[look_to=3]` in a message: the player turns toward event 3 of the map
@@ -594,11 +634,20 @@ func stop_all(_saved: Dictionary = {}) -> void:
 		_locked.unlock()
 	_locked = null
 	_release_player()
+	# Routes imposed and paths end; the events' own ways of moving stay: a
+	# game loaded after its map is built keeps its characters walking.
 	for walker: Variant in _movers.keys():
-		if is_instance_valid(walker):
-			(_movers[walker] as _Mover).end_path()
+		var mover := _movers[walker] as _Mover
+		if not is_instance_valid(walker):
+			continue
+		mover.end_path()
+		mover.forced = null
+		if not mover.is_needed():
 			walkers.undrive(walker)
-	_movers.clear()
+	_prune_movers()
+	for walker: WgWalker in _movers.keys():
+		if not _movers[walker].is_needed():
+			_movers.erase(walker)
 
 
 func lists_state() -> Dictionary:

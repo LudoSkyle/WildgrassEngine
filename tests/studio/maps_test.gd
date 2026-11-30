@@ -538,6 +538,15 @@ func test_the_map_numbers_go_into_the_game_s_map_config_its_other_fields_kept() 
 	assert_dict(written).is_equal({"tile_size": 32.0, "numbers": {"1": "map001", "2": "map002", "5": "harbour"}})
 
 
+func test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept() -> void:
+	_world.sandbox.write_json("config/movement.json", {"walk_pace": 5, "patience": 1})
+	_importer.config_folder = _world.sandbox.root + "config"
+	assert_str(_importer.write_movement()).is_equal(_world.sandbox.root + "config/movement.json")
+	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/movement.json"))
+	assert_array([written["walk_pace"], written["run_pace"], written["patience"], written["cadence"][2][0]]).is_equal([3.75, 7.5, 1.0, 3.75])
+	assert_float(written["cadence"][2][1]).is_equal_approx(60.0 / 9.0, 0.0001)
+
+
 func test_a_new_game_starts_where_studio_s_does_the_title_config_s_other_fields_kept() -> void:
 	const Writer := preload("res://tests/support/marshal_writer.gd")
 	var file := FileAccess.open(_data + "System.rxdata", FileAccess.WRITE)

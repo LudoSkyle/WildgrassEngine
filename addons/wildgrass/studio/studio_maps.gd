@@ -87,6 +87,7 @@ const DATA: Dictionary[String, int] = {
 	"terrain_tag": TYPE_INT, "bush": TYPE_BOOL, "counter": TYPE_BOOL, "floor": TYPE_INT, "ramp": TYPE_BOOL,
 }
 
+const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
 const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 
@@ -1099,6 +1100,28 @@ func write_start() -> String:
 	data["start_map"] = start
 	data["start_cell"] = {"x": int(system.get("start_x", 0)), "y": int(system.get("start_y", 0))}
 	data["start_direction"] = {"x": 0, "y": 1}
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(config_folder))
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		problems.append("%s: cannot be written" % path)
+		return ""
+	file.store_string(JSON.stringify(data, "\t") + "\n")
+	return path
+
+
+## Writes Studio's paces and cadence (`_Studio.MOVEMENT`) into the game's
+## movement config (`movement.json`, its other fields kept). Returns its
+## path, or "".
+func write_movement() -> String:
+	var path := config_folder.path_join("movement.json")
+	var data: Dictionary = {}
+	if FileAccess.file_exists(path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not parsed is Dictionary:
+			problems.append("%s: not a JSON object, the paces not written" % path)
+			return ""
+		data = parsed
+	data.merge(_Studio.MOVEMENT.duplicate(true), true)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(config_folder))
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:

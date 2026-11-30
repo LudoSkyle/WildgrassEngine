@@ -52,6 +52,14 @@ plus its place in it.
   new game; `add_dex(id)` gives another (the national one, late in the
   story). `dex`: the one shown, the first by default. Both are saved.
 
+The national Pokédex orders every species by its number: reading the 807
+of a Studio project to know their numbers took over a second (seven with
+a window) each time the Pokédex opened or a game was saved. The species
+folder has an index, `index.json` (id -> number), written by the importer
+(`WgSpeciesData.write_index()`); with it, nothing is read to order or
+count. Without it, the species are read once. The counts read no species;
+the screen reads only those shown with their name.
+
 ## The screens
 
 A replaceable screen, `pokedex` (`WgPokedexScreen`), opened from the pause
