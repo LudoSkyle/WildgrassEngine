@@ -91,6 +91,17 @@ func test_an_event_freed_by_a_list_before_its_turn_runs_nothing() -> void:
 	assert_bool(_world.story.has(&"switch_9")).is_false()
 
 
+func test_a_frame_compiles_ahead_no_longer_than_its_budget() -> void:
+	var said := WgEventScript.new()
+	said.source = "set_flag(&\"switch_6\")"
+	_event(Vector2i(1, 1), [Events.page([said] as Array[WgEventCommand])] as Array[WgEventPage], 1)
+	_world.events.compile_budget_usec = 0
+	_world.events._on_map_built(_world.maps.current)
+	_world.events.advance(1.0 / 60.0)
+	var scripts := _world.events.scripts
+	assert_bool(scripts._compiled.has(scripts._key(said.source, false))).is_false()
+
+
 func test_a_map_s_scripts_are_compiled_ahead_a_few_each_frame() -> void:
 	var said := WgEventScript.new()
 	said.source = "set_flag(&\"switch_4\")"
@@ -104,6 +115,8 @@ func test_a_map_s_scripts_are_compiled_ahead_a_few_each_frame() -> void:
 	page.move_route = WgMoveRoute.new()
 	page.move_route.steps = [step]
 	var event := _event(Vector2i(1, 1), [page] as Array[WgEventPage], 1)
+	# Time enough, however busy the machine: what is compiled, not how fast.
+	_world.events.compile_budget_usec = 1000000000
 	_world.events._on_map_built(_world.maps.current)
 	await assert_error(func() -> void: _world.events.advance(1.0 / 60.0)).is_runtime_error("Parse Error: Expected parameter name.")
 	var scripts := _world.events.scripts

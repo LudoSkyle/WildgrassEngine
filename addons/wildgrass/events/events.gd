@@ -90,6 +90,8 @@ var _path_time := 0.0
 var _to_compile: Array[Array] = []
 ## A frame's time compiling scripts ahead, at most, in microseconds.
 const COMPILE_BUDGET_USEC := 3000
+## This service's budget: `COMPILE_BUDGET_USEC`, which a test raises.
+var compile_budget_usec := COMPILE_BUDGET_USEC
 
 
 func _init(paths: _Paths, logger: _Log, hooks: _Hooks, maps_service: _Maps, story_service: _Story, walkers_service: _Walkers, clock_service: _Clock) -> void:
@@ -118,7 +120,7 @@ func advance(delta: float) -> void:
 		for event in shown():
 			refresh(event)
 	_prune_movers()
-	_compile_ahead(COMPILE_BUDGET_USEC)
+	_compile_ahead(compile_budget_usec)
 	_advance_paths(delta)
 	var current := events_of(maps.current)
 	# A list may free an event before its turn (a warp, a script).

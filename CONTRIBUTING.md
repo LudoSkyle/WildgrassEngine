@@ -47,7 +47,10 @@ Run them:
 ```bash
 tools/install_gdunit4.sh
 GODOT=/path/to/godot tools/run_tests.sh
+GODOT=/path/to/godot tools/run_tests.sh res://tests/walking res://tests/tiles/tiles_test.gd
 ```
+
+With paths, only those folders and files run.
 
 ## Docs
 
