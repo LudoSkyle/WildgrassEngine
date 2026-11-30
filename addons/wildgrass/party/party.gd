@@ -32,6 +32,14 @@ func config() -> WgPartyConfig:
 	return _config.get_config(&"party") as WgPartyConfig
 
 
+## Reads the story term `party:any`: true while the party has a Pokémon.
+## Given to the `story_term` hook.
+func read_term(read: Variant, term: String, _node: Node) -> Variant:
+	if term == "party:any":
+		return not _pokemon.is_empty()
+	return read
+
+
 ## Adds `pokemon` at the end, bound, the Pokédex told (seen and caught,
 ## unless an egg). False if the party is full (logged: the PC is a feature
 ## of its own) or already has it.

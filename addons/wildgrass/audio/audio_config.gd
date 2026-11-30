@@ -5,7 +5,7 @@ extends WgConfig
 
 ## The roles the engine plays itself; all silent by default.
 const ROLES: Dictionary[String, String] = {
-	"cursor": "effect", "confirm": "effect", "cancel": "effect", "menu": "effect",
+	"cursor": "effect", "confirm": "effect", "cancel": "effect", "menu": "effect", "buzzer": "effect",
 	"bump": "effect", "jump": "effect", "door": "effect",
 	"save": "jingle", "item": "jingle", "key_item": "jingle",
 }

@@ -185,3 +185,52 @@ func test_a_scene_without_a_list_leaves_no_button_without_a_parent() -> void:
 	screen.refresh()
 	assert_array(screen._buttons).is_empty()
 	assert_that(screen.selected()).is_not_equal(&"")
+
+
+func test_the_pokemon_entry_follows_the_pokedex_shows_with_a_party_and_a_map_move_runs_its_common_event() -> void:
+	var engine := get_tree().root.get_node("Wildgrass")
+	var entries: Array[StringName] = engine.menu.entries()
+	assert_int(entries.find(&"pokemon")).is_equal(entries.find(&"pokedex") + 1)
+	assert_int(entries.find(&"pokemon")).is_equal(entries.find(&"bag") - 1)
+	assert_str(engine.screens.scene_path(&"party")).is_equal("res://addons/wildgrass/party/party_screen.tscn")
+	var shown: Callable = func() -> Array: return engine.menu.shown().map(func(entry: Dictionary) -> StringName: return entry["id"])
+	assert_array(shown.call()).not_contains([&"pokemon"])
+	var species := WgSpecies.new()
+	species.id = &"test_cutter"
+	var form := WgSpeciesForm.new()
+	form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
+	species.forms.append(form)
+	engine.species.register(species)
+	var cut := WgMove.new()
+	cut.id = &"test_cut"
+	cut.map_use = 7
+	engine.moves.register(cut)
+	var pokemon := WgPokemon.new()
+	pokemon.species = &"test_cutter"
+	pokemon.level = 5
+	pokemon.moves.append(WgMoveSlot.of(&"test_cut", 30))
+	engine.party.add(pokemon)
+	engine.story.set_value(&"party_chosen", -1)
+	assert_array(shown.call()).contains([&"pokemon"])
+	var opening: Array = [null]
+	var opened := func() -> void: opening[0] = await engine._open_party()
+	opened.call()
+	await get_tree().process_frame
+	for action: String in ["ui_accept", "ui_accept"]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = true
+		engine.screens.handle_input(event)
+		if engine.dialogue.box != null:
+			engine.dialogue.box.set_process(false)
+			engine.dialogue.box.advance(10.0)
+	# Asked before the engine's events take it, next frame.
+	var wanted: int = engine.events._common_wanted
+	for _frame in 3:
+		await get_tree().process_frame
+	assert_that(opening[0]).is_equal(true)
+	assert_int(engine.story.value(&"party_chosen")).is_equal(0)
+	assert_int(wanted).is_equal(7)
+	engine.events._common_wanted = 0
+	engine.party.reset()
+	engine.story.reset()

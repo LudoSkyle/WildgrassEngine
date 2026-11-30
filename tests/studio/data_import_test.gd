@@ -65,6 +65,15 @@ func test_the_game_reads_them_with_no_studio_file() -> void:
 	assert_str(_world.moves.find(&"pound").name).is_equal("move.pound.name")
 
 
+func test_the_party_screen_s_config_unless_the_game_has_its_own() -> void:
+	assert_str(_importer.write_party_config()).is_equal(_world.sandbox.root + "config/party.json")
+	assert_that(JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/party.json"))) \
+		.is_equal({"chosen_value": "variable_43", "hold_pockets": ["items", "balls", "medicine", "berries"]})
+	_world.sandbox.write_json("config/party.json", {"size": 3})
+	assert_str(_importer.write_party_config()).is_empty()
+	assert_that(JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/party.json"))).is_equal({"size": 3.0})
+
+
 func test_the_highest_level_unless_the_game_has_its_own() -> void:
 	_world.sandbox.write_json("Data/configs/settings_config.json", {"pokemonMaxLevel": 120})
 	assert_str(_importer.write_config()).is_equal(_world.sandbox.root + "config/pokemon.json")

@@ -39,6 +39,36 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.menu.options` | Options | `100014:5` |
 | `wg.menu.debug` | Debug | — |
 | `wg.menu.exit` | Exit | `9000:26` |
+| `wg.menu.pokemon` | Pokémon | `100014:0` |
+
+## Party screen
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.party.selected` | Do what with {pokemon}? | `100023:30` (`[VAR PKNICK(0000)]` read as `{pokemon}`) |
+| `wg.party.summary` | Summary | `100023:4` |
+| `wg.party.move` | Move | `100023:8` |
+| `wg.party.give` | Give | `100023:146` |
+| `wg.party.take` | Take | `100023:147` |
+| `wg.party.move_which` | Move which Pokémon? | `100023:19` |
+| `wg.party.move_where` | Move to where? | `100023:21` |
+| `wg.party.move_item_which` | Move which item? | `100023:20` |
+| `wg.party.move_item_where` | Move to where? | `100023:22` |
+| `wg.party.given` | {pokemon} is now holding the {item}. | `100022:90` (`[VAR ITEM2(0000)]` read as `{item}`) |
+| `wg.party.swapped_item` | Took the Pokémon's {item} and gave it the {item2}. | `100022:91` (`ITEM2(0000)`, `ITEM2(0001)`) |
+| `wg.party.taken` | Received the {item} from {pokemon}. | `100023:78` (`PKNICK(0000)`, `ITEM2(0001)`) |
+| `wg.party.egg_holds_nothing` | An Egg cannot hold an item. | `100033:99` |
+| `wg.party.keys` | Confirm: choose  Cancel: back | — |
+| `wg.party.level` | Lv. {level} | — |
+| `wg.party.hp` | {hp}/{max} | — |
+| `wg.party.male` | ♂ | — |
+| `wg.party.female` | ♀ | — |
+| `wg.status.poison` | PSN | — |
+| `wg.status.toxic` | PSN | — |
+| `wg.status.paralysis` | PAR | — |
+| `wg.status.burn` | BRN | — |
+| `wg.status.sleep` | SLP | — |
+| `wg.status.freeze` | FRZ | — |
 
 ## Title
 

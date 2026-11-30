@@ -156,6 +156,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	screens.register(&"naming", "res://addons/wildgrass/naming/naming_screen.tscn")
 	screens.register(&"item_reveal", "res://addons/wildgrass/bag/item_reveal.tscn")
 	screens.register(&"bag", "res://addons/wildgrass/bag/bag_screen.tscn")
+	screens.register(&"party", "res://addons/wildgrass/party/party_screen.tscn")
 	screens.register(&"save", "res://addons/wildgrass/save/save_screen.tscn")
 	screens.register(&"save_slots", "res://addons/wildgrass/save/save_slots_screen.tscn")
 	screens.register(&"menu", "res://addons/wildgrass/menu/menu_screen.tscn")
@@ -186,6 +187,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	trainer = Trainer.new(logger, texts)
 	pokemon = PokemonMaker.new(logger, config, species, natures, moves, bag, trainer, zones)
 	party = Party.new(logger, config, pokemon, pokedex)
+	hooks.add(&"story_term", &"wildgrass_party", party.read_term)
 	dialogue = Dialogue.new(logger, config, hooks, screens, maps, texts)
 	walkers.dialogue = dialogue
 	walkers.story = story

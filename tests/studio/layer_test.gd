@@ -169,6 +169,28 @@ func test_the_engine_s_labels_say_studio_s_words_until_uninstalled() -> void:
 	assert_str(_world.texts.label("wg.menu.bag")).is_equal("wg.menu.bag")
 
 
+func test_the_party_screen_s_lines_say_studio_s_codes_as_the_engine_s_placeholders() -> void:
+	var rows := PackedStringArray(["en,fr"])
+	for line in 79:
+		match line:
+			30:
+				rows.append("Do what with [VAR PKNICK(0000)]?,[VAR PKNICK(0000)] sélectionné.")
+			78:
+				rows.append("Received the [VAR ITEM2(0001)] from [VAR PKNICK(0000)].,[VAR PKNICK(0000)] vous a remis [VAR 1400(0001)][VAR ITEM2(0001)] !")
+			_:
+				rows.append("x,x")
+	_world.sandbox.write("Data/Text/Dialogs/100023.csv", "\n".join(rows) + "\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var values := {"pokemon": "Pichu", "item": "Potion"}
+	assert_str(_world.texts.label("wg.party.taken", values)).is_equal("Received the Potion from Pichu.")
+	_world.texts.language = "fr"
+	assert_str(_world.texts.label("wg.party.taken", values)).is_equal("Pichu vous a remis Potion !")
+	assert_str(_world.texts.label("wg.party.selected", values)).is_equal("Pichu sélectionné.")
+	var party := _world.config.get_config(&"party") as WgPartyConfig
+	assert_array([party.chosen_value, party.hold_pockets]).is_equal(["variable_43", ["items", "balls", "medicine", "berries"]])
+
+
 func test_installed_once_only() -> void:
 	_world.sandbox.write_json("Data/configs/save_config.json", {"saveKey": 1234})
 	_studio = StudioProject.install(_world)

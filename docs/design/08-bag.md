@@ -21,7 +21,8 @@ place when a pocket is sorted), `price`, `icon` (`Texture2D`), or
 saves the name, never the picture), `consumed` (used up when used; one that
 is not is kept once, never tossed, shown without a count: key items, TMs),
 `stacks` (one not consumed kept as many times as given, shown with its
-count: Studio's items, whose only limit is the bag's), `usable` (outside
+count: Studio's items, whose only limit is the bag's), `holdable` (a
+Pokémon may hold it, feature 25), `usable` (outside
 battle), `data` (what a kind adds). `name_for(count)`: its plural when more
 than one, if it has one.
 
@@ -35,7 +36,7 @@ than one, if it has one.
   snake case (`ConstantHealItem` → `constant_heal`, `RepelItem` → `repel`,
   `Item` → none); name, description and plural are
   placeholders of Studio texts `100012`, `100013`, `9001`; `socket` gives the
-  pocket; `isLimited` is consumed, `isMapUsable` usable; the icon is
+  pocket; `isLimited` is consumed, `isMapUsable` usable, `isHoldable` holdable; the icon is
   `graphics/icons/<icon>.png`; the fields of its kind go to `data`, Studio's
   number of the item as `data.number`; every Studio item stacks. A game's
   item wins. The data importer writes them as the game's own

@@ -28,6 +28,8 @@ extends Resource
 @export var stacks := false
 ## Usable outside battle.
 @export var usable := false
+## A Pokémon may hold it (given on the party screen, feature 25).
+@export var holdable := false
 ## What its kind adds: hp to heal, a catch rate…
 @export var data: Dictionary = {}
 ## Where its icon is, loaded the first time it shows: an imported item

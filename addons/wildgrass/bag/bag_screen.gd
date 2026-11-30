@@ -4,7 +4,11 @@
 ## theme; a game points `wildgrass/screens/bag` to its own.
 ##
 ## `Wildgrass.screens.open(&"bag")`; arguments: `pocket`, the id of the pocket
-## shown first (the first one); `bag`, `dialogue`, `texts`, the services (the
+## shown first (the first one); `mode`: `menu` (the default), or `hold`, to
+## choose an item a Pokémon can hold (feature 25): confirm on one closes with
+## its id as `result`, another is refused with the `buzzer` sound, cancel
+## closes with none; `pockets`, the ids of the pockets shown, in order (all
+## of them); `bag`, `dialogue`, `texts`, `audio`, the services (the
 ## engine's).
 class_name WgBagScreen
 extends WgScreen
@@ -41,6 +45,11 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 var bag: _Bag
 var dialogue: _Dialogue
 var texts: _Texts
+var audio: Object
+## `menu` or `hold`.
+var mode: StringName = &"menu"
+## In the `hold` mode, the item chosen; empty if none.
+var result: StringName = &""
 ## The ids of the pockets, in order.
 var pockets: Array[StringName] = []
 ## The id of the pocket shown.
@@ -60,8 +69,19 @@ func _on_open(args: Dictionary) -> void:
 		push_error("bag screen: no bag, dialogue or texts service")
 		close()
 		return
+	audio = _service(args, &"audio")
+	mode = StringName(args.get("mode", &"menu"))
 	for entry: Dictionary in bag.config().pockets:
 		pockets.append(StringName(str(entry["id"])))
+	var wanted: Array = args.get("pockets", [])
+	if not wanted.is_empty():
+		var kept: Array[StringName] = []
+		for id: Variant in wanted:
+			if StringName(str(id)) in pockets:
+				kept.append(StringName(str(id)))
+			else:
+				bag.log.warn(&"bag", "no pocket '%s' to show" % id)
+		pockets = kept
 	if pockets.is_empty():
 		bag.log.warn(&"bag", "the bag has no pocket to show")
 		close()
@@ -172,6 +192,13 @@ func _act() -> void:
 	if id.is_empty():
 		return
 	var item := bag.item(id)
+	if mode == &"hold":
+		if item.holdable:
+			result = id
+			close()
+		elif audio != null:
+			audio.call(&"play", &"buzzer")
+		return
 	var choices: Array = []
 	var answers: Array[StringName] = []
 	if bag.can_use(id):

@@ -1,6 +1,6 @@
 # Feature 25 — The party screen
 
-Status: designed.
+Status: step 1 implemented.
 
 The screen that shows the player's Pokémon (feature 23's party): opened
 from the pause menu to look at them, put them in order, give and take their
@@ -40,7 +40,8 @@ Each place shows, for a Pokémon:
 
 A line at the bottom says what the player is asked (`Choose a Pokémon.`…),
 hidden when there is nothing to ask; another lists the keys and what they
-do.
+do (`wg.party.keys`). The screen follows the party while open: a Pokémon
+added, moved or gone shows at once, the cursor kept within the places.
 
 **Keys**, as the reference: up and down go two places (a column), from the
 last row back to the first and from the first to the last row the party
@@ -63,14 +64,14 @@ Confirm on a Pokémon asks, in the message box, `Do what with {pokemon}?`
 |---|---|---|
 | each of its moves with a map use (`WgMove.map_use`, a common event) | not an egg | closes the screen and the menu, sets the party's `chosen_value` (its index), then runs that common event, as the reference |
 | Summary (`wg.party.summary`) | a `summary` screen is registered (feature 26) | opens it on this Pokémon |
-| Move (`wg.party.move`) | the party has two Pokémon or more | picks it: the next confirm on another Pokémon swaps them; on itself, nothing |
+| Move (`wg.party.move`) | greyed with one Pokémon | picks it: the next confirm on another Pokémon swaps them; on itself, nothing |
 | Give (`wg.party.give`) | not an egg | opens the bag to choose an item it can hold (below), gives it |
-| Take (`wg.party.take`) | not an egg, holding an item | puts it back in the bag |
+| Take (`wg.party.take`) | not an egg; greyed holding nothing | puts it back in the bag |
 | Cancel (`wg.cancel`) | | |
 
-The reference shows Move and Take greyed when they can't be done; the
-message box's choices have no greyed state, so they are left out instead:
-the same choices can be made.
+Move and Take are shown greyed when they can't be done (one Pokémon,
+nothing held), as the reference's; an egg is offered neither its moves,
+Give nor Take.
 
 - **Moving**: `Move which Pokémon?` (`wg.party.move_which`) while the
   `move` key waits for a Pokémon to pick; `Move to where?`
@@ -133,8 +134,9 @@ screen a command opens.
 | `$game_temp.temp_team` | `temp_team`: the team chosen |
 
 The Studio layer sets the party config's `chosen_value` to `variable_43`
-and its `hold_pockets` to Studio's; Studio's items' `isHoldable` gives
-`holdable`.
+and its `hold_pockets` to Studio's; the data importer writes them as
+`config/party.json` for a game made from a Studio project, unless the game
+has one. Studio's items' `isHoldable` gives `holdable`.
 
 **Words**: the engine's keys above, Studio's lines through `LABELS`
 (`wg.menu.pokemon` 100014:0, `wg.party.summary` 100023:4, `wg.party.move`

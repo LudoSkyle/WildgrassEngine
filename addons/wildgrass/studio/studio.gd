@@ -16,6 +16,7 @@ const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
+const _StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 const _Encounters := preload("res://addons/wildgrass/wild/encounters.gd")
 const _Zones := preload("res://addons/wildgrass/maps/zones.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
@@ -88,6 +89,29 @@ const LABELS: Dictionary[String, String] = {
 	"wg.options.volume_help": "9000:30",
 	"wg.options.language": "9000:167",
 	"wg.options.language_help": "9000:168",
+	"wg.menu.pokemon": "100014:0",
+	"wg.party.selected": "100023:30",
+	"wg.party.summary": "100023:4",
+	"wg.party.move": "100023:8",
+	"wg.party.give": "100023:146",
+	"wg.party.take": "100023:147",
+	"wg.party.move_which": "100023:19",
+	"wg.party.move_item_which": "100023:20",
+	"wg.party.move_where": "100023:21",
+	"wg.party.move_item_where": "100023:22",
+	"wg.party.given": "100022:90",
+	"wg.party.swapped_item": "100022:91",
+	"wg.party.taken": "100023:78",
+	"wg.party.egg_holds_nothing": "100033:99",
+}
+## The engine's placeholders that Studio's `[VAR …]` codes of a label's line
+## say; every other code of the line says nothing, as Studio's text parser
+## leaves it out.
+const LABEL_VALUES: Dictionary[String, Dictionary] = {
+	"wg.party.selected": {"PKNICK(0000)": "pokemon"},
+	"wg.party.given": {"ITEM2(0000)": "item"},
+	"wg.party.swapped_item": {"ITEM2(0000)": "item", "ITEM2(0001)": "item2"},
+	"wg.party.taken": {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"},
 }
 
 @warning_ignore("shadowed_global_identifier")
@@ -163,6 +187,7 @@ func install(engine_texts: _Texts, items: _Items, quests: _Quests, species: _Spe
 	_config.add_source(&"bag", _bag)
 	_config.add_source(&"title", _title)
 	_config.add_source(&"pokemon", _pokemon)
+	_config.add_source(&"party", _party)
 	_config.add_source(&"pokedex", _pokedex)
 	_config.add_source(&"audio", _audio)
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
@@ -289,11 +314,18 @@ func _pokemon() -> Dictionary:
 	return _fields("settings_config", {"pokemonMaxLevel": "max_level"})
 
 
+## The party screen as the reference's (`_StudioData.PARTY_CONFIG`).
+func _party() -> Dictionary:
+	return _StudioData.PARTY_CONFIG.duplicate(true)
+
+
 func _pokedex() -> Dictionary:
 	return {"dexes": ["regional"]} if _species.has_regional() else {}
 
 
 var _placeholders := RegEx.create_from_string("%<(\\w+)>s")
+## Studio's text codes: `[VAR PKNICK(0000)]`.
+var _codes := RegEx.create_from_string("\\[VAR ([^\\]]+)\\]")
 
 
 ## A translation per language of Studio's texts, saying the engine's labels
@@ -310,10 +342,21 @@ func _add_translations() -> void:
 				translation.locale = _locale_of(column, columns)
 				by_column[column] = translation
 			# Studio's `%<name>s` is the engine's `{name}`.
-			by_column[column].add_message(label, _placeholders.sub(cells[column], "{$1}", true))
+			by_column[column].add_message(label, _label_codes(label, _placeholders.sub(cells[column], "{$1}", true)))
 	for column: String in by_column:
 		TranslationServer.add_translation(by_column[column])
 		_translations.append(by_column[column])
+
+
+## `line` with its `[VAR …]` codes as the engine's placeholders of
+## `LABEL_VALUES`, the others left out.
+func _label_codes(label: String, line: String) -> String:
+	var named: Dictionary = LABEL_VALUES.get(label, {})
+	var said := line
+	for found: RegExMatch in _codes.search_all(line):
+		var code := found.get_string(1)
+		said = said.replace(found.get_string(), "{%s}" % named[code] if named.has(code) else "")
+	return said
 
 
 ## The Godot locale of a column: the one the config maps to it, else its code.

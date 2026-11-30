@@ -242,3 +242,35 @@ func test_a_bag_with_no_pocket_is_logged_and_shows_nothing() -> void:
 	assert_bool(_open().is_closed()).is_true()
 	assert_object(_world.screens.top()).is_null()
 	assert_array(_world.logged).is_equal(["WARN the bag has no pocket to show"])
+
+
+func test_the_hold_mode_shows_the_pockets_asked_and_closes_with_an_item_a_pokemon_can_hold() -> void:
+	(_world.items.item(&"antidote") as WgItem).holdable = true
+	_world.bag.add(&"potion")
+	_world.bag.add(&"antidote")
+	_world.bag.add(&"bell")
+	var screen := _world.screens.open(&"bag", {"mode": &"hold", "pockets": ["key_items", "medicine", "nowhere"], "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts}) as WgBagScreen
+	assert_array(screen.pockets).is_equal([&"key_items", &"medicine"])
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("no pocket 'nowhere'"))).has_size(1)
+	assert_str(_pocket_name(screen)).is_equal("Key Items")
+	# Not holdable: refused, nothing asked, still open.
+	_press("ui_accept")
+	assert_bool(screen.is_closed()).is_false()
+	assert_bool(_world.dialogue.is_open()).is_false()
+	_press("ui_right")
+	_press("ui_accept")
+	assert_bool(screen.is_closed()).is_false()
+	_press("ui_down")
+	_press("ui_accept")
+	assert_bool(screen.is_closed()).is_true()
+	assert_str(screen.result).is_equal("antidote")
+	assert_int(_world.bag.count(&"antidote")).is_equal(1)
+
+
+func test_the_hold_mode_cancelled_closes_with_no_item() -> void:
+	_world.bag.add(&"potion")
+	var screen := _world.screens.open(&"bag", {"mode": &"hold", "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts}) as WgBagScreen
+	assert_int(screen.pockets.size()).is_equal(3)
+	_press("ui_cancel")
+	assert_bool(screen.is_closed()).is_true()
+	assert_str(screen.result).is_empty()

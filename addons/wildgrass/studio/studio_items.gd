@@ -25,7 +25,7 @@ const DESCRIPTION_TEXTS := 100013
 const PLURAL_TEXTS := 9001
 ## Fields every Studio item has; the others go to `data`.
 const FIELDS: Array[String] = [
-	"klass", "id", "dbSymbol", "icon", "price", "socket", "position", "isLimited", "isMapUsable",
+	"klass", "id", "dbSymbol", "icon", "price", "socket", "position", "isLimited", "isMapUsable", "isHoldable",
 ]
 
 @warning_ignore("shadowed_global_identifier")
@@ -86,6 +86,7 @@ func read(id: StringName) -> WgItem:
 	# Studio's only limit is the bag's: a key item given twice is held twice.
 	item.stacks = true
 	item.usable = bool(data.get("isMapUsable", false))
+	item.holdable = bool(data.get("isHoldable", false))
 	if data.has("icon"):
 		item.icon_path = _paths.resolve(&"graphics", ICONS + "%s.png" % data["icon"])
 		item.on_missing_icon = _paths.report_missing.bind("item %s" % id)

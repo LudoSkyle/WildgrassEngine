@@ -353,3 +353,78 @@ msgstr "Use your keyboard and press ENTER"
 
 msgid "wg.naming.phrase"
 msgstr "How would you name {name}?"
+
+msgid "wg.menu.pokemon"
+msgstr "Pokémon"
+
+msgid "wg.party.selected"
+msgstr "Do what with {pokemon}?"
+
+msgid "wg.party.summary"
+msgstr "Summary"
+
+msgid "wg.party.move"
+msgstr "Move"
+
+msgid "wg.party.give"
+msgstr "Give"
+
+msgid "wg.party.take"
+msgstr "Take"
+
+msgid "wg.party.move_which"
+msgstr "Move which Pokémon?"
+
+msgid "wg.party.move_where"
+msgstr "Move to where?"
+
+msgid "wg.party.move_item_which"
+msgstr "Move which item?"
+
+msgid "wg.party.move_item_where"
+msgstr "Move to where?"
+
+msgid "wg.party.given"
+msgstr "{pokemon} is now holding the {item}."
+
+msgid "wg.party.swapped_item"
+msgstr "Took the Pokémon's {item} and gave it the {item2}."
+
+msgid "wg.party.taken"
+msgstr "Received the {item} from {pokemon}."
+
+msgid "wg.party.egg_holds_nothing"
+msgstr "An Egg cannot hold an item."
+
+msgid "wg.party.keys"
+msgstr "Confirm: choose  Cancel: back"
+
+msgid "wg.party.level"
+msgstr "Lv. {level}"
+
+msgid "wg.party.hp"
+msgstr "{hp}/{max}"
+
+msgid "wg.party.male"
+msgstr "♂"
+
+msgid "wg.party.female"
+msgstr "♀"
+
+msgid "wg.status.poison"
+msgstr "PSN"
+
+msgid "wg.status.toxic"
+msgstr "PSN"
+
+msgid "wg.status.paralysis"
+msgstr "PAR"
+
+msgid "wg.status.burn"
+msgstr "BRN"
+
+msgid "wg.status.sleep"
+msgstr "SLP"
+
+msgid "wg.status.freeze"
+msgstr "FRZ"
