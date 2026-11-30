@@ -19,6 +19,15 @@ var _config: _ConfigRegistry
 var _maker: _PokemonMaker
 var _pokedex: _Pokedex
 var _pokemon: Array[WgPokemon] = []
+var _team: Array[WgPokemon] = []
+
+## Opens the screens to choose (`choose`): the engine's screen registry.
+var screens: Object
+## Gets the index chosen (`choose`): the story.
+var story: Object
+## The services the party screen is given when `choose` opens it, the
+## party itself aside (kept, it would keep itself alive).
+var screen_services := {}
 
 
 func _init(logger: _Log, config_registry: _ConfigRegistry, maker: _PokemonMaker, pokedex: _Pokedex) -> void:
@@ -30,6 +39,46 @@ func _init(logger: _Log, config_registry: _ConfigRegistry, maker: _PokemonMaker,
 
 func config() -> WgPartyConfig:
 	return _config.get_config(&"party") as WgPartyConfig
+
+
+## Opens the party screen to choose (feature 25) and returns the index of
+## the Pokémon chosen, -1 if none; the config's `chosen_value` gets it too.
+## `options`: `mode`, `choose` (one Pokémon, the default) or `team` (a
+## team of `count`, 1 to 6, `excluded` species ids, given by
+## `chosen_team()`; -1 returned); `leave`, false: cancel does not close.
+func choose(options := {}) -> int:
+	_team.clear()
+	var given := screen_services.duplicate()
+	given["party"] = self
+	given.merge(options, true)
+	if not given.has("mode"):
+		given["mode"] = &"choose"
+	var chosen := -1
+	var opened: WgScreen = screens.call(&"open", &"party", given) if screens != null else null
+	if opened != null:
+		if not opened.is_closed():
+			await opened.closed
+		var screen := opened as WgPartyScreen
+		if screen != null:
+			_team.assign(screen.team)
+			chosen = screen.chosen
+	if story != null:
+		story.call(&"set_value", StringName(config().chosen_value), chosen)
+	return chosen
+
+
+## The team the last `choose` of a team made, in the order picked; empty
+## if cancelled.
+func chosen_team() -> Array[WgPokemon]:
+	return _team.duplicate()
+
+
+## Reads the story term `party:any`: true while the party has a Pokémon.
+## Given to the `story_term` hook.
+func read_term(read: Variant, term: String, _node: Node) -> Variant:
+	if term == "party:any":
+		return not _pokemon.is_empty()
+	return read
 
 
 ## Adds `pokemon` at the end, bound, the Pokédex told (seen and caught,

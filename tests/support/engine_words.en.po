@@ -353,3 +353,150 @@ msgstr "Use your keyboard and press ENTER"
 
 msgid "wg.naming.phrase"
 msgstr "How would you name {name}?"
+
+msgid "wg.menu.pokemon"
+msgstr "Pokémon"
+
+msgid "wg.party.selected"
+msgstr "Do what with {pokemon}?"
+
+msgid "wg.party.summary"
+msgstr "Summary"
+
+msgid "wg.party.move"
+msgstr "Move"
+
+msgid "wg.party.give"
+msgstr "Give"
+
+msgid "wg.party.take"
+msgstr "Take"
+
+msgid "wg.party.move_which"
+msgstr "Move which Pokémon?"
+
+msgid "wg.party.move_where"
+msgstr "Move to where?"
+
+msgid "wg.party.move_item_which"
+msgstr "Move which item?"
+
+msgid "wg.party.move_item_where"
+msgstr "Move to where?"
+
+msgid "wg.party.given"
+msgstr "{pokemon} is now holding the {item}."
+
+msgid "wg.party.swapped_item"
+msgstr "Took the Pokémon's {item} and gave it the {item2}."
+
+msgid "wg.party.taken"
+msgstr "Received the {item} from {pokemon}."
+
+msgid "wg.party.egg_holds_nothing"
+msgstr "An Egg cannot hold an item."
+
+msgid "wg.party.keys"
+msgstr "Confirm: choose  Cancel: back"
+
+msgid "wg.party.level"
+msgstr "Lv. {level}"
+
+msgid "wg.party.hp"
+msgstr "{hp}/{max}"
+
+msgid "wg.party.male"
+msgstr "♂"
+
+msgid "wg.party.female"
+msgstr "♀"
+
+msgid "wg.status.poison"
+msgstr "PSN"
+
+msgid "wg.status.toxic"
+msgstr "PSN"
+
+msgid "wg.status.paralysis"
+msgstr "PAR"
+
+msgid "wg.status.burn"
+msgstr "BRN"
+
+msgid "wg.status.sleep"
+msgstr "SLP"
+
+msgid "wg.status.freeze"
+msgstr "FRZ"
+
+msgid "wg.party.choose"
+msgstr "Choose a Pokémon."
+
+msgid "wg.party.select"
+msgstr "Select"
+
+msgid "wg.party.enter"
+msgstr "Enter"
+
+msgid "wg.party.withdraw"
+msgstr "Withdraw"
+
+msgid "wg.party.validate"
+msgstr "Confirm"
+
+msgid "wg.party.not_entered"
+msgstr "Not entered"
+
+msgid "wg.party.banned"
+msgstr "Banned"
+
+msgid "wg.party.rank_first"
+msgstr "First"
+
+msgid "wg.party.rank_second"
+msgstr "Second"
+
+msgid "wg.party.rank_third"
+msgstr "Third"
+
+msgid "wg.party.rank_fourth"
+msgstr "Fourth"
+
+msgid "wg.party.rank_fifth"
+msgstr "Fifth"
+
+msgid "wg.party.rank_sixth"
+msgstr "Sixth"
+
+msgid "wg.party.needs_one"
+msgstr "Choose a Pokémon."
+
+msgid "wg.party.needs_two"
+msgstr "Two Pokémon are needed."
+
+msgid "wg.party.needs_three"
+msgstr "Three Pokémon are needed."
+
+msgid "wg.party.needs_four"
+msgstr "Four Pokémon are needed."
+
+msgid "wg.party.needs_five"
+msgstr "Five Pokémon are needed."
+
+msgid "wg.party.needs_six"
+msgstr "Six Pokémon are needed."
+
+msgid "wg.party.no_more_one"
+msgstr "No more than one Pokémon may enter."
+
+msgid "wg.party.no_more_two"
+msgstr "No more than two Pokémon may enter."
+
+msgid "wg.party.no_more_three"
+msgstr "No more than three Pokémon may enter."
+
+msgid "wg.party.no_more_four"
+msgstr "No more than four Pokémon may enter."
+
+msgid "wg.party.no_more_five"
+msgstr "No more than five Pokémon may enter."

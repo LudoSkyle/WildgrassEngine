@@ -156,6 +156,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	screens.register(&"naming", "res://addons/wildgrass/naming/naming_screen.tscn")
 	screens.register(&"item_reveal", "res://addons/wildgrass/bag/item_reveal.tscn")
 	screens.register(&"bag", "res://addons/wildgrass/bag/bag_screen.tscn")
+	screens.register(&"party", "res://addons/wildgrass/party/party_screen.tscn")
 	screens.register(&"save", "res://addons/wildgrass/save/save_screen.tscn")
 	screens.register(&"save_slots", "res://addons/wildgrass/save/save_slots_screen.tscn")
 	screens.register(&"menu", "res://addons/wildgrass/menu/menu_screen.tscn")
@@ -186,6 +187,9 @@ func _init(parent: Node, map_config := {}) -> void:
 	trainer = Trainer.new(logger, texts)
 	pokemon = PokemonMaker.new(logger, config, species, natures, moves, bag, trainer, zones)
 	party = Party.new(logger, config, pokemon, pokedex)
+	hooks.add(&"story_term", &"wildgrass_party", party.read_term)
+	party.screens = screens
+	party.story = story
 	dialogue = Dialogue.new(logger, config, hooks, screens, maps, texts)
 	walkers.dialogue = dialogue
 	walkers.story = story
@@ -215,6 +219,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	footprints = Footprints.new(paths, config, maps, walkers, tiles)
 	reflections = Reflections.new(config, walkers, tiles)
 	audio = Audio.new(paths, logger, config, species, root)
+	party.screen_services = {"bag": bag, "dialogue": dialogue, "texts": texts, "items": items, "moves": moves, "audio": audio, "screens": screens}
 	events.audio = audio
 	particles.audio = audio
 	daytime = Daytime.new(logger, config, hooks)

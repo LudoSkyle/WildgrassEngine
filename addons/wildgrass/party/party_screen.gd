@@ -1,0 +1,525 @@
+## The party screen (feature 25): a place per Pokémon, two columns, the
+## right one lower, as the reference lays them. Up and down go a column,
+## left and right a place, round the party. Confirm asks, in the message box,
+## what to do with the Pokémon under the cursor: use one of its moves on the
+## map, see its summary, move it, give it an item or take its own. The
+## party config's `move` and `move_item` keys start moving a Pokémon or a
+## held item. Cancel goes back a step, then closes. The engine's scene uses
+## Godot's default theme; a game points `wildgrass/screens/party` to its own.
+##
+## `Wildgrass.screens.open(&"party")`; arguments: `mode`: `menu` (the
+## default), `choose` (one Pokémon: Select closes with it as `chosen`) or
+## `team` (a team of `count` Pokémon, 1 to 6, entered and withdrawn, none of
+## the `excluded` species: validated with `count`, it closes with it as
+## `team`); `leave` (true): false, cancel does not close; `party`, `bag`, `dialogue`, `texts`, `items`, `moves`, `audio`,
+## `screens`, the services (the engine's). Closed on a move used on the
+## map, `used_move` is its common event and `chosen` the Pokémon's index.
+class_name WgPartyScreen
+extends WgScreen
+
+const _Party := preload("res://addons/wildgrass/party/party.gd")
+const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
+const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
+const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
+const _Items := preload("res://addons/wildgrass/bag/items.gd")
+const _Moves := preload("res://addons/wildgrass/pokemon/moves.gd")
+const _Audio := preload("res://addons/wildgrass/audio/audio.gd")
+const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
+
+## Where the screen stands: looking, or moving a Pokémon or an item (picking
+## the first, then the second).
+enum Step { NORMAL, MOVE_WHICH, MOVE_WHERE, ITEM_WHICH, ITEM_WHERE }
+
+@export_group("Nodes")
+## The `Control` the places go in.
+@export var places: NodePath = ^"Places"
+## Put over the place under the cursor.
+@export var cursor: NodePath = ^"Cursor"
+## The `Label` that says what the player is asked; hidden when nothing is.
+@export var prompt: NodePath = ^"Prompt"
+## The `Label` of the keys and what they do.
+@export var keys: NodePath = ^"Keys"
+## A place: a `WgPartyPlace`.
+@export var place_scene: PackedScene = preload("res://addons/wildgrass/party/party_place.tscn")
+## Where each place stands, in order: the reference's layout.
+@export var positions: Array[Vector2] = [Vector2(2, 4), Vector2(162, 28), Vector2(2, 68), Vector2(162, 92), Vector2(2, 132), Vector2(162, 156)]
+
+@export_group("Texts")
+## Asked with the choices; `{pokemon}` is its name.
+@export_multiline var selected_text := "wg.party.selected"
+@export var summary_choice := "wg.party.summary"
+@export var move_choice := "wg.party.move"
+@export var give_choice := "wg.party.give"
+@export var take_choice := "wg.party.take"
+@export var cancel_choice := "wg.cancel"
+@export var move_which_text := "wg.party.move_which"
+@export var move_where_text := "wg.party.move_where"
+@export var item_which_text := "wg.party.move_item_which"
+@export var item_where_text := "wg.party.move_item_where"
+## `{pokemon}`, `{item}`.
+@export_multiline var given_text := "wg.party.given"
+## `{pokemon}`, `{item}` (taken), `{item2}` (given).
+@export_multiline var swapped_text := "wg.party.swapped_item"
+## `{pokemon}`, `{item}`.
+@export_multiline var taken_text := "wg.party.taken"
+@export_multiline var egg_text := "wg.party.egg_holds_nothing"
+@export var keys_text := "wg.party.keys"
+## Asked while choosing (`choose`, `team`).
+@export var choose_text := "wg.party.choose"
+@export var select_choice := "wg.party.select"
+@export var enter_choice := "wg.party.enter"
+@export var withdraw_choice := "wg.party.withdraw"
+@export var validate_choice := "wg.party.validate"
+## A place's note in a team: not in it, its species excluded, its rank.
+@export var not_entered_text := "wg.party.not_entered"
+@export var banned_text := "wg.party.banned"
+@export var rank_texts: Array[String] = ["wg.party.rank_first", "wg.party.rank_second", "wg.party.rank_third", "wg.party.rank_fourth", "wg.party.rank_fifth", "wg.party.rank_sixth"]
+## Said validating a team short of `count`, one a count from 1.
+@export var needs_texts: Array[String] = ["wg.party.needs_one", "wg.party.needs_two", "wg.party.needs_three", "wg.party.needs_four", "wg.party.needs_five", "wg.party.needs_six"]
+## Said entering one more than `count`, one a count from 1.
+@export var no_more_texts: Array[String] = ["wg.party.no_more_one", "wg.party.no_more_two", "wg.party.no_more_three", "wg.party.no_more_four", "wg.party.no_more_five"]
+
+var party: _Party
+var bag: _Bag
+var dialogue: _Dialogue
+var texts: _Texts
+var items: _Items
+var moves: _Moves
+var audio: _Audio
+var screens: _ScreenRegistry
+var mode: StringName = &"menu"
+## The place under the cursor.
+var index := 0
+var step := Step.NORMAL
+## Closed on a move used on the map: its common event, else 0.
+var used_move := 0
+## The index of the Pokémon chosen, -1 if none.
+var chosen := -1
+## In the `team` mode: the team, in the order entered; emptied if cancelled.
+var team: Array[WgPokemon] = []
+## In the `team` mode: how many Pokémon, and the species that can't enter.
+var count := 0
+var excluded: Array[StringName] = []
+## False: cancel does not close.
+var leave := true
+
+var _places: Array[WgPartyPlace] = []
+var _picked := -1
+var _busy := false
+
+
+func _on_open(args: Dictionary) -> void:
+	party = _service(args, &"party")
+	bag = _service(args, &"bag")
+	dialogue = _service(args, &"dialogue")
+	texts = _service(args, &"texts")
+	items = _service(args, &"items")
+	moves = _service(args, &"moves")
+	audio = _service(args, &"audio")
+	screens = _service(args, &"screens")
+	if party == null or dialogue == null or texts == null:
+		push_error("party screen: no party, dialogue or texts service")
+		close()
+		return
+	mode = StringName(args.get("mode", &"menu"))
+	leave = bool(args.get("leave", true))
+	if mode == &"team":
+		count = int(args.get("count", 0))
+		for species: Variant in args.get("excluded", []):
+			excluded.append(StringName(str(species)))
+		if count < 1 or count > 6:
+			party.log.error(&"party", "a team of %d Pokémon: from 1 to 6" % count)
+			close()
+			return
+	if party.is_empty():
+		party.log.warn(&"party", "the party screen opened with no Pokémon")
+		close()
+		return
+	_build()
+	_show_team()
+	party.changed.connect(_on_party_changed)
+	_set_label(keys, texts.label(keys_text))
+	_ask_nothing()
+	_show_cursor()
+
+
+func _on_close() -> void:
+	if party != null and party.changed.is_connected(_on_party_changed):
+		party.changed.disconnect(_on_party_changed)
+
+
+func _on_input(event: InputEvent) -> bool:
+	if _busy:
+		return true
+	if dialogue.is_action(event, "cancel"):
+		_back()
+	elif dialogue.is_action(event, "confirm"):
+		_confirm()
+	elif dialogue.is_action(event, "up"):
+		_go(_above(index))
+	elif dialogue.is_action(event, "down"):
+		_go(_below(index))
+	elif dialogue.is_action(event, "left"):
+		_go(wrapi(index - 1, 0, _places.size()))
+	elif dialogue.is_action(event, "right"):
+		_go(wrapi(index + 1, 0, _places.size()))
+	elif _is_key(event, "move"):
+		_start(Step.MOVE_WHICH)
+	elif _is_key(event, "move_item"):
+		_start(Step.ITEM_WHICH)
+	else:
+		return false
+	return true
+
+
+## The place a column down from `at`: two places on, else back to the
+## first row, as the reference.
+func _below(at: int) -> int:
+	var next := at + 2
+	return next if next < _places.size() else at % 2
+
+
+## The place a column up from `at`: two places back, else the last row the
+## party fills in that column, as the reference.
+func _above(at: int) -> int:
+	var next := at - 2
+	if next < 0:
+		next += 6
+		while next >= _places.size():
+			next -= 2
+	return next
+
+
+## The places, a Pokémon each.
+func _build() -> void:
+	var holder := get_node_or_null(places)
+	if holder == null:
+		holder = self
+	for place in _places:
+		place.free()
+	_places.clear()
+	for at in party.size():
+		var place := place_scene.instantiate() as WgPartyPlace
+		place.texts = texts
+		place.items = items
+		holder.add_child(place)
+		if at < positions.size():
+			place.position = positions[at]
+		place.show_pokemon(party.at(at))
+		_places.append(place)
+
+
+## The party changed while open (a Pokémon added, moved or gone): the
+## places shown again, the cursor kept within them.
+func _on_party_changed() -> void:
+	if party.is_empty():
+		close()
+		return
+	_build()
+	_show_team()
+	index = mini(index, _places.size() - 1)
+	if _picked >= _places.size():
+		_reset()
+	elif _picked >= 0:
+		_places[_picked].picked = true
+	_show_cursor()
+
+
+func _go(at: int) -> void:
+	index = at
+	_show_cursor()
+
+
+func _show_cursor() -> void:
+	var mark := get_node_or_null(cursor) as Control
+	if mark != null and index < _places.size():
+		mark.position = _places[index].position - Vector2(1, 1)
+		mark.size = _places[index].size + Vector2(2, 2)
+
+
+func _back() -> void:
+	if step != Step.NORMAL:
+		_reset()
+		return
+	if not leave:
+		_buzz()
+		return
+	team.clear()
+	close()
+
+
+func _confirm() -> void:
+	match step:
+		Step.NORMAL:
+			_ask_what()
+		Step.MOVE_WHICH:
+			_pick(Step.MOVE_WHERE, move_where_text)
+		Step.MOVE_WHERE:
+			_swap()
+		Step.ITEM_WHICH:
+			if party.at(index).held_item.is_empty():
+				_buzz()
+				return
+			_pick(Step.ITEM_WHERE, item_where_text)
+		Step.ITEM_WHERE:
+			_swap_items()
+
+
+## Starts moving a Pokémon or an item: in the menu, with two Pokémon or
+## more, as the reference's X and Y.
+func _start(wanted: Step) -> void:
+	if mode == &"team" and wanted == Step.MOVE_WHICH:
+		_busy = true
+		await _validate()
+		_busy = false
+		return
+	if mode != &"menu" or step != Step.NORMAL or party.size() <= 1:
+		_buzz()
+		return
+	step = wanted
+	if wanted == Step.ITEM_WHICH:
+		_ask(item_which_text)
+		_show_items(true)
+	else:
+		_ask(move_which_text)
+
+
+func _pick(next: Step, asked: String) -> void:
+	_picked = index
+	_places[index].picked = true
+	step = next
+	_ask(asked)
+
+
+func _swap() -> void:
+	if _picked == index:
+		_buzz()
+		return
+	party.swap(_picked, index)
+	_reset()
+
+
+func _swap_items() -> void:
+	if _picked == index:
+		_buzz()
+		return
+	var first := party.at(_picked)
+	var second := party.at(index)
+	var held := first.held_item
+	first.held_item = second.held_item
+	second.held_item = held
+	_places[_picked].refresh()
+	_places[index].refresh()
+	_reset()
+
+
+## Back to looking: nothing picked, nothing asked, no item shown.
+func _reset() -> void:
+	if _picked >= 0 and _picked < _places.size():
+		_places[_picked].picked = false
+	_picked = -1
+	step = Step.NORMAL
+	_show_items(false)
+	_ask_nothing()
+
+
+## Asks what to do with the Pokémon under the cursor, and does it.
+func _ask_what() -> void:
+	var pokemon := party.at(index)
+	var choices: Array = []
+	var acts: Array[Callable] = []
+	if mode == &"menu" and not pokemon.is_egg() and moves != null:
+		for slot: WgMoveSlot in pokemon.moves:
+			if slot == null:
+				continue
+			var move := moves.find(slot.move)
+			if move != null and move.map_use > 0:
+				choices.append(texts.label(move.name))
+				acts.append(_use_move.bind(move.map_use))
+	if screens != null and not screens.scene_path(&"summary").is_empty():
+		choices.append(summary_choice)
+		acts.append(_summary)
+	if mode == &"menu":
+		choices.append({"text": move_choice, "disabled": party.size() <= 1})
+		acts.append(_pick.bind(Step.MOVE_WHERE, move_where_text))
+		if not pokemon.is_egg():
+			choices.append(give_choice)
+			acts.append(_give)
+			choices.append({"text": take_choice, "disabled": pokemon.held_item.is_empty()})
+			acts.append(_take)
+	if mode == &"choose":
+		choices.push_front(select_choice)
+		acts.push_front(_select)
+	elif mode == &"team":
+		var banned := pokemon.species in excluded
+		if pokemon in team:
+			choices.push_front(withdraw_choice)
+			acts.push_front(_withdraw)
+		elif not banned:
+			choices.push_front(enter_choice)
+			acts.push_front(_enter)
+		choices.append(validate_choice)
+		acts.append(_validate)
+	choices.append(cancel_choice)
+	acts.append(Callable())
+	_busy = true
+	var picked := await dialogue.ask(selected_text, choices, {"values": {"pokemon": pokemon.display_name()}})
+	if picked >= 0 and picked < acts.size() and acts[picked].is_valid():
+		await acts[picked].call()
+	_busy = false
+
+
+## Closes with the Pokémon under the cursor chosen.
+func _select() -> void:
+	chosen = index
+	close()
+
+
+## Enters the Pokémon in the team, unless it is full.
+func _enter() -> void:
+	if team.size() >= count:
+		if count - 1 < no_more_texts.size():
+			await dialogue.say(no_more_texts[count - 1])
+		return
+	team.append(party.at(index))
+	_show_team()
+
+
+func _withdraw() -> void:
+	team.erase(party.at(index))
+	_show_team()
+
+
+## Closes with the team if it has its count, else says how many are needed.
+func _validate() -> void:
+	if team.size() < count:
+		await dialogue.say(needs_texts[count - 1])
+		return
+	close()
+
+
+## Each place's note in the team: its rank, not entered, or banned.
+func _show_team() -> void:
+	if mode != &"team":
+		return
+	for at in _places.size():
+		var pokemon := party.at(at)
+		var note := not_entered_text
+		if pokemon in team:
+			note = rank_texts[team.find(pokemon)]
+		elif pokemon.species in excluded:
+			note = banned_text
+		_places[at].show_note(texts.label(note))
+		_places[at].picked = pokemon in team
+
+
+## Closes on a move used on the map: its common event runs once the menu
+## is shut.
+func _use_move(common_event: int) -> void:
+	used_move = common_event
+	chosen = index
+	close()
+
+
+func _summary() -> void:
+	var opened := screens.open(&"summary", {"pokemon": party.at(index), "party": party.all(), "index": index, "dialogue": dialogue, "texts": texts})
+	if opened != null and not opened.is_closed():
+		await opened.closed
+	_places[index].refresh()
+
+
+## Gives the Pokémon an item chosen in the bag, the one it held back in
+## the bag, as the reference.
+func _give() -> void:
+	var pokemon := party.at(index)
+	if pokemon.is_egg():
+		await dialogue.say(egg_text)
+		return
+	if bag == null or screens == null:
+		return
+	var opened := screens.open(&"bag", {"mode": &"hold", "pockets": party.config().hold_pockets, "bag": bag, "dialogue": dialogue, "texts": texts, "audio": audio})
+	if opened == null:
+		return
+	if not opened.is_closed():
+		await opened.closed
+	var item := StringName(str(opened.get(&"result")))
+	if item.is_empty():
+		return
+	var held := pokemon.held_item
+	if held == item:
+		return
+	if not bag.remove(item, 1):
+		return
+	pokemon.held_item = item
+	if not held.is_empty():
+		bag.add(held, 1)
+		await dialogue.say(swapped_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(held), "item2": _item_name(item)}})
+	else:
+		await dialogue.say(given_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(item)}})
+	_places[index].refresh()
+
+
+## Puts the Pokémon's item back in the bag.
+func _take() -> void:
+	var pokemon := party.at(index)
+	var held := pokemon.held_item
+	if held.is_empty() or bag == null:
+		return
+	if not bag.add(held, 1):
+		_buzz()
+		return
+	pokemon.held_item = &""
+	_places[index].refresh()
+	await dialogue.say(taken_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(held)}})
+
+
+func _item_name(id: StringName) -> String:
+	var item := items.item(id) if items != null else null
+	return item.name if item != null else String(id)
+
+
+func _show_items(shown: bool) -> void:
+	for place in _places:
+		place.show_item(shown)
+
+
+func _ask(text: String) -> void:
+	_set_label(prompt, texts.label(text))
+	var node := get_node_or_null(prompt) as CanvasItem
+	if node != null:
+		node.show()
+
+
+## Nothing asked of the player: while choosing, which Pokémon.
+func _ask_nothing() -> void:
+	if mode != &"menu":
+		_ask(choose_text)
+		return
+	var node := get_node_or_null(prompt) as CanvasItem
+	if node != null:
+		node.hide()
+
+
+func _buzz() -> void:
+	if audio != null:
+		audio.play(&"buzzer")
+
+
+## True if `event` presses the party config's key `key`, an action of the
+## input map (none: never).
+func _is_key(event: InputEvent, key: String) -> bool:
+	var action := str(party.config().actions.get(key, ""))
+	return not action.is_empty() and InputMap.has_action(action) and event.is_action_pressed(action)
+
+
+func _set_label(path: NodePath, text: String) -> void:
+	var node := get_node_or_null(path) as Label
+	if node != null:
+		node.text = text
+
+
+func _service(args: Dictionary, key: StringName) -> Variant:
+	if args.has(key):
+		return args[key]
+	var engine := get_node_or_null(^"/root/Wildgrass")
+	return engine.get(key) if engine != null else null

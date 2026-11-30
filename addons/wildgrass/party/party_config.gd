@@ -4,6 +4,15 @@ extends WgConfig
 
 ## The most Pokémon in the party: the reference's 6.
 @export var size := 6
+## The story value that gets the index of the Pokémon chosen on the party
+## screen (feature 25), -1 if none: the reference's variable 43.
+@export var chosen_value := "party_chosen"
+## The party screen's keys (actions of the input map) that start moving a
+## Pokémon (`move`) or a held item (`move_item`): the reference's X and Y.
+## Empty: none.
+@export var actions := {"move": "", "move_item": ""}
+## The bag's pockets shown to choose an item to hold, in order; empty: all.
+@export var hold_pockets: Array[String] = []
 
 
 func _validate() -> PackedStringArray:

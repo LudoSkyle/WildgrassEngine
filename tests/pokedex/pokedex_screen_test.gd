@@ -186,7 +186,7 @@ func test_the_rows_say_their_words_in_the_language() -> void:
 
 func test_opened_by_the_pause_menu_from_the_engine() -> void:
 	var engine := get_tree().root.get_node("Wildgrass")
-	assert_array(engine.menu.entries().slice(0, 2)).is_equal([&"pokedex", &"bag"])
+	assert_array(engine.menu.entries().slice(0, 2)).is_equal([&"pokedex", &"pokemon"])
 	assert_str(engine.screens.scene_path(&"pokedex")).is_equal("res://addons/wildgrass/pokedex/pokedex_screen.tscn")
 	assert_str(engine.screens.scene_path(&"pokedex_entry")).is_equal("res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
 	var screen := engine.screens.open(&"pokedex") as WgPokedexScreen

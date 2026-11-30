@@ -284,6 +284,12 @@ func test_the_party_s_words_are_written_as_studio_s_context_names_them() -> void
 		assert_str(made.source).override_failure_message(ruby).is_equal(conditions[ruby])
 	var scripts := {
 		"$pokemon_party.heal_party": "pokemon_party.heal_party()",
+		"call_party_menu": "await call_party_menu()",
+		"call_party_menu(27, $actors, :select)": "await call_party_menu(27, actors, &\"select\")",
+		"call_party_menu\n@pokemon = $actors[gv[Mod::Var::Party_Menu_Sel]]": "await call_party_menu()\nmemory[\"pokemon\"] = actors.at(gv(43))",
+		"gs[::Mod::Sw::Gender] = true": "set_gs(1, true)",
+		"::PFM::Text.reset_variables": "text.reset_variables()",
+		"$game_temp.temp_team.empty?": "game_temp.temp_team.is_empty()",
 		"$actors[gv[43]].form = 4": "actors.at(gv(43)).form = 4",
 		"add_pokemon(:caterpie, 5)": "add_pokemon(&\"caterpie\", 5)",
 		"add_specific_pokemon(id: :heliolisk, level: 35, given_name: \"Smaug\", moves: [:surf], shiny: true)":

@@ -55,6 +55,7 @@ roles itself; an empty name is silence, as all of them are by default:
 | `menu` | effect | the pause menu opens |
 | `bump` | effect | the player walks into something, again every `bump_seconds` while it goes on |
 | `jump` | effect | a ledge's jump starts |
+| `buzzer` | effect | a screen refuses what was asked (the party screen, the bag choosing an item to hold) |
 | `door` | effect | a door is used (signal `door_used` of the maps) |
 | `save` | jingle | the game is written |
 | `item`, `key_item` | jingle | a message gives an item; `key_item` for a pocket that reveals |

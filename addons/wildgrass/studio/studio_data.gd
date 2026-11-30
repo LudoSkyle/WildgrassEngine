@@ -15,6 +15,10 @@ const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
+## The party screen as the reference's (feature 25): the Pokémon chosen into
+## variable 43, an item to hold chosen among the items, balls, medicine and
+## berries.
+const PARTY_CONFIG := {"chosen_value": "variable_43", "hold_pockets": ["items", "balls", "medicine", "berries"]}
 
 ## The texts of each kind, by the field that holds them.
 const TEXT_FIELDS: Dictionary[StringName, Array] = {
@@ -126,6 +130,21 @@ func write_config() -> String:
 		problems.append("%s: cannot be written" % path)
 		return ""
 	file.store_string(JSON.stringify({"max_level": int(data["pokemonMaxLevel"])}, "\t") + "\n")
+	return path
+
+
+## Writes the `party` config as the reference's party screen, unless the game
+## has one. Returns its path, or "".
+func write_party_config() -> String:
+	var path := _paths.resolve(&"config", "party.json")
+	if FileAccess.file_exists(path):
+		return ""
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		problems.append("%s: cannot be written" % path)
+		return ""
+	file.store_string(JSON.stringify(PARTY_CONFIG, "\t") + "\n")
 	return path
 
 

@@ -241,8 +241,15 @@ func _init() -> void:
 	studio = _service(&"studio", _Studio, [paths, log, config, hooks])
 	if studio.is_project():
 		studio.install(texts, items, quests, species, types, moves, abilities, natures, pokedex, encounters, zones)
-	menu.services.merge({"pokedex": pokedex, "species": species, "types": types, "screens": screens})
+	menu.services.merge({"pokedex": pokedex, "species": species, "types": types, "screens": screens, "party": party, "items": items, "moves": moves, "audio": audio})
 	menu.add_entry(&"pokedex", "wg.menu.pokedex", _open_pokedex, (config.get_config(&"pokedex") as WgPokedexConfig).condition, &"bag")
+	hooks.add(&"story_term", &"wildgrass_party", party.read_term)
+	party.screens = screens
+	party.story = story
+	party.screen_services = menu.services.duplicate()
+	party.screen_services.erase("party")
+	menu.add_entry(&"pokemon", "wg.menu.pokemon", _open_party, "party:any", &"bag")
+	screens.register(&"party", "res://addons/wildgrass/party/party_screen.tscn")
 	screens.register(&"transition_none", "res://addons/wildgrass/maps/transitions/none.tscn")
 	screens.register(&"transition_fade", "res://addons/wildgrass/maps/transitions/fade.tscn")
 	screens.register(&"transition_dissolve", "res://addons/wildgrass/maps/transitions/dissolve.tscn")
@@ -298,6 +305,19 @@ func _add_parts() -> void:
 func _open_pokedex() -> bool:
 	await menu.show_screen(&"pokedex")
 	return false
+
+
+## The pause menu's Pokémon entry: the party screen; a move used on the map
+## closes the menu, then runs its common event, the Pokémon's index in the
+## party config's `chosen_value`.
+func _open_party() -> bool:
+	var opened := await menu.show_screen(&"party", {"mode": &"menu"})
+	var shown := opened as WgPartyScreen
+	if shown == null or shown.used_move <= 0:
+		return false
+	story.set_value(StringName(party.config().chosen_value), shown.chosen)
+	events.start_common(shown.used_move)
+	return true
 
 
 ## The engine's entries of the pause menu, in order.

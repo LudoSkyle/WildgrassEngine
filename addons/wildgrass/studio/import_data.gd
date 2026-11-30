@@ -28,6 +28,9 @@ func _initialize() -> void:
 	var config := importer.write_config()
 	if not config.is_empty():
 		print("the highest level: %s" % config)
+	var party := importer.write_party_config()
+	if not party.is_empty():
+		print("the party screen's: %s" % party)
 	for problem in importer.problems:
 		printerr(problem)
 	quit(0 if importer.problems.is_empty() else 1)

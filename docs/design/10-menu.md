@@ -48,12 +48,13 @@ await Wildgrass.menu.show_screen(&"pokedex")   # an entry's screen, the menu hid
   | Id | Text | Condition | Does |
   |---|---|---|---|
   | `pokedex` | Pokédex | the `pokedex` config's `condition` | opens `pokedex`, stays (feature 13) |
+  | `pokemon` | Pokémon | `party:any` | opens `party`; closes after a move used on the map (feature 25) |
   | `bag` | Bag | | opens `bag`, stays |
   | `options` | Options | | opens `options`, stays |
   | `save` | Save | `!save_disabled` | opens `save`; closes once saved |
   | `exit` | Exit | | closes |
 
-  Pokémon, Pokédex and the trainer card add theirs with their features.
+  The trainer card adds its own with its feature.
 - `Wildgrass.menu.enabled` (true): false keeps the key from opening it; not
   saved, a scene sets it back. The story flag `save_disabled` hides Save, and
   is saved with the game.

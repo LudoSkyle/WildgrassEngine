@@ -11,7 +11,8 @@ and gives Pokémon with the engine's own words; a Studio project's scripts
 do with Studio's (`$actors`, `add_pokemon`, `generate_from_hash`…),
 through feature 22.
 
-Not here: battles, evolution, the PC's boxes, the party's screen, eggs
+Not here: battles, evolution, the PC's boxes, the party's screen (feature
+25), eggs
 hatching, the daycare, contests: each its own feature, on this model.
 
 ## The data a Pokémon needs
