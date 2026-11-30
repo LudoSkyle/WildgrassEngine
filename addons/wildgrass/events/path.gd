@@ -32,6 +32,8 @@ const FAR := 15
 const FAR_MOVE := 10
 
 var walker: WgWalker
+## Time a tick's search may take, in microseconds: one cell at least.
+var tick_budget_usec := TICK_BUDGET_USEC
 ## The cell to reach (world cells), unless `target` is set.
 var target_cell := Vector2i.ZERO
 ## The walker to reach, or null.
@@ -145,7 +147,7 @@ func _search() -> void:
 	for _cell in CELLS_PER_TICK:
 		# The reference's count of cells, but never more than a slice of a
 		# frame: a big map's cells cost more here, the way found a tick later.
-		if Time.get_ticks_usec() - started > TICK_BUDGET_USEC:
+		if _cell > 0 and Time.get_ticks_usec() - started > tick_budget_usec:
 			return
 		var found: Variant = _look()
 		if found is bool:

@@ -285,13 +285,12 @@ func _layers_of(map: WgMap) -> Array[TileMapLayer]:
 	if found == null:
 		found = _layers_from_top(map)
 		_layers[map] = found
-		# A cell or a tile set changed (Godot says so at the next frame): the
-		# cells found again. A layer added or gone: the map's layers too.
+		# A cell or its tile set changed (the layer says both, at the next
+		# frame): the cells found again. A layer added or gone: the map's
+		# layers too.
 		for layer: TileMapLayer in found:
 			if not layer.changed.is_connected(_forget_cells):
 				layer.changed.connect(_forget_cells)
-			if not layer.tile_set.changed.is_connected(_forget_cells):
-				layer.tile_set.changed.connect(_forget_cells)
 		if not _watched.has(map):
 			_watched[map] = true
 			map.child_entered_tree.connect(_on_map_child.bind(map, true))
