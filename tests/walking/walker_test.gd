@@ -158,6 +158,64 @@ func test_a_ledge_with_nowhere_to_land_or_a_walker_that_does_not_jump_bumps() ->
 	assert_bool(grounded.step(DOWN)).is_false()
 
 
+func test_a_ledge_open_on_its_near_side_is_jumped_its_way_and_walked_onto_from_the_sides() -> void:
+	_world.map({Vector2i(2, 2): T.OPEN_LEDGE, Vector2i(5, 2): T.OPEN_LEDGE})
+	var walker := _world.walker(Vector2i(2, 1))
+	assert_bool(walker.can_step(DOWN)).is_true()
+	assert_bool(walker.step(DOWN)).is_true()
+	assert_bool(walker.is_jumping).is_true()
+	walker.advance(0.4)
+	assert_that(walker.cell).is_equal(Vector2i(2, 3))
+	assert_bool(walker.step(UP)).is_false()
+	var side := _world.walker(Vector2i(4, 2))
+	assert_bool(side.step(RIGHT)).is_true()
+	assert_bool(side.is_jumping).is_false()
+	side.advance(0.4)
+	assert_that(side.cell).is_equal(Vector2i(5, 2))
+	assert_bool(side.step(DOWN)).is_false()
+
+
+func test_a_ledge_behind_an_edge_is_not_jumped() -> void:
+	_world.map({Vector2i(2, 2): T.LEDGE})
+	T.layer(_world.maps.current, _world.tile_set, {Vector2i(2, 2): T.TOP_EDGE}, -1)
+	assert_bool(_world.walker(Vector2i(2, 1)).step(DOWN)).is_false()
+
+
+func test_a_deck_over_an_open_ledge_is_walked_over() -> void:
+	var map := _world.map({Vector2i(2, 3): T.OPEN_LEDGE})
+	T.layer(map, _world.tile_set, {Vector2i(2, 1): T.RAMP, Vector2i(2, 2): T.DECK, Vector2i(2, 3): T.DECK, Vector2i(2, 4): T.DECK})
+	var walker := _world.walker(Vector2i(2, 0))
+	for _step in 2:
+		walker.step(DOWN)
+		walker.advance(1.0)
+	assert_int(walker.level).is_equal(1)
+	assert_bool(walker.step(DOWN)).is_true()
+	assert_bool(walker.is_jumping).is_false()
+	walker.advance(1.0)
+	assert_array([walker.cell, walker.level]).is_equal([Vector2i(2, 3), 1])
+
+
+func test_an_open_ledge_with_nowhere_to_land_or_someone_on_it_is_not_walked_onto() -> void:
+	_world.map({Vector2i(2, 2): T.OPEN_LEDGE, Vector2i(2, 3): T.WALL, Vector2i(5, 2): T.OPEN_LEDGE, Vector2i(8, 2): T.OPEN_LEDGE,
+		Vector2i(4, 9): T.OPEN_LEDGE, Vector2i(6, 6): T.OPEN_LEDGE})
+	var walled := _world.walker(Vector2i(2, 1))
+	assert_bool(walled.can_step(DOWN)).is_false()
+	assert_bool(walled.step(DOWN)).is_false()
+	assert_that(walled.cell).is_equal(Vector2i(2, 1))
+	_world.walker(Vector2i(5, 2))
+	assert_bool(_world.walker(Vector2i(5, 1)).step(DOWN)).is_false()
+	# Off the map, or onto someone.
+	assert_bool(_world.walker(Vector2i(4, 8)).step(DOWN)).is_false()
+	_world.walker(Vector2i(6, 7))
+	assert_bool(_world.walker(Vector2i(6, 5)).step(DOWN)).is_false()
+	# One that does not jump walks onto it, as onto any open cell.
+	var grounded := _world.walker(Vector2i(8, 1))
+	grounded.jumps = false
+	assert_bool(grounded.step(DOWN)).is_true()
+	grounded.advance(0.4)
+	assert_that(grounded.cell).is_equal(Vector2i(8, 2))
+
+
 func test_ice_slides_the_walker_straight_until_stopped_or_off_the_ice() -> void:
 	_world.map({Vector2i(2, 1): T.ICE, Vector2i(3, 1): T.ICE, Vector2i(4, 1): T.ICE, Vector2i(5, 1): T.WALL, Vector2i(2, 3): T.ICE})
 	var steady := Steady.new()

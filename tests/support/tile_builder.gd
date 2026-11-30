@@ -22,6 +22,8 @@ const RAILED_RAMP := Vector2i(3, 1)
 const ICE := Vector2i(4, 1)
 ## A solid ledge jumped downward.
 const LEDGE := Vector2i(5, 1)
+## A ledge jumped downward as Studio's: open, closed on its lower side only.
+const OPEN_LEDGE := Vector2i(8, 2)
 ## A solid counter, talked across.
 const COUNTER := Vector2i(6, 1)
 ## A solid bookshelf that says something.
@@ -55,7 +57,7 @@ static func tile_set(size := 16) -> TileSet:
 	var source := TileSetAtlasSource.new()
 	source.texture = ImageTexture.create_from_image(Image.create(size * 10, size * 4, false, Image.FORMAT_RGBA8))
 	source.texture_region_size = Vector2i(size, size)
-	for coords: Vector2i in [GROUND, WALL, SAND, WATER, JETTY, TOP_EDGE, HALF, FLOWER, DECK, RAMP, RAILED_RAMP, ICE, LEDGE, COUNTER, SHELF, GRASS, NORTH_GRASS, TUFT, TUFT_PARTING, TUFT_PARTED]:
+	for coords: Vector2i in [GROUND, WALL, SAND, WATER, JETTY, TOP_EDGE, HALF, FLOWER, DECK, RAMP, RAILED_RAMP, ICE, LEDGE, OPEN_LEDGE, COUNTER, SHELF, GRASS, NORTH_GRASS, TUFT, TUFT_PARTING, TUFT_PARTED]:
 		source.create_tile(coords)
 	source.create_tile(TREE, Vector2i(3, 3))
 	tiles.add_source(source, 0)
@@ -71,6 +73,7 @@ static func tile_set(size := 16) -> TileSet:
 	_polygon(source, LEDGE, 0, FULL, k)
 	_polygon(source, COUNTER, 0, FULL, k)
 	_polygon(source, SHELF, 0, FULL, k)
+	_polygon(source, OPEN_LEDGE, 1, [Vector2(-8, 5), Vector2(8, 5), Vector2(8, 8), Vector2(-8, 8)], k)
 	_polygon(source, TOP_EDGE, 1, [Vector2(-8, -8), Vector2(8, -8), Vector2(8, -5), Vector2(-8, -5)], k)
 	_polygon(source, HALF, 0, [Vector2(-8, -8), Vector2(0, -8), Vector2(0, 4), Vector2(-8, 4)], k)
 	_polygon(source, TREE, 0, [Vector2(-24, -8), Vector2(24, -8), Vector2(24, 24), Vector2(-24, 24)], k)
@@ -91,6 +94,7 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, RAILED_RAMP, "ramp", true)
 	_data(source, ICE, "ice", true)
 	_data(source, LEDGE, "jump", Vector2i.DOWN)
+	_data(source, OPEN_LEDGE, "jump", Vector2i.DOWN)
 	_data(source, COUNTER, "counter", true)
 	_data(source, SHELF, "message", "Full of books.")
 	_data(source, GRASS, "grass", true)

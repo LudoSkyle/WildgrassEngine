@@ -287,7 +287,10 @@ func turn_toward(target: Node2D) -> void:
 
 ## True if a step in `direction` would start now: free, or a ledge to jump.
 func can_step(direction: Vector2i) -> bool:
-	return walkers.tiles.can_step(_cell, direction, level, self) or (jumps and _can_jump(direction))
+	var tiles := walkers.tiles
+	if jumps and tiles.is_ledge(_cell, direction, level):
+		return tiles.can_jump(_cell, direction, level, self)
+	return tiles.can_step(_cell, direction, level, self)
 
 
 ## Starts a step in `direction`, running or not, facing it unless `face` is
@@ -332,13 +335,17 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 		if via == Vector2i.ZERO:
 			return false
 		next_level = tiles.level_after(_cell + via, direction - via, tiles.level_after(_cell, via, level))
-	elif tiles.can_step(_cell, direction, level, self):
-		next_level = tiles.level_after(_cell, direction, level)
-	elif jumps and _can_jump(direction):
+	elif jumps and tiles.is_ledge(_cell, direction, level):
+		# A ledge is jumped, never walked onto that way: with nowhere to
+		# land, the step is refused.
+		if not tiles.can_jump(_cell, direction, level, self):
+			return false
 		landing += direction
 		length = 2
 		next_level = tiles.level_after(_cell + direction, direction, level)
 		pace = walkers.movement().jump_pace
+	elif tiles.can_step(_cell, direction, level, self):
+		next_level = tiles.level_after(_cell, direction, level)
 	else:
 		return false
 	is_moving = true
@@ -362,16 +369,6 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 		_shadow.show()
 	step_started.emit(_cell, landing)
 	return true
-
-
-## A ledge in `direction`: a solid cell jumped that way, and room beyond it.
-func _can_jump(direction: Vector2i) -> bool:
-	var tiles := walkers.tiles
-	var ledge := _cell + direction
-	return tiles.data(ledge, &"jump") == direction \
-		and tiles.is_solid(ledge, level) \
-		and not tiles.has_edge(_cell, direction, level) \
-		and tiles.can_step(ledge, direction, level, self)
 
 
 ## Moves the step on by `delta`; returns the time left once it ends, else 0.

@@ -203,13 +203,14 @@ func _move(here: Vector3i, direction: Vector2i) -> Variant:
 	var tiles: Object = walker.walkers.tiles
 	var cell := Vector2i(here.x, here.y)
 	var after := cell + direction
+	if walker.jumps and tiles.call(&"is_ledge", cell, direction, here.z):
+		if not tiles.call(&"can_jump", cell, direction, here.z, walker):
+			return null
+		var landing := after + direction
+		return Vector3i(landing.x, landing.y, tiles.call(&"level_after", after, direction, here.z))
 	if tiles.call(&"can_step", cell, direction, here.z, walker):
 		var level: int = tiles.call(&"level_after", cell, direction, here.z)
 		return Vector3i(after.x, after.y, level)
-	if walker.jumps and tiles.call(&"data", after, &"jump") == direction and tiles.call(&"is_solid", after, here.z) \
-			and not tiles.call(&"has_edge", cell, direction, here.z) and tiles.call(&"can_step", after, direction, here.z, walker):
-		var landing := after + direction
-		return Vector3i(landing.x, landing.y, tiles.call(&"level_after", after, direction, here.z))
 	return null
 
 

@@ -129,6 +129,38 @@ func can_step(cell: Vector2i, direction: Vector2i, level := 0, walker: Node = nu
 	return bool(_hooks.filter(&"can_step", allowed, [cell, direction, level, walker]))
 
 
+## True if the next cell in `direction` is a ledge a walker on `level` jumps
+## that way: its `jump` data is `direction`, and it is solid on that level or
+## the walker is on the ground (an open ledge is the ground's: a deck above
+## it is walked over).
+func is_ledge(cell: Vector2i, direction: Vector2i, level := 0) -> bool:
+	return _valid_direction(direction) and data(cell + direction, &"jump") == direction \
+		and (level == 0 or is_solid(cell + direction, level))
+
+
+## True if a walker on `level` in `cell` can jump the ledge next to it in
+## `direction` (see `is_ledge`): reached, with no edge between them, solid
+## (a ledge drawn as a wall) or a cell it could step into (one closed on its
+## far side, as Studio's); then landed beyond it, a cell with a floor on the
+## level it ends on and nothing solid (off the maps is solid). The edge
+## between the ledge and the landing is the ledge's lip: jumped over. The
+## `can_step` filter hook has its say, for the ledge to the landing.
+func can_jump(cell: Vector2i, direction: Vector2i, level := 0, walker: Node = null) -> bool:
+	if not is_ledge(cell, direction, level) or not _has_level(level):
+		return false
+	var ledge := cell + direction
+	if has_edge(cell, direction, level):
+		return false
+	if not is_solid(ledge, level) and not can_step(cell, direction, level, walker):
+		return false
+	var landing := ledge + direction
+	var next := level_after(ledge, direction, level)
+	var allowed: bool = _has_level(next) \
+		and (next == 0 or data(landing, &"floor") == next) \
+		and not is_solid(landing, next)
+	return bool(_hooks.filter(&"can_step", allowed, [ledge, direction, level, walker]))
+
+
 ## The level of a walker on `level` once it steps from `cell` in `direction`.
 ## Stepping onto a ramp takes it to the ramp's floor; stepping off a ramp onto
 ## a cell without that floor takes it back to the ground.

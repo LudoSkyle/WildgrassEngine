@@ -407,12 +407,13 @@ func _moves_from(walker: WgWalker, here: Vector3i) -> Array[Array]:
 	for direction in DIRECTIONS:
 		var after := cell + direction
 		var level := here.z
-		if tiles.can_step(cell, direction, here.z, walker):
-			level = tiles.level_after(cell, direction, here.z)
-		elif walker.jumps and tiles.data(after, &"jump") == direction and tiles.is_solid(after, here.z) \
-				and not tiles.has_edge(cell, direction, here.z) and tiles.can_step(after, direction, here.z, walker):
+		if walker.jumps and tiles.is_ledge(cell, direction, here.z):
+			if not tiles.can_jump(cell, direction, here.z, walker):
+				continue
 			level = tiles.level_after(after, direction, here.z)
 			after += direction
+		elif tiles.can_step(cell, direction, here.z, walker):
+			level = tiles.level_after(cell, direction, here.z)
 		else:
 			continue
 		moves.append([Vector3i(after.x, after.y, level), direction])
