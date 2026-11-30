@@ -258,3 +258,11 @@ func test_a_layer_with_bigger_tiles_is_read_in_its_own_grid() -> void:
 	assert_bool(_tiles.is_solid(Vector2i(3, 1))).is_true()
 	assert_bool(_tiles.is_solid(Vector2i(4, 0))).is_false()
 	assert_that(_tiles.data(Vector2i(1, 3), &"sand")).is_equal(true)
+
+
+func test_the_service_is_freed_once_let_go_the_maps_staying() -> void:
+	# Nothing the maps hold keeps it alive: a cycle kept every service in
+	# memory, to the game's end.
+	var watched: WeakRef = weakref(_tiles)
+	_tiles = null
+	assert_object(watched.get_ref()).is_null()

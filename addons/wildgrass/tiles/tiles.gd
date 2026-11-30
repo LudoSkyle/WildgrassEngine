@@ -50,7 +50,13 @@ func _init(logger: _Log, config: _ConfigRegistry, hooks: _Hooks, maps: _Maps) ->
 	_hooks.add(&"map_built", &"wildgrass_tiles", _prepare)
 	_maps.cleared.connect(forget_layers)
 	_maps.neighbours_loaded.connect(_forget_cells)
-	_maps.map_changed.connect(func(_map: WgMap) -> void: _forget_cells())
+	# A method, not a function of its own: one would hold the service, the
+	# maps holding it, and neither would ever be freed.
+	_maps.map_changed.connect(_on_map_changed)
+
+
+func _on_map_changed(_map: WgMap) -> void:
+	_forget_cells()
 
 
 ## The side of a cell, in pixels.
