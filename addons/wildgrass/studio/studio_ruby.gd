@@ -19,10 +19,10 @@ const PRECEDENCE: Dictionary[String, int] = {
 }
 ## The members of what Studio's words give: a character, the text variables.
 const CHARACTER_MEMBERS: Array[String] = [
-	"x", "y", "direction", "offset_screen_x", "offset_screen_y", "offset_shadow_screen_x", "offset_shadow_screen_y", "shadow_disabled",
+	"x", "y", "z", "direction", "offset_screen_x", "offset_screen_y", "offset_shadow_screen_x", "offset_shadow_screen_y", "shadow_disabled",
 ]
 const CHARACTER_WRITTEN: Array[String] = [
-	"direction", "offset_screen_x", "offset_screen_y", "offset_shadow_screen_x", "offset_shadow_screen_y", "shadow_disabled",
+	"z", "direction", "offset_screen_x", "offset_screen_y", "offset_shadow_screen_x", "offset_shadow_screen_y", "shadow_disabled",
 ]
 const CHARACTER_METHODS: Array[String] = [
 	"moveto", "reset_follower", "leave_cycling_state", "animate_from_charset", "cancel_charset_animation", "wait_charset_animation",

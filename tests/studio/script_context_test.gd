@@ -478,6 +478,18 @@ func test_a_character_lifted_and_its_shadow_in_studio_s_screen_units() -> void:
 	assert_array([_player.look_offset, _player.shadow_offset]).is_equal([Vector2.ZERO, Vector2(1.5, -8)])
 
 
+func test_a_character_s_z_under_1_draws_it_below_from_1_up_puts_it_on_a_level() -> void:
+	var event := _event(Vector2i(2, 3), 7)
+	await _script("ge(7).z = 0", event)
+	assert_array([event.below, event.z_index]).is_equal([true, -1])
+	assert_bool(_holds("ge(7).z == 0 and gp.z == 1", event)).is_true()
+	await _script("ge(7).z = -1\ngp.z = 2", event)
+	assert_array([event.below, _player.below, _player.level]).is_equal([true, false, 1])
+	assert_bool(_holds("ge(7).z == 0 and gp.z == 2", event)).is_true()
+	await _script("ge(7).z = 1\ngp.z = 1", event)
+	assert_array([event.below, event.z_index, _player.level]).is_equal([false, 0, 0])
+
+
 func test_reset_follower_puts_the_player_s_line_back() -> void:
 	var vulpix := WgSpecies.new()
 	vulpix.id = &"vulpix"

@@ -294,6 +294,7 @@ func test_the_party_s_words_are_written_as_studio_s_context_names_them() -> void
 		"gp.offset_screen_y = gp.offset_shadow_screen_y = 0": "gp.offset_shadow_screen_y = 0\ngp.offset_screen_y = gp.offset_shadow_screen_y",
 		"gp.offset_screen_y -= 16\ngp.offset_shadow_screen_y = gp.offset_screen_y": "gp.offset_screen_y -= 16\ngp.offset_shadow_screen_y = gp.offset_screen_y",
 		"get_character(10).offset_screen_y += 24": "get_character(10).offset_screen_y += 24",
+		"ge(7).z = 0": "ge(7).z = 0",
 		"gp.offset_screen_y = gp.offset_shadow_screen_y = nil": "gp.offset_shadow_screen_y = null\ngp.offset_screen_y = gp.offset_shadow_screen_y",
 		"Mod::FollowMe.smart_disable\ngp.shadow_disabled = true\ngp.leave_cycling_state": "follow_me.smart_disable()\ngp.shadow_disabled = true\ngp.leave_cycling_state()",
 		"gp.reset_follower\nOther::Mod::FollowMe.update": "gp.reset_follower()\nfollow_me.update()",

@@ -43,6 +43,7 @@ enters the game, and when a warp or a reload places it.
 | `fixed_direction` | `false` | keeps its facing when it steps or turns |
 | `walk_animation` | `true` | moves its legs as it walks; else it glides |
 | `on_top` | `false` | drawn over the map and the walkers (`z_index` `ON_TOP_Z`, 100) |
+| `below` | `false` | drawn under the walkers of its level, over its ground (`z_index` 2L − 1, a deck's: after it if later in the tree): what lies on the floor; `on_top` wins |
 
 ```gdscript
 walker.turn(Vector2i.LEFT)
@@ -222,7 +223,8 @@ while a screen is open or a warp runs, missing actions, the way back after a
 door, doors of both kinds, crossing a seam and what survives it, steps cut by
 a warp or a reload, settling on arrival, facing after a warp, every
 animation, its fallback, feet carrying on between steps, the animation hook,
-camera limits and centring, config errors; diagonals round either side of
+camera limits and centring, config errors; a walker `below` on any level,
+`on_top` winning; diagonals round either side of
 their corner and how they turn, jumps by any offset (landing, facing,
 refused), passing walls on the map and not off it, a fixed direction, a walk
 without animation.

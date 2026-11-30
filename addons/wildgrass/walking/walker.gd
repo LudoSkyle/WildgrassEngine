@@ -84,7 +84,14 @@ var wait_for_sheet := false
 @export var on_top := false:
 	set(value):
 		on_top = value
-		z_index = ON_TOP_Z if value else level * 2
+		_place_z()
+## Drawn under the walkers of its level, over its ground: something lying
+## on the floor (an escalator's steps, a light), whoever walks over it shown
+## above. `on_top` wins.
+@export var below := false:
+	set(value):
+		below = value
+		_place_z()
 
 ## The walkers service: the engine's, unless set before entering the tree.
 var walkers: _Walkers
@@ -392,7 +399,7 @@ func _move(delta: float) -> float:
 func _finish_step() -> void:
 	_cell = _to_cell
 	level = _to_level
-	z_index = ON_TOP_Z if on_top else level * 2
+	_place_z()
 	global_position = _to
 	is_moving = false
 	is_jumping = false
@@ -427,6 +434,12 @@ func place_at(at: Vector2i, on_level := level, direction := Vector2i.ZERO) -> vo
 	placed.emit(_cell)
 
 
+## Its `z_index`: `ON_TOP_Z` on top, else twice its level, one less below
+## its level's walkers (a deck's: drawn after it if later in the tree).
+func _place_z() -> void:
+	z_index = ON_TOP_Z if on_top else level * 2 - (1 if below else 0)
+
+
 ## Stops any step and takes the cell under the walker, at its centre.
 func _settle() -> void:
 	is_moving = false
@@ -435,7 +448,7 @@ func _settle() -> void:
 	_lift()
 	_cell = walkers.tiles.cell_of(global_position)
 	global_position = walkers.tiles.center_of(_cell)
-	z_index = ON_TOP_Z if on_top else level * 2
+	_place_z()
 	walkers.settle(self, _cell, level)
 
 

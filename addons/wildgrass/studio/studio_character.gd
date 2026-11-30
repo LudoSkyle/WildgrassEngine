@@ -15,6 +15,20 @@ var x: int:
 var y: int:
 	get:
 		return walker.cell.y - _origin().y
+## Its height as Studio counts it: 1 on the ground, 2 and up on a bridge's
+## deck (its level + 1). Under 1, Studio draws it 32 pixels a unit higher in
+## its order, under whoever stands on its cell or the one above: what lies on
+## the floor (an escalator, a light). It is drawn `below` its level's walkers
+## here, whatever cell they stand on: Studio's offset put a character two
+## cells above it behind it. Set from 1 up on a character standing, it is put
+## on that level, as on a bridge.
+var z: int:
+	get:
+		return 0 if walker.below else walker.level + 1
+	set(value):
+		walker.below = value < 1
+		if value >= 1 and value - 1 != walker.level and not walker.is_moving:
+			walker.place_at(walker.cell, value - 1)
 ## Set as Studio sets it: at once, whatever fixes its direction.
 var direction: int:
 	get:

@@ -151,6 +151,7 @@ with where it stands (the `map` part), as the reference keeps its player.
 | a character's `offset_screen_x`, `offset_screen_y` | its `look_offset`, in Studio's screen units: 32 a cell, so a game pixel is `tile_size / 32` of one; `nil` is 0 |
 | `offset_shadow_screen_x`, `offset_shadow_screen_y` | its `shadow_offset`, the same units |
 | `shadow_disabled` | not `shadow_shown` |
+| a character's `z` | under 1: `below`, drawn under its level's walkers (an escalator's steps, an elevator's light). Studio draws it 32 pixels a unit higher in its order, which hid a character standing two cells above it, on the escalator, behind it: the engine draws it under any walker of its level instead. From 1 up: on level `z - 1`, if standing (as on a bridge's deck). Read: 0 below, else its level + 1 |
 | `reset_follower` | on the player, its line put back (Studio lets go of the characters following it); on an event, nothing: no event leads a line yet |
 | `leave_cycling_state` | nothing: the engine has no bike yet, the player never rides |
 | `gm` (`$game_map`): `scroll_up`, `scroll_down`, `scroll_left`, `scroll_right(distance)` | `Wildgrass.screen.scroll_by()`, Studio's distance in its map units: 128 a cell |
@@ -159,8 +160,8 @@ with where it stands (the `map` part), as the reference keeps its player.
 | `follow_me`: `update()`, `reset_position()` | nothing to do (the line follows by itself); the line put back |
 
 **The translator** (the rules above): a character's `offset_screen_x`,
-`offset_screen_y`, `offset_shadow_screen_x`, `offset_shadow_screen_y` and
-`shadow_disabled` read and written, `+=` and `-=` on them; Ruby's
+`offset_screen_y`, `offset_shadow_screen_x`, `offset_shadow_screen_y`,
+`shadow_disabled` and `z` read and written, `+=` and `-=` on them; Ruby's
 `a = b = value` as two lines (`b = value`, then `a = b`); `reset_follower`
 and `leave_cycling_state` called on a character; `gm`'s scrolls; a
 module's `FollowMe` as `follow_me`.

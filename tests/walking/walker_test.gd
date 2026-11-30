@@ -117,6 +117,23 @@ func test_walkers_never_head_for_the_same_cell_unless_going_through() -> void:
 	assert_bool(ghost.step(UP)).is_true()
 
 
+func test_a_walker_below_is_drawn_under_its_level_s_walkers_on_any_level_on_top_winning() -> void:
+	_world.map()
+	var walker := _world.walker(Vector2i(2, 2))
+	walker.below = true
+	assert_int(walker.z_index).is_equal(-1)
+	walker.step(RIGHT)
+	walker.advance(1.0)
+	assert_int(walker.z_index).is_equal(-1)
+	walker.place_at(walker.cell, 1)
+	assert_int(walker.z_index).is_equal(1)
+	walker.on_top = true
+	assert_int(walker.z_index).is_equal(WgWalker.ON_TOP_Z)
+	walker.on_top = false
+	walker.below = false
+	assert_int(walker.z_index).is_equal(2)
+
+
 func test_a_ramp_lifts_the_walker_and_its_z_index_and_levels_do_not_meet() -> void:
 	var map := _world.map()
 	T.layer(map, _world.tile_set, {Vector2i(2, 1): T.RAMP, Vector2i(2, 2): T.DECK, Vector2i(2, 3): T.DECK})
