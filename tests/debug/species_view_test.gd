@@ -77,6 +77,40 @@ func test_what_is_missing_is_found_without_loading_a_picture() -> void:
 	assert_str((screen.get_node("List/Title") as Label).text).is_equal("Species: 12, 1 incomplete")
 
 
+func test_only_the_species_shown_are_read_at_once_the_others_checked_a_little_each_frame() -> void:
+	# Eight more species, only listed by a source and the index, and one it
+	# lists but cannot give.
+	var read: Array[StringName] = []
+	var extra := {}
+	for number in range(13, 21):
+		extra[StringName("extra%d" % number)] = number
+	_world.species.add_source(func(id: StringName) -> WgSpecies:
+		if not extra.has(id):
+			return null
+		read.append(id)
+		var made := WgSpecies.new()
+		made.number = extra[id]
+		made.name = "Extra %d" % extra[id]
+		made.forms.append(WgSpeciesForm.new())
+		return made, func() -> Array: return extra.keys() + [&"ghost"])
+	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "pokemon")
+	_world.sandbox.set_setting("wildgrass/paths/pokemon", _world.sandbox.root + "pokemon/")
+	var numbers := extra.duplicate()
+	numbers[&"ghost"] = 21
+	_world.sandbox.write_json("pokemon/index.json", numbers)
+	var screen := _open()
+	var heading := screen.get_node("List/Title") as Label
+	# The twelve first shown, none of the others read; the count goes on.
+	assert_array([read, screen.is_checking(), heading.text]).is_equal([[], true, "Species: 21, 1… incomplete"])
+	assert_str(screen.line_of(19)).is_equal("  0020 Extra 20 *")
+	assert_array(read).is_equal([&"extra20"])
+	screen.check(0)
+	assert_array([read.size(), heading.text]).is_equal([2, "Species: 21, 3… incomplete"])
+	screen.advance(1.0 / 60.0)
+	assert_array([read.size(), screen.is_checking(), heading.text]).is_equal([8, false, "Species: 21, 10 incomplete"])
+	assert_str(screen.line_of(20)).is_equal("  0021 ghost *")
+
+
 func test_the_list_stars_the_incomplete_and_follows_the_cursor_by_one_and_ten_round() -> void:
 	var screen := _open()
 	assert_str(screen.line_of(0)).is_equal("> 0001 Bulbasaur")

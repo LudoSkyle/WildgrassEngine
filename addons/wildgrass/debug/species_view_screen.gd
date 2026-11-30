@@ -1,7 +1,8 @@
 ## The species view, a debug tool: every species the engine finds, by
 ## national number, to check their data. On the left the list, a page at a
 ## time, a star by a species with something missing (the title counts
-## them); on the right its card, what is missing in red, and its
+## them, as it checks them, a little each frame: a thousand species are not
+## read at once); on the right its card, what is missing in red, and its
 ## `character` sheet turning. Up and down: a species, round; left and right:
 ## ten; cancel closes. The engine's scene uses Godot's default theme; a game
 ## points `wildgrass/screens/species_view` to its own.
@@ -15,6 +16,8 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _SheetView := preload("res://addons/wildgrass/debug/species_sheet_view.gd")
 const MISSING := "#e04040"
+## Time spent a frame checking the species not shown yet, in microseconds.
+const CHECK_BUDGET_USEC := 4000
 
 @export_group("Nodes")
 @export var title: NodePath = ^"List/Title"
@@ -37,11 +40,16 @@ const MISSING := "#e04040"
 var species: _SpeciesData
 var texts: _Texts
 var dialogue: _Dialogue
-## Each {"id", "number", "missing": Array[String]}, by national number.
+## Each {"id", "number", "missing": Array[String], or null until checked},
+## by national number.
 var entries: Array[Dictionary] = []
 var selected := 0
 ## The sheet turning.
 var sheet_view: Control
+
+## The entries checked, and the next one to check in the background.
+var _checked := 0
+var _next_check := 0
 
 
 func _on_open(args: Dictionary) -> void:
@@ -57,8 +65,11 @@ func _on_open(args: Dictionary) -> void:
 	var holder := get_node_or_null(sheet_holder)
 	if holder != null:
 		holder.add_child(sheet_view)
-	for found: WgSpecies in species.all():
-		entries.append({"id": found.id, "number": found.number, "missing": missing(found)})
+	# Numbers from the species' index: none read but those shown.
+	for id: StringName in species.ids():
+		entries.append({"id": id, "number": species.number_of(id), "missing": null})
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a["number"] < b["number"] if a["number"] != b["number"] else String(a["id"]) < String(b["id"]))
 	refresh()
 
 
@@ -66,10 +77,31 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 
-## Turns the sheet on by `delta` seconds.
+## Turns the sheet on by `delta` seconds, and checks the species not shown
+## yet for `CHECK_BUDGET_USEC`.
 func advance(delta: float) -> void:
 	if sheet_view != null:
 		sheet_view.advance(delta)
+	if is_checking():
+		check(CHECK_BUDGET_USEC)
+
+
+## True until every species is checked.
+func is_checking() -> bool:
+	return _checked < entries.size()
+
+
+## Checks the species not checked yet, in order, for `budget_usec` at most
+## (one at least); the title counts them.
+func check(budget_usec: int) -> void:
+	var start := Time.get_ticks_usec()
+	while _next_check < entries.size():
+		var fresh: bool = entries[_next_check]["missing"] == null
+		_missing_of(_next_check)
+		_next_check += 1
+		if fresh and Time.get_ticks_usec() - start >= budget_usec:
+			break
+	_show_title()
 
 
 func _on_input(event: InputEvent) -> bool:
@@ -110,16 +142,31 @@ func missing(found: WgSpecies) -> Array[String]:
 	return lacks
 
 
-## How many species lack something.
+## How many species checked lack something.
 func incomplete() -> int:
-	return entries.filter(func(entry: Dictionary) -> bool: return not (entry["missing"] as Array).is_empty()).size()
+	return entries.filter(func(entry: Dictionary) -> bool: return entry["missing"] != null and not (entry["missing"] as Array).is_empty()).size()
+
+
+## What entry `at`'s species lacks, checked the first time.
+func _missing_of(at: int) -> Array:
+	var entry := entries[at]
+	if entry["missing"] == null:
+		var found := species.find(entry["id"])
+		entry["missing"] = missing(found) if found != null else ["species"]
+		_checked += 1
+	return entry["missing"]
+
+
+## The title: the species, those lacking something, `…` while checking.
+func _show_title() -> void:
+	var heading := get_node_or_null(title) as Label
+	if heading != null:
+		var count := str(incomplete()) + ("…" if is_checking() else "")
+		heading.text = texts.label("wg.debug.species_heading", {"count": entries.size(), "missing": count})
 
 
 ## Shows the list around the species selected, and its card.
 func refresh() -> void:
-	var heading := get_node_or_null(title) as Label
-	if heading != null:
-		heading.text = texts.label("wg.debug.species_heading", {"count": entries.size(), "missing": incomplete()})
 	var box := get_node_or_null(lines_box)
 	if box != null:
 		while box.get_child_count() < lines_shown:
@@ -132,6 +179,7 @@ func refresh() -> void:
 			var at := first + index
 			(box.get_child(index) as Label).text = _line(at) if at < entries.size() else ""
 	_show_card()
+	_show_title()
 
 
 ## The list's line of entry `at`: a cursor, its number, its name, a star if
@@ -143,8 +191,8 @@ func line_of(at: int) -> String:
 func _line(at: int) -> String:
 	var entry := entries[at]
 	var found := species.find(entry["id"])
-	var star := " *" if not (entry["missing"] as Array).is_empty() else ""
-	return "%s %04d %s%s" % [">" if at == selected else " ", entry["number"], texts.label(found.name), star]
+	var star := " *" if not _missing_of(at).is_empty() else ""
+	return "%s %04d %s%s" % [">" if at == selected else " ", entry["number"], texts.label(found.name) if found != null else str(entry["id"]), star]
 
 
 func _select(at: int) -> void:
@@ -164,6 +212,11 @@ func _show_card() -> void:
 		return
 	var entry := entries[selected]
 	var found := species.find(entry["id"])
+	if found == null:
+		sheet_view.sheet = null
+		if text != null:
+			text.text = "[color=%s]%s[/color]" % [MISSING, entry["id"]]
+		return
 	var form: WgSpeciesForm = found.forms[0] if not found.forms.is_empty() else null
 	var shown_icon := get_node_or_null(icon) as TextureRect
 	if shown_icon != null:
@@ -174,7 +227,7 @@ func _show_card() -> void:
 	sheet_view.sheet = form.picture(&"character") if form != null else null
 	if text == null:
 		return
-	var lacks: Array = entry["missing"]
+	var lacks: Array = _missing_of(selected)
 	var parts: Array[String] = []
 	parts.append("#%04d  %s" % [found.number, texts.label(found.genus)])
 	var types: Array[String] = []
