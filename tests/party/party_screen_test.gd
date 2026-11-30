@@ -167,7 +167,7 @@ func test_each_place_shows_its_pokemon_the_right_column_lower() -> void:
 	assert_float((eevee.get_node("Bar/Fill") as Control).size.x).is_equal(0.0)
 	assert_that((eevee.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color).is_equal(eevee.colors["fainted"])
 	var egg := _place(screen, 2)
-	assert_array([_text(egg, "Name"), _text(egg, "Level"), _text(egg, "Hp"), _text(egg, "Gender")]).is_equal(["Ralts", "", "", ""])
+	assert_array([_text(egg, "Name"), _text(egg, "Level"), _text(egg, "Hp"), _text(egg, "Gender")]).is_equal(["Egg", "", "", ""])
 	assert_bool((egg.get_node("Bar") as CanvasItem).visible).is_false()
 	assert_that((egg.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color).is_equal(egg.colors["egg"])
 	assert_array([pichu.position, eevee.position, egg.position]).is_equal([Vector2(2, 4), Vector2(162, 28), Vector2(2, 68)])

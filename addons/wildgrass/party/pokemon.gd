@@ -151,6 +151,9 @@ func heal() -> void:
 func display_name() -> String:
 	if not nickname.is_empty():
 		return nickname
+	# An egg does not tell its species (feature 26).
+	if is_egg():
+		return "wg.pokemon.egg"
 	var found := species_data()
 	return found.name if found != null else String(species)
 

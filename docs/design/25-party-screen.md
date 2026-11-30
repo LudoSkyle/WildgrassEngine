@@ -34,7 +34,8 @@ Each place shows, for a Pokémon:
   bar (red under a third, yellow under two thirds, else green, as the
   reference's three states) and `hp / max`, its status, a mark when it holds
   an item;
-- an egg: its icon and name only;
+- an egg: its icon and name only, its name "Egg" (`wg.pokemon.egg`,
+  feature 26) unless it was given one;
 - its place's look: normal, fainted, egg, and each of those picked (being
   moved, or chosen in a team).
 

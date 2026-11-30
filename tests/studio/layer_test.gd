@@ -191,6 +191,27 @@ func test_the_party_screen_s_lines_say_studio_s_codes_as_the_engine_s_placeholde
 	assert_array([party.chosen_value, party.hold_pockets]).is_equal(["variable_43", ["items", "balls", "medicine", "berries"]])
 
 
+func test_the_summary_s_nature_and_memo_lines_say_their_words_as_studio_s() -> void:
+	var rows := PackedStringArray(["en,fr"])
+	for line in 26:
+		match line:
+			0:
+				rows.append("This Pokémon is pretty [VAR COLOR(0002)]Hardy[VAR COLOR(0000)] by nature.,[VAR COLOR(0002)]Hardi[VAR COLOR(0000)] de nature.")
+			25:
+				rows.append("\"On [VAR NUM2(0001)]/[VAR NUM2(0002)]/[VAR NUM2(0000)], [VAR COLOR(0002)][VAR 0105(0004)][VAR COLOR(0000)]! Lv. [VAR NUM3(0003)].\",\"Rencontré au N. [VAR NUM3(0003)] le [VAR NUM2(0002)]/[VAR NUM2(0001)]/[VAR NUM2(0000)]. Provenance : [VAR COLOR(0002)][VAR 0105(0004)][VAR COLOR(0000)]\"")
+			_:
+				rows.append("x,x")
+	_world.sandbox.write("Data/Text/Dialogs/100028.csv", "\n".join(rows) + "\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var met := {"day": "14", "month": "11", "year": "2023", "zone": "Route 1", "level": 5}
+	assert_str(_world.texts.label("wg.summary.nature", {"nature": "Lonely"})).is_equal("This Pokémon is pretty Lonely by nature.")
+	assert_str(_world.texts.label("wg.summary.met", met)).is_equal("On 11/14/2023, Route 1! Lv. 5.")
+	_world.texts.language = "fr"
+	assert_str(_world.texts.label("wg.summary.nature", {"nature": "Solo"})).is_equal("Solo de nature.")
+	assert_str(_world.texts.label("wg.summary.met", met)).is_equal("Rencontré au N. 5 le 14/11/2023.\nProvenance : Route 1")
+
+
 func test_installed_once_only() -> void:
 	_world.sandbox.write_json("Data/configs/save_config.json", {"saveKey": 1234})
 	_studio = StudioProject.install(_world)

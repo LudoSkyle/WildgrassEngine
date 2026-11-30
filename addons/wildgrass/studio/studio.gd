@@ -103,6 +103,35 @@ const LABELS: Dictionary[String, String] = {
 	"wg.party.swapped_item": "100022:91",
 	"wg.party.taken": "100023:78",
 	"wg.party.egg_holds_nothing": "100033:99",
+	"wg.pokemon.egg": "100000:0",
+	"wg.summary.name": "100027:2",
+	"wg.summary.dex_number": "100027:0",
+	"wg.summary.level": "100027:29",
+	"wg.summary.type": "100027:3",
+	"wg.summary.trainer": "100027:8",
+	"wg.summary.trainer_id": "100027:9",
+	"wg.summary.experience": "100027:10",
+	"wg.summary.to_next": "100027:12",
+	"wg.summary.item": "100023:7",
+	"wg.summary.no_item": "100012:0",
+	"wg.summary.met": "100028:25",
+	"wg.summary.nature": "100028:0",
+	"wg.summary.hp": "100027:15",
+	"wg.summary.attack": "100027:18",
+	"wg.summary.defense": "100027:20",
+	"wg.summary.special_attack": "100027:22",
+	"wg.summary.special_defense": "100027:24",
+	"wg.summary.speed": "100027:26",
+	"wg.summary.ability": "100033:142",
+	"wg.summary.pp": "100027:32",
+	"wg.summary.category": "100027:36",
+	"wg.summary.power": "100027:37",
+	"wg.summary.accuracy": "100027:39",
+	"wg.summary.none": "100011:12",
+	"wg.summary.egg_long": "100028:87",
+	"wg.summary.egg_far": "100028:86",
+	"wg.summary.egg_close": "100028:85",
+	"wg.summary.egg_soon": "100028:84",
 	"wg.party.choose": "100023:17",
 	"wg.party.select": "100023:0",
 	"wg.party.enter": "100023:140",
@@ -136,7 +165,14 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.party.given": {"ITEM2(0000)": "item"},
 	"wg.party.swapped_item": {"ITEM2(0000)": "item", "ITEM2(0001)": "item2"},
 	"wg.party.taken": {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"},
+	"wg.summary.met": {"NUM2(0000)": "year", "NUM2(0001)": "month", "NUM2(0002)": "day", "NUM3(0003)": "level", "0105(0004)": "zone"},
 }
+## The labels whose line names a word between two color codes: that word
+## is the placeholder given (the nature sentence's nature's name).
+const LABEL_WORDS: Dictionary[String, String] = {"wg.summary.nature": "nature"}
+## The labels shown as Studio breaks them: a line break before a word and
+## its colon that follow a number or a full stop (the memo's `Provenance :`).
+const LABEL_BREAKS: Array[String] = ["wg.summary.met"]
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
@@ -350,6 +386,10 @@ func _pokedex() -> Dictionary:
 var _placeholders := RegEx.create_from_string("%<(\\w+)>s")
 ## Studio's text codes: `[VAR PKNICK(0000)]`.
 var _codes := RegEx.create_from_string("\\[VAR ([^\\]]+)\\]")
+## A word between two color codes, whatever its letters.
+var _colored := RegEx.create_from_string("\\[VAR COLOR\\(\\d+\\)\\][^\\[]+\\[VAR COLOR\\(\\d+\\)\\]")
+## A number or a full stop, then spaces before a word and its colon.
+var _breaks := RegEx.create_from_string("([\\d.}])\\s+(?=[^\\s:]+ ?:)")
 
 
 ## A translation per language of Studio's texts, saying the engine's labels
@@ -377,9 +417,13 @@ func _add_translations() -> void:
 func _label_codes(label: String, line: String) -> String:
 	var named: Dictionary = LABEL_VALUES.get(label, {})
 	var said := line
+	if LABEL_WORDS.has(label):
+		said = _colored.sub(said, "{%s}" % LABEL_WORDS[label])
 	for found: RegExMatch in _codes.search_all(line):
 		var code := found.get_string(1)
 		said = said.replace(found.get_string(), "{%s}" % named[code] if named.has(code) else "")
+	if label in LABEL_BREAKS:
+		said = _breaks.sub(said, "$1\n", true)
 	return said
 
 
