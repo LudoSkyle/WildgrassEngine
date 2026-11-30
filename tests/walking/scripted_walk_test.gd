@@ -163,6 +163,24 @@ func test_walk_to_finds_its_way_around_walls_and_over_ledges() -> void:
 	assert_that(jumper.cell).is_equal(Vector2i(4, 8))
 
 
+func test_walk_to_jumps_a_ledge_open_on_its_near_side() -> void:
+	_world.map({Vector2i(4, 6): T.OPEN_LEDGE, Vector2i(3, 6): T.WALL, Vector2i(5, 6): T.WALL}, Vector2i(10, 10))
+	var hopper := _world.walker(Vector2i(4, 5))
+	var hopped := _walk_to(hopper, Vector2i(4, 8))
+	await _until_done(hopper, hopped)
+	assert_bool(hopped[0]).is_true()
+	assert_that(hopper.cell).is_equal(Vector2i(4, 8))
+
+
+func test_walk_to_goes_round_a_ledge_with_nowhere_to_land() -> void:
+	_world.map({Vector2i(4, 6): T.OPEN_LEDGE, Vector2i(4, 7): T.WALL}, Vector2i(10, 10))
+	var walker := _world.walker(Vector2i(4, 5))
+	var result := _walk_to(walker, Vector2i(4, 8))
+	await _until_done(walker, result)
+	assert_bool(result[0]).is_true()
+	assert_that(walker.cell).is_equal(Vector2i(4, 8))
+
+
 func test_characters_do_not_block_a_path_search() -> void:
 	var cells := {}
 	for y in range(0, 10):

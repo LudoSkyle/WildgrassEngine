@@ -105,11 +105,19 @@ all (`all()`).
 
 ## Ledges and ice
 
-- **Ledge**: a solid tile whose `jump` data (`Vector2i`) is the direction of
-  the step. The walker jumps it and lands one cell beyond, if it can step there
-  from the ledge. One step of two cells, at `jump_pace`; the sprite rises in an
-  arc of `jump_height` pixels while the node stays on the ground (sorting,
-  camera, shadow). The other way, or nowhere to land: a bump.
+- **Ledge**: a tile whose `jump` data (`Vector2i`) is the direction of the
+  step, solid (a ledge drawn as a wall) or one the walker could step into
+  (Studio's: open, closed by an edge on its far side only). A step that way
+  never walks onto it: the walker jumps it and lands one cell beyond, on a
+  cell it may stand on; the edge between the ledge and the landing is its
+  lip, jumped over (`Wildgrass.tiles.can_jump()`). One step of two cells, at
+  `jump_pace`; the sprite rises in an arc of `jump_height` pixels while the
+  node stays on the ground (sorting, camera, shadow). Nowhere to land, an
+  edge before it, someone on it or on the landing: a bump, the walker staying
+  where it is. From the sides, or for a walker that does not jump, an open
+  ledge is a cell like any other; it is the ground's: a walker on a deck
+  above it walks over it. Paths searched (`walk_to`, Studio's
+  `find_path`) jump ledges the same way.
 - **Ice**: `ice` data. A step that leads onto ice starts a slide: the walker
   goes on in the direction of that step, legs still, at its pace, until a step
   is refused or it lands off the ice. Nothing is asked of its controller
@@ -216,7 +224,10 @@ time is advanced by hand and input simulated with Godot's input actions.
 Covered: snapping to a cell, steps and their end, distance after any split of
 time, paces and the pace hook, a step during a step, bumps, backing away,
 reservations between two walkers and across levels, `through`, `z_index`,
-ledges both ways and with nowhere to land, slides and how they end,
+ledges both ways and with nowhere to land, open ledges (jumped their way,
+walked onto from the sides, refused with nowhere to land, off the map, onto
+someone or behind an edge, a deck above them, paths over and round them),
+slides and how they end,
 `slides = false`, tap and hold, the last direction pressed, running, input
 while a screen is open or a warp runs, missing actions, the way back after a
 door, doors of both kinds, crossing a seam and what survives it, steps cut by

@@ -105,7 +105,7 @@ neither way.
 | 384, empty | `covers`: hides the tags of the layers below |
 | 385 ice | `ice` true, `encounter` `ice` |
 | 389 grass, 390 tall grass, 391 cave, 397 mountain, 398 sand, 399 pond, 405 sea, 406 under water, 407 snow | `encounter`: `grass`, `tall_grass`, `cave`, `mountain`, `sand`, `pond`, `ocean`, `under_water`, `snow` (the names the Studio layer gives encounter groups) |
-| 392 / 400 / 408 / 416, jumps right, left, down, up | `jump`: `(1, 0)`, `(-1, 0)`, `(0, 1)`, `(0, -1)` |
+| 392 / 400 / 408 / 416, jumps right, left, down, up | `jump`: `(1, 0)`, `(-1, 0)`, `(0, 1)`, `(0, -1)`; Studio's ledges are open, closed by their passages on their far side only: jumped all the same (walking: ledges) |
 | 402 / 404, bridge crossed up and down, left and right | `floor` 1: a bridge's deck |
 | 426 to 430, heights 2 to 6 | `ramp` true, `floor` 1: where a walker climbs onto a deck |
 | every tag | `system_tag`: its name (`wet_sand`, `rapids_left`, `stairs_down`…), for a game's own rules |

@@ -268,6 +268,36 @@ func test_a_search_looks_at_150_cells_a_tick_and_stops_once_its_time_is_spent() 
 	assert_int(slow._closed.size()).is_equal(2)
 
 
+func test_a_path_jumps_a_ledge_open_on_its_near_side() -> void:
+	# Row 9 fenced but for a ledge at x 4, closed on its lower side.
+	var layer: TileMapLayer
+	for child in _world.maps.current.get_children():
+		if child is TileMapLayer:
+			layer = child
+	for x in range(0, 14):
+		layer.set_cell(Vector2i(x, 9), 0, T.OPEN_LEDGE if x == 4 else T.WALL)
+	var event := _event(Vector2i(4, 7), 2)
+	_world.events.walk_path(event, Vector2i(4, 10))
+	_tick(600)
+	assert_that(event.cell).is_equal(Vector2i(4, 10))
+	assert_int(event.step_count).is_equal(2)
+
+
+func test_a_path_goes_round_a_ledge_with_nowhere_to_land() -> void:
+	var layer: TileMapLayer
+	for child in _world.maps.current.get_children():
+		if child is TileMapLayer:
+			layer = child
+	layer.set_cell(Vector2i(4, 9), 0, T.OPEN_LEDGE)
+	layer.set_cell(Vector2i(4, 10), 0, T.WALL)
+	var event := _event(Vector2i(4, 8), 2)
+	_world.events.walk_path(event, Vector2i(4, 11))
+	_tick(600)
+	assert_that(event.cell).is_equal(Vector2i(4, 11))
+	# Round by its side, not over it.
+	assert_int(event.step_count).is_equal(5)
+
+
 func test_a_path_asked_during_a_step_starts_where_the_step_ends() -> void:
 	var event := _event(Vector2i(8, 2), 2)
 	_world.events.force_route(event, Moves.route([K.MOVE_RIGHT]))
