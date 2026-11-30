@@ -135,6 +135,7 @@ screen a command opens.
 | `call_party_menu(var = 43, party = $actors, mode = :map, extend_data = nil)` | `:map` (or none): `choose`, the index into variable `var`, -1 cancelled; `:select`: `team` of variable 6's count, `extend_data` the species excluded, Studio's `$game_temp.temp_team` the team, variable `var` -1; `:menu`: the menu mode; `:item`, `:hold`, `:battle`, `:absofusion`, `:separate`: not handled yet, logged once, variable `var` -1. Then two ticks' wait, as the reference. A party other than `$actors`: logged, the player's shown |
 | `$game_temp.temp_team` | `game_temp.temp_team`: the team chosen, each Pokémon as Studio's scripts see it; `.empty?` is `is_empty()` |
 | `<module>::Var::<name>`, `<module>::Sw::<name>` (`Party_Menu_Sel`, `Max_Pokemon_Select`…) | the number of Studio's named variable or switch (43, 6…) |
+| a leading `::` (`::PFM::Text`) | the same as without |
 
 The translator awaits `call_party_menu`: the script, and its list, wait
 for the screen to close. `extend_data` may name species by Studio's

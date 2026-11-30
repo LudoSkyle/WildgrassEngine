@@ -288,6 +288,7 @@ func test_the_party_s_words_are_written_as_studio_s_context_names_them() -> void
 		"call_party_menu(27, $actors, :select)": "await call_party_menu(27, actors, &\"select\")",
 		"call_party_menu\n@pokemon = $actors[gv[Mod::Var::Party_Menu_Sel]]": "await call_party_menu()\nmemory[\"pokemon\"] = actors.at(gv(43))",
 		"gs[::Mod::Sw::Gender] = true": "set_gs(1, true)",
+		"::PFM::Text.reset_variables": "text.reset_variables()",
 		"$game_temp.temp_team.empty?": "game_temp.temp_team.is_empty()",
 		"$actors[gv[43]].form = 4": "actors.at(gv(43)).form = 4",
 		"add_pokemon(:caterpie, 5)": "add_pokemon(&\"caterpie\", 5)",
