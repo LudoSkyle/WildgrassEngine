@@ -50,6 +50,9 @@ func _initialize() -> void:
 	var start := importer.write_start()
 	if not start.is_empty():
 		print("a new game starts as Studio's: %s" % start)
+	var colors := importer.write_text_colors()
+	if not colors.is_empty():
+		print("Studio's text colors: %s" % colors)
 	var translations := importer.write_translations()
 	if not translations.is_empty():
 		print("the words of messages and choices: %s; list its translations in Project Settings > Localization" % translations)

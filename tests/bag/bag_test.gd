@@ -49,6 +49,10 @@ func test_items_are_added_and_removed_all_or_nothing() -> void:
 	assert_bool(bag.has(&"potion")).is_false()
 	assert_bool(bag.has(&"bell")).is_true()
 	assert_array(_changes).is_equal(["potion 98", "potion 99", "bell 1", "potion 0"])
+	# Not consumed but stacking (Studio's): held as many times as given.
+	(_world.items.item(&"bell") as WgItem).stacks = true
+	assert_bool(bag.add(&"bell", 2)).is_true()
+	assert_int(bag.count(&"bell")).is_equal(3)
 
 
 func test_no_limit_when_max_count_is_zero() -> void:

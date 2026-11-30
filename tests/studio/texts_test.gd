@@ -111,5 +111,5 @@ func test_a_studio_text_and_studio_s_tokens_show_in_any_text() -> void:
 	assert_str(_world.texts.format("{text:abc:1}")).is_equal("{text:abc:1}")
 	_world.texts.set_value(&"pkname_0", "[wait]Pikachu")
 	_world.texts.set_value(&"trname", "Ludo")
-	assert_str(_world.texts.format("The wild [VAR PKNAME(0000)] used [VAR 1002]Pound on [VAR TRNAME]!", true)).is_equal("The wild [lb]wait]Pikachu used Pound on Ludo!")
+	assert_str(_world.texts.format("The wild [VAR PKNAME(0000)] used [VAR 1002]Pound[VAR 1900(0001)] on [VAR TRNAME]!", true)).is_equal("The wild [lb]wait]Pikachu used Pound on Ludo!")
 	assert_array(_world.logged).is_equal(["WARN bad Studio text reference {text:abc:1}"])

@@ -83,6 +83,8 @@ func read(id: StringName) -> WgItem:
 	item.position = int(data.get("position", 0))
 	item.price = int(data.get("price", 0))
 	item.consumed = bool(data.get("isLimited", true))
+	# Studio's only limit is the bag's: a key item given twice is held twice.
+	item.stacks = true
 	item.usable = bool(data.get("isMapUsable", false))
 	if data.has("icon"):
 		item.icon_path = _paths.resolve(&"graphics", ICONS + "%s.png" % data["icon"])
@@ -90,6 +92,8 @@ func read(id: StringName) -> WgItem:
 	for key: String in data:
 		if key not in FIELDS:
 			item.data[key.to_snake_case()] = data[key]
+	# Studio's number of the item: a script may name it by it.
+	item.data["number"] = number
 	return item
 
 

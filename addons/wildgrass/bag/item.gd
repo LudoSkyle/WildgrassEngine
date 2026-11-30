@@ -20,17 +20,28 @@ extends Resource
 		if icon == null and not icon_path.is_empty():
 			icon = _load_icon()
 		return icon
-## Used up when used; one that is not is kept once, never tossed, shown
-## without a count.
+## Used up when used; one that is not is kept once (unless it `stacks`),
+## never tossed, shown without a count.
 @export var consumed := true
+## Kept as many times as given, though not consumed (Studio's items: their
+## only limit is the bag's).
+@export var stacks := false
 ## Usable outside battle.
 @export var usable := false
 ## What its kind adds: hp to heal, a catch rate…
 @export var data: Dictionary = {}
-## Where its icon is, loaded the first time it shows.
-var icon_path := ""
+## Where its icon is, loaded the first time it shows: an imported item
+## names its picture, not loaded until shown.
+@export var icon_path := ""
 ## Called with the path of an icon that is missing.
 var on_missing_icon := Callable()
+
+
+## An item naming its icon's file saves the name, not the picture: saving
+## it never loads the icon.
+func _validate_property(property: Dictionary) -> void:
+	if property["name"] == "icon" and not icon_path.is_empty():
+		property["usage"] = int(property["usage"]) & ~PROPERTY_USAGE_STORAGE
 
 
 ## Its name for `count` of it: the plural when more than one, if it has one.

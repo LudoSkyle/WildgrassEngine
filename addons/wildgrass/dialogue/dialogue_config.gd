@@ -34,6 +34,9 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 ## The frames the player may pick in the options, each `{"style", "name"}`:
 ## the box's `style` (feature 4), and its name, a text.
 @export var frames: Array[Dictionary] = []
+## Text colors by number (`"#rrggbb"`): a game's numbered colors (a Studio
+## project's palette, its `\c[n]`).
+@export var colors: Array = []
 
 
 func _validate() -> PackedStringArray:
@@ -71,4 +74,8 @@ func _validate() -> PackedStringArray:
 			continue
 		kept.append(frame)
 	frames = kept
+	for index in colors.size():
+		if not (colors[index] is String and Color.html_is_valid(colors[index])):
+			problems.append("colors: %s is not a color; white in its place" % JSON.stringify(colors[index]))
+			colors[index] = "#ffffff"
 	return problems

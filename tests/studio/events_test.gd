@@ -118,15 +118,15 @@ func test_variables_take_their_operand_as_rpg_maker_says() -> void:
 func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> void:
 	var list := [
 		command(207, [1, 5]), command(355, ["Mod::Follow.smart_disable"]), command(655, ["more"]),
-		command(204, [0, "panorama", 0]), command(111, [12, "$bag.contain_item?(:potion)"]), command(111, [4, 1, 0]),
+		command(204, [0, "panorama", 0]), command(111, [12, "$bag.empty?"]), command(111, [4, 1, 0]),
 	]
 	var built := _events.build_commands(list)
 	assert_array(built.slice(0, 4).map(func(made: WgEventCommand) -> int: return (made as WgEventRaw).code)).is_equal([207, 355, 655, 204])
 	assert_array((built[3] as WgEventRaw).parameters).is_equal([0, "panorama", 0])
-	assert_array([(built[4] as WgEventIf).kind, (built[4] as WgEventIf).about, (built[5] as WgEventIf).about]).is_equal([WgEventIf.Kind.UNSUPPORTED, "script contain_item?", "actor condition"])
+	assert_array([(built[4] as WgEventIf).kind, (built[4] as WgEventIf).about, (built[5] as WgEventIf).about]).is_equal([WgEventIf.Kind.UNSUPPORTED, "script empty?", "actor condition"])
 	var counts := {}
 	counts.merge(_events.raw_counts)
-	assert_dict(counts).is_equal({"Show Animation": 1, "script smart_disable": 1, "Change Map Settings": 1, "condition: script contain_item?": 1, "condition: actor condition": 1})
+	assert_dict(counts).is_equal({"Show Animation": 1, "script smart_disable": 1, "Change Map Settings": 1, "condition: script empty?": 1, "condition: actor condition": 1})
 
 
 func test_a_transfer_goes_to_the_map_of_studio_s_number_or_by_variables() -> void:
@@ -253,14 +253,16 @@ func test_a_script_condition_is_written_as_a_gdscript_expression() -> void:
 		"(gv[1] == 1) == true": "(gv(1) == 1) == true",
 		"!(gs[1] || gs[2])": "not (gs(1) or gs(2))",
 		"get_self_switch(\"B\")": "get_self_switch(\"B\")",
+		"$bag.contain_item?(:coin_case)": "bag.contain_item(&\"coin_case\")",
+		"!$bag.has_item?(:hm03) && $bag.item_quantity(:intriguing_stone) >= 5": "not bag.has_item(&\"hm03\") and bag.item_quantity(&\"intriguing_stone\") >= 5",
 	}
 	for ruby: String in cases:
 		var made := _built(111, [12, ruby]) as WgEventIf
 		assert_int(made.kind).override_failure_message(ruby).is_equal(WgEventIf.Kind.SCRIPT)
 		assert_str(made.source).override_failure_message(ruby).is_equal(cases[ruby])
-	for ruby: String in ["$bag.contain_item?(:coin_case)", "gv[1] == 2 == true", "x ? 1 : 2"]:
+	for ruby: String in ["$bag.empty?", "gv[1] == 2 == true", "x ? 1 : 2"]:
 		assert_int((_built(111, [12, ruby]) as WgEventIf).kind).override_failure_message(ruby).is_equal(WgEventIf.Kind.UNSUPPORTED)
-	assert_int(_events.raw_counts.get("condition: script contain_item?", 0)).is_equal(1)
+	assert_int(_events.raw_counts.get("condition: script empty?", 0)).is_equal(1)
 
 
 func test_the_party_s_words_are_written_as_studio_s_context_names_them() -> void:

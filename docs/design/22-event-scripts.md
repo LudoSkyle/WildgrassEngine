@@ -231,6 +231,7 @@ per particle, its picture in `graphics/particles/emotions.png`, its sound in
 | `Wildgrass.particles.show(walker, particle, options)` | shows `particle` (a `WgParticle`, or its id: `res://particles/<id>.tres`) on the cell `walker` stands or steps into, its first tick at once, then at RPG Maker's 60 ticks a second once every walker has moved: `enter`, then `stay`; once its character leaves the cell, `leave`; a state over that does not loop ends it. Options: `offset_y`, `offset_x` (added to its actions' own), `state` (the one it starts in). None on a character showing nothing. Drawn among the walkers, sorted with them; gone with its map; not saved |
 | a script's `show_particle(number, particle, options)` | the same on character `number` (as `character()` names it) |
 | a script's `wait_after(seconds)` | the list waits so long once the script ends (the reference's interpreter wait) |
+| a script's `say_after(text, options)` | `text` said once the script ends, the list waiting until it is read, the script going on meanwhile, as the reference's interpreter shows a script's messages; `options` as the dialogue's (`values`, `speaker`) (step 7) |
 | `Wildgrass.events.wait_moves(walker, ticks)` | the route or the moves of its own of `walker` wait so many ticks; in a route's step, the step takes its tick |
 
 **Studio's**, in the Studio layer:
@@ -253,6 +254,83 @@ character, as Ruby does.
 at his welcome (a route's step) and at the end of his tour (a script, on
 event 20), each shown over his cell as long as Studio's, the list waiting
 its 34 ticks; every door still.
+
+## Items found and given (step 7)
+
+The sample's balls on the ground and its gifts are scripts:
+`pick_item(:stardust)` (12 events), `give_item(:intriguing_stone)`,
+`give_item(:poke_ball, 10)`, `give_item(:hm03)` (35), and the bag asked
+or changed silently: `$bag.add_item`, `contain_item?`, `remove_item`,
+`has_item?`, `item_quantity` (39). Untranslated, none of them runs: the
+player cannot pick an item up, the tower's helpers give nothing.
+
+**The reference** (its interpreter's `add_item`): the bag too full for
+`count` more (`max_bag_item_count`), it says Studio's text 41, 7 ("Too
+bad! There is no more room for…") and gives nothing; else it plays the
+item's jingle (a TM's, a key item's, a berry's, an item's), says its text
+41, `text_id` ("Lyra found Stardust!"), puts the items in the bag and,
+unless `no_delete`, deletes the event for good; then the list waits 2
+ticks. The item's name (its plural past one) stands in `\c[color]` (11),
+then `\c[10]`; a TM's or HM's text is 3 (given) or 6 (found), with its
+move's name in the same color. Its system header (`:[windowskin=m_18]:`)
+shows no speaker.
+
+| Studio | Words |
+|---|---|
+| `pick_item(id, count = 1, no_delete = false)` | `add_item(id, no_delete, {text_id 4, count})` |
+| `give_item(id, count = 1)` | `add_item(id, true, {text_id 1 for a key item, else 0, count})` |
+| `add_item(id, no_delete = false, text_id: 4, no_space_text_id: 7, color: 11, count: 1)` | the reference's, above; `id` a symbol or Studio's number of the item |
+| `$bag.add_item(id, n = 1)`, `remove_item(id, n = 999)` | `bag.add_item()`, `bag.remove_item()` (as many as there are, if fewer): the bag changed, nothing said, no jingle |
+| `$bag.contain_item?(id)`, `has_item?(id)`, `item_quantity(id)` | `bag.contain_item()`, `bag.has_item()`, `bag.item_quantity()` |
+
+**The message** is said once the script ends (`say_after`), as the
+reference's interpreter shows it: by then the item is in the bag and the
+ball gone. It is Studio's line read as the reference reads it, in the
+language shown: `[VAR TRNAME(0000)]` the player's name, `[VAR ITEM2(000n)]`
+the item's, `[VAR MOVE(0002)]` the move's, `[VAR 1402(0001)]` the count
+and a space (the reference's own replacement: "Lyra trouve 1 Poussière
+Étoile !"); every other `[VAR …]` out, as the reference cleans them. It is
+said with no speaker, as the engine's `[give]` narrates. The jingle is the
+engine's: the bag's `given` signal, which Studio's sounds config already
+feeds (`receiveItem`, `receiveKeyItem`). A berry's (`receiveBerry`) and a
+TM's (the reference's own file, not in Studio's config) are later: they
+play an item's.
+
+**What the game needs from the project**, read at import, never at play
+time (the sample has no Studio file):
+
+- **Its items**: the data importer (`import_data.gd`) writes each of
+  Studio's items as the engine's (`res://items/<id>.tres`), its name,
+  plural and description as keys (`item.<id>.name`…) whose words go in the
+  data translations, its icon copied to `graphics/icons/`; Studio's number
+  of each kept (`data.number`), for a script naming an item by it.
+- **How many of an item**: the engine keeps one of an item not consumed
+  (a bike, a key); Studio's only limit is the bag's (99), and the sample
+  hands out eleven intriguing stones, not consumed, then counts them for a
+  quest. Items gain `stacks`: one not consumed is kept once unless it
+  stacks; every Studio item stacks.
+- **The lines of text file 41** those words say (0, 1, 3, 4, 6, 7), as the
+  messages' keys (`dialogs.100041.<n>`); `[VAR 1402(0001)]` kept as
+  `{count_1}`, the only code the reference fills there, the others as every
+  message's.
+
+**Studio's colors at play time**: the item's name stands in color 11 of
+Studio's palette (`graphics/windowskins/_colors.png`), which only the
+importer reads today. The dialogue config gains `colors` (hex, by number:
+a game's numbered text colors), the maps importer writes Studio's palette
+there; without one, the name shows in the text's color.
+
+**Better than the reference**: none needed so far. Its message, its
+deletion, its wait stay as they are. In passing, the importer read a
+Studio code of digits with an argument (`[VAR 1900(0001)]`, a Korean
+particle) as a placeholder, shown as written (`{1900_1}`, 25 lines of the
+sample): such a code now shows nothing, as without an argument.
+
+**Checked** on the sample: every `pick_item` ball of the maps taken, the
+item counted in the bag, the event gone and still gone after a save and a
+load, its message in French with the name in color; a gift (`give_item`)
+twice in a row; the bag full (a config of 1) saying Studio's text 7 and
+the ball staying.
 
 ## The Studio importer
 
@@ -313,6 +391,8 @@ function. The Studio importer writes scripts in their place.
    the view scrolled by pixels, the followers' line; their Studio words.
 5. Sheets animated, characters led, paths found; their Studio words.
 6. Emotions over characters: Studio's particles (`Particles.dat`).
+7. Items found and given: Studio's `pick_item`, `give_item`, `add_item`
+   and its bag's words; numbered text colors.
 
 ## Tests
 

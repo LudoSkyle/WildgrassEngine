@@ -170,6 +170,8 @@ func _init() -> void:
 	walkers.encounters = encounters
 	events = _service(&"events", _Events, [paths, log, hooks, maps, story, walkers, clock])
 	events.bag = bag
+	events.items = items
+	events.moves = moves
 	events.dialogue = dialogue
 	events.texts = texts
 	events.party = party

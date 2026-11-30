@@ -16,10 +16,14 @@ Wildgrass.items.ids()                           # every item id known, none read
 
 `WgItem` (`Resource`): `id`, `kind` (items that work alike share one),
 `name`, `description`, `plural`, `pocket`, `position` (its
-place when a pocket is sorted), `price`, `icon` (`Texture2D`), `consumed`
-(used up when used; one that is not is kept once, never tossed, shown
-without a count: key items, TMs), `usable` (outside battle), `data` (what a
-kind adds). `name_for(count)`: its plural when more than one, if it has one.
+place when a pocket is sorted), `price`, `icon` (`Texture2D`), or
+`icon_path` (its file, loaded the first time it shows; an item naming it
+saves the name, never the picture), `consumed` (used up when used; one that
+is not is kept once, never tossed, shown without a count: key items, TMs),
+`stacks` (one not consumed kept as many times as given, shown with its
+count: Studio's items, whose only limit is the bag's), `usable` (outside
+battle), `data` (what a kind adds). `name_for(count)`: its plural when more
+than one, if it has one.
 
 - A game registers its own (`Wildgrass.items.register(item)`), else
   `res://items/<id>.tres` (paths, `items`), else a source
@@ -32,8 +36,11 @@ kind adds). `name_for(count)`: its plural when more than one, if it has one.
   `Item` → none); name, description and plural are
   placeholders of Studio texts `100012`, `100013`, `9001`; `socket` gives the
   pocket; `isLimited` is consumed, `isMapUsable` usable; the icon is
-  `graphics/icons/<icon>.png`; the fields of its kind go to `data`. A game's
-  item wins.
+  `graphics/icons/<icon>.png`; the fields of its kind go to `data`, Studio's
+  number of the item as `data.number`; every Studio item stacks. A game's
+  item wins. The data importer writes them as the game's own
+  (`res://items/<id>.tres`, their texts keys, their icons copied): a game
+  imported from Studio reads no Studio file (feature 22, step 7).
 - An unknown item is logged; an icon missing is reported once.
 
 ## Pockets
@@ -59,7 +66,7 @@ kind adds). `name_for(count)`: its plural when more than one, if it has one.
   pockets, in Studio's order with Studio's names, from the Studio layer.
 - An item names its pocket by id. An item of a pocket the config does not
   have is in the bag, in no pocket shown (Studio's letters).
-- `consumed` decides counts and tossing; `reveal` is the pocket's: giving one
+- `consumed` (and `stacks`) decide counts, `consumed` tossing; `reveal` is the pocket's: giving one
   of its items shows it on the `item_reveal` screen.
 - `max_count` 0: no limit.
 

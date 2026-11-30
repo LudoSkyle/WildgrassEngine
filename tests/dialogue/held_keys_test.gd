@@ -77,15 +77,19 @@ func test_a_screen_keeps_a_key_from_repeating_the_bag_its_pockets() -> void:
 
 
 func test_the_config_says_which_keys_repeat_and_refuses_what_it_cannot_use() -> void:
-	_world.sandbox.write_json("config/dialogue.json", {"repeating": ["up", "jump"], "repeat_delay": -1, "repeat_interval": 0})
+	_world.sandbox.write_json("config/dialogue.json", {"repeating": ["up", "jump"], "repeat_delay": -1, "repeat_interval": 0, "colors": ["#ff0000", "red-ish", 3]})
 	var config := _world.dialogue.config()
 	assert_array(config.repeating).is_equal(["up"])
+	# Numbered colors: one that is not a color, white.
+	assert_array(config.colors).is_equal(["#ff0000", "#ffffff", "#ffffff"])
 	assert_float(config.repeat_delay).is_equal(0.35)
 	assert_float(config.repeat_interval).is_equal(0.11)
 	assert_array(_world.logged).is_equal([
 		"WARN dialogue.json: repeating: unknown key 'jump'",
 		"WARN dialogue.json: repeat_delay cannot be negative, got -1.0; using 0.35",
 		"WARN dialogue.json: repeat_interval must be positive, got 0.0; using 0.11",
+		"WARN dialogue.json: colors: \"red-ish\" is not a color; white in its place",
+		"WARN dialogue.json: colors: 3.0 is not a color; white in its place",
 	])
 	var menu := _menu()
 	_hold("ui_down")

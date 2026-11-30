@@ -120,6 +120,24 @@ func test_a_script_runs_its_lines_with_the_engine_s_words() -> void:
 	assert_bool(_world.story.has(_world.story.local(event, &"B"))).is_true()
 
 
+func test_a_message_asked_for_after_a_script_is_said_once_it_ends_the_list_waiting() -> void:
+	_autorun([
+		_script("say_after(\"Hi, {who}!\", {\"values\": {\"who\": \"Ann\"}, \"speaker\": \"\"})\nset_flag(&\"switch_3\")"),
+		Events.switch_on(4),
+	] as Array[WgEventCommand])
+	await _run(3)
+	# The script went on; the message after it, the list waiting.
+	_world.dialogue.box.set_process(false)
+	_world.dialogue.box.advance(10.0)
+	assert_array([_world.story.has(&"switch_3"), _world.dialogue.box.shown_text(), _world.story.has(&"switch_4")]).is_equal([true, "Hi, Ann!", false])
+	var read := InputEventAction.new()
+	read.action = "ui_accept"
+	read.pressed = true
+	_world.screens.handle_input(read)
+	await _run(3)
+	assert_bool(_world.story.has(&"switch_4")).is_true()
+
+
 func test_the_list_waits_for_its_script_and_its_scripts_share_their_memory() -> void:
 	_autorun([
 		_script("memory.counted = 3\nawait wait(0.3)\nset_flag(&\"switch_3\")"),

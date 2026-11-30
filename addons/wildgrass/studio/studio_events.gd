@@ -81,6 +81,8 @@ var _ext_text := RegEx.create_from_string("ext_text\\((\\d+), *(\\d+)\\)")
 ## Studio's scripts setting the player's look: `set_appearance_set('base')`.
 static var _appearance_set := RegEx.create_from_string("set_appearance_set\\(\\s*['\"]([^'\"]+)['\"]")
 var _text_reference := RegEx.create_from_string("\"([0-9]+),( |)([0-9]+)")
+## A script saying Studio's item messages.
+var _item_words := RegEx.create_from_string("(^|[^.\\w])(pick_item|give_item|add_item)\\(")
 ## Each Studio map's id (its RPG Maker number) and its dbSymbol, the engine's
 ## map id: where a transfer goes.
 var map_symbols: Dictionary[int, StringName] = {}
@@ -686,8 +688,10 @@ func translated(ruby: String, condition: bool) -> String:
 
 ## Gives each `ext_text(file, line)` of `script`, and each of its texts
 ## naming a line of Studio's files (`"19, 168 …"`), its key in the messages'
-## words.
+## words; the item messages to a script giving items.
 func _keep_texts_of(script: String) -> void:
+	if _item_words.search(script) != null:
+		messages.item_keys()
 	for found in _ext_text.search_all(script):
 		messages.text_key(found.get_string(1).to_int(), found.get_string(2).to_int())
 	for found in _text_reference.search_all(script):

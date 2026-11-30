@@ -23,6 +23,8 @@ var waiting := false
 ## What it waits for once its script ends (`hold()`): callables answering
 ## true while it waits.
 var holds: Array[Callable] = []
+## Messages a script asked to be said once it ends: each [text, options].
+var said_after: Array[Array] = []
 ## The list of a common event it called, running first.
 var child: RefCounted
 var depth := 0
@@ -77,6 +79,7 @@ func setup(commands: Array[WgEventCommand], by: WgEvent) -> void:
 	if _map_id.is_empty():
 		_map_id = maps.get(&"current_id")
 	wait_left = 0.0
+	said_after.clear()
 	waiting = false
 	holds.clear()
 	child = null
@@ -251,6 +254,17 @@ func run_script(source: String) -> void:
 		return
 	var mine := _start_wait()
 	await made.call(&"run")
+	# What it asked to be said once it ends, as the reference's interpreter
+	# shows a script's messages after it.
+	while not said_after.is_empty():
+		var said: Array = said_after.pop_front()
+		var dialogue: Object = events.get(&"dialogue")
+		if dialogue == null:
+			unsupported("messages (no dialogue)")
+			break
+		var options: Dictionary = events.call(&"message_options")
+		options.merge(said[1], true)
+		await dialogue.call(&"say", said[0], options)
 	_end_wait(mine)
 
 
