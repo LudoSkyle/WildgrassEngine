@@ -100,6 +100,28 @@ func test_counts_are_among_a_pokedex_s_species() -> void:
 	assert_int(_world.pokedex.seen_count(&"national")).is_equal(3)
 
 
+func test_counting_and_ordering_read_no_species_with_the_folder_s_index() -> void:
+	# Species of a source, read only when asked for: the national count and
+	# its order come from the index, none read.
+	var read: Array[StringName] = []
+	_world.species.add_source(func(id: StringName) -> WgSpecies:
+		read.append(id)
+		var made := WgSpecies.new()
+		made.number = {&"zubat": 41, &"abra": 63}.get(id, 0)
+		made.forms.append(WgSpeciesForm.new())
+		return made if id in [&"zubat", &"abra"] else null, func() -> Array: return [&"zubat", &"abra"])
+	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "pokemon")
+	_world.sandbox.set_setting("wildgrass/paths/pokemon", _world.sandbox.root + "pokemon/")
+	_world.sandbox.write_json("pokemon/index.json", {"zubat": 41, "abra": 63})
+	_world.pokedex.see(&"abra")
+	_world.pokedex.see(&"mew")
+	read.clear()
+	assert_int(_world.pokedex.seen_count(&"national")).is_equal(2)
+	var numbers := _world.pokedex.entries(&"national").map(func(entry: Dictionary) -> String: return "%d %s" % [entry["number"], entry["species"]])
+	assert_array(numbers).is_equal(["1 bulbasaur", "2 ivysaur", "19 rattata", "25 pikachu", "41 zubat", "63 abra", "151 mew"])
+	assert_array(read).is_empty()
+
+
 func test_the_player_s_pokedexes_start_from_the_config_and_grow() -> void:
 	_world.sandbox.write_json("config/pokedex.json", {"dexes": ["kanto"]})
 	_world.pokedex.register(_dex(&"kanto", [&"bulbasaur"]))

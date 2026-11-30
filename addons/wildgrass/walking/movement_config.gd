@@ -18,6 +18,11 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 @export var jump_pace := 5.0
 ## Height of a jump's arc, in game pixels.
 @export var jump_height := 8.0
+## How fast a walker's drawings go as its pace goes: [pace, drawings a
+## second] pairs, by pace, read between them (beyond the ends, the nearest
+## end's). Empty: each sprite's own speed at the walk pace, sped up with the
+## pace (twice the pace, twice as fast).
+@export var cadence: Array = []
 ## How long a direction must be held, from a standstill, before walking.
 @export var hold_seconds := 0.12
 ## Characters do not move by themselves while a screen is open, a warp runs,
@@ -30,6 +35,20 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 ## Input map action of each direction, of running and of interacting. Unset
 ## keys keep theirs.
 @export var actions: Dictionary[String, String] = DEFAULT_ACTIONS.duplicate()
+
+
+## Drawings a second at `pace` as `cadence` says; 0 with no cadence.
+func drawings_at(pace: float) -> float:
+	if cadence.is_empty():
+		return 0.0
+	if pace <= cadence[0][0]:
+		return cadence[0][1]
+	for index in range(1, cadence.size()):
+		if pace <= cadence[index][0]:
+			var low: Array = cadence[index - 1]
+			var high: Array = cadence[index]
+			return lerpf(low[1], high[1], (pace - low[0]) / (high[0] - low[0]))
+	return cadence.back()[1]
 
 
 func _validate() -> PackedStringArray:
@@ -48,6 +67,14 @@ func _validate() -> PackedStringArray:
 	if hold_seconds < 0.0:
 		problems.append("hold_seconds cannot be negative, got %s; using 0.12" % hold_seconds)
 		hold_seconds = 0.12
+	var kept: Array = []
+	for pair: Variant in cadence:
+		if pair is Array and (pair as Array).size() == 2 and float(pair[0]) > 0.0 and float(pair[1]) > 0.0:
+			kept.append([float(pair[0]), float(pair[1])])
+		else:
+			problems.append("cadence: %s is no [pace, drawings a second] pair, both positive" % [pair])
+	kept.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	cadence = kept
 	for key: String in actions.keys():
 		if not DEFAULT_ACTIONS.has(key):
 			problems.append("actions: unknown key '%s'" % key)

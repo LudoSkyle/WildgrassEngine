@@ -49,6 +49,9 @@ var encounters: RefCounted
 ## Walker -> the [cell, level] pairs it holds: where it stands, and where its
 ## step goes.
 var _held: Dictionary[WgWalker, Array] = {}
+## (x, y, level) -> the walkers holding that cell: `at()` asked for each cell
+## looked at. Untyped: a freed walker stays until its cell is settled again.
+var _by_cell: Dictionary = {}
 var _missing_actions: Array[String] = []
 ## Walker -> [what it interacts with (weakly), the interaction's number].
 var _busy: Dictionary[WgWalker, Array] = {}
@@ -106,12 +109,9 @@ func _init(logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks
 ## The walker standing or stepping into `cell` on `level`, or null. Walkers
 ## going `through` are never found.
 func at(cell: Vector2i, level := 0) -> WgWalker:
-	for walker: WgWalker in _held:
-		if walker.through:
-			continue
-		for held: Array in _held[walker]:
-			if held[0] == cell and held[1] == level:
-				return walker
+	for walker: Variant in _by_cell.get(Vector3i(cell.x, cell.y, level), []):
+		if is_instance_valid(walker) and not (walker as WgWalker).through:
+			return walker
 	return null
 
 
@@ -129,19 +129,33 @@ func hold(walker: WgWalker, cell: Vector2i, level: int) -> void:
 	if not _held.has(walker):
 		_held[walker] = []
 	_held[walker].append([cell, level])
+	_by_cell.get_or_add(Vector3i(cell.x, cell.y, level), []).append(walker)
 
 
 ## `walker` holds only `cell` on `level`.
 func settle(walker: WgWalker, cell: Vector2i, level: int) -> void:
-	_held[walker] = [[cell, level]]
+	_unindex(walker)
+	_held[walker] = []
+	hold(walker, cell, level)
 
 
 ## `walker` holds nothing any more; a walk it was on ends.
 func forget(walker: WgWalker) -> void:
+	_unindex(walker)
 	_held.erase(walker)
 	_still.erase(walker)
 	_drivers.erase(walker)
 	_end_walk(walker, false)
+
+
+## `walker` out of the cells' index.
+func _unindex(walker: WgWalker) -> void:
+	for held: Array in _held.get(walker, []):
+		var key := Vector3i(held[0].x, held[0].y, held[1])
+		var there: Array = _by_cell.get(key, [])
+		there.erase(walker)
+		if there.is_empty():
+			_by_cell.erase(key)
 
 
 ## The door standing in `cell` of the current map, or null.

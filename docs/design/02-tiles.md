@@ -99,6 +99,25 @@ it runs the filter hook `can_step(allowed, cell, direction, level, walker)`:
 characters, objects, surfing, bikes add their rules there. `can_step` takes
 an optional `walker`, handed to the hook.
 
+## What it remembers
+
+A step asks a cell several times (its floor, what blocks it, its edges on
+two levels, its ramp), a path search thousands of cells: read from a
+map's layers each time (a Studio map has 21 to 55), a step check took a
+millisecond and a guide's first path search froze the game more than half
+a second. The tiles service remembers:
+
+- each map's layers, top first, and the ones whose tiles block on each
+  level (found as the map is built, while the screen is covered);
+- what blocks a cell, its edges, its data, cell by cell.
+
+It forgets a map's as the map leaves, a layer added or gone; the cells'
+when the maps shown change, and when Godot says a layer or a tile set
+changed (at the next frame). A game changing a cell, a tile's data, a
+layer's order in code calls `Wildgrass.tiles.forget_layers()` to have it
+seen in the same frame. The walkers find who stands in a cell from an
+index of the cells they hold, and the hooks sort their handlers once.
+
 ## Imported maps
 
 The Studio map importer (feature 10 ter, `10c-studio-maps.md`) makes these

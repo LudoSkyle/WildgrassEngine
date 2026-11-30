@@ -138,7 +138,9 @@ static func number_text(row: Dictionary) -> String:
 ## A row of the list; the engine's is a button, marked once seen or caught.
 func _make_row(row: Dictionary) -> Control:
 	var card := Button.new()
-	var found := species.find(row["species"])
+	# A species read only for a row shown with its name: reading every one
+	# took over a second as the screen opened.
+	var found := species.find(row["species"]) if row["seen"] else null
 	var values := {"number": number_text(row), "name": texts.label(found.name) if found != null else ""}
 	card.text = ("● " if row["caught"] else ("○ " if row["seen"] else "   ")) + texts.label(row_text if row["seen"] else unknown_row_text, values)
 	card.alignment = HORIZONTAL_ALIGNMENT_LEFT

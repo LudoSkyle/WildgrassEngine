@@ -13,6 +13,8 @@ var log: _Log
 var _paths: _Paths
 var _catalog: _Catalog
 var _warned: Dictionary[String, bool] = {}
+## The species folder's index: id -> national number; {"": 0} when none.
+var _index: Dictionary = {}
 
 
 func _init(paths: _Paths, logger: _Log) -> void:
@@ -32,13 +34,43 @@ func add_source(read: Callable, ids := Callable()) -> void:
 	_catalog.add_source(read, ids)
 
 
+## The national number of species `id`, none read when the species
+## folder has its index (`index.json`: id -> number, the importer writes
+## it); else read. 0 if unknown.
+func number_of(id: StringName) -> int:
+	if _index.is_empty():
+		var path := _paths.resolve(&"pokemon", "index.json")
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if not path.is_empty() and FileAccess.file_exists(path) else null
+		_index = parsed if parsed is Dictionary else {"": 0}
+	if _index.has(str(id)) and not _catalog.is_registered(id):
+		return int(_index[str(id)])
+	var species := _catalog.find(id, false) as WgSpecies
+	return species.number if species != null else 0
+
+
+## Writes the index of the species of `folder` (id -> national number), each
+## read once: an importer calls it after writing them.
+static func write_index(folder: String) -> bool:
+	var numbers := {}
+	for file in DirAccess.get_files_at(folder):
+		if file.ends_with(".tres"):
+			var species := load(folder.path_join(file)) as WgSpecies
+			if species != null:
+				numbers[file.get_basename()] = species.number
+	var written := FileAccess.open(folder.path_join("index.json"), FileAccess.WRITE)
+	if written == null:
+		return false
+	written.store_string(JSON.stringify(numbers, "\t", true) + "\n")
+	return true
+
+
 ## The species of that id; null, logged once, if unknown.
 func find(id: StringName) -> WgSpecies:
 	return _prepared(_catalog.find(id) as WgSpecies)
 
 
 func has(id: StringName) -> bool:
-	return _catalog.find(id, false) != null
+	return _catalog.knows(id)
 
 
 ## Form `form_number` of species `id`: its form 0 if it has no such form,

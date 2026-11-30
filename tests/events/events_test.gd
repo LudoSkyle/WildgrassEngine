@@ -362,6 +362,16 @@ func test_a_game_started_or_loaded_keeps_no_list_nor_route_of_the_one_before() -
 	assert_dict(_world.events.lists_state()).is_empty()
 
 
+func test_an_event_moving_by_itself_goes_on_after_a_game_is_loaded() -> void:
+	var wandering := page()
+	wandering.move_type = WgEventPage.MoveType.RANDOM
+	var event := _event(Vector2i(5, 4), [wandering])
+	# A game loaded: its map built, then its lists part stops every list.
+	_world.events.stop_all()
+	assert_bool(_world.walkers.is_scripted(event)).is_true()
+	assert_object(_world.events._movers.get(event)).is_not_null()
+
+
 func test_a_list_goes_on_after_a_warp_frees_its_map() -> void:
 	var wait := WgEventWait.new()
 	wait.seconds = 0.2

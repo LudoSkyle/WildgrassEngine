@@ -12,6 +12,7 @@ const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
+const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 
 ## The texts of each kind, by the field that holds them.
 const TEXT_FIELDS: Dictionary[StringName, Array] = {
@@ -67,7 +68,10 @@ func _init(data: String) -> void:
 
 ## Writes every species, its pictures and cries copied; returns how many.
 func write_species() -> int:
-	return _write(&"pokemon", &"species", _reader.species_ids(), _species_with_files)
+	var written := _write(&"pokemon", &"species", _reader.species_ids(), _species_with_files)
+	if not _SpeciesData.write_index(_paths.root(&"pokemon")):
+		problems.append("%sindex.json: cannot be written" % _paths.root(&"pokemon"))
+	return written
 
 
 ## Writes every type; returns how many.

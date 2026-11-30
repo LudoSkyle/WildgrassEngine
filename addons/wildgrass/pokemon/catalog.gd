@@ -18,6 +18,8 @@ var _found: Dictionary[StringName, Resource] = {}
 var _unknown: Dictionary[StringName, bool] = {}
 ## Each {"read", "ids"}.
 var _sources: Array[Dictionary] = []
+## The ids the sources list, read once.
+var _known_ids: Dictionary[StringName, bool] = {}
 
 
 func _init(paths: _Paths, logger: _Log, kind: StringName, script: GDScript, channel: StringName, what: String) -> void:
@@ -38,6 +40,30 @@ func register(resource: Resource, id: StringName) -> void:
 
 func add_source(read: Callable, ids: Callable) -> void:
 	_sources.append({"read": read, "ids": ids})
+	_known_ids = {}
+
+
+## True if `id` was registered (or found already): what the folder says may
+## not be it.
+func is_registered(id: StringName) -> bool:
+	return _found.has(id)
+
+
+## True if `id` is known, none read: found already, a file of the folder,
+## or listed by a source. Telling it by reading it would load every species
+## a Pokédex lists (a save's card counts them).
+func knows(id: StringName) -> bool:
+	if _found.has(id):
+		return true
+	var path := _paths.resolve(_kind, "%s.tres" % id)
+	if not path.is_empty() and ResourceLoader.exists(path):
+		return true
+	if _known_ids.is_empty():
+		for source: Dictionary in _sources:
+			var listed: Variant = (source["ids"] as Callable).call() if (source["ids"] as Callable).is_valid() else []
+			for listed_id: Variant in listed:
+				_known_ids[StringName(str(listed_id))] = true
+	return _known_ids.has(id)
 
 
 ## The resource of that id; null if unknown, logged once when `report`.

@@ -168,7 +168,11 @@ rest starts on a foot, the other one than the last time: started on the
 standing drawing, a character standing between steps (an event moving by
 itself) seemed to slide, frozen, at each step's start, as the reference's.
 One started while another step's plays (turning while walking, walking to
-running) goes on with the same drawing.
+running) goes on with the same drawing. The movement config's `cadence`
+([pace, drawings a second] pairs) sets how fast the drawings go at each
+pace, as a game draws its characters: Studio's grow slower than the pace
+(at speed 3, walking, 6.7 a second; at speed 4, running, 8.6), where
+twice the pace twice as fast made a runner's legs flail.
 
 ## Camera
 
