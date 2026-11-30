@@ -1,6 +1,6 @@
 ## The engine's debug tools, on the `engine` page: what works in every game.
-## Settings forced here (hour, weather, speed, walls, encounters) last until
-## changed or the game quits, and are never saved.
+## Settings forced here (hour, weather, the player's speed, walls,
+## encounters) last until changed or the game quits, and are never saved.
 extends RefCounted
 
 const _Debug := preload("res://addons/wildgrass/debug/debug.gd")
@@ -13,6 +13,9 @@ const WALLS_PRIORITY := 1000
 
 ## Walking through tiles and characters, for the traveller.
 var through_walls := false
+## How many times faster the traveller walks and runs; the rest of the
+## game at its own speed.
+var speed := 1.0
 
 var _debug: _Debug
 var _s := {}
@@ -27,6 +30,7 @@ func _init(debug: _Debug, services: Dictionary) -> void:
 	var hooks: Object = _s.get("hooks")
 	if hooks != null:
 		hooks.add(&"can_step", &"wildgrass_debug_walls", _walk_through, WALLS_PRIORITY)
+		hooks.add(&"step_pace", &"wildgrass_debug_speed", _faster, WALLS_PRIORITY)
 	_tool(&"fill_bag", "wg.debug.fill_bag", fill_bag)
 	debug.add_page(&"quests", "wg.debug.quests", {"page": PAGE, "lines": quest_lines, "shown": _has_quests})
 	_tool(&"hour", hour_label, next_hour)
@@ -245,7 +249,7 @@ func empty_pokedex() -> bool:
 
 
 func speed_label() -> String:
-	return _label("wg.debug.speed", {"speed": _number(_s["clock"].speed)})
+	return _label("wg.debug.speed", {"speed": _number(speed)})
 
 
 ## The next speed of the config's after the one on.
@@ -253,10 +257,16 @@ func next_speed() -> bool:
 	var speeds: Array = _debug.config().speeds
 	var at := -1
 	for index in speeds.size():
-		if is_equal_approx(float(speeds[index]), _s["clock"].speed):
+		if is_equal_approx(float(speeds[index]), speed):
 			at = index
-	_s["clock"].speed = float(speeds[(at + 1) % speeds.size()])
+	speed = float(speeds[(at + 1) % speeds.size()])
 	return true
+
+
+## The `step_pace` hook, after the game's own: the traveller's steps
+## `speed` times faster; its followers keep up with it.
+func _faster(pace: float, walker: Node, _direction: Vector2i, _running: bool) -> float:
+	return pace * speed if walker != null and walker == _s["maps"].traveller else pace
 
 
 ## A line per map of the maps folder, warping to its first spawn point.

@@ -3,13 +3,17 @@
 class_name WgDebugConfig
 extends WgConfig
 
+## The fastest the Speed tool makes the player: faster, a step crosses most
+## of a cell in a frame.
+const MAX_SPEED := 4.0
+
 ## `"auto"`: in debug builds only; `"true"`, `"false"` (JSON's true and
 ## false too).
 @export var enabled := "auto"
 ## The hours the Hour tool forces, in turn: `[moment, hour]`.
 @export var hours: Array = [["dawn", 6.5], ["day", 12.0], ["dusk", 19.0], ["night", 23.0]]
-## The game speeds the Speed tool cycles.
-@export var speeds: Array = [1.0, 2.0, 4.0, 8.0]
+## The player's speeds the Speed tool cycles, up to `MAX_SPEED`.
+@export var speeds: Array = [1.0, 2.0, 4.0]
 
 
 ## JSON's true and false read as "true" and "false".
@@ -36,9 +40,9 @@ func _validate() -> PackedStringArray:
 	hours = kept_hours
 	var kept_speeds := []
 	for speed: Variant in speeds:
-		if (speed is float or speed is int) and float(speed) > 0.0:
+		if (speed is float or speed is int) and float(speed) > 0.0 and float(speed) <= MAX_SPEED:
 			kept_speeds.append(float(speed))
 		else:
-			problems.append("speeds must be positive, got %s; left out" % JSON.stringify(speed))
+			problems.append("speeds go from above 0 to %s, got %s; left out" % [MAX_SPEED, JSON.stringify(speed)])
 	speeds = kept_speeds if not kept_speeds.is_empty() else [1.0]
 	return problems

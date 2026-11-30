@@ -185,12 +185,12 @@ func test_the_entry_shows_as_enabled_says_auto_meaning_a_debug_build() -> void:
 
 
 func test_a_wrong_config_is_corrected() -> void:
-	_world.sandbox.write_json("config/debug.json", {"enabled": "sometimes", "hours": [["dawn", 6], ["late", 25], "noon"], "speeds": [2, 0, -1]})
+	_world.sandbox.write_json("config/debug.json", {"enabled": "sometimes", "hours": [["dawn", 6], ["late", 25], "noon"], "speeds": [2, 0, -1, 4, 8]})
 	var config := _world.debug.config()
 	assert_str(config.enabled).is_equal("auto")
 	assert_array(config.hours).is_equal([["dawn", 6.0]])
-	assert_array(config.speeds).is_equal([2.0])
-	assert_int(_world.logged.filter(func(line: String) -> bool: return line.contains("debug.json")).size()).is_equal(5)
+	assert_array(config.speeds).is_equal([2.0, 4.0])
+	assert_int(_world.logged.filter(func(line: String) -> bool: return line.contains("debug.json")).size()).is_equal(6)
 
 
 func test_the_first_page_is_titled_debug_and_a_tool_s_lines_stay_its_own() -> void:
