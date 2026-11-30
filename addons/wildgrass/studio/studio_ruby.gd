@@ -47,6 +47,15 @@ const BAG_METHODS: Array[String] = ["add_item", "remove_item", "contain_item", "
 ## `$actors`'s and `$pokemon_party`'s, called.
 const ACTORS_METHODS: Array[String] = ["empty", "size"]
 const PARTY_METHODS: Array[String] = ["heal_party", "pokemon_alive", "size", "empty", "full"]
+## Studio's named variables and switches (`<module>::Var::Party_Menu_Sel`,
+## `::<module>::Sw::Gender`, whatever their module): their numbers.
+const NAMED_VARIABLES: Dictionary[String, int] = {"Player_ID": 1, "Pokedex_Seen": 2, "Pokedex_Catch": 3, "Boxes_Current": 4, "EnteredNumber": 5, "Max_Pokemon_Select": 6, "Trainer_Battle_ID": 8, "PAR_DatID": 9, "TJN_Hour": 10, "TJN_Min": 11, "TJN_Sec": 12, "TJN_WDay": 13, "TJN_Week": 14, "TJN_Month": 15, "TJN_MDay": 16, "TJN_Tone": 17, "FM_N_Human": 18, "FM_N_Pokem": 19, "FM_N_Friend": 20, "FM_Sel_Foll": 21, "E_Dig_ID": 23, "E_Dig_X": 24, "E_Dig_Y": 25, "TMP1": 26, "TMP2": 27, "TMP3": 28, "TMP4": 29, "TMP5": 30, "TrainerTransitionType": 31, "MapTransitionID": 32, "AI_LEVEL": 34, "Second_Trainer_ID": 35, "Allied_Trainer_ID": 36, "Third_Trainer_ID": 37, "Second_Allied_Trainer_ID": 38, "CoinCase": 41, "SootSack": 42, "Party_Menu_Sel": 43, "E_Return_ID": 47, "E_Return_X": 48, "E_Return_Y": 49, "BT_Mode": 50, "Current_Player_ID": 51, "Contest_Coordinator1_ID": 52, "Contest_Coordinator2_ID": 53, "Contest_Coordinator3_ID": 54, "Last_Contest_Final_Place": 55, "Last_Contest_Final_Score": 56}
+const NAMED_SWITCHES: Dictionary[String, int] = {"Gender": 1, "CharaShadow": 2, "ThroughEvent": 3, "NoSurfContact": 4, "EV_Acted": 5, "TJN_RealTime": 7, "TJN_NoTime": 8, "SYS_Stored": 9, "TJN_Enabled": 10, "TJN_DayTime": 11, "TJN_NightTime": 12, "TJN_MorningTime": 13, "TJN_SunsetTime": 14, "WRP_Transition": 15, "Nuzlocke_ENA": 16, "EV_AccroBike": 17, "FM_NoReset": 18, "FM_Enabled": 19, "Env_CanFly": 20, "Env_CanDig": 21, "Env_FM_REP": 22, "EV_Bicycle": 23, "EV_Strength": 24, "MSG_Recalibrate": 25, "MSG_ChoiceOnTop": 26, "MSG_Ponctuation": 27, "MSG_Noturn": 28, "FollowMe_LetsGoMode": 29, "BT_PhaseUpdate": 30, "BT_Phase1": 31, "BT_Phase2": 32, "BT_Phase3": 33, "BT_Wild_Flee": 34, "BT_Player_Flee": 35, "BT_Defeat": 36, "BT_Victory": 37, "BT_Catch": 38, "MixWeather": 39, "BT_HardExp": 40, "BT_NoEscape": 41, "BT_NoExp": 42, "BT_NoCatch": 43, "BT_NO_MOVE_WHEN_DEFAULT": 44, "BT_NO_BALL_ANIMATION": 45, "BT_AUTHORIZE_DEFEAT_NUZLOCKE": 46, "BT_Party_Menu_Reminder": 47, "BT_AI_CAN_WIN": 48, "DISABLE_BATTLEBACK_RESET": 49, "BT_ScaledExp": 50, "WATER_REFLECTION_DISABLED": 51, "EV_Run": 52, "EV_CanRun": 53, "EV_TurnRapids": 54, "EV_Flash": 55, "WT_Rain": 56, "WT_Sunset": 57, "WT_Sandstorm": 58, "WT_Snow": 59, "WT_Fog": 60, "Env_Detection": 75, "CantLeaveBike": 76, "OW_Poison": 77, "Alola": 96, "RuinsVictory": 97, "FM_WasEnabled": 98, "Pokedex_Nat": 99, "Pokedex": 100}
+## Studio's temporary state (`$game_temp`): its members read.
+const GAME_TEMP := "$game_temp"
+const GAME_TEMP_MEMBERS: Array[String] = ["temp_team"]
+## The words a script waits for: called as statements, they are awaited.
+const AWAITED: Array[String] = ["call_party_menu"]
 ## Studio's globals and modules, as Studio's words name them.
 const CHARACTERS: Array[String] = ["gp", "$game_player"]
 const VARIABLES: Array[String] = ["gv", "$game_variables"]
@@ -197,6 +206,9 @@ func _statement() -> String:
 		return _assign(made[0])
 	if not made[0].ends_with(")"):
 		return _fail(made[0])
+	for word in AWAITED:
+		if made[0].begins_with(word + "("):
+			return "await " + made[0]
 	return made[0]
 
 
@@ -311,6 +323,18 @@ func _primary() -> Array:
 		return [str(int(token)) if token.is_valid_int() else str(float(token)), 8]
 	if token.begins_with("'") or token.begins_with("\""):
 		return [quoted(_unquoted(token)), 8]
+	# A named variable or switch: `<module>::Var::<name>`, after `::` or not.
+	if token == "::" and _peek(1) == "::":
+		token = _peek()
+		_at += 1
+	if token.is_valid_identifier() and _peek() == "::" and _peek(1) in ["Var", "Sw"] and _peek(2) == "::":
+		var named: Dictionary[String, int] = NAMED_VARIABLES if _peek(1) == "Var" else NAMED_SWITCHES
+		var constant := _peek(3)
+		_at += 4
+		if not named.has(constant):
+			_fail(constant)
+			return ["", 8]
+		return [str(named[constant]), 8]
 	if token.begins_with(":") and token.length() > 1:
 		if token.ends_with("?") or token.ends_with("!"):
 			_fail(token)
@@ -328,6 +352,8 @@ func _primary() -> Array:
 		if not _take("]"):
 			_fail(token)
 		return ["%s(%s)" % ["gv" if token in VARIABLES else "gs", index[0]], 8]
+	if token == GAME_TEMP:
+		return ["game_temp", 8]
 	if token in CHARACTERS:
 		return ["gp", 8]
 	if token == "$game_map" and _peek() == "." and _peek(1) == "events" and _peek(2) == "[":
@@ -429,6 +455,10 @@ func _postfix(value: Array) -> Array:
 			if _take("("):
 				listed = _arguments(")")
 			value = ["%s.%s(%s)" % [value[0], member, ", ".join(listed)], 8]
+		elif value[0] == "game_temp" and member in GAME_TEMP_MEMBERS:
+			value = ["game_temp.%s" % member, 8]
+		elif value[0] == "game_temp.temp_team" and member == "empty" and _peek() != "(":
+			value = ["game_temp.temp_team.is_empty()", 8]
 		elif member == "abs" and _peek() != "(":
 			# Ruby's `(a - b).abs`: GDScript's `abs()`.
 			value = ["abs(%s)" % value[0], 8]

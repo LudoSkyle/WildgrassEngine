@@ -69,6 +69,30 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.status.burn` | BRN | — |
 | `wg.status.sleep` | SLP | — |
 | `wg.status.freeze` | FRZ | — |
+| `wg.party.choose` | Choose a Pokémon. | `100023:17` |
+| `wg.party.select` | Select | `100023:0` |
+| `wg.party.enter` | Enter | `100023:140` |
+| `wg.party.withdraw` | Withdraw | `100023:141` |
+| `wg.party.validate` | Confirm | `9000:25` |
+| `wg.party.not_entered` | Not entered | `100023:153` |
+| `wg.party.banned` | Banned | `100023:154` |
+| `wg.party.rank_first` | First | `100023:155` (its colors left out) |
+| `wg.party.rank_second` | Second | `100023:156` (its colors left out) |
+| `wg.party.rank_third` | Third | `100023:157` (its colors left out) |
+| `wg.party.rank_fourth` | Fourth | `100023:158` (its colors left out) |
+| `wg.party.rank_fifth` | Fifth | `100023:159` (its colors left out) |
+| `wg.party.rank_sixth` | Sixth | `100023:160` (its colors left out) |
+| `wg.party.needs_one` | Choose a Pokémon. | `100023:110` |
+| `wg.party.needs_two` | Two Pokémon are needed. | `100023:111` |
+| `wg.party.needs_three` | Three Pokémon are needed. | `100023:112` |
+| `wg.party.needs_four` | Four Pokémon are needed. | `100023:113` |
+| `wg.party.needs_five` | Five Pokémon are needed. | `100023:114` |
+| `wg.party.needs_six` | Six Pokémon are needed. | `100023:115` |
+| `wg.party.no_more_one` | No more than one Pokémon may enter. | `100023:116` |
+| `wg.party.no_more_two` | No more than two Pokémon may enter. | `100023:117` |
+| `wg.party.no_more_three` | No more than three Pokémon may enter. | `100023:118` |
+| `wg.party.no_more_four` | No more than four Pokémon may enter. | `100023:119` |
+| `wg.party.no_more_five` | No more than five Pokémon may enter. | `100023:120` |
 
 ## Title
 

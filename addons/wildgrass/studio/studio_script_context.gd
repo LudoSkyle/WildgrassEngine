@@ -86,11 +86,60 @@ var actors: _StudioActors:
 var pokemon_party: _StudioParty:
 	get:
 		return _StudioParty.new(party)
+## Studio's temporary state (`$game_temp`): `temp_team`, the team the party
+## screen last chose, each Pokémon as Studio's scripts see it.
+var game_temp: Dictionary:
+	get:
+		var team := []
+		for chosen: WgPokemon in party.chosen_team():
+			team.append(_StudioPokemon.new(chosen, _events().get(&"texts")))
+		return {"temp_team": team}
 
 
 ## Variable `number` (`gv[number]`, `$game_variables[number]`): 0 if never set.
 func gv(number: int) -> Variant:
 	return value(StringName("variable_%d" % number))
+
+
+## Opens the party screen as Studio's `call_party_menu` (feature 25): `:map`
+## (or none) to choose a Pokémon, its index into variable `id_var` (-1:
+## none); `:select` for a team of variable 6's count, `extend_data` the
+## species that can't enter (ids or numbers), the team in `$game_temp`, -1
+## into `id_var`; `:menu` as from the menu. Another party than the player's
+## shows the player's; the other modes are not handled yet. Then two ticks'
+## wait, as the reference.
+func call_party_menu(id_var: Variant = 43, shown: Variant = null, mode: Variant = &"map", extend_data: Variant = null) -> void:
+	if shown != null and not shown is _StudioActors:
+		_unsupported("the party screen showing another party than the player's")
+	var asked := StringName(str(mode)) if mode != null else &"map"
+	var chosen := -1
+	match asked:
+		&"map":
+			chosen = await party.call(&"choose", {"mode": &"choose"})
+		&"menu":
+			await party.call(&"choose", {"mode": &"menu"})
+		&"select":
+			await party.call(&"choose", {"mode": &"team", "count": int(gv(6)), "excluded": _species_ids(extend_data)})
+		_:
+			_unsupported("the party screen's mode %s" % asked)
+	set_gv(int(id_var), chosen)
+	wait_after(2.0 / 60.0)
+
+
+## `listed` (species ids or Studio's numbers) as species ids.
+func _species_ids(listed: Variant) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	if not listed is Array:
+		return ids
+	var species: Object = _events().get(&"species")
+	for entry: Variant in listed:
+		if entry is int and species != null:
+			var found: WgSpecies = species.call(&"of_number", entry)
+			if found != null:
+				ids.append(found.id)
+		else:
+			ids.append(StringName(str(entry)))
+	return ids
 
 
 ## `gv[number] = new_value`.

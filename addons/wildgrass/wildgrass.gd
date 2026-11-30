@@ -244,6 +244,10 @@ func _init() -> void:
 	menu.services.merge({"pokedex": pokedex, "species": species, "types": types, "screens": screens, "party": party, "items": items, "moves": moves, "audio": audio})
 	menu.add_entry(&"pokedex", "wg.menu.pokedex", _open_pokedex, (config.get_config(&"pokedex") as WgPokedexConfig).condition, &"bag")
 	hooks.add(&"story_term", &"wildgrass_party", party.read_term)
+	party.screens = screens
+	party.story = story
+	party.screen_services = menu.services.duplicate()
+	party.screen_services.erase("party")
 	menu.add_entry(&"pokemon", "wg.menu.pokemon", _open_party, "party:any", &"bag")
 	screens.register(&"party", "res://addons/wildgrass/party/party_screen.tscn")
 	screens.register(&"transition_none", "res://addons/wildgrass/maps/transitions/none.tscn")

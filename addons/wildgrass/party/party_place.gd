@@ -113,6 +113,14 @@ func show_item(shown: bool) -> void:
 		item_node.visible = shown and pokemon != null and not pokemon.is_egg()
 
 
+## Shows `note` where the held item's name shows (a team's rank).
+func show_note(note: String) -> void:
+	var item_node := get_node_or_null(item_name) as Label
+	if item_node != null:
+		item_node.text = note
+		item_node.visible = true
+
+
 ## The bar's state for an HP rate: 0 under a third, 1 under two thirds,
 ## else 2, as the reference's bar of three states.
 static func bar_state(rate: float) -> int:

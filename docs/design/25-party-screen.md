@@ -1,6 +1,6 @@
 # Feature 25 — The party screen
 
-Status: step 1 implemented.
+Status: implemented.
 
 The screen that shows the player's Pokémon (feature 23's party): opened
 from the pause menu to look at them, put them in order, give and take their
@@ -111,15 +111,17 @@ reference's variable 43.
   closes with that Pokémon.
 - `mode` `team` (the reference's `:select`), with `count` (1 to 6) and
   `excluded` (species ids): a temporary team of `count` Pokémon, in the
-  order picked. Each place says `NOT ENTERED`, its rank (`FIRST`…), or
-  `UNABLE` for an excluded species; confirm offers Enter or Withdraw
-  (`wg.party.enter`, `wg.party.withdraw`), Summary, Cancel; one more than
-  `count` refused with `No more than {count} Pokémon may enter.`. The team
-  is validated by the `move` key (the reference's X), or by `Validate`
-  (`wg.party.validate`), which confirm offers too: with `count` Pokémon it
-  closes with the team, else says `Choose {count} Pokémon.`
+  order picked. Each place says Not entered, its rank (First…), or Banned
+  for an excluded species (`wg.party.not_entered`, `wg.party.rank_first` …
+  `sixth`, `wg.party.banned`); confirm offers Enter or Withdraw
+  (`wg.party.enter`, `wg.party.withdraw`; neither for a banned one),
+  Summary, Confirm (`wg.party.validate`), Cancel. One more than `count` is
+  refused: `No more than one Pokémon may enter.` (`wg.party.no_more_one` …
+  `five`, a line a count, as Studio's). The team is validated by Confirm or
+  the `move` key (the reference's X): with `count` Pokémon it closes with
+  the team, else says how many are needed (`wg.party.needs_one` … `six`).
   `Wildgrass.party.chosen_team()` gives the team (`[]` cancelled), until the
-  next choice.
+  next choice. A count past 1 to 6 is logged, the screen closed.
 - `leave := false` keeps cancel from closing (the reference's `no_leave`),
   the buzzer instead.
 
@@ -131,7 +133,12 @@ screen a command opens.
 | Studio | Words |
 |---|---|
 | `call_party_menu(var = 43, party = $actors, mode = :map, extend_data = nil)` | `:map` (or none): `choose`, the index into variable `var`, -1 cancelled; `:select`: `team` of variable 6's count, `extend_data` the species excluded, Studio's `$game_temp.temp_team` the team, variable `var` -1; `:menu`: the menu mode; `:item`, `:hold`, `:battle`, `:absofusion`, `:separate`: not handled yet, logged once, variable `var` -1. Then two ticks' wait, as the reference. A party other than `$actors`: logged, the player's shown |
-| `$game_temp.temp_team` | `temp_team`: the team chosen |
+| `$game_temp.temp_team` | `game_temp.temp_team`: the team chosen, each Pokémon as Studio's scripts see it; `.empty?` is `is_empty()` |
+| `<module>::Var::<name>`, `<module>::Sw::<name>` (`Party_Menu_Sel`, `Max_Pokemon_Select`…) | the number of Studio's named variable or switch (43, 6…) |
+
+The translator awaits `call_party_menu`: the script, and its list, wait
+for the screen to close. `extend_data` may name species by Studio's
+numbers.
 
 The Studio layer sets the party config's `chosen_value` to `variable_43`
 and its `hold_pockets` to Studio's; the data importer writes them as

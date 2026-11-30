@@ -7,8 +7,11 @@
 ## held item. Cancel goes back a step, then closes. The engine's scene uses
 ## Godot's default theme; a game points `wildgrass/screens/party` to its own.
 ##
-## `Wildgrass.screens.open(&"party")`; arguments: `mode` (`menu`, the
-## default); `party`, `bag`, `dialogue`, `texts`, `items`, `moves`, `audio`,
+## `Wildgrass.screens.open(&"party")`; arguments: `mode`: `menu` (the
+## default), `choose` (one Pokémon: Select closes with it as `chosen`) or
+## `team` (a team of `count` Pokémon, 1 to 6, entered and withdrawn, none of
+## the `excluded` species: validated with `count`, it closes with it as
+## `team`); `leave` (true): false, cancel does not close; `party`, `bag`, `dialogue`, `texts`, `items`, `moves`, `audio`,
 ## `screens`, the services (the engine's). Closed on a move used on the
 ## map, `used_move` is its common event and `chosen` the Pokémon's index.
 class_name WgPartyScreen
@@ -61,6 +64,20 @@ enum Step { NORMAL, MOVE_WHICH, MOVE_WHERE, ITEM_WHICH, ITEM_WHERE }
 @export_multiline var taken_text := "wg.party.taken"
 @export_multiline var egg_text := "wg.party.egg_holds_nothing"
 @export var keys_text := "wg.party.keys"
+## Asked while choosing (`choose`, `team`).
+@export var choose_text := "wg.party.choose"
+@export var select_choice := "wg.party.select"
+@export var enter_choice := "wg.party.enter"
+@export var withdraw_choice := "wg.party.withdraw"
+@export var validate_choice := "wg.party.validate"
+## A place's note in a team: not in it, its species excluded, its rank.
+@export var not_entered_text := "wg.party.not_entered"
+@export var banned_text := "wg.party.banned"
+@export var rank_texts: Array[String] = ["wg.party.rank_first", "wg.party.rank_second", "wg.party.rank_third", "wg.party.rank_fourth", "wg.party.rank_fifth", "wg.party.rank_sixth"]
+## Said validating a team short of `count`, one a count from 1.
+@export var needs_texts: Array[String] = ["wg.party.needs_one", "wg.party.needs_two", "wg.party.needs_three", "wg.party.needs_four", "wg.party.needs_five", "wg.party.needs_six"]
+## Said entering one more than `count`, one a count from 1.
+@export var no_more_texts: Array[String] = ["wg.party.no_more_one", "wg.party.no_more_two", "wg.party.no_more_three", "wg.party.no_more_four", "wg.party.no_more_five"]
 
 var party: _Party
 var bag: _Bag
@@ -78,6 +95,13 @@ var step := Step.NORMAL
 var used_move := 0
 ## The index of the Pokémon chosen, -1 if none.
 var chosen := -1
+## In the `team` mode: the team, in the order entered; emptied if cancelled.
+var team: Array[WgPokemon] = []
+## In the `team` mode: how many Pokémon, and the species that can't enter.
+var count := 0
+var excluded: Array[StringName] = []
+## False: cancel does not close.
+var leave := true
 
 var _places: Array[WgPartyPlace] = []
 var _picked := -1
@@ -98,11 +122,21 @@ func _on_open(args: Dictionary) -> void:
 		close()
 		return
 	mode = StringName(args.get("mode", &"menu"))
+	leave = bool(args.get("leave", true))
+	if mode == &"team":
+		count = int(args.get("count", 0))
+		for species: Variant in args.get("excluded", []):
+			excluded.append(StringName(str(species)))
+		if count < 1 or count > 6:
+			party.log.error(&"party", "a team of %d Pokémon: from 1 to 6" % count)
+			close()
+			return
 	if party.is_empty():
 		party.log.warn(&"party", "the party screen opened with no Pokémon")
 		close()
 		return
 	_build()
+	_show_team()
 	party.changed.connect(_on_party_changed)
 	_set_label(keys, texts.label(keys_text))
 	_ask_nothing()
@@ -182,6 +216,7 @@ func _on_party_changed() -> void:
 		close()
 		return
 	_build()
+	_show_team()
 	index = mini(index, _places.size() - 1)
 	if _picked >= _places.size():
 		_reset()
@@ -206,6 +241,10 @@ func _back() -> void:
 	if step != Step.NORMAL:
 		_reset()
 		return
+	if not leave:
+		_buzz()
+		return
+	team.clear()
 	close()
 
 
@@ -229,6 +268,11 @@ func _confirm() -> void:
 ## Starts moving a Pokémon or an item: in the menu, with two Pokémon or
 ## more, as the reference's X and Y.
 func _start(wanted: Step) -> void:
+	if mode == &"team" and wanted == Step.MOVE_WHICH:
+		_busy = true
+		await _validate()
+		_busy = false
+		return
 	if mode != &"menu" or step != Step.NORMAL or party.size() <= 1:
 		_buzz()
 		return
@@ -303,6 +347,19 @@ func _ask_what() -> void:
 			acts.append(_give)
 			choices.append({"text": take_choice, "disabled": pokemon.held_item.is_empty()})
 			acts.append(_take)
+	if mode == &"choose":
+		choices.push_front(select_choice)
+		acts.push_front(_select)
+	elif mode == &"team":
+		var banned := pokemon.species in excluded
+		if pokemon in team:
+			choices.push_front(withdraw_choice)
+			acts.push_front(_withdraw)
+		elif not banned:
+			choices.push_front(enter_choice)
+			acts.push_front(_enter)
+		choices.append(validate_choice)
+		acts.append(_validate)
 	choices.append(cancel_choice)
 	acts.append(Callable())
 	_busy = true
@@ -310,6 +367,50 @@ func _ask_what() -> void:
 	if picked >= 0 and picked < acts.size() and acts[picked].is_valid():
 		await acts[picked].call()
 	_busy = false
+
+
+## Closes with the Pokémon under the cursor chosen.
+func _select() -> void:
+	chosen = index
+	close()
+
+
+## Enters the Pokémon in the team, unless it is full.
+func _enter() -> void:
+	if team.size() >= count:
+		if count - 1 < no_more_texts.size():
+			await dialogue.say(no_more_texts[count - 1])
+		return
+	team.append(party.at(index))
+	_show_team()
+
+
+func _withdraw() -> void:
+	team.erase(party.at(index))
+	_show_team()
+
+
+## Closes with the team if it has its count, else says how many are needed.
+func _validate() -> void:
+	if team.size() < count:
+		await dialogue.say(needs_texts[count - 1])
+		return
+	close()
+
+
+## Each place's note in the team: its rank, not entered, or banned.
+func _show_team() -> void:
+	if mode != &"team":
+		return
+	for at in _places.size():
+		var pokemon := party.at(at)
+		var note := not_entered_text
+		if pokemon in team:
+			note = rank_texts[team.find(pokemon)]
+		elif pokemon.species in excluded:
+			note = banned_text
+		_places[at].show_note(texts.label(note))
+		_places[at].picked = pokemon in team
 
 
 ## Closes on a move used on the map: its common event runs once the menu
@@ -389,7 +490,11 @@ func _ask(text: String) -> void:
 		node.show()
 
 
+## Nothing asked of the player: while choosing, which Pokémon.
 func _ask_nothing() -> void:
+	if mode != &"menu":
+		_ask(choose_text)
+		return
 	var node := get_node_or_null(prompt) as CanvasItem
 	if node != null:
 		node.hide()

@@ -643,3 +643,69 @@ func _shadow_of() -> Sprite2D:
 	var shadow := Sprite2D.new()
 	shadow.name = "Shadow"
 	return shadow
+
+
+## Runs `source` aside; `ended` gets true once it ends.
+func _running(source: String, ended: Array) -> void:
+	await _script(source)
+	ended.append(true)
+
+
+func _settle() -> void:
+	for _frame in 3:
+		await get_tree().process_frame
+
+
+## Asks what to do with the Pokémon under the cursor, then takes choice `at`.
+func _take_choice(at: int) -> void:
+	_press("ui_accept")
+	_world.dialogue.box.set_process(false)
+	_world.dialogue.box.advance(10.0)
+	for _down in at:
+		_press("ui_down")
+	_press("ui_accept")
+	await _settle()
+
+
+func test_call_party_menu_chooses_into_its_variable_and_the_list_waits() -> void:
+	_party_data()
+	for id: StringName in [&"pikachu", &"eevee"]:
+		_world.party.add(_world.pokemon.make(id, 5))
+	var ended := []
+	_running("await call_party_menu(45)", ended)
+	await _settle()
+	assert_array(ended).is_empty()
+	assert_str((_world.screens.top() as WgPartyScreen).mode).is_equal("choose")
+	_press("ui_right")
+	await _take_choice(0)
+	await _settle()
+	assert_array(ended).is_equal([true])
+	assert_array([_world.story.value(&"variable_45"), _world.story.value(&"party_chosen")]).is_equal([1, 1])
+
+
+func test_call_party_menu_s_select_makes_a_team_of_variable_6_s_count_in_game_temp() -> void:
+	_party_data()
+	for id: StringName in [&"pikachu", &"eevee"]:
+		_world.party.add(_world.pokemon.make(id, 5))
+	await _script("set_gv(6, 1)")
+	var ended := []
+	# Pikachu, Studio's number 25, can't enter.
+	_running("await call_party_menu(27, actors, &\"select\", [25])", ended)
+	await _settle()
+	var screen := _world.screens.top() as WgPartyScreen
+	assert_array([screen.count, screen.excluded]).is_equal([1, [&"pikachu"]])
+	_press("ui_right")
+	await _take_choice(0)
+	await _take_choice(1)
+	await _settle()
+	assert_array(ended).is_equal([true])
+	assert_int(_world.story.value(&"variable_27")).is_equal(-1)
+	assert_bool(_holds("game_temp.temp_team.size() == 1 and game_temp.temp_team[0].db_symbol == &\"eevee\" and not game_temp.temp_team.is_empty()", null)).is_true()
+
+
+func test_call_party_menu_s_other_modes_are_told_not_handled() -> void:
+	_party_data()
+	_world.party.add(_world.pokemon.make(&"pikachu", 5))
+	await _script("set_gv(43, 0)\nawait call_party_menu(43, actors, &\"separate\", &\"kyurem\")")
+	assert_int(_world.story.value(&"variable_43")).is_equal(-1)
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("the party screen's mode separate"))).is_not_empty()

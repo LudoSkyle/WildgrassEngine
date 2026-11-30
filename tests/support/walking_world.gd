@@ -188,6 +188,8 @@ func _init(parent: Node, map_config := {}) -> void:
 	pokemon = PokemonMaker.new(logger, config, species, natures, moves, bag, trainer, zones)
 	party = Party.new(logger, config, pokemon, pokedex)
 	hooks.add(&"story_term", &"wildgrass_party", party.read_term)
+	party.screens = screens
+	party.story = story
 	dialogue = Dialogue.new(logger, config, hooks, screens, maps, texts)
 	walkers.dialogue = dialogue
 	walkers.story = story
@@ -217,6 +219,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	footprints = Footprints.new(paths, config, maps, walkers, tiles)
 	reflections = Reflections.new(config, walkers, tiles)
 	audio = Audio.new(paths, logger, config, species, root)
+	party.screen_services = {"bag": bag, "dialogue": dialogue, "texts": texts, "items": items, "moves": moves, "audio": audio, "screens": screens}
 	events.audio = audio
 	particles.audio = audio
 	daytime = Daytime.new(logger, config, hooks)

@@ -391,3 +391,123 @@ func test_the_party_term_says_whether_it_has_a_pokemon_and_an_empty_party_shows_
 	_party([[&"pichu"]])
 	assert_bool(_world.story.check("party:any")).is_true()
 	assert_bool(_world.story.check("!party:any")).is_false()
+
+
+## `choose(options)` run aside: its answer lands in the array given.
+func _choosing(options: Dictionary, answer: Array) -> void:
+	answer.append(await _world.party.choose(options))
+
+
+func _note(screen: WgPartyScreen, at: int) -> String:
+	var label := _place(screen, at).get_node("Item") as Label
+	return label.text if label.visible else ""
+
+
+func test_choose_selects_a_pokemon_into_the_chosen_value_or_cancels_with_none() -> void:
+	_party([[&"pichu", {"moves": [&"cut"]}], [&"eevee"]])
+	var answer := []
+	_choosing({}, answer)
+	await _settle()
+	var screen := _world.screens.top() as WgPartyScreen
+	assert_str(screen.mode).is_equal("choose")
+	assert_str(_prompt(screen)).is_equal("Choose a Pokémon.")
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Select", "Cancel"])
+	_press("ui_down")
+	_press("ui_accept")
+	await _settle()
+	assert_bool(screen.is_closed()).is_false()
+	assert_str(_prompt(screen)).is_equal("Choose a Pokémon.")
+	_press("ui_right")
+	await _choose(0)
+	assert_array(answer).is_equal([1])
+	assert_int(_world.story.value(&"party_chosen")).is_equal(1)
+	_choosing({}, answer)
+	await _settle()
+	_press("ui_cancel")
+	await _settle()
+	assert_array(answer).is_equal([1, -1])
+	assert_int(_world.story.value(&"party_chosen")).is_equal(-1)
+
+
+func test_choose_without_leave_keeps_cancel_from_closing() -> void:
+	_party([[&"pichu"]])
+	var answer := []
+	_choosing({"leave": false}, answer)
+	await _settle()
+	_press("ui_cancel")
+	await _settle()
+	assert_array(answer).is_empty()
+	await _choose(0)
+	assert_array(answer).is_equal([0])
+
+
+func test_a_team_is_entered_in_order_withdrawn_banned_and_validated_at_its_count() -> void:
+	_party([[&"pichu"], [&"eevee"], [&"ralts"]])
+	var answer := []
+	_choosing({"mode": &"team", "count": 2, "excluded": [&"eevee"]}, answer)
+	await _settle()
+	var screen := _world.screens.top() as WgPartyScreen
+	assert_array([_note(screen, 0), _note(screen, 1), _note(screen, 2)]).is_equal(["Not entered", "Banned", "Not entered"])
+	_press("ui_right")
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Confirm", "Cancel"])
+	_press("ui_cancel")
+	await _settle()
+	_press("ui_right")
+	await _choose(0)
+	assert_array([_note(screen, 0), _note(screen, 2)]).is_equal(["Not entered", "First"])
+	assert_bool(_place(screen, 2).picked).is_true()
+	# Validated short of its count: told, still open.
+	_press(MOVE_KEY)
+	await _settle()
+	_write()
+	assert_str(_box_text()).is_equal("Two Pokémon are needed.")
+	_press("ui_accept")
+	await _settle()
+	_press("ui_left")
+	_press("ui_left")
+	await _choose(0)
+	assert_array([_note(screen, 0), _note(screen, 2)]).is_equal(["Second", "First"])
+	_press("ui_right")
+	_press("ui_right")
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Withdraw", "Confirm", "Cancel"])
+	_press("ui_accept")
+	await _settle()
+	assert_array([_note(screen, 0), _note(screen, 2)]).is_equal(["First", "Not entered"])
+	await _choose(0)
+	await _choose(1)
+	assert_array(answer).is_equal([-1])
+	assert_array(_world.party.chosen_team()).is_equal([_world.party.at(0), _world.party.at(2)])
+	assert_int(_world.story.value(&"party_chosen")).is_equal(-1)
+
+
+func test_a_full_team_refuses_one_more_and_a_team_cancelled_is_none() -> void:
+	_party([[&"pichu"], [&"eevee"]])
+	var answer := []
+	_choosing({"mode": &"team", "count": 1}, answer)
+	await _settle()
+	await _choose(0)
+	_press("ui_right")
+	await _choose(0)
+	_write()
+	assert_str(_box_text()).is_equal("No more than one Pokémon may enter.")
+	_press("ui_accept")
+	await _settle()
+	assert_int((_world.screens.top() as WgPartyScreen).team.size()).is_equal(1)
+	_press("ui_cancel")
+	await _settle()
+	assert_array(answer).is_equal([-1])
+	assert_array(_world.party.chosen_team()).is_empty()
+
+
+func test_a_team_of_no_pokemon_or_more_than_six_is_refused() -> void:
+	_party([[&"pichu"]])
+	var answer := []
+	await _choosing({"mode": &"team", "count": 7}, answer)
+	assert_array(answer).is_equal([-1])
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("a team of 7 Pokémon"))).has_size(1)
