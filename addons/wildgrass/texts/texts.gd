@@ -149,8 +149,12 @@ func is_given_in(code: String, text: String) -> bool:
 		return true
 	if not TranslationServer.has_translation_for_locale(code, true) or TranslationServer.compare_locales(code, _written_in()) >= 5:
 		return true
-	var translation := TranslationServer.get_translation_object(code)
-	return translation != null and not String(translation.get_message(text)).is_empty()
+	# A language's texts may come in several translations (the game's words,
+	# the data's): any of them gives it.
+	for translation: Translation in TranslationServer.find_translations(code, false):
+		if not String(translation.get_message(text)).is_empty():
+			return true
+	return false
 
 
 ## The language texts are written in: Godot's fallback locale.
