@@ -68,9 +68,11 @@ all (`all()`).
 - **A step always goes to its end.** `step()` is refused while one runs.
 - **Who decides the next step** is the walker's controller: a child extending
   `WgWalkerController`, asked every frame while the walker is free, and again
-  at once when a step ends during a frame, with the time left. A held key
-  never stops between cells: after any time T, the walker has gone pace × T,
-  however the frames fall. `WgPlayerInput` is one; feature 6 adds others.
+  at once when a step ends during a frame, with the time left, none
+  included: a step ending right at a frame's end (every step, at 60 frames
+  a second and a pace of 7.5) is followed in that frame, never a frame
+  standing between two steps. A held key never stops between cells: after
+  any time T, the walker has gone pace × T, however the frames fall. `WgPlayerInput` is one; feature 6 adds others.
 - **The pace is chosen when a step starts**: walk (the walker's `pace`, else
   the config's) or run, in cells per second (the `movement` config), then the
   filter hook
@@ -173,6 +175,13 @@ running) goes on with the same drawing. The movement config's `cadence`
 pace, as a game draws its characters: Studio's grow slower than the pace
 (at speed 3, walking, 6.7 a second; at speed 4, running, 8.6), where
 twice the pace twice as fast made a runner's legs flail.
+
+`WgCharacterSprite` given another sheet (the player's look going from its
+walk's sheet to its run's) goes on with the same animation, drawing and
+progress, playing or not, as the reference's character keeps its drawing
+when its sheet changes; only an animation the new sheet lacks starts again
+on its first row's `idle`. Built anew, it showed its first row, facing
+down, for a frame each time the player started or stopped running.
 
 ## Camera
 

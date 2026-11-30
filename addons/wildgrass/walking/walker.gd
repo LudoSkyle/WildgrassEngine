@@ -211,7 +211,10 @@ func advance(delta: float) -> void:
 			if not is_moving:
 				break
 		left = _move(left)
-		if left <= 0.0:
+		# A step that ended right at the frame's end is followed in this
+		# frame too, as the reference's player whose next move starts before
+		# it is drawn again: never a frame standing between two steps.
+		if left <= 0.0 and is_moving:
 			break
 	# A scripted walk whose last step just ended ends now, not next frame.
 	if not is_moving and walkers.is_scripted(self):

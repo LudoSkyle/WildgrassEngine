@@ -49,3 +49,20 @@ func test_the_feet_stay_on_the_foot_line_at_any_scale() -> void:
 	sprite.scale = Vector2(2, 2)
 	assert_that(sprite.offset).is_equal(Vector2(0, -8))
 	assert_float((sprite.offset.y + 12.0) * sprite.scale.y).is_equal(8.0)
+
+
+func test_a_new_sheet_goes_on_with_the_drawing_shown_playing_or_not() -> void:
+	var sprite: WgCharacterSprite = auto_free(WgCharacterSprite.new())
+	sprite.sheet = _sheet()
+	assert_str(sprite.animation).is_equal("idle_down")
+	sprite.play(&"walk_left")
+	sprite.set_frame_and_progress(3, 0.5)
+	# Walk to run: the same animation, foot and progress, still playing.
+	sprite.sheet = _sheet()
+	assert_array([sprite.animation, sprite.frame, sprite.frame_progress, sprite.is_playing()]).is_equal([&"walk_left", 3, 0.5, true])
+	sprite.pause()
+	sprite.sheet = _sheet()
+	assert_array([sprite.animation, sprite.frame, sprite.is_playing()]).is_equal([&"walk_left", 3, false])
+	# A sheet with fewer steps shows its last one.
+	sprite.columns = 2
+	assert_array([sprite.animation, sprite.frame]).is_equal([&"walk_left", 1])
