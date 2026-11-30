@@ -126,3 +126,11 @@ func test_the_engine_s_options_apply_to_the_dialogue_the_sound_and_the_language(
 	assert_str(options.text_of(&"language")).is_equal("Français")
 	assert_array(options.shown()).is_equal([&"message_speed", &"message_frame", &"language"])
 	assert_array(_world.logged).is_equal(["WARN dialogue.json: frames: a frame needs a style, got {\"name\":\"no style\"}"])
+
+
+func test_a_frame_list_with_no_plain_frame_has_its_first_frame_by_default() -> void:
+	_world.sandbox.write_json("config/dialogue.json", {"frames": [{"style": "message", "name": "X/Y"}, {"style": "m_1", "name": "Gold"}]})
+	_world.options.add_engine_options(_world.dialogue, _world.texts)
+	assert_str(_world.options.value(&"message_frame")).is_equal("message")
+	assert_str(_world.dialogue.style).is_equal("message")
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("message_frame"))).is_empty()

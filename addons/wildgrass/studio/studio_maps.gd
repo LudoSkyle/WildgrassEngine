@@ -88,6 +88,7 @@ const DATA: Dictionary[String, int] = {
 }
 
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
+const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
 const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 
@@ -103,6 +104,9 @@ var audio_folder := "res://audio"
 var common_events_folder := "res://common_events"
 ## Where the game's configs are: the map numbers go into `map.json`.
 var config_folder := "res://config"
+## Where Studio's look goes (feature 27): its fonts and windowskins.
+var fonts_folder := "res://fonts/"
+var skins_folder := "res://graphics/windowskins/"
 ## Where the game's translations of Studio's scripts are (feature 22);
 ## empty: none read, none written.
 var scripts_folder := ""
@@ -1154,6 +1158,49 @@ func write_text_colors() -> String:
 		return ""
 	file.store_string(JSON.stringify(data, "\t") + "\n")
 	return path
+
+
+## Studio's look (feature 27): copies its fonts into `res://fonts/` and its
+## windowskins into the game's `graphics/windowskins/`, writes the `look`
+## config, and Studio's frames, scrolling advance and speed into the
+## `dialogue` config, the rest of it kept. Returns the look's path, or "".
+func write_look() -> String:
+	var root := data_folder.path_join("..").simplify_path()
+	for pair: Array in [[root.path_join("Fonts"), fonts_folder, ".ttf"], [root.path_join("graphics/windowskins"), skins_folder, ".png"]]:
+		if not DirAccess.dir_exists_absolute(pair[0]):
+			continue
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(pair[1]))
+		for file: String in DirAccess.get_files_at(pair[0]):
+			if file.to_lower().ends_with(pair[2]):
+				var target := str(pair[1]).path_join(file)
+				if FileAccess.get_sha256(pair[0].path_join(file)) != FileAccess.get_sha256(target):
+					DirAccess.copy_absolute(pair[0].path_join(file), ProjectSettings.globalize_path(target))
+	var look := _StudioLookSource.read(data_folder, fonts_folder, skins_folder)
+	var path := config_folder.path_join("look.json")
+	if not _write_json(path, look):
+		return ""
+	var dialogue_path := config_folder.path_join("dialogue.json")
+	var dialogue: Dictionary = {}
+	if FileAccess.file_exists(dialogue_path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(dialogue_path))
+		if parsed is Dictionary:
+			dialogue = parsed
+	dialogue["frames"] = _StudioLookSource.dialogue_frames(look)
+	# A full box scrolls a line up, 16 pixels in 16 frames.
+	dialogue["advance"] = "scroll"
+	dialogue["scroll_speed"] = 60.0
+	_write_json(dialogue_path, dialogue)
+	return path
+
+
+func _write_json(path: String, data: Dictionary) -> bool:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		problems.append("%s: cannot be written" % path)
+		return false
+	file.store_string(JSON.stringify(data, "\t") + "\n")
+	return true
 
 
 ## Writes the words of the messages and choices imported so far into the

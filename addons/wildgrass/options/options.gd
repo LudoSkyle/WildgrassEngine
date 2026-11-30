@@ -174,7 +174,8 @@ func add_engine_options(dialogue: _Dialogue, texts: _Texts) -> void:
 		"description": "wg.options.message_frame_help",
 		"values": _frame_styles,
 		"texts": _frame_names(),
-		"default": "",
+		# The first frame listed: Studio's lists no plain one.
+		"default": _frame_styles()[0] if not _frame_styles().is_empty() else "",
 		"apply": _apply_frame,
 	})
 	add_option(&"volume", {

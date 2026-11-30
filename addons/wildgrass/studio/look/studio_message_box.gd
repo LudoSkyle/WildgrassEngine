@@ -1,0 +1,98 @@
+## Studio's message box (feature 27): the engine's, drawn with Studio's
+## font, windowskins and arrow, placed as Studio places it. Its look comes
+## from the `look` config (`WgStudioLookConfig`).
+class_name WgStudioMessageBox
+extends WgMessageBox
+
+const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
+const _Arrow := preload("res://addons/wildgrass/studio/look/studio_pause_arrow.gd")
+## Studio's arrow: its top left this far from the frame's bottom right.
+const ARROW_FROM_CORNER := Vector2(13, 16)
+## The cursor's alpha pulses over this many frames of 60.
+const PULSE_FRAMES := 128.0
+## A disabled choice's color: Studio's color 7.
+const DISABLED_COLOR := Color("606060")
+
+var look: WgStudioLookConfig
+var _pulse := 0.0
+
+
+## Dressed once the dialogue opens it: its look is the dialogue's config's.
+func _on_open(args: Dictionary) -> void:
+	super._on_open(args)
+	var registry: Variant = dialogue.get(&"_config") if dialogue != null else null
+	look = _look(registry)
+	theme = _Look.message_theme(look)
+	margin = look.border
+	beside_gap = look.border
+	var first := str(look.frames[0].get("skin", "message")) if not look.frames.is_empty() else "message"
+	var builder := _Look.builder_of(first, look.builders)
+	if _frame != null:
+		_frame_height = builder[5] + builder[7] + _Look.line_height(look, "0") * look.message_lines
+		_frame.custom_minimum_size.y = _frame_height
+	var arrow := get_node_or_null(waiting) as TextureRect
+	if arrow != null and arrow.has_method(&"show_sheet"):
+		arrow.call(&"show_sheet", _Look.skin(look, "pause2"))
+	var cursor := get_node_or_null(choice_cursor) as TextureRect
+	if cursor != null:
+		cursor.texture = _Look.skin(look, "cursor")
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	var cursor := get_node_or_null(choice_cursor) as CanvasItem
+	if cursor != null and cursor.visible:
+		_pulse = fmod(_pulse + delta * 60.0, PULSE_FRAMES)
+		cursor.modulate.a = cursor_alpha(_pulse) / 255.0
+
+
+## The cursor's alpha `frames` into its pulse: 255 to 127 and back.
+static func cursor_alpha(frames: float) -> float:
+	var v := int(frames) % int(PULSE_FRAMES)
+	return 255.0 - 2.0 * v if v <= 64 else 128.0 + 2.0 * (v - 64)
+
+
+## As the engine's, then the speaker's window against the frame's left
+## corner and the arrow where Studio draws it.
+func _arrange(place: String) -> void:
+	# No frame picked: Studio's first, its default.
+	if _frame.theme_type_variation == &"" and not look.frames.is_empty():
+		_frame.theme_type_variation = StringName("MessageFrame_" + str(look.frames[0].get("skin", "message")))
+	super._arrange(place)
+	var area := _frame.get_rect()
+	var below := place == "top"
+	if _speaker != null and _speaker.visible:
+		_speaker.position = Vector2(area.position.x, area.end.y + margin if below else area.position.y - _speaker.size.y - margin)
+	if _waiting is Control:
+		(_waiting as Control).position = area.end - ARROW_FROM_CORNER
+	if _choices != null:
+		_choices.theme_type_variation = StringName("StudioChoices_" + String(_frame.theme_type_variation).trim_prefix("MessageFrame_"))
+
+
+## As the engine's, each choice then written by a `Label` of its own over
+## its button: Studio's choices have their shadow, which a `Button` does not
+## draw.
+func _open_choices() -> void:
+	super._open_choices()
+	for button in _buttons:
+		for state: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color", &"font_focus_color", &"font_hover_pressed_color", &"font_disabled_color"]:
+			button.add_theme_color_override(state, Color.TRANSPARENT)
+		var written := Label.new()
+		written.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		written.text = button.text
+		written.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		written.set_anchors_preset(Control.PRESET_FULL_RECT)
+		written.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if button.disabled:
+			written.add_theme_color_override(&"font_color", DISABLED_COLOR)
+		button.add_child(written)
+
+
+## The look config of `registry`, registered if the game has not yet.
+func _look(registry: Variant) -> WgStudioLookConfig:
+	if not registry is Object or registry == null:
+		return WgStudioLookConfig.new()
+	if not registry.call(&"is_registered", &"look"):
+		registry.call(&"register", &"look", WgStudioLookConfig, "look")
+	var found: Variant = registry.call(&"get_config", &"look")
+	return found if found is WgStudioLookConfig else WgStudioLookConfig.new()

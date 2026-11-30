@@ -17,6 +17,7 @@ const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 const _StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
+const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
 const _Encounters := preload("res://addons/wildgrass/wild/encounters.gd")
 const _Zones := preload("res://addons/wildgrass/maps/zones.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
@@ -248,6 +249,7 @@ func install(engine_texts: _Texts, items: _Items, quests: _Quests, species: _Spe
 	_config.add_source(&"title", _title)
 	_config.add_source(&"pokemon", _pokemon)
 	_config.add_source(&"party", _party)
+	_config.add_source(&"look", _look)
 	_config.add_source(&"pokedex", _pokedex)
 	_config.add_source(&"audio", _audio)
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
@@ -372,6 +374,12 @@ func _audio() -> Dictionary:
 
 func _pokemon() -> Dictionary:
 	return _fields("settings_config", {"pokemonMaxLevel": "max_level"})
+
+
+## Studio's look (feature 27): its fonts, windowskins and frames where the
+## project keeps them.
+func _look() -> Dictionary:
+	return _StudioLookSource.read(_paths.resolve(&"data", ""), _paths.resolve(&"studio", "Fonts/"), _paths.resolve(&"graphics", "windowskins/"))
 
 
 ## The party screen as the reference's (`_StudioData.PARTY_CONFIG`).
