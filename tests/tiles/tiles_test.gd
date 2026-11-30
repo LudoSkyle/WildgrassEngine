@@ -76,6 +76,25 @@ func test_a_solid_polygon_blocks_its_cell_and_outside_every_map_is_solid() -> vo
 	assert_bool(_tiles.is_solid(Vector2i(-1, 0))).is_true()
 
 
+func test_a_cell_changed_on_a_layer_is_seen_once_the_layer_says_so() -> void:
+	var layer := T.layer(_map(), _set, {Vector2i(1, 1): T.WALL, Vector2i(2, 1): T.GROUND})
+	# Asked once: what the cells hold is remembered.
+	assert_array([_tiles.is_solid(Vector2i(1, 1)), _tiles.is_solid(Vector2i(2, 1))]).is_equal([true, false])
+	layer.set_cell(Vector2i(2, 1), 0, T.WALL)
+	layer.erase_cell(Vector2i(1, 1))
+	# Godot tells a layer's change at the frame's end.
+	await get_tree().process_frame
+	assert_array([_tiles.is_solid(Vector2i(1, 1)), _tiles.is_solid(Vector2i(2, 1))]).is_equal([false, true])
+	# The tile set changed: the wall's tile no longer collides.
+	var source := _set.get_source(0) as TileSetAtlasSource
+	var wall := source.get_tile_data(T.WALL, 0)
+	for physics in _set.get_physics_layers_count():
+		while wall.get_collision_polygons_count(physics) > 0:
+			wall.remove_collision_polygon(physics, 0)
+	await get_tree().process_frame
+	assert_bool(_tiles.is_solid(Vector2i(2, 1))).is_false()
+
+
 func test_a_tile_of_several_cells_blocks_the_cells_its_polygon_covers() -> void:
 	T.layer(_map(), _set, {Vector2i(4, 4): T.TREE})
 	var blocked: Array[Vector2i] = []

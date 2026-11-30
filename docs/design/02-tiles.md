@@ -112,7 +112,7 @@ a second. The tiles service remembers:
 - what blocks a cell, its edges, its data, cell by cell.
 
 It forgets a map's as the map leaves, a layer added or gone; the cells'
-when the maps shown change, and when Godot says a layer or a tile set
+when the maps shown change, and when Godot says a layer or its tile set
 changed (at the next frame). A game changing a cell, a tile's data, a
 layer's order in code calls `Wildgrass.tiles.forget_layers()` to have it
 seen in the same frame. The walkers find who stands in a cell from an

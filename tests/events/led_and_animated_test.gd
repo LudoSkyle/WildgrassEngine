@@ -247,6 +247,27 @@ func test_the_way_is_the_one_the_reference_s_search_finds() -> void:
 	assert_array(found).is_equal([Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.DOWN, Vector2i.DOWN, Vector2i.RIGHT])
 
 
+func test_a_search_looks_at_150_cells_a_tick_and_stops_once_its_time_is_spent() -> void:
+	var event := _event(Vector2i(8, 2), 2)
+	# The wall's cell: no way, the 160 cells it can reach (the player stands
+	# on the 161st) all looked at.
+	var path := Path.new(event, _world.hooks, {})
+	# Time enough: the reference's count alone.
+	path.tick_budget_usec = 1000000000
+	path.to_cell(Vector2i(6, 5))
+	path.tick()
+	assert_array([path._closed.size(), path.state]).is_equal([150, Path.State.SEARCH])
+	path.tick()
+	assert_array([path._closed.size(), path.state]).is_equal([160, Path.State.WAIT])
+	# Its time spent at once: a cell a tick, the frame never held.
+	var slow := Path.new(event, _world.hooks, {})
+	slow.tick_budget_usec = -1
+	slow.to_cell(Vector2i(6, 5))
+	slow.tick()
+	slow.tick()
+	assert_int(slow._closed.size()).is_equal(2)
+
+
 func test_a_path_asked_during_a_step_starts_where_the_step_ends() -> void:
 	var event := _event(Vector2i(8, 2), 2)
 	_world.events.force_route(event, Moves.route([K.MOVE_RIGHT]))

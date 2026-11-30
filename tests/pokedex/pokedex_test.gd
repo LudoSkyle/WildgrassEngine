@@ -100,6 +100,23 @@ func test_counts_are_among_a_pokedex_s_species() -> void:
 	assert_int(_world.pokedex.seen_count(&"national")).is_equal(3)
 
 
+func test_the_national_count_reads_no_species_even_without_an_index() -> void:
+	# A save's card counts the national Pokédex: no list of every species
+	# made for it, none read, though the folder has no index.
+	var read: Array[StringName] = []
+	_world.species.add_source(func(id: StringName) -> WgSpecies:
+		read.append(id)
+		var made := WgSpecies.new()
+		made.number = {&"zubat": 41, &"abra": 63}.get(id, 0)
+		made.forms.append(WgSpeciesForm.new())
+		return made if id in [&"zubat", &"abra"] else null, func() -> Array: return [&"zubat", &"abra"])
+	_world.pokedex.see(&"abra")
+	_world.pokedex.see(&"bulbasaur")
+	read.clear()
+	assert_int(_world.pokedex.seen_count(&"national")).is_equal(2)
+	assert_array(read).is_empty()
+
+
 func test_counting_and_ordering_read_no_species_with_the_folder_s_index() -> void:
 	# Species of a source, read only when asked for: the national count and
 	# its order come from the index, none read.

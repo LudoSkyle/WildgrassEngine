@@ -96,11 +96,19 @@ func test_a_map_s_scripts_are_compiled_ahead_a_few_each_frame() -> void:
 	said.source = "set_flag(&\"switch_4\")"
 	var broken := WgEventScript.new()
 	broken.source = "func broken(:"
-	var event := _event(Vector2i(1, 1), [Events.page([said, broken] as Array[WgEventCommand])] as Array[WgEventPage], 1)
+	var page := Events.page([said, broken] as Array[WgEventCommand])
+	# Its own way of moving's scripts too.
+	var step := WgMoveStep.new()
+	step.kind = WgMoveStep.Kind.CALL
+	step.call = "set_flag(&\"switch_5\")"
+	page.move_route = WgMoveRoute.new()
+	page.move_route.steps = [step]
+	var event := _event(Vector2i(1, 1), [page] as Array[WgEventPage], 1)
 	_world.events._on_map_built(_world.maps.current)
 	await assert_error(func() -> void: _world.events.advance(1.0 / 60.0)).is_runtime_error("Parse Error: Expected parameter name.")
 	var scripts := _world.events.scripts
 	assert_bool(scripts._compiled.has(scripts._key(said.source, false))).is_true()
+	assert_bool(scripts._compiled.has(scripts._key(step.call, false))).is_true()
 	# One that does not compile is told with its place when it runs, once,
 	# not compiled again.
 	_world.logged.clear()
