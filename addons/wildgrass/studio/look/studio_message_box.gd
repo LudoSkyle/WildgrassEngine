@@ -17,11 +17,20 @@ var look: WgStudioLookConfig
 var _pulse := 0.0
 
 
+## Builds Studio's look as the game starts (foundation: Screens): the box's
+## theme, fonts and frames, its arrow and its cursor.
+static func _prepare(services: Object) -> void:
+	var look := _Look.config_of(services.get(&"config"))
+	_Look.message_theme(look)
+	_Look.skin(look, "pause2")
+	_Look.skin(look, "cursor")
+
+
 ## Dressed once the dialogue opens it: its look is the dialogue's config's.
 func _on_open(args: Dictionary) -> void:
 	super._on_open(args)
 	var registry: Variant = dialogue.get(&"_config") if dialogue != null else null
-	look = _look(registry)
+	look = _Look.config_of(registry)
 	theme = _Look.message_theme(look)
 	margin = look.border
 	beside_gap = look.border
@@ -94,13 +103,3 @@ func _open_choices() -> void:
 			written.add_theme_color_override(&"font_color", DISABLED_COLOR)
 		button.add_child(written)
 		_Look.add_shadow(written, look)
-
-
-## The look config of `registry`, registered if the game has not yet.
-func _look(registry: Variant) -> WgStudioLookConfig:
-	if not registry is Object or registry == null:
-		return WgStudioLookConfig.new()
-	if not registry.call(&"is_registered", &"look"):
-		registry.call(&"register", &"look", WgStudioLookConfig, "look")
-	var found: Variant = registry.call(&"get_config", &"look")
-	return found if found is WgStudioLookConfig else WgStudioLookConfig.new()

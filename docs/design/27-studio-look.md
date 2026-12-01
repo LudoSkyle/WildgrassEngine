@@ -92,9 +92,11 @@ The reference reads its fonts as the game starts and keeps each
 windowskin once first drawn. The look does as much: each font and each
 picture is read once, the text's theme and the box's built once, then kept
 on the `look` config for the game (`built`) and shared by every box and
-menu opened. A field of the look changed builds anew. Before, each opening
-read the fonts again and the 19 windowskins of the sample: 14 ms, and up
-to 127 ms on a busy machine.
+menu opened. A field of the look changed builds anew. The box and the menu
+build it as the game starts (their `_prepare()`, foundation: Screens), so
+even the first message opens at once. Before, each opening read the fonts
+again and the 19 windowskins of the sample: 14 ms, and up to 127 ms on a
+busy machine.
 
 ## Step 2: the pause menu
 

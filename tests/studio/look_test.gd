@@ -94,6 +94,28 @@ func test_a_look_reads_its_fonts_and_skins_once_and_builds_its_themes_once_for_t
 	assert_object(Look.message_theme(_look())).is_not_same(box_theme)
 
 
+class Services:
+	var config: Object
+
+
+func test_the_box_and_the_menu_build_studio_s_look_as_the_game_starts() -> void:
+	var services := Services.new()
+	services.config = _world.config
+	var look := Look.config_of(_world.config)
+	look.skins_folder = _skins
+	look.frames = [{"skin": "message", "name": "X/Y"}]
+	WgStudioMessageBox._prepare(services)
+	(load("res://addons/wildgrass/studio/look/studio_menu_screen.gd") as GDScript).call(&"_prepare", services)
+	var built := look.built.duplicate()
+	assert_dict(built).is_not_empty()
+	# What an opening asks is all there.
+	Look.message_theme(look)
+	Look.text_theme(look)
+	for picture: Array in [[_skins, "pause2"], [_skins, "cursor"], [look.interface_folder, "menu_button"], [look.interface_folder, "menu_icons"]]:
+		Look.picture(look, picture[0], picture[1])
+	assert_dict(look.built).is_equal(built)
+
+
 func test_studio_s_configs_give_the_fonts_the_box_s_lines_the_builders_and_the_frames_in_order() -> void:
 	_world.sandbox.write_json("Data/configs/texts_config.json", {"fonts": {"ttfFiles": [{"id": 0, "name": "PokemonDS", "size": 13, "lineHeight": 16}, {"id": 20, "name": "PowerGreenSmall", "size": 11, "lineHeight": 13}]},
 		"messages": {"any": {"lineCount": 3, "borderSpacing": 4}}})

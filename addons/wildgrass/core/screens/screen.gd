@@ -13,6 +13,13 @@ var _closed := false
 var _quiet := false
 
 
+## Called once as the game starts, its scene read: builds ahead what every
+## opening would build (a look's fonts and frames), so the first opening is
+## as fast as the next. `services` is the engine (`Wildgrass`).
+static func _prepare(_services: Object) -> void:
+	pass
+
+
 ## Called right after the screen is added, with the arguments given to `open()`.
 func _on_open(_args: Dictionary) -> void:
 	pass

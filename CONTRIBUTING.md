@@ -15,7 +15,11 @@
 
 One feature at a time:
 
-1. Write its design in `docs/design/`, get it approved.
+1. Write its design in `docs/design/`, get it approved. Read how the
+   reference handles the feature, not only what it shows: when it reads
+   each resource, how many objects it makes, what it does again at each
+   use. The design says it, and the engine does at least as well
+   (`docs/design/00-foundation.md`, Performance).
 2. Implement it in `addons/wildgrass/`.
 3. Test it.
 4. Update the README if it changes how the engine is used.

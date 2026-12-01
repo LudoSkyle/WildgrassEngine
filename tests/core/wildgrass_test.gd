@@ -191,6 +191,30 @@ func test_an_engine_ended_at_once_leaves_no_file_in_godot_s_threads() -> void:
 	assert_array(still).is_empty()
 
 
+func test_the_engine_reads_every_screen_as_it_starts_and_ends_leaving_none_in_godot_s_threads() -> void:
+	var engine := Engine_.new()
+	engine.log.echo = false
+	add_child(engine)
+	await await_idle_frame()
+	var paths: Array[String] = []
+	for screen_name: StringName in [&"bag", &"menu", &"message_box", &"title"]:
+		paths.append(engine.screens.scene_path(screen_name))
+	var asked := paths.filter(func(path: String) -> bool:
+		return ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE or (engine.screens.get(&"_kept") as Dictionary).has(path))
+	assert_array(asked).is_equal(paths)
+	# Each frame takes what is read and prepares a screen.
+	for _frame in 600:
+		if engine.screens.is_prepared():
+			break
+		await await_idle_frame()
+	assert_bool(engine.screens.is_prepared()).is_true()
+	assert_dict(engine.screens.get(&"_kept") as Dictionary).contains_keys(paths)
+	engine.free()
+	var still := paths.filter(func(path: String) -> bool:
+		return ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+	assert_array(still).is_empty()
+
+
 func test_the_title_shows_once_ready_only_when_the_config_says_so() -> void:
 	var quiet := _start_engine()
 	add_child(quiet)
