@@ -50,7 +50,7 @@ func test_the_engine_s_pockets_by_default() -> void:
 	var names: Array[String] = []
 	for pocket: Dictionary in _world.items.bag_config().pockets:
 		names.append(_world.texts.label(pocket["name"]))
-	assert_array(names).is_equal(["Items", "Medicine", "Poké Balls", "TMs", "Berries", "Key Items"])
+	assert_array(names).is_equal(["Items", "Medicine", "Poké Balls", "TMs", "Berries", "Key Items", "Favourites"])
 	assert_array(_world.logged).is_empty()
 
 

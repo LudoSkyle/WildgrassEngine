@@ -588,6 +588,8 @@ func is_pressed(action_key: String) -> bool:
 
 func _known(action_key: String) -> bool:
 	var action: String = movement().actions[action_key]
+	if action.is_empty():
+		return false
 	if InputMap.has_action(action):
 		return true
 	if action not in _missing_actions:

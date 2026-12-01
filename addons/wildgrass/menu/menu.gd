@@ -6,6 +6,7 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
 const _Story := preload("res://addons/wildgrass/story/story.gd")
 const _Entries := preload("res://addons/wildgrass/menu/entries.gd")
+const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
@@ -23,11 +24,13 @@ var screen: WgScreen
 
 var _screens: _ScreenRegistry
 var _entries: _Entries
+var _story: _Story
 
 
 func _init(logger: _Log, screen_registry: _ScreenRegistry, story: _Story) -> void:
 	log = logger
 	_screens = screen_registry
+	_story = story
 	_entries = _Entries.new(story)
 
 
@@ -67,6 +70,21 @@ func open() -> WgScreen:
 	args["menu"] = self
 	screen = _screens.open(&"menu", args)
 	return screen
+
+
+## Opens the `shortcuts` screen, the items registered on the keys, as the
+## menu opens: not while it is shut or a screen is open, nor with the bag
+## locked (`bag_locked`) or a bag config without `register`. Null if not.
+## `args` go to the screen, with the services.
+func open_shortcuts(args := {}) -> WgScreen:
+	if not enabled or not _screens.stack().is_empty() or _story.check("bag_locked"):
+		return null
+	var bag: _Bag = services.get("bag")
+	if bag == null or not bag.config().register:
+		return null
+	var given := services.duplicate()
+	given.merge(args, true)
+	return _screens.open(&"shortcuts", given)
 
 
 ## Hides the menu, then opens a screen with the services and waits until it

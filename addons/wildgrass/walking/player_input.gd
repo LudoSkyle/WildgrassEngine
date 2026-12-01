@@ -1,7 +1,7 @@
 ## Drives its walker from the input actions of the `movement` config: tap to
 ## turn, hold to walk, the last direction pressed wins, run while held; the
 ## interact action talks to what the walker faces, the menu action opens the
-## pause menu.
+## pause menu, the shortcuts action the registered items' shortcuts.
 class_name WgPlayerInput
 extends WgWalkerController
 
@@ -50,6 +50,10 @@ func _drive(walker: WgWalker, delta: float) -> void:
 		walkers.interact(walker)
 		return
 	if walkers.menu != null and walkers.is_pressed("menu") and walkers.menu.open() != null:
+		_active = Vector2i.ZERO
+		_held_for = 0.0
+		return
+	if walkers.menu != null and walkers.is_pressed("shortcuts") and walkers.menu.open_shortcuts({"close_action": walkers.movement().actions["shortcuts"]}) != null:
 		_active = Vector2i.ZERO
 		_held_for = 0.0
 		return

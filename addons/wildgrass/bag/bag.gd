@@ -16,6 +16,11 @@ signal money_changed(money: int)
 signal given(id: StringName, count: int)
 ## A pocket's order changed.
 signal sorted(pocket: StringName)
+## An item was registered, moved or unregistered.
+signal registered_changed
+
+## The keys an item can be registered on, in the order offered.
+const KEYS: Array[StringName] = [&"up", &"left", &"down", &"right"]
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
@@ -35,6 +40,10 @@ var _order: Array[StringName] = []
 var _money := 0
 ## Where the bag screen was left in each mode: mode -> `{pocket, line}`.
 var _places: Dictionary[StringName, Dictionary] = {}
+## The item on each key: key -> id.
+var _keys: Dictionary[StringName, StringName] = {}
+## The favourites, on no key, in the order registered.
+var _favourites: Array[StringName] = []
 var _dialogue: _Dialogue
 var _screens: _ScreenRegistry
 var _reveal: WgScreen
@@ -126,9 +135,15 @@ func has(id: StringName, at_least := 1) -> bool:
 	return count(id) >= at_least
 
 
-## The items held in a pocket, in the order received or sorted.
+## The items held in a pocket, in the order received or sorted; in a
+## `registered` pocket, the items registered that are held.
 func items(pocket: StringName) -> Array[StringName]:
 	var found: Array[StringName] = []
+	if _is_registered_pocket(pocket):
+		for id in registered():
+			if has(id):
+				found.append(id)
+		return found
 	for id in _order:
 		var item := _items.item(id)
 		if item != null and item.pocket == pocket:
@@ -139,25 +154,20 @@ func items(pocket: StringName) -> Array[StringName]:
 ## Sorts a pocket, kept in the bag's order and saved: `number`, by the
 ## items' positions (the data's order); `name`, by their names as shown
 ## (`texts`), accents and case aside, the numbers in them counted ("TM2"
-## before "TM10"), then by position. Ties keep the order they had.
+## before "TM10"), then by position; `favourites`, the items registered
+## first, in the order of `registered()`. Ties keep the order they had. In a
+## `registered` pocket, `number` and `name` sort the favourites; the keys'
+## items stay first.
 func sort(pocket: StringName, by: StringName = &"number") -> void:
-	if by != &"number" and by != &"name":
-		log.warn(&"bag", "cannot sort by '%s': by number or by name" % by)
+	if by != &"number" and by != &"name" and by != &"favourites":
+		log.warn(&"bag", "cannot sort by '%s': by number, by name or favourites first" % by)
 		return
-	var ordered := items(pocket)
-	var before := ordered.duplicate()
-	var names := {}
-	if by == &"name":
-		var server := TextServerManager.get_primary_interface()
-		for id in ordered:
-			var shown := texts.label(_items.item(id).name) if texts != null else _items.item(id).name
-			names[id] = server.strip_diacritics(shown)
-	ordered.sort_custom(func(a: StringName, b: StringName) -> bool:
-		if by == &"name" and names[a].naturalnocasecmp_to(names[b]) != 0:
-			return names[a].naturalnocasecmp_to(names[b]) < 0
-		var left := _items.item(a).position
-		var right := _items.item(b).position
-		return left < right or (left == right and before.find(a) < before.find(b)))
+	if _is_registered_pocket(pocket):
+		if by != &"favourites":
+			_favourites = _sorted(_favourites, by)
+			sorted.emit(pocket)
+		return
+	var ordered := _sorted(items(pocket), by)
 	var slots: Array[int] = []
 	for index in _order.size():
 		if _order[index] in ordered:
@@ -165,6 +175,65 @@ func sort(pocket: StringName, by: StringName = &"number") -> void:
 	for index in slots.size():
 		_order[slots[index]] = ordered[index]
 	sorted.emit(pocket)
+
+
+## Registers `id` on `key` (`up`, `left`, `down`, `right`), or as a
+## favourite without one; it leaves the place it had. The item that held
+## the key becomes a favourite. False for an unknown item or key.
+func register(id: StringName, key: StringName = &"") -> bool:
+	if _items.item(id) == null:
+		return false
+	if not key.is_empty() and key not in KEYS:
+		log.warn(&"bag", "cannot register %s on '%s': up, left, down or right" % [id, key])
+		return false
+	if key.is_empty() and id in _favourites:
+		return true
+	_leave(id)
+	if key.is_empty():
+		_favourites.append(id)
+	else:
+		if _keys.has(key):
+			_favourites.append(_keys[key])
+		_keys[key] = id
+	registered_changed.emit()
+	return true
+
+
+## Unregisters `id`, on a key or a favourite; false if it was not.
+func unregister(id: StringName) -> bool:
+	if not is_registered(id):
+		return false
+	_leave(id)
+	registered_changed.emit()
+	return true
+
+
+func is_registered(id: StringName) -> bool:
+	return id in _favourites or not key_of(id).is_empty()
+
+
+## The key `id` is registered on; empty for a favourite, or not registered.
+func key_of(id: StringName) -> StringName:
+	for key in _keys:
+		if _keys[key] == id:
+			return key
+	return &""
+
+
+## The item registered on `key`; empty if none.
+func on_key(key: StringName) -> StringName:
+	return _keys.get(key, &"")
+
+
+## Every item registered, held or not: the keys' (up, left, down, right),
+## then the favourites in their order.
+func registered() -> Array[StringName]:
+	var found: Array[StringName] = []
+	for key in KEYS:
+		if _keys.has(key):
+			found.append(_keys[key])
+	found.append_array(_favourites)
+	return found
 
 
 ## True if `id` is held, usable outside battle, and has a use.
@@ -218,7 +287,13 @@ func state() -> Dictionary:
 	var places := {}
 	for mode in _places:
 		places[str(mode)] = {"pocket": str(_places[mode]["pocket"]), "line": _places[mode]["line"]}
-	return {"items": held, "money": _money, "places": places}
+	var keys := {}
+	for key in _keys:
+		keys[str(key)] = str(_keys[key])
+	var favourites := []
+	for id in _favourites:
+		favourites.append(str(id))
+	return {"items": held, "money": _money, "places": places, "registered": {"keys": keys, "favourites": favourites}}
 
 
 func restore(saved: Dictionary) -> void:
@@ -235,6 +310,23 @@ func restore(saved: Dictionary) -> void:
 			var kept: Variant = places[mode]
 			if kept is Dictionary and kept.has("pocket"):
 				set_place(StringName(str(mode)), StringName(str(kept["pocket"])), int(kept.get("line", 0)))
+	var saved_registered: Variant = saved.get("registered", {})
+	if not saved_registered is Dictionary:
+		return
+	# Each known item once, in its first place: the keys', then the
+	# favourites.
+	var keys: Variant = saved_registered.get("keys", {})
+	if keys is Dictionary:
+		for key in KEYS:
+			var id := StringName(str(keys.get(str(key), "")))
+			if not id.is_empty() and not is_registered(id) and _items.item(id) != null:
+				_keys[key] = id
+	var favourites: Variant = saved_registered.get("favourites", [])
+	if favourites is Array:
+		for entry: Variant in favourites:
+			var id := StringName(str(entry))
+			if not id.is_empty() and not is_registered(id) and _items.item(id) != null:
+				_favourites.append(id)
 
 
 func reset() -> void:
@@ -242,6 +334,46 @@ func reset() -> void:
 	_order.clear()
 	_money = 0
 	_places.clear()
+	_keys.clear()
+	_favourites.clear()
+
+
+## `ids` sorted `by` number or name; ties keep their order.
+func _sorted(ids: Array[StringName], by: StringName) -> Array[StringName]:
+	var ordered: Array[StringName] = ids.duplicate()
+	var before: Array[StringName] = ids.duplicate()
+	var names := {}
+	var firsts := registered()
+	if by == &"name":
+		var server := TextServerManager.get_primary_interface()
+		for id in ordered:
+			var shown := texts.label(_items.item(id).name) if texts != null else _items.item(id).name
+			names[id] = server.strip_diacritics(shown)
+	ordered.sort_custom(func(a: StringName, b: StringName) -> bool:
+		if by == &"favourites":
+			var rank_a := firsts.find(a) if a in firsts else firsts.size()
+			var rank_b := firsts.find(b) if b in firsts else firsts.size()
+			if rank_a != rank_b:
+				return rank_a < rank_b
+			return before.find(a) < before.find(b)
+		if by == &"name" and names[a].naturalnocasecmp_to(names[b]) != 0:
+			return names[a].naturalnocasecmp_to(names[b]) < 0
+		var left := _items.item(a).position
+		var right := _items.item(b).position
+		return left < right or (left == right and before.find(a) < before.find(b)))
+	return ordered
+
+
+## Takes `id` off its key, or out of the favourites.
+func _leave(id: StringName) -> void:
+	_favourites.erase(id)
+	var key := key_of(id)
+	if not key.is_empty():
+		_keys.erase(key)
+
+
+func _is_registered_pocket(pocket: StringName) -> bool:
+	return bool(config().pocket(pocket).get("registered", false))
 
 
 func _give_tag(value: String) -> void:

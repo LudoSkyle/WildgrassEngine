@@ -149,7 +149,7 @@ func test_an_item_offers_use_with_a_use_toss_when_consumed_and_cancel() -> void:
 	_press("ui_accept")
 	_write()
 	assert_str(_box_text()).is_equal("Potion is selected.")
-	assert_array(_choices()).is_equal(["Use", "Toss", "Cancel"])
+	assert_array(_choices()).is_equal(["Use", "Register", "Toss", "Cancel"])
 	var details := screen.get_node("Box/Details") as Control
 	assert_bool(details.visible).is_false()
 	_press("ui_accept")
@@ -165,6 +165,8 @@ func test_an_item_offers_use_with_a_use_toss_when_consumed_and_cancel() -> void:
 
 
 func test_toss_asks_how_many_unless_there_is_one_then_yes_or_no() -> void:
+	# Not usable: nothing to register, Toss comes first.
+	(_world.items.item(&"potion") as WgItem).usable = false
 	_world.bag.add(&"potion", 3)
 	_open()
 	_press("ui_accept")
@@ -192,6 +194,8 @@ func test_toss_asks_how_many_unless_there_is_one_then_yes_or_no() -> void:
 
 
 func test_toss_cancelled_at_how_many_takes_nothing_and_asks_nothing_more() -> void:
+	# Not usable: nothing to register, Toss comes first.
+	(_world.items.item(&"potion") as WgItem).usable = false
 	_world.bag.add(&"potion", 3)
 	_open()
 	_press("ui_accept")
@@ -398,7 +402,7 @@ func test_the_sort_key_asks_how_sorts_the_pocket_and_says_so() -> void:
 	_press_sort()
 	_write()
 	assert_str(_box_text()).is_equal("How do you want to sort your items?")
-	assert_array(_choices()).is_equal(["By Name", "By Number", "Cancel"])
+	assert_array(_choices()).is_equal(["By Name", "By Number", "Favourites first", "Cancel"])
 	assert_bool((screen.get_node("Box/Details") as Control).visible).is_false()
 	_press("ui_accept")
 	assert_array(_rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Antidote", "Elixir", "Potion"])
@@ -469,3 +473,149 @@ func test_a_sort_key_godot_lacks_is_logged_once() -> void:
 	_press_sort()
 	assert_bool(_world.dialogue.is_open()).is_false()
 	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("no input action 'no_such_action'"))).has_size(1)
+
+
+func _registering(pockets := [{"id": "medicine", "name": "Medicine"}, {"id": "favourites", "name": "Favourites", "registered": true}], more := {}) -> void:
+	var config := {"pockets": pockets}
+	config.merge(more)
+	_world.sandbox.write_json("config/bag.json", config)
+	_three_medicines()
+	(_world.items.item(&"elixir") as WgItem).usable = true
+
+
+func _pick(answer: int) -> void:
+	for step in answer:
+		_press("ui_down")
+	_press("ui_accept")
+
+
+func test_register_asks_where_and_unregister_asks_nothing() -> void:
+	_registering()
+	var screen := _open()
+	_press("ui_accept")
+	_write()
+	_pick(0)
+	_write()
+	assert_str(_box_text()).is_equal("Register Potion where?")
+	assert_array(_choices()).is_equal(["↑", "←", "↓", "→", "Favourite"])
+	assert_bool((screen.get_node("Box/Details") as Control).visible).is_false()
+	_pick(1)
+	await get_tree().process_frame
+	assert_str(_world.bag.on_key(&"left")).is_equal("potion")
+	assert_bool((screen.get_node("Box/Details") as Control).visible).is_true()
+	# Registered, it offers to unregister; done at once.
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Deselect", "Toss", "Cancel"])
+	_pick(0)
+	await get_tree().process_frame
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_bool(_world.bag.is_registered(&"potion")).is_false()
+	# As a favourite.
+	_press("ui_down")
+	_press("ui_accept")
+	_write()
+	_pick(0)
+	_write()
+	_pick(4)
+	assert_array(_world.bag.registered()).is_equal([&"elixir"])
+
+
+func test_register_cancelled_registers_nothing() -> void:
+	_registering()
+	_open()
+	_press("ui_accept")
+	_write()
+	_pick(0)
+	_write()
+	_press("ui_cancel")
+	await get_tree().process_frame
+	assert_array(_world.bag.registered()).is_empty()
+	assert_bool(_world.dialogue.is_open()).is_false()
+
+
+func test_an_item_not_usable_or_a_bag_that_does_not_register_offers_no_register() -> void:
+	_registering([{"id": "medicine", "name": "Medicine"}, {"id": "favourites", "name": "Favourites", "registered": true}], {"register": false})
+	var screen := _open()
+	assert_array(screen.pockets).is_equal([&"medicine"])
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Toss", "Cancel"])
+	_press("ui_cancel")
+	await get_tree().process_frame
+	# Not offered, but one registered by a script still offers Deselect.
+	_world.bag.register(&"potion")
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Deselect", "Toss", "Cancel"])
+
+
+func test_an_item_not_usable_offers_no_register() -> void:
+	_registering()
+	_open()
+	_press("ui_down")
+	_press("ui_down")
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Toss", "Cancel"])
+
+
+func test_the_favourites_pocket_lists_the_registered_held_and_follows_them() -> void:
+	_registering()
+	_world.bag.register(&"antidote")
+	_world.bag.register(&"elixir", &"down")
+	_world.bag.register(&"bell")
+	var screen := _open(&"favourites")
+	assert_str(_pocket_name(screen)).is_equal("Favourites")
+	assert_array(_rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Elixir", "Antidote"])
+	_press("ui_down")
+	_press("ui_accept")
+	_write()
+	_pick(0)
+	await get_tree().process_frame
+	assert_array(_rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Elixir"])
+	assert_str(screen.selected()).is_equal("elixir")
+	# A script's registration shows at once.
+	_world.bag.register(&"potion")
+	assert_array(_rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Elixir", "Potion"])
+	var listeners := _world.bag.registered_changed.get_connections().size()
+	_press("ui_cancel")
+	assert_int(_world.bag.registered_changed.get_connections().size()).is_equal(listeners - 1)
+
+
+func test_the_favourites_pocket_shows_in_the_menu_mode_only() -> void:
+	_registering()
+	assert_array(_open_in(&"hold").pockets).is_equal([&"medicine"])
+	_press("ui_cancel")
+	assert_array(_open_in(&"hold", {"pockets": ["favourites", "medicine"]}).pockets).is_equal([&"medicine"])
+	_press("ui_cancel")
+	assert_array(_open_in(&"menu").pockets).is_equal([&"medicine", &"favourites"])
+
+
+func test_favourites_first_sorts_and_says_nothing_and_is_not_offered_in_the_favourites() -> void:
+	_registering()
+	_world.bag.register(&"antidote")
+	_world.bag.register(&"elixir")
+	var screen := _open()
+	_press_sort()
+	_write()
+	_pick(2)
+	await get_tree().process_frame
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_array(_rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Antidote", "Elixir", "Potion"])
+	_press("ui_right")
+	_press_sort()
+	_write()
+	assert_array(_choices()).is_equal(["By Name", "By Number", "Cancel"])
+	_pick(0)
+	assert_array(_rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Antidote", "Elixir"])
+	_write()
+	assert_str(_box_text()).is_equal("Sorted items by name!")
+
+
+func test_a_bag_that_does_not_register_does_not_offer_favourites_first() -> void:
+	_registering([{"id": "medicine", "name": "Medicine"}], {"register": false})
+	_open()
+	_press_sort()
+	_write()
+	assert_array(_choices()).is_equal(["By Name", "By Number", "Cancel"])

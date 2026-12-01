@@ -56,11 +56,13 @@ than one, if it has one.
 		{ "id": "balls", "name": "wg.pocket.balls" },
 		{ "id": "tms", "name": "wg.pocket.tms" },
 		{ "id": "berries", "name": "wg.pocket.berries" },
-		{ "id": "key_items", "name": "wg.pocket.key_items", "reveal": true }
+		{ "id": "key_items", "name": "wg.pocket.key_items", "reveal": true },
+		{ "id": "favourites", "name": "wg.pocket.favourites", "registered": true }
 	],
 	"max_count": 99,
 	"max_money": 999999,
 	"remember_place": true,
+	"register": true,
 	"actions": { "sort": "ui_focus_prev" }
 }
 ```
@@ -69,16 +71,25 @@ than one, if it has one.
   pockets, in Studio's order with Studio's names, from the Studio layer.
 - An item names its pocket by id. An item of a pocket the config does not
   have is in the bag, in no pocket shown (Studio's letters).
+- A pocket `registered` lists the items registered (see below), whatever
+  their pocket, rather than a pocket's: the Favourites. The bag screen shows
+  it in the `menu` mode only, and only with `register`; an item can be in
+  it and in its own pocket.
 - `consumed` (and `stacks`) decide counts, `consumed` tossing; `reveal` is the pocket's: giving one
   of its items shows it on the `item_reveal` screen.
 - `max_count` 0: no limit.
 - `remember_place`: the bag screen opens where it was left (see below);
   false, on the first pocket, at the top.
+- `register`: the bag screen offers to register items, the Favourites
+  pocket and the sort favourites first; false, none of them (the bag still
+  keeps what a script registers).
 
   | Setting | Default | Studio | Mirage |
   |---|---|---|---|
   | `remember_place` | true | true | false: Mirage's bag always opens on its first pocket, at the top |
   | `actions.sort` | `ui_focus_prev` | the same: Studio's Y | `""`: Mirage's bag does not sort |
+  | `register` | true | true | false: Mirage registers nothing |
+  | `movement` config's `actions.shortcuts` | `ui_focus_prev` | the same: Studio's Y | `""`: no shortcuts on Mirage's maps |
 - `actions`: the input map action of each of the bag screen's own keys
   (`sort`); empty, the key does nothing; one Godot lacks is logged once
   when pressed. An unknown key is logged and dropped; a key not given keeps
@@ -99,6 +110,14 @@ Wildgrass.bag.spend(200)              # false if not enough
 Wildgrass.bag.can_use(&"potion")      # held, usable, with a use
 await Wildgrass.bag.use(&"potion")    # false if not used
 Wildgrass.bag.place(&"menu")          # {"pocket": &"balls", "line": 2}, or {}
+Wildgrass.bag.register(&"bicycle", &"up")  # on a key: up, left, down, right
+Wildgrass.bag.register(&"repel")      # a favourite, on no key
+Wildgrass.bag.unregister(&"repel")
+Wildgrass.bag.registered()            # keys' items (up, left, down, right), then favourites
+Wildgrass.bag.on_key(&"up")           # &"bicycle", or &""
+Wildgrass.bag.key_of(&"bicycle")      # &"up"; &"" for a favourite or not registered
+Wildgrass.bag.is_registered(&"repel")
+Wildgrass.bag.sort(&"items", &"favourites")  # the registered ones first
 ```
 
 - `add()` refuses what would go past `max_count`, or past 1 for an item not
@@ -112,7 +131,23 @@ Wildgrass.bag.place(&"menu")          # {"pocket": &"balls", "line": 2}, or {}
   position. Ties keep the order they had. Another way is logged, and sorts
   nothing. The reference compares names letter code by letter code
   ("Élixir" after "Zinc", "TM10" before "TM2") and its ties fall anyhow.
-- Adding records `obtain_item` for quests. Quests' `money` and `item`
+  `favourites`: the items registered first, in the order of `registered()`,
+  then the others in the order they had: the bag's order, so it holds in
+  a list that filters a pocket (a battle's), where the reference's is lost.
+  In a `registered` pocket, `name` and `number` sort the favourites, the
+  keys' items staying first, on their keys; `favourites` does nothing.
+- **Registered items**: four keys, `up`, `left`, `down`, `right`, each
+  holding an item, then favourites, on no key, in the order registered.
+  An item is in one place at most: registered again, it leaves the other
+  (the reference lets an item hold two keys, or a key and a favourite).
+  Registered on a key taken, the item that held it becomes a favourite
+  rather than being lost. A known item only, else false; an unknown key is
+  logged. An item used up stays registered, and comes back with the next
+  one: a `registered` pocket lists the items held, never an empty key (the
+  reference lists "None" lines, that open the item menu). Signal
+  `registered_changed()`. Saved with the game; a game saved before has
+  none, and a save naming an unknown key or an item twice keeps each item
+  once, its first place.- Adding records `obtain_item` for quests. Quests' `money` and `item`
   earnings are given here; quests gain a check per kind of earning, and
   `claim()` gives nothing, and stays to claim, while one would not fit.
 - Condition terms: `has:potion`, `has:potion*3`, `money:500` (at least).
@@ -173,7 +208,9 @@ by default), `full_text` (`"No room for {item}."`), `invisible`.
 A replaceable screen, `bag` (`WgBagScreen`), the engine's in Godot's theme:
 pockets, the list of the pocket with counts, the icon and description of the
 item under the cursor; on an item: Use (if usable and a use is registered),
-Toss (a consumed item only; how many, then Yes / No), Cancel.
+Register (an item usable outside battle, with `register`) or Unregister
+(an item registered), Toss (a consumed item only; how many, then Yes / No),
+Cancel.
 
 - Every pocket of the config shows, an empty one included; left and right
   turn them, wrapping; up and down move the cursor, stopping at the ends. Each
@@ -191,7 +228,15 @@ Toss (a consumed item only; how many, then Yes / No), Cancel.
   says so (`sorted_by_name_text`, `sorted_by_number_text`); the cursor
   keeps its line, as the reference's. A pocket of fewer than two items has
   nothing to sort: the `buzzer` sound, nothing asked (the reference asks,
-  and says it sorted). A sort by a script shows at once.
+  and says it sorted). A sort by a script shows at once. With `register`,
+  a third way, Favourites first (`favourites_first_choice`), says nothing,
+  as the reference's; not offered in the Favourites pocket (the
+  reference offers it there, and does nothing).
+- **Register** asks where (`register_text`): ↑, ←, ↓, →, Favourite
+  (`up_choice`… `favourite_choice`); the cancel key registers nothing (the
+  reference's registers the item as a favourite). Unregister asks
+  nothing. The list follows the registrations: an item unregistered in the
+  Favourites pocket leaves it at once.
 - **It opens where it was left in its mode**: the pocket, and the line in
   it, kept by the bag (`place()`) as it closes. A pocket asked by `open()`
   wins, with the line kept only if it is that pocket. A mode never opened,
@@ -203,7 +248,9 @@ Toss (a consumed item only; how many, then Yes / No), Cancel.
   top, nothing kept.
 - Its texts (`selected_text`, the choices, `toss_count_text`,
   `toss_confirm_text`, `sort_text`, `by_name_choice`, `by_number_choice`,
-  `sorted_by_name_text`, `sorted_by_number_text`) are the scene's. Arguments of `open()`: `pocket`, the
+  `sorted_by_name_text`, `sorted_by_number_text`, `register_choice`,
+  `unregister_choice`, `register_text`, the keys' and favourite's choices,
+  `favourites_first_choice`) are the scene's. Arguments of `open()`: `pocket`, the
   pocket shown first; `bag`, `dialogue`, `texts` (the engine's).
 
 - `Wildgrass.dialogue.ask_number(text, {min, max, default})` (feature 4's
@@ -215,12 +262,38 @@ Toss (a consumed item only; how many, then Yes / No), Cancel.
   outside battle with a use; a consumed item used is removed.
 - The pause menu opens it (feature 10), or `Wildgrass.screens.open(&"bag")`.
 
+## The shortcuts screen
+
+On a map, the `movement` config's `shortcuts` action (`ui_focus_prev`,
+Studio's Y) opens `shortcuts` (`WgShortcutsScreen`), a replaceable screen:
+the four keys, from the top, up, left, down, right, each with its item's
+icon, name and count, or `empty_text` (`wg.bag.no_item`).
+
+- It opens as the pause menu does (`Wildgrass.menu.open_shortcuts()`): not
+  while the menu is shut (`menu.enabled` false), a screen is open or a warp
+  runs, nor with the bag locked (`bag_locked`), nor without `register`. An
+  empty action: no key opens it, and nothing is logged.
+- A direction uses its key's item, as the bag's Use: an empty key, an item
+  not held, or one with no use outside battle gives the `buzzer` sound; an
+  item used closes the screen, one refused (its use returned false) leaves
+  it open. Keys wait while an item is in use; a direction held does not
+  go again.
+- Cancel or the shortcuts action closes it; the key that closes it does not
+  open it again in the same frame.
+- Its nodes (`rows`, a child per key named `Up`, `Left`, `Down`, `Right`,
+  each with `Key`, `Icon`, `Name`, `Count`) and texts (`up_text`…
+  `right_text`, the bag screen's arrows, and `empty_text`) are the scene's.
+  Arguments of `open()`: `close_action`, the action that closes it too;
+  `bag`, `dialogue`, `texts`, `audio` (the engine's).
+
 ## Later
 
 - Using an item on a Pokémon, holding one: Pokémon (feature 12).
 - Shops (buying, selling at half price): with the towns that have them.
-- Registering an item to a key, favourites, and sorting favourites first:
-  next, with Studio's bag (feature 27).
+- A key's item that needs a Pokémon (a Potion): with using an item on a
+  Pokémon (feature 27); until then, the `buzzer`.
+- A mark on the items registered in the list, the shortcuts' look: with
+  Studio's bag (feature 27).
 - How a screen shows its details (Studio's compact or wide information),
   kept for every mode: with Studio's bag (feature 27).
 - A cursor back at the top when a pocket turns (Mirage's bag): with
@@ -254,4 +327,12 @@ remembered, a screen closed before showing a pocket; sorting by number and
 by name as shown (accents, case, numbers, ties, without texts), saved, told,
 another way refused, the config's keys; the sort key asking, sorting and
 saying so, cancelled, nothing to sort, a script's sort shown, a key left
-empty or that Godot lacks. Studio items: feature 10 bis.
+empty or that Godot lacks; registering on a key and as a favourite, one
+place per item, a key taken, unknown items and keys, unregistering, an item
+used up and back, through JSON with old saves and broken entries, favourites
+first and sorting the Favourites; the screen's Register and Unregister, where
+asked, cancelled, the Favourites pocket (held items only, following the
+registrations, in the `menu` mode only, not without `register`), Favourites
+first offered or not; the shortcuts screen's rows, using a key's item,
+refused, an empty key or an item not held, a direction held, closing by cancel or the action
+without reopening, when it does not open, an empty action. Studio items: feature 10 bis.

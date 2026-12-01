@@ -7,7 +7,8 @@ const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 
 ## Studio's pockets, in Studio's order: its number (`socket`), the engine's
-## pocket, its name among Studio's texts; giving a key item shows it.
+## pocket, its name among Studio's texts; giving a key item shows it; the
+## Favourites list the items registered.
 const POCKETS: Array[Dictionary] = [
 	{"id": "items", "name": "{text:100015:4}", "socket": 1},
 	{"id": "balls", "name": "{text:100015:1}", "socket": 2},
@@ -15,6 +16,7 @@ const POCKETS: Array[Dictionary] = [
 	{"id": "tms", "name": "{text:100015:5}", "socket": 3},
 	{"id": "key_items", "name": "{text:100015:8}", "socket": 5, "reveal": true},
 	{"id": "berries", "name": "{text:100015:3}", "socket": 4},
+	{"id": "favourites", "name": "{text:9000:151}", "socket": 8, "registered": true},
 ]
 ## The item files, inside the data folder: `<id>.json`.
 const FOLDER := "Studio/items/"

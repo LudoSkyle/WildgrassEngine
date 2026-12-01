@@ -253,7 +253,7 @@ func test_an_unknown_way_to_sort_is_logged_and_sorts_nothing() -> void:
 	_world.bag.sort(&"berries", &"count")
 	assert_array(_world.bag.items(&"berries")).is_equal([&"zinc", &"bell"])
 	assert_array(told).is_empty()
-	assert_array(_world.logged).contains(["WARN cannot sort by 'count': by number or by name"])
+	assert_array(_world.logged).contains(["WARN cannot sort by 'count': by number, by name or favourites first"])
 
 
 func test_the_bag_config_keeps_its_keys_known() -> void:
@@ -266,3 +266,152 @@ func test_the_bag_config_keeps_its_keys_known() -> void:
 func test_a_bag_config_without_keys_keeps_the_engine_s() -> void:
 	_world.sandbox.write_json("config/bag.json", {"actions": {}})
 	assert_dict(_world.bag.config().actions).is_equal({"sort": "ui_focus_prev"})
+
+
+func _registering() -> void:
+	_item(&"bicycle", &"key_items", 0).consumed = false
+	_item(&"repel", &"items", 0)
+	for id: StringName in [&"potion", &"antidote", &"bicycle", &"repel", &"bell"]:
+		_world.bag.add(id)
+
+
+func test_an_item_is_registered_on_a_key_or_as_a_favourite_in_one_place() -> void:
+	var bag := _world.bag
+	_registering()
+	var told := [0]
+	bag.registered_changed.connect(func() -> void: told[0] += 1)
+	assert_bool(bag.register(&"bicycle", &"up")).is_true()
+	assert_bool(bag.register(&"repel")).is_true()
+	assert_bool(bag.register(&"potion", &"right")).is_true()
+	assert_array(bag.registered()).is_equal([&"bicycle", &"potion", &"repel"])
+	assert_str(bag.on_key(&"up")).is_equal("bicycle")
+	assert_str(bag.key_of(&"potion")).is_equal("right")
+	assert_str(bag.key_of(&"repel")).is_empty()
+	assert_bool(bag.is_registered(&"repel")).is_true()
+	assert_bool(bag.is_registered(&"antidote")).is_false()
+	# Moved to another key, it leaves the first; as a favourite, its key.
+	bag.register(&"bicycle", &"left")
+	assert_str(bag.on_key(&"up")).is_empty()
+	assert_str(bag.on_key(&"left")).is_equal("bicycle")
+	bag.register(&"potion")
+	assert_str(bag.on_key(&"right")).is_empty()
+	assert_array(bag.registered()).is_equal([&"bicycle", &"repel", &"potion"])
+	# A favourite registered as one again keeps its place.
+	bag.register(&"repel")
+	assert_array(bag.registered()).is_equal([&"bicycle", &"repel", &"potion"])
+	# On a key taken, the item that held it becomes a favourite.
+	bag.register(&"repel", &"left")
+	assert_str(bag.on_key(&"left")).is_equal("repel")
+	assert_array(bag.registered()).is_equal([&"repel", &"potion", &"bicycle"])
+	assert_int(told[0]).is_equal(6)
+
+
+func test_registering_refuses_an_unknown_item_or_key() -> void:
+	var bag := _world.bag
+	_registering()
+	assert_bool(bag.register(&"nope")).is_false()
+	assert_bool(bag.register(&"bicycle", &"middle")).is_false()
+	assert_array(bag.registered()).is_empty()
+	assert_array(_world.logged).contains(["WARN cannot register bicycle on 'middle': up, left, down or right"])
+	# An item not held may be registered: it shows once held.
+	assert_bool(bag.register(&"super_potion", &"down")).is_true()
+
+
+func test_unregistering_frees_a_key_or_a_favourite() -> void:
+	var bag := _world.bag
+	_registering()
+	bag.register(&"bicycle", &"up")
+	bag.register(&"repel")
+	var told := [0]
+	bag.registered_changed.connect(func() -> void: told[0] += 1)
+	assert_bool(bag.unregister(&"bicycle")).is_true()
+	assert_str(bag.on_key(&"up")).is_empty()
+	assert_bool(bag.unregister(&"repel")).is_true()
+	assert_bool(bag.unregister(&"repel")).is_false()
+	assert_array(bag.registered()).is_empty()
+	assert_int(told[0]).is_equal(2)
+
+
+func test_the_favourites_pocket_lists_the_items_registered_that_are_held() -> void:
+	var bag := _world.bag
+	_registering()
+	bag.register(&"repel")
+	bag.register(&"potion", &"down")
+	bag.register(&"bicycle", &"up")
+	assert_array(bag.items(&"favourites")).is_equal([&"bicycle", &"potion", &"repel"])
+	# Used up, it stays registered, and comes back with the next one.
+	bag.remove(&"potion")
+	assert_array(bag.items(&"favourites")).is_equal([&"bicycle", &"repel"])
+	assert_str(bag.on_key(&"down")).is_equal("potion")
+	bag.add(&"potion")
+	assert_array(bag.items(&"favourites")).is_equal([&"bicycle", &"potion", &"repel"])
+	# Still in its own pocket too.
+	assert_array(bag.items(&"medicine")).is_equal([&"antidote", &"potion"])
+
+
+func test_the_registered_go_through_json_each_item_once() -> void:
+	var bag := _world.bag
+	_registering()
+	bag.register(&"bicycle", &"up")
+	bag.register(&"potion", &"right")
+	bag.register(&"repel")
+	bag.register(&"bell")
+	var saved: Variant = JSON.parse_string(JSON.stringify(bag.state()))
+	bag.reset()
+	assert_array(bag.registered()).is_empty()
+	bag.restore(saved)
+	assert_array(bag.registered()).is_equal([&"bicycle", &"potion", &"repel", &"bell"])
+	assert_str(bag.key_of(&"potion")).is_equal("right")
+	# Unknown keys and items, an item twice: each known item once, first place.
+	bag.restore({"registered": {"keys": {"middle": "bell", "up": "bicycle", "left": "nope", "down": "bicycle"}, "favourites": ["bicycle", "repel", "", "repel", 3]}})
+	assert_array(bag.registered()).is_equal([&"bicycle", &"repel"])
+	assert_str(bag.key_of(&"bicycle")).is_equal("up")
+	# A game saved before, or a broken entry: none.
+	bag.restore({"items": [], "money": 0})
+	assert_array(bag.registered()).is_empty()
+	bag.restore({"registered": ["bicycle"]})
+	assert_array(bag.registered()).is_empty()
+	bag.restore({"registered": {"keys": ["up"], "favourites": "repel"}})
+	assert_array(bag.registered()).is_empty()
+
+
+func test_favourites_first_puts_the_registered_first_in_the_bag_s_order() -> void:
+	var bag := _world.bag
+	for id: StringName in [&"potion", &"super_potion", &"antidote"]:
+		bag.add(id)
+	_item(&"elixir", &"medicine", 0)
+	bag.add(&"elixir")
+	bag.register(&"elixir")
+	bag.register(&"antidote", &"right")
+	var told: Array[StringName] = []
+	bag.sorted.connect(func(pocket: StringName) -> void: told.append(pocket))
+	bag.sort(&"medicine", &"favourites")
+	# The keys' first, then the favourites, then the others as they were.
+	assert_array(bag.items(&"medicine")).is_equal([&"antidote", &"elixir", &"potion", &"super_potion"])
+	assert_array(told).is_equal([&"medicine"])
+	assert_array(bag.state()["items"].map(func(entry: Array) -> String: return entry[0])).is_equal(["antidote", "elixir", "potion", "super_potion"])
+
+
+func test_sorting_the_favourites_keeps_the_keys_items_first() -> void:
+	var bag := _world.bag
+	_named(&"zinc", "Zinc", 1)
+	_named(&"oran", "Oran", 3)
+	_named(&"aspear", "Aspear", 2)
+	_named(&"cheri", "Cheri", 4)
+	bag.register(&"zinc")
+	bag.register(&"oran")
+	bag.register(&"cheri", &"up")
+	bag.register(&"aspear")
+	var told: Array[StringName] = []
+	bag.sorted.connect(func(pocket: StringName) -> void: told.append(pocket))
+	bag.sort(&"favourites", &"name")
+	assert_array(bag.items(&"favourites")).is_equal([&"cheri", &"aspear", &"oran", &"zinc"])
+	bag.sort(&"favourites", &"number")
+	assert_array(bag.items(&"favourites")).is_equal([&"cheri", &"zinc", &"aspear", &"oran"])
+	assert_array(told).is_equal([&"favourites", &"favourites"])
+	# Favourites first there does nothing.
+	bag.sort(&"favourites", &"favourites")
+	assert_array(bag.items(&"favourites")).is_equal([&"cheri", &"zinc", &"aspear", &"oran"])
+	assert_array(told).has_size(2)
+	# The berries' own order is not touched.
+	assert_array(bag.items(&"berries")).is_equal([&"zinc", &"oran", &"aspear", &"cheri"])
