@@ -250,9 +250,4 @@ func _show_state() -> void:
 
 ## The look config of `registry`, registered if the game has not yet.
 func _look(registry: Variant) -> WgStudioLookConfig:
-	if not registry is Object or registry == null:
-		return WgStudioLookConfig.new()
-	if not registry.call(&"is_registered", &"look"):
-		registry.call(&"register", &"look", WgStudioLookConfig, "look")
-	var found: Variant = registry.call(&"get_config", &"look")
-	return found if found is WgStudioLookConfig else WgStudioLookConfig.new()
+	return _Look.config_of(registry)

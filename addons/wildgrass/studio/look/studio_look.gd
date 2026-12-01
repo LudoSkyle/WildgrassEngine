@@ -77,6 +77,17 @@ static func skin(look: WgStudioLookConfig, skin_name: String) -> Texture2D:
 
 ## Picture `picture_name` (`.png`) of `folder`: imported, or read from the
 ## file in a Studio project; null if missing.
+## The `look` config of a config registry, declared there if it was not;
+## the look's defaults without a registry.
+static func config_of(registry: Variant) -> WgStudioLookConfig:
+	if not registry is Object or registry == null:
+		return WgStudioLookConfig.new()
+	if not registry.call(&"is_registered", &"look"):
+		registry.call(&"register", &"look", WgStudioLookConfig, "look")
+	var found: Variant = registry.call(&"get_config", &"look")
+	return found if found is WgStudioLookConfig else WgStudioLookConfig.new()
+
+
 static func picture(folder: String, picture_name: String) -> Texture2D:
 	var path := folder.path_join(picture_name + ".png")
 	if ResourceLoader.exists(path):

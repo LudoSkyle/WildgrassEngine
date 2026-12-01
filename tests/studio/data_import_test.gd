@@ -83,6 +83,25 @@ func test_the_highest_level_unless_the_game_has_its_own() -> void:
 	assert_that(JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/pokemon.json"))).is_equal({"max_level": 120.0})
 
 
+func test_the_effort_limits_go_with_the_highest_level() -> void:
+	_world.sandbox.write_json("Data/configs/settings_config.json", {"pokemonMaxLevel": 100})
+	_world.sandbox.write_json("Data/configs/stats.json", {"max_total_ev": 300, "max_stat_ev": 100})
+	_importer.write_config()
+	assert_that(JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/pokemon.json"))).is_equal({"max_level": 100.0, "max_ev": 100.0, "max_ev_total": 300.0})
+
+
+func test_the_bag_s_config_as_studio_s_bag_unless_the_game_has_its_own() -> void:
+	_world.sandbox.write_json("Data/configs/settings_config.json", {"maxBagItemCount": 999})
+	assert_str(_importer.write_bag_config()).is_equal(_world.sandbox.root + "config/bag.json")
+	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/bag.json"))
+	assert_array((written["pockets"] as Array).map(func(pocket: Dictionary) -> String: return pocket["id"])).is_equal(["items", "balls", "medicine", "tms", "key_items", "berries", "favourites"])
+	assert_dict(written["pockets"][4]).is_equal({"id": "key_items", "name": "wg.pocket.key_items", "reveal": true})
+	assert_dict(written["pockets"][6]).is_equal({"id": "favourites", "name": "wg.pocket.favourites", "registered": true})
+	assert_array([written["info"], written["max_count"]]).is_equal(["compact", 999.0])
+	_world.sandbox.write_json("config/bag.json", {"max_count": 5})
+	assert_str(_importer.write_bag_config()).is_empty()
+
+
 func test_a_broken_file_is_a_problem() -> void:
 	_world.sandbox.write_json("Data/Studio/moves/pound.json", {"klass": "Move", "id": 1, "dbSymbol": "tackle"})
 	assert_int(_importer.write_moves()).is_equal(0)

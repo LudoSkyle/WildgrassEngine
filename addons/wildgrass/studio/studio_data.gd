@@ -114,22 +114,56 @@ func write_translations() -> String:
 	return texts_file if _words.write_translations(texts_file) else ""
 
 
-## Writes the `pokemon` config with Studio's highest level, unless the game
-## has one. Returns its path, or "".
+## Writes the `pokemon` config with Studio's highest level and effort
+## limits (`stats.json`), unless the game has one. Returns its path, or "".
 func write_config() -> String:
 	var path := _paths.resolve(&"config", "pokemon.json")
-	var settings := _paths.resolve(&"data", "configs/settings_config.json")
-	if FileAccess.file_exists(path) or not FileAccess.file_exists(settings):
+	var data := _studio_config("settings_config")
+	if FileAccess.file_exists(path) or not data.has("pokemonMaxLevel"):
 		return ""
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(settings))
-	if not data is Dictionary or not (data as Dictionary).has("pokemonMaxLevel"):
+	var given := {"max_level": int(data["pokemonMaxLevel"])}
+	var stats := _studio_config("stats")
+	var names := {"max_stat_ev": "max_ev", "max_total_ev": "max_ev_total"}
+	for key: String in names:
+		if stats.has(key):
+			given[names[key]] = int(stats[key])
+	return _write_config(path, given)
+
+
+## Writes the `bag` config as Studio's bag, unless the game has one: its
+## pockets in Studio's order (the engine's words), its limit, its info
+## compact. Returns its path, or "".
+func write_bag_config() -> String:
+	var path := _paths.resolve(&"config", "bag.json")
+	if FileAccess.file_exists(path):
 		return ""
+	var pockets := []
+	for pocket: Dictionary in _StudioItems.POCKETS:
+		var kept := pocket.duplicate()
+		kept.erase("socket")
+		kept["name"] = "wg.pocket.%s" % pocket["id"]
+		pockets.append(kept)
+	var given := {"pockets": pockets, "info": "compact"}
+	var settings := _studio_config("settings_config")
+	if settings.has("maxBagItemCount"):
+		given["max_count"] = int(settings["maxBagItemCount"])
+	return _write_config(path, given)
+
+
+## A Studio config file, `Data/configs/<name>.json`; {} if missing or broken.
+func _studio_config(file_name: String) -> Dictionary:
+	var source := _paths.resolve(&"data", "configs/%s.json" % file_name)
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(source)) if FileAccess.file_exists(source) else null
+	return data if data is Dictionary else {}
+
+
+func _write_config(path: String, given: Dictionary) -> String:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		problems.append("%s: cannot be written" % path)
 		return ""
-	file.store_string(JSON.stringify({"max_level": int(data["pokemonMaxLevel"])}, "\t") + "\n")
+	file.store_string(JSON.stringify(given, "\t") + "\n")
 	return path
 
 

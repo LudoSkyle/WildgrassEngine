@@ -201,6 +201,21 @@ func selected() -> StringName:
 	return _shown[_line()] if _line() < _shown.size() else &""
 
 
+## The lines of the list shown, as written: the items' names, then the
+## Cancel line; what a look draws, and what a test reads.
+func shown_lines() -> Array[String]:
+	var lines: Array[String] = []
+	for id in _shown:
+		lines.append(texts.label(bag.item(id).name))
+	lines.append(texts.label(cancel_line))
+	return lines
+
+
+## The pocket's name as shown, or what a search shows in its place.
+func shown_pocket_name() -> String:
+	return texts.label(searching_text if _searching else bag.config().pocket(pocket).get("name", String(pocket)))
+
+
 ## True while letters are typed to search the bag.
 func is_searching() -> bool:
 	return _searching

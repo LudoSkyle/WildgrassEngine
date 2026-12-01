@@ -188,6 +188,102 @@ an icon unless the game gives its row. Nine buttons fit (16 + 9 × 24 =
 | sound on opening, on cancel | `menu`, `cancel` | decision, none | Mirage's |
 | the mouse | yes | yes | yes |
 
+## Step 3: the bag
+
+Studio's bag does more than the engine's: it sorts, registers items to
+keys and keeps favourites, searches, gives an item to a Pokémon, shows its
+items two ways, remembers where it was. Each of those is the engine's to
+do first, plain (feature 8), one at a time; Studio's look comes after, in
+`studio/look/`, as the menu's did.
+
+### First, in the engine (feature 8)
+
+| Evolution | What the reference does | What we do |
+|---|---|---|
+| **Remembered place** (done, feature 8) | the pocket and the line, per mode; the info mode, globally | the same, saved with the game (the info mode with the look); a mode never opened starts on its first pocket, not on another mode's place nor on the second pocket (the reference's first opening does) |
+| **Sort** (done, feature 8) | by name, by number (the data's order), favourites first; the bag's order changed and saved | the same, `Wildgrass.bag.sort(pocket, by)`, names as shown, accents and case aside; in a battle's filtered list too (the reference's favourites sort is lost there) |
+| **Registered items** (done, feature 8, with the shortcuts screen) | four keys (up, left, down, right) and favourites after them; a Favourites pocket lists them | the same, saved; the Favourites pocket lists the items registered, never an empty slot (the reference shows "None" lines that open the full action menu) |
+| **Search** (done, feature 8) | every item held, a pattern on its name, a letter matching nothing becoming a wildcard; left by Enter only | the items the mode shows; cancel leaves it too, the list and the pocket's name back as they were (the reference keeps "Searching..." and the filtered list) |
+| **Give** (done, features 8 and 25) | opens the party to give the item to a Pokémon | the same, through the party screen (feature 25) |
+| **Use on a Pokémon** (done for healing, PP, EVs and mints, features 8 and 25; Rare Candy, stones and TMs next) | opens the party when the item needs one | the same |
+| **Locked bag** | its counts read 0, the menu hides the Bag | the menu's part is done (`bag_locked`, feature 10) |
+
+### Then, Studio's look
+
+`WgStudioBagScreen` (`studio/look/studio_bag_screen.tscn`), the engine's
+bag screen drawn as the reference draws it, on 320 × 240, its pictures from
+the look's `interface_folder` (copied at import: `bag/*`, `team/fond`,
+`tcard/button_background`, `pokedex/buttons`, `pokedex/key_short`). No
+capture of Studio's bag exists: every number below is read from the
+reference's code, and checked on our captures, zoomed at each junction.
+Text is drawn 2 pixels above its box, with Studio's shadow; font 0 unless
+said.
+
+- **Background**: `team/fond` (336 × 256), drifting 16 pixels right and
+  down in 0.5 s, then back to its start, for ever; z −10.
+- **Pockets**: a 20 × 23 cell each, at x 20 × i, y 198, from
+  `bag/pockets_inactive` (8 cells: items, balls, medicine, TMs, key items,
+  berries, letters, favourites); the shown one from `bag/pockets_active`,
+  at y 192.
+- **Pocket name**: `bag/win_pocket` at (15, 4); the name centred in 87 at
+  (20, 8), color 10; "Searching..." while searching.
+- **Bag**: `bag/bag` (8 drawings of 56 × 58, a girl's `bag/bag_girl`, 64
+  wide), centred at (71, 103), the drawing of the pocket's cell; hidden in
+  the wide info. Turning a pocket shakes it, a frame each: x 71, 70, 69,
+  70, 70, 72, 73, 71, the list and name turning on the 4th frame, the
+  drawing on the 5th.
+- **List**: 9 buttons `bag/button_list` (114 × 24) at x 191, y 18 + 25 i,
+  the 3rd (the line under the cursor) at x 183; each its line's name at
+  +7, +2, color 10, the Cancel line as an item's; slots before the first
+  line or past the last hidden. No counts in the list.
+- **Arrow**: `bag/arrow` at (166, 72), at x 165 every other half second.
+- **Scroll bar**: `bag/scroll` at (309, 36); its thumb `bag/button_scroll`
+  at x 308, y 36 + 160 × line ÷ lines (the Cancel line's index, 1 at least).
+- **Compact info** (the bag's `info`, feature 8): `bag/win_info_compact`
+  at (9, 145); the icon at (10, 148); `bag/num_x` at (44, 152) and the
+  count at (50, 144), color 10, for a consumed item only; the name at
+  (45, 159), color 24.
+- **Wide info**: `bag/win_info_wide` at (0, 33); the icon at (0, 36);
+  `num_x` at (34, 40) and the count at (41, 32); `bag/icon_fav` at
+  (147, 39) for an item registered; the name at (34, 48), color 24; the
+  description at (3, 68), wrapped in 151 pixels.
+- **The Cancel line** shows `icons/return` in the info windows, nothing
+  else.
+- **Top**: `bag/overlay_<language>` (`overlay_en` else) over it all.
+- **Bottom**: `tcard/button_background` at (0, 214); four key buttons at
+  x 3, 83, 163, 243, y 219, from `pokedex/buttons` (74 × 19 cells, the
+  last one's column 2), each its key's picture (`pokedex/key_short`, 16 ×
+  16 cells) and its word at +17, +1 in font 20, color 20 (the last 21):
+  `: action`, `: info`, `: sort`, `: quit` (the `hold` mode: `: give`,
+  `: cancel`).
+- **While asking** (an item's choices, the sort's), the screen is shaded
+  but the line and the info window: `bag/selec_compact_shadow` or
+  `bag/selec_wide_shadow`, as the info is.
+- **Searching**: `bag/search_bar` at (3, 220), the letters at (32, 219),
+  over the bottom bar.
+- **Sounds**: moving and turning `cursor`, closing `cancel` (the engine's
+  screens' own).
+
+### What we do better (besides the table above)
+
+- The bag rests at x 71 after a shake (the reference's drifts to 72).
+- The pocket and the bag's drawing change on the same frame.
+- A line's slide covers its 25 pixels both ways evenly, in 3 frames, the
+  chosen button moving with it (the reference slides 18 up and 16 down,
+  then jumps, and moves the button only one way).
+- The list, the scroll bar and the info change on the same frame (the
+  reference's info leads its list by a slide).
+- The scroll bar follows the list after an item is used or tossed.
+- A search ends with the pocket's name and list back (feature 8).
+
+### Not yet (the bag)
+
+- The choices in Studio's button windows (`team/select_button`, against x
+  306) and the line in `team/win_txt` at the bottom, as the reference asks
+  in the bag and the party: an evolution of the dialogue first, for every
+  screen. Until then, the choices are asked in Studio's message box.
+- The mouse; the shop's price and the `berry` mode.
+
 ## Not yet
 
 - Studio's number input (`numin_bg.png`, a digit at a time): the engine's

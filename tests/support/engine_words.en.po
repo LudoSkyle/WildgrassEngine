@@ -222,6 +222,24 @@ msgstr "Search"
 msgid "wg.bag.searching"
 msgstr "Searching..."
 
+msgid "wg.bag.key_action"
+msgstr ": action"
+
+msgid "wg.bag.key_give"
+msgstr ": give"
+
+msgid "wg.bag.key_info"
+msgstr ": info"
+
+msgid "wg.bag.key_sort"
+msgstr ": sort"
+
+msgid "wg.bag.key_quit"
+msgstr ": quit"
+
+msgid "wg.bag.key_cancel"
+msgstr ": cancel"
+
 msgid "wg.pocket.items"
 msgstr "Items"
 

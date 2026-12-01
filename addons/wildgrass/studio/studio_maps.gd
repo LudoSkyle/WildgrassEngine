@@ -6,9 +6,23 @@ extends RefCounted
 
 ## The engine's cell, and Studio's tiles: 16 px pictures drawn doubled.
 const CELL := 16
-## The interface pictures Studio's screens use, as `graphics/interface/`
-## names them: copied by `write_look()`.
-const INTERFACE_PICTURES: Array[String] = ["menu_button", "menu_icons"]
+## The pictures Studio's screens use, as Studio's `graphics/` names them,
+## and where they go in the look's `interface_folder`: copied by
+## `write_look()`.
+const INTERFACE_PICTURES: Dictionary[String, String] = {
+	"interface/menu_button": "menu_button", "interface/menu_icons": "menu_icons",
+	"interface/bag/arrow": "bag/arrow", "interface/bag/bag": "bag/bag", "interface/bag/bag_girl": "bag/bag_girl",
+	"interface/bag/button_list": "bag/button_list", "interface/bag/button_scroll": "bag/button_scroll",
+	"interface/bag/icon_fav": "bag/icon_fav", "interface/bag/num_x": "bag/num_x",
+	"interface/bag/overlay_en": "bag/overlay_en", "interface/bag/overlay_fr": "bag/overlay_fr",
+	"interface/bag/pockets_active": "bag/pockets_active", "interface/bag/pockets_inactive": "bag/pockets_inactive",
+	"interface/bag/scroll": "bag/scroll", "interface/bag/search_bar": "bag/search_bar",
+	"interface/bag/selec_compact_shadow": "bag/selec_compact_shadow", "interface/bag/selec_wide_shadow": "bag/selec_wide_shadow",
+	"interface/bag/win_info_compact": "bag/win_info_compact", "interface/bag/win_info_wide": "bag/win_info_wide",
+	"interface/bag/win_pocket": "bag/win_pocket", "interface/team/fond": "team/fond",
+	"interface/tcard/button_background": "tcard/button_background",
+	"pokedex/buttons": "pokedex/buttons", "pokedex/key_short": "pokedex/key_short", "icons/return": "icons/return",
+}
 const STUDIO_CELL := 32
 ## The special layers and their tileset; never drawn.
 const SPECIAL: Dictionary[String, String] = {
@@ -1164,6 +1178,11 @@ func write_text_colors() -> String:
 	return path
 
 
+static func _copy_if_changed(from: String, target: String) -> void:
+	if FileAccess.get_sha256(from) != FileAccess.get_sha256(target):
+		DirAccess.copy_absolute(from, ProjectSettings.globalize_path(target))
+
+
 ## Studio's look (feature 27): copies its fonts into `res://fonts/`, its
 ## windowskins into the game's `graphics/windowskins/` and the interface
 ## pictures its screens use (`INTERFACE_PICTURES`) into
@@ -1172,17 +1191,19 @@ func write_text_colors() -> String:
 ## kept. Returns the look's path, or "".
 func write_look() -> String:
 	var root := data_folder.path_join("..").simplify_path()
-	for copied: Array in [[root.path_join("Fonts"), fonts_folder, ".ttf", []], [root.path_join("graphics/windowskins"), skins_folder, ".png", []],
-			[root.path_join("graphics/interface"), interface_folder, ".png", INTERFACE_PICTURES]]:
+	for copied: Array in [[root.path_join("Fonts"), fonts_folder, ".ttf"], [root.path_join("graphics/windowskins"), skins_folder, ".png"]]:
 		if not DirAccess.dir_exists_absolute(copied[0]):
 			continue
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(copied[1]))
 		for file: String in DirAccess.get_files_at(copied[0]):
-			var only: Array = copied[3]
-			if file.to_lower().ends_with(copied[2]) and (only.is_empty() or file.get_basename() in only):
-				var target := str(copied[1]).path_join(file)
-				if FileAccess.get_sha256(copied[0].path_join(file)) != FileAccess.get_sha256(target):
-					DirAccess.copy_absolute(copied[0].path_join(file), ProjectSettings.globalize_path(target))
+			if file.to_lower().ends_with(copied[2]):
+				_copy_if_changed(copied[0].path_join(file), str(copied[1]).path_join(file))
+	for source: String in INTERFACE_PICTURES:
+		var from := root.path_join("graphics").path_join(source + ".png")
+		if FileAccess.file_exists(from):
+			var target := interface_folder.path_join(INTERFACE_PICTURES[source] + ".png")
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(target.get_base_dir()))
+			_copy_if_changed(from, target)
 	var look := _StudioLookSource.read(data_folder, fonts_folder, skins_folder, interface_folder)
 	var path := config_folder.path_join("look.json")
 	if not _write_json(path, look):

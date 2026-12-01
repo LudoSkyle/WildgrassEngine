@@ -874,3 +874,14 @@ func test_a_compact_config_opens_without_the_description_and_an_empty_key_does_n
 	event.pressed = true
 	_world.screens.handle_input(event)
 	assert_str(_world.bag.info()).is_equal("compact")
+
+
+func test_the_lines_and_the_pocket_s_name_as_shown() -> void:
+	_world.bag.add(&"potion")
+	_world.bag.add(&"antidote")
+	var screen := _open()
+	assert_array(screen.shown_lines()).is_equal(["Potion", "Antidote", "Cancel"])
+	assert_str(screen.shown_pocket_name()).is_equal("Medicine")
+	screen._start_search()
+	assert_array(screen.shown_lines()).is_equal(["Cancel"])
+	assert_str(screen.shown_pocket_name()).is_equal("Searching...")
