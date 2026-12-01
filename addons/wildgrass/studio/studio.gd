@@ -376,6 +376,8 @@ func _options() -> Dictionary:
 func _bag() -> Dictionary:
 	var given := _fields("settings_config", {"maxBagItemCount": "max_count"})
 	given["pockets"] = _StudioItems.pockets()
+	# The reference's bag opens compact until its X turns it.
+	given["info"] = "compact"
 	return given
 
 

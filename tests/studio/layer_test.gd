@@ -71,6 +71,7 @@ func test_studio_s_configs_become_the_engine_s() -> void:
 	assert_bool(save.save_anywhere).is_true()
 	assert_array(_world.options.config().order).is_equal(["message_speed", "volume", "battle_style"])
 	assert_int(_world.items.bag_config().max_count).is_equal(999)
+	assert_str(_world.items.bag_config().info).is_equal("compact")
 	assert_array(_world.logged).is_empty()
 
 

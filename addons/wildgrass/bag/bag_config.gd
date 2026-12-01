@@ -13,8 +13,9 @@ const POCKETS: Array[Dictionary] = [
 	{"id": "key_items", "name": "wg.pocket.key_items", "reveal": true},
 	{"id": "favourites", "name": "wg.pocket.favourites", "registered": true},
 ]
-## The bag screen's own keys: `sort`, Studio's Y.
-const DEFAULT_ACTIONS: Dictionary[String, String] = {"sort": "ui_focus_prev"}
+## The bag screen's own keys: `sort`, Studio's Y; `info`, Studio's X.
+const DEFAULT_ACTIONS: Dictionary[String, String] = {"sort": "ui_focus_prev", "info": "ui_focus_next"}
+const INFOS: Array[String] = ["compact", "wide"]
 
 ## Each `{"id", "name", "reveal", "registered"}`, in the order shown;
 ## `name` is a label.
@@ -30,6 +31,10 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {"sort": "ui_focus_prev"}
 ## The bag screen offers to register items, the Favourites pocket and the
 ## sort favourites first; false: none of them.
 @export var register := true
+## How the bag screen shows the item under the cursor at first: `wide`,
+## its description too, or `compact`; its `info` key turns one into the
+## other, kept by the bag, saved.
+@export var info := "wide"
 ## Input map action of each of the bag screen's own keys; empty: the key
 ## does nothing. Unset keys keep theirs.
 @export var actions: Dictionary[String, String] = DEFAULT_ACTIONS.duplicate()
@@ -53,6 +58,9 @@ func _validate() -> PackedStringArray:
 	if reveal_seconds < 0.0:
 		problems.append("reveal_seconds cannot be negative, got %s; using 1" % reveal_seconds)
 		reveal_seconds = 1.0
+	if info not in INFOS:
+		problems.append("info: compact or wide, got '%s'; using wide" % info)
+		info = "wide"
 	for key: String in actions.keys():
 		if not DEFAULT_ACTIONS.has(key):
 			problems.append("actions: unknown key '%s'" % key)

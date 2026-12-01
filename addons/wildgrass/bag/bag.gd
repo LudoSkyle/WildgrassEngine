@@ -40,6 +40,9 @@ var _order: Array[StringName] = []
 var _money := 0
 ## Where the bag screen was left in each mode: mode -> `{pocket, line}`.
 var _places: Dictionary[StringName, Dictionary] = {}
+## How the bag screen shows an item, once its `info` key turned it; empty:
+## the config's.
+var _info: StringName = &""
 ## The item on each key: key -> id.
 var _keys: Dictionary[StringName, StringName] = {}
 ## The favourites, on no key, in the order registered.
@@ -302,6 +305,20 @@ func set_place(mode: StringName, pocket: StringName, line: int) -> void:
 	_places[mode] = {"pocket": pocket, "line": maxi(line, 0)}
 
 
+## How the bag screen shows the item under the cursor: `compact` or
+## `wide`; the config's `info` until turned.
+func info() -> StringName:
+	return _info if not _info.is_empty() else StringName(config().info)
+
+
+## Keeps how the bag screen shows an item, saved with the game.
+func set_info(shown: StringName) -> void:
+	if String(shown) not in WgBagConfig.INFOS:
+		log.warn(&"bag", "info: compact or wide, got '%s'" % shown)
+		return
+	_info = shown
+
+
 ## Everything, as a dictionary JSON can hold.
 func state() -> Dictionary:
 	var held := []
@@ -316,7 +333,10 @@ func state() -> Dictionary:
 	var favourites := []
 	for id in _favourites:
 		favourites.append(str(id))
-	return {"items": held, "money": _money, "places": places, "registered": {"keys": keys, "favourites": favourites}}
+	var saved := {"items": held, "money": _money, "places": places, "registered": {"keys": keys, "favourites": favourites}}
+	if not _info.is_empty():
+		saved["info"] = str(_info)
+	return saved
 
 
 func restore(saved: Dictionary) -> void:
@@ -327,6 +347,8 @@ func restore(saved: Dictionary) -> void:
 			_order.append(id)
 			_counts[id] = int(entry[1])
 	_money = int(saved.get("money", 0))
+	if str(saved.get("info", "")) in WgBagConfig.INFOS:
+		_info = StringName(str(saved["info"]))
 	var places: Variant = saved.get("places", {})
 	if places is Dictionary:
 		for mode: Variant in places:
@@ -357,6 +379,7 @@ func reset() -> void:
 	_order.clear()
 	_money = 0
 	_places.clear()
+	_info = &""
 	_keys.clear()
 	_favourites.clear()
 

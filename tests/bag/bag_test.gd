@@ -257,15 +257,15 @@ func test_an_unknown_way_to_sort_is_logged_and_sorts_nothing() -> void:
 
 
 func test_the_bag_config_keeps_its_keys_known() -> void:
-	_world.sandbox.write_json("config/bag.json", {"actions": {"sort": "", "info": "x"}})
+	_world.sandbox.write_json("config/bag.json", {"actions": {"sort": "", "zoom": "x"}})
 	var config := _world.bag.config()
-	assert_dict(config.actions).is_equal({"sort": ""})
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("unknown key 'info'"))).has_size(1)
+	assert_dict(config.actions).is_equal({"sort": "", "info": "ui_focus_next"})
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("unknown key 'zoom'"))).has_size(1)
 
 
 func test_a_bag_config_without_keys_keeps_the_engine_s() -> void:
 	_world.sandbox.write_json("config/bag.json", {"actions": {}})
-	assert_dict(_world.bag.config().actions).is_equal({"sort": "ui_focus_prev"})
+	assert_dict(_world.bag.config().actions).is_equal({"sort": "ui_focus_prev", "info": "ui_focus_next"})
 
 
 func _registering() -> void:
@@ -443,3 +443,27 @@ func test_find_leaves_the_favourites_out_unless_asked() -> void:
 	_world.bag.register(&"oran")
 	assert_array(_world.bag.find(PackedStringArray(["o"]))).is_equal([&"oran"])
 	assert_array(_world.bag.find(PackedStringArray(["o"]), [&"favourites", &"berries"] as Array[StringName])).is_equal([&"oran"])
+
+
+func test_how_the_screen_shows_an_item_is_kept_and_saved_the_config_s_until_turned() -> void:
+	var bag := _world.bag
+	assert_str(bag.info()).is_equal("wide")
+	bag.set_info(&"compact")
+	assert_str(bag.info()).is_equal("compact")
+	bag.set_info(&"tiny")
+	assert_str(bag.info()).is_equal("compact")
+	assert_array(_world.logged).contains(["WARN info: compact or wide, got 'tiny'"])
+	var saved: Variant = JSON.parse_string(JSON.stringify(bag.state()))
+	bag.reset()
+	assert_str(bag.info()).is_equal("wide")
+	assert_bool(bag.state().has("info")).is_false()
+	bag.restore(saved)
+	assert_str(bag.info()).is_equal("compact")
+	bag.restore({"info": "huge"})
+	assert_str(bag.info()).is_equal("wide")
+
+
+func test_the_config_s_info_is_compact_or_wide() -> void:
+	_world.sandbox.write_json("config/bag.json", {"info": "large"})
+	assert_str(_world.bag.config().info).is_equal("wide")
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("info: compact or wide, got 'large'"))).has_size(1)
