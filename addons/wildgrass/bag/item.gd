@@ -5,7 +5,7 @@ class_name WgItem
 extends Resource
 
 @export var id: StringName = &""
-## Items that work alike share one: `constant_heal`, `repel`…
+## Items that work alike share one: `heal`, `repel`…
 @export var kind: StringName = &""
 @export var name := ""
 @export_multiline var description := ""

@@ -33,15 +33,18 @@ than one, if it has one.
   no icon loaded before it shows). **A Studio project's
   `Data/Studio/items/<id>.json` come from the Studio layer's source** (feature
   10 bis): `dbSymbol` is the id; the kind is its `klass` without `Item`, in
-  snake case (`ConstantHealItem` → `constant_heal`, `RepelItem` → `repel`,
-  `Item` → none); name, description and plural are
+  snake case (`RepelItem` → `repel`, `Item` → none), but an item that works
+  on a Pokémon takes the engine's kind (`ConstantHealItem` → `heal`, see
+  below); name, description and plural are
   placeholders of Studio texts `100012`, `100013`, `9001`; `socket` gives the
   pocket; `isLimited` is consumed, `isMapUsable` usable, `isHoldable` holdable; the icon is
   `graphics/icons/<icon>.png`; the fields of its kind go to `data`, Studio's
   number of the item as `data.number`; every Studio item stacks. A game's
   item wins. The data importer writes them as the game's own
   (`res://items/<id>.tres`, their texts keys, their icons copied): a game
-  imported from Studio reads no Studio file (feature 22, step 7).
+  imported from Studio reads no Studio file (feature 22, step 7). A game
+  imported before the engine's kinds of items that work on a Pokémon
+  imports its items again to have them.
 - An unknown item is logged; an icon missing is reported once.
 
 ## Pockets

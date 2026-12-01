@@ -406,3 +406,32 @@ func test_an_item_without_a_use_on_a_pokemon_is_refused_by_the_use_mode() -> voi
 	var screen := _world.screens.open(&"party", {"mode": &"use", "item": &"nope", "party": _world.party, "dialogue": _world.dialogue, "texts": _world.texts, "items": _world.items}) as WgPartyScreen
 	assert_bool(screen.is_closed()).is_true()
 	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("cannot use 'nope'"))).has_size(1)
+
+
+func test_a_shortcut_s_key_uses_its_item_through_the_party_and_closes_once_used() -> void:
+	var eevee := _make(&"eevee")
+	eevee.hp = 1
+	_world.bag.add(&"potion", 2)
+	_world.bag.register(&"potion", &"up")
+	var shortcuts := _world.screens.open(&"shortcuts", {"bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts})
+	_press("ui_up")
+	await _settle()
+	assert_object(_party_screen()).is_not_null()
+	# Cancelled: nothing used, the shortcuts still open.
+	_press("ui_cancel")
+	await _settle()
+	assert_object(_world.screens.top()).is_same(shortcuts)
+	assert_int(_world.bag.count(&"potion")).is_equal(2)
+	_press("ui_up")
+	await _settle()
+	_press("ui_accept")
+	_write()
+	_press("ui_accept")
+	await _settle()
+	_write()
+	assert_str(_box_text()).is_equal("Eevee recovered 20 HP.")
+	_press("ui_accept")
+	await _settle()
+	assert_bool(is_instance_valid(shortcuts)).is_false()
+	assert_object(_world.screens.top()).is_null()
+	assert_int(_world.bag.count(&"potion")).is_equal(1)
