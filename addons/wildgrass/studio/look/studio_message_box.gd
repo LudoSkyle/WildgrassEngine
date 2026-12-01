@@ -36,10 +36,17 @@ func _on_open(args: Dictionary) -> void:
 	var cursor := get_node_or_null(choice_cursor) as TextureRect
 	if cursor != null:
 		cursor.texture = _Look.skin(look, "cursor")
+	# Studio's shadow on the message and the speaker's name.
+	for written: Control in [_text, _speaker_name]:
+		if written != null and written.get_node_or_null(^"Shadow10") == null:
+			_Look.add_shadow(written, look)
 
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	for written: Control in [_text, _speaker_name]:
+		if written != null:
+			_Look.follow_shadow(written)
 	var cursor := get_node_or_null(choice_cursor) as CanvasItem
 	if cursor != null and cursor.visible:
 		_pulse = fmod(_pulse + delta * 60.0, PULSE_FRAMES)
@@ -86,6 +93,7 @@ func _open_choices() -> void:
 		if button.disabled:
 			written.add_theme_color_override(&"font_color", DISABLED_COLOR)
 		button.add_child(written)
+		_Look.add_shadow(written, look)
 
 
 ## The look config of `registry`, registered if the game has not yet.
