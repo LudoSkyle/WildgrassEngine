@@ -68,11 +68,13 @@ func _choices() -> Array[String]:
 	return shown
 
 
+## The items' rows, the Cancel line aside.
 func _rows(screen: WgBagScreen) -> Array:
 	var rows := []
 	for row: TreeItem in (screen.get_node("Box/List") as Tree).get_root().get_children():
 		rows.append([row.get_text(0), row.get_text(1)])
-	return rows
+	assert_array(rows.back()).is_equal(["Cancel", ""])
+	return rows.slice(0, -1)
 
 
 func _pocket_name(screen: WgBagScreen) -> String:
@@ -103,10 +105,21 @@ func test_it_shows_a_pocket_with_counts_and_turns_round_the_pockets_each_keeping
 	assert_object(_icon(screen)).is_same(_potion_icon)
 	assert_str(_description(screen)).is_equal("Heals 20 HP.")
 	_press("ui_down")
-	_press("ui_down")
 	assert_str(screen.selected()).is_equal("antidote")
 	assert_str(_selected_row(screen)).is_equal("Antidote")
 	assert_str(_description(screen)).is_equal("Cures poison.")
+	# Then the Cancel line, then round to the first, both ways.
+	_press("ui_down")
+	assert_str(screen.selected()).is_empty()
+	assert_str(_selected_row(screen)).is_equal("Cancel")
+	assert_object(_icon(screen)).is_null()
+	assert_str(_description(screen)).is_empty()
+	_press("ui_down")
+	assert_str(screen.selected()).is_equal("potion")
+	_press("ui_up")
+	assert_str(_selected_row(screen)).is_equal("Cancel")
+	_press("ui_up")
+	assert_str(screen.selected()).is_equal("antidote")
 	_press("ui_right")
 	assert_str(_pocket_name(screen)).is_equal("Key Items")
 	assert_array(_rows(screen)).is_equal([["Bell", ""]])
@@ -136,7 +149,8 @@ func test_it_follows_the_bag_while_open() -> void:
 	_press("ui_down")
 	_world.bag.remove(&"antidote")
 	assert_array(_rows(screen)).is_equal([["Potion", "×1"]])
-	assert_str(screen.selected()).is_equal("potion")
+	# Its line is now the Cancel line, as the reference's.
+	assert_str(screen.selected()).is_empty()
 	_world.bag.add(&"potion", 4)
 	assert_array(_rows(screen)).is_equal([["Potion", "×5"]])
 
@@ -347,9 +361,10 @@ func test_a_place_left_no_longer_shown_or_past_the_end_falls_back() -> void:
 	_press("ui_cancel")
 	_world.bag.set_place(&"menu", &"medicine", 7)
 	var screen := _open_in(&"menu")
-	assert_str(screen.selected()).is_equal("antidote")
+	assert_str(screen.selected()).is_empty()
+	assert_str(_selected_row(screen)).is_equal("Cancel")
 	_press("ui_cancel")
-	assert_dict(_world.bag.place(&"menu")).is_equal({"pocket": &"medicine", "line": 1})
+	assert_dict(_world.bag.place(&"menu")).is_equal({"pocket": &"medicine", "line": 2})
 
 
 func test_not_remembered_it_opens_on_the_first_pocket_at_the_top_and_keeps_nothing() -> void:
@@ -578,7 +593,7 @@ func test_the_favourites_pocket_lists_the_registered_held_and_follows_them() -> 
 	_pick(0)
 	await get_tree().process_frame
 	assert_array(_rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Elixir"])
-	assert_str(screen.selected()).is_equal("elixir")
+	assert_str(screen.selected()).is_empty()
 	# A script's registration shows at once.
 	_world.bag.register(&"potion")
 	assert_array(_rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Elixir", "Potion"])
@@ -785,3 +800,44 @@ func test_search_in_the_hold_mode_finds_in_its_pockets_only() -> void:
 	_press("ui_accept")
 	assert_bool(screen.is_closed()).is_true()
 	assert_str(screen.result).is_equal("antidote")
+
+
+func test_the_cancel_line_closes_the_bag_and_in_the_hold_mode_chooses_nothing() -> void:
+	_world.bag.add(&"potion")
+	var screen := _open()
+	_press("ui_down")
+	_press("ui_accept")
+	assert_bool(screen.is_closed()).is_true()
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_dict(_world.bag.place(&"menu")).is_equal({"pocket": &"medicine", "line": 1})
+	var hold := _open_in(&"hold")
+	_press("ui_up")
+	assert_str(hold.selected()).is_empty()
+	_press("ui_accept")
+	assert_bool(hold.is_closed()).is_true()
+	assert_str(hold.result).is_empty()
+
+
+func test_an_empty_pocket_has_its_cancel_line_alone() -> void:
+	var screen := _open(&"berries")
+	assert_array(_rows(screen)).is_empty()
+	assert_str(_selected_row(screen)).is_equal("Cancel")
+	_press("ui_down")
+	_press("ui_up")
+	assert_str(_selected_row(screen)).is_equal("Cancel")
+	_press("ui_accept")
+	assert_bool(screen.is_closed()).is_true()
+
+
+func test_in_a_search_the_cancel_line_ends_what_is_found_and_leaves_as_it_was() -> void:
+	var screen := await _searching_bag()
+	_type("pot")
+	_press("ui_up")
+	assert_str(_selected_row(screen)).is_equal("Cancel")
+	# The bag changing keeps it there.
+	_world.bag.add(&"potion")
+	assert_str(_selected_row(screen)).is_equal("Cancel")
+	_press("ui_accept")
+	assert_bool(screen.is_searching()).is_false()
+	assert_bool(screen.is_closed()).is_false()
+	assert_str(screen.selected()).is_equal("potion")

@@ -226,12 +226,15 @@ an egg in the party), Register (an item usable outside battle, with
 Cancel.
 
 - Every pocket of the config shows, an empty one included; left and right
-  turn them, wrapping; up and down move the cursor, stopping at the ends. Each
-  pocket keeps its cursor while the screen is open. A config without pockets
-  is logged, and the screen closes.
-- The list is the pocket's in the order received; an item not consumed shows
-  no count, and a long count widens its column. The screen follows the bag
-  while open.
+  turn them, wrapping; up and down move the cursor, wrapping round too, as
+  the reference's. Each pocket keeps its cursor while the screen is open. A
+  config without pockets is logged, and the screen closes.
+- The list is the pocket's in the order received, then a Cancel line
+  (`cancel_line`, the reference's and Mirage's last line): confirm on it
+  closes the bag (in the `hold` mode, with no item), as cancel does; on it,
+  no item is selected and the details are empty. An item not consumed
+  shows no count, and a long count widens its column. The screen follows
+  the bag while open.
 - The choices are asked in the message box ("{item} is selected."); the icon
   and description, which it covers, are hidden meanwhile. Toss asks how many
   only when there are more than one; the number cancelled, nothing more is
@@ -253,7 +256,8 @@ Cancel.
   found stands for any letter, as the reference's (a typo forgiven); 25
   letters at most; a key held types once, Backspace goes on. Enter on an
   item leaves the search for that item, in its pocket, the cursor on it;
-  cancel, or Enter with nothing found, leaves it where the bag was. Left,
+  cancel, Enter with nothing found or on the Cancel line, which ends what
+  is found too, leaves it where the bag was. Left,
   right and the sort key do nothing meanwhile; a bag closed meanwhile
   keeps the place it had. The reference searches every item held, even
   those its mode does not show, is left by Enter only, and stays on its
@@ -271,7 +275,7 @@ Cancel.
   it, kept by the bag (`place()`) as it closes. A pocket asked by `open()`
   wins, with the line kept only if it is that pocket. A mode never opened,
   or a pocket kept that is not shown (a `hold` list without it), starts on
-  the first pocket, at the top; a line past the end falls on the last. The
+  the first pocket, at the top; a line past the end falls on the Cancel line. The
   reference keeps the same per mode, but a mode never opened takes another
   mode's place, or the second pocket on a new game: each mode here starts
   on its own first pocket. `remember_place` false: the first pocket, at the
@@ -408,7 +412,9 @@ number, cancelled, keys waiting for a use, letting go of the bag, the engine's
 services, no pocket; places left kept per mode through JSON, old saves and
 broken entries, opening where left, modes apart, a mode never opened, a
 pocket asked, a pocket kept not shown, a line past the end, places not
-remembered, a screen closed before showing a pocket; sorting by number and
+remembered, a screen closed before showing a pocket; the Cancel line (closing, in the `hold` mode, an
+empty pocket, wrapping round both ways, kept as the place left, in a
+search); sorting by number and
 by name as shown (accents, case, numbers, ties, without texts), saved, told,
 another way refused, the config's keys; the sort key asking, sorting and
 saying so, cancelled, nothing to sort, a script's sort shown, a key left
