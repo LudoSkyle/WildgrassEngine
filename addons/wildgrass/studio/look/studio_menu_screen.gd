@@ -210,6 +210,18 @@ func _build() -> void:
 
 
 ## The trainer card's text is the player's name.
+func _buttons_in_place() -> bool:
+	return _buttons[0].get_parent() == _row
+
+
+func _retext() -> void:
+	for index in _buttons.size():
+		var text := _buttons[index].get_node_or_null(^"Text") as Label
+		if text != null:
+			text.text = _text_of(_shown[index])
+			_Look.follow_shadow(text)
+
+
 func _text_of(entry: Dictionary) -> String:
 	if entry["id"] == &"trainer_card" and _trainer != null:
 		return str(_trainer.get(&"name"))

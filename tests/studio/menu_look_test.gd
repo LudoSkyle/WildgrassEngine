@@ -105,6 +105,12 @@ func test_a_girl_s_bag_the_trainer_card_s_name_and_an_entry_without_an_icon() ->
 	assert_str((_button(screen, 1).get_node("Text") as Label).text).is_equal("Lyra")
 	assert_object(_button(screen, 4).get_node_or_null("Icon")).is_null()
 	assert_str((_button(screen, 4).get_node("Text") as Label).text).is_equal("Debug")
+	# Shown again with the same entries: the same buttons, their words new.
+	var card := _button(screen, 1)
+	_world.trainer.girl_name = "Kris"
+	screen.refresh()
+	assert_object(_button(screen, 1)).is_same(card)
+	assert_array([(card.get_node("Text") as Label).text, (card.get_node("Text/Shadow10") as Label).text]).is_equal(["Kris", "Kris"])
 
 
 func test_opening_slides_the_buttons_in_on_whole_pixels_with_the_blur_then_marks_the_chosen() -> void:
@@ -162,6 +168,7 @@ func test_cancel_slides_out_with_the_blur_without_a_sound_then_closes() -> void:
 
 func test_an_entry_s_screen_opens_once_the_menu_has_left_and_the_menu_slides_back_after_it() -> void:
 	var screen := _opened()
+	var first := _button(screen, 0)
 	_press("ui_accept")
 	assert_object(_world.screens.top()).is_same(screen)
 	_after(screen, 0.25)
@@ -173,6 +180,8 @@ func test_an_entry_s_screen_opens_once_the_menu_has_left_and_the_menu_slides_bac
 	assert_float(_button(screen, 0).position.x).is_equal(336.0)
 	_after(screen, 0.25)
 	assert_array([screen.offset, screen.blur, screen.is_busy()]).is_equal([0, 1.0, false])
+	# The same buttons, back.
+	assert_object(_button(screen, 0)).is_same(first)
 
 
 func test_an_entry_opening_two_screens_leaves_once_the_second_opening_at_once() -> void:
