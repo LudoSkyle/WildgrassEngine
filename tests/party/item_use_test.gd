@@ -1,0 +1,408 @@
+extends GdUnitTestSuite
+
+# Using an item on a Pokémon (features 8 and 25): the engine's kinds, the
+# party screen's `use` mode, the bag's use; Pokémon made by the tests'
+# maker, keys simulated, the message box written at once.
+
+const World := preload("res://tests/support/walking_world.gd")
+
+var _world: World
+var _names := Translation.new()
+
+
+func before_test() -> void:
+	_world = World.new(self)
+	_world.trainer.reset()
+	_world.pokemon.reset()
+	_world.sandbox.write_json("config/bag.json", {"pockets": [{"id": "medicine", "name": "Medicine"}]})
+	_names.locale = "en"
+	_names.add_message("test.species.pichu", "Pichu")
+	_names.add_message("test.species.eevee", "Eevee")
+	TranslationServer.add_translation(_names)
+	for id: StringName in [&"pichu", &"eevee"]:
+		var species := WgSpecies.new()
+		species.id = id
+		species.name = "test.species.%s" % id
+		var form := WgSpeciesForm.new()
+		form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
+		form.abilities.assign([&"static"])
+		form.female_rate = -1.0
+		species.forms.append(form)
+		_world.species.register(species)
+	for move_id: StringName in [&"tackle", &"growl"]:
+		var move := WgMove.new()
+		move.id = move_id
+		move.name = String(move_id).capitalize()
+		move.pp = 35 if move_id == &"tackle" else 40
+		_world.moves.register(move)
+	for at in 2:
+		var nature := WgNature.new()
+		nature.id = [&"hardy", &"adamant"][at]
+		nature.number = at
+		_world.natures.register(nature)
+	_item(&"potion", "Potion", &"heal", {"hp": 20})
+	_item(&"super_potion", "Super Potion", &"heal", {"hp_rate": 0.5, "friendship": -3})
+	_item(&"antidote", "Antidote", &"heal", {"statuses": [&"poison", &"toxic"]})
+	_item(&"full_restore", "Full Restore", &"heal", {"hp_rate": 1.0, "statuses": [&"poison", &"paralysis", &"burn", &"sleep", &"freeze", &"toxic"]})
+	_item(&"revive", "Revive", &"heal", {"hp_rate": 0.5, "statuses": [&"fainted"]})
+	_item(&"drop", "Drop", &"heal", {"hp_rate": 0.001})
+	_item(&"ether", "Ether", &"pp", {"pp": 10})
+	_item(&"elixir", "Elixir", &"all_pp", {"pp": 10})
+	_item(&"pp_up", "PP Up", &"pp_up", {})
+	_item(&"pp_max", "PP Max", &"pp_up", {"max": true})
+	_item(&"protein", "Protein", &"ev", {"stat": &"attack", "count": 10}).plural = "Proteins"
+	_item(&"pomeg", "Pomeg Berry", &"ev", {"stat": &"hp", "count": -10, "friendship": 2})
+	_item(&"adamant_mint", "Adamant Mint", &"nature", {"nature": &"adamant"})
+
+
+func after_test() -> void:
+	TranslationServer.remove_translation(_names)
+	_world.root.free()
+	_world.cleanup()
+
+
+func _item(id: StringName, item_name: String, kind: StringName, data: Dictionary) -> WgItem:
+	var item := WgItem.new()
+	item.id = id
+	item.name = item_name
+	item.kind = kind
+	item.pocket = &"medicine"
+	item.usable = true
+	item.data = data
+	_world.items.register(item)
+	return item
+
+
+func _make(species: StringName, options := {}) -> WgPokemon:
+	var pokemon := _world.pokemon.make(species, 10, {"moves": [&"tackle", &"growl"]})
+	for key: String in options:
+		pokemon.set(key, options[key])
+	_world.party.add(pokemon)
+	return pokemon
+
+
+func _press(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	_world.screens.handle_input(event)
+
+
+func _write() -> void:
+	_world.dialogue.box.set_process(false)
+	_world.dialogue.box.advance(10.0)
+
+
+func _box_text() -> String:
+	return _world.dialogue.box.shown_text()
+
+
+func _choices() -> Array[String]:
+	var shown: Array[String] = []
+	for child: Node in _world.dialogue.box.get_node("Choices").get_children():
+		var button := child as Button
+		if button.visible:
+			shown.append("[%s]" % button.text if button.disabled else button.text)
+	return shown
+
+
+func _settle() -> void:
+	for _frame in 3:
+		await get_tree().process_frame
+
+
+## The effect of `id` on `pokemon`, its messages written and read: what
+## `can` says, then what `use` returns and the lines said.
+func _apply(id: StringName, pokemon: WgPokemon) -> Array:
+	var item := _world.items.item(id)
+	var how := _world.items.pokemon_use_of(item)
+	var said: Array[String] = []
+	var could := bool((how["can"] as Callable).call(item, pokemon))
+	var run := [null]
+	var running := func() -> void: run[0] = await (how["use"] as Callable).call(item, pokemon)
+	running.call()
+	while run[0] == null:
+		await get_tree().process_frame
+		if _world.dialogue.is_open() and _world.dialogue.box != null:
+			_write()
+			if said.is_empty() or said.back() != _box_text():
+				said.append(_box_text())
+			_press("ui_accept")
+	return [could, run[0], said]
+
+
+func test_heal_restores_hp_and_cures_its_statuses_and_says_so() -> void:
+	var pichu := _make(&"pichu")
+	var most := pichu.max_hp()
+	assert_bool(_world.items.pokemon_use_of(_world.items.item(&"potion"))["can"].call(_world.items.item(&"potion"), pichu)).is_false()
+	pichu.hp = most - 15
+	assert_array(await _apply(&"potion", pichu)).is_equal([true, 1, ["Pichu recovered 15 HP."]])
+	assert_int(pichu.hp).is_equal(most)
+	pichu.status = &"toxic"
+	pichu.status_count = 3
+	assert_array(await _apply(&"antidote", pichu)).is_equal([true, 1, ["Pichu was cured of poisoning."]])
+	assert_array([pichu.status, pichu.status_count]).is_equal([&"", 0])
+	# A status it doesn't cure: nothing to do.
+	pichu.status = &"paralysis"
+	var antidote := _world.items.item(&"antidote")
+	assert_bool(_world.items.pokemon_use_of(antidote)["can"].call(antidote, pichu)).is_false()
+	pichu.status = &""
+	# A rate too small still gives 1.
+	pichu.hp = most - 5
+	assert_array(await _apply(&"drop", pichu)).is_equal([true, 1, ["Pichu recovered 1 HP."]])
+	pichu.hp = 1
+	pichu.status = &"sleep"
+	assert_array(await _apply(&"full_restore", pichu)).is_equal([true, 1, ["Pichu recovered %d HP." % (most - 1), "Pichu woke up!"]])
+	# A rate gives at least 1, friendship moves and stays within 0 to 255.
+	pichu.hp = 1
+	pichu.friendship = 2
+	await _apply(&"super_potion", pichu)
+	assert_int(pichu.friendship).is_equal(0)
+
+
+func test_a_fainted_one_only_takes_a_revive_and_an_egg_nothing() -> void:
+	var pichu := _make(&"pichu", {"hp": 0})
+	var item := _world.items.item(&"potion")
+	var how := _world.items.pokemon_use_of(item)
+	assert_bool(how["can"].call(item, pichu)).is_false()
+	var revive := _world.items.item(&"revive")
+	var revives := _world.items.pokemon_use_of(revive)
+	assert_bool(revives["can"].call(revive, _make(&"eevee"))).is_false()
+	assert_array(await _apply(&"revive", pichu)).is_equal([true, 1, ["Pichu recovered %d HP." % (pichu.max_hp() / 2)]])
+	var egg := _make(&"eevee", {"steps_left": 100})
+	egg.hp = 1
+	egg.status = &"poison"
+	for id: StringName in [&"potion", &"antidote", &"revive", &"ether", &"elixir", &"pp_up", &"protein", &"adamant_mint"]:
+		var found := _world.items.item(id)
+		assert_bool(_world.items.pokemon_use_of(found)["can"].call(found, egg)).override_failure_message(String(id)).is_false()
+
+
+func test_pp_items_work_on_a_move_or_on_every_move() -> void:
+	var pichu := _make(&"pichu")
+	var ether := _world.items.item(&"ether")
+	var how := _world.items.pokemon_use_of(ether)
+	assert_bool(how["can"].call(ether, pichu)).is_false()
+	pichu.moves[0].pp = 1
+	pichu.moves[1].pp = 38
+	assert_bool(how["can"].call(ether, pichu)).is_true()
+	assert_bool(how["move_can"].call(ether, pichu, pichu.moves[0])).is_true()
+	assert_bool(how["move_can"].call(ether, pichu, pichu.moves[1])).is_true()
+	pichu.moves[1].pp = 40
+	assert_bool(how["move_can"].call(ether, pichu, pichu.moves[1])).is_false()
+	assert_str(how["move_text"]).is_equal("wg.party.which_move_pp")
+	how["move_use"].call(ether, pichu, pichu.moves[0])
+	assert_int(pichu.moves[0].pp).is_equal(11)
+	# Never past its most.
+	pichu.moves[0].pp = 30
+	how["move_use"].call(ether, pichu, pichu.moves[0])
+	assert_int(pichu.moves[0].pp).is_equal(35)
+	pichu.moves[0].pp = 11
+	pichu.moves[1].pp = 35
+	assert_array(await _apply(&"elixir", pichu)).is_equal([true, 1, ["PP was restored."]])
+	assert_array([pichu.moves[0].pp, pichu.moves[1].pp]).is_equal([21, 40])
+
+
+func test_pp_up_raises_a_move_s_pp_by_a_fifth_up_to_eight_fifths() -> void:
+	var pichu := _make(&"pichu")
+	var up := _world.items.item(&"pp_up")
+	var how := _world.items.pokemon_use_of(up)
+	var tackle := pichu.moves[0]
+	tackle.pp = 3
+	how["move_use"].call(up, pichu, tackle)
+	assert_array([tackle.max_pp, tackle.pp]).is_equal([42, 42])
+	for _time in 3:
+		how["move_use"].call(up, pichu, tackle)
+	assert_int(tackle.max_pp).is_equal(56)
+	assert_bool(how["move_can"].call(up, pichu, tackle)).is_false()
+	var top := _world.items.item(&"pp_max")
+	_world.items.pokemon_use_of(top)["move_use"].call(top, pichu, pichu.moves[1])
+	assert_int(pichu.moves[1].max_pp).is_equal(64)
+	assert_bool(_world.items.pokemon_use_of(top)["can"].call(top, pichu)).is_false()
+
+
+func test_ev_items_ask_how_many_and_stop_at_the_limits() -> void:
+	# The config was read as the maker was reset: changed in place.
+	var config := _world.config.get_config(&"pokemon") as WgPokemonConfig
+	config.max_ev = 30
+	config.max_ev_total = 50
+	var pichu := _make(&"pichu")
+	pichu.evs[&"hp"] = 25
+	_world.bag.add(&"protein", 5)
+	var protein := _world.items.item(&"protein")
+	var how := _world.items.pokemon_use_of(protein)
+	assert_bool(how["can"].call(protein, pichu)).is_true()
+	var run := [null]
+	var running := func() -> void: run[0] = await how["use"].call(protein, pichu)
+	running.call()
+	_write()
+	assert_str(_box_text()).is_equal("How many Proteins would you like to use?")
+	# Up to those that still change something: 25 left to the total, 3.
+	assert_str((_world.dialogue.box.get_node("Number/Value") as Label).text).is_equal("3")
+	_press("ui_accept")
+	_write()
+	assert_str(_box_text()).is_equal("Pichu's base Attack rose!")
+	_press("ui_accept")
+	await _settle()
+	assert_array([run[0], pichu.evs[&"attack"]]).is_equal([3, 25])
+	assert_bool(how["can"].call(protein, pichu)).is_false()
+	# Lowering, one at a time when one is enough: no question.
+	pichu.evs[&"hp"] = 5
+	assert_array(await _apply(&"pomeg", pichu)).is_equal([true, 1, ["Pichu's base HP fell!"]])
+	assert_int(pichu.evs[&"hp"]).is_equal(0)
+	assert_bool(_world.items.pokemon_use_of(_world.items.item(&"pomeg"))["can"].call(_world.items.item(&"pomeg"), pichu)).is_false()
+
+
+func test_a_mint_changes_the_nature() -> void:
+	var pichu := _make(&"pichu", {"nature": 0})
+	assert_array(await _apply(&"adamant_mint", pichu)).is_equal([true, 1, ["Pichu's stats may have changed due to the effects of the Adamant Mint!"]])
+	assert_int(pichu.nature).is_equal(1)
+	var mint := _world.items.item(&"adamant_mint")
+	assert_bool(_world.items.pokemon_use_of(mint)["can"].call(mint, pichu)).is_false()
+
+
+## The bag's use of `id` run aside, its result in `got`.
+func _using(id: StringName, got: Array) -> void:
+	got.append(await _world.bag.use(id))
+
+
+func _party_screen() -> WgPartyScreen:
+	return _world.screens.top() as WgPartyScreen
+
+
+func _notes(screen: WgPartyScreen) -> Array:
+	return screen.get_node("Places").get_children().map(func(place: WgPartyPlace) -> String: return (place.get_node(place.item_name) as Label).text)
+
+
+func test_the_bag_s_use_opens_the_party_says_who_it_helps_and_uses_it_up() -> void:
+	var pichu := _make(&"pichu")
+	var eevee := _make(&"eevee")
+	eevee.hp = 1
+	_world.bag.add(&"potion", 2)
+	assert_bool(_world.bag.can_use(&"potion")).is_true()
+	var got := []
+	_using(&"potion", got)
+	await _settle()
+	var screen := _party_screen()
+	assert_str(screen.mode).is_equal("use")
+	assert_str((screen.get_node("Prompt") as Label).text).is_equal("Use on which Pokémon?")
+	assert_array(_notes(screen)).is_equal(["UNABLE!", "ABLE!"])
+	# One it can't help: said, and the screen stays.
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Use", "Cancel"])
+	_press("ui_accept")
+	await _settle()
+	_write()
+	assert_str(_box_text()).is_equal("It won't have any effect.")
+	_press("ui_accept")
+	await _settle()
+	assert_object(_party_screen()).is_same(screen)
+	_press("ui_right")
+	_press("ui_accept")
+	_write()
+	_press("ui_accept")
+	await _settle()
+	_write()
+	assert_str(_box_text()).is_equal("Eevee recovered 20 HP.")
+	_press("ui_accept")
+	await _settle()
+	assert_bool(is_instance_valid(screen)).is_false()
+	assert_array(got).is_equal([true])
+	assert_int(_world.bag.count(&"potion")).is_equal(1)
+	assert_int(pichu.hp).is_equal(pichu.max_hp())
+
+
+func test_cancelled_nothing_is_used_and_with_no_pokemon_it_says_so() -> void:
+	_world.bag.add(&"potion")
+	var got := []
+	_using(&"potion", got)
+	_write()
+	assert_str(_box_text()).is_equal("There's no Pokémon.")
+	_press("ui_accept")
+	await _settle()
+	assert_array(got).is_equal([false])
+	assert_object(_world.screens.top()).is_null()
+	_make(&"pichu").hp = 1
+	got.clear()
+	_using(&"potion", got)
+	await _settle()
+	_press("ui_cancel")
+	await _settle()
+	assert_array(got).is_equal([false])
+	assert_int(_world.bag.count(&"potion")).is_equal(1)
+
+
+func test_a_move_is_asked_with_its_pp_those_it_cannot_help_greyed_and_cancel_goes_back() -> void:
+	var pichu := _make(&"pichu")
+	pichu.moves[0].pp = 5
+	_world.bag.add(&"ether")
+	var got := []
+	_using(&"ether", got)
+	await _settle()
+	var screen := _party_screen()
+	_press("ui_accept")
+	_write()
+	_press("ui_accept")
+	await _settle()
+	_write()
+	assert_str(_box_text()).is_equal("Restore PP to which move?")
+	assert_array(_choices()).is_equal(["Tackle  5/35", "[Growl  40/40]", "Cancel"])
+	_press("ui_cancel")
+	await _settle()
+	assert_object(_party_screen()).is_same(screen)
+	assert_int(_world.bag.count(&"ether")).is_equal(1)
+	_press("ui_accept")
+	_write()
+	_press("ui_accept")
+	await _settle()
+	_write()
+	_press("ui_accept")
+	await _settle()
+	_write()
+	assert_str(_box_text()).is_equal("PP was restored.")
+	_press("ui_accept")
+	await _settle()
+	assert_array([got, pichu.moves[0].pp, _world.bag.count(&"ether")]).is_equal([[true], 15, 0])
+
+
+func test_an_ev_item_takes_from_the_bag_as_many_as_used() -> void:
+	_make(&"pichu")
+	_world.bag.add(&"protein", 5)
+	var got := []
+	_using(&"protein", got)
+	await _settle()
+	_press("ui_accept")
+	_write()
+	_press("ui_accept")
+	await _settle()
+	_write()
+	_press("ui_down")
+	_press("ui_accept")
+	await _settle()
+	_write()
+	_press("ui_accept")
+	await _settle()
+	assert_array([got, _world.bag.count(&"protein")]).is_equal([[true], 1])
+	# Cancelled at how many: none.
+	_world.bag.add(&"protein", 4)
+	got.clear()
+	_using(&"protein", got)
+	await _settle()
+	_press("ui_accept")
+	_write()
+	_press("ui_accept")
+	await _settle()
+	_write()
+	_press("ui_cancel")
+	await _settle()
+	assert_object(_party_screen()).is_not_null()
+	_press("ui_cancel")
+	await _settle()
+	assert_array([got, _world.bag.count(&"protein")]).is_equal([[false], 5])
+
+
+func test_an_item_without_a_use_on_a_pokemon_is_refused_by_the_use_mode() -> void:
+	_make(&"pichu")
+	var screen := _world.screens.open(&"party", {"mode": &"use", "item": &"nope", "party": _world.party, "dialogue": _world.dialogue, "texts": _world.texts, "items": _world.items}) as WgPartyScreen
+	assert_bool(screen.is_closed()).is_true()
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("cannot use 'nope'"))).has_size(1)

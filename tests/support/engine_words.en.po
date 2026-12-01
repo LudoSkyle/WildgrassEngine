@@ -489,6 +489,69 @@ msgstr "FRZ"
 msgid "wg.party.choose"
 msgstr "Choose a Pokémon."
 
+msgid "wg.bag.no_effect"
+msgstr "It won't have any effect."
+
+msgid "wg.bag.no_pokemon"
+msgstr "There's no Pokémon."
+
+msgid "wg.party.use_on"
+msgstr "Use on which Pokémon?"
+
+msgid "wg.party.able"
+msgstr "ABLE!"
+
+msgid "wg.party.unable"
+msgstr "UNABLE!"
+
+msgid "wg.party.use"
+msgstr "Use"
+
+msgid "wg.party.move_pp"
+msgstr "{move}  {pp}/{max_pp}"
+
+msgid "wg.party.which_move_pp"
+msgstr "Restore PP to which move?"
+
+msgid "wg.party.which_move_pp_up"
+msgstr "Boost the PP of which move?"
+
+msgid "wg.use.hp"
+msgstr "{pokemon} recovered {count} HP."
+
+msgid "wg.use.cured_poison"
+msgstr "{pokemon} was cured of poisoning."
+
+msgid "wg.use.cured_paralysis"
+msgstr "{pokemon} was cured of paralysis."
+
+msgid "wg.use.cured_burn"
+msgstr "{pokemon}'s burn was healed."
+
+msgid "wg.use.cured_freeze"
+msgstr "{pokemon} was thawed out."
+
+msgid "wg.use.woke_up"
+msgstr "{pokemon} woke up!"
+
+msgid "wg.use.pp"
+msgstr "PP was restored."
+
+msgid "wg.use.pp_up"
+msgstr "{move}'s PP increased."
+
+msgid "wg.use.how_many"
+msgstr "How many {item} would you like to use?"
+
+msgid "wg.use.ev_up"
+msgstr "{pokemon}'s base {stat} rose!"
+
+msgid "wg.use.ev_down"
+msgstr "{pokemon}'s base {stat} fell!"
+
+msgid "wg.use.nature"
+msgstr "{pokemon}'s stats may have changed due to the effects of the {item}!"
+
 msgid "wg.party.give_to"
 msgstr "Give to which Pokémon?"
 

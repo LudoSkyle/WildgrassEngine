@@ -28,6 +28,7 @@ func _write_configs() -> void:
 		"save_config": {"klass": "Configs::Project::Save", "maximumSave": 3, "saveKey": 0, "saveHeader": "PKPRT", "baseFilename": "Saves/Pokemon_Party", "isCanSaveOnAnySave": true},
 		"game_options_config": {"klass": "Configs::Project::GameOptions", "order": ["message_speed", "volume", "battle_style"]},
 		"settings_config": {"klass": "Configs::Project::Settings", "maxBagItemCount": 999, "pokemonMaxLevel": 100},
+		"stats": {"klass": "Configs::Stats", "max_total_ev": 300, "max_stat_ev": 100},
 	}
 	for file: String in configs:
 		_world.sandbox.write_json("Data/configs/%s.json" % file, configs[file])
@@ -44,6 +45,13 @@ func test_a_studio_project_is_recognised_by_its_file_unless_the_setting_says_oth
 	DirAccess.remove_absolute(_world.sandbox.root + "project.studio")
 	_world.sandbox.set_setting(StudioProject.Studio.SETTING, "on")
 	assert_bool(studio.is_project()).is_true()
+
+
+func test_studio_s_effort_limits_are_the_pokemon_config_s() -> void:
+	_write_configs()
+	_studio = StudioProject.install(_world)
+	var pokemon := _world.config.get_config(&"pokemon") as WgPokemonConfig
+	assert_array([pokemon.max_level, pokemon.max_ev, pokemon.max_ev_total]).is_equal([100, 100, 300])
 
 
 func test_studio_s_configs_become_the_engine_s() -> void:

@@ -14,6 +14,10 @@ var _paths: _Paths
 var _config: _ConfigRegistry
 var _items: Dictionary[StringName, WgItem] = {}
 var _uses: Dictionary[StringName, Callable] = {}
+var _pokemon_uses: Dictionary[StringName, Dictionary] = {}
+## Uses an item that works on a Pokémon, called with its id, awaited; it
+## returns how many were used up: the party's `use_item`.
+var pokemon_user: Callable
 var _unknown: Dictionary[StringName, bool] = {}
 var _sources: Array[Callable] = []
 var _listers: Array[Callable] = []
@@ -154,13 +158,34 @@ func add_use(id_or_kind: StringName, use: Callable) -> void:
 	_uses[id_or_kind] = use
 
 
-## What using `found` does, by its id, else its kind; invalid if nothing.
+## What using `found` does, by its id, else its kind; for an item that
+## works on a Pokémon, `pokemon_user`; invalid if nothing.
 func use_of(found: WgItem) -> Callable:
 	if _uses.has(found.id):
 		return _uses[found.id]
 	if not found.kind.is_empty() and _uses.has(found.kind):
 		return _uses[found.kind]
+	if not pokemon_use_of(found).is_empty() and pokemon_user.is_valid():
+		return pokemon_user
 	return Callable()
+
+
+## How an item works on a Pokémon, by its id or its kind: `can`, called
+## with the item and a Pokémon, true if it would do something; `use`, with
+## the same, maybe a coroutine, returning how many were used up (0: none).
+## For an item that works on a move: `move_text`, the question; `move_can`
+## and `move_use`, called with the item, the Pokémon and a `WgMoveSlot`.
+func add_pokemon_use(id_or_kind: StringName, use: Dictionary) -> void:
+	_pokemon_uses[id_or_kind] = use
+
+
+## How `found` works on a Pokémon, by its id, else its kind; empty if not.
+func pokemon_use_of(found: WgItem) -> Dictionary:
+	if _pokemon_uses.has(found.id):
+		return _pokemon_uses[found.id]
+	if not found.kind.is_empty() and _pokemon_uses.has(found.kind):
+		return _pokemon_uses[found.kind]
+	return {}
 
 
 func bag_config() -> WgBagConfig:

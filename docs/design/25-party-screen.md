@@ -111,6 +111,19 @@ index. An egg says `egg_text` and the screen stays, to choose another
 (the reference says it and closes, the item not given). Cancel closes
 with nothing given.
 
+## From the bag, to use an item
+
+`Wildgrass.party.use_item(id)`, the bag's use of an item that works on a
+Pokémon (feature 8), opens the screen in the `use` mode, with `item`:
+the line asks `Use on which Pokémon?` (`wg.party.use_on`); each place
+says `ABLE!` or `UNABLE!` (`wg.party.able`, `wg.party.unable`), as the
+item could help it now. Confirm offers Use (`wg.party.use`), Summary when
+there is one, Cancel. Use on a Pokémon it can't help says `It won't have
+any effect.` (`wg.bag.no_effect`) and stays; else the item works (a move
+asked first, when it works on one), the screen closes and `use_item()`
+returns how many were used up, 0 if cancelled. An empty party says `There's
+no Pokémon.` (`wg.bag.no_pokemon`) and opens nothing.
+
 ## For scripts: choosing
 
 `Wildgrass.party.choose(options) -> int` opens the screen and returns the

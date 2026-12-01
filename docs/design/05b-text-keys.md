@@ -70,6 +70,27 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.status.sleep` | SLP | — |
 | `wg.status.freeze` | FRZ | — |
 | `wg.party.choose` | Choose a Pokémon. | `100023:17` |
+| `wg.bag.no_effect` | It won't have any effect. | `100022:108` |
+| `wg.bag.no_pokemon` | There's no Pokémon. | `100022:119` |
+| `wg.party.use_on` | Use on which Pokémon? | `100023:24` |
+| `wg.party.able` | ABLE! | `100022:140` |
+| `wg.party.unable` | UNABLE! | `100022:141` |
+| `wg.party.use` | Use | `100023:209` |
+| `wg.party.move_pp` | {move}  {pp}/{max_pp} | — |
+| `wg.party.which_move_pp` | Restore PP to which move? | `100023:34` |
+| `wg.party.which_move_pp_up` | Boost the PP of which move? | `100023:35` |
+| `wg.use.hp` | {pokemon} recovered {count} HP. | `100022:109` |
+| `wg.use.cured_poison` | {pokemon} was cured of poisoning. | `100022:110` |
+| `wg.use.cured_paralysis` | {pokemon} was cured of paralysis. | `100022:111` |
+| `wg.use.cured_burn` | {pokemon}'s burn was healed. | `100022:112` |
+| `wg.use.cured_freeze` | {pokemon} was thawed out. | `100022:113` |
+| `wg.use.woke_up` | {pokemon} woke up! | `100022:120` |
+| `wg.use.pp` | PP was restored. | `100022:114` |
+| `wg.use.pp_up` | {move}'s PP increased. | `100022:117` |
+| `wg.use.how_many` | How many {item} would you like to use? | `100022:198` |
+| `wg.use.ev_up` | {pokemon}'s base {stat} rose! | `100022:118` |
+| `wg.use.ev_down` | {pokemon}'s base {stat} fell! | `100022:136` |
+| `wg.use.nature` | {pokemon}'s stats may have changed due to the effects of the {item}! | `100053:168` |
 | `wg.party.give_to` | Give to which Pokémon? | `100023:23` |
 | `wg.party.select` | Select | `100023:0` |
 | `wg.party.enter` | Enter | `100023:140` |

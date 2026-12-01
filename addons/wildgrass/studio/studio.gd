@@ -147,6 +147,26 @@ const LABELS: Dictionary[String, String] = {
 	"wg.summary.egg_close": "100028:85",
 	"wg.summary.egg_soon": "100028:84",
 	"wg.party.choose": "100023:17",
+	"wg.bag.no_effect": "100022:108",
+	"wg.bag.no_pokemon": "100022:119",
+	"wg.party.use_on": "100023:24",
+	"wg.party.able": "100022:140",
+	"wg.party.unable": "100022:141",
+	"wg.party.use": "100023:209",
+	"wg.party.which_move_pp": "100023:34",
+	"wg.party.which_move_pp_up": "100023:35",
+	"wg.use.hp": "100022:109",
+	"wg.use.cured_poison": "100022:110",
+	"wg.use.cured_paralysis": "100022:111",
+	"wg.use.cured_burn": "100022:112",
+	"wg.use.cured_freeze": "100022:113",
+	"wg.use.woke_up": "100022:120",
+	"wg.use.pp": "100022:114",
+	"wg.use.pp_up": "100022:117",
+	"wg.use.how_many": "100022:198",
+	"wg.use.ev_up": "100022:118",
+	"wg.use.ev_down": "100022:136",
+	"wg.use.nature": "100053:168",
 	"wg.party.give_to": "100023:23",
 	"wg.party.select": "100023:0",
 	"wg.party.enter": "100023:140",
@@ -178,6 +198,17 @@ const LABELS: Dictionary[String, String] = {
 const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.party.selected": {"PKNICK(0000)": "pokemon"},
 	"wg.party.given": {"ITEM2(0000)": "item"},
+	"wg.use.hp": {"PKNICK(0000)": "pokemon", "NUM3(0001)": "count"},
+	"wg.use.cured_poison": {"PKNICK(0000)": "pokemon"},
+	"wg.use.cured_paralysis": {"PKNICK(0000)": "pokemon"},
+	"wg.use.cured_burn": {"PKNICK(0000)": "pokemon"},
+	"wg.use.cured_freeze": {"PKNICK(0000)": "pokemon"},
+	"wg.use.woke_up": {"PKNICK(0000)": "pokemon"},
+	"wg.use.pp_up": {"MOVE(0000)": "move"},
+	"wg.use.how_many": {"ITEM2(0000)": "item"},
+	"wg.use.ev_up": {"PKNICK(0000)": "pokemon", "EVSTAT(0001)": "stat"},
+	"wg.use.ev_down": {"PKNICK(0000)": "pokemon", "EVSTAT(0001)": "stat"},
+	"wg.use.nature": {"PKNICK(0000)": "pokemon", "ITEM2(0000)": "item"},
 	"wg.party.swapped_item": {"ITEM2(0000)": "item", "ITEM2(0001)": "item2"},
 	"wg.party.taken": {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"},
 	"wg.summary.met": {"NUM2(0000)": "year", "NUM2(0001)": "month", "NUM2(0002)": "day", "NUM3(0003)": "level", "0105(0004)": "zone"},
@@ -390,7 +421,9 @@ func _audio() -> Dictionary:
 
 
 func _pokemon() -> Dictionary:
-	return _fields("settings_config", {"pokemonMaxLevel": "max_level"})
+	var given := _fields("settings_config", {"pokemonMaxLevel": "max_level"})
+	given.merge(_fields("stats", {"max_stat_ev": "max_ev", "max_total_ev": "max_ev_total"}))
+	return given
 
 
 ## Studio's look (feature 27): its fonts, windowskins, interface pictures

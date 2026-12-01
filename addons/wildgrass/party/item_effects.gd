@@ -1,0 +1,272 @@
+## The engine's ways an item works on a Pokémon (feature 8), by kind, their
+## fields in the item's `data`: `heal` (`hp`, `hp_rate`, `statuses`, among
+## the Pokémon's and `fainted`), `pp` (`pp`, on a move), `all_pp` (`pp`, on
+## every move), `pp_up` (`max`, on a move), `ev` (`stat`, `count`), `nature`
+## (`nature`). Each may change the Pokémon's `friendship` (signed). `add_to()`
+## gives them to the items, and makes the kinds not made yet say so; `heal()`…
+## make a kind's use for another kind, with a reader of its fields.
+extends RefCounted
+
+## A stat's word, as the summary says it.
+const STAT_WORDS: Dictionary[StringName, String] = {
+	&"hp": "wg.summary.hp", &"attack": "wg.summary.attack", &"defense": "wg.summary.defense",
+	&"special_attack": "wg.summary.special_attack", &"special_defense": "wg.summary.special_defense",
+	&"speed": "wg.summary.speed",
+}
+## What a status cured says; toxic as poison, as the reference.
+const CURED: Dictionary[StringName, String] = {
+	&"poison": "wg.use.cured_poison", &"toxic": "wg.use.cured_poison", &"paralysis": "wg.use.cured_paralysis",
+	&"burn": "wg.use.cured_burn", &"freeze": "wg.use.cured_freeze", &"sleep": "wg.use.woke_up",
+}
+const MOST_FRIENDSHIP := 255
+## Kinds that work on a Pokémon not made yet (Rare Candy, experience,
+## evolution stones, TMs): used, they say they would have no effect.
+const NOT_YET: Array[StringName] = [&"level_increase", &"exp_give", &"stone", &"tech"]
+
+## What the uses say.
+var hp_text := "wg.use.hp"
+var pp_text := "wg.use.pp"
+var pp_up_text := "wg.use.pp_up"
+var how_many_text := "wg.use.how_many"
+var ev_up_text := "wg.use.ev_up"
+var ev_down_text := "wg.use.ev_down"
+var nature_text := "wg.use.nature"
+var no_effect_text := "wg.bag.no_effect"
+## The questions of the uses on a move.
+var which_pp_text := "wg.party.which_move_pp"
+var which_pp_up_text := "wg.party.which_move_pp_up"
+
+var _dialogue: Object
+var _moves: Object
+var _natures: Object
+var _config: Object
+var _bag: Object
+
+
+func _init(dialogue: Object, moves: Object, natures: Object, config: Object, bag: Object) -> void:
+	_dialogue = dialogue
+	_moves = moves
+	_natures = natures
+	_config = config
+	_bag = bag
+
+
+## A kind not made yet: `It won't have any effect.`, nothing used.
+func _not_yet(_id: StringName) -> bool:
+	await _say(no_effect_text, {})
+	return false
+
+
+## Gives the engine's kinds to `items`.
+func add_to(items: Object) -> void:
+	items.call(&"add_pokemon_use", &"heal", heal())
+	items.call(&"add_pokemon_use", &"pp", pp())
+	items.call(&"add_pokemon_use", &"all_pp", all_pp())
+	items.call(&"add_pokemon_use", &"pp_up", pp_up())
+	items.call(&"add_pokemon_use", &"ev", ev())
+	items.call(&"add_pokemon_use", &"nature", nature())
+	for kind in NOT_YET:
+		items.call(&"add_use", kind, _not_yet)
+
+
+## Each kind's use; `read`, called with the item, gives its fields as the
+## kind names them (its `data` without it). Methods, not lambdas: a lambda
+## would keep this alive.
+func heal(read := Callable()) -> Dictionary:
+	return {"can": _heal_can.bind(read), "use": _heal_use.bind(read)}
+
+
+func pp(read := Callable()) -> Dictionary:
+	return {"can": _pp_can.bind(read), "move_text": which_pp_text, "move_can": _pp_move_can.bind(read), "move_use": _pp_move_use.bind(read)}
+
+
+func all_pp(read := Callable()) -> Dictionary:
+	return {"can": _pp_can.bind(read), "use": _all_pp_use.bind(read)}
+
+
+func pp_up(read := Callable()) -> Dictionary:
+	return {"can": _pp_up_can.bind(read), "move_text": which_pp_up_text, "move_can": _pp_up_move_can.bind(read), "move_use": _pp_up_move_use.bind(read)}
+
+
+func ev(read := Callable()) -> Dictionary:
+	return {"can": _ev_can.bind(read), "use": _ev_use.bind(read)}
+
+
+func nature(read := Callable()) -> Dictionary:
+	return {"can": _nature_can.bind(read), "use": _nature_use.bind(read)}
+
+
+static func _fields(item: WgItem, read: Callable) -> Dictionary:
+	return read.call(item) if read.is_valid() else item.data
+
+
+static func _statuses(fields: Dictionary) -> Array[StringName]:
+	var found: Array[StringName] = []
+	for status: Variant in fields.get("statuses", []):
+		found.append(StringName(str(status)))
+	return found
+
+
+## Not an egg; a fainted one only by an item that revives, and only it;
+## HP below its most, or a status it cures.
+func _heal_can(item: WgItem, pokemon: WgPokemon, read: Callable) -> bool:
+	var fields := _fields(item, read)
+	var statuses := _statuses(fields)
+	if pokemon.is_egg() or pokemon.is_alive() == (&"fainted" in statuses):
+		return false
+	var heals_hp := int(fields.get("hp", 0)) > 0 or float(fields.get("hp_rate", 0.0)) > 0.0
+	return heals_hp and pokemon.hp < pokemon.max_hp() or (not pokemon.status.is_empty() and pokemon.status in statuses)
+
+
+func _heal_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
+	var fields := _fields(item, read)
+	var before := pokemon.hp
+	var rate := float(fields.get("hp_rate", 0.0))
+	var amount := int(fields.get("hp", 0)) + (maxi(int(pokemon.max_hp() * rate), 1) if rate > 0.0 else 0)
+	if amount > 0:
+		pokemon.set_hp(pokemon.hp + amount)
+	_change_friendship(pokemon, fields)
+	if pokemon.hp > before:
+		await _say(hp_text, {"pokemon": pokemon.display_name(), "count": pokemon.hp - before})
+	var status := pokemon.status
+	if not status.is_empty() and status in _statuses(fields):
+		pokemon.status = &""
+		pokemon.status_count = 0
+		await _say(CURED.get(status, hp_text), {"pokemon": pokemon.display_name()})
+	return 1
+
+
+func _pp_can(_item: WgItem, pokemon: WgPokemon, _read: Callable) -> bool:
+	return not pokemon.is_egg() and pokemon.moves.any(func(slot: WgMoveSlot) -> bool: return slot != null and slot.pp < slot.max_pp)
+
+
+func _pp_move_can(_item: WgItem, _pokemon: WgPokemon, slot: WgMoveSlot, _read: Callable) -> bool:
+	return slot.pp < slot.max_pp
+
+
+func _pp_move_use(item: WgItem, pokemon: WgPokemon, slot: WgMoveSlot, read: Callable) -> int:
+	var fields := _fields(item, read)
+	slot.pp = mini(slot.pp + int(fields.get("pp", 0)), slot.max_pp)
+	_change_friendship(pokemon, fields)
+	await _say(pp_text, {"pokemon": pokemon.display_name(), "move": _move_name(slot)})
+	return 1
+
+
+func _all_pp_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
+	var fields := _fields(item, read)
+	for slot: WgMoveSlot in pokemon.moves:
+		if slot != null:
+			slot.pp = mini(slot.pp + int(fields.get("pp", 0)), slot.max_pp)
+	_change_friendship(pokemon, fields)
+	await _say(pp_text, {"pokemon": pokemon.display_name()})
+	return 1
+
+
+## The most PP a move may have: 8/5 of its base, as the reference.
+func _top_pp(slot: WgMoveSlot) -> int:
+	var move: WgMove = _moves.call(&"find", slot.move) if _moves != null else null
+	return move.pp * 8 / 5 if move != null else slot.max_pp
+
+
+func _pp_up_can(item: WgItem, pokemon: WgPokemon, read: Callable) -> bool:
+	return not pokemon.is_egg() and pokemon.moves.any(func(slot: WgMoveSlot) -> bool: return slot != null and _pp_up_move_can(item, pokemon, slot, read))
+
+
+func _pp_up_move_can(_item: WgItem, _pokemon: WgPokemon, slot: WgMoveSlot, _read: Callable) -> bool:
+	return _top_pp(slot) > slot.max_pp
+
+
+## A fifth of its base more, or to the most (`max`); its PP full.
+func _pp_up_move_use(item: WgItem, pokemon: WgPokemon, slot: WgMoveSlot, read: Callable) -> int:
+	var fields := _fields(item, read)
+	var move: WgMove = _moves.call(&"find", slot.move)
+	var top := _top_pp(slot)
+	slot.max_pp = top if bool(fields.get("max", false)) else mini(slot.max_pp + move.pp / 5, top)
+	slot.pp = slot.max_pp
+	_change_friendship(pokemon, fields)
+	await _say(pp_up_text, {"pokemon": pokemon.display_name(), "move": _move_name(slot)})
+	return 1
+
+
+func _ev_limits() -> Array[int]:
+	var config: WgPokemonConfig = _config.call(&"get_config", &"pokemon") if _config != null else null
+	var limits: Array[int] = [252, 510]
+	if config != null:
+		limits.assign([config.max_ev, config.max_ev_total])
+	return limits
+
+
+static func _total_ev(pokemon: WgPokemon) -> int:
+	var total := 0
+	for stat: StringName in pokemon.evs:
+		total += pokemon.evs[stat]
+	return total
+
+
+## Raising: the stat below its most and the total below its most;
+## lowering: the stat above 0.
+func _ev_can(item: WgItem, pokemon: WgPokemon, read: Callable) -> bool:
+	var fields := _fields(item, read)
+	var stat := StringName(str(fields.get("stat", "")))
+	var count := int(fields.get("count", 0))
+	if pokemon.is_egg() or not STAT_WORDS.has(stat) or count == 0:
+		return false
+	var limits := _ev_limits()
+	if count > 0:
+		return pokemon.evs.get(stat, 0) < limits[0] and _total_ev(pokemon) < limits[1]
+	return pokemon.evs.get(stat, 0) > 0
+
+
+## Asks how many, up to those that still change something (and those
+## held), as the reference; none taken: nothing used.
+func _ev_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
+	var fields := _fields(item, read)
+	var stat := StringName(str(fields.get("stat", "")))
+	var count := int(fields.get("count", 0))
+	var limits := _ev_limits()
+	var now: int = pokemon.evs.get(stat, 0)
+	var room := mini(limits[0] - now, limits[1] - _total_ev(pokemon)) if count > 0 else now
+	var most := mini(ceili(float(room) / absi(count)), maxi(int(_bag.call(&"count", item.id)) if _bag != null else 1, 1))
+	var taken := 1
+	if most > 1:
+		var asked: Variant = await _dialogue.call(&"ask_number", how_many_text, {"min": 1, "max": most, "default": most, "values": {"item": item.name_for(2)}})
+		if asked == null:
+			return 0
+		taken = int(asked)
+	pokemon.evs[stat] = clampi(now + count * taken, 0, now + room if count > 0 else now)
+	for _time in taken:
+		_change_friendship(pokemon, fields)
+	await _say(ev_up_text if count > 0 else ev_down_text, {"pokemon": pokemon.display_name(), "stat": STAT_WORDS[stat]})
+	return taken
+
+
+func _nature_of(fields: Dictionary) -> WgNature:
+	var id := StringName(str(fields.get("nature", "")))
+	return _natures.call(&"find", id) if _natures != null and not id.is_empty() else null
+
+
+func _nature_can(item: WgItem, pokemon: WgPokemon, read: Callable) -> bool:
+	var found := _nature_of(_fields(item, read))
+	return not pokemon.is_egg() and found != null and found.number != pokemon.nature
+
+
+func _nature_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
+	var fields := _fields(item, read)
+	pokemon.nature = _nature_of(fields).number
+	_change_friendship(pokemon, fields)
+	await _say(nature_text, {"pokemon": pokemon.display_name(), "item": item.name})
+	return 1
+
+
+static func _change_friendship(pokemon: WgPokemon, fields: Dictionary) -> void:
+	pokemon.friendship = clampi(pokemon.friendship + int(fields.get("friendship", 0)), 0, MOST_FRIENDSHIP)
+
+
+func _move_name(slot: WgMoveSlot) -> String:
+	var move: WgMove = _moves.call(&"find", slot.move) if _moves != null else null
+	return move.name if move != null else String(slot.move)
+
+
+func _say(text: String, values: Dictionary) -> void:
+	if _dialogue != null:
+		await _dialogue.call(&"say", text, {"values": values})

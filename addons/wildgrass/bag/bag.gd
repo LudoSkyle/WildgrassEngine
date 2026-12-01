@@ -264,17 +264,18 @@ func can_use(id: StringName) -> bool:
 	return found != null and has(id) and found.usable and _items.use_of(found).is_valid()
 
 
-## Uses an item: what `Wildgrass.items.add_use()` says, awaited; a consumed
-## item used up is removed. False if not used.
+## Uses an item: what `Wildgrass.items.add_use()` says, awaited, or, for
+## one that works on a Pokémon, through the party; a consumed item used up
+## is removed, as many as the use says. False if not used.
 func use(id: StringName) -> bool:
 	if not can_use(id):
 		return false
 	var found := _items.item(id)
 	var result: Variant = await _items.use_of(found).call(id)
-	if result is bool and not result:
+	if result is bool and not result or result is int and result <= 0:
 		return false
 	if found.consumed:
-		remove(id)
+		remove(id, mini(result if result is int else 1, count(id)))
 	return true
 
 

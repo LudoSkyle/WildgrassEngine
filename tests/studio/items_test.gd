@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const StudioProject := preload("res://tests/support/studio_project.gd")
+const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 
 var _world: World
 var _missing: Array[String] = []
@@ -37,7 +38,7 @@ func after_test() -> void:
 
 func test_a_studio_item_is_read_as_it_is_the_first_time_it_is_asked_for() -> void:
 	var potion := _world.items.item(&"potion")
-	assert_str(potion.kind).is_equal("constant_heal")
+	assert_str(potion.kind).is_equal("heal")
 	assert_str(potion.pocket).is_equal("medicine")
 	assert_int(potion.position).is_equal(1)
 	assert_int(potion.price).is_equal(200)
@@ -91,3 +92,39 @@ func test_a_game_item_wins_and_an_unknown_one_is_logged_once() -> void:
 
 func test_the_project_s_items_are_listed_by_their_files() -> void:
 	assert_array(_world.items.ids()).contains([&"potion", &"tm56", &"letter"])
+
+
+func test_studio_s_kinds_that_work_on_a_pokemon_are_read_as_the_engine_s() -> void:
+	var potion := _world.items.item(&"potion")
+	assert_array([potion.kind, potion.data["hp"], potion.data["hp_rate"], potion.data["statuses"], potion.data["friendship"], potion.data["hp_count"]]).is_equal([&"heal", 20, 0.0, [], 0, 20.0])
+	assert_bool(_world.items.pokemon_use_of(potion).has("can")).is_true()
+	assert_dict(_StudioItems.effect(&"status_rate_heal", &"revive", {"hp_rate": 1, "status_list": ["POISONED", "CONFUSED", "TOXIC", "DEATH"], "loyalty_malus": 5})) \
+		.is_equal({"kind": &"heal", "fields": {"hp": 0, "hp_rate": 1.0, "statuses": [&"poison", &"toxic", &"fainted"] as Array[StringName], "friendship": -5}})
+	var fields := {"pp_count": 10, "is_max": true, "stat": "DFS", "count": -10, "loyalty_malus": -2}
+	assert_dict(_StudioItems.effect(&"pp_heal", &"ether", fields)).is_equal({"kind": &"pp", "fields": {"pp": 10, "friendship": 2}})
+	assert_dict(_StudioItems.effect(&"all_pp_heal", &"elixir", fields)).is_equal({"kind": &"all_pp", "fields": {"pp": 10, "friendship": 2}})
+	assert_dict(_StudioItems.effect(&"pp_increase", &"pp_max", fields)).is_equal({"kind": &"pp_up", "fields": {"max": true, "friendship": 2}})
+	assert_dict(_StudioItems.effect(&"ev_boost", &"carbos", fields)).is_equal({"kind": &"ev", "fields": {"stat": &"special_defense", "count": -10, "friendship": 2}})
+	assert_dict(_StudioItems.effect(&"", &"timid_mint", {})).is_equal({"kind": &"nature", "fields": {"nature": &"timid"}})
+	assert_dict(_StudioItems.effect(&"", &"spearmint", {})).is_empty()
+	assert_dict(_StudioItems.effect(&"", &"rare_mint", {})).is_empty()
+	assert_dict(_StudioItems.effect(&"tech", &"tm56", fields)).is_empty()
+
+
+func test_a_kind_not_made_yet_says_it_would_have_no_effect_and_is_not_used() -> void:
+	_world.bag.add(&"tm56")
+	assert_bool(_world.bag.can_use(&"tm56")).is_true()
+	var got := []
+	var using := func() -> void: got.append(await _world.bag.use(&"tm56"))
+	using.call()
+	_world.dialogue.box.set_process(false)
+	_world.dialogue.box.advance(10.0)
+	assert_str(_world.dialogue.box.shown_text()).is_equal("It won't have any effect.")
+	var event := InputEventAction.new()
+	event.action = "ui_accept"
+	event.pressed = true
+	_world.screens.handle_input(event)
+	for _frame in 3:
+		await get_tree().process_frame
+	assert_array(got).is_equal([false])
+	assert_int(_world.bag.count(&"tm56")).is_equal(1)
