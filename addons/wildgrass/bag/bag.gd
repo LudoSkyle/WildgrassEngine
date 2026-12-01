@@ -177,6 +177,28 @@ func sort(pocket: StringName, by: StringName = &"number") -> void:
 	sorted.emit(pocket)
 
 
+## The items held in `pockets` (every pocket but the `registered` ones if
+## none are given), pocket by pocket in the bag's order, whose names as
+## shown hold `letters` in a row, accents and case aside; an empty letter
+## stands for any one.
+func find(letters: PackedStringArray, pockets: Array[StringName] = []) -> Array[StringName]:
+	var searched: Array[StringName] = pockets.duplicate()
+	if searched.is_empty():
+		for entry: Dictionary in config().pockets:
+			searched.append(StringName(str(entry["id"])))
+	var wanted := PackedStringArray()
+	for letter in letters:
+		wanted.append(_plain(letter))
+	var found: Array[StringName] = []
+	for pocket in searched:
+		if _is_registered_pocket(pocket):
+			continue
+		for id in items(pocket):
+			if _holds(_plain_name(id), wanted):
+				found.append(id)
+	return found
+
+
 ## Registers `id` on `key` (`up`, `left`, `down`, `right`), or as a
 ## favourite without one; it leaves the place it had. The item that held
 ## the key becomes a favourite. False for an unknown item or key.
@@ -345,10 +367,8 @@ func _sorted(ids: Array[StringName], by: StringName) -> Array[StringName]:
 	var names := {}
 	var firsts := registered()
 	if by == &"name":
-		var server := TextServerManager.get_primary_interface()
 		for id in ordered:
-			var shown := texts.label(_items.item(id).name) if texts != null else _items.item(id).name
-			names[id] = server.strip_diacritics(shown)
+			names[id] = _plain_name(id)
 	ordered.sort_custom(func(a: StringName, b: StringName) -> bool:
 		if by == &"favourites":
 			var rank_a := firsts.find(a) if a in firsts else firsts.size()
@@ -362,6 +382,30 @@ func _sorted(ids: Array[StringName], by: StringName) -> Array[StringName]:
 		var right := _items.item(b).position
 		return left < right or (left == right and before.find(a) < before.find(b)))
 	return ordered
+
+
+## The name of `id` as shown (`texts`; without it, its label as written),
+## accents and case aside.
+func _plain_name(id: StringName) -> String:
+	var item := _items.item(id)
+	return _plain(texts.label(item.name) if texts != null else item.name)
+
+
+static func _plain(text: String) -> String:
+	return TextServerManager.get_primary_interface().strip_diacritics(text).to_lower()
+
+
+## True if `name` holds `letters` in a row, an empty letter any one.
+static func _holds(name: String, letters: PackedStringArray) -> bool:
+	for start in name.length() - letters.size() + 1:
+		var all := true
+		for index in letters.size():
+			if not letters[index].is_empty() and name[start + index] != letters[index]:
+				all = false
+				break
+		if all:
+			return true
+	return false
 
 
 ## Takes `id` off its key, or out of the favourites.

@@ -213,6 +213,12 @@ msgstr "Favourites first"
 msgid "wg.bag.no_item"
 msgstr "None"
 
+msgid "wg.bag.search"
+msgstr "Search"
+
+msgid "wg.bag.searching"
+msgstr "Searching..."
+
 msgid "wg.pocket.items"
 msgstr "Items"
 

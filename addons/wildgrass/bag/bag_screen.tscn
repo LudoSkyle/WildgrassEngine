@@ -54,6 +54,12 @@ layout_mode = 2
 auto_translate_mode = 2
 text = ">"
 
+[node name="Search" type="Label" parent="Box"]
+visible = false
+layout_mode = 2
+auto_translate_mode = 2
+horizontal_alignment = 1
+
 [node name="List" type="Tree" parent="Box"]
 layout_mode = 2
 size_flags_vertical = 3

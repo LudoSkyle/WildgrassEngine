@@ -89,6 +89,8 @@ const LABELS: Dictionary[String, String] = {
 	"wg.bag.favourite": "9000:151",
 	"wg.bag.favourites_first": "9000:151",
 	"wg.bag.no_item": "100012:0",
+	"wg.bag.search": "100033:130",
+	"wg.bag.searching": "9000:160",
 	"wg.options.text_speed": "100042:3",
 	"wg.options.text_speed_help": "100042:7",
 	"wg.options.slow": "100042:4",

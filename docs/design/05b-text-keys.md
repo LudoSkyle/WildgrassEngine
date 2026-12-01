@@ -176,6 +176,8 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.bag.favourite` | Favourite | `9000:151` |
 | `wg.bag.favourites_first` | Favourites first | `9000:151` |
 | `wg.bag.no_item` | None | `100012:0` |
+| `wg.bag.search` | Search | `100033:130` |
+| `wg.bag.searching` | Searching... | `9000:160` |
 
 ## Pockets
 
