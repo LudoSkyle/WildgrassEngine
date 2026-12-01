@@ -66,7 +66,8 @@ than one, if it has one.
 	"max_money": 999999,
 	"remember_place": true,
 	"register": true,
-	"actions": { "sort": "ui_focus_prev" }
+	"info": "wide",
+	"actions": { "sort": "ui_focus_prev", "info": "ui_focus_next" }
 }
 ```
 
@@ -92,10 +93,17 @@ than one, if it has one.
   | `remember_place` | true | true | false: Mirage's bag always opens on its first pocket, at the top |
   | `actions.sort` | `ui_focus_prev` | the same: Studio's Y | `""`: Mirage's bag does not sort |
   | `register` | true | true | false: Mirage registers nothing |
+  | `info` | `wide` | `compact`, as the reference's bag opens | `wide`: Mirage always shows the description |
+  | `actions.info` | `ui_focus_next` | the same: Studio's X | `""`: Mirage's bag has no such key |
   | `movement` config's `actions.shortcuts` | `ui_focus_prev` | the same: Studio's Y | `""`: no shortcuts on Mirage's maps |
   | `pokemon` config's `max_ev`, `max_ev_total` | 252, 510 | Studio's `stats.json` (252, 510) | the same |
+- `info`: how the bag screen shows the item under the cursor at first,
+  `wide` (its description too) or `compact` (the description hidden); the
+  screen's `info` key turns one into the other, kept by the bag
+  (`Wildgrass.bag.info()`, `set_info()`) and saved with the game, for every
+  mode, as the reference keeps it.
 - `actions`: the input map action of each of the bag screen's own keys
-  (`sort`); empty, the key does nothing; one Godot lacks is logged once
+  (`sort`, `info`); empty, the key does nothing; one Godot lacks is logged once
   when pressed. An unknown key is logged and dropped; a key not given keeps
   the engine's.
 
@@ -414,7 +422,9 @@ broken entries, opening where left, modes apart, a mode never opened, a
 pocket asked, a pocket kept not shown, a line past the end, places not
 remembered, a screen closed before showing a pocket; the Cancel line (closing, in the `hold` mode, an
 empty pocket, wrapping round both ways, kept as the place left, in a
-search); sorting by number and
+search); the info key (turning, kept for the next opening and in the save,
+a compact config, an empty key), the bag's `info` through JSON, reset, a
+wrong one refused; sorting by number and
 by name as shown (accents, case, numbers, ties, without texts), saved, told,
 another way refused, the config's keys; the sort key asking, sorting and
 saying so, cancelled, nothing to sort, a script's sort shown, a key left

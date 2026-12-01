@@ -841,3 +841,36 @@ func test_in_a_search_the_cancel_line_ends_what_is_found_and_leaves_as_it_was() 
 	assert_bool(screen.is_searching()).is_false()
 	assert_bool(screen.is_closed()).is_false()
 	assert_str(screen.selected()).is_equal("potion")
+
+
+func test_the_info_key_shows_or_hides_the_description_kept_by_the_bag() -> void:
+	_world.bag.add(&"potion")
+	var screen := _open()
+	var shown := screen.get_node("Box/Details/Description") as CanvasItem
+	assert_bool(shown.visible).is_true()
+	var event := InputEventAction.new()
+	event.action = "ui_focus_next"
+	event.pressed = true
+	_world.screens.handle_input(event)
+	assert_bool(shown.visible).is_false()
+	assert_str(_world.bag.info()).is_equal("compact")
+	# Kept as the cursor moves, and at the next opening.
+	_press("ui_down")
+	assert_bool(shown.visible).is_false()
+	_press("ui_cancel")
+	shown = _open().get_node("Box/Details/Description") as CanvasItem
+	assert_bool(shown.visible).is_false()
+	_world.screens.handle_input(event)
+	assert_bool(shown.visible).is_true()
+
+
+func test_a_compact_config_opens_without_the_description_and_an_empty_key_does_nothing() -> void:
+	_world.sandbox.write_json("config/bag.json", {"info": "compact", "actions": {"info": ""}, "pockets": [{"id": "medicine", "name": "Medicine"}]})
+	_world.bag.add(&"potion")
+	var screen := _open()
+	assert_bool((screen.get_node("Box/Details/Description") as CanvasItem).visible).is_false()
+	var event := InputEventAction.new()
+	event.action = "ui_focus_next"
+	event.pressed = true
+	_world.screens.handle_input(event)
+	assert_str(_world.bag.info()).is_equal("compact")

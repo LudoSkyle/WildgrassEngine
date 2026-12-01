@@ -2,7 +2,8 @@
 ## description of the item under the cursor. On an item, the message box asks
 ## what to do: Use, Give, Register or Unregister, Toss, Cancel. The sort key (the
 ## bag config's `sort` action) asks how to sort the pocket, or to search the
-## bag by typing letters. A `registered`
+## bag by typing letters; the info key (`info`) shows the description, or
+## hides it (`WgBagConfig.info`). A `registered`
 ## pocket, the Favourites, lists the items registered, in the `menu` mode with
 ## the bag config's `register`. The engine's scene uses Godot's default theme;
 ## a game points `wildgrass/screens/bag` to its own.
@@ -187,6 +188,9 @@ func _on_input(event: InputEvent) -> bool:
 		_turn(1)
 	elif _is_bag_action(event, "sort"):
 		_sort()
+	elif _is_bag_action(event, "info"):
+		bag.set_info(&"compact" if bag.info() == &"wide" else &"wide")
+		_show_info()
 	else:
 		return false
 	return true
@@ -277,6 +281,14 @@ func _show_selected() -> void:
 	var shown_description := get_node_or_null(description) as Label
 	if shown_description != null:
 		shown_description.text = texts.label(item.description) if item != null else ""
+	_show_info()
+
+
+## The description shown only when the bag shows the item `wide`.
+func _show_info() -> void:
+	var shown_description := get_node_or_null(description) as CanvasItem
+	if shown_description != null:
+		shown_description.visible = bag.info() == &"wide"
 
 
 ## Asks what to do with the item under the cursor, and does it; on the
