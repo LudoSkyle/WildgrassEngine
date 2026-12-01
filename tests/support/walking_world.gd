@@ -20,6 +20,7 @@ const Bag := preload("res://addons/wildgrass/bag/bag.gd")
 const Clock := preload("res://addons/wildgrass/core/clock/clock.gd")
 const Save := preload("res://addons/wildgrass/save/save.gd")
 const Menu := preload("res://addons/wildgrass/menu/menu.gd")
+const ItemEffects := preload("res://addons/wildgrass/party/item_effects.gd")
 const Options := preload("res://addons/wildgrass/options/options.gd")
 const Title := preload("res://addons/wildgrass/title/title.gd")
 const SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
@@ -69,6 +70,7 @@ var bag: Bag
 var clock: Clock
 var save: Save
 var menu: Menu
+var item_effects: ItemEffects
 ## Its engine options are added by the tests that need them, once their
 ## configs are written.
 var options: Options
@@ -194,6 +196,9 @@ func _init(parent: Node, map_config := {}) -> void:
 	party.screens = screens
 	party.story = story
 	dialogue = Dialogue.new(logger, config, hooks, screens, maps, texts)
+	item_effects = ItemEffects.new(dialogue, moves, natures, config, bag)
+	item_effects.add_to(items)
+	items.pokemon_user = party.use_item
 	walkers.dialogue = dialogue
 	walkers.story = story
 	walkers.bag = bag

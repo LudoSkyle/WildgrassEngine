@@ -48,6 +48,7 @@ const _Events := preload("res://addons/wildgrass/events/events.gd")
 const _Trainer := preload("res://addons/wildgrass/party/trainer.gd")
 const _PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
 const _Party := preload("res://addons/wildgrass/party/party.gd")
+const _ItemEffects := preload("res://addons/wildgrass/party/item_effects.gd")
 const _Screen := preload("res://addons/wildgrass/screen/screen.gd")
 const _ScreenView := preload("res://addons/wildgrass/screen/screen_view.gd")
 const _Particles := preload("res://addons/wildgrass/particles/particles.gd")
@@ -94,6 +95,8 @@ var trainer: _Trainer
 var pokemon: _PokemonMaker
 ## The player's Pokémon.
 var party: _Party
+## The engine's ways an item works on a Pokémon (feature 8).
+var item_effects: _ItemEffects
 ## What scenes do to the screen: tone, flash, shake, scroll, pictures.
 var screen: _Screen
 ## Particles over characters: emotions (feature 22).
@@ -166,6 +169,9 @@ func _init() -> void:
 	party = _service(&"party", _Party, [log, config, pokemon, pokedex])
 	walkers = _service(&"walkers", _Walkers, [log, config, hooks, screens, maps, tiles])
 	dialogue = _service(&"dialogue", _Dialogue, [log, config, hooks, screens, maps, texts])
+	item_effects = _ItemEffects.new(dialogue, moves, natures, config, bag)
+	item_effects.add_to(items)
+	items.pokemon_user = party.use_item
 	walkers.dialogue = dialogue
 	walkers.story = story
 	walkers.bag = bag

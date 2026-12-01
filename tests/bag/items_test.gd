@@ -36,7 +36,13 @@ func test_a_use_is_found_by_the_item_s_id_else_its_kind() -> void:
 	assert_bool(_world.items.use_of(_world.items.item(&"potion")) == by_kind).is_true()
 	_world.items.add_use(&"potion", by_id)
 	assert_bool(_world.items.use_of(_world.items.item(&"potion")) == by_id).is_true()
-	assert_bool(_world.items.use_of(_world.items.item(&"tm56")).is_valid()).is_false()
+	var letter := WgItem.new()
+	letter.id = &"letter"
+	letter.kind = &"mail"
+	_world.items.register(letter)
+	assert_bool(_world.items.use_of(letter).is_valid()).is_false()
+	# A kind the engine does not make work yet still has its use: it says so.
+	assert_bool(_world.items.use_of(_world.items.item(&"tm56")).is_valid()).is_true()
 
 
 func test_pockets_and_limits_come_from_the_config() -> void:

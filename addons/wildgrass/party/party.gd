@@ -25,6 +25,8 @@ var _team: Array[WgPokemon] = []
 var screens: Object
 ## Gets the index chosen (`choose`): the story.
 var story: Object
+## Said when an item is used with no Pokémon in the party.
+var no_pokemon_text := "wg.bag.no_pokemon"
 ## The services the party screen is given when `choose` opens it, the
 ## party itself aside (kept, it would keep itself alive).
 var screen_services := {}
@@ -65,6 +67,24 @@ func choose(options := {}) -> int:
 	if story != null:
 		story.call(&"set_value", StringName(config().chosen_value), chosen)
 	return chosen
+
+
+## Uses item `id` on a Pokémon chosen on the party screen's `use` mode;
+## returns how many were used up, 0 if none (cancelled, no Pokémon).
+func use_item(id: StringName) -> int:
+	var dialogue: Object = screen_services.get("dialogue")
+	if is_empty():
+		if dialogue != null:
+			await dialogue.call(&"say", no_pokemon_text)
+		return 0
+	var given := screen_services.duplicate()
+	given.merge({"party": self, "mode": &"use", "item": id}, true)
+	var opened: WgScreen = screens.call(&"open", &"party", given) if screens != null else null
+	if opened == null:
+		return 0
+	if not opened.is_closed():
+		await opened.closed
+	return int(opened.get(&"used"))
 
 
 ## The team the last `choose` of a team made, in the order picked; empty

@@ -41,6 +41,52 @@ func _init(paths: _Paths, logger: _Log) -> void:
 	log = logger
 
 
+## Studio's statuses an item cures, as the engine's; confusion and flinch
+## are battle's.
+const STATUSES: Dictionary[String, StringName] = {
+	"POISONED": &"poison", "PARALYZED": &"paralysis", "BURN": &"burn", "ASLEEP": &"sleep",
+	"FROZEN": &"freeze", "TOXIC": &"toxic", "DEATH": &"fainted",
+}
+## Studio's stats an item boosts, as the engine's.
+const STATS: Dictionary[String, StringName] = {
+	"HP": &"hp", "ATK": &"attack", "DFE": &"defense", "SPD": &"speed", "ATS": &"special_attack", "DFS": &"special_defense",
+}
+## Studio's mints, by id: the nature each gives.
+const MINTS: Array[StringName] = [
+	&"lonely", &"adamant", &"naughty", &"brave", &"bold", &"impish", &"lax", &"relaxed", &"modest", &"mild",
+	&"rash", &"quiet", &"calm", &"gentle", &"careful", &"sassy", &"timid", &"hasty", &"jolly", &"naive", &"serious",
+]
+## Studio's kinds of items that work on a Pokémon as the engine's kinds:
+## the engine's kind and its fields, read from Studio's.
+const EFFECTS: Dictionary[StringName, StringName] = {
+	&"constant_heal": &"heal", &"rate_heal": &"heal", &"status_heal": &"heal",
+	&"status_constant_heal": &"heal", &"status_rate_heal": &"heal",
+	&"pp_heal": &"pp", &"all_pp_heal": &"all_pp", &"pp_increase": &"pp_up", &"ev_boost": &"ev",
+}
+
+
+## The engine's kind and fields of a Studio item that works on a Pokémon,
+## from its kind (Studio's `klass`), id (a mint) and fields; {} if none.
+static func effect(kind: StringName, id: StringName, data: Dictionary) -> Dictionary:
+	var friendship := -int(data.get("loyalty_malus", 0))
+	if String(id).ends_with("_mint") and StringName(String(id).trim_suffix("_mint")) in MINTS:
+		return {"kind": &"nature", "fields": {"nature": StringName(String(id).trim_suffix("_mint"))}}
+	match EFFECTS.get(kind, &""):
+		&"heal":
+			var statuses: Array[StringName] = []
+			for status: Variant in data.get("status_list", []):
+				if STATUSES.has(str(status)):
+					statuses.append(STATUSES[str(status)])
+			return {"kind": &"heal", "fields": {"hp": int(data.get("hp_count", 0)), "hp_rate": float(data.get("hp_rate", 0.0)), "statuses": statuses, "friendship": friendship}}
+		&"pp", &"all_pp":
+			return {"kind": EFFECTS[kind], "fields": {"pp": int(data.get("pp_count", 0)), "friendship": friendship}}
+		&"pp_up":
+			return {"kind": &"pp_up", "fields": {"max": bool(data.get("is_max", false)), "friendship": friendship}}
+		&"ev":
+			return {"kind": &"ev", "fields": {"stat": STATS.get(str(data.get("stat", "")), &""), "count": int(data.get("count", 0)), "friendship": friendship}}
+	return {}
+
+
 ## The bag's pockets of a Studio project, as the bag config has them.
 static func pockets() -> Array:
 	var shown := []
@@ -97,6 +143,11 @@ func read(id: StringName) -> WgItem:
 			item.data[key.to_snake_case()] = data[key]
 	# Studio's number of the item: a script may name it by it.
 	item.data["number"] = number
+	# Its effect on a Pokémon as the engine's kind (Studio's kind given up).
+	var works := effect(item.kind, id, item.data)
+	if not works.is_empty():
+		item.kind = works["kind"]
+		item.data.merge(works["fields"], true)
 	return item
 
 

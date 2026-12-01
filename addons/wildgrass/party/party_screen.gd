@@ -10,7 +10,9 @@
 ## `Wildgrass.screens.open(&"party")`; arguments: `mode`: `menu` (the
 ## default), `choose` (one Pokémon: Select closes with it as `chosen`),
 ## `give` (the bag's Give: Give hands `item` to a Pokémon, then closes with
-## it as `chosen`) or `team` (a team of `count` Pokémon, 1 to 6, entered and
+## it as `chosen`), `use` (the bag's Use of `item`, an item that works on a
+## Pokémon: Use on one it helps closes with it as `chosen` and how many
+## were used up as `used`) or `team` (a team of `count` Pokémon, 1 to 6, entered and
 ## withdrawn, none of the `excluded` species: validated with `count`, it
 ## closes with it as `team`); `leave` (true): false, cancel does not close; `party`, `bag`, `dialogue`, `texts`, `items`, `moves`, `audio`,
 ## `screens`, the services (the engine's). Closed on a move used on the
@@ -69,6 +71,14 @@ enum Step { NORMAL, MOVE_WHICH, MOVE_WHERE, ITEM_WHICH, ITEM_WHERE }
 @export var choose_text := "wg.party.choose"
 ## The line while choosing who holds the bag's item (the `give` mode).
 @export var give_to_text := "wg.party.give_to"
+## The `use` mode: its line, each place's note, its choice, a move's.
+@export var use_on_text := "wg.party.use_on"
+@export var able_text := "wg.party.able"
+@export var unable_text := "wg.party.unable"
+@export var use_choice := "wg.party.use"
+@export_multiline var no_effect_text := "wg.bag.no_effect"
+## A move offered to an item that works on one: `{move}`, `{pp}`, `{max_pp}`.
+@export var move_pp_choice := "wg.party.move_pp"
 @export var select_choice := "wg.party.select"
 @export var enter_choice := "wg.party.enter"
 @export var withdraw_choice := "wg.party.withdraw"
@@ -91,8 +101,10 @@ var moves: _Moves
 var audio: _Audio
 var screens: _ScreenRegistry
 var mode: StringName = &"menu"
-## In the `give` mode, the item to hand over.
+## In the `give` mode, the item to hand over; in the `use` mode, to use.
 var item: StringName = &""
+## In the `use` mode, how many items were used up.
+var used := 0
 ## The place under the cursor.
 var index := 0
 var step := Step.NORMAL
@@ -144,8 +156,13 @@ func _on_open(args: Dictionary) -> void:
 		party.log.warn(&"party", "the party screen opened with no Pokémon")
 		close()
 		return
+	if mode == &"use" and (items == null or items.item(item) == null or items.pokemon_use_of(items.item(item)).is_empty()):
+		party.log.warn(&"party", "the party screen cannot use '%s' on a Pokémon" % item)
+		close()
+		return
 	_build()
 	_show_team()
+	_show_able()
 	party.changed.connect(_on_party_changed)
 	_set_label(keys, texts.label(keys_text))
 	_ask_nothing()
@@ -226,6 +243,7 @@ func _on_party_changed() -> void:
 		return
 	_build()
 	_show_team()
+	_show_able()
 	index = mini(index, _places.size() - 1)
 	if _picked >= _places.size():
 		_reset()
@@ -362,6 +380,9 @@ func _ask_what() -> void:
 	elif mode == &"give":
 		choices.push_front(give_choice)
 		acts.push_front(_give_and_close)
+	elif mode == &"use":
+		choices.push_front(use_choice)
+		acts.push_front(_use_on)
 	elif mode == &"team":
 		var banned := pokemon.species in excluded
 		if pokemon in team:
@@ -473,6 +494,64 @@ func _give_and_close() -> void:
 	close()
 
 
+## The `use` mode's Use: the item works on the Pokémon under the cursor,
+## on a move asked first if it works on one; used up, the screen closes.
+## One it can't help says so, and the screen stays.
+func _use_on() -> void:
+	var pokemon := party.at(index)
+	var found := items.item(item)
+	var how := items.pokemon_use_of(found)
+	if not _helps(pokemon):
+		await dialogue.say(no_effect_text)
+		return
+	var result: Variant = 0
+	if how.has("move_use"):
+		var slot := await _ask_move(found, pokemon, how)
+		if slot == null:
+			return
+		result = await (how["move_use"] as Callable).call(found, pokemon, slot)
+	else:
+		result = await (how["use"] as Callable).call(found, pokemon)
+	used = int(result)
+	_places[index].refresh()
+	if used > 0:
+		chosen = index
+		close()
+
+
+## True if the item of the `use` mode would help `pokemon` now.
+func _helps(pokemon: WgPokemon) -> bool:
+	var found := items.item(item)
+	var can: Callable = items.pokemon_use_of(found).get("can", Callable())
+	return can.is_valid() and bool(can.call(found, pokemon))
+
+
+## Asks which move of `pokemon` the item works on: each with its PP, those
+## it can't help greyed, and Cancel; null if cancelled.
+func _ask_move(found: WgItem, pokemon: WgPokemon, how: Dictionary) -> WgMoveSlot:
+	var choices: Array = []
+	var slots: Array[WgMoveSlot] = []
+	var can: Callable = how.get("move_can", Callable())
+	for slot: WgMoveSlot in pokemon.moves:
+		if slot == null:
+			continue
+		var move := moves.find(slot.move) if moves != null else null
+		var shown := texts.label(move_pp_choice, {"move": texts.label(move.name) if move != null else String(slot.move), "pp": slot.pp, "max_pp": slot.max_pp})
+		choices.append({"text": shown, "disabled": can.is_valid() and not bool(can.call(found, pokemon, slot))})
+		slots.append(slot)
+	choices.append(cancel_choice)
+	var picked := await dialogue.ask(str(how.get("move_text", "")), choices)
+	return slots[picked] if picked >= 0 and picked < slots.size() else null
+
+
+## Each place's note in the `use` mode: whether the item helps it.
+func _show_able() -> void:
+	if mode != &"use":
+		return
+	for at in _places.size():
+		_places[at].show_note(texts.label(able_text if _helps(party.at(at)) else unable_text))
+
+
 ## Hands `given` to the Pokémon under the cursor, the one it held back in
 ## the bag, and says so; nothing if it already holds it or the bag has none.
 func _hand(given: StringName) -> void:
@@ -525,7 +604,7 @@ func _ask(text: String) -> void:
 ## Nothing asked of the player: while choosing, which Pokémon.
 func _ask_nothing() -> void:
 	if mode != &"menu":
-		_ask(give_to_text if mode == &"give" else choose_text)
+		_ask({&"give": give_to_text, &"use": use_on_text}.get(mode, choose_text))
 		return
 	var node := get_node_or_null(prompt) as CanvasItem
 	if node != null:

@@ -33,15 +33,18 @@ than one, if it has one.
   no icon loaded before it shows). **A Studio project's
   `Data/Studio/items/<id>.json` come from the Studio layer's source** (feature
   10 bis): `dbSymbol` is the id; the kind is its `klass` without `Item`, in
-  snake case (`ConstantHealItem` → `constant_heal`, `RepelItem` → `repel`,
-  `Item` → none); name, description and plural are
+  snake case (`RepelItem` → `repel`, `Item` → none), but an item that works
+  on a Pokémon takes the engine's kind (`ConstantHealItem` → `heal`, see
+  below); name, description and plural are
   placeholders of Studio texts `100012`, `100013`, `9001`; `socket` gives the
   pocket; `isLimited` is consumed, `isMapUsable` usable, `isHoldable` holdable; the icon is
   `graphics/icons/<icon>.png`; the fields of its kind go to `data`, Studio's
   number of the item as `data.number`; every Studio item stacks. A game's
   item wins. The data importer writes them as the game's own
   (`res://items/<id>.tres`, their texts keys, their icons copied): a game
-  imported from Studio reads no Studio file (feature 22, step 7).
+  imported from Studio reads no Studio file (feature 22, step 7). A game
+  imported before the engine's kinds of items that work on a Pokémon
+  imports its items again to have them.
 - An unknown item is logged; an icon missing is reported once.
 
 ## Pockets
@@ -90,6 +93,7 @@ than one, if it has one.
   | `actions.sort` | `ui_focus_prev` | the same: Studio's Y | `""`: Mirage's bag does not sort |
   | `register` | true | true | false: Mirage registers nothing |
   | `movement` config's `actions.shortcuts` | `ui_focus_prev` | the same: Studio's Y | `""`: no shortcuts on Mirage's maps |
+  | `pokemon` config's `max_ev`, `max_ev_total` | 252, 510 | Studio's `stats.json` (252, 510) | the same |
 - `actions`: the input map action of each of the bag screen's own keys
   (`sort`); empty, the key does nothing; one Godot lacks is logged once
   when pressed. An unknown key is logged and dropped; a key not given keeps
@@ -290,6 +294,58 @@ Cancel.
   outside battle with a use; a consumed item used is removed.
 - The pause menu opens it (feature 10), or `Wildgrass.screens.open(&"bag")`.
 
+## Using an item on a Pokémon
+
+```gdscript
+Wildgrass.items.add_pokemon_use(&"heal", {
+	"can": func(item: WgItem, pokemon: WgPokemon) -> bool: …,  # it would do something
+	"use": func(item: WgItem, pokemon: WgPokemon) -> int: …,   # awaited; how many used up
+})
+Wildgrass.items.add_pokemon_use(&"pp", {"can": …, "move_text": "wg.party.which_move_pp",
+	"move_can": func(item, pokemon, slot: WgMoveSlot) -> bool: …,
+	"move_use": func(item, pokemon, slot) -> int: …})
+```
+
+- An item with a use on a Pokémon (by its id, else its kind, as
+  `add_use()`) is used through the party: `Wildgrass.bag.use()` (the bag's
+  Use, a shortcut's key) opens the party screen in its `use` mode (feature
+  25), and the item leaves the bag once used, as many as the use says (an
+  EV item may use several). Cancelled, or with no Pokémon (`There's no
+  Pokémon.`, `wg.bag.no_pokemon`), nothing is used. `can_use()` holds for it
+  as for an item with a use.
+- A use on a move (`move_text`, `move_can`, `move_use`) asks which move in
+  the message box: each move with its PP, those it can't help greyed, and
+  Cancel, which goes back to the party. The reference asks on its summary
+  screen: with Studio's look.
+- **The engine's kinds**, their fields in the item's `data`; each may
+  change `friendship` (signed, kept between 0 and 255) when used:
+
+  | Kind | Fields | Can | Does, and says |
+  |---|---|---|---|
+  | `heal` | `hp`, `hp_rate` (0 to 1), `statuses` (among the Pokémon's, and `fainted`) | not an egg; a fainted one only if `fainted` is listed, and only then; HP below its most, or a status listed | HP back (at least 1 with `hp_rate`, as the reference), `{pokemon} recovered {count} HP.` (`wg.use.hp`); the status cured, its line (`wg.use.cured_poison`, `…_paralysis`, `…_burn`, `…_freeze`, `wg.use.woke_up`; toxic as poison) |
+  | `pp` | `pp` | not an egg, a move short of PP; on a move | that move's PP, `PP was restored.` (`wg.use.pp`) |
+  | `all_pp` | `pp` | the same | every move's PP, the same line |
+  | `pp_up` | `max` | not an egg, a move whose PP can rise (up to 8/5 of its base); on a move | a fifth of its base more (`max`: 8/5), its PP full, `{move}'s PP increased.` (`wg.use.pp_up`) |
+  | `ev` | `stat`, `count` (signed) | not an egg; raising: the stat below `max_ev` and the total below `max_ev_total`; lowering: the stat above 0 | asks how many (`How many {item} would you like to use?`, `wg.use.how_many`, up to those that still change something), `{pokemon}'s base {stat} rose!` / `fell!` (`wg.use.ev_up`, `wg.use.ev_down`) |
+  | `nature` | `nature` | not an egg, another nature | the nature changed, `{pokemon}'s stats may have changed due to the effects of the {item}!` (`wg.use.nature`) |
+
+  The `pokemon` config's `max_ev` (252) and `max_ev_total` (510); the
+  Studio layer reads Studio's `stats.json`.
+- **Studio's items** that work on a Pokémon are read as the engine's kinds,
+  the engine's fields added to Studio's (a game imported from Studio has
+  them as its own, feature 22): `constant_heal`, `rate_heal`,
+  `status_heal`, `status_constant_heal`, `status_rate_heal` as `heal`
+  (Studio's statuses as the engine's, `DEATH` as `fainted`, confusion and
+  flinch left to battle), `pp_heal` as `pp`, `all_pp_heal` as `all_pp`,
+  `pp_increase` as `pp_up`, `ev_boost` as `ev`, the mints, by id, as
+  `nature`; `loyaltyMalus` taken from friendship. The engine's kinds not
+  made yet, `level_increase`, `exp_give`, `stone` and `tech` (Studio's
+  names), say `It won't have any effect.` (`wg.bag.no_effect`), nothing
+  used.
+- Better than the reference: the moves a use can't help are greyed, where
+  the reference lets one be chosen and then refuses it. Different: a mint
+  changes the nature itself; the reference keeps the first one aside.
+
 ## The shortcuts screen
 
 On a map, the `movement` config's `shortcuts` action (`ui_focus_prev`,
@@ -318,8 +374,9 @@ icon, name and count, or `empty_text` (`wg.bag.no_item`).
 
 - Using an item on a Pokémon: with Studio's bag (feature 27).
 - Shops (buying, selling at half price): with the towns that have them.
-- A key's item that needs a Pokémon (a Potion): with using an item on a
-  Pokémon (feature 27); until then, the `buzzer`.
+- The Rare Candy and experience items, evolution stones, TMs: next, each
+  its own change.
+- A move chosen on the summary screen, the reference's: with Studio's look.
 - A mark on the items registered in the list, the shortcuts' look: with
   Studio's bag (feature 27).
 - How a screen shows its details (Studio's compact or wide information),
@@ -371,4 +428,10 @@ going to the item in its pocket or leaving with nothing found, cancel
 leaving as it was, keys that do nothing meanwhile, the bag changing or
 closing meanwhile, the `hold` mode; Give offered or not (an item that
 can't be held, no Pokémon but eggs, the `hold` mode), given and said,
-swapped, cancelled, an egg chosen. Studio items: feature 10 bis.
+swapped, cancelled, an egg chosen; the engine's kinds on a Pokémon (HP,
+statuses, a revive and a fainted one, an egg, friendship kept within its
+bounds, PP on a move or all, PP Up and Max, EVs asked how many and their
+limits, a mint), the bag's use through the party (who it helps, one it
+can't, used up, cancelled, no Pokémon, a move asked with greyed ones, as
+many used as asked), Studio's kinds read from their fields, a kind not made
+yet, Studio's effort limits. Studio items: feature 10 bis.
