@@ -64,8 +64,8 @@ func _on_open(args: Dictionary) -> void:
 		registry = talk.get(&"_config") if talk is Object and talk != null else null
 	look = _look(registry)
 	theme = _Look.text_theme(look)
-	_background = _Look.picture(look.interface_folder, "menu_button")
-	_icons = _Look.picture(look.interface_folder, "menu_icons")
+	_background = _Look.picture(look, look.interface_folder, "menu_button")
+	_icons = _Look.picture(look, look.interface_folder, "menu_icons")
 	_blur_rect = ColorRect.new()
 	_blur_rect.name = "Blur"
 	_blur_rect.set_anchors_preset(Control.PRESET_FULL_RECT)

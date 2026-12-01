@@ -26,3 +26,7 @@ extends WgConfig
 ## without one shows none. The Bag's row when a girl is played.
 @export var menu_icons: Dictionary = {"pokedex": 0, "pokemon": 1, "bag": 2, "trainer_card": 3, "options": 4, "save": 5, "exit": 6}
 @export var menu_girl_bag := 7
+
+## What was built from this look, kept for the game (`studio_look.gd`):
+## fonts and pictures by file, themes by the fields they are made of.
+var built: Dictionary = {}

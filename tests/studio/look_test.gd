@@ -67,6 +67,33 @@ func test_the_theme_has_a_frame_and_a_choices_window_for_each_frame_and_the_name
 	assert_object(Look.font(_look(), "0")).is_null()
 
 
+func test_a_look_reads_its_fonts_and_skins_once_and_builds_its_themes_once_for_the_game() -> void:
+	var look := _look()
+	var fonts := _world.sandbox.root + "Fonts/"
+	DirAccess.make_dir_recursive_absolute(fonts)
+	FileAccess.open(fonts + "Default.woff2", FileAccess.WRITE).store_buffer((ThemeDB.fallback_font as FontFile).data)
+	look.fonts = {"0": {"file": "Default.woff2", "size": 13, "line": 16}}
+	var font := Look.font(look, "0")
+	assert_object(font).is_not_null()
+	assert_object(Look.font(look, "0")).is_same(font)
+	assert_object(Look.skin(look, "message")).is_same(Look.skin(look, "message"))
+	# A box opened again, or the menu, takes what was built.
+	var box_theme := Look.message_theme(look)
+	var text_theme := Look.text_theme(look)
+	assert_object(Look.message_theme(look)).is_same(box_theme)
+	assert_object(Look.text_theme(look)).is_same(text_theme)
+	assert_object(box_theme.default_font).is_same(font)
+	# The box's theme is its own: the text's has no button.
+	assert_bool(text_theme.has_stylebox(&"normal", &"Button")).is_false()
+	# A look changed builds anew; another look builds its own.
+	look.frames = [{"skin": "m_1", "name": "Gold"}]
+	var changed := Look.message_theme(look)
+	assert_object(changed).is_not_same(box_theme)
+	assert_bool(changed.has_stylebox(&"panel", &"MessageFrame_message")).is_false()
+	assert_object(Look.text_theme(look)).is_same(text_theme)
+	assert_object(Look.message_theme(_look())).is_not_same(box_theme)
+
+
 func test_studio_s_configs_give_the_fonts_the_box_s_lines_the_builders_and_the_frames_in_order() -> void:
 	_world.sandbox.write_json("Data/configs/texts_config.json", {"fonts": {"ttfFiles": [{"id": 0, "name": "PokemonDS", "size": 13, "lineHeight": 16}, {"id": 20, "name": "PowerGreenSmall", "size": 11, "lineHeight": 13}]},
 		"messages": {"any": {"lineCount": 3, "borderSpacing": 4}}})
