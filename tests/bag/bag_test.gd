@@ -415,3 +415,31 @@ func test_sorting_the_favourites_keeps_the_keys_items_first() -> void:
 	assert_array(told).has_size(2)
 	# The berries' own order is not touched.
 	assert_array(bag.items(&"berries")).is_equal([&"zinc", &"oran", &"aspear", &"cheri"])
+
+
+func test_find_reads_the_names_as_shown_accents_and_case_aside() -> void:
+	_named(&"elixir", "Élixir", 1)
+	_named(&"max_elixir", "Max Elixir", 2)
+	_named(&"cancel", "wg.cancel", 3)
+	_named(&"dot", "Dr. Pot", 4)
+	_item(&"oran", &"berries", 5).name = "Oran"
+	_world.bag.add(&"potion")
+	(_world.items.item(&"potion") as WgItem).name = "Elixir Potion"
+	var bag := _world.bag
+	assert_array(bag.find(PackedStringArray(["e", "L", "i"]))).is_equal([&"potion", &"elixir", &"max_elixir"])
+	assert_array(bag.find(PackedStringArray(["c", "a", "n"]))).is_equal([&"cancel"])
+	# Letters as they are: a dot is a dot.
+	assert_array(bag.find(PackedStringArray(["r", "."]))).is_equal([&"dot"])
+	# An empty letter is any one.
+	assert_array(bag.find(PackedStringArray(["m", "", "x"]))).is_equal([&"max_elixir"])
+	# Held only, in the pockets given.
+	assert_array(bag.find(PackedStringArray(["o", "r"]))).is_empty()
+	assert_array(bag.find(PackedStringArray(["e"]), [&"medicine"] as Array[StringName])).is_equal([&"potion"])
+	assert_array(bag.find(PackedStringArray(["z"]))).is_empty()
+
+
+func test_find_leaves_the_favourites_out_unless_asked() -> void:
+	_named(&"oran", "Oran", 1)
+	_world.bag.register(&"oran")
+	assert_array(_world.bag.find(PackedStringArray(["o"]))).is_equal([&"oran"])
+	assert_array(_world.bag.find(PackedStringArray(["o"]), [&"favourites", &"berries"] as Array[StringName])).is_equal([&"oran"])

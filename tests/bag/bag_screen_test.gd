@@ -402,7 +402,7 @@ func test_the_sort_key_asks_how_sorts_the_pocket_and_says_so() -> void:
 	_press_sort()
 	_write()
 	assert_str(_box_text()).is_equal("How do you want to sort your items?")
-	assert_array(_choices()).is_equal(["By Name", "By Number", "Favourites first", "Cancel"])
+	assert_array(_choices()).is_equal(["By Name", "By Number", "Favourites first", "Search", "Cancel"])
 	assert_bool((screen.get_node("Box/Details") as Control).visible).is_false()
 	_press("ui_accept")
 	assert_array(_rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Antidote", "Elixir", "Potion"])
@@ -438,13 +438,17 @@ func test_a_sort_cancelled_sorts_nothing_and_says_nothing() -> void:
 	assert_str(screen.selected()).is_equal("elixir")
 
 
-func test_nothing_to_sort_is_refused_with_the_buzzer() -> void:
-	_world.bag.add(&"potion")
+func test_one_item_offers_the_search_only_and_nothing_at_all_the_buzzer() -> void:
 	var sounds := Sounds.new()
 	_world.screens.open(&"bag", {"bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts, "audio": sounds})
 	_press_sort()
 	assert_bool(_world.dialogue.is_open()).is_false()
 	assert_array(sounds.played).is_equal([&"buzzer"])
+	_world.bag.add(&"potion")
+	_press_sort()
+	_write()
+	assert_array(_choices()).is_equal(["Search", "Cancel"])
+	assert_array(sounds.played).has_size(1)
 
 
 func test_a_sort_by_a_script_shows_at_once() -> void:
@@ -606,7 +610,7 @@ func test_favourites_first_sorts_and_says_nothing_and_is_not_offered_in_the_favo
 	_press("ui_right")
 	_press_sort()
 	_write()
-	assert_array(_choices()).is_equal(["By Name", "By Number", "Cancel"])
+	assert_array(_choices()).is_equal(["By Name", "By Number", "Search", "Cancel"])
 	_pick(0)
 	assert_array(_rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Antidote", "Elixir"])
 	_write()
@@ -618,4 +622,166 @@ func test_a_bag_that_does_not_register_does_not_offer_favourites_first() -> void
 	_open()
 	_press_sort()
 	_write()
-	assert_array(_choices()).is_equal(["By Name", "By Number", "Cancel"])
+	assert_array(_choices()).is_equal(["By Name", "By Number", "Search", "Cancel"])
+
+
+func _type(text: String) -> void:
+	for letter in text:
+		var event := InputEventKey.new()
+		event.keycode = OS.find_keycode_from_string(letter.to_upper()) if letter != " " else KEY_SPACE
+		event.unicode = letter.unicode_at(0)
+		event.pressed = true
+		_world.screens.handle_input(event)
+
+
+func _key(keycode: Key, echo := false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = keycode
+	event.pressed = true
+	event.echo = echo
+	_world.screens.handle_input(event)
+
+
+func _searching_bag(pocket: StringName = &"medicine") -> WgBagScreen:
+	_item(&"super_potion", "Super Potion", &"medicine", "Heals 60 HP.")
+	_item(&"elixir", "Élixir", &"medicine", "Restores PP.")
+	for id: StringName in [&"potion", &"antidote", &"super_potion", &"elixir", &"bell"]:
+		_world.bag.add(id)
+	var screen := _open(pocket)
+	_press_sort()
+	_write()
+	_pick(_choices().find("Search"))
+	await get_tree().process_frame
+	return screen
+
+
+func _names(screen: WgBagScreen) -> Array:
+	return _rows(screen).map(func(row: Array) -> String: return row[0])
+
+
+func test_search_lists_what_the_letters_typed_find() -> void:
+	var screen := await _searching_bag()
+	assert_bool(screen.is_searching()).is_true()
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_array(_names(screen)).is_empty()
+	assert_str(_pocket_name(screen)).is_equal("Searching...")
+	var typed := screen.get_node("Box/Search") as Label
+	assert_bool(typed.visible).is_true()
+	_type("pot")
+	assert_str(typed.text).is_equal("pot")
+	assert_array(_names(screen)).is_equal(["Potion", "Super Potion"])
+	# Backspace goes on while held.
+	_key(KEY_BACKSPACE)
+	_key(KEY_BACKSPACE, true)
+	assert_str(typed.text).is_equal("p")
+	_key(KEY_BACKSPACE)
+	_key(KEY_BACKSPACE)
+	assert_str(typed.text).is_empty()
+	assert_array(_names(screen)).is_empty()
+	# A space types; case aside.
+	_type("R P")
+	assert_array(_names(screen)).is_equal(["Super Potion"])
+	for step in 3:
+		_key(KEY_BACKSPACE)
+	# Accents aside.
+	_type("eli")
+	assert_array(_names(screen)).is_equal(["Élixir"])
+
+
+func test_a_letter_that_finds_nothing_stands_for_any_and_a_key_held_types_once() -> void:
+	var screen := await _searching_bag()
+	_type("pxt")
+	assert_str((screen.get_node("Box/Search") as Label).text).is_equal("pxt")
+	assert_array(_names(screen)).is_equal(["Potion", "Super Potion"])
+	var held := InputEventKey.new()
+	held.keycode = KEY_I
+	held.unicode = "i".unicode_at(0)
+	held.pressed = true
+	held.echo = true
+	_world.screens.handle_input(held)
+	assert_str((screen.get_node("Box/Search") as Label).text).is_equal("pxt")
+	_type("abcdefghijklmnopqrstuvwxyz")
+	assert_int((screen.get_node("Box/Search") as Label).text.length()).is_equal(25)
+
+
+func test_enter_goes_to_the_item_in_its_pocket_and_keys_do_nothing_meanwhile() -> void:
+	var screen := await _searching_bag(&"key_items")
+	_type("o")
+	assert_array(_names(screen)).is_equal(["Potion", "Antidote", "Super Potion"])
+	_press("ui_down")
+	# A letter typed puts the cursor back on the first found.
+	_type("t")
+	assert_str(screen.selected()).is_equal("potion")
+	_key(KEY_BACKSPACE)
+	_press("ui_down")
+	_press("ui_down")
+	_press("ui_left")
+	_press("ui_right")
+	_press_sort()
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_str(screen.selected()).is_equal("super_potion")
+	# Enter held from before does nothing.
+	_key(KEY_ENTER, true)
+	assert_bool(screen.is_searching()).is_true()
+	_key(KEY_ENTER)
+	assert_bool(screen.is_searching()).is_false()
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_str(screen.pocket).is_equal("medicine")
+	assert_str(_pocket_name(screen)).is_equal("Medicine")
+	assert_bool((screen.get_node("Box/Search") as Label).visible).is_false()
+	assert_str(screen.selected()).is_equal("super_potion")
+
+
+func test_cancel_or_enter_with_nothing_found_leaves_where_it_was() -> void:
+	var screen := await _searching_bag()
+	_press("ui_down")
+	_type("e")
+	_press("ui_cancel")
+	assert_bool(screen.is_closed()).is_false()
+	assert_bool(screen.is_searching()).is_false()
+	assert_str(screen.pocket).is_equal("medicine")
+	assert_str(screen.selected()).is_equal("potion")
+	_press_sort()
+	_write()
+	_pick(_choices().find("Search"))
+	await get_tree().process_frame
+	_key(KEY_ENTER)
+	assert_bool(screen.is_searching()).is_false()
+	assert_str(screen.selected()).is_equal("potion")
+
+
+func test_the_gamepad_s_confirm_goes_to_the_item_too() -> void:
+	var screen := await _searching_bag()
+	_type("bel")
+	_press("ui_accept")
+	assert_str(screen.pocket).is_equal("key_items")
+	assert_str(screen.selected()).is_equal("bell")
+	assert_bool(_world.dialogue.is_open()).is_false()
+
+
+func test_the_bag_changing_or_closing_meanwhile() -> void:
+	var screen := await _searching_bag()
+	_press("ui_down")
+	_type("o")
+	_world.bag.remove(&"potion")
+	assert_array(_names(screen)).is_equal(["Antidote", "Super Potion"])
+	screen.close()
+	assert_dict(_world.bag.place(&"menu")).is_equal({"pocket": &"medicine", "line": 0})
+
+
+func test_search_in_the_hold_mode_finds_in_its_pockets_only() -> void:
+	(_world.items.item(&"antidote") as WgItem).holdable = true
+	_world.bag.add(&"potion")
+	_world.bag.add(&"antidote")
+	_world.bag.add(&"bell")
+	var screen := _world.screens.open(&"bag", {"mode": &"hold", "pockets": ["medicine"], "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts}) as WgBagScreen
+	_press_sort()
+	_write()
+	_pick(_choices().find("Search"))
+	await get_tree().process_frame
+	_type("e")
+	assert_array(_names(screen)).is_equal(["Antidote"])
+	_key(KEY_ENTER)
+	_press("ui_accept")
+	assert_bool(screen.is_closed()).is_true()
+	assert_str(screen.result).is_equal("antidote")

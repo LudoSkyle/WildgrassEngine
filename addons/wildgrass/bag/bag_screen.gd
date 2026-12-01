@@ -1,7 +1,8 @@
 ## The bag: its pockets, the items of one with their counts, the icon and
 ## description of the item under the cursor. On an item, the message box asks
 ## what to do: Use, Register or Unregister, Toss, Cancel. The sort key (the
-## bag config's `sort` action) asks how to sort the pocket. A `registered`
+## bag config's `sort` action) asks how to sort the pocket, or to search the
+## bag by typing letters. A `registered`
 ## pocket, the Favourites, lists the items registered, in the `menu` mode with
 ## the bag config's `register`. The engine's scene uses Godot's default theme;
 ## a game points `wildgrass/screens/bag` to its own.
@@ -32,6 +33,8 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 @export var description: NodePath = ^"Box/Details/Description"
 ## Hidden while the message box asks, which covers it.
 @export var details: NodePath = ^"Box/Details"
+## The `Label` of the letters typed, shown while searching.
+@export var search: NodePath = ^"Box/Search"
 ## The least width of the counts' column; a longer count widens it.
 @export var count_width := 40
 
@@ -55,6 +58,9 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 @export_multiline var sorted_by_name_text := "wg.bag.sorted_by_name"
 @export_multiline var sorted_by_number_text := "wg.bag.sorted_by_number"
 @export var favourites_first_choice := "wg.bag.favourites_first"
+@export var search_choice := "wg.bag.search"
+## Shown in place of the pocket's name while searching.
+@export var searching_text := "wg.bag.searching"
 ## Asked with the keys and Favourite; `{item}` is its name.
 @export_multiline var register_text := "wg.bag.register_where"
 @export var up_choice := "wg.bag.on_up"
@@ -76,8 +82,17 @@ var pockets: Array[StringName] = []
 ## The id of the pocket shown.
 var pocket: StringName = &""
 
+## The most letters a search takes.
+const SEARCH_LENGTH := 25
+
 ## The cursor of each pocket.
 var _cursors: Dictionary[StringName, int] = {}
+## While searching: the letters as typed, the letters looked for (a letter
+## forgiven is empty: any), and the cursor in what is found.
+var _searching := false
+var _typed := PackedStringArray()
+var _letters := PackedStringArray()
+var _found_line := 0
 var _shown: Array[StringName] = []
 var _busy := false
 var _missing_actions: Array[String] = []
@@ -145,6 +160,9 @@ func _repeats(key: String) -> bool:
 func _on_input(event: InputEvent) -> bool:
 	if _busy:
 		return true
+	if _searching:
+		_search_input(event)
+		return true
 	if dialogue.is_action(event, "cancel"):
 		close()
 	elif dialogue.is_action(event, "confirm"):
@@ -166,16 +184,30 @@ func _on_input(event: InputEvent) -> bool:
 
 ## The id of the item under the cursor, or none in an empty pocket.
 func selected() -> StringName:
-	return &"" if _shown.is_empty() else _shown[_cursors[pocket]]
+	return &"" if _shown.is_empty() else _shown[_line()]
 
 
-## Shows the pocket again: called whenever the bag changes.
+## True while letters are typed to search the bag.
+func is_searching() -> bool:
+	return _searching
+
+
+## Shows the pocket, or what is found, again: called whenever the bag
+## changes.
 func refresh() -> void:
-	_shown = bag.items(pocket)
-	_cursors[pocket] = clampi(_cursors.get(pocket, 0), 0, maxi(_shown.size() - 1, 0))
+	if _searching:
+		_shown = bag.find(_letters, pockets) if not _letters.is_empty() else ([] as Array[StringName])
+		_found_line = clampi(_found_line, 0, maxi(_shown.size() - 1, 0))
+	else:
+		_shown = bag.items(pocket)
+		_cursors[pocket] = clampi(_cursors.get(pocket, 0), 0, maxi(_shown.size() - 1, 0))
 	var name_label := get_node_or_null(pocket_name) as Label
 	if name_label != null:
-		name_label.text = texts.label(bag.config().pocket(pocket).get("name", String(pocket)))
+		name_label.text = texts.label(searching_text if _searching else bag.config().pocket(pocket).get("name", String(pocket)))
+	var typed := get_node_or_null(search) as Label
+	if typed != null:
+		typed.visible = _searching
+		typed.text = "".join(_typed)
 	var tree := get_node_or_null(list) as Tree
 	if tree != null:
 		tree.clear()
@@ -200,8 +232,20 @@ func refresh() -> void:
 func _move(step: int) -> void:
 	if _shown.is_empty():
 		return
-	_cursors[pocket] = clampi(_cursors[pocket] + step, 0, _shown.size() - 1)
+	_set_line(clampi(_line() + step, 0, _shown.size() - 1))
 	_show_selected()
+
+
+## The cursor's line in the list shown: the pocket's, or what is found.
+func _line() -> int:
+	return _found_line if _searching else _cursors[pocket]
+
+
+func _set_line(line: int) -> void:
+	if _searching:
+		_found_line = line
+	else:
+		_cursors[pocket] = line
 
 
 func _turn(step: int) -> void:
@@ -214,7 +258,7 @@ func _show_selected() -> void:
 	var item := bag.item(id) if not id.is_empty() else null
 	var tree := get_node_or_null(list) as Tree
 	if tree != null and item != null:
-		var row := tree.get_root().get_child(_cursors[pocket])
+		var row := tree.get_root().get_child(_line())
 		row.select(0)
 		tree.scroll_to_item(row)
 	var shown_icon := get_node_or_null(icon) as TextureRect
@@ -280,27 +324,94 @@ func _register(id: StringName, item: WgItem) -> void:
 
 
 ## Asks how to sort the pocket shown, sorts it and says so (favourites
-## first says nothing); refused with the `buzzer` sound when there is
-## nothing to sort.
+## first says nothing), or searches; the sorts need two items, the search
+## one in the pockets shown; with neither, refused with the `buzzer` sound.
 func _sort() -> void:
-	if _shown.size() < 2:
+	var choices: Array = []
+	var ways: Array[StringName] = []
+	if _shown.size() >= 2:
+		choices.append_array([by_name_choice, by_number_choice])
+		ways.append_array([&"name", &"number"])
+		if bag.config().register and not bag.config().pocket(pocket).get("registered", false):
+			choices.append(favourites_first_choice)
+			ways.append(&"favourites")
+	if not bag.find(PackedStringArray([""]), pockets).is_empty():
+		choices.append(search_choice)
+		ways.append(&"search")
+	if choices.is_empty():
 		if audio != null:
 			audio.call(&"play", &"buzzer")
 		return
-	var choices: Array = [by_name_choice, by_number_choice]
-	var ways: Array[StringName] = [&"name", &"number"]
-	if bag.config().register and not bag.config().pocket(pocket).get("registered", false):
-		choices.append(favourites_first_choice)
-		ways.append(&"favourites")
 	choices.append(cancel_choice)
 	# The message box, above, takes the keys meanwhile.
 	_show_details(false)
 	var picked := await dialogue.ask(sort_text, choices)
+	if picked >= 0 and picked < ways.size() and ways[picked] == &"search":
+		_show_details(true)
+		_start_search()
+		return
 	if picked >= 0 and picked < ways.size():
 		bag.sort(pocket, ways[picked])
 		if ways[picked] != &"favourites":
 			await dialogue.say(sorted_by_name_text if ways[picked] == &"name" else sorted_by_number_text)
 	_show_details(true)
+
+
+func _start_search() -> void:
+	_searching = true
+	_typed.clear()
+	_letters.clear()
+	_found_line = 0
+	refresh()
+
+
+## Leaves the search: on `id`, in its pocket, the cursor on it; with none,
+## where the bag was.
+func _end_search(id: StringName) -> void:
+	_searching = false
+	if not id.is_empty():
+		pocket = bag.item(id).pocket
+		_cursors[pocket] = bag.items(pocket).find(id)
+	refresh()
+
+
+## A key while searching: a letter typed (a space too, before it confirms),
+## Backspace; confirm (Enter), cancel, up and down; the others do nothing.
+func _search_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed:
+		if key.keycode == KEY_BACKSPACE:
+			if not _typed.is_empty():
+				_typed.remove_at(_typed.size() - 1)
+				_letters.remove_at(_letters.size() - 1)
+				refresh()
+			return
+		if key.unicode >= 32 and not key.ctrl_pressed and not key.meta_pressed:
+			if not key.echo:
+				_type(char(key.unicode))
+			return
+	if dialogue.is_action(event, "cancel"):
+		_end_search(&"")
+	elif dialogue.is_action(event, "confirm"):
+		_end_search(selected())
+	elif dialogue.is_action(event, "up"):
+		_move(-1)
+	elif dialogue.is_action(event, "down"):
+		_move(1)
+
+
+## Types `letter`; one that would leave nothing found stands for any.
+func _type(letter: String) -> void:
+	if _typed.size() >= SEARCH_LENGTH:
+		return
+	var letters := _letters.duplicate()
+	letters.append(letter)
+	if bag.find(letters, pockets).is_empty():
+		letters[letters.size() - 1] = ""
+	_typed.append(letter)
+	_letters = letters
+	_found_line = 0
+	refresh()
 
 
 ## True if `event` presses the bag config's action `key`; an action Godot

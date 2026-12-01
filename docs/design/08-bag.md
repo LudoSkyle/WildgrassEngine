@@ -118,6 +118,7 @@ Wildgrass.bag.on_key(&"up")           # &"bicycle", or &""
 Wildgrass.bag.key_of(&"bicycle")      # &"up"; &"" for a favourite or not registered
 Wildgrass.bag.is_registered(&"repel")
 Wildgrass.bag.sort(&"items", &"favourites")  # the registered ones first
+Wildgrass.bag.find(["p", "o", "t"])   # held, named with "pot": [&"potion", &"super_potion"]
 ```
 
 - `add()` refuses what would go past `max_count`, or past 1 for an item not
@@ -136,6 +137,12 @@ Wildgrass.bag.sort(&"items", &"favourites")  # the registered ones first
   a list that filters a pocket (a battle's), where the reference's is lost.
   In a `registered` pocket, `name` and `number` sort the favourites, the
   keys' items staying first, on their keys; `favourites` does nothing.
+- `find(letters, pockets)`: the items held in `pockets` (every pocket
+  but the `registered` ones when none are given), pocket by pocket in the
+  bag's order, whose names as shown hold `letters` in a row, accents and
+  case aside, as the sort by name reads them; an empty letter stands for
+  any one. Letters are matched as they are: the reference reads them as a
+  pattern, where "." matches anything and "(" finds nothing.
 - **Registered items**: four keys, `up`, `left`, `down`, `right`, each
   holding an item, then favourites, on no key, in the order registered.
   An item is in one place at most: registered again, it leaves the other
@@ -224,14 +231,27 @@ Cancel.
   only when there are more than one; the number cancelled, nothing more is
   asked. Keys wait while an item is in use; cancel closes the bag.
 - **The sort key** (`actions.sort`), in any mode, asks how in the message
-  box (`sort_text`: By Name, By Number, Cancel), sorts the pocket shown and
-  says so (`sorted_by_name_text`, `sorted_by_number_text`); the cursor
-  keeps its line, as the reference's. A pocket of fewer than two items has
-  nothing to sort: the `buzzer` sound, nothing asked (the reference asks,
-  and says it sorted). A sort by a script shows at once. With `register`,
+  box (`sort_text`: By Name, By Number, Search, Cancel), sorts the pocket
+  shown and says so (`sorted_by_name_text`, `sorted_by_number_text`); the
+  cursor keeps its line, as the reference's. The sorts are offered for a
+  pocket of two items or more, Search when the pockets shown hold
+  anything; with neither, the `buzzer` sound, nothing asked (the reference
+  asks, and says it sorted). A sort by a script shows at once. With `register`,
   a third way, Favourites first (`favourites_first_choice`), says nothing,
   as the reference's; not offered in the Favourites pocket (the
   reference offers it there, and does nothing).
+- **Search** (`search_choice`) lists the items found as letters are
+  typed (`find()`, in the pockets shown but the Favourites), under
+  `searching_text` in place of the pocket's name, the letters in the
+  `search` node; up and down move in it. A letter that would leave nothing
+  found stands for any letter, as the reference's (a typo forgiven); 25
+  letters at most; a key held types once, Backspace goes on. Enter on an
+  item leaves the search for that item, in its pocket, the cursor on it;
+  cancel, or Enter with nothing found, leaves it where the bag was. Left,
+  right and the sort key do nothing meanwhile; a bag closed meanwhile
+  keeps the place it had. The reference searches every item held, even
+  those its mode does not show, is left by Enter only, and stays on its
+  list under "Searching...".
 - **Register** asks where (`register_text`): ↑, ←, ↓, →, Favourite
   (`up_choice`… `favourite_choice`); the cancel key registers nothing (the
   reference's registers the item as a favourite). Unregister asks
@@ -250,7 +270,8 @@ Cancel.
   `toss_confirm_text`, `sort_text`, `by_name_choice`, `by_number_choice`,
   `sorted_by_name_text`, `sorted_by_number_text`, `register_choice`,
   `unregister_choice`, `register_text`, the keys' and favourite's choices,
-  `favourites_first_choice`) are the scene's. Arguments of `open()`: `pocket`, the
+  `favourites_first_choice`, `search_choice`, `searching_text`) and the
+  `search` node are the scene's. Arguments of `open()`: `pocket`, the
   pocket shown first; `bag`, `dialogue`, `texts` (the engine's).
 
 - `Wildgrass.dialogue.ask_number(text, {min, max, default})` (feature 4's
@@ -335,4 +356,10 @@ asked, cancelled, the Favourites pocket (held items only, following the
 registrations, in the `menu` mode only, not without `register`), Favourites
 first offered or not; the shortcuts screen's rows, using a key's item,
 refused, an empty key or an item not held, a direction held, closing by cancel or the action
-without reopening, when it does not open, an empty action. Studio items: feature 10 bis.
+without reopening, when it does not open, an empty action; finding by
+letters as shown with a wildcard, in the pockets given or all but the
+Favourites; the search offered or not, typed letters (a space, a key held,
+Backspace, 25 at most, a letter forgiven), moving in what is found, Enter
+going to the item in its pocket or leaving with nothing found, cancel
+leaving as it was, keys that do nothing meanwhile, the bag changing or
+closing meanwhile, the `hold` mode. Studio items: feature 10 bis.
