@@ -1,15 +1,32 @@
 ## The bag as Studio's scripts call it (`$bag`): items put in, taken out or
 ## counted, nothing said, no jingle. An item is its symbol or Studio's
-## number of it.
+## number of it. `locked` hides the menu's Bag: the story flag `bag_locked`.
 extends RefCounted
+
+## The flag a locked bag sets (feature 10).
+const LOCKED_FLAG := &"bag_locked"
+
+## True while the menu's Bag is hidden.
+var locked: bool:
+	get:
+		return _story != null and bool(_story.call(&"has", LOCKED_FLAG))
+	set(value):
+		if _story == null:
+			return
+		if value:
+			_story.call(&"set_flag", LOCKED_FLAG)
+		else:
+			_story.call(&"clear_flag", LOCKED_FLAG)
 
 var _bag: Object
 var _items: Object
+var _story: Object
 
 
-func _init(bag: Object, items: Object) -> void:
+func _init(bag: Object, items: Object, story: Object = null) -> void:
 	_bag = bag
 	_items = items
+	_story = story
 
 
 ## Puts `count` of `id` in the bag, past the bag's limits refused (logged).

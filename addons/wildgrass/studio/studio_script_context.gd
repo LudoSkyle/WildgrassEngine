@@ -73,7 +73,7 @@ var gm: _StudioMap:
 ## The bag, as Studio's scripts change and count it (`$bag`).
 var bag: _StudioBag:
 	get:
-		return _StudioBag.new(_events().get(&"bag"), _events().get(&"items"))
+		return _StudioBag.new(_events().get(&"bag"), _events().get(&"items"), _events().get(&"story"))
 ## The followers' line, as Studio's scripts turn it off and back.
 var follow_me: _StudioFollowMe:
 	get:

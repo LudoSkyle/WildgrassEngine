@@ -42,8 +42,9 @@ const TEXT_METHODS: Array[String] = ["set_variable", "unset_variable", "reset_va
 const POKEMON_MEMBERS: Array[String] = ["id", "db_symbol", "form", "level", "loyalty", "shiny", "hp", "max_hp", "given_name", "name"]
 const POKEMON_WRITTEN: Array[String] = ["form", "loyalty", "given_name", "hp"]
 const POKEMON_METHODS: Array[String] = ["egg", "dead", "cure"]
-## The bag's (`$bag`), called.
+## The bag's (`$bag`): called; read and written.
 const BAG_METHODS: Array[String] = ["add_item", "remove_item", "contain_item", "has_item", "item_quantity"]
+const BAG_MEMBERS: Array[String] = ["locked"]
 ## `$actors`'s and `$pokemon_party`'s, called.
 const ACTORS_METHODS: Array[String] = ["empty", "size"]
 const PARTY_METHODS: Array[String] = ["heal_party", "pokemon_alive", "size", "empty", "full"]
@@ -234,7 +235,8 @@ func _writable(text: String) -> bool:
 		return false
 	var base := text.substr(0, dot)
 	var member := text.substr(dot + 1)
-	return _is_character(base) and member in CHARACTER_WRITTEN or _is_pokemon_member(text, POKEMON_WRITTEN) or base == "game_trainer" and member in TRAINER_MEMBERS
+	return _is_character(base) and member in CHARACTER_WRITTEN or _is_pokemon_member(text, POKEMON_WRITTEN) or base == "game_trainer" and member in TRAINER_MEMBERS \
+		or base == "bag" and member in BAG_MEMBERS
 
 
 ## True if `text` is a character of Studio's words: `gp`, `ge(…)`,
@@ -462,7 +464,8 @@ func _postfix(value: Array) -> Array:
 		elif member == "abs" and _peek() != "(":
 			# Ruby's `(a - b).abs`: GDScript's `abs()`.
 			value = ["abs(%s)" % value[0], 8]
-		elif is_character and member in CHARACTER_MEMBERS or is_pokemon and member in POKEMON_MEMBERS or value[0] == "game_trainer" and member in TRAINER_MEMBERS:
+		elif is_character and member in CHARACTER_MEMBERS or is_pokemon and member in POKEMON_MEMBERS or value[0] == "game_trainer" and member in TRAINER_MEMBERS \
+				or value[0] == "bag" and member in BAG_MEMBERS:
 			value = ["%s.%s" % [value[0], member], 8]
 		else:
 			_fail("%s.%s" % [value[0], member])

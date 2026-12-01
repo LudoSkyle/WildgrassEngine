@@ -1,6 +1,7 @@
 # Feature 27 — Studio's look
 
-Status: step 1 implemented (fonts and the message box).
+Status: steps 1 (fonts and the message box) and 2 (the pause menu)
+implemented.
 
 A Studio project's screens drawn as Studio draws them: its fonts, its
 windowskins, its interface pictures, its layouts. The engine's own screens
@@ -80,6 +81,108 @@ written by a `Label` over its button (a `Button` draws no shadow). With
 no frame picked, Studio's first. The options' `message_frame` defaults to
 the first frame listed (Studio lists no plain one).
 
+## Step 2: the pause menu
+
+### What Studio shows
+
+On 320 × 240, measured in the reference and on a picture of Studio's menu:
+
+- **The background**: the map, blurred. Each game pixel is itself × 0.30
+  plus its four neighbours, one game pixel away, × 0.175 each. The map
+  stands still beneath it.
+- **A button per entry shown**: `menu_button.png` (126 × 23), the first at
+  (192, 16), each 24 pixels below the one before. Exit is always last.
+- **Its icon**: a cell of `menu_icons.png` (2 columns × 8 rows of 23 × 22)
+  at (12, 0) in the button, turned about its centre (11, 11), on the
+  window's pixels, the nearest texel each (a picture of Studio's menu is
+  matched exactly so). Column 0 is grey (not chosen), column 1 in colour
+  (chosen). The row is the entry's:
+  Pokédex 0, Pokémon 1, Bag 2 (7 when a girl is played), trainer card 3,
+  Options 4, Save 5, Exit 6.
+- **Its text**: font 0, color 0 (`#101821`), 40 pixels in, a capital's top
+  7 pixels below the button's top. Studio's shadow (`#D0D0C8`) is the text
+  drawn one pixel right, one down and one both; Godot draws one, so two
+  copies stand behind it, and its shadow is not grown. The trainer card's
+  text is the player's name.
+- **The chosen button** sits 6 pixels to the left, its icon in colour and
+  rocking: from 15° to −15° in 0.5 s, then back in 0.5 s, for ever. Left
+  again, it takes back its place, its icon grey and upright.
+- **Opening**: the buttons start 150 pixels to the right and slide to
+  their place in 0.25 s, on whole pixels (truncated), while the blur fades
+  in from nothing. Only once they are in place is the chosen one marked.
+  Keys and the mouse wait for the end. A slide starts on the first frame
+  that shows it, as Studio's: the time spent opening the screen does not
+  count.
+- **Closing** (cancel, or Exit): the chosen mark taken off, the buttons
+  slide 150 pixels to the right in 0.25 s while the blur fades out; then
+  the menu closes. Cancel plays no sound.
+- **An entry's screen**: the menu first leaves as when closing, then the
+  screen opens. Once it closes, the chosen button is marked at once and
+  the buttons slide back in with the blur.
+- **An entry that ends the menu** (a game saved, a move used on the map):
+  the menu closes at once, without sliding.
+- **Keys**: up and down move round, repeating while held; confirm runs the
+  entry (`confirm` sound), moving plays `cursor`. Opening plays Studio's
+  decision sound. The chosen entry is kept from one opening to the next.
+- **The mouse**: the pointer over a button chooses it (`cursor` sound); a
+  left click on a button chooses and runs it (`confirm` sound). The mouse
+  is read only in a frame where no key was.
+
+### What we do better
+
+- A language changed in the options: Studio closes the menu to write it
+  again; ours stays open, its words rewritten (feature 10).
+- The rocking: the reference restarts each loop late by however much the
+  last frame overshot, so the swing drifts; ours keeps a 1-second period.
+- Godot draws at the window's size, not the game's (`canvas_items`). The
+  map is blurred on game pixels all the same, as Studio blurs it; the icon
+  turns on the window's pixels, as Studio's does.
+
+### The screen
+
+`WgStudioMenuScreen` (`studio/look/studio_menu_screen.tscn`) inherits the
+engine's menu screen. It draws the buttons and the blur, and plays the
+moves through the menu screen's hooks (feature 10): appear, leave, hide for
+an entry, show after one. The entries, their conditions, the cursor and
+what each entry does stay the engine's.
+
+The `look` config (`WgStudioLookConfig`) gains:
+
+| Setting | Default | What |
+|---|---|---|
+| `interface_folder` | `res://graphics/interface/` | where `menu_button.png` and `menu_icons.png` are |
+| `menu_icons` | `{pokedex: 0, pokemon: 1, bag: 2, trainer_card: 3, options: 4, save: 5, exit: 6}` | an entry's row of icons; an entry without one shows no icon |
+| `menu_girl_bag` | 7 | the Bag's row when a girl is played (`Wildgrass.trainer.girl`) |
+
+A game's entry (the sample's Debug) is a button like the others, without
+an icon unless the game gives its row. Nine buttons fit (16 + 9 × 24 =
+232); a game with more makes its own scene.
+
+### Where it comes from
+
+- **A Studio project**: the Studio layer gives the look config, its
+  `interface_folder` Studio's `graphics/interface/`; the project points
+  `wildgrass/screens/menu` to the Studio layer's scene. The `menu` sound
+  is Studio's `decision`, which the Studio layer gives when the project
+  names no `menu` sound.
+- **A Godot project made from one**: the maps importer copies
+  `menu_button.png` and `menu_icons.png` into `graphics/interface/` and
+  has Godot import them; the project's settings point
+  `wildgrass/screens/menu` to the Studio layer's scene. Studio's sound
+  design is not imported yet: such a game names its sounds in its `audio`
+  config.
+
+### Setting by setting
+
+| Setting | Engine (plain) | Studio | Mirage |
+|---|---|---|---|
+| `wildgrass/screens/menu` | `menu/menu_screen.tscn`, Godot's theme | `studio/look/studio_menu_screen.tscn` | its own scene: a framed column, a cursor |
+| opening and closing | at once | slide and blur, 0.25 s | at once |
+| icons | none | `menu_icons` | none |
+| the cursor kept | yes | yes | no: back on the first entry (`keep_cursor`, feature 10) |
+| sound on opening, on cancel | `menu`, `cancel` | decision, none | Mirage's |
+| the mouse | yes | yes | yes |
+
 ## Not yet
 
 - Studio's number input (`numin_bg.png`, a digit at a time): the engine's
@@ -87,18 +190,34 @@ the first frame listed (Studio lists no plain one).
 - The text's speed in Studio's letters a frame, the fades of the box
   (contents in ~11 frames, the whole box out in ~5), the gold window,
   faces, city images: later steps.
-- The other screens: the pause menu, the bag, the party and the summary,
-  the Pokédex, saving and loading, the options, the naming screen.
+- The other screens: the bag, the party and the summary, the Pokédex,
+  saving and loading, the options, the naming screen.
+- The menu's trainer card entry: with the trainer card.
+- The crossfades between screens (Studio's 16 frames into a screen, 8
+  back to the menu): a step of their own, for every screen.
 
 ## Checked
 
 Pictures of the real window, taken off screen (`tools/capture.sh` of the
 sample: a window that never takes the focus), zoomed and compared with
 Studio's rules: the frame's corners and tiles, the text's pixels and
-shadow, the arrow, the name and choice windows, in each frame.
+shadow, the arrow, the name and choice windows, in each frame. The menu,
+against a picture of Studio's own: a button and the chosen one, pixel by
+pixel (the same but for 3 pixels of the font's edge, a shade apart), the
+chosen icon turned to its angle there (the same but for single window
+pixels at its edge); the blur against Studio's sum on every game pixel;
+pictures taken during the slides.
 
 ## Tests
 
 The skins cut by each builder (corners, tiled edges, margins), the
 frames and their names, the theme's variations, the fonts by id, the
 config written by the importer, the box's places with a name and choices.
+The menu: the buttons' places, rows and texts (the player's name, a
+girl's bag, an entry without an icon), the chosen one moved and its icon
+in colour, the rocking angle over time, the slides' positions over time
+(truncated) and the blur's opacity, keys and the mouse waiting for them,
+cancel without a sound, an entry's screen opened after the leave and the
+menu back after it, an entry that ends the menu closing at once, the
+mouse choosing and running, the config's defaults and the importer
+copying the pictures.

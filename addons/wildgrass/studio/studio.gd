@@ -354,7 +354,8 @@ func _title() -> Dictionary:
 
 
 ## Studio's folders, and its sound design as named sounds: its names of the
-## engine's roles mapped, the others kept in snake case.
+## engine's roles mapped, the others kept in snake case. The menu opens with
+## the decision sound, unless the project names a `menu` sound.
 func _audio() -> Dictionary:
 	var sounds := {}
 	var design := config_file("sound_design_config")
@@ -366,6 +367,8 @@ func _audio() -> Dictionary:
 				continue
 			var role: String = SOUND_ROLES.get(str(key), str(key).to_snake_case())
 			sounds[role] = {"kind": SOUND_KINDS[part], "name": _paths.resolve(&"studio", str(sound["name"])), "volume": float(sound.get("volume", 100)), "pitch": float(sound.get("pitch", 100))}
+	if sounds.has("confirm") and not sounds.has("menu"):
+		sounds["menu"] = (sounds["confirm"] as Dictionary).duplicate()
 	var given := {"folders": {"music": "bgm", "ambience": "bgs", "jingles": "me", "effects": "se"}}
 	if not sounds.is_empty():
 		given["sounds"] = sounds
@@ -376,10 +379,10 @@ func _pokemon() -> Dictionary:
 	return _fields("settings_config", {"pokemonMaxLevel": "max_level"})
 
 
-## Studio's look (feature 27): its fonts, windowskins and frames where the
-## project keeps them.
+## Studio's look (feature 27): its fonts, windowskins, interface pictures
+## and frames where the project keeps them.
 func _look() -> Dictionary:
-	return _StudioLookSource.read(_paths.resolve(&"data", ""), _paths.resolve(&"studio", "Fonts/"), _paths.resolve(&"graphics", "windowskins/"))
+	return _StudioLookSource.read(_paths.resolve(&"data", ""), _paths.resolve(&"studio", "Fonts/"), _paths.resolve(&"graphics", "windowskins/"), _paths.resolve(&"graphics", "interface/"))
 
 
 ## The party screen as the reference's (`_StudioData.PARTY_CONFIG`).

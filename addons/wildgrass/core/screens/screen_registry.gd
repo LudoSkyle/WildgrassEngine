@@ -92,11 +92,17 @@ func is_open(screen_name: StringName) -> bool:
 	return _stack.any(func(screen: WgScreen) -> bool: return screen.screen_name == screen_name)
 
 
-## Gives `event` to the top screen. Returns true if it handled it.
+## Gives `event` to the top screen. Returns true if it handled it. An event
+## the screen took quietly carries the meta `quiet`: no sound for it.
 func handle_input(event: InputEvent) -> bool:
 	var screen := top()
-	if screen == null or not screen._on_input(event):
+	if screen == null:
 		return false
+	screen._quiet = false
+	if not screen._on_input(event):
+		return false
+	if screen._quiet:
+		event.set_meta(&"quiet", true)
 	_took_frame = Engine.get_process_frames()
 	input_taken.emit(event)
 	return true

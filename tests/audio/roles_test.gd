@@ -80,6 +80,20 @@ func test_a_screen_s_keys_and_the_menu_opening_sound() -> void:
 	assert_array(_played()).is_equal(["menu"])
 
 
+func test_a_key_a_screen_takes_quietly_makes_no_sound() -> void:
+	_world.screens.register(&"probe", _world.sandbox.scene("probe.tscn", RecordingScreen))
+	var probe := _world.screens.open(&"probe")
+	probe.set(&"quiet", true)
+	_stop_all()
+	_press("ui_cancel")
+	assert_array(_played()).is_empty()
+	assert_int((probe.get(&"inputs") as Array).size()).is_equal(1)
+	# The next key, taken as any other, sounds.
+	probe.set(&"quiet", false)
+	_press("ui_cancel")
+	assert_array(_played()).is_equal(["cancel"])
+
+
 func test_a_door_and_a_save_sound() -> void:
 	var build := MapBuilder.new(_world.sandbox)
 	var town := build.map(&"", Vector2i(4, 4))

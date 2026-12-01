@@ -4,9 +4,10 @@
 class_name WgStudioLookConfig
 extends WgConfig
 
-## Where the fonts and the windowskins are.
+## Where the fonts, the windowskins and the interface pictures are.
 @export var fonts_folder := "res://fonts/"
 @export var skins_folder := "res://graphics/windowskins/"
+@export var interface_folder := "res://graphics/interface/"
 ## Font ids (as text) -> `{file, size, line}`: Studio's `texts_config.json`.
 @export var fonts: Dictionary = {"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}}
 ## Builder name -> `[x, y, width, height, left, top(, right, bottom)]`:
@@ -21,3 +22,7 @@ extends WgConfig
 ## A message's text color and its shadow (Studio's color 0).
 @export var text_color := Color("101821")
 @export var shadow_color := Color("d0d0c8")
+## The pause menu's icons: an entry's row in `menu_icons.png`; an entry
+## without one shows none. The Bag's row when a girl is played.
+@export var menu_icons: Dictionary = {"pokedex": 0, "pokemon": 1, "bag": 2, "trainer_card": 3, "options": 4, "save": 5, "exit": 6}
+@export var menu_girl_bag := 7

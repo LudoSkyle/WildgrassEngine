@@ -234,3 +234,90 @@ func test_the_pokemon_entry_follows_the_pokedex_shows_with_a_party_and_a_map_mov
 	engine.events._common_wanted = 0
 	engine.party.reset()
 	engine.story.reset()
+
+
+## Records the sounds the pointer plays.
+class Sounds:
+	extends RefCounted
+	var played: Array[StringName] = []
+
+	func play(role: StringName) -> void:
+		played.append(role)
+
+
+func test_the_pointer_over_an_entry_chooses_it_and_a_click_runs_it_each_with_its_sound() -> void:
+	var sounds := Sounds.new()
+	_world.menu.services["audio"] = sounds
+	var screen := _world.menu.open() as WgMenuScreen
+	await get_tree().process_frame
+	screen.point_at(3)
+	screen.point_at(3)
+	assert_array([screen.selected(), _pressed(screen)]).is_equal([&"exit", 3])
+	screen.point_at(0)
+	_press("ui_down")
+	# A key taken this frame: the pointer waits.
+	screen.point_at(2)
+	assert_str(screen.selected()).is_equal("options")
+	await get_tree().process_frame
+	screen.click_on(3)
+	assert_array(sounds.played).is_equal([&"cursor", &"cursor", &"confirm"])
+	assert_bool(screen.is_closed()).is_true()
+
+
+func test_keys_taken_while_an_entry_runs_make_no_sound() -> void:
+	_world.menu.add_entry(&"wait", "Wait", func() -> bool:
+		await entry_done
+		return false, "", &"bag")
+	var screen := _world.menu.open() as WgMenuScreen
+	assert_bool(_event("ui_down").has_meta(&"quiet")).is_false()
+	_press("ui_up")
+	_press("ui_accept")
+	assert_bool(_event("ui_down").has_meta(&"quiet")).is_true()
+	assert_bool(screen.is_busy()).is_true()
+	entry_done.emit()
+	assert_bool(screen.is_busy()).is_false()
+
+
+func test_a_locked_bag_hides_the_bag_entry() -> void:
+	_world.story.set_flag(&"bag_locked")
+	var screen := _world.menu.open() as WgMenuScreen
+	assert_array(_labels(screen)).is_equal(["Options", "Save", "Exit"])
+
+
+func test_a_cursor_not_kept_starts_on_the_first_entry_at_each_opening_but_stays_through_an_entry() -> void:
+	_world.menu.keep_cursor = false
+	var screen := _world.menu.open() as WgMenuScreen
+	_press("ui_down")
+	_press("ui_up")
+	_press("ui_up")
+	assert_str(screen.selected()).is_equal("exit")
+	screen.close()
+	screen = _world.menu.open() as WgMenuScreen
+	assert_str(screen.selected()).is_equal("bag")
+	_press("ui_down")
+	_press("ui_accept")
+	assert_str(_world.screens.top().screen_name).is_equal("options")
+	_press("ui_cancel")
+	assert_str(screen.selected()).is_equal("options")
+
+
+func test_the_engine_s_bag_entry_hides_while_the_bag_is_locked() -> void:
+	var engine := get_tree().root.get_node("Wildgrass")
+	var shown: Callable = func() -> Array: return engine.menu.shown().map(func(entry: Dictionary) -> StringName: return entry["id"])
+	assert_array(shown.call()).contains([&"bag"])
+	engine.story.set_flag(&"bag_locked")
+	assert_array(shown.call()).not_contains([&"bag"])
+	engine.story.reset()
+
+
+func test_the_menu_config_keeps_the_cursor_by_default() -> void:
+	assert_bool((_world.config.get_config(&"menu") as WgMenuConfig).keep_cursor).is_true()
+	assert_bool(get_tree().root.get_node("Wildgrass").menu.keep_cursor).is_true()
+
+
+func _event(action: String) -> InputEventAction:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	_world.screens.handle_input(event)
+	return event

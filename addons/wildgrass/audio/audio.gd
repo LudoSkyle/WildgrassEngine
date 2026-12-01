@@ -135,6 +135,8 @@ func _on_step_started(_from: Vector2i, _to: Vector2i) -> void:
 
 
 func _on_input_taken(event: InputEvent) -> void:
+	if event.has_meta(&"quiet"):
+		return
 	if _dialogue.is_action(event, "confirm"):
 		play(&"confirm")
 	elif _dialogue.is_action(event, "cancel"):
