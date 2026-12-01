@@ -115,3 +115,27 @@ func test_a_file_that_cannot_be_read_is_told_and_the_rest_read() -> void:
 	assert_bool(_loader.is_loaded()).is_true()
 	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("broken.tres: cannot be read"))).has_size(1)
 	assert_str(_world.items.item(&"potion").name).is_equal("File potion")
+
+
+func test_stopped_every_file_still_read_is_taken_back_and_nothing_more_read() -> void:
+	var ids: Array[String] = []
+	for index in 40:
+		ids.append("item_%d" % index)
+	_item_files(ids)
+	var asked: Array[StringName] = []
+	_world.items.add_source(func(id: StringName) -> WgItem:
+		asked.append(id)
+		return WgItem.new(), func() -> Array: return ["berry", "nut"])
+	var seen := []
+	_loader.loaded.connect(func() -> void: seen.append(true))
+	_loader.start([_world.items])
+	_loader.stop()
+	var at_stop := [asked.duplicate(), seen.duplicate(), _loader.is_loaded()]
+	var folder := _world.sandbox.root + "items/"
+	var still := ids.filter(func(id: String) -> bool:
+		return ResourceLoader.load_threaded_get_status(folder + id + ".tres") != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+	assert_array(still).is_empty()
+	for frame in 3:
+		_loader.advance()
+		await get_tree().process_frame
+	assert_array([asked, seen, _loader.is_loaded()]).is_equal(at_stop)
