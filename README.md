@@ -5,12 +5,12 @@ GDScript only, ships no assets.
 
 ## Status
 
-In development: the foundation, maps and doors, linked maps, tiles, walking,
-dialogue, texts, characters, story, bag, save, menu and options, the Studio
-layer, the title screen, Pokémon species and types, moves, abilities and
-natures, the Pokédex, wild
-encounters, sound, day and night, weather, life on the maps, followers, and
-the debug tools.
+In development. Implemented so far: the foundation, maps and doors, linked
+maps, tiles, walking, dialogue, texts, characters, story, bag, save, menu and
+options, the Studio layer, the title screen, Pokémon species and types, moves,
+abilities and natures, the Pokédex, wild encounters, sound, day and night,
+weather, life on the maps, followers, and the debug tools. The engine holds no
+game data: each game brings its own species, moves and items.
 
 ## Install
 
