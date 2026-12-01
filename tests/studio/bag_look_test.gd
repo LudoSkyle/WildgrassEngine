@@ -1,0 +1,276 @@
+extends GdUnitTestSuite
+
+# Studio's bag (feature 27, step 3): the engine's bag screen drawn as the
+# reference draws it; pictures made by the test, their sizes Studio's.
+
+const World := preload("res://tests/support/walking_world.gd")
+
+var _world: World
+var _folder := ""
+
+
+func before_test() -> void:
+	_world = World.new(self)
+	_folder = _world.sandbox.root + "graphics/interface/"
+	for picture: Array in [
+		["team/fond", 336, 256], ["bag/pockets_active", 160, 23], ["bag/pockets_inactive", 160, 23], ["bag/win_pocket", 98, 28],
+		["bag/bag", 56, 464], ["bag/bag_girl", 64, 464], ["bag/button_list", 114, 24], ["bag/arrow", 16, 14], ["bag/scroll", 6, 169],
+		["bag/button_scroll", 8, 8], ["bag/win_info_compact", 141, 36], ["bag/win_info_wide", 164, 157], ["bag/num_x", 5, 6],
+		["bag/icon_fav", 7, 6], ["bag/selec_compact_shadow", 320, 240], ["bag/selec_wide_shadow", 320, 240], ["bag/overlay_en", 320, 28],
+		["bag/search_bar", 233, 16], ["tcard/button_background", 320, 26], ["pokedex/buttons", 149, 39], ["pokedex/key_short", 160, 80],
+		["icons/return", 32, 32],
+	]:
+		var path := _folder + "%s.png" % picture[0]
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+		Image.create(picture[1], picture[2], false, Image.FORMAT_RGBA8).save_png(path)
+	_world.config.register(&"look", WgStudioLookConfig, "look")
+	_world.sandbox.write_json("config/look.json", {"interface_folder": _folder, "skins_folder": _world.sandbox.root + "skins/"})
+	_world.sandbox.write_json("config/bag.json", {"info": "compact", "pockets": [
+		{"id": "items", "name": "Items"}, {"id": "medicine", "name": "Medicine"}, {"id": "key_items", "name": "Key Items"},
+		{"id": "favourites", "name": "Favourites", "registered": true},
+	]})
+	_world.screens.set_scene(&"bag", "res://addons/wildgrass/studio/look/studio_bag_screen.tscn")
+	for at in 5:
+		var item := WgItem.new()
+		item.id = StringName("potion_%d" % at)
+		item.name = "Potion %d" % at
+		item.pocket = &"medicine"
+		item.description = "Heals."
+		_world.items.register(item)
+		_world.bag.add(item.id, at + 1)
+	var bell := WgItem.new()
+	bell.id = &"bell"
+	bell.name = "Bell"
+	bell.pocket = &"key_items"
+	bell.consumed = false
+	_world.items.register(bell)
+	_world.bag.add(&"bell")
+
+
+func after_test() -> void:
+	_world.root.free()
+	_world.cleanup()
+
+
+func _open(more := {}) -> WgStudioBagScreen:
+	var args := {"pocket": &"medicine", "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts, "config": _world.config, "trainer": _world.trainer}
+	args.merge(more, true)
+	return _world.screens.open(&"bag", args) as WgStudioBagScreen
+
+
+func _press(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	_world.screens.handle_input(event)
+
+
+func _node(screen: WgStudioBagScreen, path: String) -> Control:
+	return screen.get_node(path) as Control
+
+
+## The region of an atlas cell shown by `path`.
+func _region(screen: WgStudioBagScreen, path: String) -> Rect2:
+	return ((_node(screen, path) as TextureRect).texture as AtlasTexture).region
+
+
+## Each button's place and name, the hidden ones null.
+func _buttons(screen: WgStudioBagScreen) -> Array:
+	var shown := []
+	for slot in WgStudioBagScreen.SLOTS:
+		var button := _node(screen, "List/Button%d" % slot)
+		shown.append([button.position, (button.get_node("Name") as Label).text] if button.visible else null)
+	return shown
+
+
+func test_the_pictures_stand_where_the_reference_draws_them() -> void:
+	var screen := _open()
+	assert_that(_node(screen, "Pocket").position).is_equal(Vector2(15, 4))
+	assert_str((_node(screen, "Pocket/Name") as Label).text).is_equal("Medicine")
+	assert_that(_node(screen, "Pocket/Name").position).is_equal(Vector2(5, 2))
+	assert_that(_node(screen, "Arrow").position).is_equal(Vector2(166, 72))
+	assert_that(_node(screen, "Scroll").position).is_equal(Vector2(309, 36))
+	assert_that(_node(screen, "Compact").position).is_equal(Vector2(9, 145))
+	assert_that(_node(screen, "Compact/Icon").position + _node(screen, "Compact").position).is_equal(Vector2(10, 148))
+	assert_that(_node(screen, "Wide").position).is_equal(Vector2(0, 33))
+	assert_that(_node(screen, "Keys").position).is_equal(Vector2(0, 214))
+	assert_that(_node(screen, "SearchBar").position).is_equal(Vector2(3, 220))
+	# The overlay on top of it all, but the key bar and the search bar.
+	var order := screen.get_children().map(func(child: Node) -> String: return child.name)
+	assert_int(order.find("Overlay")).is_greater(order.find("Wide"))
+	assert_int(order.find("Keys")).is_greater(order.find("Overlay"))
+
+
+func test_the_pockets_bar_the_shown_one_raised_and_the_bag_s_drawing_its_own() -> void:
+	var screen := _open()
+	var cells := _node(screen, "Pockets").get_children()
+	assert_int(cells.size()).is_equal(4)
+	assert_array(cells.map(func(cell: Control) -> Vector2: return cell.position)).is_equal([Vector2(0, 198), Vector2(20, 192), Vector2(40, 198), Vector2(60, 198)])
+	# Medicine's cell is the third, key items the fifth, favourites the eighth.
+	assert_array(cells.map(func(cell: TextureRect) -> float: return (cell.texture as AtlasTexture).region.position.x)).is_equal([0.0, 40.0, 80.0, 140.0])
+	assert_that(_region(screen, "Bag")).is_equal(Rect2(0, 116, 56, 58))
+	# Centred at (71, 103).
+	assert_that(_node(screen, "Bag").position).is_equal(Vector2(43, 74))
+
+
+func test_a_girl_has_her_bag() -> void:
+	_world.trainer.girl = true
+	var screen := _open()
+	assert_that(_region(screen, "Bag")).is_equal(Rect2(0, 116, 64, 58))
+	assert_that(_node(screen, "Bag").position).is_equal(Vector2(39, 74))
+
+
+func test_the_list_s_nine_buttons_about_the_cursor_s_line_the_third() -> void:
+	var screen := _open()
+	assert_array(_buttons(screen)).is_equal([null, null, [Vector2(183, 68), "Potion 0"], [Vector2(191, 93), "Potion 1"], [Vector2(191, 118), "Potion 2"],
+		[Vector2(191, 143), "Potion 3"], [Vector2(191, 168), "Potion 4"], [Vector2(191, 193), "Cancel"], null])
+	_press("ui_up")
+	# Round to the Cancel line.
+	assert_array(_buttons(screen)).is_equal([[Vector2(191, 18), "Potion 3"], [Vector2(191, 43), "Potion 4"], [Vector2(183, 68), "Cancel"], null, null, null, null, null, null])
+
+
+func test_a_line_at_a_time_slides_in_three_frames_and_going_round_jumps() -> void:
+	var screen := _open()
+	_press("ui_down")
+	assert_float(screen.slide).is_equal(25.0)
+	assert_float(_node(screen, "List").position.y).is_equal(25.0)
+	for frame in 2:
+		screen._process(1.0 / 60.0)
+	assert_float(snappedf(screen.slide, 0.01)).is_equal(8.33)
+	screen._process(1.0 / 60.0)
+	assert_float(screen.slide).is_equal(0.0)
+	_press("ui_up")
+	assert_float(screen.slide).is_equal(-25.0)
+	screen._process(1.0)
+	_press("ui_up")
+	assert_float(screen.slide).is_equal(0.0)
+
+
+func test_turning_a_pocket_shakes_the_bag_and_it_rests_where_it_was() -> void:
+	var screen := _open()
+	_press("ui_right")
+	var places: Array[float] = []
+	for frame in 8:
+		places.append(_node(screen, "Bag").position.x + 28)
+		screen._process(1.0 / 60.0)
+	assert_array(places).is_equal([71.0, 70.0, 69.0, 70.0, 70.0, 72.0, 73.0, 71.0])
+	assert_int(screen.shake_frame).is_equal(-1)
+	assert_float(_node(screen, "Bag").position.x + 28).is_equal(71.0)
+	# The pocket and its drawing turned at once.
+	assert_str((_node(screen, "Pocket/Name") as Label).text).is_equal("Key Items")
+	assert_that(_region(screen, "Bag").position.y).is_equal(4 * 58.0)
+
+
+func test_the_background_drifts_and_the_arrow_steps_aside_every_other_half_second() -> void:
+	var screen := _open()
+	screen._process(0.25)
+	assert_that(_node(screen, "Background").position).is_equal(Vector2(-8, -8))
+	assert_float(_node(screen, "Arrow").position.x).is_equal(166.0)
+	screen._process(0.5)
+	assert_float(_node(screen, "Arrow").position.x).is_equal(165.0)
+	assert_that(_node(screen, "Background").position).is_equal(Vector2(-8, -8))
+
+
+func test_the_compact_info_or_the_wide_one_as_the_bag_shows_items() -> void:
+	var screen := _open()
+	_press("ui_down")
+	assert_bool(_node(screen, "Compact").visible).is_true()
+	assert_bool(_node(screen, "Bag").visible).is_true()
+	assert_bool(_node(screen, "Wide").visible).is_false()
+	assert_str((_node(screen, "Compact/Name") as Label).text).is_equal("Potion 1")
+	# The font's own figures, as the reference writes a count.
+	assert_str((_node(screen, "Compact/Count") as Label).text).is_equal("╡")
+	_press("ui_focus_next")
+	assert_bool(_node(screen, "Wide").visible).is_true()
+	assert_bool(_node(screen, "Bag").visible).is_false()
+	assert_str((_node(screen, "Wide/Description") as Label).text).is_equal("Heals.")
+	# Its shadow wraps as it does.
+	for copy: Node in _node(screen, "Wide/Description").get_children():
+		assert_int((copy as Label).autowrap_mode).is_equal(TextServer.AUTOWRAP_WORD_SMART)
+	assert_bool(_node(screen, "Wide/Favourite").visible).is_false()
+	_world.bag.register(&"potion_1")
+	assert_bool(_node(screen, "Wide/Favourite").visible).is_true()
+
+
+func test_the_cancel_line_shows_the_return_icon_and_nothing_else() -> void:
+	var screen := _open()
+	_press("ui_up")
+	var icon := (_node(screen, "Compact/Icon") as TextureRect).texture
+	assert_object(icon).is_not_null()
+	assert_that(icon.get_size()).is_equal(Vector2(32, 32))
+	assert_str((_node(screen, "Compact/Name") as Label).text).is_empty()
+	assert_bool(_node(screen, "Compact/Times").visible).is_false()
+
+
+func test_an_item_not_consumed_shows_no_count() -> void:
+	var screen := _open({"pocket": &"key_items"})
+	assert_str((_node(screen, "Compact/Name") as Label).text).is_equal("Bell")
+	assert_bool(_node(screen, "Compact/Times").visible).is_false()
+
+
+func test_the_scroll_bar_s_thumb_follows_the_line() -> void:
+	var screen := _open()
+	assert_that(_node(screen, "Thumb").position).is_equal(Vector2(308, 36))
+	_press("ui_down")
+	_press("ui_down")
+	assert_that(_node(screen, "Thumb").position).is_equal(Vector2(308, 36 + 160 * 2 / 5))
+	_press("ui_up")
+	_press("ui_up")
+	_press("ui_up")
+	assert_that(_node(screen, "Thumb").position).is_equal(Vector2(308, 196))
+
+
+func test_while_asking_the_screen_is_shaded_as_its_info_is() -> void:
+	var screen := _open()
+	_press("ui_accept")
+	assert_bool(_node(screen, "CompactShade").visible).is_true()
+	assert_bool(_node(screen, "WideShade").visible).is_false()
+	# The question written, its choices cancelled.
+	_world.dialogue.box.set_process(false)
+	_world.dialogue.box.advance(10.0)
+	_press("ui_cancel")
+	for _frame in 5:
+		await get_tree().process_frame
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_bool(_node(screen, "CompactShade").visible).is_false()
+	_press("ui_focus_next")
+	_press("ui_accept")
+	assert_bool(_node(screen, "WideShade").visible).is_true()
+	assert_bool(_node(screen, "CompactShade").visible).is_false()
+
+
+func test_the_search_bar_shows_while_searching() -> void:
+	var screen := _open()
+	screen._start_search()
+	assert_bool(_node(screen, "SearchBar").visible).is_true()
+	assert_str((_node(screen, "Pocket/Name") as Label).text).is_equal("Searching...")
+	screen._end_search(&"")
+	assert_bool(_node(screen, "SearchBar").visible).is_false()
+
+
+func test_the_key_buttons_say_what_each_key_does_in_the_mode() -> void:
+	var words := func(screen: WgStudioBagScreen) -> Array:
+		return range(4).map(func(at: int) -> String: return (screen.get_node("Keys/Key%d" % at).get_child(1) as Label).text)
+	var screen := _open()
+	assert_array(words.call(screen)).is_equal([": action", ": info", ": sort", ": quit"])
+	assert_that(_node(screen, "Keys/Key3").position).is_equal(Vector2(243, 5))
+	_press("ui_cancel")
+	var hold := _open({"mode": &"hold"})
+	assert_array(words.call(hold)).is_equal([": give", ": info", ": sort", ": cancel"])
+
+
+func test_opened_by_name_alone_it_is_the_engine_s_bag_drawn_as_studio_s() -> void:
+	var screen := _open()
+	assert_object(screen).is_instanceof(WgBagScreen)
+	assert_str(screen.selected()).is_equal("potion_0")
+
+
+func test_a_game_that_never_declared_the_look_gets_it_declared() -> void:
+	var Registry := preload("res://addons/wildgrass/core/config/config_registry.gd")
+	var Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
+	var registry: Object = Registry.new(Paths.new(false), _world.logger)
+	assert_bool(registry.call(&"is_registered", &"look")).is_false()
+	var screen := _open({"config": registry})
+	assert_bool(registry.call(&"is_registered", &"look")).is_true()
+	assert_str(screen.look.interface_folder).is_equal(_folder)
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("unknown config"))).is_empty()

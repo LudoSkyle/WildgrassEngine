@@ -188,7 +188,7 @@ an icon unless the game gives its row. Nine buttons fit (16 + 9 × 24 =
 | sound on opening, on cancel | `menu`, `cancel` | decision, none | Mirage's |
 | the mouse | yes | yes | yes |
 
-## Step 3: the bag (designed, not built)
+## Step 3: the bag
 
 Studio's bag does more than the engine's: it sorts, registers items to
 keys and keeps favourites, searches, gives an item to a Pokémon, shows its
@@ -210,64 +210,79 @@ do first, plain (feature 8), one at a time; Studio's look comes after, in
 
 ### Then, Studio's look
 
-On 320 × 240, the pictures of `graphics/interface/bag/` (and
-`team/Fond.png`, `tcard/button_background.png`, `pokedex/buttons.png`,
-`pokedex/key_short.png`, `team/Win_Txt.png`, `team/select_button.png`):
+`WgStudioBagScreen` (`studio/look/studio_bag_screen.tscn`), the engine's
+bag screen drawn as the reference draws it, on 320 × 240, its pictures from
+the look's `interface_folder` (copied at import: `bag/*`, `team/fond`,
+`tcard/button_background`, `pokedex/buttons`, `pokedex/key_short`). No
+capture of Studio's bag exists: every number below is read from the
+reference's code, and checked on our captures, zoomed at each junction.
+Text is drawn 2 pixels above its box, with Studio's shadow; font 0 unless
+said.
 
-- **Background**: `team/Fond.png` (336 × 256), its pattern sliding down and
-  right 16 pixels every 0.5 s, for ever.
-- **Pockets**: a 20 × 23 cell each of `pockets_inactive.png` at x 20 × i,
-  y 198; the shown one from `pockets_active.png` at y 192. Menu order:
-  items, balls, medicine, TMs, key items, berries, favourites.
-- **Pocket name**: `win_pocket.png` at (15, 4), the name centred in 87 at
-  (20, 8), color 10.
-- **Bag**: `bag.png` (`bag_girl.png` for a girl), 8 drawings of 58 high,
-  centred at (71, 103), its drawing the pocket's; turning a pocket shakes
-  it 8 frames (x 71, 70, 69, 70, 70, 72, 73, 71).
-- **List**: `button_list.png` (114 × 24) per line, every 25 pixels from
-  y 18, x 191, the chosen line at x 183 in the third slot; names at +7, +2
-  in color 10; the last line is Cancel. A move by one line slides in
-  3 frames, then settles; a jump (wrapping round) does not slide.
-- **Arrow**: `arrow.png` at (166, 72), one pixel left every other half
-  second.
-- **Scroll bar**: `scroll.png` at (309, 36), its thumb `button_scroll.png`
-  at x 308, y 36 + 160 × line ÷ lines.
-- **Info, compact** (default): `win_info_compact.png` at (9, 145), the icon
-  at (10, 148), `num_x.png` and the count, the name in color 24. **Info,
-  wide** (key X): `win_info_wide.png` at (0, 33), the icon, count, name,
-  favourite mark, the description wrapped in 151 pixels; the bag hidden.
-- **Top**: `overlay_<language>.png` (320 × 28) over all of it.
-- **Bottom**: `tcard/button_background.png` at (0, 214), four key buttons
-  from (3, 219) every 80 pixels, each its key's picture and its word in
-  font 20 (`: action`, `: info`, `: sort`, `: quit`), color 20, 21 for
-  quit.
-- **An item chosen**: the screen shaded but the line and the info
-  (`selec_*_shadow.png`), "<item> selected." in the bottom window, the
-  choices in `team/select_button.png` windows against (306, 200): Use,
-  Give, Register or Deselect, Discard, Cancel, each greyed when it cannot.
-- **Sort** (key Y): the same windows: By Name, By Number, Favourites,
-  Search, Cancel.
-- **Sounds**: moving and turning `cursor`, X and Y `confirm`, closing
-  `cancel`, a greyed choice `buzzer`.
-- **Opening from the menu**: at once once the menu has left (the
-  reference asks for a fade the menu never freezes for); **closing**: an
-  8-frame crossfade back to the menu (with the crossfades' own step).
+- **Background**: `team/fond` (336 × 256), drifting 16 pixels right and
+  down in 0.5 s, then back to its start, for ever; z −10.
+- **Pockets**: a 20 × 23 cell each, at x 20 × i, y 198, from
+  `bag/pockets_inactive` (8 cells: items, balls, medicine, TMs, key items,
+  berries, letters, favourites); the shown one from `bag/pockets_active`,
+  at y 192.
+- **Pocket name**: `bag/win_pocket` at (15, 4); the name centred in 87 at
+  (20, 8), color 10; "Searching..." while searching.
+- **Bag**: `bag/bag` (8 drawings of 56 × 58, a girl's `bag/bag_girl`, 64
+  wide), centred at (71, 103), the drawing of the pocket's cell; hidden in
+  the wide info. Turning a pocket shakes it, a frame each: x 71, 70, 69,
+  70, 70, 72, 73, 71, the list and name turning on the 4th frame, the
+  drawing on the 5th.
+- **List**: 9 buttons `bag/button_list` (114 × 24) at x 191, y 18 + 25 i,
+  the 3rd (the line under the cursor) at x 183; each its line's name at
+  +7, +2, color 10, the Cancel line as an item's; slots before the first
+  line or past the last hidden. No counts in the list.
+- **Arrow**: `bag/arrow` at (166, 72), at x 165 every other half second.
+- **Scroll bar**: `bag/scroll` at (309, 36); its thumb `bag/button_scroll`
+  at x 308, y 36 + 160 × line ÷ lines (the Cancel line's index, 1 at least).
+- **Compact info** (the bag's `info`, feature 8): `bag/win_info_compact`
+  at (9, 145); the icon at (10, 148); `bag/num_x` at (44, 152) and the
+  count at (50, 144), color 10, for a consumed item only; the name at
+  (45, 159), color 24.
+- **Wide info**: `bag/win_info_wide` at (0, 33); the icon at (0, 36);
+  `num_x` at (34, 40) and the count at (41, 32); `bag/icon_fav` at
+  (147, 39) for an item registered; the name at (34, 48), color 24; the
+  description at (3, 68), wrapped in 151 pixels.
+- **The Cancel line** shows `icons/return` in the info windows, nothing
+  else.
+- **Top**: `bag/overlay_<language>` (`overlay_en` else) over it all.
+- **Bottom**: `tcard/button_background` at (0, 214); four key buttons at
+  x 3, 83, 163, 243, y 219, from `pokedex/buttons` (74 × 19 cells, the
+  last one's column 2), each its key's picture (`pokedex/key_short`, 16 ×
+  16 cells) and its word at +17, +1 in font 20, color 20 (the last 21):
+  `: action`, `: info`, `: sort`, `: quit` (the `hold` mode: `: give`,
+  `: cancel`).
+- **While asking** (an item's choices, the sort's), the screen is shaded
+  but the line and the info window: `bag/selec_compact_shadow` or
+  `bag/selec_wide_shadow`, as the info is.
+- **Searching**: `bag/search_bar` at (3, 220), the letters at (32, 219),
+  over the bottom bar.
+- **Sounds**: moving and turning `cursor`, closing `cancel` (the engine's
+  screens' own).
 
 ### What we do better (besides the table above)
 
 - The bag rests at x 71 after a shake (the reference's drifts to 72).
 - The pocket and the bag's drawing change on the same frame.
-- A line's slide covers its 25 pixels both ways evenly (the reference
-  slides 18 down and 16 up, then jumps the rest).
-- Cancelling a choice window plays `cancel` (the reference plays the
-  decision sound).
+- A line's slide covers its 25 pixels both ways evenly, in 3 frames, the
+  chosen button moving with it (the reference slides 18 up and 16 down,
+  then jumps, and moves the button only one way).
+- The list, the scroll bar and the info change on the same frame (the
+  reference's info leads its list by a slide).
 - The scroll bar follows the list after an item is used or tossed.
+- A search ends with the pocket's name and list back (feature 8).
 
-### Questions
+### Not yet (the bag)
 
-- Build the engine's evolutions first, each its own PR (proposed), or the
-  look first on what the engine has, the missing keys hidden?
-- Selling (the shop's mode) waits for shops.
+- The choices in Studio's button windows (`team/select_button`, against x
+  306) and the line in `team/win_txt` at the bottom, as the reference asks
+  in the bag and the party: an evolution of the dialogue first, for every
+  screen. Until then, the choices are asked in Studio's message box.
+- The mouse; the shop's price and the `berry` mode.
 
 ## Not yet
 

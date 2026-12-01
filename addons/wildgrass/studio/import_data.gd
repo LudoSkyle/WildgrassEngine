@@ -31,6 +31,9 @@ func _initialize() -> void:
 	var party := importer.write_party_config()
 	if not party.is_empty():
 		print("the party screen's: %s" % party)
+	var bag := importer.write_bag_config()
+	if not bag.is_empty():
+		print("the bag's: %s" % bag)
 	for problem in importer.problems:
 		printerr(problem)
 	quit(0 if importer.problems.is_empty() else 1)
