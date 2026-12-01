@@ -44,6 +44,9 @@ var _options: _Options
 var _texts: _Texts
 var _choices: _Entries
 var _starting := false
+## The title's pictures kept for the game, by path: the title shown again
+## (back from the menu) reads them no more, as the reference keeps them.
+var _kept_images: Dictionary[String, Texture2D] = {}
 
 
 func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, screen_registry: _ScreenRegistry, story: _Story, maps: _Maps, dialogue: _Dialogue, save: _Save, options: _Options, texts: _Texts) -> void:
@@ -245,8 +248,13 @@ func quit() -> bool:
 
 
 ## The image at `path`, imported or a plain file; null, reported once, if it
-## is missing.
-func load_image(path: String, requester: String) -> Texture2D:
+## is missing. With `keep`, read once and kept for the game (the title's
+## background and logo; a splash, shown once, is not kept).
+func load_image(path: String, requester: String, keep := false) -> Texture2D:
+	if keep:
+		if not _kept_images.has(path):
+			_kept_images[path] = load_image(path, requester)
+		return _kept_images[path]
 	if ResourceLoader.exists(path):
 		return load(path) as Texture2D
 	if FileAccess.file_exists(path):

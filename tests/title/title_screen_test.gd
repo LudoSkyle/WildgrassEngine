@@ -114,6 +114,11 @@ func test_the_engine_s_scene_shows_the_config_s_pictures_else_the_name() -> void
 	assert_object((pictured.get_node("Background") as TextureRect).texture).is_not_null()
 	assert_object((pictured.get_node("Logo") as TextureRect).texture).is_not_null()
 	assert_bool(_node(pictured, "Name").visible).is_false()
+	# Shown again, the title reads its pictures no more.
+	var background := (pictured.get_node("Background") as TextureRect).texture
+	pictured.close()
+	var again := _open()
+	assert_object((again.get_node("Background") as TextureRect).texture).is_same(background)
 
 
 func test_a_key_opens_the_choices_cancel_comes_back_to_the_prompt() -> void:

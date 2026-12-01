@@ -280,10 +280,10 @@ func _show_pictures() -> void:
 	var settings := title.config()
 	var shown_background := get_node_or_null(background) as TextureRect
 	if shown_background != null and not settings.background.is_empty():
-		shown_background.texture = title.load_image(settings.background, "title background")
+		shown_background.texture = title.load_image(settings.background, "title background", true)
 	var shown_logo := get_node_or_null(logo) as TextureRect
 	if shown_logo != null and not settings.logo.is_empty():
-		shown_logo.texture = title.load_image(settings.logo, "title logo")
+		shown_logo.texture = title.load_image(settings.logo, "title logo", true)
 	var shown_name := get_node_or_null(name_label) as Label
 	if shown_name != null:
 		shown_name.text = settings.game_name()
