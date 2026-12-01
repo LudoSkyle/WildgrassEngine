@@ -159,6 +159,9 @@ msgstr "{item} is selected."
 msgid "wg.bag.use"
 msgstr "Use"
 
+msgid "wg.bag.give"
+msgstr "Give"
+
 msgid "wg.bag.toss"
 msgstr "Toss"
 
@@ -485,6 +488,9 @@ msgstr "FRZ"
 
 msgid "wg.party.choose"
 msgstr "Choose a Pokémon."
+
+msgid "wg.party.give_to"
+msgstr "Give to which Pokémon?"
 
 msgid "wg.party.select"
 msgstr "Select"

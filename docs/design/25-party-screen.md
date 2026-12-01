@@ -99,6 +99,18 @@ Poké Balls, medicine and berries, in that order, as the reference's `hold`), an
 (`WgItem.holdable`; Studio's `isHoldable`), closes with it chosen
 (`result`); another refused with the buzzer sound. Cancel closes with none.
 
+## From the bag, to give an item
+
+The bag's Give (feature 8) opens the screen in the `give` mode, with
+`item` (the reference's `:hold`): the line asks `Give to which Pokémon?`
+(`wg.party.give_to`); confirm asks `Do what with {pokemon}?` with Give
+(`wg.party.give`), Summary when there is one, Cancel. Give hands the item
+over as the pause menu's Give does (the one held back in the bag, said
+`given_text` or `swapped_text`), then closes, `chosen` the Pokémon's
+index. An egg says `egg_text` and the screen stays, to choose another
+(the reference says it and closes, the item not given). Cancel closes
+with nothing given.
+
 ## For scripts: choosing
 
 `Wildgrass.party.choose(options) -> int` opens the screen and returns the
@@ -152,7 +164,7 @@ has one. Studio's items' `isHoldable` gives `holdable`.
 100023:8, `wg.party.choose` 100023:17, `wg.party.move_which` 100023:19,
 `wg.party.move_item_which` 100023:20, `wg.party.move_where` 100023:21,
 `wg.party.move_item_where` 100023:22, `wg.party.give` 100023:146,
-`wg.party.take` 100023:147, `wg.party.enter` 100023:140,
+`wg.party.take` 100023:147, `wg.party.give_to` 100023:23, `wg.party.enter` 100023:140,
 `wg.party.withdraw` 100023:141, `wg.party.select` 100023:0, the keys'
 lines 9000:14 to 17…). A line with Studio's own placeholders (`[VAR
 PKNICK(0000)]`, `[VAR ITEM2(0001)]`, its colors) can't be a label: the maps

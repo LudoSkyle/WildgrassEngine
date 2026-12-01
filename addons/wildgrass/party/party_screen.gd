@@ -8,10 +8,11 @@
 ## Godot's default theme; a game points `wildgrass/screens/party` to its own.
 ##
 ## `Wildgrass.screens.open(&"party")`; arguments: `mode`: `menu` (the
-## default), `choose` (one Pokémon: Select closes with it as `chosen`) or
-## `team` (a team of `count` Pokémon, 1 to 6, entered and withdrawn, none of
-## the `excluded` species: validated with `count`, it closes with it as
-## `team`); `leave` (true): false, cancel does not close; `party`, `bag`, `dialogue`, `texts`, `items`, `moves`, `audio`,
+## default), `choose` (one Pokémon: Select closes with it as `chosen`),
+## `give` (the bag's Give: Give hands `item` to a Pokémon, then closes with
+## it as `chosen`) or `team` (a team of `count` Pokémon, 1 to 6, entered and
+## withdrawn, none of the `excluded` species: validated with `count`, it
+## closes with it as `team`); `leave` (true): false, cancel does not close; `party`, `bag`, `dialogue`, `texts`, `items`, `moves`, `audio`,
 ## `screens`, the services (the engine's). Closed on a move used on the
 ## map, `used_move` is its common event and `chosen` the Pokémon's index.
 class_name WgPartyScreen
@@ -66,6 +67,8 @@ enum Step { NORMAL, MOVE_WHICH, MOVE_WHERE, ITEM_WHICH, ITEM_WHERE }
 @export var keys_text := "wg.party.keys"
 ## Asked while choosing (`choose`, `team`).
 @export var choose_text := "wg.party.choose"
+## The line while choosing who holds the bag's item (the `give` mode).
+@export var give_to_text := "wg.party.give_to"
 @export var select_choice := "wg.party.select"
 @export var enter_choice := "wg.party.enter"
 @export var withdraw_choice := "wg.party.withdraw"
@@ -88,6 +91,8 @@ var moves: _Moves
 var audio: _Audio
 var screens: _ScreenRegistry
 var mode: StringName = &"menu"
+## In the `give` mode, the item to hand over.
+var item: StringName = &""
 ## The place under the cursor.
 var index := 0
 var step := Step.NORMAL
@@ -125,6 +130,7 @@ func _on_open(args: Dictionary) -> void:
 		close()
 		return
 	mode = StringName(args.get("mode", &"menu"))
+	item = StringName(str(args.get("item", "")))
 	leave = bool(args.get("leave", true))
 	if mode == &"team":
 		count = int(args.get("count", 0))
@@ -353,6 +359,9 @@ func _ask_what() -> void:
 	if mode == &"choose":
 		choices.push_front(select_choice)
 		acts.push_front(_select)
+	elif mode == &"give":
+		choices.push_front(give_choice)
+		acts.push_front(_give_and_close)
 	elif mode == &"team":
 		var banned := pokemon.species in excluded
 		if pokemon in team:
@@ -448,20 +457,37 @@ func _give() -> void:
 		return
 	if not opened.is_closed():
 		await opened.closed
-	var item := StringName(str(opened.get(&"result")))
-	if item.is_empty():
+	var chosen_item := StringName(str(opened.get(&"result")))
+	if not chosen_item.is_empty():
+		await _hand(chosen_item)
+
+
+## The `give` mode's Give: the bag's item to the Pokémon under the cursor,
+## then closed; an egg holds nothing, and the screen stays.
+func _give_and_close() -> void:
+	if party.at(index).is_egg():
+		await dialogue.say(egg_text)
 		return
+	await _hand(item)
+	chosen = index
+	close()
+
+
+## Hands `given` to the Pokémon under the cursor, the one it held back in
+## the bag, and says so; nothing if it already holds it or the bag has none.
+func _hand(given: StringName) -> void:
+	var pokemon := party.at(index)
 	var held := pokemon.held_item
-	if held == item:
+	if held == given or bag == null:
 		return
-	if not bag.remove(item, 1):
+	if not bag.remove(given, 1):
 		return
-	pokemon.held_item = item
+	pokemon.held_item = given
 	if not held.is_empty():
 		bag.add(held, 1)
-		await dialogue.say(swapped_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(held), "item2": _item_name(item)}})
+		await dialogue.say(swapped_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(held), "item2": _item_name(given)}})
 	else:
-		await dialogue.say(given_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(item)}})
+		await dialogue.say(given_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(given)}})
 	_places[index].refresh()
 
 
@@ -499,7 +525,7 @@ func _ask(text: String) -> void:
 ## Nothing asked of the player: while choosing, which Pokémon.
 func _ask_nothing() -> void:
 	if mode != &"menu":
-		_ask(choose_text)
+		_ask(give_to_text if mode == &"give" else choose_text)
 		return
 	var node := get_node_or_null(prompt) as CanvasItem
 	if node != null:

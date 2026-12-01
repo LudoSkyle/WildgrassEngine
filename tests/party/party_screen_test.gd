@@ -511,3 +511,112 @@ func test_a_team_of_no_pokemon_or_more_than_six_is_refused() -> void:
 	await _choosing({"mode": &"team", "count": 7}, answer)
 	assert_array(answer).is_equal([-1])
 	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("a team of 7 Pokémon"))).has_size(1)
+
+
+func _bag(mode: StringName = &"menu") -> WgBagScreen:
+	return _world.screens.open(&"bag", {"mode": mode, "pocket": &"medicine", "party": _world.party, "bag": _world.bag, "dialogue": _world.dialogue,
+		"texts": _world.texts, "items": _world.items, "moves": _world.moves, "audio": _world.audio, "screens": _world.screens}) as WgBagScreen
+
+
+## The bag's choices on the item under the cursor, then choice `at`.
+func _bag_choose(at: int) -> void:
+	_press("ui_accept")
+	_write()
+	for _down in at:
+		_press("ui_down")
+	_press("ui_accept")
+	await _settle()
+
+
+func test_the_bag_s_give_opens_the_party_to_choose_who_holds_the_item() -> void:
+	_world.bag.add(&"potion", 2)
+	_party([[&"pichu"], [&"eevee", {"held": &"oran_berry"}]])
+	var bag := _bag()
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Give", "Toss", "Cancel"])
+	_press("ui_accept")
+	await _settle()
+	var screen := _world.screens.top() as WgPartyScreen
+	assert_str(screen.mode).is_equal("give")
+	assert_str(_prompt(screen)).is_equal("Give to which Pokémon?")
+	# The bag waits beneath, its details hidden.
+	assert_bool((bag.get_node("Box/Details") as CanvasItem).visible).is_false()
+	var chosen := [-1]
+	screen.closed.connect(func() -> void: chosen[0] = screen.chosen)
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Give", "Cancel"])
+	_press("ui_accept")
+	await _settle()
+	_write()
+	assert_str(_box_text()).is_equal("Pichu is now holding the Potion.")
+	_press("ui_accept")
+	await _settle()
+	assert_bool(is_instance_valid(screen)).is_false()
+	assert_int(chosen[0]).is_equal(0)
+	assert_object(_world.screens.top()).is_same(bag)
+	assert_array([_world.party.at(0).held_item, _world.bag.count(&"potion")]).is_equal([&"potion", 1])
+	assert_bool((bag.get_node("Box/Details") as CanvasItem).visible).is_true()
+	# To one holding an item: it comes back to the bag.
+	await _bag_choose(0)
+	_press("ui_right")
+	await _choose(0)
+	_write()
+	assert_str(_box_text()).is_equal("Took the Pokémon's Oran Berry and gave it the Potion.")
+	assert_array([_world.party.at(1).held_item, _world.bag.count(&"potion"), _world.bag.count(&"oran_berry")]).is_equal([&"potion", 0, 1])
+
+
+func test_the_bag_s_give_cancelled_gives_nothing_and_an_egg_lets_another_be_chosen() -> void:
+	_world.bag.add(&"potion")
+	_party([[&"ralts", {"egg": 100}], [&"pichu"]])
+	var bag := _bag()
+	await _bag_choose(0)
+	var screen := _world.screens.top() as WgPartyScreen
+	await _choose(0)
+	_write()
+	assert_str(_box_text()).is_equal("An Egg cannot hold an item.")
+	_press("ui_accept")
+	await _settle()
+	assert_bool(screen.is_closed()).is_false()
+	assert_str(_world.party.at(0).held_item).is_empty()
+	_press("ui_cancel")
+	await _settle()
+	assert_bool(is_instance_valid(screen)).is_false()
+	assert_object(_world.screens.top()).is_same(bag)
+	assert_int(_world.bag.count(&"potion")).is_equal(1)
+	assert_str(_world.party.at(1).held_item).is_empty()
+
+
+func test_give_is_offered_for_an_item_held_with_a_pokemon_not_an_egg_in_the_menu_mode_only() -> void:
+	_world.bag.add(&"potion")
+	_world.bag.add(&"bell")
+	_party([[&"ralts", {"egg": 100}]])
+	_bag()
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Toss", "Cancel"])
+	_press("ui_cancel")
+	await _settle()
+	_party([[&"pichu"]])
+	# A game without a party screen: no Give.
+	_world.screens.register(&"party", "")
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Toss", "Cancel"])
+	_press("ui_cancel")
+	await _settle()
+	_world.screens.register(&"party", "res://addons/wildgrass/party/party_screen.tscn")
+	_press("ui_right")
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Cancel"])
+	_press("ui_cancel")
+	await _settle()
+	_press("ui_cancel")
+	await _settle()
+	# The hold mode chooses an item: no choices at all.
+	var hold := _bag(&"hold")
+	_press("ui_accept")
+	assert_bool(hold.is_closed()).is_true()
+	assert_str(hold.result).is_equal("potion")
