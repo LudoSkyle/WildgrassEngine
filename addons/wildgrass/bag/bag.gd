@@ -7,15 +7,21 @@ const _Items := preload("res://addons/wildgrass/bag/items.gd")
 const _Quests := preload("res://addons/wildgrass/story/quests.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
+const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
 ## The count of an item changed.
 signal changed(id: StringName, count: int)
 signal money_changed(money: int)
 ## An item was given to the player: by a message, a ball on a map, a quest.
 signal given(id: StringName, count: int)
+## A pocket's order changed.
+signal sorted(pocket: StringName)
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
+## The items' names as shown, to sort by name; their labels as written
+## without it.
+var texts: _Texts
 var money: int:
 	get:
 		return _money
@@ -130,20 +136,35 @@ func items(pocket: StringName) -> Array[StringName]:
 	return found
 
 
-## Sorts a pocket by the items' positions, ties in the order received.
-func sort(pocket: StringName) -> void:
-	var sorted := items(pocket)
-	var received := sorted.duplicate()
-	sorted.sort_custom(func(a: StringName, b: StringName) -> bool:
+## Sorts a pocket, kept in the bag's order and saved: `number`, by the
+## items' positions (the data's order); `name`, by their names as shown
+## (`texts`), accents and case aside, the numbers in them counted ("TM2"
+## before "TM10"), then by position. Ties keep the order they had.
+func sort(pocket: StringName, by: StringName = &"number") -> void:
+	if by != &"number" and by != &"name":
+		log.warn(&"bag", "cannot sort by '%s': by number or by name" % by)
+		return
+	var ordered := items(pocket)
+	var before := ordered.duplicate()
+	var names := {}
+	if by == &"name":
+		var server := TextServerManager.get_primary_interface()
+		for id in ordered:
+			var shown := texts.label(_items.item(id).name) if texts != null else _items.item(id).name
+			names[id] = server.strip_diacritics(shown)
+	ordered.sort_custom(func(a: StringName, b: StringName) -> bool:
+		if by == &"name" and names[a].naturalnocasecmp_to(names[b]) != 0:
+			return names[a].naturalnocasecmp_to(names[b]) < 0
 		var left := _items.item(a).position
 		var right := _items.item(b).position
-		return left < right or (left == right and received.find(a) < received.find(b)))
+		return left < right or (left == right and before.find(a) < before.find(b)))
 	var slots: Array[int] = []
 	for index in _order.size():
-		if _order[index] in sorted:
+		if _order[index] in ordered:
 			slots.append(index)
 	for index in slots.size():
-		_order[slots[index]] = sorted[index]
+		_order[slots[index]] = ordered[index]
+	sorted.emit(pocket)
 
 
 ## True if `id` is held, usable outside battle, and has a use.

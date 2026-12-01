@@ -1,6 +1,7 @@
 ## The bag: its pockets, the items of one with their counts, the icon and
 ## description of the item under the cursor. On an item, the message box asks
-## what to do: Use, Toss, Cancel. The engine's scene uses Godot's default
+## what to do: Use, Toss, Cancel. The sort key (the bag config's `sort`
+## action) asks how to sort the pocket. The engine's scene uses Godot's default
 ## theme; a game points `wildgrass/screens/bag` to its own.
 ##
 ## `Wildgrass.screens.open(&"bag")`; arguments: `pocket`, the id of the pocket
@@ -42,6 +43,13 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 @export_multiline var toss_count_text := "wg.bag.toss_count"
 ## `{count}`, and `{item}`, its name for that count.
 @export_multiline var toss_confirm_text := "wg.bag.toss_confirm"
+## Asked with the ways to sort.
+@export_multiline var sort_text := "wg.bag.sort"
+@export var by_name_choice := "wg.bag.by_name"
+@export var by_number_choice := "wg.bag.by_number"
+## Said once sorted.
+@export_multiline var sorted_by_name_text := "wg.bag.sorted_by_name"
+@export_multiline var sorted_by_number_text := "wg.bag.sorted_by_number"
 
 var bag: _Bag
 var dialogue: _Dialogue
@@ -60,6 +68,7 @@ var pocket: StringName = &""
 var _cursors: Dictionary[StringName, int] = {}
 var _shown: Array[StringName] = []
 var _busy := false
+var _missing_actions: Array[String] = []
 
 
 func _on_open(args: Dictionary) -> void:
@@ -97,6 +106,7 @@ func _on_open(args: Dictionary) -> void:
 	if tree != null and tree.columns > 1:
 		tree.set_column_expand(1, false)
 	bag.changed.connect(_on_bag_changed)
+	bag.sorted.connect(_on_bag_sorted)
 	refresh()
 
 
@@ -105,6 +115,7 @@ func _on_close() -> void:
 		return
 	if bag.changed.is_connected(_on_bag_changed):
 		bag.changed.disconnect(_on_bag_changed)
+		bag.sorted.disconnect(_on_bag_sorted)
 	# Closed before showing a pocket: nothing to keep.
 	if not pocket.is_empty() and bag.config().remember_place:
 		bag.set_place(mode, pocket, _cursors.get(pocket, 0))
@@ -130,6 +141,8 @@ func _on_input(event: InputEvent) -> bool:
 		_turn(-1)
 	elif dialogue.is_action(event, "right"):
 		_turn(1)
+	elif _is_bag_action(event, "sort"):
+		_sort()
 	else:
 		return false
 	return true
@@ -231,6 +244,36 @@ func _act() -> void:
 	_busy = false
 
 
+## Asks how to sort the pocket shown, sorts it and says so; refused with
+## the `buzzer` sound when there is nothing to sort.
+func _sort() -> void:
+	if _shown.size() < 2:
+		if audio != null:
+			audio.call(&"play", &"buzzer")
+		return
+	# The message box, above, takes the keys meanwhile.
+	_show_details(false)
+	var picked := await dialogue.ask(sort_text, [by_name_choice, by_number_choice, cancel_choice])
+	if picked == 0 or picked == 1:
+		bag.sort(pocket, &"name" if picked == 0 else &"number")
+		await dialogue.say(sorted_by_name_text if picked == 0 else sorted_by_number_text)
+	_show_details(true)
+
+
+## True if `event` presses the bag config's action `key`; an action Godot
+## does not have is logged once, an empty one does nothing.
+func _is_bag_action(event: InputEvent, key: String) -> bool:
+	var action: String = bag.config().actions.get(key, "")
+	if action.is_empty():
+		return false
+	if not InputMap.has_action(action):
+		if action not in _missing_actions:
+			_missing_actions.append(action)
+			bag.log.warn(&"bag", "no input action '%s' (bag config, actions.%s)" % [action, key])
+		return false
+	return event.is_action_pressed(action)
+
+
 func _show_details(shown: bool) -> void:
 	var node := get_node_or_null(details) as CanvasItem
 	if node != null:
@@ -250,6 +293,10 @@ func _toss(id: StringName, item: WgItem) -> void:
 
 
 func _on_bag_changed(_id: StringName, _count: int) -> void:
+	refresh()
+
+
+func _on_bag_sorted(_pocket: StringName) -> void:
 	refresh()
 
 

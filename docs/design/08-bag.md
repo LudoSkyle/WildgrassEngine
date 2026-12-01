@@ -60,7 +60,8 @@ than one, if it has one.
 	],
 	"max_count": 99,
 	"max_money": 999999,
-	"remember_place": true
+	"remember_place": true,
+	"actions": { "sort": "ui_focus_prev" }
 }
 ```
 
@@ -77,6 +78,11 @@ than one, if it has one.
   | Setting | Default | Studio | Mirage |
   |---|---|---|---|
   | `remember_place` | true | true | false: Mirage's bag always opens on its first pocket, at the top |
+  | `actions.sort` | `ui_focus_prev` | the same: Studio's Y | `""`: Mirage's bag does not sort |
+- `actions`: the input map action of each of the bag screen's own keys
+  (`sort`); empty, the key does nothing; one Godot lacks is logged once
+  when pressed. An unknown key is logged and dropped; a key not given keeps
+  the engine's.
 
 ## The bag and money
 
@@ -85,7 +91,8 @@ Wildgrass.bag.add(&"potion", 3)       # false if refused: unknown, full
 Wildgrass.bag.remove(&"potion")       # false if not enough
 Wildgrass.bag.count(&"potion")
 Wildgrass.bag.items(&"items")         # ids of a pocket, in the order received
-Wildgrass.bag.sort(&"items")          # by position, ties in the order received
+Wildgrass.bag.sort(&"items")          # by number: the items' positions
+Wildgrass.bag.sort(&"items", &"name") # by their names as shown
 Wildgrass.bag.money
 Wildgrass.bag.add_money(500)
 Wildgrass.bag.spend(200)              # false if not enough
@@ -96,7 +103,15 @@ Wildgrass.bag.place(&"menu")          # {"pocket": &"balls", "line": 2}, or {}
 
 - `add()` refuses what would go past `max_count`, or past 1 for an item not
   consumed, rather than adding part of it. Money stops at `max_money` and 0.
-- Signals `changed(id, count)`, `money_changed(money)`.
+- Signals `changed(id, count)`, `money_changed(money)`, `sorted(pocket)`.
+- `sort(pocket, by)` changes the bag's order, saved, until items come in
+  (at the end, as received). `number` (the default): by the items'
+  `position`, the data's order. `name`: by their names as shown (through
+  `Wildgrass.texts`; without it, the labels as written), accents and case
+  aside, the numbers in them counted ("TM2" before "TM10"), then by
+  position. Ties keep the order they had. Another way is logged, and sorts
+  nothing. The reference compares names letter code by letter code
+  ("Élixir" after "Zinc", "TM10" before "TM2") and its ties fall anyhow.
 - Adding records `obtain_item` for quests. Quests' `money` and `item`
   earnings are given here; quests gain a check per kind of earning, and
   `claim()` gives nothing, and stays to claim, while one would not fit.
@@ -171,6 +186,12 @@ Toss (a consumed item only; how many, then Yes / No), Cancel.
   and description, which it covers, are hidden meanwhile. Toss asks how many
   only when there are more than one; the number cancelled, nothing more is
   asked. Keys wait while an item is in use; cancel closes the bag.
+- **The sort key** (`actions.sort`), in any mode, asks how in the message
+  box (`sort_text`: By Name, By Number, Cancel), sorts the pocket shown and
+  says so (`sorted_by_name_text`, `sorted_by_number_text`); the cursor
+  keeps its line, as the reference's. A pocket of fewer than two items has
+  nothing to sort: the `buzzer` sound, nothing asked (the reference asks,
+  and says it sorted). A sort by a script shows at once.
 - **It opens where it was left in its mode**: the pocket, and the line in
   it, kept by the bag (`place()`) as it closes. A pocket asked by `open()`
   wins, with the line kept only if it is that pocket. A mode never opened,
@@ -181,7 +202,8 @@ Toss (a consumed item only; how many, then Yes / No), Cancel.
   on its own first pocket. `remember_place` false: the first pocket, at the
   top, nothing kept.
 - Its texts (`selected_text`, the choices, `toss_count_text`,
-  `toss_confirm_text`) are the scene's. Arguments of `open()`: `pocket`, the
+  `toss_confirm_text`, `sort_text`, `by_name_choice`, `by_number_choice`,
+  `sorted_by_name_text`, `sorted_by_number_text`) are the scene's. Arguments of `open()`: `pocket`, the
   pocket shown first; `bag`, `dialogue`, `texts` (the engine's).
 
 - `Wildgrass.dialogue.ask_number(text, {min, max, default})` (feature 4's
@@ -197,8 +219,8 @@ Toss (a consumed item only; how many, then Yes / No), Cancel.
 
 - Using an item on a Pokémon, holding one: Pokémon (feature 12).
 - Shops (buying, selling at half price): with the towns that have them.
-- Registering an item to a key, favourites, sorting by name: with the options
-  (feature 10).
+- Registering an item to a key, favourites, and sorting favourites first:
+  next, with Studio's bag (feature 27).
 - How a screen shows its details (Studio's compact or wide information),
   kept for every mode: with Studio's bag (feature 27).
 - A cursor back at the top when a pocket turns (Mirage's bag): with
@@ -228,4 +250,8 @@ number, cancelled, keys waiting for a use, letting go of the bag, the engine's
 services, no pocket; places left kept per mode through JSON, old saves and
 broken entries, opening where left, modes apart, a mode never opened, a
 pocket asked, a pocket kept not shown, a line past the end, places not
-remembered, a screen closed before showing a pocket. Studio items: feature 10 bis.
+remembered, a screen closed before showing a pocket; sorting by number and
+by name as shown (accents, case, numbers, ties, without texts), saved, told,
+another way refused, the config's keys; the sort key asking, sorting and
+saying so, cancelled, nothing to sort, a script's sort shown, a key left
+empty or that Godot lacks. Studio items: feature 10 bis.

@@ -369,3 +369,103 @@ func test_closed_before_showing_a_pocket_it_keeps_the_place_left() -> void:
 	_world.sandbox.write_json("config/bag.json", {"pockets": []})
 	_open_in(&"menu")
 	assert_dict(_world.bag.place(&"menu")).is_equal({"pocket": &"medicine", "line": 1})
+
+
+class Sounds:
+	var played: Array[StringName] = []
+
+	func play(role: StringName) -> void:
+		played.append(role)
+
+
+func _press_sort() -> void:
+	var event := InputEventAction.new()
+	event.action = "ui_focus_prev"
+	event.pressed = true
+	_world.screens.handle_input(event)
+
+
+func _three_medicines() -> void:
+	_item(&"elixir", "Elixir", &"medicine", "Restores PP.")
+	for id: StringName in [&"potion", &"elixir", &"antidote"]:
+		_world.bag.add(id)
+
+
+func test_the_sort_key_asks_how_sorts_the_pocket_and_says_so() -> void:
+	_three_medicines()
+	var screen := _open()
+	_press("ui_down")
+	_press_sort()
+	_write()
+	assert_str(_box_text()).is_equal("How do you want to sort your items?")
+	assert_array(_choices()).is_equal(["By Name", "By Number", "Cancel"])
+	assert_bool((screen.get_node("Box/Details") as Control).visible).is_false()
+	_press("ui_accept")
+	assert_array(_rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Antidote", "Elixir", "Potion"])
+	assert_str(screen.selected()).is_equal("elixir")
+	_write()
+	assert_str(_box_text()).is_equal("Sorted items by name!")
+	# Keys wait while it says so.
+	_press("ui_down")
+	assert_str(screen.selected()).is_equal("elixir")
+	_press("ui_accept")
+	await get_tree().process_frame
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_bool((screen.get_node("Box/Details") as Control).visible).is_true()
+	_press_sort()
+	_write()
+	_press("ui_down")
+	_press("ui_accept")
+	_write()
+	assert_str(_box_text()).is_equal("Sorted items by number!")
+
+
+func test_a_sort_cancelled_sorts_nothing_and_says_nothing() -> void:
+	_three_medicines()
+	var screen := _open()
+	_press_sort()
+	_write()
+	_press("ui_cancel")
+	await get_tree().process_frame
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_array(_rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Potion", "Elixir", "Antidote"])
+	assert_bool((screen.get_node("Box/Details") as Control).visible).is_true()
+	_press("ui_down")
+	assert_str(screen.selected()).is_equal("elixir")
+
+
+func test_nothing_to_sort_is_refused_with_the_buzzer() -> void:
+	_world.bag.add(&"potion")
+	var sounds := Sounds.new()
+	_world.screens.open(&"bag", {"bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts, "audio": sounds})
+	_press_sort()
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_array(sounds.played).is_equal([&"buzzer"])
+
+
+func test_a_sort_by_a_script_shows_at_once() -> void:
+	_three_medicines()
+	var screen := _open()
+	_world.bag.sort(&"medicine", &"name")
+	assert_array(_rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Antidote", "Elixir", "Potion"])
+	var listeners := _world.bag.sorted.get_connections().size()
+	_press("ui_cancel")
+	assert_int(_world.bag.sorted.get_connections().size()).is_equal(listeners - 1)
+
+
+func test_a_sort_key_left_empty_does_nothing() -> void:
+	_world.sandbox.write_json("config/bag.json", {"actions": {"sort": ""}, "pockets": [{"id": "medicine", "name": "Medicine"}]})
+	_three_medicines()
+	_open()
+	_press_sort()
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_array(_world.logged).is_empty()
+
+
+func test_a_sort_key_godot_lacks_is_logged_once() -> void:
+	_world.sandbox.write_json("config/bag.json", {"actions": {"sort": "no_such_action"}, "pockets": [{"id": "medicine", "name": "Medicine"}]})
+	_open()
+	_press_sort()
+	_press_sort()
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("no input action 'no_such_action'"))).has_size(1)

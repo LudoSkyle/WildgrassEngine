@@ -11,6 +11,8 @@ const POCKETS: Array[Dictionary] = [
 	{"id": "berries", "name": "wg.pocket.berries"},
 	{"id": "key_items", "name": "wg.pocket.key_items", "reveal": true},
 ]
+## The bag screen's own keys: `sort`, Studio's Y.
+const DEFAULT_ACTIONS: Dictionary[String, String] = {"sort": "ui_focus_prev"}
 
 ## Each `{"id", "name", "reveal"}`, in the order shown; `name` is a label.
 @export var pockets: Array[Dictionary] = POCKETS.duplicate(true)
@@ -22,6 +24,9 @@ const POCKETS: Array[Dictionary] = [
 ## The bag screen opens where it was left in its mode, the pocket and the
 ## line; false: on the first pocket, at the top.
 @export var remember_place := true
+## Input map action of each of the bag screen's own keys; empty: the key
+## does nothing. Unset keys keep theirs.
+@export var actions: Dictionary[String, String] = DEFAULT_ACTIONS.duplicate()
 
 
 func _validate() -> PackedStringArray:
@@ -42,6 +47,13 @@ func _validate() -> PackedStringArray:
 	if reveal_seconds < 0.0:
 		problems.append("reveal_seconds cannot be negative, got %s; using 1" % reveal_seconds)
 		reveal_seconds = 1.0
+	for key: String in actions.keys():
+		if not DEFAULT_ACTIONS.has(key):
+			problems.append("actions: unknown key '%s'" % key)
+			actions.erase(key)
+	for key: String in DEFAULT_ACTIONS:
+		if not actions.has(key):
+			actions[key] = DEFAULT_ACTIONS[key]
 	return problems
 
 

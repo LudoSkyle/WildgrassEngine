@@ -196,6 +196,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	walkers.dialogue = dialogue
 	walkers.story = story
 	walkers.bag = bag
+	bag.texts = texts
 	encounters = Encounters.new(paths, logger, config, maps, story, species, tiles, hooks, pokedex, dialogue)
 	walkers.encounters = encounters
 	events = Events.new(paths, logger, hooks, maps, story, walkers, clock)
