@@ -235,6 +235,8 @@ func test_opened_by_name_alone_it_uses_the_engine_s_services() -> void:
 	assert_object(screen.texts).is_same(engine.texts)
 	assert_str(screen.pocket).is_equal("medicine")
 	screen.close()
+	# The engine's bag outlives the test: the place it kept goes with it.
+	engine.bag.reset()
 
 
 func test_a_bag_with_no_pocket_is_logged_and_shows_nothing() -> void:
@@ -274,3 +276,96 @@ func test_the_hold_mode_cancelled_closes_with_no_item() -> void:
 	_press("ui_cancel")
 	assert_bool(screen.is_closed()).is_true()
 	assert_str(screen.result).is_empty()
+
+
+func _open_in(mode: StringName, more := {}) -> WgBagScreen:
+	var args := {"mode": mode, "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts}
+	args.merge(more)
+	return _world.screens.open(&"bag", args) as WgBagScreen
+
+
+func _bell_and_potions() -> void:
+	_world.bag.add(&"potion")
+	_world.bag.add(&"antidote")
+	_world.bag.add(&"bell")
+
+
+func test_it_opens_where_it_was_left_in_its_mode() -> void:
+	_bell_and_potions()
+	var screen := _open_in(&"menu")
+	assert_str(screen.pocket).is_equal("medicine")
+	_press("ui_down")
+	_press("ui_cancel")
+	assert_dict(_world.bag.place(&"menu")).is_equal({"pocket": &"medicine", "line": 1})
+	screen = _open_in(&"menu")
+	assert_str(screen.selected()).is_equal("antidote")
+	_press("ui_right")
+	_press("ui_cancel")
+	screen = _open_in(&"menu")
+	assert_str(screen.pocket).is_equal("key_items")
+	assert_str(screen.selected()).is_equal("bell")
+
+
+func test_each_mode_keeps_its_own_place_and_a_mode_never_opened_starts_on_its_first_pocket() -> void:
+	_bell_and_potions()
+	_open_in(&"menu")
+	_press("ui_left")
+	_press("ui_cancel")
+	var screen := _open_in(&"hold")
+	assert_str(screen.pocket).is_equal("medicine")
+	assert_str(screen.selected()).is_equal("potion")
+	_press("ui_down")
+	_press("ui_cancel")
+	assert_str(_open_in(&"menu").pocket).is_equal("berries")
+	_press("ui_cancel")
+	assert_str(_open_in(&"hold").selected()).is_equal("antidote")
+
+
+func test_a_pocket_asked_wins_and_takes_the_line_only_if_it_is_the_one_left() -> void:
+	_bell_and_potions()
+	_world.bag.set_place(&"menu", &"medicine", 1)
+	var screen := _open_in(&"menu", {"pocket": &"key_items"})
+	assert_str(screen.pocket).is_equal("key_items")
+	_press("ui_left")
+	assert_str(screen.selected()).is_equal("potion")
+	_press("ui_cancel")
+	_world.bag.set_place(&"menu", &"key_items", 1)
+	assert_str(_open_in(&"menu", {"pocket": &"medicine"}).selected()).is_equal("potion")
+	_press("ui_cancel")
+	_world.bag.set_place(&"menu", &"medicine", 1)
+	assert_str(_open_in(&"menu", {"pocket": &"medicine"}).selected()).is_equal("antidote")
+
+
+func test_a_place_left_no_longer_shown_or_past_the_end_falls_back() -> void:
+	_bell_and_potions()
+	_world.bag.set_place(&"hold", &"key_items", 0)
+	assert_str(_open_in(&"hold", {"pockets": ["medicine", "berries"]}).pocket).is_equal("medicine")
+	_press("ui_cancel")
+	_world.bag.set_place(&"menu", &"medicine", 7)
+	var screen := _open_in(&"menu")
+	assert_str(screen.selected()).is_equal("antidote")
+	_press("ui_cancel")
+	assert_dict(_world.bag.place(&"menu")).is_equal({"pocket": &"medicine", "line": 1})
+
+
+func test_not_remembered_it_opens_on_the_first_pocket_at_the_top_and_keeps_nothing() -> void:
+	_world.sandbox.write_json("config/bag.json", {"remember_place": false, "pockets": [
+		{"id": "medicine", "name": "Medicine"},
+		{"id": "key_items", "name": "Key Items"},
+	]})
+	_bell_and_potions()
+	_world.bag.set_place(&"menu", &"key_items", 0)
+	var screen := _open_in(&"menu")
+	assert_str(screen.pocket).is_equal("medicine")
+	_press("ui_down")
+	_press("ui_cancel")
+	assert_dict(_world.bag.place(&"menu")).is_equal({"pocket": &"key_items", "line": 0})
+	_world.bag.set_place(&"menu", &"medicine", 1)
+	assert_str(_open_in(&"menu").selected()).is_equal("potion")
+
+
+func test_closed_before_showing_a_pocket_it_keeps_the_place_left() -> void:
+	_world.bag.set_place(&"menu", &"medicine", 1)
+	_world.sandbox.write_json("config/bag.json", {"pockets": []})
+	_open_in(&"menu")
+	assert_dict(_world.bag.place(&"menu")).is_equal({"pocket": &"medicine", "line": 1})

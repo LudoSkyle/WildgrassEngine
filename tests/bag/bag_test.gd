@@ -178,3 +178,35 @@ func test_the_bag_goes_through_json_and_back() -> void:
 	assert_int(bag.count(&"potion")).is_equal(3)
 	assert_array(bag.items(&"key_items")).is_equal([&"bell"])
 	assert_int(bag.money).is_equal(1200)
+
+
+func test_the_places_left_go_through_json_each_mode_its_own() -> void:
+	var bag := _world.bag
+	assert_dict(bag.place(&"menu")).is_empty()
+	bag.set_place(&"menu", &"balls", 4)
+	bag.set_place(&"hold", &"medicine", -2)
+	assert_dict(bag.place(&"hold")).is_equal({"pocket": &"medicine", "line": 0})
+	var saved: Variant = JSON.parse_string(JSON.stringify(bag.state()))
+	bag.reset()
+	assert_dict(bag.place(&"menu")).is_empty()
+	bag.restore(saved)
+	assert_dict(bag.place(&"menu")).is_equal({"pocket": &"balls", "line": 4})
+	assert_dict(bag.place(&"hold")).is_equal({"pocket": &"medicine", "line": 0})
+	assert_int(bag.place(&"menu")["line"]).is_equal(4)
+	# A copy: changing it changes nothing kept.
+	bag.place(&"menu")["line"] = 9
+	assert_int(bag.place(&"menu")["line"]).is_equal(4)
+
+
+func test_a_game_saved_before_places_were_kept_loads_with_none() -> void:
+	var bag := _world.bag
+	bag.set_place(&"menu", &"balls", 4)
+	bag.restore({"items": [], "money": 0})
+	assert_dict(bag.place(&"menu")).is_empty()
+	bag.set_place(&"menu", &"balls", 4)
+	bag.restore({"places": {"menu": "balls", "hold": {"line": 2}, "battle": {"pocket": "items"}}})
+	assert_dict(bag.place(&"menu")).is_empty()
+	assert_dict(bag.place(&"hold")).is_empty()
+	assert_dict(bag.place(&"battle")).is_equal({"pocket": &"items", "line": 0})
+	bag.restore({"places": ["menu"]})
+	assert_dict(bag.place(&"battle")).is_empty()
