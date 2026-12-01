@@ -215,7 +215,9 @@ by default), `full_text` (`"No room for {item}."`), `invisible`.
 A replaceable screen, `bag` (`WgBagScreen`), the engine's in Godot's theme:
 pockets, the list of the pocket with counts, the icon and description of the
 item under the cursor; on an item: Use (if usable and a use is registered),
-Register (an item usable outside battle, with `register`) or Unregister
+Give (an item a Pokémon can hold, in the `menu` mode, with a Pokémon not
+an egg in the party), Register (an item usable outside battle, with
+`register`) or Unregister
 (an item registered), Toss (a consumed item only; how many, then Yes / No),
 Cancel.
 
@@ -252,6 +254,10 @@ Cancel.
   keeps the place it had. The reference searches every item held, even
   those its mode does not show, is left by Enter only, and stays on its
   list under "Searching...".
+- **Give** (`give_choice`) opens the party screen in its `give` mode
+  (feature 25) above the bag, to choose who holds the item; the bag shows
+  the item taken, and the one held back. The reference shows Give, greyed,
+  for an item no Pokémon can hold.
 - **Register** asks where (`register_text`): ↑, ←, ↓, →, Favourite
   (`up_choice`… `favourite_choice`); the cancel key registers nothing (the
   reference's registers the item as a favourite). Unregister asks
@@ -270,7 +276,8 @@ Cancel.
   `toss_confirm_text`, `sort_text`, `by_name_choice`, `by_number_choice`,
   `sorted_by_name_text`, `sorted_by_number_text`, `register_choice`,
   `unregister_choice`, `register_text`, the keys' and favourite's choices,
-  `favourites_first_choice`, `search_choice`, `searching_text`) and the
+  `favourites_first_choice`, `search_choice`, `searching_text`,
+  `give_choice`) and the
   `search` node are the scene's. Arguments of `open()`: `pocket`, the
   pocket shown first; `bag`, `dialogue`, `texts` (the engine's).
 
@@ -309,7 +316,7 @@ icon, name and count, or `empty_text` (`wg.bag.no_item`).
 
 ## Later
 
-- Using an item on a Pokémon, holding one: Pokémon (feature 12).
+- Using an item on a Pokémon: with Studio's bag (feature 27).
 - Shops (buying, selling at half price): with the towns that have them.
 - A key's item that needs a Pokémon (a Potion): with using an item on a
   Pokémon (feature 27); until then, the `buzzer`.
@@ -362,4 +369,6 @@ Favourites; the search offered or not, typed letters (a space, a key held,
 Backspace, 25 at most, a letter forgiven), moving in what is found, Enter
 going to the item in its pocket or leaving with nothing found, cancel
 leaving as it was, keys that do nothing meanwhile, the bag changing or
-closing meanwhile, the `hold` mode. Studio items: feature 10 bis.
+closing meanwhile, the `hold` mode; Give offered or not (an item that
+can't be held, no Pokémon but eggs, the `hold` mode), given and said,
+swapped, cancelled, an egg chosen. Studio items: feature 10 bis.

@@ -1,6 +1,6 @@
 ## The bag: its pockets, the items of one with their counts, the icon and
 ## description of the item under the cursor. On an item, the message box asks
-## what to do: Use, Register or Unregister, Toss, Cancel. The sort key (the
+## what to do: Use, Give, Register or Unregister, Toss, Cancel. The sort key (the
 ## bag config's `sort` action) asks how to sort the pocket, or to search the
 ## bag by typing letters. A `registered`
 ## pocket, the Favourites, lists the items registered, in the `menu` mode with
@@ -13,8 +13,8 @@
 ## choose an item a Pokémon can hold (feature 25): confirm on one closes with
 ## its id as `result`, another is refused with the `buzzer` sound, cancel
 ## closes with none; `pockets`, the ids of the pockets shown, in order (all
-## of them); `bag`, `dialogue`, `texts`, `audio`, the services (the
-## engine's).
+## of them); `bag`, `dialogue`, `texts`, `audio`, `party`, `screens`, the
+## services (the engine's), and what the party screen is given for Give.
 class_name WgBagScreen
 extends WgScreen
 
@@ -42,6 +42,7 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 ## Asked with the choices; `{item}` is its name.
 @export_multiline var selected_text := "wg.bag.selected"
 @export var use_choice := "wg.bag.use"
+@export var give_choice := "wg.bag.give"
 @export var toss_choice := "wg.bag.toss"
 @export var register_choice := "wg.bag.register"
 @export var unregister_choice := "wg.bag.unregister"
@@ -73,6 +74,8 @@ var bag: _Bag
 var dialogue: _Dialogue
 var texts: _Texts
 var audio: Object
+var party: Object
+var screens: Object
 ## `menu` or `hold`.
 var mode: StringName = &"menu"
 ## In the `hold` mode, the item chosen; empty if none.
@@ -96,6 +99,8 @@ var _found_line := 0
 var _shown: Array[StringName] = []
 var _busy := false
 var _missing_actions: Array[String] = []
+## The arguments opened with, passed on to the party screen.
+var _given := {}
 
 
 func _on_open(args: Dictionary) -> void:
@@ -107,6 +112,9 @@ func _on_open(args: Dictionary) -> void:
 		close()
 		return
 	audio = _service(args, &"audio")
+	party = _service(args, &"party")
+	screens = _service(args, &"screens")
+	_given = args.duplicate()
 	mode = StringName(args.get("mode", &"menu"))
 	var registering := bag.config().register and mode == &"menu"
 	for entry: Dictionary in bag.config().pockets:
@@ -287,6 +295,9 @@ func _act() -> void:
 	if bag.can_use(id):
 		choices.append(use_choice)
 		answers.append(&"use")
+	if item.holdable and _can_give():
+		choices.append(give_choice)
+		answers.append(&"give")
 	if bag.is_registered(id):
 		choices.append(unregister_choice)
 		answers.append(&"unregister")
@@ -304,6 +315,8 @@ func _act() -> void:
 	match answers[picked] if picked >= 0 else &"cancel":
 		&"use":
 			await bag.use(id)
+		&"give":
+			await _give(id)
 		&"register":
 			await _register(id, item)
 		&"unregister":
@@ -312,6 +325,28 @@ func _act() -> void:
 			await _toss(id, item)
 	_show_details(true)
 	_busy = false
+
+
+## True if a Pokémon of the party, not an egg, could hold an item, and the
+## party screen can open.
+func _can_give() -> bool:
+	if party == null or screens == null or screens.call(&"scene_path", &"party").is_empty():
+		return false
+	for pokemon: WgPokemon in party.call(&"all"):
+		if not pokemon.is_egg():
+			return true
+	return false
+
+
+## Opens the party screen to choose who holds the item, and waits for it.
+func _give(id: StringName) -> void:
+	var args := _given.duplicate()
+	args.erase("pocket")
+	args.erase("pockets")
+	args.merge({"mode": &"give", "item": id, "bag": bag, "dialogue": dialogue, "texts": texts, "audio": audio, "party": party, "screens": screens}, true)
+	var opened: WgScreen = screens.call(&"open", &"party", args)
+	if opened != null and not opened.is_closed():
+		await opened.closed
 
 
 ## Asks where to register the item: a key, or a favourite; the cancel

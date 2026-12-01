@@ -70,6 +70,7 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.status.sleep` | SLP | — |
 | `wg.status.freeze` | FRZ | — |
 | `wg.party.choose` | Choose a Pokémon. | `100023:17` |
+| `wg.party.give_to` | Give to which Pokémon? | `100023:23` |
 | `wg.party.select` | Select | `100023:0` |
 | `wg.party.enter` | Enter | `100023:140` |
 | `wg.party.withdraw` | Withdraw | `100023:141` |
@@ -158,6 +159,7 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 |---|---|---|
 | `wg.bag.selected` | {item} is selected. | — |
 | `wg.bag.use` | Use | `100022:0` |
+| `wg.bag.give` | Give | `100022:3` |
 | `wg.bag.toss` | Toss | `100022:1` |
 | `wg.bag.toss_count` | Toss how many {item}? | — |
 | `wg.bag.toss_confirm` | Throw away {count} {item}? | — |
