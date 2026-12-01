@@ -20,6 +20,7 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/bag/selec_compact_shadow": "bag/selec_compact_shadow", "interface/bag/selec_wide_shadow": "bag/selec_wide_shadow",
 	"interface/bag/win_info_compact": "bag/win_info_compact", "interface/bag/win_info_wide": "bag/win_info_wide",
 	"interface/bag/win_pocket": "bag/win_pocket", "interface/team/fond": "team/fond",
+	"interface/team/select_button": "team/select_button", "interface/team/win_txt": "team/win_txt",
 	"interface/tcard/button_background": "tcard/button_background",
 	"pokedex/buttons": "pokedex/buttons", "pokedex/key_short": "pokedex/key_short", "icons/return": "icons/return",
 }

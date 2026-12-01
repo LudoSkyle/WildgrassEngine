@@ -342,7 +342,7 @@ func _act() -> void:
 	answers.append(&"cancel")
 	_busy = true
 	_show_details(false)
-	var picked := await dialogue.ask(selected_text, choices, {"values": {"item": item.name}})
+	var picked := await _choose(selected_text, choices, {"item": item.name})
 	match answers[picked] if picked >= 0 else &"cancel":
 		&"use":
 			await bag.use(id)
@@ -384,7 +384,7 @@ func _give(id: StringName) -> void:
 ## key registers nothing.
 func _register(id: StringName, item: WgItem) -> void:
 	var keys: Array[StringName] = [&"up", &"left", &"down", &"right", &""]
-	var picked := await dialogue.ask(register_text, [up_choice, left_choice, down_choice, right_choice, favourite_choice], {"values": {"item": item.name}, "cancel": keys.size()})
+	var picked := await _choose(register_text, [up_choice, left_choice, down_choice, right_choice, favourite_choice], {"item": item.name}, keys.size())
 	if picked >= 0 and picked < keys.size():
 		bag.register(id, keys[picked])
 
@@ -411,7 +411,7 @@ func _sort() -> void:
 	choices.append(cancel_choice)
 	# The message box, above, takes the keys meanwhile.
 	_show_details(false)
-	var picked := await dialogue.ask(sort_text, choices)
+	var picked := await _choose(sort_text, choices)
 	if picked >= 0 and picked < ways.size() and ways[picked] == &"search":
 		_show_details(true)
 		_start_search()
@@ -478,6 +478,17 @@ func _type(letter: String) -> void:
 	_letters = letters
 	_found_line = 0
 	refresh()
+
+
+## Asks `text` (its placeholders `values`) with `choices`, returning the
+## one taken: in the message box (`Wildgrass.dialogue.ask()`). `cancel`, what
+## the cancel key answers (the last choice without it). A look asks its own
+## way.
+func _choose(text: String, choices: Array, values := {}, cancel := -1) -> int:
+	var options := {"values": values}
+	if cancel >= 0:
+		options["cancel"] = cancel
+	return await dialogue.ask(text, choices, options)
 
 
 ## True if `event` presses the bag config's action `key`; an action Godot

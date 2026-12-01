@@ -18,12 +18,14 @@ func before_test() -> void:
 		["bag/button_scroll", 8, 8], ["bag/win_info_compact", 141, 36], ["bag/win_info_wide", 164, 157], ["bag/num_x", 5, 6],
 		["bag/icon_fav", 7, 6], ["bag/selec_compact_shadow", 320, 240], ["bag/selec_wide_shadow", 320, 240], ["bag/overlay_en", 320, 28],
 		["bag/search_bar", 233, 16], ["tcard/button_background", 320, 26], ["pokedex/buttons", 149, 39], ["pokedex/key_short", 160, 80],
-		["icons/return", 32, 32],
+		["icons/return", 32, 32], ["team/win_txt", 241, 23], ["team/select_button", 122, 22],
 	]:
 		var path := _folder + "%s.png" % picture[0]
 		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 		Image.create(picture[1], picture[2], false, Image.FORMAT_RGBA8).save_png(path)
 	_world.config.register(&"look", WgStudioLookConfig, "look")
+	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "skins")
+	Image.create(16, 16, false, Image.FORMAT_RGBA8).save_png(_world.sandbox.root + "skins/cursor.png")
 	_world.sandbox.write_json("config/look.json", {"interface_folder": _folder, "skins_folder": _world.sandbox.root + "skins/"})
 	_world.sandbox.write_json("config/bag.json", {"info": "compact", "pockets": [
 		{"id": "items", "name": "Items"}, {"id": "medicine", "name": "Medicine"}, {"id": "key_items", "name": "Key Items"},
@@ -225,13 +227,8 @@ func test_while_asking_the_screen_is_shaded_as_its_info_is() -> void:
 	_press("ui_accept")
 	assert_bool(_node(screen, "CompactShade").visible).is_true()
 	assert_bool(_node(screen, "WideShade").visible).is_false()
-	# The question written, its choices cancelled.
-	_world.dialogue.box.set_process(false)
-	_world.dialogue.box.advance(10.0)
 	_press("ui_cancel")
-	for _frame in 5:
-		await get_tree().process_frame
-	assert_bool(_world.dialogue.is_open()).is_false()
+	await get_tree().process_frame
 	assert_bool(_node(screen, "CompactShade").visible).is_false()
 	_press("ui_focus_next")
 	_press("ui_accept")
@@ -274,3 +271,69 @@ func test_a_game_that_never_declared_the_look_gets_it_declared() -> void:
 	assert_bool(registry.call(&"is_registered", &"look")).is_true()
 	assert_str(screen.look.interface_folder).is_equal(_folder)
 	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("unknown config"))).is_empty()
+
+
+## The choices shown, a disabled one in brackets.
+func _choices(screen: WgStudioBagScreen) -> Array:
+	var shown := []
+	for at in 9:
+		var label := screen.get_node_or_null("Choices/Choice%d" % at) as Label
+		if label != null:
+			shown.append(label.text)
+	return shown
+
+
+func test_an_item_s_choices_in_button_windows_its_question_on_the_bottom_line() -> void:
+	(_world.items.item(&"potion_0") as WgItem).usable = true
+	# Its name a label, as an imported game's: shown in words.
+	(_world.items.item(&"potion_0") as WgItem).name = "wg.bag.toss"
+	var screen := _open()
+	_press("ui_accept")
+	assert_bool(_world.dialogue.is_open()).is_false()
+	var line := _node(screen, "Line")
+	assert_bool(line.visible).is_true()
+	assert_that(line.position).is_equal(Vector2(0, 217))
+	assert_str((line.get_node("Text") as Label).text).is_equal("Toss is selected.")
+	# The line covers the first three key buttons.
+	assert_array(range(4).map(func(at: int) -> bool: return _node(screen, "Keys/Key%d" % at).visible)).is_equal([false, false, false, true])
+	assert_array(_choices(screen)).is_equal(["Register", "Toss", "Cancel"])
+	var choices := _node(screen, "Choices")
+	# Against x 306, its rows' bottom at y 200, 16 a row and 6 more.
+	assert_float(choices.position.x + choices.size.x).is_equal(306.0)
+	assert_float(choices.position.y).is_equal(200.0 - 16 * 3)
+	assert_float(choices.size.y).is_equal(16.0 * 3 + 6)
+	assert_that(_node(screen, "Choices/Cursor").position).is_equal(Vector2(8, 3))
+	_press("ui_up")
+	assert_that(_node(screen, "Choices/Cursor").position).is_equal(Vector2(8, 35))
+	_press("ui_down")
+	_press("ui_down")
+	assert_int(screen.choice).is_equal(1)
+	# Toss: one only, asked in the message box, as the reference.
+	_press("ui_accept")
+	await get_tree().process_frame
+	assert_bool(_node(screen, "Choices").visible).is_false()
+	assert_bool(line.visible).is_false()
+	assert_bool(_world.dialogue.is_open()).is_true()
+
+
+func test_cancel_answers_as_the_question_says_and_the_keys_come_back() -> void:
+	(_world.items.item(&"potion_0") as WgItem).usable = true
+	var screen := _open()
+	_press("ui_accept")
+	_press("ui_accept")
+	await get_tree().process_frame
+	# Register: where, the four keys and Favourite; cancel registers nothing.
+	assert_array(_choices(screen)).is_equal(["↑", "←", "↓", "→", "Favourite"])
+	assert_str((_node(screen, "Line/Text") as Label).text).is_equal("Register Potion 0 where?")
+	_press("ui_cancel")
+	await get_tree().process_frame
+	assert_array(_world.bag.registered()).is_empty()
+	assert_bool(_node(screen, "Choices").visible).is_false()
+	assert_array(range(4).map(func(at: int) -> bool: return _node(screen, "Keys/Key%d" % at).visible)).is_equal([true, true, true, true])
+	# The sort's, cancel its last.
+	_press("ui_focus_prev")
+	assert_array(_choices(screen)).is_equal(["By Name", "By Number", "Favourites first", "Search", "Cancel"])
+	_press("ui_cancel")
+	await get_tree().process_frame
+	assert_bool(screen.is_closed()).is_false()
+	assert_int(screen.choice).is_equal(-1)
