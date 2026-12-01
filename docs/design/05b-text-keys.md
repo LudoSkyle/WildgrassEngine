@@ -161,6 +161,11 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.bag.toss` | Toss | `100022:1` |
 | `wg.bag.toss_count` | Toss how many {item}? | — |
 | `wg.bag.toss_confirm` | Throw away {count} {item}? | — |
+| `wg.bag.sort` | How do you want to sort your items? | `100022:79` |
+| `wg.bag.by_name` | By Name | `100022:81` |
+| `wg.bag.by_number` | By Number | `100022:84` |
+| `wg.bag.sorted_by_name` | Sorted items by name! | `100022:69` |
+| `wg.bag.sorted_by_number` | Sorted items by number! | `100022:86` |
 
 ## Pockets
 

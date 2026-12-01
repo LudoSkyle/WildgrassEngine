@@ -210,3 +210,59 @@ func test_a_game_saved_before_places_were_kept_loads_with_none() -> void:
 	assert_dict(bag.place(&"battle")).is_equal({"pocket": &"items", "line": 0})
 	bag.restore({"places": ["menu"]})
 	assert_dict(bag.place(&"battle")).is_empty()
+
+
+func _named(id: StringName, item_name: String, position: int) -> void:
+	_item(id, &"berries", position).name = item_name
+	_world.bag.add(id)
+
+
+func test_a_pocket_sorted_by_name_reads_the_names_as_shown_accents_and_case_aside() -> void:
+	_named(&"zinc", "zinc", 1)
+	_named(&"elixir", "Élixir", 2)
+	_named(&"tm10", "TM10", 3)
+	_named(&"cancel", "wg.cancel", 4)
+	_named(&"tm2", "TM2", 5)
+	_named(&"oran_b", "Oran", 7)
+	_named(&"oran_a", "Oran", 6)
+	_named(&"oran_c", "ORAN", 6)
+	var told: Array[StringName] = []
+	_world.bag.sorted.connect(func(pocket: StringName) -> void: told.append(pocket))
+	_world.bag.sort(&"berries", &"name")
+	assert_array(_world.bag.items(&"berries")).is_equal([&"cancel", &"elixir", &"oran_a", &"oran_c", &"oran_b", &"tm2", &"tm10", &"zinc"])
+	assert_array(told).is_equal([&"berries"])
+	_world.bag.sort(&"berries", &"number")
+	assert_array(_world.bag.items(&"berries")).is_equal([&"zinc", &"elixir", &"tm10", &"cancel", &"tm2", &"oran_a", &"oran_c", &"oran_b"])
+	# Saved in that order.
+	assert_array(_world.bag.state()["items"].map(func(entry: Array) -> String: return entry[0])).is_equal(["zinc", "elixir", "tm10", "cancel", "tm2", "oran_a", "oran_c", "oran_b"])
+
+
+func test_without_texts_a_sort_by_name_reads_the_labels_as_written() -> void:
+	_named(&"cancel", "wg.cancel", 1)
+	_named(&"bell", "Bell", 2)
+	_world.bag.texts = null
+	_world.bag.sort(&"berries", &"name")
+	assert_array(_world.bag.items(&"berries")).is_equal([&"bell", &"cancel"])
+
+
+func test_an_unknown_way_to_sort_is_logged_and_sorts_nothing() -> void:
+	_named(&"zinc", "Zinc", 2)
+	_named(&"bell", "Bell", 1)
+	var told: Array[StringName] = []
+	_world.bag.sorted.connect(func(pocket: StringName) -> void: told.append(pocket))
+	_world.bag.sort(&"berries", &"count")
+	assert_array(_world.bag.items(&"berries")).is_equal([&"zinc", &"bell"])
+	assert_array(told).is_empty()
+	assert_array(_world.logged).contains(["WARN cannot sort by 'count': by number or by name"])
+
+
+func test_the_bag_config_keeps_its_keys_known() -> void:
+	_world.sandbox.write_json("config/bag.json", {"actions": {"sort": "", "info": "x"}})
+	var config := _world.bag.config()
+	assert_dict(config.actions).is_equal({"sort": ""})
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("unknown key 'info'"))).has_size(1)
+
+
+func test_a_bag_config_without_keys_keeps_the_engine_s() -> void:
+	_world.sandbox.write_json("config/bag.json", {"actions": {}})
+	assert_dict(_world.bag.config().actions).is_equal({"sort": "ui_focus_prev"})

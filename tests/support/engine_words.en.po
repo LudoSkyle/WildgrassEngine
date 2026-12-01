@@ -168,6 +168,21 @@ msgstr "Toss how many {item}?"
 msgid "wg.bag.toss_confirm"
 msgstr "Throw away {count} {item}?"
 
+msgid "wg.bag.sort"
+msgstr "How do you want to sort your items?"
+
+msgid "wg.bag.by_name"
+msgstr "By Name"
+
+msgid "wg.bag.by_number"
+msgstr "By Number"
+
+msgid "wg.bag.sorted_by_name"
+msgstr "Sorted items by name!"
+
+msgid "wg.bag.sorted_by_number"
+msgstr "Sorted items by number!"
+
 msgid "wg.pocket.items"
 msgstr "Items"
 
