@@ -24,6 +24,7 @@ var _pending: Array[Array] = []
 ## Each `[catalog, id]` a source gives.
 var _sourced: Array[Array] = []
 var _done := true
+var _stopped := false
 var _count := 0
 
 
@@ -50,7 +51,7 @@ func start(catalogs: Array) -> void:
 ## Takes what Godot's threads have read, then what the sources give for a
 ## frame's budget; the engine calls it each frame.
 func advance() -> void:
-	if _done:
+	if _done or _stopped:
 		return
 	# What the threads have read is taken for a frame's budget, one at
 	# least: taking a thousand at once held a frame 150 ms.
@@ -85,6 +86,17 @@ func advance() -> void:
 		_done = true
 		log.info(&"data", "%d resources read" % _count)
 		loaded.emit()
+
+
+## Stops reading, as the game ends: every file still in Godot's threads is
+## taken back and dropped, since Godot cannot end with one being read (it
+## reports broken files, leaks, may crash or never quit). Nothing more is
+## read, and `loaded` never comes.
+func stop() -> void:
+	_stopped = true
+	for entry in _pending:
+		ResourceLoader.load_threaded_get(entry[2])
+	_pending.clear()
 
 
 func is_loaded() -> bool:

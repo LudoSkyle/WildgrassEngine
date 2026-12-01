@@ -365,9 +365,14 @@ func _open_debug() -> bool:
 
 
 ## A traveller out of the tree, back at the title, has no one else to free it:
-## it would keep every service alive past the end.
+## it would keep every service alive past the end. The data still read in
+## Godot's threads is taken back: Godot cannot end with a file being read.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and maps != null and is_instance_valid(maps.traveller) and maps.traveller.get_parent() == null:
+	if what != NOTIFICATION_PREDELETE:
+		return
+	if data != null:
+		data.stop()
+	if maps != null and is_instance_valid(maps.traveller) and maps.traveller.get_parent() == null:
 		maps.traveller.free()
 
 

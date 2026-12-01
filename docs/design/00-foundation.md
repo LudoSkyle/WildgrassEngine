@@ -99,6 +99,10 @@ Each catalog keeps what is read; one registered by the game wins.
 - `Wildgrass.data.is_loaded()`, signal `loaded`, `await
   Wildgrass.data.wait()`. A new game and a continued one wait for it
   (feature 11); a game that starts its own way awaits it.
+- A game that ends while files are read (closed at the splash, a script
+  quitting at once) ends cleanly: the engine takes back every file still in
+  Godot's threads as it goes (`Wildgrass.data.stop()`). Godot cannot end
+  with one being read: it reports broken files, leaks, may crash or hang.
 - Measured on the sample (2746 resources): read 0.56 s after start, the
   title showing; a full bag then opens in 31 ms.
 - Exported, Godot turns the text resources into binary ones, faster to
