@@ -326,6 +326,15 @@ func test_studio_s_bag_is_changed_and_counted_silently_by_symbol_or_number() -> 
 	assert_bool(_world.dialogue.is_busy()).is_false()
 
 
+func test_a_bag_locked_by_studio_s_scripts_hides_the_menu_s_bag_until_unlocked() -> void:
+	await _script("bag.locked = true")
+	assert_bool(_world.story.has(&"bag_locked")).is_true()
+	assert_bool(_holds("bag.locked", null)).is_true()
+	assert_array(_world.menu.shown().map(func(entry: Dictionary) -> StringName: return entry["id"])).not_contains([&"bag"])
+	await _script("bag.locked = false")
+	assert_bool(_world.story.has(&"bag_locked")).is_false()
+
+
 func test_actors_as_studio_s_scripts_see_the_party() -> void:
 	_party_data()
 	_world.party.add(_world.pokemon.make(&"pikachu", 10, {"nickname": "Sparky"}))

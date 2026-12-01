@@ -6,6 +6,9 @@ extends RefCounted
 
 ## The engine's cell, and Studio's tiles: 16 px pictures drawn doubled.
 const CELL := 16
+## The interface pictures Studio's screens use, as `graphics/interface/`
+## names them: copied by `write_look()`.
+const INTERFACE_PICTURES: Array[String] = ["menu_button", "menu_icons"]
 const STUDIO_CELL := 32
 ## The special layers and their tileset; never drawn.
 const SPECIAL: Dictionary[String, String] = {
@@ -107,6 +110,7 @@ var config_folder := "res://config"
 ## Where Studio's look goes (feature 27): its fonts and windowskins.
 var fonts_folder := "res://fonts/"
 var skins_folder := "res://graphics/windowskins/"
+var interface_folder := "res://graphics/interface/"
 ## Where the game's translations of Studio's scripts are (feature 22);
 ## empty: none read, none written.
 var scripts_folder := ""
@@ -1160,22 +1164,26 @@ func write_text_colors() -> String:
 	return path
 
 
-## Studio's look (feature 27): copies its fonts into `res://fonts/` and its
-## windowskins into the game's `graphics/windowskins/`, writes the `look`
-## config, and Studio's frames, scrolling advance and speed into the
-## `dialogue` config, the rest of it kept. Returns the look's path, or "".
+## Studio's look (feature 27): copies its fonts into `res://fonts/`, its
+## windowskins into the game's `graphics/windowskins/` and the interface
+## pictures its screens use (`INTERFACE_PICTURES`) into
+## `graphics/interface/`, writes the `look` config, and Studio's frames,
+## scrolling advance and speed into the `dialogue` config, the rest of it
+## kept. Returns the look's path, or "".
 func write_look() -> String:
 	var root := data_folder.path_join("..").simplify_path()
-	for pair: Array in [[root.path_join("Fonts"), fonts_folder, ".ttf"], [root.path_join("graphics/windowskins"), skins_folder, ".png"]]:
-		if not DirAccess.dir_exists_absolute(pair[0]):
+	for copied: Array in [[root.path_join("Fonts"), fonts_folder, ".ttf", []], [root.path_join("graphics/windowskins"), skins_folder, ".png", []],
+			[root.path_join("graphics/interface"), interface_folder, ".png", INTERFACE_PICTURES]]:
+		if not DirAccess.dir_exists_absolute(copied[0]):
 			continue
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(pair[1]))
-		for file: String in DirAccess.get_files_at(pair[0]):
-			if file.to_lower().ends_with(pair[2]):
-				var target := str(pair[1]).path_join(file)
-				if FileAccess.get_sha256(pair[0].path_join(file)) != FileAccess.get_sha256(target):
-					DirAccess.copy_absolute(pair[0].path_join(file), ProjectSettings.globalize_path(target))
-	var look := _StudioLookSource.read(data_folder, fonts_folder, skins_folder)
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(copied[1]))
+		for file: String in DirAccess.get_files_at(copied[0]):
+			var only: Array = copied[3]
+			if file.to_lower().ends_with(copied[2]) and (only.is_empty() or file.get_basename() in only):
+				var target := str(copied[1]).path_join(file)
+				if FileAccess.get_sha256(copied[0].path_join(file)) != FileAccess.get_sha256(target):
+					DirAccess.copy_absolute(copied[0].path_join(file), ProjectSettings.globalize_path(target))
+	var look := _StudioLookSource.read(data_folder, fonts_folder, skins_folder, interface_folder)
 	var path := config_folder.path_join("look.json")
 	if not _write_json(path, look):
 		return ""

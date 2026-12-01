@@ -229,6 +229,7 @@ func _init() -> void:
 	config.register(&"bag", WgBagConfig, "bag")
 	config.register(&"save", WgSaveConfig, "save")
 	config.register(&"options", WgOptionsConfig, "options")
+	config.register(&"menu", WgMenuConfig, "menu")
 	config.register(&"map", WgMapConfig, "map")
 	config.register(&"movement", WgMovementConfig, "movement")
 	config.register(&"dialogue", WgDialogueConfig, "dialogue")
@@ -333,7 +334,7 @@ func _open_party() -> bool:
 ## The engine's entries of the pause menu, in order.
 func _add_entries() -> void:
 	menu.add_entry(&"exit", "wg.menu.exit", menu.exit)
-	menu.add_entry(&"bag", "wg.menu.bag", menu.open_bag)
+	menu.add_entry(&"bag", "wg.menu.bag", menu.open_bag, "!bag_locked")
 	menu.add_entry(&"save", "wg.menu.save", menu.open_save, "!save_disabled")
 
 
@@ -398,6 +399,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Runs after every autoload and the main scene are ready, so they can add
 ## `engine_ready` hooks first.
 func _start() -> void:
+	menu.keep_cursor = (config.get_config(&"menu") as WgMenuConfig).keep_cursor
 	hooks.run(&"engine_ready")
 	ready_for_game.emit()
 	if (config.get_config(&"title") as WgTitleConfig).show_at_start:

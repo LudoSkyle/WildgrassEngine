@@ -11,6 +11,9 @@ const _Entries := preload("res://addons/wildgrass/menu/entries.gd")
 var log: _Log
 ## False keeps the menu shut: a scene sets it back. Not saved.
 var enabled := true
+## False puts the cursor back on the first entry at each opening (the
+## `menu` config's `keep_cursor`).
+var keep_cursor := true
 ## The entry under the cursor, kept from one opening to the next.
 var cursor: StringName = &""
 ## What the screens the menu opens are given: the services, by name.
@@ -49,36 +52,43 @@ func shown() -> Array[Dictionary]:
 	return _entries.shown()
 
 
+## True in a frame where a screen took a key: the pointer waits.
+func took_key() -> bool:
+	return _screens.took_input()
+
+
 ## Opens the `menu` screen, unless it is shut or a screen is open. Null if not.
 func open() -> WgScreen:
 	if not enabled or not _screens.stack().is_empty():
 		return null
+	if not keep_cursor:
+		cursor = &""
 	var args := services.duplicate()
 	args["menu"] = self
 	screen = _screens.open(&"menu", args)
 	return screen
 
 
-## Opens a screen with the services, the menu hidden beneath it, and waits
-## until it closes: an entry's work.
+## Hides the menu, then opens a screen with the services and waits until it
+## closes: an entry's work. The menu shows again once its entry is done.
 func show_screen(screen_name: StringName, args := {}) -> WgScreen:
 	var given := services.duplicate()
 	given.merge(args, true)
+	await _hide_menu()
 	var opened := _screens.open(screen_name, given)
 	await _while_open(opened)
 	return opened
 
 
-## Hides the menu while `opened` shows.
+## The menu's screen hidden, as it hides for an entry's screen.
+func _hide_menu() -> void:
+	if is_instance_valid(screen) and not screen.is_closed() and screen.has_method(&"hide_for_entry"):
+		await screen.call(&"hide_for_entry")
+
+
 func _while_open(opened: WgScreen) -> void:
-	if opened == null or opened.is_closed():
-		return
-	var menu_screen := screen if is_instance_valid(screen) else null
-	if menu_screen != null:
-		menu_screen.visible = false
-	await opened.closed
-	if is_instance_valid(menu_screen):
-		menu_screen.visible = true
+	if opened != null and not opened.is_closed():
+		await opened.closed
 
 
 ## The engine's entries.
@@ -94,6 +104,7 @@ func open_options() -> bool:
 
 func open_save() -> bool:
 	var saved := [false]
+	await _hide_menu()
 	var opened := _screens.open(&"save", services)
 	if opened == null:
 		return false

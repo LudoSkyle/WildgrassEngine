@@ -9,6 +9,8 @@ signal closed
 var screen_name: StringName
 
 var _closed := false
+## Set by `take_quietly()` while `_on_input` runs.
+var _quiet := false
 
 
 ## Called right after the screen is added, with the arguments given to `open()`.
@@ -31,6 +33,11 @@ func _on_input(_event: InputEvent) -> bool:
 ## keep one from repeating (a key that turns a page).
 func _repeats(_key: String) -> bool:
 	return true
+
+
+## Takes the key `_on_input` is handling without the engine's sound for it.
+func take_quietly() -> void:
+	_quiet = true
 
 
 func is_closed() -> bool:

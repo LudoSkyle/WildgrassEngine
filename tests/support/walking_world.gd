@@ -130,6 +130,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	config.register(&"bag", WgBagConfig, "bag")
 	config.register(&"save", WgSaveConfig, "save")
 	config.register(&"options", WgOptionsConfig, "options")
+	config.register(&"menu", WgMenuConfig, "menu")
 	config.register(&"title", WgTitleConfig, "title")
 	config.register(&"pokemon", WgPokemonConfig, "pokemon")
 	config.register(&"party", WgPartyConfig, "party")
@@ -244,10 +245,10 @@ func _init(parent: Node, map_config := {}) -> void:
 	hooks.add(&"save_summary", &"wildgrass_clock", clock.save_summary)
 	hooks.add(&"save_summary", &"wildgrass_map", walkers.map_summary)
 	menu = Menu.new(logger, screens, story)
-	menu.services = {"bag": bag, "dialogue": dialogue, "texts": texts, "save": save}
+	menu.services = {"bag": bag, "dialogue": dialogue, "texts": texts, "save": save, "audio": audio}
 	walkers.menu = menu
 	menu.add_entry(&"exit", "wg.menu.exit", menu.exit)
-	menu.add_entry(&"bag", "wg.menu.bag", menu.open_bag)
+	menu.add_entry(&"bag", "wg.menu.bag", menu.open_bag, "!bag_locked")
 	menu.add_entry(&"save", "wg.menu.save", menu.open_save, "!save_disabled")
 	options = Options.new(paths, logger, config)
 	options.file_path = sandbox.root + "options.json"

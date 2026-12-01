@@ -6,9 +6,9 @@ extends RefCounted
 
 ## The `look` config's data of the Studio project whose `Data` folder is
 ## `data_folder`, its fonts in `fonts_folder` and its windowskins in
-## `skins_folder`.
-static func read(data_folder: String, fonts_folder: String, skins_folder: String) -> Dictionary:
-	var made := {"fonts_folder": fonts_folder, "skins_folder": skins_folder}
+## `skins_folder`, its interface pictures in `interface_folder`.
+static func read(data_folder: String, fonts_folder: String, skins_folder: String, interface_folder: String) -> Dictionary:
+	var made := {"fonts_folder": fonts_folder, "skins_folder": skins_folder, "interface_folder": interface_folder}
 	var texts := _json(data_folder.path_join("configs/texts_config.json"))
 	var fonts := {}
 	for given: Variant in (texts.get("fonts", {}) as Dictionary).get("ttfFiles", []):

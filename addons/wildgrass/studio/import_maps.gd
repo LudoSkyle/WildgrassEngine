@@ -55,7 +55,9 @@ func _initialize() -> void:
 		print("Studio's text colors: %s" % colors)
 	var look := importer.write_look()
 	if not look.is_empty():
-		print("Studio's look: %s; point Project Settings > wildgrass/screens/message_box to res://addons/wildgrass/studio/look/studio_message_box.tscn" % look)
+		# The pictures it copied, imported by Godot as the others.
+		OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--import"], [], true)
+		print("Studio's look: %s; point Project Settings > wildgrass/screens/message_box to res://addons/wildgrass/studio/look/studio_message_box.tscn and wildgrass/screens/menu to res://addons/wildgrass/studio/look/studio_menu_screen.tscn" % look)
 	var translations := importer.write_translations()
 	if not translations.is_empty():
 		print("the words of messages and choices: %s; list its translations in Project Settings > Localization" % translations)

@@ -228,6 +228,7 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 	var cases := {
 		"$trainer.define_gender(false)\n$trainer.name = 'Ethan'": "game_trainer.define_gender(false)\ngame_trainer.name = \"Ethan\"",
 		"$game_player.set_appearance_set('player')": "gp.set_appearance_set(\"player\")",
+		"$bag.locked = true": "bag.locked = true",
 	}
 	for ruby: String in cases:
 		assert_str((_built(355, [ruby]) as WgEventScript).source).override_failure_message(ruby).is_equal(cases[ruby])

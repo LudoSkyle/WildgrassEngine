@@ -72,12 +72,23 @@ func test_studio_s_configs_give_the_fonts_the_box_s_lines_the_builders_and_the_f
 		"messages": {"any": {"lineCount": 3, "borderSpacing": 4}}})
 	# Written as Studio writes it: the frames in its order, the first the default.
 	_world.sandbox.write("Data/configs/window.json", '{"message_frames": {"message": "X/Y", "m_1": "Gold"}, "builders": {"generic": [16, 16, 8, 8, 16, 8]}}')
-	var read := Source.read(_world.sandbox.root + "Data", "res://fonts/", "res://graphics/windowskins/")
-	assert_dict(read).is_equal({"fonts_folder": "res://fonts/", "skins_folder": "res://graphics/windowskins/",
+	var read := Source.read(_world.sandbox.root + "Data", "res://fonts/", "res://graphics/windowskins/", "res://graphics/interface/")
+	assert_dict(read).is_equal({"fonts_folder": "res://fonts/", "skins_folder": "res://graphics/windowskins/", "interface_folder": "res://graphics/interface/",
 		"fonts": {"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}, "20": {"file": "PowerGreenSmall.ttf", "size": 11, "line": 13}},
 		"message_lines": 3, "border": 4, "builders": {"generic": [16.0, 16.0, 8.0, 8.0, 16.0, 8.0]},
 		"frames": [{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}]})
 	assert_array(Source.dialogue_frames(read)).is_equal([{"style": "message", "name": "X/Y"}, {"style": "m_1", "name": "Gold"}])
+
+
+func test_a_text_s_shadow_is_drawn_right_down_and_both_as_studio_s_never_grown() -> void:
+	var look := _look()
+	var label := Look.shadowed_label("Bag", look)
+	assert_int(label.get_theme_constant(&"shadow_outline_size")).is_equal(0)
+	var copies: Array = []
+	for copy: Label in label.get_children():
+		copies.append([copy.text, copy.position, copy.show_behind_parent, copy.get_theme_color(&"font_color"), copy.get_theme_color(&"font_shadow_color").a])
+	assert_array(copies).is_equal([["Bag", Vector2(1, 0), true, look.shadow_color, 0.0], ["Bag", Vector2(0, 1), true, look.shadow_color, 0.0]])
+	label.free()
 
 
 func test_the_arrow_shows_its_four_drawings_each_16_frames_and_the_cursor_pulses() -> void:
@@ -128,15 +139,22 @@ func test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_the
 func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_dialogue_s_frames() -> void:
 	_world.sandbox.write("Data/configs/window.json", '{"message_frames": {"message": "X/Y", "m_1": "Gold"}}')
 	_world.sandbox.write("Fonts/PokemonDS.ttf", "not a real font")
+	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "graphics/interface")
+	for picture: String in ["menu_button", "menu_icons", "bag_selector"]:
+		Image.create(4, 4, false, Image.FORMAT_RGBA8).save_png(_world.sandbox.root + "graphics/interface/%s.png" % picture)
 	_world.sandbox.write_json("config/dialogue.json", {"colors": ["#ffffff"]})
 	var importer := StudioMaps.new(_world.sandbox.root + "Data", _world.sandbox.root + "maps")
 	importer.config_folder = _world.sandbox.root + "config"
 	importer.fonts_folder = _world.sandbox.root + "game/fonts/"
 	importer.skins_folder = _world.sandbox.root + "game/skins/"
+	importer.interface_folder = _world.sandbox.root + "game/interface/"
 	assert_str(importer.write_look()).is_equal(_world.sandbox.root + "config/look.json")
 	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/fonts/PokemonDS.ttf")).is_true()
 	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/skins/m_1.png")).is_true()
+	# Only the interface pictures Studio's screens use.
+	assert_array(Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/"))).contains_exactly_in_any_order(["menu_button.png", "menu_icons.png"])
 	var look: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/look.json"))
 	assert_array(look["frames"]).is_equal([{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}])
+	assert_str(look["interface_folder"]).is_equal(_world.sandbox.root + "game/interface/")
 	var dialogue: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/dialogue.json"))
 	assert_dict(dialogue).is_equal({"colors": ["#ffffff"], "frames": [{"style": "message", "name": "X/Y"}, {"style": "m_1", "name": "Gold"}], "advance": "scroll", "scroll_speed": 60.0})

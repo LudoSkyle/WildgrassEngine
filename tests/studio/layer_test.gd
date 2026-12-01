@@ -243,9 +243,17 @@ func test_studio_s_sound_design_becomes_the_engine_s_named_sounds() -> void:
 	assert_that(audio.sounds["key_item"]).is_equal({"kind": "jingle", "name": root + "audio/me/key.ogg", "volume": 100.0, "pitch": 100.0})
 	assert_str(audio.sounds["acro_bike"]["kind"]).is_equal("music")
 	assert_bool(audio.sounds.has("game_over")).is_false()
-	assert_that(audio.sounds["menu"]).is_equal({"kind": "effect", "name": ""})
+	# The menu opens with the decision sound.
+	assert_that(audio.sounds["menu"]).is_equal(audio.sounds["confirm"])
 	assert_str(_world.title.config().music).is_equal(root + "audio/bgm/title.ogg")
 	assert_str(_world.audio.path_of(&"effects", StringName(audio.sounds["confirm"]["name"]))).is_equal(root + "audio/se/select.wav")
+
+
+func test_a_menu_sound_the_project_names_is_kept() -> void:
+	_world.sandbox.write_json("Data/configs/sound_design_config.json", {"klass": "Configs::Project::SoundDesign",
+		"soundEffects": {"decision": {"name": "audio/se/select.wav", "pitch": 100, "volume": 80}, "menu": {"name": "audio/se/menu.wav", "pitch": 100, "volume": 100}}})
+	_studio = StudioProject.install(_world)
+	assert_str(_world.audio.config().sounds["menu"]["name"]).is_equal(_world.sandbox.root + "audio/se/menu.wav")
 
 
 func test_a_label_in_another_language_reads_studio_s_texts_in_it() -> void:

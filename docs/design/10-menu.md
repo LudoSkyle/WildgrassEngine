@@ -49,7 +49,7 @@ await Wildgrass.menu.show_screen(&"pokedex")   # an entry's screen, the menu hid
   |---|---|---|---|
   | `pokedex` | Pokédex | the `pokedex` config's `condition` | opens `pokedex`, stays (feature 13) |
   | `pokemon` | Pokémon | `party:any` | opens `party`; closes after a move used on the map (feature 25) |
-  | `bag` | Bag | | opens `bag`, stays |
+  | `bag` | Bag | `!bag_locked` | opens `bag`, stays |
   | `options` | Options | | opens `options`, stays |
   | `save` | Save | `!save_disabled` | opens `save`; closes once saved |
   | `exit` | Exit | | closes |
@@ -57,7 +57,11 @@ await Wildgrass.menu.show_screen(&"pokedex")   # an entry's screen, the menu hid
   The trainer card adds its own with its feature.
 - `Wildgrass.menu.enabled` (true): false keeps the key from opening it; not
   saved, a scene sets it back. The story flag `save_disabled` hides Save, and
-  is saved with the game.
+  is saved with the game; `bag_locked` hides the Bag the same way. A Studio
+  project's script that locks the bag sets it (feature 22).
+- `Wildgrass.menu.keep_cursor` (true, the `menu` config): false puts the
+  cursor back on the first entry at each opening. It is still kept while
+  an entry's screen is open.
 
 ## The menu screen
 
@@ -72,6 +76,24 @@ a column of entries against the top right corner.
   The entries are shown again after it, their conditions checked anew.
 - Its labels follow the language.
 - The world stands still while it is open, as with any screen (feature 3).
+- The mouse: the pointer over an entry chooses it (`cursor` sound); a left
+  click on one chooses and runs it (`confirm` sound).
+- Hooks, each awaited, for a scene that moves (Studio's slides, feature
+  27). The engine's do their work at once:
+
+  | Hook | When | The engine's |
+  |---|---|---|
+  | `_appear()` | once opened | nothing |
+  | `_leave()` | before closing on cancel or Exit | nothing |
+  | `_hide_for_entry()` | before an entry's screen opens | hides the menu |
+  | `_show_after_entry()` | once that screen closes, the menu staying | shows the menu |
+
+  `Wildgrass.menu.show_screen()` awaits the last two. An entry that ends
+  the menu closes it without `_leave()`. Keys and the mouse wait while a
+  hook runs, taken without a sound.
+- A screen may take a key without the engine's sound
+  (`WgScreen.take_quietly()`, called in `_on_input`); the Studio menu's
+  cancel does.
 
 ## Options
 
@@ -170,4 +192,7 @@ a broken file, the order and what is skipped, value texts, formats, the
 engine's options on the dialogue, the sound and the language, frames
 without a style; the options screen's rows, descriptions, moving, values
 round and sliders stopping, the value column, the language changed, the
-frame sample, the menu opening it, opaque backgrounds, the engine's services.
+frame sample, the menu opening it, opaque backgrounds, the engine's services;
+the pointer choosing and running with its sounds and waiting for a key
+taken, keys taken quietly while an entry runs, a locked bag, the cursor
+not kept, the menu config's default.

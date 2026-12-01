@@ -67,17 +67,46 @@ static func line_height(look: WgStudioLookConfig, id: String) -> int:
 
 ## A windowskin of the look, loaded the first time; null if missing.
 static func skin(look: WgStudioLookConfig, skin_name: String) -> Texture2D:
-	var path := look.skins_folder.path_join(skin_name + ".png")
+	return picture(look.skins_folder, skin_name)
+
+
+## Picture `picture_name` (`.png`) of `folder`: imported, or read from the
+## file in a Studio project; null if missing.
+static func picture(folder: String, picture_name: String) -> Texture2D:
+	var path := folder.path_join(picture_name + ".png")
 	if ResourceLoader.exists(path):
 		return load(path) as Texture2D
 	var image := Image.load_from_file(path) if FileAccess.file_exists(path) else null
 	return ImageTexture.create_from_image(image) if image != null else null
 
 
-## The message box's theme: font 0 in Studio's colors and shadow, a frame
-## variation `MessageFrame_<skin>` for each frame, `StudioChoices_<skin>`
-## for its choices, `StudioName` for the speaker's window.
-static func message_theme(look: WgStudioLookConfig) -> Theme:
+## A label written as Studio writes a text: its shadow one pixel right, one
+## down and one both (Godot's own shadow takes the diagonal; two copies in
+## the shadow's color, behind it, the others). Its theme is `text_theme`'s.
+static func shadowed_label(text: String, look: WgStudioLookConfig) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Godot grows a shadow by a pixel all round unless told not to.
+	label.add_theme_constant_override(&"shadow_outline_size", 0)
+	for offset: Vector2 in [Vector2(1, 0), Vector2(0, 1)]:
+		var copy := Label.new()
+		copy.name = "Shadow%d%d" % [offset.x, offset.y]
+		copy.text = text
+		copy.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		copy.position = offset
+		copy.show_behind_parent = true
+		copy.add_theme_color_override(&"font_color", look.shadow_color)
+		copy.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
+		label.add_child(copy)
+	return label
+
+
+## Studio's text: font 0 in color 0 and its shadow, one pixel right and
+## down, for labels and rich texts.
+static func text_theme(look: WgStudioLookConfig) -> Theme:
 	var theme := Theme.new()
 	var text_font := font(look, "0")
 	if text_font != null:
@@ -90,6 +119,14 @@ static func message_theme(look: WgStudioLookConfig) -> Theme:
 		theme.set_constant(&"shadow_offset_x", type, 1)
 		theme.set_constant(&"shadow_offset_y", type, 1)
 		theme.set_constant(&"line_separation" if type == &"RichTextLabel" else &"line_spacing", type, separation)
+	return theme
+
+
+## The message box's theme: font 0 in Studio's colors and shadow, a frame
+## variation `MessageFrame_<skin>` for each frame, `StudioChoices_<skin>`
+## for its choices, `StudioName` for the speaker's window.
+static func message_theme(look: WgStudioLookConfig) -> Theme:
+	var theme := text_theme(look)
 	for state: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color", &"font_focus_color", &"font_hover_pressed_color"]:
 		theme.set_color(state, &"Button", look.text_color)
 	theme.set_color(&"font_disabled_color", &"Button", Color("606060"))
