@@ -7,6 +7,10 @@ signal closed
 
 ## The name it was opened under.
 var screen_name: StringName
+## True: closing hides it and stops it, kept in the tree, instead of freeing
+## it; `Wildgrass.screens.reopen()` shows it again. The message box is kept
+## so, as the reference keeps one window for the whole scene.
+var keep_on_close := false
 
 var _closed := false
 ## Set by `take_quietly()` while `_on_input` runs.
@@ -52,7 +56,12 @@ func is_closed() -> bool:
 
 
 func close() -> void:
-	if _finish():
+	if not _finish():
+		return
+	if keep_on_close:
+		hide()
+		process_mode = Node.PROCESS_MODE_DISABLED
+	else:
 		queue_free()
 
 

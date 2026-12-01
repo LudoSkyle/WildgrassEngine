@@ -112,7 +112,11 @@ func _ready() -> void:
 		_model = _first_button(_choices)
 		if _model != null:
 			_choice_list = _model.get_parent() as Control
+			# Kept hidden in the box, out of the list: freed with it, the box
+			# kept between conversations holds no node out of the tree.
 			_choice_list.remove_child(_model)
+			_model.hide()
+			add_child(_model)
 		_cursor = get_node_or_null(choice_cursor) as Control
 		if _cursor != null:
 			_cursor.hide()
@@ -133,7 +137,7 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and is_instance_valid(_model):
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(_model) and _model.get_parent() == null:
 		_model.free()
 
 
@@ -416,6 +420,7 @@ func _open_choices() -> void:
 		return
 	for index in _answers.size():
 		var button := _model.duplicate() as Button
+		button.show()
 		button.text = _answers[index]["text"]
 		button.disabled = _answers[index]["disabled"]
 		button.toggle_mode = true

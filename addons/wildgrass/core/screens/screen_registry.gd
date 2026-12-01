@@ -171,14 +171,32 @@ func open(screen_name: StringName, args: Dictionary = {}) -> WgScreen:
 		return null
 	var screen := node as WgScreen
 	screen.screen_name = screen_name
-	if not _stack.is_empty():
-		_set_active(_stack.back(), false)
-	_stack.append(screen)
 	screen.closed.connect(_on_screen_closed.bind(screen))
 	_layer.add_child(screen)
+	return _show(screen, args)
+
+
+## Opens again a screen kept on close (`WgScreen.keep_on_close`), on top of
+## the others, as `open()` would a new one; null, logged, if it cannot be.
+func reopen(screen: WgScreen, args: Dictionary = {}) -> WgScreen:
+	if not is_instance_valid(screen) or not screen.is_closed() or screen.get_parent() != _layer:
+		_log.error(&"screens", "only a screen kept on close can be opened again")
+		return null
+	screen._closed = false
+	screen.process_mode = Node.PROCESS_MODE_INHERIT
+	screen.show()
+	_layer.move_child(screen, -1)
+	return _show(screen, args)
+
+
+func _show(screen: WgScreen, args: Dictionary) -> WgScreen:
+	if not _stack.is_empty():
+		_set_active(_stack.back(), false)
+	_set_active(screen, true)
+	_stack.append(screen)
 	screen._on_open(args)
 	if not screen.is_closed():
-		screen_opened.emit(screen_name, screen)
+		screen_opened.emit(screen.screen_name, screen)
 	return screen
 
 
