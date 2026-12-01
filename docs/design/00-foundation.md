@@ -108,7 +108,9 @@ species, move, ability, nature and type (`Wildgrass.data`, the data
 loader). The folders' files are asked of Godot's threads as the engine
 starts, while the splash and the title show; what a source gives (a Studio
 project's) is read after them, a little each frame (4 ms, one at least).
-Each catalog keeps what is read; one registered by the game wins.
+Each catalog keeps what is read; one registered by the game wins. A
+catalog lists its folder once: a game writes no data while it runs, and
+listing a thousand files took 20 to 30 ms each time.
 
 - `Wildgrass.data.is_loaded()`, signal `loaded`, `await
   Wildgrass.data.wait()`. A new game and a continued one wait for it

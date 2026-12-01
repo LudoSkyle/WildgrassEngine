@@ -61,6 +61,13 @@ folder has an index, `index.json` (id -> number), written by the importer
 count. Without it, the species are read once. The counts read no species;
 the screen reads only those shown with their name.
 
+The reference reads its Pokédexes as it starts. The national one is
+ordered once the data is read (`Wildgrass.data.loaded`), not at the first
+opening; and a catalog lists its folder once (listing the 807 species'
+files took 20 to 30 ms each time). The first opening of the sample's
+national Pokédex went from 88-97 ms to 5 ms, the next ones from 51-54 ms
+to 4.
+
 ## The screens
 
 A replaceable screen, `pokedex` (`WgPokedexScreen`), opened from the pause
@@ -72,6 +79,15 @@ menu's `pokedex` entry, before Bag, shown while the `pokedex` config's
   `hide_after_last_seen` (true): the list stops at the last species seen;
   nothing seen, every row in dashes. Beside it, the species under the
   cursor (its front picture once seen) and the counts seen and caught.
+- **Only the rows in view are drawn.** The reference makes six buttons
+  once and fills them with the creatures around the cursor as it moves,
+  with a scroll bar for the place in the list. We do the same:
+  `shown_rows` cards (6, as many as fit), made once as the screen opens and filled with
+  the rows in view; the view moves as little as it can to keep the cursor
+  in it, the cards filled again only when it moves; a scroll bar
+  (`scroll_bar`) shows where the view stands. Before, a card was made for
+  every row at each opening: 807 for the sample's national Pokédex,
+  about 50 ms.
 - Up and down move one row, going round; left and right ten; confirm on a
   species seen opens its entry; cancel closes. With several Pokédexes, the
   `switch` action of the config (none by default) shows the next one.
@@ -81,10 +97,12 @@ menu's `pokedex` entry, before Bag, shown while the `pokedex` config's
   cries as it opens. Up and down go to the species seen before or after,
   stopping at the ends; cancel goes back to the list, on that species. It
   is given the list's `rows` and the `index` shown.
-- A game's scenes extend them: the rows (`_make_row(row)`,
-  `_show_selected(row, selected)`), the species beside the list
+- A game's scenes extend them: the cards (`_make_card()`, an empty one;
+  `_show_row(card, row)`, a row on it, `{}` past the list's end;
+  `_show_selected(card, selected)`), the species beside the list
   (`_show_species(row)`), the entry's fields (`_show_entry(row)`); `rows()`
-  gives each row's `{species, form, number, seen, caught}`.
+  gives each row's `{species, form, number, seen, caught}`, `shown()` the
+  rows in view.
 
 ## The `pokedex` config
 
@@ -113,7 +131,7 @@ A Pokédex of the game's own wins over Studio's.
 | `regional.json`, Studio's format, the region's 151 species | a Pokédex, read through the Studio layer (`Data/Studio/dex/regional.json`); `dexes` `["regional"]` |
 | `Pokedex.see()`, `catch()`: lists of species seen and caught, saved | `Wildgrass.pokedex`, with forms; the `pokedex` part |
 | species out of the region recorded, never shown or counted | recorded, counted only among a Pokédex's species |
-| the list: number and name, seen and caught marks, the frame on the row, the scroll bar; the last species seen ends it, dashes in the middle | `WgPokedexScreen`, `hide_after_last_seen`; Mirage's scene draws its rows (`_make_row()`) |
+| the list: number and name, seen and caught marks, the frame on the row, the scroll bar; the last species seen ends it, dashes in the middle | `WgPokedexScreen`, `hide_after_last_seen`; Mirage's scene draws its cards (`_make_card()`, `_show_row()`) |
 | up and down round, left and right ten, confirm the entry, the menu key closes | the same keys |
 | the entry: picture, number, name; once caught genus, types, height, weight, description; else question marks; the cry | `WgPokedexEntryScreen`, `_show_entry()` |
 | up and down in the entry: the species seen before or after | the same |
@@ -140,7 +158,10 @@ species; the player's Pokédexes from the config, given one more, the one
 shown, an empty list corrected; saved and restored whole, a new game seeing
 nothing, the cards' count. The list stopping at the last species seen,
 dashes, every row when nothing is seen, the header and the side, moving
-round and by ten, closing; the entry of a species seen, its fields once
+round and by ten, closing; six cards made once for a long list, filled
+with the rows in view as the view moves as little as it can, the scroll
+bar, a short list hiding the cards past its end and the bar, the cards
+fitting the list; the entry of a species seen, its fields once
 caught, question marks before, going to the species seen before or after
 and stopping, back on that species, its cry; the switch action, a single
 Pokédex keeping the cursor; texts in the language; the pause menu's entry

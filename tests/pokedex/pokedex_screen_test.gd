@@ -52,10 +52,12 @@ func _press(action: String) -> void:
 	_world.screens.handle_input(event)
 
 
+## The cards in view, the one under the cursor in brackets.
 func _rows(screen: WgPokedexScreen) -> Array[String]:
 	var shown: Array[String] = []
-	for card: Node in screen.get_node("List/Rows").get_children():
-		shown.append(("[%s]" if (card as Button).button_pressed else "%s") % (card as Button).text)
+	for card: Button in screen.get_node("List/Rows").get_children():
+		if card.visible:
+			shown.append(("[%s]" if card.button_pressed else "%s") % card.text)
 	return shown
 
 
@@ -77,12 +79,12 @@ func test_the_list_stops_at_the_last_species_seen_dashes_for_the_others() -> voi
 	assert_object((screen.get_node("Side/Picture") as TextureRect).texture).is_not_null()
 	screen.hide_after_last_seen = false
 	screen.refresh()
-	assert_int(_rows(screen).size()).is_equal(15)
+	assert_int(screen.rows().size()).is_equal(15)
 
 
 func test_nothing_seen_shows_every_row_in_dashes() -> void:
 	var screen := _open()
-	assert_int(_rows(screen).size()).is_equal(15)
+	assert_int(screen.rows().size()).is_equal(15)
 	assert_str(_rows(screen)[0]).is_equal("[   001  -----]")
 	assert_str(_label(screen, "Side/Name")).is_empty()
 	assert_object((screen.get_node("Side/Picture") as TextureRect).texture).is_null()
@@ -105,6 +107,48 @@ func test_up_and_down_go_round_left_and_right_go_ten() -> void:
 	assert_int(screen.cursor).is_equal(0)
 	_press("ui_cancel")
 	assert_bool(screen.is_closed()).is_true()
+
+
+func test_a_long_list_makes_its_cards_once_and_fills_those_in_view_as_the_cursor_moves() -> void:
+	_world.pokedex.see(&"beedrill")
+	var screen := _open()
+	var cards := screen.get_node("List/Rows").get_children()
+	# Six cards for fifteen rows, whatever the moves.
+	assert_int(cards.size()).is_equal(6)
+	assert_array(_rows(screen)).is_equal(["[   001  -----]", "   002  -----", "   003  -----", "   004  -----", "   005  -----", "   006  -----"])
+	var bar := screen.get_node("List/Bar") as ScrollBar
+	assert_array([bar.visible, bar.max_value, bar.page, bar.value]).is_equal([true, 15.0, 6.0, 0.0])
+	# The view moves as little as it can to keep the cursor in it.
+	for _step in 7:
+		_press("ui_down")
+	assert_array(_rows(screen)).is_equal(["   003  -----", "   004  -----", "   005  -----", "   006  -----", "   007  -----", "[   008  -----]"])
+	assert_float(bar.value).is_equal(2.0)
+	_press("ui_up")
+	_press("ui_up")
+	assert_array(_rows(screen)).is_equal(["   003  -----", "   004  -----", "   005  -----", "[   006  -----]", "   007  -----", "   008  -----"])
+	# Going round to the end: the last rows, the species seen named.
+	for _step in 6:
+		_press("ui_up")
+	assert_array(_rows(screen)).is_equal(["   010  -----", "   011  -----", "   012  -----", "   013  -----", "   014  -----", "[○ 015  Beedrill]"])
+	assert_array(screen.shown().map(func(row: Dictionary) -> StringName: return row["species"])) \
+		.is_equal([&"caterpie", &"metapod", &"butterfree", &"weedle", &"kakuna", &"beedrill"])
+	assert_array(screen.get_node("List/Rows").get_children()).is_equal(cards)
+
+
+func test_a_short_list_hides_the_cards_past_its_end_and_the_bar() -> void:
+	_world.pokedex.see(&"ivysaur")
+	var screen := _open()
+	assert_array(_rows(screen)).is_equal(["[   001  -----]", "○ 002  Ivysaur"])
+	assert_bool((screen.get_node("List/Bar") as ScrollBar).visible).is_false()
+	_press("ui_up")
+	assert_array(_rows(screen)).is_equal(["   001  -----", "[○ 002  Ivysaur]"])
+
+
+func test_the_cards_in_view_fit_the_list() -> void:
+	var screen := _open()
+	await get_tree().process_frame
+	var rows := screen.get_node("List/Rows") as Control
+	assert_float(rows.get_combined_minimum_size().y).is_less_equal((screen.get_node("List") as Control).size.y)
 
 
 func test_the_entry_of_a_species_seen_shows_what_is_known_once_caught() -> void:
@@ -157,12 +201,16 @@ func test_the_switch_action_shows_the_next_pokedex() -> void:
 	_world.pokedex.register(kanto)
 	var screen := _open()
 	assert_array(_rows(screen)).is_equal(["[   001  -----]"])
+	var cards := screen.get_node("List/Rows").get_children()
 	var event := InputEventAction.new()
 	event.action = &"test_switch"
 	event.pressed = true
 	_world.screens.handle_input(event)
 	assert_str(_world.pokedex.dex).is_equal("national")
-	assert_int(_rows(screen).size()).is_equal(15)
+	assert_int(screen.rows().size()).is_equal(15)
+	assert_str(_rows(screen)[0]).is_equal("[   001  -----]")
+	# The same cards, filled again.
+	assert_array(screen.get_node("List/Rows").get_children()).is_equal(cards)
 	_world.pokedex.reset()
 	_world.config.get_config(&"pokedex").load_data({"dexes": ["national"]}, "test")
 	screen.refresh()
