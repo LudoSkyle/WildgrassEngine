@@ -47,6 +47,8 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 @export var register_choice := "wg.bag.register"
 @export var unregister_choice := "wg.bag.unregister"
 @export var cancel_choice := "wg.cancel"
+## The list's last line: confirm on it closes the bag.
+@export var cancel_line := "wg.cancel"
 ## `{item}` is its plural name.
 @export_multiline var toss_count_text := "wg.bag.toss_count"
 ## `{count}`, and `{item}`, its name for that count.
@@ -190,9 +192,9 @@ func _on_input(event: InputEvent) -> bool:
 	return true
 
 
-## The id of the item under the cursor, or none in an empty pocket.
+## The id of the item under the cursor; none on the Cancel line.
 func selected() -> StringName:
-	return &"" if _shown.is_empty() else _shown[_line()]
+	return _shown[_line()] if _line() < _shown.size() else &""
 
 
 ## True while letters are typed to search the bag.
@@ -205,10 +207,10 @@ func is_searching() -> bool:
 func refresh() -> void:
 	if _searching:
 		_shown = bag.find(_letters, pockets) if not _letters.is_empty() else ([] as Array[StringName])
-		_found_line = clampi(_found_line, 0, maxi(_shown.size() - 1, 0))
+		_found_line = clampi(_found_line, 0, _shown.size())
 	else:
 		_shown = bag.items(pocket)
-		_cursors[pocket] = clampi(_cursors.get(pocket, 0), 0, maxi(_shown.size() - 1, 0))
+		_cursors[pocket] = clampi(_cursors.get(pocket, 0), 0, _shown.size())
 	var name_label := get_node_or_null(pocket_name) as Label
 	if name_label != null:
 		name_label.text = texts.label(searching_text if _searching else bag.config().pocket(pocket).get("name", String(pocket)))
@@ -232,15 +234,15 @@ func refresh() -> void:
 				row.set_text(1, count)
 				row.set_text_alignment(1, HORIZONTAL_ALIGNMENT_RIGHT)
 				widest = maxf(widest, font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 2 * tree.get_theme_constant(&"h_separation"))
+		tree.create_item(root).set_text(0, texts.label(cancel_line))
 		if tree.columns > 1:
 			tree.set_column_custom_minimum_width(1, ceili(widest))
 	_show_selected()
 
 
+## Moves the cursor, round the items and the Cancel line.
 func _move(step: int) -> void:
-	if _shown.is_empty():
-		return
-	_set_line(clampi(_line() + step, 0, _shown.size() - 1))
+	_set_line(wrapi(_line() + step, 0, _shown.size() + 1))
 	_show_selected()
 
 
@@ -265,7 +267,7 @@ func _show_selected() -> void:
 	var id := selected()
 	var item := bag.item(id) if not id.is_empty() else null
 	var tree := get_node_or_null(list) as Tree
-	if tree != null and item != null:
+	if tree != null and tree.get_root() != null and _line() < tree.get_root().get_child_count():
 		var row := tree.get_root().get_child(_line())
 		row.select(0)
 		tree.scroll_to_item(row)
@@ -277,10 +279,12 @@ func _show_selected() -> void:
 		shown_description.text = texts.label(item.description) if item != null else ""
 
 
-## Asks what to do with the item under the cursor, and does it.
+## Asks what to do with the item under the cursor, and does it; on the
+## Cancel line, closes.
 func _act() -> void:
 	var id := selected()
 	if id.is_empty():
+		close()
 		return
 	var item := bag.item(id)
 	if mode == &"hold":
