@@ -261,6 +261,17 @@ said.
   `bag/selec_wide_shadow`, as the info is.
 - **Searching**: `bag/search_bar` at (3, 220), the letters at (32, 219),
   over the bottom bar.
+- **Asking** (an item's choices, where to register it, the sort's): the
+  question on the bottom line, `team/win_txt` at (0, 217), its text at
+  (5, 220) in color 9, over the first three key buttons; the choices in a
+  `team/select_button` frame (cut 11, 3, 100, 16; contents 12, 3) against
+  x 306, its rows' bottom at y 200, 16 a row and 6 more, as wide as the
+  widest choice and 36; each at +24, +1 + 16 i in color 0, the
+  windowskins' `cursor` at +8, +3 + 16 i; up and down go round; cancel
+  answers as the question says (the last choice, or nothing for where to
+  register). The engine's bag screen asks through `_choose()`, which a look
+  replaces; what follows (how many to toss, sorted) is said in the message
+  box, as the reference's.
 - **Sounds**: moving and turning `cursor`, closing `cancel` (the engine's
   screens' own).
 
@@ -278,10 +289,9 @@ said.
 
 ### Not yet (the bag)
 
-- The choices in Studio's button windows (`team/select_button`, against x
-  306) and the line in `team/win_txt` at the bottom, as the reference asks
-  in the bag and the party: an evolution of the dialogue first, for every
-  screen. Until then, the choices are asked in Studio's message box.
+- The reference's choices wait a quarter of a second before taking a key,
+  and a sixth after each move: ours take keys at once.
+- The party's choices in button windows: with Studio's party screen.
 - The mouse; the shop's price and the `berry` mode.
 
 ## Not yet

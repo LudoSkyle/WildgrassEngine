@@ -4,8 +4,10 @@
 ## a list of nine buttons sliding a line at a time, the cursor's line the
 ## third; an arrow; a scroll bar; the item's compact or wide info (the bag's
 ## `info`); the screen shaded but the line and the info while asking; the
-## search bar; the top overlay and the key buttons at the bottom. Its
-## pictures come from the look's `interface_folder` (`WgStudioLookConfig`).
+## search bar; the top overlay and the key buttons at the bottom. It asks
+## its questions as the reference: the question on the bottom line, the
+## choices in button windows against the right. Its pictures come from the
+## look's `interface_folder` (`WgStudioLookConfig`).
 class_name WgStudioBagScreen
 extends WgBagScreen
 
@@ -42,6 +44,17 @@ const SCROLL_LENGTH := 160
 ## Text stands this much above its box, as Studio writes it.
 const TEXT_RISE := 2
 const FRAME := 1.0 / 60.0
+## The choices' frame (`team/select_button`): its middle, and its contents'
+## margins, as the reference cuts it; its right edge and its rows' bottom.
+const CHOICE_BUILDER: Array[int] = [11, 3, 100, 16, 12, 3, 12, 3]
+const CHOICES_RIGHT := 306
+const CHOICES_BOTTOM := 200
+const CHOICE_LINE := 16
+## Added to the widest choice: the contents' margins, the cursor's room.
+const CHOICE_ROOM := 36
+
+## Emitted with the choice taken (or the cancel key's answer).
+signal chosen(picked: int)
 
 @export_group("Texts")
 ## The key buttons' words: the confirm key's in the `menu` mode and in the
@@ -75,6 +88,14 @@ var _wide_shadow: TextureRect
 var _search_bar: Control
 var _keys: Control
 var _colors: Image
+var _line_window: Control
+var _choices: Control
+var _cursor: TextureRect
+## While choosing: the choices, the one under the cursor, the cancel key's
+## answer.
+var _choice_count := 0
+var choice := -1
+var _cancel_answer := -1
 var _trainer: Object
 
 
@@ -111,6 +132,84 @@ func _process(delta: float) -> void:
 	if slide != 0.0:
 		slide = move_toward(slide, 0.0, LINE / float(SLIDE_FRAMES) * delta / FRAME)
 		_list.position.y = slide
+
+
+func _on_input(event: InputEvent) -> bool:
+	if choice < 0:
+		return super._on_input(event)
+	if dialogue.is_action(event, "up"):
+		_point(wrapi(choice - 1, 0, _choice_count))
+	elif dialogue.is_action(event, "down"):
+		_point(wrapi(choice + 1, 0, _choice_count))
+	elif dialogue.is_action(event, "confirm"):
+		chosen.emit(choice)
+	elif dialogue.is_action(event, "cancel"):
+		chosen.emit(_cancel_answer)
+	return true
+
+
+## As the reference asks in its bag: the question on the bottom line, over
+## the first three key buttons; the choices in button windows against the
+## right, the cursor's line marked.
+func _choose(text: String, choices: Array, values := {}, cancel := -1) -> int:
+	# A value may be a label itself (an item's name), as the message box reads it.
+	var shown := {}
+	for key: Variant in values:
+		shown[key] = texts.label(values[key]) if values[key] is String else values[key]
+	_show_line(texts.label(text, shown))
+	_open_choices(choices, shown)
+	_cancel_answer = cancel if cancel >= 0 else choices.size() - 1
+	var picked: int = await chosen
+	choice = -1
+	_choices.visible = false
+	_show_line("")
+	return picked
+
+
+## The bottom line: `said`, or hidden when empty; the key buttons it covers
+## hidden while it shows.
+func _show_line(said: String) -> void:
+	_line_window.visible = not said.is_empty()
+	var line := _line_window.get_node(^"Text") as Label
+	line.text = said
+	_Look.follow_shadow(line)
+	for at in 3:
+		var key := _keys.get_node_or_null(NodePath("Key%d" % at)) as CanvasItem
+		if key != null:
+			key.visible = said.is_empty()
+
+
+func _open_choices(choices: Array, values: Dictionary) -> void:
+	for child: Node in _choices.get_children():
+		if child != _cursor:
+			_choices.remove_child(child)
+			child.queue_free()
+	var font := _Look.font(look, "0")
+	var font_size := _Look.font_size(look, "0")
+	var widest := 0.0
+	var labels: Array[Label] = []
+	for at in choices.size():
+		var given: Variant = choices[at]
+		var shown := texts.label(str(given.get("text", "")) if given is Dictionary else str(given), values)
+		var label := _text(_choices, Vector2(24, 3 + CHOICE_LINE * at), 0, HORIZONTAL_ALIGNMENT_LEFT, 7 if given is Dictionary and given.get("disabled", false) else 0)
+		label.name = "Choice%d" % at
+		label.text = shown
+		_Look.follow_shadow(label)
+		labels.append(label)
+		if font != null:
+			widest = maxf(widest, font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	var size := Vector2(ceilf(widest) + CHOICE_ROOM, CHOICE_LINE * choices.size() + 6)
+	_choices.size = size
+	_choices.position = Vector2(CHOICES_RIGHT - size.x, CHOICES_BOTTOM - CHOICE_LINE * choices.size())
+	_choices.move_child(_cursor, -1)
+	_choice_count = choices.size()
+	_choices.visible = true
+	_point(0)
+
+
+func _point(at: int) -> void:
+	choice = at
+	_cursor.position = Vector2(8, 3 + CHOICE_LINE * at)
 
 
 func refresh() -> void:
@@ -264,6 +363,24 @@ func _build() -> void:
 	var letters := _text(_search_bar, Vector2(29, -1), 200, HORIZONTAL_ALIGNMENT_LEFT, 0)
 	letters.name = "Letters"
 	search = get_path_to(letters)
+	# The questions' bottom line and the choices' windows, above it all.
+	_line_window = _sprite(self, "team/win_txt", Vector2(0, 217))
+	_line_window.name = "Line"
+	_line_window.visible = false
+	_text(_line_window, Vector2(5, 3), 238, HORIZONTAL_ALIGNMENT_LEFT, 9).name = "Text"
+	_choices = Panel.new()
+	_choices.name = "Choices"
+	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_choices.visible = false
+	var frame := _picture("team/select_button")
+	if frame != null:
+		_choices.add_theme_stylebox_override(&"panel", _Look.skin_box(frame, CHOICE_BUILDER))
+	add_child(_choices)
+	_cursor = TextureRect.new()
+	_cursor.name = "Cursor"
+	_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cursor.texture = _Look.picture(look.skins_folder, "cursor")
+	_choices.add_child(_cursor)
 	# The engine's own nodes: none here.
 	list = ^"None"
 	icon = ^"None"
