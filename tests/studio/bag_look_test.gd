@@ -241,6 +241,10 @@ func test_the_search_bar_shows_while_searching() -> void:
 	screen._start_search()
 	assert_bool(_node(screen, "SearchBar").visible).is_true()
 	assert_str((_node(screen, "Pocket/Name") as Label).text).is_equal("Searching...")
+	# A letter typed: the buttons show what it finds.
+	screen._type("b")
+	var names := _buttons(screen).filter(func(button: Variant) -> bool: return button != null).map(func(button: Array) -> String: return button[1])
+	assert_bool(names.has("Bell")).is_true()
 	screen._end_search(&"")
 	assert_bool(_node(screen, "SearchBar").visible).is_false()
 

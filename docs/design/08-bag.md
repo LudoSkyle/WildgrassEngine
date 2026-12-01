@@ -243,6 +243,18 @@ Cancel.
   no item is selected and the details are empty. An item not consumed
   shows no count, and a long count widens its column. The screen follows
   the bag while open.
+- **Only the rows in view are drawn.** The reference fills nine buttons
+  with the lines around the cursor. The list (a `Tree`) holds `shown_rows`
+  rows (4, as many as fit the engine's scene in Godot's theme), filled with
+  the lines in view, the Cancel line the last, as the cursor moves, the view
+  moving as little as it can, each pocket shown from its top when its
+  cursor fits; a scroll bar over the list's right edge (`scroll_bar`) shows
+  where the view stands. `shown()` gives the items in view. The bag keeps
+  each pocket's items in its order and each item's name as searched (in the
+  language shown) until they change; a letter typed finds once. A full bag
+  (935 items, the sample's): a pocket turned in 1 ms instead of 1-7, a
+  letter typed in 2 ms instead of 15-19, the screen opened in 3 ms instead
+  of 8.
 - The choices are asked in the message box ("{item} is selected."); the icon
   and description, which it covers, are hidden meanwhile. Toss asks how many
   only when there are more than one; the number cancelled, nothing more is
@@ -415,7 +427,12 @@ written and closing with its dialogue, `[take]`, the tags keeping no service
 alive; what blocks (the cells covered, on its level, never from inside a
 walker), balls blocking or not, taken with their plural name, a full bag, gone
 on every load with a single gate, children of any name; the bag screen's
-pockets, counts and a long one, cursor and details, following the bag, the choices offered, tossing with and without a
+pockets, counts and a long one, cursor and details, following the bag,
+four rows filled as the view moves as little as it can, the same rows, the
+scroll bar, a pocket turned shown from its top, the view kept as the bag
+changes, the rows fitting beside the bar; a pocket's items following what is
+added, tossed, sorted, restored and reset; the names found again in another
+language, the choices offered, tossing with and without a
 number, cancelled, keys waiting for a use, letting go of the bag, the engine's
 services, no pocket; places left kept per mode through JSON, old saves and
 broken entries, opening where left, modes apart, a mode never opened, a
