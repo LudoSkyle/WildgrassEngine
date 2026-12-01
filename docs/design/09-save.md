@@ -112,6 +112,12 @@ map's own, from its corner, whichever map the player crossed into.
   filter hook `save_summary(summary, slot)`: the engine adds the play time,
   the map and its zone; a game adds the player's name, badges, its party.
   `Wildgrass.save.summary_now()` is the game played's.
+- A slot's summary is read once and kept with its file's time, read again
+  only once the file changes (written, erased, or its time moved): the
+  slots screen shows, asks about and acts on a card without reading it
+  again. The reference reads every file once an opening; the screen read
+  each twice, then again for each action. Ten games: the screen opened
+  again in 4-7 ms instead of 11.
 
 ## Loading
 
@@ -182,7 +188,8 @@ with no maximum, with one, a single game's file, writing past the maximum,
 the game's slot else the first empty one, a new game and its hook, parts kept
 and reset, the restore order and a coroutine awaited, a check refusing a
 load, upgrades, newer and broken files, damaged cards, summaries and what a
-game adds, what JSON cannot hold and a summary that cannot be written, a file
+game adds, a summary kept and given as a copy, read again once written in
+the same second or erased, what JSON cannot hold and a summary that cannot be written, a file
 that cannot be replaced, erasing, test files apart, a bad config; the play time kept; the map part with the traveller's
 level and facing, walkers put back and one gone, cells of a map not at the
 origin, walkers of other maps left out, a lost map refused or replaced, no

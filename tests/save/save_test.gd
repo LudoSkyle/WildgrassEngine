@@ -208,6 +208,29 @@ func test_a_summary_shows_the_play_time_and_what_the_game_adds() -> void:
 	assert_that(_world.save.summary(2)).is_equal({})
 
 
+func test_a_summary_is_read_once_until_its_file_is_written_or_erased() -> void:
+	var said := ["Ludo"]
+	_world.hooks.add(&"save_summary", &"test", func(summary: Dictionary, _slot: int) -> Dictionary:
+		summary["name"] = said[0]
+		return summary)
+	_world.save.write(1)
+	var first := _world.save.summary(1)
+	assert_str(first["name"]).is_equal("Ludo")
+	assert_bool((_world.save.get(&"_summaries") as Dictionary).has(1)).is_true()
+	# Given as a copy, read or kept: changing it changes nothing kept.
+	first["name"] = "changed"
+	var kept := _world.save.summary(1)
+	kept["name"] = "changed"
+	assert_str(_world.save.summary(1)["name"]).is_equal("Ludo")
+	# Written again in the same second: read again.
+	said[0] = "Alex"
+	_world.save.write(1)
+	assert_str(_world.save.summary(1)["name"]).is_equal("Alex")
+	_world.save.erase(1)
+	assert_that(_world.save.summary(1)).is_equal({})
+	assert_bool((_world.save.get(&"_summaries") as Dictionary).has(1)).is_false()
+
+
 func test_what_json_cannot_hold_refuses_the_write_and_leaves_the_old_file() -> void:
 	_world.save.write(1)
 	var before := FileAccess.get_file_as_string(_world.save.path_of(1))
