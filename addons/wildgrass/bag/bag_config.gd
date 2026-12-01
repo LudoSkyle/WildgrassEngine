@@ -19,6 +19,9 @@ const POCKETS: Array[Dictionary] = [
 @export var max_money := 999999
 ## Seconds an item revealed stays once its message is written.
 @export var reveal_seconds := 1.0
+## The bag screen opens where it was left in its mode, the pocket and the
+## line; false: on the first pocket, at the top.
+@export var remember_place := true
 
 
 func _validate() -> PackedStringArray:

@@ -27,6 +27,8 @@ var _counts: Dictionary[StringName, int] = {}
 ## Every item held, in the order received.
 var _order: Array[StringName] = []
 var _money := 0
+## Where the bag screen was left in each mode: mode -> `{pocket, line}`.
+var _places: Dictionary[StringName, Dictionary] = {}
 var _dialogue: _Dialogue
 var _screens: _ScreenRegistry
 var _reveal: WgScreen
@@ -176,29 +178,49 @@ func spend(amount: int) -> bool:
 	return true
 
 
+## Where the bag screen was left in `mode`: `{pocket, line}`, the pocket
+## shown and the cursor's line in it; empty if never left in that mode.
+func place(mode: StringName) -> Dictionary:
+	return _places.get(mode, {}).duplicate()
+
+
+## Keeps where the bag screen is left in `mode`, saved with the game.
+func set_place(mode: StringName, pocket: StringName, line: int) -> void:
+	_places[mode] = {"pocket": pocket, "line": maxi(line, 0)}
+
+
 ## Everything, as a dictionary JSON can hold.
 func state() -> Dictionary:
 	var held := []
 	for id in _order:
 		held.append([str(id), _counts[id]])
-	return {"items": held, "money": _money}
+	var places := {}
+	for mode in _places:
+		places[str(mode)] = {"pocket": str(_places[mode]["pocket"]), "line": _places[mode]["line"]}
+	return {"items": held, "money": _money, "places": places}
 
 
 func restore(saved: Dictionary) -> void:
-	_counts.clear()
-	_order.clear()
+	reset()
 	for entry: Variant in saved.get("items", []):
 		if entry is Array and entry.size() == 2:
 			var id := StringName(str(entry[0]))
 			_order.append(id)
 			_counts[id] = int(entry[1])
 	_money = int(saved.get("money", 0))
+	var places: Variant = saved.get("places", {})
+	if places is Dictionary:
+		for mode: Variant in places:
+			var kept: Variant = places[mode]
+			if kept is Dictionary and kept.has("pocket"):
+				set_place(StringName(str(mode)), StringName(str(kept["pocket"])), int(kept.get("line", 0)))
 
 
 func reset() -> void:
 	_counts.clear()
 	_order.clear()
 	_money = 0
+	_places.clear()
 
 
 func _give_tag(value: String) -> void:

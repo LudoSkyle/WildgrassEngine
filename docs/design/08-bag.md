@@ -59,7 +59,8 @@ than one, if it has one.
 		{ "id": "key_items", "name": "wg.pocket.key_items", "reveal": true }
 	],
 	"max_count": 99,
-	"max_money": 999999
+	"max_money": 999999,
+	"remember_place": true
 }
 ```
 
@@ -70,6 +71,12 @@ than one, if it has one.
 - `consumed` (and `stacks`) decide counts, `consumed` tossing; `reveal` is the pocket's: giving one
   of its items shows it on the `item_reveal` screen.
 - `max_count` 0: no limit.
+- `remember_place`: the bag screen opens where it was left (see below);
+  false, on the first pocket, at the top.
+
+  | Setting | Default | Studio | Mirage |
+  |---|---|---|---|
+  | `remember_place` | true | true | false: Mirage's bag always opens on its first pocket, at the top |
 
 ## The bag and money
 
@@ -84,6 +91,7 @@ Wildgrass.bag.add_money(500)
 Wildgrass.bag.spend(200)              # false if not enough
 Wildgrass.bag.can_use(&"potion")      # held, usable, with a use
 await Wildgrass.bag.use(&"potion")    # false if not used
+Wildgrass.bag.place(&"menu")          # {"pocket": &"balls", "line": 2}, or {}
 ```
 
 - `add()` refuses what would go past `max_count`, or past 1 for an item not
@@ -93,6 +101,11 @@ await Wildgrass.bag.use(&"potion")    # false if not used
   earnings are given here; quests gain a check per kind of earning, and
   `claim()` gives nothing, and stays to claim, while one would not fit.
 - Condition terms: `has:potion`, `has:potion*3`, `money:500` (at least).
+- `place(mode)`, `set_place(mode, pocket, line)`: where the bag screen was
+  left in a mode (`menu`, `hold`, a game's), the pocket shown and the
+  cursor's line in it, a line below 0 kept as 0; `{}` for a mode never
+  left. Saved with the game; a game saved before places were kept loads
+  with none, as does an entry that names no pocket.
 - `state()`, `restore()`, `reset()`.
 
 ## In dialogue
@@ -158,9 +171,18 @@ Toss (a consumed item only; how many, then Yes / No), Cancel.
   and description, which it covers, are hidden meanwhile. Toss asks how many
   only when there are more than one; the number cancelled, nothing more is
   asked. Keys wait while an item is in use; cancel closes the bag.
+- **It opens where it was left in its mode**: the pocket, and the line in
+  it, kept by the bag (`place()`) as it closes. A pocket asked by `open()`
+  wins, with the line kept only if it is that pocket. A mode never opened,
+  or a pocket kept that is not shown (a `hold` list without it), starts on
+  the first pocket, at the top; a line past the end falls on the last. The
+  reference keeps the same per mode, but a mode never opened takes another
+  mode's place, or the second pocket on a new game: each mode here starts
+  on its own first pocket. `remember_place` false: the first pocket, at the
+  top, nothing kept.
 - Its texts (`selected_text`, the choices, `toss_count_text`,
   `toss_confirm_text`) are the scene's. Arguments of `open()`: `pocket`, the
-  pocket shown first (the first); `bag`, `dialogue`, `texts` (the engine's).
+  pocket shown first; `bag`, `dialogue`, `texts` (the engine's).
 
 - `Wildgrass.dialogue.ask_number(text, {min, max, default})` (feature 4's
   promise): up and down by one, left and right by ten, wrapping; returns the
@@ -177,6 +199,10 @@ Toss (a consumed item only; how many, then Yes / No), Cancel.
 - Shops (buying, selling at half price): with the towns that have them.
 - Registering an item to a key, favourites, sorting by name: with the options
   (feature 10).
+- How a screen shows its details (Studio's compact or wide information),
+  kept for every mode: with Studio's bag (feature 27).
+- A cursor back at the top when a pocket turns (Mirage's bag): with
+  Mirage's bag screen.
 - A TM's name with its move's: with moves, as data.
 - Studio's Pokémon settings: with the party; its
   `maxBagItemCount` is the bag's `max_count` (the Studio layer).
@@ -199,4 +225,7 @@ walker), balls blocking or not, taken with their plural name, a full bag, gone
 on every load with a single gate, children of any name; the bag screen's
 pockets, counts and a long one, cursor and details, following the bag, the choices offered, tossing with and without a
 number, cancelled, keys waiting for a use, letting go of the bag, the engine's
-services, no pocket. Studio items: feature 10 bis.
+services, no pocket; places left kept per mode through JSON, old saves and
+broken entries, opening where left, modes apart, a mode never opened, a
+pocket asked, a pocket kept not shown, a line past the end, places not
+remembered, a screen closed before showing a pocket. Studio items: feature 10 bis.

@@ -4,7 +4,8 @@
 ## theme; a game points `wildgrass/screens/bag` to its own.
 ##
 ## `Wildgrass.screens.open(&"bag")`; arguments: `pocket`, the id of the pocket
-## shown first (the first one); `mode`: `menu` (the default), or `hold`, to
+## shown first (where the screen was left in its mode, else the first one, see
+## `WgBagConfig.remember_place`); `mode`: `menu` (the default), or `hold`, to
 ## choose an item a Pokémon can hold (feature 25): confirm on one closes with
 ## its id as `result`, another is refused with the `buzzer` sound, cancel
 ## closes with none; `pockets`, the ids of the pockets shown, in order (all
@@ -86,8 +87,12 @@ func _on_open(args: Dictionary) -> void:
 		bag.log.warn(&"bag", "the bag has no pocket to show")
 		close()
 		return
-	var first := StringName(args.get("pocket", ""))
+	# The pocket asked, else where this mode was left, else the first.
+	var left := bag.place(mode) if bag.config().remember_place else {}
+	var first := StringName(args.get("pocket", left.get("pocket", "")))
 	pocket = first if first in pockets else pockets[0]
+	if StringName(left.get("pocket", "")) == pocket:
+		_cursors[pocket] = int(left["line"])
 	var tree := get_node_or_null(list) as Tree
 	if tree != null and tree.columns > 1:
 		tree.set_column_expand(1, false)
@@ -96,8 +101,13 @@ func _on_open(args: Dictionary) -> void:
 
 
 func _on_close() -> void:
-	if bag != null and bag.changed.is_connected(_on_bag_changed):
+	if bag == null:
+		return
+	if bag.changed.is_connected(_on_bag_changed):
 		bag.changed.disconnect(_on_bag_changed)
+	# Closed before showing a pocket: nothing to keep.
+	if not pocket.is_empty() and bag.config().remember_place:
+		bag.set_place(mode, pocket, _cursors.get(pocket, 0))
 
 
 ## Left and right turn a pocket at a time, held or not.
