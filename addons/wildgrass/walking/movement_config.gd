@@ -7,7 +7,7 @@ const DEFAULT_LENGTHS: Dictionary[String, float] = {
 }
 const DEFAULT_ACTIONS: Dictionary[String, String] = {
 	"up": "ui_up", "down": "ui_down", "left": "ui_left", "right": "ui_right", "run": "run",
-	"interact": "ui_accept", "menu": "ui_cancel",
+	"interact": "ui_accept", "menu": "ui_cancel", "shortcuts": "ui_focus_prev",
 }
 
 ## Walking pace, in cells per second.
@@ -32,8 +32,9 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 @export var patience := 2.0
 ## Cells a path search visits at most.
 @export var path_cells := 400
-## Input map action of each direction, of running and of interacting. Unset
-## keys keep theirs.
+## Input map action of each direction, of running, of interacting, of the
+## pause menu and of the registered items' shortcuts (Studio's Y). Unset
+## keys keep theirs; an empty one is no key.
 @export var actions: Dictionary[String, String] = DEFAULT_ACTIONS.duplicate()
 
 

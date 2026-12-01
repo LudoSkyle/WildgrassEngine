@@ -166,6 +166,16 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.bag.by_number` | By Number | `100022:84` |
 | `wg.bag.sorted_by_name` | Sorted items by name! | `100022:69` |
 | `wg.bag.sorted_by_number` | Sorted items by number! | `100022:86` |
+| `wg.bag.register` | Register | `100022:2` |
+| `wg.bag.unregister` | Deselect | `100022:14` |
+| `wg.bag.register_where` | Register {item} where? | — |
+| `wg.bag.on_up` | ↑ | — |
+| `wg.bag.on_left` | ← | — |
+| `wg.bag.on_down` | ↓ | — |
+| `wg.bag.on_right` | → | — |
+| `wg.bag.favourite` | Favourite | `9000:151` |
+| `wg.bag.favourites_first` | Favourites first | `9000:151` |
+| `wg.bag.no_item` | None | `100012:0` |
 
 ## Pockets
 
@@ -177,6 +187,7 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.pocket.tms` | TMs | `100015:5` |
 | `wg.pocket.berries` | Berries | `100015:3` |
 | `wg.pocket.key_items` | Key Items | `100015:8` |
+| `wg.pocket.favourites` | Favourites | `9000:151` |
 
 ## Items on the map
 

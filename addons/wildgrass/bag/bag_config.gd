@@ -2,7 +2,8 @@
 class_name WgBagConfig
 extends WgConfig
 
-## The engine's pockets; `reveal`: giving one of its items shows it.
+## The engine's pockets; `reveal`: giving one of its items shows it;
+## `registered`: the pocket lists the items registered, the Favourites.
 const POCKETS: Array[Dictionary] = [
 	{"id": "items", "name": "wg.pocket.items"},
 	{"id": "medicine", "name": "wg.pocket.medicine"},
@@ -10,11 +11,13 @@ const POCKETS: Array[Dictionary] = [
 	{"id": "tms", "name": "wg.pocket.tms"},
 	{"id": "berries", "name": "wg.pocket.berries"},
 	{"id": "key_items", "name": "wg.pocket.key_items", "reveal": true},
+	{"id": "favourites", "name": "wg.pocket.favourites", "registered": true},
 ]
 ## The bag screen's own keys: `sort`, Studio's Y.
 const DEFAULT_ACTIONS: Dictionary[String, String] = {"sort": "ui_focus_prev"}
 
-## Each `{"id", "name", "reveal"}`, in the order shown; `name` is a label.
+## Each `{"id", "name", "reveal", "registered"}`, in the order shown;
+## `name` is a label.
 @export var pockets: Array[Dictionary] = POCKETS.duplicate(true)
 ## The most of one item the bag holds; 0: no limit.
 @export var max_count := 99
@@ -24,6 +27,9 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {"sort": "ui_focus_prev"}
 ## The bag screen opens where it was left in its mode, the pocket and the
 ## line; false: on the first pocket, at the top.
 @export var remember_place := true
+## The bag screen offers to register items, the Favourites pocket and the
+## sort favourites first; false: none of them.
+@export var register := true
 ## Input map action of each of the bag screen's own keys; empty: the key
 ## does nothing. Unset keys keep theirs.
 @export var actions: Dictionary[String, String] = DEFAULT_ACTIONS.duplicate()

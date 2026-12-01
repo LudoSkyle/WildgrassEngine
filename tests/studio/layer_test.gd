@@ -142,13 +142,15 @@ func test_the_naming_screen_s_words_are_studio_s_its_name_in_the_engine_s_way() 
 
 func test_studio_s_pockets_come_in_studio_s_order_with_its_names() -> void:
 	_world.sandbox.write("Data/Text/Dialogs/100015.csv", "en,fr\nMedicine,Soins\nPoké Balls,Poké Balls\nBattle Items,Objets de combat\nBerries,Baies\nOther Items,Objets\nTMs,CT\nTreasures,Trésors\nIngredients,Ingrédients\nKey Items,Objets rares\n")
+	_world.sandbox.write("Data/Text/Dialogs/9000.csv", "en,fr\n" + "x,x\n".repeat(151) + "Favorites,Favoris\n")
 	_studio = StudioProject.install(_world)
 	_world.texts.language = "fr"
 	var names: Array[String] = []
 	for pocket: Dictionary in _world.items.bag_config().pockets:
 		names.append(_world.texts.label(pocket["name"]))
-	assert_array(names).is_equal(["Objets", "Poké Balls", "Soins", "CT", "Objets rares", "Baies"])
+	assert_array(names).is_equal(["Objets", "Poké Balls", "Soins", "CT", "Objets rares", "Baies", "Favoris"])
 	assert_bool(_world.items.bag_config().pocket(&"key_items")["reveal"]).is_true()
+	assert_bool(_world.items.bag_config().pocket(&"favourites")["registered"]).is_true()
 
 
 func test_the_engine_s_labels_say_studio_s_words_until_uninstalled() -> void:

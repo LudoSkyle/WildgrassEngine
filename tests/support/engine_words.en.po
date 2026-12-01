@@ -183,6 +183,36 @@ msgstr "Sorted items by name!"
 msgid "wg.bag.sorted_by_number"
 msgstr "Sorted items by number!"
 
+msgid "wg.bag.register"
+msgstr "Register"
+
+msgid "wg.bag.unregister"
+msgstr "Deselect"
+
+msgid "wg.bag.register_where"
+msgstr "Register {item} where?"
+
+msgid "wg.bag.on_up"
+msgstr "↑"
+
+msgid "wg.bag.on_left"
+msgstr "←"
+
+msgid "wg.bag.on_down"
+msgstr "↓"
+
+msgid "wg.bag.on_right"
+msgstr "→"
+
+msgid "wg.bag.favourite"
+msgstr "Favourite"
+
+msgid "wg.bag.favourites_first"
+msgstr "Favourites first"
+
+msgid "wg.bag.no_item"
+msgstr "None"
+
 msgid "wg.pocket.items"
 msgstr "Items"
 
@@ -200,6 +230,9 @@ msgstr "Berries"
 
 msgid "wg.pocket.key_items"
 msgstr "Key Items"
+
+msgid "wg.pocket.favourites"
+msgstr "Favourites"
 
 msgid "wg.item.found"
 msgstr "Found {item}!"

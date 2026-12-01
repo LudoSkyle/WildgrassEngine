@@ -211,12 +211,13 @@ down, for a frame each time the player started or stopped running.
 {
 	"walk_pace": 4, "run_pace": 8, "jump_pace": 5, "jump_height": 8,
 	"hold_seconds": 0.12,
-	"actions": { "up": "ui_up", "down": "ui_down", "left": "ui_left", "right": "ui_right", "run": "run", "interact": "ui_accept", "menu": "ui_cancel" }
+	"actions": { "up": "ui_up", "down": "ui_down", "left": "ui_left", "right": "ui_right", "run": "run", "interact": "ui_accept", "menu": "ui_cancel", "shortcuts": "ui_focus_prev" }
 }
 ```
 
 Paces are cells per second. A pace or a length not positive is logged and
-reset; an action missing from the input map is logged once.
+reset; an action missing from the input map is logged once, an empty one
+is no key. `shortcuts` opens the registered items' screen (feature 8).
 
 ## Tests
 

@@ -1,8 +1,10 @@
 ## The bag: its pockets, the items of one with their counts, the icon and
 ## description of the item under the cursor. On an item, the message box asks
-## what to do: Use, Toss, Cancel. The sort key (the bag config's `sort`
-## action) asks how to sort the pocket. The engine's scene uses Godot's default
-## theme; a game points `wildgrass/screens/bag` to its own.
+## what to do: Use, Register or Unregister, Toss, Cancel. The sort key (the
+## bag config's `sort` action) asks how to sort the pocket. A `registered`
+## pocket, the Favourites, lists the items registered, in the `menu` mode with
+## the bag config's `register`. The engine's scene uses Godot's default theme;
+## a game points `wildgrass/screens/bag` to its own.
 ##
 ## `Wildgrass.screens.open(&"bag")`; arguments: `pocket`, the id of the pocket
 ## shown first (where the screen was left in its mode, else the first one, see
@@ -38,6 +40,8 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 @export_multiline var selected_text := "wg.bag.selected"
 @export var use_choice := "wg.bag.use"
 @export var toss_choice := "wg.bag.toss"
+@export var register_choice := "wg.bag.register"
+@export var unregister_choice := "wg.bag.unregister"
 @export var cancel_choice := "wg.cancel"
 ## `{item}` is its plural name.
 @export_multiline var toss_count_text := "wg.bag.toss_count"
@@ -50,6 +54,14 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 ## Said once sorted.
 @export_multiline var sorted_by_name_text := "wg.bag.sorted_by_name"
 @export_multiline var sorted_by_number_text := "wg.bag.sorted_by_number"
+@export var favourites_first_choice := "wg.bag.favourites_first"
+## Asked with the keys and Favourite; `{item}` is its name.
+@export_multiline var register_text := "wg.bag.register_where"
+@export var up_choice := "wg.bag.on_up"
+@export var left_choice := "wg.bag.on_left"
+@export var down_choice := "wg.bag.on_down"
+@export var right_choice := "wg.bag.on_right"
+@export var favourite_choice := "wg.bag.favourite"
 
 var bag: _Bag
 var dialogue: _Dialogue
@@ -81,8 +93,10 @@ func _on_open(args: Dictionary) -> void:
 		return
 	audio = _service(args, &"audio")
 	mode = StringName(args.get("mode", &"menu"))
+	var registering := bag.config().register and mode == &"menu"
 	for entry: Dictionary in bag.config().pockets:
-		pockets.append(StringName(str(entry["id"])))
+		if registering or not entry.get("registered", false):
+			pockets.append(StringName(str(entry["id"])))
 	var wanted: Array = args.get("pockets", [])
 	if not wanted.is_empty():
 		var kept: Array[StringName] = []
@@ -107,6 +121,7 @@ func _on_open(args: Dictionary) -> void:
 		tree.set_column_expand(1, false)
 	bag.changed.connect(_on_bag_changed)
 	bag.sorted.connect(_on_bag_sorted)
+	bag.registered_changed.connect(refresh)
 	refresh()
 
 
@@ -116,6 +131,7 @@ func _on_close() -> void:
 	if bag.changed.is_connected(_on_bag_changed):
 		bag.changed.disconnect(_on_bag_changed)
 		bag.sorted.disconnect(_on_bag_sorted)
+		bag.registered_changed.disconnect(refresh)
 	# Closed before showing a pocket: nothing to keep.
 	if not pocket.is_empty() and bag.config().remember_place:
 		bag.set_place(mode, pocket, _cursors.get(pocket, 0))
@@ -227,6 +243,12 @@ func _act() -> void:
 	if bag.can_use(id):
 		choices.append(use_choice)
 		answers.append(&"use")
+	if bag.is_registered(id):
+		choices.append(unregister_choice)
+		answers.append(&"unregister")
+	elif bag.config().register and item.usable:
+		choices.append(register_choice)
+		answers.append(&"register")
 	if item.consumed:
 		choices.append(toss_choice)
 		answers.append(&"toss")
@@ -238,25 +260,46 @@ func _act() -> void:
 	match answers[picked] if picked >= 0 else &"cancel":
 		&"use":
 			await bag.use(id)
+		&"register":
+			await _register(id, item)
+		&"unregister":
+			bag.unregister(id)
 		&"toss":
 			await _toss(id, item)
 	_show_details(true)
 	_busy = false
 
 
-## Asks how to sort the pocket shown, sorts it and says so; refused with
-## the `buzzer` sound when there is nothing to sort.
+## Asks where to register the item: a key, or a favourite; the cancel
+## key registers nothing.
+func _register(id: StringName, item: WgItem) -> void:
+	var keys: Array[StringName] = [&"up", &"left", &"down", &"right", &""]
+	var picked := await dialogue.ask(register_text, [up_choice, left_choice, down_choice, right_choice, favourite_choice], {"values": {"item": item.name}, "cancel": keys.size()})
+	if picked >= 0 and picked < keys.size():
+		bag.register(id, keys[picked])
+
+
+## Asks how to sort the pocket shown, sorts it and says so (favourites
+## first says nothing); refused with the `buzzer` sound when there is
+## nothing to sort.
 func _sort() -> void:
 	if _shown.size() < 2:
 		if audio != null:
 			audio.call(&"play", &"buzzer")
 		return
+	var choices: Array = [by_name_choice, by_number_choice]
+	var ways: Array[StringName] = [&"name", &"number"]
+	if bag.config().register and not bag.config().pocket(pocket).get("registered", false):
+		choices.append(favourites_first_choice)
+		ways.append(&"favourites")
+	choices.append(cancel_choice)
 	# The message box, above, takes the keys meanwhile.
 	_show_details(false)
-	var picked := await dialogue.ask(sort_text, [by_name_choice, by_number_choice, cancel_choice])
-	if picked == 0 or picked == 1:
-		bag.sort(pocket, &"name" if picked == 0 else &"number")
-		await dialogue.say(sorted_by_name_text if picked == 0 else sorted_by_number_text)
+	var picked := await dialogue.ask(sort_text, choices)
+	if picked >= 0 and picked < ways.size():
+		bag.sort(pocket, ways[picked])
+		if ways[picked] != &"favourites":
+			await dialogue.say(sorted_by_name_text if ways[picked] == &"name" else sorted_by_number_text)
 	_show_details(true)
 
 
