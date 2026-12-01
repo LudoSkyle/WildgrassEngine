@@ -82,13 +82,50 @@ func test_studio_s_configs_give_the_fonts_the_box_s_lines_the_builders_and_the_f
 
 func test_a_text_s_shadow_is_drawn_right_down_and_both_as_studio_s_never_grown() -> void:
 	var look := _look()
+	# Under Studio's theme, whose shadow the copies must not draw again.
+	var holder := Control.new()
+	holder.theme = Look.text_theme(look)
+	add_child(holder)
 	var label := Look.shadowed_label("Bag", look)
+	holder.add_child(label)
 	assert_int(label.get_theme_constant(&"shadow_outline_size")).is_equal(0)
 	var copies: Array = []
 	for copy: Label in label.get_children():
-		copies.append([copy.text, copy.position, copy.show_behind_parent, copy.get_theme_color(&"font_color"), copy.get_theme_color(&"font_shadow_color").a])
+		copies.append([copy.text, copy.position, copy.show_behind_parent, (copy.material as ShaderMaterial).get_shader_parameter(&"shadow"), copy.get_theme_color(&"font_shadow_color").a])
 	assert_array(copies).is_equal([["Bag", Vector2(1, 0), true, look.shadow_color, 0.0], ["Bag", Vector2(0, 1), true, look.shadow_color, 0.0]])
-	label.free()
+	# Sized as the text, whatever its size later.
+	label.size = Vector2(60, 40)
+	assert_that((label.get_child(0) as Control).get_rect()).is_equal(Rect2(1, 0, 60, 40))
+	label.text = "Sac"
+	Look.follow_shadow(label)
+	assert_str((label.get_child(1) as Label).text).is_equal("Sac")
+	holder.free()
+	# Godot's own shadow never grown, in the theme too.
+	var theme := Look.text_theme(look)
+	for type: StringName in [&"Label", &"RichTextLabel"]:
+		assert_bool(theme.has_constant(&"shadow_outline_size", type)).is_true()
+		assert_int(theme.get_constant(&"shadow_outline_size", type)).is_equal(0)
+
+
+func test_a_rich_text_s_shadow_follows_its_words_its_letters_shown_and_its_scroll() -> void:
+	var rich := RichTextLabel.new()
+	rich.bbcode_enabled = true
+	rich.size = Vector2(80, 16)
+	rich.text = "[color=red]One[/color] two three four five six"
+	add_child(rich)
+	Look.add_shadow(rich, _look())
+	rich.text = "Hello there, again and again and again."
+	rich.visible_characters = 5
+	rich.get_v_scroll_bar().max_value = 100
+	rich.get_v_scroll_bar().page = 16
+	rich.get_v_scroll_bar().value = 16
+	Look.follow_shadow(rich)
+	var copy := rich.get_node("Shadow01") as RichTextLabel
+	copy.get_v_scroll_bar().max_value = 100
+	copy.get_v_scroll_bar().page = 16
+	Look.follow_shadow(rich)
+	assert_array([copy.text, copy.visible_characters, copy.get_v_scroll_bar().value, copy.bbcode_enabled]).is_equal([rich.text, 5, 16.0, true])
+	rich.free()
 
 
 func test_the_arrow_shows_its_four_drawings_each_16_frames_and_the_cursor_pulses() -> void:
@@ -134,6 +171,10 @@ func test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_the
 	assert_that(cursor.position).is_equal(Vector2(rect.position.x + 12, first.get_global_rect().position.y + (first.size.y - 16) / 2.0))
 	# Each choice written by a Label of its own, its shadow drawn.
 	assert_str((first.get_child(0) as Label).text).is_equal("One")
+	assert_object(first.get_child(0).get_node_or_null("Shadow10")).is_not_null()
+	# Studio's shadow on the message and the name too.
+	assert_object(box.get_node("Frame/Margin/Text").get_node_or_null("Shadow01")).is_not_null()
+	assert_object(box.get_node("Speaker/Name").get_node_or_null("Shadow10")).is_not_null()
 
 
 func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_dialogue_s_frames() -> void:

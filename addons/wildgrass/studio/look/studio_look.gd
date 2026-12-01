@@ -2,6 +2,11 @@
 ## Studio draws them, and its windowskins, cut in nine by a builder.
 extends RefCounted
 
+const _ShadowShader := preload("res://addons/wildgrass/studio/look/studio_shadow.gdshader")
+## Where the copies of a text stand for Studio's shadow, beside Godot's own
+## (1, 1).
+const SHADOW_COPIES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]
+
 
 ## The builder of `skin`: `message_box` for a skin named `m_…`, else
 ## `generic`; `[x, y, width, height, left, top, right, bottom]`.
@@ -81,31 +86,63 @@ static func picture(folder: String, picture_name: String) -> Texture2D:
 
 
 ## A label written as Studio writes a text: its shadow one pixel right, one
-## down and one both (Godot's own shadow takes the diagonal; two copies in
-## the shadow's color, behind it, the others). Its theme is `text_theme`'s.
+## down and one both. Its theme is `text_theme`'s.
 static func shadowed_label(text: String, look: WgStudioLookConfig) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Godot grows a shadow by a pixel all round unless told not to.
-	label.add_theme_constant_override(&"shadow_outline_size", 0)
-	for offset: Vector2 in [Vector2(1, 0), Vector2(0, 1)]:
-		var copy := Label.new()
-		copy.name = "Shadow%d%d" % [offset.x, offset.y]
-		copy.text = text
-		copy.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		copy.position = offset
-		copy.show_behind_parent = true
-		copy.add_theme_color_override(&"font_color", look.shadow_color)
-		copy.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
-		label.add_child(copy)
+	add_shadow(label, look)
 	return label
 
 
-## Studio's text: font 0 in color 0 and its shadow, one pixel right and
-## down, for labels and rich texts.
+## Gives a label or a rich text Studio's shadow: Godot's own takes the
+## diagonal, never grown; two copies behind it, in the shadow's color, the
+## right and the bottom. `follow_shadow()` keeps them on its text.
+static func add_shadow(text: Control, look: WgStudioLookConfig) -> void:
+	# Godot grows a shadow by a pixel all round unless told not to.
+	text.add_theme_constant_override(&"shadow_outline_size", 0)
+	var colored := ShaderMaterial.new()
+	colored.shader = _ShadowShader
+	colored.set_shader_parameter(&"shadow", look.shadow_color)
+	for offset: Vector2i in SHADOW_COPIES:
+		var copy := text.duplicate(0) as Control
+		copy.name = "Shadow%d%d" % [offset.x, offset.y]
+		copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# The text's whole rect, a pixel aside, whatever its size later.
+		copy.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		copy.offset_left += offset.x
+		copy.offset_right += offset.x
+		copy.offset_top += offset.y
+		copy.offset_bottom += offset.y
+		copy.show_behind_parent = true
+		copy.material = colored
+		copy.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
+		text.add_child(copy)
+	follow_shadow(text)
+
+
+## The copies of `text`'s shadow on its text now: the same words, letters
+## shown and scroll.
+static func follow_shadow(text: Control) -> void:
+	for offset: Vector2i in SHADOW_COPIES:
+		var copy := text.get_node_or_null(NodePath("Shadow%d%d" % [offset.x, offset.y])) as Control
+		if copy == null:
+			continue
+		if text is Label:
+			(copy as Label).text = (text as Label).text
+			(copy as Label).visible_characters = (text as Label).visible_characters
+		elif text is RichTextLabel:
+			var rich := text as RichTextLabel
+			var rich_copy := copy as RichTextLabel
+			if rich_copy.text != rich.text:
+				rich_copy.text = rich.text
+			rich_copy.visible_characters = rich.visible_characters
+			rich_copy.get_v_scroll_bar().value = rich.get_v_scroll_bar().value
+
+
+## Studio's text: font 0 in color 0 and its shadow's color, Godot's shadow
+## one pixel right and down, never grown, for labels and rich texts.
 static func text_theme(look: WgStudioLookConfig) -> Theme:
 	var theme := Theme.new()
 	var text_font := font(look, "0")
@@ -118,6 +155,7 @@ static func text_theme(look: WgStudioLookConfig) -> Theme:
 		theme.set_color(&"font_shadow_color", type, look.shadow_color)
 		theme.set_constant(&"shadow_offset_x", type, 1)
 		theme.set_constant(&"shadow_offset_y", type, 1)
+		theme.set_constant(&"shadow_outline_size", type, 0)
 		theme.set_constant(&"line_separation" if type == &"RichTextLabel" else &"line_spacing", type, separation)
 	return theme
 

@@ -25,7 +25,12 @@ fonts by id: a file of `Fonts/`, a size, a line height. Id 0 (PokemonDS,
 - A text's color is a color of Studio's palette (`graphics/windowskins/
   _colors.png`: row 1 the fill, row 2 the shadow; the dialogue config's
   `colors` already hold the fills); the message's is 0 (`#101821`), its
-  shadow `#D0D0C8`, one pixel right and down.
+  shadow `#D0D0C8`: the text drawn again one pixel right, one down and one
+  both (measured on a picture of Studio's menu). Godot draws one shadow,
+  the diagonal, and grows it by a pixel unless told not to; the Studio
+  layer's texts keep it ungrown and put two copies behind, in the shadow's
+  color whatever the text's own (`add_shadow()`): the message, the
+  speaker's name, the choices, the menu's buttons.
 
 ### Windowskins
 
