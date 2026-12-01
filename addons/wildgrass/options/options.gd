@@ -89,9 +89,10 @@ func value(id: StringName) -> Variant:
 	return _values.get(id)
 
 
-## Sets an option, applies it and keeps it. False, logged, for an unknown
-## option or a value not among its values.
-func set_value(id: StringName, new_value: Variant) -> bool:
+## Sets an option, applies it and keeps it; with `keep` false, kept by a
+## later `write()` (the options screen writes once, as it closes). False,
+## logged, for an unknown option or a value not among its values.
+func set_value(id: StringName, new_value: Variant, keep := true) -> bool:
 	if not _options.has(id):
 		log.error(&"options", "no option '%s'" % id)
 		return false
@@ -102,7 +103,8 @@ func set_value(id: StringName, new_value: Variant) -> bool:
 		return false
 	_values[id] = values[at]
 	_apply(id)
-	write()
+	if keep:
+		write()
 	changed.emit(id, _values[id])
 	return true
 

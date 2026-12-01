@@ -100,6 +100,7 @@ a column of entries against the top right corner.
 ```gdscript
 Wildgrass.options.value(&"message_speed")       # 2
 Wildgrass.options.set_value(&"volume", 80)      # applied and kept at once
+Wildgrass.options.set_value(&"volume", 75, false) # applied, kept by the next write()
 Wildgrass.options.add_option(&"auto_run", {"values": [false, true], "default": false, "apply": _set_auto_run})
 ```
 
@@ -155,8 +156,11 @@ theme: a row per option shown, its name and its value, and the description
 of the option under the cursor below.
 
 - Up and down move, stopping at the ends; left and right change the value,
-  wrapping round, a slider stopping at its ends. Each change applies and is
-  kept at once; there is no undo. Cancel closes it.
+  wrapping round, a slider stopping at its ends. Each change applies at
+  once, its row's value written again; the options are kept once, as the
+  screen closes. The reference updates one button and writes nothing; the
+  screen wrote the file and every row again at each step of a slider held
+  (0.7 to 3.6 ms a step, 0.02 now). There is no undo. Cancel closes it.
 - Confirm on `message_frame` says a sample message in that frame
   (`frame_sample_text`).
 - A language changed, by the screen or otherwise, the rows are written again
@@ -186,6 +190,8 @@ falling back, entries awaited with keys waiting, closing or staying and shown
 again, the bag and the options opening above with the menu hidden, saving
 closing the menu once saved only, labels following the language, the
 engine's services; options applied and kept, coming back on the next launch,
+a change not kept waiting for a write, the screen writing its row's value
+only and keeping the options as it closes,
 wrong options and values, kept values no longer allowed, an option with no
 values kept quiet, unknown ones kept,
 a broken file, the order and what is skipped, value texts, formats, the

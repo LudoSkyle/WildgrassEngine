@@ -50,6 +50,15 @@ func test_each_change_applies_and_is_kept_then_comes_back_on_the_next_launch() -
 	assert_array(_applied).is_equal([false, true, true])
 
 
+func test_a_change_not_kept_applies_and_waits_for_a_write() -> void:
+	_auto_run(_world.options)
+	assert_bool(_world.options.set_value(&"auto_run", true, false)).is_true()
+	assert_array(_applied).is_equal([false, true])
+	assert_bool(FileAccess.file_exists(_world.options.file_path)).is_false()
+	_world.options.write()
+	assert_that(_kept()).is_equal({"auto_run": true})
+
+
 func test_wrong_options_and_values_are_refused_and_logged() -> void:
 	var options := _world.options
 	assert_bool(options.add_option(&"none", {"default": 1})).is_false()

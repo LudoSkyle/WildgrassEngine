@@ -1,6 +1,8 @@
 ## The options: a row per option shown, its name and value, and the
 ## description of the one under the cursor. Up and down move, left and right
-## change the value, applied and kept at once; cancel closes it. The engine's
+## change the value, applied at once, kept as the screen closes (each step
+## of a slider written, the file was written again and again); cancel
+## closes it. The engine's
 ## scene uses Godot's default theme; a game points `wildgrass/screens/options`
 ## to its own.
 ##
@@ -32,6 +34,8 @@ var texts: _Texts
 var rows: Array[StringName] = []
 ## The index of the row under the cursor.
 var cursor := 0
+## True once a value changed: written as it closes.
+var _changed := false
 
 
 func _on_open(args: Dictionary) -> void:
@@ -53,6 +57,8 @@ func _on_open(args: Dictionary) -> void:
 func _on_close() -> void:
 	if texts != null and texts.language_changed.is_connected(_on_language_changed):
 		texts.language_changed.disconnect(_on_language_changed)
+	if _changed and options != null:
+		options.write()
 
 
 func _on_input(event: InputEvent) -> bool:
@@ -111,8 +117,13 @@ func _change(step: int) -> void:
 	var at := values.find(options.value(id))
 	var next := clampi(at + step, 0, values.size() - 1) if options.option(id).get("slider", false) else wrapi(at + step, 0, values.size())
 	if next != at:
-		options.set_value(id, values[next])
-		refresh()
+		options.set_value(id, values[next], false)
+		_changed = true
+		# Its row only, as the reference updates one button; a language
+		# changed writes every row again (`_on_language_changed`).
+		var tree := get_node_or_null(list) as Tree
+		if tree != null and tree.columns > 1 and cursor < tree.get_root().get_child_count():
+			tree.get_root().get_child(cursor).set_text(1, texts.label(options.text_of(id)))
 
 
 func _show_cursor() -> void:
