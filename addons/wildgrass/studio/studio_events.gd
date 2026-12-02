@@ -48,6 +48,9 @@ const DIRECTIONS: Dictionary[int, Vector2i] = {2: Vector2i.DOWN, 4: Vector2i.LEF
 const BUTTONS: Dictionary[int, StringName] = {2: &"ui_down", 4: &"ui_left", 6: &"ui_right", 8: &"ui_up", 11: &"ui_accept", 12: &"ui_cancel", 13: &"ui_accept"}
 ## Event name tags.
 const INVISIBLE := "invisible_"
+## Every page shows the first page's sheet, whatever its own: a trainer's
+## pages after "spotted" name none and still show the trainer.
+const SAME_SHEET := "$"
 ## The extensions Studio tries, in order, for a sound named without one.
 const STUDIO_SOUND_FORMATS: Array[String] = ["ogg", "mp3", "wav", "mid", "aac", "wma", "it", "xm", "mod", "s3m", "midi", "flac"]
 ## Those Godot plays.
@@ -346,10 +349,12 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	node.name = "Event%d" % id
 	node.event_id = id
 	node.position = Vector2(int(event.get("x", 0)) * cell_size + cell_size / 2.0, int(event.get("y", 0)) * cell_size + cell_size / 2.0)
-	node.invisible_blocker = str(event.get("name", "")).contains(INVISIBLE)
+	var name := str(event.get("name", ""))
+	node.invisible_blocker = name.contains(INVISIBLE)
+	var given: Array = event.get("pages", [])
 	var pages: Array[WgEventPage] = []
-	for page: Dictionary in event.get("pages", []):
-		pages.append(build_page(page))
+	for page: Dictionary in given:
+		pages.append(build_page(page, given[0] if name.contains(SAME_SHEET) else {}))
 	node.pages = pages
 	var sprite := WgCharacterSprite.new()
 	sprite.name = "Sprite"
@@ -357,11 +362,12 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	return node
 
 
-func build_page(page: Dictionary) -> WgEventPage:
+## `page` as the engine's; its sheet is `shown`'s, by default its own.
+func build_page(page: Dictionary, shown: Dictionary = {}) -> WgEventPage:
 	var made := WgEventPage.new()
 	made.condition = condition_of(page.get("condition", {}))
 	var graphic: Dictionary = page.get("graphic", {})
-	var sheet := str(graphic.get("character_name", ""))
+	var sheet := str(((shown if not shown.is_empty() else page).get("graphic", {}) as Dictionary).get("character_name", ""))
 	if not sheet.is_empty():
 		made.sheet = texture_of.call(sheet_path(sheet))
 		if made.sheet == null:

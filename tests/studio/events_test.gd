@@ -71,6 +71,23 @@ func test_an_event_is_written_with_every_page_its_condition_look_and_trigger() -
 	node.free()
 
 
+func test_a_dollar_in_its_name_shows_the_first_page_s_sheet_on_every_page() -> void:
+	var trainer := ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
+	var other := ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
+	var sheets := {"res://graphics/characters/trainer.png": trainer, "res://graphics/characters/other.png": other}
+	_events.texture_of = func(path: String) -> Texture2D: return sheets.get(path)
+	var spotted := page([], {"self_switch": true})
+	spotted["graphic"]["direction"] = 8
+	var pages := [page([], {"graphic": "trainer"}), spotted, page([], {"graphic": "other"})]
+	var same := _events.build_event(event(pages, "$Lucie the Camper"), 16)
+	var own := _events.build_event(event(pages, "Lucie"), 16)
+	assert_array(same.pages.map(func(each: WgEventPage) -> Texture2D: return each.sheet)).is_equal([trainer, trainer, trainer])
+	assert_array(own.pages.map(func(each: WgEventPage) -> Texture2D: return each.sheet)).is_equal([trainer, null, other])
+	assert_array([same.pages[1].direction, same.pages[1].condition]).is_equal([Vector2i.UP, "local:A"])
+	same.free()
+	own.free()
+
+
 func test_commands_are_the_engine_s_one_to_one_with_their_indent() -> void:
 	var branch := _built(111, [0, 12, 1], 1) as WgEventIf
 	assert_array([branch.kind, branch.number, branch.on, branch.indent]).is_equal([WgEventIf.Kind.SWITCH, 12, false, 1])

@@ -25,7 +25,7 @@ to one, nothing left out.
 
 | Studio | Engine |
 |---|---|
-| an event | a `WgEvent` named `Event<id>`, `event_id` its id, on its cell in the map's `Entities`, with a `WgCharacterSprite` named `Sprite`; `invisible_` in its name: `invisible_blocker` |
+| an event | a `WgEvent` named `Event<id>`, `event_id` its id, on its cell in the map's `Entities`, with a `WgCharacterSprite` named `Sprite`; `invisible_` in its name: `invisible_blocker`; `$` in its name: every page shows the first page's sheet, as in the reference (a trainer's pages after "spotted" name no sheet) |
 | a page | a `WgEventPage`, in order |
 | switch 12 on, switch 5 on | condition `switch_12, switch_5` |
 | variable 3 ≥ 2 | `variable_3 >= 2` |
