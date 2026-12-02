@@ -268,8 +268,10 @@ func test_pictures_are_found_as_the_reference_finds_them_in_the_game_s_language(
 	var screen := _open()
 	assert_that(_region(_place(screen, 0).get_node("Background"))).is_equal(Rect2(0, 0, 131, 56))
 	_press("ui_cancel")
-	# A French one first (129 wide).
+	# A French one first (129 wide); the look's pictures forgotten, since
+	# each is read once.
 	Image.create(129, 336, false, Image.FORMAT_RGBA8).save_png(_folder + "team/but_partyfr.png")
+	(_world.config.get_config(&"look") as WgStudioLookConfig).built.clear()
 	screen = _open()
 	TranslationServer.set_locale(locale)
 	assert_that(_region(_place(screen, 0).get_node("Background"))).is_equal(Rect2(0, 0, 129, 56))
@@ -317,3 +319,27 @@ func test_each_place_s_text_stands_in_its_box_and_pictures_are_found_once() -> v
 	for path: String in places:
 		assert_that((place.get_node(path) as Control).position).override_failure_message(path).is_equal(places[path])
 	assert_object(screen._frame.picture("team/fond")).is_same(screen._frame.picture("team/fond"))
+
+
+class Services:
+	var config: Object
+
+
+func test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing() -> void:
+	_party(6)
+	_world.party.at(0).status = &"burn"
+	_world.party.at(1).held_item = &"potion"
+	var services := Services.new()
+	services.config = _world.config
+	var look := _world.config.get_config(&"look") as WgStudioLookConfig
+	look.fonts = {"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}, "20": {"file": "Small.ttf", "size": 11, "line": 13}}
+	TranslationServer.set_locale("fr")
+	WgStudioPartyScreen._prepare(services)
+	var built := look.built.duplicate()
+	assert_dict(built).is_not_empty()
+	# Opened, a place asked about, the cursor on the last.
+	var screen := _open()
+	_press("ui_left")
+	_press("ui_accept")
+	assert_dict(look.built).is_equal(built)
+	TranslationServer.set_locale("en")

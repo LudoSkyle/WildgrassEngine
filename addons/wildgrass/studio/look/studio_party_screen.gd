@@ -39,6 +39,13 @@ const FRAME := 1.0 / 60.0
 @export var key_cancel_text := "wg.party.key_cancel"
 @export var key_confirm_text := "wg.party.key_confirm"
 
+## The pictures the party draws, read as the game starts.
+const PICTURES: Array[String] = [
+	"team/fond", "team/win_txt", "team/select_button", "tcard/button_background", "pokedex/buttons", "pokedex/key_short",
+	"team/frame", "team/cursors", "team/but_party", "team/item", "team/hpbars", "team/but_object", "statuts", "battlebar_gender",
+	"team/dark1", "team/dark2", "team/dark3", "team/dark4", "team/dark5", "team/dark6",
+]
+
 var look: WgStudioLookConfig
 ## The choice under the cursor while asking; -1 otherwise.
 var choice: int:
@@ -52,6 +59,21 @@ var _clock := 0.0
 var _cursor_mark: TextureRect
 var _dark: TextureRect
 var _dark_target := 0.0
+
+
+## Builds Studio's look as the game starts (foundation: Screens): its
+## fonts, its pictures as the frame finds them, the cursor and the colours'
+## palette; the party's first opening then reads none of them.
+static func _prepare(services: Object) -> void:
+	var look_config := _Look.config_of(services.get(&"config"))
+	_Look.text_theme(look_config)
+	for id: String in ["0", "20"]:
+		_Look.font(look_config, id)
+	var language := TranslationServer.get_locale().get_slice("_", 0)
+	for picture: String in PICTURES:
+		_Frame.find_picture(look_config, picture, language)
+	_Look.picture(look_config, look_config.skins_folder, "cursor")
+	_Look.image(look_config, look_config.skins_folder, "_colors")
 
 
 func _on_open(args: Dictionary) -> void:

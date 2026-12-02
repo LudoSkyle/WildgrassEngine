@@ -326,6 +326,9 @@ pictures are copied at import with the others (`team/*`, `statuts<en|fr>`,
 `battlebar_gender`). Every number is read from the reference's code, and
 checked against pictures of Studio's own party screen, pixel by pixel.
 
+Its fonts and pictures are read as the game starts (`_prepare`, as the
+bag's), each picture as the frame finds it: its first opening reads none.
+
 ### Pictures and texts, as the reference finds and writes them
 
 For every Studio screen (the bag's too), measured on Studio's pictures:
