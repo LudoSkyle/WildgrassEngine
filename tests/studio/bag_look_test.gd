@@ -89,7 +89,9 @@ func test_the_pictures_stand_where_the_reference_draws_them() -> void:
 	var screen := _open()
 	assert_that(_node(screen, "Pocket").position).is_equal(Vector2(15, 4))
 	assert_str((_node(screen, "Pocket/Name") as Label).text).is_equal("Medicine")
-	assert_that(_node(screen, "Pocket/Name").position).is_equal(Vector2(5, 2))
+	# Its box at (5, 6), 13 high; centred a pixel right (no font here: its
+	# ascent taken as its size).
+	assert_that(_node(screen, "Pocket/Name").position).is_equal(Vector2(6, 4))
 	assert_that(_node(screen, "Arrow").position).is_equal(Vector2(166, 72))
 	assert_that(_node(screen, "Scroll").position).is_equal(Vector2(309, 36))
 	assert_that(_node(screen, "Compact").position).is_equal(Vector2(9, 145))
@@ -362,3 +364,22 @@ func test_cancel_answers_as_the_question_says_and_the_keys_come_back() -> void:
 	await get_tree().process_frame
 	assert_bool(screen.is_closed()).is_false()
 	assert_int(screen.choice).is_equal(-1)
+
+
+func test_each_text_stands_in_its_box_as_the_reference_gives_it() -> void:
+	_world.bag.add(&"potion")
+	var screen := _open()
+	# No font here: a text's top 2 above its box, and half what its box
+	# has more than the font's 13 (its ascent taken as its size).
+	var places := {
+		"Compact/Count": Vector2(41, -1), "Compact/Name": Vector2(36, 14), "Wide/Count": Vector2(41, -1), "Wide/Name": Vector2(34, 15),
+		"Wide/Description": Vector2(3, 36), "SearchBar/Letters": Vector2(29, -1), "Line/Text": Vector2(5, 4), "Keys/Key0": Vector2(3, 5),
+	}
+	for path: String in places:
+		assert_that(_node(screen, path).position).override_failure_message(path).is_equal(places[path])
+	assert_that(_node(screen, "Keys/Key0").get_child(1).position).is_equal(Vector2(17, 1))
+	# The pocket's name and the keys' words written in their shadows too.
+	for written: Node in [_node(screen, "Pocket/Name"), _node(screen, "Keys/Key0").get_child(1)]:
+		for shadow: String in ["Shadow10", "Shadow01"]:
+			assert_str((written.get_node(shadow) as Label).text).override_failure_message(shadow).is_equal((written as Label).text)
+	assert_str((_node(screen, "Pocket/Name") as Label).text).is_not_empty()

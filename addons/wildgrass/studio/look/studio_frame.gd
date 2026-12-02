@@ -15,6 +15,9 @@ const DRIFT := 16
 const DRIFT_SECONDS := 0.5
 ## Text stands this much above its box, as Studio writes it.
 const TEXT_RISE := 2
+## Each text's box height, as the reference gives it: a line of font 0 is
+## 16 high.
+const LINE := 16
 ## The key buttons: their row, every 80 pixels from x 3.
 const KEYS_AT := Vector2(0, 214)
 ## Studio's keys, C, V, B and X: their cells in `pokedex/key_short.png`.
@@ -28,6 +31,8 @@ const CHOICE_ROOM := 36
 
 var look: WgStudioLookConfig
 var texts: Object
+## The game's language (`fr`, `en`…), for the pictures drawn in words.
+var language := "en"
 ## The choice under the cursor while choosing; -1 otherwise.
 var choice := -1
 
@@ -45,6 +50,7 @@ var _cancel_answer := -1
 func _init(look_config: WgStudioLookConfig, texts_service: Object) -> void:
 	look = look_config
 	texts = texts_service
+	language = TranslationServer.get_locale().get_slice("_", 0)
 	_colors = _Look.image(look, look.skins_folder, "_colors")
 
 
@@ -74,7 +80,9 @@ func add_keys(screen: Control, words: Array) -> void:
 			var key := sprite(button, "", Vector2(0, 1))
 			key.texture = cell(keys, KEY_CELLS[at], 10, 5)
 			key.size = Vector2(16, 16)
-		label(button, Vector2(17, 3), 51, HORIZONTAL_ALIGNMENT_LEFT, 21 if at == 3 else 20, "20").text = texts.call(&"label", words[at])
+		var word := label(button, Vector2(17, 3), 51, HORIZONTAL_ALIGNMENT_LEFT, 21 if at == 3 else 20, "20", false, 13)
+		word.text = texts.call(&"label", words[at])
+		_Look.follow_shadow(word)
 
 
 ## The bottom line and the choices' windows, above all else on `screen`.
@@ -82,7 +90,7 @@ func add_asking(screen: Control) -> void:
 	_line = sprite(screen, "team/win_txt", Vector2(0, 217))
 	_line.name = "Line"
 	_line.visible = false
-	label(_line, Vector2(5, 3), 238, HORIZONTAL_ALIGNMENT_LEFT, 9).name = "Text"
+	label(_line, Vector2(5, 5), 238, HORIZONTAL_ALIGNMENT_LEFT, 9, "0", false, 15).name = "Text"
 	_choices = Panel.new()
 	_choices.name = "Choices"
 	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -171,7 +179,7 @@ func _open(choices: Array, values: Dictionary, place: Callable) -> void:
 	for at in choices.size():
 		var given: Variant = choices[at]
 		var shown := str(texts.call(&"label", str(given.get("text", "")) if given is Dictionary else str(given), values))
-		var written := label(_choices, Vector2(24, 3 + CHOICE_LINE * at), 0, HORIZONTAL_ALIGNMENT_LEFT, 7 if given is Dictionary and given.get("disabled", false) else 0)
+		var written := label(_choices, Vector2(24, 3 + CHOICE_LINE * at), 0, HORIZONTAL_ALIGNMENT_LEFT, 7 if given is Dictionary and given.get("disabled", false) else 0, "0", false, CHOICE_LINE)
 		written.name = "Choice%d" % at
 		written.text = shown
 		_Look.follow_shadow(written)
@@ -185,9 +193,23 @@ func _open(choices: Array, values: Dictionary, place: Callable) -> void:
 	point(0)
 
 
-## A picture of the look's interface folder; null without it.
+## A picture of the look's interface folder, as the reference finds it:
+## `<name><language>` first, then `<name>en`, then `<name>`; null without
+## any.
 func picture(picture_name: String) -> Texture2D:
-	return _Look.picture(look, look.interface_folder, picture_name) if not picture_name.is_empty() else null
+	return find_picture(look, picture_name, language)
+
+
+## Picture `picture_name` of `look`'s interface folder in `language`, as the
+## reference finds it; each tried read once for the look, then kept.
+static func find_picture(look_config: WgStudioLookConfig, picture_name: String, in_language: String) -> Texture2D:
+	if picture_name.is_empty():
+		return null
+	for tried: String in [picture_name + in_language, picture_name + "en", picture_name]:
+		var found := _Look.picture(look_config, look_config.interface_folder, tried)
+		if found != null:
+			return found
+	return null
 
 
 ## A picture at `at` on `parent`, as large as it is.
@@ -204,23 +226,32 @@ func sprite(parent: Node, picture_name: String, at: Vector2) -> TextureRect:
 	return made
 
 
-## A text as Studio writes it: in its box at `at`, 2 pixels up, `width`
-## wide (0: as long as it is), in color `color` and its shadow, font `font`,
-## wrapped if asked.
-func label(parent: Node, at: Vector2, width: int, align: HorizontalAlignment, color: int, font := "0", wrap := false) -> Label:
+## A text as Studio writes it: in its box at `at`, `height` high (0: a
+## line of its font), `width` wide (0: as long as it is), in color `color`
+## and its shadow, font `font`, wrapped if asked; its words placed in the
+## box as the reference places them (`text_top`).
+func label(parent: Node, at: Vector2, width: int, align: HorizontalAlignment, color: int, font := "0", wrap := false, height := 0) -> Label:
 	var made := Label.new()
 	if wrap:
 		made.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	made.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	made.horizontal_alignment = align
-	made.position = at - Vector2(0, TEXT_RISE)
 	if width > 0:
 		made.size.x = width
 	var used := _Look.font(look, font)
+	var font_size := _Look.font_size(look, font)
 	if used != null:
 		made.add_theme_font_override(&"font", used)
-	made.add_theme_font_size_override(&"font_size", _Look.font_size(look, font))
+	made.add_theme_font_size_override(&"font_size", font_size)
+	var box := height if height > 0 else _Look.line_height(look, font)
+	var ascent := roundi(used.get_ascent(font_size)) if used != null else font_size
+	if wrap and used != null:
+		# A line every box's height, as the reference writes a long text.
+		made.add_theme_constant_override(&"line_spacing", line_gap(box, used.get_ascent(font_size), used.get_descent(font_size)))
+	# The reference centres a text by its width less its last letter's
+	# spacing: a pixel further right than Godot.
+	made.position = Vector2(at.x + (1 if align == HORIZONTAL_ALIGNMENT_CENTER else 0), text_top(at.y, box, font_size, ascent))
 	parent.add_child(made)
 	_Look.add_shadow(made, look)
 	set_color(made, color)
@@ -244,6 +275,20 @@ func color_pair(id: int) -> Array[Color]:
 	if _colors == null or id >= _colors.get_width() or _colors.get_height() < 3:
 		return [look.text_color, look.shadow_color]
 	return [_colors.get_pixel(id, 1), _colors.get_pixel(id, 2)]
+
+
+## Where the reference puts the top of a text's line, for a box at `y`,
+## `height` high, its font `size` with this `ascent`: 2 pixels up, the line
+## centred in the box (rounded down) and its baseline `size` below; Godot
+## draws the baseline `ascent` below the top.
+static func text_top(y: float, height: int, size: int, ascent: int) -> float:
+	return y - TEXT_RISE + (height - size) / 2 + size - ascent
+
+
+## The gap Godot leaves between a long text's lines for one every
+## `height`, its font's lines `ascent` + `descent` high.
+static func line_gap(height: int, ascent: float, descent: float) -> int:
+	return height - roundi(ascent + descent)
 
 
 ## Keeps a text's shadow on its words, once written.

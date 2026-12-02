@@ -1,7 +1,8 @@
 ## Studio's party screen (feature 27): the engine's party screen drawn as the
 ## reference draws it, on 320 × 240, every number read from the reference's
 ## code. The background drifts; six places (`WgStudioPartyPlace`) in two
-## columns, the right one 24 pixels lower; the header `team/frame<language>`;
+## columns, the right one 24 pixels lower; the header `team/frame` in the
+## game's language;
 ## the cursor `team/cursors`, its two drawings a second each; while asking,
 ## the screen darkened but the place (`team/dark<n>`, 8 frames in and out),
 ## the question on the bottom line, the choices in button windows by the
@@ -47,7 +48,6 @@ var choice: int:
 var dark := 0.0
 
 var _frame: _Frame
-var _language := "en"
 var _clock := 0.0
 var _cursor_mark: TextureRect
 var _dark: TextureRect
@@ -61,7 +61,6 @@ func _on_open(args: Dictionary) -> void:
 		registry = talk.get(&"_config") if talk is Object and talk != null else null
 	look = _Look.config_of(registry)
 	theme = _Look.text_theme(look)
-	_language = TranslationServer.get_locale().get_slice("_", 0)
 	_frame = _Frame.new(look, _service(args, &"texts"))
 	_build_look(StringName(args.get("mode", &"menu")))
 	place_scene = preload("res://addons/wildgrass/studio/look/studio_party_place.tscn")
@@ -89,7 +88,7 @@ func _on_input(event: InputEvent) -> bool:
 
 func _made(place: WgPartyPlace) -> void:
 	if place is WgStudioPartyPlace:
-		(place as WgStudioPartyPlace).setup(_frame, _language)
+		(place as WgStudioPartyPlace).setup(_frame)
 
 
 ## As the reference asks: the screen darkened but the place, the question on
@@ -154,11 +153,9 @@ func _build_look(shown_mode: StringName) -> void:
 	_dark.name = "Dark"
 	_dark.visible = false
 	_dark.modulate.a = 0.0
-	var header := _frame.sprite(self, "team/frame%s" % _language, Vector2.ZERO)
-	if header.texture == null:
-		header.texture = _frame.picture("team/frameen")
-		if header.texture != null:
-			header.size = header.texture.get_size()
+	# The reference's `FrameFR` in French, `FrameEN` else; `frameen` for a
+	# language it has none of (the reference's shows nothing).
+	var header := _frame.sprite(self, "team/frame", Vector2.ZERO)
 	header.name = "Header"
 	_cursor_mark = _frame.sprite(self, "", Vector2.ZERO)
 	_cursor_mark.name = "Mark"

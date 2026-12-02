@@ -87,7 +87,7 @@ const PICTURES: Array[String] = [
 	"team/fond", "team/win_txt", "team/select_button", "tcard/button_background", "icons/return",
 	"bag/win_pocket", "bag/button_list", "bag/arrow", "bag/scroll", "bag/button_scroll", "bag/search_bar",
 	"bag/win_info_compact", "bag/win_info_wide", "bag/selec_compact_shadow", "bag/selec_wide_shadow",
-	"bag/icon_fav", "bag/num_x", "bag/overlay_en", "bag/pockets_active", "bag/pockets_inactive",
+	"bag/icon_fav", "bag/num_x", "bag/overlay_", "bag/pockets_active", "bag/pockets_inactive",
 	"bag/bag", "bag/bag_girl", "pokedex/buttons", "pokedex/key_short",
 ]
 
@@ -100,8 +100,10 @@ static func _prepare(services: Object) -> void:
 	_Look.text_theme(look)
 	for id: String in ["0", "20"]:
 		_Look.font(look, id)
-	for picture: String in PICTURES + ["bag/overlay_%s" % TranslationServer.get_locale().get_slice("_", 0)]:
-		_Look.picture(look, look.interface_folder, picture)
+	# Each found as the frame finds it, in the game's language.
+	var language := TranslationServer.get_locale().get_slice("_", 0)
+	for picture: String in PICTURES:
+		_Frame.find_picture(look, picture, language)
 	_Look.picture(look, look.skins_folder, "cursor")
 	_Look.image(look, look.skins_folder, "_colors")
 
@@ -157,6 +159,9 @@ func refresh() -> void:
 	super.refresh()
 	if _list == null:
 		return
+	# The pocket's name and the letters typed, their shadows on them too.
+	for written: NodePath in [pocket_name, search]:
+		_Look.follow_shadow(get_node(written) as Control)
 	while _pockets.get_child_count() < pockets.size():
 		_sprite(_pockets, "", Vector2(POCKET_STEP * _pockets.get_child_count(), POCKET_Y))
 	for at in _pockets.get_child_count():
@@ -260,7 +265,7 @@ func _build(shown_mode: StringName) -> void:
 	add_child(_pockets)
 	var name_window := _sprite(self, "bag/win_pocket", Vector2(15, 4))
 	name_window.name = "Pocket"
-	var pocket_label := _text(name_window, Vector2(5, 4), 87, HORIZONTAL_ALIGNMENT_CENTER, 10)
+	var pocket_label := _text(name_window, Vector2(5, 6), 87, HORIZONTAL_ALIGNMENT_CENTER, 10, "0", false, 13)
 	pocket_label.name = "Name"
 	pocket_name = get_path_to(pocket_label)
 	_list = Control.new()
@@ -270,14 +275,14 @@ func _build(shown_mode: StringName) -> void:
 	for slot in SLOTS:
 		var button := _sprite(_list, "bag/button_list", Vector2(CURSOR_X if slot == CURSOR_SLOT else LIST_X, LIST_Y + LINE * slot))
 		button.name = "Button%d" % slot
-		_text(button, Vector2(7, 4), 0, HORIZONTAL_ALIGNMENT_LEFT, 10).name = "Name"
+		_text(button, Vector2(7, 4), 0, HORIZONTAL_ALIGNMENT_LEFT, 10, "0", false, 13).name = "Name"
 		_buttons.append(button)
 	_arrow = _sprite(self, "bag/arrow", ARROW_AT)
 	_arrow.name = "Arrow"
 	_sprite(self, "bag/scroll", SCROLL_AT).name = "Scroll"
 	_thumb = _sprite(self, "bag/button_scroll", SCROLL_AT - Vector2(1, 0))
 	_thumb.name = "Thumb"
-	_compact = _info_window("Compact", "bag/win_info_compact", Vector2(9, 145), Vector2(1, 3), Vector2(35, 7), Vector2(41, -1), Vector2(36, 14))
+	_compact = _info_window("Compact", "bag/win_info_compact", Vector2(9, 145), Vector2(1, 3), Vector2(35, 7), Vector2(41, 1), Vector2(36, 16))
 	_compact_shadow = _sprite(self, "bag/selec_compact_shadow", Vector2.ZERO)
 	_compact_shadow.name = "CompactShade"
 	_compact_shadow.visible = false
@@ -286,20 +291,19 @@ func _build(shown_mode: StringName) -> void:
 	_wide_shadow.visible = false
 	# The arrow and the wide info stand above the shade.
 	move_child(_arrow, -1)
-	_wide = _info_window("Wide", "bag/win_info_wide", Vector2(0, 33), Vector2(0, 3), Vector2(34, 7), Vector2(41, -1), Vector2(34, 15))
+	_wide = _info_window("Wide", "bag/win_info_wide", Vector2(0, 33), Vector2(0, 3), Vector2(34, 7), Vector2(41, 1), Vector2(34, 17))
 	_sprite(_wide, "bag/icon_fav", Vector2(147, 6)).name = "Favourite"
-	var shown_description := _text(_wide, Vector2(3, 35), 151, HORIZONTAL_ALIGNMENT_LEFT, 0, "0", true)
+	var shown_description := _text(_wide, Vector2(3, 37), 151, HORIZONTAL_ALIGNMENT_LEFT, 0, "0", true, 16)
 	shown_description.name = "Description"
 	description = get_path_to(shown_description)
-	var overlay := _sprite(self, "bag/overlay_%s" % TranslationServer.get_locale().get_slice("_", 0), Vector2.ZERO)
-	if overlay.texture == null:
-		overlay.texture = _picture("bag/overlay_en")
+	# `overlay_<language>`, else `overlay_en`, as every picture is found.
+	var overlay := _sprite(self, "bag/overlay_", Vector2.ZERO)
 	overlay.name = "Overlay"
 	_frame.add_keys(self, [key_give_text if shown_mode == &"hold" else key_action_text, key_info_text, key_sort_text, key_quit_text if shown_mode == &"menu" else key_cancel_text])
 	_search_bar = _sprite(self, "bag/search_bar", Vector2(3, 220))
 	_search_bar.name = "SearchBar"
 	_search_bar.visible = false
-	var letters := _text(_search_bar, Vector2(29, -1), 200, HORIZONTAL_ALIGNMENT_LEFT, 0)
+	var letters := _text(_search_bar, Vector2(29, 1), 200, HORIZONTAL_ALIGNMENT_LEFT, 0, "0", false, 13)
 	letters.name = "Letters"
 	search = get_path_to(letters)
 	# The questions' bottom line and the choices' windows, above it all.
@@ -316,8 +320,8 @@ func _info_window(window_name: String, picture: String, at: Vector2, icon_at: Ve
 	_sprite(window, "", icon_at).name = "Icon"
 	(window.get_node(^"Icon") as TextureRect).size = Vector2(32, 32)
 	_sprite(window, "bag/num_x", times_at).name = "Times"
-	_text(window, count_at, 0, HORIZONTAL_ALIGNMENT_LEFT, 10).name = "Count"
-	_text(window, name_at, 0, HORIZONTAL_ALIGNMENT_LEFT, 24).name = "Name"
+	_text(window, count_at, 0, HORIZONTAL_ALIGNMENT_LEFT, 10, "0", false, 13).name = "Count"
+	_text(window, name_at, 0, HORIZONTAL_ALIGNMENT_LEFT, 24, "0", false, 13).name = "Name"
 	return window
 
 
@@ -325,8 +329,8 @@ func _sprite(parent: Node, picture: String, at: Vector2) -> TextureRect:
 	return _frame.sprite(parent, picture, at)
 
 
-func _text(parent: Node, at: Vector2, width: int, align: HorizontalAlignment, color: int, font := "0", wrap := false) -> Label:
-	return _frame.label(parent, at, width, align, color, font, wrap)
+func _text(parent: Node, at: Vector2, width: int, align: HorizontalAlignment, color: int, font := "0", wrap := false, height := 0) -> Label:
+	return _frame.label(parent, at, width, align, color, font, wrap, height)
 
 
 func _picture(picture: String) -> Texture2D:

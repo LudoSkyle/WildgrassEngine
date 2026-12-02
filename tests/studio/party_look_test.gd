@@ -124,8 +124,8 @@ func test_a_place_shows_its_pokemon_as_the_reference() -> void:
 	place.refresh()
 	assert_that(_region(place.get_node("Background"))).is_equal(Rect2(0, 0, 131, 56))
 	assert_str((place.get_node("Name") as Label).text).is_equal("Pichu")
-	# Written 2 pixels above its box, as Studio writes.
-	assert_that((place.get_node("Name") as Control).position).is_equal(Vector2(35, 8))
+	# Its box at (35, 10), 16 high (no font here: its ascent taken as its size).
+	assert_that((place.get_node("Name") as Control).position).is_equal(Vector2(35, 9))
 	assert_that((place.get_node("Held") as Control).position).is_equal(Vector2(108, 24))
 	assert_that(_region(place.get_node("Gender"))).is_equal(Rect2(14, 0, 7, 10))
 	assert_bool((place.get_node("Held") as CanvasItem).visible).is_true()
@@ -260,14 +260,22 @@ func test_a_note_s_color_by_its_kind_and_the_item_s_after_it() -> void:
 	assert_that(_fill(note)).is_equal(screen._frame.color_pair(0)[0])
 
 
-func test_in_french_the_places_are_cut_from_the_french_sheet() -> void:
+func test_pictures_are_found_as_the_reference_finds_them_in_the_game_s_language() -> void:
 	_party(1)
 	var locale := TranslationServer.get_locale()
 	TranslationServer.set_locale("fr")
+	# No but_partyfr: but_partyen (131 wide), never but_party (130 wide).
 	var screen := _open()
+	assert_that(_region(_place(screen, 0).get_node("Background"))).is_equal(Rect2(0, 0, 131, 56))
+	_press("ui_cancel")
+	# A French one first (129 wide).
+	Image.create(129, 336, false, Image.FORMAT_RGBA8).save_png(_folder + "team/but_partyfr.png")
+	screen = _open()
 	TranslationServer.set_locale(locale)
-	# team/but_party (130 wide in this test), not but_partyen.
-	assert_that(_region(_place(screen, 0).get_node("Background"))).is_equal(Rect2(0, 0, 130, 56))
+	assert_that(_region(_place(screen, 0).get_node("Background"))).is_equal(Rect2(0, 0, 129, 56))
+	# Without any language's: the plain one.
+	assert_object(screen._frame.picture("team/fond")).is_not_null()
+	assert_object(screen._frame.picture("team/nothing")).is_null()
 
 
 func test_cancel_answers_the_last_choice_and_the_mode_s_question_comes_back() -> void:
@@ -283,3 +291,29 @@ func test_cancel_answers_the_last_choice_and_the_mode_s_question_comes_back() ->
 	assert_array(answers).is_equal([shown - 1])
 	assert_str((screen.get_node("Line/Text") as Label).text).is_equal("Choose a Pokémon.")
 	assert_bool((screen.get_node("Line") as CanvasItem).visible).is_true()
+
+
+func test_a_text_stands_in_its_box_as_the_reference_writes_it() -> void:
+	var Frame := load("res://addons/wildgrass/studio/look/studio_frame.gd")
+	# Measured on Studio's own pictures: font 0 (13, ascent 10) in boxes of
+	# 16 and 23, font 20 (11, ascent 9) in a box of 13.
+	assert_float(Frame.text_top(17, 16, 13, 10)).is_equal(19.0)
+	assert_float(Frame.text_top(0, 23, 13, 10)).is_equal(6.0)
+	assert_float(Frame.text_top(39, 13, 11, 9)).is_equal(40.0)
+	assert_float(Frame.text_top(4, 13, 13, 10)).is_equal(5.0)
+	# A long text: a line every 16 for font 0's 13.
+	assert_int(Frame.line_gap(16, 10.0, 3.0)).is_equal(3)
+
+
+func test_each_place_s_text_stands_in_its_box_and_pictures_are_found_once() -> void:
+	_party(1)
+	_world.party.at(0).held_item = &"potion"
+	var screen := _open()
+	var place := _place(screen, 0)
+	place.show_item(true)
+	# No font here: a text's top 2 above its box, and half what its box has
+	# more than the font's 13; the HP centred a pixel right.
+	var places := {"Level": Vector2(23, 30), "Hp": Vector2(48, 30), "Item": Vector2(12, 32)}
+	for path: String in places:
+		assert_that((place.get_node(path) as Control).position).override_failure_message(path).is_equal(places[path])
+	assert_object(screen._frame.picture("team/fond")).is_same(screen._frame.picture("team/fond"))

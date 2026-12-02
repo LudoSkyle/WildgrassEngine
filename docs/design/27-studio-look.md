@@ -225,11 +225,12 @@ do first, plain (feature 8), one at a time; Studio's look comes after, in
 `WgStudioBagScreen` (`studio/look/studio_bag_screen.tscn`), the engine's
 bag screen drawn as the reference draws it, on 320 × 240, its pictures from
 the look's `interface_folder` (copied at import: `bag/*`, `team/fond`,
-`tcard/button_background`, `pokedex/buttons`, `pokedex/key_short`). No
-capture of Studio's bag exists: every number below is read from the
-reference's code, and checked on our captures, zoomed at each junction.
-Text is drawn 2 pixels above its box, with Studio's shadow; font 0 unless
-said.
+`tcard/button_background`, `pokedex/buttons`, `pokedex/key_short`).
+Every number below is read from the reference's code, and checked
+against pictures of Studio's own bag (each text's rows and columns, pixel
+by pixel). A text is given by its box, as the reference gives it (its
+corner, then its height), and placed in it as step 4 says, with Studio's
+shadow; font 0 unless said.
 
 - **Background**: `team/fond` (336 × 256), drifting 16 pixels right and
   down in 0.5 s, then back to its start, for ever; z −10.
@@ -237,48 +238,49 @@ said.
   `bag/pockets_inactive` (8 cells: items, balls, medicine, TMs, key items,
   berries, letters, favourites); the shown one from `bag/pockets_active`,
   at y 192.
-- **Pocket name**: `bag/win_pocket` at (15, 4); the name centred in 87 at
-  (20, 8), color 10; "Searching..." while searching.
+- **Pocket name**: `bag/win_pocket` at (15, 4); the name centred in a box
+  87 wide at (20, 10), 13 high, color 10; "Searching..." while searching.
 - **Bag**: `bag/bag` (8 drawings of 56 × 58, a girl's `bag/bag_girl`, 64
   wide), centred at (71, 103), the drawing of the pocket's cell; hidden in
   the wide info. Turning a pocket shakes it, a frame each: x 71, 70, 69,
   70, 70, 72, 73, 71, the list and name turning on the 4th frame, the
   drawing on the 5th.
 - **List**: 9 buttons `bag/button_list` (114 × 24) at x 191, y 18 + 25 i,
-  the 3rd (the line under the cursor) at x 183; each its line's name at
-  +7, +2, color 10, the Cancel line as an item's; slots before the first
+  the 3rd (the line under the cursor) at x 183; each its line's name in a box
+  at +7, +4, 13 high, color 10, the Cancel line as an item's; slots before the first
   line or past the last hidden. No counts in the list.
 - **Arrow**: `bag/arrow` at (166, 72), at x 165 every other half second.
 - **Scroll bar**: `bag/scroll` at (309, 36); its thumb `bag/button_scroll`
   at x 308, y 36 + 160 × line ÷ lines (the Cancel line's index, 1 at least).
 - **Compact info** (the bag's `info`, feature 8): `bag/win_info_compact`
   at (9, 145); the icon at (10, 148); `bag/num_x` at (44, 152) and the
-  count at (50, 144), color 10, for a consumed item only; the name at
-  (45, 159), color 24.
+  count at (50, 146), color 10, for a consumed item only; the name at
+  (45, 161), color 24 (boxes 13 high).
 - **Wide info**: `bag/win_info_wide` at (0, 33); the icon at (0, 36);
-  `num_x` at (34, 40) and the count at (41, 32); `bag/icon_fav` at
-  (147, 39) for an item registered; the name at (34, 48), color 24; the
-  description at (3, 68), wrapped in 151 pixels.
+  `num_x` at (34, 40) and the count at (41, 34); `bag/icon_fav` at
+  (147, 39) for an item registered; the name at (34, 50), color 24 (boxes
+  13 high); the description at (3, 70), wrapped in 151 pixels, a line
+  every 16.
 - **The Cancel line** shows `icons/return` in the info windows, nothing
   else.
 - **Top**: `bag/overlay_<language>` (`overlay_en` else) over it all.
 - **Bottom**: `tcard/button_background` at (0, 214); four key buttons at
   x 3, 83, 163, 243, y 219, from `pokedex/buttons` (74 × 19 cells, the
   last one's column 2), each its key's picture (`pokedex/key_short`, 16 ×
-  16 cells) and its word at +17, +1 in font 20, color 20 (the last 21):
+  16 cells) and its word in a box at +17, +3, 13 high, in font 20, color 20 (the last 21):
   `: action`, `: info`, `: sort`, `: quit` (the `hold` mode: `: give`,
   `: cancel`).
 - **While asking** (an item's choices, the sort's), the screen is shaded
   but the line and the info window: `bag/selec_compact_shadow` or
   `bag/selec_wide_shadow`, as the info is.
-- **Searching**: `bag/search_bar` at (3, 220), the letters at (32, 219),
+- **Searching**: `bag/search_bar` at (3, 220), the letters at (32, 221), 13 high,
   over the bottom bar.
 - **Asking** (an item's choices, where to register it, the sort's): the
-  question on the bottom line, `team/win_txt` at (0, 217), its text at
-  (5, 220) in color 9, over the first three key buttons; the choices in a
+  question on the bottom line, `team/win_txt` at (0, 217), its text in a box at
+  (5, 222), 15 high, in color 9, over the first three key buttons; the choices in a
   `team/select_button` frame (cut 11, 3, 100, 16; contents 12, 3) against
   x 306, its rows' bottom at y 200, 16 a row and 6 more, as wide as the
-  widest choice and 36; each at +24, +1 + 16 i in color 0, the
+  widest choice and 36; each in a box at +24, +3 + 16 i, 16 high, in color 0, the
   windowskins' `cursor` at +8, +3 + 16 i; up and down go round; cancel
   answers as the question says (the last choice, or nothing for where to
   register). The engine's bag screen asks through `_choose()`, which a look
@@ -321,28 +323,50 @@ as the reference draws it, on 320 × 240, through the screen's hooks
 drifting background, the key buttons, the bottom line and the choices'
 windows, is drawn once, by `studio/look/studio_frame.gd`, for both. Its
 pictures are copied at import with the others (`team/*`, `statuts<en|fr>`,
-`battlebar_gender`). Every number is read from the reference's code.
+`battlebar_gender`). Every number is read from the reference's code, and
+checked against pictures of Studio's own party screen, pixel by pixel.
+
+### Pictures and texts, as the reference finds and writes them
+
+For every Studio screen (the bag's too), measured on Studio's pictures:
+
+- **A picture** of the interface is looked for as `<name><language>`,
+  then `<name>en`, then `<name>` (the game's language: `fr`, `en`…).
+  The places ask `team/but_party`: in French, `but_partyen`, since there
+  is no `but_partyfr`; the French `but_party.png`, laid out otherwise,
+  never shows. Each picture is looked for once per screen.
+- **A text** in a box at `y`, `height` high (a line of its font if not
+  given), its font `size` high: its line's top at `y − 2 + ⌊(height −
+  size) / 2⌋ + size − ascent`, the ascent Godot's (font 0: 13 and 10,
+  font 20: 11 and 9). The menu's texts (boxes 23 high) stand 8 below
+  their box, the places' names 4, the HP and the keys' words 3.
+- **Centred**, a text stands a pixel further right than Godot centres it:
+  the reference measures it without its last letter's spacing.
+- **A long text** wraps a line every box's height (16 for the bag's
+  description), not every font's line (13).
 
 - **Background**: `team/fond`, drifting as the bag's.
 - **Places**: 131 × 52, at (15, 7), (175, 31), (15, 71), (175, 95),
   (15, 135), (175, 159), the party's order; under the header.
-- **A place's background**: a 56-high cell of `team/but_partyen`
-  (`team/but_party` in French): normal, picked, fainted, picked, egg,
+- **A place's background**: a 56-high cell of `team/but_party` (found
+  as above): normal, picked, fainted, picked, egg,
   picked.
-- **In a place**: the icon at (1, 1); the name at (35, 10), color 9;
+- **In a place** (texts in boxes 16 high unless said): the icon at
+  (1, 1); the name at (35, 10), color 9;
   the gender's mark, a third of `battlebar_gender` (none, male, female),
   at (117, 13); `team/item` at (108, 24) when it holds an item; the level
   at (23, 31) in the font's own figures, the "Lv" the background's; the
-  status, a row of `statuts<language>` (poison 1, paralysis 2, burn 3,
+  status, a row of `statuts` (poison 1, paralysis 2, burn 3,
   sleep 4, freeze 5, toxic 8), at (104, 39); the HP bar, `team/hpbars`
   at (49, 27), its fill the row of its state (green, yellow, red) cut to
   53 × the HP left, rounded up, a pixel at least; `hp / max` in font 20,
-  centred in 56 at (47, 32). An egg: its icon and name only.
+  centred in a box 56 wide at (47, 32), 13 high. An egg: its icon and name only.
 - **Item or note**: `team/but_object` (120 × 17, its second cell on a
   picked place) at (9, 32), the held item's name or a note (`ABLE!`, a
   rank…) at (12, 33): color 1 for able and a rank, 2 for unable and
   banned, 0 else; 9 on a picked place.
-- **Header**: `team/frame<language>` (`frameen` else) at (0, 0).
+- **Header**: `team/frame` (found as above: `framefr`, `frameen`) at
+  (0, 0).
 - **Cursor**: `team/cursors`, its drawing (0, 0, 132, 52) and (0, 64,
   132, 52) a second each, at the place + (3, 3).
 - **Keys**: as the bag's, `: infos`, `: sw. Pkmn`, `: sw. item`,
@@ -386,6 +410,11 @@ pictures are copied at import with the others (`team/*`, `statuts<en|fr>`,
   back to the menu): a step of their own, for every screen.
 
 ## Checked
+
+The bag and the party against Studio's own pictures of them (French, 4
+times as large): each text's rows and columns, the places' backgrounds,
+the key buttons, pixel by pixel; the same but for the words the sample
+writes otherwise.
 
 Pictures of the real window, taken off screen (`tools/capture.sh` of the
 sample: a window that never takes the focus), zoomed and compared with
