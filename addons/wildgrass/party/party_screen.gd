@@ -228,11 +228,18 @@ func _build() -> void:
 		var place := place_scene.instantiate() as WgPartyPlace
 		place.texts = texts
 		place.items = items
+		_made(place)
 		holder.add_child(place)
 		if at < positions.size():
 			place.position = positions[at]
 		place.show_pokemon(party.at(at))
 		_places.append(place)
+
+
+## Called on a place made, before it shows its Pokémon: a look gives it what
+## it needs.
+func _made(_place: WgPartyPlace) -> void:
+	pass
 
 
 ## The party changed while open (a Pokémon added, moved or gone): the
@@ -396,7 +403,7 @@ func _ask_what() -> void:
 	choices.append(cancel_choice)
 	acts.append(Callable())
 	_busy = true
-	var picked := await dialogue.ask(selected_text, choices, {"values": {"pokemon": pokemon.display_name()}})
+	var picked := await _choose(selected_text, choices, {"pokemon": pokemon.display_name()})
 	if picked >= 0 and picked < acts.size() and acts[picked].is_valid():
 		await acts[picked].call()
 	_busy = false
@@ -438,11 +445,14 @@ func _show_team() -> void:
 	for at in _places.size():
 		var pokemon := party.at(at)
 		var note := not_entered_text
+		var kind := &"none"
 		if pokemon in team:
 			note = rank_texts[team.find(pokemon)]
+			kind = &"rank"
 		elif pokemon.species in excluded:
 			note = banned_text
-		_places[at].show_note(texts.label(note))
+			kind = &"banned"
+		_places[at].show_note(texts.label(note), kind)
 		_places[at].picked = pokemon in team
 
 
@@ -540,8 +550,15 @@ func _ask_move(found: WgItem, pokemon: WgPokemon, how: Dictionary) -> WgMoveSlot
 		choices.append({"text": shown, "disabled": can.is_valid() and not bool(can.call(found, pokemon, slot))})
 		slots.append(slot)
 	choices.append(cancel_choice)
-	var picked := await dialogue.ask(str(how.get("move_text", "")), choices)
+	var picked := await _choose(str(how.get("move_text", "")), choices)
 	return slots[picked] if picked >= 0 and picked < slots.size() else null
+
+
+## Asks `text` (its placeholders `values`) with `choices`, returning the
+## one taken: in the message box (`Wildgrass.dialogue.ask()`), cancel taking
+## the last. A look asks its own way.
+func _choose(text: String, choices: Array, values := {}) -> int:
+	return await dialogue.ask(text, choices, {"values": values})
 
 
 ## Each place's note in the `use` mode: whether the item helps it.
@@ -549,7 +566,8 @@ func _show_able() -> void:
 	if mode != &"use":
 		return
 	for at in _places.size():
-		_places[at].show_note(texts.label(able_text if _helps(party.at(at)) else unable_text))
+		var helps := _helps(party.at(at))
+		_places[at].show_note(texts.label(able_text if helps else unable_text), &"able" if helps else &"unable")
 
 
 ## Hands `given` to the Pokémon under the cursor, the one it held back in

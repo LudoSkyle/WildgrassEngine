@@ -310,8 +310,67 @@ said.
 
 - The reference's choices wait a quarter of a second before taking a key,
   and a sixth after each move: ours take keys at once.
-- The party's choices in button windows: with Studio's party screen.
 - The mouse; the shop's price and the `berry` mode.
+
+## Step 4: the party
+
+`WgStudioPartyScreen` (`studio/look/studio_party_screen.tscn`) and its
+places, `WgStudioPartyPlace`: the engine's party screen (feature 25), drawn
+as the reference draws it, on 320 × 240, through the screen's hooks
+(`place_scene`, `_made`, `_choose`). What the bag and the party share, the
+drifting background, the key buttons, the bottom line and the choices'
+windows, is drawn once, by `studio/look/studio_frame.gd`, for both. Its
+pictures are copied at import with the others (`team/*`, `statuts<en|fr>`,
+`battlebar_gender`). Every number is read from the reference's code.
+
+- **Background**: `team/fond`, drifting as the bag's.
+- **Places**: 131 × 52, at (15, 7), (175, 31), (15, 71), (175, 95),
+  (15, 135), (175, 159), the party's order; under the header.
+- **A place's background**: a 56-high cell of `team/but_partyen`
+  (`team/but_party` in French): normal, picked, fainted, picked, egg,
+  picked.
+- **In a place**: the icon at (1, 1); the name at (35, 10), color 9;
+  the gender's mark, a third of `battlebar_gender` (none, male, female),
+  at (117, 13); `team/item` at (108, 24) when it holds an item; the level
+  at (23, 31) in the font's own figures, the "Lv" the background's; the
+  status, a row of `statuts<language>` (poison 1, paralysis 2, burn 3,
+  sleep 4, freeze 5, toxic 8), at (104, 39); the HP bar, `team/hpbars`
+  at (49, 27), its fill the row of its state (green, yellow, red) cut to
+  53 × the HP left, rounded up, a pixel at least; `hp / max` in font 20,
+  centred in 56 at (47, 32). An egg: its icon and name only.
+- **Item or note**: `team/but_object` (120 × 17, its second cell on a
+  picked place) at (9, 32), the held item's name or a note (`ABLE!`, a
+  rank…) at (12, 33): color 1 for able and a rank, 2 for unable and
+  banned, 0 else; 9 on a picked place.
+- **Header**: `team/frame<language>` (`frameen` else) at (0, 0).
+- **Cursor**: `team/cursors`, its drawing (0, 0, 132, 52) and (0, 64,
+  132, 52) a second each, at the place + (3, 3).
+- **Keys**: as the bag's, `: infos`, `: sw. Pkmn`, `: sw. item`,
+  `: cancel` (choosing a team: `: confirm`).
+- **A mode's question** (`Choose a Pokémon.`…): on the bottom line, as the
+  bag asks.
+- **Asking** (what to do with a Pokémon, which move…): the screen
+  darkened but the place, `team/dark<place + 1>` (its top 214 pixels: the
+  key bar stays), fading in 8 frames and out in 8; the question on the
+  bottom line; the choices in the bag's windows, their corner at the
+  place + (53, 32), moved up all their rows but one when they would cover
+  the bar, as the reference.
+
+### What we do better
+
+- The right column's choices stay on the screen: the reference lets a
+  wide window go past its right edge; ours moves left. Nor do they go
+  above the screen's top.
+- The bag and the party draw their keys, line and choices with the same
+  code: a fix to one is a fix to both.
+
+### Not yet (the party)
+
+- As the bag's, the choices take keys at once (the reference waits a
+  quarter of a second).
+- Studio's summary: a later step; the game's own summary screen, if it
+  has one, opens meanwhile.
+- The mouse; the battle's party.
 
 ## Not yet
 
@@ -320,7 +379,7 @@ said.
 - The text's speed in Studio's letters a frame, the fades of the box
   (contents in ~11 frames, the whole box out in ~5), the gold window,
   faces, city images: later steps.
-- The other screens: the bag, the party and the summary, the Pokédex,
+- The other screens: the summary, the Pokédex,
   saving and loading, the options, the naming screen.
 - The menu's trainer card entry: with the trainer card.
 - The crossfades between screens (Studio's 16 frames into a screen, 8
@@ -351,3 +410,9 @@ cancel without a sound, an entry's screen opened after the leave and the
 menu back after it, an entry that ends the menu closing at once, the
 mouse choosing and running, the config's defaults and the importer
 copying the pictures.
+The party: the places' corners and order, a place's drawing (its
+background cell, gender, held mark, level figures, status row, HP bar
+cut and row, HP), the fainted and egg cells, the cursor and its two
+drawings, the darkening and its fade, the choices by the place, moved up
+and kept within the screen, a mode's question and the key words, the
+notes' frame and colors, picked or not.

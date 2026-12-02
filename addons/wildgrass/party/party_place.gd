@@ -113,8 +113,9 @@ func show_item(shown: bool) -> void:
 		item_node.visible = shown and pokemon != null and not pokemon.is_egg()
 
 
-## Shows `note` where the held item's name shows (a team's rank).
-func show_note(note: String) -> void:
+## Shows `note` where the held item's name shows (a team's rank). `kind`
+## says which: `able`, `unable`, `rank`, `banned`, `none`; a look colors it.
+func show_note(note: String, _kind: StringName = &"none") -> void:
 	var item_node := get_node_or_null(item_name) as Label
 	if item_node != null:
 		item_node.text = note

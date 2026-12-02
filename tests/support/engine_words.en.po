@@ -507,6 +507,21 @@ msgstr "FRZ"
 msgid "wg.party.choose"
 msgstr "Choose a Pokémon."
 
+msgid "wg.party.key_info"
+msgstr ": infos"
+
+msgid "wg.party.key_move"
+msgstr ": sw. Pkmn"
+
+msgid "wg.party.key_move_item"
+msgstr ": sw. item"
+
+msgid "wg.party.key_cancel"
+msgstr ": cancel"
+
+msgid "wg.party.key_confirm"
+msgstr ": confirm"
+
 msgid "wg.bag.no_effect"
 msgstr "It won't have any effect."
 

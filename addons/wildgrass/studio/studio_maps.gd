@@ -21,6 +21,7 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/bag/win_info_compact": "bag/win_info_compact", "interface/bag/win_info_wide": "bag/win_info_wide",
 	"interface/bag/win_pocket": "bag/win_pocket", "interface/team/fond": "team/fond",
 	"interface/team/select_button": "team/select_button", "interface/team/win_txt": "team/win_txt",
+	"interface/team/but_partyen": "team/but_partyen", "interface/team/but_party": "team/but_party", "interface/team/frameen": "team/frameen", "interface/team/framefr": "team/framefr", "interface/team/cursors": "team/cursors", "interface/team/hpbars": "team/hpbars", "interface/team/item": "team/item", "interface/team/but_object": "team/but_object", "interface/team/dark1": "team/dark1", "interface/team/dark2": "team/dark2", "interface/team/dark3": "team/dark3", "interface/team/dark4": "team/dark4", "interface/team/dark5": "team/dark5", "interface/team/dark6": "team/dark6", "interface/statutsen": "statutsen", "interface/statutsfr": "statutsfr", "interface/battlebar_gender": "battlebar_gender",
 	"interface/tcard/button_background": "tcard/button_background",
 	"pokedex/buttons": "pokedex/buttons", "pokedex/key_short": "pokedex/key_short", "icons/return": "icons/return",
 }
