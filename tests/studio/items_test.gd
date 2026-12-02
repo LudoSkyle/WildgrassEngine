@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
+
 const World := preload("res://tests/support/walking_world.gd")
 const StudioProject := preload("res://tests/support/studio_project.gd")
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
@@ -109,6 +111,25 @@ func test_studio_s_kinds_that_work_on_a_pokemon_are_read_as_the_engine_s() -> vo
 	assert_dict(_StudioItems.effect(&"", &"spearmint", {})).is_empty()
 	assert_dict(_StudioItems.effect(&"", &"rare_mint", {})).is_empty()
 	assert_dict(_StudioItems.effect(&"tech", &"tm56", fields)).is_empty()
+
+
+func test_a_berry_s_growth_and_yields_and_studio_s_watering_can_are_the_engine_s() -> void:
+	_world.sandbox.write_json("Data/Studio/items/oran_berry.json", {"id": 155, "dbSymbol": "oran_berry", "socket": 4, "klass": "ConstantHealItem", "hpCount": 10,
+		"isBerry": true, "berryData": {"minYield": 2, "maxYield": 5, "growth": 16, "drainRate": 7}})
+	_world.sandbox.write_json("Data/Studio/items/roseli_berry.json", {"id": 686, "dbSymbol": "roseli_berry", "socket": 4, "klass": "Item", "isBerry": true, "berryData": {}})
+	_world.sandbox.write_json("Data/Studio/items/sprayduck.json", {"id": 448, "dbSymbol": "sprayduck", "socket": 5, "klass": "Item", "isLimited": false, "isMapUsable": true})
+	_world.sandbox.write("Data/Text/Dialogs/100040.csv", "en,fr\nCheri,Ceriz\n" + "x,x\n".repeat(5) + "Oran,Oran\n")
+	var oran := _world.items.item(&"oran_berry")
+	assert_dict(oran.data["berry"]).is_equal({"growth_hours": 16.0, "drain_hours": 7.0, "min_yield": 2, "max_yield": 5, "tag": "{text:100040:6}"})
+	assert_str(_world.texts.format(oran.data["berry"]["tag"])).is_equal("Oran")
+	assert_str(oran.kind).is_equal("heal")
+	assert_dict(_world.items.item(&"roseli_berry").data["berry"]).is_equal({"growth_hours": 0.0, "drain_hours": 0.0, "min_yield": 1, "max_yield": 1, "tag": "{text:100040:64}"})
+	assert_bool(_world.items.item(&"potion").data.has("berry")).is_false()
+	_world.sandbox.write_json("Data/Studio/items/fake_berry.json", {"id": 900, "dbSymbol": "fake_berry", "socket": 4, "klass": "Item", "isBerry": false, "berryData": {"growth": 3}})
+	assert_bool(_world.items.item(&"fake_berry").data.has("berry")).is_false()
+	var can := _world.items.item(&"sprayduck")
+	assert_array([can.kind, can.usable, can.consumed]).is_equal([&"watering_can", true, false])
+	assert_array([StudioItems.berry_line(149), StudioItems.berry_line(212), StudioItems.berry_line(213), StudioItems.berry_line(685), StudioItems.berry_line(686), StudioItems.berry_line(700)]).is_equal([0, 63, 0, 0, 64, 78])
 
 
 func test_a_kind_not_made_yet_says_it_would_have_no_effect_and_is_not_used() -> void:

@@ -208,10 +208,19 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.bag.searching` | Searching... | `9000:160` |
 | `wg.bag.key_action` | : action | `9000:152` |
 | `wg.bag.key_give` | : give | `9000:157` |
+| `wg.bag.key_plant` | : plant | `9000:156` |
 | `wg.bag.key_info` | : info | `9000:153` |
 | `wg.bag.key_sort` | : sort | `9000:154` |
 | `wg.bag.key_quit` | : quit | `9000:115` |
 | `wg.bag.key_cancel` | : cancel | `9000:17` |
+
+## Berry trees
+
+| Key | English | Studio |
+|---|---|---|
+| `wg.berries.damp` | The soil is damp. You don't have to water it. | `100038:7` |
+| `wg.berries.dry` | The soil is dry... Would you like to water it? | `100038:8` |
+| `wg.berries.watered` | You watered the soil, and now it's nice and damp. | `100038:9` |
 
 ## Pockets
 

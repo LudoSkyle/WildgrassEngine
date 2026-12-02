@@ -71,11 +71,12 @@ func test_key_names_the_key_bound_to_an_action_else_its_first_input() -> void:
 
 
 func test_what_is_missing_stays_as_written_and_is_logged_once() -> void:
-	_format("{nobody} {nobody} {it?a|b} {key:wg_none}")
+	# A branch on a value never set takes its second form, quietly: a plural
+	# not said is one.
+	assert_str(_format("{nobody} {nobody} {it?a|b} {key:wg_none}")).is_equal("{nobody} {nobody} b {key:wg_none}")
 	_format("{nobody}")
 	assert_array(_world.logged).is_equal([
 		"WARN no value for {nobody}",
-		"WARN no value for {it?a|b}",
 		"WARN no value for {key:wg_none}",
 	])
 

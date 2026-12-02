@@ -1,6 +1,6 @@
 # Feature 28 — Berry trees
 
-Status: design, waiting for Ludovic's go.
+Status: implemented.
 
 Soft soil where the player plants a berry from the bag; it grows through
 four stages on the game's time, may be watered, and gives berries once
@@ -40,9 +40,9 @@ Pokémon Mirage has no berry trees: nothing of it changes.
 | The reference | We do |
 |---|---|
 | A tree set by `init_berry` starts with its timer at 0: counted down once, it never reaches a stage again. The sample's Sitrus Berry stays in bloom forever, while the Berry lady says watering will make it grow. | It grows from the stage it was set at, a stage's time each. |
-| Watering is never offered: the common event does not, and the Sprayduck does nothing. Studio's words for it exist (38: 7 to 9). | The Sprayduck (an item whose `waters` field is true) used from the bag, facing a tree that grows, waters it with those words (see the question below). |
+| Watering is never offered: the common event does not, and the Sprayduck does nothing. Studio's words for it exist (38: 7 to 9). | A watering can (kind `watering_can`: Studio's Sprayduck, Wailmer Pail, Squirt Bottle, Sprinklotad) used from the bag, facing a tree that grows, waters it with those words (Ludovic's choice). |
 | Each watering counts, even many in a row: the yield passes the berry's maximum. | One watering counts per stage, four at most: the yield stays between the minimum and the maximum. |
-| Every tree of every map counted down each game minute. | Nothing runs per minute: a tree keeps the minute it was planted at and the minutes it was watered, its stage is worked out when it is read. The current map's trees are looked at once a game minute to change their look. |
+| Every tree of every map counted down each game minute. | Nothing runs per minute: a tree keeps the minute it was set at and the minute it was watered, its stage is worked out when it is read. The trees of the maps shown are looked at once a second of the game clock, to change their look as a stage is reached: standing next to one, the player sees it grow. |
 | `Z_B155` while the file is `z_b155.png`. | Found whatever its case (as sounds, feature 15). |
 
 ## The service: `Wildgrass.berries`
@@ -70,8 +70,9 @@ Wildgrass.berries.take(&"map019", "Event12")     # how many went to the bag
   since it was watered (dry when planted). `water()` makes it damp and
   counts the stage it is at, once.
 - **Taking**, at stage 4: `min + (max − min) × min(4, stages watered) / 4`
-  into the bag; not more than the bag holds (`max_count`): then none, and
-  `take()` says -1 (Studio's words for it: 38:12). The soil is empty.
+  into the bag (whole numbers, as the reference's); the soil is empty. A
+  bag that cannot hold them all takes none: `take()` says -1 and the tree
+  stays (the reference adds them anyway).
 - **Saved** (a part, `berries`): each tree's berry, stage set, minute set,
   minute watered and stages watered, by map and place. A new game has none.
 - Signal `changed(map_id, place)`.
@@ -79,12 +80,17 @@ Wildgrass.berries.take(&"map019", "Event12")     # how many went to the bag
 ### A berry's data
 
 `WgItem.data.berry`: `growth_hours`, `drain_hours`, `min_yield`,
-`max_yield`. An item with it is a berry that can be planted. An item whose
-`data.waters` is true is a watering can.
+`max_yield`, and `tag`, its short name ("Oran", a text). An item with it is
+a berry that can be planted. An item of kind `watering_can` is a watering
+can: `Wildgrass.items` uses it through `Wildgrass.berries.use_watering_can`,
+never used up. Its words: `wg.berries.damp`, `wg.berries.dry` (asked, Yes
+or No), `wg.berries.watered`; facing nothing that grows, `wg.bag.no_effect`.
 
 ## The look
 
-On the current map, each tree's node shows, over its page's own look:
+On the maps shown (the current one and its neighbours), each tree's event
+shows, over its page's own look (`WgEvent.set_look()`, kept whatever page
+shows; `clear_look()` gives the page's back):
 nothing for empty soil; the `berries` config's `planted_sheet` at stage 0;
 then the berry's sheet (`sheets`, `{number}` its item's number, `{id}` its
 id), its row by stage as the reference's (1 down, 2 left, 3 right, 4 up),
@@ -95,9 +101,10 @@ its frames stepping. The `berries` config:
 | `planted_sheet` | `""` (nothing shown) |
 | `sheets` | `""` |
 
-A Studio project: `res://graphics/characters/z_bp.png` and
-`res://graphics/characters/z_b{number}.png`, the sheets copied by the map
-importer.
+A Studio project: `graphics/characters/z_bp.png` and
+`z_b{number}.png`, where it keeps its characters; into a Godot project, the
+map importer (`write_berries()`) copies them with the characters, found
+whatever their case, and writes the `berries` config.
 
 ## In a game: the tree's event
 
@@ -106,26 +113,38 @@ own): for a Godot game, an event's script calls the service; Studio's
 common event runs as it is through Studio's words for scripts (feature
 22):
 
-| Studio's words | The engine |
+| Studio's | Studio's words (the sample's scripts written by hand) |
 |---|---|
-| `<module>::Berries.init_berry(map, event, berry, stage)` | `set_tree` (stage 4 by default) |
-| `here?`, `get_stage`, `get_berry_id`, `take`, `plant`, `water`, `watered?` | the service, on the event that runs |
-| `get_berry_internal_id` and `GameData::Text.get(40, …)` | the berry's short name (Studio's file 40: "Oran"), by its item |
+| `<module>::Berries.init_berry(map, event, berry, stage)` | `init_berry(map, event, berry, stage := 4)`: a symbol or Studio's number |
+| `here?(@event_id)` | `berry_here(event_id)` (0: this event) |
+| `get_stage`, `get_berry_id` | `berry_stage`, `berry_number` (0 for soil, as the reference's) |
+| `get_berry_internal_id` and `GameData::Text.get(40, …)` | `berry_tag`: the berry's short name |
+| `GameData::Item[id].name` | `item_name(id)` |
+| `take` | `take_berries`: how many, 0 if none fit |
+| `plant(@event_id, id)` | `plant_berry(event_id, id)` |
 | `update_event` | nothing: the look follows by itself |
-| `GamePlay::Bag.new(:berry)` | the bag in a new mode, `plant`: its berries pocket only, the berry chosen given back |
+| `GamePlay::Bag.new(:berry)` … `return_data` | `await choose_berry()`: the bag in its `plant` mode on the berries pocket, Studio's number of the berry chosen, -1 if none |
+
+The bag's `plant` mode (feature 8): confirm on a berry closes with it as
+`result`, on another item the buzzer; its key says Plant
+(`wg.bag.key_plant`, Studio's 9000:156).
+
+Studio's harvest words count the berries with its plural branches
+(`Berr[VAR NUMBRNCH(0003,0301)]yies`): the message importer writes them
+`Berr{plural_3?ies|y}`, a script's `text.set_plural(…)` sets them, and a
+branch on a value never set takes its second form (feature 5): one berry.
+`[VAR ITEMPLUR0]` shows nothing, as the reference's.
 
 The harvest's jingle is the common event's own (its Play ME).
 
-## Question for Ludovic
-
-The Sprayduck: Studio's sample gives it but nothing uses it. Proposed:
-used from the bag facing a tree that grows, it asks Studio's question
-(38:8, "The soil is dry... water it?") or says it is damp (38:7), and
-waters (38:9). Else, as Studio's: it does nothing.
-
 ## Tests
 
-The service on its own (stages over time, from a stage set, watering once
-a stage, the yield, a full bag, the save, both clocks), the look on a map
-(every stage, empty soil, case of the files), the bag's `plant` mode,
-Studio's words, the sample's two trees and its common event (play judge).
+`tests/berries/berries_test.gd`: stages over time, from a stage set, the
+clock going back, no growth, not a berry; watering, drying, once a stage,
+the yield and its most; taking, a full bag; the save; the look on the map,
+every stage, the soil, a page shown again, once a second, a map shown
+after, a sheet missing; the watering can, asked, damp, facing nothing;
+the bag's `plant` mode; the game's minutes. The Studio layer's: the items'
+berry data and watering cans, the plural branches, coded variables, the
+words of scripts, choosing a berry, the sheets copied, the key word. The
+sample's play judge: its two trees and their common event.

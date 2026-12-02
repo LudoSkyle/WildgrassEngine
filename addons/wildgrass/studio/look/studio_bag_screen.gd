@@ -49,6 +49,7 @@ const CHOICES_BOTTOM := 200
 ## `hold` mode, the info key's, the sort key's, the cancel key's in each.
 @export var key_action_text := "wg.bag.key_action"
 @export var key_give_text := "wg.bag.key_give"
+@export var key_plant_text := "wg.bag.key_plant"
 @export var key_info_text := "wg.bag.key_info"
 @export var key_sort_text := "wg.bag.key_sort"
 @export var key_quit_text := "wg.bag.key_quit"
@@ -299,7 +300,7 @@ func _build(shown_mode: StringName) -> void:
 	# `overlay_<language>`, else `overlay_en`, as every picture is found.
 	var overlay := _sprite(self, "bag/overlay_", Vector2.ZERO)
 	overlay.name = "Overlay"
-	_frame.add_keys(self, [key_give_text if shown_mode == &"hold" else key_action_text, key_info_text, key_sort_text, key_quit_text if shown_mode == &"menu" else key_cancel_text])
+	_frame.add_keys(self, [{&"hold": key_give_text, &"plant": key_plant_text}.get(shown_mode, key_action_text), key_info_text, key_sort_text, key_quit_text if shown_mode == &"menu" else key_cancel_text])
 	_search_bar = _sprite(self, "bag/search_bar", Vector2(3, 220))
 	_search_bar.name = "SearchBar"
 	_search_bar.visible = false

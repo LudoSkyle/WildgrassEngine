@@ -3,6 +3,9 @@
 ## the texts service's. The Studio layer's.
 extends RefCounted
 
+## How many plural branches a text has at most, as the reference's.
+const PLURALS := 8
+
 var _texts: WeakRef
 ## The variables set, for `reset_variables()`.
 var _set: Dictionary[StringName, bool] = {}
@@ -20,6 +23,20 @@ func set_variable(token: String, value: Variant) -> void:
 	var name := name_of(token)
 	texts.call(&"set_value", name, str(value))
 	_set[name] = true
+
+
+## Studio's plural branches (`{plural_n?…|…}`): branch `value_or_index` (a
+## number) said for more than one or not as `value`; else every branch as
+## `value_or_index`, as the reference's `set_plural`.
+func set_plural(value_or_index: Variant = true, value := true) -> void:
+	var texts: Object = _texts.get_ref()
+	if texts == null:
+		return
+	var indexes: Array = [value_or_index] if value_or_index is int else range(PLURALS)
+	for index: int in indexes:
+		var name := StringName("plural_%d" % index)
+		texts.call(&"set_value", name, value if value_or_index is int else bool(value_or_index))
+		_set[name] = true
 
 
 ## Takes `token`'s value back.
@@ -41,4 +58,9 @@ func reset_variables() -> void:
 
 ## The placeholder `token` is in messages: `[TEAM]` is `team`.
 static func name_of(token: String) -> StringName:
+	# `[VAR ITEM2(0001)]` as the importer writes it in messages: `{item2_1}`.
+	var coded := RegEx.create_from_string("^\\[VAR (\\w+)(?:\\(([0-9A-Fa-f]+)[^)]*\\))?\\]$").search(token)
+	if coded != null:
+		var value_name := coded.get_string(1).to_lower()
+		return StringName(value_name + ("_%d" % coded.get_string(2).hex_to_int() if not coded.get_string(2).is_empty() else ""))
 	return StringName(token.trim_prefix("[").trim_suffix("]").to_lower())

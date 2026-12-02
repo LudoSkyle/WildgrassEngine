@@ -547,6 +547,22 @@ func test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_field
 	assert_float(written["cadence"][2][1]).is_equal_approx(60.0 / 9.0, 0.0001)
 
 
+func test_studio_s_berry_trees_sheets_are_copied_and_named_in_the_berries_config() -> void:
+	_importer.config_folder = _world.sandbox.root + "config"
+	_importer._events_reader().sheets_folder = _world.sandbox.root + "graphics/game_characters"
+	assert_str(_importer.write_berries()).is_empty()
+	for name: String in ["Z_BP", "z_b155", "z_b686", "z_bush", "npc"]:
+		_world.sandbox.write("graphics/characters/%s.png" % name, name)
+	assert_str(_importer.write_berries()).is_equal(_world.sandbox.root + "config/berries.json")
+	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/berries.json"))
+	var folder := _world.sandbox.root + "graphics/game_characters/"
+	assert_dict(written).is_equal({"planted_sheet": folder + "Z_BP.png", "sheets": folder + "z_b{number}.png"})
+	var copied := Array(DirAccess.get_files_at(folder))
+	copied.sort()
+	assert_array(copied).is_equal(["Z_BP.png", "z_b155.png", "z_b686.png"])
+	assert_str(FileAccess.get_file_as_string(folder + "z_b155.png")).is_equal("z_b155")
+
+
 func test_studio_s_text_colors_go_into_the_dialogue_config_its_other_fields_kept() -> void:
 	_world.sandbox.write_json("config/dialogue.json", {"letters_per_second": 30})
 	_importer.config_folder = _world.sandbox.root + "config"

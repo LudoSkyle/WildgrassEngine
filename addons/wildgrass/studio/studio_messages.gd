@@ -87,6 +87,9 @@ func convert_text(text: String, language: String) -> String:
 	text = text.replace("...", "…").replace(" $", MONEY)
 	for token in text_variables:
 		text = text.replace(token, "{%s}" % token.trim_prefix("[").trim_suffix("]").to_lower())
+	text = _sub(text, "\\[VAR NUMBRNCH\\(([0-9A-Fa-f]{4}),([0-9A-Fa-f]{4})\\)\\]([^\\[]*)", _plural_branch)
+	# An item's plural mark: nothing shown, as the reference's.
+	text = _sub(text, "\\[VAR ITEMPLUR[0-9]\\]", func(_found: RegExMatch) -> String: return "")
 	text = _sub(text, "\\[VAR (\\w+)(?:\\(([^)]*)\\))?\\]", _var)
 	if text.contains("\\G") or text.contains("\\g"):
 		_count("message: money window", "")
@@ -204,6 +207,19 @@ func _actor_name(found: RegExMatch) -> String:
 func _gendered(found: RegExMatch) -> String:
 	var forms := found.get_string(1).split("§")
 	return "{flag:%s?%s|%s}" % [GIRL, forms[0], forms[1] if forms.size() > 1 else ""]
+
+
+## Studio's plural branch `[VAR NUMBRNCH(000n,PPSS)]`: of the text after it,
+## its first `SS` letters said for one, the next `PP` for more, as the
+## reference reads it: `{plural_n?more|one}`, `plural_n` set by a script
+## (`text.set_plural`).
+func _plural_branch(found: RegExMatch) -> String:
+	var index := found.get_string(1).hex_to_int()
+	var lengths := found.get_string(2).hex_to_int()
+	var after := found.get_string(3)
+	var one := after.substr(0, lengths & 0xFF)
+	var more := after.substr(lengths & 0xFF, lengths >> 8)
+	return "{plural_%d?%s|%s}%s" % [index, more, one, after.substr((lengths & 0xFF) + (lengths >> 8))]
 
 
 ## Studio's `[VAR NAME(000n)]`: the value `name_n`, as the Studio layer reads it.

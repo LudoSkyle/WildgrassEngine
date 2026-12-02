@@ -67,6 +67,8 @@ var _locked: WgEvent
 var _hold: Array = []
 ## The texts service, for scripts' words (feature 22); null without one.
 var texts: Object
+## Berry trees (feature 28), for the words of scripts.
+var berries: Object
 ## The party, the Pokémon maker and the trainer, for scripts' words
 ## (feature 23); null without them.
 var party: Object

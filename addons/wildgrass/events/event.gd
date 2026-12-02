@@ -18,6 +18,9 @@ var erased := false
 var starting := false
 ## The column of its sheet it shows at rest: its page's, or a route's.
 var pattern := 0
+## A look over its pages' (a berry tree's, feature 28): `[sheet,
+## direction]`; empty: its page's.
+var look_over: Array = []
 
 var _locked := false
 var _before_lock := Vector2i.ZERO
@@ -60,7 +63,26 @@ func apply_page(shown: WgEventPage) -> void:
 	if shown != null and shown.direction != _page_direction:
 		_page_direction = shown.direction
 		facing = shown.direction
+	if not look_over.is_empty():
+		show_graphic(look_over[0], look_over[1], 0)
+		return
 	show_graphic(shown.sheet if shown != null else null, facing, shown.pattern if shown != null else 0)
+
+
+## Shows `sheet` facing `direction` over its pages, whatever page shows,
+## until `clear_look()`.
+func set_look(sheet: Texture2D, direction: Vector2i) -> void:
+	look_over = [sheet, direction]
+	show_graphic(sheet, direction, 0)
+
+
+## Its page's look again.
+func clear_look() -> void:
+	if look_over.is_empty():
+		return
+	look_over = []
+	_page_direction = Vector2i.ZERO
+	apply_page(page)
 
 
 ## Shows `sheet` (none: nothing), facing `direction`, column `pattern` at

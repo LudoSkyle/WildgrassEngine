@@ -218,6 +218,10 @@ func _fill_placeholder(found: RegExMatch, escape: bool, values: Dictionary) -> S
 		shown = _key_name(argument)
 	elif argument.is_empty():
 		shown = values[value_name] if values.has(value_name) else value(StringName(value_name))
+	if shown == null and found.get_start(3) >= 0 and argument.is_empty():
+		# A branch on a value never set takes its second form: a plural not
+		# said is one, as Studio's.
+		return found.get_string(4)
 	if shown == null:
 		_warn_once("no value for %s" % found.get_string())
 		return found.get_string()

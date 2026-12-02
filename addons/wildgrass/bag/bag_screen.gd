@@ -10,10 +10,10 @@
 ##
 ## `Wildgrass.screens.open(&"bag")`; arguments: `pocket`, the id of the pocket
 ## shown first (where the screen was left in its mode, else the first one, see
-## `WgBagConfig.remember_place`); `mode`: `menu` (the default), or `hold`, to
-## choose an item a Pokémon can hold (feature 25): confirm on one closes with
-## its id as `result`, another is refused with the `buzzer` sound, cancel
-## closes with none; `pockets`, the ids of the pockets shown, in order (all
+## `WgBagConfig.remember_place`); `mode`: `menu` (the default), `hold`, to
+## choose an item a Pokémon can hold (feature 25), or `plant`, a berry to
+## plant (feature 28): confirm on one closes with its id as `result`,
+## another is refused with the `buzzer` sound, cancel closes with none; `pockets`, the ids of the pockets shown, in order (all
 ## of them); `bag`, `dialogue`, `texts`, `audio`, `party`, `screens`, the
 ## services (the engine's), and what the party screen is given for Give.
 class_name WgBagScreen
@@ -85,9 +85,9 @@ var texts: _Texts
 var audio: Object
 var party: Object
 var screens: Object
-## `menu` or `hold`.
+## `menu`, `hold` or `plant`.
 var mode: StringName = &"menu"
-## In the `hold` mode, the item chosen; empty if none.
+## In the `hold` and `plant` modes, the item chosen; empty if none.
 var result: StringName = &""
 ## The ids of the pockets, in order.
 var pockets: Array[StringName] = []
@@ -397,8 +397,8 @@ func _act() -> void:
 		close()
 		return
 	var item := bag.item(id)
-	if mode == &"hold":
-		if item.holdable:
+	if mode == &"hold" or mode == &"plant":
+		if item.holdable if mode == &"hold" else item.data.has("berry"):
 			result = id
 			close()
 		elif audio != null:

@@ -67,6 +67,12 @@ func test_studio_s_codes_become_the_engine_s_placeholders_and_tags() -> void:
 	assert_str(_converted("\\t[11, 1]")).is_equal("[color=#ff0000]No[/color]")
 
 
+func test_studio_s_plural_branches_and_item_plural_marks_as_the_reference_reads_them() -> void:
+	assert_str(_converted("Took [VAR NUM2(0003)] Berr[VAR NUMBRNCH(0003,0301)]yies from [VAR ITEMPLUR0][VAR ITEM2(0001)]!")).is_equal("Took {num2_3} Berr{plural_3?ies|y} from {item2_1}!")
+	assert_str(_converted("Baie[VAR NUMBRNCH(0003,0100)]s récoltée[VAR NUMBRNCH(0003,0100)]s [VAR ITEMPLUR1]ici")).is_equal("Baie{plural_3?s|} récoltée{plural_3?s|} ici")
+	assert_str(_converted("A[VAR NUMBRNCH(000A,0201)]xyz.")).is_equal("A{plural_10?yz|x}.")
+
+
 func test_what_the_engine_cannot_show_yet_is_counted_once_never_kept_as_code() -> void:
 	_sandbox.write("Data/Text/Dialogs/4.csv", "en,fr\n\"\\G:[face=0,x;city=y]:Cash\\^ \\spd[2]\\img[a,b,0,0]\",\"\\GSous\"\n")
 	var key := _messages.text_of("4, 0")

@@ -58,6 +58,9 @@ func _initialize() -> void:
 				project.set_value("input", setting.trim_prefix("input/"), inputs[setting])
 			project.save("res://project.godot")
 			print("Studio's keys added to %d input actions (Project Settings > Input Map)" % inputs.size())
+	var berries := importer.write_berries()
+	if not berries.is_empty():
+		print("Studio's berry trees' sheets: %s" % berries)
 	var start := importer.write_start()
 	if not start.is_empty():
 		print("a new game starts as Studio's: %s" % start)

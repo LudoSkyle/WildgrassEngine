@@ -25,7 +25,7 @@ var _sheet: Texture2D
 
 
 func before_test() -> void:
-	_world = World.new(self, {"numbers": {"19": "hub"}})
+	_world = World.new(self, {"numbers": {"19": "hub", "20": "harbour"}})
 	_world.sandbox.set_setting(WgScriptContext.SETTING, _Studio.SCRIPT_CONTEXT)
 	_world.map({Vector2i(9, 9): T.WALL}, Vector2i(12, 12))
 	_player = _world.walker(Vector2i(5, 6), WgPlayerInput.new())
@@ -143,6 +143,78 @@ func test_text_variables_fill_messages_until_reset() -> void:
 	assert_str(_world.texts.format("{team} {pkm1}")).is_equal("Fire {pkm1}")
 	await _script("text.reset_variables()")
 	assert_str(_world.texts.format("{team}")).is_equal("{team}")
+
+
+func test_coded_variables_and_plural_branches_as_messages_name_them() -> void:
+	await _script("text.set_variable(\"[VAR ITEM2(0001)]\", \"Oran Berry\")\ntext.set_variable(\"[VAR BERRY(0007)]\", \"Oran\")\ntext.set_plural(true)")
+	assert_str(_world.texts.format("{item2_1} {berry_7} Berr{plural_3?ies|y}")).is_equal("Oran Berry Oran Berries")
+	await _script("text.set_plural(false)")
+	assert_str(_world.texts.format("Berr{plural_3?ies|y} {plural_7?s|}.")).is_equal("Berry .")
+	await _script("text.set_plural(7, true)")
+	assert_str(_world.texts.format("Berr{plural_3?ies|y}{plural_7?s|}.")).is_equal("Berrys.")
+	await _script("text.reset_variables()")
+	assert_str(_world.texts.format("{item2_1} Berr{plural_7?ies|y}")).is_equal("{item2_1} Berry")
+
+
+func _berries_world() -> WgEvent:
+	_world.sandbox.write_json("config/bag.json", {"max_count": 3, "pockets": [{"id": "items", "name": "Items"}, {"id": "berries", "name": "Berries"}]})
+	var oran := WgItem.new()
+	oran.id = &"oran_berry"
+	oran.name = "Oran Berry"
+	oran.pocket = &"berries"
+	oran.stacks = true
+	oran.data = {"number": 155, "berry": {"growth_hours": 16.0, "drain_hours": 7.0, "min_yield": 2, "max_yield": 5, "tag": "{oran_tag}"}}
+	_world.texts.set_value(&"oran_tag", "Oran")
+	_world.items.register(oran)
+	_world.maps._ids[_world.maps.current] = &"hub"
+	_world.maps.current_id = &"hub"
+	_world.daytime.forced_minutes = 100.0
+	_world.berries.texture_of = func(_path: String) -> Texture2D: return _sheet
+	return _event(Vector2i(5, 5), 12)
+
+
+func test_studio_s_berry_trees_are_the_engine_s_on_this_event() -> void:
+	var tree := _berries_world()
+	await _script("init_berry(19, 12, &\"oran_berry\", 3)\ninit_berry(20, 4, 155)")
+	assert_array([_world.berries.stage(&"hub", "Event12"), _world.berries.stage(&"harbour", "Event4"), _world.berries.stage(&"hub", "Event4")]).is_equal([3, 4, -1])
+	await _script("set_gv(26, berry_stage(0))\nset_gv(27, berry_number(0))\nset_gv(28, berry_tag(0))\nset_gv(29, item_name(gv(27)))\nset_gv(30, 1 if berry_here(12) else 0)\nset_gv(31, item_name(&\"nothing\"))", tree)
+	assert_array([26, 27, 28, 29, 30, 31].map(func(number: int) -> Variant: return _world.story.value(StringName("variable_%d" % number)))).is_equal([3, 155, "Oran", "Oran Berry", 1, ""])
+	_world.daytime.forced_minutes += 240.0
+	await _script("set_gv(28, take_berries(0))", tree)
+	assert_array([_world.story.value(&"variable_28"), _world.bag.count(&"oran_berry")]).is_equal([2, 2])
+	await _script("set_gv(26, berry_stage(0))\nset_gv(27, berry_number(0))\nset_gv(28, berry_tag(0))\nset_gv(30, 1 if berry_here(0) else 0)", tree)
+	assert_array([26, 27, 28, 30].map(func(number: int) -> Variant: return _world.story.value(StringName("variable_%d" % number)))).is_equal([0, 0, "", 0])
+	await _script("set_gv(28, take_berries(0))", tree)
+	assert_int(_world.story.value(&"variable_28")).is_equal(0)
+	# A bag too full to take them: none, the tree stays.
+	await _script("init_berry(19, 12, 155)\nset_gv(28, take_berries(0))", tree)
+	assert_array([_world.story.value(&"variable_28"), _world.berries.stage(&"hub", "Event12"), _world.bag.count(&"oran_berry")]).is_equal([0, 4, 2])
+	await _script("plant_berry(0, 155)", tree)
+	assert_array([_world.berries.berry(&"hub", "Event12"), _world.berries.stage(&"hub", "Event12")]).is_equal([&"oran_berry", 0])
+	# An event that is not there: nothing.
+	await _script("plant_berry(40, 155)\nset_gv(26, berry_stage(40))\nset_gv(28, take_berries(40))", tree)
+	assert_array([_world.story.value(&"variable_26"), _world.story.value(&"variable_28")]).is_equal([0, 0])
+
+
+func test_choosing_a_berry_opens_the_bag_on_its_berries_studio_s_number_or_none() -> void:
+	var tree := _berries_world()
+	_world.bag.add(&"oran_berry")
+	var chosen := [0]
+	var choose := func() -> void:
+		var run := _Run.new(_world.events)
+		run.setup([] as Array[WgEventCommand], tree)
+		await run.run_script("set_gv(26, await choose_berry())")
+		chosen[0] = _world.story.value(&"variable_26")
+	choose.call()
+	var bag := _world.screens.top() as WgBagScreen
+	assert_array([bag.mode, bag.pockets]).is_equal([&"plant", [&"berries"]])
+	_press("ui_accept")
+	await await_idle_frame()
+	assert_int(chosen[0]).is_equal(155)
+	choose.call()
+	_press("ui_cancel")
+	await await_idle_frame()
+	assert_int(chosen[0]).is_equal(-1)
 
 
 func test_the_studio_layer_names_its_context_unless_the_game_names_one() -> void:
