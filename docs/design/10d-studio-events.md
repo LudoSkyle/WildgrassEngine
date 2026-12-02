@@ -82,6 +82,9 @@ Studio's codes, in the order Studio reads them:
 | `...`, ` $` | `…`, a space that does not break |
 | a text variable a script sets (`[POKE]`) | `{poke}` |
 | `[VAR NAME(000n)]` | `{name_n}`, as the Studio layer reads it |
+| `[VAR NUMBRNCH(000n,PPSS)]` and the text after it | `{plural_n?more\|one}`: its first `SS` letters for one, the next `PP` for more, as the reference reads them; `plural_n` set by a script's `text.set_plural` |
+| `[VAR ITEMPLUR0]`, `[VAR iCOLOR2(0001)]` | nothing: the reference never sets them |
+| a message of Studio's lines alone, one a row | one key, `dialogs.<file>.<a>+<b>`, their words joined in each language |
 | `:[name=Ann,2]:`, `align`, `lookto` | `[speaker=Ann][speaker_color=#…]`, `[align=…]`, `[look_to=…]` |
 | `\c[n]` | `[color=#…]` (the fill row of `graphics/windowskins/_colors.png`), `\c[0]` back to the default |
 | `[WAIT n]` | `[pause=n/60]` |

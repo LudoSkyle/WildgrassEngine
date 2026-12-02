@@ -71,7 +71,43 @@ func text_of(raw: String) -> String:
 	found = _whole_text.search(raw.strip_edges())
 	if found != null:
 		return _key(100000 + found.get_string(1).to_int(), found.get_string(2).to_int())
+	var lines := _lines_of(raw)
+	if not lines.is_empty():
+		return _joined_key(lines)
 	return convert_text(raw, _default_language())
+
+
+## A message of nothing but Studio's lines, one a row (`\t[38,0]` then
+## `\t[38,1]`): each [file, line]; empty if it is not one.
+func _lines_of(raw: String) -> Array:
+	var rows := raw.strip_edges().split("\n")
+	if rows.size() < 2:
+		return []
+	var lines := []
+	for row in rows:
+		var found := _whole_text.search(row.strip_edges())
+		if found == null:
+			return []
+		lines.append([100000 + found.get_string(1).to_int(), found.get_string(2).to_int()])
+	return lines
+
+
+## The key of Studio's `lines` said one a row (`dialogs.100038.0+1`), their
+## words joined in each language.
+func _joined_key(lines: Array) -> String:
+	var parts: Array[String] = []
+	for each: Array in lines:
+		parts.append(("%d" % each[1]) if each[0] == lines[0][0] else "%d.%d" % [each[0], each[1]])
+	var key := "dialogs.%d.%s" % [lines[0][0], "+".join(parts)]
+	if not translations.has(key):
+		var words := {}
+		for code in languages():
+			var said: Array[String] = []
+			for each: Array in lines:
+				said.append(convert_text(line(each[0], each[1], code), code))
+			words[code] = "\n".join(said)
+		translations[key] = words
+	return key
 
 
 ## Studio's `text`, in `language`, as the engine shows it.
@@ -88,8 +124,9 @@ func convert_text(text: String, language: String) -> String:
 	for token in text_variables:
 		text = text.replace(token, "{%s}" % token.trim_prefix("[").trim_suffix("]").to_lower())
 	text = _sub(text, "\\[VAR NUMBRNCH\\(([0-9A-Fa-f]{4}),([0-9A-Fa-f]{4})\\)\\]([^\\[]*)", _plural_branch)
-	# An item's plural mark: nothing shown, as the reference's.
-	text = _sub(text, "\\[VAR ITEMPLUR[0-9]\\]", func(_found: RegExMatch) -> String: return "")
+	# An item's plural mark and the item's colour, never set by the
+	# reference: nothing shown, as there.
+	text = _sub(text, "(?i)\\[VAR (?:ITEMPLUR[0-9]|ICOLOR[0-9]*(?:\\([^)]*\\))?)\\]", func(_found: RegExMatch) -> String: return "")
 	text = _sub(text, "\\[VAR (\\w+)(?:\\(([^)]*)\\))?\\]", _var)
 	if text.contains("\\G") or text.contains("\\g"):
 		_count("message: money window", "")

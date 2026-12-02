@@ -201,7 +201,8 @@ func test_a_grown_tree_s_berries_go_to_the_bag_and_the_soil_is_left() -> void:
 	_later(960.0)
 	assert_int(_berries.take(MAP, "Event1")).is_equal(2)
 	assert_int(_world.bag.count(&"oran_berry")).is_equal(2)
-	assert_int(_berries.stage(MAP, "Event1")).is_equal(-1)
+	# The soil left: no tree, neither dry nor giving.
+	assert_array([_berries.stage(MAP, "Event1"), _berries.is_dry(MAP, "Event1"), _berries.yield_of(MAP, "Event1"), _berries.water(MAP, "Event1")]).is_equal([-1, false, 0, false])
 	assert_int(_berries.take(MAP, "Event1")).is_equal(0)
 	assert_array(told).is_equal([[MAP, "Event1"], [MAP, "Event1"]])
 
@@ -224,9 +225,16 @@ func test_every_tree_is_saved_restored_and_a_new_game_has_none() -> void:
 	assert_int(_berries.stage(MAP, "Event1")).is_equal(-1)
 	_berries.restore(saved)
 	assert_array([_berries.stage(MAP, "Event1"), _berries.stage(&"other", "Event7"), _berries.is_dry(MAP, "Event1"), (_berries.state()["trees"]["garden"]["Event1"]["watered"] as Array)]).is_equal([1, 2, false, [0]])
-	_berries.restore({"trees": {"garden": {"Event2": {"berry": ""}, "Event3": "nonsense"}, "nowhere": 3}})
+	_berries.restore({"trees": {"garden": {"Event2": {"stage": 2}, "Event3": "nonsense"}, "nowhere": 3}})
 	assert_array([_berries.stage(MAP, "Event1"), _berries.stage(MAP, "Event2"), _berries.stage(MAP, "Event3")]).is_equal([-1, -1, -1])
 	assert_dict(_berries.state()).is_equal({"trees": {}})
+	# A harvest's soil is kept.
+	_berries.set_tree(MAP, "Event1", &"oran_berry")
+	_berries.take(MAP, "Event1")
+	saved = JSON.parse_string(JSON.stringify(_berries.state()))
+	_berries.reset()
+	_berries.restore(saved)
+	assert_array([_berries.stage(MAP, "Event1"), _berries.berry(MAP, "Event1"), (_berries.state()["trees"] as Dictionary).has("garden")]).is_equal([-1, &"", true])
 
 
 func test_a_tree_on_the_map_shows_its_stage_and_the_soil_its_page() -> void:
@@ -245,8 +253,15 @@ func test_a_tree_on_the_map_shows_its_stage_and_the_soil_its_page() -> void:
 	_world.events.refresh(event)
 	event.apply_page(event.page)
 	assert_array(_shown(event).slice(0, 2)).is_equal([grown, Vector2i.UP])
+	# Taken, its soil is shown: nothing, solid, faced as the tree was.
 	_berries.take(MAP, "Event1")
-	assert_array(_shown(event)).is_equal(own)
+	assert_array(_shown(event)).is_equal([null, Vector2i.DOWN, false, false])
+	assert_bool(event.is_stepped_on()).is_false()
+	# A place with no tree shows its page.
+	var bare := _tree_event(Vector2i(8, 5), 3)
+	bare.set_look(grown, Vector2i.UP)
+	_world.maps.map_changed.emit(_world.maps.current)
+	assert_array(_shown(bare)).is_equal(own)
 
 
 func test_a_tree_set_before_its_map_is_shown_shows_as_the_map_comes() -> void:

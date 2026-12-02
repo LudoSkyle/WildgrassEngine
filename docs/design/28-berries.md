@@ -70,7 +70,9 @@ Wildgrass.berries.take(&"map019", "Event12")     # how many went to the bag
   since it was watered (dry when planted). `water()` makes it damp and
   counts the stage it is at, once.
 - **Taking**, at stage 4: `min + (max − min) × min(4, stages watered) / 4`
-  into the bag (whole numbers, as the reference's); the soil is empty. A
+  into the bag (whole numbers, as the reference's). The soil stays, saved:
+  nothing shown, solid and faced as the tree was (the reference keeps the
+  tree's sheet, hidden), so that talking to it offers to plant again. A
   bag that cannot hold them all takes none: `take()` says -1 and the tree
   stays (the reference adds them anyway).
 - **Saved** (a part, `berries`): each tree's berry, stage set, minute set,
@@ -133,7 +135,11 @@ Studio's harvest words count the berries with its plural branches
 (`Berr[VAR NUMBRNCH(0003,0301)]yies`): the message importer writes them
 `Berr{plural_3?ies|y}`, a script's `text.set_plural(…)` sets them, and a
 branch on a value never set takes its second form (feature 5): one berry.
-`[VAR ITEMPLUR0]` shows nothing, as the reference's.
+`[VAR ITEMPLUR0]` and `[VAR iCOLOR2(0001)]`, never set by the reference,
+show nothing, as there. A message made of Studio's lines one a row (the
+soil's `\t[38,0]` then `\t[38,1]`) is one key, `dialogs.100038.0+1`, their
+words joined in each language: it was written in the project's first
+language only.
 
 The harvest's jingle is the common event's own (its Play ME).
 

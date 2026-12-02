@@ -19,7 +19,7 @@ var starting := false
 ## The column of its sheet it shows at rest: its page's, or a route's.
 var pattern := 0
 ## A look over its pages' (a berry tree's, feature 28): `[sheet,
-## direction]`; empty: its page's.
+## direction, blocks]`; empty: its page's.
 var look_over: Array = []
 
 var _locked := false
@@ -64,16 +64,23 @@ func apply_page(shown: WgEventPage) -> void:
 		_page_direction = shown.direction
 		facing = shown.direction
 	if not look_over.is_empty():
-		show_graphic(look_over[0], look_over[1], 0)
+		_show_look()
 		return
 	show_graphic(shown.sheet if shown != null else null, facing, shown.pattern if shown != null else 0)
 
 
 ## Shows `sheet` facing `direction` over its pages, whatever page shows,
-## until `clear_look()`.
-func set_look(sheet: Texture2D, direction: Vector2i) -> void:
-	look_over = [sheet, direction]
-	show_graphic(sheet, direction, 0)
+## until `clear_look()`; `blocks`: it blocks and is faced even with no
+## sheet (a berry tree's soil).
+func set_look(sheet: Texture2D, direction: Vector2i, blocks := false) -> void:
+	look_over = [sheet, direction, blocks]
+	_show_look()
+
+
+func _show_look() -> void:
+	show_graphic(look_over[0], look_over[1], 0)
+	if look_over[2]:
+		through = page == null or passes_walls
 
 
 ## Its page's look again.
@@ -111,7 +118,7 @@ func is_locked() -> bool:
 func is_stepped_on() -> bool:
 	if page == null:
 		return false
-	if invisible_blocker or (_sheet != null and not passes_walls):
+	if invisible_blocker or (_sheet != null and not passes_walls) or (not look_over.is_empty() and look_over[2] and not passes_walls):
 		return false
 	return walkers == null or not walkers.tiles.is_solid(cell, level)
 

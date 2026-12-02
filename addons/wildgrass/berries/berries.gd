@@ -110,7 +110,7 @@ func berry(map_id: StringName, place: String) -> StringName:
 ## growth, from the stage it was set at.
 func stage(map_id: StringName, place: String) -> int:
 	var tree := _tree(map_id, place)
-	if tree.is_empty():
+	if tree.is_empty() or str(tree["berry"]).is_empty():
 		return -1
 	var per_stage := float(_berry_data(tree["berry"]).get("growth_hours", 0.0)) * 15.0
 	if per_stage <= 0.0:
@@ -123,7 +123,7 @@ func stage(map_id: StringName, place: String) -> int:
 ## than its berry's drain time. False for soil.
 func is_dry(map_id: StringName, place: String) -> bool:
 	var tree := _tree(map_id, place)
-	if tree.is_empty():
+	if tree.is_empty() or str(tree["berry"]).is_empty():
 		return false
 	var at := float(tree["watered_at"])
 	return at < 0.0 or _now() - at >= float(_berry_data(tree["berry"]).get("drain_hours", 0.0)) * 60.0
@@ -147,7 +147,7 @@ func water(map_id: StringName, place: String) -> bool:
 ## plus a quarter of the difference to its most for each stage watered.
 func yield_of(map_id: StringName, place: String) -> int:
 	var tree := _tree(map_id, place)
-	if tree.is_empty():
+	if tree.is_empty() or str(tree["berry"]).is_empty():
 		return 0
 	var data := _berry_data(tree["berry"])
 	var low := int(data.get("min_yield", 1))
@@ -165,7 +165,8 @@ func take(map_id: StringName, place: String) -> int:
 	var count := yield_of(map_id, place)
 	if not _bag.add(id, count):
 		return -1
-	(_trees[map_id] as Dictionary).erase(place)
+	# The soil stays: faced and solid, saved, as the reference's.
+	(_trees[map_id] as Dictionary)[place] = {"berry": &"", "stage": 0, "at": _now(), "watered_at": -1.0, "watered": []}
 	_changed(map_id, place)
 	return count
 
@@ -190,7 +191,8 @@ func restore(saved: Dictionary) -> void:
 		var places: Variant = trees[map_id]
 		for place: Variant in places if places is Dictionary else {}:
 			var tree: Variant = places[place]
-			if not tree is Dictionary or str(tree.get("berry", "")).is_empty():
+			# A soil left by a harvest has no berry.
+			if not tree is Dictionary or not tree.has("berry"):
 				continue
 			var watered: Array = []
 			for counted: Variant in tree.get("watered", []):
@@ -280,7 +282,10 @@ func _show(event: WgEvent, map_id: StringName, place: String) -> void:
 		if _shown[at][0] == event:
 			_shown.remove_at(at)
 	if now < 0:
-		event.clear_look()
+		if _tree(map_id, place).is_empty():
+			event.clear_look()
+		else:
+			event.set_look(null, Vector2i.DOWN, true)
 		return
 	_shown.append([event, map_id, place, now])
 	event.set_look(_sheet(berry(map_id, place), now), ROWS[now])
