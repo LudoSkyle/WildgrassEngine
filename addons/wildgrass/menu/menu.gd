@@ -21,10 +21,14 @@ var cursor: StringName = &""
 var services := {}
 ## The menu's screen while it is open.
 var screen: WgScreen
+## Entry id -> Godot action opening it from the map (the `menu` config's
+## `keys`).
+var keys: Dictionary[String, String] = {}
 
 var _screens: _ScreenRegistry
 var _entries: _Entries
 var _story: _Story
+var _missing_actions: Array[String] = []
 
 
 func _init(logger: _Log, screen_registry: _ScreenRegistry, story: _Story) -> void:
@@ -70,6 +74,37 @@ func open() -> WgScreen:
 	args["menu"] = self
 	screen = _screens.open(&"menu", args)
 	return screen
+
+
+## The entry whose key (`keys`) was just pressed; "" if none. An action
+## Godot does not have is logged once.
+func pressed_entry() -> StringName:
+	for id: String in keys:
+		var action := keys[id]
+		if action.is_empty():
+			continue
+		if not InputMap.has_action(action):
+			if action not in _missing_actions:
+				_missing_actions.append(action)
+				log.warn(&"menu", "no input action '%s' (menu config, keys.%s)" % [action, id])
+			continue
+		if Input.is_action_just_pressed(action):
+			return StringName(id)
+	return &""
+
+
+## Runs entry `id` straight from the map, as if chosen in the menu, the menu
+## not shown: not while it is shut or a screen is open, nor for an entry not
+## there or not shown now (its condition). False if not.
+func open_entry(id: StringName) -> bool:
+	if not enabled or not _screens.stack().is_empty():
+		return false
+	for entry: Dictionary in shown():
+		var callable: Callable = entry["callable"]
+		if entry["id"] == id and callable.is_valid():
+			callable.call()
+			return true
+	return false
 
 
 ## Opens the `shortcuts` screen, the items registered on the keys, as the

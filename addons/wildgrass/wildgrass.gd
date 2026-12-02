@@ -415,6 +415,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## `engine_ready` hooks first.
 func _start() -> void:
 	menu.keep_cursor = (config.get_config(&"menu") as WgMenuConfig).keep_cursor
+	menu.keys = (config.get_config(&"menu") as WgMenuConfig).keys
 	hooks.run(&"engine_ready")
 	# Every screen's scene read, and each screen prepared, while the title
 	# shows: no screen is read as it first opens.

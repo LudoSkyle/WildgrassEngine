@@ -77,6 +77,67 @@ func test_the_menu_key_opens_it_with_the_entries_whose_condition_holds() -> void
 	assert_object(_world.menu.open()).is_null()
 
 
+## Presses `action` for one frame of the player's: its key on the map; the
+## next frame, it no longer counts as just pressed.
+func _key_on_map(action: String) -> void:
+	Input.action_press(action)
+	_player.advance(0.0)
+	Input.action_release(action)
+	await await_idle_frame()
+
+
+func test_an_entry_s_key_opens_it_from_the_map_the_menu_not_shown() -> void:
+	# A key pressed by a test before, in this frame, still counts as just pressed.
+	await await_idle_frame()
+	for action: String in ["open_dex", "open_save"]:
+		InputMap.add_action(action)
+	_world.menu.add_entry(&"dex", "Dex", _mark.bind("dex", false), "", &"bag")
+	_world.menu.keys = {"dex": "open_dex", "save": "open_save", "card": "no_card_key", "gone": ""}
+	await _key_on_map("open_dex")
+	assert_array(_calls).is_equal(["dex"])
+	assert_object(_world.screens.top()).is_null()
+	# Not an entry hidden by its condition, nor while a screen is open or the menu shut.
+	_world.story.set_flag(&"save_disabled")
+	await _key_on_map("open_save")
+	assert_array(_world.screens.stack()).is_empty()
+	assert_bool(_world.menu.open_entry(&"save")).is_false()
+	_world.story.clear_flag(&"save_disabled")
+	_world.menu.enabled = false
+	assert_bool(_world.menu.open_entry(&"save")).is_false()
+	_world.menu.enabled = true
+	_world.menu.open()
+	await _key_on_map("open_dex")
+	assert_array(_calls).is_equal(["dex"])
+	assert_bool(_world.menu.open_entry(&"dex")).is_false()
+	_world.screens.top().close()
+	assert_bool(_world.menu.open_entry(&"nowhere")).is_false()
+	assert_bool(_world.menu.open_entry(&"save")).is_true()
+	assert_object(_world.screens.top()).is_not_null()
+	assert_bool(_world.screens.top() is WgMenuScreen).is_false()
+	# An action Godot does not have, said once; an empty one does nothing.
+	_world.menu.pressed_entry()
+	_world.menu.pressed_entry()
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("no input action"))).is_equal(["WARN no input action 'no_card_key' (menu config, keys.card)"])
+	_world.screens.top().close()
+	# A key held opens its entry once, as it is pressed.
+	_calls.clear()
+	Input.action_press("open_dex")
+	_player.advance(0.0)
+	await await_idle_frame()
+	_player.advance(0.0)
+	Input.action_release("open_dex")
+	assert_array(_calls).is_equal(["dex"])
+	for action: String in ["open_dex", "open_save"]:
+		InputMap.erase_action(action)
+
+
+func test_the_entries_keys_come_from_the_menu_config_none_by_default() -> void:
+	var config := _world.config.get_config(&"menu") as WgMenuConfig
+	assert_dict(config.keys).is_empty()
+	var engine := get_tree().root.get_node("Wildgrass")
+	assert_bool(is_same(engine.menu.keys, (engine.config.get_config(&"menu") as WgMenuConfig).keys)).is_true()
+
+
 func test_it_stays_shut_while_disabled() -> void:
 	_world.menu.enabled = false
 	assert_object(_world.menu.open()).is_null()
