@@ -154,6 +154,9 @@ if bag and not bag.is_closed():
   screens too. Measured on the sample, headless: the first message box
   from 21–126 ms to 2 ms, the first menu from 18–43 ms to 2.5 ms; the
   title gains one frame of 12–60 ms, about two seconds in.
+- A screen with `keep_on_close` is hidden and stopped as it closes, kept
+  in the tree, not freed; `reopen(screen, args)` opens it again on top, as
+  `open()` a new one (the message box, feature 4).
 - `WgScreen`: override `_prepare(services)` (static), `_on_open(args)`,
   `_on_close()`, `_on_input(event)`, `_repeats(key)` (false keeps a held
   key from going again, feature 4); call `close()`; signal `closed`, emitted once. A screen freed or removed

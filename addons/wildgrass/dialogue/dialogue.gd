@@ -71,6 +71,9 @@ class Request:
 var log: _Log
 ## The box on screen, or null.
 var box: WgMessageBox
+## The boxes kept between conversations, by screen name: closed, hidden,
+## opened again for the next one, as the reference keeps one window.
+var _kept: Dictionary[StringName, WgMessageBox] = {}
 ## The frame style of messages that give none: a frame the player picks.
 var style := ""
 ## Letters written per second; 0 writes each page at once. From the config
@@ -363,6 +366,17 @@ func _open_box(screen_name: StringName) -> bool:
 		var old := box
 		box = null
 		old.close()
+	# A box freed meanwhile is not kept any more.
+	var held: Variant = _kept.get(screen_name)
+	var kept := held as WgMessageBox if is_instance_valid(held) else null
+	if kept != null and kept.is_closed() and kept.get_meta(&"scene", "") == _screens.scene_path(screen_name):
+		box = _screens.reopen(kept, {"dialogue": self}) as WgMessageBox
+		if box != null:
+			opened.emit()
+			return true
+	_kept.erase(screen_name)
+	if kept != null:
+		kept.queue_free()
 	var screen := _screens.open(screen_name, {"dialogue": self})
 	if screen == null:
 		return false
@@ -372,6 +386,9 @@ func _open_box(screen_name: StringName) -> bool:
 		return false
 	box = screen
 	box.closed.connect(_on_box_closed.bind(box))
+	box.keep_on_close = true
+	box.set_meta(&"scene", _screens.scene_path(screen_name))
+	_kept[screen_name] = box
 	opened.emit()
 	return true
 

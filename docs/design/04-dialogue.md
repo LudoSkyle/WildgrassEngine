@@ -70,6 +70,12 @@ From Kotlin or C#: `call("say", …)`, then the `message_finished` signal.
 ## The box
 
 A replaceable screen, `message_box`, extending `WgMessageBox` (`WgScreen`).
+**One box for the game, as the reference keeps one window for its scene:**
+the box a conversation ends with is kept (`keep_on_close`), hidden and
+stopped, and opened again for the next one (`screens.reopen()`); a box of
+another scene, set during play, replaces it. Opening it went from 1.5-2.8 ms
+a conversation to 0.4 ms. Its choices' model button stays in it, hidden,
+so a kept box holds no node out of the tree.
 The engine's own scene uses Godot's default theme, no asset:
 
 ```
@@ -273,7 +279,9 @@ tag, tags run once in order when skipped, a tag that holds writing, a pace of
 0, tags a game cannot take, unknown tags, `tr()` then the hook and its
 options, escaping, speaker, portrait, style and its default, places, a game's
 own box, `auto`, `hold`, `walk_away`, another box screen, messages cut by
-`close()`, a freed box or a warp, a seam that keeps the box, a click, option
+`close()`, a freed box or a warp, a seam that keeps the box, the box kept
+between conversations (hidden, stopped, no node out of the tree) and opened
+again, another box scene replacing it, a click, option
 and config errors, missing actions; choices shown once written, the default,
 moving round, cancel and its values, `confirm()`, disabled choices, the mouse,
 only the config's actions, scrolling and fitting the screen, placing,

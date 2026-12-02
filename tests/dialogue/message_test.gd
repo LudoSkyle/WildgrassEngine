@@ -448,6 +448,44 @@ func test_close_freeing_the_box_or_a_map_change_end_pending_messages() -> void:
 	assert_bool(_world.dialogue.is_open()).is_false()
 
 
+func test_the_box_is_kept_between_conversations_and_opened_again() -> void:
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	var first_talk := _say("One.")
+	var kept := _box()
+	_world.dialogue.close()
+	assert_bool(first_talk[0]).is_true()
+	# Kept, it holds no node out of the tree: its choices' model neither.
+	assert_float(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)).is_equal(orphans)
+	# Hidden and stopped, still in the tree, out of the screens open.
+	assert_array([kept.is_closed(), kept.visible, kept.process_mode, kept.is_inside_tree()]).is_equal([true, false, Node.PROCESS_MODE_DISABLED, true])
+	assert_array(_world.screens.stack()).is_empty()
+	var opened := [0]
+	_world.dialogue.opened.connect(func() -> void: opened[0] += 1)
+	_say("Two.")
+	assert_object(_box()).is_same(kept)
+	assert_array([kept.is_closed(), kept.visible, _world.screens.stack()]).is_equal([false, true, [kept]])
+	assert_int(opened[0]).is_equal(1)
+	assert_str(_shown()).is_empty()
+	_world.dialogue.close()
+	# Another box set during play: a new one, the old one freed.
+	_world.screens.set_scene(&"message_box", _other_box())
+	_say("Three.")
+	assert_object(_box()).is_not_same(kept)
+	await get_tree().process_frame
+	assert_bool(is_instance_valid(kept)).is_false()
+
+
+## A message box scene of its own: the engine's, saved again elsewhere.
+func _other_box() -> String:
+	var path := _world.sandbox.root + "other_box.tscn"
+	var copy := (load("res://addons/wildgrass/dialogue/message_box.tscn") as PackedScene).instantiate()
+	var packed := PackedScene.new()
+	packed.pack(copy)
+	copy.free()
+	ResourceSaver.save(packed, path)
+	return path
+
+
 func test_crossing_a_seam_keeps_the_box() -> void:
 	var build := MapBuilder.new(_world.sandbox)
 	var route := build.map(&"route")

@@ -238,3 +238,31 @@ func test_stopping_takes_back_every_scene_still_read_and_prepares_none() -> void
 		return ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
 	assert_array(still).is_empty()
 
+
+func test_a_screen_kept_on_close_hides_and_stops_then_opens_again_on_top() -> void:
+	_screens.register(&"bag", _sandbox.scene("bag.tscn", RecordingScreen))
+	_screens.register(&"party", _sandbox.scene("party.tscn", RecordingScreen))
+	var kept := _screens.open(&"bag", {"first": true}) as RecordingScreen
+	kept.keep_on_close = true
+	var events: Array[String] = []
+	_screens.screen_opened.connect(func(screen_name: StringName, _screen: WgScreen) -> void: events.append("opened %s" % screen_name))
+	_screens.screen_closed.connect(func(screen_name: StringName) -> void: events.append("closed %s" % screen_name))
+	kept.close()
+	await get_tree().process_frame
+	assert_array([is_instance_valid(kept), kept.is_inside_tree(), kept.visible, kept.process_mode, kept.close_calls]).is_equal([true, true, false, Node.PROCESS_MODE_DISABLED, 1])
+	assert_array(_screens.stack()).is_empty()
+	var party := _screens.open(&"party")
+	assert_object(_screens.reopen(kept, {"again": true})).is_same(kept)
+	assert_array([kept.is_closed(), kept.visible, kept.process_mode, kept.opened_with]).is_equal([false, true, Node.PROCESS_MODE_INHERIT, {"again": true}])
+	# On top of the others: it draws last and takes the input.
+	assert_array(_screens.stack()).is_equal([party, kept])
+	assert_int(kept.get_index()).is_equal(_layer.get_child_count() - 1)
+	assert_bool(_screens.handle_input(InputEventKey.new())).is_true()
+	assert_array(kept.inputs).has_size(1)
+	assert_array(events).is_equal(["closed bag", "opened party", "opened bag"])
+	# Only a screen kept and closed opens again.
+	assert_object(_screens.reopen(kept)).is_null()
+	assert_object(_screens.reopen(party)).is_null()
+	kept.keep_on_close = false
+	kept.close()
+
