@@ -99,6 +99,30 @@ var _cancel_answer := -1
 var _trainer: Object
 
 
+## The pictures the bag draws, read as the game starts.
+const PICTURES: Array[String] = [
+	"team/fond", "team/win_txt", "team/select_button", "tcard/button_background", "icons/return",
+	"bag/win_pocket", "bag/button_list", "bag/arrow", "bag/scroll", "bag/button_scroll", "bag/search_bar",
+	"bag/win_info_compact", "bag/win_info_wide", "bag/selec_compact_shadow", "bag/selec_wide_shadow",
+	"bag/icon_fav", "bag/num_x", "bag/overlay_en", "bag/pockets_active", "bag/pockets_inactive",
+	"bag/bag", "bag/bag_girl", "pokedex/buttons", "pokedex/key_short",
+]
+
+
+## Builds Studio's look as the game starts (foundation: Screens): its
+## fonts, its pictures, the cursor and the colours' palette; the bag's
+## first opening then reads none of them.
+static func _prepare(services: Object) -> void:
+	var look := _Look.config_of(services.get(&"config"))
+	_Look.text_theme(look)
+	for id: String in ["0", "20"]:
+		_Look.font(look, id)
+	for picture: String in PICTURES + ["bag/overlay_%s" % TranslationServer.get_locale().get_slice("_", 0)]:
+		_Look.picture(look, look.interface_folder, picture)
+	_Look.picture(look, look.skins_folder, "cursor")
+	_Look.image(look, look.skins_folder, "_colors")
+
+
 func _on_open(args: Dictionary) -> void:
 	var registry: Variant = _service(args, &"config")
 	if registry == null:
@@ -107,8 +131,7 @@ func _on_open(args: Dictionary) -> void:
 	look = _Look.config_of(registry)
 	theme = _Look.text_theme(look)
 	_trainer = _service(args, &"trainer")
-	var palette := _Look.picture(look, look.skins_folder, "_colors")
-	_colors = palette.get_image() if palette != null else null
+	_colors = _Look.image(look, look.skins_folder, "_colors")
 	_build()
 	super._on_open(args)
 	if is_closed():

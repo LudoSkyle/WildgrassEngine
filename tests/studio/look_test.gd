@@ -77,6 +77,9 @@ func test_a_look_reads_its_fonts_and_skins_once_and_builds_its_themes_once_for_t
 	assert_object(font).is_not_null()
 	assert_object(Look.font(look, "0")).is_same(font)
 	assert_object(Look.skin(look, "message")).is_same(Look.skin(look, "message"))
+	# Its pixels too, read once: the colours' palette.
+	assert_object(Look.image(look, _skins, "message")).is_not_null()
+	assert_object(Look.image(look, _skins, "message")).is_same(Look.image(look, _skins, "message"))
 	# A box opened again, or the menu, takes what was built.
 	var box_theme := Look.message_theme(look)
 	var text_theme := Look.text_theme(look)
