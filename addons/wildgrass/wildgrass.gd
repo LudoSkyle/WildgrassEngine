@@ -374,19 +374,23 @@ func _open_debug() -> bool:
 
 
 ## A traveller out of the tree, back at the title, has no one else to free it:
-## it would keep every service alive past the end. The data still read in
-## Godot's threads is taken back: Godot cannot end with a file being read.
+## it would keep every service alive past the end. The data and the screens'
+## scenes still read in Godot's threads are taken back: Godot cannot end with
+## a file being read.
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_PREDELETE:
 		return
 	if data != null:
 		data.stop()
+	if screens != null:
+		screens.stop()
 	if maps != null and is_instance_valid(maps.traveller) and maps.traveller.get_parent() == null:
 		maps.traveller.free()
 
 
 func _process(delta: float) -> void:
 	data.advance()
+	screens.advance()
 	clock.advance(delta)
 	events.advance(delta)
 	screen.advance(delta)
@@ -409,6 +413,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _start() -> void:
 	menu.keep_cursor = (config.get_config(&"menu") as WgMenuConfig).keep_cursor
 	hooks.run(&"engine_ready")
+	# Every screen's scene read, and each screen prepared, while the title
+	# shows: no screen is read as it first opens.
+	screens.prepare_all(self)
 	ready_for_game.emit()
 	if (config.get_config(&"title") as WgTitleConfig).show_at_start:
 		title.start()

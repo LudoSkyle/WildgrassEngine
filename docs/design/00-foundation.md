@@ -90,8 +90,11 @@ Then:
 ## Performance
 
 The engine is never slower than the reference, and faster where it can be.
-A feature's design says when the reference reads each thing it uses (as
-the game starts, once then kept, or each time) and does at least as well.
+A feature's design says how the reference handles it, not only what it
+shows: when it reads each thing it uses (as the game starts, once then
+kept, or each time), how many objects it makes (its Pokédex keeps six
+buttons and fills them as the list scrolls), what it does again each time;
+the engine does at least as well.
 Nothing heavy is read again each time it is used: fonts, pictures, themes
 and the like are read once and kept. Godot's `load()` keeps a resource only
 while something holds it: what must stay, the engine holds. A frame's cost
@@ -137,9 +140,21 @@ if bag and not bag.is_closed():
   and anything heavier it shows (a picture of each entry) a little each
   frame. Its first opening is measured in a fresh game, the list full: the
   bag with every item, the species view with every species.
-- `WgScreen`: override `_on_open(args)`, `_on_close()`, `_on_input(event)`,
-  `_repeats(key)` (false keeps a held key from going again, feature 4);
-  call `close()`; signal `closed`, emitted once. A screen freed or removed
+- **Every screen is ready before it first opens.** As the engine starts
+  (after the `engine_ready` hooks), the scene of every screen known
+  (registered, set, or in the settings) is asked of Godot's threads and
+  kept for the game (`prepare_all()`); a scene read, its screen's static
+  `_prepare(services)` runs, one screen a frame, while the title shows: it
+  builds what each opening would (Studio's look: its fonts, frames and
+  themes). A screen opened before its scene is read waits for it then.
+  The game ending takes back what is still read (`stop()`). The reference
+  reads its fonts as it starts and keeps its pictures; we keep the
+  screens too. Measured on the sample, headless: the first message box
+  from 21–126 ms to 2 ms, the first menu from 18–43 ms to 2.5 ms; the
+  title gains one frame of 12–60 ms, about two seconds in.
+- `WgScreen`: override `_prepare(services)` (static), `_on_open(args)`,
+  `_on_close()`, `_on_input(event)`, `_repeats(key)` (false keeps a held
+  key from going again, feature 4); call `close()`; signal `closed`, emitted once. A screen freed or removed
   without `close()` still closes. One that closes in `_on_open` comes back
   closed and is not announced.
 - Screens stack. Only the top one gets `_on_input`, mouse and focus.

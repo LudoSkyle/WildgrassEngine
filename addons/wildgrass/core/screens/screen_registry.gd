@@ -1,6 +1,7 @@
 ## Screens by name. Which scene opens, first match wins: a scene set with
 ## `set_scene()`, the project setting `wildgrass/screens/<name>`, the default
 ## given to `register()`. Open screens stack; only the top one gets input.
+## Every screen's scene is read as the game starts and kept (`prepare_all()`).
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
@@ -17,6 +18,13 @@ var _defaults: Dictionary[StringName, String] = {}
 var _overrides: Dictionary[StringName, String] = {}
 var _stack: Array[WgScreen] = []
 var _took_frame := -1
+## Scenes asked of Godot's threads by `prepare_all()`, by path.
+var _requested: Dictionary[String, bool] = {}
+## Scenes read, kept for the game, by path.
+var _kept: Dictionary[String, PackedScene] = {}
+## Scenes read whose screen is still to prepare, first read first.
+var _to_prepare: Array[String] = []
+var _services: Object
 
 
 ## Screens are added as children of `layer`.
@@ -48,6 +56,102 @@ func scene_path(screen_name: StringName) -> String:
 	return _defaults.get(screen_name, "")
 
 
+## Reads the scene of every screen known (registered, set, or in the
+## settings) in Godot's threads and keeps it for the game; once a scene is
+## read, its screen's `_prepare(services)` runs, one screen a frame
+## (`advance()`). The engine calls it as it starts: no screen is read as it
+## first opens.
+func prepare_all(services: Object) -> void:
+	_services = services
+	var names: Dictionary[StringName, bool] = {}
+	for screen_name: StringName in _defaults.keys() + _overrides.keys():
+		names[screen_name] = true
+	for property: Dictionary in ProjectSettings.get_property_list():
+		var setting := str(property["name"])
+		if setting.begins_with(SETTING_PREFIX):
+			names[StringName(setting.trim_prefix(SETTING_PREFIX))] = true
+	for screen_name: StringName in names:
+		var path := scene_path(screen_name)
+		if path.is_empty() or _requested.has(path) or _kept.has(path) or not ResourceLoader.exists(path):
+			continue
+		if ResourceLoader.load_threaded_request(path) == OK:
+			_requested[path] = true
+
+
+## Keeps the scenes Godot's threads have read, then prepares one screen.
+## The engine calls it each frame.
+func advance() -> void:
+	for path: String in _requested.keys():
+		if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			_take(path)
+	if not _to_prepare.is_empty():
+		_prepare(_kept.get(_to_prepare.pop_front()))
+
+
+## Stops reading, as the game ends: every scene still in Godot's threads
+## is taken back (Godot cannot end with one being read); none is prepared.
+func stop() -> void:
+	for path: String in _requested.keys():
+		_take(path)
+	_to_prepare.clear()
+
+
+## True once every scene asked is read and every screen prepared.
+func is_prepared() -> bool:
+	return _requested.is_empty() and _to_prepare.is_empty()
+
+
+## The scene at `path`: kept, else read now (and kept); null if none.
+func _scene(path: String) -> PackedScene:
+	if _requested.has(path):
+		_take(path)
+	if not _kept.has(path):
+		var read := load(path) as PackedScene if ResourceLoader.exists(path) else null
+		if read == null:
+			return null
+		_kept[path] = read
+	return _kept[path]
+
+
+## Takes a scene from Godot's threads, read or not (a request not taken
+## back leaks), and keeps it to prepare.
+func _take(path: String) -> void:
+	_requested.erase(path)
+	var read := ResourceLoader.load_threaded_get(path) as PackedScene
+	if read != null:
+		_kept[path] = read
+		_to_prepare.append(path)
+
+
+func _prepare(scene: PackedScene) -> void:
+	var script := _root_script(scene)
+	if script != null and _extends_screen(script):
+		script.call(&"_prepare", _services)
+
+
+## The script of a scene's root, looked for down the scenes it inherits.
+static func _root_script(scene: PackedScene) -> Script:
+	var current := scene
+	while current != null:
+		var state := current.get_state()
+		if state.get_node_count() == 0:
+			return null
+		for index in state.get_node_property_count(0):
+			if state.get_node_property_name(0, index) == &"script":
+				return state.get_node_property_value(0, index) as Script
+		current = state.get_node_instance(0)
+	return null
+
+
+static func _extends_screen(script: Script) -> bool:
+	var current := script
+	while current != null:
+		if current == WgScreen:
+			return true
+		current = current.get_base_script()
+	return false
+
+
 ## Opens a screen on top of the others. Null, with an error logged, if it
 ## cannot be opened. A screen that closes itself in `_on_open` is returned
 ## already closed and never announced.
@@ -56,7 +160,7 @@ func open(screen_name: StringName, args: Dictionary = {}) -> WgScreen:
 	if path.is_empty():
 		_log.error(&"screens", "unknown screen '%s'" % screen_name)
 		return null
-	var scene := load(path) as PackedScene if ResourceLoader.exists(path) else null
+	var scene := _scene(path)
 	if scene == null:
 		_log.error(&"screens", "%s: no scene at %s" % [screen_name, path])
 		return null

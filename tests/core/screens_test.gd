@@ -5,6 +5,8 @@ const ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_regi
 const Sandbox := preload("res://tests/support/sandbox.gd")
 const RecordingScreen := preload("res://tests/support/recording_screen.gd")
 const SelfClosingScreen := preload("res://tests/support/self_closing_screen.gd")
+const PreparedScreen := preload("res://tests/support/prepared_screen.gd")
+const UnpreparedControl := preload("res://tests/support/unprepared_control.gd")
 
 var _sandbox: Sandbox
 var _layer: Node
@@ -24,6 +26,9 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	_screens.stop()
+	PreparedScreen.prepared.clear()
+	UnpreparedControl.prepared = 0
 	_sandbox.cleanup()
 
 
@@ -152,3 +157,84 @@ func test_a_screen_closing_itself_on_open_comes_back_closed_and_unannounced() ->
 	assert_bool(screen.is_closed()).is_true()
 	assert_array(opened).is_empty()
 	assert_array(_screens.stack()).is_empty()
+
+
+## Advances the registry a frame at a time until every screen is prepared;
+## the number of preparations after each frame.
+func _advance_until_prepared() -> Array[int]:
+	var counts: Array[int] = []
+	while not _screens.is_prepared() and counts.size() < 600:
+		_screens.advance()
+		counts.append(PreparedScreen.prepared.size())
+		await get_tree().process_frame
+	return counts
+
+
+## A scene inheriting `base`, as Godot writes one: its root an instance of
+## `base`, its script not set again.
+func _inheriting(relative: String, base: String) -> String:
+	return _sandbox.write(relative, '[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="%s" id="1"]\n\n[node name="Inheriting" instance=ExtResource("1")]\n' % base)
+
+
+func test_every_screen_known_is_read_at_start_once_a_scene_and_kept_after_it_closes() -> void:
+	var shared := _sandbox.scene("bag.tscn", RecordingScreen)
+	_screens.register(&"bag", shared)
+	_screens.register(&"items", shared)
+	var set_in_play := _sandbox.scene("party.tscn", RecordingScreen)
+	# Set during play, under a name no one registered.
+	_screens.set_scene(&"shop", set_in_play)
+	var in_settings := _sandbox.scene("options.tscn", RecordingScreen)
+	_sandbox.set_setting("wildgrass/screens/options", in_settings)
+	_screens.prepare_all(RefCounted.new())
+	await _advance_until_prepared()
+	assert_array((_screens.get(&"_kept") as Dictionary).keys()).contains_exactly_in_any_order([shared, set_in_play, in_settings])
+	_screens.open(&"bag").close()
+	await get_tree().process_frame
+	# Opened and closed, never read again.
+	assert_bool(ResourceLoader.has_cached(shared)).is_true()
+
+
+func test_each_screen_read_is_prepared_once_with_the_services_one_a_frame() -> void:
+	var services := RefCounted.new()
+	var base := _sandbox.scene("base.tscn", PreparedScreen)
+	_screens.register(&"a", base)
+	# Its root's script found down the scene it inherits.
+	_screens.register(&"b", _inheriting("inheriting.tscn", base))
+	_screens.register(&"c", _sandbox.scene("c.tscn", PreparedScreen))
+	# Not a screen, or a screen without `_prepare()`: nothing to call.
+	_screens.register(&"plain", _sandbox.scene("plain.tscn"))
+	_screens.register(&"other", _sandbox.scene("other.tscn", UnpreparedControl))
+	_screens.register(&"recording", _sandbox.scene("recording.tscn", RecordingScreen))
+	_screens.prepare_all(services)
+	var counts := await _advance_until_prepared()
+	assert_array(PreparedScreen.prepared).is_equal([services, services, services])
+	assert_int(UnpreparedControl.prepared).is_zero()
+	var previous := 0
+	for count in counts:
+		assert_int(count - previous).is_less_equal(1)
+		previous = count
+	assert_array(_errors).is_empty()
+
+
+func test_a_screen_opened_before_its_scene_is_read_waits_for_it_once() -> void:
+	_screens.register(&"bag", _sandbox.scene("bag.tscn", RecordingScreen))
+	_screens.prepare_all(RefCounted.new())
+	var bag := _screens.open(&"bag", {"pocket": &"items"})
+	assert_object(bag).is_instanceof(RecordingScreen)
+	assert_dict(_screens.get(&"_requested") as Dictionary).is_empty()
+
+
+func test_stopping_takes_back_every_scene_still_read_and_prepares_none() -> void:
+	var paths: Array[String] = []
+	for index in 8:
+		paths.append(_sandbox.scene("s%d.tscn" % index, PreparedScreen))
+		_screens.register(StringName("s%d" % index), paths[-1])
+	_screens.prepare_all(RefCounted.new())
+	_screens.stop()
+	_screens.advance()
+	assert_bool(_screens.is_prepared()).is_true()
+	assert_array(PreparedScreen.prepared).is_empty()
+	var still := paths.filter(func(path: String) -> bool:
+		return ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+	assert_array(still).is_empty()
+

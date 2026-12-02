@@ -56,13 +56,22 @@ var _slide := {}
 var _sliding := false
 
 
+## Builds Studio's look as the game starts (foundation: Screens): the
+## text's theme and fonts, the buttons and the icons.
+static func _prepare(services: Object) -> void:
+	var look := _Look.config_of(services.get(&"config"))
+	_Look.text_theme(look)
+	_Look.picture(look, look.interface_folder, "menu_button")
+	_Look.picture(look, look.interface_folder, "menu_icons")
+
+
 func _on_open(args: Dictionary) -> void:
 	_trainer = _service(args, &"trainer")
 	var registry: Variant = _service(args, &"config")
 	if registry == null:
 		var talk: Variant = _service(args, &"dialogue")
 		registry = talk.get(&"_config") if talk is Object and talk != null else null
-	look = _look(registry)
+	look = _Look.config_of(registry)
 	theme = _Look.text_theme(look)
 	_background = _Look.picture(look, look.interface_folder, "menu_button")
 	_icons = _Look.picture(look, look.interface_folder, "menu_icons")
@@ -246,8 +255,3 @@ func _show_state() -> void:
 			(icon.texture as AtlasTexture).region.position = Vector2((1 if is_chosen else 0) * ICON_CELL.x, int(icon.get_meta(&"row")) * ICON_CELL.y)
 			# Counter-clockwise for a positive angle; Godot's turns clockwise.
 			icon.rotation_degrees = -swing_angle(swing_time) if is_chosen else 0.0
-
-
-## The look config of `registry`, registered if the game has not yet.
-func _look(registry: Variant) -> WgStudioLookConfig:
-	return _Look.config_of(registry)
