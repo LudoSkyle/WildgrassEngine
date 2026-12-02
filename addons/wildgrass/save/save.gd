@@ -26,6 +26,10 @@ var _hooks: _Hooks
 var _parts: Array[Dictionary] = []
 ## Parts of the game played that no one added: written back as they were.
 var _kept: Dictionary = {}
+## Each slot's summary as last read, `[file time, summary]`: a card shown,
+## asked about and acted on reads its file once (the reference reads each
+## file once an opening; the slots screen read each twice, then again).
+var _summaries: Dictionary[int, Array] = {}
 
 
 func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks) -> void:
@@ -101,12 +105,18 @@ func first_empty() -> int:
 ## a file that cannot be read.
 func summary(game_slot: int) -> Dictionary:
 	if not has(game_slot):
+		_summaries.erase(game_slot)
 		return {}
+	# Read again only once its file changed.
+	var time := FileAccess.get_modified_time(path_of(game_slot))
+	var kept: Array = _summaries.get(game_slot, [])
+	if not kept.is_empty() and kept[0] == time:
+		return (kept[1] as Dictionary).duplicate(true)
 	var game := _read(game_slot, false)
-	if game.is_empty():
-		return {"damaged": true}
-	var shown: Variant = game.get("summary", {})
-	return shown if shown is Dictionary else {}
+	var shown: Variant = game.get("summary", {}) if not game.is_empty() else {"damaged": true}
+	var found: Dictionary = shown if shown is Dictionary else {}
+	_summaries[game_slot] = [time, found]
+	return found.duplicate(true)
 
 
 ## What the card of the game played would show, through the `save_summary`
@@ -142,6 +152,7 @@ func write(game_slot := 0) -> bool:
 		"summary": shown,
 		"parts": parts,
 	}
+	_summaries.erase(target)
 	if not _write_file(path_of(target), JSON.stringify(game, "\t", false)):
 		return false
 	slot = target
