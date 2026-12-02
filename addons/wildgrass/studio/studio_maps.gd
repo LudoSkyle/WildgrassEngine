@@ -23,6 +23,13 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/team/select_button": "team/select_button", "interface/team/win_txt": "team/win_txt",
 	"interface/team/but_partyen": "team/but_partyen", "interface/team/but_party": "team/but_party", "interface/team/frameen": "team/frameen", "interface/team/framefr": "team/framefr", "interface/team/cursors": "team/cursors", "interface/team/hpbars": "team/hpbars", "interface/team/item": "team/item", "interface/team/but_object": "team/but_object", "interface/team/dark1": "team/dark1", "interface/team/dark2": "team/dark2", "interface/team/dark3": "team/dark3", "interface/team/dark4": "team/dark4", "interface/team/dark5": "team/dark5", "interface/team/dark6": "team/dark6", "interface/statutsen": "statutsen", "interface/statutsfr": "statutsfr", "interface/battlebar_gender": "battlebar_gender",
 	"interface/tcard/button_background": "tcard/button_background",
+	"interface/summary/memo": "summary/memo", "interface/summary/stats": "summary/stats", "interface/summary/moves": "summary/moves",
+	"interface/summary/move_selector": "summary/move_selector", "interface/summary/arrow_up": "summary/arrow_up",
+	"interface/summary/arrow_down": "summary/arrow_down", "interface/exp_bar": "exp_bar", "interface/bar_exp": "bar_exp",
+	"interface/menu_pokemon_hp": "menu_pokemon_hp", "interface/types": "types", "interface/types_en": "types_en",
+	"interface/types_fr": "types_fr", "interface/types_es": "types_es", "interface/skill_categories": "skill_categories",
+	"interface/shiny": "shiny", "interface/icon_pokerus_affected": "icon_pokerus_affected",
+	"interface/icon_pokerus_cured": "icon_pokerus_cured",
 	"pokedex/buttons": "pokedex/buttons", "pokedex/key_short": "pokedex/key_short", "icons/return": "icons/return",
 }
 const STUDIO_CELL := 32

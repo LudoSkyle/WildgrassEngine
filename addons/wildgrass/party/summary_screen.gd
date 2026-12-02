@@ -6,6 +6,12 @@
 ## uses Godot's default theme; a game points `wildgrass/screens/summary`
 ## to its own.
 ##
+## A look (Studio's, feature 27) draws it its own way and keeps the rest:
+## it replaces `_show_pokemon()` (the top block, then the page),
+## `_show_page()` (the page shown, then the keys) and `_show_keys()`, and
+## reads the values from `memo()`, `dex_number()`, `to_next_level()`,
+## `level_progress()`.
+##
 ## `Wildgrass.screens.open(&"summary", {"pokemon": …})`; arguments:
 ## `pokemon`; `list`, the Pokémon one may move through (`[pokemon]`) and
 ## `index`, its place there; the services (the engine's): `texts`,

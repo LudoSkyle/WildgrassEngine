@@ -1,7 +1,7 @@
 # Feature 27 — Studio's look
 
-Status: steps 1 (fonts and the message box) and 2 (the pause menu)
-implemented.
+Status: steps 1 to 5 (fonts and the message box, the pause menu, the
+bag, the party, the summary) implemented.
 
 A Studio project's screens drawn as Studio draws them: its fonts, its
 windowskins, its interface pictures, its layouts. The engine's own screens
@@ -395,9 +395,119 @@ For every Studio screen (the bag's too), measured on Studio's pictures:
 
 - As the bag's, the choices take keys at once (the reference waits a
   quarter of a second).
-- Studio's summary: a later step; the game's own summary screen, if it
-  has one, opens meanwhile.
 - The mouse; the battle's party.
+
+## Step 5: the summary
+
+`WgStudioSummaryScreen` (`studio/look/studio_summary_screen.tscn`): the
+engine's summary screen (feature 26) drawn as the reference draws it, on
+320 × 240. What it shows, its keys and its values stay the engine's; the
+look replaces only how a page is drawn (`_show_pokemon()`, `_show_page()`,
+`_show_keys()`, feature 26: For a look). Every number is read from the
+reference's code and checked against pictures of Studio's own summary,
+pixel by pixel. Its pictures are copied at import with the others
+(`summary/*`, `exp_bar`, `bar_exp`, `menu_pokemon_hp`, `types*`,
+`skill_categories`, `shiny`, `icon_pokerus_*`).
+
+A text is given by its box and placed in it as step 4 says, with Studio's
+shadow; font 0 unless said, its color the font's (0) unless said. The
+reference's grid: two columns at x 114 and 211, 95 wide, a line every 16
+from y 19 (line `n`'s box at y 19 + 16 n, 16 high). Right-aligned values
+end at their column's right edge.
+
+**A text's width**, as the reference measures it, runs from its first
+letter's ink to its last letter's (a space at either end counts whole):
+Godot's width less the last letter's spacing after its ink, less the
+first's before it. A text right-aligned stands at its box's right edge less
+that width; a text centred, half the room left, rounded down; a mark after
+a text (the gender's, the ability's name) that width on. A figure 1, inked
+a pixel in, so moves "17473" a pixel right of where Godot's width puts it,
+as on Studio's pictures.
+
+- **Background**: `team/fond`, drifting as the bag's; the page's picture
+  over it, 320 × 214 at (0, 0): `summary/memo`, `summary/stats` or
+  `summary/moves`.
+- **Top, on every page**: the name at (11, 8), 100 wide, color 9; the
+  gender's mark, a third of `battlebar_gender`, at (13 + the name's width,
+  10), none for an egg or Nidoran; the ball's icon (its item's) at (81, 0);
+  `shiny` at (11, 27) for a shiny; `icon_pokerus_affected` (or `_cured`) at
+  (90, 27); the held item's icon at (78, 90); the status, a row of
+  `statuts` as the party's, at (10, 108); the front picture, its bottom
+  centre at (55, 119 − the form's `front_offset_y`; an egg 33).
+- **Memo**: line 0 `Name`, the species' name right in column 1, color 1;
+  line 1 `Dex No.` and its number (three digits) right in column 0, color 1
+  (2 for a shiny), the level right in column 1, color 1, its word `Lv.` 2
+  pixels left of it; line 2 `Type`, each type a row of `types_<language>`
+  (else `types`), 32 × 14, at (241, 53) and (275, 53); line 3 `OT`, the
+  trainer's name right in a box 92 wide at x 114, color 1, `ID No.` in
+  column 1 and the ID right, color 1; lines 4 to 6 `Exp. Points`, `To Next
+  Lv.`, `Item` and their values right in column 1, color 1; `EXP` in font
+  20 (color 20) at (11, 125); `exp_bar` at (30, 129), its fill `bar_exp` at
+  (31, 130), 73 × 2, cut to the level's progress (rounded up, a pixel at
+  least); the memo at (13, 138), wrapped in 320, a line every 16. An egg:
+  its name and its memo only.
+- **Stats**: line 0 the nature's sentence; lines 1 to 6 `HP`, `Attack`…
+  `Speed`, the values right in column 0, color 1 (`hp / max` for HP), each
+  stat's name in color 3 when the nature raises it, 2 when it lowers it;
+  `EV: n` at x 216 and `IV: n` at x 260 (`wg.summary.evs`, `ivs`); the
+  arrow `summary/arrow_up` (`arrow_down`) 2 pixels right of the widest
+  stat's name, 4 (3) below its line's box top, moved 1 pixel up (down)
+  from 0.55 s to 0.95 s of every second; `menu_pokemon_hp` (67 × 6) at
+  (11, 128), the HP bar `team/hpbars` at (25, 129), its fill 52 wide, the
+  party's rows; `Ability: ` at (13, 138), the ability's name right after it,
+  color 1, its description at (13, 154), wrapped in 294.
+- **Moves**: lines 0 and 1 `Type`, `Category` in column 0, `Power`,
+  `Accuracy` in column 1 and their values right, color 1; the move's type
+  at (175, 21), its category, a row of `skill_categories` (32 × 14:
+  physical, special, status), at (175, 37); its description at (114, 51),
+  wrapped in 195, color 1. The four moves at (28, 138), (174, 138),
+  (28, 170), (174, 170): its type at +0, +2; its name at +34, +0, 110 wide;
+  `PP` at +34, +16 and `pp / max` centred in a box 100 wide there, color 1;
+  `summary/move_selector` at −8, +0 on the move under the cursor, green
+  (`#00C800`, every pixel's colour replaced) on the move held.
+- **Keys**: as the bag's, a picture and a word each, the reference's for
+  each state: Memo `next`, `memo`/`stats`/`moves` for the pages left and
+  right, `quit` (the down key, left, right, X); Stats the same; Moves
+  `select` (C) instead of `next`; picking `switch`, then `confirm` with a
+  move held, and `cancel`, the middle two hidden. `next` is hidden with a
+  single Pokémon, the pages' with an egg (the reference shows them).
+  Their words are `wg.summary.button_*` (9000:112 to 119 and 13), not the
+  plain line's `key_*`, which name their keys.
+- **Wrapping**: the reference breaks a long text where its next word
+  (its width as above) would pass the width, each space a pixel wider than
+  the font's; the look breaks it the same way before writing it.
+
+### Built once
+
+Its fonts and pictures are read as the game starts (`_prepare`), the
+types' sheet and the green selector among them. A page's nodes are made
+the first time it shows in an opening and only filled after: a page turned
+again, a Pokémon switched or the move cursor moved writes texts and cuts,
+it makes no node. The reference builds its five pages at each opening; ours
+builds only Memo then, the others when first turned to. On the sample: an
+opening in 7-12 ms instead of 18-21 with every page built (the party
+screen's 4.6, the bag's 6-10), a page first shown in 7-10 ms, then a page
+in 1 ms and a Pokémon switched in 1 ms.
+
+### What we do better
+
+- The key bar's words come from one place for each state; the reference
+  shows `next` with a single Pokémon and the pages' words on an egg, keys
+  that do nothing.
+- The nature's arrows keep a 1-second period (the reference restarts its
+  loop late by a frame's overshoot).
+
+### Not yet (the summary)
+
+- The contest and ribbons pages (feature 26, step 2): Studio's sample
+  shows them, so its Memo's left key says `ribbons` and its Moves' right
+  key `contest`, where ours name Moves and Memo.
+- Choosing a move for an item (PP restored on the summary): the party
+  screen still asks in its choices.
+- The mouse.
+- Zones in the sample: it imports none yet, so its memo says where a
+  Pokémon was met with no place's name (the pictures below give the zone
+  by hand).
 
 ## Not yet
 
@@ -406,13 +516,23 @@ For every Studio screen (the bag's too), measured on Studio's pictures:
 - The text's speed in Studio's letters a frame, the fades of the box
   (contents in ~11 frames, the whole box out in ~5), the gold window,
   faces, city images: later steps.
-- The other screens: the summary, the Pokédex,
+- The other screens: the Pokédex,
   saving and loading, the options, the naming screen.
 - The menu's trainer card entry: with the trainer card.
 - The crossfades between screens (Studio's 16 frames into a screen, 8
   back to the menu): a step of their own, for every screen.
 
 ## Checked
+
+The summary against Studio's own pictures of it (French, 4 times as
+large; the sample's Piplup made as Studio's: level 30, Impish, its IVs,
+moves, trainer and date): Memo, Stats and Moves identical, game pixel by
+game pixel and colour by colour, in every region (the top, each line, the
+bars, the arrows, the moves, the key buttons), the background's drift and
+the arrows' second set as on each picture; but for the key buttons'
+words that lead to the contest and ribbons pages, which ours do not have.
+The contest and ribbons pictures, on their shared parts (the top, the
+quit key).
 
 The bag and the party against Studio's own pictures of them (French, 4
 times as large): each text's rows and columns, the places' backgrounds,
@@ -442,6 +562,16 @@ cancel without a sound, an entry's screen opened after the leave and the
 menu back after it, an entry that ends the menu closing at once, the
 mouse choosing and running, the config's defaults and the importer
 copying the pictures.
+The summary: the pages' pictures and order, the top block (gender after
+the name's ink, ball, held item, front picture raised by its offset, an
+egg's lower, shiny, Pokérus and its cure, status row), an egg and Nidoran,
+the memo's grid and right edges, the shiny's number colour, the types'
+rows and the language's sheet, the experience and HP bars' cuts and rows,
+the stats' colours and arrows and their second, EVs, IVs and the ability,
+the moves' corners, selectors and the held one's green, the move's type,
+category and words, the keys of each page and state, a text's width from
+ink to ink and its line breaks, a page's nodes made when it first shows,
+a first opening reading nothing.
 The party: the places' corners and order, a place's drawing (its
 background cell, gender, held mark, level figures, status row, HP bar
 cut and row, HP), the fainted and egg cells, the cursor and its two

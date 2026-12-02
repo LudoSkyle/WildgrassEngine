@@ -364,3 +364,12 @@ project does).
 | `wg.summary.page_memo` | Memo | — |
 | `wg.summary.page_stats` | Stats | — |
 | `wg.summary.page_moves` | Moves | — |
+| `wg.summary.button_next` | : next | `9000:112` |
+| `wg.summary.button_moves` | : moves | `9000:113` |
+| `wg.summary.button_stats` | : stats | `9000:114` |
+| `wg.summary.button_quit` | : quit | `9000:115` |
+| `wg.summary.button_memo` | : memo | `9000:116` |
+| `wg.summary.button_select` | : select | `9000:117` |
+| `wg.summary.button_switch` | : switch | `9000:118` |
+| `wg.summary.button_confirm` | : confirm | `9000:119` |
+| `wg.summary.button_cancel` | : cancel | `9000:13` |

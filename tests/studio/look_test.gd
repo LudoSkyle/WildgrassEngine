@@ -233,7 +233,8 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 	_world.sandbox.write("Data/configs/window.json", '{"message_frames": {"message": "X/Y", "m_1": "Gold"}}')
 	_world.sandbox.write("Fonts/PokemonDS.ttf", "not a real font")
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "graphics/interface")
-	for picture: String in ["interface/menu_button", "interface/menu_icons", "interface/bag_selector", "interface/bag/arrow", "interface/bag/unused", "interface/team/select_button", "pokedex/buttons", "icons/return"]:
+	_world.sandbox.write_json("Data/Studio/types/water.json", {"klass": "Type", "id": 3, "dbSymbol": "water"})
+	for picture: String in ["interface/menu_button", "interface/menu_icons", "interface/bag_selector", "interface/bag/arrow", "interface/bag/unused", "interface/team/select_button", "pokedex/buttons", "icons/return", "interface/types_fr", "interface/summary/moves"]:
 		DirAccess.make_dir_recursive_absolute((_world.sandbox.root + "graphics/%s.png" % picture).get_base_dir())
 		Image.create(4, 4, false, Image.FORMAT_RGBA8).save_png(_world.sandbox.root + "graphics/%s.png" % picture)
 	_world.sandbox.write_json("config/dialogue.json", {"colors": ["#ffffff"]})
@@ -246,13 +247,16 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/fonts/PokemonDS.ttf")).is_true()
 	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/skins/m_1.png")).is_true()
 	# Only the interface pictures Studio's screens use.
-	assert_array(Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/"))).contains_exactly_in_any_order(["menu_button.png", "menu_icons.png"])
+	assert_array(Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/"))).contains_exactly_in_any_order(["menu_button.png", "menu_icons.png", "types_fr.png"])
 	# In their folders: the bag's, the key buttons', the Cancel line's icon.
 	assert_array(Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/bag/"))).is_equal(["arrow.png"])
 	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/interface/pokedex/buttons.png")).is_true()
 	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/interface/team/select_button.png")).is_true()
 	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/interface/icons/return.png")).is_true()
+	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/interface/summary/moves.png")).is_true()
 	var look: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/look.json"))
+	# Each type's row in the types' sheet: Studio's number for it.
+	assert_dict(look["type_rows"]).is_equal({"water": 3.0})
 	assert_array(look["frames"]).is_equal([{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}])
 	assert_str(look["interface_folder"]).is_equal(_world.sandbox.root + "game/interface/")
 	var dialogue: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/dialogue.json"))
