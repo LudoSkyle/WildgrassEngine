@@ -7,6 +7,7 @@ extends SceneTree
 const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
 const _StudioParticles := preload("res://addons/wildgrass/studio/studio_particles.gd")
+const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
 
 
 func _initialize() -> void:
@@ -46,7 +47,17 @@ func _initialize() -> void:
 		print("map numbers, for transfers: %s" % numbers)
 	var movement := importer.write_movement()
 	if not movement.is_empty():
-		print("Studio's paces and cadence: %s" % movement)
+		print("Studio's paces, cadence and map keys: %s" % movement)
+	var inputs := _StudioKeys.settings(func(setting: String) -> Dictionary: return ProjectSettings.get_setting(setting, {}))
+	if not inputs.is_empty():
+		# The file's [input] only: ProjectSettings.save() writes every setting
+		# as the running game holds it, which is not what the project says.
+		var project := ConfigFile.new()
+		if project.load("res://project.godot") == OK:
+			for setting: String in inputs:
+				project.set_value("input", setting.trim_prefix("input/"), inputs[setting])
+			project.save("res://project.godot")
+			print("Studio's keys added to %d input actions (Project Settings > Input Map)" % inputs.size())
 	var start := importer.write_start()
 	if not start.is_empty():
 		print("a new game starts as Studio's: %s" % start)

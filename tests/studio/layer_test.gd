@@ -239,6 +239,21 @@ func test_a_godot_project_never_meets_the_layer() -> void:
 	assert_str(engine.texts.label("wg.menu.bag")).is_equal("Bag")
 
 
+func test_studio_s_keys_and_its_map_s_menu_and_run_then_taken_back() -> void:
+	_studio = StudioProject.install(_world)
+	var actions := (_world.config.get_config(&"movement") as WgMovementConfig).actions
+	assert_array([actions["menu"], actions["run"], actions["shortcuts"], actions["interact"]]).is_equal(["menu", "ui_cancel", "ui_focus_prev", "ui_accept"])
+	var v := InputEventKey.new()
+	v.physical_keycode = KEY_V
+	v.pressed = true
+	assert_bool(InputMap.event_is_action(v, "menu", true)).is_true()
+	assert_bool(InputMap.event_is_action(v, "ui_focus_next", true)).is_true()
+	_studio.uninstall()
+	_studio = null
+	assert_bool(InputMap.has_action("menu")).is_false()
+	assert_bool(InputMap.event_is_action(v, "ui_focus_next", true)).is_false()
+
+
 func test_studio_s_sound_design_becomes_the_engine_s_named_sounds() -> void:
 	_world.sandbox.write_json("Data/configs/sound_design_config.json", {"klass": "Configs::Project::SoundDesign",
 		"soundEffects": {"decision": {"name": "audio/se/select.wav", "pitch": 100, "volume": 80}, "buzzer": {"name": "audio/se/buzzer.ogg", "pitch": 90, "volume": 100},

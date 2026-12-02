@@ -274,7 +274,9 @@ Cancel.
   `searching_text` in place of the pocket's name, the letters in the
   `search` node; up and down move in it. A letter that would leave nothing
   found stands for any letter, as the reference's (a typo forgiven); 25
-  letters at most; a key held types once, Backspace goes on. Enter on an
+  letters at most; a key held types once, Backspace goes on; a modifier
+alone (Shift…) types nothing and does nothing else, even when a game gives
+it a key's role (Studio's left Shift cancels). Enter on an
   item leaves the search for that item, in its pocket, the cursor on it;
   cancel, Enter with nothing found or on the Cancel line, which ends what
   is found too, leaves it where the bag was. Left,

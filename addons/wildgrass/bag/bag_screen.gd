@@ -530,6 +530,10 @@ func _end_search(id: StringName) -> void:
 ## Backspace; confirm (Enter), cancel, up and down; the others do nothing.
 func _search_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
+	# A modifier alone types nothing, and a game may give it a key's role
+	# (Studio's left Shift cancels): an upper case letter is typed with it.
+	if key != null and key.keycode in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_CAPSLOCK]:
+		return
 	if key != null and key.pressed:
 		if key.keycode == KEY_BACKSPACE:
 			if not _typed.is_empty():
