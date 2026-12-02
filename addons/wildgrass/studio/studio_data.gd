@@ -219,6 +219,10 @@ func _write(kind: StringName, what: StringName, ids: Array[StringName], read: Ca
 			continue
 		for field: StringName in TEXT_FIELDS[what]:
 			resource.set(field, _keyed(str(resource.get(field)), "%s.%s.%s" % [what, id, field]))
+		# A berry's short name (feature 28), keyed as the others.
+		var berry: Variant = resource.get(&"data").get("berry") if what == &"item" else null
+		if berry is Dictionary and berry.has("tag"):
+			berry["tag"] = _keyed(str(berry["tag"]), "item.%s.berry_tag" % id)
 		var path := folder + "%s.tres" % id
 		if ResourceSaver.save(resource, path) != OK:
 			problems.append("%s: cannot be written" % path)

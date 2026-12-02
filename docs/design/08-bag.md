@@ -288,6 +288,10 @@ it a key's role (Studio's left Shift cancels). Enter on an
   (feature 25) above the bag, to choose who holds the item; the bag shows
   the item taken, and the one held back. The reference shows Give, greyed,
   for an item no Pokémon can hold.
+- **The `plant` mode** (berry trees, feature 28): confirm on a berry (an
+  item with `data.berry`) closes the bag with it as `result`; on another
+  item, the `buzzer` sound; cancel or the Cancel line, none. As the
+  reference's bag opened to plant.
 - **Register** asks where (`register_text`): ↑, ←, ↓, →, Favourite
   (`up_choice`… `favourite_choice`); the cancel key registers nothing (the
   reference's registers the item as a favourite). Unregister asks

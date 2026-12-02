@@ -1133,6 +1133,35 @@ func write_start() -> String:
 	return path
 
 
+## Copies Studio's berry trees' sheets (`z_bp.png` planted, `z_b<number>.png`
+## each berry's, found whatever their case) with the characters' and writes
+## the `berries` config naming them (feature 28). Returns its path, or ""
+## without them.
+func write_berries() -> String:
+	var folder := data_folder.path_join("../graphics/characters").simplify_path()
+	var events := _events_reader()
+	var planted := ""
+	var prefix := ""
+	var berry := RegEx.create_from_string("^(?i)(z_b)\\d+\\.png$")
+	for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
+		var found := berry.search(file)
+		if file.to_lower() == "z_bp.png":
+			planted = file.get_basename()
+		elif found == null:
+			continue
+		elif prefix.is_empty():
+			prefix = found.get_string(1)
+		var target := events.sheet_path(file.get_basename())
+		if not _is_fresh(target, FileAccess.get_modified_time(folder.path_join(file))):
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(target.get_base_dir()))
+			DirAccess.copy_absolute(folder.path_join(file), ProjectSettings.globalize_path(target))
+	if planted.is_empty() and prefix.is_empty():
+		return ""
+	var path := config_folder.path_join("berries.json")
+	var given := {"planted_sheet": events.sheet_path(planted) if not planted.is_empty() else "", "sheets": events.sheet_path(prefix + "{number}") if not prefix.is_empty() else ""}
+	return path if _write_json(path, given) else ""
+
+
 ## Writes Studio's paces and cadence (`_Studio.MOVEMENT`) into the game's
 ## movement config (`movement.json`, its other fields kept). Returns its
 ## path, or "".

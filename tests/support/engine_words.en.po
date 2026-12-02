@@ -228,6 +228,18 @@ msgstr ": action"
 msgid "wg.bag.key_give"
 msgstr ": give"
 
+msgid "wg.bag.key_plant"
+msgstr ": plant"
+
+msgid "wg.berries.damp"
+msgstr "The soil is damp. You don't have to water it."
+
+msgid "wg.berries.dry"
+msgstr "The soil is dry... Would you like to water it?"
+
+msgid "wg.berries.watered"
+msgstr "You watered the soil, and now it's nice and damp."
+
 msgid "wg.bag.key_info"
 msgstr ": info"
 

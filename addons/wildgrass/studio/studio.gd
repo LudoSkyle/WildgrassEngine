@@ -90,6 +90,10 @@ const LABELS: Dictionary[String, String] = {
 	"wg.bag.searching": "9000:160",
 	"wg.bag.key_action": "9000:152",
 	"wg.bag.key_give": "9000:157",
+	"wg.bag.key_plant": "9000:156",
+	"wg.berries.damp": "100038:7",
+	"wg.berries.dry": "100038:8",
+	"wg.berries.watered": "100038:9",
 	"wg.bag.key_info": "9000:153",
 	"wg.bag.key_sort": "9000:154",
 	"wg.bag.key_quit": "9000:115",
@@ -306,6 +310,7 @@ func install(engine_texts: _Texts, items: _Items, quests: _Quests, species: _Spe
 	_config.add_source(&"look", _look)
 	_config.add_source(&"pokedex", _pokedex)
 	_config.add_source(&"audio", _audio)
+	_config.add_source(&"berries", _berries)
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
 	_keys_done = _StudioKeys.add_to_input_map()
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)
@@ -425,6 +430,12 @@ func _audio() -> Dictionary:
 	if not sounds.is_empty():
 		given["sounds"] = sounds
 	return given
+
+
+## Studio's berry trees' sheets, where the project keeps its characters
+## (feature 28).
+func _berries() -> Dictionary:
+	return {"planted_sheet": _paths.resolve(&"graphics", "characters/z_bp.png"), "sheets": _paths.resolve(&"graphics", "characters/z_b{number}.png")}
 
 
 func _pokemon() -> Dictionary:

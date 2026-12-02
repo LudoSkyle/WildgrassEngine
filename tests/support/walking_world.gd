@@ -36,6 +36,7 @@ const Pokedex := preload("res://addons/wildgrass/pokedex/pokedex.gd")
 const Encounters := preload("res://addons/wildgrass/wild/encounters.gd")
 const Audio := preload("res://addons/wildgrass/audio/audio.gd")
 const Daytime := preload("res://addons/wildgrass/daytime/daytime.gd")
+const Berries := preload("res://addons/wildgrass/berries/berries.gd")
 const Weather := preload("res://addons/wildgrass/weather/weather.gd")
 const TallGrass := preload("res://addons/wildgrass/life/tall_grass.gd")
 const Footprints := preload("res://addons/wildgrass/life/footprints.gd")
@@ -93,6 +94,8 @@ var events: Events
 var audio: Audio
 ## Its save part is added by the tests that need it.
 var daytime: Daytime
+## Its save part is added by the tests that need it.
+var berries: Berries
 var weather: Weather
 var grass: TallGrass
 var footprints: Footprints
@@ -141,6 +144,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	config.register(&"encounters", WgEncountersConfig, "encounters")
 	config.register(&"audio", WgAudioConfig, "audio")
 	config.register(&"daytime", WgDaytimeConfig, "daytime")
+	config.register(&"berries", WgBerriesConfig, "berries")
 	config.register(&"footprints", WgFootprintsConfig, "footprints")
 	config.register(&"reflections", WgReflectionsConfig, "reflections")
 	config.register(&"debug", WgDebugConfig, "debug")
@@ -234,6 +238,10 @@ func _init(parent: Node, map_config := {}) -> void:
 	particles.audio = audio
 	daytime = Daytime.new(logger, config, hooks)
 	daytime.follow(maps)
+	berries = Berries.new(logger, config, items, bag, daytime)
+	berries.follow(maps, events, dialogue)
+	events.berries = berries
+	items.add_use(&"watering_can", berries.use_watering_can)
 	weather = Weather.new(paths, logger)
 	weather.daytime = daytime
 	weather.follow(maps)

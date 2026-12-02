@@ -36,6 +36,7 @@ const _Pokedex := preload("res://addons/wildgrass/pokedex/pokedex.gd")
 const _Encounters := preload("res://addons/wildgrass/wild/encounters.gd")
 const _Audio := preload("res://addons/wildgrass/audio/audio.gd")
 const _Daytime := preload("res://addons/wildgrass/daytime/daytime.gd")
+const _Berries := preload("res://addons/wildgrass/berries/berries.gd")
 const _Weather := preload("res://addons/wildgrass/weather/weather.gd")
 const _TallGrass := preload("res://addons/wildgrass/life/tall_grass.gd")
 const _Footprints := preload("res://addons/wildgrass/life/footprints.gd")
@@ -107,6 +108,8 @@ var pokedex: _Pokedex
 var encounters: _Encounters
 var audio: _Audio
 var daytime: _Daytime
+## Berry trees (feature 28).
+var berries: _Berries
 var weather: _Weather
 var grass: _TallGrass
 var footprints: _Footprints
@@ -190,6 +193,10 @@ func _init() -> void:
 	events.species = species
 	events.screen = screen
 	events.weather = weather
+	berries = _service(&"berries", _Berries, [log, config, items, bag, daytime])
+	berries.follow(maps, events, dialogue)
+	events.berries = berries
+	items.add_use(&"watering_can", berries.use_watering_can)
 	followers = _service(&"followers", _Followers, [log, hooks, maps, walkers, species])
 	followers.watch_party(party)
 	events.followers = followers
@@ -248,6 +255,7 @@ func _init() -> void:
 	config.register(&"encounters", WgEncountersConfig, "encounters")
 	config.register(&"audio", WgAudioConfig, "audio")
 	config.register(&"daytime", WgDaytimeConfig, "daytime")
+	config.register(&"berries", WgBerriesConfig, "berries")
 	config.register(&"footprints", WgFootprintsConfig, "footprints")
 	config.register(&"reflections", WgReflectionsConfig, "reflections")
 	studio = _service(&"studio", _Studio, [paths, log, config, hooks])
@@ -306,6 +314,7 @@ func _add_parts() -> void:
 	save.add_part(&"story", story.state, story.restore, story.reset)
 	save.add_part(&"quests", quests.state, quests.restore, quests.reset)
 	save.add_part(&"bag", bag.state, bag.restore, bag.reset)
+	save.add_part(&"berries", berries.state, berries.restore, berries.reset)
 	save.add_part(&"trainer", trainer.state, trainer.restore, trainer.reset)
 	save.add_part(&"pokemon", pokemon.state, pokemon.restore, pokemon.reset)
 	save.add_part(&"party", party.state, party.restore, party.reset)
@@ -399,6 +408,7 @@ func _process(delta: float) -> void:
 	screen.advance(delta)
 	daytime.tint_share = screen.day_share
 	daytime.advance(delta)
+	berries.advance(delta)
 	grass.advance(delta)
 	footprints.advance(delta)
 	reflections.advance(delta)

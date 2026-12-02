@@ -22,6 +22,10 @@ const POCKETS: Array[Dictionary] = [
 const FOLDER := "Studio/items/"
 ## The item icons, inside the graphics folder: `<icon>.png`.
 const ICONS := "icons/"
+## Studio's berries' short names ("Oran"), by `berry_line`.
+const BERRY_TEXTS := 100040
+## Studio's watering cans: the engine's kind `watering_can` (feature 28).
+const WATERING_CANS: Array[String] = ["sprayduck", "wailmer_pail", "squirt_bottle", "sprinklotad"]
 const NAME_TEXTS := 100012
 const DESCRIPTION_TEXTS := 100013
 const PLURAL_TEXTS := 9001
@@ -148,7 +152,26 @@ func read(id: StringName) -> WgItem:
 	if not works.is_empty():
 		item.kind = works["kind"]
 		item.data.merge(works["fields"], true)
+	# A berry as the engine's berry trees read it (feature 28): its growth
+	# and drain rate in hours, its yields.
+	var berry: Variant = data.get("berryData")
+	if bool(data.get("isBerry", false)) and berry is Dictionary:
+		item.data["berry"] = {"growth_hours": float(berry.get("growth", 0)), "drain_hours": float(berry.get("drainRate", 0)),
+			"min_yield": int(berry.get("minYield", 1)), "max_yield": int(berry.get("maxYield", 1)),
+			"tag": "{text:%d:%d}" % [BERRY_TEXTS, berry_line(number)]}
+	if str(id) in WATERING_CANS:
+		item.kind = &"watering_can"
 	return item
+
+
+## The line of Studio's berries' short names of item `number`, as the
+## reference counts it: the first berries from 149, the later ones from 686.
+static func berry_line(number: int) -> int:
+	if number < 213:
+		return number - 149
+	if number > 685:
+		return number - 622
+	return 0
 
 
 static func _pocket(socket: int) -> StringName:

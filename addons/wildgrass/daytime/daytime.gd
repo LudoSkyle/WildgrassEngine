@@ -17,6 +17,8 @@ signal moment_changed(old: StringName, new: StringName)
 var log: _Log
 ## An hour that wins over the others, 0 to 24; -1: none. Not saved.
 var forced_hour := -1.0
+## Minutes that win over `minutes()`; -1: none. Not saved: tests, debug.
+var forced_minutes := -1.0
 ## How much of the tint and light show, 0 to 1: a scene's tone of the screen
 ## replaces them while it lasts (`Wildgrass.screen`).
 var tint_share := 1.0
@@ -50,6 +52,18 @@ func hour() -> float:
 		return fmod(_game_minutes() / 60.0, 24.0)
 	var now := Time.get_time_dict_from_system()
 	return now["hour"] + now["minute"] / 60.0 + now["second"] / 3600.0
+
+
+## The game's time in minutes, never going back while it runs: the game's
+## own minutes (`game`: paused with the game), else the player's clock's
+## since 1970 (`real`: they go on while the game is shut). What grows on the
+## game's time counts them (berry trees, feature 28).
+func minutes() -> float:
+	if forced_minutes >= 0.0:
+		return forced_minutes
+	if config().source == "game":
+		return _game_minutes()
+	return Time.get_unix_time_from_system() / 60.0
 
 
 ## The days gone by since the game started (`game`), else the day of the year

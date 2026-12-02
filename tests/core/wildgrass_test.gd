@@ -44,7 +44,7 @@ func test_the_autoload_provides_every_service() -> void:
 	var after := engine.get_node("AfterWalkers")
 	assert_array(after.get(&"calls").map(func(call: Callable) -> int: return call.get_object_id() if call.get_object() == engine.particles else 0)).contains([engine.particles.get_instance_id()])
 	assert_int(after.process_priority).is_greater(0)
-	assert_array(engine.save.part_names()).is_equal([&"story", &"quests", &"bag", &"trainer", &"pokemon", &"party", &"clock", &"daytime", &"pokedex", &"followers", &"map", &"screen", &"look", &"audio", &"lists"])
+	assert_array(engine.save.part_names()).is_equal([&"story", &"quests", &"bag", &"berries", &"trainer", &"pokemon", &"party", &"clock", &"daytime", &"pokedex", &"followers", &"map", &"screen", &"look", &"audio", &"lists"])
 	assert_array(engine.hooks.names(&"save_summary")).is_equal([&"wildgrass_clock", &"wildgrass_map", &"wildgrass_pokedex"])
 	# The tests run in a debug build: the Debug entry shows.
 	assert_array(engine.menu.entries()).is_equal([&"pokedex", &"pokemon", &"bag", &"options", &"save", &"debug", &"exit"])
@@ -119,6 +119,20 @@ func test_game_time_advances_with_frames() -> void:
 	assert_float(engine.clock.seconds).is_greater(0.0)
 
 
+func test_berry_trees_follow_the_maps_the_events_and_the_frames_and_water_from_the_bag() -> void:
+	var engine := _start_engine()
+	add_child(engine)
+	assert_object(engine.events.berries).is_same(engine.berries)
+	assert_object(engine.berries._maps).is_same(engine.maps)
+	var can := WgItem.new()
+	can.id = &"test_can"
+	can.kind = &"watering_can"
+	assert_bool(engine.items.use_of(can) == engine.berries.use_watering_can).is_true()
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_float(engine.berries._since_look).is_greater(0.0)
+
+
 func test_game_time_stops_while_the_tree_is_paused() -> void:
 	var engine := _start_engine()
 	add_child(engine)
@@ -138,7 +152,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 		if str(entry["path"]).begins_with("res://addons/wildgrass/"):
 			names.append(str(entry["class"]))
 	names.sort()
-	assert_array(names).is_equal(["WgAbility", "WgAudioConfig", "WgBagConfig", "WgBagScreen", "WgCamera", "WgCharacterSprite", "WgCommonEvent", "WgConfig", "WgDaytimeConfig", "WgDebugConfig", "WgDebugScreen", "WgDex", "WgDialogueConfig", "WgDisplayConfig", "WgDoor", "WgEncounterTable", "WgEncounters", "WgEncountersConfig", "WgEvent", "WgEventBattleMusic", "WgEventBlockEnd", "WgEventBreak", "WgEventCallCommon", "WgEventChangeMoney", "WgEventChoices", "WgEventCommand", "WgEventComment", "WgEventElse", "WgEventErase", "WgEventExit", "WgEventFadeSound", "WgEventFreezeScreen", "WgEventIf", "WgEventInputNumber", "WgEventJump", "WgEventLabel", "WgEventLoop", "WgEventMemorizeSound", "WgEventMoveRoute", "WgEventNameInput", "WgEventPage", "WgEventPicture", "WgEventPlayerGraphic", "WgEventRaw", "WgEventRepeat", "WgEventRestoreSound", "WgEventSay", "WgEventScreenFlash", "WgEventScreenShake", "WgEventScreenTone", "WgEventScreenTransition", "WgEventScript", "WgEventScrollMap", "WgEventSetEventLocation", "WgEventSetLocalSwitch", "WgEventSetSwitches", "WgEventSetVariables", "WgEventSound", "WgEventStopEffects", "WgEventTextOptions", "WgEventTransfer", "WgEventWait", "WgEventWaitForMoves", "WgEventWeather", "WgEventWhen", "WgEventWhenCancel", "WgExperience", "WgFlyer", "WgFollower", "WgFootprintsConfig", "WgInteractable", "WgItem", "WgItemBall", "WgItemReveal", "WgLanguageChoiceScreen", "WgLanguageConfig", "WgLocationBanner", "WgLogConfig", "WgMap", "WgMapConfig", "WgMapLink", "WgMenuConfig", "WgMenuScreen", "WgMessageBox", "WgMove", "WgMoveRoute", "WgMoveSlot", "WgMoveStep", "WgMovementConfig", "WgNamingScreen", "WgNature", "WgNightLight", "WgOptionsConfig", "WgOptionsScreen", "WgParticle", "WgParticleState", "WgPartyConfig", "WgPartyPlace", "WgPartyScreen", "WgPatrol", "WgPlayerInput", "WgPlayerLook", "WgPokedexConfig", "WgPokedexEntryScreen", "WgPokedexScreen", "WgPokemon", "WgPokemonConfig", "WgQuest", "WgQuestEarning", "WgQuestObjective", "WgReflectionsConfig", "WgRoadblock", "WgSaveConfig", "WgSaveScreen", "WgSaveSlotsScreen", "WgScreen", "WgScriptContext", "WgShortcutsScreen", "WgShowIf", "WgSign", "WgSpawnPoint", "WgSpecies", "WgSpeciesForm", "WgSpeciesViewScreen", "WgSplashScreen", "WgStudioBagScreen", "WgStudioConfig", "WgStudioLookConfig", "WgStudioMenuScreen", "WgStudioMessageBox", "WgStudioPartyPlace", "WgStudioPartyScreen", "WgSummaryConfig", "WgSummaryScreen", "WgTalk", "WgTitleConfig", "WgTitleScreen", "WgTransition", "WgTrigger", "WgTwinkle", "WgType", "WgWalker", "WgWalkerController", "WgWander", "WgWeather", "WgWeatherLayer", "WgZone"])
+	assert_array(names).is_equal(["WgAbility", "WgAudioConfig", "WgBagConfig", "WgBagScreen", "WgBerriesConfig", "WgCamera", "WgCharacterSprite", "WgCommonEvent", "WgConfig", "WgDaytimeConfig", "WgDebugConfig", "WgDebugScreen", "WgDex", "WgDialogueConfig", "WgDisplayConfig", "WgDoor", "WgEncounterTable", "WgEncounters", "WgEncountersConfig", "WgEvent", "WgEventBattleMusic", "WgEventBlockEnd", "WgEventBreak", "WgEventCallCommon", "WgEventChangeMoney", "WgEventChoices", "WgEventCommand", "WgEventComment", "WgEventElse", "WgEventErase", "WgEventExit", "WgEventFadeSound", "WgEventFreezeScreen", "WgEventIf", "WgEventInputNumber", "WgEventJump", "WgEventLabel", "WgEventLoop", "WgEventMemorizeSound", "WgEventMoveRoute", "WgEventNameInput", "WgEventPage", "WgEventPicture", "WgEventPlayerGraphic", "WgEventRaw", "WgEventRepeat", "WgEventRestoreSound", "WgEventSay", "WgEventScreenFlash", "WgEventScreenShake", "WgEventScreenTone", "WgEventScreenTransition", "WgEventScript", "WgEventScrollMap", "WgEventSetEventLocation", "WgEventSetLocalSwitch", "WgEventSetSwitches", "WgEventSetVariables", "WgEventSound", "WgEventStopEffects", "WgEventTextOptions", "WgEventTransfer", "WgEventWait", "WgEventWaitForMoves", "WgEventWeather", "WgEventWhen", "WgEventWhenCancel", "WgExperience", "WgFlyer", "WgFollower", "WgFootprintsConfig", "WgInteractable", "WgItem", "WgItemBall", "WgItemReveal", "WgLanguageChoiceScreen", "WgLanguageConfig", "WgLocationBanner", "WgLogConfig", "WgMap", "WgMapConfig", "WgMapLink", "WgMenuConfig", "WgMenuScreen", "WgMessageBox", "WgMove", "WgMoveRoute", "WgMoveSlot", "WgMoveStep", "WgMovementConfig", "WgNamingScreen", "WgNature", "WgNightLight", "WgOptionsConfig", "WgOptionsScreen", "WgParticle", "WgParticleState", "WgPartyConfig", "WgPartyPlace", "WgPartyScreen", "WgPatrol", "WgPlayerInput", "WgPlayerLook", "WgPokedexConfig", "WgPokedexEntryScreen", "WgPokedexScreen", "WgPokemon", "WgPokemonConfig", "WgQuest", "WgQuestEarning", "WgQuestObjective", "WgReflectionsConfig", "WgRoadblock", "WgSaveConfig", "WgSaveScreen", "WgSaveSlotsScreen", "WgScreen", "WgScriptContext", "WgShortcutsScreen", "WgShowIf", "WgSign", "WgSpawnPoint", "WgSpecies", "WgSpeciesForm", "WgSpeciesViewScreen", "WgSplashScreen", "WgStudioBagScreen", "WgStudioConfig", "WgStudioLookConfig", "WgStudioMenuScreen", "WgStudioMessageBox", "WgStudioPartyPlace", "WgStudioPartyScreen", "WgSummaryConfig", "WgSummaryScreen", "WgTalk", "WgTitleConfig", "WgTitleScreen", "WgTransition", "WgTrigger", "WgTwinkle", "WgType", "WgWalker", "WgWalkerController", "WgWander", "WgWeather", "WgWeatherLayer", "WgZone"])
 	for class_name_ in names:
 		assert_bool(ClassDB.class_exists(class_name_)).override_failure_message("%s is a Godot class" % class_name_).is_false()
 

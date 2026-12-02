@@ -254,6 +254,12 @@ func test_studio_s_keys_and_its_map_s_menu_and_run_then_taken_back() -> void:
 	assert_bool(InputMap.event_is_action(v, "ui_focus_next", true)).is_false()
 
 
+func test_studio_s_berry_trees_sheets_are_its_characters() -> void:
+	_studio = StudioProject.install(_world)
+	var config := _world.config.get_config(&"berries") as WgBerriesConfig
+	assert_array([config.planted_sheet, config.sheets]).is_equal(["res://graphics/characters/z_bp.png", "res://graphics/characters/z_b{number}.png"])
+
+
 func test_studio_s_sound_design_becomes_the_engine_s_named_sounds() -> void:
 	_world.sandbox.write_json("Data/configs/sound_design_config.json", {"klass": "Configs::Project::SoundDesign",
 		"soundEffects": {"decision": {"name": "audio/se/select.wav", "pitch": 100, "volume": 80}, "buzzer": {"name": "audio/se/buzzer.ogg", "pitch": 90, "volume": 100},

@@ -336,6 +336,100 @@ func _move_name(id: StringName) -> String:
 	return str(texts.call(&"label", move.name)) if move != null and texts != null else str(id)
 
 
+## The name of item `id` (a symbol or Studio's number), as the game shows it
+## (`GameData::Item[id].name`); "" if there is none.
+func item_name(id: Variant) -> String:
+	var found := _item(bag.item_id(id))
+	return _events().get(&"texts").call(&"label", found.name) if found != null else ""
+
+
+## Studio's berry trees (its `Berries` module, feature 28), on the map
+## shown: a tree is an event of it, `event_id` its number (0: this event).
+## A tree of `berry` (a symbol or Studio's number) set at `stage` on event
+## `event_id` of the map numbered `map_id` (`init_berry`).
+func init_berry(map_id: int, event_id: int, berry: Variant, stage := 4) -> void:
+	var events := _events()
+	events.berries.call(&"set_tree", events.maps.map_of_number(map_id), "Event%d" % event_id, bag.item_id(berry), stage)
+
+
+## True if a berry grows on event `event_id` (`here?`).
+func berry_here(event_id := 0) -> bool:
+	return _berry_stage(event_id) >= 0
+
+
+## The stage of the tree on event `event_id`, 0 with none (`get_stage`).
+func berry_stage(event_id := 0) -> int:
+	return maxi(_berry_stage(event_id), 0)
+
+
+## Studio's number of the berry on event `event_id`, 0 with none
+## (`get_berry_id`).
+func berry_number(event_id := 0) -> int:
+	var found := _item(_berry_on(event_id)) if _berry_stage(event_id) >= 0 else null
+	return int(found.data.get("number", 0)) if found != null else 0
+
+
+## The short name of the berry on event `event_id` ("Oran"), as Studio's
+## file 40 says it (`GameData::Text.get(40, get_berry_internal_id)`).
+func berry_tag(event_id := 0) -> String:
+	var found := _item(_berry_on(event_id)) if _berry_stage(event_id) >= 0 else null
+	var tag: Variant = found.data.get("berry", {}).get("tag", "") if found != null else ""
+	return _events().get(&"texts").call(&"label", str(tag)) if not str(tag).is_empty() else ""
+
+
+## Takes the berries of the grown tree on event `event_id` into the bag:
+## how many (`take`); 0 if none fit.
+func take_berries(event_id := 0) -> int:
+	var place := _berry_place(event_id)
+	return maxi(_events().berries.call(&"take", place[0], place[1]), 0) if not place.is_empty() else 0
+
+
+## Plants `berry` (a symbol or Studio's number) on event `event_id`
+## (`plant`).
+func plant_berry(event_id: int, berry: Variant) -> void:
+	var place := _berry_place(event_id)
+	if not place.is_empty():
+		_events().berries.call(&"plant", place[0], place[1], bag.item_id(berry))
+
+
+## Opens the bag on its berries to choose one to plant (`GamePlay::Bag.new(
+## :berry)`): Studio's number of the berry chosen, -1 if none.
+func choose_berry() -> int:
+	var events := _events()
+	var menu: Object = events.walkers.get(&"menu")
+	var args: Dictionary = menu.get(&"services").duplicate() if menu != null else {"bag": events.bag}
+	args["mode"] = &"plant"
+	var pockets: Array = (events.bag.call(&"config") as WgBagConfig).pockets.map(func(pocket: Dictionary) -> String: return str(pocket["id"]))
+	if "berries" in pockets:
+		args["pockets"] = [&"berries"]
+	var screen: Object = events.walkers.screens.open(&"bag", args)
+	if screen == null:
+		return -1
+	if not screen.call(&"is_closed"):
+		await screen.closed
+	var chosen := StringName(str(screen.get(&"result")))
+	var found := _item(chosen) if not chosen.is_empty() else null
+	return int(found.data.get("number", -1)) if found != null else -1
+
+
+## [map id, place] of event `event_id`'s tree; empty without the event.
+func _berry_place(event_id: int) -> Array:
+	var event := character(event_id) as WgEvent
+	if event == null:
+		return []
+	return [_events().maps.current_id, str(event.name)]
+
+
+func _berry_stage(event_id: int) -> int:
+	var place := _berry_place(event_id)
+	return _events().berries.call(&"stage", place[0], place[1]) if not place.is_empty() else -1
+
+
+func _berry_on(event_id: int) -> StringName:
+	var place := _berry_place(event_id)
+	return _events().berries.call(&"berry", place[0], place[1]) if not place.is_empty() else &""
+
+
 ## Removes this event for good.
 func delete_this_event_forever() -> void:
 	erase_forever()
