@@ -57,6 +57,9 @@ const PLAYED_FORMATS: Array[String] = ["ogg", "mp3", "wav"]
 
 ## Problems met: a map file unread.
 var problems: Array[String] = []
+## The common events tending a berry tree (`berry_commons()`).
+var _berry_commons: Array[int] = []
+var _berry_commons_read := false
 ## The Studio project's `Data` folder.
 var data_folder := ""
 ## Gives the texture of a character sheet, by its Godot path. Default: load().
@@ -121,6 +124,32 @@ func events_of(map_id: int) -> Array[Dictionary]:
 		if events[id] is Dictionary:
 			found.append(events[id])
 	return found
+
+
+## The common events that tend a berry tree: their scripts name Studio's
+## `Berries` (feature 28). Read once.
+func berry_commons() -> Array[int]:
+	if _berry_commons.is_empty() and not _berry_commons_read:
+		_berry_commons_read = true
+		var commons := common_events()
+		for number: int in commons:
+			for command: Variant in commons[number].get("list", []):
+				if command is Dictionary and int(command.get("code", 0)) in [111, 355, 655] \
+						and (command.get("parameters", []) as Array).any(func(part: Variant) -> bool: return str(part).contains("Berries.")):
+					_berry_commons.append(number)
+					break
+	return _berry_commons
+
+
+## True if a page of `event` calls a common event that tends a berry tree.
+func is_berry_tree(event: Dictionary) -> bool:
+	for page: Variant in event.get("pages", []):
+		for command: Variant in (page as Dictionary).get("list", []) if page is Dictionary else []:
+			if command is Dictionary and int(command.get("code", 0)) == 117:
+				var parameters: Array = command.get("parameters", [])
+				if not parameters.is_empty() and int(parameters[0]) in berry_commons():
+					return true
+	return false
 
 
 ## The common events, by number; {} if the file cannot be read.
@@ -341,7 +370,9 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	node.event_id = id
 	node.position = Vector2(int(event.get("x", 0)) * cell_size + cell_size / 2.0, int(event.get("y", 0)) * cell_size + cell_size / 2.0)
 	var name := str(event.get("name", ""))
-	node.invisible_blocker = name.contains(INVISIBLE)
+	# A berry tree's place is solid and faced, planted or not (feature 28):
+	# the reference's, never planted, shows nothing and is stepped on.
+	node.invisible_blocker = name.contains(INVISIBLE) or is_berry_tree(event)
 	var given: Array = event.get("pages", [])
 	var pages: Array[WgEventPage] = []
 	for page: Dictionary in given:

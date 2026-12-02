@@ -44,6 +44,7 @@ Pokémon Mirage has no berry trees: nothing of it changes.
 | Each watering counts, even many in a row: the yield passes the berry's maximum. | One watering counts per stage, four at most: the yield stays between the minimum and the maximum. |
 | Every tree of every map counted down each game minute. | Nothing runs per minute: a tree keeps the minute it was set at and the minute it was watered, its stage is worked out when it is read. The trees of the maps shown are looked at once a second of the game clock, to change their look as a stage is reached: standing next to one, the player sees it grow. |
 | `Z_B155` while the file is `z_b155.png`. | Found whatever its case (as sounds, feature 15). |
+| A place never planted shows nothing and is stepped on to plant (an event with no sheet). | A berry tree's place is solid and faced, planted or not, as in the main games: the importer makes an event that calls a common event tending a tree (its scripts name `Berries`) an invisible blocker. |
 
 ## The service: `Wildgrass.berries`
 
