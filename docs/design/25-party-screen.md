@@ -80,14 +80,14 @@ Confirm on a Pokémon asks, in the message box, `Do what with {pokemon}?`
 |---|---|---|
 | each of its moves with a map use (`WgMove.map_use`, a common event) | not an egg | closes the screen and the menu, sets the party's `chosen_value` (its index), then runs that common event, as the reference |
 | Summary (`wg.party.summary`) | a `summary` screen is registered (feature 26) | opens it on this Pokémon |
-| Move (`wg.party.move`) | greyed with one Pokémon | picks it: the next confirm on another Pokémon swaps them; on itself, nothing |
+| Move (`wg.party.move`) | two Pokémon or more | picks it: the next confirm on another Pokémon swaps them; on itself, nothing |
 | Give (`wg.party.give`) | not an egg | opens the bag to choose an item it can hold (below), gives it |
-| Take (`wg.party.take`) | not an egg; greyed holding nothing | puts it back in the bag |
+| Take (`wg.party.take`) | not an egg, holding an item | puts it back in the bag |
 | Cancel (`wg.cancel`) | | |
 
-Move and Take are shown greyed when they can't be done (one Pokémon,
-nothing held), as the reference's; an egg is offered neither its moves,
-Give nor Take.
+A choice that can't be taken is not shown, in every game (one Pokémon:
+no Move; nothing held: no Take); the reference greys them. An egg is
+offered neither its moves, Give nor Take.
 
 - **Moving**: `Move which Pokémon?` (`wg.party.move_which`) while the
   `move` key waits for a Pokémon to pick; `Move to where?`

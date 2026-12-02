@@ -373,14 +373,17 @@ func _ask_what() -> void:
 	if screens != null and not screens.scene_path(&"summary").is_empty():
 		choices.append(summary_choice)
 		acts.append(_summary)
+	# A choice that can't be taken isn't shown (the reference greys it).
 	if mode == &"menu":
-		choices.append({"text": move_choice, "disabled": party.size() <= 1})
-		acts.append(_pick.bind(Step.MOVE_WHERE, move_where_text))
+		if party.size() > 1:
+			choices.append(move_choice)
+			acts.append(_pick.bind(Step.MOVE_WHERE, move_where_text))
 		if not pokemon.is_egg():
 			choices.append(give_choice)
 			acts.append(_give)
-			choices.append({"text": take_choice, "disabled": pokemon.held_item.is_empty()})
-			acts.append(_take)
+			if not pokemon.held_item.is_empty():
+				choices.append(take_choice)
+				acts.append(_take)
 	if mode == &"choose":
 		choices.push_front(select_choice)
 		acts.push_front(_select)
@@ -536,8 +539,9 @@ func _helps(pokemon: WgPokemon) -> bool:
 	return can.is_valid() and bool(can.call(found, pokemon))
 
 
-## Asks which move of `pokemon` the item works on: each with its PP, those
-## it can't help greyed, and Cancel; null if cancelled.
+## Asks which move of `pokemon` the item works on: each it can help with its
+## PP (the others not shown; the reference greys them), and Cancel; null if
+## cancelled.
 func _ask_move(found: WgItem, pokemon: WgPokemon, how: Dictionary) -> WgMoveSlot:
 	var choices: Array = []
 	var slots: Array[WgMoveSlot] = []
@@ -545,9 +549,10 @@ func _ask_move(found: WgItem, pokemon: WgPokemon, how: Dictionary) -> WgMoveSlot
 	for slot: WgMoveSlot in pokemon.moves:
 		if slot == null:
 			continue
+		if can.is_valid() and not bool(can.call(found, pokemon, slot)):
+			continue
 		var move := moves.find(slot.move) if moves != null else null
-		var shown := texts.label(move_pp_choice, {"move": texts.label(move.name) if move != null else String(slot.move), "pp": slot.pp, "max_pp": slot.max_pp})
-		choices.append({"text": shown, "disabled": can.is_valid() and not bool(can.call(found, pokemon, slot))})
+		choices.append(texts.label(move_pp_choice, {"move": texts.label(move.name) if move != null else String(slot.move), "pp": slot.pp, "max_pp": slot.max_pp}))
 		slots.append(slot)
 	choices.append(cancel_choice)
 	var picked := await _choose(str(how.get("move_text", "")), choices)

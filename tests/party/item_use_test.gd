@@ -346,7 +346,8 @@ func test_a_move_is_asked_with_its_pp_those_it_cannot_help_greyed_and_cancel_goe
 	await _settle()
 	_write()
 	assert_str(_box_text()).is_equal("Restore PP to which move?")
-	assert_array(_choices()).is_equal(["Tackle  5/35", "[Growl  40/40]", "Cancel"])
+	# Growl, its PP full, not shown.
+	assert_array(_choices()).is_equal(["Tackle  5/35", "Cancel"])
 	_press("ui_cancel")
 	await _settle()
 	assert_object(_party_screen()).is_same(screen)
