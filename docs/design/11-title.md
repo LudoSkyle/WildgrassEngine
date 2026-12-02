@@ -86,6 +86,10 @@ moves it on, as each frame does.
 
 The engine's scene: the config's `background` behind, its `logo` over it,
 else its `name`; "Press {key:ui_accept}" as its prompt, in Godot's theme.
+The background and the logo are read once and kept for the game
+(`Wildgrass.title.load_image(path, requester, true)`), as the reference
+keeps its title's pictures: the title shown again reads them no more. A
+splash, shown once, is not kept.
 
 ```gdscript
 Wildgrass.title.add_choice(&"credits", "Credits", _roll_credits, "", &"quit")
