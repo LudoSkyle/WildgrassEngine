@@ -338,8 +338,8 @@ Wildgrass.items.add_pokemon_use(&"pp", {"can": …, "move_text": "wg.party.which
   Pokémon.`, `wg.bag.no_pokemon`), nothing is used. `can_use()` holds for it
   as for an item with a use.
 - A use on a move (`move_text`, `move_can`, `move_use`) asks which move in
-  the message box: each move with its PP, those it can't help greyed, and
-  Cancel, which goes back to the party. The reference asks on its summary
+  the message box: each move it can help with its PP (the others not
+  shown), and Cancel, which goes back to the party. The reference asks on its summary
   screen: with Studio's look.
 - **The engine's kinds**, their fields in the item's `data`; each may
   change `friendship` (signed, kept between 0 and 255) when used:
@@ -366,8 +366,8 @@ Wildgrass.items.add_pokemon_use(&"pp", {"can": …, "move_text": "wg.party.which
   made yet, `level_increase`, `exp_give`, `stone` and `tech` (Studio's
   names), say `It won't have any effect.` (`wg.bag.no_effect`), nothing
   used.
-- Better than the reference: the moves a use can't help are greyed, where
-  the reference lets one be chosen and then refuses it. Different: a mint
+- Better than the reference: the moves a use can't help are not shown,
+  where the reference lets one be chosen and then refuses it. Different: a mint
   changes the nature itself; the reference keeps the first one aside.
 
 ## The shortcuts screen
@@ -465,6 +465,6 @@ swapped, cancelled, an egg chosen; the engine's kinds on a Pokémon (HP,
 statuses, a revive and a fainted one, an egg, friendship kept within its
 bounds, PP on a move or all, PP Up and Max, EVs asked how many and their
 limits, a mint), the bag's use through the party (who it helps, one it
-can't, used up, cancelled, no Pokémon, a move asked with greyed ones, as
+can't, used up, cancelled, no Pokémon, a move asked without those it can't help, as
 many used as asked), Studio's kinds read from their fields, a kind not made
 yet, Studio's effort limits. Studio items: feature 10 bis.

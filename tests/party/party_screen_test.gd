@@ -122,11 +122,13 @@ func _choices() -> Array[String]:
 	return shown
 
 
-## Asks what to do with the Pokémon under the cursor, then takes choice
-## `at` (0 the first), and lets what follows begin.
-func _choose(at: int) -> void:
+## Asks what to do with the Pokémon under the cursor, then takes the choice
+## `what`: its place (0 the first) or its words; lets what follows begin.
+func _choose(what: Variant) -> void:
 	_press("ui_accept")
 	_write()
+	var at: int = _choices().find(what) if what is String else int(what)
+	assert_int(at).override_failure_message("no choice %s in %s" % [what, _choices()]).is_greater_equal(0)
 	for _down in at:
 		_press("ui_down")
 	_press("ui_accept")
@@ -221,13 +223,14 @@ func test_the_cursor_goes_a_column_and_a_place_round_the_party_as_the_reference(
 	assert_that((screen.get_node("Cursor") as Control).position).is_equal(_place(screen, 4).position - Vector2(1, 1))
 
 
-func test_confirm_asks_what_to_do_with_its_map_moves_and_greys_what_can_t_be_done() -> void:
+func test_confirm_asks_what_to_do_with_its_map_moves_and_hides_what_can_t_be_done() -> void:
 	_party([[&"pichu", {"moves": [&"tackle", &"cut"], "held": &"potion"}]])
 	_open()
 	_press("ui_accept")
 	_write()
 	assert_str(_box_text()).is_equal("Do what with Pichu?")
-	assert_array(_choices()).is_equal(["Cut", "[Move]", "Give", "Take", "Cancel"])
+	# Alone: no Move.
+	assert_array(_choices()).is_equal(["Cut", "Give", "Take", "Cancel"])
 	_press("ui_cancel")
 	await _settle()
 	_party([[&"eevee"], [&"ralts", {"egg": 100, "moves": [&"cut"]}]])
@@ -239,7 +242,8 @@ func test_confirm_asks_what_to_do_with_its_map_moves_and_greys_what_can_t_be_don
 	_press("ui_right")
 	_press("ui_accept")
 	_write()
-	assert_array(_choices()).is_equal(["Move", "Give", "[Take]", "Cancel"])
+	# Nothing held: no Take.
+	assert_array(_choices()).is_equal(["Move", "Give", "Cancel"])
 	_press("ui_cancel")
 	await _settle()
 	_press("ui_right")
@@ -254,7 +258,7 @@ func test_the_summary_is_offered_once_a_summary_screen_is_there() -> void:
 	_open()
 	_press("ui_accept")
 	_write()
-	assert_array(_choices()).is_equal(["Summary", "[Move]", "Give", "[Take]", "Cancel"])
+	assert_array(_choices()).is_equal(["Summary", "Give", "Cancel"])
 
 
 func test_a_map_move_closes_the_screen_with_its_common_event_and_the_pokemon() -> void:
@@ -331,7 +335,7 @@ func test_give_chooses_in_the_bag_s_hold_pockets_and_the_one_held_comes_back() -
 	_world.bag.add(&"bell")
 	_party([[&"pichu"]])
 	_open()
-	await _choose(1)
+	await _choose("Give")
 	var bag := _world.screens.top() as WgBagScreen
 	assert_str(bag.mode).is_equal("hold")
 	assert_array(bag.pockets).is_equal([&"berries", &"medicine"])
@@ -342,7 +346,7 @@ func test_give_chooses_in_the_bag_s_hold_pockets_and_the_one_held_comes_back() -
 	assert_array([_world.party.at(0).held_item, _world.bag.count(&"oran_berry")]).is_equal([&"oran_berry", 0])
 	_press("ui_accept")
 	await get_tree().process_frame
-	await _choose(1)
+	await _choose("Give")
 	_press("ui_right")
 	_press("ui_accept")
 	await _settle()
@@ -355,13 +359,13 @@ func test_give_the_same_item_or_none_does_nothing_and_an_egg_holds_nothing() -> 
 	_world.bag.add(&"potion")
 	_party([[&"pichu", {"held": &"potion"}]])
 	var screen := _open()
-	await _choose(1)
+	await _choose("Give")
 	(_world.screens.top() as WgBagScreen)._turn(1)
 	_press("ui_accept")
 	await get_tree().process_frame
 	assert_bool(_world.dialogue.is_open()).is_false()
 	assert_array([_world.party.at(0).held_item, _world.bag.count(&"potion")]).is_equal([&"potion", 1])
-	await _choose(1)
+	await _choose("Give")
 	_press("ui_cancel")
 	await _settle()
 	assert_bool(_world.dialogue.is_open()).is_false()
@@ -377,7 +381,7 @@ func test_give_the_same_item_or_none_does_nothing_and_an_egg_holds_nothing() -> 
 func test_take_puts_the_item_back_in_the_bag() -> void:
 	_party([[&"pichu", {"held": &"potion"}]])
 	var screen := _open()
-	await _choose(2)
+	await _choose("Take")
 	_write()
 	assert_str(_box_text()).is_equal("Received the Potion from Pichu.")
 	assert_array([_world.party.at(0).held_item, _world.bag.count(&"potion")]).is_equal([&"", 1])
