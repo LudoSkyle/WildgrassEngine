@@ -8,6 +8,7 @@ const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 const _StudioRuby := preload("res://addons/wildgrass/studio/studio_ruby.gd")
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
+const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 
 ## RPG Maker's commands, by code, as the report names them.
 const COMMANDS: Dictionary[int, String] = {
@@ -51,8 +52,6 @@ const INVISIBLE := "invisible_"
 ## Every page shows the first page's sheet, whatever its own: a trainer's
 ## pages after "spotted" name none and still show the trainer.
 const SAME_SHEET := "$"
-## The extensions Studio tries, in order, for a sound named without one.
-const STUDIO_SOUND_FORMATS: Array[String] = ["ogg", "mp3", "wav", "mid", "aac", "wma", "it", "xm", "mod", "s3m", "midi", "flac"]
 ## Those Godot plays.
 const PLAYED_FORMATS: Array[String] = ["ogg", "mp3", "wav"]
 
@@ -234,17 +233,9 @@ static func _route_steps(lists: Array, code: int) -> Array[Dictionary]:
 
 
 ## The file of Studio's sound `name` in its `audio/<folder>`, found as Studio
-## finds it: the name as given or in lower case, then with each extension it
-## knows. "" if none.
+## finds it (`_StudioSounds.sound_file`). "" if none.
 static func sound_file(data: String, folder: String, name: String) -> String:
-	var path := data.path_join("../audio").simplify_path().path_join(folder)
-	var files: Dictionary[String, String] = {}
-	for file in DirAccess.get_files_at(path) if DirAccess.dir_exists_absolute(path) else PackedStringArray():
-		files[file.to_lower()] = file
-	for candidate: String in [name] + STUDIO_SOUND_FORMATS.map(func(format: String) -> String: return name + "." + format):
-		if files.has(candidate.to_lower()):
-			return path.path_join(files[candidate.to_lower()])
-	return ""
+	return _StudioSounds.sound_file(data, folder, name)
 
 
 ## Picture `name` of `kind` (`pictures`, `transitions`) where the game has

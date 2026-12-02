@@ -102,6 +102,41 @@ func test_the_bag_s_config_as_studio_s_bag_unless_the_game_has_its_own() -> void
 	assert_str(_importer.write_bag_config()).is_empty()
 
 
+func test_the_sound_design_s_files_copied_into_the_game_unless_it_has_its_own() -> void:
+	_world.sandbox.set_setting("wildgrass/paths/audio", _world.sandbox.root + "game/audio/")
+	_world.sandbox.write_json("Data/configs/sound_design_config.json", {"klass": "Configs::Project::SoundDesign",
+		"soundEffects": {"cursor": {"name": "audio/se/Choose.wav", "pitch": 100, "volume": 80}, "decision": {"name": "audio/se/select", "pitch": 100, "volume": 80},
+			"buzzer": {"name": "audio/se/gone.ogg", "pitch": 100, "volume": 100}, "shop": {"name": "audio/se/tune.mid", "pitch": 100, "volume": 100},
+			"statRise": {"name": "audio/se/moves/Rise.mp3", "pitch": 100, "volume": 100}},
+		"musicEffects": {"receiveKeyItem": {"name": "audio/me/Key.ogg", "volume": 90, "pitch": 110}}})
+	_world.sandbox.write("audio/se/choose.wav", "choose")
+	_world.sandbox.write("audio/se/select.wav", "select")
+	_world.sandbox.write("audio/se/tune.mid", "tune")
+	_world.sandbox.write("audio/me/key.ogg", "key")
+	_world.sandbox.write("audio/se/moves/rise.mp3", "rise")
+	var game := _world.sandbox.root + "game/audio/"
+	assert_str(_importer.write_audio_config()).is_equal(_world.sandbox.root + "config/audio.json")
+	var sounds: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/audio.json"))["sounds"]
+	assert_that(sounds).is_equal({
+		"cursor": {"kind": "effect", "name": "choose.wav", "volume": 80.0, "pitch": 100.0},
+		"confirm": {"kind": "effect", "name": "select.wav", "volume": 80.0, "pitch": 100.0},
+		"menu": {"kind": "effect", "name": "select.wav", "volume": 80.0, "pitch": 100.0},
+		"key_item": {"kind": "jingle", "name": "key.ogg", "volume": 90.0, "pitch": 110.0},
+		"stat_rise": {"kind": "effect", "name": "rise.mp3", "volume": 100.0, "pitch": 100.0},
+	})
+	assert_array([FileAccess.get_file_as_string(game + "effects/choose.wav"), FileAccess.get_file_as_string(game + "effects/select.wav"),
+		FileAccess.get_file_as_string(game + "jingles/key.ogg")]).is_equal(["choose", "select", "key"])
+	assert_bool(FileAccess.file_exists(game + "effects/tune.mid")).is_false()
+	assert_array(_importer.problems).is_equal(["sound audio/se/gone.ogg: no file, left out", "sound audio/se/tune.mid: Godot does not play it, left out"])
+	_world.sandbox.write_json("config/audio.json", {"fade_seconds": 2})
+	assert_str(_importer.write_audio_config()).is_empty()
+
+
+func test_no_sound_design_writes_no_audio_config() -> void:
+	assert_str(_importer.write_audio_config()).is_empty()
+	assert_bool(FileAccess.file_exists(_world.sandbox.root + "config/audio.json")).is_false()
+
+
 func test_a_broken_file_is_a_problem() -> void:
 	_world.sandbox.write_json("Data/Studio/moves/pound.json", {"klass": "Move", "id": 1, "dbSymbol": "tackle"})
 	assert_int(_importer.write_moves()).is_equal(0)

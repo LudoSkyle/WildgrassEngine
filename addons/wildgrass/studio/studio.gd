@@ -18,6 +18,7 @@ const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encount
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 const _StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
+const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _Encounters := preload("res://addons/wildgrass/wild/encounters.gd")
 const _Zones := preload("res://addons/wildgrass/maps/zones.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
@@ -34,14 +35,6 @@ const SCRIPT_CONTEXT := "res://addons/wildgrass/studio/studio_script_context.gd"
 const SETTING := "wildgrass/studio/enabled"
 ## The title's images, inside the graphics folder.
 const TITLES := "titles/"
-## Studio's names of the engine's sound roles.
-const SOUND_ROLES: Dictionary[String, String] = {
-	"decision": "confirm", "receiveItem": "item", "receiveKeyItem": "key_item",
-}
-## Each part of Studio's sound design, and the kind of its sounds.
-const SOUND_KINDS: Dictionary[String, String] = {
-	"soundEffects": "effect", "musicEffects": "jingle", "backgroundMusic": "music", "backgroundSound": "ambience",
-}
 ## Studio's player walks at RPG Maker's speed 3 and runs at speed 4 (cells a
 ## second: 60 × 2^speed / 128); a character's drawings change every
 ## `floor((18 - 2 × speed) / 1.5) + 1` frames of 60 a second, its walk at
@@ -411,22 +404,15 @@ func _title() -> Dictionary:
 	return given
 
 
-## Studio's folders, and its sound design as named sounds: its names of the
-## engine's roles mapped, the others kept in snake case. The menu opens with
-## the decision sound, unless the project names a `menu` sound.
+## Studio's folders, and its sound design as named sounds
+## (`_StudioSounds.named_sounds`), each played from the project's file by
+## its name in the folder, found as Studio finds it (`Choose.wav` is
+## `choose.wav`: a game exported tells case apart); one not found as named.
 func _audio() -> Dictionary:
-	var sounds := {}
-	var design := config_file("sound_design_config")
-	for part: String in SOUND_KINDS:
-		var entries: Variant = design.get(part, {})
-		for key: Variant in entries if entries is Dictionary else {}:
-			var sound: Variant = entries[key]
-			if not sound is Dictionary or str(sound.get("name", "")).is_empty():
-				continue
-			var role: String = SOUND_ROLES.get(str(key), str(key).to_snake_case())
-			sounds[role] = {"kind": SOUND_KINDS[part], "name": _paths.resolve(&"studio", str(sound["name"])), "volume": float(sound.get("volume", 100)), "pitch": float(sound.get("pitch", 100))}
-	if sounds.has("confirm") and not sounds.has("menu"):
-		sounds["menu"] = (sounds["confirm"] as Dictionary).duplicate()
+	var data := _paths.resolve(&"data", "")
+	var sounds := _StudioSounds.named_sounds(config_file("sound_design_config"), func(_kind: String, design_name: String) -> String:
+		var found := _StudioSounds.design_file(data, design_name)
+		return found if not found.is_empty() else _paths.resolve(&"studio", design_name))
 	var given := {"folders": {"music": "bgm", "ambience": "bgs", "jingles": "me", "effects": "se"}}
 	if not sounds.is_empty():
 		given["sounds"] = sounds

@@ -1,0 +1,60 @@
+## Studio's sounds: its files found as Studio finds them, and its sound
+## design as the engine's named sounds. Shared by the Studio layer, which
+## plays the project's files where they are, and the import, which copies
+## them into the game.
+extends RefCounted
+
+## The extensions Studio tries, in order, for a sound named without one.
+const STUDIO_FORMATS: Array[String] = ["ogg", "mp3", "wav", "mid", "aac", "wma", "it", "xm", "mod", "s3m", "midi", "flac"]
+## Studio's names of the engine's sound roles.
+const ROLES: Dictionary[String, String] = {
+	"decision": "confirm", "receiveItem": "item", "receiveKeyItem": "key_item",
+}
+## The parts of Studio's sound design, as the engine's kinds of sound.
+const KINDS: Dictionary[String, String] = {
+	"soundEffects": "effect", "musicEffects": "jingle", "backgroundMusic": "music", "backgroundSound": "ambience",
+}
+
+
+## The file of Studio's sound `name` in its `audio/<folder>`, found as Studio
+## finds it: the name as given or in lower case, then with each extension it
+## knows. "" if none.
+static func sound_file(data: String, folder: String, name: String) -> String:
+	var path := data.path_join("../audio").simplify_path().path_join(folder)
+	var files: Dictionary[String, String] = {}
+	for file in DirAccess.get_files_at(path) if DirAccess.dir_exists_absolute(path) else PackedStringArray():
+		files[file.to_lower()] = file
+	for candidate: String in [name] + STUDIO_FORMATS.map(func(format: String) -> String: return name + "." + format):
+		if files.has(candidate.to_lower()):
+			return path.path_join(files[candidate.to_lower()])
+	return ""
+
+
+## The file of a sound the design names by its path in the project
+## (`audio/se/Choose.wav`, `audio/se/moves/stat_rise_up.mp3`), found as
+## Studio finds it; "" if none.
+static func design_file(data: String, design_name: String) -> String:
+	return sound_file(data, design_name.get_base_dir().trim_prefix("audio/"), design_name.get_file())
+
+
+## Studio's sound design (`sound_design_config`) as the `audio` config's
+## `sounds`: its names of the engine's roles mapped, the others kept in snake
+## case. `played.call(kind, design_name)` gives what the engine plays for
+## it, "" to leave it out; one without a file name is left out. The menu
+## opens with the decision sound, unless the project names a `menu` sound.
+static func named_sounds(design: Dictionary, played: Callable) -> Dictionary:
+	var sounds := {}
+	for part: String in KINDS:
+		var entries: Variant = design.get(part, {})
+		for key: Variant in entries if entries is Dictionary else {}:
+			var sound: Variant = entries[key]
+			if not sound is Dictionary or str(sound.get("name", "")).is_empty():
+				continue
+			var name: String = played.call(KINDS[part], str(sound["name"]))
+			if name.is_empty():
+				continue
+			var role: String = ROLES.get(str(key), str(key).to_snake_case())
+			sounds[role] = {"kind": KINDS[part], "name": name, "volume": float(sound.get("volume", 100)), "pitch": float(sound.get("pitch", 100))}
+	if sounds.has("confirm") and not sounds.has("menu"):
+		sounds["menu"] = (sounds["confirm"] as Dictionary).duplicate()
+	return sounds
