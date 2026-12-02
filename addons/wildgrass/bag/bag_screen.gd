@@ -26,8 +26,11 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 @export_group("Nodes")
 ## The `Label` of the pocket's name.
 @export var pocket_name: NodePath = ^"Box/Pocket/Name"
-## The `Tree` of the pocket's items: their names, then their counts.
+## The `Tree` of the pocket's items: their names, then their counts; only
+## the rows in view, `shown_rows` at most, filled as the cursor moves.
 @export var list: NodePath = ^"Box/List"
+## A `ScrollBar`: where the rows in view stand in the pocket.
+@export var scroll_bar: NodePath = ^"Box/List/Bar"
 ## The `TextureRect` of the icon of the item under the cursor.
 @export var icon: NodePath = ^"Box/Details/Icon"
 ## The `Label` of its description.
@@ -38,6 +41,9 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 @export var search: NodePath = ^"Box/Search"
 ## The least width of the counts' column; a longer count widens it.
 @export var count_width := 40
+## The rows in view at once: the reference shows nine buttons; the
+## engine's scene, in Godot's default theme, has room for four.
+@export var shown_rows := 4
 
 @export_group("Texts")
 ## Asked with the choices; `{item}` is its name.
@@ -100,6 +106,12 @@ var _typed := PackedStringArray()
 var _letters := PackedStringArray()
 var _found_line := 0
 var _shown: Array[StringName] = []
+## The line in the list's first row.
+var _first := 0
+## True once the list changed: its rows to fill again.
+var _rows_stale := true
+## True while `_shown` holds what a letter typed just found.
+var _found_ready := false
 var _busy := false
 var _missing_actions: Array[String] = []
 ## The arguments opened with, passed on to the party screen.
@@ -145,6 +157,12 @@ func _on_open(args: Dictionary) -> void:
 	var tree := get_node_or_null(list) as Tree
 	if tree != null and tree.columns > 1:
 		tree.set_column_expand(1, false)
+	var bar := get_node_or_null(scroll_bar) as Control
+	if tree != null and bar != null and bar.get_parent() == tree:
+		# The rows stop short of the bar drawn over the list's right edge.
+		var panel := tree.get_theme_stylebox(&"panel").duplicate() as StyleBox
+		panel.content_margin_right = maxf(panel.content_margin_right, 0.0) + maxf(bar.size.x, bar.get_combined_minimum_size().x) + 2
+		tree.add_theme_stylebox_override(&"panel", panel)
 	bag.changed.connect(_on_bag_changed)
 	bag.sorted.connect(_on_bag_sorted)
 	bag.registered_changed.connect(refresh)
@@ -225,10 +243,29 @@ func is_searching() -> bool:
 ## changes.
 func refresh() -> void:
 	if _searching:
-		_shown = bag.find(_letters, pockets) if not _letters.is_empty() else ([] as Array[StringName])
+		# A letter typed found already: not found again.
+		if not _found_ready:
+			_shown = bag.find(_letters, pockets) if not _letters.is_empty() else ([] as Array[StringName])
+		_found_ready = false
+		_draw_list()
+		return
+	_shown = bag.items(pocket)
+	_draw_list()
+
+
+## The items in the list's rows, the first row's first; the Cancel line
+## is none.
+func shown() -> Array[StringName]:
+	var tree := get_node_or_null(list) as Tree
+	var rows := tree.get_root().get_child_count() if tree != null and tree.get_root() != null else 0
+	return _shown.slice(_first, mini(_first + rows, _shown.size()))
+
+
+## Shows `_shown`, then the Cancel line: the pocket, or what is found.
+func _draw_list() -> void:
+	if _searching:
 		_found_line = clampi(_found_line, 0, _shown.size())
 	else:
-		_shown = bag.items(pocket)
 		_cursors[pocket] = clampi(_cursors.get(pocket, 0), 0, _shown.size())
 	var name_label := get_node_or_null(pocket_name) as Label
 	if name_label != null:
@@ -239,24 +276,70 @@ func refresh() -> void:
 		typed.text = "".join(_typed)
 	var tree := get_node_or_null(list) as Tree
 	if tree != null:
-		tree.clear()
-		var root := tree.create_item()
-		var font := tree.get_theme_font(&"font")
-		var font_size := tree.get_theme_font_size(&"font_size")
-		var widest := float(count_width)
-		for id in _shown:
-			var item := bag.item(id)
+		var root := tree.get_root() if tree.get_root() != null else tree.create_item()
+		# Only the rows in view: the reference fills nine buttons.
+		var rows := mini(_shown.size() + 1, maxi(shown_rows, 1))
+		while root.get_child_count() < rows:
 			var row := tree.create_item(root)
-			row.set_text(0, texts.label(item.name))
 			if tree.columns > 1:
-				var count := "×%d" % bag.count(id) if item.consumed or item.stacks else ""
-				row.set_text(1, count)
 				row.set_text_alignment(1, HORIZONTAL_ALIGNMENT_RIGHT)
-				widest = maxf(widest, font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 2 * tree.get_theme_constant(&"h_separation"))
-		tree.create_item(root).set_text(0, texts.label(cancel_line))
+		while root.get_child_count() > rows:
+			root.get_child(root.get_child_count() - 1).free()
 		if tree.columns > 1:
+			# The column as wide as the longest count of the list, each
+			# measured once: a pocket holds few different ones.
+			var font := tree.get_theme_font(&"font")
+			var font_size := tree.get_theme_font_size(&"font_size")
+			var widest := float(count_width)
+			var measured: Dictionary[String, bool] = {}
+			for id in _shown:
+				var count := _count_text(id)
+				if not measured.has(count):
+					measured[count] = true
+					widest = maxf(widest, font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 2 * tree.get_theme_constant(&"h_separation"))
 			tree.set_column_custom_minimum_width(1, ceili(widest))
+	_rows_stale = true
 	_show_selected()
+
+
+## `×N`, or nothing for an item one holds once.
+func _count_text(id: StringName) -> String:
+	var item := bag.item(id)
+	return "×%d" % bag.count(id) if item.consumed or item.stacks else ""
+
+
+## Moves the view to keep the cursor in it, as little as it can; fills the
+## rows again only when the view moved. The Cancel line ends the list.
+func _show_rows() -> void:
+	var tree := get_node_or_null(list) as Tree
+	var lines := _shown.size() + 1
+	var rows := tree.get_root().get_child_count() if tree != null and tree.get_root() != null else mini(lines, maxi(shown_rows, 1))
+	var line := _line()
+	var first := clampi(_first, 0, maxi(lines - rows, 0))
+	if line < first:
+		first = line
+	elif line >= first + rows:
+		first = line - rows + 1
+	if (_rows_stale or first != _first) and tree != null:
+		for slot in rows:
+			var at := first + slot
+			var row := tree.get_root().get_child(slot)
+			if at < _shown.size():
+				row.set_text(0, texts.label(bag.item(_shown[at]).name))
+				if tree.columns > 1:
+					row.set_text(1, _count_text(_shown[at]))
+			else:
+				row.set_text(0, texts.label(cancel_line))
+				if tree.columns > 1:
+					row.set_text(1, "")
+	_first = first
+	_rows_stale = false
+	var bar := get_node_or_null(scroll_bar) as ScrollBar
+	if bar != null:
+		bar.max_value = lines
+		bar.page = rows
+		bar.value = first
+		bar.visible = lines > rows
 
 
 ## Moves the cursor, round the items and the Cancel line.
@@ -279,17 +362,17 @@ func _set_line(line: int) -> void:
 
 func _turn(step: int) -> void:
 	pocket = pockets[wrapi(pockets.find(pocket) + step, 0, pockets.size())]
+	_first = 0
 	refresh()
 
 
 func _show_selected() -> void:
 	var id := selected()
 	var item := bag.item(id) if not id.is_empty() else null
+	_show_rows()
 	var tree := get_node_or_null(list) as Tree
-	if tree != null and tree.get_root() != null and _line() < tree.get_root().get_child_count():
-		var row := tree.get_root().get_child(_line())
-		row.select(0)
-		tree.scroll_to_item(row)
+	if tree != null and tree.get_root() != null and _line() - _first < tree.get_root().get_child_count():
+		tree.get_root().get_child(_line() - _first).select(0)
 	var shown_icon := get_node_or_null(icon) as TextureRect
 	if shown_icon != null:
 		shown_icon.texture = item.icon if item != null else null
@@ -428,6 +511,7 @@ func _start_search() -> void:
 	_typed.clear()
 	_letters.clear()
 	_found_line = 0
+	_first = 0
 	refresh()
 
 
@@ -435,6 +519,7 @@ func _start_search() -> void:
 ## where the bag was.
 func _end_search(id: StringName) -> void:
 	_searching = false
+	_first = 0
 	if not id.is_empty():
 		pocket = bag.item(id).pocket
 		_cursors[pocket] = bag.items(pocket).find(id)
@@ -472,11 +557,17 @@ func _type(letter: String) -> void:
 		return
 	var letters := _letters.duplicate()
 	letters.append(letter)
-	if bag.find(letters, pockets).is_empty():
+	var found := bag.find(letters, pockets)
+	if found.is_empty():
 		letters[letters.size() - 1] = ""
+		found = bag.find(letters, pockets)
 	_typed.append(letter)
 	_letters = letters
 	_found_line = 0
+	_first = 0
+	# Found once, not again to show it.
+	_shown = found
+	_found_ready = true
 	refresh()
 
 

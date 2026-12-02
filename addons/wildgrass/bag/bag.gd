@@ -47,6 +47,12 @@ var _info: StringName = &""
 var _keys: Dictionary[StringName, StringName] = {}
 ## The favourites, on no key, in the order registered.
 var _favourites: Array[StringName] = []
+## Each pocket's items, in the bag's order, kept until the bag's order
+## changes: the reference keeps an order per pocket.
+var _by_pocket: Dictionary[StringName, Array] = {}
+## Each item's name as shown, accents and case aside, in `_names_locale`.
+var _plain_names: Dictionary[StringName, String] = {}
+var _names_locale := ""
 var _dialogue: _Dialogue
 var _screens: _ScreenRegistry
 var _reveal: WgScreen
@@ -93,6 +99,7 @@ func add(id: StringName, count := 1) -> bool:
 		return false
 	if not _counts.has(id):
 		_order.append(id)
+		_by_pocket.clear()
 	_counts[id] = _counts.get(id, 0) + count
 	changed.emit(id, _counts[id])
 	_quests.record(&"obtain_item", id, count)
@@ -116,6 +123,7 @@ func remove(id: StringName, count := 1) -> bool:
 	if _counts[id] == 0:
 		_counts.erase(id)
 		_order.erase(id)
+		_by_pocket.clear()
 	changed.emit(id, self.count(id))
 	return true
 
@@ -147,10 +155,12 @@ func items(pocket: StringName) -> Array[StringName]:
 			if has(id):
 				found.append(id)
 		return found
-	for id in _order:
-		var item := _items.item(id)
-		if item != null and item.pocket == pocket:
-			found.append(id)
+	if _by_pocket.is_empty():
+		for id in _order:
+			var item := _items.item(id)
+			if item != null:
+				(_by_pocket.get_or_add(item.pocket, [] as Array[StringName]) as Array[StringName]).append(id)
+	found.assign(_by_pocket.get(pocket, []))
 	return found
 
 
@@ -171,12 +181,16 @@ func sort(pocket: StringName, by: StringName = &"number") -> void:
 			sorted.emit(pocket)
 		return
 	var ordered := _sorted(items(pocket), by)
+	var in_pocket: Dictionary[StringName, bool] = {}
+	for id in ordered:
+		in_pocket[id] = true
 	var slots: Array[int] = []
 	for index in _order.size():
-		if _order[index] in ordered:
+		if in_pocket.has(_order[index]):
 			slots.append(index)
 	for index in slots.size():
 		_order[slots[index]] = ordered[index]
+	_by_pocket.clear()
 	sorted.emit(pocket)
 
 
@@ -377,6 +391,7 @@ func restore(saved: Dictionary) -> void:
 func reset() -> void:
 	_counts.clear()
 	_order.clear()
+	_by_pocket.clear()
 	_money = 0
 	_places.clear()
 	_info = &""
@@ -387,32 +402,45 @@ func reset() -> void:
 ## `ids` sorted `by` number or name; ties keep their order.
 func _sorted(ids: Array[StringName], by: StringName) -> Array[StringName]:
 	var ordered: Array[StringName] = ids.duplicate()
-	var before: Array[StringName] = ids.duplicate()
+	# Ranks looked up in dictionaries: searched in the lists, sorting four
+	# hundred items took each comparison through them.
+	var before: Dictionary[StringName, int] = {}
+	for index in ids.size():
+		before[ids[index]] = index
 	var names := {}
-	var firsts := registered()
+	var firsts: Dictionary[StringName, int] = {}
+	for id in registered():
+		firsts[id] = firsts.size()
 	if by == &"name":
 		for id in ordered:
 			names[id] = _plain_name(id)
 	ordered.sort_custom(func(a: StringName, b: StringName) -> bool:
 		if by == &"favourites":
-			var rank_a := firsts.find(a) if a in firsts else firsts.size()
-			var rank_b := firsts.find(b) if b in firsts else firsts.size()
+			var rank_a: int = firsts.get(a, firsts.size())
+			var rank_b: int = firsts.get(b, firsts.size())
 			if rank_a != rank_b:
 				return rank_a < rank_b
-			return before.find(a) < before.find(b)
+			return before[a] < before[b]
 		if by == &"name" and names[a].naturalnocasecmp_to(names[b]) != 0:
 			return names[a].naturalnocasecmp_to(names[b]) < 0
 		var left := _items.item(a).position
 		var right := _items.item(b).position
-		return left < right or (left == right and before.find(a) < before.find(b)))
+		return left < right or (left == right and before[a] < before[b]))
 	return ordered
 
 
 ## The name of `id` as shown (`texts`; without it, its label as written),
 ## accents and case aside.
+## Kept for the language shown: the search reads every name at each letter.
 func _plain_name(id: StringName) -> String:
-	var item := _items.item(id)
-	return _plain(texts.label(item.name) if texts != null else item.name)
+	var locale := TranslationServer.get_locale()
+	if locale != _names_locale:
+		_names_locale = locale
+		_plain_names.clear()
+	if not _plain_names.has(id):
+		var item := _items.item(id)
+		_plain_names[id] = _plain(texts.label(item.name) if texts != null else item.name)
+	return _plain_names[id]
 
 
 static func _plain(text: String) -> String:

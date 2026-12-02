@@ -438,6 +438,35 @@ func test_find_reads_the_names_as_shown_accents_and_case_aside() -> void:
 	assert_array(bag.find(PackedStringArray(["z"]))).is_empty()
 
 
+func test_find_reads_the_names_again_in_another_language() -> void:
+	var translation := Translation.new()
+	translation.locale = "fr"
+	translation.add_message("Superb Potion", "Potion magnifique")
+	TranslationServer.add_translation(translation)
+	_named(&"superb", "Superb Potion", 1)
+	assert_array(_world.bag.find(PackedStringArray(["m", "a", "g"]))).is_empty()
+	_world.texts.language = "fr"
+	assert_array(_world.bag.find(PackedStringArray(["m", "a", "g"]))).is_equal([&"superb"])
+	TranslationServer.remove_translation(translation)
+	_world.texts.language = "en"
+
+
+func test_a_pocket_s_items_follow_what_is_added_tossed_and_sorted() -> void:
+	_named(&"zinc", "Zinc", 2)
+	_named(&"aspear", "Aspear", 1)
+	assert_array(_world.bag.items(&"berries")).is_equal([&"zinc", &"aspear"])
+	_named(&"cheri", "Cheri", 3)
+	assert_array(_world.bag.items(&"berries")).is_equal([&"zinc", &"aspear", &"cheri"])
+	_world.bag.sort(&"berries", &"number")
+	assert_array(_world.bag.items(&"berries")).is_equal([&"aspear", &"zinc", &"cheri"])
+	_world.bag.remove(&"zinc")
+	assert_array(_world.bag.items(&"berries")).is_equal([&"aspear", &"cheri"])
+	_world.bag.restore({"items": [["cheri", 1]]})
+	assert_array(_world.bag.items(&"berries")).is_equal([&"cheri"])
+	_world.bag.reset()
+	assert_array(_world.bag.items(&"berries")).is_empty()
+
+
 func test_find_leaves_the_favourites_out_unless_asked() -> void:
 	_named(&"oran", "Oran", 1)
 	_world.bag.register(&"oran")

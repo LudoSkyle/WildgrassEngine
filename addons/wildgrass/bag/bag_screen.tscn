@@ -70,6 +70,17 @@ columns = 2
 hide_root = true
 select_mode = 1
 
+[node name="Bar" type="VScrollBar" parent="Box/List"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -8.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+
 [node name="Details" type="HBoxContainer" parent="Box"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
