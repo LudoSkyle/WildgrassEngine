@@ -106,7 +106,7 @@ config's default order becomes `message_speed`, `message_frame`,
 | Studio | Engine |
 |---|---|
 | `audio/bgm`, `bgs`, `me`, `se` | `folders`: `bgm`, `bgs`, `me`, `se` |
-| `sound_design_config`: `soundEffects` (`decision`, `cancel`, `cursor`, `bump`, `jump`, `save`…), `musicEffects` (`receiveItem`, `receiveKeyItem`…), `name`, `volume`, `pitch` | `sounds`, each file's path in the project: `decision` → `confirm`, `cancel`, `cursor`, `bump`, `jump`, `save` (an effect in Studio), `receiveItem` → `item`, `receiveKeyItem` → `key_item`; every other one kept under its own name, in snake case (`battle_start`, `level_up`); one without a file left out |
+| `sound_design_config`: `soundEffects` (`decision`, `cancel`, `cursor`, `bump`, `jump`, `save`…), `musicEffects` (`receiveItem`, `receiveKeyItem`…), `name`, `volume`, `pitch` | `sounds`, each file's path in the project, found as Studio finds it (the name in any case, `Choose.wav` is `choose.wav`: a game exported tells case apart): `decision` → `confirm`, `cancel`, `cursor`, `bump`, `jump`, `save` (an effect in Studio), `receiveItem` → `item`, `receiveKeyItem` → `key_item`; every other one kept under its own name, in snake case (`battle_start`, `level_up`); one without a file left out |
 | `backgroundMusic` (`surf`, bikes, battles…) | roles of kind music, in snake case, for their features |
 | `scene_title_config`: `bgmName` | the `title` config's `music` |
 | the `volume` option | `volume` (Master) |
@@ -114,6 +114,12 @@ config's default order becomes `message_speed`, `message_frame`,
 
 A map's music and ambience (`bgm`, `bgs` of its record): with the map
 importer (feature 10 ter), each file copied into the game.
+
+The sound design, into a Godot project: the data importer
+(`import_data.gd`) writes the `audio` config's `sounds` as above, unless
+the game has an `audio` config, each file copied into the game's folder of
+its kind (`effects/`, `jingles/`, `music/`, `ambience/`) and named there.
+A sound with no file, or one Godot does not play, is left out and said.
 
 ## Pokémon Mirage, step by step
 

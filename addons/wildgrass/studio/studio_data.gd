@@ -14,6 +14,7 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
+const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 ## The party screen as the reference's (feature 25): the Pokémon chosen into
 ## variable 43, an item to hold chosen among the items, balls, medicine and
@@ -31,6 +32,10 @@ const TEXT_FIELDS: Dictionary[StringName, Array] = {
 }
 ## Where the cries go, in the game's `audio` folder.
 const CRIES := "cries/"
+## Each kind of sound's folder in the `audio` config.
+const SOUND_FOLDERS: Dictionary[String, String] = {"effect": "effects", "jingle": "jingles", "music": "music", "ambience": "ambience"}
+## The formats Godot plays.
+const PLAYED_FORMATS: Array[String] = ["ogg", "mp3", "wav"]
 
 
 ## Paths whose `data`, `graphics` and `audio` folders are the Studio
@@ -148,6 +153,28 @@ func write_bag_config() -> String:
 	if settings.has("maxBagItemCount"):
 		given["max_count"] = int(settings["maxBagItemCount"])
 	return _write_config(path, given)
+
+
+## Writes the `audio` config as Studio's sound design, unless the game has
+## one: each sound's file found as Studio finds it (`Choose.wav` is
+## `choose.wav`) and copied into the game's folder of its kind; one with no
+## file, or none Godot plays, left out and said. Returns its path, or "".
+func write_audio_config() -> String:
+	var path := _paths.resolve(&"config", "audio.json")
+	if FileAccess.file_exists(path):
+		return ""
+	var game := _Paths.new(false)
+	var folders := WgAudioConfig.new().folders
+	var sounds := _StudioSounds.named_sounds(_studio_config("sound_design_config"), func(kind: String, design_name: String) -> String:
+		var source := _StudioSounds.design_file(data_folder, design_name)
+		if source.is_empty() or source.get_extension().to_lower() not in PLAYED_FORMATS:
+			problems.append("sound %s: %s, left out" % [design_name, "no file" if source.is_empty() else "Godot does not play it"])
+			return ""
+		var file := source.get_file()
+		return file if _copy(source, game.resolve(&"audio", folders[SOUND_FOLDERS[kind]] + "/" + file)) else "")
+	if sounds.is_empty():
+		return ""
+	return _write_config(path, {"sounds": sounds})
 
 
 ## A Studio config file, `Data/configs/<name>.json`; {} if missing or broken.
