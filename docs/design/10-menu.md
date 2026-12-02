@@ -62,6 +62,16 @@ await Wildgrass.menu.show_screen(&"pokedex")   # an entry's screen, the menu hid
 - `Wildgrass.menu.keep_cursor` (true, the `menu` config): false puts the
   cursor back on the first entry at each opening. It is still kept while
   an entry's screen is open.
+- **An entry's own key** (`keys` of the `menu` config, entry id -> Godot
+  action, none by default): on the map, that key opens the entry as if
+  chosen in the menu, the menu not shown; its screen closed, the player is
+  back on the map. Not while the menu is shut (`enabled`) or a screen is
+  open, nor for an entry not shown now (its condition: Save with
+  `save_disabled`, the Pokédex before it is given). A key held opens it
+  once. An action Godot does not have is logged once. `Wildgrass.menu`:
+  `keys`, `pressed_entry()`, `open_entry(id)`. Neither the reference nor
+  Pokémon Mirage has such keys: a game names its own (the sample: T the
+  party, P the Pokédex, K Save, I the Bag).
 
 ## The menu screen
 
@@ -204,4 +214,7 @@ round and sliders stopping, the value column, the language changed, the
 frame sample, the menu opening it, opaque backgrounds, the engine's services;
 the pointer choosing and running with its sounds and waiting for a key
 taken, keys taken quietly while an entry runs, a locked bag, the cursor
-not kept, the menu config's default.
+not kept, the menu config's default; an entry's key opening it from the
+map with the menu not shown, not for an entry hidden, a screen open or the
+menu shut, held, an action unknown said once, the keys taken from the
+config.

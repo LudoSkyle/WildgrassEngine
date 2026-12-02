@@ -57,6 +57,10 @@ func _drive(walker: WgWalker, delta: float) -> void:
 		_active = Vector2i.ZERO
 		_held_for = 0.0
 		return
+	if walkers.menu != null and walkers.menu.open_entry(walkers.menu.pressed_entry()):
+		_active = Vector2i.ZERO
+		_held_for = 0.0
+		return
 	if wanted == Vector2i.ZERO:
 		_active = Vector2i.ZERO
 		_held_for = 0.0
