@@ -1,0 +1,318 @@
+## What Studio's screens share (feature 27), drawn as the reference draws
+## them: the background drifting, the four key buttons at the bottom, the
+## bottom line where a question is asked, the choices in button windows;
+## and how a picture, a sheet's cell or a text is made. A screen keeps one,
+## its nodes added to the screen itself.
+extends RefCounted
+
+const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
+
+## Emitted with the choice taken (or the cancel key's answer).
+signal chosen(picked: int)
+
+## The background drifts this far, right and down, in this time.
+const DRIFT := 16
+const DRIFT_SECONDS := 0.5
+## Text stands this much above its box, as Studio writes it.
+const TEXT_RISE := 2
+## Each text's box height, as the reference gives it: a line of font 0 is
+## 16 high.
+const LINE := 16
+## The key buttons: their row, every 80 pixels from x 3.
+const KEYS_AT := Vector2(0, 214)
+## Studio's keys, C, V, B and X: their cells in `pokedex/key_short.png`.
+const KEY_CELLS: Array[int] = [2, 21, 1, 23]
+## The choices' frame (`team/select_button`): its middle, its contents'
+## margins, as the reference cuts it; a row's height; added to the widest
+## choice: the contents' margins and the cursor's room.
+const CHOICE_BUILDER: Array[int] = [11, 3, 100, 16, 12, 3, 12, 3]
+const CHOICE_LINE := 16
+const CHOICE_ROOM := 36
+
+var look: WgStudioLookConfig
+var texts: Object
+## The game's language (`fr`, `en`…), for the pictures drawn in words.
+var language := "en"
+## The choice under the cursor while choosing; -1 otherwise.
+var choice := -1
+
+var _colors: Image
+var _clock := 0.0
+var _background: TextureRect
+var _keys: Control
+var _line: Control
+var _choices: Control
+var _cursor: TextureRect
+var _choice_count := 0
+var _cancel_answer := -1
+
+
+func _init(look_config: WgStudioLookConfig, texts_service: Object) -> void:
+	look = look_config
+	texts = texts_service
+	language = TranslationServer.get_locale().get_slice("_", 0)
+	_colors = _Look.image(look, look.skins_folder, "_colors")
+
+
+## The drifting background, first under `screen`.
+func add_background(screen: Control) -> void:
+	_background = sprite(screen, "team/fond", Vector2(-DRIFT, -DRIFT))
+	_background.name = "Background"
+	screen.move_child(_background, 0)
+
+
+## The four key buttons, each its key's picture and its word in `words`.
+func add_keys(screen: Control, words: Array) -> void:
+	_keys = sprite(screen, "tcard/button_background", KEYS_AT)
+	_keys.name = "Keys"
+	var sheet := picture("pokedex/buttons")
+	var keys := picture("pokedex/key_short")
+	for at in 4:
+		var button := sprite(_keys, "", Vector2(3 + 80 * at, 5))
+		button.name = "Key%d" % at
+		if sheet != null:
+			var cut := AtlasTexture.new()
+			cut.atlas = sheet
+			cut.region = Rect2(75 if at == 3 else 0, 0, 74, 19)
+			button.texture = cut
+			button.size = cut.region.size
+		if keys != null:
+			var key := sprite(button, "", Vector2(0, 1))
+			key.texture = cell(keys, KEY_CELLS[at], 10, 5)
+			key.size = Vector2(16, 16)
+		var word := label(button, Vector2(17, 3), 51, HORIZONTAL_ALIGNMENT_LEFT, 21 if at == 3 else 20, "20", false, 13)
+		word.text = texts.call(&"label", words[at])
+		_Look.follow_shadow(word)
+
+
+## The bottom line and the choices' windows, above all else on `screen`.
+func add_asking(screen: Control) -> void:
+	_line = sprite(screen, "team/win_txt", Vector2(0, 217))
+	_line.name = "Line"
+	_line.visible = false
+	label(_line, Vector2(5, 5), 238, HORIZONTAL_ALIGNMENT_LEFT, 9, "0", false, 15).name = "Text"
+	_choices = Panel.new()
+	_choices.name = "Choices"
+	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_choices.visible = false
+	var frame := picture("team/select_button")
+	if frame != null:
+		_choices.add_theme_stylebox_override(&"panel", _Look.skin_box(frame, CHOICE_BUILDER))
+	screen.add_child(_choices)
+	_cursor = TextureRect.new()
+	_cursor.name = "Cursor"
+	_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cursor.texture = _Look.picture(look, look.skins_folder, "cursor")
+	_choices.add_child(_cursor)
+
+
+## The background's drift.
+func advance(delta: float) -> void:
+	_clock += delta
+	if _background != null:
+		_background.position = Vector2(DRIFT, DRIFT) * (fposmod(_clock, DRIFT_SECONDS) / DRIFT_SECONDS) - Vector2(DRIFT, DRIFT)
+
+
+## Asks as the reference asks: `text` (its placeholders `values`, a value a
+## label itself read in words) on the bottom line, the choices in button
+## windows, placed by `place`, called with the windows' size; the one taken
+## returned, `cancel` (the last without it) for the cancel key.
+func ask(text: String, choices: Array, values: Dictionary, cancel: int, place: Callable) -> int:
+	var shown := {}
+	for key: Variant in values:
+		shown[key] = texts.call(&"label", values[key]) if values[key] is String else values[key]
+	show_line(texts.call(&"label", text, shown))
+	_open(choices, shown, place)
+	_cancel_answer = cancel if cancel >= 0 else choices.size() - 1
+	var picked: int = await chosen
+	choice = -1
+	_choices.visible = false
+	show_line("")
+	return picked
+
+
+## A key while choosing: up and down go round, confirm takes, cancel
+## answers as asked. False when not choosing.
+func handle(event: InputEvent, dialogue: Object) -> bool:
+	if choice < 0:
+		return false
+	if dialogue.call(&"is_action", event, "up"):
+		point(wrapi(choice - 1, 0, _choice_count))
+	elif dialogue.call(&"is_action", event, "down"):
+		point(wrapi(choice + 1, 0, _choice_count))
+	elif dialogue.call(&"is_action", event, "confirm"):
+		chosen.emit(choice)
+	elif dialogue.call(&"is_action", event, "cancel"):
+		chosen.emit(_cancel_answer)
+	return true
+
+
+## The bottom line: `said`, or hidden when empty; the key buttons it covers
+## hidden while it shows.
+func show_line(said: String) -> void:
+	if _line == null:
+		return
+	_line.visible = not said.is_empty()
+	var written := _line.get_node(^"Text") as Label
+	written.text = said
+	_Look.follow_shadow(written)
+	if _keys != null:
+		for at in 3:
+			var key := _keys.get_node_or_null(NodePath("Key%d" % at)) as CanvasItem
+			if key != null:
+				key.visible = said.is_empty()
+
+
+func point(at: int) -> void:
+	choice = at
+	_cursor.position = Vector2(8, 3 + CHOICE_LINE * at)
+
+
+func _open(choices: Array, values: Dictionary, place: Callable) -> void:
+	for child: Node in _choices.get_children():
+		if child != _cursor:
+			_choices.remove_child(child)
+			child.queue_free()
+	var font := _Look.font(look, "0")
+	var font_size := _Look.font_size(look, "0")
+	var widest := 0.0
+	for at in choices.size():
+		var given: Variant = choices[at]
+		var shown := str(texts.call(&"label", str(given.get("text", "")) if given is Dictionary else str(given), values))
+		var written := label(_choices, Vector2(24, 3 + CHOICE_LINE * at), 0, HORIZONTAL_ALIGNMENT_LEFT, 7 if given is Dictionary and given.get("disabled", false) else 0, "0", false, CHOICE_LINE)
+		written.name = "Choice%d" % at
+		written.text = shown
+		_Look.follow_shadow(written)
+		if font != null:
+			widest = maxf(widest, font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	_choices.size = Vector2(ceilf(widest) + CHOICE_ROOM, CHOICE_LINE * choices.size() + 6)
+	_choices.position = place.call(_choices.size)
+	_choices.move_child(_cursor, -1)
+	_choice_count = choices.size()
+	_choices.visible = true
+	point(0)
+
+
+## A picture of the look's interface folder, as the reference finds it:
+## `<name><language>` first, then `<name>en`, then `<name>`; null without
+## any.
+func picture(picture_name: String) -> Texture2D:
+	return find_picture(look, picture_name, language)
+
+
+## Picture `picture_name` of `look`'s interface folder in `language`, as the
+## reference finds it; each tried read once for the look, then kept.
+static func find_picture(look_config: WgStudioLookConfig, picture_name: String, in_language: String) -> Texture2D:
+	if picture_name.is_empty():
+		return null
+	for tried: String in [picture_name + in_language, picture_name + "en", picture_name]:
+		var found := _Look.picture(look_config, look_config.interface_folder, tried)
+		if found != null:
+			return found
+	return null
+
+
+## A picture at `at` on `parent`, as large as it is.
+func sprite(parent: Node, picture_name: String, at: Vector2) -> TextureRect:
+	var made := TextureRect.new()
+	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	made.stretch_mode = TextureRect.STRETCH_KEEP
+	if not picture_name.is_empty():
+		made.texture = picture(picture_name)
+		if made.texture != null:
+			made.size = made.texture.get_size()
+	made.position = at
+	parent.add_child(made)
+	return made
+
+
+## A text as Studio writes it: in its box at `at`, `height` high (0: a
+## line of its font), `width` wide (0: as long as it is), in color `color`
+## and its shadow, font `font`, wrapped if asked; its words placed in the
+## box as the reference places them (`text_top`).
+func label(parent: Node, at: Vector2, width: int, align: HorizontalAlignment, color: int, font := "0", wrap := false, height := 0) -> Label:
+	var made := Label.new()
+	if wrap:
+		made.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	made.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	made.horizontal_alignment = align
+	if width > 0:
+		made.size.x = width
+	var used := _Look.font(look, font)
+	var font_size := _Look.font_size(look, font)
+	if used != null:
+		made.add_theme_font_override(&"font", used)
+	made.add_theme_font_size_override(&"font_size", font_size)
+	var box := height if height > 0 else _Look.line_height(look, font)
+	var ascent := roundi(used.get_ascent(font_size)) if used != null else font_size
+	if wrap and used != null:
+		# A line every box's height, as the reference writes a long text.
+		made.add_theme_constant_override(&"line_spacing", line_gap(box, used.get_ascent(font_size), used.get_descent(font_size)))
+	# The reference centres a text by its width less its last letter's
+	# spacing: a pixel further right than Godot.
+	made.position = Vector2(at.x + (1 if align == HORIZONTAL_ALIGNMENT_CENTER else 0), text_top(at.y, box, font_size, ascent))
+	parent.add_child(made)
+	_Look.add_shadow(made, look)
+	set_color(made, color)
+	return made
+
+
+## Writes `written` in Studio's color `id`, its shadow too.
+func set_color(written: Label, id: int) -> void:
+	var pair := color_pair(id)
+	written.add_theme_color_override(&"font_color", pair[0])
+	written.add_theme_color_override(&"font_shadow_color", pair[1])
+	for child: Node in written.get_children():
+		var material := (child as CanvasItem).material as ShaderMaterial
+		if material != null:
+			material.set_shader_parameter(&"shadow", pair[1])
+
+
+## Studio's color `id`: its fill and its shadow, from the windowskins'
+## `_colors.png` (row 1, row 2); the look's text colors without it.
+func color_pair(id: int) -> Array[Color]:
+	if _colors == null or id >= _colors.get_width() or _colors.get_height() < 3:
+		return [look.text_color, look.shadow_color]
+	return [_colors.get_pixel(id, 1), _colors.get_pixel(id, 2)]
+
+
+## Where the reference puts the top of a text's line, for a box at `y`,
+## `height` high, its font `size` with this `ascent`: 2 pixels up, the line
+## centred in the box (rounded down) and its baseline `size` below; Godot
+## draws the baseline `ascent` below the top.
+static func text_top(y: float, height: int, size: int, ascent: int) -> float:
+	return y - TEXT_RISE + (height - size) / 2 + size - ascent
+
+
+## The gap Godot leaves between a long text's lines for one every
+## `height`, its font's lines `ascent` + `descent` high.
+static func line_gap(height: int, ascent: float, descent: float) -> int:
+	return height - roundi(ascent + descent)
+
+
+## Keeps a text's shadow on its words, once written.
+static func follow_shadow_of(written: Node) -> void:
+	if written is Control:
+		_Look.follow_shadow(written as Control)
+
+
+## Cell `index` of a sheet of `columns` × `rows`; null without the sheet.
+static func cell(sheet: Texture2D, index: int, columns: int, rows: int) -> Texture2D:
+	if sheet == null:
+		return null
+	var cut := AtlasTexture.new()
+	cut.atlas = sheet
+	var size := Vector2(sheet.get_width() / columns, sheet.get_height() / rows)
+	cut.region = Rect2(Vector2(index % columns, index / columns) * size, size)
+	return cut
+
+
+## A number in the font's own figures, as the reference writes a count or a
+## level.
+static func figures(number: int) -> String:
+	var shapes := "│┤╡╢╖╕╣║╗╝"
+	var written := ""
+	for digit in str(number):
+		written += shapes[digit.to_int()]
+	return written

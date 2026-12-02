@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/wildgrass/studio/look/studio_party_place.gd" id="1"]
+
+[node name="StudioPartyPlace" type="Panel"]
+custom_minimum_size = Vector2(131, 52)
+offset_right = 131.0
+offset_bottom = 52.0
+mouse_filter = 2
+script = ExtResource("1")

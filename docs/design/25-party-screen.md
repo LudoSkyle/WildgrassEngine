@@ -51,6 +51,21 @@ do with the Pokémon under the cursor; cancel goes back a step, then closes.
 Two keys of the party config (`actions`: `move`, `move_item`; none by
 default) start moving a Pokémon or its item, as the reference's X and Y.
 
+## For a look
+
+A look (Studio's, feature 27) draws the screen its own way without
+redoing what it does, through three hooks, as the bag's:
+
+- `place_scene` and `positions`: its places' scene (a `WgPartyPlace`)
+  and their corners;
+- `_made(place)`: each place, once made, before it is added;
+- `_choose(text, choices, values)`: every question the screen asks (what
+  to do with a Pokémon, which move to use…), the engine's through the
+  dialogue; the choice taken returned, the last for cancel.
+
+A place's `show_note(note, kind)` says what kind of note it shows (`able`,
+`unable`, `rank`, `banned`, `none`), for a look to color it.
+
 ## From the pause menu
 
 The menu gains its entry `pokemon` (`wg.menu.pokemon`), before the bag and

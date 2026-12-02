@@ -70,6 +70,11 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.status.sleep` | SLP | — |
 | `wg.status.freeze` | FRZ | — |
 | `wg.party.choose` | Choose a Pokémon. | `100023:17` |
+| `wg.party.key_info` | : infos | `9000:14` |
+| `wg.party.key_move` | : sw. Pkmn | `9000:15` |
+| `wg.party.key_move_item` | : sw. item | `9000:16` |
+| `wg.party.key_cancel` | : cancel | `9000:17` |
+| `wg.party.key_confirm` | : confirm | `9000:25` |
 | `wg.bag.no_effect` | It won't have any effect. | `100022:108` |
 | `wg.bag.no_pokemon` | There's no Pokémon. | `100022:119` |
 | `wg.party.use_on` | Use on which Pokémon? | `100023:24` |
