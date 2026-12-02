@@ -803,3 +803,30 @@ msgstr "Stats"
 
 msgid "wg.summary.page_moves"
 msgstr "Moves"
+
+msgid "wg.summary.button_next"
+msgstr ": next"
+
+msgid "wg.summary.button_moves"
+msgstr ": moves"
+
+msgid "wg.summary.button_stats"
+msgstr ": stats"
+
+msgid "wg.summary.button_quit"
+msgstr ": quit"
+
+msgid "wg.summary.button_memo"
+msgstr ": memo"
+
+msgid "wg.summary.button_select"
+msgstr ": select"
+
+msgid "wg.summary.button_switch"
+msgstr ": switch"
+
+msgid "wg.summary.button_confirm"
+msgstr ": confirm"
+
+msgid "wg.summary.button_cancel"
+msgstr ": cancel"

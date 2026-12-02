@@ -26,6 +26,12 @@ extends WgConfig
 ## without one shows none. The Bag's row when a girl is played.
 @export var menu_icons: Dictionary = {"pokedex": 0, "pokemon": 1, "bag": 2, "trainer_card": 3, "options": 4, "save": 5, "exit": 6}
 @export var menu_girl_bag := 7
+## A type's row in the types' sheet (`types_<language>.png`, 14 high a
+## row), as Studio numbers its types; row 0 is empty.
+@export var type_rows: Dictionary = {
+	"normal": 1, "fire": 2, "water": 3, "electric": 4, "grass": 5, "ice": 6, "fighting": 7, "poison": 8, "ground": 9,
+	"flying": 10, "psychic": 11, "bug": 12, "rock": 13, "ghost": 14, "dragon": 15, "steel": 16, "dark": 17, "fairy": 18,
+}
 
 ## What was built from this look, kept for the game (`studio_look.gd`):
 ## fonts and pictures by file, themes by the fields they are made of.

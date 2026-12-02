@@ -1,6 +1,7 @@
 ## Reads Studio's look (feature 27) from a Studio project: its fonts
 ## (`texts_config.json`), its windowskins' builders and the message frames
-## (`window.json`), its message box's lines and spacing.
+## (`window.json`), its message box's lines and spacing, its types' rows in
+## the types' sheet (`Studio/types/*.json`: each one's `id`).
 extends RefCounted
 
 
@@ -29,6 +30,16 @@ static func read(data_folder: String, fonts_folder: String, skins_folder: String
 		for skin: String in window["message_frames"]:
 			frames.append({"skin": skin, "name": str(window["message_frames"][skin])})
 		made["frames"] = frames
+	var rows := {}
+	var types_folder := data_folder.path_join("Studio/types")
+	if DirAccess.dir_exists_absolute(types_folder):
+		for file: String in DirAccess.get_files_at(types_folder):
+			if file.ends_with(".json"):
+				var type := _json(types_folder.path_join(file))
+				if type.has("dbSymbol") and type.has("id"):
+					rows[str(type["dbSymbol"])] = int(type["id"])
+	if not rows.is_empty():
+		made["type_rows"] = rows
 	return made
 
 

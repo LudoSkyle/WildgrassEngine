@@ -20,8 +20,15 @@ const TEXT_RISE := 2
 const LINE := 16
 ## The key buttons: their row, every 80 pixels from x 3.
 const KEYS_AT := Vector2(0, 214)
-## Studio's keys, C, V, B and X: their cells in `pokedex/key_short.png`.
+## Studio's keys, C, V, B and X: their cells in `pokedex/key_short.png`;
+## and the arrows'.
 const KEY_CELLS: Array[int] = [2, 21, 1, 23]
+const KEY_CONFIRM := 2
+const KEY_CANCEL := 23
+const KEY_LEFT := 43
+const KEY_RIGHT := 44
+const KEY_UP := 45
+const KEY_DOWN := 46
 ## The choices' frame (`team/select_button`): its middle, its contents'
 ## margins, as the reference cuts it; a row's height; added to the widest
 ## choice: the contents' margins and the cursor's room.
@@ -40,6 +47,8 @@ var _colors: Image
 var _clock := 0.0
 var _background: TextureRect
 var _keys: Control
+## The key buttons hidden for want of a word.
+var _keys_hidden: Array[bool] = [false, false, false, false]
 var _line: Control
 var _choices: Control
 var _cursor: TextureRect
@@ -61,12 +70,12 @@ func add_background(screen: Control) -> void:
 	screen.move_child(_background, 0)
 
 
-## The four key buttons, each its key's picture and its word in `words`.
-func add_keys(screen: Control, words: Array) -> void:
+## The four key buttons, each its key's picture (a cell of `cells`) and its
+## word in `words`.
+func add_keys(screen: Control, words: Array, cells: Array[int] = KEY_CELLS) -> void:
 	_keys = sprite(screen, "tcard/button_background", KEYS_AT)
 	_keys.name = "Keys"
 	var sheet := picture("pokedex/buttons")
-	var keys := picture("pokedex/key_short")
 	for at in 4:
 		var button := sprite(_keys, "", Vector2(3 + 80 * at, 5))
 		button.name = "Key%d" % at
@@ -76,13 +85,29 @@ func add_keys(screen: Control, words: Array) -> void:
 			cut.region = Rect2(75 if at == 3 else 0, 0, 74, 19)
 			button.texture = cut
 			button.size = cut.region.size
-		if keys != null:
-			var key := sprite(button, "", Vector2(0, 1))
-			key.texture = cell(keys, KEY_CELLS[at], 10, 5)
-			key.size = Vector2(16, 16)
-		var word := label(button, Vector2(17, 3), 51, HORIZONTAL_ALIGNMENT_LEFT, 21 if at == 3 else 20, "20", false, 13)
-		word.text = texts.call(&"label", words[at])
-		_Look.follow_shadow(word)
+		var key := sprite(button, "", Vector2(0, 1))
+		key.name = "Key"
+		key.size = Vector2(16, 16)
+		label(button, Vector2(17, 3), 51, HORIZONTAL_ALIGNMENT_LEFT, 21 if at == 3 else 20, "20", false, 13).name = "Word"
+	set_keys(words, cells)
+
+
+## The key buttons' words and their keys' cells; a button without a word
+## (empty or null) hidden.
+func set_keys(words: Array, cells: Array[int] = KEY_CELLS) -> void:
+	if _keys == null:
+		return
+	var keys := picture("pokedex/key_short")
+	for at in 4:
+		var button := _keys.get_node(NodePath("Key%d" % at)) as Control
+		var given: Variant = words[at] if at < words.size() else null
+		var word := str(given) if given != null else ""
+		_keys_hidden[at] = word.is_empty()
+		button.visible = not _keys_hidden[at] and not (at < 3 and _line != null and _line.visible)
+		(button.get_node(^"Key") as TextureRect).texture = cell(keys, cells[at], 10, 5)
+		var written := button.get_node(^"Word") as Label
+		written.text = texts.call(&"label", word) if not word.is_empty() else ""
+		_Look.follow_shadow(written)
 
 
 ## The bottom line and the choices' windows, above all else on `screen`.
@@ -160,7 +185,7 @@ func show_line(said: String) -> void:
 		for at in 3:
 			var key := _keys.get_node_or_null(NodePath("Key%d" % at)) as CanvasItem
 			if key != null:
-				key.visible = said.is_empty()
+				key.visible = said.is_empty() and not _keys_hidden[at]
 
 
 func point(at: int) -> void:

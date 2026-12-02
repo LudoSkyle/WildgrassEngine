@@ -60,8 +60,10 @@ godot --headless --path <game> -s res://addons/wildgrass/studio/import_maps.gd -
 ```
 
 It also copies Studio's look: its fonts, windowskins and the interface
-pictures its screens use. Point *wildgrass/screens/message_box* and
-*wildgrass/screens/menu* to the Studio layer's scenes
+pictures its screens use. Point *wildgrass/screens/message_box*,
+*wildgrass/screens/menu*, *wildgrass/screens/bag*,
+*wildgrass/screens/party* and *wildgrass/screens/summary* to the Studio
+layer's scenes
 (`addons/wildgrass/studio/look/`) to draw them as Studio does
 ([feature 27](docs/design/27-studio-look.md)).
 

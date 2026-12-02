@@ -118,7 +118,11 @@ Through `LABELS`: `wg.summary.name` 100027:2, `dex_number` 100027:0,
 100027:20, `special_attack` 100027:22, `special_defense` 100027:24,
 `speed` 100027:26, `ability` 100033:142, `pp` 100027:32, `category`
 100027:36, `power` 100027:37, `accuracy` 100027:39, `none` 100011:12, the
-keys' words 9000:112 to 119 and 13, the egg's 100028:84 to 87.
+egg's 100028:84 to 87. The key buttons of Studio's look (feature 27, step
+5): `wg.summary.button_next` 9000:112, `button_moves` 113, `button_stats`
+114, `button_quit` 115, `button_memo` 116, `button_select` 117,
+`button_switch` 118, `button_confirm` 119, `button_cancel` 13. The plain
+line's `key_*` words name their keys, so Studio has none of them.
 
 - `wg.summary.met`, 100028:25: its codes as the engine's placeholders
   (`NUM2(0000)` year, `NUM2(0001)` month, `NUM2(0002)` day, `NUM3(0003)`
@@ -131,6 +135,16 @@ keys' words 9000:112 to 119 and 13, the egg's 100028:84 to 87.
 - `wg.pokemon.egg`: 100000:0.
 
 The `summary` config of a Studio project: `gender_in_name` Nidoran's.
+
+## For a look
+
+A look draws the screen its own way and keeps what it shows: a scene
+inheriting `WgSummaryScreen` replaces `_show_pokemon()` (the top block,
+then the page), `_show_page()` (the page shown, then the keys) and
+`_show_keys()`, and reads the values from the screen (`memo()`,
+`dex_number()`, `to_next_level()`, `level_progress()`, `pokemon`,
+`page_shown`, `picking`, `move_cursor`, `move_held`). Studio's is
+`WgStudioSummaryScreen` (feature 27, step 5).
 
 ## Config
 
