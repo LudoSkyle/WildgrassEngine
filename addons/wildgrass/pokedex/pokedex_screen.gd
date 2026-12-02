@@ -1,8 +1,10 @@
 ## The Pokédex: a row per species of the Pokédex shown, its number and name
 ## once seen, and beside it the species under the cursor and the counts. Up
 ## and down move one row, going round; left and right ten; confirm opens the
-## entry of a species seen; cancel closes. The engine's scene uses Godot's
-## default theme; a game's extends it (`_make_row()`, `_show_selected()`,
+## entry of a species seen; cancel closes. However long the list, only
+## `shown_rows` cards are made, once, and filled with the rows in view as
+## the cursor moves. The engine's scene uses Godot's default theme; a game's
+## extends it (`_make_card()`, `_show_row()`, `_show_selected()`,
 ## `_show_species()`) and points `wildgrass/screens/pokedex` to it.
 ##
 ## Opened by the pause menu; arguments: `pokedex`, `species`, `texts`,
@@ -19,12 +21,14 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 @export var hide_after_last_seen := true
 ## Rows left and right move.
 @export var page := 10
+## The rows in view at once: the cards made.
+@export var shown_rows := 6
 
 @export_group("Nodes")
-## The `ScrollContainer` of the rows.
-@export var scroll: NodePath = ^"List"
-## The container the rows are added to.
+## The container the cards are added to.
 @export var list: NodePath = ^"List/Rows"
+## A `ScrollBar`: where the rows in view stand in the list.
+@export var scroll_bar: NodePath = ^"List/Bar"
 ## A `Label`: the Pokédex's name and its counts.
 @export var header: NodePath = ^"Header"
 ## A `TextureRect`: the species under the cursor, once seen.
@@ -50,6 +54,8 @@ var services := {}
 
 var _rows: Array[Dictionary] = []
 var _cards: Array[Control] = []
+## The row in the first card.
+var _first := 0
 var _busy := false
 
 
@@ -111,22 +117,19 @@ func refresh() -> void:
 		_rows.append(row)
 	if hide_after_last_seen and last_seen >= 0:
 		_rows.resize(last_seen + 1)
-	var box := get_node_or_null(list)
-	for card in _cards:
-		card.queue_free()
-		if card.get_parent() != null:
-			card.get_parent().remove_child(card)
-	_cards.clear()
-	for row in _rows:
-		var card := _make_row(row)
-		_cards.append(card)
-		if box != null:
-			box.add_child(card)
+	if _cards.is_empty():
+		var box := get_node_or_null(list)
+		for _slot in maxi(shown_rows, 1):
+			var card := _make_card()
+			_cards.append(card)
+			if box != null:
+				box.add_child(card)
 	var shown_header := get_node_or_null(header) as Label
 	if shown_header != null:
 		var dex := pokedex.find(pokedex.dex)
 		shown_header.text = texts.label(header_text, {"dex": texts.label(dex.name) if dex != null else "", "seen": pokedex.seen_count(), "caught": pokedex.caught_count()})
 	cursor = clampi(cursor, 0, maxi(_rows.size() - 1, 0))
+	_first = -1
 	_show_cursor()
 
 
@@ -135,20 +138,37 @@ static func number_text(row: Dictionary) -> String:
 	return "%03d" % int(row.get("number", 0))
 
 
-## A row of the list; the engine's is a button, marked once seen or caught.
-func _make_row(row: Dictionary) -> Control:
+## The row in each card: the cards in view, from `first`.
+func shown() -> Array[Dictionary]:
+	var in_view: Array[Dictionary] = []
+	for slot in _cards.size():
+		if _first + slot < _rows.size():
+			in_view.append(_rows[_first + slot])
+	return in_view
+
+
+## A card of the list, empty: made once a slot as the screen opens. The
+## engine's is a button.
+func _make_card() -> Control:
 	var card := Button.new()
-	# A species read only for a row shown with its name: reading every one
-	# took over a second as the screen opened.
-	var found := species.find(row["species"]) if row["seen"] else null
-	var values := {"number": number_text(row), "name": texts.label(found.name) if found != null else ""}
-	card.text = ("● " if row["caught"] else ("○ " if row["seen"] else "   ")) + texts.label(row_text if row["seen"] else unknown_row_text, values)
 	card.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	card.toggle_mode = true
 	card.focus_mode = Control.FOCUS_NONE
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	return card
+
+
+## Shows `row` on `card`, or nothing (`{}`, past the list's end). The
+## engine's: the number and the name once seen, marked seen or caught.
+func _show_row(card: Control, row: Dictionary) -> void:
+	card.visible = not row.is_empty()
+	if row.is_empty() or not card is Button:
+		return
+	# A species read only for a row in view with its name.
+	var found := species.find(row["species"]) if row["seen"] else null
+	var values := {"number": number_text(row), "name": texts.label(found.name) if found != null else ""}
+	(card as Button).text = ("● " if row["caught"] else ("○ " if row["seen"] else "   ")) + texts.label(row_text if row["seen"] else unknown_row_text, values)
 
 
 ## Shows `card` under the cursor or not; the engine's presses its button.
@@ -184,12 +204,26 @@ func _move_by(step: int) -> void:
 	_show_cursor()
 
 
+## Moves the view to keep the cursor in it, as little as it can; fills
+## the cards again only when the view moved.
 func _show_cursor() -> void:
-	for index in _cards.size():
-		_show_selected(_cards[index], index == cursor)
-	var container := get_node_or_null(scroll) as ScrollContainer
-	if container != null and cursor < _cards.size() and _cards[cursor].is_inside_tree():
-		container.ensure_control_visible(_cards[cursor])
+	var first := clampi(_first, 0, maxi(_rows.size() - _cards.size(), 0))
+	if cursor < first:
+		first = cursor
+	elif cursor >= first + _cards.size():
+		first = cursor - _cards.size() + 1
+	if first != _first:
+		_first = first
+		for slot in _cards.size():
+			_show_row(_cards[slot], _rows[first + slot] if first + slot < _rows.size() else {})
+	for slot in _cards.size():
+		_show_selected(_cards[slot], _first + slot == cursor)
+	var bar := get_node_or_null(scroll_bar) as ScrollBar
+	if bar != null:
+		bar.max_value = _rows.size()
+		bar.page = _cards.size()
+		bar.value = _first
+		bar.visible = _rows.size() > _cards.size()
 	_show_species(selected())
 
 

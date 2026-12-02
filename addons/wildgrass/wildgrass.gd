@@ -256,6 +256,9 @@ func _init() -> void:
 	# Every item, species, move, ability, nature and type read once, while
 	# the title shows: no screen reads a list as it opens.
 	data = _service(&"data", _DataLoader, [log])
+	# The national Pokédex ordered once the species are read: the reference
+	# reads its Pokédexes as it starts.
+	data.loaded.connect(pokedex.national)
 	data.start([items, species.get(&"_catalog"), moves.get(&"_catalog"), abilities.get(&"_catalog"), natures.get(&"_catalog"), types.get(&"_catalog")])
 	title.data = data
 	menu.services.merge({"pokedex": pokedex, "species": species, "types": types, "screens": screens, "party": party, "items": items, "moves": moves, "audio": audio, "abilities": abilities, "natures": natures, "zones": zones, "maker": pokemon, "config": config})

@@ -20,6 +20,10 @@ var _unknown: Dictionary[StringName, bool] = {}
 var _sources: Array[Dictionary] = []
 ## The ids the sources list, read once.
 var _known_ids: Dictionary[StringName, bool] = {}
+## The folder's files, listed once (a thousand took 20 to 30 ms each time),
+## and the folder they are of.
+var _folder_files := PackedStringArray()
+var _listed_folder := "-"
 
 
 func _init(paths: _Paths, logger: _Log, kind: StringName, script: GDScript, channel: StringName, what: String) -> void:
@@ -91,19 +95,23 @@ func find(id: StringName, report := true) -> Resource:
 func ids() -> Array[StringName]:
 	var known: Array[StringName] = []
 	known.assign(_found.keys())
-	var folder := _paths.root(_kind)
-	if not folder.is_empty() and DirAccess.dir_exists_absolute(folder):
-		var files := DirAccess.get_files_at(folder)
-		files.sort()
-		for file in files:
-			var id := StringName(file.trim_suffix(".remap").trim_suffix(".tres")) if file.trim_suffix(".remap").ends_with(".tres") else &""
-			if not id.is_empty() and id not in known:
-				known.append(id)
+	# Each id looked up in a dictionary: in the list, a thousand species took
+	# 20 ms.
+	var listed_once: Dictionary[StringName, bool] = {}
+	for id in known:
+		listed_once[id] = true
+	for file in _files():
+		var id := StringName(file.trim_suffix(".remap").trim_suffix(".tres")) if file.trim_suffix(".remap").ends_with(".tres") else &""
+		if not id.is_empty() and not listed_once.has(id):
+			listed_once[id] = true
+			known.append(id)
 	for source: Dictionary in _sources:
 		var listed: Variant = (source["ids"] as Callable).call() if (source["ids"] as Callable).is_valid() else []
-		for id: Variant in listed:
-			if StringName(str(id)) not in known:
-				known.append(StringName(str(id)))
+		for given: Variant in listed:
+			var id := StringName(str(given))
+			if not listed_once.has(id):
+				listed_once[id] = true
+				known.append(id)
 	return known
 
 
@@ -112,9 +120,7 @@ func ids() -> Array[StringName]:
 func pending_loads() -> Array:
 	var pending := []
 	var folder := _paths.root(_kind)
-	if folder.is_empty() or not DirAccess.dir_exists_absolute(folder):
-		return pending
-	for file in DirAccess.get_files_at(folder):
+	for file in _files():
 		var name := file.trim_suffix(".remap")
 		if name.ends_with(".tres") and not _found.has(StringName(name.get_basename())):
 			pending.append([StringName(name.get_basename()), folder.path_join(name)])
@@ -152,6 +158,17 @@ func all() -> Array[Resource]:
 		if resource != null:
 			found.append(resource)
 	return found
+
+
+## The files of the folder, sorted, listed the first time (or once the
+## folder setting changed); none without a folder.
+func _files() -> PackedStringArray:
+	var folder := _paths.root(_kind)
+	if folder != _listed_folder:
+		_listed_folder = folder
+		_folder_files = DirAccess.get_files_at(folder) if not folder.is_empty() and DirAccess.dir_exists_absolute(folder) else PackedStringArray()
+		_folder_files.sort()
+	return _folder_files
 
 
 func _from_folder(id: StringName) -> Resource:

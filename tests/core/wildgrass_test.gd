@@ -215,6 +215,13 @@ func test_the_engine_reads_every_screen_as_it_starts_and_ends_leaving_none_in_go
 	assert_array(still).is_empty()
 
 
+func test_the_national_pokedex_is_ordered_once_the_data_is_read() -> void:
+	var engine := _start_engine()
+	add_child(engine)
+	await engine.data.wait()
+	assert_object(engine.pokedex.get(&"_national")).is_not_null()
+
+
 func test_the_title_shows_once_ready_only_when_the_config_says_so() -> void:
 	var quiet := _start_engine()
 	add_child(quiet)

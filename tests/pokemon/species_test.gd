@@ -117,6 +117,18 @@ func test_ids_read_nothing_and_all_reads_every_species_by_national_number() -> v
 	assert_array(_world.logged).is_empty()
 
 
+func test_the_folder_is_listed_once_as_a_game_never_writes_its_species() -> void:
+	_save(_species(&"ivysaur", 2))
+	assert_array(_world.species.ids()).is_equal([&"ivysaur"])
+	# Listing a thousand files took 20 to 30 ms each time.
+	_save(_species(&"zubat", 41))
+	assert_array(_world.species.ids()).is_equal([&"ivysaur"])
+	# Registered, it is known; once, though the folder has it too.
+	_world.species.register(_species(&"mew", 151))
+	_world.species.register(_species(&"ivysaur", 2))
+	assert_array(_world.species.ids()).is_equal([&"mew", &"ivysaur"])
+
+
 func test_a_picture_falls_back_from_female_then_from_shiny_and_loads_once() -> void:
 	var found := WgSpeciesForm.new()
 	var front := ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
