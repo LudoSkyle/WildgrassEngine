@@ -214,6 +214,18 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.bag.key_quit` | : quit | `9000:115` |
 | `wg.bag.key_cancel` | : cancel | `9000:17` |
 
+## Growing
+
+| Key | English | Studio |
+|---|---|---|
+| `wg.party.grew` | {pokemon} grew to Lv. {level}! | `100022:128` |
+| `wg.level_up.hp` | MAX HP | `100022:121` |
+| `wg.level_up.attack` | ATTACK | `100022:122` |
+| `wg.level_up.defense` | DEFENSE | `100022:123` |
+| `wg.level_up.special_attack` | SP. ATK | `100022:124` |
+| `wg.level_up.special_defense` | SP. DEF | `100022:125` |
+| `wg.level_up.speed` | SPEED | `100022:126` |
+
 ## Berry trees
 
 | Key | English | Studio |

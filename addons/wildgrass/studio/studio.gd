@@ -211,6 +211,13 @@ const LABELS: Dictionary[String, String] = {
 	"wg.party.no_more_three": "100023:118",
 	"wg.party.no_more_four": "100023:119",
 	"wg.party.no_more_five": "100023:120",
+	"wg.party.grew": "100022:128",
+	"wg.level_up.hp": "100022:121",
+	"wg.level_up.attack": "100022:122",
+	"wg.level_up.defense": "100022:123",
+	"wg.level_up.special_attack": "100022:124",
+	"wg.level_up.special_defense": "100022:125",
+	"wg.level_up.speed": "100022:126",
 }
 ## The engine's placeholders that Studio's `[VAR …]` codes of a label's line
 ## say; every other code of the line says nothing, as Studio's text parser
@@ -231,6 +238,7 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.use.nature": {"PKNICK(0000)": "pokemon", "ITEM2(0000)": "item"},
 	"wg.party.swapped_item": {"ITEM2(0000)": "item", "ITEM2(0001)": "item2"},
 	"wg.party.taken": {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"},
+	"wg.party.grew": {"PKNICK(0000)": "pokemon", "NUM3(0001)": "level"},
 	"wg.summary.met": {"NUM2(0000)": "year", "NUM2(0001)": "month", "NUM2(0002)": "day", "NUM3(0003)": "level", "0105(0004)": "zone"},
 }
 ## The labels whose line names a word between two color codes: that word

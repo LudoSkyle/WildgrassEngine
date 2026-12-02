@@ -1,6 +1,6 @@
 # Feature 29 — Growing: levels, moves learnt, evolution
 
-Status: design, waiting for Ludovic's go.
+Status: step 1 implemented.
 
 A Pokémon of the party gains a level, sees its stats grow, learns the moves
 of that level, and may evolve; a TM teaches a move, an evolution stone
@@ -37,11 +37,18 @@ Pokémon Mirage has none of this yet: nothing of it changes.
 - Friendship per level gained by experience (+5 under 100, +4 under 200, +3
   after; ×2 caught in a Luxury Ball, ×1.5 holding a Soothe Bell): with
   battles. A Rare Candy gives its own (step 5).
-- **The `level_up` screen** (replaceable): the Pokémon's icon and name, the
-  six stats' names, each "new (+gain)". One step, as the reference's
-  (Ludovic's choice). Studio's look: `windowskins/message` framing 140×180
-  at (178, 60), icon, nickname at its right, six rows of 16 px, the values
-  in colour 1 right-aligned.
+- The message waits for the jingle: held as it shows (`page_shown`), until
+  the `level_up` sound ends.
+- **The `level_up` screen** (replaceable, `WgLevelUpScreen`): `pokemon`,
+  `before`, `after`; the Pokémon's icon (its first drawing) and name, the
+  six stats' words (`stat_texts`), each "new (+gain)"; confirm closes it,
+  cancel does nothing, as the reference's. One step, as the reference's
+  (Ludovic's choice). Studio's look (`WgStudioLevelUpScreen`):
+  `windowskins/message` cut by the generic builder, 140×180, 2 px from the
+  right edge on the bottom (178, 60); inside its margins the icon moving as
+  on the party screen, the nickname 34 px right of it, then a row of 16 px
+  a stat from below the icon, its words left, "new (+gain)" right in colour
+  1. Not checked against a capture of Studio yet.
 - Words: `wg.party.grew` (Studio's 22:128, the Rare Candy's; its battles'
   18:62 comes with battles), `wg.stats.*` (22:121-126). Studio's
   `levelUp` music effect: the `level_up` sound.
