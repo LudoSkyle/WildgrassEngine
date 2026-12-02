@@ -42,12 +42,21 @@ static func skin_box(texture: Texture2D, builder: Array) -> StyleBoxTexture:
 
 
 ## Studio's font `id` as Studio draws it: its size in game pixels, no
-## antialiasing, scaled to the window by whole steps; null if none.
+## antialiasing, scaled to the window by whole steps; null if none. Read
+## once for the look, then kept.
 static func font(look: WgStudioLookConfig, id: String) -> FontFile:
 	var given: Dictionary = look.fonts.get(id, {})
 	if given.is_empty():
 		return null
 	var path := look.fonts_folder.path_join(str(given.get("file", "")))
+	var size := int(given.get("size", 13))
+	var key := "font %s %d" % [path, size]
+	if not look.built.has(key):
+		look.built[key] = _read_font(path, size)
+	return look.built[key]
+
+
+static func _read_font(path: String, size: int) -> FontFile:
 	if not FileAccess.file_exists(path):
 		return null
 	var made := FontFile.new()
@@ -56,7 +65,7 @@ static func font(look: WgStudioLookConfig, id: String) -> FontFile:
 	made.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	made.hinting = TextServer.HINTING_NONE
 	made.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-	made.fixed_size = int(given.get("size", 13))
+	made.fixed_size = size
 	made.fixed_size_scale_mode = TextServer.FIXED_SIZE_SCALE_INTEGER_ONLY
 	return made
 
@@ -70,13 +79,11 @@ static func line_height(look: WgStudioLookConfig, id: String) -> int:
 	return int((look.fonts.get(id, {}) as Dictionary).get("line", 16))
 
 
-## A windowskin of the look, loaded the first time; null if missing.
+## A windowskin of the look; null if missing.
 static func skin(look: WgStudioLookConfig, skin_name: String) -> Texture2D:
-	return picture(look.skins_folder, skin_name)
+	return picture(look, look.skins_folder, skin_name)
 
 
-## Picture `picture_name` (`.png`) of `folder`: imported, or read from the
-## file in a Studio project; null if missing.
 ## The `look` config of a config registry, declared there if it was not;
 ## the look's defaults without a registry.
 static func config_of(registry: Variant) -> WgStudioLookConfig:
@@ -88,8 +95,18 @@ static func config_of(registry: Variant) -> WgStudioLookConfig:
 	return found if found is WgStudioLookConfig else WgStudioLookConfig.new()
 
 
-static func picture(folder: String, picture_name: String) -> Texture2D:
+## Picture `picture_name` (`.png`) of `folder`: imported, or read from the
+## file in a Studio project; null if missing. Read once for the look, then
+## kept, missing or not.
+static func picture(look: WgStudioLookConfig, folder: String, picture_name: String) -> Texture2D:
 	var path := folder.path_join(picture_name + ".png")
+	var key := "picture " + path
+	if not look.built.has(key):
+		look.built[key] = _read_picture(path)
+	return look.built[key]
+
+
+static func _read_picture(path: String) -> Texture2D:
 	if ResourceLoader.exists(path):
 		return load(path) as Texture2D
 	var image := Image.load_from_file(path) if FileAccess.file_exists(path) else null
@@ -153,8 +170,16 @@ static func follow_shadow(text: Control) -> void:
 
 
 ## Studio's text: font 0 in color 0 and its shadow's color, Godot's shadow
-## one pixel right and down, never grown, for labels and rich texts.
+## one pixel right and down, never grown, for labels and rich texts. Built
+## once for the look, then shared: not to be changed.
 static func text_theme(look: WgStudioLookConfig) -> Theme:
+	var key := "text_theme " + var_to_str([look.fonts_folder, look.fonts, look.text_color, look.shadow_color])
+	if not look.built.has(key):
+		look.built[key] = _new_text_theme(look)
+	return look.built[key]
+
+
+static func _new_text_theme(look: WgStudioLookConfig) -> Theme:
 	var theme := Theme.new()
 	var text_font := font(look, "0")
 	if text_font != null:
@@ -173,9 +198,18 @@ static func text_theme(look: WgStudioLookConfig) -> Theme:
 
 ## The message box's theme: font 0 in Studio's colors and shadow, a frame
 ## variation `MessageFrame_<skin>` for each frame, `StudioChoices_<skin>`
-## for its choices, `StudioName` for the speaker's window.
+## for its choices, `StudioName` for the speaker's window. Built once for
+## the look, then shared: not to be changed.
 static func message_theme(look: WgStudioLookConfig) -> Theme:
-	var theme := text_theme(look)
+	var key := "message_theme " + var_to_str([look.fonts_folder, look.fonts, look.text_color, look.shadow_color,
+		look.skins_folder, look.frames, look.builders])
+	if not look.built.has(key):
+		look.built[key] = _new_message_theme(look)
+	return look.built[key]
+
+
+static func _new_message_theme(look: WgStudioLookConfig) -> Theme:
+	var theme := _new_text_theme(look)
 	for state: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color", &"font_focus_color", &"font_hover_pressed_color"]:
 		theme.set_color(state, &"Button", look.text_color)
 	theme.set_color(&"font_disabled_color", &"Button", Color("606060"))

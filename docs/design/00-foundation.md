@@ -87,6 +87,17 @@ Then:
   at any refresh rate. Controls stay snapped to game pixels;
 - aspect ratio kept, height filled, bars on the sides; nearest filtering.
 
+## Performance
+
+The engine is never slower than the reference, and faster where it can be.
+A feature's design says when the reference reads each thing it uses (as
+the game starts, once then kept, or each time) and does at least as well.
+Nothing heavy is read again each time it is used: fonts, pictures, themes
+and the like are read once and kept. Godot's `load()` keeps a resource only
+while something holds it: what must stay, the engine holds. A frame's cost
+is measured the first time, in a fresh game, and judged on the worst
+frame, not the average.
+
 ## Data
 
 A game reads its data once, at start, as the reference does: every item,

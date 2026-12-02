@@ -107,7 +107,7 @@ func _on_open(args: Dictionary) -> void:
 	look = _Look.config_of(registry)
 	theme = _Look.text_theme(look)
 	_trainer = _service(args, &"trainer")
-	var palette := _Look.picture(look.skins_folder, "_colors")
+	var palette := _Look.picture(look, look.skins_folder, "_colors")
 	_colors = palette.get_image() if palette != null else null
 	_build()
 	super._on_open(args)
@@ -379,7 +379,7 @@ func _build() -> void:
 	_cursor = TextureRect.new()
 	_cursor.name = "Cursor"
 	_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cursor.texture = _Look.picture(look.skins_folder, "cursor")
+	_cursor.texture = _Look.picture(look, look.skins_folder, "cursor")
 	_choices.add_child(_cursor)
 	# The engine's own nodes: none here.
 	list = ^"None"
@@ -471,7 +471,7 @@ func _color_pair(id: int) -> Array[Color]:
 
 
 func _picture(picture: String) -> Texture2D:
-	return _Look.picture(look.interface_folder, picture) if not picture.is_empty() else null
+	return _Look.picture(look, look.interface_folder, picture) if not picture.is_empty() else null
 
 
 ## Cell `index` of a sheet of `columns` × `rows`; null without the sheet.
