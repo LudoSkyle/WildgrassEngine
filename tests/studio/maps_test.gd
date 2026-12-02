@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
+
 # Studio's maps made Godot maps (feature 10 ter), on a tiny Studio project the
 # tests write: a 4 × 4 map, an art tileset of two tiles, the special tilesets.
 
@@ -545,6 +547,29 @@ func test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_field
 	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/movement.json"))
 	assert_array([written["walk_pace"], written["run_pace"], written["patience"], written["cadence"][2][0]]).is_equal([3.75, 7.5, 1.0, 3.75])
 	assert_float(written["cadence"][2][1]).is_equal_approx(60.0 / 9.0, 0.0001)
+
+
+func test_a_berry_tree_s_place_is_solid_and_faced_planted_or_not() -> void:
+	const Events := preload("res://tests/studio/events_test.gd")
+	const Writer := preload("res://tests/support/marshal_writer.gd")
+	var tends := {"class": "RPG::CommonEvent", "id": 18, "name": "Berry tree", "trigger": 0, "switch_id": 1, "list": [
+		Events.command(111, [12, "<module>::Berries.here?(@event_id)"]), Events.command(355, ["gv[26] = <module>::Berries.get_stage(@event_id)"]), Events.command(0)]}
+	var plants := {"class": "RPG::CommonEvent", "id": 19, "name": "Plant", "trigger": 0, "switch_id": 1, "list": [
+		Events.command(355, ["x = 1"]), Events.command(655, ["<module>::Berries.plant(@event_id, 155)"]), Events.command(0)]}
+	var checks := {"class": "RPG::CommonEvent", "id": 20, "name": "Check", "trigger": 0, "switch_id": 1, "list": [
+		Events.command(111, [12, "<module>::Berries.here?(@event_id)"]), Events.command(0)]}
+	var heals := {"class": "RPG::CommonEvent", "id": 3, "name": "Heal", "trigger": 0, "switch_id": 1, "list": [Events.command(355, ["heal"]), Events.command(0)]}
+	var file := FileAccess.open(_data + "CommonEvents.rxdata", FileAccess.WRITE)
+	file.store_buffer(Writer.bytes_of([null, heals, tends, plants, checks]))
+	file.close()
+	var reader := StudioEvents.new(_data)
+	assert_array(reader.berry_commons()).is_equal([18, 19, 20])
+	var tree := Events.event([Events.page([Events.command(117, [18])])], "Tree")
+	var other := Events.event([Events.page([Events.command(117, [3])]), Events.page([Events.command(101, ["Hi"])])], "Healer")
+	var built: Array[WgEvent] = [reader.build_event(tree, 16), reader.build_event(other, 16)]
+	assert_array(built.map(func(event: WgEvent) -> bool: return event.invisible_blocker)).is_equal([true, false])
+	for event in built:
+		event.free()
 
 
 func test_studio_s_berry_trees_sheets_are_copied_and_named_in_the_berries_config() -> void:
