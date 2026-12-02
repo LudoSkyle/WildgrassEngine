@@ -167,6 +167,16 @@ func entries(id: StringName = dex) -> Array[Dictionary]:
 	return listed
 
 
+## The number of `species` in Pokédex `id` (the national one by national
+## number), as `entries()` gives it; 0 if it is not listed. Nothing copied:
+## a summary shows it at each page.
+func number_of(species: StringName, id: StringName = dex) -> int:
+	var found := find(id)
+	if found == null:
+		return 0
+	return _species.number_of(species) if found == _national else found.number_of(species)
+
+
 ## The species of Pokédex `id` seen, any form.
 func seen_count(id: StringName = dex) -> int:
 	return _count(id, _seen)

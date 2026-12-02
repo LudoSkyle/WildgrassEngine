@@ -32,6 +32,7 @@ Wildgrass.pokedex.forms_caught(&"rattata")  # [0, 1]
 ```gdscript
 var region := Wildgrass.pokedex.find(&"regional")   # a WgDex
 region.number_of(&"bulbasaur")                       # its number in this Pokédex; 0 if not listed
+Wildgrass.pokedex.number_of(&"pikachu")              # in the Pokédex shown (the national one by national number); 0 if not listed
 Wildgrass.pokedex.seen_count(&"regional")            # species of it seen
 Wildgrass.pokedex.caught_count(&"regional")
 ```

@@ -82,6 +82,14 @@ var audio: Object
 var dialogue: Object
 var config: Object
 
+## The page's labels and bars, kept and reused in order by every page; the
+## ones a page does not use are hidden. The reference builds its pages
+## once and only fills them.
+var _labels: Array[Label] = []
+var _bars: Array[ColorRect] = []
+var _labels_used := 0
+var _bars_used := 0
+
 
 func _on_open(args: Dictionary) -> void:
 	for key: StringName in [&"texts", &"dialogue", &"species", &"types", &"moves", &"abilities", &"natures", &"items", &"zones", &"pokedex", &"audio", &"config"]:
@@ -225,8 +233,8 @@ func _show_page() -> void:
 	var holder := get_node_or_null(page)
 	if holder == null:
 		return
-	for child in holder.get_children():
-		child.free()
+	_labels_used = 0
+	_bars_used = 0
 	match page_shown:
 		&"memo":
 			_show_memo(holder)
@@ -234,6 +242,10 @@ func _show_page() -> void:
 			_show_stats(holder)
 		&"moves":
 			_show_moves(holder)
+	for at in range(_labels_used, _labels.size()):
+		_labels[at].visible = false
+	for at in range(_bars_used, _bars.size()):
+		_bars[at].visible = false
 	_show_keys()
 
 
@@ -346,12 +358,7 @@ func _egg_text() -> String:
 
 ## Its number in the Pokédex shown; 0 if it is not in it.
 func dex_number() -> int:
-	if pokedex == null:
-		return 0
-	for entry: Dictionary in pokedex.call(&"entries", pokedex.get(&"dex")):
-		if entry["species"] == pokemon.species:
-			return int(entry["number"])
-	return 0
+	return pokedex.call(&"number_of", pokemon.species) if pokedex != null else 0
 
 
 ## What its next level needs; 0 at the level limit.
@@ -420,27 +427,41 @@ func _line(holder: Node, line: int, column: int, label: String, value := "") -> 
 	return made
 
 
+## The page's next label, kept or made once, set as a fresh one would be.
 func _text(holder: Node, at: Vector2, width: float, text: String) -> Label:
-	var made := Label.new()
-	made.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	made.position = at
-	made.size = Vector2(width, LINE)
-	made.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if width > COLUMN_WIDTH else TextServer.AUTOWRAP_OFF
-	made.text = text
-	holder.add_child(made)
-	return made
+	if _labels_used == _labels.size():
+		var made := Label.new()
+		made.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		holder.add_child(made)
+		_labels.append(made)
+	var label := _labels[_labels_used]
+	_labels_used += 1
+	label.visible = true
+	label.position = at
+	label.size = Vector2(width, LINE)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if width > COLUMN_WIDTH else TextServer.AUTOWRAP_OFF
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label.modulate = Color.WHITE
+	label.text = text
+	return label
 
 
+## The page's next bar, kept or made once.
 func _bar(holder: Node, at: Vector2, width: float, rate: float, color: Color) -> void:
-	var back := ColorRect.new()
-	back.position = at
-	back.size = Vector2(width, 3)
-	back.color = Color(0.1, 0.1, 0.1)
-	holder.add_child(back)
-	var fill := ColorRect.new()
+	if _bars_used == _bars.size():
+		var back := ColorRect.new()
+		back.color = Color(0.1, 0.1, 0.1)
+		back.add_child(ColorRect.new())
+		holder.add_child(back)
+		_bars.append(back)
+	var bar := _bars[_bars_used]
+	_bars_used += 1
+	bar.visible = true
+	bar.position = at
+	bar.size = Vector2(width, 3)
+	var fill := bar.get_child(0) as ColorRect
 	fill.size = Vector2(ceilf(width * clampf(rate, 0.0, 1.0)), 3)
 	fill.color = color
-	back.add_child(fill)
 
 
 func _word(key: String) -> String:

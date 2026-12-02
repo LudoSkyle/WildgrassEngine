@@ -86,6 +86,15 @@ the same column). Confirm holds the move under the cursor, then on
 another swaps them; cancel lets go of the move held, else stops picking.
 While picking, the Pokémon and the page don't change.
 
+**Built once, filled after.** The reference makes its pages once and
+fills them with the Pokémon shown, a page turned only showing another.
+The page's labels and bars are made as they are first needed and kept;
+each page, Pokémon or move cursor fills them again in order, and hides
+those it does not use. Its number in the Pokédex is looked up
+(`Wildgrass.pokedex.number_of()`), no list copied. On the sample, a page
+turned in 0.4 ms instead of 1.6-2.4, a Pokémon switched in 0.5 ms
+instead of 3.1-3.5, the move cursor in 0.15 ms instead of 0.85.
+
 ## Keys
 
 - Up and down: the party's previous and next Pokémon, round, eggs and
@@ -148,4 +157,6 @@ status, held item, nature raised and lowered, the level limit), the memo
 and its placeholders, pages round and an egg kept on Memo, moving through
 the party and the cry, picking and swapping moves with each wrap, cancel
 in each state, the party screen opening it, Studio's labels and their
-codes.
+codes; the labels made once and reused through every page, Pokémon and
+move cursor, none keeping another page's colour or alignment, no bar on
+the moves.

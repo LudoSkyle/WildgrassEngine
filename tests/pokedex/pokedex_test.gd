@@ -90,6 +90,13 @@ func test_the_national_one_is_every_species_by_national_number_unless_the_game_h
 	assert_array(_world.pokedex.entries(&"national").map(func(entry: Dictionary) -> StringName: return entry["species"])).is_equal([&"mew"])
 
 
+func test_a_species_number_is_the_pokedex_s_the_national_one_by_national_number() -> void:
+	_world.pokedex.register(_dex(&"kanto", [&"ivysaur", &"pikachu"], 4))
+	assert_array([_world.pokedex.number_of(&"pikachu", &"kanto"), _world.pokedex.number_of(&"mew", &"kanto")]).is_equal([5, 0])
+	assert_array([_world.pokedex.number_of(&"pikachu", &"national"), _world.pokedex.number_of(&"mew", &"national")]).is_equal([25, 151])
+	assert_int(_world.pokedex.number_of(&"pikachu")).is_equal(_world.pokedex.number_of(&"pikachu", _world.pokedex.dex))
+
+
 func test_counts_are_among_a_pokedex_s_species() -> void:
 	_world.pokedex.register(_dex(&"kanto", [&"bulbasaur", &"ivysaur", &"pikachu"]))
 	_world.pokedex.see(&"bulbasaur")

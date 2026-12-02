@@ -112,7 +112,7 @@ func _press(action: String) -> void:
 func _page(screen: WgSummaryScreen) -> Array[String]:
 	var shown: Array[String] = []
 	for child in screen.get_node("Page").get_children():
-		if child is Label:
+		if child is Label and (child as Label).visible:
 			shown.append((child as Label).text)
 	return shown
 
@@ -170,7 +170,7 @@ func test_stats_mark_the_nature_s_stats_and_show_the_ability() -> void:
 	assert_bool(shown.has("Defense ▼")).is_true()
 	assert_bool(shown.has("Speed")).is_true()
 	assert_array(shown.slice(shown.size() - 2)).is_equal(["Ability : Static", "May paralyze on contact."])
-	var labels := screen.get_node("Page").get_children().filter(func(node: Node) -> bool: return node is Label)
+	var labels := screen.get_node("Page").get_children().filter(func(node: Node) -> bool: return node is Label and (node as Label).visible)
 	var colors := {}
 	for label: Label in labels:
 		colors[label.text] = label.modulate
@@ -248,6 +248,44 @@ func test_the_pages_turn_round_and_the_keys_name_where_they_lead() -> void:
 		_press("ui_right")
 		seen.append(screen.page_shown)
 	assert_array(seen).is_equal([&"stats", &"moves", &"memo"])
+
+
+## Each label shown: its text, its alignment, its colour.
+func _looks(screen: WgSummaryScreen) -> Array:
+	var looks := []
+	for child in screen.get_node("Page").get_children():
+		if child is Label and (child as Label).visible:
+			looks.append([(child as Label).text, (child as Label).horizontal_alignment, (child as Label).modulate])
+	return looks
+
+
+func test_the_page_s_labels_are_made_once_and_reused_without_what_another_page_set() -> void:
+	var pichu := _made(&"pichu", {"moves": [&"cut", &"growl"]})
+	var other := _made(&"pichu", {"moves": [&"cut"]})
+	var screen := _open(pichu, [pichu, other])
+	for _turn in 3:
+		_press("ui_right")
+	var made := screen.get_node("Page").get_children()
+	# Every page, the other Pokémon, the move cursor: nothing more is made.
+	for _turn in 3:
+		_press("ui_right")
+		_press("ui_down")
+	_press("ui_right")
+	_press("ui_right")
+	_press("ui_accept")
+	_press("ui_right")
+	assert_array(screen.get_node("Page").get_children()).is_equal(made)
+	# The moves show no bar.
+	assert_str(screen.page_shown).is_equal("moves")
+	assert_array(made.filter(func(node: Node) -> bool: return node is ColorRect and (node as ColorRect).visible)).is_empty()
+	# Back on Memo, as a screen opened on it: the stats' colours and the
+	# values' right alignment stayed on their page.
+	_press("ui_cancel")
+	_press("ui_right")
+	_press("ui_down")
+	assert_array([screen.page_shown, screen.pokemon]).is_equal([&"memo", pichu])
+	var fresh := _open(pichu, [pichu, other])
+	assert_array(_looks(screen)).is_equal(_looks(fresh))
 
 
 func test_the_party_screen_opens_it_on_the_pokemon_with_its_party() -> void:
