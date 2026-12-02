@@ -83,10 +83,17 @@ func is_busy() -> bool:
 	return _busy
 
 
-## Shows the entries whose condition holds now.
+## Shows the entries whose condition holds now: the buttons made again only
+## when the entries shown changed, else their texts written again (the
+## reference keeps its buttons through an entry).
 func refresh() -> void:
-	_shown = menu.shown()
-	_build()
+	var shown := menu.shown()
+	var same := not _buttons.is_empty() and _ids(shown) == _ids(_shown) and _buttons_in_place()
+	_shown = shown
+	if same:
+		_retext()
+	else:
+		_build()
 	if _cursor() < 0 and not _shown.is_empty():
 		menu.cursor = _shown[0]["id"]
 	_show_cursor()
@@ -135,6 +142,23 @@ func _hide_for_entry() -> void:
 
 func _show_after_entry() -> void:
 	visible = true
+
+
+static func _ids(entries: Array) -> Array:
+	return entries.map(func(entry: Dictionary) -> StringName: return entry["id"])
+
+
+## True if the buttons made are still where they show: the list's.
+func _buttons_in_place() -> bool:
+	return _buttons[0].get_parent() == get_node_or_null(list)
+
+
+## Writes the buttons' texts again, the entries shown the same.
+func _retext() -> void:
+	for index in _buttons.size():
+		var button := _buttons[index] as Button
+		if button != null:
+			button.text = texts.label(_shown[index]["text"])
 
 
 ## Makes a button per entry shown in the list.

@@ -73,7 +73,10 @@ a column of entries against the top right corner.
   the first entry if its entry is no longer shown.
 - An entry's screen opens above the menu, which hides and waits for its
   callable; keys go to the top screen only, and wait while an entry runs.
-  The entries are shown again after it, their conditions checked anew.
+  The entries are shown again after it, their conditions checked anew: the
+  same entries keep their buttons, their words written again (the
+  reference keeps its buttons through an entry; the Studio menu made its
+  buttons again, 1.8 ms, now 0.13); other entries make them again.
 - Its labels follow the language.
 - The world stands still while it is open, as with any screen (feature 3).
 - The mouse: the pointer over an entry chooses it (`cursor` sound); a left
@@ -187,7 +190,7 @@ input actions.
 Covered: entries placed and replaced, removed, their conditions, the key opening the
 menu, a menu shut, opening over a screen, moving round, the cursor kept and
 falling back, entries awaited with keys waiting, closing or staying and shown
-again, the bag and the options opening above with the menu hidden, saving
+again (the same entries keeping their buttons, others making them again), the bag and the options opening above with the menu hidden, saving
 closing the menu once saved only, labels following the language, the
 engine's services; options applied and kept, coming back on the next launch,
 a change not kept waiting for a write, the screen writing its row's value

@@ -110,12 +110,18 @@ func test_an_entry_is_awaited_keys_waiting_then_it_closes_the_menu_or_stays() ->
 		return false, "", &"bag")
 	_world.menu.add_entry(&"leave", "Leave", _mark.bind("leave", true), "", &"bag")
 	var screen := _world.menu.open() as WgMenuScreen
+	var made := screen._buttons.duplicate()
 	_press("ui_accept")
 	_press("ui_cancel")
 	assert_bool(screen.is_closed()).is_false()
 	entry_done.emit()
 	assert_bool(screen.is_closed()).is_false()
+	# Save gone: the buttons made again; the same entries keep them.
 	assert_array(_labels(screen)).is_equal(["Wait", "Leave", "Bag", "Options", "Exit"])
+	assert_array(screen._buttons).is_not_equal(made)
+	made = screen._buttons.duplicate()
+	screen.refresh()
+	assert_array(screen._buttons).is_equal(made)
 	_press("ui_down")
 	_press("ui_accept")
 	assert_bool(screen.is_closed()).is_true()
