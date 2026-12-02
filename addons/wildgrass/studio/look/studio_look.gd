@@ -106,6 +106,16 @@ static func picture(look: WgStudioLookConfig, folder: String, picture_name: Stri
 	return look.built[key]
 
 
+## Picture `picture_name` of `folder` as an image, to read its pixels (the
+## colours' palette); read once for the look, then kept; null if missing.
+static func image(look: WgStudioLookConfig, folder: String, picture_name: String) -> Image:
+	var key := "image " + folder.path_join(picture_name)
+	if not look.built.has(key):
+		var texture := picture(look, folder, picture_name)
+		look.built[key] = texture.get_image() if texture != null else null
+	return look.built[key]
+
+
 static func _read_picture(path: String) -> Texture2D:
 	if ResourceLoader.exists(path):
 		return load(path) as Texture2D

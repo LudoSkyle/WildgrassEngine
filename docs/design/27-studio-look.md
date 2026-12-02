@@ -298,6 +298,13 @@ said.
   reference's info leads its list by a slide).
 - The scroll bar follows the list after an item is used or tossed.
 - A search ends with the pocket's name and list back (feature 8).
+- Its look is built as the game starts (`_prepare()`, foundation:
+  Screens): its fonts, its pictures (`PICTURES`, and the overlay of the
+  language shown), the cursor and the colours' palette, kept on the look
+  (`studio_look.image()` for the palette's pixels, read once instead of at
+  each opening). The reference reads its pictures at the bag's first
+  opening; ours opened first in 19-25 ms (232 ms from a cold disk), now
+  6-10 ms, as the next ones.
 
 ### Not yet (the bag)
 

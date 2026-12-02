@@ -236,6 +236,27 @@ func test_while_asking_the_screen_is_shaded_as_its_info_is() -> void:
 	assert_bool(_node(screen, "CompactShade").visible).is_false()
 
 
+class Services:
+	var config: Object
+
+
+func test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing() -> void:
+	var services := Services.new()
+	services.config = _world.config
+	var look := _world.config.get_config(&"look") as WgStudioLookConfig
+	# Its keys' font too, and the overlay of the language shown.
+	look.fonts = {"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}, "20": {"file": "Small.ttf", "size": 11, "line": 13}}
+	TranslationServer.set_locale("fr")
+	WgStudioBagScreen._prepare(services)
+	var built := look.built.duplicate()
+	assert_dict(built).is_not_empty()
+	var screen := _open()
+	_press("ui_focus_next")
+	assert_dict(look.built).is_equal(built)
+	screen.close()
+	TranslationServer.set_locale("en")
+
+
 func test_the_search_bar_shows_while_searching() -> void:
 	var screen := _open()
 	screen._start_search()
