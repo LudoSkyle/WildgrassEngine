@@ -77,11 +77,17 @@ func test_left_and_right_change_a_value_round_and_a_slider_stops_at_its_ends() -
 	_press("ui_left")
 	assert_int(_world.options.value(&"volume")).is_equal(95)
 	assert_array(_rows(screen)[2]).is_equal(["Volume", "95%"])
-	var kept: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.options.file_path))
-	assert_int(int(kept["volume"])).is_equal(95)
+	# Applied at once, written once as the screen closes.
+	assert_bool(FileAccess.file_exists(_world.options.file_path)).is_false()
+	var rows := (screen.get_node("Box/List") as Tree).get_root().get_children()
 	for step in 25:
 		_press("ui_left")
 	assert_int(_world.options.value(&"volume")).is_equal(0)
+	# Only the value of its row written again, the rows kept.
+	assert_array((screen.get_node("Box/List") as Tree).get_root().get_children()).is_equal(rows)
+	screen.close()
+	var kept: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.options.file_path))
+	assert_array([int(kept["volume"]), int(kept["message_speed"])]).is_equal([0, 3])
 
 
 func test_a_language_changed_writes_the_rows_again_in_it() -> void:
