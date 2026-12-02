@@ -792,6 +792,21 @@ func test_a_letter_that_finds_nothing_stands_for_any_and_a_key_held_types_once()
 	assert_int((screen.get_node("Box/Search") as Label).text.length()).is_equal(25)
 
 
+func test_shift_types_an_upper_case_letter_even_when_it_cancels() -> void:
+	var screen := await _searching_bag()
+	var shift := InputEventKey.new()
+	shift.keycode = KEY_SHIFT
+	shift.physical_keycode = KEY_SHIFT
+	shift.location = KEY_LOCATION_LEFT
+	shift.pressed = true
+	InputMap.action_add_event("ui_cancel", shift)
+	_world.screens.handle_input(shift)
+	_type("P")
+	InputMap.action_erase_event("ui_cancel", shift)
+	assert_bool(screen.is_searching()).is_true()
+	assert_str((screen.get_node("Box/Search") as Label).text).is_equal("P")
+
+
 func test_enter_goes_to_the_item_in_its_pocket_and_keys_do_nothing_meanwhile() -> void:
 	var screen := await _searching_bag(&"key_items")
 	_type("o")

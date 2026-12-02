@@ -127,6 +127,30 @@ found by id (feature 14). **Sound design** (`sound_design_config`,
 `scene_title_config`'s `bgmName`): the `audio` config and the title's music
 (feature 15).
 
+**Keys** (`studio_keys.gd`): Studio's buttons are the Godot actions the
+engine already takes for them (A `ui_accept`, B `ui_cancel`, X
+`ui_focus_next`, Y `ui_focus_prev`, the directions `ui_up`…). Each gets
+Studio's keyboard keys, by their place on the keyboard (Z Q S D on an
+AZERTY keyboard are W A S D), Godot's own kept:
+
+| Button | Keys added |
+|---|---|
+| A | C, Space, Enter, numpad Enter |
+| B | X, Backspace, Escape, left Shift |
+| X | V, Menu, numpad 3 |
+| Y | B, numpad 1, right Shift |
+| directions | arrows, W A S D, numpad 8 2 4 6 |
+
+On the map, the `movement` config's `menu` is an action of its own, `menu`:
+V, Studio's X, and Escape, as in Pokémon Mirage (Escape closes the menu
+too, as B). Its `run` is B held (`ui_cancel`); `shortcuts` stays Y. A
+Studio project gets the keys in Godot's input map as the layer installs
+(taken back by `uninstall()`); the map importer writes them into a Godot
+project's `project.godot` (Project Settings > Input Map), only what an
+action lacks, so a project imported again is left as it is. Studio's
+screen to change the keys (F1) is a feature of its own, later; the
+gamepad's buttons are Godot's.
+
 **Maps** are imported once into Godot scenes: feature 10 ter
 (`10c-studio-maps.md`). **Later**, with their features: zones, the
 introduction map, music.

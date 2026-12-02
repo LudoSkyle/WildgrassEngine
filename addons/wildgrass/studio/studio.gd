@@ -19,6 +19,7 @@ const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 const _StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
+const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
 const _Encounters := preload("res://addons/wildgrass/wild/encounters.gd")
 const _Zones := preload("res://addons/wildgrass/maps/zones.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
@@ -39,8 +40,10 @@ const TITLES := "titles/"
 ## second: 60 × 2^speed / 128); a character's drawings change every
 ## `floor((18 - 2 × speed) / 1.5) + 1` frames of 60 a second, its walk at
 ## each speed as the cadence. Jumps stay the engine's.
+## On the map, its X opens the menu (`_StudioKeys.MENU`, with Escape) and
+## its B held runs.
 const MOVEMENT := {
-	"walk_pace": 3.75, "run_pace": 7.5,
+	"walk_pace": 3.75, "run_pace": 7.5, "actions": {"menu": "menu", "run": "ui_cancel"},
 	"cadence": [[0.9375, 60.0 / 11.0], [1.875, 6.0], [3.75, 60.0 / 9.0], [7.5, 60.0 / 7.0], [15.0, 10.0], [30.0, 12.0]],
 }
 ## What Studio's paths cost through a cell of these system tags; others 10.
@@ -245,6 +248,8 @@ var _files: Dictionary[String, Dictionary] = {}
 var _translations: Array[Translation] = []
 ## True once the layer named Studio's script context in the settings.
 var _named_context := false
+## The keys `install` added to Godot's input map, for `uninstall`.
+var _keys_done := {}
 
 
 func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks) -> void:
@@ -302,6 +307,7 @@ func install(engine_texts: _Texts, items: _Items, quests: _Quests, species: _Spe
 	_config.add_source(&"pokedex", _pokedex)
 	_config.add_source(&"audio", _audio)
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
+	_keys_done = _StudioKeys.add_to_input_map()
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)
 	texts.language_of = engine_texts.reading_language
 	_hooks.add(&"text_tokens", &"wildgrass_studio", texts.tokens)
@@ -327,8 +333,8 @@ func name_script_context() -> void:
 		_named_context = true
 
 
-## Takes back the labels' translations and the script context it named:
-## tests, a project switched.
+## Takes back the labels' translations, the script context it named and
+## the keys it added: tests, a project switched.
 func uninstall() -> void:
 	if _named_context:
 		ProjectSettings.set_setting(WgScriptContext.SETTING, "")
@@ -336,6 +342,8 @@ func uninstall() -> void:
 	for translation in _translations:
 		TranslationServer.remove_translation(translation)
 	_translations.clear()
+	_StudioKeys.remove(_keys_done)
+	_keys_done = {}
 
 
 ## A Studio config file, `Data/configs/<name>.json`; {} if missing.
