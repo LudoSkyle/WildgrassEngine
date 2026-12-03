@@ -19,7 +19,7 @@ const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 ## The party screen as the reference's (feature 25): the Pokémon chosen into
 ## variable 43, an item to hold chosen among the items, balls, medicine and
 ## berries.
-const PARTY_CONFIG := {"chosen_value": "variable_43", "hold_pockets": ["items", "balls", "medicine", "berries"]}
+const PARTY_CONFIG := {"chosen_value": "variable_43", "hold_pockets": ["items", "balls", "medicine", "berries"], "evolution_checks": "res://addons/wildgrass/studio/studio_evolution_checks.gd"}
 
 ## The texts of each kind, by the field that holds them.
 const TEXT_FIELDS: Dictionary[StringName, Array] = {
@@ -206,8 +206,19 @@ func write_party_config() -> String:
 	if file == null:
 		problems.append("%s: cannot be written" % path)
 		return ""
-	file.store_string(JSON.stringify(PARTY_CONFIG, "\t") + "\n")
+	file.store_string(JSON.stringify(party_config(_studio_config("settings_config")), "\t") + "\n")
 	return path
+
+
+## The `party` config as the reference's party screen and evolutions, by
+## Studio's `settings` (its form 0's evolutions).
+static func party_config(settings: Dictionary) -> Dictionary:
+	var given := PARTY_CONFIG.duplicate(true)
+	if bool(settings.get("isAlwaysUseForm0ForEvolution", false)):
+		given["evolutions_of"] = "zero"
+	elif not bool(settings.get("isUseForm0WhenNoEvolutionData", true)):
+		given["evolutions_of"] = "own"
+	return given
 
 
 func _write(kind: StringName, what: StringName, ids: Array[StringName], read: Callable) -> int:

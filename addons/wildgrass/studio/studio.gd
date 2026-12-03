@@ -484,9 +484,10 @@ func _look() -> Dictionary:
 	return _StudioLookSource.read(_paths.resolve(&"data", ""), _paths.resolve(&"studio", "Fonts/"), _paths.resolve(&"graphics", "windowskins/"), _paths.resolve(&"graphics", "interface/"))
 
 
-## The party screen as the reference's (`_StudioData.PARTY_CONFIG`).
+## The party screen and evolutions as the reference's
+## (`_StudioData.party_config()`).
 func _party() -> Dictionary:
-	return _StudioData.PARTY_CONFIG.duplicate(true)
+	return _StudioData.party_config(config_file("settings_config"))
 
 
 func _pokedex() -> Dictionary:

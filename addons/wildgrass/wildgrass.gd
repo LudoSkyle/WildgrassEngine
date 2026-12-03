@@ -169,7 +169,7 @@ func _init() -> void:
 	bag = _service(&"bag", _Bag, [log, hooks, items, quests])
 	trainer = _service(&"trainer", _Trainer, [log, texts])
 	pokemon = _service(&"pokemon", _PokemonMaker, [log, config, species, natures, moves, bag, trainer, zones])
-	party = _service(&"party", _Party, [log, config, pokemon, pokedex])
+	party = _service(&"party", _Party, [log, config, pokemon, pokedex, hooks])
 	walkers = _service(&"walkers", _Walkers, [log, config, hooks, screens, maps, tiles])
 	dialogue = _service(&"dialogue", _Dialogue, [log, config, hooks, screens, maps, texts])
 	item_effects = _ItemEffects.new(dialogue, moves, natures, config, bag)
@@ -275,6 +275,10 @@ func _init() -> void:
 	hooks.add(&"story_term", &"wildgrass_party", party.read_term)
 	party.screens = screens
 	party.story = story
+	party.evolutions.daytime = daytime
+	party.evolutions.weather = weather
+	party.evolutions.maps = maps
+	party.evolutions.story = story
 	party.screen_services = menu.services.duplicate()
 	party.screen_services.erase("party")
 	menu.add_entry(&"pokemon", "wg.menu.pokemon", _open_party, "party:any", &"bag")

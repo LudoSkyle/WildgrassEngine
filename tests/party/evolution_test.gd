@@ -1,0 +1,233 @@
+extends GdUnitTestSuite
+
+# Evolving (feature 29): what a Pokémon evolves into, each condition and
+# reason, the Everstone, form 0's evolutions, Studio's names and checks.
+
+const World := preload("res://tests/support/walking_world.gd")
+const StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
+const StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
+
+const STUDIO_CHECKS := "res://addons/wildgrass/studio/studio_evolution_checks.gd"
+
+var _world: World
+var _made := 0
+
+
+func before_test() -> void:
+	_world = World.new(self)
+	_world.trainer.reset()
+	_world.pokemon.reset()
+	for id: StringName in [&"to", &"remoraid", &"dark_one"]:
+		_species(id, [])
+	_world.species.find(&"dark_one").forms[0].types.assign([&"dark"])
+	for move_id: StringName in [&"tackle", &"charm"]:
+		var move := WgMove.new()
+		move.id = move_id
+		move.type = &"fairy" if move_id == &"charm" else &"normal"
+		move.pp = 20
+		_world.moves.register(move)
+	for at in 2:
+		var nature := WgNature.new()
+		nature.id = [&"hardy", &"modest"][at]
+		nature.number = at
+		_world.natures.register(nature)
+
+
+func after_test() -> void:
+	Input.action_release(&"ui_down")
+	_world.root.free()
+	_world.cleanup()
+
+
+## A species `id` whose form 0 evolves as `evolutions` say (each a list of
+## conditions, into `to`).
+func _species(id: StringName, evolutions: Array) -> WgSpecies:
+	var species := WgSpecies.new()
+	species.id = id
+	species.name = String(id).capitalize()
+	var form := WgSpeciesForm.new()
+	form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
+	form.abilities.assign([&"static"])
+	form.female_rate = 50.0
+	for conditions: Array in evolutions:
+		form.evolutions.append({"species": &"to", "form": 0, "conditions": conditions})
+	species.forms.append(form)
+	_world.species.register(species)
+	return species
+
+
+## A Pokémon of a new species evolving into `to` under `conditions`, made
+## as `options` say, in the party.
+func _pokemon(conditions: Array, options := {}) -> WgPokemon:
+	_made += 1
+	var id := StringName("from_%d" % _made)
+	_species(id, [conditions])
+	var given := {"nature": &"hardy", "moves": [&"tackle"]}
+	given.merge(options, true)
+	var made := _world.pokemon.make(id, int(options.get("level", 10)), given)
+	_world.party.add(made)
+	return made
+
+
+func _evolves(pokemon: WgPokemon, reason := &"level", given := &"") -> bool:
+	return not _world.party.evolution_of(pokemon, reason, given).is_empty()
+
+
+func test_each_condition_holds_only_as_it_says() -> void:
+	var rows := [
+		["min_level", 20, func(p: WgPokemon) -> void: p.set_level(20), func(p: WgPokemon) -> void: p.set_level(19)],
+		["max_level", 20, func(p: WgPokemon) -> void: p.set_level(20), func(p: WgPokemon) -> void: p.set_level(21)],
+		["min_friendship", 220, func(p: WgPokemon) -> void: p.friendship = 220, func(p: WgPokemon) -> void: p.friendship = 219],
+		["max_friendship", 50, func(p: WgPokemon) -> void: p.friendship = 50, func(p: WgPokemon) -> void: p.friendship = 51],
+		["held_item", "metal_coat", func(p: WgPokemon) -> void: p.held_item = &"metal_coat", func(p: WgPokemon) -> void: p.held_item = &"potion"],
+		["knows", "charm", func(p: WgPokemon) -> void: p.learn(&"charm"), func(p: WgPokemon) -> void: p.forget(&"charm")],
+		["gender", "female", func(p: WgPokemon) -> void: p.gender = WgPokemon.Gender.FEMALE, func(p: WgPokemon) -> void: p.gender = WgPokemon.Gender.MALE],
+		["nature", 1, func(p: WgPokemon) -> void: p.nature = 1, func(p: WgPokemon) -> void: p.nature = 0],
+		["weather", "rain", func(_p: WgPokemon) -> void: _world.weather.current = &"rain", func(_p: WgPokemon) -> void: _world.weather.current = &"none"],
+		["moment", "night", func(_p: WgPokemon) -> void: _world.daytime.forced_hour = 23.0, func(_p: WgPokemon) -> void: _world.daytime.forced_hour = 12.0],
+		["moment", ["dawn", "day"], func(_p: WgPokemon) -> void: _world.daytime.forced_hour = 7.0, func(_p: WgPokemon) -> void: _world.daytime.forced_hour = 19.5],
+		["moment", ["dawn", "day"], func(_p: WgPokemon) -> void: _world.daytime.forced_hour = 12.0, func(_p: WgPokemon) -> void: _world.daytime.forced_hour = 2.0],
+		["flag", "switch_7", func(_p: WgPokemon) -> void: _world.story.set_flag(&"switch_7"), func(_p: WgPokemon) -> void: _world.story.clear_flag(&"switch_7")],
+		["maps", [&"lake", 12], func(_p: WgPokemon) -> void: _world.maps.current_id = &"lake", func(_p: WgPokemon) -> void: _world.maps.current_id = &"town"],
+		["maps", [&"lake", 12], func(_p: WgPokemon) -> void: _world.maps.current_id = &"cave", func(_p: WgPokemon) -> void: _world.maps.current_id = &"town"],
+	]
+	(_world.config.get_config(&"map") as WgMapConfig).numbers[12] = &"cave"
+	for row: Array in rows:
+		var pokemon := _pokemon([{"type": StringName(row[0]), "value": row[1]}])
+		(row[2] as Callable).call(pokemon)
+		assert_bool(_evolves(pokemon)).override_failure_message("%s %s held" % [row[0], row[1]]).is_true()
+		(row[3] as Callable).call(pokemon)
+		assert_bool(_evolves(pokemon)).override_failure_message("%s %s not held" % [row[0], row[1]]).is_false()
+
+
+func test_all_its_conditions_hold_and_the_first_that_does_wins() -> void:
+	var pokemon := _pokemon([{"type": &"min_level", "value": 20}, {"type": &"held_item", "value": "metal_coat"}], {"level": 25})
+	assert_bool(_evolves(pokemon)).is_false()
+	pokemon.held_item = &"metal_coat"
+	assert_bool(_evolves(pokemon)).is_true()
+	var form := pokemon.form_data()
+	form.evolutions.push_front({"species": &"remoraid", "form": 0, "conditions": [{"type": &"min_level", "value": 30}]})
+	form.evolutions.append({"species": &"dark_one", "form": 0, "conditions": [{"type": &"min_level", "value": 5}]})
+	assert_dict(_world.party.evolution_of(pokemon)).is_equal(form.evolutions[1])
+	pokemon.set_level(30)
+	assert_str(_world.party.evolution_of(pokemon)["species"]).is_equal("remoraid")
+
+
+func test_a_stone_or_a_trade_evolves_only_for_its_reason() -> void:
+	var stoned := _pokemon([{"type": &"stone", "value": "fire_stone"}])
+	assert_array([_evolves(stoned), _evolves(stoned, &"stone", &"water_stone"), _evolves(stoned, &"stone", &"fire_stone"), _evolves(stoned, &"trade")]).is_equal([false, false, true, false])
+	var traded := _pokemon([{"type": &"trade", "value": true}, {"type": &"held_item", "value": "metal_coat"}], {"held_item": &"metal_coat"})
+	assert_array([_evolves(traded), _evolves(traded, &"trade"), _evolves(traded, &"stone", &"fire_stone")]).is_equal([false, true, false])
+	var swapped := _pokemon([{"type": &"trade_with", "value": "shelmet"}])
+	assert_array([_evolves(swapped, &"trade"), _evolves(swapped, &"trade_with", &"karrablast"), _evolves(swapped, &"trade_with", &"shelmet")]).is_equal([false, false, true])
+	# One by level only is not for a stone, nor a trade.
+	var grown := _pokemon([{"type": &"min_level", "value": 5}])
+	assert_array([_evolves(grown), _evolves(grown, &"stone", &"fire_stone"), _evolves(grown, &"trade"), _evolves(grown, &"swim")]).is_equal([true, false, false, false])
+
+
+func test_an_everstone_stops_every_evolution_and_an_egg_none() -> void:
+	var stoned := _pokemon([{"type": &"stone", "value": "fire_stone"}], {"held_item": &"everstone"})
+	var grown := _pokemon([{"type": &"min_level", "value": 5}], {"held_item": &"everstone"})
+	assert_array([_evolves(stoned, &"stone", &"fire_stone"), _evolves(grown)]).is_equal([false, false])
+	_world.party.config().everstone = ""
+	assert_array([_evolves(stoned, &"stone", &"fire_stone"), _evolves(grown)]).is_equal([true, true])
+	grown.steps_left = 100
+	assert_bool(_evolves(grown)).is_false()
+
+
+func test_a_form_without_evolutions_follows_form_zero_s_as_the_config_says() -> void:
+	var pokemon := _pokemon([{"type": &"min_level", "value": 5}])
+	var second := WgSpeciesForm.new()
+	second.form = 1
+	second.base_stats.assign(pokemon.form_data().base_stats)
+	second.abilities.assign([&"static"])
+	pokemon.species_data().forms.append(second)
+	assert_bool(pokemon.set_form(1)).is_true()
+	var config := _world.party.config()
+	assert_bool(_evolves(pokemon)).is_true()
+	config.evolutions_of = "own"
+	assert_bool(_evolves(pokemon)).is_false()
+	# Its own, unless always form 0's.
+	second.evolutions.append({"species": &"remoraid", "form": 0, "conditions": [{"type": &"min_level", "value": 50}]})
+	config.evolutions_of = "own_or_zero"
+	assert_bool(_evolves(pokemon)).is_false()
+	config.evolutions_of = "zero"
+	assert_bool(_evolves(pokemon)).is_true()
+
+
+func test_a_check_asks_the_config_s_script_then_the_hook_and_an_unknown_condition_is_false() -> void:
+	var lee := _pokemon([{"type": &"check", "value": "elv_kicklee"}])
+	var own := _pokemon([{"type": &"check", "value": "mine"}])
+	var odd := _pokemon([{"type": &"swims", "value": 3}])
+	assert_array([_evolves(lee), _evolves(own), _evolves(odd)]).is_equal([false, false, false])
+	# Unanswered: logged once each.
+	_evolves(odd)
+	assert_array(_world.logged).is_equal(['WARN an evolution\'s condition {"type":"check","value":"elv_kicklee"} is not known: false',
+		'WARN an evolution\'s condition {"type":"check","value":"mine"} is not known: false', 'WARN an evolution\'s condition {"type":"swims","value":3} is not known: false'])
+	_world.party.config().evolution_checks = STUDIO_CHECKS
+	lee.ivs[&"attack"] = 31
+	lee.ivs[&"defense"] = 0
+	assert_bool(_evolves(lee)).is_true()
+	var asked := []
+	_world.hooks.add(&"evolution_check", &"test", func(read: Variant, pokemon: WgPokemon, condition: Dictionary) -> Variant:
+		asked.append([pokemon, condition["type"]])
+		return condition["value"] == "mine" if condition["type"] == &"check" else read)
+	assert_array([_evolves(own), _evolves(odd)]).is_equal([true, false])
+	assert_array(asked).is_equal([[own, &"check"], [odd, &"swims"]])
+	_world.logged.clear()
+	# Never outside battle, and known: nothing logged.
+	assert_array([_evolves(_pokemon([{"type": &"mega", "value": "charizardite_x"}]))]).is_equal([false])
+	assert_array(_world.logged).is_empty()
+
+
+func test_studio_s_conditions_are_named_as_the_engine_s() -> void:
+	var rows := {
+		["minLevel", 16.0]: {"type": &"min_level", "value": 16}, ["minLoyalty", 220.0]: {"type": &"min_friendship", "value": 220},
+		["skill3", "rollout"]: {"type": &"knows", "value": "rollout"}, ["itemHold", "metal_coat"]: {"type": &"held_item", "value": "metal_coat"},
+		["gender", 2.0]: {"type": &"gender", "value": "female"}, ["dayNight", 0.0]: {"type": &"moment", "value": "night"},
+		["dayNight", 1.0]: {"type": &"moment", "value": "dusk"}, ["dayNight", 2.0]: {"type": &"moment", "value": "dawn"},
+		["dayNight", 3.0]: {"type": &"moment", "value": ["dawn", "day"]}, ["switch", 7.0]: {"type": &"flag", "value": "switch_7"},
+		["maps", [-1.0]]: {"type": &"maps", "value": [-1]}, ["func", "elv_nymphali"]: {"type": &"check", "value": "elv_nymphali"},
+		["gemme", "venusaurite"]: {"type": &"mega", "value": "venusaurite"}, ["tradeWith", "shelmet"]: {"type": &"trade_with", "value": "shelmet"},
+		["env", 3.0]: {"type": &"env", "value": 3.0},
+	}
+	for row: Array in rows:
+		assert_dict(StudioSpecies.evolution_condition(row[0], row[1])).override_failure_message(str(row)).is_equal(rows[row])
+	assert_str(StudioData.party_config({})["evolution_checks"]).is_equal(STUDIO_CHECKS)
+	assert_array([StudioData.party_config({}).has("evolutions_of"), StudioData.party_config({"isUseForm0WhenNoEvolutionData": false})["evolutions_of"],
+		StudioData.party_config({"isAlwaysUseForm0ForEvolution": true})["evolutions_of"]]).is_equal([false, "own", "zero"])
+
+
+func test_studio_s_checks_as_the_reference_s() -> void:
+	var checks: Object = load(STUDIO_CHECKS).new()
+	var pokemon := _pokemon([])
+	pokemon.ivs[&"attack"] = 31
+	pokemon.ivs[&"defense"] = 31
+	assert_array([checks.elv_kicklee(pokemon, null), checks.elv_tygnon(pokemon, null), checks.elv_kapoera(pokemon, null)]).is_equal([false, false, true])
+	pokemon.ivs[&"defense"] = 0
+	assert_array([checks.elv_kicklee(pokemon, null), checks.elv_tygnon(pokemon, null), checks.elv_kapoera(pokemon, null)]).is_equal([true, false, false])
+	pokemon.code = 0x12340004
+	assert_array([checks.elv_armulys(pokemon, null), checks.elv_blindalys(pokemon, null)]).is_equal([true, false])
+	pokemon.code = 0x00010005
+	assert_array([checks.elv_armulys(pokemon, null), checks.elv_blindalys(pokemon, null)]).is_equal([false, true])
+	pokemon.code = 98
+	assert_array([checks.elv_99percent(pokemon, null), checks.elv_1percent(pokemon, null)]).is_equal([true, false])
+	pokemon.code = 0x10063
+	assert_array([checks.elv_99percent(pokemon, null), checks.elv_1percent(pokemon, null)]).is_equal([false, true])
+	var party := _world.party
+	assert_array([checks.elv_demanta(pokemon, party), checks.elv_pandarbare(pokemon, party), checks.elv_nymphali(pokemon, party)]).is_equal([false, false, false])
+	party.add(_world.pokemon.make(&"remoraid", 5))
+	# An egg is no Dark Pokémon yet.
+	var egg := _world.pokemon.make(&"dark_one", 5)
+	egg.steps_left = 10
+	party.add(egg)
+	assert_bool(checks.elv_pandarbare(pokemon, party)).is_false()
+	party.add(_world.pokemon.make(&"dark_one", 5))
+	pokemon.learn(&"charm")
+	assert_array([checks.elv_demanta(pokemon, party), checks.elv_pandarbare(pokemon, party), checks.elv_nymphali(pokemon, party)]).is_equal([true, true, true])
+	assert_bool(checks.elv_sepiatroce(pokemon, party)).is_false()
+	Input.action_press(&"ui_down")
+	assert_bool(checks.elv_sepiatroce(pokemon, party)).is_true()
+	assert_array([checks.elv_toxtricity_amped(pokemon, party), checks.elv_toxtricity_low_key(pokemon, party)]).is_equal([true, false])
+	pokemon.nature = 1
+	assert_array([checks.elv_toxtricity_amped(pokemon, party), checks.elv_toxtricity_low_key(pokemon, party)]).is_equal([false, true])

@@ -16,6 +16,17 @@ extends WgConfig
 ## Moves a Pokémon may not forget for another (feature 29): a game's HMs,
 ## as older games kept them. None by default, as the reference's.
 @export var kept_moves: Array[String] = []
+## The held item that stops every evolution, whatever its reason, as the
+## reference's (feature 29): the Everstone. Empty: none.
+@export var everstone := "everstone"
+## Whose evolutions a form follows (feature 29): `own`, its own;
+## `own_or_zero`, its own, else form 0's when it has none (the
+## reference's); `zero`, form 0's always.
+@export var evolutions_of := "own_or_zero"
+## A script whose methods answer the evolutions' `check` conditions by
+## name, each called with the Pokémon and the party, true if it holds
+## (feature 29). Empty: only the `evolution_check` hook answers them.
+@export var evolution_checks := ""
 
 
 func _validate() -> PackedStringArray:
@@ -23,4 +34,7 @@ func _validate() -> PackedStringArray:
 	if size < 1:
 		problems.append("size %d is below 1; using 6" % size)
 		size = 6
+	if evolutions_of not in ["own", "own_or_zero", "zero"]:
+		problems.append("evolutions_of: '%s' is not own, own_or_zero or zero; using own_or_zero" % evolutions_of)
+		evolutions_of = "own_or_zero"
 	return problems

@@ -8,6 +8,8 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
 const _Pokedex := preload("res://addons/wildgrass/pokedex/pokedex.gd")
+const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
+const _EvolutionConditions := preload("res://addons/wildgrass/party/evolution_conditions.gd")
 
 ## A Pokémon came, left, or moved.
 signal changed
@@ -21,6 +23,9 @@ var _pokedex: _Pokedex
 var _pokemon: Array[WgPokemon] = []
 var _team: Array[WgPokemon] = []
 
+## Whether a Pokémon evolves (feature 29): its conditions read the
+## daytime, the weather, the maps and the story given to it.
+var evolutions: _EvolutionConditions
 ## Opens the screens to choose (`choose`): the engine's screen registry.
 var screens: Object
 ## Gets the index chosen (`choose`): the story.
@@ -42,11 +47,12 @@ var did_not_text := "wg.teach.did_not"
 var screen_services := {}
 
 
-func _init(logger: _Log, config_registry: _ConfigRegistry, maker: _PokemonMaker, pokedex: _Pokedex) -> void:
+func _init(logger: _Log, config_registry: _ConfigRegistry, maker: _PokemonMaker, pokedex: _Pokedex, hooks: _Hooks = null) -> void:
 	log = logger
 	_config = config_registry
 	_maker = maker
 	_pokedex = pokedex
+	evolutions = _EvolutionConditions.new(logger, hooks)
 
 
 func config() -> WgPartyConfig:
@@ -131,6 +137,15 @@ func grow(pokemon: WgPokemon, levels := 1) -> int:
 			if not pokemon.knows(move):
 				await teach(pokemon, move)
 	return gained
+
+
+## What `pokemon` evolves into (feature 29) for `reason`: `level` (growing
+## a level), `stone` (`given`, the stone used), `trade`, `trade_with`
+## (`given`, the species traded with). The first evolution of its form
+## whose conditions all hold: `{species, form, conditions}`; `{}` if none,
+## or holding the config's `everstone`, whatever the reason.
+func evolution_of(pokemon: WgPokemon, reason: StringName = &"level", given: StringName = &"") -> Dictionary:
+	return evolutions.evolution_of(pokemon, reason, given, config(), self)
 
 
 ## Teaches `move` to `pokemon` (feature 29), as the reference asks it:

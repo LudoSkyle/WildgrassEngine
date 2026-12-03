@@ -195,7 +195,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	bag = Bag.new(logger, hooks, items, quests)
 	trainer = Trainer.new(logger, texts)
 	pokemon = PokemonMaker.new(logger, config, species, natures, moves, bag, trainer, zones)
-	party = Party.new(logger, config, pokemon, pokedex)
+	party = Party.new(logger, config, pokemon, pokedex, hooks)
 	hooks.add(&"story_term", &"wildgrass_party", party.read_term)
 	party.screens = screens
 	party.story = story
@@ -247,6 +247,10 @@ func _init(parent: Node, map_config := {}) -> void:
 	weather.daytime = daytime
 	weather.follow(maps)
 	events.weather = weather
+	party.evolutions.daytime = daytime
+	party.evolutions.weather = weather
+	party.evolutions.maps = maps
+	party.evolutions.story = story
 	audio.follow(maps)
 	story.add_tags(dialogue)
 	bag.add_tags(dialogue, screens)

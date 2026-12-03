@@ -36,6 +36,20 @@ const HOW: Dictionary[String, StringName] = {
 	"LevelLearnableMove": &"level", "TechLearnableMove": &"tm", "TutorLearnableMove": &"tutor",
 	"BreedLearnableMove": &"egg", "EvolutionLearnableMove": &"evolution",
 }
+## Studio's conditions of an evolution as the engine's (feature 29); `id`
+## and `form`, always true in the reference, left out; another kept as it
+## is, for the `evolution_check` hook.
+const EVOLUTION_TYPES: Dictionary[String, String] = {
+	"minLevel": "min_level", "maxLevel": "max_level", "minLoyalty": "min_friendship", "maxLoyalty": "max_friendship",
+	"itemHold": "held_item", "skill1": "knows", "skill2": "knows", "skill3": "knows", "skill4": "knows",
+	"gender": "gender", "weather": "weather", "dayNight": "moment", "maps": "maps", "switch": "flag",
+	"nature": "nature", "stone": "stone", "trade": "trade", "tradeWith": "trade_with", "func": "check", "gemme": "mega",
+}
+## Studio's genders and moments of the day (its tone variable), as the
+## engine's; its day the morning too, as the main games' (the reference's
+## leaves Espeon unevolved in the morning).
+const EVOLUTION_GENDERS: Array[String] = ["", "male", "female"]
+const EVOLUTION_MOMENTS: Array = ["night", "dusk", "dawn", ["dawn", "day"]]
 ## Each picture kind: Studio's resource key, its folder inside the graphics
 ## folder, and its shiny folder.
 const PICTURES: Dictionary[StringName, Array] = {
@@ -292,8 +306,8 @@ func _form(data: Dictionary) -> WgSpeciesForm:
 		if evolution is Dictionary:
 			var conditions := []
 			for condition: Variant in _list(evolution, "conditions"):
-				if condition is Dictionary:
-					conditions.append({"type": StringName(str(condition.get("type", ""))), "value": condition.get("value")})
+				if condition is Dictionary and not str(condition.get("type", "")) in ["id", "form"]:
+					conditions.append(evolution_condition(str(condition.get("type", "")), condition.get("value")))
 			form.evolutions.append({"species": StringName(str(evolution.get("dbSymbol", ""))), "form": int(evolution.get("form", 0)), "conditions": conditions})
 	for move: Variant in _list(data, "moveSet"):
 		if move is Dictionary and HOW.has(str(move.get("klass", ""))):
@@ -350,3 +364,21 @@ func _ids(folder: String) -> Array[StringName]:
 static func _list(data: Dictionary, key: String) -> Array:
 	var value: Variant = data.get(key, [])
 	return value if value is Array else []
+
+
+## Studio's condition of an evolution as the engine's (feature 29): its
+## type renamed, its gender and moment named, its switch a story flag.
+static func evolution_condition(type: String, value: Variant) -> Dictionary:
+	var named: String = EVOLUTION_TYPES.get(type, type)
+	match type:
+		"gender":
+			value = EVOLUTION_GENDERS[int(value)] if int(value) > 0 and int(value) < EVOLUTION_GENDERS.size() else ""
+		"dayNight":
+			value = EVOLUTION_MOMENTS[int(value)] if int(value) >= 0 and int(value) < EVOLUTION_MOMENTS.size() else ""
+		"switch":
+			value = "switch_%d" % int(value)
+		"nature", "minLevel", "maxLevel", "minLoyalty", "maxLoyalty":
+			value = int(value)
+		"maps":
+			value = (value as Array).map(func(number: Variant) -> int: return int(number)) if value is Array else []
+	return {"type": StringName(named), "value": value}
