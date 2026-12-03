@@ -95,7 +95,8 @@ static func held_selector(look_config: WgStudioLookConfig, language: String) -> 
 		var plain := _Frame.find_picture(look_config, "summary/move_selector", language)
 		var made: Texture2D = null
 		if plain != null:
-			var image := plain.get_image()
+			# A copy: the plain selector stays as it is.
+			var image := plain.get_image().duplicate() as Image
 			image.convert(Image.FORMAT_RGBA8)
 			for y in image.get_height():
 				for x in image.get_width():

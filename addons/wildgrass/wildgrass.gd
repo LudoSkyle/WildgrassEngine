@@ -280,6 +280,7 @@ func _init() -> void:
 	screens.register(&"party", "res://addons/wildgrass/party/party_screen.tscn")
 	screens.register(&"summary", "res://addons/wildgrass/party/summary_screen.tscn")
 	screens.register(&"level_up", "res://addons/wildgrass/party/level_up_screen.tscn")
+	screens.register(&"move_teaching", "res://addons/wildgrass/party/move_teaching_screen.tscn")
 	screens.register(&"transition_none", "res://addons/wildgrass/maps/transitions/none.tscn")
 	screens.register(&"transition_fade", "res://addons/wildgrass/maps/transitions/fade.tscn")
 	screens.register(&"transition_dissolve", "res://addons/wildgrass/maps/transitions/dissolve.tscn")

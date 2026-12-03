@@ -218,6 +218,14 @@ const LABELS: Dictionary[String, String] = {
 	"wg.level_up.special_attack": "100022:124",
 	"wg.level_up.special_defense": "100022:125",
 	"wg.level_up.speed": "100022:126",
+	"wg.teach.learned": "100022:106",
+	"wg.teach.wants": "100022:99",
+	"wg.teach.which": "100022:100",
+	"wg.teach.forget": "100011:313",
+	"wg.teach.forgot": "100022:101",
+	"wg.teach.give_up": "100022:102",
+	"wg.teach.did_not": "100022:103",
+	"wg.teach.new": "9004:1",
 }
 ## The engine's placeholders that Studio's `[VAR …]` codes of a label's line
 ## say; every other code of the line says nothing, as Studio's text parser
@@ -239,6 +247,12 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.party.swapped_item": {"ITEM2(0000)": "item", "ITEM2(0001)": "item2"},
 	"wg.party.taken": {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"},
 	"wg.party.grew": {"PKNICK(0000)": "pokemon", "NUM3(0001)": "level"},
+	"wg.teach.learned": {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"},
+	"wg.teach.wants": {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"},
+	"wg.teach.forget": {"MOVE(0000)": "move"},
+	"wg.teach.forgot": {"PKNICK(0000)": "pokemon", "MOVE(0001)": "old", "MOVE(0002)": "move"},
+	"wg.teach.give_up": {"MOVE(0001)": "move"},
+	"wg.teach.did_not": {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"},
 	"wg.summary.met": {"NUM2(0000)": "year", "NUM2(0001)": "month", "NUM2(0002)": "day", "NUM3(0003)": "level", "0105(0004)": "zone"},
 }
 ## The labels whose line names a word between two color codes: that word

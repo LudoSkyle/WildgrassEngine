@@ -361,7 +361,9 @@ func _next() -> void:
 
 func _open_box(screen_name: StringName) -> bool:
 	if is_open():
-		if box.screen_name == screen_name:
+		# A screen opened over the box meanwhile: the box comes back on top,
+		# where a message is read.
+		if box.screen_name == screen_name and _screens.top() == box:
 			return true
 		var old := box
 		box = null

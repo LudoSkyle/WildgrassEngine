@@ -225,6 +225,14 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.level_up.special_attack` | SP. ATK | `100022:124` |
 | `wg.level_up.special_defense` | SP. DEF | `100022:125` |
 | `wg.level_up.speed` | SPEED | `100022:126` |
+| `wg.teach.learned` | {pokemon} learned {move}! | `100022:106` |
+| `wg.teach.wants` | {pokemon} wants to learn the move {move}. However, {pokemon} already knows four moves. Should a move be deleted and replaced with {move}? | `100022:99` |
+| `wg.teach.which` | Which move should be forgotten? | `100022:100` |
+| `wg.teach.forget` | You're good with having it forget {move}? | `100011:313` |
+| `wg.teach.forgot` | 1, 2, and... ... ... Ta-da! {pokemon} forgot how to use {old}. And... {pokemon} learned {move}! | `100022:101` |
+| `wg.teach.give_up` | Give up on learning the move {move}? | `100022:102` |
+| `wg.teach.did_not` | {pokemon} did not learn {move}. | `100022:103` |
+| `wg.teach.new` | New Move! | `9004:1` |
 
 ## Berry trees
 

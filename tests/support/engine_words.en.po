@@ -851,3 +851,27 @@ msgstr "SP. DEF"
 
 msgid "wg.level_up.speed"
 msgstr "SPEED"
+
+msgid "wg.teach.learned"
+msgstr "{pokemon} learned {move}!"
+
+msgid "wg.teach.wants"
+msgstr "{pokemon} wants to learn the move {move}. However, {pokemon} already knows four moves. Should a move be deleted and replaced with {move}?"
+
+msgid "wg.teach.which"
+msgstr "Which move should be forgotten?"
+
+msgid "wg.teach.forget"
+msgstr "You're good with having it forget {move}?"
+
+msgid "wg.teach.forgot"
+msgstr "1, 2, and... ... ... Ta-da! {pokemon} forgot how to use {old}. And... {pokemon} learned {move}!"
+
+msgid "wg.teach.give_up"
+msgstr "Give up on learning the move {move}?"
+
+msgid "wg.teach.did_not"
+msgstr "{pokemon} did not learn {move}."
+
+msgid "wg.teach.new"
+msgstr "New Move!"

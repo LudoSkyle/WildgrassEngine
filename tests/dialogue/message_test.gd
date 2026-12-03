@@ -561,3 +561,21 @@ func test_a_message_sets_its_speaker_colour_and_alignment_in_its_own_words() -> 
 	_press("ui_accept")
 	assert_int(text.horizontal_alignment).is_equal(HORIZONTAL_ALIGNMENT_LEFT)
 	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("align sideways"))).has_size(1)
+
+
+func test_a_screen_opened_over_the_box_between_two_messages_the_next_one_is_on_top() -> void:
+	_world.screens.register(&"cover", "res://addons/wildgrass/party/level_up_screen.tscn")
+	_say("First.")
+	_box().advance(10.0)
+	_press("ui_accept")
+	# In the same frame, the box still open: a screen over it.
+	var cover := _world.screens.open(&"cover", {"pokemon": WgPokemon.new()})
+	var second := _say("Second.")
+	assert_object(_world.screens.top()).is_same(_box())
+	_box().advance(10.0)
+	assert_str(_shown()).is_equal("Second.")
+	_press("ui_accept")
+	await await_idle_frame()
+	assert_bool(second[0]).is_true()
+	if is_instance_valid(cover) and not cover.is_closed():
+		cover.close()
