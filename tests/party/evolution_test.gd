@@ -231,3 +231,119 @@ func test_studio_s_checks_as_the_reference_s() -> void:
 	assert_array([checks.elv_toxtricity_amped(pokemon, party), checks.elv_toxtricity_low_key(pokemon, party)]).is_equal([true, false])
 	pokemon.nature = 1
 	assert_array([checks.elv_toxtricity_amped(pokemon, party), checks.elv_toxtricity_low_key(pokemon, party)]).is_equal([false, true])
+
+
+## Nincada, Ninjask, Shedinja: their abilities, Ninjask's moves at 20 and
+## by evolving.
+func _bugs() -> void:
+	for row: Array in [[&"nincada", [&"compound_eyes", &"run_away"]], [&"ninjask", [&"speed_boost", &"infiltrator"]], [&"shedinja", [&"wonder_guard", &"wonder_guard"]]]:
+		var species := _species(row[0], [])
+		species.forms[0].abilities.assign(row[1])
+		species.forms[0].base_stats[&"hp"] = {&"nincada": 31, &"ninjask": 61, &"shedinja": 1}[row[0]]
+	var ninjask := _world.species.find(&"ninjask").forms[0]
+	ninjask.moves.assign([{"move": &"screech", "how": &"level", "level": 20}, {"move": &"tackle", "how": &"level", "level": 20},
+		{"move": &"slash", "how": &"level", "level": 21}, {"move": &"fury_cutter", "how": &"evolution", "level": 0}])
+	var ball := WgItem.new()
+	ball.id = &"poke_ball"
+	ball.name = "Poké Ball"
+	_world.items.register(ball)
+	for move_id: StringName in [&"screech", &"slash", &"fury_cutter"]:
+		var move := WgMove.new()
+		move.id = move_id
+		move.name = String(move_id).capitalize()
+		move.pp = 15
+		_world.moves.register(move)
+
+
+func _press(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	_world.screens.handle_input(event)
+
+
+## Runs `evolve`, reading every message as it comes; `[evolved, said]`.
+func _evolve(pokemon: WgPokemon, evolution: Dictionary, forced := false) -> Array:
+	var run := [null]
+	var said: Array[String] = []
+	var evolving := func() -> void: run[0] = await _world.party.evolve(pokemon, evolution, forced)
+	evolving.call()
+	for _frame in 600:
+		if run[0] != null:
+			break
+		await await_idle_frame()
+		var box := _world.dialogue.box
+		if box != null and _world.dialogue.is_open() and box.state != WgMessageBox.State.IDLE:
+			box.set_process(false)
+			box.advance(10.0)
+			if box.state in [WgMessageBox.State.WRITTEN, WgMessageBox.State.PAGE_WRITTEN]:
+				said.append(box.shown_text())
+				_press("ui_accept")
+	return [run[0], said]
+
+
+func test_evolving_changes_its_species_and_ability_by_index_keeps_the_hp_lost_and_teaches() -> void:
+	_bugs()
+	var nincada := _world.pokemon.make(&"nincada", 20, {"nature": &"hardy", "moves": [&"tackle"]})
+	nincada.ability_index = 1
+	_world.party.add(nincada)
+	nincada.set_hp(nincada.max_hp() - 5)
+	assert_array(await _evolve(nincada, {"species": &"ninjask", "form": 3, "conditions": [{"type": &"min_level", "value": 20}]})).is_equal(
+		[true, ["Ninjask learned Screech!", "Ninjask learned Fury Cutter!"]])
+	assert_array([nincada.species, nincada.form, nincada.ability, nincada.hp]).is_equal([&"ninjask", 0, &"infiltrator", nincada.max_hp() - 5])
+	assert_array(nincada.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"tackle", &"screech", &"fury_cutter"])
+	assert_bool(_world.pokedex.is_caught(&"ninjask", 0)).is_true()
+	# Nothing left behind: no Poké Ball.
+	assert_int(_world.party.size()).is_equal(1)
+	# A fainted one stays so; an unknown species leaves it as it is.
+	var other := _world.pokemon.make(&"nincada", 20, {"nature": &"hardy", "moves": [&"tackle", &"screech", &"fury_cutter"]})
+	other.set_hp(0)
+	_world.party.add(other)
+	assert_array(await _evolve(other, {"species": &"ninjask", "form": 0, "conditions": []})).is_equal([true, []])
+	assert_array([other.species, other.hp]).is_equal([&"ninjask", 0])
+	assert_array(await _evolve(other, {"species": &"missingno", "form": 0, "conditions": []})).is_equal([false, []])
+	assert_str(other.species).is_equal("ninjask")
+
+
+func test_only_the_held_item_that_made_it_evolve_is_given_up() -> void:
+	var traded := _pokemon([{"type": &"trade", "value": true}, {"type": &"held_item", "value": "metal_coat"}], {"held_item": &"metal_coat"})
+	var grown := _pokemon([{"type": &"min_level", "value": 5}], {"held_item": &"metal_coat"})
+	grown.form_data().evolutions.push_front({"species": &"remoraid", "form": 0, "conditions": [{"type": &"trade", "value": true}, {"type": &"held_item", "value": "metal_coat"}]})
+	var by_level := _world.party.evolution_of(grown)
+	assert_str(by_level["species"]).is_equal("to")
+	await _evolve(grown, by_level)
+	await _evolve(traded, _world.party.evolution_of(traded, &"trade"))
+	assert_array([grown.held_item, traded.held_item, traded.species]).is_equal([&"metal_coat", &"", &"to"])
+	# Another item held than the one named: kept.
+	var odd := _pokemon([], {"held_item": &"potion"})
+	await _evolve(odd, {"species": &"to", "form": 0, "conditions": [{"type": &"held_item", "value": "metal_coat"}]})
+	assert_array([odd.species, odd.held_item]).is_equal([&"to", &"potion"])
+
+
+func test_ninjask_leaves_a_shedinja_behind_with_a_place_and_a_poke_ball() -> void:
+	_bugs()
+	var nincada := _world.pokemon.make(&"nincada", 20, {"nature": &"modest", "moves": [&"tackle", &"screech", &"fury_cutter"], "held_item": &"potion"})
+	nincada.nickname = "Buzz"
+	nincada.ability_index = 0
+	nincada.ball = &"great_ball"
+	_world.party.add(nincada)
+	nincada.set_hp(nincada.max_hp() - 10)
+	_world.bag.add(&"poke_ball", 2)
+	await _evolve(nincada, {"species": &"ninjask", "form": 0, "conditions": []})
+	var shed := _world.party.at(1)
+	assert_object(shed).is_not_null()
+	assert_array([shed.species, shed.nickname, shed.held_item, shed.ball, shed.level, shed.nature, shed.code, shed.ivs, shed.ability, shed.hp]).is_equal(
+		[&"shedinja", "", &"", &"poke_ball", 20, nincada.nature, nincada.code, nincada.ivs, &"wonder_guard", shed.max_hp()])
+	assert_array(shed.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"tackle", &"screech", &"fury_cutter"])
+	assert_array([_world.bag.count(&"poke_ball"), _world.pokedex.is_caught(&"shedinja", 0), shed.maker != null]).is_equal([1, true, true])
+	# None without a Poké Ball, none with no place.
+	_world.bag.remove(&"poke_ball", 1)
+	var second := _world.pokemon.make(&"nincada", 20, {"nature": &"hardy", "moves": [&"tackle", &"screech", &"fury_cutter"]})
+	_world.party.add(second)
+	await _evolve(second, {"species": &"ninjask", "form": 0, "conditions": []})
+	assert_int(_world.party.size()).is_equal(3)
+	_world.bag.add(&"poke_ball", 1)
+	for _at in 3:
+		_world.party.add(_world.pokemon.make(&"nincada", 5))
+	await _evolve(second, {"species": &"ninjask", "form": 0, "conditions": []})
+	assert_array([_world.party.size(), _world.bag.count(&"poke_ball")]).is_equal([6, 1])

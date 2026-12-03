@@ -148,6 +148,54 @@ func evolution_of(pokemon: WgPokemon, reason: StringName = &"level", given: Stri
 	return evolutions.evolution_of(pokemon, reason, given, config(), self)
 
 
+## Makes `pokemon` evolve as `evolution` says (feature 29: what
+## `evolution_of()` gives), a coroutine; `forced`, it may not be cancelled
+## (a stone). Its species and form, its ability by its index, the HP it had
+## lost; the held item that made it evolve given up; seen and caught in the
+## Pokédex (no catch counted); the moves of its level and its evolution
+## moves taught; what it leaves behind (`left_behind`). True if it evolved.
+func evolve(pokemon: WgPokemon, evolution: Dictionary, _forced := false) -> bool:
+	var into := StringName(str(evolution.get("species", "")))
+	if pokemon == null or into.is_empty() or not pokemon.evolve_into(into, int(evolution.get("form", 0))):
+		return false
+	for condition: Dictionary in evolution.get("conditions", []):
+		if StringName(str(condition.get("type", ""))) == &"held_item" and pokemon.held_item == StringName(str(condition.get("value", ""))):
+			pokemon.held_item = &""
+	_pokedex.catch(pokemon.species, pokemon.form)
+	changed.emit()
+	var form := pokemon.form_data()
+	var taught: Array[StringName] = form.moves_at(pokemon.level) + form.evolution_moves() if form != null else ([] as Array[StringName])
+	for move in taught:
+		await teach(pokemon, move)
+	_leave_behind(pokemon)
+	return true
+
+
+## What `pokemon`, just evolved, leaves behind (`left_behind`): a copy of
+## it in the item used up, when the party has a place and the bag the item.
+func _leave_behind(pokemon: WgPokemon) -> void:
+	var left: Variant = config().left_behind.get(String(pokemon.species))
+	var bag: Object = screen_services.get("bag")
+	if not left is Dictionary or is_full() or bag == null:
+		return
+	var item := StringName(str(left.get("item", "")))
+	if item.is_empty() or not bool(bag.call(&"has", item)):
+		return
+	var copy := WgPokemon.from_data(pokemon.to_data())
+	copy.nickname = ""
+	copy.held_item = &""
+	copy.status = &""
+	copy.status_count = 0
+	copy.ribbons.clear()
+	copy.ball = item
+	_maker.bind(copy)
+	if not copy.evolve_into(StringName(str(left.get("species", ""))), 0):
+		return
+	copy.heal()
+	bag.call(&"remove", item, 1)
+	add(copy)
+
+
 ## Teaches `move` to `pokemon` (feature 29), as the reference asks it:
 ## learnt at once with fewer than four moves; else whether to replace one,
 ## the `move_teaching` screen to choose it, whether to forget it, or to

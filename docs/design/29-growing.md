@@ -151,12 +151,17 @@ Pokémon Mirage has none of this yet: nothing of it changes.
   Inkay by down held, Eevee by a Fairy move), Toxtricity's natures, 99 and
   1 in 100; those counting battles or steps, Gimmighoul's coins and the
   full moon are not yet (false, logged).
-- `Wildgrass.party.evolve(pokemon, species, form, forced := false) -> bool`,
-  a coroutine: the `evolution` screen, then, if not cancelled: species,
-  form, ability (by its index), the held item that made it evolve given
-  up, the Pokédex (seen and caught), the moves of its level and its
-  evolution moves taught (step 2), HP lost kept. Shedinja: with
-  Ninjask's evolution, a free place and a Poké Ball, as the reference's.
+- `Wildgrass.party.evolve(pokemon, evolution, forced := false) -> bool`, a
+  coroutine, `evolution` what `evolution_of()` gave: the `evolution`
+  screen, then, if not cancelled (`WgPokemon.evolve_into()`): species, form
+  (form 0 if the species has not that one), ability by its index, the HP
+  it had lost still lost (fainted, it stays so); the held item that made
+  it evolve given up (a `held_item` condition naming the item it holds);
+  seen and caught in the Pokédex; the moves of its level and its
+  evolution moves taught (step 2). The `party` config's `left_behind`:
+  Ninjask leaves a Shedinja behind, with a place in the party and a Poké
+  Ball in the bag (used up), a copy of it but its name, held item, status
+  and ribbons, healed, in that ball; no message, as the main games'.
 - **The `evolution` screen** (replaceable): over a battle background, the
   Pokémon's front picture; "What? {pokemon} is evolving!" (31:0) written
   and left; it turns white (1 s), the old and the new alternate (2.5 s),

@@ -27,6 +27,11 @@ extends WgConfig
 ## name, each called with the Pokémon and the party, true if it holds
 ## (feature 29). Empty: only the `evolution_check` hook answers them.
 @export var evolution_checks := ""
+## An evolution into a key leaves another Pokémon behind (feature 29), its
+## `species`, if the party has a place and the bag an `item`, used up: a
+## copy of it but its name, held item, status and ribbons, in that item.
+## Nincada's Shedinja, as the main games' and the reference's.
+@export var left_behind: Dictionary = {"ninjask": {"species": "shedinja", "item": "poke_ball"}}
 
 
 func _validate() -> PackedStringArray:
