@@ -146,7 +146,8 @@ if bag and not bag.is_closed():
   (after the `engine_ready` hooks), the scene of every screen known
   (registered, set, or in the settings) is asked of Godot's threads and
   kept for the game (`prepare_all()`); a scene read, its screen's static
-  `_prepare(services)` runs, one screen a frame, while the title shows: it
+  `_prepare(services)` runs (the place's banner's too, though no screen),
+  one screen a frame, while the title shows: it
   builds what each opening would (Studio's look: its fonts, frames and
   themes). A screen opened before its scene is read waits for it then.
   The game ending takes back what is still read (`stop()`). The reference

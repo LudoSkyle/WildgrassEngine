@@ -126,7 +126,9 @@ It is replaceable as a screen is (`screens.set_scene()`, the setting
 never on their stack, and under every screen: it takes no key, stops no
 one, and lets encounters happen. The engine's is a panel in Godot's theme; a game's draws its styles
 (`_show_style(style)`: Mirage's wood, metal, stone, cave, forest, beach,
-water, sea, light text on the dark ones). Signal `banner_shown(name,
+water, sea, light text on the dark ones; Studio's map panel, feature 30).
+Prepared as the game starts, as a screen (`static func _prepare`); given
+the config registry (`config`) by the zones. Signal `banner_shown(name,
 style)` of the zones.
 
 ## A Studio project

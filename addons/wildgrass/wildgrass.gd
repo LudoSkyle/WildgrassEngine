@@ -148,6 +148,7 @@ func _init() -> void:
 	maps = _service(&"maps", _Maps, [paths, log, config, hooks, screens, map_host])
 	daytime.follow(maps)
 	zones = _service(&"zones", _Zones, [paths, log, maps, screens, texts, screen_layer])
+	zones.config = config
 	weather = _service(&"weather", _Weather, [paths, log])
 	screen = _service(&"screen", _Screen, [log, config])
 	add_child(_ScreenView.new(screen))

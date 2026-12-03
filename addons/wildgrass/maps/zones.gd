@@ -20,6 +20,9 @@ var log: _Log
 ## `location_banner`, put on the screens' layer but never on their stack, so
 ## it takes no key and stops no one.
 var banner: WgLocationBanner
+## The config registry the banner is given (`WgLocationBanner.config`): a
+## look's banner reads its look there.
+var config: Object
 
 var _catalog: _Catalog
 var _maps: _Maps
@@ -97,6 +100,7 @@ func _make_banner() -> WgLocationBanner:
 		if node != null:
 			node.free()
 		return null
+	node.config = config
 	# Under every screen: a transition or a message covers it.
 	_layer.add_child(node)
 	_layer.move_child(node, 0)

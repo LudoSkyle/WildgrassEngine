@@ -17,12 +17,20 @@ extends Control
 
 enum Phase { HIDDEN, SLIDING_IN, STAYING, SLIDING_OUT }
 
+## The game's config registry, given by the zones as they make it.
+var config: Object
 ## The name shown, and its style.
 var zone_name := ""
 var style: StringName = &""
 var phase := Phase.HIDDEN
 
 var _elapsed := 0.0
+
+
+## Called once as the game starts, its scene read, as a screen's: builds
+## ahead what its first showing would (a look's pictures and font).
+static func _prepare(_services: Object) -> void:
+	pass
 
 
 func _ready() -> void:
