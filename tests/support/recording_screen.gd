@@ -6,6 +6,9 @@ var close_calls := 0
 var inputs: Array[InputEvent] = []
 ## True: every key taken without the engine's sound.
 var quiet := false
+## False: no key taken; `through`, those let through to the one beneath.
+var takes := true
+var through := false
 
 
 func _on_open(args: Dictionary) -> void:
@@ -20,4 +23,8 @@ func _on_input(event: InputEvent) -> bool:
 	inputs.append(event)
 	if quiet:
 		take_quietly()
-	return true
+	return takes
+
+
+func _lets_input_through() -> bool:
+	return through

@@ -1,6 +1,6 @@
 # Feature 29 — Growing: levels, moves learnt, evolution
 
-Status: steps 1 to 3 implemented.
+Status: steps 1 to 4 implemented.
 
 A Pokémon of the party gains a level, sees its stats grow, learns the moves
 of that level, and may evolve; a TM teaches a move, an evolution stone
@@ -117,35 +117,76 @@ Pokémon Mirage has none of this yet: nothing of it changes.
 
 ## 4. Evolution
 
-- `Wildgrass.party.evolution_of(pokemon, reason := &"level", item := &"")`:
-  `{species, form}` of the first evolution of its form (or form 0's, when
-  its own has none: Studio's `isUseForm0WhenNoEvolutionData`) whose
-  conditions all hold; `{}` if none. Reasons `level`, `stone`, `trade`,
-  `trade_with`: an evolution needing a stone (a trade…) is for that reason
-  only. Holding an Everstone, none, whatever the reason, as Studio's
-  (Ludovic's choice).
-- **Conditions** (every one Studio knows): `minLevel`, `maxLevel`,
-  `minLoyalty`, `maxLoyalty`, `itemHold`, `skill1`-`skill4`, `gender`,
-  `weather`, `env` (a system tag under the player), `dayNight` (night,
-  dusk, morning, day as the engine's moments), `maps` (map numbers: never
-  `-1`), `stone`, `trade`, `tradeWith`, `switch`, `nature`, `func` (a
-  named check, through the `evolution_check` hook: the Studio layer gives
-  the sample's six), `gemme` (never). An unknown one is false, logged once.
-- `Wildgrass.party.evolve(pokemon, species, form, forced := false) -> bool`,
-  a coroutine: the `evolution` screen, then, if not cancelled: species,
-  form, ability (by its index), the held item that made it evolve given
-  up, the Pokédex (seen and caught), the moves of its level and its
-  evolution moves taught (step 2), HP lost kept. Shedinja: with
-  Ninjask's evolution, a free place and a Poké Ball, as the reference's.
-- **The `evolution` screen** (replaceable): over a battle background, the
-  Pokémon's front picture; "What? {pokemon} is evolving!" (31:0) written
-  and left; it turns white (1 s), the old and the new alternate (2.5 s),
-  the white goes (1 s): about 4.5 s, as the reference's frames; the
-  `evolving` music, the cries; then the `evolved` music, "Congratulations!
-  Your {pokemon} evolved into {species}!" (31:2). Cancel, unless forced,
-  before the white goes: "Huh? {pokemon} stopped evolving!" (31:1).
-- **Stones** (`stone`): used on a Pokémon when `evolution_of(pokemon,
-  &"stone", item)` gives one; it evolves, forced; one used up.
+- `Wildgrass.party.evolution_of(pokemon, reason := &"level", given := &"")`:
+  the first evolution of its form's list whose conditions all hold,
+  `{species, form, conditions}`; `{}` if none, or for an egg. Which list:
+  the `party` config's `evolutions_of`, `own_or_zero` (its own, else form
+  0's when it has none: Studio's `isUseForm0WhenNoEvolutionData`, the
+  default), `own`, `zero` (Studio's `isAlwaysUseForm0ForEvolution`).
+  Reasons `level`, `stone` (`given` the stone), `trade`, `trade_with`
+  (`given` the species traded with): an evolution needing a stone (a
+  trade…) is for that reason only. Holding the config's `everstone`
+  (`everstone`), none, whatever the reason, as Studio's (Ludovic's choice).
+- **Conditions**, as the engine names them (`WgSpeciesForm.evolutions`,
+  `party/evolution_conditions.gd`): `min_level`, `max_level`,
+  `min_friendship`, `max_friendship`, `held_item`, `knows`, `gender`
+  (`male`, `female`), `nature` (its number), `weather` (the one shown),
+  `moment` (a moment of `Wildgrass.daytime`, or a list), `maps` (map ids,
+  or numbers of the map config), `flag` (a story flag), `stone`, `trade`,
+  `trade_with`, `check` (a name: a method of the script the `party`
+  config's `evolution_checks` names, called with the Pokémon and the
+  party), `mega` (never, outside battle). Another type asks the
+  `evolution_check` filter hook (`read`, the Pokémon, the condition: true,
+  false, or `read` passed on); unanswered, false, logged once.
+- **Studio's**, renamed as it reads its species: `minLevel`, `maxLevel`,
+  `minLoyalty`, `maxLoyalty`, `itemHold`, `skill1`-`skill4` (`knows`),
+  `gender` (1, 2), `weather`, `dayNight` (0 night, 1 dusk, 2 dawn, 3 dawn
+  and day), `maps` (numbers: `-1`, never), `switch` (`switch_N`),
+  `nature`, `stone`, `trade`, `tradeWith`, `func` (`check`), `gemme`
+  (`mega`); `id` and `form`, always true, left out; `env` (a system tag
+  under the player) kept for the hook, none answering it yet. Its party
+  config names `studio_evolution_checks.gd`: the reference's checks, the
+  sample's nine (Tyrogue's three by attack and defense, Wurmple's two by
+  its code, Mantyke by a Remoraid in the party, Pancham by a Dark one,
+  Inkay by down held, Eevee by a Fairy move), Toxtricity's natures, 99 and
+  1 in 100; those counting battles or steps, Gimmighoul's coins and the
+  full moon are not yet (false, logged).
+- `Wildgrass.party.evolve(pokemon, evolution, forced := false) -> bool`, a
+  coroutine, `evolution` what `evolution_of()` gave: the `evolution`
+  screen, then, if not cancelled (`WgPokemon.evolve_into()`): species, form
+  (form 0 if the species has not that one), ability by its index, the HP
+  it had lost still lost (fainted, it stays so); the held item that made
+  it evolve given up (a `held_item` condition naming the item it holds);
+  seen and caught in the Pokédex; the moves of its level and its
+  evolution moves taught (step 2). The `party` config's `left_behind`:
+  Ninjask leaves a Shedinja behind, with a place in the party and a Poké
+  Ball in the bag (used up), a copy of it but its name, held item, status
+  and ribbons, healed, in that ball; no message, as the main games'.
+- **The `evolution` screen** (replaceable, `WgEvolutionScreen`;
+  `{pokemon, into, into_form, forced, background}`; `run()` plays it and
+  says whether it evolved; it stays open while the moves are taught over
+  it, then the party closes it): the front pictures, the old and the new,
+  centred; "What? {pokemon} is evolving!" (31:0) written and held (a held
+  message lets keys through to the screen beneath: cancel reaches it);
+  then, in seconds, as the reference's frames: it turns white (1 s, the
+  screen brighter), the old and the new alternate, both white (2.5 s), the
+  new one's white goes (1 s); the `evolve` music and its cry, then the
+  `evolved` music, the new one's cry, "Congratulations! Your {pokemon}
+  evolved into {species}!" (31:2). Cancel, unless forced, before the white
+  goes: "Huh? {pokemon} stopped evolving!" (31:1). The music before comes
+  back as it closes. Nothing changes until it says it evolved. Studio's
+  look (`WgStudioEvolutionScreen`): the battle background the reference
+  picks out of battle, by the system tag under the player (grass
+  `back_tall_grass`, tall grass `back_taller_grass`, cave, mountain, sand,
+  pond, sea, under water, snow, ice), else `back_grass` outside and
+  `back_building` inside, from `battlebacks/` beside the interface folder
+  (copied by the import); the pictures centred on (160, 120). The sample's
+  `evolve` music is a MIDI file, which Godot does not play: none.
+- **Stones** (`stone`, `Wildgrass.item_effects.stone()`): used on a
+  Pokémon when `evolution_of(pokemon, &"stone", item)` gives one (not an
+  egg, nor one holding an Everstone); it evolves, forced; one used up once
+  it evolved. The party screen says Able / Unable as for a TM (22:143,
+  144) and stays open while the bag holds one more.
 - When it is checked: after each level grown (step 1, 5), a stone. Battles
   and trades will call it.
 
@@ -173,6 +214,11 @@ Pokémon Mirage has none of this yet: nothing of it changes.
 | `skill_learnt` checked with the species' id. | The move's. |
 | The new move's blinking left to do. | It blinks. |
 | A TM, a candy or a stone always closes the party screen back to the bag. | The party screen stays: another may be chosen. |
+| Studio's "day" (3) for an evolution leaves the morning out: Espeon, Lucario, Lycanroc unevolved in the morning. | Its day is the morning and the day, as the main games'. |
+| Inkay evolves with down held as it is checked. | The same: the main games' console held upside down. |
+| A Dark egg in the party counts for Pancham. | An egg is no Dark Pokémon yet. |
+| Out of battle, snow shows the ice background and ice the snow one. | Each its own. |
+| At the level limit, an evolution cancelled is asked again for each candy left. | Asked once: growing stops at the limit. |
 
 ## Tests
 

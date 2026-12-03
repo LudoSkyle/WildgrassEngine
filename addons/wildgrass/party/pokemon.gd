@@ -216,8 +216,35 @@ func level_up() -> Dictionary:
 	var before := grown_stats()
 	var lost := max_hp() - hp
 	set_level(level + 1)
-	hp = maxi(max_hp() - lost, 0) if hp > 0 else 0
+	_keep_lost(lost)
 	return {"before": before, "after": grown_stats()}
+
+
+## Becomes species `into`, its form `into_form` (form 0 if it has none), as
+## it evolves (feature 29): its ability by its index, the HP it had lost
+## still lost (fainted, it stays so). False, unchanged, if `into` is not
+## known or it is not bound.
+func evolve_into(into: StringName, into_form := 0) -> bool:
+	if not _bound():
+		return false
+	var lost := max_hp() - hp
+	var was := species
+	species = into
+	var found := species_data()
+	if found == null:
+		species = was
+		return false
+	form = into_form if found.find_form(into_form) != null else 0
+	var data := form_data()
+	if ability_index >= 0 and data != null and ability_index < data.abilities.size():
+		ability = data.abilities[ability_index]
+	_keep_lost(lost)
+	return true
+
+
+## Its HP, `lost` below the most; 0 still if it had fainted.
+func _keep_lost(lost: int) -> void:
+	hp = maxi(max_hp() - lost, 0) if hp > 0 else 0
 
 
 ## Its `GROWN_STATS`, max HP first.

@@ -162,7 +162,9 @@ if bag and not bag.is_closed():
   key from going again, feature 4); call `close()`; signal `closed`, emitted once. A screen freed or removed
   without `close()` still closes. One that closes in `_on_open` comes back
   closed and is not announced.
-- Screens stack. Only the top one gets `_on_input`, mouse and focus.
+- Screens stack. Only the top one gets `_on_input`, mouse and focus; a key
+  it does not take goes to the one beneath if it lets keys through
+  (`_lets_input_through()`: a message held on screen, feature 29).
 - `took_input()`: true in the frame a screen handled an input event, even if
   it closed since; the game does not act on that press too.
 - Signals `screen_opened(name, screen)`, `screen_closed(name)`,

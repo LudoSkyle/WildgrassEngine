@@ -46,6 +46,13 @@ func _repeats(_key: String) -> bool:
 	return true
 
 
+## True if a key this screen did not take goes to the screen beneath: a
+## message held on screen, written and waiting for nothing (feature 29:
+## the evolution's "is evolving!" over its screen, which cancel stops).
+func _lets_input_through() -> bool:
+	return false
+
+
 ## Takes the key `_on_input` is handling without the engine's sound for it.
 func take_quietly() -> void:
 	_quiet = true

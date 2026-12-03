@@ -884,3 +884,12 @@ msgstr "{pokemon} did not learn {move}."
 
 msgid "wg.teach.new"
 msgstr "New Move!"
+
+msgid "wg.evolution.evolving"
+msgstr "What? {pokemon} is evolving!"
+
+msgid "wg.evolution.stopped"
+msgstr "Huh? {pokemon} stopped evolving!"
+
+msgid "wg.evolution.evolved"
+msgstr "Congratulations! Your {pokemon} evolved into {species}!"

@@ -229,6 +229,9 @@ const LABELS: Dictionary[String, String] = {
 	"wg.teach.give_up": "100022:102",
 	"wg.teach.did_not": "100022:103",
 	"wg.teach.new": "9004:1",
+	"wg.evolution.evolving": "100031:0",
+	"wg.evolution.stopped": "100031:1",
+	"wg.evolution.evolved": "100031:2",
 }
 ## The engine's placeholders that Studio's `[VAR …]` codes of a label's line
 ## say; every other code of the line says nothing, as Studio's text parser
@@ -256,6 +259,9 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.teach.forgot": {"PKNICK(0000)": "pokemon", "MOVE(0001)": "old", "MOVE(0002)": "move"},
 	"wg.teach.give_up": {"MOVE(0001)": "move"},
 	"wg.teach.did_not": {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"},
+	"wg.evolution.evolving": {"PKNICK(0000)": "pokemon"},
+	"wg.evolution.stopped": {"PKNICK(0000)": "pokemon"},
+	"wg.evolution.evolved": {"PKNICK(0000)": "pokemon", "PKNAME(0001)": "species"},
 	"wg.summary.met": {"NUM2(0000)": "year", "NUM2(0001)": "month", "NUM2(0002)": "day", "NUM3(0003)": "level", "0105(0004)": "zone"},
 }
 ## The labels whose line names a word between two color codes: that word
@@ -484,9 +490,10 @@ func _look() -> Dictionary:
 	return _StudioLookSource.read(_paths.resolve(&"data", ""), _paths.resolve(&"studio", "Fonts/"), _paths.resolve(&"graphics", "windowskins/"), _paths.resolve(&"graphics", "interface/"))
 
 
-## The party screen as the reference's (`_StudioData.PARTY_CONFIG`).
+## The party screen and evolutions as the reference's
+## (`_StudioData.party_config()`).
 func _party() -> Dictionary:
-	return _StudioData.PARTY_CONFIG.duplicate(true)
+	return _StudioData.party_config(config_file("settings_config"))
 
 
 func _pokedex() -> Dictionary:

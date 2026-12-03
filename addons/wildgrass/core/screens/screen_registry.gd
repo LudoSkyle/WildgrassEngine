@@ -214,14 +214,22 @@ func is_open(screen_name: StringName) -> bool:
 	return _stack.any(func(screen: WgScreen) -> bool: return screen.screen_name == screen_name)
 
 
-## Gives `event` to the top screen. Returns true if it handled it. An event
-## the screen took quietly carries the meta `quiet`: no sound for it.
+## Gives `event` to the top screen; one that does not take it and lets keys
+## through (`_lets_input_through()`) passes it to the one beneath. Returns
+## true if one handled it. An event the screen took quietly carries the
+## meta `quiet`: no sound for it.
 func handle_input(event: InputEvent) -> bool:
-	var screen := top()
+	var screens := stack()
+	var screen: WgScreen = null
+	for at in range(screens.size() - 1, -1, -1):
+		var tried := screens[at]
+		tried._quiet = false
+		if tried._on_input(event):
+			screen = tried
+			break
+		if not tried._lets_input_through():
+			break
 	if screen == null:
-		return false
-	screen._quiet = false
-	if not screen._on_input(event):
 		return false
 	if screen._quiet:
 		event.set_meta(&"quiet", true)

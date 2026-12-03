@@ -28,6 +28,12 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/summary/arrow_down": "summary/arrow_down", "interface/exp_bar": "exp_bar", "interface/bar_exp": "bar_exp",
 	"interface/menu_pokemon_hp": "menu_pokemon_hp", "interface/types": "types", "interface/types_en": "types_en",
 	"interface/types_fr": "types_fr", "interface/types_es": "types_es", "interface/skill_categories": "skill_categories",
+	"battlebacks/back_building": "../battlebacks/back_building", "battlebacks/back_grass": "../battlebacks/back_grass",
+	"battlebacks/back_tall_grass": "../battlebacks/back_tall_grass", "battlebacks/back_taller_grass": "../battlebacks/back_taller_grass",
+	"battlebacks/back_cave": "../battlebacks/back_cave", "battlebacks/back_mount": "../battlebacks/back_mount",
+	"battlebacks/back_sand": "../battlebacks/back_sand", "battlebacks/back_pond": "../battlebacks/back_pond",
+	"battlebacks/back_sea": "../battlebacks/back_sea", "battlebacks/back_under_water": "../battlebacks/back_under_water",
+	"battlebacks/back_snow": "../battlebacks/back_snow", "battlebacks/back_ice": "../battlebacks/back_ice",
 	"interface/shiny": "shiny", "interface/icon_pokerus_affected": "icon_pokerus_affected",
 	"interface/icon_pokerus_cured": "icon_pokerus_cured",
 	"pokedex/buttons": "pokedex/buttons", "pokedex/key_short": "pokedex/key_short", "icons/return": "icons/return",
@@ -1239,7 +1245,7 @@ func write_look() -> String:
 	for source: String in INTERFACE_PICTURES:
 		var from := root.path_join("graphics").path_join(source + ".png")
 		if FileAccess.file_exists(from):
-			var target := interface_folder.path_join(INTERFACE_PICTURES[source] + ".png")
+			var target := interface_folder.path_join(INTERFACE_PICTURES[source] + ".png").simplify_path()
 			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(target.get_base_dir()))
 			_copy_if_changed(from, target)
 	var look := _StudioLookSource.read(data_folder, fonts_folder, skins_folder, interface_folder)

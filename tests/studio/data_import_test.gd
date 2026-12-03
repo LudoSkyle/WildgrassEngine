@@ -66,9 +66,12 @@ func test_the_game_reads_them_with_no_studio_file() -> void:
 
 
 func test_the_party_screen_s_config_unless_the_game_has_its_own() -> void:
+	# Its evolutions as Studio's settings say (feature 29).
+	_world.sandbox.write_json("Data/configs/settings_config.json", {"isAlwaysUseForm0ForEvolution": true})
 	assert_str(_importer.write_party_config()).is_equal(_world.sandbox.root + "config/party.json")
 	assert_that(JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/party.json"))) \
-		.is_equal({"chosen_value": "variable_43", "hold_pockets": ["items", "balls", "medicine", "berries"]})
+		.is_equal({"chosen_value": "variable_43", "hold_pockets": ["items", "balls", "medicine", "berries"],
+			"evolution_checks": "res://addons/wildgrass/studio/studio_evolution_checks.gd", "evolutions_of": "zero"})
 	_world.sandbox.write_json("config/party.json", {"size": 3})
 	assert_str(_importer.write_party_config()).is_empty()
 	assert_that(JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/party.json"))).is_equal({"size": 3.0})

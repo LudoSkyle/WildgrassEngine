@@ -27,7 +27,7 @@ func _form(form: int, extra := {}) -> Dictionary:
 		"height": 0.3, "weight": 3.5, "type1": "normal", "type2": "__undef__",
 		"baseHp": 30, "baseAtk": 56, "baseDfe": 35, "baseSpd": 72, "baseAts": 25, "baseDfs": 35,
 		"evHp": 0, "evAtk": 0, "evDfe": 0, "evSpd": 1, "evAts": 0, "evDfs": 0,
-		"evolutions": [{"dbSymbol": "raticate", "form": form, "conditions": [{"type": "minLevel", "value": 20}]}],
+		"evolutions": [{"dbSymbol": "raticate", "form": form, "conditions": [{"type": "minLevel", "value": 20}, {"type": "id", "value": 20}, {"type": "form", "value": 0}]}],
 		"experienceType": 1, "baseExperience": 51, "baseLoyalty": 70, "catchRate": 255, "femaleRate": 50,
 		"breedGroups": [5, 5], "hatchSteps": 3840, "babyDbSymbol": "rattata", "babyForm": form,
 		"itemHeld": [{"dbSymbol": "chilan_berry", "chance": 5}, {"dbSymbol": "none", "chance": 0}],
@@ -75,7 +75,7 @@ func test_studio_s_species_become_the_engine_s() -> void:
 	assert_str(form.baby).is_equal("rattata")
 	assert_that(form.held_items).is_equal([{"item": &"chilan_berry", "chance": 5.0}])
 	assert_array(form.abilities).is_equal([&"run_away", &"guts", &"hustle"])
-	assert_that(form.evolutions).is_equal([{"species": &"raticate", "form": 0, "conditions": [{"type": &"minLevel", "value": 20.0}]}])
+	assert_that(form.evolutions).is_equal([{"species": &"raticate", "form": 0, "conditions": [{"type": &"min_level", "value": 20}]}])
 	assert_array(form.moves.map(func(move: Dictionary) -> String: return "%s %s %d" % [move["move"], move["how"], move["level"]])).is_equal(["tackle level 1", "toxic tm 0", "covet tutor 0", "counter egg 0", "scary_face evolution 0"])
 	var graphics := _world.sandbox.root + "graphics/"
 	assert_that(form.pictures).is_equal({

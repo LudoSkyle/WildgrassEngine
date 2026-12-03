@@ -137,11 +137,11 @@ func test_a_berry_s_growth_and_yields_and_studio_s_watering_can_are_the_engine_s
 
 
 func test_a_kind_not_made_yet_says_it_would_have_no_effect_and_is_not_used() -> void:
-	_world.sandbox.write_json("Data/Studio/items/fire_stone.json", {"id": 82, "dbSymbol": "fire_stone", "socket": 1, "isMapUsable": true, "klass": "StoneItem"})
-	_world.bag.add(&"fire_stone")
-	assert_bool(_world.bag.can_use(&"fire_stone")).is_true()
+	_world.sandbox.write_json("Data/Studio/items/exp_candy_xs.json", {"id": 1128, "dbSymbol": "exp_candy_xs", "socket": 1, "isMapUsable": true, "klass": "ExpGiveItem"})
+	_world.bag.add(&"exp_candy_xs")
+	assert_bool(_world.bag.can_use(&"exp_candy_xs")).is_true()
 	var got := []
-	var using := func() -> void: got.append(await _world.bag.use(&"fire_stone"))
+	var using := func() -> void: got.append(await _world.bag.use(&"exp_candy_xs"))
 	using.call()
 	_world.dialogue.box.set_process(false)
 	_world.dialogue.box.advance(10.0)
@@ -153,4 +153,4 @@ func test_a_kind_not_made_yet_says_it_would_have_no_effect_and_is_not_used() -> 
 	for _frame in 3:
 		await get_tree().process_frame
 	assert_array(got).is_equal([false])
-	assert_int(_world.bag.count(&"fire_stone")).is_equal(1)
+	assert_int(_world.bag.count(&"exp_candy_xs")).is_equal(1)
