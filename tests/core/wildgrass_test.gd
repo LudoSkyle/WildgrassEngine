@@ -44,7 +44,7 @@ func test_the_autoload_provides_every_service() -> void:
 	var after := engine.get_node("AfterWalkers")
 	assert_array(after.get(&"calls").map(func(call: Callable) -> int: return call.get_object_id() if call.get_object() == engine.particles else 0)).contains([engine.particles.get_instance_id()])
 	assert_int(after.process_priority).is_greater(0)
-	assert_array(engine.save.part_names()).is_equal([&"story", &"quests", &"bag", &"berries", &"trainer", &"pokemon", &"party", &"clock", &"daytime", &"pokedex", &"followers", &"map", &"screen", &"look", &"audio", &"lists"])
+	assert_array(engine.save.part_names()).is_equal([&"story", &"quests", &"bag", &"berries", &"trainer", &"pokemon", &"party", &"clock", &"daytime", &"pokedex", &"encounters", &"followers", &"map", &"screen", &"look", &"audio", &"lists"])
 	assert_array(engine.hooks.names(&"save_summary")).is_equal([&"wildgrass_clock", &"wildgrass_map", &"wildgrass_pokedex"])
 	# The tests run in a debug build: the Debug entry shows.
 	assert_array(engine.menu.entries()).is_equal([&"pokedex", &"pokemon", &"bag", &"options", &"save", &"debug", &"exit"])

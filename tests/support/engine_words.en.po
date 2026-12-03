@@ -893,3 +893,12 @@ msgstr "Huh? {pokemon} stopped evolving!"
 
 msgid "wg.evolution.evolved"
 msgstr "Congratulations! Your {pokemon} evolved into {species}!"
+
+msgid "wg.repel.linger"
+msgstr "Since a repellent's effects still linger, you can't use this now."
+
+msgid "wg.repel.off"
+msgstr "The repellent's effect wore off!"
+
+msgid "wg.repel.again"
+msgstr "The repellent's effect wore off! Use another?"

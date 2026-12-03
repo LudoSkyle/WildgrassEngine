@@ -251,18 +251,24 @@ func trigger_at(walker: WgWalker) -> void:
 ## A step of `walker`, the traveller, may bring out a wild Pokémon: it is
 ## held until it is over. Not while it interacts, a script walks it, a screen
 ## is open or the map changes. A step not `counted` (a jump, a slide) counts
-## no countdown down (feature 31).
+## no countdown down (feature 31). The Repel worn off on this step is said
+## first.
 func encounter_at(walker: WgWalker, counted := true) -> void:
 	if encounters == null or walker != maps.traveller or is_scripted(walker) or is_busy(walker) or maps.is_changing or not screens.stack().is_empty():
 		return
 	var pokemon: Dictionary = encounters.roll(walker, counted)
-	if pokemon.is_empty():
+	var repel_ended: bool = encounters.repel_ended()
+	if pokemon.is_empty() and not repel_ended:
 		return
 	walker.is_sliding = false
 	_interactions += 1
 	var number := _interactions
 	_busy[walker] = [weakref(walker), number]
-	await encounters.meet(pokemon)
+	# The Repel wore off on this step: said first, as the reference's.
+	if repel_ended:
+		await encounters.end_repel()
+	if not pokemon.is_empty():
+		await encounters.meet(pokemon)
 	if _busy.has(walker) and _busy[walker][1] == number:
 		_busy.erase(walker)
 

@@ -280,6 +280,9 @@ func _init() -> void:
 	daytime.story = story
 	encounters.party = party
 	encounters.weather = weather
+	encounters.items = items
+	encounters.bag = bag
+	items.add_use(&"repel", encounters.use_repel)
 	party.evolutions.weather = weather
 	party.evolutions.maps = maps
 	party.evolutions.story = story
@@ -333,6 +336,7 @@ func _add_parts() -> void:
 	save.add_part(&"clock", clock.state, clock.restore, clock.reset)
 	save.add_part(&"daytime", daytime.state, daytime.restore, daytime.reset)
 	save.add_part(&"pokedex", pokedex.state, pokedex.restore, pokedex.reset)
+	save.add_part(&"encounters", encounters.state, encounters.restore, encounters.reset)
 	save.add_part(&"followers", followers.state, followers.restore, followers.reset)
 	save.add_part(&"map", walkers.map_state, walkers.restore_map, walkers.reset_map, walkers.check_map)
 	save.add_part(&"screen", screen.state, screen.restore, screen.reset)

@@ -279,7 +279,10 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 
 | Key | English | Studio line |
 |---|---|---|
-| `wg.wild.appeared` | A wild {name} appeared! | — |
+| `wg.wild.appeared` | A wild {name} appeared! | `100018:1` |
+| `wg.repel.linger` | Since a repellent's effects still linger, you can't use this now. | `100022:47` |
+| `wg.repel.off` | The repellent's effect wore off! | `100039:0` |
+| `wg.repel.again` | The repellent's effect wore off! Use another? | `100039:1` |
 
 ## Weather
 

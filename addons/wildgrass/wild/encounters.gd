@@ -36,6 +36,16 @@ var start: Callable
 ## weather some of its abilities need: given by the engine.
 var party: Object
 var weather: Object
+## The items and the bag a Repel is read from and used up in (feature 31).
+var items: Object
+var bag: Object
+## The Repel's words: still on, worn off, worn off with another in the bag.
+var repel_linger_text := "wg.repel.linger"
+var repel_off_text := "wg.repel.off"
+var repel_again_text := "wg.repel.again"
+## The steps the Repel has left, and the item used; saved.
+var repel_steps := 0
+var repel_item: StringName = &""
 
 var _config: _ConfigRegistry
 var _maps: _Maps
@@ -51,6 +61,7 @@ var _warned: Dictionary[String, bool] = {}
 ## Each terrain's countdown on the current map (feature 31): `"terrain
 ## area"` -> steps left; drawn again on arriving and after an encounter.
 var _countdowns: Dictionary[String, int] = {}
+var _repel_ended := false
 
 
 func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, maps: _Maps, story: _Story, species: _SpeciesData, tiles: _Tiles, hooks: _Hooks, pokedex: _Pokedex, dialogue: _Dialogue) -> void:
@@ -133,6 +144,9 @@ func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 		for entry in table.pokemon:
 			if _valid(entry, table):
 				var made := _candidate(entry, table.id, highest)
+				# A Repel keeps those below the lead away; not on a rod.
+				if repel_steps > 0 and tool.is_empty() and leader != null and int(made["level"]) < leader.level:
+					continue
 				var weight := float(entry.get("weight", 1.0)) * _favour(made, leader, ability)
 				pool.append([made, weight])
 				total += weight
@@ -150,6 +164,55 @@ func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 	if leader != null and ability in rules.nature_abilities and _rng.randi_range(0, 99) < 50:
 		chosen["nature"] = leader.nature
 	return chosen
+
+
+## Uses Repel `id` (an item of kind `repel`, `data.steps`): its steps
+## from now on; one still on says so and none is used. True if used.
+func use_repel(id: StringName) -> bool:
+	if repel_steps > 0:
+		await _dialogue.say(repel_linger_text)
+		return false
+	var found: WgItem = items.call(&"item", id) if items != null else null
+	if found == null or int(found.data.get("steps", 0)) <= 0:
+		return false
+	repel_steps = int(found.data["steps"])
+	repel_item = id
+	return true
+
+
+## True once, after the step that wore the Repel off.
+func repel_ended() -> bool:
+	var ended := _repel_ended
+	_repel_ended = false
+	return ended
+
+
+## Says the Repel wore off; with another of it in the bag, asks whether to
+## use it, Yes using it (feature 31). No ends it only: the reference's No
+## lost the next encounter.
+func end_repel() -> void:
+	if bag == null or not bool(bag.call(&"has", repel_item)):
+		await _dialogue.say(repel_off_text)
+		return
+	if await _dialogue.confirm(repel_again_text):
+		var found: WgItem = items.call(&"item", repel_item) if items != null else null
+		if found != null and bag.call(&"remove", repel_item, 1):
+			repel_steps = int(found.data.get("steps", 0))
+
+
+## The Repel, as the save keeps it.
+func state() -> Dictionary:
+	return {"repel_steps": repel_steps, "repel_item": String(repel_item)}
+
+
+func restore(saved: Dictionary) -> void:
+	repel_steps = int(saved.get("repel_steps", 0))
+	repel_item = StringName(str(saved.get("repel_item", "")))
+	_repel_ended = false
+
+
+func reset() -> void:
+	restore({})
 
 
 ## The party's first Pokémon not fainted and not an egg: the lead whose
@@ -228,7 +291,12 @@ func _favour(made: Dictionary, leader: WgPokemon, ability: String) -> float:
 ## Pokémon of that terrain comes out if the walker stands on it; otherwise
 ## that chance is lost. A countdown at zero is drawn again.
 func roll(walker: WgWalker, counted := true) -> Dictionary:
-	if forced == 0 or not counted:
+	if not counted:
+		return {}
+	if repel_steps > 0:
+		repel_steps -= 1
+		_repel_ended = repel_steps == 0
+	if forced == 0:
 		return {}
 	var terrain: Variant = _tiles.data(walker.cell, &"encounter")
 	var area := int(_tiles.data(walker.cell, &"encounter_area")) if _tiles.data(walker.cell, &"encounter_area") != null else 0
