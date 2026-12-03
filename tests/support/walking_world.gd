@@ -249,6 +249,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	weather.follow(maps)
 	events.weather = weather
 	party.evolutions.daytime = daytime
+	daytime.story = story
 	party.evolutions.weather = weather
 	party.evolutions.maps = maps
 	party.evolutions.story = story

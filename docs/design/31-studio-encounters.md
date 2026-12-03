@@ -1,6 +1,6 @@
 # Feature 31 — The sample's wild encounters
 
-Status: design; the step and the groups agreed (Ludovic, 03/12).
+Status: agreed (Ludovic, 03/12); step 1 implemented.
 
 The sample has tall grass, caves and water, and no wild Pokémon. Its maps
 name their zone (feature 30), and its tiles say which terrain they are

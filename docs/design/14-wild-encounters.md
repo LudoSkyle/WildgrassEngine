@@ -88,8 +88,10 @@ A Dictionary: `{species, form, level, shiny, table}`.
 ## A Studio project
 
 Studio's groups (`Data/Studio/groups/<dbSymbol>.json`) become tables, found
-by id; a Studio project's maps name them in their `WgEncounters` node until
-the map importer reads which zones hold which groups:
+by id, and the import writes them (`res://encounters/`, feature 31); the map
+importer gives each map a `WgEncounters` node: its zone's `wildGroups` but
+those whose `mapId` conditions name another map, its `steps` the map's
+`stepsAverage`; a tile's terrain tag is its `encounter_area`:
 
 | Studio | Engine |
 |---|---|
