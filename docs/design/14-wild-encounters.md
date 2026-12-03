@@ -71,7 +71,8 @@ Wildgrass.encounters.forced = 1     # always (tests, debug); 0 never; -1 the cou
 
 ## A wild Pokémon
 
-A Dictionary: `{species, form, level, shiny, table}`.
+A Dictionary: `{species, form, level, shiny, gender, table}`, and `nature`
+when the lead's Synchronize gave it (feature 31: the lead's effects).
 
 1. The filter hook `wild_encounter(pokemon)` may change it, or return `{}` to
    cancel it (a repel, later).

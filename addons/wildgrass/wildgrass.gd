@@ -278,6 +278,8 @@ func _init() -> void:
 	party.story = story
 	party.evolutions.daytime = daytime
 	daytime.story = story
+	encounters.party = party
+	encounters.weather = weather
 	party.evolutions.weather = weather
 	party.evolutions.maps = maps
 	party.evolutions.story = story

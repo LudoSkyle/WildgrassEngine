@@ -32,6 +32,10 @@ var last := {}
 ## Awaited with a wild Pokémon once it came out: the engine's says so in the
 ## message box. Battles replace it.
 var start: Callable
+## The party, whose lead changes what comes out (feature 31), and the
+## weather some of its abilities need: given by the engine.
+var party: Object
+var weather: Object
 
 var _config: _ConfigRegistry
 var _maps: _Maps
@@ -115,36 +119,106 @@ func tables_for(terrain: StringName, tool := &"", area := 0) -> Array[WgEncounte
 
 
 ## A wild Pokémon of the current map's tables, `{species, form, level,
-## shiny, table}`, or {} if none fits.
+## shiny, gender, table}` (and `nature` the lead gave it), or {} if none
+## fits or the lead scared it off. Each entry is drawn first (its level,
+## its gender), then weighed by what the lead favours (feature 31).
 func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
-	var pool: Array[Dictionary] = []
+	var rules := config()
+	var leader := lead()
+	var ability := String(leader.ability) if leader != null else ""
+	var highest := ability in rules.max_level_abilities and _rng.randi_range(0, 99) < 50
+	var pool: Array[Array] = []
 	var total := 0.0
 	for table in tables_for(terrain, tool, area):
 		for entry in table.pokemon:
 			if _valid(entry, table):
-				pool.append({"entry": entry, "table": table.id})
-				total += float(entry.get("weight", 1.0))
-	if pool.is_empty():
+				var made := _candidate(entry, table.id, highest)
+				var weight := float(entry.get("weight", 1.0)) * _favour(made, leader, ability)
+				pool.append([made, weight])
+				total += weight
+	if pool.is_empty() or total <= 0.0:
 		return {}
 	var pick := _rng.randf() * total
-	var chosen: Dictionary = pool.back()
+	var chosen: Dictionary = pool.back()[0]
 	for candidate in pool:
-		pick -= float(candidate["entry"].get("weight", 1.0))
+		pick -= float(candidate[1])
 		if pick < 0.0:
-			chosen = candidate
+			chosen = candidate[0]
 			break
-	var entry: Dictionary = chosen["entry"]
+	if leader != null and ability in rules.scare_abilities and int(chosen["level"]) <= leader.level - rules.scare_levels and _rng.randi_range(0, 99) < 50:
+		return {}
+	if leader != null and ability in rules.nature_abilities and _rng.randi_range(0, 99) < 50:
+		chosen["nature"] = leader.nature
+	return chosen
+
+
+## The party's first Pokémon not fainted and not an egg: the lead whose
+## ability and held item change what comes out; null if none.
+func lead() -> WgPokemon:
+	if party == null:
+		return null
+	for member: WgPokemon in party.call(&"all"):
+		if member.is_alive():
+			return member
+	return null
+
+
+## The steps' factor the lead gives (feature 31): its ability's and its
+## held item's; when they pull opposite ways, the ability's, as the
+## reference's.
+func frequency_factor() -> float:
+	var leader := lead()
+	if leader == null:
+		return 1.0
+	var rules := config()
+	var by_ability := 1.0
+	var given: Variant = rules.frequency_abilities.get(String(leader.ability))
+	if given is Dictionary:
+		if weather != null and weather.call(&"shown") == StringName(str(given.get("weather", ""))):
+			by_ability = float(given.get("factor", 1.0))
+	elif given != null:
+		by_ability = float(given)
+	var by_item := float(rules.frequency_items.get(String(leader.held_item), 1.0))
+	if by_ability >= 1.0 and by_item >= 1.0 or by_ability <= 1.0 and by_item <= 1.0:
+		return by_ability * by_item
+	return by_ability
+
+
+## An entry drawn: its level (its highest if `highest`), shininess, gender.
+func _candidate(entry: Dictionary, table: StringName, highest: bool) -> Dictionary:
 	var low := int(entry.get("min_level", 1))
+	var high := int(entry.get("max_level", low))
 	var shiny_rate := int(entry.get("shiny_rate", 0))
 	if shiny_rate == 0:
 		shiny_rate = config().shiny_rate
+	var species := StringName(str(entry["species"]))
+	var form := int(entry.get("form", 0))
+	var data := _species.form(species, form)
+	var gender := WgPokemon.Gender.NONE
+	if data != null and data.female_rate >= 0.0:
+		gender = WgPokemon.Gender.FEMALE if _rng.randf() * 100.0 < data.female_rate else WgPokemon.Gender.MALE
 	return {
-		"species": StringName(str(entry["species"])),
-		"form": int(entry.get("form", 0)),
-		"level": _rng.randi_range(low, int(entry.get("max_level", low))),
+		"species": species,
+		"form": form,
+		"level": high if highest else _rng.randi_range(low, high),
 		"shiny": shiny_rate > 0 and _rng.randi_range(1, shiny_rate) == 1,
-		"table": chosen["table"],
+		"gender": gender,
+		"table": table,
 	}
+
+
+## How much the lead's ability favours `made`: its type, the other gender.
+func _favour(made: Dictionary, leader: WgPokemon, ability: String) -> float:
+	if leader == null:
+		return 1.0
+	var rules := config()
+	var factor := 1.0
+	var data := _species.form(made["species"], int(made["form"]))
+	if rules.type_abilities.has(ability) and data != null and StringName(str(rules.type_abilities[ability])) in data.types:
+		factor *= rules.favour
+	if ability in rules.gender_abilities and leader.gender != WgPokemon.Gender.NONE and made["gender"] != WgPokemon.Gender.NONE and made["gender"] != leader.gender:
+		factor *= rules.favour
+	return factor
 
 
 ## What a step of `walker` brings out: a wild Pokémon, or {} (feature 31,
@@ -214,12 +288,13 @@ func _terrains() -> Dictionary[String, int]:
 
 
 ## The reference's countdown: `rand(steps) + rand(steps) + 1`, 1 to
-## `2 × steps - 1`, most often near `steps`; none (a huge one) for 0.
+## `2 × steps - 1`, most often near `steps`, times the lead's factor; none
+## (a huge one) for 0.
 func _countdown_of(key: String) -> int:
 	var average: int = _terrains().get(key, 0)
 	if average <= 0:
 		return 1 << 30
-	return _rng.randi_range(0, average - 1) + _rng.randi_range(0, average - 1) + 1
+	return maxi(roundi((_rng.randi_range(0, average - 1) + _rng.randi_range(0, average - 1) + 1) * frequency_factor()), 1)
 
 
 func _tables_of(node: WgEncounters) -> Array[WgEncounterTable]:
