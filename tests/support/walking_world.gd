@@ -185,6 +185,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	quests = Quests.new(logger, hooks, Paths.new(false))
 	paths = Paths.new(false)
 	zones = Zones.new(paths, logger, maps, screens, texts, screen_layer)
+	zones.config = config
 	items = Items.new(paths, logger, config)
 	species = SpeciesData.new(paths, logger)
 	types = Types.new(paths, logger)

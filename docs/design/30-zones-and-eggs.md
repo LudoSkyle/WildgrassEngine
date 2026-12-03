@@ -1,6 +1,6 @@
 # Feature 30 — The sample's zones, the egg's pictures
 
-Status: agreed (Ludovic, 03/12); step 1 implemented.
+Status: agreed (Ludovic, 03/12); steps 1 and 2 implemented.
 
 Two gaps the Studio sample shows today.
 - **Zones:** it has no zones. No banner names the place on arrival, and the
@@ -58,7 +58,9 @@ Two gaps the Studio sample shows today.
   panel: Studio shows "——————" as the introduction starts, and so do we.
 - **Ready at the start.** Its windowskins are read by `_prepare`, as the
   look's screens do, so its first showing (the Hub's arrival, which the
-  `smooth` judge measures) reads nothing.
+  `smooth` judge measures) reads nothing. The screens registry now
+  prepares the banner's scene too (a `WgLocationBanner`, no screen), and
+  the zones give it the config registry (`WgLocationBanner.config`).
 - Not checked against a capture of Studio yet: the `play` judge checks its
   words, place and times; a capture comes when the sample shows it.
 

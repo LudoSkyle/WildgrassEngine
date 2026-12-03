@@ -125,8 +125,19 @@ func _take(path: String) -> void:
 
 func _prepare(scene: PackedScene) -> void:
 	var script := _root_script(scene)
-	if script != null and _extends_screen(script):
+	if script != null and _preparable(script):
 		script.call(&"_prepare", _services)
+
+
+## True if `script` is a screen's, or the place's banner's (feature 30):
+## those the engine prepares.
+static func _preparable(script: Script) -> bool:
+	var current := script
+	while current != null:
+		if current == WgScreen or current == WgLocationBanner:
+			return true
+		current = current.get_base_script()
+	return false
 
 
 ## The script of a scene's root, looked for down the scenes it inherits.
@@ -141,15 +152,6 @@ static func _root_script(scene: PackedScene) -> Script:
 				return state.get_node_property_value(0, index) as Script
 		current = state.get_node_instance(0)
 	return null
-
-
-static func _extends_screen(script: Script) -> bool:
-	var current := script
-	while current != null:
-		if current == WgScreen:
-			return true
-		current = current.get_base_script()
-	return false
 
 
 ## Opens a screen on top of the others. Null, with an error logged, if it

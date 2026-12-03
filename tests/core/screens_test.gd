@@ -7,6 +7,7 @@ const RecordingScreen := preload("res://tests/support/recording_screen.gd")
 const SelfClosingScreen := preload("res://tests/support/self_closing_screen.gd")
 const PreparedScreen := preload("res://tests/support/prepared_screen.gd")
 const UnpreparedControl := preload("res://tests/support/unprepared_control.gd")
+const PreparedBanner := preload("res://tests/support/prepared_banner.gd")
 
 var _sandbox: Sandbox
 var _layer: Node
@@ -29,6 +30,7 @@ func after_test() -> void:
 	_screens.stop()
 	PreparedScreen.prepared.clear()
 	UnpreparedControl.prepared = 0
+	PreparedBanner.prepared = 0
 	_sandbox.cleanup()
 
 
@@ -227,10 +229,12 @@ func test_each_screen_read_is_prepared_once_with_the_services_one_a_frame() -> v
 	_screens.register(&"plain", _sandbox.scene("plain.tscn"))
 	_screens.register(&"other", _sandbox.scene("other.tscn", UnpreparedControl))
 	_screens.register(&"recording", _sandbox.scene("recording.tscn", RecordingScreen))
+	# The place's banner, no screen, prepared as one (feature 30).
+	_screens.register(&"location_banner", _sandbox.scene("banner.tscn", PreparedBanner))
 	_screens.prepare_all(services)
 	var counts := await _advance_until_prepared()
 	assert_array(PreparedScreen.prepared).is_equal([services, services, services])
-	assert_int(UnpreparedControl.prepared).is_zero()
+	assert_array([UnpreparedControl.prepared, PreparedBanner.prepared]).is_equal([0, 1])
 	var previous := 0
 	for count in counts:
 		assert_int(count - previous).is_less_equal(1)
