@@ -217,7 +217,7 @@ do first, plain (feature 8), one at a time; Studio's look comes after, in
 | **Registered items** (done, feature 8, with the shortcuts screen) | four keys (up, left, down, right) and favourites after them; a Favourites pocket lists them | the same, saved; the Favourites pocket lists the items registered, never an empty slot (the reference shows "None" lines that open the full action menu) |
 | **Search** (done, feature 8) | every item held, a pattern on its name, a letter matching nothing becoming a wildcard; left by Enter only | the items the mode shows; cancel leaves it too, the list and the pocket's name back as they were (the reference keeps "Searching..." and the filtered list) |
 | **Give** (done, features 8 and 25) | opens the party to give the item to a Pokémon | the same, through the party screen (feature 25) |
-| **Use on a Pokémon** (done for healing, PP, EVs and mints, features 8 and 25; Rare Candy, stones and TMs next) | opens the party when the item needs one | the same |
+| **Use on a Pokémon** (done for healing, PP, EVs and mints, features 8 and 25; TMs and stones, feature 29; Rare Candy next) | opens the party when the item needs one | the same |
 | **Locked bag** | its counts read 0, the menu hides the Bag | the menu's part is done (`bag_locked`, feature 10) |
 
 ### Then, Studio's look

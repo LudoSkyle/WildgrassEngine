@@ -29,6 +29,7 @@ func before_test() -> void:
 		form.female_rate = -1.0
 		if id == &"pichu":
 			form.moves.append({"move": &"work_up", "how": &"tm", "level": 0})
+			form.evolutions.append({"species": &"eevee", "form": 0, "conditions": [{"type": &"stone", "value": "thunder_stone"}]})
 		species.forms.append(form)
 		_world.species.register(species)
 	for move_id: StringName in [&"tackle", &"growl", &"work_up"]:
@@ -57,6 +58,8 @@ func before_test() -> void:
 	_item(&"adamant_mint", "Adamant Mint", &"nature", {"nature": &"adamant"})
 	_item(&"tm01", "TM01 Work Up", &"tech", {"move": &"work_up"}).consumed = false
 	_item(&"tr01", "TR01 Work Up", &"tech", {"move": &"work_up"})
+	_item(&"thunder_stone", "Thunder Stone", &"stone", {})
+	_item(&"fire_stone", "Fire Stone", &"stone", {})
 
 
 func after_test() -> void:
@@ -510,3 +513,68 @@ func test_a_consumed_tm_stays_while_one_is_left_and_closes_with_the_last() -> vo
 		assert_bool(is_instance_valid(screen) and not screen.is_closed()).is_equal(at == 0)
 	assert_array(got).is_equal([true])
 	assert_int(_world.bag.count(&"tr01")).is_equal(0)
+
+
+func test_a_stone_works_on_one_it_makes_evolve_never_an_egg_nor_one_holding_an_everstone() -> void:
+	var stone := _world.items.item(&"thunder_stone")
+	var can: Callable = _world.items.pokemon_use_of(stone)["can"]
+	var pichu := _make(&"pichu")
+	var egg := _make(&"pichu")
+	egg.steps_left = 10
+	var kept := _make(&"pichu")
+	kept.held_item = &"everstone"
+	assert_array([can.call(stone, pichu), can.call(stone, _make(&"eevee")), can.call(stone, egg), can.call(stone, kept),
+		can.call(_world.items.item(&"fire_stone"), pichu)]).is_equal([true, false, false, false, false])
+	assert_array(await _apply(&"thunder_stone", pichu)).is_equal([true, 1, []])
+	assert_str(pichu.species).is_equal("eevee")
+	# Nothing to evolve into: nothing used.
+	assert_array(await _apply(&"thunder_stone", kept)).is_equal([false, 0, []])
+	# Its notes: a TM's.
+	assert_array(_world.items.pokemon_use_of(stone)["notes"]).is_equal(["wg.party.apt", "wg.party.not_apt", "wg.party.learned"])
+
+
+func test_a_stone_s_evolution_may_not_be_cancelled() -> void:
+	_world.screens.register(&"evolution", "res://addons/wildgrass/party/evolution_screen.tscn")
+	var pichu := _make(&"pichu")
+	var stone := _world.items.item(&"thunder_stone")
+	var run := [null]
+	var using := func() -> void: run[0] = await (_world.items.pokemon_use_of(stone)["use"] as Callable).call(stone, pichu)
+	using.call()
+	var evolving: WgEvolutionScreen = null
+	for _frame in 30:
+		await get_tree().process_frame
+		var open := _world.screens.stack().filter(func(each: WgScreen) -> bool: return each is WgEvolutionScreen)
+		evolving = open[0] if not open.is_empty() else null
+		if evolving != null and _world.dialogue.box != null:
+			_write()
+			if evolving.clock >= 0.0:
+				break
+	_press("ui_cancel")
+	evolving._process(5.0)
+	while run[0] == null:
+		await get_tree().process_frame
+		if _world.dialogue.is_open() and _world.dialogue.box != null and _world.dialogue.box.state != WgMessageBox.State.IDLE:
+			_write()
+			_press("ui_accept")
+	assert_array([run[0], pichu.species]).is_equal([1, &"eevee"])
+
+
+func test_the_party_says_who_a_stone_works_on_and_stays_while_one_is_left() -> void:
+	var pichu := _make(&"pichu")
+	_make(&"eevee")
+	_world.bag.add(&"thunder_stone", 2)
+	var got := []
+	_using(&"thunder_stone", got)
+	await _settle()
+	var screen := _party_screen()
+	assert_array(_notes(screen)).is_equal(["ABLE!", "UNABLE!"])
+	_press("ui_accept")
+	_write()
+	_press("ui_accept")
+	await _settle()
+	assert_str(pichu.species).is_equal("eevee")
+	assert_object(_party_screen()).is_same(screen)
+	assert_array(_notes(screen)).is_equal(["UNABLE!", "UNABLE!"])
+	_press("ui_cancel")
+	await _settle()
+	assert_array([got, _world.bag.count(&"thunder_stone")]).is_equal([[true], 1])

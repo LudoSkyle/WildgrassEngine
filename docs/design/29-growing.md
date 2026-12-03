@@ -1,6 +1,6 @@
 # Feature 29 — Growing: levels, moves learnt, evolution
 
-Status: steps 1 to 3 implemented; step 4 under way (evolving and its screen done).
+Status: steps 1 to 4 implemented.
 
 A Pokémon of the party gains a level, sees its stats grow, learns the moves
 of that level, and may evolve; a TM teaches a move, an evolution stone
@@ -182,8 +182,11 @@ Pokémon Mirage has none of this yet: nothing of it changes.
   `back_building` inside, from `battlebacks/` beside the interface folder
   (copied by the import); the pictures centred on (160, 120). The sample's
   `evolve` music is a MIDI file, which Godot does not play: none.
-- **Stones** (`stone`): used on a Pokémon when `evolution_of(pokemon,
-  &"stone", item)` gives one; it evolves, forced; one used up.
+- **Stones** (`stone`, `Wildgrass.item_effects.stone()`): used on a
+  Pokémon when `evolution_of(pokemon, &"stone", item)` gives one (not an
+  egg, nor one holding an Everstone); it evolves, forced; one used up once
+  it evolved. The party screen says Able / Unable as for a TM (22:143,
+  144) and stays open while the bag holds one more.
 - When it is checked: after each level grown (step 1, 5), a stone. Battles
   and trades will call it.
 

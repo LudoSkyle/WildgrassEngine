@@ -19,9 +19,9 @@ const CURED: Dictionary[StringName, String] = {
 	&"burn": "wg.use.cured_burn", &"freeze": "wg.use.cured_freeze", &"sleep": "wg.use.woke_up",
 }
 const MOST_FRIENDSHIP := 255
-## Kinds that work on a Pokémon not made yet (Rare Candy, experience,
-## evolution stones): used, they say they would have no effect.
-const NOT_YET: Array[StringName] = [&"level_increase", &"exp_give", &"stone"]
+## Kinds that work on a Pokémon not made yet (Rare Candy, experience):
+## used, they say they would have no effect.
+const NOT_YET: Array[StringName] = [&"level_increase", &"exp_give"]
 
 ## What the uses say.
 var hp_text := "wg.use.hp"
@@ -71,6 +71,7 @@ func add_to(items: Object) -> void:
 	items.call(&"add_pokemon_use", &"ev", ev())
 	items.call(&"add_pokemon_use", &"nature", nature())
 	items.call(&"add_pokemon_use", &"tech", tech())
+	items.call(&"add_pokemon_use", &"stone", stone())
 	for kind in NOT_YET:
 		items.call(&"add_use", kind, _not_yet)
 
@@ -97,6 +98,24 @@ func _tech_use(item: WgItem, pokemon: WgPokemon) -> int:
 	if party == null:
 		return 0
 	return 1 if await party.call(&"teach", pokemon, StringName(str(item.data.get("move", "")))) else 0
+
+
+## An evolution stone (feature 29): makes a Pokémon evolve when one of its
+## evolutions needs this stone (`Wildgrass.party.evolution_of()`, reason
+## `stone`), forced; used up once it evolved. The party screen says able
+## or unable, and stays open while the bag holds one more.
+func stone() -> Dictionary:
+	return {"can": _stone_can, "use": _stone_use, "notes": apt_notes, "stays": true}
+
+
+func _stone_can(item: WgItem, pokemon: WgPokemon) -> bool:
+	return party != null and not party.call(&"evolution_of", pokemon, &"stone", item.id).is_empty()
+
+
+func _stone_use(item: WgItem, pokemon: WgPokemon) -> int:
+	if party == null:
+		return 0
+	return 1 if await party.call(&"evolve", pokemon, party.call(&"evolution_of", pokemon, &"stone", item.id), true) else 0
 
 
 ## Each kind's use; `read`, called with the item, gives its fields as the
