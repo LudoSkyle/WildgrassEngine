@@ -268,6 +268,10 @@ reset; an unknown `advance`, logged, gives `page`.
   player's gender: feature 5. Story variables: feature 7.
 - A character turning toward the player it talks to: feature 6.
 
+A screen opened over the open box between two messages: the next message
+brings the box back on top, where it is read (feature 29's move teaching
+opens its screen between two questions).
+
 ## Tests
 
 Box, maps, TileSets and interactables are built by the tests; time is advanced

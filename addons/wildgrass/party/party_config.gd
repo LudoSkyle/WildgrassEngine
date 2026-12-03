@@ -13,6 +13,9 @@ extends WgConfig
 @export var actions := {"move": "", "move_item": ""}
 ## The bag's pockets shown to choose an item to hold, in order; empty: all.
 @export var hold_pockets: Array[String] = []
+## Moves a Pokémon may not forget for another (feature 29): a game's HMs,
+## as older games kept them. None by default, as the reference's.
+@export var kept_moves: Array[String] = []
 
 
 func _validate() -> PackedStringArray:

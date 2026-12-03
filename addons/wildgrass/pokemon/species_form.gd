@@ -53,6 +53,30 @@ const KINDS: Array[StringName] = [&"icon", &"front", &"back", &"footprint", &"ch
 var on_missing := Callable()
 
 
+## The moves it learns by level at `level` exactly, in its order (feature
+## 29).
+func moves_at(level: int) -> Array[StringName]:
+	var found: Array[StringName] = []
+	for move: Dictionary in moves:
+		if move.get("how") == &"level" and int(move.get("level", 0)) == level and not move["move"] in found:
+			found.append(move["move"])
+	return found
+
+
+## The moves it learns by evolving into it, in its order.
+func evolution_moves() -> Array[StringName]:
+	var found: Array[StringName] = []
+	for move: Dictionary in moves:
+		if move.get("how") == &"evolution" and not move["move"] in found:
+			found.append(move["move"])
+	return found
+
+
+## True if it learns `move` from a TM.
+func learns_by_tm(move: StringName) -> bool:
+	return moves.any(func(each: Dictionary) -> bool: return each.get("how") == &"tm" and each.get("move") == move)
+
+
 ## The picture of `kind` asked, else without `_female`, else without
 ## `_shiny`, else the plain one; null if none. A path is loaded the first
 ## time it shows.

@@ -1,6 +1,6 @@
 # Feature 29 — Growing: levels, moves learnt, evolution
 
-Status: step 1 implemented.
+Status: steps 1 and 2 implemented.
 
 A Pokémon of the party gains a level, sees its stats grow, learns the moves
 of that level, and may evolve; a TM teaches a move, an evolution stone
@@ -68,17 +68,29 @@ Pokémon Mirage has none of this yet: nothing of it changes.
     {move}." (22:103); No: the screen again.
   - a move it knows already: false, nothing said.
 - HMs may be forgotten, as the reference's (Ludovic's choice); the `party`
-  config's `keep_hms` (false) keeps them for a game that wants it.
+  config's `kept_moves` (none) lists moves that may not be: chosen, the
+  buzzer, back to choosing.
+- A message said while a screen is open over the message box shows on
+  top: the box comes back above (feature 4); the reference's flow opens
+  its screen between two messages.
+- The new move's PP full; growing a level teaches that level's moves, in
+  order, each by `teach`.
 - `moves_at(level)` of a form: its moves learnt by level at that level
   exactly, in its order; `evolution_moves()`: those learnt by evolving.
-- **The `move_teaching` screen** (replaceable): the Pokémon (name, gender,
+- **The `move_teaching` screen** (replaceable, `WgMoveTeachingScreen`,
+  `choose()` returns the index of a known move, -1 for the new one or
+  cancel; `mark(index)`, `refuse()`): the Pokémon (name, gender,
   front picture), the move under the cursor's type, category, power,
   accuracy and description, the new move ("New Move!", its name, type, PP)
   and the four known in a 2×2 grid; up from the grid's top row goes to the
   new move, down from it to the first; left and right in a row, not round;
-  cursor sounds. Studio's look: `skill_learn/skill_learn`,
-  `move_selector`, `new_move_selector`, `types_<language>`,
-  `skill_categories`, over the blurred screen, at the reference's places.
+  cursor sounds. Studio's look (`WgStudioMoveTeachingScreen`):
+  `skill_learn/skill_learn` at (3, 8), `move_selector` at each known
+  move's corner (28, 156), (174, 156), (28, 188), (174, 188) less 8, green
+  when marked, `new_move_selector` at (96, 131), `types_<language>`,
+  `skill_categories`, over the blurred screen; PP as "pp / most", the
+  words "PP" apart; "New Move!" blinks (the reference left it to do). Not
+  checked against a capture of Studio yet.
 
 ## 3. TMs (`tech`)
 

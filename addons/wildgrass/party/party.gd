@@ -29,6 +29,14 @@ var story: Object
 var no_pokemon_text := "wg.bag.no_pokemon"
 ## Said as a Pokémon grows a level (feature 29): `{pokemon}`, `{level}`.
 var grew_text := "wg.party.grew"
+## Learning a move (feature 29): `{pokemon}`, `{move}`, `{old}`.
+var learned_text := "wg.teach.learned"
+var wants_text := "wg.teach.wants"
+var which_text := "wg.teach.which"
+var forget_text := "wg.teach.forget"
+var forgot_text := "wg.teach.forgot"
+var give_up_text := "wg.teach.give_up"
+var did_not_text := "wg.teach.did_not"
 ## The services the party screen is given when `choose` opens it, the
 ## party itself aside (kept, it would keep itself alive).
 var screen_services := {}
@@ -118,7 +126,88 @@ func grow(pokemon: WgPokemon, levels := 1) -> int:
 		var opened: WgScreen = screens.call(&"open", &"level_up", given) if screens != null else null
 		if opened != null and not opened.is_closed():
 			await opened.closed
+		var form := pokemon.form_data()
+		for move in form.moves_at(pokemon.level) if form != null else ([] as Array[StringName]):
+			if not pokemon.knows(move):
+				await teach(pokemon, move)
 	return gained
+
+
+## Teaches `move` to `pokemon` (feature 29), as the reference asks it:
+## learnt at once with fewer than four moves; else whether to replace one,
+## the `move_teaching` screen to choose it, whether to forget it, or to
+## give up. True if learnt; false, nothing said, if it knows it already.
+func teach(pokemon: WgPokemon, move: StringName) -> bool:
+	if pokemon.knows(move) or _maker.move_of(move) == null:
+		return false
+	var dialogue: Object = screen_services.get("dialogue")
+	var values := {"pokemon": _label(pokemon.display_name()), "move": _label(_maker.move_of(move).name)}
+	if pokemon.moves.size() < WgPokemon.MOVES:
+		pokemon.learn(move)
+		changed.emit()
+		await _say(dialogue, learned_text, values)
+		return true
+	var screen: WgScreen = null
+	var wants := await _confirm(dialogue, wants_text, values)
+	while true:
+		if not wants:
+			if await _confirm(dialogue, give_up_text, values):
+				_close(screen)
+				await _say(dialogue, did_not_text, values)
+				return false
+		if screen == null or screen.is_closed():
+			var given := screen_services.duplicate()
+			given.merge({"pokemon": pokemon, "move": move, "maker": _maker}, true)
+			screen = screens.call(&"open", &"move_teaching", given) if screens != null else null
+			if screen == null:
+				return false
+			await _say(dialogue, which_text, values)
+		var picked: int = await screen.call(&"choose")
+		if picked < 0 or picked >= pokemon.moves.size():
+			wants = false
+			continue
+		var old: StringName = pokemon.moves[picked].move
+		if String(old) in config().kept_moves:
+			screen.call(&"refuse")
+			wants = true
+			continue
+		screen.call(&"mark", picked)
+		var forgetting := values.duplicate()
+		forgetting["old"] = _label(_maker.move_of(old).name) if _maker.move_of(old) != null else String(old)
+		forgetting["move"] = forgetting["old"]
+		if not await _confirm(dialogue, forget_text, forgetting):
+			screen.call(&"mark", -1)
+			wants = true
+			continue
+		pokemon.forget(old)
+		pokemon.moves.insert(picked, WgMoveSlot.of(move, _maker.move_of(move).pp))
+		if move not in pokemon.learnt_moves:
+			pokemon.learnt_moves.append(move)
+		changed.emit()
+		values["old"] = forgetting["old"]
+		_close(screen)
+		await _say(dialogue, forgot_text, values)
+		return true
+	return false
+
+
+func _label(text: String) -> String:
+	var texts: Object = screen_services.get("texts")
+	return texts.call(&"label", text) if texts != null else text
+
+
+static func _say(dialogue: Object, text: String, values: Dictionary) -> void:
+	if dialogue != null:
+		await dialogue.call(&"say", text, {"values": values})
+
+
+static func _confirm(dialogue: Object, text: String, values: Dictionary) -> bool:
+	return await dialogue.call(&"confirm", text, {"values": values}) if dialogue != null else false
+
+
+static func _close(screen: WgScreen) -> void:
+	if screen != null and not screen.is_closed():
+		screen.close()
 
 
 ## The team the last `choose` of a team made, in the order picked; empty
