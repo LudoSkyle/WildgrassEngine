@@ -20,8 +20,8 @@ const CURED: Dictionary[StringName, String] = {
 }
 const MOST_FRIENDSHIP := 255
 ## Kinds that work on a Pokémon not made yet (Rare Candy, experience,
-## evolution stones, TMs): used, they say they would have no effect.
-const NOT_YET: Array[StringName] = [&"level_increase", &"exp_give", &"stone", &"tech"]
+## evolution stones): used, they say they would have no effect.
+const NOT_YET: Array[StringName] = [&"level_increase", &"exp_give", &"stone"]
 
 ## What the uses say.
 var hp_text := "wg.use.hp"
@@ -35,6 +35,11 @@ var no_effect_text := "wg.bag.no_effect"
 ## The questions of the uses on a move.
 var which_pp_text := "wg.party.which_move_pp"
 var which_pp_up_text := "wg.party.which_move_pp_up"
+## The party screen's notes of a TM or a stone (feature 29): able, unable,
+## learned.
+var apt_notes: Array[String] = ["wg.party.apt", "wg.party.not_apt", "wg.party.learned"]
+## The party, which teaches a TM's move (feature 29).
+var party: Object
 
 var _dialogue: Object
 var _moves: Object
@@ -65,8 +70,33 @@ func add_to(items: Object) -> void:
 	items.call(&"add_pokemon_use", &"pp_up", pp_up())
 	items.call(&"add_pokemon_use", &"ev", ev())
 	items.call(&"add_pokemon_use", &"nature", nature())
+	items.call(&"add_pokemon_use", &"tech", tech())
 	for kind in NOT_YET:
 		items.call(&"add_use", kind, _not_yet)
+
+
+## A TM (feature 29): teaches its move (`data.move`) to a Pokémon whose
+## form learns it by TM, not an egg; one that knows it already is
+## "learned", as the reference's, its list of TMs or not. The party screen
+## stays open: another may learn it.
+func tech() -> Dictionary:
+	return {"can": _tech_can, "use": _tech_use, "notes": apt_notes, "stays": true}
+
+
+func _tech_can(item: WgItem, pokemon: WgPokemon) -> Variant:
+	var move := StringName(str(item.data.get("move", "")))
+	if pokemon.is_egg():
+		return false
+	if pokemon.knows(move):
+		return null
+	var form := pokemon.form_data()
+	return form != null and form.learns_by_tm(move)
+
+
+func _tech_use(item: WgItem, pokemon: WgPokemon) -> int:
+	if party == null:
+		return 0
+	return 1 if await party.call(&"teach", pokemon, StringName(str(item.data.get("move", "")))) else 0
 
 
 ## Each kind's use; `read`, called with the item, gives its fields as the

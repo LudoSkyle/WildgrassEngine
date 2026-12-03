@@ -59,6 +59,8 @@ var picked := false:
 	set(value):
 		picked = value
 		_paint()
+## The kind of the note shown (`show_note`); empty when the held item shows.
+var note_kind: StringName = &""
 
 ## Drawings of the icon side by side, and the time of each (0: still).
 var _drawings := 1
@@ -108,14 +110,17 @@ func refresh() -> void:
 
 ## Shows or hides the held item's name (never an egg's).
 func show_item(shown: bool) -> void:
+	note_kind = &""
 	var item_node := get_node_or_null(item_name) as CanvasItem
 	if item_node != null:
 		item_node.visible = shown and pokemon != null and not pokemon.is_egg()
 
 
 ## Shows `note` where the held item's name shows (a team's rank). `kind`
-## says which: `able`, `unable`, `rank`, `banned`, `none`; a look colors it.
-func show_note(note: String, _kind: StringName = &"none") -> void:
+## says which: `able`, `unable`, `learned` (a TM's move known), `rank`,
+## `banned`, `none`; a look colors it.
+func show_note(note: String, kind: StringName = &"none") -> void:
+	note_kind = kind
 	var item_node := get_node_or_null(item_name) as Label
 	if item_node != null:
 		item_node.text = note

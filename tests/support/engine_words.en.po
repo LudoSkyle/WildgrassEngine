@@ -549,6 +549,15 @@ msgstr "ABLE!"
 msgid "wg.party.unable"
 msgstr "UNABLE!"
 
+msgid "wg.party.apt"
+msgstr "ABLE!"
+
+msgid "wg.party.not_apt"
+msgstr "UNABLE!"
+
+msgid "wg.party.learned"
+msgstr "LEARNED"
+
 msgid "wg.party.use"
 msgstr "Use"
 

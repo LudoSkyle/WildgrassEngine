@@ -65,7 +65,8 @@ var _paths: _StudioPaths
 var _reader: _StudioSpecies
 var _items: _StudioItems
 var _words: _StudioMessages
-var _label := RegEx.create_from_string("^\\{text:([0-9]+):([0-9]+)\\}$")
+var _label := RegEx.create_from_string("^\\{text:([0-9]+):([0-9]+)\\}( \\{text:[0-9]+:[0-9]+\\})*$")
+var _part := RegEx.create_from_string("\\{text:([0-9]+):([0-9]+)\\}")
 
 
 func _init(data: String) -> void:
@@ -288,16 +289,18 @@ func _copy(source: String, target: String) -> bool:
 ## `label`, a line of Studio's files, as `key`, its words kept for each
 ## language; empty if the line says nothing in any.
 func _keyed(label: String, key: String) -> String:
-	var found := _label.search(label)
-	if found == null:
+	if _label.search(label) == null:
 		return label
-	var file := found.get_string(1).to_int()
-	var at := found.get_string(2).to_int()
+	# Studio's lines one after another ("TM01" then its move's name).
 	var words := {}
 	for code in _words.languages():
-		var said := _words.line(file, at, code)
-		if not said.is_empty():
-			words[code] = said
+		var parts: Array[String] = []
+		for found in _part.search_all(label):
+			var said := _words.line(found.get_string(1).to_int(), found.get_string(2).to_int(), code)
+			if not said.is_empty():
+				parts.append(said)
+		if not parts.is_empty():
+			words[code] = " ".join(parts)
 	if words.is_empty():
 		return ""
 	_words.translations[key] = words

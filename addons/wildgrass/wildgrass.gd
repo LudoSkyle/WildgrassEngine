@@ -174,6 +174,7 @@ func _init() -> void:
 	dialogue = _service(&"dialogue", _Dialogue, [log, config, hooks, screens, maps, texts])
 	item_effects = _ItemEffects.new(dialogue, moves, natures, config, bag)
 	item_effects.add_to(items)
+	item_effects.party = party
 	items.pokemon_user = party.use_item
 	walkers.dialogue = dialogue
 	walkers.story = story

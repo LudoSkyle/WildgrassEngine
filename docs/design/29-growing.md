@@ -1,6 +1,6 @@
 # Feature 29 — Growing: levels, moves learnt, evolution
 
-Status: steps 1 and 2 implemented.
+Status: steps 1 to 3 implemented.
 
 A Pokémon of the party gains a level, sees its stats grow, learns the moves
 of that level, and may evolve; a TM teaches a move, an evolution stone
@@ -95,14 +95,25 @@ Pokémon Mirage has none of this yet: nothing of it changes.
 ## 3. TMs (`tech`)
 
 - An item of kind `tech` names its move (`data.move`); its name shown is
-  "TM01 Work Up" (its name, then its move's).
-- Used on a Pokémon: not an egg, and its form learns the move by TM (its
-  list of TMs only: Ludovic's choice; the reference takes any move it
-  learns but by breeding). Taught by `teach()`; used up only if learnt and
-  the item is consumed (none of Studio's sample is).
-- **The party screen's notes** gain a third state: TMs and stones say
-  Able / Unable / Learned (Studio's 22:143, 144, 142, colours 1, 2, 3);
-  other items Able / Unable (22:140, 141) as now.
+  "TM01 Work Up" (its name, then its move's). The Studio layer writes it
+  `{text:100012:N} {text:100006:M}`, M the move's Studio number; a label of
+  several Studio lines is kept as their words joined by spaces, in each
+  language.
+- Used on a Pokémon (`Wildgrass.item_effects.tech()`): not an egg, and its
+  form learns the move by TM (its list of TMs only: Ludovic's choice; the
+  reference takes any move it learns but by breeding); one that knows the
+  move already: `can` says null, "learned", in its list or not, as the
+  reference's. Taught by `teach()`; used up
+  only if learnt and the item is consumed (none of Studio's sample is).
+- **The party screen's notes** gain a third state: a use with `notes` (a
+  TM, a stone: `wg.party.apt`, `not_apt`, `learned`, Studio's 22:143, 144,
+  142) says them, kinds `able`, `unable`, `learned` (Studio's colours 1, 2,
+  3); other items Able / Unable (22:140, 141) as before, a `can` saying
+  null coloured as learned, as the reference's. The place keeps the kind
+  shown (`note_kind`).
+- A use with `stays` (a TM) leaves the party screen open after it worked,
+  while the bag holds one more (an item not consumed: always); its notes
+  are told again. Cancel goes back to the bag; those used are taken.
 
 ## 4. Evolution
 

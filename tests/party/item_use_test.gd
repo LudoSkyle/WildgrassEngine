@@ -27,9 +27,11 @@ func before_test() -> void:
 		form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
 		form.abilities.assign([&"static"])
 		form.female_rate = -1.0
+		if id == &"pichu":
+			form.moves.append({"move": &"work_up", "how": &"tm", "level": 0})
 		species.forms.append(form)
 		_world.species.register(species)
-	for move_id: StringName in [&"tackle", &"growl"]:
+	for move_id: StringName in [&"tackle", &"growl", &"work_up"]:
 		var move := WgMove.new()
 		move.id = move_id
 		move.name = String(move_id).capitalize()
@@ -53,6 +55,8 @@ func before_test() -> void:
 	_item(&"protein", "Protein", &"ev", {"stat": &"attack", "count": 10}).plural = "Proteins"
 	_item(&"pomeg", "Pomeg Berry", &"ev", {"stat": &"hp", "count": -10, "friendship": 2})
 	_item(&"adamant_mint", "Adamant Mint", &"nature", {"nature": &"adamant"})
+	_item(&"tm01", "TM01 Work Up", &"tech", {"move": &"work_up"}).consumed = false
+	_item(&"tr01", "TR01 Work Up", &"tech", {"move": &"work_up"})
 
 
 func after_test() -> void:
@@ -436,3 +440,73 @@ func test_a_shortcut_s_key_uses_its_item_through_the_party_and_closes_once_used(
 	assert_bool(is_instance_valid(shortcuts)).is_false()
 	assert_object(_world.screens.top()).is_null()
 	assert_int(_world.bag.count(&"potion")).is_equal(1)
+
+
+func test_a_tm_teaches_its_move_to_one_that_learns_it_by_tm_never_an_egg() -> void:
+	var tm := _world.items.item(&"tm01")
+	var can: Callable = _world.items.pokemon_use_of(tm)["can"]
+	var pichu := _make(&"pichu")
+	var egg := _make(&"pichu")
+	egg.steps_left = 10
+	assert_array([can.call(tm, pichu), can.call(tm, _make(&"eevee")), can.call(tm, egg)]).is_equal([true, false, false])
+	assert_array(await _apply(&"tm01", pichu)).is_equal([true, 1, ["Pichu learned Work Up!"]])
+	assert_bool(pichu.knows(&"work_up")).is_true()
+	# Known: "learned", neither able nor unable; out of its TMs too, as the
+	# reference's.
+	assert_object(can.call(tm, pichu)).is_null()
+	var eevee := _make(&"eevee")
+	eevee.learn(&"work_up")
+	assert_object(can.call(tm, eevee)).is_null()
+	egg.learn(&"work_up")
+	assert_bool(can.call(tm, egg)).is_false()
+
+
+func test_the_party_says_able_unable_learned_and_stays_open_after_a_tm() -> void:
+	_make(&"pichu")
+	_make(&"eevee")
+	_make(&"pichu").learn(&"work_up")
+	_world.bag.add(&"tm01")
+	var got := []
+	_using(&"tm01", got)
+	await _settle()
+	var screen := _party_screen()
+	assert_array(_notes(screen)).is_equal(["ABLE!", "UNABLE!", "LEARNED"])
+	assert_array(screen.get_node("Places").get_children().map(func(place: WgPartyPlace) -> StringName: return place.note_kind)).is_equal([&"able", &"unable", &"learned"])
+	_press("ui_accept")
+	_write()
+	_press("ui_accept")
+	await _settle()
+	_write()
+	assert_str(_box_text()).is_equal("Pichu learned Work Up!")
+	_press("ui_accept")
+	await _settle()
+	# Another may learn it: the screen stays, its notes told again.
+	assert_object(_party_screen()).is_same(screen)
+	assert_array(_notes(screen)).is_equal(["LEARNED", "UNABLE!", "LEARNED"])
+	_press("ui_cancel")
+	await _settle()
+	assert_array(got).is_equal([true])
+	assert_int(_world.bag.count(&"tm01")).is_equal(1)
+
+
+func test_a_consumed_tm_stays_while_one_is_left_and_closes_with_the_last() -> void:
+	_make(&"pichu")
+	_make(&"pichu")
+	_world.bag.add(&"tr01", 2)
+	var got := []
+	_using(&"tr01", got)
+	await _settle()
+	var screen := _party_screen()
+	for at in 2:
+		if at == 1:
+			_press("ui_right")
+		_press("ui_accept")
+		_write()
+		_press("ui_accept")
+		await _settle()
+		_write()
+		_press("ui_accept")
+		await _settle()
+		assert_bool(is_instance_valid(screen) and not screen.is_closed()).is_equal(at == 0)
+	assert_array(got).is_equal([true])
+	assert_int(_world.bag.count(&"tr01")).is_equal(0)

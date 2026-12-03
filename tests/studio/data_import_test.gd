@@ -198,7 +198,9 @@ func test_items_become_the_game_s_their_icons_copied_studio_s_number_kept() -> v
 	_world.sandbox.write_json("Data/Studio/items/hm03.json", {"klass": "TechItem", "id": 422, "dbSymbol": "hm03", "icon": "422", "socket": 3, "isLimited": false, "move": "surf"})
 	_world.sandbox.write("graphics/icons/090.png", "icon")
 	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "game/graphics/")
+	_world.sandbox.write_json("Data/Studio/moves/surf.json", {"klass": "Move", "id": 57, "dbSymbol": "surf"})
 	_texts(100012, {90: "Stardust,Poussière Étoile", 422: "HM03,CS03"})
+	_texts(100006, {57: "Surf,Surf"})
 	_texts(9001, {90: "Stardusts,Poussières Étoile"})
 	assert_int(_importer.write_items()).is_equal(2)
 	var stardust := load(_world.sandbox.root + "items/stardust.tres") as WgItem
@@ -210,7 +212,7 @@ func test_items_become_the_game_s_their_icons_copied_studio_s_number_kept() -> v
 	assert_array([hm.kind, hm.data["move"], hm.icon_path, hm.consumed]).is_equal([&"tech", "surf", "", false])
 	_importer.write_translations()
 	var words := FileAccess.get_file_as_string(_world.sandbox.root + "locale/data.csv")
-	for line: String in ["item.stardust.name,Stardust,Poussière Étoile", "item.stardust.plural,Stardusts,Poussières Étoile", "item.hm03.name,HM03,CS03"]:
+	for line: String in ["item.stardust.name,Stardust,Poussière Étoile", "item.stardust.plural,Stardusts,Poussières Étoile", "item.hm03.name,HM03 Surf,CS03 Surf"]:
 		assert_str(words).contains(line)
 
 

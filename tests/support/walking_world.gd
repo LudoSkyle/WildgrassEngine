@@ -202,6 +202,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	dialogue = Dialogue.new(logger, config, hooks, screens, maps, texts)
 	item_effects = ItemEffects.new(dialogue, moves, natures, config, bag)
 	item_effects.add_to(items)
+	item_effects.party = party
 	items.pokemon_user = party.use_item
 	walkers.dialogue = dialogue
 	walkers.story = story
