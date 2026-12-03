@@ -210,7 +210,7 @@ Pokémon Mirage has none of this yet: nothing of it changes.
 | The reference | We do |
 |---|---|
 | The evolving clone evolves as the scene opens: cancelled, its effects stay (Gimmighoul's 999 coins lost). | It evolves only at the end. |
-| An evolution counts as a catch (the Pokédex, the quests), even cancelled after a battle. | Seen and caught in the Pokédex, never counted as a catch; nothing when cancelled. |
+| An evolution counts as a catch for the quests (`catch_pokemon`), even cancelled after a battle. | Seen and caught in the Pokédex (all about it may be read), never counted as a catch for the quests; nothing when cancelled. |
 | The held item is given up if any evolution of the old species needs it. | Only the one that made it evolve. |
 | The Rare Candy's count starts at 0 (0 uses one and gives it back), cancel does not cancel. | From 1; cancel uses none. |
 | The level limit: three, read differently by `level_up` and by items. | One: the `pokemon` config's `max_level`. |
