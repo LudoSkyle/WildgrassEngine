@@ -13,6 +13,7 @@ func before_test() -> void:
 	_world.sandbox.write("Data/Text/Dialogs/100010.csv", "en,fr\n——,——\nExterior of The Tower,Extérieur de la Tour\nSeaside Route,Route Bordemer\n")
 	_world.sandbox.write_json("Data/Studio/zones/zone_2.json", {"id": 2, "dbSymbol": "zone_2", "klass": "Zone", "maps": [20], "panelId": 7, "forcedWeather": null})
 	_world.sandbox.write_json("Data/Studio/zones/zone_1.json", {"id": 1, "dbSymbol": "zone_1", "klass": "Zone", "maps": [19], "panelId": 1})
+	_world.sandbox.write_json("Data/Studio/zones/zone_0.json", {"id": 0, "dbSymbol": "zone_0", "klass": "Zone", "maps": [2], "panelId": 0})
 	_world.sandbox.write("Data/Studio/zones/zone_9.json", "{ broken")
 	_studio = StudioProject.install(_world)
 	_world.texts.language = "en"
@@ -30,7 +31,9 @@ func test_a_studio_zone_is_named_by_its_line_with_its_panel_as_banner() -> void:
 	assert_str(zone.banner).is_equal("panel_7")
 	assert_str(_world.texts.label(zone.name)).is_equal("Seaside Route")
 	assert_str(_world.texts.label(_world.zones.find(&"zone_1").name)).is_equal("Exterior of The Tower")
-	assert_array(_world.zones.ids()).contains_exactly_in_any_order([&"zone_1", &"zone_2", &"zone_9"])
+	assert_array(_world.zones.ids()).contains_exactly_in_any_order([&"zone_0", &"zone_1", &"zone_2", &"zone_9"])
+	# Panel 0: no banner, its name kept.
+	assert_array([zone.shows_banner, _world.zones.find(&"zone_0").shows_banner, _world.texts.label(_world.zones.find(&"zone_0").name)]).is_equal([true, false, "——"])
 
 
 func test_a_broken_zone_file_is_logged_once() -> void:

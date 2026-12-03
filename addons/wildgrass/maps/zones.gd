@@ -107,7 +107,7 @@ func _on_zone_changed(_old: StringName, new_zone: StringName) -> void:
 	_pending = null
 	# A zone needs no data: without any, no banner.
 	var zone := _catalog.find(new_zone, false) as WgZone if not new_zone.is_empty() else null
-	if zone == null or zone.name.is_empty() or _texts.label(zone.name) == _last_name:
+	if zone == null or zone.name.is_empty() or not zone.shows_banner or _texts.label(zone.name) == _last_name:
 		return
 	_pending = zone
 	_show_pending()

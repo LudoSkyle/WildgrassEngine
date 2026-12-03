@@ -1,5 +1,5 @@
-## Writes a Studio project's species, types, moves, abilities, natures and
-## items into this Godot project, as its own resources and translations,
+## Writes a Studio project's species, types, moves, abilities, natures,
+## items and zones into this Godot project, as its own resources and translations,
 ## with the species' pictures and cries, the items' icons and the sound
 ## design's files (features 23, 22 and 15):
 ##   godot --headless --path <game> -s res://addons/wildgrass/studio/import_data.gd -- <Studio Data folder>
@@ -18,7 +18,7 @@ func _initialize() -> void:
 	var importer := _StudioData.new(args[0])
 	print("%d species, %d types written" % [importer.write_species(), importer.write_types()])
 	print("%d moves, %d abilities, %d natures written" % [importer.write_moves(), importer.write_abilities(), importer.write_natures()])
-	print("%d items written" % importer.write_items())
+	print("%d items, %d zones written" % [importer.write_items(), importer.write_zones()])
 	var translations := importer.write_translations()
 	if not translations.is_empty():
 		print("their words: %s; list its translations in Project Settings > Localization" % translations)

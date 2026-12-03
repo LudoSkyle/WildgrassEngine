@@ -1,6 +1,7 @@
 ## A Studio project's zones (`Data/Studio/zones/<dbSymbol>.json`), read the
 ## first time they are asked for: a source of the zones service. A zone's
-## name is its line of the zone names' texts, its banner `panel_<panelId>`.
+## name is its line of the zone names' texts, its banner `panel_<panelId>`
+## (none for panel 0).
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
@@ -37,6 +38,8 @@ func read(id: StringName) -> WgZone:
 	zone.id = id
 	zone.name = "{text:%d:%d}" % [NAME_TEXTS, int(data["id"])]
 	zone.banner = StringName("panel_%d" % int(data.get("panelId", 0)))
+	# Studio's panel 0: none (feature 30).
+	zone.shows_banner = int(data.get("panelId", 0)) > 0
 	return zone
 
 

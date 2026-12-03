@@ -15,6 +15,7 @@ const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
+const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 ## The party screen as the reference's (feature 25): the Pokémon chosen into
 ## variable 43, an item to hold chosen among the items, balls, medicine and
@@ -29,6 +30,7 @@ const TEXT_FIELDS: Dictionary[StringName, Array] = {
 	&"type": [&"name"],
 	&"species": [&"name", &"genus", &"description"],
 	&"item": [&"name", &"plural", &"description"],
+	&"zone": [&"name"],
 }
 ## Where the cries go, in the game's `audio` folder.
 const CRIES := "cries/"
@@ -65,6 +67,7 @@ var _paths: _StudioPaths
 var _reader: _StudioSpecies
 var _items: _StudioItems
 var _words: _StudioMessages
+var _zones: _StudioZones
 var _label := RegEx.create_from_string("^\\{text:([0-9]+):([0-9]+)\\}( \\{text:[0-9]+:[0-9]+\\})*$")
 var _part := RegEx.create_from_string("\\{text:([0-9]+):([0-9]+)\\}")
 
@@ -79,6 +82,7 @@ func _init(data: String) -> void:
 	_reader = _StudioSpecies.new(_paths, logger)
 	_items = _StudioItems.new(_paths, logger)
 	_words = _StudioMessages.new(data)
+	_zones = _StudioZones.new(_paths, logger)
 
 
 ## Writes every species, its pictures and cries copied; returns how many.
@@ -112,6 +116,11 @@ func write_natures() -> int:
 ## Writes every item, its icon copied; returns how many.
 func write_items() -> int:
 	return _write(&"items", &"item", _items.ids(), _item_with_icon)
+
+
+## Writes every zone (feature 30), its name keyed; returns how many.
+func write_zones() -> int:
+	return _write(&"zones", &"zone", _zones.ids(), _zones.read)
 
 
 ## Writes the words of every text written so far into `texts_file`, a column

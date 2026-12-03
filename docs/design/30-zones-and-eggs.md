@@ -1,6 +1,6 @@
 # Feature 30 — The sample's zones, the egg's pictures
 
-Status: design, to be agreed.
+Status: agreed (Ludovic, 03/12); step 1 implemented.
 
 Two gaps the Studio sample shows today.
 - **Zones:** it has no zones. No banner names the place on arrival, and the
