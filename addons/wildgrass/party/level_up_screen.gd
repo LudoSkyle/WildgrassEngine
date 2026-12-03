@@ -47,9 +47,8 @@ func show_stats() -> void:
 	if named != null:
 		named.text = _label(pokemon.display_name())
 	var shown := get_node_or_null(icon) as TextureRect
-	var form := pokemon.form_data()
-	if shown != null and form != null:
-		shown.texture = first_drawing(form.picture(&"icon", pokemon.is_shiny(), pokemon.gender == WgPokemon.Gender.FEMALE))
+	if shown != null:
+		shown.texture = first_drawing(pokemon.picture(&"icon"))
 	var rows := get_node_or_null(stats)
 	for at in mini(after.size(), stat_texts.size()):
 		var row: Node = rows.get_child(at) if rows != null and at < rows.get_child_count() else null

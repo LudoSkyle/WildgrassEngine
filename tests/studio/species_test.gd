@@ -85,6 +85,8 @@ func test_studio_s_species_become_the_engine_s() -> void:
 		&"footprint": graphics + "pokedex/footprints/0019.png",
 		&"character": graphics + "characters/0019.png", &"character_shiny": graphics + "characters/0019s.png",
 		&"cry": _world.sandbox.root + "audio/se/cries/0019.ogg",
+		# No egg given, none of the reference's names there: `egg`.
+		&"egg_icon": graphics + "pokedex/pokeicon/egg.png", &"egg_front": graphics + "pokedex/pokefront/egg.png",
 	})
 
 
@@ -99,7 +101,24 @@ func test_another_form_has_its_own_texts_types_and_pictures() -> void:
 	assert_that(alolan.pictures).is_equal({
 		&"front": graphics + "pokefront/0019_01.png", &"front_female": graphics + "pokefront/0019_01f.png",
 		&"front_shiny_female": graphics + "pokefrontshiny/0019_01sf.png",
+		&"egg_icon": graphics + "pokeicon/egg.png", &"egg_front": graphics + "pokefront/egg.png",
 	})
+
+
+func test_an_egg_s_pictures_as_its_species_names_them_else_as_the_reference_finds_them() -> void:
+	_rattata()
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "Data/Studio/pokemon/rattata.json"))
+	data["forms"][0]["resources"]["iconEgg"] = "egg_490"
+	_world.sandbox.write_json("Data/Studio/pokemon/rattata.json", data)
+	var graphics := _world.sandbox.root + "graphics/pokedex/"
+	for picture: String in ["pokefront/egg_019_01.png", "pokefront/egg_019.png", "pokefront/egg_rattata.png"]:
+		DirAccess.make_dir_recursive_absolute((graphics + picture).get_base_dir())
+		Image.create(4, 4, false, Image.FORMAT_RGBA8).save_png(graphics + picture)
+	_studio = StudioProject.install(_world)
+	var plain := _world.species.form(&"rattata", 0)
+	var alolan := _world.species.form(&"rattata", 1)
+	assert_array([plain.pictures[&"egg_icon"], plain.pictures[&"egg_front"], alolan.pictures[&"egg_front"]]).is_equal(
+		[graphics + "pokeicon/egg_490.png", graphics + "pokefront/egg_019.png", graphics + "pokefront/egg_019_01.png"])
 
 
 func test_the_names_say_studio_s_words_in_the_language() -> void:

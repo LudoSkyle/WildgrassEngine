@@ -4,8 +4,8 @@ class_name WgSpeciesForm
 extends Resource
 
 ## The picture kinds; each has `_shiny`, `_female` and `_shiny_female`
-## variants.
-const KINDS: Array[StringName] = [&"icon", &"front", &"back", &"footprint", &"character"]
+## variants. An egg's icon and front picture (feature 30), one each.
+const KINDS: Array[StringName] = [&"icon", &"front", &"back", &"footprint", &"character", &"egg_icon", &"egg_front"]
 
 ## Its number: 0, 1…
 @export var form := 0

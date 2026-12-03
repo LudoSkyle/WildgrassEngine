@@ -9,6 +9,7 @@ const ITEM_KEY := "test_party_move_item"
 
 var _world: World
 var _sheet: Texture2D
+var _egg_icon: Texture2D
 var _names := Translation.new()
 
 
@@ -31,6 +32,7 @@ func before_test() -> void:
 	TranslationServer.add_translation(_names)
 	# Two drawings side by side, 16 pixels each.
 	_sheet = ImageTexture.create_from_image(Image.create(32, 16, false, Image.FORMAT_RGBA8))
+	_egg_icon = ImageTexture.create_from_image(Image.create(16, 16, false, Image.FORMAT_RGBA8))
 	for id: StringName in [&"pichu", &"eevee", &"ralts"]:
 		var species := WgSpecies.new()
 		species.id = id
@@ -41,6 +43,7 @@ func before_test() -> void:
 		form.abilities.assign([&"static"])
 		form.female_rate = -1.0
 		form.pictures[&"icon"] = _sheet
+		form.pictures[&"egg_icon"] = _egg_icon
 		species.forms.append(form)
 		_world.species.register(species)
 	for move_id: StringName in [&"tackle", &"cut"]:
@@ -171,6 +174,8 @@ func test_each_place_shows_its_pokemon_the_right_column_lower() -> void:
 	var egg := _place(screen, 2)
 	assert_array([_text(egg, "Name"), _text(egg, "Level"), _text(egg, "Hp"), _text(egg, "Gender")]).is_equal(["Egg", "", "", ""])
 	assert_bool((egg.get_node("Bar") as CanvasItem).visible).is_false()
+	# An egg's icon, not its species' (feature 30).
+	assert_object((egg.get_node("Icon") as TextureRect).texture).is_same(_egg_icon)
 	assert_that((egg.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color).is_equal(egg.colors["egg"])
 	assert_array([pichu.position, eevee.position, egg.position]).is_equal([Vector2(2, 4), Vector2(162, 28), Vector2(2, 68)])
 	assert_str(_prompt(screen)).is_empty()

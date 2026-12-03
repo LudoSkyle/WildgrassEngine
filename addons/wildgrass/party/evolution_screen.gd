@@ -75,9 +75,8 @@ func _on_open(args: Dictionary) -> void:
 	if shown != null and args.get("background") is Texture2D:
 		shown.texture = args["background"]
 	var female := pokemon.gender == WgPokemon.Gender.FEMALE
-	var before := pokemon.form_data()
 	var after := into.find_form(into_form) if into.find_form(into_form) != null else into.find_form(0)
-	_set_picture(old_picture, before.picture(&"front", pokemon.is_shiny(), female) if before != null else null)
+	_set_picture(old_picture, pokemon.picture(&"front"))
 	_set_picture(new_picture, after.picture(&"front", pokemon.is_shiny(), female) if after != null else null)
 	draw_at(0.0)
 

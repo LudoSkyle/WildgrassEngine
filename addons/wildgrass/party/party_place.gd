@@ -158,8 +158,7 @@ func _set_icon() -> void:
 	var icon_node := get_node_or_null(icon) as TextureRect
 	if icon_node == null:
 		return
-	var form := pokemon.form_data()
-	_sheet = form.picture(&"icon", pokemon.is_shiny(), pokemon.gender == WgPokemon.Gender.FEMALE) if form != null else null
+	_sheet = pokemon.picture(&"icon")
 	_drawings = 1
 	if _sheet != null and _sheet.get_height() > 0:
 		_drawings = maxi(_sheet.get_width() / _sheet.get_height(), 1)

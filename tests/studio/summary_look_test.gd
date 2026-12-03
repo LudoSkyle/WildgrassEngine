@@ -9,6 +9,7 @@ const World := preload("res://tests/support/walking_world.gd")
 var _world: World
 var _folder := ""
 var _words := Translation.new()
+var _egg_front := ImageTexture.create_from_image(Image.create(40, 40, false, Image.FORMAT_RGBA8))
 var _front: Texture2D
 
 
@@ -58,6 +59,7 @@ func before_test() -> void:
 		form.female_rate = -1.0 if pair[0] == &"pichu" else 0.0
 		form.front_offset_y = 5
 		form.pictures[&"front"] = _front
+		form.pictures[&"egg_front"] = _egg_front
 		species.forms.append(form)
 		_world.species.register(species)
 	for pair: Array in [[&"cut", &"electric", WgMove.Category.PHYSICAL, 50, 95], [&"growl", &"fairy", WgMove.Category.STATUS, 0, 0],
@@ -240,7 +242,8 @@ func test_an_egg_shows_its_name_ball_and_memo_only_its_picture_lower() -> void:
 		assert_bool(_node(screen, path).visible).override_failure_message(path).is_false()
 	for path: String in ["Top/Ball", "Memo/Name", "Memo/Species", "Memo/Text"]:
 		assert_bool(_node(screen, path).visible).override_failure_message(path).is_true()
-	assert_float(_node(screen, "Top/Picture").position.y).is_equal(119.0 - 48 - 33)
+	assert_object((_node(screen, "Top/Picture") as TextureRect).texture).is_same(_egg_front)
+	assert_float(_node(screen, "Top/Picture").position.y).is_equal(119.0 - 40 - 33)
 	# No page but Memo, nor its keys.
 	_press("ui_right")
 	assert_bool(_node(screen, "Memo").visible).is_true()

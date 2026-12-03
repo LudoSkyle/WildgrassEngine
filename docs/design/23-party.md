@@ -257,3 +257,10 @@ Pokédex told once; the followers walking its first alive; a script's
 choices asked by the next message; each word, the engine's and Studio's
 (the hash's keys, the shiny chances, the choice into its variable, Studio's
 texts), and each translation rule.
+
+## An egg's pictures (feature 30)
+
+`WgPokemon.picture(kind)` gives a Pokémon's picture as its form, shininess
+and gender want; the screens ask it, not its form. An egg shows its form's
+`egg_icon` and `egg_front`, else the `pokemon` config's `egg_pictures`
+(`{icon, front}`), else none: never its species, nor whether it is shiny.

@@ -1,6 +1,6 @@
 # Feature 30 — The sample's zones, the egg's pictures
 
-Status: agreed (Ludovic, 03/12); steps 1 and 2 implemented.
+Status: agreed (Ludovic, 03/12); implemented.
 
 Two gaps the Studio sample shows today.
 - **Zones:** it has no zones. No banner names the place on arrival, and the
@@ -110,7 +110,6 @@ Two gaps the Studio sample shows today.
 ## Not here
 
 - The town map and its zones, Fly, Dig and Teleport, visited zones.
-- The egg's summary: how soon it hatches. It comes with eggs hatching.
 
 ## Tests
 

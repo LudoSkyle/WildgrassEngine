@@ -89,8 +89,7 @@ func _build() -> void:
 ## The icon's drawings, moving as on the party screen.
 func show_stats() -> void:
 	super.show_stats()
-	var form := pokemon.form_data()
-	_sheet = form.picture(&"icon", pokemon.is_shiny(), pokemon.gender == WgPokemon.Gender.FEMALE) if form != null else null
+	_sheet = pokemon.picture(&"icon")
 	_drawings = maxi(_sheet.get_width() / _sheet.get_height(), 1) if _sheet != null and _sheet.get_height() > 0 else 1
 	_step = WgPartyPlace.icon_step(pokemon)
 	for row: Node in get_node(stats).get_children():
