@@ -150,6 +150,11 @@ func bind(pokemon: WgPokemon) -> bool:
 	return _species.has(pokemon.species)
 
 
+## Species `id`; null if unknown.
+func find_species(id: StringName) -> WgSpecies:
+	return _species.find(id)
+
+
 func species_of(pokemon: WgPokemon) -> WgSpecies:
 	return _species.find(pokemon.species)
 

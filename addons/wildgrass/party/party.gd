@@ -149,14 +149,28 @@ func evolution_of(pokemon: WgPokemon, reason: StringName = &"level", given: Stri
 
 
 ## Makes `pokemon` evolve as `evolution` says (feature 29: what
-## `evolution_of()` gives), a coroutine; `forced`, it may not be cancelled
-## (a stone). Its species and form, its ability by its index, the HP it had
-## lost; the held item that made it evolve given up; seen and caught in the
-## Pokédex (no catch counted); the moves of its level and its evolution
-## moves taught; what it leaves behind (`left_behind`). True if it evolved.
-func evolve(pokemon: WgPokemon, evolution: Dictionary, _forced := false) -> bool:
+## `evolution_of()` gives), a coroutine: the `evolution` screen plays it
+## (none known: at once); `forced`, it may not be cancelled (a stone). Then
+## its species and form, its ability by its index, the HP it had lost; the
+## held item that made it evolve given up; seen and caught in the Pokédex
+## (no catch counted); the moves of its level and its evolution moves
+## taught, over the screen; what it leaves behind (`left_behind`). True if
+## it evolved; nothing changed until then.
+func evolve(pokemon: WgPokemon, evolution: Dictionary, forced := false) -> bool:
 	var into := StringName(str(evolution.get("species", "")))
-	if pokemon == null or into.is_empty() or not pokemon.evolve_into(into, int(evolution.get("form", 0))):
+	var species: WgSpecies = _maker.find_species(into) if not into.is_empty() else null
+	if pokemon == null or species == null:
+		return false
+	var screen: WgScreen = null
+	if screens != null and not str(screens.call(&"scene_path", &"evolution")).is_empty():
+		var given := screen_services.duplicate()
+		given.merge({"pokemon": pokemon, "into": species, "into_form": int(evolution.get("form", 0)), "forced": forced}, true)
+		screen = screens.call(&"open", &"evolution", given)
+	if screen != null and not screen.is_closed() and not await screen.call(&"run"):
+		_close(screen)
+		return false
+	if not pokemon.evolve_into(into, int(evolution.get("form", 0))):
+		_close(screen)
 		return false
 	for condition: Dictionary in evolution.get("conditions", []):
 		if StringName(str(condition.get("type", ""))) == &"held_item" and pokemon.held_item == StringName(str(condition.get("value", ""))):
@@ -167,6 +181,7 @@ func evolve(pokemon: WgPokemon, evolution: Dictionary, _forced := false) -> bool
 	var taught: Array[StringName] = form.moves_at(pokemon.level) + form.evolution_moves() if form != null else ([] as Array[StringName])
 	for move in taught:
 		await teach(pokemon, move)
+	_close(screen)
 	_leave_behind(pokemon)
 	return true
 

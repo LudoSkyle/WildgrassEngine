@@ -78,6 +78,28 @@ func test_only_the_top_screen_gets_input() -> void:
 	assert_int(bottom.focus_behavior_recursive).is_equal(Control.FOCUS_BEHAVIOR_DISABLED)
 
 
+func test_a_key_the_top_screen_lets_through_goes_to_the_one_below() -> void:
+	var path := _sandbox.scene("s.tscn", RecordingScreen)
+	for screen_name: StringName in [&"a", &"b", &"c"]:
+		_screens.register(screen_name, path)
+	var bottom := _screens.open(&"a") as RecordingScreen
+	var middle := _screens.open(&"b") as RecordingScreen
+	var top := _screens.open(&"c") as RecordingScreen
+	top.takes = false
+	middle.takes = false
+	assert_bool(_screens.handle_input(InputEventKey.new())).is_false()
+	top.through = true
+	assert_bool(_screens.handle_input(InputEventKey.new())).is_false()
+	middle.through = true
+	assert_bool(_screens.handle_input(InputEventKey.new())).is_true()
+	assert_bool(_screens.took_input()).is_true()
+	assert_array([top.inputs.size(), middle.inputs.size(), bottom.inputs.size()]).is_equal([3, 2, 1])
+	# One taken is not given further down.
+	middle.takes = true
+	_screens.handle_input(InputEventKey.new())
+	assert_array([middle.inputs.size(), bottom.inputs.size()]).is_equal([3, 1])
+
+
 func test_closing_the_top_screen_gives_input_back_to_the_one_below() -> void:
 	var path := _sandbox.scene("s.tscn", RecordingScreen)
 	_screens.register(&"a", path)

@@ -296,6 +296,12 @@ func _on_input(event: InputEvent) -> bool:
 	return false
 
 
+## A message held, written and waiting for nothing, lets keys through to
+## the screen beneath.
+func _lets_input_through() -> bool:
+	return state == State.HELD
+
+
 func _on_frame_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:

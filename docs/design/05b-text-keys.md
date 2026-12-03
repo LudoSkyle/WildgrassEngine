@@ -236,6 +236,9 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.teach.give_up` | Give up on learning the move {move}? | `100022:102` |
 | `wg.teach.did_not` | {pokemon} did not learn {move}. | `100022:103` |
 | `wg.teach.new` | New Move! | `9004:1` |
+| `wg.evolution.evolving` | What? {pokemon} is evolving! | `100031:0` |
+| `wg.evolution.stopped` | Huh? {pokemon} stopped evolving! | `100031:1` |
+| `wg.evolution.evolved` | Congratulations! Your {pokemon} evolved into {species}! | `100031:2` |
 
 ## Berry trees
 

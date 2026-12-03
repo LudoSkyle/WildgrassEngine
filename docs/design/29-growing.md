@@ -1,6 +1,6 @@
 # Feature 29 — Growing: levels, moves learnt, evolution
 
-Status: steps 1 to 3 implemented; step 4 under way (what a Pokémon evolves into).
+Status: steps 1 to 3 implemented; step 4 under way (evolving and its screen done).
 
 A Pokémon of the party gains a level, sees its stats grow, learns the moves
 of that level, and may evolve; a TM teaches a move, an evolution stone
@@ -162,13 +162,26 @@ Pokémon Mirage has none of this yet: nothing of it changes.
   Ninjask leaves a Shedinja behind, with a place in the party and a Poké
   Ball in the bag (used up), a copy of it but its name, held item, status
   and ribbons, healed, in that ball; no message, as the main games'.
-- **The `evolution` screen** (replaceable): over a battle background, the
-  Pokémon's front picture; "What? {pokemon} is evolving!" (31:0) written
-  and left; it turns white (1 s), the old and the new alternate (2.5 s),
-  the white goes (1 s): about 4.5 s, as the reference's frames; the
-  `evolving` music, the cries; then the `evolved` music, "Congratulations!
-  Your {pokemon} evolved into {species}!" (31:2). Cancel, unless forced,
-  before the white goes: "Huh? {pokemon} stopped evolving!" (31:1).
+- **The `evolution` screen** (replaceable, `WgEvolutionScreen`;
+  `{pokemon, into, into_form, forced, background}`; `run()` plays it and
+  says whether it evolved; it stays open while the moves are taught over
+  it, then the party closes it): the front pictures, the old and the new,
+  centred; "What? {pokemon} is evolving!" (31:0) written and held (a held
+  message lets keys through to the screen beneath: cancel reaches it);
+  then, in seconds, as the reference's frames: it turns white (1 s, the
+  screen brighter), the old and the new alternate, both white (2.5 s), the
+  new one's white goes (1 s); the `evolve` music and its cry, then the
+  `evolved` music, the new one's cry, "Congratulations! Your {pokemon}
+  evolved into {species}!" (31:2). Cancel, unless forced, before the white
+  goes: "Huh? {pokemon} stopped evolving!" (31:1). The music before comes
+  back as it closes. Nothing changes until it says it evolved. Studio's
+  look (`WgStudioEvolutionScreen`): the battle background the reference
+  picks out of battle, by the system tag under the player (grass
+  `back_tall_grass`, tall grass `back_taller_grass`, cave, mountain, sand,
+  pond, sea, under water, snow, ice), else `back_grass` outside and
+  `back_building` inside, from `battlebacks/` beside the interface folder
+  (copied by the import); the pictures centred on (160, 120). The sample's
+  `evolve` music is a MIDI file, which Godot does not play: none.
 - **Stones** (`stone`): used on a Pokémon when `evolution_of(pokemon,
   &"stone", item)` gives one; it evolves, forced; one used up.
 - When it is checked: after each level grown (step 1, 5), a stone. Battles
@@ -201,6 +214,7 @@ Pokémon Mirage has none of this yet: nothing of it changes.
 | Studio's "day" (3) for an evolution leaves the morning out: Espeon, Lucario, Lycanroc unevolved in the morning. | Its day is the morning and the day, as the main games'. |
 | Inkay evolves with down held as it is checked. | The same: the main games' console held upside down. |
 | A Dark egg in the party counts for Pancham. | An egg is no Dark Pokémon yet. |
+| Out of battle, snow shows the ice background and ice the snow one. | Each its own. |
 
 ## Tests
 

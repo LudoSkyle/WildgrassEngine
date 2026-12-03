@@ -8,6 +8,7 @@ const ROLES: Dictionary[String, String] = {
 	"cursor": "effect", "confirm": "effect", "cancel": "effect", "menu": "effect", "buzzer": "effect",
 	"bump": "effect", "jump": "effect", "door": "effect",
 	"save": "jingle", "item": "jingle", "key_item": "jingle", "level_up": "jingle",
+	"evolve": "music", "evolved": "music",
 }
 
 ## A crossfade, in seconds.
