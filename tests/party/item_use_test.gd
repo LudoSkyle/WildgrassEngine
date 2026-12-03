@@ -59,6 +59,7 @@ func before_test() -> void:
 	_item(&"tm01", "TM01 Work Up", &"tech", {"move": &"work_up"}).consumed = false
 	_item(&"tr01", "TR01 Work Up", &"tech", {"move": &"work_up"})
 	_item(&"thunder_stone", "Thunder Stone", &"stone", {})
+	_item(&"rare_candy", "Rare Candy", &"level_increase", {"levels": 1, "friendship": 5}).plural = "Rare Candies"
 	_item(&"fire_stone", "Fire Stone", &"stone", {})
 
 
@@ -578,3 +579,80 @@ func test_the_party_says_who_a_stone_works_on_and_stays_while_one_is_left() -> v
 	_press("ui_cancel")
 	await _settle()
 	assert_array([got, _world.bag.count(&"thunder_stone")]).is_equal([[true], 1])
+
+
+## Uses `id` on `pokemon` through its use, answering how many with `ups`
+## presses up (null: cancel), reading every message and stats window;
+## `[used, said]`.
+func _use_candies(id: StringName, pokemon: WgPokemon, ups: Variant) -> Array:
+	_world.screens.register(&"level_up", "res://addons/wildgrass/party/level_up_screen.tscn")
+	var item := _world.items.item(id)
+	var run := [null]
+	var said: Array[String] = []
+	var using := func() -> void: run[0] = await (_world.items.pokemon_use_of(item)["use"] as Callable).call(item, pokemon)
+	using.call()
+	for _frame in 600:
+		if run[0] != null:
+			break
+		await get_tree().process_frame
+		if _world.screens.top() is WgLevelUpScreen:
+			_press("ui_accept")
+			continue
+		var box := _world.dialogue.box
+		if not _world.dialogue.is_open() or box == null or box.state == WgMessageBox.State.IDLE:
+			continue
+		_write()
+		if box.state == WgMessageBox.State.NUMBER:
+			said.append(_box_text())
+			if ups == null:
+				_press("ui_cancel")
+				continue
+			for _up in int(ups):
+				_press("ui_up")
+		elif said.is_empty() or said.back() != _box_text():
+			said.append(_box_text())
+		_press("ui_accept")
+	return [run[0], said]
+
+
+func test_a_rare_candy_works_below_the_limit_or_on_one_that_would_evolve() -> void:
+	var candy := _world.items.item(&"rare_candy")
+	var can: Callable = _world.items.pokemon_use_of(candy)["can"]
+	var pichu := _make(&"pichu")
+	var egg := _make(&"pichu")
+	egg.steps_left = 10
+	var eevee := _make(&"eevee")
+	assert_array([can.call(candy, pichu), can.call(candy, egg)]).is_equal([true, false])
+	_world.pokemon.level_limit = 10
+	assert_bool(can.call(candy, eevee)).is_false()
+	eevee.form_data().evolutions.append({"species": &"pichu", "form": 0, "conditions": [{"type": &"min_level", "value": 10}]})
+	assert_bool(can.call(candy, eevee)).is_true()
+	# At the limit: one candy, no level, the evolution.
+	_world.bag.add(&"rare_candy", 5)
+	var friendship := eevee.friendship
+	assert_array(await _use_candies(&"rare_candy", eevee, 0)).is_equal([1, []])
+	assert_array([eevee.species, eevee.level, eevee.friendship]).is_equal([&"pichu", 10, friendship + 5])
+
+
+func test_rare_candies_ask_how_many_and_grow_as_many_levels() -> void:
+	var pichu := _make(&"pichu")
+	_world.bag.add(&"rare_candy", 3)
+	var friendship := pichu.friendship
+	var used := await _use_candies(&"rare_candy", pichu, 1)
+	assert_array(used).is_equal([2, ["How many Rare Candies would you like to use?", "Pichu grew to Lv. 11!", "Pichu grew to Lv. 12!"]])
+	assert_array([pichu.level, pichu.friendship]).is_equal([12, friendship + 10])
+	# Cancelled: none used.
+	assert_array(await _use_candies(&"rare_candy", pichu, null)).is_equal([0, ["How many Rare Candies would you like to use?"]])
+	assert_int(pichu.level).is_equal(12)
+	# No more than those held.
+	_world.bag.add(&"rare_candy", 1)
+	assert_int((await _use_candies(&"rare_candy", pichu, 5))[0]).is_equal(2)
+	assert_int(pichu.level).is_equal(14)
+	# No more than the levels left: one, not asked.
+	_world.bag.add(&"rare_candy", 5)
+	_world.pokemon.level_limit = 15
+	assert_array(await _use_candies(&"rare_candy", pichu, 5)).is_equal([1, ["Pichu grew to Lv. 15!"]])
+	# An egg: none used.
+	var egg := _make(&"pichu")
+	egg.steps_left = 10
+	assert_array([(await _use_candies(&"rare_candy", egg, 1))[0], egg.level]).is_equal([0, 10])

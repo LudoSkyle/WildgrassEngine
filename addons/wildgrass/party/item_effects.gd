@@ -19,9 +19,9 @@ const CURED: Dictionary[StringName, String] = {
 	&"burn": "wg.use.cured_burn", &"freeze": "wg.use.cured_freeze", &"sleep": "wg.use.woke_up",
 }
 const MOST_FRIENDSHIP := 255
-## Kinds that work on a Pokémon not made yet (Rare Candy, experience):
+## Kinds that work on a Pokémon not made yet (experience, with battles):
 ## used, they say they would have no effect.
-const NOT_YET: Array[StringName] = [&"level_increase", &"exp_give"]
+const NOT_YET: Array[StringName] = [&"exp_give"]
 
 ## What the uses say.
 var hp_text := "wg.use.hp"
@@ -72,6 +72,7 @@ func add_to(items: Object) -> void:
 	items.call(&"add_pokemon_use", &"nature", nature())
 	items.call(&"add_pokemon_use", &"tech", tech())
 	items.call(&"add_pokemon_use", &"stone", stone())
+	items.call(&"add_pokemon_use", &"level_increase", level_increase())
 	for kind in NOT_YET:
 		items.call(&"add_use", kind, _not_yet)
 
@@ -116,6 +117,42 @@ func _stone_use(item: WgItem, pokemon: WgPokemon) -> int:
 	if party == null:
 		return 0
 	return 1 if await party.call(&"evolve", pokemon, party.call(&"evolution_of", pokemon, &"stone", item.id), true) else 0
+
+
+## A Rare Candy (feature 29): `levels` (1) a candy, `friendship` changed a
+## candy. On a Pokémon not an egg, below the level limit or able to evolve
+## by level (as the reference's: one at the limit may still evolve). How
+## many: asked from 1 to the fewest of those held and those the levels
+## left take (1 at the limit), cancel using none; then it grows
+## (`Wildgrass.party.grow()`), each level shown, evolving on the way. The
+## party screen stays open while the bag holds one more.
+func level_increase(read := Callable()) -> Dictionary:
+	return {"can": _level_can.bind(read), "use": _level_use.bind(read), "stays": true}
+
+
+func _level_can(_item: WgItem, pokemon: WgPokemon, _read: Callable) -> bool:
+	if pokemon.is_egg() or pokemon.maker == null or party == null:
+		return false
+	return pokemon.level < int(pokemon.maker.get(&"level_limit")) or not party.call(&"evolution_of", pokemon).is_empty()
+
+
+func _level_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
+	if not _level_can(item, pokemon, read):
+		return 0
+	var fields := _fields(item, read)
+	var per := maxi(int(fields.get("levels", 1)), 1)
+	var left := maxi(int(pokemon.maker.get(&"level_limit")) - pokemon.level, 0)
+	var most := maxi(mini(ceili(float(left) / per), int(_bag.call(&"count", item.id)) if _bag != null else 1), 1)
+	var taken := 1
+	if most > 1:
+		var asked: Variant = await _dialogue.call(&"ask_number", how_many_text, {"min": 1, "max": most, "default": 1, "values": {"item": item.name_for(2)}})
+		if asked == null:
+			return 0
+		taken = int(asked)
+	for _time in taken:
+		_change_friendship(pokemon, fields)
+	await party.call(&"grow", pokemon, taken * per)
+	return taken
 
 
 ## Each kind's use; `read`, called with the item, gives its fields as the
