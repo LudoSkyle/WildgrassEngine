@@ -255,6 +255,9 @@ func test_a_note_s_color_by_its_kind_and_the_item_s_after_it() -> void:
 	assert_that(_fill(note)).is_equal(screen._frame.color_pair(2)[0])
 	place.show_note("1st", &"rank")
 	assert_that(_fill(note)).is_equal(screen._frame.color_pair(1)[0])
+	# A TM's move known: color 3, as the reference's.
+	place.show_note("LEARNED", &"learned")
+	assert_that(_fill(note)).is_equal(screen._frame.color_pair(3)[0])
 	# The held item's name: color 0 again.
 	place.show_item(true)
 	assert_that(_fill(note)).is_equal(screen._frame.color_pair(0)[0])

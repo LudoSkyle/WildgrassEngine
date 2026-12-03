@@ -508,8 +508,9 @@ func _give_and_close() -> void:
 
 
 ## The `use` mode's Use: the item works on the Pokémon under the cursor,
-## on a move asked first if it works on one; used up, the screen closes.
-## One it can't help says so, and the screen stays.
+## on a move asked first if it works on one; used up, the screen closes,
+## unless the use `stays` and the bag has one more (a TM: another may learn
+## it). One it can't help says so, and the screen stays.
 func _use_on() -> void:
 	var pokemon := party.at(index)
 	var found := items.item(item)
@@ -525,18 +526,36 @@ func _use_on() -> void:
 		result = await (how["move_use"] as Callable).call(found, pokemon, slot)
 	else:
 		result = await (how["use"] as Callable).call(found, pokemon)
-	used = int(result)
+	used += int(result)
 	_places[index].refresh()
-	if used > 0:
-		chosen = index
-		close()
+	if int(result) <= 0:
+		return
+	chosen = index
+	if how.get("stays", false) and _more_held(found):
+		_show_able()
+		return
+	close()
+
+
+## True if the bag holds one more `found` than those used.
+func _more_held(found: WgItem) -> bool:
+	return not found.consumed or bag != null and bag.count(item) > used
 
 
 ## True if the item of the `use` mode would help `pokemon` now.
 func _helps(pokemon: WgPokemon) -> bool:
+	return _can(pokemon) == true
+
+
+## What the item's `can` says of `pokemon`: true, false, or null for one
+## it may not help again (a TM's move known: "learned").
+func _can(pokemon: WgPokemon) -> Variant:
 	var found := items.item(item)
 	var can: Callable = items.pokemon_use_of(found).get("can", Callable())
-	return can.is_valid() and bool(can.call(found, pokemon))
+	if not can.is_valid():
+		return false
+	var said: Variant = can.call(found, pokemon)
+	return null if said == null else bool(said)
 
 
 ## Asks which move of `pokemon` the item works on: each it can help with its
@@ -566,13 +585,18 @@ func _choose(text: String, choices: Array, values := {}) -> int:
 	return await dialogue.ask(text, choices, {"values": values})
 
 
-## Each place's note in the `use` mode: whether the item helps it.
+## Each place's note in the `use` mode: whether the item helps it; an item
+## whose use has `notes` (able, unable, learned: a TM) says them, a third
+## kind `learned` for a Pokémon it may not help again.
 func _show_able() -> void:
 	if mode != &"use":
 		return
+	var notes: Array = items.pokemon_use_of(items.item(item)).get("notes", [able_text, unable_text, unable_text])
 	for at in _places.size():
-		var helps := _helps(party.at(at))
-		_places[at].show_note(texts.label(able_text if helps else unable_text), &"able" if helps else &"unable")
+		var can: Variant = _can(party.at(at))
+		var kind: StringName = &"learned" if can == null else &"able" if can else &"unable"
+		var note: String = notes[2] if can == null else notes[0] if can else notes[1]
+		_places[at].show_note(texts.label(note), kind)
 
 
 ## Hands `given` to the Pokémon under the cursor, the one it held back in

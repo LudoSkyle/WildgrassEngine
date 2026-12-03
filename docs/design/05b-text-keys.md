@@ -80,6 +80,9 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.party.use_on` | Use on which Pokémon? | `100023:24` |
 | `wg.party.able` | ABLE! | `100022:140` |
 | `wg.party.unable` | UNABLE! | `100022:141` |
+| `wg.party.apt` | ABLE! (a TM, a stone) | `100022:143` |
+| `wg.party.not_apt` | UNABLE! (a TM, a stone) | `100022:144` |
+| `wg.party.learned` | LEARNED (a TM's move known) | `100022:142` |
 | `wg.party.use` | Use | `100023:209` |
 | `wg.party.move_pp` | {move}  {pp}/{max_pp} | — |
 | `wg.party.which_move_pp` | Restore PP to which move? | `100023:34` |

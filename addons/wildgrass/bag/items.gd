@@ -175,6 +175,10 @@ func use_of(found: WgItem) -> Callable:
 ## the same, maybe a coroutine, returning how many were used up (0: none).
 ## For an item that works on a move: `move_text`, the question; `move_can`
 ## and `move_use`, called with the item, the Pokémon and a `WgMoveSlot`.
+## `can` may say null: it may not help that one again (a TM's move known),
+## a third note on the party screen; `notes`, the party screen's three
+## (able, unable, null's), else its own; `stays`, true to leave the party
+## screen open once used, while the bag holds one more (feature 29).
 func add_pokemon_use(id_or_kind: StringName, use: Dictionary) -> void:
 	_pokemon_uses[id_or_kind] = use
 

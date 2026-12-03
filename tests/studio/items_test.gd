@@ -25,6 +25,8 @@ func before_test() -> void:
 		"id": 383, "dbSymbol": "tm56", "icon": "383", "price": 0, "socket": 3, "position": 0,
 		"isBattleUsable": false, "isMapUsable": true, "isLimited": false, "klass": "TechItem", "isHm": false, "move": "fling",
 	})
+	_world.sandbox.write_json("Data/Studio/moves/fling.json", {"klass": "Move", "id": 374, "dbSymbol": "fling"})
+	_world.sandbox.write("Data/Text/Dialogs/100006.csv", "en,fr\n" + "Move,Capacité\n".repeat(374) + "Fling,Dégommage\n")
 	_world.sandbox.write_json("Data/Studio/items/letter.json", {"id": 9, "dbSymbol": "letter", "socket": 7, "klass": "Item"})
 	_world.sandbox.write("Data/Text/Dialogs/100012.csv", "en,fr\n" + "Thing,Chose\n".repeat(17) + "Potion,Potion\n")
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "graphics/icons")
@@ -56,6 +58,8 @@ func test_a_studio_item_is_read_as_it_is_the_first_time_it_is_asked_for() -> voi
 	assert_str(tm.kind).is_equal("tech")
 	assert_str(tm.pocket).is_equal("tms")
 	assert_bool(tm.consumed).is_false()
+	# Its name, then its move's, as the reference's.
+	assert_str(tm.name).is_equal("{text:100012:383} {text:100006:374}")
 	assert_str(_world.items.item(&"letter").pocket).is_empty()
 	assert_str(_world.items.item(&"letter").kind).is_empty()
 
@@ -133,10 +137,11 @@ func test_a_berry_s_growth_and_yields_and_studio_s_watering_can_are_the_engine_s
 
 
 func test_a_kind_not_made_yet_says_it_would_have_no_effect_and_is_not_used() -> void:
-	_world.bag.add(&"tm56")
-	assert_bool(_world.bag.can_use(&"tm56")).is_true()
+	_world.sandbox.write_json("Data/Studio/items/fire_stone.json", {"id": 82, "dbSymbol": "fire_stone", "socket": 1, "isMapUsable": true, "klass": "StoneItem"})
+	_world.bag.add(&"fire_stone")
+	assert_bool(_world.bag.can_use(&"fire_stone")).is_true()
 	var got := []
-	var using := func() -> void: got.append(await _world.bag.use(&"tm56"))
+	var using := func() -> void: got.append(await _world.bag.use(&"fire_stone"))
 	using.call()
 	_world.dialogue.box.set_process(false)
 	_world.dialogue.box.advance(10.0)
@@ -148,4 +153,4 @@ func test_a_kind_not_made_yet_says_it_would_have_no_effect_and_is_not_used() -> 
 	for _frame in 3:
 		await get_tree().process_frame
 	assert_array(got).is_equal([false])
-	assert_int(_world.bag.count(&"tm56")).is_equal(1)
+	assert_int(_world.bag.count(&"fire_stone")).is_equal(1)

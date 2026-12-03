@@ -29,6 +29,8 @@ const WATERING_CANS: Array[String] = ["sprayduck", "wailmer_pail", "squirt_bottl
 const NAME_TEXTS := 100012
 const DESCRIPTION_TEXTS := 100013
 const PLURAL_TEXTS := 9001
+## Studio's moves' names.
+const MOVE_NAME_TEXTS := 100006
 ## Fields every Studio item has; the others go to `data`.
 const FIELDS: Array[String] = [
 	"klass", "id", "dbSymbol", "icon", "price", "socket", "position", "isLimited", "isMapUsable", "isHoldable",
@@ -129,6 +131,10 @@ func read(id: StringName) -> WgItem:
 	item.kind = StringName(str(data.get("klass", "Item")).trim_suffix("Item").to_snake_case())
 	var number := int(data.get("id", 0))
 	item.name = "{text:%d:%d}" % [NAME_TEXTS, number]
+	# A TM's name tells its move, as the reference's ("TM01 Work Up").
+	var taught := _move_number(str(data.get("move", ""))) if item.kind == &"tech" else 0
+	if taught > 0:
+		item.name += " {text:%d:%d}" % [MOVE_NAME_TEXTS, taught]
 	item.description = "{text:%d:%d}" % [DESCRIPTION_TEXTS, number]
 	item.plural = "{text:%d:%d}" % [PLURAL_TEXTS, number]
 	item.pocket = _pocket(int(data.get("socket", 0)))
@@ -172,6 +178,13 @@ static func berry_line(number: int) -> int:
 	if number > 685:
 		return number - 622
 	return 0
+
+
+## Studio's number of move `id`; 0 if the project has none.
+func _move_number(id: String) -> int:
+	var path := _paths.resolve(&"data", "Studio/moves/%s.json" % id)
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if not id.is_empty() and FileAccess.file_exists(path) else null
+	return int(data.get("id", 0)) if data is Dictionary else 0
 
 
 static func _pocket(socket: int) -> StringName:

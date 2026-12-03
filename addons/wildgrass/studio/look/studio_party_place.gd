@@ -21,7 +21,7 @@ const STATUS_ROWS: Dictionary[StringName, int] = {
 }
 const BAR_WIDTH := 53
 ## A note's color by kind: able and a rank 1, unable and banned 2.
-const NOTE_COLORS: Dictionary[StringName, int] = {&"able": 1, &"rank": 1, &"unable": 2, &"banned": 2, &"none": 0}
+const NOTE_COLORS: Dictionary[StringName, int] = {&"able": 1, &"rank": 1, &"unable": 2, &"banned": 2, &"learned": 3, &"none": 0}
 
 var _frame: _Frame
 var _background: TextureRect
@@ -30,7 +30,6 @@ var _status: TextureRect
 var _bar: TextureRect
 var _fill: TextureRect
 var _item_frame: TextureRect
-var _note_kind: StringName = &""
 
 
 ## Builds its pictures and texts with `frame`, the screen's.
@@ -103,13 +102,11 @@ func refresh() -> void:
 
 func show_item(shown: bool) -> void:
 	super.show_item(shown)
-	_note_kind = &""
 	_show_item_frame()
 
 
 func show_note(note: String, kind: StringName = &"none") -> void:
 	super.show_note(note, kind)
-	_note_kind = kind
 	_show_item_frame()
 
 
@@ -123,7 +120,7 @@ func _show_item_frame() -> void:
 	_item_frame.texture = _Frame.cell(_frame.picture("team/but_object"), 1 if picked else 0, 1, 2)
 	if _item_frame.texture != null:
 		_item_frame.size = _item_frame.texture.get_size()
-	_frame.set_color(held_name, 9 if picked else NOTE_COLORS.get(_note_kind, 0))
+	_frame.set_color(held_name, 9 if picked else NOTE_COLORS.get(note_kind, 0))
 	_Frame.follow_shadow_of(held_name)
 
 
