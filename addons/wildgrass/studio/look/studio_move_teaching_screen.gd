@@ -150,7 +150,7 @@ func refresh() -> void:
 		return
 	var form := pokemon.form_data()
 	var face := get_node("Face") as TextureRect
-	face.texture = form.picture(&"front", pokemon.is_shiny(), pokemon.gender == WgPokemon.Gender.FEMALE) if form != null else null
+	face.texture = pokemon.picture(&"front")
 	if face.texture != null:
 		var drawn := face.texture.get_size()
 		face.size = drawn

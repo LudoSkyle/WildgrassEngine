@@ -58,7 +58,13 @@ const PICTURES: Dictionary[StringName, Array] = {
 	&"back": ["back", "pokedex/pokeback/", "pokedex/pokebackshiny/"],
 	&"footprint": ["footprint", "pokedex/footprints/", "pokedex/footprints/"],
 	&"character": ["character", "characters/", "characters/"],
+	# An egg's (feature 30): one picture, shiny or not.
+	&"egg_icon": ["iconEgg", "pokedex/pokeicon/", "pokedex/pokeicon/"],
+	&"egg_front": ["egg", "pokedex/pokefront/", "pokedex/pokefront/"],
 }
+## The names the reference tries for an egg's picture its species does not
+## give, in order: national number, form, name.
+const EGG_NAMES: Array[String] = ["egg_%03d_%02d", "egg_%03d", "egg_%s_%02d", "egg_%s", "egg"]
 ## Studio's move flags, and the engine's. Studio's `isEffectChance` is not
 ## read: its runtime has no use for it.
 const MOVE_FLAGS: Dictionary[String, StringName] = {
@@ -118,7 +124,7 @@ func read_species(id: StringName) -> WgSpecies:
 	var forms: Variant = data.get("forms", [])
 	for form_data: Variant in forms if forms is Array else []:
 		if form_data is Dictionary:
-			species.forms.append(_form(form_data))
+			species.forms.append(_form(form_data, species.number, id))
 	return species
 
 
@@ -270,7 +276,7 @@ static func generation_of(number: int) -> int:
 	return 0
 
 
-func _form(data: Dictionary) -> WgSpeciesForm:
+func _form(data: Dictionary, number := 0, symbol: StringName = &"") -> WgSpeciesForm:
 	var form := WgSpeciesForm.new()
 	form.form = int(data.get("form", 0))
 	var texts: Variant = data.get("formTextId", {})
@@ -315,12 +321,18 @@ func _form(data: Dictionary) -> WgSpeciesForm:
 	form.front_offset_y = int(data.get("frontOffsetY", 0))
 	var resources: Variant = data.get("resources", {})
 	if resources is Dictionary:
-		_pictures(form, resources)
+		_pictures(form, resources, number, symbol)
 	return form
 
 
-## The form's pictures and cry, as paths in the project's folders.
-func _pictures(form: WgSpeciesForm, resources: Dictionary) -> void:
+## The form's pictures and cry, as paths in the project's folders; an egg's
+## the species does not give found as the reference finds it (`EGG_NAMES`).
+func _pictures(form: WgSpeciesForm, resources: Dictionary, number := 0, symbol: StringName = &"") -> void:
+	for kind: StringName in [&"egg_icon", &"egg_front"]:
+		var key: String = PICTURES[kind][0]
+		if str(resources.get(key, "")).is_empty():
+			resources = resources.duplicate()
+			resources[key] = _egg_file(PICTURES[kind][1], number, form.form, symbol)
 	for kind: StringName in PICTURES:
 		var place: Array = PICTURES[kind]
 		var variants := {
@@ -334,6 +346,20 @@ func _pictures(form: WgSpeciesForm, resources: Dictionary) -> void:
 	var cry := str(resources.get("cry", ""))
 	if not cry.is_empty():
 		form.pictures[&"cry"] = _paths.resolve(&"audio", "se/cries/" + cry)
+
+
+## The first of `EGG_NAMES` in `folder` of the graphics; `egg` if none.
+func _egg_file(folder: String, number: int, form: int, symbol: StringName) -> String:
+	for pattern: String in EGG_NAMES:
+		var named := pattern
+		match pattern.count("%"):
+			1:
+				named = pattern % (number if pattern.contains("%03d") else String(symbol))
+			2:
+				named = pattern % ([number, form] if pattern.contains("%03d") else [String(symbol), form])
+		if FileAccess.file_exists(_paths.resolve(&"graphics", folder + named + ".png")):
+			return named
+	return "egg"
 
 
 func _file(folder: String, id: StringName, what: String) -> Dictionary:

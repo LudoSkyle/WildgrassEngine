@@ -211,10 +211,9 @@ static func move_below(at: int, count: int) -> int:
 
 func _show_pokemon() -> void:
 	var egg := pokemon.is_egg()
-	var form := pokemon.form_data()
 	var shown := get_node_or_null(picture) as TextureRect
 	if shown != null:
-		shown.texture = form.picture(&"front", pokemon.is_shiny(), pokemon.gender == WgPokemon.Gender.FEMALE) if form != null else null
+		shown.texture = pokemon.picture(&"front")
 	_put(name_label, _label(pokemon.display_name()))
 	var sign := ""
 	if not egg and not String(pokemon.species) in _config().gender_in_name:

@@ -385,3 +385,31 @@ func test_the_engine_s_maker_draws_by_its_generator() -> void:
 	_world.pokemon.random.seed = 3
 	var again := _world.pokemon.make(&"pichu", 5)
 	assert_array([first.code, first.ivs, first.gender]).is_equal([again.code, again.ivs, again.gender])
+
+
+func test_an_egg_shows_its_form_s_egg_else_the_game_s_never_its_species() -> void:
+	var form := _world.species.form(&"pichu", 0)
+	var pictures := {}
+	for kind: StringName in [&"icon", &"icon_shiny", &"front", &"egg_icon", &"egg_front"]:
+		pictures[kind] = ImageTexture.create_from_image(Image.create(8, 8, false, Image.FORMAT_RGBA8))
+		form.pictures[kind] = pictures[kind]
+	var pichu := _world.pokemon.make(&"pichu", 5)
+	pichu.code = 3
+	assert_object(pichu.picture(&"icon")).is_same(pictures[&"icon_shiny"])
+	# An egg, shiny or not: its form's egg.
+	pichu.steps_left = 100
+	assert_array([pichu.picture(&"icon"), pichu.picture(&"front")]).is_equal([pictures[&"egg_icon"], pictures[&"egg_front"]])
+	# None in its form: the game's, else none.
+	form.pictures.erase(&"egg_icon")
+	assert_object(pichu.picture(&"icon")).is_null()
+	var path := _world.sandbox.root + "egg.png"
+	Image.create(6, 6, false, Image.FORMAT_RGBA8).save_png(path)
+	(_world.config.get_config(&"pokemon") as WgPokemonConfig).egg_pictures = {"icon": path}
+	var fresh := PokemonMaker.new(_world.logger, _world.config, _world.species, _world.natures, _world.moves, _world.bag, _world.trainer, _world.zones)
+	fresh.bind(pichu)
+	assert_object(pichu.picture(&"icon")).is_not_null()
+	assert_int(pichu.picture(&"icon").get_width()).is_equal(6)
+	assert_object(pichu.picture(&"icon")).is_same(pichu.picture(&"icon"))
+	# Hatched: its own.
+	pichu.steps_left = 0
+	assert_object(pichu.picture(&"front")).is_same(pictures[&"front"])

@@ -255,6 +255,20 @@ func grown_stats() -> Array[int]:
 	return found
 
 
+## Its picture of `kind` (`icon`, `front`…), as its form, shininess and
+## gender want (feature 30). An egg shows an egg: its form's `egg_<kind>`,
+## else the `pokemon` config's `egg_pictures`, else none, never its
+## species, which would tell what hatches; one picture, shiny or not.
+func picture(kind: StringName) -> Texture2D:
+	var form := form_data()
+	if not is_egg():
+		return form.picture(kind, is_shiny(), gender == Gender.FEMALE) if form != null else null
+	var found: Texture2D = form.picture(StringName("egg_%s" % kind)) if form != null else null
+	if found == null and _bound():
+		found = maker.call(&"egg_picture", kind)
+	return found
+
+
 ## Its cry; null if none or not bound.
 func cry() -> AudioStream:
 	var data := form_data()

@@ -7,6 +7,9 @@ extends WgConfig
 ## The most effort values in a stat, and in all of them.
 @export var max_ev := 252
 @export var max_ev_total := 510
+## The game's egg (feature 30): `{icon, front}`, pictures' paths, shown for
+## an egg whose form gives none. Empty: such an egg shows no picture.
+@export var egg_pictures: Dictionary = {}
 
 
 func _validate() -> PackedStringArray:

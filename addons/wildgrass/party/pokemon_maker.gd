@@ -41,6 +41,7 @@ var level_limit := 100
 var _config: _ConfigRegistry
 var _species: _SpeciesData
 var _natures: _Natures
+var _eggs: Dictionary[StringName, Texture2D] = {}
 var _moves: _Moves
 var _bag: _Bag
 var _trainer: _Trainer
@@ -148,6 +149,21 @@ func draw(from: int, to: int) -> int:
 func bind(pokemon: WgPokemon) -> bool:
 	pokemon.maker = self
 	return _species.has(pokemon.species)
+
+
+## The game's egg picture of `kind` (`icon`, `front`), the `pokemon`
+## config's `egg_pictures` (a resource, or a picture file); null if none
+## (feature 30). Read once.
+func egg_picture(kind: StringName) -> Texture2D:
+	if not _eggs.has(kind):
+		var path := str(config().egg_pictures.get(String(kind), ""))
+		var found: Texture2D = null
+		if not path.is_empty() and ResourceLoader.exists(path):
+			found = load(path) as Texture2D
+		elif not path.is_empty() and FileAccess.file_exists(path):
+			found = ImageTexture.create_from_image(Image.load_from_file(path))
+		_eggs[kind] = found
+	return _eggs[kind]
 
 
 ## Species `id`; null if unknown.

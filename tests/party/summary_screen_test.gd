@@ -8,6 +8,7 @@ const World := preload("res://tests/support/walking_world.gd")
 var _world: World
 var _words := Translation.new()
 var _front: Texture2D
+var _egg_front := ImageTexture.create_from_image(Image.create(8, 8, false, Image.FORMAT_RGBA8))
 
 
 func before_test() -> void:
@@ -40,6 +41,7 @@ func before_test() -> void:
 		form.growth_rate = WgExperience.Growth.NORMAL
 		form.female_rate = -1.0
 		form.pictures[&"front"] = _front
+		form.pictures[&"egg_front"] = _egg_front
 		species.forms.append(form)
 		_world.species.register(species)
 	for pair: Array in [[&"cut", WgMove.Category.PHYSICAL, 50, 95], [&"growl", WgMove.Category.STATUS, 0, 0], [&"tackle", WgMove.Category.PHYSICAL, 40, 100]]:
@@ -150,6 +152,7 @@ func test_an_egg_says_how_close_it_is_to_hatching_and_stays_on_memo() -> void:
 		var screen := _open(_made(&"ralts", {"egg": steps}))
 		assert_array(_page(screen)).is_equal(["Name", "Egg", expected[steps]])
 		assert_array([_top(screen, "Name"), _top(screen, "Gender"), _top(screen, "Marks")]).is_equal(["Egg", "", "Poké Ball"])
+		assert_object((screen.get_node(screen.picture) as TextureRect).texture).is_same(_egg_front)
 		_press("ui_right")
 		assert_str(screen.page_shown).is_equal("memo")
 		screen.close()
