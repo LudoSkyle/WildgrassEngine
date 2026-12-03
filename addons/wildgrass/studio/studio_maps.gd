@@ -28,6 +28,8 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/summary/arrow_down": "summary/arrow_down", "interface/exp_bar": "exp_bar", "interface/bar_exp": "bar_exp",
 	"interface/menu_pokemon_hp": "menu_pokemon_hp", "interface/types": "types", "interface/types_en": "types_en",
 	"interface/types_fr": "types_fr", "interface/types_es": "types_es", "interface/skill_categories": "skill_categories",
+	"interface/skill_learn/skill_learn": "skill_learn/skill_learn", "interface/skill_learn/move_selector": "skill_learn/move_selector",
+	"interface/skill_learn/new_move_selector": "skill_learn/new_move_selector",
 	"battlebacks/back_building": "../battlebacks/back_building", "battlebacks/back_grass": "../battlebacks/back_grass",
 	"battlebacks/back_tall_grass": "../battlebacks/back_tall_grass", "battlebacks/back_taller_grass": "../battlebacks/back_taller_grass",
 	"battlebacks/back_cave": "../battlebacks/back_cave", "battlebacks/back_mount": "../battlebacks/back_mount",

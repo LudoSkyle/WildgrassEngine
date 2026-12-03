@@ -223,6 +223,17 @@ func test_the_summary_s_nature_and_memo_lines_say_their_words_as_studio_s() -> v
 	assert_str(_world.texts.label("wg.summary.met", met)).is_equal("Rencontré au N. 5 le 14/11/2023.\nProvenance : Route 1")
 
 
+func test_a_word_s_pauses_wait_as_studio_s() -> void:
+	var rows := PackedStringArray(["en,fr"])
+	for line in 102:
+		rows.append("\"1, [WAIT 20]2, and[WAIT 30]... Ta-da! [VAR PKNICK(0000)] forgot how to use [VAR MOVE(0001)]. And... [VAR PKNICK(0000)] learned [VAR MOVE(0002)]!\",x" if line == 101 else "x,x")
+	_world.sandbox.write("Data/Text/Dialogs/100022.csv", "\n".join(rows) + "\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	assert_str(_world.texts.label("wg.teach.forgot", {"pokemon": "Pichu", "old": "Tackle", "move": "Zap"})).is_equal(
+		"1, [pause=0.333]2, and[pause=0.5]... Ta-da! Pichu forgot how to use Tackle. And... Pichu learned Zap!")
+
+
 func test_installed_once_only() -> void:
 	_world.sandbox.write_json("Data/configs/save_config.json", {"saveKey": 1234})
 	_studio = StudioProject.install(_world)

@@ -27,6 +27,8 @@ func before_test() -> void:
 	})
 	_world.sandbox.write_json("Data/Studio/moves/fling.json", {"klass": "Move", "id": 374, "dbSymbol": "fling"})
 	_world.sandbox.write("Data/Text/Dialogs/100006.csv", "en,fr\n" + "Move,Capacité\n".repeat(374) + "Fling,Dégommage\n")
+	_world.sandbox.write_json("Data/Studio/items/rare_candy.json", {"id": 50, "dbSymbol": "rare_candy", "socket": 6, "isMapUsable": true, "isLimited": true,
+		"klass": "LevelIncreaseItem", "loyaltyMalus": -5, "levelCount": 2})
 	_world.sandbox.write_json("Data/Studio/items/letter.json", {"id": 9, "dbSymbol": "letter", "socket": 7, "klass": "Item"})
 	_world.sandbox.write("Data/Text/Dialogs/100012.csv", "en,fr\n" + "Thing,Chose\n".repeat(17) + "Potion,Potion\n")
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "graphics/icons")
@@ -58,6 +60,8 @@ func test_a_studio_item_is_read_as_it_is_the_first_time_it_is_asked_for() -> voi
 	assert_str(tm.kind).is_equal("tech")
 	assert_str(tm.pocket).is_equal("tms")
 	assert_bool(tm.consumed).is_false()
+	var candy := _world.items.item(&"rare_candy")
+	assert_array([candy.kind, candy.data["levels"], candy.data["friendship"]]).is_equal([&"level_increase", 2, 5])
 	# Its name, then its move's, as the reference's.
 	assert_str(tm.name).is_equal("{text:100012:383} {text:100006:374}")
 	assert_str(_world.items.item(&"letter").pocket).is_empty()

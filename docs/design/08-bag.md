@@ -368,10 +368,10 @@ Wildgrass.items.add_pokemon_use(&"pp", {"can": …, "move_text": "wg.party.which
   (Studio's statuses as the engine's, `DEATH` as `fainted`, confusion and
   flinch left to battle), `pp_heal` as `pp`, `all_pp_heal` as `all_pp`,
   `pp_increase` as `pp_up`, `ev_boost` as `ev`, the mints, by id, as
-  `nature`; `loyaltyMalus` taken from friendship. TMs (`tech`) and
-  evolution stones (`stone`): feature 29. The engine's kinds not made yet,
-  `level_increase` and `exp_give` (Studio's names), say `It won't have any
-  effect.` (`wg.bag.no_effect`), nothing used.
+  `nature`; `loyaltyMalus` taken from friendship. TMs (`tech`), evolution
+  stones (`stone`) and the Rare Candy (`level_increase`): feature 29. The
+  engine's kind not made yet, `exp_give` (Studio's name), says `It won't
+  have any effect.` (`wg.bag.no_effect`), nothing used.
 - Better than the reference: the moves a use can't help are not shown,
   where the reference lets one be chosen and then refuses it. Different: a mint
   changes the nature itself; the reference keeps the first one aside.
@@ -404,8 +404,8 @@ icon, name and count, or `empty_text` (`wg.bag.no_item`).
 
 - Using an item on a Pokémon: with Studio's bag (feature 27).
 - Shops (buying, selling at half price): with the towns that have them.
-- The Rare Candy and experience items: next (feature 29 makes TMs and
-  evolution stones).
+- Experience items: with battles (feature 29 makes TMs, evolution stones
+  and the Rare Candy).
 - A move chosen on the summary screen, the reference's: with Studio's look.
 - A mark on the items registered in the list, the shortcuts' look: with
   Studio's bag (feature 27).

@@ -503,6 +503,8 @@ func _pokedex() -> Dictionary:
 var _placeholders := RegEx.create_from_string("%<(\\w+)>s")
 ## Studio's text codes: `[VAR PKNICK(0000)]`.
 var _codes := RegEx.create_from_string("\\[VAR ([^\\]]+)\\]")
+## Studio's pause in frames, `[WAIT 20]`: the engine's `[pause=seconds]`.
+var _waits := RegEx.create_from_string("\\[WAIT ([0-9]+)\\]")
 ## A word between two color codes, whatever its letters.
 var _colored := RegEx.create_from_string("\\[VAR COLOR\\(\\d+\\)\\][^\\[]+\\[VAR COLOR\\(\\d+\\)\\]")
 ## A number or a full stop, then spaces before a word and its colon.
@@ -530,7 +532,8 @@ func _add_translations() -> void:
 
 
 ## `line` with its `[VAR …]` codes as the engine's placeholders of
-## `LABEL_VALUES`, the others left out.
+## `LABEL_VALUES`, the others left out; its pauses (`[WAIT n]`, frames) as
+## the engine's.
 func _label_codes(label: String, line: String) -> String:
 	var named: Dictionary = LABEL_VALUES.get(label, {})
 	var said := line
@@ -539,6 +542,8 @@ func _label_codes(label: String, line: String) -> String:
 	for found: RegExMatch in _codes.search_all(line):
 		var code := found.get_string(1)
 		said = said.replace(found.get_string(), "{%s}" % named[code] if named.has(code) else "")
+	for wait: RegExMatch in _waits.search_all(said):
+		said = said.replace(wait.get_string(), "[pause=%s]" % String.num(wait.get_string(1).to_int() / 60.0, 3))
 	if label in LABEL_BREAKS:
 		said = _breaks.sub(said, "$1\n", true)
 	return said

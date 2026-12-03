@@ -1,6 +1,6 @@
 # Feature 29 — Growing: levels, moves learnt, evolution
 
-Status: steps 1 to 4 implemented.
+Status: implemented.
 
 A Pokémon of the party gains a level, sees its stats grow, learns the moves
 of that level, and may evolve; a TM teaches a move, an evolution stone
@@ -192,21 +192,25 @@ Pokémon Mirage has none of this yet: nothing of it changes.
 
 ## 5. Rare Candy (`level_increase`)
 
+- `Wildgrass.item_effects.level_increase()`, its fields `levels` (1) a
+  candy and `friendship` (Studio's `levelCount`, `- loyaltyMalus`).
 - Used on a Pokémon: not an egg, and below the level limit or able to
-  evolve by level (as the reference's).
-- "How many {item} would you like to use?" (22:198): from 1 to the fewest
-  of those held and the levels left (`levelCount` a candy), cancel uses
-  none.
-- Friendship: `- loyaltyMalus` a candy (Studio's -5: +5), within 0-255.
-- Then `grow()` for each level, evolving on the way (Charmander at 15 with
-  30 candies: Charmeleon at 16, Charizard at 36); as many used up.
+  evolve by level (as the reference's: one at the limit may still evolve).
+- "How many {item} would you like to use?" (22:198), from 1 (the first
+  shown) to the fewest of those held and those the levels left take (1 at
+  the limit: not asked); cancel uses none.
+- Friendship changed a candy (Studio's -5 malus: +5), within 0-255.
+- Then `grow()` by as many levels, each shown, evolving on the way
+  (Charmander at 15 with 30 candies: Charmeleon at 16, Charizard at 36);
+  as many used up. The party screen stays open while the bag holds one
+  more.
 
 ## Where the reference is wrong, and what we do
 
 | The reference | We do |
 |---|---|
 | The evolving clone evolves as the scene opens: cancelled, its effects stay (Gimmighoul's 999 coins lost). | It evolves only at the end. |
-| An evolution counts as a catch (the Pokédex, the quests), even cancelled after a battle. | Seen and caught in the Pokédex, never counted as a catch; nothing when cancelled. |
+| An evolution counts as a catch for the quests (`catch_pokemon`), even cancelled after a battle. | Seen and caught in the Pokédex (all about it may be read), never counted as a catch for the quests; nothing when cancelled. |
 | The held item is given up if any evolution of the old species needs it. | Only the one that made it evolve. |
 | The Rare Candy's count starts at 0 (0 uses one and gives it back), cancel does not cancel. | From 1; cancel uses none. |
 | The level limit: three, read differently by `level_up` and by items. | One: the `pokemon` config's `max_level`. |

@@ -68,6 +68,7 @@ const EFFECTS: Dictionary[StringName, StringName] = {
 	&"constant_heal": &"heal", &"rate_heal": &"heal", &"status_heal": &"heal",
 	&"status_constant_heal": &"heal", &"status_rate_heal": &"heal",
 	&"pp_heal": &"pp", &"all_pp_heal": &"all_pp", &"pp_increase": &"pp_up", &"ev_boost": &"ev",
+	&"level_increase": &"level_increase",
 }
 
 
@@ -90,6 +91,8 @@ static func effect(kind: StringName, id: StringName, data: Dictionary) -> Dictio
 			return {"kind": &"pp_up", "fields": {"max": bool(data.get("is_max", false)), "friendship": friendship}}
 		&"ev":
 			return {"kind": &"ev", "fields": {"stat": STATS.get(str(data.get("stat", "")), &""), "count": int(data.get("count", 0)), "friendship": friendship}}
+		&"level_increase":
+			return {"kind": &"level_increase", "fields": {"levels": int(data.get("level_count", 1)), "friendship": friendship}}
 	return {}
 
 

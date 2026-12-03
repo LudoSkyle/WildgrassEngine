@@ -234,7 +234,7 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 	_world.sandbox.write("Fonts/PokemonDS.ttf", "not a real font")
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "graphics/interface")
 	_world.sandbox.write_json("Data/Studio/types/water.json", {"klass": "Type", "id": 3, "dbSymbol": "water"})
-	for picture: String in ["interface/menu_button", "interface/menu_icons", "interface/bag_selector", "interface/bag/arrow", "interface/bag/unused", "interface/team/select_button", "pokedex/buttons", "icons/return", "interface/types_fr", "interface/summary/moves"]:
+	for picture: String in ["interface/menu_button", "interface/menu_icons", "interface/bag_selector", "interface/bag/arrow", "interface/bag/unused", "interface/team/select_button", "pokedex/buttons", "icons/return", "interface/types_fr", "interface/summary/moves", "interface/skill_learn/skill_learn", "battlebacks/back_cave"]:
 		DirAccess.make_dir_recursive_absolute((_world.sandbox.root + "graphics/%s.png" % picture).get_base_dir())
 		Image.create(4, 4, false, Image.FORMAT_RGBA8).save_png(_world.sandbox.root + "graphics/%s.png" % picture)
 	_world.sandbox.write_json("config/dialogue.json", {"colors": ["#ffffff"]})
@@ -254,6 +254,9 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/interface/team/select_button.png")).is_true()
 	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/interface/icons/return.png")).is_true()
 	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/interface/summary/moves.png")).is_true()
+	# Learning a move's, and the battle backgrounds beside the interface (feature 29).
+	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/interface/skill_learn/skill_learn.png")).is_true()
+	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/battlebacks/back_cave.png")).is_true()
 	var look: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/look.json"))
 	# Each type's row in the types' sheet: Studio's number for it.
 	assert_dict(look["type_rows"]).is_equal({"water": 3.0})
