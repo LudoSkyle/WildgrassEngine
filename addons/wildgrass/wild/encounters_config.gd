@@ -32,6 +32,14 @@ extends WgConfig
 @export var scare_abilities: Array[String] = ["keen_eye", "intimidate"]
 @export var scare_levels := 5
 
+## Fishing (feature 31), as the reference's.
+@export_group("Rods")
+## Each rod's chance of a bite, in percent.
+@export var rod_bites: Dictionary = {"old_rod": 30.0, "good_rod": 45.0, "super_rod": 60.0}
+## The lead's abilities that make bites likelier: times `bite_favour`.
+@export var bite_abilities: Array[String] = ["sticky_hold", "suction_cups"]
+@export var bite_favour := 1.5
+
 
 func _validate() -> PackedStringArray:
 	var problems := PackedStringArray()

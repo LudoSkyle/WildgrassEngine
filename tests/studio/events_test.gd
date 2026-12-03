@@ -167,6 +167,11 @@ func test_an_event_location_is_set_by_cell_by_variables_or_by_swapping() -> void
 	assert_array([swap.character, swap.mode, swap.other, swap.direction]).is_equal([-1, WgEventSetEventLocation.Mode.SWAP, 4, Vector2i.RIGHT])
 
 
+func test_a_wild_troop_s_battle_is_a_wild_battle_another_kept() -> void:
+	var built := _events.build_commands([command(301, [1, true, false]), command(301, [30, true, false]), command(301, [5, false, false])])
+	assert_array([built[0] is WgEventWildBattle, built[1] is WgEventWildBattle, built[2] is WgEventRaw]).is_equal([true, true, true])
+
+
 func test_a_script_of_studio_s_words_is_written_in_gdscript_others_kept_raw() -> void:
 	var cases := {
 		"set_self_switch(true, \"A\", 7)": "set_self_switch(true, \"A\", 7)",
@@ -179,6 +184,11 @@ func test_a_script_of_studio_s_words_is_written_in_gdscript_others_kept_raw() ->
 		"delete_this_event_forever": "delete_this_event_forever()",
 		"$game_switches[4] = gv[1] >= 2": "set_gs(4, gv(1) >= 2)",
 		"get_character(3).direction = 2": "get_character(3).direction = 2",
+		# The wild encounters' words (feature 31).
+		"$wild_battle.any_fish?(:normal, true)": "wild_battle.any_fish(&\"normal\", true)",
+		"$wild_battle.check_fishing_chances(:mega)": "wild_battle.check_fishing_chances(&\"mega\")",
+		"$wild_battle.any_hidden_pokemon?": "wild_battle.any_hidden_pokemon()",
+		"gp.enter_in_fishing_state": "gp.enter_in_fishing_state()",
 	}
 	for ruby: String in cases:
 		var made := _built(355, [ruby]) as WgEventScript
@@ -273,6 +283,10 @@ func test_a_script_condition_is_written_as_a_gdscript_expression() -> void:
 		"get_self_switch(\"B\")": "get_self_switch(\"B\")",
 		"$bag.contain_item?(:coin_case)": "bag.contain_item(&\"coin_case\")",
 		"!$bag.has_item?(:hm03) && $bag.item_quantity(:intriguing_stone) >= 5": "not bag.has_item(&\"hm03\") and bag.item_quantity(&\"intriguing_stone\") >= 5",
+		# A system tag faced, by the reference's names (feature 31).
+		"gp.front_system_tag == ::Game_Player::HeadButt": "gp.front_system_tag == 388",
+		"$game_player.front_system_tag == ::GameData::SystemTags::WaterFall": "gp.front_system_tag == 387",
+		"$wild_battle.any_fish?(:normal)": "wild_battle.any_fish(&\"normal\")",
 	}
 	for ruby: String in cases:
 		var made := _built(111, [12, ruby]) as WgEventIf

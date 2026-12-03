@@ -42,6 +42,8 @@ const EVENT_SOUNDS: Dictionary[int, Array] = {
 ## The states a player's look has sheets for, by Studio's names.
 const LOOK_STATES: Array[String] = ["walk", "run"]
 ## RPG Maker's weathers by number.
+## The reference's troops of a wild battle (Battle Processing).
+const WILD_TROOPS: Array[int] = [1, 30]
 const WEATHERS: Array[StringName] = [&"none", &"rain", &"storm", &"snow"]
 ## RPG Maker's directions.
 const DIRECTIONS: Dictionary[int, Vector2i] = {2: Vector2i.DOWN, 4: Vector2i.LEFT, 6: Vector2i.RIGHT, 8: Vector2i.UP}
@@ -589,6 +591,14 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			else:
 				money.amount = int(p[2])
 			return money
+		301:
+			# The reference's wild troops (1, 30): a wild battle (feature 31).
+			if not p.is_empty() and int(p[0]) in WILD_TROOPS:
+				return WgEventWildBattle.new()
+			var trainer_battle := WgEventRaw.new()
+			trainer_battle.code = code
+			trainer_battle.parameters = p
+			return trainer_battle
 		132:
 			var battle := _battle_music(p[0] if p[0] is Dictionary else {})
 			if battle != null:

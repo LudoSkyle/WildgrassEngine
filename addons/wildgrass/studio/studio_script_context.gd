@@ -14,6 +14,7 @@ const _StudioMap := preload("res://addons/wildgrass/studio/studio_map.gd")
 const _StudioFollowMe := preload("res://addons/wildgrass/studio/studio_follow_me.gd")
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
 const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
+const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
 
 ## Studio's common event shown as a trainer appears (a player seen in a band).
 const APPEARANCE := 2
@@ -74,6 +75,11 @@ var gm: _StudioMap:
 var bag: _StudioBag:
 	get:
 		return _StudioBag.new(_events().get(&"bag"), _events().get(&"items"), _events().get(&"story"))
+## The wild encounters, as the reference's scripts fish and smash rocks
+## (`$wild_battle`, feature 31).
+var wild_battle: _StudioWildBattle:
+	get:
+		return _StudioWildBattle.new(_events().get(&"encounters"), player)
 ## The followers' line, as Studio's scripts turn it off and back.
 var follow_me: _StudioFollowMe:
 	get:

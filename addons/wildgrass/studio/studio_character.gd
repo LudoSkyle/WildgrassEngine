@@ -7,6 +7,8 @@ extends RefCounted
 
 const DIRECTIONS: Dictionary[int, Vector2i] = {2: Vector2i.DOWN, 4: Vector2i.LEFT, 6: Vector2i.RIGHT, 8: Vector2i.UP}
 
+const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
+
 ## The engine's character.
 var walker: WgWalker
 var x: int:
@@ -60,6 +62,14 @@ var offset_shadow_screen_y: Variant:
 		return _units(walker.shadow_offset.y)
 	set(value):
 		walker.shadow_offset.y = _pixels(value)
+## The number of the system tag of the cell it faces (feature 31), as the
+## reference's tags; 0 if none.
+var front_system_tag: int:
+	get:
+		var events: Object = _events.get_ref()
+		var tiles: Object = events.get(&"tiles") if events != null else null
+		var named: Variant = tiles.call(&"data", walker.cell + walker.facing, &"system_tag") if tiles != null else null
+		return _StudioMaps.TAG_NAMES.find_key(str(named)) if named != null and _StudioMaps.TAG_NAMES.find_key(str(named)) != null else 0
 var shadow_disabled: bool:
 	get:
 		return not walker.shadow_shown
@@ -72,6 +82,15 @@ var _events: WeakRef
 func _init(moved: WgWalker, events: Object) -> void:
 	walker = moved
 	_events = weakref(events)
+
+
+## The reference's fishing pose: none yet, the player as it stands.
+func enter_in_fishing_state() -> void:
+	pass
+
+
+func leave_fishing_state() -> void:
+	pass
 
 
 ## Puts it on cell (`to_x`, `to_y`) of its map, at once.

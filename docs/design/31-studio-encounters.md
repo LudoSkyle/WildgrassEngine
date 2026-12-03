@@ -1,6 +1,6 @@
 # Feature 31 — The sample's wild encounters
 
-Status: agreed (Ludovic, 03/12); steps 1 to 3 implemented.
+Status: agreed (Ludovic, 03/12); implemented, but Sweet Scent and Honey (with the field moves).
 
 The sample has tall grass, caves and water, and no wild Pokémon. Its maps
 name their zone (feature 30), and its tiles say which terrain they are
@@ -142,10 +142,18 @@ reference's first, even fainted or an egg):
 ## 4. Tools: rods, Rock Smash, Headbutt, Sweet Scent, Honey
 
 - The sample's common events call them through scripts: `check_fishing_chances(:normal | :super | :mega)`, `any_fish?(rod, start)`, `any_hidden_pokemon?(:rock | :headbutt, start)`, `enter_in_fishing_state`.
-  - The script context gains those words.
-  - The engine gains `Wildgrass.encounters.draw(terrain, tool)` on the cell
-    the player faces (feature 14 has it on the player's cell), and
-    `fishing_bite(rod)`.
+  - The script context gains those words (`wild_battle`, the Studio
+    layer's `studio_wild_battle.gd`); `gp.enter_in_fishing_state` and
+    `leave_fishing_state` do nothing yet (no fishing pose); `gp.front_system_tag`
+    is the faced cell's tag number, and the reference's names of system
+    tags (`::Game_Player::HeadButt`) are their numbers.
+  - The engine gains, on the cell the player faces: `faced(walker)`,
+    `can_draw_facing(walker, tool)`, `draw_facing(walker, tool)` (kept as
+    `pending`, `take_pending()`), and `fishing_bite(walker, rod)` (the
+    `encounters` config's `rod_bites`, `bite_abilities`, `bite_favour`).
+  - **`WgEventWildBattle`:** the reference's Battle Processing of its wild
+    troops (1, 30) meets the pending Pokémon, as a step's (feature 14's
+    `meet`); nothing if none waits.
 - **Bites**, as the reference's:
   - 30 % (Old Rod), 45 % (Good Rod), 60 % (Super Rod);
   - × 1.5 with Sticky Hold or Suction Cups;
@@ -153,8 +161,9 @@ reference's first, even fainted or an egg):
   - always with 3 or more.
 - **Its words:** "Nothing seems to be biting..." (39:11), "It seems like
   you might get a bite if you move back a bit..." (39:12).
-- **Sweet Scent and Honey** bring out one of the cell's tables at once,
-  "There doesn't seem to be anything here..." (39:7) without one.
+- **Sweet Scent and Honey** will bring out one of the cell's tables at
+  once, "There doesn't seem to be anything here..." (39:7) without one:
+  with the field moves and the items that need them.
 - **The sample's oddities kept, said here:**
   - its Super Rod groups belong to no zone, so they never bite;
   - its Rock Smash compares to the variable 42 (the Soot Sack's count),

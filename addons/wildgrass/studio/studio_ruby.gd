@@ -13,20 +13,21 @@
 ##   `memory["x"] = …`, `:name` as `&"name"`, strings in double quotes.
 extends RefCounted
 
+const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const PRECEDENCE: Dictionary[String, int] = {
 	"or": 1, "and": 2, "not": 3, "==": 4, "!=": 4, "<": 4, ">": 4, "<=": 4, ">=": 4,
 	"+": 5, "-": 5, "*": 6, "/": 6, "%": 6, "neg": 7, "value": 8,
 }
 ## The members of what Studio's words give: a character, the text variables.
 const CHARACTER_MEMBERS: Array[String] = [
-	"x", "y", "z", "direction", "offset_screen_x", "offset_screen_y", "offset_shadow_screen_x", "offset_shadow_screen_y", "shadow_disabled",
+	"x", "y", "z", "direction", "front_system_tag", "offset_screen_x", "offset_screen_y", "offset_shadow_screen_x", "offset_shadow_screen_y", "shadow_disabled",
 ]
 const CHARACTER_WRITTEN: Array[String] = [
 	"z", "direction", "offset_screen_x", "offset_screen_y", "offset_shadow_screen_x", "offset_shadow_screen_y", "shadow_disabled",
 ]
 const CHARACTER_METHODS: Array[String] = [
 	"moveto", "reset_follower", "leave_cycling_state", "animate_from_charset", "cancel_charset_animation", "wait_charset_animation",
-	"set_follower", "find_path", "stop_path", "emotion", "set_appearance_set",
+	"set_follower", "find_path", "stop_path", "emotion", "set_appearance_set", "enter_in_fishing_state", "leave_fishing_state",
 ]
 ## The trainer's (`$trainer`): read and written, called.
 const TRAINER_MEMBERS: Array[String] = ["name"]
@@ -65,6 +66,9 @@ const TEXT_MODULE := "PFM::Text"
 const ACTORS := "$actors"
 const PARTY := "$pokemon_party"
 const BAG := "$bag"
+const WILD_BATTLE := "$wild_battle"
+## The wild encounters' (`$wild_battle`, feature 31): called.
+const WILD_METHODS: Array[String] = ["check_fishing_chances", "any_fish", "any_hidden_pokemon"]
 
 ## The methods of the words (a method of the script context, with its
 ## inherited ones): a call to any other is not translated.
@@ -382,6 +386,11 @@ func _primary() -> Array:
 		var word := last.to_snake_case()
 		if word in MODULES:
 			return [word, 8]
+		# A system tag (`::Game_Player::HeadButt`, `GameData::SystemTags::
+		# WaterFall`): its number (feature 31).
+		var tag := system_tag_number(last)
+		if tag > 0:
+			return [str(tag), 8]
 		_fail(token)
 		return ["", 8]
 	if token == ACTORS:
@@ -397,6 +406,11 @@ func _primary() -> Array:
 		return ["game_trainer", 8]
 	if token == BAG:
 		return ["bag", 8]
+	if token == WILD_BATTLE:
+		return ["wild_battle", 8]
+	if token == "::" and _peek() != "" and _peek()[0] == _peek()[0].to_upper():
+		token = _peek()
+		_at += 1
 	return _call(token)
 
 
@@ -452,7 +466,7 @@ func _postfix(value: Array) -> Array:
 				or is_pokemon and member in POKEMON_METHODS or value[0] == "actors" and member in ACTORS_METHODS \
 				or value[0] == "pokemon_party" and member in PARTY_METHODS or value[0] == "gm" and member in MAP_METHODS \
 				or value[0] == "follow_me" and member in FOLLOW_ME_METHODS or value[0] == "game_trainer" and member in TRAINER_METHODS \
-				or value[0] == "bag" and member in BAG_METHODS:
+				or value[0] == "bag" and member in BAG_METHODS or value[0] == "wild_battle" and member in WILD_METHODS:
 			var listed: Array[String] = []
 			if _take("("):
 				listed = _arguments(")")
@@ -523,3 +537,13 @@ func _unquoted(token: String) -> String:
 ## `text` as a GDScript string: double quotes, `\\`, `\"`, `\n`, `\t`.
 static func quoted(text: String) -> String:
 	return "\"%s\"" % text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\t", "\\t")
+
+
+## The number of the reference's system tag named `named` (`HeadButt`,
+## `WaterFall`, `Whirlpool`), as the map importer names them; 0 if none.
+static func system_tag_number(named: String) -> int:
+	var wanted := named.to_lower().replace("_", "")
+	for number: int in _StudioMaps.TAG_NAMES:
+		if String(_StudioMaps.TAG_NAMES[number]).replace("_", "") == wanted:
+			return number
+	return 0
