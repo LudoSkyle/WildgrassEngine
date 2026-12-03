@@ -105,38 +105,48 @@ func use_item(id: StringName) -> int:
 
 ## Grows `pokemon` by `levels`, one at a time (feature 29): each level
 ## gained, the `level_up` sound, `grew_text` said, the `level_up` screen
-## showing its stats until confirmed. Stops at the level limit; returns
-## the levels gained.
+## showing its stats until confirmed, that level's moves taught; then,
+## gained or not, whether it evolves by level (`evolve()`, the player may
+## cancel), as the reference's: one at the level limit may still evolve.
+## Stops at the limit; returns the levels gained.
 func grow(pokemon: WgPokemon, levels := 1) -> int:
-	var dialogue: Object = screen_services.get("dialogue")
-	var audio: Object = screen_services.get("audio")
-	var texts: Object = screen_services.get("texts")
 	var gained := 0
 	for _level in levels:
 		var stats := pokemon.level_up()
+		if not stats.is_empty():
+			gained += 1
+			await _grown(pokemon, stats)
+		var evolution := evolution_of(pokemon)
+		if not evolution.is_empty():
+			await evolve(pokemon, evolution)
 		if stats.is_empty():
 			break
-		gained += 1
-		changed.emit()
-		if audio != null:
-			audio.call(&"play", &"level_up")
-			if dialogue != null and audio.call(&"is_jingle_playing"):
-				# The message, once shown, waits for the jingle.
-				var finished := Signal(audio, &"jingle_finished")
-				dialogue.connect(&"page_shown", func() -> void: dialogue.call(&"hold_until", finished), CONNECT_ONE_SHOT)
-		if dialogue != null:
-			var named: String = texts.call(&"label", pokemon.display_name()) if texts != null else pokemon.display_name()
-			await dialogue.call(&"say", grew_text, {"values": {"pokemon": named, "level": str(pokemon.level)}})
-		var given := screen_services.duplicate()
-		given.merge({"pokemon": pokemon, "before": stats["before"], "after": stats["after"]}, true)
-		var opened: WgScreen = screens.call(&"open", &"level_up", given) if screens != null else null
-		if opened != null and not opened.is_closed():
-			await opened.closed
-		var form := pokemon.form_data()
-		for move in form.moves_at(pokemon.level) if form != null else ([] as Array[StringName]):
-			if not pokemon.knows(move):
-				await teach(pokemon, move)
 	return gained
+
+
+## What a level gained shows: the sound, the message, the stats, the moves.
+func _grown(pokemon: WgPokemon, stats: Dictionary) -> void:
+	var dialogue: Object = screen_services.get("dialogue")
+	var audio: Object = screen_services.get("audio")
+	var texts: Object = screen_services.get("texts")
+	changed.emit()
+	if audio != null:
+		audio.call(&"play", &"level_up")
+		if dialogue != null and audio.call(&"is_jingle_playing"):
+			# The message, once shown, waits for the jingle.
+			var finished := Signal(audio, &"jingle_finished")
+			dialogue.connect(&"page_shown", func() -> void: dialogue.call(&"hold_until", finished), CONNECT_ONE_SHOT)
+	if dialogue != null:
+		var named: String = texts.call(&"label", pokemon.display_name()) if texts != null else pokemon.display_name()
+		await dialogue.call(&"say", grew_text, {"values": {"pokemon": named, "level": str(pokemon.level)}})
+	var given := screen_services.duplicate()
+	given.merge({"pokemon": pokemon, "before": stats["before"], "after": stats["after"]}, true)
+	var opened: WgScreen = screens.call(&"open", &"level_up", given) if screens != null else null
+	if opened != null and not opened.is_closed():
+		await opened.closed
+	var form := pokemon.form_data()
+	for move in form.moves_at(pokemon.level) if form != null else ([] as Array[StringName]):
+		await teach(pokemon, move)
 
 
 ## What `pokemon` evolves into (feature 29) for `reason`: `level` (growing

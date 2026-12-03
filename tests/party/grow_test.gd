@@ -183,3 +183,75 @@ func test_studio_s_window_where_the_reference_places_it_its_icon_moving() -> voi
 	screen._process(0.2)
 	assert_array([drawn, cut.region]).is_equal([Rect2(0, 0, 16, 16), Rect2(16, 0, 16, 16)])
 	screen.close()
+
+
+## Pichu evolves into Pikachu from level `level`.
+func _pikachu_from(level: int) -> void:
+	var species := WgSpecies.new()
+	species.id = &"pikachu"
+	species.name = "Pikachu"
+	var form := WgSpeciesForm.new()
+	form.base_stats.assign({&"hp": 35, &"attack": 55, &"defense": 40, &"speed": 90, &"special_attack": 50, &"special_defense": 50})
+	form.abilities.assign([&"static"])
+	form.female_rate = -1.0
+	species.forms.append(form)
+	_world.species.register(species)
+	_world.species.find(&"pichu").forms[0].evolutions.assign([{"species": &"pikachu", "form": 0, "conditions": [{"type": &"min_level", "value": level}]}])
+
+
+## Grows, every message read and every screen confirmed; the levels gained.
+func _grow(pokemon: WgPokemon, levels: int) -> int:
+	var gained := [null]
+	var growing := func() -> void: gained[0] = await _world.party.grow(pokemon, levels)
+	growing.call()
+	for _frame in 300:
+		if gained[0] != null:
+			break
+		await await_idle_frame()
+		if _world.screens.top() is WgLevelUpScreen:
+			_press("ui_accept")
+		elif _world.dialogue.is_open() and _world.dialogue.box != null and _world.dialogue.box.state != WgMessageBox.State.IDLE:
+			_write()
+			_press("ui_accept")
+	return gained[0]
+
+
+func test_it_evolves_on_the_way_and_grows_on_as_its_evolution() -> void:
+	_pikachu_from(11)
+	var pichu := _pichu(10)
+	assert_int(await _grow(pichu, 2)).is_equal(2)
+	assert_array([pichu.species, pichu.level]).is_equal([&"pikachu", 12])
+
+
+func test_at_the_limit_it_gains_nothing_but_may_still_evolve() -> void:
+	_pikachu_from(10)
+	var pichu := _pichu(10)
+	_world.pokemon.level_limit = 10
+	assert_int(await _grow(pichu, 3)).is_equal(0)
+	assert_array([pichu.species, pichu.level]).is_equal([&"pikachu", 10])
+
+
+func test_at_the_limit_an_evolution_cancelled_is_not_asked_again() -> void:
+	_pikachu_from(10)
+	_world.screens.register(&"evolution", "res://addons/wildgrass/party/evolution_screen.tscn")
+	var pichu := _pichu(10)
+	_world.pokemon.level_limit = 10
+	var gained := [null]
+	var growing := func() -> void: gained[0] = await _world.party.grow(pichu, 3)
+	growing.call()
+	var said := []
+	for _frame in 300:
+		if gained[0] != null:
+			break
+		await await_idle_frame()
+		var evolving := _world.screens.stack().filter(func(each: WgScreen) -> bool: return each is WgEvolutionScreen)
+		if not evolving.is_empty() and (evolving[0] as WgEvolutionScreen).clock >= 0.0:
+			_press("ui_cancel")
+		elif _world.dialogue.is_open() and _world.dialogue.box != null and _world.dialogue.box.state != WgMessageBox.State.IDLE:
+			_write()
+			if said.is_empty() or said.back() != _world.dialogue.box.shown_text():
+				said.append(_world.dialogue.box.shown_text())
+			if _world.dialogue.box.state != WgMessageBox.State.HELD:
+				_press("ui_accept")
+	assert_array([gained[0], pichu.species]).is_equal([0, &"pichu"])
+	assert_array(said).is_equal(["What? Pichu is evolving!", "Huh? Pichu stopped evolving!"])

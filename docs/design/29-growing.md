@@ -215,6 +215,7 @@ Pokémon Mirage has none of this yet: nothing of it changes.
 | Inkay evolves with down held as it is checked. | The same: the main games' console held upside down. |
 | A Dark egg in the party counts for Pancham. | An egg is no Dark Pokémon yet. |
 | Out of battle, snow shows the ice background and ice the snow one. | Each its own. |
+| At the level limit, an evolution cancelled is asked again for each candy left. | Asked once: growing stops at the limit. |
 
 ## Tests
 
