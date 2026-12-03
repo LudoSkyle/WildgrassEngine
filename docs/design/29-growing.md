@@ -1,0 +1,160 @@
+# Feature 29 — Growing: levels, moves learnt, evolution
+
+Status: step 1 implemented.
+
+A Pokémon of the party gains a level, sees its stats grow, learns the moves
+of that level, and may evolve; a TM teaches a move, an evolution stone
+makes it evolve, a Rare Candy gives it levels. As the reference's: its
+steps, screens, words and sounds; better where it is wrong (below).
+
+Not here: experience from battles (with battles: it will call the same
+`grow`), trades and their evolutions (with trading), eggs hatching, the
+move reminder and tutors, Exp. Candies (`exp_give`), Mega Evolution
+(`gemme` conditions are never true, as in the reference outside battle).
+Pokémon Mirage has none of this yet: nothing of it changes.
+
+## In steps (one PR each, in this order)
+
+1. **Levels**: `level_up()`, `Wildgrass.party.grow()`, the stats window.
+2. **Learning a move**: `Wildgrass.party.teach()` and its screen.
+3. **TMs** (`tech`): taught from the bag, a third note on the party screen.
+4. **Evolution**, then **stones** (`stone`): its conditions, its scene.
+5. **Rare Candy** (`level_increase`): how many, each level grown.
+
+## 1. Levels
+
+- `WgPokemon.level_up() -> Dictionary`: one level more, not past the level
+  limit (the `pokemon` config's `max_level`); its experience that level's;
+  `{before, after}`, the six stats (max HP first) before and after; the HP
+  lost stays lost (a fainted one stays at 0). Empty at the limit.
+- `Wildgrass.party.grow(pokemon, levels := 1, options := {})`, a
+  coroutine, for each level: `level_up()`; the `level_up` sound (a jingle);
+  the message (`grew_text`, `{pokemon}` `{level}`); the `level_up` screen,
+  the stats as "new (+gain)", closed by confirm only; the moves of that
+  level taught (step 2); then whether it evolves by level (step 4), the
+  player may cancel. A level that cannot be gained still checks the
+  evolution, as the reference's (a Pokémon at the limit may evolve).
+- Friendship per level gained by experience (+5 under 100, +4 under 200, +3
+  after; ×2 caught in a Luxury Ball, ×1.5 holding a Soothe Bell): with
+  battles. A Rare Candy gives its own (step 5).
+- The message waits for the jingle: held as it shows (`page_shown`), until
+  the `level_up` sound ends.
+- **The `level_up` screen** (replaceable, `WgLevelUpScreen`): `pokemon`,
+  `before`, `after`; the Pokémon's icon (its first drawing) and name, the
+  six stats' words (`stat_texts`), each "new (+gain)"; confirm closes it,
+  cancel does nothing, as the reference's. One step, as the reference's
+  (Ludovic's choice). Studio's look (`WgStudioLevelUpScreen`):
+  `windowskins/message` cut by the generic builder, 140×180, 2 px from the
+  right edge on the bottom (178, 60); inside its margins the icon moving as
+  on the party screen, the nickname 34 px right of it, then a row of 16 px
+  a stat from below the icon, its words left, "new (+gain)" right in colour
+  1. Not checked against a capture of Studio yet.
+- Words: `wg.party.grew` (Studio's 22:128, the Rare Candy's; its battles'
+  18:62 comes with battles), `wg.stats.*` (22:121-126). Studio's
+  `levelUp` music effect: the `level_up` sound.
+
+## 2. Learning a move
+
+- `Wildgrass.party.teach(pokemon, move) -> bool`, a coroutine, true if
+  learnt:
+  - fewer than four moves: learnt, "{pokemon} learned {move}!" (22:106);
+  - four: "wants to learn {move}, already knows four moves… replace?"
+    (22:99), Yes or No; Yes: the `move_teaching` screen, "Which move should
+    be forgotten?" (22:100); a move chosen turns green, "You're good with
+    having it forget {move}?" (11:313); Yes: "1, 2, and… Ta-da! {pokemon}
+    forgot how to use {old}. And… learned {move}!" (22:101), the move in its
+    place, full PP; No: back to the choice. No, the new move or cancel:
+    "Give up on learning {move}?" (22:102); Yes: "{pokemon} did not learn
+    {move}." (22:103); No: the screen again.
+  - a move it knows already: false, nothing said.
+- HMs may be forgotten, as the reference's (Ludovic's choice); the `party`
+  config's `keep_hms` (false) keeps them for a game that wants it.
+- `moves_at(level)` of a form: its moves learnt by level at that level
+  exactly, in its order; `evolution_moves()`: those learnt by evolving.
+- **The `move_teaching` screen** (replaceable): the Pokémon (name, gender,
+  front picture), the move under the cursor's type, category, power,
+  accuracy and description, the new move ("New Move!", its name, type, PP)
+  and the four known in a 2×2 grid; up from the grid's top row goes to the
+  new move, down from it to the first; left and right in a row, not round;
+  cursor sounds. Studio's look: `skill_learn/skill_learn`,
+  `move_selector`, `new_move_selector`, `types_<language>`,
+  `skill_categories`, over the blurred screen, at the reference's places.
+
+## 3. TMs (`tech`)
+
+- An item of kind `tech` names its move (`data.move`); its name shown is
+  "TM01 Work Up" (its name, then its move's).
+- Used on a Pokémon: not an egg, and its form learns the move by TM (its
+  list of TMs only: Ludovic's choice; the reference takes any move it
+  learns but by breeding). Taught by `teach()`; used up only if learnt and
+  the item is consumed (none of Studio's sample is).
+- **The party screen's notes** gain a third state: TMs and stones say
+  Able / Unable / Learned (Studio's 22:143, 144, 142, colours 1, 2, 3);
+  other items Able / Unable (22:140, 141) as now.
+
+## 4. Evolution
+
+- `Wildgrass.party.evolution_of(pokemon, reason := &"level", item := &"")`:
+  `{species, form}` of the first evolution of its form (or form 0's, when
+  its own has none: Studio's `isUseForm0WhenNoEvolutionData`) whose
+  conditions all hold; `{}` if none. Reasons `level`, `stone`, `trade`,
+  `trade_with`: an evolution needing a stone (a trade…) is for that reason
+  only. Holding an Everstone, none, whatever the reason, as Studio's
+  (Ludovic's choice).
+- **Conditions** (every one Studio knows): `minLevel`, `maxLevel`,
+  `minLoyalty`, `maxLoyalty`, `itemHold`, `skill1`-`skill4`, `gender`,
+  `weather`, `env` (a system tag under the player), `dayNight` (night,
+  dusk, morning, day as the engine's moments), `maps` (map numbers: never
+  `-1`), `stone`, `trade`, `tradeWith`, `switch`, `nature`, `func` (a
+  named check, through the `evolution_check` hook: the Studio layer gives
+  the sample's six), `gemme` (never). An unknown one is false, logged once.
+- `Wildgrass.party.evolve(pokemon, species, form, forced := false) -> bool`,
+  a coroutine: the `evolution` screen, then, if not cancelled: species,
+  form, ability (by its index), the held item that made it evolve given
+  up, the Pokédex (seen and caught), the moves of its level and its
+  evolution moves taught (step 2), HP lost kept. Shedinja: with
+  Ninjask's evolution, a free place and a Poké Ball, as the reference's.
+- **The `evolution` screen** (replaceable): over a battle background, the
+  Pokémon's front picture; "What? {pokemon} is evolving!" (31:0) written
+  and left; it turns white (1 s), the old and the new alternate (2.5 s),
+  the white goes (1 s): about 4.5 s, as the reference's frames; the
+  `evolving` music, the cries; then the `evolved` music, "Congratulations!
+  Your {pokemon} evolved into {species}!" (31:2). Cancel, unless forced,
+  before the white goes: "Huh? {pokemon} stopped evolving!" (31:1).
+- **Stones** (`stone`): used on a Pokémon when `evolution_of(pokemon,
+  &"stone", item)` gives one; it evolves, forced; one used up.
+- When it is checked: after each level grown (step 1, 5), a stone. Battles
+  and trades will call it.
+
+## 5. Rare Candy (`level_increase`)
+
+- Used on a Pokémon: not an egg, and below the level limit or able to
+  evolve by level (as the reference's).
+- "How many {item} would you like to use?" (22:198): from 1 to the fewest
+  of those held and the levels left (`levelCount` a candy), cancel uses
+  none.
+- Friendship: `- loyaltyMalus` a candy (Studio's -5: +5), within 0-255.
+- Then `grow()` for each level, evolving on the way (Charmander at 15 with
+  30 candies: Charmeleon at 16, Charizard at 36); as many used up.
+
+## Where the reference is wrong, and what we do
+
+| The reference | We do |
+|---|---|
+| The evolving clone evolves as the scene opens: cancelled, its effects stay (Gimmighoul's 999 coins lost). | It evolves only at the end. |
+| An evolution counts as a catch (the Pokédex, the quests), even cancelled after a battle. | Seen and caught in the Pokédex, never counted as a catch; nothing when cancelled. |
+| The held item is given up if any evolution of the old species needs it. | Only the one that made it evolve. |
+| The Rare Candy's count starts at 0 (0 uses one and gives it back), cancel does not cancel. | From 1; cancel uses none. |
+| The level limit: three, read differently by `level_up` and by items. | One: the `pokemon` config's `max_level`. |
+| A move already known is "learned" by a script, the item used up. | Nothing, nothing used. |
+| `skill_learnt` checked with the species' id. | The move's. |
+| The new move's blinking left to do. | It blinks. |
+| A TM, a candy or a stone always closes the party screen back to the bag. | The party screen stays: another may be chosen. |
+
+## Tests
+
+Each step: its service on its own (levels, limit, HP kept; teaching with
+every answer; every condition and reason, the Everstone, form 0's; the
+evolution's effects; how many candies), its screen (keys, words, cancel),
+Studio's look against the reference's places, and the sample (play judge:
+a Rare Candy grows a Pokémon a level, a TM, a stone).

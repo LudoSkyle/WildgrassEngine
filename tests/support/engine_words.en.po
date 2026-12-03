@@ -830,3 +830,24 @@ msgstr ": confirm"
 
 msgid "wg.summary.button_cancel"
 msgstr ": cancel"
+
+msgid "wg.party.grew"
+msgstr "{pokemon} grew to Lv. {level}!"
+
+msgid "wg.level_up.hp"
+msgstr "MAX HP"
+
+msgid "wg.level_up.attack"
+msgstr "ATTACK"
+
+msgid "wg.level_up.defense"
+msgstr "DEFENSE"
+
+msgid "wg.level_up.special_attack"
+msgstr "SP. ATK"
+
+msgid "wg.level_up.special_defense"
+msgstr "SP. DEF"
+
+msgid "wg.level_up.speed"
+msgstr "SPEED"

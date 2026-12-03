@@ -16,6 +16,8 @@ const STATUSES: Array[StringName] = [&"poison", &"paralysis", &"burn", &"sleep",
 const CONDITIONS: Array[StringName] = [&"cool", &"beautiful", &"cute", &"clever", &"tough", &"sheen"]
 ## The most moves it knows.
 const MOVES := 4
+## The stats a level gained shows, in the reference's order.
+const GROWN_STATS: Array[StringName] = [&"hp", &"attack", &"defense", &"special_attack", &"special_defense", &"speed"]
 ## Below this, the code's low 16 bits make it shiny: 1 in 4096.
 const SHINY_RATE := 16
 
@@ -202,6 +204,28 @@ func set_level(value: int) -> void:
 	level = clampi(value, 1, maker.level_limit)
 	var data := form_data()
 	experience = WgExperience.total(data.growth_rate if data != null else WgExperience.Growth.NORMAL, level)
+
+
+## One level more (feature 29), not past the level limit: its experience
+## that level's, the HP it had lost still lost (fainted, it stays so).
+## `{before, after}`: its `GROWN_STATS` before and after, max HP first;
+## empty at the limit or not bound.
+func level_up() -> Dictionary:
+	if not _bound() or level >= maker.level_limit:
+		return {}
+	var before := grown_stats()
+	var lost := max_hp() - hp
+	set_level(level + 1)
+	hp = maxi(max_hp() - lost, 0) if hp > 0 else 0
+	return {"before": before, "after": grown_stats()}
+
+
+## Its `GROWN_STATS`, max HP first.
+func grown_stats() -> Array[int]:
+	var found: Array[int] = []
+	for stat_name in GROWN_STATS:
+		found.append(stat(stat_name))
+	return found
 
 
 ## Its cry; null if none or not bound.

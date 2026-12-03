@@ -27,6 +27,8 @@ var screens: Object
 var story: Object
 ## Said when an item is used with no Pokémon in the party.
 var no_pokemon_text := "wg.bag.no_pokemon"
+## Said as a Pokémon grows a level (feature 29): `{pokemon}`, `{level}`.
+var grew_text := "wg.party.grew"
 ## The services the party screen is given when `choose` opens it, the
 ## party itself aside (kept, it would keep itself alive).
 var screen_services := {}
@@ -85,6 +87,38 @@ func use_item(id: StringName) -> int:
 	if not opened.is_closed():
 		await opened.closed
 	return int(opened.get(&"used"))
+
+
+## Grows `pokemon` by `levels`, one at a time (feature 29): each level
+## gained, the `level_up` sound, `grew_text` said, the `level_up` screen
+## showing its stats until confirmed. Stops at the level limit; returns
+## the levels gained.
+func grow(pokemon: WgPokemon, levels := 1) -> int:
+	var dialogue: Object = screen_services.get("dialogue")
+	var audio: Object = screen_services.get("audio")
+	var texts: Object = screen_services.get("texts")
+	var gained := 0
+	for _level in levels:
+		var stats := pokemon.level_up()
+		if stats.is_empty():
+			break
+		gained += 1
+		changed.emit()
+		if audio != null:
+			audio.call(&"play", &"level_up")
+			if dialogue != null and audio.call(&"is_jingle_playing"):
+				# The message, once shown, waits for the jingle.
+				var finished := Signal(audio, &"jingle_finished")
+				dialogue.connect(&"page_shown", func() -> void: dialogue.call(&"hold_until", finished), CONNECT_ONE_SHOT)
+		if dialogue != null:
+			var named: String = texts.call(&"label", pokemon.display_name()) if texts != null else pokemon.display_name()
+			await dialogue.call(&"say", grew_text, {"values": {"pokemon": named, "level": str(pokemon.level)}})
+		var given := screen_services.duplicate()
+		given.merge({"pokemon": pokemon, "before": stats["before"], "after": stats["after"]}, true)
+		var opened: WgScreen = screens.call(&"open", &"level_up", given) if screens != null else null
+		if opened != null and not opened.is_closed():
+			await opened.closed
+	return gained
 
 
 ## The team the last `choose` of a team made, in the order picked; empty
