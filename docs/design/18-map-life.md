@@ -133,7 +133,7 @@ style)` of the zones.
 | Studio | Engine |
 |---|---|
 | `Data/Studio/zones/<dbSymbol>.json`: `id`, `panelId` | a `WgZone`: `name` its text (file `100010`, line `id`), `banner` `panel_<panelId>` |
-| `forcedWeather` | the zone's maps' weather, with the map importer |
+| `forcedWeather` | not read yet (feature 30) |
 | system tags `TallGrass`, sand, water on its tiles | `front_source`, `rustle`, `footprints`, `reflects`, with the tile importer |
 | `graphics/particles` (`tall-grass`, `floor_print`…) | the pictures a Studio project's tiles and footprints use |
 
