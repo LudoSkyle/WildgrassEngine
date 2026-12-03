@@ -9,14 +9,15 @@ var _world: World
 
 func before_test() -> void:
 	_world = World.new(self)
-	for spec: Array in [[&"town", "Town", &"wood"], [&"upstairs", "Town", &"wood"], [&"cave", "", &""], [&"wood", "Wood", &"forest"], [&"twin", "Wood", &"forest"]]:
+	for spec: Array in [[&"town", "Town", &"wood"], [&"upstairs", "Town", &"wood"], [&"cave", "", &""], [&"wood", "Wood", &"forest"], [&"twin", "Wood", &"forest"], [&"hall", "Hall", &"wood"]]:
 		var zone := WgZone.new()
 		zone.id = spec[0]
 		zone.name = spec[1]
 		zone.banner = spec[2]
+		zone.shows_banner = spec[0] != &"hall"
 		_world.zones.register(zone)
 	var build := MapBuilder.new(_world.sandbox)
-	for spec: Array in [["town", &"town"], ["home", &"town"], ["home_up", &"upstairs"], ["cave", &"cave"], ["wood", &"wood"], ["twin_wood", &"twin"], ["nowhere", &""], ["bare", &"bare"]]:
+	for spec: Array in [["town", &"town"], ["home", &"town"], ["home_up", &"upstairs"], ["cave", &"cave"], ["wood", &"wood"], ["twin_wood", &"twin"], ["nowhere", &""], ["bare", &"bare"], ["hall", &"hall"]]:
 		var map := build.map(spec[1], Vector2i(4, 4))
 		MapBuilder.spawn(map, "Spawn", Vector2(8, 8))
 		build.save(spec[0], map)
@@ -124,6 +125,14 @@ func test_only_a_new_name_shows_and_a_zone_without_one_shows_nothing() -> void:
 	assert_array(names).is_equal(["Town", "Wood", "Town"])
 	# A new name while one shows: it slides in again.
 	assert_int(_world.zones.banner.phase).is_equal(WgLocationBanner.Phase.SLIDING_IN)
+
+
+func test_a_zone_that_shows_no_banner_keeps_its_name_for_the_place() -> void:
+	var names := _shown()
+	await _world.maps.go_to(&"town", &"Spawn")
+	await _world.maps.go_to(&"hall", &"Spawn")
+	assert_array(names).is_equal(["Town"])
+	assert_str(_world.zones.current().name).is_equal("Hall")
 
 
 func test_crossing_into_a_linked_map_of_another_zone_shows_it_at_once() -> void:

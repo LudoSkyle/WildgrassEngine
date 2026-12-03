@@ -65,6 +65,18 @@ func test_the_game_reads_them_with_no_studio_file() -> void:
 	assert_str(_world.moves.find(&"pound").name).is_equal("move.pound.name")
 
 
+func test_zones_become_the_game_s_their_names_keyed() -> void:
+	_world.sandbox.write_json("Data/Studio/zones/zone_2.json", {"id": 2, "dbSymbol": "zone_2", "klass": "Zone", "maps": [20], "panelId": 7})
+	_world.sandbox.write_json("Data/Studio/zones/zone_0.json", {"id": 0, "dbSymbol": "zone_0", "klass": "Zone", "maps": [2], "panelId": 0})
+	_texts(100010, {0: "——,——", 2: "Seaside Route,Route Bordemer"})
+	assert_int(_importer.write_zones()).is_equal(2)
+	var route := load(_world.sandbox.root + "zones/zone_2.tres") as WgZone
+	var intro := load(_world.sandbox.root + "zones/zone_0.tres") as WgZone
+	assert_array([route.id, route.name, route.banner, route.shows_banner, intro.shows_banner]).is_equal([&"zone_2", "zone.zone_2.name", &"panel_7", true, false])
+	_importer.write_translations()
+	assert_str(FileAccess.get_file_as_string(_world.sandbox.root + "locale/data.csv")).contains("zone.zone_2.name,Seaside Route,Route Bordemer")
+
+
 func test_the_party_screen_s_config_unless_the_game_has_its_own() -> void:
 	# Its evolutions as Studio's settings say (feature 29).
 	_world.sandbox.write_json("Data/configs/settings_config.json", {"isAlwaysUseForm0ForEvolution": true})

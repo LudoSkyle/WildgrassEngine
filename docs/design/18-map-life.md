@@ -106,7 +106,8 @@ noticed.
 ## The place's banner
 
 `WgZone` (`Resource`), what maps of a zone share (`WgMap.zone`, feature 1):
-`id`, `name` (a label), `banner` (a style). Found as species are:
+`id`, `name` (a label), `banner` (a style), `shows_banner` (true; false:
+no banner on arrival, the name still the place's, feature 30). Found as species are:
 registered, else `res://zones/<id>.tres` (paths, `zones`), else a source
 (`Wildgrass.zones`). A zone needs no data: without any, no banner, and no
 error.
@@ -132,8 +133,8 @@ style)` of the zones.
 
 | Studio | Engine |
 |---|---|
-| `Data/Studio/zones/<dbSymbol>.json`: `id`, `panelId` | a `WgZone`: `name` its text (file `100010`, line `id`), `banner` `panel_<panelId>` |
-| `forcedWeather` | the zone's maps' weather, with the map importer |
+| `Data/Studio/zones/<dbSymbol>.json`: `id`, `panelId` | a `WgZone`: `name` its text (file `100010`, line `id`), `banner` `panel_<panelId>`, none for panel 0; written by the import (feature 30) |
+| `forcedWeather` | not read yet (feature 30) |
 | system tags `TallGrass`, sand, water on its tiles | `front_source`, `rustle`, `footprints`, `reflects`, with the tile importer |
 | `graphics/particles` (`tall-grass`, `floor_print`…) | the pictures a Studio project's tiles and footprints use |
 

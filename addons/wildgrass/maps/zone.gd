@@ -7,3 +7,6 @@ extends Resource
 @export var name := ""
 ## The banner's style, for a game's banner to draw (wood, metal, cave…).
 @export var banner: StringName = &""
+## False: arriving shows no banner, its name still the place's (the
+## summary's memo): a Studio zone without a panel (feature 30).
+@export var shows_banner := true
