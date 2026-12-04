@@ -62,18 +62,36 @@ const MINTS: Array[StringName] = [
 	&"lonely", &"adamant", &"naughty", &"brave", &"bold", &"impish", &"lax", &"relaxed", &"modest", &"mild",
 	&"rash", &"quiet", &"calm", &"gentle", &"careful", &"sassy", &"timid", &"hasty", &"jolly", &"naive", &"serious",
 ]
-## Studio's kinds of items that work on a Pokémon as the engine's kinds:
-## the engine's kind and its fields, read from Studio's.
+## Studio's kinds of items that work on a Pokémon or start a common event
+## as the engine's kinds: the engine's kind and its fields, read from
+## Studio's.
 const EFFECTS: Dictionary[StringName, StringName] = {
 	&"constant_heal": &"heal", &"rate_heal": &"heal", &"status_heal": &"heal",
 	&"status_constant_heal": &"heal", &"status_rate_heal": &"heal",
 	&"pp_heal": &"pp", &"all_pp_heal": &"all_pp", &"pp_increase": &"pp_up", &"ev_boost": &"ev",
-	&"level_increase": &"level_increase", &"repel": &"repel",
+	&"level_increase": &"level_increase", &"repel": &"repel", &"event": &"event",
+}
+## Facing a pond, the sea or rapids: the reference's water to fish in.
+const FACING_WATER := "faces:system_tag=pond|faces:system_tag=sea|faces:system_tag=rapids_left|faces:system_tag=rapids_right|faces:system_tag=rapids_up|faces:system_tag=rapids_down"
+## The reference's conditions of the items that start a common event
+## (feature 32), by common event: the bikes, on one or outdoors or in a
+## cave (switches 23 or 17, 20, 21); the Escape Rope and Dig, in a cave;
+## the rods, facing a pond, the sea or rapids. "Not surfing" comes with
+## surfing.
+const EVENT_CONDITIONS: Dictionary[int, String] = {
+	11: "switch_23|switch_20|switch_21",
+	33: "switch_17|switch_20|switch_21",
+	13: "switch_21",
+	14: "switch_21",
+	22: FACING_WATER,
+	23: FACING_WATER,
+	24: FACING_WATER,
 }
 
 
-## The engine's kind and fields of a Studio item that works on a Pokémon,
-## from its kind (Studio's `klass`), id (a mint) and fields; {} if none.
+## The engine's kind and fields of a Studio item that works on a Pokémon or
+## starts a common event, from its kind (Studio's `klass`), id (a mint) and
+## fields; {} if none.
 static func effect(kind: StringName, id: StringName, data: Dictionary) -> Dictionary:
 	var friendship := -int(data.get("loyalty_malus", 0))
 	if String(id).ends_with("_mint") and StringName(String(id).trim_suffix("_mint")) in MINTS:
@@ -95,6 +113,9 @@ static func effect(kind: StringName, id: StringName, data: Dictionary) -> Dictio
 			return {"kind": &"level_increase", "fields": {"levels": int(data.get("level_count", 1)), "friendship": friendship}}
 		&"repel":
 			return {"kind": &"repel", "fields": {"steps": int(data.get("repel_count", 0))}}
+		&"event":
+			var number := int(data.get("event_id", 0))
+			return {"kind": &"event", "fields": {"common_event": number, "condition": EVENT_CONDITIONS.get(number, "")}}
 	return {}
 
 

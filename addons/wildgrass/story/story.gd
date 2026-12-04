@@ -95,18 +95,29 @@ static func local_on(map_id: StringName, place: String, flag: StringName) -> Str
 
 
 ## True if every term of `condition` holds: `flag`, `!flag`, `name >= 3`,
-## `local:flag` (of `node`), or a term the `story_term` hook reads. Empty: true.
+## `local:flag` (of `node`), or a term the `story_term` hook reads; a term
+## of alternatives, `a|!b|c`, holds if one of them does. Empty: true.
 func check(condition: String, node: Node = null) -> bool:
 	for raw: String in condition.split(","):
-		var term := raw.strip_edges()
-		if term.is_empty():
+		if raw.strip_edges().is_empty():
 			continue
-		var denied := term.begins_with("!")
-		if denied:
-			term = term.substr(1).strip_edges()
-		if _holds(term, node) == denied:
+		if not _any_holds(raw, node):
 			return false
 	return true
+
+
+## True if one of the alternatives of `term`, joined by `|`, holds.
+func _any_holds(term: String, node: Node) -> bool:
+	for raw: String in term.split("|"):
+		var alternative := raw.strip_edges()
+		if alternative.is_empty():
+			continue
+		var denied := alternative.begins_with("!")
+		if denied:
+			alternative = alternative.substr(1).strip_edges()
+		if _holds(alternative, node) != denied:
+			return true
+	return false
 
 
 ## Adds the message tags `[flag=name]`, `[unflag=name]` and `[reload]`, which

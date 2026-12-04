@@ -256,6 +256,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	encounters.items = items
 	encounters.bag = bag
 	items.add_use(&"repel", encounters.use_repel)
+	items.add_use(&"event", events.use_item)
 	party.evolutions.weather = weather
 	party.evolutions.maps = maps
 	party.evolutions.story = story

@@ -20,6 +20,7 @@ const _StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
+const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 const _Encounters := preload("res://addons/wildgrass/wild/encounters.gd")
 const _Zones := preload("res://addons/wildgrass/maps/zones.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
@@ -168,6 +169,8 @@ const LABELS: Dictionary[String, String] = {
 	"wg.party.key_cancel": "9000:17",
 	"wg.party.key_confirm": "9000:25",
 	"wg.bag.no_effect": "100022:108",
+	"wg.bag.used": "100022:46",
+	"wg.bag.not_now": "100022:43",
 	"wg.bag.no_pokemon": "100022:119",
 	"wg.party.use_on": "100023:24",
 	"wg.party.able": "100022:140",
@@ -264,6 +267,8 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.teach.give_up": {"MOVE(0001)": "move"},
 	"wg.teach.did_not": {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"},
 	"wg.wild.appeared": {"PKNAME(0000)": "name"},
+	"wg.bag.used": {"TRNAME(0000)": "player", "ITEM2(0001)": "item"},
+	"wg.bag.not_now": {"TRNAME(0000)": "player"},
 	"wg.evolution.evolving": {"PKNICK(0000)": "pokemon"},
 	"wg.evolution.stopped": {"PKNICK(0000)": "pokemon"},
 	"wg.evolution.evolved": {"PKNICK(0000)": "pokemon", "PKNAME(0001)": "species"},
@@ -516,6 +521,9 @@ var _placeholders := RegEx.create_from_string("%<(\\w+)>s")
 var _codes := RegEx.create_from_string("\\[VAR ([^\\]]+)\\]")
 ## Studio's pause in frames, `[WAIT 20]`: the engine's `[pause=seconds]`.
 var _waits := RegEx.create_from_string("\\[WAIT ([0-9]+)\\]")
+## Studio's gender branch, `[VAR GENDBR(00FF,GGBB)]` then text: its first
+## `BB` letters for a boy, the next `GG` for a girl, then the rest.
+var _gender_branch := RegEx.create_from_string("\\[VAR GENDBR\\([0-9A-Fa-f]{4},([0-9A-Fa-f]{4})\\)\\]([^\\[]*)")
 ## A word between two color codes, whatever its letters.
 var _colored := RegEx.create_from_string("\\[VAR COLOR\\(\\d+\\)\\][^\\[]+\\[VAR COLOR\\(\\d+\\)\\]")
 ## A number or a full stop, then spaces before a word and its colon.
@@ -548,6 +556,8 @@ func _add_translations() -> void:
 func _label_codes(label: String, line: String) -> String:
 	var named: Dictionary = LABEL_VALUES.get(label, {})
 	var said := line
+	for branch: RegExMatch in _gender_branch.search_all(line):
+		said = said.replace(branch.get_string(), _gendered(branch.get_string(1).hex_to_int(), branch.get_string(2)))
 	if LABEL_WORDS.has(label):
 		said = _colored.sub(said, "{%s}" % LABEL_WORDS[label])
 	for found: RegExMatch in _codes.search_all(line):
@@ -558,6 +568,15 @@ func _label_codes(label: String, line: String) -> String:
 	if label in LABEL_BREAKS:
 		said = _breaks.sub(said, "$1\n", true)
 	return said
+
+
+## Studio's gender branch as the engine's flag choice, as the messages say
+## it: `{flag:switch_1?girl|boy}` and the rest; `lengths`, the girl's
+## letters times 256 and the boy's.
+static func _gendered(lengths: int, after: String) -> String:
+	var boy := after.substr(0, lengths & 0xFF)
+	var girl := after.substr(lengths & 0xFF, lengths >> 8)
+	return "{flag:%s?%s|%s}%s" % [_StudioMessages.GIRL, girl, boy, after.substr((lengths & 0xFF) + (lengths >> 8))]
 
 
 ## The Godot locale of a column: the one the config maps to it, else its code.

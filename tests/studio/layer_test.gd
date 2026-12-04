@@ -223,6 +223,29 @@ func test_the_summary_s_nature_and_memo_lines_say_their_words_as_studio_s() -> v
 	assert_str(_world.texts.label("wg.summary.met", met)).is_equal("Rencontré au N. 5 le 14/11/2023.\nProvenance : Route 1")
 
 
+func test_an_item_s_words_name_the_player_and_its_gender_as_studio_s() -> void:
+	var rows := PackedStringArray(["en,fr"])
+	for line in 47:
+		match line:
+			43:
+				rows.append("\"Your father’s words echo in your mind... “[VAR TRNAME(0000)]! This isn’t the time for that!”\",\"Si papa était là, il dirait : « Voyons [VAR GENDBR(00FF,0806)]fistonma fille, ce n’est pas le moment ! »\"")
+			46:
+				rows.append("[VAR TRNAME(0000)] used the [VAR ITEM2(0001)].,[VAR TRNAME(0000)] utilise [VAR 1400(0001)][VAR ITEM2(0001)] !")
+			_:
+				rows.append("x,x")
+	_world.sandbox.write("Data/Text/Dialogs/100022.csv", "\n".join(rows) + "\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	_world.trainer.name = "Ash"
+	assert_str(_world.texts.label("wg.bag.used", {"item": "Old Rod"})).is_equal("Ash used the Old Rod.")
+	assert_str(_world.texts.label("wg.bag.not_now")).is_equal("Your father’s words echo in your mind... “Ash! This isn’t the time for that!”")
+	_world.texts.language = "fr"
+	assert_str(_world.texts.label("wg.bag.used", {"item": "Canne"})).is_equal("Ash utilise Canne !")
+	assert_str(_world.texts.label("wg.bag.not_now")).is_equal("Si papa était là, il dirait : « Voyons fiston, ce n’est pas le moment ! »")
+	_world.story.set_flag(&"switch_1")
+	assert_str(_world.texts.label("wg.bag.not_now")).is_equal("Si papa était là, il dirait : « Voyons ma fille, ce n’est pas le moment ! »")
+
+
 func test_a_word_s_pauses_wait_as_studio_s() -> void:
 	var rows := PackedStringArray(["en,fr"])
 	for line in 102:

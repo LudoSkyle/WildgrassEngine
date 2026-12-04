@@ -76,6 +76,8 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.party.key_cancel` | : cancel | `9000:17` |
 | `wg.party.key_confirm` | : confirm | `9000:25` |
 | `wg.bag.no_effect` | It won't have any effect. | `100022:108` |
+| `wg.bag.used` | {player} used the {item}. | `100022:46` |
+| `wg.bag.not_now` | {player}! This isn't the time for that! | `100022:43` |
 | `wg.bag.no_pokemon` | There's no Pokémon. | `100022:119` |
 | `wg.party.use_on` | Use on which Pokémon? | `100023:24` |
 | `wg.party.able` | ABLE! | `100022:140` |

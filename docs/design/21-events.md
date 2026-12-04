@@ -125,9 +125,10 @@ start at a greater indent, and the markers that end blocks stay in the list.
 
 `Wildgrass.events` runs them:
 
-- **One list at a time holds the player**: the first event starting on the
-  map shown, by number, else a common event running by itself. The
-  player reads no input until it ends.
+- **One list at a time holds the player**: the common event wanted
+  (`start_common(n)`), once no screen is open, nothing starting before it;
+  else the first event starting on the map shown, by number, else a common
+  event running by itself. The player reads no input until it ends.
 - **Parallel lists** run beside it: each `PARALLEL` page of the map shown,
   each `PARALLEL` common event whose switch is on, again each time they end.
   A page that changes drops its parallel list; a list holding the player

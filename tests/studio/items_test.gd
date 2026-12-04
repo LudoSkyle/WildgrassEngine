@@ -124,6 +124,31 @@ func test_studio_s_kinds_that_work_on_a_pokemon_are_read_as_the_engine_s() -> vo
 	assert_dict(_StudioItems.effect(&"tech", &"tm56", fields)).is_empty()
 
 
+func test_studio_s_event_items_start_their_common_event_on_the_reference_s_condition() -> void:
+	for made: Array in [["old_rod", 445, 22, false], ["bike", 450, 11, false], ["acro_bike", 719, 33, false], ["escape_rope", 78, 13, true], ["town_map", 442, 6, false]]:
+		_world.sandbox.write_json("Data/Studio/items/%s.json" % made[0], {"id": made[1], "dbSymbol": made[0], "socket": 5, "isMapUsable": true,
+			"isLimited": made[3], "klass": "EventItem", "eventId": made[2]})
+	var read := func(id: StringName) -> Array:
+		var item := _world.items.item(id)
+		return [item.kind, item.data["common_event"], item.data["condition"], item.consumed]
+	assert_array(read.call(&"old_rod")).is_equal([&"event", 22, StudioItems.FACING_WATER, false])
+	assert_array(read.call(&"bike")).is_equal([&"event", 11, "switch_23|switch_20|switch_21", false])
+	assert_array(read.call(&"acro_bike")).is_equal([&"event", 33, "switch_17|switch_20|switch_21", false])
+	assert_array(read.call(&"escape_rope")).is_equal([&"event", 13, "switch_21", true])
+	assert_array(read.call(&"town_map")).is_equal([&"event", 6, "", false])
+	assert_dict(StudioItems.effect(&"event", &"dig", {"event_id": 14.0})).is_equal({"kind": &"event", "fields": {"common_event": 14, "condition": "switch_21"}})
+	for number: int in [23, 24]:
+		assert_str(StudioItems.effect(&"event", &"rod", {"event_id": number})["fields"]["condition"]).is_equal(StudioItems.FACING_WATER)
+	assert_str(StudioItems.FACING_WATER).is_equal("faces:system_tag=pond|faces:system_tag=sea|faces:system_tag=rapids_left|faces:system_tag=rapids_right|faces:system_tag=rapids_up|faces:system_tag=rapids_down")
+	# On the bike, outdoors or in a cave, as the reference reads it.
+	var bike: String = _world.items.item(&"bike").data["condition"]
+	assert_bool(_world.story.check(bike)).is_false()
+	for on: StringName in [&"switch_23", &"switch_20", &"switch_21"]:
+		_world.story.set_flag(on)
+		assert_bool(_world.story.check(bike)).override_failure_message(on).is_true()
+		_world.story.clear_flag(on)
+
+
 func test_a_berry_s_growth_and_yields_and_studio_s_watering_can_are_the_engine_s() -> void:
 	_world.sandbox.write_json("Data/Studio/items/oran_berry.json", {"id": 155, "dbSymbol": "oran_berry", "socket": 4, "klass": "ConstantHealItem", "hpCount": 10,
 		"isBerry": true, "berryData": {"minYield": 2, "maxYield": 5, "growth": 16, "drainRate": 7}})

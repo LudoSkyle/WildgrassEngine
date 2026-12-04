@@ -102,8 +102,34 @@ func _init(logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks
 	maps = maps_service
 	tiles = tiles_service
 	hooks.add(&"can_step", &"wildgrass_walkers", _keep_walkers_apart)
+	hooks.add(&"story_term", &"wildgrass_walkers", _story_term)
 	maps.map_changed.connect(_on_map_changed)
 	maps.cleared.connect(_end_all)
+
+
+## `faces:<data>` in a story condition: the cell the player faces has that
+## tile data set (feature 2); `faces:<data>=<value>`, set to that value.
+## False without a player.
+func _story_term(read: Variant, term: String, _node: Node) -> Variant:
+	if read != null or not term.begins_with("faces:"):
+		return read
+	var player := maps.traveller as WgWalker
+	if player == null:
+		return false
+	var parts := term.substr(6).split("=", true, 1)
+	var found: Variant = tiles.data(player.cell + player.facing, StringName(parts[0].strip_edges()))
+	if parts.size() > 1:
+		return found != null and str(found) == parts[1].strip_edges()
+	return _is_set(found)
+
+
+## True for a tile data other than its layer's default (feature 2).
+static func _is_set(found: Variant) -> bool:
+	if found == null:
+		return false
+	if found is Vector2 or found is Vector2i:
+		return found != found * 0
+	return bool(found) if typeof(found) in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT] else not str(found).is_empty()
 
 
 ## The walker standing or stepping into `cell` on `level`, or null. Walkers

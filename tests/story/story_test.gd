@@ -85,6 +85,36 @@ func test_a_condition_holds_when_every_term_does() -> void:
 		assert_bool(story.check(failing)).override_failure_message(failing).is_false()
 
 
+func test_alternatives_hold_if_one_does_each_with_its_own_denial() -> void:
+	var story := _world.story
+	story.set_flag(&"bike")
+	story.set_value(&"badges", 3)
+	for passing: String in ["bike|cave", "cave|bike", "cave|!surfing", "!bike|badges >= 3", "bike|cave, !surfing", " cave | bike ", "bike|"]:
+		assert_bool(story.check(passing)).override_failure_message(passing).is_true()
+	for failing: String in ["cave|surfing", "!bike|cave", "bike|cave, surfing", "|"]:
+		assert_bool(story.check(failing)).override_failure_message(failing).is_false()
+	assert_array(_world.logged).is_empty()
+
+
+func test_faces_reads_the_tile_data_of_the_cell_the_player_faces() -> void:
+	const T := preload("res://tests/support/tile_builder.gd")
+	_world.map({Vector2i(5, 4): T.WATER, Vector2i(6, 5): T.GRASS}, Vector2i(12, 12))
+	var story := _world.story
+	assert_bool(story.check("faces:water")).override_failure_message("no player").is_false()
+	var player := _world.walker(Vector2i(5, 5))
+	_world.maps.traveller = player
+	player.facing = Vector2i.UP
+	for passing: String in ["faces:water", "faces:water=true", "!faces:grass", "faces:grass|faces:water", "!faces:encounter"]:
+		assert_bool(story.check(passing)).override_failure_message(passing).is_true()
+	player.facing = Vector2i.RIGHT
+	for passing: String in ["faces:encounter=grass", "faces:grass", "!faces:water", "faces:water=false"]:
+		assert_bool(story.check(passing)).override_failure_message(passing).is_true()
+	for failing: String in ["faces:encounter=cave", "faces:water=true", "faces:nothing", "faces:nothing=1"]:
+		assert_bool(story.check(failing)).override_failure_message(failing).is_false()
+	player.facing = Vector2i.LEFT
+	assert_bool(story.check("faces:water|faces:grass|faces:encounter")).is_false()
+
+
 func test_local_and_game_terms() -> void:
 	var map := _world.map()
 	var ball := Node2D.new()

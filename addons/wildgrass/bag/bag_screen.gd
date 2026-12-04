@@ -14,8 +14,9 @@
 ## choose an item a Pokémon can hold (feature 25), or `plant`, a berry to
 ## plant (feature 28): confirm on one closes with its id as `result`,
 ## another is refused with the `buzzer` sound, cancel closes with none; `pockets`, the ids of the pockets shown, in order (all
-## of them); `bag`, `dialogue`, `texts`, `audio`, `party`, `screens`, the
-## services (the engine's), and what the party screen is given for Give.
+## of them); `bag`, `dialogue`, `texts`, `audio`, `party`, `screens`,
+## `events`, the services (the engine's), and what the party screen is given
+## for Give. An item used that starts a common event (feature 32) closes it.
 class_name WgBagScreen
 extends WgScreen
 
@@ -85,8 +86,14 @@ var texts: _Texts
 var audio: Object
 var party: Object
 var screens: Object
+## The events service: a use leaving a common event wanted closes the
+## screen, back to the map (feature 32).
+var events: Object
 ## `menu`, `hold` or `plant`.
 var mode: StringName = &"menu"
+## True once closed after a use that starts a common event: back to the
+## map (feature 32).
+var left_for_map := false
 ## In the `hold` and `plant` modes, the item chosen; empty if none.
 var result: StringName = &""
 ## The ids of the pockets, in order.
@@ -129,6 +136,7 @@ func _on_open(args: Dictionary) -> void:
 	audio = _service(args, &"audio")
 	party = _service(args, &"party")
 	screens = _service(args, &"screens")
+	events = _service(args, &"events")
 	_given = args.duplicate()
 	mode = StringName(args.get("mode", &"menu"))
 	var registering := bag.config().register and mode == &"menu"
@@ -429,6 +437,10 @@ func _act() -> void:
 	match answers[picked] if picked >= 0 else &"cancel":
 		&"use":
 			await bag.use(id)
+			if events != null and events.call(&"is_common_wanted"):
+				left_for_map = true
+				close()
+				return
 		&"give":
 			await _give(id)
 		&"register":
