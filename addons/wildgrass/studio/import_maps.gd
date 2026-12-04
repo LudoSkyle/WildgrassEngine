@@ -48,6 +48,9 @@ func _initialize() -> void:
 	var movement := importer.write_movement()
 	if not movement.is_empty():
 		print("Studio's paces, cadence and map keys: %s" % movement)
+	var battle := importer.write_battle()
+	if not battle.is_empty():
+		print("the battles' switches and variables, the return point: %s" % battle)
 	var inputs := _StudioKeys.settings(func(setting: String) -> Dictionary: return ProjectSettings.get_setting(setting, {}))
 	if not inputs.is_empty():
 		# The file's [input] only: ProjectSettings.save() writes every setting

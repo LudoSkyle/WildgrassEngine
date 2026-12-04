@@ -48,6 +48,14 @@ const MOVEMENT := {
 	"walk_pace": 3.75, "run_pace": 7.5, "actions": {"menu": "menu", "run": "ui_cancel"},
 	"cadence": [[0.9375, 60.0 / 11.0], [1.875, 6.0], [3.75, 60.0 / 9.0], [7.5, 60.0 / 7.0], [15.0, 10.0], [30.0, 12.0]],
 }
+## The reference's switches and variables for battles: no escape, no
+## experience, its scaled and hard ways; the return point a defeat sends the
+## player to (set by the nurse's common event), then common event 3.
+const BATTLE := {
+	"no_escape_flag": "switch_41", "no_experience_flag": "switch_42", "scaled_experience_flag": "switch_50",
+	"hard_experience_flag": "switch_40", "return_map_variable": "variable_47", "return_x_variable": "variable_48",
+	"return_y_variable": "variable_49", "defeat_common_event": 3,
+}
 ## What Studio's paths cost through a cell of these system tags; others 10.
 const PATH_COSTS: Dictionary[String, int] = {"road": 2, "sand": 4, "swamp_border": 20, "deep_swamp": 30, "mach_bike": 1000, "grass": 20}
 ## The keys of the engine's words, and the Studio text line that says them.
@@ -369,14 +377,7 @@ func install(engine_texts: _Texts, items: _Items, quests: _Quests, species: _Spe
 	_config.add_source(&"audio", _audio)
 	_config.add_source(&"berries", _berries)
 	_config.add_source(&"daytime", _daytime)
-	# The reference's switches and variables: no escape, no experience, its
-	# scaled and hard ways; the return point a defeat sends the player to
-	# (set by the nurse's common event), then common event 3.
-	_config.add_source(&"battle", func() -> Dictionary: return {
-		"no_escape_flag": "switch_41", "no_experience_flag": "switch_42", "scaled_experience_flag": "switch_50",
-		"hard_experience_flag": "switch_40", "return_map_variable": "variable_47", "return_x_variable": "variable_48",
-		"return_y_variable": "variable_49", "defeat_common_event": 3,
-	})
+	_config.add_source(&"battle", func() -> Dictionary: return BATTLE.duplicate(true))
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
 	_keys_done = _StudioKeys.add_to_input_map()
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)

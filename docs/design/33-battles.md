@@ -603,6 +603,11 @@ comes at step 9.
     a drawing each 12 ticks as the reference's, the player's own sheet and
     the way it faced back after. The walker learns poses for it:
     `animate_sheet`'s `sheet` option.
+  - An imported game runs without the Studio layer: the map importer writes
+    the same switches, variables and common event into the game's
+    `battle.json` (`write_battle()`, its other fields kept), as it writes
+    `movement.json`. Without it the sample's no-escape switch (step 2) and
+    return point were never read.
 
 ### Tests
 

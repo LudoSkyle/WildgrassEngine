@@ -1189,15 +1189,30 @@ func write_berries() -> String:
 ## movement config (`movement.json`, its other fields kept). Returns its
 ## path, or "".
 func write_movement() -> String:
-	var path := config_folder.path_join("movement.json")
+	return _merge_config("movement.json", _Studio.MOVEMENT, "the paces")
+
+
+## Writes the reference's switches and variables for battles
+## (`_Studio.BATTLE`: no escape, experience, the return point and common
+## event 3) into the game's battle config (`battle.json`, its other fields
+## kept): an imported game runs without the Studio layer. Returns its path,
+## or "".
+func write_battle() -> String:
+	return _merge_config("battle.json", _Studio.BATTLE, "the battles' switches")
+
+
+## `given` written over the config file `file`, its other fields kept;
+## `what` names them in a problem. Returns its path, or "".
+func _merge_config(file_name: String, given: Dictionary, what: String) -> String:
+	var path := config_folder.path_join(file_name)
 	var data: Dictionary = {}
 	if FileAccess.file_exists(path):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if not parsed is Dictionary:
-			problems.append("%s: not a JSON object, the paces not written" % path)
+			problems.append("%s: not a JSON object, %s not written" % [path, what])
 			return ""
 		data = parsed
-	data.merge(_Studio.MOVEMENT.duplicate(true), true)
+	data.merge(given.duplicate(true), true)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(config_folder))
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
