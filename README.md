@@ -8,7 +8,7 @@ GDScript only, ships no assets.
 In development. Implemented so far: the foundation, maps and doors, linked
 maps, tiles, walking, dialogue, texts, characters, story, bag, save, menu and
 options, the Studio layer, the title screen, Pokémon species and types, moves,
-abilities and natures, the Pokédex, wild encounters, sound, day and night,
+abilities and natures, the Pokédex, wild encounters, battles' logic, sound, day and night,
 weather, life on the maps, followers, and the debug tools. The engine holds no
 game data: each game brings its own species, moves and items.
 
@@ -308,6 +308,21 @@ seen in the Pokédex; the engine says it appeared until battles come.
 ```gdscript
 Wildgrass.encounters.start = _start_battle       # what follows a wild Pokémon
 Wildgrass.hooks.add(&"wild_encounter", &"repel", _repel)
+```
+
+**Battles' logic** (no screen yet): one against one, turns ordered by
+priority then speed, the damage formula and its rounding, critical hits,
+accuracy, the six statuses, confusion and flinching, stat stages, Struggle,
+running away; seeded, so a battle plays again the same. Each move's
+`effect` names its procedure (`basic`, `stat`, `status`, `self_stat`…); a
+game adds its own. `config/battle.json` holds the formulas' numbers.
+
+```gdscript
+var battle := Wildgrass.battles.create(WgBattleSetup.wild(party, [wild]))
+var events := battle.start()                       # WgBattleEvents to play
+events = battle.choose(WgBattleChoice.use(0))      # or switch_to(), run()
+events = battle.play_turn()                        # battle.needs(), result
+Wildgrass.battles.register_procedure(&"drain", preload("res://drain.gd"))
 ```
 
 **Sound**: music and ambience crossfaded (a map's `music`, `ambience`, or

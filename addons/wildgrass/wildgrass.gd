@@ -34,6 +34,7 @@ const _Abilities := preload("res://addons/wildgrass/pokemon/abilities.gd")
 const _Natures := preload("res://addons/wildgrass/pokemon/natures.gd")
 const _Pokedex := preload("res://addons/wildgrass/pokedex/pokedex.gd")
 const _Encounters := preload("res://addons/wildgrass/wild/encounters.gd")
+const _Battles := preload("res://addons/wildgrass/battle/battles.gd")
 const _Audio := preload("res://addons/wildgrass/audio/audio.gd")
 const _Daytime := preload("res://addons/wildgrass/daytime/daytime.gd")
 const _Berries := preload("res://addons/wildgrass/berries/berries.gd")
@@ -106,6 +107,8 @@ var particles: _Particles
 var player_look: _PlayerLooks
 var pokedex: _Pokedex
 var encounters: _Encounters
+## Battles and the moves' procedures (feature 33).
+var battles: _Battles
 var audio: _Audio
 var daytime: _Daytime
 ## Berry trees (feature 28).
@@ -166,6 +169,7 @@ func _init() -> void:
 	moves = _service(&"moves", _Moves, [paths, log])
 	abilities = _service(&"abilities", _Abilities, [paths, log])
 	natures = _service(&"natures", _Natures, [paths, log])
+	battles = _service(&"battles", _Battles, [log, config, types, moves])
 	pokedex = _service(&"pokedex", _Pokedex, [paths, log, config, species])
 	bag = _service(&"bag", _Bag, [log, hooks, items, quests])
 	trainer = _service(&"trainer", _Trainer, [log, texts])
@@ -255,6 +259,7 @@ func _init() -> void:
 	config.register(&"party", WgPartyConfig, "party")
 	config.register(&"pokedex", WgPokedexConfig, "pokedex")
 	config.register(&"encounters", WgEncountersConfig, "encounters")
+	config.register(&"battle", WgBattleConfig, "battle")
 	config.register(&"audio", WgAudioConfig, "audio")
 	config.register(&"daytime", WgDaytimeConfig, "daytime")
 	config.register(&"berries", WgBerriesConfig, "berries")

@@ -34,6 +34,7 @@ const Party := preload("res://addons/wildgrass/party/party.gd")
 const Screen := preload("res://addons/wildgrass/screen/screen.gd")
 const Pokedex := preload("res://addons/wildgrass/pokedex/pokedex.gd")
 const Encounters := preload("res://addons/wildgrass/wild/encounters.gd")
+const Battles := preload("res://addons/wildgrass/battle/battles.gd")
 const Audio := preload("res://addons/wildgrass/audio/audio.gd")
 const Daytime := preload("res://addons/wildgrass/daytime/daytime.gd")
 const Berries := preload("res://addons/wildgrass/berries/berries.gd")
@@ -89,6 +90,7 @@ var screen: Screen
 ## Its save part and summary are added by the tests that need them.
 var pokedex: Pokedex
 var encounters: Encounters
+var battles: Battles
 var events: Events
 ## Its players are added under the world's root.
 var audio: Audio
@@ -142,6 +144,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	config.register(&"summary", WgSummaryConfig, "summary")
 	config.register(&"pokedex", WgPokedexConfig, "pokedex")
 	config.register(&"encounters", WgEncountersConfig, "encounters")
+	config.register(&"battle", WgBattleConfig, "battle")
 	config.register(&"audio", WgAudioConfig, "audio")
 	config.register(&"daytime", WgDaytimeConfig, "daytime")
 	config.register(&"berries", WgBerriesConfig, "berries")
@@ -192,6 +195,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	moves = Moves.new(paths, logger)
 	abilities = Abilities.new(paths, logger)
 	natures = Natures.new(paths, logger)
+	battles = Battles.new(logger, config, types, moves)
 	pokedex = Pokedex.new(paths, logger, config, species)
 	bag = Bag.new(logger, hooks, items, quests)
 	trainer = Trainer.new(logger, texts)

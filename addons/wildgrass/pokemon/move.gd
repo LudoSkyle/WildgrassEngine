@@ -38,8 +38,8 @@ const FLAGS: Array[StringName] = [
 @export var pp := 0
 ## -7 to 7: the higher acts first.
 @export var priority := 0
-## 0: never critical; 1: 1 in 16, 2: 1 in 8, 3: 1 in 4, 4: 1 in 3, 5: 1
-## in 2, 6: always.
+## Its critical hit's stage: 0 never; then the `battle` config's
+## `critical_rates` (1: 1 in 16, 2: 1 in 8, 3: 1 in 2, 4 and more: always).
 @export var critical_rate := 1
 ## Whom it aims: `user`, `adjacent_pokemon`, `adjacent_foe`,
 ## `adjacent_all_foe`, `adjacent_all_pokemon`, `adjacent_ally`,
@@ -48,15 +48,18 @@ const FLAGS: Array[StringName] = [
 @export var target: StringName = &"adjacent_pokemon"
 ## Among `FLAGS`.
 @export var flags: Array[StringName] = []
-## The battle procedure it runs; empty: plain damage.
+## The battle procedure it runs (feature 33: `basic`, `stat`, `self_stat`…);
+## empty: `basic`.
 @export var effect: StringName = &""
-## Percent chance of its added effect.
+## Percent chance of its added effect, one draw for its statuses and
+## stages; 0: always.
 @export var effect_chance := 0
 ## `[{stat, stages}]`: `stat` among `attack`, `defense`, `speed`,
 ## `special_attack`, `special_defense`, `evasion`, `accuracy`.
 @export var stat_changes: Array[Dictionary] = []
 ## `[{status, chance}]`: `status` among `poison`, `toxic`, `burn`,
-## `paralysis`, `sleep`, `freeze`, `confusion`, `flinch`; `chance` percent.
+## `paralysis`, `sleep`, `freeze`, `confusion`, `flinch`; `chance` picks
+## one among several (percent), whether it happens is `effect_chance`.
 @export var statuses: Array[Dictionary] = []
 ## The common event it runs used on the map; 0: none.
 @export var map_use := 0

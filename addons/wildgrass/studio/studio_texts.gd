@@ -132,11 +132,17 @@ func _file(file: int, report: bool) -> Dictionary:
 			var header := PackedStringArray()
 			for code: String in csv.get_csv_line():
 				header.append(code.strip_edges().to_lower())
+			# Some files start with each line's index (8999): not a language.
+			var indexed := not header.is_empty() and header[0] == "index"
+			if indexed:
+				header.remove_at(0)
 			var rows: Array[PackedStringArray] = []
 			while not csv.eof_reached():
 				var row := csv.get_csv_line()
 				if csv.eof_reached() and row.size() <= 1 and (row.is_empty() or row[0].is_empty()):
 					break
+				if indexed and not row.is_empty():
+					row.remove_at(0)
 				rows.append(row)
 			data = {"header": header, "rows": rows}
 		_files[file] = data

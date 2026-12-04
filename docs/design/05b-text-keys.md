@@ -286,6 +286,68 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.repel.off` | The repellent's effect wore off! | `100039:0` |
 | `wg.repel.again` | The repellent's effect wore off! Use another? | `100039:1` |
 
+## Battles
+
+A message about a Pokémon of the foe's side ends in `.wild` (a wild one's)
+or `.foe` (a trainer's): Studio's next two lines. A stat's change is
+`wg.battle.stat.<stat>.<change>` (`attack`, `defense`, `special_attack`,
+`special_defense`, `speed`, `accuracy`, `evasion`; `rose`, `rose_sharply`,
+`rose_drastically`, `fell`, `fell_harshly`, `fell_severely`, `max`, `min`):
+`100019:27` and after (`studio_battle_texts.gd`). Placeholders: `{pokemon}`,
+`{move}`.
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.battle.go` | Go! {pokemon}! | `100018:12` |
+| `wg.battle.come_back` | {pokemon}, come back! | `100018:27` |
+| `wg.battle.failed` | But it failed! | `100018:74` |
+| `wg.battle.got_away` | You got away safely! | `100018:75` |
+| `wg.battle.no_escape` | You couldn't get away! | `100018:76` |
+| `wg.battle.cannot_escape` | You can't escape! | `100018:77` |
+| `wg.battle.no_running` | No! There's no running from a Trainer battle! | `100018:79` |
+| `wg.battle.hurt_itself` | It hurt itself in its confusion! | `100018:83` |
+| `wg.battle.critical` | A critical hit! | `100018:84` |
+| `wg.battle.no_pp` | But there was no PP left for the move! | `100018:85` |
+| `wg.battle.nothing` | But nothing happened! | `100018:106` |
+| `wg.battle.struggle` | Struggle (the move's name when the game has none) | `100006:165` |
+| `wg.battle.used` | {pokemon} used {move}! | `8999:12` |
+| `wg.battle.fainted` | {pokemon} fainted! | `100019:0` |
+| `wg.battle.super_effective` | It's super effective on {pokemon}! | `100019:6` |
+| `wg.battle.not_very_effective` | It's not very effective on {pokemon}. | `100019:15` |
+| `wg.battle.no_effect` | It doesn't affect {pokemon}... | `100019:210` |
+| `wg.battle.avoided` | {pokemon} avoided the attack! | `100019:213` |
+| `wg.battle.unaffected` | {pokemon} is unaffected! | `100019:216` |
+| `wg.battle.status.poison` | {pokemon} was poisoned! | `100019:234` |
+| `wg.battle.status.toxic` | {pokemon} was badly poisoned! | `100019:237` |
+| `wg.battle.hurt_by_poison` | {pokemon} was hurt by poison! | `100019:243` |
+| `wg.battle.already.poison` | {pokemon} is already poisoned. | `100019:249` |
+| `wg.battle.cannot.poison` | {pokemon} cannot be poisoned! | `100019:252` |
+| `wg.battle.status.burn` | {pokemon} was burned! | `100019:255` |
+| `wg.battle.hurt_by_burn` | {pokemon} was hurt by its burn! | `100019:261` |
+| `wg.battle.already.burn` | {pokemon} already has a burn. | `100019:267` |
+| `wg.battle.cannot.burn` | {pokemon} cannot be burned! | `100019:270` |
+| `wg.battle.status.paralysis` | {pokemon} is paralyzed! It may be unable to move! | `100019:273` |
+| `wg.battle.fully_paralyzed` | {pokemon} is paralyzed! It can't move! | `100019:276` |
+| `wg.battle.already.paralysis` | {pokemon} is already paralyzed! | `100019:282` |
+| `wg.battle.cannot.paralysis` | {pokemon} cannot be paralyzed! | `100019:285` |
+| `wg.battle.status.freeze` | {pokemon} was frozen solid! | `100019:288` |
+| `wg.battle.frozen` | {pokemon} was frozen solid! | `100019:288` |
+| `wg.battle.thawed` | {pokemon} thawed out! | `100019:294` |
+| `wg.battle.already.freeze` | {pokemon} is already frozen solid! | `100019:297` |
+| `wg.battle.cannot.freeze` | {pokemon} cannot be frozen solid! | `100019:300` |
+| `wg.battle.melted` | {pokemon}'s {move} melted the ice! | `100019:303` |
+| `wg.battle.status.sleep` | {pokemon} fell asleep! | `100019:306` |
+| `wg.battle.fast_asleep` | {pokemon} is fast asleep. | `100019:309` |
+| `wg.battle.woke_up` | {pokemon} woke up! | `100019:312` |
+| `wg.battle.already.sleep` | {pokemon} is already asleep! | `100019:315` |
+| `wg.battle.stays_awake` | {pokemon} stays awake! | `100019:318` |
+| `wg.battle.confused` | {pokemon} became confused! | `100019:345` |
+| `wg.battle.is_confused` | {pokemon} is confused! | `100019:348` |
+| `wg.battle.snapped_out` | {pokemon} snapped out of its confusion. | `100019:351` |
+| `wg.battle.already.confusion` | {pokemon} is already confused! | `100019:354` |
+| `wg.battle.flinched` | {pokemon} flinched and couldn't move! | `100019:363` |
+| `wg.battle.recoil` | {pokemon} is damaged by the recoil! | `100019:378` |
+
 ## Weather
 
 | Key | English | Studio line |

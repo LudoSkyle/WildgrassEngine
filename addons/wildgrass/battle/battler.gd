@@ -1,0 +1,148 @@
+## A Pokémon in a battle (feature 33): its party's Pokémon, and what the
+## battle adds (stages, effects). Built at the start, it writes back at the
+## end what a battle keeps: HP, status, PP, held item.
+class_name WgBattler
+extends RefCounted
+
+## The stats stages change, and accuracy and evasion.
+const STAGED: Array[StringName] = [&"attack", &"defense", &"speed", &"special_attack", &"special_defense", &"accuracy", &"evasion"]
+const MOST_STAGE := 6
+## Every battle message's key starts so; one about a Pokémon of the foe's
+## side ends in `.wild` or `.foe` (`key()`).
+const KEYS := "wg.battle."
+
+## The party's Pokémon it stands for.
+var pokemon: WgPokemon
+## 0: the player's side; 1: the foe's.
+var side := 0
+## Its index in its side's party.
+var party_index := 0
+## Its place on the field; -1: not on it.
+var position := -1
+## Its side is a wild Pokémon's (its words say "The wild…").
+var wild := false
+
+var level := 1
+var hp := 0
+var max_hp := 0
+var status: StringName = &""
+## Sleep's count, kept with the Pokémon as the reference's.
+var status_count := 0
+var held_item: StringName = &""
+var ability: StringName = &""
+var types: Array[StringName] = []
+## Copies of its moves: their PP go back at the end.
+var moves: Array[WgMoveSlot] = []
+## Each stat of `STAGED`: -6 to 6.
+var stages: Dictionary[StringName, int] = {}
+## Its status's effect, and its other effects (confusion, flinch…).
+var status_effect: WgBattleEffect
+var effects: Array[WgBattleEffect] = []
+## The turn it last was on the field.
+var last_battle_turn := -1
+## Its action this turn: 0 first; -1 none planned or done.
+var attack_order := -1
+## It has acted this turn.
+var acted := false
+
+var _basis: Dictionary[StringName, int] = {}
+
+
+static func of(made_from: WgPokemon, on_side: int, index: int) -> WgBattler:
+	var battler := WgBattler.new()
+	battler.pokemon = made_from
+	battler.side = on_side
+	battler.party_index = index
+	battler.level = made_from.level
+	battler.max_hp = made_from.max_hp()
+	battler.hp = made_from.hp
+	battler.status = made_from.status if made_from.hp > 0 else &""
+	battler.status_count = made_from.status_count
+	battler.held_item = made_from.held_item
+	battler.ability = made_from.ability
+	var form := made_from.form_data()
+	if form != null:
+		battler.types.assign(form.types)
+	for slot in made_from.moves:
+		if slot != null and not slot.move.is_empty():
+			battler.moves.append(slot.duplicate() as WgMoveSlot)
+	for stat: StringName in [&"attack", &"defense", &"speed", &"special_attack", &"special_defense"]:
+		battler._basis[stat] = made_from.stat(stat)
+	battler.reset_stages()
+	return battler
+
+
+## A stat without stages nor effects, as the reference's `*_basis`.
+func basis(stat: StringName) -> int:
+	return _basis.get(stat, 0)
+
+
+func is_alive() -> bool:
+	return hp > 0
+
+
+func on_field() -> bool:
+	return position >= 0
+
+
+func has_type(type: StringName) -> bool:
+	return type in types
+
+
+## The label of its name, for messages.
+func name() -> String:
+	return pokemon.display_name()
+
+
+## A message's key for it: the player's, a wild one's (`.wild`) or a
+## trainer's (`.foe`).
+func key(base: String) -> String:
+	if side == 0:
+		return base
+	return base + (".wild" if wild else ".foe")
+
+
+func reset_stages() -> void:
+	for stat in STAGED:
+		stages[stat] = 0
+
+
+## Its effect of that name, else null.
+func effect(effect_name: StringName) -> WgBattleEffect:
+	for found in effects:
+		if found.name == effect_name and not found.is_dead():
+			return found
+	return null
+
+
+func add_effect(added: WgBattleEffect) -> void:
+	added.holder = self
+	effects.append(added)
+
+
+## Its effects in the reference's order: its own, then its status's.
+func all_effects() -> Array[WgBattleEffect]:
+	var all: Array[WgBattleEffect] = []
+	for found in effects:
+		if not found.is_dead():
+			all.append(found)
+	if status_effect != null and not status_effect.is_dead():
+		all.append(status_effect)
+	return all
+
+
+## Writes back what a battle keeps on its Pokémon.
+func write_back() -> void:
+	pokemon.hp = clampi(hp, 0, pokemon.max_hp())
+	pokemon.status = status if hp > 0 else &""
+	pokemon.status_count = status_count if hp > 0 else 0
+	pokemon.held_item = held_item
+	for slot in moves:
+		for kept in pokemon.moves:
+			if kept != null and kept.move == slot.move:
+				kept.pp = slot.pp
+				break
+
+
+func _to_string() -> String:
+	return "%s(%d:%d)" % [pokemon.species, side, party_index]
