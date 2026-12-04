@@ -908,3 +908,876 @@ msgstr "The repellent's effect wore off!"
 
 msgid "wg.repel.again"
 msgstr "The repellent's effect wore off! Use another?"
+
+msgid "wg.battle.go"
+msgstr "Go! {pokemon}!"
+
+msgid "wg.battle.come_back"
+msgstr "{pokemon}, come back!"
+
+msgid "wg.battle.failed"
+msgstr "But it failed!"
+
+msgid "wg.battle.got_away"
+msgstr "You got away safely!"
+
+msgid "wg.battle.no_escape"
+msgstr "You couldn't get away!"
+
+msgid "wg.battle.cannot_escape"
+msgstr "You can't escape!"
+
+msgid "wg.battle.no_running"
+msgstr "No! There's no running from a Trainer battle!"
+
+msgid "wg.battle.hurt_itself"
+msgstr "It hurt itself in its confusion!"
+
+msgid "wg.battle.critical"
+msgstr "A critical hit!"
+
+msgid "wg.battle.no_pp"
+msgstr "But there was no PP left for the move!"
+
+msgid "wg.battle.struggle"
+msgstr "Struggle"
+
+msgid "wg.battle.nothing"
+msgstr "But nothing happened!"
+
+msgid "wg.battle.used"
+msgstr "{pokemon} used {move}!"
+
+msgid "wg.battle.used.wild"
+msgstr "The wild {pokemon} used {move}!"
+
+msgid "wg.battle.used.foe"
+msgstr "The opposing {pokemon} used {move}!"
+
+msgid "wg.battle.fainted"
+msgstr "{pokemon} fainted!"
+
+msgid "wg.battle.fainted.wild"
+msgstr "The wild {pokemon} fainted!"
+
+msgid "wg.battle.fainted.foe"
+msgstr "The opposing {pokemon} fainted!"
+
+msgid "wg.battle.super_effective"
+msgstr "It's super effective on {pokemon}!"
+
+msgid "wg.battle.super_effective.wild"
+msgstr "It's super effective on the wild {pokemon}!"
+
+msgid "wg.battle.super_effective.foe"
+msgstr "It's super effective on the opposing {pokemon}!"
+
+msgid "wg.battle.not_very_effective"
+msgstr "It's not very effective on {pokemon}."
+
+msgid "wg.battle.not_very_effective.wild"
+msgstr "It's not very effective on the wild {pokemon}."
+
+msgid "wg.battle.not_very_effective.foe"
+msgstr "It's not very effective on the opposing {pokemon}."
+
+msgid "wg.battle.no_effect"
+msgstr "It doesn't affect {pokemon}..."
+
+msgid "wg.battle.no_effect.wild"
+msgstr "It doesn't affect the wild {pokemon}..."
+
+msgid "wg.battle.no_effect.foe"
+msgstr "It doesn't affect the opposing {pokemon}..."
+
+msgid "wg.battle.avoided"
+msgstr "{pokemon} avoided the attack!"
+
+msgid "wg.battle.avoided.wild"
+msgstr "The wild {pokemon} avoided the attack!"
+
+msgid "wg.battle.avoided.foe"
+msgstr "The opposing {pokemon} avoided the attack!"
+
+msgid "wg.battle.unaffected"
+msgstr "{pokemon} is unaffected!"
+
+msgid "wg.battle.unaffected.wild"
+msgstr "The wild {pokemon} is unaffected!"
+
+msgid "wg.battle.unaffected.foe"
+msgstr "The opposing {pokemon} is unaffected!"
+
+msgid "wg.battle.status.poison"
+msgstr "{pokemon} was poisoned!"
+
+msgid "wg.battle.status.poison.wild"
+msgstr "The wild {pokemon} was poisoned!"
+
+msgid "wg.battle.status.poison.foe"
+msgstr "The opposing {pokemon} was poisoned!"
+
+msgid "wg.battle.status.toxic"
+msgstr "{pokemon} was badly poisoned!"
+
+msgid "wg.battle.status.toxic.wild"
+msgstr "The wild {pokemon} was badly poisoned!"
+
+msgid "wg.battle.status.toxic.foe"
+msgstr "The opposing {pokemon} was badly poisoned!"
+
+msgid "wg.battle.hurt_by_poison"
+msgstr "{pokemon} was hurt by poison!"
+
+msgid "wg.battle.hurt_by_poison.wild"
+msgstr "The wild {pokemon} was hurt by poison!"
+
+msgid "wg.battle.hurt_by_poison.foe"
+msgstr "The opposing {pokemon} was hurt by poison!"
+
+msgid "wg.battle.already.poison"
+msgstr "{pokemon} is already poisoned."
+
+msgid "wg.battle.already.poison.wild"
+msgstr "The wild {pokemon} is already poisoned."
+
+msgid "wg.battle.already.poison.foe"
+msgstr "The opposing {pokemon} is already poisoned."
+
+msgid "wg.battle.cannot.poison"
+msgstr "{pokemon} cannot be poisoned!"
+
+msgid "wg.battle.cannot.poison.wild"
+msgstr "The wild {pokemon} cannot be poisoned!"
+
+msgid "wg.battle.cannot.poison.foe"
+msgstr "The opposing {pokemon} cannot be poisoned!"
+
+msgid "wg.battle.status.burn"
+msgstr "{pokemon} was burned!"
+
+msgid "wg.battle.status.burn.wild"
+msgstr "The wild {pokemon} was burned!"
+
+msgid "wg.battle.status.burn.foe"
+msgstr "The opposing {pokemon} was burned!"
+
+msgid "wg.battle.hurt_by_burn"
+msgstr "{pokemon} was hurt by its burn!"
+
+msgid "wg.battle.hurt_by_burn.wild"
+msgstr "The wild {pokemon} was hurt by its burn!"
+
+msgid "wg.battle.hurt_by_burn.foe"
+msgstr "The opposing {pokemon} was hurt by its burn!"
+
+msgid "wg.battle.already.burn"
+msgstr "{pokemon} already has a burn."
+
+msgid "wg.battle.already.burn.wild"
+msgstr "The wild {pokemon} already has a burn."
+
+msgid "wg.battle.already.burn.foe"
+msgstr "The opposing {pokemon} already has a burn."
+
+msgid "wg.battle.cannot.burn"
+msgstr "{pokemon} cannot be burned!"
+
+msgid "wg.battle.cannot.burn.wild"
+msgstr "The wild {pokemon} cannot be burned!"
+
+msgid "wg.battle.cannot.burn.foe"
+msgstr "The opposing {pokemon} cannot be burned!"
+
+msgid "wg.battle.status.paralysis"
+msgstr "{pokemon} is paralyzed! It may be unable to move!"
+
+msgid "wg.battle.status.paralysis.wild"
+msgstr "The wild {pokemon} is paralyzed! It may be unable to move!"
+
+msgid "wg.battle.status.paralysis.foe"
+msgstr "The opposing {pokemon} is paralyzed! It may be unable to move!"
+
+msgid "wg.battle.fully_paralyzed"
+msgstr "{pokemon} is paralyzed! It can't move!"
+
+msgid "wg.battle.fully_paralyzed.wild"
+msgstr "The wild {pokemon} is paralyzed! It can't move!"
+
+msgid "wg.battle.fully_paralyzed.foe"
+msgstr "The opposing {pokemon} is paralyzed! It can't move!"
+
+msgid "wg.battle.already.paralysis"
+msgstr "{pokemon} is already paralyzed!"
+
+msgid "wg.battle.already.paralysis.wild"
+msgstr "The wild {pokemon} is already paralyzed!"
+
+msgid "wg.battle.already.paralysis.foe"
+msgstr "The opposing {pokemon} is already paralyzed!"
+
+msgid "wg.battle.cannot.paralysis"
+msgstr "{pokemon} cannot be paralyzed!"
+
+msgid "wg.battle.cannot.paralysis.wild"
+msgstr "The wild {pokemon} cannot be paralyzed!"
+
+msgid "wg.battle.cannot.paralysis.foe"
+msgstr "The opposing {pokemon} cannot be paralyzed!"
+
+msgid "wg.battle.status.freeze"
+msgstr "{pokemon} was frozen solid!"
+
+msgid "wg.battle.status.freeze.wild"
+msgstr "The wild {pokemon} was frozen solid!"
+
+msgid "wg.battle.status.freeze.foe"
+msgstr "The opposing {pokemon} was frozen solid!"
+
+msgid "wg.battle.frozen"
+msgstr "{pokemon} was frozen solid!"
+
+msgid "wg.battle.frozen.wild"
+msgstr "The wild {pokemon} was frozen solid!"
+
+msgid "wg.battle.frozen.foe"
+msgstr "The opposing {pokemon} was frozen solid!"
+
+msgid "wg.battle.thawed"
+msgstr "{pokemon} thawed out!"
+
+msgid "wg.battle.thawed.wild"
+msgstr "The wild {pokemon} thawed out!"
+
+msgid "wg.battle.thawed.foe"
+msgstr "The opposing {pokemon} thawed out!"
+
+msgid "wg.battle.already.freeze"
+msgstr "{pokemon} is already frozen solid!"
+
+msgid "wg.battle.already.freeze.wild"
+msgstr "The wild {pokemon} is already frozen solid!"
+
+msgid "wg.battle.already.freeze.foe"
+msgstr "The opposing {pokemon} is already frozen solid!"
+
+msgid "wg.battle.cannot.freeze"
+msgstr "{pokemon} cannot be frozen solid!"
+
+msgid "wg.battle.cannot.freeze.wild"
+msgstr "The wild {pokemon} cannot be frozen solid!"
+
+msgid "wg.battle.cannot.freeze.foe"
+msgstr "The opposing {pokemon} cannot be frozen solid!"
+
+msgid "wg.battle.melted"
+msgstr "{pokemon}'s {move} melted the ice!"
+
+msgid "wg.battle.melted.wild"
+msgstr "The wild {pokemon}'s {move} melted the ice!"
+
+msgid "wg.battle.melted.foe"
+msgstr "The opposing {pokemon}'s {move} melted the ice!"
+
+msgid "wg.battle.status.sleep"
+msgstr "{pokemon} fell asleep!"
+
+msgid "wg.battle.status.sleep.wild"
+msgstr "The wild {pokemon} fell asleep!"
+
+msgid "wg.battle.status.sleep.foe"
+msgstr "The opposing {pokemon} fell asleep!"
+
+msgid "wg.battle.fast_asleep"
+msgstr "{pokemon} is fast asleep."
+
+msgid "wg.battle.fast_asleep.wild"
+msgstr "The wild {pokemon} is fast asleep."
+
+msgid "wg.battle.fast_asleep.foe"
+msgstr "The opposing {pokemon} is fast asleep."
+
+msgid "wg.battle.woke_up"
+msgstr "{pokemon} woke up!"
+
+msgid "wg.battle.woke_up.wild"
+msgstr "The wild {pokemon} woke up!"
+
+msgid "wg.battle.woke_up.foe"
+msgstr "The opposing {pokemon} woke up!"
+
+msgid "wg.battle.already.sleep"
+msgstr "{pokemon} is already asleep!"
+
+msgid "wg.battle.already.sleep.wild"
+msgstr "The wild {pokemon} is already asleep!"
+
+msgid "wg.battle.already.sleep.foe"
+msgstr "The opposing {pokemon} is already asleep!"
+
+msgid "wg.battle.stays_awake"
+msgstr "{pokemon} stays awake!"
+
+msgid "wg.battle.stays_awake.wild"
+msgstr "The wild {pokemon} stays awake!"
+
+msgid "wg.battle.stays_awake.foe"
+msgstr "The opposing {pokemon} stays awake!"
+
+msgid "wg.battle.confused"
+msgstr "{pokemon} became confused!"
+
+msgid "wg.battle.confused.wild"
+msgstr "The wild {pokemon} became confused!"
+
+msgid "wg.battle.confused.foe"
+msgstr "The opposing {pokemon} became confused!"
+
+msgid "wg.battle.is_confused"
+msgstr "{pokemon} is confused!"
+
+msgid "wg.battle.is_confused.wild"
+msgstr "The wild {pokemon} is confused!"
+
+msgid "wg.battle.is_confused.foe"
+msgstr "The opposing {pokemon} is confused!"
+
+msgid "wg.battle.snapped_out"
+msgstr "{pokemon} snapped out of its confusion."
+
+msgid "wg.battle.snapped_out.wild"
+msgstr "The wild {pokemon} snapped out of its confusion!"
+
+msgid "wg.battle.snapped_out.foe"
+msgstr "The opposing {pokemon} snapped out of its confusion!"
+
+msgid "wg.battle.already.confusion"
+msgstr "{pokemon} is already confused!"
+
+msgid "wg.battle.already.confusion.wild"
+msgstr "The wild {pokemon} is already confused!"
+
+msgid "wg.battle.already.confusion.foe"
+msgstr "The opposing {pokemon} is already confused!"
+
+msgid "wg.battle.flinched"
+msgstr "{pokemon} flinched and couldn't move!"
+
+msgid "wg.battle.flinched.wild"
+msgstr "The wild {pokemon} flinched and couldn't move!"
+
+msgid "wg.battle.flinched.foe"
+msgstr "The opposing {pokemon} flinched and couldn't move!"
+
+msgid "wg.battle.recoil"
+msgstr "{pokemon} is damaged by the recoil!"
+
+msgid "wg.battle.recoil.wild"
+msgstr "The wild {pokemon} is damaged by the recoil!"
+
+msgid "wg.battle.recoil.foe"
+msgstr "The opposing {pokemon} is damaged by the recoil!"
+
+msgid "wg.battle.stat.attack.rose"
+msgstr "{pokemon}'s Attack rose!"
+
+msgid "wg.battle.stat.attack.rose.wild"
+msgstr "The wild {pokemon}'s Attack rose!"
+
+msgid "wg.battle.stat.attack.rose.foe"
+msgstr "The opposing {pokemon}'s Attack rose!"
+
+msgid "wg.battle.stat.defense.rose"
+msgstr "{pokemon}'s Defense rose!"
+
+msgid "wg.battle.stat.defense.rose.wild"
+msgstr "The wild {pokemon}'s Defense rose!"
+
+msgid "wg.battle.stat.defense.rose.foe"
+msgstr "The opposing {pokemon}'s Defense rose!"
+
+msgid "wg.battle.stat.special_attack.rose"
+msgstr "{pokemon}'s Special Attack rose!"
+
+msgid "wg.battle.stat.special_attack.rose.wild"
+msgstr "The wild {pokemon}'s Special Attack rose!"
+
+msgid "wg.battle.stat.special_attack.rose.foe"
+msgstr "The opposing {pokemon}'s Special Attack rose!"
+
+msgid "wg.battle.stat.special_defense.rose"
+msgstr "{pokemon}'s Special Defense rose!"
+
+msgid "wg.battle.stat.special_defense.rose.wild"
+msgstr "The wild {pokemon}'s Special Defense rose!"
+
+msgid "wg.battle.stat.special_defense.rose.foe"
+msgstr "The opposing {pokemon}'s Special Defense rose!"
+
+msgid "wg.battle.stat.speed.rose"
+msgstr "{pokemon}'s Speed rose!"
+
+msgid "wg.battle.stat.speed.rose.wild"
+msgstr "The wild {pokemon}'s Speed rose!"
+
+msgid "wg.battle.stat.speed.rose.foe"
+msgstr "The opposing {pokemon}'s Speed rose!"
+
+msgid "wg.battle.stat.accuracy.rose"
+msgstr "{pokemon}'s accuracy rose!"
+
+msgid "wg.battle.stat.accuracy.rose.wild"
+msgstr "The wild {pokemon}'s accuracy rose!"
+
+msgid "wg.battle.stat.accuracy.rose.foe"
+msgstr "The opposing {pokemon}'s accuracy rose!"
+
+msgid "wg.battle.stat.evasion.rose"
+msgstr "{pokemon}'s evasiveness rose!"
+
+msgid "wg.battle.stat.evasion.rose.wild"
+msgstr "The wild {pokemon}'s evasiveness rose!"
+
+msgid "wg.battle.stat.evasion.rose.foe"
+msgstr "The opposing {pokemon}'s evasiveness rose!"
+
+msgid "wg.battle.stat.attack.rose_sharply"
+msgstr "{pokemon}'s Attack rose sharply!"
+
+msgid "wg.battle.stat.attack.rose_sharply.wild"
+msgstr "The wild {pokemon}'s Attack rose sharply!"
+
+msgid "wg.battle.stat.attack.rose_sharply.foe"
+msgstr "The opposing {pokemon}'s Attack rose sharply!"
+
+msgid "wg.battle.stat.defense.rose_sharply"
+msgstr "{pokemon}'s Defense rose sharply!"
+
+msgid "wg.battle.stat.defense.rose_sharply.wild"
+msgstr "The wild {pokemon}'s Defense rose sharply!"
+
+msgid "wg.battle.stat.defense.rose_sharply.foe"
+msgstr "The opposing {pokemon}'s Defense rose sharply!"
+
+msgid "wg.battle.stat.special_attack.rose_sharply"
+msgstr "{pokemon}'s Special Attack rose sharply!"
+
+msgid "wg.battle.stat.special_attack.rose_sharply.wild"
+msgstr "The wild {pokemon}'s Special Attack rose sharply!"
+
+msgid "wg.battle.stat.special_attack.rose_sharply.foe"
+msgstr "The opposing {pokemon}'s Special Attack rose sharply!"
+
+msgid "wg.battle.stat.special_defense.rose_sharply"
+msgstr "{pokemon}'s Special Defense rose sharply!"
+
+msgid "wg.battle.stat.special_defense.rose_sharply.wild"
+msgstr "The wild {pokemon}'s Special Defense rose sharply!"
+
+msgid "wg.battle.stat.special_defense.rose_sharply.foe"
+msgstr "The opposing {pokemon}'s Special Defense rose sharply!"
+
+msgid "wg.battle.stat.speed.rose_sharply"
+msgstr "{pokemon}'s Speed rose sharply!"
+
+msgid "wg.battle.stat.speed.rose_sharply.wild"
+msgstr "The wild {pokemon}'s Speed rose sharply!"
+
+msgid "wg.battle.stat.speed.rose_sharply.foe"
+msgstr "The opposing {pokemon}'s Speed rose sharply!"
+
+msgid "wg.battle.stat.accuracy.rose_sharply"
+msgstr "{pokemon}'s accuracy rose sharply!"
+
+msgid "wg.battle.stat.accuracy.rose_sharply.wild"
+msgstr "The wild {pokemon}'s accuracy rose sharply!"
+
+msgid "wg.battle.stat.accuracy.rose_sharply.foe"
+msgstr "The opposing {pokemon}'s accuracy rose sharply!"
+
+msgid "wg.battle.stat.evasion.rose_sharply"
+msgstr "{pokemon}'s evasiveness rose sharply!"
+
+msgid "wg.battle.stat.evasion.rose_sharply.wild"
+msgstr "The wild {pokemon}'s evasiveness rose sharply!"
+
+msgid "wg.battle.stat.evasion.rose_sharply.foe"
+msgstr "The opposing {pokemon}'s evasiveness rose sharply!"
+
+msgid "wg.battle.stat.attack.rose_drastically"
+msgstr "{pokemon}'s Attack rose drastically!"
+
+msgid "wg.battle.stat.attack.rose_drastically.wild"
+msgstr "The wild {pokemon}'s Attack rose drastically!"
+
+msgid "wg.battle.stat.attack.rose_drastically.foe"
+msgstr "The opposing {pokemon}'s Attack rose drastically!"
+
+msgid "wg.battle.stat.defense.rose_drastically"
+msgstr "{pokemon}'s Defense rose drastically!"
+
+msgid "wg.battle.stat.defense.rose_drastically.wild"
+msgstr "The wild {pokemon}'s Defense rose drastically!"
+
+msgid "wg.battle.stat.defense.rose_drastically.foe"
+msgstr "The opposing {pokemon}'s Defense rose drastically!"
+
+msgid "wg.battle.stat.special_attack.rose_drastically"
+msgstr "{pokemon}'s Special Attack rose drastically!"
+
+msgid "wg.battle.stat.special_attack.rose_drastically.wild"
+msgstr "The wild {pokemon}'s Special Attack rose drastically!"
+
+msgid "wg.battle.stat.special_attack.rose_drastically.foe"
+msgstr "The opposing {pokemon}'s Special Attack rose drastically!"
+
+msgid "wg.battle.stat.special_defense.rose_drastically"
+msgstr "{pokemon}'s Special Defense rose drastically!"
+
+msgid "wg.battle.stat.special_defense.rose_drastically.wild"
+msgstr "The wild {pokemon}'s Special Defense rose drastically!"
+
+msgid "wg.battle.stat.special_defense.rose_drastically.foe"
+msgstr "The opposing {pokemon}'s Special Defense rose drastically!"
+
+msgid "wg.battle.stat.speed.rose_drastically"
+msgstr "{pokemon}'s Speed rose drastically!"
+
+msgid "wg.battle.stat.speed.rose_drastically.wild"
+msgstr "The wild {pokemon}'s Speed rose drastically!"
+
+msgid "wg.battle.stat.speed.rose_drastically.foe"
+msgstr "The opposing {pokemon}'s Speed rose drastically!"
+
+msgid "wg.battle.stat.accuracy.rose_drastically"
+msgstr "{pokemon}'s accuracy rose drastically!"
+
+msgid "wg.battle.stat.accuracy.rose_drastically.wild"
+msgstr "The wild {pokemon}'s accuracy rose drastically!"
+
+msgid "wg.battle.stat.accuracy.rose_drastically.foe"
+msgstr "The opposing {pokemon}'s accuracy rose drastically!"
+
+msgid "wg.battle.stat.evasion.rose_drastically"
+msgstr "{pokemon}'s evasiveness rose drastically!"
+
+msgid "wg.battle.stat.evasion.rose_drastically.wild"
+msgstr "The wild {pokemon}'s evasiveness rose drastically!"
+
+msgid "wg.battle.stat.evasion.rose_drastically.foe"
+msgstr "The opposing {pokemon}'s evasiveness rose drastically!"
+
+msgid "wg.battle.stat.attack.fell"
+msgstr "{pokemon}'s Attack fell!"
+
+msgid "wg.battle.stat.attack.fell.wild"
+msgstr "The wild {pokemon}'s Attack fell!"
+
+msgid "wg.battle.stat.attack.fell.foe"
+msgstr "The opposing {pokemon}'s Attack fell!"
+
+msgid "wg.battle.stat.defense.fell"
+msgstr "{pokemon}'s Defense fell!"
+
+msgid "wg.battle.stat.defense.fell.wild"
+msgstr "The wild {pokemon}'s Defense fell!"
+
+msgid "wg.battle.stat.defense.fell.foe"
+msgstr "The opposing {pokemon}'s Defense fell!"
+
+msgid "wg.battle.stat.special_attack.fell"
+msgstr "{pokemon}'s Special Attack fell!"
+
+msgid "wg.battle.stat.special_attack.fell.wild"
+msgstr "The wild {pokemon}'s Special Attack fell!"
+
+msgid "wg.battle.stat.special_attack.fell.foe"
+msgstr "The opposing {pokemon}'s Special Attack fell!"
+
+msgid "wg.battle.stat.special_defense.fell"
+msgstr "{pokemon}'s Special Defense fell!"
+
+msgid "wg.battle.stat.special_defense.fell.wild"
+msgstr "The wild {pokemon}'s Special Defense fell!"
+
+msgid "wg.battle.stat.special_defense.fell.foe"
+msgstr "The opposing {pokemon}'s Special Defense fell!"
+
+msgid "wg.battle.stat.speed.fell"
+msgstr "{pokemon}'s Speed fell!"
+
+msgid "wg.battle.stat.speed.fell.wild"
+msgstr "The wild {pokemon}'s Speed fell!"
+
+msgid "wg.battle.stat.speed.fell.foe"
+msgstr "The opposing {pokemon}'s Speed fell!"
+
+msgid "wg.battle.stat.accuracy.fell"
+msgstr "{pokemon}'s accuracy fell!"
+
+msgid "wg.battle.stat.accuracy.fell.wild"
+msgstr "The wild {pokemon}'s accuracy fell!"
+
+msgid "wg.battle.stat.accuracy.fell.foe"
+msgstr "The opposing {pokemon}'s accuracy fell!"
+
+msgid "wg.battle.stat.evasion.fell"
+msgstr "{pokemon}'s evasiveness fell!"
+
+msgid "wg.battle.stat.evasion.fell.wild"
+msgstr "The wild {pokemon}'s evasiveness fell!"
+
+msgid "wg.battle.stat.evasion.fell.foe"
+msgstr "The opposing {pokemon}'s evasiveness fell!"
+
+msgid "wg.battle.stat.attack.fell_harshly"
+msgstr "{pokemon}'s Attack harshly fell!"
+
+msgid "wg.battle.stat.attack.fell_harshly.wild"
+msgstr "The wild {pokemon}'s Attack harshly fell!"
+
+msgid "wg.battle.stat.attack.fell_harshly.foe"
+msgstr "The opposing {pokemon}'s Attack harshly fell!"
+
+msgid "wg.battle.stat.defense.fell_harshly"
+msgstr "{pokemon}'s Defense harshly fell!"
+
+msgid "wg.battle.stat.defense.fell_harshly.wild"
+msgstr "The wild {pokemon}'s Defense harshly fell!"
+
+msgid "wg.battle.stat.defense.fell_harshly.foe"
+msgstr "The opposing {pokemon}'s Defense harshly fell!"
+
+msgid "wg.battle.stat.special_attack.fell_harshly"
+msgstr "{pokemon}'s Special Attack harshly fell!"
+
+msgid "wg.battle.stat.special_attack.fell_harshly.wild"
+msgstr "The wild {pokemon}'s Special Attack harshly fell!"
+
+msgid "wg.battle.stat.special_attack.fell_harshly.foe"
+msgstr "The opposing {pokemon}'s Special Attack harshly fell!"
+
+msgid "wg.battle.stat.special_defense.fell_harshly"
+msgstr "{pokemon}'s Special Defense harshly fell!"
+
+msgid "wg.battle.stat.special_defense.fell_harshly.wild"
+msgstr "The wild {pokemon}'s Special Defense harshly fell!"
+
+msgid "wg.battle.stat.special_defense.fell_harshly.foe"
+msgstr "The opposing {pokemon}'s Special Defense harshly fell!"
+
+msgid "wg.battle.stat.speed.fell_harshly"
+msgstr "{pokemon}'s Speed harshly fell!"
+
+msgid "wg.battle.stat.speed.fell_harshly.wild"
+msgstr "The wild {pokemon}'s Speed harshly fell!"
+
+msgid "wg.battle.stat.speed.fell_harshly.foe"
+msgstr "The opposing {pokemon}'s Speed harshly fell!"
+
+msgid "wg.battle.stat.accuracy.fell_harshly"
+msgstr "{pokemon}'s accuracy harshly fell!"
+
+msgid "wg.battle.stat.accuracy.fell_harshly.wild"
+msgstr "The wild {pokemon}'s accuracy harshly fell!"
+
+msgid "wg.battle.stat.accuracy.fell_harshly.foe"
+msgstr "The opposing {pokemon}'s accuracy harshly fell!"
+
+msgid "wg.battle.stat.evasion.fell_harshly"
+msgstr "{pokemon}'s evasiveness harshly fell!"
+
+msgid "wg.battle.stat.evasion.fell_harshly.wild"
+msgstr "The wild {pokemon}'s evasiveness harshly fell!"
+
+msgid "wg.battle.stat.evasion.fell_harshly.foe"
+msgstr "The opposing {pokemon}'s evasiveness harshly fell!"
+
+msgid "wg.battle.stat.attack.fell_severely"
+msgstr "{pokemon}'s Attack severely fell!"
+
+msgid "wg.battle.stat.attack.fell_severely.wild"
+msgstr "The wild {pokemon}'s Attack severely fell!"
+
+msgid "wg.battle.stat.attack.fell_severely.foe"
+msgstr "The opposing {pokemon}'s Attack severely fell!"
+
+msgid "wg.battle.stat.defense.fell_severely"
+msgstr "{pokemon}'s Defense severely fell!"
+
+msgid "wg.battle.stat.defense.fell_severely.wild"
+msgstr "The wild {pokemon}'s Defense severely fell!"
+
+msgid "wg.battle.stat.defense.fell_severely.foe"
+msgstr "The opposing {pokemon}'s Defense severely fell!"
+
+msgid "wg.battle.stat.special_attack.fell_severely"
+msgstr "{pokemon}'s Special Attack severely fell!"
+
+msgid "wg.battle.stat.special_attack.fell_severely.wild"
+msgstr "The wild {pokemon}'s Special Attack severely fell!"
+
+msgid "wg.battle.stat.special_attack.fell_severely.foe"
+msgstr "The opposing {pokemon}'s Special Attack severely fell!"
+
+msgid "wg.battle.stat.special_defense.fell_severely"
+msgstr "{pokemon}'s Special Defense severely fell!"
+
+msgid "wg.battle.stat.special_defense.fell_severely.wild"
+msgstr "The wild {pokemon}'s Special Defense severely fell!"
+
+msgid "wg.battle.stat.special_defense.fell_severely.foe"
+msgstr "The opposing {pokemon}'s Special Defense severely fell!"
+
+msgid "wg.battle.stat.speed.fell_severely"
+msgstr "{pokemon}'s Speed severely fell!"
+
+msgid "wg.battle.stat.speed.fell_severely.wild"
+msgstr "The wild {pokemon}'s Speed severely fell!"
+
+msgid "wg.battle.stat.speed.fell_severely.foe"
+msgstr "The opposing {pokemon}'s Speed severely fell!"
+
+msgid "wg.battle.stat.accuracy.fell_severely"
+msgstr "{pokemon}'s accuracy severely fell!"
+
+msgid "wg.battle.stat.accuracy.fell_severely.wild"
+msgstr "The wild {pokemon}'s accuracy severely fell!"
+
+msgid "wg.battle.stat.accuracy.fell_severely.foe"
+msgstr "The opposing {pokemon}'s accuracy severely fell!"
+
+msgid "wg.battle.stat.evasion.fell_severely"
+msgstr "{pokemon}'s evasiveness severely fell!"
+
+msgid "wg.battle.stat.evasion.fell_severely.wild"
+msgstr "The wild {pokemon}'s evasiveness severely fell!"
+
+msgid "wg.battle.stat.evasion.fell_severely.foe"
+msgstr "The opposing {pokemon}'s evasiveness severely fell!"
+
+msgid "wg.battle.stat.attack.max"
+msgstr "{pokemon}'s Attack won't go any higher!"
+
+msgid "wg.battle.stat.attack.max.wild"
+msgstr "The wild {pokemon}'s Attack won't go any higher!"
+
+msgid "wg.battle.stat.attack.max.foe"
+msgstr "The opposing {pokemon}'s Attack won't go any higher!"
+
+msgid "wg.battle.stat.defense.max"
+msgstr "{pokemon}'s Defense won't go any higher!"
+
+msgid "wg.battle.stat.defense.max.wild"
+msgstr "The wild {pokemon}'s Defense won't go any higher!"
+
+msgid "wg.battle.stat.defense.max.foe"
+msgstr "The opposing {pokemon}'s Defense won't go any higher!"
+
+msgid "wg.battle.stat.special_attack.max"
+msgstr "{pokemon}'s Special Attack won't go any higher!"
+
+msgid "wg.battle.stat.special_attack.max.wild"
+msgstr "The wild {pokemon}'s Special Attack won't go any higher!"
+
+msgid "wg.battle.stat.special_attack.max.foe"
+msgstr "The opposing {pokemon}'s Special Attack won't go any higher!"
+
+msgid "wg.battle.stat.special_defense.max"
+msgstr "{pokemon}'s Special Defense won't go any higher!"
+
+msgid "wg.battle.stat.special_defense.max.wild"
+msgstr "The wild {pokemon}'s Special Defense won't go any higher!"
+
+msgid "wg.battle.stat.special_defense.max.foe"
+msgstr "The opposing {pokemon}'s Special Defense won't go any higher!"
+
+msgid "wg.battle.stat.speed.max"
+msgstr "{pokemon}'s Speed won't go any higher!"
+
+msgid "wg.battle.stat.speed.max.wild"
+msgstr "The wild {pokemon}'s Speed won't go any higher!"
+
+msgid "wg.battle.stat.speed.max.foe"
+msgstr "The opposing {pokemon}'s Speed won't go any higher!"
+
+msgid "wg.battle.stat.accuracy.max"
+msgstr "{pokemon}'s accuracy won't go any higher!"
+
+msgid "wg.battle.stat.accuracy.max.wild"
+msgstr "The wild {pokemon}'s accuracy won't go any higher!"
+
+msgid "wg.battle.stat.accuracy.max.foe"
+msgstr "The opposing {pokemon}'s accuracy won't go any higher!"
+
+msgid "wg.battle.stat.evasion.max"
+msgstr "{pokemon}'s evasiveness won't go any higher!"
+
+msgid "wg.battle.stat.evasion.max.wild"
+msgstr "The wild {pokemon}'s evasiveness won't go any higher!"
+
+msgid "wg.battle.stat.evasion.max.foe"
+msgstr "The opposing {pokemon}'s evasiveness won't go any higher!"
+
+msgid "wg.battle.stat.attack.min"
+msgstr "{pokemon}'s Attack won't go any lower!"
+
+msgid "wg.battle.stat.attack.min.wild"
+msgstr "The wild {pokemon}'s Attack won't go any lower!"
+
+msgid "wg.battle.stat.attack.min.foe"
+msgstr "The opposing {pokemon}'s Attack won't go any lower!"
+
+msgid "wg.battle.stat.defense.min"
+msgstr "{pokemon}'s Defense won't go any lower!"
+
+msgid "wg.battle.stat.defense.min.wild"
+msgstr "The wild {pokemon}'s Defense won't go any lower!"
+
+msgid "wg.battle.stat.defense.min.foe"
+msgstr "The opposing {pokemon}'s Defense won't go any lower!"
+
+msgid "wg.battle.stat.special_attack.min"
+msgstr "{pokemon}'s Special Attack won't go any lower!"
+
+msgid "wg.battle.stat.special_attack.min.wild"
+msgstr "The wild {pokemon}'s Special Attack won't go any lower!"
+
+msgid "wg.battle.stat.special_attack.min.foe"
+msgstr "The opposing {pokemon}'s Special Attack won't go any lower!"
+
+msgid "wg.battle.stat.special_defense.min"
+msgstr "{pokemon}'s Special Defense won't go any lower!"
+
+msgid "wg.battle.stat.special_defense.min.wild"
+msgstr "The wild {pokemon}'s Special Defense won't go any lower!"
+
+msgid "wg.battle.stat.special_defense.min.foe"
+msgstr "The opposing {pokemon}'s Special Defense won't go any lower!"
+
+msgid "wg.battle.stat.speed.min"
+msgstr "{pokemon}'s Speed won't go any lower!"
+
+msgid "wg.battle.stat.speed.min.wild"
+msgstr "The wild {pokemon}'s Speed won't go any lower!"
+
+msgid "wg.battle.stat.speed.min.foe"
+msgstr "The opposing {pokemon}'s Speed won't go any lower!"
+
+msgid "wg.battle.stat.accuracy.min"
+msgstr "{pokemon}'s accuracy won't go any lower!"
+
+msgid "wg.battle.stat.accuracy.min.wild"
+msgstr "The wild {pokemon}'s accuracy won't go any lower!"
+
+msgid "wg.battle.stat.accuracy.min.foe"
+msgstr "The opposing {pokemon}'s accuracy won't go any lower!"
+
+msgid "wg.battle.stat.evasion.min"
+msgstr "{pokemon}'s evasiveness won't go any lower!"
+
+msgid "wg.battle.stat.evasion.min.wild"
+msgstr "The wild {pokemon}'s evasiveness won't go any lower!"
+
+msgid "wg.battle.stat.evasion.min.foe"
+msgstr "The opposing {pokemon}'s evasiveness won't go any lower!"

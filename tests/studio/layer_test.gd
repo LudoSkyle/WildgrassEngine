@@ -246,6 +246,40 @@ func test_an_item_s_words_name_the_player_and_its_gender_as_studio_s() -> void:
 	assert_str(_world.texts.label("wg.bag.not_now")).is_equal("Si papa était là, il dirait : « Voyons ma fille, ce n’est pas le moment ! »")
 
 
+func test_the_battles_words_are_studio_s_lines_the_player_s_a_wild_one_s_and_a_trainer_s() -> void:
+	var rows := PackedStringArray(["en,fr"])
+	for line in 31:
+		match line:
+			0:
+				rows.append("[VAR PKNICK(0000)] fainted!,[VAR PKNICK(0000)] est K.O. !")
+			1:
+				rows.append("The wild [VAR PKNICK(0000)] fainted!,Le [VAR PKNICK(0000)] sauvage est K.O. !")
+			2:
+				rows.append("The opposing [VAR PKNICK(0000)] fainted!,x")
+			30:
+				rows.append("[VAR PKNICK(0000)]'s Defense rose!,x")
+			_:
+				rows.append("x,x")
+	_world.sandbox.write("Data/Text/Dialogs/100019.csv", "\n".join(rows) + "\n")
+	# This file has an index first, as Studio writes it: not a language.
+	var moves := PackedStringArray(["Index,en"])
+	for line in 14:
+		moves.append("%d,%s" % [line, "The wild [VAR PKNAME(0000)] used [VAR MOVE(0000)]!" if line == 13 else "x"])
+	_world.sandbox.write("Data/Text/Dialogs/8999.csv", "\n".join(moves) + "\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var values := {"pokemon": "Pichu", "move": "Tackle"}
+	assert_str(_world.texts.label("wg.battle.fainted", values)).is_equal("Pichu fainted!")
+	assert_str(_world.texts.label("wg.battle.fainted.wild", values)).is_equal("The wild Pichu fainted!")
+	assert_str(_world.texts.label("wg.battle.fainted.foe", values)).is_equal("The opposing Pichu fainted!")
+	assert_str(_world.texts.label("wg.battle.used.wild", values)).is_equal("The wild Pichu used Tackle!")
+	# Three lines a stat, after the change's first.
+	assert_str(_world.texts.label("wg.battle.stat.defense.rose", values)).is_equal("Pichu's Defense rose!")
+	_world.texts.language = "fr"
+	assert_str(_world.texts.label("wg.battle.fainted.wild", values)).is_equal("Le Pichu sauvage est K.O. !")
+	assert_bool(TranslationServer.get_loaded_locales().has("index")).is_false()
+
+
 func test_a_word_s_pauses_wait_as_studio_s() -> void:
 	var rows := PackedStringArray(["en,fr"])
 	for line in 102:

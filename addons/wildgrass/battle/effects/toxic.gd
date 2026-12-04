@@ -1,0 +1,26 @@
+## Toxic (feature 33): max HP × n / 16 at each end of turn, n one more each
+## time; n starts again when it leaves the field.
+extends "res://addons/wildgrass/battle/effects/status_base.gd"
+
+var count := 0
+var _fraction := 16
+
+
+func _init(battle: WgBattle, battler: WgBattler) -> void:
+	super(battle, battler)
+	name = &"toxic"
+	already = "wg.battle.already.poison"
+	same = [&"poison", &"toxic"]
+	_fraction = battle.config.toxic_fraction
+
+
+func on_end_turn_event(battle: WgBattle) -> void:
+	if not holder.is_alive():
+		return
+	count += 1
+	battle.say("wg.battle.hurt_by_poison", {"pokemon": holder.name()}, holder)
+	battle.hurt(holder, _part(_fraction, count))
+
+
+func reset() -> void:
+	count = 0

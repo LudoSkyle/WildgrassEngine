@@ -1,0 +1,131 @@
+## A world for battles' tests (feature 33): a few types, species and moves,
+## every stat at 120 on level 50 (base 100, IVs 31, no EV, a neutral
+## nature), and battles made from them.
+extends "res://tests/support/walking_world.gd"
+
+## Each type -> what it hits harder or softer.
+const TYPES := {
+	&"normal": {&"ghost": 0.0, &"rock": 0.5},
+	&"fire": {&"grass": 2.0, &"water": 0.5, &"fire": 0.5, &"ice": 2.0},
+	&"water": {&"fire": 2.0, &"grass": 0.5, &"water": 0.5},
+	&"grass": {&"water": 2.0, &"fire": 0.5, &"grass": 0.5},
+	&"electric": {&"water": 2.0, &"ground": 0.0, &"electric": 0.5},
+	&"ground": {&"electric": 2.0, &"grass": 0.5},
+	&"ghost": {&"normal": 0.0, &"ghost": 2.0},
+	&"poison": {&"grass": 2.0, &"poison": 0.5, &"steel": 0.0},
+	&"steel": {}, &"ice": {&"grass": 2.0}, &"rock": {},
+}
+## Species -> its types; every base stat 100.
+const SPECIES := {
+	&"plainmon": [&"normal"], &"flamon": [&"fire"], &"aquamon": [&"water"], &"leafmon": [&"grass"],
+	&"sparkmon": [&"electric"], &"mudmon": [&"ground"], &"spookmon": [&"ghost"],
+	&"toximon": [&"poison"], &"ironmon": [&"steel"], &"icemon": [&"ice"], &"bushmon": [&"grass", &"water"],
+	&"reedmon": [&"water", &"grass"],
+}
+
+
+func _init(parent: Node, map_config := {}) -> void:
+	super(parent, map_config)
+	for type_id: StringName in TYPES:
+		var type := WgType.new()
+		type.id = type_id
+		type.name = String(type_id)
+		type.damage.assign(TYPES[type_id])
+		types.register(type)
+	for species_id: StringName in SPECIES:
+		var species_made := WgSpecies.new()
+		species_made.id = species_id
+		species_made.name = String(species_id).capitalize()
+		var form := WgSpeciesForm.new()
+		form.types.assign(SPECIES[species_id])
+		for stat in WgPokemon.STATS:
+			form.base_stats[stat] = 100
+		form.female_rate = -1.0
+		species_made.forms.append(form)
+		species.register(species_made)
+	var nature := WgNature.new()
+	nature.id = &"hardy"
+	natures.register(nature)
+	_move(&"tackle", &"normal", WgMove.Category.PHYSICAL, 40)
+	_move(&"slash", &"normal", WgMove.Category.PHYSICAL, 40, {"critical_rate": 2})
+	_move(&"quick_attack", &"normal", WgMove.Category.PHYSICAL, 40, {"priority": 1})
+	_move(&"ember", &"fire", WgMove.Category.SPECIAL, 40, {"effect_chance": 10, "statuses": [{"status": &"burn", "chance": 100}]})
+	_move(&"water_gun", &"water", WgMove.Category.SPECIAL, 40)
+	_move(&"thunder_shock", &"electric", WgMove.Category.SPECIAL, 40)
+	_move(&"mud_slap", &"ground", WgMove.Category.SPECIAL, 20, {"effect_chance": 100, "stat_changes": [{"stat": &"accuracy", "stages": -1}]})
+	_move(&"bite", &"normal", WgMove.Category.PHYSICAL, 60, {"effect_chance": 30, "statuses": [{"status": &"flinch", "chance": 100}]})
+	_move(&"tri_attack", &"normal", WgMove.Category.SPECIAL, 80, {"effect_chance": 20, "statuses": [{"status": &"burn", "chance": 33}, {"status": &"freeze", "chance": 33}, {"status": &"paralysis", "chance": 34}]})
+	_move(&"power_up_punch", &"normal", WgMove.Category.PHYSICAL, 40, {"effect": &"self_stat", "stat_changes": [{"stat": &"attack", "stages": 1}]})
+	_move(&"growl", &"normal", WgMove.Category.STATUS, 0, {"effect": &"stat", "stat_changes": [{"stat": &"attack", "stages": -1}]})
+	_move(&"swords_dance", &"normal", WgMove.Category.STATUS, 0, {"effect": &"stat", "accuracy": 0, "target": &"user", "stat_changes": [{"stat": &"attack", "stages": 2}]})
+	_move(&"thunder_wave", &"electric", WgMove.Category.STATUS, 0, {"effect": &"status", "accuracy": 90, "statuses": [{"status": &"paralysis", "chance": 100}]})
+	_move(&"poison_powder", &"poison", WgMove.Category.STATUS, 0, {"effect": &"status", "accuracy": 75, "flags": [&"powder"], "statuses": [{"status": &"poison", "chance": 100}]})
+	_move(&"toxic", &"poison", WgMove.Category.STATUS, 0, {"effect": &"status", "accuracy": 90, "statuses": [{"status": &"toxic", "chance": 100}]})
+	_move(&"will_o_wisp", &"fire", WgMove.Category.STATUS, 0, {"effect": &"status", "accuracy": 85, "statuses": [{"status": &"burn", "chance": 100}]})
+	_move(&"hypnosis", &"normal", WgMove.Category.STATUS, 0, {"effect": &"status", "accuracy": 60, "statuses": [{"status": &"sleep", "chance": 100}]})
+	_move(&"confuse_ray", &"ghost", WgMove.Category.STATUS, 0, {"effect": &"status", "statuses": [{"status": &"confusion", "chance": 100}]})
+	_move(&"ice_beam", &"ice", WgMove.Category.SPECIAL, 90, {"effect_chance": 10, "statuses": [{"status": &"freeze", "chance": 100}]})
+	_move(&"flame_wheel", &"fire", WgMove.Category.PHYSICAL, 60, {"flags": [&"thaws"]})
+	_move(&"rest_up", &"normal", WgMove.Category.STATUS, 0, {"effect": &"self_status", "accuracy": 0, "target": &"user", "statuses": [{"status": &"sleep", "chance": 100}]})
+	_move(&"splash", &"water", WgMove.Category.STATUS, 0, {"effect": &"splash", "accuracy": 0, "target": &"user"})
+	_move(&"zap_cannon", &"electric", WgMove.Category.SPECIAL, 40, {"effect": &"zap"})
+	_move(&"snore", &"normal", WgMove.Category.SPECIAL, 50)
+	_move(&"facade", &"normal", WgMove.Category.PHYSICAL, 40)
+
+
+func _move(id: StringName, type: StringName, category: WgMove.Category, power: int, more := {}) -> void:
+	var move := WgMove.new()
+	move.id = id
+	move.name = String(id).capitalize()
+	move.type = type
+	move.category = category
+	move.power = power
+	move.accuracy = 100
+	move.pp = 10
+	for key: String in more:
+		# A typed array takes a plain one only by `assign`: `set` would drop it.
+		if move.get(key) is Array:
+			(move.get(key) as Array).assign(more[key])
+		else:
+			move.set(key, more[key])
+	moves.register(move)
+
+
+## A Pokémon of `species_id` at `level`, knowing `known` (each with 10 PP).
+func make(species_id: StringName, known: Array = [&"tackle"], level := 50, more := {}) -> WgPokemon:
+	var options := {"nature": &"hardy", "ability": &"", "held_item": &"", "moves": known}
+	options["ivs"] = {}
+	for stat in WgPokemon.STATS:
+		options["ivs"][stat] = 31
+	options.merge(more, true)
+	var made := pokemon.make(species_id, level, options)
+	# Only the moves given, none it would learn by level.
+	made.moves = made.moves.filter(func(slot: WgMoveSlot) -> bool: return slot.move in known)
+	return made
+
+
+## A wild battle, seeded, its random factor 100 % unless said.
+func battle(own: Array, foe: Array, seed := 1, kind := &"wild") -> WgBattle:
+	var setup := WgBattleSetup.wild(own, foe)
+	setup.kind = kind
+	var made := battles.create(setup)
+	made.seed_all(seed)
+	made.config.random_min = 100
+	return made
+
+
+## The events as text: a message's key, else its kind and battler.
+static func said(events: Array[WgBattleEvent]) -> Array[String]:
+	var found: Array[String] = []
+	for event in events:
+		found.append(event.key if event.kind == &"message" else "%s %s" % [event.kind, event.battler.pokemon.species])
+	return found
+
+
+## The messages' keys only.
+static func keys(events: Array[WgBattleEvent]) -> Array[String]:
+	var found: Array[String] = []
+	for event in events:
+		if event.kind == &"message":
+			found.append(event.key)
+	return found

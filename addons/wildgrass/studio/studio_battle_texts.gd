@@ -1,0 +1,94 @@
+## The battles' words in Studio's lines (feature 33): each key of the
+## engine's battle messages, and its placeholders. A message about a
+## Pokémon has three lines in a row, as the reference reads them: the
+## player's, a wild one's (`.wild`), a trainer's (`.foe`).
+extends RefCounted
+
+## The keys about a Pokémon: their first line, Studio's file 19 unless said.
+const ABOUT_POKEMON: Dictionary[String, String] = {
+	"wg.battle.used": "8999:12",
+	"wg.battle.fainted": "100019:0",
+	"wg.battle.super_effective": "100019:6",
+	"wg.battle.not_very_effective": "100019:15",
+	"wg.battle.no_effect": "100019:210",
+	"wg.battle.avoided": "100019:213",
+	"wg.battle.unaffected": "100019:216",
+	"wg.battle.status.poison": "100019:234",
+	"wg.battle.status.toxic": "100019:237",
+	"wg.battle.hurt_by_poison": "100019:243",
+	"wg.battle.already.poison": "100019:249",
+	"wg.battle.cannot.poison": "100019:252",
+	"wg.battle.status.burn": "100019:255",
+	"wg.battle.hurt_by_burn": "100019:261",
+	"wg.battle.already.burn": "100019:267",
+	"wg.battle.cannot.burn": "100019:270",
+	"wg.battle.status.paralysis": "100019:273",
+	"wg.battle.fully_paralyzed": "100019:276",
+	"wg.battle.already.paralysis": "100019:282",
+	"wg.battle.cannot.paralysis": "100019:285",
+	"wg.battle.status.freeze": "100019:288",
+	"wg.battle.frozen": "100019:288",
+	"wg.battle.thawed": "100019:294",
+	"wg.battle.already.freeze": "100019:297",
+	"wg.battle.cannot.freeze": "100019:300",
+	"wg.battle.melted": "100019:303",
+	"wg.battle.status.sleep": "100019:306",
+	"wg.battle.fast_asleep": "100019:309",
+	"wg.battle.woke_up": "100019:312",
+	"wg.battle.already.sleep": "100019:315",
+	"wg.battle.stays_awake": "100019:318",
+	"wg.battle.confused": "100019:345",
+	"wg.battle.is_confused": "100019:348",
+	"wg.battle.snapped_out": "100019:351",
+	"wg.battle.already.confusion": "100019:354",
+	"wg.battle.flinched": "100019:363",
+	"wg.battle.recoil": "100019:378",
+}
+## The keys about no Pokémon or the player's only, and Struggle's name.
+const OTHERS: Dictionary[String, String] = {
+	"wg.battle.go": "100018:12",
+	"wg.battle.come_back": "100018:27",
+	"wg.battle.failed": "100018:74",
+	"wg.battle.got_away": "100018:75",
+	"wg.battle.no_escape": "100018:76",
+	"wg.battle.cannot_escape": "100018:77",
+	"wg.battle.no_running": "100018:79",
+	"wg.battle.hurt_itself": "100018:83",
+	"wg.battle.critical": "100018:84",
+	"wg.battle.no_pp": "100018:85",
+	"wg.battle.nothing": "100018:106",
+	"wg.battle.struggle": "100006:165",
+}
+## A stat's lines: its change's first line, then 3 lines a stat in
+## `WgBattle.STAT_ORDER`.
+const STAT_LINES: Dictionary[String, int] = {
+	"rose": 27, "rose_sharply": 48, "rose_drastically": 69, "fell": 90, "fell_harshly": 111,
+	"fell_severely": 132, "max": 153, "min": 174,
+}
+
+
+## Every key and its line.
+static func labels() -> Dictionary[String, String]:
+	var all: Dictionary[String, String] = OTHERS.duplicate()
+	var about := ABOUT_POKEMON.duplicate()
+	for change: String in STAT_LINES:
+		for index in WgBattle.STAT_ORDER.size():
+			about["wg.battle.stat.%s.%s" % [WgBattle.STAT_ORDER[index], change]] = "100019:%d" % (STAT_LINES[change] + 3 * index)
+	for key: String in about:
+		var place: PackedStringArray = about[key].split(":")
+		for variant in 3:
+			all[key + ["", ".wild", ".foe"][variant]] = "%s:%d" % [place[0], int(place[1]) + variant]
+	return all
+
+
+## Every key's placeholders: Studio's codes and the engine's names.
+static func values() -> Dictionary[String, Dictionary]:
+	var all: Dictionary[String, Dictionary] = {}
+	for key: String in labels():
+		if key.begins_with("wg.battle.used"):
+			all[key] = {"PKNAME(0000)": "pokemon", "MOVE(0000)": "move"}
+		elif key.begins_with("wg.battle.melted"):
+			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"}
+		else:
+			all[key] = {"PKNICK(0000)": "pokemon"}
+	return all

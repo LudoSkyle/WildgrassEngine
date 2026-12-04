@@ -1,0 +1,27 @@
+## Freeze (feature 33): 1 in 5 thaws at each try to act (`thaw_chance`); a
+## thawing move thaws its user and is used.
+extends "res://addons/wildgrass/battle/effects/status_base.gd"
+
+var _chance := 20
+
+
+func _init(battle: WgBattle, battler: WgBattler) -> void:
+	super(battle, battler)
+	name = &"freeze"
+	already = "wg.battle.already.freeze"
+	same = [&"freeze"]
+	_chance = battle.config.thaw_chance
+
+
+func on_move_prevention_user(battle: WgBattle, user: WgBattler, _targets: Array[WgBattler], move: WgMove) -> StringName:
+	if user != holder:
+		return &""
+	if not battle.chance(_chance):
+		if not move.has_flag(&"thaws"):
+			battle.say("wg.battle.frozen", {"pokemon": user.name()}, user)
+			return PREVENT
+		battle.say("wg.battle.melted", {"pokemon": user.name(), "move": move.name}, user)
+	else:
+		battle.say("wg.battle.thawed", {"pokemon": user.name()}, user)
+	battle.cure(user)
+	return &""

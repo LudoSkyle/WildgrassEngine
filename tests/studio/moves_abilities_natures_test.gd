@@ -50,7 +50,7 @@ func test_a_studio_move_becomes_the_engine_s() -> void:
 	assert_array([move.power, move.accuracy, move.pp, move.priority, move.critical_rate, move.effect_chance, move.map_use]).is_equal([75, 100, 15, 0, 2, 10, 0])
 	assert_str(move.target).is_equal("adjacent_pokemon")
 	assert_array(move.flags).contains_exactly_in_any_order([&"contact", &"protectable", &"mirrorable", &"punch", &"flinch_item"])
-	assert_str(move.effect).is_equal("s_basic")
+	assert_str(move.effect).is_equal("basic")
 	assert_that(move.stat_changes).is_equal([{"stat": &"speed", "stages": -1}, {"stat": &"evasion", "stages": 2}])
 	assert_that(move.statuses).is_equal([{"status": &"paralysis", "chance": 10}, {"status": &"flinch", "chance": 20}])
 	assert_array([move.contest_condition, move.appeal, move.jam]).is_equal([&"cool", 4, 0])

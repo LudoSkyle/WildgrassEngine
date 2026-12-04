@@ -13,6 +13,7 @@ const _Quests := preload("res://addons/wildgrass/story/quests.gd")
 const _StudioTexts := preload("res://addons/wildgrass/studio/studio_texts.gd")
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
+const _StudioBattleTexts := preload("res://addons/wildgrass/studio/studio_battle_texts.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
@@ -516,6 +517,8 @@ func _pokedex() -> Dictionary:
 	return {"dexes": ["regional"]} if _species.has_regional() else {}
 
 
+## The battles' placeholders (feature 33).
+var _battle_values: Dictionary[String, Dictionary] = _StudioBattleTexts.values()
 var _placeholders := RegEx.create_from_string("%<(\\w+)>s")
 ## Studio's text codes: `[VAR PKNICK(0000)]`.
 var _codes := RegEx.create_from_string("\\[VAR ([^\\]]+)\\]")
@@ -535,8 +538,9 @@ var _breaks := RegEx.create_from_string("([\\d.}])\\s+(?=[^\\s:]+ ?:)")
 func _add_translations() -> void:
 	var by_column: Dictionary[String, Translation] = {}
 	var columns := (_config.get_config(&"studio") as WgStudioConfig).columns
-	for label: String in LABELS:
-		var place := LABELS[label].split(":")
+	var labels: Dictionary[String, String] = LABELS.merged(_StudioBattleTexts.labels())
+	for label: String in labels:
+		var place := labels[label].split(":")
 		var cells := texts.cells(int(place[0]), int(place[1]))
 		for column: String in cells:
 			if not by_column.has(column):
@@ -554,7 +558,7 @@ func _add_translations() -> void:
 ## `LABEL_VALUES`, the others left out; its pauses (`[WAIT n]`, frames) as
 ## the engine's.
 func _label_codes(label: String, line: String) -> String:
-	var named: Dictionary = LABEL_VALUES.get(label, {})
+	var named: Dictionary = LABEL_VALUES.get(label, _battle_values.get(label, {}))
 	var said := line
 	for branch: RegExMatch in _gender_branch.search_all(line):
 		said = said.replace(branch.get_string(), _gendered(branch.get_string(1).hex_to_int(), branch.get_string(2)))

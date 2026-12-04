@@ -1,0 +1,66 @@
+## What changes a battle (feature 33): a status, confusion, and later an
+## ability, a held item, the weather. It answers hooks, named as the
+## reference's; the battle asks every effect in the reference's order. Each
+## hook's default changes nothing.
+class_name WgBattleEffect
+extends RefCounted
+
+## What a prevention hook returns to stop what is asked.
+const PREVENT := &"prevent"
+
+var name: StringName = &""
+## The battler it is on; null for one on a side or the field.
+var holder: WgBattler
+## Turns left, one less at each end of turn; it ends at 0. -1: no end.
+var counter := -1
+
+var _killed := false
+
+
+func is_dead() -> bool:
+	return _killed or counter == 0
+
+
+func kill() -> void:
+	_killed = true
+
+
+## At the end of each turn, after the end of turn's events.
+func count_down() -> void:
+	if counter > 0:
+		counter -= 1
+
+
+## `user` tries to use `move`: `PREVENT` stops it (its message given).
+func on_move_prevention_user(_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove) -> StringName:
+	return &""
+
+
+## `status` is to be given to `target`: `PREVENT` keeps it out.
+func on_status_prevention(_battle: WgBattle, _target: WgBattler, _status: StringName, _launcher: WgBattler, _move: WgMove) -> StringName:
+	return &""
+
+
+## The end of turn's event of this effect (poison's damage…).
+func on_end_turn_event(_battle: WgBattle) -> void:
+	pass
+
+
+## The damage's first modifier (burn halving physical damage).
+func mod1_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove) -> float:
+	return 1.0
+
+
+## A stat of the battler it is on, times this (paralysis' speed).
+func stat_modifier(_stat: StringName) -> float:
+	return 1.0
+
+
+## The added effect's chance, times this.
+func effect_chance_modifier(_move: WgMove) -> float:
+	return 1.0
+
+
+## The critical stage, plus this.
+func critical_count_modifier(_user: WgBattler, _target: WgBattler, _move: WgMove) -> int:
+	return 0

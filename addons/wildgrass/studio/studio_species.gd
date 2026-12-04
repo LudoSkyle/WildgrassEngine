@@ -183,7 +183,8 @@ func read_move(id: StringName) -> WgMove:
 	for key: String in MOVE_FLAGS:
 		if data.get(key, false) == true:
 			move.flags.append(MOVE_FLAGS[key])
-	move.effect = StringName(str(data.get("battleEngineMethod", "")))
+	# The reference's procedures are the engine's, without their `s_`.
+	move.effect = StringName(str(data.get("battleEngineMethod", "")).trim_prefix("s_"))
 	move.effect_chance = int(data.get("effectChance", 0))
 	for change: Variant in _list(data, "battleStageMod"):
 		if change is Dictionary:

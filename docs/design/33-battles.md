@@ -119,17 +119,21 @@ setup.kind = &"wild"                       # or &"trainer"
 setup.sides = [player_pokemon, foe_pokemon] # Array[Array[WgPokemon]]
 setup.can_flee = true
 setup.can_lose = false
-var battle := Wildgrass.battles.create(setup)
+var battle := Wildgrass.battles.create(setup)   # or WgBattleSetup.wild(party, foe)
 var events := battle.start()                 # the sending out
 while not battle.is_over():
-	battle.choose(0, WgBattleChoice.move(0, target))  # the player's
-	events = battle.play_turn()                         # every action, the end of turn
-battle.result   # &"won", &"lost", &"fled", &"foe_fled", &"caught"
+	match battle.needs()["kind"]:
+		&"replace":
+			events = battle.replace(1)           # the party's index sent out
+		&"choice":
+			events = battle.choose(WgBattleChoice.use(0))  # or switch_to(), run()
+			events.append_array(battle.play_turn())        # every action, the end of turn
+battle.result   # &"won", &"lost", &"fled"; later &"foe_fled", &"caught"
 ```
 
 - Every call returns its events. Each is a `WgBattleEvent`:
   - `kind`: `message`, `hp`, `faint`, `stat`, `status`, `send_out`,
-    `recall`, `sound`;
+    `recall` (later `sound`);
   - the battler concerned;
   - the message's key and values, or the HP before and after.
 - `battle.needs()` says what the logic waits for: a choice for a battler,
@@ -141,8 +145,8 @@ battle.result   # &"won", &"lost", &"fled", &"foe_fled", &"caught"
    before the foe chooses: success ends the battle (18:75); failure
    (18:76), and the turn goes to the foe.
 2. **The AI chooses.** A wild Pokémon (the reference's level 0) picks a
-   usable move at random, its target at random. With no usable move, it
-   struggles.
+   usable move at random, its target at random (one against one: the
+   player's). With no usable move, it struggles.
 3. **The order:**
    - switches, then items, then moves;
    - moves by priority, then by speed (stages and paralysis counted);
@@ -219,7 +223,7 @@ They cover 324 of the sample's 728 moves fully. Of the others, 198 hit as
   - `on_move_prevention_user` stops an action;
   - `on_end_turn_event` hurts;
   - `mod1_multiplier` halves a burnt Pokémon's damage;
-  - `spd_modifier` slows a paralysed one;
+  - `stat_modifier` slows a paralysed one (the reference's `spd_modifier`);
   - `on_status_prevention` keeps a second status out.
 
 ### Running away
@@ -236,7 +240,7 @@ As the reference's:
 ### The end
 
 - The battle ends when one side has no Pokémon able to fight.
-- `result`: `won`, `lost`, `fled`, `foe_fled`, `caught`.
+- `result`: `won`, `lost`, `fled` (later steps: `foe_fled`, `caught`).
 - `lost` with `can_lose` false is what step 3 turns into the trip back to
   the centre.
 
@@ -275,6 +279,7 @@ As the reference's:
 | The end of turn goes by kind of effect, not effect by effect. | The same (its order is kept; no game depends on the other). |
 | Confusion's damage has no `+2` and no random factor. | The formula of any move: `+2`, 85–100 %. |
 | A Pokémon of Ice type can be frozen by a move not of Ice type (Tri Attack). | Ice types never freeze. |
+| A frozen Pokémon hit by a Fire move stays frozen. | It thaws, as the main games (step 5, with the hooks after damage). |
 | A critical capture catches at once. | One shake test, as the main games (step 4). |
 | The Dive Ball counts its bonus twice on water (×12.25). | Once, ×3.5 (step 4). |
 | The Ultra Ball's ×5 against Ultra Beasts never applies. | It applies (step 4). |
