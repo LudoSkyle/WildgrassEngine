@@ -102,7 +102,7 @@ The reference's behaviour is in three reports outside the repository:
 | 7 | **Trainers**: their data, sight and walking up, the trainer AI (its seven levels), switching, their words, money won, a battle that may be lost | the route's trainers |
 | 8 | **Doubles**: two against two, targets, an ally, two trainers, two wild Pokémon | the arena's double battles, the two wild double groups |
 | 9 | **Studio's battle look**: the sample's pictures and positions, its transitions, its experience screen | the battle looks as in Studio |
-| 10 | **Studio's trainers and scripts**: the import, `start_trainer_battle` and its variants, `trainer_eye_sequence`, battles built by a script, `call_battle_wild`, the result switches, the return point and common event 3 | every battle of the sample starts as in Studio |
+| 10 | **Studio's trainers and scripts**: the import, `start_trainer_battle` and its variants, `trainer_eye_sequence`, battles built by a script, `call_battle_wild`, the result switches, common event 3's Nuzlocke branch | every battle of the sample starts as in Studio |
 | 11 | **Mega Evolution and battle scripts**: the Mega Bracelet, Palbolsky's script (its hooks), the arena's level cap | the arena's last battles |
 
 Later, each its own feature: the procedures used by a single move (200
@@ -539,7 +539,8 @@ comes at step 9.
       `[8, 16, 24, 36, 48, 64, 80, 100, 120]`, its last one beyond.
     - `level` is the highest level in the party, as the main games; the
       reference takes the first Pokémon's (see below).
-    - `badges` is decision 8.
+    - `badges` is the `battle` config's `badges_variable`, empty by
+      default (0 badges) until the engine has badges (decision 8).
   - **The return point**:
     - Set by the `battle` config's `return_map_variable`,
       `return_x_variable` and `return_y_variable` (Studio's variables 47,
@@ -573,7 +574,7 @@ comes at step 9.
 - `exp_gain` (Studio's `experienceGain`).
 - `level_up` (feature 29's).
 
-### What the sample needs (decision 6)
+### What the sample needs (decision 6: in this step)
 
 - Losing in the sample sends the player to the centre (variables 47 to 49
   are set by a new game: map 3, cell 18, 42).
@@ -666,16 +667,22 @@ comes at step 9.
      The Nuzlocke branch (the PC) stays at step 10.
    - Else: step 3 stops at the engine, and the sample heals at the centre
      only from step 10.
+
+   Chosen (Ludovic, 04/12): in step 3; the Nuzlocke branch at step 10.
 7. **The engine's look for experience.** Proposed: a line for each Pokémon
    that gained, as the main games before the sixth generation (with the
    reference's rule, the whole party gains each time). The gauge fills in
    the player's bar. Else: the main games today, a line for those that
    fought and one line for the rest, even without the Exp. Share.
+
+   Chosen (Ludovic, 04/12): a line for each Pokémon.
 8. **Badges for the money lost.** The engine has no badges yet (gyms come
    with trainers), and Studio keeps them in its trainer, not in a variable.
    Proposed: a `badges_variable` in the `battle` config, empty by default
    (0 badges: `8 × level`), until badges come. Else: wait for badges and
    lose `8 × level` until then.
+
+   Chosen (Ludovic, 04/12): `badges_variable`, empty by default.
 
 ## Where the reference is wrong, and what we do
 
