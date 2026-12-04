@@ -8,7 +8,7 @@ GDScript only, ships no assets.
 In development. Implemented so far: the foundation, maps and doors, linked
 maps, tiles, walking, dialogue, texts, characters, story, bag, save, menu and
 options, the Studio layer, the title screen, Pokémon species and types, moves,
-abilities and natures, the Pokédex, wild encounters, battles' logic, sound, day and night,
+abilities and natures, the Pokédex, wild encounters, wild battles, sound, day and night,
 weather, life on the maps, followers, and the debug tools. The engine holds no
 game data: each game brings its own species, moves and items.
 
@@ -303,25 +303,32 @@ Wildgrass.pokedex.add_dex(&"national")
 **Wild encounters**: tile data `encounter` (`grass`…) marks where Pokémon
 live; a map's `WgEncounters` node gives its chance per step walked and run,
 and its `WgEncounterTable`s (species, levels, weights). A wild Pokémon is
-seen in the Pokédex; the engine says it appeared until battles come.
+seen in the Pokédex, then fought; none comes out while the party has no
+Pokémon able to fight.
 
 ```gdscript
 Wildgrass.encounters.start = _start_battle       # what follows a wild Pokémon
 Wildgrass.hooks.add(&"wild_encounter", &"repel", _repel)
 ```
 
-**Battles' logic** (no screen yet): one against one, turns ordered by
+**Battles**: one against one, turns ordered by
 priority then speed, the damage formula and its rounding, critical hits,
 accuracy, the six statuses, confusion and flinching, stat stages, Struggle,
 running away; seeded, so a battle plays again the same. Each move's
 `effect` names its procedure (`basic`, `stat`, `status`, `self_stat`…); a
-game adds its own. `config/battle.json` holds the formulas' numbers.
+game adds its own. `config/battle.json` holds the formulas' numbers. A
+wild one plays on the battle screen (`battle`, behind `battle_transition`):
+the transition's flashes, the Pokémon and their bars, the messages, FIGHT,
+BAG (to come), POKÉMON and RUN; the battle music (an event's, else the
+`wild_battle` sound), the victory's (`wild_victory`). Lost, the party is
+healed where the player stands, until the trip back to the centre comes.
 
 ```gdscript
 var battle := Wildgrass.battles.create(WgBattleSetup.wild(party, [wild]))
 var events := battle.start()                       # WgBattleEvents to play
 events = battle.choose(WgBattleChoice.use(0))      # or switch_to(), run()
 events = battle.play_turn()                        # battle.needs(), result
+await Wildgrass.battles.start_wild({"species": &"pidgey", "level": 3})
 Wildgrass.battles.register_procedure(&"drain", preload("res://drain.gd"))
 ```
 

@@ -44,6 +44,8 @@ var last_battle_turn := -1
 var attack_order := -1
 ## It has acted this turn.
 var acted := false
+## The foe's HP share when it came out: its recall's words.
+var foe_share_seen := 1.0
 
 var _basis: Dictionary[StringName, int] = {}
 

@@ -9,7 +9,12 @@ const STUDIO_FORMATS: Array[String] = ["ogg", "mp3", "wav", "mid", "aac", "wma",
 ## Studio's names of the engine's sound roles.
 const ROLES: Dictionary[String, String] = {
 	"decision": "confirm", "receiveItem": "item", "receiveKeyItem": "key_item",
+	"baseWildBattle": "wild_battle", "baseWildDefeat": "wild_victory", "sendingBall": "send_out",
+	"openingBall": "ball_open", "backBall": "recall", "statRiseUp": "stat_rise", "statFallDown": "stat_fall",
 }
+## The sound a Pokémon fainting makes: not in the sound design, the
+## reference plays this one.
+const FAINT_SOUND := "audio/se/Down"
 ## The parts of Studio's sound design, as the engine's kinds of sound.
 const KINDS: Dictionary[String, String] = {
 	"soundEffects": "effect", "musicEffects": "jingle", "backgroundMusic": "music", "backgroundSound": "ambience",
@@ -57,4 +62,8 @@ static func named_sounds(design: Dictionary, played: Callable) -> Dictionary:
 			sounds[role] = {"kind": KINDS[part], "name": name, "volume": float(sound.get("volume", 100)), "pitch": float(sound.get("pitch", 100))}
 	if sounds.has("confirm") and not sounds.has("menu"):
 		sounds["menu"] = (sounds["confirm"] as Dictionary).duplicate()
+	if not sounds.has("faint"):
+		var faint: String = played.call("effect", FAINT_SOUND)
+		if not faint.is_empty():
+			sounds["faint"] = {"kind": "effect", "name": faint, "volume": 100.0, "pitch": 100.0}
 	return sounds

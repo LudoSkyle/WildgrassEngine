@@ -168,8 +168,11 @@ func test_an_event_location_is_set_by_cell_by_variables_or_by_swapping() -> void
 
 
 func test_a_wild_troop_s_battle_is_a_wild_battle_another_kept() -> void:
-	var built := _events.build_commands([command(301, [1, true, false]), command(301, [30, true, false]), command(301, [5, false, false])])
+	var built := _events.build_commands([command(301, [1, true, false]), command(301, [30, false, true]), command(301, [5, false, false])])
 	assert_array([built[0] is WgEventWildBattle, built[1] is WgEventWildBattle, built[2] is WgEventRaw]).is_equal([true, true, true])
+	# Its "can lose" kept; its "can escape" left out, as the reference: a
+	# switch keeps the player from running away.
+	assert_array([built[0].can_lose, built[1].can_lose, built[1].can_flee]).is_equal([false, true, true])
 
 
 func test_a_script_of_studio_s_words_is_written_in_gdscript_others_kept_raw() -> void:

@@ -266,9 +266,16 @@ func test_the_battles_words_are_studio_s_lines_the_player_s_a_wild_one_s_and_a_t
 	for line in 14:
 		moves.append("%d,%s" % [line, "The wild [VAR PKNAME(0000)] used [VAR MOVE(0000)]!" if line == 13 else "x"])
 	_world.sandbox.write("Data/Text/Dialogs/8999.csv", "\n".join(moves) + "\n")
+	var screen := PackedStringArray(["en"])
+	for line in 72:
+		screen.append({56: "[VAR TRNAME(0000)] has no more Pokémon that can fight!", 71: "What will [VAR 010C(0000)] do?"}.get(line, "x"))
+	_world.sandbox.write("Data/Text/Dialogs/100018.csv", "\n".join(screen) + "\n")
 	TranslationServer.clear()
 	_studio = StudioProject.install(_world)
 	var values := {"pokemon": "Pichu", "move": "Tackle"}
+	# The screen's words: the player's name, the Pokémon that chooses.
+	assert_str(_world.texts.label("wg.battle.lost.no_more", {"player": "Red"})).is_equal("Red has no more Pokémon that can fight!")
+	assert_str(_world.texts.label("wg.battle.what_will", values)).is_equal("What will Pichu do?")
 	assert_str(_world.texts.label("wg.battle.fainted", values)).is_equal("Pichu fainted!")
 	assert_str(_world.texts.label("wg.battle.fainted.wild", values)).is_equal("The wild Pichu fainted!")
 	assert_str(_world.texts.label("wg.battle.fainted.foe", values)).is_equal("The opposing Pichu fainted!")
@@ -352,6 +359,22 @@ func test_studio_s_sound_design_becomes_the_engine_s_named_sounds() -> void:
 	assert_that(audio.sounds["menu"]).is_equal(audio.sounds["confirm"])
 	assert_str(_world.title.config().music).is_equal(root + "audio/bgm/title.ogg")
 	assert_str(_world.audio.path_of(&"effects", StringName(audio.sounds["confirm"]["name"]))).is_equal(root + "audio/se/select.wav")
+
+
+func test_the_battles_sounds_and_switch_are_the_reference_s() -> void:
+	_world.sandbox.write_json("Data/configs/sound_design_config.json", {"klass": "Configs::Project::SoundDesign",
+		"soundEffects": {"sendingBall": {"name": "audio/se/fall.wav", "pitch": 100, "volume": 100}, "statFallDown": {"name": "audio/se/down.mp3", "pitch": 100, "volume": 100},
+			"moveVeryEffective": {"name": "audio/se/hitplus.wav", "pitch": 100, "volume": 100}},
+		"backgroundMusic": {"baseWildBattle": {"name": "audio/bgm/wild.ogg", "volume": 100, "pitch": 100}, "baseWildDefeat": {"name": "audio/bgm/won.ogg", "volume": 90, "pitch": 100}}})
+	_world.sandbox.write("audio/se/Down.wav", "down")
+	_studio = StudioProject.install(_world)
+	var sounds := _world.audio.config().sounds
+	var root := _world.sandbox.root
+	assert_array([sounds["send_out"]["name"], sounds["stat_fall"]["name"], sounds["move_very_effective"]["name"], sounds["wild_battle"]["name"], sounds["wild_victory"]["kind"]]).is_equal(
+		[root + "audio/se/fall.wav", root + "audio/se/down.mp3", root + "audio/se/hitplus.wav", root + "audio/bgm/wild.ogg", "music"])
+	# A Pokémon fainting plays the project's Down, as the reference.
+	assert_that(sounds["faint"]).is_equal({"kind": "effect", "name": root + "audio/se/Down.wav", "volume": 100.0, "pitch": 100.0})
+	assert_str(_world.battles.config().no_escape_flag).is_equal("switch_41")
 
 
 func test_a_menu_sound_the_project_names_is_kept() -> void:

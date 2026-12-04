@@ -31,7 +31,7 @@ func _acted(battle: WgBattle, choice: WgBattleChoice) -> Array[String]:
 	battle.choose(choice)
 	var acted: Array[String] = []
 	for key in World.keys(battle.play_turn()):
-		if key.begins_with("wg.battle.used") or key == "wg.battle.come_back":
+		if key.begins_with("wg.battle.used") or key.begins_with("wg.battle.come_back"):
 			acted.append(key.trim_prefix("wg.battle."))
 	return acted
 
@@ -75,7 +75,7 @@ func test_a_speed_tie_is_drawn() -> void:
 func test_a_switch_comes_before_any_move() -> void:
 	var battle := _battle([_world.make(&"plainmon"), _world.make(&"aquamon")], [_world.make(&"flamon", [&"quick_attack"])])
 	battle.sides[1][0].stages[&"speed"] = 6
-	assert_array(_acted(battle, WgBattleChoice.switch_to(1))).is_equal(["come_back", "used.wild"])
+	assert_array(_acted(battle, WgBattleChoice.switch_to(1))).is_equal(["come_back.switch", "used.wild"])
 	# The foe's move reached the one sent out.
 	assert_object(battle.active(0)).is_same(battle.sides[0][1])
 	assert_int(battle.sides[0][1].hp).is_less(battle.sides[0][1].max_hp)

@@ -915,6 +915,66 @@ msgstr "Go! {pokemon}!"
 msgid "wg.battle.come_back"
 msgstr "{pokemon}, come back!"
 
+msgid "wg.battle.go.in_charge"
+msgstr "You're in charge, {pokemon}!"
+
+msgid "wg.battle.go.for_it"
+msgstr "Go for it, {pokemon}!"
+
+msgid "wg.battle.go.little_more"
+msgstr "Just a little more! Hang in there, {pokemon}!"
+
+msgid "wg.battle.go.weak"
+msgstr "Your opponent's weak! Get 'em, {pokemon}!"
+
+msgid "wg.battle.come_back.switch"
+msgstr "{pokemon}, switch out! Come back!"
+
+msgid "wg.battle.come_back.enough"
+msgstr "{pokemon}, that's enough! Come back!"
+
+msgid "wg.battle.come_back.ok"
+msgstr "OK, {pokemon}! Come back!"
+
+msgid "wg.battle.come_back.good_job"
+msgstr "Good job, {pokemon}! Come back!"
+
+msgid "wg.battle.what_will"
+msgstr "What will {pokemon} do?"
+
+msgid "wg.battle.menu.fight"
+msgstr "FIGHT"
+
+msgid "wg.battle.menu.bag"
+msgstr "BAG"
+
+msgid "wg.battle.menu.pokemon"
+msgstr "POKÉMON"
+
+msgid "wg.battle.menu.run"
+msgstr "RUN"
+
+msgid "wg.battle.pp"
+msgstr "PP {pp}/{max}"
+
+msgid "wg.battle.lost.no_more"
+msgstr "{player} has no more Pokémon that can fight!"
+
+msgid "wg.battle.lost.blacked_out"
+msgstr "{player} blacked out!"
+
+msgid "wg.party.switch"
+msgstr "Switch"
+
+msgid "wg.party.in_battle"
+msgstr "{pokemon} is already in battle!"
+
+msgid "wg.party.no_energy"
+msgstr "{pokemon} has no energy left to battle!"
+
+msgid "wg.party.egg_cannot_battle"
+msgstr "An Egg can't battle!"
+
 msgid "wg.battle.failed"
 msgstr "But it failed!"
 

@@ -261,8 +261,13 @@ the engine's.
   feature 22's Change Battle Music), else the `audio` config's
   `wild_battle` (Studio's `baseWildBattle`), played from its start. The
   map's music and ambience come back after.
-- `can_flee` and `can_lose` come from the event (Battle Processing), else
-  true and false, as the reference's common event 1.
+- `can_lose` comes from the event (Battle Processing), else false. Its
+  "can escape" the reference leaves out: its switch 41 keeps the player
+  from running away, and the battle clears it. The engine keeps both: the
+  event's `can_flee` (Studio's left true, as the reference) and the
+  `battle` config's `no_escape_flag` (Studio's `switch_41`).
+- A battle that may be lost ends as the reference's: no words, the party
+  left as it is, the event goes on.
 - No wild Pokémon comes out while the party has none able to fight, as
   the reference (`pokemon_alive == 0`); today's encounters do not check
   it. The Pokédex's "seen" stays where it is, before `start`.
@@ -295,9 +300,10 @@ places with Studio's pictures.
 | Moves | the box, 2×2 | each its name; its type and PP `pp / max` on the right |
 
 - **The battle's box** is the screen's own, not the dialogue's: it shares
-  its space with the menu. Its words are the texts' (`texts.label`),
-  written at the player's message speed; a message closes on Confirm or
-  after 2 s (the reference's 120 frames).
+  its space with the menu. Its words are the texts' (`texts.label`, the
+  values too: a move's name may be a key), written at the player's message
+  speed; a message closes on Confirm or after the `battle` config's
+  `message_seconds` (2 s, the reference's 120 frames).
 
 - **The HP gauge**, as the reference's: green at 50 % and more, yellow
   from 1/6, red under 1/6; its width `ceil(92 × ratio)`, at least 1 px
@@ -326,7 +332,8 @@ The screen plays the logic's events one after the other:
   out, "Go! {pokemon}!".
 - **The choice:** "What will {pokemon} do?" (`18:71`, commented out in
   the reference) in the box, the menu beside it (decision 5).
-  - FIGHT: the moves; Cancel goes back; one without PP says so (logic).
+  - FIGHT: the moves; Cancel goes back; one without PP says so (logic)
+    and the moves stay shown. The menu's cursor stays where it was.
   - BAG: step 4. Until then, the buzzer.
   - POKÉMON: the party screen in a new `battle` mode: Switch or Summary;
     refused for one fainted (`20:33`), already out (`20:32`), an egg
@@ -334,8 +341,9 @@ The screen plays the logic's events one after the other:
   - RUN: the logic's flee.
 - **A fainted Pokémon of the player's:** the party screen opens in the
   `battle` mode; Cancel is refused (the reference asks nothing).
-- **Holding the `speed` key** (the reference's HOME) plays the screen four
-  times faster.
+- **Holding the fast key** (the reference's HOME) plays the screen four
+  times faster: the `battle` config's `fast_action` (an input action) and
+  `fast_factor`.
 - **The end:** won: the `wild_victory` music (Studio's `baseWildDefeat`),
   the last message, then back to the map in a 16-frame fade. Fled: back
   at once. Lost: decision 4.
@@ -354,9 +362,12 @@ The screen plays the logic's events one after the other:
   foe's HP it took since it came out. Proposed: none "switch out!"
   (`18:26`), under 25 % "come back!" (`18:27`), 50 % "that's enough!"
   (`18:28`), 70 % "OK!" (`18:29`), more "Good job!" (`18:30`).
-- So step 2 changes the logic too: `WgBattle` keeps each battler's damage
-  dealt since it came out and picks these keys (`wg.battle.go.*`,
-  `wg.battle.come_back.*`).
+- So step 2 changes the logic too: `WgBattle` keeps, for each of the
+  player's Pokémon, the foe's HP share as it came out, and picks these
+  keys (`wg.battle.go.*`, `wg.battle.come_back.*`).
+- A move's `hp` event says its hit (`effective`, `very_effective`,
+  `not_very_effective`): the screen plays its sound without reading the
+  messages after it.
 - The sounds are the `audio` config's roles: `wild_battle`, `wild_victory`,
   `send_out`, `ball_open`, `recall`, `faint`, `stat_rise`, `stat_fall`,
   `move_effective`, `move_very_effective`, `move_not_very_effective`,

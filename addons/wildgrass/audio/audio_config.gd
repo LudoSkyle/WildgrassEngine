@@ -9,6 +9,10 @@ const ROLES: Dictionary[String, String] = {
 	"bump": "effect", "jump": "effect", "door": "effect",
 	"save": "jingle", "item": "jingle", "key_item": "jingle", "level_up": "jingle",
 	"evolve": "music", "evolved": "music",
+	"wild_battle": "music", "wild_victory": "music", "send_out": "effect", "ball_open": "effect",
+	"recall": "effect", "faint": "effect", "stat_rise": "effect", "stat_fall": "effect",
+	"move_effective": "effect", "move_very_effective": "effect", "move_not_very_effective": "effect",
+	"escape": "effect",
 }
 
 ## A crossfade, in seconds.

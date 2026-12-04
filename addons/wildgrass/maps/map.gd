@@ -27,6 +27,9 @@ extends Node2D
 @export var shade := Color.WHITE
 ## Its own weather (feature 17); empty: the one on.
 @export var weather: StringName = &""
+## The background of its battles (feature 33), 320×240; none: the battle
+## screen draws its own.
+@export var battle_background: Texture2D
 
 
 ## The node the traveller goes in, or the map itself if missing.

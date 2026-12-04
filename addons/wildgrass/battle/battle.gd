@@ -30,6 +30,12 @@ const STAT_ORDER: Array[StringName] = [&"attack", &"defense", &"special_attack",
 const STAT_KEY := "wg.battle.stat."
 ## A stat's change, by stages: 1, 2, 3 or more, up then down.
 const STAT_CHANGES: Array[StringName] = [&"rose", &"rose_sharply", &"rose_drastically", &"fell", &"fell_harshly", &"fell_severely"]
+## The player's words sending a Pokémon out, by the foe's HP share: the
+## first share it reaches, as the main games.
+const GO_WORDS := [[0.7, ""], [0.4, ".in_charge"], [0.25, ".for_it"], [0.1, ".little_more"], [0.0, ".weak"]]
+## Calling one back, by the share of the foe's HP taken since it came out
+## (none: `.switch`): the first share it is under.
+const COME_BACK_WORDS := [[0.25, ""], [0.5, ".enough"], [0.7, ".ok"], [INF, ".good_job"]]
 ## The moves a sleeping Pokémon still uses.
 const SLEEPING_MOVES: Array[StringName] = [&"snore", &"sleep_talk"]
 
@@ -97,7 +103,7 @@ func start() -> Array[WgBattleEvent]:
 	var own := _first_able(0)
 	if own != null:
 		_send_out(own, 0)
-		say("wg.battle.go", {"pokemon": own.name()}, own)
+		_say_go(own)
 	_check_over()
 	return _take_events()
 
@@ -222,7 +228,7 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 	if gone != null:
 		gone.position = -1
 	_send_out(next, position)
-	say("wg.battle.go", {"pokemon": next.name()}, next)
+	_say_go(next)
 	return _take_events()
 
 
@@ -255,12 +261,13 @@ func each_effects(battlers: Array[WgBattler]) -> Array[WgBattleEffect]:
 
 
 ## `battler` loses `amount` HP (at least 1, at most its HP); it may faint.
-## The HP lost.
-func hurt(battler: WgBattler, amount: int) -> int:
+## `hit`: a move's, by its effectiveness (the event's `what`). The HP lost.
+func hurt(battler: WgBattler, amount: int, hit := &"") -> int:
 	if not battler.is_alive():
 		return 0
 	var lost := clampi(amount, 1, battler.hp)
 	var event := WgBattleEvent.of(&"hp", battler)
+	event.what = hit
 	event.from = battler.hp
 	battler.hp -= lost
 	event.to = battler.hp
@@ -365,7 +372,7 @@ func damage(user: WgBattler, target: WgBattler, move: WgMove, critical: bool, po
 ## `move` hurts `target` by `amount`: its HP, the critical hit's and the
 ## effectiveness' words, its fainting.
 func hurt_by_move(target: WgBattler, amount: int, critical: bool, effectiveness: float) -> void:
-	hurt(target, amount)
+	hurt(target, amount, &"very_effective" if effectiveness > 1.0 else &"not_very_effective" if effectiveness < 1.0 else &"effective")
 	if critical:
 		say("wg.battle.critical")
 	if effectiveness > 1.0:
@@ -566,10 +573,35 @@ func _switch(gone: WgBattler, next: WgBattler) -> void:
 	if not next.is_alive() or next.on_field():
 		return
 	var position := gone.position
-	say("wg.battle.come_back", {"pokemon": gone.name()}, gone)
+	var taken := gone.foe_share_seen - _foe_share()
+	var word := ".switch"
+	if taken > 0.0:
+		for words: Array in COME_BACK_WORDS:
+			if taken < words[0]:
+				word = words[1]
+				break
+	say("wg.battle.come_back" + word, {"pokemon": gone.name()}, gone)
 	_recall(gone)
 	_send_out(next, position)
-	say("wg.battle.go", {"pokemon": next.name()}, next)
+	_say_go(next)
+
+
+## "Go! {pokemon}!" or another word by the foe's HP; that share is kept for
+## its recall (the reference draws them by HP modulo 5 and 2: two never
+## show).
+func _say_go(battler: WgBattler) -> void:
+	var share := _foe_share()
+	battler.foe_share_seen = share
+	for words: Array in GO_WORDS:
+		if share >= words[0]:
+			say("wg.battle.go" + words[1], {"pokemon": battler.name()}, battler)
+			return
+
+
+## The foe's HP share now: its first on the field; 1 with none.
+func _foe_share() -> float:
+	var foe := active(1)
+	return float(foe.hp) / foe.max_hp if foe != null and foe.max_hp > 0 else 1.0
 
 
 func _send_out(battler: WgBattler, position: int) -> void:
@@ -659,6 +691,13 @@ func _able(side: int) -> bool:
 
 func _finish(how: StringName) -> void:
 	result = how
+	write_back_party()
+
+
+## Writes back on the party's Pokémon what the battle keeps (HP, status,
+## PP, held item): done at the end; a screen showing the party during the
+## battle does it first.
+func write_back_party() -> void:
 	for battler: WgBattler in sides[0]:
 		battler.write_back()
 

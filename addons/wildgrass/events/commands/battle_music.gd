@@ -1,5 +1,5 @@
 ## RPG Maker's Change Battle BGM (feature 24): the music battles will play,
-## kept by the save (`Wildgrass.audio.battle_music`); no battle plays it yet.
+## kept by the save (`Wildgrass.audio.battle_music`); wild battles play it.
 class_name WgEventBattleMusic
 extends WgEventCommand
 

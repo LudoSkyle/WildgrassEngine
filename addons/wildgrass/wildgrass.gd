@@ -285,6 +285,14 @@ func _init() -> void:
 	daytime.story = story
 	encounters.party = party
 	encounters.weather = weather
+	battles.party = party
+	battles.audio = audio
+	battles.screens = screens
+	battles.maker = pokemon
+	battles.trainer = trainer
+	battles.maps = maps
+	battles.story = story
+	encounters.start = battles.start_wild
 	events.encounters = encounters
 	encounters.items = items
 	encounters.bag = bag
@@ -301,6 +309,8 @@ func _init() -> void:
 	screens.register(&"level_up", "res://addons/wildgrass/party/level_up_screen.tscn")
 	screens.register(&"move_teaching", "res://addons/wildgrass/party/move_teaching_screen.tscn")
 	screens.register(&"evolution", "res://addons/wildgrass/party/evolution_screen.tscn")
+	screens.register(&"battle", "res://addons/wildgrass/battle/battle_screen.tscn")
+	screens.register(&"battle_transition", "res://addons/wildgrass/battle/battle_transition.tscn")
 	screens.register(&"transition_none", "res://addons/wildgrass/maps/transitions/none.tscn")
 	screens.register(&"transition_fade", "res://addons/wildgrass/maps/transitions/fade.tscn")
 	screens.register(&"transition_dissolve", "res://addons/wildgrass/maps/transitions/dissolve.tscn")

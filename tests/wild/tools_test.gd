@@ -101,7 +101,14 @@ func test_an_event_s_wild_battle_meets_the_one_kept_and_nothing_else() -> void:
 	event.position = _world.tiles.center_of(Vector2i(1, 1))
 	var ended := WgEventSetLocalSwitch.new()
 	ended.letter = "D"
-	var commands: Array[WgEventCommand] = [WgEventWildBattle.new(), WgEventWildBattle.new(), ended]
+	var battle := WgEventWildBattle.new()
+	battle.can_flee = false
+	battle.can_lose = true
+	var rules := []
+	_world.encounters.start = func(pokemon: Dictionary) -> void:
+		_met.append("%s %d" % [pokemon["species"], pokemon["level"]])
+		rules.append([pokemon.get("can_flee"), pokemon.get("can_lose")])
+	var commands: Array[WgEventCommand] = [battle, WgEventWildBattle.new(), ended]
 	event.pages = [Events.page(commands, {"trigger": WgEventPage.Trigger.AUTORUN}), Events.page([], {"condition": "local:D"})]
 	var sprite := WgCharacterSprite.new()
 	sprite.name = "Sprite"
@@ -113,6 +120,8 @@ func test_an_event_s_wild_battle_meets_the_one_kept_and_nothing_else() -> void:
 		_world.events.advance(1.0 / 60.0)
 		await get_tree().process_frame
 	assert_array(_met).is_equal(["magikarp 5"])
+	# The event's rules go to the battle.
+	assert_array(rules).is_equal([[false, true]])
 
 
 func test_the_reference_s_script_words_fish_and_smash() -> void:

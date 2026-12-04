@@ -452,6 +452,36 @@ func test_choose_without_leave_keeps_cancel_from_closing() -> void:
 	assert_array(answer).is_equal([0])
 
 
+func test_the_battle_mode_sends_one_refusing_an_egg_one_fainted_and_the_one_out() -> void:
+	_party([[&"pichu"], [&"eevee", {"hp": 0}], [&"pichu", {"egg": 100}], [&"eevee"]])
+	var screen: WgPartyScreen = _world.screens.open(&"party", {"mode": &"battle", "out": 0, "leave": false, "party": _world.party, "bag": _world.bag,
+		"dialogue": _world.dialogue, "texts": _world.texts, "items": _world.items, "moves": _world.moves, "audio": _world.audio, "screens": _world.screens})
+	assert_str(_prompt(screen)).is_equal("Choose a Pokémon.")
+	var said: Array[String] = []
+	for at in 3:
+		_press("ui_accept")
+		_write()
+		assert_array(_choices()).is_equal(["Switch", "Cancel"])
+		_press("ui_accept")
+		await _settle()
+		_write()
+		said.append(_box_text())
+		_press("ui_accept")
+		await _settle()
+		_press("ui_right")
+	assert_array(said).is_equal(["Pichu is already in battle!", "Eevee has no energy left to battle!", "An Egg can't battle!"])
+	# Cancel refused: its Pokémon fainted.
+	_press("ui_cancel")
+	await _settle()
+	assert_bool(screen.is_closed()).is_false()
+	# Not reordered in a battle.
+	assert_int(screen.index).is_equal(3)
+	var chosen := [-2]
+	screen.closed.connect(func() -> void: chosen[0] = screen.chosen)
+	await _choose("Switch")
+	assert_int(chosen[0]).is_equal(3)
+
+
 func test_a_team_is_entered_in_order_withdrawn_banned_and_validated_at_its_count() -> void:
 	_party([[&"pichu"], [&"eevee"], [&"ralts"]])
 	var answer := []
