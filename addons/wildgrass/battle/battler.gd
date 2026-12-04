@@ -46,6 +46,11 @@ var attack_order := -1
 var acted := false
 ## The foe's HP share when it came out: its recall's words.
 var foe_share_seen := 1.0
+## The foes it met on the field (the reference's `encountered?`): only they
+## give it experience when `hard_experience` (step 3).
+var met: Array[WgBattler] = []
+## A foe that fainted has given its experience (step 3).
+var experience_given := false
 
 var _basis: Dictionary[StringName, int] = {}
 
@@ -72,6 +77,32 @@ static func of(made_from: WgPokemon, on_side: int, index: int) -> WgBattler:
 		battler._basis[stat] = made_from.stat(stat)
 	battler.reset_stages()
 	return battler
+
+
+## Takes back from its Pokémon what a level changes (step 3): its level,
+## stats, max and current HP; its stages and effects stay.
+func refresh() -> void:
+	level = pokemon.level
+	max_hp = pokemon.max_hp()
+	hp = pokemon.hp
+	for stat: StringName in [&"attack", &"defense", &"speed", &"special_attack", &"special_defense"]:
+		_basis[stat] = pokemon.stat(stat)
+
+
+## Takes its Pokémon's moves after one was learnt (step 3): a new one with
+## its PP, a forgotten one gone, the others as they are in the battle.
+func refresh_moves() -> void:
+	var kept: Array[WgMoveSlot] = []
+	for slot in pokemon.moves:
+		if slot == null or slot.move.is_empty():
+			continue
+		var found: WgMoveSlot = null
+		for mine in moves:
+			if mine.move == slot.move:
+				found = mine
+				break
+		kept.append(found if found != null else slot.duplicate() as WgMoveSlot)
+	moves = kept
 
 
 ## A stat without stages nor effects, as the reference's `*_basis`.

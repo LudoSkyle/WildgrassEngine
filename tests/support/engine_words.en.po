@@ -960,6 +960,18 @@ msgstr "PP {pp}/{max}"
 msgid "wg.battle.lost.no_more"
 msgstr "{player} has no more Pokémon that can fight!"
 
+msgid "wg.battle.lost.dropped"
+msgstr "{player} panicked and dropped ${money}..."
+
+msgid "wg.battle.gained"
+msgstr "{pokemon} gained {exp} Exp. Point{plural?s|}!"
+
+msgid "wg.battle.gained.boosted"
+msgstr "{pokemon} gained a boosted {exp} Exp. Points!"
+
+msgid "wg.battle.gained.shared"
+msgstr "The rest of your team gained Exp. Points thanks to the Exp. Share!"
+
 msgid "wg.battle.lost.blacked_out"
 msgstr "{player} blacked out!"
 

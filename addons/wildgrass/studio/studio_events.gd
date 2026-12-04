@@ -39,8 +39,9 @@ const EVENT_SOUNDS: Dictionary[int, Array] = {
 	241: [WgEventSound.Kind.MUSIC, "music", "bgm"], 245: [WgEventSound.Kind.AMBIENCE, "ambience", "bgs"],
 	249: [WgEventSound.Kind.JINGLE, "jingles", "me"], 250: [WgEventSound.Kind.EFFECT, "effects", "se"],
 }
-## The states a player's look has sheets for, by Studio's names.
-const LOOK_STATES: Array[String] = ["walk", "run"]
+## The states a player's look has sheets for, by Studio's names: its walk,
+## its run, its Pokémon centre pose.
+const LOOK_STATES: Array[String] = ["walk", "run", "pokecenter"]
 ## RPG Maker's weathers by number.
 ## The reference's troops of a wild battle (Battle Processing).
 const WILD_TROOPS: Array[int] = [1, 30]

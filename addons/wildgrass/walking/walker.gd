@@ -155,6 +155,9 @@ var _sprite_rest := Vector2.ZERO
 var _shadow_rest := Vector2.ZERO
 ## The sheet animation under way, as `animate_sheet` set it; empty: none.
 var _sheet_animation := {}
+## Its sheet and the way it faced before a pose (`animate_sheet`'s `sheet`);
+## empty: none.
+var _before_pose := {}
 ## Time not yet counted in ticks of the sheet animation.
 var _sheet_time := 0.0
 ## The cell of its sheet the animation shows.
@@ -237,11 +240,18 @@ func advance(delta: float) -> void:
 ## cell's row. Options: `repeat` (true: for ever; n: n times; else once),
 ## `last_frame_delay` (the last cell holds its ticks too, when it repeats),
 ## `reset_at_end` (the first cell shown at the end; else the last stays,
-## its column the one it shows at rest). Not saved.
+## its column the one it shows at rest), `sheet` (a pose: that sheet shown
+## meanwhile, its own and the way it faced back at the end). Not saved.
 func animate_sheet(cells: Array[Vector2i], ticks: int, options := {}) -> void:
 	if cells.is_empty():
 		stop_sheet_animation()
 		return
+	_end_pose()
+	var pose := options.get("sheet") as Texture2D
+	var shown := _sprite as WgCharacterSprite
+	if pose != null and shown != null:
+		_before_pose = {"sheet": shown.sheet, "facing": facing}
+		shown.sheet = pose
 	_sheet_animation = {
 		"cells": cells.duplicate(), "delay": maxi(ticks, 1), "repeat": options.get("repeat", false),
 		"last_frame_delay": bool(options.get("last_frame_delay", false)), "reset_at_end": bool(options.get("reset_at_end", false)),
@@ -263,11 +273,29 @@ func is_sheet_animation_ending() -> bool:
 	return is_sheet_animating() and not (_sheet_animation["repeat"] is bool and _sheet_animation["repeat"])
 
 
+## True while it shows a pose (`animate_sheet`'s `sheet`).
+func is_posing() -> bool:
+	return not _before_pose.is_empty()
+
+
 ## Ends the sheet animation where it is: its walking animation back.
 func stop_sheet_animation() -> void:
 	_sheet_animation = {}
+	_end_pose()
 	if is_node_ready():
 		_animate()
+
+
+## A pose ended: its own sheet and the way it faced back.
+func _end_pose() -> void:
+	if _before_pose.is_empty():
+		return
+	var before := _before_pose
+	_before_pose = {}
+	var shown := _sprite as WgCharacterSprite
+	if shown != null:
+		shown.sheet = before["sheet"]
+	facing = before["facing"]
 
 
 ## True while it keeps walking into something.
@@ -646,6 +674,7 @@ func _tick_sheet() -> void:
 		_rest_on(_sheet_cell.x)
 	_sheet_animation = {}
 	wait_for_sheet = false
+	_end_pose()
 
 
 ## Shows `sheet_cell` from now: it faces its row.

@@ -319,7 +319,11 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.menu.run` | RUN | `100032:3` |
 | `wg.battle.pp` | PP {pp}/{max} | — |
 | `wg.battle.lost.no_more` | {player} has no more Pokémon that can fight! | `100018:56` |
+| `wg.battle.lost.dropped` | {player} panicked and dropped ${money}... | `100018:57` |
 | `wg.battle.lost.blacked_out` | {player} blacked out! | `100018:59` |
+| `wg.battle.gained` | {pokemon} gained {exp} Exp. Points! | `100018:43` |
+| `wg.battle.gained.boosted` | {pokemon} gained a boosted {exp} Exp. Points! | `100018:44` |
+| `wg.battle.gained.shared` | The rest of your team gained Exp. Points thanks to the Exp. Share! | `100018:45` |
 | `wg.battle.failed` | But it failed! | `100018:74` |
 | `wg.battle.got_away` | You got away safely! | `100018:75` |
 | `wg.battle.no_escape` | You couldn't get away! | `100018:76` |

@@ -93,6 +93,35 @@ func leave_fishing_state() -> void:
 	pass
 
 
+## The reference's Pokémon centre poses, on the look's `pokecenter` sheet,
+## a drawing each 12 ticks, then the player stands as before: it hands its
+## Pokémon over (facing down, its four drawings, then left) or takes them
+## back (facing left, its four drawings back, then down). None for a
+## character that is not the player or a look without that sheet.
+func enter_in_giving_pokemon_state() -> void:
+	_pose([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(3, 1), Vector2i(3, 1)])
+
+
+func enter_in_taking_pokemon_state() -> void:
+	_pose([Vector2i(3, 1), Vector2i(2, 1), Vector2i(1, 1), Vector2i(0, 1), Vector2i(0, 0), Vector2i(0, 0)])
+
+
+## `cells` on the pose's sheet; the last shown as it ends, so the one
+## before holds its 12 ticks.
+func _pose(cells: Array[Vector2i]) -> void:
+	var events: Object = _events.get_ref()
+	if events == null or walker != events.get(&"maps").get(&"traveller"):
+		return
+	var looks: Object = events.get(&"player_look")
+	var look: WgPlayerLook = looks.get(&"look") if looks != null else null
+	var trainer: Object = events.get(&"trainer")
+	var sheet := look.own_sheet(bool(trainer.get(&"girl")) if trainer != null else false, &"pokecenter") if look != null else null
+	if sheet == null:
+		events.call(&"report_unsupported", "the player's Pokémon centre pose (no pokecenter sheet)")
+		return
+	walker.animate_sheet(cells, 12, {"sheet": sheet})
+
+
 ## Puts it on cell (`to_x`, `to_y`) of its map, at once.
 func moveto(to_x: int, to_y: int) -> void:
 	walker.place_at(_origin() + Vector2i(to_x, to_y), walker.level)
@@ -128,7 +157,7 @@ func set_appearance_set(base: Variant) -> void:
 	var folder := str(ProjectSettings.get_setting("wildgrass/paths/graphics", "res://graphics/")).trim_suffix("/") + "/characters/"
 	for who: String in ["boy", "girl"]:
 		var sheets: Dictionary[StringName, Texture2D] = {}
-		for state: String in ["walk", "run"]:
+		for state: String in _StudioMaps._StudioEvents.LOOK_STATES:
 			var path := folder + "%s_%s_%s.png" % [base, "f" if who == "girl" else "m", state]
 			var sheet := _sheet(path)
 			if sheet != null:

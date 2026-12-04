@@ -35,6 +35,9 @@ const END_FADE := 16.0 / 60.0
 const TINT_LOOP := 4.0
 ## Time sums drift: a wait ends this close to its end.
 const EPSILON := 0.0001
+## The experience gauge fills its whole width in this many seconds at most,
+## 1 point a frame at least (the reference's).
+const EXPERIENCE_FILL := 2.0
 ## Where each side's Pokémon stands: the middle of its picture's bottom.
 const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
 
@@ -75,8 +78,11 @@ signal picked(index: int)
 @export var what_will_text := "wg.battle.what_will"
 ## `{pp}`, `{max}`: shown over the move's type.
 @export var pp_text := "wg.battle.pp"
-## Said once the player lost, unless the battle may be lost: `{player}`.
-@export var lost_texts: Array[String] = ["wg.battle.lost.no_more", "wg.battle.lost.blacked_out"]
+## Said once the player lost, unless the battle may be lost: `{player}`;
+## `{money}` too, the money lost (step 3).
+@export var lost_texts: Array[String] = ["wg.battle.lost.no_more", "wg.battle.lost.dropped", "wg.battle.lost.blacked_out"]
+## A level gained (feature 29's words): `{pokemon}`, `{level}`.
+@export var grew_text := "wg.party.grew"
 
 @export_group("Look")
 ## The sky and the ground drawn when no background is given, and the
@@ -97,10 +103,16 @@ var dialogue: _Dialogue
 var audio: Object
 ## The screens (`Wildgrass.screens`): the party screen opens over it.
 var screens: Object
+## The party (`Wildgrass.party`): it teaches a move learnt by a level.
+var party: Object
 ## The moves and types (`Wildgrass.moves`, `Wildgrass.types`): their names.
 var moves: Object
 var types: Object
 var player := ""
+## Takes the money lost on a defeat and gives it (`Wildgrass.battles.lose_money`).
+var lose_money := Callable()
+## A defeat sends the player away: the screen stays black for it.
+var sent_away := false
 ## What it waits for: `playing` (nothing), `message` (Confirm, or time),
 ## `menu` or `moves` (the player's choice).
 var phase: StringName = &"playing"
@@ -126,16 +138,19 @@ var _spare: Control
 
 func _on_open(args: Dictionary) -> void:
 	_given = args.duplicate()
-	for kept: String in ["battle", "background", "player"]:
+	for kept: String in ["battle", "background", "player", "lose_money", "sent_away"]:
 		_given.erase(kept)
 	texts = _service(args, &"texts")
 	dialogue = _service(args, &"dialogue")
 	audio = _service(args, &"audio")
 	screens = _service(args, &"screens")
+	party = _service(args, &"party")
 	moves = _service(args, &"moves")
 	types = _service(args, &"types")
 	battle = args.get("battle")
 	player = str(args.get("player", ""))
+	lose_money = args.get("lose_money", Callable())
+	sent_away = bool(args.get("sent_away", false))
 	if battle == null:
 		close()
 		return
@@ -149,9 +164,10 @@ func _on_open(args: Dictionary) -> void:
 		_picture(side).visible = false
 		_bar(side).visible = false
 		_bar(side).texts = texts
-	var hp_node := _bar(1).get_node_or_null(_bar(1).hp_label) as CanvasItem
-	if hp_node != null:
-		hp_node.visible = false
+	for path: NodePath in [_bar(1).hp_label, _bar(1).experience_gauge]:
+		var hidden := _bar(1).get_node_or_null(path) as CanvasItem
+		if hidden != null:
+			hidden.visible = false
 	_node(ball).visible = false
 	_node(menu).visible = false
 	_node(moves_panel).visible = false
@@ -242,6 +258,12 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				_refresh_bar(event.battler)
 			&"recall":
 				await _recall(event.battler)
+			&"experience":
+				await _experience(event)
+			&"level":
+				await _level(event)
+			&"learn":
+				await _learn(event)
 
 
 ## Writes `text` in the box at the player's message speed; it goes on at
@@ -345,6 +367,56 @@ func _faint(battler: WgBattler) -> void:
 		sprite.modulate.a = 1.0 - t)
 	sprite.visible = false
 	_bar(side).visible = false
+
+
+## The player's bar fills from `from` to `to` experience, as the
+## reference's: in twice the gauge's share in seconds, 1 point a frame at
+## least; with the `experience_gain` sound. A Pokémon not shown: nothing.
+func _experience(event: WgBattleEvent) -> void:
+	var bar := _bar(0)
+	if _shown[0] != event.battler or bar == null:
+		return
+	var low := bar.experience_share(event.from)
+	# Up to the next level's threshold: the gauge goes full.
+	var high := 1.0 if event.to >= WgExperience.total(_curve(event.battler), bar.level + 1) else bar.experience_share(event.to)
+	var seconds := minf(EXPERIENCE_FILL * absf(high - low), absi(event.to - event.from) * FRAME)
+	_sound(&"experience_gain")
+	await _animate(seconds, func(t: float) -> void: bar.show_experience(roundi(lerpf(event.from, event.to, t))))
+	bar.show_experience(event.to)
+
+
+## A level gained: the bar shows it, the `level_up` sound, the words, then
+## the `level_up` screen (feature 29) over the battle until confirmed.
+func _level(event: WgBattleEvent) -> void:
+	var bar := _bar(0)
+	if _shown[0] == event.battler and bar != null:
+		bar.level = event.to
+		bar.hp = event.battler.hp
+		bar.refresh()
+	_sound(&"level_up")
+	await say(_label(grew_text, {"pokemon": _label(event.battler.name()), "level": str(event.to)}))
+	if screens == null or str(screens.call(&"scene_path", &"level_up")).is_empty():
+		return
+	var given := _given.duplicate()
+	given.merge({"pokemon": event.battler.pokemon, "before": event.values.get("before", []), "after": event.values.get("after", [])}, true)
+	var opened: WgScreen = screens.call(&"open", &"level_up", given)
+	if opened != null and not opened.is_closed():
+		await opened.closed
+
+
+## A move of the level gained: the party teaches it (feature 29: learnt in
+## a free place, else the player chooses one to forget); the battler takes
+## its moves after.
+func _learn(event: WgBattleEvent) -> void:
+	if party == null:
+		return
+	await party.call(&"teach", event.battler.pokemon, event.what)
+	event.battler.refresh_moves()
+
+
+func _curve(battler: WgBattler) -> int:
+	var form := battler.pokemon.form_data()
+	return form.growth_rate if form != null else WgExperience.Growth.NORMAL
 
 
 func _recall(battler: WgBattler) -> void:
@@ -486,8 +558,13 @@ func _replace() -> void:
 
 func _end() -> void:
 	if battle.result == &"lost" and not battle.setup.can_lose:
+		var money: int = int(lose_money.call()) if lose_money.is_valid() else 0
 		for text in lost_texts:
-			await say(_label(text, {"player": player}))
+			await say(_label(text, {"player": player, "money": money}))
+		if sent_away:
+			# To black, and it stays so while the player is sent back.
+			await _animate(END_FADE, func(t: float) -> void: modulate = Color(1.0 - t, 1.0 - t, 1.0 - t))
+			return
 	if battle.result == &"fled":
 		return
 	await _animate(END_FADE, func(t: float) -> void: modulate.a = 1.0 - t)

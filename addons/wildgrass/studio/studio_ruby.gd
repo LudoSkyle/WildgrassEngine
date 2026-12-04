@@ -10,7 +10,10 @@
 ## - one space around an operator, `name(a, b)`, `[a, b]`, keyword arguments
 ##   as a Dictionary last, `{key = value}`;
 ## - `gv[n]` as `gv(n)`, `@x` read as `memory.get("x")`, written
-##   `memory["x"] = …`, `:name` as `&"name"`, strings in double quotes.
+##   `memory["x"] = …`, `:name` as `&"name"`, strings in double quotes;
+## - a local declared first, `var name: Variant`, then set where Ruby sets it;
+##   `if … elsif … else … end` as GDScript's blocks, a tab deeper; a comment
+##   (`# …`) left out.
 extends RefCounted
 
 const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
@@ -28,6 +31,7 @@ const CHARACTER_WRITTEN: Array[String] = [
 const CHARACTER_METHODS: Array[String] = [
 	"moveto", "reset_follower", "leave_cycling_state", "animate_from_charset", "cancel_charset_animation", "wait_charset_animation",
 	"set_follower", "find_path", "stop_path", "emotion", "set_appearance_set", "enter_in_fishing_state", "leave_fishing_state",
+	"enter_in_giving_pokemon_state", "enter_in_taking_pokemon_state",
 ]
 ## The trainer's (`$trainer`): read and written, called.
 const TRAINER_MEMBERS: Array[String] = ["name"]
@@ -56,6 +60,12 @@ const NAMED_SWITCHES: Dictionary[String, int] = {"Gender": 1, "CharaShadow": 2, 
 ## Studio's temporary state (`$game_temp`): its members read.
 const GAME_TEMP := "$game_temp"
 const GAME_TEMP_MEMBERS: Array[String] = ["temp_team"]
+## Ruby's words a local cannot be, and GDScript's a local name cannot take.
+const RESERVED: Array[String] = [
+	"if", "elsif", "else", "end", "then", "unless", "while", "until", "do", "return", "true", "false", "nil", "self", "and", "or", "not",
+	"var", "func", "pass", "match", "signal", "class", "const", "enum", "static", "await", "super", "in", "is", "as", "break",
+	"continue", "for", "elif", "gp", "gm", "gv", "gs",
+]
 ## The words a script waits for: called as statements, they are awaited.
 const AWAITED: Array[String] = ["call_party_menu"]
 ## Studio's globals and modules, as Studio's words name them.
@@ -79,6 +89,8 @@ var unread := ""
 var method_of := Callable()
 
 var _tokens: Array[String] = []
+## The script's locals, in the order Ruby first sets them.
+var _locals: Array[String] = []
 var _at := 0
 var _failed := false
 var _word_end := RegEx.create_from_string("^[A-Za-z0-9_]$")
@@ -108,24 +120,69 @@ func condition(ruby: String) -> String:
 func statements(ruby: String) -> String:
 	if not _start(ruby):
 		return ""
+	var lines := _block([])
+	if _failed or _at < _tokens.size() or lines.is_empty():
+		return _fail(ruby)
+	var declared: Array[String] = []
+	for local in _locals:
+		declared.append("var %s: Variant" % local)
+	return "\n".join(declared + lines)
+
+
+## The statements up to one of `stops` (left to take) or the end.
+func _block(stops: Array[String]) -> Array[String]:
 	var lines: Array[String] = []
-	while _at < _tokens.size():
+	while _at < _tokens.size() and not _peek() in stops:
 		if _peek() in ["\n", ";"]:
 			_at += 1
 			continue
-		var line := _statement()
+		if _peek() == "if":
+			lines.append_array(_if())
+		else:
+			var line := _statement()
+			if not _failed and not _peek() in ["\n", ";", ""] + stops:
+				_fail(line)
+			lines.append(line)
 		if _failed:
-			return _fail(ruby)
-		if not _peek() in ["\n", ";", ""]:
-			return _fail(ruby)
-		lines.append(line)
-	if lines.is_empty():
-		return _fail(ruby)
-	return "\n".join(lines)
+			return []
+	return lines
+
+
+## Ruby's `if`, its `elsif`s and `else`, to its `end`.
+func _if() -> Array[String]:
+	var lines: Array[String] = []
+	var keyword := "if"
+	while true:
+		_at += 1
+		var condition := _expression(0)
+		_take("then")
+		if _failed:
+			return []
+		lines.append("%s %s:" % [keyword, condition[0]])
+		lines.append_array(_indented(_block(["elsif", "else", "end"])))
+		if _failed or _peek() != "elsif":
+			break
+		keyword = "elif"
+	if _take("else"):
+		lines.append("else:")
+		lines.append_array(_indented(_block(["end"])))
+	if not _failed and not _take("end"):
+		_fail("if")
+	return lines
+
+
+## `lines` a tab deeper; `pass` for none.
+static func _indented(lines: Array[String]) -> Array[String]:
+	var found: Array[String] = []
+	for line in lines:
+		for part in line.split("\n"):
+			found.append("\t" + part)
+	return found if not found.is_empty() else ["\tpass"] as Array[String]
 
 
 func _start(ruby: String) -> bool:
 	_tokens.clear()
+	_locals.clear()
 	_at = 0
 	_failed = false
 	unread = ""
@@ -137,6 +194,11 @@ func _start(ruby: String) -> bool:
 			break
 		var token := found.get_string(1)
 		position = found.get_end()
+		# A comment, to the end of its line.
+		if token == "#":
+			var line_end := ruby.find("\n", position)
+			position = line_end if line_end >= 0 else ruby.length()
+			continue
 		if token in ["(", "[", "{"]:
 			depth += 1
 		elif token in [")", "]", "}"]:
@@ -199,6 +261,18 @@ func _statement() -> String:
 			var read := ["gv(%s)" % index[0], PRECEDENCE["value"]]
 			var sum := _binary(read, operator.substr(0, 1), right)
 			return "%s(%s, %s)" % [setter, index[0], sum[0]]
+	# A local: Ruby's lower-case name set.
+	if target.is_valid_identifier() and target == target.to_lower() and not target in RESERVED and _peek(1) in ["=", "+=", "-="]:
+		var operator := _peek(1)
+		if operator != "=" and not target in _locals:
+			return _fail(target)
+		_at += 2
+		var set_to := _expression(0)
+		if _failed:
+			return ""
+		if not target in _locals:
+			_locals.append(target)
+		return "%s %s %s" % [target, operator, set_to[0]]
 	if target.begins_with("@") and _peek(1) == "=":
 		_at += 2
 		var value := _expression(0)
@@ -411,6 +485,8 @@ func _primary() -> Array:
 	if token == "::" and _peek() != "" and _peek()[0] == _peek()[0].to_upper():
 		token = _peek()
 		_at += 1
+	if token in _locals:
+		return [token, 8]
 	return _call(token)
 
 

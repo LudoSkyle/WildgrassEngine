@@ -320,8 +320,14 @@ game adds its own. `config/battle.json` holds the formulas' numbers. A
 wild one plays on the battle screen (`battle`, behind `battle_transition`):
 the transition's flashes, the Pokémon and their bars, the messages, FIGHT,
 BAG (to come), POKÉMON and RUN; the battle music (an event's, else the
-`wild_battle` sound), the victory's (`wild_victory`). Lost, the party is
-healed where the player stands, until the trip back to the centre comes.
+`wild_battle` sound), the victory's (`wild_victory`). Won, each foe gives
+its experience (the reference's formula, its three ways of sharing, the
+Exp. Share) and its EVs; the gauge fills (`experience_gain`), a level shows
+its screen and teaches its moves over the battle; friendship follows; who
+gained a level evolves after the battle. Each foe knocked out counts as
+defeated in the Pokédex. Lost, the player drops money (`payout` by badges
+times the highest level) and goes back to the config's return point, whose
+common event heals; with none, the party is healed where the player stands.
 
 ```gdscript
 var battle := Wildgrass.battles.create(WgBattleSetup.wild(party, [wild]))

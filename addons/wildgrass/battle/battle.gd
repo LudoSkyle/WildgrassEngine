@@ -55,6 +55,9 @@ var result: StringName = &""
 var flee_tries := 0
 ## Each side's battlers, in party order.
 var sides: Array[Array] = [[], []]
+## The player's Pokémon that gained a level in this battle, in order: they
+## may evolve once it ends (step 3).
+var leveled: Array[WgPokemon] = []
 
 var _types: _Types
 var _moves: Object
@@ -66,6 +69,9 @@ var _events: Array[WgBattleEvent] = []
 var _choice: WgBattleChoice
 var _turn_lost := false
 var _struggle: WgMove
+## The battler whose action is being played: the one that knocks a
+## Pokémon out; null at the end of a turn.
+var _acting: WgBattler
 
 
 func _init(battle_setup: WgBattleSetup, battle_config: WgBattleConfig, types: _Types, moves: Object, procedures: Object, logger: _Log) -> void:
@@ -195,6 +201,7 @@ func play_turn() -> Array[WgBattleEvent]:
 		battler.last_battle_turn = turn
 		battler.acted = false
 		battler.attack_order = -1
+	_meet()
 	var actions: Array[Dictionary] = []
 	if _choice != null:
 		actions.append(_action(active(0), _choice))
@@ -523,7 +530,9 @@ func _act(action: Dictionary) -> void:
 		return
 	if battler.side == 0:
 		flee_tries = 0
+	_acting = battler
 	use_move(battler, move, choice.move, choice.target_side, choice.target_position)
+	_acting = null
 	battler.acted = true
 	_check_over()
 
@@ -608,6 +617,17 @@ func _send_out(battler: WgBattler, position: int) -> void:
 	battler.position = position
 	battler.last_battle_turn = turn
 	_events.append(WgBattleEvent.of(&"send_out", battler))
+	_meet()
+
+
+## Each of the player's Pokémon on the field meets each foe on the field.
+func _meet() -> void:
+	for own: WgBattler in sides[0]:
+		if not own.on_field():
+			continue
+		for foe: WgBattler in sides[1]:
+			if foe.on_field() and not foe in own.met:
+				own.met.append(foe)
 
 
 ## Off the field: its stages and effects end; toxic's count starts again.
@@ -631,6 +651,13 @@ func _faint(battler: WgBattler) -> void:
 	battler.effects.clear()
 	_events.append(WgBattleEvent.of(&"faint", battler))
 	say("wg.battle.fainted", {"pokemon": battler.name()}, battler)
+	if battler.side == 0:
+		# Friendship lost, as the reference's: more to a foe far stronger.
+		var by := _acting if _acting != null and _acting.side != battler.side else null
+		var lost := 1
+		if by != null and by.level - battler.level >= 30:
+			lost = 5 if battler.pokemon.friendship < 200 else 10
+		_change_friendship(battler.pokemon, -lost)
 
 
 ## The end of turn: each effect's event, in the reference's order, those on
@@ -679,6 +706,7 @@ func _first_able(side: int) -> WgBattler:
 func _check_over() -> void:
 	if is_over():
 		return
+	_give_experience()
 	if not _able(0):
 		_finish(&"lost")
 	elif not _able(1):
@@ -687,6 +715,186 @@ func _check_over() -> void:
 
 func _able(side: int) -> bool:
 	return sides[side].any(func(battler: WgBattler) -> bool: return battler.is_alive() and not battler.pokemon.is_egg())
+
+
+# --- Experience (step 3) -------------------------------------------------------
+
+
+## Each foe knocked out that has not given yet gives its experience and its
+## EVs, as the reference's: right after the action, else at the end of the
+## turn.
+func _give_experience() -> void:
+	for foe: WgBattler in sides[1]:
+		if foe.is_alive() or foe.experience_given:
+			continue
+		foe.experience_given = true
+		if not setup.experience:
+			continue
+		_give_evs(foe)
+		var shared: Array[WgBattler] = []
+		var shares := experience_shares(foe)
+		for share: Array in shares:
+			var receiver: WgBattler = share[0]
+			var amount: int = share[1]
+			if amount <= 0:
+				continue
+			if setup.exp_share and receiver.last_battle_turn != turn:
+				shared.append(receiver)
+				continue
+			say("wg.battle.gained" + (".boosted" if share[2] else ""), {"pokemon": receiver.name(), "exp": amount, "plural": amount != 1})
+			_grant(receiver, amount)
+		if not shared.is_empty():
+			say("wg.battle.gained.shared")
+			for share: Array in shares:
+				if share[0] in shared:
+					_grant(share[0], share[1])
+
+
+## Who gains what from `foe`: `[receiver, experience, boosted]` in party
+## order, by the reference's formula and its three ways of sharing (the
+## Exp. Share in the bag; without it the whole party; only those that met
+## the foe or hold the Exp. Share when `hard_experience`).
+func experience_shares(foe: WgBattler) -> Array[Array]:
+	var receivers := _receivers(foe, true)
+	var d := 5 if setup.scaled_experience else 7
+	var form := foe.pokemon.form_data()
+	var base := float(form.base_experience if form != null else 0) * foe.level * (1.5 if setup.kind == &"trainer" else 1.0)
+	var holders := receivers.filter(func(receiver: WgBattler) -> bool: return _holds_exp_share(receiver)).size()
+	var fought := clampi(receivers.filter(func(receiver: WgBattler) -> bool: return receiver.last_battle_turn == turn).size(), 1, 6)
+	var share_factor := (10 if setup.scaled_experience else 14) * (holders + 1)
+	var fought_factor := d * (2.0 if holders > 0 else 1.0) * fought
+	var found: Array[Array] = []
+	for receiver in receivers:
+		var level_factor := 1.0
+		if setup.scaled_experience:
+			level_factor = pow((2.0 * foe.level + 10.0) / (foe.level + receiver.level + 10.0), 2.5)
+		var boosted := String(receiver.held_item) in config.lucky_items or not receiver.pokemon.caught_by_player
+		var exp := floori(base * level_factor * _experience_factor(receiver))
+		var did_fight := receiver.last_battle_turn == turn
+		var amount := 0
+		if setup.exp_share:
+			@warning_ignore("integer_division")
+			amount = exp / ((1 if did_fight else 2) * d)
+		elif not did_fight:
+			@warning_ignore("integer_division")
+			amount = exp / share_factor
+		else:
+			@warning_ignore("integer_division")
+			amount = int(exp / fought_factor) + (exp / share_factor if _holds_exp_share(receiver) else 0)
+		found.append([receiver, amount, boosted])
+	return found
+
+
+## The reference's `exp_multipliers`: the Lucky Egg, not caught by the
+## player, friendship over 200, evolving by level now.
+func _experience_factor(receiver: WgBattler) -> float:
+	var factor := 1.0
+	if String(receiver.held_item) in config.lucky_items:
+		factor *= 1.5
+	if not receiver.pokemon.caught_by_player:
+		factor *= 1.5
+	if receiver.pokemon.friendship > 200:
+		factor *= 1.2
+	if setup.evolves.is_valid() and bool(setup.evolves.call(receiver.pokemon)):
+		factor *= 1.2
+	return factor
+
+
+## The player's Pokémon that gain from `foe`: alive, not eggs; for
+## experience (`for_experience`) not at the level limit; when
+## `hard_experience` without the Exp. Share in the bag, only those that met
+## it or hold the Exp. Share.
+func _receivers(foe: WgBattler, for_experience: bool) -> Array[WgBattler]:
+	var found: Array[WgBattler] = []
+	for receiver: WgBattler in sides[0]:
+		if not receiver.is_alive() or receiver.pokemon.is_egg():
+			continue
+		if for_experience and receiver.pokemon.maker != null and receiver.level >= receiver.pokemon.maker.level_limit:
+			continue
+		if setup.hard_experience and not setup.exp_share and not (foe in receiver.met or _holds_exp_share(receiver)):
+			continue
+		found.append(receiver)
+	return found
+
+
+func _holds_exp_share(battler: WgBattler) -> bool:
+	return not config.exp_share_item.is_empty() and String(battler.held_item) == config.exp_share_item
+
+
+## `foe`'s EVs to each that gains from it, at once as the reference's:
+## doubled by the Macho Brace and the Pokérus, a Power item's bonus added;
+## each stat capped, and the total, stat after stat.
+func _give_evs(foe: WgBattler) -> void:
+	var form := foe.pokemon.form_data()
+	if form == null:
+		return
+	for receiver in _receivers(foe, false):
+		var pokemon := receiver.pokemon
+		var factor := 2 if String(receiver.held_item) in config.ev_doubling_items else 1
+		if pokemon.pokerus > 0:
+			factor *= 2
+		var gains := {}
+		for stat in WgPokemon.STATS:
+			gains[stat] = int(form.effort.get(stat, 0)) * factor
+		var bonus_stat := StringName(config.ev_items.get(String(receiver.held_item), ""))
+		if gains.has(bonus_stat):
+			gains[bonus_stat] += config.ev_item_bonus
+		for stat in WgPokemon.STATS:
+			var total := 0
+			for counted: StringName in pokemon.evs:
+				total += pokemon.evs[counted]
+			var held: int = pokemon.evs.get(stat, 0)
+			var added := clampi(gains[stat], 0, mini(setup.ev_limits[0] - held, setup.ev_limits[1] - total))
+			if added > 0:
+				pokemon.evs[stat] = held + added
+
+
+## `receiver` gains `amount`: an experience event up to each level's
+## threshold, then that level's event, its friendship and its moves to
+## learn; the last experience event to where it stops. Its battler takes
+## the new stats.
+func _grant(receiver: WgBattler, amount: int) -> void:
+	var pokemon := receiver.pokemon
+	pokemon.hp = receiver.hp
+	var from := pokemon.experience
+	var grown := pokemon.gain_experience(amount)
+	var form := pokemon.form_data()
+	var curve := form.growth_rate if form != null else WgExperience.Growth.NORMAL
+	for level: Dictionary in grown:
+		var reached := WgExperience.total(curve, level["level"])
+		_experience_event(receiver, from, reached)
+		from = reached
+		receiver.refresh()
+		var gains := config.friendship_levels
+		var gained := float(gains[0] if pokemon.friendship < 100 else (gains[1] if pokemon.friendship < 200 else gains[2]))
+		gained *= config.friendship_balls.get(String(pokemon.ball), 1.0)
+		gained *= config.friendship_items.get(String(receiver.held_item), 1.0)
+		_change_friendship(pokemon, floori(gained))
+		var shown := WgBattleEvent.of(&"level", receiver)
+		shown.from = level["level"] - 1
+		shown.to = level["level"]
+		shown.values = {"before": level["before"], "after": level["after"]}
+		_events.append(shown)
+		for move in form.moves_at(level["level"]) if form != null else ([] as Array[StringName]):
+			if not pokemon.knows(move):
+				var learnt := WgBattleEvent.of(&"learn", receiver)
+				learnt.what = move
+				_events.append(learnt)
+		if not pokemon in leveled:
+			leveled.append(pokemon)
+	if pokemon.experience > from or grown.is_empty():
+		_experience_event(receiver, from, pokemon.experience)
+
+
+func _experience_event(receiver: WgBattler, from: int, to: int) -> void:
+	var event := WgBattleEvent.of(&"experience", receiver)
+	event.from = from
+	event.to = to
+	_events.append(event)
+
+
+static func _change_friendship(pokemon: WgPokemon, amount: int) -> void:
+	pokemon.friendship = clampi(pokemon.friendship + amount, 0, 255)
 
 
 func _finish(how: StringName) -> void:

@@ -369,8 +369,14 @@ func install(engine_texts: _Texts, items: _Items, quests: _Quests, species: _Spe
 	_config.add_source(&"audio", _audio)
 	_config.add_source(&"berries", _berries)
 	_config.add_source(&"daytime", _daytime)
-	# The reference's switch that keeps the player from running away.
-	_config.add_source(&"battle", func() -> Dictionary: return {"no_escape_flag": "switch_41"})
+	# The reference's switches and variables: no escape, no experience, its
+	# scaled and hard ways; the return point a defeat sends the player to
+	# (set by the nurse's common event), then common event 3.
+	_config.add_source(&"battle", func() -> Dictionary: return {
+		"no_escape_flag": "switch_41", "no_experience_flag": "switch_42", "scaled_experience_flag": "switch_50",
+		"hard_experience_flag": "switch_40", "return_map_variable": "variable_47", "return_x_variable": "variable_48",
+		"return_y_variable": "variable_49", "defeat_common_event": 3,
+	})
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
 	_keys_done = _StudioKeys.add_to_input_map()
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)
@@ -534,6 +540,10 @@ var _codes := RegEx.create_from_string("\\[VAR ([^\\]]+)\\]")
 var _waits := RegEx.create_from_string("\\[WAIT ([0-9]+)\\]")
 ## Studio's gender branch, `[VAR GENDBR(00FF,GGBB)]` then text: its first
 ## `BB` letters for a boy, the next `GG` for a girl, then the rest.
+## Studio's plural branch: `[VAR NUMBRNCH(index,lengths)]` then the forms.
+var _plural_branch := RegEx.create_from_string("\\[VAR (NUMBRNCH)\\(([0-9A-Fa-f]{4}),([0-9A-Fa-f]{4})\\)\\]([^\\[]*)")
+## A code's name and first value: `NUM7(0001,002C)` read as `NUM7(0001)`.
+var _short_code := RegEx.create_from_string("^([^(]+\\([^,)]*)")
 var _gender_branch := RegEx.create_from_string("\\[VAR GENDBR\\([0-9A-Fa-f]{4},([0-9A-Fa-f]{4})\\)\\]([^\\[]*)")
 ## A word between two color codes, whatever its letters.
 var _colored := RegEx.create_from_string("\\[VAR COLOR\\(\\d+\\)\\][^\\[]+\\[VAR COLOR\\(\\d+\\)\\]")
@@ -570,16 +580,39 @@ func _label_codes(label: String, line: String) -> String:
 	var said := line
 	for branch: RegExMatch in _gender_branch.search_all(line):
 		said = said.replace(branch.get_string(), _gendered(branch.get_string(1).hex_to_int(), branch.get_string(2)))
+	# A plural branch on a value the label names: that value's choice.
+	for branch: RegExMatch in _plural_branch.search_all(line):
+		var plural: Variant = _named(named, "%s(%s)" % [branch.get_string(1), branch.get_string(2)])
+		if plural != null:
+			said = said.replace(branch.get_string(), _plural(str(plural), branch.get_string(3).hex_to_int(), branch.get_string(4)))
 	if LABEL_WORDS.has(label):
 		said = _colored.sub(said, "{%s}" % LABEL_WORDS[label])
 	for found: RegExMatch in _codes.search_all(line):
-		var code := found.get_string(1)
-		said = said.replace(found.get_string(), "{%s}" % named[code] if named.has(code) else "")
+		var value: Variant = _named(named, found.get_string(1))
+		said = said.replace(found.get_string(), "{%s}" % value if value != null else "")
 	for wait: RegExMatch in _waits.search_all(said):
 		said = said.replace(wait.get_string(), "[pause=%s]" % String.num(wait.get_string(1).to_int() / 60.0, 3))
 	if label in LABEL_BREAKS:
 		said = _breaks.sub(said, "$1\n", true)
 	return said
+
+
+## The value `named` gives `code`: by the whole code, else by its name and
+## first value (a number's second differs by language: `NUM7(0001,002C)`
+## in English, `NUM7(0001,E07F)` in French); null if none.
+func _named(named: Dictionary, code: String) -> Variant:
+	if named.has(code):
+		return named[code]
+	var short := _short_code.search(code)
+	return named.get(short.get_string(1) + ")") if short != null else null
+
+
+## Studio's plural branch as the engine's choice on `value`: `lengths`, the
+## plural's letters times 256 and the singular's, as the messages read it.
+static func _plural(value: String, lengths: int, after: String) -> String:
+	var one := after.substr(0, lengths & 0xFF)
+	var more := after.substr(lengths & 0xFF, lengths >> 8)
+	return "{%s?%s|%s}%s" % [value, more, one, after.substr((lengths & 0xFF) + (lengths >> 8))]
 
 
 ## Studio's gender branch as the engine's flag choice, as the messages say

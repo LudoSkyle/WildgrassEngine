@@ -631,6 +631,68 @@ func test_a_sheet_animated_as_studio_shares_its_duration_out() -> void:
 	assert_bool(event.is_sheet_animating()).is_false()
 
 
+func test_the_player_hands_its_pokemon_over_and_takes_them_back_on_its_pokecenter_sheet() -> void:
+	var walk := ImageTexture.create_from_image(Image.create(128, 128, false, Image.FORMAT_RGBA8))
+	var pose := ImageTexture.create_from_image(Image.create(128, 128, false, Image.FORMAT_RGBA8))
+	var player := WgWalker.new()
+	player.walkers = _world.walkers
+	player.position = _world.tiles.center_of(Vector2i(3, 3))
+	var sprite := WgCharacterSprite.new()
+	sprite.name = "Sprite"
+	sprite.sheet = walk
+	player.add_child(sprite)
+	_world.maps.current.entities_node().add_child(player)
+	player.set_process(false)
+	player.facing = Vector2i.UP
+	_world.maps.traveller = player
+	_world.trainer.reset()
+	var look := WgPlayerLook.new()
+	look.boy.assign({&"walk": walk, &"pokecenter": pose})
+	_world.player_look.set_look(look)
+	# A drawing each 12 ticks; the look keeps off the pose meanwhile.
+	var seen := func(ticks: Array) -> Array:
+		var found := []
+		for tick in 61:
+			if tick in ticks:
+				found.append([sprite.sheet == pose, sprite.frame, player.facing])
+			player.advance(1.0 / 60.0)
+			_world.player_look.apply()
+		return found
+	await _script("gp.enter_in_giving_pokemon_state()")
+	assert_array(await seen.call([0, 12, 36, 48, 60])).is_equal([[true, 0, Vector2i.DOWN], [true, 1, Vector2i.DOWN], [true, 3, Vector2i.DOWN],
+		[true, 3, Vector2i.LEFT], [false, 0, Vector2i.UP]])
+	assert_bool(player.is_posing()).is_false()
+	await _script("gp.enter_in_taking_pokemon_state()")
+	assert_array(await seen.call([0, 36, 48, 60])).is_equal([[true, 3, Vector2i.LEFT], [true, 0, Vector2i.LEFT], [true, 0, Vector2i.DOWN],
+		[false, 0, Vector2i.UP]])
+	# Stopped, it stands as before at once.
+	await _script("gp.enter_in_giving_pokemon_state()")
+	player.stop_sheet_animation()
+	assert_array([sprite.sheet == walk, player.facing, player.is_posing()]).is_equal([true, Vector2i.UP, false])
+	# Another character, though the look has the pose; a look without it:
+	# nothing.
+	var event := _event(Vector2i(2, 3), 4)
+	await _script("ge(4).enter_in_taking_pokemon_state()", event)
+	assert_array([event.is_sheet_animating(), event.is_posing()]).is_equal([false, false])
+	look.boy.erase(&"pokecenter")
+	await _script("gp.enter_in_giving_pokemon_state()")
+	assert_bool(player.is_sheet_animating()).is_false()
+	assert_array(_world.logged).contains(["WARN not handled yet: the player's Pokémon centre pose (no pokecenter sheet)"])
+
+
+func test_event_calling_tells_whether_an_event_starts_by_calling_a_common_event() -> void:
+	var calls := WgEventCallCommon.new()
+	calls.common_event = 4
+	var nurse := _event(Vector2i(2, 3), 4)
+	nurse.pages[0].commands.assign([WgEventComment.new(), WgEventSetSwitches.new(), WgEventSetVariables.new(), calls])
+	var other := _event(Vector2i(4, 3), 5)
+	other.pages[0].commands.assign([WgEventSay.new(), calls])
+	var none := _event(Vector2i(6, 3), 6)
+	assert_array([_holds("event_calling(4, 4)", null), _holds("event_calling(3, 4)", null), _holds("event_calling(4, 5)", null),
+		_holds("event_calling(4, 6)", null), _holds("event_calling(4, 9)", null)]).is_equal([true, false, false, false, false])
+	assert_object(none).is_not_null()
+
+
 func test_waiting_for_a_character_by_studio_s_numbers() -> void:
 	var event := _event(Vector2i(2, 3), 4)
 	var run := _Run.new(_world.events)

@@ -49,6 +49,49 @@ extends WgConfig
 ## battle ends (the reference's switch 41); empty: none.
 @export var no_escape_flag := ""
 
+@export_group("Experience")
+## Story flags, each set by the game: no experience at all (the reference's
+## switch 42); the scaled formula, `((2Ne + 10) / (Ne + Nr + 10))^2.5`, its
+## shares by 5 instead of 7 (switch 50); only those that met the foe or
+## hold `exp_share_item` gain (switch 40). Empty: never.
+@export var no_experience_flag := ""
+@export var scaled_experience_flag := ""
+@export var hard_experience_flag := ""
+## The Exp. Share: in the bag, every able Pokémon gains its share; held,
+## its holder gains a part even if it did not fight.
+@export var exp_share_item := "exp_share"
+## Held items that give 1.5 times the experience (the Lucky Egg).
+@export var lucky_items: Array[String] = ["lucky_egg"]
+## Friendship gained at a level: +5 under 100, +4 under 200, +3 above;
+## times a ball's factor it was caught in, and a held item's.
+@export var friendship_levels: Array[int] = [5, 4, 3]
+@export var friendship_balls: Dictionary[String, float] = {"luxury_ball": 2.0}
+@export var friendship_items: Dictionary[String, float] = {"soothe_bell": 1.5}
+## Held items that double the EVs gained (the Macho Brace), and those that
+## add `ev_item_bonus` to one stat (the Power items).
+@export var ev_doubling_items: Array[String] = ["macho_brace"]
+@export var ev_items: Dictionary[String, String] = {
+	"power_weight": "hp", "power_bracer": "attack", "power_belt": "defense",
+	"power_lens": "special_attack", "power_band": "special_defense", "power_anklet": "speed",
+}
+@export var ev_item_bonus := 4
+
+@export_group("Losing")
+## The money lost: `payout[badges] × the party's highest level`, its last
+## one past the table (the reference's).
+@export var payout: Array[int] = [8, 16, 24, 36, 48, 64, 80, 100, 120]
+## A story value holding the player's badges; empty: none yet, 0 badges.
+@export var badges_variable := ""
+## Story values holding the return point: its map's number (the `map`
+## config's `numbers`) and its cell. Empty, or map 0: the party is healed
+## where the player stands.
+@export var return_map_variable := ""
+@export var return_x_variable := ""
+@export var return_y_variable := ""
+## The common event started once the player is back (it heals the party);
+## 0: none.
+@export var defeat_common_event := 0
+
 @export_group("Screen")
 ## The battle screen's key (an action of the input map) held to play it
 ## `fast_factor` times faster: the reference's HOME. Empty: none.
@@ -90,4 +133,10 @@ func _validate() -> PackedStringArray:
 	if message_seconds < 0.0:
 		problems.append("message_seconds cannot be negative, got %s; using 2" % message_seconds)
 		message_seconds = 2.0
+	if payout.is_empty():
+		problems.append("payout must not be empty; using the reference's")
+		payout.assign([8, 16, 24, 36, 48, 64, 80, 100, 120])
+	if friendship_levels.size() < 3:
+		problems.append("friendship_levels must give 3 numbers, got %d; using 5, 4, 3" % friendship_levels.size())
+		friendship_levels.assign([5, 4, 3])
 	return problems

@@ -500,7 +500,7 @@ comes at step 9.
 - **The player's bar gains an EXP gauge**, under the HP, as the main
   games:
   - It fills at the reference's pace: `2 × share` seconds, never slower
-    than 1 point a frame, with the `exp_gain` sound.
+    than 1 point a frame, with the `experience_gain` sound.
   - At a level up:
     - the gauge is full, then empties;
     - the `level_up` sound;
@@ -538,7 +538,7 @@ comes at step 9.
     - `payout` is the `battle` config's, the reference's
       `[8, 16, 24, 36, 48, 64, 80, 100, 120]`, its last one beyond.
     - `level` is the highest level in the party, as the main games; the
-      reference takes the first Pokémon's (see below).
+      reference takes that of the Pokémon last on the field (see below).
     - `badges` is the `battle` config's `badges_variable`, empty by
       default (0 badges) until the engine has badges (decision 8).
   - **The return point**:
@@ -567,11 +567,12 @@ comes at step 9.
   - The Studio layer's labels today match a code exactly. They will match
     its name and first value, so every language reads its number.
   - English's plural branch (`NUMBRNCH`, "Point[s]") becomes the engine's
-    `{plural_…}` in labels too, as it already does in messages.
+    choice on a value in labels too (`{plural?s|}`), as it already does in
+    messages: the battle gives `plural`, true for any number but 1.
 
 ### Sounds
 
-- `exp_gain` (Studio's `experienceGain`).
+- `experience_gain` (Studio's `experienceGain`).
 - `level_up` (feature 29's).
 
 ### What the sample needs (decision 6: in this step)
@@ -587,6 +588,21 @@ comes at step 9.
   - So the party is not healed.
 - The same blocks are in the nurse's common event 4: the sample's centre
   does not heal yet either.
+- Read once coded: in Studio's sample the nurse is event 5 of map 3, not
+  event 1. So `event_calling(4, 1)` is false there, and common event 3 heals
+  at once and says nothing, as the reference does with that project. The
+  nurse's animation plays when the player talks to her (common event 4).
+- What the Studio layer learns for it:
+  - `event_calling(common, event)`, a script word: the event's first
+    command past its comments and its switches and variables set calls
+    that common event (the reference skips the same three).
+  - The translator reads a comment (`# …`), a local (`alive = …`, declared
+    first as `var alive: Variant`) and `if … elsif … else … end`.
+  - `enter_in_giving_pokemon_state` and `enter_in_taking_pokemon_state`:
+    the look's `pokecenter` sheet (copied with the look's `walk` and `run`),
+    a drawing each 12 ticks as the reference's, the player's own sheet and
+    the way it faced back after. The walker learns poses for it:
+    `animate_sheet`'s `sheet` option.
 
 ### Tests
 
@@ -701,7 +717,7 @@ comes at step 9.
 | The Dive Ball counts its bonus twice on water (×12.25). | Once, ×3.5 (step 4). |
 | The Ultra Ball's ×5 against Ultra Beasts never applies. | It applies (step 4). |
 | An enemy giving EVs in several stats can go past 510 in all. | 510 at most (step 3). |
-| The money lost goes by the level of the first Pokémon. | By the highest level, as the main games (step 3). |
+| The money lost goes by the level of the Pokémon last on the field. | By the highest level, as the main games (step 3). |
 | After a defeat sending the player away, the event list that started the battle goes on, its event forgotten. | It stops (step 3). |
 | The send-out and recall phrases are drawn by HP modulo 5 or 2; two of them never show. | Chosen by the foe's HP, as the main games (step 2). |
 | The battle bar's EXP gauge fills only 58 of its 88 pixels. | All of it (step 9). |

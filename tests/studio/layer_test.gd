@@ -266,9 +266,18 @@ func test_the_battles_words_are_studio_s_lines_the_player_s_a_wild_one_s_and_a_t
 	for line in 14:
 		moves.append("%d,%s" % [line, "The wild [VAR PKNAME(0000)] used [VAR MOVE(0000)]!" if line == 13 else "x"])
 	_world.sandbox.write("Data/Text/Dialogs/8999.csv", "\n".join(moves) + "\n")
-	var screen := PackedStringArray(["en"])
+	var screen := PackedStringArray(["en,fr"])
+	# A number's code differs by language; English says a plural.
+	var lines := {
+		43: ["[VAR 010C(0000)] gained [VAR NUM7(0001,002C)] Exp. Point[VAR NUMBRNCH(0001,0100)]s!", "[VAR 010C(0000)] a gagné [VAR NUM7(0001,E07F)] Points Exp. !"],
+		45: ["The rest of your team gained Exp. Points thanks to the Exp. Share!", "x"],
+		56: ["[VAR TRNAME(0000)] has no more Pokémon that can fight!", "x"],
+		57: ["[VAR TRNAME(0000)] panicked and dropped $[VAR NUM5(0001,002C)]...", "Dans la panique, [VAR TRNAME(0000)] fait tomber [VAR NUM5(0001,E07F)] $ !"],
+		71: ["What will [VAR 010C(0000)] do?", "x"],
+	}
 	for line in 72:
-		screen.append({56: "[VAR TRNAME(0000)] has no more Pokémon that can fight!", 71: "What will [VAR 010C(0000)] do?"}.get(line, "x"))
+		var said: Array = lines.get(line, ["x", "x"])
+		screen.append("\"%s\",\"%s\"" % said)
 	_world.sandbox.write("Data/Text/Dialogs/100018.csv", "\n".join(screen) + "\n")
 	TranslationServer.clear()
 	_studio = StudioProject.install(_world)
@@ -282,8 +291,15 @@ func test_the_battles_words_are_studio_s_lines_the_player_s_a_wild_one_s_and_a_t
 	assert_str(_world.texts.label("wg.battle.used.wild", values)).is_equal("The wild Pichu used Tackle!")
 	# Three lines a stat, after the change's first.
 	assert_str(_world.texts.label("wg.battle.stat.defense.rose", values)).is_equal("Pichu's Defense rose!")
+	# Experience and money (step 3).
+	assert_array([_world.texts.label("wg.battle.gained", {"pokemon": "Pichu", "exp": 1, "plural": false}),
+		_world.texts.label("wg.battle.gained", {"pokemon": "Pichu", "exp": 42, "plural": true}),
+		_world.texts.label("wg.battle.gained.shared"), _world.texts.label("wg.battle.lost.dropped", {"player": "Red", "money": 40})]).is_equal(
+		["Pichu gained 1 Exp. Point!", "Pichu gained 42 Exp. Points!", "The rest of your team gained Exp. Points thanks to the Exp. Share!", "Red panicked and dropped $40..."])
 	_world.texts.language = "fr"
 	assert_str(_world.texts.label("wg.battle.fainted.wild", values)).is_equal("Le Pichu sauvage est K.O. !")
+	assert_array([_world.texts.label("wg.battle.gained", {"pokemon": "Pichu", "exp": 42, "plural": true}),
+		_world.texts.label("wg.battle.lost.dropped", {"player": "Red", "money": 40})]).is_equal(["Pichu a gagné 42 Points Exp. !", "Dans la panique, Red fait tomber 40 $ !"])
 	assert_bool(TranslationServer.get_loaded_locales().has("index")).is_false()
 
 
@@ -361,10 +377,10 @@ func test_studio_s_sound_design_becomes_the_engine_s_named_sounds() -> void:
 	assert_str(_world.audio.path_of(&"effects", StringName(audio.sounds["confirm"]["name"]))).is_equal(root + "audio/se/select.wav")
 
 
-func test_the_battles_sounds_and_switch_are_the_reference_s() -> void:
+func test_the_battles_sounds_switches_and_variables_are_the_reference_s() -> void:
 	_world.sandbox.write_json("Data/configs/sound_design_config.json", {"klass": "Configs::Project::SoundDesign",
 		"soundEffects": {"sendingBall": {"name": "audio/se/fall.wav", "pitch": 100, "volume": 100}, "statFallDown": {"name": "audio/se/down.mp3", "pitch": 100, "volume": 100},
-			"moveVeryEffective": {"name": "audio/se/hitplus.wav", "pitch": 100, "volume": 100}},
+			"moveVeryEffective": {"name": "audio/se/hitplus.wav", "pitch": 100, "volume": 100}, "experienceGain": {"name": "audio/se/exp_sound.wav", "pitch": 100, "volume": 100}},
 		"backgroundMusic": {"baseWildBattle": {"name": "audio/bgm/wild.ogg", "volume": 100, "pitch": 100}, "baseWildDefeat": {"name": "audio/bgm/won.ogg", "volume": 90, "pitch": 100}}})
 	_world.sandbox.write("audio/se/Down.wav", "down")
 	_studio = StudioProject.install(_world)
@@ -374,7 +390,12 @@ func test_the_battles_sounds_and_switch_are_the_reference_s() -> void:
 		[root + "audio/se/fall.wav", root + "audio/se/down.mp3", root + "audio/se/hitplus.wav", root + "audio/bgm/wild.ogg", "music"])
 	# A Pokémon fainting plays the project's Down, as the reference.
 	assert_that(sounds["faint"]).is_equal({"kind": "effect", "name": root + "audio/se/Down.wav", "volume": 100.0, "pitch": 100.0})
-	assert_str(_world.battles.config().no_escape_flag).is_equal("switch_41")
+	assert_str(sounds["experience_gain"]["name"]).is_equal(root + "audio/se/exp_sound.wav")
+	var rules := _world.battles.config()
+	assert_array([rules.no_escape_flag, rules.no_experience_flag, rules.scaled_experience_flag, rules.hard_experience_flag]).is_equal(
+		["switch_41", "switch_42", "switch_50", "switch_40"])
+	assert_array([rules.return_map_variable, rules.return_x_variable, rules.return_y_variable, rules.defeat_common_event]).is_equal(
+		["variable_47", "variable_48", "variable_49", 3])
 
 
 func test_a_menu_sound_the_project_names_is_kept() -> void:

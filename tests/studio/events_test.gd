@@ -209,6 +209,35 @@ func test_a_script_of_studio_s_words_is_written_in_gdscript_others_kept_raw() ->
 	assert_array(kept.map(func(built: WgEventCommand) -> bool: return built is WgEventRaw)).is_equal([true, true, true, true, true])
 
 
+func test_comments_locals_and_if_blocks_are_written_in_gdscript() -> void:
+	var cases := {
+		# The centre's blocks (feature 33): a comment, a local, an `if`.
+		"gp.enter_in_giving_pokemon_state # Give Pokemon animation\ngv[26] = $actors.size": "gp.enter_in_giving_pokemon_state()\nset_gv(26, actors.size())",
+		"gp.enter_in_taking_pokemon_state # take Pokemon animation": "gp.enter_in_taking_pokemon_state()",
+		"alive = $pokemon_party.pokemon_alive(gv[30])\nif gv[30] > alive\n  gv[30] = alive\nend":
+			"var alive: Variant\nalive = pokemon_party.pokemon_alive(gv(30))\nif gv(30) > alive:\n\tset_gv(30, alive)",
+		"$pokemon_party.heal_party\nMod::FollowMe.update\nalive = $pokemon_party.pokemon_alive(gv[30])\nif gv[30] > alive\n  gv[30] = alive\nend":
+			"var alive: Variant\npokemon_party.heal_party()\nfollow_me.update()\nalive = pokemon_party.pokemon_alive(gv(30))\nif gv(30) > alive:\n\tset_gv(30, alive)",
+		"# A note alone\ngv[1] = 2": "set_gv(1, 2)",
+		"gv[1] = \"# not a note\"": "set_gv(1, \"# not a note\")",
+		"if gv[1] == 1\n  gv[2] = 1\nelsif gs[3] then gv[2] = 2\nelse\n  gv[2] = 3\nend":
+			"if gv(1) == 1:\n\tset_gv(2, 1)\nelif gs(3):\n\tset_gv(2, 2)\nelse:\n\tset_gv(2, 3)",
+		"count = 1\nif gs[1]\n  if gs[2]\n    count += 2\n  end\nelse\nend\ngv[5] = count":
+			"var count: Variant\ncount = 1\nif gs(1):\n\tif gs(2):\n\t\tcount += 2\nelse:\n\tpass\nset_gv(5, count)",
+	}
+	for ruby: String in cases:
+		var made := _built(355, [ruby]) as WgEventScript
+		assert_object(made).override_failure_message(ruby).is_not_null()
+		assert_str(made.source).override_failure_message(ruby).is_equal(cases[ruby])
+	# A local read before it is set, a block not ended, a local added to
+	# before it is set: not translated.
+	for ruby: String in ["gv[1] = alive", "if gs[1]\n  gv[1] = 2", "alive += 1", "gv[1] = 2 end"]:
+		assert_object(_built(355, [ruby]) as WgEventRaw).override_failure_message(ruby).is_not_null()
+	# The nurse's check (`event_calling`).
+	var asked := _built(111, [12, "!event_calling(4, 1)"]) as WgEventIf
+	assert_array([asked.kind, asked.source]).is_equal([WgEventIf.Kind.SCRIPT, "not event_calling(4, 1)"])
+
+
 func test_sheets_followers_and_paths_are_written_in_gdscript() -> void:
 	var cases := {
 		"get_character(20).find_path(to: [18, 46])\nwait_event(20)": "get_character(20).find_path({to = [18, 46]})\nwait_event(20)",
@@ -254,7 +283,7 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 	assert_object(_built(303, [2, 12]) as WgEventRaw).is_not_null()
 	# The sheets they show, copied with the maps'.
 	var lists := [[command(322, [1, "", 0, "hero", 0]), command(355, ["$game_player.set_appearance_set('player')"])]]
-	assert_array(StudioEvents.sheets_of([], lists)).is_equal(["hero", "player_m_walk", "player_m_run", "player_f_walk", "player_f_run"])
+	assert_array(StudioEvents.sheets_of([], lists)).is_equal(["hero", "player_m_walk", "player_m_run", "player_m_pokecenter", "player_f_walk", "player_f_run", "player_f_pokecenter"])
 	var cases := {
 		"$trainer.define_gender(false)\n$trainer.name = 'Ethan'": "game_trainer.define_gender(false)\ngame_trainer.name = \"Ethan\"",
 		"$game_player.set_appearance_set('player')": "gp.set_appearance_set(\"player\")",
