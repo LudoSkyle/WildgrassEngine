@@ -1,6 +1,6 @@
 # Feature 31 — The sample's wild encounters
 
-Status: agreed (Ludovic, 03/12); step 1 implemented.
+Status: agreed (Ludovic, 03/12); steps 1 and 2 implemented.
 
 The sample has tall grass, caves and water, and no wild Pokémon. Its maps
 name their zone (feature 30), and its tiles say which terrain they are
@@ -107,9 +107,14 @@ reference's first, even fainted or an egg):
 - **Synchronize:** half the time, the lead's nature.
 - **Compound Eyes, Super Luck:** a better chance of a held item, once
   wild Pokémon hold items (with battles).
-- These live in the `encounters` config (abilities and items, their
-  factors), so a game can change them; the engine's defaults are the
-  reference's.
+- These live in the `encounters` config (`frequency_abilities`,
+  `frequency_items`, `type_abilities`, `gender_abilities`, `favour`,
+  `max_level_abilities`, `nature_abilities`, `scare_abilities`,
+  `scare_levels`), so a game can change them; the engine's defaults are the
+  reference's. `Wildgrass.encounters.lead()`, `frequency_factor()`.
+- A drawn Pokémon now says its `gender` (drawn by its form's
+  `female_rate`, as the reference draws every candidate before weighing
+  it), and its `nature` when Synchronize gave it.
 
 ## 3. The Repel
 

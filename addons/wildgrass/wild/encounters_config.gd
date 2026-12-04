@@ -5,6 +5,33 @@ extends WgConfig
 ## A wild Pokémon is shiny once in this many, unless its entry says otherwise.
 @export var shiny_rate := 4096
 
+## What the lead (the party's first Pokémon not fainted, not an egg) changes
+## (feature 31), as the reference's.
+@export_group("The lead")
+## Its ability -> the steps' factor: below 1, more often; or `{factor,
+## weather}`, only in that weather shown.
+@export var frequency_abilities: Dictionary = {
+	"no_guard": 0.5, "illuminate": 0.5, "arena_trap": 0.5, "white_smoke": 2.0, "quick_feet": 2.0, "stench": 2.0,
+	"snow_cloak": {"factor": 2.0, "weather": "snow"}, "sand_veil": {"factor": 2.0, "weather": "sandstorm"},
+}
+## Its held item -> the steps' factor.
+@export var frequency_items: Dictionary = {"cleanse_tag": 1.5, "pure_incense": 1.5}
+## Its ability -> a type whose wild Pokémon come out more (`favour`).
+@export var type_abilities: Dictionary = {
+	"magnet_pull": "steel", "static": "electric", "lightning_rod": "electric", "flash_fire": "fire", "storm_drain": "water", "harvest": "grass",
+}
+## Its abilities making the other gender come out more (`favour`).
+@export var gender_abilities: Array[String] = ["cute_charm"]
+## A favoured wild Pokémon's weight, times this.
+@export var favour := 1.5
+## Its abilities bringing them out at their highest level half the time.
+@export var max_level_abilities: Array[String] = ["hustle", "pressure", "vital_spirit"]
+## Its abilities giving them its nature half the time.
+@export var nature_abilities: Array[String] = ["synchronize"]
+## Its abilities scaring off half of those `scare_levels` below it.
+@export var scare_abilities: Array[String] = ["keen_eye", "intimidate"]
+@export var scare_levels := 5
+
 
 func _validate() -> PackedStringArray:
 	var problems := PackedStringArray()
