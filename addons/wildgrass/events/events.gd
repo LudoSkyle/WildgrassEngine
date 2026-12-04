@@ -72,6 +72,8 @@ var berries: Object
 ## The party, the Pokémon maker and the trainer, for scripts' words
 ## (feature 23); null without them.
 var party: Object
+## The wild encounters an event's wild battle meets (feature 31).
+var encounters: Object
 var pokemon: Object
 var trainer: Object
 var species: Object

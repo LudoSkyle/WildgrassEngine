@@ -43,6 +43,9 @@ var bag: Object
 var repel_linger_text := "wg.repel.linger"
 var repel_off_text := "wg.repel.off"
 var repel_again_text := "wg.repel.again"
+## A wild Pokémon a tool brought out (a rod, Rock Smash, Headbutt),
+## waiting for an event's wild battle (feature 31); {} if none.
+var pending := {}
 ## The steps the Repel has left, and the item used; saved.
 var repel_steps := 0
 var repel_item: StringName = &""
@@ -164,6 +167,60 @@ func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 	if leader != null and ability in rules.nature_abilities and _rng.randi_range(0, 99) < 50:
 		chosen["nature"] = leader.nature
 	return chosen
+
+
+## The terrain and area of the cell `walker` faces: [terrain, area];
+## terrain empty if none.
+func faced(walker: WgWalker) -> Array:
+	var cell := walker.cell + walker.facing
+	var terrain: Variant = _tiles.data(cell, &"encounter")
+	var area: Variant = _tiles.data(cell, &"encounter_area")
+	return [StringName(str(terrain)) if terrain != null else &"", int(area) if area != null else 0]
+
+
+## True if `tool` brings a wild Pokémon out of the cell `walker` faces
+## (feature 31: a rod on water, Rock Smash, Headbutt).
+func can_draw_facing(walker: WgWalker, tool: StringName) -> bool:
+	var at := faced(walker)
+	return not StringName(at[0]).is_empty() and not tables_for(at[0], tool, at[1]).is_empty()
+
+
+## A wild Pokémon `tool` brings out of the cell `walker` faces, kept as
+## `pending` for an event's wild battle; {} if none.
+func draw_facing(walker: WgWalker, tool: StringName) -> Dictionary:
+	var at := faced(walker)
+	pending = draw(at[0], tool, at[1]) if not StringName(at[0]).is_empty() else {}
+	return pending
+
+
+## The wild Pokémon a tool brought out, now taken; {} if none.
+func take_pending() -> Dictionary:
+	var taken := pending
+	pending = {}
+	return taken
+
+
+## True if a fish bites `rod` (feature 31), as the reference's: certain when
+## 3 or more of the cells around the one faced are not its water; else the
+## rod's chance (`rod_bites`), times `bite_favour` for the lead's
+## `bite_abilities`, times 1 + 0.1 a cell around not water.
+func fishing_bite(walker: WgWalker, rod: StringName) -> bool:
+	var at := faced(walker)
+	var cell := walker.cell + walker.facing
+	var creek := 0
+	for side: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		var around: Variant = _tiles.data(cell + side, &"encounter")
+		if around == null or StringName(str(around)) != at[0]:
+			creek += 1
+	if creek >= 3:
+		return true
+	var rules := config()
+	var rate := float(rules.rod_bites.get(String(rod), 30.0))
+	var leader := lead()
+	if leader != null and String(leader.ability) in rules.bite_abilities:
+		rate *= rules.bite_favour
+	rate *= 1.0 + 0.1 * creek
+	return _rng.randf() * 100.0 < rate
 
 
 ## Uses Repel `id` (an item of kind `repel`, `data.steps`): its steps

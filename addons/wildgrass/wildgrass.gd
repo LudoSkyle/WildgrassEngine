@@ -280,6 +280,7 @@ func _init() -> void:
 	daytime.story = story
 	encounters.party = party
 	encounters.weather = weather
+	events.encounters = encounters
 	encounters.items = items
 	encounters.bag = bag
 	items.add_use(&"repel", encounters.use_repel)

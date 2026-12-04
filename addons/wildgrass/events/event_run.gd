@@ -320,6 +320,21 @@ func say(text: String) -> void:
 ## starting with the trainer's name, at most `letters` letters, the
 ## player's sheet beside it; the name confirmed is the trainer's. The list
 ## waits until it closes.
+## The wild Pokémon a tool brought out comes out (feature 31), the list
+## waiting until it is over; nothing if none waits.
+func meet_wild() -> void:
+	var wild: Object = events.get(&"encounters")
+	if wild == null:
+		unsupported("a wild battle (no encounters)")
+		return
+	var pokemon: Dictionary = wild.call(&"take_pending")
+	if pokemon.is_empty():
+		return
+	var mine := _start_wait()
+	await wild.call(&"meet", pokemon)
+	_end_wait(mine)
+
+
 func name_player(letters: int) -> void:
 	var walkers: Object = events.get(&"walkers")
 	var screens: Object = walkers.get(&"screens") if walkers != null else null
