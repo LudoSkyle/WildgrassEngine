@@ -45,9 +45,11 @@ A condition is a text, written in the inspector:
 | `badges >= 3` | the value compares so (`=`, `!=`, `<`, `<=`, `>`, `>=`) |
 | `local:taken` | the local flag of the thing the condition is on |
 | `time:night` | the moment of the day (feature 16) |
+| `faces:water`, `faces:system_tag=pond` | the cell the player faces has that tile data set, or set to that value (feature 32) |
 
-`!` denies any term. Terms joined by `,` must all hold; an empty condition is
-true. `Wildgrass.story.check("bell_told, !bell_hung", node)`: `node` is what
+`!` denies any term. Terms joined by `,` must all hold; alternatives joined
+by `|` hold if one does, each with its own `!` (`!surfing, bike|outside`);
+an empty condition is true. `Wildgrass.story.check("bell_told, !bell_hung", node)`: `node` is what
 `local:` refers to. The filter hook `story_term(result, term, node)` reads
 terms a game adds (`has:potion`, feature 8); a term nobody reads is false,
 logged once.

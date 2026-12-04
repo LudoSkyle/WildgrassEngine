@@ -537,6 +537,12 @@ msgstr ": confirm"
 msgid "wg.bag.no_effect"
 msgstr "It won't have any effect."
 
+msgid "wg.bag.used"
+msgstr "{player} used the {item}."
+
+msgid "wg.bag.not_now"
+msgstr "{player}! This isn't the time for that!"
+
 msgid "wg.bag.no_pokemon"
 msgstr "There's no Pokémon."
 

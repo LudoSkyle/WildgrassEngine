@@ -133,6 +133,15 @@ func test_berry_trees_follow_the_maps_the_events_and_the_frames_and_water_from_t
 	assert_float(engine.berries._since_look).is_greater(0.0)
 
 
+func test_an_item_of_kind_event_is_used_by_the_events() -> void:
+	var engine := _start_engine()
+	add_child(engine)
+	var rod := WgItem.new()
+	rod.id = &"test_rod"
+	rod.kind = &"event"
+	assert_bool(engine.items.use_of(rod) == engine.events.use_item).is_true()
+
+
 func test_game_time_stops_while_the_tree_is_paused() -> void:
 	var engine := _start_engine()
 	add_child(engine)

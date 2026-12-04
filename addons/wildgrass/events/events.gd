@@ -86,7 +86,13 @@ var followers: Object
 var particles: Object
 ## How the player looks (feature 24).
 var player_look: Object
-## A common event to run first as soon as no list holds the player.
+## Said as an item of kind `event` is used (feature 32): `{item}` is its
+## name, `{player}` the player's.
+var item_used_text := "wg.bag.used"
+## Said instead when its condition does not hold.
+var not_now_text := "wg.bag.not_now"
+## A common event to run first as soon as no list holds the player and no
+## screen is open.
 var _common_wanted := 0
 ## Time not yet counted in the paths' ticks.
 var _path_time := 0.0
@@ -401,10 +407,39 @@ func run_step_script(walker: WgWalker, source: String) -> void:
 		made.call(&"run")
 
 
-## Runs common event `number` as soon as no list holds the player, before
-## any event starting.
+## Runs common event `number` as soon as no list holds the player and no
+## screen is open (back on the map), before any event starting.
 func start_common(number: int) -> void:
 	_common_wanted = number
+
+
+## True while a common event waits to start (`start_common()`): a screen
+## that sees it after its work closes, back to the map (feature 32).
+func is_common_wanted() -> bool:
+	return _common_wanted > 0
+
+
+## Uses an item of kind `event` (feature 32): if its `data.condition` holds
+## (a story condition; empty: always), says it is used and starts its
+## common event `data.common_event`, to run once the screens are closed;
+## else says it is not the time. False if not used: the condition failing,
+## no such common event (logged).
+func use_item(id: StringName) -> bool:
+	var found: WgItem = items.call(&"item", id) if items != null else null
+	if found == null:
+		return false
+	var number := int(found.data.get("common_event", 0))
+	if common_event(number) == null:
+		log.error(&"events", "%s: no common event %d to start" % [id, number])
+		return false
+	if not story.check(str(found.data.get("condition", ""))):
+		if dialogue != null:
+			await dialogue.call(&"say", not_now_text)
+		return false
+	if dialogue != null:
+		await dialogue.call(&"say", item_used_text, {"values": {"item": found.name}})
+	start_common(number)
+	return true
 
 
 ## Called by a mover as the route imposed on `walker` ends.
@@ -722,9 +757,13 @@ func _run_common_parallel(delta: float) -> void:
 		run.advance(delta)
 
 
-## The main list takes the first event starting on the map shown, by number;
-## else a common event that runs by itself while its switch is on.
+## The main list takes the common event wanted, once no screen is open
+## (nothing starts before it); else the first event starting on the map
+## shown, by number; else a common event that runs by itself while its
+## switch is on.
 func _start_next() -> void:
+	if _common_wanted > 0 and not walkers.screens.stack().is_empty():
+		return
 	if _common_wanted > 0:
 		var wanted := common_event(_common_wanted)
 		_common_wanted = 0

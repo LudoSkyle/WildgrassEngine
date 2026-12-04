@@ -144,10 +144,11 @@ func _while_open(opened: WgScreen) -> void:
 		await opened.closed
 
 
-## The engine's entries.
+## The engine's entries. The bag closes the menu after a use that starts a
+## common event (feature 32): back to the map.
 func open_bag() -> bool:
-	await show_screen(&"bag")
-	return false
+	var opened := await show_screen(&"bag")
+	return is_instance_valid(opened) and bool(opened.get(&"left_for_map"))
 
 
 func open_options() -> bool:
