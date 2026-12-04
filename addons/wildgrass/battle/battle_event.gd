@@ -10,8 +10,10 @@ var battler: WgBattler
 ## A message's key and its values (`pokemon`, `move`… as labels).
 var key := ""
 var values: Dictionary = {}
-## `hp`: the HP before and after. `stat`: the stat and the stages given.
-## `status`: the status given, or "" once cured.
+## `hp`: the HP before and after, and a move's hit (`effective`,
+## `very_effective`, `not_very_effective`; "" for any other damage).
+## `stat`: the stat and the stages given. `status`: the status given, or ""
+## once cured.
 var from := 0
 var to := 0
 var what: StringName = &""

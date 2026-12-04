@@ -29,8 +29,9 @@ var forced := -1
 var count := 0
 ## The last one.
 var last := {}
-## Awaited with a wild Pokémon once it came out: the engine's says so in the
-## message box. Battles replace it.
+## Awaited with a wild Pokémon once it came out: the engine sets its wild
+## battle (`Wildgrass.battles.start_wild`); `announce` only says it
+## appeared.
 var start: Callable
 ## The party, whose lead changes what comes out (feature 31), and the
 ## weather some of its abilities need: given by the engine.
@@ -433,8 +434,11 @@ func _tables_of(node: WgEncounters) -> Array[WgEncounterTable]:
 
 ## A wild Pokémon comes out: the hook `wild_encounter` may change it or return
 ## {} to cancel it; then it is counted, seen in the Pokédex, and `start` is
-## awaited. False if cancelled.
+## awaited. False if cancelled, or if the party has no Pokémon able to
+## fight, as the reference.
 func meet(pokemon: Dictionary) -> bool:
+	if party != null and lead() == null:
+		return false
 	var met: Variant = _hooks.filter(&"wild_encounter", pokemon)
 	if not met is Dictionary or (met as Dictionary).is_empty():
 		return false

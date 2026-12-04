@@ -44,10 +44,26 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.flinched": "100019:363",
 	"wg.battle.recoil": "100019:378",
 }
-## The keys about no Pokémon or the player's only, and Struggle's name.
+## The keys about no Pokémon or the player's only, Struggle's name, and
+## the screen's words.
 const OTHERS: Dictionary[String, String] = {
 	"wg.battle.go": "100018:12",
+	"wg.battle.go.in_charge": "100018:22",
+	"wg.battle.go.for_it": "100018:23",
+	"wg.battle.go.little_more": "100018:24",
+	"wg.battle.go.weak": "100018:25",
+	"wg.battle.come_back.switch": "100018:26",
 	"wg.battle.come_back": "100018:27",
+	"wg.battle.come_back.enough": "100018:28",
+	"wg.battle.come_back.ok": "100018:29",
+	"wg.battle.come_back.good_job": "100018:30",
+	"wg.battle.what_will": "100018:71",
+	"wg.battle.lost.no_more": "100018:56",
+	"wg.battle.lost.blacked_out": "100018:59",
+	"wg.battle.menu.fight": "100032:0",
+	"wg.battle.menu.bag": "100032:1",
+	"wg.battle.menu.pokemon": "100032:2",
+	"wg.battle.menu.run": "100032:3",
 	"wg.battle.failed": "100018:74",
 	"wg.battle.got_away": "100018:75",
 	"wg.battle.no_escape": "100018:76",
@@ -89,6 +105,10 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"PKNAME(0000)": "pokemon", "MOVE(0000)": "move"}
 		elif key.begins_with("wg.battle.melted"):
 			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"}
+		elif key == "wg.battle.what_will":
+			all[key] = {"010C(0000)": "pokemon"}
+		elif key.begins_with("wg.battle.lost."):
+			all[key] = {"TRNAME(0000)": "player"}
 		else:
 			all[key] = {"PKNICK(0000)": "pokemon"}
 	return all

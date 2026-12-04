@@ -593,8 +593,12 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			return money
 		301:
 			# The reference's wild troops (1, 30): a wild battle (feature 31).
+			# Its "can escape" (p[1]) the reference leaves out: a switch keeps the
+			# player from running away (the battle config's `no_escape_flag`).
 			if not p.is_empty() and int(p[0]) in WILD_TROOPS:
-				return WgEventWildBattle.new()
+				var wild_battle := WgEventWildBattle.new()
+				wild_battle.can_lose = p.size() > 2 and bool(p[2])
+				return wild_battle
 			var trainer_battle := WgEventRaw.new()
 			trainer_battle.code = code
 			trainer_battle.parameters = p

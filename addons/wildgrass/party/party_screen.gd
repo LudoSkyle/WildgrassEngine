@@ -14,7 +14,10 @@
 ## Pokémon: Use on one it helps closes with it as `chosen` and how many
 ## were used up as `used`) or `team` (a team of `count` Pokémon, 1 to 6, entered and
 ## withdrawn, none of the `excluded` species: validated with `count`, it
-## closes with it as `team`); `leave` (true): false, cancel does not close; `party`, `bag`, `dialogue`, `texts`, `items`, `moves`, `audio`,
+## closes with it as `team`) or `battle` (a Pokémon sent into the battle,
+## feature 33: Switch closes with it as `chosen`, refused for an egg, one
+## fainted or the one already `out`, its index); `leave` (true): false,
+## cancel does not close; `party`, `bag`, `dialogue`, `texts`, `items`, `moves`, `audio`,
 ## `screens`, the services (the engine's). Closed on a move used on the
 ## map, `used_move` is its common event and `chosen` the Pokémon's index.
 class_name WgPartyScreen
@@ -26,7 +29,6 @@ const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Items := preload("res://addons/wildgrass/bag/items.gd")
 const _Moves := preload("res://addons/wildgrass/pokemon/moves.gd")
-const _Audio := preload("res://addons/wildgrass/audio/audio.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
 
 ## Where the screen stands: looking, or moving a Pokémon or an item (picking
@@ -83,6 +85,12 @@ enum Step { NORMAL, MOVE_WHICH, MOVE_WHERE, ITEM_WHICH, ITEM_WHERE }
 @export var enter_choice := "wg.party.enter"
 @export var withdraw_choice := "wg.party.withdraw"
 @export var validate_choice := "wg.party.validate"
+## The `battle` mode: its choice, and why a Pokémon cannot be sent:
+## `{pokemon}` already in the battle, fainted; an egg.
+@export var switch_choice := "wg.party.switch"
+@export var in_battle_text := "wg.party.in_battle"
+@export var no_energy_text := "wg.party.no_energy"
+@export var egg_battle_text := "wg.party.egg_cannot_battle"
 ## A place's note in a team: not in it, its species excluded, its rank.
 @export var not_entered_text := "wg.party.not_entered"
 @export var banned_text := "wg.party.banned"
@@ -98,7 +106,8 @@ var dialogue: _Dialogue
 var texts: _Texts
 var items: _Items
 var moves: _Moves
-var audio: _Audio
+## The audio service (`Wildgrass.audio`): any object answering it.
+var audio: Object
 var screens: _ScreenRegistry
 var mode: StringName = &"menu"
 ## In the `give` mode, the item to hand over; in the `use` mode, to use.
@@ -119,6 +128,8 @@ var count := 0
 var excluded: Array[StringName] = []
 ## False: cancel does not close.
 var leave := true
+## In the `battle` mode: the index of the Pokémon in the battle, -1 if none.
+var out := -1
 
 var _places: Array[WgPartyPlace] = []
 ## The arguments it was opened with: the services it hands on.
@@ -144,6 +155,7 @@ func _on_open(args: Dictionary) -> void:
 	mode = StringName(args.get("mode", &"menu"))
 	item = StringName(str(args.get("item", "")))
 	leave = bool(args.get("leave", true))
+	out = int(args.get("out", -1))
 	if mode == &"team":
 		count = int(args.get("count", 0))
 		for species: Variant in args.get("excluded", []):
@@ -393,6 +405,9 @@ func _ask_what() -> void:
 	elif mode == &"use":
 		choices.push_front(use_choice)
 		acts.push_front(_use_on)
+	elif mode == &"battle":
+		choices.push_front(switch_choice)
+		acts.push_front(_send)
 	elif mode == &"team":
 		var banned := pokemon.species in excluded
 		if pokemon in team:
@@ -416,6 +431,21 @@ func _ask_what() -> void:
 func _select() -> void:
 	chosen = index
 	close()
+
+
+## Closes with the Pokémon under the cursor sent into the battle, unless
+## it is an egg, fainted or already there (said, as the reference).
+func _send() -> void:
+	var pokemon := party.at(index)
+	var values := {"values": {"pokemon": pokemon.display_name()}}
+	if pokemon.is_egg():
+		await dialogue.say(egg_battle_text)
+	elif not pokemon.is_alive():
+		await dialogue.say(no_energy_text, values)
+	elif index == out:
+		await dialogue.say(in_battle_text, values)
+	else:
+		_select()
 
 
 ## Enters the Pokémon in the team, unless it is full.

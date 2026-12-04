@@ -37,6 +37,8 @@ func before_test() -> void:
 	_node.tables.append(table)
 	_world.maps.current.add_child(_node)
 	_world.encounters.encountered.connect(func(pokemon: Dictionary) -> void: _met.append("%s %d" % [pokemon["species"], pokemon["level"]]))
+	# A Pokémon able to fight: none comes out without one.
+	_world.party.add(_world.pokemon.make(&"rattata", 5))
 
 
 func after_test() -> void:
@@ -212,6 +214,18 @@ func test_the_hook_may_change_or_cancel_and_start_may_be_replaced() -> void:
 	_step(Vector2i.RIGHT)
 	assert_array(started).is_equal(["battle 50"])
 	assert_int(_world.encounters.count).is_equal(1)
+
+
+func test_none_comes_out_while_the_party_has_none_able_to_fight() -> void:
+	var started: Array[String] = []
+	_world.encounters.start = func(pokemon: Dictionary) -> void: started.append(str(pokemon["species"]))
+	_world.party.at(0).hp = 0
+	_step(Vector2i.RIGHT)
+	assert_array(started).is_empty()
+	assert_int(_world.encounters.count).is_equal(0)
+	_world.party.at(0).hp = 1
+	_step(Vector2i.RIGHT)
+	assert_array(started).is_equal(["rattata"])
 
 
 func test_the_area_of_the_tile_chooses_its_tables() -> void:

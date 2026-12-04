@@ -45,6 +45,18 @@ extends WgConfig
 ## `rand(256) < speed × flee_speed / (foe's speed / 4) + flee_try × tries`.
 @export var flee_speed := 32
 @export var flee_try := 30
+## A story flag that keeps the player from running away, cleared once the
+## battle ends (the reference's switch 41); empty: none.
+@export var no_escape_flag := ""
+
+@export_group("Screen")
+## The battle screen's key (an action of the input map) held to play it
+## `fast_factor` times faster: the reference's HOME. Empty: none.
+@export var fast_action := ""
+@export var fast_factor := 4.0
+## A message in the battle's box goes on by itself after these seconds
+## (the reference's 120 frames).
+@export var message_seconds := 2.0
 
 @export_group("Struggle")
 ## A Pokémon struggling loses max HP / this.
@@ -72,4 +84,10 @@ func _validate() -> PackedStringArray:
 		problems.append("confusion_min to confusion_max must be 1 or more and in order, got %d to %d; using 2 to 5" % [confusion_min, confusion_max])
 		confusion_min = 2
 		confusion_max = 5
+	if fast_factor <= 0.0:
+		problems.append("fast_factor must be positive, got %s; using 4" % fast_factor)
+		fast_factor = 4.0
+	if message_seconds < 0.0:
+		problems.append("message_seconds cannot be negative, got %s; using 2" % message_seconds)
+		message_seconds = 2.0
 	return problems

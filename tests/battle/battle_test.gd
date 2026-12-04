@@ -117,13 +117,20 @@ func test_a_missed_move_is_avoided() -> void:
 
 
 func test_the_words_of_a_hit() -> void:
-	var battle := _battle([_world.make(&"aquamon", [&"water_gun", &"tackle"])], [_world.make(&"flamon", [&"swords_dance"])])
+	var battle := _battle([_world.make(&"aquamon", [&"water_gun", &"tackle", &"ember"])], [_world.make(&"flamon", [&"swords_dance"])])
 	battle.start()
 	battle.config.critical_rates.assign([100000])
-	assert_array(World.said(_turn(battle))).contains(["hp flamon", "wg.battle.critical", "wg.battle.super_effective.wild"])
-	var hp: WgBattleEvent = _turn(battle, WgBattleChoice.use(1)).filter(func(event: WgBattleEvent) -> bool: return event.kind == &"hp")[0]
+	var events := _turn(battle)
+	assert_array(World.said(events)).contains(["hp flamon", "wg.battle.critical", "wg.battle.super_effective.wild"])
+	var hits := [_hp(events)]
+	battle.config.critical_rates.assign([24, 8, 2, 1])
+	var hp := _hp(_turn(battle, WgBattleChoice.use(1)))
 	assert_int(hp.from - hp.to).is_greater(0)
 	assert_object(hp.battler).is_same(battle.sides[1][0])
+	hits.append(hp)
+	hits.append(_hp(_turn(battle, WgBattleChoice.use(2))))
+	# The screen sounds the hit by its kind.
+	assert_array(hits.map(func(event: WgBattleEvent) -> StringName: return event.what)).is_equal([&"very_effective", &"effective", &"not_very_effective"])
 
 
 func test_stat_moves_on_the_target_or_the_user_with_their_words() -> void:
@@ -189,3 +196,42 @@ func test_the_same_seed_plays_the_same_battle() -> void:
 		played.append(events.map(func(event: WgBattleEvent) -> String: return str(event)))
 	assert_array(played[0]).is_equal(played[1])
 	assert_bool(played[0].size() > 10).is_true()
+
+
+
+## The key sending the player's Pokémon out against a foe of `foe_hp` HP
+## out of 100.
+func _go_word(foe_hp: int) -> String:
+	var battle := _battle([_world.make(&"plainmon")], [_world.make(&"flamon", [&"swords_dance"])])
+	battle.sides[1][0].max_hp = 100
+	battle.sides[1][0].hp = foe_hp
+	var said := World.keys(battle.start())
+	return said[said.size() - 1].trim_prefix("wg.battle.")
+
+
+func test_go_s_words_by_the_foe_s_hp_share() -> void:
+	var words := [100, 70, 69, 40, 39, 25, 24, 10, 9, 1].map(_go_word)
+	assert_array(words).is_equal(["go", "go", "go.in_charge", "go.in_charge", "go.for_it", "go.for_it", "go.little_more", "go.little_more", "go.weak", "go.weak"])
+
+
+## The key calling the player's Pokémon back once the foe, of 100 HP, went
+## from `from_hp` to `to_hp` since it came out.
+func _come_back_word(from_hp: int, to_hp: int) -> String:
+	var battle := _battle([_world.make(&"plainmon"), _world.make(&"aquamon")], [_world.make(&"flamon", [&"swords_dance"])])
+	battle.sides[1][0].max_hp = 100
+	battle.sides[1][0].hp = from_hp
+	battle.start()
+	battle.sides[1][0].hp = to_hp
+	var said := World.keys(_turn(battle, WgBattleChoice.switch_to(1)))
+	return said[0].trim_prefix("wg.battle.")
+
+
+func test_come_back_s_words_by_the_foe_s_hp_taken_since_it_came_out() -> void:
+	var words := [[100, 100], [100, 99], [100, 76], [100, 75], [100, 51], [100, 50], [100, 31], [100, 30], [60, 35], [60, 60]].map(
+		func(hp: Array) -> String: return _come_back_word(hp[0], hp[1]))
+	assert_array(words).is_equal(["come_back.switch", "come_back", "come_back", "come_back.enough", "come_back.enough", "come_back.ok", "come_back.ok", "come_back.good_job", "come_back.enough", "come_back.switch"])
+
+
+## The first `hp` event of `events`.
+func _hp(events: Array[WgBattleEvent]) -> WgBattleEvent:
+	return events.filter(func(event: WgBattleEvent) -> bool: return event.kind == &"hp")[0]

@@ -244,6 +244,165 @@ As the reference's:
 - `lost` with `can_lose` false is what step 3 turns into the trip back to
   the centre.
 
+## Step 2 — the engine's battle screen
+
+A wild battle seen and played, in the engine's look: no picture of its own
+(the engine ships none), the game's Pokémon pictures, its message box and
+its sounds. Studio's look comes at step 9; until then the sample fights in
+the engine's.
+
+### Starting
+
+- `Wildgrass.battles.start_wild(found)` opens it; awaited, it gives the
+  result. The engine sets it as `Wildgrass.encounters.start`, so a step in
+  the grass, a rod, Rock Smash and an event's Battle Processing (feature
+  31) all start a battle instead of saying "appeared".
+- The battle music: the one an event set (`Wildgrass.audio.battle_music`,
+  feature 22's Change Battle Music), else the `audio` config's
+  `wild_battle` (Studio's `baseWildBattle`), played from its start. The
+  map's music and ambience come back after.
+- `can_lose` comes from the event (Battle Processing), else false. Its
+  "can escape" the reference leaves out: its switch 41 keeps the player
+  from running away, and the battle clears it. The engine keeps both: the
+  event's `can_flee` (Studio's left true, as the reference) and the
+  `battle` config's `no_escape_flag` (Studio's `switch_41`).
+- A battle that may be lost ends as the reference's: no words, the party
+  left as it is, the event goes on.
+- No wild Pokémon comes out while the party has none able to fight, as
+  the reference (`pokemon_alive == 0`); today's encounters do not check
+  it. The Pokédex's "seen" stays where it is, before `start`.
+
+### The transition (the engine's)
+
+- The reference's RBY wild transition without its picture sheet: three
+  white and three black flashes in 1.5 s (alpha `sin² × 180`, as the
+  reference), then a fade to black in 0.5 s, then a cut to the battle.
+- A game points `wildgrass/screens/battle_transition` to its own; step 9
+  brings Studio's sheets.
+
+### The screen (320×240)
+
+The Pokémon stand where the reference puts them. The bars and the box
+follow the main games' single screen (decision 5): the reference's own
+places put the player's bar and its menu under the message box, so it
+hides the bar while the player chooses. Step 9 brings the reference's
+places with Studio's pictures.
+
+| Part | Where | What |
+|---|---|---|
+| Background | (0, 0) | the map's `battle_background` texture if it has one, else a plain sky and ground drawn by the engine |
+| Foe | anchor (242, 138), bottom-centre | its `front` picture, `front_offset_y` lifted |
+| Player's Pokémon | anchor (78, 184) | its `back` picture |
+| Foe's bar | (8, 16), 134×32 | name, gender, level, status, HP gauge (92 px) |
+| Player's bar | (178, 140), 134×40 | the same, HP as `hp / max` |
+| The battle's box | (0, 188), 320×52 | two lines of the logic's messages |
+| Menu | in the box's right half, 2×2 | FIGHT, BAG, POKÉMON, RUN (Studio's `32:0`–`32:3`); "What will {pokemon} do?" in its left half |
+| Moves | the box, 2×2 | each its name; its type and PP `pp / max` on the right |
+
+- **The battle's box** is the screen's own, not the dialogue's: it shares
+  its space with the menu. Its words are the texts' (`texts.label`, the
+  values too: a move's name may be a key), written at the player's message
+  speed; a message closes on Confirm or after the `battle` config's
+  `message_seconds` (2 s, the reference's 120 frames).
+
+- **The HP gauge**, as the reference's: green at 50 % and more, yellow
+  from 1/6, red under 1/6; its width `ceil(92 × ratio)`, at least 1 px
+  while alive.
+- **Status tint** on the picture, the reference's 4-second loops: poison,
+  freeze, paralysis, burn.
+- The engine draws the bars and buttons with Godot's controls, as its
+  other screens; a game replaces the scene (`wildgrass/screens/battle`).
+
+### What plays
+
+The screen plays the logic's events one after the other:
+
+| Event | On the screen, as the reference |
+|---|---|
+| message | the message box; it waits for Confirm, or 2 s |
+| `send_out` | the ball: the player's thrown from the left in 0.5 s, the foe's opened in place; the Pokémon grows from 0 in 0.1 s; its cry |
+| `hp` | the gauge goes down 1 HP a frame, 12 to 60 frames; the hit sound by effectiveness (`move_effective`, `move_very_effective`, `move_not_very_effective`); the target blinks 3 × 0.2 s |
+| `faint` | the `faint` sound (the reference plays `Down`, not a sound of its design), its cry lower, it sinks 32 px and fades in 0.1 s; its bar goes |
+| `stat` | `stat_rise` or `stat_fall` sound (no picture sheet: the engine has none) |
+| `status` | the bar's status; the tint |
+| `recall` | `recall` sound, it shrinks to 0 in 0.1 s |
+
+- **The intro:** the foe slides in from the left in 0.8 s, black, then
+  shows; its cry; "A wild {name} appeared!"; the player's Pokémon is sent
+  out, "Go! {pokemon}!".
+- **The choice:** "What will {pokemon} do?" (`18:71`, commented out in
+  the reference) in the box, the menu beside it (decision 5).
+  - FIGHT: the moves; Cancel goes back; one without PP says so (logic)
+    and the moves stay shown. The menu's cursor stays where it was.
+  - BAG: step 4. Until then, the buzzer.
+  - POKÉMON: the party screen in a new `battle` mode: Switch or Summary;
+    refused for one fainted (`20:33`), already out (`20:32`), an egg
+    (`20:34`).
+  - RUN: the logic's flee.
+- **A fainted Pokémon of the player's:** the party screen opens in the
+  `battle` mode; Cancel is refused (the reference asks nothing).
+- **Holding the fast key** (the reference's HOME) plays the screen four
+  times faster: the `battle` config's `fast_action` (an input action) and
+  `fast_factor`.
+- **The end:** won: the `wild_victory` music (Studio's `baseWildDefeat`),
+  the last message, then back to the map in a 16-frame fade. Fled: back
+  at once. Lost: decision 4.
+
+### Words
+
+- `wg.battle.menu.fight`, `.bag`, `.pokemon`, `.run` (`32:0`–`32:3`);
+  `wg.battle.what_will` (`18:71`); `wg.battle.pp` ("PP {pp}/{max}").
+- The player's Pokémon sent out during a battle (the reference's
+  `18:22 + HP % 2`: `18:24` and `18:25` never shown): by the foe's HP.
+  Proposed (not checked against the main games): 70 % and more "Go!
+  {pokemon}!" (`18:12`); 40 % "You're in charge" (`18:22`); 25 % "Go for
+  it" (`18:23`); 10 % "Just a little more" (`18:24`); under 10 % "Your
+  opponent's weak!" (`18:25`).
+- Called back (the reference's `18:26 + HP % 5`): by the share of the
+  foe's HP it took since it came out. Proposed: none "switch out!"
+  (`18:26`), under 25 % "come back!" (`18:27`), 50 % "that's enough!"
+  (`18:28`), 70 % "OK!" (`18:29`), more "Good job!" (`18:30`).
+- So step 2 changes the logic too: `WgBattle` keeps, for each of the
+  player's Pokémon, the foe's HP share as it came out, and picks these
+  keys (`wg.battle.go.*`, `wg.battle.come_back.*`).
+- A move's `hp` event says its hit (`effective`, `very_effective`,
+  `not_very_effective`): the screen plays its sound without reading the
+  messages after it.
+- The sounds are the `audio` config's roles: `wild_battle`, `wild_victory`,
+  `send_out`, `ball_open`, `recall`, `faint`, `stat_rise`, `stat_fall`,
+  `move_effective`, `move_very_effective`, `move_not_very_effective`,
+  `escape`. Studio's sound design names most (`sendingBall`,
+  `openingBall`, `backBall`, `statRiseUp`…); the Studio layer maps them,
+  and `faint` to the project's `Down` effect, as the reference plays it.
+
+### Loading, as the reference's
+
+- The reference makes the battle's sprites as the scene starts; each
+  picture is read once and kept in its cache.
+- Here: the screen's `_prepare` reads nothing. Opening it reads the
+  background, the foe's front picture, the party's back pictures (six at
+  most) and the two cries; the music streams. A Pokémon's moves and types
+  are the data already read (`Wildgrass.data`).
+- The screen is built while the transition's black hides it.
+- Measured on the sample, a new process, the first battle: no frame of
+  the transition or the intro over 1/60 s (the `smooth` judge).
+
+### What changes elsewhere
+
+- The sample's `play` judge: its four wild scenarios (the grass by day and
+  night, the rods, a tool's battle) wait for "appeared"; they play a
+  battle instead.
+- The README's "the engine says it appeared until battles come".
+
+### Tests
+
+- The screen headless, its input simulated: a whole battle won, fled, a
+  switch, a fainted Pokémon replaced; each event's timing (the HP gauge's
+  frames, the blink); the gauge's colours and width.
+- The party screen's `battle` mode: its refusals, Cancel refused.
+- The `play` judge: the route's grass, a battle won and one fled; the
+  `smooth` judge on the first battle.
+
 ## Decisions for Ludovic
 
 1. **Which numbers by default?** The reference mixes older games' numbers.
@@ -266,6 +425,25 @@ As the reference's:
 3. **How deep before trainers:** this plan puts the common procedures (5)
    and the abilities and items (6) before trainers (7). Trainers could come
    right after step 4, with fewer working moves.
+
+4. **Losing before step 3.** Step 3 brings the trip back to the centre
+   (money lost, the return point, common event 3). Until then a lost
+   battle needs an end. Proposed: "{player} has no more Pokémon that can
+   fight!" and "{player} blacked out!", then the party is healed and the
+   player stays where they stood. Else the battle could refuse to start
+   with no able Pokémon, and a lost battle leave the party fainted.
+
+   Chosen (Ludovic, 04/12): healed where they stood, until step 3.
+5. **The engine's layout.** At the reference's places, the message box
+   (y 188–240) covers the player's bar (y 198) and its menu, so the
+   reference hides the bar while the player chooses (its HP only with the
+   Y key) and says nothing ("What will {pokemon} do?" is commented out).
+   Proposed for the engine's look: the main games' single screen, the
+   player's bar above the box at the right, the box split with the menu
+   during the choice, the line said. Step 9 brings the reference's places
+   with Studio's pictures either way. Else: the reference's places now.
+
+   Chosen (Ludovic, 04/12): the main games' single screen.
 
 ## Where the reference is wrong, and what we do
 

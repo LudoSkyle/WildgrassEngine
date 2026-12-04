@@ -47,6 +47,10 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 |---|---|---|
 | `wg.party.selected` | Do what with {pokemon}? | `100023:30` (`[VAR PKNICK(0000)]` read as `{pokemon}`) |
 | `wg.party.summary` | Summary | `100023:4` |
+| `wg.party.switch` | Switch | `100020:25` |
+| `wg.party.in_battle` | {pokemon} is already in battle! | `100020:32` |
+| `wg.party.no_energy` | {pokemon} has no energy left to battle! | `100020:33` |
+| `wg.party.egg_cannot_battle` | An Egg can't battle! | `100020:34` |
 | `wg.party.move` | Move | `100023:8` |
 | `wg.party.give` | Give | `100023:146` |
 | `wg.party.take` | Take | `100023:147` |
@@ -299,7 +303,23 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | Key | English | Studio line |
 |---|---|---|
 | `wg.battle.go` | Go! {pokemon}! | `100018:12` |
+| `wg.battle.go.in_charge` | You're in charge, {pokemon}! | `100018:22` |
+| `wg.battle.go.for_it` | Go for it, {pokemon}! | `100018:23` |
+| `wg.battle.go.little_more` | Just a little more! Hang in there, {pokemon}! | `100018:24` |
+| `wg.battle.go.weak` | Your opponent's weak! Get 'em, {pokemon}! | `100018:25` |
+| `wg.battle.come_back.switch` | {pokemon}, switch out! Come back! | `100018:26` |
 | `wg.battle.come_back` | {pokemon}, come back! | `100018:27` |
+| `wg.battle.come_back.enough` | {pokemon}, that's enough! Come back! | `100018:28` |
+| `wg.battle.come_back.ok` | OK, {pokemon}! Come back! | `100018:29` |
+| `wg.battle.come_back.good_job` | Good job, {pokemon}! Come back! | `100018:30` |
+| `wg.battle.what_will` | What will {pokemon} do? | `100018:71` |
+| `wg.battle.menu.fight` | FIGHT | `100032:0` |
+| `wg.battle.menu.bag` | BAG | `100032:1` |
+| `wg.battle.menu.pokemon` | POKÉMON | `100032:2` |
+| `wg.battle.menu.run` | RUN | `100032:3` |
+| `wg.battle.pp` | PP {pp}/{max} | — |
+| `wg.battle.lost.no_more` | {player} has no more Pokémon that can fight! | `100018:56` |
+| `wg.battle.lost.blacked_out` | {player} blacked out! | `100018:59` |
 | `wg.battle.failed` | But it failed! | `100018:74` |
 | `wg.battle.got_away` | You got away safely! | `100018:75` |
 | `wg.battle.no_escape` | You couldn't get away! | `100018:76` |

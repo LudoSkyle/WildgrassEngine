@@ -114,6 +114,10 @@ const LABELS: Dictionary[String, String] = {
 	"wg.menu.pokemon": "100014:0",
 	"wg.party.selected": "100023:30",
 	"wg.party.summary": "100023:4",
+	"wg.party.switch": "100020:25",
+	"wg.party.in_battle": "100020:32",
+	"wg.party.no_energy": "100020:33",
+	"wg.party.egg_cannot_battle": "100020:34",
 	"wg.party.move": "100023:8",
 	"wg.party.give": "100023:146",
 	"wg.party.take": "100023:147",
@@ -246,6 +250,8 @@ const LABELS: Dictionary[String, String] = {
 ## leaves it out.
 const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.party.selected": {"PKNICK(0000)": "pokemon"},
+	"wg.party.in_battle": {"PKNICK(0001)": "pokemon"},
+	"wg.party.no_energy": {"PKNICK(0001)": "pokemon"},
 	"wg.party.given": {"ITEM2(0000)": "item"},
 	"wg.use.hp": {"PKNICK(0000)": "pokemon", "NUM3(0001)": "count"},
 	"wg.use.cured_poison": {"PKNICK(0000)": "pokemon"},
@@ -363,6 +369,8 @@ func install(engine_texts: _Texts, items: _Items, quests: _Quests, species: _Spe
 	_config.add_source(&"audio", _audio)
 	_config.add_source(&"berries", _berries)
 	_config.add_source(&"daytime", _daytime)
+	# The reference's switch that keeps the player from running away.
+	_config.add_source(&"battle", func() -> Dictionary: return {"no_escape_flag": "switch_41"})
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
 	_keys_done = _StudioKeys.add_to_input_map()
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)

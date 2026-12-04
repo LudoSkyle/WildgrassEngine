@@ -159,7 +159,8 @@ func test_the_sound_design_s_files_copied_into_the_game_unless_it_has_its_own() 
 	assert_array([FileAccess.get_file_as_string(game + "effects/choose.wav"), FileAccess.get_file_as_string(game + "effects/select.wav"),
 		FileAccess.get_file_as_string(game + "jingles/key.ogg")]).is_equal(["choose", "select", "key"])
 	assert_bool(FileAccess.file_exists(game + "effects/tune.mid")).is_false()
-	assert_array(_importer.problems).is_equal(["sound audio/se/gone.ogg: no file, left out", "sound audio/se/tune.mid: Godot does not play it, left out"])
+	assert_array(_importer.problems).is_equal(["sound audio/se/gone.ogg: no file, left out", "sound audio/se/tune.mid: Godot does not play it, left out",
+		"sound audio/se/Down: no file, left out"])
 	_world.sandbox.write_json("config/audio.json", {"fade_seconds": 2})
 	assert_str(_importer.write_audio_config()).is_empty()
 
