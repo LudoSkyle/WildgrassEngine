@@ -351,6 +351,7 @@ func install(engine_texts: _Texts, items: _Items, quests: _Quests, species: _Spe
 	_config.add_source(&"pokedex", _pokedex)
 	_config.add_source(&"audio", _audio)
 	_config.add_source(&"berries", _berries)
+	_config.add_source(&"daytime", _daytime)
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
 	_keys_done = _StudioKeys.add_to_input_map()
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)
@@ -488,6 +489,11 @@ func _pokemon() -> Dictionary:
 ## and frames where the project keeps them.
 func _look() -> Dictionary:
 	return _StudioLookSource.read(_paths.resolve(&"data", ""), _paths.resolve(&"studio", "Fonts/"), _paths.resolve(&"graphics", "windowskins/"), _paths.resolve(&"graphics", "interface/"))
+
+
+## The reference's switches of the moments of the day (feature 31).
+func _daytime() -> Dictionary:
+	return _StudioData.DAYTIME_CONFIG.duplicate(true)
 
 
 ## The party screen and evolutions as the reference's

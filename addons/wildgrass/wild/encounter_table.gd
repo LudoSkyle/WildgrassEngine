@@ -11,10 +11,12 @@ extends Resource
 @export var tool: StringName = &""
 ## A story condition; empty: always.
 @export var condition := ""
-## Its own chance per step, in percent; 0: the map's.
-@export var rate := 0.0
-## Two at once, for battles.
-@export var double := false
+## Its own steps between two wild Pokémon, on average (feature 31); 0: the
+## map's. The first table of a terrain gives its countdown's.
+@export var steps := 0
+## How many come out at once, for battles: 1, 2 (a double), 3 (a triple),
+## 5 (a horde).
+@export var count := 1
 ## `[{species, form, min_level, max_level, weight, shiny_rate}]`; `shiny_rate`
 ## 0: the config's, -1: never.
 @export var pokemon: Array[Dictionary] = []

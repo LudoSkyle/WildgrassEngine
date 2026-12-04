@@ -277,6 +277,7 @@ func _init() -> void:
 	party.screens = screens
 	party.story = story
 	party.evolutions.daytime = daytime
+	daytime.story = story
 	party.evolutions.weather = weather
 	party.evolutions.maps = maps
 	party.evolutions.story = story

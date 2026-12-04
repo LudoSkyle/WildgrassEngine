@@ -16,6 +16,7 @@ const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
+const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 ## The party screen as the reference's (feature 25): the Pokémon chosen into
 ## variable 43, an item to hold chosen among the items, balls, medicine and
@@ -31,6 +32,7 @@ const TEXT_FIELDS: Dictionary[StringName, Array] = {
 	&"species": [&"name", &"genus", &"description"],
 	&"item": [&"name", &"plural", &"description"],
 	&"zone": [&"name"],
+	&"encounters": [],
 }
 ## Where the cries go, in the game's `audio` folder.
 const CRIES := "cries/"
@@ -68,6 +70,7 @@ var _reader: _StudioSpecies
 var _items: _StudioItems
 var _words: _StudioMessages
 var _zones: _StudioZones
+var _groups: _StudioEncounters
 var _label := RegEx.create_from_string("^\\{text:([0-9]+):([0-9]+)\\}( \\{text:[0-9]+:[0-9]+\\})*$")
 var _part := RegEx.create_from_string("\\{text:([0-9]+):([0-9]+)\\}")
 
@@ -83,6 +86,7 @@ func _init(data: String) -> void:
 	_items = _StudioItems.new(_paths, logger)
 	_words = _StudioMessages.new(data)
 	_zones = _StudioZones.new(_paths, logger)
+	_groups = _StudioEncounters.new(_paths, logger)
 
 
 ## Writes every species, its pictures and cries copied; returns how many.
@@ -116,6 +120,12 @@ func write_natures() -> int:
 ## Writes every item, its icon copied; returns how many.
 func write_items() -> int:
 	return _write(&"items", &"item", _items.ids(), _item_with_icon)
+
+
+## Writes every wild group as an encounter table (feature 31); returns how
+## many.
+func write_encounters() -> int:
+	return _write(&"encounters", &"encounters", _groups.ids(), _groups.read)
 
 
 ## Writes every zone (feature 30), its name keyed; returns how many.
@@ -217,6 +227,23 @@ func write_party_config() -> String:
 		return ""
 	file.store_string(JSON.stringify(party_config(_studio_config("settings_config")), "\t") + "\n")
 	return path
+
+
+## The reference's switches of the moments of the day (feature 31): 10 the
+## day and night on, 11 day, 12 night, 13 morning, 14 evening.
+const DAYTIME_CONFIG := {"moment_flags": {
+	"day": ["switch_10", "switch_11"], "night": ["switch_10", "switch_12"],
+	"dawn": ["switch_10", "switch_13"], "dusk": ["switch_10", "switch_14"],
+}}
+
+
+## Writes the `daytime` config with the reference's switches of the
+## moments, unless the game has one. Returns its path, or "".
+func write_daytime_config() -> String:
+	var path := _paths.resolve(&"config", "daytime.json")
+	if FileAccess.file_exists(path):
+		return ""
+	return _write_config(path, DAYTIME_CONFIG.duplicate(true))
 
 
 ## The `party` config as the reference's party screen and evolutions, by

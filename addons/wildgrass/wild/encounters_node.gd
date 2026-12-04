@@ -3,16 +3,11 @@
 class_name WgEncounters
 extends Node
 
-## The chance per step walked, in percent.
-@export var rate := 0.0
-## The chance per step run; -1: as walked.
-@export var run_rate := -1.0
+## The steps between two wild Pokémon, on average, for the tables that give
+## none (feature 31): each terrain's countdown is drawn as `rand(steps) +
+## rand(steps) + 1`, the reference's. 0: none come out by a step.
+@export var steps := 0
 ## The map's own tables.
 @export var tables: Array[WgEncounterTable] = []
 ## Tables found by id (`Wildgrass.encounters.find()`).
 @export var table_ids: Array[StringName] = []
-
-
-## The chance of a step, in percent.
-func chance(running: bool) -> float:
-	return run_rate if running and run_rate >= 0.0 else rate

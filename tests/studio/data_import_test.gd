@@ -77,6 +77,23 @@ func test_zones_become_the_game_s_their_names_keyed() -> void:
 	assert_str(FileAccess.get_file_as_string(_world.sandbox.root + "locale/data.csv")).contains("zone.zone_2.name,Seaside Route,Route Bordemer")
 
 
+func test_wild_groups_become_the_game_s_encounter_tables() -> void:
+	_world.sandbox.write_json("Data/Studio/groups/group_2.json", {"klass": "Group", "id": 2, "dbSymbol": "group_2", "systemTag": "TallGrass", "terrainTag": 0, "tool": null,
+		"customConditions": [], "stepsAverage": 0, "vsType": "double",
+		"encounters": [{"specie": "scyther", "form": 0, "shinySetup": {"kind": "automatic", "rate": -1}, "levelSetup": {"kind": "minmax", "level": {"minimumLevel": 24, "maximumLevel": 27}}, "randomEncounterChance": 1}]})
+	assert_int(_importer.write_encounters()).is_equal(1)
+	var table := load(_world.sandbox.root + "encounters/group_2.tres") as WgEncounterTable
+	assert_array([table.id, table.terrain, table.count, table.pokemon]).is_equal([&"group_2", &"tall_grass", 2,
+		[{"species": &"scyther", "form": 0, "min_level": 24, "max_level": 27, "weight": 1.0, "shiny_rate": 0}]])
+
+
+func test_the_moments_switches_as_the_reference_s_unless_the_game_has_its_own() -> void:
+	assert_str(_importer.write_daytime_config()).is_equal(_world.sandbox.root + "config/daytime.json")
+	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/daytime.json"))
+	assert_array(written["moment_flags"]["dusk"]).is_equal(["switch_10", "switch_14"])
+	assert_str(_importer.write_daytime_config()).is_empty()
+
+
 func test_the_party_screen_s_config_unless_the_game_has_its_own() -> void:
 	# Its evolutions as Studio's settings say (feature 29).
 	_world.sandbox.write_json("Data/configs/settings_config.json", {"isAlwaysUseForm0ForEvolution": true})

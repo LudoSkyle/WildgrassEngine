@@ -198,6 +198,8 @@ func test_system_tags_are_data_a_bridge_s_over_the_ground_s_and_terrain_tags_too
 	assert_array([tiles.data(Vector2i(2, 3), &"system_tag"), tiles.data(Vector2i(2, 3), &"covers")]).is_equal(["empty", true])
 	assert_str(tiles.data(Vector2i(0, 2), &"system_tag")).is_equal("bridge_up_down")
 	assert_int(tiles.data(Vector2i(2, 2), &"terrain_tag")).is_equal(3)
+	# The terrain tag is a wild group's area too (feature 31).
+	assert_int(tiles.data(Vector2i(2, 2), &"encounter_area")).is_equal(3)
 	assert_bool(tiles.data(Vector2i(3, 3), &"system_tag") in [null, ""]).is_true()
 
 
@@ -687,3 +689,17 @@ func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 	])
 	assert_bool(_importer.problems.has("no picture graphics/pictures/lost.png")).is_true()
 	assert_array(_importer.write_media(["map001"])).is_empty()
+
+
+func test_a_map_s_wild_groups_are_its_zone_s_but_those_of_another_map() -> void:
+	_world.sandbox.write_json("Data/Studio/zones/zone_0.json", {"klass": "Zone", "id": 0, "dbSymbol": "snowfield", "maps": [1, 2], "wildGroups": ["group_9", "group_4", "group_2"]})
+	for group: Array in [["group_9", []], ["group_4", [{"type": "mapId", "value": 2, "relationWithPreviousCondition": "AND"}]],
+			["group_2", [{"type": "enabledSwitch", "value": 11, "relationWithPreviousCondition": "AND"}, {"type": "mapId", "value": 1, "relationWithPreviousCondition": "AND"}]]]:
+		_world.sandbox.write_json("Data/Studio/groups/%s.json" % group[0], {"klass": "Group", "dbSymbol": group[0], "systemTag": "Grass", "customConditions": group[1], "encounters": []})
+	_world.sandbox.write_json("Data/Studio/maps/map001.json", {"klass": "Map", "id": 1, "dbSymbol": "map001", "tiledFilename": "001 Test", "stepsAverage": 25})
+	var map := _import()
+	var wild := map.get_node("Encounters") as WgEncounters
+	assert_array([wild.steps, wild.table_ids]).is_equal([25, [&"group_9", &"group_2"]])
+	var other := _importer.encounters_of(2, 30)
+	assert_array([other.table_ids, _importer.encounters_of(7, 30)]).is_equal([[&"group_9", &"group_4"], null])
+	other.free()

@@ -20,6 +20,10 @@ extends WgConfig
 ## The day as marks `[hour, moment]`, in order; between two the tint glides,
 ## two of the same moment make a plateau.
 @export var keys: Array = [[0.0, "night"], [5.5, "night"], [6.5, "dawn"], [7.5, "day"], [17.5, "day"], [19.0, "dusk"], [20.5, "night"], [24.0, "night"]]
+## moment -> the story flags on during it (feature 31: a Studio project's
+## switches 10 to 14, its groups and events reading them); the flags of the
+## other moments are cleared. None by default.
+@export var moment_flags: Dictionary = {}
 
 
 ## The colour of a written tint.

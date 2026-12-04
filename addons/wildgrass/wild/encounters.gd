@@ -44,6 +44,9 @@ var _pokedex: _Pokedex
 var _dialogue: _Dialogue
 var _rng := RandomNumberGenerator.new()
 var _warned: Dictionary[String, bool] = {}
+## Each terrain's countdown on the current map (feature 31): `"terrain
+## area"` -> steps left; drawn again on arriving and after an encounter.
+var _countdowns: Dictionary[String, int] = {}
 
 
 func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, maps: _Maps, story: _Story, species: _SpeciesData, tiles: _Tiles, hooks: _Hooks, pokedex: _Pokedex, dialogue: _Dialogue) -> void:
@@ -58,6 +61,7 @@ func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, maps: 
 	_story = story
 	_species = species
 	_catalog = _Catalog.new(paths, logger, &"encounters", WgEncounterTable, &"encounters", "encounter table")
+	maps.map_changed.connect(_on_map_changed)
 	_rng.randomize()
 
 
@@ -104,12 +108,7 @@ func tables_for(terrain: StringName, tool := &"", area := 0) -> Array[WgEncounte
 	var node := map_node()
 	if node == null:
 		return found
-	var all: Array[WgEncounterTable] = node.tables.duplicate()
-	for id in node.table_ids:
-		var table := find(id)
-		if table != null:
-			all.append(table)
-	for table in all:
+	for table in _tables_of(node):
 		if table != null and table.fits(terrain, tool, area) and _story.check(table.condition):
 			found.append(table)
 	return found
@@ -148,27 +147,88 @@ func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 	}
 
 
-## What a step of `walker` brings out: a wild Pokémon, or {}. Its cell's
-## terrain must have a table; the chance is the tables' own, else the map's
-## for a step walked or run.
-func roll(walker: WgWalker) -> Dictionary:
-	if forced == 0:
+## What a step of `walker` brings out: a wild Pokémon, or {} (feature 31,
+## the reference's countdown). Each terrain of the map's step tables has
+## its countdown; every step `counted` (not a jump, nor a slide) counts all
+## of them down, wherever the walker is. On the step one reaches zero, a
+## Pokémon of that terrain comes out if the walker stands on it; otherwise
+## that chance is lost. A countdown at zero is drawn again.
+func roll(walker: WgWalker, counted := true) -> Dictionary:
+	if forced == 0 or not counted:
 		return {}
 	var terrain: Variant = _tiles.data(walker.cell, &"encounter")
-	if terrain == null or str(terrain).is_empty():
-		return {}
 	var area := int(_tiles.data(walker.cell, &"encounter_area")) if _tiles.data(walker.cell, &"encounter_area") != null else 0
-	var tables := tables_for(StringName(str(terrain)), &"", area)
-	if tables.is_empty():
-		return {}
-	var rate := 0.0
-	for table in tables:
-		rate = maxf(rate, table.rate)
-	if rate <= 0.0:
-		rate = map_node().chance(walker.is_running)
-	if forced != 1 and _rng.randf() * 100.0 >= rate:
+	var here := "%s %d" % [terrain, area] if terrain != null and not str(terrain).is_empty() else ""
+	var hit := false
+	_draw_missing()
+	for key: String in _countdowns.keys():
+		_countdowns[key] -= 1
+		if _countdowns[key] <= 0:
+			hit = hit or key == here
+			_countdowns[key] = _countdown_of(key)
+	if here.is_empty() or not (hit or forced == 1):
 		return {}
 	return draw(StringName(str(terrain)), &"", area)
+
+
+## Steps left on the countdown of `terrain` and `area` on the current map;
+## -1 if it has none.
+func countdown(terrain: StringName, area := 0) -> int:
+	_draw_missing()
+	return _countdowns.get("%s %d" % [terrain, area], -1)
+
+
+## A new map: its countdowns drawn as it is walked. A method, not a lambda:
+## the maps would keep this alive.
+func _on_map_changed(_map: WgMap) -> void:
+	_countdowns.clear()
+
+
+## Draws every countdown again: after an encounter, as the reference.
+func redraw() -> void:
+	_countdowns.clear()
+	_draw_missing()
+
+
+## A countdown for each terrain of the map's step tables that has none.
+func _draw_missing() -> void:
+	for key: String in _terrains():
+		if not _countdowns.has(key):
+			_countdowns[key] = _countdown_of(key)
+
+
+## Each terrain and area of the map's step tables (no tool), in order, and
+## its steps on average: the first table's own, else the map's.
+func _terrains() -> Dictionary[String, int]:
+	var found: Dictionary[String, int] = {}
+	var node := map_node()
+	if node == null:
+		return found
+	for table in _tables_of(node):
+		if table == null or not table.tool.is_empty():
+			continue
+		var key := "%s %d" % [table.terrain, table.area]
+		if not found.has(key):
+			found[key] = table.steps if table.steps > 0 else node.steps
+	return found
+
+
+## The reference's countdown: `rand(steps) + rand(steps) + 1`, 1 to
+## `2 × steps - 1`, most often near `steps`; none (a huge one) for 0.
+func _countdown_of(key: String) -> int:
+	var average: int = _terrains().get(key, 0)
+	if average <= 0:
+		return 1 << 30
+	return _rng.randi_range(0, average - 1) + _rng.randi_range(0, average - 1) + 1
+
+
+func _tables_of(node: WgEncounters) -> Array[WgEncounterTable]:
+	var all: Array[WgEncounterTable] = node.tables.duplicate()
+	for id in node.table_ids:
+		var table := find(id)
+		if table != null:
+			all.append(table)
+	return all
 
 
 ## A wild Pokémon comes out: the hook `wild_encounter` may change it or return
@@ -180,6 +240,7 @@ func meet(pokemon: Dictionary) -> bool:
 		return false
 	count += 1
 	last = met
+	redraw()
 	encountered.emit(met)
 	_pokedex.see(met["species"], int(met.get("form", 0)))
 	await start.call(met)

@@ -250,11 +250,12 @@ func trigger_at(walker: WgWalker) -> void:
 
 ## A step of `walker`, the traveller, may bring out a wild Pokémon: it is
 ## held until it is over. Not while it interacts, a script walks it, a screen
-## is open or the map changes.
-func encounter_at(walker: WgWalker) -> void:
+## is open or the map changes. A step not `counted` (a jump, a slide) counts
+## no countdown down (feature 31).
+func encounter_at(walker: WgWalker, counted := true) -> void:
 	if encounters == null or walker != maps.traveller or is_scripted(walker) or is_busy(walker) or maps.is_changing or not screens.stack().is_empty():
 		return
-	var pokemon: Dictionary = encounters.roll(walker)
+	var pokemon: Dictionary = encounters.roll(walker, counted)
 	if pokemon.is_empty():
 		return
 	walker.is_sliding = false

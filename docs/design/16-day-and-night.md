@@ -77,14 +77,16 @@ are scenes of the game with one inside.
 | `start_hour` | 12 |
 | `minutes_per_second` | 1 |
 | `moments`, `keys` | above |
+| `moment_flags` | none: moment -> the story flags on during it, the other moments' cleared (feature 31) |
 
 ## A Studio project
 
 Studio keeps its day and night in its RPG Maker switches and variables and
 its tone sets in code, not in its data: a Studio project gets the engine's
 moments (or its own `daytime` config), the real hour as Studio uses by
-default. Its switches of the moments, read by its events: with the event
-importer.
+default. Its switches of the moments, read by its events and its wild
+groups: `moment_flags` (feature 31), switch 10 on and 11 day, 12 night, 13
+dawn, 14 dusk, from the Studio layer and written by the import.
 
 ## Pokémon Mirage, step by step
 

@@ -130,3 +130,22 @@ func test_a_wrong_config_is_corrected() -> void:
 	var empty := WgDaytimeConfig.new()
 	assert_array(Array(empty.load_data({"keys": []}, "daytime.json"))).is_equal(["daytime.json: keys needs a mark; using day all day"])
 	assert_that(empty.keys).is_equal([[0.0, "day"]])
+
+
+func test_each_moment_sets_its_story_flags_and_clears_the_others() -> void:
+	_settings({"moment_flags": {"day": ["switch_10", "switch_11"], "night": ["switch_10", "switch_12"]}})
+	var story := _world.story
+	_world.daytime.forced_hour = 12.0
+	_world.daytime.advance(0.0)
+	assert_array([story.has(&"switch_10"), story.has(&"switch_11"), story.has(&"switch_12")]).is_equal([true, true, false])
+	_world.daytime.forced_hour = 23.0
+	_world.daytime.advance(0.0)
+	assert_array([story.has(&"switch_10"), story.has(&"switch_11"), story.has(&"switch_12")]).is_equal([true, false, true])
+	# A story restored (a new game, a load) gets them again.
+	story.reset()
+	_world.daytime.advance(0.0)
+	assert_array([story.has(&"switch_10"), story.has(&"switch_12")]).is_equal([true, true])
+	# A moment with none: the others cleared.
+	_world.daytime.forced_hour = 7.0
+	_world.daytime.advance(0.0)
+	assert_array([story.has(&"switch_10"), story.has(&"switch_11"), story.has(&"switch_12")]).is_equal([false, false, false])

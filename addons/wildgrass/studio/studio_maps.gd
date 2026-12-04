@@ -119,6 +119,7 @@ const ANIMATED := "#animated"
 const DATA: Dictionary[String, int] = {
 	"covers": TYPE_BOOL, "ice": TYPE_BOOL, "jump": TYPE_VECTOR2I, "encounter": TYPE_STRING, "system_tag": TYPE_STRING,
 	"terrain_tag": TYPE_INT, "bush": TYPE_BOOL, "counter": TYPE_BOOL, "floor": TYPE_INT, "ramp": TYPE_BOOL,
+	"encounter_area": TYPE_INT,
 }
 
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
@@ -157,6 +158,8 @@ var _tile_set: TileSet
 var _sources: Dictionary[String, int] = {}
 ## Zone id of each map id.
 var _zones: Dictionary[int, StringName] = {}
+## Each map's zone's wild groups, in order.
+var _zone_groups: Dictionary[int, Array] = {}
 ## Each `.tsx` read, by its path.
 var _tilesets: Dictionary[String, Dictionary] = {}
 var _idle_frames := 0
@@ -523,6 +526,9 @@ func import_map(symbol: String) -> bool:
 	for event in _events_reader().events_of(int(record.get("id", 0))):
 		entities.add_child(_events_reader().build_event(event, CELL))
 	root.add_child(entities)
+	var wild := encounters_of(int(record.get("id", 0)), int(record.get("stepsAverage", 0)))
+	if wild != null:
+		root.add_child(wild)
 	for name: String in SPECIAL_NODES:
 		if not special.has(name):
 			continue
@@ -859,6 +865,8 @@ func _add_source(tile_set: TileSet, name: String, tsx: Dictionary) -> int:
 			for index in _tiles_in(source):
 				var data := _tile(source, index)
 				data.set_custom_data("terrain_tag", index)
+				# A wild group's terrain tag is its table's area (feature 31).
+				data.set_custom_data("encounter_area", index)
 	return id
 
 
@@ -1376,7 +1384,38 @@ func _zone_of(map_id: int) -> StringName:
 			if zone is Dictionary:
 				for listed: Variant in zone.get("maps", []):
 					_zones[int(listed)] = StringName(str(zone.get("dbSymbol", "")))
+					_zone_groups[int(listed)] = (zone.get("wildGroups", []) as Array).map(func(group: Variant) -> StringName: return StringName(str(group))) if zone.get("wildGroups") is Array else []
 	return _zones.get(map_id, &"")
+
+
+## The wild encounters of map `map_id` (feature 31): its zone's groups, in
+## order, but those whose `mapId` conditions name another map, by their
+## ids; its `steps` the map's `stepsAverage`. Null if none.
+func encounters_of(map_id: int, steps: int) -> WgEncounters:
+	_zone_of(map_id)
+	var ids: Array[StringName] = []
+	for group: StringName in _zone_groups.get(map_id, []):
+		if _group_on_map(group, map_id):
+			ids.append(group)
+	if ids.is_empty():
+		return null
+	var made := WgEncounters.new()
+	made.name = "Encounters"
+	made.steps = steps
+	made.table_ids = ids
+	return made
+
+
+## True if group `group`'s `mapId` conditions, if any, name `map_id`.
+func _group_on_map(group: StringName, map_id: int) -> bool:
+	var path := data_folder.path_join("Studio/groups/%s.json" % group)
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	if not data is Dictionary:
+		return false
+	for condition: Variant in data.get("customConditions", []) if data.get("customConditions") is Array else []:
+		if condition is Dictionary and str(condition.get("type", "")) == "mapId" and int(condition.get("value", 0)) != map_id:
+			return false
+	return true
 
 
 func _tiles_folder() -> String:

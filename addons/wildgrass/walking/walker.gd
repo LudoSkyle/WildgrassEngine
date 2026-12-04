@@ -394,6 +394,8 @@ func _move(delta: float) -> float:
 
 
 func _finish_step() -> void:
+	# A jump or a slide brings out no wild Pokémon, nor counts (feature 31).
+	var counted := not is_jumping and not is_sliding
 	_cell = _to_cell
 	level = _to_level
 	_place_z()
@@ -417,7 +419,7 @@ func _finish_step() -> void:
 			is_sliding = false
 		else:
 			walkers.trigger_at(self)
-			walkers.encounter_at(self)
+			walkers.encounter_at(self, counted)
 
 
 ## Puts the walker on `at` of the current map's grid, at once, on `on_level`,

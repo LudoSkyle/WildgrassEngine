@@ -11,23 +11,34 @@ in the Pokédex (feature 13).
 
 ```gdscript
 # A map scene: a WgEncounters node, anywhere in it.
-#   rate 3, run_rate 5, tables [route_1_grass]
-Wildgrass.encounters.forced = 1     # always (tests, debug); 0 never; -1 chance
+#   steps 30, tables [route_1_grass]
+Wildgrass.encounters.forced = 1     # always (tests, debug); 0 never; -1 the countdown
 ```
 
 - **The terrain** is tile data (feature 2): `encounter` names it on the tiles
   where Pokémon live (`grass`, `tall_grass`, `cave`, `water`…, open to any
   name), and `encounter_area` (0 by default) tells apart two parts of a map
   of the same terrain. A tile without `encounter` brings no one.
-- **A map's encounters** are a `WgEncounters` node in its scene: `rate`, the
-  chance per step walked, in percent; `run_rate`, per step run (-1: as
-  walked); `tables`, its encounter tables, as resources or by id.
-- **When**: the traveller settles on a cell after its own step, the cell's
-  terrain has a table, nothing else came first (a contact door, a trigger),
-  no screen is open and the map is not changing. Never mid-step, on arriving
-  on a map, turning on the spot, or for another walker.
-- `forced`: -1, the chance; 1, every step that can; 0, never. `seed(n)`
-  makes the chance repeatable.
+- **A map's encounters** are a `WgEncounters` node in its scene: `steps`,
+  the steps between two wild Pokémon on average; `tables`, its encounter
+  tables, as resources or by id.
+- **How often: the reference's countdown** (feature 31). Each terrain and
+  area of the map's step tables (no tool) has a countdown, drawn as
+  `rand(steps) + rand(steps) + 1` (1 to `2·steps − 1`, most often near
+  `steps`); `steps` is the first such table's own, else the map's, 0: none.
+  - Every step the player takes counts every countdown down, wherever it
+    walks; on the step one reaches zero, a Pokémon of its terrain comes out
+    if the player stands on it, else that chance is lost.
+  - A countdown at zero is drawn again; all are drawn again on arriving on
+    a map and after an encounter (`redraw()`). `countdown(terrain, area)`
+    gives the steps left.
+  - A jump or a slide counts no step.
+- **When**: the traveller settles on a cell after its own step, nothing
+  else came first (a contact door, a trigger), no screen is open and the
+  map is not changing. Never mid-step, on arriving on a map, turning on the
+  spot, or for another walker.
+- `forced`: -1, the countdown; 1, every step on a terrain that can; 0,
+  never. `seed(n)` makes the draws repeatable.
 
 ## Encounter tables
 
@@ -39,8 +50,8 @@ Wildgrass.encounters.forced = 1     # always (tests, debug); 0 never; -1 chance
 | `terrain`, `area` | the tiles it is drawn on: `encounter` and `encounter_area` |
 | `tool` | empty: a step; else what brings it out (`old_rod`, `rock_smash`…), for the features that use one |
 | `condition` | a story condition (feature 7); empty: always |
-| `rate` | its own chance per step, in percent; 0: the map's |
-| `double` | two at once, for battles |
+| `steps` | its own steps on average; 0: the map's; the first table of a terrain gives its countdown's |
+| `count` | how many come out at once, for battles: 1, 2, 3, 5 (a horde) |
 | `pokemon` | `[{species, form, min_level, max_level, weight, shiny_rate}]` |
 
 - A step draws among the entries of every table of the map that fits the
@@ -77,16 +88,18 @@ A Dictionary: `{species, form, level, shiny, table}`.
 ## A Studio project
 
 Studio's groups (`Data/Studio/groups/<dbSymbol>.json`) become tables, found
-by id; a Studio project's maps name them in their `WgEncounters` node until
-the map importer reads which zones hold which groups:
+by id, and the import writes them (`res://encounters/`, feature 31); the map
+importer gives each map a `WgEncounters` node: its zone's `wildGroups` but
+those whose `mapId` conditions name another map, its `steps` the map's
+`stepsAverage`; a tile's terrain tag is its `encounter_area`:
 
 | Studio | Engine |
 |---|---|
 | `dbSymbol` | `id` |
 | `systemTag` (`Grass`, `TallGrass`, `Cave`, `Pond`, `Ocean`, `Sand`…), `terrainTag` | `terrain` in snake case (`tall_grass`), `area` |
 | `tool` (`OldRod`, `GoodRod`, `SuperRod`, `RockSmash`; none) | `tool` (`old_rod`…; empty) |
-| `stepsAverage` (0: the map's) | `rate`: 100 / steps |
-| `vsType` `double` | `double` |
+| `stepsAverage` (0: the map's) | `steps` |
+| `vsType` `simple`, `double`, `triple`, `horde` | `count` 1, 2, 3, 5 |
 | `customConditions`: `enabledSwitch` | `condition`: the story flag `switch_<n>`, all of them (`AND`; an `OR` is logged once and read as `AND`); `mapId` is the map choosing the table; another kind is logged once and ignored |
 | `encounters[]`: `specie`, `form`, `levelSetup` (`minmax`, `fixed`), `randomEncounterChance`, `shinySetup` (`automatic`: the config's; `rate`, a chance: once in 1 / chance, 0 never) | `pokemon`: `species`, `form`, `min_level`, `max_level`, `weight`, `shiny_rate` |
 
@@ -98,7 +111,7 @@ importer, later, writes them as tile data.
 | In Pokémon Mirage | In the engine |
 |---|---|
 | the tiles of the `Background/Grass` layer | tile data `encounter: grass` on those tiles of `level.tres` |
-| the map's `encounter_rate` 3, `encounter_rate_run` 5 | the map's `WgEncounters`: `rate` 3, `run_rate` 5 |
+| the map's `encounter_rate` 3, `encounter_rate_run` 5 | the map's `WgEncounters`: `steps` 33 (the reference's countdown, Ludovic's choice for every game: feature 31) |
 | `metadata/wild = "mulotin:2-4*50 \| …"` | a table: `pokemon` with `min_level`, `max_level`, `weight`; real species of the region, the made-up ones gone |
 | when the player settles after a step; a gate or a door of the same step first; no box, no hold, no map changing | the same |
 | "Un Mulotin sauvage apparaît !", the player held | the engine's `start` |
@@ -108,7 +121,7 @@ importer, later, writes them as tile data.
 
 ## Later
 
-- Battles: `start` replaced, `double` read.
+- Battles: `start` replaced, `count` read.
 - Repels, abilities changing the rate, roaming Pokémon, fishing and smashing
   rocks: with their features, through the hook and `draw()`.
 - Studio's zones choosing groups, and its other conditions: with the map
@@ -124,9 +137,10 @@ table that fits drawn from, tables found by id and an unknown one logged,
 wrong entries left out and logged once, shiny by its rate or the config's,
 a map without encounters, a bad config. A step in grass bringing one out,
 counted, seen in the Pokédex, said, the player held until the box closes;
-off the grass, turning, another walker bring no one; the chance walked or
-run, forced always or never, about half the steps at 50, a table's own rate
-winning; a trigger or a screen coming first; the hook changing or
+off the grass, turning, another walker bring no one; the countdown drawn as
+the reference's, counted down off the grass too, lost there, drawn again
+after one and on a new map, none for a jump; forced always or never; a
+terrain's tables sharing the first's steps; a trigger or a screen coming first; the hook changing or
 cancelling, `start` replaced; the tile's area choosing its tables. Studio's
 groups as tables with every field, fixed levels, never-shiny, unknown
 conditions and OR logged once, a broken file, a map naming a group.

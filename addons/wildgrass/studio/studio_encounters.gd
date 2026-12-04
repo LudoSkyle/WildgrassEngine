@@ -6,6 +6,8 @@ extends RefCounted
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 
+## Studio's `vsType`: how many come out at once.
+const COUNTS: Dictionary[String, int] = {"simple": 1, "double": 2, "triple": 3, "horde": 5}
 const FOLDER := "Studio/groups/"
 
 @warning_ignore("shadowed_global_identifier")
@@ -35,9 +37,8 @@ func read(id: StringName) -> WgEncounterTable:
 	table.terrain = StringName(str(data.get("systemTag", "")).to_snake_case())
 	table.area = int(data.get("terrainTag", 0))
 	table.tool = StringName(str(data["tool"]).to_snake_case()) if data.get("tool") is String else &""
-	var steps := int(data.get("stepsAverage", 0))
-	table.rate = 100.0 / steps if steps > 0 else 0.0
-	table.double = str(data.get("vsType", "")) == "double"
+	table.steps = int(data.get("stepsAverage", 0))
+	table.count = COUNTS.get(str(data.get("vsType", "")), 1)
 	table.condition = _condition(id, data.get("customConditions", []))
 	var encounters: Variant = data.get("encounters", [])
 	for encounter: Variant in encounters if encounters is Array else []:

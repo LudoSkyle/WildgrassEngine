@@ -34,8 +34,8 @@ func test_studio_s_groups_become_tables_found_by_id() -> void:
 	assert_str(table.terrain).is_equal("tall_grass")
 	assert_int(table.area).is_equal(1)
 	assert_str(table.tool).is_empty()
-	assert_float(table.rate).is_equal(5.0)
-	assert_bool(table.double).is_true()
+	assert_int(table.steps).is_equal(20)
+	assert_int(table.count).is_equal(2)
 	assert_str(table.condition).is_equal("switch_13, switch_2")
 	assert_that(table.pokemon).is_equal([
 		{"species": &"carnivine", "form": 0, "min_level": 24, "max_level": 28, "weight": 2.0, "shiny_rate": 0},
@@ -43,7 +43,7 @@ func test_studio_s_groups_become_tables_found_by_id() -> void:
 		{"species": &"ditto", "form": 0, "min_level": 12, "max_level": 12, "weight": 1.0, "shiny_rate": -1},
 	])
 	var rod := _world.encounters.find(&"group_0")
-	assert_array([rod.terrain, rod.tool, rod.rate, rod.double]).is_equal([&"pond", &"old_rod", 0.0, false])
+	assert_array([rod.terrain, rod.tool, rod.steps, rod.count]).is_equal([&"pond", &"old_rod", 0, 1])
 	assert_array(_world.encounters.ids()).contains_exactly_in_any_order([&"group_0", &"group_16"])
 	assert_array(_world.logged).is_empty()
 

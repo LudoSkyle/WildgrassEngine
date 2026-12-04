@@ -13,6 +13,15 @@ const LIGHT_GLOBAL := &"night_light"
 ## The hour crossed a mark of another moment.
 signal moment_changed(old: StringName, new: StringName)
 
+## The story whose flags say the moment (`moment_flags`), given by the
+## engine.
+var story: Object:
+	set(value):
+		story = value
+		if story != null and not story.is_connected(&"restored", _on_story_restored):
+			story.connect(&"restored", _on_story_restored)
+## The moment whose flags are set.
+var _flagged: StringName = &""
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
 ## An hour that wins over the others, 0 to 24; -1: none. Not saved.
@@ -118,11 +127,31 @@ func advance(delta: float) -> void:
 		_minutes = _game_minutes() + maxf(delta, 0.0) * config().minutes_per_second
 	_apply()
 	var now := moment()
+	_flag_moment(now)
 	if now != _moment:
 		var old := _moment
 		_moment = now
 		if not old.is_empty():
 			moment_changed.emit(old, now)
+
+
+## Sets the story flags of moment `now` (`moment_flags`), those of the
+## other moments cleared; once a moment, again after the story is restored.
+func _flag_moment(now: StringName) -> void:
+	var flags: Dictionary = config().moment_flags
+	if story == null or flags.is_empty() or now == _flagged:
+		return
+	_flagged = now
+	var on: Array = flags.get(String(now), [])
+	for other: Variant in flags:
+		for flag: Variant in flags[other]:
+			story.call(&"clear_flag", StringName(str(flag)))
+	for flag: Variant in on:
+		story.call(&"set_flag", StringName(str(flag)))
+
+
+func _on_story_restored() -> void:
+	_flagged = &""
 
 
 ## The moment of the last mark reached at `at`.

@@ -22,11 +22,13 @@ func before_test() -> void:
 	for x in range(2, 10):
 		cells[Vector2i(x, 5)] = T.GRASS
 	cells[Vector2i(5, 4)] = T.NORTH_GRASS
+	cells[Vector2i(8, 6)] = T.LEDGE
 	_world.map(cells, Vector2i(12, 12))
 	_player = _world.walker(Vector2i(1, 5), WgPlayerInput.new())
 	_world.maps.traveller = _player
 	_node = WgEncounters.new()
-	_node.rate = 100.0
+	# One step on average: every step.
+	_node.steps = 1
 	var table := WgEncounterTable.new()
 	table.id = &"route"
 	table.pokemon.assign([{"species": &"rattata", "min_level": 3}])
@@ -88,42 +90,96 @@ func test_off_the_grass_turning_or_another_walker_bring_no_one() -> void:
 	assert_array(_met).is_empty()
 
 
-func test_the_chance_walked_or_run_and_forced() -> void:
-	_node.rate = 0.0
-	_node.run_rate = 100.0
+func test_forced_always_or_never_and_a_jump_counts_no_step() -> void:
+	_node.steps = 0
 	_step(Vector2i.RIGHT)
 	assert_array(_met).is_empty()
-	_player.place_at(Vector2i(1, 5))
-	_step(Vector2i.RIGHT, true)
-	assert_array(_met).is_equal(["rattata 3"])
-	_close_box()
-	await get_tree().process_frame
 	_world.encounters.forced = 1
 	_step(Vector2i.RIGHT)
-	assert_int(_met.size()).is_equal(2)
+	assert_array(_met).is_equal(["rattata 3"])
 	_close_box()
 	await get_tree().process_frame
-	_node.rate = 100.0
+	_node.steps = 1
+	_world.encounters.redraw()
 	_world.encounters.forced = 0
 	_step(Vector2i.RIGHT)
-	assert_int(_met.size()).is_equal(2)
+	assert_int(_met.size()).is_equal(1)
+	# A jump, a slide: no step counted, none out.
+	_world.encounters.forced = -1
+	_world.walkers.encounter_at(_player, false)
+	assert_int(_met.size()).is_equal(1)
+	_node.steps = 30
+	_world.encounters.redraw()
+	var left := _world.encounters.countdown(&"grass")
+	_player.place_at(Vector2i(8, 5))
+	_step(Vector2i.DOWN)
+	assert_array([_player.cell, _world.encounters.countdown(&"grass")]).is_equal([Vector2i(8, 7), left])
+	_step(Vector2i.RIGHT)
+	assert_int(_world.encounters.countdown(&"grass")).is_equal(left - 1)
 
 
-func test_a_rate_of_50_brings_one_out_about_half_the_steps() -> void:
-	_node.rate = 50.0
-	_world.encounters.seed(3)
+func test_the_countdown_is_drawn_as_the_reference_s_and_counts_every_step_down() -> void:
+	_node.steps = 30
 	_world.encounters.start = func(_pokemon: Dictionary) -> void: pass
-	for step in 200:
-		_player.place_at(Vector2i(4, 5))
+	var drawn: Array[int] = []
+	for seed_value in 400:
+		_world.encounters.seed(seed_value)
+		_world.encounters.redraw()
+		drawn.append(_world.encounters.countdown(&"grass"))
+	# 1 to 59, most often near 30.
+	assert_array([drawn.min() >= 1, drawn.max() <= 59, drawn.filter(func(n: int) -> bool: return n >= 20 and n <= 40).size() > 200]).is_equal([true, true, true])
+	assert_int(_world.encounters.countdown(&"water")).is_equal(-1)
+	# Off the grass, it counts down too; on the grass at zero, one comes out.
+	_world.encounters.seed(7)
+	_world.encounters.redraw()
+	var left := _world.encounters.countdown(&"grass")
+	_player.place_at(Vector2i(1, 7))
+	for _step_off in left - 1:
+		_player.place_at(Vector2i(1, 7))
 		_step(Vector2i.RIGHT)
-	assert_int(_met.size()).is_between(80, 120)
-
-
-func test_a_table_s_own_rate_wins_over_the_map_s() -> void:
-	_node.rate = 0.0
-	_node.tables[0].rate = 100.0
+	assert_int(_world.encounters.countdown(&"grass")).is_equal(1)
+	_player.place_at(Vector2i(1, 5))
 	_step(Vector2i.RIGHT)
 	assert_array(_met).is_equal(["rattata 3"])
+	# Drawn again after an encounter.
+	assert_int(_world.encounters.countdown(&"grass")).is_between(1, 59)
+
+
+func test_its_chance_lost_off_the_grass_and_drawn_again() -> void:
+	_node.steps = 30
+	_world.encounters.seed(11)
+	_world.encounters.redraw()
+	var left := _world.encounters.countdown(&"grass")
+	for _step_off in left:
+		_player.place_at(Vector2i(1, 7))
+		_step(Vector2i.RIGHT)
+	assert_array(_met).is_empty()
+	assert_int(_world.encounters.countdown(&"grass")).is_between(1, 59)
+	# A new map: drawn again.
+	_world.maps.map_changed.emit(_world.maps.current)
+	_world.encounters.seed(12)
+	var fresh := _world.encounters.countdown(&"grass")
+	_world.encounters.seed(12)
+	_world.encounters.redraw()
+	assert_int(_world.encounters.countdown(&"grass")).is_equal(fresh)
+
+
+func test_tables_of_one_terrain_share_the_first_s_steps_else_the_map_s() -> void:
+	_node.steps = 0
+	var second := WgEncounterTable.new()
+	second.id = &"second"
+	second.steps = 1
+	second.pokemon.assign([{"species": &"rattata", "min_level": 7}])
+	_node.tables.append(second)
+	# The first gives none: the map's, 0, none out.
+	_step(Vector2i.RIGHT)
+	assert_array(_met).is_empty()
+	_node.tables[0].steps = 1
+	_world.encounters.redraw()
+	_world.encounters.seed(1)
+	_step(Vector2i.RIGHT)
+	assert_int(_met.size()).is_equal(1)
+	assert_array(["rattata 3", "rattata 7"]).contains([_met[0]])
 
 
 func test_a_trigger_or_a_screen_comes_first() -> void:
@@ -167,3 +223,31 @@ func test_the_area_of_the_tile_chooses_its_tables() -> void:
 	_player.place_at(Vector2i(5, 3))
 	_step(Vector2i.DOWN)
 	assert_array(_met).is_equal(["rattata 9"])
+
+
+func test_a_countdown_reaching_zero_elsewhere_brings_no_one_here_and_each_is_drawn_again_after_one() -> void:
+	_node.steps = 1000
+	var north := WgEncounterTable.new()
+	north.id = &"north"
+	north.area = 1
+	north.steps = 1
+	north.pokemon.assign([{"species": &"rattata", "min_level": 9}])
+	_node.tables.append(north)
+	# A rod's table has no countdown.
+	var rod := WgEncounterTable.new()
+	rod.id = &"rod"
+	rod.terrain = &"water"
+	rod.tool = &"old_rod"
+	_node.tables.append(rod)
+	_world.encounters.seed(5)
+	_world.encounters.redraw()
+	assert_int(_world.encounters.countdown(&"water")).is_equal(-1)
+	# The north grass's at zero, the player in the other grass: none.
+	_step(Vector2i.RIGHT)
+	assert_array(_met).is_empty()
+	# One out on the north grass: every countdown drawn again.
+	var grass := _world.encounters.countdown(&"grass")
+	_player.place_at(Vector2i(5, 3))
+	_step(Vector2i.DOWN)
+	assert_array(_met).is_equal(["rattata 9"])
+	assert_int(_world.encounters.countdown(&"grass")).is_not_equal(grass - 1)
