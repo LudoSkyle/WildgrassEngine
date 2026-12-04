@@ -174,6 +174,7 @@ func test_a_check_asks_the_config_s_script_then_the_hook_and_an_unknown_conditio
 		return condition["value"] == "mine" if condition["type"] == &"check" else read)
 	assert_array([_evolves(own), _evolves(odd)]).is_equal([true, false])
 	assert_array(asked).is_equal([[own, &"check"], [odd, &"swims"]])
+	_world.hooks.remove(&"evolution_check", &"test")
 	_world.logged.clear()
 	# Never outside battle, and known: nothing logged.
 	assert_array([_evolves(_pokemon([{"type": &"mega", "value": "charizardite_x"}]))]).is_equal([false])
