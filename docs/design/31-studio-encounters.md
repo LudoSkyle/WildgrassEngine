@@ -1,6 +1,6 @@
 # Feature 31 — The sample's wild encounters
 
-Status: agreed (Ludovic, 03/12); steps 1 and 2 implemented.
+Status: agreed (Ludovic, 03/12); steps 1 to 3 implemented.
 
 The sample has tall grass, caves and water, and no wild Pokémon. Its maps
 name their zone (feature 30), and its tiles say which terrain they are
@@ -118,8 +118,10 @@ reference's first, even fainted or an egg):
 
 ## 3. The Repel
 
-- **Repel, Super Repel, Max Repel** (Studio's `RepelItem`, `repelCount`)
-  set a number of steps.
+- **Repel, Super Repel, Max Repel**, items of kind `repel` (`data.steps`;
+  Studio's `RepelItem`, `repelCount`), set a number of steps
+  (`Wildgrass.encounters.use_repel`, `repel_steps`, `repel_item`, saved
+  with the game as `encounters`).
   - Used while one is on: "Since a repellent's effects still linger, you
     can't use this now." (22:47), nothing used.
 - **While it lasts:** no wild Pokémon below the lead's level comes out.

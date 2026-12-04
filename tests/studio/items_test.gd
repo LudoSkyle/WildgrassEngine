@@ -60,6 +60,9 @@ func test_a_studio_item_is_read_as_it_is_the_first_time_it_is_asked_for() -> voi
 	assert_str(tm.kind).is_equal("tech")
 	assert_str(tm.pocket).is_equal("tms")
 	assert_bool(tm.consumed).is_false()
+	_world.sandbox.write_json("Data/Studio/items/repel.json", {"id": 79, "dbSymbol": "repel", "socket": 1, "isMapUsable": true, "isLimited": true, "klass": "RepelItem", "repelCount": 100})
+	var repel := _world.items.item(&"repel")
+	assert_array([repel.kind, repel.data["steps"]]).is_equal([&"repel", 100])
 	var candy := _world.items.item(&"rare_candy")
 	assert_array([candy.kind, candy.data["levels"], candy.data["friendship"]]).is_equal([&"level_increase", 2, 5])
 	# Its name, then its move's, as the reference's.

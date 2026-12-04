@@ -252,6 +252,9 @@ func _init(parent: Node, map_config := {}) -> void:
 	daytime.story = story
 	encounters.party = party
 	encounters.weather = weather
+	encounters.items = items
+	encounters.bag = bag
+	items.add_use(&"repel", encounters.use_repel)
 	party.evolutions.weather = weather
 	party.evolutions.maps = maps
 	party.evolutions.story = story
