@@ -780,13 +780,19 @@ static func body_of(text: String, condition: bool) -> String:
 	return joined
 
 
+## True if nobody wrote in the file to write `text`: its function still
+## `pass` or `return false`. Such a file is written again at each import.
+static func untouched(text: String) -> bool:
+	return body_of(text, false) == "pass" or body_of(text, true) == "false"
+
+
 func _write_to_translate(name: String, ruby: String, condition: bool) -> void:
 	to_translate[name] = true
 	if scripts_folder.is_empty():
 		return
 	var folder := scripts_folder.path_join("to_translate")
 	var path := folder.path_join(name + ".gd")
-	if FileAccess.file_exists(path):
+	if FileAccess.file_exists(path) and not untouched(FileAccess.get_file_as_string(path)):
 		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	var text := "extends \"%s\"\n# Studio's script, in Ruby, to write in GDScript below with Studio's\n# words; then move this file up a folder.\n#\n" % _Studio.SCRIPT_CONTEXT

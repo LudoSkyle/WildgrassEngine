@@ -40,6 +40,11 @@ A script, a script condition, a route step:
    as today, its body `pass` (or `return false`). The command stays raw, the
    condition is not read, the step keeps its `original`, as today.
 
+A file to write that nobody wrote in (its function still `pass` or
+`return false`, the rule that already removes the files no longer
+waiting) is written again at each import, so its header and its quoted
+Ruby follow the importer; one somebody started is never touched.
+
 Step 2 of today (the importer's own translation) is gone. `studio_ruby.gd`
 is deleted. `script_method` stays: the import report still counts the raw
 scripts by the method they call.

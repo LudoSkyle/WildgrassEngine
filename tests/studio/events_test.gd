@@ -242,6 +242,10 @@ func test_the_project_s_file_wins_and_a_script_without_one_gets_its_file_to_writ
 	FileAccess.open(waiting, FileAccess.WRITE).store_string("kept")
 	_built(355, ["wave(1)\nwave(2)"])
 	assert_str(FileAccess.get_file_as_string(waiting)).is_equal("kept")
+	# One nobody wrote in is written again: an older header goes.
+	FileAccess.open(waiting, FileAccess.WRITE).store_string("extends X\n# old\n\n\nfunc run() -> void:\n\tpass\n")
+	_built(355, ["wave(1)\nwave(2)"])
+	assert_str(FileAccess.get_file_as_string(waiting)).not_contains("# old").contains("#   wave(1)")
 	assert_dict(_events.to_translate).contains_keys([StudioEvents.hash_of("wave(1)\nwave(2)"), StudioEvents.hash_of("nope?(1)")])
 	for file in DirAccess.get_files_at(folder + "/to_translate"):
 		DirAccess.remove_absolute(folder + "/to_translate/" + file)
