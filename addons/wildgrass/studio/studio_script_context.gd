@@ -1,7 +1,7 @@
 ## Studio's words for events' scripts (feature 22): the names Studio's Ruby
-## scripts call, doing what they do in Studio, on the engine's services. A
-## script translated from Ruby (by the importer or by hand) is written with
-## them. The Studio layer's: a project uses it through the setting
+## scripts call, doing what they do in Studio, on the engine's services. The
+## developer writes each Studio script in GDScript with them (the importer
+## translates none). The Studio layer's: a project uses it through the setting
 ## `wildgrass/events/script_context`; nothing of the engine depends on it.
 extends WgScriptContext
 
