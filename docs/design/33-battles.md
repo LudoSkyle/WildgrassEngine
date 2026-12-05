@@ -596,8 +596,6 @@ comes at step 9.
   - `event_calling(common, event)`, a script word: the event's first
     command past its comments and its switches and variables set calls
     that common event (the reference skips the same three).
-  - The translator reads a comment (`# …`), a local (`alive = …`, declared
-    first as `var alive: Variant`) and `if … elsif … else … end`.
   - `enter_in_giving_pokemon_state` and `enter_in_taking_pokemon_state`:
     the look's `pokecenter` sheet (copied with the look's `walk` and `run`),
     a drawing each 12 ticks as the reference's, the player's own sheet and
@@ -608,6 +606,11 @@ comes at step 9.
     `battle.json` (`write_battle()`, its other fields kept), as it writes
     `movement.json`. Without it the sample's no-escape switch (step 2) and
     return point were never read.
+- Ludovic, 05/12: the engine reads a Studio project's data, but never
+  translates its Ruby scripts: the developer writes them in GDScript. The
+  sample's nurse scripts (common events 3 and 4) are written by hand in
+  its `studio/scripts/`, with the words above; the translator learns
+  nothing for them.
 
 ### Tests
 
