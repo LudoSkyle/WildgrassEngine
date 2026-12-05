@@ -779,6 +779,11 @@ func test_emotions_as_studio_shows_them_and_waits() -> void:
 	_world.events.force_route(event, Moves.route([WgMoveStep.Kind.WAIT]))
 	await _script("ge(4).emotion(&\"joy\", 12, {oy_offset = 2})", event)
 	assert_array([_world.particles.shown.size(), _world.events._movers[event]._wait_ticks]).is_equal([5, 12])
+	# A route's step imposed on the event, as Ruby's `emotion(:joy, wait=70,
+	# oy_offset: 4)` is written: `ge()` is the event moving, 70 its wait.
+	_world.events.force_route(event, Moves.route([WgMoveStep.Kind.WAIT]))
+	_world.events.run_step_script(event, "ge().emotion(&\"joy\", 70, {oy_offset = 4})")
+	assert_array([_world.particles.shown.size(), _world.particles.shown[5].walker, _world.particles.shown[5].offset.y, _world.events._movers[event]._wait_ticks]).is_equal([6, event, 14.0, 70])
 
 
 func test_the_trainer_and_the_player_s_look_as_studio_s_scripts_set_them() -> void:
