@@ -1,0 +1,325 @@
+## The engine's services, together, each with its type (feature 0 bis).
+## `build()` makes every one in order and links them: the order and the
+## links are written here only. The autoload holds one (`Wildgrass.party`
+## is `services.party`); the tests' world holds one too.
+##
+## A service already set before `build()` is kept (the tests give their own
+## paths and log). Each one is replaceable by a subclass: project setting
+## `wildgrass/services/<name>` (feature 0).
+class_name WgServices
+extends RefCounted
+
+## A project setting here names a subclass to use instead of a service.
+const SETTING_PREFIX := "wildgrass/services/"
+
+var paths: WgPathsService
+@warning_ignore("shadowed_global_identifier")
+var log: WgLogService
+var config: WgConfigService
+var display: WgDisplayService
+var hooks: WgHooksService
+var clock: WgClockService
+var texts: WgTextsService
+var screens: WgScreensService
+var maps: WgMapsService
+var tiles: WgTilesService
+var walkers: WgWalkersService
+var events: WgEventsService
+var followers: WgFollowersService
+var story: WgStoryService
+var quests: WgQuestsService
+var items: WgItemsService
+var bag: WgBagService
+var dialogue: WgDialogueService
+var save: WgSaveService
+var menu: WgMenuService
+var options: WgOptionsService
+var title: WgTitleService
+var species: WgSpeciesService
+var types: WgTypesService
+var moves: WgMovesService
+var abilities: WgAbilitiesService
+var natures: WgNaturesService
+## The player as a trainer.
+var trainer: WgTrainerService
+## Makes Pokémon and binds them to the game's data.
+var pokemon: WgPokemonService
+## The player's Pokémon.
+var party: WgPartyService
+## The engine's ways an item works on a Pokémon (feature 8).
+var item_effects: WgItemEffectsService
+## What scenes do to the screen: tone, flash, shake, scroll, pictures.
+var screen: WgScreenService
+## Particles over characters: emotions (feature 22).
+var particles: WgParticlesService
+## How the player looks: its sheets (feature 24).
+var player_look: WgPlayerLookService
+var pokedex: WgPokedexService
+var encounters: WgEncountersService
+## Battles and the moves' procedures (feature 33).
+var battles: WgBattlesService
+var audio: WgAudioService
+var daytime: WgDaytimeService
+## Berry trees (feature 28).
+var berries: WgBerriesService
+var weather: WgWeatherService
+var grass: WgGrassService
+var footprints: WgFootprintsService
+var reflections: WgReflectionsService
+var zones: WgZonesService
+## The debug tools.
+var debug: WgDebugService
+## The engine's debug tools, on the `engine` page.
+var debug_tools: WgDebugToolsService
+
+
+## Makes every service not set yet and links them. `parent` gets the nodes
+## the services need (the maps' host, the audio's players); the screens
+## open in `screen_layer`.
+func build(parent: Node, screen_layer: Node) -> void:
+	if paths == null:
+		paths = make(&"paths", WgPathsService)
+	if log == null:
+		log = make(&"log", WgLogService)
+	config = make(&"config", WgConfigService, [paths, log])
+	_register_configs()
+	display = make(&"display", WgDisplayService)
+	hooks = make(&"hooks", WgHooksService)
+	clock = make(&"clock", WgClockService)
+	daytime = make(&"daytime", WgDaytimeService, [log, config, hooks])
+	texts = make(&"texts", WgTextsService, [paths, log, config, hooks])
+	screens = make(&"screens", WgScreensService, [log, screen_layer])
+	_register_screens()
+	var map_host := Node2D.new()
+	map_host.name = "Map"
+	map_host.y_sort_enabled = true
+	parent.add_child(map_host)
+	maps = make(&"maps", WgMapsService, [paths, log, config, hooks, screens, map_host])
+	daytime.follow(maps)
+	zones = make(&"zones", WgZonesService, [paths, log, maps, screens, texts, screen_layer])
+	zones.config = config
+	weather = make(&"weather", WgWeatherService, [paths, log])
+	screen = make(&"screen", WgScreenService, [log, config])
+	# A local: a lambda reaching a field would hold this object, and with it
+	# every service, as long as the maps live.
+	var scrolled := screen
+	maps.traveller_arrived.connect(func(_direction: Vector2i, _point: Node2D) -> void: scrolled.reset_scroll())
+	weather.daytime = daytime
+	weather.follow(maps)
+	tiles = make(&"tiles", WgTilesService, [log, config, hooks, maps])
+	story = make(&"story", WgStoryService, [log, hooks, maps])
+	texts.add_placeholder("flag", story.flag_text)
+	texts.add_placeholder("value", story.value_text)
+	quests = make(&"quests", WgQuestsService, [log, hooks, paths])
+	items = make(&"items", WgItemsService, [paths, log, config])
+	species = make(&"species", WgSpeciesService, [paths, log])
+	types = make(&"types", WgTypesService, [paths, log])
+	moves = make(&"moves", WgMovesService, [paths, log])
+	abilities = make(&"abilities", WgAbilitiesService, [paths, log])
+	natures = make(&"natures", WgNaturesService, [paths, log])
+	battles = make(&"battles", WgBattlesService, [log, config, types, moves])
+	pokedex = make(&"pokedex", WgPokedexService, [paths, log, config, species])
+	bag = make(&"bag", WgBagService, [log, hooks, items, quests])
+	trainer = make(&"trainer", WgTrainerService, [log, texts])
+	pokemon = make(&"pokemon", WgPokemonService, [log, config, species, natures, moves, bag, trainer, zones])
+	party = make(&"party", WgPartyService, [log, config, pokemon, pokedex, hooks])
+	walkers = make(&"walkers", WgWalkersService, [log, config, hooks, screens, maps, tiles])
+	dialogue = make(&"dialogue", WgDialogueService, [log, config, hooks, screens, maps, texts])
+	item_effects = WgItemEffectsService.new(dialogue, moves, natures, config, bag)
+	item_effects.add_to(items)
+	item_effects.party = party
+	items.pokemon_user = party.use_item
+	walkers.dialogue = dialogue
+	walkers.story = story
+	walkers.bag = bag
+	bag.texts = texts
+	encounters = make(&"encounters", WgEncountersService, [paths, log, config, maps, story, species, tiles, hooks, pokedex, dialogue])
+	walkers.encounters = encounters
+	events = make(&"events", WgEventsService, [paths, log, hooks, maps, story, walkers, clock])
+	events.bag = bag
+	events.items = items
+	events.moves = moves
+	events.dialogue = dialogue
+	events.texts = texts
+	events.party = party
+	events.pokemon = pokemon
+	events.trainer = trainer
+	events.species = species
+	events.screen = screen
+	events.weather = weather
+	berries = make(&"berries", WgBerriesService, [log, config, items, bag, daytime])
+	berries.follow(maps, events, dialogue)
+	events.berries = berries
+	items.add_use(&"watering_can", berries.use_watering_can)
+	followers = make(&"followers", WgFollowersService, [log, hooks, maps, walkers, species])
+	followers.watch_party(party)
+	events.followers = followers
+	particles = make(&"particles", WgParticlesService, [paths, log, walkers])
+	maps.cleared.connect(particles.clear)
+	events.particles = particles
+	player_look = make(&"player_look", WgPlayerLookService, [maps, trainer])
+	events.player_look = player_look
+	grass = make(&"grass", WgGrassService, [hooks, walkers, tiles])
+	footprints = make(&"footprints", WgFootprintsService, [paths, config, maps, walkers, tiles])
+	reflections = make(&"reflections", WgReflectionsService, [config, walkers, tiles])
+	var audio_host := Node.new()
+	audio_host.name = "Audio"
+	parent.add_child(audio_host)
+	audio = make(&"audio", WgAudioService, [paths, log, config, species, audio_host])
+	events.audio = audio
+	particles.audio = audio
+	audio.follow(maps)
+	story.add_tags(dialogue)
+	bag.add_tags(dialogue, screens)
+	save = make(&"save", WgSaveService, [paths, log, config, hooks])
+	_add_parts()
+	menu = make(&"menu", WgMenuService, [log, screens, story])
+	menu.services = {"bag": bag, "dialogue": dialogue, "texts": texts, "save": save}
+	walkers.menu = menu
+	options = make(&"options", WgOptionsService, [paths, log, config])
+	menu.services["options"] = options
+	_add_entries()
+	title = make(&"title", WgTitleService, [paths, log, config, screens, story, maps, dialogue, save, options, texts])
+	title.audio = audio
+	audio.follow_game(screens, dialogue, save, bag, items)
+	menu.services.merge({"pokedex": pokedex, "species": species, "types": types, "screens": screens, "party": party, "items": items, "moves": moves, "audio": audio, "abilities": abilities, "natures": natures, "zones": zones, "maker": pokemon, "config": config})
+	hooks.add(&"story_term", &"wildgrass_party", party.read_term)
+	party.screens = screens
+	party.story = story
+	party.evolutions.daytime = daytime
+	daytime.story = story
+	encounters.party = party
+	encounters.weather = weather
+	battles.party = party
+	battles.audio = audio
+	battles.screens = screens
+	battles.maker = pokemon
+	battles.trainer = trainer
+	battles.maps = maps
+	battles.story = story
+	battles.bag = bag
+	battles.pokedex = pokedex
+	battles.events = events
+	battles.encounters = encounters
+	encounters.start = battles.start_wild
+	events.encounters = encounters
+	encounters.items = items
+	encounters.bag = bag
+	items.add_use(&"repel", encounters.use_repel)
+	items.add_use(&"event", events.use_item)
+	party.evolutions.weather = weather
+	party.evolutions.maps = maps
+	party.evolutions.story = story
+	party.screen_services = menu.services.duplicate()
+	party.screen_services.erase("party")
+	debug = make(&"debug", WgDebugService, [log, config, screens])
+	debug.services = {"dialogue": dialogue, "texts": texts, "species": species, "screens": screens}
+	debug_tools = WgDebugToolsService.new(debug, {
+		"texts": texts, "dialogue": dialogue, "bag": bag, "items": items, "quests": quests, "maps": maps,
+		"daytime": daytime, "weather": weather, "pokedex": pokedex, "species": species, "clock": clock,
+		"encounters": encounters, "followers": followers, "save": save, "hooks": hooks, "screens": screens,
+	})
+
+
+## Service `service_name`: the project's subclass if its setting names one
+## that extends `default`, else `default`; made with `args`.
+func make(service_name: StringName, default: GDScript, args: Array = []) -> Object:
+	var script := default
+	var path := str(ProjectSettings.get_setting(SETTING_PREFIX + service_name, ""))
+	if not path.is_empty():
+		var custom := load(path) as GDScript if ResourceLoader.exists(path) else null
+		if custom != null and WgConfigService._extends(custom, default):
+			script = custom
+		else:
+			push_error("Wildgrass: %s must be a script extending %s, got '%s'" % [SETTING_PREFIX + service_name, default.resource_path, path])
+	return script.callv(&"new", args)
+
+
+func _register_configs() -> void:
+	config.register(&"log", WgLogConfig, "log")
+	config.register(&"summary", WgSummaryConfig, "summary")
+	config.register(&"display", WgDisplayConfig, "display")
+	config.register(&"language", WgLanguageConfig, "language")
+	config.register(&"bag", WgBagConfig, "bag")
+	config.register(&"save", WgSaveConfig, "save")
+	config.register(&"options", WgOptionsConfig, "options")
+	config.register(&"menu", WgMenuConfig, "menu")
+	config.register(&"map", WgMapConfig, "map")
+	config.register(&"movement", WgMovementConfig, "movement")
+	config.register(&"dialogue", WgDialogueConfig, "dialogue")
+	config.register(&"studio", WgStudioConfig, "studio")
+	config.register(&"title", WgTitleConfig, "title")
+	config.register(&"pokemon", WgPokemonConfig, "pokemon")
+	config.register(&"party", WgPartyConfig, "party")
+	config.register(&"pokedex", WgPokedexConfig, "pokedex")
+	config.register(&"encounters", WgEncountersConfig, "encounters")
+	config.register(&"battle", WgBattleConfig, "battle")
+	config.register(&"audio", WgAudioConfig, "audio")
+	config.register(&"daytime", WgDaytimeConfig, "daytime")
+	config.register(&"berries", WgBerriesConfig, "berries")
+	config.register(&"footprints", WgFootprintsConfig, "footprints")
+	config.register(&"reflections", WgReflectionsConfig, "reflections")
+	config.register(&"debug", WgDebugConfig, "debug")
+
+
+func _register_screens() -> void:
+	screens.register(&"party", "res://addons/wildgrass/party/party_screen.tscn")
+	screens.register(&"summary", "res://addons/wildgrass/party/summary_screen.tscn")
+	screens.register(&"level_up", "res://addons/wildgrass/party/level_up_screen.tscn")
+	screens.register(&"move_teaching", "res://addons/wildgrass/party/move_teaching_screen.tscn")
+	screens.register(&"evolution", "res://addons/wildgrass/party/evolution_screen.tscn")
+	screens.register(&"battle", "res://addons/wildgrass/battle/battle_screen.tscn")
+	screens.register(&"battle_transition", "res://addons/wildgrass/battle/battle_transition.tscn")
+	screens.register(&"transition_none", "res://addons/wildgrass/maps/transitions/none.tscn")
+	screens.register(&"transition_fade", "res://addons/wildgrass/maps/transitions/fade.tscn")
+	screens.register(&"transition_dissolve", "res://addons/wildgrass/maps/transitions/dissolve.tscn")
+	screens.register(&"message_box", "res://addons/wildgrass/dialogue/message_box.tscn")
+	screens.register(&"naming", "res://addons/wildgrass/naming/naming_screen.tscn")
+	screens.register(&"item_reveal", "res://addons/wildgrass/bag/item_reveal.tscn")
+	screens.register(&"bag", "res://addons/wildgrass/bag/bag_screen.tscn")
+	screens.register(&"shortcuts", "res://addons/wildgrass/bag/shortcuts_screen.tscn")
+	screens.register(&"save", "res://addons/wildgrass/save/save_screen.tscn")
+	screens.register(&"save_slots", "res://addons/wildgrass/save/save_slots_screen.tscn")
+	screens.register(&"menu", "res://addons/wildgrass/menu/menu_screen.tscn")
+	screens.register(&"options", "res://addons/wildgrass/options/options_screen.tscn")
+	screens.register(&"splash", "res://addons/wildgrass/title/splash_screen.tscn")
+	screens.register(&"title", "res://addons/wildgrass/title/title_screen.tscn")
+	screens.register(&"language_choice", "res://addons/wildgrass/title/language_choice_screen.tscn")
+	screens.register(&"pokedex", "res://addons/wildgrass/pokedex/pokedex_screen.tscn")
+	screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
+	screens.register(&"location_banner", "res://addons/wildgrass/maps/location_banner.tscn")
+	screens.register(&"debug", "res://addons/wildgrass/debug/debug_screen.tscn")
+	screens.register(&"species_view", "res://addons/wildgrass/debug/species_view_screen.tscn")
+
+
+## The engine's parts of a saved game, in the order they are restored.
+func _add_parts() -> void:
+	save.add_part(&"story", story.state, story.restore, story.reset)
+	save.add_part(&"quests", quests.state, quests.restore, quests.reset)
+	save.add_part(&"bag", bag.state, bag.restore, bag.reset)
+	save.add_part(&"berries", berries.state, berries.restore, berries.reset)
+	save.add_part(&"trainer", trainer.state, trainer.restore, trainer.reset)
+	save.add_part(&"pokemon", pokemon.state, pokemon.restore, pokemon.reset)
+	save.add_part(&"party", party.state, party.restore, party.reset)
+	save.add_part(&"clock", clock.state, clock.restore, clock.reset)
+	save.add_part(&"daytime", daytime.state, daytime.restore, daytime.reset)
+	save.add_part(&"pokedex", pokedex.state, pokedex.restore, pokedex.reset)
+	save.add_part(&"encounters", encounters.state, encounters.restore, encounters.reset)
+	save.add_part(&"followers", followers.state, followers.restore, followers.reset)
+	save.add_part(&"map", walkers.map_state, walkers.restore_map, walkers.reset_map, walkers.check_map)
+	save.add_part(&"screen", screen.state, screen.restore, screen.reset)
+	save.add_part(&"look", player_look.state, player_look.restore, player_look.reset)
+	save.add_part(&"audio", audio.battle_state, audio.restore_battle, audio.reset_battle)
+	save.add_part(&"lists", events.lists_state, events.stop_all, events.stop_all)
+	hooks.add(&"save_summary", &"wildgrass_clock", clock.save_summary)
+	hooks.add(&"save_summary", &"wildgrass_map", walkers.map_summary)
+	hooks.add(&"save_summary", &"wildgrass_pokedex", pokedex.save_summary)
+
+
+## The engine's entries of the pause menu every game has, in order (the
+## autoload adds the Pokémon, Pokédex and Debug entries).
+func _add_entries() -> void:
+	menu.add_entry(&"exit", "wg.menu.exit", menu.exit)
+	menu.add_entry(&"bag", "wg.menu.bag", menu.open_bag, "!bag_locked")
+	menu.add_entry(&"save", "wg.menu.save", menu.open_save, "!save_disabled")
+	menu.add_entry(&"options", "wg.menu.options", menu.open_options, "", &"save")

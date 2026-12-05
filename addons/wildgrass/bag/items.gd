@@ -1,6 +1,7 @@
 ## What items there are: those the game registers, then its resources
 ## (`res://items/<id>.tres`), then what sources give, each read the first time
 ## it is asked for. And what using one does.
+class_name WgItemsService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

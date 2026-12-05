@@ -1,6 +1,7 @@
 ## The player as a trainer, as the reference keeps them: a boy's and a
 ## girl's identity, the one played giving the name and the id. Drawn at a
 ## new game, kept by the save. `{player}` in a text says the name.
+class_name WgTrainerService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

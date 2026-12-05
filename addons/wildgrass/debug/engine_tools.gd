@@ -1,6 +1,7 @@
 ## The engine's debug tools, on the `engine` page: what works in every game.
 ## Settings forced here (hour, weather, the player's speed, walls,
 ## encounters) last until changed or the game quits, and are never saved.
+class_name WgDebugToolsService
 extends RefCounted
 
 const _Debug := preload("res://addons/wildgrass/debug/debug.gd")

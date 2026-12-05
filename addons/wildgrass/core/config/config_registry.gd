@@ -2,6 +2,7 @@
 ## reading another tool's files), then the project's own file in the
 ## `config` folder, `<file>.tres` (a resource edited in the inspector) or
 ## `<file>.json`, field by field.
+class_name WgConfigService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

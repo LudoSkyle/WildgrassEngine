@@ -1,6 +1,7 @@
 ## What moves there are: those the game registers, then its resources
 ## (`res://moves/<id>.tres`), then what sources give, each read the first
 ## time it is asked for. The engine ships none.
+class_name WgMovesService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

@@ -1,6 +1,7 @@
 ## Named, ordered extension points. Handlers run by priority (lowest first),
 ## then in the order they were first added. Adding a handler under an existing
 ## name replaces it in place.
+class_name WgHooksService
 extends RefCounted
 
 ## event -> entries {"name": StringName, "callable": Callable, "priority": int, "order": int}

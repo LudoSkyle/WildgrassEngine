@@ -4,6 +4,7 @@
 ## the minute it was set at: its stage is worked out when read, nothing runs
 ## for the trees of other maps. The trees of the maps shown show their stage
 ## on their place's event, looked at once a second.
+class_name WgBerriesService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

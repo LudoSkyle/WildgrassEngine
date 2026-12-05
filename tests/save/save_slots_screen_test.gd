@@ -257,7 +257,7 @@ func test_a_game_s_scene_makes_its_cards_and_asks_its_own_questions() -> void:
 	_world.sandbox.write("saves/saves/game-3.json", "nope")
 	_world.screens.set_scene(&"save_slots", _world.sandbox.scene("slots.tscn", CustomSaveSlots))
 	var screen := _open() as CustomSaveSlots
-	assert_array(screen.made).is_equal(["1 []", "2 [\"seconds\", \"map\", \"zone\"]", "3 [\"damaged\"]"])
+	assert_array(screen.made).is_equal(["1 []", "2 [\"seconds\", \"map\", \"zone\", \"pokedex\"]", "3 [\"damaged\"]"])
 	assert_array(screen.selections.slice(-1)).is_equal(["Card2"])
 	_press("ui_accept")
 	screen.erase = true

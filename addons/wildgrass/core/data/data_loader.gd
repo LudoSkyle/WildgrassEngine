@@ -4,6 +4,7 @@
 ## anything with `pending_loads()` (`[[id, path]]` of its files not read
 ## yet), `source_ids()` (the ids its sources list and nothing gave yet),
 ## `adopt(id, resource)` and `find(id, report)`.
+class_name WgDataService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

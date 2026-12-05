@@ -3,6 +3,7 @@
 ## character's cell among the walkers. `show()` starts one; it enters, stays
 ## while its character stays on that cell, then leaves; a state over that
 ## does not loop ends it. Gone with its map; not saved.
+class_name WgParticlesService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

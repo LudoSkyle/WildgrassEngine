@@ -1,6 +1,7 @@
 ## The weather of the maps outside: the one on, a map's own, and the
 ## weathers known (registered, then `res://weather/<id>.tres`, then what
 ## sources give; `none`, the engine's).
+class_name WgWeatherService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

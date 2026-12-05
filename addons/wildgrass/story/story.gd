@@ -1,5 +1,6 @@
 ## Where the player is in the story: named flags and values, and conditions
 ## on them.
+class_name WgStoryService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

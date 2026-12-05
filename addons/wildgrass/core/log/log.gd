@@ -1,4 +1,5 @@
 ## Engine logger: levels, channels, coloured console output.
+class_name WgLogService
 extends RefCounted
 
 ## Emitted for every message that passes the level filter.

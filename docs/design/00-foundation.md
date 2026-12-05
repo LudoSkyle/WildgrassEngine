@@ -12,7 +12,7 @@ addons/wildgrass/          the addon, the only thing a game installs
 ├── plugin.cfg, plugin.gd  editor plugin: autoload, shader global, path settings
 ├── wildgrass.gd           the "Wildgrass" autoload
 └── core/
-    ├── clock/  config/  display/  hooks/  log/  paths/  screens/
+    ├── clock/  config/  display/  hooks/  log/  paths/  screens/  services/
 tests/                     gdUnit4 tests
 tools/                     install_gdunit4.sh, run_tests.sh
 ```
@@ -23,7 +23,12 @@ tools/                     install_gdunit4.sh, run_tests.sh
 Wildgrass.paths  .log  .config  .display  .hooks  .clock  .screens
 ```
 
-- Built in that order; each one statically typed.
+- Built in that order, and linked to each other, by one builder:
+  `WgServices.build()` (`core/services/`, feature 0 bis). The autoload holds
+  a `WgServices`; `Wildgrass.party` gives `services.party`. The tests' world
+  calls the same builder.
+- Each service has a class name ending in `Service` (`WgPartyService`): a
+  game types it as `var party: WgPartyService = Wildgrass.party`.
 - Replace one with a subclass: project setting `wildgrass/services/<name>`
   (e.g. `wildgrass/services/display`). A script that does not extend the
   service is refused.

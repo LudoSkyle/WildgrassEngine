@@ -1,4 +1,5 @@
 ## Game time: advances with the game, not the wall clock.
+class_name WgClockService
 extends RefCounted
 
 const SHADER_GLOBAL := &"game_time"

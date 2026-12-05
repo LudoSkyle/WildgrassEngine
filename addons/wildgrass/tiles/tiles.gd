@@ -1,6 +1,7 @@
 ## What a cell is made of: what blocks it on each level, the edges between
 ## cells, and named tile data. Read straight from the TileSets of the maps
 ## shown.
+class_name WgTilesService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

@@ -1,5 +1,6 @@
 ## The way into a game: splashes, the language at first launch, the title
 ## screen and its choices, a new game or one continued, and back to the title.
+class_name WgTitleService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

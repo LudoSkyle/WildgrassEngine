@@ -2,6 +2,7 @@
 ## (page `game`, where a game's tools go by default), each a line of the
 ## first page. The pause menu's Debug entry opens them when the `debug`
 ## config allows.
+class_name WgDebugService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

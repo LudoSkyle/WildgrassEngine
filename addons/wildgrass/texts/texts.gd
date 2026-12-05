@@ -1,4 +1,5 @@
 ## The language of the game, and the texts it shows, placeholders filled.
+class_name WgTextsService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

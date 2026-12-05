@@ -2,6 +2,7 @@
 ## `footprints`, the topmost tile of the cell deciding) puts a pair there,
 ## one foot each side of its way, the leading foot changing each step. A
 ## print darkens the ground for half its life, then fades.
+class_name WgFootprintsService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

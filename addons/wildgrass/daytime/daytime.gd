@@ -1,5 +1,6 @@
 ## The hour of the game, the player's clock or an hour of its own, and the
 ## moments of the day it falls in: their tint and light.
+class_name WgDaytimeService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

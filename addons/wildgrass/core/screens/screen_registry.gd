@@ -2,6 +2,7 @@
 ## `set_scene()`, the project setting `wildgrass/screens/<name>`, the default
 ## given to `register()`. Open screens stack; only the top one gets input.
 ## Every screen's scene is read as the game starts and kept (`prepare_all()`).
+class_name WgScreensService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

@@ -1,5 +1,6 @@
 ## The walkers in the game: who stands or steps where, so that no two go to the
 ## same cell, and what they need to walk.
+class_name WgWalkersService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

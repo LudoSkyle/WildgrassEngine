@@ -1,6 +1,7 @@
 ## The Studio layer: recognises a Pokémon Studio project and turns its files
 ## into the engine's settings and data, through the engine's public API only.
 ## Nothing of the engine depends on it.
+class_name WgStudioService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

@@ -62,7 +62,7 @@ func test_a_game_written_comes_back_whole() -> void:
 	assert_array(_events).is_equal(["written 1", "new game 2", "loaded 1"])
 	var file := _file(1)
 	assert_int(int(file["format"])).is_equal(1)
-	assert_array(file["parts"].keys()).is_equal(["story", "quests", "bag", "clock", "map"])
+	assert_array(file["parts"].keys()).is_equal(["story", "quests", "bag", "berries", "trainer", "pokemon", "party", "clock", "daytime", "pokedex", "encounters", "followers", "map", "screen", "look", "audio", "lists"])
 	assert_bool(FileAccess.file_exists(_world.save.path_of(1) + ".tmp")).is_false()
 
 
@@ -116,20 +116,20 @@ func test_a_new_game_resets_every_part_then_tells_the_game() -> void:
 
 
 func test_a_part_no_one_added_is_kept_and_one_the_file_lacks_is_reset() -> void:
-	_world.sandbox.write_json("saves/saves/game-1.json", {"format": 1, "parts": {"story": {"flags": ["met"]}, "pokedex": {"seen": [25]}}})
+	_world.sandbox.write_json("saves/saves/game-1.json", {"format": 1, "parts": {"story": {"flags": ["met"]}, "medals": {"won": [25]}}})
 	_world.bag.add(&"potion")
 	assert_bool(await _world.save.load_game(1)).is_true()
 	assert_bool(_world.story.has(&"met")).is_true()
 	assert_int(_world.bag.count(&"potion")).is_equal(0)
 	_world.save.write()
-	assert_that(_file(1)["parts"]["pokedex"]).is_equal({"seen": [25.0]})
+	assert_that(_file(1)["parts"]["medals"]).is_equal({"won": [25.0]})
 	_world.save.new_game(2)
 	_world.save.write()
-	assert_bool(_file(2)["parts"].has("pokedex")).is_false()
+	assert_bool(_file(2)["parts"].has("medals")).is_false()
 
 
 func test_reset_empties_every_part_and_forgets_the_game_telling_no_one() -> void:
-	_world.sandbox.write_json("saves/saves/game-1.json", {"format": 1, "parts": {"pokedex": {"seen": [25]}}})
+	_world.sandbox.write_json("saves/saves/game-1.json", {"format": 1, "parts": {"medals": {"won": [25]}}})
 	assert_bool(await _world.save.load_game(1)).is_true()
 	_play()
 	_events.clear()
@@ -139,7 +139,7 @@ func test_reset_empties_every_part_and_forgets_the_game_telling_no_one() -> void
 	assert_int(_world.bag.money).is_equal(0)
 	assert_array(_events).is_empty()
 	_world.save.write(2)
-	assert_bool(_file(2)["parts"].has("pokedex")).is_false()
+	assert_bool(_file(2)["parts"].has("medals")).is_false()
 
 
 func test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_told() -> void:
@@ -158,7 +158,7 @@ func test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_tol
 	assert_bool(done[0]).is_true()
 	assert_array(order).is_equal(["late", "loaded 1"])
 	assert_bool(_world.save.add_part(&"bag", Callable(), Callable(), Callable())).is_false()
-	assert_array(_world.save.part_names()).is_equal([&"story", &"quests", &"bag", &"clock", &"map", &"late"])
+	assert_array(_world.save.part_names()).is_equal([&"story", &"quests", &"bag", &"berries", &"trainer", &"pokemon", &"party", &"clock", &"daytime", &"pokedex", &"encounters", &"followers", &"map", &"screen", &"look", &"audio", &"lists", &"late"])
 	assert_array(_world.logged).is_equal(["ERROR a part 'bag' is already added"])
 
 
@@ -204,7 +204,7 @@ func test_a_summary_shows_the_play_time_and_what_the_game_adds() -> void:
 		return summary)
 	_world.clock.advance(60.0)
 	_world.save.write(1)
-	assert_that(_world.save.summary(1)).is_equal({"seconds": 60.0, "map": "", "zone": "", "name": "Ludo 1"})
+	assert_that(_world.save.summary(1)).is_equal({"seconds": 60.0, "map": "", "zone": "", "pokedex": 0.0, "name": "Ludo 1"})
 	assert_that(_world.save.summary(2)).is_equal({})
 
 

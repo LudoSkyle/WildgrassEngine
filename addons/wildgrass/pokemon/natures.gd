@@ -2,6 +2,7 @@
 ## (`res://natures/<id>.tres`), then what sources give, each read the first
 ## time it is asked for. The engine ships none. A Pokémon's nature is drawn
 ## by number: a number modulo `count()`, then the nature of that number.
+class_name WgNaturesService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
