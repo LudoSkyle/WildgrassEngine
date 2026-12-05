@@ -1,6 +1,6 @@
 # Feature 22b — Studio's scripts, written by hand
 
-Status: proposed (Ludovic's decision of 05/12, to agree in detail).
+Status: agreed (Ludovic, 05/12: the three proposals as written).
 
 A Studio project brings its data (Pokémon, moves, items, maps, events) and
 its scripts, in Ruby. The engine uses the data. **It does not translate the
