@@ -16,8 +16,8 @@ Measured on `develop` (098386b):
 | | Count |
 |---|---|
 | Services built by the autoload | 47 |
-| Service scripts with a `class_name` | 0 |
-| Fields holding another service, typed `Object` | 112, in 37 files |
+| Service scripts with a `class_name` | 0 (of the 52 scripts the autoload preloads) |
+| Fields typed `Object` | 112, in 37 files: about 108 hold a service, 2 the engine itself, 2 something else |
 | Calls to a service by name, `x.call(&"all")` | about 355 (of 385 `call(&"…")`) |
 | Services reached by name, `x.get(&"maps")` | 116 |
 | Screens with their own copy of `_service()` (a service from the open's arguments, else from `/root/Wildgrass` by name) | 17 |
@@ -78,24 +78,31 @@ a `class_name` makes a service a public class of the engine.
 - A game's replacement service (`wildgrass/services/<name>`) already must
   extend the engine's (feature 0): it fits the typed field as it is.
 
-### 2. One builder
+### 2. One holder, one builder
 
-The order of the services and their links are written **once**, in a
-builder (`core/services/services_builder.gd`). The autoload and the tests'
-world both call it. Adding a service is one place; the two lists cannot
-drift.
-
-The builder fills the services into an object that has a typed field per
-service (the autoload, the tests' world). The autoload keeps its public
-names: `Wildgrass.party` is still `Wildgrass.party`.
+- **`WgServices`**, a plain object with one typed field per service
+  (`var party: WgPartyService`). It is the engine's services, together, with
+  their types (decision 6).
+- **The builder** (`WgServices.build(...)`) makes every service in order and
+  links them: the order and the links are written **once**. The autoload and
+  the tests' world both call it. Adding a service is one place; the two
+  lists cannot drift.
+- The autoload holds one `WgServices` and keeps its public names:
+  `Wildgrass.party` is still `Wildgrass.party` (a read-only property giving
+  `services.party`). The tests' world holds one too.
+- Nothing is filled by name: a probe shows that Godot's `set()` silently
+  refuses an object of the wrong type on a typed field (no message, the
+  field stays as it was). A fill by name would hide the very mistakes this
+  change is for.
 
 ### 3. The screens take their services typed
 
-A screen declares the services it uses as typed fields (`var party:
-WgPartyService`). The screen registry fills them as it opens the screen:
-from the open's arguments if given there (a test, a screen opening
-another), else from the engine. One function in `WgScreen`, not 17 copies.
-A screen's `_prepare(services)` gets the autoload typed.
+- The screen registry gives each screen the `WgServices` before
+  `_on_open`; a screen reads `services.party`, typed. One way for all, not
+  17 copies of `_service()`.
+- A screen that opens another gives it its own `WgServices`; a test gives a
+  `WgServices` holding its stand-ins.
+- A screen's static `_prepare(services)` gets the `WgServices`, typed.
 
 ### 4. It stays so
 
@@ -105,7 +112,8 @@ method or a property called on a value with no known type). The project
 already does it for `untyped_declaration`. A field typed `Object` again
 then breaks the parse as soon as it is used by `.method()`. A call by name
 (`call(&"…")`) is not caught by Godot: a test reads the addon and fails on
-`call(&"` or `get(&"` on a service's name, the 30 kept ones listed.
+`call(&"` or `get(&"` on a service's name, the 30 kept ones listed (each
+with its reason).
 
 How many places these warnings flag beyond the services (values read from
 JSON, `Variant`s) is measured at step 1; if they are many, decision 4.
@@ -125,37 +133,52 @@ JSON, `Variant`s) is measured at step 1; if they are many, decision 4.
    the 168 classes that exist (`WgScreen`, `WgEncounters`, `WgWeather`),
    and a reader sees at once a service from a resource or a node. Else:
    the short name (`WgParty`), and a suffix only for the three taken.
-3. **The tests' stand-ins.** 14 classes in the tests stand in for a service
-   without extending it (`FakeAudio`, `Sounds`, `Services`, `FakeEvents`,
-   `FakeTiles`…). A typed field refuses them. Proposed: each extends the
-   service it stands for (as `ScriptedMaker` already does); about 14 small
-   changes.
+3. **The tests' stand-ins.** About 10 classes in the tests stand in for one
+   service without extending it (`FakeAudio`, `Sounds`, `FakeEvents`,
+   `FakeTiles`…): a typed field refuses them. Proposed: each extends the
+   service it stands for, as `ScriptedMaker` already does. The 4 `Services`
+   classes of the Studio look tests stand in for the whole engine: they
+   become a `WgServices` holding their stand-ins.
 4. **The guard.** Proposed: the two warnings as errors, plus the test on
    `call(&"`. If the warnings flag too many places outside the services
    (step 1 measures), only the test.
-5. **When.** Proposed: now, before step 4 of feature 33: the battles are the
-   largest user of the links by name (`battles.gd`, `battle_screen.gd`), and
-   each step of the battles adds more. Else: between two steps of feature 33.
+5. **When.** Where the links by name are (calls and `get(&"…")` by area):
+   events 199, the Studio layer 183, the party 81, the battles 57, all the
+   rest about 50. The largest files: the Studio context 56, the engine's
+   script context 43, the event runner 43, the battles 37, the Studio
+   character 30. Each step of feature 33 adds links to the battles and the
+   party. Proposed: now, before step 4. Else: after feature 33, or between
+   two of its steps.
+6. **The holder.** Proposed: `WgServices` (above), held by the autoload and
+   by the tests' world, the autoload's names kept as read-only properties.
+   Else: the autoload gets a `class_name` (`WgEngine`) and is itself the
+   holder; but the tests' world is not the autoload, and making it one would
+   build the whole engine (display, title, screens) in every test.
 
 ## Order
 
 Each step leaves the suite green and the sample's judges at zero.
 
-1. The `class_name`s, the builder, the tests' world on it; the guard's
-   warnings measured.
-2. The links, one area at a time: walking and maps; events and scripts;
-   bag, party and Pokémon; battles; the rest. The `call(&"` count goes down
-   at each.
-3. The screens: the one function in `WgScreen`; the 17 copies removed.
-4. The guard on; the stand-ins of the tests.
-5. The Studio layer's own links (its context, its character, its bag…),
-   last: it uses the engine's services, the engine never names it.
+1. The `class_name`s, `WgServices` and its builder, the autoload and the
+   tests' world on it; the guard's warnings measured. (small: 47 lines added,
+   92 lines of links become one list)
+2. The links, one area at a time, the uses by name going down at each: the
+   small areas first (about 50); the party (81); the battles (57); the
+   events and the scripts (199).
+3. The screens: `services` given by the registry; the 17 copies removed.
+4. The Studio layer (183): it uses the engine's services, the engine never
+   names it, so it comes after them. As large as the events.
+5. The guard on; the stand-ins of the tests.
 
 ## Rules
 
-- No behaviour changes. The proof: the whole suite, unchanged in what it
-  checks, and the sample's judges all at zero, with the engine copied fresh
-  (its new `class_name`s seen by a project that never had them).
+- Nothing changes for the player. The proof: the whole suite, unchanged in
+  what it checks, and the sample's judges all at zero, with the engine
+  copied fresh (its new `class_name`s seen by a project that never had
+  them).
+- **What changes for a game's code** (the API): 47 new global class names
+  (decision 2), and a screen or service given an object that does not
+  extend the service it stands for is refused (it worked by name before).
 - The engine never gets a typed link to the Studio layer (feature 10 bis).
 - A link that did not hold its service strongly (a `weakref`) keeps not
   holding it: the type changes, not who owns whom.
@@ -164,10 +187,11 @@ Each step leaves the suite green and the sample's judges at zero.
 ## Tests
 
 - The whole suite, at each step, exit 0, no leak.
-- New: the builder builds every service of the settings and links each one
-  (a service missing in the list fails); a screen gets its services from
-  the arguments, else from the engine; the guard test fails on a call by
-  name added to a service.
+- New: the builder builds every service and links each one (a field of
+  `WgServices` left empty fails); a game's replacement service
+  (`wildgrass/services/<name>`) still takes the place of the engine's; a
+  screen gets the `WgServices` of the one that opens it, else the engine's;
+  the guard test fails on a call by name added to a service.
 - The sample: every judge at zero after the last step, the real game
   played once.
 
