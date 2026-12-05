@@ -140,7 +140,9 @@ func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> voi
 	var built := _events.build_commands(list)
 	assert_array(built.slice(0, 4).map(func(made: WgEventCommand) -> int: return (made as WgEventRaw).code)).is_equal([207, 355, 655, 204])
 	assert_array((built[3] as WgEventRaw).parameters).is_equal([0, "panorama", 0])
-	assert_array([(built[4] as WgEventIf).kind, (built[4] as WgEventIf).about, (built[5] as WgEventIf).about]).is_equal([WgEventIf.Kind.UNSUPPORTED, "script empty?", "actor condition"])
+	assert_array([(built[4] as WgEventIf).kind, (built[4] as WgEventIf).about, (built[5] as WgEventIf).about]).is_equal([WgEventIf.Kind.UNSUPPORTED, "a script to write: %s.gd" % StudioEvents.hash_of("$bag.empty?"), "actor condition"])
+	assert_str((built[1] as WgEventRaw).about).is_equal("a script to write: %s.gd" % StudioEvents.hash_of("Mod::Follow.smart_disable\nmore"))
+	assert_str((built[0] as WgEventRaw).about).is_empty()
 	var counts := {}
 	counts.merge(_events.raw_counts)
 	assert_dict(counts).is_equal({"Show Animation": 1, "script smart_disable": 1, "Change Map Settings": 1, "condition: script empty?": 1, "condition: actor condition": 1})
@@ -175,65 +177,6 @@ func test_a_wild_troop_s_battle_is_a_wild_battle_another_kept() -> void:
 	assert_array([built[0].can_lose, built[1].can_lose, built[1].can_flee]).is_equal([false, true, true])
 
 
-func test_a_script_of_studio_s_words_is_written_in_gdscript_others_kept_raw() -> void:
-	var cases := {
-		"set_self_switch(true, \"A\", 7)": "set_self_switch(true, \"A\", 7)",
-		"set_self_switch(false,'B',1, 19)": "set_self_switch(false, \"B\", 1, 19)",
-		"set_self_switch(true,\"C\",3,map_id = 19)": "set_self_switch(true, \"C\", 3, 19)",
-		"$game_player.moveto(3, 4); $game_player.direction = 6": "gp.moveto(3, 4)\ngp.direction = 6",
-		"PFM::Text.set_variable(\"[TEAM]\", gv[2])": "text.set_variable(\"[TEAM]\", gv(2))",
-		"@choices = nil": "memory[\"choices\"] = null",
-		"cry_pokemon(:pikachu, volume: 80, form: 1)": "cry_pokemon(&\"pikachu\", {volume = 80, form = 1})",
-		"delete_this_event_forever": "delete_this_event_forever()",
-		"$game_switches[4] = gv[1] >= 2": "set_gs(4, gv(1) >= 2)",
-		"get_character(3).direction = 2": "get_character(3).direction = 2",
-		# The wild encounters' words (feature 31).
-		"$wild_battle.any_fish?(:normal, true)": "wild_battle.any_fish(&\"normal\", true)",
-		"$wild_battle.check_fishing_chances(:mega)": "wild_battle.check_fishing_chances(&\"mega\")",
-		"$wild_battle.any_hidden_pokemon?": "wild_battle.any_hidden_pokemon()",
-		"gp.enter_in_fishing_state": "gp.enter_in_fishing_state()",
-	}
-	for ruby: String in cases:
-		var made := _built(355, [ruby]) as WgEventScript
-		assert_object(made).override_failure_message(ruby).is_not_null()
-		assert_str(made.source).override_failure_message(ruby).is_equal(cases[ruby])
-	var lines := _events.build_commands([command(355, ["gv[26] = 3"]), command(655, ["gv[26] += 2"]), command(655, ["gv[27] -= gv[26] * 2"])])
-	assert_int(lines.size()).is_equal(1)
-	assert_str((lines[0] as WgEventScript).source).is_equal("set_gv(26, 3)\nset_gv(26, gv(26) + 2)\nset_gv(27, gv(27) - gv(26) * 2)")
-	var kept := _events.build_commands([
-		command(355, ["(1..3).each { |id| set_self_switch(true, 'A', id) }"]),
-		command(355, ["set_self_switch(true, \"A\", id_event)"]),
-		command(355, ["Mod::Follow.smart_enable"]), command(655, ["gv[1] = 2"]),
-		command(355, ["gs[3] += 1"]),
-	])
-	assert_array(kept.map(func(built: WgEventCommand) -> bool: return built is WgEventRaw)).is_equal([true, true, true, true, true])
-
-
-func test_sheets_followers_and_paths_are_written_in_gdscript() -> void:
-	var cases := {
-		"get_character(20).find_path(to: [18, 46])\nwait_event(20)": "get_character(20).find_path({to = [18, 46]})\nwait_event(20)",
-		"find_path(to:[21, 27], tries: :infinity)": "find_path({to = [21, 27], tries = &\"infinity\"})",
-		"find_path(to: [gp.x - 1, gp.y])": "find_path({to = [gp.x - 1, gp.y]})",
-		"animate_from_charset([0,1,2,3],80,reverse:false,repeat:true)": "animate_from_charset([0, 1, 2, 3], 80, {reverse = false, repeat = true})",
-		"ge(4).animate_from_charset([0,1,2,3],45,repeat:gv[27],reset_at_end:true,last_frame_delay:true)": "ge(4).animate_from_charset([0, 1, 2, 3], 45, {repeat = gv(27), reset_at_end = true, last_frame_delay = true})",
-		"wait_charset_animation(5)": "wait_charset_animation(5)",
-		"get_character(20).set_follower(gp)": "get_character(20).set_follower(gp)",
-		"gp.set_follower(get_character(0))": "gp.set_follower(get_character(0))",
-		"gp.reset_follower\nget_character(3).stop_path": "gp.reset_follower()\nget_character(3).stop_path()",
-		"ge(2).cancel_charset_animation; ge(2).wait_charset_animation": "ge(2).cancel_charset_animation()\nge(2).wait_charset_animation()",
-		"detect_player(4, :right)": "detect_player(4, &\"right\")",
-		"$game_variables[27] = ($game_variables[103] - $game_variables[26]).abs": "set_gv(27, abs(gv(103) - gv(26)))",
-		"emotion(:exclamation, wait=70, oy_offset: 4)": "emotion(&\"exclamation\", 70, {oy_offset = 4})",
-		"emotion(:music, 0, 0, oy_offset: 10)": "emotion(&\"music\", 0, 0, {oy_offset = 10})",
-		"emotion_on_multiple_npc(:poison, [-1, 5], 34, oy_offset: 10)": "emotion_on_multiple_npc(&\"poison\", [-1, 5], 34, {oy_offset = 10})",
-		"gp.emotion(:joy, 60)": "gp.emotion(&\"joy\", 60)",
-	}
-	for ruby: String in cases:
-		var made := _built(355, [ruby]) as WgEventScript
-		assert_object(made).override_failure_message(ruby).is_not_null()
-		assert_str(made.source).override_failure_message(ruby).is_equal(cases[ruby])
-
-
 func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() -> void:
 	var root := "user://studio_intro_test"
 	for file: String in ["audio/bgm/Wild Battle.ogg", "Data/x"]:
@@ -255,119 +198,22 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 	# The sheets they show, copied with the maps'.
 	var lists := [[command(322, [1, "", 0, "hero", 0]), command(355, ["$game_player.set_appearance_set('player')"])]]
 	assert_array(StudioEvents.sheets_of([], lists)).is_equal(["hero", "player_m_walk", "player_m_run", "player_m_pokecenter", "player_f_walk", "player_f_run", "player_f_pokecenter"])
-	var cases := {
-		"$trainer.define_gender(false)\n$trainer.name = 'Ethan'": "game_trainer.define_gender(false)\ngame_trainer.name = \"Ethan\"",
-		"$game_player.set_appearance_set('player')": "gp.set_appearance_set(\"player\")",
-		"$bag.locked = true": "bag.locked = true",
-	}
-	for ruby: String in cases:
-		assert_str((_built(355, [ruby]) as WgEventScript).source).override_failure_message(ruby).is_equal(cases[ruby])
 
 
-func test_a_script_condition_is_written_as_a_gdscript_expression() -> void:
-	var cases := {
-		"trainer_spotted(4)": "trainer_spotted(4)",
-		"player_spotted_rect?(3, 2)": "player_spotted_rect(3, 2)",
-		"player_spotted_directional?(up: 3, down: 4)": "player_spotted_directional({up = 3, down = 4})",
-		"detect_player(4, :right) && gp.direction == 8": "detect_player(4, &\"right\") and gp.direction == 8",
-		"!gs[17] && !gs[23]": "not gs(17) and not gs(23)",
-		"gs[37] || gs[38]": "gs(37) or gs(38)",
-		"$game_switches[17] == true && gp.direction == 6": "gs(17) == true and gp.direction == 6",
-		"gv[26] >= 16 && get_self_switch('A', 17, 21) == false": "gv(26) >= 16 and get_self_switch(\"A\", 17, 21) == false",
-		"(gs[1] || gs[2]) && !(gv[4] > 1)": "(gs(1) or gs(2)) and not gv(4) > 1",
-		"gs[1] && (gs[2] && gs[3])": "gs(1) and (gs(2) and gs(3))",
-		"gv[26] % 3 == 0": "gv(26) % 3 == 0",
-		"gv[1] - (gv[2] - 3) < -gv[4]": "gv(1) - (gv(2) - 3) < -gv(4)",
-		"$game_map.events[6].x == 24": "get_character(6).x == 24",
-		"ge.x == 22 && ge.y == 33": "ge().x == 22 and ge().y == 33",
-		"!gs[1] == false": "(not gs(1)) == false",
-		"(gv[1] == 1) == true": "(gv(1) == 1) == true",
-		"!(gs[1] || gs[2])": "not (gs(1) or gs(2))",
-		"get_self_switch(\"B\")": "get_self_switch(\"B\")",
-		"$bag.contain_item?(:coin_case)": "bag.contain_item(&\"coin_case\")",
-		"!$bag.has_item?(:hm03) && $bag.item_quantity(:intriguing_stone) >= 5": "not bag.has_item(&\"hm03\") and bag.item_quantity(&\"intriguing_stone\") >= 5",
-		# A system tag faced, by the reference's names (feature 31).
-		"gp.front_system_tag == ::Game_Player::HeadButt": "gp.front_system_tag == 388",
-		"$game_player.front_system_tag == ::GameData::SystemTags::WaterFall": "gp.front_system_tag == 387",
-		"$wild_battle.any_fish?(:normal)": "wild_battle.any_fish(&\"normal\")",
-	}
-	for ruby: String in cases:
-		var made := _built(111, [12, ruby]) as WgEventIf
-		assert_int(made.kind).override_failure_message(ruby).is_equal(WgEventIf.Kind.SCRIPT)
-		assert_str(made.source).override_failure_message(ruby).is_equal(cases[ruby])
-	for ruby: String in ["$bag.empty?", "gv[1] == 2 == true", "x ? 1 : 2"]:
-		assert_int((_built(111, [12, ruby]) as WgEventIf).kind).override_failure_message(ruby).is_equal(WgEventIf.Kind.UNSUPPORTED)
-	assert_int(_events.raw_counts.get("condition: script empty?", 0)).is_equal(1)
-
-
-func test_the_party_s_words_are_written_as_studio_s_context_names_them() -> void:
-	var conditions := {
-		"player_spotted?(3) && $actors.empty?": "player_spotted(3) and actors.empty()",
-		"$actors.size < 6": "actors.size() < 6",
-		"$actors[gv[43]].form == 5": "actors.at(gv(43)).form == 5",
-		"gv[43] >= 0 && $actors[gv[43]].db_symbol == :rotom": "gv(43) >= 0 and actors.at(gv(43)).db_symbol == &\"rotom\"",
-		"$actors[0].loyalty < 192": "actors.at(0).loyalty < 192",
-		"$actors[gv[45]].egg?": "actors.at(gv(45)).egg()",
-		"$actors[gv[43]].shiny": "actors.at(gv(43)).shiny",
-		"$pokemon_party.pokemon_alive == 1 && !$actors[gv[45]].dead?": "pokemon_party.pokemon_alive() == 1 and not actors.at(gv(45)).dead()",
-		"gp.offset_screen_y == -256": "gp.offset_screen_y == -256",
-		"get_character(10).offset_screen_y % 3 == 0": "get_character(10).offset_screen_y % 3 == 0",
-	}
-	for ruby: String in conditions:
-		var made := _built(111, [12, ruby]) as WgEventIf
-		assert_int(made.kind).override_failure_message(ruby).is_equal(WgEventIf.Kind.SCRIPT)
-		assert_str(made.source).override_failure_message(ruby).is_equal(conditions[ruby])
-	var scripts := {
-		"$pokemon_party.heal_party": "pokemon_party.heal_party()",
-		"call_party_menu": "await call_party_menu()",
-		"call_party_menu(27, $actors, :select)": "await call_party_menu(27, actors, &\"select\")",
-		"call_party_menu\n@pokemon = $actors[gv[Mod::Var::Party_Menu_Sel]]": "await call_party_menu()\nmemory[\"pokemon\"] = actors.at(gv(43))",
-		"gs[::Mod::Sw::Gender] = true": "set_gs(1, true)",
-		"::PFM::Text.reset_variables": "text.reset_variables()",
-		"$game_temp.temp_team.empty?": "game_temp.temp_team.is_empty()",
-		"$actors[gv[43]].form = 4": "actors.at(gv(43)).form = 4",
-		"add_pokemon(:caterpie, 5)": "add_pokemon(&\"caterpie\", 5)",
-		"add_specific_pokemon(id: :heliolisk, level: 35, given_name: \"Smaug\", moves: [:surf], shiny: true)":
-			"add_specific_pokemon({id = &\"heliolisk\", level = 35, given_name = \"Smaug\", moves = [&\"surf\"], shiny = true})",
-		"@froslass = PFM::Pokemon.generate_from_hash(id: :froslass, level: 30)": "memory[\"froslass\"] = pokemon_from_hash({id = &\"froslass\", level = 30})",
-		"PFM::Text.set_variable(\"[POKE]\", $actors[gv[43]].given_name)": "text.set_variable(\"[POKE]\", actors.at(gv(43)).given_name)",
-		"@choices = [ext_text(3, 147),\next_text(3, 148)]": "memory[\"choices\"] = [ext_text(3, 147), ext_text(3, 148)]",
-		"gp.offset_screen_y = gp.offset_shadow_screen_y = 0": "gp.offset_shadow_screen_y = 0\ngp.offset_screen_y = gp.offset_shadow_screen_y",
-		"gp.offset_screen_y -= 16\ngp.offset_shadow_screen_y = gp.offset_screen_y": "gp.offset_screen_y -= 16\ngp.offset_shadow_screen_y = gp.offset_screen_y",
-		"get_character(10).offset_screen_y += 24": "get_character(10).offset_screen_y += 24",
-		"ge(7).z = 0": "ge(7).z = 0",
-		"gp.offset_screen_y = gp.offset_shadow_screen_y = nil": "gp.offset_shadow_screen_y = null\ngp.offset_screen_y = gp.offset_shadow_screen_y",
-		"Mod::FollowMe.smart_disable\ngp.shadow_disabled = true\ngp.leave_cycling_state": "follow_me.smart_disable()\ngp.shadow_disabled = true\ngp.leave_cycling_state()",
-		"gp.reset_follower\nOther::Mod::FollowMe.update": "gp.reset_follower()\nfollow_me.update()",
-		"gm.scroll_up(16)\n$game_map.scroll_down(8)": "gm.scroll_up(16)\ngm.scroll_down(8)",
-		"choice(26, 5, \"19, 168 Morning\", \"19,169 Midday\", \"Night\")": "choice(26, 5, \"19, 168 Morning\", \"19,169 Midday\", \"Night\")",
-	}
+func test_no_ruby_is_translated_a_script_without_its_file_stays_raw() -> void:
+	# Scripts made only of Studio's words: the engine still writes none of them.
+	var scripts := ["set_self_switch(true, \"A\", 7)", "delete_this_event_forever", "gv[26] = 3", "$pokemon_party.heal_party"]
 	for ruby: String in scripts:
-		var made := _built(355, [ruby]) as WgEventScript
-		assert_object(made).override_failure_message(ruby).is_not_null()
-		assert_str(made.source).override_failure_message(ruby).is_equal(scripts[ruby])
-	assert_bool(_events.messages.translations.has("dialogs.3.147")).is_true()
-	assert_bool(_events.messages.translations.has("dialogs.3.148")).is_true()
-	assert_bool(_events.messages.translations.has("dialogs.19.168")).is_true()
-	assert_bool(_events.messages.translations.has("dialogs.19.169")).is_true()
-	var kept := _events.build_commands([
-		command(355, ["$actors.any? { |pkm| pkm.db_symbol == :rotom }"]),
-		command(355, ["$actors[0].forget_skill(:surf)"]),
-		command(355, ["@team[0].name"]),
-		command(355, ["$actors[0].level = 5"]),
-		command(355, ["$actors[0].form.to_s"]),
-		command(355, ["$actors.first.form"]),
-		command(355, ["set_gv(1, $actors[0].form.level)"]),
-		command(355, ["choice(26, -1, *@choices)"]),
-		command(355, ["Mod::Elsewhere.smart_disable"]),
-		command(355, ["gp.x = 3"]),
-		command(355, ["gp.offset_screen_y = gp.x = 3"]),
-		command(355, ["gm.scroll_far(3)"]),
-	])
-	assert_array(kept.map(func(built: WgEventCommand) -> bool: return built is WgEventRaw)).is_equal([true, true, true, true, true, true, true, true, true, true, true, true])
+		assert_object(_built(355, [ruby]) as WgEventRaw).override_failure_message(ruby).is_not_null()
+	for ruby: String in ["gs[37] || gs[38]", "trainer_spotted(4)"]:
+		assert_int((_built(111, [12, ruby]) as WgEventIf).kind).override_failure_message(ruby).is_equal(WgEventIf.Kind.UNSUPPORTED)
+	var route := {"repeat": false, "skippable": false, "list": [{"code": 45, "parameters": ["animate_from_charset([1],12)"]}, {"code": 0, "parameters": []}]}
+	var step := _events.build_route(route).steps[0]
+	assert_array([step.call, step.original]).is_equal(["", "animate_from_charset([1],12)"])
+	assert_int(_events.to_translate.size()).is_equal(7)
 
 
-func test_the_project_s_translation_wins_and_a_script_not_translated_gets_its_file() -> void:
+func test_the_project_s_file_wins_and_a_script_without_one_gets_its_file_to_write() -> void:
 	var folder := "user://studio_scripts_test"
 	_events.scripts_folder = folder
 	DirAccess.make_dir_recursive_absolute(folder + "/to_translate")
@@ -381,16 +227,25 @@ func test_the_project_s_translation_wins_and_a_script_not_translated_gets_its_fi
 	assert_str((_built(355, [ruby]) as WgEventScript).source).is_equal("var answer := await ask(\"?\", [ext_text(5, 6)])\n\nset_value(&\"variable_26\", answer + 1)")
 	assert_bool(_events.messages.translations.has("dialogs.5.6")).is_true()
 	assert_str((_built(111, [12, "seen_by(3)"]) as WgEventIf).source).is_equal("sees_player(3)")
-	assert_object(_built(355, ["wave(1)\nwave(2)"]) as WgEventRaw).is_not_null()
 	var waiting := "%s/to_translate/%s.gd" % [folder, StudioEvents.hash_of("wave(1)\nwave(2)")]
+	assert_str((_built(355, ["wave(1)\nwave(2)"]) as WgEventRaw).about).is_equal("a script to write: " + waiting)
 	assert_bool(FileAccess.file_exists(waiting)).is_true()
 	assert_str(FileAccess.get_file_as_string(waiting)).contains("#   wave(1)\n#   wave(2)").contains("func run() -> void:\n\tpass")
+	# The modules' names it quotes are hidden, the first of each chain.
+	var named := "Mod::Follow.go\ngv[::Other::Var::TMP5] = Ab::Cd.new(x::y)"
+	_built(355, [named])
+	var quoted := FileAccess.get_file_as_string("%s/to_translate/%s.gd" % [folder, StudioEvents.hash_of(named)])
+	assert_str(quoted).contains("#   <module>::Follow.go\n#   gv[<module>::Var::TMP5] = <module>::Cd.new(x::y)").not_contains("Mod").not_contains("Other")
 	_events.build_commands([command(111, [12, "nope?(1)"])])
 	var condition := "%s/to_translate/%s.gd" % [folder, StudioEvents.hash_of("nope?(1)")]
 	assert_str(FileAccess.get_file_as_string(condition)).contains("func check():\n\treturn false")
 	FileAccess.open(waiting, FileAccess.WRITE).store_string("kept")
 	_built(355, ["wave(1)\nwave(2)"])
 	assert_str(FileAccess.get_file_as_string(waiting)).is_equal("kept")
+	# One nobody wrote in is written again: an older header goes.
+	FileAccess.open(waiting, FileAccess.WRITE).store_string("extends X\n# old\n\n\nfunc run() -> void:\n\tpass\n")
+	_built(355, ["wave(1)\nwave(2)"])
+	assert_str(FileAccess.get_file_as_string(waiting)).not_contains("# old").contains("#   wave(1)")
 	assert_dict(_events.to_translate).contains_keys([StudioEvents.hash_of("wave(1)\nwave(2)"), StudioEvents.hash_of("nope?(1)")])
 	for file in DirAccess.get_files_at(folder + "/to_translate"):
 		DirAccess.remove_absolute(folder + "/to_translate/" + file)
@@ -400,7 +255,7 @@ func test_the_project_s_translation_wins_and_a_script_not_translated_gets_its_fi
 	DirAccess.remove_absolute(folder)
 
 
-func test_files_to_translate_no_longer_waiting_and_untouched_are_removed() -> void:
+func test_files_to_write_no_longer_waiting_and_untouched_are_removed() -> void:
 	const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 	var folder := "user://studio_prune_test"
 	DirAccess.make_dir_recursive_absolute(folder)

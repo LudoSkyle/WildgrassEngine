@@ -42,12 +42,12 @@ to one, nothing left out.
 | 106 Wait `n` | `WgEventWait`, `n / 30` s |
 | 108, 408 Comment | `WgEventComment` |
 | 111 Conditional Branch: switch, variable, self switch, timer, a character facing, money, item (Studio's id read as its dbSymbol), button | `WgEventIf`; an actor, an enemy, a weapon, an armor: `UNSUPPORTED`, false |
-| 111 Conditional Branch: a script | `WgEventIf` `SCRIPT`, in GDScript (see *Scripts*); not translated: `UNSUPPORTED`, false |
+| 111 Conditional Branch: a script | `WgEventIf` `SCRIPT`, in GDScript (see *Scripts*); not written: `UNSUPPORTED`, false |
 | 411 Else, 112 Loop, 413 Repeat, 113 Break, 115 Exit, 116 Erase, 117 Common Event, 118 Label, 119 Jump | `WgEventElse`, `WgEventLoop`, `WgEventRepeat`, `WgEventBreak`, `WgEventExit`, `WgEventErase`, `WgEventCallCommon`, `WgEventLabel`, `WgEventJump` |
 | 121 Switches, 123 Self Switch | `WgEventSetSwitches`, `WgEventSetLocalSwitch` |
 | 201 Transfer Player: a map by its id, or by variables; with or without fade | `WgEventTransfer`: the map's dbSymbol (a map not in the project: raw, counted), or the variables; `dissolve` or `none` |
 | 202 Set Event Location: a cell, variables, another event | `WgEventSetEventLocation` |
-| 355 Script and its 655 lines | `WgEventScript`, in GDScript (see *Scripts*); not translated: raw |
+| 355 Script and its 655 lines | `WgEventScript`, in GDScript (see *Scripts*); not written: raw |
 | 101 Show Text and its 401 lines | `WgEventSay`: its words (see *Messages*) |
 | 102 Show Choices, 402 When, 403 When Cancel | `WgEventChoices` (each choice's words, its cancel), `WgEventWhen`, `WgEventWhenCancel` |
 | 103 Input Number, 104 Text Options | `WgEventInputNumber`, `WgEventTextOptions` |
@@ -96,9 +96,9 @@ Studio's codes, in the order Studio reads them:
 
 A script command (355 and its 655 lines), a script condition, a route's
 script step are written in GDScript with Studio's words (feature 22): the
-project's translation (`studio/scripts/<hash>.gd`), else the importer's
-own (`studio/studio_ruby.gd`), else kept and reported, its file to fill
-written in `studio/scripts/to_translate/`. A script condition becomes a
+project's own, written by hand (`studio/scripts/<hash>.gd`), else kept and
+reported, its file to write made in `studio/scripts/to_translate/`; the
+engine translates no Ruby (feature 22b). A script condition becomes a
 `SCRIPT` condition; feature 21's condition kinds are written no longer.
 
 ## Routes
@@ -111,7 +111,7 @@ a sound effect is found in `audio/se` as Studio finds it (the name in any
 case, then each extension Studio plays) and copied into `res://audio/effects`
 (paths `effects`), the step naming it as written; a sound not found is
 counted. A script line (45) is kept as written in the step's `original`,
-not run, counted by its method (feature 22 translates it).
+not run, counted by its method (the project writes it, feature 22b).
 
 ## The report
 

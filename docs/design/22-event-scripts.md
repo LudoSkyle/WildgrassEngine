@@ -7,6 +7,11 @@ step 3 (the party's words), step 4 (characters lifted, the view nudged),
 step 5 (sheets animated, characters led, paths found). Next: step 6,
 emotions.
 
+> **Since feature 22b** (05/12/2026): the engine translates no Ruby. A
+> developer writes each of Studio's scripts by hand in GDScript
+> (`studio/scripts/<hash>.gd`); "the translator" below is history, and
+> its rules are the guide to writing them. See `22b-scripts-by-hand.md`.
+
 Events say most things with commands (feature 21). What commands cannot say,
 a script says: a few lines of GDScript an event runs, or a condition it
 tests. This feature gives events their scripts, in two layers:
@@ -338,30 +343,26 @@ the ball staying.
 A script command (355 and its 655 lines), a script condition, a route's
 script step:
 
-1. **The project's translation**, if it has one: `res://studio/scripts/`,
+1. **The project's script**, if it has one: `res://studio/scripts/`,
    one file per Ruby script, `<hash>.gd`, the hash the first 12 hex of the
    SHA-1 of its Ruby. It is a real GDScript file extending Studio's context,
    its Ruby in a comment at its top, with `func run() -> void:` (a script,
    a route's step) or `func check():` returning the condition: written in
    the Godot editor, with its completion. The importer takes that
    function's body.
-2. Else **the importer's own translation** (`studio/studio_ruby.gd`), for
-   a script made only of words Studio's context has, by the rules above;
-   statements: calls, `gv[n] = …` (`+=`, `-=` too), `gs[n] = …`,
-   `gp.direction = …`, `@name = …`. Feature 21's condition kinds are no
-   longer written: a script condition becomes a `SCRIPT` condition.
-3. Else the Ruby is kept (a raw command, a condition not read, a step's
+2. Else the Ruby is kept (a raw command, a condition not read, a step's
    `original`) and reported; the importer writes its file in
-   `res://studio/scripts/to_translate/`, its body `pass` (or `false`), for
-   a developer to fill and move up a folder.
+   `res://studio/scripts/to_translate/`, its body `pass` (or `false`), its
+   Ruby quoted with each module's name as `<module>`, for a developer to
+   fill and move up a folder. At play time the raw script or condition
+   names that file; a route's step says its Ruby.
 
 The project's script context is Studio's: a Studio project gets it when
 the layer is installed; a game imported once from Studio names it in its
 settings (the importer says so).
 
-The sample's scripts get their GDScript this way: the importer's for most,
-written by hand for the others (the tower's team choice first), with
-credit to their authors.
+The sample's scripts are all written by hand (feature 22b), with credit
+to their authors.
 
 ## Not changed
 

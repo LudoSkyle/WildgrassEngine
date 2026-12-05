@@ -77,6 +77,13 @@ func test_variables_and_switches_by_number() -> void:
 	assert_bool(_holds("gs(4) and not gs(5) and gv(7) == 0", null)).is_true()
 
 
+func test_studio_s_names_of_variables_and_switches_give_their_numbers() -> void:
+	await _script("set_gv(Var.TMP5, 4)\nset_gv(Var.Party_Menu_Sel, 2)\nset_gs(Sw.Gender, true)\nset_gs(Sw.BT_NoEscape, true)")
+	assert_array([int(_world.story.value(&"variable_30")), int(_world.story.value(&"variable_43"))]).is_equal([4, 2])
+	assert_array([_world.story.has(&"switch_1"), _world.story.has(&"switch_41")]).is_equal([true, true])
+	assert_bool(_holds("gv(Var.TMP5) == 4 and gs(Sw.Gender) and not gs(Sw.Pokedex)", null)).is_true()
+
+
 func test_characters_as_studio_sees_them_from_their_map_s_origin() -> void:
 	var event := _event(Vector2i(2, 3), 3)
 	assert_bool(_holds("gp.x == 5 and gp.y == 6 and gp.direction == 8", event)).is_true()
@@ -772,6 +779,11 @@ func test_emotions_as_studio_shows_them_and_waits() -> void:
 	_world.events.force_route(event, Moves.route([WgMoveStep.Kind.WAIT]))
 	await _script("ge(4).emotion(&\"joy\", 12, {oy_offset = 2})", event)
 	assert_array([_world.particles.shown.size(), _world.events._movers[event]._wait_ticks]).is_equal([5, 12])
+	# A route's step imposed on the event, as Ruby's `emotion(:joy, wait=70,
+	# oy_offset: 4)` is written: `ge()` is the event moving, 70 its wait.
+	_world.events.force_route(event, Moves.route([WgMoveStep.Kind.WAIT]))
+	_world.events.run_step_script(event, "ge().emotion(&\"joy\", 70, {oy_offset = 4})")
+	assert_array([_world.particles.shown.size(), _world.particles.shown[5].walker, _world.particles.shown[5].offset.y, _world.events._movers[event]._wait_ticks]).is_equal([6, event, 14.0, 70])
 
 
 func test_the_trainer_and_the_player_s_look_as_studio_s_scripts_set_them() -> void:

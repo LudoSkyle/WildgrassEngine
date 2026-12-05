@@ -6,7 +6,6 @@ extends RefCounted
 
 const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
-const _StudioRuby := preload("res://addons/wildgrass/studio/studio_ruby.gd")
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 
@@ -76,11 +75,11 @@ var transitions_folder := "res://graphics/transitions"
 var raw_counts: Dictionary[String, int] = {}
 ## The words of messages and choices.
 var messages: _StudioMessages
-## The project's translations of Studio's Ruby scripts (feature 22): one
-## `<hash>.gd` each; those still to translate in `to_translate/`. Empty:
-## none read, none written.
+## The project's own GDScript for Studio's Ruby scripts (feature 22),
+## written by hand: one `<hash>.gd` each; those still to write in
+## `to_translate/`. Empty: none read, none written.
 var scripts_folder := ""
-## The scripts not translated, by their hash: their files to translate.
+## The scripts not written yet, by their hash: their files to write.
 var to_translate: Dictionary[String, bool] = {}
 
 ## A script's `ext_text(file, line)`.
@@ -96,15 +95,13 @@ var _item_words := RegEx.create_from_string("(^|[^.\\w])(pick_item|give_item|add
 var map_symbols: Dictionary[int, StringName] = {}
 
 var _reader := _Reader.new()
-var _ruby := _StudioRuby.new()
+static var _module := RegEx.create_from_string("(?<![\\w:])(?:::)?[A-Z]\\w*::")
 var _script_method := RegEx.create_from_string("^\\s*(?:[A-Za-z_][\\w]*::)*(?:[$@]?[A-Za-z_]\\w*(?:\\([^()]*\\))?\\.)*([A-Za-z_]\\w*[?!]?)")
 var _items: Dictionary[int, StringName] = {}
 
 
 func _init(data: String) -> void:
 	data_folder = data
-	_ruby.method_of = script_method
-	_ruby.use_words_of(load(_Studio.SCRIPT_CONTEXT) as Script)
 	messages = _StudioMessages.new(data)
 	texture_of = func(path: String) -> Texture2D: return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
@@ -454,9 +451,12 @@ func build_commands(list: Array) -> Array[WgEventCommand]:
 			while next < list.size() and list[next] is Dictionary and int(list[next].get("code", 0)) == 655:
 				lines.append(str((list[next].get("parameters", [""]) as Array)[0]))
 				next += 1
-			var source := translated("\n".join(lines), false)
+			var ruby := "\n".join(lines)
+			var source := translated(ruby, false)
 			if source.is_empty():
 				made = build_command(command)
+				if made is WgEventRaw:
+					made.about = "a script to write: %s" % to_write(ruby)
 			else:
 				var script := WgEventScript.new()
 				script.source = source
@@ -710,8 +710,8 @@ func _transfer(p: Array) -> WgEventTransfer:
 
 
 ## The GDScript of Studio's Ruby `ruby`, a condition's (`condition`) or
-## a script's lines: the project's translation, else the importer's own; ""
-## if neither, its file to translate written.
+## a script's lines: the body the project wrote by hand; "" if it has
+## none, its file to write made. The engine translates no Ruby.
 func translated(ruby: String, condition: bool) -> String:
 	var name := hash_of(ruby)
 	var own := scripts_folder.path_join(name + ".gd")
@@ -721,12 +721,21 @@ func translated(ruby: String, condition: bool) -> String:
 			_keep_texts_of(body)
 			return body
 		problems.append("%s: no %s() to take" % [own, "check" if condition else "run"])
-	var made := _ruby.condition(ruby) if condition else _ruby.statements(ruby)
-	if not made.is_empty():
-		_keep_texts_of(made)
-		return made
 	_write_to_translate(name, ruby, condition)
 	return ""
+
+
+## Where the project writes the GDScript of `ruby`, for a message: its file
+## to write, or its hash with no scripts folder.
+func to_write(ruby: String) -> String:
+	var name := hash_of(ruby) + ".gd"
+	return scripts_folder.path_join("to_translate").path_join(name) if not scripts_folder.is_empty() else name
+
+
+## `ruby` as a file to write quotes it: each module's name, the first of a
+## chain (`Mod::Var::TMP5`, `::Mod::Text`), as `<module>`.
+static func masked(ruby: String) -> String:
+	return _module.sub(ruby, "<module>::", true)
 
 
 ## Gives each `ext_text(file, line)` of `script`, and each of its texts
@@ -771,17 +780,23 @@ static func body_of(text: String, condition: bool) -> String:
 	return joined
 
 
+## True if nobody wrote in the file to write `text`: its function still
+## `pass` or `return false`. Such a file is written again at each import.
+static func untouched(text: String) -> bool:
+	return body_of(text, false) == "pass" or body_of(text, true) == "false"
+
+
 func _write_to_translate(name: String, ruby: String, condition: bool) -> void:
 	to_translate[name] = true
 	if scripts_folder.is_empty():
 		return
 	var folder := scripts_folder.path_join("to_translate")
 	var path := folder.path_join(name + ".gd")
-	if FileAccess.file_exists(path):
+	if FileAccess.file_exists(path) and not untouched(FileAccess.get_file_as_string(path)):
 		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
-	var text := "extends \"%s\"\n# Studio's script, in Ruby, to translate: write its GDScript below with\n# Studio's words, then move this file up a folder.\n#\n" % _Studio.SCRIPT_CONTEXT
-	for line in ruby.split("\n"):
+	var text := "extends \"%s\"\n# Studio's script, in Ruby, to write in GDScript below with Studio's\n# words; then move this file up a folder.\n#\n" % _Studio.SCRIPT_CONTEXT
+	for line in masked(ruby).split("\n"):
 		text += ("#   " + line).strip_edges(false, true) + "\n"
 	text += "\n\nfunc check():\n\treturn false\n" if condition else "\n\nfunc run() -> void:\n\tpass\n"
 	var file := FileAccess.open(path, FileAccess.WRITE)
@@ -876,8 +891,9 @@ func _condition(p: Array) -> WgEventIf:
 			var source := translated(str(p[1]), true)
 			if source.is_empty():
 				made.kind = WgEventIf.Kind.UNSUPPORTED
-				made.about = "script %s" % script_method(str(p[1]))
-				raw_counts["condition: " + made.about] = raw_counts.get("condition: " + made.about, 0) + 1
+				made.about = "a script to write: %s" % to_write(str(p[1]))
+				var what := "condition: script %s" % script_method(str(p[1]))
+				raw_counts[what] = raw_counts.get(what, 0) + 1
 			else:
 				made.kind = WgEventIf.Kind.SCRIPT
 				made.source = source

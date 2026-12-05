@@ -980,7 +980,7 @@ static func prune_to_translate(folder: String, waiting: Dictionary[String, bool]
 		if not file.ends_with(".gd") or waiting.has(file.get_basename()):
 			continue
 		var text := FileAccess.get_file_as_string(folder.path_join(file))
-		if _StudioEvents.body_of(text, false) != "pass" and _StudioEvents.body_of(text, true) != "false":
+		if not _StudioEvents.untouched(text):
 			continue
 		DirAccess.remove_absolute(folder.path_join(file))
 		removed += 1

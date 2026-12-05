@@ -102,7 +102,7 @@ The reference's behaviour is in three reports outside the repository:
 | 7 | **Trainers**: their data, sight and walking up, the trainer AI (its seven levels), switching, their words, money won, a battle that may be lost | the route's trainers |
 | 8 | **Doubles**: two against two, targets, an ally, two trainers, two wild Pokémon | the arena's double battles, the two wild double groups |
 | 9 | **Studio's battle look**: the sample's pictures and positions, its transitions, its experience screen | the battle looks as in Studio |
-| 10 | **Studio's trainers and scripts**: the import, `start_trainer_battle` and its variants, `trainer_eye_sequence`, battles built by a script, `call_battle_wild`, the result switches, common event 3's Nuzlocke branch | every battle of the sample starts as in Studio |
+| 10 | **Studio's trainers and the battle words**: the trainers imported; the engine's battle words in GDScript for a developer's scripts (`start_trainer_battle` and its variants, `trainer_eye_sequence`, `call_battle_wild`, the result switches); the sample's battle scripts written by hand (feature 22b); common event 3's Nuzlocke branch | every battle of the sample starts as in Studio |
 | 11 | **Mega Evolution and battle scripts**: the Mega Bracelet, Palbolsky's script (its hooks), the arena's level cap | the arena's last battles |
 
 Later, each its own feature: the procedures used by a single move (200

@@ -329,12 +329,18 @@ func test_a_common_event_is_called_and_runs_by_itself_while_its_switch_is_on() -
 func test_a_command_with_no_class_yet_is_told_once_and_the_list_goes_on() -> void:
 	var raw := WgEventRaw.new()
 	raw.code = 999
-	var commands: Array[WgEventCommand] = [raw, raw, switch_on()]
+	var script := WgEventRaw.new()
+	script.code = 355
+	script.about = "a script to write: res://x.gd"
+	var commands: Array[WgEventCommand] = [raw, raw, script, switch_on()]
 	_event(Vector2i(5, 4), [page(commands)])
 	_world.walkers.interact(_player)
 	_advance()
 	assert_bool(_flag()).is_true()
 	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("command 999"))).has_size(1)
+	# One that says what it is says so, not its code.
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("a script to write: res://x.gd"))).has_size(1)
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("command 355"))).is_empty()
 
 
 func test_a_game_started_or_loaded_keeps_no_list_nor_route_of_the_one_before() -> void:

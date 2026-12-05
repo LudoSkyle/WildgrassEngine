@@ -5,8 +5,11 @@ extends WgEventCommand
 
 @export var code := 0
 @export var parameters: Array = []
+## What it is, said when it runs (a Studio script: its file to write);
+## empty: its code.
+@export var about := ""
 
 
 func run(running: _Run) -> bool:
-	running.unsupported("command %d" % code)
+	running.unsupported(about if not about.is_empty() else "command %d" % code)
 	return true

@@ -1,7 +1,7 @@
 ## Studio's words for events' scripts (feature 22): the names Studio's Ruby
-## scripts call, doing what they do in Studio, on the engine's services. A
-## script translated from Ruby (by the importer or by hand) is written with
-## them. The Studio layer's: a project uses it through the setting
+## scripts call, doing what they do in Studio, on the engine's services. The
+## developer writes each Studio script in GDScript with them (the importer
+## translates none). The Studio layer's: a project uses it through the setting
 ## `wildgrass/events/script_context`; nothing of the engine depends on it.
 extends WgScriptContext
 
@@ -16,6 +16,37 @@ const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd
 const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
 const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
 
+## Studio's names of its variables and switches, as its scripts write
+## them (`<module>::Var::TMP5`): `gv(Var.TMP5)` is `gv(30)`.
+enum Var {
+	Player_ID = 1, Pokedex_Seen = 2, Pokedex_Catch = 3, Boxes_Current = 4, EnteredNumber = 5,
+	Max_Pokemon_Select = 6, Trainer_Battle_ID = 8, PAR_DatID = 9, TJN_Hour = 10, TJN_Min = 11,
+	TJN_Sec = 12, TJN_WDay = 13, TJN_Week = 14, TJN_Month = 15, TJN_MDay = 16, TJN_Tone = 17,
+	FM_N_Human = 18, FM_N_Pokem = 19, FM_N_Friend = 20, FM_Sel_Foll = 21, E_Dig_ID = 23, E_Dig_X = 24,
+	E_Dig_Y = 25, TMP1 = 26, TMP2 = 27, TMP3 = 28, TMP4 = 29, TMP5 = 30, TrainerTransitionType = 31,
+	MapTransitionID = 32, AI_LEVEL = 34, Second_Trainer_ID = 35, Allied_Trainer_ID = 36,
+	Third_Trainer_ID = 37, Second_Allied_Trainer_ID = 38, CoinCase = 41, SootSack = 42,
+	Party_Menu_Sel = 43, E_Return_ID = 47, E_Return_X = 48, E_Return_Y = 49, BT_Mode = 50,
+	Current_Player_ID = 51, Contest_Coordinator1_ID = 52, Contest_Coordinator2_ID = 53,
+	Contest_Coordinator3_ID = 54, Last_Contest_Final_Place = 55, Last_Contest_Final_Score = 56,
+}
+enum Sw {
+	Gender = 1, CharaShadow = 2, ThroughEvent = 3, NoSurfContact = 4, EV_Acted = 5, TJN_RealTime = 7,
+	TJN_NoTime = 8, SYS_Stored = 9, TJN_Enabled = 10, TJN_DayTime = 11, TJN_NightTime = 12,
+	TJN_MorningTime = 13, TJN_SunsetTime = 14, WRP_Transition = 15, Nuzlocke_ENA = 16,
+	EV_AccroBike = 17, FM_NoReset = 18, FM_Enabled = 19, Env_CanFly = 20, Env_CanDig = 21,
+	Env_FM_REP = 22, EV_Bicycle = 23, EV_Strength = 24, MSG_Recalibrate = 25, MSG_ChoiceOnTop = 26,
+	MSG_Ponctuation = 27, MSG_Noturn = 28, FollowMe_LetsGoMode = 29, BT_PhaseUpdate = 30,
+	BT_Phase1 = 31, BT_Phase2 = 32, BT_Phase3 = 33, BT_Wild_Flee = 34, BT_Player_Flee = 35,
+	BT_Defeat = 36, BT_Victory = 37, BT_Catch = 38, MixWeather = 39, BT_HardExp = 40,
+	BT_NoEscape = 41, BT_NoExp = 42, BT_NoCatch = 43, BT_NO_MOVE_WHEN_DEFAULT = 44,
+	BT_NO_BALL_ANIMATION = 45, BT_AUTHORIZE_DEFEAT_NUZLOCKE = 46, BT_Party_Menu_Reminder = 47,
+	BT_AI_CAN_WIN = 48, DISABLE_BATTLEBACK_RESET = 49, BT_ScaledExp = 50,
+	WATER_REFLECTION_DISABLED = 51, EV_Run = 52, EV_CanRun = 53, EV_TurnRapids = 54, EV_Flash = 55,
+	WT_Rain = 56, WT_Sunset = 57, WT_Sandstorm = 58, WT_Snow = 59, WT_Fog = 60, Env_Detection = 75,
+	CantLeaveBike = 76, OW_Poison = 77, Alola = 96, RuinsVictory = 97, FM_WasEnabled = 98,
+	Pokedex_Nat = 99, Pokedex = 100,
+}
 ## Studio's common event shown as a trainer appears (a player seen in a band).
 const APPEARANCE := 2
 ## Studio's switch on when a Pokémon given went to the PC, off when it
