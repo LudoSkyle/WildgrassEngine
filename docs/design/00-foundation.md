@@ -149,13 +149,17 @@ if bag and not bag.is_closed():
   bag with every item, the species view with every species.
 - **Every screen is ready before it first opens.** As the engine starts
   (after the `engine_ready` hooks), the scene of every screen known
-  (registered, set, or in the settings) is asked of Godot's threads and
-  kept for the game (`prepare_all()`); a scene read, its screen's static
+  (registered, set, or in the settings) is read in a thread of the engine,
+  one after the other, and kept for the game (`prepare_all()`). Not asked
+  of Godot's threads: as they compile a scene's scripts, Godot 4.7 can
+  drop its last hold on a load record without freeing it, one object
+  leaked at exit each time. A scene read, its screen's static
   `_prepare(services)` runs (the place's banner's too, though no screen),
   one screen a frame, while the title shows: it
   builds what each opening would (Studio's look: its fonts, frames and
   themes). A screen opened before its scene is read waits for it then.
-  The game ending takes back what is still read (`stop()`). The reference
+  The game ending waits for the scene being read and reads no other
+  (`stop()`). The reference
   reads its fonts as it starts and keeps its pictures; we keep the
   screens too. Measured on the sample, headless: the first message box
   from 21–126 ms to 2 ms, the first menu from 18–43 ms to 2.5 ms; the
