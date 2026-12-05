@@ -1,6 +1,6 @@
 # Feature 0 bis — Services that know each other's types
 
-Status: proposed, for Ludovic.
+Status: agreed (Ludovic, 05/12: the six proposals as written); not implemented yet.
 
 The engine is a set of services (`Wildgrass.party`, `.story`, `.bag`…),
 each one replaceable (feature 0). They work together: the battles read the
