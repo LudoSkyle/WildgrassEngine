@@ -1,6 +1,7 @@
 ## The player's sheets (feature 24): one for each state it knows (`walk`,
-## `run`), for a boy and for a girl; `Wildgrass.player_look` shows the one
-## of its state and of the trainer played.
+## `run`; a pose's too, as `pokecenter`), for a boy and for a girl;
+## `Wildgrass.player_look` shows the one of its state and of the trainer
+## played.
 class_name WgPlayerLook
 extends Resource
 
@@ -12,3 +13,8 @@ extends Resource
 func sheet(girl_played: bool, state: StringName) -> Texture2D:
 	var sheets := girl if girl_played else boy
 	return sheets.get(state, sheets.get(&"walk"))
+
+
+## The sheet of `state` for a girl or a boy; null if it has none.
+func own_sheet(girl_played: bool, state: StringName) -> Texture2D:
+	return (girl if girl_played else boy).get(state)

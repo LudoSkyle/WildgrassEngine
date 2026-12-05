@@ -20,6 +20,10 @@ const GAUGE := 92
 @export var fill: NodePath = ^"Gauge/Fill"
 ## The HP as numbers (the player's bar); none: not shown.
 @export var hp_label: NodePath = ^"Hp"
+## The experience gauge (the player's bar, step 3): its frame and the
+## `ColorRect` that fills; none: not shown.
+@export var experience_gauge: NodePath = ^"Experience"
+@export var experience_fill: NodePath = ^"Experience/Fill"
 
 @export_group("Look")
 ## Red, yellow, green.
@@ -39,12 +43,18 @@ var texts: _Texts
 var battler: WgBattler
 ## The HP shown: the gauge goes down to the battler's.
 var hp := 0
+## The level and experience shown: they go up to the battler's as its
+## experience is played (step 3).
+var level := 1
+var experience := 0
 
 
 ## Shows `shown`, its HP as it is now.
 func show_battler(shown: WgBattler) -> void:
 	battler = shown
 	hp = shown.hp
+	level = shown.level
+	experience = shown.pokemon.experience
 	refresh()
 
 
@@ -60,9 +70,10 @@ func refresh() -> void:
 	elif pokemon.gender == WgPokemon.Gender.FEMALE:
 		gender = _label(female_text)
 	_set_text(gender_label, gender)
-	_set_text(level_label, _label(level_text, {"level": battler.level}))
+	_set_text(level_label, _label(level_text, {"level": level}))
 	_set_text(status_label, "" if battler.status.is_empty() else _label(status_texts.get(battler.status, String(battler.status))))
 	show_hp(hp)
+	show_experience(experience)
 
 
 ## Shows `value` HP: the gauge and the numbers.
@@ -77,6 +88,28 @@ func show_hp(value: int) -> void:
 		shown.size.x = gauge_width(value, most)
 		shown.color = gauge_colors[gauge_state(share)] if gauge_colors.size() >= 3 else shown.color
 	_set_text(hp_label, _label(hp_text, {"hp": value, "max": most}))
+
+
+## Shows `value` experience at the level shown: the gauge from that level's
+## threshold to the next's, full at the level limit.
+func show_experience(value: int) -> void:
+	experience = value
+	var shown := get_node_or_null(experience_fill) as ColorRect
+	if battler == null or shown == null:
+		return
+	shown.size.x = roundi(GAUGE * experience_share(value))
+
+
+## The share of the gauge `value` experience fills at the level shown.
+func experience_share(value: int) -> float:
+	var pokemon := battler.pokemon if battler != null else null
+	var form := pokemon.form_data() if pokemon != null else null
+	var curve := form.growth_rate if form != null else WgExperience.Growth.NORMAL
+	if pokemon != null and pokemon.maker != null and level >= int(pokemon.maker.get(&"level_limit")):
+		return 1.0
+	var low := WgExperience.total(curve, level)
+	var high := WgExperience.total(curve, level + 1)
+	return clampf(float(value - low) / maxi(high - low, 1), 0.0, 1.0)
 
 
 ## The gauge's width for `value` HP of `most`.

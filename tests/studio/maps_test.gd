@@ -551,6 +551,23 @@ func test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_field
 	assert_float(written["cadence"][2][1]).is_equal_approx(60.0 / 9.0, 0.0001)
 
 
+# An imported game runs without the Studio layer: its battles read the
+# reference's switches and variables from the file the importer writes.
+func test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept() -> void:
+	_world.sandbox.write_json("config/battle.json", {"payout": [10, 20], "no_escape_flag": "switch_9"})
+	_importer.config_folder = _world.sandbox.root + "config"
+	assert_str(_importer.write_battle()).is_equal(_world.sandbox.root + "config/battle.json")
+	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/battle.json"))
+	assert_array([written["payout"], written["no_escape_flag"], written["no_experience_flag"], written["return_map_variable"],
+		written["return_x_variable"], written["return_y_variable"], written["defeat_common_event"]]).is_equal(
+		[[10.0, 20.0], "switch_41", "switch_42", "variable_47", "variable_48", "variable_49", 3.0])
+	# A file that is not a JSON object stays as it is, said.
+	_world.sandbox.write("config/battle.json", "[1]")
+	assert_str(_importer.write_battle()).is_empty()
+	assert_str(FileAccess.get_file_as_string(_world.sandbox.root + "config/battle.json")).is_equal("[1]")
+	assert_array(_importer.problems).contains([_world.sandbox.root + "config/battle.json: not a JSON object, the battles' switches not written"])
+
+
 func test_a_berry_tree_s_place_is_solid_and_faced_planted_or_not() -> void:
 	const Events := preload("res://tests/studio/events_test.gd")
 	const Writer := preload("res://tests/support/marshal_writer.gd")

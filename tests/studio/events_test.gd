@@ -254,7 +254,7 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 	assert_object(_built(303, [2, 12]) as WgEventRaw).is_not_null()
 	# The sheets they show, copied with the maps'.
 	var lists := [[command(322, [1, "", 0, "hero", 0]), command(355, ["$game_player.set_appearance_set('player')"])]]
-	assert_array(StudioEvents.sheets_of([], lists)).is_equal(["hero", "player_m_walk", "player_m_run", "player_f_walk", "player_f_run"])
+	assert_array(StudioEvents.sheets_of([], lists)).is_equal(["hero", "player_m_walk", "player_m_run", "player_m_pokecenter", "player_f_walk", "player_f_run", "player_f_pokecenter"])
 	var cases := {
 		"$trainer.define_gender(false)\n$trainer.name = 'Ethan'": "game_trainer.define_gender(false)\ngame_trainer.name = \"Ethan\"",
 		"$game_player.set_appearance_set('player')": "gp.set_appearance_set(\"player\")",

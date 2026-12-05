@@ -206,6 +206,42 @@ func set_level(value: int) -> void:
 	experience = WgExperience.total(data.growth_rate if data != null else WgExperience.Growth.NORMAL, level)
 
 
+## Gains `amount` experience (feature 33): it counts up through each
+## level's threshold, what goes past a level kept, and stops at the level
+## limit's. Each level gained, in order: `{level, before, after}`, its
+## `GROWN_STATS` before and after; the HP it had lost still lost (fainted,
+## it stays so).
+func gain_experience(amount: int) -> Array[Dictionary]:
+	var grown: Array[Dictionary] = []
+	if not _bound() or amount <= 0:
+		return grown
+	var curve := _curve()
+	experience = mini(experience + amount, WgExperience.total(curve, maker.level_limit))
+	while level < maker.level_limit and experience >= WgExperience.total(curve, level + 1):
+		var before := grown_stats()
+		var lost := max_hp() - hp
+		level += 1
+		_keep_lost(lost)
+		grown.append({"level": level, "before": before, "after": grown_stats()})
+	return grown
+
+
+## How far its experience is from its level's to the next's, 0 to 1 (1 at
+## the level limit).
+func experience_share() -> float:
+	if not _bound() or level >= maker.level_limit:
+		return 1.0
+	var curve := _curve()
+	var low := WgExperience.total(curve, level)
+	var high := WgExperience.total(curve, level + 1)
+	return clampf(float(experience - low) / maxi(high - low, 1), 0.0, 1.0)
+
+
+func _curve() -> int:
+	var data := form_data()
+	return data.growth_rate if data != null else WgExperience.Growth.NORMAL
+
+
 ## One level more (feature 29), not past the level limit: its experience
 ## that level's, the HP it had lost still lost (fainted, it stays so).
 ## `{before, after}`: its `GROWN_STATS` before and after, max HP first;

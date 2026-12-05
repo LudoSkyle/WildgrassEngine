@@ -336,6 +336,36 @@ func test_set_level_within_the_limit_its_experience_that_level_s() -> void:
 	assert_int(pichu.level).is_equal(1)
 
 
+func test_experience_gained_grows_level_after_level_the_hp_lost_kept() -> void:
+	_maker.rolls = _rolls(0)
+	var pichu := _maker.make(&"pichu", 10)
+	pichu.hp -= 5
+	var stats := pichu.grown_stats()
+	var grown := pichu.gain_experience(800)
+	# 1000 + 800: past 1331 (level 11) and 1728 (12), short of 2197 (13).
+	assert_array([pichu.level, pichu.experience]).is_equal([12, 1800])
+	assert_array(grown.map(func(level: Dictionary) -> int: return level["level"])).is_equal([11, 12])
+	assert_array(grown[0]["before"]).is_equal(stats)
+	assert_array(grown[1]["before"]).is_equal(grown[0]["after"])
+	assert_array(grown[1]["after"]).is_equal(pichu.grown_stats())
+	assert_int(pichu.max_hp() - pichu.hp).is_equal(5)
+	assert_float(pichu.experience_share()).is_equal_approx(72.0 / 469.0, 0.0001)
+	assert_array(pichu.gain_experience(0)).is_empty()
+	assert_array(pichu.gain_experience(-50)).is_empty()
+	assert_int(pichu.experience).is_equal(1800)
+
+
+func test_experience_stops_at_the_level_limit_s() -> void:
+	_maker.rolls = _rolls(0)
+	var pichu := _maker.make(&"pichu", 28)
+	_maker.level_limit = 30
+	assert_int(pichu.gain_experience(1000000).size()).is_equal(2)
+	assert_array([pichu.level, pichu.experience]).is_equal([30, 27000])
+	assert_float(pichu.experience_share()).is_equal(1.0)
+	assert_array(pichu.gain_experience(5)).is_empty()
+	assert_int(pichu.experience).is_equal(27000)
+
+
 func test_the_level_limit_is_the_config_s_and_kept_by_the_save() -> void:
 	_world.sandbox.write_json("config/pokemon.json", {"max_level": 70})
 	_world.config.register(&"pokemon", WgPokemonConfig, "pokemon")

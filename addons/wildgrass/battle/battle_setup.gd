@@ -10,6 +10,17 @@ var sides: Array[Array] = [[], []]
 var can_flee := true
 ## Losing does not send the player back (step 3).
 var can_lose := false
+## Experience (step 3): gained at all; by the scaled formula; only by those
+## that met the foe; the Exp. Share in the bag.
+var experience := true
+var scaled_experience := false
+var hard_experience := false
+var exp_share := false
+## Whether a Pokémon would evolve by level now (its experience × 1.2):
+## `func(pokemon: WgPokemon) -> bool`; none: never.
+var evolves := Callable()
+## Each stat's most EVs, and the total's (the `party` config's).
+var ev_limits: Array[int] = [252, 510]
 
 
 ## A wild battle against `foe`, the party's Pokémon on the player's side.

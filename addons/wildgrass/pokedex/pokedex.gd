@@ -38,6 +38,8 @@ var _catalog: _Catalog
 ## Species id -> its forms seen, sorted.
 var _seen: Dictionary[StringName, Array] = {}
 var _caught: Dictionary[StringName, Array] = {}
+## Species id -> how many the player defeated in battle (feature 33).
+var _defeated: Dictionary[StringName, int] = {}
 var _dexes: Array[StringName] = []
 var _dex: StringName = &""
 var _national: WgDex
@@ -213,15 +215,35 @@ func add_dex(id: StringName) -> bool:
 	return true
 
 
-## Everything seen and caught, and the player's Pokédexes, as JSON holds them.
+## Counts one more of species `id` defeated in battle (feature 33, the
+## reference's "fought"). Nothing shows it; a condition or a game may read
+## it.
+func defeat(id: StringName) -> void:
+	_defeated[id] = _defeated.get(id, 0) + 1
+
+
+## How many of species `id` the player defeated.
+func defeated(id: StringName) -> int:
+	return _defeated.get(id, 0)
+
+
+## Everything seen, caught and defeated, and the player's Pokédexes, as JSON holds them.
 func state() -> Dictionary:
-	return {"seen": _forms_state(_seen), "caught": _forms_state(_caught), "dexes": dexes.map(func(id: StringName) -> String: return str(id)), "dex": str(dex)}
+	var beaten := {}
+	for id: StringName in _defeated:
+		beaten[str(id)] = _defeated[id]
+	return {"seen": _forms_state(_seen), "caught": _forms_state(_caught), "defeated": beaten, "dexes": dexes.map(func(id: StringName) -> String: return str(id)), "dex": str(dex)}
 
 
 func restore(saved: Dictionary) -> void:
 	reset()
 	_seen = _forms_read(saved.get("seen", {}))
 	_caught = _forms_read(saved.get("caught", {}))
+	# A save from before battles has none.
+	var beaten: Variant = saved.get("defeated", {})
+	if beaten is Dictionary:
+		for id: Variant in beaten:
+			_defeated[StringName(str(id))] = int(beaten[id])
 	for id: Variant in saved.get("dexes", []) if saved.get("dexes") is Array else []:
 		_dexes.append(StringName(str(id)))
 	_dex = StringName(str(saved.get("dex", "")))
@@ -231,6 +253,7 @@ func restore(saved: Dictionary) -> void:
 func reset() -> void:
 	_seen.clear()
 	_caught.clear()
+	_defeated.clear()
 	_dexes.clear()
 	_dex = &""
 

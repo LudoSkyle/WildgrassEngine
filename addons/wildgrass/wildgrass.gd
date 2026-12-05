@@ -292,6 +292,10 @@ func _init() -> void:
 	battles.trainer = trainer
 	battles.maps = maps
 	battles.story = story
+	battles.bag = bag
+	battles.pokedex = pokedex
+	battles.events = events
+	battles.encounters = encounters
 	encounters.start = battles.start_wild
 	events.encounters = encounters
 	encounters.items = items

@@ -24,7 +24,7 @@ font_color = Color(0.16, 0.17, 0.2, 1)
 
 [node name="BattleBar" type="Panel"]
 offset_right = 134.0
-offset_bottom = 40.0
+offset_bottom = 44.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Panel")
 script = ExtResource("1")
@@ -93,3 +93,21 @@ offset_bottom = 38.0
 auto_translate_mode = 2
 label_settings = SubResource("Small")
 horizontal_alignment = 2
+
+[node name="Experience" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 38.0
+offset_right = 130.0
+offset_bottom = 42.0
+mouse_filter = 2
+color = Color(0.25, 0.27, 0.3, 1)
+
+[node name="Fill" type="ColorRect" parent="Experience"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 1.0
+offset_bottom = 3.0
+mouse_filter = 2
+color = Color(0.25, 0.55, 0.75, 1)

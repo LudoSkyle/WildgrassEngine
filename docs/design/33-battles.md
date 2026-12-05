@@ -102,7 +102,7 @@ The reference's behaviour is in three reports outside the repository:
 | 7 | **Trainers**: their data, sight and walking up, the trainer AI (its seven levels), switching, their words, money won, a battle that may be lost | the route's trainers |
 | 8 | **Doubles**: two against two, targets, an ally, two trainers, two wild Pokémon | the arena's double battles, the two wild double groups |
 | 9 | **Studio's battle look**: the sample's pictures and positions, its transitions, its experience screen | the battle looks as in Studio |
-| 10 | **Studio's trainers and scripts**: the import, `start_trainer_battle` and its variants, `trainer_eye_sequence`, battles built by a script, `call_battle_wild`, the result switches, the return point and common event 3 | every battle of the sample starts as in Studio |
+| 10 | **Studio's trainers and scripts**: the import, `start_trainer_battle` and its variants, `trainer_eye_sequence`, battles built by a script, `call_battle_wild`, the result switches, common event 3's Nuzlocke branch | every battle of the sample starts as in Studio |
 | 11 | **Mega Evolution and battle scripts**: the Mega Bracelet, Palbolsky's script (its hooks), the arena's level cap | the arena's last battles |
 
 Later, each its own feature: the procedures used by a single move (200
@@ -403,6 +403,242 @@ The screen plays the logic's events one after the other:
 - The `play` judge: the route's grass, a battle won and one fled; the
   `smooth` judge on the first battle.
 
+## Step 3 — experience and the end
+
+What a battle leaves behind:
+- the experience and EVs the party earned, with the levels, moves and
+  friendship they bring;
+- the evolutions after the battle;
+- on a defeat, the money lost and the trip back to the return point, with
+  its common event.
+
+The screen stays the engine's (decision 5). Studio's experience screen
+comes at step 9.
+
+### Who does what
+
+- **The logic** (`WgBattle`, no node) works out and writes everything that
+  needs no answer from the player:
+  - experience, EVs, levels and their stats, friendship;
+  - one event for each.
+- **The screen** plays those events. It hands to feature 29 what needs the
+  player:
+  - a move learnt with four already known (`party.teach`, its screens over
+    the battle);
+  - an evolution, at the end (`party.evolve`).
+- So a test still plays a whole battle with no screen. With no screen, a
+  fifth move is not learnt and nothing evolves (the logic only lists them).
+
+### Experience, as the reference's (`ExpHandler`)
+
+- **When**: right after the action that knocks a foe out, then at the end
+  of the turn for any foe knocked out that has not given yet. Nothing if
+  the `battle` config's `no_experience_flag` is set (Studio's
+  `switch_42`, BT_NoExp).
+- **How much**, for a foe of level `Ne` and a receiver of level `Nr`:
+  - `B = base_experience × Ne`, × 1.5 in a trainer's battle (step 7);
+  - `L = 1`, or `((2Ne + 10) / (Ne + Nr + 10))^2.5` if
+    `scaled_experience_flag` (Studio's `switch_50`);
+  - `M` is the product of:
+    - × 1.5 holding an item of `lucky_items` (the Lucky Egg);
+    - × 1.5 if not caught by the player;
+    - × 1.2 with friendship > 200;
+    - × 1.2 past the level it would evolve at;
+  - `exp = floor(B × L × M)`;
+  - `D = 7`, or 5 scaled.
+- **Who gets it** (decision 1: the reference's rule by default, in the
+  config):
+  - **With the Exp. Share** (`exp_share_item`, Studio's key item
+    `exp_share`, in the bag): every able member not at the level limit
+    gets `exp / D`, or `exp / 2D` if it did not fight this turn.
+  - **Without it**: the whole able party, as the reference's
+    (`hard_experience_flag` unset).
+    - Those that fought this turn share `exp / (D × n)`, where `n` is how
+      many fought.
+    - The others get `exp / 2D`.
+    - A Pokémon holding the item `exp_share` changes the shares as the
+      reference's.
+  - **`hard_experience_flag`** (Studio's `switch_40`): only those that met
+    the foe, or hold `exp_share`.
+  - "Fought this turn" is the reference's: on the field at the turn's
+    start or sent in during it.
+- **Kept past a level.** The experience counts up through each threshold:
+  - a new `WgPokemon.gain_experience(amount)` keeps what goes past a
+    level;
+  - it stops at the level limit;
+  - it returns each level gained with its stats before and after.
+  - Today's `set_level()` sets the experience to the level's own; it does
+    not change.
+- **A level gained in battle**:
+  - The battler first gives its HP to the Pokémon.
+  - Then the Pokémon grows: level, stats, and the HP it gains.
+  - Then the battler takes back its level, stats, maximum and current HP.
+    Stages and effects stay.
+  - Friendship: +5 under 100, +4 under 200, +3 above; × 2 caught in a
+    Luxury Ball, × 1.5 holding a Soothe Bell (the reference's,
+    `friendship_items`). Feature 29 counts none on a level, so it is not
+    counted twice.
+  - The level's moves:
+    - with a free slot, the logic learns them;
+    - with four known, it lists them for the screen (`party.teach`).
+    - The new slot's PP are written back with the others.
+- **EVs**: the foe's `effort`, given at once as the reference's, to the
+  same receivers. Each is capped at the `party` config's `max_ev` (252),
+  and the total at `max_ev_total` (510): the cap holds for the total (the
+  reference can go past it, see below).
+- **Friendship lost on fainting**: −1. Knocked out by a foe at least 30
+  levels higher: −5 under 200 friendship, −10 above.
+
+### What the screen shows (the engine's)
+
+- **"{pokemon} gained {exp} Exp. Points!"** for each Pokémon that gained
+  some, in party order (Studio's `18:43`).
+  - Boosted (Lucky Egg, traded): "gained a boosted…" (`18:44`).
+  - With the Exp. Share, the main games' single line for those that did
+    not fight: "The rest of your team gained Exp. Points thanks to the
+    Exp. Share!" (`18:45`).
+- **The player's bar gains an EXP gauge**, under the HP, as the main
+  games:
+  - It fills at the reference's pace: `2 × share` seconds, never slower
+    than 1 point a frame, with the `experience_gain` sound.
+  - At a level up:
+    - the gauge is full, then empties;
+    - the `level_up` sound;
+    - "{pokemon} grew to Lv. {level}!" (feature 29's `wg.party.grew`);
+    - feature 29's `level_up` screen over the battle, its stats until
+      confirmed;
+    - its moves (feature 29's words and screens);
+    - then the gauge goes on.
+  - A Pokémon not on the field shows the same lines and screens, without
+    the gauge.
+- Feature 29's screens open over the battle screen, which takes every key
+  while it is on top. A test checks that they get the keys.
+
+### The end
+
+- **Won or fled**:
+  - Each able Pokémon that gained a level in this battle evolves if it
+    can (feature 29's `evolution_of(level)` and `evolve()`, its screen,
+    over the black after the battle). This is the reference's rule: after
+    a battle fled too, never after one lost.
+  - `party.grow()` is not used in battle: its levels have already been
+    played.
+- **Pokédex**:
+  - every foe sent out is seen;
+  - every foe knocked out counts as "defeated", a new saved count per
+    species (`Wildgrass.pokedex.defeated(id)`; an old save counts 0).
+  - The reference shows it nowhere. The engine shows it nowhere either;
+    a condition or a game may read it.
+- **Lost, `can_lose` false** (the reference's order):
+  1. "{player} has no more Pokémon that can fight!" (`18:56`).
+  2. "{player} panicked and dropped ${money}…" (`18:57`; a trainer's,
+     `18:58`, at step 7).
+  3. "{player} blacked out!" (`18:59`).
+  - **Money lost**: `payout[badges] × level`, clamped to the money held.
+    - `payout` is the `battle` config's, the reference's
+      `[8, 16, 24, 36, 48, 64, 80, 100, 120]`, its last one beyond.
+    - `level` is the highest level in the party, as the main games; the
+      reference takes that of the Pokémon last on the field (see below).
+    - `badges` is the `battle` config's `badges_variable`, empty by
+      default (0 badges) until the engine has badges (decision 8).
+  - **The return point**:
+    - Set by the `battle` config's `return_map_variable`,
+      `return_x_variable` and `return_y_variable` (Studio's variables 47,
+      48 and 49; the map by its number, `maps.map_of_number`, as feature
+      21's transfer by variables).
+    - The player arrives there facing up.
+    - The wild encounters' countdowns are drawn again.
+    - Then the config's `defeat_common_event` starts (Studio's 3). It
+      heals the party: the engine does not, as the reference's.
+  - **Without a return point** (no variables in the config, or map 0):
+    step 2's end stays. The party is healed where the player stands: a
+    game with no centres is never stuck.
+  - **The event list that started the battle stops** (an event's Battle
+    Processing, a script). The reference lets it go on, its event
+    forgotten, on the map the player was sent to.
+
+### Words
+
+- `wg.battle.gained`, `wg.battle.gained.boosted`,
+  `wg.battle.gained.shared`, `wg.battle.lost.dropped`.
+- Studio's lines above. Their number (`NUM7`, `NUM5`) is the second value;
+  its code differs by language (`NUM7(0001,002C)` in English,
+  `NUM7(0001,E07F)` in French).
+  - The Studio layer's labels today match a code exactly. They will match
+    its name and first value, so every language reads its number.
+  - English's plural branch (`NUMBRNCH`, "Point[s]") becomes the engine's
+    choice on a value in labels too (`{plural?s|}`), as it already does in
+    messages: the battle gives `plural`, true for any number but 1.
+
+### Sounds
+
+- `experience_gain` (Studio's `experienceGain`).
+- `level_up` (feature 29's).
+
+### What the sample needs (decision 6: in this step)
+
+- Losing in the sample sends the player to the centre (variables 47 to 49
+  are set by a new game: map 3, cell 18, 42).
+- Run headless today, its common event 3 does nothing:
+  - its first condition, `!event_calling(4, 1)` ("is event 1 the nurse?"),
+    is a script the Studio layer does not read;
+  - its nurse's branch is a block of 355 scripts the engine does not run
+    (`$pokemon_party.heal_party` with `<module>::FollowMe.update`, the
+    player's "giving" and "taking" states).
+  - So the party is not healed.
+- The same blocks are in the nurse's common event 4: the sample's centre
+  does not heal yet either.
+- Read once coded: in Studio's sample the nurse is event 5 of map 3, not
+  event 1. So `event_calling(4, 1)` is false there, and common event 3 heals
+  at once and says nothing, as the reference does with that project. The
+  nurse's animation plays when the player talks to her (common event 4).
+- What the Studio layer learns for it:
+  - `event_calling(common, event)`, a script word: the event's first
+    command past its comments and its switches and variables set calls
+    that common event (the reference skips the same three).
+  - `enter_in_giving_pokemon_state` and `enter_in_taking_pokemon_state`:
+    the look's `pokecenter` sheet (copied with the look's `walk` and `run`),
+    a drawing each 12 ticks as the reference's, the player's own sheet and
+    the way it faced back after. The walker learns poses for it:
+    `animate_sheet`'s `sheet` option.
+  - An imported game runs without the Studio layer: the map importer writes
+    the same switches, variables and common event into the game's
+    `battle.json` (`write_battle()`, its other fields kept), as it writes
+    `movement.json`. Without it the sample's no-escape switch (step 2) and
+    return point were never read.
+- Ludovic, 05/12: the engine reads a Studio project's data, but never
+  translates its Ruby scripts: the developer writes them in GDScript. The
+  sample's nurse scripts (common events 3 and 4) are written by hand in
+  its `studio/scripts/`, with the words above; the translator learns
+  nothing for them.
+
+### Tests
+
+- **Experience**:
+  - the formula against hand-computed values, each factor alone;
+  - the three ways of sharing, the Exp. Share item and the key item;
+  - several levels from one foe, the remainder kept, the level limit;
+  - the battler's stats and HP after a level;
+  - EVs capped at 252 and 510;
+  - friendship up and down.
+- **The screen**:
+  - the gauge's pace;
+  - feature 29's screens getting the keys over the battle;
+  - a move learnt with four known;
+  - an evolution after a battle won and after one fled, none after one
+    lost.
+- **The defeat**:
+  - the three lines and the money (the highest level, clamped);
+  - the trip to the return point and its common event;
+  - healing in place without a return point;
+  - the event list that started the battle stopped.
+- **The sample**:
+  - the `play` judge gains a battle lost: the lines, the money, the
+    centre;
+  - its battles' helper plays the level-up and move screens;
+  - the `smooth` judge measures the first level gained.
+- **Mutations** on each factor, each share, the caps, the return.
+
 ## Decisions for Ludovic
 
 1. **Which numbers by default?** The reference mixes older games' numbers.
@@ -444,6 +680,33 @@ The screen plays the logic's events one after the other:
    with Studio's pictures either way. Else: the reference's places now.
 
    Chosen (Ludovic, 04/12): the main games' single screen.
+6. **Common event 3 in the sample.** The plan puts the return point and
+   common event 3 at step 10. Without them, the sample's player wakes up
+   at the centre with a fainted party, and its nurse does not heal either.
+   - Proposed: step 3 brings what both events need:
+     - Studio's `event_calling` condition;
+     - the 355 blocks that heal (`heal_party`, the follower's update);
+     - the player's "giving" and "taking" states (its picture as the
+       nurse takes the balls).
+     The Nuzlocke branch (the PC) stays at step 10.
+   - Else: step 3 stops at the engine, and the sample heals at the centre
+     only from step 10.
+
+   Chosen (Ludovic, 04/12): in step 3; the Nuzlocke branch at step 10.
+7. **The engine's look for experience.** Proposed: a line for each Pokémon
+   that gained, as the main games before the sixth generation (with the
+   reference's rule, the whole party gains each time). The gauge fills in
+   the player's bar. Else: the main games today, a line for those that
+   fought and one line for the rest, even without the Exp. Share.
+
+   Chosen (Ludovic, 04/12): a line for each Pokémon.
+8. **Badges for the money lost.** The engine has no badges yet (gyms come
+   with trainers), and Studio keeps them in its trainer, not in a variable.
+   Proposed: a `badges_variable` in the `battle` config, empty by default
+   (0 badges: `8 × level`), until badges come. Else: wait for badges and
+   lose `8 × level` until then.
+
+   Chosen (Ludovic, 04/12): `badges_variable`, empty by default.
 
 ## Where the reference is wrong, and what we do
 
@@ -462,7 +725,8 @@ The screen plays the logic's events one after the other:
 | The Dive Ball counts its bonus twice on water (×12.25). | Once, ×3.5 (step 4). |
 | The Ultra Ball's ×5 against Ultra Beasts never applies. | It applies (step 4). |
 | An enemy giving EVs in several stats can go past 510 in all. | 510 at most (step 3). |
-| The money lost goes by the level of the first Pokémon. | By the highest level, as the main games (step 3). |
+| The money lost goes by the level of the Pokémon last on the field. | By the highest level, as the main games (step 3). |
+| After a defeat sending the player away, the event list that started the battle goes on, its event forgotten. | It stops (step 3). |
 | The send-out and recall phrases are drawn by HP modulo 5 or 2; two of them never show. | Chosen by the foe's HP, as the main games (step 2). |
 | The battle bar's EXP gauge fills only 58 of its 88 pixels. | All of it (step 9). |
 | A move with no PP buzzes with no word. | "There's no PP left for this move!", its unused line (step 2). |

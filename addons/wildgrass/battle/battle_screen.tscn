@@ -95,7 +95,7 @@ offset_bottom = 48.0
 offset_left = 178.0
 offset_top = 140.0
 offset_right = 312.0
-offset_bottom = 180.0
+offset_bottom = 184.0
 
 [node name="Box" type="Panel" parent="."]
 layout_mode = 0

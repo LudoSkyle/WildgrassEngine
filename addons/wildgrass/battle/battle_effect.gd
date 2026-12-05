@@ -9,12 +9,18 @@ extends RefCounted
 const PREVENT := &"prevent"
 
 var name: StringName = &""
-## The battler it is on; null for one on a side or the field.
-var holder: WgBattler
+## The battler it is on; null for one on a side or the field. Held weakly:
+## the battler holds its effects, the battle its battlers.
+var holder: WgBattler:
+	get:
+		return _holder.get_ref() as WgBattler if _holder != null else null
+	set(value):
+		_holder = weakref(value) if value != null else null
 ## Turns left, one less at each end of turn; it ends at 0. -1: no end.
 var counter := -1
 
 var _killed := false
+var _holder: WeakRef
 
 
 func is_dead() -> bool:

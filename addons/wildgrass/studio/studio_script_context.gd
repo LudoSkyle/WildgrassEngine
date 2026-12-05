@@ -176,6 +176,21 @@ func get_character(id: int) -> _StudioCharacter:
 	return _StudioCharacter.new(found, _events()) if found != null else null
 
 
+## True if event `event_id` of the map starts by calling common event
+## `common`, past its comments and its switches and variables set, as the
+## reference's `event_calling`: common event 3 asks so whether the nurse
+## stands there (feature 33).
+func event_calling(common: int, event_id: int) -> bool:
+	var event := character(event_id) as WgEvent
+	if event == null or event.page == null:
+		return false
+	for command in event.page.commands:
+		if command is WgEventComment or command is WgEventSetSwitches or command is WgEventSetVariables:
+			continue
+		return command is WgEventCallCommon and (command as WgEventCallCommon).common_event == common
+	return false
+
+
 ## Turns local switch `letter` of event `event_id` (0: this one) of the map
 ## numbered `map_id` (0: the map the list started on) on or off.
 func set_self_switch(on: bool, letter: String, event_id := 0, map_id := 0) -> void:

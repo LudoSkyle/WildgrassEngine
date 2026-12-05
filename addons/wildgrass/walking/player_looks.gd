@@ -61,7 +61,8 @@ func advance() -> void:
 ## Shows the sheet it should on the player's sprite now.
 func apply() -> void:
 	var sprite := _sprite()
-	if sprite == null:
+	var player := _maps.traveller as WgWalker
+	if sprite == null or player != null and player.is_posing():
 		return
 	var wanted := _own
 	if graphic_set:
