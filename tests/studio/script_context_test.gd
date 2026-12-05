@@ -77,6 +77,13 @@ func test_variables_and_switches_by_number() -> void:
 	assert_bool(_holds("gs(4) and not gs(5) and gv(7) == 0", null)).is_true()
 
 
+func test_studio_s_names_of_variables_and_switches_give_their_numbers() -> void:
+	await _script("set_gv(Var.TMP5, 4)\nset_gv(Var.Party_Menu_Sel, 2)\nset_gs(Sw.Gender, true)\nset_gs(Sw.BT_NoEscape, true)")
+	assert_array([int(_world.story.value(&"variable_30")), int(_world.story.value(&"variable_43"))]).is_equal([4, 2])
+	assert_array([_world.story.has(&"switch_1"), _world.story.has(&"switch_41")]).is_equal([true, true])
+	assert_bool(_holds("gv(Var.TMP5) == 4 and gs(Sw.Gender) and not gs(Sw.Pokedex)", null)).is_true()
+
+
 func test_characters_as_studio_sees_them_from_their_map_s_origin() -> void:
 	var event := _event(Vector2i(2, 3), 3)
 	assert_bool(_holds("gp.x == 5 and gp.y == 6 and gp.direction == 8", event)).is_true()

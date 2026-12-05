@@ -392,7 +392,7 @@ func _special(command: WgMoveStep) -> void:
 			if events == null:
 				return
 			if command.call.strip_edges().is_empty():
-				events.call(&"report_unsupported", "a route's call")
+				events.call(&"report_unsupported", "a route's call" if command.original.is_empty() else "a route's script to write: %s" % command.original)
 			else:
 				events.call(&"run_step_script", walker, command.call)
 

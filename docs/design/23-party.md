@@ -3,6 +3,11 @@
 Status: done: steps 1 (the data), 2 (the trainer, a Pokémon) and 3 (the
 party, the words).
 
+> **Since feature 22b** (05/12/2026): the engine translates no Ruby. A
+> developer writes each of Studio's scripts by hand in GDScript
+> (`studio/scripts/<hash>.gd`); "the translator" below is history, and
+> its rules are the guide to writing them. See `22b-scripts-by-hand.md`.
+
 The player's Pokémon: each one as the reference makes it (its level and
 experience, nature, IVs and EVs, stats, gender, shininess, ability, moves,
 held item, friendship, status, nickname, where and how it was caught), and

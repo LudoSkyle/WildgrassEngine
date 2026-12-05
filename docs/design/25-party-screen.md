@@ -2,6 +2,11 @@
 
 Status: implemented.
 
+> **Since feature 22b** (05/12/2026): the engine translates no Ruby. A
+> developer writes each of Studio's scripts by hand in GDScript
+> (`studio/scripts/<hash>.gd`); "the translator" below is history, and
+> its rules are the guide to writing them. See `22b-scripts-by-hand.md`.
+
 The screen that shows the player's Pokémon (feature 23's party): opened
 from the pause menu to look at them, put them in order, give and take their
 held items and use their moves on the map; opened by a script to choose one

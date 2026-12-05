@@ -206,7 +206,7 @@ func test_the_project_s_context_gives_its_own_words_a_wrong_one_is_logged() -> v
 	assert_array(_logged("is not a script extending WgScriptContext")).has_size(1)
 
 
-func test_a_route_step_runs_its_script_one_not_translated_is_reported() -> void:
+func test_a_route_step_runs_its_script_one_not_written_says_its_ruby() -> void:
 	var page := Events.page()
 	page.move_type = WgEventPage.MoveType.ROUTE
 	page.move_frequency = 6
@@ -217,7 +217,7 @@ func test_a_route_step_runs_its_script_one_not_translated_is_reported() -> void:
 	await _run(3)
 	assert_bool(_world.story.has(&"switch_6")).is_true()
 	assert_int(int(_world.story.value(&"variable_6"))).is_equal(7)
-	assert_array(_logged("a route's call")).has_size(1)
+	assert_array(_logged("a route's script to write: Mod.wave(1)")).has_size(1)
 
 
 func test_the_party_s_words_give_a_pokemon_and_name_the_trainer() -> void:

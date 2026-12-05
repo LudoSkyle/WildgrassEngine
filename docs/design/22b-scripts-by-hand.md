@@ -1,6 +1,6 @@
 # Feature 22b — Studio's scripts, written by hand
 
-Status: agreed (Ludovic, 05/12: the three proposals as written).
+Status: agreed (Ludovic, 05/12: the three proposals as written); implemented.
 
 A Studio project brings its data (Pokémon, moves, items, maps, events) and
 its scripts, in Ruby. The engine uses the data. **It does not translate the
@@ -51,7 +51,10 @@ Studio's context as two enums, `Var` and `Sw`, so a developer can write
 
 **Better than today**, for the developer who writes them: a raw script at
 play time says **which file to write** in its warning ("a script to write:
-res://studio/scripts/to_translate/<hash>.gd"), not only "command 355".
+res://studio/scripts/to_translate/<hash>.gd"), not only "command 355"; a
+condition not read says it too. A route's step not written says its Ruby
+("a route's script to write: …"): the move routes know nothing of Studio's
+files.
 
 ### The sample
 
