@@ -1,0 +1,203 @@
+# Feature 0 bis — Services that know each other's types
+
+Status: agreed (Ludovic, 05/12: the six proposals as written); not implemented yet.
+
+The engine is a set of services (`Wildgrass.party`, `.story`, `.bag`…),
+each one replaceable (feature 0). They work together: the battles read the
+party, the events give items, the screens say texts. Today most of these
+links have **no type**. This change gives them their type, builds and links
+the services **in one place**, and keeps it so. Nothing the player sees
+changes.
+
+## What we have
+
+Measured on `develop` (098386b):
+
+| | Count |
+|---|---|
+| Services built by the autoload | 47 |
+| Service scripts with a `class_name` | 0 (of the 52 scripts the autoload preloads) |
+| Fields typed `Object` | 112, in 37 files: about 108 hold a service, 2 the engine itself, 2 something else |
+| Calls to a service by name, `x.call(&"all")` | about 355 (of 385 `call(&"…")`) |
+| Services reached by name, `x.get(&"maps")` | 116 |
+| Screens with their own copy of `_service()` (a service from the open's arguments, else from `/root/Wildgrass` by name) | 17 |
+| Lines linking services by hand in `wildgrass.gd` (`battles.party = party`) | 51 |
+| The same links, again, in the tests' world (`walking_world.gd`) | 41 |
+
+A service given at construction is typed (`var _maker: _PokemonMaker`).
+A service set afterwards is `Object`, and is used by name:
+
+```gdscript
+var party: Object          # battles.gd
+...
+for pokemon: WgPokemon in party.call(&"all"):
+```
+
+What it costs:
+- **No check before the game runs.** A method renamed, removed, or a wrong
+  argument is found by a test, or in the game, never by Godot's parser.
+- **No help in the editor.** No completion, no "go to definition", no
+  "find uses" across services.
+- **Each new service is linked twice**, in the autoload and in the tests'
+  world, by hand, in the right order. The two lists drift.
+- **The screens find their services by name**, through 17 copies of the same
+  helper.
+
+The fields are `Object` since the start (feature 21, 24/11): the code says
+why they are set late ("set once the bag exists"), nothing says why they
+have no type. A test settles the usual fear, a loop of scripts that
+reference each other:
+
+- **Spike, preload constants** (`/tmp`, thrown away): the 18 `Object`
+  fields of `events.gd` typed with `preload` constants, and `event_run.gd`'s
+  link back to the events (a loop: each script names the other). 1 552
+  tests green, exit 0, no leak.
+- **Spike, `class_name`**: the same 19 fields typed with a `class_name` on
+  each of the 19 services (`WgEventsService`…). 1 552 tests, one failing:
+  the test that lists the engine's public classes exactly
+  (`wildgrass_test`), which now finds 19 more. Nothing else.
+
+Godot 4.7 resolves both kinds of loop. The only real question is the API:
+a `class_name` makes a service a public class of the engine.
+
+## What we do
+
+### 1. Every link has its service's type
+
+- Each service script gets a `class_name` (decision 1). Three names are
+  taken (`WgScreen` is a screen, `WgEncounters` and `WgWeather` are nodes and
+  resources): see decision 2.
+- Each `var x: Object` holding a service gets that service's type. It may
+  still be null (a service missing in a test, a link set late): the code
+  that checks `!= null` today keeps checking.
+- Each `x.call(&"method", …)` on a service becomes `x.method(…)`; each
+  `x.get(&"maps")` becomes `x.maps`.
+- What stays by name, on purpose (about 30 calls): a script's static
+  `_prepare`, a hook's callable, an optional method a game's object may have
+  (`has_method` first), a value read from data (`Dictionary.get`).
+- A game's replacement service (`wildgrass/services/<name>`) already must
+  extend the engine's (feature 0): it fits the typed field as it is.
+
+### 2. One holder, one builder
+
+- **`WgServices`**, a plain object with one typed field per service
+  (`var party: WgPartyService`). It is the engine's services, together, with
+  their types (decision 6).
+- **The builder** (`WgServices.build(...)`) makes every service in order and
+  links them: the order and the links are written **once**. The autoload and
+  the tests' world both call it. Adding a service is one place; the two
+  lists cannot drift.
+- The autoload holds one `WgServices` and keeps its public names:
+  `Wildgrass.party` is still `Wildgrass.party` (a read-only property giving
+  `services.party`). The tests' world holds one too.
+- Nothing is filled by name: a probe shows that Godot's `set()` silently
+  refuses an object of the wrong type on a typed field (no message, the
+  field stays as it was). A fill by name would hide the very mistakes this
+  change is for.
+
+### 3. The screens take their services typed
+
+- The screen registry gives each screen the `WgServices` before
+  `_on_open`; a screen reads `services.party`, typed. One way for all, not
+  17 copies of `_service()`.
+- A screen that opens another gives it its own `WgServices`; a test gives a
+  `WgServices` holding its stand-ins.
+- A screen's static `_prepare(services)` gets the `WgServices`, typed.
+
+### 4. It stays so
+
+The engine's project turns two of Godot's warnings into errors for
+`addons/wildgrass`: `unsafe_method_access` and `unsafe_property_access` (a
+method or a property called on a value with no known type). The project
+already does it for `untyped_declaration`. A field typed `Object` again
+then breaks the parse as soon as it is used by `.method()`. A call by name
+(`call(&"…")`) is not caught by Godot: a test reads the addon and fails on
+`call(&"` or `get(&"` on a service's name, the 30 kept ones listed (each
+with its reason).
+
+How many places these warnings flag beyond the services (values read from
+JSON, `Variant`s) is measured at step 1; if they are many, decision 4.
+
+## Decisions for Ludovic
+
+1. **`class_name` or `preload` constants.** Both pass the suite.
+   - `class_name`: one global name per service (`WgPartyService`), the same
+     in every file, in the editor's completion and docs, usable by a game
+     (`var p: WgPartyService = Wildgrass.party`). 47 new public classes: the
+     test of the public classes lists them. Proposed.
+   - `preload` constants: no new global name, but each file names the
+     service its own way (`_Party`, `_Spike_party`…), and a game must
+     preload the engine's script to type it.
+2. **The names.** Proposed: every service ends with `Service`
+   (`WgPartyService`, `WgStoryService`, `WgScreenService`): no clash with
+   the 168 classes that exist (`WgScreen`, `WgEncounters`, `WgWeather`),
+   and a reader sees at once a service from a resource or a node. Else:
+   the short name (`WgParty`), and a suffix only for the three taken.
+3. **The tests' stand-ins.** About 10 classes in the tests stand in for one
+   service without extending it (`FakeAudio`, `Sounds`, `FakeEvents`,
+   `FakeTiles`…): a typed field refuses them. Proposed: each extends the
+   service it stands for, as `ScriptedMaker` already does. The 4 `Services`
+   classes of the Studio look tests stand in for the whole engine: they
+   become a `WgServices` holding their stand-ins.
+4. **The guard.** Proposed: the two warnings as errors, plus the test on
+   `call(&"`. If the warnings flag too many places outside the services
+   (step 1 measures), only the test.
+5. **When.** Where the links by name are (calls and `get(&"…")` by area):
+   events 199, the Studio layer 183, the party 81, the battles 57, all the
+   rest about 50. The largest files: the Studio context 56, the engine's
+   script context 43, the event runner 43, the battles 37, the Studio
+   character 30. Each step of feature 33 adds links to the battles and the
+   party. Proposed: now, before step 4. Else: after feature 33, or between
+   two of its steps.
+6. **The holder.** Proposed: `WgServices` (above), held by the autoload and
+   by the tests' world, the autoload's names kept as read-only properties.
+   Else: the autoload gets a `class_name` (`WgEngine`) and is itself the
+   holder; but the tests' world is not the autoload, and making it one would
+   build the whole engine (display, title, screens) in every test.
+
+## Order
+
+Each step leaves the suite green and the sample's judges at zero.
+
+1. The `class_name`s, `WgServices` and its builder, the autoload and the
+   tests' world on it; the guard's warnings measured. (small: 47 lines added,
+   92 lines of links become one list)
+2. The links, one area at a time, the uses by name going down at each: the
+   small areas first (about 50); the party (81); the battles (57); the
+   events and the scripts (199).
+3. The screens: `services` given by the registry; the 17 copies removed.
+4. The Studio layer (183): it uses the engine's services, the engine never
+   names it, so it comes after them. As large as the events.
+5. The guard on; the stand-ins of the tests.
+
+## Rules
+
+- Nothing changes for the player. The proof: the whole suite, unchanged in
+  what it checks, and the sample's judges all at zero, with the engine
+  copied fresh (its new `class_name`s seen by a project that never had
+  them).
+- **What changes for a game's code** (the API): 47 new global class names
+  (decision 2), and a screen or service given an object that does not
+  extend the service it stands for is refused (it worked by name before).
+- The engine never gets a typed link to the Studio layer (feature 10 bis).
+- A link that did not hold its service strongly (a `weakref`) keeps not
+  holding it: the type changes, not who owns whom.
+- No claim of speed without a measure.
+
+## Tests
+
+- The whole suite, at each step, exit 0, no leak.
+- New: the builder builds every service and links each one (a field of
+  `WgServices` left empty fails); a game's replacement service
+  (`wildgrass/services/<name>`) still takes the place of the engine's; a
+  screen gets the `WgServices` of the one that opens it, else the engine's;
+  the guard test fails on a call by name added to a service.
+- The sample: every judge at zero after the last step, the real game
+  played once.
+
+## Not here
+
+- The walker's states (seven booleans today): with the first new way to
+  move (bicycle, surf…), as a state machine.
+- Splitting the largest files (`studio_maps.gd`, 1 451 lines;
+  `battle.gd`, 961).
