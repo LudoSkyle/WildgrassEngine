@@ -80,3 +80,21 @@ func test_what_the_engine_does_not_take_is_reported() -> void:
 		"particle music: no sound audio/particles/music",
 		"particle music: its set_z left",
 	])
+
+
+func test_a_sound_named_in_another_case_is_found_and_copied_under_its_file_name() -> void:
+	var leave := {&"max_counter": 1, &"data": [], &"loop": false}
+	var stepping := func(sound: String) -> Dictionary:
+		return {&"enter": {&"max_counter": 1, &"loop": false, &"data": [{&"se_play": sound}]}, &"stay": leave, &"leave": leave}
+	var file := FileAccess.open(_world.sandbox.write("Data/Animations/Particles.dat", ""), FileAccess.WRITE)
+	file.store_buffer(Writer.bytes_of([{&"puddle": stepping.call("audio/particles/step_Puddle"), &"tune": stepping.call("audio/particles/tune")}]))
+	file.close()
+	_world.sandbox.write("audio/particles/step_puddle.wav", "RIFF")
+	# Studio plays a sound in a format the engine does not take: left.
+	_world.sandbox.write("audio/particles/tune.mid", "MThd")
+	var importer := _importer()
+	assert_array(importer.write_media()).is_equal([_root + "game/audio/effects/particles/step_puddle.wav"])
+	assert_int(importer.write_particles()).is_equal(2)
+	var made := load(_root + "game/particles/puddle.tres") as WgParticle
+	assert_dict(made.enter.actions[0]).is_equal({"sound": "particles/step_puddle"})
+	assert_array(importer.problems).contains_exactly(["particle tune: no sound audio/particles/tune"])
