@@ -3,6 +3,7 @@
 class_name WgWalker
 extends Node2D
 
+const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
 ## The z index of a walker drawn on top.
 const ON_TOP_Z := 100
@@ -168,9 +169,9 @@ var _next_foot := 1
 
 func _ready() -> void:
 	if walkers == null:
-		var engine := get_node_or_null(^"/root/Wildgrass")
+		var engine := get_node_or_null(^"/root/Wildgrass") as _Engine
 		if engine != null:
-			walkers = engine.get(&"walkers")
+			walkers = engine.walkers
 	if walkers == null:
 		push_error("%s: no walkers service" % name)
 		set_process(false)

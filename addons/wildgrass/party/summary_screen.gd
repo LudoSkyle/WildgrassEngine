@@ -171,7 +171,7 @@ func _switch(step: int) -> void:
 
 func _cry() -> void:
 	if audio != null and not pokemon.is_egg():
-		audio.call(&"cry", pokemon.species, pokemon.form, 1.0, true)
+		audio.cry(pokemon.species, pokemon.form, 1.0, true)
 
 
 func _pick_input(event: InputEvent) -> bool:
@@ -303,7 +303,7 @@ func _show_stats(holder: Node) -> void:
 		if raised or lowered:
 			made.modulate = _config().raised_color if raised else _config().lowered_color
 		_numbers(holder, at + 2, stat)
-	var ability: WgAbility = abilities.call(&"find", pokemon.ability) if abilities != null and not pokemon.ability.is_empty() else null
+	var ability: WgAbility = abilities.find(pokemon.ability) if abilities != null and not pokemon.ability.is_empty() else null
 	var ability_name := _label(ability.name) if ability != null else ""
 	_text(holder, Vector2(13, 138), 294, "%s : %s" % [_word("ability"), ability_name] if not _word("ability").ends_with(":") else "%s %s" % [_word("ability"), ability_name])
 	_text(holder, Vector2(13, 154), 294, _label(ability.description) if ability != null else "")
@@ -358,7 +358,7 @@ func _show_keys() -> void:
 ## Its memo: when and where it was caught, at which level.
 func memo() -> String:
 	var day := Time.get_datetime_dict_from_unix_time(pokemon.caught_at + Time.get_time_zone_from_system().get("bias", 0) * 60)
-	var zone: WgZone = zones.call(&"find", pokemon.caught_in) if zones != null and not pokemon.caught_in.is_empty() else null
+	var zone: WgZone = zones.find(pokemon.caught_in) if zones != null and not pokemon.caught_in.is_empty() else null
 	return _label(texts_used["met"], {
 		"day": "%02d" % day["day"], "month": "%02d" % day["month"], "year": "%04d" % day["year"],
 		"level": pokemon.caught_level, "zone": _label(zone.name) if zone != null else "",
@@ -373,7 +373,7 @@ func _egg_text() -> String:
 
 ## Its number in the Pokédex shown; 0 if it is not in it.
 func dex_number() -> int:
-	return pokedex.call(&"number_of", pokemon.species) if pokedex != null else 0
+	return pokedex.number_of(pokemon.species) if pokedex != null else 0
 
 
 ## What its next level needs; 0 at the level limit.
@@ -396,7 +396,7 @@ func level_progress() -> float:
 
 
 func _level_limit() -> int:
-	return int(maker.get(&"level_limit")) if maker != null else 100
+	return maker.level_limit if maker != null else 100
 
 
 func _species_name() -> String:
@@ -409,21 +409,21 @@ func _species_name() -> String:
 func _type_names(ids: Array) -> Array[String]:
 	var names: Array[String] = []
 	for id: Variant in ids:
-		var type: WgType = types.call(&"find", StringName(str(id))) if types != null else null
+		var type: WgType = types.find(StringName(str(id))) if types != null else null
 		names.append(_label(type.name) if type != null else String(id))
 	return names
 
 
 func _move(id: StringName) -> WgMove:
-	return moves.call(&"find", id) as WgMove if moves != null else null
+	return moves.find(id) if moves != null else null
 
 
 func _item(id: StringName) -> WgItem:
-	return items.call(&"item", id) as WgItem if items != null and not id.is_empty() else null
+	return items.item(id) if items != null and not id.is_empty() else null
 
 
 func _config() -> WgSummaryConfig:
-	var found: Variant = config.call(&"get_config", &"summary") if config != null else null
+	var found: Resource = config.get_config(&"summary") if config != null else null
 	return found if found is WgSummaryConfig else WgSummaryConfig.new()
 
 
@@ -484,7 +484,7 @@ func _word(key: String) -> String:
 
 
 func _label(text: String, values := {}) -> String:
-	return texts.call(&"label", text, values)
+	return texts.label(text, values)
 
 
 func _put(path: NodePath, text: String) -> void:

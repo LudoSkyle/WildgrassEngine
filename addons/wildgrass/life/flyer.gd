@@ -11,6 +11,7 @@
 class_name WgFlyer
 extends Node2D
 
+const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 const _TileReader := preload("res://addons/wildgrass/life/tile_reader.gd")
 
 const DIRECTIONS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
@@ -83,8 +84,8 @@ var _bob := 0.0
 
 func _ready() -> void:
 	if services == null:
-		var engine := get_node_or_null(^"/root/Wildgrass")
-		services = engine.get(&"services") if engine != null else null
+		var engine := get_node_or_null(^"/root/Wildgrass") as _Engine
+		services = engine.services if engine != null else null
 	sprite = get_node_or_null(^"Sprite") as Sprite2D
 	if sprite == null:
 		sprite = Sprite2D.new()

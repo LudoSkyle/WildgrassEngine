@@ -12,6 +12,6 @@ enum Place { TOP, MIDDLE, BOTTOM }
 func run(running: _Run) -> bool:
 	if running.message_busy():
 		return false
-	running.events.set(&"message_place", ["top", "middle", "bottom"][place])
-	running.events.set(&"message_frame", frame)
+	running.events.message_place = ["top", "middle", "bottom"][place]
+	running.events.message_frame = frame
 	return true

@@ -195,7 +195,7 @@ func _init() -> void:
 	# The national Pokédex ordered once the species are read: the reference
 	# reads its Pokédexes as it starts.
 	data.loaded.connect(pokedex.national)
-	data.start([items, species.get(&"_catalog"), moves.get(&"_catalog"), abilities.get(&"_catalog"), natures.get(&"_catalog"), types.get(&"_catalog")])
+	data.start([items, species._catalog, moves._catalog, abilities._catalog, natures._catalog, types._catalog])
 	title.data = data
 	menu.add_entry(&"pokedex", "wg.menu.pokedex", _open_pokedex, (config.get_config(&"pokedex") as WgPokedexConfig).condition, &"bag")
 	menu.add_entry(&"pokemon", "wg.menu.pokemon", _open_party, "party:any", &"bag")
