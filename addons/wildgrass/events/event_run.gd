@@ -118,7 +118,7 @@ func advance(delta: float) -> void:
 func finish() -> void:
 	_running = false
 	list = []
-	events.run_finished(self)
+	events.lists.run_finished(self)
 
 
 ## The flag of local switch `letter` of event `number` of map `map`: 0 the

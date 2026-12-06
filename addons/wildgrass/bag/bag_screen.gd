@@ -461,7 +461,7 @@ func _act() -> void:
 	match answers[picked] if picked >= 0 else &"cancel":
 		&"use":
 			await bag.use(id)
-			if events != null and events.is_common_wanted():
+			if events != null and events.commons.is_common_wanted():
 				left_for_map = true
 				close()
 				return

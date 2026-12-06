@@ -327,7 +327,7 @@ it a key's role (Studio's left Shift cancels). Enter on an
   screens are closed if `data.condition` holds (a story condition), with
   `{player} used the {item}.` (`wg.bag.used`); else `{player}! This isn't
   the time for that!` (`wg.bag.not_now`), not used. A use that leaves a
-  common event wanted (`Wildgrass.events.is_common_wanted()`) closes the
+  common event wanted (`Wildgrass.events.commons.is_common_wanted()`) closes the
   bag, and the menu that opened it: back to the map.
 
 ## Using an item on a Pokémon

@@ -478,7 +478,7 @@ func test_a_defeat_sends_the_player_back_to_the_return_point_its_list_stopped_th
 	assert_str(_world.maps.current_id).is_equal("town")
 	assert_array([player.cell, player.facing]).is_equal([Vector2i(5, 6), Vector2i.UP])
 	assert_bool(_world.events.main.is_running()).is_false()
-	assert_bool(_world.events.is_common_wanted()).is_true()
+	assert_bool(_world.events.commons.is_common_wanted()).is_true()
 	# The common event heals: the party is left to it.
 	assert_int(_world.party.at(0).hp).is_equal(0)
 	assert_array(_world.screens.stack()).is_empty()

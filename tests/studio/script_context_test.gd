@@ -125,7 +125,7 @@ func test_seeing_the_player_as_studio_s_words_say() -> void:
 	assert_bool(_holds("detect_player_rect(0, 4) and detect_player_circle(16) and not detect_player_circle(15)", watcher)).is_true()
 	_player.place_at(Vector2i(6, 4))
 	assert_bool(_holds("player_spotted_rect(4, 1)", watcher)).is_true()
-	assert_int(_world.events.get(&"_common_wanted")).is_equal(2)
+	assert_int(_world.events.commons.wanted).is_equal(2)
 
 
 func test_an_event_deleted_forever_stays_deleted_when_its_map_is_built_again() -> void:
@@ -740,7 +740,7 @@ func test_waiting_for_a_character_by_studio_s_numbers() -> void:
 	await run.run_script("wait_event(0)\nwait_event()\nwait_charset_animation(4)")
 	assert_int(run.holds.size()).is_equal(3)
 	assert_array(run.holds.map(func(until: Callable) -> bool: return until.call())).is_equal([false, false, false])
-	_world.events.force_route(_player, Moves.route([WgMoveStep.Kind.MOVE_LEFT]))
+	_world.events.routes.force_route(_player, Moves.route([WgMoveStep.Kind.MOVE_LEFT]))
 	event.animate_sheet([Vector2i(0, 0), Vector2i(1, 0)] as Array[Vector2i], 5)
 	assert_array(run.holds.map(func(until: Callable) -> bool: return until.call())).is_equal([true, false, true])
 
@@ -748,19 +748,19 @@ func test_waiting_for_a_character_by_studio_s_numbers() -> void:
 func test_paths_as_studio_asks_for_them() -> void:
 	var event := _event(Vector2i(2, 3), 4)
 	await _script("get_character(4).find_path({to = [7, 3], radius = 1, tries = &\"infinity\", running = true})", event)
-	var path := _world.events._movers[event].path
+	var path := _world.events.routes._movers[event].path
 	assert_array([path.target_cell, path.radius, path.tries, path.running]).is_equal([Vector2i(7, 3), 1, -1, true])
 	# From the map's origin, not the world's.
 	_world.maps.current.position = Vector2(32, 16)
 	await _script("get_character(4).find_path({to = [7, 3]})", event)
-	assert_that(_world.events._movers[event].path.target_cell).is_equal(Vector2i(9, 4))
+	assert_that(_world.events.routes._movers[event].path.target_cell).is_equal(Vector2i(9, 4))
 	_world.maps.current.position = Vector2.ZERO
 	await _script("find_path({to = gp})", event)
-	assert_object(_world.events._movers[event].path.target).is_same(_player)
+	assert_object(_world.events.routes._movers[event].path.target).is_same(_player)
 	await _script("stop_path()", event)
-	assert_bool(_world.events.is_forced(event)).is_false()
+	assert_bool(_world.events.routes.is_forced(event)).is_false()
 	await _script("gp.find_path({to = [5, 1]})\ngp.stop_path()", event)
-	assert_bool(_world.events.is_forced(_player)).is_false()
+	assert_bool(_world.events.routes.is_forced(_player)).is_false()
 
 
 func test_a_character_set_to_follow_and_the_line_let_go() -> void:
@@ -775,7 +775,7 @@ func test_a_character_set_to_follow_and_the_line_let_go() -> void:
 
 
 func test_a_route_s_step_animates_and_waits_for_the_character_moving() -> void:
-	_world.events.run_step_script(_player, "animate_from_charset([3], 8)\nwait_charset_animation()")
+	_world.events.routes.run_step_script(_player, "animate_from_charset([3], 8)\nwait_charset_animation()")
 	assert_bool(_player.is_sheet_animating()).is_true()
 	assert_bool(_player.wait_for_sheet).is_true()
 
@@ -807,14 +807,14 @@ func test_emotions_as_studio_shows_them_and_waits() -> void:
 	assert_array(_world.particles.shown.map(func(item: WgParticlesService.Shown) -> WgWalker: return item.walker)).is_equal([_player, event, _player, event])
 	assert_float(run.wait_left).is_equal_approx(50.0 / 60.0, 0.0001)
 	# A character's: its route waits.
-	_world.events.force_route(event, Moves.route([WgMoveStep.Kind.WAIT]))
+	_world.events.routes.force_route(event, Moves.route([WgMoveStep.Kind.WAIT]))
 	await _script("ge(4).emotion(&\"joy\", 12, {oy_offset = 2})", event)
-	assert_array([_world.particles.shown.size(), _world.events._movers[event]._wait_ticks]).is_equal([5, 12])
+	assert_array([_world.particles.shown.size(), _world.events.routes._movers[event]._wait_ticks]).is_equal([5, 12])
 	# A route's step imposed on the event, as Ruby's `emotion(:joy, wait=70,
 	# oy_offset: 4)` is written: `ge()` is the event moving, 70 its wait.
-	_world.events.force_route(event, Moves.route([WgMoveStep.Kind.WAIT]))
-	_world.events.run_step_script(event, "ge().emotion(&\"joy\", 70, {oy_offset = 4})")
-	assert_array([_world.particles.shown.size(), _world.particles.shown[5].walker, _world.particles.shown[5].offset.y, _world.events._movers[event]._wait_ticks]).is_equal([6, event, 14.0, 70])
+	_world.events.routes.force_route(event, Moves.route([WgMoveStep.Kind.WAIT]))
+	_world.events.routes.run_step_script(event, "ge().emotion(&\"joy\", 70, {oy_offset = 4})")
+	assert_array([_world.particles.shown.size(), _world.particles.shown[5].walker, _world.particles.shown[5].offset.y, _world.events.routes._movers[event]._wait_ticks]).is_equal([6, event, 14.0, 70])
 
 
 func test_the_trainer_and_the_player_s_look_as_studio_s_scripts_set_them() -> void:

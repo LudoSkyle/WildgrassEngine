@@ -293,13 +293,13 @@ func test_the_pokemon_entry_follows_the_pokedex_shows_with_a_party_and_a_map_mov
 			engine.dialogue.box.set_process(false)
 			engine.dialogue.box.advance(10.0)
 	# Asked before the engine's events take it, next frame.
-	var wanted: int = engine.events._common_wanted
+	var wanted: int = engine.events.commons.wanted
 	for _frame in 3:
 		await get_tree().process_frame
 	assert_that(opening[0]).is_equal(true)
 	assert_int(engine.story.value(&"party_chosen")).is_equal(0)
 	assert_int(wanted).is_equal(7)
-	engine.events._common_wanted = 0
+	engine.events.commons.wanted = 0
 	engine.party.reset()
 	engine.story.reset()
 

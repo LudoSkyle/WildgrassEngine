@@ -240,7 +240,7 @@ func _end(route: WgMoveRoute, imposed: bool) -> void:
 		forced = null
 		var events: WgEventsService = _events.get_ref()
 		if events != null:
-			events.route_ended(walker)
+			events.routes.route_ended(walker)
 	_stop_ticks = 0
 
 
@@ -403,7 +403,7 @@ func _special(command: WgMoveStep) -> void:
 			if command.call.strip_edges().is_empty():
 				events.report_unsupported("a route's call" if command.original.is_empty() else "a route's script to write: %s" % command.original)
 			else:
-				events.run_step_script(walker, command.call)
+				events.routes.run_step_script(walker, command.call)
 
 
 ## The path's next step, once found; blocked, it stays to take, the path

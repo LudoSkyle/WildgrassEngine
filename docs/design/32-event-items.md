@@ -51,7 +51,7 @@ items at the start. A use reads nothing and creates nothing but a message.
   - **It holds:** "{player} used the {item}." (`wg.bag.used`); used up if
     `consumed` (before its event runs); then the common event is wanted.
 - **Back to the map.** After a use that leaves a common event wanted
-  (`Wildgrass.events.is_common_wanted()`), as the reference's:
+  (`Wildgrass.events.commons.is_common_wanted()`), as the reference's:
   - the bag screen closes (opened from the menu, or by its key);
   - the menu's Bag entry then closes the menu;
   - the registered items' screen already closes after a use.

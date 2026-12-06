@@ -140,7 +140,7 @@ func emotion(type: Variant, wait: Variant = 34, params: Variant = {}) -> void:
 	var particles: WgParticlesService = events.particles
 	if particles != null:
 		particles.show(walker, StringName(str(type)), particle_options(params))
-	events.wait_moves(walker, int(wait))
+	events.routes.wait_moves(walker, int(wait))
 
 
 ## The player's look from now: the sheets `<base>_m_walk`, `<base>_m_run`,
@@ -299,7 +299,7 @@ func find_path(options: Dictionary) -> void:
 func stop_path() -> void:
 	var events: WgEventsService = _events.get_ref()
 	if events != null:
-		events.stop_path(walker)
+		events.routes.stop_path(walker)
 
 
 ## Nothing: the engine has no bike yet, the player never rides.

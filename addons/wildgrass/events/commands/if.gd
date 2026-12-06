@@ -121,7 +121,7 @@ func _holds(running: _Run) -> bool:
 			var flag := running.local_switch(letter, event, map)
 			return not flag.is_empty() and story.has(flag) == on
 		Kind.TIMER:
-			var seconds: Variant = running.events.timer_seconds()
+			var seconds: Variant = running.events.values.timer_seconds()
 			if seconds == null:
 				return false
 			return int(seconds) >= value if on else int(seconds) <= value
@@ -141,16 +141,16 @@ func _holds(running: _Run) -> bool:
 			var watcher := running.character(number)
 			if watcher == null:
 				return false
-			var seen: bool = running.events.sees_player(watcher, reaches[DIRECTIONS.find(watcher.facing)] if reaches.size() == 4 else reach, side)
+			var seen: bool = running.events.sight.sees_player(watcher, reaches[DIRECTIONS.find(watcher.facing)] if reaches.size() == 4 else reach, side)
 			if seen and then_common > 0:
 				running.events.start_common(then_common)
 			return seen
 		Kind.PLAYER_IN_LINE:
-			return bool(running.events.player_in_line(running.character(number), reach, direction))
+			return bool(running.events.sight.player_in_line(running.character(number), reach, direction))
 		Kind.PLAYER_IN_RECT:
-			return bool(running.events.player_in_rect(running.character(number), size))
+			return bool(running.events.sight.player_in_rect(running.character(number), size))
 		Kind.PLAYER_IN_CIRCLE:
-			return bool(running.events.player_in_circle(running.character(number), value))
+			return bool(running.events.sight.player_in_circle(running.character(number), value))
 		Kind.SCRIPT:
 			return running.check_script(source)
 		Kind.CELL:

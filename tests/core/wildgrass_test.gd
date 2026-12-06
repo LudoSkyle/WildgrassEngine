@@ -139,7 +139,7 @@ func test_an_item_of_kind_event_is_used_by_the_events() -> void:
 	var rod := WgItem.new()
 	rod.id = &"test_rod"
 	rod.kind = &"event"
-	assert_bool(engine.items.use_of(rod) == engine.events.use_item).is_true()
+	assert_bool(engine.items.use_of(rod) == engine.events.commons.use_item).is_true()
 
 
 func test_game_time_stops_while_the_tree_is_paused() -> void:

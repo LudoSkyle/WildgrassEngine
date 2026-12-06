@@ -212,7 +212,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	encounters.items = items
 	encounters.bag = bag
 	items.add_use(&"repel", encounters.use_repel)
-	items.add_use(&"event", events.use_item)
+	items.add_use(&"event", events.commons.use_item)
 	party.evolutions.weather = weather
 	party.evolutions.maps = maps
 	party.evolutions.story = story
@@ -315,7 +315,7 @@ func _add_parts() -> void:
 	save.add_part(&"screen", screen.state, screen.restore, screen.reset)
 	save.add_part(&"look", player_look.state, player_look.restore, player_look.reset)
 	save.add_part(&"audio", audio.battle_state, audio.restore_battle, audio.reset_battle)
-	save.add_part(&"lists", events.lists_state, events.stop_all, events.stop_all)
+	save.add_part(&"lists", events.lists.state, events.stop_all, events.stop_all)
 	hooks.add(&"save_summary", &"wildgrass_clock", clock.save_summary)
 	hooks.add(&"save_summary", &"wildgrass_map", walkers.map_summary)
 	hooks.add(&"save_summary", &"wildgrass_pokedex", pokedex.save_summary)

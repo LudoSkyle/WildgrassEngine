@@ -118,7 +118,7 @@ func test_a_particle_stays_while_its_character_stays_and_leaves_once_it_moves() 
 	assert_float(shown.sprite.modulate.a).is_equal_approx(0.2, 0.001)
 	_tick(120)
 	assert_array([shown.ended, shown.state]).is_equal([false, &"stay"])
-	_world.events.force_route(event, Moves.route([K.MOVE_RIGHT]))
+	_world.events.routes.force_route(event, Moves.route([K.MOVE_RIGHT]))
 	_tick(1)
 	assert_object(shown.state).is_equal(&"leave")
 	# It stays on the cell it was shown on.
@@ -129,7 +129,7 @@ func test_a_particle_stays_while_its_character_stays_and_leaves_once_it_moves() 
 
 func test_a_particle_shown_during_a_step_is_on_the_cell_it_goes_to() -> void:
 	var event := _event(Vector2i(3, 3))
-	_world.events.force_route(event, Moves.route([K.MOVE_RIGHT]))
+	_world.events.routes.force_route(event, Moves.route([K.MOVE_RIGHT]))
 	var shown := _world.particles.show(event, _exclamation())
 	assert_that(shown.sprite.global_position).is_equal(Vector2(72, 64))
 
@@ -158,7 +158,7 @@ func test_on_its_character_it_follows_it_and_a_sound_plays_for_the_player_only()
 	_world.particles.show(_player, made)
 	assert_array(_sounds.played).is_equal([[&"particles/dust", 0.8, 1.5]])
 	event.look_offset = Vector2(0, -6)
-	_world.events.force_route(event, Moves.route([K.MOVE_DOWN]))
+	_world.events.routes.force_route(event, Moves.route([K.MOVE_DOWN]))
 	_tick(4)
 	var foot: Vector2 = event.global_position + Vector2(0, -6 + 8)
 	assert_that(on_event.sprite.global_position).is_equal(foot)
@@ -191,10 +191,10 @@ func test_a_route_s_step_making_its_character_wait_takes_its_tick() -> void:
 	var event := _event(Vector2i(3, 3))
 	var call := WgMoveStep.new()
 	call.kind = K.CALL
-	call.call = "_events().call(&\"wait_moves\", moving, 20)"
+	call.call = "_events().routes.call(&\"wait_moves\", moving, 20)"
 	var route := Moves.route([K.MOVE_RIGHT])
 	route.steps.push_front(call)
-	_world.events.force_route(event, route)
+	_world.events.routes.force_route(event, route)
 	_tick(20)
 	assert_bool(event.is_moving).is_false()
 	_tick(1)

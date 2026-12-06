@@ -11,7 +11,7 @@ const FOLDER := "res://addons/wildgrass/"
 ## Each kept place: its file, then its line as written (trimmed), then why.
 const KEPT: Array[Array] = [
 	# A game's script or node, whose methods the engine does not know.
-	["events/events.gd", "made.call(&\"run\")", "a route step's script, written by the game"],
+	["events/event_routes.gd", "made.call(&\"run\")", "a route step's script, written by the game"],
 	["events/event_run.gd", "await made.call(&\"run\")", "an event's script, written by the game"],
 	["events/event_run.gd", "var answer: Variant = made.call(&\"check\")", "a condition's script, written by the game"],
 	["story/story.gd", "var place := String(node.call(&\"local_place\")) if node.has_method(&\"local_place\") else \"\"", "an optional method of a game's node"],

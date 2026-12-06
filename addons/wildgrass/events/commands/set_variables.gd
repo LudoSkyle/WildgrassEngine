@@ -92,6 +92,6 @@ func operand_value(running: _Run) -> int:
 			var screen: Vector2 = walker.get_global_transform_with_canvas().origin
 			return int(screen.x if character_value == Of.SCREEN_X else screen.y)
 		Operand.GAME:
-			return int(running.events.game_value(game_value))
+			return int(running.events.values.game_value(game_value))
 	running.events.report_unsupported("operand %s" % about)
 	return 0
