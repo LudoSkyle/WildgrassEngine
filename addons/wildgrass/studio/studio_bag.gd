@@ -9,21 +9,21 @@ const LOCKED_FLAG := &"bag_locked"
 ## True while the menu's Bag is hidden.
 var locked: bool:
 	get:
-		return _story != null and bool(_story.call(&"has", LOCKED_FLAG))
+		return _story != null and bool(_story.has(LOCKED_FLAG))
 	set(value):
 		if _story == null:
 			return
 		if value:
-			_story.call(&"set_flag", LOCKED_FLAG)
+			_story.set_flag(LOCKED_FLAG)
 		else:
-			_story.call(&"clear_flag", LOCKED_FLAG)
+			_story.clear_flag(LOCKED_FLAG)
 
-var _bag: Object
-var _items: Object
-var _story: Object
+var _bag: WgBagService
+var _items: WgItemsService
+var _story: WgStoryService
 
 
-func _init(bag: Object, items: Object, story: Object = null) -> void:
+func _init(bag: WgBagService, items: WgItemsService, story: WgStoryService = null) -> void:
 	_bag = bag
 	_items = items
 	_story = story
@@ -35,8 +35,8 @@ func add_item(id: Variant, count := 1) -> void:
 		remove_item(id, -count)
 		return
 	var item := item_id(id)
-	if _bag != null and not item.is_empty() and not bool(_bag.call(&"add", item, count)):
-		(_bag.get(&"log") as Object).call(&"warn", &"bag", "%s x%d does not fit in the bag" % [item, count])
+	if _bag != null and not item.is_empty() and not bool(_bag.add(item, count)):
+		_bag.log.warn(&"bag", "%s x%d does not fit in the bag" % [item, count])
 
 
 ## Takes `count` of `id` out, as many as there are if fewer (Studio's 999:
@@ -47,9 +47,9 @@ func remove_item(id: Variant, count := 999) -> void:
 		return
 	var item := item_id(id)
 	if _bag != null and not item.is_empty():
-		var taken := mini(count, int(_bag.call(&"count", item)))
+		var taken := mini(count, int(_bag.count(item)))
 		if taken > 0:
-			_bag.call(&"remove", item, taken)
+			_bag.remove(item, taken)
 
 
 ## True if the bag holds `quantity` of `id` at least (`contain_item?`).
@@ -65,7 +65,7 @@ func has_item(id: Variant, quantity := 1) -> bool:
 ## How many of `id` the bag holds.
 func item_quantity(id: Variant) -> int:
 	var item := item_id(id)
-	return int(_bag.call(&"count", item)) if _bag != null and not item.is_empty() else 0
+	return int(_bag.count(item)) if _bag != null and not item.is_empty() else 0
 
 
 ## The id of `id`, a symbol or Studio's number of the item (the first time,
@@ -77,8 +77,8 @@ func item_id(id: Variant) -> StringName:
 		return &""
 	if not _items.has_meta(&"studio_numbers"):
 		var numbers := {}
-		for known: StringName in _items.call(&"ids"):
-			var found: WgItem = _items.call(&"item", known)
+		for known: StringName in _items.ids():
+			var found: WgItem = _items.item(known)
 			if found != null and found.data.has("number"):
 				numbers[int(found.data["number"])] = known
 		_items.set_meta(&"studio_numbers", numbers)

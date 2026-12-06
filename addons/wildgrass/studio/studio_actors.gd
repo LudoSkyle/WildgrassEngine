@@ -9,17 +9,17 @@ var _party: WeakRef
 var _texts: WeakRef
 
 
-func _init(party: Object, texts: Object) -> void:
+func _init(party: WgPartyService, texts: WgTextsService) -> void:
 	_party = weakref(party)
 	_texts = weakref(texts)
 
 
 ## `$actors[index]`: counted from the end below 0; null past it.
 func at(index: int) -> _StudioPokemon:
-	var party: Object = _party.get_ref()
+	var party: WgPartyService = _party.get_ref()
 	if party == null:
 		return null
-	var found: WgPokemon = party.call(&"at", index + int(party.call(&"size")) if index < 0 else index)
+	var found: WgPokemon = party.at(index + int(party.size()) if index < 0 else index)
 	return _StudioPokemon.new(found, _texts.get_ref()) if found != null else null
 
 
@@ -29,8 +29,8 @@ func empty() -> bool:
 
 
 func size() -> int:
-	var party: Object = _party.get_ref()
-	return int(party.call(&"size")) if party != null else 0
+	var party: WgPartyService = _party.get_ref()
+	return int(party.size()) if party != null else 0
 
 
 ## Each one, as Studio's view of it.

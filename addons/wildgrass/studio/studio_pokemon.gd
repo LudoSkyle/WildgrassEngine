@@ -57,7 +57,7 @@ var given_name: String:
 var _texts: WeakRef
 
 
-func _init(seen: WgPokemon, texts: Object) -> void:
+func _init(seen: WgPokemon, texts: WgTextsService) -> void:
 	pokemon = seen
 	_texts = weakref(texts)
 
@@ -88,5 +88,5 @@ static func engine_of(given: Variant) -> WgPokemon:
 
 
 func _label(text: String) -> String:
-	var texts: Object = _texts.get_ref()
-	return str(texts.call(&"label", text)) if texts != null else text
+	var texts: WgTextsService = _texts.get_ref()
+	return str(texts.label(text)) if texts != null else text

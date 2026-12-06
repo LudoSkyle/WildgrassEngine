@@ -109,11 +109,7 @@ static func held_selector(look_config: WgStudioLookConfig, language: String) -> 
 
 
 func _on_open(args: Dictionary) -> void:
-	var registry: Variant = services.config
-	if registry == null:
-		var talk: Variant = services.dialogue
-		registry = talk.get(&"_config") if talk is Object and talk != null else null
-	look = _Look.config_of(registry)
+	look = _Look.config_of(services.config)
 	theme = _Look.text_theme(look)
 	# The words written once, at the build: the engine's screen sets its
 	# services again as it opens.
@@ -329,7 +325,7 @@ func _fill_stats() -> void:
 		_write("Stats/Iv%d" % line, _label(texts_used["ivs"], {"value": pokemon.ivs.get(stat, 0)}))
 	var rate := clampf(float(pokemon.hp) / maxi(pokemon.max_hp(), 1), 0.0, 1.0)
 	_cut_bar(part("Stats/HpBar/Fill") as TextureRect, _frame.picture("team/hpbars"), rate, 52, 4, 3)
-	var ability: WgAbility = abilities.call(&"find", pokemon.ability) if abilities != null and not pokemon.ability.is_empty() else null
+	var ability: WgAbility = abilities.find(pokemon.ability) if abilities != null and not pokemon.ability.is_empty() else null
 	var said := _write("Stats/Ability", _word("ability") + ": ")
 	(part("Stats/AbilityName") as Label).position.x = 13 + width_of(said)
 	_write("Stats/AbilityName", _label(ability.name) if ability != null else "")

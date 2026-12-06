@@ -77,11 +77,7 @@ static func _prepare(services: WgServices) -> void:
 
 
 func _on_open(args: Dictionary) -> void:
-	var registry: Variant = services.config
-	if registry == null:
-		var talk: Variant = services.dialogue
-		registry = talk.get(&"_config") if talk is Object and talk != null else null
-	look = _Look.config_of(registry)
+	look = _Look.config_of(services.config)
 	theme = _Look.text_theme(look)
 	_frame = _Frame.new(look, services.texts)
 	_build_look(StringName(args.get("mode", &"menu")))

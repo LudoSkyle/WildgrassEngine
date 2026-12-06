@@ -64,11 +64,7 @@ static func forget_selector(look_config: WgStudioLookConfig, language: String) -
 
 
 func _on_open(args: Dictionary) -> void:
-	var registry: Variant = services.config
-	if registry == null:
-		var talk: Variant = services.dialogue
-		registry = talk.get(&"_config") if talk is Object and talk != null else null
-	look = _Look.config_of(registry)
+	look = _Look.config_of(services.config)
 	theme = _Look.text_theme(look)
 	texts = services.texts
 	_frame = _Frame.new(look, texts)
@@ -160,13 +156,13 @@ func refresh() -> void:
 	gender_mark.visible = pokemon.gender != WgPokemon.Gender.NONE and not pokemon.species in [&"nidoran_f", &"nidoran_m", &"nidoranf", &"nidoranm"]
 	gender_mark.texture = _Frame.cell(_frame.picture("battlebar_gender"), 1 if pokemon.gender == WgPokemon.Gender.MALE else 2, 3, 1)
 	gender_mark.position.x = name_text.position.x + name_text.get_minimum_size().x + 2
-	var fresh: WgMove = maker.call(&"move_of", move)
+	var fresh: WgMove = maker.move_of(move)
 	_write(String(new_move) + "/Pp", "%d / %d" % [fresh.pp, fresh.pp])
 	_write(String(new_move) + "/PpWord", _label(pp_text))
 	(get_node(String(new_move) + "/Type") as TextureRect).texture = _type_cell(fresh.type)
 	for at in WgPokemon.MOVES:
 		var slot: WgMoveSlot = pokemon.moves[at] if at < pokemon.moves.size() else null
-		var found: WgMove = maker.call(&"move_of", slot.move) if slot != null else null
+		var found: WgMove = maker.move_of(slot.move) if slot != null else null
 		var row := get_node(String(known) + "/Move%d" % at) as CanvasItem
 		row.visible = found != null
 		if found == null:
@@ -174,7 +170,7 @@ func refresh() -> void:
 		_write(String(known) + "/Move%d/Pp" % at, "%d / %d" % [slot.pp, slot.max_pp])
 		_write(String(known) + "/Move%d/PpWord" % at, _label(pp_text))
 		(get_node(String(known) + "/Move%d/Type" % at) as TextureRect).texture = _type_cell(found.type)
-	var shown: WgMove = maker.call(&"move_of", move if cursor == NEW else pokemon.moves[cursor].move)
+	var shown: WgMove = maker.move_of(move if cursor == NEW else pokemon.moves[cursor].move)
 	if shown != null:
 		_write(String(info) + "/Power", str(shown.power) if shown.power > 0 else _label(none_text))
 		_write(String(info) + "/Accuracy", str(shown.accuracy) if shown.accuracy > 0 else _label(none_text))

@@ -37,7 +37,7 @@ const CHOICE_LINE := 16
 const CHOICE_ROOM := 36
 
 var look: WgStudioLookConfig
-var texts: Object
+var texts: WgTextsService
 ## The game's language (`fr`, `en`…), for the pictures drawn in words.
 var language := "en"
 ## The choice under the cursor while choosing; -1 otherwise.
@@ -56,7 +56,7 @@ var _choice_count := 0
 var _cancel_answer := -1
 
 
-func _init(look_config: WgStudioLookConfig, texts_service: Object) -> void:
+func _init(look_config: WgStudioLookConfig, texts_service: WgTextsService) -> void:
 	look = look_config
 	texts = texts_service
 	language = TranslationServer.get_locale().get_slice("_", 0)
@@ -106,7 +106,7 @@ func set_keys(words: Array, cells: Array[int] = KEY_CELLS) -> void:
 		button.visible = not _keys_hidden[at] and not (at < 3 and _line != null and _line.visible)
 		(button.get_node(^"Key") as TextureRect).texture = cell(keys, cells[at], 10, 5)
 		var written := button.get_node(^"Word") as Label
-		written.text = texts.call(&"label", word) if not word.is_empty() else ""
+		written.text = texts.label(word) if not word.is_empty() else ""
 		_Look.follow_shadow(written)
 
 
@@ -145,8 +145,8 @@ func advance(delta: float) -> void:
 func ask(text: String, choices: Array, values: Dictionary, cancel: int, place: Callable) -> int:
 	var shown := {}
 	for key: Variant in values:
-		shown[key] = texts.call(&"label", values[key]) if values[key] is String else values[key]
-	show_line(texts.call(&"label", text, shown))
+		shown[key] = texts.label(values[key]) if values[key] is String else values[key]
+	show_line(texts.label(text, shown))
 	_open(choices, shown, place)
 	_cancel_answer = cancel if cancel >= 0 else choices.size() - 1
 	var picked: int = await chosen
@@ -158,16 +158,16 @@ func ask(text: String, choices: Array, values: Dictionary, cancel: int, place: C
 
 ## A key while choosing: up and down go round, confirm takes, cancel
 ## answers as asked. False when not choosing.
-func handle(event: InputEvent, dialogue: Object) -> bool:
+func handle(event: InputEvent, dialogue: WgDialogueService) -> bool:
 	if choice < 0:
 		return false
-	if dialogue.call(&"is_action", event, "up"):
+	if dialogue.is_action(event, "up"):
 		point(wrapi(choice - 1, 0, _choice_count))
-	elif dialogue.call(&"is_action", event, "down"):
+	elif dialogue.is_action(event, "down"):
 		point(wrapi(choice + 1, 0, _choice_count))
-	elif dialogue.call(&"is_action", event, "confirm"):
+	elif dialogue.is_action(event, "confirm"):
 		chosen.emit(choice)
-	elif dialogue.call(&"is_action", event, "cancel"):
+	elif dialogue.is_action(event, "cancel"):
 		chosen.emit(_cancel_answer)
 	return true
 
@@ -203,7 +203,7 @@ func _open(choices: Array, values: Dictionary, place: Callable) -> void:
 	var widest := 0.0
 	for at in choices.size():
 		var given: Variant = choices[at]
-		var shown := str(texts.call(&"label", str(given.get("text", "")) if given is Dictionary else str(given), values))
+		var shown := str(texts.label(str(given.get("text", "")) if given is Dictionary else str(given), values))
 		var written := label(_choices, Vector2(24, 3 + CHOICE_LINE * at), 0, HORIZONTAL_ALIGNMENT_LEFT, 7 if given is Dictionary and given.get("disabled", false) else 0, "0", false, CHOICE_LINE)
 		written.name = "Choice%d" % at
 		written.text = shown

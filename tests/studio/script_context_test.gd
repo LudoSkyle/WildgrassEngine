@@ -405,6 +405,13 @@ func test_studio_s_bag_is_changed_and_counted_silently_by_symbol_or_number() -> 
 	assert_bool(_world.dialogue.is_busy()).is_false()
 
 
+func test_studio_s_bag_refuses_past_its_limit_and_says_so_in_the_log() -> void:
+	_items_world()
+	await _script("bag.add_item(&\"stardust\", 100)")
+	assert_int(_world.bag.count(&"stardust")).is_equal(0)
+	assert_array(_world.logged.filter(func(line: String) -> bool: return line == "WARN stardust x100 does not fit in the bag")).has_size(1)
+
+
 func test_a_bag_locked_by_studio_s_scripts_hides_the_menu_s_bag_until_unlocked() -> void:
 	await _script("bag.locked = true")
 	assert_bool(_world.story.has(&"bag_locked")).is_true()

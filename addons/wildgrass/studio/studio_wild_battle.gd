@@ -9,18 +9,18 @@ const TOOLS: Dictionary[StringName, StringName] = {
 	&"normal": &"old_rod", &"super": &"good_rod", &"mega": &"super_rod", &"rock": &"rock_smash", &"headbutt": &"headbutt",
 }
 
-var _encounters: Object
+var _encounters: WgEncountersService
 var _player: WgWalker
 
 
-func _init(encounters: Object, player: WgWalker) -> void:
+func _init(encounters: WgEncountersService, player: WgWalker) -> void:
 	_encounters = encounters
 	_player = player
 
 
 ## True if a fish bites the rod `type` (`:normal`, `:super`, `:mega`).
 func check_fishing_chances(type: Variant) -> bool:
-	return _ready() and bool(_encounters.call(&"fishing_bite", _player, TOOLS.get(StringName(str(type)), &"old_rod")))
+	return _ready() and bool(_encounters.fishing_bite(_player, TOOLS.get(StringName(str(type)), &"old_rod")))
 
 
 ## True if the rod `rod` brings a Pokémon out of the water faced; `start`:
@@ -36,11 +36,11 @@ func any_hidden_pokemon(rod: Variant = &"rock", start := false) -> Variant:
 
 func _any(rod: Variant, start: bool) -> Variant:
 	var tool: StringName = TOOLS.get(StringName(str(rod)), &"")
-	if not _ready() or tool.is_empty() or not bool(_encounters.call(&"can_draw_facing", _player, tool)):
+	if not _ready() or tool.is_empty() or not bool(_encounters.can_draw_facing(_player, tool)):
 		return false
 	if not start:
 		return true
-	_encounters.call(&"draw_facing", _player, tool)
+	_encounters.draw_facing(_player, tool)
 	return null
 
 

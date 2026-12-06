@@ -44,7 +44,7 @@ var chosen := -1
 ## Seconds since the chosen icon started swinging.
 var swing_time := 0.0
 
-var _trainer: Object
+var _trainer: WgTrainerService
 var _background: Texture2D
 var _icons: Texture2D
 var _blur_rect: ColorRect
@@ -67,11 +67,7 @@ static func _prepare(services: WgServices) -> void:
 
 func _on_open(args: Dictionary) -> void:
 	_trainer = services.trainer
-	var registry: Variant = services.config
-	if registry == null:
-		var talk: Variant = services.dialogue
-		registry = talk.get(&"_config") if talk is Object and talk != null else null
-	look = _Look.config_of(registry)
+	look = _Look.config_of(services.config)
 	theme = _Look.text_theme(look)
 	_background = _Look.picture(look, look.interface_folder, "menu_button")
 	_icons = _Look.picture(look, look.interface_folder, "menu_icons")
@@ -136,7 +132,7 @@ static func swing_angle(seconds: float) -> float:
 
 ## The row of `menu_icons.png` entry `id` shows; -1 for none.
 func icon_row(id: StringName) -> int:
-	if id == &"bag" and _trainer != null and bool(_trainer.get(&"girl")):
+	if id == &"bag" and _trainer != null and bool(_trainer.girl):
 		return look.menu_girl_bag
 	return int(look.menu_icons.get(String(id), -1))
 
@@ -224,7 +220,7 @@ func _retext() -> void:
 
 func _text_of(entry: Dictionary) -> String:
 	if entry["id"] == &"trainer_card" and _trainer != null:
-		return str(_trainer.get(&"name"))
+		return str(_trainer.name)
 	return texts.label(entry["text"])
 
 

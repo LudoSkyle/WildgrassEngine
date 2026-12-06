@@ -9,7 +9,7 @@ const CELL_UNITS := 128.0
 var _events: WeakRef
 
 
-func _init(events: Object) -> void:
+func _init(events: WgEventsService) -> void:
 	_events = weakref(events)
 
 
@@ -30,9 +30,9 @@ func scroll_right(distance: float) -> void:
 
 
 func _scroll(direction: Vector2, distance: float) -> void:
-	var events: Object = _events.get_ref()
-	var screen: Object = events.get(&"screen") if events != null else null
+	var events: WgEventsService = _events.get_ref()
+	var screen: WgScreenService = events.screen if events != null else null
 	if screen == null:
 		return
-	var cell := float(events.get(&"maps").call(&"tile_size"))
-	screen.call(&"scroll_by", direction * distance * cell / CELL_UNITS)
+	var cell := float(events.maps.tile_size())
+	screen.scroll_by(direction * distance * cell / CELL_UNITS)

@@ -5,26 +5,26 @@ extends RefCounted
 var _party: WeakRef
 
 
-func _init(party: Object) -> void:
+func _init(party: WgPartyService) -> void:
 	_party = weakref(party)
 
 
 ## Each one's HP, status and PP restored.
 func heal_party() -> void:
-	var party: Object = _party.get_ref()
+	var party: WgPartyService = _party.get_ref()
 	if party != null:
-		party.call(&"heal")
+		party.heal()
 
 
 ## How many are alive among the first `among` (all with -1).
 func pokemon_alive(among := -1) -> int:
-	var party: Object = _party.get_ref()
-	return int(party.call(&"alive_count", among)) if party != null else 0
+	var party: WgPartyService = _party.get_ref()
+	return int(party.alive_count(among)) if party != null else 0
 
 
 func size() -> int:
-	var party: Object = _party.get_ref()
-	return int(party.call(&"size")) if party != null else 0
+	var party: WgPartyService = _party.get_ref()
+	return int(party.size()) if party != null else 0
 
 
 func empty() -> bool:
@@ -32,5 +32,5 @@ func empty() -> bool:
 
 
 func full() -> bool:
-	var party: Object = _party.get_ref()
-	return party != null and bool(party.call(&"is_full"))
+	var party: WgPartyService = _party.get_ref()
+	return party != null and bool(party.is_full())

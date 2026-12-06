@@ -29,8 +29,7 @@ static func _prepare(services: WgServices) -> void:
 ## Dressed once the dialogue opens it: its look is the dialogue's config's.
 func _on_open(args: Dictionary) -> void:
 	super._on_open(args)
-	var registry: Variant = dialogue.get(&"_config") if dialogue != null else null
-	look = _Look.config_of(registry)
+	look = _Look.config_of(services.config)
 	theme = _Look.message_theme(look)
 	margin = look.border
 	beside_gap = look.border
@@ -39,9 +38,9 @@ func _on_open(args: Dictionary) -> void:
 	if _frame != null:
 		_frame_height = builder[5] + builder[7] + _Look.line_height(look, "0") * look.message_lines
 		_frame.custom_minimum_size.y = _frame_height
-	var arrow := get_node_or_null(waiting) as TextureRect
-	if arrow != null and arrow.has_method(&"show_sheet"):
-		arrow.call(&"show_sheet", _Look.skin(look, "pause2"))
+	var arrow := get_node_or_null(waiting) as _Arrow
+	if arrow != null:
+		arrow.show_sheet(_Look.skin(look, "pause2"))
 	var cursor := get_node_or_null(choice_cursor) as TextureRect
 	if cursor != null:
 		cursor.texture = _Look.skin(look, "cursor")

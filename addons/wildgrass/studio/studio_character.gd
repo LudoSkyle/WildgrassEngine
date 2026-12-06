@@ -66,9 +66,9 @@ var offset_shadow_screen_y: Variant:
 ## reference's tags; 0 if none.
 var front_system_tag: int:
 	get:
-		var events: Object = _events.get_ref()
-		var tiles: Object = events.get(&"tiles") if events != null else null
-		var named: Variant = tiles.call(&"data", walker.cell + walker.facing, &"system_tag") if tiles != null else null
+		var events: WgEventsService = _events.get_ref()
+		var tiles: WgTilesService = events.tiles if events != null else null
+		var named: Variant = tiles.data(walker.cell + walker.facing, &"system_tag") if tiles != null else null
 		return _StudioMaps.TAG_NAMES.find_key(str(named)) if named != null and _StudioMaps.TAG_NAMES.find_key(str(named)) != null else 0
 var shadow_disabled: bool:
 	get:
@@ -79,7 +79,7 @@ var shadow_disabled: bool:
 var _events: WeakRef
 
 
-func _init(moved: WgWalker, events: Object) -> void:
+func _init(moved: WgWalker, events: WgEventsService) -> void:
 	walker = moved
 	_events = weakref(events)
 
@@ -109,15 +109,15 @@ func enter_in_taking_pokemon_state() -> void:
 ## `cells` on the pose's sheet; the last shown as it ends, so the one
 ## before holds its 12 ticks.
 func _pose(cells: Array[Vector2i]) -> void:
-	var events: Object = _events.get_ref()
-	if events == null or walker != events.get(&"maps").get(&"traveller"):
+	var events: WgEventsService = _events.get_ref()
+	if events == null or walker != events.maps.traveller:
 		return
-	var looks: Object = events.get(&"player_look")
-	var look: WgPlayerLook = looks.get(&"look") if looks != null else null
-	var trainer: Object = events.get(&"trainer")
-	var sheet := look.own_sheet(bool(trainer.get(&"girl")) if trainer != null else false, &"pokecenter") if look != null else null
+	var looks := events.player_look
+	var look: WgPlayerLook = looks.look if looks != null else null
+	var trainer: WgTrainerService = events.trainer
+	var sheet := look.own_sheet(bool(trainer.girl) if trainer != null else false, &"pokecenter") if look != null else null
 	if sheet == null:
-		events.call(&"report_unsupported", "the player's Pokémon centre pose (no pokecenter sheet)")
+		events.report_unsupported("the player's Pokémon centre pose (no pokecenter sheet)")
 		return
 	walker.animate_sheet(cells, 12, {"sheet": sheet})
 
@@ -131,26 +131,26 @@ func moveto(to_x: int, to_y: int) -> void:
 ## its moves of its own wait `wait` ticks (in a route's step, the step takes
 ## its tick).
 func emotion(type: Variant, wait: Variant = 34, params: Variant = {}) -> void:
-	var events: Object = _events.get_ref()
+	var events: WgEventsService = _events.get_ref()
 	if events == null:
 		return
 	if wait is Dictionary:
 		params = wait
 		wait = 34
-	var particles: Object = events.get(&"particles")
+	var particles: WgParticlesService = events.particles
 	if particles != null:
-		particles.call(&"show", walker, StringName(str(type)), particle_options(params))
-	events.call(&"wait_moves", walker, int(wait))
+		particles.show(walker, StringName(str(type)), particle_options(params))
+	events.wait_moves(walker, int(wait))
 
 
 ## The player's look from now: the sheets `<base>_m_walk`, `<base>_m_run`,
 ## `<base>_f_walk`, `<base>_f_run` of the game's characters, as the
 ## reference's names them. Nothing on another character.
 func set_appearance_set(base: Variant) -> void:
-	var events: Object = _events.get_ref()
-	if events == null or base == null or walker != events.get(&"maps").get(&"traveller"):
+	var events: WgEventsService = _events.get_ref()
+	if events == null or base == null or walker != events.maps.traveller:
 		return
-	var looks: Object = events.get(&"player_look")
+	var looks := events.player_look
 	if looks == null:
 		return
 	var look := WgPlayerLook.new()
@@ -163,7 +163,7 @@ func set_appearance_set(base: Variant) -> void:
 			if sheet != null:
 				sheets[StringName(state)] = sheet
 		look.set(who, sheets)
-	looks.call(&"set_look", look)
+	looks.set_look(look)
 
 
 ## The sheet at `path`: imported, else read from its file; null if none.
@@ -204,40 +204,40 @@ static func _walker_of(character: Variant) -> WgWalker:
 
 
 func _origin() -> Vector2i:
-	var events: Object = _events.get_ref()
-	return events.call(&"map_origin_of", walker) if events != null else Vector2i.ZERO
+	var events: WgEventsService = _events.get_ref()
+	return events.map_origin_of(walker) if events != null else Vector2i.ZERO
 
 
 ## Studio lets go of the characters following this one, down the line of
 ## those led; the player's line is put back on its cell.
 func reset_follower() -> void:
-	var events: Object = _events.get_ref()
+	var events: WgEventsService = _events.get_ref()
 	if events == null:
 		return
-	var walkers: Object = events.get(&"walkers")
+	var walkers: WgWalkersService = events.walkers
 	var leader := walker
 	var seen: Array[WgWalker] = []
 	while leader != null and leader not in seen:
 		seen.append(leader)
-		var next: WgWalker = walkers.call(&"led_by", leader)
-		walkers.call(&"let_go", leader)
+		var next: WgWalker = walkers.led_by(leader)
+		walkers.let_go(leader)
 		leader = next
-	var followers: Object = events.get(&"followers")
-	if followers != null and walker == events.get(&"maps").get(&"traveller"):
-		followers.call(&"put_back")
+	var followers: WgFollowersService = events.followers
+	if followers != null and walker == events.maps.traveller:
+		followers.put_back()
 
 
 ## Has `other` (a character, or null: none) follow this one, a step after
 ## each of its own (`Wildgrass.walkers.lead`).
 func set_follower(other: Variant) -> void:
-	var events: Object = _events.get_ref()
+	var events: WgEventsService = _events.get_ref()
 	if events == null:
 		return
 	var follower := _walker_of(other)
 	if follower == null:
 		reset_follower()
 		return
-	events.get(&"walkers").call(&"lead", walker, follower)
+	events.walkers.lead(walker, follower)
 
 
 ## Studio's sheet animation: each line of `lines` (0 down, 1 left, 2 right,
@@ -275,7 +275,7 @@ func wait_charset_animation() -> void:
 ## `[x, y]` of its map or a character; `radius`, `tries` (`&"infinity"`),
 ## `running`.
 func find_path(options: Dictionary) -> void:
-	var events: Object = _events.get_ref()
+	var events: WgEventsService = _events.get_ref()
 	if events == null:
 		return
 	var to: Variant = _option(options, "to", null)
@@ -285,21 +285,21 @@ func find_path(options: Dictionary) -> void:
 	elif to is Array and (to as Array).size() >= 2:
 		target = _origin() + Vector2i(int(to[0]), int(to[1]))
 	if target == null:
-		events.call(&"report_unsupported", "find_path to %s" % str(to))
+		events.report_unsupported("find_path to %s" % str(to))
 		return
 	if _option(options, "type", null) != null:
-		events.call(&"report_unsupported", "find_path of type %s" % str(_option(options, "type", null)))
+		events.report_unsupported("find_path of type %s" % str(_option(options, "type", null)))
 	var walking := {}
 	for key: String in ["radius", "tries", "running"]:
 		if _option(options, key, null) != null:
 			walking[key] = _option(options, key, null)
-	events.call(&"walk_path", walker, target, walking)
+	events.walk_path(walker, target, walking)
 
 
 func stop_path() -> void:
-	var events: Object = _events.get_ref()
+	var events: WgEventsService = _events.get_ref()
 	if events != null:
-		events.call(&"stop_path", walker)
+		events.stop_path(walker)
 
 
 ## Nothing: the engine has no bike yet, the player never rides.
@@ -309,9 +309,9 @@ func leave_cycling_state() -> void:
 
 ## Game pixels a Studio screen unit is: a cell is 32 of them.
 func _unit() -> float:
-	var events: Object = _events.get_ref()
-	var maps: Object = events.get(&"maps") if events != null else null
-	return (float(maps.call(&"tile_size")) if maps != null else 16.0) / 32.0
+	var events: WgEventsService = _events.get_ref()
+	var maps: WgMapsService = events.maps if events != null else null
+	return (float(maps.tile_size()) if maps != null else 16.0) / 32.0
 
 
 func _units(pixels: float) -> int:

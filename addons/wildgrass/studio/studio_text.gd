@@ -11,17 +11,17 @@ var _texts: WeakRef
 var _set: Dictionary[StringName, bool] = {}
 
 
-func _init(texts: Object) -> void:
+func _init(texts: WgTextsService) -> void:
 	_texts = weakref(texts)
 
 
 ## Gives `token` (`[TEAM]`) its `value`, shown as text.
 func set_variable(token: String, value: Variant) -> void:
-	var texts: Object = _texts.get_ref()
+	var texts: WgTextsService = _texts.get_ref()
 	if texts == null:
 		return
 	var name := name_of(token)
-	texts.call(&"set_value", name, str(value))
+	texts.set_value(name, str(value))
 	_set[name] = true
 
 
@@ -29,30 +29,30 @@ func set_variable(token: String, value: Variant) -> void:
 ## number) said for more than one or not as `value`; else every branch as
 ## `value_or_index`, as the reference's `set_plural`.
 func set_plural(value_or_index: Variant = true, value := true) -> void:
-	var texts: Object = _texts.get_ref()
+	var texts: WgTextsService = _texts.get_ref()
 	if texts == null:
 		return
 	var indexes: Array = [value_or_index] if value_or_index is int else range(PLURALS)
 	for index: int in indexes:
 		var name := StringName("plural_%d" % index)
-		texts.call(&"set_value", name, value if value_or_index is int else bool(value_or_index))
+		texts.set_value(name, value if value_or_index is int else bool(value_or_index))
 		_set[name] = true
 
 
 ## Takes `token`'s value back.
 func unset_variable(token: String) -> void:
-	var texts: Object = _texts.get_ref()
+	var texts: WgTextsService = _texts.get_ref()
 	if texts != null:
-		texts.call(&"set_value", name_of(token), null)
+		texts.set_value(name_of(token), null)
 	_set.erase(name_of(token))
 
 
 ## Takes back every variable set.
 func reset_variables() -> void:
-	var texts: Object = _texts.get_ref()
+	var texts: WgTextsService = _texts.get_ref()
 	for name: StringName in _set:
 		if texts != null:
-			texts.call(&"set_value", name, null)
+			texts.set_value(name, null)
 	_set.clear()
 
 

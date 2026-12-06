@@ -1,6 +1,6 @@
 # Feature 0 bis — Services that know each other's types
 
-Status: agreed (Ludovic, 05/12: the six proposals as written); steps 1 to 3 implemented.
+Status: agreed (Ludovic, 05/12: the six proposals as written); steps 1 to 4 implemented.
 
 The engine is a set of services (`Wildgrass.party`, `.story`, `.bag`…),
 each one replaceable (feature 0). They work together: the battles read the
@@ -214,6 +214,14 @@ Each step leaves the suite green and the sample's judges at zero.
    the static `_prepare`). The tests open a screen with what it shows only.
 4. The Studio layer (183): it uses the engine's services, the engine never
    names it, so it comes after them. As large as the events.
+   Done: 95 calls and 72 reads by name on `develop` after step 3, none and
+   9 now, all on data or on the layer's own views: a particle's state read
+   from Studio's file (5), a Studio view of a walker or of a Pokémon,
+   asked for the one it shows (4). The look screens no longer read the
+   dialogue's private config when theirs is missing: the builder always
+   gives it. The tests' last stand-in for the events (`FakeEvents`) is
+   gone: the test uses its world's events with a tiles stand-in that
+   extends the service.
 5. The guard on; the stand-ins of the tests.
 
 ## Rules
