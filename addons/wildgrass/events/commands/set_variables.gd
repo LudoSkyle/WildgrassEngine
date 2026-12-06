@@ -66,6 +66,8 @@ func run(running: _Run) -> bool:
 	return true
 
 
+# One return per case of a single match: a table would read worse.
+# gdlint: disable=max-returns
 func operand_value(running: _Run) -> int:
 	match operand:
 		Operand.CONSTANT:
@@ -95,3 +97,4 @@ func operand_value(running: _Run) -> int:
 			return int(running.events.values.game_value(game_value))
 	running.events.report_unsupported("operand %s" % about)
 	return 0
+# gdlint: enable=max-returns

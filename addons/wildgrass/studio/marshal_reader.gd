@@ -109,6 +109,8 @@ func _keep(value: Variant) -> Variant:
 	return value
 
 
+# One return per case of a single match: a table would read worse.
+# gdlint: disable=max-returns
 func _value() -> Variant:
 	if not error.is_empty():
 		return null
@@ -187,3 +189,4 @@ func _value() -> Variant:
 			_byte()
 			return _keep(source)
 	return _fail("an unknown kind '%s'" % kind)
+# gdlint: enable=max-returns

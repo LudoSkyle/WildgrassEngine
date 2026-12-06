@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# A service's face: one method per debug tool, which games call too.
 ## The engine's debug tools, on the `engine` page: what works in every game.
 ## Settings forced here (hour, weather, the player's speed, walls,
 ## encounters) last until changed or the game quits, and are never saved.

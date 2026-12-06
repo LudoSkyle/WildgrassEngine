@@ -76,6 +76,8 @@ static func _for_reason(conditions: Array, needed: StringName) -> bool:
 	return needed.is_empty() or conditions.any(func(condition: Dictionary) -> bool: return StringName(str(condition.get("type", ""))) == needed)
 
 
+# One return per case of a single match: a table would read worse.
+# gdlint: disable=max-returns
 ## True if `condition` holds for `pokemon`, its evolution being for
 ## `reason` (`_for_reason()`).
 func _holds(condition: Dictionary, pokemon: WgPokemon, reason: StringName, given: StringName, config: WgPartyConfig, party: WgPartyService) -> bool:
@@ -121,6 +123,7 @@ func _holds(condition: Dictionary, pokemon: WgPokemon, reason: StringName, given
 		_warn_once("an evolution's condition %s is not known: false" % JSON.stringify(condition))
 		return false
 	return bool(said)
+# gdlint: enable=max-returns
 
 
 ## True if the map shown is one of `listed`: map ids, or numbers of the map

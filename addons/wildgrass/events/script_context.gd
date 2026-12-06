@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# The scripts' API: each public method is a command a game's script calls.
 ## The words an event's scripts use (feature 22): the engine's own, for any
 ## game. A script runs as a class extending the project's script context
 ## (the setting `wildgrass/events/script_context`, this one by default); a

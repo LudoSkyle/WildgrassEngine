@@ -28,13 +28,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The rules are in gdlintrc; the version is pinned so that a new rule
-      # never fails a pull request on its own.
+      # The rules are in gdlintrc, and in tests/gdlintrc for the suites (gdlint
+      # reads the one of the folder it runs in); the version is pinned so that
+      # a new rule never fails a pull request on its own.
       - name: Lint the scripts
         run: |
           python3 -m venv "$RUNNER_TEMP/gdtoolkit"
           "$RUNNER_TEMP/gdtoolkit/bin/pip" install --quiet "gdtoolkit==4.5.0"
-          "$RUNNER_TEMP/gdtoolkit/bin/gdlint" addons/wildgrass tests
+          "$RUNNER_TEMP/gdtoolkit/bin/gdlint" addons/wildgrass
+          cd tests && "$RUNNER_TEMP/gdtoolkit/bin/gdlint" .
 
       - name: Cache Godot
         id: godot-cache

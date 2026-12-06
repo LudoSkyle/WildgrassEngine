@@ -675,9 +675,10 @@ feature: here a box only receives.
 var choice := WgBattleChoice.use_item(&"potion", 0)      # the party's index
 var choice := WgBattleChoice.use_item(&"ether", 0, 2)    # and the move's
 var choice := WgBattleChoice.use_item(&"poke_ball")      # the foe
-var target := battle.item_target(&"x_attack")            # none, active, party
-var refusal := battle.item_refusal(&"poke_ball")         # a key, or &""
-var refusal := battle.item_refusal(&"potion", 0)         # on that Pokémon
+# battle_bag.gd, preloaded by the engine's battle screens:
+var target := _BattleBag.item_target(battle, &"x_attack")     # none, active, party
+var refusal := _BattleBag.item_refusal(battle, &"poke_ball")  # a key, or &""
+var refusal := _BattleBag.item_refusal(battle, &"potion", 0)  # on that Pokémon
 ```
 
 1. BAG opens the bag in its `battle` mode:
@@ -699,7 +700,7 @@ var refusal := battle.item_refusal(&"potion", 0)         # on that Pokémon
    Spec: their battle use says `active`) asks nothing. An item used on a
    Pokémon opens the party screen in its `battle_item` mode:
    - each Pokémon shows "Able" or "Not able", from the logic
-     (`item_refusal(id, index)`), as feature 25's notes;
+     (`battle_bag.gd`'s `item_refusal(battle, id, index)`), as feature 25's notes;
    - a PP item then asks its move (feature 25's move list, the battler's
      PP);
    - Cancel goes back to the bag; choosing a Pokémon that cannot take it
@@ -735,7 +736,7 @@ used {item}." (`wg.battle.item.used`, Studio's `18:34`), then:
 | `heal` (statuses) | cures its `statuses` (step 1's `cure()`): "was cured of its poisoning" (`19:246`), burn (`19:264`), paralysis (`19:279`), thawed (`19:294`), woke up (`19:312`); confusion too, "snapped out" (`19:351`) | none of them |
 | `heal` (revive) | `fainted` in its statuses: only on a fainted Pokémon, back to `hp`/`hp_rate`; it stays on the bench (one against one, the fainted one is never out) | not fainted |
 | `pp`, `all_pp` | the battler's PP, one move or all | full PP |
-| `stat_boost` | `change_stage(stat, count)` (step 1), its words; friendship as the item says | the battler cannot fight, or its stage is +6 |
+| `stat_boost` | `battle_statuses.gd`'s `change_stage` (step 1), its words; friendship as the item says | the battler cannot fight, or its stage is +6 |
 | `focus` (Dire Hit) | +2 critical stage while out (the reference's Focus Energy effect; it shares it with the move) (an effect on the battler, `critical_count_modifier`); "{pokemon} used the {item} to get pumped!" (`19:1007`) | it has it already |
 | `mist` (Guard Spec) | Mist on the player's side for 5 turns: the foe's moves lower no stat (a side effect, a new hook `on_stat_decrease_prevention`); "Your team became shrouded in mist!" (`18:142`); at its end, the reference's `18:144` | the battler cannot fight, or Mist already there |
 | `ball` | the catch (below) | see above |

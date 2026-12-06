@@ -108,6 +108,8 @@ func _unread() -> WgEventIf:
 	return null
 
 
+# One return per case of a single match: a table would read worse.
+# gdlint: disable=max-returns
 func _holds(running: _Run) -> bool:
 	var story := running.story
 	match kind:
@@ -164,6 +166,7 @@ func _holds(running: _Run) -> bool:
 		Kind.ANY:
 			return terms.any(func(term: WgEventCommand) -> bool: return term is WgEventIf and (term as WgEventIf).holds(running))
 	return false
+# gdlint: enable=max-returns
 
 
 func _compare(left: int, right: int) -> bool:

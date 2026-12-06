@@ -102,7 +102,7 @@ var mode: StringName = &"menu"
 ## map (feature 32).
 var left_for_map := false
 ## In the `battle` mode, why an item cannot be used now: `func(id:
-## StringName) -> String`, a key or "" (the battle's `item_refusal`).
+## StringName) -> String`, a key or "" (`battle_bag.gd`'s `item_refusal`).
 var refusal := Callable()
 ## In the `hold`, `plant` and `battle` modes, the item chosen; empty if none.
 var result: StringName = &""
