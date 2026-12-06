@@ -104,7 +104,7 @@ func lines(page: StringName) -> Array[Dictionary]:
 
 
 ## What a line shows: a text translated, or what its callable gives.
-func label_of(line: Dictionary, texts: Object) -> String:
+func label_of(line: Dictionary, texts: WgTextsService) -> String:
 	var label: Variant = line.get("label", "")
 	if label is Callable:
 		return str((label as Callable).call())
@@ -132,7 +132,7 @@ func then(callable: Callable) -> void:
 
 ## Opens the `debug` screen from the pause menu and waits; true if a tool
 ## closed it, the pause menu closing too, then what tools asked runs.
-func open_from_menu(menu: Object) -> bool:
+func open_from_menu(menu: WgMenuService) -> bool:
 	var args := services.duplicate()
 	args["debug"] = self
 	var opened: WgScreen = await menu.show_screen(&"debug", args)

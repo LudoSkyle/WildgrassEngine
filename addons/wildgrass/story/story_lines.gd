@@ -8,7 +8,7 @@ const SEPARATOR := "=>"
 
 
 ## `{"text", "question"}` for `node` now.
-static func choose(story: RefCounted, node: Node, text: String, states: Array[String], ask: String) -> Dictionary:
+static func choose(story: WgStoryService, node: Node, text: String, states: Array[String], ask: String) -> Dictionary:
 	var chosen_condition := ""
 	var chosen := text
 	for index in range(states.size() - 1, -1, -1):

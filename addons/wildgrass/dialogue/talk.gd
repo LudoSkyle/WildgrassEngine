@@ -22,7 +22,7 @@ const _StoryLines := preload("res://addons/wildgrass/story/story_lines.gd")
 
 
 ## What it says now.
-func current_text(story: RefCounted) -> String:
+func current_text(story: WgStoryService) -> String:
 	return _StoryLines.choose(story, self, text, states, ask)["text"]
 
 
