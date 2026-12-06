@@ -60,8 +60,8 @@ var sides: Array[Array] = [[], []]
 var leveled: Array[WgPokemon] = []
 
 var _types: _Types
-var _moves: Object
-var _procedures: Object
+var _moves: WgMovesService
+var _procedures: WgBattlesService
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
 var _events: Array[WgBattleEvent] = []
@@ -74,7 +74,7 @@ var _struggle: WgMove
 var _acting: WgBattler
 
 
-func _init(battle_setup: WgBattleSetup, battle_config: WgBattleConfig, types: _Types, moves: Object, procedures: Object, logger: _Log) -> void:
+func _init(battle_setup: WgBattleSetup, battle_config: WgBattleConfig, types: _Types, moves: WgMovesService, procedures: WgBattlesService, logger: _Log) -> void:
 	setup = battle_setup
 	config = battle_config
 	_types = types
@@ -468,7 +468,7 @@ func change_stage(target: WgBattler, stat: StringName, stages: int, _launcher: W
 ## name the key `wg.battle.struggle`.
 func struggle() -> WgMove:
 	if _struggle == null:
-		var found: WgMove = _moves.call(&"find", &"struggle") if _moves != null and _moves.call(&"has", &"struggle") else null
+		var found: WgMove = _moves.find(&"struggle") if _moves != null and _moves.has(&"struggle") else null
 		_struggle = found.duplicate() if found != null else WgMove.new()
 		if found == null:
 			_struggle.id = &"struggle"
@@ -511,7 +511,7 @@ func _move_of(battler: WgBattler, choice: WgBattleChoice) -> WgMove:
 		return null
 	if choice.move < 0 or choice.move >= battler.moves.size():
 		return struggle()
-	var found: WgMove = _moves.call(&"find", battler.moves[choice.move].move) if _moves != null else null
+	var found: WgMove = _moves.find(battler.moves[choice.move].move) if _moves != null else null
 	return found
 
 
@@ -553,7 +553,7 @@ func use_move(user: WgBattler, move: WgMove, slot: int, target_side: int, target
 	if targets.is_empty():
 		say("wg.battle.nothing")
 		return
-	_procedures.call(&"procedure_for", move).proceed(self, user, move, targets)
+	_procedures.procedure_for(move).proceed(self, user, move, targets)
 
 
 func _targets(user: WgBattler, move: WgMove, side: int, position: int) -> Array[WgBattler]:

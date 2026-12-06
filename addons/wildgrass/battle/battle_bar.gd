@@ -105,7 +105,7 @@ func experience_share(value: int) -> float:
 	var pokemon := battler.pokemon if battler != null else null
 	var form := pokemon.form_data() if pokemon != null else null
 	var curve := form.growth_rate if form != null else WgExperience.Growth.NORMAL
-	if pokemon != null and pokemon.maker != null and level >= int(pokemon.maker.get(&"level_limit")):
+	if pokemon != null and pokemon.maker != null and level >= pokemon.maker.level_limit:
 		return 1.0
 	var low := WgExperience.total(curve, level)
 	var high := WgExperience.total(curve, level + 1)
