@@ -279,13 +279,28 @@ func _write_or_add(path: String, given: Dictionary) -> String:
 	if not parsed is Dictionary:
 		problems.append("%s: not a JSON object, left as it is" % path)
 		return ""
-	var data: Dictionary = parsed
+	# JSON reads every number as a float: a whole one written back as it was.
+	var data: Dictionary = _whole_numbers(parsed)
 	var added := false
 	for key: String in given:
 		if not data.has(key):
 			data[key] = given[key]
 			added = true
 	return _write_config(path, data) if added else ""
+
+
+## `value` with its whole floats as ints, in its arrays and dictionaries too.
+static func _whole_numbers(value: Variant) -> Variant:
+	if value is float and is_equal_approx(value, roundf(value)) and absf(value) < 1e15:
+		return int(value)
+	if value is Array:
+		return (value as Array).map(_whole_numbers)
+	if value is Dictionary:
+		var whole := {}
+		for key: Variant in value:
+			whole[key] = _whole_numbers((value as Dictionary)[key])
+		return whole
+	return value
 
 
 func _write_config(path: String, given: Dictionary) -> String:

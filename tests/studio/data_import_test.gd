@@ -137,6 +137,8 @@ func test_the_bag_s_config_as_studio_s_bag_unless_the_game_has_its_own() -> void
 	_world.sandbox.write_json("config/bag.json", {"max_count": 5})
 	assert_str(_importer.write_bag_config()).is_equal(_world.sandbox.root + "config/bag.json")
 	assert_that(JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/bag.json"))).is_equal({"max_count": 5.0, "battle_pockets": ["items", "balls", "medicine", "berries"]})
+	# Its whole numbers written back whole.
+	assert_str(FileAccess.get_file_as_string(_world.sandbox.root + "config/bag.json")).contains("\"max_count\": 5\n")
 
 
 func test_the_boxes_names_keyed_with_their_words_and_the_current_box_s_variable() -> void:
