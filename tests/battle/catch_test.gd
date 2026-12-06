@@ -76,6 +76,9 @@ func test_each_ball_s_rule_alone() -> void:
 	var rule := func(name: StringName) -> int: return _rate(battle, _ball(StringName(String(name) + "_ball"), {"catch_rule": name}))
 	assert_int(rule.call(&"quick")).is_equal(75)
 	assert_int(rule.call(&"dive")).is_equal(15)
+	battle.setup.surfing = true
+	assert_int(rule.call(&"dive")).is_equal(52)
+	battle.setup.surfing = false
 	battle.setup.fishing = true
 	assert_int(rule.call(&"dive")).is_equal(52)
 	assert_int(rule.call(&"lure")).is_equal(45)
@@ -184,6 +187,14 @@ func test_a_critical_capture_by_species_caught_one_shake_test() -> void:
 		if thrown["critical"]:
 			criticals += 1
 			assert_int(thrown["shakes"]).is_equal(1 if thrown["caught"] else 0)
+	assert_int(criticals).is_greater(0)
+	# From 31 species caught, the first factor.
+	battle.setup.caught_count = 31
+	criticals = 0
+	for seed in 400:
+		battle.seed_all(seed)
+		if Catch.throw(battle, battle.active(1), _ball(&"poke_ball"), _world.battles.catch_rules())["critical"]:
+			criticals += 1
 	assert_int(criticals).is_greater(0)
 	battle.setup.caught_count = 30
 	for seed in 40:

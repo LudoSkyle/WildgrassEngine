@@ -159,6 +159,8 @@ func test_a_guard_spec_keeps_the_foe_from_lowering_stats_for_5_turns() -> void:
 	var events := _turn(battle, WgBattleChoice.use_item(&"guard_spec", 0))
 	assert_array(World.keys(events)).contains(["wg.battle.mist", "wg.battle.mist.protected"])
 	assert_int(battle.sides[0][0].stages[&"attack"]).is_equal(0)
+	# Its own side still lowers its own stats.
+	assert_bool(battle.change_stage(battle.sides[0][0], &"defense", -1, battle.sides[0][0])).is_true()
 	assert_str(battle.item_refusal(&"guard_spec", 0)).is_equal("wg.bag.no_effect")
 	var said: Array[String] = []
 	for turn in 4:
@@ -191,3 +193,14 @@ func test_an_item_not_used_up_stays_in_the_bag() -> void:
 	var events := _turn(battle, WgBattleChoice.use_item(&"blue_flute", 0))
 	assert_array(World.keys(events)).contains(["wg.battle.woke_up"])
 	assert_int(_world.bag.count(&"blue_flute")).is_equal(1)
+
+
+func test_where_each_item_goes_none_the_active_battler_or_a_pokemon_of_the_party() -> void:
+	_item(&"poke_ball", &"ball")
+	_item(&"poke_doll", &"fleeing")
+	_item(&"x_attack", &"stat_boost", {"stat": "attack"})
+	_item(&"potion", &"heal", {"hp": 20})
+	_item(&"ether", &"pp", {"pp": 10})
+	var battle := _battle([_world.make(&"plainmon")])
+	assert_array([&"poke_ball", &"poke_doll", &"x_attack", &"potion", &"ether"].map(battle.item_target)).is_equal([&"none", &"none", &"active", &"party", &"party"])
+	assert_array([battle.item_asks_move(&"ether"), battle.item_asks_move(&"potion"), battle.item_asks_move(&"unknown")]).is_equal([true, false, false])

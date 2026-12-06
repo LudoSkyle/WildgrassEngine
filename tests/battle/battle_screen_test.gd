@@ -258,6 +258,51 @@ func test_a_full_party_sends_the_caught_one_to_a_box_no_nickname_no_entry_while_
 	assert_bool(_world.pokedex.is_caught(&"flamon")).is_true()
 
 
+func test_a_species_already_caught_no_entry_its_name_kept_no_nickname() -> void:
+	_world.screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
+	_world.pokedex.catch(&"flamon")
+	_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_bag_item(&"master_ball", &"ball", &"balls", {"always": true})
+	_world.bag.config().battle_pockets.assign(["balls"])
+	# Yes to a nickname, then the species' name confirmed.
+	_nickname = "Flamon"
+	_inputs.assign(["ui_right", "ui_accept", "ui_accept"])
+	var foe := _world.make(&"flamon", [&"tackle"], 5)
+	assert_str(await _run(_battle(foe))).is_equal("caught")
+	assert_array(_said.slice(2)).is_equal(["Gotcha! Flamon was caught!"])
+	assert_array(_boxed).is_equal(["Give a nickname to the Flamon you caught?"])
+	assert_int(_entries).is_equal(0)
+	assert_str(foe.nickname).is_equal("")
+
+
+func test_no_nickname_question_when_the_config_says_none() -> void:
+	_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_bag_item(&"master_ball", &"ball", &"balls", {"always": true})
+	_world.bag.config().battle_pockets.assign(["balls"])
+	_nickname = "Sparky"
+	# BAG, the ball: no question.
+	_inputs.assign(["ui_right", "ui_accept", "ui_accept"])
+	var foe := _world.make(&"flamon", [&"tackle"], 5)
+	var battle := _battle(foe)
+	battle.config.nickname_question = false
+	assert_str(await _run(battle)).is_equal("caught")
+	assert_array(_boxed).is_empty()
+	assert_array([foe.nickname, _world.party.at(1)]).is_equal(["", foe])
+
+
+func test_a_ball_broken_free_shakes_as_many_times_as_drawn_then_the_foe_s_turn() -> void:
+	_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_bag_item(&"poke_ball", &"ball", &"balls")
+	_world.bag.config().battle_pockets.assign(["balls"])
+	# At full HP, a rate of 1 draws no shake.
+	_world.species.find(&"flamon").forms[0].catch_rate = 1
+	# BAG, the ball; then FIGHT, Tackle.
+	_inputs.assign(["ui_right", "ui_accept", "ui_accept", "ui_left", "ui_accept", "ui_accept"])
+	assert_str(await _run(_battle(_world.make(&"flamon", [&"splash"], 5)))).is_equal("won")
+	assert_array(_said.slice(2, 4)).is_equal(["Oh no! The Pokémon broke free!", "The wild Flamon used Splash!"])
+	assert_int(_audio.played.count("play ball_shake")).is_equal(0)
+	assert_array(_audio.played).contains(["play ball_break"])
+
 func test_a_potion_from_the_bag_on_the_pokemon_the_party_screen_gives_then_the_foe_s_turn() -> void:
 	_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_world.party.at(0).hp -= 30

@@ -416,8 +416,12 @@ func test_the_battles_sounds_switches_and_variables_are_the_reference_s() -> voi
 			"moveVeryEffective": {"name": "audio/se/hitplus.wav", "pitch": 100, "volume": 100}, "experienceGain": {"name": "audio/se/exp_sound.wav", "pitch": 100, "volume": 100}},
 		"backgroundMusic": {"baseWildBattle": {"name": "audio/bgm/wild.ogg", "volume": 100, "pitch": 100}, "baseWildDefeat": {"name": "audio/bgm/won.ogg", "volume": 90, "pitch": 100}}})
 	_world.sandbox.write("audio/se/Down.wav", "down")
+	_world.sandbox.write("audio/se/pokeopenbreak.wav", "open")
 	_studio = StudioProject.install(_world)
 	var sounds := _world.audio.config().sounds
+	# A ball's sounds: the reference's files, one at its pitch (feature 33).
+	assert_that(sounds["ball_caught"]).is_equal({"kind": "effect", "name": _world.sandbox.root + "audio/se/pokeopenbreak.wav", "volume": 100.0, "pitch": 180.0})
+	assert_that(sounds["ball_break"]["pitch"]).is_equal(100.0)
 	var root := _world.sandbox.root
 	assert_array([sounds["send_out"]["name"], sounds["stat_fall"]["name"], sounds["move_very_effective"]["name"], sounds["wild_battle"]["name"], sounds["wild_victory"]["kind"]]).is_equal(
 		[root + "audio/se/fall.wav", root + "audio/se/down.mp3", root + "audio/se/hitplus.wav", root + "audio/bgm/wild.ogg", "music"])
@@ -429,6 +433,11 @@ func test_the_battles_sounds_switches_and_variables_are_the_reference_s() -> voi
 		["switch_41", "switch_42", "switch_50", "switch_40"])
 	assert_array([rules.return_map_variable, rules.return_x_variable, rules.return_y_variable, rules.defeat_common_event]).is_equal(
 		["variable_47", "variable_48", "variable_49", 3])
+	# What the balls read (feature 33).
+	assert_array([rules.no_catch_flag, rules.cave_condition, rules.surfing_condition, rules.night_condition]).is_equal(
+		["switch_43", "on:system_tag=cave", "on:system_tag=pond|on:system_tag=sea", "switch_12"])
+	assert_array([_world.party.config().stored_flag, _world.boxes.config().current_value, _world.bag.config().battle_pockets]).is_equal(
+		["switch_9", "variable_4", ["items", "balls", "medicine", "berries"]])
 
 
 func test_a_menu_sound_the_project_names_is_kept() -> void:
