@@ -4,6 +4,9 @@ extends WgConfig
 
 ## The most Pokémon in the party: the reference's 6.
 @export var size := 6
+## A story flag set when a Pokémon received went to a box, cleared when it
+## joined the party (the reference's switch 9); empty: none.
+@export var stored_flag := ""
 ## The story value that gets the index of the Pokémon chosen on the party
 ## screen (feature 25), -1 if none: the reference's variable 43.
 @export var chosen_value := "party_chosen"

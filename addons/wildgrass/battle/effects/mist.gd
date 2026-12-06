@@ -1,0 +1,24 @@
+## Mist (feature 33): on a side for 5 turns, the other side lowers none of
+## its stats, as the reference's (Guard Spec gives it, step 4; the move,
+## step 5). Its words as it ends.
+extends WgBattleEffect
+
+## Its side: 0 the player's, 1 the foe's.
+var side := 0
+
+
+func _init(_battle: WgBattle, on_side: int) -> void:
+	name = &"mist"
+	side = on_side
+	counter = 5
+
+
+func on_stat_decrease_prevention(battle: WgBattle, target: WgBattler, _stat: StringName, _stages: int, launcher: WgBattler, _move: WgMove) -> StringName:
+	if target.side != side or launcher == null or launcher.side == side:
+		return &""
+	battle.say("wg.battle.mist.protected", {"pokemon": target.name()}, target)
+	return PREVENT
+
+
+func on_delete(battle: WgBattle) -> void:
+	battle.say("wg.battle.mist.ended" + ("" if side == 0 else ".foe"))

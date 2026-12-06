@@ -135,6 +135,8 @@ var pokemon: WgPokemonService:
 
 var party: WgPartyService:
 	get: return services.party
+var boxes: WgBoxesService:
+	get: return services.boxes
 
 var item_effects: WgItemEffectsService:
 	get: return services.item_effects

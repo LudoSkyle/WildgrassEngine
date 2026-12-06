@@ -46,6 +46,8 @@ var trainer: WgTrainerService
 var pokemon: WgPokemonService
 ## The player's Pokémon.
 var party: WgPartyService
+## Where the Pokémon go when the party is full (feature 33).
+var boxes: WgBoxesService
 ## The engine's ways an item works on a Pokémon (feature 8).
 var item_effects: WgItemEffectsService
 ## What scenes do to the screen: tone, flash, shake, scroll, pictures.
@@ -124,6 +126,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	trainer = make(&"trainer", WgTrainerService, [log, texts])
 	pokemon = make(&"pokemon", WgPokemonService, [log, config, species, natures, moves, bag, trainer, zones])
 	party = make(&"party", WgPartyService, [log, config, pokemon, pokedex, hooks])
+	boxes = make(&"boxes", WgBoxesService, [log, config, pokemon])
+	party.boxes = boxes
 	walkers = make(&"walkers", WgWalkersService, [log, config, hooks, screens, maps, tiles])
 	dialogue = make(&"dialogue", WgDialogueService, [log, config, hooks, screens, maps, texts])
 	item_effects = WgItemEffectsService.new(dialogue, moves, natures, config, bag)
@@ -185,6 +189,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	hooks.add(&"story_term", &"wildgrass_party", party.read_term)
 	party.screens = screens
 	party.story = story
+	boxes.story = story
+	boxes.texts = texts
 	party.evolutions.daytime = daytime
 	daytime.story = story
 	encounters.party = party
@@ -247,6 +253,7 @@ func _register_configs() -> void:
 	config.register(&"title", WgTitleConfig, "title")
 	config.register(&"pokemon", WgPokemonConfig, "pokemon")
 	config.register(&"party", WgPartyConfig, "party")
+	config.register(&"boxes", WgBoxesConfig, "boxes")
 	config.register(&"pokedex", WgPokedexConfig, "pokedex")
 	config.register(&"encounters", WgEncountersConfig, "encounters")
 	config.register(&"battle", WgBattleConfig, "battle")
@@ -297,6 +304,7 @@ func _add_parts() -> void:
 	save.add_part(&"trainer", trainer.state, trainer.restore, trainer.reset)
 	save.add_part(&"pokemon", pokemon.state, pokemon.restore, pokemon.reset)
 	save.add_part(&"party", party.state, party.restore, party.reset)
+	save.add_part(&"boxes", boxes.state, boxes.restore, boxes.reset)
 	save.add_part(&"clock", clock.state, clock.restore, clock.reset)
 	save.add_part(&"daytime", daytime.state, daytime.restore, daytime.reset)
 	save.add_part(&"pokedex", pokedex.state, pokedex.restore, pokedex.reset)

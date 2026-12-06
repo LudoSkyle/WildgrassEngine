@@ -10,6 +10,8 @@ const _Moves := preload("res://addons/wildgrass/pokemon/moves.gd")
 const _Basic := preload("res://addons/wildgrass/battle/procedures/basic.gd")
 const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
 const _StatusStat := preload("res://addons/wildgrass/battle/move_procedure.gd")
+const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
+const _Catch := preload("res://addons/wildgrass/battle/battle_catch.gd")
 
 ## The engine's procedures, by name.
 const PROCEDURES: Dictionary[StringName, GDScript] = {
@@ -48,6 +50,8 @@ var _moves: _Moves
 var _scripts: Dictionary[StringName, GDScript] = {}
 var _made: Dictionary[StringName, WgMoveProcedure] = {}
 var _warned: Dictionary[StringName, bool] = {}
+var _item_uses: Dictionary[StringName, Dictionary] = {}
+var _catch_rules: Dictionary[StringName, Callable] = {}
 ## Draws each battle's seed.
 var _rng := RandomNumberGenerator.new()
 
@@ -59,6 +63,8 @@ func _init(logger: _Log, config: _ConfigRegistry, types: _Types, moves: _Moves) 
 	_moves = moves
 	for name: StringName in PROCEDURES:
 		_scripts[name] = PROCEDURES[name]
+	_Items.register(self)
+	_Catch.register(self)
 
 
 func config() -> WgBattleConfig:
@@ -68,6 +74,35 @@ func config() -> WgBattleConfig:
 ## A new battle of `setup`.
 func create(setup: WgBattleSetup) -> WgBattle:
 	return WgBattle.new(setup, config(), _types, _moves, self, log)
+
+
+## Makes `use` the battle use of the items of `kind` (step 4): `refusal`,
+## `func(battle, battler, item) -> String`, a key or "" if it can be used on
+## that battler; `use`, `func(battle, battler, item, move: int) -> bool`,
+## true if it did something; `move` true if it asks a move first (PP). A
+## game's wins over the engine's.
+func add_item_use(kind: StringName, use: Dictionary) -> void:
+	_item_uses[kind] = use
+
+
+## The battle use of `kind`; {} if it has none.
+func item_use_of(kind: StringName) -> Dictionary:
+	return _item_uses.get(kind, {})
+
+
+## Makes `rule` the balls' catch rule `name` (step 4): `func(battle, target,
+## ball, rate: float) -> float`, the species' rate through the ball.
+func add_catch_rule(name: StringName, rule: Callable) -> void:
+	_catch_rules[name] = rule
+
+
+func catch_rules() -> Dictionary[StringName, Callable]:
+	return _catch_rules
+
+
+## A caught Pokémon has somewhere to go: the party, else a box.
+func has_room() -> bool:
+	return party == null or party.can_receive()
 
 
 ## Seeds the battles' seeds: the same battles again.
@@ -96,6 +131,7 @@ func start_wild(found: Dictionary) -> StringName:
 	setup.can_flee = bool(found.get("can_flee", true)) and not (story != null and not flag.is_empty() and story.has(flag))
 	setup.can_lose = bool(found.get("can_lose", false))
 	experience_rules(setup)
+	catch_rules_of(setup, found)
 	var battle := create(setup)
 	battle.seed_all(_rng.randi())
 	var result := await play(battle)
@@ -119,6 +155,29 @@ func experience_rules(setup: WgBattleSetup) -> void:
 	if maker != null:
 		var limits := maker.config()
 		setup.ev_limits.assign([limits.max_ev, limits.max_ev_total])
+
+
+## Sets what `setup`'s balls read (step 4): the player's name, the
+## no-catch flag, a rod's encounter (`found`'s `tool`, a rod of the
+## `encounters` config), the `battle` config's conditions (a cave, surfing,
+## night), the Pokédex's count and its caught species.
+func catch_rules_of(setup: WgBattleSetup, found := {}) -> void:
+	var rules := config()
+	setup.player = str(trainer.name) if trainer != null else ""
+	setup.no_catch = _flag(rules.no_catch_flag)
+	var tool := str(found.get("tool", ""))
+	setup.fishing = not tool.is_empty() and encounters != null and encounters.config().rod_bites.has(tool)
+	setup.in_cave = _holds(rules.cave_condition)
+	setup.surfing = _holds(rules.surfing_condition)
+	setup.night = _holds(rules.night_condition)
+	if pokedex != null:
+		setup.caught_count = pokedex.caught_count()
+		var dex := pokedex
+		setup.caught = func(species: StringName) -> bool: return dex.is_caught(species)
+
+
+func _holds(condition: String) -> bool:
+	return story != null and not condition.is_empty() and story.check(condition)
 
 
 ## What the player loses on a defeat (step 3): the `battle` config's

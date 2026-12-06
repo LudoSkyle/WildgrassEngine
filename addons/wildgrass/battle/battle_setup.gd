@@ -21,6 +21,21 @@ var exp_share := false
 var evolves := Callable()
 ## Each stat's most EVs, and the total's (the `party` config's).
 var ev_limits: Array[int] = [252, 510]
+## The player's name, for "{player} used {item}." (step 4).
+var player := ""
+## Catching (step 4): refused (the `battle` config's `no_catch_flag`); and
+## what the balls' rules read: the encounter came from a rod, the player
+## surfs, stands in a cave, it is night.
+var no_catch := false
+var fishing := false
+var surfing := false
+var in_cave := false
+var night := false
+## How many species the player has caught (the critical capture's chance),
+## and whether a species was caught before: `func(species: StringName) ->
+## bool`; none: never.
+var caught_count := 0
+var caught := Callable()
 
 
 ## A wild battle against `foe`, the party's Pokémon on the player's side.

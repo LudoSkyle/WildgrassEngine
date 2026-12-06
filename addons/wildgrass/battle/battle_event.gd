@@ -6,7 +6,9 @@ extends RefCounted
 ## `message`, `hp`, `faint`, `stat`, `status`, `send_out`, `recall`;
 ## `experience` (its experience `from` and `to`), `level` (`from` and `to`,
 ## `values` its stats `before` and `after`), `learn` (`what`, a move of the
-## level gained it does not know).
+## level gained it does not know); `throw` (`what` the ball, `values` its
+## `shakes`, and `caught`, `critical`, `blocked`), `caught` (the foe caught,
+## step 4).
 var kind: StringName = &"message"
 ## The battler concerned; null for a message about none.
 var battler: WgBattler

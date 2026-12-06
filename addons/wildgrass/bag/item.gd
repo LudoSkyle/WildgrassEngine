@@ -28,6 +28,9 @@ extends Resource
 @export var stacks := false
 ## Usable outside battle.
 @export var usable := false
+## Shown by the bag in a battle (feature 33): its kind's battle use, if it
+## has one, says what it does.
+@export var battle_usable := false
 ## A Pokémon may hold it (given on the party screen, feature 25).
 @export var holdable := false
 ## What its kind adds: hp to heal, a catch rate…

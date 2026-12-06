@@ -168,6 +168,9 @@ func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 		return {}
 	if leader != null and ability in rules.nature_abilities and _rng.randi_range(0, 99) < 50:
 		chosen["nature"] = leader.nature
+	# What a battle's balls read (feature 33): the terrain, the tool.
+	chosen["terrain"] = terrain
+	chosen["tool"] = tool
 	return chosen
 
 

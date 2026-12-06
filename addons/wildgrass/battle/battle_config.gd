@@ -92,6 +92,35 @@ extends WgConfig
 ## 0: none.
 @export var defeat_common_event := 0
 
+@export_group("Catching")
+## The catch rate's status factor, by status (the reference's).
+@export var catch_status_rates: Dictionary[String, float] = {
+	"sleep": 2.5, "freeze": 2.5, "poison": 1.5, "toxic": 1.5, "paralysis": 1.5, "burn": 1.5,
+}
+## Species caught by any ball but the Beast Ball at a tenth of their rate,
+## by it at five times (the reference's Ultra Beasts).
+@export var ultra_beasts: Array[String] = [
+	"nihilego", "buzzwole", "pheromosa", "xurkitree", "celesteela", "kartana", "guzzlord",
+	"poipole", "naganadel", "stakataka", "blacephalon",
+]
+## The critical capture: from each count of species caught, its factor
+## (none under the first), as the reference's.
+@export var critical_capture_counts: Array[int] = [31, 151, 301, 451, 601]
+@export var critical_capture_factors: Array[float] = [0.5, 1.0, 1.5, 2.0, 2.5]
+## A story flag that blocks every ball (the reference's switch 43); empty:
+## none.
+@export var no_catch_flag := ""
+## A ball blocked (a trainer's Pokémon, the flag) is lost, as the main
+## games; else it goes back to the bag, as the reference's.
+@export var blocked_ball_lost := false
+## Story conditions the balls' rules read (feature 32's): the player in a
+## cave (the Dusk Ball), surfing (the Dive Ball), at night. Empty: never.
+@export var cave_condition := ""
+@export var surfing_condition := ""
+@export var night_condition := "time:night"
+## Asks whether to give a caught Pokémon a nickname.
+@export var nickname_question := true
+
 @export_group("Screen")
 ## The battle screen's key (an action of the input map) held to play it
 ## `fast_factor` times faster: the reference's HOME. Empty: none.
@@ -136,6 +165,10 @@ func _validate() -> PackedStringArray:
 	if payout.is_empty():
 		problems.append("payout must not be empty; using the reference's")
 		payout.assign([8, 16, 24, 36, 48, 64, 80, 100, 120])
+	if critical_capture_counts.size() != critical_capture_factors.size():
+		problems.append("critical_capture_counts and critical_capture_factors must be as long; using the reference's")
+		critical_capture_counts.assign([31, 151, 301, 451, 601])
+		critical_capture_factors.assign([0.5, 1.0, 1.5, 2.0, 2.5])
 	if friendship_levels.size() < 3:
 		problems.append("friendship_levels must give 3 numbers, got %d; using 5, 4, 3" % friendship_levels.size())
 		friendship_levels.assign([5, 4, 3])

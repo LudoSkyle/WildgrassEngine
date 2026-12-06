@@ -139,6 +139,10 @@ var party: WgPartyService:
 	get: return services.party
 	set(_value): _refuse_replace(&"party")
 
+var boxes: WgBoxesService:
+	get: return services.boxes
+	set(_value): _refuse_replace(&"boxes")
+
 var item_effects: WgItemEffectsService:
 	get: return services.item_effects
 	set(_value): _refuse_replace(&"item_effects")

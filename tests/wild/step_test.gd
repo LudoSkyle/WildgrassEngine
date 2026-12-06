@@ -65,7 +65,7 @@ func test_a_step_in_grass_brings_one_out_says_so_and_holds_the_player() -> void:
 	_step(Vector2i.RIGHT)
 	assert_array(_met).is_equal(["rattata 3"])
 	assert_int(_world.encounters.count).is_equal(1)
-	assert_that(_world.encounters.last).is_equal({"species": &"rattata", "form": 0, "level": 3, "shiny": false, "gender": WgPokemon.Gender.NONE, "table": &"route"})
+	assert_that(_world.encounters.last).is_equal({"species": &"rattata", "form": 0, "level": 3, "shiny": false, "gender": WgPokemon.Gender.NONE, "table": &"route", "terrain": &"grass", "tool": &""})
 	assert_bool(_world.pokedex.is_seen(&"rattata")).is_true()
 	_world.dialogue.box.set_process(false)
 	_world.dialogue.box.advance(10.0)
