@@ -51,6 +51,12 @@ const DAYTIME_CONFIG := {"moment_flags": {
 	"dawn": ["switch_10", "switch_13"], "dusk": ["switch_10", "switch_14"],
 }}
 
+## The boxes' names, Studio's fifteen lines (feature 33), and the current
+## box's variable, as the reference's.
+const BOX_NAMES := 100016
+const BOX_COUNT := 15
+const BOXES_CONFIG := {"current_value": "variable_4"}
+
 ## The Studio project's `Data` folder.
 var data_folder := ""
 ## The translation file written.
@@ -240,13 +246,6 @@ func write_audio_config() -> String:
 	all.merge(written)
 	given["sounds"] = all
 	return _write_config(path, given)
-
-
-## The boxes' names, Studio's fifteen lines (feature 33), and the current
-## box's variable, as the reference's.
-const BOX_NAMES := 100016
-const BOX_COUNT := 15
-const BOXES_CONFIG := {"current_value": "variable_4"}
 
 
 ## The `boxes` config as Studio's: its fifteen names (Studio's lines; keyed

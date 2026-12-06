@@ -8,12 +8,12 @@
 class_name WgBoxesService
 extends RefCounted
 
+## A Pokémon came or left.
+signal changed
+
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
-
-## A Pokémon came or left.
-signal changed
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
