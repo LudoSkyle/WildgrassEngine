@@ -4,14 +4,6 @@
 class_name WgDialogueService
 extends RefCounted
 
-const _Log := preload("res://addons/wildgrass/core/log/log.gd")
-const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
-const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
-const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
-const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
-const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
-const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
-
 ## The box was opened.
 signal opened
 ## A page, or a line in `scroll` mode, starts being written.
@@ -29,6 +21,14 @@ signal choice_refused(index: int)
 ## The box was closed.
 signal closed
 
+const _Log := preload("res://addons/wildgrass/core/log/log.gd")
+const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
+const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
+const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
+const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
+const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
+const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
+
 const OPTIONS: Array[String] = [
 	"speaker", "speaker_color", "portrait", "style", "place", "auto", "hold", "walk_away", "screen",
 	"default", "cancel", "locked", "values", "min", "max", "can_cancel", "align",
@@ -41,6 +41,45 @@ const PLACES: Array[String] = ["bottom", "top", "middle"]
 const DIRECTIONS: Dictionary[String, Vector2i] = {
 	"up": Vector2i.UP, "down": Vector2i.DOWN, "left": Vector2i.LEFT, "right": Vector2i.RIGHT,
 }
+
+static var _properties: RegEx
+
+@warning_ignore("shadowed_global_identifier")
+var log: _Log
+## The box on screen, or null.
+var box: WgMessageBox
+## The frame style of messages that give none: a frame the player picks.
+var style := ""
+## Letters written per second; 0 writes each page at once. From the config
+## until set.
+var letters_per_second: float:
+	get:
+		if _letters_per_second < 0.0:
+			_letters_per_second = config().letters_per_second
+		return _letters_per_second
+	set(value):
+		_letters_per_second = maxf(value, 0.0)
+
+## The boxes kept between conversations, by screen name: closed, hidden,
+## opened again for the next one, as the reference keeps one window.
+var _kept: Dictionary[StringName, WgMessageBox] = {}
+
+var _config: _ConfigRegistry
+var _hooks: _Hooks
+var _screens: _ScreenRegistry
+var _maps: _Maps
+var _texts: _Texts
+var _letters_per_second := -1.0
+var _tags: Dictionary[String, Callable] = {}
+var _narrating: Dictionary[String, bool] = {}
+var _queue: Array[Request] = []
+var _current: Request
+var _held_open := false
+var _missing_actions: Array[String] = []
+## Keys held on `_held_screen`: key -> seconds before it goes again.
+var _held: Dictionary[String, float] = {}
+var _held_screen: WgScreen
+
 
 ## A message waiting to be said, and how it ended.
 class Request:
@@ -66,42 +105,6 @@ class Request:
 		done = true
 		result = value
 		finished.emit()
-
-
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
-## The box on screen, or null.
-var box: WgMessageBox
-## The boxes kept between conversations, by screen name: closed, hidden,
-## opened again for the next one, as the reference keeps one window.
-var _kept: Dictionary[StringName, WgMessageBox] = {}
-## The frame style of messages that give none: a frame the player picks.
-var style := ""
-## Letters written per second; 0 writes each page at once. From the config
-## until set.
-var letters_per_second: float:
-	get:
-		if _letters_per_second < 0.0:
-			_letters_per_second = config().letters_per_second
-		return _letters_per_second
-	set(value):
-		_letters_per_second = maxf(value, 0.0)
-
-var _config: _ConfigRegistry
-var _hooks: _Hooks
-var _screens: _ScreenRegistry
-var _maps: _Maps
-var _texts: _Texts
-var _letters_per_second := -1.0
-var _tags: Dictionary[String, Callable] = {}
-var _narrating: Dictionary[String, bool] = {}
-var _queue: Array[Request] = []
-var _current: Request
-var _held_open := false
-var _missing_actions: Array[String] = []
-## Keys held on `_held_screen`: key -> seconds before it goes again.
-var _held: Dictionary[String, float] = {}
-var _held_screen: WgScreen
 
 
 func _init(logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks, screen_registry: _ScreenRegistry, maps_service: _Maps, texts_service: _Texts) -> void:
@@ -479,9 +482,6 @@ func _take_properties(text: String, options: Dictionary) -> String:
 				else:
 					log.warn(&"dialogue", "align %s is not left, center or right" % value)
 	return result + text.substr(from)
-
-
-static var _properties: RegEx
 
 
 static func _property_pattern() -> RegEx:

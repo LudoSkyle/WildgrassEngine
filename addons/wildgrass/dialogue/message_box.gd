@@ -4,9 +4,9 @@
 class_name WgMessageBox
 extends WgScreen
 
-const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
-
 enum State { IDLE, WRITING, WAITING_KEY, PAGE_WRITTEN, SCROLLING, WRITTEN, HELD, CHOOSING, NUMBER }
+
+const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
 
 @export_group("Nodes")
 ## The box's frame; `style` sets its `theme_type_variation`.
@@ -141,7 +141,7 @@ func _notification(what: int) -> void:
 		_model.free()
 
 
-func _on_open(args: Dictionary) -> void:
+func _on_open(_args: Dictionary) -> void:
 	dialogue = services.dialogue
 
 

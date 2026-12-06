@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
 
-const World := preload("res://tests/support/walking_world.gd")
-const Engine_ := preload("res://addons/wildgrass/wildgrass.gd")
-
 signal entry_done
+
+const World := preload("res://tests/support/walking_world.gd")
+const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 
 var _world: World
 var _player: WgWalker
@@ -135,7 +135,7 @@ func test_an_entry_s_key_opens_it_from_the_map_the_menu_not_shown() -> void:
 func test_the_entries_keys_come_from_the_menu_config_none_by_default() -> void:
 	var config := _world.config.get_config(&"menu") as WgMenuConfig
 	assert_dict(config.keys).is_empty()
-	var engine := get_tree().root.get_node("Wildgrass") as Engine_
+	var engine := get_tree().root.get_node("Wildgrass") as _Engine
 	assert_bool(is_same(engine.menu.keys, (engine.config.get_config(&"menu") as WgMenuConfig).keys)).is_true()
 
 
@@ -239,7 +239,7 @@ func test_its_labels_are_translated_and_follow_the_language() -> void:
 
 
 func test_opened_alone_the_screen_uses_the_engine_s_services() -> void:
-	var engine := get_tree().root.get_node("Wildgrass") as Engine_
+	var engine := get_tree().root.get_node("Wildgrass") as _Engine
 	assert_str(engine.screens.scene_path(&"menu")).is_equal("res://addons/wildgrass/menu/menu_screen.tscn")
 	var screen := engine.screens.open(&"menu") as WgMenuScreen
 	assert_object(screen.menu).is_same(engine.menu)
@@ -256,7 +256,7 @@ func test_a_scene_without_a_list_leaves_no_button_without_a_parent() -> void:
 
 
 func test_the_pokemon_entry_follows_the_pokedex_shows_with_a_party_and_a_map_move_runs_its_common_event() -> void:
-	var engine := get_tree().root.get_node("Wildgrass") as Engine_
+	var engine := get_tree().root.get_node("Wildgrass") as _Engine
 	var entries: Array[StringName] = engine.menu.entries()
 	assert_int(entries.find(&"pokemon")).is_equal(entries.find(&"pokedex") + 1)
 	assert_int(entries.find(&"pokemon")).is_equal(entries.find(&"bag") - 1)
@@ -370,7 +370,7 @@ func test_a_cursor_not_kept_starts_on_the_first_entry_at_each_opening_but_stays_
 
 
 func test_the_engine_s_bag_entry_hides_while_the_bag_is_locked() -> void:
-	var engine := get_tree().root.get_node("Wildgrass") as Engine_
+	var engine := get_tree().root.get_node("Wildgrass") as _Engine
 	var shown: Callable = func() -> Array: return engine.menu.shown().map(func(entry: Dictionary) -> StringName: return entry["id"])
 	assert_array(shown.call()).contains([&"bag"])
 	engine.story.set_flag(&"bag_locked")
@@ -380,7 +380,7 @@ func test_the_engine_s_bag_entry_hides_while_the_bag_is_locked() -> void:
 
 func test_the_menu_config_keeps_the_cursor_by_default() -> void:
 	assert_bool((_world.config.get_config(&"menu") as WgMenuConfig).keep_cursor).is_true()
-	assert_bool((get_tree().root.get_node("Wildgrass") as Engine_).menu.keep_cursor).is_true()
+	assert_bool((get_tree().root.get_node("Wildgrass") as _Engine).menu.keep_cursor).is_true()
 
 
 func _event(action: String) -> InputEventAction:

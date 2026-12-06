@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
-const Engine_ := preload("res://addons/wildgrass/wildgrass.gd")
+const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 
 var _world: World
 
@@ -139,7 +139,7 @@ func test_the_menu_opens_it_and_comes_back() -> void:
 
 
 func test_opened_alone_it_uses_the_engine_s_services() -> void:
-	var engine := get_tree().root.get_node("Wildgrass") as Engine_
+	var engine := get_tree().root.get_node("Wildgrass") as _Engine
 	assert_str(engine.screens.scene_path(&"options")).is_equal("res://addons/wildgrass/options/options_screen.tscn")
 	var screen := engine.screens.open(&"options") as WgOptionsScreen
 	assert_object(screen.options).is_same(engine.options)

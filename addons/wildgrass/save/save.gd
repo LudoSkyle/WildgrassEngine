@@ -2,6 +2,11 @@
 class_name WgSaveService
 extends RefCounted
 
+signal written(slot: int)
+signal loaded(slot: int)
+signal new_game_started(slot: int)
+signal erased(slot: int)
+
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
@@ -9,11 +14,6 @@ const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 
 ## The engine's layout of a game file.
 const FORMAT := 1
-
-signal written(slot: int)
-signal loaded(slot: int)
-signal new_game_started(slot: int)
-signal erased(slot: int)
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log

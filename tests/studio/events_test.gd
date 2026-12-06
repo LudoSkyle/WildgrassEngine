@@ -119,17 +119,17 @@ func test_commands_are_the_engine_s_one_to_one_with_their_indent() -> void:
 
 
 func test_variables_take_their_operand_as_rpg_maker_says() -> void:
-	var Operand := WgEventSetVariables.Operand
+	var operands := WgEventSetVariables.Operand
 	var constant := _built(122, [5, 6, 1, 0, 9]) as WgEventSetVariables
-	assert_array([constant.first, constant.last, constant.operation, constant.operand, constant.value]).is_equal([5, 6, WgEventSetVariables.Operation.ADD, Operand.CONSTANT, 9])
+	assert_array([constant.first, constant.last, constant.operation, constant.operand, constant.value]).is_equal([5, 6, WgEventSetVariables.Operation.ADD, operands.CONSTANT, 9])
 	var random := _built(122, [1, 1, 0, 2, 3, 8]) as WgEventSetVariables
-	assert_array([random.operand, random.value, random.value_max]).is_equal([Operand.RANDOM, 3, 8])
+	assert_array([random.operand, random.value, random.value_max]).is_equal([operands.RANDOM, 3, 8])
 	var character := _built(122, [1, 1, 0, 6, -1, 2]) as WgEventSetVariables
-	assert_array([character.operand, character.value, character.character_value]).is_equal([Operand.CHARACTER, -1, WgEventSetVariables.Of.FACING])
+	assert_array([character.operand, character.value, character.character_value]).is_equal([operands.CHARACTER, -1, WgEventSetVariables.Of.FACING])
 	var game := _built(122, [1, 1, 0, 7, 2]) as WgEventSetVariables
-	assert_array([game.operand, game.game_value]).is_equal([Operand.GAME, WgEventSetVariables.Game.MONEY])
+	assert_array([game.operand, game.game_value]).is_equal([operands.GAME, WgEventSetVariables.Game.MONEY])
 	var actor := _built(122, [1, 1, 0, 4, 1, 0]) as WgEventSetVariables
-	assert_array([actor.operand, actor.about]).is_equal([Operand.UNSUPPORTED, "actor"])
+	assert_array([actor.operand, actor.about]).is_equal([operands.UNSUPPORTED, "actor"])
 
 
 func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> void:

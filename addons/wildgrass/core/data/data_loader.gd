@@ -7,13 +7,13 @@
 class_name WgDataService
 extends RefCounted
 
+## Everything is read.
+signal loaded
+
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 ## A frame's time taking what the threads read, then reading what the
 ## sources give, at most, in microseconds.
 const SOURCE_BUDGET_USEC := 4000
-
-## Everything is read.
-signal loaded
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log

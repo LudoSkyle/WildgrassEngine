@@ -34,7 +34,7 @@ var _busy := false
 var _hidden := false
 
 
-func _on_open(args: Dictionary) -> void:
+func _on_open(_args: Dictionary) -> void:
 	menu = services.menu
 	dialogue = services.dialogue
 	texts = services.texts

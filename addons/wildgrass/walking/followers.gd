@@ -4,6 +4,9 @@
 class_name WgFollowersService
 extends RefCounted
 
+## Someone joined or left the line.
+signal line_changed
+
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
@@ -15,9 +18,6 @@ const POKEMON_SCENE_SETTING := "wildgrass/followers/pokemon_scene"
 ## The engine's Pokémon walks at 6 frames a second: a drawing a third of a
 ## second.
 const POKEMON_FPS := 6.0
-
-## Someone joined or left the line.
-signal line_changed
 
 ## The line, the first behind the traveller.
 var line: Array[WgFollower]:

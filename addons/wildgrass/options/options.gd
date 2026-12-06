@@ -3,6 +3,8 @@
 class_name WgOptionsService
 extends RefCounted
 
+signal changed(id: StringName, value: Variant)
+
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
@@ -11,8 +13,6 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
 ## The speeds of `message_speed`, times the config's letters per second.
 const SPEEDS: Array[float] = [0.5, 1.0, 2.0]
-
-signal changed(id: StringName, value: Variant)
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log

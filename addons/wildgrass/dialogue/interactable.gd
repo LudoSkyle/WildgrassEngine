@@ -5,15 +5,15 @@
 class_name WgInteractable
 extends Node2D
 
+## Emitted when a walker interacts with it, before `_interact()` runs.
+signal interacted(walker: WgWalker)
+
 ## Every interactable is in this group.
 const GROUP := &"wildgrass_interactables"
 ## `sides` flags, by the direction the player faces.
 const SIDES: Dictionary[Vector2i, int] = {
 	Vector2i.UP: 1, Vector2i.DOWN: 2, Vector2i.LEFT: 4, Vector2i.RIGHT: 8,
 }
-
-## Emitted when a walker interacts with it, before `_interact()` runs.
-signal interacted(walker: WgWalker)
 
 ## Cells covered, from its own to the right and down.
 @export var size := Vector2i.ONE

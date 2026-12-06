@@ -36,7 +36,7 @@ var _buttons: Array[Button] = []
 var _busy := false
 
 
-func _on_open(args: Dictionary) -> void:
+func _on_open(_args: Dictionary) -> void:
 	debug = services.debug
 	dialogue = services.dialogue
 	texts = services.texts

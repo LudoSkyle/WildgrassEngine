@@ -321,6 +321,25 @@ var _named_context := false
 ## The keys `install` added to Godot's input map, for `uninstall`.
 var _keys_done := {}
 
+## The battles' placeholders (feature 33).
+var _battle_values: Dictionary[String, Dictionary] = _StudioBattleTexts.values()
+var _placeholders := RegEx.create_from_string("%<(\\w+)>s")
+## Studio's text codes: `[VAR PKNICK(0000)]`.
+var _codes := RegEx.create_from_string("\\[VAR ([^\\]]+)\\]")
+## Studio's pause in frames, `[WAIT 20]`: the engine's `[pause=seconds]`.
+var _waits := RegEx.create_from_string("\\[WAIT ([0-9]+)\\]")
+## Studio's gender branch, `[VAR GENDBR(00FF,GGBB)]` then text: its first
+## `BB` letters for a boy, the next `GG` for a girl, then the rest.
+## Studio's plural branch: `[VAR NUMBRNCH(index,lengths)]` then the forms.
+var _plural_branch := RegEx.create_from_string("\\[VAR (NUMBRNCH)\\(([0-9A-Fa-f]{4}),([0-9A-Fa-f]{4})\\)\\]([^\\[]*)")
+## A code's name and first value: `NUM7(0001,002C)` read as `NUM7(0001)`.
+var _short_code := RegEx.create_from_string("^([^(]+\\([^,)]*)")
+var _gender_branch := RegEx.create_from_string("\\[VAR GENDBR\\([0-9A-Fa-f]{4},([0-9A-Fa-f]{4})\\)\\]([^\\[]*)")
+## A word between two color codes, whatever its letters.
+var _colored := RegEx.create_from_string("\\[VAR COLOR\\(\\d+\\)\\][^\\[]+\\[VAR COLOR\\(\\d+\\)\\]")
+## A number or a full stop, then spaces before a word and its colon.
+var _breaks := RegEx.create_from_string("([\\d.}])\\s+(?=[^\\s:]+ ?:)")
+
 
 func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks) -> void:
 	_paths = paths
@@ -531,26 +550,6 @@ func _party() -> Dictionary:
 
 func _pokedex() -> Dictionary:
 	return {"dexes": ["regional"]} if _species.has_regional() else {}
-
-
-## The battles' placeholders (feature 33).
-var _battle_values: Dictionary[String, Dictionary] = _StudioBattleTexts.values()
-var _placeholders := RegEx.create_from_string("%<(\\w+)>s")
-## Studio's text codes: `[VAR PKNICK(0000)]`.
-var _codes := RegEx.create_from_string("\\[VAR ([^\\]]+)\\]")
-## Studio's pause in frames, `[WAIT 20]`: the engine's `[pause=seconds]`.
-var _waits := RegEx.create_from_string("\\[WAIT ([0-9]+)\\]")
-## Studio's gender branch, `[VAR GENDBR(00FF,GGBB)]` then text: its first
-## `BB` letters for a boy, the next `GG` for a girl, then the rest.
-## Studio's plural branch: `[VAR NUMBRNCH(index,lengths)]` then the forms.
-var _plural_branch := RegEx.create_from_string("\\[VAR (NUMBRNCH)\\(([0-9A-Fa-f]{4}),([0-9A-Fa-f]{4})\\)\\]([^\\[]*)")
-## A code's name and first value: `NUM7(0001,002C)` read as `NUM7(0001)`.
-var _short_code := RegEx.create_from_string("^([^(]+\\([^,)]*)")
-var _gender_branch := RegEx.create_from_string("\\[VAR GENDBR\\([0-9A-Fa-f]{4},([0-9A-Fa-f]{4})\\)\\]([^\\[]*)")
-## A word between two color codes, whatever its letters.
-var _colored := RegEx.create_from_string("\\[VAR COLOR\\(\\d+\\)\\][^\\[]+\\[VAR COLOR\\(\\d+\\)\\]")
-## A number or a full stop, then spaces before a word and its colon.
-var _breaks := RegEx.create_from_string("([\\d.}])\\s+(?=[^\\s:]+ ?:)")
 
 
 ## A translation per language of Studio's texts, saying the engine's labels

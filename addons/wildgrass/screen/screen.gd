@@ -6,6 +6,9 @@
 class_name WgScreenService
 extends RefCounted
 
+enum Origin { TOP_LEFT, CENTER }
+enum Blend { NORMAL, ADD, SUBTRACT }
+
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 
@@ -21,8 +24,6 @@ const PICTURE_TRANSITION_TICKS := 60
 ## it again by itself through a dissolve of `LATE_TRANSITION_TICKS`.
 const FREEZE_TICKS := 10
 const LATE_TRANSITION_TICKS := 8
-enum Origin { TOP_LEFT, CENTER }
-enum Blend { NORMAL, ADD, SUBTRACT }
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log

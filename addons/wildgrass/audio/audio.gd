@@ -4,6 +4,9 @@
 class_name WgAudioService
 extends RefCounted
 
+## A jingle ended, or was cut by another.
+signal jingle_finished(sound_name: StringName)
+
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
@@ -16,9 +19,6 @@ const FORMATS: Array[String] = ["ogg", "wav", "mp3"]
 ## Effects playing at once.
 const VOICES := 4
 
-## A jingle ended, or was cut by another.
-signal jingle_finished(sound_name: StringName)
-
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
 ## The music and the ambience.
@@ -27,6 +27,10 @@ var ambience: _Channel
 var jingle_player: AudioStreamPlayer
 var cry_player: AudioStreamPlayer
 var voices: Array[AudioStreamPlayer] = []
+
+## The music battles play, as a list set it: `name`, `volume`, `pitch`;
+## empty: the config's. Kept by the save.
+var battle_music: Dictionary = {}
 
 var _paths: _Paths
 var _config: _ConfigRegistry
@@ -304,12 +308,6 @@ func jingle(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
 ## True while a jingle plays.
 func is_jingle_playing() -> bool:
 	return not _jingle.is_empty()
-
-
-
-## The music battles play, as a list set it: `name`, `volume`, `pitch`;
-## empty: the config's. Kept by the save.
-var battle_music: Dictionary = {}
 
 
 ## The `audio` part of a saved game: the battles' music.

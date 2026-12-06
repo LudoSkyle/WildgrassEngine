@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 
-const Engine_ := preload("res://addons/wildgrass/wildgrass.gd")
+const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 const Sandbox := preload("res://tests/support/sandbox.gd")
 const GameHooks := preload("res://tests/support/game_hooks.gd")
 const RecordingDisplay := preload("res://tests/support/recording_display.gd")
@@ -17,14 +17,14 @@ func after_test() -> void:
 	_sandbox.cleanup()
 
 
-func _start_engine() -> Engine_:
-	var engine: Engine_ = auto_free(Engine_.new())
+func _start_engine() -> _Engine:
+	var engine: _Engine = auto_free(_Engine.new())
 	engine.log.echo = false
 	return engine
 
 
 func test_the_autoload_provides_every_service() -> void:
-	var engine: Engine_ = get_tree().root.get_node("Wildgrass")
+	var engine: _Engine = get_tree().root.get_node("Wildgrass")
 	for service: Object in [engine.paths, engine.log, engine.config, engine.display, engine.hooks, engine.clock, engine.texts, engine.screens, engine.maps, engine.tiles, engine.walkers, engine.followers, engine.dialogue, engine.story, engine.quests, engine.items, engine.bag, engine.save, engine.menu, engine.options, engine.title, engine.species, engine.types, engine.moves, engine.abilities, engine.natures, engine.trainer, engine.pokemon, engine.party, engine.screen, engine.pokedex, engine.encounters, engine.audio, engine.daytime, engine.weather, engine.grass, engine.footprints, engine.reflections, engine.zones, engine.debug, engine.particles, engine.player_look]:
 		assert_object(service).is_not_null()
 	assert_bool(engine.config.is_registered(&"display")).is_true()
@@ -162,8 +162,8 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			names.append(str(entry["class"]))
 	names.sort()
 	assert_array(names).is_equal(["WgAbilitiesService", "WgAbility", "WgAudioConfig", "WgAudioService", "WgBagConfig", "WgBagScreen", "WgBagService", "WgBattle", "WgBattleBar", "WgBattleChoice", "WgBattleConfig", "WgBattleEffect", "WgBattleEvent", "WgBattleScreen", "WgBattleSetup", "WgBattleTransition", "WgBattler", "WgBattlesService", "WgBerriesConfig", "WgBerriesService", "WgCamera", "WgCharacterSprite", "WgClockService", "WgCommonEvent", "WgConfig", "WgConfigService", "WgDataService", "WgDaytimeConfig", "WgDaytimeService", "WgDebugConfig", "WgDebugScreen", "WgDebugService", "WgDebugToolsService", "WgDex", "WgDialogueConfig", "WgDialogueService", "WgDisplayConfig", "WgDisplayService", "WgDoor", "WgEncounterTable", "WgEncounters", "WgEncountersConfig", "WgEncountersService", "WgEvent", "WgEventBattleMusic", "WgEventBlockEnd", "WgEventBreak", "WgEventCallCommon", "WgEventChangeMoney", "WgEventChoices", "WgEventCommand", "WgEventComment", "WgEventElse", "WgEventErase", "WgEventExit", "WgEventFadeSound", "WgEventFreezeScreen", "WgEventIf", "WgEventInputNumber", "WgEventJump", "WgEventLabel", "WgEventLoop", "WgEventMemorizeSound", "WgEventMoveRoute", "WgEventNameInput", "WgEventPage", "WgEventPicture", "WgEventPlayerGraphic", "WgEventRaw", "WgEventRepeat", "WgEventRestoreSound", "WgEventSay", "WgEventScreenFlash", "WgEventScreenShake", "WgEventScreenTone", "WgEventScreenTransition", "WgEventScript", "WgEventScrollMap", "WgEventSetEventLocation", "WgEventSetLocalSwitch", "WgEventSetSwitches", "WgEventSetVariables", "WgEventSound", "WgEventStopEffects", "WgEventTextOptions", "WgEventTransfer", "WgEventWait", "WgEventWaitForMoves", "WgEventWeather", "WgEventWhen", "WgEventWhenCancel", "WgEventWildBattle", "WgEventsService", "WgEvolutionScreen", "WgExperience", "WgFlyer", "WgFollower", "WgFollowersService", "WgFootprintsConfig", "WgFootprintsService", "WgGrassService", "WgHooksService", "WgInteractable", "WgItem", "WgItemBall", "WgItemEffectsService", "WgItemReveal", "WgItemsService", "WgLanguageChoiceScreen", "WgLanguageConfig", "WgLevelUpScreen", "WgLocationBanner", "WgLogConfig", "WgLogService", "WgMap", "WgMapConfig", "WgMapLink", "WgMapsService", "WgMenuConfig", "WgMenuScreen", "WgMenuService", "WgMessageBox", "WgMove", "WgMoveProcedure", "WgMoveRoute", "WgMoveSlot", "WgMoveStep", "WgMoveTeachingScreen", "WgMovementConfig", "WgMovesService", "WgNamingScreen", "WgNature", "WgNaturesService", "WgNightLight", "WgOptionsConfig", "WgOptionsScreen", "WgOptionsService", "WgParticle", "WgParticleState", "WgParticlesService", "WgPartyConfig", "WgPartyPlace", "WgPartyScreen", "WgPartyService", "WgPathsService", "WgPatrol", "WgPlayerInput", "WgPlayerLook", "WgPlayerLookService", "WgPokedexConfig", "WgPokedexEntryScreen", "WgPokedexScreen", "WgPokedexService", "WgPokemon", "WgPokemonConfig", "WgPokemonService", "WgQuest", "WgQuestEarning", "WgQuestObjective", "WgQuestsService", "WgReflectionsConfig", "WgReflectionsService", "WgRoadblock", "WgSaveConfig", "WgSaveScreen", "WgSaveService", "WgSaveSlotsScreen", "WgScreen", "WgScreenService", "WgScreensService", "WgScriptContext", "WgServices", "WgShortcutsScreen", "WgShowIf", "WgSign", "WgSpawnPoint", "WgSpecies", "WgSpeciesForm", "WgSpeciesService", "WgSpeciesViewScreen", "WgSplashScreen", "WgStoryService", "WgStudioBagScreen", "WgStudioConfig", "WgStudioEvolutionScreen", "WgStudioLevelUpScreen", "WgStudioLocationBanner", "WgStudioLookConfig", "WgStudioMenuScreen", "WgStudioMessageBox", "WgStudioMoveTeachingScreen", "WgStudioPartyPlace", "WgStudioPartyScreen", "WgStudioService", "WgStudioSummaryScreen", "WgSummaryConfig", "WgSummaryScreen", "WgTalk", "WgTextsService", "WgTilesService", "WgTitleConfig", "WgTitleScreen", "WgTitleService", "WgTrainerService", "WgTransition", "WgTrigger", "WgTwinkle", "WgType", "WgTypesService", "WgWalker", "WgWalkerController", "WgWalkersService", "WgWander", "WgWeather", "WgWeatherLayer", "WgWeatherService", "WgZone", "WgZonesService"])
-	for class_name_ in names:
-		assert_bool(ClassDB.class_exists(class_name_)).override_failure_message("%s is a Godot class" % class_name_).is_false()
+	for found_name in names:
+		assert_bool(ClassDB.class_exists(found_name)).override_failure_message("%s is a Godot class" % found_name).is_false()
 
 
 func test_the_map_host_is_y_sorted_so_the_lower_map_draws_on_top() -> void:
@@ -183,7 +183,7 @@ func test_display_config_and_log_config_are_applied_at_start() -> void:
 
 
 func test_a_traveller_left_out_of_the_tree_goes_with_the_engine() -> void:
-	var engine := Engine_.new()
+	var engine := _Engine.new()
 	engine.log.echo = false
 	var traveller := Node2D.new()
 	engine.maps.traveller = traveller
@@ -206,7 +206,7 @@ func test_an_engine_ended_at_once_leaves_no_file_in_godot_s_threads() -> void:
 	for index in 40:
 		paths.append(folder + "item_%d.tres" % index)
 		ResourceSaver.save(WgItem.new(), paths[-1])
-	var engine := Engine_.new()
+	var engine := _Engine.new()
 	engine.log.echo = false
 	engine.free()
 	var still := paths.filter(func(path: String) -> bool:
@@ -215,7 +215,7 @@ func test_an_engine_ended_at_once_leaves_no_file_in_godot_s_threads() -> void:
 
 
 func test_the_engine_reads_every_screen_as_it_starts_and_ends_leaving_none_in_godot_s_threads() -> void:
-	var engine := Engine_.new()
+	var engine := _Engine.new()
 	engine.log.echo = false
 	add_child(engine)
 	await await_idle_frame()
@@ -291,7 +291,7 @@ func test_a_service_assigned_after_the_build_is_refused_and_said() -> void:
 	var party := engine.party
 	engine.party = null
 	assert_object(engine.party).is_same(party)
-	assert_array(errors).is_equal(["engine Wildgrass.party cannot be replaced once the engine is built: name a subclass in the project setting %sparty" % Engine_.SERVICE_SETTING_PREFIX])
+	assert_array(errors).is_equal(["engine Wildgrass.party cannot be replaced once the engine is built: name a subclass in the project setting %sparty" % _Engine.SERVICE_SETTING_PREFIX])
 	# Every service's name, the same.
 	var names: Array[StringName] = []
 	for property: Dictionary in engine.get_property_list():

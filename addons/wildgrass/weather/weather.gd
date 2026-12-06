@@ -4,12 +4,12 @@
 class_name WgWeatherService
 extends RefCounted
 
+## The weather on changed.
+signal changed(old: StringName, new: StringName)
+
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _Catalog := preload("res://addons/wildgrass/pokemon/catalog.gd")
-
-## The weather on changed.
-signal changed(old: StringName, new: StringName)
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log

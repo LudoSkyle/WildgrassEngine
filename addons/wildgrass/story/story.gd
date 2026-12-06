@@ -3,15 +3,18 @@
 class_name WgStoryService
 extends RefCounted
 
+## A flag or a value changed.
+signal changed(name: StringName)
+## The whole state was put back or emptied.
+signal restored
+
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 
-## A flag or a value changed.
-signal changed(name: StringName)
-## The whole state was put back or emptied.
-signal restored
+static var _comparison := RegEx.create_from_string("^(\\w+)\\s*(!=|<=|>=|=|<|>)\\s*(.+)$")
+static var _identifier := RegEx.create_from_string("^\\w+$")
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
@@ -23,9 +26,6 @@ var _values: Dictionary[StringName, Variant] = {}
 var _warned: Dictionary[String, bool] = {}
 ## True once a [reload] tag was reached, until the dialogue closes or a warp.
 var _reload_asked := false
-
-static var _comparison := RegEx.create_from_string("^(\\w+)\\s*(!=|<=|>=|=|<|>)\\s*(.+)$")
-static var _identifier := RegEx.create_from_string("^\\w+$")
 
 
 func _init(logger: _Log, hook_registry: _Hooks, maps_service: _Maps) -> void:

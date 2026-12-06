@@ -24,6 +24,9 @@ const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
+## The most letters a search takes.
+const SEARCH_LENGTH := 25
+
 @export_group("Nodes")
 ## The `Label` of the pocket's name.
 @export var pocket_name: NodePath = ^"Box/Pocket/Name"
@@ -100,9 +103,6 @@ var result: StringName = &""
 var pockets: Array[StringName] = []
 ## The id of the pocket shown.
 var pocket: StringName = &""
-
-## The most letters a search takes.
-const SEARCH_LENGTH := 25
 
 ## The cursor of each pocket.
 var _cursors: Dictionary[StringName, int] = {}
@@ -629,4 +629,3 @@ func _on_bag_changed(_id: StringName, _count: int) -> void:
 
 func _on_bag_sorted(_pocket: StringName) -> void:
 	refresh()
-

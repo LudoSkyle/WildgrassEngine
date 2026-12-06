@@ -3,16 +3,6 @@
 class_name WgWalker
 extends Node2D
 
-const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
-const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
-## The z index of a walker drawn on top.
-const ON_TOP_Z := 100
-## A tick of a sheet animation: RPG Maker's 60 a second.
-const SHEET_TICK := 1.0 / 60.0
-const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
-	Vector2i.DOWN: "down", Vector2i.UP: "up", Vector2i.LEFT: "left", Vector2i.RIGHT: "right",
-}
-
 ## The walker now faces `direction`.
 signal turned(direction: Vector2i)
 ## A step from cell `from` to cell `to` began.
@@ -23,6 +13,16 @@ signal step_finished(cell: Vector2i)
 signal bumped(direction: Vector2i)
 ## The walker was put on `at` at once (`place_at`).
 signal placed(at: Vector2i)
+
+const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
+const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
+## The z index of a walker drawn on top.
+const ON_TOP_Z := 100
+## A tick of a sheet animation: RPG Maker's 60 a second.
+const SHEET_TICK := 1.0 / 60.0
+const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
+	Vector2i.DOWN: "down", Vector2i.UP: "up", Vector2i.LEFT: "left", Vector2i.RIGHT: "right",
+}
 
 @export var facing := Vector2i.DOWN
 ## 0 is the ground; see the tiles' levels and bridges.
@@ -59,6 +59,19 @@ signal placed(at: Vector2i)
 @export var fixed_direction := false
 ## Moves its legs when it walks; else it glides.
 @export var walk_animation := true
+## Drawn over the map's tiles and walkers.
+@export var on_top := false:
+	set(value):
+		on_top = value
+		_place_z()
+## Drawn under the walkers of its level, over its ground: something lying
+## on the floor (an escalator's steps, a light), whoever walks over it shown
+## above. `on_top` wins.
+@export var below := false:
+	set(value):
+		below = value
+		_place_z()
+
 ## Moves what it shows, its cell unchanged, in game pixels: a scene lifting
 ## it off the ground.
 var look_offset := Vector2.ZERO:
@@ -81,18 +94,6 @@ var shadow_shown := true:
 ## True: it takes no step of its own, imposed or not, while a sheet
 ## animation that ends runs (see `animate_sheet`); false again once one ends.
 var wait_for_sheet := false
-## Drawn over the map's tiles and walkers.
-@export var on_top := false:
-	set(value):
-		on_top = value
-		_place_z()
-## Drawn under the walkers of its level, over its ground: something lying
-## on the floor (an escalator's steps, a light), whoever walks over it shown
-## above. `on_top` wins.
-@export var below := false:
-	set(value):
-		below = value
-		_place_z()
 
 ## The walkers service: the engine's, unless set before entering the tree.
 var walkers: _Walkers

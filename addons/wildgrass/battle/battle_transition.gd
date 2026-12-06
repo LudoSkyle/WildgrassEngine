@@ -7,12 +7,12 @@
 class_name WgBattleTransition
 extends WgScreen
 
+signal finished
+
 const FLASHES := 1.5
 const FADE := 0.5
 ## White, black, white…
 const FLASH_COUNT := 6
-
-signal finished
 
 @export_group("Nodes")
 ## A `ColorRect` over all: its colour and alpha flash, then black.

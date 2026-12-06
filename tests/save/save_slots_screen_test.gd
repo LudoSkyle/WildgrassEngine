@@ -1,10 +1,10 @@
 extends GdUnitTestSuite
 
-const World := preload("res://tests/support/walking_world.gd")
-const Engine_ := preload("res://addons/wildgrass/wildgrass.gd")
-const CustomSaveSlots := preload("res://tests/support/custom_save_slots.gd")
-
 signal restored_late
+
+const World := preload("res://tests/support/walking_world.gd")
+const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
+const CustomSaveSlots := preload("res://tests/support/custom_save_slots.gd")
 
 var _world: World
 var _chosen: Array[String] = []
@@ -273,7 +273,7 @@ func test_a_game_s_scene_makes_its_cards_and_asks_its_own_questions() -> void:
 
 
 func test_opened_by_name_alone_it_uses_the_engine_s_services() -> void:
-	var engine := get_tree().root.get_node("Wildgrass") as Engine_
+	var engine := get_tree().root.get_node("Wildgrass") as _Engine
 	assert_str(engine.screens.scene_path(&"save_slots")).is_equal("res://addons/wildgrass/save/save_slots_screen.tscn")
 	var screen := engine.screens.open(&"save_slots") as WgSaveSlotsScreen
 	assert_object(screen.save).is_same(engine.save)

@@ -1,8 +1,8 @@
 extends GdUnitTestSuite
 
-const World := preload("res://tests/support/walking_world.gd")
-
 signal choice_done(close_title: bool)
+
+const World := preload("res://tests/support/walking_world.gd")
 
 var _world: World
 var _ran: Array[String] = []

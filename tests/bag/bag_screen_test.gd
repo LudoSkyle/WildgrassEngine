@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
 
-const World := preload("res://tests/support/walking_world.gd")
-const Engine_ := preload("res://addons/wildgrass/wildgrass.gd")
-
 signal used_up
+
+const World := preload("res://tests/support/walking_world.gd")
+const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 
 var _world: World
 var _potion_icon: Texture2D
@@ -319,7 +319,7 @@ func test_keys_wait_for_an_item_in_use_then_cancel_closes_and_lets_go_of_the_bag
 
 
 func test_opened_by_name_alone_it_uses_the_engine_s_services() -> void:
-	var engine := get_tree().root.get_node("Wildgrass") as Engine_
+	var engine := get_tree().root.get_node("Wildgrass") as _Engine
 	assert_str(engine.screens.scene_path(&"bag")).is_equal("res://addons/wildgrass/bag/bag_screen.tscn")
 	var screen := engine.screens.open(&"bag") as WgBagScreen
 	assert_object(screen.bag).is_same(engine.bag)

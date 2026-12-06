@@ -4,16 +4,16 @@
 class_name WgQuestsService
 extends RefCounted
 
-const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
-const _Log := preload("res://addons/wildgrass/core/log/log.gd")
-const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
-
 signal started(id: StringName)
 signal objective_done(id: StringName, index: int)
 signal finished(id: StringName)
 signal failed(id: StringName)
 ## A quest was forgotten: as never started.
 signal forgotten(id: StringName)
+
+const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
+const _Log := preload("res://addons/wildgrass/core/log/log.gd")
+const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 
 const ACTIVE := "active"
 const FINISHED := "finished"

@@ -3,6 +3,11 @@
 class_name WgWalkersService
 extends RefCounted
 
+## A walker's step starts, leaving `cell` toward `direction`.
+signal walker_left(walker: WgWalker, cell: Vector2i, direction: Vector2i, running: bool)
+## A walker's step is halfway into `cell`: it is in it now.
+signal walker_entered(walker: WgWalker, cell: Vector2i)
+
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
@@ -14,13 +19,13 @@ const _Story := preload("res://addons/wildgrass/story/story.gd")
 const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 const _Menu := preload("res://addons/wildgrass/menu/menu.gd")
 
+const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+const WALK_OPTIONS: Array[String] = ["face", "run", "skip_blocked"]
+## Cells a path search visits per frame.
+const SEARCH_CELLS_PER_FRAME := 25
+
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
-
-## A walker's step starts, leaving `cell` toward `direction`.
-signal walker_left(walker: WgWalker, cell: Vector2i, direction: Vector2i, running: bool)
-## A walker's step is halfway into `cell`: it is in it now.
-signal walker_entered(walker: WgWalker, cell: Vector2i)
 var config: _ConfigRegistry
 var hooks: _Hooks
 var screens: _ScreenRegistry
@@ -37,15 +42,16 @@ var events: WgEventsService:
 		return _events.get_ref() if _events != null else null
 	set(value):
 		_events = weakref(value) if value != null else null
-var _events: WeakRef
-## Who drives each driven walker (`drive()`).
-var _drivers: Dictionary[WgWalker, Callable] = {}
 ## Item balls give through it; set once the bag service exists.
 var bag: _Bag
 ## The pause menu, opened by the player's `menu` action.
 var menu: _Menu
 ## The wild encounters, set by the engine: a step in grass may bring one.
 var encounters: WgEncountersService
+
+var _events: WeakRef
+## Who drives each driven walker (`drive()`).
+var _drivers: Dictionary[WgWalker, Callable] = {}
 
 ## Walker -> the [cell, level] pairs it holds: where it stands, and where its
 ## step goes.
@@ -68,11 +74,6 @@ var _led: Dictionary = {}
 var _late: Dictionary = {}
 ## Leader -> the callables its signals call, to disconnect them.
 var _lead_calls: Dictionary = {}
-
-const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
-const WALK_OPTIONS: Array[String] = ["face", "run", "skip_blocked"]
-## Cells a path search visits per frame.
-const SEARCH_CELLS_PER_FRAME := 25
 
 
 ## A walk a script asked for, and how it ended.

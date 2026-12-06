@@ -6,6 +6,9 @@
 class_name WgStudioMenuScreen
 extends WgMenuScreen
 
+## Emitted when a slide ends.
+signal slid
+
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _BlurShader := preload("res://addons/wildgrass/studio/look/studio_blur.gdshader")
 
@@ -30,9 +33,6 @@ const SWING_SECONDS := 1.0
 ## button's top, as on Studio's screen.
 const TEXT_X := 40
 const TEXT_Y := 6
-
-## Emitted when a slide ends.
-signal slid
 
 var look: WgStudioLookConfig
 ## The buttons' offset to the right, in game pixels: 0 in place, SLIDE out.

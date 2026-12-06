@@ -57,7 +57,7 @@ var _first := 0
 var _busy := false
 
 
-func _on_open(args: Dictionary) -> void:
+func _on_open(_args: Dictionary) -> void:
 	pokedex = services.pokedex
 	species = services.species
 	dialogue = services.dialogue

@@ -13,6 +13,13 @@
 class_name WgBattleScreen
 extends WgScreen
 
+## Each tick of the screen's clock, its seconds (sped up if held).
+signal ticked(seconds: float)
+## A message written in the box.
+signal said(text: String)
+## A choice made in a menu; -1: cancelled.
+signal picked(index: int)
+
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 
@@ -40,13 +47,6 @@ const EPSILON := 0.0001
 const EXPERIENCE_FILL := 2.0
 ## Where each side's Pokémon stands: the middle of its picture's bottom.
 const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
-
-## Each tick of the screen's clock, its seconds (sped up if held).
-signal ticked(seconds: float)
-## A message written in the box.
-signal said(text: String)
-## A choice made in a menu; -1: cancelled.
-signal picked(index: int)
 
 @export_group("Nodes")
 ## A `TextureRect` showing the background given; hidden when none.
@@ -718,4 +718,3 @@ func _on_close() -> void:
 	if _spare != null:
 		_spare.free()
 		_spare = null
-

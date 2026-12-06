@@ -5,15 +5,15 @@
 class_name WgPokedexService
 extends RefCounted
 
+## A form of species `id` was seen; `first`: the first time.
+signal seen(id: StringName, form: int, first: bool)
+signal caught(id: StringName, form: int, first: bool)
+
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _Catalog := preload("res://addons/wildgrass/pokemon/catalog.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
-
-## A form of species `id` was seen; `first`: the first time.
-signal seen(id: StringName, form: int, first: bool)
-signal caught(id: StringName, form: int, first: bool)
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log

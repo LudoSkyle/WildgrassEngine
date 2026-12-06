@@ -52,7 +52,7 @@ var _checked := 0
 var _next_check := 0
 
 
-func _on_open(args: Dictionary) -> void:
+func _on_open(_args: Dictionary) -> void:
 	species = services.species
 	texts = services.texts
 	dialogue = services.dialogue

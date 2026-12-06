@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
 
-const World := preload("res://tests/support/walking_world.gd")
-const Engine_ := preload("res://addons/wildgrass/wildgrass.gd")
-
 signal used_up
+
+const World := preload("res://tests/support/walking_world.gd")
+const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 
 var _world: World
 var _player: WgWalker
@@ -190,7 +190,7 @@ func test_an_empty_shortcuts_action_is_no_key_and_logs_nothing() -> void:
 
 
 func test_opened_by_name_alone_it_uses_the_engine_s_services() -> void:
-	var engine := get_tree().root.get_node("Wildgrass") as Engine_
+	var engine := get_tree().root.get_node("Wildgrass") as _Engine
 	assert_str(engine.screens.scene_path(&"shortcuts")).is_equal("res://addons/wildgrass/bag/shortcuts_screen.tscn")
 	var screen := engine.screens.open(&"shortcuts") as WgShortcutsScreen
 	assert_object(screen.bag).is_same(engine.bag)

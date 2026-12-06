@@ -4,6 +4,8 @@
 class_name WgWander
 extends WgWalkerController
 
+const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+
 ## Seconds between two gestures, at least and at most.
 @export var pause := Vector2(1.0, 3.0)
 ## How often a gesture is a step, not only a turn.
@@ -17,8 +19,6 @@ extends WgWalkerController
 @export var layer: NodePath = ^""
 ## Seed of its moves, for a wander that plays the same again; 0: random.
 @export var random_seed := 0
-
-const DIRECTIONS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 var _random := RandomNumberGenerator.new()
 var _wait := -1.0

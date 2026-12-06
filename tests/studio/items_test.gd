@@ -4,7 +4,6 @@ const StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 
 const World := preload("res://tests/support/walking_world.gd")
 const StudioProject := preload("res://tests/support/studio_project.gd")
-const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 
 var _world: World
 var _missing: Array[String] = []
@@ -111,17 +110,17 @@ func test_studio_s_kinds_that_work_on_a_pokemon_are_read_as_the_engine_s() -> vo
 	var potion := _world.items.item(&"potion")
 	assert_array([potion.kind, potion.data["hp"], potion.data["hp_rate"], potion.data["statuses"], potion.data["friendship"], potion.data["hp_count"]]).is_equal([&"heal", 20, 0.0, [], 0, 20.0])
 	assert_bool(_world.items.pokemon_use_of(potion).has("can")).is_true()
-	assert_dict(_StudioItems.effect(&"status_rate_heal", &"revive", {"hp_rate": 1, "status_list": ["POISONED", "CONFUSED", "TOXIC", "DEATH"], "loyalty_malus": 5})) \
+	assert_dict(StudioItems.effect(&"status_rate_heal", &"revive", {"hp_rate": 1, "status_list": ["POISONED", "CONFUSED", "TOXIC", "DEATH"], "loyalty_malus": 5})) \
 		.is_equal({"kind": &"heal", "fields": {"hp": 0, "hp_rate": 1.0, "statuses": [&"poison", &"toxic", &"fainted"] as Array[StringName], "friendship": -5}})
 	var fields := {"pp_count": 10, "is_max": true, "stat": "DFS", "count": -10, "loyalty_malus": -2}
-	assert_dict(_StudioItems.effect(&"pp_heal", &"ether", fields)).is_equal({"kind": &"pp", "fields": {"pp": 10, "friendship": 2}})
-	assert_dict(_StudioItems.effect(&"all_pp_heal", &"elixir", fields)).is_equal({"kind": &"all_pp", "fields": {"pp": 10, "friendship": 2}})
-	assert_dict(_StudioItems.effect(&"pp_increase", &"pp_max", fields)).is_equal({"kind": &"pp_up", "fields": {"max": true, "friendship": 2}})
-	assert_dict(_StudioItems.effect(&"ev_boost", &"carbos", fields)).is_equal({"kind": &"ev", "fields": {"stat": &"special_defense", "count": -10, "friendship": 2}})
-	assert_dict(_StudioItems.effect(&"", &"timid_mint", {})).is_equal({"kind": &"nature", "fields": {"nature": &"timid"}})
-	assert_dict(_StudioItems.effect(&"", &"spearmint", {})).is_empty()
-	assert_dict(_StudioItems.effect(&"", &"rare_mint", {})).is_empty()
-	assert_dict(_StudioItems.effect(&"tech", &"tm56", fields)).is_empty()
+	assert_dict(StudioItems.effect(&"pp_heal", &"ether", fields)).is_equal({"kind": &"pp", "fields": {"pp": 10, "friendship": 2}})
+	assert_dict(StudioItems.effect(&"all_pp_heal", &"elixir", fields)).is_equal({"kind": &"all_pp", "fields": {"pp": 10, "friendship": 2}})
+	assert_dict(StudioItems.effect(&"pp_increase", &"pp_max", fields)).is_equal({"kind": &"pp_up", "fields": {"max": true, "friendship": 2}})
+	assert_dict(StudioItems.effect(&"ev_boost", &"carbos", fields)).is_equal({"kind": &"ev", "fields": {"stat": &"special_defense", "count": -10, "friendship": 2}})
+	assert_dict(StudioItems.effect(&"", &"timid_mint", {})).is_equal({"kind": &"nature", "fields": {"nature": &"timid"}})
+	assert_dict(StudioItems.effect(&"", &"spearmint", {})).is_empty()
+	assert_dict(StudioItems.effect(&"", &"rare_mint", {})).is_empty()
+	assert_dict(StudioItems.effect(&"tech", &"tm56", fields)).is_empty()
 
 
 func test_studio_s_event_items_start_their_common_event_on_the_reference_s_condition() -> void:

@@ -39,20 +39,12 @@ const CRIES := "cries/"
 ## Each kind of sound's folder in the `audio` config.
 const SOUND_FOLDERS: Dictionary[String, String] = {"effect": "effects", "jingle": "jingles", "music": "music", "ambience": "ambience"}
 
-
-## Paths whose `data`, `graphics` and `audio` folders are the Studio
-## project's, the others the game's.
-class _StudioPaths extends _Paths:
-	var data := ""
-
-	func root(kind: StringName) -> String:
-		match kind:
-			&"data":
-				return data
-			&"graphics", &"audio":
-				return data.get_base_dir().get_base_dir() + "/%s/" % kind
-		return super(kind)
-
+## The reference's switches of the moments of the day (feature 31): 10 the
+## day and night on, 11 day, 12 night, 13 morning, 14 evening.
+const DAYTIME_CONFIG := {"moment_flags": {
+	"day": ["switch_10", "switch_11"], "night": ["switch_10", "switch_12"],
+	"dawn": ["switch_10", "switch_13"], "dusk": ["switch_10", "switch_14"],
+}}
 
 ## The Studio project's `Data` folder.
 var data_folder := ""
@@ -71,6 +63,20 @@ var _zones: _StudioZones
 var _groups: _StudioEncounters
 var _label := RegEx.create_from_string("^\\{text:([0-9]+):([0-9]+)\\}( \\{text:[0-9]+:[0-9]+\\})*$")
 var _part := RegEx.create_from_string("\\{text:([0-9]+):([0-9]+)\\}")
+
+
+## Paths whose `data`, `graphics` and `audio` folders are the Studio
+## project's, the others the game's.
+class _StudioPaths extends _Paths:
+	var data := ""
+
+	func root(kind: StringName) -> String:
+		match kind:
+			&"data":
+				return data
+			&"graphics", &"audio":
+				return data.get_base_dir().get_base_dir() + "/%s/" % kind
+		return super(kind)
 
 
 func _init(data: String) -> void:
@@ -231,14 +237,6 @@ func write_party_config() -> String:
 		return ""
 	file.store_string(JSON.stringify(party_config(_studio_config("settings_config")), "\t") + "\n")
 	return path
-
-
-## The reference's switches of the moments of the day (feature 31): 10 the
-## day and night on, 11 day, 12 night, 13 morning, 14 evening.
-const DAYTIME_CONFIG := {"moment_flags": {
-	"day": ["switch_10", "switch_11"], "night": ["switch_10", "switch_12"],
-	"dawn": ["switch_10", "switch_13"], "dusk": ["switch_10", "switch_14"],
-}}
 
 
 ## Writes the `daytime` config with the reference's switches of the

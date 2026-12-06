@@ -2,11 +2,10 @@ extends GdUnitTestSuite
 
 const StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 
-# Studio's maps made Godot maps (feature 10 ter), on a tiny Studio project the
-# tests write: a 4 × 4 map, an art tileset of two tiles, the special tilesets.
-
 const World := preload("res://tests/support/walking_world.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
+const Events := preload("res://tests/studio/events_test.gd")
+const Writer := preload("res://tests/support/marshal_writer.gd")
 
 ## Tiled's first gid of each tileset in the test map.
 const ART := 1
@@ -15,9 +14,22 @@ const TAGS := 147
 const TERRAIN := 275
 const KEY := Color8(0xf0, 0x5b, 0xa1)
 
+## Tiled's first gid of the animated tileset in the water maps.
+const WATER := 1
+const WATER_COLOURS: Array[Color] = [Color.BLUE, Color.CYAN, Color.GREEN, Color.YELLOW]
+
+## Tags of the systemtags tileset, by their number.
+const BRIDGE_UP_DOWN := TAGS + 402 - 384
+const HEIGHT_0_TAG := TAGS + 424 - 384
+const HEIGHT_4_TAG := TAGS + 428 - 384
+
 var _world: World
 var _data := ""
 var _importer: StudioMaps
+
+
+# Studio's maps made Godot maps (feature 10 ter), on a tiny Studio project the
+# tests write: a 4 × 4 map, an art tileset of two tiles, the special tilesets.
 
 
 func before_test() -> void:
@@ -218,11 +230,6 @@ func test_maps_share_the_tile_set_and_what_is_missing_is_told() -> void:
 	assert_array(_importer.problems).is_equal(["map404: no Studio map record", "005 Nowhere.tmx: no such map"])
 
 
-## Tiled's first gid of the animated tileset in the water maps.
-const WATER := 1
-const WATER_COLOURS: Array[Color] = [Color.BLUE, Color.CYAN, Color.GREEN, Color.YELLOW]
-
-
 ## A tileset of four tiles, each a colour: tile 0 plays all four for 100,
 ## 300, 150 and 50 ms, tile 1 plays tiles 3 and 2, tile 2's animation shows a
 ## tile outside the picture. Two maps use it.
@@ -310,12 +317,6 @@ func test_maps_share_the_animated_source_and_importing_again_adds_none() -> void
 	again.texture_of = _importer.texture_of
 	assert_bool(again.import_map("map003")).is_true()
 	assert_int(again.tile_set().get_source_count()).is_equal(sources)
-
-
-## Tags of the systemtags tileset, by their number.
-const BRIDGE_UP_DOWN := TAGS + 402 - 384
-const HEIGHT_0_TAG := TAGS + 424 - 384
-const HEIGHT_4_TAG := TAGS + 428 - 384
 
 
 ## A 4 × 4 map, all ground: a bridge over water on column 1, from the ramp
@@ -569,8 +570,6 @@ func test_the_battles_switches_and_return_point_go_into_the_battle_config_its_ot
 
 
 func test_a_berry_tree_s_place_is_solid_and_faced_planted_or_not() -> void:
-	const Events := preload("res://tests/studio/events_test.gd")
-	const Writer := preload("res://tests/support/marshal_writer.gd")
 	var tends := {"class": "RPG::CommonEvent", "id": 18, "name": "Berry tree", "trigger": 0, "switch_id": 1, "list": [
 		Events.command(111, [12, "<module>::Berries.here?(@event_id)"]), Events.command(355, ["gv[26] = <module>::Berries.get_stage(@event_id)"]), Events.command(0)]}
 	var plants := {"class": "RPG::CommonEvent", "id": 19, "name": "Plant", "trigger": 0, "switch_id": 1, "list": [
@@ -622,7 +621,6 @@ func test_studio_s_text_colors_go_into_the_dialogue_config_its_other_fields_kept
 
 
 func test_a_new_game_starts_where_studio_s_does_the_title_config_s_other_fields_kept() -> void:
-	const Writer := preload("res://tests/support/marshal_writer.gd")
 	var file := FileAccess.open(_data + "System.rxdata", FileAccess.WRITE)
 	file.store_buffer(Writer.bytes_of({"class": "RPG::System", "start_map_id": 2, "start_x": 16, "start_y": 17}))
 	file.close()
@@ -639,8 +637,6 @@ func test_a_new_game_starts_where_studio_s_does_the_title_config_s_other_fields_
 
 
 func test_a_map_s_events_are_written_in_its_scene_their_sheets_and_common_events_too() -> void:
-	const Events := preload("res://tests/studio/events_test.gd")
-	const Writer := preload("res://tests/support/marshal_writer.gd")
 	_picture(_world.sandbox.root + "graphics/characters/npc.png", 4, 4, func(_x: int, _y: int) -> Color: return Color.GREEN)
 	_world.sandbox.write_json("Data/Studio/items/potion.json", {"klass": "Item", "id": 17, "dbSymbol": "potion"})
 	var has_potion := Events.command(111, [8, 17])
@@ -684,8 +680,6 @@ func test_a_map_s_events_are_written_in_its_scene_their_sheets_and_common_events
 
 
 func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
-	const Events := preload("res://tests/studio/events_test.gd")
-	const Writer := preload("res://tests/support/marshal_writer.gd")
 	for file: String in ["graphics/pictures/Intro.png", "graphics/transitions/swirl.png", "audio/se/door.ogg", "audio/bgm/Town.ogg", "audio/me/Old.mid"]:
 		_world.sandbox.write(file, "x")
 	var shows := Events.event([Events.page([

@@ -8,10 +8,6 @@
 class_name WgTitleScreen
 extends WgScreen
 
-const _Title := preload("res://addons/wildgrass/title/title.gd")
-const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
-const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
-
 enum Stage {
 	## Black lifts, then the game's arrival plays.
 	ARRIVAL,
@@ -22,6 +18,10 @@ enum Stage {
 	## A choice runs.
 	BUSY,
 }
+
+const _Title := preload("res://addons/wildgrass/title/title.gd")
+const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
+const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
 ## Black lifts over this time, in seconds.
 @export var fade_in_seconds := 0.5
@@ -70,7 +70,7 @@ var _shown: Array[Dictionary] = []
 var _buttons: Array[Button] = []
 
 
-func _on_open(args: Dictionary) -> void:
+func _on_open(_args: Dictionary) -> void:
 	title = services.title
 	dialogue = services.dialogue
 	texts = services.texts
@@ -292,4 +292,3 @@ func _show_pictures() -> void:
 
 func _on_language_changed(_code: String) -> void:
 	refresh()
-

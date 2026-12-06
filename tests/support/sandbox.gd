@@ -1,10 +1,11 @@
 ## Temporary files and project settings for a test, undone by `cleanup()`.
 extends RefCounted
 
+static var _count := 0
+
 var root: String
 
 var _saved_settings: Dictionary[String, Variant] = {}
-static var _count := 0
 
 
 func _init() -> void:

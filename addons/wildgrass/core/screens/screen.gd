@@ -11,12 +11,12 @@ var screen_name: StringName
 ## it; `Wildgrass.screens.reopen()` shows it again. The message box is kept
 ## so, as the reference keeps one window for the whole scene.
 var keep_on_close := false
-
-var _closed := false
 ## The engine's services (feature 0 bis), given by the registry before the
 ## screen enters the tree: a screen reads `services.party`, typed. Null for
 ## a screen opened by a registry made alone.
 var services: WgServices
+
+var _closed := false
 ## Set by `take_quietly()` while `_on_input` runs.
 var _quiet := false
 

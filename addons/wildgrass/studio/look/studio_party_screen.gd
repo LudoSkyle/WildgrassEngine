@@ -30,6 +30,13 @@ const DARK_FRAMES := 8
 const DARK_HEIGHT := 214
 const FRAME := 1.0 / 60.0
 
+## The pictures the party draws, read as the game starts.
+const PICTURES: Array[String] = [
+	"team/fond", "team/win_txt", "team/select_button", "tcard/button_background", "pokedex/buttons", "pokedex/key_short",
+	"team/frame", "team/cursors", "team/but_party", "team/item", "team/hpbars", "team/but_object", "statuts", "battlebar_gender",
+	"team/dark1", "team/dark2", "team/dark3", "team/dark4", "team/dark5", "team/dark6",
+]
+
 @export_group("Texts")
 ## The key buttons' words: summary, move a Pokémon, move an item, cancel;
 ## in the `team` mode, the last one confirms.
@@ -38,13 +45,6 @@ const FRAME := 1.0 / 60.0
 @export var key_move_item_text := "wg.party.key_move_item"
 @export var key_cancel_text := "wg.party.key_cancel"
 @export var key_confirm_text := "wg.party.key_confirm"
-
-## The pictures the party draws, read as the game starts.
-const PICTURES: Array[String] = [
-	"team/fond", "team/win_txt", "team/select_button", "tcard/button_background", "pokedex/buttons", "pokedex/key_short",
-	"team/frame", "team/cursors", "team/but_party", "team/item", "team/hpbars", "team/but_object", "statuts", "battlebar_gender",
-	"team/dark1", "team/dark2", "team/dark3", "team/dark4", "team/dark5", "team/dark6",
-]
 
 var look: WgStudioLookConfig
 ## The choice under the cursor while asking; -1 otherwise.

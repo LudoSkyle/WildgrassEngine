@@ -36,17 +36,6 @@ const FIELDS: Array[String] = [
 	"klass", "id", "dbSymbol", "icon", "price", "socket", "position", "isLimited", "isMapUsable", "isHoldable",
 ]
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
-
-var _paths: _Paths
-
-
-func _init(paths: _Paths, logger: _Log) -> void:
-	_paths = paths
-	log = logger
-
-
 ## Studio's statuses an item cures, as the engine's; confusion and flinch
 ## are battle's.
 const STATUSES: Dictionary[String, StringName] = {
@@ -87,6 +76,16 @@ const EVENT_CONDITIONS: Dictionary[int, String] = {
 	23: FACING_WATER,
 	24: FACING_WATER,
 }
+
+@warning_ignore("shadowed_global_identifier")
+var log: _Log
+
+var _paths: _Paths
+
+
+func _init(paths: _Paths, logger: _Log) -> void:
+	_paths = paths
+	log = logger
 
 
 ## The engine's kind and fields of a Studio item that works on a Pokémon or

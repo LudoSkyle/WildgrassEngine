@@ -4,6 +4,8 @@
 class_name WgLocationBanner
 extends Control
 
+enum Phase { HIDDEN, SLIDING_IN, STAYING, SLIDING_OUT }
+
 ## Seconds to slide in, and out.
 @export var slide_seconds := 0.3
 ## Seconds it stays.
@@ -14,8 +16,6 @@ extends Control
 @export var panel: NodePath = ^"Panel"
 ## The Label showing the name.
 @export var label: NodePath = ^"Panel/Name"
-
-enum Phase { HIDDEN, SLIDING_IN, STAYING, SLIDING_OUT }
 
 ## The game's config registry, given by the zones as they make it.
 var config: Object

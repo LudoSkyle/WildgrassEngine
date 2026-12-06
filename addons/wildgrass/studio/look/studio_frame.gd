@@ -5,10 +5,10 @@
 ## its nodes added to the screen itself.
 extends RefCounted
 
-const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
-
 ## Emitted with the choice taken (or the cancel key's answer).
 signal chosen(picked: int)
+
+const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 
 ## The background drifts this far, right and down, in this time.
 const DRIFT := 16
