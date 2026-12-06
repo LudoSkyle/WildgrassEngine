@@ -1,0 +1,123 @@
+## A battle's statuses and stages (feature 33): a status, confusion or a
+## flinch given, unless something keeps it out; a stat's stage changed;
+## each side's effects (Mist…). Each takes the battle; `WgBattle.cure()`
+## ends a status.
+extends RefCounted
+
+const _Confusion := preload("res://addons/wildgrass/battle/effects/confusion.gd")
+const _Flinch := preload("res://addons/wildgrass/battle/effects/flinch.gd")
+
+## What keeps each status out but another one: its refusal's key, then the
+## types it never reaches.
+const _REFUSALS: Dictionary[StringName, Array] = {
+	&"sleep": ["wg.battle.stays_awake", []],
+	&"freeze": ["wg.battle.cannot.freeze", [&"ice"]],
+	&"poison": ["wg.battle.cannot.poison", [&"poison", &"steel"]],
+	&"toxic": ["wg.battle.cannot.poison", [&"poison", &"steel"]],
+	&"paralysis": ["wg.battle.cannot.paralysis", [&"electric"]],
+	&"burn": ["wg.battle.cannot.burn", [&"fire"]],
+}
+
+
+## Gives `status` to `target` (a status, `confusion` or `flinch`), unless
+## something keeps it out; their words shown for a status move. True if
+## given.
+static func give_status(battle: WgBattle, target: WgBattler, status: StringName, launcher: WgBattler = null, move: WgMove = null) -> bool:
+	if not target.is_alive():
+		return false
+	var told := move == null or move.category == WgMove.Category.STATUS
+	for effect in battle.each_effects([target]):
+		if effect.on_status_prevention(battle, target, status, launcher, move) == WgBattleEffect.PREVENT:
+			return false
+	if status in [&"confusion", &"flinch"]:
+		return _give_effect(battle, target, status)
+	if not WgBattle.STATUS_EFFECTS.has(status):
+		battle.log.warn(&"battle", "unknown status '%s', not given" % status)
+		return false
+	var refused := _refusal(target, status, move)
+	if not refused.is_empty():
+		if told or status == &"sleep":
+			battle.say(refused, {"pokemon": target.name()}, target)
+		return false
+	target.status = status
+	target.status_count = battle.random.randi_range(battle.config.sleep_min, battle.config.sleep_max) if status == &"sleep" else 0
+	target.status_effect = WgBattle.STATUS_EFFECTS[status].new(battle, target)
+	var event := WgBattleEvent.of(&"status", target)
+	event.what = status
+	battle.events.append(event)
+	battle.say("wg.battle.status." + status, {"pokemon": target.name()}, target)
+	return true
+
+
+## Changes `target`'s `stat` by `stages`, bounded to ±6, with its words.
+## True if it changed.
+static func change_stage(battle: WgBattle, target: WgBattler, stat: StringName, stages: int, launcher: WgBattler = null, move: WgMove = null) -> bool:
+	if stages == 0 or not target.is_alive() or not stat in WgBattler.STAGED:
+		return false
+	if stages < 0:
+		for effect in battle.each_effects([target]):
+			if effect.on_stat_decrease_prevention(battle, target, stat, stages, launcher, move) == WgBattleEffect.PREVENT:
+				return false
+	var now: int = target.stages[stat]
+	var values := {"pokemon": target.name()}
+	if stages > 0 and now >= WgBattler.MOST_STAGE:
+		battle.say(WgBattle.STAT_KEY + "%s.max" % stat, values, target)
+		return false
+	if stages < 0 and now <= -WgBattler.MOST_STAGE:
+		battle.say(WgBattle.STAT_KEY + "%s.min" % stat, values, target)
+		return false
+	var after := clampi(now + stages, -WgBattler.MOST_STAGE, WgBattler.MOST_STAGE)
+	target.stages[stat] = after
+	var event := WgBattleEvent.of(&"stat", target)
+	event.what = stat
+	event.from = now
+	event.to = after
+	battle.events.append(event)
+	var size := mini(absi(after - now), 3) - 1
+	battle.say(WgBattle.STAT_KEY + "%s.%s" % [stat, WgBattle.STAT_CHANGES[size + (0 if stages > 0 else 3)]], values, target)
+	return true
+
+
+## The effect of that name on `side`, else null.
+static func side_effect(battle: WgBattle, side: int, effect_name: StringName) -> WgBattleEffect:
+	for found: WgBattleEffect in battle.side_effects[side]:
+		if found.name == effect_name and not found.is_dead():
+			return found
+	return null
+
+
+static func add_side_effect(battle: WgBattle, side: int, added: WgBattleEffect) -> void:
+	battle.side_effects[side].append(added)
+
+
+## Confusion, with its words; or a flinch, only before the target acts.
+static func _give_effect(battle: WgBattle, target: WgBattler, status: StringName) -> bool:
+	if status == &"confusion":
+		target.add_effect(_Confusion.new(battle, target))
+		battle.say("wg.battle.confused", {"pokemon": target.name()}, target)
+		return true
+	if target.acted or target.attack_order < 0:
+		return false
+	target.add_effect(_Flinch.new(battle, target))
+	return true
+
+
+## Why `target` cannot have `status`: a message key, or "" if it can.
+static func _refusal(target: WgBattler, status: StringName, move: WgMove) -> String:
+	if move != null and move.has_flag(&"powder") and target.has_type(&"grass"):
+		return "wg.battle.unaffected"
+	if not _REFUSALS.has(status):
+		return ""
+	var refusal: Array = _REFUSALS[status]
+	var key: String = refusal[0]
+	var kept_out := not target.status.is_empty() or _has_any_type(target, refusal[1])
+	if status == &"paralysis" and move != null and move.id == &"thunder_wave" and target.has_type(&"ground"):
+		kept_out = true
+	return key if kept_out else ""
+
+
+static func _has_any_type(target: WgBattler, types: Array) -> bool:
+	for type: StringName in types:
+		if target.has_type(type):
+			return true
+	return false

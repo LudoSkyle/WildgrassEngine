@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # one and a trainer's.
 
 const World := preload("res://tests/support/battle_world.gd")
+const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 
 var _world: World
 
@@ -61,7 +62,7 @@ func test_the_party_keeps_its_hp_status_and_pp_and_a_fainted_one_none() -> void:
 	var second := _world.make(&"aquamon", [&"tackle"], 100)
 	var battle := _battle([own, second], [_world.make(&"flamon", [&"tackle"], 99)])
 	battle.start()
-	battle.give_status(battle.sides[0][0], &"poison")
+	BattleStatuses.give_status(battle, battle.sides[0][0], &"poison")
 	_turn(battle)
 	assert_int(battle.sides[0][0].hp).is_equal(0)
 	assert_dict(battle.needs()).is_equal({"kind": &"replace"})
@@ -72,7 +73,7 @@ func test_the_party_keeps_its_hp_status_and_pp_and_a_fainted_one_none() -> void:
 	assert_array(battle.replace(0)).is_empty()
 	assert_array(World.said(battle.replace(1))).is_equal(["send_out aquamon", "wg.battle.go"])
 	assert_array(battle.replace(0)).is_empty()
-	battle.give_status(battle.sides[0][1], &"burn")
+	BattleStatuses.give_status(battle, battle.sides[0][1], &"burn")
 	battle.sides[0][1].hp -= 7
 	battle.choose(WgBattleChoice.run())
 	assert_str(battle.result).is_equal("fled")

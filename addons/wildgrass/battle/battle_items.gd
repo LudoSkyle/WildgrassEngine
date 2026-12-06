@@ -8,6 +8,9 @@ extends RefCounted
 
 const _FocusEnergy := preload("res://addons/wildgrass/battle/effects/focus_energy.gd")
 const _Mist := preload("res://addons/wildgrass/battle/effects/mist.gd")
+const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
+const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
+const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 
 ## The refusal of an item that cannot be used on that Pokémon.
 const NO_EFFECT := "wg.bag.no_effect"
@@ -56,14 +59,14 @@ static func _heal(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int
 	var amount := int(item.data.get("hp", 0)) + (maxi(int(battler.max_hp * rate), 1) if rate > 0.0 else 0)
 	var statuses := _statuses(item)
 	if amount > 0:
-		battle.restore_hp(battler, amount)
+		_BattleBag.restore_hp(battle, battler, amount)
 	if not battler.status.is_empty() and battler.status in statuses:
 		battle.cure(battler, true)
 	var confused := battler.effect(&"confusion")
 	if &"confusion" in statuses and confused != null:
 		confused.kill()
 		battle.say("wg.battle.snapped_out", {"pokemon": battler.name()}, battler)
-	WgBattle.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
 	return true
 
 
@@ -77,15 +80,15 @@ static func _pp(battle: WgBattle, battler: WgBattler, item: WgItem, move: int) -
 		return false
 	var slot := battler.moves[move]
 	slot.pp = mini(slot.pp + int(item.data.get("pp", 0)), slot.max_pp)
-	WgBattle.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
-	battle.say("wg.use.pp", {"pokemon": battler.name(), "move": battle.move_name(slot.move)})
+	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+	battle.say("wg.use.pp", {"pokemon": battler.name(), "move": _BattleBag.move_name(battle, slot.move)})
 	return true
 
 
 static func _all_pp(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
 	for slot in battler.moves:
 		slot.pp = mini(slot.pp + int(item.data.get("pp", 0)), slot.max_pp)
-	WgBattle.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
 	battle.say("wg.use.pp", {"pokemon": battler.name()})
 	return true
 
@@ -99,9 +102,9 @@ static func _boost_refusal(_battle: WgBattle, battler: WgBattler, item: WgItem) 
 
 
 static func _boost(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
-	var changed := battle.change_stage(battler, StringName(str(item.data.get("stat", ""))), int(item.data.get("count", 1)))
+	var changed := _BattleStatuses.change_stage(battle, battler, StringName(str(item.data.get("stat", ""))), int(item.data.get("count", 1)))
 	if changed:
-		WgBattle.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+		_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
 	return changed
 
 
@@ -113,17 +116,17 @@ static func _focus_refusal(_battle: WgBattle, battler: WgBattler, _item: WgItem)
 static func _focus(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
 	battler.add_effect(_FocusEnergy.new(battle, battler))
 	battle.say("wg.battle.pumped", {"pokemon": battler.name(), "item": item.name}, battler)
-	WgBattle.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
 	return true
 
 
 ## Able to fight, on the field, its side without Mist.
 static func _mist_refusal(battle: WgBattle, battler: WgBattler, _item: WgItem) -> String:
-	return NO_EFFECT if not battler.is_alive() or not battler.on_field() or battle.side_effect(battler.side, &"mist") != null else ""
+	return NO_EFFECT if not battler.is_alive() or not battler.on_field() or _BattleStatuses.side_effect(battle, battler.side, &"mist") != null else ""
 
 
 static func _mist(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
-	battle.add_side_effect(battler.side, _Mist.new(battle, battler.side))
+	_BattleStatuses.add_side_effect(battle, battler.side, _Mist.new(battle, battler.side))
 	battle.say("wg.battle.mist" + ("" if battler.side == 0 else ".foe"))
-	WgBattle.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
 	return true

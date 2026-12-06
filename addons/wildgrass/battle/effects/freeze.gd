@@ -2,6 +2,8 @@
 ## thawing move thaws its user and is used.
 extends "res://addons/wildgrass/battle/effects/status_base.gd"
 
+const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
+
 var _chance := 20
 
 
@@ -16,7 +18,7 @@ func _init(battle: WgBattle, battler: WgBattler) -> void:
 func on_move_prevention_user(battle: WgBattle, user: WgBattler, _targets: Array[WgBattler], move: WgMove) -> StringName:
 	if user != holder:
 		return &""
-	if not battle.chance(_chance):
+	if not _BattleFormulas.chance(battle, _chance):
 		if not move.has_flag(&"thaws"):
 			battle.say("wg.battle.frozen", {"pokemon": user.name()}, user)
 			return PREVENT

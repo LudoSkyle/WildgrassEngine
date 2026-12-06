@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # events, and the words said.
 
 const World := preload("res://tests/support/battle_world.gd")
+const BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
 
 var _world: World
 
@@ -36,7 +37,7 @@ func _battle(own: Array, kind := &"wild", foe_moves: Array = [&"splash"]) -> WgB
 
 ## Each share of the foe's experience: `[species, amount, boosted]`.
 func _shares(battle: WgBattle) -> Array:
-	return battle.experience_shares(battle.sides[1][0]).map(func(share: Array) -> Array: return [share[0].pokemon.species, share[1], share[2]])
+	return BattleExperience.experience_shares(battle, battle.sides[1][0]).map(func(share: Array) -> Array: return [share[0].pokemon.species, share[1], share[2]])
 
 
 ## The foe at 1 HP, knocked out by the first's Tackle: the turn's events.

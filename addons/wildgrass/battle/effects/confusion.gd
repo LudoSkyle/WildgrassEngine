@@ -6,6 +6,8 @@
 ## frozen.
 extends WgBattleEffect
 
+const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
+
 var _chance := 50
 var _power := 40
 
@@ -33,7 +35,7 @@ func on_move_prevention_user(battle: WgBattle, user: WgBattler, _targets: Array[
 		kill()
 		return &""
 	battle.say("wg.battle.is_confused", {"pokemon": user.name()}, user)
-	if not battle.chance(_chance):
+	if not _BattleFormulas.chance(battle, _chance):
 		return &""
 	battle.say("wg.battle.hurt_itself")
 	battle.hurt(user, blow(battle, user))
@@ -47,8 +49,8 @@ func blow(battle: WgBattle, user: WgBattler) -> int:
 	@warning_ignore("integer_division")
 	var dealt := (user.level * 2 / 5 + 2) * _power
 	@warning_ignore("integer_division")
-	dealt = dealt * battle.stat_of(user, &"attack") / 50
-	dealt = floori(float(dealt) / maxi(battle.stat_of(user, &"defense"), 1)) + 2
+	dealt = dealt * _BattleFormulas.stat_of(battle, user, &"attack") / 50
+	dealt = floori(float(dealt) / maxi(_BattleFormulas.stat_of(battle, user, &"defense"), 1)) + 2
 	dealt *= battle.damage_random.randi_range(battle.config.random_min, battle.config.random_max)
 	@warning_ignore("integer_division")
 	return maxi(dealt / 100, 1)

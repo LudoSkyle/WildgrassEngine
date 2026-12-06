@@ -8,13 +8,16 @@
 class_name WgMoveProcedure
 extends RefCounted
 
+const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
+const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
+
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> void:
 	var reached: Array[WgBattler] = []
 	for target in targets:
-		if target != user and move.category != WgMove.Category.STATUS and battle.type_factor(move.type, target) == 0.0:
+		if target != user and move.category != WgMove.Category.STATUS and _BattleFormulas.type_factor(battle, move.type, target) == 0.0:
 			battle.say("wg.battle.no_effect", {"pokemon": target.name()}, target)
-		elif not battle.hits(user, target, move):
+		elif not _BattleFormulas.hits(battle, user, target, move):
 			battle.say("wg.battle.avoided", {"pokemon": target.name()}, target)
 		else:
 			reached.append(target)
@@ -49,7 +52,7 @@ func deal_status(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array
 			break
 		roll -= int(given.get("chance", 0))
 	for target in status_targets(user, targets):
-		battle.give_status(target, StringName(str(picked.get("status", ""))), user, move)
+		_BattleStatuses.give_status(battle, target, StringName(str(picked.get("status", ""))), user, move)
 	return true
 
 
@@ -57,7 +60,7 @@ func deal_status(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array
 func deal_stats(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	for change: Dictionary in move.stat_changes:
 		for target in stat_targets(user, targets):
-			battle.change_stage(target, StringName(str(change.get("stat", ""))), int(change.get("stages", 0)), user, move)
+			_BattleStatuses.change_stage(battle, target, StringName(str(change.get("stat", ""))), int(change.get("stages", 0)), user, move)
 	return true
 
 
