@@ -8,6 +8,7 @@
 extends RefCounted
 
 const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
+const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 
 ## Studio's places, as the engine names them.
 const PLACES: Dictionary[StringName, StringName] = {&"center_pos": &"center", &"grass_pos": &"grass", &"character_pos": &"character"}
@@ -62,6 +63,7 @@ func named() -> Dictionary:
 func write_media() -> Array[String]:
 	var written: Array[String] = []
 	var copies := {}
+	var sounds := {}
 	for name: StringName in named():
 		for action in _actions(named()[name]):
 			if action.get(&"file") != null:
@@ -71,8 +73,11 @@ func write_media() -> Array[String]:
 			for key: StringName in [&"se_play", &"se_player_play"]:
 				if action.get(key) != null:
 					var source := _sound_file(action[key])
-					if not source.is_empty():
-						copies[source] = sounds_folder.path_join(source.get_file())
+					if not source.is_empty() and _StudioSounds.is_played(source):
+						sounds[source] = sounds_folder.path_join(source.get_file())
+	for source: String in sounds:
+		if _StudioSounds.write(source, sounds[source]) == OK:
+			written.append(sounds[source])
 	for source: String in copies:
 		var target: String = copies[source]
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(target.get_base_dir()))

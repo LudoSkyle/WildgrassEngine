@@ -3,6 +3,8 @@
 class_name WgSpeciesForm
 extends Resource
 
+const _WavDecoder := preload("res://addons/wildgrass/audio/wav_decoder.gd")
+
 ## The picture kinds; each has `_shiny`, `_female` and `_shiny_female`
 ## variants. An egg's icon and front picture (feature 30), one each.
 const KINDS: Array[StringName] = [&"icon", &"front", &"back", &"footprint", &"character", &"egg_icon", &"egg_front"]
@@ -145,6 +147,6 @@ static func _load(path: String) -> Resource:
 		"mp3":
 			return AudioStreamMP3.load_from_file(path)
 		"wav":
-			return AudioStreamWAV.load_from_file(path)
+			return _WavDecoder.load_stream(path)
 	var image := Image.load_from_file(path)
 	return ImageTexture.create_from_image(image) if image != null else null

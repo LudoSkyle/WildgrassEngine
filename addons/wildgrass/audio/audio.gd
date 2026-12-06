@@ -9,6 +9,7 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 const _Channel := preload("res://addons/wildgrass/audio/channel.gd")
+const _WavDecoder := preload("res://addons/wildgrass/audio/wav_decoder.gd")
 
 ## The formats looked for, in order.
 const FORMATS: Array[String] = ["ogg", "wav", "mp3"]
@@ -426,7 +427,7 @@ static func load_stream(path: String) -> AudioStream:
 		"mp3":
 			return AudioStreamMP3.load_from_file(path)
 		"wav":
-			return AudioStreamWAV.load_from_file(path)
+			return _WavDecoder.load_stream(path)
 	return null
 
 

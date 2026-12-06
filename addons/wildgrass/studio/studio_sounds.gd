@@ -4,8 +4,12 @@
 ## them into the game.
 extends RefCounted
 
+const _WavDecoder := preload("res://addons/wildgrass/audio/wav_decoder.gd")
+
 ## The extensions Studio tries, in order, for a sound named without one.
 const STUDIO_FORMATS: Array[String] = ["ogg", "mp3", "wav", "mid", "aac", "wma", "it", "xm", "mod", "s3m", "midi", "flac"]
+## The formats Godot plays.
+const PLAYED_FORMATS: Array[String] = ["ogg", "mp3", "wav"]
 ## Studio's names of the engine's sound roles.
 const ROLES: Dictionary[String, String] = {
 	"decision": "confirm", "receiveItem": "item", "receiveKeyItem": "key_item",
@@ -40,6 +44,45 @@ static func sound_file(data: String, folder: String, name: String) -> String:
 ## Studio finds it; "" if none.
 static func design_file(data: String, design_name: String) -> String:
 	return sound_file(data, design_name.get_base_dir().trim_prefix("audio/"), design_name.get_file())
+
+
+## Whether the game plays Studio's sound `source` once written into it: an
+## Ogg, an MP3 or a WAV, unless that WAV's codec is one Godot does not read
+## and the import does not decode.
+static func is_played(source: String) -> bool:
+	var format := source.get_extension().to_lower()
+	if format != "wav":
+		return format in PLAYED_FORMATS
+	var codec := _WavDecoder.codec_of(source)
+	return codec == -1 or codec in _WavDecoder.PLAYED
+
+
+## Whether Studio's sound `source` is a WAV Godot cannot read, which the
+## import decodes (Microsoft ADPCM).
+static func is_decoded(source: String) -> bool:
+	return source.get_extension().to_lower() == "wav" and _WavDecoder.codec_of(source) == _WavDecoder.MS_ADPCM
+
+
+## Writes Studio's sound `source` into the game at `target` as Godot plays
+## it: copied, or decoded to 16-bit PCM (`is_decoded`). Unless it is there
+## already: newer than `source`, and not a copy an older import left
+## undecoded. OK if written, ERR_ALREADY_EXISTS if there already.
+static func write(source: String, target: String) -> Error:
+	var path := ProjectSettings.globalize_path(target)
+	var decoded := is_decoded(source)
+	if FileAccess.file_exists(path) and FileAccess.get_modified_time(path) >= FileAccess.get_modified_time(source) \
+			and not (decoded and _WavDecoder.codec_of(path) == _WavDecoder.MS_ADPCM):
+		return ERR_ALREADY_EXISTS
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	if not decoded:
+		return DirAccess.copy_absolute(source, path)
+	var pcm := _WavDecoder.to_pcm(FileAccess.get_file_as_bytes(source))
+	if pcm.is_empty():
+		return ERR_FILE_CORRUPT
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	return OK if file.store_buffer(pcm) else ERR_FILE_CANT_WRITE
 
 
 ## Studio's sound design (`sound_design_config`) as the `audio` config's

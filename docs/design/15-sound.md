@@ -31,6 +31,14 @@ Wildgrass.audio.play(&"confirm")                 # a named sound of the config
   paths `audio` (`res://audio/`), in the formats Godot plays (OGG, WAV,
   MP3); or a path, `audio/se/select.wav`. A missing one is reported once,
   and silence.
+- **WAV in Microsoft ADPCM**: Godot reads PCM and float WAVs only. A file
+  in MS ADPCM (mono or stereo) is decoded to 16-bit PCM when loaded
+  (`audio/wav_decoder.gd`), once, then kept like any stream: the frames
+  its `fact` chunk counts, the last block's too when cut short. The
+  reference plays them through its sound library; so does the engine, from
+  a project's own files (a Studio project played where it is). A file of
+  1.5 s, stereo, takes about 20 ms to decode, the first time only; an
+  imported game has PCM files and pays nothing.
 - **Music**: asking for the music already playing changes nothing; coming
   back to the one fading out brings it back up where it was; a third one
   during a crossfade cuts the one leaving. `stop_music()` fades it out.
@@ -111,6 +119,8 @@ config's default order becomes `message_speed`, `message_frame`,
 | `scene_title_config`: `bgmName` | the `title` config's `music` |
 | the `volume` option | `volume` (Master) |
 | `.mid` files | not played by Godot: reported once, silence |
+| `.wav` files in Microsoft ADPCM (6 in Studio's sample project: `computer_on`, `menu_get`…) | decoded to 16-bit PCM: when played from the project's file, and when the import copies it into the game |
+| `.wav` files in another codec Godot does not read (IMA ADPCM, µ-law…) | left out and said, like a `.mid` |
 
 A map's music and ambience (`bgm`, `bgs` of its record): with the map
 importer (feature 10 ter), each file copied into the game.
@@ -120,6 +130,23 @@ The sound design, into a Godot project: the data importer
 the game has an `audio` config, each file copied into the game's folder of
 its kind (`effects/`, `jingles/`, `music/`, `ambience/`) and named there.
 A sound with no file, or one Godot does not play, is left out and said.
+
+Every sound the import copies (the sound design, cries, maps' music and
+ambience, the events' and routes' sounds, the particles') goes through
+`_StudioSounds.write()`: copied, or written decoded when it is a WAV in MS
+ADPCM; written again when an older import left it undecoded, so that a
+game imported before gets PCM files by importing again. A game with its
+own `audio` config keeps it and its files; the import only writes again,
+decoded, the sound design's files it has in MS ADPCM. Godot 4.7 reads WAVs
+of codec 1 (PCM, 8 to 32 bits) and 3 (float) only, not the extensible
+header (0xFFFE), µ-law, A-law or IMA ADPCM.
+
+Decoding follows the format's own definition: each sample is predicted
+from the last two by the block's coefficients, `(s1 × c1 + s2 × c2) >> 8`
+(a shift, not a division: the results match another decoder's, sample for
+sample, on Studio's six files), then clamped to 16 bits; the step adapts
+after each nibble and never goes under 16. A file whose step would
+overflow 16 bits, which no encoder writes, keeps a step of 32 bits.
 
 ## Pokémon Mirage, step by step
 
@@ -164,3 +191,12 @@ the first map's; crossing into a linked map. The screens' keys, the menu,
 a door, a save, an item given and the message waiting for its jingle, the
 tags, bumping again while it goes on and not after, a jump. Studio's sound
 design and title music.
+WAVs in MS ADPCM, mono and stereo (`tests/support/adpcm_wavs.gd`, their
+PCM given by another decoder): decoded sample for sample, up to their
+`fact` length, a last block cut short, an odd chunk padded, without
+`fact`, a `fact` longer than the blocks; a WAV Godot reads, or a broken one,
+not decoded; the codec read past other chunks; loaded as a stream, a cry
+too. In the import: which sounds Godot plays, written decoded once, an
+undecoded copy written again, a broken one not written, through the sound
+design, the cries, the maps', the events', the routes' and the particles'
+sounds; a game keeping its config; another codec left out and said.
