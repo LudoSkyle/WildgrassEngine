@@ -116,9 +116,22 @@ func _problems() -> Array[String]:
 	return result
 
 
+## Waits, frame by frame, for the neighbours to load; gives up after a few
+## seconds, so that a loading that never ends fails a test, not the run.
 func _wait_for_neighbours() -> void:
-	if _maps != null and _maps.is_loading_neighbours:
-		await _maps.neighbours_loaded
+	var deadline := Time.get_ticks_msec() + 5000
+	while _maps != null and _maps.is_loading_neighbours and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+
+
+## Blocks until Godot is done reading `path` in the background, without
+## letting a frame pass: the loading coroutine finds the load over when it
+## next looks. Returns the load's status.
+func _block_until_read(path: String) -> ResourceLoader.ThreadLoadStatus:
+	var deadline := Time.get_ticks_msec() + 5000
+	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS and Time.get_ticks_msec() < deadline:
+		OS.delay_msec(1)
+	return ResourceLoader.load_threaded_get_status(path)
 
 
 func test_neighbours_are_placed_against_each_side_with_their_offset() -> void:
@@ -312,26 +325,44 @@ func test_a_warp_during_background_loading_drops_it() -> void:
 	_cross_to(Vector2(16, 128))
 	await _maps.go_to(&"field", &"")
 	var beach := _sandbox.root + "maps/beach.tscn"
-	while ResourceLoader.load_threaded_get_status(beach) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		await get_tree().process_frame
-	await get_tree().process_frame
+	_block_until_read(beach)
 	await get_tree().process_frame
 	assert_bool(_maps.is_loading_neighbours).is_false()
 	assert_array(announced).is_empty()
 	assert_object(_neighbour(&"beach")).is_null()
 	assert_array(_maps.neighbours).has_size(1)
+	assert_int(ResourceLoader.load_threaded_get_status(beach)).is_equal(ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
 
 
-func test_a_host_freed_during_background_loading_ends_it_quietly() -> void:
+## The last neighbour is read before the loading finds its host freed.
+func test_a_host_freed_once_its_neighbours_are_read_ends_the_loading_quietly() -> void:
 	_route()
 	await _maps.go_to(&"route", &"Spawn")
 	var announced: Array[bool] = []
 	_maps.neighbours_loaded.connect(func() -> void: announced.append(true))
 	_cross_to(Vector2(16, 128))
+	var beach := _sandbox.root + "maps/beach.tscn"
+	assert_int(_block_until_read(beach)).is_equal(ResourceLoader.THREAD_LOAD_LOADED)
 	_host.free()
-	while _maps.is_loading_neighbours:
-		await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(_maps.is_loading_neighbours).is_false()
 	assert_array(announced).is_empty()
+	assert_int(ResourceLoader.load_threaded_get_status(beach)).is_equal(ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+
+
+## The host leaves the tree before the loading looks at its first load.
+func test_a_host_that_leaves_before_its_neighbours_are_read_ends_the_loading_at_once() -> void:
+	_route()
+	await _maps.go_to(&"route", &"Spawn")
+	var announced: Array[bool] = []
+	_maps.neighbours_loaded.connect(func() -> void: announced.append(true))
+	_maps.map_changed.connect(func(_map: WgMap) -> void: remove_child(_host), CONNECT_ONE_SHOT)
+	assert_bool(_cross_to(Vector2(16, 128))).is_true()
+	assert_bool(_maps.is_loading_neighbours).is_false()
+	assert_array(announced).is_empty()
+	assert_object(_neighbour(&"beach")).is_null()
+	assert_int(ResourceLoader.load_threaded_get_status(_sandbox.root + "maps/beach.tscn")).is_equal(ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+	_host.free()
 
 
 ## A threaded load nobody collects leaks until the game quits.
