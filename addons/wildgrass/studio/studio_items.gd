@@ -148,8 +148,9 @@ func read(id: StringName) -> WgItem:
 	var path := _paths.resolve(&"data", FOLDER + "%s.json" % id)
 	if not FileAccess.file_exists(path):
 		return null
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not data is Dictionary or str(data.get("dbSymbol", "")) != str(id):
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var data: Dictionary = parsed if parsed is Dictionary else {}
+	if not parsed is Dictionary or str(data.get("dbSymbol", "")) != str(id):
 		log.error(&"studio", "%s: not a Studio item" % path)
 		return null
 	var item := WgItem.new()
@@ -186,8 +187,8 @@ func read(id: StringName) -> WgItem:
 		item.data.merge(works["fields"], true)
 	# A berry as the engine's berry trees read it (feature 28): its growth
 	# and drain rate in hours, its yields.
-	var berry: Variant = data.get("berryData")
-	if bool(data.get("isBerry", false)) and berry is Dictionary:
+	if bool(data.get("isBerry", false)) and data.get("berryData") is Dictionary:
+		var berry: Dictionary = data["berryData"]
 		item.data["berry"] = {"growth_hours": float(berry.get("growth", 0)), "drain_hours": float(berry.get("drainRate", 0)),
 			"min_yield": int(berry.get("minYield", 1)), "max_yield": int(berry.get("maxYield", 1)),
 			"tag": "{text:%d:%d}" % [BERRY_TEXTS, berry_line(number)]}
@@ -209,8 +210,8 @@ static func berry_line(number: int) -> int:
 ## Studio's number of move `id`; 0 if the project has none.
 func _move_number(id: String) -> int:
 	var path := _paths.resolve(&"data", "Studio/moves/%s.json" % id)
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if not id.is_empty() and FileAccess.file_exists(path) else null
-	return int(data.get("id", 0)) if data is Dictionary else 0
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if not id.is_empty() and FileAccess.file_exists(path) else null
+	return int((parsed as Dictionary).get("id", 0)) if parsed is Dictionary else 0
 
 
 static func _pocket(socket: int) -> StringName:

@@ -95,7 +95,7 @@ static func labels() -> Dictionary[String, String]:
 		for index in WgBattle.STAT_ORDER.size():
 			about["wg.battle.stat.%s.%s" % [WgBattle.STAT_ORDER[index], change]] = "100019:%d" % (STAT_LINES[change] + 3 * index)
 	for key: String in about:
-		var place: PackedStringArray = about[key].split(":")
+		var place := str(about[key]).split(":")
 		for variant in 3:
 			all[key + ["", ".wild", ".foe"][variant]] = "%s:%d" % [place[0], int(place[1]) + variant]
 	return all

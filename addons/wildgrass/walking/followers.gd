@@ -209,8 +209,9 @@ func restore(saved: Dictionary) -> void:
 				made.free()
 			log.error(&"followers", "the saved follower '%s' is not a WgFollower scene" % path)
 	follow_party = bool(saved.get("party", false))
-	var following: Variant = saved.get("pokemon")
-	if following is Dictionary and not follow_party:
+	var found: Variant = saved.get("pokemon")
+	if found is Dictionary and not follow_party:
+		var following: Dictionary = found
 		follow_pokemon(StringName(str(following.get("species", ""))), int(following.get("form", 0)), bool(following.get("shiny", false)), bool(following.get("female", false)))
 
 

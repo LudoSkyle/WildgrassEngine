@@ -140,7 +140,7 @@ func _on_map(listed: Variant) -> bool:
 func _checks_of(config: WgPartyConfig) -> Object:
 	if config.evolution_checks != _checks_path:
 		_checks_path = config.evolution_checks
-		var script: Script = load(_checks_path) if not _checks_path.is_empty() and ResourceLoader.exists(_checks_path) else null
+		var script := load(_checks_path) as GDScript if not _checks_path.is_empty() and ResourceLoader.exists(_checks_path) else null
 		_checks = script.new() if script != null else null
 		if script == null and not _checks_path.is_empty():
 			_warn_once("evolution_checks: no script at %s" % _checks_path)

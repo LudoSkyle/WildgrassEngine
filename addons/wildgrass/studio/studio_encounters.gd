@@ -28,8 +28,9 @@ func read(id: StringName) -> WgEncounterTable:
 	if not FileAccess.file_exists(path):
 		return null
 	var parser := JSON.new()
-	var data: Variant = parser.data if parser.parse(FileAccess.get_file_as_string(path)) == OK else null
-	if not data is Dictionary or str(data.get("dbSymbol", "")) != str(id):
+	var parsed: Variant = parser.data if parser.parse(FileAccess.get_file_as_string(path)) == OK else null
+	var data: Dictionary = parsed if parsed is Dictionary else {}
+	if not parsed is Dictionary or str(data.get("dbSymbol", "")) != str(id):
 		_warn_once(&"error", "%s: not a Studio group" % path.get_file())
 		return null
 	var table := WgEncounterTable.new()
@@ -62,9 +63,10 @@ func ids() -> Array[StringName]:
 ## table; another kind is logged once and ignored.
 func _condition(id: StringName, conditions: Variant) -> String:
 	var flags: PackedStringArray = []
-	for condition: Variant in conditions if conditions is Array else []:
-		if not condition is Dictionary:
+	for written: Variant in conditions if conditions is Array else []:
+		if not written is Dictionary:
 			continue
+		var condition: Dictionary = written
 		match str(condition.get("type", "")):
 			"enabledSwitch":
 				flags.append("switch_%d" % int(condition.get("value", 0)))
@@ -78,20 +80,23 @@ func _condition(id: StringName, conditions: Variant) -> String:
 
 
 func _pokemon(encounter: Dictionary) -> Dictionary:
-	var setup: Variant = encounter.get("levelSetup", {})
+	var found_setup: Variant = encounter.get("levelSetup", {})
 	var low := 1
 	var high := 1
-	if setup is Dictionary:
+	if found_setup is Dictionary:
+		var setup: Dictionary = found_setup
 		var level: Variant = setup.get("level", 1)
 		if level is Dictionary:
-			low = int(level.get("minimumLevel", 1))
-			high = int(level.get("maximumLevel", low))
+			var levels: Dictionary = level
+			low = int(levels.get("minimumLevel", 1))
+			high = int(levels.get("maximumLevel", low))
 		else:
 			low = int(level)
 			high = low
-	var shiny: Variant = encounter.get("shinySetup", {})
+	var found_shiny: Variant = encounter.get("shinySetup", {})
+	var shiny: Dictionary = found_shiny if found_shiny is Dictionary else {}
 	var shiny_rate := 0
-	if shiny is Dictionary and str(shiny.get("kind", "")) == "rate":
+	if str(shiny.get("kind", "")) == "rate":
 		var chance := float(shiny.get("rate", 0.0))
 		shiny_rate = maxi(1, roundi(1.0 / chance)) if chance > 0.0 else -1
 	return {

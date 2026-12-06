@@ -191,9 +191,9 @@ func restore(saved: Dictionary) -> void:
 	for map_id: Variant in trees if trees is Dictionary else {}:
 		var places: Variant = trees[map_id]
 		for place: Variant in places if places is Dictionary else {}:
-			var tree: Variant = places[place]
+			var tree: Dictionary = places[place] if places[place] is Dictionary else {}
 			# A soil left by a harvest has no berry.
-			if not tree is Dictionary or not tree.has("berry"):
+			if not tree.has("berry"):
 				continue
 			var watered: Array = []
 			for counted: Variant in tree.get("watered", []):

@@ -40,7 +40,7 @@ func _wav(relative: String) -> String:
 ## A wingull at the centre of `cell`, silent unless told otherwise.
 func _flyer(cell: Vector2i, settings := {}) -> WgFlyer:
 	var flyer := WgFlyer.new()
-	flyer.wildgrass = _world
+	flyer.services = _world.services
 	flyer.species = &"wingull"
 	flyer.cry_every = Vector2.ZERO
 	flyer.seed = 7

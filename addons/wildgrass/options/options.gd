@@ -75,7 +75,8 @@ func option(id: StringName) -> Dictionary:
 
 ## The values an option may take now.
 func values_of(id: StringName) -> Array:
-	var found: Variant = _options.get(id, {}).get("values", [])
+	var option: Dictionary = _options.get(id, {})
+	var found: Variant = option.get("values", [])
 	if found is Callable:
 		found = (found as Callable).call()
 	return found if found is Array else []
@@ -126,8 +127,8 @@ func text_of(id: StringName) -> String:
 	var found := option(id)
 	var values := values_of(id)
 	var at := _index(values, value(id))
-	var texts: Variant = found.get("texts", [])
-	if texts is Array and at >= 0 and at < texts.size():
+	var texts: Array = found.get("texts") if found.get("texts") is Array else []
+	if at >= 0 and at < texts.size():
 		return str(texts[at])
 	if found.has("format"):
 		return str(found["format"]) % value(id)

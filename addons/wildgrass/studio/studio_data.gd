@@ -268,8 +268,9 @@ func _write(kind: StringName, what: StringName, ids: Array[StringName], read: Ca
 		for field: StringName in TEXT_FIELDS[what]:
 			resource.set(field, _keyed(str(resource.get(field)), "%s.%s.%s" % [what, id, field]))
 		# A berry's short name (feature 28), keyed as the others.
-		var berry: Variant = (resource as WgItem).data.get("berry") if what == &"item" and resource is WgItem else null
-		if berry is Dictionary and berry.has("tag"):
+		var found: Variant = (resource as WgItem).data.get("berry") if what == &"item" and resource is WgItem else null
+		var berry: Dictionary = found if found is Dictionary else {}
+		if berry.has("tag"):
 			berry["tag"] = _keyed(str(berry["tag"]), "item.%s.berry_tag" % id)
 		var path := folder + "%s.tres" % id
 		if ResourceSaver.save(resource, path) != OK:

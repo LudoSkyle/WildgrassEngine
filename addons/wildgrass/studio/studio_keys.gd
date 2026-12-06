@@ -72,7 +72,8 @@ static func add_to_input_map() -> Dictionary:
 		for event: InputEvent in all[action]:
 			if not event in had:
 				InputMap.action_add_event(action, event)
-				added_events.get_or_add(action, []).append(event)
+				var added: Array = added_events.get_or_add(action, [])
+				added.append(event)
 	return {"made": made, "added": added_events}
 
 

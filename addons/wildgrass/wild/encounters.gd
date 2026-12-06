@@ -296,8 +296,9 @@ func frequency_factor() -> float:
 	var by_ability := 1.0
 	var given: Variant = rules.frequency_abilities.get(String(leader.ability))
 	if given is Dictionary:
-		if weather != null and weather.shown() == StringName(str(given.get("weather", ""))):
-			by_ability = float(given.get("factor", 1.0))
+		var rule: Dictionary = given
+		if weather != null and weather.shown() == StringName(str(rule.get("weather", ""))):
+			by_ability = float(rule.get("factor", 1.0))
 	elif given != null:
 		by_ability = float(given)
 	var by_item := float(rules.frequency_items.get(String(leader.held_item), 1.0))
@@ -440,8 +441,9 @@ func _tables_of(node: WgEncounters) -> Array[WgEncounterTable]:
 func meet(pokemon: Dictionary) -> bool:
 	if party != null and lead() == null:
 		return false
-	var met: Variant = _hooks.filter(&"wild_encounter", pokemon)
-	if not met is Dictionary or (met as Dictionary).is_empty():
+	var filtered: Variant = _hooks.filter(&"wild_encounter", pokemon)
+	var met: Dictionary = filtered if filtered is Dictionary else {}
+	if met.is_empty():
 		return false
 	count += 1
 	last = met

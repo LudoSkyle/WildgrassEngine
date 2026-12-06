@@ -52,8 +52,8 @@ static func named_sounds(design: Dictionary, played: Callable) -> Dictionary:
 	for part: String in KINDS:
 		var entries: Variant = design.get(part, {})
 		for key: Variant in entries if entries is Dictionary else {}:
-			var sound: Variant = entries[key]
-			if not sound is Dictionary or str(sound.get("name", "")).is_empty():
+			var sound: Dictionary = entries[key] if entries[key] is Dictionary else {}
+			if str(sound.get("name", "")).is_empty():
 				continue
 			var name: String = played.call(KINDS[part], str(sound["name"]))
 			if name.is_empty():

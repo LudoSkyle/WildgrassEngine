@@ -60,7 +60,8 @@ func show_weather(next: WgWeather) -> void:
 	weather = next
 	var count := next.particle_count if next != null and not next.particles.is_empty() else 0
 	while sprites.size() > count:
-		sprites.pop_back().queue_free()
+		var gone: Sprite2D = sprites.pop_back()
+		gone.queue_free()
 	while sprites.size() < count:
 		var sprite := Sprite2D.new()
 		sprite.centered = false
@@ -77,7 +78,8 @@ func show_weather(next: WgWeather) -> void:
 	_tiles_wide = ceili(view.size.x / picture.get_width()) + 1 if picture != null else 0
 	_tiles_tall = ceili(view.size.y / picture.get_height()) + 1 if picture != null else 0
 	while tiles.size() > _tiles_wide * _tiles_tall:
-		tiles.pop_back().queue_free()
+		var gone: Sprite2D = tiles.pop_back()
+		gone.queue_free()
 	while tiles.size() < _tiles_wide * _tiles_tall:
 		var tile := Sprite2D.new()
 		tile.centered = false

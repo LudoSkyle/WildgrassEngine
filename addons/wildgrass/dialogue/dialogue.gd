@@ -495,7 +495,8 @@ func _answers(choices: Array, options: Dictionary) -> Array[Dictionary]:
 	var answers: Array[Dictionary] = []
 	for choice: Variant in choices:
 		if choice is Dictionary:
-			answers.append({"text": str(choice.get("text", "")), "disabled": bool(choice.get("disabled", false))})
+			var given: Dictionary = choice
+			answers.append({"text": str(given.get("text", "")), "disabled": bool(given.get("disabled", false))})
 		else:
 			answers.append({"text": str(choice), "disabled": false})
 	var last := answers.size() - 1

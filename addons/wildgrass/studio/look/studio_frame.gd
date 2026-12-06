@@ -203,8 +203,9 @@ func _open(choices: Array, values: Dictionary, place: Callable) -> void:
 	var widest := 0.0
 	for at in choices.size():
 		var given: Variant = choices[at]
-		var shown := str(texts.label(str(given.get("text", "")) if given is Dictionary else str(given), values))
-		var written := label(_choices, Vector2(24, 3 + CHOICE_LINE * at), 0, HORIZONTAL_ALIGNMENT_LEFT, 7 if given is Dictionary and given.get("disabled", false) else 0, "0", false, CHOICE_LINE)
+		var choice: Dictionary = given if given is Dictionary else {"text": str(given)}
+		var shown := str(texts.label(str(choice.get("text", "")), values))
+		var written := label(_choices, Vector2(24, 3 + CHOICE_LINE * at), 0, HORIZONTAL_ALIGNMENT_LEFT, 7 if choice.get("disabled", false) else 0, "0", false, CHOICE_LINE)
 		written.name = "Choice%d" % at
 		written.text = shown
 		_Look.follow_shadow(written)

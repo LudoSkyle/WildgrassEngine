@@ -701,6 +701,8 @@ func _show_waiting(shown: bool) -> void:
 func _effect_tags() -> Array:
 	var names := []
 	for effect: Variant in _text.custom_effects:
-		if effect is RichTextEffect and effect.get(&"bbcode") != null:
-			names.append(str(effect.get(&"bbcode")))
+		# A game's effect names its tag in its own `bbcode` field.
+		var made: Object = effect if effect is RichTextEffect else null
+		if made != null and made.get(&"bbcode") != null:
+			names.append(str(made.get(&"bbcode")))
 	return names

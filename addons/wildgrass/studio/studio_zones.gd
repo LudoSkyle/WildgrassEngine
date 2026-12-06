@@ -28,8 +28,9 @@ func read(id: StringName) -> WgZone:
 	if not FileAccess.file_exists(path):
 		return null
 	var parser := JSON.new()
-	var data: Variant = parser.data if parser.parse(FileAccess.get_file_as_string(path)) == OK else null
-	if not data is Dictionary or str(data.get("dbSymbol", "")) != str(id) or not data.get("id") is float:
+	var parsed: Variant = parser.data if parser.parse(FileAccess.get_file_as_string(path)) == OK else null
+	var data: Dictionary = parsed if parsed is Dictionary else {}
+	if not parsed is Dictionary or str(data.get("dbSymbol", "")) != str(id) or not data.get("id") is float:
 		if not _warned.has(path):
 			_warned[path] = true
 			log.error(&"studio", "%s: not a Studio zone" % path.get_file())

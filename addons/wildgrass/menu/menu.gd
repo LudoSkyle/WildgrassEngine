@@ -158,7 +158,9 @@ func open_save() -> bool:
 	var opened := _screens.open(&"save")
 	if opened == null:
 		return false
-	opened.done.connect(func(written: bool) -> void: saved[0] = written)
+	# A game's own screen may say it saved by the same signal.
+	if opened.has_signal(&"done"):
+		opened.connect(&"done", func(written: bool) -> void: saved[0] = written)
 	await _while_open(opened)
 	return saved[0]
 

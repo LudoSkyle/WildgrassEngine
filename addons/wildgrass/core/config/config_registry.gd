@@ -58,14 +58,16 @@ func has_file(config_name: StringName) -> bool:
 
 ## True if the project's file or a source gives this config values.
 func is_given(config_name: StringName) -> bool:
-	return has_file(config_name) or not _sources.get(config_name, []).is_empty()
+	var sources: Array = _sources.get(config_name, [])
+	return has_file(config_name) or not sources.is_empty()
 
 
 ## Adds a source of a config's fields: `source` returns a dictionary of them,
 ## applied over the defaults, before the project's own file. It is asked
 ## once, when the config is first read.
 func add_source(config_name: StringName, source: Callable) -> void:
-	_sources.get_or_add(config_name, []).append(source)
+	var sources: Array = _sources.get_or_add(config_name, [])
+	sources.append(source)
 	_loaded.erase(config_name)
 
 

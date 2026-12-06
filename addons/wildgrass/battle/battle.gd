@@ -20,7 +20,7 @@ const _Confusion := preload("res://addons/wildgrass/battle/effects/confusion.gd"
 const _Flinch := preload("res://addons/wildgrass/battle/effects/flinch.gd")
 
 ## The statuses a Pokémon keeps, and their effects.
-const STATUS_EFFECTS := {
+const STATUS_EFFECTS: Dictionary[StringName, GDScript] = {
 	&"sleep": _Sleep, &"poison": _Poison, &"toxic": _Toxic, &"burn": _Burn,
 	&"paralysis": _Paralysis, &"freeze": _Freeze,
 }

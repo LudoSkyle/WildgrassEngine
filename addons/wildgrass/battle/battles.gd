@@ -12,7 +12,7 @@ const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
 const _StatusStat := preload("res://addons/wildgrass/battle/move_procedure.gd")
 
 ## The engine's procedures, by name.
-const PROCEDURES := {
+const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"basic": _Basic,
 	&"stat": _StatusStat,
 	&"status": _StatusStat,
@@ -45,7 +45,7 @@ var encounters: WgEncountersService
 var _config: _ConfigRegistry
 var _types: _Types
 var _moves: _Moves
-var _scripts: Dictionary[StringName, Script] = {}
+var _scripts: Dictionary[StringName, GDScript] = {}
 var _made: Dictionary[StringName, WgMoveProcedure] = {}
 var _warned: Dictionary[StringName, bool] = {}
 ## Draws each battle's seed.
@@ -257,7 +257,7 @@ func _value(name: String) -> Variant:
 
 ## Makes `script` (a `WgMoveProcedure`) the procedure of that name; a game's
 ## wins over the engine's.
-func register_procedure(name: StringName, script: Script) -> void:
+func register_procedure(name: StringName, script: GDScript) -> void:
 	_scripts[name] = script
 	_made.erase(name)
 

@@ -170,10 +170,11 @@ func load_game(game_slot: int) -> bool:
 	var game := _read(game_slot, true)
 	if game.is_empty():
 		return false
-	var parts: Variant = _hooks.filter(&"save_upgrade", game["parts"], [str(game.get("game_version", ""))])
-	if not parts is Dictionary:
+	var upgraded: Variant = _hooks.filter(&"save_upgrade", game["parts"], [str(game.get("game_version", ""))])
+	if not upgraded is Dictionary:
 		log.error(&"save", "save_upgrade must return the parts")
 		return false
+	var parts: Dictionary = upgraded
 	for part: Dictionary in _parts:
 		var check: Callable = part["check"]
 		var key := str(part["name"])
@@ -250,9 +251,10 @@ func _used_numbers() -> Array[int]:
 func _read(game_slot: int, report: bool) -> Dictionary:
 	var path := path_of(game_slot)
 	var parser := JSON.new()
-	var game: Variant = parser.data if parser.parse(FileAccess.get_file_as_string(path)) == OK else null
+	var read: Variant = parser.data if parser.parse(FileAccess.get_file_as_string(path)) == OK else null
+	var game: Dictionary = read if read is Dictionary else {}
 	var problem := ""
-	if not game is Dictionary or not game.get("parts") is Dictionary or not (game.get("format") is float or game.get("format") is int):
+	if not read is Dictionary or not game.get("parts") is Dictionary or not (game.get("format") is float or game.get("format") is int):
 		problem = "not a saved game"
 	elif int(game["format"]) > FORMAT:
 		problem = "written by a newer engine (format %d, this one reads %d)" % [int(game["format"]), FORMAT]

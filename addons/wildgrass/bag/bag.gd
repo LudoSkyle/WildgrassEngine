@@ -312,7 +312,8 @@ func spend(amount: int) -> bool:
 ## Where the bag screen was left in `mode`: `{pocket, line}`, the pocket
 ## shown and the cursor's line in it; empty if never left in that mode.
 func place(mode: StringName) -> Dictionary:
-	return _places.get(mode, {}).duplicate()
+	var found: Dictionary = _places.get(mode, {})
+	return found.duplicate()
 
 
 ## Keeps where the bag screen is left in `mode`, saved with the game.
@@ -357,26 +358,29 @@ func state() -> Dictionary:
 func restore(saved: Dictionary) -> void:
 	reset()
 	for entry: Variant in saved.get("items", []):
-		if entry is Array and entry.size() == 2:
-			var id := StringName(str(entry[0]))
+		var pair: Array = entry if entry is Array else []
+		if pair.size() == 2:
+			var id := StringName(str(pair[0]))
 			_order.append(id)
-			_counts[id] = int(entry[1])
+			_counts[id] = int(pair[1])
 	_money = int(saved.get("money", 0))
 	if str(saved.get("info", "")) in WgBagConfig.INFOS:
 		_info = StringName(str(saved["info"]))
-	var places: Variant = saved.get("places", {})
-	if places is Dictionary:
-		for mode: Variant in places:
-			var kept: Variant = places[mode]
-			if kept is Dictionary and kept.has("pocket"):
-				set_place(StringName(str(mode)), StringName(str(kept["pocket"])), int(kept.get("line", 0)))
-	var saved_registered: Variant = saved.get("registered", {})
-	if not saved_registered is Dictionary:
+	var found_places: Variant = saved.get("places", {})
+	var places: Dictionary = found_places if found_places is Dictionary else {}
+	for mode: Variant in places:
+		var kept: Dictionary = places[mode] if places[mode] is Dictionary else {}
+		if kept.has("pocket"):
+			set_place(StringName(str(mode)), StringName(str(kept["pocket"])), int(kept.get("line", 0)))
+	var found_registered: Variant = saved.get("registered", {})
+	if not found_registered is Dictionary:
 		return
+	var saved_registered: Dictionary = found_registered
 	# Each known item once, in its first place: the keys', then the
 	# favourites.
-	var keys: Variant = saved_registered.get("keys", {})
-	if keys is Dictionary:
+	var found_keys: Variant = saved_registered.get("keys", {})
+	if found_keys is Dictionary:
+		var keys: Dictionary = found_keys
 		for key in KEYS:
 			var id := StringName(str(keys.get(str(key), "")))
 			if not id.is_empty() and not is_registered(id) and _items.item(id) != null:
@@ -408,7 +412,7 @@ func _sorted(ids: Array[StringName], by: StringName) -> Array[StringName]:
 	var before: Dictionary[StringName, int] = {}
 	for index in ids.size():
 		before[ids[index]] = index
-	var names := {}
+	var names: Dictionary[StringName, String] = {}
 	var firsts: Dictionary[StringName, int] = {}
 	for id in registered():
 		firsts[id] = firsts.size()

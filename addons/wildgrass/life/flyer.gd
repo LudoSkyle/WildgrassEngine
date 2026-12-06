@@ -56,9 +56,9 @@ const BOB_BEAT := 2.2
 ## Where its shadow lies below its origin, in pixels.
 @export var shadow_offset := 6.0
 
-## The engine, or what stands for it: its `species`, `audio`, `dialogue`,
-## `maps` and `tiles`. The autoload's unless set before entering the tree.
-var wildgrass: Object
+## The services it reads: `species`, `audio`, `dialogue`, `maps` and
+## `tiles`. The engine's unless set before entering the tree.
+var services: WgServices
 ## The way of the leg under way or the last one.
 var heading := Vector2i.DOWN
 ## The cells of the leg under way or the last one.
@@ -82,8 +82,9 @@ var _bob := 0.0
 
 
 func _ready() -> void:
-	if wildgrass == null:
-		wildgrass = get_node_or_null(^"/root/Wildgrass")
+	if services == null:
+		var engine := get_node_or_null(^"/root/Wildgrass")
+		services = engine.get(&"services") if engine != null else null
 	sprite = get_node_or_null(^"Sprite") as Sprite2D
 	if sprite == null:
 		sprite = Sprite2D.new()
@@ -99,7 +100,7 @@ func _ready() -> void:
 		add_child(shadow)
 		move_child(shadow, 0)
 	shadow.position = Vector2(0.0, shadow_offset)
-	var found: WgSpeciesForm = wildgrass.species.form(species, form) if wildgrass != null else null
+	var found: WgSpeciesForm = services.species.form(species, form) if services != null else null
 	sprite.texture = found.picture(&"character") if found != null else null
 	if seed != 0:
 		_random.seed = seed
@@ -191,14 +192,14 @@ func _float(delta: float) -> void:
 ## Its cry now and then, over the player, never during a message; out of
 ## reach or with another crying, it tries again a second later.
 func _call(delta: float) -> void:
-	if cry_every.y <= 0.0 or wildgrass == null:
+	if cry_every.y <= 0.0 or services == null:
 		return
 	_cry_wait -= delta
 	if _cry_wait > 0.0:
 		return
-	var player: Node2D = wildgrass.maps.traveller
+	var player: Node2D = services.maps.traveller
 	var near := player != null and player.is_inside_tree() and global_position.distance_to(player.global_position) <= cry_range * _grid()
-	if near and not wildgrass.dialogue.is_open() and wildgrass.audio.cry(species, form, cry_volume):
+	if near and not services.dialogue.is_open() and services.audio.cry(species, form, cry_volume):
 		_cry_wait = _next_cry()
 	else:
 		_cry_wait = CRY_RETRY
@@ -237,4 +238,4 @@ func _shade() -> void:
 
 
 func _grid() -> float:
-	return float(wildgrass.tiles.tile_size()) if wildgrass != null else 16.0
+	return float(services.tiles.tile_size()) if services != null else 16.0
