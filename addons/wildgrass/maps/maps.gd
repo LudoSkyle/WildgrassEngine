@@ -392,9 +392,7 @@ func _load_neighbours(links: Array[WgMapLink]) -> void:
 		if not _host_alive():
 			for path: String in waiting.values():
 				_collect(path)
-			if generation == _generation:
-				is_loading_neighbours = false
-			return
+			break
 		await host.get_tree().process_frame
 		for link: WgMapLink in waiting.keys():
 			var path := waiting[link]
@@ -407,8 +405,12 @@ func _load_neighbours(links: Array[WgMapLink]) -> void:
 			var neighbour := _instantiate_scene(packed, path, link.map)
 			if neighbour != null:
 				_show_neighbour(neighbour, link)
-	if generation == _generation and _host_alive():
-		is_loading_neighbours = false
+	# One ending, whichever comes first, the last load or the host leaving: a
+	# host gone ends the loading quietly.
+	if generation != _generation:
+		return
+	is_loading_neighbours = false
+	if _host_alive():
 		neighbours_loaded.emit()
 
 

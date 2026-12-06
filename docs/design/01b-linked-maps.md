@@ -71,7 +71,9 @@ lands on a tile. If the traveller now stands in a neighbour:
    `neighbours_loaded`.
 
 No transition, no `traveller_arrived`. `cross()` does nothing during a warp.
-A warp during background loading drops it.
+A warp during background loading drops it. A host freed or out of the tree
+ends it quietly, whether the last map was read before or after: every load is
+collected, `is_loading_neighbours` turns false, no `neighbours_loaded`.
 
 Warps, reloads and hooks with neighbours: see feature 1.
 
@@ -94,7 +96,8 @@ side with offsets, `map_at()` inside, on the edges and outside, crossing and
 crossing back, signal order, the traveller re-entering the tree, the camera
 after a crossing, neighbours processing, kept and freed neighbours, background
 loading and `neighbours_loaded`, hooks for neighbours, warps to a neighbour,
-reloads away from the origin, a warp or a freed host during loading, every
+reloads away from the origin, a warp during loading, a host freed once its
+neighbours are read or leaving before (both orders forced, waits bounded), every
 map and their loading dropped by `clear()`, every
 error above. The ground rule is checked in a window: it cannot be seen without
 one.
