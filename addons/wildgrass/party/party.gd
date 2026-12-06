@@ -43,6 +43,8 @@ var dialogue: WgDialogueService
 var audio: WgAudioService
 var texts: WgTextsService
 var bag: WgBagService
+## Where a Pokémon goes when the party is full (step 4 of feature 33).
+var boxes: WgBoxesService
 
 var _config: _ConfigRegistry
 var _maker: _PokemonMaker
@@ -319,6 +321,35 @@ func add(pokemon: WgPokemon) -> bool:
 	_pokemon.append(pokemon)
 	changed.emit()
 	return true
+
+
+## A Pokémon received has somewhere to go: the party has room, or a box.
+func can_receive() -> bool:
+	return not is_full() or (boxes != null and boxes.can_store())
+
+
+## Takes `pokemon` in, as the reference's: the party if it has room, else a
+## box; the `party` config's `stored_flag` set if it was boxed, cleared if
+## not. `{where: party, box: -1}`, `{where: box, box}`, or `{where: none}`
+## if it had nowhere to go.
+func receive(pokemon: WgPokemon) -> Dictionary:
+	var flag := StringName(config().stored_flag)
+	if pokemon == null:
+		return {"where": &"none", "box": -1}
+	if not is_full():
+		add(pokemon)
+		if story != null and not flag.is_empty():
+			story.clear_flag(flag)
+		return {"where": &"party", "box": -1}
+	var box := boxes.store(pokemon) if boxes != null else -1
+	if box < 0:
+		log.warn(&"party", "%s not received: the party and the boxes are full" % pokemon.species)
+		return {"where": &"none", "box": -1}
+	if not pokemon.is_egg():
+		_pokedex.catch(pokemon.species, pokemon.form)
+	if story != null and not flag.is_empty():
+		story.set_flag(flag)
+	return {"where": &"box", "box": box}
 
 
 ## Takes out the Pokémon at `index`, the others closing up; null if none.

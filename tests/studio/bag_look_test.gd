@@ -279,6 +279,10 @@ func test_the_key_buttons_say_what_each_key_does_in_the_mode() -> void:
 	_press("ui_cancel")
 	var plant := _open({"mode": &"plant"})
 	assert_array(words.call(plant)).is_equal([": plant", ": info", ": sort", ": cancel"])
+	_press("ui_cancel")
+	# In a battle (feature 33): used, as on the map, or cancelled.
+	var battle := _open({"mode": &"battle"})
+	assert_array(words.call(battle)).is_equal([": action", ": info", ": sort", ": cancel"])
 
 
 func test_opened_by_name_alone_it_is_the_engine_s_bag_drawn_as_studio_s() -> void:

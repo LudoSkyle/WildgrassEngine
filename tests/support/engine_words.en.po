@@ -1853,3 +1853,114 @@ msgstr "The wild {pokemon}'s evasiveness won't go any lower!"
 
 msgid "wg.battle.stat.evasion.min.foe"
 msgstr "The opposing {pokemon}'s evasiveness won't go any lower!"
+
+msgid "wg.battle.item.used"
+msgstr "{player} used {item}."
+
+msgid "wg.battle.item.no_effect"
+msgstr "But it had no effect!"
+
+msgid "wg.battle.item.fled"
+msgstr "You used {item}."
+
+msgid "wg.battle.hp_restored"
+msgstr "{pokemon}'s HP was restored."
+
+msgid "wg.battle.hp_restored.wild"
+msgstr "The wild {pokemon} had its HP restored."
+
+msgid "wg.battle.hp_restored.foe"
+msgstr "The opposing {pokemon} had its HP restored."
+
+msgid "wg.battle.cured.poison"
+msgstr "{pokemon} was cured of its poisoning."
+
+msgid "wg.battle.cured.poison.wild"
+msgstr "The wild {pokemon} was cured of its poisoning."
+
+msgid "wg.battle.cured.poison.foe"
+msgstr "The opposing {pokemon} was cured of its poisoning."
+
+msgid "wg.battle.cured.burn"
+msgstr "{pokemon}'s burn was healed."
+
+msgid "wg.battle.cured.burn.wild"
+msgstr "The wild {pokemon} healed its burn!"
+
+msgid "wg.battle.cured.burn.foe"
+msgstr "The opposing {pokemon} healed its burn!"
+
+msgid "wg.battle.cured.paralysis"
+msgstr "{pokemon} was cured of paralysis."
+
+msgid "wg.battle.cured.paralysis.wild"
+msgstr "The wild {pokemon} was cured of paralysis."
+
+msgid "wg.battle.cured.paralysis.foe"
+msgstr "The opposing {pokemon} was cured of paralysis."
+
+msgid "wg.battle.pumped"
+msgstr "{pokemon} used the {item} to get pumped!"
+
+msgid "wg.battle.pumped.wild"
+msgstr "The wild {pokemon} used the {item} to get pumped!"
+
+msgid "wg.battle.pumped.foe"
+msgstr "The opposing {pokemon} used the {item} to get pumped!"
+
+msgid "wg.battle.mist.protected"
+msgstr "{pokemon} is protected by the mist!"
+
+msgid "wg.battle.mist.protected.wild"
+msgstr "The wild {pokemon} is protected by the mist!"
+
+msgid "wg.battle.mist.protected.foe"
+msgstr "The opposing {pokemon} is protected by the mist!"
+
+msgid "wg.battle.mist"
+msgstr "Your team became shrouded in mist!"
+
+msgid "wg.battle.mist.foe"
+msgstr "The opposing team became shrouded in mist!"
+
+msgid "wg.battle.mist.ended"
+msgstr "Your team is no longer protected by mist!"
+
+msgid "wg.battle.mist.ended.foe"
+msgstr "The opposing team is no longer protected by mist!"
+
+msgid "wg.battle.ball.shake_0"
+msgstr "Oh no! The Pokémon broke free!"
+
+msgid "wg.battle.ball.shake_1"
+msgstr "Aww! It appeared to be caught!"
+
+msgid "wg.battle.ball.shake_2"
+msgstr "Aargh! Almost had it!"
+
+msgid "wg.battle.ball.shake_3"
+msgstr "Gah! It was so close, too!"
+
+msgid "wg.battle.ball.blocked"
+msgstr "The Trainer blocked your Poké Ball! Don't be a thief!"
+
+msgid "wg.battle.caught"
+msgstr "Gotcha! {pokemon} was caught!"
+
+msgid "wg.battle.dex_added"
+msgstr "{pokemon}'s data was added to the Pokédex."
+
+msgid "wg.battle.nickname"
+msgstr "Give a nickname to the {pokemon} you caught?"
+
+msgid "wg.naming.nickname"
+msgstr "What is {pokemon}'s nickname?"
+
+msgid "wg.box.sent"
+msgstr "{pokemon} has been transferred to {box}!"
+
+msgid "wg.box.name"
+msgstr "Box {number}"
+
+msgid "wg.bag.no_room"
+msgstr "There's no room left for another Pokémon!"

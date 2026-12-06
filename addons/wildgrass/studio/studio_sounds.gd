@@ -15,10 +15,20 @@ const ROLES: Dictionary[String, String] = {
 	"decision": "confirm", "receiveItem": "item", "receiveKeyItem": "key_item",
 	"baseWildBattle": "wild_battle", "baseWildDefeat": "wild_victory", "sendingBall": "send_out",
 	"openingBall": "ball_open", "backBall": "recall", "statRiseUp": "stat_rise", "statFallDown": "stat_fall",
+	"catchCreature": "caught",
 }
 ## The sound a Pokémon fainting makes: not in the sound design, the
 ## reference plays this one.
 const FAINT_SOUND := "audio/se/Down"
+## The sounds of a ball thrown (feature 33): not in the sound design, the
+## reference plays these files; a knocked away ball bounces.
+const BALL_SOUNDS: Dictionary[String, Dictionary] = {
+	"ball_bounce": {"name": "audio/se/pokerebond", "pitch": 100.0},
+	"ball_shake": {"name": "audio/se/pokemove", "pitch": 100.0},
+	"ball_caught": {"name": "audio/se/pokeopenbreak", "pitch": 180.0},
+	"ball_break": {"name": "audio/se/pokeopenbreak", "pitch": 100.0},
+	"ball_deflect": {"name": "audio/se/pokerebond", "pitch": 100.0},
+}
 ## The parts of Studio's sound design, as the engine's kinds of sound.
 const KINDS: Dictionary[String, String] = {
 	"soundEffects": "effect", "musicEffects": "jingle", "backgroundMusic": "music", "backgroundSound": "ambience",
@@ -109,4 +119,10 @@ static func named_sounds(design: Dictionary, played: Callable) -> Dictionary:
 		var faint: String = played.call("effect", FAINT_SOUND)
 		if not faint.is_empty():
 			sounds["faint"] = {"kind": "effect", "name": faint, "volume": 100.0, "pitch": 100.0}
+	for role: String in BALL_SOUNDS:
+		if sounds.has(role):
+			continue
+		var found: String = played.call("effect", str(BALL_SOUNDS[role]["name"]))
+		if not found.is_empty():
+			sounds[role] = {"kind": "effect", "name": found, "volume": 100.0, "pitch": float(BALL_SOUNDS[role]["pitch"])}
 	return sounds

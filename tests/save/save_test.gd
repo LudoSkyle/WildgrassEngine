@@ -62,7 +62,7 @@ func test_a_game_written_comes_back_whole() -> void:
 	assert_array(_events).is_equal(["written 1", "new game 2", "loaded 1"])
 	var file := _file(1)
 	assert_int(int(file["format"])).is_equal(1)
-	assert_array((file["parts"] as Dictionary).keys()).is_equal(["story", "quests", "bag", "berries", "trainer", "pokemon", "party", "clock", "daytime", "pokedex", "encounters", "followers", "map", "screen", "look", "audio", "lists"])
+	assert_array((file["parts"] as Dictionary).keys()).is_equal(["story", "quests", "bag", "berries", "trainer", "pokemon", "party", "boxes", "clock", "daytime", "pokedex", "encounters", "followers", "map", "screen", "look", "audio", "lists"])
 	assert_bool(FileAccess.file_exists(_world.save.path_of(1) + ".tmp")).is_false()
 
 
@@ -158,7 +158,7 @@ func test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_tol
 	assert_bool(done[0]).is_true()
 	assert_array(order).is_equal(["late", "loaded 1"])
 	assert_bool(_world.save.add_part(&"bag", Callable(), Callable(), Callable())).is_false()
-	assert_array(_world.save.part_names()).is_equal([&"story", &"quests", &"bag", &"berries", &"trainer", &"pokemon", &"party", &"clock", &"daytime", &"pokedex", &"encounters", &"followers", &"map", &"screen", &"look", &"audio", &"lists", &"late"])
+	assert_array(_world.save.part_names()).is_equal([&"story", &"quests", &"bag", &"berries", &"trainer", &"pokemon", &"party", &"boxes", &"clock", &"daytime", &"pokedex", &"encounters", &"followers", &"map", &"screen", &"look", &"audio", &"lists", &"late"])
 	assert_array(_world.logged).is_equal(["ERROR a part 'bag' is already added"])
 
 

@@ -20,6 +20,9 @@ const INFOS: Array[String] = ["compact", "wide"]
 ## Each `{"id", "name", "reveal", "registered"}`, in the order shown;
 ## `name` is a label.
 @export var pockets: Array[Dictionary] = POCKETS.duplicate(true)
+## The pockets the bag shows in a battle (feature 33), in order; empty:
+## all but the registered one.
+@export var battle_pockets: Array[String] = []
 ## The most of one item the bag holds; 0: no limit.
 @export var max_count := 99
 @export var max_money := 999999

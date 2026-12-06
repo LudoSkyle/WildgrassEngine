@@ -477,7 +477,7 @@ func test_a_pokemon_from_studio_s_hash() -> void:
 
 
 func test_add_pokemon_as_studio_adds_one() -> void:
-	_world.sandbox.write_json("config/party.json", {"size": 5})
+	_world.sandbox.write_json("config/party.json", {"size": 5, "stored_flag": "switch_9"})
 	_party_data()
 	_world.story.set_flag(&"switch_9")
 	await _script("add_pokemon(&\"pikachu\", 5, true)")
@@ -487,11 +487,37 @@ func test_add_pokemon_as_studio_adds_one() -> void:
 		.is_equal([[&"pikachu", 5, true], [&"eevee", 6, false], [&"pikachu", 7, true]])
 	assert_array(_logged("level 0 is out of bounds")).has_size(1)
 	assert_array(_logged("level 101 is out of bounds")).has_size(1)
-	await _script("add_specific_pokemon({id = &\"eevee\", level = 8})\nadd_rename_pokemon(&\"pikachu\", 9)\nset_gs(3, add_pokemon(&\"eevee\", 4) == null)")
+	await _script("add_specific_pokemon({id = &\"eevee\", level = 8})\nadd_pokemon(&\"pikachu\", 9)")
 	assert_array(_world.party.all().slice(3).map(func(made: WgPokemon) -> int: return made.level)).is_equal([8, 9])
-	assert_array(_logged("not handled yet: the naming screen")).has_size(1)
+	# A full party: to a box, the stored switch on (feature 33).
+	await _script("set_gs(3, add_pokemon(&\"eevee\", 4) == null)")
+	assert_array([_world.story.has(&"switch_3"), _world.story.has(&"switch_9"), _world.boxes.at(0, 0).species]).is_equal([false, true, &"eevee"])
+	_world.boxes.config().count = 1
+	_world.boxes.config().size = 1
+	_world.boxes.config().grows = false
+	await _script("set_gs(3, add_pokemon(&\"eevee\", 4) == null)")
 	assert_bool(_world.story.has(&"switch_3")).is_true()
-	assert_array(_logged("eevee not added: the party is full")).has_size(1)
+	assert_array(_logged("eevee not received: the party and the boxes are full")).has_size(1)
+
+
+func test_add_rename_pokemon_asks_its_nickname_on_the_naming_screen() -> void:
+	_party_data()
+	var done := [false]
+	var run := func() -> void:
+		await _script("await add_rename_pokemon(&\"pikachu\", 9, false, 6)")
+		done[0] = true
+	run.call()
+	var naming := _world.screens.top() as WgNamingScreen
+	assert_object(naming).is_not_null()
+	assert_array([naming.max_length, "".join(naming.chars)]).is_equal([6, "Pikachu".left(6)])
+	for _letter in naming.chars.size():
+		naming.remove_char()
+	for letter in "Volt":
+		naming.add_char(letter)
+	naming.confirm()
+	await get_tree().process_frame
+	assert_bool(done[0]).is_true()
+	assert_array([_world.party.at(0).level, _world.party.at(0).nickname]).is_equal([9, "Volt"])
 
 
 func test_a_choice_asked_by_the_next_message_into_its_variable() -> void:

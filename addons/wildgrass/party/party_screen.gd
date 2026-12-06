@@ -16,7 +16,13 @@
 ## withdrawn, none of the `excluded` species: validated with `count`, it
 ## closes with it as `team`) or `battle` (a Pokémon sent into the battle,
 ## feature 33: Switch closes with it as `chosen`, refused for an egg, one
-## fainted or the one already `out`, its index); `leave` (true): false,
+## fainted or the one already `out`, its index) or `battle_item` (the
+## bag's item used in a battle, feature 33: each Pokémon's note from
+## `refusal`, `func(index) -> String`, the battle's; Confirm on one it can
+## take closes with it as `chosen`, and for an item that asks a move
+## (`asks_move`) the move of `battle_moves`, `func(index) ->
+## Array[WgMoveSlot]`, as `chosen_move`; nothing is used here, the battle
+## uses it); `leave` (true): false,
 ## cancel does not close; `party`, `bag`, `dialogue`, `texts`, `items`, `moves`, `audio`,
 ## `screens`, the services (the engine's). Closed on a move used on the
 ## map, `used_move` is its common event and `chosen` the Pokémon's index.
@@ -81,6 +87,8 @@ const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_reg
 @export_multiline var no_effect_text := "wg.bag.no_effect"
 ## A move offered to an item that works on one: `{move}`, `{pp}`, `{max_pp}`.
 @export var move_pp_choice := "wg.party.move_pp"
+## Asked for a PP item in a battle (feature 33).
+@export var which_move_text := "wg.party.which_move_pp"
 @export var select_choice := "wg.party.select"
 @export var enter_choice := "wg.party.enter"
 @export var withdraw_choice := "wg.party.withdraw"
@@ -121,6 +129,15 @@ var step := Step.NORMAL
 var used_move := 0
 ## The index of the Pokémon chosen, -1 if none.
 var chosen := -1
+## In the `battle_item` mode: the move chosen for an item that asks one,
+## -1 if none.
+var chosen_move := -1
+## In the `battle_item` mode: why the item cannot be used on a Pokémon,
+## `func(index: int) -> String`; its moves in the battle, `func(index: int)
+## -> Array[WgMoveSlot]`; and whether it asks a move.
+var refusal := Callable()
+var battle_moves := Callable()
+var asks_move := false
 ## In the `team` mode: the team, in the order entered; emptied if cancelled.
 var team: Array[WgPokemon] = []
 ## In the `team` mode: how many Pokémon, and the species that can't enter.
@@ -154,6 +171,9 @@ func _on_open(args: Dictionary) -> void:
 	item = StringName(str(args.get("item", "")))
 	leave = bool(args.get("leave", true))
 	out = int(args.get("out", -1))
+	refusal = args.get("refusal", Callable())
+	battle_moves = args.get("battle_moves", Callable())
+	asks_move = bool(args.get("asks_move", false))
 	if mode == &"team":
 		count = int(args.get("count", 0))
 		for species: Variant in args.get("excluded", []):
@@ -295,7 +315,12 @@ func _back() -> void:
 func _confirm() -> void:
 	match step:
 		Step.NORMAL:
-			_ask_what()
+			if mode == &"battle_item":
+				_busy = true
+				await _use_in_battle()
+				_busy = false
+			else:
+				_ask_what()
 		Step.MOVE_WHICH:
 			_pick(Step.MOVE_WHERE, move_where_text)
 		Step.MOVE_WHERE:
@@ -562,6 +587,33 @@ func _use_on() -> void:
 	close()
 
 
+## The `battle_item` mode's choice: refused, said and the screen stays;
+## else, a move asked if the item asks one, it closes with the Pokémon.
+func _use_in_battle() -> void:
+	var refused := str(refusal.call(index)) if refusal.is_valid() else ""
+	if not refused.is_empty():
+		await dialogue.say(refused)
+		return
+	if asks_move:
+		var slots: Array = battle_moves.call(index) if battle_moves.is_valid() else []
+		var choices: Array = []
+		var at: Array[int] = []
+		for slot_index in slots.size():
+			var slot: WgMoveSlot = slots[slot_index]
+			if slot.pp >= slot.max_pp:
+				continue
+			var move := moves.find(slot.move) if moves != null else null
+			choices.append(texts.label(move_pp_choice, {"move": texts.label(move.name) if move != null else String(slot.move), "pp": slot.pp, "max_pp": slot.max_pp}))
+			at.append(slot_index)
+		choices.append(cancel_choice)
+		var picked := await _choose(which_move_text, choices)
+		if picked < 0 or picked >= at.size():
+			return
+		chosen_move = at[picked]
+	chosen = index
+	close()
+
+
 ## True if the bag holds one more `found` than those used.
 func _more_held(found: WgItem) -> bool:
 	return not found.consumed or bag != null and bag.count(item) > used
@@ -614,6 +666,11 @@ func _choose(text: String, choices: Array, values := {}) -> int:
 ## whose use has `notes` (able, unable, learned: a TM) says them, a third
 ## kind `learned` for a Pokémon it may not help again.
 func _show_able() -> void:
+	if mode == &"battle_item":
+		for at in _places.size():
+			var able := refusal.is_valid() and str(refusal.call(at)).is_empty()
+			_places[at].show_note(texts.label(able_text if able else unable_text), &"able" if able else &"unable")
+		return
 	if mode != &"use":
 		return
 	var notes: Array = items.pokemon_use_of(items.item(item)).get("notes", [able_text, unable_text, unable_text])
@@ -676,7 +733,7 @@ func _ask(text: String) -> void:
 ## Nothing asked of the player: while choosing, which Pokémon.
 func _ask_nothing() -> void:
 	if mode != &"menu":
-		_ask({&"give": give_to_text, &"use": use_on_text}.get(mode, choose_text))
+		_ask({&"give": give_to_text, &"use": use_on_text, &"battle_item": use_on_text}.get(mode, choose_text))
 		return
 	var node := get_node_or_null(prompt) as CanvasItem
 	if node != null:

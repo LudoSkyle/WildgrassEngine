@@ -8,7 +8,8 @@
 ## theme; a game points `wildgrass/screens/naming` to its own.
 ##
 ## Arguments: `name` (the name it starts with), `max` (its letters, 12),
-## `character` (a sheet, or none), `phrase` (else the engine's word
+## `character` (a sheet, or none), `icon` (a Pokémon's, shown whole when
+## no `character` is given: a nickname, feature 33), `phrase` (else the engine's word
 ## `wg.naming.phrase`, its `{name}` the name it starts with), `texts`.
 ## `result` once closed.
 class_name WgNamingScreen
@@ -59,6 +60,8 @@ func _on_open(args: Dictionary) -> void:
 	if hint_node != null:
 		hint_node.text = str(texts.label("wg.naming.hint")) if texts != null else tr("wg.naming.hint")
 	_show_character(args.get("character") as Texture2D)
+	if args.get("character") == null:
+		_show_icon(args.get("icon") as Texture2D)
 	var holder := get_node_or_null(slots) as Control
 	if holder != null:
 		for index in max_length:
@@ -138,6 +141,19 @@ func _refresh() -> void:
 		_labels[index].text = chars[index] if index < chars.size() else NO_CHAR
 		_labels[index].visible = true
 	_counter = 0
+
+
+## A Pokémon's icon (a nickname, feature 33) in the character's place,
+## whole, its foot where the character's is.
+func _show_icon(icon: Texture2D) -> void:
+	var shown := get_node_or_null(character) as TextureRect
+	if shown == null or icon == null:
+		return
+	shown.visible = true
+	shown.texture = icon
+	var whole := icon.get_size()
+	shown.position = shown.position - Vector2(whole.x / 2.0, whole.y)
+	shown.size = whole
 
 
 ## The first cell of `sheet` (a 4 × 4 character sheet), or nothing.

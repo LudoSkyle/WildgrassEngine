@@ -126,14 +126,15 @@ while not battle.is_over():
 		&"replace":
 			events = battle.replace(1)           # the party's index sent out
 		&"choice":
-			events = battle.choose(WgBattleChoice.use(0))  # or switch_to(), run()
+			events = battle.choose(WgBattleChoice.use(0))  # or switch_to(), run(), use_item() (step 4)
 			events.append_array(battle.play_turn())        # every action, the end of turn
-battle.result   # &"won", &"lost", &"fled"; later &"foe_fled", &"caught"
+battle.result   # &"won", &"lost", &"fled", &"caught" (step 4); later &"foe_fled"
 ```
 
 - Every call returns its events. Each is a `WgBattleEvent`:
   - `kind`: `message`, `hp`, `faint`, `stat`, `status`, `send_out`,
-    `recall` (later `sound`);
+    `recall`; step 3's `experience`, `level`, `learn`; step 4's `throw`,
+    `caught` (later `sound`);
   - the battler concerned;
   - the message's key and values, or the HP before and after.
 - `battle.needs()` says what the logic waits for: a choice for a battler,
@@ -240,7 +241,7 @@ As the reference's:
 ### The end
 
 - The battle ends when one side has no Pokémon able to fight.
-- `result`: `won`, `lost`, `fled` (later steps: `foe_fled`, `caught`).
+- `result`: `won`, `lost`, `fled`, `caught` (step 4); later `foe_fled`.
 - `lost` with `can_lose` false is what step 3 turns into the trip back to
   the centre.
 
@@ -639,6 +640,443 @@ comes at step 9.
   - the `smooth` judge measures the first level gained.
 - **Mutations** on each factor, each share, the caps, the return.
 
+## Step 4 — the bag in battle and catching
+
+What the player does with the bag in a battle:
+- heal a Pokémon, cure it, give it back PP, raise a stat (X items);
+- throw a ball and catch the wild Pokémon, name it;
+- run away with a Poké Doll;
+- a full party sends the caught Pokémon to a box.
+
+The screen stays the engine's (decision 5). Studio's ball sheets and
+its bag look in battle come at step 9. The PC's screen is its own
+feature: here a box only receives.
+
+### Who does what
+
+- **The logic** (`WgBattle`) checks the item, uses it on the battler,
+  draws the catch, and writes events, as for a move. So a test plays a
+  catch with no screen.
+- **The bag screen** gets a `battle` mode: it chooses an item and gives
+  its id back.
+- **The party screen** gets a `battle_item` mode: it chooses the Pokémon
+  (and a move, for a PP item) and gives them back. It changes nothing on
+  the Pokémon.
+  - Today's `use` mode applies the effect at once on the `WgPokemon`. In
+    battle that is wrong: the battler's `write_back()` at the end would
+    overwrite it. In battle every effect goes through the battler.
+- **The battle screen** plays the events, then welcomes a caught Pokémon:
+  the Pokédex, the nickname, the box.
+- **The boxes** are a new service, `Wildgrass.boxes`.
+
+### Choosing an item
+
+```gdscript
+var choice := WgBattleChoice.use_item(&"potion", 0)      # the party's index
+var choice := WgBattleChoice.use_item(&"ether", 0, 2)    # and the move's
+var choice := WgBattleChoice.use_item(&"poke_ball")      # the foe
+var target := battle.item_target(&"x_attack")            # none, active, party
+var refusal := battle.item_refusal(&"poke_ball")         # a key, or &""
+var refusal := battle.item_refusal(&"potion", 0)         # on that Pokémon
+```
+
+1. BAG opens the bag in its `battle` mode:
+   - the `bag` config's new `battle_pockets`, in order (empty: every
+     pocket; Studio: items, balls, medicine, berries, the reference's
+     `[1, 2, 6, 4]`);
+   - only the items marked `battle_usable` (a new `WgItem` field, false by
+     default);
+   - Confirm chooses ("Use", `wg.bag.use`); Cancel goes back to the menu.
+2. The logic is asked first (`item_refusal`). A refusal is said in the
+   bag, which stays open:
+   - an item with no battle use: "{player}! This isn't the time for that!"
+     (`wg.bag.not_now`, as the reference's);
+   - a ball against two foes (step 8), at a foe out of sight (Fly, Dig:
+     step 5): Studio's `20:50` and `20:52`, with those steps.
+   - A ball in a trainer battle is no refusal: it is thrown, then blocked
+     (below), as the reference's.
+3. An item used on the Pokémon on the field (an X item, Dire Hit, Guard
+   Spec: their battle use says `active`) asks nothing. An item used on a
+   Pokémon opens the party screen in its `battle_item` mode:
+   - each Pokémon shows "Able" or "Not able", from the logic
+     (`item_refusal(id, index)`), as feature 25's notes;
+   - a PP item then asks its move (feature 25's move list, the battler's
+     PP);
+   - Cancel goes back to the bag; choosing a Pokémon that cannot take it
+     says "It won't have any effect." (`wg.bag.no_effect`) and stays.
+4. `battle.choose(WgBattleChoice.use_item(…))`:
+   - **a ball or a fleeing item** acts at once, as running away, before the
+     foe chooses (the reference's `special_item_choice_action`);
+   - **any other item** waits for its turn, in the items' place: after
+     switches, before moves, by speed (step 1's order, the reference's).
+   - The item leaves the bag when chosen, if it is used up (`consumed`).
+     A choice is final in a one-against-one battle, so the reference's
+     "given back on cancel" never comes up; step 8 brings it back, with
+     the second battler's choice.
+
+### Using an item (the reference's battle effects)
+
+Each item kind has a battle use, registered on the battles service as the
+items service registers its Pokémon uses (feature 23):
+
+```gdscript
+Wildgrass.battles.add_item_use(&"heal", {
+	"refusal": func(battle: WgBattle, battler: WgBattler, item: WgItem) -> StringName: …,
+	"use": func(battle: WgBattle, battler: WgBattler, item: WgItem, move: int) -> void: …,
+})
+```
+
+A game adds its own kinds the same way. Every use starts with "{player}
+used {item}." (`wg.battle.item.used`, Studio's `18:34`), then:
+
+| Kind | What it does, as the reference's | Refused when |
+|---|---|---|
+| `heal` (HP) | `hp` or `hp_rate` of the max, an `hp` event, "{pokemon}'s HP was restored." (`19:387`) | full HP, or fainted |
+| `heal` (statuses) | cures its `statuses` (step 1's `cure()`): "was cured of its poisoning" (`19:246`), burn (`19:264`), paralysis (`19:279`), thawed (`19:294`), woke up (`19:312`); confusion too, "snapped out" (`19:351`) | none of them |
+| `heal` (revive) | `fainted` in its statuses: only on a fainted Pokémon, back to `hp`/`hp_rate`; it stays on the bench (one against one, the fainted one is never out) | not fainted |
+| `pp`, `all_pp` | the battler's PP, one move or all | full PP |
+| `stat_boost` | `change_stage(stat, count)` (step 1), its words; friendship as the item says | the battler cannot fight, or its stage is +6 |
+| `focus` (Dire Hit) | +2 critical stage while out (the reference's Focus Energy effect; it shares it with the move) (an effect on the battler, `critical_count_modifier`); "{pokemon} used the {item} to get pumped!" (`19:1007`) | it has it already |
+| `mist` (Guard Spec) | Mist on the player's side for 5 turns: the foe's moves lower no stat (a side effect, a new hook `on_stat_decrease_prevention`); "Your team became shrouded in mist!" (`18:142`); at its end, the reference's `18:144` | the battler cannot fight, or Mist already there |
+| `ball` | the catch (below) | see above |
+| `fleeing` | "You used {item}." (`53:110`), "You got away safely!" (`18:75`): the result is `fled` | a trainer battle, `can_flee` false, the no-escape flag: "This isn't the time for that!", as the reference's |
+
+- An item that does several things (Full Restore) is refused only when
+  it does none.
+- Each refusal is checked when choosing, and again at the item's turn.
+  Then "But it had no effect!" (`18:70`), and the item goes back to the
+  bag, as the reference's Dire Hit and Guard Spec.
+- The `heal` friendship (`loyalty_malus`) is applied as feature 23's.
+- `heal`, `pp` and `stat_boost` act on the battler; `write_back()` takes
+  them to the Pokémon at the end, as for damage.
+- Healing a wild Pokémon or a trainer's (step 7's AI) uses the same uses:
+  the `.wild` and `.foe` lines are there (`19:388`, `19:389`).
+
+### The catch, as the reference's (`CatchHandler`)
+
+- **Blocked**:
+  - in a trainer battle (unless the ball's data says `thief`, the
+    reference's Rocket Ball);
+  - when the species' `catch_rate` is 0;
+  - when the `battle` config's `no_catch_flag` is set (Studio's
+    `switch_43`, BT_NoCatch).
+  - The ball is thrown and knocked away: "The Trainer blocked your Poké
+    Ball! Don't be a thief!" (`18:69`). The reference gives the ball back
+    to the bag (decision 9, row "blocked ball").
+- **The rate**, for a foe of max HP `M` and HP `H`:
+  - `a = floor((3M − 2H) × catch_rate × ball × status / 3M)`;
+  - `catch_rate` is the species form's, times the ball's rule (below);
+  - `ball` is the ball's data `catch_rate`: 1, 1.5 (Great Ball), 2 (Ultra
+    Ball), 255 (Master Ball);
+  - a ball whose data says `always` (Studio's Master Ball) catches at
+    once, without the formula (the reference can fail: see "Where the
+    reference is wrong");
+  - `status`: the `battle` config's `catch_status_rates`, the reference's
+    2.5 asleep or frozen, 1.5 poisoned, paralysed, burnt.
+- **The balls' rules**, the ball's data `catch_rule`, as the reference's:
+
+  | Rule | × |
+  |---|---|
+  | `dive` | 3.5 fishing or surfing |
+  | `dusk` | 3.5 in a cave or at night |
+  | `fast` | 4 if the foe's base speed is 100 or more |
+  | `heavy` | added, not multiplied: −20 up to 204.7 kg, then +20, +30, +40 by weight; the rate kept in 1–255 |
+  | `level` | 8, 4 or 2 when the player's battler's level is at least 4×, at least 2×, above the foe's |
+  | `love` | 8 if the same species and opposite genders |
+  | `lure` | 3 fishing |
+  | `moon` | 4 if the species' first form evolves with a Moon Stone |
+  | `nest` | under level 30: `(41 − level) / 10` in 4096ths, kept in 1–4 |
+  | `net` | 3 against Water and Bug (Studio's types 3 and 12) |
+  | `quick` | 5 on the first turn |
+  | `repeat` | 3 if the species was caught before |
+  | `timer` | `1 + turn × 1229 / 4096`, at most 4 |
+  | `dream` | 4 asleep |
+  | `beast` | 5 against an Ultra Beast, 0.1 against others |
+
+  - Any other ball is ×0.1 against an Ultra Beast (the `battle` config's
+    `ultra_beasts`, the reference's eleven).
+  - A game adds a rule: `Wildgrass.battles.add_catch_rule(name,
+    func(battle, ball) -> float)`.
+  - What the rules need comes with the battle's setup, filled by
+    `start_wild`: `fishing` (the encounter's tool, a new field of
+    `found`), `surfing`, `in_cave` (the `battle` config's
+    `cave_condition`, a story condition; Studio: `on:system_tag=cave`,
+    the reference's `TCave` under the player), `surfing` (its
+    `surfing_condition`; Studio: `on:system_tag=pond|on:system_tag=sea`)
+    and `night` (its `night_condition`, by default `time:night`, the day
+    and night's night, feature 16; Studio: `switch_12`, TJN_NightTime, as
+    the reference's).
+  - `on:<data>=<value>` is a new word of the story conditions: the cell
+    the player stands on has that tile data, as feature 2's
+    `faces:<data>=<value>` for the cell it faces.
+- **Critical capture**, as the main games (the reference catches at once:
+  see "Where the reference is wrong"):
+  - its chance by species caught (`Wildgrass.pokedex.caught_count()`):
+    more than 600 ×2.5, 451 ×2, 301 ×1.5, 151 ×1, 31 ×0.5, else none;
+  - drawn if `rand(256) < a × m / 6`;
+  - then one shake test: caught after 1 shake, else broken free.
+- **The shakes**: `a ≥ 255` catches at once (3 shakes shown). Else 4
+  tests, each `rand(65536) < floor(65536 / (255 / a)^0.1875)`; the first failure
+  stops. Caught after 4 successes; the ball shakes 3 times at most.
+- **The draws** use the logic's "other" generator, so a test seeds a
+  catch.
+- **Failed**: the message by shakes (`18:63`–`18:66`: 0 "Oh no! The
+  Pokémon broke free!", 1, 2, 3), and the turn goes on: the foe acts, as
+  after a failed run.
+- **Caught**:
+  1. "Gotcha! {pokemon} was caught!" (`18:67`), a `caught` event;
+  2. the experience for the foe (step 3's, the reference gives it);
+  3. the result is `caught`, the battle is over.
+
+### Welcoming a caught Pokémon
+
+The screen, after the logic's last event (the order is decision 9's; the
+reference's is Gotcha, Pokédex, nickname, box, then experience):
+1. The `caught` jingle over the `wild_victory` music, then the music
+   alone (the reference's ME `catchCreature`).
+2. **Pokédex**: a species never caught before is marked seen and caught. If the
+   Pokédex is open (its config's `condition`, feature 13): "{pokemon}'s
+   data was added to the Pokédex." (`18:68`) and its entry screen
+   (feature 13) over the battle.
+3. **The nickname**, if the `battle` config's `nickname_question` is
+   true: "Give a nickname to the {pokemon} you caught?" (`30:0`), Yes /
+   No (`wg.yes`, `wg.no`), then the naming screen (feature 24): 12
+   letters, starting with the Pokémon's name, "What is {pokemon}'s
+   nickname?" (`43:5`), the Pokémon's icon in place of the character (a
+   new `icon` argument). The name left as it was gives no nickname.
+4. **What the ball does**: the ball's data `caught_friendship` (the
+   Friend Ball's 200), `caught_heal` (the Heal Ball).
+5. **The Pokémon**: the battler's `write_back()` to the foe's
+   `WgPokemon` (HP, status, PP), done by the logic as it catches; then
+   its `ball`, `caught_at` (now), `caught_level`
+   (`Wildgrass.battles.keep_caught(battle)`).
+6. **Where it goes**: `Wildgrass.party.receive(pokemon)`:
+   - the party if it has room, else a box;
+   - the `party` config's new `stored_flag` set true if boxed, false if
+     not (Studio's `switch_9`, SYS_Stored);
+   - boxed: "{pokemon} has been transferred to {box}!" (`30:1`).
+7. **Quests**: `catch_pokemon` and `beat_pokemon` recorded (feature 7).
+8. The fade back to the map, as after a battle won. Pokémon that grew
+   evolve after (step 3).
+
+### The boxes
+
+- **`Wildgrass.boxes`** (`WgBoxesService`) and its `boxes` config:
+  - `count` 15, `size` 30 (the reference's);
+  - `names`: a label each; past them "Box {number}" (`wg.box.name`);
+  - `grows`: a new box when all are full (the reference's), else a ball
+    is refused with every box full ("There's no room left…",
+    `wg.bag.no_room`, the main games');
+  - `heal_stored` true: a stored Pokémon is fully healed, as the
+    reference's;
+  - `current_value`: a story value that gets the current box, empty by
+    default (Studio's `variable_4`, Boxes_Current).
+- **Storing**, as the reference's: the current box, else the first box
+  with room (which becomes the current box), else a new box.
+- **The service**: `store(pokemon)` (its box, or -1), `at(box, slot)`,
+  `take(box, slot)`, `name(box)`, `count()`, `current`, `state()` and
+  `restore()`. The PC's feature adds the rest (moving, renaming,
+  wallpapers).
+- **Saved** with the game. A stored Pokémon is kept as its saved data and
+  made at the first `at()`: a save with 450 stored loads as fast as one
+  with none.
+- `Wildgrass.party.add()` stays as it is (false when full). `receive()`
+  is the new way in: an event's `give_pokemon` (feature 22) and the Studio
+  layer's `add_pokemon` use it, and no longer fail on a full party.
+
+### What the screen shows (the engine's)
+
+The catch's events:
+
+| Event | On the screen |
+|---|---|
+| `throw` | the existing ball (step 2's) thrown from the left at the foe in 0.4 s, an arc of 64 px, `send_out`; it opens (`ball_open`), the foe shrinks into it in 0.2 s; it falls and bounces for 1 s (`ball_bounce` at 0.2, 0.6, 1 s); 0.5 s; each shake 0.5 s and 0.5 s still (`ball_shake`) |
+| caught | `ball_caught`, 0.5 s of sparkle (a few drawn dots, no picture) |
+| broken free | `ball_break`, the foe grows back in 0.2 s |
+| blocked | `ball_deflect`, the ball knocked away in 0.3 s, an arc of 48 px |
+
+- The `throw` event says the ball, the shakes, and caught or not; the
+  messages come after it, as after a move's `hp`.
+- The timings are the reference's. Its ball sheet (`graphics/ball/`, 32
+  cells) is Studio's look: step 9 draws it.
+
+### Words
+
+- `wg.battle.item.used` (`18:34`); `wg.battle.item.no_effect` (`18:70`);
+  `wg.battle.hp_restored` (`19:387`, three lines); `wg.battle.cured.poison`,
+  `.burn`, `.paralysis` (`19:246`, `19:264`, `19:279`, three lines each;
+  thawed, woke up and snapped out are step 1's); `wg.battle.pumped`
+  (`19:1007`); `wg.battle.mist`, `wg.battle.mist.foe` (`18:142`,
+  `18:143`); `wg.battle.mist.ended`, `wg.battle.mist.ended.foe`
+  (`18:144`, `18:145`).
+- `wg.battle.ball.shake_0` to `shake_3` (`18:63`–`18:66`);
+  `wg.battle.ball.blocked` (`18:69`); `wg.battle.caught` (`18:67`);
+  `wg.battle.dex_added` (`18:68`).
+- `wg.battle.item.fled` (`53:110`).
+- `wg.battle.nickname` (`30:0`); `wg.naming.nickname` (`43:5`).
+- `wg.box.sent` (`30:1`: `[VAR BOX(0001)]` as `{box}`); `wg.box.name`
+  ("Box {number}", below); `wg.bag.no_room` (no Studio line).
+- The boxes' names: Studio's fifteen lines `16:0`–`16:14`. For a sixteenth
+  box the reference writes line `16:1` with its `2` replaced by the
+  number; in Japanese it is a fullwidth "２", so the reference writes
+  "ボックス２" again. The Studio layer makes `wg.box.name` from line
+  `16:1`: its last digit, ASCII or fullwidth, becomes `{number}`.
+- `53:110` and `18:34` hold codes the label converter drops today (the
+  item with its article, a colour). The item's codes are read as
+  `{item}`; the colour is dropped, as for `wg.bag.used`.
+
+### Sounds
+
+New roles of the `audio` config:
+- `caught`: Studio's `catchCreature` (an ME, `audio/me/caughtjingle`);
+- `ball_bounce`, `ball_shake`, `ball_caught`, `ball_break`, `ball_deflect`:
+  the reference plays fixed files, not roles of its sound design. The
+  Studio layer maps them to `audio/se/pokerebond`, `pokemove` and
+  `pokeopenbreak` (`ball_caught` at pitch 180, as the reference's).
+- The import copies them. The sample lacks `pokerebond` and
+  `pokeopenbreak` today.
+- `write_audio_config` does not rewrite an existing `audio.json`: it
+  learns to add the missing roles, keeping the game's own (else the sample
+  never gets them, the trap of step 3's `battle.json`).
+
+### Loading, as the reference's
+
+- The reference reads the ball's sheet at the first throw and keeps it in
+  its cache; its sounds are read as they play.
+- Here: the battle screen reads the catch's six sounds as the bag gives a
+  ball back, before the throw starts. The naming and Pokédex screens load
+  as their features do.
+- The boxes read nothing at start: a stored Pokémon is made when asked.
+- The `smooth` judge measures the first throw and the welcome.
+
+### The Studio layer
+
+- **Items**:
+  - `battle_usable` from `isBattleUsable`;
+  - `BallItem` keeps its kind `ball`; its data gets `catch_rate`
+    (Studio's `catchRate`), `always` when it is 255 and the ball has no
+    rule (the Master Ball), and from its id: `catch_rule` (`dive_ball` →
+    `dive`…, `beast_ball` → `beast`), `caught_friendship` 200
+    (`friend_ball`), `caught_heal` (`heal_ball`), `thief`
+    (`rocket_ball`, if the project has one);
+  - a ball whose rule already carries its bonus gets `catch_rate` 1:
+    Studio's Dive Ball says 3.5 and its rule ×3.5 again (the reference's
+    ×12.25 on water); its Dream Ball says 255 and its rule ×4 asleep
+    (decision 9);
+  - the battle heals keep confusion (today's `STATUSES` drops it); flinch
+    stays dropped;
+  - `StatBoostItem` → `stat_boost`: `stat` from `ATK_STAGE`… (`ACC_STAGE`
+    → `accuracy`; today's `STATS` lacks them), `count`, friendship from
+    `loyaltyMalus`;
+  - `dire_hit` → `focus`, `guard_spec` → `mist` (Studio gives them the
+    bare `HealingItem` kind);
+  - `FleeingItem` → `fleeing`.
+  - The sample's 935 items imported again.
+- **Configs the importer writes** (an imported game runs without the
+  Studio layer):
+  - `battle.json`: `no_catch_flag` (`switch_43`), `cave_condition`,
+    `surfing_condition`, `night_condition` (`switch_12`), its other fields
+    kept (`ultra_beasts`: the config's default, the reference's eleven);
+  - `bag.json`: `battle_pockets`;
+  - `boxes.json`: the fifteen names, `current_value` (`variable_4`);
+  - `party.json`: `stored_flag` (`switch_9`);
+  - `audio.json`: the new roles.
+  - A game with its own `bag.json`, `party.json`, `boxes.json` or
+    `audio.json` gets only the fields (the roles) it lacks, its own kept;
+    an audio role without a file Godot plays is left out unsaid there, as
+    before; a role added keeps a sound file the game already has as it is (the
+    files an earlier import left in MS ADPCM are still written again
+    decoded).
+  - The boxes' names are keyed (`box.1.name`…) and their words written
+    with the translations: `write_boxes_config()` runs before them.
+- **Scripts**: `add_pokemon` (feature 22) and the engine's `give_pokemon`
+  use `party.receive()`; the stored switch is set by it, not by the
+  script context. `add_rename_pokemon` opens the naming screen with the
+  icon (today it logs it as missing): a coroutine, its translated script
+  writes `await add_rename_pokemon(…)`.
+- **Sounds**: `catchCreature` is the `caught` role; the ball's sounds are
+  fixed files (`pokerebond` for a bounce and a ball knocked away,
+  `pokemove`, `pokeopenbreak`), each said once if the project lacks it.
+- **Studio's look** (feature 27): its bag and party screens learn the
+  `battle` and `battle_item` modes (their key words: "Use", as the
+  `menu` mode's).
+
+### What changes elsewhere
+
+- `WgBattleChoice.use_item()`; `WgBattleEvent`'s kinds `throw` and
+  `caught`; the result `caught` (step 1's code above).
+- Every reader of the result: `play()` evolves after `caught` as after
+  `won`; the screen fades as after `won`; step 10 maps it to Studio's
+  `switch_38` (BT_Catch). The reference takes no branch of the event after
+  a catch: neither won, nor escaped, nor lost.
+- `beat_pokemon` was not recorded by step 3: a foe knocked out records it
+  too.
+- The party screen's `battle_item` mode, the bag screen's `battle` mode.
+- `WgServices` gets `boxes`; the save its `boxes` part.
+- `05b-text-keys.md`: the keys above.
+- The README's battle paragraph: the bag and catching.
+
+### The sample
+
+- The player catches a wild Pokémon in the route's grass with the ten
+  Poké Balls of map 3 (`give_item(&"poke_ball", 10)`).
+- Its party has room: the box is reached only by the tests, and by the
+  `play` judge with a party filled first.
+
+### Tests
+
+- **The logic**:
+  - each kind's use and refusal on the battler, and nothing on the
+    `WgPokemon` before the end;
+  - the item taken from the bag when chosen, kept when refused or given
+    back (Dire Hit twice);
+  - an item's place in the turn (after a switch, before a priority move);
+  - the catch rate against hand-computed values: HP, status, each ball's
+    rule alone, the Ultra Beasts, the heavy ball's bounds, the Master
+    Ball against a rare Ultra Beast;
+  - the shakes seeded (0 to 3, caught), the critical capture's thresholds;
+  - blocked: a trainer battle, a rate of 0, the flag; the ball given back;
+  - the result `caught` and the experience after it; a failed throw
+    gives the foe its turn;
+  - a fleeing item, and its refusals.
+- **The screens**:
+  - the bag's `battle` mode: its pockets, only battle items, a refusal
+    said in the bag, Cancel;
+  - the party's `battle_item` mode: the notes, the move for a PP item,
+    Cancel back to the bag;
+  - the throw's timings and sounds, each ending (caught, broken, blocked);
+  - the welcome: the Pokédex line only for a new species, the nickname
+    asked and declined, the icon on the naming screen.
+- **The boxes**: storing (the current box, the next, a new one; refused
+  when `grows` is false), the names past the list, the heal, the stored
+  flag, saved and restored, a stored Pokémon made only when asked.
+- **The Studio layer**: the balls' data from their ids, the X items'
+  stats, Dire Hit and Guard Spec, confusion kept; the configs written by
+  the importer; `wg.box.name` from line `16:1` in English, French and
+  Japanese.
+- **The sample**:
+  - the `play` judge catches a Pokémon in the route (seeded), declines the
+    nickname, then fills the party and catches one to a box;
+  - the `smooth` judge measures the first throw.
+- **Mutations** on the rate formula, each rule, the shake test, the
+  critical thresholds, the store order.
+
+### Choices for Ludovic (decision 9)
+
+| Setting | Default (the reference's) | Studio | Mirage (proposed) | Proposed |
+|---|---|---|---|---|
+| Order of the welcome | — | — | to confirm | the main games': Gotcha, experience, Pokédex, nickname, box. The reference gives the experience last, after naming. With the experience first, the logic writes all its events and the screen welcomes after: simpler. |
+| `battle.nickname_question` | true | true (the reference's option, not in Studio's configs) | to confirm | as is |
+| A blocked ball (trainer, no-catch flag) | given back | given back | to confirm | given back; a `battle.blocked_ball_lost` setting (the main games lose it) |
+| The Dream Ball | Studio's data `catchRate` 255 and its rule ×4 asleep: nearly always caught | the same | to confirm | `catch_rate` 1 and ×4 asleep (the main games'), as the Dive Ball: the Studio layer gives 1 to every ball whose rule carries its bonus |
+| Battle-usable items with no effect (the sample's 27: `x_attack_2`, `dire_hit_2`, `red_flute`…) | the reference uses them up for nothing | the same | to confirm | "This isn't the time for that!", kept |
+| Dire Hit and Guard Spec | — | — | — | now (else step 5, and the bag refuses them until then), with the new `on_stat_decrease_prevention` hook; step 5's Mist move uses it |
+| `boxes.count`, `boxes.size` | 15, 30 | 15, 30 | to confirm | as is |
+| `boxes.grows` | true (a new box when all are full) | true | to confirm | as is |
+| `boxes.heal_stored` | true | true | to confirm | as is |
+| The last item used (the reference's X key in its choice: the last ball or item, used again) | — | the X key | — | step 9, with Studio's choice screen; the bag keeps nothing until then |
+| The branch after a catch | none taken | none | — | step 10: `caught` its own result, the switch `38` |
+
 ## Decisions for Ludovic
 
 1. **Which numbers by default?** The reference mixes older games' numbers.
@@ -707,6 +1145,12 @@ comes at step 9.
    lose `8 × level` until then.
 
    Chosen (Ludovic, 04/12): `badges_variable`, empty by default.
+9. **The bag in battle and catching.** Step 4's choices are in its own
+   table: the welcome's order, the nickname question, a blocked ball, the
+   Dream Ball, the items with no effect, Dire Hit and Guard Spec, the
+   boxes, the last item used, the branch after a catch.
+
+   Chosen (Ludovic, 06/12): every proposal of the table.
 
 ## Where the reference is wrong, and what we do
 
@@ -722,8 +1166,12 @@ comes at step 9.
 | A Pokémon of Ice type can be frozen by a move not of Ice type (Tri Attack). | Ice types never freeze. |
 | A frozen Pokémon hit by a Fire move stays frozen. | It thaws, as the main games (step 5, with the hooks after damage). |
 | A critical capture catches at once. | One shake test, as the main games (step 4). |
-| The Dive Ball counts its bonus twice on water (×12.25). | Once, ×3.5 (step 4). |
-| The Ultra Ball's ×5 against Ultra Beasts never applies. | It applies (step 4). |
+| The Dive Ball counts its bonus twice on water (×12.25): Studio's data and its rule both say 3.5. | Once, ×3.5: the Studio layer gives it `catch_rate` 1 (step 4). |
+| The Master Ball goes through the formula: against an Ultra Beast (×0.1) with a low catch rate, it can fail. | It always catches (step 4). |
+| A wild Pokémon that cannot be caught (catch rate 0, the no-catch switch) gets "The Trainer blocked your Poké Ball!". | The same line for now (Studio has no other); a game gives its own words to `wg.battle.ball.blocked`. |
+| The Beast Ball's ×5 against Ultra Beasts never applies: its test compares the ball object with a name, so every ball gets ×0.1. | It applies (step 4). |
+| A new box's name replaces an ASCII `2` in "Box 2": in Japanese ("ボックス２") every new box is named "Box 2" again. | The last digit, ASCII or fullwidth, is the number (step 4). |
+| Battle-usable items with no battle effect (`x_attack_2`, `red_flute`…) are used up for nothing. | Refused and kept (step 4, decision 9). |
 | An enemy giving EVs in several stats can go past 510 in all. | 510 at most (step 3). |
 | The money lost goes by the level of the Pokémon last on the field. | By the highest level, as the main games (step 3). |
 | After a defeat sending the player away, the event list that started the battle goes on, its event forgotten. | It stops (step 3). |
@@ -753,5 +1201,7 @@ comes at step 9.
   - whole battles seeded, from the first event to the result;
   - mutations: a no-op in the damage formula, the order, each status must
     be MISSED by none.
+- **Step 4:** see its own Tests: every item kind, the catch rate and its
+  rules, the shakes seeded, the boxes.
 - **The sample, from step 2:** the `play` judge walks into the route's
   grass and plays a battle to its end (won, fled, lost), headless.

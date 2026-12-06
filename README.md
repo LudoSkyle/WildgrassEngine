@@ -319,7 +319,7 @@ running away; seeded, so a battle plays again the same. Each move's
 game adds its own. `config/battle.json` holds the formulas' numbers. A
 wild one plays on the battle screen (`battle`, behind `battle_transition`):
 the transition's flashes, the Pokémon and their bars, the messages, FIGHT,
-BAG (to come), POKÉMON and RUN; the battle music (an event's, else the
+BAG, POKÉMON and RUN; the battle music (an event's, else the
 `wild_battle` sound), the victory's (`wild_victory`). Won, each foe gives
 its experience (the reference's formula, its three ways of sharing, the
 Exp. Share) and its EVs; the gauge fills (`experience_gain`), a level shows
@@ -328,11 +328,19 @@ gained a level evolves after the battle. Each foe knocked out counts as
 defeated in the Pokédex. Lost, the player drops money (`payout` by badges
 times the highest level) and goes back to the config's return point, whose
 common event heals; with none, the party is healed where the player stands.
+BAG opens the bag in its battle mode (`battle_pockets`, the items
+`battle_usable`): potions, revives, ethers, X items, Dire Hit, Guard Spec
+and fleeing items, each kind's use registered (`add_item_use`); a ball is
+thrown at once, its rate as the reference's with the main games' critical
+capture, its rule (`catch_rule`: Dive, Dusk, Net, Timer…, `add_catch_rule`)
+and its shakes on the screen. A caught Pokémon shows its Pokédex entry if
+new, is asked its nickname, then joins the party, else a box
+(`Wildgrass.boxes`, `config/boxes.json`).
 
 ```gdscript
 var battle := Wildgrass.battles.create(WgBattleSetup.wild(party, [wild]))
 var events := battle.start()                       # WgBattleEvents to play
-events = battle.choose(WgBattleChoice.use(0))      # or switch_to(), run()
+events = battle.choose(WgBattleChoice.use(0))      # or switch_to(), run(), use_item()
 events = battle.play_turn()                        # battle.needs(), result
 await Wildgrass.battles.start_wild({"species": &"pidgey", "level": 3})
 Wildgrass.battles.register_procedure(&"drain", preload("res://drain.gd"))

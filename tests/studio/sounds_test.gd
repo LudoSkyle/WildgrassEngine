@@ -122,7 +122,7 @@ func test_the_sound_design_and_the_cries_are_written_decoded_and_an_import_again
 	importer.write_audio_config()
 	assert_int(importer.copied).is_equal(copied)
 	# A game imported before: its config kept, the files it has decoded again,
-	# none added, its own kept.
+	# the roles it lacks added (feature 33), a file it has kept as it is.
 	_world.sandbox.write_json("Data/configs/sound_design_config.json", {"soundEffects": {
 		"cursor": {"name": "audio/se/computer_on.wav", "pitch": 100, "volume": 100}, "decision": {"name": "audio/se/bip.wav", "pitch": 100, "volume": 100},
 		"buzzer": {"name": "audio/se/ima.wav", "pitch": 100, "volume": 100}, "cancel": {"name": "audio/se/back.ogg", "pitch": 100, "volume": 100}}})
@@ -130,10 +130,13 @@ func test_the_sound_design_and_the_cries_are_written_decoded_and_an_import_again
 	_world.sandbox.write("game/audio/effects/back.ogg", "the game's own")
 	_file("game/audio/effects/computer_on.wav", Wavs.bytes(Wavs.MONO))
 	DirAccess.remove_absolute(effects + "bip.wav")
-	assert_str(importer.write_audio_config()).is_empty()
+	var path := importer.write_audio_config()
+	var sounds: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string(path)) as Dictionary)["sounds"] if not path.is_empty() else {}
+	assert_array([sounds.keys().has("cancel"), str((sounds.get("cancel", {}) as Dictionary).get("name", "")), sounds.keys().has("buzzer")]).is_equal([true, "back.ogg", false])
 	assert_array([_is_decoded(effects + "computer_on.wav"), FileAccess.file_exists(effects + "bip.wav")]).is_equal([true, false])
 	assert_str(FileAccess.get_file_as_string(effects + "back.ogg")).is_equal("the game's own")
 	assert_int(importer.copied).is_equal(copied + 1)
+	# Said the first time only: a game's own config says nothing.
 	assert_int(importer.problems.count("sound audio/se/ima.wav: Godot does not play it, left out")).is_equal(1)
 
 

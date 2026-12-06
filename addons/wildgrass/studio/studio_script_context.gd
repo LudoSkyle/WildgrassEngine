@@ -52,9 +52,6 @@ const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
 const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
 ## Studio's common event shown as a trainer appears (a player seen in a band).
 const APPEARANCE := 2
-## Studio's switch on when a Pokémon given went to the PC, off when it
-## joined the party.
-const STORED_SWITCH := 9
 ## Studio's order of the stats in a Pokémon's hash (`stats`, `bonus`).
 const HASH_STATS: Array[StringName] = [&"hp", &"attack", &"defense", &"speed", &"special_attack", &"special_defense"]
 ## Studio's order of the contest conditions in a Pokémon's hash.
@@ -607,8 +604,9 @@ func pokemon_from_hash(hash: Dictionary) -> _StudioPokemon:
 
 ## Adds a Pokémon to the party: one given, else species `pokemon_or_id` at
 ## `level`, `shiny` true always, 0 never, n one chance in n, false by the
-## draws. Null, logged, if it cannot be made or the party is full (no PC
-## yet).
+## draws; a full party sends it to a box, the stored switch says so
+## (`Wildgrass.party.receive`, feature 33). Null, logged, if it cannot be
+## made or the party and the boxes are full.
 func add_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -> _StudioPokemon:
 	var given := _StudioPokemon.engine_of(pokemon_or_id)
 	if given == null:
@@ -624,9 +622,8 @@ func add_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -> 
 		elif shiny is int and shiny > 0 and int(maker.draw(0, shiny - 1)) == 0:
 			options["shiny"] = true
 		given = _make(pokemon_or_id, level, options)
-	if given == null or party == null or not bool(party.add(given)):
+	if given == null or party == null or party.receive(given)["where"] == &"none":
 		return null
-	set_gs(STORED_SWITCH, false)
 	return _StudioPokemon.new(given, _events().texts)
 
 
@@ -636,12 +633,27 @@ func add_specific_pokemon(hash: Dictionary) -> _StudioPokemon:
 	return add_pokemon(made) if made != null else null
 
 
-## Adds a Pokémon as `add_pokemon`, then would show the naming screen: not
-## handled yet, logged once.
-func add_rename_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false, _letters := 12) -> _StudioPokemon:
+## Adds a Pokémon as `add_pokemon`, then asks its nickname on the naming
+## screen, `letters` at most, its icon shown (feature 33).
+func add_rename_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false, letters := 12) -> _StudioPokemon:
 	var added := add_pokemon(pokemon_or_id, level, shiny)
-	if added != null:
+	if added == null:
+		return null
+	var events := _events()
+	var pokemon := _StudioPokemon.engine_of(added)
+	var screens: WgScreensService = events.walkers.screens if events.walkers != null else null
+	if screens == null or str(screens.scene_path(&"naming")).is_empty():
 		_unsupported("the naming screen (add_rename_pokemon)")
+		return added
+	var called := events.texts.label(pokemon.display_name())
+	var screen := screens.open(&"naming", {"max": letters, "name": called, "phrase": events.texts.label("wg.naming.nickname", {"pokemon": called}),
+		"icon": pokemon.picture(&"icon")}) as WgNamingScreen
+	if screen == null:
+		return added
+	if not screen.is_closed():
+		await screen.closed
+	if not screen.result.is_empty() and screen.result != called:
+		pokemon.nickname = screen.result
 	return added
 
 

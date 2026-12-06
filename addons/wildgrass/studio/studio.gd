@@ -51,11 +51,14 @@ const MOVEMENT := {
 }
 ## The reference's switches and variables for battles: no escape, no
 ## experience, its scaled and hard ways; the return point a defeat sends the
-## player to (set by the nurse's common event), then common event 3.
+## player to (set by the nurse's common event), then common event 3; no
+## catching (feature 33), and what the balls read: a cave or water under
+## the player, the night's switch.
 const BATTLE := {
 	"no_escape_flag": "switch_41", "no_experience_flag": "switch_42", "scaled_experience_flag": "switch_50",
 	"hard_experience_flag": "switch_40", "return_map_variable": "variable_47", "return_x_variable": "variable_48",
-	"return_y_variable": "variable_49", "defeat_common_event": 3,
+	"return_y_variable": "variable_49", "defeat_common_event": 3, "no_catch_flag": "switch_43",
+	"cave_condition": "on:system_tag=cave", "surfing_condition": "on:system_tag=pond|on:system_tag=sea", "night_condition": "switch_12",
 }
 ## What Studio's paths cost through a cell of these system tags; others 10.
 const PATH_COSTS: Dictionary[String, int] = {"road": 2, "sand": 4, "swamp_border": 20, "deep_swamp": 30, "mach_bike": 1000, "grass": 20}
@@ -65,6 +68,8 @@ const LABELS: Dictionary[String, String] = {
 	"wg.yes": "100011:27",
 	"wg.naming.hint": "9000:162",
 	"wg.naming.phrase": "9000:163",
+	"wg.naming.nickname": "100043:5",
+	"wg.box.name": "100016:1",
 	"wg.trainer.boy": "9000:2",
 	"wg.trainer.girl": "9000:3",
 	"wg.no": "100011:28",
@@ -283,6 +288,7 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.teach.give_up": {"MOVE(0001)": "move"},
 	"wg.teach.did_not": {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"},
 	"wg.wild.appeared": {"PKNAME(0000)": "name"},
+	"wg.naming.nickname": {"PKNAME(0000)": "pokemon"},
 	"wg.bag.used": {"TRNAME(0000)": "player", "ITEM2(0001)": "item"},
 	"wg.bag.not_now": {"TRNAME(0000)": "player"},
 	"wg.evolution.evolving": {"PKNICK(0000)": "pokemon"},
@@ -296,6 +302,12 @@ const LABEL_WORDS: Dictionary[String, String] = {"wg.summary.nature": "nature"}
 ## The labels shown as Studio breaks them: a line break before a word and
 ## its colon that follow a number or a full stop (the memo's `Provenance :`).
 const LABEL_BREAKS: Array[String] = ["wg.summary.met"]
+## The labels whose plural branches say their singular: the player is one
+## (feature 33's "{player} used {item}.", a plural in French).
+const LABEL_SINGULAR: Array[String] = ["wg.battle.item.used"]
+## The labels whose line's last number is the placeholder given: a box's
+## name, Studio's second box ("Box 2", "ボックス２") said for any number.
+const LABEL_NUMBERS: Dictionary[String, String] = {"wg.box.name": "number"}
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
@@ -337,6 +349,8 @@ var _short_code := RegEx.create_from_string("^([^(]+\\([^,)]*)")
 var _gender_branch := RegEx.create_from_string("\\[VAR GENDBR\\([0-9A-Fa-f]{4},([0-9A-Fa-f]{4})\\)\\]([^\\[]*)")
 ## A word between two color codes, whatever its letters.
 var _colored := RegEx.create_from_string("\\[VAR COLOR\\(\\d+\\)\\][^\\[]+\\[VAR COLOR\\(\\d+\\)\\]")
+## The last number of a line, its digits ASCII or fullwidth.
+var _last_number := RegEx.create_from_string("[0-9０-９]+(?!.*[0-9０-９])")
 ## A number or a full stop, then spaces before a word and its colon.
 var _breaks := RegEx.create_from_string("([\\d.}])\\s+(?=[^\\s:]+ ?:)")
 
@@ -389,6 +403,7 @@ func install(engine_texts: _Texts, items: _Items, quests: _Quests, species: _Spe
 	_config.add_source(&"save", _save)
 	_config.add_source(&"options", _options)
 	_config.add_source(&"bag", _bag)
+	_config.add_source(&"boxes", _boxes)
 	_config.add_source(&"title", _title)
 	_config.add_source(&"pokemon", _pokemon)
 	_config.add_source(&"party", _party)
@@ -482,6 +497,18 @@ func _bag() -> Dictionary:
 	given["pockets"] = _StudioItems.pockets()
 	# The reference's bag opens compact until its X turns it.
 	given["info"] = "compact"
+	given["battle_pockets"] = _StudioItems.BATTLE_POCKETS.duplicate()
+	return given
+
+
+## Studio's boxes (feature 33): its fifteen names, the current box's
+## variable.
+func _boxes() -> Dictionary:
+	var given := _StudioData.BOXES_CONFIG.duplicate(true)
+	var names := []
+	for number in _StudioData.BOX_COUNT:
+		names.append("{text:%d:%d}" % [_StudioData.BOX_NAMES, number])
+	given["names"] = names
 	return given
 
 
@@ -583,11 +610,18 @@ func _label_codes(label: String, line: String) -> String:
 		said = said.replace(branch.get_string(), _gendered(branch.get_string(1).hex_to_int(), branch.get_string(2)))
 	# A plural branch on a value the label names: that value's choice.
 	for branch: RegExMatch in _plural_branch.search_all(line):
+		if label in LABEL_SINGULAR:
+			var lengths := branch.get_string(3).hex_to_int()
+			var after := branch.get_string(4)
+			said = said.replace(branch.get_string(), after.substr(0, lengths & 0xFF) + after.substr((lengths & 0xFF) + (lengths >> 8)))
+			continue
 		var plural: Variant = _named(named, "%s(%s)" % [branch.get_string(1), branch.get_string(2)])
 		if plural != null:
 			said = said.replace(branch.get_string(), _plural(str(plural), branch.get_string(3).hex_to_int(), branch.get_string(4)))
 	if LABEL_WORDS.has(label):
 		said = _colored.sub(said, "{%s}" % LABEL_WORDS[label])
+	if LABEL_NUMBERS.has(label):
+		said = _last_number.sub(said, "{%s}" % LABEL_NUMBERS[label])
 	for found: RegExMatch in _codes.search_all(line):
 		var value: Variant = _named(named, found.get_string(1))
 		said = said.replace(found.get_string(), "{%s}" % value if value != null else "")

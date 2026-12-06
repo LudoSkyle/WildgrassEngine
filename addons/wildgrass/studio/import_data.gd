@@ -19,6 +19,9 @@ func _initialize() -> void:
 	print("%d species, %d types written" % [importer.write_species(), importer.write_types()])
 	print("%d moves, %d abilities, %d natures written" % [importer.write_moves(), importer.write_abilities(), importer.write_natures()])
 	print("%d items, %d zones, %d wild groups written" % [importer.write_items(), importer.write_zones(), importer.write_encounters()])
+	var boxes := importer.write_boxes_config()
+	if not boxes.is_empty():
+		print("the boxes' names: %s" % boxes)
 	var translations := importer.write_translations()
 	if not translations.is_empty():
 		print("their words: %s; list its translations in Project Settings > Localization" % translations)

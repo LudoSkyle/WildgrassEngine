@@ -21,7 +21,12 @@ const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 ## The party screen as the reference's (feature 25): the Pokémon chosen into
 ## variable 43, an item to hold chosen among the items, balls, medicine and
 ## berries.
-const PARTY_CONFIG := {"chosen_value": "variable_43", "hold_pockets": ["items", "balls", "medicine", "berries"], "evolution_checks": "res://addons/wildgrass/studio/studio_evolution_checks.gd"}
+const PARTY_CONFIG := {"chosen_value": "variable_43", "hold_pockets": ["items", "balls", "medicine", "berries"], "evolution_checks": "res://addons/wildgrass/studio/studio_evolution_checks.gd",
+	"stored_flag": "switch_9"}
+## A sound the design names without a file Godot plays: said only if its
+## role is written.
+const MISSING_SOUND := "?missing:"
+const MISSING_FORMAT := "?format"
 
 ## The texts of each kind, by the field that holds them.
 const TEXT_FIELDS: Dictionary[StringName, Array] = {
@@ -45,6 +50,12 @@ const DAYTIME_CONFIG := {"moment_flags": {
 	"day": ["switch_10", "switch_11"], "night": ["switch_10", "switch_12"],
 	"dawn": ["switch_10", "switch_13"], "dusk": ["switch_10", "switch_14"],
 }}
+
+## The boxes' names, Studio's fifteen lines (feature 33), and the current
+## box's variable, as the reference's.
+const BOX_NAMES := 100016
+const BOX_COUNT := 15
+const BOXES_CONFIG := {"current_value": "variable_4"}
 
 ## The Studio project's `Data` folder.
 var data_folder := ""
@@ -161,50 +172,96 @@ func write_config() -> String:
 
 ## Writes the `bag` config as Studio's bag, unless the game has one: its
 ## pockets in Studio's order (the engine's words), its limit, its info
-## compact. Returns its path, or "".
+## compact, its battle pockets; a game with its own gets the battle pockets
+## if it lacks them (feature 33). Returns its path, or "".
 func write_bag_config() -> String:
 	var path := _paths.resolve(&"config", "bag.json")
 	if FileAccess.file_exists(path):
-		return ""
+		return _write_or_add(path, {"battle_pockets": _StudioItems.BATTLE_POCKETS.duplicate()})
 	var pockets := []
 	for pocket: Dictionary in _StudioItems.POCKETS:
 		var kept := pocket.duplicate()
 		kept.erase("socket")
 		kept["name"] = "wg.pocket.%s" % pocket["id"]
 		pockets.append(kept)
-	var given := {"pockets": pockets, "info": "compact"}
+	var given := {"pockets": pockets, "info": "compact", "battle_pockets": _StudioItems.BATTLE_POCKETS.duplicate()}
 	var settings := _studio_config("settings_config")
 	if settings.has("maxBagItemCount"):
 		given["max_count"] = int(settings["maxBagItemCount"])
 	return _write_config(path, given)
 
 
-## Writes the `audio` config as Studio's sound design, unless the game has
-## one: each sound's file found as Studio finds it (`Choose.wav` is
-## `choose.wav`) and copied into the game's folder of its kind; one with no
-## file, or none Godot plays, left out and said. A game with the config
-## keeps it and its files, but those an earlier import left in MS ADPCM,
-## written again decoded.
-## Returns its path, or "".
+## Writes the `audio` config as Studio's sound design: each sound's file
+## found as Studio finds it (`Choose.wav` is `choose.wav`) and copied into
+## the game's folder of its kind; one with no file, or none Godot plays,
+## left out and said. A game with its own gets only the roles it lacks
+## (feature 33's ball sounds) that have a file, nothing said, its own kept,
+## a file it has already kept as it is, and its files an earlier import
+## left in MS ADPCM written again decoded. Returns its path, or "".
 func write_audio_config() -> String:
 	var path := _paths.resolve(&"config", "audio.json")
-	var kept := FileAccess.file_exists(path)
 	var game := _Paths.new(false)
 	var folders := WgAudioConfig.new().folders
-	var sounds := _StudioSounds.named_sounds(_studio_config("sound_design_config"), func(kind: String, design_name: String) -> String:
+	var sources: Dictionary[String, String] = {}
+	var found := _StudioSounds.named_sounds(_studio_config("sound_design_config"), func(_kind: String, design_name: String) -> String:
 		var source := _StudioSounds.design_file(data_folder, design_name)
 		if source.is_empty() or not _StudioSounds.is_played(source):
-			if not kept:
-				problems.append("sound %s: %s, left out" % [design_name, "no file" if source.is_empty() else "Godot does not play it"])
+			# Said only if the role is written.
+			return MISSING_SOUND + design_name + ("" if source.is_empty() else MISSING_FORMAT)
+		sources[source.get_file()] = source
+		return source.get_file())
+	var given := {}
+	var sounds := found
+	if FileAccess.file_exists(path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not parsed is Dictionary:
+			problems.append("%s: not a JSON object, the sound design not written" % path)
 			return ""
-		var file := source.get_file()
-		var target := game.resolve(&"audio", folders[SOUND_FOLDERS[kind]] + "/" + file)
-		if kept and not (FileAccess.file_exists(target) and _StudioSounds.is_decoded(source)):
-			return ""
-		return file if _copy(source, target) else "")
-	if kept or sounds.is_empty():
+		given = parsed
+		var own: Dictionary = given.get("sounds", {}) if given.get("sounds") is Dictionary else {}
+		sounds = {}
+		for role: String in found:
+			if not own.has(role):
+				sounds[role] = found[role]
+				continue
+			# Its own kept, but a copy left in MS ADPCM written again decoded.
+			var name := str(found[role]["name"])
+			var target := game.resolve(&"audio", folders[SOUND_FOLDERS[str(found[role]["kind"])]] + "/" + name)
+			if sources.has(name) and FileAccess.file_exists(target) and _StudioSounds.is_decoded(sources[name]):
+				_copy(sources[name], target)
+	var written := {}
+	for role: String in sounds:
+		var sound: Dictionary = sounds[role]
+		var name := str(sound["name"])
+		if name.begins_with(MISSING_SOUND):
+			var missing := name.trim_prefix(MISSING_SOUND)
+			# A game's own config: said the first time only, as before.
+			if not given.is_empty():
+				continue
+			problems.append("sound %s: %s, left out" % [missing.trim_suffix(MISSING_FORMAT), "Godot does not play it" if missing.ends_with(MISSING_FORMAT) else "no file"])
+			continue
+		var target := game.resolve(&"audio", folders[SOUND_FOLDERS[str(sound["kind"])]] + "/" + name)
+		if not given.is_empty() and FileAccess.file_exists(target) or _copy(sources[name], target):
+			written[role] = sound
+	if written.is_empty():
 		return ""
-	return _write_config(path, {"sounds": sounds})
+	var all: Dictionary = given.get("sounds", {}) if given.get("sounds") is Dictionary else {}
+	all.merge(written)
+	given["sounds"] = all
+	return _write_config(path, given)
+
+
+## The `boxes` config as Studio's: its fifteen names (Studio's lines; keyed
+## here, their words written with the translations) and the current box's
+## variable. Written before `write_translations()`. A game with its own
+## gets only what it lacks. Returns its path, or "".
+func write_boxes_config() -> String:
+	var names := []
+	for number in BOX_COUNT:
+		names.append(_keyed("{text:%d:%d}" % [BOX_NAMES, number], "box.%d.name" % (number + 1)))
+	var given := BOXES_CONFIG.duplicate(true)
+	given["names"] = names
+	return _write_or_add(_paths.resolve(&"config", "boxes.json"), given)
 
 
 ## A Studio config file, `Data/configs/<name>.json`; {} if missing or broken.
@@ -212,6 +269,40 @@ func _studio_config(file_name: String) -> Dictionary:
 	var source := _paths.resolve(&"data", "configs/%s.json" % file_name)
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(source)) if FileAccess.file_exists(source) else null
 	return data if data is Dictionary else {}
+
+
+## `given` written into the config file at `path`; a file there keeps its
+## own fields and gets only those it lacks. Returns its path, or "" if
+## nothing was written.
+func _write_or_add(path: String, given: Dictionary) -> String:
+	if not FileAccess.file_exists(path):
+		return _write_config(path, given)
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		problems.append("%s: not a JSON object, left as it is" % path)
+		return ""
+	# JSON reads every number as a float: a whole one written back as it was.
+	var data: Dictionary = _whole_numbers(parsed)
+	var added := false
+	for key: String in given:
+		if not data.has(key):
+			data[key] = given[key]
+			added = true
+	return _write_config(path, data) if added else ""
+
+
+## `value` with its whole floats as ints, in its arrays and dictionaries too.
+static func _whole_numbers(value: Variant) -> Variant:
+	if value is float and is_equal_approx(value, roundf(value)) and absf(value) < 1e15:
+		return int(value)
+	if value is Array:
+		return (value as Array).map(_whole_numbers)
+	if value is Dictionary:
+		var whole := {}
+		for key: Variant in value:
+			whole[key] = _whole_numbers((value as Dictionary)[key])
+		return whole
+	return value
 
 
 func _write_config(path: String, given: Dictionary) -> String:
@@ -229,7 +320,7 @@ func _write_config(path: String, given: Dictionary) -> String:
 func write_party_config() -> String:
 	var path := _paths.resolve(&"config", "party.json")
 	if FileAccess.file_exists(path):
-		return ""
+		return _write_or_add(path, {"stored_flag": PARTY_CONFIG["stored_flag"]})
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:

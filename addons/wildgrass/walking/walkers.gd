@@ -111,15 +111,17 @@ func _init(logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks
 
 ## `faces:<data>` in a story condition: the cell the player faces has that
 ## tile data set (feature 2); `faces:<data>=<value>`, set to that value.
-## False without a player.
+## `on:<data>` and `on:<data>=<value>`, the cell the player stands on
+## (feature 33: a cave, the sea). False without a player.
 func _story_term(read: Variant, term: String, _node: Node) -> Variant:
-	if read != null or not term.begins_with("faces:"):
+	if read != null or not (term.begins_with("faces:") or term.begins_with("on:")):
 		return read
 	var player := maps.traveller as WgWalker
 	if player == null:
 		return false
-	var parts := term.substr(6).split("=", true, 1)
-	var found: Variant = tiles.data(player.cell + player.facing, StringName(parts[0].strip_edges()))
+	var facing := term.begins_with("faces:")
+	var parts := term.substr(6 if facing else 3).split("=", true, 1)
+	var found: Variant = tiles.data(player.cell + (player.facing if facing else Vector2i.ZERO), StringName(parts[0].strip_edges()))
 	if parts.size() > 1:
 		return found != null and str(found) == parts[1].strip_edges()
 	return _is_set(found)

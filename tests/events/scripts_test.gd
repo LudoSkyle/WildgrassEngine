@@ -238,3 +238,17 @@ func test_the_party_s_words_give_a_pokemon_and_name_the_trainer() -> void:
 	var given := _world.party.at(0)
 	assert_array([given.species, given.level, given.nickname]).is_equal([&"pichu", 7, "Zap"])
 	assert_bool(_world.pokedex.is_caught(&"pichu")).is_true()
+
+
+func test_a_pokemon_given_to_a_full_party_goes_to_a_box() -> void:
+	var pichu := WgSpecies.new()
+	pichu.id = &"pichu"
+	pichu.forms.append(WgSpeciesForm.new())
+	_world.species.register(pichu)
+	_world.pokemon.reset()
+	for _index in _world.party.config().size:
+		_world.party.add(_world.pokemon.make(&"pichu", 5))
+	_autorun([_script("set_flag(&\"switch_1\", give_pokemon(&\"pichu\", 7))")] as Array[WgEventCommand])
+	await _run(3)
+	assert_bool(_world.story.has(&"switch_1")).is_true()
+	assert_int(_world.boxes.at(0, 0).level).is_equal(7)

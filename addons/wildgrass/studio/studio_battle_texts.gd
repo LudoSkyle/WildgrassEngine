@@ -43,6 +43,12 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.already.confusion": "100019:354",
 	"wg.battle.flinched": "100019:363",
 	"wg.battle.recoil": "100019:378",
+	"wg.battle.hp_restored": "100019:387",
+	"wg.battle.cured.poison": "100019:246",
+	"wg.battle.cured.burn": "100019:264",
+	"wg.battle.cured.paralysis": "100019:279",
+	"wg.battle.pumped": "100019:1007",
+	"wg.battle.mist.protected": "100019:845",
 }
 ## The keys about no Pokémon or the player's only, Struggle's name, and
 ## the screen's words.
@@ -78,6 +84,22 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.no_pp": "100018:85",
 	"wg.battle.nothing": "100018:106",
 	"wg.battle.struggle": "100006:165",
+	"wg.battle.item.used": "100018:34",
+	"wg.battle.item.no_effect": "100018:70",
+	"wg.battle.item.fled": "100053:110",
+	"wg.battle.mist": "100018:142",
+	"wg.battle.mist.foe": "100018:143",
+	"wg.battle.mist.ended": "100018:144",
+	"wg.battle.mist.ended.foe": "100018:145",
+	"wg.battle.ball.shake_0": "100018:63",
+	"wg.battle.ball.shake_1": "100018:64",
+	"wg.battle.ball.shake_2": "100018:65",
+	"wg.battle.ball.shake_3": "100018:66",
+	"wg.battle.caught": "100018:67",
+	"wg.battle.dex_added": "100018:68",
+	"wg.battle.ball.blocked": "100018:69",
+	"wg.battle.nickname": "100030:0",
+	"wg.box.sent": "100030:1",
 }
 ## A stat's lines: its change's first line, then 3 lines a stat in
 ## `WgBattle.STAT_ORDER`.
@@ -115,6 +137,16 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"TRNAME(0000)": "player", "NUM5(0001)": "money"}
 		elif key.begins_with("wg.battle.gained"):
 			all[key] = {"010C(0000)": "pokemon", "NUM7(0001)": "exp", "NUMBRNCH(0001)": "plural"}
+		elif key.begins_with("wg.battle.pumped"):
+			all[key] = {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"}
+		elif key == "wg.battle.item.used":
+			all[key] = {"TRNAME(0000)": "player", "ITEM2(0001)": "item"}
+		elif key == "wg.battle.item.fled":
+			all[key] = {"0109(0001)": "item", "ITEM2(0001)": "item"}
+		elif key in ["wg.battle.caught", "wg.battle.dex_added", "wg.battle.nickname"]:
+			all[key] = {"PKNAME(0000)": "pokemon"}
+		elif key == "wg.box.sent":
+			all[key] = {"PKNICK(0000)": "pokemon", "BOX(0001)": "box"}
 		else:
 			all[key] = {"PKNICK(0000)": "pokemon"}
 	return all

@@ -47,6 +47,17 @@ func on_status_prevention(_battle: WgBattle, _target: WgBattler, _status: String
 	return &""
 
 
+## `stat` of `target` is to be lowered by `stages`: `PREVENT` keeps it
+## (Mist, step 4; its message given).
+func on_stat_decrease_prevention(_battle: WgBattle, _target: WgBattler, _stat: StringName, _stages: int, _launcher: WgBattler, _move: WgMove) -> StringName:
+	return &""
+
+
+## Once it has ended by its counter, at the end of a turn (Mist's words).
+func on_delete(_battle: WgBattle) -> void:
+	pass
+
+
 ## The end of turn's event of this effect (poison's damage…).
 func on_end_turn_event(_battle: WgBattle) -> void:
 	pass

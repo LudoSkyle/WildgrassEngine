@@ -304,6 +304,38 @@ func test_the_battles_words_are_studio_s_lines_the_player_s_a_wild_one_s_and_a_t
 	assert_bool(TranslationServer.get_loaded_locales().has("index")).is_false()
 
 
+func test_the_bag_s_and_the_catch_s_words_are_studio_s_lines() -> void:
+	var battle := {
+		34: ["[VAR TRNAME(0000)] used [VAR iCOLOR2(0001)][VAR ITEM2(0001)].", "[VAR TRNAME(0000)] utilise[VAR NUMBRNCH(0000,0200)]nt [VAR 1402(0001)][VAR ITEM2(0001)] !"],
+		67: ["Gotcha! [VAR PKNAME(0000)] was caught!", "Et hop ! [VAR PKNAME(0000)] attrapé !"],
+	}
+	var rows := PackedStringArray(["en,fr"])
+	for line in 72:
+		rows.append("\"%s\",\"%s\"" % battle.get(line, ["x", "x"]))
+	_world.sandbox.write("Data/Text/Dialogs/100018.csv", "\n".join(rows) + "\n")
+	var fled := PackedStringArray(["en,fr"])
+	for line in 111:
+		fled.append("\"You used [VAR 1302(0001,0000)][VAR 0109(0001)].\",\"Vous utilisez [VAR 1402(0001,0000)][VAR ITEM2(0001)] !\"" if line == 110 else "x,x")
+	_world.sandbox.write("Data/Text/Dialogs/100053.csv", "\n".join(fled) + "\n")
+	_world.sandbox.write("Data/Text/Dialogs/100030.csv", "en,fr\nx,x\n\"[VAR PKNICK(0000)] has been transferred to [VAR BOX(0001)]!\",\"[VAR PKNICK(0000)] transféré dans la [VAR BOX(0001)] !\"\n")
+	_world.sandbox.write("Data/Text/Dialogs/100016.csv", "en,fr,ja\nBox 1,Boîte 1,ボックス１\nBox 2,Boîte 2,ボックス２\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var values := {"player": "Red", "item": "Potion", "pokemon": "Pichu", "box": "Box 3"}
+	var said := func() -> Array:
+		return ["wg.battle.item.used", "wg.battle.caught", "wg.battle.item.fled", "wg.box.sent"].map(func(key: String) -> String: return _world.texts.label(key, values))
+	assert_array(said.call()).is_equal(["Red used Potion.", "Gotcha! Pichu was caught!", "You used Potion.", "Pichu has been transferred to Box 3!"])
+	assert_str(_world.texts.label("wg.box.name", {"number": 16})).is_equal("Box 16")
+	_world.texts.language = "fr"
+	# The player is one: the plural branch's singular.
+	assert_array(said.call()).is_equal(["Red utilise Potion !", "Et hop ! Pichu attrapé !", "Vous utilisez Potion !", "Pichu transféré dans la Box 3 !"])
+	assert_str(_world.texts.label("wg.box.name", {"number": 16})).is_equal("Boîte 16")
+	_world.texts.language = "ja"
+	assert_str(_world.texts.label("wg.box.name", {"number": 16})).is_equal("ボックス16")
+	# The boxes' names: Studio's lines.
+	assert_str(_world.boxes.name(1)).is_equal("ボックス２")
+
+
 func test_a_word_s_pauses_wait_as_studio_s() -> void:
 	var rows := PackedStringArray(["en,fr"])
 	for line in 102:
@@ -384,8 +416,12 @@ func test_the_battles_sounds_switches_and_variables_are_the_reference_s() -> voi
 			"moveVeryEffective": {"name": "audio/se/hitplus.wav", "pitch": 100, "volume": 100}, "experienceGain": {"name": "audio/se/exp_sound.wav", "pitch": 100, "volume": 100}},
 		"backgroundMusic": {"baseWildBattle": {"name": "audio/bgm/wild.ogg", "volume": 100, "pitch": 100}, "baseWildDefeat": {"name": "audio/bgm/won.ogg", "volume": 90, "pitch": 100}}})
 	_world.sandbox.write("audio/se/Down.wav", "down")
+	_world.sandbox.write("audio/se/pokeopenbreak.wav", "open")
 	_studio = StudioProject.install(_world)
 	var sounds := _world.audio.config().sounds
+	# A ball's sounds: the reference's files, one at its pitch (feature 33).
+	assert_that(sounds["ball_caught"]).is_equal({"kind": "effect", "name": _world.sandbox.root + "audio/se/pokeopenbreak.wav", "volume": 100.0, "pitch": 180.0})
+	assert_that(sounds["ball_break"]["pitch"]).is_equal(100.0)
 	var root := _world.sandbox.root
 	assert_array([sounds["send_out"]["name"], sounds["stat_fall"]["name"], sounds["move_very_effective"]["name"], sounds["wild_battle"]["name"], sounds["wild_victory"]["kind"]]).is_equal(
 		[root + "audio/se/fall.wav", root + "audio/se/down.mp3", root + "audio/se/hitplus.wav", root + "audio/bgm/wild.ogg", "music"])
@@ -397,6 +433,11 @@ func test_the_battles_sounds_switches_and_variables_are_the_reference_s() -> voi
 		["switch_41", "switch_42", "switch_50", "switch_40"])
 	assert_array([rules.return_map_variable, rules.return_x_variable, rules.return_y_variable, rules.defeat_common_event]).is_equal(
 		["variable_47", "variable_48", "variable_49", 3])
+	# What the balls read (feature 33).
+	assert_array([rules.no_catch_flag, rules.cave_condition, rules.surfing_condition, rules.night_condition]).is_equal(
+		["switch_43", "on:system_tag=cave", "on:system_tag=pond|on:system_tag=sea", "switch_12"])
+	assert_array([_world.party.config().stored_flag, _world.boxes.config().current_value, _world.bag.config().battle_pockets]).is_equal(
+		["switch_9", "variable_4", ["items", "balls", "medicine", "berries"]])
 
 
 func test_a_menu_sound_the_project_names_is_kept() -> void:
