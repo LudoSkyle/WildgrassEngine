@@ -17,6 +17,7 @@ const KEYS: Dictionary[StringName, String] = {
 	&"state": "state", &"zoom": "zoom", &"angle": "angle", &"oy_offset": "offset_y", &"ox_offset": "offset_x",
 	&"opacity": "opacity", &"wait": "wait", &"chara": "chara",
 }
+## The formats of the sounds the engine takes.
 const SOUND_FORMATS: Array[String] = ["ogg", "wav", "mp3"]
 
 ## What was met and left, for the report.
@@ -27,6 +28,7 @@ var sounds_folder := "res://audio/effects/particles"
 
 ## Studio's project root (the folder holding `Data`).
 var _root := ""
+var _data_folder := ""
 var _data: Array = []
 ## Studio's screen units a game pixel is: its characters' tile zoom.
 var _zoom := 0.5
@@ -35,6 +37,7 @@ var _zoom := 0.5
 ## `data_folder`: Studio's `Data` folder.
 func _init(data_folder: String) -> void:
 	_root = data_folder.get_base_dir()
+	_data_folder = data_folder
 	var read: Variant = _Reader.new().read_file(data_folder.path_join("Animations/Particles.dat"))
 	if read is Array:
 		_data = read
@@ -171,14 +174,12 @@ func _sound(value: Variant) -> Variant:
 	return sound_name
 
 
-## The file of Studio's sound `value`, in any of its formats; "" if none.
+## The file of Studio's sound `value` (`audio/particles/step_Puddle`), found
+## as Studio finds it, its name in any case; "" if none or in a format the
+## engine does not take.
 func _sound_file(value: Variant) -> String:
-	var path := str(value[0] if value is Array else value)
-	for format in SOUND_FORMATS:
-		var file := _root.path_join("%s.%s" % [path, format])
-		if FileAccess.file_exists(file):
-			return file
-	return ""
+	var file := _StudioSounds.design_file(_data_folder, str(value[0] if value is Array else value))
+	return file if file.get_extension() in SOUND_FORMATS else ""
 
 
 ## The picture at `path`: imported, else read from its file; null if none.
