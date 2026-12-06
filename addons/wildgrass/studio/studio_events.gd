@@ -1,5 +1,3 @@
-# gdlint: disable=max-file-lines
-# Over 1000 lines since the 100-column reformat: split by subject next.
 ## A Studio map's events (feature 10 quater): read from its RPG Maker map
 ## file and written as the engine's events (feature 21), one to one: every
 ## page, its condition, look and trigger, and every command, as the class
@@ -10,6 +8,9 @@ const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
+const _Routes := preload("res://addons/wildgrass/studio/studio_event_routes.gd")
+const _Commands := preload("res://addons/wildgrass/studio/studio_event_commands.gd")
+const _Conditions := preload("res://addons/wildgrass/studio/studio_event_conditions.gd")
 
 ## RPG Maker's commands, by code, as the report names them.
 const COMMANDS: Dictionary[int, String] = {
@@ -177,16 +178,17 @@ var _reader := _Reader.new()
 var _script_method := RegEx.create_from_string(
 	"^\\s*(?:[A-Za-z_][\\w]*::)*(?:[$@]?[A-Za-z_]\\w*(?:\\([^()]*\\))?\\.)*([A-Za-z_]\\w*[?!]?)"
 )
-var _items: Dictionary[int, StringName] = {}
+var _routes: _Routes
+var _commands: _Commands
 
 
 ## The code of a command of Studio's list; 0 for anything else.
-static func _code_of(command: Variant) -> int:
+static func code_of(command: Variant) -> int:
 	return int((command as Dictionary).get("code", 0)) if command is Dictionary else 0
 
 
 ## The parameters of a command of Studio's list; `missing` without any.
-static func _parameters_of(command: Variant, missing: Array = []) -> Array:
+static func parameters_of(command: Variant, missing: Array = []) -> Array:
 	var found: Variant = (
 		(command as Dictionary).get("parameters", missing) if command is Dictionary else missing
 	)
@@ -196,6 +198,8 @@ static func _parameters_of(command: Variant, missing: Array = []) -> Array:
 func _init(data: String) -> void:
 	data_folder = data
 	messages = _StudioMessages.new(data)
+	_routes = _Routes.new(self)
+	_commands = _Commands.new(self)
 	texture_of = func(path: String) -> Texture2D:
 		return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
@@ -230,8 +234,8 @@ func berry_commons() -> Array[int]:
 			for command: Variant in commons[number].get("list", []):
 				if (
 					command is Dictionary
-					and _code_of(command) in [111, 355, 655]
-					and _parameters_of(command, []).any(
+					and code_of(command) in [111, 355, 655]
+					and parameters_of(command, []).any(
 						func(part: Variant) -> bool: return str(part).contains("Berries.")
 					)
 				):
@@ -244,8 +248,8 @@ func berry_commons() -> Array[int]:
 func is_berry_tree(event: Dictionary) -> bool:
 	for page: Variant in event.get("pages", []):
 		for command: Variant in (page as Dictionary).get("list", []) if page is Dictionary else []:
-			if command is Dictionary and _code_of(command) == 117:
-				var parameters: Array = _parameters_of(command)
+			if command is Dictionary and code_of(command) == 117:
+				var parameters: Array = parameters_of(command)
 				if not parameters.is_empty() and int(parameters[0]) in berry_commons():
 					return true
 	return false
@@ -279,7 +283,7 @@ static func sheets_of(events: Array[Dictionary], lists: Array = []) -> Array[Str
 				found.append(name)
 			all_lists.append(page.get("list", []))
 			all_lists.append([{"code": 209, "parameters": [0, page.get("move_route", {})]}])
-	for step in _route_steps(all_lists, 41):
+	for step in _Routes.route_steps(all_lists, 41):
 		var name := str((step.get("parameters", [""]) as Array)[0])
 		if not name.is_empty() and not name in found:
 			found.append(name)
@@ -287,13 +291,13 @@ static func sheets_of(events: Array[Dictionary], lists: Array = []) -> Array[Str
 		for command: Variant in list if list is Array else []:
 			if not command is Dictionary:
 				continue
-			var parameters: Array = _parameters_of(command)
+			var parameters: Array = parameters_of(command)
 			var names: Array[String] = []
 			# The player's graphic (322), and the sheets of a look Studio's
 			# scripts set (`set_appearance_set('player')`).
-			if _code_of(command) == 322 and parameters.size() > 3:
+			if code_of(command) == 322 and parameters.size() > 3:
 				names.append(str(parameters[3]))
-			elif _code_of(command) in [355, 655] and not parameters.is_empty():
+			elif code_of(command) in [355, 655] and not parameters.is_empty():
 				for found_set in _appearance_set.search_all(str(parameters[0])):
 					for who: String in ["m", "f"]:
 						for state: String in LOOK_STATES:
@@ -307,7 +311,7 @@ static func sheets_of(events: Array[Dictionary], lists: Array = []) -> Array[Str
 ## The names of the sound effects the routes of `lists` play.
 static func effects_of(lists: Array) -> Array[String]:
 	var found: Array[String] = []
-	for step in _route_steps(lists, 44):
+	for step in _Routes.route_steps(lists, 44):
 		var sound: Variant = (step.get("parameters", [{}]) as Array)[0]
 		var name := str((sound as Dictionary).get("name", "")) if sound is Dictionary else ""
 		if not name.is_empty() and not name in found:
@@ -321,10 +325,10 @@ static func event_sounds_of(lists: Array) -> Array[Array]:
 	var found: Array[Array] = []
 	for list: Variant in lists:
 		for command: Variant in list if list is Array else []:
-			var code := _code_of(command) if command is Dictionary else 0
+			var code := code_of(command) if command is Dictionary else 0
 			# The battles' music (132) is copied as music.
 			if EVENT_SOUNDS.has(code) or code == 132:
-				var sound: Variant = _parameters_of(command, [{}])[0]
+				var sound: Variant = parameters_of(command, [{}])[0]
 				var name := (
 					str((sound as Dictionary).get("name", "")) if sound is Dictionary else ""
 				)
@@ -340,28 +344,13 @@ static func pictures_of(lists: Array) -> Array[Array]:
 	var found: Array[Array] = []
 	for list: Variant in lists:
 		for command: Variant in list if list is Array else []:
-			if not command is Dictionary or _code_of(command) not in [222, 231]:
+			if not command is Dictionary or code_of(command) not in [222, 231]:
 				continue
-			var p: Array = _parameters_of(command)
-			var kind := "transitions" if _code_of(command) == 222 else "pictures"
+			var p: Array = parameters_of(command)
+			var kind := "transitions" if code_of(command) == 222 else "pictures"
 			var named := str(p[0] if kind == "transitions" else p[1])
 			if not named.is_empty() and not [kind, named] in found:
 				found.append([kind, named])
-	return found
-
-
-## The route commands of `code` in the routes the commands of `lists` set.
-static func _route_steps(lists: Array, code: int) -> Array[Dictionary]:
-	var found: Array[Dictionary] = []
-	for list: Variant in lists:
-		for command: Variant in list if list is Array else []:
-			if command is Dictionary and _code_of(command) == 209:
-				var route: Variant = _parameters_of(command, [0, {}])[1]
-				for step: Variant in (
-					(route as Dictionary).get("list", []) if route is Dictionary else []
-				):
-					if step is Dictionary and _code_of(step) == code:
-						found.append(step)
 	return found
 
 
@@ -369,104 +358,6 @@ static func _route_steps(lists: Array, code: int) -> Array[Dictionary]:
 ## finds it (`_StudioSounds.sound_file`). "" if none.
 static func sound_file(data: String, folder: String, name: String) -> String:
 	return _StudioSounds.sound_file(data, folder, name)
-
-
-## Picture `name` of `kind` (`pictures`, `transitions`) where the game has
-## it; null, reported, if it has none.
-func _picture(kind: String, name: String) -> Texture2D:
-	var path := (pictures_folder if kind == "pictures" else transitions_folder).path_join(
-		name + ".png"
-	)
-	var found: Texture2D = texture_of.call(path) if texture_of.is_valid() else null
-	if found == null:
-		problems.append("no picture %s" % path)
-	return found
-
-
-## A picture command (231 to 235) as `WgEventPicture`.
-func _picture_command(code: int, p: Array) -> WgEventPicture:
-	var made := WgEventPicture.new()
-	made.number = clampi(int(p[0]), 1, 50)
-	match code:
-		231, 232:
-			made.action = WgEventPicture.Action.SHOW if code == 231 else WgEventPicture.Action.MOVE
-			if code == 231:
-				made.texture = _picture("pictures", str(p[1])) if not str(p[1]).is_empty() else null
-			else:
-				made.seconds = int(p[1]) / 30.0
-			made.origin = clampi(int(p[2]), 0, 1) as WgEventPicture._Screen.Origin
-			made.by_variables = int(p[3]) != 0
-			if made.by_variables:
-				made.x_variable = int(p[4])
-				made.y_variable = int(p[5])
-			else:
-				made.position = Vector2(float(p[4]), float(p[5]))
-			made.zoom = Vector2(float(p[6]), float(p[7]))
-			made.opacity = float(p[8])
-			made.blend = clampi(int(p[9]), 0, 2) as WgEventPicture._Screen.Blend
-		233:
-			made.action = WgEventPicture.Action.ROTATE
-			made.speed = float(p[1])
-		234:
-			made.action = WgEventPicture.Action.TONE
-			var tone := _four(p[1])
-			made.tone = Vector4(tone[0], tone[1], tone[2], tone[3])
-			made.seconds = int(p[2]) / 30.0
-		235:
-			made.action = WgEventPicture.Action.ERASE
-	return made
-
-
-## A sound command as `WgEventSound`, its file as the game has it; null
-## (the command kept raw, counted) if no file Godot plays has its name.
-func _sound_command(code: int, sound: Dictionary) -> WgEventSound:
-	var made := WgEventSound.new()
-	made.kind = EVENT_SOUNDS[code][0]
-	made.volume = int(sound.get("volume", 100)) / 100.0
-	made.pitch = int(sound.get("pitch", 100)) / 100.0
-	var name := str(sound.get("name", ""))
-	if name.is_empty():
-		return made
-	var source := sound_file(data_folder, EVENT_SOUNDS[code][2], name)
-	if source.is_empty() or not _StudioSounds.is_played(source):
-		var what := "%s: a sound with no file Godot plays" % COMMANDS[code]
-		raw_counts[what] = raw_counts.get(what, 0) + 1
-		return null
-	made.sound = StringName(source.get_file())
-	return made
-
-
-## The battles' music `sound` (an RPG Maker sound) as the engine's command,
-## its file copied as music; null if no file Godot plays.
-func _battle_music(sound: Dictionary) -> WgEventBattleMusic:
-	var made := WgEventBattleMusic.new()
-	made.volume = int(sound.get("volume", 100)) / 100.0
-	made.pitch = int(sound.get("pitch", 100)) / 100.0
-	var name := str(sound.get("name", ""))
-	if name.is_empty():
-		return made
-	var source := sound_file(data_folder, "bgm", name)
-	if source.is_empty() or not _StudioSounds.is_played(source):
-		var what := "%s: a sound with no file Godot plays" % COMMANDS[132]
-		raw_counts[what] = raw_counts.get(what, 0) + 1
-		return null
-	made.music = StringName(source.get_file())
-	return made
-
-
-## RPG Maker's tone or colour: its four numbers (red, green, blue, gray or
-## alpha), as Studio keeps them.
-static func _four(value: Variant) -> Array[float]:
-	var given: Variant = (value as Dictionary).get("data") if value is Dictionary else null
-	var data: PackedByteArray = given if given is PackedByteArray else PackedByteArray()
-	if data.size() >= 32:
-		return [
-			data.decode_double(0),
-			data.decode_double(8),
-			data.decode_double(16),
-			data.decode_double(24)
-		]
-	return [0.0, 0.0, 0.0, 0.0]
 
 
 ## Where the sheet `name` goes in the game.
@@ -502,7 +393,7 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 ## `page` as the engine's; its sheet is `shown`'s, by default its own.
 func build_page(page: Dictionary, shown: Dictionary = {}) -> WgEventPage:
 	var made := WgEventPage.new()
-	made.condition = condition_of(page.get("condition", {}))
+	made.condition = _Conditions.condition_of(page.get("condition", {}))
 	var graphic: Dictionary = page.get("graphic", {})
 	var sheet := str(
 		((shown if not shown.is_empty() else page).get("graphic", {}) as Dictionary).get(
@@ -531,24 +422,6 @@ func build_page(page: Dictionary, shown: Dictionary = {}) -> WgEventPage:
 	return made
 
 
-## A page's condition as a story condition.
-static func condition_of(condition: Dictionary) -> String:
-	var terms: Array[String] = []
-	for key: String in ["switch1", "switch2"]:
-		if condition.get(key + "_valid", false):
-			terms.append("switch_%d" % int(condition.get(key + "_id", 0)))
-	if condition.get("variable_valid", false):
-		terms.append(
-			(
-				"variable_%d >= %d"
-				% [int(condition.get("variable_id", 0)), int(condition.get("variable_value", 0))]
-			)
-		)
-	if condition.get("self_switch_valid", false):
-		terms.append("local:%s" % str(condition.get("self_switch_ch", "A")))
-	return ", ".join(terms)
-
-
 ## RPG Maker's list as the engine's commands, one to one; a message takes
 ## its lines (401) with it.
 func build_commands(list: Array) -> Array[WgEventCommand]:
@@ -558,27 +431,27 @@ func build_commands(list: Array) -> Array[WgEventCommand]:
 		var command: Variant = list[at]
 		at += 1
 		# A route's lines repeat its steps for the editor: the route has them.
-		if not command is Dictionary or _code_of(command) == 509:
+		if not command is Dictionary or code_of(command) == 509:
 			continue
 		var made: WgEventCommand
-		if _code_of(command) == 101:
-			var text := str(_parameters_of(command, [""])[0])
-			while at < list.size() and list[at] is Dictionary and _code_of(list[at]) == 401:
-				text += "\n" + str(_parameters_of(list[at], [""])[0])
+		if code_of(command) == 101:
+			var text := str(parameters_of(command, [""])[0])
+			while at < list.size() and list[at] is Dictionary and code_of(list[at]) == 401:
+				text += "\n" + str(parameters_of(list[at], [""])[0])
 				at += 1
 			var say := WgEventSay.new()
 			say.text = messages.text_of(text)
 			made = say
-		elif _code_of(command) == 355:
-			var lines := [str(_parameters_of(command, [""])[0])]
+		elif code_of(command) == 355:
+			var lines := [str(parameters_of(command, [""])[0])]
 			var next := at
-			while next < list.size() and list[next] is Dictionary and _code_of(list[next]) == 655:
-				lines.append(str(_parameters_of(list[next], [""])[0]))
+			while next < list.size() and list[next] is Dictionary and code_of(list[next]) == 655:
+				lines.append(str(parameters_of(list[next], [""])[0]))
 				next += 1
 			var ruby := "\n".join(lines)
 			var source := translated(ruby, false)
 			if source.is_empty():
-				made = build_command(command)
+				made = _commands.build_command(command)
 				if made is WgEventRaw:
 					(made as WgEventRaw).about = "a script to write: %s" % to_write(ruby)
 			else:
@@ -587,7 +460,7 @@ func build_commands(list: Array) -> Array[WgEventCommand]:
 				made = script
 				at = next
 		else:
-			made = build_command(command)
+			made = _commands.build_command(command)
 		made.indent = int((command as Dictionary).get("indent", 0))
 		built.append(made)
 	return built
@@ -600,264 +473,12 @@ func gather_text_variables(lists: Array) -> void:
 	)
 	for list: Variant in lists:
 		for command: Variant in list if list is Array else []:
-			if command is Dictionary and _code_of(command) in [355, 655]:
+			if command is Dictionary and code_of(command) in [355, 655]:
 				for found: RegExMatch in set_variable.search_all(
-					str(_parameters_of(command, [""])[0])
+					str(parameters_of(command, [""])[0])
 				):
 					if not found.get_string(1) in messages.text_variables:
 						messages.text_variables.append(found.get_string(1))
-
-
-# One return per case of a single match: a table would read worse.
-# gdlint: disable=max-returns
-func build_command(command: Dictionary) -> WgEventCommand:
-	var code := _code_of(command)
-	var p: Array = _parameters_of(command)
-	match code:
-		0, 404, 412, 604:
-			return WgEventBlockEnd.new()
-		106:
-			var wait := WgEventWait.new()
-			wait.seconds = int(p[0]) / 30.0
-			return wait
-		108, 408:
-			var comment := WgEventComment.new()
-			comment.text = str(p[0]) if not p.is_empty() else ""
-			return comment
-		111:
-			var made := _condition(p)
-			if made != null:
-				return made
-		411:
-			return WgEventElse.new()
-		112:
-			return WgEventLoop.new()
-		413:
-			return WgEventRepeat.new()
-		113:
-			return WgEventBreak.new()
-		115:
-			return WgEventExit.new()
-		116:
-			return WgEventErase.new()
-		117:
-			var call := WgEventCallCommon.new()
-			call.common_event = int(p[0])
-			return call
-		118:
-			var label := WgEventLabel.new()
-			label.label = str(p[0])
-			return label
-		119:
-			var jump := WgEventJump.new()
-			jump.label = str(p[0])
-			return jump
-		121:
-			var switches := WgEventSetSwitches.new()
-			switches.first = int(p[0])
-			switches.last = int(p[1])
-			switches.on = int(p[2]) == 0
-			return switches
-		122:
-			var made := _variables(p)
-			if made != null:
-				return made
-		102:
-			var asked := WgEventChoices.new()
-			var texts: Array[String] = []
-			for choice: Variant in p[0]:
-				texts.append(messages.text_of(str(choice)))
-			asked.choices = texts
-			asked.cancel = int(p[1])
-			return asked
-		402:
-			var when := WgEventWhen.new()
-			when.choice = int(p[0])
-			return when
-		403:
-			return WgEventWhenCancel.new()
-		103:
-			var number := WgEventInputNumber.new()
-			number.variable = int(p[0])
-			number.digits = int(p[1])
-			return number
-		104:
-			var options := WgEventTextOptions.new()
-			options.place = [
-				WgEventTextOptions.Place.TOP,
-				WgEventTextOptions.Place.MIDDLE,
-				WgEventTextOptions.Place.BOTTOM
-			][clampi(int(p[0]), 0, 2)]
-			options.frame = int(p[1]) == 0
-			return options
-		209:
-			var move := WgEventMoveRoute.new()
-			move.character = int(p[0])
-			move.route = build_route(p[1] if p[1] is Dictionary else {})
-			return move
-		210:
-			return WgEventWaitForMoves.new()
-		201:
-			var transfer := _transfer(p)
-			if transfer != null:
-				return transfer
-		202:
-			var place := WgEventSetEventLocation.new()
-			place.character = int(p[0])
-			place.mode = clampi(int(p[1]), 0, 2) as WgEventSetEventLocation.Mode
-			match place.mode:
-				WgEventSetEventLocation.Mode.CELL:
-					place.cell = Vector2i(int(p[2]), int(p[3]))
-				WgEventSetEventLocation.Mode.VARIABLES:
-					place.x_variable = int(p[2])
-					place.y_variable = int(p[3])
-				WgEventSetEventLocation.Mode.SWAP:
-					place.other = int(p[2])
-			place.direction = DIRECTIONS.get(int(p[4]), Vector2i.ZERO)
-			return place
-		203:
-			var scrolled := WgEventScrollMap.new()
-			scrolled.direction = DIRECTIONS.get(int(p[0]), Vector2i.DOWN)
-			scrolled.cells = int(p[1])
-			scrolled.speed = clampi(int(p[2]), 1, 6)
-			return scrolled
-		125:
-			var money := WgEventChangeMoney.new()
-			money.take = int(p[0]) == 1
-			money.by_variable = int(p[1]) == 1
-			if money.by_variable:
-				money.variable = int(p[2])
-			else:
-				money.amount = int(p[2])
-			return money
-		301:
-			# The reference's wild troops (1, 30): a wild battle (feature 31).
-			# Its "can escape" (p[1]) the reference leaves out: a switch keeps the
-			# player from running away (the battle config's `no_escape_flag`).
-			if not p.is_empty() and int(p[0]) in WILD_TROOPS:
-				var wild_battle := WgEventWildBattle.new()
-				wild_battle.can_lose = p.size() > 2 and bool(p[2])
-				return wild_battle
-			var trainer_battle := WgEventRaw.new()
-			trainer_battle.code = code
-			trainer_battle.parameters = p
-			return trainer_battle
-		132:
-			var battle := _battle_music(p[0] if p[0] is Dictionary else {})
-			if battle != null:
-				return battle
-			# Counted by what it lacks.
-			var kept_music := WgEventRaw.new()
-			kept_music.code = code
-			kept_music.parameters = p
-			return kept_music
-		303:
-			if int(p[0]) == 1:
-				var named := WgEventNameInput.new()
-				named.letters = int(p[1])
-				return named
-		322:
-			if int(p[0]) == 1:
-				var graphic := WgEventPlayerGraphic.new()
-				var sheet := str(p[3]) if p.size() > 3 else ""
-				graphic.sheet = (
-					texture_of.call(sheet_path(sheet))
-					if not sheet.is_empty() and texture_of.is_valid()
-					else null
-				)
-				return graphic
-		221:
-			return WgEventFreezeScreen.new()
-		222:
-			var shown := WgEventScreenTransition.new()
-			if not str(p[0]).is_empty():
-				shown.texture = _picture("transitions", str(p[0]))
-			return shown
-		223:
-			var toned := WgEventScreenTone.new()
-			var tone := _four(p[0])
-			toned.tone = Vector4(tone[0], tone[1], tone[2], tone[3])
-			toned.seconds = int(p[1]) / 30.0
-			return toned
-		224:
-			var flashed := WgEventScreenFlash.new()
-			var color := _four(p[0])
-			flashed.color = Color(
-				color[0] / 255.0, color[1] / 255.0, color[2] / 255.0, color[3] / 255.0
-			)
-			flashed.seconds = int(p[1]) / 30.0
-			return flashed
-		225:
-			var shaken := WgEventScreenShake.new()
-			shaken.power = clampi(int(p[0]), 1, 9)
-			shaken.speed = clampi(int(p[1]), 1, 9)
-			shaken.seconds = int(p[2]) / 30.0
-			return shaken
-		231, 232, 233, 234, 235:
-			return _picture_command(code, p)
-		236:
-			var weather := WgEventWeather.new()
-			weather.weather = WEATHERS[clampi(int(p[0]), 0, WEATHERS.size() - 1)]
-			weather.power = int(p[1])
-			weather.seconds = int(p[2]) / 30.0
-			return weather
-		241, 245, 249, 250:
-			var sound := _sound_command(code, p[0] if p[0] is Dictionary else {})
-			if sound != null:
-				return sound
-			# Counted by what it lacks.
-			var kept := WgEventRaw.new()
-			kept.code = code
-			kept.parameters = p
-			return kept
-		242, 246:
-			var faded := WgEventFadeSound.new()
-			faded.kind = (
-				WgEventFadeSound.Kind.MUSIC if code == 242 else WgEventFadeSound.Kind.AMBIENCE
-			)
-			faded.seconds = float(p[0])
-			return faded
-		247:
-			return WgEventMemorizeSound.new()
-		248:
-			return WgEventRestoreSound.new()
-		251:
-			return WgEventStopEffects.new()
-		123:
-			var local := WgEventSetLocalSwitch.new()
-			local.letter = str(p[0])
-			local.on = int(p[1]) == 0
-			return local
-	var raw := WgEventRaw.new()
-	raw.code = code
-	raw.parameters = p
-	_count_raw(code, p)
-	return raw
-
-
-# gdlint: enable=max-returns
-
-
-## Transfer Player: to a map by its id, or by variables; null (kept raw) for a
-## map the project does not have.
-func _transfer(p: Array) -> WgEventTransfer:
-	var made := WgEventTransfer.new()
-	if int(p[0]) == 0:
-		made.map = map_symbols.get(int(p[1]), &"")
-		if made.map.is_empty():
-			raw_counts["Transfer Player to a map not in the project"] = (
-				raw_counts.get("Transfer Player to a map not in the project", 0) + 1
-			)
-			return null
-		made.cell = Vector2i(int(p[2]), int(p[3]))
-	else:
-		made.by_variables = true
-		made.map_variable = int(p[1])
-		made.x_variable = int(p[2])
-		made.y_variable = int(p[3])
-	made.direction = DIRECTIONS.get(int(p[4]), Vector2i.ZERO)
-	made.transition = &"dissolve" if int(p[5]) == 0 else &"none"
-	return made
 
 
 ## The GDScript of Studio's Ruby `ruby`, a condition's (`condition`) or
@@ -976,45 +597,11 @@ func build_route(route: Dictionary) -> WgMoveRoute:
 	for command: Variant in route.get("list", []):
 		if (
 			not command is Dictionary
-			or _code_of(command) <= 0
-			or _code_of(command) > WgMoveStep.Kind.CALL
+			or code_of(command) <= 0
+			or code_of(command) > WgMoveStep.Kind.CALL
 		):
 			continue
-		var step := WgMoveStep.new()
-		step.kind = int(command["code"]) as WgMoveStep.Kind
-		var p: Array = _parameters_of(command)
-		match step.kind:
-			WgMoveStep.Kind.JUMP:
-				step.offset = Vector2i(int(p[0]), int(p[1]))
-			WgMoveStep.Kind.WAIT, WgMoveStep.Kind.SWITCH_ON, WgMoveStep.Kind.SWITCH_OFF:
-				step.value = int(p[0])
-			WgMoveStep.Kind.SPEED, WgMoveStep.Kind.FREQUENCY, WgMoveStep.Kind.OPACITY:
-				step.value = int(p[0])
-			WgMoveStep.Kind.BLENDING:
-				step.value = int(p[0])
-			WgMoveStep.Kind.GRAPHIC:
-				var sheet := str(p[0])
-				step.sheet = texture_of.call(sheet_path(sheet)) if not sheet.is_empty() else null
-				step.direction = DIRECTIONS.get(int(p[2]), Vector2i.DOWN)
-				step.pattern = int(p[3])
-			WgMoveStep.Kind.SOUND:
-				var sound: Dictionary = p[0] if p[0] is Dictionary else {}
-				var source := sound_file(data_folder, "se", str(sound.get("name", "")))
-				if source.is_empty() or not _StudioSounds.is_played(source):
-					raw_counts["route: a sound with no file Godot plays"] = (
-						raw_counts.get("route: a sound with no file Godot plays", 0) + 1
-					)
-				else:
-					step.sound = StringName(source.get_file())
-				step.volume = int(sound.get("volume", 100))
-				step.pitch = int(sound.get("pitch", 100))
-			WgMoveStep.Kind.CALL:
-				step.call = translated(str(p[0]), false)
-				if step.call.is_empty():
-					step.original = str(p[0])
-					var what := "route script %s" % script_method(step.original)
-					raw_counts[what] = raw_counts.get(what, 0) + 1
-		made.steps.append(step)
+		made.steps.append(_routes.step_of(command))
 	return made
 
 
@@ -1023,128 +610,3 @@ func build_route(route: Dictionary) -> WgMoveRoute:
 func script_method(line: String) -> String:
 	var found := _script_method.search(line)
 	return found.get_string(1) if found != null else ""
-
-
-func _condition(p: Array) -> WgEventIf:
-	var made := WgEventIf.new()
-	match int(p[0]):
-		0:
-			made.kind = WgEventIf.Kind.SWITCH
-			made.number = int(p[1])
-			made.on = int(p[2]) == 0
-		1:
-			made.kind = WgEventIf.Kind.VARIABLE
-			made.number = int(p[1])
-			made.against_variable = int(p[2]) != 0
-			made.value = int(p[3])
-			made.comparison = clampi(int(p[4]), 0, 5) as WgEventIf.Comparison
-		2:
-			made.kind = WgEventIf.Kind.LOCAL_SWITCH
-			made.letter = str(p[1])
-			made.on = int(p[2]) == 0
-		3:
-			made.kind = WgEventIf.Kind.TIMER
-			made.value = int(p[1])
-			made.on = int(p[2]) == 0
-		6:
-			made.kind = WgEventIf.Kind.FACING
-			made.number = int(p[1])
-			made.direction = DIRECTIONS.get(int(p[2]), Vector2i.DOWN)
-		7:
-			made.kind = WgEventIf.Kind.MONEY
-			made.value = int(p[1])
-			made.on = int(p[2]) == 0
-		8:
-			made.kind = WgEventIf.Kind.ITEM
-			made.item = _item(int(p[1]))
-		11:
-			made.kind = WgEventIf.Kind.KEY
-			made.action = BUTTONS.get(int(p[1]), &"ui_accept")
-		12:
-			var source := translated(str(p[1]), true)
-			if source.is_empty():
-				made.kind = WgEventIf.Kind.UNSUPPORTED
-				made.about = "a script to write: %s" % to_write(str(p[1]))
-				var what := "condition: script %s" % script_method(str(p[1]))
-				raw_counts[what] = raw_counts.get(what, 0) + 1
-			else:
-				made.kind = WgEventIf.Kind.SCRIPT
-				made.source = source
-		_:
-			var what: String = (
-				"script %s" % script_method(str(p[1]))
-				if int(p[0]) == 12
-				else (
-					["actor", "enemy", "", "", "", "", "weapon", "armor"][clampi(
-						int(p[0]) - 4, 0, 7
-					)]
-					+ " condition"
-				)
-			)
-			made.kind = WgEventIf.Kind.UNSUPPORTED
-			made.about = what
-			raw_counts["condition: " + what] = raw_counts.get("condition: " + what, 0) + 1
-	return made
-
-
-func _variables(p: Array) -> WgEventSetVariables:
-	var made := WgEventSetVariables.new()
-	made.first = int(p[0])
-	made.last = int(p[1])
-	made.operation = clampi(int(p[2]), 0, 5) as WgEventSetVariables.Operation
-	var operands := WgEventSetVariables.Operand
-	match int(p[3]):
-		0:
-			made.operand = operands.CONSTANT
-			made.value = int(p[4])
-		1:
-			made.operand = operands.VARIABLE
-			made.value = int(p[4])
-		2:
-			made.operand = operands.RANDOM
-			made.value = int(p[4])
-			made.value_max = int(p[5])
-		3:
-			made.operand = operands.ITEM
-			made.item = _item(int(p[4]))
-		6:
-			made.operand = operands.CHARACTER
-			made.value = int(p[4])
-			made.character_value = clampi(int(p[5]), 0, 5) as WgEventSetVariables.Of
-		7:
-			made.operand = operands.GAME
-			made.game_value = clampi(int(p[4]), 0, 6) as WgEventSetVariables.Game
-		_:
-			made.operand = operands.UNSUPPORTED
-			made.about = "actor" if int(p[3]) == 4 else "enemy"
-			raw_counts["operand: " + made.about] = raw_counts.get("operand: " + made.about, 0) + 1
-	return made
-
-
-## The item numbered `id` in Studio, by its dbSymbol.
-func _item(id: int) -> StringName:
-	if _items.is_empty():
-		var folder := data_folder.path_join("Studio/items")
-		for file in (
-			DirAccess.get_files_at(folder)
-			if DirAccess.dir_exists_absolute(folder)
-			else PackedStringArray()
-		):
-			var parsed: Variant = (
-				JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
-				if file.ends_with(".json")
-				else null
-			)
-			var item: Dictionary = parsed if parsed is Dictionary else {}
-			if item.has("id"):
-				_items[int(item["id"])] = StringName(str(item.get("dbSymbol", "")))
-	return _items.get(id, StringName("item_%d" % id))
-
-
-func _count_raw(code: int, p: Array) -> void:
-	if code in CONTINUATIONS:
-		return
-	var what := str(COMMANDS.get(code, "command %d" % code))
-	if code == 355 and not p.is_empty():
-		what = "script %s" % script_method(str(p[0]))
-	raw_counts[what] = raw_counts.get(what, 0) + 1
