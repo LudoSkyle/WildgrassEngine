@@ -456,7 +456,7 @@ func build_commands(list: Array) -> Array[WgEventCommand]:
 			if source.is_empty():
 				made = build_command(command)
 				if made is WgEventRaw:
-					made.about = "a script to write: %s" % to_write(ruby)
+					(made as WgEventRaw).about = "a script to write: %s" % to_write(ruby)
 			else:
 				var script := WgEventScript.new()
 				script.source = source
@@ -514,10 +514,14 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			var call := WgEventCallCommon.new()
 			call.common_event = int(p[0])
 			return call
-		118, 119:
-			var named: WgEventCommand = WgEventLabel.new() if code == 118 else WgEventJump.new()
-			named.set(&"label", str(p[0]))
-			return named
+		118:
+			var label := WgEventLabel.new()
+			label.label = str(p[0])
+			return label
+		119:
+			var jump := WgEventJump.new()
+			jump.label = str(p[0])
+			return jump
 		121:
 			var switches := WgEventSetSwitches.new()
 			switches.first = int(p[0])

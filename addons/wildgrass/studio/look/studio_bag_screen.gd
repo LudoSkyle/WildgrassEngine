@@ -80,7 +80,7 @@ var _wide: Control
 var _compact_shadow: TextureRect
 var _wide_shadow: TextureRect
 var _search_bar: Control
-var _trainer: Object
+var _trainer: WgTrainerService
 
 
 ## The pictures the bag draws, read as the game starts.
@@ -110,11 +110,7 @@ static func _prepare(services: WgServices) -> void:
 
 
 func _on_open(args: Dictionary) -> void:
-	var registry: Variant = services.config
-	if registry == null:
-		var talk: Variant = services.dialogue
-		registry = talk.get(&"_config") if talk is Object and talk != null else null
-	look = _Look.config_of(registry)
+	look = _Look.config_of(services.config)
 	theme = _Look.text_theme(look)
 	_trainer = services.trainer
 	_frame = _Frame.new(look, services.texts)
@@ -343,4 +339,4 @@ static func _cell(sheet: Texture2D, index: int, columns: int, rows: int) -> Text
 
 
 func _is_girl() -> bool:
-	return _trainer != null and bool(_trainer.get(&"girl"))
+	return _trainer != null and bool(_trainer.girl)

@@ -200,6 +200,10 @@ func test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_the
 	var line := (box.get_node("Speaker/Name") as Control).size.y
 	assert_array([speaker.position.x, speaker.size.y, frame.position.y - speaker.end.y]).is_equal([2.0, line + 16.0, 2.0])
 	assert_that((box.get_node("Waiting") as Control).get_global_position()).is_equal(frame.end - Vector2(13, 16))
+	# The arrow drawn from Studio's `pause2`, its first drawing.
+	var arrow := (box.get_node("Waiting") as TextureRect).texture as AtlasTexture
+	assert_object(arrow).is_not_null()
+	assert_object(arrow.atlas).is_same(Look.skin(box.look, "pause2"))
 	_world.dialogue.close()
 	await get_tree().process_frame
 	_world.dialogue.ask("Which?", ["One", "Two"], {"style": "m_1"})

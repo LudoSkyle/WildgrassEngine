@@ -90,7 +90,7 @@ var text: _StudioText:
 	get:
 		var events := _events()
 		if not events.has_meta(&"studio_text"):
-			events.set_meta(&"studio_text", _StudioText.new(events.get(&"texts")))
+			events.set_meta(&"studio_text", _StudioText.new(events.texts))
 		return events.get_meta(&"studio_text")
 
 
@@ -105,12 +105,12 @@ var gm: _StudioMap:
 ## The bag, as Studio's scripts change and count it (`$bag`).
 var bag: _StudioBag:
 	get:
-		return _StudioBag.new(_events().get(&"bag"), _events().get(&"items"), _events().get(&"story"))
+		return _StudioBag.new(_events().bag, _events().items, _events().story)
 ## The wild encounters, as the reference's scripts fish and smash rocks
 ## (`$wild_battle`, feature 31).
 var wild_battle: _StudioWildBattle:
 	get:
-		return _StudioWildBattle.new(_events().get(&"encounters"), player)
+		return _StudioWildBattle.new(_events().encounters, player)
 ## The followers' line, as Studio's scripts turn it off and back.
 var follow_me: _StudioFollowMe:
 	get:
@@ -118,7 +118,7 @@ var follow_me: _StudioFollowMe:
 ## The party, as Studio's scripts see it (`$actors`).
 var actors: _StudioActors:
 	get:
-		return _StudioActors.new(party, _events().get(&"texts"))
+		return _StudioActors.new(party, _events().texts)
 ## The party's words, as Studio's scripts call them (`$pokemon_party`).
 var pokemon_party: _StudioParty:
 	get:
@@ -129,7 +129,7 @@ var game_temp: Dictionary:
 	get:
 		var team := []
 		for chosen: WgPokemon in party.chosen_team():
-			team.append(_StudioPokemon.new(chosen, _events().get(&"texts")))
+			team.append(_StudioPokemon.new(chosen, _events().texts))
 		return {"temp_team": team}
 
 
@@ -152,11 +152,11 @@ func call_party_menu(id_var: Variant = 43, shown: Variant = null, mode: Variant 
 	var chosen := -1
 	match asked:
 		&"map":
-			chosen = await party.call(&"choose", {"mode": &"choose"})
+			chosen = await party.choose({"mode": &"choose"})
 		&"menu":
-			await party.call(&"choose", {"mode": &"menu"})
+			await party.choose({"mode": &"menu"})
 		&"select":
-			await party.call(&"choose", {"mode": &"team", "count": int(gv(6)), "excluded": _species_ids(extend_data)})
+			await party.choose({"mode": &"team", "count": int(gv(6)), "excluded": _species_ids(extend_data)})
 		_:
 			_unsupported("the party screen's mode %s" % asked)
 	set_gv(int(id_var), chosen)
@@ -168,10 +168,10 @@ func _species_ids(listed: Variant) -> Array[StringName]:
 	var ids: Array[StringName] = []
 	if not listed is Array:
 		return ids
-	var species: Object = _events().get(&"species")
+	var species: WgSpeciesService = _events().species
 	for entry: Variant in listed:
 		if entry is int and species != null:
-			var found: WgSpecies = species.call(&"of_number", entry)
+			var found: WgSpecies = species.of_number(entry)
 			if found != null:
 				ids.append(found.id)
 		else:
@@ -318,7 +318,7 @@ func add_item(id: Variant, no_delete := false, options := {}) -> bool:
 	var given := false
 	if item == null:
 		_unsupported("an item Studio's scripts name but the game has not")
-	elif not bool(_events().get(&"bag").call(&"can_add", item_id, count)):
+	elif not bool(_events().bag.can_add(item_id, count)):
 		_say_item(int(_option(options, "no_space_text_id", NO_ROOM)), item, count, color, 0)
 	else:
 		var text_id := int(_option(options, "text_id", ITEM_FOUND))
@@ -326,7 +326,7 @@ func add_item(id: Variant, no_delete := false, options := {}) -> bool:
 		if item.kind == &"tech" and item.data.has("move"):
 			text_id = TM_GIVEN if text_id <= TM_GIVEN else TM_FOUND
 			move = _move_name(StringName(str(item.data["move"])))
-		_events().get(&"bag").call(&"give", item_id, count)
+		_events().bag.give(item_id, count)
 		_say_item(text_id, item, count, color, 1, move)
 		given = true
 		if not no_delete:
@@ -340,18 +340,18 @@ func add_item(id: Variant, no_delete := false, options := {}) -> bool:
 ## one) in color `color` in slot `slot`, the move's, the count and a space;
 ## every other code nothing. Its own message: no speaker, the game's voice.
 func _say_item(text_id: int, item: WgItem, count: int, color: int, slot: int, move := "") -> void:
-	var texts: Object = _events().get(&"texts")
+	var texts: WgTextsService = _events().texts
 	if texts == null:
 		_unsupported("messages (no texts)")
 		return
 	var key := "dialogs.%d.%d" % [ITEM_TEXTS, text_id]
-	var line := str(texts.call(&"translate", key))
+	var line := str(texts.translate(key))
 	if line == key:
 		# Not imported: the engine's own words.
 		line = "wg.item.no_room" if text_id == NO_ROOM else "wg.item.found"
-		line = str(texts.call(&"translate", line)).replace("{item}", "{item2_%d}" % slot)
+		line = str(texts.translate(line)).replace("{item}", "{item2_%d}" % slot)
 	var values := {
-		"trname_0": game_trainer.name, "item2_%d" % slot: str(texts.call(&"label", item.name_for(count))),
+		"trname_0": game_trainer.name, "item2_%d" % slot: str(texts.label(item.name_for(count))),
 		"move_2": move, "count_1": "%d " % count,
 	}
 	var shade := _studio_color(color)
@@ -361,7 +361,7 @@ func _say_item(text_id: int, item: WgItem, count: int, color: int, slot: int, mo
 	# Studio's other codes, as the reference cleans them: those the game has
 	# no value for.
 	for found in RegEx.create_from_string(STUDIO_VALUE).search_all(line):
-		if not values.has(found.get_string(1)) and texts.call(&"value", StringName(found.get_string(1))) == null:
+		if not values.has(found.get_string(1)) and texts.value(StringName(found.get_string(1))) == null:
 			values[found.get_string(1)] = ""
 	say_after(line, {"values": values})
 
@@ -369,30 +369,30 @@ func _say_item(text_id: int, item: WgItem, count: int, color: int, slot: int, mo
 ## Color `index` of Studio's palette, as the dialogue config has it
 ## (`#rrggbb`); "" without one.
 func _studio_color(index: int) -> String:
-	var dialogue: Object = _events().get(&"dialogue")
-	var colors: Array = dialogue.call(&"config").colors if dialogue != null else []
+	var dialogue: WgDialogueService = _events().dialogue
+	var colors: Array = dialogue.config().colors if dialogue != null else []
 	return "#" + str(colors[index]).trim_prefix("#") if index >= 0 and index < colors.size() else ""
 
 
 ## The item `id`, or null (logged once by the items).
 func _item(id: StringName) -> WgItem:
-	var items: Object = _events().get(&"items")
-	return items.call(&"item", id) if items != null and not id.is_empty() else null
+	var items: WgItemsService = _events().items
+	return items.item(id) if items != null and not id.is_empty() else null
 
 
 ## The name of move `id`, as the game shows it.
 func _move_name(id: StringName) -> String:
-	var moves: Object = _events().get(&"moves")
-	var texts: Object = _events().get(&"texts")
-	var move: WgMove = moves.call(&"find", id) if moves != null else null
-	return str(texts.call(&"label", move.name)) if move != null and texts != null else str(id)
+	var moves: WgMovesService = _events().moves
+	var texts: WgTextsService = _events().texts
+	var move: WgMove = moves.find(id) if moves != null else null
+	return str(texts.label(move.name)) if move != null and texts != null else str(id)
 
 
 ## The name of item `id` (a symbol or Studio's number), as the game shows it
 ## (`GameData::Item[id].name`); "" if there is none.
 func item_name(id: Variant) -> String:
 	var found := _item(bag.item_id(id))
-	return _events().get(&"texts").call(&"label", found.name) if found != null else ""
+	return _events().texts.label(found.name) if found != null else ""
 
 
 ## Studio's berry trees (its `Berries` module, feature 28), on the map
@@ -401,7 +401,7 @@ func item_name(id: Variant) -> String:
 ## `event_id` of the map numbered `map_id` (`init_berry`).
 func init_berry(map_id: int, event_id: int, berry: Variant, stage := 4) -> void:
 	var events := _events()
-	events.berries.call(&"set_tree", events.maps.map_of_number(map_id), "Event%d" % event_id, bag.item_id(berry), stage)
+	events.berries.set_tree(events.maps.map_of_number(map_id), "Event%d" % event_id, bag.item_id(berry), stage)
 
 
 ## True if a berry grows on event `event_id` (`here?`).
@@ -426,14 +426,14 @@ func berry_number(event_id := 0) -> int:
 func berry_tag(event_id := 0) -> String:
 	var found := _item(_berry_on(event_id)) if _berry_stage(event_id) >= 0 else null
 	var tag: Variant = found.data.get("berry", {}).get("tag", "") if found != null else ""
-	return _events().get(&"texts").call(&"label", str(tag)) if not str(tag).is_empty() else ""
+	return _events().texts.label(str(tag)) if not str(tag).is_empty() else ""
 
 
 ## Takes the berries of the grown tree on event `event_id` into the bag:
 ## how many (`take`); 0 if none fit.
 func take_berries(event_id := 0) -> int:
 	var place := _berry_place(event_id)
-	return maxi(_events().berries.call(&"take", place[0], place[1]), 0) if not place.is_empty() else 0
+	return maxi(_events().berries.take(place[0], place[1]), 0) if not place.is_empty() else 0
 
 
 ## Plants `berry` (a symbol or Studio's number) on event `event_id`
@@ -441,7 +441,7 @@ func take_berries(event_id := 0) -> int:
 func plant_berry(event_id: int, berry: Variant) -> void:
 	var place := _berry_place(event_id)
 	if not place.is_empty():
-		_events().berries.call(&"plant", place[0], place[1], bag.item_id(berry))
+		_events().berries.plant(place[0], place[1], bag.item_id(berry))
 
 
 ## Opens the bag on its berries to choose one to plant (`GamePlay::Bag.new(
@@ -449,7 +449,7 @@ func plant_berry(event_id: int, berry: Variant) -> void:
 func choose_berry() -> int:
 	var events := _events()
 	var args := {"mode": &"plant"}
-	var pockets: Array = (events.bag.call(&"config") as WgBagConfig).pockets.map(func(pocket: Dictionary) -> String: return str(pocket["id"]))
+	var pockets: Array = (events.bag.config() as WgBagConfig).pockets.map(func(pocket: Dictionary) -> String: return str(pocket["id"]))
 	if "berries" in pockets:
 		args["pockets"] = [&"berries"]
 	var screen := events.walkers.screens.open(&"bag", args) as WgBagScreen
@@ -472,12 +472,12 @@ func _berry_place(event_id: int) -> Array:
 
 func _berry_stage(event_id: int) -> int:
 	var place := _berry_place(event_id)
-	return _events().berries.call(&"stage", place[0], place[1]) if not place.is_empty() else -1
+	return _events().berries.stage(place[0], place[1]) if not place.is_empty() else -1
 
 
 func _berry_on(event_id: int) -> StringName:
 	var place := _berry_place(event_id)
-	return _events().berries.call(&"berry", place[0], place[1]) if not place.is_empty() else &""
+	return _events().berries.berry(place[0], place[1]) if not place.is_empty() else &""
 
 
 ## Removes this event for good.
@@ -572,10 +572,10 @@ static func _engine_number(event_id: int) -> int:
 ## Plays species `id`'s cry (`options`: `volume`, `tempo`, `form`, as Studio's
 ## keyword arguments).
 func cry_pokemon(id: Variant, options := {}) -> void:
-	var audio: Object = _events().get(&"audio")
+	var audio: WgAudioService = _events().audio
 	if audio == null:
 		return
-	audio.call(&"cry", StringName(str(id)), int(_option(options, "form", 0)), float(_option(options, "volume", 100)) / 100.0)
+	audio.cry(StringName(str(id)), int(_option(options, "form", 0)), float(_option(options, "volume", 100)) / 100.0)
 
 
 ## A keyword argument of Studio's, given as a String or a StringName key.
@@ -588,9 +588,9 @@ static func _option(options: Dictionary, key: String, default: Variant) -> Varia
 func _map_named(map_id: int) -> StringName:
 	if map_id == 0:
 		return &""
-	var named: StringName = _events().get(&"maps").call(&"map_of_number", map_id)
+	var named: StringName = _events().maps.map_of_number(map_id)
 	if named.is_empty():
-		_events().get(&"log").error(&"events", "no map numbered %d: give it in the map config's numbers" % map_id)
+		_events().log.error(&"events", "no map numbered %d: give it in the map config's numbers" % map_id)
 	return named
 
 
@@ -599,7 +599,7 @@ func _map_named(map_id: int) -> StringName:
 ## `form`, and the keys the design lists; null if its species is unknown.
 func pokemon_from_hash(hash: Dictionary) -> _StudioPokemon:
 	var made := _make(_option(hash, "id", null), int(_option(hash, "level", 0)), _hash_options(hash))
-	return _StudioPokemon.new(made, _events().get(&"texts")) if made != null else null
+	return _StudioPokemon.new(made, _events().texts) if made != null else null
 
 
 ## Adds a Pokémon to the party: one given, else species `pokemon_or_id` at
@@ -609,22 +609,22 @@ func pokemon_from_hash(hash: Dictionary) -> _StudioPokemon:
 func add_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -> _StudioPokemon:
 	var given := _StudioPokemon.engine_of(pokemon_or_id)
 	if given == null:
-		var maker: Object = _events().get(&"pokemon")
-		if level < 1 or maker == null or level > int(maker.get(&"level_limit")):
-			_events().get(&"log").error(&"events", "add_pokemon: level %d is out of bounds" % level)
+		var maker: WgPokemonService = _events().pokemon
+		if level < 1 or maker == null or level > int(maker.level_limit):
+			_events().log.error(&"events", "add_pokemon: level %d is out of bounds" % level)
 			return null
 		var options := {}
 		if shiny is bool and shiny:
 			options["shiny"] = true
 		elif shiny is int and shiny == 0:
 			options["shiny"] = false
-		elif shiny is int and shiny > 0 and int(maker.call(&"draw", 0, shiny - 1)) == 0:
+		elif shiny is int and shiny > 0 and int(maker.draw(0, shiny - 1)) == 0:
 			options["shiny"] = true
 		given = _make(pokemon_or_id, level, options)
-	if given == null or party == null or not bool(party.call(&"add", given)):
+	if given == null or party == null or not bool(party.add(given)):
 		return null
 	set_gs(STORED_SWITCH, false)
-	return _StudioPokemon.new(given, _events().get(&"texts"))
+	return _StudioPokemon.new(given, _events().texts)
 
 
 ## Adds the Pokémon Studio's hash describes (see `pokemon_from_hash`).
@@ -655,12 +655,12 @@ func choice(variable_id: int, cancel_type: int, ...choices: Array) -> void:
 ## Line `line` of Studio's text file `file`, in the language shown: the key
 ## `dialogs.<file>.<line>` an imported game has, else Studio's text itself.
 func ext_text(file: int, line: int) -> String:
-	var texts: Object = _events().get(&"texts")
+	var texts: WgTextsService = _events().texts
 	if texts == null:
 		return ""
 	var key := "dialogs.%d.%d" % [file, line]
-	var shown := str(texts.call(&"label", key))
-	return shown if shown != key else str(texts.call(&"label", "{text:%d:%d}" % [file, line]))
+	var shown := str(texts.label(key))
+	return shown if shown != key else str(texts.label("{text:%d:%d}" % [file, line]))
 
 
 ## `text`, or the line of Studio's file it names (`"19, 168 …"`). Its
@@ -725,16 +725,16 @@ func _hash_options(hash: Dictionary) -> Dictionary:
 ## A Pokémon of species `id` (a symbol or a national number); null, logged,
 ## if there is no such species.
 func _make(id: Variant, level: int, options: Dictionary) -> WgPokemon:
-	var maker: Object = _events().get(&"pokemon")
-	var species: Object = _events().get(&"species")
+	var maker: WgPokemonService = _events().pokemon
+	var species: WgSpeciesService = _events().species
 	if maker == null or species == null:
 		_unsupported("Pokémon (no party)")
 		return null
-	var found: WgSpecies = species.call(&"of_number", id) if id is int else species.call(&"find", StringName(str(id)))
+	var found: WgSpecies = species.of_number(id) if id is int else species.find(StringName(str(id)))
 	if found == null:
-		_events().get(&"log").error(&"events", "no species '%s' to make" % id)
+		_events().log.error(&"events", "no species '%s' to make" % id)
 		return null
-	return maker.call(&"make", found.id, level, options)
+	return maker.make(found.id, level, options)
 
 
 static func _has_option(options: Dictionary, key: String) -> bool:

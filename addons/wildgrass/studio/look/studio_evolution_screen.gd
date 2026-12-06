@@ -52,8 +52,8 @@ func _on_open(args: Dictionary) -> void:
 
 ## The system tag of the cell the player stands on; empty if none.
 func _tag_under_player(args: Dictionary) -> String:
-	var maps: Object = services.maps
-	var player := maps.get(&"traveller") as WgWalker if maps != null else null
+	var maps: WgMapsService = services.maps
+	var player := maps.traveller as WgWalker if maps != null else null
 	if player == null or player.walkers == null or player.walkers.tiles == null:
 		return ""
 	var tag: Variant = player.walkers.tiles.data(player.cell, &"system_tag")
@@ -61,6 +61,6 @@ func _tag_under_player(args: Dictionary) -> String:
 
 
 func _outside(args: Dictionary) -> bool:
-	var maps: Object = services.maps
-	var map: WgMap = maps.get(&"current") if maps != null else null
+	var maps: WgMapsService = services.maps
+	var map: WgMap = maps.current if maps != null else null
 	return map != null and map.outside

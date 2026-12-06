@@ -9,16 +9,16 @@ const GENDER_SWITCH := &"switch_1"
 var name: String:
 	get:
 		var trainer := _trainer()
-		return str(trainer.get(&"name")) if trainer != null else ""
+		return trainer.name if trainer != null else ""
 	set(value):
 		var trainer := _trainer()
 		if trainer != null:
-			trainer.set(&"name", value)
+			trainer.name = str(value)
 
 var _events: WeakRef
 
 
-func _init(events: Object) -> void:
+func _init(events: WgEventsService) -> void:
 	_events = weakref(events)
 
 
@@ -26,20 +26,20 @@ func _init(events: Object) -> void:
 func define_gender(playing_girl: bool) -> void:
 	var trainer := _trainer()
 	if trainer != null:
-		trainer.set(&"girl", playing_girl)
-	var events: Object = _events.get_ref()
-	var story: Object = events.get(&"story") if events != null else null
+		trainer.girl = playing_girl
+	var events: WgEventsService = _events.get_ref()
+	var story: WgStoryService = events.story if events != null else null
 	if story != null:
 		if playing_girl:
-			story.call(&"set_flag", GENDER_SWITCH)
+			story.set_flag(GENDER_SWITCH)
 		else:
-			story.call(&"clear_flag", GENDER_SWITCH)
+			story.clear_flag(GENDER_SWITCH)
 
 
 func set_gender(playing_girl: bool) -> void:
 	define_gender(playing_girl)
 
 
-func _trainer() -> Object:
-	var events: Object = _events.get_ref()
-	return events.get(&"trainer") if events != null else null
+func _trainer() -> WgTrainerService:
+	var events: WgEventsService = _events.get_ref()
+	return events.trainer if events != null else null

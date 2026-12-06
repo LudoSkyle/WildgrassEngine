@@ -9,24 +9,24 @@ const WAS_ON := &"follow_me_was_on"
 var _events: WeakRef
 
 
-func _init(events: Object) -> void:
+func _init(events: WgEventsService) -> void:
 	_events = weakref(events)
 
 
 ## The line off if it is on, remembered (kept by the save).
 func smart_disable() -> void:
 	var followers := _followers()
-	if followers == null or not bool(followers.get(&"enabled")):
+	if followers == null or not followers.enabled:
 		return
-	_story().call(&"set_flag", WAS_ON)
-	followers.set(&"enabled", false)
+	_story().set_flag(WAS_ON)
+	followers.enabled = false
 
 
 ## The line as `smart_disable()` found it.
 func smart_enable() -> void:
 	var followers := _followers()
 	if followers != null:
-		followers.set(&"enabled", bool(_story().call(&"has", WAS_ON)))
+		followers.enabled = _story().has(WAS_ON)
 
 
 ## Nothing to do: the line follows by itself.
@@ -38,13 +38,13 @@ func update() -> void:
 func reset_position() -> void:
 	var followers := _followers()
 	if followers != null:
-		followers.call(&"put_back")
+		followers.put_back()
 
 
-func _followers() -> Object:
-	var events: Object = _events.get_ref()
-	return events.get(&"followers") if events != null else null
+func _followers() -> WgFollowersService:
+	var events: WgEventsService = _events.get_ref()
+	return events.followers if events != null else null
 
 
-func _story() -> Object:
-	return _events.get_ref().get(&"story")
+func _story() -> WgStoryService:
+	return (_events.get_ref() as WgEventsService).story

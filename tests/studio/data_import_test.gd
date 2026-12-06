@@ -249,6 +249,18 @@ func test_items_become_the_game_s_their_icons_copied_studio_s_number_kept() -> v
 		assert_str(words).contains(line)
 
 
+func test_a_berry_s_short_name_is_keyed_as_the_item_s_other_texts() -> void:
+	_world.sandbox.write_json("Data/Studio/items/oran_berry.json", {"id": 155, "dbSymbol": "oran_berry", "socket": 4, "klass": "ConstantHealItem", "hpCount": 10,
+		"isBerry": true, "berryData": {"minYield": 2, "maxYield": 5, "growth": 16, "drainRate": 7}})
+	_texts(100012, {155: "Oran Berry,Baie Oran"})
+	_texts(100040, {6: "Oran,Oran"})
+	assert_int(_importer.write_items()).is_equal(1)
+	var oran := load(_world.sandbox.root + "items/oran_berry.tres") as WgItem
+	assert_str(str(oran.data["berry"]["tag"])).is_equal("item.oran_berry.berry_tag")
+	_importer.write_translations()
+	assert_str(FileAccess.get_file_as_string(_world.sandbox.root + "locale/data.csv")).contains("item.oran_berry.berry_tag,Oran,Oran")
+
+
 func test_types_and_their_names() -> void:
 	_world.sandbox.write_json("Data/Studio/types/fire.json", {"klass": "Type", "id": 2, "dbSymbol": "fire", "textId": 2, "color": "#ff0000", "damageTo": [{"defensiveType": "grass", "factor": 2}]})
 	_texts(100003, {2: "Fire,Feu"})
