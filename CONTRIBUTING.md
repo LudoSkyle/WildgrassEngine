@@ -56,6 +56,9 @@ GODOT=/path/to/godot tools/run_tests.sh res://tests/walking res://tests/tiles/ti
 
 With paths, only those folders and files run.
 
+The CI (`.github/workflows/tests.yml`) runs the whole suite headless on Linux
+for every pull request to `develop` and every push to it.
+
 ## Docs
 
 - Short, clear, straight to the point. No filler.

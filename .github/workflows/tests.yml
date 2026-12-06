@@ -1,0 +1,77 @@
+# Runs the whole engine test suite headless, on every push to develop and every
+# pull request to it. A failing test, or an object leaked at exit, fails it.
+name: Tests
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  # From SHA512-SUMS.txt of the official release.
+  GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux.x86_64
+
+      - name: Download Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          name="Godot_v${GODOT_VERSION}_linux.x86_64"
+          work="$(mktemp -d)"
+          curl -sSLf -o "$work/godot.zip" \
+            "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/$name.zip"
+          echo "$GODOT_SHA512  $work/godot.zip" | sha512sum -c -
+          unzip -q "$work/godot.zip" -d "$work"
+          mkdir -p ~/godot
+          mv "$work/$name" ~/godot/godot
+
+      - name: Use Godot
+        run: |
+          chmod +x ~/godot/godot
+          echo "GODOT=$HOME/godot/godot" >> "$GITHUB_ENV"
+          ~/godot/godot --version
+
+      - name: Cache gdUnit4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: addons/gdUnit4
+          key: gdunit4-${{ hashFiles('tools/install_gdunit4.sh') }}
+
+      - name: Install gdUnit4
+        run: tools/install_gdunit4.sh
+
+      # Imported once first, so that every class_name is known to the tests.
+      - name: Import the project
+        run: timeout 300 "$GODOT" --headless --path . --import
+
+      - name: Run the tests
+        run: tools/run_tests.sh res://tests
+
+      - name: Keep the gdUnit report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gdunit-report
+          path: reports/
+          if-no-files-found: ignore
