@@ -239,7 +239,7 @@ func _init() -> void:
 	add_child(reflections_driver)
 	studio = services.make(&"studio", WgStudioService, [paths, log, config, hooks])
 	if studio.is_project():
-		studio.install(texts, items, quests, species, types, moves, abilities, natures, pokedex, encounters, zones)
+		studio.install(services)
 	# Every item, species, move, ability, nature and type read once, while
 	# the title shows: no screen reads a list as it opens.
 	data = services.make(&"data", WgDataService, [log])

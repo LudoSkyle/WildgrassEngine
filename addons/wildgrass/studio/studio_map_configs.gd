@@ -1,0 +1,270 @@
+## The game's configs the map importer fills from Studio's project (feature
+## 10 ter): the map numbers, where a new game starts, the berry trees'
+## sheets, the paces, the battles' switches, the text colors and Studio's
+## look. Each writes into the game's config folder, its other fields kept.
+extends RefCounted
+
+## The pictures Studio's screens use, as Studio's `graphics/` names them,
+## and where they go in the look's `interface_folder`: copied by
+## `write_look()`.
+const INTERFACE_PICTURES: Dictionary[String, String] = {
+	"interface/menu_button": "menu_button", "interface/menu_icons": "menu_icons",
+	"interface/bag/arrow": "bag/arrow", "interface/bag/bag": "bag/bag", "interface/bag/bag_girl": "bag/bag_girl",
+	"interface/bag/button_list": "bag/button_list", "interface/bag/button_scroll": "bag/button_scroll",
+	"interface/bag/icon_fav": "bag/icon_fav", "interface/bag/num_x": "bag/num_x",
+	"interface/bag/overlay_en": "bag/overlay_en", "interface/bag/overlay_fr": "bag/overlay_fr",
+	"interface/bag/pockets_active": "bag/pockets_active", "interface/bag/pockets_inactive": "bag/pockets_inactive",
+	"interface/bag/scroll": "bag/scroll", "interface/bag/search_bar": "bag/search_bar",
+	"interface/bag/selec_compact_shadow": "bag/selec_compact_shadow", "interface/bag/selec_wide_shadow": "bag/selec_wide_shadow",
+	"interface/bag/win_info_compact": "bag/win_info_compact", "interface/bag/win_info_wide": "bag/win_info_wide",
+	"interface/bag/win_pocket": "bag/win_pocket", "interface/team/fond": "team/fond",
+	"interface/team/select_button": "team/select_button", "interface/team/win_txt": "team/win_txt",
+	"interface/team/but_partyen": "team/but_partyen", "interface/team/but_party": "team/but_party", "interface/team/frameen": "team/frameen", "interface/team/framefr": "team/framefr", "interface/team/cursors": "team/cursors", "interface/team/hpbars": "team/hpbars", "interface/team/item": "team/item", "interface/team/but_object": "team/but_object", "interface/team/dark1": "team/dark1", "interface/team/dark2": "team/dark2", "interface/team/dark3": "team/dark3", "interface/team/dark4": "team/dark4", "interface/team/dark5": "team/dark5", "interface/team/dark6": "team/dark6", "interface/statutsen": "statutsen", "interface/statutsfr": "statutsfr", "interface/battlebar_gender": "battlebar_gender",
+	"interface/tcard/button_background": "tcard/button_background",
+	"interface/summary/memo": "summary/memo", "interface/summary/stats": "summary/stats", "interface/summary/moves": "summary/moves",
+	"interface/summary/move_selector": "summary/move_selector", "interface/summary/arrow_up": "summary/arrow_up",
+	"interface/summary/arrow_down": "summary/arrow_down", "interface/exp_bar": "exp_bar", "interface/bar_exp": "bar_exp",
+	"interface/menu_pokemon_hp": "menu_pokemon_hp", "interface/types": "types", "interface/types_en": "types_en",
+	"interface/types_fr": "types_fr", "interface/types_es": "types_es", "interface/skill_categories": "skill_categories",
+	"interface/skill_learn/skill_learn": "skill_learn/skill_learn", "interface/skill_learn/move_selector": "skill_learn/move_selector",
+	"interface/skill_learn/new_move_selector": "skill_learn/new_move_selector",
+	"battlebacks/back_building": "../battlebacks/back_building", "battlebacks/back_grass": "../battlebacks/back_grass",
+	"battlebacks/back_tall_grass": "../battlebacks/back_tall_grass", "battlebacks/back_taller_grass": "../battlebacks/back_taller_grass",
+	"battlebacks/back_cave": "../battlebacks/back_cave", "battlebacks/back_mount": "../battlebacks/back_mount",
+	"battlebacks/back_sand": "../battlebacks/back_sand", "battlebacks/back_pond": "../battlebacks/back_pond",
+	"battlebacks/back_sea": "../battlebacks/back_sea", "battlebacks/back_under_water": "../battlebacks/back_under_water",
+	"battlebacks/back_snow": "../battlebacks/back_snow", "battlebacks/back_ice": "../battlebacks/back_ice",
+	"interface/shiny": "shiny", "interface/icon_pokerus_affected": "icon_pokerus_affected",
+	"interface/icon_pokerus_cured": "icon_pokerus_cured",
+	"pokedex/buttons": "pokedex/buttons", "pokedex/key_short": "pokedex/key_short", "icons/return": "icons/return",
+}
+
+const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
+const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
+const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
+const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
+const _StudioMapRecords := preload("res://addons/wildgrass/studio/studio_map_records.gd")
+const _StudioMapMedia := preload("res://addons/wildgrass/studio/studio_map_media.gd")
+
+## Problems met, each a line: the importer's list, appended to.
+var problems: Array[String] = []
+## The Studio project's `Data` folder.
+var data_folder := ""
+
+var _records: _StudioMapRecords
+
+
+func _init(data: String, problems_list: Array[String], records: _StudioMapRecords) -> void:
+	data_folder = data
+	problems = problems_list
+	_records = records
+
+
+## Writes each Studio map's number and id into the game's map config
+## (`numbers`, its other fields kept), for transfers by variables. Returns
+## its path, or "" if it could not be written.
+func write_map_numbers(config_folder: String) -> String:
+	var path := config_folder.path_join("map.json")
+	var data: Dictionary = {}
+	if FileAccess.file_exists(path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not parsed is Dictionary:
+			problems.append("%s: not a JSON object, map numbers not written" % path)
+			return ""
+		data = parsed
+	var numbers := {}
+	for symbol in _records.map_symbols():
+		var record := _records.map_record(symbol)
+		if record.has("id"):
+			numbers[str(int(record["id"]))] = symbol
+	data["numbers"] = numbers
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(config_folder))
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		problems.append("%s: cannot be written" % path)
+		return ""
+	file.store_string(JSON.stringify(data, "\t") + "\n")
+	return path
+
+
+## Writes where a new game starts, Studio's (`System.rxdata`'s start map and
+## cell), into the game's title config (`start_map`, `start_cell`,
+## `start_direction` down; its other fields kept, a start point dropped).
+## Returns its path, or "" if Studio's start is not one of its maps.
+func write_start(config_folder: String) -> String:
+	var read: Variant = _Reader.new().read_file(data_folder.path_join("System.rxdata"))
+	if not read is Dictionary:
+		problems.append("System.rxdata could not be read: the start not written")
+		return ""
+	var system: Dictionary = read
+	var number := int(system.get("start_map_id", 0))
+	var start := ""
+	for symbol in _records.map_symbols():
+		if int(_records.map_record(symbol).get("id", -1)) == number:
+			start = symbol
+	if start.is_empty():
+		problems.append("Studio's start map %d is none of its maps: the start not written" % number)
+		return ""
+	var path := config_folder.path_join("title.json")
+	var data: Dictionary = {}
+	if FileAccess.file_exists(path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not parsed is Dictionary:
+			problems.append("%s: not a JSON object, the start not written" % path)
+			return ""
+		data = parsed
+	data.erase("start_point")
+	data["start_map"] = start
+	data["start_cell"] = {"x": int(system.get("start_x", 0)), "y": int(system.get("start_y", 0))}
+	data["start_direction"] = {"x": 0, "y": 1}
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(config_folder))
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		problems.append("%s: cannot be written" % path)
+		return ""
+	file.store_string(JSON.stringify(data, "\t") + "\n")
+	return path
+
+
+## Copies Studio's berry trees' sheets (`z_bp.png` planted, `z_b<number>.png`
+## each berry's, found whatever their case) where `events` puts the
+## characters' and writes the `berries` config naming them (feature 28).
+## Returns its path, or "" without them.
+func write_berries(events: _StudioEvents, config_folder: String) -> String:
+	var folder := data_folder.path_join("../graphics/characters").simplify_path()
+	var planted := ""
+	var prefix := ""
+	var berry := RegEx.create_from_string("^(?i)(z_b)\\d+\\.png$")
+	for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
+		var found := berry.search(file)
+		if file.to_lower() == "z_bp.png":
+			planted = file.get_basename()
+		elif found == null:
+			continue
+		elif prefix.is_empty():
+			prefix = found.get_string(1)
+		var target := events.sheet_path(file.get_basename())
+		if not _StudioMapMedia.is_fresh(target, FileAccess.get_modified_time(folder.path_join(file))):
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(target.get_base_dir()))
+			DirAccess.copy_absolute(folder.path_join(file), ProjectSettings.globalize_path(target))
+	if planted.is_empty() and prefix.is_empty():
+		return ""
+	var path := config_folder.path_join("berries.json")
+	var given := {"planted_sheet": events.sheet_path(planted) if not planted.is_empty() else "", "sheets": events.sheet_path(prefix + "{number}") if not prefix.is_empty() else ""}
+	return path if _write_json(path, given) else ""
+
+
+## Writes Studio's paces and cadence (`_Studio.MOVEMENT`) into the game's
+## movement config (`movement.json`, its other fields kept). Returns its
+## path, or "".
+func write_movement(config_folder: String) -> String:
+	return _merge_config(config_folder, "movement.json", _Studio.MOVEMENT, "the paces")
+
+
+## Writes the reference's switches and variables for battles
+## (`_Studio.BATTLE`: no escape, experience, the return point and common
+## event 3) into the game's battle config (`battle.json`, its other fields
+## kept): an imported game runs without the Studio layer. Returns its path,
+## or "".
+func write_battle(config_folder: String) -> String:
+	return _merge_config(config_folder, "battle.json", _Studio.BATTLE, "the battles' switches")
+
+
+## Writes Studio's text colors, as `events` reads them, into the `dialogue`
+## config (`colors`), the rest of it kept: a script's messages color their
+## words at play time. Returns its path, or "" without a palette.
+func write_text_colors(events: _StudioEvents, config_folder: String) -> String:
+	var colors := events.messages.palette()
+	if colors.is_empty():
+		return ""
+	var path := config_folder.path_join("dialogue.json")
+	var data: Dictionary = {}
+	if FileAccess.file_exists(path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not parsed is Dictionary:
+			problems.append("%s: not a JSON object, the colors not written" % path)
+			return ""
+		data = parsed
+	data["colors"] = colors
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(config_folder))
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		problems.append("%s: cannot be written" % path)
+		return ""
+	file.store_string(JSON.stringify(data, "\t") + "\n")
+	return path
+
+
+## Studio's look (feature 27): copies its fonts into `fonts_folder`, its
+## windowskins into `skins_folder` and the interface pictures its screens
+## use (`INTERFACE_PICTURES`) into `interface_folder`, writes the `look`
+## config, and Studio's frames, scrolling advance and speed into the
+## `dialogue` config, the rest of it kept. Returns the look's path, or "".
+func write_look(config_folder: String, fonts_folder: String, skins_folder: String, interface_folder: String) -> String:
+	var root := data_folder.path_join("..").simplify_path()
+	for copied: Array in [[root.path_join("Fonts"), fonts_folder, ".ttf"], [root.path_join("graphics/windowskins"), skins_folder, ".png"]]:
+		if not DirAccess.dir_exists_absolute(copied[0]):
+			continue
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(copied[1]))
+		for file: String in DirAccess.get_files_at(copied[0]):
+			if file.to_lower().ends_with(copied[2]):
+				_copy_if_changed(str(copied[0]).path_join(file), str(copied[1]).path_join(file))
+	for source: String in INTERFACE_PICTURES:
+		var from := root.path_join("graphics").path_join(source + ".png")
+		if FileAccess.file_exists(from):
+			var target := interface_folder.path_join(INTERFACE_PICTURES[source] + ".png").simplify_path()
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(target.get_base_dir()))
+			_copy_if_changed(from, target)
+	var look := _StudioLookSource.read(data_folder, fonts_folder, skins_folder, interface_folder)
+	var path := config_folder.path_join("look.json")
+	if not _write_json(path, look):
+		return ""
+	var dialogue_path := config_folder.path_join("dialogue.json")
+	var dialogue: Dictionary = {}
+	if FileAccess.file_exists(dialogue_path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(dialogue_path))
+		if parsed is Dictionary:
+			dialogue = parsed
+	dialogue["frames"] = _StudioLookSource.dialogue_frames(look)
+	# A full box scrolls a line up, 16 pixels in 16 frames.
+	dialogue["advance"] = "scroll"
+	dialogue["scroll_speed"] = 60.0
+	_write_json(dialogue_path, dialogue)
+	return path
+
+
+static func _copy_if_changed(from: String, target: String) -> void:
+	if FileAccess.get_sha256(from) != FileAccess.get_sha256(target):
+		DirAccess.copy_absolute(from, ProjectSettings.globalize_path(target))
+
+
+## `given` written over the config file `file_name` of `config_folder`, its
+## other fields kept; `what` names them in a problem. Returns its path, or
+## "".
+func _merge_config(config_folder: String, file_name: String, given: Dictionary, what: String) -> String:
+	var path := config_folder.path_join(file_name)
+	var data: Dictionary = {}
+	if FileAccess.file_exists(path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not parsed is Dictionary:
+			problems.append("%s: not a JSON object, %s not written" % [path, what])
+			return ""
+		data = parsed
+	data.merge(given.duplicate(true), true)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(config_folder))
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		problems.append("%s: cannot be written" % path)
+		return ""
+	file.store_string(JSON.stringify(data, "\t") + "\n")
+	return path
+
+
+func _write_json(path: String, data: Dictionary) -> bool:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		problems.append("%s: cannot be written" % path)
+		return false
+	file.store_string(JSON.stringify(data, "\t") + "\n")
+	return true

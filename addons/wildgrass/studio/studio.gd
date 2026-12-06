@@ -9,8 +9,6 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
-const _Items := preload("res://addons/wildgrass/bag/items.gd")
-const _Quests := preload("res://addons/wildgrass/story/quests.gd")
 const _StudioTexts := preload("res://addons/wildgrass/studio/studio_texts.gd")
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
@@ -23,14 +21,6 @@ const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_lo
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
-const _Encounters := preload("res://addons/wildgrass/wild/encounters.gd")
-const _Zones := preload("res://addons/wildgrass/maps/zones.gd")
-const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
-const _Types := preload("res://addons/wildgrass/pokemon/types.gd")
-const _Moves := preload("res://addons/wildgrass/pokemon/moves.gd")
-const _Abilities := preload("res://addons/wildgrass/pokemon/abilities.gd")
-const _Natures := preload("res://addons/wildgrass/pokemon/natures.gd")
-const _Pokedex := preload("res://addons/wildgrass/pokedex/pokedex.gd")
 
 ## Studio's words for events' scripts (feature 22).
 const SCRIPT_CONTEXT := "res://addons/wildgrass/studio/studio_script_context.gd"
@@ -388,14 +378,15 @@ func path_cost(cost: int, cell: Vector2i, walker: WgWalker) -> int:
 	return PATH_COSTS.get(str(tag), cost) if tag != null else cost
 
 
-## Plugs the project into the engine: its configs as sources, its texts, its
-## items, pockets, quests, species, types, moves, abilities, natures,
-## Pokédexes, wild groups and zones, its words for events' scripts. Done
-## once.
-func install(engine_texts: _Texts, items: _Items, quests: _Quests, species: _SpeciesData, types: _Types, moves: _Moves, abilities: _Abilities, natures: _Natures, pokedex: _Pokedex, encounters: _Encounters, zones: _Zones) -> void:
+## Plugs the project into the engine's `services`: its configs as sources,
+## its texts, its items, pockets, quests, species, types, moves, abilities,
+## natures, Pokédexes, wild groups and zones, its words for events'
+## scripts. Done once.
+func install(services: WgServices) -> void:
 	if installed:
 		return
 	installed = true
+	var engine_texts := services.texts
 	_texts = engine_texts
 	name_script_context()
 	_config.add_source(&"display", _display)
@@ -419,16 +410,16 @@ func install(engine_texts: _Texts, items: _Items, quests: _Quests, species: _Spe
 	texts.language_of = engine_texts.reading_language
 	_hooks.add(&"text_tokens", &"wildgrass_studio", texts.tokens)
 	_hooks.add(&"path_cost", &"wildgrass_studio", path_cost)
-	items.add_source(_items.read, _items.ids)
-	quests.add_source(_quests.read_all)
-	species.add_source(_species.read_species, _species.species_ids)
-	types.add_source(_species.read_type, _species.type_ids)
-	moves.add_source(_species.read_move, _species.move_ids)
-	abilities.add_source(_species.read_ability, _species.ability_ids)
-	natures.add_source(_species.read_nature, _species.nature_ids)
-	pokedex.add_source(_species.read_dex, _species.dex_ids)
-	encounters.add_source(_encounters.read, _encounters.ids)
-	zones.add_source(_zones.read, _zones.ids)
+	services.items.add_source(_items.read, _items.ids)
+	services.quests.add_source(_quests.read_all)
+	services.species.add_source(_species.read_species, _species.species_ids)
+	services.types.add_source(_species.read_type, _species.type_ids)
+	services.moves.add_source(_species.read_move, _species.move_ids)
+	services.abilities.add_source(_species.read_ability, _species.ability_ids)
+	services.natures.add_source(_species.read_nature, _species.nature_ids)
+	services.pokedex.add_source(_species.read_dex, _species.dex_ids)
+	services.encounters.add_source(_encounters.read, _encounters.ids)
+	services.zones.add_source(_zones.read, _zones.ids)
 	_add_translations()
 
 

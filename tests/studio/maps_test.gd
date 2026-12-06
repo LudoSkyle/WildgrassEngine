@@ -4,6 +4,7 @@ const StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 
 const World := preload("res://tests/support/walking_world.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
+const StudioTiled := preload("res://addons/wildgrass/studio/studio_tiled.gd")
 const Events := preload("res://tests/studio/events_test.gd")
 const Writer := preload("res://tests/support/marshal_writer.gd")
 
@@ -136,8 +137,8 @@ func _names(node: Node) -> Array:
 
 
 func test_a_layer_s_level_is_its_last_digit_from_1_to_6_else_its_group_s() -> void:
-	assert_array([StudioMaps.level_of("Tree2", 0), StudioMaps.level_of("Wall_6", 0), StudioMaps.level_of("Fence_7", 3), StudioMaps.level_of("Roof", 2), StudioMaps.level_of("Path_0", 1)]).is_equal([1, 5, 3, 2, 1])
-	var map := _importer.read_tmx(_data + "Tiled/Maps/001 Test.tmx")
+	assert_array([StudioTiled.level_of("Tree2", 0), StudioTiled.level_of("Wall_6", 0), StudioTiled.level_of("Fence_7", 3), StudioTiled.level_of("Roof", 2), StudioTiled.level_of("Path_0", 1)]).is_equal([1, 5, 3, 2, 1])
+	var map := _importer.tiled.read_tmx(_data + "Tiled/Maps/001 Test.tmx")
 	var levels := {}
 	for layer: Dictionary in map["layers"]:
 		levels[layer["name"]] = layer["z"]
@@ -299,11 +300,11 @@ func test_an_animated_tile_plays_its_frames_for_studio_s_steps_flipped_or_not() 
 
 
 func test_a_step_is_the_display_config_s_idle_frames() -> void:
-	assert_array([_importer.idle_frames(), _importer.frame_seconds(299), _importer.frame_seconds(300)]).is_equal([6, 0.2, 0.3])
+	assert_array([_importer.tiled.idle_frames(), _importer.tiled.frame_seconds(299), _importer.tiled.frame_seconds(300)]).is_equal([6, 0.2, 0.3])
 	_world.sandbox.write_json("Data/configs/display_config.json", {"tilemapSettings": {"autotileIdleFrameCount": 12}})
 	var slower := StudioMaps.new(_data, _world.sandbox.root + "maps")
 	# Steps of 200 ms: 100 shows 200, 450 shows 400.
-	assert_array([slower.idle_frames(), slower.frame_seconds(100), slower.frame_seconds(450)]).is_equal([12, 0.2, 0.4])
+	assert_array([slower.tiled.idle_frames(), slower.tiled.frame_seconds(100), slower.tiled.frame_seconds(450)]).is_equal([12, 0.2, 0.4])
 
 
 func test_maps_share_the_animated_source_and_importing_again_adds_none() -> void:
@@ -711,6 +712,6 @@ func test_a_map_s_wild_groups_are_its_zone_s_but_those_of_another_map() -> void:
 	var map := _import()
 	var wild := map.get_node("Encounters") as WgEncounters
 	assert_array([wild.steps, wild.table_ids]).is_equal([25, [&"group_9", &"group_2"]])
-	var other := _importer.encounters_of(2, 30)
-	assert_array([other.table_ids, _importer.encounters_of(7, 30)]).is_equal([[&"group_9", &"group_4"], null])
+	var other := _importer.records.encounters_of(2, 30)
+	assert_array([other.table_ids, _importer.records.encounters_of(7, 30)]).is_equal([[&"group_9", &"group_4"], null])
 	other.free()

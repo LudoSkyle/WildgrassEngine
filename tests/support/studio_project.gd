@@ -12,5 +12,5 @@ static func install(world: World) -> Studio:
 	world.sandbox.write("project.studio", "{}")
 	world.config.register(&"studio", WgStudioConfig, "studio")
 	var studio := Studio.new(world.paths, world.logger, world.config, world.hooks)
-	studio.install(world.texts, world.items, world.quests, world.species, world.types, world.moves, world.abilities, world.natures, world.pokedex, world.encounters, world.zones)
+	studio.install(world.services)
 	return studio

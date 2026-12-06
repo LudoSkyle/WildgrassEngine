@@ -256,7 +256,7 @@ func test_the_project_s_file_wins_and_a_script_without_one_gets_its_file_to_writ
 
 
 func test_files_to_write_no_longer_waiting_and_untouched_are_removed() -> void:
-	const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
+	const StudioMapEvents := preload("res://addons/wildgrass/studio/studio_map_events.gd")
 	var folder := "user://studio_prune_test"
 	DirAccess.make_dir_recursive_absolute(folder)
 	var files := {
@@ -268,7 +268,7 @@ func test_files_to_write_no_longer_waiting_and_untouched_are_removed() -> void:
 	for file: String in files:
 		FileAccess.open(folder.path_join(file), FileAccess.WRITE).store_string(files[file])
 	var waiting: Dictionary[String, bool] = {"waiting": true}
-	assert_int(StudioMaps.prune_to_translate(folder, waiting)).is_equal(2)
+	assert_int(StudioMapEvents.prune_to_translate(folder, waiting)).is_equal(2)
 	var left := Array(DirAccess.get_files_at(folder))
 	left.sort()
 	assert_array(left).is_equal(["started.gd", "waiting.gd"])

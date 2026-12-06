@@ -175,7 +175,7 @@ func test_the_maps_music_and_their_events_sounds_are_written_decoded() -> void:
 	for written: String in ["music/town.wav", "effects/door.wav", "jingles/fanfare.wav", "effects/step.wav"]:
 		assert_bool(_is_decoded(_root + "game/audio/" + written)).override_failure_message(written).is_true()
 	assert_array([FileAccess.file_exists(_root + "game/audio/ambience/storm.wav"), FileAccess.file_exists(_root + "game/audio/effects/ima.wav")]).is_equal([false, false])
-	assert_dict(importer.find_sound("bgs", importer.map_record("map001"))).is_equal({"name": "storm", "source": _root + "audio/bgs/storm.wav",
+	assert_dict(importer.media.find_sound("bgs", importer.records.map_record("map001"))).is_equal({"name": "storm", "source": _root + "audio/bgs/storm.wav",
 		"problem": "its ambience 'storm.wav' is in a codec Godot does not play: silent"})
 
 
