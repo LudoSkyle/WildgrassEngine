@@ -209,7 +209,7 @@ func test_every_screen_known_is_read_at_start_once_a_scene_and_kept_after_it_clo
 	_screens.set_scene(&"shop", set_in_play)
 	var in_settings := _sandbox.scene("options.tscn", RecordingScreen)
 	_sandbox.set_setting("wildgrass/screens/options", in_settings)
-	_screens.prepare_all(RefCounted.new())
+	_screens.prepare_all()
 	await _advance_until_prepared()
 	assert_array((_screens.get(&"_kept") as Dictionary).keys()).contains_exactly_in_any_order([shared, set_in_play, in_settings])
 	_screens.open(&"bag").close()
@@ -219,7 +219,8 @@ func test_every_screen_known_is_read_at_start_once_a_scene_and_kept_after_it_clo
 
 
 func test_each_screen_read_is_prepared_once_with_the_services_one_a_frame() -> void:
-	var services := RefCounted.new()
+	var services := WgServices.new()
+	_screens.services = services
 	var base := _sandbox.scene("base.tscn", PreparedScreen)
 	_screens.register(&"a", base)
 	# Its root's script found down the scene it inherits.
@@ -231,7 +232,7 @@ func test_each_screen_read_is_prepared_once_with_the_services_one_a_frame() -> v
 	_screens.register(&"recording", _sandbox.scene("recording.tscn", RecordingScreen))
 	# The place's banner, no screen, prepared as one (feature 30).
 	_screens.register(&"location_banner", _sandbox.scene("banner.tscn", PreparedBanner))
-	_screens.prepare_all(services)
+	_screens.prepare_all()
 	var counts := await _advance_until_prepared()
 	assert_array(PreparedScreen.prepared).is_equal([services, services, services])
 	assert_array([UnpreparedControl.prepared, PreparedBanner.prepared]).is_equal([0, 1])
@@ -242,9 +243,37 @@ func test_each_screen_read_is_prepared_once_with_the_services_one_a_frame() -> v
 	assert_array(_errors).is_empty()
 
 
+func test_a_screen_has_the_registry_s_services_as_it_enters_the_tree_and_when_opened_again() -> void:
+	var services := WgServices.new()
+	_screens.services = services
+	_screens.register(&"bag", _sandbox.scene("bag.tscn", RecordingScreen))
+	var bag := _screens.open(&"bag") as RecordingScreen
+	assert_object(bag.services_at_ready).is_same(services)
+	bag.keep_on_close = true
+	bag.close()
+	bag.services = null
+	_screens.reopen(bag)
+	assert_object(bag.services).is_same(services)
+	bag.keep_on_close = false
+	bag.close()
+
+
+func test_a_registry_made_alone_gives_no_services_and_keeps_none_alive() -> void:
+	_screens.register(&"bag", _sandbox.scene("bag.tscn", RecordingScreen))
+	var alone := _screens.open(&"bag") as RecordingScreen
+	assert_object(alone.services).is_null()
+	alone.close()
+	var services := WgServices.new()
+	var held: WeakRef = weakref(services)
+	_screens.services = services
+	services = null
+	assert_object(held.get_ref()).is_null()
+	assert_object(_screens.services).is_null()
+
+
 func test_a_screen_opened_before_its_scene_is_read_waits_for_it_once() -> void:
 	_screens.register(&"bag", _sandbox.scene("bag.tscn", RecordingScreen))
-	_screens.prepare_all(RefCounted.new())
+	_screens.prepare_all()
 	var bag := _screens.open(&"bag", {"pocket": &"items"})
 	assert_object(bag).is_instanceof(RecordingScreen)
 	assert_dict(_screens.get(&"_requested") as Dictionary).is_empty()
@@ -255,7 +284,7 @@ func test_stopping_takes_back_every_scene_still_read_and_prepares_none() -> void
 	for index in 8:
 		paths.append(_sandbox.scene("s%d.tscn" % index, PreparedScreen))
 		_screens.register(StringName("s%d" % index), paths[-1])
-	_screens.prepare_all(RefCounted.new())
+	_screens.prepare_all()
 	_screens.stop()
 	_screens.advance()
 	assert_bool(_screens.is_prepared()).is_true()

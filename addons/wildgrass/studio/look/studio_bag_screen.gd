@@ -96,8 +96,8 @@ const PICTURES: Array[String] = [
 ## Builds Studio's look as the game starts (foundation: Screens): its
 ## fonts, its pictures, the cursor and the colours' palette; the bag's
 ## first opening then reads none of them.
-static func _prepare(services: Object) -> void:
-	var look := _Look.config_of(services.get(&"config"))
+static func _prepare(services: WgServices) -> void:
+	var look := _Look.config_of(services.config)
 	_Look.text_theme(look)
 	for id: String in ["0", "20"]:
 		_Look.font(look, id)
@@ -110,14 +110,14 @@ static func _prepare(services: Object) -> void:
 
 
 func _on_open(args: Dictionary) -> void:
-	var registry: Variant = _service(args, &"config")
+	var registry: Variant = services.config
 	if registry == null:
-		var talk: Variant = _service(args, &"dialogue")
+		var talk: Variant = services.dialogue
 		registry = talk.get(&"_config") if talk is Object and talk != null else null
 	look = _Look.config_of(registry)
 	theme = _Look.text_theme(look)
-	_trainer = _service(args, &"trainer")
-	_frame = _Frame.new(look, _service(args, &"texts"))
+	_trainer = services.trainer
+	_frame = _Frame.new(look, services.texts)
 	_build(StringName(args.get("mode", &"menu")))
 	super._on_open(args)
 	if is_closed():

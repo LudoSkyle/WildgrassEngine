@@ -45,7 +45,6 @@ func before_test() -> void:
 	_world.natures.register(nature)
 	_world.screens.register(&"move_teaching", "res://addons/wildgrass/party/move_teaching_screen.tscn")
 	_world.screens.register(&"level_up", "res://addons/wildgrass/party/level_up_screen.tscn")
-	_world.party.screen_services["types"] = _world.types
 
 
 func after_test() -> void:
@@ -237,8 +236,7 @@ func test_a_move_kept_by_the_config_is_refused_with_the_buzzer() -> void:
 
 func test_the_screen_shows_the_moves_the_one_under_the_cursor_and_moves_as_the_reference() -> void:
 	var pichu := _pichu([&"tackle", &"growl", &"cut"])
-	var screen := _world.screens.open(&"move_teaching", {"pokemon": pichu, "move": &"surf", "maker": _world.pokemon, "texts": _world.texts,
-		"dialogue": _world.dialogue, "types": _world.types}) as WgMoveTeachingScreen
+	var screen := _world.screens.open(&"move_teaching", {"pokemon": pichu, "move": &"surf"}) as WgMoveTeachingScreen
 	assert_array([screen.get_node("Panel/Rows/New/Name").text, screen.get_node("Panel/Rows/Info/Description").text, screen.get_node("Panel/Rows/Known/Move1/Name").text,
 		screen.get_node("Panel/Rows/Known/Move3/Name").text, screen.get_node("Panel/Rows/Known/Move0/Pp").text]).is_equal(["Surf", "surf's words.", "Growl", "", "5/5 PP"])
 	# Keys do nothing until it waits for a choice.
@@ -264,7 +262,7 @@ func test_the_screen_shows_the_moves_the_one_under_the_cursor_and_moves_as_the_r
 		_press("ui_accept")
 	assert_array(answers).is_equal([-1, 1])
 	screen.close()
-	assert_bool(_world.screens.open(&"move_teaching", {"pokemon": pichu, "move": &"nothing", "maker": _world.pokemon}).is_closed()).is_true()
+	assert_bool(_world.screens.open(&"move_teaching", {"pokemon": pichu, "move": &"nothing"}).is_closed()).is_true()
 
 
 func test_growing_a_level_teaches_that_level_s_moves() -> void:
@@ -289,8 +287,7 @@ func test_studio_s_screen_where_the_reference_places_each_part_the_marked_one_gr
 	plain.save_png(folder + "skill_learn/move_selector.png")
 	var pichu := _pichu([&"tackle", &"growl", &"cut"])
 	_world.screens.register(&"move_teaching", "res://addons/wildgrass/studio/look/studio_move_teaching_screen.tscn")
-	var screen := _world.screens.open(&"move_teaching", {"pokemon": pichu, "move": &"surf", "maker": _world.pokemon, "texts": _world.texts,
-		"dialogue": _world.dialogue, "types": _world.types, "config": _world.config}) as WgMoveTeachingScreen
+	var screen := _world.screens.open(&"move_teaching", {"pokemon": pichu, "move": &"surf"}) as WgMoveTeachingScreen
 	assert_object(screen).is_instanceof(WgStudioMoveTeachingScreen)
 	var at := func(path: String) -> Vector2: return (screen.get_node(path) as Control).position
 	assert_array([at.call("Frame"), at.call("Info/Type"), at.call("Info/Category"), at.call("New/Selector"), at.call("New/Type"),

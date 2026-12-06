@@ -37,9 +37,9 @@ var _busy := false
 
 
 func _on_open(args: Dictionary) -> void:
-	debug = args.get(&"debug") as _Debug
-	dialogue = _service(args, &"dialogue")
-	texts = _service(args, &"texts")
+	debug = services.debug
+	dialogue = services.dialogue
+	texts = services.texts
 	if debug == null or dialogue == null or texts == null:
 		push_error("debug screen: no debug, dialogue or texts service")
 		close()
@@ -167,9 +167,3 @@ func _run() -> void:
 		closed_by_tool = true
 		close()
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

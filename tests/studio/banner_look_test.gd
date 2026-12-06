@@ -80,6 +80,6 @@ func test_panel_first_then_pannel_and_a_colour_code_in_the_name() -> void:
 
 
 func test_its_backgrounds_are_read_as_the_game_starts() -> void:
-	StudioBanner._prepare(_world)
+	StudioBanner._prepare(_world.services)
 	var skins := _look().skins_folder
 	assert_array([_look().built.has("picture " + skins + "pannel_4.png"), _look().built.has("picture " + skins + "panel_7.png"), _look().built.has("picture " + skins + "_colors.png")]).is_equal([true, true, false])

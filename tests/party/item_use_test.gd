@@ -412,7 +412,7 @@ func test_an_ev_item_takes_from_the_bag_as_many_as_used() -> void:
 
 func test_an_item_without_a_use_on_a_pokemon_is_refused_by_the_use_mode() -> void:
 	_make(&"pichu")
-	var screen := _world.screens.open(&"party", {"mode": &"use", "item": &"nope", "party": _world.party, "dialogue": _world.dialogue, "texts": _world.texts, "items": _world.items}) as WgPartyScreen
+	var screen := _world.screens.open(&"party", {"mode": &"use", "item": &"nope"}) as WgPartyScreen
 	assert_bool(screen.is_closed()).is_true()
 	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("cannot use 'nope'"))).has_size(1)
 
@@ -422,7 +422,7 @@ func test_a_shortcut_s_key_uses_its_item_through_the_party_and_closes_once_used(
 	eevee.hp = 1
 	_world.bag.add(&"potion", 2)
 	_world.bag.register(&"potion", &"up")
-	var shortcuts := _world.screens.open(&"shortcuts", {"bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts})
+	var shortcuts := _world.screens.open(&"shortcuts")
 	_press("ui_up")
 	await _settle()
 	assert_object(_party_screen()).is_not_null()

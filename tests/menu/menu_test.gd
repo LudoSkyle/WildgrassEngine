@@ -305,7 +305,7 @@ func test_the_pokemon_entry_follows_the_pokedex_shows_with_a_party_and_a_map_mov
 
 ## Records the sounds the pointer plays.
 class Sounds:
-	extends RefCounted
+	extends WgAudioService
 	var played: Array[StringName] = []
 
 	func play(role: StringName) -> void:
@@ -313,8 +313,8 @@ class Sounds:
 
 
 func test_the_pointer_over_an_entry_chooses_it_and_a_click_runs_it_each_with_its_sound() -> void:
-	var sounds := Sounds.new()
-	_world.menu.services["audio"] = sounds
+	var sounds := Sounds.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
+	_world.services.audio = sounds
 	var screen := _world.menu.open() as WgMenuScreen
 	await get_tree().process_frame
 	screen.point_at(3)

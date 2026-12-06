@@ -18,8 +18,8 @@ var enabled := true
 var keep_cursor := true
 ## The entry under the cursor, kept from one opening to the next.
 var cursor: StringName = &""
-## What the screens the menu opens are given: the services, by name.
-var services := {}
+## The bag whose shortcuts the menu opens: given by the engine.
+var bag: WgBagService
 ## The menu's screen while it is open.
 var screen: WgScreen
 ## Entry id -> Godot action opening it from the map (the `menu` config's
@@ -71,9 +71,7 @@ func open() -> WgScreen:
 		return null
 	if not keep_cursor:
 		cursor = &""
-	var args := services.duplicate()
-	args["menu"] = self
-	screen = _screens.open(&"menu", args)
+	screen = _screens.open(&"menu")
 	return screen
 
 
@@ -111,33 +109,29 @@ func open_entry(id: StringName) -> bool:
 ## Opens the `shortcuts` screen, the items registered on the keys, as the
 ## menu opens: not while it is shut or a screen is open, nor with the bag
 ## locked (`bag_locked`) or a bag config without `register`. Null if not.
-## `args` go to the screen, with the services.
+## `args` go to the screen.
 func open_shortcuts(args := {}) -> WgScreen:
 	if not enabled or not _screens.stack().is_empty() or _story.check("bag_locked"):
 		return null
-	var bag: _Bag = services.get("bag")
 	if bag == null or not bag.config().register:
 		return null
-	var given := services.duplicate()
-	given.merge(args, true)
-	return _screens.open(&"shortcuts", given)
+	return _screens.open(&"shortcuts", args)
 
 
-## Hides the menu, then opens a screen with the services and waits until it
-## closes: an entry's work. The menu shows again once its entry is done.
+## Hides the menu, then opens a screen and waits until it closes: an
+## entry's work. The menu shows again once its entry is done.
 func show_screen(screen_name: StringName, args := {}) -> WgScreen:
-	var given := services.duplicate()
-	given.merge(args, true)
 	await _hide_menu()
-	var opened := _screens.open(screen_name, given)
+	var opened := _screens.open(screen_name, args)
 	await _while_open(opened)
 	return opened
 
 
 ## The menu's screen hidden, as it hides for an entry's screen.
 func _hide_menu() -> void:
-	if is_instance_valid(screen) and not screen.is_closed() and screen.has_method(&"hide_for_entry"):
-		await screen.call(&"hide_for_entry")
+	var shown := screen as WgMenuScreen if is_instance_valid(screen) else null
+	if shown != null and not shown.is_closed():
+		await shown.hide_for_entry()
 
 
 func _while_open(opened: WgScreen) -> void:
@@ -149,7 +143,8 @@ func _while_open(opened: WgScreen) -> void:
 ## common event (feature 32): back to the map.
 func open_bag() -> bool:
 	var opened := await show_screen(&"bag")
-	return is_instance_valid(opened) and bool(opened.get(&"left_for_map"))
+	var bag_screen := opened as WgBagScreen if is_instance_valid(opened) else null
+	return bag_screen != null and bag_screen.left_for_map
 
 
 func open_options() -> bool:
@@ -160,7 +155,7 @@ func open_options() -> bool:
 func open_save() -> bool:
 	var saved := [false]
 	await _hide_menu()
-	var opened := _screens.open(&"save", services)
+	var opened := _screens.open(&"save")
 	if opened == null:
 		return false
 	opened.done.connect(func(written: bool) -> void: saved[0] = written)

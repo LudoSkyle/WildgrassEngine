@@ -43,9 +43,12 @@ var forget_text := "wg.teach.forget"
 var forgot_text := "wg.teach.forgot"
 var give_up_text := "wg.teach.give_up"
 var did_not_text := "wg.teach.did_not"
-## The services the party screen is given when `choose` opens it, the
-## party itself aside (kept, it would keep itself alive).
-var screen_services := {}
+## What it says and plays as a Pokémon grows, evolves or learns, and the
+## bag an item is used from: given by the engine.
+var dialogue: WgDialogueService
+var audio: WgAudioService
+var texts: WgTextsService
+var bag: WgBagService
 
 
 func _init(logger: _Log, config_registry: _ConfigRegistry, maker: _PokemonMaker, pokedex: _Pokedex, hooks: _Hooks = null) -> void:
@@ -67,9 +70,7 @@ func config() -> WgPartyConfig:
 ## `chosen_team()`; -1 returned); `leave`, false: cancel does not close.
 func choose(options := {}) -> int:
 	_team.clear()
-	var given := screen_services.duplicate()
-	given["party"] = self
-	given.merge(options, true)
+	var given := options.duplicate()
 	if not given.has("mode"):
 		given["mode"] = &"choose"
 	var chosen := -1
@@ -89,19 +90,17 @@ func choose(options := {}) -> int:
 ## Uses item `id` on a Pokémon chosen on the party screen's `use` mode;
 ## returns how many were used up, 0 if none (cancelled, no Pokémon).
 func use_item(id: StringName) -> int:
-	var dialogue: WgDialogueService = screen_services.get("dialogue")
 	if is_empty():
 		if dialogue != null:
 			await dialogue.say(no_pokemon_text)
 		return 0
-	var given := screen_services.duplicate()
-	given.merge({"party": self, "mode": &"use", "item": id}, true)
-	var opened: WgScreen = screens.open(&"party", given) if screens != null else null
+	var given := {"mode": &"use", "item": id}
+	var opened := screens.open(&"party", given) as WgPartyScreen if screens != null else null
 	if opened == null:
 		return 0
 	if not opened.is_closed():
 		await opened.closed
-	return int(opened.get(&"used"))
+	return opened.used
 
 
 ## Grows `pokemon` by `levels`, one at a time (feature 29): each level
@@ -127,9 +126,6 @@ func grow(pokemon: WgPokemon, levels := 1) -> int:
 
 ## What a level gained shows: the sound, the message, the stats, the moves.
 func _grown(pokemon: WgPokemon, stats: Dictionary) -> void:
-	var dialogue: WgDialogueService = screen_services.get("dialogue")
-	var audio: WgAudioService = screen_services.get("audio")
-	var texts: WgTextsService = screen_services.get("texts")
 	changed.emit()
 	if audio != null:
 		audio.play(&"level_up")
@@ -140,8 +136,7 @@ func _grown(pokemon: WgPokemon, stats: Dictionary) -> void:
 	if dialogue != null:
 		var named: String = texts.label(pokemon.display_name()) if texts != null else pokemon.display_name()
 		await dialogue.say(grew_text, {"values": {"pokemon": named, "level": str(pokemon.level)}})
-	var given := screen_services.duplicate()
-	given.merge({"pokemon": pokemon, "before": stats["before"], "after": stats["after"]}, true)
+	var given := {"pokemon": pokemon, "before": stats["before"], "after": stats["after"]}
 	var opened: WgScreen = screens.open(&"level_up", given) if screens != null else null
 	if opened != null and not opened.is_closed():
 		await opened.closed
@@ -172,12 +167,11 @@ func evolve(pokemon: WgPokemon, evolution: Dictionary, forced := false) -> bool:
 	var species: WgSpecies = _maker.find_species(into) if not into.is_empty() else null
 	if pokemon == null or species == null:
 		return false
-	var screen: WgScreen = null
+	var screen: WgEvolutionScreen = null
 	if screens != null and not str(screens.scene_path(&"evolution")).is_empty():
-		var given := screen_services.duplicate()
-		given.merge({"pokemon": pokemon, "into": species, "into_form": int(evolution.get("form", 0)), "forced": forced}, true)
-		screen = screens.open(&"evolution", given)
-	if screen != null and not screen.is_closed() and not await screen.call(&"run"):
+		var given := {"pokemon": pokemon, "into": species, "into_form": int(evolution.get("form", 0)), "forced": forced}
+		screen = screens.open(&"evolution", given) as WgEvolutionScreen
+	if screen != null and not screen.is_closed() and not await screen.run():
 		_close(screen)
 		return false
 	if not pokemon.evolve_into(into, int(evolution.get("form", 0))):
@@ -201,7 +195,6 @@ func evolve(pokemon: WgPokemon, evolution: Dictionary, forced := false) -> bool:
 ## it in the item used up, when the party has a place and the bag the item.
 func _leave_behind(pokemon: WgPokemon) -> void:
 	var left: Variant = config().left_behind.get(String(pokemon.species))
-	var bag: WgBagService = screen_services.get("bag")
 	if not left is Dictionary or is_full() or bag == null:
 		return
 	var item := StringName(str(left.get("item", "")))
@@ -229,14 +222,13 @@ func _leave_behind(pokemon: WgPokemon) -> void:
 func teach(pokemon: WgPokemon, move: StringName) -> bool:
 	if pokemon.knows(move) or _maker.move_of(move) == null:
 		return false
-	var dialogue: WgDialogueService = screen_services.get("dialogue")
 	var values := {"pokemon": _label(pokemon.display_name()), "move": _label(_maker.move_of(move).name)}
 	if pokemon.moves.size() < WgPokemon.MOVES:
 		pokemon.learn(move)
 		changed.emit()
 		await _say(dialogue, learned_text, values)
 		return true
-	var screen: WgScreen = null
+	var screen: WgMoveTeachingScreen = null
 	var wants := await _confirm(dialogue, wants_text, values)
 	while true:
 		if not wants:
@@ -245,27 +237,26 @@ func teach(pokemon: WgPokemon, move: StringName) -> bool:
 				await _say(dialogue, did_not_text, values)
 				return false
 		if screen == null or screen.is_closed():
-			var given := screen_services.duplicate()
-			given.merge({"pokemon": pokemon, "move": move, "maker": _maker}, true)
-			screen = screens.open(&"move_teaching", given) if screens != null else null
+			var given := {"pokemon": pokemon, "move": move}
+			screen = screens.open(&"move_teaching", given) as WgMoveTeachingScreen if screens != null else null
 			if screen == null:
 				return false
 			await _say(dialogue, which_text, values)
-		var picked: int = await screen.call(&"choose")
+		var picked := await screen.choose()
 		if picked < 0 or picked >= pokemon.moves.size():
 			wants = false
 			continue
 		var old: StringName = pokemon.moves[picked].move
 		if String(old) in config().kept_moves:
-			screen.call(&"refuse")
+			screen.refuse()
 			wants = true
 			continue
-		screen.call(&"mark", picked)
+		screen.mark(picked)
 		var forgetting := values.duplicate()
 		forgetting["old"] = _label(_maker.move_of(old).name) if _maker.move_of(old) != null else String(old)
 		forgetting["move"] = forgetting["old"]
 		if not await _confirm(dialogue, forget_text, forgetting):
-			screen.call(&"mark", -1)
+			screen.mark(-1)
 			wants = true
 			continue
 		pokemon.forget(old)
@@ -281,7 +272,6 @@ func teach(pokemon: WgPokemon, move: StringName) -> bool:
 
 
 func _label(text: String) -> String:
-	var texts: WgTextsService = screen_services.get("texts")
 	return texts.label(text) if texts != null else text
 
 

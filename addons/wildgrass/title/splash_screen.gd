@@ -23,7 +23,7 @@ var elapsed := 0.0
 
 
 func _on_open(args: Dictionary) -> void:
-	dialogue = args["dialogue"] if args.has("dialogue") else _engine_service(&"dialogue")
+	dialogue = services.dialogue
 	var shown := get_node_or_null(image) as TextureRect
 	if shown != null:
 		shown.texture = args.get("texture") as Texture2D
@@ -62,7 +62,3 @@ func opacity() -> float:
 		return 1.0
 	return clampf(1.0 - leaving / fade_out_seconds, 0.0, 1.0) if fade_out_seconds > 0.0 else 0.0
 
-
-func _engine_service(key: StringName) -> Variant:
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

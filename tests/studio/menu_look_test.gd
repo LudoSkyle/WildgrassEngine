@@ -8,7 +8,7 @@ const World := preload("res://tests/support/walking_world.gd")
 
 ## Records the sounds the pointer plays.
 class Sounds:
-	extends RefCounted
+	extends WgAudioService
 	var played: Array[StringName] = []
 
 	func play(role: StringName) -> void:
@@ -28,10 +28,8 @@ func before_test() -> void:
 	_world.config.register(&"look", WgStudioLookConfig, "look")
 	_world.sandbox.write_json("config/look.json", {"interface_folder": folder, "skins_folder": _world.sandbox.root + "skins/"})
 	_world.screens.set_scene(&"menu", "res://addons/wildgrass/studio/look/studio_menu_screen.tscn")
-	_sounds = Sounds.new()
-	_world.menu.services["audio"] = _sounds
-	_world.menu.services["config"] = _world.config
-	_world.menu.services["trainer"] = _world.trainer
+	_sounds = Sounds.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
+	_world.services.audio = _sounds
 	_world.trainer.reset()
 
 

@@ -41,9 +41,6 @@ var bag: WgBagService
 var pokedex: WgPokedexService
 var events: WgEventsService
 var encounters: WgEncountersService
-## The services the battle screen and the party screen over it are given
-## (`texts`, `dialogue`, `moves`, `types`…); missing ones are the engine's.
-var screen_services := {}
 
 var _config: _ConfigRegistry
 var _types: _Types
@@ -178,22 +175,20 @@ func play(battle: WgBattle) -> StringName:
 			audio.play(&"wild_battle")
 		else:
 			audio.play_music(StringName(str(chosen.get("name", ""))), float(chosen.get("volume", 1.0)), float(chosen.get("pitch", 1.0)))
-	var transition: WgScreen = null
+	var transition: WgBattleTransition = null
 	if not str(screens.scene_path(&"battle_transition")).is_empty():
-		transition = screens.open(&"battle_transition", {})
+		transition = screens.open(&"battle_transition") as WgBattleTransition
 	if transition != null and not transition.is_closed():
-		await transition.call(&"run")
+		await transition.run()
 	var current: Variant = maps.current if maps != null else null
 	var background: Texture2D = current.battle_background if current is WgMap else null
 	var point := return_point()
-	var given := screen_services.duplicate()
-	given.merge({"battle": battle, "background": background, "player": str(trainer.name) if trainer != null else "",
-		"lose_money": lose_money, "sent_away": not point.is_empty()}, true)
-	var screen: WgScreen = screens.open(&"battle", given)
+	var screen := screens.open(&"battle", {"battle": battle, "background": background, "player": str(trainer.name) if trainer != null else "",
+		"lose_money": lose_money, "sent_away": not point.is_empty()}) as WgBattleScreen
 	if transition != null and not transition.is_closed():
 		transition.close()
 	if screen != null and not screen.is_closed():
-		await screen.call(&"run")
+		await screen.run()
 	_count_defeated(battle)
 	var blacked_out := battle.result == &"lost" and not battle.setup.can_lose
 	if audio != null:

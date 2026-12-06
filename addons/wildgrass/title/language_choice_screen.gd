@@ -29,8 +29,8 @@ var _buttons: Array[Button] = []
 
 
 func _on_open(args: Dictionary) -> void:
-	dialogue = _service(args, &"dialogue")
-	texts = _service(args, &"texts")
+	dialogue = services.dialogue
+	texts = services.texts
 	languages.assign(args.get("languages", []))
 	if dialogue == null or texts == null or languages.is_empty():
 		push_error("language choice screen: no dialogue, texts or languages")
@@ -76,9 +76,3 @@ func _show_cursor() -> void:
 	for index in _buttons.size():
 		_buttons[index].set_pressed_no_signal(index == cursor)
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

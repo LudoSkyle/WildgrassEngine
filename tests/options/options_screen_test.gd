@@ -24,7 +24,7 @@ func after_test() -> void:
 
 
 func _open() -> WgOptionsScreen:
-	return _world.screens.open(&"options", {"options": _world.options, "dialogue": _world.dialogue, "texts": _world.texts}) as WgOptionsScreen
+	return _world.screens.open(&"options") as WgOptionsScreen
 
 
 func _press(action: String) -> void:

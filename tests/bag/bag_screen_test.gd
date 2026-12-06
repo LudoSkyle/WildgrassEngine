@@ -40,7 +40,7 @@ func _item(id: StringName, item_name: String, pocket: StringName, description: S
 
 
 func _open(pocket: StringName = &"medicine") -> WgBagScreen:
-	return _world.screens.open(&"bag", {"pocket": pocket, "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts}) as WgBagScreen
+	return _world.screens.open(&"bag", {"pocket": pocket}) as WgBagScreen
 
 
 func _press(action: String) -> void:
@@ -342,7 +342,7 @@ func test_the_hold_mode_shows_the_pockets_asked_and_closes_with_an_item_a_pokemo
 	_world.bag.add(&"potion")
 	_world.bag.add(&"antidote")
 	_world.bag.add(&"bell")
-	var screen := _world.screens.open(&"bag", {"mode": &"hold", "pockets": ["key_items", "medicine", "nowhere"], "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts}) as WgBagScreen
+	var screen := _world.screens.open(&"bag", {"mode": &"hold", "pockets": ["key_items", "medicine", "nowhere"]}) as WgBagScreen
 	assert_array(screen.pockets).is_equal([&"key_items", &"medicine"])
 	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("no pocket 'nowhere'"))).has_size(1)
 	assert_str(_pocket_name(screen)).is_equal("Key Items")
@@ -362,7 +362,7 @@ func test_the_hold_mode_shows_the_pockets_asked_and_closes_with_an_item_a_pokemo
 
 func test_the_hold_mode_cancelled_closes_with_no_item() -> void:
 	_world.bag.add(&"potion")
-	var screen := _world.screens.open(&"bag", {"mode": &"hold", "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts}) as WgBagScreen
+	var screen := _world.screens.open(&"bag", {"mode": &"hold"}) as WgBagScreen
 	assert_int(screen.pockets.size()).is_equal(3)
 	_press("ui_cancel")
 	assert_bool(screen.is_closed()).is_true()
@@ -370,7 +370,7 @@ func test_the_hold_mode_cancelled_closes_with_no_item() -> void:
 
 
 func _open_in(mode: StringName, more := {}) -> WgBagScreen:
-	var args := {"mode": mode, "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts}
+	var args := {"mode": mode}
 	args.merge(more)
 	return _world.screens.open(&"bag", args) as WgBagScreen
 
@@ -463,7 +463,7 @@ func test_closed_before_showing_a_pocket_it_keeps_the_place_left() -> void:
 	assert_dict(_world.bag.place(&"menu")).is_equal({"pocket": &"medicine", "line": 1})
 
 
-class Sounds:
+class Sounds extends WgAudioService:
 	var played: Array[StringName] = []
 
 	func play(role: StringName) -> void:
@@ -527,8 +527,9 @@ func test_a_sort_cancelled_sorts_nothing_and_says_nothing() -> void:
 
 
 func test_one_item_offers_the_search_only_and_nothing_at_all_the_buzzer() -> void:
-	var sounds := Sounds.new()
-	_world.screens.open(&"bag", {"bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts, "audio": sounds})
+	var sounds := Sounds.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
+	_world.services.audio = sounds
+	_world.screens.open(&"bag")
 	_press_sort()
 	assert_bool(_world.dialogue.is_open()).is_false()
 	assert_array(sounds.played).is_equal([&"buzzer"])
@@ -877,7 +878,7 @@ func test_search_in_the_hold_mode_finds_in_its_pockets_only() -> void:
 	_world.bag.add(&"potion")
 	_world.bag.add(&"antidote")
 	_world.bag.add(&"bell")
-	var screen := _world.screens.open(&"bag", {"mode": &"hold", "pockets": ["medicine"], "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts}) as WgBagScreen
+	var screen := _world.screens.open(&"bag", {"mode": &"hold", "pockets": ["medicine"]}) as WgBagScreen
 	_press_sort()
 	_write()
 	_pick(_choices().find("Search"))

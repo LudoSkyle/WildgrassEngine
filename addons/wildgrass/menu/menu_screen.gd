@@ -22,7 +22,7 @@ var menu: _Menu
 var dialogue: _Dialogue
 var texts: _Texts
 ## Plays the pointer's sounds; none in a test without it.
-var audio: Object
+var audio: WgAudioService
 
 ## The entries shown, in order.
 var _shown: Array[Dictionary] = []
@@ -35,10 +35,10 @@ var _hidden := false
 
 
 func _on_open(args: Dictionary) -> void:
-	menu = _service(args, &"menu")
-	dialogue = _service(args, &"dialogue")
-	texts = _service(args, &"texts")
-	audio = _service(args, &"audio")
+	menu = services.menu
+	dialogue = services.dialogue
+	texts = services.texts
+	audio = services.audio
 	if menu == null or dialogue == null or texts == null:
 		push_error("menu screen: no menu, dialogue or texts service")
 		close()
@@ -258,15 +258,9 @@ func _leave_menu() -> void:
 
 func _play(role: StringName) -> void:
 	if audio != null and audio.has_method(&"play"):
-		audio.call(&"play", role)
+		audio.play(role)
 
 
 func _on_language_changed(_code: String) -> void:
 	refresh()
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

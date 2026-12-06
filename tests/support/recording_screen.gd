@@ -9,6 +9,12 @@ var quiet := false
 ## False: no key taken; `through`, those let through to the one beneath.
 var takes := true
 var through := false
+## The services it had as it entered the tree.
+var services_at_ready: WgServices
+
+
+func _ready() -> void:
+	services_at_ready = services
 
 
 func _on_open(args: Dictionary) -> void:

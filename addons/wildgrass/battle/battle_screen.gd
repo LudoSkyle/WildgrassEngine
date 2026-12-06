@@ -100,14 +100,14 @@ var battle: WgBattle
 var texts: _Texts
 var dialogue: _Dialogue
 ## The audio service (`Wildgrass.audio`): any object answering it.
-var audio: Object
+var audio: WgAudioService
 ## The screens (`Wildgrass.screens`): the party screen opens over it.
-var screens: Object
+var screens: WgScreensService
 ## The party (`Wildgrass.party`): it teaches a move learnt by a level.
-var party: Object
+var party: WgPartyService
 ## The moves and types (`Wildgrass.moves`, `Wildgrass.types`): their names.
-var moves: Object
-var types: Object
+var moves: WgMovesService
+var types: WgTypesService
 var player := ""
 ## Takes the money lost on a defeat and gives it (`Wildgrass.battles.lose_money`).
 var lose_money := Callable()
@@ -130,23 +130,18 @@ var _menu_at := 0
 var _move_at := 0
 var _confirmed := false
 var _ran := false
-## The arguments it was opened with: the services it hands on.
-var _given := {}
 ## Stands for a node the scene does not have.
 var _spare: Control
 
 
 func _on_open(args: Dictionary) -> void:
-	_given = args.duplicate()
-	for kept: String in ["battle", "background", "player", "lose_money", "sent_away"]:
-		_given.erase(kept)
-	texts = _service(args, &"texts")
-	dialogue = _service(args, &"dialogue")
-	audio = _service(args, &"audio")
-	screens = _service(args, &"screens")
-	party = _service(args, &"party")
-	moves = _service(args, &"moves")
-	types = _service(args, &"types")
+	texts = services.texts
+	dialogue = services.dialogue
+	audio = services.audio
+	screens = services.screens
+	party = services.party
+	moves = services.moves
+	types = services.types
 	battle = args.get("battle")
 	player = str(args.get("player", ""))
 	lose_money = args.get("lose_money", Callable())
@@ -395,11 +390,9 @@ func _level(event: WgBattleEvent) -> void:
 		bar.refresh()
 	_sound(&"level_up")
 	await say(_label(grew_text, {"pokemon": _label(event.battler.name()), "level": str(event.to)}))
-	if screens == null or str(screens.call(&"scene_path", &"level_up")).is_empty():
+	if screens == null or str(screens.scene_path(&"level_up")).is_empty():
 		return
-	var given := _given.duplicate()
-	given.merge({"pokemon": event.battler.pokemon, "before": event.values.get("before", []), "after": event.values.get("after", [])}, true)
-	var opened: WgScreen = screens.call(&"open", &"level_up", given)
+	var opened: WgScreen = screens.open(&"level_up", {"pokemon": event.battler.pokemon, "before": event.values.get("before", []), "after": event.values.get("after", [])})
 	if opened != null and not opened.is_closed():
 		await opened.closed
 
@@ -410,7 +403,7 @@ func _level(event: WgBattleEvent) -> void:
 func _learn(event: WgBattleEvent) -> void:
 	if party == null:
 		return
-	await party.call(&"teach", event.battler.pokemon, event.what)
+	await party.teach(event.battler.pokemon, event.what)
 	event.battler.refresh_moves()
 
 
@@ -514,7 +507,7 @@ func _show_move(own: WgBattler) -> void:
 	var move: WgMove = _find_move(slot.move) if slot != null else null
 	var type := ""
 	if move != null and not move.type.is_empty():
-		var found: Variant = types.call(&"find", move.type) if types != null else null
+		var found: Variant = types.find(move.type) if types != null else null
 		type = _label(found.name) if found is WgType else String(move.type)
 	_set_text(move_info, "%s\n%s" % [_label(pp_text, {"pp": slot.pp, "max": slot.max_pp}), type] if slot != null else "")
 
@@ -522,19 +515,17 @@ func _show_move(own: WgBattler) -> void:
 ## The party screen in its `battle` mode: the index of the Pokémon chosen,
 ## -1 if none. `forced`: its Pokémon fainted, Cancel is refused.
 func _party(forced: bool) -> int:
-	if screens == null or str(screens.call(&"scene_path", &"party")).is_empty():
+	if screens == null or str(screens.scene_path(&"party")).is_empty():
 		return -1
 	# The party shows what the battle did so far.
 	battle.write_back_party()
 	var own := battle.active(0)
-	var given := _given.duplicate()
-	given.merge({"mode": &"battle", "leave": not forced, "out": own.party_index if own != null and own.is_alive() else -1}, true)
-	var opened: WgScreen = screens.call(&"open", &"party", given)
+	var opened := screens.open(&"party", {"mode": &"battle", "leave": not forced, "out": own.party_index if own != null and own.is_alive() else -1}) as WgPartyScreen
 	if opened == null:
 		return -1
 	if not opened.is_closed():
 		await opened.closed
-	return int(opened.get(&"chosen"))
+	return opened.chosen
 
 
 ## The player's Pokémon fainted: they send another, the party screen asked
@@ -545,7 +536,7 @@ func _replace() -> void:
 		var events := battle.replace(index)
 		if not events.is_empty():
 			await _play(events)
-		elif screens == null or str(screens.call(&"scene_path", &"party")).is_empty():
+		elif screens == null or str(screens.scene_path(&"party")).is_empty():
 			# No party screen: the first that can.
 			for battler: WgBattler in battle.sides[0]:
 				if battler.is_alive() and not battler.on_field():
@@ -572,7 +563,7 @@ func _end() -> void:
 
 func _victory_music() -> void:
 	if audio != null:
-		audio.call(&"play", &"wild_victory")
+		audio.play(&"wild_victory")
 
 
 # --- Input -----------------------------------------------------------------
@@ -681,16 +672,16 @@ func _show_cursor(cursor: NodePath, labels: Array[NodePath], at: int) -> void:
 
 func _cry(battler: WgBattler) -> void:
 	if audio != null:
-		audio.call(&"cry", battler.pokemon.species, battler.pokemon.form, 1.0, true)
+		audio.cry(battler.pokemon.species, battler.pokemon.form, 1.0, true)
 
 
 func _sound(role: StringName) -> void:
 	if audio != null:
-		audio.call(&"play", role)
+		audio.play(role)
 
 
 func _find_move(id: StringName) -> WgMove:
-	return moves.call(&"find", id) if moves != null and moves.call(&"has", id) else null
+	return moves.find(id) if moves != null and moves.has(id) else null
 
 
 ## Each value a label: a name may be a key of the engine's words.
@@ -728,9 +719,3 @@ func _on_close() -> void:
 		_spare.free()
 		_spare = null
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

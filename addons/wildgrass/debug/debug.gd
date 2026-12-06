@@ -16,8 +16,6 @@ const GAME := &"game"
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
-## Given to the `debug` screen and to what it opens: the services, by name.
-var services := {}
 
 var _config: _ConfigRegistry
 var _screens: _ScreenRegistry
@@ -133,20 +131,16 @@ func then(callable: Callable) -> void:
 ## Opens the `debug` screen from the pause menu and waits; true if a tool
 ## closed it, the pause menu closing too, then what tools asked runs.
 func open_from_menu(menu: WgMenuService) -> bool:
-	var args := services.duplicate()
-	args["debug"] = self
-	var opened: WgScreen = await menu.show_screen(&"debug", args)
+	var opened: WgScreen = await menu.show_screen(&"debug")
 	return _after(opened)
 
 
 ## Opens the `debug` screen alone (a game's key), unless it is open; what
 ## tools asked runs once it closes.
 func open() -> WgScreen:
-	var args := services.duplicate()
-	args["debug"] = self
 	if _screens.is_open(&"debug"):
 		return null
-	var opened := _screens.open(&"debug", args)
+	var opened := _screens.open(&"debug")
 	if opened == null:
 		return null
 	if opened.is_closed():
@@ -157,7 +151,8 @@ func open() -> WgScreen:
 
 
 func _after(opened: WgScreen) -> bool:
-	var by_tool := opened != null and bool(opened.get(&"closed_by_tool"))
+	var shown := opened as WgDebugScreen
+	var by_tool := shown != null and shown.closed_by_tool
 	if by_tool:
 		_run_pending.call_deferred()
 	else:

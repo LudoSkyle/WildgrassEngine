@@ -25,7 +25,14 @@ var _requested: Dictionary[String, bool] = {}
 var _kept: Dictionary[String, PackedScene] = {}
 ## Scenes read whose screen is still to prepare, first read first.
 var _to_prepare: Array[String] = []
-var _services: Object
+## The engine's services, given to every screen it opens (feature 0 bis);
+## held weakly: they hold the registry. None for a registry made alone.
+var services: WgServices:
+	get:
+		return _services.get_ref() as WgServices if _services != null else null
+	set(value):
+		_services = weakref(value) if value != null else null
+var _services: WeakRef
 
 
 ## Screens are added as children of `layer`.
@@ -62,8 +69,7 @@ func scene_path(screen_name: StringName) -> String:
 ## read, its screen's `_prepare(services)` runs, one screen a frame
 ## (`advance()`). The engine calls it as it starts: no screen is read as it
 ## first opens.
-func prepare_all(services: Object) -> void:
-	_services = services
+func prepare_all() -> void:
 	var names: Dictionary[StringName, bool] = {}
 	for screen_name: StringName in _defaults.keys() + _overrides.keys():
 		names[screen_name] = true
@@ -127,7 +133,7 @@ func _take(path: String) -> void:
 func _prepare(scene: PackedScene) -> void:
 	var script := _root_script(scene)
 	if script != null and _preparable(script):
-		script.call(&"_prepare", _services)
+		script.call(&"_prepare", services)
 
 
 ## True if `script` is a screen's, or the place's banner's (feature 30):
@@ -174,6 +180,7 @@ func open(screen_name: StringName, args: Dictionary = {}) -> WgScreen:
 		return null
 	var screen := node as WgScreen
 	screen.screen_name = screen_name
+	screen.services = services
 	screen.closed.connect(_on_screen_closed.bind(screen))
 	_layer.add_child(screen)
 	return _show(screen, args)
@@ -186,6 +193,7 @@ func reopen(screen: WgScreen, args: Dictionary = {}) -> WgScreen:
 		_log.error(&"screens", "only a screen kept on close can be opened again")
 		return null
 	screen._closed = false
+	screen.services = services
 	screen.process_mode = Node.PROCESS_MODE_INHERIT
 	screen.show()
 	_layer.move_child(screen, -1)

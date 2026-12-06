@@ -39,9 +39,9 @@ var _changed := false
 
 
 func _on_open(args: Dictionary) -> void:
-	options = _service(args, &"options")
-	dialogue = _service(args, &"dialogue")
-	texts = _service(args, &"texts")
+	options = services.options
+	dialogue = services.dialogue
+	texts = services.texts
 	if options == null or dialogue == null or texts == null:
 		push_error("options screen: no options, dialogue or texts service")
 		close()
@@ -146,9 +146,3 @@ func _sample() -> void:
 func _on_language_changed(_code: String) -> void:
 	refresh()
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

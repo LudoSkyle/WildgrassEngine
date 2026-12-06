@@ -1,6 +1,6 @@
 # Feature 0 bis — Services that know each other's types
 
-Status: agreed (Ludovic, 05/12: the six proposals as written); steps 1 and 2 implemented.
+Status: agreed (Ludovic, 05/12: the six proposals as written); steps 1 to 3 implemented.
 
 The engine is a set of services (`Wildgrass.party`, `.story`, `.bag`…),
 each one replaceable (feature 0). They work together: the battles read the
@@ -104,6 +104,27 @@ a `class_name` makes a service a public class of the engine.
   `WgServices` holding its stand-ins.
 - A screen's static `_prepare(services)` gets the `WgServices`, typed.
 
+How, settled at step 3 (measured: 92 `_service(args, …)` reads in 20
+screens, 20 keys, each a field of `WgServices`, `maker` being `pokemon`; no
+`open()` of the engine, its Studio layer or the sample gives a screen
+another object than the engine's own, only the tests do, with stand-ins):
+- `WgScreen.services: WgServices`, set by the registry before the screen
+  enters the tree (its `_ready` may read it), on `open()` and `reopen()`.
+- The registry gets the `WgServices` from the builder and holds it weakly
+  (the holder holds the registry). A registry made alone, with no
+  `WgServices` (its own tests), gives none: there is no fallback to the
+  autoload, which would hide a test's world behind the real engine.
+- The arguments of `open()` carry what the screen shows (a Pokémon, a
+  mode), never a service. A test puts its stand-in in its world's
+  `services` (`_world.services.audio = recorder`), the stand-in extending
+  the service.
+- Gone (the API): the dictionaries of services handed to screens,
+  `Wildgrass.menu.services`, `.party.screen_services`,
+  `.battles.screen_services`, `.title.services`, `.debug.services` and the
+  Pokédex screen's `services`; what a service read there for itself
+  becomes a typed link the builder sets. `prepare_all()` takes no
+  argument; `_prepare(services: WgServices)`.
+
 ### 4. It stays so
 
 The engine's project turns two of Godot's warnings into errors for
@@ -185,6 +206,11 @@ Each step leaves the suite green and the sample's judges at zero.
    test's stand-in that goes into a typed link now extends its service
    (three sound recorders).
 3. The screens: `services` given by the registry; the 17 copies removed.
+   Done: no screen finds a service by name any more; the screens a service
+   opens are cast to their class (`as WgPartyScreen`) and read typed. Calls
+   and reads by name in the engine outside the Studio layer: 60 and 22 on
+   `develop` after step 2, 19 and 14 now (a game's script, the catalogs,
+   the static `_prepare`). The tests open a screen with what it shows only.
 4. The Studio layer (183): it uses the engine's services, the engine never
    names it, so it comes after them. As large as the events.
 5. The guard on; the stand-ins of the tests.
@@ -213,7 +239,8 @@ Each step leaves the suite green and the sample's judges at zero.
 - New: the builder builds every service and links each one (a field of
   `WgServices` left empty fails); a game's replacement service
   (`wildgrass/services/<name>`) still takes the place of the engine's; a
-  screen gets the `WgServices` of the one that opens it, else the engine's;
+  screen has the registry's `WgServices` as it enters the tree, opened or
+  opened again, and a registry made alone gives none and keeps none alive;
   the guard test fails on a call by name added to a service.
 - The sample: every judge at zero after the last step, the real game
   played once.

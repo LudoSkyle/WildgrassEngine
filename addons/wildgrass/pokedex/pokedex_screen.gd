@@ -7,8 +7,8 @@
 ## extends it (`_make_card()`, `_show_row()`, `_show_selected()`,
 ## `_show_species()`) and points `wildgrass/screens/pokedex` to it.
 ##
-## Opened by the pause menu; arguments: `pokedex`, `species`, `texts`,
-## `dialogue`, the services (the engine's).
+## Opened by the pause menu; it reads the engine's `pokedex`, `species`,
+## `texts` and `dialogue` in its `services`.
 class_name WgPokedexScreen
 extends WgScreen
 
@@ -49,8 +49,6 @@ var dialogue: _Dialogue
 var texts: _Texts
 ## The index of the row under the cursor.
 var cursor := 0
-## The services, given to the entry screen.
-var services := {}
 
 var _rows: Array[Dictionary] = []
 var _cards: Array[Control] = []
@@ -60,11 +58,10 @@ var _busy := false
 
 
 func _on_open(args: Dictionary) -> void:
-	services = args.duplicate()
-	pokedex = _service(args, &"pokedex")
-	species = _service(args, &"species")
-	dialogue = _service(args, &"dialogue")
-	texts = _service(args, &"texts")
+	pokedex = services.pokedex
+	species = services.species
+	dialogue = services.dialogue
+	texts = services.texts
 	if pokedex == null or species == null or dialogue == null or texts == null:
 		push_error("pokedex screen: no pokedex, species, dialogue or texts service")
 		close()
@@ -231,20 +228,14 @@ func _open_entry() -> void:
 	var row := selected()
 	if not row.get("seen", false):
 		return
-	var screens: Variant = _service(services, &"screens")
-	if screens == null:
-		return
-	var args := services.duplicate()
-	args["rows"] = _rows.duplicate()
-	args["index"] = cursor
-	var entry: WgScreen = screens.open(&"pokedex_entry", args)
+	var entry := services.screens.open(&"pokedex_entry", {"rows": _rows.duplicate(), "index": cursor}) as WgPokedexEntryScreen
 	if entry == null or entry.is_closed():
 		return
 	_busy = true
 	await entry.closed
 	_busy = false
 	if not is_closed():
-		cursor = int(entry.get(&"index"))
+		cursor = entry.index
 		_show_cursor()
 
 
@@ -261,9 +252,3 @@ func _switch() -> void:
 	cursor = 0
 	refresh()
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

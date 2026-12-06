@@ -111,11 +111,9 @@ func test_the_title_screen_is_given_the_services_and_the_title_and_opens_once() 
 	var screen := _world.title.show_title() as RecordingScreen
 	assert_object(_world.title.show_title()).is_same(screen)
 	assert_array(_open_names()).is_equal([&"title"])
-	assert_object(screen.opened_with["title"]).is_same(_world.title)
-	assert_object(screen.opened_with["save"]).is_same(_world.save)
-	assert_object(screen.opened_with["dialogue"]).is_same(_world.dialogue)
-	assert_object(screen.opened_with["texts"]).is_same(_world.texts)
-	assert_object(screen.opened_with["options"]).is_same(_world.options)
+	assert_object(screen.services).is_same(_world.services)
+	assert_object(screen.services.title).is_same(_world.title)
+	assert_dict(screen.opened_with).is_empty()
 
 
 func _languages() -> void:

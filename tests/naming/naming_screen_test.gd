@@ -22,7 +22,6 @@ func after_test() -> void:
 
 
 func _open(args := {}) -> WgNamingScreen:
-	args.merge({"texts": _world.texts}, false)
 	return _world.screens.open(&"naming", args) as WgNamingScreen
 
 

@@ -97,13 +97,8 @@ func test_a_look_reads_its_fonts_and_skins_once_and_builds_its_themes_once_for_t
 	assert_object(Look.message_theme(_look())).is_not_same(box_theme)
 
 
-class Services:
-	var config: Object
-
-
 func test_the_box_and_the_menu_build_studio_s_look_as_the_game_starts() -> void:
-	var services := Services.new()
-	services.config = _world.config
+	var services := _world.services
 	var look := Look.config_of(_world.config)
 	look.skins_folder = _skins
 	look.frames = [{"skin": "message", "name": "X/Y"}]

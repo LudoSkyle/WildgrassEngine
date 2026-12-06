@@ -373,14 +373,14 @@ func _open_box(screen_name: StringName) -> bool:
 	var held: Variant = _kept.get(screen_name)
 	var kept := held as WgMessageBox if is_instance_valid(held) else null
 	if kept != null and kept.is_closed() and kept.get_meta(&"scene", "") == _screens.scene_path(screen_name):
-		box = _screens.reopen(kept, {"dialogue": self}) as WgMessageBox
+		box = _screens.reopen(kept) as WgMessageBox
 		if box != null:
 			opened.emit()
 			return true
 	_kept.erase(screen_name)
 	if kept != null:
 		kept.queue_free()
-	var screen := _screens.open(screen_name, {"dialogue": self})
+	var screen := _screens.open(screen_name)
 	if screen == null:
 		return false
 	if not screen is WgMessageBox:

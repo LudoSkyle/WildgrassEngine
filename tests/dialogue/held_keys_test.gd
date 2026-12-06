@@ -59,7 +59,7 @@ func test_a_key_held_before_the_screen_opened_or_on_another_screen_does_not_go_a
 	assert_that(menu.selected()).is_equal(&"bag")
 	Input.action_release("ui_down")
 	_hold("ui_down")
-	var options := _world.screens.open(&"options", {"options": _world.options, "dialogue": _world.dialogue, "texts": _world.texts})
+	var options := _world.screens.open(&"options")
 	_world.dialogue.repeat_keys(1.0)
 	options.close()
 	_world.dialogue.repeat_keys(1.0)
@@ -68,7 +68,7 @@ func test_a_key_held_before_the_screen_opened_or_on_another_screen_does_not_go_a
 
 func test_a_screen_keeps_a_key_from_repeating_the_bag_its_pockets() -> void:
 	_world.bag.add(&"potion")
-	var bag := _world.screens.open(&"bag", {"pocket": &"items", "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts}) as WgBagScreen
+	var bag := _world.screens.open(&"bag", {"pocket": &"items"}) as WgBagScreen
 	_hold("ui_right")
 	var turned := bag.pocket
 	_world.dialogue.repeat_keys(1.0)

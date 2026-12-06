@@ -25,8 +25,6 @@ signal _game_chosen
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
-## What the screens the title opens are given: the services, by name.
-var services := {}
 ## The title screen while it shows.
 var screen: WgScreen
 ## The sound service (feature 15): the title's music.
@@ -60,7 +58,6 @@ func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, screen
 	_options = options
 	_texts = texts
 	_choices = _Entries.new(story)
-	services = {"dialogue": dialogue, "texts": texts, "save": save, "options": options}
 	add_choice(&"play", "wg.title.play", play, "", &"")
 	add_choice(&"options", "wg.title.options", open_options, "", &"")
 	if not OS.has_feature("web") and not OS.has_feature("mobile"):
@@ -80,7 +77,7 @@ func start() -> void:
 	for path in config().splashes:
 		var texture := load_image(path, "title splash")
 		if texture != null:
-			await _until_closed(_screens.open(&"splash", _given({"texture": texture})))
+			await _until_closed(_screens.open(&"splash", {"texture": texture}))
 	if must_choose_language():
 		await choose_language()
 	_starting = false
@@ -98,7 +95,7 @@ func must_choose_language() -> bool:
 ## `language` option.
 func choose_language() -> void:
 	var picked := [""]
-	var opened := _screens.open(&"language_choice", _given({"languages": _texts.languages()}))
+	var opened := _screens.open(&"language_choice", {"languages": _texts.languages()})
 	if opened == null or opened.is_closed():
 		return
 	if opened.has_signal(&"chosen"):
@@ -116,7 +113,7 @@ func choose_language() -> void:
 func show_title() -> WgScreen:
 	if is_instance_valid(screen) and not screen.is_closed():
 		return screen
-	screen = _screens.open(&"title", _given({"title": self}))
+	screen = _screens.open(&"title")
 	if screen != null and not screen.is_closed():
 		if audio != null and not config().music.is_empty():
 			audio.play_music(config().music)
@@ -231,7 +228,7 @@ func choose_game() -> bool:
 		state["starting"] = false
 		_game_chosen.emit()
 		return state["started"]
-	var opened := _screens.open(&"save_slots", _given({"new_game": starting.bind(new_game), "continue": starting.bind(continue_game), "open_options": open_options}))
+	var opened := _screens.open(&"save_slots", {"new_game": starting.bind(new_game), "continue": starting.bind(continue_game), "open_options": open_options})
 	await _until_closed(opened)
 	if state["starting"]:
 		await _game_chosen
@@ -239,7 +236,7 @@ func choose_game() -> bool:
 
 
 func open_options() -> bool:
-	await _until_closed(_screens.open(&"options", _given()))
+	await _until_closed(_screens.open(&"options"))
 	return false
 
 
@@ -264,12 +261,6 @@ func load_image(path: String, requester: String, keep := false) -> Texture2D:
 			return ImageTexture.create_from_image(image)
 	_paths.report_missing(path, requester)
 	return null
-
-
-func _given(args := {}) -> Dictionary:
-	var given := services.duplicate()
-	given.merge(args, true)
-	return given
 
 
 func _cover() -> WgTransition:

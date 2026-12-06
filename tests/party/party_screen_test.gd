@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # simulated, the message box written at once.
 
 const World := preload("res://tests/support/walking_world.gd")
+const RecordingScreen := preload("res://tests/support/recording_screen.gd")
 const MOVE_KEY := "test_party_move"
 const ITEM_KEY := "test_party_move_item"
 
@@ -94,8 +95,7 @@ func _party(made: Array) -> void:
 
 
 func _open(mode: StringName = &"menu") -> WgPartyScreen:
-	return _world.screens.open(&"party", {"mode": mode, "party": _world.party, "bag": _world.bag, "dialogue": _world.dialogue,
-		"texts": _world.texts, "items": _world.items, "moves": _world.moves, "audio": _world.audio, "screens": _world.screens}) as WgPartyScreen
+	return _world.screens.open(&"party", {"mode": mode}) as WgPartyScreen
 
 
 func _press(action: String) -> void:
@@ -264,6 +264,17 @@ func test_the_summary_is_offered_once_a_summary_screen_is_there() -> void:
 	_press("ui_accept")
 	_write()
 	assert_array(_choices()).is_equal(["Summary", "Give", "Cancel"])
+
+
+func test_the_summary_shows_the_pokemon_chosen_among_the_whole_party() -> void:
+	_world.screens.register(&"summary", _world.sandbox.scene("summary.tscn", RecordingScreen))
+	_party([[&"pichu"], [&"eevee"]])
+	_open()
+	_press("ui_right")
+	await _choose("Summary")
+	var summary := _world.screens.top() as RecordingScreen
+	assert_object(summary.opened_with["pokemon"]).is_same(_world.party.at(1))
+	assert_array(summary.opened_with["list"]).is_equal(_world.party.all())
 
 
 func test_a_map_move_closes_the_screen_with_its_common_event_and_the_pokemon() -> void:
@@ -454,8 +465,7 @@ func test_choose_without_leave_keeps_cancel_from_closing() -> void:
 
 func test_the_battle_mode_sends_one_refusing_an_egg_one_fainted_and_the_one_out() -> void:
 	_party([[&"pichu"], [&"eevee", {"hp": 0}], [&"pichu", {"egg": 100}], [&"eevee"]])
-	var screen: WgPartyScreen = _world.screens.open(&"party", {"mode": &"battle", "out": 0, "leave": false, "party": _world.party, "bag": _world.bag,
-		"dialogue": _world.dialogue, "texts": _world.texts, "items": _world.items, "moves": _world.moves, "audio": _world.audio, "screens": _world.screens})
+	var screen: WgPartyScreen = _world.screens.open(&"party", {"mode": &"battle", "out": 0, "leave": false})
 	assert_str(_prompt(screen)).is_equal("Choose a Pokémon.")
 	var said: Array[String] = []
 	for at in 3:
@@ -553,8 +563,7 @@ func test_a_team_of_no_pokemon_or_more_than_six_is_refused() -> void:
 
 
 func _bag(mode: StringName = &"menu") -> WgBagScreen:
-	return _world.screens.open(&"bag", {"mode": mode, "pocket": &"medicine", "party": _world.party, "bag": _world.bag, "dialogue": _world.dialogue,
-		"texts": _world.texts, "items": _world.items, "moves": _world.moves, "audio": _world.audio, "screens": _world.screens}) as WgBagScreen
+	return _world.screens.open(&"bag", {"mode": mode, "pocket": &"medicine"}) as WgBagScreen
 
 
 ## The bag's choices on the item under the cursor, then choice `at`.

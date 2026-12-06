@@ -43,9 +43,9 @@ signal chosen(index: int)
 
 var texts: _Texts
 var dialogue: _Dialogue
-var audio: Object
-var types: Object
-var maker: Object
+var audio: WgAudioService
+var types: WgTypesService
+var maker: WgPokemonService
 var pokemon: WgPokemon
 var move: StringName = &""
 ## The cursor: 0 to 3 a known move, `NEW` the new one.
@@ -57,14 +57,14 @@ var choosing := false
 
 
 func _on_open(args: Dictionary) -> void:
-	texts = _service(args, &"texts")
-	dialogue = _service(args, &"dialogue")
-	audio = _service(args, &"audio")
-	types = _service(args, &"types")
-	maker = args.get("maker", _service(args, &"pokemon"))
+	texts = services.texts
+	dialogue = services.dialogue
+	audio = services.audio
+	types = services.types
+	maker = services.pokemon
 	pokemon = args.get("pokemon")
 	move = StringName(str(args.get("move", "")))
-	if pokemon == null or maker == null or maker.call(&"move_of", move) == null:
+	if pokemon == null or maker == null or maker.move_of(move) == null:
 		close()
 		return
 	refresh()
@@ -87,22 +87,22 @@ func mark(index: int) -> void:
 ## The move chosen may not be forgotten: the buzzer, back to choosing.
 func refuse() -> void:
 	if audio != null:
-		audio.call(&"play", &"buzzer")
+		audio.play(&"buzzer")
 
 
 ## Shows the Pokémon, the moves and the one under the cursor.
 func refresh() -> void:
 	_set_text(pokemon_name, _label(pokemon.display_name()))
 	var shown := move if cursor == NEW else pokemon.moves[cursor].move
-	_show_info(maker.call(&"move_of", shown))
-	var fresh: WgMove = maker.call(&"move_of", move)
+	_show_info(maker.move_of(shown))
+	var fresh: WgMove = maker.move_of(move)
 	_set_text(String(new_move) + "/Label", _label(new_text))
 	_set_text(String(new_move) + "/Name", _label(fresh.name))
 	_set_text(String(new_move) + "/Type", _type_name(fresh.type))
 	_set_text(String(new_move) + "/Pp", "%d %s" % [fresh.pp, _label(pp_text)])
 	for at in WgPokemon.MOVES:
 		var slot: WgMoveSlot = pokemon.moves[at] if at < pokemon.moves.size() else null
-		var found: WgMove = maker.call(&"move_of", slot.move) if slot != null else null
+		var found: WgMove = maker.move_of(slot.move) if slot != null else null
 		_set_text(String(known) + "/Move%d/Name" % at, _label(found.name) if found != null else "")
 		_set_text(String(known) + "/Move%d/Type" % at, _type_name(found.type) if found != null else "")
 		_set_text(String(known) + "/Move%d/Pp" % at, "%d/%d %s" % [slot.pp, slot.max_pp, _label(pp_text)] if slot != null else "")
@@ -130,7 +130,7 @@ func _show_info(shown: WgMove) -> void:
 
 
 func _type_name(type: StringName) -> String:
-	var found: WgType = types.call(&"find", type) if types != null else null
+	var found: WgType = types.find(type) if types != null else null
 	return _label(found.name) if found != null else String(type).capitalize()
 
 
@@ -175,9 +175,3 @@ func _set_text(path: String, text: String) -> void:
 func _label(text: String) -> String:
 	return texts.label(text) if texts != null else text
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

@@ -107,7 +107,7 @@ var texts: _Texts
 var items: _Items
 var moves: _Moves
 ## The audio service (`Wildgrass.audio`): any object answering it.
-var audio: Object
+var audio: WgAudioService
 var screens: _ScreenRegistry
 var mode: StringName = &"menu"
 ## In the `give` mode, the item to hand over; in the `use` mode, to use.
@@ -133,21 +133,19 @@ var out := -1
 
 var _places: Array[WgPartyPlace] = []
 ## The arguments it was opened with: the services it hands on.
-var _given := {}
 var _picked := -1
 var _busy := false
 
 
 func _on_open(args: Dictionary) -> void:
-	_given = args.duplicate()
-	party = _service(args, &"party")
-	bag = _service(args, &"bag")
-	dialogue = _service(args, &"dialogue")
-	texts = _service(args, &"texts")
-	items = _service(args, &"items")
-	moves = _service(args, &"moves")
-	audio = _service(args, &"audio")
-	screens = _service(args, &"screens")
+	party = services.party
+	bag = services.bag
+	dialogue = services.dialogue
+	texts = services.texts
+	items = services.items
+	moves = services.moves
+	audio = services.audio
+	screens = services.screens
 	if party == null or dialogue == null or texts == null:
 		push_error("party screen: no party, dialogue or texts service")
 		close()
@@ -498,10 +496,7 @@ func _use_move(common_event: int) -> void:
 
 
 func _summary() -> void:
-	var given := _given.duplicate()
-	given.erase("mode")
-	given.merge({"pokemon": party.at(index), "list": party.all(), "index": index}, true)
-	var opened := screens.open(&"summary", given)
+	var opened := screens.open(&"summary", {"pokemon": party.at(index), "list": party.all()})
 	if opened != null and not opened.is_closed():
 		await opened.closed
 	_places[index].refresh()
@@ -516,12 +511,12 @@ func _give() -> void:
 		return
 	if bag == null or screens == null:
 		return
-	var opened := screens.open(&"bag", {"mode": &"hold", "pockets": party.config().hold_pockets, "bag": bag, "dialogue": dialogue, "texts": texts, "audio": audio})
+	var opened := screens.open(&"bag", {"mode": &"hold", "pockets": party.config().hold_pockets}) as WgBagScreen
 	if opened == null:
 		return
 	if not opened.is_closed():
 		await opened.closed
-	var chosen_item := StringName(str(opened.get(&"result")))
+	var chosen_item := opened.result
 	if not chosen_item.is_empty():
 		await _hand(chosen_item)
 
@@ -705,9 +700,3 @@ func _set_label(path: NodePath, text: String) -> void:
 	if node != null:
 		node.text = text
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

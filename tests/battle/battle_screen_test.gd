@@ -44,9 +44,9 @@ func before_test() -> void:
 	battles.pokedex = _world.pokedex
 	battles.events = _world.events
 	battles.encounters = _world.encounters
-	battles.screen_services = {"texts": _world.texts, "dialogue": _world.dialogue, "audio": _audio, "screens": _world.screens,
-		"moves": _world.moves, "types": _world.types, "party": _world.party}
-	_world.party.screen_services["audio"] = _audio
+	# The screens play on the recorder too.
+	_world.services.audio = _audio
+	_world.party.audio = _audio
 	_world.trainer.name = "Red"
 	_said = []
 	_inputs = []
@@ -226,8 +226,7 @@ func test_a_move_to_learn_with_four_known_given_up_over_the_battle() -> void:
 func test_the_experience_gauge_goes_1_point_a_frame_a_whole_gauge_in_2_seconds_at_most() -> void:
 	_party([_world.make(&"plainmon", [&"tackle"], 5), _world.make(&"aquamon", [&"tackle"], 50)])
 	var battle := _battle(_world.make(&"flamon", [&"tackle"], 50))
-	var given := _world.battles.screen_services.duplicate()
-	given["battle"] = battle
+	var given := {"battle": battle}
 	var screen: WgBattleScreen = _world.screens.open(&"battle", given)
 	# Fast growth: level 5 at 100, 6 at 172; level 50 at 100000, 51 at 106120.
 	for case: Array in [[0, 100, 110, 10, 110], [0, 100, 172, 72, 172], [1, 100000, 103060, 60, 103060]]:
@@ -460,8 +459,7 @@ func test_a_fainted_pokemon_is_replaced_cancel_refused() -> void:
 func test_the_gauge_goes_1_hp_a_frame_in_12_to_60_frames_the_target_blinking() -> void:
 	_party([_world.make(&"plainmon", [&"tackle"], 50)])
 	var battle := _battle(_world.make(&"flamon", [&"tackle"], 50))
-	var given := _world.battles.screen_services.duplicate()
-	given["battle"] = battle
+	var given := {"battle": battle}
 	var screen: WgBattleScreen = _world.screens.open(&"battle", given)
 	var foe: WgBattler = battle.sides[1][0]
 	screen._shown[1] = foe
@@ -495,8 +493,7 @@ func test_the_gauge_s_colours_and_width() -> void:
 
 func test_the_fast_key_plays_it_four_times_faster() -> void:
 	_party([_world.make(&"plainmon", [&"tackle"], 50)])
-	var given := _world.battles.screen_services.duplicate()
-	given["battle"] = _battle(_world.make(&"flamon", [&"tackle"], 5))
+	var given := {"battle": _battle(_world.make(&"flamon", [&"tackle"], 5))}
 	var screen: WgBattleScreen = _world.screens.open(&"battle", given)
 	var clock := screen.clock
 	screen.advance(0.5)
@@ -509,8 +506,7 @@ func test_the_fast_key_plays_it_four_times_faster() -> void:
 
 func test_a_message_goes_on_by_itself_after_two_seconds_or_at_confirm() -> void:
 	_party([_world.make(&"plainmon", [&"tackle"], 50)])
-	var given := _world.battles.screen_services.duplicate()
-	given["battle"] = _battle(_world.make(&"flamon", [&"tackle"], 5))
+	var given := {"battle": _battle(_world.make(&"flamon", [&"tackle"], 5))}
 	var screen: WgBattleScreen = _world.screens.open(&"battle", given)
 	_world.dialogue.letters_per_second = 0.0
 	var done := [false]
@@ -531,7 +527,7 @@ func test_a_message_goes_on_by_itself_after_two_seconds_or_at_confirm() -> void:
 
 
 func test_the_transition_flashes_then_fades_to_black_in_two_seconds() -> void:
-	var transition: WgBattleTransition = _world.screens.open(&"battle_transition", {})
+	var transition: WgBattleTransition = _world.screens.open(&"battle_transition")
 	var veil := transition.get_node("Veil") as ColorRect
 	var done := [false]
 	var run := func() -> void:

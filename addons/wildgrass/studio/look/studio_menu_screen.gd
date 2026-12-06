@@ -58,18 +58,18 @@ var _sliding := false
 
 ## Builds Studio's look as the game starts (foundation: Screens): the
 ## text's theme and fonts, the buttons and the icons.
-static func _prepare(services: Object) -> void:
-	var look := _Look.config_of(services.get(&"config"))
+static func _prepare(services: WgServices) -> void:
+	var look := _Look.config_of(services.config)
 	_Look.text_theme(look)
 	_Look.picture(look, look.interface_folder, "menu_button")
 	_Look.picture(look, look.interface_folder, "menu_icons")
 
 
 func _on_open(args: Dictionary) -> void:
-	_trainer = _service(args, &"trainer")
-	var registry: Variant = _service(args, &"config")
+	_trainer = services.trainer
+	var registry: Variant = services.config
 	if registry == null:
-		var talk: Variant = _service(args, &"dialogue")
+		var talk: Variant = services.dialogue
 		registry = talk.get(&"_config") if talk is Object and talk != null else null
 	look = _Look.config_of(registry)
 	theme = _Look.text_theme(look)

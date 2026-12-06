@@ -448,18 +448,16 @@ func plant_berry(event_id: int, berry: Variant) -> void:
 ## :berry)`): Studio's number of the berry chosen, -1 if none.
 func choose_berry() -> int:
 	var events := _events()
-	var menu: Object = events.walkers.get(&"menu")
-	var args: Dictionary = menu.get(&"services").duplicate() if menu != null else {"bag": events.bag}
-	args["mode"] = &"plant"
+	var args := {"mode": &"plant"}
 	var pockets: Array = (events.bag.call(&"config") as WgBagConfig).pockets.map(func(pocket: Dictionary) -> String: return str(pocket["id"]))
 	if "berries" in pockets:
 		args["pockets"] = [&"berries"]
-	var screen: Object = events.walkers.screens.open(&"bag", args)
+	var screen := events.walkers.screens.open(&"bag", args) as WgBagScreen
 	if screen == null:
 		return -1
-	if not screen.call(&"is_closed"):
+	if not screen.is_closed():
 		await screen.closed
-	var chosen := StringName(str(screen.get(&"result")))
+	var chosen := screen.result
 	var found := _item(chosen) if not chosen.is_empty() else null
 	return int(found.data.get("number", -1)) if found != null else -1
 

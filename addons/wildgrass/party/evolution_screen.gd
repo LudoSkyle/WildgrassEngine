@@ -49,7 +49,7 @@ signal ended(evolved: bool)
 var texts: _Texts
 var dialogue: _Dialogue
 ## The audio service (`Wildgrass.audio`): any object answering it.
-var audio: Object
+var audio: WgAudioService
 var pokemon: WgPokemon
 var into: WgSpecies
 var into_form := 0
@@ -61,9 +61,9 @@ var _ran := false
 
 
 func _on_open(args: Dictionary) -> void:
-	texts = _service(args, &"texts")
-	dialogue = _service(args, &"dialogue")
-	audio = _service(args, &"audio")
+	texts = services.texts
+	dialogue = services.dialogue
+	audio = services.audio
 	pokemon = args.get("pokemon")
 	into = args.get("into")
 	into_form = int(args.get("into_form", 0))
@@ -89,9 +89,9 @@ func run() -> bool:
 	_ran = true
 	var values := {"pokemon": _label(pokemon.display_name()), "species": _label(into.name)}
 	if audio != null:
-		audio.call(&"memorize")
-		audio.call(&"play", &"evolve")
-		audio.call(&"cry", pokemon.species, pokemon.form)
+		audio.memorize()
+		audio.play(&"evolve")
+		audio.cry(pokemon.species, pokemon.form)
 	if dialogue != null:
 		await dialogue.say(evolving_text, {"values": values, "hold": true})
 	clock = 0.0
@@ -102,8 +102,8 @@ func run() -> bool:
 			await dialogue.say(stopped_text, {"values": values})
 		return false
 	if audio != null:
-		audio.call(&"play", &"evolved")
-		audio.call(&"cry", into.id, into_form)
+		audio.play(&"evolved")
+		audio.cry(into.id, into_form)
 	if dialogue != null:
 		await dialogue.say(evolved_text, {"values": values})
 	return true
@@ -162,7 +162,7 @@ func _on_input(event: InputEvent) -> bool:
 ## The music before comes back.
 func _on_close() -> void:
 	if _ran and audio != null:
-		audio.call(&"restore")
+		audio.restore()
 
 
 func _set_picture(path: NodePath, texture: Texture2D) -> void:
@@ -180,9 +180,3 @@ static func _white(item: CanvasItem, value: float) -> void:
 func _label(text: String) -> String:
 	return texts.label(text) if texts != null else text
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null
