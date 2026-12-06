@@ -259,7 +259,8 @@ Each step leaves the suite green and the sample's judges at zero.
   given an object that does not extend the service it stands for is refused
   (it worked by name before). `Wildgrass.party` is read-only: a service is
   replaced by its project setting, before the build, or in
-  `Wildgrass.services` (an assignment to `Wildgrass.party` sets nothing;
+  `Wildgrass.services` (an assignment to `Wildgrass.party` is refused and
+  logged as an error, on the `engine` channel, naming the project setting;
   none in the engine, its tests or the sample).
 - The engine never gets a typed link to the Studio layer (feature 10 bis).
 - A link that did not hold its service strongly (a `weakref`) keeps not

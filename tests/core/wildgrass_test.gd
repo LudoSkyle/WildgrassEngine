@@ -280,6 +280,31 @@ func test_the_default_language_is_set_at_start() -> void:
 	TranslationServer.set_locale(locale)
 
 
+## A service is chosen as the engine is built: assigning one later would
+## link it to no other service. It is refused, said, and the engine's kept.
+func test_a_service_assigned_after_the_build_is_refused_and_said() -> void:
+	var engine := _start_engine()
+	var errors: Array[String] = []
+	engine.log.logged.connect(func(level: int, channel: StringName, message: String) -> void:
+		if level == WgLogService.Level.ERROR:
+			errors.append("%s %s" % [channel, message]))
+	var party := engine.party
+	engine.party = null
+	assert_object(engine.party).is_same(party)
+	assert_array(errors).is_equal(["engine Wildgrass.party cannot be replaced once the engine is built: name a subclass in the project setting %sparty" % Engine_.SERVICE_SETTING_PREFIX])
+	# Every service's name, the same.
+	var names: Array[StringName] = []
+	for property: Dictionary in engine.get_property_list():
+		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and str(property["class_name"]).ends_with("Service") and not property["name"] in ["data", "studio"]:
+			names.append(property["name"])
+	assert_int(names.size()).is_equal(47)
+	for service_name in names:
+		var kept: Object = engine.get(service_name)
+		engine.set(service_name, null)
+		assert_object(engine.get(service_name)).is_same(kept)
+	assert_int(errors.size()).is_equal(48)
+
+
 func test_a_missing_asset_is_logged_once() -> void:
 	var engine := _start_engine()
 	add_child(engine)
