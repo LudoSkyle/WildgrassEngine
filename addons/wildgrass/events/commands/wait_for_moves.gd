@@ -11,6 +11,6 @@ extends WgEventCommand
 
 func run(running: _Run) -> bool:
 	if character == -2:
-		return not bool(running.events.call(&"any_forced_route"))
+		return not bool(running.events.any_forced_route())
 	var moved := running.character(character)
-	return moved == null or not bool(running.events.call(&"is_forced", moved))
+	return moved == null or not bool(running.events.is_forced(moved))

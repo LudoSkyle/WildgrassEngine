@@ -10,10 +10,10 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	var screen: Object = running.events.get(&"screen")
+	var screen: WgScreenService = running.events.screen
 	if screen == null:
 		return true
-	if bool(screen.call(&"is_scrolling")):
+	if bool(screen.is_scrolling()):
 		return false
-	screen.call(&"scroll", direction, cells, speed)
+	screen.scroll(direction, cells, speed)
 	return true

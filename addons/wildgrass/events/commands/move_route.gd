@@ -10,5 +10,5 @@ extends WgEventCommand
 func run(running: _Run) -> bool:
 	var walker := running.character(character)
 	if walker != null and route != null:
-		running.events.call(&"force_route", walker, route)
+		running.events.force_route(walker, route)
 	return true

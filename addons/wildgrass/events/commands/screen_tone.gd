@@ -9,7 +9,7 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	var screen: Object = running.events.get(&"screen")
+	var screen: WgScreenService = running.events.screen
 	if screen != null:
-		screen.call(&"tone_to", tone, seconds)
+		screen.tone_to(tone, seconds)
 	return true

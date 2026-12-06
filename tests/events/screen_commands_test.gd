@@ -204,6 +204,25 @@ func test_the_weather_is_set() -> void:
 	assert_that(_world.weather.current).is_equal(&"rain")
 
 
+func test_a_fade_fades_its_own_sound_only() -> void:
+	for faded_kind: WgEventFadeSound.Kind in [WgEventFadeSound.Kind.MUSIC, WgEventFadeSound.Kind.AMBIENCE]:
+		var commands: Array[WgEventCommand] = []
+		for kind: WgEventSound.Kind in [WgEventSound.Kind.MUSIC, WgEventSound.Kind.AMBIENCE]:
+			var sound := WgEventSound.new()
+			sound.kind = kind
+			sound.sound = &"a"
+			commands.append(sound)
+		var faded := WgEventFadeSound.new()
+		faded.kind = faded_kind
+		commands.append(faded)
+		_autorun(commands)
+		_advance(1)
+		var audio := _world.audio
+		var music_left := faded_kind == WgEventFadeSound.Kind.AMBIENCE
+		assert_array([audio.music.name, audio.ambience.name]).is_equal([&"a" if music_left else &"", &"" if music_left else &"a"])
+		_again()
+
+
 func test_sounds_play_fade_stop_and_come_back() -> void:
 	var commands: Array[WgEventCommand] = []
 	for kind: WgEventSound.Kind in [WgEventSound.Kind.MUSIC, WgEventSound.Kind.AMBIENCE, WgEventSound.Kind.EFFECT]:

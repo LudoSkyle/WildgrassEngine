@@ -9,12 +9,12 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	var screen: Object = running.events.get(&"screen")
+	var screen: WgScreenService = running.events.screen
 	if screen == null:
 		return true
-	if bool(screen.call(&"is_transitioning")):
+	if bool(screen.is_transitioning()):
 		return false
-	if bool(screen.get(&"frozen")):
-		screen.call(&"transition", texture, seconds)
-		return not bool(screen.call(&"is_transitioning"))
+	if bool(screen.frozen):
+		screen.transition(texture, seconds)
+		return not bool(screen.is_transitioning())
 	return true

@@ -4,7 +4,7 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	var audio: Object = running.events.get(&"audio")
+	var audio: WgAudioService = running.events.audio
 	if audio != null:
-		audio.call(&"stop_effects")
+		audio.stop_effects()
 	return true

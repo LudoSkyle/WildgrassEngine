@@ -413,6 +413,11 @@ func test_the_experience_rules_from_the_flags_the_bag_and_the_pokemon_config() -
 	_world.battles.experience_rules(setup)
 	assert_array([setup.experience, setup.scaled_experience, setup.hard_experience, setup.exp_share]).is_equal([false, true, true, true])
 	assert_array(setup.ev_limits).is_equal([252, 510])
+	var limits := _world.pokemon.config()
+	limits.max_ev = 100
+	limits.max_ev_total = 300
+	_world.battles.experience_rules(setup)
+	assert_array(setup.ev_limits).is_equal([100, 300])
 	# Who would evolve by its level now.
 	_world.species.find(&"plainmon").forms[0].evolutions.assign([{"species": &"aquamon", "form": 0, "conditions": [{"type": &"min_level", "value": 6}]}])
 	assert_array([setup.evolves.call(_world.make(&"plainmon", [&"tackle"], 6)), setup.evolves.call(_world.make(&"plainmon", [&"tackle"], 5))]).is_equal([true, false])

@@ -8,7 +8,7 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	var screen: Object = running.events.get(&"screen")
+	var screen: WgScreenService = running.events.screen
 	if screen != null:
-		screen.call(&"flash", color, seconds)
+		screen.flash(color, seconds)
 	return true

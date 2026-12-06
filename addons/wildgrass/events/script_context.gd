@@ -10,6 +10,7 @@ extends RefCounted
 const SETTING := "wildgrass/events/script_context"
 ## RPG Maker's fade, as a transfer's: 20 ticks.
 const DISSOLVE_SECONDS := 20.0 / 60.0
+const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 
 ## The event running the script, or null (a common event; its map left).
 var this: WgEvent
@@ -21,15 +22,15 @@ var memory: Dictionary = {}
 ## The player, null before a game starts.
 var player: WgWalker:
 	get:
-		return _events().get(&"maps").get(&"traveller") as WgWalker if _events() != null else null
+		return _events().maps.traveller as WgWalker if _events() != null else null
 ## The player's party (feature 23); null without one.
-var party: Object:
+var party: WgPartyService:
 	get:
-		return _events().get(&"party") if _events() != null else null
+		return _events().party if _events() != null else null
 ## The player as a trainer (feature 23); null without one.
-var trainer: Object:
+var trainer: WgTrainerService:
 	get:
-		return _events().get(&"trainer") if _events() != null else null
+		return _events().trainer if _events() != null else null
 ## Wildgrass, every service, for what has no word yet; null outside the
 ## game (in tests).
 var engine: Node:
@@ -43,7 +44,7 @@ var _run_ref: WeakRef
 
 ## Ties the context to the events service and the list running it (none
 ## for a route's step). Called by the engine.
-func bind(events: Object, run: RefCounted, event: WgEvent, kept: Dictionary) -> void:
+func bind(events: WgEventsService, run: _Run, event: WgEvent, kept: Dictionary) -> void:
 	_events_ref = weakref(events)
 	_run_ref = weakref(run) if run != null else null
 	this = event
@@ -53,7 +54,7 @@ func bind(events: Object, run: RefCounted, event: WgEvent, kept: Dictionary) -> 
 ## A character as commands name them: -1 the player, 0 this event, else an
 ## event of its map (the map shown for a common event); null if none.
 func character(number: int) -> WgWalker:
-	return _events().call(&"character", number, this) if _events() != null else null
+	return _events().character(number, this) if _events() != null else null
 
 
 ## True if story flag `flag_name` is on (feature 7).
@@ -92,54 +93,54 @@ func set_local(letter: String, on := true, event := 0, map := &"") -> void:
 
 ## Shows `text` (a text or a key) and waits until it is read.
 func say(text: String) -> void:
-	var dialogue: Object = _events().get(&"dialogue")
+	var dialogue: WgDialogueService = _events().dialogue
 	if dialogue == null:
 		_unsupported("messages (no dialogue)")
 		return
-	await dialogue.call(&"say", text, _events().call(&"message_options"))
+	await dialogue.say(text, _events().message_options())
 
 
 ## Asks `question` with `choices`; returns the index of the one taken.
 func ask(question: String, choices: Array) -> int:
-	var dialogue: Object = _events().get(&"dialogue")
+	var dialogue: WgDialogueService = _events().dialogue
 	if dialogue == null:
 		_unsupported("messages (no dialogue)")
 		return -1
-	return int(await dialogue.call(&"ask", question, choices, _events().call(&"message_options")))
+	return int(await dialogue.ask(question, choices, _events().message_options()))
 
 
 ## Gives `count` of item `id`; false if the bag cannot take them.
 func give_item(id: StringName, count := 1) -> bool:
-	var bag: Object = _events().get(&"bag")
-	return bag != null and bool(bag.call(&"add", id, count))
+	var bag: WgBagService = _events().bag
+	return bag != null and bool(bag.add(id, count))
 
 
 ## Takes `count` of item `id`; false if the bag has fewer.
 func take_item(id: StringName, count := 1) -> bool:
-	var bag: Object = _events().get(&"bag")
-	return bag != null and bool(bag.call(&"remove", id, count))
+	var bag: WgBagService = _events().bag
+	return bag != null and bool(bag.remove(id, count))
 
 
 func has_item(id: StringName, at_least := 1) -> bool:
-	var bag: Object = _events().get(&"bag")
-	return bag != null and bool(bag.call(&"has", id, at_least))
+	var bag: WgBagService = _events().bag
+	return bag != null and bool(bag.has(id, at_least))
 
 
 func item_count(id: StringName) -> int:
-	return int(_events().call(&"item_count", id))
+	return int(_events().item_count(id))
 
 
 ## Makes a Pokémon of `species` at `level` (`options` as
 ## `Wildgrass.pokemon.make()`'s) and adds it to the party, the Pokédex told;
 ## false if it cannot be made or the party is full.
 func give_pokemon(species: StringName, level: int, options := {}) -> bool:
-	var maker: Object = _events().get(&"pokemon")
-	var found: Object = party
+	var maker: WgPokemonService = _events().pokemon
+	var found := party
 	if maker == null or found == null:
 		_unsupported("Pokémon (no party)")
 		return false
-	var made: WgPokemon = maker.call(&"make", species, level, options)
-	return made != null and bool(found.call(&"add", made))
+	var made: WgPokemon = maker.make(species, level, options)
+	return made != null and found.add(made)
 
 
 ## The list's next message asks `choices` (texts or keys): `answered` is
@@ -150,39 +151,39 @@ func next_message_asks(choices: Array, answered: Callable, cancel := -1) -> void
 	if run == null:
 		_unsupported("choices outside a list")
 		return
-	run.call(&"prepare_choices", choices, answered, cancel)
+	run.prepare_choices(choices, answered, cancel)
 
 
 ## True if `watcher` (this event by default) sees the player within `reach`
 ## cells ahead, nothing between them; `side`: in a band that wide.
 func sees_player(reach: int, side := 0, watcher: WgWalker = null) -> bool:
-	return bool(_events().call(&"sees_player", _watcher(watcher), reach, side))
+	return bool(_events().sees_player(_watcher(watcher), reach, side))
 
 
 ## True if the player is on the line `direction` from `watcher` (this event
 ## by default), at most `reach` cells, whatever stands between.
 func player_in_line(reach: int, direction: Vector2i, watcher: WgWalker = null) -> bool:
-	return bool(_events().call(&"player_in_line", _watcher(watcher), reach, direction))
+	return bool(_events().player_in_line(_watcher(watcher), reach, direction))
 
 
 ## True if the player is at most `size.x` cells across and `size.y` along.
 func player_in_rect(size: Vector2i, watcher: WgWalker = null) -> bool:
-	return bool(_events().call(&"player_in_rect", _watcher(watcher), size))
+	return bool(_events().player_in_rect(_watcher(watcher), size))
 
 
 ## True if the player's distance, squared, is at most `distance_squared`.
 func player_in_circle(distance_squared: int, watcher: WgWalker = null) -> bool:
-	return bool(_events().call(&"player_in_circle", _watcher(watcher), distance_squared))
+	return bool(_events().player_in_circle(_watcher(watcher), distance_squared))
 
 
 ## Waits `seconds` of the game's time.
 func wait(seconds: float) -> void:
-	var clock: Object = _events().get(&"clock")
+	var clock: WgClockService = _events().clock
 	var tree := Engine.get_main_loop() as SceneTree
 	if clock == null or tree == null:
 		return
-	var until := int(clock.call(&"msec")) + roundi(seconds * 1000.0)
-	while int(clock.call(&"msec")) < until:
+	var until := int(clock.msec()) + roundi(seconds * 1000.0)
+	while int(clock.msec()) < until:
 		await tree.process_frame
 
 
@@ -190,14 +191,14 @@ func wait(seconds: float) -> void:
 ## `facing` (zero: as it faces), through RPG Maker's fade; waits until it
 ## has arrived.
 func transfer(map: StringName, cell: Vector2i, facing := Vector2i.ZERO) -> void:
-	await _events().get(&"maps").call(&"transfer", map, cell, facing, &"dissolve", DISSOLVE_SECONDS)
+	await _events().maps.transfer(map, cell, facing, &"dissolve", DISSOLVE_SECONDS)
 
 
 ## Removes this event (or `event`) until its map is built again.
 func erase(event: WgEvent = null) -> void:
 	var erased := event if event != null else this
 	if erased != null:
-		_events().call(&"erase", erased)
+		_events().erase(erased)
 
 
 ## Removes this event (or `event`) for good: its map, built again, leaves
@@ -205,12 +206,12 @@ func erase(event: WgEvent = null) -> void:
 func erase_forever(event: WgEvent = null) -> void:
 	var erased := event if event != null else this
 	if erased != null:
-		_events().call(&"erase_forever", erased)
+		_events().erase_forever(erased)
 
 
 ## Runs common event `number` as soon as no list holds the player.
 func start_common(number: int) -> void:
-	_events().call(&"start_common", number)
+	_events().start_common(number)
 
 
 ## The list waits, once this script ends, until the routes imposed have
@@ -222,11 +223,11 @@ func wait_for_moves(number := -2) -> void:
 		return
 	var events := _events()
 	if number == -2:
-		run.call(&"hold", func() -> bool: return bool(events.call(&"any_forced_route")))
+		run.hold(func() -> bool: return bool(events.any_forced_route()))
 		return
 	var moved := character(number)
 	if moved != null:
-		run.call(&"hold", func() -> bool: return is_instance_valid(moved) and bool(events.call(&"is_forced", moved)))
+		run.hold(func() -> bool: return is_instance_valid(moved) and bool(events.is_forced(moved)))
 
 
 ## The list waits, once this script ends, until character `number`'s sheet
@@ -239,23 +240,23 @@ func wait_for_sheet(number := 0) -> void:
 			moving.wait_for_sheet = true
 		return
 	if number == -2:
-		var walkers: Object = _events().get(&"walkers")
-		run.call(&"hold", func() -> bool: return (walkers.call(&"all") as Array).any(func(walker: WgWalker) -> bool: return walker.is_sheet_animation_ending()))
+		var walkers: WgWalkersService = _events().walkers
+		run.hold(func() -> bool: return (walkers.all() as Array).any(func(walker: WgWalker) -> bool: return walker.is_sheet_animation_ending()))
 		return
 	var animated := character(number)
 	if animated != null:
-		run.call(&"hold", func() -> bool: return is_instance_valid(animated) and animated.is_sheet_animation_ending())
+		run.hold(func() -> bool: return is_instance_valid(animated) and animated.is_sheet_animation_ending())
 
 
 ## Shows `particle` (a `WgParticle`, or its id) over character `number`
 ## (as `character()` names it), as `Wildgrass.particles.show()`.
 func show_particle(number: int, particle: Variant, options := {}) -> void:
-	var particles: Object = _events().get(&"particles")
+	var particles: WgParticlesService = _events().particles
 	var shown := character(number)
 	if particles == null or shown == null:
 		_unsupported("a particle over character %d (none)" % number)
 		return
-	particles.call(&"show", shown, particle, options)
+	particles.show(shown, particle, options)
 
 
 ## Says `text` once this script ends, the list waiting until it is read, as
@@ -267,7 +268,7 @@ func say_after(text: String, options := {}) -> void:
 	if run == null:
 		_unsupported("a message in a route's step")
 		return
-	(run.get(&"said_after") as Array).append([text, options])
+	run.said_after.append([text, options])
 
 
 ## The list waits `seconds` once this script ends (the reference's
@@ -280,21 +281,21 @@ func wait_after(seconds: float) -> void:
 
 ## Plays sound effect `sound_name`.
 func play_effect(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
-	var audio: Object = _events().get(&"audio")
+	var audio: WgAudioService = _events().audio
 	if audio != null:
-		audio.call(&"effect", sound_name, volume, pitch)
+		audio.effect(sound_name, volume, pitch)
 
 
-func _events() -> Object:
-	return _events_ref.get_ref() if _events_ref != null else null
+func _events() -> WgEventsService:
+	return _events_ref.get_ref() as WgEventsService if _events_ref != null else null
 
 
-func _story() -> Object:
-	return _events().get(&"story")
+func _story() -> WgStoryService:
+	return _events().story
 
 
-func _run() -> Object:
-	return _run_ref.get_ref() if _run_ref != null else null
+func _run() -> _Run:
+	return _run_ref.get_ref() as _Run if _run_ref != null else null
 
 
 func _watcher(watcher: WgWalker) -> WgWalker:
@@ -304,11 +305,11 @@ func _watcher(watcher: WgWalker) -> WgWalker:
 func _local(letter: String, event: int, map: StringName) -> StringName:
 	var run := _run()
 	if run != null:
-		return run.call(&"local_switch", letter, event, map)
+		return run.local_switch(letter, event, map)
 	if this != null and event <= 0 and map.is_empty():
 		return _story().local(this, StringName(letter))
 	return &""
 
 
 func _unsupported(what: String) -> void:
-	_events().call(&"report_unsupported", what)
+	_events().report_unsupported(what)

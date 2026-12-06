@@ -11,10 +11,10 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	var bag: Object = running.events.get(&"bag")
+	var bag: WgBagService = running.events.bag
 	if bag == null:
 		running.unsupported("money (no bag)")
 		return true
 	var value := int(running.story.value(StringName("variable_%d" % variable))) if by_variable else amount
-	bag.call(&"add_money", -value if take else value)
+	bag.add_money(-value if take else value)
 	return true
