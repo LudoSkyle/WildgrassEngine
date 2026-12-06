@@ -12,7 +12,7 @@ const _TileReader := preload("res://addons/wildgrass/life/tile_reader.gd")
 ## How long each state of a rustle lasts, in seconds.
 var rustle_seconds := 0.07
 
-var _tiles: Object
+var _tiles: WgTilesService
 ## Each grass layer's instance id -> [the layer, its front layer]: a map
 ## gone leaves freed layers, never read typed.
 var _fronts: Dictionary[int, Array] = {}
@@ -20,7 +20,7 @@ var _fronts: Dictionary[int, Array] = {}
 var _rustles: Array[Dictionary] = []
 
 
-func _init(hooks: _Hooks, walkers: Object, tiles: Object) -> void:
+func _init(hooks: _Hooks, walkers: WgWalkersService, tiles: WgTilesService) -> void:
 	_tiles = tiles
 	hooks.add(&"map_loaded", &"wildgrass_tall_grass", _on_map_loaded)
 	walkers.walker_entered.connect(_on_entered)

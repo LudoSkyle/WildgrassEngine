@@ -12,8 +12,9 @@ const TICK := 1.0 / 60.0
 
 
 ## Remembers the effects played instead of playing them.
+## The audio service, its sound effects recorded instead of played.
 class Recorder:
-	extends RefCounted
+	extends WgAudioService
 	var played: Array = []
 
 	func effect(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
@@ -33,7 +34,7 @@ func before_test() -> void:
 	_world.maps.traveller = _player
 	_sheet = ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
 	_picture = ImageTexture.create_from_image(Image.create(32, 16, false, Image.FORMAT_RGBA8))
-	_sounds = Recorder.new()
+	_sounds = Recorder.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
 	_world.particles.audio = _sounds
 
 

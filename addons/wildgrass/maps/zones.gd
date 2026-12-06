@@ -23,7 +23,7 @@ var log: _Log
 var banner: WgLocationBanner
 ## The config registry the banner is given (`WgLocationBanner.config`): a
 ## look's banner reads its look there.
-var config: Object
+var config: WgConfigService
 
 var _catalog: _Catalog
 var _maps: _Maps

@@ -19,16 +19,18 @@ var through_walls := false
 var speed := 1.0
 
 var _debug: _Debug
-var _s := {}
+## The engine's services, held weakly: they hold these tools.
+var _services_ref: WeakRef
+var _s: WgServices:
+	get:
+		return _services_ref.get_ref() as WgServices
 
 
-## Adds the engine's tools to `debug`, with `services` by name: texts,
-## dialogue, bag, items, quests, maps, daytime, weather, pokedex, species,
-## clock, encounters, followers, save, hooks, screens.
-func _init(debug: _Debug, services: Dictionary) -> void:
+## Adds the engine's tools to `debug`, using the engine's `services`.
+func _init(debug: _Debug, services: WgServices) -> void:
 	_debug = debug
-	_s = services
-	var hooks: Object = _s.get("hooks")
+	_services_ref = weakref(services)
+	var hooks := services.hooks
 	if hooks != null:
 		hooks.add(&"can_step", &"wildgrass_debug_walls", _walk_through, WALLS_PRIORITY)
 		hooks.add(&"step_pace", &"wildgrass_debug_speed", _faster, WALLS_PRIORITY)
@@ -55,11 +57,11 @@ func _tool(id: StringName, label: Variant, action: Callable, options := {}) -> v
 
 
 func _label(text: String, values := {}) -> String:
-	return _s["texts"].label(text, values)
+	return _s.texts.label(text, values)
 
 
 func _say(text: String, values := {}) -> void:
-	var dialogue: Object = _s["dialogue"]
+	var dialogue := _s.dialogue
 	var said := _label(text, values)
 	_debug.then(func() -> void: await dialogue.say(said))
 
@@ -67,8 +69,8 @@ func _say(text: String, values := {}) -> void:
 ## Every item but those of pockets that reveal (key items): 3 of the first,
 ## 4 of the next…, up to the bag's limit.
 func fill_bag() -> bool:
-	var items: Object = _s["items"]
-	var bag: Object = _s["bag"]
+	var items := _s.items
+	var bag := _s.bag
 	var config: WgBagConfig = bag.config()
 	var count := 3
 	for id: StringName in items.ids():
@@ -82,7 +84,7 @@ func fill_bag() -> bool:
 
 
 func empty_bag() -> bool:
-	var bag: Object = _s["bag"]
+	var bag := _s.bag
 	for pocket: Dictionary in bag.config().pockets:
 		for id: StringName in bag.items(StringName(str(pocket.get("id", "")))):
 			bag.remove(id, bag.count(id))
@@ -92,7 +94,7 @@ func empty_bag() -> bool:
 
 ## A line per quest known, each leading to its three actions.
 func quest_lines() -> Array:
-	var quests: Object = _s["quests"]
+	var quests := _s.quests
 	var found := []
 	for id: StringName in quests.ids():
 		var quest: WgQuest = quests.quest(id)
@@ -110,7 +112,7 @@ func _quest_actions(id: StringName, name: String) -> Array:
 
 
 func start_over(id: StringName, name: String) -> bool:
-	if _s["quests"].forget(id):
+	if _s.quests.forget(id):
 		_say("wg.debug.quest_started_over", {"quest": _label(name)})
 		_reload_after()
 	else:
@@ -129,7 +131,7 @@ func finish_quest(id: StringName, name: String) -> bool:
 ## Completes the first objective not done, or all, starting the quest if it
 ## was not.
 func _advance(id: StringName, name: String, all: bool) -> bool:
-	var quests: Object = _s["quests"]
+	var quests := _s.quests
 	if quests.is_finished(id):
 		_say("wg.debug.quest_already_done", {"quest": _label(name)})
 		return false
@@ -152,14 +154,14 @@ func _advance(id: StringName, name: String, all: bool) -> bool:
 
 
 func _reload_after() -> void:
-	var maps: Object = _s["maps"]
+	var maps := _s.maps
 	_debug.then(func() -> void:
 		if maps.current != null:
 			await maps.reload(&"fade"))
 
 
 func _has_quests() -> bool:
-	return not _s["quests"].ids().is_empty()
+	return not _s.quests.ids().is_empty()
 
 
 func hour_label() -> String:
@@ -173,7 +175,7 @@ func hour_label() -> String:
 func next_hour() -> bool:
 	var hours := _hours()
 	var at := _hour_index() + 1
-	_s["daytime"].forced_hour = float(hours[at][1]) if at < hours.size() else -1.0
+	_s.daytime.forced_hour = float(hours[at][1]) if at < hours.size() else -1.0
 	return true
 
 
@@ -182,7 +184,7 @@ func _hours() -> Array:
 
 
 func _hour_index() -> int:
-	var forced: float = _s["daytime"].forced_hour
+	var forced: float = _s.daytime.forced_hour
 	if forced < 0.0:
 		return -1
 	var hours := _hours()
@@ -195,7 +197,7 @@ func _hour_index() -> int:
 ## The current weather; the map's own too when it has one, which shows
 ## instead.
 func weather_label() -> String:
-	var weather: Object = _s["weather"]
+	var weather := _s.weather
 	var shown := _label("wg.debug.weather", {"name": _weather_name(weather.current)})
 	if weather.shown() != weather.current:
 		shown += " " + _label("wg.debug.weather_here", {"name": _weather_name(weather.shown())})
@@ -203,12 +205,12 @@ func weather_label() -> String:
 
 
 func _weather_name(id: StringName) -> String:
-	var found: WgWeather = _s["weather"].find(id)
+	var found: WgWeather = _s.weather.find(id)
 	return _label(found.name) if found != null and not found.name.is_empty() else str(id)
 
 
 func next_weather() -> bool:
-	_s["weather"].cycle()
+	_s.weather.cycle()
 	return true
 
 
@@ -216,18 +218,18 @@ func next_weather() -> bool:
 ## left unknown.
 ## The species view, over the tools, until it closes.
 func show_species() -> bool:
-	var opened: WgScreen = _s["screens"].open(&"species_view", {"species": _s["species"], "texts": _s["texts"], "dialogue": _s["dialogue"]})
+	var opened: WgScreen = _s.screens.open(&"species_view", {"species": _s.species, "texts": _s.texts, "dialogue": _s.dialogue})
 	if opened != null and not opened.is_closed():
 		await opened.closed
 	return true
 
 
 func _has_species() -> bool:
-	return not _s["species"].ids().is_empty()
+	return not _s.species.ids().is_empty()
 
 
 func fill_pokedex() -> bool:
-	var pokedex: Object = _s["pokedex"]
+	var pokedex := _s.pokedex
 	var entries: Array = pokedex.entries()
 	for index in entries.size():
 		var entry: Dictionary = entries[index]
@@ -241,8 +243,8 @@ func fill_pokedex() -> bool:
 
 
 func empty_pokedex() -> bool:
-	var pokedex: Object = _s["pokedex"]
-	for id: StringName in _s["species"].ids():
+	var pokedex := _s.pokedex
+	for id: StringName in _s.species.ids():
 		if pokedex.is_seen(id):
 			pokedex.forget(id)
 	_say("wg.debug.pokedex_emptied")
@@ -267,7 +269,7 @@ func next_speed() -> bool:
 ## The `step_pace` hook, after the game's own: the traveller's steps
 ## `speed` times faster; its followers keep up with it.
 func _faster(pace: float, walker: Node, _direction: Vector2i, _running: bool) -> float:
-	return pace * speed if walker != null and walker == _s["maps"].traveller else pace
+	return pace * speed if walker != null and walker == _s.maps.traveller else pace
 
 
 ## A line per map of the maps folder, warping to its first spawn point.
@@ -279,14 +281,14 @@ func map_lines() -> Array:
 
 
 func warp_to(id: StringName) -> bool:
-	var maps: Object = _s["maps"]
+	var maps := _s.maps
 	_debug.then(func() -> void: await maps.warp(id, &"", &"fade"))
 	return false
 
 
 func _map_ids() -> Array[StringName]:
 	var found: Array[StringName] = []
-	var folder: String = _s["maps"].maps_folder()
+	var folder: String = _s.maps.maps_folder()
 	if folder.is_empty() or not DirAccess.dir_exists_absolute(folder):
 		return found
 	var files := DirAccess.get_files_at(folder)
@@ -304,7 +306,7 @@ func reload_map() -> bool:
 
 
 func _has_map() -> bool:
-	return _s["maps"].current != null
+	return _s.maps.current != null
 
 
 func walls_label() -> String:
@@ -319,11 +321,11 @@ func toggle_walls() -> bool:
 ## The `can_step` hook, after the walkers' own: the traveller goes anywhere
 ## while walking through walls.
 func _walk_through(allowed: bool, _cell: Vector2i, _direction: Vector2i, _level: int, walker: Node) -> bool:
-	return true if through_walls and walker != null and walker == _s["maps"].traveller else allowed
+	return true if through_walls and walker != null and walker == _s.maps.traveller else allowed
 
 
 func encounters_label() -> String:
-	match int(_s["encounters"].forced):
+	match int(_s.encounters.forced):
 		1:
 			return _label("wg.debug.encounters_always")
 		0:
@@ -333,7 +335,7 @@ func encounters_label() -> String:
 
 ## Chance, always, never, chance.
 func next_encounters() -> bool:
-	var encounters: Object = _s["encounters"]
+	var encounters := _s.encounters
 	match int(encounters.forced):
 		1:
 			encounters.forced = 0
@@ -345,18 +347,18 @@ func next_encounters() -> bool:
 
 
 func followers_label() -> String:
-	return _label("wg.debug.followers_on") if _s["followers"].enabled else _label("wg.debug.followers_off")
+	return _label("wg.debug.followers_on") if _s.followers.enabled else _label("wg.debug.followers_off")
 
 
 func toggle_followers() -> bool:
-	_s["followers"].enabled = not _s["followers"].enabled
+	_s.followers.enabled = not _s.followers.enabled
 	return true
 
 
 ## Writes the game in its slot, or the first free one, even where saving is
 ## off.
 func save_here() -> bool:
-	if _s["save"].write():
+	if _s.save.write():
 		_say("wg.save.saved")
 	else:
 		_say("wg.save.failed")

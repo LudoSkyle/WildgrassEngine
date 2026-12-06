@@ -16,7 +16,7 @@ var log: _Log
 ## What draws the weather, under the maps' host, on maps outside.
 var layer: WgWeatherLayer
 ## The day and night the sun's tone fades with.
-var daytime: RefCounted
+var daytime: WgDaytimeService
 ## The weather on, unless the current map has its own; not saved.
 var current: StringName = &"none":
 	set(value):
@@ -25,7 +25,7 @@ var current: StringName = &"none":
 
 var _catalog: _Catalog
 var _none: WgWeather
-var _maps: Object
+var _maps: WgMapsService
 var _shown: StringName = &"none"
 
 
@@ -65,7 +65,7 @@ func ids() -> Array[StringName]:
 
 
 ## Follows the current map: its own weather wins.
-func follow(maps: Object) -> void:
+func follow(maps: WgMapsService) -> void:
 	_maps = maps
 	_shown = shown()
 	maps.map_changed.connect(_on_map_changed)

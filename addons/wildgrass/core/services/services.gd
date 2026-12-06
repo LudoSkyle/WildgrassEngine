@@ -214,11 +214,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party.screen_services.erase("party")
 	debug = make(&"debug", WgDebugService, [log, config, screens])
 	debug.services = {"dialogue": dialogue, "texts": texts, "species": species, "screens": screens}
-	debug_tools = WgDebugToolsService.new(debug, {
-		"texts": texts, "dialogue": dialogue, "bag": bag, "items": items, "quests": quests, "maps": maps,
-		"daytime": daytime, "weather": weather, "pokedex": pokedex, "species": species, "clock": clock,
-		"encounters": encounters, "followers": followers, "save": save, "hooks": hooks, "screens": screens,
-	})
+	debug_tools = WgDebugToolsService.new(debug, self)
 
 
 ## Service `service_name`: the project's subclass if its setting names one

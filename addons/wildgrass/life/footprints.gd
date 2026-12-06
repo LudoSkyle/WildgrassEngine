@@ -21,8 +21,8 @@ var prints: Array[Sprite2D] = []
 
 var _paths: _Paths
 var _config: _ConfigRegistry
-var _maps: Object
-var _tiles: Object
+var _maps: WgMapsService
+var _tiles: WgTilesService
 ## A walker's instance id -> [cell left, direction] of its step under way.
 var _leaving: Dictionary[int, Array] = {}
 ## A walker's instance id -> true when its next pair leads with the other foot.
@@ -38,7 +38,7 @@ var _texture_path := ""
 var _from_config := false
 
 
-func _init(paths: _Paths, config_registry: _ConfigRegistry, maps: Object, walkers: Object, tiles: Object) -> void:
+func _init(paths: _Paths, config_registry: _ConfigRegistry, maps: WgMapsService, walkers: WgWalkersService, tiles: WgTilesService) -> void:
 	_paths = paths
 	_config = config_registry
 	_maps = maps

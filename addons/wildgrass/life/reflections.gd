@@ -12,8 +12,8 @@ const SWAY: Array[float] = [0.0, 1.0, 0.0, -1.0]
 const SWAYS_PER_SECOND := 4.0
 
 var _config: _ConfigRegistry
-var _walkers: Object
-var _tiles: Object
+var _walkers: WgWalkersService
+var _tiles: WgTilesService
 var _clock := 0.0
 ## Each walker's reflection, by the walker's instance id.
 var _glasses: Dictionary[int, Sprite2D] = {}
@@ -23,7 +23,7 @@ var _holders: Dictionary[TileMapLayer, Node2D] = {}
 var _layers: Dictionary[int, Array] = {}
 
 
-func _init(config_registry: _ConfigRegistry, walkers: Object, tiles: Object) -> void:
+func _init(config_registry: _ConfigRegistry, walkers: WgWalkersService, tiles: WgTilesService) -> void:
 	_config = config_registry
 	_walkers = walkers
 	_tiles = tiles

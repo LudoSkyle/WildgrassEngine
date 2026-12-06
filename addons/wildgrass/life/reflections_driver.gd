@@ -2,7 +2,7 @@
 ## last, before the frame's changes are flushed to be drawn.
 extends Node
 
-var reflections: RefCounted
+var reflections: WgReflectionsService
 
 
 func _init() -> void:
