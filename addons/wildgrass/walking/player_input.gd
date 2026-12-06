@@ -40,28 +40,7 @@ func _drive(walker: WgWalker, delta: float) -> void:
 		if _held[index] != _blocked:
 			wanted = _held[index]
 			break
-	if walkers.maps.is_changing or not walkers.screens.stack().is_empty() or walkers.screens.took_input():
-		_active = Vector2i.ZERO
-		_held_for = 0.0
-		return
-	if walkers.is_pressed("interact"):
-		_active = Vector2i.ZERO
-		_held_for = 0.0
-		walkers.interact(walker)
-		return
-	if walkers.menu != null and walkers.is_pressed("menu") and walkers.menu.open() != null:
-		_active = Vector2i.ZERO
-		_held_for = 0.0
-		return
-	if walkers.menu != null and walkers.is_pressed("shortcuts") and walkers.menu.open_shortcuts({"close_action": walkers.movement().actions["shortcuts"]}) != null:
-		_active = Vector2i.ZERO
-		_held_for = 0.0
-		return
-	if walkers.menu != null and walkers.menu.open_entry(walkers.menu.pressed_entry()):
-		_active = Vector2i.ZERO
-		_held_for = 0.0
-		return
-	if wanted == Vector2i.ZERO:
+	if _hands_over(walker) or wanted == Vector2i.ZERO:
 		_active = Vector2i.ZERO
 		_held_for = 0.0
 		return
@@ -84,6 +63,28 @@ func block(direction: Vector2i) -> void:
 	if _active == direction:
 		_active = Vector2i.ZERO
 		_held_for = 0.0
+
+
+## True if the keys go elsewhere this frame: a map changing, a screen open or
+## that took them, or the key pressed opens what it stands for (the walker's
+## interaction, the menu, the shortcuts, a menu entry). Stops the walker
+## before it interacts.
+func _hands_over(walker: WgWalker) -> bool:
+	var walkers := walker.walkers
+	if walkers.maps.is_changing or not walkers.screens.stack().is_empty() or walkers.screens.took_input():
+		return true
+	if walkers.is_pressed("interact"):
+		_active = Vector2i.ZERO
+		_held_for = 0.0
+		walkers.interact(walker)
+		return true
+	if walkers.menu == null:
+		return false
+	if walkers.is_pressed("menu") and walkers.menu.open() != null:
+		return true
+	if walkers.is_pressed("shortcuts") and walkers.menu.open_shortcuts({"close_action": walkers.movement().actions["shortcuts"]}) != null:
+		return true
+	return walkers.menu.open_entry(walkers.menu.pressed_entry())
 
 
 func _listen(walker: WgWalker) -> void:
