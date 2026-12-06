@@ -982,7 +982,10 @@ New roles of the `audio` config:
   - `party.json`: `stored_flag` (`switch_9`);
   - `audio.json`: the new roles.
   - A game with its own `bag.json`, `party.json`, `boxes.json` or
-    `audio.json` gets only the fields (the roles) it lacks, its own kept.
+    `audio.json` gets only the fields (the roles) it lacks, its own kept;
+    a role added keeps a sound file the game already has as it is (the
+    files an earlier import left in MS ADPCM are still written again
+    decoded).
   - The boxes' names are keyed (`box.1.name`…) and their words written
     with the translations: `write_boxes_config()` runs before them.
 - **Scripts**: `add_pokemon` (feature 22) and the engine's `give_pokemon`

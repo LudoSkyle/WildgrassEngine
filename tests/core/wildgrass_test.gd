@@ -297,12 +297,12 @@ func test_a_service_assigned_after_the_build_is_refused_and_said() -> void:
 	for property: Dictionary in engine.get_property_list():
 		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and str(property["class_name"]).ends_with("Service") and not property["name"] in ["data", "studio"]:
 			names.append(property["name"])
-	assert_int(names.size()).is_equal(47)
+	assert_int(names.size()).is_equal(48)
 	for service_name in names:
 		var kept: Object = engine.get(service_name)
 		engine.set(service_name, null)
 		assert_object(engine.get(service_name)).is_same(kept)
-	assert_int(errors.size()).is_equal(48)
+	assert_int(errors.size()).is_equal(49)
 
 
 func test_a_missing_asset_is_logged_once() -> void:
