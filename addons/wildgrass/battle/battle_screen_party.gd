@@ -1,0 +1,115 @@
+## The screens the battle screen opens over itself for the player's choice
+## (feature 33): the bag in its battle mode, the party screen for an item,
+## a switch or a fainted Pokémon's replacement. Each takes the screen; it
+## holds nothing.
+extends RefCounted
+
+const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
+
+
+## The bag in its battle mode (step 4), then for an item used on a Pokémon
+## the party screen in its `battle_item` mode; the logic gets the choice.
+## Cancel on the party goes back to the bag, on the bag to the menu.
+static func bag(screen: WgBattleScreen) -> void:
+	var screens := screen.screens
+	if screens == null or str(screens.scene_path(&"bag")).is_empty():
+		screen._sound(&"buzzer")
+		return
+	var battle := screen.battle
+	while not battle.is_over() and not battle.has_chosen():
+		var refusal := func(id: StringName) -> String:
+			return _BattleBag.item_refusal(screen.battle, id)
+		var bag_screen := (
+			screens.open(&"bag", {"mode": &"battle", "refusal": refusal}) as WgBagScreen
+		)
+		if bag_screen == null:
+			return
+		if not bag_screen.is_closed():
+			await bag_screen.closed
+		var id := bag_screen.result
+		if id.is_empty():
+			return
+		var choice: WgBattleChoice = null
+		match _BattleBag.item_target(battle, id):
+			&"none":
+				choice = WgBattleChoice.use_item(id)
+			&"active":
+				var own := battle.active(0)
+				choice = WgBattleChoice.use_item(id, own.party_index if own != null else 0)
+			_:
+				choice = await _item_on_party(screen, id)
+		if choice != null:
+			await screen._play(battle.choose(choice))
+
+
+## The party screen in its `battle` mode: the index of the Pokémon chosen,
+## -1 if none. `forced`: its Pokémon fainted, Cancel is refused.
+static func party(screen: WgBattleScreen, forced: bool) -> int:
+	var screens := screen.screens
+	if screens == null or str(screens.scene_path(&"party")).is_empty():
+		return -1
+	var battle := screen.battle
+	# The party shows what the battle did so far.
+	battle.write_back_party()
+	var own := battle.active(0)
+	var opened := (
+		screens.open(
+			&"party",
+			{
+				"mode": &"battle",
+				"leave": not forced,
+				"out": own.party_index if own != null and own.is_alive() else -1
+			}
+		)
+		as WgPartyScreen
+	)
+	if opened == null:
+		return -1
+	if not opened.is_closed():
+		await opened.closed
+	return opened.chosen
+
+
+## The player's Pokémon fainted: they send another, the party screen asked
+## until one can come.
+static func replace(screen: WgBattleScreen) -> void:
+	var battle := screen.battle
+	while battle.needs()["kind"] == &"replace":
+		var index := await party(screen, true)
+		var events := battle.replace(index)
+		if not events.is_empty():
+			await screen._play(events)
+		elif screen.screens == null or str(screen.screens.scene_path(&"party")).is_empty():
+			# No party screen: the first that can.
+			for battler: WgBattler in battle.sides[0]:
+				if battler.is_alive() and not battler.on_field():
+					await screen._play(battle.replace(battler.party_index))
+					break
+
+
+## The party screen choosing the Pokémon the item `id` is used on, and its
+## move if it asks one; null if cancelled.
+static func _item_on_party(screen: WgBattleScreen, id: StringName) -> WgBattleChoice:
+	var screens := screen.screens
+	var battle := screen.battle
+	if str(screens.scene_path(&"party")).is_empty():
+		var own := battle.active(0)
+		return WgBattleChoice.use_item(id, own.party_index if own != null else 0, 0)
+	battle.write_back_party()
+	var refusal := func(index: int) -> String:
+		return _BattleBag.item_refusal(screen.battle, id, index)
+	var args := {
+		"mode": &"battle_item",
+		"item": id,
+		"asks_move": _BattleBag.item_asks_move(battle, id),
+		"refusal": refusal,
+		"battle_moves": screen._battle_moves,
+	}
+	var opened := screens.open(&"party", args) as WgPartyScreen
+	if opened == null:
+		return null
+	if not opened.is_closed():
+		await opened.closed
+	if opened.chosen < 0:
+		return null
+	return WgBattleChoice.use_item(id, opened.chosen, opened.chosen_move)
