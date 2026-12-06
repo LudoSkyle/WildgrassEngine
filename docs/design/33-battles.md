@@ -734,8 +734,8 @@ used {item}." (`wg.battle.item.used`, Studio's `18:34`), then:
 | `heal` (revive) | `fainted` in its statuses: only on a fainted Pokémon, back to `hp`/`hp_rate`; it stays on the bench (one against one, the fainted one is never out) | not fainted |
 | `pp`, `all_pp` | the battler's PP, one move or all | full PP |
 | `stat_boost` | `change_stage(stat, count)` (step 1), its words; friendship as the item says | the battler cannot fight, or its stage is +6 |
-| `focus` (Dire Hit) | +2 critical stage while out (an effect on the battler, `critical_count_modifier`); "{pokemon} used the {item} to get pumped!" (`19:1007`) | it has it already |
-| `mist` (Guard Spec) | Mist on the player's side for 5 turns: the foe's moves lower no stat (a side effect, a new hook `on_stat_decrease_prevention`); "Your team became shrouded in mist!" (`18:142`) | Mist already there |
+| `focus` (Dire Hit) | +2 critical stage while out (the reference's Focus Energy effect; it shares it with the move) (an effect on the battler, `critical_count_modifier`); "{pokemon} used the {item} to get pumped!" (`19:1007`) | it has it already |
+| `mist` (Guard Spec) | Mist on the player's side for 5 turns: the foe's moves lower no stat (a side effect, a new hook `on_stat_decrease_prevention`); "Your team became shrouded in mist!" (`18:142`); at its end, the reference's `18:144` | the battler cannot fight, or Mist already there |
 | `ball` | the catch (below) | see above |
 | `fleeing` | "You used {item}." (`53:110`), "You got away safely!" (`18:75`): the result is `fled` | a trainer battle, `can_flee` false, the no-escape flag: "This isn't the time for that!", as the reference's |
 
@@ -763,8 +763,12 @@ used {item}." (`wg.battle.item.used`, Studio's `18:34`), then:
     to the bag (decision 9, row "blocked ball").
 - **The rate**, for a foe of max HP `M` and HP `H`:
   - `a = floor((3M − 2H) × catch_rate × ball × status / 3M)`;
-  - `catch_rate` is the species form's; `ball` is the ball's data
-    `catch_rate` (1 for most), then its rule;
+  - `catch_rate` is the species form's, times the ball's rule (below);
+  - `ball` is the ball's data `catch_rate`: 1, 1.5 (Great Ball), 2 (Ultra
+    Ball), 255 (Master Ball);
+  - a ball whose data says `always` (Studio's Master Ball) catches at
+    once, without the formula (the reference can fail: see "Where the
+    reference is wrong");
   - `status`: the `battle` config's `catch_status_rates`, the reference's
     2.5 asleep or frozen, 1.5 poisoned, paralysed, burnt.
 - **The balls' rules**, the ball's data `catch_rule`, as the reference's:
@@ -775,12 +779,12 @@ used {item}." (`wg.battle.item.used`, Studio's `18:34`), then:
   | `dusk` | 3.5 in a cave or at night |
   | `fast` | 4 if the foe's base speed is 100 or more |
   | `heavy` | added, not multiplied: −20 up to 204.7 kg, then +20, +30, +40 by weight; the rate kept in 1–255 |
-  | `level` | 8, 4 or 2 when the player's battler's level is over 4×, 2×, 1× the foe's |
+  | `level` | 8, 4 or 2 when the player's battler's level is at least 4×, at least 2×, above the foe's |
   | `love` | 8 if the same species and opposite genders |
   | `lure` | 3 fishing |
   | `moon` | 4 if the species' first form evolves with a Moon Stone |
   | `nest` | under level 30: `(41 − level) / 10` in 4096ths, kept in 1–4 |
-  | `net` | 3 against Water and Bug |
+  | `net` | 3 against Water and Bug (Studio's types 3 and 12) |
   | `quick` | 5 on the first turn |
   | `repeat` | 3 if the species was caught before |
   | `timer` | `1 + turn × 1229 / 4096`, at most 4 |
@@ -794,8 +798,13 @@ used {item}." (`wg.battle.item.used`, Studio's `18:34`), then:
   - What the rules need comes with the battle's setup, filled by
     `start_wild`: `fishing` (the encounter's tool, a new field of
     `found`), `surfing`, `in_cave` (the `battle` config's
-    `cave_condition`, a condition as feature 32's; Studio: the player's
-    system tag in a cave) and `night` (the day and night's, feature 16).
+    `cave_condition`, a story condition; Studio: `on:system_tag=cave`,
+    the reference's `TCave` under the player) and `night` (the `battle`
+    config's `night_condition`; empty: the day and night's night, feature
+    16; Studio: `switch_12`, TJN_NightTime, as the reference's).
+  - `on:<data>=<value>` is a new word of the story conditions: the cell
+    the player stands on has that tile data, as feature 2's
+    `faces:<data>=<value>` for the cell it faces.
 - **Critical capture**, as the main games (the reference catches at once:
   see "Where the reference is wrong"):
   - its chance by species caught (`Wildgrass.pokedex.caught_count()`):
@@ -892,7 +901,8 @@ The catch's events:
   `.burn`, `.paralysis` (`19:246`, `19:264`, `19:279`, three lines each;
   thawed, woke up and snapped out are step 1's); `wg.battle.pumped`
   (`19:1007`); `wg.battle.mist`, `wg.battle.mist.foe` (`18:142`,
-  `18:143`).
+  `18:143`); `wg.battle.mist.ended`, `wg.battle.mist.ended.foe`
+  (`18:144`, `18:145`).
 - `wg.battle.ball.shake_0` to `shake_3` (`18:63`–`18:66`);
   `wg.battle.ball.blocked` (`18:69`); `wg.battle.caught` (`18:67`);
   `wg.battle.dex_added` (`18:68`).
@@ -938,10 +948,15 @@ New roles of the `audio` config:
 - **Items**:
   - `battle_usable` from `isBattleUsable`;
   - `BallItem` keeps its kind `ball`; its data gets `catch_rate`
-    (Studio's `catchRate`), and from its id: `catch_rule` (`dive_ball` →
+    (Studio's `catchRate`), `always` when it is 255 and the ball has no
+    rule (the Master Ball), and from its id: `catch_rule` (`dive_ball` →
     `dive`…, `beast_ball` → `beast`), `caught_friendship` 200
     (`friend_ball`), `caught_heal` (`heal_ball`), `thief`
     (`rocket_ball`, if the project has one);
+  - a ball whose rule already carries its bonus gets `catch_rate` 1:
+    Studio's Dive Ball says 3.5 and its rule ×3.5 again (the reference's
+    ×12.25 on water); its Dream Ball says 255 and its rule ×4 asleep
+    (decision 9);
   - the battle heals keep confusion (today's `STATUSES` drops it); flinch
     stays dropped;
   - `StatBoostItem` → `stat_boost`: `stat` from `ATK_STAGE`… (`ACC_STAGE`
@@ -954,7 +969,7 @@ New roles of the `audio` config:
 - **Configs the importer writes** (an imported game runs without the
   Studio layer):
   - `battle.json`: `no_catch_flag` (`switch_43`), `ultra_beasts`,
-    `cave_condition`, its other fields kept;
+    `cave_condition`, `night_condition` (`switch_12`), its other fields kept;
   - `bag.json`: `battle_pockets`;
   - `boxes.json`: the fifteen names, `current_value` (`variable_4`);
   - `party.json`: `stored_flag` (`switch_9`);
@@ -998,7 +1013,8 @@ New roles of the `audio` config:
     back (Dire Hit twice);
   - an item's place in the turn (after a switch, before a priority move);
   - the catch rate against hand-computed values: HP, status, each ball's
-    rule alone, the Ultra Beasts, the heavy ball's bounds;
+    rule alone, the Ultra Beasts, the heavy ball's bounds, the Master
+    Ball against a rare Ultra Beast;
   - the shakes seeded (0 to 3, caught), the critical capture's thresholds;
   - blocked: a trainer battle, a rate of 0, the flag; the ball given back;
   - the result `caught` and the experience after it; a failed throw
@@ -1030,15 +1046,15 @@ New roles of the `audio` config:
 
 | Setting | Default (the reference's) | Studio | Mirage (proposed) | Proposed |
 |---|---|---|---|---|
-| Order of the welcome | — | — | the main games' | the main games': Gotcha, experience, Pokédex, nickname, box. The reference gives the experience last, after naming. With the experience first, the logic writes all its events and the screen welcomes after: simpler. |
-| `battle.nickname_question` | true | true (the reference's option, not in Studio's configs) | true | as is |
-| A blocked ball (trainer, no-catch flag) | given back | given back | lost, as the main games | given back by default; a `battle.blocked_ball_lost` setting for Mirage |
-| The Dream Ball | Studio's data: `catchRate` 255 (always caught), and ×4 asleep | always caught | ×1, ×4 asleep (the main games') | the data as it is; Mirage sets its `catch_rate` to 1 |
-| Battle-usable items with no effect (the sample's 27: `x_attack_2`, `dire_hit_2`, `red_flute`…) | the reference uses them up for nothing | the same | the default | "This isn't the time for that!", kept |
+| Order of the welcome | — | — | to confirm | the main games': Gotcha, experience, Pokédex, nickname, box. The reference gives the experience last, after naming. With the experience first, the logic writes all its events and the screen welcomes after: simpler. |
+| `battle.nickname_question` | true | true (the reference's option, not in Studio's configs) | to confirm | as is |
+| A blocked ball (trainer, no-catch flag) | given back | given back | to confirm | given back; a `battle.blocked_ball_lost` setting (the main games lose it) |
+| The Dream Ball | Studio's data `catchRate` 255 and its rule ×4 asleep: nearly always caught | the same | to confirm | `catch_rate` 1 and ×4 asleep (the main games'), as the Dive Ball: the Studio layer gives 1 to every ball whose rule carries its bonus |
+| Battle-usable items with no effect (the sample's 27: `x_attack_2`, `dire_hit_2`, `red_flute`…) | the reference uses them up for nothing | the same | to confirm | "This isn't the time for that!", kept |
 | Dire Hit and Guard Spec | — | — | — | now (else step 5, and the bag refuses them until then), with the new `on_stat_decrease_prevention` hook; step 5's Mist move uses it |
-| `boxes.count`, `boxes.size` | 15, 30 | 15, 30 | the default | as is |
-| `boxes.grows` | true (a new box when all are full) | true | false, as the main games | as is |
-| `boxes.heal_stored` | true | true | true | as is |
+| `boxes.count`, `boxes.size` | 15, 30 | 15, 30 | to confirm | as is |
+| `boxes.grows` | true (a new box when all are full) | true | to confirm | as is |
+| `boxes.heal_stored` | true | true | to confirm | as is |
 | The last item used (the reference's X key in its choice: the last ball or item, used again) | — | the X key | — | step 9, with Studio's choice screen; the bag keeps nothing until then |
 | The branch after a catch | none taken | none | — | step 10: `caught` its own result, the switch `38` |
 
@@ -1129,7 +1145,9 @@ New roles of the `audio` config:
 | A Pokémon of Ice type can be frozen by a move not of Ice type (Tri Attack). | Ice types never freeze. |
 | A frozen Pokémon hit by a Fire move stays frozen. | It thaws, as the main games (step 5, with the hooks after damage). |
 | A critical capture catches at once. | One shake test, as the main games (step 4). |
-| The Dive Ball counts its bonus twice on water (×12.25). | Once, ×3.5 (step 4). |
+| The Dive Ball counts its bonus twice on water (×12.25): Studio's data and its rule both say 3.5. | Once, ×3.5: the Studio layer gives it `catch_rate` 1 (step 4). |
+| The Master Ball goes through the formula: against an Ultra Beast (×0.1) with a low catch rate, it can fail. | It always catches (step 4). |
+| A wild Pokémon that cannot be caught (catch rate 0, the no-catch switch) gets "The Trainer blocked your Poké Ball!". | The same line for now (Studio has no other); a game gives its own words to `wg.battle.ball.blocked`. |
 | The Beast Ball's ×5 against Ultra Beasts never applies: its test compares the ball object with a name, so every ball gets ×0.1. | It applies (step 4). |
 | A new box's name replaces an ASCII `2` in "Box 2": in Japanese ("ボックス２") every new box is named "Box 2" again. | The last digit, ASCII or fullwidth, is the number (step 4). |
 | Battle-usable items with no battle effect (`x_attack_2`, `red_flute`…) are used up for nothing. | Refused and kept (step 4, decision 9). |
