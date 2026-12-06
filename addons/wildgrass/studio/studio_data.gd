@@ -195,9 +195,9 @@ func write_bag_config() -> String:
 ## found as Studio finds it (`Choose.wav` is `choose.wav`) and copied into
 ## the game's folder of its kind; one with no file, or none Godot plays,
 ## left out and said. A game with its own gets only the roles it lacks
-## (feature 33's ball sounds), its own kept, a file it has already kept as
-## it is, and its files an earlier import left in MS ADPCM written again
-## decoded. Returns its path, or "".
+## (feature 33's ball sounds) that have a file, nothing said, its own kept,
+## a file it has already kept as it is, and its files an earlier import
+## left in MS ADPCM written again decoded. Returns its path, or "".
 func write_audio_config() -> String:
 	var path := _paths.resolve(&"config", "audio.json")
 	var game := _Paths.new(false)
@@ -235,6 +235,9 @@ func write_audio_config() -> String:
 		var name := str(sound["name"])
 		if name.begins_with(MISSING_SOUND):
 			var missing := name.trim_prefix(MISSING_SOUND)
+			# A game's own config: said the first time only, as before.
+			if not given.is_empty():
+				continue
 			problems.append("sound %s: %s, left out" % [missing.trim_suffix(MISSING_FORMAT), "Godot does not play it" if missing.ends_with(MISSING_FORMAT) else "no file"])
 			continue
 		var target := game.resolve(&"audio", folders[SOUND_FOLDERS[str(sound["kind"])]] + "/" + name)

@@ -136,8 +136,8 @@ func test_the_sound_design_and_the_cries_are_written_decoded_and_an_import_again
 	assert_array([_is_decoded(effects + "computer_on.wav"), FileAccess.file_exists(effects + "bip.wav")]).is_equal([true, false])
 	assert_str(FileAccess.get_file_as_string(effects + "back.ogg")).is_equal("the game's own")
 	assert_int(importer.copied).is_equal(copied + 1)
-	# Said each time the import would add it.
-	assert_int(importer.problems.count("sound audio/se/ima.wav: Godot does not play it, left out")).is_equal(3)
+	# Said the first time only: a game's own config says nothing.
+	assert_int(importer.problems.count("sound audio/se/ima.wav: Godot does not play it, left out")).is_equal(1)
 
 
 func test_a_cry_in_ms_adpcm_is_written_decoded() -> void:

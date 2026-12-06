@@ -983,7 +983,8 @@ New roles of the `audio` config:
   - `audio.json`: the new roles.
   - A game with its own `bag.json`, `party.json`, `boxes.json` or
     `audio.json` gets only the fields (the roles) it lacks, its own kept;
-    a role added keeps a sound file the game already has as it is (the
+    an audio role without a file Godot plays is left out unsaid there, as
+    before; a role added keeps a sound file the game already has as it is (the
     files an earlier import left in MS ADPCM are still written again
     decoded).
   - The boxes' names are keyed (`box.1.name`…) and their words written
