@@ -255,35 +255,9 @@ func _on_input(event: InputEvent) -> bool:
 	if dialogue == null:
 		return false
 	if state == State.NUMBER:
-		if dialogue.is_action(event, "confirm"):
-			_answer_number(_value)
-		elif dialogue.is_action(event, "cancel"):
-			if _options.get("can_cancel", true):
-				_answer_number(null)
-		elif dialogue.is_action(event, "up"):
-			_set_value(_value + 1)
-		elif dialogue.is_action(event, "down"):
-			_set_value(_value - 1)
-		elif dialogue.is_action(event, "right"):
-			_set_value(_value + 10)
-		elif dialogue.is_action(event, "left"):
-			_set_value(_value - 10)
-		else:
-			return false
-		return true
+		return _on_number_input(event)
 	if state == State.CHOOSING:
-		if dialogue.is_action(event, "confirm"):
-			_pick(_selected)
-		elif dialogue.is_action(event, "cancel"):
-			if int(_options["cancel"]) >= 0:
-				_answer(int(_options["cancel"]))
-		elif dialogue.is_action(event, "up"):
-			_select(posmod(_selected - 1, _answers.size()))
-		elif dialogue.is_action(event, "down"):
-			_select(posmod(_selected + 1, _answers.size()))
-		else:
-			return false
-		return true
+		return _on_choice_input(event)
 	if dialogue.is_action(event, "confirm"):
 		confirm()
 		return true
@@ -294,6 +268,44 @@ func _on_input(event: InputEvent) -> bool:
 				_end()
 			return true
 	return false
+
+
+## A key while a number is asked: confirm, cancel if allowed, up and down by
+## one, right and left by ten. True if the key is one of those.
+func _on_number_input(event: InputEvent) -> bool:
+	if dialogue.is_action(event, "confirm"):
+		_answer_number(_value)
+	elif dialogue.is_action(event, "cancel"):
+		if _options.get("can_cancel", true):
+			_answer_number(null)
+	elif dialogue.is_action(event, "up"):
+		_set_value(_value + 1)
+	elif dialogue.is_action(event, "down"):
+		_set_value(_value - 1)
+	elif dialogue.is_action(event, "right"):
+		_set_value(_value + 10)
+	elif dialogue.is_action(event, "left"):
+		_set_value(_value - 10)
+	else:
+		return false
+	return true
+
+
+## A key while choosing: confirm, cancel if the question has a cancel
+## answer, up and down round the choices. True if the key is one of those.
+func _on_choice_input(event: InputEvent) -> bool:
+	if dialogue.is_action(event, "confirm"):
+		_pick(_selected)
+	elif dialogue.is_action(event, "cancel"):
+		if int(_options["cancel"]) >= 0:
+			_answer(int(_options["cancel"]))
+	elif dialogue.is_action(event, "up"):
+		_select(posmod(_selected - 1, _answers.size()))
+	elif dialogue.is_action(event, "down"):
+		_select(posmod(_selected + 1, _answers.size()))
+	else:
+		return false
+	return true
 
 
 ## A message held, written and waiting for nothing, lets keys through to
@@ -379,7 +391,13 @@ func _act(tag: Dictionary, skipping: bool) -> bool:
 			state = State.WAITING_KEY
 			_show_waiting(true)
 			return true
-	var result: Variant = dialogue.run_tag(tag["name"], value)
+	return _run_added_tag(tag["name"], value)
+
+
+## Runs a tag added to the dialogue service (`add_tag()`), not one of the
+## box's own. True if writing waits for the signal it returned.
+func _run_added_tag(tag_name: String, value: String) -> bool:
+	var result: Variant = dialogue.run_tag(tag_name, value)
 	if result is Signal and not (result as Signal).is_null():
 		_blocked = true
 		(result as Signal).connect(_on_tag_done, CONNECT_ONE_SHOT)
