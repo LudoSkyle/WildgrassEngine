@@ -4,5 +4,5 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	running.leave_loop(indent)
+	running.flow.leave_loop(indent)
 	return true

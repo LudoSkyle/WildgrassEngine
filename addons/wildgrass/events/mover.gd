@@ -149,6 +149,11 @@ func _tick() -> void:
 		return
 	if not _may_move_by_itself() or _stop_ticks <= stop_ticks_of(frequency):
 		return
+	_move_by_itself()
+
+
+## A tick of its own way of moving: at random, toward the player, its route.
+func _move_by_itself() -> void:
 	match move_type:
 		WgEventPage.MoveType.RANDOM:
 			match randi() % 6:

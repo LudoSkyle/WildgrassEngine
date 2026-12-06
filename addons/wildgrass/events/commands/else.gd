@@ -5,4 +5,4 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	return running.take_branch(false)
+	return running.flow.take_branch(false)

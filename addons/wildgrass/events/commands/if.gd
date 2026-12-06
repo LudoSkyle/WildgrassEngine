@@ -86,13 +86,13 @@ const DIRECTIONS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGH
 
 
 func run(running: _Run) -> bool:
-	return running.branch(holds(running))
+	return running.flow.branch(holds(running))
 
 
 func holds(running: _Run) -> bool:
 	var unread := _unread()
 	if unread != null:
-		running.unsupported("condition %s" % unread.about)
+		running.events.report_unsupported("condition %s" % unread.about)
 		return false
 	return _holds(running) != negate
 

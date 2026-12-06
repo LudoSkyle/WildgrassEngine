@@ -11,5 +11,5 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	running.unsupported(about if not about.is_empty() else "command %d" % code)
+	running.events.report_unsupported(about if not about.is_empty() else "command %d" % code)
 	return true
