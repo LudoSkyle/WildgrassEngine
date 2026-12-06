@@ -201,6 +201,25 @@ func test_moves_given_replace_from_the_first() -> void:
 	assert_bool(&"thunderbolt" in pichu.learnt_moves).is_true()
 
 
+func test_a_move_given_already_known_moves_there_and_the_one_there_takes_its_place() -> void:
+	_maker.rolls = _rolls(0)
+	var pichu := _maker.make(&"pichu", 10, {"moves": [&"charm"]})
+	assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"charm", &"tail_whip", &"sweet_kiss", &"thunder_shock"])
+	assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> int: return slot.pp)).is_equal([20, 30, 10, 30])
+
+
+func test_a_move_given_already_known_past_the_last_stays_where_it_is() -> void:
+	_maker.rolls = _rolls(0)
+	var pichu := _maker.make(&"pichu", 4, {"moves": [null, null, &"thunder_shock"]})
+	assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"thunder_shock", &"charm"])
+
+
+func test_a_move_given_twice_is_known_once_at_its_last_place() -> void:
+	_maker.rolls = _rolls(0)
+	var pichu := _maker.make(&"pichu", 10, {"moves": [&"thunderbolt", &"thunderbolt"]})
+	assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"tail_whip", &"thunderbolt", &"sweet_kiss", &"charm"])
+
+
 func test_the_held_item_walks_down_the_chances() -> void:
 	for pair: Array in [[49, &"oran_berry"], [50, &"sitrus_berry"], [54, &"sitrus_berry"], [55, &""]]:
 		_maker.rolls = _rolls(0, 0, [0, 0, 0, 0, 0, 0], pair[0])

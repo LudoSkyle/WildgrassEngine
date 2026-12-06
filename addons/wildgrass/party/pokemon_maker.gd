@@ -70,7 +70,8 @@ func config() -> WgPokemonConfig:
 ## `nickname`, `ball`, `caught_at`, `caught_level`, `caught_in`,
 ## `trainer_name`, `trainer_id`, `gender` (`WgPokemon.Gender`), `friendship`,
 ## `evs` and `ivs` (`{stat: value}`), `conditions`, `nature` (a number or a
-## nature's id), `moves` (move ids, replacing from the first; null leaves one), `held_item`
+## nature's id), `moves` (move ids, replacing from the first; null leaves
+## one; one already known moves there, never twice), `held_item`
 ## (empty: none), `ability`, `pokerus`. Null, logged, if the species is
 ## unknown.
 func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
@@ -265,15 +266,22 @@ func _learn_by_level(pokemon: WgPokemon, data: WgSpeciesForm) -> void:
 	pokemon.moves = chosen
 
 
+## Puts `move` at `index`, or after the last. A move it knows elsewhere is
+## never there twice: it moves to `index`, the one there taking its place;
+## past the last, it stays where it is. The reference keeps both.
 func _replace_move(pokemon: WgPokemon, index: int, move: StringName) -> void:
 	var found := _moves.find(move)
 	if found == null:
 		return
 	var slot := WgMoveSlot.of(move, found.pp)
-	if index < pokemon.moves.size():
-		pokemon.moves[index] = slot
+	var known := pokemon.moves.find_custom(func(known_slot: WgMoveSlot) -> bool: return known_slot.move == move)
+	if index >= pokemon.moves.size():
+		if known == -1:
+			pokemon.moves.append(slot)
 	else:
-		pokemon.moves.append(slot)
+		if known != -1:
+			pokemon.moves[known] = pokemon.moves[index]
+		pokemon.moves[index] = slot
 	if move not in pokemon.learnt_moves:
 		pokemon.learnt_moves.append(move)
 

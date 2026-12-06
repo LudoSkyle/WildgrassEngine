@@ -114,7 +114,12 @@ reference does, in its order:
    highest levels first, each once, until four, then in level order
    (moves of the same level in the order the species lists them; a move
    the game does not have left out, logged); each with its full PP; `moves`
-   given replace them from the first (null leaves one).
+   given replace them from the first (null leaves one). A move given that
+   it already knows elsewhere moves to its place, the one there taking
+   the old place; past its last move it stays where it is; given twice,
+   it ends at its last place. The reference replaces by place alone and
+   leaves the Pokémon knowing a move twice; a Pokémon knows a move once,
+   and moving it keeps the place asked and every other move.
 7. Held item: given, else a draw from 0 to 99 walking down the species'
    chances; none past them.
 8. Ability: given, else a draw from 0 to 99: below 49 the species' first,
