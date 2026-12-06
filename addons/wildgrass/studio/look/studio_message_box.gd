@@ -19,8 +19,8 @@ var _pulse := 0.0
 
 ## Builds Studio's look as the game starts (foundation: Screens): the box's
 ## theme, fonts and frames, its arrow and its cursor.
-static func _prepare(services: Object) -> void:
-	var look := _Look.config_of(services.get(&"config"))
+static func _prepare(services: WgServices) -> void:
+	var look := _Look.config_of(services.config)
 	_Look.message_theme(look)
 	_Look.skin(look, "pause2")
 	_Look.skin(look, "cursor")

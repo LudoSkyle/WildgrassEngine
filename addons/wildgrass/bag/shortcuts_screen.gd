@@ -30,7 +30,7 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 var bag: _Bag
 var dialogue: _Dialogue
 var texts: _Texts
-var audio: Object
+var audio: WgAudioService
 ## The input action that closes the screen too; empty: cancel only.
 var close_action := ""
 
@@ -38,14 +38,14 @@ var _busy := false
 
 
 func _on_open(args: Dictionary) -> void:
-	bag = _service(args, &"bag")
-	dialogue = _service(args, &"dialogue")
-	texts = _service(args, &"texts")
+	bag = services.bag
+	dialogue = services.dialogue
+	texts = services.texts
 	if bag == null or dialogue == null or texts == null:
 		push_error("shortcuts screen: no bag, dialogue or texts service")
 		close()
 		return
-	audio = _service(args, &"audio")
+	audio = services.audio
 	close_action = str(args.get("close_action", ""))
 	bag.changed.connect(_on_bag_changed)
 	bag.registered_changed.connect(refresh)
@@ -108,7 +108,7 @@ func _use(key: StringName) -> void:
 	var id := bag.on_key(key)
 	if id.is_empty() or not bag.can_use(id):
 		if audio != null:
-			audio.call(&"play", &"buzzer")
+			audio.play(&"buzzer")
 		return
 	_busy = true
 	var used: bool = await bag.use(id)
@@ -120,9 +120,3 @@ func _use(key: StringName) -> void:
 func _on_bag_changed(_id: StringName, _count: int) -> void:
 	refresh()
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

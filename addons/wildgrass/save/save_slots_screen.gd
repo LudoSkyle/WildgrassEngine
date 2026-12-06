@@ -75,9 +75,9 @@ var _open_options: Callable
 
 
 func _on_open(args: Dictionary) -> void:
-	save = _service(args, &"save")
-	dialogue = _service(args, &"dialogue")
-	texts = _service(args, &"texts")
+	save = services.save
+	dialogue = services.dialogue
+	texts = services.texts
 	_new_game = args.get("new_game", Callable())
 	_continue = args.get("continue", Callable())
 	_open_options = args.get("open_options", Callable())
@@ -271,9 +271,3 @@ func _end(number: int, action: StringName) -> void:
 	chosen.emit(number, action)
 	close()
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

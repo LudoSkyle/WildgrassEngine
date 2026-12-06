@@ -195,7 +195,7 @@ func test_a_trigger_or_a_screen_comes_first() -> void:
 	assert_array(_met).is_empty()
 	trigger.release.emit()
 	_world.screens.register(&"bag", "res://addons/wildgrass/bag/bag_screen.tscn")
-	_world.screens.open(&"bag", {"bag": _world.bag, "items": _world.items, "dialogue": _world.dialogue, "texts": _world.texts})
+	_world.screens.open(&"bag")
 	_world.encounters.forced = 1
 	_world.walkers.encounter_at(_player)
 	assert_array(_met).is_empty()

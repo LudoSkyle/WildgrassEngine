@@ -55,7 +55,7 @@ func after_test() -> void:
 
 
 func _open(more := {}) -> WgStudioBagScreen:
-	var args := {"pocket": &"medicine", "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts, "config": _world.config, "trainer": _world.trainer}
+	var args := {"pocket": &"medicine"}
 	args.merge(more, true)
 	return _world.screens.open(&"bag", args) as WgStudioBagScreen
 
@@ -238,13 +238,8 @@ func test_while_asking_the_screen_is_shaded_as_its_info_is() -> void:
 	assert_bool(_node(screen, "CompactShade").visible).is_false()
 
 
-class Services:
-	var config: Object
-
-
 func test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing() -> void:
-	var services := Services.new()
-	services.config = _world.config
+	var services := _world.services
 	var look := _world.config.get_config(&"look") as WgStudioLookConfig
 	# Its keys' font too, and the overlay of the language shown.
 	look.fonts = {"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}, "20": {"file": "Small.ttf", "size": 11, "line": 13}}
@@ -297,7 +292,8 @@ func test_a_game_that_never_declared_the_look_gets_it_declared() -> void:
 	var Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 	var registry: Object = Registry.new(Paths.new(false), _world.logger)
 	assert_bool(registry.call(&"is_registered", &"look")).is_false()
-	var screen := _open({"config": registry})
+	_world.services.config = registry
+	var screen := _open()
 	assert_bool(registry.call(&"is_registered", &"look")).is_true()
 	assert_str(screen.look.interface_folder).is_equal(_folder)
 	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("unknown config"))).is_empty()

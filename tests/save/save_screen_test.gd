@@ -18,7 +18,7 @@ func after_test() -> void:
 
 
 func _open() -> WgSaveScreen:
-	var screen := _world.screens.open(&"save", {"save": _world.save, "dialogue": _world.dialogue, "texts": _world.texts}) as WgSaveScreen
+	var screen := _world.screens.open(&"save") as WgSaveScreen
 	screen.done.connect(func(saved: bool) -> void: _results.append(saved))
 	await get_tree().process_frame
 	_write()

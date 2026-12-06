@@ -218,7 +218,7 @@ func next_weather() -> bool:
 ## left unknown.
 ## The species view, over the tools, until it closes.
 func show_species() -> bool:
-	var opened: WgScreen = _s.screens.open(&"species_view", {"species": _s.species, "texts": _s.texts, "dialogue": _s.dialogue})
+	var opened: WgScreen = _s.screens.open(&"species_view")
 	if opened != null and not opened.is_closed():
 		await opened.closed
 	return true

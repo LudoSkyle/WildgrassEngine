@@ -291,7 +291,7 @@ func _start() -> void:
 	hooks.run(&"engine_ready")
 	# Every screen's scene read, and each screen prepared, while the title
 	# shows: no screen is read as it first opens.
-	screens.prepare_all(self)
+	screens.prepare_all()
 	ready_for_game.emit()
 	if (config.get_config(&"title") as WgTitleConfig).show_at_start:
 		title.start()

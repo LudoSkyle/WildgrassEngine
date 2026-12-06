@@ -118,7 +118,7 @@ func test_the_level_up_sound_plays_and_the_message_waits_for_it() -> void:
 	var played := []
 	var audio := FakeAudio.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
 	audio.played = played
-	_world.party.screen_services["audio"] = audio
+	_world.party.audio = audio
 	_world.party.grow(pichu)
 	assert_array(played).is_equal([&"level_up"])
 	_write()
@@ -147,7 +147,7 @@ class FakeAudio extends WgAudioService:
 
 func test_the_screen_shows_each_stat_s_words_and_new_value_with_its_gain() -> void:
 	var pichu := _pichu(10)
-	var screen := _world.screens.open(&"level_up", {"pokemon": pichu, "before": [30, 20, 15, 18, 18, 25], "after": [32, 21, 15, 19, 19, 27], "texts": _world.texts, "dialogue": _world.dialogue}) as WgLevelUpScreen
+	var screen := _world.screens.open(&"level_up", {"pokemon": pichu, "before": [30, 20, 15, 18, 18, 25], "after": [32, 21, 15, 19, 19, 27]}) as WgLevelUpScreen
 	var rows := screen.get_node(screen.stats).get_children()
 	assert_array(rows.map(func(row: Node) -> Array: return [(row.get_node("Name") as Label).text, (row.get_node("Value") as Label).text])).is_equal([
 		["MAX HP", "32 (+2)"], ["ATTACK", "21 (+1)"], ["DEFENSE", "15 (+0)"],
@@ -164,8 +164,7 @@ func test_the_screen_shows_each_stat_s_words_and_new_value_with_its_gain() -> vo
 func test_studio_s_window_where_the_reference_places_it_its_icon_moving() -> void:
 	var pichu := _pichu(10)
 	_world.screens.register(&"level_up", "res://addons/wildgrass/studio/look/studio_level_up_screen.tscn")
-	var screen := _world.screens.open(&"level_up", {"pokemon": pichu, "before": [30, 20, 15, 18, 18, 25], "after": [32, 21, 15, 19, 19, 27],
-		"texts": _world.texts, "dialogue": _world.dialogue, "config": _world.config}) as WgLevelUpScreen
+	var screen := _world.screens.open(&"level_up", {"pokemon": pichu, "before": [30, 20, 15, 18, 18, 25], "after": [32, 21, 15, 19, 19, 27]}) as WgLevelUpScreen
 	assert_object(screen).is_instanceof(StudioLevelUp)
 	var window := screen.get_node("Panel") as Panel
 	assert_array([window.position, window.size]).is_equal([Vector2(178, 60), Vector2(140, 180)])

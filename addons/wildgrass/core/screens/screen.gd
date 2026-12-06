@@ -13,14 +13,18 @@ var screen_name: StringName
 var keep_on_close := false
 
 var _closed := false
+## The engine's services (feature 0 bis), given by the registry before the
+## screen enters the tree: a screen reads `services.party`, typed. Null for
+## a screen opened by a registry made alone.
+var services: WgServices
 ## Set by `take_quietly()` while `_on_input` runs.
 var _quiet := false
 
 
 ## Called once as the game starts, its scene read: builds ahead what every
 ## opening would build (a look's fonts and frames), so the first opening is
-## as fast as the next. `services` is the engine (`Wildgrass`).
-static func _prepare(_services: Object) -> void:
+## as fast as the next, with the engine's `services`.
+static func _prepare(_services: WgServices) -> void:
 	pass
 
 

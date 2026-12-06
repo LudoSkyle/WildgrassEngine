@@ -30,8 +30,8 @@ var after: Array = []
 
 
 func _on_open(args: Dictionary) -> void:
-	texts = _service(args, &"texts")
-	dialogue = _service(args, &"dialogue")
+	texts = services.texts
+	dialogue = services.dialogue
 	pokemon = args.get("pokemon")
 	before = args.get("before", [])
 	after = args.get("after", [])
@@ -83,9 +83,3 @@ func _on_input(event: InputEvent) -> bool:
 func _label(text: String) -> String:
 	return texts.label(text) if texts != null else text
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

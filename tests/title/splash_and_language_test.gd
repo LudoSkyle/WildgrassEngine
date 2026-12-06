@@ -24,7 +24,7 @@ func _press(action: String) -> bool:
 
 func _splash() -> WgSplashScreen:
 	var texture := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGBA8))
-	var screen := _world.screens.open(&"splash", {"texture": texture, "dialogue": _world.dialogue}) as WgSplashScreen
+	var screen := _world.screens.open(&"splash", {"texture": texture}) as WgSplashScreen
 	screen.set_process(false)
 	return screen
 
@@ -54,7 +54,7 @@ func test_confirm_skips_a_splash_and_it_takes_every_other_key() -> void:
 func _choice() -> WgLanguageChoiceScreen:
 	_world.sandbox.write_json("config/language.json", {"choosable": ["en", "fr", "es"], "names": ["English", "Français", "Español"]})
 	_world.texts.language = "fr"
-	var screen := _world.screens.open(&"language_choice", {"languages": _world.texts.languages(), "texts": _world.texts, "dialogue": _world.dialogue}) as WgLanguageChoiceScreen
+	var screen := _world.screens.open(&"language_choice", {"languages": _world.texts.languages()}) as WgLanguageChoiceScreen
 	return screen
 
 

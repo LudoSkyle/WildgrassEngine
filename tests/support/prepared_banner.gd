@@ -4,5 +4,5 @@ extends WgLocationBanner
 static var prepared := 0
 
 
-static func _prepare(_services: Object) -> void:
+static func _prepare(_services: WgServices) -> void:
 	prepared += 1

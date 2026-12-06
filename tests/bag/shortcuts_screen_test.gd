@@ -11,6 +11,7 @@ var _used: Array[StringName] = []
 
 
 class Sounds:
+	extends WgAudioService
 	var played: Array[StringName] = []
 
 	func play(role: StringName) -> void:
@@ -22,8 +23,8 @@ func before_test() -> void:
 	_world.map({}, Vector2i(12, 12))
 	_player = _world.walker(Vector2i(5, 5), WgPlayerInput.new())
 	_world.maps.traveller = _player
-	_sounds = Sounds.new()
-	_world.menu.services["audio"] = _sounds
+	_sounds = Sounds.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
+	_world.services.audio = _sounds
 	_used = []
 	var bicycle := _item(&"bicycle", "Bicycle", &"key_items")
 	bicycle.consumed = false
@@ -171,7 +172,7 @@ func test_it_does_not_open_while_the_menu_is_shut_a_screen_is_open_or_the_bag_lo
 	_world.story.set_flag(&"bag_locked")
 	assert_object(_open()).is_null()
 	_world.story.clear_flag(&"bag_locked")
-	_world.screens.open(&"bag", {"bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts})
+	_world.screens.open(&"bag")
 	assert_object(_world.menu.open_shortcuts()).is_null()
 
 

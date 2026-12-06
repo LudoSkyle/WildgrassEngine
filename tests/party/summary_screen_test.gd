@@ -98,9 +98,7 @@ func _made(id: StringName, options := {}) -> WgPokemon:
 
 
 func _open(shown: WgPokemon, list: Array = []) -> WgSummaryScreen:
-	var given := _world.party.screen_services.duplicate()
-	given.merge({"pokemon": shown, "list": list if not list.is_empty() else [shown]}, true)
-	return _world.screens.open(&"summary", given) as WgSummaryScreen
+	return _world.screens.open(&"summary", {"pokemon": shown, "list": list if not list.is_empty() else [shown]}) as WgSummaryScreen
 
 
 func _press(action: String) -> void:
@@ -296,7 +294,7 @@ func test_the_party_screen_opens_it_on_the_pokemon_with_its_party() -> void:
 	var ralts := _made(&"ralts")
 	_world.party.add(pichu)
 	_world.party.add(ralts)
-	_world.screens.open(&"party", _world.party.screen_services.merged({"party": _world.party}))
+	_world.screens.open(&"party")
 	_press("ui_right")
 	_press("ui_accept")
 	_world.dialogue.box.set_process(false)
@@ -313,7 +311,7 @@ func test_the_party_screen_opens_it_on_the_pokemon_with_its_party() -> void:
 
 ## Counts the cries asked for.
 class CountingAudio:
-	extends RefCounted
+	extends WgAudioService
 	var cries: Array[StringName] = []
 
 	func cry(species: StringName, _form := 0, _volume := 1.0, _force := false) -> bool:
@@ -322,11 +320,11 @@ class CountingAudio:
 
 
 func test_its_cry_plays_on_opening_and_on_each_other_pokemon_never_an_egg_s() -> void:
-	var audio := CountingAudio.new()
+	var audio := CountingAudio.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
+	_world.services.audio = audio
 	var pichu := _made(&"pichu")
 	var egg := _made(&"ralts", {"egg": 100})
-	var given := _world.party.screen_services.duplicate()
-	given.merge({"pokemon": pichu, "list": [pichu, egg], "audio": audio}, true)
+	var given := {"pokemon": pichu, "list": [pichu, egg]}
 	_world.screens.open(&"summary", given)
 	_press("ui_down")
 	_press("ui_down")

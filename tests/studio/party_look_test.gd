@@ -75,8 +75,7 @@ func _party(count: int) -> void:
 
 
 func _open(mode: StringName = &"menu", more := {}) -> WgStudioPartyScreen:
-	var args := {"mode": mode, "party": _world.party, "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts,
-		"items": _world.items, "moves": _world.moves, "screens": _world.screens, "config": _world.config}
+	var args := {"mode": mode}
 	args.merge(more, true)
 	return _world.screens.open(&"party", args) as WgStudioPartyScreen
 
@@ -324,16 +323,11 @@ func test_each_place_s_text_stands_in_its_box_and_pictures_are_found_once() -> v
 	assert_object(screen._frame.picture("team/fond")).is_same(screen._frame.picture("team/fond"))
 
 
-class Services:
-	var config: Object
-
-
 func test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing() -> void:
 	_party(6)
 	_world.party.at(0).status = &"burn"
 	_world.party.at(1).held_item = &"potion"
-	var services := Services.new()
-	services.config = _world.config
+	var services := _world.services
 	var look := _world.config.get_config(&"look") as WgStudioLookConfig
 	look.fonts = {"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}, "20": {"file": "Small.ttf", "size": 11, "line": 13}}
 	TranslationServer.set_locale("fr")

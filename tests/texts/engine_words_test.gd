@@ -143,17 +143,15 @@ func test_with_no_words_given_the_engine_s_screens_show_keys_and_no_english() ->
 	_world.screens.register(&"title", "res://addons/wildgrass/title/title_screen.tscn")
 	_world.screens.register(&"pokedex", "res://addons/wildgrass/pokedex/pokedex_screen.tscn")
 	var shown: Dictionary[String, Array] = {}
-	var services := {"dialogue": _world.dialogue, "texts": _world.texts}
 	var screens := {
-		&"menu": {"menu": _world.menu},
-		&"options": {"options": _world.options},
-		&"save_slots": {"save": _world.save},
-		&"bag": {"bag": _world.bag, "pocket": &"medicine"},
-		&"pokedex": {"pokedex": _world.pokedex, "species": _world.species, "types": _world.types},
+		&"menu": {},
+		&"options": {},
+		&"save_slots": {},
+		&"bag": {"pocket": &"medicine"},
+		&"pokedex": {},
 	}
 	for screen_name: StringName in screens:
-		var args: Dictionary = screens[screen_name].merged(services)
-		var screen := _world.screens.open(screen_name, args)
+		var screen := _world.screens.open(screen_name, screens[screen_name])
 		shown[screen_name] = _english(_texts_of(screen))
 		screen.close()
 	var debug := _world.debug.open()

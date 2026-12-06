@@ -23,8 +23,8 @@ var look: WgStudioLookConfig
 
 
 ## Reads the backgrounds, at the game's start.
-static func _prepare(services: Object) -> void:
-	var look_config := _Look.config_of(services.get(&"config"))
+static func _prepare(services: WgServices) -> void:
+	var look_config := _Look.config_of(services.config)
 	for picture: String in BACKS.values() + [OUTSIDE, INSIDE]:
 		background_picture(look_config, picture)
 
@@ -43,7 +43,7 @@ static func background_name(tag: String, outside: bool) -> String:
 
 
 func _on_open(args: Dictionary) -> void:
-	look = _Look.config_of(_service(args, &"config"))
+	look = _Look.config_of(services.config)
 	if not args.has("background"):
 		args = args.duplicate()
 		args["background"] = background_picture(look, background_name(_tag_under_player(args), _outside(args)))
@@ -52,7 +52,7 @@ func _on_open(args: Dictionary) -> void:
 
 ## The system tag of the cell the player stands on; empty if none.
 func _tag_under_player(args: Dictionary) -> String:
-	var maps: Object = _service(args, &"maps")
+	var maps: Object = services.maps
 	var player := maps.get(&"traveller") as WgWalker if maps != null else null
 	if player == null or player.walkers == null or player.walkers.tiles == null:
 		return ""
@@ -61,6 +61,6 @@ func _tag_under_player(args: Dictionary) -> String:
 
 
 func _outside(args: Dictionary) -> bool:
-	var maps: Object = _service(args, &"maps")
+	var maps: Object = services.maps
 	var map: WgMap = maps.get(&"current") if maps != null else null
 	return map != null and map.outside

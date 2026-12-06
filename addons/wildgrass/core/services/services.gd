@@ -89,6 +89,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	daytime = make(&"daytime", WgDaytimeService, [log, config, hooks])
 	texts = make(&"texts", WgTextsService, [paths, log, config, hooks])
 	screens = make(&"screens", WgScreensService, [log, screen_layer])
+	screens.services = self
 	_register_screens()
 	var map_host := Node2D.new()
 	map_host.name = "Map"
@@ -174,15 +175,13 @@ func build(parent: Node, screen_layer: Node) -> void:
 	save = make(&"save", WgSaveService, [paths, log, config, hooks])
 	_add_parts()
 	menu = make(&"menu", WgMenuService, [log, screens, story])
-	menu.services = {"bag": bag, "dialogue": dialogue, "texts": texts, "save": save}
+	menu.bag = bag
 	walkers.menu = menu
 	options = make(&"options", WgOptionsService, [paths, log, config])
-	menu.services["options"] = options
 	_add_entries()
 	title = make(&"title", WgTitleService, [paths, log, config, screens, story, maps, dialogue, save, options, texts])
 	title.audio = audio
 	audio.follow_game(screens, dialogue, save, bag, items)
-	menu.services.merge({"pokedex": pokedex, "species": species, "types": types, "screens": screens, "party": party, "items": items, "moves": moves, "audio": audio, "abilities": abilities, "natures": natures, "zones": zones, "maker": pokemon, "config": config})
 	hooks.add(&"story_term", &"wildgrass_party", party.read_term)
 	party.screens = screens
 	party.story = story
@@ -210,10 +209,11 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party.evolutions.weather = weather
 	party.evolutions.maps = maps
 	party.evolutions.story = story
-	party.screen_services = menu.services.duplicate()
-	party.screen_services.erase("party")
+	party.dialogue = dialogue
+	party.audio = audio
+	party.texts = texts
+	party.bag = bag
 	debug = make(&"debug", WgDebugService, [log, config, screens])
-	debug.services = {"dialogue": dialogue, "texts": texts, "species": species, "screens": screens}
 	debug_tools = WgDebugToolsService.new(debug, self)
 
 

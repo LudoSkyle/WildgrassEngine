@@ -74,19 +74,19 @@ var picking := false
 var move_cursor := 0
 var move_held := -1
 
-var texts: Object
-var species: Object
-var types: Object
-var moves: Object
-var abilities: Object
-var natures: Object
-var items: Object
-var zones: Object
-var pokedex: Object
-var maker: Object
-var audio: Object
-var dialogue: Object
-var config: Object
+var texts: WgTextsService
+var species: WgSpeciesService
+var types: WgTypesService
+var moves: WgMovesService
+var abilities: WgAbilitiesService
+var natures: WgNaturesService
+var items: WgItemsService
+var zones: WgZonesService
+var pokedex: WgPokedexService
+var maker: WgPokemonService
+var audio: WgAudioService
+var dialogue: WgDialogueService
+var config: WgConfigService
 
 ## The page's labels and bars, kept and reused in order by every page; the
 ## ones a page does not use are hidden. The reference builds its pages
@@ -98,9 +98,19 @@ var _bars_used := 0
 
 
 func _on_open(args: Dictionary) -> void:
-	for key: StringName in [&"texts", &"dialogue", &"species", &"types", &"moves", &"abilities", &"natures", &"items", &"zones", &"pokedex", &"audio", &"config"]:
-		set(key, _service(args, key))
-	maker = args["maker"] if args.has("maker") else _service({}, &"pokemon")
+	texts = services.texts
+	dialogue = services.dialogue
+	species = services.species
+	types = services.types
+	moves = services.moves
+	abilities = services.abilities
+	natures = services.natures
+	items = services.items
+	zones = services.zones
+	pokedex = services.pokedex
+	audio = services.audio
+	config = services.config
+	maker = services.pokemon
 	pokemon = args.get("pokemon") as WgPokemon
 	if pokemon == null or texts == null or dialogue == null:
 		push_error("summary screen: no Pokémon, texts or dialogue")
@@ -482,9 +492,3 @@ func _put(path: NodePath, text: String) -> void:
 	if node != null:
 		node.text = text
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

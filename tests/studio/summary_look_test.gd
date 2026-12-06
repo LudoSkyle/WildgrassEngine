@@ -120,9 +120,7 @@ func _made(id: StringName, options := {}) -> WgPokemon:
 
 
 func _open(shown: WgPokemon, list: Array = []) -> WgStudioSummaryScreen:
-	var given := _world.party.screen_services.duplicate()
-	given.merge({"pokemon": shown, "list": list if not list.is_empty() else [shown], "config": _world.config}, true)
-	var screen := _world.screens.open(&"summary", given) as WgStudioSummaryScreen
+	var screen := _world.screens.open(&"summary", {"pokemon": shown, "list": list if not list.is_empty() else [shown]}) as WgStudioSummaryScreen
 	# Letters the test measures: each 6 wide, its ink 5 from its start; a
 	# "1" inked from its second pixel, 3 wide; a space 3, its cache far off
 	# as a real font's.
@@ -520,13 +518,8 @@ func _count(node: Node) -> int:
 	return total
 
 
-class Services:
-	var config: Object
-
-
 func test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing() -> void:
-	var services := Services.new()
-	services.config = _world.config
+	var services := _world.services
 	var look := _world.config.get_config(&"look") as WgStudioLookConfig
 	look.fonts = {"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}, "20": {"file": "Small.ttf", "size": 11, "line": 13}}
 	TranslationServer.set_locale("fr")

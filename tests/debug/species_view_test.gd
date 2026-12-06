@@ -64,7 +64,7 @@ func _press(action: String) -> void:
 
 
 func _open() -> WgSpeciesViewScreen:
-	return _world.screens.open(&"species_view", {"species": _world.species, "texts": _world.texts, "dialogue": _world.dialogue}) as WgSpeciesViewScreen
+	return _world.screens.open(&"species_view") as WgSpeciesViewScreen
 
 
 func test_what_is_missing_is_found_without_loading_a_picture() -> void:

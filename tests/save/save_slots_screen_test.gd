@@ -21,7 +21,7 @@ func after_test() -> void:
 
 
 func _open() -> WgSaveSlotsScreen:
-	var screen := _world.screens.open(&"save_slots", {"save": _world.save, "dialogue": _world.dialogue, "texts": _world.texts}) as WgSaveSlotsScreen
+	var screen := _world.screens.open(&"save_slots") as WgSaveSlotsScreen
 	screen.chosen.connect(func(slot: int, action: StringName) -> void: _chosen.append("%d %s" % [slot, action]))
 	return screen
 
@@ -233,7 +233,7 @@ func test_an_options_card_comes_last_and_writes_the_cards_again_once_back() -> v
 	assert_array(screen.slots).is_equal([1])
 	screen.close()
 	var opened: Array[String] = []
-	screen = _world.screens.open(&"save_slots", {"save": _world.save, "dialogue": _world.dialogue, "texts": _world.texts, "open_options": func() -> void:
+	screen = _world.screens.open(&"save_slots", {"open_options": func() -> void:
 		opened.append("options")
 		_world.texts.language = "fr"}) as WgSaveSlotsScreen
 	screen.options_card = true

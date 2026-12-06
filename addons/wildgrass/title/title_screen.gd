@@ -71,9 +71,9 @@ var _buttons: Array[Button] = []
 
 
 func _on_open(args: Dictionary) -> void:
-	title = _service(args, &"title")
-	dialogue = _service(args, &"dialogue")
-	texts = _service(args, &"texts")
+	title = services.title
+	dialogue = services.dialogue
+	texts = services.texts
 	if title == null or dialogue == null or texts == null:
 		push_error("title screen: no title, dialogue or texts service")
 		close()
@@ -293,9 +293,3 @@ func _show_pictures() -> void:
 func _on_language_changed(_code: String) -> void:
 	refresh()
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

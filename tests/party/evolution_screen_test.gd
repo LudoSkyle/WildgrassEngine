@@ -39,8 +39,9 @@ func before_test() -> void:
 	nature.id = &"hardy"
 	_world.natures.register(nature)
 	_world.screens.register(&"evolution", "res://addons/wildgrass/party/evolution_screen.tscn")
-	_audio = FakeAudio.new()
-	_world.party.screen_services["audio"] = _audio
+	_audio = FakeAudio.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
+	_world.services.audio = _audio
+	_world.party.audio = _audio
 
 
 func after_test() -> void:
@@ -146,7 +147,7 @@ func test_cancel_stops_it_before_the_white_goes_unless_forced() -> void:
 
 func test_the_animation_whitens_alternates_and_shows_the_new_one() -> void:
 	var nincada := _nincada()
-	var screen := _world.screens.open(&"evolution", {"pokemon": nincada, "into": _world.species.find(&"ninjask"), "into_form": 0, "texts": _world.texts, "dialogue": _world.dialogue}) as WgEvolutionScreen
+	var screen := _world.screens.open(&"evolution", {"pokemon": nincada, "into": _world.species.find(&"ninjask"), "into_form": 0}) as WgEvolutionScreen
 	var old := screen.get_node("Old") as TextureRect
 	var fresh := screen.get_node("New") as TextureRect
 	var light := screen.get_node("Light") as CanvasItem
@@ -178,8 +179,7 @@ func test_studio_s_background_by_the_tag_under_the_player_snow_and_ice_each_thei
 
 
 ## The audio service as the screen asks it: what it was asked, in order.
-class FakeAudio extends RefCounted:
-	signal jingle_finished(sound_name: StringName)
+class FakeAudio extends WgAudioService:
 	var played: Array = []
 
 	func memorize() -> void:
@@ -191,7 +191,7 @@ class FakeAudio extends RefCounted:
 	func play(role: StringName) -> void:
 		played.append("play %s" % role)
 
-	func cry(species: StringName, form := 0) -> bool:
+	func cry(species: StringName, form := 0, _volume := 1.0, _force := false) -> bool:
 		played.append("cry %s %d" % [species, form])
 		return true
 

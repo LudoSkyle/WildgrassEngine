@@ -24,8 +24,8 @@ var _color := RegEx.create_from_string("\\\\c\\[([0-9]+)\\]")
 
 ## Reads its backgrounds, at the game's start: every `panel_`/`pannel_`
 ## windowskin, the theme, the font.
-static func _prepare(services: Object) -> void:
-	var look_config := _Look.config_of(services.get(&"config"))
+static func _prepare(services: WgServices) -> void:
+	var look_config := _Look.config_of(services.config)
 	_Look.text_theme(look_config)
 	_Look.font(look_config, "0")
 	var folder := look_config.skins_folder

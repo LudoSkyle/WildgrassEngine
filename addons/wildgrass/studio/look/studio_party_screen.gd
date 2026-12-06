@@ -64,8 +64,8 @@ var _dark_target := 0.0
 ## Builds Studio's look as the game starts (foundation: Screens): its
 ## fonts, its pictures as the frame finds them, the cursor and the colours'
 ## palette; the party's first opening then reads none of them.
-static func _prepare(services: Object) -> void:
-	var look_config := _Look.config_of(services.get(&"config"))
+static func _prepare(services: WgServices) -> void:
+	var look_config := _Look.config_of(services.config)
 	_Look.text_theme(look_config)
 	for id: String in ["0", "20"]:
 		_Look.font(look_config, id)
@@ -77,13 +77,13 @@ static func _prepare(services: Object) -> void:
 
 
 func _on_open(args: Dictionary) -> void:
-	var registry: Variant = _service(args, &"config")
+	var registry: Variant = services.config
 	if registry == null:
-		var talk: Variant = _service(args, &"dialogue")
+		var talk: Variant = services.dialogue
 		registry = talk.get(&"_config") if talk is Object and talk != null else null
 	look = _Look.config_of(registry)
 	theme = _Look.text_theme(look)
-	_frame = _Frame.new(look, _service(args, &"texts"))
+	_frame = _Frame.new(look, services.texts)
 	_build_look(StringName(args.get("mode", &"menu")))
 	place_scene = preload("res://addons/wildgrass/studio/look/studio_party_place.tscn")
 	positions = PLACES

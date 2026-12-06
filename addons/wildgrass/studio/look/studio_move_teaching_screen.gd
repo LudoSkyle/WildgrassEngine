@@ -31,8 +31,8 @@ var _forget_selector: Texture2D
 
 
 ## Reads what the screen draws, at the game's start.
-static func _prepare(services: Object) -> void:
-	var look_config := _Look.config_of(services.get(&"config"))
+static func _prepare(services: WgServices) -> void:
+	var look_config := _Look.config_of(services.config)
 	_Look.text_theme(look_config)
 	_Look.font(look_config, "0")
 	var language := TranslationServer.get_locale().get_slice("_", 0)
@@ -64,13 +64,13 @@ static func forget_selector(look_config: WgStudioLookConfig, language: String) -
 
 
 func _on_open(args: Dictionary) -> void:
-	var registry: Variant = _service(args, &"config")
+	var registry: Variant = services.config
 	if registry == null:
-		var talk: Variant = _service(args, &"dialogue")
+		var talk: Variant = services.dialogue
 		registry = talk.get(&"_config") if talk is Object and talk != null else null
 	look = _Look.config_of(registry)
 	theme = _Look.text_theme(look)
-	texts = _service(args, &"texts")
+	texts = services.texts
 	_frame = _Frame.new(look, texts)
 	_forget_selector = forget_selector(look, _frame.language)
 	_build()

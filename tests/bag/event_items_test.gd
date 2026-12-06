@@ -17,9 +17,6 @@ func before_test() -> void:
 	_player = _world.walker(Vector2i(5, 5), WgPlayerInput.new())
 	_world.maps.traveller = _player
 	_world.trainer.name = "Ash"
-	# The engine's screens find its events; the test's are given, and taken
-	# back after (the menu would keep them alive).
-	_world.menu.services["events"] = _world.events
 	_world.sandbox.write_json("config/bag.json", {"pockets": [{"id": "key_items", "name": "Key Items"}, {"id": "items", "name": "Items"}]})
 	_world.sandbox.set_setting("wildgrass/paths/common_events", _world.sandbox.root + "common_events/")
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "common_events")
@@ -37,7 +34,6 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	_world.menu.services.erase("events")
 	_world.root.free()
 	_world.cleanup()
 
@@ -88,7 +84,7 @@ func _ran() -> bool:
 
 
 func _bag(pocket: StringName) -> WgBagScreen:
-	return _world.screens.open(&"bag", {"pocket": pocket, "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts, "events": _world.events}) as WgBagScreen
+	return _world.screens.open(&"bag", {"pocket": pocket}) as WgBagScreen
 
 
 func _stack() -> Array[StringName]:

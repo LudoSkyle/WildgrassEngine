@@ -83,12 +83,12 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 var bag: _Bag
 var dialogue: _Dialogue
 var texts: _Texts
-var audio: Object
-var party: Object
-var screens: Object
+var audio: WgAudioService
+var party: WgPartyService
+var screens: WgScreensService
 ## The events service: a use leaving a common event wanted closes the
 ## screen, back to the map (feature 32).
-var events: Object
+var events: WgEventsService
 ## `menu`, `hold` or `plant`.
 var mode: StringName = &"menu"
 ## True once closed after a use that starts a common event: back to the
@@ -121,23 +121,20 @@ var _rows_stale := true
 var _found_ready := false
 var _busy := false
 var _missing_actions: Array[String] = []
-## The arguments opened with, passed on to the party screen.
-var _given := {}
 
 
 func _on_open(args: Dictionary) -> void:
-	bag = _service(args, &"bag")
-	dialogue = _service(args, &"dialogue")
-	texts = _service(args, &"texts")
+	bag = services.bag
+	dialogue = services.dialogue
+	texts = services.texts
 	if bag == null or dialogue == null or texts == null:
 		push_error("bag screen: no bag, dialogue or texts service")
 		close()
 		return
-	audio = _service(args, &"audio")
-	party = _service(args, &"party")
-	screens = _service(args, &"screens")
-	events = _service(args, &"events")
-	_given = args.duplicate()
+	audio = services.audio
+	party = services.party
+	screens = services.screens
+	events = services.events
 	mode = StringName(args.get("mode", &"menu"))
 	var registering := bag.config().register and mode == &"menu"
 	for entry: Dictionary in bag.config().pockets:
@@ -410,7 +407,7 @@ func _act() -> void:
 			result = id
 			close()
 		elif audio != null:
-			audio.call(&"play", &"buzzer")
+			audio.play(&"buzzer")
 		return
 	var choices: Array = []
 	var answers: Array[StringName] = []
@@ -437,7 +434,7 @@ func _act() -> void:
 	match answers[picked] if picked >= 0 else &"cancel":
 		&"use":
 			await bag.use(id)
-			if events != null and events.call(&"is_common_wanted"):
+			if events != null and events.is_common_wanted():
 				left_for_map = true
 				close()
 				return
@@ -456,9 +453,9 @@ func _act() -> void:
 ## True if a Pokémon of the party, not an egg, could hold an item, and the
 ## party screen can open.
 func _can_give() -> bool:
-	if party == null or screens == null or screens.call(&"scene_path", &"party").is_empty():
+	if party == null or screens == null or screens.scene_path(&"party").is_empty():
 		return false
-	for pokemon: WgPokemon in party.call(&"all"):
+	for pokemon: WgPokemon in party.all():
 		if not pokemon.is_egg():
 			return true
 	return false
@@ -466,11 +463,7 @@ func _can_give() -> bool:
 
 ## Opens the party screen to choose who holds the item, and waits for it.
 func _give(id: StringName) -> void:
-	var args := _given.duplicate()
-	args.erase("pocket")
-	args.erase("pockets")
-	args.merge({"mode": &"give", "item": id, "bag": bag, "dialogue": dialogue, "texts": texts, "audio": audio, "party": party, "screens": screens}, true)
-	var opened: WgScreen = screens.call(&"open", &"party", args)
+	var opened: WgScreen = screens.open(&"party", {"mode": &"give", "item": id})
 	if opened != null and not opened.is_closed():
 		await opened.closed
 
@@ -501,7 +494,7 @@ func _sort() -> void:
 		ways.append(&"search")
 	if choices.is_empty():
 		if audio != null:
-			audio.call(&"play", &"buzzer")
+			audio.play(&"buzzer")
 		return
 	choices.append(cancel_choice)
 	# The message box, above, takes the keys meanwhile.
@@ -637,9 +630,3 @@ func _on_bag_changed(_id: StringName, _count: int) -> void:
 func _on_bag_sorted(_pocket: StringName) -> void:
 	refresh()
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

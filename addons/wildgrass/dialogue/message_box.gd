@@ -42,7 +42,7 @@ enum State { IDLE, WRITING, WAITING_KEY, PAGE_WRITTEN, SCROLLING, WRITTEN, HELD,
 @export var beside_gap := 0.0
 
 ## The dialogue service that opened the box.
-var dialogue: RefCounted
+var dialogue: WgDialogueService
 var state := State.IDLE
 
 var _frame: Control
@@ -142,7 +142,7 @@ func _notification(what: int) -> void:
 
 
 func _on_open(args: Dictionary) -> void:
-	dialogue = args.get("dialogue")
+	dialogue = services.dialogue
 
 
 func _process(delta: float) -> void:

@@ -347,15 +347,15 @@ func name_player(letters: int) -> void:
 	var player := events.maps.traveller as WgWalker
 	var sprite := player.get_node_or_null(player.sprite) as WgCharacterSprite if player != null else null
 	var mine := _start_wait()
-	var screen: WgScreen = screens.open(&"naming", {
-		"name": str(trainer.name), "max": letters, "character": sprite.sheet if sprite != null else null, "texts": events.texts,
-	})
+	var screen := screens.open(&"naming", {
+		"name": str(trainer.name), "max": letters, "character": sprite.sheet if sprite != null else null,
+	}) as WgNamingScreen
 	if screen == null:
 		_end_wait(mine)
 		return
 	if not screen.is_closed():
 		await screen.closed
-	trainer.name = str(screen.get(&"result"))
+	trainer.name = screen.result
 	_end_wait(mine)
 
 

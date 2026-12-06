@@ -351,7 +351,7 @@ func test_the_watering_can_does_nothing_facing_no_tree_that_grows() -> void:
 func test_the_bag_s_plant_mode_gives_back_a_berry_only() -> void:
 	_world.bag.add(&"oran_berry")
 	_world.bag.add(&"stone")
-	var screen := _world.screens.open(&"bag", {"mode": &"plant", "pocket": &"items", "bag": _world.bag, "dialogue": _world.dialogue, "texts": _world.texts}) as WgBagScreen
+	var screen := _world.screens.open(&"bag", {"mode": &"plant", "pocket": &"items"}) as WgBagScreen
 	_press("ui_accept")
 	assert_bool(screen.is_closed()).is_false()
 	_press("ui_right")

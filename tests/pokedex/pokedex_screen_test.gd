@@ -37,12 +37,8 @@ func after_test() -> void:
 	_world.cleanup()
 
 
-func _args() -> Dictionary:
-	return {"pokedex": _world.pokedex, "species": _world.species, "types": _world.types, "texts": _world.texts, "dialogue": _world.dialogue, "screens": _world.screens}
-
-
 func _open() -> WgPokedexScreen:
-	return _world.screens.open(&"pokedex", _args()) as WgPokedexScreen
+	return _world.screens.open(&"pokedex") as WgPokedexScreen
 
 
 func _press(action: String) -> void:

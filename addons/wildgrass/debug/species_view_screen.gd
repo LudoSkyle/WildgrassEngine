@@ -53,9 +53,9 @@ var _next_check := 0
 
 
 func _on_open(args: Dictionary) -> void:
-	species = _service(args, &"species")
-	texts = _service(args, &"texts")
-	dialogue = _service(args, &"dialogue")
+	species = services.species
+	texts = services.texts
+	dialogue = services.dialogue
 	if species == null or texts == null or dialogue == null:
 		push_error("species view: no species, texts or dialogue service")
 		close()
@@ -276,9 +276,3 @@ static func _first_frame(picture: Texture2D) -> Texture2D:
 	cut.region = Rect2(0, 0, picture.get_height(), picture.get_height())
 	return cut
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

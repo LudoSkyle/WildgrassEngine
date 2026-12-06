@@ -29,7 +29,7 @@ var _elapsed := 0.0
 
 ## Called once as the game starts, its scene read, as a screen's: builds
 ## ahead what its first showing would (a look's pictures and font).
-static func _prepare(_services: Object) -> void:
+static func _prepare(_services: WgServices) -> void:
 	pass
 
 

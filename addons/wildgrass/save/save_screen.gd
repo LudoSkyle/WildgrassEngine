@@ -43,9 +43,9 @@ var texts: _Texts
 
 
 func _on_open(args: Dictionary) -> void:
-	save = _service(args, &"save")
-	dialogue = _service(args, &"dialogue")
-	texts = _service(args, &"texts")
+	save = services.save
+	dialogue = services.dialogue
+	texts = services.texts
 	if save == null or dialogue == null or texts == null:
 		push_error("save screen: no save, dialogue or texts service")
 		close()
@@ -114,9 +114,3 @@ func _end(saved: bool) -> void:
 	done.emit(saved)
 	close()
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null

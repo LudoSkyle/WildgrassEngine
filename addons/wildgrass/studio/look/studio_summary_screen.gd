@@ -67,8 +67,8 @@ var _arrow_rows: Array[float] = [0.0, 0.0]
 ## fonts, its pictures as the frame finds them, the types' sheet of the
 ## language, the held move's selector, the colours' palette; the summary's
 ## first opening then reads none of them.
-static func _prepare(services: Object) -> void:
-	var look_config := _Look.config_of(services.get(&"config"))
+static func _prepare(services: WgServices) -> void:
+	var look_config := _Look.config_of(services.config)
 	_Look.text_theme(look_config)
 	for id: String in ["0", "20"]:
 		_Look.font(look_config, id)
@@ -109,15 +109,15 @@ static func held_selector(look_config: WgStudioLookConfig, language: String) -> 
 
 
 func _on_open(args: Dictionary) -> void:
-	var registry: Variant = _service(args, &"config")
+	var registry: Variant = services.config
 	if registry == null:
-		var talk: Variant = _service(args, &"dialogue")
+		var talk: Variant = services.dialogue
 		registry = talk.get(&"_config") if talk is Object and talk != null else null
 	look = _Look.config_of(registry)
 	theme = _Look.text_theme(look)
 	# The words written once, at the build: the engine's screen sets its
 	# services again as it opens.
-	texts = _service(args, &"texts")
+	texts = services.texts
 	_frame = _Frame.new(look, texts)
 	_font = _Look.font(look, "0")
 	_font_size = _Look.font_size(look, "0")

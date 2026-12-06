@@ -5,5 +5,5 @@ extends WgScreen
 static var prepared: Array = []
 
 
-static func _prepare(services: Object) -> void:
+static func _prepare(services: WgServices) -> void:
 	prepared.append(services)

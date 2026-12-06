@@ -44,10 +44,10 @@ var index := 0
 
 
 func _on_open(args: Dictionary) -> void:
-	species = _service(args, &"species")
-	types = _service(args, &"types")
-	dialogue = _service(args, &"dialogue")
-	texts = _service(args, &"texts")
+	species = services.species
+	types = services.types
+	dialogue = services.dialogue
+	texts = services.texts
 	rows.assign(args.get("rows", []))
 	index = int(args.get("index", 0))
 	if species == null or types == null or dialogue == null or texts == null or index < 0 or index >= rows.size():
@@ -120,9 +120,3 @@ func _write(path: NodePath, text: String) -> void:
 	if label != null:
 		label.text = text
 
-
-func _service(args: Dictionary, key: StringName) -> Variant:
-	if args.has(key):
-		return args[key]
-	var engine := get_node_or_null(^"/root/Wildgrass")
-	return engine.get(key) if engine != null else null
