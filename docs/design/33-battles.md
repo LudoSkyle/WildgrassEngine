@@ -1131,6 +1131,8 @@ New roles of the `audio` config:
    Dream Ball, the items with no effect, Dire Hit and Guard Spec, the
    boxes, the last item used, the branch after a catch.
 
+   Chosen (Ludovic, 06/12): every proposal of the table.
+
 ## Where the reference is wrong, and what we do
 
 | The reference | We do |
