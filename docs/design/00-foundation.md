@@ -244,4 +244,7 @@ Wildgrass.log.info(&"screens", "Opening bag")
 - gdUnit4 is not committed: `tools/install_gdunit4.sh` downloads a pinned,
   checksummed version.
 - `tools/run_tests.sh` never hangs on a script error, and does not import
-  while an editor is open on the project.
+  while an editor is open on the project. Stopped (Ctrl-C, a time limit's
+  alarm), it stops its Godot too. It passes Godot's output and exit code
+  through, and fails a run whose last lines report objects leaked at exit.
+  Its tests drive it with a shell script standing in for Godot.
