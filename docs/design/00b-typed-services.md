@@ -100,8 +100,9 @@ a `class_name` makes a service a public class of the engine.
 - The screen registry gives each screen the `WgServices` before
   `_on_open`; a screen reads `services.party`, typed. One way for all, not
   17 copies of `_service()`.
-- A screen that opens another gives it its own `WgServices`; a test gives a
-  `WgServices` holding its stand-ins.
+- A screen that opens another goes through the same registry, so it gets
+  the same `WgServices`; a test puts its stand-ins in its world's
+  `WgServices`.
 - A screen's static `_prepare(services)` gets the `WgServices`, typed.
 
 How, settled at step 3 (measured: 92 `_service(args, …)` reads in 20
