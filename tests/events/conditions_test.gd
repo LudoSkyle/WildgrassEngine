@@ -108,7 +108,7 @@ func test_a_band_sees_the_player_aside_and_starts_its_common_event() -> void:
 	var watcher := _watcher(Vector2i(5, 2))
 	_at(Vector2i(6, 4))
 	assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4, "side": 1, "then_common": 7}), watcher)).is_true()
-	assert_int(_world.events.get(&"_common_wanted")).is_equal(7)
+	assert_int(_world.events.commons.wanted).is_equal(7)
 	_at(Vector2i(8, 4))
 	assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4, "side": 1}), watcher)).is_false()
 

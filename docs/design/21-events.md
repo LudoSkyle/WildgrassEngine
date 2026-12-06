@@ -87,7 +87,7 @@ time, whatever the frame rate.
   character, the player too, until its end; then it moves as its page says.
   A new page of the event ends the route imposed on it.
   `WgEventWaitForMoves` waits until no route imposed is under way.
-  `Wildgrass.events.force_route(walker, route)` does the same from code.
+  `Wildgrass.events.routes.force_route(walker, route)` does the same from code.
 - An `EVENT_TOUCH` event whose step into the player fails starts.
 
 ## Transfers

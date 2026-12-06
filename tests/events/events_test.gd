@@ -358,14 +358,14 @@ func test_a_game_started_or_loaded_keeps_no_list_nor_route_of_the_one_before() -
 	_world.walkers.interact(_player)
 	_advance(3)
 	assert_bool(_world.events.main.is_running()).is_true()
-	assert_bool(_world.events.any_forced_route()).is_true()
+	assert_bool(_world.events.routes.any_forced_route()).is_true()
 	_world.events.stop_all()
 	assert_bool(_world.events.main.is_running()).is_false()
-	assert_bool(_world.events.any_forced_route()).is_false()
+	assert_bool(_world.events.routes.any_forced_route()).is_false()
 	assert_bool(_world.walkers.is_scripted(event)).is_false()
 	assert_bool(event.is_locked()).is_false()
 	assert_bool(_world.walkers.is_busy(_player)).is_false()
-	assert_dict(_world.events.lists_state()).is_empty()
+	assert_dict(_world.events.lists.state()).is_empty()
 
 
 func test_an_event_moving_by_itself_goes_on_after_a_game_is_loaded() -> void:
@@ -375,7 +375,7 @@ func test_an_event_moving_by_itself_goes_on_after_a_game_is_loaded() -> void:
 	# A game loaded: its map built, then its lists part stops every list.
 	_world.events.stop_all()
 	assert_bool(_world.walkers.is_scripted(event)).is_true()
-	assert_object(_world.events._movers.get(event)).is_not_null()
+	assert_object(_world.events.routes._movers.get(event)).is_not_null()
 
 
 func test_a_list_goes_on_after_a_warp_frees_its_map() -> void:

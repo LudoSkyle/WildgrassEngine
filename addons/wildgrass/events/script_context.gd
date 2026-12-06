@@ -158,23 +158,23 @@ func next_message_asks(choices: Array, answered: Callable, cancel := -1) -> void
 ## True if `watcher` (this event by default) sees the player within `reach`
 ## cells ahead, nothing between them; `side`: in a band that wide.
 func sees_player(reach: int, side := 0, watcher: WgWalker = null) -> bool:
-	return bool(_events().sees_player(_watcher(watcher), reach, side))
+	return bool(_events().sight.sees_player(_watcher(watcher), reach, side))
 
 
 ## True if the player is on the line `direction` from `watcher` (this event
 ## by default), at most `reach` cells, whatever stands between.
 func player_in_line(reach: int, direction: Vector2i, watcher: WgWalker = null) -> bool:
-	return bool(_events().player_in_line(_watcher(watcher), reach, direction))
+	return bool(_events().sight.player_in_line(_watcher(watcher), reach, direction))
 
 
 ## True if the player is at most `size.x` cells across and `size.y` along.
 func player_in_rect(size: Vector2i, watcher: WgWalker = null) -> bool:
-	return bool(_events().player_in_rect(_watcher(watcher), size))
+	return bool(_events().sight.player_in_rect(_watcher(watcher), size))
 
 
 ## True if the player's distance, squared, is at most `distance_squared`.
 func player_in_circle(distance_squared: int, watcher: WgWalker = null) -> bool:
-	return bool(_events().player_in_circle(_watcher(watcher), distance_squared))
+	return bool(_events().sight.player_in_circle(_watcher(watcher), distance_squared))
 
 
 ## Waits `seconds` of the game's time.
@@ -224,11 +224,11 @@ func wait_for_moves(number := -2) -> void:
 		return
 	var events := _events()
 	if number == -2:
-		run.hold(func() -> bool: return bool(events.any_forced_route()))
+		run.hold(func() -> bool: return bool(events.routes.any_forced_route()))
 		return
 	var moved := character(number)
 	if moved != null:
-		run.hold(func() -> bool: return is_instance_valid(moved) and bool(events.is_forced(moved)))
+		run.hold(func() -> bool: return is_instance_valid(moved) and bool(events.routes.is_forced(moved)))
 
 
 ## The list waits, once this script ends, until character `number`'s sheet

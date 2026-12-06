@@ -351,7 +351,7 @@ func step(direction: Vector2i, run := false, face := true) -> bool:
 	if _start_step(direction, step_pace, run):
 		return true
 	if _is_traveller() and walkers.events != null:
-		walkers.events.touch_there(self, direction)
+		walkers.events.triggers.touch_there(self, direction)
 	if not _pushing and not _pushed:
 		bumped.emit(direction)
 	_pushed = true
@@ -445,7 +445,7 @@ func _finish_step() -> void:
 		if door != null and door.kind == WgDoor.Kind.CONTACT:
 			is_sliding = false
 			walkers.maps.use(door)
-		elif walkers.events != null and walkers.events.touch_here(self):
+		elif walkers.events != null and walkers.events.triggers.touch_here(self):
 			is_sliding = false
 		else:
 			walkers.trigger_at(self)

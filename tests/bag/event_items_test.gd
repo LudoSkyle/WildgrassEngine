@@ -106,11 +106,11 @@ func test_used_from_the_bag_of_the_menu_it_says_so_then_closes_both_and_its_even
 	await get_tree().process_frame
 	assert_array(_stack()).is_empty()
 	assert_bool(not is_instance_valid(menu) or menu.is_closed()).is_true()
-	assert_bool(_world.events.is_common_wanted()).is_true()
+	assert_bool(_world.events.commons.is_common_wanted()).is_true()
 	assert_int(_world.bag.count(&"rod")).is_equal(1)
 	_advance()
 	assert_bool(_ran()).is_true()
-	assert_bool(_world.events.is_common_wanted()).is_false()
+	assert_bool(_world.events.commons.is_common_wanted()).is_false()
 
 
 func test_its_condition_failing_it_says_not_now_and_nothing_is_used_or_closed() -> void:
@@ -121,7 +121,7 @@ func test_its_condition_failing_it_says_not_now_and_nothing_is_used_or_closed() 
 	await get_tree().process_frame
 	assert_array(_stack()).is_equal([&"bag"])
 	assert_bool(bag.is_closed()).is_false()
-	assert_bool(_world.events.is_common_wanted()).is_false()
+	assert_bool(_world.events.commons.is_common_wanted()).is_false()
 	_advance(2)
 	assert_bool(_ran()).is_false()
 
@@ -148,7 +148,7 @@ func test_a_common_event_that_does_not_exist_is_logged_and_nothing_is_used_said_
 	assert_bool(_world.dialogue.is_open()).is_false()
 	assert_bool(bag.is_closed()).is_false()
 	assert_bool(_world.bag.has(&"map")).is_true()
-	assert_bool(_world.events.is_common_wanted()).is_false()
+	assert_bool(_world.events.commons.is_common_wanted()).is_false()
 	assert_array(_world.logged.filter(func(line: String) -> bool: return line.begins_with("ERROR"))).is_equal(["ERROR map: no common event 77 to start"])
 
 

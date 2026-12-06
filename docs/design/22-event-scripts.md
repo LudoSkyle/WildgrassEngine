@@ -238,7 +238,7 @@ per particle, its picture in `graphics/particles/emotions.png`, its sound in
 | a script's `show_particle(number, particle, options)` | the same on character `number` (as `character()` names it) |
 | a script's `wait_after(seconds)` | the list waits so long once the script ends (the reference's interpreter wait) |
 | a script's `say_after(text, options)` | `text` said once the script ends, the list waiting until it is read, the script going on meanwhile, as the reference's interpreter shows a script's messages; `options` as the dialogue's (`values`, `speaker`) (step 7) |
-| `Wildgrass.events.wait_moves(walker, ticks)` | the route or the moves of its own of `walker` wait so many ticks; in a route's step, the step takes its tick |
+| `Wildgrass.events.routes.wait_moves(walker, ticks)` | the route or the moves of its own of `walker` wait so many ticks; in a route's step, the step takes its tick |
 
 **Studio's**, in the Studio layer:
 

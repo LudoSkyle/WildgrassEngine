@@ -67,7 +67,7 @@ func _tick(ticks := 1) -> void:
 ## every machine.
 func _walk_path(walker: WgWalker, target: Variant, options := {}) -> void:
 	_world.events.walk_path(walker, target, options)
-	_world.events._movers[walker].path.tick_budget_usec = 1000000000
+	_world.events.routes._movers[walker].path.tick_budget_usec = 1000000000
 
 
 func _shown(event: WgEvent) -> Array:
@@ -148,7 +148,7 @@ func test_a_route_waiting_for_its_sheet_steps_once_the_animation_ends() -> void:
 	call.call = "moving.animate_sheet([Vector2i(0, 0), Vector2i(1, 0)] as Array[Vector2i], 10)\nwait_for_sheet()"
 	var route := Moves.route([[K.WAIT, 1], K.MOVE_RIGHT])
 	route.steps.push_front(call)
-	_world.events.force_route(event, route)
+	_world.events.routes.force_route(event, route)
 	_tick(9)
 	assert_bool(event.is_moving).is_false()
 	_tick(1)
@@ -176,7 +176,7 @@ func test_a_led_walker_steps_into_the_cell_its_leader_left() -> void:
 	var leader := _event(Vector2i(3, 9))
 	_world.walkers.lead(leader, _player)
 	_player.place_at(Vector2i(3, 10), 0, Vector2i.UP)
-	_world.events.force_route(leader, Moves.route([K.MOVE_UP, K.MOVE_UP, K.MOVE_RIGHT]))
+	_world.events.routes.force_route(leader, Moves.route([K.MOVE_UP, K.MOVE_UP, K.MOVE_RIGHT]))
 	_tick(2)
 	# It goes at its leader's pace.
 	assert_float(_player.step_seconds).is_equal_approx(leader.step_seconds, 0.0001)
@@ -189,7 +189,7 @@ func test_a_walker_led_steps_late_once_its_own_step_ends() -> void:
 	_world.walkers.lead(leader, _player)
 	_player.place_at(Vector2i(4, 10), 0, Vector2i.UP)
 	_player.step(Vector2i.LEFT)
-	_world.events.force_route(leader, Moves.route([K.MOVE_UP]))
+	_world.events.routes.force_route(leader, Moves.route([K.MOVE_UP]))
 	_tick(60)
 	assert_array([leader.cell, _player.cell]).is_equal([Vector2i(3, 8), Vector2i(3, 9)])
 
@@ -198,7 +198,7 @@ func test_a_walker_led_goes_along_the_other_axis_first() -> void:
 	var leader := _event(Vector2i(4, 7))
 	_player.place_at(Vector2i(3, 8), 0, Vector2i.UP)
 	_world.walkers.lead(leader, _player)
-	_world.events.force_route(leader, Moves.route([K.MOVE_RIGHT]))
+	_world.events.routes.force_route(leader, Moves.route([K.MOVE_RIGHT]))
 	_tick(60)
 	assert_array([leader.cell, _player.cell]).is_equal([Vector2i(5, 7), Vector2i(3, 7)])
 
@@ -209,7 +209,7 @@ func test_a_walker_on_its_leader_s_cell_waits_for_a_cell_between_them() -> void:
 	leader.place_at(Vector2i(3, 9), 0, Vector2i.UP)
 	var bumps: Array[Vector2i] = []
 	_player.bumped.connect(func(direction: Vector2i) -> void: bumps.append(direction))
-	_world.events.force_route(leader, Moves.route([K.MOVE_UP, K.MOVE_UP]))
+	_world.events.routes.force_route(leader, Moves.route([K.MOVE_UP, K.MOVE_UP]))
 	_tick(120)
 	# It never tries the cell its leader steps into.
 	assert_array([leader.cell, _player.cell, bumps]).is_equal([Vector2i(3, 7), Vector2i(3, 8), []])
@@ -222,7 +222,7 @@ func test_a_walker_led_is_put_with_its_leader_until_let_go() -> void:
 	assert_array([_player.cell, _player.facing]).is_equal([Vector2i(8, 4), Vector2i.LEFT])
 	_world.walkers.let_go(leader)
 	assert_object(_world.walkers.led_by(leader)).is_null()
-	_world.events.force_route(leader, Moves.route([K.MOVE_LEFT]))
+	_world.events.routes.force_route(leader, Moves.route([K.MOVE_LEFT]))
 	_tick(60)
 	assert_array([leader.cell, _player.cell]).is_equal([Vector2i(7, 4), Vector2i(8, 4)])
 
@@ -234,11 +234,11 @@ func test_a_path_goes_round_a_wall_and_a_list_waits_for_it() -> void:
 	wait.character = 2
 	_event(Vector2i(1, 1), 1, [wait, Events.switch_on(9)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.AUTORUN})
 	_tick(1)
-	assert_bool(_world.events.is_forced(event)).is_true()
-	assert_bool(_world.events.any_forced_route()).is_true()
+	assert_bool(_world.events.routes.is_forced(event)).is_true()
+	assert_bool(_world.events.routes.any_forced_route()).is_true()
 	assert_bool(_world.story.has(&"switch_9")).is_false()
 	_tick(600)
-	assert_bool(_world.events.is_forced(event)).is_false()
+	assert_bool(_world.events.routes.is_forced(event)).is_false()
 	assert_that(event.cell).is_equal(Vector2i(8, 5))
 	# Round the wall's end: 4 cells up, 4 across, 4 down.
 	assert_int(event.step_count).is_equal(12)
@@ -249,7 +249,7 @@ func test_the_way_is_the_one_the_reference_s_search_finds() -> void:
 	var event := _event(Vector2i(8, 2), 2)
 	_walk_path(event, Vector2i(11, 5))
 	_tick(1)
-	var found: Array[Vector2i] = _world.events._movers[event].path.steps
+	var found: Array[Vector2i] = _world.events.routes._movers[event].path.steps
 	# Its cheapest cells first, going on straight one less, a cell taken once
 	# found: not always the fewest turns (worked out apart, from the reference's code).
 	assert_array(found).is_equal([Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.DOWN, Vector2i.DOWN, Vector2i.RIGHT])
@@ -308,11 +308,11 @@ func test_a_path_goes_round_a_ledge_with_nowhere_to_land() -> void:
 
 func test_a_path_asked_during_a_step_starts_where_the_step_ends() -> void:
 	var event := _event(Vector2i(8, 2), 2)
-	_world.events.force_route(event, Moves.route([K.MOVE_RIGHT]))
+	_world.events.routes.force_route(event, Moves.route([K.MOVE_RIGHT]))
 	# Behind it: a way from where it was would end a cell off.
 	_walk_path(event, Vector2i(7, 3))
 	_tick(300)
-	assert_bool(_world.events.is_forced(event)).is_false()
+	assert_bool(_world.events.routes.is_forced(event)).is_false()
 	assert_array([event.cell, event.step_count]).is_equal([Vector2i(7, 3), 4])
 
 
@@ -320,7 +320,7 @@ func test_a_path_stops_within_its_radius() -> void:
 	var event := _event(Vector2i(8, 2), 2)
 	_walk_path(event, Vector2i(12, 2), {"radius": 2})
 	_tick(300)
-	assert_bool(_world.events.is_forced(event)).is_false()
+	assert_bool(_world.events.routes.is_forced(event)).is_false()
 	assert_that(event.cell).is_equal(Vector2i(10, 2))
 
 
@@ -329,15 +329,15 @@ func test_no_way_is_searched_again_after_a_second_then_given_up() -> void:
 	# Cell (6, 5) is the wall's.
 	_walk_path(event, Vector2i(6, 5), {"tries": 2})
 	_tick(30)
-	assert_bool(_world.events.is_forced(event)).is_true()
+	assert_bool(_world.events.routes.is_forced(event)).is_true()
 	_tick(40)
-	assert_bool(_world.events.is_forced(event)).is_false()
+	assert_bool(_world.events.routes.is_forced(event)).is_false()
 	var other := _event(Vector2i(9, 2), 3)
 	_walk_path(other, Vector2i(6, 5), {"tries": &"infinity"})
 	_tick(600)
-	assert_bool(_world.events.is_forced(other)).is_true()
-	_world.events.stop_path(other)
-	assert_bool(_world.events.is_forced(other)).is_false()
+	assert_bool(_world.events.routes.is_forced(other)).is_true()
+	_world.events.routes.stop_path(other)
+	assert_bool(_world.events.routes.is_forced(other)).is_false()
 
 
 func test_a_way_blocked_is_searched_again_round_what_blocks_it() -> void:
@@ -346,7 +346,7 @@ func test_a_way_blocked_is_searched_again_round_what_blocks_it() -> void:
 	_tick(1)
 	_event(Vector2i(10, 5), 3)
 	_tick(600)
-	assert_bool(_world.events.is_forced(event)).is_false()
+	assert_bool(_world.events.routes.is_forced(event)).is_false()
 	assert_that(event.cell).is_equal(Vector2i(12, 5))
 	assert_int(event.step_count).is_equal(7)
 
@@ -355,9 +355,9 @@ func test_a_path_to_a_walker_follows_it_where_it_goes() -> void:
 	var event := _event(Vector2i(8, 2), 2)
 	var target := _event(Vector2i(12, 2), 3)
 	_walk_path(event, target, {"radius": 1})
-	_world.events.force_route(target, Moves.route([K.MOVE_DOWN, K.MOVE_DOWN, K.MOVE_DOWN]))
+	_world.events.routes.force_route(target, Moves.route([K.MOVE_DOWN, K.MOVE_DOWN, K.MOVE_DOWN]))
 	_tick(600)
-	assert_bool(_world.events.is_forced(event)).is_false()
+	assert_bool(_world.events.routes.is_forced(event)).is_false()
 	assert_int(absi(event.cell.x - target.cell.x) + absi(event.cell.y - target.cell.y)).is_equal(1)
 	assert_that(target.cell).is_equal(Vector2i(12, 5))
 
@@ -381,7 +381,7 @@ func test_the_path_cost_hook_steers_the_way() -> void:
 	var event := _event(Vector2i(8, 2), 2)
 	_walk_path(event, Vector2i(10, 2))
 	_tick(1)
-	var found: Array[Vector2i] = _world.events._movers[event].path.steps
+	var found: Array[Vector2i] = _world.events.routes._movers[event].path.steps
 	# Round the costly cells: down to row 5, across, back up.
 	assert_int(found.size()).is_equal(8)
 	var at := Vector2i(8, 2)
@@ -393,11 +393,11 @@ func test_the_path_cost_hook_steers_the_way() -> void:
 func test_waiting_for_one_character_s_moves_lets_another_s_go_on() -> void:
 	var slow := _event(Vector2i(8, 2), 2)
 	var quick := _event(Vector2i(8, 4), 3)
-	_world.events.force_route(slow, Moves.route([K.MOVE_RIGHT, K.MOVE_RIGHT, K.MOVE_RIGHT, K.MOVE_RIGHT]))
-	_world.events.force_route(quick, Moves.route([K.MOVE_RIGHT]))
+	_world.events.routes.force_route(slow, Moves.route([K.MOVE_RIGHT, K.MOVE_RIGHT, K.MOVE_RIGHT, K.MOVE_RIGHT]))
+	_world.events.routes.force_route(quick, Moves.route([K.MOVE_RIGHT]))
 	var wait := WgEventWaitForMoves.new()
 	wait.character = 3
 	_event(Vector2i(1, 1), 1, [wait, Events.switch_on(9)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.AUTORUN})
 	_tick(30)
 	assert_bool(_world.story.has(&"switch_9")).is_true()
-	assert_bool(_world.events.is_forced(slow)).is_true()
+	assert_bool(_world.events.routes.is_forced(slow)).is_true()

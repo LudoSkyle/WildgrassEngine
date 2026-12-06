@@ -85,12 +85,12 @@ func _run(seconds: float, step := 1.0 / 60.0) -> void:
 
 func test_a_route_imposed_moves_its_character_then_lets_go() -> void:
 	var event := _event(Vector2i(2, 2), Events.page())
-	_world.events.force_route(event, route([K.MOVE_RIGHT, K.MOVE_RIGHT, K.TURN_UP]))
-	assert_bool(_world.events.any_forced_route()).is_true()
+	_world.events.routes.force_route(event, route([K.MOVE_RIGHT, K.MOVE_RIGHT, K.TURN_UP]))
+	assert_bool(_world.events.routes.any_forced_route()).is_true()
 	_run(2.0)
 	assert_that(event.cell).is_equal(Vector2i(4, 2))
 	assert_that(event.facing).is_equal(Vector2i.UP)
-	assert_bool(_world.events.any_forced_route()).is_false()
+	assert_bool(_world.events.routes.any_forced_route()).is_false()
 	assert_bool(_world.walkers.is_scripted(event)).is_false()
 
 
@@ -109,11 +109,11 @@ func test_a_list_waits_for_the_routes_it_imposed() -> void:
 
 func test_an_imposed_route_s_first_commands_run_at_once_one_that_only_changes_looks_ends_there() -> void:
 	var event := _event(Vector2i(2, 2), Events.page())
-	_world.events.force_route(event, route([[K.OPACITY, 128]]))
+	_world.events.routes.force_route(event, route([[K.OPACITY, 128]]))
 	assert_float((event.get_node("Sprite") as CanvasItem).modulate.a).is_equal_approx(128 / 255.0, 0.001)
-	assert_bool(_world.events.any_forced_route()).is_false()
+	assert_bool(_world.events.routes.any_forced_route()).is_false()
 	assert_bool(_world.walkers.is_scripted(event)).is_false()
-	_world.events.force_route(event, route([K.TURN_LEFT, K.MOVE_DOWN]))
+	_world.events.routes.force_route(event, route([K.TURN_LEFT, K.MOVE_DOWN]))
 	assert_that(event.facing).is_equal(Vector2i.LEFT)
 
 
@@ -136,10 +136,10 @@ func test_a_parallel_list_imposing_looks_every_frame_does_not_hold_a_wait_for_mo
 
 func test_a_blocked_step_is_tried_again_unless_the_route_is_skippable() -> void:
 	var stuck := _event(Vector2i(8, 3), Events.page(), 1)
-	_world.events.force_route(stuck, route([K.MOVE_RIGHT, K.MOVE_DOWN]))
+	_world.events.routes.force_route(stuck, route([K.MOVE_RIGHT, K.MOVE_DOWN]))
 	var skipping := _event(Vector2i(8, 5), Events.page(), 2)
 	_world.walker(Vector2i(9, 5))
-	_world.events.force_route(skipping, route([K.MOVE_RIGHT, K.MOVE_DOWN], false, true))
+	_world.events.routes.force_route(skipping, route([K.MOVE_RIGHT, K.MOVE_DOWN], false, true))
 	_run(2.0)
 	assert_that(stuck.cell).is_equal(Vector2i(8, 3))
 	assert_that(stuck.facing).is_equal(Vector2i.RIGHT)
@@ -149,7 +149,7 @@ func test_a_blocked_step_is_tried_again_unless_the_route_is_skippable() -> void:
 func test_a_route_keeps_rpg_maker_s_time_at_any_frame_rate() -> void:
 	for step: float in [1.0 / 60.0, 1.0 / 120.0]:
 		var event := _event(Vector2i(2, 2), Events.page(), 1)
-		_world.events.force_route(event, route([[K.WAIT, 15], K.MOVE_RIGHT]))
+		_world.events.routes.force_route(event, route([[K.WAIT, 15], K.MOVE_RIGHT]))
 		_run(0.45, step)
 		assert_bool(event.is_moving).override_failure_message("waiting at %s" % step).is_false()
 		assert_that(event.cell).is_equal(Vector2i(2, 2))
@@ -253,7 +253,7 @@ func test_the_movers_of_walkers_freed_with_their_map_are_dropped() -> void:
 	_run(0.1)
 	gone.free()
 	_run(0.1)
-	var movers: Dictionary = _world.events.get(&"_movers")
+	var movers: Dictionary = _world.events.routes.get(&"_movers")
 	assert_array(movers.keys()).is_equal([kept])
 
 
@@ -261,7 +261,7 @@ func test_a_route_changes_pace_look_through_and_more() -> void:
 	var event := _event(Vector2i(8, 3), Events.page())
 	var graphic := route([[K.SPEED, 4], [K.SWITCH_ON, 7], K.THROUGH_ON, K.MOVE_RIGHT, K.FIXED_DIRECTION_ON, K.ON_TOP_ON, [K.OPACITY, 51], K.GRAPHIC])
 	graphic.steps[7].sheet = null
-	_world.events.force_route(event, graphic)
+	_world.events.routes.force_route(event, graphic)
 	_run(1.0)
 	assert_float(event.pace).is_equal_approx(7.5, 0.001)
 	assert_float(Mover.pace_of(3)).is_equal_approx(3.75, 0.001)
@@ -276,7 +276,7 @@ func test_a_route_changes_pace_look_through_and_more() -> void:
 func test_a_route_jump_takes_rpg_maker_s_ticks() -> void:
 	var event := _event(Vector2i(2, 2), Events.page())
 	# Speed 3, two cells: (10 + 2 - 3) × 2 = 18 ticks in the air.
-	_world.events.force_route(event, route([[K.JUMP, Vector2i(2, 0)]]))
+	_world.events.routes.force_route(event, route([[K.JUMP, Vector2i(2, 0)]]))
 	_run(17.0 / 60.0)
 	assert_bool(event.is_jumping).is_true()
 	_run(3.0 / 60.0)
@@ -303,12 +303,12 @@ func test_a_new_page_ends_the_route_imposed_on_its_event() -> void:
 	moving.move_type = WgEventPage.MoveType.RANDOM
 	moving.move_frequency = 1
 	event.pages.append(moving)
-	_world.events.force_route(event, route([[K.WAIT, 30], K.MOVE_RIGHT]))
+	_world.events.routes.force_route(event, route([[K.WAIT, 30], K.MOVE_RIGHT]))
 	_run(0.2)
 	_world.story.set_flag(&"switch_4")
 	_run(2.0)
 	assert_that(event.cell).is_equal(Vector2i(2, 2))
-	assert_bool(_world.events.any_forced_route()).is_false()
+	assert_bool(_world.events.routes.any_forced_route()).is_false()
 
 
 func test_an_event_touch_event_walking_into_the_player_starts() -> void:

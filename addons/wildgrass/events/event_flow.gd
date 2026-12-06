@@ -109,7 +109,7 @@ func call_common(number: int) -> void:
 	if running.depth >= _Run.MAX_DEPTH:
 		running.log.error(&"events", "common event %d: calls nested deeper than %d" % [number, _Run.MAX_DEPTH])
 		return
-	var common: WgCommonEvent = running.events.common_event(number)
+	var common: WgCommonEvent = running.events.commons.common_event(number)
 	if common == null:
 		return
 	running.child = (running.get_script() as GDScript).new(running.events, running.depth + 1)
