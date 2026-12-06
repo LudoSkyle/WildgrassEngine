@@ -54,8 +54,6 @@ const INVISIBLE := "invisible_"
 ## Every page shows the first page's sheet, whatever its own: a trainer's
 ## pages after "spotted" name none and still show the trainer.
 const SAME_SHEET := "$"
-## Those Godot plays.
-const PLAYED_FORMATS: Array[String] = ["ogg", "mp3", "wav"]
 
 ## Problems met: a map file unread.
 var problems: Array[String] = []
@@ -334,7 +332,7 @@ func _sound_command(code: int, sound: Dictionary) -> WgEventSound:
 	if name.is_empty():
 		return made
 	var source := sound_file(data_folder, EVENT_SOUNDS[code][2], name)
-	if source.is_empty() or source.get_extension().to_lower() not in PLAYED_FORMATS:
+	if source.is_empty() or not _StudioSounds.is_played(source):
 		var what := "%s: a sound with no file Godot plays" % COMMANDS[code]
 		raw_counts[what] = raw_counts.get(what, 0) + 1
 		return null
@@ -352,7 +350,7 @@ func _battle_music(sound: Dictionary) -> WgEventBattleMusic:
 	if name.is_empty():
 		return made
 	var source := sound_file(data_folder, "bgm", name)
-	if source.is_empty() or source.get_extension().to_lower() not in PLAYED_FORMATS:
+	if source.is_empty() or not _StudioSounds.is_played(source):
 		var what := "%s: a sound with no file Godot plays" % COMMANDS[132]
 		raw_counts[what] = raw_counts.get(what, 0) + 1
 		return null
@@ -846,7 +844,7 @@ func build_route(route: Dictionary) -> WgMoveRoute:
 			WgMoveStep.Kind.SOUND:
 				var sound: Dictionary = p[0] if p[0] is Dictionary else {}
 				var source := sound_file(data_folder, "se", str(sound.get("name", "")))
-				if source.is_empty() or source.get_extension().to_lower() not in PLAYED_FORMATS:
+				if source.is_empty() or not _StudioSounds.is_played(source):
 					raw_counts["route: a sound with no file Godot plays"] = raw_counts.get("route: a sound with no file Godot plays", 0) + 1
 				else:
 					step.sound = StringName(source.get_file())

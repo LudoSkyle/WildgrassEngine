@@ -108,8 +108,6 @@ const SOUNDS: Dictionary[String, Array] = {"bgm": ["music", "bgm"], "bgs": ["amb
 const EFFECTS: Array[String] = ["effects", "se"]
 ## The extensions Studio tries, in order, for a sound named without one.
 const STUDIO_SOUND_FORMATS: Array[String] = ["ogg", "mp3", "wav", "mid", "aac", "wma", "it", "xm", "mod", "s3m", "midi", "flac"]
-## Those Godot plays.
-const PLAYED_FORMATS: Array[String] = ["ogg", "mp3", "wav"]
 ## Studio counts an animated tile's frames in steps of this many game
 ## frames (at 60 a second), unless its display config says otherwise.
 const IDLE_FRAMES := 6
@@ -126,6 +124,7 @@ const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
 const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
 const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
+const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 
 ## Problems met, each a line: a map or a tileset missing, a layer unread.
 var problems: Array[String] = []
@@ -251,10 +250,7 @@ func write_sounds(symbols: Array[String]) -> Array[String]:
 			if source.is_empty() or not str(found.get("problem", "")).is_empty():
 				continue
 			var target := sound_path(key, source)
-			if _is_fresh(target, FileAccess.get_modified_time(source)):
-				continue
-			DirAccess.make_dir_recursive_absolute(target.get_base_dir())
-			if DirAccess.copy_absolute(source, ProjectSettings.globalize_path(target)) == OK:
+			if _StudioSounds.write(source, target) == OK:
 				written.append(target)
 	return written
 
@@ -271,8 +267,10 @@ func find_sound(key: String, record: Dictionary) -> Dictionary:
 	if source.is_empty():
 		return {"name": name, "problem": "its %s '%s' is in no file of audio/%s: silent" % [SOUNDS[key][0], name, SOUNDS[key][1]]}
 	var found := source.get_file()
-	if found.get_extension().to_lower() not in PLAYED_FORMATS:
-		return {"name": name, "source": source, "problem": "its %s '%s' is %s, which Godot does not play: silent" % [SOUNDS[key][0], found, found.get_extension().to_upper()]}
+	if not _StudioSounds.is_played(source):
+		var format := found.get_extension()
+		var what := "%s, which" % format.to_upper() if format.to_lower() not in _StudioSounds.PLAYED_FORMATS else "in a codec"
+		return {"name": name, "source": source, "problem": "its %s '%s' is %s Godot does not play: silent" % [SOUNDS[key][0], found, what]}
 	return {"name": name, "source": source}
 
 
@@ -283,13 +281,10 @@ func write_effects(symbols: Array[String]) -> Array[String]:
 	var written: Array[String] = []
 	for name in _StudioEvents.effects_of(_all_lists(symbols)):
 		var source := _StudioEvents.sound_file(data_folder, EFFECTS[1], name)
-		if source.is_empty() or source.get_extension().to_lower() not in PLAYED_FORMATS:
+		if source.is_empty() or not _StudioSounds.is_played(source):
 			continue
 		var target := effect_path(source)
-		if _is_fresh(target, FileAccess.get_modified_time(source)):
-			continue
-		DirAccess.make_dir_recursive_absolute(target.get_base_dir())
-		if DirAccess.copy_absolute(source, ProjectSettings.globalize_path(target)) == OK:
+		if _StudioSounds.write(source, target) == OK:
 			written.append(target)
 	return written
 
@@ -305,11 +300,12 @@ func write_media(symbols: Array[String]) -> Array[String]:
 	var kinds := {}
 	for code: int in _StudioEvents.EVENT_SOUNDS:
 		kinds[_StudioEvents.EVENT_SOUNDS[code][2]] = _StudioEvents.EVENT_SOUNDS[code][1]
-	var copies: Array[Array] = []
 	for entry: Array in _StudioEvents.event_sounds_of(lists):
 		var source := _StudioEvents.sound_file(data_folder, entry[0], entry[1])
-		if not source.is_empty() and source.get_extension().to_lower() in PLAYED_FORMATS:
-			copies.append([source, audio_folder.path_join(kinds[entry[0]]).path_join(source.get_file())])
+		var target := audio_folder.path_join(kinds[entry[0]]).path_join(source.get_file())
+		if not source.is_empty() and _StudioSounds.is_played(source) and _StudioSounds.write(source, target) == OK:
+			written.append(target)
+	var copies: Array[Array] = []
 	for entry: Array in _StudioEvents.pictures_of(lists):
 		var source := _picture_file(entry[0], entry[1])
 		if source.is_empty():

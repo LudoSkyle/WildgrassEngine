@@ -1,0 +1,207 @@
+extends GdUnitTestSuite
+
+# Studio's sounds written into the game as Godot plays them: a WAV in
+# Microsoft ADPCM decoded wherever the import copies a sound.
+
+const World := preload("res://tests/support/walking_world.gd")
+const Wavs := preload("res://tests/support/adpcm_wavs.gd")
+const Events := preload("res://tests/studio/events_test.gd")
+const Writer := preload("res://tests/support/marshal_writer.gd")
+const WavDecoder := preload("res://addons/wildgrass/audio/wav_decoder.gd")
+const StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
+const StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
+const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
+const StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
+const StudioParticles := preload("res://addons/wildgrass/studio/studio_particles.gd")
+## A codec Godot does not read and the import does not decode: IMA ADPCM.
+const IMA_ADPCM := 0x11
+
+var _world: World
+var _root := ""
+
+
+func before_test() -> void:
+	_world = World.new(self)
+	_root = _world.sandbox.root
+
+
+func after_test() -> void:
+	_world.root.free()
+	_world.cleanup()
+
+
+func _file(relative: String, bytes: PackedByteArray) -> String:
+	var path := _root + relative
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	FileAccess.open(path, FileAccess.WRITE).store_buffer(bytes)
+	return path
+
+
+## A WAV file of codec `codec`, holding no sound.
+static func _wav_of(codec: int) -> PackedByteArray:
+	var bytes := "RIFF....WAVEfmt ".to_ascii_buffer()
+	bytes.resize(44)
+	bytes.encode_u32(16, 16)
+	bytes.encode_u16(20, codec)
+	bytes.encode_u16(22, 1)
+	bytes.encode_u32(24, 8000)
+	bytes.encode_u16(34, 16)
+	bytes.encode_u32(36, 0x61746164)
+	bytes.encode_u32(4, 36)
+	return bytes
+
+
+## The mono sound's PCM, as the game has it.
+static func _decoded() -> PackedByteArray:
+	return Wavs.bytes(Wavs.MONO_PCM).slice(0, Wavs.MONO_FRAMES * 2)
+
+
+## Whether the game's file at `path` is the mono sound decoded.
+static func _is_decoded(path: String) -> bool:
+	var bytes := FileAccess.get_file_as_bytes(path)
+	return WavDecoder.codec_of(path) == WavDecoder.PCM and bytes.slice(44) == _decoded()
+
+
+func test_godot_plays_oggs_mp3s_and_the_wavs_it_reads_or_the_import_decodes() -> void:
+	var files := {
+		"a.ogg": "x".to_ascii_buffer(), "a.mp3": "x".to_ascii_buffer(), "a.mid": "x".to_ascii_buffer(),
+		"pcm.wav": _wav_of(WavDecoder.PCM), "float.wav": _wav_of(WavDecoder.FLOAT), "adpcm.wav": Wavs.bytes(Wavs.MONO),
+		"ima.wav": _wav_of(IMA_ADPCM), "unread.wav": "x".to_ascii_buffer(),
+	}
+	var played := []
+	for file: String in files:
+		if StudioSounds.is_played(_file("audio/se/" + file, files[file])):
+			played.append(file)
+	assert_array(played).is_equal(["a.ogg", "a.mp3", "pcm.wav", "float.wav", "adpcm.wav", "unread.wav"])
+	assert_bool(StudioSounds.is_decoded(_root + "audio/se/adpcm.wav")).is_true()
+	assert_bool(StudioSounds.is_decoded(_root + "audio/se/pcm.wav")).is_false()
+
+
+func test_a_wav_in_ms_adpcm_is_written_decoded_once_and_a_copy_left_undecoded_written_again() -> void:
+	var source := _file("audio/se/beep.wav", Wavs.bytes(Wavs.MONO))
+	var target := _root + "game/audio/effects/beep.wav"
+	assert_int(StudioSounds.write(source, target)).is_equal(OK)
+	assert_bool(_is_decoded(target)).is_true()
+	assert_int(StudioSounds.write(source, target)).is_equal(ERR_ALREADY_EXISTS)
+	# An older import copied it as it was, after the source was made.
+	_file("game/audio/effects/beep.wav", Wavs.bytes(Wavs.MONO))
+	assert_int(StudioSounds.write(source, target)).is_equal(OK)
+	assert_bool(_is_decoded(target)).is_true()
+
+
+func test_another_sound_is_copied_as_it_is_once() -> void:
+	var source := _world.sandbox.write("audio/se/door.ogg", "door")
+	var target := _root + "game/audio/effects/door.ogg"
+	assert_int(StudioSounds.write(source, target)).is_equal(OK)
+	assert_str(FileAccess.get_file_as_string(target)).is_equal("door")
+	assert_int(StudioSounds.write(source, target)).is_equal(ERR_ALREADY_EXISTS)
+
+
+func test_a_broken_wav_in_ms_adpcm_is_not_written() -> void:
+	var broken := Wavs.bytes(Wavs.MONO)
+	broken.encode_u16(12 + 8 + 20, 8)
+	var source := _file("audio/se/broken.wav", broken)
+	assert_int(StudioSounds.write(source, _root + "game/broken.wav")).is_equal(ERR_FILE_CORRUPT)
+	assert_bool(FileAccess.file_exists(_root + "game/broken.wav")).is_false()
+
+
+func test_the_sound_design_and_the_cries_are_written_decoded_and_an_import_again_decodes_what_it_copied() -> void:
+	var importer := StudioData.new(_root + "Data")
+	_world.sandbox.set_setting("wildgrass/paths/audio", _root + "game/audio/")
+	_world.sandbox.write_json("Data/configs/sound_design_config.json", {"soundEffects": {
+		"cursor": {"name": "audio/se/computer_on.wav", "pitch": 100, "volume": 100}, "decision": {"name": "audio/se/bip.wav", "pitch": 100, "volume": 100},
+		"buzzer": {"name": "audio/se/ima.wav", "pitch": 100, "volume": 100}}})
+	_file("audio/se/computer_on.wav", Wavs.bytes(Wavs.MONO))
+	_file("audio/se/bip.wav", Wavs.bytes(Wavs.MONO))
+	_file("audio/se/ima.wav", _wav_of(IMA_ADPCM))
+	importer.write_audio_config()
+	var effects := _root + "game/audio/effects/"
+	assert_array([_is_decoded(effects + "computer_on.wav"), _is_decoded(effects + "bip.wav"), FileAccess.file_exists(effects + "ima.wav")]).is_equal([true, true, false])
+	assert_bool(importer.problems.has("sound audio/se/ima.wav: Godot does not play it, left out")).is_true()
+	var copied := importer.copied
+	importer.write_audio_config()
+	assert_int(importer.copied).is_equal(copied)
+	# A game imported before: its config kept, the files it has decoded again,
+	# none added, its own kept.
+	_world.sandbox.write_json("Data/configs/sound_design_config.json", {"soundEffects": {
+		"cursor": {"name": "audio/se/computer_on.wav", "pitch": 100, "volume": 100}, "decision": {"name": "audio/se/bip.wav", "pitch": 100, "volume": 100},
+		"buzzer": {"name": "audio/se/ima.wav", "pitch": 100, "volume": 100}, "cancel": {"name": "audio/se/back.ogg", "pitch": 100, "volume": 100}}})
+	_world.sandbox.write("audio/se/back.ogg", "Studio's")
+	_world.sandbox.write("game/audio/effects/back.ogg", "the game's own")
+	_file("game/audio/effects/computer_on.wav", Wavs.bytes(Wavs.MONO))
+	DirAccess.remove_absolute(effects + "bip.wav")
+	assert_str(importer.write_audio_config()).is_empty()
+	assert_array([_is_decoded(effects + "computer_on.wav"), FileAccess.file_exists(effects + "bip.wav")]).is_equal([true, false])
+	assert_str(FileAccess.get_file_as_string(effects + "back.ogg")).is_equal("the game's own")
+	assert_int(importer.copied).is_equal(copied + 1)
+	assert_int(importer.problems.count("sound audio/se/ima.wav: Godot does not play it, left out")).is_equal(1)
+
+
+func test_a_cry_in_ms_adpcm_is_written_decoded() -> void:
+	var importer := StudioData.new(_root + "Data")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _root + "game/graphics/")
+	_world.sandbox.set_setting("wildgrass/paths/audio", _root + "game/audio/")
+	_world.sandbox.write_json("Data/Studio/pokemon/pichu.json", {"klass": "Specie", "id": 172, "dbSymbol": "pichu", "forms": [
+		{"form": 0, "formTextId": {"name": 0, "description": 0}, "type1": "electric", "type2": "__undef__", "resources": {"cry": "0172.wav"}}]})
+	_file("audio/se/cries/0172.wav", Wavs.bytes(Wavs.MONO))
+	assert_int(importer.write_species()).is_equal(1)
+	assert_bool(_is_decoded(_root + "game/audio/cries/0172.wav")).is_true()
+
+
+func test_the_maps_music_and_their_events_sounds_are_written_decoded() -> void:
+	var data := _root + "Data/"
+	var importer := StudioMaps.new(data, _root + "maps")
+	importer.audio_folder = _root + "game/audio"
+	_world.sandbox.write_json("Data/Studio/maps/map001.json", {"klass": "Map", "id": 1, "dbSymbol": "map001", "tiledFilename": "001 Test",
+		"bgm": {"name": "town", "volume": 100, "pitch": 100}, "bgs": {"name": "storm", "volume": 100, "pitch": 100}})
+	_file("audio/bgm/town.wav", Wavs.bytes(Wavs.MONO))
+	_file("audio/bgs/storm.wav", _wav_of(IMA_ADPCM))
+	_file("audio/se/door.wav", Wavs.bytes(Wavs.MONO))
+	_file("audio/me/fanfare.wav", Wavs.bytes(Wavs.MONO))
+	_file("audio/se/step.wav", Wavs.bytes(Wavs.MONO))
+	_file("audio/se/ima.wav", _wav_of(IMA_ADPCM))
+	var route := Events.move_route([[44, {"class": "RPG::AudioFile", "name": "step", "volume": 100, "pitch": 100}]])
+	var plays := Events.event([Events.page([Events.command(250, [{"name": "door"}]), Events.command(249, [{"name": "fanfare"}]),
+		Events.command(250, [{"name": "ima"}]), Events.command(209, [-1, route])])])
+	var file := FileAccess.open(data + "Map001.rxdata", FileAccess.WRITE)
+	file.store_buffer(Writer.bytes_of({"class": "RPG::Map", "events": {1: plays}}))
+	file.close()
+	assert_array(importer.write_sounds(["map001"])).is_equal([_root + "game/audio/music/town.wav"])
+	assert_array(importer.write_media(["map001"])).is_equal([_root + "game/audio/effects/door.wav", _root + "game/audio/jingles/fanfare.wav"])
+	assert_array(importer.write_effects(["map001"])).is_equal([_root + "game/audio/effects/step.wav"])
+	for written: String in ["music/town.wav", "effects/door.wav", "jingles/fanfare.wav", "effects/step.wav"]:
+		assert_bool(_is_decoded(_root + "game/audio/" + written)).override_failure_message(written).is_true()
+	assert_array([FileAccess.file_exists(_root + "game/audio/ambience/storm.wav"), FileAccess.file_exists(_root + "game/audio/effects/ima.wav")]).is_equal([false, false])
+	assert_dict(importer.find_sound("bgs", importer.map_record("map001"))).is_equal({"name": "storm", "source": _root + "audio/bgs/storm.wav",
+		"problem": "its ambience 'storm.wav' is in a codec Godot does not play: silent"})
+
+
+func test_an_event_s_sound_in_a_codec_godot_does_not_play_is_left_raw() -> void:
+	var events := StudioEvents.new(_root + "Data")
+	_file("audio/se/ima.wav", _wav_of(IMA_ADPCM))
+	_file("audio/bgm/ima.wav", _wav_of(IMA_ADPCM))
+	_file("audio/se/beep.wav", Wavs.bytes(Wavs.MONO))
+	var route := Events.move_route([[44, {"class": "RPG::AudioFile", "name": "ima", "volume": 100, "pitch": 100}]])
+	var built := events.build_commands([Events.command(250, [{"name": "ima"}]), Events.command(132, [{"name": "ima"}]), Events.command(250, [{"name": "beep"}]),
+		Events.command(209, [-1, route])])
+	assert_array(built.slice(0, 2).map(func(made: WgEventCommand) -> bool: return made is WgEventRaw)).is_equal([true, true])
+	assert_that((built[2] as WgEventSound).sound).is_equal(&"beep.wav")
+	assert_str(String((built[3] as WgEventMoveRoute).route.steps[0].sound)).is_empty()
+	assert_array([events.raw_counts.get("Play SE: a sound with no file Godot plays", 0), events.raw_counts.get("route: a sound with no file Godot plays", 0)]).is_equal([1, 1])
+	assert_int(events.raw_counts.get("%s: a sound with no file Godot plays" % StudioEvents.COMMANDS[132], 0)).is_equal(1)
+
+
+func test_a_particle_s_sound_in_ms_adpcm_is_written_decoded() -> void:
+	var leave := {&"max_counter": 1, &"data": [], &"loop": false}
+	var beep := {&"enter": {&"max_counter": 1, &"loop": false, &"data": [{&"se_play": "audio/particles/beep"}, {&"se_play": "audio/particles/ima"}]},
+		&"stay": leave, &"leave": leave}
+	var file := FileAccess.open(_world.sandbox.write("Data/Animations/Particles.dat", ""), FileAccess.WRITE)
+	file.store_buffer(Writer.bytes_of([{&"beep": beep}]))
+	file.close()
+	_file("audio/particles/beep.wav", Wavs.bytes(Wavs.MONO))
+	_file("audio/particles/ima.wav", _wav_of(IMA_ADPCM))
+	var importer := StudioParticles.new(_root + "Data")
+	importer.sounds_folder = _root + "game/audio/effects/particles"
+	importer.pictures_folder = _root + "game/graphics/particles"
+	assert_array(importer.write_media()).is_equal([_root + "game/audio/effects/particles/beep.wav"])
+	assert_bool(_is_decoded(_root + "game/audio/effects/particles/beep.wav")).is_true()
