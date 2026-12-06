@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/battle_world.gd")
 const MapBuilder := preload("res://tests/support/map_builder.gd")
+const CatchTest := preload("res://tests/battle/catch_test.gd")
 
 var _world: World
 var _audio: FakeAudio
@@ -21,6 +22,10 @@ var _level_ups := 0
 ## The battle's line when a `level_up` screen showed, and how much of it.
 var _under_level_up := []
 var _picture: Texture2D
+## Typed on the naming screen, then confirmed.
+var _nickname := ""
+## How many Pokédex entries showed.
+var _entries := 0
 
 
 func before_test() -> void:
@@ -53,6 +58,8 @@ func before_test() -> void:
 	_boxed = []
 	_level_ups = 0
 	_under_level_up = []
+	_nickname = ""
+	_entries = 0
 
 
 func after_test() -> void:
@@ -120,8 +127,18 @@ func _run(battle: WgBattle) -> StringName:
 			_boxed.append(box.shown_text())
 			# A line alone goes on at confirm.
 			_press(_inputs.pop_front() if not _inputs.is_empty() else "ui_accept")
-		elif top is WgPartyScreen and not _inputs.is_empty():
+		elif (top is WgPartyScreen or top is WgBagScreen) and not _inputs.is_empty():
 			_press(_inputs.pop_front())
+		elif top is WgNamingScreen:
+			# It starts with the Pokémon's name: erased first.
+			for _letter in (top as WgNamingScreen).chars.size():
+				(top as WgNamingScreen).remove_char()
+			for letter in _nickname:
+				(top as WgNamingScreen).add_char(letter)
+			(top as WgNamingScreen).confirm()
+		elif top is WgPokedexEntryScreen:
+			_entries += 1
+			_press("ui_cancel")
 		elif top is WgLevelUpScreen:
 			_level_ups += 1
 			var line := _screen().get_node(_screen().message) as Label
@@ -141,6 +158,16 @@ func test_a_battle_won_from_the_transition_to_the_map() -> void:
 	assert_array(_audio.played).is_equal(["memorize", "play wild_battle", "cry flamon", "play send_out", "play ball_open", "cry plainmon", "play confirm", "play confirm", "play move_effective", "play faint", "cry flamon", "play wild_victory", "restore"])
 	assert_array(_world.screens.stack()).is_empty()
 	assert_int(_world.party.at(0).moves[0].pp).is_equal(9)
+
+
+func test_a_foe_knocked_out_counts_as_defeated_and_beaten() -> void:
+	var quests := CatchTest.FakeQuests.new(_world.logger, _world.hooks, _world.paths)
+	_world.battles.quests = quests
+	_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_inputs.assign(["ui_accept", "ui_accept"])
+	await _run(_battle(_world.make(&"flamon", [&"tackle"], 5)))
+	assert_array(quests.recorded).is_equal(["beat_pokemon flamon"])
+	assert_int(_world.pokedex.defeated(&"flamon")).is_equal(1)
 
 
 func test_the_music_an_event_chose_plays_instead() -> void:
@@ -170,11 +197,89 @@ func test_fight_s_moves_cancel_back_to_the_menu_and_a_move_without_pp_says_so() 
 	assert_array(_said).is_equal(["A wild Flamon appeared!", "Go! Plainmon!", "But there was no PP left for the move!", "Plainmon used Tackle!", "The wild Flamon fainted!"])
 
 
-func test_the_bag_buzzes_until_it_comes() -> void:
+## An item of the bag's `pocket`, usable in a battle, `count` of it.
+func _bag_item(id: StringName, kind: StringName, pocket: StringName, data := {}, count := 1) -> WgItem:
+	var item := WgItem.new()
+	item.id = id
+	item.kind = kind
+	item.name = String(id).capitalize()
+	item.pocket = pocket
+	item.battle_usable = true
+	item.data = data
+	_world.items.register(item)
+	_world.bag.add(id, count)
+	for species: WgSpecies in _world.species.all():
+		species.forms[0].catch_rate = 45
+	return item
+
+
+func test_a_ball_from_the_bag_catches_the_pokemon_its_entry_its_nickname_then_the_party() -> void:
+	_world.screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
 	_party([_world.make(&"plainmon", [&"tackle"], 100)])
-	_inputs.assign(["ui_right", "ui_accept", "ui_left", "ui_accept", "ui_accept"])
+	_bag_item(&"master_ball", &"ball", &"balls", {"always": true})
+	_world.bag.config().battle_pockets.assign(["balls"])
+	_nickname = "Sparky"
+	var quests := CatchTest.FakeQuests.new(_world.logger, _world.hooks, _world.paths)
+	_world.battles.quests = quests
+	# BAG, the ball; Yes to a nickname.
+	_inputs.assign(["ui_right", "ui_accept", "ui_accept"])
+	var foe := _world.make(&"flamon", [&"tackle"], 5)
+	assert_str(await _run(_battle(foe))).is_equal("caught")
+	# At level 100, no experience.
+	assert_array(_said.slice(2)).is_equal(["Gotcha! Flamon was caught!", "Flamon's data was added to the Pokédex."])
+	assert_array(_boxed).is_equal(["Give a nickname to the Flamon you caught?"])
+	assert_int(_entries).is_equal(1)
+	assert_object(_world.party.at(1)).is_same(foe)
+	assert_array([foe.nickname, foe.ball, _world.bag.count(&"master_ball")]).is_equal(["Sparky", &"master_ball", 0])
+	assert_bool(_world.pokedex.is_caught(&"flamon")).is_true()
+	assert_array(quests.recorded).is_equal(["catch_pokemon flamon", "beat_pokemon flamon"])
+	assert_int(_world.pokedex.defeated(&"flamon")).is_equal(0)
+	assert_array(_audio.played.slice(_audio.played.find("play confirm"))).is_equal(["play confirm", "play send_out", "play ball_open", "play ball_bounce", "play ball_bounce", "play ball_bounce",
+		"play ball_shake", "play ball_shake", "play ball_shake", "play ball_caught", "play caught", "play wild_victory", "restore"])
+	assert_array(_world.screens.stack()).is_empty()
+
+
+func test_a_full_party_sends_the_caught_one_to_a_box_no_nickname_no_entry_while_the_pokedex_is_closed() -> void:
+	_world.screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
+	_world.pokedex.config().condition = "has_dex"
+	for _index in 6:
+		_world.party.add(_world.make(&"plainmon", [&"tackle"], 100))
+	_bag_item(&"master_ball", &"ball", &"balls", {"always": true})
+	_world.bag.config().battle_pockets.assign(["balls"])
+	# BAG, the ball; Cancel answers No.
+	_inputs.assign(["ui_right", "ui_accept", "ui_accept", "ui_cancel"])
+	var foe := _world.make(&"flamon", [&"tackle"], 5)
+	assert_str(await _run(_battle(foe))).is_equal("caught")
+	assert_array(_said.slice(-1)).is_equal(["Flamon has been transferred to Box 1!"])
+	assert_int(_entries).is_equal(0)
+	assert_object(_world.boxes.at(0, 0)).is_same(foe)
+	assert_str(foe.nickname).is_equal("")
+	# Not shown, but caught.
+	assert_bool(_world.pokedex.is_caught(&"flamon")).is_true()
+
+
+func test_a_potion_from_the_bag_on_the_pokemon_the_party_screen_gives_then_the_foe_s_turn() -> void:
+	_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.party.at(0).hp -= 30
+	_bag_item(&"potion", &"heal", &"medicine", {"hp": 20}, 2)
+	_world.bag.config().battle_pockets.assign(["medicine"])
+	# BAG, the potion, the first Pokémon; then FIGHT, Tackle.
+	_inputs.assign(["ui_right", "ui_accept", "ui_accept", "ui_accept", "ui_left", "ui_accept", "ui_accept"])
+	var battle := _battle(_world.make(&"flamon", [&"tackle"], 5))
+	assert_str(await _run(battle)).is_equal("won")
+	assert_array(_said.slice(2, 5)).is_equal(["Red used Potion.", "Plainmon's HP was restored.", "The wild Flamon used Tackle!"])
+	assert_int(_world.bag.count(&"potion")).is_equal(1)
+
+
+func test_cancel_on_the_party_goes_back_to_the_bag_and_on_the_bag_to_the_menu() -> void:
+	_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.party.at(0).hp -= 30
+	_bag_item(&"potion", &"heal", &"medicine", {"hp": 20})
+	_world.bag.config().battle_pockets.assign(["medicine"])
+	_inputs.assign(["ui_right", "ui_accept", "ui_accept", "ui_cancel", "ui_cancel", "ui_left", "ui_accept", "ui_accept"])
 	await _run(_battle(_world.make(&"flamon", [&"tackle"], 5)))
-	assert_array(_audio.played).contains(["play buzzer"])
+	assert_array(_said).is_equal(["A wild Flamon appeared!", "Go! Plainmon!", "Plainmon used Tackle!", "The wild Flamon fainted!"])
+	assert_int(_world.bag.count(&"potion")).is_equal(1)
 
 
 func test_lost_its_words_then_the_party_healed_where_it_stands() -> void:

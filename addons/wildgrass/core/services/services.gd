@@ -206,6 +206,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	battles.pokedex = pokedex
 	battles.events = events
 	battles.encounters = encounters
+	battles.quests = quests
 	encounters.start = battles.start_wild
 	events.encounters = encounters
 	encounters.items = items

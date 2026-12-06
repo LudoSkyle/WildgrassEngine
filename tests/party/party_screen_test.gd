@@ -492,6 +492,44 @@ func test_the_battle_mode_sends_one_refusing_an_egg_one_fainted_and_the_one_out(
 	assert_int(chosen[0]).is_equal(3)
 
 
+func test_the_battle_item_mode_notes_who_can_take_it_says_a_refusal_and_asks_the_move() -> void:
+	_party([[&"pichu", {"moves": [&"tackle", &"cut"]}], [&"eevee"]])
+	var tackle := WgMoveSlot.new()
+	tackle.move = &"tackle"
+	tackle.pp = 30
+	tackle.max_pp = 30
+	var cut := WgMoveSlot.new()
+	cut.move = &"cut"
+	cut.pp = 4
+	cut.max_pp = 30
+	var refusal := func(index: int) -> String: return "It won't have any effect." if index == 1 else ""
+	var moves := func(_index: int) -> Array[WgMoveSlot]: return [tackle, cut] as Array[WgMoveSlot]
+	var screen: WgPartyScreen = _world.screens.open(&"party", {"mode": &"battle_item", "item": &"potion", "refusal": refusal, "battle_moves": moves, "asks_move": true})
+	assert_str(_prompt(screen)).is_equal("Use on which Pokémon?")
+	assert_array([_note(screen, 0), _note(screen, 1)]).is_equal(["ABLE!", "UNABLE!"])
+	_press("ui_right")
+	_press("ui_accept")
+	await _settle()
+	_write()
+	assert_str(_box_text()).is_equal("It won't have any effect.")
+	_press("ui_accept")
+	await _settle()
+	assert_bool(screen.is_closed()).is_false()
+	_press("ui_left")
+	_press("ui_accept")
+	await _settle()
+	_write()
+	# Only the move it can help, and Cancel.
+	assert_array(_choices()).is_equal(["Cut  4/30", "Cancel"])
+	var chosen := []
+	screen.closed.connect(func() -> void: chosen.assign([screen.chosen, screen.chosen_move]))
+	_press("ui_accept")
+	await _settle()
+	assert_array(chosen).is_equal([0, 1])
+	# Nothing used here: the battle uses it.
+	assert_int(_world.party.at(0).moves[1].pp).is_equal(_world.party.at(0).moves[1].max_pp)
+
+
 func test_a_team_is_entered_in_order_withdrawn_banned_and_validated_at_its_count() -> void:
 	_party([[&"pichu"], [&"eevee"], [&"ralts"]])
 	var answer := []

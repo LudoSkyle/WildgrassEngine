@@ -30,8 +30,8 @@ var log: _Log
 ## music, the screens, the Pokémon maker (`Wildgrass.pokemon`), the player
 ## (`Wildgrass.trainer`), the maps (their battle background, the return
 ## point), the story (its flags and values), the bag (the Exp. Share, the
-## money), the Pokédex, the events (the defeat's common event) and the
-## encounters.
+## money), the Pokédex, the events (the defeat's common event), the
+## encounters and the quests (a Pokémon caught or beaten).
 var party: WgPartyService
 var audio: WgAudioService
 var screens: WgScreensService
@@ -43,6 +43,7 @@ var bag: WgBagService
 var pokedex: WgPokedexService
 var events: WgEventsService
 var encounters: WgEncountersService
+var quests: WgQuestsService
 
 var _config: _ConfigRegistry
 var _types: _Types
@@ -79,8 +80,9 @@ func create(setup: WgBattleSetup) -> WgBattle:
 ## Makes `use` the battle use of the items of `kind` (step 4): `refusal`,
 ## `func(battle, battler, item) -> String`, a key or "" if it can be used on
 ## that battler; `use`, `func(battle, battler, item, move: int) -> bool`,
-## true if it did something; `move` true if it asks a move first (PP). A
-## game's wins over the engine's.
+## true if it did something; `move` true if it asks a move first (PP);
+## `active` true if it works on the Pokémon on the field, none asked (an X
+## item). A game's wins over the engine's.
 func add_item_use(kind: StringName, use: Dictionary) -> void:
 	_item_uses[kind] = use
 
@@ -239,6 +241,8 @@ func play(battle: WgBattle) -> StringName:
 		transition = screens.open(&"battle_transition") as WgBattleTransition
 	if transition != null and not transition.is_closed():
 		await transition.run()
+	if battle.setup.player.is_empty() and trainer != null:
+		battle.setup.player = str(trainer.name)
 	var current: Variant = maps.current if maps != null else null
 	var background: Texture2D = current.battle_background if current is WgMap else null
 	var point := return_point()
@@ -264,13 +268,52 @@ func play(battle: WgBattle) -> StringName:
 	return battle.result
 
 
-## Each foe knocked out counts as defeated in the Pokédex.
+## Each foe knocked out counts as defeated in the Pokédex and beaten for
+## the quests; a foe caught, as beaten (step 4).
 func _count_defeated(battle: WgBattle) -> void:
-	if pokedex == null:
-		return
 	for foe: WgBattler in battle.sides[1]:
-		if not foe.is_alive() and foe.last_battle_turn >= 0:
-			pokedex.defeat(foe.pokemon.species)
+		if foe == battle.caught:
+			_record(&"beat_pokemon", foe.pokemon.species)
+		elif not foe.is_alive() and foe.last_battle_turn >= 0:
+			if pokedex != null:
+				pokedex.defeat(foe.pokemon.species)
+			_record(&"beat_pokemon", foe.pokemon.species)
+
+
+func _record(kind: StringName, species: StringName) -> void:
+	if quests != null:
+		quests.record(kind, species)
+
+
+## The Pokédex is open: its config's `condition` holds (feature 13). A
+## caught Pokémon's entry shows then.
+func dex_shows() -> bool:
+	if pokedex == null:
+		return false
+	var condition := pokedex.config().condition
+	return condition.is_empty() or story != null and story.check(condition)
+
+
+## Keeps the Pokémon `battle` caught (step 4), its battle written back: what
+## its ball does (its data's `caught_friendship`, `caught_heal`), its ball,
+## when and at what level it was caught; then the party receives it, else a
+## box (`Wildgrass.party.receive`: `{where, box}`). Counted for the quests.
+func keep_caught(battle: WgBattle) -> Dictionary:
+	if battle.caught == null or party == null:
+		return {"where": &"none", "box": -1}
+	var pokemon := battle.caught.pokemon
+	var ball := battle.caught_ball
+	if ball != null:
+		pokemon.ball = ball.id
+		if ball.data.has("caught_friendship"):
+			pokemon.friendship = clampi(int(ball.data["caught_friendship"]), 0, 255)
+		if bool(ball.data.get("caught_heal", false)):
+			pokemon.heal()
+	pokemon.caught_at = int(maker.now.call()) if maker != null else int(Time.get_unix_time_from_system())
+	pokemon.caught_level = pokemon.level
+	var kept := party.receive(pokemon)
+	_record(&"catch_pokemon", pokemon.species)
+	return kept
 
 
 ## A defeat sends the player to `point`, facing up, under the battle

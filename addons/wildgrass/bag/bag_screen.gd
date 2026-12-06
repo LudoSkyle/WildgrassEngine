@@ -13,8 +13,12 @@
 ## `WgBagConfig.remember_place`); `mode`: `menu` (the default), `hold`, to
 ## choose an item a Pokémon can hold (feature 25), or `plant`, a berry to
 ## plant (feature 28): confirm on one closes with its id as `result`,
-## another is refused with the `buzzer` sound, cancel closes with none; `pockets`, the ids of the pockets shown, in order (all
-## of them); `bag`, `dialogue`, `texts`, `audio`, `party`, `screens`,
+## another is refused with the `buzzer` sound, cancel closes with none; or
+## `battle` (feature 33): the bag config's `battle_pockets`, only the items
+## `battle_usable`; confirm closes with the item's id as `result` unless
+## `refusal` (`func(id) -> String`, the battle's) gives a key, said in the
+## message box, the bag left open; `pockets`, the ids of the pockets shown,
+## in order (all of them); `bag`, `dialogue`, `texts`, `audio`, `party`, `screens`,
 ## `events`, the services (the engine's), and what the party screen is given
 ## for Give. An item used that starts a common event (feature 32) closes it.
 class_name WgBagScreen
@@ -97,7 +101,10 @@ var mode: StringName = &"menu"
 ## True once closed after a use that starts a common event: back to the
 ## map (feature 32).
 var left_for_map := false
-## In the `hold` and `plant` modes, the item chosen; empty if none.
+## In the `battle` mode, why an item cannot be used now: `func(id:
+## StringName) -> String`, a key or "" (the battle's `item_refusal`).
+var refusal := Callable()
+## In the `hold`, `plant` and `battle` modes, the item chosen; empty if none.
 var result: StringName = &""
 ## The ids of the pockets, in order.
 var pockets: Array[StringName] = []
@@ -136,11 +143,14 @@ func _on_open(args: Dictionary) -> void:
 	screens = services.screens
 	events = services.events
 	mode = StringName(args.get("mode", &"menu"))
+	refusal = args.get("refusal", Callable())
 	var registering := bag.config().register and mode == &"menu"
 	for entry: Dictionary in bag.config().pockets:
 		if registering or not entry.get("registered", false):
 			pockets.append(StringName(str(entry["id"])))
 	var wanted: Array = args.get("pockets", [])
+	if wanted.is_empty() and mode == &"battle":
+		wanted = bag.config().battle_pockets
 	if not wanted.is_empty():
 		var kept: Array[StringName] = []
 		for id: Variant in wanted:
@@ -250,12 +260,19 @@ func refresh() -> void:
 	if _searching:
 		# A letter typed found already: not found again.
 		if not _found_ready:
-			_shown = bag.find(_letters, pockets) if not _letters.is_empty() else ([] as Array[StringName])
+			_shown = _kept(bag.find(_letters, pockets)) if not _letters.is_empty() else ([] as Array[StringName])
 		_found_ready = false
 		_draw_list()
 		return
-	_shown = bag.items(pocket)
+	_shown = _kept(bag.items(pocket))
 	_draw_list()
+
+
+## In the `battle` mode, only the items usable in a battle.
+func _kept(ids: Array[StringName]) -> Array[StringName]:
+	if mode != &"battle":
+		return ids
+	return ids.filter(func(id: StringName) -> bool: return bag.item(id) != null and bag.item(id).battle_usable)
 
 
 ## The items in the list's rows, the first row's first; the Cancel line
@@ -402,6 +419,16 @@ func _act() -> void:
 		close()
 		return
 	var item := bag.item(id)
+	if mode == &"battle":
+		var refused := str(refusal.call(id)) if refusal.is_valid() else ""
+		if refused.is_empty():
+			result = id
+			close()
+			return
+		_busy = true
+		await dialogue.say(refused, {"values": {"player": _player_name(), "item": item.name}})
+		_busy = false
+		return
 	if mode == &"hold" or mode == &"plant":
 		if item.holdable if mode == &"hold" else item.data.has("berry"):
 			result = id
@@ -448,6 +475,12 @@ func _act() -> void:
 			await _toss(id, item)
 	_show_details(true)
 	_busy = false
+
+
+## The player's name, for a refusal's words.
+func _player_name() -> String:
+	var player: WgTrainerService = services.trainer if services != null else null
+	return str(player.name) if player != null else ""
 
 
 ## True if a Pokémon of the party, not an egg, could hold an item, and the
@@ -566,10 +599,10 @@ func _type(letter: String) -> void:
 		return
 	var letters := _letters.duplicate()
 	letters.append(letter)
-	var found := bag.find(letters, pockets)
+	var found := _kept(bag.find(letters, pockets))
 	if found.is_empty():
 		letters[letters.size() - 1] = ""
-		found = bag.find(letters, pockets)
+		found = _kept(bag.find(letters, pockets))
 	_typed.append(letter)
 	_letters = letters
 	_found_line = 0

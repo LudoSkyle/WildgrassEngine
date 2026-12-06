@@ -51,6 +51,17 @@ func test_it_starts_with_the_name_given_its_phrase_hint_and_character() -> void:
 	assert_array([cell.atlas, cell.region]).is_equal([_sheet, Rect2(0, 0, 16, 16)])
 
 
+func test_a_pokemon_s_icon_shows_whole_in_the_character_s_place() -> void:
+	var icon := ImageTexture.create_from_image(Image.create(32, 32, false, Image.FORMAT_RGBA8))
+	var plain := _open()
+	var foot := (plain.get_node("Window/Character") as TextureRect).position
+	plain.close()
+	var screen := _open({"name": "Flamon", "icon": icon, "phrase": "What is Flamon's nickname?"})
+	var shown := screen.get_node("Window/Character") as TextureRect
+	assert_array([shown.visible, shown.texture, shown.size, shown.position]).is_equal([true, icon, Vector2(32, 32), foot - Vector2(16, 32)])
+	assert_str((screen.get_node("Window/Phrase") as Label).text).is_equal("What is Flamon's nickname?")
+
+
 func test_letters_are_added_up_to_its_most_erased_then_confirmed() -> void:
 	var screen := _open({"name": "Ethan", "max": 7})
 	_type("Max")

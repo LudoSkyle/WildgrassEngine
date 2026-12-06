@@ -13,6 +13,8 @@ const ROLES: Dictionary[String, String] = {
 	"recall": "effect", "faint": "effect", "stat_rise": "effect", "stat_fall": "effect",
 	"move_effective": "effect", "move_very_effective": "effect", "move_not_very_effective": "effect",
 	"escape": "effect", "experience_gain": "effect",
+	"caught": "jingle", "ball_bounce": "effect", "ball_shake": "effect", "ball_caught": "effect", "ball_break": "effect",
+	"ball_deflect": "effect",
 }
 
 ## A crossfade, in seconds.

@@ -18,9 +18,9 @@ static func register(battles: WgBattlesService) -> void:
 	battles.add_item_use(&"heal", {"refusal": _heal_refusal, "use": _heal})
 	battles.add_item_use(&"pp", {"refusal": _pp_refusal, "use": _pp, "move": true})
 	battles.add_item_use(&"all_pp", {"refusal": _pp_refusal, "use": _all_pp})
-	battles.add_item_use(&"stat_boost", {"refusal": _boost_refusal, "use": _boost})
-	battles.add_item_use(&"focus", {"refusal": _focus_refusal, "use": _focus})
-	battles.add_item_use(&"mist", {"refusal": _mist_refusal, "use": _mist})
+	battles.add_item_use(&"stat_boost", {"refusal": _boost_refusal, "use": _boost, "active": true})
+	battles.add_item_use(&"focus", {"refusal": _focus_refusal, "use": _focus, "active": true})
+	battles.add_item_use(&"mist", {"refusal": _mist_refusal, "use": _mist, "active": true})
 
 
 static func _statuses(item: WgItem) -> Array[StringName]:

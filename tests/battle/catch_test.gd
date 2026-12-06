@@ -196,7 +196,7 @@ func test_caught_gotcha_the_experience_the_battle_over() -> void:
 	var battle := _battle()
 	_ball(&"master_ball", {"catch_rate": 255.0, "always": true})
 	var events := battle.choose(WgBattleChoice.use_item(&"master_ball"))
-	assert_array(World.said(events).slice(0, 3)).is_equal(["throw flamon", "wg.battle.caught", "caught flamon"])
+	assert_array(World.said(events).slice(0, 3)).is_equal(["throw flamon", "caught flamon", "wg.battle.caught"])
 	assert_array(World.keys(events)).contains(["wg.battle.gained"])
 	assert_str(events[0].what).is_equal("master_ball")
 	assert_object(battle.caught).is_same(battle.active(1))
@@ -247,3 +247,48 @@ func test_a_ball_refused_with_no_room_anywhere() -> void:
 	assert_str(battle.item_refusal(&"poke_ball")).is_equal("")
 	_world.boxes.store(_world.make(&"plainmon"))
 	assert_str(battle.item_refusal(&"poke_ball")).is_equal("wg.bag.no_room")
+
+
+func test_the_one_caught_kept_with_its_ball_its_level_what_its_ball_does_then_received() -> void:
+	var quests := FakeQuests.new(_world.logger, _world.hooks, _world.paths)
+	_world.battles.quests = quests
+	_world.battles.maker.now = func() -> int: return 1234
+	var battle := _battle(&"flamon", 7)
+	var friend := _ball(&"friend_ball", {"always": true, "caught_friendship": 200, "caught_heal": true})
+	var foe := battle.active(1)
+	foe.hp = 1
+	battle.give_status(foe, &"sleep")
+	battle.choose(WgBattleChoice.use_item(&"friend_ball"))
+	assert_object(battle.caught_ball).is_same(friend)
+	# The battle written back on it.
+	assert_array([foe.pokemon.hp, foe.pokemon.status]).is_equal([1, &"sleep"])
+	assert_dict(_world.battles.keep_caught(battle)).is_equal({"where": &"party", "box": -1})
+	var kept := foe.pokemon
+	assert_array([kept.ball, kept.friendship, kept.hp, kept.status, kept.caught_at, kept.caught_level]).is_equal([&"friend_ball", 200, kept.max_hp(), &"", 1234, 7])
+	assert_bool(_world.party.all().has(kept)).is_true()
+	assert_array(quests.recorded).is_equal(["catch_pokemon flamon"])
+
+
+func test_a_ball_without_effects_keeps_its_hp_and_friendship() -> void:
+	var battle := _battle(&"flamon", 7)
+	_ball(&"master_ball", {"always": true})
+	var foe := battle.active(1)
+	foe.hp = 1
+	var friendship := foe.pokemon.friendship
+	battle.choose(WgBattleChoice.use_item(&"master_ball"))
+	_world.battles.keep_caught(battle)
+	assert_array([foe.pokemon.hp, foe.pokemon.friendship]).is_equal([1, friendship])
+
+
+func test_nothing_kept_without_a_pokemon_caught() -> void:
+	var battle := _battle()
+	assert_dict(_world.battles.keep_caught(battle)).is_equal({"where": &"none", "box": -1})
+	assert_bool(_world.party.all().has(battle.active(1).pokemon)).is_false()
+
+
+## The quests, what is recorded kept instead of counted.
+class FakeQuests extends WgQuestsService:
+	var recorded: Array[String] = []
+
+	func record(kind: StringName, target: Variant, _amount := 1) -> void:
+		recorded.append("%s %s" % [kind, target])

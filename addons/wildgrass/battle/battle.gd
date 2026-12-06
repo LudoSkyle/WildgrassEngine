@@ -68,8 +68,9 @@ var sides: Array[Array] = [[], []]
 var leveled: Array[WgPokemon] = []
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
-## The foe caught (step 4); null if none.
+## The foe caught (step 4), and the ball that caught it; null if none.
 var caught: WgBattler
+var caught_ball: WgItem
 ## Each side's effects (Mist…), the player's then the foe's.
 var side_effects: Array[Array] = [[], []]
 
@@ -284,6 +285,22 @@ func item_refusal(id: StringName, party_index := -1) -> String:
 	return str(refusal.call(self, battler, item))
 
 
+## What the item `id` is used on: `none` (a ball, a fleeing item: at once),
+## `active` (the player's Pokémon on the field, an X item) or `party` (the
+## Pokémon the party screen gives).
+func item_target(id: StringName) -> StringName:
+	var item := item_of(id)
+	if item == null or item.kind in [&"ball", &"fleeing"]:
+		return &"none"
+	return &"active" if bool(_procedures.item_use_of(item.kind).get("active", false)) else &"party"
+
+
+## The item `id` asks a move of the Pokémon chosen first (an Ether).
+func item_asks_move(id: StringName) -> bool:
+	var item := item_of(id)
+	return item != null and bool(_procedures.item_use_of(item.kind).get("move", false))
+
+
 ## The item `id`, or null if the game has none.
 func item_of(id: StringName) -> WgItem:
 	var bag := _procedures.bag
@@ -393,8 +410,11 @@ func _throw(ball: WgItem) -> void:
 		_turn_lost = true
 		return
 	caught = target
-	say("wg.battle.caught", {"pokemon": target.name()})
+	caught_ball = ball
+	# What the battle did to it stays: its HP, its status, its PP.
+	target.write_back()
 	_events.append(WgBattleEvent.of(&"caught", target))
+	say("wg.battle.caught", {"pokemon": target.name()})
 	_give_experience()
 	_finish(&"caught")
 

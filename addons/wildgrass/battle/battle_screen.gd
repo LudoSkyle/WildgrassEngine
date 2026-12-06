@@ -47,6 +47,23 @@ const EPSILON := 0.0001
 const EXPERIENCE_FILL := 2.0
 ## Where each side's Pokémon stands: the middle of its picture's bottom.
 const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
+## A ball thrown at the foe (step 4), the reference's timings: its flight
+## and arc, the foe going into it, its fall and bounces, then each shake and
+## the still time after it.
+const CATCH_THROW := 0.4
+const CATCH_ARC := 64.0
+const CATCH_SHRINK := 0.2
+const CATCH_DROP := 48.0
+const CATCH_BOUNCES: Array[float] = [0.2, 0.6, 1.0]
+const CATCH_BOUNCE_HEIGHTS: Array[float] = [24.0, 8.0]
+const CATCH_PAUSE := 0.5
+const CATCH_SHAKE := 0.5
+const CATCH_STILL := 0.5
+const CATCH_TILT := 0.35
+const CATCH_SPARKLE := 0.5
+const DEFLECT := 0.3
+const DEFLECT_ARC := 48.0
+const SPARKLE_DOTS := 6
 
 @export_group("Nodes")
 ## A `TextureRect` showing the background given; hidden when none.
@@ -83,6 +100,14 @@ const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
 @export var lost_texts: Array[String] = ["wg.battle.lost.no_more", "wg.battle.lost.dropped", "wg.battle.lost.blacked_out"]
 ## A level gained (feature 29's words): `{pokemon}`, `{level}`.
 @export var grew_text := "wg.party.grew"
+## The welcome of a caught Pokémon (step 4): `{pokemon}`; the box,
+## `{box}`.
+@export var dex_added_text := "wg.battle.dex_added"
+@export var nickname_text := "wg.battle.nickname"
+@export var naming_text := "wg.naming.nickname"
+@export var box_sent_text := "wg.box.sent"
+## The most letters of a nickname.
+@export var nickname_letters := 12
 
 @export_group("Look")
 ## The sky and the ground drawn when no background is given, and the
@@ -130,6 +155,8 @@ var _menu_at := 0
 var _move_at := 0
 var _confirmed := false
 var _ran := false
+## The sparkle of a ball that caught, 0 to 1; 0: none.
+var _sparkle := 0.0
 ## Stands for a node the scene does not have.
 var _spare: Control
 
@@ -173,7 +200,8 @@ func _on_open(args: Dictionary) -> void:
 	queue_redraw()
 
 
-## Plays the battle to its end; its result (`won`, `lost`, `fled`). Once.
+## Plays the battle to its end; its result (`won`, `lost`, `fled`,
+## `caught`). Once.
 func run() -> StringName:
 	if _ran or is_closed() or battle == null:
 		return &""
@@ -259,6 +287,11 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				await _level(event)
 			&"learn":
 				await _learn(event)
+			&"throw":
+				await _throw(event)
+			&"caught":
+				_sound(&"caught")
+				_victory_music()
 
 
 ## Writes `text` in the box at the player's message speed; it goes on at
@@ -327,6 +360,76 @@ func _send_out(battler: WgBattler) -> void:
 	_cry(battler)
 	_bar(side).show_battler(battler)
 	_bar(side).visible = true
+
+
+## A ball thrown at the foe (step 4), as the reference: from the left in an
+## arc; blocked, knocked away; else the foe goes into it, it falls and
+## bounces, shakes, then holds it (a sparkle) or breaks, the foe back.
+func _throw(event: WgBattleEvent) -> void:
+	var thrown := _node(ball) as Control
+	var sprite := _picture(1)
+	var anchor := ANCHORS[1]
+	var ground := anchor - Vector2(thrown.size.x / 2.0, thrown.size.y)
+	var hit := ground - Vector2(0.0, CATCH_DROP)
+	var start := Vector2(-thrown.size.x, ANCHORS[0].y - 80.0)
+	thrown.pivot_offset = thrown.size / 2.0
+	thrown.rotation = 0.0
+	thrown.modulate = Color.WHITE
+	thrown.visible = true
+	_sound(&"send_out")
+	await _animate(CATCH_THROW, func(t: float) -> void:
+		thrown.position = start.lerp(hit, t) + Vector2(0.0, -CATCH_ARC * sin(PI * t)))
+	if bool(event.values.get("blocked", false)):
+		_sound(&"ball_deflect")
+		var away := hit + Vector2(-DEFLECT_ARC * 2.0, DEFLECT_ARC)
+		await _animate(DEFLECT, func(t: float) -> void:
+			thrown.position = hit.lerp(away, t) + Vector2(0.0, -DEFLECT_ARC * sin(PI * t)))
+		thrown.visible = false
+		return
+	_sound(&"ball_open")
+	await _animate(CATCH_SHRINK, func(t: float) -> void: sprite.scale = Vector2(1.0 - t, 1.0 - t))
+	sprite.visible = false
+	var bounced := [0]
+	await _animate(CATCH_BOUNCES[-1], func(t: float) -> void:
+		var seconds := t * CATCH_BOUNCES[-1]
+		while bounced[0] < CATCH_BOUNCES.size() and seconds >= CATCH_BOUNCES[bounced[0]] - EPSILON:
+			_sound(&"ball_bounce")
+			bounced[0] += 1
+		thrown.position = ground - Vector2(0.0, _bounce_height(seconds)))
+	await _wait(CATCH_PAUSE)
+	for _shake in int(event.to):
+		_sound(&"ball_shake")
+		await _animate(CATCH_SHAKE, func(t: float) -> void: thrown.rotation = CATCH_TILT * sin(TAU * t))
+		thrown.rotation = 0.0
+		await _wait(CATCH_STILL)
+	if bool(event.values.get("caught", false)):
+		_sound(&"ball_caught")
+		await _animate(CATCH_SPARKLE, func(t: float) -> void:
+			_sparkle = t if t < 1.0 else 0.0
+			queue_redraw())
+		_sparkle = 0.0
+		queue_redraw()
+		# Its bar goes; the ball stays, dimmed, until the battle ends.
+		_bar(1).visible = false
+		thrown.modulate = Color(0.7, 0.7, 0.7)
+		return
+	_sound(&"ball_break")
+	thrown.visible = false
+	sprite.visible = true
+	await _animate(CATCH_SHRINK, func(t: float) -> void: sprite.scale = Vector2(t, t))
+
+
+## The ball's height above the ground `seconds` into its fall: down from
+## where it opened, then each bounce lower.
+func _bounce_height(seconds: float) -> float:
+	if seconds <= CATCH_BOUNCES[0]:
+		var fall := seconds / CATCH_BOUNCES[0]
+		return CATCH_DROP * (1.0 - fall * fall)
+	for at in range(1, CATCH_BOUNCES.size()):
+		if seconds <= CATCH_BOUNCES[at]:
+			var part := (seconds - CATCH_BOUNCES[at - 1]) / (CATCH_BOUNCES[at] - CATCH_BOUNCES[at - 1])
+			return CATCH_BOUNCE_HEIGHTS[mini(at - 1, CATCH_BOUNCE_HEIGHTS.size() - 1)] * sin(PI * part)
+	return 0.0
 
 
 ## A move's hit sounds by its effectiveness; its target blinks; the gauge
@@ -455,8 +558,7 @@ func _choose() -> void:
 						break
 					await _play(battle.choose(WgBattleChoice.use(move)))
 			1:
-				# The bag comes at step 4.
-				_sound(&"buzzer")
+				await _bag()
 			2:
 				var index := await _party(false)
 				if index >= 0:
@@ -512,6 +614,56 @@ func _show_move(own: WgBattler) -> void:
 	_set_text(move_info, "%s\n%s" % [_label(pp_text, {"pp": slot.pp, "max": slot.max_pp}), type] if slot != null else "")
 
 
+## The bag in its battle mode (step 4), then for an item used on a Pokémon
+## the party screen in its `battle_item` mode; the logic gets the choice.
+## Cancel on the party goes back to the bag, on the bag to the menu.
+func _bag() -> void:
+	if screens == null or str(screens.scene_path(&"bag")).is_empty():
+		_sound(&"buzzer")
+		return
+	while not battle.is_over() and not battle.has_chosen():
+		var bag_screen := screens.open(&"bag", {"mode": &"battle", "refusal": battle.item_refusal}) as WgBagScreen
+		if bag_screen == null:
+			return
+		if not bag_screen.is_closed():
+			await bag_screen.closed
+		var id := bag_screen.result
+		if id.is_empty():
+			return
+		var choice: WgBattleChoice = null
+		match battle.item_target(id):
+			&"none":
+				choice = WgBattleChoice.use_item(id)
+			&"active":
+				var own := battle.active(0)
+				choice = WgBattleChoice.use_item(id, own.party_index if own != null else 0)
+			_:
+				choice = await _item_on_party(id)
+		if choice != null:
+			await _play(battle.choose(choice))
+
+
+## The party screen choosing the Pokémon the item `id` is used on, and its
+## move if it asks one; null if cancelled.
+func _item_on_party(id: StringName) -> WgBattleChoice:
+	if str(screens.scene_path(&"party")).is_empty():
+		var own := battle.active(0)
+		return WgBattleChoice.use_item(id, own.party_index if own != null else 0, 0)
+	battle.write_back_party()
+	var opened := screens.open(&"party", {
+		"mode": &"battle_item", "item": id, "asks_move": battle.item_asks_move(id),
+		"refusal": func(index: int) -> String: return battle.item_refusal(id, index),
+		"battle_moves": func(index: int) -> Array[WgMoveSlot]: return (battle.sides[0][index] as WgBattler).moves if index < battle.sides[0].size() else ([] as Array[WgMoveSlot]),
+	}) as WgPartyScreen
+	if opened == null:
+		return null
+	if not opened.is_closed():
+		await opened.closed
+	if opened.chosen < 0:
+		return null
+	return WgBattleChoice.use_item(id, opened.chosen, opened.chosen_move)
+
+
 ## The party screen in its `battle` mode: the index of the Pokémon chosen,
 ## -1 if none. `forced`: its Pokémon fainted, Cancel is refused.
 func _party(forced: bool) -> int:
@@ -558,7 +710,47 @@ func _end() -> void:
 			return
 	if battle.result == &"fled":
 		return
+	if battle.result == &"caught":
+		await _welcome()
 	await _animate(END_FADE, func(t: float) -> void: modulate.a = 1.0 - t)
+
+
+## A caught Pokémon welcomed (step 4): a species new to the Pokédex shows
+## its entry if the Pokédex is open; its nickname asked; then the party,
+## else a box, receives it (`Wildgrass.battles.keep_caught`).
+func _welcome() -> void:
+	var caught := battle.caught
+	var battles: WgBattlesService = services.battles if services != null else null
+	if caught == null or battles == null:
+		return
+	var pokemon := caught.pokemon
+	var pokedex: WgPokedexService = services.pokedex
+	var called := _label(caught.name())
+	if pokedex != null and not pokedex.is_caught(pokemon.species):
+		pokedex.catch(pokemon.species, pokemon.form)
+		if battles.dex_shows():
+			await say(_label(dex_added_text, {"pokemon": called}))
+			var row := {"species": pokemon.species, "form": pokemon.form, "number": pokedex.number_of(pokemon.species), "seen": true, "caught": true}
+			await _open(&"pokedex_entry", {"rows": [row], "index": 0})
+	if battle.config.nickname_question and dialogue != null and await dialogue.confirm(nickname_text, {"values": {"pokemon": called}}):
+		var naming := await _open(&"naming", {"max": nickname_letters, "name": called, "phrase": _label(naming_text, {"pokemon": called}), "icon": pokemon.picture(&"icon")}) as WgNamingScreen
+		if naming != null and not naming.result.is_empty() and naming.result != called:
+			pokemon.nickname = naming.result
+	var kept := battles.keep_caught(battle)
+	if kept["where"] == &"box":
+		var boxes: WgBoxesService = services.boxes
+		await say(_label(box_sent_text, {"pokemon": _label(pokemon.display_name()), "box": boxes.name(int(kept["box"])) if boxes != null else ""}))
+
+
+## Opens the screen `screen_name` over the battle with `args` and waits for
+## it to close; null if the game has none.
+func _open(screen_name: StringName, args: Dictionary) -> WgScreen:
+	if screens == null or str(screens.scene_path(screen_name)).is_empty():
+		return null
+	var opened := screens.open(screen_name, args)
+	if opened != null and not opened.is_closed():
+		await opened.closed
+	return opened
 
 
 func _victory_music() -> void:
@@ -623,13 +815,19 @@ func _moved(event: InputEvent, count: int, in_menu: bool) -> bool:
 ## is given.
 func _draw() -> void:
 	var shown := get_node_or_null(background) as TextureRect
-	if shown != null and shown.visible:
-		return
-	draw_rect(Rect2(0, 0, 320, 120), sky)
-	draw_rect(Rect2(0, 120, 320, 120), ground)
-	for side in 2:
-		var anchor := ANCHORS[side]
-		_draw_ellipse(anchor + Vector2(0, -6), Vector2(64, 14))
+	if shown == null or not shown.visible:
+		draw_rect(Rect2(0, 0, 320, 120), sky)
+		draw_rect(Rect2(0, 120, 320, 120), ground)
+		for side in 2:
+			var anchor := ANCHORS[side]
+			_draw_ellipse(anchor + Vector2(0, -6), Vector2(64, 14))
+	if _sparkle > 0.0:
+		# A ball that caught: a few dots going out from it.
+		var thrown := _node(ball) as Control
+		var centre := thrown.position + thrown.size / 2.0
+		for dot in SPARKLE_DOTS:
+			var direction := Vector2.UP.rotated(TAU * dot / SPARKLE_DOTS)
+			draw_circle(centre + direction * (8.0 + 16.0 * _sparkle), 1.5, Color(1.0, 1.0, 0.8, 1.0 - _sparkle))
 
 
 func _draw_ellipse(centre: Vector2, radius: Vector2) -> void:

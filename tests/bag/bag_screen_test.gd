@@ -370,6 +370,48 @@ func test_the_hold_mode_cancelled_closes_with_no_item() -> void:
 	assert_str(screen.result).is_empty()
 
 
+func test_the_battle_mode_shows_its_pockets_the_items_for_battles_and_says_a_refusal() -> void:
+	_world.bag.config().battle_pockets.assign(["berries", "medicine"])
+	(_world.items.item(&"potion") as WgItem).battle_usable = true
+	(_world.items.item(&"antidote") as WgItem).battle_usable = true
+	_world.bag.add(&"potion")
+	_world.bag.add(&"antidote")
+	_world.trainer.name = "Red"
+	var asked: Array[StringName] = []
+	var refusal := func(id: StringName) -> String:
+		asked.append(id)
+		return "{player} can't use {item} now." if id == &"potion" else ""
+	var screen := _open_in(&"battle", {"refusal": refusal})
+	assert_array(screen.pockets).is_equal([&"berries", &"medicine"])
+	assert_str(_pocket_name(screen)).is_equal("Berries")
+	_press("ui_right")
+	_press("ui_accept")
+	_write()
+	assert_str(_box_text()).is_equal("Red can't use Potion now.")
+	_press("ui_accept")
+	await get_tree().process_frame
+	assert_bool(screen.is_closed()).is_false()
+	_press("ui_down")
+	_press("ui_accept")
+	assert_bool(screen.is_closed()).is_true()
+	assert_array(asked).is_equal([&"potion", &"antidote"])
+	assert_str(screen.result).is_equal("antidote")
+	assert_int(_world.bag.count(&"antidote")).is_equal(1)
+
+
+func test_the_battle_mode_leaves_out_the_items_not_for_battles_even_found() -> void:
+	(_world.items.item(&"antidote") as WgItem).battle_usable = true
+	_world.bag.add(&"potion")
+	_world.bag.add(&"antidote")
+	var screen := _open_in(&"battle")
+	assert_array(screen.pockets).is_equal([&"medicine", &"key_items", &"berries"])
+	assert_array(screen.shown()).is_equal([&"antidote"])
+	# Searched: "o" finds the antidote only.
+	screen._start_search()
+	_type("o")
+	assert_array(_names(screen)).is_equal(["Antidote"])
+
+
 func _open_in(mode: StringName, more := {}) -> WgBagScreen:
 	var args := {"mode": mode}
 	args.merge(more)
