@@ -6,4 +6,4 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	return running.take_answer(choice)
+	return running.flow.take_answer(choice)

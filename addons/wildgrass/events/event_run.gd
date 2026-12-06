@@ -6,6 +6,7 @@ extends RefCounted
 const _Story := preload("res://addons/wildgrass/story/story.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _Run := preload("res://addons/wildgrass/events/event_run.gd")
+const _Flow := preload("res://addons/wildgrass/events/event_flow.gd")
 
 ## Commands run in one frame at most before the run gives the frame back:
 ## a loop that never waits cannot hold the game.
@@ -29,6 +30,8 @@ var said_after: Array[Array] = []
 ## The list of a common event it called, running first.
 var child: _Run
 var depth := 0
+## Where the list goes next: its blocks, loops, labels and calls.
+var flow: _Flow
 
 ## The services commands use. The events service, held weakly: it holds
 ## its runs.
@@ -39,8 +42,6 @@ var story: _Story
 var log: _Log
 
 var _running := false
-## The answer of the last choice at each indent.
-var _answers: Dictionary[int, int] = {}
 ## Numbers each wait for a message: one cut short never ends a later one.
 var _wait_number := 0
 ## The map shown when it started: on another map, it forgets its event.
@@ -48,8 +49,6 @@ var _started_on: WgMap
 ## The id of its event's map, else of the map shown, when it started: the
 ## map whose events it names by number for their local switches.
 var _map_id: StringName
-## The result of the last condition at each indent.
-var _branches: Dictionary[int, bool] = {}
 ## Its scripts' memory (feature 22): what one leaves for the next.
 var _memory: Dictionary = {}
 ## Choices a script prepared for the next message: `choices`, `answered`,
@@ -66,6 +65,7 @@ func _init(service: WgEventsService, run_depth := 0) -> void:
 	story = service.story
 	log = service.log
 	depth = run_depth
+	flow = _Flow.new(self)
 
 
 ## Starts `commands`, for `by` (an event, or null).
@@ -84,8 +84,7 @@ func setup(commands: Array[WgEventCommand], by: WgEvent) -> void:
 	waiting = false
 	holds.clear()
 	child = null
-	_branches.clear()
-	_answers.clear()
+	flow.clear()
 	_memory = {}
 	_wait_number += 1
 	_running = true
@@ -103,19 +102,7 @@ func advance(delta: float) -> void:
 		# A freed event compares equal to null: only is_instance_valid() tells.
 		if not is_instance_valid(event) or events.maps.current != _started_on:
 			event = null
-		if child != null:
-			child.advance(delta)
-			if child.is_running():
-				return
-			child = null
-		if waiting:
-			return
-		if not holds.is_empty():
-			holds = holds.filter(func(until: Callable) -> bool: return until.is_valid() and bool(until.call()))
-			if not holds.is_empty():
-				return
-		if wait_left > 0.0:
-			wait_left -= delta
+		if _waits(delta):
 			return
 		if index >= list.size():
 			finish()
@@ -132,78 +119,6 @@ func finish() -> void:
 	_running = false
 	list = []
 	events.run_finished(self)
-
-
-## Skips the block after the command at `index`: up to the next command at
-## its indent.
-func skip_block() -> void:
-	var at := list[index].indent
-	while index + 1 < list.size() and list[index + 1].indent != at:
-		index += 1
-
-
-## Records the condition at this indent; true goes into its block, false
-## skips it. Returns true (the run goes on).
-func branch(result: bool) -> bool:
-	var at := list[index].indent
-	_branches[at] = result
-	if result:
-		_branches.erase(at)
-	else:
-		skip_block()
-	return true
-
-
-## An else: runs its block when the condition before it failed.
-func take_branch(want: bool) -> bool:
-	var at := list[index].indent
-	if _branches.get(at, not want) == want:
-		_branches.erase(at)
-		return true
-	skip_block()
-	return true
-
-
-## Goes back to the loop's start at `at` (the command before its body).
-func back_to_loop(at: int) -> void:
-	while index > 0:
-		index -= 1
-		if list[index].indent == at:
-			return
-
-
-## Leaves the loop holding the command at `at`: on to its repeat.
-func leave_loop(at: int) -> void:
-	var look := index
-	while look + 1 < list.size():
-		look += 1
-		if list[look] is WgEventRepeat and list[look].indent < at:
-			index = look
-			return
-	index = list.size()
-
-
-func jump_to(label: String) -> void:
-	for look in list.size():
-		if list[look] is WgEventLabel and (list[look] as WgEventLabel).label == label:
-			index = look
-			return
-
-
-func call_common(number: int) -> void:
-	if depth >= MAX_DEPTH:
-		log.error(&"events", "common event %d: calls nested deeper than %d" % [number, MAX_DEPTH])
-		return
-	var common: WgCommonEvent = events.common_event(number)
-	if common == null:
-		return
-	child = (get_script() as GDScript).new(events, depth + 1)
-	child.setup(common.commands, event)
-
-
-func erase_event() -> void:
-	if event != null:
-		events.erase(event)
 
 
 ## The flag of local switch `letter` of event `number` of map `map`: 0 the
@@ -261,7 +176,7 @@ func run_script(source: String) -> void:
 		var said: Array = said_after.pop_front()
 		var dialogue: WgDialogueService = events.dialogue
 		if dialogue == null:
-			unsupported("messages (no dialogue)")
+			_unsupported("messages (no dialogue)")
 			break
 		var options: Dictionary = events.message_options()
 		options.merge(said[1], true)
@@ -289,6 +204,27 @@ func check_script(source: String) -> bool:
 	return false
 
 
+## Advances what the list waits for, in turn: the common event it called,
+## a message or a walk, what a script asked it to hold for, its seconds to
+## wait. True while one still holds it.
+func _waits(delta: float) -> bool:
+	if child != null:
+		child.advance(delta)
+		if child.is_running():
+			return true
+		child = null
+	if waiting:
+		return true
+	if not holds.is_empty():
+		holds = holds.filter(func(until: Callable) -> bool: return until.is_valid() and bool(until.call()))
+		if not holds.is_empty():
+			return true
+	if wait_left > 0.0:
+		wait_left -= delta
+		return true
+	return false
+
+
 func _script(source: String, condition: bool) -> WgScriptContext:
 	return events.scripts.make(source, condition, _place(), events, self, event, _memory)
 
@@ -309,7 +245,7 @@ func message_busy() -> bool:
 func say(text: String) -> void:
 	var dialogue: WgDialogueService = events.dialogue
 	if dialogue == null:
-		unsupported("messages (no dialogue)")
+		_unsupported("messages (no dialogue)")
 		return
 	var mine := _start_wait()
 	await dialogue.say(text, events.message_options())
@@ -326,7 +262,7 @@ func say(text: String) -> void:
 func meet_wild(rules := {}) -> void:
 	var wild := events.encounters
 	if wild == null:
-		unsupported("a wild battle (no encounters)")
+		_unsupported("a wild battle (no encounters)")
 		return
 	var pokemon := wild.take_pending()
 	if pokemon.is_empty():
@@ -342,7 +278,7 @@ func name_player(letters: int) -> void:
 	var screens: WgScreensService = walkers.screens if walkers != null else null
 	var trainer: WgTrainerService = events.trainer
 	if screens == null or trainer == null:
-		unsupported("naming the player (no screens or trainer)")
+		_unsupported("naming the player (no screens or trainer)")
 		return
 	var player := events.maps.traveller as WgWalker
 	var sprite := player.get_node_or_null(player.sprite) as WgCharacterSprite if player != null else null
@@ -364,7 +300,7 @@ func name_player(letters: int) -> void:
 func ask(question: String, choices: Array[String], cancel_answer: int, at: int) -> void:
 	var answer: Variant = await _ask(question, choices, cancel_answer)
 	if answer != null:
-		_answers[at] = answer
+		flow.record_answer(at, answer)
 
 
 ## Makes the next message ask `choices` (texts or keys), `answered` given
@@ -395,7 +331,7 @@ func ask_prepared(question: String) -> void:
 func _ask(question: String, choices: Array[String], cancel_answer: int) -> Variant:
 	var dialogue: WgDialogueService = events.dialogue
 	if dialogue == null:
-		unsupported("messages (no dialogue)")
+		_unsupported("messages (no dialogue)")
 		return null
 	var options: Dictionary = events.message_options()
 	options["cancel"] = cancel_answer if cancel_answer < choices.size() else choices.size()
@@ -412,7 +348,7 @@ func _ask(question: String, choices: Array[String], cancel_answer: int) -> Varia
 func ask_number(question: String, variable: int, top: int) -> void:
 	var dialogue: WgDialogueService = events.dialogue
 	if dialogue == null:
-		unsupported("messages (no dialogue)")
+		_unsupported("messages (no dialogue)")
 		return
 	var options: Dictionary = events.message_options()
 	options.merge({"min": 0, "max": top, "default": 0, "can_cancel": false})
@@ -421,17 +357,6 @@ func ask_number(question: String, variable: int, top: int) -> void:
 	if mine == _wait_number and number != null:
 		story.set_value(StringName("variable_%d" % variable), int(number))
 	_end_wait(mine)
-
-
-## A `WgEventWhen` for `answer`: runs its block when the choice before it at
-## its indent answered it, else skips it.
-func take_answer(answer: int) -> bool:
-	var at := list[index].indent
-	if _answers.get(at, -1) == answer:
-		_answers.erase(at)
-		return true
-	skip_block()
-	return true
 
 
 func _start_wait() -> int:
@@ -446,7 +371,7 @@ func _end_wait(mine: int) -> void:
 
 
 ## A command the engine cannot run yet: logged once.
-func unsupported(what: String) -> void:
+func _unsupported(what: String) -> void:
 	events.report_unsupported(what)
 
 

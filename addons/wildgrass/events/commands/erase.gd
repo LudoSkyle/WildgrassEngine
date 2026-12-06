@@ -4,6 +4,7 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	running.erase_event()
+	if running.event != null:
+		running.events.erase(running.event)
 	running.index += 1
 	return false

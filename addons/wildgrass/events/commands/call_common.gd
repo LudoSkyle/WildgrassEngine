@@ -7,5 +7,5 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	running.call_common(common_event)
+	running.flow.call_common(common_event)
 	return true

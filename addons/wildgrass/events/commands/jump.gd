@@ -6,5 +6,5 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	running.jump_to(label)
+	running.flow.jump_to(label)
 	return true

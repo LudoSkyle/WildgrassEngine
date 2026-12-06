@@ -7,4 +7,4 @@ const ANSWER := 4
 
 
 func run(running: _Run) -> bool:
-	return running.take_answer(ANSWER)
+	return running.flow.take_answer(ANSWER)
