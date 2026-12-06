@@ -133,7 +133,7 @@ func follow_pokemon(species_id: StringName, form := 0, shiny := false, female :=
 
 
 ## Watches `party` (the party service) for `follow_party`.
-func watch_party(party: Object) -> void:
+func watch_party(party: WgPartyService) -> void:
 	_party = weakref(party)
 	party.connect(&"changed", _follow_party_first)
 	_follow_party_first()
@@ -229,10 +229,10 @@ func reset() -> void:
 ## With `follow_party`: the party's first alive follows, unless it already
 ## does; none alive, none follows.
 func _follow_party_first() -> void:
-	var party: Object = _party.get_ref() if _party != null else null
+	var party: WgPartyService = _party.get_ref() if _party != null else null
 	if not follow_party or party == null:
 		return
-	var first: WgPokemon = party.call(&"first_alive")
+	var first: WgPokemon = party.first_alive()
 	if first == null:
 		stop_pokemon()
 		return

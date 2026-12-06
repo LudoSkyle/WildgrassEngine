@@ -15,18 +15,18 @@ enum Kind { MUSIC, AMBIENCE, JINGLE, EFFECT }
 
 
 func run(running: _Run) -> bool:
-	var audio: Object = running.events.get(&"audio")
+	var audio: WgAudioService = running.events.audio
 	if audio == null:
 		return true
 	match kind:
 		Kind.MUSIC:
-			audio.call(&"play_music", sound, volume, pitch)
+			audio.play_music(sound, volume, pitch)
 		Kind.AMBIENCE:
-			audio.call(&"play_ambience", sound, volume, pitch)
+			audio.play_ambience(sound, volume, pitch)
 		Kind.JINGLE:
 			if not sound.is_empty():
-				audio.call(&"jingle", sound, volume, pitch)
+				audio.jingle(sound, volume, pitch)
 		Kind.EFFECT:
 			if not sound.is_empty():
-				audio.call(&"effect", sound, volume, pitch)
+				audio.effect(sound, volume, pitch)
 	return true

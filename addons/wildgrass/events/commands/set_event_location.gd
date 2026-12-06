@@ -21,7 +21,7 @@ func run(running: _Run) -> bool:
 	var moved := running.character(character)
 	if moved == null:
 		return true
-	var origin: Vector2i = running.events.call(&"map_origin_of", moved)
+	var origin: Vector2i = running.events.map_origin_of(moved)
 	match mode:
 		Mode.CELL:
 			moved.place_at(origin + cell, moved.level)

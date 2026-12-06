@@ -4,6 +4,7 @@
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
+const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 ## Lines before a script's first in the class it is wrapped in.
 const HEADER_LINES := 3
 ## A script is a few lines, often written by an importer: typing warnings,
@@ -42,7 +43,7 @@ func context_script() -> Script:
 ## A context running `source` (a script's lines, or a condition's expression
 ## if `condition`), bound to `events`, `run`, `event` and `kept`; null if it
 ## does not compile (logged once, with `place`).
-func make(source: String, condition: bool, place: String, events: Object, run: RefCounted, event: WgEvent, kept: Dictionary) -> WgScriptContext:
+func make(source: String, condition: bool, place: String, events: WgEventsService, run: _Run, event: WgEvent, kept: Dictionary) -> WgScriptContext:
 	var compiled := _compile(source, condition, place)
 	if compiled == null:
 		return null

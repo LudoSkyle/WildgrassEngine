@@ -30,17 +30,17 @@ var log: _Log
 ## point), the story (its flags and values), the bag (the Exp. Share, the
 ## money), the Pokédex, the events (the defeat's common event) and the
 ## encounters.
-var party: Object
-var audio: Object
-var screens: Object
-var maker: Object
-var trainer: Object
-var maps: Object
-var story: Object
-var bag: Object
-var pokedex: Object
-var events: Object
-var encounters: Object
+var party: WgPartyService
+var audio: WgAudioService
+var screens: WgScreensService
+var maker: WgPokemonService
+var trainer: WgTrainerService
+var maps: WgMapsService
+var story: WgStoryService
+var bag: WgBagService
+var pokedex: WgPokedexService
+var events: WgEventsService
+var encounters: WgEncountersService
 ## The services the battle screen and the party screen over it are given
 ## (`texts`, `dialogue`, `moves`, `types`…); missing ones are the engine's.
 var screen_services := {}
@@ -90,20 +90,20 @@ func start_wild(found: Dictionary) -> StringName:
 		var options := {"form": int(found.get("form", 0)), "shiny": bool(found.get("shiny", false)), "gender": int(found.get("gender", WgPokemon.Gender.NONE))}
 		if found.has("nature"):
 			options["nature"] = found["nature"]
-		made = maker.call(&"make", StringName(str(found["species"])), int(found.get("level", 1)), options)
+		made = maker.make(StringName(str(found["species"])), int(found.get("level", 1)), options)
 	if made == null or party == null:
 		log.warn(&"battle", "no wild battle against %s: no Pokémon made or no party" % found.get("species", "?"))
 		return &""
-	var setup := WgBattleSetup.wild(party.call(&"all"), [made])
+	var setup := WgBattleSetup.wild(party.all(), [made])
 	var flag := StringName(config().no_escape_flag)
-	setup.can_flee = bool(found.get("can_flee", true)) and not (story != null and not flag.is_empty() and story.call(&"has", flag))
+	setup.can_flee = bool(found.get("can_flee", true)) and not (story != null and not flag.is_empty() and story.has(flag))
 	setup.can_lose = bool(found.get("can_lose", false))
 	experience_rules(setup)
 	var battle := create(setup)
 	battle.seed_all(_rng.randi())
 	var result := await play(battle)
 	if story != null and not flag.is_empty():
-		story.call(&"clear_flag", flag)
+		story.clear_flag(flag)
 	return result
 
 
@@ -115,12 +115,12 @@ func experience_rules(setup: WgBattleSetup) -> void:
 	setup.experience = not _flag(rules.no_experience_flag)
 	setup.scaled_experience = _flag(rules.scaled_experience_flag)
 	setup.hard_experience = _flag(rules.hard_experience_flag)
-	setup.exp_share = bag != null and not rules.exp_share_item.is_empty() and bool(bag.call(&"has", StringName(rules.exp_share_item)))
+	setup.exp_share = bag != null and not rules.exp_share_item.is_empty() and bool(bag.has(StringName(rules.exp_share_item)))
 	if party != null:
 		var found := party
-		setup.evolves = func(pokemon: WgPokemon) -> bool: return not (found.call(&"evolution_of", pokemon) as Dictionary).is_empty()
-	var limits: Variant = maker.call(&"config") if maker != null and maker.has_method(&"config") else null
-	if limits is WgPokemonConfig:
+		setup.evolves = func(pokemon: WgPokemon) -> bool: return not found.evolution_of(pokemon).is_empty()
+	if maker != null:
+		var limits := maker.config()
 		setup.ev_limits.assign([limits.max_ev, limits.max_ev_total])
 
 
@@ -133,13 +133,13 @@ func lose_money() -> int:
 	var badges := maxi(int(_value(rules.badges_variable)), 0)
 	var rate: int = rules.payout[mini(badges, rules.payout.size() - 1)]
 	var highest := 0
-	for pokemon: WgPokemon in party.call(&"all") if party != null else []:
+	for pokemon: WgPokemon in party.all() if party != null else []:
 		if not pokemon.is_egg():
 			highest = maxi(highest, pokemon.level)
-	var held: int = int(bag.get(&"money")) if bag != null else 0
+	var held: int = int(bag.money) if bag != null else 0
 	var lost := clampi(rate * highest, 0, held)
 	if bag != null and lost > 0:
-		bag.call(&"spend", lost)
+		bag.spend(lost)
 	return lost
 
 
@@ -152,7 +152,7 @@ func return_point() -> Dictionary:
 	var number := int(_value(rules.return_map_variable))
 	if number <= 0:
 		return {}
-	var map: StringName = maps.call(&"map_of_number", number)
+	var map: StringName = maps.map_of_number(number)
 	if map.is_empty():
 		log.warn(&"battle", "no map numbered %d to go back to after a defeat: give it in the map config's numbers" % number)
 		return {}
@@ -168,28 +168,28 @@ func return_point() -> Dictionary:
 ## player stands; one that may be lost leaves it as it is, as the
 ## reference. After a battle won or fled, who gained a level evolves.
 func play(battle: WgBattle) -> StringName:
-	if screens == null or str(screens.call(&"scene_path", &"battle")).is_empty():
+	if screens == null or str(screens.scene_path(&"battle")).is_empty():
 		log.warn(&"battle", "no battle screen: the battle is not played")
 		return &""
 	if audio != null:
-		audio.call(&"memorize")
-		var chosen: Dictionary = audio.get(&"battle_music") if audio.get(&"battle_music") is Dictionary else {}
+		audio.memorize()
+		var chosen: Dictionary = audio.battle_music if audio.battle_music is Dictionary else {}
 		if chosen.is_empty():
-			audio.call(&"play", &"wild_battle")
+			audio.play(&"wild_battle")
 		else:
-			audio.call(&"play_music", StringName(str(chosen.get("name", ""))), float(chosen.get("volume", 1.0)), float(chosen.get("pitch", 1.0)))
+			audio.play_music(StringName(str(chosen.get("name", ""))), float(chosen.get("volume", 1.0)), float(chosen.get("pitch", 1.0)))
 	var transition: WgScreen = null
-	if not str(screens.call(&"scene_path", &"battle_transition")).is_empty():
-		transition = screens.call(&"open", &"battle_transition", {})
+	if not str(screens.scene_path(&"battle_transition")).is_empty():
+		transition = screens.open(&"battle_transition", {})
 	if transition != null and not transition.is_closed():
 		await transition.call(&"run")
-	var current: Variant = maps.get(&"current") if maps != null else null
+	var current: Variant = maps.current if maps != null else null
 	var background: Texture2D = current.battle_background if current is WgMap else null
 	var point := return_point()
 	var given := screen_services.duplicate()
-	given.merge({"battle": battle, "background": background, "player": str(trainer.get(&"name")) if trainer != null else "",
+	given.merge({"battle": battle, "background": background, "player": str(trainer.name) if trainer != null else "",
 		"lose_money": lose_money, "sent_away": not point.is_empty()}, true)
-	var screen: WgScreen = screens.call(&"open", &"battle", given)
+	var screen: WgScreen = screens.open(&"battle", given)
 	if transition != null and not transition.is_closed():
 		transition.close()
 	if screen != null and not screen.is_closed():
@@ -197,13 +197,13 @@ func play(battle: WgBattle) -> StringName:
 	_count_defeated(battle)
 	var blacked_out := battle.result == &"lost" and not battle.setup.can_lose
 	if audio != null:
-		audio.call(&"restore")
+		audio.restore()
 	if blacked_out and not point.is_empty():
 		await _send_back(point)
 	if screen != null and not screen.is_closed():
 		screen.close()
 	if blacked_out and point.is_empty():
-		party.call(&"heal")
+		party.heal()
 	else:
 		# After a defeat none is able: none evolves.
 		await _evolve(battle)
@@ -216,7 +216,7 @@ func _count_defeated(battle: WgBattle) -> void:
 		return
 	for foe: WgBattler in battle.sides[1]:
 		if not foe.is_alive() and foe.last_battle_turn >= 0:
-			pokedex.call(&"defeat", foe.pokemon.species)
+			pokedex.defeat(foe.pokemon.species)
 
 
 ## A defeat sends the player to `point`, facing up, under the battle
@@ -225,15 +225,14 @@ func _count_defeated(battle: WgBattle) -> void:
 ## The event list that started the battle stops: the reference's goes on,
 ## its event forgotten, where the player was sent.
 func _send_back(point: Dictionary) -> void:
-	var running: Object = events.get(&"main") if events != null else null
-	if running != null and running.call(&"is_running"):
-		running.call(&"finish")
-	await maps.call(&"transfer", point["map"], point["cell"], Vector2i.UP, &"none", 0.0)
+	if events != null and events.main != null and events.main.is_running():
+		events.main.finish()
+	await maps.transfer(point["map"], point["cell"], Vector2i.UP, &"none", 0.0)
 	if encounters != null:
-		encounters.call(&"redraw")
+		encounters.redraw()
 	var common := config().defeat_common_event
 	if events != null and common > 0:
-		events.call(&"start_common", common)
+		events.start_common(common)
 
 
 ## Each Pokémon that gained a level in `battle` and is able evolves if it
@@ -243,21 +242,21 @@ func _evolve(battle: WgBattle) -> void:
 	if party == null:
 		return
 	for pokemon in battle.leveled:
-		if not pokemon.is_alive() or not party.call(&"all").has(pokemon):
+		if not pokemon.is_alive() or not party.all().has(pokemon):
 			continue
-		var evolution: Dictionary = party.call(&"evolution_of", pokemon)
+		var evolution: Dictionary = party.evolution_of(pokemon)
 		if not evolution.is_empty():
-			await party.call(&"evolve", pokemon, evolution)
+			await party.evolve(pokemon, evolution)
 
 
 func _flag(name: String) -> bool:
-	return story != null and not name.is_empty() and bool(story.call(&"has", StringName(name)))
+	return story != null and not name.is_empty() and bool(story.has(StringName(name)))
 
 
 func _value(name: String) -> Variant:
 	if story == null or name.is_empty():
 		return 0
-	var found: Variant = story.call(&"value", StringName(name))
+	var found: Variant = story.value(StringName(name))
 	return found if found != null else 0
 
 

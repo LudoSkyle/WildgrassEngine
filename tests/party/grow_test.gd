@@ -116,7 +116,7 @@ func test_growing_stops_at_the_limit_and_says_nothing_there() -> void:
 func test_the_level_up_sound_plays_and_the_message_waits_for_it() -> void:
 	var pichu := _pichu(10)
 	var played := []
-	var audio := FakeAudio.new()
+	var audio := FakeAudio.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
 	audio.played = played
 	_world.party.screen_services["audio"] = audio
 	_world.party.grow(pichu)
@@ -135,8 +135,7 @@ func test_the_level_up_sound_plays_and_the_message_waits_for_it() -> void:
 
 
 ## The audio service as `grow` asks it: what it plays, a jingle playing.
-class FakeAudio extends RefCounted:
-	signal jingle_finished(sound_name: StringName)
+class FakeAudio extends WgAudioService:
 	var played: Array = []
 
 	func play(role: StringName) -> void:

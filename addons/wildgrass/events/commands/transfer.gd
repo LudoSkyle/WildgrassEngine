@@ -23,13 +23,13 @@ const DISSOLVE_SECONDS := 20.0 / 60.0
 
 
 func run(running: _Run) -> bool:
-	if running.message_busy() or running.events.get(&"maps").get(&"is_changing"):
+	if running.message_busy() or running.events.maps.is_changing:
 		return false
 	var target := map
 	var at := cell
 	if by_variables:
 		var number := _variable(running, map_variable)
-		target = running.events.get(&"maps").call(&"map_of_number", number)
+		target = running.events.maps.map_of_number(number)
 		if target.is_empty():
 			running.log.error(&"events", "no map numbered %d to transfer to: give it in the map config's numbers" % number)
 			return true

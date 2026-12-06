@@ -31,21 +31,21 @@ var log: _Log
 var maps: _Maps
 var story: _Story
 var walkers: _Walkers
-var tiles: Object
+var tiles: WgTilesService
 ## Set once the bag exists: money and items for conditions and variables.
-var bag: Object
+var bag: WgBagService
 ## The items service: what an item is (set by the engine).
-var items: Object
+var items: WgItemsService
 ## The moves service: a TM's move (set by the engine).
-var moves: Object
+var moves: WgMovesService
 ## Set once the audio exists: a route's sounds.
-var audio: Object
+var audio: WgAudioService
 ## Set once the dialogue exists: messages and choices.
-var dialogue: Object:
+var dialogue: WgDialogueService:
 	set(value):
 		dialogue = value
 		if value != null:
-			value.call(&"add_tag", &"look_to", _look_to_tag)
+			value.add_tag(&"look_to", _look_to_tag)
 ## Where messages show (`top`, `middle`, `bottom`) and whether with their
 ## frame, as a list's text options set them.
 var message_place := "bottom"
@@ -67,26 +67,26 @@ var _locked: WgEvent
 ## The player's hold while the main list runs: [walker, number].
 var _hold: Array = []
 ## The texts service, for scripts' words (feature 22); null without one.
-var texts: Object
+var texts: WgTextsService
 ## Berry trees (feature 28), for the words of scripts.
-var berries: Object
+var berries: WgBerriesService
 ## The party, the Pokémon maker and the trainer, for scripts' words
 ## (feature 23); null without them.
-var party: Object
+var party: WgPartyService
 ## The wild encounters an event's wild battle meets (feature 31).
-var encounters: Object
-var pokemon: Object
-var trainer: Object
-var species: Object
+var encounters: WgEncountersService
+var pokemon: WgPokemonService
+var trainer: WgTrainerService
+var species: WgSpeciesService
 ## The screen's effects and the weather, for the screen's commands.
-var screen: Object
-var weather: Object
+var screen: WgScreenService
+var weather: WgWeatherService
 ## The followers' line, for scripts' words.
-var followers: Object
+var followers: WgFollowersService
 ## The particles over characters, for scripts' words.
-var particles: Object
+var particles: WgParticlesService
 ## How the player looks (feature 24).
-var player_look: Object
+var player_look: WgPlayerLookService
 ## Said as an item of kind `event` is used (feature 32): `{item}` is its
 ## name, `{player}` the player's.
 var item_used_text := "wg.bag.used"
@@ -331,8 +331,8 @@ func _advance_paths(delta: float) -> void:
 			var mover := _movers[walker]
 			if mover.path == null:
 				continue
-			mover.path.call(&"tick")
-			if mover.path.get(&"ended"):
+			mover.path.tick()
+			if mover.path.ended:
 				stop_path(walker)
 
 
@@ -362,7 +362,7 @@ func sees_player(watcher: WgWalker, reach: int, side := 0) -> bool:
 	var through := watcher.through and watcher.passes_walls
 	var blocked := -1
 	for index in cells.size():
-		if not through and not tiles.call(&"can_step", cells[index], ahead, watcher.level, watcher):
+		if not through and not tiles.can_step(cells[index], ahead, watcher.level, watcher):
 			blocked = index
 			break
 	if side > 0:
@@ -426,7 +426,7 @@ func is_common_wanted() -> bool:
 ## else says it is not the time. False if not used: the condition failing,
 ## no such common event (logged).
 func use_item(id: StringName) -> bool:
-	var found: WgItem = items.call(&"item", id) if items != null else null
+	var found: WgItem = items.item(id) if items != null else null
 	if found == null:
 		return false
 	var number := int(found.data.get("common_event", 0))
@@ -435,10 +435,10 @@ func use_item(id: StringName) -> bool:
 		return false
 	if not story.check(str(found.data.get("condition", ""))):
 		if dialogue != null:
-			await dialogue.call(&"say", not_now_text)
+			await dialogue.say(not_now_text)
 		return false
 	if dialogue != null:
-		await dialogue.call(&"say", item_used_text, {"values": {"item": found.name}})
+		await dialogue.say(item_used_text, {"values": {"item": found.name}})
 	start_common(number)
 	return true
 
@@ -515,15 +515,15 @@ func report_unsupported(what: String) -> void:
 
 
 func money() -> int:
-	return int(bag.get(&"money")) if bag != null else 0
+	return int(bag.money) if bag != null else 0
 
 
 func has_item(item: StringName) -> bool:
-	return bag != null and bool(bag.call(&"has", item))
+	return bag != null and bool(bag.has(item))
 
 
 func item_count(item: StringName) -> int:
-	return int(bag.call(&"count", item)) if bag != null else 0
+	return int(bag.count(item)) if bag != null else 0
 
 
 ## The timer's seconds, or null while it is off.
@@ -535,11 +535,11 @@ func timer_seconds() -> Variant:
 ## The cell of `walker`'s map's origin: commands count cells from it.
 func map_origin_of(walker: WgWalker) -> Vector2i:
 	var map := _map_of(walker)
-	return tiles.call(&"cell_of", map.global_position) if map != null else Vector2i.ZERO
+	return tiles.cell_of(map.global_position) if map != null else Vector2i.ZERO
 
 
 func terrain_tag(walker: WgWalker) -> int:
-	var tag: Variant = tiles.call(&"data", walker.cell, &"terrain_tag")
+	var tag: Variant = tiles.data(walker.cell, &"terrain_tag")
 	return int(tag) if tag != null else 0
 
 

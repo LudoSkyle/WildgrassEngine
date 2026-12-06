@@ -7,7 +7,7 @@ extends WgEventCommand
 func run(running: _Run) -> bool:
 	if running.message_busy():
 		return false
-	var screen: Object = running.events.get(&"screen")
+	var screen: WgScreenService = running.events.screen
 	if screen != null:
-		screen.call(&"freeze")
+		screen.freeze()
 	return true

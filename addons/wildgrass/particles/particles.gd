@@ -42,7 +42,7 @@ class Shown:
 
 var log: _Log
 ## Plays the particles' sounds; set once the audio service exists.
-var audio: Object
+var audio: WgAudioService
 ## Every particle shown, oldest first.
 var shown: Array[Shown] = []
 
@@ -250,9 +250,9 @@ func _play(sound: Variant) -> void:
 		return
 	if sound is Array and not (sound as Array).is_empty():
 		var listed: Array = sound
-		audio.call(&"effect", StringName(str(listed[0])), float(listed[1]) / 100.0 if listed.size() > 1 else 1.0, float(listed[2]) / 100.0 if listed.size() > 2 else 1.0)
+		audio.effect(StringName(str(listed[0])), float(listed[1]) / 100.0 if listed.size() > 1 else 1.0, float(listed[2]) / 100.0 if listed.size() > 2 else 1.0)
 	else:
-		audio.call(&"effect", StringName(str(sound)))
+		audio.effect(StringName(str(sound)))
 
 
 func _end(item: Shown) -> void:

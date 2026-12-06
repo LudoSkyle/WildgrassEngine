@@ -39,9 +39,9 @@ var _memorized := {}
 var _pending_music := {}
 var _jingle: StringName = &""
 var _jingles := 0
-var _maps: Object
-var _dialogue: Object
-var _items: Object
+var _maps: WgMapsService
+var _dialogue: WgDialogueService
+var _items: WgItemsService
 var _traveller: WgWalker
 var _bump_left := 0.0
 
@@ -79,7 +79,7 @@ func setup() -> void:
 
 ## Plays each map's music and ambience once it shows: a warp, a reload,
 ## crossing into a linked map.
-func follow(maps: Object) -> void:
+func follow(maps: WgMapsService) -> void:
 	_maps = maps
 	maps.map_changed.connect(_on_map_changed)
 
@@ -87,7 +87,7 @@ func follow(maps: Object) -> void:
 ## Plays the engine's named sounds as the game goes: the screens' keys, the
 ## menu, the player bumping and jumping, doors, saving, items given; and the
 ## `[jingle=…]` and `[sound=…]` tags of messages.
-func follow_game(screens: Object, dialogue: Object, save: Object, bag: Object, items: Object) -> void:
+func follow_game(screens: WgScreensService, dialogue: WgDialogueService, save: WgSaveService, bag: WgBagService, items: WgItemsService) -> void:
 	_dialogue = dialogue
 	_items = items
 	screens.input_taken.connect(_on_input_taken)

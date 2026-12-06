@@ -6,6 +6,7 @@
 extends RefCounted
 
 ## One of RPG Maker's frames.
+const _Path := preload("res://addons/wildgrass/events/path.gd")
 const TICK := 1.0 / 60.0
 ## The directions RPG Maker turns through.
 const RIGHT_OF: Dictionary[Vector2i, Vector2i] = {Vector2i.DOWN: Vector2i.LEFT, Vector2i.LEFT: Vector2i.UP, Vector2i.UP: Vector2i.RIGHT, Vector2i.RIGHT: Vector2i.DOWN}
@@ -34,7 +35,7 @@ var forced: WgMoveRoute
 var forced_index := 0
 ## The path it walks (`Wildgrass.events.walk_path`), or null: before the
 ## route imposed, as the reference's.
-var path: RefCounted
+var path: _Path
 ## Its pace before a path walked running.
 var _pace_before_path := -1.0
 
@@ -45,11 +46,11 @@ var _time := 0.0
 
 
 ## `service`'s walkers, not the walker's: on a map just built, it has none yet.
-func _init(service: Object, moved: WgWalker) -> void:
+func _init(service: WgEventsService, moved: WgWalker) -> void:
 	_events = weakref(service)
 	walker = moved
-	var walkers: Object = service.get(&"walkers")
-	speed = speed_of(walker.pace if walker.pace > 0.0 else walkers.call(&"movement").walk_pace)
+	var walkers: WgWalkersService = service.walkers
+	speed = speed_of(walker.pace if walker.pace > 0.0 else walkers.movement().walk_pace)
 
 
 ## Cells a second at RPG Maker's speed `value`.
@@ -98,10 +99,10 @@ func is_needed() -> bool:
 
 ## Walks `walking` (a path) from now; running: an event at RPG Maker's speed
 ## 4, the player running.
-func walk_path(walking: RefCounted) -> void:
+func walk_path(walking: _Path) -> void:
 	end_path()
 	path = walking
-	if walking.get(&"running") and not _is_player():
+	if walking.running and not _is_player():
 		_pace_before_path = walker.pace
 		walker.pace = pace_of(4)
 
@@ -232,9 +233,9 @@ func _end(route: WgMoveRoute, imposed: bool) -> void:
 		return
 	if imposed:
 		forced = null
-		var events: Object = _events.get_ref()
+		var events: WgEventsService = _events.get_ref()
 		if events != null:
-			events.call(&"route_ended", walker)
+			events.route_ended(walker)
 	_stop_ticks = 0
 
 
@@ -276,9 +277,9 @@ func _step(direction: Vector2i, turn: bool) -> bool:
 	if went:
 		_stop_ticks = 0
 	else:
-		var events: Object = _events.get_ref()
+		var events: WgEventsService = _events.get_ref()
 		if events != null:
-			events.call(&"bumped", walker, direction)
+			events.bumped(walker, direction)
 	return went
 
 
@@ -344,13 +345,16 @@ func _turn(kind: int) -> void:
 
 
 func _special(command: WgMoveStep) -> void:
-	var events: Object = _events.get_ref()
+	var events: WgEventsService = _events.get_ref()
 	match command.kind:
 		WgMoveStep.Kind.SWITCH_ON, WgMoveStep.Kind.SWITCH_OFF:
-			var story: Object = events.get(&"story") if events != null else null
+			var story: WgStoryService = events.story if events != null else null
 			if story != null:
 				var flag := StringName("switch_%d" % command.value)
-				story.call(&"set_flag" if command.kind == WgMoveStep.Kind.SWITCH_ON else &"clear_flag", flag)
+				if command.kind == WgMoveStep.Kind.SWITCH_ON:
+					story.set_flag(flag)
+				else:
+					story.clear_flag(flag)
 		WgMoveStep.Kind.SPEED:
 			speed = clampi(command.value, 1, 6)
 			walker.pace = pace_of(speed)
@@ -382,36 +386,36 @@ func _special(command: WgMoveStep) -> void:
 			if sprite is CanvasItem:
 				(sprite as CanvasItem).modulate.a = clampi(command.value, 0, 255) / 255.0
 		WgMoveStep.Kind.SOUND:
-			var audio: Object = events.get(&"audio") if events != null else null
+			var audio: WgAudioService = events.audio if events != null else null
 			if audio != null and not command.sound.is_empty():
-				audio.call(&"effect", command.sound, command.volume / 100.0, command.pitch / 100.0)
+				audio.effect(command.sound, command.volume / 100.0, command.pitch / 100.0)
 		WgMoveStep.Kind.BLENDING:
 			if events != null:
-				events.call(&"report_unsupported", "a route's blending")
+				events.report_unsupported("a route's blending")
 		WgMoveStep.Kind.CALL:
 			if events == null:
 				return
 			if command.call.strip_edges().is_empty():
-				events.call(&"report_unsupported", "a route's call" if command.original.is_empty() else "a route's script to write: %s" % command.original)
+				events.report_unsupported("a route's call" if command.original.is_empty() else "a route's script to write: %s" % command.original)
 			else:
-				events.call(&"run_step_script", walker, command.call)
+				events.run_step_script(walker, command.call)
 
 
 ## The path's next step, once found; blocked, it stays to take, the path
 ## searched again as it sees.
 func _walk_path() -> void:
-	if path.call(&"is_pending") or not path.call(&"watch"):
+	if path.is_pending() or not path.watch():
 		return
-	var direction: Vector2i = path.call(&"next_step")
+	var direction := path.next_step()
 	if direction == Vector2i.ZERO:
 		return
-	if walker.step(direction, bool(path.get(&"running")) and _is_player()):
-		path.set(&"index", int(path.get(&"index")) + 1)
+	if walker.step(direction, path.running and _is_player()):
+		path.index += 1
 		_stop_ticks = 0
 	else:
-		var events: Object = _events.get_ref()
+		var events: WgEventsService = _events.get_ref()
 		if events != null:
-			events.call(&"bumped", walker, direction)
+			events.bumped(walker, direction)
 
 
 func _is_player() -> bool:

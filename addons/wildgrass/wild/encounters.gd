@@ -36,11 +36,11 @@ var last := {}
 var start: Callable
 ## The party, whose lead changes what comes out (feature 31), and the
 ## weather some of its abilities need: given by the engine.
-var party: Object
-var weather: Object
+var party: WgPartyService
+var weather: WgWeatherService
 ## The items and the bag a Repel is read from and used up in (feature 31).
-var items: Object
-var bag: Object
+var items: WgItemsService
+var bag: WgBagService
 ## The Repel's words: still on, worn off, worn off with another in the bag.
 var repel_linger_text := "wg.repel.linger"
 var repel_off_text := "wg.repel.off"
@@ -231,7 +231,7 @@ func use_repel(id: StringName) -> bool:
 	if repel_steps > 0:
 		await _dialogue.say(repel_linger_text)
 		return false
-	var found: WgItem = items.call(&"item", id) if items != null else null
+	var found: WgItem = items.item(id) if items != null else null
 	if found == null or int(found.data.get("steps", 0)) <= 0:
 		return false
 	repel_steps = int(found.data["steps"])
@@ -250,12 +250,12 @@ func repel_ended() -> bool:
 ## use it, Yes using it (feature 31). No ends it only: the reference's No
 ## lost the next encounter.
 func end_repel() -> void:
-	if bag == null or not bool(bag.call(&"has", repel_item)):
+	if bag == null or not bool(bag.has(repel_item)):
 		await _dialogue.say(repel_off_text)
 		return
 	if await _dialogue.confirm(repel_again_text):
-		var found: WgItem = items.call(&"item", repel_item) if items != null else null
-		if found != null and bag.call(&"remove", repel_item, 1):
+		var found: WgItem = items.item(repel_item) if items != null else null
+		if found != null and bag.remove(repel_item, 1):
 			repel_steps = int(found.data.get("steps", 0))
 
 
@@ -279,7 +279,7 @@ func reset() -> void:
 func lead() -> WgPokemon:
 	if party == null:
 		return null
-	for member: WgPokemon in party.call(&"all"):
+	for member: WgPokemon in party.all():
 		if member.is_alive():
 			return member
 	return null
@@ -296,7 +296,7 @@ func frequency_factor() -> float:
 	var by_ability := 1.0
 	var given: Variant = rules.frequency_abilities.get(String(leader.ability))
 	if given is Dictionary:
-		if weather != null and weather.call(&"shown") == StringName(str(given.get("weather", ""))):
+		if weather != null and weather.shown() == StringName(str(given.get("weather", ""))):
 			by_ability = float(given.get("factor", 1.0))
 	elif given != null:
 		by_ability = float(given)

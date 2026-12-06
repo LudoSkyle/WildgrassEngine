@@ -9,7 +9,7 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	var audio: Object = running.events.get(&"audio")
+	var audio: WgAudioService = running.events.audio
 	if audio != null:
 		audio.set(&"battle_music", {"name": music, "volume": volume, "pitch": pitch})
 	return true

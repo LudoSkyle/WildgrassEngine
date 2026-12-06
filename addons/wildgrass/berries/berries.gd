@@ -33,20 +33,20 @@ var no_effect_text := "wg.bag.no_effect"
 var texture_of := Callable()
 
 var _config: _ConfigRegistry
-var _items: Object
-var _bag: Object
-var _daytime: Object
+var _items: WgItemsService
+var _bag: WgBagService
+var _daytime: WgDaytimeService
 ## The services it follows, held weakly: the events service holds it.
 var _maps_ref: WeakRef
 var _events_ref: WeakRef
 var _dialogue_ref: WeakRef
-var _maps: Object:
+var _maps: WgMapsService:
 	get:
 		return _maps_ref.get_ref() if _maps_ref != null else null
-var _events: Object:
+var _events: WgEventsService:
 	get:
 		return _events_ref.get_ref() if _events_ref != null else null
-var _dialogue: Object:
+var _dialogue: WgDialogueService:
 	get:
 		return _dialogue_ref.get_ref() if _dialogue_ref != null else null
 ## map id -> place -> {berry, stage, at, watered_at, watered}.
@@ -58,7 +58,7 @@ var _sheets: Dictionary[String, Texture2D] = {}
 var _missing: Dictionary[String, bool] = {}
 
 
-func _init(logger: _Log, config_registry: _ConfigRegistry, items: Object, bag: Object, daytime: Object) -> void:
+func _init(logger: _Log, config_registry: _ConfigRegistry, items: WgItemsService, bag: WgBagService, daytime: WgDaytimeService) -> void:
 	log = logger
 	_config = config_registry
 	_items = items
@@ -72,7 +72,7 @@ func config() -> WgBerriesConfig:
 
 ## Shows the trees on the maps shown, and lets a watering can water the tree
 ## faced: `maps`, `events` and `dialogue` are the engine's services.
-func follow(maps: Object, events: Object, dialogue: Object) -> void:
+func follow(maps: WgMapsService, events: WgEventsService, dialogue: WgDialogueService) -> void:
 	_maps_ref = weakref(maps)
 	_events_ref = weakref(events)
 	_dialogue_ref = weakref(dialogue)

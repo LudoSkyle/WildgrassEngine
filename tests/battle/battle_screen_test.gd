@@ -27,7 +27,7 @@ func before_test() -> void:
 	_world = World.new(self)
 	_world.screens.register(&"battle", "res://addons/wildgrass/battle/battle_screen.tscn")
 	_world.screens.register(&"battle_transition", "res://addons/wildgrass/battle/battle_transition.tscn")
-	_audio = FakeAudio.new()
+	_audio = FakeAudio.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
 	_picture = ImageTexture.create_from_image(Image.create(64, 48, false, Image.FORMAT_RGBA8))
 	for species: WgSpecies in _world.species.all():
 		species.forms[0].pictures[&"front"] = _picture
@@ -413,6 +413,11 @@ func test_the_experience_rules_from_the_flags_the_bag_and_the_pokemon_config() -
 	_world.battles.experience_rules(setup)
 	assert_array([setup.experience, setup.scaled_experience, setup.hard_experience, setup.exp_share]).is_equal([false, true, true, true])
 	assert_array(setup.ev_limits).is_equal([252, 510])
+	var limits := _world.pokemon.config()
+	limits.max_ev = 100
+	limits.max_ev_total = 300
+	_world.battles.experience_rules(setup)
+	assert_array(setup.ev_limits).is_equal([100, 300])
 	# Who would evolve by its level now.
 	_world.species.find(&"plainmon").forms[0].evolutions.assign([{"species": &"aquamon", "form": 0, "conditions": [{"type": &"min_level", "value": 6}]}])
 	assert_array([setup.evolves.call(_world.make(&"plainmon", [&"tackle"], 6)), setup.evolves.call(_world.make(&"plainmon", [&"tackle"], 5))]).is_equal([true, false])
@@ -611,9 +616,9 @@ func test_the_no_escape_flag_keeps_the_player_from_running_and_is_cleared() -> v
 	assert_bool(_world.story.has(&"switch_41")).is_false()
 
 
-class FakeAudio extends RefCounted:
+## The audio service, what the battle asks of it recorded instead of played.
+class FakeAudio extends WgAudioService:
 	var played: Array = []
-	var battle_music := {}
 
 	func memorize() -> void:
 		played.append("memorize")

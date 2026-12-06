@@ -121,7 +121,7 @@ func _holds(running: _Run) -> bool:
 			var flag := running.local_switch(letter, event, map)
 			return not flag.is_empty() and story.has(flag) == on
 		Kind.TIMER:
-			var seconds: Variant = running.events.call(&"timer_seconds")
+			var seconds: Variant = running.events.timer_seconds()
 			if seconds == null:
 				return false
 			return int(seconds) >= value if on else int(seconds) <= value
@@ -129,10 +129,10 @@ func _holds(running: _Run) -> bool:
 			var walker := running.character(number)
 			return walker != null and walker.facing == direction
 		Kind.MONEY:
-			var money := int(running.events.call(&"money"))
+			var money := int(running.events.money())
 			return money >= value if on else money <= value
 		Kind.ITEM:
-			return bool(running.events.call(&"has_item", item))
+			return bool(running.events.has_item(item))
 		Kind.KEY:
 			return InputMap.has_action(action) and Input.is_action_pressed(action)
 		Kind.STORY:
@@ -141,23 +141,23 @@ func _holds(running: _Run) -> bool:
 			var watcher := running.character(number)
 			if watcher == null:
 				return false
-			var seen: bool = running.events.call(&"sees_player", watcher, reaches[DIRECTIONS.find(watcher.facing)] if reaches.size() == 4 else reach, side)
+			var seen: bool = running.events.sees_player(watcher, reaches[DIRECTIONS.find(watcher.facing)] if reaches.size() == 4 else reach, side)
 			if seen and then_common > 0:
-				running.events.call(&"start_common", then_common)
+				running.events.start_common(then_common)
 			return seen
 		Kind.PLAYER_IN_LINE:
-			return bool(running.events.call(&"player_in_line", running.character(number), reach, direction))
+			return bool(running.events.player_in_line(running.character(number), reach, direction))
 		Kind.PLAYER_IN_RECT:
-			return bool(running.events.call(&"player_in_rect", running.character(number), size))
+			return bool(running.events.player_in_rect(running.character(number), size))
 		Kind.PLAYER_IN_CIRCLE:
-			return bool(running.events.call(&"player_in_circle", running.character(number), value))
+			return bool(running.events.player_in_circle(running.character(number), value))
 		Kind.SCRIPT:
 			return running.check_script(source)
 		Kind.CELL:
 			var walker := running.character(number)
 			if walker == null:
 				return false
-			var at := walker.cell - Vector2i(running.events.call(&"map_origin_of", walker))
+			var at := walker.cell - Vector2i(running.events.map_origin_of(walker))
 			return _compare(at.x if axis == 0 else at.y, value)
 		Kind.ALL:
 			return terms.all(func(term: WgEventCommand) -> bool: return term is WgEventIf and (term as WgEventIf).holds(running))

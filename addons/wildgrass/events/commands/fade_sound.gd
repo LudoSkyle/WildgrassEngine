@@ -10,7 +10,10 @@ enum Kind { MUSIC, AMBIENCE }
 
 
 func run(running: _Run) -> bool:
-	var audio: Object = running.events.get(&"audio")
+	var audio: WgAudioService = running.events.audio
 	if audio != null:
-		audio.call(&"fade_music" if kind == Kind.MUSIC else &"fade_ambience", seconds)
+		if kind == Kind.MUSIC:
+			audio.fade_music(seconds)
+		else:
+			audio.fade_ambience(seconds)
 	return true

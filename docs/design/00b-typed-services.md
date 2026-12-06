@@ -1,6 +1,6 @@
 # Feature 0 bis — Services that know each other's types
 
-Status: agreed (Ludovic, 05/12: the six proposals as written); step 1 implemented.
+Status: agreed (Ludovic, 05/12: the six proposals as written); steps 1 and 2 implemented.
 
 The engine is a set of services (`Wildgrass.party`, `.story`, `.bag`…),
 each one replaceable (feature 0). They work together: the battles read the
@@ -177,6 +177,13 @@ Each step leaves the suite green and the sample's judges at zero.
 2. The links, one area at a time, the uses by name going down at each: the
    small areas first (about 50); the party (81); the battles (57); the
    events and the scripts (199).
+   Done: the engine's services (the Studio layer and the screens aside)
+   name each service they hold by its class. What stays by name there, on
+   purpose: a game's script (a script's `run` and `check`, the evolution
+   checks), a status's optional `reset`, the data loader's catalogs (each
+   its own class), and the screens a service opens, typed at step 3. A
+   test's stand-in that goes into a typed link now extends its service
+   (three sound recorders).
 3. The screens: `services` given by the registry; the 17 copies removed.
 4. The Studio layer (183): it uses the engine's services, the engine never
    names it, so it comes after them. As large as the events.

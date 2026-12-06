@@ -7,9 +7,9 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	var looks: Object = running.events.get(&"player_look")
+	var looks := running.events.player_look
 	if looks == null:
 		running.unsupported("the player's graphic (no player look)")
 	else:
-		looks.call(&"show_graphic", sheet)
+		looks.show_graphic(sheet)
 	return true

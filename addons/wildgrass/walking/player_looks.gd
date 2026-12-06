@@ -15,14 +15,14 @@ var graphic: Texture2D
 var graphic_set := false
 
 var _maps: _Maps
-var _trainer: Object
+var _trainer: WgTrainerService
 ## The traveller whose own sheet `_own` is.
 var _owner: WgWalker
 var _own: Texture2D
 var _state: StringName = &"walk"
 
 
-func _init(maps: _Maps, trainer: Object) -> void:
+func _init(maps: _Maps, trainer: WgTrainerService) -> void:
 	_maps = maps
 	_trainer = trainer
 
@@ -69,7 +69,7 @@ func apply() -> void:
 	if graphic_set:
 		wanted = graphic
 	elif look != null:
-		wanted = look.sheet(bool(_trainer.get(&"girl")) if _trainer != null else false, _state)
+		wanted = look.sheet(bool(_trainer.girl) if _trainer != null else false, _state)
 	if sprite.sheet != wanted:
 		sprite.sheet = wanted
 

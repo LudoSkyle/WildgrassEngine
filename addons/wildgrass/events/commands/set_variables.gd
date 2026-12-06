@@ -75,23 +75,23 @@ func operand_value(running: _Run) -> int:
 		Operand.RANDOM:
 			return randi_range(value, value_max)
 		Operand.ITEM:
-			return int(running.events.call(&"item_count", item))
+			return int(running.events.item_count(item))
 		Operand.CHARACTER:
 			var walker := running.character(value)
 			if walker == null:
 				return 0
 			match character_value:
 				Of.X:
-					return walker.cell.x - int(running.events.call(&"map_origin_of", walker).x)
+					return walker.cell.x - int(running.events.map_origin_of(walker).x)
 				Of.Y:
-					return walker.cell.y - int(running.events.call(&"map_origin_of", walker).y)
+					return walker.cell.y - int(running.events.map_origin_of(walker).y)
 				Of.FACING:
 					return FACINGS.get(walker.facing, 2)
 				Of.TERRAIN_TAG:
-					return int(running.events.call(&"terrain_tag", walker))
+					return int(running.events.terrain_tag(walker))
 			var screen: Vector2 = walker.get_global_transform_with_canvas().origin
 			return int(screen.x if character_value == Of.SCREEN_X else screen.y)
 		Operand.GAME:
-			return int(running.events.call(&"game_value", game_value))
+			return int(running.events.game_value(game_value))
 	running.unsupported("operand %s" % about)
 	return 0

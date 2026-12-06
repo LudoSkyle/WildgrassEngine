@@ -5,6 +5,7 @@ extends RefCounted
 
 const _Story := preload("res://addons/wildgrass/story/story.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
+const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 
 ## Commands run in one frame at most before the run gives the frame back:
 ## a loop that never waits cannot hold the game.
@@ -26,14 +27,14 @@ var holds: Array[Callable] = []
 ## Messages a script asked to be said once it ends: each [text, options].
 var said_after: Array[Array] = []
 ## The list of a common event it called, running first.
-var child: RefCounted
+var child: _Run
 var depth := 0
 
 ## The services commands use. The events service, held weakly: it holds
 ## its runs.
-var events: Object:
+var events: WgEventsService:
 	get:
-		return _events.get_ref() if _events != null else null
+		return _events.get_ref() as WgEventsService if _events != null else null
 var story: _Story
 var log: _Log
 
@@ -60,10 +61,10 @@ var _map: WgMap
 var _events: WeakRef
 
 
-func _init(service: Object, run_depth := 0) -> void:
+func _init(service: WgEventsService, run_depth := 0) -> void:
 	_events = weakref(service)
-	story = service.get(&"story")
-	log = service.get(&"log")
+	story = service.story
+	log = service.log
 	depth = run_depth
 
 
@@ -73,11 +74,11 @@ func setup(commands: Array[WgEventCommand], by: WgEvent) -> void:
 	index = 0
 	event = by
 	_map = _map_of(by)
-	_started_on = events.get(&"maps").get(&"current")
-	var maps: Object = events.get(&"maps")
-	_map_id = maps.call(&"id_of", _map) if _map != null else &""
+	_started_on = events.maps.current
+	var maps: WgMapsService = events.maps
+	_map_id = maps.id_of(_map) if _map != null else &""
 	if _map_id.is_empty():
-		_map_id = maps.get(&"current_id")
+		_map_id = maps.current_id
 	wait_left = 0.0
 	said_after.clear()
 	waiting = false
@@ -100,11 +101,11 @@ func advance(delta: float) -> void:
 		if not _running:
 			return
 		# A freed event compares equal to null: only is_instance_valid() tells.
-		if not is_instance_valid(event) or events.get(&"maps").get(&"current") != _started_on:
+		if not is_instance_valid(event) or events.maps.current != _started_on:
 			event = null
 		if child != null:
-			child.call(&"advance", delta)
-			if child.call(&"is_running"):
+			child.advance(delta)
+			if child.is_running():
 				return
 			child = null
 		if waiting:
@@ -130,7 +131,7 @@ func advance(delta: float) -> void:
 func finish() -> void:
 	_running = false
 	list = []
-	events.call(&"run_finished", self)
+	events.run_finished(self)
 
 
 ## Skips the block after the command at `index`: up to the next command at
@@ -193,16 +194,16 @@ func call_common(number: int) -> void:
 	if depth >= MAX_DEPTH:
 		log.error(&"events", "common event %d: calls nested deeper than %d" % [number, MAX_DEPTH])
 		return
-	var common: WgCommonEvent = events.call(&"common_event", number)
+	var common: WgCommonEvent = events.common_event(number)
 	if common == null:
 		return
 	child = (get_script() as GDScript).new(events, depth + 1)
-	child.call(&"setup", common.commands, event)
+	child.setup(common.commands, event)
 
 
 func erase_event() -> void:
 	if event != null:
-		events.call(&"erase", event)
+		events.erase(event)
 
 
 ## The flag of local switch `letter` of event `number` of map `map`: 0 the
@@ -234,7 +235,7 @@ func set_local_switch(letter: String, on: bool, number := 0, map := &"") -> void
 ## list, else the event of that number on its map (the map shown, for a
 ## common event). Null if none.
 func character(number: int) -> WgWalker:
-	return events.call(&"character", number, event)
+	return events.character(number, event)
 
 
 ## Takes the player to `cell` of `map` (empty: the map shown), facing
@@ -242,7 +243,7 @@ func character(number: int) -> WgWalker:
 ## list waits until it has arrived.
 func transfer(map: StringName, cell: Vector2i, direction: Vector2i, transition: StringName, seconds: float) -> void:
 	var mine := _start_wait()
-	await events.get(&"maps").call(&"transfer", map, cell, direction, transition, seconds)
+	await events.maps.transfer(map, cell, direction, transition, seconds)
 	_end_wait(mine)
 
 
@@ -258,13 +259,13 @@ func run_script(source: String) -> void:
 	# shows a script's messages after it.
 	while not said_after.is_empty():
 		var said: Array = said_after.pop_front()
-		var dialogue: Object = events.get(&"dialogue")
+		var dialogue: WgDialogueService = events.dialogue
 		if dialogue == null:
 			unsupported("messages (no dialogue)")
 			break
-		var options: Dictionary = events.call(&"message_options")
+		var options: Dictionary = events.message_options()
 		options.merge(said[1], true)
-		await dialogue.call(&"say", said[0], options)
+		await dialogue.say(said[0], options)
 	_end_wait(mine)
 
 
@@ -289,8 +290,7 @@ func check_script(source: String) -> bool:
 
 
 func _script(source: String, condition: bool) -> WgScriptContext:
-	var scripts: Object = events.get(&"scripts")
-	return scripts.call(&"make", source, condition, _place(), events, self, event, _memory) as WgScriptContext
+	return events.scripts.make(source, condition, _place(), events, self, event, _memory)
 
 
 ## Where the list is, for the log: its map, its event and page, its command.
@@ -301,18 +301,18 @@ func _place() -> String:
 
 ## True while a message or a question is under way, this list's or another's.
 func message_busy() -> bool:
-	var dialogue: Object = events.get(&"dialogue")
-	return dialogue != null and bool(dialogue.call(&"is_busy"))
+	var dialogue: WgDialogueService = events.dialogue
+	return dialogue != null and bool(dialogue.is_busy())
 
 
 ## Says `text`; the list waits until it is read.
 func say(text: String) -> void:
-	var dialogue: Object = events.get(&"dialogue")
+	var dialogue: WgDialogueService = events.dialogue
 	if dialogue == null:
 		unsupported("messages (no dialogue)")
 		return
 	var mine := _start_wait()
-	await dialogue.call(&"say", text, events.call(&"message_options"))
+	await dialogue.say(text, events.message_options())
 	_end_wait(mine)
 
 
@@ -324,38 +324,38 @@ func say(text: String) -> void:
 ## waiting until it is over; nothing if none waits. `rules` go with it to
 ## the battle (`can_flee`, `can_lose`).
 func meet_wild(rules := {}) -> void:
-	var wild: Object = events.get(&"encounters")
+	var wild := events.encounters
 	if wild == null:
 		unsupported("a wild battle (no encounters)")
 		return
-	var pokemon: Dictionary = wild.call(&"take_pending")
+	var pokemon := wild.take_pending()
 	if pokemon.is_empty():
 		return
 	pokemon.merge(rules, true)
 	var mine := _start_wait()
-	await wild.call(&"meet", pokemon)
+	await wild.meet(pokemon)
 	_end_wait(mine)
 
 
 func name_player(letters: int) -> void:
-	var walkers: Object = events.get(&"walkers")
-	var screens: Object = walkers.get(&"screens") if walkers != null else null
-	var trainer: Object = events.get(&"trainer")
+	var walkers: WgWalkersService = events.walkers
+	var screens: WgScreensService = walkers.screens if walkers != null else null
+	var trainer: WgTrainerService = events.trainer
 	if screens == null or trainer == null:
 		unsupported("naming the player (no screens or trainer)")
 		return
-	var player := events.get(&"maps").get(&"traveller") as WgWalker
+	var player := events.maps.traveller as WgWalker
 	var sprite := player.get_node_or_null(player.sprite) as WgCharacterSprite if player != null else null
 	var mine := _start_wait()
-	var screen: WgScreen = screens.call(&"open", &"naming", {
-		"name": str(trainer.get(&"name")), "max": letters, "character": sprite.sheet if sprite != null else null, "texts": events.get(&"texts"),
+	var screen: WgScreen = screens.open(&"naming", {
+		"name": str(trainer.name), "max": letters, "character": sprite.sheet if sprite != null else null, "texts": events.texts,
 	})
 	if screen == null:
 		_end_wait(mine)
 		return
 	if not screen.is_closed():
 		await screen.closed
-	trainer.set(&"name", str(screen.get(&"result")))
+	trainer.name = str(screen.get(&"result"))
 	_end_wait(mine)
 
 
@@ -393,14 +393,14 @@ func ask_prepared(question: String) -> void:
 ## Asks; the answer (`cancel_answer` on cancel), or null without a
 ## dialogue or if the wait was cut short.
 func _ask(question: String, choices: Array[String], cancel_answer: int) -> Variant:
-	var dialogue: Object = events.get(&"dialogue")
+	var dialogue: WgDialogueService = events.dialogue
 	if dialogue == null:
 		unsupported("messages (no dialogue)")
 		return null
-	var options: Dictionary = events.call(&"message_options")
+	var options: Dictionary = events.message_options()
 	options["cancel"] = cancel_answer if cancel_answer < choices.size() else choices.size()
 	var mine := _start_wait()
-	var answer := int(await dialogue.call(&"ask", question, choices, options))
+	var answer := int(await dialogue.ask(question, choices, options))
 	if answer == choices.size():
 		answer = cancel_answer
 	var kept: Variant = answer if mine == _wait_number else null
@@ -410,14 +410,14 @@ func _ask(question: String, choices: Array[String], cancel_answer: int) -> Varia
 
 ## Asks a number from 0 to `top` into variable `variable`.
 func ask_number(question: String, variable: int, top: int) -> void:
-	var dialogue: Object = events.get(&"dialogue")
+	var dialogue: WgDialogueService = events.dialogue
 	if dialogue == null:
 		unsupported("messages (no dialogue)")
 		return
-	var options: Dictionary = events.call(&"message_options")
+	var options: Dictionary = events.message_options()
 	options.merge({"min": 0, "max": top, "default": 0, "can_cancel": false})
 	var mine := _start_wait()
-	var number: Variant = await dialogue.call(&"ask_number", question, options)
+	var number: Variant = await dialogue.ask_number(question, options)
 	if mine == _wait_number and number != null:
 		story.set_value(StringName("variable_%d" % variable), int(number))
 	_end_wait(mine)
@@ -447,7 +447,7 @@ func _end_wait(mine: int) -> void:
 
 ## A command the engine cannot run yet: logged once.
 func unsupported(what: String) -> void:
-	events.call(&"report_unsupported", what)
+	events.report_unsupported(what)
 
 
 static func _map_of(node: Node) -> WgMap:

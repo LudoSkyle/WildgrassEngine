@@ -32,7 +32,7 @@ var dialogue: _Dialogue
 var story: _Story
 ## Events start through it (feature 21); set once the events service exists.
 ## Held weakly: the events service holds the walkers.
-var events: Object:
+var events: WgEventsService:
 	get:
 		return _events.get_ref() if _events != null else null
 	set(value):
@@ -45,7 +45,7 @@ var bag: _Bag
 ## The pause menu, opened by the player's `menu` action.
 var menu: _Menu
 ## The wild encounters, set by the engine: a step in grass may bring one.
-var encounters: RefCounted
+var encounters: WgEncountersService
 
 ## Walker -> the [cell, level] pairs it holds: where it stands, and where its
 ## step goes.
@@ -229,7 +229,7 @@ func interact(walker: WgWalker) -> void:
 	if target != null:
 		await target.interact(walker)
 		handled = true
-	elif events != null and events.call(&"start_by_action", walker):
+	elif events != null and events.start_by_action(walker):
 		handled = true
 	else:
 		var message: Variant = tiles.data(cell, &"message")

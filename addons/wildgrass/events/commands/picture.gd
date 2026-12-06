@@ -31,7 +31,7 @@ const _Screen := preload("res://addons/wildgrass/screen/screen.gd")
 
 
 func run(running: _Run) -> bool:
-	var screen: Object = running.events.get(&"screen")
+	var screen: WgScreenService = running.events.screen
 	if screen == null:
 		return true
 	var at := position
@@ -40,13 +40,13 @@ func run(running: _Run) -> bool:
 	var options := {"origin": origin, "position": at, "zoom": zoom, "opacity": opacity, "blend": blend}
 	match action:
 		Action.SHOW:
-			screen.call(&"show_picture", number, texture, options)
+			screen.show_picture(number, texture, options)
 		Action.MOVE:
-			screen.call(&"move_picture", number, seconds, options)
+			screen.move_picture(number, seconds, options)
 		Action.ROTATE:
-			screen.call(&"rotate_picture", number, speed)
+			screen.rotate_picture(number, speed)
 		Action.TONE:
-			screen.call(&"tone_picture", number, tone, seconds)
+			screen.tone_picture(number, tone, seconds)
 		Action.ERASE:
-			screen.call(&"erase_picture", number)
+			screen.erase_picture(number)
 	return true

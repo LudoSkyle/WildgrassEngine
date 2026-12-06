@@ -16,7 +16,7 @@ signal moment_changed(old: StringName, new: StringName)
 
 ## The story whose flags say the moment (`moment_flags`), given by the
 ## engine.
-var story: Object:
+var story: WgStoryService:
 	set(value):
 		story = value
 		if story != null and not story.is_connected(&"restored", _on_story_restored):
@@ -41,7 +41,7 @@ var _config: _ConfigRegistry
 ## The game's own time, in minutes since day 0 at midnight.
 var _minutes := -1.0
 var _moment: StringName = &""
-var _maps: Object
+var _maps: WgMapsService
 
 
 func _init(logger: _Log, config_registry: _ConfigRegistry, hooks: _Hooks) -> void:
@@ -94,7 +94,7 @@ func weekday() -> int:
 
 
 ## Tints the maps outside: the current map's, under the maps' host.
-func follow(maps: Object) -> void:
+func follow(maps: WgMapsService) -> void:
 	_maps = maps
 
 
@@ -146,9 +146,9 @@ func _flag_moment(now: StringName) -> void:
 	var on: Array = flags.get(String(now), [])
 	for other: Variant in flags:
 		for flag: Variant in flags[other]:
-			story.call(&"clear_flag", StringName(str(flag)))
+			story.clear_flag(StringName(str(flag)))
 	for flag: Variant in on:
-		story.call(&"set_flag", StringName(str(flag)))
+		story.set_flag(StringName(str(flag)))
 
 
 func _on_story_restored() -> void:

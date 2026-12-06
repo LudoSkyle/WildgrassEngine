@@ -49,7 +49,7 @@ var index := 0
 ## True once it ended: reached, or given up.
 var ended := false
 
-var _hooks: Object
+var _hooks: WgHooksService
 var _tries := TRIES
 var _wait := 0
 ## The cheapest cells not yet looked at: [cost, Vector3i(x, y, level), direction from the last].
@@ -64,7 +64,7 @@ var _start := Vector3i.ZERO
 var _seen := Vector2i.ZERO
 
 
-func _init(moved: WgWalker, hooks: Object, options: Dictionary) -> void:
+func _init(moved: WgWalker, hooks: WgHooksService, options: Dictionary) -> void:
 	walker = moved
 	_hooks = hooks
 	radius = maxi(int(options.get("radius", 0)), 0)
@@ -200,22 +200,22 @@ func _look() -> Variant:
 
 ## Where a step `direction` from `here` lands, jumps included, or null.
 func _move(here: Vector3i, direction: Vector2i) -> Variant:
-	var tiles: Object = walker.walkers.tiles
+	var tiles: WgTilesService = walker.walkers.tiles
 	var cell := Vector2i(here.x, here.y)
 	var after := cell + direction
-	if walker.jumps and tiles.call(&"is_ledge", cell, direction, here.z):
-		if not tiles.call(&"can_jump", cell, direction, here.z, walker):
+	if walker.jumps and tiles.is_ledge(cell, direction, here.z):
+		if not tiles.can_jump(cell, direction, here.z, walker):
 			return null
 		var landing := after + direction
-		return Vector3i(landing.x, landing.y, tiles.call(&"level_after", after, direction, here.z))
-	if tiles.call(&"can_step", cell, direction, here.z, walker):
-		var level: int = tiles.call(&"level_after", cell, direction, here.z)
+		return Vector3i(landing.x, landing.y, tiles.level_after(after, direction, here.z))
+	if tiles.can_step(cell, direction, here.z, walker):
+		var level: int = tiles.level_after(cell, direction, here.z)
 		return Vector3i(after.x, after.y, level)
 	return null
 
 
 func _cost(cell: Vector2i) -> int:
-	return int(_hooks.call(&"filter", &"path_cost", COST, [cell, walker])) if _hooks != null else COST
+	return int(_hooks.filter(&"path_cost", COST, [cell, walker])) if _hooks != null else COST
 
 
 ## The directions from the start to `cell`.
