@@ -19,7 +19,7 @@ var _defaults: Dictionary[StringName, String] = {}
 var _overrides: Dictionary[StringName, String] = {}
 var _stack: Array[WgScreen] = []
 var _took_frame := -1
-## Scenes asked of Godot's threads by `prepare_all()`, by path.
+## Scenes `prepare_all()` asked and not kept yet, by path.
 var _requested: Dictionary[String, bool] = {}
 ## Scenes read, kept for the game, by path.
 var _kept: Dictionary[String, PackedScene] = {}
@@ -33,6 +33,13 @@ var services: WgServices:
 	set(value):
 		_services = weakref(value) if value != null else null
 var _services: WeakRef
+## The engine's thread reading the scenes asked, one after the other, and
+## what it shares with the game's thread under `_mutex`: the scenes still
+## to read and those read (`[path, scene]`).
+var _reader: Thread
+var _mutex := Mutex.new()
+var _to_read: Array[String] = []
+var _read: Array[Array] = []
 
 
 ## Screens are added as children of `layer`.
@@ -65,10 +72,12 @@ func scene_path(screen_name: StringName) -> String:
 
 
 ## Reads the scene of every screen known (registered, set, or in the
-## settings) in Godot's threads and keeps it for the game; once a scene is
-## read, its screen's `_prepare(services)` runs, one screen a frame
+## settings) in a thread of the engine and keeps it for the game; once a
+## scene is read, its screen's `_prepare(services)` runs, one screen a frame
 ## (`advance()`). The engine calls it as it starts: no screen is read as it
-## first opens.
+## first opens. The scenes are read with `load()`, one after the other, not
+## asked of Godot's threads: a scene whose scripts compile in those threads
+## can leave Godot's own load records behind, leaked as the game ends.
 func prepare_all() -> void:
 	var names: Dictionary[StringName, bool] = {}
 	for screen_name: StringName in _defaults.keys() + _overrides.keys():
@@ -81,25 +90,70 @@ func prepare_all() -> void:
 		var path := scene_path(screen_name)
 		if path.is_empty() or _requested.has(path) or _kept.has(path) or not ResourceLoader.exists(path):
 			continue
-		if ResourceLoader.load_threaded_request(path) == OK:
-			_requested[path] = true
+		_requested[path] = true
+		_mutex.lock()
+		_to_read.append(path)
+		_mutex.unlock()
+	_start_reader()
 
 
-## Keeps the scenes Godot's threads have read, then prepares one screen.
+## Starts the engine's thread if a scene is left to read and none runs.
+func _start_reader() -> void:
+	if _reader != null:
+		return
+	_mutex.lock()
+	var left := not _to_read.is_empty()
+	_mutex.unlock()
+	if left:
+		_reader = Thread.new()
+		_reader.start(_read_all)
+
+
+## The engine's thread: reads each scene asked, one after the other, until
+## none is left or the game ends.
+func _read_all() -> void:
+	while true:
+		_mutex.lock()
+		if _to_read.is_empty():
+			_mutex.unlock()
+			return
+		var path: String = _to_read.pop_front()
+		_mutex.unlock()
+		var read := load(path) as PackedScene
+		_mutex.lock()
+		_read.append([path, read])
+		_mutex.unlock()
+
+
+## Keeps the scenes the engine's thread has read, then prepares one screen.
 ## The engine calls it each frame.
 func advance() -> void:
-	for path: String in _requested.keys():
-		if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			_take(path)
+	_mutex.lock()
+	var read := _read.duplicate()
+	_read.clear()
+	_mutex.unlock()
+	for entry: Array in read:
+		_keep(entry[0], entry[1])
+	if _reader != null and not _reader.is_alive():
+		_reader.wait_to_finish()
+		_reader = null
+		# Asked again as it ended.
+		_start_reader()
 	if not _to_prepare.is_empty():
 		_prepare(_kept.get(_to_prepare.pop_front()))
 
 
-## Stops reading, as the game ends: every scene still in Godot's threads
-## is taken back (Godot cannot end with one being read); none is prepared.
+## Stops reading, as the game ends: the scene being read is waited for
+## (Godot cannot end with one being read), no other is read; none is
+## prepared.
 func stop() -> void:
-	for path: String in _requested.keys():
-		_take(path)
+	_mutex.lock()
+	_to_read.clear()
+	_mutex.unlock()
+	if _reader != null:
+		_reader.wait_to_finish()
+		_reader = null
+	_requested.clear()
 	_to_prepare.clear()
 
 
@@ -108,10 +162,12 @@ func is_prepared() -> bool:
 	return _requested.is_empty() and _to_prepare.is_empty()
 
 
-## The scene at `path`: kept, else read now (and kept); null if none.
+## The scene at `path`: kept, else read now (and kept); null if none. One
+## asked and not given yet is read now (Godot waits if the engine's thread
+## is reading it); what the thread gives of it later is dropped.
 func _scene(path: String) -> PackedScene:
 	if _requested.has(path):
-		_take(path)
+		_keep(path, load(path) as PackedScene)
 	if not _kept.has(path):
 		var read := load(path) as PackedScene if ResourceLoader.exists(path) else null
 		if read == null:
@@ -120,11 +176,12 @@ func _scene(path: String) -> PackedScene:
 	return _kept[path]
 
 
-## Takes a scene from Godot's threads, read or not (a request not taken
-## back leaks), and keeps it to prepare.
-func _take(path: String) -> void:
+## Keeps a scene asked and read, to prepare; one no longer asked (opened
+## before the engine's thread gave it) is already kept.
+func _keep(path: String, read: PackedScene) -> void:
+	if not _requested.has(path):
+		return
 	_requested.erase(path)
-	var read := ResourceLoader.load_threaded_get(path) as PackedScene
 	if read != null:
 		_kept[path] = read
 		_to_prepare.append(path)

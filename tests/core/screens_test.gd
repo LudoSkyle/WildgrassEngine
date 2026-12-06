@@ -271,6 +271,16 @@ func test_a_registry_made_alone_gives_no_services_and_keeps_none_alive() -> void
 	assert_object(_screens.services).is_null()
 
 
+## Waits, without advancing the registry, until the engine's thread has
+## read every scene asked.
+func _wait_for_the_reader() -> void:
+	var reader := _screens.get(&"_reader") as Thread
+	var frames := 0
+	while reader != null and reader.is_alive() and frames < 600:
+		frames += 1
+		await get_tree().process_frame
+
+
 func test_a_screen_opened_before_its_scene_is_read_waits_for_it_once() -> void:
 	_screens.register(&"bag", _sandbox.scene("bag.tscn", RecordingScreen))
 	_screens.prepare_all()
@@ -279,19 +289,86 @@ func test_a_screen_opened_before_its_scene_is_read_waits_for_it_once() -> void:
 	assert_dict(_screens.get(&"_requested") as Dictionary).is_empty()
 
 
-func test_stopping_takes_back_every_scene_still_read_and_prepares_none() -> void:
+func test_a_screen_opened_before_the_engine_gives_its_scene_is_kept_and_prepared_once() -> void:
+	var path := _sandbox.scene("bag.tscn", PreparedScreen)
+	_screens.register(&"bag", path)
+	_screens.prepare_all()
+	# Read by the engine's thread, not taken yet.
+	await _wait_for_the_reader()
+	_screens.open(&"bag").close()
+	await _advance_until_prepared()
+	_screens.advance()
+	assert_array(PreparedScreen.prepared).has_size(1)
+	assert_array(_screens.get(&"_to_prepare") as Array).is_empty()
+
+
+func test_stopping_prepares_no_screen_left_to_prepare() -> void:
+	for index in 3:
+		_screens.register(StringName("p%d" % index), _sandbox.scene("p%d.tscn" % index, PreparedScreen))
+	_screens.prepare_all()
+	await _wait_for_the_reader()
+	# The three kept, one prepared.
+	_screens.advance()
+	_screens.stop()
+	_screens.advance()
+	assert_array(PreparedScreen.prepared).has_size(1)
+	assert_bool(_screens.is_prepared()).is_true()
+
+
+func test_stopping_waits_for_the_scene_being_read_reads_no_other_and_prepares_none() -> void:
 	var paths: Array[String] = []
-	for index in 8:
+	# Too many for the engine's thread to read before it is stopped.
+	for index in 40:
 		paths.append(_sandbox.scene("s%d.tscn" % index, PreparedScreen))
 		_screens.register(StringName("s%d" % index), paths[-1])
 	_screens.prepare_all()
 	_screens.stop()
+	# The engine's thread is over: nothing is read as the game ends.
+	assert_object(_screens.get(&"_reader")).is_null()
+	assert_int(paths.filter(func(path: String) -> bool: return ResourceLoader.has_cached(path)).size()).is_less(paths.size())
 	_screens.advance()
 	assert_bool(_screens.is_prepared()).is_true()
 	assert_array(PreparedScreen.prepared).is_empty()
-	var still := paths.filter(func(path: String) -> bool:
-		return ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
-	assert_array(still).is_empty()
+
+
+## Godot's threads, compiling a screen's scripts, can leave their load
+## records behind, leaked as the game ends: the scenes go by the engine's
+## thread instead.
+func test_no_scene_is_asked_of_godots_threads() -> void:
+	var paths: Array[String] = []
+	for index in 4:
+		paths.append(_sandbox.scene("q%d.tscn" % index, PreparedScreen))
+		_screens.register(StringName("q%d" % index), paths[-1])
+	_screens.prepare_all()
+	var asked := func() -> Array:
+		return paths.filter(func(path: String) -> bool:
+			return ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+	assert_array(asked.call()).is_empty()
+	await _advance_until_prepared()
+	assert_array(asked.call()).is_empty()
+	assert_array((_screens.get(&"_kept") as Dictionary).keys()).contains_exactly_in_any_order(paths)
+
+
+## A scene asked of Godot's threads and taken back at once leaves no trace a
+## test can see, yet can leak its load record: the registry never asks.
+func test_the_registry_never_asks_godots_threads_for_a_scene() -> void:
+	var source := FileAccess.get_file_as_string((_screens.get_script() as Script).resource_path)
+	assert_str(source).is_not_empty()
+	assert_str(source).not_contains("load_threaded_request")
+
+
+func test_a_screen_known_as_the_engines_thread_ends_is_read_too() -> void:
+	_screens.register(&"first", _sandbox.scene("first.tscn", PreparedScreen))
+	_screens.prepare_all()
+	# Its thread over, not yet seen over by the registry.
+	await _wait_for_the_reader()
+	var later := _sandbox.scene("later.tscn", PreparedScreen)
+	_screens.register(&"later", later)
+	_screens.prepare_all()
+	await _advance_until_prepared()
+	assert_bool(_screens.is_prepared()).is_true()
+	assert_bool((_screens.get(&"_kept") as Dictionary).has(later)).is_true()
+	assert_array(PreparedScreen.prepared).has_size(2)
 
 
 func test_a_screen_kept_on_close_hides_and_stops_then_opens_again_on_top() -> void:
