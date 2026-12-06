@@ -5,6 +5,8 @@ extends GdUnitTestSuite
 # Struggle.
 
 const World := preload("res://tests/support/battle_world.gd")
+const BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
+const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 
 var _world: World
 
@@ -56,9 +58,9 @@ func test_paralysis_slows_down_but_with_quick_feet() -> void:
 	battle.config.paralysis_chance = 0
 	var own: WgBattler = battle.sides[0][0]
 	own.stages[&"speed"] = 1
-	battle.give_status(own, &"paralysis")
+	BattleStatuses.give_status(battle, own, &"paralysis")
 	# 120 × 1.5 = 180, × 0.25 = 45: slower than 120.
-	assert_int(battle.stat_of(own, &"speed")).is_equal(45)
+	assert_int(BattleFormulas.stat_of(battle, own, &"speed")).is_equal(45)
 	assert_array(_acted(battle, WgBattleChoice.use(0))).is_equal(["used.wild", "used"])
 	own.ability = &"quick_feet"
 	assert_array(_acted(battle, WgBattleChoice.use(0))).is_equal(["used", "used.wild"])
@@ -86,7 +88,7 @@ func test_a_switch_resets_the_stages_and_effects_of_the_one_called_back() -> voi
 	var battle := _battle([_world.make(&"plainmon"), _world.make(&"aquamon")], [_world.make(&"flamon", [&"growl"])])
 	var own: WgBattler = battle.sides[0][0]
 	own.stages[&"attack"] = 2
-	battle.give_status(own, &"confusion")
+	BattleStatuses.give_status(battle, own, &"confusion")
 	_acted(battle, WgBattleChoice.switch_to(1))
 	assert_int(own.stages[&"attack"]).is_equal(0)
 	assert_array(own.effects).is_empty()

@@ -5,6 +5,8 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/battle_world.gd")
 const Catch := preload("res://addons/wildgrass/battle/battle_catch.gd")
+const BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
+const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 
 var _world: World
 
@@ -249,15 +251,15 @@ func test_blocked_by_a_trainer_a_species_never_caught_or_the_flag_the_ball_back(
 func test_a_ball_refused_with_no_room_anywhere() -> void:
 	_ball(&"poke_ball")
 	var battle := _battle()
-	assert_str(battle.item_refusal(&"poke_ball")).is_equal("")
+	assert_str(BattleBag.item_refusal(battle, &"poke_ball")).is_equal("")
 	for index in 6:
 		_world.party.add(_world.make(&"plainmon"))
 	_world.boxes.config().grows = false
 	_world.boxes.config().count = 1
 	_world.boxes.config().size = 1
-	assert_str(battle.item_refusal(&"poke_ball")).is_equal("")
+	assert_str(BattleBag.item_refusal(battle, &"poke_ball")).is_equal("")
 	_world.boxes.store(_world.make(&"plainmon"))
-	assert_str(battle.item_refusal(&"poke_ball")).is_equal("wg.bag.no_room")
+	assert_str(BattleBag.item_refusal(battle, &"poke_ball")).is_equal("wg.bag.no_room")
 
 
 func test_the_one_caught_kept_with_its_ball_its_level_what_its_ball_does_then_received() -> void:
@@ -268,7 +270,7 @@ func test_the_one_caught_kept_with_its_ball_its_level_what_its_ball_does_then_re
 	var friend := _ball(&"friend_ball", {"always": true, "caught_friendship": 200, "caught_heal": true})
 	var foe := battle.active(1)
 	foe.hp = 1
-	battle.give_status(foe, &"sleep")
+	BattleStatuses.give_status(battle, foe, &"sleep")
 	battle.choose(WgBattleChoice.use_item(&"friend_ball"))
 	assert_object(battle.caught_ball).is_same(friend)
 	# The battle written back on it.

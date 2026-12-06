@@ -6,6 +6,8 @@ extends GdUnitTestSuite
 # 50 × 2 / 5 + 2 = 22; × 40 = 880; × 120 / 50 = 2112; / 120 = 17; + 2 = 19.
 
 const World := preload("res://tests/support/battle_world.gd")
+const BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
+const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 
 var _world: World
 
@@ -79,7 +81,7 @@ func test_a_critical_hit_is_half_again_and_ignores_the_stages_against_its_user()
 func test_a_burn_halves_physical_damage_but_with_guts_or_facade() -> void:
 	# A Water: a Fire cannot be burnt.
 	var battle := _pair(&"aquamon", &"plainmon")
-	assert_bool(battle.give_status(battle.sides[0][0], &"burn")).is_true()
+	assert_bool(BattleStatuses.give_status(battle, battle.sides[0][0], &"burn")).is_true()
 	# 17 × 0.5 = 8, + 2 = 10.
 	assert_int(_damage(battle, &"tackle")).is_equal(10)
 	assert_int(_damage(battle, &"facade")).is_equal(19)
@@ -95,8 +97,8 @@ func test_damage_is_at_most_the_target_s_hp() -> void:
 
 
 func test_the_stages_as_the_reference_counts_them() -> void:
-	assert_array([WgBattle.stage_factor(-6), WgBattle.stage_factor(-1), WgBattle.stage_factor(0), WgBattle.stage_factor(2), WgBattle.stage_factor(6)]).is_equal([0.25, 2.0 / 3.0, 1.0, 2.0, 4.0])
-	assert_array([WgBattle.accuracy_factor(-6), WgBattle.accuracy_factor(-1), WgBattle.accuracy_factor(3), WgBattle.accuracy_factor(6)]).is_equal([1.0 / 3.0, 0.75, 2.0, 3.0])
+	assert_array([BattleFormulas.stage_factor(-6), BattleFormulas.stage_factor(-1), BattleFormulas.stage_factor(0), BattleFormulas.stage_factor(2), BattleFormulas.stage_factor(6)]).is_equal([0.25, 2.0 / 3.0, 1.0, 2.0, 4.0])
+	assert_array([BattleFormulas.accuracy_factor(-6), BattleFormulas.accuracy_factor(-1), BattleFormulas.accuracy_factor(3), BattleFormulas.accuracy_factor(6)]).is_equal([1.0 / 3.0, 0.75, 2.0, 3.0])
 
 
 func test_critical_hits_by_stage() -> void:
@@ -108,7 +110,7 @@ func test_critical_hits_by_stage() -> void:
 		var move := _world.moves.find(move_id)
 		var count := 0
 		for _try in 16000:
-			if battle.is_critical(user, target, move):
+			if BattleFormulas.is_critical(battle, user, target, move):
 				count += 1
 		counts[move_id] = count
 	# Stage 1: 1 in 16, 1000 of 16 000; stage 2: 1 in 8, 2000.
@@ -120,7 +122,7 @@ func test_critical_hits_by_stage() -> void:
 	always.critical_rate = 4
 	var said := []
 	for _try in 200:
-		said.append([battle.is_critical(user, target, never), battle.is_critical(user, target, always)])
+		said.append([BattleFormulas.is_critical(battle, user, target, never), BattleFormulas.is_critical(battle, user, target, always)])
 	assert_bool(said.all(func(pair: Array) -> bool: return pair == [false, true])).is_true()
 
 
@@ -136,7 +138,7 @@ func test_accuracy_and_evasion_are_one_stage_bounded() -> void:
 	target.stages[&"evasion"] = -6
 	var hit := 0
 	for _try in 4000:
-		if battle.hits(user, target, move):
+		if BattleFormulas.hits(battle, user, target, move):
 			hit += 1
 	assert_int(hit).is_between(3500, 3700)
 	# A move of 0 accuracy never misses, nor one on its own user.
@@ -145,8 +147,8 @@ func test_accuracy_and_evasion_are_one_stage_bounded() -> void:
 	user.stages[&"accuracy"] = -6
 	var always := true
 	for _try in 200:
-		always = always and battle.hits(user, target, move)
+		always = always and BattleFormulas.hits(battle, user, target, move)
 	move.accuracy = 1
 	for _try in 200:
-		always = always and battle.hits(user, user, move)
+		always = always and BattleFormulas.hits(battle, user, user, move)
 	assert_bool(always).is_true()

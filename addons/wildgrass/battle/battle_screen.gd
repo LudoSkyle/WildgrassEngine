@@ -22,6 +22,7 @@ signal picked(index: int)
 
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
+const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const INTRO_SLIDE := 0.8
@@ -622,7 +623,7 @@ func _bag() -> void:
 		_sound(&"buzzer")
 		return
 	while not battle.is_over() and not battle.has_chosen():
-		var bag_screen := screens.open(&"bag", {"mode": &"battle", "refusal": battle.item_refusal}) as WgBagScreen
+		var bag_screen := screens.open(&"bag", {"mode": &"battle", "refusal": func(id: StringName) -> String: return _BattleBag.item_refusal(battle, id)}) as WgBagScreen
 		if bag_screen == null:
 			return
 		if not bag_screen.is_closed():
@@ -631,7 +632,7 @@ func _bag() -> void:
 		if id.is_empty():
 			return
 		var choice: WgBattleChoice = null
-		match battle.item_target(id):
+		match _BattleBag.item_target(battle, id):
 			&"none":
 				choice = WgBattleChoice.use_item(id)
 			&"active":
@@ -651,8 +652,8 @@ func _item_on_party(id: StringName) -> WgBattleChoice:
 		return WgBattleChoice.use_item(id, own.party_index if own != null else 0, 0)
 	battle.write_back_party()
 	var opened := screens.open(&"party", {
-		"mode": &"battle_item", "item": id, "asks_move": battle.item_asks_move(id),
-		"refusal": func(index: int) -> String: return battle.item_refusal(id, index),
+		"mode": &"battle_item", "item": id, "asks_move": _BattleBag.item_asks_move(battle, id),
+		"refusal": func(index: int) -> String: return _BattleBag.item_refusal(battle, id, index),
 		"battle_moves": func(index: int) -> Array[WgMoveSlot]: return (battle.sides[0][index] as WgBattler).moves if index < battle.sides[0].size() else ([] as Array[WgMoveSlot]),
 	}) as WgPartyScreen
 	if opened == null:

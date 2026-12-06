@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 # used on the battler in the items' place of the turn, each kind's effect.
 
 const World := preload("res://tests/support/battle_world.gd")
+const BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
+const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 
 var _world: World
 
@@ -66,12 +68,12 @@ func test_refused_an_item_not_for_battles_one_not_in_the_bag_one_without_effect(
 	var lure := _item(&"lure", &"repel", {"steps": 100})
 	lure.battle_usable = false
 	var battle := _battle([_world.make(&"plainmon")])
-	assert_str(battle.item_refusal(&"red_flute")).is_equal("wg.bag.not_now")
-	assert_str(battle.item_refusal(&"lure")).is_equal("wg.bag.not_now")
-	assert_str(battle.item_refusal(&"ether")).is_equal("wg.bag.not_now")
+	assert_str(BattleBag.item_refusal(battle, &"red_flute")).is_equal("wg.bag.not_now")
+	assert_str(BattleBag.item_refusal(battle, &"lure")).is_equal("wg.bag.not_now")
+	assert_str(BattleBag.item_refusal(battle, &"ether")).is_equal("wg.bag.not_now")
 	# The bag may show it; the Pokémon at full HP cannot take it.
-	assert_str(battle.item_refusal(&"potion")).is_equal("")
-	assert_str(battle.item_refusal(&"potion", 0)).is_equal("wg.bag.no_effect")
+	assert_str(BattleBag.item_refusal(battle, &"potion")).is_equal("")
+	assert_str(BattleBag.item_refusal(battle, &"potion", 0)).is_equal("wg.bag.no_effect")
 	var events := battle.choose(WgBattleChoice.use_item(&"potion", 0))
 	assert_array(World.keys(events)).is_equal(["wg.bag.no_effect"])
 	assert_bool(battle.has_chosen()).is_false()
@@ -84,8 +86,8 @@ func test_a_revive_only_on_a_fainted_one_back_on_the_bench() -> void:
 	var fainted := _world.make(&"aquamon")
 	fainted.hp = 0
 	var battle := _battle([_world.make(&"plainmon"), fainted])
-	assert_str(battle.item_refusal(&"revive", 0)).is_equal("wg.bag.no_effect")
-	assert_str(battle.item_refusal(&"revive", 1)).is_equal("")
+	assert_str(BattleBag.item_refusal(battle, &"revive", 0)).is_equal("wg.bag.no_effect")
+	assert_str(BattleBag.item_refusal(battle, &"revive", 1)).is_equal("")
 	_turn(battle, WgBattleChoice.use_item(&"revive", 1))
 	var revived: WgBattler = battle.sides[0][1]
 	assert_int(revived.hp).is_equal(revived.max_hp / 2)
@@ -96,16 +98,16 @@ func test_a_full_restore_heals_cures_with_its_words_and_ends_confusion() -> void
 	_item(&"full_restore", &"heal", {"hp_rate": 1.0, "statuses": [&"poison", &"burn", &"confusion"]})
 	var battle := _battle([_world.make(&"plainmon")])
 	var own: WgBattler = battle.sides[0][0]
-	battle.give_status(own, &"burn")
-	battle.give_status(own, &"confusion")
+	BattleStatuses.give_status(battle, own, &"burn")
+	BattleStatuses.give_status(battle, own, &"confusion")
 	own.hp -= 30
 	var events := _turn(battle, WgBattleChoice.use_item(&"full_restore", 0))
 	events = events.filter(func(event: WgBattleEvent) -> bool: return event.key not in ["wg.battle.status.burn", "wg.battle.confused"])
 	assert_array(World.keys(events).slice(0, 4)).is_equal(["wg.battle.item.used", "wg.battle.hp_restored", "wg.battle.cured.burn", "wg.battle.snapped_out"])
 	assert_array([own.hp, own.status, own.effect(&"confusion")]).is_equal([own.max_hp, &"", null])
 	# A status it does not cure and full HP: nothing to do.
-	battle.give_status(own, &"paralysis")
-	assert_str(battle.item_refusal(&"full_restore", 0)).is_equal("wg.bag.no_effect")
+	BattleStatuses.give_status(battle, own, &"paralysis")
+	assert_str(BattleBag.item_refusal(battle, &"full_restore", 0)).is_equal("wg.bag.no_effect")
 
 
 func test_an_ether_gives_pp_to_the_move_chosen() -> void:
@@ -138,9 +140,9 @@ func test_an_x_attack_raises_its_stat_by_its_count_never_past_6() -> void:
 	assert_int(battle.sides[0][0].stages[&"attack"]).is_equal(2)
 	assert_int(own.friendship).is_equal(friendship + 1)
 	battle.sides[0][0].stages[&"attack"] = 6
-	assert_str(battle.item_refusal(&"x_attack", 0)).is_equal("wg.bag.no_effect")
+	assert_str(BattleBag.item_refusal(battle, &"x_attack", 0)).is_equal("wg.bag.no_effect")
 	# Not on the field: nothing to raise.
-	assert_str(battle.item_refusal(&"x_attack", 1)).is_equal("wg.bag.no_effect")
+	assert_str(BattleBag.item_refusal(battle, &"x_attack", 1)).is_equal("wg.bag.no_effect")
 
 
 func test_a_dire_hit_raises_the_critical_stage_by_2_once() -> void:
@@ -150,7 +152,7 @@ func test_a_dire_hit_raises_the_critical_stage_by_2_once() -> void:
 	var events := _turn(battle, WgBattleChoice.use_item(&"dire_hit", 0))
 	assert_array(World.keys(events).slice(0, 2)).is_equal(["wg.battle.item.used", "wg.battle.pumped"])
 	assert_int(own.effect(&"focus_energy").critical_count_modifier(own, battle.active(1), null)).is_equal(2)
-	assert_str(battle.item_refusal(&"dire_hit", 0)).is_equal("wg.bag.no_effect")
+	assert_str(BattleBag.item_refusal(battle, &"dire_hit", 0)).is_equal("wg.bag.no_effect")
 
 
 func test_a_guard_spec_keeps_the_foe_from_lowering_stats_for_5_turns() -> void:
@@ -160,13 +162,13 @@ func test_a_guard_spec_keeps_the_foe_from_lowering_stats_for_5_turns() -> void:
 	assert_array(World.keys(events)).contains(["wg.battle.mist", "wg.battle.mist.protected"])
 	assert_int(battle.sides[0][0].stages[&"attack"]).is_equal(0)
 	# Its own side still lowers its own stats.
-	assert_bool(battle.change_stage(battle.sides[0][0], &"defense", -1, battle.sides[0][0])).is_true()
-	assert_str(battle.item_refusal(&"guard_spec", 0)).is_equal("wg.bag.no_effect")
+	assert_bool(BattleStatuses.change_stage(battle, battle.sides[0][0], &"defense", -1, battle.sides[0][0])).is_true()
+	assert_str(BattleBag.item_refusal(battle, &"guard_spec", 0)).is_equal("wg.bag.no_effect")
 	var said: Array[String] = []
 	for turn in 4:
 		said.append_array(World.keys(_turn(battle, WgBattleChoice.use(0))))
 	assert_array(said).contains(["wg.battle.mist.ended"])
-	assert_object(battle.side_effect(0, &"mist")).is_null()
+	assert_object(BattleStatuses.side_effect(battle, 0, &"mist")).is_null()
 	_turn(battle, WgBattleChoice.use(0))
 	assert_int(battle.sides[0][0].stages[&"attack"]).is_equal(-1)
 
@@ -179,17 +181,17 @@ func test_a_poke_doll_runs_away_at_once_never_from_a_trainer() -> void:
 	assert_str(battle.result).is_equal("fled")
 	assert_int(_world.bag.count(&"poke_doll")).is_equal(2)
 	var trainer := _battle([_world.make(&"plainmon")], [&"splash"], &"trainer")
-	assert_str(trainer.item_refusal(&"poke_doll")).is_equal("wg.bag.not_now")
+	assert_str(BattleBag.item_refusal(trainer, &"poke_doll")).is_equal("wg.bag.not_now")
 	trainer.setup.kind = &"wild"
 	trainer.setup.can_flee = false
-	assert_str(trainer.item_refusal(&"poke_doll")).is_equal("wg.bag.not_now")
+	assert_str(BattleBag.item_refusal(trainer, &"poke_doll")).is_equal("wg.bag.not_now")
 
 
 func test_an_item_not_used_up_stays_in_the_bag() -> void:
 	var flute := _item(&"blue_flute", &"heal", {"statuses": [&"sleep"]}, 1)
 	flute.consumed = false
 	var battle := _battle([_world.make(&"plainmon")])
-	battle.give_status(battle.sides[0][0], &"sleep")
+	BattleStatuses.give_status(battle, battle.sides[0][0], &"sleep")
 	var events := _turn(battle, WgBattleChoice.use_item(&"blue_flute", 0))
 	assert_array(World.keys(events)).contains(["wg.battle.woke_up"])
 	assert_int(_world.bag.count(&"blue_flute")).is_equal(1)
@@ -202,5 +204,5 @@ func test_where_each_item_goes_none_the_active_battler_or_a_pokemon_of_the_party
 	_item(&"potion", &"heal", {"hp": 20})
 	_item(&"ether", &"pp", {"pp": 10})
 	var battle := _battle([_world.make(&"plainmon")])
-	assert_array([&"poke_ball", &"poke_doll", &"x_attack", &"potion", &"ether"].map(battle.item_target)).is_equal([&"none", &"none", &"active", &"party", &"party"])
-	assert_array([battle.item_asks_move(&"ether"), battle.item_asks_move(&"potion"), battle.item_asks_move(&"unknown")]).is_equal([true, false, false])
+	assert_array([&"poke_ball", &"poke_doll", &"x_attack", &"potion", &"ether"].map(func(id: StringName) -> StringName: return BattleBag.item_target(battle, id))).is_equal([&"none", &"none", &"active", &"party", &"party"])
+	assert_array([BattleBag.item_asks_move(battle, &"ether"), BattleBag.item_asks_move(battle, &"potion"), BattleBag.item_asks_move(battle, &"unknown")]).is_equal([true, false, false])

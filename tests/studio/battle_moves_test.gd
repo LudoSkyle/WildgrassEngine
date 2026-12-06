@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/battle_world.gd")
 const StudioProject := preload("res://tests/support/studio_project.gd")
+const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 
 var _world: World
 var _studio: StudioProject.Studio
@@ -74,7 +75,7 @@ func test_studio_s_flags_work_in_a_battle() -> void:
 	assert_array(_turn(battle)).contains(["wg.battle.unaffected.wild"])
 	battle = _battle([&"sacred_fire"])
 	battle.config.thaw_chance = 0
-	battle.give_status(battle.sides[0][0], &"freeze")
+	BattleStatuses.give_status(battle, battle.sides[0][0], &"freeze")
 	var keys := _turn(battle)
 	assert_array(keys).contains(["wg.battle.melted", "wg.battle.used"])
 	# Its one status, at 50 of 100, is the only one: always given.
