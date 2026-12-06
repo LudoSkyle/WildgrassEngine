@@ -1,4 +1,5 @@
 ## Applies `display_config` to a window.
+class_name WgDisplayService
 extends RefCounted
 
 ## Godot's window settings: a project that changed one of them chose its

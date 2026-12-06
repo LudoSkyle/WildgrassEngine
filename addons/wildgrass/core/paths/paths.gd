@@ -1,4 +1,5 @@
 ## Where the engine finds the game's files, and where it writes the player's.
+class_name WgPathsService
 extends RefCounted
 
 ## Emitted the first time a missing asset is reported.

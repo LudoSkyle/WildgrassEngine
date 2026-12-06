@@ -3,6 +3,7 @@
 ## themselves), and runs their lists: one at a time holding the player, the
 ## parallel ones beside it. Lists run here, not in the events, so a list goes
 ## on after a warp frees its map.
+class_name WgEventsService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

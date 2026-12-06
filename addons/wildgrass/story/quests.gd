@@ -1,6 +1,7 @@
 ## Quests: started, counted toward, finished the moment their last objective
 ## is done, failed, claimed. Those the game registers, then its resources
 ## (`res://quests/*.tres`), then what sources give.
+class_name WgQuestsService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

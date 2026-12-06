@@ -1,6 +1,7 @@
 ## What abilities there are: those the game registers, then its resources
 ## (`res://abilities/<id>.tres`), then what sources give, each read the
 ## first time it is asked for. The engine ships none.
+class_name WgAbilitiesService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

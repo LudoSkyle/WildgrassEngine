@@ -1,6 +1,6 @@
 # Feature 0 bis — Services that know each other's types
 
-Status: agreed (Ludovic, 05/12: the six proposals as written); not implemented yet.
+Status: agreed (Ludovic, 05/12: the six proposals as written); step 1 implemented.
 
 The engine is a set of services (`Wildgrass.party`, `.story`, `.bag`…),
 each one replaceable (feature 0). They work together: the battles read the
@@ -118,6 +118,16 @@ with its reason).
 How many places these warnings flag beyond the services (values read from
 JSON, `Variant`s) is measured at step 1; if they are many, decision 4.
 
+**Measured at step 1** (every script of the addon loaded with the two
+warnings as errors; a script whose dependency fails is not checked, so these
+are at least): 414 places.
+- 152 on a value typed `Object`, `RefCounted`, `Node` or another base
+  class: mostly the links to services, which step 2 types.
+- 262 on a `Variant`: a value read from a `Dictionary` or an `Array`
+  (`entry.get(…).to_lower()`), 153 in the Studio layer, 109 in the engine.
+  Each one becomes typed with a cast (`(entry.get(…) as String)`), or a
+  typed local.
+
 ## Decisions for Ludovic
 
 1. **`class_name` or `preload` constants.** Both pass the suite.
@@ -160,8 +170,10 @@ JSON, `Variant`s) is measured at step 1; if they are many, decision 4.
 Each step leaves the suite green and the sample's judges at zero.
 
 1. The `class_name`s, `WgServices` and its builder, the autoload and the
-   tests' world on it; the guard's warnings measured. (small: 47 lines added,
-   92 lines of links become one list)
+   tests' world on it; the guard's warnings measured. Done: 49 services get
+   a class name (47 built by the builder, plus the data and the Studio
+   layer, made by the autoload), `WgServices` holds and links the 47, the
+   autoload and the tests' world call it.
 2. The links, one area at a time, the uses by name going down at each: the
    small areas first (about 50); the party (81); the battles (57); the
    events and the scripts (199).
@@ -176,9 +188,13 @@ Each step leaves the suite green and the sample's judges at zero.
   what it checks, and the sample's judges all at zero, with the engine
   copied fresh (its new `class_name`s seen by a project that never had
   them).
-- **What changes for a game's code** (the API): 47 new global class names
-  (decision 2), and a screen or service given an object that does not
-  extend the service it stands for is refused (it worked by name before).
+- **What changes for a game's code** (the API): 50 new global class names,
+  the 49 services and `WgServices` (decision 2), and a screen or service
+  given an object that does not extend the service it stands for is refused
+  (it worked by name before). `Wildgrass.party` is read-only: a service is
+  replaced by its project setting, before the build, or in
+  `Wildgrass.services` (an assignment to `Wildgrass.party` sets nothing;
+  none in the engine, its tests or the sample).
 - The engine never gets a typed link to the Studio layer (feature 10 bis).
 - A link that did not hold its service strongly (a `weakref`) keeps not
   holding it: the type changes, not who owns whom.

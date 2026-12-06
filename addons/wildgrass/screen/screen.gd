@@ -3,6 +3,7 @@
 ## shake, the view scrolled away from the player, pictures over the map, the
 ## screen held still then shown again through a transition. The state only:
 ## its view (`screen_view.gd`) draws it. Kept by the save.
+class_name WgScreenService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

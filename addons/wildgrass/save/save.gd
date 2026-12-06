@@ -1,4 +1,5 @@
 ## Games kept in slots: the state of every part, written as JSON, read back.
+class_name WgSaveService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

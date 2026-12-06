@@ -5,6 +5,7 @@
 ## (`nature`). Each may change the Pokémon's `friendship` (signed). `add_to()`
 ## gives them to the items, and makes the kinds not made yet say so; `heal()`…
 ## make a kind's use for another kind, with a reader of its fields.
+class_name WgItemEffectsService
 extends RefCounted
 
 ## A stat's word, as the summary says it.

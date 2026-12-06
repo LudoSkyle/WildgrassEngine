@@ -107,7 +107,6 @@ func test_a_story_condition_reads_the_moment() -> void:
 
 func test_the_game_s_own_hour_is_saved_and_a_new_game_starts_at_the_start_hour() -> void:
 	_settings({"source": "game", "start_hour": 8.0, "minutes_per_second": 1.0})
-	_world.save.add_part(&"daytime", _world.daytime.state, _world.daytime.restore, _world.daytime.reset)
 	_world.daytime.advance(120.0)
 	assert_bool(_world.save.write(1)).is_true()
 	_world.save.new_game(2)

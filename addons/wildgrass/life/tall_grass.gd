@@ -3,6 +3,7 @@
 ## says so in its data: `front_source`, the source of its front strip (same
 ## atlas coordinates; 0: none), and `rustle`, the coordinates it goes
 ## through.
+class_name WgGrassService
 extends RefCounted
 
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")

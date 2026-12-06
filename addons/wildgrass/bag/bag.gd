@@ -1,4 +1,5 @@
 ## What the player carries: items, in the order received, and money.
+class_name WgBagService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

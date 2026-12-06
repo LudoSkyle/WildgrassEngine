@@ -1,5 +1,6 @@
 ## Makes Pokémon as the reference does, and binds each to the game's data:
 ## its species, its nature, the moves. Every draw goes through `random`.
+class_name WgPokemonService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

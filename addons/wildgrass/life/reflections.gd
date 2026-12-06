@@ -1,6 +1,7 @@
 ## Reflections: a walker over water one sees oneself in (tile data
 ## `reflects`, the topmost tile deciding) shows its current picture flipped
 ## below its ground line, cut to the water it falls in.
+class_name WgReflectionsService
 extends RefCounted
 
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")

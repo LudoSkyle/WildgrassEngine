@@ -1,6 +1,7 @@
 ## What the game sounds like: music and ambience crossfaded, jingles that
 ## pause the music, effects over everything, cries, and the named sounds of
 ## the `audio` config. The engine ships no sound.
+class_name WgAudioService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

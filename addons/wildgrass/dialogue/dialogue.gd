@@ -1,6 +1,7 @@
 ## Messages written in a box, and questions. Opens the box screen, queues what
 ## is said, and closes the box at the end of the frame in which the last
 ## message ended.
+class_name WgDialogueService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

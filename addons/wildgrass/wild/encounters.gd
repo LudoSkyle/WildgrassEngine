@@ -1,6 +1,7 @@
 ## Wild Pokémon: the tables found by id (registered, then
 ## `res://encounters/<id>.tres`, then what sources give), and drawing one
 ## among the current map's tables.
+class_name WgEncountersService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

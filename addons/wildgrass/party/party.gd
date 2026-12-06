@@ -2,6 +2,7 @@
 ## Pokémon, in order. A Pokémon added is bound to the game's data and
 ## recorded by the Pokédex; the party is kept by the save, each Pokémon as
 ## data.
+class_name WgPartyService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

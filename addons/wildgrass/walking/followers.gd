@@ -1,6 +1,7 @@
 ## The line of followers behind the traveller: people first, in the order
 ## added, then the Pokémon. Each follows the one before it, the first the
 ## traveller. The line never goes with a map.
+class_name WgFollowersService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

@@ -1,4 +1,5 @@
 ## Loads maps and moves the traveller between and within them.
+class_name WgMapsService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

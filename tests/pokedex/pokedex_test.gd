@@ -169,8 +169,6 @@ func test_an_empty_list_of_pokedexes_is_corrected() -> void:
 
 
 func test_saved_and_restored_whole_a_new_game_seeing_nothing() -> void:
-	_world.save.add_part(&"pokedex", _world.pokedex.state, _world.pokedex.restore, _world.pokedex.reset)
-	_world.hooks.add(&"save_summary", &"pokedex", _world.pokedex.save_summary)
 	_world.pokedex.register(_dex(&"kanto", [&"bulbasaur", &"rattata"]))
 	var pokedex := _world.pokedex
 	pokedex.see(&"rattata", 1)

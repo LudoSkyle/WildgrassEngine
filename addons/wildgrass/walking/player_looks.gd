@@ -3,6 +3,7 @@
 ## whenever either changes), or a sheet a list set (RPG Maker's Change Actor
 ## Graphic: shown until a look is set, or, with a look, until its state
 ## changes, as the reference's). Kept by the save.
+class_name WgPlayerLookService
 extends RefCounted
 
 const _Maps := preload("res://addons/wildgrass/maps/maps.gd")

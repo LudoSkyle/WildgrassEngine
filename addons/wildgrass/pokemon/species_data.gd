@@ -1,6 +1,7 @@
 ## What species there are: those the game registers, then its resources
 ## (`res://pokemon/<id>.tres`), then what sources give, each read the first
 ## time it is asked for, no picture loaded before it shows.
+class_name WgSpeciesService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

@@ -1,5 +1,6 @@
 ## Battles (feature 33): makes them, knows the moves' procedures, and plays
 ## a wild one on the battle screen. `Wildgrass.battles`.
+class_name WgBattlesService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")

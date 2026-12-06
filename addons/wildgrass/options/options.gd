@@ -1,5 +1,6 @@
 ## The player's options: what can be set, each applied as it changes and kept
 ## on the player's machine, apart from any saved game.
+class_name WgOptionsService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

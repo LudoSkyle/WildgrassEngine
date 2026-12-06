@@ -2,6 +2,7 @@
 ## list species in a region's order: those the game registers, then its
 ## resources (`res://dex/<id>.tres`), then what sources give; `national`, if
 ## none has that id, is every species by national number.
+class_name WgPokedexService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

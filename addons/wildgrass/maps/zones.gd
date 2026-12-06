@@ -2,6 +2,7 @@
 ## (`res://zones/<id>.tres`), then what sources give. And the place's banner,
 ## shown when the traveller arrives in a zone whose name differs from the
 ## last one's, once no transition covers the map.
+class_name WgZonesService
 extends RefCounted
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")

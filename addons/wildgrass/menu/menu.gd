@@ -1,5 +1,6 @@
 ## The pause menu: its entries, in order, each shown while its story condition
 ## holds, and the `menu` screen that lists them.
+class_name WgMenuService
 extends RefCounted
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
