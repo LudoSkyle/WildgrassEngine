@@ -159,7 +159,7 @@ func test_with_no_words_given_the_engine_s_screens_show_keys_and_no_english() ->
 	debug.close()
 	var title := _world.title.show_title()
 	title.set_process(false)
-	title.advance(30.0)
+	(title as WgTitleScreen).advance(30.0)
 	shown[&"title"] = _english(_texts_of(title))
 	title.close()
 	var empty: Dictionary[String, Array] = {}

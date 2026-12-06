@@ -174,7 +174,7 @@ func test_a_wild_troop_s_battle_is_a_wild_battle_another_kept() -> void:
 	assert_array([built[0] is WgEventWildBattle, built[1] is WgEventWildBattle, built[2] is WgEventRaw]).is_equal([true, true, true])
 	# Its "can lose" kept; its "can escape" left out, as the reference: a
 	# switch keeps the player from running away.
-	assert_array([built[0].can_lose, built[1].can_lose, built[1].can_flee]).is_equal([false, true, true])
+	assert_array([(built[0] as WgEventWildBattle).can_lose, (built[1] as WgEventWildBattle).can_lose, (built[1] as WgEventWildBattle).can_flee]).is_equal([false, true, true])
 
 
 func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() -> void:
@@ -355,10 +355,11 @@ func test_a_script_s_method_drops_its_modules_and_receivers() -> void:
 
 
 static func move_route(steps: Array, repeat := false) -> Dictionary:
-	var made := {"class": "RPG::MoveRoute", "repeat": repeat, "skippable": false, "list": []}
+	var list: Array = []
+	var made := {"class": "RPG::MoveRoute", "repeat": repeat, "skippable": false, "list": list}
 	for step: Array in steps:
-		made["list"].append({"class": "RPG::MoveCommand", "code": step[0], "parameters": step.slice(1)})
-	made["list"].append({"class": "RPG::MoveCommand", "code": 0, "parameters": []})
+		list.append({"class": "RPG::MoveCommand", "code": step[0], "parameters": step.slice(1)})
+	list.append({"class": "RPG::MoveCommand", "code": 0, "parameters": []})
 	return made
 
 

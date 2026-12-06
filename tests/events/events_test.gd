@@ -112,7 +112,7 @@ func test_an_event_shows_its_last_page_whose_condition_holds_chosen_again_as_the
 func test_no_page_hides_it_it_neither_blocks_nor_starts_but_stays() -> void:
 	var event := _event(Vector2i(5, 4), [page([switch_on()], {"condition": "switch_9"})])
 	assert_object(event.page).is_null()
-	assert_bool(event.get_node("Sprite").visible).is_false()
+	assert_bool((event.get_node("Sprite") as CanvasItem).visible).is_false()
 	assert_object(_world.walkers.at(Vector2i(5, 4))).is_null()
 	_world.walkers.interact(_player)
 	_advance(3)

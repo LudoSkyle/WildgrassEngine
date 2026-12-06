@@ -11,7 +11,7 @@ var _objects: Array = []
 
 
 static func bytes_of(value: Variant) -> PackedByteArray:
-	var writer: RefCounted = load("res://tests/support/marshal_writer.gd").new()
+	var writer: RefCounted = (load("res://tests/support/marshal_writer.gd") as GDScript).new()
 	return writer.call("write", value)
 
 

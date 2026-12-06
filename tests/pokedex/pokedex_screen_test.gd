@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
+const Engine_ := preload("res://addons/wildgrass/wildgrass.gd")
 
 var _world: World
 
@@ -9,7 +10,7 @@ func before_test() -> void:
 	_world = World.new(self)
 	_world.screens.register(&"pokedex", "res://addons/wildgrass/pokedex/pokedex_screen.tscn")
 	_world.screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
-	var names := ["Bulbasaur", "Ivysaur", "Venusaur", "Charmander", "Charmeleon", "Charizard", "Squirtle", "Wartortle", "Blastoise", "Caterpie", "Metapod", "Butterfree", "Weedle", "Kakuna", "Beedrill"]
+	var names: Array[String] = ["Bulbasaur", "Ivysaur", "Venusaur", "Charmander", "Charmeleon", "Charizard", "Squirtle", "Wartortle", "Blastoise", "Caterpie", "Metapod", "Butterfree", "Weedle", "Kakuna", "Beedrill"]
 	for index in names.size():
 		var species := WgSpecies.new()
 		species.id = StringName(names[index].to_lower())
@@ -229,7 +230,7 @@ func test_the_rows_say_their_words_in_the_language() -> void:
 
 
 func test_opened_by_the_pause_menu_from_the_engine() -> void:
-	var engine := get_tree().root.get_node("Wildgrass")
+	var engine := get_tree().root.get_node("Wildgrass") as Engine_
 	assert_array(engine.menu.entries().slice(0, 2)).is_equal([&"pokedex", &"pokemon"])
 	assert_str(engine.screens.scene_path(&"pokedex")).is_equal("res://addons/wildgrass/pokedex/pokedex_screen.tscn")
 	assert_str(engine.screens.scene_path(&"pokedex_entry")).is_equal("res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")

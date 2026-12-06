@@ -118,7 +118,7 @@ func test_a_target_more_than_a_name_is_matched_by_the_hook_and_an_empty_one_take
 	quests.register(_quest(&"froslass", [_objective(&"catch_pokemon", "", 1)]))
 	quests.register(_quest(&"eggs", [_objective(&"obtain_egg", "", 2)]))
 	_world.hooks.add(&"quest_match", &"pokemon", func(matches: bool, objective: WgQuestObjective, target: Variant) -> bool:
-		return target is Dictionary and target.get("species") == "froslass" if objective.kind == &"catch_pokemon" else matches)
+		return target is Dictionary and (target as Dictionary).get("species") == "froslass" if objective.kind == &"catch_pokemon" else matches)
 	quests.start(&"froslass")
 	quests.start(&"eggs")
 	quests.record(&"catch_pokemon", {"species": "snorunt"})

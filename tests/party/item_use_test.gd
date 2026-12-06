@@ -142,7 +142,7 @@ func _apply(id: StringName, pokemon: WgPokemon) -> Array:
 func test_heal_restores_hp_and_cures_its_statuses_and_says_so() -> void:
 	var pichu := _make(&"pichu")
 	var most := pichu.max_hp()
-	assert_bool(_world.items.pokemon_use_of(_world.items.item(&"potion"))["can"].call(_world.items.item(&"potion"), pichu)).is_false()
+	assert_bool((_world.items.pokemon_use_of(_world.items.item(&"potion"))["can"] as Callable).call(_world.items.item(&"potion"), pichu)).is_false()
 	pichu.hp = most - 15
 	assert_array(await _apply(&"potion", pichu)).is_equal([true, 1, ["Pichu recovered 15 HP."]])
 	assert_int(pichu.hp).is_equal(most)
@@ -153,7 +153,7 @@ func test_heal_restores_hp_and_cures_its_statuses_and_says_so() -> void:
 	# A status it doesn't cure: nothing to do.
 	pichu.status = &"paralysis"
 	var antidote := _world.items.item(&"antidote")
-	assert_bool(_world.items.pokemon_use_of(antidote)["can"].call(antidote, pichu)).is_false()
+	assert_bool((_world.items.pokemon_use_of(antidote)["can"] as Callable).call(antidote, pichu)).is_false()
 	pichu.status = &""
 	# A rate too small still gives 1.
 	pichu.hp = most - 5
@@ -172,37 +172,37 @@ func test_a_fainted_one_only_takes_a_revive_and_an_egg_nothing() -> void:
 	var pichu := _make(&"pichu", {"hp": 0})
 	var item := _world.items.item(&"potion")
 	var how := _world.items.pokemon_use_of(item)
-	assert_bool(how["can"].call(item, pichu)).is_false()
+	assert_bool((how["can"] as Callable).call(item, pichu)).is_false()
 	var revive := _world.items.item(&"revive")
 	var revives := _world.items.pokemon_use_of(revive)
-	assert_bool(revives["can"].call(revive, _make(&"eevee"))).is_false()
+	assert_bool((revives["can"] as Callable).call(revive, _make(&"eevee"))).is_false()
 	assert_array(await _apply(&"revive", pichu)).is_equal([true, 1, ["Pichu recovered %d HP." % (pichu.max_hp() / 2)]])
 	var egg := _make(&"eevee", {"steps_left": 100})
 	egg.hp = 1
 	egg.status = &"poison"
 	for id: StringName in [&"potion", &"antidote", &"revive", &"ether", &"elixir", &"pp_up", &"protein", &"adamant_mint"]:
 		var found := _world.items.item(id)
-		assert_bool(_world.items.pokemon_use_of(found)["can"].call(found, egg)).override_failure_message(String(id)).is_false()
+		assert_bool((_world.items.pokemon_use_of(found)["can"] as Callable).call(found, egg)).override_failure_message(String(id)).is_false()
 
 
 func test_pp_items_work_on_a_move_or_on_every_move() -> void:
 	var pichu := _make(&"pichu")
 	var ether := _world.items.item(&"ether")
 	var how := _world.items.pokemon_use_of(ether)
-	assert_bool(how["can"].call(ether, pichu)).is_false()
+	assert_bool((how["can"] as Callable).call(ether, pichu)).is_false()
 	pichu.moves[0].pp = 1
 	pichu.moves[1].pp = 38
-	assert_bool(how["can"].call(ether, pichu)).is_true()
-	assert_bool(how["move_can"].call(ether, pichu, pichu.moves[0])).is_true()
-	assert_bool(how["move_can"].call(ether, pichu, pichu.moves[1])).is_true()
+	assert_bool((how["can"] as Callable).call(ether, pichu)).is_true()
+	assert_bool((how["move_can"] as Callable).call(ether, pichu, pichu.moves[0])).is_true()
+	assert_bool((how["move_can"] as Callable).call(ether, pichu, pichu.moves[1])).is_true()
 	pichu.moves[1].pp = 40
-	assert_bool(how["move_can"].call(ether, pichu, pichu.moves[1])).is_false()
+	assert_bool((how["move_can"] as Callable).call(ether, pichu, pichu.moves[1])).is_false()
 	assert_str(how["move_text"]).is_equal("wg.party.which_move_pp")
-	how["move_use"].call(ether, pichu, pichu.moves[0])
+	(how["move_use"] as Callable).call(ether, pichu, pichu.moves[0])
 	assert_int(pichu.moves[0].pp).is_equal(11)
 	# Never past its most.
 	pichu.moves[0].pp = 30
-	how["move_use"].call(ether, pichu, pichu.moves[0])
+	(how["move_use"] as Callable).call(ether, pichu, pichu.moves[0])
 	assert_int(pichu.moves[0].pp).is_equal(35)
 	pichu.moves[0].pp = 11
 	pichu.moves[1].pp = 35
@@ -216,16 +216,16 @@ func test_pp_up_raises_a_move_s_pp_by_a_fifth_up_to_eight_fifths() -> void:
 	var how := _world.items.pokemon_use_of(up)
 	var tackle := pichu.moves[0]
 	tackle.pp = 3
-	how["move_use"].call(up, pichu, tackle)
+	(how["move_use"] as Callable).call(up, pichu, tackle)
 	assert_array([tackle.max_pp, tackle.pp]).is_equal([42, 42])
 	for _time in 3:
-		how["move_use"].call(up, pichu, tackle)
+		(how["move_use"] as Callable).call(up, pichu, tackle)
 	assert_int(tackle.max_pp).is_equal(56)
-	assert_bool(how["move_can"].call(up, pichu, tackle)).is_false()
+	assert_bool((how["move_can"] as Callable).call(up, pichu, tackle)).is_false()
 	var top := _world.items.item(&"pp_max")
-	_world.items.pokemon_use_of(top)["move_use"].call(top, pichu, pichu.moves[1])
+	(_world.items.pokemon_use_of(top)["move_use"] as Callable).call(top, pichu, pichu.moves[1])
 	assert_int(pichu.moves[1].max_pp).is_equal(64)
-	assert_bool(_world.items.pokemon_use_of(top)["can"].call(top, pichu)).is_false()
+	assert_bool((_world.items.pokemon_use_of(top)["can"] as Callable).call(top, pichu)).is_false()
 
 
 func test_ev_items_ask_how_many_and_stop_at_the_limits() -> void:
@@ -238,9 +238,9 @@ func test_ev_items_ask_how_many_and_stop_at_the_limits() -> void:
 	_world.bag.add(&"protein", 5)
 	var protein := _world.items.item(&"protein")
 	var how := _world.items.pokemon_use_of(protein)
-	assert_bool(how["can"].call(protein, pichu)).is_true()
+	assert_bool((how["can"] as Callable).call(protein, pichu)).is_true()
 	var run := [null]
-	var running := func() -> void: run[0] = await how["use"].call(protein, pichu)
+	var running := func() -> void: run[0] = await (how["use"] as Callable).call(protein, pichu)
 	running.call()
 	_write()
 	assert_str(_box_text()).is_equal("How many Proteins would you like to use?")
@@ -252,12 +252,12 @@ func test_ev_items_ask_how_many_and_stop_at_the_limits() -> void:
 	_press("ui_accept")
 	await _settle()
 	assert_array([run[0], pichu.evs[&"attack"]]).is_equal([3, 25])
-	assert_bool(how["can"].call(protein, pichu)).is_false()
+	assert_bool((how["can"] as Callable).call(protein, pichu)).is_false()
 	# Lowering, one at a time when one is enough: no question.
 	pichu.evs[&"hp"] = 5
 	assert_array(await _apply(&"pomeg", pichu)).is_equal([true, 1, ["Pichu's base HP fell!"]])
 	assert_int(pichu.evs[&"hp"]).is_equal(0)
-	assert_bool(_world.items.pokemon_use_of(_world.items.item(&"pomeg"))["can"].call(_world.items.item(&"pomeg"), pichu)).is_false()
+	assert_bool((_world.items.pokemon_use_of(_world.items.item(&"pomeg"))["can"] as Callable).call(_world.items.item(&"pomeg"), pichu)).is_false()
 
 
 func test_a_mint_changes_the_nature() -> void:
@@ -265,7 +265,7 @@ func test_a_mint_changes_the_nature() -> void:
 	assert_array(await _apply(&"adamant_mint", pichu)).is_equal([true, 1, ["Pichu's stats may have changed due to the effects of the Adamant Mint!"]])
 	assert_int(pichu.nature).is_equal(1)
 	var mint := _world.items.item(&"adamant_mint")
-	assert_bool(_world.items.pokemon_use_of(mint)["can"].call(mint, pichu)).is_false()
+	assert_bool((_world.items.pokemon_use_of(mint)["can"] as Callable).call(mint, pichu)).is_false()
 
 
 ## The bag's use of `id` run aside, its result in `got`.

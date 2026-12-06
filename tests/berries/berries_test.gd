@@ -12,7 +12,7 @@ const MAP := &"garden"
 var _world: World
 var _player: WgWalker
 var _sheets: Dictionary[String, Texture2D] = {}
-var _berries: Object
+var _berries: WgBerriesService
 
 
 func before_test() -> void:

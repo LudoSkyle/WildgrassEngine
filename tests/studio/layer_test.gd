@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const EngineWords := preload("res://tests/support/engine_words.gd")
+const Engine_ := preload("res://addons/wildgrass/wildgrass.gd")
 const World := preload("res://tests/support/walking_world.gd")
 const StudioProject := preload("res://tests/support/studio_project.gd")
 
@@ -324,7 +325,7 @@ func test_installed_once_only() -> void:
 
 
 func test_a_godot_project_never_meets_the_layer() -> void:
-	var engine := get_tree().root.get_node("Wildgrass")
+	var engine := get_tree().root.get_node("Wildgrass") as Engine_
 	assert_object(engine.studio).is_not_null()
 	assert_bool(engine.studio.installed).is_false()
 	assert_str(engine.texts.label("wg.menu.bag")).is_equal("Bag")

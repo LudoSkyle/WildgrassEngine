@@ -210,7 +210,7 @@ func test_text_options_move_the_messages_and_look_to_turns_the_player() -> void:
 	_world.walkers.interact(_player)
 	_advance()
 	_written()
-	assert_str(str(_world.dialogue.box.get(&"_options").get("place"))).is_equal("top")
+	assert_str(str((_world.dialogue.box.get(&"_options") as Dictionary).get("place"))).is_equal("top")
 	assert_that(_player.facing).is_equal(Vector2i.LEFT)
 
 

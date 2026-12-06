@@ -260,7 +260,7 @@ func test_an_animated_tileset_s_frames_are_a_row_each_in_a_texture_of_their_own(
 	assert_array(written.map(func(path: String) -> String: return path.get_file())).contains_exactly_in_any_order(["water.png", "water-animated.png"])
 	var strip := Image.load_from_file(_world.sandbox.root + "maps/tiles/water-animated.png")
 	assert_that(strip.get_size()).is_equal(Vector2i(64, 32))
-	var rows := [[0, 1, 2, 3], [3, 2]]
+	var rows: Array[Array] = [[0, 1, 2, 3], [3, 2]]
 	for row: int in rows.size():
 		for index: int in rows[row].size():
 			assert_that(strip.get_pixel(index * 16 + 8, row * 16 + 8)).is_equal(WATER_COLOURS[rows[row][index]])
@@ -665,7 +665,7 @@ func test_a_map_s_events_are_written_in_its_scene_their_sheets_and_common_events
 	var first: WgEvent = events[0]
 	assert_that(first.position).is_equal(Vector2(40, 24))
 	assert_object(first.pages[0].sheet).is_not_null()
-	assert_array(first.pages[0].commands.map(func(made: WgEventCommand) -> String: return made.get_script().get_global_name())).is_equal(["WgEventSay", "WgEventIf", "WgEventBlockEnd"])
+	assert_array(first.pages[0].commands.map(func(made: WgEventCommand) -> String: return (made.get_script() as Script).get_global_name())).is_equal(["WgEventSay", "WgEventIf", "WgEventBlockEnd"])
 	assert_str((first.pages[0].commands[0] as WgEventSay).text).is_equal("Hi\nthere")
 	assert_str((first.pages[0].commands[1] as WgEventIf).item).is_equal("potion")
 	assert_str(String((events[1] as WgEvent).pages[0].commands[0].get(&"map"))).is_equal("map002")

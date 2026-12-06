@@ -226,10 +226,10 @@ func test_choosing_a_berry_opens_the_bag_on_its_berries_studio_s_number_or_none(
 
 func test_the_studio_layer_names_its_context_unless_the_game_names_one() -> void:
 	_world.sandbox.set_setting(WgScriptContext.SETTING, "")
-	var studio: Object = _Studio.new(World.Paths.new(false), _world.logger, _world.config, _world.hooks)
-	studio.call(&"name_script_context")
+	var studio: WgStudioService = _Studio.new(World.Paths.new(false), _world.logger, _world.config, _world.hooks)
+	studio.name_script_context()
 	assert_str(str(ProjectSettings.get_setting(WgScriptContext.SETTING))).is_equal(_Studio.SCRIPT_CONTEXT)
-	studio.call(&"uninstall")
+	studio.uninstall()
 	assert_str(str(ProjectSettings.get_setting(WgScriptContext.SETTING))).is_empty()
 	_world.sandbox.set_setting(WgScriptContext.SETTING, "res://game_context.gd")
 	var other: Object = _Studio.new(World.Paths.new(false), _world.logger, _world.config, _world.hooks)
@@ -724,7 +724,7 @@ wait_charset_animation(4)")
 func test_paths_as_studio_asks_for_them() -> void:
 	var event := _event(Vector2i(2, 3), 4)
 	await _script("get_character(4).find_path({to = [7, 3], radius = 1, tries = &\"infinity\", running = true})", event)
-	var path: RefCounted = _world.events._movers[event].path
+	var path := _world.events._movers[event].path
 	assert_array([path.target_cell, path.radius, path.tries, path.running]).is_equal([Vector2i(7, 3), 1, -1, true])
 	# From the map's origin, not the world's.
 	_world.maps.current.position = Vector2(32, 16)
@@ -769,7 +769,7 @@ func test_emotions_as_studio_shows_them_and_waits() -> void:
 	var run := _Run.new(_world.events)
 	run.setup([] as Array[WgEventCommand], event)
 	await run.run_script("emotion(&\"joy\", -1, 20, {oy_offset = 6})")
-	var shown: RefCounted = _world.particles.shown[0]
+	var shown := _world.particles.shown[0]
 	assert_array([shown.walker, shown.offset.y, run.wait_left]).is_equal([_player, 16.0, 20.0 / 60.0])
 	# Ruby's `emotion(:joy, wait=70, oy_offset: 4)`: 70 is the character; none.
 	run.wait_left = 0.0
@@ -780,7 +780,7 @@ func test_emotions_as_studio_shows_them_and_waits() -> void:
 	assert_array([_world.particles.shown[1].offset.y, run.wait_left]).is_equal([14.0, 34.0 / 60.0])
 	_world.particles.shown.pop_back()
 	await run.run_script("emotion(&\"joy\")\nemotion_on_multiple_npc(&\"joy\", [-1, 4], 50)")
-	assert_array(_world.particles.shown.map(func(item: RefCounted) -> WgWalker: return item.walker)).is_equal([_player, event, _player, event])
+	assert_array(_world.particles.shown.map(func(item: WgParticlesService.Shown) -> WgWalker: return item.walker)).is_equal([_player, event, _player, event])
 	assert_float(run.wait_left).is_equal_approx(50.0 / 60.0, 0.0001)
 	# A character's: its route waits.
 	_world.events.force_route(event, Moves.route([WgMoveStep.Kind.WAIT]))

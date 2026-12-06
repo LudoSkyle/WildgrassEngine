@@ -168,7 +168,7 @@ func test_hard_only_those_that_met_the_foe_or_hold_the_exp_share() -> void:
 	battle.setup.hard_experience = true
 	battle.start()
 	assert_array(battle.sides[0][0].met).is_equal([battle.sides[1][0]])
-	battle.sides[0][1].met.append(battle.sides[1][0])
+	(battle.sides[0][1] as WgBattler).met.append(battle.sides[1][0])
 	assert_array(_shares(battle)).is_equal([[&"plainmon", 71, false], [&"aquamon", 35, false], [&"mudmon", 35, false]])
 	# With the Exp. Share in the bag, all of them.
 	battle.setup.exp_share = true

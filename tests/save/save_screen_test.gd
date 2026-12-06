@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
+const Engine_ := preload("res://addons/wildgrass/wildgrass.gd")
 
 var _world: World
 var _results: Array[bool] = []
@@ -137,7 +138,7 @@ func test_a_game_with_no_zone_is_shown_by_its_map() -> void:
 
 
 func test_opened_by_name_alone_it_uses_the_engine_s_services() -> void:
-	var engine := get_tree().root.get_node("Wildgrass")
+	var engine := get_tree().root.get_node("Wildgrass") as Engine_
 	assert_str(engine.screens.scene_path(&"save")).is_equal("res://addons/wildgrass/save/save_screen.tscn")
 	var screen := engine.screens.open(&"save") as WgSaveScreen
 	assert_object(screen.save).is_same(engine.save)

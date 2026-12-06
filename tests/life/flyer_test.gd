@@ -204,6 +204,6 @@ func test_its_shadow_turns_turquoise_over_water() -> void:
 	flyer.position = _world.tiles.center_of(Vector2i(3, 2))
 	flyer.advance(0.0)
 	assert_that(flyer.shadow.color).is_equal(Color(0, 0.33, 0.4, 0.33))
-	T.layer(_map, _map.get_child(1).tile_set, {Vector2i(3, 2): T.JETTY}, 0)
+	T.layer(_map, (_map.get_child(1) as TileMapLayer).tile_set, {Vector2i(3, 2): T.JETTY}, 0)
 	flyer.advance(0.0)
 	assert_that(flyer.shadow.color).is_equal(Color(0, 0, 0, 0.26))
