@@ -56,7 +56,9 @@ func test_the_leading_foot_changes_each_step_for_each_walker() -> void:
 	var walker := _world.walker(Vector2i(1, 5))
 	_walk(walker, Vector2i.RIGHT)
 	_walk(walker, Vector2i.RIGHT)
-	assert_array(_places()).contains_exactly([Vector2(22, 95), Vector2(26, 89), Vector2(42, 95), Vector2(38, 89)])
+	assert_array(_places()).contains_exactly(
+		[Vector2(22, 95), Vector2(26, 89), Vector2(42, 95), Vector2(38, 89)]
+	)
 	var other := _world.walker(Vector2i(6, 5))
 	_walk(other, Vector2i.LEFT)
 	# Its own first step: centre (104, 88), side (0, -1), the leading foot behind.
@@ -127,9 +129,13 @@ func test_the_configs_picture_gives_each_print_its_direction_and_foot() -> void:
 
 
 func test_a_missing_picture_is_reported_once_and_the_oval_drawn() -> void:
-	_world.config.get_config(&"footprints").load_data({"texture": "res://nowhere/prints.png"}, "test")
+	_world.config.get_config(&"footprints").load_data(
+		{"texture": "res://nowhere/prints.png"}, "test"
+	)
 	var missing: Array[String] = []
-	_world.paths.asset_missing.connect(func(path: String, _requester: String) -> void: missing.append(path))
+	_world.paths.asset_missing.connect(
+		func(path: String, _requester: String) -> void: missing.append(path)
+	)
 	var walker := _world.walker(Vector2i(2, 5))
 	_walk(walker, Vector2i.RIGHT)
 	_walk(walker, Vector2i.RIGHT)

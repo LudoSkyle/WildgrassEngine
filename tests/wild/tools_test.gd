@@ -25,7 +25,16 @@ func before_test() -> void:
 	magikarp.name = "Magikarp"
 	var form := WgSpeciesForm.new()
 	form.female_rate = -1.0
-	form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
+	form.base_stats.assign(
+		{
+			&"hp": 40,
+			&"attack": 40,
+			&"defense": 40,
+			&"speed": 40,
+			&"special_attack": 40,
+			&"special_defense": 40
+		}
+	)
 	form.abilities.assign([&"swift_swim"])
 	magikarp.forms.append(form)
 	_world.species.register(magikarp)
@@ -51,7 +60,8 @@ func before_test() -> void:
 	_node.tables.append(rod)
 	_world.maps.current.add_child(_node)
 	_world.party.add(_world.pokemon.make(&"magikarp", 10, {"nature": &"hardy"}))
-	_world.encounters.start = func(pokemon: Dictionary) -> void: _met.append("%s %d" % [pokemon["species"], pokemon["level"]])
+	_world.encounters.start = func(pokemon: Dictionary) -> void:
+		_met.append("%s %d" % [pokemon["species"], pokemon["level"]])
 	_world.encounters.seed(4)
 
 
@@ -81,8 +91,18 @@ func test_a_bite_by_the_rod_the_lead_and_the_cells_around() -> void:
 
 
 func test_a_tool_draws_from_the_cell_faced_kept_for_the_wild_battle() -> void:
-	assert_array([_world.encounters.can_draw_facing(_player, &"old_rod"), _world.encounters.can_draw_facing(_player, &"good_rod")]).is_equal([true, false])
-	assert_dict(_world.encounters.draw_facing(_player, &"old_rod")).contains_key_value("species", &"magikarp")
+	(
+		assert_array(
+			[
+				_world.encounters.can_draw_facing(_player, &"old_rod"),
+				_world.encounters.can_draw_facing(_player, &"good_rod")
+			]
+		)
+		. is_equal([true, false])
+	)
+	assert_dict(_world.encounters.draw_facing(_player, &"old_rod")).contains_key_value(
+		"species", &"magikarp"
+	)
 	assert_str(_world.encounters.pending["species"]).is_equal("magikarp")
 	assert_str(_world.encounters.take_pending()["species"]).is_equal("magikarp")
 	assert_dict(_world.encounters.pending).is_empty()
@@ -109,7 +129,10 @@ func test_an_event_s_wild_battle_meets_the_one_kept_and_nothing_else() -> void:
 		_met.append("%s %d" % [pokemon["species"], pokemon["level"]])
 		rules.append([pokemon.get("can_flee"), pokemon.get("can_lose")])
 	var commands: Array[WgEventCommand] = [battle, WgEventWildBattle.new(), ended]
-	event.pages = [Events.page(commands, {"trigger": WgEventPage.Trigger.AUTORUN}), Events.page([], {"condition": "local:D"})]
+	event.pages = [
+		Events.page(commands, {"trigger": WgEventPage.Trigger.AUTORUN}),
+		Events.page([], {"condition": "local:D"})
+	]
 	var sprite := WgCharacterSprite.new()
 	sprite.name = "Sprite"
 	event.add_child(sprite)
@@ -126,7 +149,12 @@ func test_an_event_s_wild_battle_meets_the_one_kept_and_nothing_else() -> void:
 
 func test_the_reference_s_script_words_fish_and_smash() -> void:
 	var words := StudioWildBattle.new(_world.encounters, _player)
-	assert_array([words.any_fish(&"normal"), words.any_fish(&"super"), words.any_hidden_pokemon(&"rock")]).is_equal([true, false, false])
+	(
+		assert_array(
+			[words.any_fish(&"normal"), words.any_fish(&"super"), words.any_hidden_pokemon(&"rock")]
+		)
+		. is_equal([true, false, false])
+	)
 	assert_object(words.any_fish(&"normal", true)).is_null()
 	assert_str(_world.encounters.pending["species"]).is_equal("magikarp")
 	var bites := 0
@@ -148,7 +176,8 @@ func test_the_system_tag_faced_by_the_reference_s_number() -> void:
 	assert_int(seen.front_system_tag).is_equal(0)
 
 
-class FakeTiles extends WgTilesService:
+class FakeTiles:
+	extends WgTilesService
 	var tags := {}
 
 	func data(cell: Vector2i, _data_name: StringName) -> Variant:

@@ -78,7 +78,11 @@ func _on_map_loaded(map: WgMap) -> void:
 		map.entities_node().add_child(front)
 		front.global_position = layer.global_position
 		for cell in cells:
-			front.set_cell(cell, int(_TileReader.read(layer, cell, "front_source", 0)), layer.get_cell_atlas_coords(cell))
+			front.set_cell(
+				cell,
+				int(_TileReader.read(layer, cell, "front_source", 0)),
+				layer.get_cell_atlas_coords(cell)
+			)
 		_fronts[layer.get_instance_id()] = [layer, front]
 
 
@@ -95,9 +99,20 @@ func _on_entered(walker: WgWalker, cell: Vector2i) -> void:
 		var frames: Variant = _TileReader.read(layer, local, "rustle", [])
 		if not frames is Array or (frames as Array).is_empty():
 			continue
-		if _rustles.any(func(rustle: Dictionary) -> bool: return rustle["layer"] == layer and rustle["cell"] == local):
+		if _rustles.any(
+			func(rustle: Dictionary) -> bool:
+				return rustle["layer"] == layer and rustle["cell"] == local
+		):
 			continue
-		_rustles.append({"layer": layer, "cell": local, "frames": frames, "standing": layer.get_cell_atlas_coords(local), "elapsed": 0.0})
+		_rustles.append(
+			{
+				"layer": layer,
+				"cell": local,
+				"frames": frames,
+				"standing": layer.get_cell_atlas_coords(local),
+				"elapsed": 0.0
+			}
+		)
 		_show(layer, local, frames[0])
 
 

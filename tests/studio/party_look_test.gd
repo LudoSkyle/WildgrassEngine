@@ -16,25 +16,45 @@ func before_test() -> void:
 	_world.pokemon.reset()
 	_folder = _world.sandbox.root + "graphics/interface/"
 	for picture: Array in [
-		["team/fond", 336, 256], ["tcard/button_background", 320, 26], ["pokedex/buttons", 149, 39], ["pokedex/key_short", 160, 80],
-		["team/win_txt", 241, 23], ["team/select_button", 122, 22], ["team/but_partyen", 131, 336], ["team/but_party", 130, 336],
-		["team/frameen", 320, 28], ["team/cursors", 132, 117], ["team/hpbars", 53, 16], ["team/item", 8, 10],
-		["team/but_object", 120, 34], ["statutsen", 25, 100], ["battlebar_gender", 21, 10],
-		["team/dark1", 320, 240], ["team/dark2", 322, 240], ["team/dark3", 320, 240],
+		["team/fond", 336, 256],
+		["tcard/button_background", 320, 26],
+		["pokedex/buttons", 149, 39],
+		["pokedex/key_short", 160, 80],
+		["team/win_txt", 241, 23],
+		["team/select_button", 122, 22],
+		["team/but_partyen", 131, 336],
+		["team/but_party", 130, 336],
+		["team/frameen", 320, 28],
+		["team/cursors", 132, 117],
+		["team/hpbars", 53, 16],
+		["team/item", 8, 10],
+		["team/but_object", 120, 34],
+		["statutsen", 25, 100],
+		["battlebar_gender", 21, 10],
+		["team/dark1", 320, 240],
+		["team/dark2", 322, 240],
+		["team/dark3", 320, 240],
 	]:
 		var path := _folder + "%s.png" % picture[0]
 		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 		Image.create(picture[1], picture[2], false, Image.FORMAT_RGBA8).save_png(path)
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "skins")
-	Image.create(16, 16, false, Image.FORMAT_RGBA8).save_png(_world.sandbox.root + "skins/cursor.png")
+	Image.create(16, 16, false, Image.FORMAT_RGBA8).save_png(
+		_world.sandbox.root + "skins/cursor.png"
+	)
 	var palette := Image.create(32, 3, false, Image.FORMAT_RGBA8)
 	for id in 32:
 		palette.set_pixel(id, 1, Color(id / 32.0, 0, 0))
 		palette.set_pixel(id, 2, Color(0, 0, id / 32.0))
 	palette.save_png(_world.sandbox.root + "skins/_colors.png")
 	_world.config.register(&"look", WgStudioLookConfig, "look")
-	_world.sandbox.write_json("config/look.json", {"interface_folder": _folder, "skins_folder": _world.sandbox.root + "skins/"})
-	_world.screens.set_scene(&"party", "res://addons/wildgrass/studio/look/studio_party_screen.tscn")
+	_world.sandbox.write_json(
+		"config/look.json",
+		{"interface_folder": _folder, "skins_folder": _world.sandbox.root + "skins/"}
+	)
+	_world.screens.set_scene(
+		&"party", "res://addons/wildgrass/studio/look/studio_party_screen.tscn"
+	)
 	_names.locale = "en"
 	_names.add_message("test.species.pichu", "Pichu")
 	TranslationServer.add_translation(_names)
@@ -42,10 +62,21 @@ func before_test() -> void:
 	species.id = &"pichu"
 	species.name = "test.species.pichu"
 	var form := WgSpeciesForm.new()
-	form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
+	form.base_stats.assign(
+		{
+			&"hp": 40,
+			&"attack": 40,
+			&"defense": 40,
+			&"speed": 40,
+			&"special_attack": 40,
+			&"special_defense": 40
+		}
+	)
 	form.abilities.assign([&"static"])
 	form.female_rate = -1.0
-	form.pictures[&"icon"] = ImageTexture.create_from_image(Image.create(64, 32, false, Image.FORMAT_RGBA8))
+	form.pictures[&"icon"] = ImageTexture.create_from_image(
+		Image.create(64, 32, false, Image.FORMAT_RGBA8)
+	)
 	species.forms.append(form)
 	_world.species.register(species)
 	var tackle := WgMove.new()
@@ -102,8 +133,19 @@ func _region(node: Node) -> Rect2:
 func test_six_places_in_two_columns_the_right_one_lower() -> void:
 	_party(6)
 	var screen := _open()
-	var places := screen.get_node("Places").get_children().map(func(place: Control) -> Vector2: return place.position)
-	assert_array(places).is_equal([Vector2(15, 7), Vector2(175, 31), Vector2(15, 71), Vector2(175, 95), Vector2(15, 135), Vector2(175, 159)])
+	var places := screen.get_node("Places").get_children().map(
+		func(place: Control) -> Vector2: return place.position
+	)
+	assert_array(places).is_equal(
+		[
+			Vector2(15, 7),
+			Vector2(175, 31),
+			Vector2(15, 71),
+			Vector2(175, 95),
+			Vector2(15, 135),
+			Vector2(175, 159)
+		]
+	)
 	assert_object(_place(screen, 0)).is_instanceof(WgStudioPartyPlace)
 	assert_that(_place(screen, 0).size).is_equal(Vector2(131, 52))
 	# The header above the places, the key bar at the bottom.
@@ -131,7 +173,9 @@ func test_a_place_shows_its_pokemon_as_the_reference() -> void:
 	# The level in the font's own figures, the "Lv" the background's.
 	assert_str((place.get_node("Level") as Label).text).is_equal("┤╡")
 	assert_that(_region(place.get_node("Status"))).is_equal(Rect2(0, 30, 25, 10))
-	assert_str((place.get_node("Hp") as Label).text).is_equal("%d / %d" % [pichu.hp, pichu.max_hp()])
+	assert_str((place.get_node("Hp") as Label).text).is_equal(
+		"%d / %d" % [pichu.hp, pichu.max_hp()]
+	)
 	# Half: the yellow row, half the bar.
 	var width := ceilf(53 * float(pichu.hp) / pichu.max_hp())
 	assert_that(_region(place.get_node("Bar/Fill"))).is_equal(Rect2(0, 8, width, 4))
@@ -149,7 +193,11 @@ func test_a_fainted_one_and_an_egg_have_their_own_backgrounds() -> void:
 	var egg := _place(screen, 1)
 	assert_that(_region(egg.get_node("Background"))).is_equal(Rect2(0, 224, 131, 56))
 	for hidden: String in ["Gender", "Level", "Status", "Bar", "Hp"]:
-		assert_bool((egg.get_node(hidden) as CanvasItem).visible).override_failure_message(hidden).is_false()
+		(
+			assert_bool((egg.get_node(hidden) as CanvasItem).visible)
+			. override_failure_message(hidden)
+			. is_false()
+		)
 
 
 func test_the_cursor_marks_the_place_its_two_drawings_a_second_each() -> void:
@@ -203,9 +251,13 @@ func test_the_right_column_s_choices_stay_on_the_screen_and_above_the_bar() -> v
 	_press("ui_cancel")
 	await get_tree().process_frame
 	assert_int(screen.index).is_equal(5)
-	assert_that(screen._choices_place(Vector2(120, 4 * 16 + 6))).is_equal(Vector2(200, 159 + 32 - 3 * 16))
+	assert_that(screen._choices_place(Vector2(120, 4 * 16 + 6))).is_equal(
+		Vector2(200, 159 + 32 - 3 * 16)
+	)
 	# Six rows: up five; fourteen: stopped at the top of the screen.
-	assert_that(screen._choices_place(Vector2(40, 6 * 16 + 6))).is_equal(Vector2(175 + 53, 159 + 32 - 5 * 16))
+	assert_that(screen._choices_place(Vector2(40, 6 * 16 + 6))).is_equal(
+		Vector2(175 + 53, 159 + 32 - 5 * 16)
+	)
 	assert_that(screen._choices_place(Vector2(40, 14 * 16 + 6))).is_equal(Vector2(175 + 53, 0))
 	# Room enough: right by the place.
 	_press("ui_right")
@@ -216,7 +268,10 @@ func test_the_right_column_s_choices_stay_on_the_screen_and_above_the_bar() -> v
 func test_a_mode_s_question_on_the_bottom_line_and_the_key_words() -> void:
 	_party(2)
 	var words := func(screen: WgStudioPartyScreen) -> Array:
-		return range(4).map(func(at: int) -> String: return (screen.get_node("Keys/Key%d" % at).get_child(1) as Label).text)
+		return range(4).map(
+			func(at: int) -> String:
+				return (screen.get_node("Keys/Key%d" % at).get_child(1) as Label).text
+		)
 	var screen := _open()
 	assert_bool((screen.get_node("Line") as CanvasItem).visible).is_false()
 	assert_array(words.call(screen)).is_equal([": infos", ": sw. Pkmn", ": sw. item", ": cancel"])
@@ -288,7 +343,12 @@ func test_cancel_answers_the_last_choice_and_the_mode_s_question_comes_back() ->
 	var answers: Array[int] = []
 	screen._frame.chosen.connect(func(picked: int) -> void: answers.append(picked))
 	_press("ui_accept")
-	var shown := (screen.get_node("Choices") as Node).get_children().filter(func(child: Node) -> bool: return child is Label).size()
+	var shown := (
+		(screen.get_node("Choices") as Node)
+		. get_children()
+		. filter(func(child: Node) -> bool: return child is Label)
+		. size()
+	)
 	assert_int(shown).is_greater(1)
 	_press("ui_cancel")
 	await get_tree().process_frame
@@ -319,7 +379,11 @@ func test_each_place_s_text_stands_in_its_box_and_pictures_are_found_once() -> v
 	# more than the font's 13; the HP centred a pixel right.
 	var places := {"Level": Vector2(23, 30), "Hp": Vector2(48, 30), "Item": Vector2(12, 32)}
 	for path: String in places:
-		assert_that((place.get_node(path) as Control).position).override_failure_message(path).is_equal(places[path])
+		(
+			assert_that((place.get_node(path) as Control).position)
+			. override_failure_message(path)
+			. is_equal(places[path])
+		)
 	assert_object(screen._frame.picture("team/fond")).is_same(screen._frame.picture("team/fond"))
 
 
@@ -329,7 +393,10 @@ func test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing
 	_world.party.at(1).held_item = &"potion"
 	var services := _world.services
 	var look := _world.config.get_config(&"look") as WgStudioLookConfig
-	look.fonts = {"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}, "20": {"file": "Small.ttf", "size": 11, "line": 13}}
+	look.fonts = {
+		"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16},
+		"20": {"file": "Small.ttf", "size": 11, "line": 13}
+	}
 	TranslationServer.set_locale("fr")
 	WgStudioPartyScreen._prepare(services)
 	var built := look.built.duplicate()

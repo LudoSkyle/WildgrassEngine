@@ -69,7 +69,10 @@ func _close() -> void:
 
 func test_the_last_state_that_holds_is_said_chosen_each_time() -> void:
 	_field()
-	_talker("Welcome.", ["bell_told => Ask Alix.", "badges >= 3 => What badges!", "bell_hung => Closed tonight."])
+	_talker(
+		"Welcome.",
+		["bell_told => Ask Alix.", "badges >= 3 => What badges!", "bell_hung => Closed tonight."]
+	)
 	_talk()
 	assert_str(_shown()).is_equal("Welcome.")
 	await _close()
@@ -90,7 +93,9 @@ func test_a_state_without_its_arrow_is_logged_and_skipped() -> void:
 	_field()
 	var talk := _talker("Welcome.", ["bell_told: Ask Alix."])
 	assert_str(talk.current_text(_world.story)).is_equal("Welcome.")
-	assert_array(_world.logged).is_equal(["WARN %s: a state is 'condition => text', got \"bell_told: Ask Alix.\"" % talk.name])
+	assert_array(_world.logged).is_equal(
+		["WARN %s: a state is 'condition => text', got \"bell_told: Ask Alix.\"" % talk.name]
+	)
 
 
 func test_a_sign_follows_the_story_and_a_local_flag_of_its_own() -> void:
@@ -220,10 +225,15 @@ func test_a_translation_that_loses_a_game_tag_is_logged() -> void:
 	_press("ui_accept")
 	assert_str(_shown()).is_equal("Salut.")
 	_press("ui_accept")
-	assert_array(_world.logged).is_equal([
-		"ERROR the translation of \"Take it.[flag=got_it]\" loses [flag=got_it]",
-		"ERROR the translation of \"Twice.[flag=a][flag=a]\" loses [flag=a]",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				'ERROR the translation of "Take it.[flag=got_it]" loses [flag=got_it]',
+				'ERROR the translation of "Twice.[flag=a][flag=a]" loses [flag=a]',
+			]
+		)
+	)
 
 
 func test_the_story_s_tags_keep_no_service_alive() -> void:

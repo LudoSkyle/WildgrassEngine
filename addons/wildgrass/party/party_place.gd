@@ -30,13 +30,17 @@ const _Items := preload("res://addons/wildgrass/bag/items.gd")
 ## The panel's color for each state: `normal`, `fainted`, `egg`, each with
 ## `_picked`.
 @export var colors: Dictionary[String, Color] = {
-	"normal": Color(0.2, 0.32, 0.5), "normal_picked": Color(0.55, 0.4, 0.15),
-	"fainted": Color(0.42, 0.2, 0.2), "fainted_picked": Color(0.6, 0.3, 0.2),
-	"egg": Color(0.3, 0.3, 0.3), "egg_picked": Color(0.5, 0.45, 0.3),
+	"normal": Color(0.2, 0.32, 0.5),
+	"normal_picked": Color(0.55, 0.4, 0.15),
+	"fainted": Color(0.42, 0.2, 0.2),
+	"fainted_picked": Color(0.6, 0.3, 0.2),
+	"egg": Color(0.3, 0.3, 0.3),
+	"egg_picked": Color(0.5, 0.45, 0.3),
 }
 ## The bar's color under a third of its HP, under two thirds, above: the
 ## reference's three states.
-@export var bar_colors: Array[Color] = [Color(0.85, 0.2, 0.2), Color(0.9, 0.75, 0.2), Color(0.3, 0.8, 0.35)]
+@export
+var bar_colors: Array[Color] = [Color(0.85, 0.2, 0.2), Color(0.9, 0.75, 0.2), Color(0.3, 0.8, 0.35)]
 
 @export_group("Texts")
 ## `{level}`.
@@ -47,8 +51,12 @@ const _Items := preload("res://addons/wildgrass/bag/items.gd")
 @export var female_text := "wg.party.female"
 ## Each status's short name.
 @export var status_texts: Dictionary[StringName, String] = {
-	&"poison": "wg.status.poison", &"toxic": "wg.status.toxic", &"paralysis": "wg.status.paralysis",
-	&"burn": "wg.status.burn", &"sleep": "wg.status.sleep", &"freeze": "wg.status.freeze",
+	&"poison": "wg.status.poison",
+	&"toxic": "wg.status.toxic",
+	&"paralysis": "wg.status.paralysis",
+	&"burn": "wg.status.burn",
+	&"sleep": "wg.status.sleep",
+	&"freeze": "wg.status.freeze",
 }
 
 var pokemon: WgPokemon
@@ -88,7 +96,14 @@ func refresh() -> void:
 	_set_text(level, "" if egg else _label(level_text, {"level": pokemon.level}))
 	var most := maxi(pokemon.max_hp(), 1)
 	_set_text(hp, "" if egg else _label(hp_text, {"hp": pokemon.hp, "max": most}))
-	_set_text(status, "" if egg or pokemon.status.is_empty() else _label(status_texts.get(pokemon.status, String(pokemon.status))))
+	_set_text(
+		status,
+		(
+			""
+			if egg or pokemon.status.is_empty()
+			else _label(status_texts.get(pokemon.status, String(pokemon.status)))
+		)
+	)
 	var bar_node := get_node_or_null(bar) as Control
 	if bar_node != null:
 		bar_node.visible = not egg
@@ -96,7 +111,9 @@ func refresh() -> void:
 		var fill_node := get_node_or_null(fill) as ColorRect
 		if fill_node != null:
 			fill_node.size.x = ceilf(bar_node.size.x * rate) if rate > 0.0 else 0.0
-			fill_node.color = bar_colors[bar_state(rate)] if bar_colors.size() >= 3 else fill_node.color
+			fill_node.color = (
+				bar_colors[bar_state(rate)] if bar_colors.size() >= 3 else fill_node.color
+			)
 	var held_node := get_node_or_null(held) as CanvasItem
 	if held_node != null:
 		held_node.visible = not egg and not pokemon.held_item.is_empty()

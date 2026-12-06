@@ -8,13 +8,18 @@ const SEPARATOR := "=>"
 
 
 ## `{"text", "question"}` for `node` now.
-static func choose(story: WgStoryService, node: Node, text: String, states: Array[String], ask: String) -> Dictionary:
+static func choose(
+	story: WgStoryService, node: Node, text: String, states: Array[String], ask: String
+) -> Dictionary:
 	var chosen_condition := ""
 	var chosen := text
 	for index in range(states.size() - 1, -1, -1):
 		var parts := states[index].split(SEPARATOR, true, 1)
 		if parts.size() != 2:
-			story.log.warn(&"story", "%s: a state is 'condition => text', got \"%s\"" % [node.name, states[index]])
+			story.log.warn(
+				&"story",
+				"%s: a state is 'condition => text', got \"%s\"" % [node.name, states[index]]
+			)
 			continue
 		if story.check(parts[0], node):
 			chosen_condition = parts[0].strip_edges()

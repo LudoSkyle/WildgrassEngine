@@ -15,6 +15,8 @@ func run(running: _Run) -> bool:
 	if bag == null:
 		running.events.report_unsupported("money (no bag)")
 		return true
-	var value := int(running.story.value(StringName("variable_%d" % variable))) if by_variable else amount
+	var value := (
+		int(running.story.value(StringName("variable_%d" % variable))) if by_variable else amount
+	)
 	bag.add_money(-value if take else value)
 	return true

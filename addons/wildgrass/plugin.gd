@@ -28,7 +28,9 @@ func _enter_tree() -> void:
 		if not ProjectSettings.has_setting(key):
 			ProjectSettings.set_setting(key, _Paths.DEFAULTS[kind])
 		ProjectSettings.set_initial_value(key, _Paths.DEFAULTS[kind])
-		ProjectSettings.add_property_info({"name": key, "type": TYPE_STRING, "hint": PROPERTY_HINT_DIR})
+		ProjectSettings.add_property_info(
+			{"name": key, "type": TYPE_STRING, "hint": PROPERTY_HINT_DIR}
+		)
 		ProjectSettings.set_as_basic(key, true)
 	EditorInterface.get_resource_filesystem().filesystem_changed.connect(_keep_studio_texts)
 
@@ -40,7 +42,9 @@ func _exit_tree() -> void:
 ## Studio's text files stay as they are, not turned into translations.
 func _keep_studio_texts() -> void:
 	var made: Array[String] = []
-	var changed := _StudioImport.keep_files(_Paths.new(false).resolve(&"data", _StudioTexts.FOLDER), made)
+	var changed := _StudioImport.keep_files(
+		_Paths.new(false).resolve(&"data", _StudioTexts.FOLDER), made
+	)
 	if changed.is_empty():
 		return
 	EditorInterface.get_resource_filesystem().reimport_files(changed)

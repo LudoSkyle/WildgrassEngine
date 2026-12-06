@@ -10,7 +10,9 @@ var _changes: Array[String] = []
 func before_test() -> void:
 	_world = World.new(self)
 	_changes = []
-	_world.story.changed.connect(func(changed_name: StringName) -> void: _changes.append(str(changed_name)))
+	_world.story.changed.connect(
+		func(changed_name: StringName) -> void: _changes.append(str(changed_name))
+	)
 
 
 func after_test() -> void:
@@ -45,7 +47,9 @@ func test_values_are_numbers_or_texts_apart_from_flags() -> void:
 	assert_bool(story.has_value(&"rival")).is_false()
 	assert_bool(story.has(&"rival")).is_true()
 	assert_array(_changes).is_equal(["badges", "rival", "badges", "rival", "rival"])
-	assert_array(_world.logged).is_equal(["ERROR rival: a value is a number or a text, got Vector2"])
+	assert_array(_world.logged).is_equal(
+		["ERROR rival: a value is a number or a text, got Vector2"]
+	)
 
 
 func test_a_local_flag_names_the_node_on_its_own_map_shown_as_a_neighbour_too() -> void:
@@ -57,7 +61,12 @@ func test_a_local_flag_names_the_node_on_its_own_map_shown_as_a_neighbour_too() 
 		ball.name = "Ball"
 		map.entities_node().add_child(ball)
 		MapBuilder.spawn(map, "Spawn", Vector2(8, 8))
-		MapBuilder.link(map, WgMapLink.Side.SOUTH if map_id == "route" else WgMapLink.Side.NORTH, &"island" if map_id == "route" else &"route", 0)
+		MapBuilder.link(
+			map,
+			WgMapLink.Side.SOUTH if map_id == "route" else WgMapLink.Side.NORTH,
+			&"island" if map_id == "route" else &"route",
+			0
+		)
 		build.save(map_id, map)
 	var traveller := Node2D.new()
 	_world.maps.traveller = traveller
@@ -79,7 +88,17 @@ func test_a_condition_holds_when_every_term_does() -> void:
 	assert_bool(story.check("!bell_told")).is_false()
 	assert_bool(story.check("bell_told, !bell_hung")).is_true()
 	assert_bool(story.check("bell_told, bell_hung")).is_false()
-	for passing: String in ["badges >= 3", "badges>2", "badges = 3", "badges != 4", "badges < 3.5", "badges <= 3", "rival = Gary", "rival != Blue", "!badges > 3"]:
+	for passing: String in [
+		"badges >= 3",
+		"badges>2",
+		"badges = 3",
+		"badges != 4",
+		"badges < 3.5",
+		"badges <= 3",
+		"rival = Gary",
+		"rival != Blue",
+		"!badges > 3"
+	]:
 		assert_bool(story.check(passing)).override_failure_message(passing).is_true()
 	for failing: String in ["badges > 3", "badges < 3", "rival = Blue", "rival > 1", "steps > 0"]:
 		assert_bool(story.check(failing)).override_failure_message(failing).is_false()
@@ -89,7 +108,15 @@ func test_alternatives_hold_if_one_does_each_with_its_own_denial() -> void:
 	var story := _world.story
 	story.set_flag(&"bike")
 	story.set_value(&"badges", 3)
-	for passing: String in ["bike|cave", "cave|bike", "cave|!surfing", "!bike|badges >= 3", "bike|cave, !surfing", " cave | bike ", "bike|"]:
+	for passing: String in [
+		"bike|cave",
+		"cave|bike",
+		"cave|!surfing",
+		"!bike|badges >= 3",
+		"bike|cave, !surfing",
+		" cave | bike ",
+		"bike|"
+	]:
 		assert_bool(story.check(passing)).override_failure_message(passing).is_true()
 	for failing: String in ["cave|surfing", "!bike|cave", "bike|cave, surfing", "|"]:
 		assert_bool(story.check(failing)).override_failure_message(failing).is_false()
@@ -104,12 +131,22 @@ func test_faces_reads_the_tile_data_of_the_cell_the_player_faces() -> void:
 	var player := _world.walker(Vector2i(5, 5))
 	_world.maps.traveller = player
 	player.facing = Vector2i.UP
-	for passing: String in ["faces:water", "faces:water=true", "!faces:grass", "faces:grass|faces:water", "!faces:encounter"]:
+	for passing: String in [
+		"faces:water",
+		"faces:water=true",
+		"!faces:grass",
+		"faces:grass|faces:water",
+		"!faces:encounter"
+	]:
 		assert_bool(story.check(passing)).override_failure_message(passing).is_true()
 	player.facing = Vector2i.RIGHT
-	for passing: String in ["faces:encounter=grass", "faces:grass", "!faces:water", "faces:water=false"]:
+	for passing: String in [
+		"faces:encounter=grass", "faces:grass", "!faces:water", "faces:water=false"
+	]:
 		assert_bool(story.check(passing)).override_failure_message(passing).is_true()
-	for failing: String in ["faces:encounter=cave", "faces:water=true", "faces:nothing", "faces:nothing=1"]:
+	for failing: String in [
+		"faces:encounter=cave", "faces:water=true", "faces:nothing", "faces:nothing=1"
+	]:
 		assert_bool(story.check(failing)).override_failure_message(failing).is_false()
 	player.facing = Vector2i.LEFT
 	assert_bool(story.check("faces:water|faces:grass|faces:encounter")).is_false()
@@ -124,16 +161,25 @@ func test_local_and_game_terms() -> void:
 	story.set_flag(story.local(ball, &"taken"))
 	assert_bool(story.check("local:taken", ball)).is_true()
 	assert_bool(story.check("local:taken")).is_false()
-	_world.hooks.add(&"story_term", &"bag", func(read: Variant, term: String, _node: Node) -> Variant:
-		return term == "has:potion" if term.begins_with("has:") else read)
+	_world.hooks.add(
+		&"story_term",
+		&"bag",
+		func(read: Variant, term: String, _node: Node) -> Variant:
+			return term == "has:potion" if term.begins_with("has:") else read
+	)
 	assert_bool(story.check("has:potion")).is_true()
 	assert_bool(story.check("has:ball")).is_false()
 	assert_bool(story.check("odd term")).is_false()
 	assert_bool(story.check("odd term")).is_false()
-	assert_array(_world.logged).is_equal([
-		"WARN local:taken: no node for a local flag",
-		"WARN nobody reads the condition term 'odd term'",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				"WARN local:taken: no node for a local flag",
+				"WARN nobody reads the condition term 'odd term'",
+			]
+		)
+	)
 
 
 func test_the_state_goes_through_json_and_back() -> void:
@@ -156,6 +202,8 @@ func test_the_state_goes_through_json_and_back() -> void:
 
 func test_a_value_shows_in_texts_unless_a_text_value_has_its_name() -> void:
 	_world.story.set_value(&"badges", 3)
-	assert_str(_world.texts.format("{badges} badges, {steps} steps")).is_equal("3 badges, {steps} steps")
+	assert_str(_world.texts.format("{badges} badges, {steps} steps")).is_equal(
+		"3 badges, {steps} steps"
+	)
 	_world.texts.set_value(&"badges", "eight")
 	assert_str(_world.texts.format("{badges}")).is_equal("eight")

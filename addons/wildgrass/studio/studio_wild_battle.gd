@@ -6,7 +6,11 @@ extends RefCounted
 
 ## The reference's rods and hidden Pokémon, as the engine's tools.
 const TOOLS: Dictionary[StringName, StringName] = {
-	&"normal": &"old_rod", &"super": &"good_rod", &"mega": &"super_rod", &"rock": &"rock_smash", &"headbutt": &"headbutt",
+	&"normal": &"old_rod",
+	&"super": &"good_rod",
+	&"mega": &"super_rod",
+	&"rock": &"rock_smash",
+	&"headbutt": &"headbutt",
 }
 
 var _encounters: WgEncountersService
@@ -20,7 +24,10 @@ func _init(encounters: WgEncountersService, player: WgWalker) -> void:
 
 ## True if a fish bites the rod `type` (`:normal`, `:super`, `:mega`).
 func check_fishing_chances(type: Variant) -> bool:
-	return _ready() and bool(_encounters.fishing_bite(_player, TOOLS.get(StringName(str(type)), &"old_rod")))
+	return (
+		_ready()
+		and bool(_encounters.fishing_bite(_player, TOOLS.get(StringName(str(type)), &"old_rod")))
+	)
 
 
 ## True if the rod `rod` brings a Pokémon out of the water faced; `start`:

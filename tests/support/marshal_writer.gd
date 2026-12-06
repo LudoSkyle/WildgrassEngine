@@ -36,7 +36,10 @@ func _int(number: int) -> void:
 		_out.append((number - 5) & 0xff)
 	else:
 		var size := 1
-		while size < 4 and (number >= (1 << (8 * size)) if number > 0 else number < -(1 << (8 * size))):
+		while (
+			size < 4
+			and (number >= (1 << (8 * size)) if number > 0 else number < -(1 << (8 * size)))
+		):
 			size += 1
 		_out.append(size if number > 0 else (256 - size))
 		for k in size:
@@ -92,7 +95,7 @@ func _value(value: Variant) -> void:
 		TYPE_STRING:
 			_objects.append(value)
 			_char("I")
-			_char("\"")
+			_char('"')
 			_raw((value as String).to_utf8_buffer())
 			_int(1)
 			_symbol(&"E")

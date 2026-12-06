@@ -23,7 +23,16 @@ func before_test() -> void:
 	rattata.name = "Rattata"
 	var form := WgSpeciesForm.new()
 	form.female_rate = -1.0
-	form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
+	form.base_stats.assign(
+		{
+			&"hp": 40,
+			&"attack": 40,
+			&"defense": 40,
+			&"speed": 40,
+			&"special_attack": 40,
+			&"special_defense": 40
+		}
+	)
 	form.abilities.assign([&"run_away"])
 	rattata.forms.append(form)
 	_world.species.register(rattata)
@@ -40,7 +49,9 @@ func before_test() -> void:
 	_node.steps = 1
 	var table := WgEncounterTable.new()
 	table.id = &"route"
-	table.pokemon.assign([{"species": &"rattata", "min_level": 5}, {"species": &"rattata", "min_level": 15}])
+	table.pokemon.assign(
+		[{"species": &"rattata", "min_level": 5}, {"species": &"rattata", "min_level": 15}]
+	)
 	_node.tables.append(table)
 	_world.maps.current.add_child(_node)
 	var repel := WgItem.new()
@@ -75,7 +86,7 @@ func _read(no := false) -> String:
 	box.set_process(false)
 	box.advance(10.0)
 	var said := box.shown_text()
-	for action: String in (["ui_down", "ui_accept"] if no else ["ui_accept"]):
+	for action: String in ["ui_down", "ui_accept"] if no else ["ui_accept"]:
 		var event := InputEventAction.new()
 		event.action = action
 		event.pressed = true
@@ -87,11 +98,22 @@ func _read(no := false) -> String:
 func test_used_from_the_bag_and_not_again_while_it_lasts() -> void:
 	_world.bag.add(&"repel", 2)
 	assert_bool(await _world.bag.use(&"repel")).is_true()
-	assert_array([_world.encounters.repel_steps, _world.encounters.repel_item, _world.bag.count(&"repel")]).is_equal([3, &"repel", 1])
+	(
+		assert_array(
+			[
+				_world.encounters.repel_steps,
+				_world.encounters.repel_item,
+				_world.bag.count(&"repel")
+			]
+		)
+		. is_equal([3, &"repel", 1])
+	)
 	var again := [null]
 	var using := func() -> void: again[0] = await _world.bag.use(&"repel")
 	using.call()
-	assert_str(await _read()).is_equal("Since a repellent's effects still linger, you can't use this now.")
+	assert_str(await _read()).is_equal(
+		"Since a repellent's effects still linger, you can't use this now."
+	)
 	await get_tree().process_frame
 	assert_array([again[0], _world.bag.count(&"repel")]).is_equal([false, 1])
 
@@ -148,4 +170,6 @@ func test_kept_by_the_save() -> void:
 	_world.encounters.reset()
 	assert_array([_world.encounters.repel_steps, _world.encounters.repel_item]).is_equal([0, &""])
 	_world.encounters.restore(saved)
-	assert_array([_world.encounters.repel_steps, _world.encounters.repel_item]).is_equal([42, &"repel"])
+	assert_array([_world.encounters.repel_steps, _world.encounters.repel_item]).is_equal(
+		[42, &"repel"]
+	)

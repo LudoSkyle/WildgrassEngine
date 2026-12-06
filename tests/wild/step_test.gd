@@ -36,7 +36,10 @@ func before_test() -> void:
 	table.pokemon.assign([{"species": &"rattata", "min_level": 3}])
 	_node.tables.append(table)
 	_world.maps.current.add_child(_node)
-	_world.encounters.encountered.connect(func(pokemon: Dictionary) -> void: _met.append("%s %d" % [pokemon["species"], pokemon["level"]]))
+	_world.encounters.encountered.connect(
+		func(pokemon: Dictionary) -> void:
+			_met.append("%s %d" % [pokemon["species"], pokemon["level"]])
+	)
 	# A Pokémon able to fight: none comes out without one.
 	_world.party.add(_world.pokemon.make(&"rattata", 5))
 
@@ -65,7 +68,18 @@ func test_a_step_in_grass_brings_one_out_says_so_and_holds_the_player() -> void:
 	_step(Vector2i.RIGHT)
 	assert_array(_met).is_equal(["rattata 3"])
 	assert_int(_world.encounters.count).is_equal(1)
-	assert_that(_world.encounters.last).is_equal({"species": &"rattata", "form": 0, "level": 3, "shiny": false, "gender": WgPokemon.Gender.NONE, "table": &"route", "terrain": &"grass", "tool": &""})
+	assert_that(_world.encounters.last).is_equal(
+		{
+			"species": &"rattata",
+			"form": 0,
+			"level": 3,
+			"shiny": false,
+			"gender": WgPokemon.Gender.NONE,
+			"table": &"route",
+			"terrain": &"grass",
+			"tool": &""
+		}
+	)
 	assert_bool(_world.pokedex.is_seen(&"rattata")).is_true()
 	_world.dialogue.box.set_process(false)
 	_world.dialogue.box.advance(10.0)
@@ -117,7 +131,9 @@ func test_forced_always_or_never_and_a_jump_counts_no_step() -> void:
 	var left := _world.encounters.countdown(&"grass")
 	_player.place_at(Vector2i(8, 5))
 	_step(Vector2i.DOWN)
-	assert_array([_player.cell, _world.encounters.countdown(&"grass")]).is_equal([Vector2i(8, 7), left])
+	assert_array([_player.cell, _world.encounters.countdown(&"grass")]).is_equal(
+		[Vector2i(8, 7), left]
+	)
 	_step(Vector2i.RIGHT)
 	assert_int(_world.encounters.countdown(&"grass")).is_equal(left - 1)
 
@@ -131,7 +147,16 @@ func test_the_countdown_is_drawn_as_the_reference_s_and_counts_every_step_down()
 		_world.encounters.redraw()
 		drawn.append(_world.encounters.countdown(&"grass"))
 	# 1 to 59, most often near 30.
-	assert_array([drawn.min() >= 1, drawn.max() <= 59, drawn.filter(func(n: int) -> bool: return n >= 20 and n <= 40).size() > 200]).is_equal([true, true, true])
+	(
+		assert_array(
+			[
+				drawn.min() >= 1,
+				drawn.max() <= 59,
+				drawn.filter(func(n: int) -> bool: return n >= 20 and n <= 40).size() > 200
+			]
+		)
+		. is_equal([true, true, true])
+	)
 	assert_int(_world.encounters.countdown(&"water")).is_equal(-1)
 	# Off the grass, it counts down too; on the grass at zero, one comes out.
 	_world.encounters.seed(7)
@@ -203,14 +228,21 @@ func test_a_trigger_or_a_screen_comes_first() -> void:
 
 func test_the_hook_may_change_or_cancel_and_start_may_be_replaced() -> void:
 	var started: Array[String] = []
-	_world.encounters.start = func(pokemon: Dictionary) -> void: started.append("battle %d" % pokemon["level"])
-	_world.hooks.add(&"wild_encounter", &"test", func(pokemon: Dictionary) -> Dictionary:
-		pokemon["level"] = 50
-		return pokemon)
+	_world.encounters.start = func(pokemon: Dictionary) -> void:
+		started.append("battle %d" % pokemon["level"])
+	_world.hooks.add(
+		&"wild_encounter",
+		&"test",
+		func(pokemon: Dictionary) -> Dictionary:
+			pokemon["level"] = 50
+			return pokemon
+	)
 	_step(Vector2i.RIGHT)
 	assert_array(started).is_equal(["battle 50"])
 	await get_tree().process_frame
-	_world.hooks.add(&"wild_encounter", &"repel", func(_pokemon: Dictionary) -> Dictionary: return {}, 10)
+	_world.hooks.add(
+		&"wild_encounter", &"repel", func(_pokemon: Dictionary) -> Dictionary: return {}, 10
+	)
 	_step(Vector2i.RIGHT)
 	assert_array(started).is_equal(["battle 50"])
 	assert_int(_world.encounters.count).is_equal(1)
@@ -218,7 +250,8 @@ func test_the_hook_may_change_or_cancel_and_start_may_be_replaced() -> void:
 
 func test_none_comes_out_while_the_party_has_none_able_to_fight() -> void:
 	var started: Array[String] = []
-	_world.encounters.start = func(pokemon: Dictionary) -> void: started.append(str(pokemon["species"]))
+	_world.encounters.start = func(pokemon: Dictionary) -> void:
+		started.append(str(pokemon["species"]))
 	_world.party.at(0).hp = 0
 	_step(Vector2i.RIGHT)
 	assert_array(started).is_empty()
@@ -241,7 +274,8 @@ func test_the_area_of_the_tile_chooses_its_tables() -> void:
 	assert_array(_met).is_equal(["rattata 9"])
 
 
-func test_a_countdown_reaching_zero_elsewhere_brings_no_one_here_and_each_is_drawn_again_after_one() -> void:
+func test_a_countdown_reaching_zero_elsewhere_brings_no_one_here_and_each_is_drawn_again_after_one(
+) -> void:
 	_node.steps = 1000
 	var north := WgEncounterTable.new()
 	north.id = &"north"

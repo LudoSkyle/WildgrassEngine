@@ -56,7 +56,9 @@ static func _heal_refusal(_battle: WgBattle, battler: WgBattler, item: WgItem) -
 ## feature 23's on a Pokémon.
 static func _heal(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
 	var rate := float(item.data.get("hp_rate", 0.0))
-	var amount := int(item.data.get("hp", 0)) + (maxi(int(battler.max_hp * rate), 1) if rate > 0.0 else 0)
+	var amount := (
+		int(item.data.get("hp", 0)) + (maxi(int(battler.max_hp * rate), 1) if rate > 0.0 else 0)
+	)
 	var statuses := _statuses(item)
 	if amount > 0:
 		_BattleBag.restore_hp(battle, battler, amount)
@@ -71,17 +73,27 @@ static func _heal(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int
 
 
 static func _pp_refusal(_battle: WgBattle, battler: WgBattler, _item: WgItem) -> String:
-	return "" if battler.moves.any(func(slot: WgMoveSlot) -> bool: return slot.pp < slot.max_pp) else NO_EFFECT
+	return (
+		""
+		if battler.moves.any(func(slot: WgMoveSlot) -> bool: return slot.pp < slot.max_pp)
+		else NO_EFFECT
+	)
 
 
 ## `pp` to the move chosen, at most its most.
 static func _pp(battle: WgBattle, battler: WgBattler, item: WgItem, move: int) -> bool:
-	if move < 0 or move >= battler.moves.size() or battler.moves[move].pp >= battler.moves[move].max_pp:
+	if (
+		move < 0
+		or move >= battler.moves.size()
+		or battler.moves[move].pp >= battler.moves[move].max_pp
+	):
 		return false
 	var slot := battler.moves[move]
 	slot.pp = mini(slot.pp + int(item.data.get("pp", 0)), slot.max_pp)
 	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
-	battle.say("wg.use.pp", {"pokemon": battler.name(), "move": _BattleBag.move_name(battle, slot.move)})
+	battle.say(
+		"wg.use.pp", {"pokemon": battler.name(), "move": _BattleBag.move_name(battle, slot.move)}
+	)
 	return true
 
 
@@ -102,7 +114,9 @@ static func _boost_refusal(_battle: WgBattle, battler: WgBattler, item: WgItem) 
 
 
 static func _boost(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
-	var changed := _BattleStatuses.change_stage(battle, battler, StringName(str(item.data.get("stat", ""))), int(item.data.get("count", 1)))
+	var changed := _BattleStatuses.change_stage(
+		battle, battler, StringName(str(item.data.get("stat", ""))), int(item.data.get("count", 1))
+	)
 	if changed:
 		_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
 	return changed
@@ -110,7 +124,15 @@ static func _boost(battle: WgBattle, battler: WgBattler, item: WgItem, _move: in
 
 ## Able to fight, on the field, without Focus Energy.
 static func _focus_refusal(_battle: WgBattle, battler: WgBattler, _item: WgItem) -> String:
-	return NO_EFFECT if not battler.is_alive() or not battler.on_field() or battler.effect(&"focus_energy") != null else ""
+	return (
+		NO_EFFECT
+		if (
+			not battler.is_alive()
+			or not battler.on_field()
+			or battler.effect(&"focus_energy") != null
+		)
+		else ""
+	)
 
 
 static func _focus(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
@@ -122,7 +144,15 @@ static func _focus(battle: WgBattle, battler: WgBattler, item: WgItem, _move: in
 
 ## Able to fight, on the field, its side without Mist.
 static func _mist_refusal(battle: WgBattle, battler: WgBattler, _item: WgItem) -> String:
-	return NO_EFFECT if not battler.is_alive() or not battler.on_field() or _BattleStatuses.side_effect(battle, battler.side, &"mist") != null else ""
+	return (
+		NO_EFFECT
+		if (
+			not battler.is_alive()
+			or not battler.on_field()
+			or _BattleStatuses.side_effect(battle, battler.side, &"mist") != null
+		)
+		else ""
+	)
 
 
 static func _mist(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:

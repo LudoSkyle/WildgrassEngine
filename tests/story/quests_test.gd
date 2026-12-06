@@ -11,14 +11,29 @@ func before_test() -> void:
 	_events = []
 	var quests := _world.quests
 	quests.started.connect(func(id: StringName) -> void: _events.append("started %s" % id))
-	quests.objective_done.connect(func(id: StringName, index: int) -> void: _events.append("done %s %d" % [id, index]))
+	quests.objective_done.connect(
+		func(id: StringName, index: int) -> void: _events.append("done %s %d" % [id, index])
+	)
 	quests.finished.connect(func(id: StringName) -> void: _events.append("finished %s" % id))
 	quests.failed.connect(func(id: StringName) -> void: _events.append("failed %s" % id))
-	quests.register(_quest(&"bell", [
-		_objective(&"speak_to", "0"),
-		_objective(&"obtain_item", "potion", 3),
-		_objective(&"custom", "1", 1, true),
-	], [_earning(&"money", [500]), _earning(&"item", ["poke_ball", 10]), _earning(&"pokemon", ["eevee"])]))
+	(
+		quests
+		. register(
+			_quest(
+				&"bell",
+				[
+					_objective(&"speak_to", "0"),
+					_objective(&"obtain_item", "potion", 3),
+					_objective(&"custom", "1", 1, true),
+				],
+				[
+					_earning(&"money", [500]),
+					_earning(&"item", ["poke_ball", 10]),
+					_earning(&"pokemon", ["eevee"])
+				]
+			)
+		)
+	)
 
 
 func after_test() -> void:
@@ -26,7 +41,9 @@ func after_test() -> void:
 	_world.cleanup()
 
 
-static func _quest(id: StringName, objectives: Array[WgQuestObjective], earnings: Array[WgQuestEarning] = []) -> WgQuest:
+static func _quest(
+	id: StringName, objectives: Array[WgQuestObjective], earnings: Array[WgQuestEarning] = []
+) -> WgQuest:
 	var quest := WgQuest.new()
 	quest.id = id
 	quest.objectives = objectives
@@ -34,7 +51,9 @@ static func _quest(id: StringName, objectives: Array[WgQuestObjective], earnings
 	return quest
 
 
-static func _objective(kind: StringName, target: String, amount := 1, hidden := false) -> WgQuestObjective:
+static func _objective(
+	kind: StringName, target: String, amount := 1, hidden := false
+) -> WgQuestObjective:
 	var objective := WgQuestObjective.new()
 	objective.kind = kind
 	objective.target = target
@@ -64,7 +83,9 @@ func test_a_quest_finishes_the_moment_its_last_objective_is_done() -> void:
 	assert_bool(quests.is_active(&"bell")).is_true()
 	quests.add(&"bell", 2)
 	assert_bool(quests.is_finished(&"bell")).is_true()
-	assert_array(_events).is_equal(["started bell", "done bell 0", "done bell 1", "done bell 2", "finished bell"])
+	assert_array(_events).is_equal(
+		["started bell", "done bell 0", "done bell 1", "done bell 2", "finished bell"]
+	)
 
 
 func test_what_happens_before_start_or_while_hidden_counts_for_nothing() -> void:
@@ -100,7 +121,9 @@ func test_earnings_are_given_once_and_a_kind_nobody_gives_is_logged() -> void:
 	var quests := _world.quests
 	var given: Array[String] = []
 	quests.add_earning(&"money", func(amount: int) -> void: given.append("money %d" % amount))
-	quests.add_earning(&"item", func(item: String, count: int) -> void: given.append("%s x%d" % [item, count]))
+	quests.add_earning(
+		&"item", func(item: String, count: int) -> void: given.append("%s x%d" % [item, count])
+	)
 	quests.start(&"bell")
 	assert_bool(quests.claim(&"bell")).is_false()
 	quests.complete(&"bell", 0)
@@ -113,12 +136,21 @@ func test_earnings_are_given_once_and_a_kind_nobody_gives_is_logged() -> void:
 	assert_array(_world.logged).is_equal(["ERROR bell: nobody gives the earning 'pokemon'"])
 
 
-func test_a_target_more_than_a_name_is_matched_by_the_hook_and_an_empty_one_takes_anything() -> void:
+func test_a_target_more_than_a_name_is_matched_by_the_hook_and_an_empty_one_takes_anything(
+) -> void:
 	var quests := _world.quests
 	quests.register(_quest(&"froslass", [_objective(&"catch_pokemon", "", 1)]))
 	quests.register(_quest(&"eggs", [_objective(&"obtain_egg", "", 2)]))
-	_world.hooks.add(&"quest_match", &"pokemon", func(matches: bool, objective: WgQuestObjective, target: Variant) -> bool:
-		return target is Dictionary and (target as Dictionary).get("species") == "froslass" if objective.kind == &"catch_pokemon" else matches)
+	_world.hooks.add(
+		&"quest_match",
+		&"pokemon",
+		func(matches: bool, objective: WgQuestObjective, target: Variant) -> bool:
+			return (
+				target is Dictionary and (target as Dictionary).get("species") == "froslass"
+				if objective.kind == &"catch_pokemon"
+				else matches
+			)
+	)
 	quests.start(&"froslass")
 	quests.start(&"eggs")
 	quests.record(&"catch_pokemon", {"species": "snorunt"})
@@ -161,7 +193,9 @@ func test_wrong_calls_are_logged() -> void:
 	var quests := _world.quests
 	quests.complete(&"bell", 7)
 	quests.register(WgQuest.new())
-	assert_array(_world.logged).is_equal(["ERROR bell has no objective 7", "ERROR a quest needs an id"])
+	assert_array(_world.logged).is_equal(
+		["ERROR bell has no objective 7", "ERROR a quest needs an id"]
+	)
 
 
 func test_quests_are_registered_else_resources_of_the_quests_folder_else_a_source_s() -> void:
@@ -171,9 +205,13 @@ func test_quests_are_registered_else_resources_of_the_quests_folder_else_a_sourc
 	ResourceSaver.save(_quest(&"egg", [_objective(&"hatch_egg", "")]), folder + "egg.tres")
 	ResourceSaver.save(WgDisplayConfig.new(), folder + "odd.tres")
 	var asked := [0]
-	_world.quests.add_source(func() -> Array:
-		asked[0] += 1
-		return [_quest(&"egg", []), _quest(&"race", [_objective(&"custom", "1")]), "not a quest"])
+	_world.quests.add_source(
+		func() -> Array:
+			asked[0] += 1
+			return [
+				_quest(&"egg", []), _quest(&"race", [_objective(&"custom", "1")]), "not a quest"
+			]
+	)
 	assert_str(_world.quests.quest(&"bell").objectives[0].target).is_equal("0")
 	assert_str(_world.quests.quest(&"egg").objectives[0].kind).is_equal("hatch_egg")
 	assert_object(_world.quests.quest(&"race")).is_not_null()

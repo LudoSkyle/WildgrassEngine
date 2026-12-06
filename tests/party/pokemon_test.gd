@@ -6,7 +6,8 @@ const G := WgPokemon.Gender
 
 
 ## A maker whose draws are written by the test, in order; none left: 0.
-class ScriptedMaker extends PokemonMaker:
+class ScriptedMaker:
+	extends PokemonMaker
 	var rolls: Array[int] = []
 	var asked: Array[String] = []
 
@@ -21,19 +22,39 @@ var _maker: ScriptedMaker
 
 func before_test() -> void:
 	_world = World.new(self)
-	_maker = ScriptedMaker.new(_world.logger, _world.config, _world.species, _world.natures, _world.moves, _world.bag, _world.trainer, _world.zones)
+	_maker = ScriptedMaker.new(
+		_world.logger,
+		_world.config,
+		_world.species,
+		_world.natures,
+		_world.moves,
+		_world.bag,
+		_world.trainer,
+		_world.zones
+	)
 	_maker.now = func() -> int: return 1700000000
 	_maker.reset()
 	_world.trainer.reset()
 	_world.trainer.boy_id = 4242
 	_species(&"pichu", 50.0)
-	for pair: Array in [[&"hardy", 0, {}], [&"lonely", 1, {&"attack": 110, &"defense": 90}], [&"brave", 2, {&"attack": 110, &"speed": 90}]]:
+	for pair: Array in [
+		[&"hardy", 0, {}],
+		[&"lonely", 1, {&"attack": 110, &"defense": 90}],
+		[&"brave", 2, {&"attack": 110, &"speed": 90}]
+	]:
 		var nature := WgNature.new()
 		nature.id = pair[0]
 		nature.number = pair[1]
 		nature.stats.assign(pair[2])
 		_world.natures.register(nature)
-	for pair: Array in [[&"thunder_shock", 30], [&"charm", 20], [&"tail_whip", 30], [&"sweet_kiss", 10], [&"nasty_plot", 20], [&"thunderbolt", 15]]:
+	for pair: Array in [
+		[&"thunder_shock", 30],
+		[&"charm", 20],
+		[&"tail_whip", 30],
+		[&"sweet_kiss", 10],
+		[&"nasty_plot", 20],
+		[&"thunderbolt", 15]
+	]:
 		var move := WgMove.new()
 		move.id = pair[0]
 		move.pp = pair[1]
@@ -52,25 +73,47 @@ func _species(id: StringName, female_rate: float, forms := 1) -> WgSpecies:
 	for number in forms:
 		var form := WgSpeciesForm.new()
 		form.form = number
-		form.base_stats.assign({&"hp": 20, &"attack": 40, &"defense": 15, &"speed": 60, &"special_attack": 35, &"special_defense": 35})
+		form.base_stats.assign(
+			{
+				&"hp": 20,
+				&"attack": 40,
+				&"defense": 15,
+				&"speed": 60,
+				&"special_attack": 35,
+				&"special_defense": 35
+			}
+		)
 		form.growth_rate = WgExperience.Growth.NORMAL
 		form.base_friendship = 70
 		form.female_rate = female_rate
 		form.abilities.assign([&"static", &"static", &"lightning_rod"])
-		form.held_items.assign([{"item": &"oran_berry", "chance": 50.0}, {"item": &"sitrus_berry", "chance": 5.0}])
-		form.moves.assign([
-			{"move": &"thunder_shock", "how": &"level", "level": 1}, {"move": &"charm", "how": &"level", "level": 1},
-			{"move": &"tail_whip", "how": &"level", "level": 5}, {"move": &"sweet_kiss", "how": &"level", "level": 8},
-			{"move": &"nasty_plot", "how": &"level", "level": 13}, {"move": &"thunderbolt", "how": &"tm", "level": 0},
-			{"move": &"charm", "how": &"level", "level": 10},
-		])
+		form.held_items.assign(
+			[{"item": &"oran_berry", "chance": 50.0}, {"item": &"sitrus_berry", "chance": 5.0}]
+		)
+		(
+			form
+			. moves
+			. assign(
+				[
+					{"move": &"thunder_shock", "how": &"level", "level": 1},
+					{"move": &"charm", "how": &"level", "level": 1},
+					{"move": &"tail_whip", "how": &"level", "level": 5},
+					{"move": &"sweet_kiss", "how": &"level", "level": 8},
+					{"move": &"nasty_plot", "how": &"level", "level": 13},
+					{"move": &"thunderbolt", "how": &"tm", "level": 0},
+					{"move": &"charm", "how": &"level", "level": 10},
+				]
+			)
+		)
 		species.forms.append(form)
 	_world.species.register(species)
 	return species
 
 
 ## Rolls in the maker's order: code, gender, the six IVs, held item, ability.
-func _rolls(code: int, gender := 0, ivs: Array[int] = [31, 30, 29, 28, 27, 26], item := 99, ability := 0) -> Array[int]:
+func _rolls(
+	code: int, gender := 0, ivs: Array[int] = [31, 30, 29, 28, 27, 26], item := 99, ability := 0
+) -> Array[int]:
 	var rolls: Array[int] = [code, gender]
 	rolls.append_array(ivs)
 	rolls.append_array([item, ability])
@@ -80,18 +123,52 @@ func _rolls(code: int, gender := 0, ivs: Array[int] = [31, 30, 29, 28, 27, 26], 
 func test_made_in_the_reference_s_order() -> void:
 	_maker.rolls = _rolls(0x00020123)
 	var pichu := _maker.make(&"pichu", 10)
-	assert_array(_maker.asked).is_equal(["0-4294967294", "0-99", "0-31", "0-31", "0-31", "0-31", "0-31", "0-31", "0-99", "0-99"])
-	assert_array([pichu.species, pichu.form, pichu.level, pichu.experience, pichu.code]).is_equal([&"pichu", 0, 10, 1000, 0x00020123])
+	assert_array(_maker.asked).is_equal(
+		["0-4294967294", "0-99", "0-31", "0-31", "0-31", "0-31", "0-31", "0-31", "0-99", "0-99"]
+	)
+	assert_array([pichu.species, pichu.form, pichu.level, pichu.experience, pichu.code]).is_equal(
+		[&"pichu", 0, 10, 1000, 0x00020123]
+	)
 	assert_bool(pichu.is_shiny()).is_false()
 	assert_int(pichu.gender).is_equal(G.FEMALE)
-	assert_that(pichu.ivs).is_equal({&"hp": 31, &"attack": 30, &"defense": 29, &"speed": 28, &"special_attack": 27, &"special_defense": 26})
-	assert_that(pichu.evs).is_equal({&"hp": 0, &"attack": 0, &"defense": 0, &"speed": 0, &"special_attack": 0, &"special_defense": 0})
+	assert_that(pichu.ivs).is_equal(
+		{
+			&"hp": 31,
+			&"attack": 30,
+			&"defense": 29,
+			&"speed": 28,
+			&"special_attack": 27,
+			&"special_defense": 26
+		}
+	)
+	assert_that(pichu.evs).is_equal(
+		{
+			&"hp": 0,
+			&"attack": 0,
+			&"defense": 0,
+			&"speed": 0,
+			&"special_attack": 0,
+			&"special_defense": 0
+		}
+	)
 	assert_int(pichu.nature).is_equal(2)
 	assert_int(pichu.friendship).is_equal(70)
 	assert_int(pichu.hp).is_equal(pichu.max_hp())
 	assert_str(pichu.held_item).is_empty()
 	assert_array([pichu.ability, pichu.ability_index]).is_equal([&"static", 0])
-	assert_array([pichu.ball, pichu.caught_at, pichu.caught_level, pichu.caught_in, pichu.trainer_id, pichu.trainer_name]).is_equal([&"poke_ball", 1700000000, 10, &"", 4242, "Alex"])
+	(
+		assert_array(
+			[
+				pichu.ball,
+				pichu.caught_at,
+				pichu.caught_level,
+				pichu.caught_in,
+				pichu.trainer_id,
+				pichu.trainer_name
+			]
+		)
+		. is_equal([&"poke_ball", 1700000000, 10, &"", 4242, "Alex"])
+	)
 	assert_bool(pichu.caught_by_player).is_true()
 	assert_array(_world.logged).is_empty()
 
@@ -99,7 +176,8 @@ func test_made_in_the_reference_s_order() -> void:
 func test_the_stats_follow_the_reference_s_formulas() -> void:
 	_maker.rolls = _rolls(0x00010000)
 	var pichu := _maker.make(&"pichu", 50, {"evs": {&"hp": 252, &"attack": 7}})
-	# HP: (31 + 40 + 63) * 50 / 100 + 10 + 50; attack, lonely: ((80 + 1 + 30) * 50 / 100 + 5) * 110 / 100.
+	# HP: (31 + 40 + 63) * 50 / 100 + 10 + 50;
+	# attack, lonely: ((80 + 1 + 30) * 50 / 100 + 5) * 110 / 100.
 	assert_int(pichu.max_hp()).is_equal(127)
 	assert_int(pichu.stat(&"hp")).is_equal(127)
 	assert_int(pichu.stat(&"attack")).is_equal(66)
@@ -161,12 +239,23 @@ func test_female_below_the_rate_male_from_it() -> void:
 
 
 func test_the_rate_wins_over_a_gender_given_at_minus_1_0_and_100() -> void:
-	for pair: Array in [[&"magnemite", -1.0, G.NONE], [&"tauros", 0.0, G.MALE], [&"chansey", 100.0, G.FEMALE]]:
+	for pair: Array in [
+		[&"magnemite", -1.0, G.NONE], [&"tauros", 0.0, G.MALE], [&"chansey", 100.0, G.FEMALE]
+	]:
 		_species(pair[0], pair[1])
 		_maker.rolls = _rolls(0, 0)
 		assert_int(_maker.make(pair[0], 5).gender).is_equal(pair[2])
 		_maker.rolls = _rolls(0)
-		assert_int(_maker.make(pair[0], 5, {"gender": G.FEMALE if pair[2] != G.FEMALE else G.MALE}).gender).is_equal(pair[2])
+		(
+			assert_int(
+				(
+					_maker
+					. make(pair[0], 5, {"gender": G.FEMALE if pair[2] != G.FEMALE else G.MALE})
+					. gender
+				)
+			)
+			. is_equal(pair[2])
+		)
 	_maker.rolls = _rolls(0, 0)
 	assert_int(_maker.make(&"pichu", 5, {"gender": G.MALE}).gender).is_equal(G.MALE)
 
@@ -183,71 +272,149 @@ func test_the_nature_from_the_code_s_high_bits_modulo_the_count() -> void:
 func test_the_moves_learnt_by_level_the_last_four_in_level_order() -> void:
 	_maker.rolls = _rolls(0)
 	var at_10 := _maker.make(&"pichu", 10)
-	assert_array(at_10.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"thunder_shock", &"tail_whip", &"sweet_kiss", &"charm"])
-	assert_array(at_10.moves.map(func(slot: WgMoveSlot) -> int: return slot.pp)).is_equal([30, 30, 10, 20])
-	assert_array(at_10.learnt_moves).contains_exactly_in_any_order([&"thunder_shock", &"tail_whip", &"sweet_kiss", &"charm"])
+	(
+		assert_array(at_10.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal([&"thunder_shock", &"tail_whip", &"sweet_kiss", &"charm"])
+	)
+	(
+		assert_array(at_10.moves.map(func(slot: WgMoveSlot) -> int: return slot.pp))
+		. is_equal([30, 30, 10, 20])
+	)
+	assert_array(at_10.learnt_moves).contains_exactly_in_any_order(
+		[&"thunder_shock", &"tail_whip", &"sweet_kiss", &"charm"]
+	)
 	_maker.rolls = _rolls(0)
 	var at_4 := _maker.make(&"pichu", 4)
-	assert_array(at_4.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"thunder_shock", &"charm"])
+	(
+		assert_array(at_4.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal([&"thunder_shock", &"charm"])
+	)
 	_maker.rolls = _rolls(0)
 	var at_20 := _maker.make(&"pichu", 20)
-	assert_array(at_20.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"tail_whip", &"sweet_kiss", &"charm", &"nasty_plot"])
+	(
+		assert_array(at_20.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal([&"tail_whip", &"sweet_kiss", &"charm", &"nasty_plot"])
+	)
 
 
 func test_moves_given_replace_from_the_first() -> void:
 	_maker.rolls = _rolls(0)
 	var pichu := _maker.make(&"pichu", 4, {"moves": [&"thunderbolt", &"charm", &"nasty_plot"]})
-	assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"thunderbolt", &"charm", &"nasty_plot"])
+	(
+		assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal([&"thunderbolt", &"charm", &"nasty_plot"])
+	)
 	assert_bool(&"thunderbolt" in pichu.learnt_moves).is_true()
 
 
 func test_a_move_given_already_known_moves_there_and_the_one_there_takes_its_place() -> void:
 	_maker.rolls = _rolls(0)
 	var pichu := _maker.make(&"pichu", 10, {"moves": [&"charm"]})
-	assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"charm", &"tail_whip", &"sweet_kiss", &"thunder_shock"])
-	assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> int: return slot.pp)).is_equal([20, 30, 10, 30])
+	(
+		assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal([&"charm", &"tail_whip", &"sweet_kiss", &"thunder_shock"])
+	)
+	(
+		assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> int: return slot.pp))
+		. is_equal([20, 30, 10, 30])
+	)
 
 
 func test_a_move_given_already_known_past_the_last_stays_where_it_is() -> void:
 	_maker.rolls = _rolls(0)
 	var pichu := _maker.make(&"pichu", 4, {"moves": [null, null, &"thunder_shock"]})
-	assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"thunder_shock", &"charm"])
+	(
+		assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal([&"thunder_shock", &"charm"])
+	)
 
 
 func test_a_move_given_twice_is_known_once_at_its_last_place() -> void:
 	_maker.rolls = _rolls(0)
 	var pichu := _maker.make(&"pichu", 10, {"moves": [&"thunderbolt", &"thunderbolt"]})
-	assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"tail_whip", &"thunderbolt", &"sweet_kiss", &"charm"])
+	(
+		assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal([&"tail_whip", &"thunderbolt", &"sweet_kiss", &"charm"])
+	)
 
 
 func test_the_held_item_walks_down_the_chances() -> void:
-	for pair: Array in [[49, &"oran_berry"], [50, &"sitrus_berry"], [54, &"sitrus_berry"], [55, &""]]:
+	for pair: Array in [
+		[49, &"oran_berry"], [50, &"sitrus_berry"], [54, &"sitrus_berry"], [55, &""]
+	]:
 		_maker.rolls = _rolls(0, 0, [0, 0, 0, 0, 0, 0], pair[0])
 		assert_str(_maker.make(&"pichu", 5).held_item).is_equal(pair[1])
 	_maker.rolls = _rolls(0)
-	assert_str(_maker.make(&"pichu", 5, {"held_item": &"light_ball"}).held_item).is_equal("light_ball")
+	assert_str(_maker.make(&"pichu", 5, {"held_item": &"light_ball"}).held_item).is_equal(
+		"light_ball"
+	)
 
 
 func test_the_ability_49_49_2() -> void:
-	for pair: Array in [[48, 0, &"static"], [49, 1, &"static"], [97, 1, &"static"], [98, 2, &"lightning_rod"], [99, 2, &"lightning_rod"]]:
+	for pair: Array in [
+		[48, 0, &"static"],
+		[49, 1, &"static"],
+		[97, 1, &"static"],
+		[98, 2, &"lightning_rod"],
+		[99, 2, &"lightning_rod"]
+	]:
 		_maker.rolls = _rolls(0, 0, [0, 0, 0, 0, 0, 0], 99, pair[0])
 		var pichu := _maker.make(&"pichu", 5)
 		assert_array([pichu.ability_index, pichu.ability]).is_equal([pair[1], pair[2]])
 	_maker.rolls = _rolls(0)
-	assert_str(_maker.make(&"pichu", 5, {"ability": &"lightning_rod"}).ability).is_equal("lightning_rod")
+	assert_str(_maker.make(&"pichu", 5, {"ability": &"lightning_rod"}).ability).is_equal(
+		"lightning_rod"
+	)
 
 
 func test_options_given_are_not_drawn() -> void:
 	_maker.rolls = [0x00000100]
-	var given := _maker.make(&"pichu", 7, {
-		"gender": G.MALE, "ivs": {&"hp": 1, &"attack": 2, &"defense": 3, &"speed": 4, &"special_attack": 5, &"special_defense": 40},
-		"held_item": &"", "ability": &"static", "friendship": 300, "nickname": "Zap", "ball": &"great_ball",
-		"caught_at": 5, "caught_level": 3, "caught_in": &"route_1", "trainer_name": "Prof", "trainer_id": 1,
-	})
+	var given := (
+		_maker
+		. make(
+			&"pichu",
+			7,
+			{
+				"gender": G.MALE,
+				"ivs":
+				{
+					&"hp": 1,
+					&"attack": 2,
+					&"defense": 3,
+					&"speed": 4,
+					&"special_attack": 5,
+					&"special_defense": 40
+				},
+				"held_item": &"",
+				"ability": &"static",
+				"friendship": 300,
+				"nickname": "Zap",
+				"ball": &"great_ball",
+				"caught_at": 5,
+				"caught_level": 3,
+				"caught_in": &"route_1",
+				"trainer_name": "Prof",
+				"trainer_id": 1,
+			}
+		)
+	)
 	assert_array(_maker.asked).is_equal(["0-4294967294"])
 	assert_int(given.ivs[&"special_defense"]).is_equal(31)
 	assert_int(given.friendship).is_equal(255)
-	assert_array([given.nickname, given.ball, given.caught_at, given.caught_level, given.caught_in, given.trainer_name, given.trainer_id]).is_equal(["Zap", &"great_ball", 5, 3, &"route_1", "Prof", 1])
+	(
+		assert_array(
+			[
+				given.nickname,
+				given.ball,
+				given.caught_at,
+				given.caught_level,
+				given.caught_in,
+				given.trainer_name,
+				given.trainer_id
+			]
+		)
+		. is_equal(["Zap", &"great_ball", 5, 3, &"route_1", "Prof", 1])
+	)
 	assert_bool(given.caught_by_player).is_false()
 	_maker.rolls = _rolls(0)
 	assert_bool(_maker.make(&"pichu", 7, {"trainer_name": "Prof"}).caught_by_player).is_false()
@@ -320,7 +487,9 @@ func test_hp_at_0_ends_the_status_and_heal_restores_all() -> void:
 	pichu.status = &"sleep"
 	pichu.status_count = 2
 	pichu.heal()
-	assert_array([pichu.hp, pichu.status, pichu.status_count, pichu.moves[0].pp]).is_equal([pichu.max_hp(), &"", 0, 30])
+	assert_array([pichu.hp, pichu.status, pichu.status_count, pichu.moves[0].pp]).is_equal(
+		[pichu.max_hp(), &"", 0, 30]
+	)
 	pichu.steps_left = 10
 	assert_bool(pichu.is_egg()).is_true()
 	assert_bool(pichu.is_alive()).is_false()
@@ -335,12 +504,18 @@ func test_learn_as_when_growing_the_oldest_forgotten() -> void:
 	var pichu := _maker.make(&"pichu", 10)
 	assert_bool(pichu.learn(&"charm")).is_false()
 	assert_bool(pichu.learn(&"thunderbolt")).is_true()
-	assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"tail_whip", &"sweet_kiss", &"charm", &"thunderbolt"])
+	(
+		assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal([&"tail_whip", &"sweet_kiss", &"charm", &"thunderbolt"])
+	)
 	assert_bool(pichu.knows(&"thunder_shock")).is_false()
 	assert_bool(&"thunder_shock" in pichu.learnt_moves).is_true()
 	assert_bool(pichu.learn(&"hyper_beam")).is_false()
 	pichu.forget(&"charm")
-	assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"tail_whip", &"sweet_kiss", &"thunderbolt"])
+	(
+		assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal([&"tail_whip", &"sweet_kiss", &"thunderbolt"])
+	)
 
 
 func test_set_level_within_the_limit_its_experience_that_level_s() -> void:
@@ -363,7 +538,10 @@ func test_experience_gained_grows_level_after_level_the_hp_lost_kept() -> void:
 	var grown := pichu.gain_experience(800)
 	# 1000 + 800: past 1331 (level 11) and 1728 (12), short of 2197 (13).
 	assert_array([pichu.level, pichu.experience]).is_equal([12, 1800])
-	assert_array(grown.map(func(level: Dictionary) -> int: return level["level"])).is_equal([11, 12])
+	(
+		assert_array(grown.map(func(level: Dictionary) -> int: return level["level"]))
+		. is_equal([11, 12])
+	)
 	assert_array(grown[0]["before"]).is_equal(stats)
 	assert_array(grown[1]["before"]).is_equal(grown[0]["after"])
 	assert_array(grown[1]["after"]).is_equal(pichu.grown_stats())
@@ -421,10 +599,15 @@ func test_codes_are_drawn_on_32_bits_below_0xffffffff() -> void:
 
 
 func test_a_move_the_game_has_not_is_left_out() -> void:
-	_world.species.find(&"pichu").forms[0].moves.push_front({"move": &"kings_shield", "how": &"level", "level": 9})
+	_world.species.find(&"pichu").forms[0].moves.push_front(
+		{"move": &"kings_shield", "how": &"level", "level": 9}
+	)
 	_maker.rolls = _rolls(0)
 	var pichu := _maker.make(&"pichu", 10)
-	assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"thunder_shock", &"tail_whip", &"sweet_kiss", &"charm"])
+	(
+		assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal([&"thunder_shock", &"tail_whip", &"sweet_kiss", &"charm"])
+	)
 	assert_array(_world.logged).is_equal(["ERROR unknown move 'kings_shield'"])
 
 
@@ -433,28 +616,43 @@ func test_the_engine_s_maker_draws_by_its_generator() -> void:
 	var first := _world.pokemon.make(&"pichu", 5)
 	_world.pokemon.random.seed = 3
 	var again := _world.pokemon.make(&"pichu", 5)
-	assert_array([first.code, first.ivs, first.gender]).is_equal([again.code, again.ivs, again.gender])
+	assert_array([first.code, first.ivs, first.gender]).is_equal(
+		[again.code, again.ivs, again.gender]
+	)
 
 
 func test_an_egg_shows_its_form_s_egg_else_the_game_s_never_its_species() -> void:
 	var form := _world.species.form(&"pichu", 0)
 	var pictures := {}
 	for kind: StringName in [&"icon", &"icon_shiny", &"front", &"egg_icon", &"egg_front"]:
-		pictures[kind] = ImageTexture.create_from_image(Image.create(8, 8, false, Image.FORMAT_RGBA8))
+		pictures[kind] = ImageTexture.create_from_image(
+			Image.create(8, 8, false, Image.FORMAT_RGBA8)
+		)
 		form.pictures[kind] = pictures[kind]
 	var pichu := _world.pokemon.make(&"pichu", 5)
 	pichu.code = 3
 	assert_object(pichu.picture(&"icon")).is_same(pictures[&"icon_shiny"])
 	# An egg, shiny or not: its form's egg.
 	pichu.steps_left = 100
-	assert_array([pichu.picture(&"icon"), pichu.picture(&"front")]).is_equal([pictures[&"egg_icon"], pictures[&"egg_front"]])
+	assert_array([pichu.picture(&"icon"), pichu.picture(&"front")]).is_equal(
+		[pictures[&"egg_icon"], pictures[&"egg_front"]]
+	)
 	# None in its form: the game's, else none.
 	form.pictures.erase(&"egg_icon")
 	assert_object(pichu.picture(&"icon")).is_null()
 	var path := _world.sandbox.root + "egg.png"
 	Image.create(6, 6, false, Image.FORMAT_RGBA8).save_png(path)
 	(_world.config.get_config(&"pokemon") as WgPokemonConfig).egg_pictures = {"icon": path}
-	var fresh := PokemonMaker.new(_world.logger, _world.config, _world.species, _world.natures, _world.moves, _world.bag, _world.trainer, _world.zones)
+	var fresh := PokemonMaker.new(
+		_world.logger,
+		_world.config,
+		_world.species,
+		_world.natures,
+		_world.moves,
+		_world.bag,
+		_world.trainer,
+		_world.zones
+	)
 	fresh.bind(pichu)
 	assert_object(pichu.picture(&"icon")).is_not_null()
 	assert_int(pichu.picture(&"icon").get_width()).is_equal(6)

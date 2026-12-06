@@ -16,7 +16,9 @@ var target_folder := ""
 var _records: _StudioMapRecords
 
 
-func _init(data: String, target: String, problems_list: Array[String], records: _StudioMapRecords) -> void:
+func _init(
+	data: String, target: String, problems_list: Array[String], records: _StudioMapRecords
+) -> void:
 	data_folder = data
 	target_folder = target
 	problems = problems_list
@@ -65,7 +67,9 @@ func all_lists(events: _StudioEvents, symbols: Array[String]) -> Array:
 ## `import_map`; here the report, `events.txt` beside the maps: how many events
 ## and commands, and each command the engine has no class for yet, with its
 ## count. Returns {events, commands, raw}.
-func write_event_report(symbols: Array[String], texture_of: Callable, scripts_folder: String) -> Dictionary[String, int]:
+func write_event_report(
+	symbols: Array[String], texture_of: Callable, scripts_folder: String
+) -> Dictionary[String, int]:
 	var events := new_reader(texture_of, scripts_folder)
 	var counts: Dictionary[String, int] = {"events": 0, "commands": 0, "raw": 0, "to_translate": 0}
 	var raw: Dictionary[String, int] = {}
@@ -81,7 +85,10 @@ func write_event_report(symbols: Array[String], texture_of: Callable, scripts_fo
 				var built := events.build_commands(page.get("list", []))
 				counts["commands"] += built.size()
 				# Its own route's scripts, waiting or not, as `build_page` reads them.
-				if int(page.get("move_type", 0)) == WgEventPage.MoveType.ROUTE and page.get("move_route") is Dictionary:
+				if (
+					int(page.get("move_type", 0)) == WgEventPage.MoveType.ROUTE
+					and page.get("move_route") is Dictionary
+				):
 					events.build_route(page["move_route"])
 		for what: String in events.raw_counts:
 			raw[what] = raw.get(what, 0) + events.raw_counts[what]
@@ -89,10 +96,17 @@ func write_event_report(symbols: Array[String], texture_of: Callable, scripts_fo
 	for what: String in events.messages.counts:
 		raw[what] = raw.get(what, 0) + events.messages.counts[what]
 	var ordered := raw.keys()
-	ordered.sort_custom(func(a: String, b: String) -> bool: return raw[a] > raw[b] or (raw[a] == raw[b] and a < b))
-	var lines: Array[String] = ["Studio events, as the importer writes them.",
-		"%d events on %d maps, %d commands." % [counts["events"], symbols.size(), counts["commands"]],
-		"What the engine does not run yet, by count:"]
+	ordered.sort_custom(
+		func(a: String, b: String) -> bool: return raw[a] > raw[b] or (raw[a] == raw[b] and a < b)
+	)
+	var lines: Array[String] = [
+		"Studio events, as the importer writes them.",
+		(
+			"%d events on %d maps, %d commands."
+			% [counts["events"], symbols.size(), counts["commands"]]
+		),
+		"What the engine does not run yet, by count:"
+	]
 	for what: String in ordered:
 		counts["raw"] += raw[what]
 		lines.append("  %d %s" % [raw[what], what])
@@ -102,9 +116,20 @@ func write_event_report(symbols: Array[String], texture_of: Callable, scripts_fo
 			events.build_commands(common.get("list", []))
 		prune_to_translate(waiting, events.to_translate)
 	if not waiting.is_empty():
-		var to_translate := Array(DirAccess.get_files_at(waiting)).filter(func(file: String) -> bool: return file.ends_with(".gd")) if DirAccess.dir_exists_absolute(waiting) else []
+		var to_translate := (
+			Array(DirAccess.get_files_at(waiting)).filter(
+				func(file: String) -> bool: return file.ends_with(".gd")
+			)
+			if DirAccess.dir_exists_absolute(waiting)
+			else []
+		)
 		counts["to_translate"] = to_translate.size()
-		lines.append("Scripts to translate: %d, in %s/ (each to fill, then move up a folder)." % [to_translate.size(), waiting])
+		lines.append(
+			(
+				"Scripts to translate: %d, in %s/ (each to fill, then move up a folder)."
+				% [to_translate.size(), waiting]
+			)
+		)
 	DirAccess.make_dir_recursive_absolute(target_folder)
 	var file := FileAccess.open(target_folder.path_join("events.txt"), FileAccess.WRITE)
 	if file == null:
@@ -121,7 +146,11 @@ func write_event_report(symbols: Array[String], texture_of: Callable, scripts_fo
 ## function still `pass` or `return false`. A `.uid` left alone goes too.
 static func prune_to_translate(folder: String, waiting: Dictionary[String, bool]) -> int:
 	var removed := 0
-	for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
+	for file in (
+		DirAccess.get_files_at(folder)
+		if DirAccess.dir_exists_absolute(folder)
+		else PackedStringArray()
+	):
 		if not file.ends_with(".gd") or waiting.has(file.get_basename()):
 			continue
 		var text := FileAccess.get_file_as_string(folder.path_join(file))
@@ -129,8 +158,15 @@ static func prune_to_translate(folder: String, waiting: Dictionary[String, bool]
 			continue
 		DirAccess.remove_absolute(folder.path_join(file))
 		removed += 1
-	for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
-		if file.ends_with(".gd.uid") and not FileAccess.file_exists(folder.path_join(file.trim_suffix(".uid"))):
+	for file in (
+		DirAccess.get_files_at(folder)
+		if DirAccess.dir_exists_absolute(folder)
+		else PackedStringArray()
+	):
+		if (
+			file.ends_with(".gd.uid")
+			and not FileAccess.file_exists(folder.path_join(file.trim_suffix(".uid")))
+		):
 			DirAccess.remove_absolute(folder.path_join(file))
 	return removed
 

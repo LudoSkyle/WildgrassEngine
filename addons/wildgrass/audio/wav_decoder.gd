@@ -9,7 +9,9 @@ const FLOAT := 3
 ## The codecs played: Godot's, and the one decoded here.
 const PLAYED: Array[int] = [PCM, MS_ADPCM, FLOAT]
 ## How the step changes after each nibble, by nibble, in 256ths.
-const ADAPTATION: Array[int] = [230, 230, 230, 230, 307, 409, 512, 614, 768, 614, 512, 409, 307, 230, 230, 230]
+const ADAPTATION: Array[int] = [
+	230, 230, 230, 230, 307, 409, 512, 614, 768, 614, 512, 409, 307, 230, 230, 230
+]
 ## The smallest step; the largest, so that it never overflows.
 const MIN_DELTA := 16
 const MAX_DELTA := 2796202  # 0x7fffffff / 768
@@ -19,7 +21,11 @@ const MAX_DELTA := 2796202  # 0x7fffffff / 768
 ## Reads its chunks' headers only.
 static func codec_of(path: String) -> int:
 	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null or file.get_length() < 12 or file.get_buffer(4).get_string_from_ascii() != "RIFF":
+	if (
+		file == null
+		or file.get_length() < 12
+		or file.get_buffer(4).get_string_from_ascii() != "RIFF"
+	):
 		return -1
 	file.get_32()
 	if file.get_buffer(4).get_string_from_ascii() != "WAVE":
@@ -54,7 +60,13 @@ static func to_pcm(bytes: PackedByteArray) -> PackedByteArray:
 	var rate := bytes.decode_u32(fmt + 4)
 	var block := bytes.decode_u16(fmt + 12)
 	var coefficients := bytes.decode_u16(fmt + 20)
-	if bytes.decode_u16(fmt) != MS_ADPCM or channels < 1 or channels > 2 or block < 7 * channels or chunks["fmt "].y < 22 + 4 * coefficients:
+	if (
+		bytes.decode_u16(fmt) != MS_ADPCM
+		or channels < 1
+		or channels > 2
+		or block < 7 * channels
+		or chunks["fmt "].y < 22 + 4 * coefficients
+	):
 		return PackedByteArray()
 	var first := PackedInt32Array()
 	var second := PackedInt32Array()
@@ -64,7 +76,10 @@ static func to_pcm(bytes: PackedByteArray) -> PackedByteArray:
 	var data := chunks["data"].x
 	var end := data + chunks["data"].y
 	@warning_ignore("integer_division")
-	var frames := (chunks["data"].y / block) * _frames_in(block, channels) + _frames_in(chunks["data"].y % block, channels)
+	var frames := (
+		(chunks["data"].y / block) * _frames_in(block, channels)
+		+ _frames_in(chunks["data"].y % block, channels)
+	)
 	if chunks.has("fact") and chunks["fact"].y >= 4:
 		frames = mini(frames, bytes.decode_u32(chunks["fact"].x))
 	var samples := frames * channels
@@ -113,7 +128,9 @@ static func to_pcm(bytes: PackedByteArray) -> PackedByteArray:
 				break
 			var byte := bytes[index]
 			var nibble := byte >> 4
-			var sample := clampi(((a0 * x0 + b0 * y0) >> 8) + (nibble - ((nibble & 8) << 1)) * d0, -32768, 32767)
+			var sample := clampi(
+				((a0 * x0 + b0 * y0) >> 8) + (nibble - ((nibble & 8) << 1)) * d0, -32768, 32767
+			)
 			out.encode_s16(at, sample)
 			at += 2
 			d0 = clampi((ADAPTATION[nibble] * d0) >> 8, MIN_DELTA, MAX_DELTA)
@@ -123,12 +140,16 @@ static func to_pcm(bytes: PackedByteArray) -> PackedByteArray:
 				break
 			nibble = byte & 15
 			if stereo:
-				sample = clampi(((a1 * x1 + b1 * y1) >> 8) + (nibble - ((nibble & 8) << 1)) * d1, -32768, 32767)
+				sample = clampi(
+					((a1 * x1 + b1 * y1) >> 8) + (nibble - ((nibble & 8) << 1)) * d1, -32768, 32767
+				)
 				d1 = clampi((ADAPTATION[nibble] * d1) >> 8, MIN_DELTA, MAX_DELTA)
 				b1 = a1
 				a1 = sample
 			else:
-				sample = clampi(((a0 * x0 + b0 * y0) >> 8) + (nibble - ((nibble & 8) << 1)) * d0, -32768, 32767)
+				sample = clampi(
+					((a0 * x0 + b0 * y0) >> 8) + (nibble - ((nibble & 8) << 1)) * d0, -32768, 32767
+				)
 				d0 = clampi((ADAPTATION[nibble] * d0) >> 8, MIN_DELTA, MAX_DELTA)
 				b0 = a0
 				a0 = sample
@@ -150,14 +171,20 @@ static func _frames_in(size: int, channels: int) -> int:
 ## The format tag of the WAV file `bytes`; -1 if it is not one.
 static func _codec(bytes: PackedByteArray) -> int:
 	var chunks := _chunks(bytes)
-	return bytes.decode_u16(chunks["fmt "].x) if chunks.has("fmt ") and chunks["fmt "].y >= 2 else -1
+	return (
+		bytes.decode_u16(chunks["fmt "].x) if chunks.has("fmt ") and chunks["fmt "].y >= 2 else -1
+	)
 
 
 ## The chunks of the WAV file `bytes`, the first of each name: {name:
 ## (start, size)}, the size cut to the file's end. {} if it is not a WAV.
 static func _chunks(bytes: PackedByteArray) -> Dictionary[String, Vector2i]:
 	var chunks: Dictionary[String, Vector2i] = {}
-	if bytes.size() < 12 or bytes.slice(0, 4).get_string_from_ascii() != "RIFF" or bytes.slice(8, 12).get_string_from_ascii() != "WAVE":
+	if (
+		bytes.size() < 12
+		or bytes.slice(0, 4).get_string_from_ascii() != "RIFF"
+		or bytes.slice(8, 12).get_string_from_ascii() != "WAVE"
+	):
 		return chunks
 	var at := 12
 	while at + 8 <= bytes.size():

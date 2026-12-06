@@ -9,8 +9,7 @@ const _Story := preload("res://addons/wildgrass/story/story.gd")
 const _Entries := preload("res://addons/wildgrass/menu/entries.gd")
 const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## False keeps the menu shut: a scene sets it back. Not saved.
 var enabled := true
 ## False puts the cursor back on the first entry at each opening (the
@@ -42,7 +41,9 @@ func _init(logger: _Log, screen_registry: _ScreenRegistry, story: _Story) -> voi
 ## Adds an entry before `before` (the last one if it is not there). Its
 ## callable is awaited and returns true to close the menu. An id taken
 ## again replaces that entry where it stands.
-func add_entry(id: StringName, text: String, callable: Callable, condition := "", before: StringName = &"exit") -> void:
+func add_entry(
+	id: StringName, text: String, callable: Callable, condition := "", before: StringName = &"exit"
+) -> void:
 	_entries.add(id, text, callable, condition, before)
 
 

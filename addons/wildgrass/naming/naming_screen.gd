@@ -52,13 +52,19 @@ func _on_open(args: Dictionary) -> void:
 	var texts := services.texts
 	var said := str(args.get("phrase", ""))
 	if said.is_empty():
-		said = str(texts.label("wg.naming.phrase", {"name": given})) if texts != null else tr("wg.naming.phrase").replace("{name}", given)
+		said = (
+			str(texts.label("wg.naming.phrase", {"name": given}))
+			if texts != null
+			else tr("wg.naming.phrase").replace("{name}", given)
+		)
 	var phrase_node := get_node_or_null(phrase) as Label
 	if phrase_node != null:
 		phrase_node.text = said
 	var hint_node := get_node_or_null(hint) as Label
 	if hint_node != null:
-		hint_node.text = str(texts.label("wg.naming.hint")) if texts != null else tr("wg.naming.hint")
+		hint_node.text = (
+			str(texts.label("wg.naming.hint")) if texts != null else tr("wg.naming.hint")
+		)
 	_show_character(args.get("character") as Texture2D)
 	if args.get("character") == null:
 		_show_icon(args.get("icon") as Texture2D)
@@ -171,4 +177,3 @@ func _show_character(sheet: Texture2D) -> void:
 	# Its foot where the reference puts it.
 	shown.position = shown.position - Vector2(cell.region.size.x / 2.0, cell.region.size.y)
 	shown.size = cell.region.size
-

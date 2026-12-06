@@ -89,7 +89,9 @@ func route_ended(walker: WgWalker) -> void:
 func run_step_script(walker: WgWalker, source: String) -> void:
 	var events := _events()
 	var map := _map_of(walker)
-	var place := "%s %s, a route's step" % [events.maps.id_of(map) if map != null else &"", walker.name]
+	var place := (
+		"%s %s, a route's step" % [events.maps.id_of(map) if map != null else &"", walker.name]
+	)
 	var made := events.scripts.make(source, false, place, events, null, walker as WgEvent, {})
 	if made != null:
 		made.moving = walker
@@ -102,7 +104,10 @@ func set_moves(event: WgEvent) -> void:
 	var walkers := _events().walkers
 	var moved: WgWalker = event
 	var mover := _movers.get(moved) as _Mover
-	if event.page != null and event.page.move_type != WgEventPage.MoveType.FIXED or mover != null and mover.path != null:
+	if (
+		event.page != null and event.page.move_type != WgEventPage.MoveType.FIXED
+		or mover != null and mover.path != null
+	):
 		if mover == null:
 			mover = _Mover.new(_events(), event)
 			_movers[moved] = mover

@@ -9,17 +9,28 @@ extends RefCounted
 const _Path := preload("res://addons/wildgrass/events/path.gd")
 const TICK := 1.0 / 60.0
 ## The directions RPG Maker turns through.
-const RIGHT_OF: Dictionary[Vector2i, Vector2i] = {Vector2i.DOWN: Vector2i.LEFT, Vector2i.LEFT: Vector2i.UP, Vector2i.UP: Vector2i.RIGHT, Vector2i.RIGHT: Vector2i.DOWN}
+const RIGHT_OF: Dictionary[Vector2i, Vector2i] = {
+	Vector2i.DOWN: Vector2i.LEFT,
+	Vector2i.LEFT: Vector2i.UP,
+	Vector2i.UP: Vector2i.RIGHT,
+	Vector2i.RIGHT: Vector2i.DOWN
+}
 const DIRECTIONS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]
 const STEPS: Dictionary[int, Vector2i] = {
-	WgMoveStep.Kind.MOVE_DOWN: Vector2i.DOWN, WgMoveStep.Kind.MOVE_LEFT: Vector2i.LEFT,
-	WgMoveStep.Kind.MOVE_RIGHT: Vector2i.RIGHT, WgMoveStep.Kind.MOVE_UP: Vector2i.UP,
-	WgMoveStep.Kind.MOVE_LOWER_LEFT: Vector2i(-1, 1), WgMoveStep.Kind.MOVE_LOWER_RIGHT: Vector2i(1, 1),
-	WgMoveStep.Kind.MOVE_UPPER_LEFT: Vector2i(-1, -1), WgMoveStep.Kind.MOVE_UPPER_RIGHT: Vector2i(1, -1),
+	WgMoveStep.Kind.MOVE_DOWN: Vector2i.DOWN,
+	WgMoveStep.Kind.MOVE_LEFT: Vector2i.LEFT,
+	WgMoveStep.Kind.MOVE_RIGHT: Vector2i.RIGHT,
+	WgMoveStep.Kind.MOVE_UP: Vector2i.UP,
+	WgMoveStep.Kind.MOVE_LOWER_LEFT: Vector2i(-1, 1),
+	WgMoveStep.Kind.MOVE_LOWER_RIGHT: Vector2i(1, 1),
+	WgMoveStep.Kind.MOVE_UPPER_LEFT: Vector2i(-1, -1),
+	WgMoveStep.Kind.MOVE_UPPER_RIGHT: Vector2i(1, -1),
 }
 const TURNS: Dictionary[int, Vector2i] = {
-	WgMoveStep.Kind.TURN_DOWN: Vector2i.DOWN, WgMoveStep.Kind.TURN_LEFT: Vector2i.LEFT,
-	WgMoveStep.Kind.TURN_RIGHT: Vector2i.RIGHT, WgMoveStep.Kind.TURN_UP: Vector2i.UP,
+	WgMoveStep.Kind.TURN_DOWN: Vector2i.DOWN,
+	WgMoveStep.Kind.TURN_LEFT: Vector2i.LEFT,
+	WgMoveStep.Kind.TURN_RIGHT: Vector2i.RIGHT,
+	WgMoveStep.Kind.TURN_UP: Vector2i.UP,
 }
 
 var walker: WgWalker
@@ -338,7 +349,11 @@ func _turn(kind: int) -> void:
 			var off := player.cell - walker.cell
 			if off == Vector2i.ZERO:
 				return
-			way = Vector2i(signi(off.x), 0) if absi(off.x) > absi(off.y) else Vector2i(0, signi(off.y))
+			way = (
+				Vector2i(signi(off.x), 0)
+				if absi(off.x) > absi(off.y)
+				else Vector2i(0, signi(off.y))
+			)
 			if kind == WgMoveStep.Kind.TURN_AWAY_FROM_PLAYER:
 				way = -way
 		_:
@@ -401,7 +416,13 @@ func _special(command: WgMoveStep) -> void:
 			if events == null:
 				return
 			if command.call.strip_edges().is_empty():
-				events.report_unsupported("a route's call" if command.original.is_empty() else "a route's script to write: %s" % command.original)
+				events.report_unsupported(
+					(
+						"a route's call"
+						if command.original.is_empty()
+						else "a route's script to write: %s" % command.original
+					)
+				)
 			else:
 				events.routes.run_step_script(walker, command.call)
 

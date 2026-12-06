@@ -9,7 +9,14 @@ var _world: World
 
 func before_test() -> void:
 	_world = World.new(self)
-	for spec: Array in [[&"town", "Town", &"wood"], [&"upstairs", "Town", &"wood"], [&"cave", "", &""], [&"wood", "Wood", &"forest"], [&"twin", "Wood", &"forest"], [&"hall", "Hall", &"wood"]]:
+	for spec: Array in [
+		[&"town", "Town", &"wood"],
+		[&"upstairs", "Town", &"wood"],
+		[&"cave", "", &""],
+		[&"wood", "Wood", &"forest"],
+		[&"twin", "Wood", &"forest"],
+		[&"hall", "Hall", &"wood"]
+	]:
 		var zone := WgZone.new()
 		zone.id = spec[0]
 		zone.name = spec[1]
@@ -17,7 +24,17 @@ func before_test() -> void:
 		zone.shows_banner = spec[0] != &"hall"
 		_world.zones.register(zone)
 	var build := MapBuilder.new(_world.sandbox)
-	for spec: Array in [["town", &"town"], ["home", &"town"], ["home_up", &"upstairs"], ["cave", &"cave"], ["wood", &"wood"], ["twin_wood", &"twin"], ["nowhere", &""], ["bare", &"bare"], ["hall", &"hall"]]:
+	for spec: Array in [
+		["town", &"town"],
+		["home", &"town"],
+		["home_up", &"upstairs"],
+		["cave", &"cave"],
+		["wood", &"wood"],
+		["twin_wood", &"twin"],
+		["nowhere", &""],
+		["bare", &"bare"],
+		["hall", &"hall"]
+	]:
 		var map := build.map(spec[1], Vector2i(4, 4))
 		MapBuilder.spawn(map, "Spawn", Vector2(8, 8))
 		build.save(spec[0], map)
@@ -40,7 +57,9 @@ func after_test() -> void:
 
 func _shown() -> Array[String]:
 	var names: Array[String] = []
-	_world.zones.banner_shown.connect(func(zone_name: String, _style: StringName) -> void: names.append(zone_name))
+	_world.zones.banner_shown.connect(
+		func(zone_name: String, _style: StringName) -> void: names.append(zone_name)
+	)
 	return names
 
 
@@ -50,7 +69,10 @@ func test_zones_registered_then_the_folder_s_then_a_source_s() -> void:
 	lake.id = &"lake"
 	lake.name = "Lake"
 	ResourceSaver.save(lake, _world.sandbox.root + "zones/lake.tres")
-	_world.zones.add_source(func(id: StringName) -> WgZone: return WgZone.new() if id == &"sea" else null, func() -> Array: return [&"sea"])
+	_world.zones.add_source(
+		func(id: StringName) -> WgZone: return WgZone.new() if id == &"sea" else null,
+		func() -> Array: return [&"sea"]
+	)
 	assert_str(_world.zones.find(&"town").name).is_equal("Town")
 	assert_str(_world.zones.find(&"lake").name).is_equal("Lake")
 	assert_object(_world.zones.find(&"sea")).is_not_null()
@@ -63,7 +85,10 @@ func test_zones_registered_then_the_folder_s_then_a_source_s() -> void:
 
 func test_arriving_in_a_zone_shows_its_banner_once_the_map_is_uncovered() -> void:
 	var at_change: Array[bool] = []
-	_world.maps.zone_changed.connect(func(_old: StringName, _new: StringName) -> void: at_change.append(_world.zones.banner != null and _world.zones.banner.is_showing()))
+	_world.maps.zone_changed.connect(
+		func(_old: StringName, _new: StringName) -> void:
+			at_change.append(_world.zones.banner != null and _world.zones.banner.is_showing())
+	)
 	await _world.maps.go_to(&"town", &"Spawn")
 	assert_array(at_change).is_equal([false])
 	var banner := _world.zones.banner
@@ -154,7 +179,9 @@ func test_back_at_the_title_the_first_map_shows_it_again() -> void:
 
 
 func test_a_games_banner_draws_its_styles_and_a_wrong_scene_is_logged() -> void:
-	_world.screens.set_scene(&"location_banner", _world.sandbox.scene("banner.tscn", RecordingBanner))
+	_world.screens.set_scene(
+		&"location_banner", _world.sandbox.scene("banner.tscn", RecordingBanner)
+	)
 	await _world.maps.go_to(&"wood", &"Spawn")
 	var banner := _world.zones.banner as RecordingBanner
 	assert_array(banner.styles).is_equal([&"forest"])
@@ -165,4 +192,11 @@ func test_a_games_banner_draws_its_styles_and_a_wrong_scene_is_logged() -> void:
 	_world.screens.set_scene(&"location_banner", _world.sandbox.scene("plain.tscn"))
 	await _world.maps.go_to(&"town", &"Spawn")
 	assert_object(_world.zones.banner).is_null()
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("location_banner"))).has_size(1)
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("location_banner")
+			)
+		)
+		. has_size(1)
+	)

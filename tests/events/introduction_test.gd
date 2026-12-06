@@ -37,7 +37,9 @@ func after_test() -> void:
 ## A sheet saved as a resource: the save names it by its path.
 func _texture(name: String) -> Texture2D:
 	var path := _world.sandbox.root + "%s.tres" % name
-	ResourceSaver.save(ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8)), path)
+	ResourceSaver.save(
+		ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8)), path
+	)
 	return load(path)
 
 
@@ -101,20 +103,28 @@ func test_running_on_shows_the_run_frame_by_frame_and_stops_standing_as_it_walks
 	_player.advance(1.0 / 64.0)
 	looks.advance()
 	# Its run's sheet from its first frame on, its legs where its walk put them.
-	assert_array([sprite.sheet, sprite.animation, sprite.frame]).is_equal([_sheets["boy_run"], &"walk_right", 1])
+	assert_array([sprite.sheet, sprite.animation, sprite.frame]).is_equal(
+		[_sheets["boy_run"], &"walk_right", 1]
+	)
 	sprite.set_frame_and_progress(2, 0.25)
 	for frame in 23:
 		_player.advance(1.0 / 64.0)
 		looks.advance()
 		# Never a frame standing between two steps, nor another sheet.
-		assert_array([frame, _player.is_moving, sprite.sheet, sprite.animation]).is_equal([frame, true, _sheets["boy_run"], &"walk_right"])
+		assert_array([frame, _player.is_moving, sprite.sheet, sprite.animation]).is_equal(
+			[frame, true, _sheets["boy_run"], &"walk_right"]
+		)
 	# Three cells on, its legs went on as they were.
-	assert_array([_player.cell, sprite.frame, sprite.frame_progress]).is_equal([Vector2i(8, 5), 2, 0.25])
+	assert_array([_player.cell, sprite.frame, sprite.frame_progress]).is_equal(
+		[Vector2i(8, 5), 2, 0.25]
+	)
 	steady.direction = Vector2i.ZERO
 	_player.advance(1.0)
 	looks.advance()
 	# Stopped, it stands facing its way on its walk's sheet.
-	assert_array([sprite.sheet, sprite.animation, sprite.frame]).is_equal([_sheets["boy_walk"], &"idle_right", 0])
+	assert_array([sprite.sheet, sprite.animation, sprite.frame]).is_equal(
+		[_sheets["boy_walk"], &"idle_right", 0]
+	)
 
 
 func test_a_graphic_set_shows_until_the_look_is_set_or_its_state_changes() -> void:
@@ -146,7 +156,12 @@ func test_the_look_is_saved_and_a_new_game_shows_the_player_s_own_sheet() -> voi
 func test_money_given_taken_and_by_a_variable() -> void:
 	_world.story.set_value(&"variable_4", 250)
 	# None to take: none below nothing.
-	_run_list([_money(10, true), _money(3000), _money(500, true), _money(4, false, true)] as Array[WgEventCommand])
+	_run_list(
+		(
+			[_money(10, true), _money(3000), _money(500, true), _money(4, false, true)]
+			as Array[WgEventCommand]
+		)
+	)
 	assert_int(_world.bag.money).is_equal(2750)
 
 
@@ -156,12 +171,16 @@ func test_the_battles_music_is_kept_and_saved() -> void:
 	music.volume = 0.9
 	_run_list([music] as Array[WgEventCommand])
 	var audio := _world.audio
-	assert_dict(audio.battle_music).is_equal({"name": &"Wild Battle.ogg", "volume": 0.9, "pitch": 1.0})
+	assert_dict(audio.battle_music).is_equal(
+		{"name": &"Wild Battle.ogg", "volume": 0.9, "pitch": 1.0}
+	)
 	var saved := audio.battle_state()
 	audio.reset_battle()
 	assert_dict(audio.battle_music).is_empty()
 	audio.restore_battle(JSON.parse_string(JSON.stringify(saved)))
-	assert_dict(audio.battle_music).is_equal({"name": &"Wild Battle.ogg", "volume": 0.9, "pitch": 1.0})
+	assert_dict(audio.battle_music).is_equal(
+		{"name": &"Wild Battle.ogg", "volume": 0.9, "pitch": 1.0}
+	)
 
 
 static func _graphic(sheet: Texture2D) -> WgEventPlayerGraphic:

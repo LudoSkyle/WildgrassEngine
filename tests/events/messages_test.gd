@@ -44,7 +44,12 @@ static func when(choice: int) -> WgEventWhen:
 	return command
 
 
-func _event(commands: Array[WgEventCommand], cell := Vector2i(5, 4), number := 1, trigger := WgEventPage.Trigger.ACTION) -> WgEvent:
+func _event(
+	commands: Array[WgEventCommand],
+	cell := Vector2i(5, 4),
+	number := 1,
+	trigger := WgEventPage.Trigger.ACTION
+) -> WgEvent:
 	var event := WgEvent.new()
 	event.name = "Event%d" % number
 	event.event_id = number
@@ -210,7 +215,9 @@ func test_text_options_move_the_messages_and_look_to_turns_the_player() -> void:
 	_world.walkers.interact(_player)
 	_advance()
 	_written()
-	assert_str(str((_world.dialogue.box.get(&"_options") as Dictionary).get("place"))).is_equal("top")
+	assert_str(str((_world.dialogue.box.get(&"_options") as Dictionary).get("place"))).is_equal(
+		"top"
+	)
 	assert_that(_player.facing).is_equal(Vector2i.LEFT)
 
 
@@ -230,7 +237,10 @@ func test_a_list_set_up_again_drops_what_the_one_before_waited_for() -> void:
 
 func test_a_message_waiting_its_turn_is_not_kept_when_its_list_is_dropped() -> void:
 	_event([say("Mine."), Events.switch_on(1)])
-	var parallel := Events.page([say("Theirs."), Events.switch_on(2)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL, "condition": "switch_7"})
+	var parallel := Events.page(
+		[say("Theirs."), Events.switch_on(2)] as Array[WgEventCommand],
+		{"trigger": WgEventPage.Trigger.PARALLEL, "condition": "switch_7"}
+	)
 	var other := _event([], Vector2i(1, 1), 2)
 	other.pages = [parallel]
 	_world.events.refresh(other)
@@ -255,12 +265,28 @@ static func _script(source: String) -> WgEventScript:
 
 
 func test_a_script_prepares_choices_the_next_message_asks() -> void:
-	_event([
-		_script("next_message_asks([\"A\", \"B\", \"C\"], func(taken: int) -> void: set_value(&\"variable_5\", taken))"),
-		say("Which?"), Events.switch_on(),
-		_script("next_message_asks([\"A\", \"B\"], func(taken: int) -> void: set_value(&\"variable_6\", taken), 1)"),
-		say("Again?"), Events.switch_on(2), say("Done."), Events.switch_on(3),
-	])
+	_event(
+		[
+			_script(
+				(
+					'next_message_asks(["A", "B", "C"], func(taken: int) -> '
+					+ 'void: set_value(&"variable_5", taken))'
+				)
+			),
+			say("Which?"),
+			Events.switch_on(),
+			_script(
+				(
+					'next_message_asks(["A", "B"], func(taken: int) -> void: '
+					+ 'set_value(&"variable_6", taken), 1)'
+				)
+			),
+			say("Again?"),
+			Events.switch_on(2),
+			say("Done."),
+			Events.switch_on(3),
+		]
+	)
 	_world.walkers.interact(_player)
 	_advance(3)
 	_written()

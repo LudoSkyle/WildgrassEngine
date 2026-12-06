@@ -59,145 +59,192 @@ var screen_layer: Control
 var services := WgServices.new()
 
 var hooks: WgHooksService:
-	get: return services.hooks
+	get:
+		return services.hooks
 
 var clock: WgClockService:
-	get: return services.clock
+	get:
+		return services.clock
 
 var texts: WgTextsService:
-	get: return services.texts
+	get:
+		return services.texts
 
 var screens: WgScreensService:
-	get: return services.screens
+	get:
+		return services.screens
 
 var maps: WgMapsService:
-	get: return services.maps
+	get:
+		return services.maps
 
 var tiles: WgTilesService:
-	get: return services.tiles
+	get:
+		return services.tiles
 
 var walkers: WgWalkersService:
-	get: return services.walkers
+	get:
+		return services.walkers
 
 var events: WgEventsService:
-	get: return services.events
+	get:
+		return services.events
 
 var followers: WgFollowersService:
-	get: return services.followers
+	get:
+		return services.followers
 
 var story: WgStoryService:
-	get: return services.story
+	get:
+		return services.story
 
 var quests: WgQuestsService:
-	get: return services.quests
+	get:
+		return services.quests
 
 var items: WgItemsService:
-	get: return services.items
+	get:
+		return services.items
 
 var bag: WgBagService:
-	get: return services.bag
+	get:
+		return services.bag
 
 var dialogue: WgDialogueService:
-	get: return services.dialogue
+	get:
+		return services.dialogue
 
 var save: WgSaveService:
-	get: return services.save
+	get:
+		return services.save
 
 var menu: WgMenuService:
-	get: return services.menu
+	get:
+		return services.menu
 
 var options: WgOptionsService:
-	get: return services.options
+	get:
+		return services.options
 
 var title: WgTitleService:
-	get: return services.title
+	get:
+		return services.title
 
 var species: WgSpeciesService:
-	get: return services.species
+	get:
+		return services.species
 
 var types: WgTypesService:
-	get: return services.types
+	get:
+		return services.types
 
 var moves: WgMovesService:
-	get: return services.moves
+	get:
+		return services.moves
 
 var abilities: WgAbilitiesService:
-	get: return services.abilities
+	get:
+		return services.abilities
 
 var natures: WgNaturesService:
-	get: return services.natures
+	get:
+		return services.natures
 
 var trainer: WgTrainerService:
-	get: return services.trainer
+	get:
+		return services.trainer
 
 var pokemon: WgPokemonService:
-	get: return services.pokemon
+	get:
+		return services.pokemon
 
 var party: WgPartyService:
-	get: return services.party
+	get:
+		return services.party
 var boxes: WgBoxesService:
-	get: return services.boxes
+	get:
+		return services.boxes
 
 var item_effects: WgItemEffectsService:
-	get: return services.item_effects
+	get:
+		return services.item_effects
 
 var screen: WgScreenService:
-	get: return services.screen
+	get:
+		return services.screen
 
 var particles: WgParticlesService:
-	get: return services.particles
+	get:
+		return services.particles
 
 var player_look: WgPlayerLookService:
-	get: return services.player_look
+	get:
+		return services.player_look
 
 var pokedex: WgPokedexService:
-	get: return services.pokedex
+	get:
+		return services.pokedex
 
 var encounters: WgEncountersService:
-	get: return services.encounters
+	get:
+		return services.encounters
 
 var battles: WgBattlesService:
-	get: return services.battles
+	get:
+		return services.battles
 
 var audio: WgAudioService:
-	get: return services.audio
+	get:
+		return services.audio
 
 var daytime: WgDaytimeService:
-	get: return services.daytime
+	get:
+		return services.daytime
 
 var berries: WgBerriesService:
-	get: return services.berries
+	get:
+		return services.berries
 
 var weather: WgWeatherService:
-	get: return services.weather
+	get:
+		return services.weather
 
 var grass: WgGrassService:
-	get: return services.grass
+	get:
+		return services.grass
 
 var footprints: WgFootprintsService:
-	get: return services.footprints
+	get:
+		return services.footprints
 
 var reflections: WgReflectionsService:
-	get: return services.reflections
+	get:
+		return services.reflections
 
 var zones: WgZonesService:
-	get: return services.zones
+	get:
+		return services.zones
 
 var debug: WgDebugService:
-	get: return services.debug
+	get:
+		return services.debug
 
 var debug_tools: WgDebugToolsService:
-	get: return services.debug_tools
+	get:
+		return services.debug_tools
 
 var logger: WgLogService:
-	get: return services.log
+	get:
+		return services.log
 
 ## The paths of this world: missing assets are reported there.
 var paths: WgPathsService:
-	get: return services.paths
+	get:
+		return services.paths
 
 var config: WgConfigService:
-	get: return services.config
+	get:
+		return services.config
 ## Parent of the maps and the screens; free it with the test.
 var root: Node2D
 var tile_set: TileSet
@@ -215,8 +262,10 @@ func _init(parent: Node, map_config := {}) -> void:
 	# A local array: a lambda reaching `self` would keep this world alive.
 	var lines: Array[String] = []
 	logged = lines
-	made_log.logged.connect(func(level: Log.Level, _channel: StringName, message: String) -> void:
-		lines.append("%s %s" % [Log.Level.keys()[level], message]))
+	made_log.logged.connect(
+		func(level: Log.Level, _channel: StringName, message: String) -> void:
+			lines.append("%s %s" % [Log.Level.keys()[level], message])
+	)
 	services.log = made_log
 	services.paths = Paths.new(false)
 	root = Node2D.new()
@@ -229,8 +278,18 @@ func _init(parent: Node, map_config := {}) -> void:
 	options.file_path = sandbox.root + "options.json"
 	# The tests open these screens, and start a battle on a wild encounter,
 	# only once they register them: a screen or a battle each test chooses.
-	for screen_name: StringName in [&"summary", &"level_up", &"move_teaching", &"evolution", &"battle", &"battle_transition",
-			&"transition_fade", &"title", &"pokedex", &"pokedex_entry"]:
+	for screen_name: StringName in [
+		&"summary",
+		&"level_up",
+		&"move_teaching",
+		&"evolution",
+		&"battle",
+		&"battle_transition",
+		&"transition_fade",
+		&"title",
+		&"pokedex",
+		&"pokedex_entry"
+	]:
 		screens.register(screen_name, "")
 	encounters.start = encounters.announce
 	tile_set = T.tile_set()
@@ -262,7 +321,9 @@ func map(cells := {}, size := Vector2i(10, 10)) -> WgMap:
 ## A walker in the current map, a little off the centre of `cell`, that only
 ## moves when the test advances it. `frames`: give it a Sprite with them, and
 ## a Shadow.
-func walker(cell: Vector2i, controller: WgWalkerController = null, frames: SpriteFrames = null) -> WgWalker:
+func walker(
+	cell: Vector2i, controller: WgWalkerController = null, frames: SpriteFrames = null
+) -> WgWalker:
 	var node := WgWalker.new()
 	node.walkers = walkers
 	node.position = tiles.center_of(cell) + Vector2(3, -5)

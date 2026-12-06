@@ -40,7 +40,8 @@ func test_the_shader_global_follows_game_time_once_enabled() -> void:
 
 
 ## Records what would go to the rendering server, which keeps no value headless.
-class RecordingClock extends Clock:
+class RecordingClock:
+	extends Clock
 	var pushed: Array[float] = []
 
 	func _set_shader_global(value: float) -> void:

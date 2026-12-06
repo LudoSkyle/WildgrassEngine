@@ -35,6 +35,11 @@ One feature at a time:
 - Never a class name Godot already uses.
 - One class per file, `snake_case` file names.
 - Signals in the past tense, methods in the imperative.
+- Formatted by `gdformat --line-length=100 addons/wildgrass tests` (tabs,
+  100 columns); the CI checks it with `--check`. A string too long is cut
+  as `("…" + "…")`; a comment is wrapped by hand. A lambda that does
+  not fit its line goes in a local variable first: gdformat would spread it
+  over lines Godot refuses to parse inside a call.
 - Godot's GDScript style guide: its naming and its order of declarations
   (signals, enums, constants, variables public then private, then
   functions). `gdlint addons/wildgrass`, then `gdlint .` in `tests/`,

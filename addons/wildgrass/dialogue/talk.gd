@@ -53,5 +53,10 @@ func _interact(walker: WgWalker) -> void:
 	if character == null or not is_instance_valid(character):
 		return
 	walkers.set_still(character, false)
-	if turns and character.facing == turned_to and character.cell == standing and not walkers.is_scripted(character):
+	if (
+		turns
+		and character.facing == turned_to
+		and character.cell == standing
+		and not walkers.is_scripted(character)
+	):
 		character.turn(before)

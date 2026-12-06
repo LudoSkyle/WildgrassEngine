@@ -16,8 +16,7 @@ const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 static var _comparison := RegEx.create_from_string("^(\\w+)\\s*(!=|<=|>=|=|<|>)\\s*(.+)$")
 static var _identifier := RegEx.create_from_string("^\\w+$")
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 
 var _hooks: _Hooks
 var _maps: _Maps
@@ -60,7 +59,10 @@ func set_value(value_name: StringName, value: Variant) -> void:
 			changed.emit(value_name)
 		return
 	if not _is_value(value):
-		log.error(&"story", "%s: a value is a number or a text, got %s" % [value_name, type_string(typeof(value))])
+		log.error(
+			&"story",
+			"%s: a value is a number or a text, got %s" % [value_name, type_string(typeof(value))]
+		)
 		return
 	var kept: Variant = str(value) if value is StringName else value
 	var old: Variant = _values.get(value_name)
@@ -86,7 +88,9 @@ func local(node: Node, flag: StringName) -> StringName:
 	var place := String(node.call(&"local_place")) if node.has_method(&"local_place") else ""
 	if map == null:
 		return StringName("%s:%s" % [place if not place.is_empty() else String(node.name), flag])
-	return local_on(_maps.id_of(map), place if not place.is_empty() else String(map.get_path_to(node)), flag)
+	return local_on(
+		_maps.id_of(map), place if not place.is_empty() else String(map.get_path_to(node)), flag
+	)
 
 
 ## The name of flag `flag` of `place` on map `map_id`, as `local()` names
@@ -197,7 +201,11 @@ func _holds(term: String, node: Node) -> bool:
 		return has(local(node, StringName(term.substr(6))))
 	var compared := _comparison.search(term)
 	if compared != null:
-		return _compare(value(StringName(compared.get_string(1))), compared.get_string(2), compared.get_string(3).strip_edges())
+		return _compare(
+			value(StringName(compared.get_string(1))),
+			compared.get_string(2),
+			compared.get_string(3).strip_edges()
+		)
 	if _identifier.search(term) != null:
 		return has(StringName(term))
 	var read: Variant = _hooks.filter(&"story_term", null, [term, node])
@@ -215,15 +223,23 @@ static func _compare(left: Variant, operator: String, written: String) -> bool:
 	var right: Variant = written.to_float() if written.is_valid_float() else written
 	if (left is int or left is float) and (right is int or right is float):
 		match operator:
-			"=": return left == right
-			"!=": return left != right
-			"<": return left < right
-			"<=": return left <= right
-			">": return left > right
-			">=": return left >= right
+			"=":
+				return left == right
+			"!=":
+				return left != right
+			"<":
+				return left < right
+			"<=":
+				return left <= right
+			">":
+				return left > right
+			">=":
+				return left >= right
 	match operator:
-		"=": return str(left) == str(right)
-		"!=": return str(left) != str(right)
+		"=":
+			return str(left) == str(right)
+		"!=":
+			return str(left) != str(right)
 	return false
 
 

@@ -1,3 +1,5 @@
+# gdlint: disable=max-file-lines
+# Over 1000 lines since the 100-column reformat: split by subject next.
 extends GdUnitTestSuite
 
 # The battle screen (feature 33): a wild battle played on it from the
@@ -31,7 +33,9 @@ var _entries := 0
 func before_test() -> void:
 	_world = World.new(self)
 	_world.screens.register(&"battle", "res://addons/wildgrass/battle/battle_screen.tscn")
-	_world.screens.register(&"battle_transition", "res://addons/wildgrass/battle/battle_transition.tscn")
+	_world.screens.register(
+		&"battle_transition", "res://addons/wildgrass/battle/battle_transition.tscn"
+	)
 	_audio = FakeAudio.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
 	_picture = ImageTexture.create_from_image(Image.create(64, 48, false, Image.FORMAT_RGBA8))
 	for species: WgSpecies in _world.species.all():
@@ -86,7 +90,9 @@ func _press(action: String) -> void:
 
 
 func _screen() -> WgBattleScreen:
-	var open := _world.screens.stack().filter(func(each: WgScreen) -> bool: return each is WgBattleScreen)
+	var open := _world.screens.stack().filter(
+		func(each: WgScreen) -> bool: return each is WgBattleScreen
+	)
 	return open[0] if not open.is_empty() else null
 
 
@@ -107,7 +113,11 @@ func _run(battle: WgBattle) -> StringName:
 			(top as WgBattleScreen).said.connect(func(text: String) -> void: _said.append(text))
 			connected = true
 		if top is WgBattleScreen and (top as WgBattleScreen).phase in [&"menu", &"moves"]:
-			assert_bool(_inputs.is_empty()).override_failure_message("the battle waits, nothing left to press").is_false()
+			(
+				assert_bool(_inputs.is_empty())
+				. override_failure_message("the battle waits, nothing left to press")
+				. is_false()
+			)
 			if _inputs.is_empty():
 				break
 			_press(_inputs.pop_front())
@@ -115,7 +125,11 @@ func _run(battle: WgBattle) -> StringName:
 			(top as WgBattleScreen).advance(0.1)
 		elif top is WgBattleTransition:
 			(top as WgBattleTransition).advance(0.1)
-		elif _world.dialogue.box != null and _world.dialogue.box.visible and top == _world.dialogue.box:
+		elif (
+			_world.dialogue.box != null
+			and _world.dialogue.box.visible
+			and top == _world.dialogue.box
+		):
 			# The box shows its choices a frame later.
 			for _frame in 3:
 				await await_idle_frame()
@@ -154,8 +168,31 @@ func test_a_battle_won_from_the_transition_to_the_map() -> void:
 	_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_inputs.assign(["ui_accept", "ui_accept"])
 	assert_str(await _run(_battle(_world.make(&"flamon", [&"tackle"], 5)))).is_equal("won")
-	assert_array(_said).is_equal(["A wild Flamon appeared!", "Go! Plainmon!", "Plainmon used Tackle!", "The wild Flamon fainted!"])
-	assert_array(_audio.played).is_equal(["memorize", "play wild_battle", "cry flamon", "play send_out", "play ball_open", "cry plainmon", "play confirm", "play confirm", "play move_effective", "play faint", "cry flamon", "play wild_victory", "restore"])
+	assert_array(_said).is_equal(
+		[
+			"A wild Flamon appeared!",
+			"Go! Plainmon!",
+			"Plainmon used Tackle!",
+			"The wild Flamon fainted!"
+		]
+	)
+	assert_array(_audio.played).is_equal(
+		[
+			"memorize",
+			"play wild_battle",
+			"cry flamon",
+			"play send_out",
+			"play ball_open",
+			"cry plainmon",
+			"play confirm",
+			"play confirm",
+			"play move_effective",
+			"play faint",
+			"cry flamon",
+			"play wild_victory",
+			"restore"
+		]
+	)
 	assert_array(_world.screens.stack()).is_empty()
 	assert_int(_world.party.at(0).moves[0].pp).is_equal(9)
 
@@ -192,13 +229,25 @@ func test_fight_s_moves_cancel_back_to_the_menu_and_a_move_without_pp_says_so() 
 	_party([_world.make(&"plainmon", [&"tackle", &"growl"], 100)])
 	_world.party.at(0).moves[1].pp = 0
 	# FIGHT, back; FIGHT, Growl refused, the moves still shown: Tackle.
-	_inputs.assign(["ui_accept", "ui_cancel", "ui_accept", "ui_right", "ui_accept", "ui_left", "ui_accept"])
+	_inputs.assign(
+		["ui_accept", "ui_cancel", "ui_accept", "ui_right", "ui_accept", "ui_left", "ui_accept"]
+	)
 	await _run(_battle(_world.make(&"flamon", [&"tackle"], 5)))
-	assert_array(_said).is_equal(["A wild Flamon appeared!", "Go! Plainmon!", "But there was no PP left for the move!", "Plainmon used Tackle!", "The wild Flamon fainted!"])
+	assert_array(_said).is_equal(
+		[
+			"A wild Flamon appeared!",
+			"Go! Plainmon!",
+			"But there was no PP left for the move!",
+			"Plainmon used Tackle!",
+			"The wild Flamon fainted!"
+		]
+	)
 
 
 ## An item of the bag's `pocket`, usable in a battle, `count` of it.
-func _bag_item(id: StringName, kind: StringName, pocket: StringName, data := {}, count := 1) -> WgItem:
+func _bag_item(
+	id: StringName, kind: StringName, pocket: StringName, data := {}, count := 1
+) -> WgItem:
 	var item := WgItem.new()
 	item.id = id
 	item.kind = kind
@@ -214,7 +263,9 @@ func _bag_item(id: StringName, kind: StringName, pocket: StringName, data := {},
 
 
 func test_a_ball_from_the_bag_catches_the_pokemon_its_entry_its_nickname_then_the_party() -> void:
-	_world.screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
+	_world.screens.register(
+		&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn"
+	)
 	_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_bag_item(&"master_ball", &"ball", &"balls", {"always": true})
 	_world.bag.config().battle_pockets.assign(["balls"])
@@ -226,21 +277,42 @@ func test_a_ball_from_the_bag_catches_the_pokemon_its_entry_its_nickname_then_th
 	var foe := _world.make(&"flamon", [&"tackle"], 5)
 	assert_str(await _run(_battle(foe))).is_equal("caught")
 	# At level 100, no experience.
-	assert_array(_said.slice(2)).is_equal(["Gotcha! Flamon was caught!", "Flamon's data was added to the Pokédex."])
+	assert_array(_said.slice(2)).is_equal(
+		["Gotcha! Flamon was caught!", "Flamon's data was added to the Pokédex."]
+	)
 	assert_array(_boxed).is_equal(["Give a nickname to the Flamon you caught?"])
 	assert_int(_entries).is_equal(1)
 	assert_object(_world.party.at(1)).is_same(foe)
-	assert_array([foe.nickname, foe.ball, _world.bag.count(&"master_ball")]).is_equal(["Sparky", &"master_ball", 0])
+	assert_array([foe.nickname, foe.ball, _world.bag.count(&"master_ball")]).is_equal(
+		["Sparky", &"master_ball", 0]
+	)
 	assert_bool(_world.pokedex.is_caught(&"flamon")).is_true()
 	assert_array(quests.recorded).is_equal(["catch_pokemon flamon", "beat_pokemon flamon"])
 	assert_int(_world.pokedex.defeated(&"flamon")).is_equal(0)
-	assert_array(_audio.played.slice(_audio.played.find("play confirm"))).is_equal(["play confirm", "play send_out", "play ball_open", "play ball_bounce", "play ball_bounce", "play ball_bounce",
-		"play ball_shake", "play ball_shake", "play ball_shake", "play ball_caught", "play caught", "play wild_victory", "restore"])
+	assert_array(_audio.played.slice(_audio.played.find("play confirm"))).is_equal(
+		[
+			"play confirm",
+			"play send_out",
+			"play ball_open",
+			"play ball_bounce",
+			"play ball_bounce",
+			"play ball_bounce",
+			"play ball_shake",
+			"play ball_shake",
+			"play ball_shake",
+			"play ball_caught",
+			"play caught",
+			"play wild_victory",
+			"restore"
+		]
+	)
 	assert_array(_world.screens.stack()).is_empty()
 
 
-func test_a_full_party_sends_the_caught_one_to_a_box_no_nickname_no_entry_while_the_pokedex_is_closed() -> void:
-	_world.screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
+func test_a_full_party_boxes_the_caught_one_no_nickname_no_entry_with_the_pokedex_closed() -> void:
+	_world.screens.register(
+		&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn"
+	)
 	_world.pokedex.config().condition = "has_dex"
 	for _index in 6:
 		_world.party.add(_world.make(&"plainmon", [&"tackle"], 100))
@@ -259,7 +331,9 @@ func test_a_full_party_sends_the_caught_one_to_a_box_no_nickname_no_entry_while_
 
 
 func test_a_species_already_caught_no_entry_its_name_kept_no_nickname() -> void:
-	_world.screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
+	_world.screens.register(
+		&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn"
+	)
 	_world.pokedex.catch(&"flamon")
 	_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_bag_item(&"master_ball", &"ball", &"balls", {"always": true})
@@ -299,9 +373,12 @@ func test_a_ball_broken_free_shakes_as_many_times_as_drawn_then_the_foe_s_turn()
 	# BAG, the ball; then FIGHT, Tackle.
 	_inputs.assign(["ui_right", "ui_accept", "ui_accept", "ui_left", "ui_accept", "ui_accept"])
 	assert_str(await _run(_battle(_world.make(&"flamon", [&"splash"], 5)))).is_equal("won")
-	assert_array(_said.slice(2, 4)).is_equal(["Oh no! The Pokémon broke free!", "The wild Flamon used Splash!"])
+	assert_array(_said.slice(2, 4)).is_equal(
+		["Oh no! The Pokémon broke free!", "The wild Flamon used Splash!"]
+	)
 	assert_int(_audio.played.count("play ball_shake")).is_equal(0)
 	assert_array(_audio.played).contains(["play ball_break"])
+
 
 func test_a_potion_from_the_bag_on_the_pokemon_the_party_screen_gives_then_the_foe_s_turn() -> void:
 	_party([_world.make(&"plainmon", [&"tackle"], 100)])
@@ -309,10 +386,14 @@ func test_a_potion_from_the_bag_on_the_pokemon_the_party_screen_gives_then_the_f
 	_bag_item(&"potion", &"heal", &"medicine", {"hp": 20}, 2)
 	_world.bag.config().battle_pockets.assign(["medicine"])
 	# BAG, the potion, the first Pokémon; then FIGHT, Tackle.
-	_inputs.assign(["ui_right", "ui_accept", "ui_accept", "ui_accept", "ui_left", "ui_accept", "ui_accept"])
+	_inputs.assign(
+		["ui_right", "ui_accept", "ui_accept", "ui_accept", "ui_left", "ui_accept", "ui_accept"]
+	)
 	var battle := _battle(_world.make(&"flamon", [&"tackle"], 5))
 	assert_str(await _run(battle)).is_equal("won")
-	assert_array(_said.slice(2, 5)).is_equal(["Red used Potion.", "Plainmon's HP was restored.", "The wild Flamon used Tackle!"])
+	assert_array(_said.slice(2, 5)).is_equal(
+		["Red used Potion.", "Plainmon's HP was restored.", "The wild Flamon used Tackle!"]
+	)
 	assert_int(_world.bag.count(&"potion")).is_equal(1)
 
 
@@ -321,9 +402,27 @@ func test_cancel_on_the_party_goes_back_to_the_bag_and_on_the_bag_to_the_menu() 
 	_world.party.at(0).hp -= 30
 	_bag_item(&"potion", &"heal", &"medicine", {"hp": 20})
 	_world.bag.config().battle_pockets.assign(["medicine"])
-	_inputs.assign(["ui_right", "ui_accept", "ui_accept", "ui_cancel", "ui_cancel", "ui_left", "ui_accept", "ui_accept"])
+	_inputs.assign(
+		[
+			"ui_right",
+			"ui_accept",
+			"ui_accept",
+			"ui_cancel",
+			"ui_cancel",
+			"ui_left",
+			"ui_accept",
+			"ui_accept"
+		]
+	)
 	await _run(_battle(_world.make(&"flamon", [&"tackle"], 5)))
-	assert_array(_said).is_equal(["A wild Flamon appeared!", "Go! Plainmon!", "Plainmon used Tackle!", "The wild Flamon fainted!"])
+	assert_array(_said).is_equal(
+		[
+			"A wild Flamon appeared!",
+			"Go! Plainmon!",
+			"Plainmon used Tackle!",
+			"The wild Flamon fainted!"
+		]
+	)
 	assert_int(_world.bag.count(&"potion")).is_equal(1)
 
 
@@ -332,20 +431,30 @@ func test_lost_its_words_then_the_party_healed_where_it_stands() -> void:
 	_inputs.assign(["ui_accept", "ui_accept"])
 	var battle := _battle(_world.make(&"flamon", [&"tackle"], 100))
 	assert_str(await _run(battle)).is_equal("lost")
-	assert_array(_said.slice(-3)).is_equal(["Red has no more Pokémon that can fight!", "Red panicked and dropped $0...", "Red blacked out!"])
+	assert_array(_said.slice(-3)).is_equal(
+		[
+			"Red has no more Pokémon that can fight!",
+			"Red panicked and dropped $0...",
+			"Red blacked out!"
+		]
+	)
 	assert_int(_world.party.at(0).hp).is_equal(_world.party.at(0).max_hp())
 
 
 func test_won_its_experience_said_the_level_shown_its_move_learnt_over_the_battle() -> void:
 	_world.screens.register(&"level_up", "res://addons/wildgrass/party/level_up_screen.tscn")
 	_world.species.find(&"flamon").forms[0].base_experience = 100
-	_world.species.find(&"plainmon").forms[0].moves.assign([{"how": &"level", "level": 6, "move": &"growl"}])
+	_world.species.find(&"plainmon").forms[0].moves.assign(
+		[{"how": &"level", "level": 6, "move": &"growl"}]
+	)
 	_party([_world.make(&"plainmon", [&"tackle"], 5)])
 	_inputs.assign(["ui_accept", "ui_accept"])
 	var battle := _battle(_world.make(&"flamon", [&"splash"], 10))
 	battle.sides[1][0].hp = 1
 	assert_str(await _run(battle)).is_equal("won")
-	assert_array(_said.slice(-3)).is_equal(["The wild Flamon fainted!", "Plainmon gained 142 Exp. Points!", "Plainmon grew to Lv. 6!"])
+	assert_array(_said.slice(-3)).is_equal(
+		["The wild Flamon fainted!", "Plainmon gained 142 Exp. Points!", "Plainmon grew to Lv. 6!"]
+	)
 	assert_int(_level_ups).is_equal(1)
 	# The level's line said whole first.
 	assert_array(_under_level_up).is_equal([["Plainmon grew to Lv. 6!", -1]])
@@ -358,9 +467,13 @@ func test_won_its_experience_said_the_level_shown_its_move_learnt_over_the_battl
 
 
 func test_a_move_to_learn_with_four_known_given_up_over_the_battle() -> void:
-	_world.screens.register(&"move_teaching", "res://addons/wildgrass/party/move_teaching_screen.tscn")
+	_world.screens.register(
+		&"move_teaching", "res://addons/wildgrass/party/move_teaching_screen.tscn"
+	)
 	_world.species.find(&"flamon").forms[0].base_experience = 100
-	_world.species.find(&"plainmon").forms[0].moves.assign([{"how": &"level", "level": 6, "move": &"bite"}])
+	_world.species.find(&"plainmon").forms[0].moves.assign(
+		[{"how": &"level", "level": 6, "move": &"bite"}]
+	)
 	var known: Array[StringName] = [&"tackle", &"growl", &"slash", &"facade"]
 	_party([_world.make(&"plainmon", known, 5)])
 	# FIGHT, Tackle; the question's second page; no move forgotten: No,
@@ -371,7 +484,10 @@ func test_a_move_to_learn_with_four_known_given_up_over_the_battle() -> void:
 	assert_str(await _run(battle)).is_equal("won")
 	var own := _world.party.at(0)
 	assert_array([own.level, own.knows(&"bite")]).is_equal([6, false])
-	assert_array(own.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal(known)
+	(
+		assert_array(own.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal(known)
+	)
 	assert_array(_boxed).contains(["Plainmon did not learn Bite."])
 
 
@@ -381,7 +497,9 @@ func test_the_experience_gauge_goes_1_point_a_frame_a_whole_gauge_in_2_seconds_a
 	var given := {"battle": battle}
 	var screen: WgBattleScreen = _world.screens.open(&"battle", given)
 	# Fast growth: level 5 at 100, 6 at 172; level 50 at 100000, 51 at 106120.
-	for case: Array in [[0, 100, 110, 10, 110], [0, 100, 172, 72, 172], [1, 100000, 103060, 60, 103060]]:
+	for case: Array in [
+		[0, 100, 110, 10, 110], [0, 100, 172, 72, 172], [1, 100000, 103060, 60, 103060]
+	]:
 		var own: WgBattler = battle.sides[0][case[0]]
 		screen._shown[0] = own
 		screen._bar(0).show_battler(own)
@@ -400,14 +518,25 @@ func test_the_experience_gauge_goes_1_point_a_frame_a_whole_gauge_in_2_seconds_a
 		assert_int(screen._bar(0).experience).is_equal(case[4])
 	# The foe's bar has no gauge.
 	screen._bar(1).show_battler(battle.sides[1][0])
-	assert_bool((screen._bar(1).get_node(screen._bar(1).experience_gauge) as CanvasItem).visible).is_false()
+	(
+		assert_bool(
+			(screen._bar(1).get_node(screen._bar(1).experience_gauge) as CanvasItem).visible
+		)
+		. is_false()
+	)
 	screen.close()
 
 
 func test_after_a_battle_won_or_fled_who_gained_a_level_evolves_not_after_one_lost() -> void:
-	_world.species.find(&"plainmon").forms[0].evolutions.assign([{"species": &"aquamon", "form": 0, "conditions": [{"type": &"min_level", "value": 6}]}])
-	for case: Array in [["won", ["ui_accept", "ui_accept"], 5, &"aquamon"], ["fled", ["ui_down", "ui_right", "ui_accept"], 5, &"aquamon"],
-			["lost", ["ui_accept", "ui_accept"], 100, &"plainmon"], ["not leveled", ["ui_down", "ui_right", "ui_accept"], 5, &"plainmon"]]:
+	_world.species.find(&"plainmon").forms[0].evolutions.assign(
+		[{"species": &"aquamon", "form": 0, "conditions": [{"type": &"min_level", "value": 6}]}]
+	)
+	for case: Array in [
+		["won", ["ui_accept", "ui_accept"], 5, &"aquamon"],
+		["fled", ["ui_down", "ui_right", "ui_accept"], 5, &"aquamon"],
+		["lost", ["ui_accept", "ui_accept"], 100, &"plainmon"],
+		["not leveled", ["ui_down", "ui_right", "ui_accept"], 5, &"plainmon"]
+	]:
 		_world.party.reset()
 		var own := _world.make(&"plainmon", [&"tackle"], 6)
 		_party([own])
@@ -463,7 +592,7 @@ func _return_point() -> WgWalker:
 	return player
 
 
-func test_a_defeat_sends_the_player_back_to_the_return_point_its_list_stopped_the_common_event_wanted() -> void:
+func test_a_defeat_sends_the_player_to_the_return_point_list_stopped_common_event_wanted() -> void:
 	var player := await _return_point()
 	assert_dict(_world.battles.return_point()).is_equal({"map": &"town", "cell": Vector2i(5, 6)})
 	_world.bag.add_money(500)
@@ -473,7 +602,13 @@ func test_a_defeat_sends_the_player_back_to_the_return_point_its_list_stopped_th
 	_party([_world.make(&"plainmon", [&"tackle"], 5)])
 	_inputs.assign(["ui_accept", "ui_accept"])
 	assert_str(await _run(_battle(_world.make(&"flamon", [&"tackle"], 100)))).is_equal("lost")
-	assert_array(_said.slice(-3)).is_equal(["Red has no more Pokémon that can fight!", "Red panicked and dropped $40...", "Red blacked out!"])
+	assert_array(_said.slice(-3)).is_equal(
+		[
+			"Red has no more Pokémon that can fight!",
+			"Red panicked and dropped $40...",
+			"Red blacked out!"
+		]
+	)
 	assert_int(_world.bag.money).is_equal(460)
 	assert_str(_world.maps.current_id).is_equal("town")
 	assert_array([player.cell, player.facing]).is_equal([Vector2i(5, 6), Vector2i.UP])
@@ -484,9 +619,12 @@ func test_a_defeat_sends_the_player_back_to_the_return_point_its_list_stopped_th
 	assert_array(_world.screens.stack()).is_empty()
 
 
-func test_a_list_s_battle_lost_ends_the_list_then_the_common_event_runs_at_the_return_point() -> void:
+func test_a_list_s_battle_lost_ends_the_list_then_the_common_event_runs_at_the_return_point(
+) -> void:
 	var player := await _return_point()
-	_world.sandbox.set_setting("wildgrass/paths/common_events", _world.sandbox.root + "common_events/")
+	_world.sandbox.set_setting(
+		"wildgrass/paths/common_events", _world.sandbox.root + "common_events/"
+	)
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "common_events")
 	var healing := WgCommonEvent.new()
 	var healed := WgEventSetSwitches.new()
@@ -520,7 +658,11 @@ func test_a_list_s_battle_lost_ends_the_list_then_the_common_event_runs_at_the_r
 	for _step in 3000:
 		_world.events.advance(0.1)
 		var top := _world.screens.top()
-		if top is WgBattleScreen and (top as WgBattleScreen).phase in [&"menu", &"moves"] and not _inputs.is_empty():
+		if (
+			top is WgBattleScreen
+			and (top as WgBattleScreen).phase in [&"menu", &"moves"]
+			and not _inputs.is_empty()
+		):
 			battled = true
 			_press(_inputs.pop_front())
 		elif top != null and top.has_method(&"advance"):
@@ -530,8 +672,16 @@ func test_a_list_s_battle_lost_ends_the_list_then_the_common_event_runs_at_the_r
 			break
 		await get_tree().process_frame
 	assert_bool(battled).is_true()
-	assert_bool(_world.story.has(&"switch_9")).override_failure_message("the common event did not run").is_true()
-	assert_bool(_world.story.has(&"switch_8")).override_failure_message("the list went on").is_false()
+	(
+		assert_bool(_world.story.has(&"switch_9"))
+		. override_failure_message("the common event did not run")
+		. is_true()
+	)
+	(
+		assert_bool(_world.story.has(&"switch_8"))
+		. override_failure_message("the list went on")
+		. is_false()
+	)
 	assert_str(_world.maps.current_id).is_equal("town")
 	assert_array([player.cell, player.facing]).is_equal([Vector2i(5, 6), Vector2i.UP])
 	assert_bool(_world.events.main.is_running()).is_false()
@@ -544,7 +694,9 @@ func test_no_return_point_without_a_map_numbered() -> void:
 	assert_dict(_world.battles.return_point()).is_empty()
 	_world.story.set_value(&"variable_47", 9)
 	assert_dict(_world.battles.return_point()).is_empty()
-	assert_array(_world.logged).contains(["WARN no map numbered 9 to go back to after a defeat: give it in the map config's numbers"])
+	assert_array(_world.logged).contains(
+		["WARN no map numbered 9 to go back to after a defeat: give it in the map config's numbers"]
+	)
 
 
 func test_the_experience_rules_from_the_flags_the_bag_and_the_pokemon_config() -> void:
@@ -554,7 +706,12 @@ func test_the_experience_rules_from_the_flags_the_bag_and_the_pokemon_config() -
 	_world.items.register(share)
 	var setup := WgBattleSetup.new()
 	_world.battles.experience_rules(setup)
-	assert_array([setup.experience, setup.scaled_experience, setup.hard_experience, setup.exp_share]).is_equal([true, false, false, false])
+	(
+		assert_array(
+			[setup.experience, setup.scaled_experience, setup.hard_experience, setup.exp_share]
+		)
+		. is_equal([true, false, false, false])
+	)
 	var rules := _world.battles.config()
 	rules.no_experience_flag = "switch_42"
 	rules.scaled_experience_flag = "switch_50"
@@ -563,7 +720,12 @@ func test_the_experience_rules_from_the_flags_the_bag_and_the_pokemon_config() -
 		_world.story.set_flag(flag)
 	_world.bag.add(&"exp_share")
 	_world.battles.experience_rules(setup)
-	assert_array([setup.experience, setup.scaled_experience, setup.hard_experience, setup.exp_share]).is_equal([false, true, true, true])
+	(
+		assert_array(
+			[setup.experience, setup.scaled_experience, setup.hard_experience, setup.exp_share]
+		)
+		. is_equal([false, true, true, true])
+	)
 	assert_array(setup.ev_limits).is_equal([252, 510])
 	var limits := _world.pokemon.config()
 	limits.max_ev = 100
@@ -571,8 +733,18 @@ func test_the_experience_rules_from_the_flags_the_bag_and_the_pokemon_config() -
 	_world.battles.experience_rules(setup)
 	assert_array(setup.ev_limits).is_equal([100, 300])
 	# Who would evolve by its level now.
-	_world.species.find(&"plainmon").forms[0].evolutions.assign([{"species": &"aquamon", "form": 0, "conditions": [{"type": &"min_level", "value": 6}]}])
-	assert_array([setup.evolves.call(_world.make(&"plainmon", [&"tackle"], 6)), setup.evolves.call(_world.make(&"plainmon", [&"tackle"], 5))]).is_equal([true, false])
+	_world.species.find(&"plainmon").forms[0].evolutions.assign(
+		[{"species": &"aquamon", "form": 0, "conditions": [{"type": &"min_level", "value": 6}]}]
+	)
+	(
+		assert_array(
+			[
+				setup.evolves.call(_world.make(&"plainmon", [&"tackle"], 6)),
+				setup.evolves.call(_world.make(&"plainmon", [&"tackle"], 5))
+			]
+		)
+		. is_equal([true, false])
+	)
 
 
 func test_a_battle_that_may_be_lost_leaves_the_party_as_it_is() -> void:
@@ -589,7 +761,18 @@ func test_pokemon_switches_through_the_party_screen_refusing_the_one_out() -> vo
 	_party([_world.make(&"plainmon", [&"tackle"], 50), _world.make(&"aquamon", [&"tackle"], 100)])
 	# POKÉMON; the first, out: Switch, refused, said; the second: Switch;
 	# then FIGHT (the cursor kept on POKÉMON), Tackle.
-	_inputs.assign(["ui_down", "ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_right", "ui_accept", "ui_accept"])
+	_inputs.assign(
+		[
+			"ui_down",
+			"ui_accept",
+			"ui_accept",
+			"ui_accept",
+			"ui_accept",
+			"ui_right",
+			"ui_accept",
+			"ui_accept"
+		]
+	)
 	_inputs.append_array(["ui_up", "ui_accept", "ui_accept"])
 	var battle := _battle(_world.make(&"flamon", [&"swords_dance"], 5))
 	await _run(battle)
@@ -601,7 +784,22 @@ func test_a_fainted_pokemon_is_replaced_cancel_refused() -> void:
 	var weak := _world.make(&"plainmon", [&"tackle"], 5)
 	_party([weak, _world.make(&"aquamon", [&"water_gun"], 100)])
 	# FIGHT, Tackle; it faints: Cancel refused, the second sent; FIGHT.
-	_inputs.assign(["ui_accept", "ui_accept", "ui_cancel", "ui_right", "ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_accept"])
+	_inputs.assign(
+		[
+			"ui_accept",
+			"ui_accept",
+			"ui_cancel",
+			"ui_right",
+			"ui_accept",
+			"ui_accept",
+			"ui_accept",
+			"ui_accept",
+			"ui_accept",
+			"ui_accept",
+			"ui_accept",
+			"ui_accept"
+		]
+	)
 	var battle := _battle(_world.make(&"flamon", [&"tackle"], 60))
 	assert_str(await _run(battle)).is_equal("won")
 	assert_array(_audio.played).contains(["play buzzer"])
@@ -640,8 +838,28 @@ func test_the_gauge_goes_1_hp_a_frame_in_12_to_60_frames_the_target_blinking() -
 
 
 func test_the_gauge_s_colours_and_width() -> void:
-	assert_array([WgBattleBar.gauge_width(175, 175), WgBattleBar.gauge_width(1, 175), WgBattleBar.gauge_width(0, 175), WgBattleBar.gauge_width(88, 175)]).is_equal([92, 1, 0, 47])
-	assert_array([WgBattleBar.gauge_state(0.5), WgBattleBar.gauge_state(0.49), WgBattleBar.gauge_state(1.0 / 6.0), WgBattleBar.gauge_state(0.16)]).is_equal([2, 1, 1, 0])
+	(
+		assert_array(
+			[
+				WgBattleBar.gauge_width(175, 175),
+				WgBattleBar.gauge_width(1, 175),
+				WgBattleBar.gauge_width(0, 175),
+				WgBattleBar.gauge_width(88, 175)
+			]
+		)
+		. is_equal([92, 1, 0, 47])
+	)
+	(
+		assert_array(
+			[
+				WgBattleBar.gauge_state(0.5),
+				WgBattleBar.gauge_state(0.49),
+				WgBattleBar.gauge_state(1.0 / 6.0),
+				WgBattleBar.gauge_state(0.16)
+			]
+		)
+		. is_equal([2, 1, 1, 0])
+	)
 
 
 func test_the_fast_key_plays_it_four_times_faster() -> void:
@@ -695,7 +913,9 @@ func test_the_transition_flashes_then_fades_to_black_in_two_seconds() -> void:
 		if veil.modulate.a > 0.9 and not lit:
 			peaks.append(veil.color)
 		lit = veil.modulate.a > 0.9
-	assert_array(peaks).is_equal([Color.WHITE, Color.BLACK, Color.WHITE, Color.BLACK, Color.WHITE, Color.BLACK])
+	assert_array(peaks).is_equal(
+		[Color.WHITE, Color.BLACK, Color.WHITE, Color.BLACK, Color.WHITE, Color.BLACK]
+	)
 	assert_bool(done[0]).is_false()
 	for _frame in 30:
 		transition.advance(1.0 / 60.0)
@@ -708,8 +928,19 @@ func test_the_transition_flashes_then_fades_to_black_in_two_seconds() -> void:
 func test_a_step_in_the_grass_starts_a_wild_battle_with_the_event_s_rules() -> void:
 	_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_world.battles.seed(1)
-	var found := {"species": &"flamon", "form": 0, "level": 5, "shiny": false, "gender": WgPokemon.Gender.NONE, "nature": &"hardy", "can_flee": false, "can_lose": true}
-	_inputs.assign(["ui_down", "ui_right", "ui_accept", "ui_up", "ui_left", "ui_accept", "ui_accept"])
+	var found := {
+		"species": &"flamon",
+		"form": 0,
+		"level": 5,
+		"shiny": false,
+		"gender": WgPokemon.Gender.NONE,
+		"nature": &"hardy",
+		"can_flee": false,
+		"can_lose": true
+	}
+	_inputs.assign(
+		["ui_down", "ui_right", "ui_accept", "ui_up", "ui_left", "ui_accept", "ui_accept"]
+	)
 	var ended := [false, &""]
 	var start := func() -> void:
 		ended[1] = await _world.battles.start_wild(found)
@@ -726,7 +957,11 @@ func test_a_step_in_the_grass_starts_a_wild_battle_with_the_event_s_rules() -> v
 			connected = true
 			var setup := (top as WgBattleScreen).battle.setup
 			rules = [setup.can_flee, setup.can_lose]
-		if top is WgBattleScreen and (top as WgBattleScreen).phase in [&"menu", &"moves"] and not _inputs.is_empty():
+		if (
+			top is WgBattleScreen
+			and (top as WgBattleScreen).phase in [&"menu", &"moves"]
+			and not _inputs.is_empty()
+		):
 			_press(_inputs.pop_front())
 		elif top != null and top.has_method(&"advance"):
 			# Whatever is on top, moved on: a battle, its transition, a message.
@@ -742,7 +977,9 @@ func test_the_no_escape_flag_keeps_the_player_from_running_and_is_cleared() -> v
 	_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_world.battles.config().no_escape_flag = "switch_41"
 	_world.story.set_flag(&"switch_41")
-	_inputs.assign(["ui_down", "ui_right", "ui_accept", "ui_up", "ui_left", "ui_accept", "ui_accept"])
+	_inputs.assign(
+		["ui_down", "ui_right", "ui_accept", "ui_up", "ui_left", "ui_accept", "ui_accept"]
+	)
 	var found := {"species": &"flamon", "level": 5, "nature": &"hardy"}
 	var ended := [false]
 	var start := func() -> void:
@@ -757,7 +994,11 @@ func test_the_no_escape_flag_keeps_the_player_from_running_and_is_cleared() -> v
 		if top is WgBattleScreen and not connected:
 			(top as WgBattleScreen).said.connect(func(text: String) -> void: _said.append(text))
 			connected = true
-		if top is WgBattleScreen and (top as WgBattleScreen).phase in [&"menu", &"moves"] and not _inputs.is_empty():
+		if (
+			top is WgBattleScreen
+			and (top as WgBattleScreen).phase in [&"menu", &"moves"]
+			and not _inputs.is_empty()
+		):
 			_press(_inputs.pop_front())
 		elif top != null and top.has_method(&"advance"):
 			# Whatever is on top, moved on: a battle, its transition, a message.
@@ -769,7 +1010,8 @@ func test_the_no_escape_flag_keeps_the_player_from_running_and_is_cleared() -> v
 
 
 ## The audio service, what the battle asks of it recorded instead of played.
-class FakeAudio extends WgAudioService:
+class FakeAudio:
+	extends WgAudioService
 	var played: Array = []
 
 	func memorize() -> void:

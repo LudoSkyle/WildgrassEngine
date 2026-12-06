@@ -49,7 +49,13 @@ func _autorun(commands: Array[WgEventCommand]) -> WgEvent:
 	var ended := WgEventSetLocalSwitch.new()
 	ended.letter = "D"
 	commands.append(ended)
-	return _event(Vector2i(2, 2), [Events.page(commands, {"trigger": WgEventPage.Trigger.AUTORUN}), Events.page([], {"condition": "local:D"})])
+	return _event(
+		Vector2i(2, 2),
+		[
+			Events.page(commands, {"trigger": WgEventPage.Trigger.AUTORUN}),
+			Events.page([], {"condition": "local:D"})
+		]
+	)
 
 
 static func _script(source: String) -> WgEventScript:
@@ -84,8 +90,31 @@ func _logged(text: String) -> Array:
 func test_an_event_freed_by_a_list_before_its_turn_runs_nothing() -> void:
 	var frees := WgEventScript.new()
 	frees.source = "var other := character(2)\nif other != null:\n\tother.free()"
-	_event(Vector2i(1, 1), [Events.page([frees] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL})] as Array[WgEventPage], 1)
-	_event(Vector2i(2, 1), [Events.page([Events.switch_on(9)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL})] as Array[WgEventPage], 2)
+	_event(
+		Vector2i(1, 1),
+		(
+			[
+				Events.page(
+					[frees] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL}
+				)
+			]
+			as Array[WgEventPage]
+		),
+		1
+	)
+	_event(
+		Vector2i(2, 1),
+		(
+			[
+				Events.page(
+					[Events.switch_on(9)] as Array[WgEventCommand],
+					{"trigger": WgEventPage.Trigger.PARALLEL}
+				)
+			]
+			as Array[WgEventPage]
+		),
+		2
+	)
 	_world.events.advance(1.0 / 60.0)
 	_world.events.advance(1.0 / 60.0)
 	assert_bool(_world.story.has(&"switch_9")).is_false()
@@ -93,7 +122,7 @@ func test_an_event_freed_by_a_list_before_its_turn_runs_nothing() -> void:
 
 func test_a_frame_compiles_ahead_no_longer_than_its_budget() -> void:
 	var said := WgEventScript.new()
-	said.source = "set_flag(&\"switch_6\")"
+	said.source = 'set_flag(&"switch_6")'
 	_event(Vector2i(1, 1), [Events.page([said] as Array[WgEventCommand])] as Array[WgEventPage], 1)
 	_world.events.compile_budget_usec = 0
 	_world.events._on_map_built(_world.maps.current)
@@ -104,21 +133,24 @@ func test_a_frame_compiles_ahead_no_longer_than_its_budget() -> void:
 
 func test_a_map_s_scripts_are_compiled_ahead_a_few_each_frame() -> void:
 	var said := WgEventScript.new()
-	said.source = "set_flag(&\"switch_4\")"
+	said.source = 'set_flag(&"switch_4")'
 	var broken := WgEventScript.new()
 	broken.source = "func broken(:"
 	var page := Events.page([said, broken] as Array[WgEventCommand])
 	# Its own way of moving's scripts too.
 	var step := WgMoveStep.new()
 	step.kind = WgMoveStep.Kind.CALL
-	step.call = "set_flag(&\"switch_5\")"
+	step.call = 'set_flag(&"switch_5")'
 	page.move_route = WgMoveRoute.new()
 	page.move_route.steps = [step]
 	var event := _event(Vector2i(1, 1), [page] as Array[WgEventPage], 1)
 	# Time enough, however busy the machine: what is compiled, not how fast.
 	_world.events.compile_budget_usec = 1000000000
 	_world.events._on_map_built(_world.maps.current)
-	await assert_error(func() -> void: _world.events.advance(1.0 / 60.0)).is_runtime_error("Parse Error: Expected parameter name.")
+	await (
+		assert_error(func() -> void: _world.events.advance(1.0 / 60.0))
+		. is_runtime_error("Parse Error: Expected parameter name.")
+	)
 	var scripts := _world.events.scripts
 	assert_bool(scripts._compiled.has(scripts._key(said.source, false))).is_true()
 	assert_bool(scripts._compiled.has(scripts._key(step.call, false))).is_true()
@@ -129,12 +161,32 @@ func test_a_map_s_scripts_are_compiled_ahead_a_few_each_frame() -> void:
 	for _frame in 3:
 		_world.events.advance(1.0 / 60.0)
 	assert_bool(_world.story.has(&"switch_4")).is_true()
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("does not compile"))).has_size(1)
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("does not compile")
+			)
+		)
+		. has_size(1)
+	)
 
 
 func test_a_script_runs_its_lines_with_the_engine_s_words() -> void:
 	_world.story.set_value(&"variable_2", 4)
-	var event := _autorun([_script("set_flag(&\"switch_1\")\nset_value(&\"variable_2\", value(&\"variable_2\") + 5)\nif this.event_id == 1 and character(-1) == player:\n\tset_local(\"B\")")] as Array[WgEventCommand])
+	var event := _autorun(
+		(
+			[
+				_script(
+					(
+						'set_flag(&"switch_1")\nset_value(&"variable_2", '
+						+ 'value(&"variable_2") + 5)\nif this.event_id == 1 and '
+						+ 'character(-1) == player:\n\tset_local("B")'
+					)
+				)
+			]
+			as Array[WgEventCommand]
+		)
+	)
 	await _run(3)
 	assert_bool(_world.story.has(&"switch_1")).is_true()
 	assert_int(int(_world.story.value(&"variable_2"))).is_equal(9)
@@ -142,15 +194,34 @@ func test_a_script_runs_its_lines_with_the_engine_s_words() -> void:
 
 
 func test_a_message_asked_for_after_a_script_is_said_once_it_ends_the_list_waiting() -> void:
-	_autorun([
-		_script("say_after(\"Hi, {who}!\", {\"values\": {\"who\": \"Ann\"}, \"speaker\": \"\"})\nset_flag(&\"switch_3\")"),
-		Events.switch_on(4),
-	] as Array[WgEventCommand])
+	_autorun(
+		(
+			[
+				_script(
+					(
+						'say_after("Hi, {who}!", {"values": {"who": "Ann"}, '
+						+ '"speaker": ""})\nset_flag(&"switch_3")'
+					)
+				),
+				Events.switch_on(4),
+			]
+			as Array[WgEventCommand]
+		)
+	)
 	await _run(3)
 	# The script went on; the message after it, the list waiting.
 	_world.dialogue.box.set_process(false)
 	_world.dialogue.box.advance(10.0)
-	assert_array([_world.story.has(&"switch_3"), _world.dialogue.box.shown_text(), _world.story.has(&"switch_4")]).is_equal([true, "Hi, Ann!", false])
+	(
+		assert_array(
+			[
+				_world.story.has(&"switch_3"),
+				_world.dialogue.box.shown_text(),
+				_world.story.has(&"switch_4")
+			]
+		)
+		. is_equal([true, "Hi, Ann!", false])
+	)
 	var read := InputEventAction.new()
 	read.action = "ui_accept"
 	read.pressed = true
@@ -160,10 +231,15 @@ func test_a_message_asked_for_after_a_script_is_said_once_it_ends_the_list_waiti
 
 
 func test_the_list_waits_for_its_script_and_its_scripts_share_their_memory() -> void:
-	_autorun([
-		_script("memory.counted = 3\nawait wait(0.3)\nset_flag(&\"switch_3\")"),
-		_script("set_value(&\"variable_1\", memory.counted + 1)"),
-	] as Array[WgEventCommand])
+	_autorun(
+		(
+			[
+				_script('memory.counted = 3\nawait wait(0.3)\nset_flag(&"switch_3")'),
+				_script('set_value(&"variable_1", memory.counted + 1)'),
+			]
+			as Array[WgEventCommand]
+		)
+	)
 	await _run(6)
 	assert_bool(_world.story.has(&"switch_3")).is_false()
 	assert_bool(_world.story.has_value(&"variable_1")).is_false()
@@ -174,10 +250,16 @@ func test_the_list_waits_for_its_script_and_its_scripts_share_their_memory() -> 
 
 func test_a_script_that_does_not_compile_is_logged_once_with_its_place_and_skipped() -> void:
 	_autorun([_script("func broken(:"), Events.switch_on()] as Array[WgEventCommand])
-	await assert_error(func() -> void: await _run(3)).is_runtime_error("Parse Error: Expected parameter name.")
+	await (
+		assert_error(func() -> void: await _run(3))
+		. is_runtime_error("Parse Error: Expected parameter name.")
+	)
 	assert_bool(_world.story.has(&"switch_1")).is_true()
 	assert_array(_logged("Event1 page 1, command 1: its script does not compile")).has_size(1)
-	await assert_error(func() -> void: _holds("((", null)).is_runtime_error("Parse Error: Expected grouping expression.")
+	await (
+		assert_error(func() -> void: _holds("((", null))
+		. is_runtime_error("Parse Error: Expected grouping expression.")
+	)
 	assert_bool(_holds("((", null)).is_false()
 	assert_array(_logged("its script does not compile")).has_size(2)
 
@@ -186,8 +268,8 @@ func test_a_script_condition_answers_with_the_engine_s_words() -> void:
 	var watcher := _event(Vector2i(5, 2), [Events.page()])
 	_world.story.set_flag(&"switch_1")
 	_world.story.set_value(&"variable_2", 4)
-	assert_bool(_holds("flag(&\"switch_1\") and value(&\"variable_2\") > 3", watcher)).is_true()
-	assert_bool(_holds("flag(&\"switch_1\") and not (value(&\"variable_2\") > 3)", watcher)).is_false()
+	assert_bool(_holds('flag(&"switch_1") and value(&"variable_2") > 3', watcher)).is_true()
+	assert_bool(_holds('flag(&"switch_1") and not (value(&"variable_2") > 3)', watcher)).is_false()
 	assert_bool(_holds("sees_player(4)", watcher)).is_true()
 	assert_bool(_holds("player_in_line(2, Vector2i.DOWN)", watcher)).is_false()
 	assert_bool(_holds("42", watcher)).is_false()
@@ -195,14 +277,17 @@ func test_a_script_condition_answers_with_the_engine_s_words() -> void:
 
 
 func test_the_project_s_context_gives_its_own_words_a_wrong_one_is_logged() -> void:
-	var path := _world.sandbox.write("game_context.gd", "extends WgScriptContext\n\nfunc greet() -> void:\n\tset_flag(&\"switch_9\")\n")
+	var path := _world.sandbox.write(
+		"game_context.gd",
+		'extends WgScriptContext\n\nfunc greet() -> void:\n\tset_flag(&"switch_9")\n'
+	)
 	_world.sandbox.set_setting(WgScriptContext.SETTING, path)
 	_autorun([_script("greet()")] as Array[WgEventCommand])
 	await _run(3)
 	assert_bool(_world.story.has(&"switch_9")).is_true()
 	var wrong := _world.sandbox.write("not_a_context.gd", "extends RefCounted\n")
 	_world.sandbox.set_setting(WgScriptContext.SETTING, wrong)
-	assert_bool(_holds("flag(&\"switch_9\")", null)).is_true()
+	assert_bool(_holds('flag(&"switch_9")', null)).is_true()
 	assert_array(_logged("is not a script extending WgScriptContext")).has_size(1)
 
 
@@ -211,7 +296,7 @@ func test_a_route_step_runs_its_script_one_not_written_says_its_ruby() -> void:
 	page.move_type = WgEventPage.MoveType.ROUTE
 	page.move_frequency = 6
 	page.move_route = Moves.route([WgMoveStep.Kind.CALL, WgMoveStep.Kind.CALL], true)
-	page.move_route.steps[0].call = "set_flag(&\"switch_6\")\nset_value(&\"variable_6\", this.event_id)"
+	page.move_route.steps[0].call = 'set_flag(&"switch_6")\nset_value(&"variable_6", this.event_id)'
 	page.move_route.steps[1].original = "Mod.wave(1)"
 	_event(Vector2i(2, 2), [page] as Array[WgEventPage], 7)
 	await _run(3)
@@ -227,9 +312,23 @@ func test_the_party_s_words_give_a_pokemon_and_name_the_trainer() -> void:
 	_world.species.register(pichu)
 	_world.trainer.reset()
 	_world.pokemon.reset()
-	_autorun([_script("set_flag(&\"switch_1\", give_pokemon(&\"pichu\", 7, {nickname = \"Zap\"}))\n"
-		+ "set_flag(&\"switch_2\", give_pokemon(&\"mew\", 5))\n"
-		+ "set_value(&\"variable_1\", party.size())\nset_value(&\"variable_2\", trainer.id)")] as Array[WgEventCommand])
+	_autorun(
+		(
+			[
+				_script(
+					(
+						'set_flag(&"switch_1", give_pokemon(&"pichu", 7, {nickname = "Zap"}))\n'
+						+ 'set_flag(&"switch_2", give_pokemon(&"mew", 5))\n'
+						+ (
+							'set_value(&"variable_1", '
+							+ 'party.size())\nset_value(&"variable_2", trainer.id)'
+						)
+					)
+				)
+			]
+			as Array[WgEventCommand]
+		)
+	)
 	await _run(3)
 	assert_bool(_world.story.has(&"switch_1")).is_true()
 	assert_bool(_world.story.has(&"switch_2")).is_false()
@@ -248,7 +347,7 @@ func test_a_pokemon_given_to_a_full_party_goes_to_a_box() -> void:
 	_world.pokemon.reset()
 	for _index in _world.party.config().size:
 		_world.party.add(_world.pokemon.make(&"pichu", 5))
-	_autorun([_script("set_flag(&\"switch_1\", give_pokemon(&\"pichu\", 7))")] as Array[WgEventCommand])
+	_autorun([_script('set_flag(&"switch_1", give_pokemon(&"pichu", 7))')] as Array[WgEventCommand])
 	await _run(3)
 	assert_bool(_world.story.has(&"switch_1")).is_true()
 	assert_int(_world.boxes.at(0, 0).level).is_equal(7)

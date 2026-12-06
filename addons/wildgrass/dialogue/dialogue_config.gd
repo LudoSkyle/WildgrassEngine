@@ -12,8 +12,12 @@ enum Advance {
 }
 
 const DEFAULT_ACTIONS: Dictionary[String, String] = {
-	"confirm": "ui_accept", "cancel": "ui_cancel", "up": "ui_up", "down": "ui_down",
-	"left": "ui_left", "right": "ui_right",
+	"confirm": "ui_accept",
+	"cancel": "ui_cancel",
+	"up": "ui_up",
+	"down": "ui_down",
+	"left": "ui_left",
+	"right": "ui_right",
 }
 
 ## Letters written per second; 0 writes each page at once.
@@ -42,7 +46,9 @@ const DEFAULT_ACTIONS: Dictionary[String, String] = {
 func _validate() -> PackedStringArray:
 	var problems := PackedStringArray()
 	if letters_per_second < 0.0:
-		problems.append("letters_per_second cannot be negative, got %s; using 50" % letters_per_second)
+		problems.append(
+			"letters_per_second cannot be negative, got %s; using 50" % letters_per_second
+		)
 		letters_per_second = 50.0
 	if scroll_speed <= 0.0:
 		problems.append("scroll_speed must be positive, got %s; using 60" % scroll_speed)
@@ -76,6 +82,8 @@ func _validate() -> PackedStringArray:
 	frames = kept
 	for index in colors.size():
 		if not (colors[index] is String and Color.html_is_valid(colors[index])):
-			problems.append("colors: %s is not a color; white in its place" % JSON.stringify(colors[index]))
+			problems.append(
+				"colors: %s is not a color; white in its place" % JSON.stringify(colors[index])
+			)
 			colors[index] = "#ffffff"
 	return problems

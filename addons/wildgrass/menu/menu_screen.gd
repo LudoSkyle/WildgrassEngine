@@ -199,7 +199,14 @@ func _on_entry_input(event: InputEvent, control: Control, index: int) -> void:
 
 ## The pointer is read when nothing runs and no key was taken this frame.
 func _pointable(index: int) -> bool:
-	return not _busy and not is_closed() and not _hidden and index >= 0 and index < _shown.size() and not menu.took_key()
+	return (
+		not _busy
+		and not is_closed()
+		and not _hidden
+		and index >= 0
+		and index < _shown.size()
+		and not menu.took_key()
+	)
 
 
 func _cursor() -> int:
@@ -263,4 +270,3 @@ func _play(role: StringName) -> void:
 
 func _on_language_changed(_code: String) -> void:
 	refresh()
-

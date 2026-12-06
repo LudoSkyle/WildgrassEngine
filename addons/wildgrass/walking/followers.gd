@@ -35,8 +35,7 @@ var enabled := true:
 		enabled = value
 		_put_back()
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 var hooks: _Hooks
 var maps: _Maps
 var walkers: _Walkers
@@ -65,7 +64,13 @@ var _party: WeakRef
 var _pokemon: Array[WgFollower] = []
 
 
-func _init(logger: _Log, hook_registry: _Hooks, maps_service: _Maps, walkers_service: _Walkers, species_data: _SpeciesData) -> void:
+func _init(
+	logger: _Log,
+	hook_registry: _Hooks,
+	maps_service: _Maps,
+	walkers_service: _Walkers,
+	species_data: _SpeciesData
+) -> void:
 	log = logger
 	hooks = hook_registry
 	maps = maps_service
@@ -110,7 +115,9 @@ func remove(follower: WgFollower) -> void:
 ## Puts `species_id`'s Pokémon at the end of the line, in place of the one
 ## following; null, logged and nobody following for an unknown species or
 ## one with no `character` picture.
-func follow_pokemon(species_id: StringName, form := 0, shiny := false, female := false) -> WgFollower:
+func follow_pokemon(
+	species_id: StringName, form := 0, shiny := false, female := false
+) -> WgFollower:
 	stop_pokemon()
 	var species_form := species.form(species_id, form) if species.has(species_id) else null
 	if species_form == null:
@@ -155,13 +162,21 @@ func stop_pokemon() -> void:
 ## WgCharacterSprite, always stepping, leaving no prints in sand.
 func _make_pokemon() -> WgFollower:
 	if not pokemon_scene.is_empty():
-		var packed := load(pokemon_scene) as PackedScene if ResourceLoader.exists(pokemon_scene) else null
+		var packed := (
+			load(pokemon_scene) as PackedScene if ResourceLoader.exists(pokemon_scene) else null
+		)
 		var made := packed.instantiate() if packed != null else null
 		if made is WgFollower:
 			return made
 		if made != null:
 			made.free()
-		log.error(&"followers", "%s must be a scene whose root is a WgFollower, got '%s'" % [POKEMON_SCENE_SETTING, pokemon_scene])
+		log.error(
+			&"followers",
+			(
+				"%s must be a scene whose root is a WgFollower, got '%s'"
+				% [POKEMON_SCENE_SETTING, pokemon_scene]
+			)
+		)
 		return null
 	var follower := WgFollower.new()
 	follower.name = "Pokemon"
@@ -189,7 +204,12 @@ func state() -> Dictionary:
 	var saved := {"enabled": enabled, "people": people, "party": follow_party}
 	var following := pokemon
 	if following != null:
-		saved["pokemon"] = {"species": str(following.species), "form": following.form, "shiny": following.shiny, "female": following.female}
+		saved["pokemon"] = {
+			"species": str(following.species),
+			"form": following.form,
+			"shiny": following.shiny,
+			"female": following.female
+		}
 	return saved
 
 
@@ -200,7 +220,9 @@ func restore(saved: Dictionary) -> void:
 	var people: Variant = saved.get("people", [])
 	if people is Array:
 		for path: Variant in people:
-			var packed := load(str(path)) as PackedScene if ResourceLoader.exists(str(path)) else null
+			var packed := (
+				load(str(path)) as PackedScene if ResourceLoader.exists(str(path)) else null
+			)
 			var made := packed.instantiate() if packed != null else null
 			if made is WgFollower:
 				add(made)
@@ -212,7 +234,12 @@ func restore(saved: Dictionary) -> void:
 	var found: Variant = saved.get("pokemon")
 	if found is Dictionary and not follow_party:
 		var following: Dictionary = found
-		follow_pokemon(StringName(str(following.get("species", ""))), int(following.get("form", 0)), bool(following.get("shiny", false)), bool(following.get("female", false)))
+		follow_pokemon(
+			StringName(str(following.get("species", ""))),
+			int(following.get("form", 0)),
+			bool(following.get("shiny", false)),
+			bool(following.get("female", false))
+		)
 
 
 ## A new game: no one follows, and following is on.
@@ -239,8 +266,13 @@ func _follow_party_first() -> void:
 		return
 	var female := first.gender == WgPokemon.Gender.FEMALE
 	var following := pokemon
-	if following != null and following.species == first.species and following.form == first.form \
-			and following.shiny == first.is_shiny() and following.female == female:
+	if (
+		following != null
+		and following.species == first.species
+		and following.form == first.form
+		and following.shiny == first.is_shiny()
+		and following.female == female
+	):
 		return
 	follow_pokemon(first.species, first.form, first.is_shiny(), female)
 
@@ -273,7 +305,12 @@ func _relink() -> void:
 ## True if the line shows on the current map: enabled, a walker travelling,
 ## and the filter hook `followers_shown(shown, map)` agreeing.
 func is_shown() -> bool:
-	if not enabled or maps.current == null or not maps.traveller is WgWalker or maps.traveller.get_parent() == null:
+	if (
+		not enabled
+		or maps.current == null
+		or not maps.traveller is WgWalker
+		or maps.traveller.get_parent() == null
+	):
 		return false
 	return bool(hooks.filter(&"followers_shown", true, [maps.current]))
 
@@ -353,8 +390,12 @@ func _on_follower_exited() -> void:
 
 func _close_up() -> void:
 	var before := _people.size() + _pokemon.size()
-	_people.assign(_people.filter(func(follower: Variant) -> bool: return is_instance_valid(follower)))
-	_pokemon.assign(_pokemon.filter(func(follower: Variant) -> bool: return is_instance_valid(follower)))
+	_people.assign(
+		_people.filter(func(follower: Variant) -> bool: return is_instance_valid(follower))
+	)
+	_pokemon.assign(
+		_pokemon.filter(func(follower: Variant) -> bool: return is_instance_valid(follower))
+	)
 	if _people.size() + _pokemon.size() == before:
 		return
 	_relink()

@@ -70,14 +70,18 @@ func test_its_picture_beats_its_wings_in_the_row_of_its_way_above_its_shadow() -
 		flyer.advance(0.2)
 	var other := 64.0 - start * 64.0
 	assert_array(columns).is_equal([start * 64.0, other, start * 64.0, other])
-	for way: Array in [[Vector2i.LEFT, 32.0], [Vector2i.RIGHT, 64.0], [Vector2i.UP, 96.0], [Vector2i.DOWN, 0.0]]:
+	for way: Array in [
+		[Vector2i.LEFT, 32.0], [Vector2i.RIGHT, 64.0], [Vector2i.UP, 96.0], [Vector2i.DOWN, 0.0]
+	]:
 		flyer.heading = way[0]
 		flyer.advance(0.0)
 		assert_float(flyer.sprite.region_rect.position.y).is_equal(way[1])
 
 
 func test_it_flies_straight_legs_within_its_zone_never_turning_back_and_hovers_between() -> void:
-	var flyer := _flyer(Vector2i(4, 4), {"zone": Rect2i(2, 2, 5, 5), "pace": 4.0, "rest": Vector2(0.3, 0.6)})
+	var flyer := _flyer(
+		Vector2i(4, 4), {"zone": Rect2i(2, 2, 5, 5), "pace": 4.0, "rest": Vector2(0.3, 0.6)}
+	)
 	var legs := 0
 	var last := Vector2i.ZERO
 	var hover := 0.0
@@ -104,7 +108,9 @@ func test_it_flies_straight_legs_within_its_zone_never_turning_back_and_hovers_b
 
 
 func test_cornered_in_a_corridor_it_turns_back_and_a_single_cell_keeps_it_hovering() -> void:
-	var flyer := _flyer(Vector2i(2, 2), {"zone": Rect2i(2, 2, 3, 1), "pace": 8.0, "rest": Vector2(0.1, 0.1)})
+	var flyer := _flyer(
+		Vector2i(2, 2), {"zone": Rect2i(2, 2, 3, 1), "pace": 8.0, "rest": Vector2(0.1, 0.1)}
+	)
 	var ways: Array[Vector2i] = []
 	for tick in 600:
 		var was_gliding := flyer.gliding
@@ -138,7 +144,9 @@ func test_carried_by_the_wind_it_crosses_its_zone_and_comes_back_from_the_other_
 			assert_float(flyer.position.x).is_less((2 - 1.5) * 16.0 + 1.0)
 		else:
 			# Never stopping, at three quarters to five quarters of its pace.
-			assert_float(flyer.position.x - before).is_between(2.0 * 16.0 * 0.01 * 0.74, 2.0 * 16.0 * 0.01 * 1.26)
+			assert_float(flyer.position.x - before).is_between(
+				2.0 * 16.0 * 0.01 * 0.74, 2.0 * 16.0 * 0.01 * 1.26
+			)
 			slowest = minf(slowest, flyer.position.x - before)
 			fastest = maxf(fastest, flyer.position.x - before)
 		lowest = minf(lowest, flyer.position.y)
@@ -176,7 +184,9 @@ func test_it_cries_over_the_player_never_during_a_message_and_tries_again_soon()
 	_world.root.add_child(player)
 	_world.maps.traveller = player
 	player.position = Vector2(500, 500)
-	var flyer := _flyer(Vector2i(2, 2), {"cry_every": Vector2(5, 5), "rest": Vector2(100, 100), "cry_volume": 0.5})
+	var flyer := _flyer(
+		Vector2i(2, 2), {"cry_every": Vector2(5, 5), "rest": Vector2(100, 100), "cry_volume": 0.5}
+	)
 	flyer.advance(5.0)
 	assert_bool(_world.audio.cry_player.playing).is_false()
 	player.position = flyer.position + Vector2(60, 0)

@@ -107,7 +107,15 @@ var _reported: Dictionary[String, bool] = {}
 var _to_compile: Array[Array] = []
 
 
-func _init(paths: _Paths, logger: _Log, hooks: _Hooks, maps_service: _Maps, story_service: _Story, walkers_service: _Walkers, clock_service: _Clock) -> void:
+func _init(
+	paths: _Paths,
+	logger: _Log,
+	hooks: _Hooks,
+	maps_service: _Maps,
+	story_service: _Story,
+	walkers_service: _Walkers,
+	clock_service: _Clock
+) -> void:
 	log = logger
 	_hooks = hooks
 	maps = maps_service
@@ -247,8 +255,13 @@ func bumped(walker: WgWalker, direction: Vector2i) -> void:
 		return
 	var event := walker as WgEvent
 	var player := maps.traveller as WgWalker
-	if event.page != null and event.page.trigger == WgEventPage.Trigger.EVENT_TOUCH and player != null and player.cell == event.cell + direction \
-			and not (event.is_jumping and event.is_stepped_on()):
+	if (
+		event.page != null
+		and event.page.trigger == WgEventPage.Trigger.EVENT_TOUCH
+		and player != null
+		and player.cell == event.cell + direction
+		and not (event.is_jumping and event.is_stepped_on())
+	):
 		start(event)
 
 
@@ -309,7 +322,11 @@ func _on_map_built(map: Node, built_id: StringName = &"") -> void:
 	_collect(map, found)
 	var map_id: StringName = built_id if not built_id.is_empty() else maps.id_of(map as WgMap)
 	for event in found:
-		var place := event.local_place() if not event.local_place().is_empty() else String(map.get_path_to(event))
+		var place := (
+			event.local_place()
+			if not event.local_place().is_empty()
+			else String(map.get_path_to(event))
+		)
 		event.erased = story.has(_Story.local_on(map_id, place, DELETED))
 		event.page = null
 		refresh(event)
@@ -425,7 +442,11 @@ func _run_parallel(event: WgEvent, delta: float) -> void:
 func _run_common_parallel(delta: float) -> void:
 	for number in commons.numbers():
 		var common := commons.common_event(number)
-		if common == null or common.trigger != WgCommonEvent.Trigger.PARALLEL or not story.has(common.switch):
+		if (
+			common == null
+			or common.trigger != WgCommonEvent.Trigger.PARALLEL
+			or not story.has(common.switch)
+		):
 			_common_parallel.erase(number)
 			continue
 		if not _common_parallel.has(number):
@@ -461,7 +482,11 @@ func _start_next() -> void:
 		return
 	for number in commons.numbers():
 		var common := commons.common_event(number)
-		if common != null and common.trigger == WgCommonEvent.Trigger.AUTORUN and story.has(common.switch):
+		if (
+			common != null
+			and common.trigger == WgCommonEvent.Trigger.AUTORUN
+			and story.has(common.switch)
+		):
 			main.setup(common.commands, null)
 			return
 	lists.release_player()

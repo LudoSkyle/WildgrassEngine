@@ -73,7 +73,8 @@ func test_the_shader_globals_follow_once_enabled() -> void:
 
 
 ## Records what would go to the rendering server, which keeps no value headless.
-class RecordingDaytime extends "res://addons/wildgrass/daytime/daytime.gd":
+class RecordingDaytime:
+	extends "res://addons/wildgrass/daytime/daytime.gd"
 	var pushed: Array[String] = []
 
 	func _set_shader_globals(color: Color, strength: float) -> void:

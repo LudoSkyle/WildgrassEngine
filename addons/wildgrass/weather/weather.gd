@@ -11,8 +11,7 @@ const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _Catalog := preload("res://addons/wildgrass/pokemon/catalog.gd")
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## What draws the weather, under the maps' host, on maps outside.
 var layer: WgWeatherLayer
 ## The day and night the sun's tone fades with.

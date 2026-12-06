@@ -14,13 +14,18 @@ const DESCRIPTION_TEXTS := 100046
 ## Where each kind of objective writes its target and its amount: [index of
 ## the target or -1, index of the amount or -1].
 const ARGS: Dictionary[String, Array] = {
-	"speak_to": [0, -1], "obtain_item": [0, 1], "see_pokemon": [0, -1], "beat_pokemon": [0, 1],
-	"catch_pokemon": [-1, 1], "beat_npc": [0, 2], "obtain_egg": [-1, 0], "hatch_egg": [-1, 1],
+	"speak_to": [0, -1],
+	"obtain_item": [0, 1],
+	"see_pokemon": [0, -1],
+	"beat_pokemon": [0, 1],
+	"catch_pokemon": [-1, 1],
+	"beat_npc": [0, 2],
+	"obtain_egg": [-1, 0],
+	"hatch_egg": [-1, 1],
 	"custom": [0, -1],
 }
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 
 var _paths: _Paths
 
@@ -36,7 +41,9 @@ func read_all() -> Array:
 	var folder := _paths.resolve(&"data", FOLDER)
 	if not DirAccess.dir_exists_absolute(folder):
 		return found
-	var files := Array(DirAccess.get_files_at(folder)).filter(func(file: String) -> bool: return file.get_extension() == "json")
+	var files := Array(DirAccess.get_files_at(folder)).filter(
+		func(file: String) -> bool: return file.get_extension() == "json"
+	)
 	files.sort()
 	for file: String in files:
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder + file))
@@ -64,10 +71,20 @@ func _quest(data: Dictionary) -> WgQuest:
 		var places: Array = ARGS.get(kind, [0, -1])
 		if not ARGS.has(kind):
 			log.warn(&"studio", "%s: unknown objective kind '%s'" % [built.id, kind])
-		if places[0] >= 0 and places[0] < objective.args.size() and objective.args[places[0]] != null:
+		if (
+			places[0] >= 0
+			and places[0] < objective.args.size()
+			and objective.args[places[0]] != null
+		):
 			var target: Variant = objective.args[places[0]]
-			objective.target = str(int(target)) if target is float and target == floorf(target) else str(target)
-		if places[1] >= 0 and places[1] < objective.args.size() and objective.args[places[1]] != null:
+			objective.target = (
+				str(int(target)) if target is float and target == floorf(target) else str(target)
+			)
+		if (
+			places[1] >= 0
+			and places[1] < objective.args.size()
+			and objective.args[places[1]] != null
+		):
 			objective.amount = maxi(int(objective.args[places[1]]), 1)
 		built.objectives.append(objective)
 	for written: Dictionary in data.get("earnings", []):

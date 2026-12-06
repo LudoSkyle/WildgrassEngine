@@ -8,35 +8,82 @@ extends RefCounted
 ## and where they go in the look's `interface_folder`: copied by
 ## `write_look()`.
 const INTERFACE_PICTURES: Dictionary[String, String] = {
-	"interface/menu_button": "menu_button", "interface/menu_icons": "menu_icons",
-	"interface/bag/arrow": "bag/arrow", "interface/bag/bag": "bag/bag", "interface/bag/bag_girl": "bag/bag_girl",
-	"interface/bag/button_list": "bag/button_list", "interface/bag/button_scroll": "bag/button_scroll",
-	"interface/bag/icon_fav": "bag/icon_fav", "interface/bag/num_x": "bag/num_x",
-	"interface/bag/overlay_en": "bag/overlay_en", "interface/bag/overlay_fr": "bag/overlay_fr",
-	"interface/bag/pockets_active": "bag/pockets_active", "interface/bag/pockets_inactive": "bag/pockets_inactive",
-	"interface/bag/scroll": "bag/scroll", "interface/bag/search_bar": "bag/search_bar",
-	"interface/bag/selec_compact_shadow": "bag/selec_compact_shadow", "interface/bag/selec_wide_shadow": "bag/selec_wide_shadow",
-	"interface/bag/win_info_compact": "bag/win_info_compact", "interface/bag/win_info_wide": "bag/win_info_wide",
-	"interface/bag/win_pocket": "bag/win_pocket", "interface/team/fond": "team/fond",
-	"interface/team/select_button": "team/select_button", "interface/team/win_txt": "team/win_txt",
-	"interface/team/but_partyen": "team/but_partyen", "interface/team/but_party": "team/but_party", "interface/team/frameen": "team/frameen", "interface/team/framefr": "team/framefr", "interface/team/cursors": "team/cursors", "interface/team/hpbars": "team/hpbars", "interface/team/item": "team/item", "interface/team/but_object": "team/but_object", "interface/team/dark1": "team/dark1", "interface/team/dark2": "team/dark2", "interface/team/dark3": "team/dark3", "interface/team/dark4": "team/dark4", "interface/team/dark5": "team/dark5", "interface/team/dark6": "team/dark6", "interface/statutsen": "statutsen", "interface/statutsfr": "statutsfr", "interface/battlebar_gender": "battlebar_gender",
+	"interface/menu_button": "menu_button",
+	"interface/menu_icons": "menu_icons",
+	"interface/bag/arrow": "bag/arrow",
+	"interface/bag/bag": "bag/bag",
+	"interface/bag/bag_girl": "bag/bag_girl",
+	"interface/bag/button_list": "bag/button_list",
+	"interface/bag/button_scroll": "bag/button_scroll",
+	"interface/bag/icon_fav": "bag/icon_fav",
+	"interface/bag/num_x": "bag/num_x",
+	"interface/bag/overlay_en": "bag/overlay_en",
+	"interface/bag/overlay_fr": "bag/overlay_fr",
+	"interface/bag/pockets_active": "bag/pockets_active",
+	"interface/bag/pockets_inactive": "bag/pockets_inactive",
+	"interface/bag/scroll": "bag/scroll",
+	"interface/bag/search_bar": "bag/search_bar",
+	"interface/bag/selec_compact_shadow": "bag/selec_compact_shadow",
+	"interface/bag/selec_wide_shadow": "bag/selec_wide_shadow",
+	"interface/bag/win_info_compact": "bag/win_info_compact",
+	"interface/bag/win_info_wide": "bag/win_info_wide",
+	"interface/bag/win_pocket": "bag/win_pocket",
+	"interface/team/fond": "team/fond",
+	"interface/team/select_button": "team/select_button",
+	"interface/team/win_txt": "team/win_txt",
+	"interface/team/but_partyen": "team/but_partyen",
+	"interface/team/but_party": "team/but_party",
+	"interface/team/frameen": "team/frameen",
+	"interface/team/framefr": "team/framefr",
+	"interface/team/cursors": "team/cursors",
+	"interface/team/hpbars": "team/hpbars",
+	"interface/team/item": "team/item",
+	"interface/team/but_object": "team/but_object",
+	"interface/team/dark1": "team/dark1",
+	"interface/team/dark2": "team/dark2",
+	"interface/team/dark3": "team/dark3",
+	"interface/team/dark4": "team/dark4",
+	"interface/team/dark5": "team/dark5",
+	"interface/team/dark6": "team/dark6",
+	"interface/statutsen": "statutsen",
+	"interface/statutsfr": "statutsfr",
+	"interface/battlebar_gender": "battlebar_gender",
 	"interface/tcard/button_background": "tcard/button_background",
-	"interface/summary/memo": "summary/memo", "interface/summary/stats": "summary/stats", "interface/summary/moves": "summary/moves",
-	"interface/summary/move_selector": "summary/move_selector", "interface/summary/arrow_up": "summary/arrow_up",
-	"interface/summary/arrow_down": "summary/arrow_down", "interface/exp_bar": "exp_bar", "interface/bar_exp": "bar_exp",
-	"interface/menu_pokemon_hp": "menu_pokemon_hp", "interface/types": "types", "interface/types_en": "types_en",
-	"interface/types_fr": "types_fr", "interface/types_es": "types_es", "interface/skill_categories": "skill_categories",
-	"interface/skill_learn/skill_learn": "skill_learn/skill_learn", "interface/skill_learn/move_selector": "skill_learn/move_selector",
+	"interface/summary/memo": "summary/memo",
+	"interface/summary/stats": "summary/stats",
+	"interface/summary/moves": "summary/moves",
+	"interface/summary/move_selector": "summary/move_selector",
+	"interface/summary/arrow_up": "summary/arrow_up",
+	"interface/summary/arrow_down": "summary/arrow_down",
+	"interface/exp_bar": "exp_bar",
+	"interface/bar_exp": "bar_exp",
+	"interface/menu_pokemon_hp": "menu_pokemon_hp",
+	"interface/types": "types",
+	"interface/types_en": "types_en",
+	"interface/types_fr": "types_fr",
+	"interface/types_es": "types_es",
+	"interface/skill_categories": "skill_categories",
+	"interface/skill_learn/skill_learn": "skill_learn/skill_learn",
+	"interface/skill_learn/move_selector": "skill_learn/move_selector",
 	"interface/skill_learn/new_move_selector": "skill_learn/new_move_selector",
-	"battlebacks/back_building": "../battlebacks/back_building", "battlebacks/back_grass": "../battlebacks/back_grass",
-	"battlebacks/back_tall_grass": "../battlebacks/back_tall_grass", "battlebacks/back_taller_grass": "../battlebacks/back_taller_grass",
-	"battlebacks/back_cave": "../battlebacks/back_cave", "battlebacks/back_mount": "../battlebacks/back_mount",
-	"battlebacks/back_sand": "../battlebacks/back_sand", "battlebacks/back_pond": "../battlebacks/back_pond",
-	"battlebacks/back_sea": "../battlebacks/back_sea", "battlebacks/back_under_water": "../battlebacks/back_under_water",
-	"battlebacks/back_snow": "../battlebacks/back_snow", "battlebacks/back_ice": "../battlebacks/back_ice",
-	"interface/shiny": "shiny", "interface/icon_pokerus_affected": "icon_pokerus_affected",
+	"battlebacks/back_building": "../battlebacks/back_building",
+	"battlebacks/back_grass": "../battlebacks/back_grass",
+	"battlebacks/back_tall_grass": "../battlebacks/back_tall_grass",
+	"battlebacks/back_taller_grass": "../battlebacks/back_taller_grass",
+	"battlebacks/back_cave": "../battlebacks/back_cave",
+	"battlebacks/back_mount": "../battlebacks/back_mount",
+	"battlebacks/back_sand": "../battlebacks/back_sand",
+	"battlebacks/back_pond": "../battlebacks/back_pond",
+	"battlebacks/back_sea": "../battlebacks/back_sea",
+	"battlebacks/back_under_water": "../battlebacks/back_under_water",
+	"battlebacks/back_snow": "../battlebacks/back_snow",
+	"battlebacks/back_ice": "../battlebacks/back_ice",
+	"interface/shiny": "shiny",
+	"interface/icon_pokerus_affected": "icon_pokerus_affected",
 	"interface/icon_pokerus_cured": "icon_pokerus_cured",
-	"pokedex/buttons": "pokedex/buttons", "pokedex/key_short": "pokedex/key_short", "icons/return": "icons/return",
+	"pokedex/buttons": "pokedex/buttons",
+	"pokedex/key_short": "pokedex/key_short",
+	"icons/return": "icons/return",
 }
 
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
@@ -135,7 +182,11 @@ func write_berries(events: _StudioEvents, config_folder: String) -> String:
 	var planted := ""
 	var prefix := ""
 	var berry := RegEx.create_from_string("^(?i)(z_b)\\d+\\.png$")
-	for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
+	for file in (
+		DirAccess.get_files_at(folder)
+		if DirAccess.dir_exists_absolute(folder)
+		else PackedStringArray()
+	):
 		var found := berry.search(file)
 		if file.to_lower() == "z_bp.png":
 			planted = file.get_basename()
@@ -144,13 +195,20 @@ func write_berries(events: _StudioEvents, config_folder: String) -> String:
 		elif prefix.is_empty():
 			prefix = found.get_string(1)
 		var target := events.sheet_path(file.get_basename())
-		if not _StudioMapMedia.is_fresh(target, FileAccess.get_modified_time(folder.path_join(file))):
-			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(target.get_base_dir()))
+		if not _StudioMapMedia.is_fresh(
+			target, FileAccess.get_modified_time(folder.path_join(file))
+		):
+			DirAccess.make_dir_recursive_absolute(
+				ProjectSettings.globalize_path(target.get_base_dir())
+			)
 			DirAccess.copy_absolute(folder.path_join(file), ProjectSettings.globalize_path(target))
 	if planted.is_empty() and prefix.is_empty():
 		return ""
 	var path := config_folder.path_join("berries.json")
-	var given := {"planted_sheet": events.sheet_path(planted) if not planted.is_empty() else "", "sheets": events.sheet_path(prefix + "{number}") if not prefix.is_empty() else ""}
+	var given := {
+		"planted_sheet": events.sheet_path(planted) if not planted.is_empty() else "",
+		"sheets": events.sheet_path(prefix + "{number}") if not prefix.is_empty() else ""
+	}
 	return path if _write_json(path, given) else ""
 
 
@@ -200,9 +258,14 @@ func write_text_colors(events: _StudioEvents, config_folder: String) -> String:
 ## use (`INTERFACE_PICTURES`) into `interface_folder`, writes the `look`
 ## config, and Studio's frames, scrolling advance and speed into the
 ## `dialogue` config, the rest of it kept. Returns the look's path, or "".
-func write_look(config_folder: String, fonts_folder: String, skins_folder: String, interface_folder: String) -> String:
+func write_look(
+	config_folder: String, fonts_folder: String, skins_folder: String, interface_folder: String
+) -> String:
 	var root := data_folder.path_join("..").simplify_path()
-	for copied: Array in [[root.path_join("Fonts"), fonts_folder, ".ttf"], [root.path_join("graphics/windowskins"), skins_folder, ".png"]]:
+	for copied: Array in [
+		[root.path_join("Fonts"), fonts_folder, ".ttf"],
+		[root.path_join("graphics/windowskins"), skins_folder, ".png"]
+	]:
 		if not DirAccess.dir_exists_absolute(copied[0]):
 			continue
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(copied[1]))
@@ -212,8 +275,12 @@ func write_look(config_folder: String, fonts_folder: String, skins_folder: Strin
 	for source: String in INTERFACE_PICTURES:
 		var from := root.path_join("graphics").path_join(source + ".png")
 		if FileAccess.file_exists(from):
-			var target := interface_folder.path_join(INTERFACE_PICTURES[source] + ".png").simplify_path()
-			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(target.get_base_dir()))
+			var target := (
+				interface_folder.path_join(INTERFACE_PICTURES[source] + ".png").simplify_path()
+			)
+			DirAccess.make_dir_recursive_absolute(
+				ProjectSettings.globalize_path(target.get_base_dir())
+			)
 			_copy_if_changed(from, target)
 	var look := _StudioLookSource.read(data_folder, fonts_folder, skins_folder, interface_folder)
 	var path := config_folder.path_join("look.json")
@@ -241,7 +308,9 @@ static func _copy_if_changed(from: String, target: String) -> void:
 ## `given` written over the config file `file_name` of `config_folder`, its
 ## other fields kept; `what` names them in a problem. Returns its path, or
 ## "".
-func _merge_config(config_folder: String, file_name: String, given: Dictionary, what: String) -> String:
+func _merge_config(
+	config_folder: String, file_name: String, given: Dictionary, what: String
+) -> String:
 	var path := config_folder.path_join(file_name)
 	var data: Dictionary = {}
 	if FileAccess.file_exists(path):

@@ -62,7 +62,28 @@ func test_a_game_written_comes_back_whole() -> void:
 	assert_array(_events).is_equal(["written 1", "new game 2", "loaded 1"])
 	var file := _file(1)
 	assert_int(int(file["format"])).is_equal(1)
-	assert_array((file["parts"] as Dictionary).keys()).is_equal(["story", "quests", "bag", "berries", "trainer", "pokemon", "party", "boxes", "clock", "daytime", "pokedex", "encounters", "followers", "map", "screen", "look", "audio", "lists"])
+	assert_array((file["parts"] as Dictionary).keys()).is_equal(
+		[
+			"story",
+			"quests",
+			"bag",
+			"berries",
+			"trainer",
+			"pokemon",
+			"party",
+			"boxes",
+			"clock",
+			"daytime",
+			"pokedex",
+			"encounters",
+			"followers",
+			"map",
+			"screen",
+			"look",
+			"audio",
+			"lists"
+		]
+	)
 	assert_bool(FileAccess.file_exists(_world.save.path_of(1) + ".tmp")).is_false()
 
 
@@ -116,7 +137,10 @@ func test_a_new_game_resets_every_part_then_tells_the_game() -> void:
 
 
 func test_a_part_no_one_added_is_kept_and_one_the_file_lacks_is_reset() -> void:
-	_world.sandbox.write_json("saves/saves/game-1.json", {"format": 1, "parts": {"story": {"flags": ["met"]}, "medals": {"won": [25]}}})
+	_world.sandbox.write_json(
+		"saves/saves/game-1.json",
+		{"format": 1, "parts": {"story": {"flags": ["met"]}, "medals": {"won": [25]}}}
+	)
 	_world.bag.add(&"potion")
 	assert_bool(await _world.save.load_game(1)).is_true()
 	assert_bool(_world.story.has(&"met")).is_true()
@@ -129,7 +153,9 @@ func test_a_part_no_one_added_is_kept_and_one_the_file_lacks_is_reset() -> void:
 
 
 func test_reset_empties_every_part_and_forgets_the_game_telling_no_one() -> void:
-	_world.sandbox.write_json("saves/saves/game-1.json", {"format": 1, "parts": {"medals": {"won": [25]}}})
+	_world.sandbox.write_json(
+		"saves/saves/game-1.json", {"format": 1, "parts": {"medals": {"won": [25]}}}
+	)
 	assert_bool(await _world.save.load_game(1)).is_true()
 	_play()
 	_events.clear()
@@ -144,10 +170,17 @@ func test_reset_empties_every_part_and_forgets_the_game_telling_no_one() -> void
 
 func test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_told() -> void:
 	var order: Array[String] = []
-	_world.save.add_part(&"late", func() -> Dictionary: return {"x": 1}, func(_state: Dictionary) -> void:
-		await restored_late
-		order.append("late"), func() -> void: pass)
-	_world.hooks.add(&"game_loaded", &"test", func(slot: int) -> void: order.append("loaded %d" % slot))
+	_world.save.add_part(
+		&"late",
+		func() -> Dictionary: return {"x": 1},
+		func(_state: Dictionary) -> void:
+			await restored_late
+			order.append("late"),
+		func() -> void: pass
+	)
+	_world.hooks.add(
+		&"game_loaded", &"test", func(slot: int) -> void: order.append("loaded %d" % slot)
+	)
 	_world.save.write(1)
 	var done := [false]
 	var loading := func() -> void: done[0] = await _world.save.load_game(1)
@@ -158,13 +191,40 @@ func test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_tol
 	assert_bool(done[0]).is_true()
 	assert_array(order).is_equal(["late", "loaded 1"])
 	assert_bool(_world.save.add_part(&"bag", Callable(), Callable(), Callable())).is_false()
-	assert_array(_world.save.part_names()).is_equal([&"story", &"quests", &"bag", &"berries", &"trainer", &"pokemon", &"party", &"boxes", &"clock", &"daytime", &"pokedex", &"encounters", &"followers", &"map", &"screen", &"look", &"audio", &"lists", &"late"])
+	assert_array(_world.save.part_names()).is_equal(
+		[
+			&"story",
+			&"quests",
+			&"bag",
+			&"berries",
+			&"trainer",
+			&"pokemon",
+			&"party",
+			&"boxes",
+			&"clock",
+			&"daytime",
+			&"pokedex",
+			&"encounters",
+			&"followers",
+			&"map",
+			&"screen",
+			&"look",
+			&"audio",
+			&"lists",
+			&"late"
+		]
+	)
 	assert_array(_world.logged).is_equal(["ERROR a part 'bag' is already added"])
 
 
 func test_a_check_may_refuse_a_load_before_anything_is_restored() -> void:
-	_world.save.add_part(&"guard", func() -> Dictionary: return {"ok": false}, func(_state: Dictionary) -> void: pass, func() -> void: pass,
-		func(state: Dictionary) -> bool: return state["ok"])
+	_world.save.add_part(
+		&"guard",
+		func() -> Dictionary: return {"ok": false},
+		func(_state: Dictionary) -> void: pass,
+		func() -> void: pass,
+		func(state: Dictionary) -> bool: return state["ok"]
+	)
 	_world.story.set_flag(&"saved")
 	_world.save.write(1)
 	_world.save.new_game(2)
@@ -176,14 +236,23 @@ func test_a_check_may_refuse_a_load_before_anything_is_restored() -> void:
 
 
 func test_an_older_game_is_upgraded_and_a_newer_or_broken_one_refused() -> void:
-	_world.hooks.add(&"save_upgrade", &"test", func(parts: Dictionary, version: String) -> Dictionary:
-		if version == "0.9":
-			parts["story"]["flags"] = ["bell_told"]
-		return parts)
-	_world.sandbox.write_json("saves/saves/game-1.json", {"format": 1, "game_version": "0.9", "parts": {"story": {"flags": ["bell"]}}})
+	_world.hooks.add(
+		&"save_upgrade",
+		&"test",
+		func(parts: Dictionary, version: String) -> Dictionary:
+			if version == "0.9":
+				parts["story"]["flags"] = ["bell_told"]
+			return parts
+	)
+	_world.sandbox.write_json(
+		"saves/saves/game-1.json",
+		{"format": 1, "game_version": "0.9", "parts": {"story": {"flags": ["bell"]}}}
+	)
 	assert_bool(await _world.save.load_game(1)).is_true()
 	assert_bool(_world.story.has(&"bell_told")).is_true()
-	_world.sandbox.write_json("saves/saves/game-2.json", {"format": 2, "parts": {"story": {"flags": ["later"]}}})
+	_world.sandbox.write_json(
+		"saves/saves/game-2.json", {"format": 2, "parts": {"story": {"flags": ["later"]}}}
+	)
 	_world.sandbox.write("saves/saves/game-3.json", "{ not json")
 	assert_bool(await _world.save.load_game(2)).is_false()
 	assert_bool(await _world.save.load_game(3)).is_false()
@@ -191,28 +260,43 @@ func test_an_older_game_is_upgraded_and_a_newer_or_broken_one_refused() -> void:
 	assert_bool(_world.story.has(&"later")).is_false()
 	assert_int(_world.save.slot).is_equal(1)
 	assert_that(_world.save.summary(3)).is_equal({"damaged": true})
-	assert_array(_world.logged).is_equal([
-		"ERROR game-2.json: written by a newer engine (format 2, this one reads 1)",
-		"ERROR game-3.json: not a saved game",
-		"ERROR slot 4 holds no game",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				"ERROR game-2.json: written by a newer engine (format 2, this one reads 1)",
+				"ERROR game-3.json: not a saved game",
+				"ERROR slot 4 holds no game",
+			]
+		)
+	)
 
 
 func test_a_summary_shows_the_play_time_and_what_the_game_adds() -> void:
-	_world.hooks.add(&"save_summary", &"test", func(summary: Dictionary, slot: int) -> Dictionary:
-		summary["name"] = "Ludo %d" % slot
-		return summary)
+	_world.hooks.add(
+		&"save_summary",
+		&"test",
+		func(summary: Dictionary, slot: int) -> Dictionary:
+			summary["name"] = "Ludo %d" % slot
+			return summary
+	)
 	_world.clock.advance(60.0)
 	_world.save.write(1)
-	assert_that(_world.save.summary(1)).is_equal({"seconds": 60.0, "map": "", "zone": "", "pokedex": 0.0, "name": "Ludo 1"})
+	assert_that(_world.save.summary(1)).is_equal(
+		{"seconds": 60.0, "map": "", "zone": "", "pokedex": 0.0, "name": "Ludo 1"}
+	)
 	assert_that(_world.save.summary(2)).is_equal({})
 
 
 func test_a_summary_is_read_once_until_its_file_is_written_or_erased() -> void:
 	var said := ["Ludo"]
-	_world.hooks.add(&"save_summary", &"test", func(summary: Dictionary, _slot: int) -> Dictionary:
-		summary["name"] = said[0]
-		return summary)
+	_world.hooks.add(
+		&"save_summary",
+		&"test",
+		func(summary: Dictionary, _slot: int) -> Dictionary:
+			summary["name"] = said[0]
+			return summary
+	)
 	_world.save.write(1)
 	var first := _world.save.summary(1)
 	assert_str(first["name"]).is_equal("Ludo")
@@ -235,21 +319,35 @@ func test_what_json_cannot_hold_refuses_the_write_and_leaves_the_old_file() -> v
 	_world.save.write(1)
 	var before := FileAccess.get_file_as_string(_world.save.path_of(1))
 	var bad := [{"at": Vector2(1, 2)}]
-	_world.save.add_part(&"bad", func() -> Dictionary: return bad[0], func(_state: Dictionary) -> void: pass, func() -> void: pass)
+	_world.save.add_part(
+		&"bad",
+		func() -> Dictionary: return bad[0],
+		func(_state: Dictionary) -> void: pass,
+		func() -> void: pass
+	)
 	assert_bool(_world.save.write(1)).is_false()
 	bad[0] = {"cells": [{"x": Vector2i.ONE}]}
 	assert_bool(_world.save.write(1)).is_false()
 	bad[0] = {}
-	_world.hooks.add(&"save_summary", &"test", func(summary: Dictionary, _slot: int) -> Dictionary:
-		summary[3] = "three"
-		return summary)
+	_world.hooks.add(
+		&"save_summary",
+		&"test",
+		func(summary: Dictionary, _slot: int) -> Dictionary:
+			summary[3] = "three"
+			return summary
+	)
 	assert_bool(_world.save.write(1)).is_false()
 	assert_str(FileAccess.get_file_as_string(_world.save.path_of(1))).is_equal(before)
-	assert_array(_world.logged).is_equal([
-		"ERROR part 'bad' cannot be written: .at is a Vector2",
-		"ERROR part 'bad' cannot be written: .cells[0].x is a Vector2i",
-		"ERROR the summary cannot be written: it has a key that is not a text: 3",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				"ERROR part 'bad' cannot be written: .at is a Vector2",
+				"ERROR part 'bad' cannot be written: .cells[0].x is a Vector2i",
+				"ERROR the summary cannot be written: it has a key that is not a text: 3",
+			]
+		)
+	)
 
 
 func test_a_file_that_cannot_be_replaced_stays_as_it_was() -> void:
@@ -279,10 +377,15 @@ func test_a_bad_config_is_logged_and_corrected() -> void:
 	assert_int(settings.slots).is_equal(0)
 	assert_str(settings.file).is_equal("saves/game")
 	assert_bool(settings.save_anywhere).is_true()
-	assert_array(_world.logged).is_equal([
-		"WARN save.json: slots cannot be negative, got -1; using 0",
-		"WARN save.json: file needs a file name, got 'saves/'; using saves/game",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				"WARN save.json: slots cannot be negative, got -1; using 0",
+				"WARN save.json: file needs a file name, got 'saves/'; using saves/game",
+			]
+		)
+	)
 
 
 func test_a_game_launched_for_testing_writes_apart_from_the_player_s() -> void:

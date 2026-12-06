@@ -89,7 +89,12 @@ func prepare_all() -> void:
 			names[StringName(setting.trim_prefix(SETTING_PREFIX))] = true
 	for screen_name: StringName in names:
 		var path := scene_path(screen_name)
-		if path.is_empty() or _requested.has(path) or _kept.has(path) or not ResourceLoader.exists(path):
+		if (
+			path.is_empty()
+			or _requested.has(path)
+			or _kept.has(path)
+			or not ResourceLoader.exists(path)
+		):
 			continue
 		_requested[path] = true
 		_mutex.lock()
@@ -323,5 +328,9 @@ func _on_screen_closed(screen: WgScreen) -> void:
 
 ## Mouse and focus reach the top screen only.
 static func _set_active(screen: WgScreen, active: bool) -> void:
-	screen.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED if active else Control.MOUSE_BEHAVIOR_DISABLED
-	screen.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED if active else Control.FOCUS_BEHAVIOR_DISABLED
+	screen.mouse_behavior_recursive = (
+		Control.MOUSE_BEHAVIOR_INHERITED if active else Control.MOUSE_BEHAVIOR_DISABLED
+	)
+	screen.focus_behavior_recursive = (
+		Control.FOCUS_BEHAVIOR_INHERITED if active else Control.FOCUS_BEHAVIOR_DISABLED
+	)

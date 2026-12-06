@@ -88,7 +88,8 @@ func test_a_scroll_slides_at_rpg_maker_s_speed_within_what_the_view_allows() -> 
 	assert_bool(_screen.is_scrolling()).is_false()
 	_ticks(2)
 	assert_that(_screen.scroll_offset).is_equal(Vector2(32, 0))
-	_screen.clamp_scroll = func(wanted: Vector2) -> Vector2: return Vector2(minf(wanted.x, 36.0), wanted.y)
+	_screen.clamp_scroll = func(wanted: Vector2) -> Vector2:
+		return Vector2(minf(wanted.x, 36.0), wanted.y)
 	_screen.scroll(Vector2i.RIGHT, 1, 6)
 	_ticks(1)
 	assert_that(_screen.scroll_offset).is_equal(Vector2(36, 0))
@@ -105,13 +106,45 @@ func test_a_scroll_slides_at_rpg_maker_s_speed_within_what_the_view_allows() -> 
 
 
 func test_pictures_show_move_turn_tone_and_go() -> void:
-	_screen.show_picture(3, _texture, {"origin": Screen.Origin.CENTER, "position": Vector2(10, 20), "zoom": Vector2(200, 50), "opacity": 128, "blend": Screen.Blend.ADD})
+	_screen.show_picture(
+		3,
+		_texture,
+		{
+			"origin": Screen.Origin.CENTER,
+			"position": Vector2(10, 20),
+			"zoom": Vector2(200, 50),
+			"opacity": 128,
+			"blend": Screen.Blend.ADD
+		}
+	)
 	var shown := _screen.picture(3)
-	assert_array([shown["texture"], shown["origin"], shown["position"], shown["zoom"], shown["opacity"], shown["blend"]]) \
-		.is_equal([_texture, Screen.Origin.CENTER, Vector2(10, 20), Vector2(200, 50), 128.0, Screen.Blend.ADD])
+	(
+		assert_array(
+			[
+				shown["texture"],
+				shown["origin"],
+				shown["position"],
+				shown["zoom"],
+				shown["opacity"],
+				shown["blend"]
+			]
+		)
+		. is_equal(
+			[
+				_texture,
+				Screen.Origin.CENTER,
+				Vector2(10, 20),
+				Vector2(200, 50),
+				128.0,
+				Screen.Blend.ADD
+			]
+		)
+	)
 	_screen.move_picture(3, 2 * TICK, {"position": Vector2(30, 0), "opacity": 0})
 	_ticks(1)
-	assert_array([shown["position"], shown["zoom"], shown["opacity"]]).is_equal([Vector2(20, 10), Vector2(200, 50), 64.0])
+	assert_array([shown["position"], shown["zoom"], shown["opacity"]]).is_equal(
+		[Vector2(20, 10), Vector2(200, 50), 64.0]
+	)
 	_ticks(1)
 	assert_array([shown["position"], shown["opacity"]]).is_equal([Vector2(30, 0), 0.0])
 	_screen.move_picture(3, 0.0, {"zoom": Vector2(100, 100)})
@@ -132,7 +165,14 @@ func test_pictures_show_move_turn_tone_and_go() -> void:
 	_screen.show_picture(51, _texture)
 	_screen.move_picture(9, 1.0)
 	assert_array(_screen.picture_numbers()).is_equal([1])
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("no picture numbered 51"))).has_size(1)
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("no picture numbered 51")
+			)
+		)
+		. has_size(1)
+	)
 
 
 func test_a_frozen_screen_comes_back_in_20_ticks_or_60_through_a_picture() -> void:
@@ -179,7 +219,9 @@ func test_kept_by_the_save_through_json() -> void:
 	_ticks(5)
 	_screen.scroll(Vector2i.DOWN, 1, 6)
 	_ticks(1)
-	_screen.show_picture(2, saved_texture, {"position": Vector2(5, 6), "blend": Screen.Blend.SUBTRACT})
+	_screen.show_picture(
+		2, saved_texture, {"position": Vector2(5, 6), "blend": Screen.Blend.SUBTRACT}
+	)
 	_screen.move_picture(2, 4 * TICK, {"position": Vector2(9, 6)})
 	_ticks(1)
 	var saved: Variant = JSON.parse_string(JSON.stringify(_screen.state()))
@@ -190,13 +232,18 @@ func test_kept_by_the_save_through_json() -> void:
 	assert_that(back.scroll_offset).is_equal(Vector2(0, 16))
 	var shown := back.picture(2)
 	assert_str((shown["texture"] as Texture2D).resource_path).is_equal(path)
-	assert_array([shown["position"], shown["blend"]]).is_equal([Vector2(6, 6), Screen.Blend.SUBTRACT])
+	assert_array([shown["position"], shown["blend"]]).is_equal(
+		[Vector2(6, 6), Screen.Blend.SUBTRACT]
+	)
 	_ticks(5)
 	back.advance(TICK * 5)
 	assert_that(back.tone).is_equal(_screen.tone)
 	assert_that(back.picture(2)["position"]).is_equal(_screen.picture(2)["position"])
 	back.reset()
-	assert_array([back.tone, back.day_share, back.scroll_offset, back.picture_numbers().size()]).is_equal([Vector4.ZERO, 1.0, Vector2.ZERO, 0])
+	(
+		assert_array([back.tone, back.day_share, back.scroll_offset, back.picture_numbers().size()])
+		. is_equal([Vector4.ZERO, 1.0, Vector2.ZERO, 0])
+	)
 
 
 func test_the_view_draws_the_tone_pictures_and_flash_and_moves_the_camera() -> void:
@@ -212,7 +259,17 @@ func test_the_view_draws_the_tone_pictures_and_flash_and_moves_the_camera() -> v
 	assert_bool(tone.visible).is_false()
 	_screen.tone_to(Vector4(1, 2, 3, 4))
 	_screen.flash(Color(1, 0, 0, 0.5))
-	_screen.show_picture(4, _texture, {"origin": Screen.Origin.CENTER, "position": Vector2(7, 8), "zoom": Vector2(50, 200), "opacity": 51, "blend": Screen.Blend.ADD})
+	_screen.show_picture(
+		4,
+		_texture,
+		{
+			"origin": Screen.Origin.CENTER,
+			"position": Vector2(7, 8),
+			"zoom": Vector2(50, 200),
+			"opacity": 51,
+			"blend": Screen.Blend.ADD
+		}
+	)
 	_screen.rotate_picture(4, 180)
 	_screen.advance(TICK)
 	_screen.shake_screen(5, 5, 1.0)
@@ -220,11 +277,18 @@ func test_the_view_draws_the_tone_pictures_and_flash_and_moves_the_camera() -> v
 	_screen.scroll_offset = Vector2(16, 0)
 	view.draw()
 	assert_bool(tone.visible).is_true()
-	assert_that((tone.material as ShaderMaterial).get_shader_parameter(&"tone")).is_equal(Vector4(1, 2, 3, 4))
+	assert_that((tone.material as ShaderMaterial).get_shader_parameter(&"tone")).is_equal(
+		Vector4(1, 2, 3, 4)
+	)
 	var flash := view.get_node("Flash").get_child(0) as ColorRect
 	assert_array([flash.visible, flash.color]).is_equal([true, Color(1, 0, 0, 0.5)])
 	var sprite := view.get_node("Pictures/Pictures/Picture4") as Sprite2D
-	assert_array([sprite.texture, sprite.centered, sprite.position, sprite.scale, sprite.z_index]).is_equal([_texture, true, Vector2(7, 8), Vector2(0.5, 2), 4])
+	(
+		assert_array(
+			[sprite.texture, sprite.centered, sprite.position, sprite.scale, sprite.z_index]
+		)
+		. is_equal([_texture, true, Vector2(7, 8), Vector2(0.5, 2), 4])
+	)
 	assert_float(sprite.rotation).is_equal_approx(-PI, 0.0001)
 	assert_float(sprite.modulate.a).is_equal_approx(0.2, 0.0001)
 	assert_str((sprite.material as ShaderMaterial).shader.code).contains("render_mode blend_add;")
@@ -237,7 +301,8 @@ func test_the_view_draws_the_tone_pictures_and_flash_and_moves_the_camera() -> v
 
 func test_a_frozen_still_is_drawn_at_the_screen_s_size_whatever_its_own() -> void:
 	var view := ScreenView.new(_screen)
-	view.capture = func() -> Texture2D: return ImageTexture.create_from_image(Image.create(1280, 960, false, Image.FORMAT_RGBA8))
+	view.capture = func() -> Texture2D:
+		return ImageTexture.create_from_image(Image.create(1280, 960, false, Image.FORMAT_RGBA8))
 	_world.root.add_child(view)
 	_screen.freeze()
 	view.draw()
@@ -266,4 +331,6 @@ func test_the_view_holds_a_scroll_within_the_camera_s_limits() -> void:
 	var centre := player.global_position
 	var allowed := Vector2(640, 480) - half - centre
 	assert_that(_screen.clamp_scroll.call(Vector2(9999, 9999))).is_equal(allowed)
-	assert_that(_screen.clamp_scroll.call(Vector2.ZERO)).is_equal(Vector2.ZERO.clamp(half - centre, allowed))
+	assert_that(_screen.clamp_scroll.call(Vector2.ZERO)).is_equal(
+		Vector2.ZERO.clamp(half - centre, allowed)
+	)

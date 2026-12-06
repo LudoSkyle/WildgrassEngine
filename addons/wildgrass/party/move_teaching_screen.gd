@@ -29,7 +29,9 @@ const NEW := 4
 @export var power_text := "wg.summary.power"
 @export var accuracy_text := "wg.summary.accuracy"
 @export var none_text := "wg.summary.none"
-@export var category_texts: Array[String] = ["wg.summary.physical", "wg.summary.special", "wg.summary.status"]
+@export var category_texts: Array[String] = [
+	"wg.summary.physical", "wg.summary.special", "wg.summary.status"
+]
 
 @export_group("Nodes")
 @export var pokemon_name: NodePath = ^"Panel/Rows/Name"
@@ -104,8 +106,13 @@ func refresh() -> void:
 		var slot: WgMoveSlot = pokemon.moves[at] if at < pokemon.moves.size() else null
 		var found: WgMove = maker.move_of(slot.move) if slot != null else null
 		_set_text(String(known) + "/Move%d/Name" % at, _label(found.name) if found != null else "")
-		_set_text(String(known) + "/Move%d/Type" % at, _type_name(found.type) if found != null else "")
-		_set_text(String(known) + "/Move%d/Pp" % at, "%d/%d %s" % [slot.pp, slot.max_pp, _label(pp_text)] if slot != null else "")
+		_set_text(
+			String(known) + "/Move%d/Type" % at, _type_name(found.type) if found != null else ""
+		)
+		_set_text(
+			String(known) + "/Move%d/Pp" % at,
+			"%d/%d %s" % [slot.pp, slot.max_pp, _label(pp_text)] if slot != null else ""
+		)
 	_show_cursor()
 
 
@@ -113,9 +120,16 @@ func refresh() -> void:
 ## colour. A game's scene draws its own.
 func _show_cursor() -> void:
 	for at in WgPokemon.MOVES + 1:
-		var row := get_node_or_null(String(new_move) if at == NEW else String(known) + "/Move%d" % at) as CanvasItem
+		var row := (
+			get_node_or_null(String(new_move) if at == NEW else String(known) + "/Move%d" % at)
+			as CanvasItem
+		)
 		if row != null:
-			row.modulate = Color(0.4, 1, 0.4) if at == marked else (Color(1, 1, 0.6) if at == cursor else Color.WHITE)
+			row.modulate = (
+				Color(0.4, 1, 0.4)
+				if at == marked
+				else (Color(1, 1, 0.6) if at == cursor else Color.WHITE)
+			)
 
 
 func _show_info(shown: WgMove) -> void:
@@ -123,9 +137,24 @@ func _show_info(shown: WgMove) -> void:
 		return
 	var row := String(info)
 	_set_text(row + "/Type", "%s %s" % [_label(type_text), _type_name(shown.type)])
-	_set_text(row + "/Category", "%s %s" % [_label(category_text), _label(category_texts[clampi(shown.category, 0, 2)])])
-	_set_text(row + "/Power", "%s %s" % [_label(power_text), str(shown.power) if shown.power > 0 else _label(none_text)])
-	_set_text(row + "/Accuracy", "%s %s" % [_label(accuracy_text), str(shown.accuracy) if shown.accuracy > 0 else _label(none_text)])
+	_set_text(
+		row + "/Category",
+		"%s %s" % [_label(category_text), _label(category_texts[clampi(shown.category, 0, 2)])]
+	)
+	_set_text(
+		row + "/Power",
+		"%s %s" % [_label(power_text), str(shown.power) if shown.power > 0 else _label(none_text)]
+	)
+	_set_text(
+		row + "/Accuracy",
+		(
+			"%s %s"
+			% [
+				_label(accuracy_text),
+				str(shown.accuracy) if shown.accuracy > 0 else _label(none_text)
+			]
+		)
+	)
 	_set_text(row + "/Description", _label(shown.description))
 
 

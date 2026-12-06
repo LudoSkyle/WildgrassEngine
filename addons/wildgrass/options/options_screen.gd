@@ -115,7 +115,11 @@ func _change(step: int) -> void:
 		return
 	var values := options.values_of(id)
 	var at := values.find(options.value(id))
-	var next := clampi(at + step, 0, values.size() - 1) if options.option(id).get("slider", false) else wrapi(at + step, 0, values.size())
+	var next := (
+		clampi(at + step, 0, values.size() - 1)
+		if options.option(id).get("slider", false)
+		else wrapi(at + step, 0, values.size())
+	)
 	if next != at:
 		options.set_value(id, values[next], false)
 		_changed = true
@@ -134,7 +138,11 @@ func _show_cursor() -> void:
 		tree.scroll_to_item(row)
 	var shown := get_node_or_null(description) as Label
 	if shown != null:
-		shown.text = texts.label(str(options.option(selected()).get("description", ""))) if not rows.is_empty() else ""
+		shown.text = (
+			texts.label(str(options.option(selected()).get("description", "")))
+			if not rows.is_empty()
+			else ""
+		)
 
 
 ## On `message_frame`, a message in the frame chosen, already applied.
@@ -145,4 +153,3 @@ func _sample() -> void:
 
 func _on_language_changed(_code: String) -> void:
 	refresh()
-

@@ -56,7 +56,6 @@ var _memory: Dictionary = {}
 var _prepared: Dictionary = {}
 var _map: WgMap
 
-
 var _events: WeakRef
 
 
@@ -156,7 +155,9 @@ func character(number: int) -> WgWalker:
 ## Takes the player to `cell` of `map` (empty: the map shown), facing
 ## `direction` (zero: as it faces), through `transition` for `seconds`; the
 ## list waits until it has arrived.
-func transfer(map: StringName, cell: Vector2i, direction: Vector2i, transition: StringName, seconds: float) -> void:
+func transfer(
+	map: StringName, cell: Vector2i, direction: Vector2i, transition: StringName, seconds: float
+) -> void:
 	var mine := _start_wait()
 	await events.maps.transfer(map, cell, direction, transition, seconds)
 	_end_wait(mine)
@@ -200,7 +201,13 @@ func check_script(source: String) -> bool:
 	var answer: Variant = made.call(&"check")
 	if answer is bool:
 		return answer
-	log.error(&"events", "%s: a script condition answers %s, not true or false at once" % [_place(), type_string(typeof(answer))])
+	log.error(
+		&"events",
+		(
+			"%s: a script condition answers %s, not true or false at once"
+			% [_place(), type_string(typeof(answer))]
+		)
+	)
 	return false
 
 
@@ -216,7 +223,9 @@ func _waits(delta: float) -> bool:
 	if waiting:
 		return true
 	if not holds.is_empty():
-		holds = holds.filter(func(until: Callable) -> bool: return until.is_valid() and bool(until.call()))
+		holds = holds.filter(
+			func(until: Callable) -> bool: return until.is_valid() and bool(until.call())
+		)
 		if not holds.is_empty():
 			return true
 	if wait_left > 0.0:
@@ -231,7 +240,11 @@ func _script(source: String, condition: bool) -> WgScriptContext:
 
 ## Where the list is, for the log: its map, its event and page, its command.
 func _place() -> String:
-	var where := "%s %s page %d" % [_map_id, event.name, event.pages.find(event.page) + 1] if event != null else "%s a common event" % _map_id
+	var where := (
+		"%s %s page %d" % [_map_id, event.name, event.pages.find(event.page) + 1]
+		if event != null
+		else "%s a common event" % _map_id
+	)
 	return "%s, command %d" % [where, index + 1]
 
 
@@ -281,11 +294,24 @@ func name_player(letters: int) -> void:
 		_unsupported("naming the player (no screens or trainer)")
 		return
 	var player := events.maps.traveller as WgWalker
-	var sprite := player.get_node_or_null(player.sprite) as WgCharacterSprite if player != null else null
+	var sprite := (
+		player.get_node_or_null(player.sprite) as WgCharacterSprite if player != null else null
+	)
 	var mine := _start_wait()
-	var screen := screens.open(&"naming", {
-		"name": str(trainer.name), "max": letters, "character": sprite.sheet if sprite != null else null,
-	}) as WgNamingScreen
+	var screen := (
+		(
+			screens
+			. open(
+				&"naming",
+				{
+					"name": str(trainer.name),
+					"max": letters,
+					"character": sprite.sheet if sprite != null else null,
+				}
+			)
+		)
+		as WgNamingScreen
+	)
 	if screen == null:
 		_end_wait(mine)
 		return

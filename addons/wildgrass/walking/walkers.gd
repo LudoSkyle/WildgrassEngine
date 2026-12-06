@@ -26,8 +26,7 @@ const WALK_OPTIONS: Array[String] = ["face", "run", "skip_blocked"]
 ## Cells a path search visits per frame.
 const SEARCH_CELLS_PER_FRAME := 25
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 var config: _ConfigRegistry
 var hooks: _Hooks
 var screens: _ScreenRegistry
@@ -98,7 +97,14 @@ class Walk:
 		finished.emit()
 
 
-func _init(logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks, screen_registry: _ScreenRegistry, maps_service: _Maps, tiles_service: _Tiles) -> void:
+func _init(
+	logger: _Log,
+	config_registry: _ConfigRegistry,
+	hook_registry: _Hooks,
+	screen_registry: _ScreenRegistry,
+	maps_service: _Maps,
+	tiles_service: _Tiles
+) -> void:
 	log = logger
 	config = config_registry
 	hooks = hook_registry
@@ -123,7 +129,10 @@ func _story_term(read: Variant, term: String, _node: Node) -> Variant:
 		return false
 	var facing := term.begins_with("faces:")
 	var parts := term.substr(6 if facing else 3).split("=", true, 1)
-	var found: Variant = tiles.data(player.cell + (player.facing if facing else Vector2i.ZERO), StringName(parts[0].strip_edges()))
+	var found: Variant = tiles.data(
+		player.cell + (player.facing if facing else Vector2i.ZERO),
+		StringName(parts[0].strip_edges())
+	)
 	if parts.size() > 1:
 		return found != null and str(found) == parts[1].strip_edges()
 	return _is_set(found)
@@ -135,7 +144,11 @@ static func _is_set(found: Variant) -> bool:
 		return false
 	if found is Vector2 or found is Vector2i:
 		return found != found * 0
-	return bool(found) if typeof(found) in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT] else not str(found).is_empty()
+	return (
+		bool(found)
+		if typeof(found) in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT]
+		else not str(found).is_empty()
+	)
 
 
 ## The walker standing or stepping into `cell` on `level`, or null. Walkers
@@ -208,11 +221,15 @@ func _door_in(node: Node, cell: Vector2i) -> WgDoor:
 
 
 ## The interactable covering `cell` on `level`, faced in `direction`, or null.
-func interactable_at(tree: SceneTree, cell: Vector2i, level: int, direction: Vector2i) -> WgInteractable:
+func interactable_at(
+	tree: SceneTree, cell: Vector2i, level: int, direction: Vector2i
+) -> WgInteractable:
 	for node: Node in tree.get_nodes_in_group(WgInteractable.GROUP):
 		var interactable := node as WgInteractable
 		var holder := interactable.get_parent() as WgWalker
-		var origin := holder.destination if holder != null else tiles.cell_of(interactable.global_position)
+		var origin := (
+			holder.destination if holder != null else tiles.cell_of(interactable.global_position)
+		)
 		if interactable.covers(origin, cell, level, direction):
 			return interactable
 	return null
@@ -251,8 +268,12 @@ func interact(walker: WgWalker) -> void:
 func _blocked(tree: SceneTree, cell: Vector2i, level: int) -> bool:
 	for node: Node in tree.get_nodes_in_group(WgInteractable.GROUP):
 		var blocking := node as WgInteractable
-		if blocking.blocks and blocking.level == level and not blocking.get_parent() is WgWalker \
-				and Rect2i(tiles.cell_of(blocking.global_position), blocking.size).has_point(cell):
+		if (
+			blocking.blocks
+			and blocking.level == level
+			and not blocking.get_parent() is WgWalker
+			and Rect2i(tiles.cell_of(blocking.global_position), blocking.size).has_point(cell)
+		):
 			return true
 	return false
 
@@ -266,7 +287,10 @@ func trigger_at(walker: WgWalker) -> void:
 	var found: WgTrigger = null
 	for node: Node in walker.get_tree().get_nodes_in_group(WgTrigger.GROUP):
 		var trigger := node as WgTrigger
-		if trigger.enabled and trigger.covers(tiles.cell_of(trigger.global_position), walker.cell, walker.level):
+		if (
+			trigger.enabled
+			and trigger.covers(tiles.cell_of(trigger.global_position), walker.cell, walker.level)
+		):
 			found = trigger
 			break
 	if found == null:
@@ -286,7 +310,14 @@ func trigger_at(walker: WgWalker) -> void:
 ## no countdown down (feature 31). The Repel worn off on this step is said
 ## first.
 func encounter_at(walker: WgWalker, counted := true) -> void:
-	if encounters == null or walker != maps.traveller or is_scripted(walker) or is_busy(walker) or maps.is_changing or not screens.stack().is_empty():
+	if (
+		encounters == null
+		or walker != maps.traveller
+		or is_scripted(walker)
+		or is_busy(walker)
+		or maps.is_changing
+		or not screens.stack().is_empty()
+	):
 		return
 	var pokemon: Dictionary = encounters.roll(walker, counted)
 	var repel_ended: bool = encounters.repel_ended()
@@ -520,7 +551,11 @@ func _on_leader_stepped(_from: Vector2i, _to: Vector2i, leader: WgWalker) -> voi
 func _on_late_follower(_cell: Vector2i, follower: WgWalker) -> void:
 	var leader: Variant = _late.get(follower)
 	_late.erase(follower)
-	if is_instance_valid(leader) and led_by(leader as WgWalker) == follower and not follower.is_moving:
+	if (
+		is_instance_valid(leader)
+		and led_by(leader as WgWalker) == follower
+		and not follower.is_moving
+	):
 		_follow(leader as WgWalker, follower)
 
 
@@ -542,13 +577,61 @@ func _follow(leader: WgWalker, follower: WgWalker) -> void:
 		var apart := leader.destination - follower.cell
 		match leader.facing:
 			Vector2i.DOWN:
-				direction = Vector2i.LEFT if apart.x < 0 else Vector2i.RIGHT if apart.x > 0 else Vector2i.DOWN if apart.y > 1 else Vector2i.UP if apart.y == 0 else Vector2i.ZERO
+				direction = (
+					Vector2i.LEFT
+					if apart.x < 0
+					else (
+						Vector2i.RIGHT
+						if apart.x > 0
+						else (
+							Vector2i.DOWN
+							if apart.y > 1
+							else Vector2i.UP if apart.y == 0 else Vector2i.ZERO
+						)
+					)
+				)
 			Vector2i.LEFT:
-				direction = Vector2i.UP if apart.y < 0 else Vector2i.DOWN if apart.y > 0 else Vector2i.LEFT if apart.x < -1 else Vector2i.RIGHT if apart.x == 0 else Vector2i.ZERO
+				direction = (
+					Vector2i.UP
+					if apart.y < 0
+					else (
+						Vector2i.DOWN
+						if apart.y > 0
+						else (
+							Vector2i.LEFT
+							if apart.x < -1
+							else Vector2i.RIGHT if apart.x == 0 else Vector2i.ZERO
+						)
+					)
+				)
 			Vector2i.RIGHT:
-				direction = Vector2i.UP if apart.y < 0 else Vector2i.DOWN if apart.y > 0 else Vector2i.RIGHT if apart.x > 1 else Vector2i.LEFT if apart.x == 0 else Vector2i.ZERO
+				direction = (
+					Vector2i.UP
+					if apart.y < 0
+					else (
+						Vector2i.DOWN
+						if apart.y > 0
+						else (
+							Vector2i.RIGHT
+							if apart.x > 1
+							else Vector2i.LEFT if apart.x == 0 else Vector2i.ZERO
+						)
+					)
+				)
 			Vector2i.UP:
-				direction = Vector2i.LEFT if apart.x < 0 else Vector2i.RIGHT if apart.x > 0 else Vector2i.UP if apart.y < -1 else Vector2i.DOWN if apart.y == 0 else Vector2i.ZERO
+				direction = (
+					Vector2i.LEFT
+					if apart.x < 0
+					else (
+						Vector2i.RIGHT
+						if apart.x > 0
+						else (
+							Vector2i.UP
+							if apart.y < -1
+							else Vector2i.DOWN if apart.y == 0 else Vector2i.ZERO
+						)
+					)
+				)
 	if direction == Vector2i.ZERO:
 		return
 	var kept := follower.pace
@@ -633,7 +716,9 @@ func _known(action_key: String) -> bool:
 		return true
 	if action not in _missing_actions:
 		_missing_actions.append(action)
-		log.warn(&"walking", "no input action '%s' (movement config, actions.%s)" % [action, action_key])
+		log.warn(
+			&"walking", "no input action '%s' (movement config, actions.%s)" % [action, action_key]
+		)
 	return false
 
 
@@ -649,10 +734,19 @@ func map_state() -> Dictionary:
 	state.merge(_place_of(maps.traveller, map))
 	var traveller := maps.traveller as WgWalker
 	if traveller != null:
-		state["look"] = {"offset": [traveller.look_offset.x, traveller.look_offset.y], "shadow": [traveller.shadow_offset.x, traveller.shadow_offset.y], "shadow_shown": traveller.shadow_shown}
+		state["look"] = {
+			"offset": [traveller.look_offset.x, traveller.look_offset.y],
+			"shadow": [traveller.shadow_offset.x, traveller.shadow_offset.y],
+			"shadow_shown": traveller.shadow_shown
+		}
 	var others := {}
 	for walker: WgWalker in _held:
-		if walker != maps.traveller and is_instance_valid(walker) and not walker is WgFollower and map.is_ancestor_of(walker):
+		if (
+			walker != maps.traveller
+			and is_instance_valid(walker)
+			and not walker is WgFollower
+			and map.is_ancestor_of(walker)
+		):
 			others[str(map.get_path_to(walker))] = _place_of(walker, map)
 	state["walkers"] = others
 	return state
@@ -728,11 +822,19 @@ func _place_of(node: Node2D, map: WgMap) -> Dictionary:
 	if walker != null:
 		cell = walker.cell - tiles.cell_of(map.global_position)
 	var facing := walker.facing if walker != null else Vector2i.DOWN
-	return {"cell": [cell.x, cell.y], "level": walker.level if walker != null else 0, "facing": [facing.x, facing.y]}
+	return {
+		"cell": [cell.x, cell.y],
+		"level": walker.level if walker != null else 0,
+		"facing": [facing.x, facing.y]
+	}
 
 
 static func _read_place(saved: Dictionary) -> Dictionary:
-	return {"cell": _read_cell(saved.get("cell")), "level": int(saved.get("level", 0)), "facing": _read_cell(saved.get("facing"))}
+	return {
+		"cell": _read_cell(saved.get("cell")),
+		"level": int(saved.get("level", 0)),
+		"facing": _read_cell(saved.get("facing"))
+	}
 
 
 static func _read_vector(value: Variant) -> Vector2:
@@ -765,10 +867,16 @@ func _end_all() -> void:
 
 ## Walkers block each other, except going through, or stepping into a cell
 ## another is leaving; an interactable that blocks blocks them all.
-func _keep_walkers_apart(allowed: bool, cell: Vector2i, direction: Vector2i, level: int, walker: Node) -> bool:
+func _keep_walkers_apart(
+	allowed: bool, cell: Vector2i, direction: Vector2i, level: int, walker: Node
+) -> bool:
 	if not allowed:
 		return false
-	if walker != null and walker.is_inside_tree() and _blocked(walker.get_tree(), cell + direction, tiles.level_after(cell, direction, level)):
+	if (
+		walker != null
+		and walker.is_inside_tree()
+		and _blocked(walker.get_tree(), cell + direction, tiles.level_after(cell, direction, level))
+	):
 		return false
 	if _searching or (walker is WgWalker and (walker as WgWalker).through):
 		return allowed

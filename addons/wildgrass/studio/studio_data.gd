@@ -21,8 +21,12 @@ const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 ## The party screen as the reference's (feature 25): the Pokémon chosen into
 ## variable 43, an item to hold chosen among the items, balls, medicine and
 ## berries.
-const PARTY_CONFIG := {"chosen_value": "variable_43", "hold_pockets": ["items", "balls", "medicine", "berries"], "evolution_checks": "res://addons/wildgrass/studio/studio_evolution_checks.gd",
-	"stored_flag": "switch_9"}
+const PARTY_CONFIG := {
+	"chosen_value": "variable_43",
+	"hold_pockets": ["items", "balls", "medicine", "berries"],
+	"evolution_checks": "res://addons/wildgrass/studio/studio_evolution_checks.gd",
+	"stored_flag": "switch_9"
+}
 ## A sound the design names without a file Godot plays: said only if its
 ## role is written.
 const MISSING_SOUND := "?missing:"
@@ -42,14 +46,21 @@ const TEXT_FIELDS: Dictionary[StringName, Array] = {
 ## Where the cries go, in the game's `audio` folder.
 const CRIES := "cries/"
 ## Each kind of sound's folder in the `audio` config.
-const SOUND_FOLDERS: Dictionary[String, String] = {"effect": "effects", "jingle": "jingles", "music": "music", "ambience": "ambience"}
+const SOUND_FOLDERS: Dictionary[String, String] = {
+	"effect": "effects", "jingle": "jingles", "music": "music", "ambience": "ambience"
+}
 
 ## The reference's switches of the moments of the day (feature 31): 10 the
 ## day and night on, 11 day, 12 night, 13 morning, 14 evening.
-const DAYTIME_CONFIG := {"moment_flags": {
-	"day": ["switch_10", "switch_11"], "night": ["switch_10", "switch_12"],
-	"dawn": ["switch_10", "switch_13"], "dusk": ["switch_10", "switch_14"],
-}}
+const DAYTIME_CONFIG := {
+	"moment_flags":
+	{
+		"day": ["switch_10", "switch_11"],
+		"night": ["switch_10", "switch_12"],
+		"dawn": ["switch_10", "switch_13"],
+		"dusk": ["switch_10", "switch_14"],
+	}
+}
 
 ## The boxes' names, Studio's fifteen lines (feature 33), and the current
 ## box's variable, as the reference's.
@@ -78,7 +89,8 @@ var _part := RegEx.create_from_string("\\{text:([0-9]+):([0-9]+)\\}")
 
 ## Paths whose `data`, `graphics` and `audio` folders are the Studio
 ## project's, the others the game's.
-class _StudioPaths extends _Paths:
+class _StudioPaths:
+	extends _Paths
 	var data := ""
 
 	func root(kind: StringName) -> String:
@@ -96,7 +108,10 @@ func _init(data: String) -> void:
 	_paths.data = data if data.ends_with("/") else data + "/"
 	var logger := _Log.new()
 	var found := problems
-	logger.logged.connect(func(_level: _Log.Level, _channel: StringName, message: String) -> void: found.append(message))
+	logger.logged.connect(
+		func(_level: _Log.Level, _channel: StringName, message: String) -> void:
+			found.append(message)
+	)
 	_reader = _StudioSpecies.new(_paths, logger)
 	_items = _StudioItems.new(_paths, logger)
 	_words = _StudioMessages.new(data)
@@ -184,7 +199,11 @@ func write_bag_config() -> String:
 		kept.erase("socket")
 		kept["name"] = "wg.pocket.%s" % pocket["id"]
 		pockets.append(kept)
-	var given := {"pockets": pockets, "info": "compact", "battle_pockets": _StudioItems.BATTLE_POCKETS.duplicate()}
+	var given := {
+		"pockets": pockets,
+		"info": "compact",
+		"battle_pockets": _StudioItems.BATTLE_POCKETS.duplicate()
+	}
 	var settings := _studio_config("settings_config")
 	if settings.has("maxBagItemCount"):
 		given["max_count"] = int(settings["maxBagItemCount"])
@@ -203,13 +222,16 @@ func write_audio_config() -> String:
 	var game := _Paths.new(false)
 	var folders := WgAudioConfig.new().folders
 	var sources: Dictionary[String, String] = {}
-	var found := _StudioSounds.named_sounds(_studio_config("sound_design_config"), func(_kind: String, design_name: String) -> String:
-		var source := _StudioSounds.design_file(data_folder, design_name)
-		if source.is_empty() or not _StudioSounds.is_played(source):
-			# Said only if the role is written.
-			return MISSING_SOUND + design_name + ("" if source.is_empty() else MISSING_FORMAT)
-		sources[source.get_file()] = source
-		return source.get_file())
+	var found := _StudioSounds.named_sounds(
+		_studio_config("sound_design_config"),
+		func(_kind: String, design_name: String) -> String:
+			var source := _StudioSounds.design_file(data_folder, design_name)
+			if source.is_empty() or not _StudioSounds.is_played(source):
+				# Said only if the role is written.
+				return MISSING_SOUND + design_name + ("" if source.is_empty() else MISSING_FORMAT)
+			sources[source.get_file()] = source
+			return source.get_file()
+	)
 	var given := {}
 	var sounds := found
 	if FileAccess.file_exists(path):
@@ -226,8 +248,14 @@ func write_audio_config() -> String:
 				continue
 			# Its own kept, but a copy left in MS ADPCM written again decoded.
 			var name := str(found[role]["name"])
-			var target := game.resolve(&"audio", folders[SOUND_FOLDERS[str(found[role]["kind"])]] + "/" + name)
-			if sources.has(name) and FileAccess.file_exists(target) and _StudioSounds.is_decoded(sources[name]):
+			var target := game.resolve(
+				&"audio", folders[SOUND_FOLDERS[str(found[role]["kind"])]] + "/" + name
+			)
+			if (
+				sources.has(name)
+				and FileAccess.file_exists(target)
+				and _StudioSounds.is_decoded(sources[name])
+			):
 				_copy(sources[name], target)
 	var written := {}
 	for role: String in sounds:
@@ -238,9 +266,19 @@ func write_audio_config() -> String:
 			# A game's own config: said the first time only, as before.
 			if not given.is_empty():
 				continue
-			problems.append("sound %s: %s, left out" % [missing.trim_suffix(MISSING_FORMAT), "Godot does not play it" if missing.ends_with(MISSING_FORMAT) else "no file"])
+			problems.append(
+				(
+					"sound %s: %s, left out"
+					% [
+						missing.trim_suffix(MISSING_FORMAT),
+						"Godot does not play it" if missing.ends_with(MISSING_FORMAT) else "no file"
+					]
+				)
+			)
 			continue
-		var target := game.resolve(&"audio", folders[SOUND_FOLDERS[str(sound["kind"])]] + "/" + name)
+		var target := game.resolve(
+			&"audio", folders[SOUND_FOLDERS[str(sound["kind"])]] + "/" + name
+		)
 		if not given.is_empty() and FileAccess.file_exists(target) or _copy(sources[name], target):
 			written[role] = sound
 	if written.is_empty():
@@ -267,7 +305,11 @@ func write_boxes_config() -> String:
 ## A Studio config file, `Data/configs/<name>.json`; {} if missing or broken.
 func _studio_config(file_name: String) -> Dictionary:
 	var source := _paths.resolve(&"data", "configs/%s.json" % file_name)
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(source)) if FileAccess.file_exists(source) else null
+	var data: Variant = (
+		JSON.parse_string(FileAccess.get_file_as_string(source))
+		if FileAccess.file_exists(source)
+		else null
+	)
 	return data if data is Dictionary else {}
 
 
@@ -361,7 +403,11 @@ func _write(kind: StringName, what: StringName, ids: Array[StringName], read: Ca
 		for field: StringName in TEXT_FIELDS[what]:
 			resource.set(field, _keyed(str(resource.get(field)), "%s.%s.%s" % [what, id, field]))
 		# A berry's short name (feature 28), keyed as the others.
-		var found: Variant = (resource as WgItem).data.get("berry") if what == &"item" and resource is WgItem else null
+		var found: Variant = (
+			(resource as WgItem).data.get("berry")
+			if what == &"item" and resource is WgItem
+			else null
+		)
 		var berry: Dictionary = found if found is Dictionary else {}
 		if berry.has("tag"):
 			berry["tag"] = _keyed(str(berry["tag"]), "item.%s.berry_tag" % id)
@@ -388,8 +434,16 @@ func _species_with_files(id: StringName) -> WgSpecies:
 		form.description = _keyed(form.description, prefix + "description")
 		for key: StringName in form.pictures.keys():
 			var source := str(form.pictures[key])
-			var target := game.resolve(&"audio", CRIES + source.get_file()) if key == &"cry" else game.resolve(&"graphics", source.trim_prefix(graphics))
-			if key != &"cry" and not source.begins_with(graphics) or key == &"cry" and not source.begins_with(audio) or not _copy(source, target):
+			var target := (
+				game.resolve(&"audio", CRIES + source.get_file())
+				if key == &"cry"
+				else game.resolve(&"graphics", source.trim_prefix(graphics))
+			)
+			if (
+				key != &"cry" and not source.begins_with(graphics)
+				or key == &"cry" and not source.begins_with(audio)
+				or not _copy(source, target)
+			):
 				form.pictures.erase(key)
 			else:
 				form.pictures[key] = target
@@ -406,7 +460,9 @@ func _item_with_icon(id: StringName) -> WgItem:
 	item.icon_path = ""
 	item.on_missing_icon = Callable()
 	if not source.is_empty():
-		var target := _Paths.new(false).resolve(&"graphics", source.trim_prefix(_paths.root(&"graphics")))
+		var target := _Paths.new(false).resolve(
+			&"graphics", source.trim_prefix(_paths.root(&"graphics"))
+		)
 		if source.begins_with(_paths.root(&"graphics")) and _copy(source, target):
 			item.icon_path = target
 	return item
@@ -444,7 +500,9 @@ func _keyed(label: String, key: String) -> String:
 	for code in _words.languages():
 		var parts: Array[String] = []
 		for found in _part.search_all(label):
-			var said := _words.line(found.get_string(1).to_int(), found.get_string(2).to_int(), code)
+			var said := _words.line(
+				found.get_string(1).to_int(), found.get_string(2).to_int(), code
+			)
 			if not said.is_empty():
 				parts.append(said)
 		if not parts.is_empty():

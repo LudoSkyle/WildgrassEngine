@@ -26,7 +26,10 @@ static func give_experience(battle: WgBattle) -> void:
 			if battle.setup.exp_share and receiver.last_battle_turn != battle.turn:
 				shared.append(receiver)
 				continue
-			battle.say("wg.battle.gained" + (".boosted" if share[2] else ""), {"pokemon": receiver.name(), "exp": amount, "plural": amount != 1})
+			battle.say(
+				"wg.battle.gained" + (".boosted" if share[2] else ""),
+				{"pokemon": receiver.name(), "exp": amount, "plural": amount != 1}
+			)
 			_grant(battle, receiver, amount)
 		if not shared.is_empty():
 			battle.say("wg.battle.gained.shared")
@@ -46,9 +49,25 @@ static func experience_shares(battle: WgBattle, foe: WgBattler) -> Array[Array]:
 	var receivers := _receivers(battle, foe, true)
 	var d := 5 if setup.scaled_experience else 7
 	var form := foe.pokemon.form_data()
-	var base := float(form.base_experience if form != null else 0) * foe.level * (1.5 if setup.kind == &"trainer" else 1.0)
-	var holders := receivers.filter(func(receiver: WgBattler) -> bool: return _holds_exp_share(battle, receiver)).size()
-	var fought := clampi(receivers.filter(func(receiver: WgBattler) -> bool: return receiver.last_battle_turn == turn).size(), 1, 6)
+	var base := (
+		float(form.base_experience if form != null else 0)
+		* foe.level
+		* (1.5 if setup.kind == &"trainer" else 1.0)
+	)
+	var holders := (
+		receivers
+		. filter(func(receiver: WgBattler) -> bool: return _holds_exp_share(battle, receiver))
+		. size()
+	)
+	var fought := clampi(
+		(
+			receivers
+			. filter(func(receiver: WgBattler) -> bool: return receiver.last_battle_turn == turn)
+			. size()
+		),
+		1,
+		6
+	)
 	var share_factor := (10 if setup.scaled_experience else 14) * (holders + 1)
 	var fought_factor := d * (2.0 if holders > 0 else 1.0) * fought
 	var found: Array[Array] = []
@@ -56,7 +75,10 @@ static func experience_shares(battle: WgBattle, foe: WgBattler) -> Array[Array]:
 		var level_factor := 1.0
 		if setup.scaled_experience:
 			level_factor = pow((2.0 * foe.level + 10.0) / (foe.level + receiver.level + 10.0), 2.5)
-		var boosted := String(receiver.held_item) in config.lucky_items or not receiver.pokemon.caught_by_player
+		var boosted := (
+			String(receiver.held_item) in config.lucky_items
+			or not receiver.pokemon.caught_by_player
+		)
 		var exp := floori(base * level_factor * _experience_factor(battle, receiver))
 		var did_fight := receiver.last_battle_turn == turn
 		var amount := 0
@@ -68,7 +90,10 @@ static func experience_shares(battle: WgBattle, foe: WgBattler) -> Array[Array]:
 			amount = exp / share_factor
 		else:
 			@warning_ignore("integer_division")
-			amount = int(exp / fought_factor) + (exp / share_factor if _holds_exp_share(battle, receiver) else 0)
+			amount = (
+				int(exp / fought_factor)
+				+ (exp / share_factor if _holds_exp_share(battle, receiver) else 0)
+			)
 		found.append([receiver, amount, boosted])
 	return found
 
@@ -102,16 +127,27 @@ static func _receivers(battle: WgBattle, foe: WgBattler, for_experience: bool) -
 	for receiver: WgBattler in battle.sides[0]:
 		if not receiver.is_alive() or receiver.pokemon.is_egg():
 			continue
-		if for_experience and receiver.pokemon.maker != null and receiver.level >= receiver.pokemon.maker.level_limit:
+		if (
+			for_experience
+			and receiver.pokemon.maker != null
+			and receiver.level >= receiver.pokemon.maker.level_limit
+		):
 			continue
-		if battle.setup.hard_experience and not battle.setup.exp_share and not (foe in receiver.met or _holds_exp_share(battle, receiver)):
+		if (
+			battle.setup.hard_experience
+			and not battle.setup.exp_share
+			and not (foe in receiver.met or _holds_exp_share(battle, receiver))
+		):
 			continue
 		found.append(receiver)
 	return found
 
 
 static func _holds_exp_share(battle: WgBattle, battler: WgBattler) -> bool:
-	return not battle.config.exp_share_item.is_empty() and String(battler.held_item) == battle.config.exp_share_item
+	return (
+		not battle.config.exp_share_item.is_empty()
+		and String(battler.held_item) == battle.config.exp_share_item
+	)
 
 
 ## `foe`'s EVs to each that gains from it, at once as the reference's:
@@ -138,7 +174,11 @@ static func _give_evs(battle: WgBattle, foe: WgBattler) -> void:
 			for counted: StringName in pokemon.evs:
 				total += pokemon.evs[counted]
 			var held: int = pokemon.evs.get(stat, 0)
-			var added := clampi(gains[stat], 0, mini(battle.setup.ev_limits[0] - held, battle.setup.ev_limits[1] - total))
+			var added := clampi(
+				gains[stat],
+				0,
+				mini(battle.setup.ev_limits[0] - held, battle.setup.ev_limits[1] - total)
+			)
 			if added > 0:
 				pokemon.evs[stat] = held + added
 
@@ -160,7 +200,13 @@ static func _grant(battle: WgBattle, receiver: WgBattler, amount: int) -> void:
 		from = reached
 		receiver.refresh()
 		var gains := battle.config.friendship_levels
-		var gained := float(gains[0] if pokemon.friendship < 100 else (gains[1] if pokemon.friendship < 200 else gains[2]))
+		var gained := float(
+			(
+				gains[0]
+				if pokemon.friendship < 100
+				else (gains[1] if pokemon.friendship < 200 else gains[2])
+			)
+		)
 		gained *= battle.config.friendship_balls.get(String(pokemon.ball), 1.0)
 		gained *= battle.config.friendship_items.get(String(receiver.held_item), 1.0)
 		change_friendship(pokemon, floori(gained))

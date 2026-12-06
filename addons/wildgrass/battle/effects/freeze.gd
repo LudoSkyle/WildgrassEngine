@@ -15,7 +15,9 @@ func _init(battle: WgBattle, battler: WgBattler) -> void:
 	_chance = battle.config.thaw_chance
 
 
-func on_move_prevention_user(battle: WgBattle, user: WgBattler, _targets: Array[WgBattler], move: WgMove) -> StringName:
+func on_move_prevention_user(
+	battle: WgBattle, user: WgBattler, _targets: Array[WgBattler], move: WgMove
+) -> StringName:
 	if user != holder:
 		return &""
 	if not _BattleFormulas.chance(battle, _chance):

@@ -17,8 +17,7 @@ const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_regi
 const _Catalog := preload("res://addons/wildgrass/pokemon/catalog.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## The ids of the player's Pokédexes, in order: the config's at a new game.
 var dexes: Array[StringName]:
 	get:
@@ -49,7 +48,9 @@ var _national: WgDex
 var _skipped: Dictionary[String, bool] = {}
 
 
-func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, species: _SpeciesData) -> void:
+func _init(
+	paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, species: _SpeciesData
+) -> void:
 	log = logger
 	_config = config_registry
 	_species = species
@@ -141,7 +142,10 @@ func national() -> WgDex:
 		var numbers := {}
 		for id in every:
 			numbers[id] = _species.number_of(id)
-		every.sort_custom(func(a: StringName, b: StringName) -> bool: return numbers[a] < numbers[b] or numbers[a] == numbers[b] and String(a) < String(b))
+		every.sort_custom(
+			func(a: StringName, b: StringName) -> bool:
+				return numbers[a] < numbers[b] or numbers[a] == numbers[b] and String(a) < String(b)
+		)
 		for id in every:
 			_national.creatures.append({"species": id, "form": 0})
 		if not every.is_empty():
@@ -196,7 +200,12 @@ func caught_count(id: StringName = dex) -> int:
 ## order them would take seconds (a save's card counts them).
 func _count(id: StringName, forms: Dictionary[StringName, Array]) -> int:
 	if id == &"national" and _catalog.find(id, false) == null:
-		return forms.keys().filter(func(species: StringName) -> bool: return _species.has(species)).size()
+		return (
+			forms
+			. keys()
+			. filter(func(species: StringName) -> bool: return _species.has(species))
+			. size()
+		)
 	var found := find(id)
 	if found == null:
 		return 0
@@ -235,7 +244,13 @@ func state() -> Dictionary:
 	var beaten := {}
 	for id: StringName in _defeated:
 		beaten[str(id)] = _defeated[id]
-	return {"seen": _forms_state(_seen), "caught": _forms_state(_caught), "defeated": beaten, "dexes": dexes.map(func(id: StringName) -> String: return str(id)), "dex": str(dex)}
+	return {
+		"seen": _forms_state(_seen),
+		"caught": _forms_state(_caught),
+		"defeated": beaten,
+		"dexes": dexes.map(func(id: StringName) -> String: return str(id)),
+		"dex": str(dex)
+	}
 
 
 func restore(saved: Dictionary) -> void:

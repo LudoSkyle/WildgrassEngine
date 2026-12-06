@@ -88,7 +88,11 @@ func add_keys(screen: Control, words: Array, cells: Array[int] = KEY_CELLS) -> v
 		var key := sprite(button, "", Vector2(0, 1))
 		key.name = "Key"
 		key.size = Vector2(16, 16)
-		label(button, Vector2(17, 3), 51, HORIZONTAL_ALIGNMENT_LEFT, 21 if at == 3 else 20, "20", false, 13).name = "Word"
+		var font_size := 21 if at == 3 else 20
+		var word := label(
+			button, Vector2(17, 3), 51, HORIZONTAL_ALIGNMENT_LEFT, font_size, "20", false, 13
+		)
+		word.name = "Word"
 	set_keys(words, cells)
 
 
@@ -135,7 +139,10 @@ func add_asking(screen: Control) -> void:
 func advance(delta: float) -> void:
 	_clock += delta
 	if _background != null:
-		_background.position = Vector2(DRIFT, DRIFT) * (fposmod(_clock, DRIFT_SECONDS) / DRIFT_SECONDS) - Vector2(DRIFT, DRIFT)
+		_background.position = (
+			Vector2(DRIFT, DRIFT) * (fposmod(_clock, DRIFT_SECONDS) / DRIFT_SECONDS)
+			- Vector2(DRIFT, DRIFT)
+		)
 
 
 ## Asks as the reference asks: `text` (its placeholders `values`, a value a
@@ -205,12 +212,23 @@ func _open(choices: Array, values: Dictionary, place: Callable) -> void:
 		var given: Variant = choices[at]
 		var choice: Dictionary = given if given is Dictionary else {"text": str(given)}
 		var shown := str(texts.label(str(choice.get("text", "")), values))
-		var written := label(_choices, Vector2(24, 3 + CHOICE_LINE * at), 0, HORIZONTAL_ALIGNMENT_LEFT, 7 if choice.get("disabled", false) else 0, "0", false, CHOICE_LINE)
+		var written := label(
+			_choices,
+			Vector2(24, 3 + CHOICE_LINE * at),
+			0,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			7 if choice.get("disabled", false) else 0,
+			"0",
+			false,
+			CHOICE_LINE
+		)
 		written.name = "Choice%d" % at
 		written.text = shown
 		_Look.follow_shadow(written)
 		if font != null:
-			widest = maxf(widest, font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+			widest = maxf(
+				widest, font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			)
 	_choices.size = Vector2(ceilf(widest) + CHOICE_ROOM, CHOICE_LINE * choices.size() + 6)
 	_choices.position = place.call(_choices.size)
 	_choices.move_child(_cursor, -1)
@@ -228,7 +246,9 @@ func picture(picture_name: String) -> Texture2D:
 
 ## Picture `picture_name` of `look`'s interface folder in `language`, as the
 ## reference finds it; each tried read once for the look, then kept.
-static func find_picture(look_config: WgStudioLookConfig, picture_name: String, in_language: String) -> Texture2D:
+static func find_picture(
+	look_config: WgStudioLookConfig, picture_name: String, in_language: String
+) -> Texture2D:
 	if picture_name.is_empty():
 		return null
 	for tried: String in [picture_name + in_language, picture_name + "en", picture_name]:
@@ -256,7 +276,16 @@ func sprite(parent: Node, picture_name: String, at: Vector2) -> TextureRect:
 ## line of its font), `width` wide (0: as long as it is), in color `color`
 ## and its shadow, font `font`, wrapped if asked; its words placed in the
 ## box as the reference places them (`text_top`).
-func label(parent: Node, at: Vector2, width: int, align: HorizontalAlignment, color: int, font := "0", wrap := false, height := 0) -> Label:
+func label(
+	parent: Node,
+	at: Vector2,
+	width: int,
+	align: HorizontalAlignment,
+	color: int,
+	font := "0",
+	wrap := false,
+	height := 0
+) -> Label:
 	var made := Label.new()
 	if wrap:
 		made.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -274,10 +303,15 @@ func label(parent: Node, at: Vector2, width: int, align: HorizontalAlignment, co
 	var ascent := roundi(used.get_ascent(font_size)) if used != null else font_size
 	if wrap and used != null:
 		# A line every box's height, as the reference writes a long text.
-		made.add_theme_constant_override(&"line_spacing", line_gap(box, used.get_ascent(font_size), used.get_descent(font_size)))
+		made.add_theme_constant_override(
+			&"line_spacing", line_gap(box, used.get_ascent(font_size), used.get_descent(font_size))
+		)
 	# The reference centres a text by its width less its last letter's
 	# spacing: a pixel further right than Godot.
-	made.position = Vector2(at.x + (1 if align == HORIZONTAL_ALIGNMENT_CENTER else 0), text_top(at.y, box, font_size, ascent))
+	made.position = Vector2(
+		at.x + (1 if align == HORIZONTAL_ALIGNMENT_CENTER else 0),
+		text_top(at.y, box, font_size, ascent)
+	)
 	parent.add_child(made)
 	_Look.add_shadow(made, look)
 	set_color(made, color)

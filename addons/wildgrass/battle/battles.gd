@@ -23,8 +23,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"struggle": preload("res://addons/wildgrass/battle/procedures/struggle.gd"),
 }
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 
 ## What a battle on the screen needs, given by the engine: the party, the
 ## music, the screens, the Pokémon maker (`Wildgrass.pokemon`), the player
@@ -121,16 +120,26 @@ func seed(value: int) -> void:
 func start_wild(found: Dictionary) -> StringName:
 	var made: WgPokemon = null
 	if maker != null and found.has("species"):
-		var options := {"form": int(found.get("form", 0)), "shiny": bool(found.get("shiny", false)), "gender": int(found.get("gender", WgPokemon.Gender.NONE))}
+		var options := {
+			"form": int(found.get("form", 0)),
+			"shiny": bool(found.get("shiny", false)),
+			"gender": int(found.get("gender", WgPokemon.Gender.NONE))
+		}
 		if found.has("nature"):
 			options["nature"] = found["nature"]
 		made = maker.make(StringName(str(found["species"])), int(found.get("level", 1)), options)
 	if made == null or party == null:
-		log.warn(&"battle", "no wild battle against %s: no Pokémon made or no party" % found.get("species", "?"))
+		log.warn(
+			&"battle",
+			"no wild battle against %s: no Pokémon made or no party" % found.get("species", "?")
+		)
 		return &""
 	var setup := WgBattleSetup.wild(party.all(), [made])
 	var flag := StringName(config().no_escape_flag)
-	setup.can_flee = bool(found.get("can_flee", true)) and not (story != null and not flag.is_empty() and story.has(flag))
+	setup.can_flee = (
+		bool(found.get("can_flee", true))
+		and not (story != null and not flag.is_empty() and story.has(flag))
+	)
 	setup.can_lose = bool(found.get("can_lose", false))
 	experience_rules(setup)
 	catch_rules_of(setup, found)
@@ -150,10 +159,15 @@ func experience_rules(setup: WgBattleSetup) -> void:
 	setup.experience = not _flag(rules.no_experience_flag)
 	setup.scaled_experience = _flag(rules.scaled_experience_flag)
 	setup.hard_experience = _flag(rules.hard_experience_flag)
-	setup.exp_share = bag != null and not rules.exp_share_item.is_empty() and bool(bag.has(StringName(rules.exp_share_item)))
+	setup.exp_share = (
+		bag != null
+		and not rules.exp_share_item.is_empty()
+		and bool(bag.has(StringName(rules.exp_share_item)))
+	)
 	if party != null:
 		var found := party
-		setup.evolves = func(pokemon: WgPokemon) -> bool: return not found.evolution_of(pokemon).is_empty()
+		setup.evolves = func(pokemon: WgPokemon) -> bool:
+			return not found.evolution_of(pokemon).is_empty()
 	if maker != null:
 		var limits := maker.config()
 		setup.ev_limits.assign([limits.max_ev, limits.max_ev_total])
@@ -168,7 +182,9 @@ func catch_rules_of(setup: WgBattleSetup, found := {}) -> void:
 	setup.player = str(trainer.name) if trainer != null else ""
 	setup.no_catch = _flag(rules.no_catch_flag)
 	var tool := str(found.get("tool", ""))
-	setup.fishing = not tool.is_empty() and encounters != null and encounters.config().rod_bites.has(tool)
+	setup.fishing = (
+		not tool.is_empty() and encounters != null and encounters.config().rod_bites.has(tool)
+	)
 	setup.in_cave = _holds(rules.cave_condition)
 	setup.surfing = _holds(rules.surfing_condition)
 	setup.night = _holds(rules.night_condition)
@@ -212,9 +228,21 @@ func return_point() -> Dictionary:
 		return {}
 	var map: StringName = maps.map_of_number(number)
 	if map.is_empty():
-		log.warn(&"battle", "no map numbered %d to go back to after a defeat: give it in the map config's numbers" % number)
+		log.warn(
+			&"battle",
+			(
+				(
+					"no map numbered %d to go back to after a defeat: give it in "
+					+ "the map config's numbers"
+				)
+				% number
+			)
+		)
 		return {}
-	return {"map": map, "cell": Vector2i(int(_value(rules.return_x_variable)), int(_value(rules.return_y_variable)))}
+	return {
+		"map": map,
+		"cell": Vector2i(int(_value(rules.return_x_variable)), int(_value(rules.return_y_variable)))
+	}
 
 
 ## Plays `battle` on the battle screen, behind its transition, to its end;
@@ -235,7 +263,11 @@ func play(battle: WgBattle) -> StringName:
 		if chosen.is_empty():
 			audio.play(&"wild_battle")
 		else:
-			audio.play_music(StringName(str(chosen.get("name", ""))), float(chosen.get("volume", 1.0)), float(chosen.get("pitch", 1.0)))
+			audio.play_music(
+				StringName(str(chosen.get("name", ""))),
+				float(chosen.get("volume", 1.0)),
+				float(chosen.get("pitch", 1.0))
+			)
 	var transition: WgBattleTransition = null
 	if not str(screens.scene_path(&"battle_transition")).is_empty():
 		transition = screens.open(&"battle_transition") as WgBattleTransition
@@ -246,8 +278,19 @@ func play(battle: WgBattle) -> StringName:
 	var current: Variant = maps.current if maps != null else null
 	var background: Texture2D = current.battle_background if current is WgMap else null
 	var point := return_point()
-	var screen := screens.open(&"battle", {"battle": battle, "background": background, "player": str(trainer.name) if trainer != null else "",
-		"lose_money": lose_money, "sent_away": not point.is_empty()}) as WgBattleScreen
+	var screen := (
+		screens.open(
+			&"battle",
+			{
+				"battle": battle,
+				"background": background,
+				"player": str(trainer.name) if trainer != null else "",
+				"lose_money": lose_money,
+				"sent_away": not point.is_empty()
+			}
+		)
+		as WgBattleScreen
+	)
 	if transition != null and not transition.is_closed():
 		transition.close()
 	if screen != null and not screen.is_closed():
@@ -309,7 +352,9 @@ func keep_caught(battle: WgBattle) -> Dictionary:
 			pokemon.friendship = clampi(int(ball.data["caught_friendship"]), 0, 255)
 		if bool(ball.data.get("caught_heal", false)):
 			pokemon.heal()
-	pokemon.caught_at = int(maker.now.call()) if maker != null else int(Time.get_unix_time_from_system())
+	pokemon.caught_at = (
+		int(maker.now.call()) if maker != null else int(Time.get_unix_time_from_system())
+	)
 	pokemon.caught_level = pokemon.level
 	var kept := party.receive(pokemon)
 	_record(&"catch_pokemon", pokemon.species)
@@ -372,7 +417,13 @@ func procedure_for(move: WgMove) -> WgMoveProcedure:
 	if not _scripts.has(name):
 		if not _warned.has(name):
 			_warned[name] = true
-			log.warn(&"battle", "no move procedure '%s' yet (%s): %s" % [name, move.id, "it hits as basic" if move.power > 0 else "it fails"])
+			log.warn(
+				&"battle",
+				(
+					"no move procedure '%s' yet (%s): %s"
+					% [name, move.id, "it hits as basic" if move.power > 0 else "it fails"]
+				)
+			)
 		name = &"basic" if move.power > 0 else &"failing"
 		if name == &"failing" and not _made.has(name):
 			_made[name] = _Failing.new()

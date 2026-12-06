@@ -13,24 +13,60 @@ func before_test() -> void:
 	_world = World.new(self)
 	_folder = _world.sandbox.root + "graphics/interface/"
 	for picture: Array in [
-		["team/fond", 336, 256], ["bag/pockets_active", 160, 23], ["bag/pockets_inactive", 160, 23], ["bag/win_pocket", 98, 28],
-		["bag/bag", 56, 464], ["bag/bag_girl", 64, 464], ["bag/button_list", 114, 24], ["bag/arrow", 16, 14], ["bag/scroll", 6, 169],
-		["bag/button_scroll", 8, 8], ["bag/win_info_compact", 141, 36], ["bag/win_info_wide", 164, 157], ["bag/num_x", 5, 6],
-		["bag/icon_fav", 7, 6], ["bag/selec_compact_shadow", 320, 240], ["bag/selec_wide_shadow", 320, 240], ["bag/overlay_en", 320, 28],
-		["bag/search_bar", 233, 16], ["tcard/button_background", 320, 26], ["pokedex/buttons", 149, 39], ["pokedex/key_short", 160, 80],
-		["icons/return", 32, 32], ["team/win_txt", 241, 23], ["team/select_button", 122, 22],
+		["team/fond", 336, 256],
+		["bag/pockets_active", 160, 23],
+		["bag/pockets_inactive", 160, 23],
+		["bag/win_pocket", 98, 28],
+		["bag/bag", 56, 464],
+		["bag/bag_girl", 64, 464],
+		["bag/button_list", 114, 24],
+		["bag/arrow", 16, 14],
+		["bag/scroll", 6, 169],
+		["bag/button_scroll", 8, 8],
+		["bag/win_info_compact", 141, 36],
+		["bag/win_info_wide", 164, 157],
+		["bag/num_x", 5, 6],
+		["bag/icon_fav", 7, 6],
+		["bag/selec_compact_shadow", 320, 240],
+		["bag/selec_wide_shadow", 320, 240],
+		["bag/overlay_en", 320, 28],
+		["bag/search_bar", 233, 16],
+		["tcard/button_background", 320, 26],
+		["pokedex/buttons", 149, 39],
+		["pokedex/key_short", 160, 80],
+		["icons/return", 32, 32],
+		["team/win_txt", 241, 23],
+		["team/select_button", 122, 22],
 	]:
 		var path := _folder + "%s.png" % picture[0]
 		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 		Image.create(picture[1], picture[2], false, Image.FORMAT_RGBA8).save_png(path)
 	_world.config.register(&"look", WgStudioLookConfig, "look")
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "skins")
-	Image.create(16, 16, false, Image.FORMAT_RGBA8).save_png(_world.sandbox.root + "skins/cursor.png")
-	_world.sandbox.write_json("config/look.json", {"interface_folder": _folder, "skins_folder": _world.sandbox.root + "skins/"})
-	_world.sandbox.write_json("config/bag.json", {"info": "compact", "pockets": [
-		{"id": "items", "name": "Items"}, {"id": "medicine", "name": "Medicine"}, {"id": "key_items", "name": "Key Items"},
-		{"id": "favourites", "name": "Favourites", "registered": true},
-	]})
+	Image.create(16, 16, false, Image.FORMAT_RGBA8).save_png(
+		_world.sandbox.root + "skins/cursor.png"
+	)
+	_world.sandbox.write_json(
+		"config/look.json",
+		{"interface_folder": _folder, "skins_folder": _world.sandbox.root + "skins/"}
+	)
+	(
+		_world
+		. sandbox
+		. write_json(
+			"config/bag.json",
+			{
+				"info": "compact",
+				"pockets":
+				[
+					{"id": "items", "name": "Items"},
+					{"id": "medicine", "name": "Medicine"},
+					{"id": "key_items", "name": "Key Items"},
+					{"id": "favourites", "name": "Favourites", "registered": true},
+				]
+			}
+		)
+	)
 	_world.screens.set_scene(&"bag", "res://addons/wildgrass/studio/look/studio_bag_screen.tscn")
 	for at in 5:
 		var item := WgItem.new()
@@ -81,7 +117,9 @@ func _buttons(screen: WgStudioBagScreen) -> Array:
 	var shown := []
 	for slot in WgStudioBagScreen.SLOTS:
 		var button := _node(screen, "List/Button%d" % slot)
-		shown.append([button.position, (button.get_node("Name") as Label).text] if button.visible else null)
+		shown.append(
+			[button.position, (button.get_node("Name") as Label).text] if button.visible else null
+		)
 	return shown
 
 
@@ -95,7 +133,10 @@ func test_the_pictures_stand_where_the_reference_draws_them() -> void:
 	assert_that(_node(screen, "Arrow").position).is_equal(Vector2(166, 72))
 	assert_that(_node(screen, "Scroll").position).is_equal(Vector2(309, 36))
 	assert_that(_node(screen, "Compact").position).is_equal(Vector2(9, 145))
-	assert_that(_node(screen, "Compact/Icon").position + _node(screen, "Compact").position).is_equal(Vector2(10, 148))
+	(
+		assert_that(_node(screen, "Compact/Icon").position + _node(screen, "Compact").position)
+		. is_equal(Vector2(10, 148))
+	)
 	assert_that(_node(screen, "Wide").position).is_equal(Vector2(0, 33))
 	assert_that(_node(screen, "Keys").position).is_equal(Vector2(0, 214))
 	assert_that(_node(screen, "SearchBar").position).is_equal(Vector2(3, 220))
@@ -109,9 +150,14 @@ func test_the_pockets_bar_the_shown_one_raised_and_the_bag_s_drawing_its_own() -
 	var screen := _open()
 	var cells := _node(screen, "Pockets").get_children()
 	assert_int(cells.size()).is_equal(4)
-	assert_array(cells.map(func(cell: Control) -> Vector2: return cell.position)).is_equal([Vector2(0, 198), Vector2(20, 192), Vector2(40, 198), Vector2(60, 198)])
+	(
+		assert_array(cells.map(func(cell: Control) -> Vector2: return cell.position))
+		. is_equal([Vector2(0, 198), Vector2(20, 192), Vector2(40, 198), Vector2(60, 198)])
+	)
 	# Medicine's cell is the third, key items the fifth, favourites the eighth.
-	assert_array(cells.map(func(cell: TextureRect) -> float: return (cell.texture as AtlasTexture).region.position.x)).is_equal([0.0, 40.0, 80.0, 140.0])
+	var cell_x := func(cell: TextureRect) -> float:
+		return (cell.texture as AtlasTexture).region.position.x
+	assert_array(cells.map(cell_x)).is_equal([0.0, 40.0, 80.0, 140.0])
 	assert_that(_region(screen, "Bag")).is_equal(Rect2(0, 116, 56, 58))
 	# Centred at (71, 103).
 	assert_that(_node(screen, "Bag").position).is_equal(Vector2(43, 74))
@@ -126,11 +172,34 @@ func test_a_girl_has_her_bag() -> void:
 
 func test_the_list_s_nine_buttons_about_the_cursor_s_line_the_third() -> void:
 	var screen := _open()
-	assert_array(_buttons(screen)).is_equal([null, null, [Vector2(183, 68), "Potion 0"], [Vector2(191, 93), "Potion 1"], [Vector2(191, 118), "Potion 2"],
-		[Vector2(191, 143), "Potion 3"], [Vector2(191, 168), "Potion 4"], [Vector2(191, 193), "Cancel"], null])
+	assert_array(_buttons(screen)).is_equal(
+		[
+			null,
+			null,
+			[Vector2(183, 68), "Potion 0"],
+			[Vector2(191, 93), "Potion 1"],
+			[Vector2(191, 118), "Potion 2"],
+			[Vector2(191, 143), "Potion 3"],
+			[Vector2(191, 168), "Potion 4"],
+			[Vector2(191, 193), "Cancel"],
+			null
+		]
+	)
 	_press("ui_up")
 	# Round to the Cancel line.
-	assert_array(_buttons(screen)).is_equal([[Vector2(191, 18), "Potion 3"], [Vector2(191, 43), "Potion 4"], [Vector2(183, 68), "Cancel"], null, null, null, null, null, null])
+	assert_array(_buttons(screen)).is_equal(
+		[
+			[Vector2(191, 18), "Potion 3"],
+			[Vector2(191, 43), "Potion 4"],
+			[Vector2(183, 68), "Cancel"],
+			null,
+			null,
+			null,
+			null,
+			null,
+			null
+		]
+	)
 
 
 func test_a_line_at_a_time_slides_in_three_frames_and_going_round_jumps() -> void:
@@ -242,7 +311,10 @@ func test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing
 	var services := _world.services
 	var look := _world.config.get_config(&"look") as WgStudioLookConfig
 	# Its keys' font too, and the overlay of the language shown.
-	look.fonts = {"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}, "20": {"file": "Small.ttf", "size": 11, "line": 13}}
+	look.fonts = {
+		"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16},
+		"20": {"file": "Small.ttf", "size": 11, "line": 13}
+	}
 	TranslationServer.set_locale("fr")
 	WgStudioBagScreen._prepare(services)
 	var built := look.built.duplicate()
@@ -261,7 +333,11 @@ func test_the_search_bar_shows_while_searching() -> void:
 	assert_str((_node(screen, "Pocket/Name") as Label).text).is_equal("Searching...")
 	# A letter typed: the buttons show what it finds.
 	screen._type("b")
-	var names := _buttons(screen).filter(func(button: Variant) -> bool: return button != null).map(func(button: Array) -> String: return button[1])
+	var names := (
+		_buttons(screen)
+		. filter(func(button: Variant) -> bool: return button != null)
+		. map(func(button: Array) -> String: return button[1])
+	)
 	assert_bool(names.has("Bell")).is_true()
 	screen._end_search(&"")
 	assert_bool(_node(screen, "SearchBar").visible).is_false()
@@ -269,7 +345,10 @@ func test_the_search_bar_shows_while_searching() -> void:
 
 func test_the_key_buttons_say_what_each_key_does_in_the_mode() -> void:
 	var words := func(screen: WgStudioBagScreen) -> Array:
-		return range(4).map(func(at: int) -> String: return (screen.get_node("Keys/Key%d" % at).get_child(1) as Label).text)
+		return range(4).map(
+			func(at: int) -> String:
+				return (screen.get_node("Keys/Key%d" % at).get_child(1) as Label).text
+		)
 	var screen := _open()
 	assert_array(words.call(screen)).is_equal([": action", ": info", ": sort", ": quit"])
 	assert_that(_node(screen, "Keys/Key3").position).is_equal(Vector2(243, 5))
@@ -300,7 +379,12 @@ func test_a_game_that_never_declared_the_look_gets_it_declared() -> void:
 	var screen := _open()
 	assert_bool(registry.call(&"is_registered", &"look")).is_true()
 	assert_str(screen.look.interface_folder).is_equal(_folder)
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("unknown config"))).is_empty()
+	(
+		assert_array(
+			_world.logged.filter(func(line: String) -> bool: return line.contains("unknown config"))
+		)
+		. is_empty()
+	)
 
 
 ## The choices shown, a disabled one in brackets.
@@ -325,7 +409,12 @@ func test_an_item_s_choices_in_button_windows_its_question_on_the_bottom_line() 
 	assert_that(line.position).is_equal(Vector2(0, 217))
 	assert_str((line.get_node("Text") as Label).text).is_equal("Toss is selected.")
 	# The line covers the first three key buttons.
-	assert_array(range(4).map(func(at: int) -> bool: return _node(screen, "Keys/Key%d" % at).visible)).is_equal([false, false, false, true])
+	(
+		assert_array(
+			range(4).map(func(at: int) -> bool: return _node(screen, "Keys/Key%d" % at).visible)
+		)
+		. is_equal([false, false, false, true])
+	)
 	assert_array(_choices(screen)).is_equal(["Register", "Toss", "Cancel"])
 	var choices := _node(screen, "Choices")
 	# Against x 306, its rows' bottom at y 200, 16 a row and 6 more.
@@ -359,10 +448,17 @@ func test_cancel_answers_as_the_question_says_and_the_keys_come_back() -> void:
 	await get_tree().process_frame
 	assert_array(_world.bag.registered()).is_empty()
 	assert_bool(_node(screen, "Choices").visible).is_false()
-	assert_array(range(4).map(func(at: int) -> bool: return _node(screen, "Keys/Key%d" % at).visible)).is_equal([true, true, true, true])
+	(
+		assert_array(
+			range(4).map(func(at: int) -> bool: return _node(screen, "Keys/Key%d" % at).visible)
+		)
+		. is_equal([true, true, true, true])
+	)
 	# The sort's, cancel its last.
 	_press("ui_focus_prev")
-	assert_array(_choices(screen)).is_equal(["By Name", "By Number", "Favourites first", "Search", "Cancel"])
+	assert_array(_choices(screen)).is_equal(
+		["By Name", "By Number", "Favourites first", "Search", "Cancel"]
+	)
 	_press("ui_cancel")
 	await get_tree().process_frame
 	assert_bool(screen.is_closed()).is_false()
@@ -375,14 +471,28 @@ func test_each_text_stands_in_its_box_as_the_reference_gives_it() -> void:
 	# No font here: a text's top 2 above its box, and half what its box
 	# has more than the font's 13 (its ascent taken as its size).
 	var places := {
-		"Compact/Count": Vector2(41, -1), "Compact/Name": Vector2(36, 14), "Wide/Count": Vector2(41, -1), "Wide/Name": Vector2(34, 15),
-		"Wide/Description": Vector2(3, 36), "SearchBar/Letters": Vector2(29, -1), "Line/Text": Vector2(5, 4), "Keys/Key0": Vector2(3, 5),
+		"Compact/Count": Vector2(41, -1),
+		"Compact/Name": Vector2(36, 14),
+		"Wide/Count": Vector2(41, -1),
+		"Wide/Name": Vector2(34, 15),
+		"Wide/Description": Vector2(3, 36),
+		"SearchBar/Letters": Vector2(29, -1),
+		"Line/Text": Vector2(5, 4),
+		"Keys/Key0": Vector2(3, 5),
 	}
 	for path: String in places:
-		assert_that(_node(screen, path).position).override_failure_message(path).is_equal(places[path])
-	assert_that((_node(screen, "Keys/Key0").get_child(1) as Control).position).is_equal(Vector2(17, 1))
+		assert_that(_node(screen, path).position).override_failure_message(path).is_equal(
+			places[path]
+		)
+	assert_that((_node(screen, "Keys/Key0").get_child(1) as Control).position).is_equal(
+		Vector2(17, 1)
+	)
 	# The pocket's name and the keys' words written in their shadows too.
 	for written: Node in [_node(screen, "Pocket/Name"), _node(screen, "Keys/Key0").get_child(1)]:
 		for shadow: String in ["Shadow10", "Shadow01"]:
-			assert_str((written.get_node(shadow) as Label).text).override_failure_message(shadow).is_equal((written as Label).text)
+			(
+				assert_str((written.get_node(shadow) as Label).text)
+				. override_failure_message(shadow)
+				. is_equal((written as Label).text)
+			)
 	assert_str((_node(screen, "Pocket/Name") as Label).text).is_not_empty()

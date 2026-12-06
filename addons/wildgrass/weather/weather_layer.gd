@@ -126,7 +126,9 @@ func _born(rank: int) -> void:
 	var origin := view.position
 	var size := view.size
 	if weather.is_splash(rank):
-		_places[rank] = Vector2(origin.x - w + _rand(size.x + w * 2.0), origin.y - h + _rand(size.y + h * 2.0))
+		_places[rank] = Vector2(
+			origin.x - w + _rand(size.x + w * 2.0), origin.y - h + _rand(size.y + h * 2.0)
+		)
 		_lives[rank] = (30 + _rng.randi_range(0, 19)) * 0.01
 		_shown[rank] = 0.0
 		return
@@ -136,7 +138,9 @@ func _born(rank: int) -> void:
 		var x := origin.x + size.x + _rand(size.x)
 		var y := origin.y + size.y - _rand(size.y + h - (size.x / slope))
 		_places[rank] = Vector2(x, y)
-		_lives[rank] = absf((x - origin.x - size.x / 2.0 + w + _rand(size.x * 8.0 / 5.0)) / velocity.x)
+		_lives[rank] = absf(
+			(x - origin.x - size.x / 2.0 + w + _rand(size.x * 8.0 / 5.0)) / velocity.x
+		)
 	else:
 		var x := origin.x - w + _rand(size.x + w - slope * size.y)
 		var y := origin.y - h - _rand(size.y)
@@ -193,7 +197,9 @@ func _drift(delta: float) -> void:
 	while _tile_origin.y > origin.y:
 		_tile_origin.y -= tile_size.y
 	for index in tiles.size():
-		var place := _tile_origin.round() + Vector2(index % _tiles_wide, index / _tiles_wide) * tile_size
+		var place := (
+			_tile_origin.round() + Vector2(index % _tiles_wide, index / _tiles_wide) * tile_size
+		)
 		if place.x - origin.x < -tile_size.x:
 			place.x += _tiles_wide * tile_size.x
 		if place.y - origin.y > view.size.y:

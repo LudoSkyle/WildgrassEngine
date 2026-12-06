@@ -23,10 +23,15 @@ func test_the_sort_key_asks_how_sorts_the_pocket_and_says_so() -> void:
 	_press_sort()
 	_world.write()
 	assert_str(_world.box_text()).is_equal("How do you want to sort your items?")
-	assert_array(_world.choices()).is_equal(["By Name", "By Number", "Favourites first", "Search", "Cancel"])
+	assert_array(_world.choices()).is_equal(
+		["By Name", "By Number", "Favourites first", "Search", "Cancel"]
+	)
 	assert_bool((screen.get_node("Box/Details") as Control).visible).is_false()
 	_world.press("ui_accept")
-	assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Antidote", "Elixir", "Potion"])
+	(
+		assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0]))
+		. is_equal(["Antidote", "Elixir", "Potion"])
+	)
 	assert_str(screen.selected()).is_equal("elixir")
 	_world.write()
 	assert_str(_world.box_text()).is_equal("Sorted items by name!")
@@ -53,14 +58,19 @@ func test_a_sort_cancelled_sorts_nothing_and_says_nothing() -> void:
 	_world.press("ui_cancel")
 	await get_tree().process_frame
 	assert_bool(_world.dialogue.is_open()).is_false()
-	assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Potion", "Elixir", "Antidote"])
+	(
+		assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0]))
+		. is_equal(["Potion", "Elixir", "Antidote"])
+	)
 	assert_bool((screen.get_node("Box/Details") as Control).visible).is_true()
 	_world.press("ui_down")
 	assert_str(screen.selected()).is_equal("elixir")
 
 
 func test_one_item_offers_the_search_only_and_nothing_at_all_the_buzzer() -> void:
-	var sounds := Sounds.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
+	var sounds := Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
 	_world.services.audio = sounds
 	_world.screens.open(&"bag")
 	_press_sort()
@@ -77,14 +87,20 @@ func test_a_sort_by_a_script_shows_at_once() -> void:
 	_world.three_medicines()
 	var screen := _world.open()
 	_world.bag.sort(&"medicine", &"name")
-	assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Antidote", "Elixir", "Potion"])
+	(
+		assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0]))
+		. is_equal(["Antidote", "Elixir", "Potion"])
+	)
 	var listeners := _world.bag.sorted.get_connections().size()
 	_world.press("ui_cancel")
 	assert_int(_world.bag.sorted.get_connections().size()).is_equal(listeners - 1)
 
 
 func test_a_sort_key_left_empty_does_nothing() -> void:
-	_world.sandbox.write_json("config/bag.json", {"actions": {"sort": ""}, "pockets": [{"id": "medicine", "name": "Medicine"}]})
+	_world.sandbox.write_json(
+		"config/bag.json",
+		{"actions": {"sort": ""}, "pockets": [{"id": "medicine", "name": "Medicine"}]}
+	)
 	_world.three_medicines()
 	_world.open()
 	_press_sort()
@@ -93,12 +109,22 @@ func test_a_sort_key_left_empty_does_nothing() -> void:
 
 
 func test_a_sort_key_godot_lacks_is_logged_once() -> void:
-	_world.sandbox.write_json("config/bag.json", {"actions": {"sort": "no_such_action"}, "pockets": [{"id": "medicine", "name": "Medicine"}]})
+	_world.sandbox.write_json(
+		"config/bag.json",
+		{"actions": {"sort": "no_such_action"}, "pockets": [{"id": "medicine", "name": "Medicine"}]}
+	)
 	_world.open()
 	_press_sort()
 	_press_sort()
 	assert_bool(_world.dialogue.is_open()).is_false()
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("no input action 'no_such_action'"))).has_size(1)
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("no input action 'no_such_action'")
+			)
+		)
+		. has_size(1)
+	)
 
 
 func test_favourites_first_sorts_and_says_nothing_and_is_not_offered_in_the_favourites() -> void:
@@ -111,13 +137,19 @@ func test_favourites_first_sorts_and_says_nothing_and_is_not_offered_in_the_favo
 	_world.pick(2)
 	await get_tree().process_frame
 	assert_bool(_world.dialogue.is_open()).is_false()
-	assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Antidote", "Elixir", "Potion"])
+	(
+		assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0]))
+		. is_equal(["Antidote", "Elixir", "Potion"])
+	)
 	_world.press("ui_right")
 	_press_sort()
 	_world.write()
 	assert_array(_world.choices()).is_equal(["By Name", "By Number", "Search", "Cancel"])
 	_world.pick(0)
-	assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Antidote", "Elixir"])
+	(
+		assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0]))
+		. is_equal(["Antidote", "Elixir"])
+	)
 	_world.write()
 	assert_str(_world.box_text()).is_equal("Sorted items by name!")
 
@@ -260,7 +292,9 @@ func test_search_in_the_hold_mode_finds_in_its_pockets_only() -> void:
 	_world.bag.add(&"potion")
 	_world.bag.add(&"antidote")
 	_world.bag.add(&"bell")
-	var screen := _world.screens.open(&"bag", {"mode": &"hold", "pockets": ["medicine"]}) as WgBagScreen
+	var screen := (
+		_world.screens.open(&"bag", {"mode": &"hold", "pockets": ["medicine"]}) as WgBagScreen
+	)
 	_press_sort()
 	_world.write()
 	_world.pick(_world.choices().find("Search"))
@@ -315,7 +349,8 @@ func _searching_bag(pocket: StringName = &"medicine") -> WgBagScreen:
 	return screen
 
 
-class Sounds extends WgAudioService:
+class Sounds:
+	extends WgAudioService
 	var played: Array[StringName] = []
 
 	func play(role: StringName) -> void:

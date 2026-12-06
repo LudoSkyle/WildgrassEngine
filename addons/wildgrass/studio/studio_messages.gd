@@ -19,8 +19,16 @@ const ITEM_LINES: Array[int] = [0, 1, 3, 4, 6, 7]
 const ITEM_COUNT := "[VAR 1402(0001)]"
 ## Studio's names of the keys, as Godot's input actions.
 const KEYS: Dictionary[String, String] = {
-	"a": "ui_accept", "b": "ui_cancel", "x": "ui_focus_next", "y": "ui_focus_prev",
-	"up": "ui_up", "down": "ui_down", "left": "ui_left", "right": "ui_right", "start": "ui_menu", "select": "ui_select",
+	"a": "ui_accept",
+	"b": "ui_cancel",
+	"x": "ui_focus_next",
+	"y": "ui_focus_prev",
+	"up": "ui_up",
+	"down": "ui_down",
+	"left": "ui_left",
+	"right": "ui_right",
+	"start": "ui_menu",
+	"select": "ui_select",
 }
 
 ## The Studio project's `Data` folder.
@@ -39,7 +47,13 @@ var _languages: Array[String] = []
 var _ref := RegEx.create_from_string("^([0-9]+),( |)([0-9]+)")
 var _whole_text := RegEx.create_from_string("^\\\\t\\[([0-9]+), *([0-9]+)\\]$")
 var _properties_pattern := RegEx.create_from_string(":\\[([^\\]]+)\\]:")
-var _markers_pattern := RegEx.create_from_string("(?i)\\\\c\\[([0-9]+)\\]|\\[WAIT ([0-9]+)\\]|\\\\s\\[([bir]+)\\]|\\\\\\^|\\\\spd\\[([0-9]+)\\]|\\\\img\\[([^\\]]+)\\]|\\\\d\\[[^\\]]*\\]")
+var _markers_pattern := RegEx.create_from_string(
+	(
+		"(?i)\\\\c\\[([0-9]+)\\]|\\[WAIT "
+		+ "([0-9]+)\\]|\\\\s\\[([bir]+)\\]|\\\\\\^|\\\\spd\\[([0-9]+)\\]|"
+		+ "\\\\img\\[([^\\]]+)\\]|\\\\d\\[[^\\]]*\\]"
+	)
+)
 
 
 func _init(data: String) -> void:
@@ -51,7 +65,11 @@ func languages() -> Array[String]:
 	if not _languages.is_empty():
 		return _languages
 	var folder := data_folder.path_join("Text/Dialogs")
-	for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
+	for file in (
+		DirAccess.get_files_at(folder)
+		if DirAccess.dir_exists_absolute(folder)
+		else PackedStringArray()
+	):
 		if not file.ends_with(".csv") or not file.get_basename().is_valid_int():
 			continue
 		for code: String in _file(file.get_basename().to_int()).get("header", PackedStringArray()):
@@ -113,20 +131,45 @@ func _joined_key(lines: Array) -> String:
 ## Studio's `text`, in `language`, as the engine shows it.
 func convert_text(text: String, language: String) -> String:
 	text = text.replace("\\\\", "\u0001")
-	text = _sub(text, "(?i)\\\\v\\[([0-9]+)\\]", func(m: RegExMatch) -> String: return "{value:variable_%s}" % m.get_string(1))
+	text = _sub(
+		text,
+		"(?i)\\\\v\\[([0-9]+)\\]",
+		func(m: RegExMatch) -> String: return "{value:variable_%s}" % m.get_string(1)
+	)
 	text = _sub(text, "(?i)\\\\n\\[([0-9]+)\\]", _actor_name)
-	text = _sub(text, "(?i)\\\\p\\[([0-9]+)\\]", func(m: RegExMatch) -> String: return _count("message: a party Pokémon's name", "{party_%s}" % m.get_string(1)))
-	text = _sub(text, "(?i)\\\\k\\[([^\\]]+)\\]", func(m: RegExMatch) -> String: return "{key:%s}" % KEYS.get(m.get_string(1).to_lower(), "ui_accept"))
+	text = _sub(
+		text,
+		"(?i)\\\\p\\[([0-9]+)\\]",
+		func(m: RegExMatch) -> String:
+			return _count("message: a party Pokémon's name", "{party_%s}" % m.get_string(1))
+	)
+	text = _sub(
+		text,
+		"(?i)\\\\k\\[([^\\]]+)\\]",
+		func(m: RegExMatch) -> String:
+			return "{key:%s}" % KEYS.get(m.get_string(1).to_lower(), "ui_accept")
+	)
 	text = text.replace("\\E", "{flag:%s?e|}" % GIRL)
 	text = _sub(text, "(?i)\\\\f\\[([^\\]]+)\\]", _gendered)
-	text = _sub(text, "(?i)\\\\t\\[([0-9]+), *([0-9]+)\\]", func(m: RegExMatch) -> String: return line(100000 + m.get_string(1).to_int(), m.get_string(2).to_int(), language))
+	text = _sub(
+		text,
+		"(?i)\\\\t\\[([0-9]+), *([0-9]+)\\]",
+		func(m: RegExMatch) -> String:
+			return line(100000 + m.get_string(1).to_int(), m.get_string(2).to_int(), language)
+	)
 	text = text.replace("...", "…").replace(" $", MONEY)
 	for token in text_variables:
 		text = text.replace(token, "{%s}" % token.trim_prefix("[").trim_suffix("]").to_lower())
-	text = _sub(text, "\\[VAR NUMBRNCH\\(([0-9A-Fa-f]{4}),([0-9A-Fa-f]{4})\\)\\]([^\\[]*)", _plural_branch)
+	text = _sub(
+		text, "\\[VAR NUMBRNCH\\(([0-9A-Fa-f]{4}),([0-9A-Fa-f]{4})\\)\\]([^\\[]*)", _plural_branch
+	)
 	# An item's plural mark and the item's colour, never set by the
 	# reference: nothing shown, as there.
-	text = _sub(text, "(?i)\\[VAR (?:ITEMPLUR[0-9]|ICOLOR[0-9]*(?:\\([^)]*\\))?)\\]", func(_found: RegExMatch) -> String: return "")
+	text = _sub(
+		text,
+		"(?i)\\[VAR (?:ITEMPLUR[0-9]|ICOLOR[0-9]*(?:\\([^)]*\\))?)\\]",
+		func(_found: RegExMatch) -> String: return ""
+	)
 	text = _sub(text, "\\[VAR (\\w+)(?:\\(([^)]*)\\))?\\]", _var)
 	if text.contains("\\G") or text.contains("\\g"):
 		_count("message: money window", "")
@@ -256,7 +299,9 @@ func _plural_branch(found: RegExMatch) -> String:
 	var after := found.get_string(3)
 	var one := after.substr(0, lengths & 0xFF)
 	var more := after.substr(lengths & 0xFF, lengths >> 8)
-	return "{plural_%d?%s|%s}%s" % [index, more, one, after.substr((lengths & 0xFF) + (lengths >> 8))]
+	return (
+		"{plural_%d?%s|%s}%s" % [index, more, one, after.substr((lengths & 0xFF) + (lengths >> 8))]
+	)
 
 
 ## Studio's `[VAR NAME(000n)]`: the value `name_n`, as the Studio layer reads it.
@@ -392,7 +437,9 @@ func _file(file: int) -> Dictionary:
 	if not _files.has(file):
 		var data := {}
 		var path := data_folder.path_join("Text/Dialogs/%d.csv" % file)
-		var handle := FileAccess.open(path, FileAccess.READ) if FileAccess.file_exists(path) else null
+		var handle := (
+			FileAccess.open(path, FileAccess.READ) if FileAccess.file_exists(path) else null
+		)
 		if handle != null:
 			var header := handle.get_csv_line()
 			for index in header.size():

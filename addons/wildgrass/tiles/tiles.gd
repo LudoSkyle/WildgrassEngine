@@ -103,7 +103,9 @@ func has_edge(cell: Vector2i, direction: Vector2i, level := 0) -> bool:
 	var layer: int = _config_of().edge_layers[level]
 	var border := center_of(cell) + Vector2(direction) * _tile_size() * 0.5
 	var edge := false
-	for point: Vector2 in [border - Vector2(direction) * EDGE_PROBE, border + Vector2(direction) * EDGE_PROBE]:
+	for point: Vector2 in [
+		border - Vector2(direction) * EDGE_PROBE, border + Vector2(direction) * EDGE_PROBE
+	]:
 		var map := _maps.map_at(point)
 		if map != null and _covered(map, point, layer):
 			edge = true
@@ -121,12 +123,14 @@ func can_step(cell: Vector2i, direction: Vector2i, level := 0, walker: Node = nu
 		return false
 	var target := cell + direction
 	var next := level_after(cell, direction, level)
-	var allowed: bool = _maps.map_at(center_of(target)) != null \
-		and _has_level(next) \
-		and (next == 0 or data(target, &"floor") == next) \
-		and not is_solid(target, next) \
-		and not has_edge(cell, direction, level) \
+	var allowed: bool = (
+		_maps.map_at(center_of(target)) != null
+		and _has_level(next)
+		and (next == 0 or data(target, &"floor") == next)
+		and not is_solid(target, next)
+		and not has_edge(cell, direction, level)
 		and (next == level or not has_edge(cell, direction, next))
+	)
 	return bool(_hooks.filter(&"can_step", allowed, [cell, direction, level, walker]))
 
 
@@ -135,8 +139,11 @@ func can_step(cell: Vector2i, direction: Vector2i, level := 0, walker: Node = nu
 ## the walker is on the ground (an open ledge is the ground's: a deck above
 ## it is walked over).
 func is_ledge(cell: Vector2i, direction: Vector2i, level := 0) -> bool:
-	return _valid_direction(direction) and data(cell + direction, &"jump") == direction \
+	return (
+		_valid_direction(direction)
+		and data(cell + direction, &"jump") == direction
 		and (level == 0 or is_solid(cell + direction, level))
+	)
 
 
 ## True if a walker on `level` in `cell` can jump the ledge next to it in
@@ -156,9 +163,11 @@ func can_jump(cell: Vector2i, direction: Vector2i, level := 0, walker: Node = nu
 		return false
 	var landing := ledge + direction
 	var next := level_after(ledge, direction, level)
-	var allowed: bool = _has_level(next) \
-		and (next == 0 or data(landing, &"floor") == next) \
+	var allowed: bool = (
+		_has_level(next)
+		and (next == 0 or data(landing, &"floor") == next)
 		and not is_solid(landing, next)
+	)
 	return bool(_hooks.filter(&"can_step", allowed, [ledge, direction, level, walker]))
 
 
@@ -201,7 +210,9 @@ func _read_data(cell: Vector2i, data_name: StringName) -> Variant:
 			continue
 		var index := _data_index_of(layer.tile_set, data_name)
 		if index != -1:
-			var default: Variant = type_convert(null, layer.tile_set.get_custom_data_layer_type(index))
+			var default: Variant = type_convert(
+				null, layer.tile_set.get_custom_data_layer_type(index)
+			)
 			if not known:
 				known = true
 				fallback = default
@@ -239,7 +250,12 @@ func _colliding_layers(map: WgMap, bit: int) -> Array[TileMapLayer]:
 			continue
 		for used: Vector2i in layer.get_used_cells():
 			var tile := layer.get_cell_tile_data(used)
-			if tile != null and physics.any(func(index: int) -> bool: return tile.get_collision_polygons_count(index) > 0):
+			if (
+				tile != null
+				and physics.any(
+					func(index: int) -> bool: return tile.get_collision_polygons_count(index) > 0
+				)
+			):
 				found.append(layer)
 				break
 	_colliding[key] = found
@@ -261,10 +277,14 @@ func _layer_covers(layer: TileMapLayer, point: Vector2, bit: int) -> bool:
 			var tile := layer.get_cell_tile_data(anchor)
 			if tile == null:
 				continue
-			var at := _untransform(local - layer.map_to_local(anchor), layer.get_cell_alternative_tile(anchor))
+			var at := _untransform(
+				local - layer.map_to_local(anchor), layer.get_cell_alternative_tile(anchor)
+			)
 			for index: int in physics:
 				for polygon in tile.get_collision_polygons_count(index):
-					if Geometry2D.is_point_in_polygon(at, tile.get_collision_polygon_points(index, polygon)):
+					if Geometry2D.is_point_in_polygon(
+						at, tile.get_collision_polygon_points(index, polygon)
+					):
 						return true
 	return false
 
@@ -377,13 +397,17 @@ func _reach_of(tile_set: TileSet) -> int:
 		return _reach[tile_set]
 	var extent := 0.0
 	for source_index in tile_set.get_source_count():
-		var source := tile_set.get_source(tile_set.get_source_id(source_index)) as TileSetAtlasSource
+		var source := (
+			tile_set.get_source(tile_set.get_source_id(source_index)) as TileSetAtlasSource
+		)
 		if source == null:
 			continue
 		for tile_index in source.get_tiles_count():
 			var coords := source.get_tile_id(tile_index)
 			for alternative_index in source.get_alternative_tiles_count(coords):
-				var tile := source.get_tile_data(coords, source.get_alternative_tile_id(coords, alternative_index))
+				var tile := source.get_tile_data(
+					coords, source.get_alternative_tile_id(coords, alternative_index)
+				)
 				for physics in tile_set.get_physics_layers_count():
 					for polygon in tile.get_collision_polygons_count(physics):
 						for vertex: Vector2 in tile.get_collision_polygon_points(physics, polygon):
@@ -402,16 +426,22 @@ static func _layers_from_top(map: WgMap) -> Array[TileMapLayer]:
 	var order: Dictionary[TileMapLayer, int] = {}
 	for index in found.size():
 		order[found[index]] = index
-	found.sort_custom(func(a: TileMapLayer, b: TileMapLayer) -> bool:
-		var za := _effective_z(a)
-		var zb := _effective_z(b)
-		return za > zb if za != zb else order[a] > order[b])
+	found.sort_custom(
+		func(a: TileMapLayer, b: TileMapLayer) -> bool:
+			var za := _effective_z(a)
+			var zb := _effective_z(b)
+			return za > zb if za != zb else order[a] > order[b]
+	)
 	return found
 
 
 static func _collect_layers(node: Node, found: Array[TileMapLayer]) -> void:
 	for child: Node in node.get_children():
-		if child is TileMapLayer and (child as TileMapLayer).enabled and (child as TileMapLayer).tile_set != null:
+		if (
+			child is TileMapLayer
+			and (child as TileMapLayer).enabled
+			and (child as TileMapLayer).tile_set != null
+		):
 			found.append(child)
 		_collect_layers(child, found)
 

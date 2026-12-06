@@ -50,7 +50,14 @@ func _on_open(args: Dictionary) -> void:
 	texts = services.texts
 	rows.assign(args.get("rows", []))
 	index = int(args.get("index", 0))
-	if species == null or types == null or dialogue == null or texts == null or index < 0 or index >= rows.size():
+	if (
+		species == null
+		or types == null
+		or dialogue == null
+		or texts == null
+		or index < 0
+		or index >= rows.size()
+	):
 		push_error("pokedex entry screen: no species, types, dialogue, texts or row")
 		close()
 		return
@@ -82,15 +89,30 @@ func _show_entry(shown: Dictionary) -> void:
 	var shown_picture := get_node_or_null(picture) as TextureRect
 	if shown_picture != null:
 		shown_picture.texture = form.picture(&"front") if form != null else null
-	_write(title, texts.label(title_text, {"number": WgPokedexScreen.number_text(shown), "name": texts.label(found.name)}))
+	_write(
+		title,
+		texts.label(
+			title_text,
+			{"number": WgPokedexScreen.number_text(shown), "name": texts.label(found.name)}
+		)
+	)
 	_write(genus, texts.label(found.genus) if caught else unknown_text)
 	var names: Array[String] = []
 	for id in form.types if form != null else []:
 		var type := types.find(id)
 		names.append(texts.label(type.name) if type != null else str(id))
 	_write(type_names, " / ".join(names) if caught else unknown_text)
-	_write(size_label, texts.label(size_text, {"height": "%.1f" % form.height, "weight": "%.1f" % form.weight}) if caught and form != null else unknown_text)
-	var text := form.description if form != null and not form.description.is_empty() else found.description
+	_write(
+		size_label,
+		(
+			texts.label(size_text, {"height": "%.1f" % form.height, "weight": "%.1f" % form.weight})
+			if caught and form != null
+			else unknown_text
+		)
+	)
+	var text := (
+		form.description if form != null and not form.description.is_empty() else found.description
+	)
 	_write(description, texts.label(text) if caught else "")
 
 
@@ -119,4 +141,3 @@ func _write(path: NodePath, text: String) -> void:
 	var label := get_node_or_null(path) as Label
 	if label != null:
 		label.text = text
-

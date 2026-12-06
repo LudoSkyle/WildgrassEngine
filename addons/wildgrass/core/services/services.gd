@@ -13,8 +13,7 @@ extends RefCounted
 const SETTING_PREFIX := "wildgrass/services/"
 
 var paths: WgPathsService
-@warning_ignore("shadowed_global_identifier")
-var log: WgLogService
+@warning_ignore("shadowed_global_identifier") var log: WgLogService
 var config: WgConfigService
 var display: WgDisplayService
 var hooks: WgHooksService
@@ -106,7 +105,9 @@ func build(parent: Node, screen_layer: Node) -> void:
 	# A local: a lambda reaching a field would hold this object, and with it
 	# every service, as long as the maps live.
 	var scrolled := screen
-	maps.traveller_arrived.connect(func(_direction: Vector2i, _point: Node2D) -> void: scrolled.reset_scroll())
+	maps.traveller_arrived.connect(
+		func(_direction: Vector2i, _point: Node2D) -> void: scrolled.reset_scroll()
+	)
 	weather.daytime = daytime
 	weather.follow(maps)
 	tiles = make(&"tiles", WgTilesService, [log, config, hooks, maps])
@@ -124,7 +125,9 @@ func build(parent: Node, screen_layer: Node) -> void:
 	pokedex = make(&"pokedex", WgPokedexService, [paths, log, config, species])
 	bag = make(&"bag", WgBagService, [log, hooks, items, quests])
 	trainer = make(&"trainer", WgTrainerService, [log, texts])
-	pokemon = make(&"pokemon", WgPokemonService, [log, config, species, natures, moves, bag, trainer, zones])
+	pokemon = make(
+		&"pokemon", WgPokemonService, [log, config, species, natures, moves, bag, trainer, zones]
+	)
 	party = make(&"party", WgPartyService, [log, config, pokemon, pokedex, hooks])
 	boxes = make(&"boxes", WgBoxesService, [log, config, pokemon])
 	party.boxes = boxes
@@ -138,7 +141,11 @@ func build(parent: Node, screen_layer: Node) -> void:
 	walkers.story = story
 	walkers.bag = bag
 	bag.texts = texts
-	encounters = make(&"encounters", WgEncountersService, [paths, log, config, maps, story, species, tiles, hooks, pokedex, dialogue])
+	encounters = make(
+		&"encounters",
+		WgEncountersService,
+		[paths, log, config, maps, story, species, tiles, hooks, pokedex, dialogue]
+	)
 	walkers.encounters = encounters
 	events = make(&"events", WgEventsService, [paths, log, hooks, maps, story, walkers, clock])
 	events.bag = bag
@@ -183,7 +190,11 @@ func build(parent: Node, screen_layer: Node) -> void:
 	walkers.menu = menu
 	options = make(&"options", WgOptionsService, [paths, log, config])
 	_add_entries()
-	title = make(&"title", WgTitleService, [paths, log, config, screens, story, maps, dialogue, save, options, texts])
+	title = make(
+		&"title",
+		WgTitleService,
+		[paths, log, config, screens, story, maps, dialogue, save, options, texts]
+	)
 	title.audio = audio
 	audio.follow_game(screens, dialogue, save, bag, items)
 	hooks.add(&"story_term", &"wildgrass_party", party.read_term)
@@ -234,7 +245,12 @@ func make(service_name: StringName, default: GDScript, args: Array = []) -> Obje
 		if custom != null and WgConfigService._extends(custom, default):
 			script = custom
 		else:
-			push_error("Wildgrass: %s must be a script extending %s, got '%s'" % [SETTING_PREFIX + service_name, default.resource_path, path])
+			push_error(
+				(
+					"Wildgrass: %s must be a script extending %s, got '%s'"
+					% [SETTING_PREFIX + service_name, default.resource_path, path]
+				)
+			)
 	return script.callv(&"new", args)
 
 
@@ -276,7 +292,9 @@ func _register_screens() -> void:
 	screens.register(&"battle_transition", "res://addons/wildgrass/battle/battle_transition.tscn")
 	screens.register(&"transition_none", "res://addons/wildgrass/maps/transitions/none.tscn")
 	screens.register(&"transition_fade", "res://addons/wildgrass/maps/transitions/fade.tscn")
-	screens.register(&"transition_dissolve", "res://addons/wildgrass/maps/transitions/dissolve.tscn")
+	screens.register(
+		&"transition_dissolve", "res://addons/wildgrass/maps/transitions/dissolve.tscn"
+	)
 	screens.register(&"message_box", "res://addons/wildgrass/dialogue/message_box.tscn")
 	screens.register(&"naming", "res://addons/wildgrass/naming/naming_screen.tscn")
 	screens.register(&"item_reveal", "res://addons/wildgrass/bag/item_reveal.tscn")
@@ -311,7 +329,9 @@ func _add_parts() -> void:
 	save.add_part(&"pokedex", pokedex.state, pokedex.restore, pokedex.reset)
 	save.add_part(&"encounters", encounters.state, encounters.restore, encounters.reset)
 	save.add_part(&"followers", followers.state, followers.restore, followers.reset)
-	save.add_part(&"map", walkers.map_state, walkers.restore_map, walkers.reset_map, walkers.check_map)
+	save.add_part(
+		&"map", walkers.map_state, walkers.restore_map, walkers.reset_map, walkers.check_map
+	)
 	save.add_part(&"screen", screen.state, screen.restore, screen.reset)
 	save.add_part(&"look", player_look.state, player_look.restore, player_look.reset)
 	save.add_part(&"audio", audio.battle_state, audio.restore_battle, audio.reset_battle)

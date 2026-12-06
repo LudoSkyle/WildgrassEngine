@@ -22,14 +22,18 @@ class_name WgSummaryScreen
 extends WgScreen
 
 const PAGES: Array[StringName] = [&"memo", &"stats", &"moves"]
-const STATS: Array[StringName] = [&"attack", &"defense", &"special_attack", &"special_defense", &"speed"]
+const STATS: Array[StringName] = [
+	&"attack", &"defense", &"special_attack", &"special_defense", &"speed"
+]
 ## The reference's grid: two columns, a line every 16 pixels.
 const COLUMNS: Array[int] = [114, 211]
 const COLUMN_WIDTH := 95
 const FIRST_LINE := 19
 const LINE := 16
 ## Where each move shows on Moves.
-const MOVE_PLACES: Array[Vector2] = [Vector2(8, 138), Vector2(162, 138), Vector2(8, 170), Vector2(162, 170)]
+const MOVE_PLACES: Array[Vector2] = [
+	Vector2(8, 138), Vector2(162, 138), Vector2(8, 170), Vector2(162, 170)
+]
 
 @export_group("Nodes")
 @export var picture: NodePath = ^"Top/Picture"
@@ -42,25 +46,60 @@ const MOVE_PLACES: Array[Vector2] = [Vector2(8, 138), Vector2(162, 138), Vector2
 
 @export_group("Texts")
 @export var texts_used: Dictionary[String, String] = {
-	"name": "wg.summary.name", "dex_number": "wg.summary.dex_number", "level": "wg.summary.level",
-	"type": "wg.summary.type", "trainer": "wg.summary.trainer", "trainer_id": "wg.summary.trainer_id",
-	"experience": "wg.summary.experience", "to_next": "wg.summary.to_next", "item": "wg.summary.item",
-	"no_item": "wg.summary.no_item", "met": "wg.summary.met", "nature": "wg.summary.nature",
-	"hp": "wg.summary.hp", "attack": "wg.summary.attack", "defense": "wg.summary.defense",
-	"special_attack": "wg.summary.special_attack", "special_defense": "wg.summary.special_defense",
-	"speed": "wg.summary.speed", "evs": "wg.summary.evs", "ivs": "wg.summary.ivs", "ability": "wg.summary.ability",
-	"pp": "wg.summary.pp", "category": "wg.summary.category", "power": "wg.summary.power",
-	"accuracy": "wg.summary.accuracy", "none": "wg.summary.none", "physical": "wg.summary.physical",
-	"special": "wg.summary.special", "status": "wg.summary.status", "shiny": "wg.summary.shiny",
-	"pokerus": "wg.summary.pokerus", "cured": "wg.summary.cured", "male": "wg.party.male", "female": "wg.party.female",
-	"egg_long": "wg.summary.egg_long", "egg_far": "wg.summary.egg_far", "egg_close": "wg.summary.egg_close",
-	"egg_soon": "wg.summary.egg_soon", "key_next": "wg.summary.key_next", "key_quit": "wg.summary.key_quit",
-	"key_switch": "wg.summary.key_switch", "key_cancel": "wg.summary.key_cancel", "key_select": "wg.summary.key_select",
-	"page_memo": "wg.summary.page_memo", "page_stats": "wg.summary.page_stats", "page_moves": "wg.summary.page_moves",
+	"name": "wg.summary.name",
+	"dex_number": "wg.summary.dex_number",
+	"level": "wg.summary.level",
+	"type": "wg.summary.type",
+	"trainer": "wg.summary.trainer",
+	"trainer_id": "wg.summary.trainer_id",
+	"experience": "wg.summary.experience",
+	"to_next": "wg.summary.to_next",
+	"item": "wg.summary.item",
+	"no_item": "wg.summary.no_item",
+	"met": "wg.summary.met",
+	"nature": "wg.summary.nature",
+	"hp": "wg.summary.hp",
+	"attack": "wg.summary.attack",
+	"defense": "wg.summary.defense",
+	"special_attack": "wg.summary.special_attack",
+	"special_defense": "wg.summary.special_defense",
+	"speed": "wg.summary.speed",
+	"evs": "wg.summary.evs",
+	"ivs": "wg.summary.ivs",
+	"ability": "wg.summary.ability",
+	"pp": "wg.summary.pp",
+	"category": "wg.summary.category",
+	"power": "wg.summary.power",
+	"accuracy": "wg.summary.accuracy",
+	"none": "wg.summary.none",
+	"physical": "wg.summary.physical",
+	"special": "wg.summary.special",
+	"status": "wg.summary.status",
+	"shiny": "wg.summary.shiny",
+	"pokerus": "wg.summary.pokerus",
+	"cured": "wg.summary.cured",
+	"male": "wg.party.male",
+	"female": "wg.party.female",
+	"egg_long": "wg.summary.egg_long",
+	"egg_far": "wg.summary.egg_far",
+	"egg_close": "wg.summary.egg_close",
+	"egg_soon": "wg.summary.egg_soon",
+	"key_next": "wg.summary.key_next",
+	"key_quit": "wg.summary.key_quit",
+	"key_switch": "wg.summary.key_switch",
+	"key_cancel": "wg.summary.key_cancel",
+	"key_select": "wg.summary.key_select",
+	"page_memo": "wg.summary.page_memo",
+	"page_stats": "wg.summary.page_stats",
+	"page_moves": "wg.summary.page_moves",
 }
 @export var status_texts: Dictionary[StringName, String] = {
-	&"poison": "wg.status.poison", &"toxic": "wg.status.toxic", &"paralysis": "wg.status.paralysis",
-	&"burn": "wg.status.burn", &"sleep": "wg.status.sleep", &"freeze": "wg.status.freeze",
+	&"poison": "wg.status.poison",
+	&"toxic": "wg.status.toxic",
+	&"paralysis": "wg.status.paralysis",
+	&"burn": "wg.status.burn",
+	&"sleep": "wg.status.sleep",
+	&"freeze": "wg.status.freeze",
 }
 
 var pokemon: WgPokemon
@@ -227,7 +266,11 @@ func _show_pokemon() -> void:
 	_put(name_label, _label(pokemon.display_name()))
 	var sign := ""
 	if not egg and not String(pokemon.species) in _config().gender_in_name:
-		sign = _word("male") if pokemon.gender == WgPokemon.Gender.MALE else (_word("female") if pokemon.gender == WgPokemon.Gender.FEMALE else "")
+		sign = (
+			_word("male")
+			if pokemon.gender == WgPokemon.Gender.MALE
+			else (_word("female") if pokemon.gender == WgPokemon.Gender.FEMALE else "")
+		)
 	_put(gender, sign)
 	var shown_marks: Array[String] = []
 	var ball := _item(pokemon.ball)
@@ -273,14 +316,26 @@ func _show_memo(holder: Node) -> void:
 	_line(holder, 1, 0, _word("dex_number"), "%03d" % dex_number())
 	_line(holder, 1, 1, _word("level"), str(pokemon.level))
 	_line(holder, 2, 0, _word("type"))
-	_line(holder, 2, 1, "", " / ".join(_type_names(pokemon.form_data().types if pokemon.form_data() != null else [])))
+	_line(
+		holder,
+		2,
+		1,
+		"",
+		" / ".join(_type_names(pokemon.form_data().types if pokemon.form_data() != null else []))
+	)
 	_line(holder, 3, 0, _word("trainer"), pokemon.trainer_name)
 	_line(holder, 3, 1, _word("trainer_id"), "%05d" % (pokemon.trainer_id % 100000))
 	_line(holder, 4, 0, _word("experience"))
 	_line(holder, 4, 1, "", str(pokemon.experience))
 	_line(holder, 5, 0, _word("to_next"))
 	_line(holder, 5, 1, "", str(to_next_level()))
-	_bar(holder, Vector2(COLUMNS[1], FIRST_LINE + 6 * LINE - 2), COLUMN_WIDTH, level_progress(), Color(0.35, 0.6, 0.95))
+	_bar(
+		holder,
+		Vector2(COLUMNS[1], FIRST_LINE + 6 * LINE - 2),
+		COLUMN_WIDTH,
+		level_progress(),
+		Color(0.35, 0.6, 0.95)
+	)
 	var item := _item(pokemon.held_item) if not pokemon.held_item.is_empty() else null
 	_line(holder, 6, 0, _word("item"))
 	_line(holder, 6, 1, "", _label(item.name) if item != null else _word("no_item"))
@@ -289,10 +344,21 @@ func _show_memo(holder: Node) -> void:
 
 func _show_stats(holder: Node) -> void:
 	var nature: WgNature = pokemon.nature_data()
-	_text(holder, Vector2(COLUMNS[0], FIRST_LINE), COLUMNS[1] + COLUMN_WIDTH - COLUMNS[0], _label(texts_used["nature"], {"nature": _label(nature.name) if nature != null else ""}))
+	_text(
+		holder,
+		Vector2(COLUMNS[0], FIRST_LINE),
+		COLUMNS[1] + COLUMN_WIDTH - COLUMNS[0],
+		_label(texts_used["nature"], {"nature": _label(nature.name) if nature != null else ""})
+	)
 	var most := maxi(pokemon.max_hp(), 1)
 	_line(holder, 1, 0, _word("hp"), "%d/%d" % [pokemon.hp, most])
-	_bar(holder, Vector2(COLUMNS[0], FIRST_LINE + 2 * LINE - 2), COLUMN_WIDTH, float(pokemon.hp) / most, Color(0.3, 0.8, 0.35))
+	_bar(
+		holder,
+		Vector2(COLUMNS[0], FIRST_LINE + 2 * LINE - 2),
+		COLUMN_WIDTH,
+		float(pokemon.hp) / most,
+		Color(0.3, 0.8, 0.35)
+	)
 	_numbers(holder, 1, &"hp")
 	for at in STATS.size():
 		var stat := STATS[at]
@@ -303,16 +369,39 @@ func _show_stats(holder: Node) -> void:
 		if raised or lowered:
 			made.modulate = _config().raised_color if raised else _config().lowered_color
 		_numbers(holder, at + 2, stat)
-	var ability: WgAbility = abilities.find(pokemon.ability) if abilities != null and not pokemon.ability.is_empty() else null
+	var ability: WgAbility = (
+		abilities.find(pokemon.ability)
+		if abilities != null and not pokemon.ability.is_empty()
+		else null
+	)
 	var ability_name := _label(ability.name) if ability != null else ""
-	_text(holder, Vector2(13, 138), 294, "%s : %s" % [_word("ability"), ability_name] if not _word("ability").ends_with(":") else "%s %s" % [_word("ability"), ability_name])
+	_text(
+		holder,
+		Vector2(13, 138),
+		294,
+		(
+			"%s : %s" % [_word("ability"), ability_name]
+			if not _word("ability").ends_with(":")
+			else "%s %s" % [_word("ability"), ability_name]
+		)
+	)
 	_text(holder, Vector2(13, 154), 294, _label(ability.description) if ability != null else "")
 
 
 ## A stat's EVs and IVs, beside its line.
 func _numbers(holder: Node, line: int, stat: StringName) -> void:
-	_text(holder, Vector2(216, FIRST_LINE + line * LINE), 44, _label(texts_used["evs"], {"value": pokemon.evs.get(stat, 0)}))
-	_text(holder, Vector2(262, FIRST_LINE + line * LINE), 44, _label(texts_used["ivs"], {"value": pokemon.ivs.get(stat, 0)}))
+	_text(
+		holder,
+		Vector2(216, FIRST_LINE + line * LINE),
+		44,
+		_label(texts_used["evs"], {"value": pokemon.evs.get(stat, 0)})
+	)
+	_text(
+		holder,
+		Vector2(262, FIRST_LINE + line * LINE),
+		44,
+		_label(texts_used["ivs"], {"value": pokemon.ivs.get(stat, 0)})
+	)
 
 
 func _show_moves(holder: Node) -> void:
@@ -320,10 +409,26 @@ func _show_moves(holder: Node) -> void:
 		var slot := pokemon.moves[at]
 		var move: WgMove = _move(slot.move)
 		var place := MOVE_PLACES[at] if at < MOVE_PLACES.size() else MOVE_PLACES[0]
-		var shown := _text(holder, place, 150, "%s%s" % ["> " if picking and at == move_cursor else "", _label(move.name) if move != null else String(slot.move)])
+		var shown := _text(
+			holder,
+			place,
+			150,
+			(
+				"%s%s"
+				% [
+					"> " if picking and at == move_cursor else "",
+					_label(move.name) if move != null else String(slot.move)
+				]
+			)
+		)
 		if at == move_held:
 			shown.modulate = Color(0.5, 0.95, 0.5)
-		_text(holder, place + Vector2(0, 14), 70, ", ".join(_type_names([move.type])) if move != null else "")
+		_text(
+			holder,
+			place + Vector2(0, 14),
+			70,
+			", ".join(_type_names([move.type])) if move != null else ""
+		)
 		_text(holder, place + Vector2(70, 14), 80, "%s %d/%d" % [_word("pp"), slot.pp, slot.max_pp])
 	if pokemon.moves.is_empty():
 		return
@@ -334,8 +439,15 @@ func _show_moves(holder: Node) -> void:
 	_line(holder, 0, 0, _word("type"), ", ".join(_type_names([move.type])))
 	_line(holder, 1, 0, _word("category"), _word(["physical", "special", "status"][move.category]))
 	_line(holder, 2, 0, _word("power"), str(move.power) if move.power > 0 else _word("none"))
-	_line(holder, 3, 0, _word("accuracy"), str(move.accuracy) if move.accuracy > 0 else _word("none"))
-	_text(holder, Vector2(COLUMNS[0], FIRST_LINE + 4 * LINE), COLUMNS[1] + COLUMN_WIDTH - COLUMNS[0], _label(move.description))
+	_line(
+		holder, 3, 0, _word("accuracy"), str(move.accuracy) if move.accuracy > 0 else _word("none")
+	)
+	_text(
+		holder,
+		Vector2(COLUMNS[0], FIRST_LINE + 4 * LINE),
+		COLUMNS[1] + COLUMN_WIDTH - COLUMNS[0],
+		_label(move.description)
+	)
 
 
 ## The keys' line: what each key does now.
@@ -347,8 +459,18 @@ func _show_keys() -> void:
 	if list.size() > 1:
 		parts.append(_word("key_next"))
 	if not pokemon.is_egg():
-		parts.append("< " + _word("page_" + String(PAGES[wrapi(PAGES.find(page_shown) - 1, 0, PAGES.size())])))
-		parts.append(_word("page_" + String(PAGES[wrapi(PAGES.find(page_shown) + 1, 0, PAGES.size())])) + " >")
+		parts.append(
+			(
+				"< "
+				+ _word("page_" + String(PAGES[wrapi(PAGES.find(page_shown) - 1, 0, PAGES.size())]))
+			)
+		)
+		parts.append(
+			(
+				_word("page_" + String(PAGES[wrapi(PAGES.find(page_shown) + 1, 0, PAGES.size())]))
+				+ " >"
+			)
+		)
 	if page_shown == &"moves" and not pokemon.moves.is_empty():
 		parts.append(_word("key_select"))
 	parts.append(_word("key_quit"))
@@ -357,18 +479,36 @@ func _show_keys() -> void:
 
 ## Its memo: when and where it was caught, at which level.
 func memo() -> String:
-	var day := Time.get_datetime_dict_from_unix_time(pokemon.caught_at + Time.get_time_zone_from_system().get("bias", 0) * 60)
-	var zone: WgZone = zones.find(pokemon.caught_in) if zones != null and not pokemon.caught_in.is_empty() else null
-	return _label(texts_used["met"], {
-		"day": "%02d" % day["day"], "month": "%02d" % day["month"], "year": "%04d" % day["year"],
-		"level": pokemon.caught_level, "zone": _label(zone.name) if zone != null else "",
-	})
+	var day := Time.get_datetime_dict_from_unix_time(
+		pokemon.caught_at + Time.get_time_zone_from_system().get("bias", 0) * 60
+	)
+	var zone: WgZone = (
+		zones.find(pokemon.caught_in)
+		if zones != null and not pokemon.caught_in.is_empty()
+		else null
+	)
+	return _label(
+		texts_used["met"],
+		{
+			"day": "%02d" % day["day"],
+			"month": "%02d" % day["month"],
+			"year": "%04d" % day["year"],
+			"level": pokemon.caught_level,
+			"zone": _label(zone.name) if zone != null else "",
+		}
+	)
 
 
 ## How close an egg is to hatching, as the reference's egg watch.
 func _egg_text() -> String:
 	var left := pokemon.steps_left
-	return _word("egg_long" if left > 10240 else ("egg_far" if left > 2560 else ("egg_close" if left > 1280 else "egg_soon")))
+	return _word(
+		(
+			"egg_long"
+			if left > 10240
+			else ("egg_far" if left > 2560 else ("egg_close" if left > 1280 else "egg_soon"))
+		)
+	)
 
 
 ## Its number in the Pokédex shown; 0 if it is not in it.
@@ -381,7 +521,13 @@ func to_next_level() -> int:
 	if pokemon.level >= _level_limit():
 		return 0
 	var form := pokemon.form_data()
-	return maxi(WgExperience.total(form.growth_rate if form != null else 0, pokemon.level + 1) - pokemon.experience, 0)
+	return maxi(
+		(
+			WgExperience.total(form.growth_rate if form != null else 0, pokemon.level + 1)
+			- pokemon.experience
+		),
+		0
+	)
 
 
 ## How far into its level it is, 0 to 1; 1 at the level limit.
@@ -454,7 +600,9 @@ func _text(holder: Node, at: Vector2, width: float, text: String) -> Label:
 	label.visible = true
 	label.position = at
 	label.size = Vector2(width, LINE)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if width > COLUMN_WIDTH else TextServer.AUTOWRAP_OFF
+	label.autowrap_mode = (
+		TextServer.AUTOWRAP_WORD_SMART if width > COLUMN_WIDTH else TextServer.AUTOWRAP_OFF
+	)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.modulate = Color.WHITE
 	label.text = text
@@ -491,4 +639,3 @@ func _put(path: NodePath, text: String) -> void:
 	var node := get_node_or_null(path) as Label
 	if node != null:
 		node.text = text
-

@@ -8,8 +8,7 @@ const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _Catalog := preload("res://addons/wildgrass/pokemon/catalog.gd")
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 
 var _paths: _Paths
 var _catalog: _Catalog
@@ -41,7 +40,11 @@ func add_source(read: Callable, ids := Callable()) -> void:
 func number_of(id: StringName) -> int:
 	if _index.is_empty():
 		var path := _paths.resolve(&"pokemon", "index.json")
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if not path.is_empty() and FileAccess.file_exists(path) else null
+		var parsed: Variant = (
+			JSON.parse_string(FileAccess.get_file_as_string(path))
+			if not path.is_empty() and FileAccess.file_exists(path)
+			else null
+		)
 		_index = parsed if parsed is Dictionary else {"": 0}
 	if _index.has(str(id)) and not _catalog.is_registered(id):
 		return int(_index[str(id)])
@@ -86,7 +89,9 @@ func form(id: StringName, form_number := 0) -> WgSpeciesForm:
 	if species.forms.is_empty() or species.forms[0] == null:
 		_warn_once("species '%s' has no form" % id)
 		return null
-	_warn_once("species '%s' has no form %d; form %d instead" % [id, form_number, species.forms[0].form])
+	_warn_once(
+		"species '%s' has no form %d; form %d instead" % [id, form_number, species.forms[0].form]
+	)
 	return species.forms[0]
 
 
@@ -108,8 +113,10 @@ func all() -> Array[WgSpecies]:
 	var found: Array[WgSpecies] = []
 	for species: Resource in _catalog.all():
 		found.append(_prepared(species as WgSpecies))
-	found.sort_custom(func(a: WgSpecies, b: WgSpecies) -> bool:
-		return a.number < b.number if a.number != b.number else String(a.id) < String(b.id))
+	found.sort_custom(
+		func(a: WgSpecies, b: WgSpecies) -> bool:
+			return a.number < b.number if a.number != b.number else String(a.id) < String(b.id)
+	)
 	return found
 
 

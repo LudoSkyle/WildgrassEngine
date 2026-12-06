@@ -9,7 +9,9 @@ var _gifts: Array[String] = []
 func before_test() -> void:
 	_world = World.new(self)
 	_gifts = []
-	_world.bag.given.connect(func(id: StringName, count: int) -> void: _gifts.append("%s %d" % [id, count]))
+	_world.bag.given.connect(
+		func(id: StringName, count: int) -> void: _gifts.append("%s %d" % [id, count])
+	)
 	for entry: Array in [[&"potion", &"medicine", true], [&"bell", &"key_items", false]]:
 		var item := WgItem.new()
 		item.id = entry[0]
@@ -76,7 +78,9 @@ func test_an_item_of_a_reveal_pocket_shows_while_written_then_goes_on_by_itself(
 		done[0] = true
 	talk.call()
 	assert_object(_reveal()).is_not_null()
-	assert_object((_reveal().get_node("Panel/Icon") as TextureRect).texture).is_same(_world.items.item(&"bell").icon)
+	assert_object((_reveal().get_node("Panel/Icon") as TextureRect).texture).is_same(
+		_world.items.item(&"bell").icon
+	)
 	_press("ui_accept")
 	assert_str(_box().shown_text()).is_equal("You got the Bell!")
 	_press("ui_accept")

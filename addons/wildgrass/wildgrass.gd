@@ -19,197 +19,292 @@ const SCREEN_LAYER := 100
 var services := WgServices.new()
 
 var paths: WgPathsService:
-	get: return services.paths
-	set(_value): _refuse_replace(&"paths")
+	get:
+		return services.paths
+	set(_value):
+		_refuse_replace(&"paths")
 
-@warning_ignore("shadowed_global_identifier")
-var log: WgLogService:
-	get: return services.log
-	set(_value): _refuse_replace(&"log")
+@warning_ignore("shadowed_global_identifier") var log: WgLogService:
+	get:
+		return services.log
+	set(_value):
+		_refuse_replace(&"log")
 
 var config: WgConfigService:
-	get: return services.config
-	set(_value): _refuse_replace(&"config")
+	get:
+		return services.config
+	set(_value):
+		_refuse_replace(&"config")
 
 var display: WgDisplayService:
-	get: return services.display
-	set(_value): _refuse_replace(&"display")
+	get:
+		return services.display
+	set(_value):
+		_refuse_replace(&"display")
 
 var hooks: WgHooksService:
-	get: return services.hooks
-	set(_value): _refuse_replace(&"hooks")
+	get:
+		return services.hooks
+	set(_value):
+		_refuse_replace(&"hooks")
 
 var clock: WgClockService:
-	get: return services.clock
-	set(_value): _refuse_replace(&"clock")
+	get:
+		return services.clock
+	set(_value):
+		_refuse_replace(&"clock")
 
 var texts: WgTextsService:
-	get: return services.texts
-	set(_value): _refuse_replace(&"texts")
+	get:
+		return services.texts
+	set(_value):
+		_refuse_replace(&"texts")
 
 var screens: WgScreensService:
-	get: return services.screens
-	set(_value): _refuse_replace(&"screens")
+	get:
+		return services.screens
+	set(_value):
+		_refuse_replace(&"screens")
 
 var maps: WgMapsService:
-	get: return services.maps
-	set(_value): _refuse_replace(&"maps")
+	get:
+		return services.maps
+	set(_value):
+		_refuse_replace(&"maps")
 
 var tiles: WgTilesService:
-	get: return services.tiles
-	set(_value): _refuse_replace(&"tiles")
+	get:
+		return services.tiles
+	set(_value):
+		_refuse_replace(&"tiles")
 
 var walkers: WgWalkersService:
-	get: return services.walkers
-	set(_value): _refuse_replace(&"walkers")
+	get:
+		return services.walkers
+	set(_value):
+		_refuse_replace(&"walkers")
 
 var events: WgEventsService:
-	get: return services.events
-	set(_value): _refuse_replace(&"events")
+	get:
+		return services.events
+	set(_value):
+		_refuse_replace(&"events")
 
 var followers: WgFollowersService:
-	get: return services.followers
-	set(_value): _refuse_replace(&"followers")
+	get:
+		return services.followers
+	set(_value):
+		_refuse_replace(&"followers")
 
 var story: WgStoryService:
-	get: return services.story
-	set(_value): _refuse_replace(&"story")
+	get:
+		return services.story
+	set(_value):
+		_refuse_replace(&"story")
 
 var quests: WgQuestsService:
-	get: return services.quests
-	set(_value): _refuse_replace(&"quests")
+	get:
+		return services.quests
+	set(_value):
+		_refuse_replace(&"quests")
 
 var items: WgItemsService:
-	get: return services.items
-	set(_value): _refuse_replace(&"items")
+	get:
+		return services.items
+	set(_value):
+		_refuse_replace(&"items")
 
 var bag: WgBagService:
-	get: return services.bag
-	set(_value): _refuse_replace(&"bag")
+	get:
+		return services.bag
+	set(_value):
+		_refuse_replace(&"bag")
 
 var dialogue: WgDialogueService:
-	get: return services.dialogue
-	set(_value): _refuse_replace(&"dialogue")
+	get:
+		return services.dialogue
+	set(_value):
+		_refuse_replace(&"dialogue")
 
 var save: WgSaveService:
-	get: return services.save
-	set(_value): _refuse_replace(&"save")
+	get:
+		return services.save
+	set(_value):
+		_refuse_replace(&"save")
 
 var menu: WgMenuService:
-	get: return services.menu
-	set(_value): _refuse_replace(&"menu")
+	get:
+		return services.menu
+	set(_value):
+		_refuse_replace(&"menu")
 
 var options: WgOptionsService:
-	get: return services.options
-	set(_value): _refuse_replace(&"options")
+	get:
+		return services.options
+	set(_value):
+		_refuse_replace(&"options")
 
 var title: WgTitleService:
-	get: return services.title
-	set(_value): _refuse_replace(&"title")
+	get:
+		return services.title
+	set(_value):
+		_refuse_replace(&"title")
 
 var species: WgSpeciesService:
-	get: return services.species
-	set(_value): _refuse_replace(&"species")
+	get:
+		return services.species
+	set(_value):
+		_refuse_replace(&"species")
 
 var types: WgTypesService:
-	get: return services.types
-	set(_value): _refuse_replace(&"types")
+	get:
+		return services.types
+	set(_value):
+		_refuse_replace(&"types")
 
 var moves: WgMovesService:
-	get: return services.moves
-	set(_value): _refuse_replace(&"moves")
+	get:
+		return services.moves
+	set(_value):
+		_refuse_replace(&"moves")
 
 var abilities: WgAbilitiesService:
-	get: return services.abilities
-	set(_value): _refuse_replace(&"abilities")
+	get:
+		return services.abilities
+	set(_value):
+		_refuse_replace(&"abilities")
 
 var natures: WgNaturesService:
-	get: return services.natures
-	set(_value): _refuse_replace(&"natures")
+	get:
+		return services.natures
+	set(_value):
+		_refuse_replace(&"natures")
 
 var trainer: WgTrainerService:
-	get: return services.trainer
-	set(_value): _refuse_replace(&"trainer")
+	get:
+		return services.trainer
+	set(_value):
+		_refuse_replace(&"trainer")
 
 var pokemon: WgPokemonService:
-	get: return services.pokemon
-	set(_value): _refuse_replace(&"pokemon")
+	get:
+		return services.pokemon
+	set(_value):
+		_refuse_replace(&"pokemon")
 
 var party: WgPartyService:
-	get: return services.party
-	set(_value): _refuse_replace(&"party")
+	get:
+		return services.party
+	set(_value):
+		_refuse_replace(&"party")
 
 var boxes: WgBoxesService:
-	get: return services.boxes
-	set(_value): _refuse_replace(&"boxes")
+	get:
+		return services.boxes
+	set(_value):
+		_refuse_replace(&"boxes")
 
 var item_effects: WgItemEffectsService:
-	get: return services.item_effects
-	set(_value): _refuse_replace(&"item_effects")
+	get:
+		return services.item_effects
+	set(_value):
+		_refuse_replace(&"item_effects")
 
 var screen: WgScreenService:
-	get: return services.screen
-	set(_value): _refuse_replace(&"screen")
+	get:
+		return services.screen
+	set(_value):
+		_refuse_replace(&"screen")
 
 var particles: WgParticlesService:
-	get: return services.particles
-	set(_value): _refuse_replace(&"particles")
+	get:
+		return services.particles
+	set(_value):
+		_refuse_replace(&"particles")
 
 var player_look: WgPlayerLookService:
-	get: return services.player_look
-	set(_value): _refuse_replace(&"player_look")
+	get:
+		return services.player_look
+	set(_value):
+		_refuse_replace(&"player_look")
 
 var pokedex: WgPokedexService:
-	get: return services.pokedex
-	set(_value): _refuse_replace(&"pokedex")
+	get:
+		return services.pokedex
+	set(_value):
+		_refuse_replace(&"pokedex")
 
 var encounters: WgEncountersService:
-	get: return services.encounters
-	set(_value): _refuse_replace(&"encounters")
+	get:
+		return services.encounters
+	set(_value):
+		_refuse_replace(&"encounters")
 
 var battles: WgBattlesService:
-	get: return services.battles
-	set(_value): _refuse_replace(&"battles")
+	get:
+		return services.battles
+	set(_value):
+		_refuse_replace(&"battles")
 
 var audio: WgAudioService:
-	get: return services.audio
-	set(_value): _refuse_replace(&"audio")
+	get:
+		return services.audio
+	set(_value):
+		_refuse_replace(&"audio")
 
 var daytime: WgDaytimeService:
-	get: return services.daytime
-	set(_value): _refuse_replace(&"daytime")
+	get:
+		return services.daytime
+	set(_value):
+		_refuse_replace(&"daytime")
 
 var berries: WgBerriesService:
-	get: return services.berries
-	set(_value): _refuse_replace(&"berries")
+	get:
+		return services.berries
+	set(_value):
+		_refuse_replace(&"berries")
 
 var weather: WgWeatherService:
-	get: return services.weather
-	set(_value): _refuse_replace(&"weather")
+	get:
+		return services.weather
+	set(_value):
+		_refuse_replace(&"weather")
 
 var grass: WgGrassService:
-	get: return services.grass
-	set(_value): _refuse_replace(&"grass")
+	get:
+		return services.grass
+	set(_value):
+		_refuse_replace(&"grass")
 
 var footprints: WgFootprintsService:
-	get: return services.footprints
-	set(_value): _refuse_replace(&"footprints")
+	get:
+		return services.footprints
+	set(_value):
+		_refuse_replace(&"footprints")
 
 var reflections: WgReflectionsService:
-	get: return services.reflections
-	set(_value): _refuse_replace(&"reflections")
+	get:
+		return services.reflections
+	set(_value):
+		_refuse_replace(&"reflections")
 
 var zones: WgZonesService:
-	get: return services.zones
-	set(_value): _refuse_replace(&"zones")
+	get:
+		return services.zones
+	set(_value):
+		_refuse_replace(&"zones")
 
 var debug: WgDebugService:
-	get: return services.debug
-	set(_value): _refuse_replace(&"debug")
+	get:
+		return services.debug
+	set(_value):
+		_refuse_replace(&"debug")
 
 var debug_tools: WgDebugToolsService:
-	get: return services.debug_tools
-	set(_value): _refuse_replace(&"debug_tools")
+	get:
+		return services.debug_tools
+	set(_value):
+		_refuse_replace(&"debug_tools")
 
 ## Reads every data resource at start (foundation: Data).
 var data: WgDataService
@@ -246,9 +341,24 @@ func _init() -> void:
 	# The national Pokédex ordered once the species are read: the reference
 	# reads its Pokédexes as it starts.
 	data.loaded.connect(pokedex.national)
-	data.start([items, species._catalog, moves._catalog, abilities._catalog, natures._catalog, types._catalog])
+	data.start(
+		[
+			items,
+			species._catalog,
+			moves._catalog,
+			abilities._catalog,
+			natures._catalog,
+			types._catalog
+		]
+	)
 	title.data = data
-	menu.add_entry(&"pokedex", "wg.menu.pokedex", _open_pokedex, (config.get_config(&"pokedex") as WgPokedexConfig).condition, &"bag")
+	menu.add_entry(
+		&"pokedex",
+		"wg.menu.pokedex",
+		_open_pokedex,
+		(config.get_config(&"pokedex") as WgPokedexConfig).condition,
+		&"bag"
+	)
 	menu.add_entry(&"pokemon", "wg.menu.pokemon", _open_party, "party:any", &"bag")
 
 
@@ -256,7 +366,16 @@ func _init() -> void:
 ## subclass in the project setting. Assigning one later would link it to no
 ## other service, so it is refused, said, and the engine's kept.
 func _refuse_replace(service_name: StringName) -> void:
-	log.error(&"engine", "Wildgrass.%s cannot be replaced once the engine is built: name a subclass in the project setting %s%s" % [service_name, SERVICE_SETTING_PREFIX, service_name])
+	log.error(
+		&"engine",
+		(
+			(
+				"Wildgrass.%s cannot be replaced once the engine is built: "
+				+ "name a subclass in the project setting %s%s"
+			)
+			% [service_name, SERVICE_SETTING_PREFIX, service_name]
+		)
+	)
 
 
 ## The pause menu's Pokédex entry.
@@ -279,8 +398,10 @@ func _open_party() -> bool:
 
 
 func _ready() -> void:
-	paths.asset_missing.connect(func(path: String, requester: String) -> void:
-		log.warn(&"paths", "%s, requested by %s" % [path, requester]))
+	paths.asset_missing.connect(
+		func(path: String, requester: String) -> void:
+			log.warn(&"paths", "%s, requested by %s" % [path, requester])
+	)
 	log.configure(config.get_config(&"log") as WgLogConfig)
 	# The display config's, given or by default; a project that chose its
 	# window in Godot's settings and gives none keeps that window.

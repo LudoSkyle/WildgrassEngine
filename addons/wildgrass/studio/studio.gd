@@ -36,8 +36,18 @@ const TITLES := "titles/"
 ## On the map, its X opens the menu (`_StudioKeys.MENU`, with Escape) and
 ## its B held runs.
 const MOVEMENT := {
-	"walk_pace": 3.75, "run_pace": 7.5, "actions": {"menu": "menu", "run": "ui_cancel"},
-	"cadence": [[0.9375, 60.0 / 11.0], [1.875, 6.0], [3.75, 60.0 / 9.0], [7.5, 60.0 / 7.0], [15.0, 10.0], [30.0, 12.0]],
+	"walk_pace": 3.75,
+	"run_pace": 7.5,
+	"actions": {"menu": "menu", "run": "ui_cancel"},
+	"cadence":
+	[
+		[0.9375, 60.0 / 11.0],
+		[1.875, 6.0],
+		[3.75, 60.0 / 9.0],
+		[7.5, 60.0 / 7.0],
+		[15.0, 10.0],
+		[30.0, 12.0]
+	],
 }
 ## The reference's switches and variables for battles: no escape, no
 ## experience, its scaled and hard ways; the return point a defeat sends the
@@ -45,13 +55,23 @@ const MOVEMENT := {
 ## catching (feature 33), and what the balls read: a cave or water under
 ## the player, the night's switch.
 const BATTLE := {
-	"no_escape_flag": "switch_41", "no_experience_flag": "switch_42", "scaled_experience_flag": "switch_50",
-	"hard_experience_flag": "switch_40", "return_map_variable": "variable_47", "return_x_variable": "variable_48",
-	"return_y_variable": "variable_49", "defeat_common_event": 3, "no_catch_flag": "switch_43",
-	"cave_condition": "on:system_tag=cave", "surfing_condition": "on:system_tag=pond|on:system_tag=sea", "night_condition": "switch_12",
+	"no_escape_flag": "switch_41",
+	"no_experience_flag": "switch_42",
+	"scaled_experience_flag": "switch_50",
+	"hard_experience_flag": "switch_40",
+	"return_map_variable": "variable_47",
+	"return_x_variable": "variable_48",
+	"return_y_variable": "variable_49",
+	"defeat_common_event": 3,
+	"no_catch_flag": "switch_43",
+	"cave_condition": "on:system_tag=cave",
+	"surfing_condition": "on:system_tag=pond|on:system_tag=sea",
+	"night_condition": "switch_12",
 }
 ## What Studio's paths cost through a cell of these system tags; others 10.
-const PATH_COSTS: Dictionary[String, int] = {"road": 2, "sand": 4, "swamp_border": 20, "deep_swamp": 30, "mach_bike": 1000, "grass": 20}
+const PATH_COSTS: Dictionary[String, int] = {
+	"road": 2, "sand": 4, "swamp_border": 20, "deep_swamp": 30, "mach_bike": 1000, "grass": 20
+}
 ## The keys of the engine's words, and the Studio text line that says them.
 ## The others (a line with Studio's own variables, or none) are the game's.
 const LABELS: Dictionary[String, String] = {
@@ -284,7 +304,14 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.evolution.evolving": {"PKNICK(0000)": "pokemon"},
 	"wg.evolution.stopped": {"PKNICK(0000)": "pokemon"},
 	"wg.evolution.evolved": {"PKNICK(0000)": "pokemon", "PKNAME(0001)": "species"},
-	"wg.summary.met": {"NUM2(0000)": "year", "NUM2(0001)": "month", "NUM2(0002)": "day", "NUM3(0003)": "level", "0105(0004)": "zone"},
+	"wg.summary.met":
+	{
+		"NUM2(0000)": "year",
+		"NUM2(0001)": "month",
+		"NUM2(0002)": "day",
+		"NUM3(0003)": "level",
+		"0105(0004)": "zone"
+	},
 }
 ## The labels whose line names a word between two color codes: that word
 ## is the placeholder given (the nature sentence's nature's name).
@@ -299,8 +326,7 @@ const LABEL_SINGULAR: Array[String] = ["wg.battle.item.used"]
 ## name, Studio's second box ("Box 2", "ボックス２") said for any number.
 const LABEL_NUMBERS: Dictionary[String, String] = {"wg.box.name": "number"}
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## Studio's text files.
 var texts: _StudioTexts
 ## True once installed.
@@ -333,19 +359,27 @@ var _waits := RegEx.create_from_string("\\[WAIT ([0-9]+)\\]")
 ## Studio's gender branch, `[VAR GENDBR(00FF,GGBB)]` then text: its first
 ## `BB` letters for a boy, the next `GG` for a girl, then the rest.
 ## Studio's plural branch: `[VAR NUMBRNCH(index,lengths)]` then the forms.
-var _plural_branch := RegEx.create_from_string("\\[VAR (NUMBRNCH)\\(([0-9A-Fa-f]{4}),([0-9A-Fa-f]{4})\\)\\]([^\\[]*)")
+var _plural_branch := RegEx.create_from_string(
+	"\\[VAR (NUMBRNCH)\\(([0-9A-Fa-f]{4}),([0-9A-Fa-f]{4})\\)\\]([^\\[]*)"
+)
 ## A code's name and first value: `NUM7(0001,002C)` read as `NUM7(0001)`.
 var _short_code := RegEx.create_from_string("^([^(]+\\([^,)]*)")
-var _gender_branch := RegEx.create_from_string("\\[VAR GENDBR\\([0-9A-Fa-f]{4},([0-9A-Fa-f]{4})\\)\\]([^\\[]*)")
+var _gender_branch := RegEx.create_from_string(
+	"\\[VAR GENDBR\\([0-9A-Fa-f]{4},([0-9A-Fa-f]{4})\\)\\]([^\\[]*)"
+)
 ## A word between two color codes, whatever its letters.
-var _colored := RegEx.create_from_string("\\[VAR COLOR\\(\\d+\\)\\][^\\[]+\\[VAR COLOR\\(\\d+\\)\\]")
+var _colored := RegEx.create_from_string(
+	"\\[VAR COLOR\\(\\d+\\)\\][^\\[]+\\[VAR COLOR\\(\\d+\\)\\]"
+)
 ## The last number of a line, its digits ASCII or fullwidth.
 var _last_number := RegEx.create_from_string("[0-9０-９]+(?!.*[0-9０-９])")
 ## A number or a full stop, then spaces before a word and its colon.
 var _breaks := RegEx.create_from_string("([\\d.}])\\s+(?=[^\\s:]+ ?:)")
 
 
-func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks) -> void:
+func _init(
+	paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks
+) -> void:
 	_paths = paths
 	log = logger
 	_config = config_registry
@@ -448,7 +482,11 @@ func uninstall() -> void:
 func config_file(file_name: String) -> Dictionary:
 	if not _files.has(file_name):
 		var path := _paths.resolve(&"data", "configs/%s.json" % file_name)
-		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+		var data: Variant = (
+			JSON.parse_string(FileAccess.get_file_as_string(path))
+			if FileAccess.file_exists(path)
+			else null
+		)
 		if FileAccess.file_exists(path) and not data is Dictionary:
 			log.error(&"studio", "%s: not a JSON object" % path.get_file())
 		_files[file_name] = data if data is Dictionary else {}
@@ -466,17 +504,40 @@ func _fields(file_name: String, names: Dictionary) -> Dictionary:
 
 
 func _display() -> Dictionary:
-	return _fields("display_config", {"gameResolution": "resolution", "windowScale": "window_scale", "isFullscreen": "fullscreen"})
+	return _fields(
+		"display_config",
+		{
+			"gameResolution": "resolution",
+			"windowScale": "window_scale",
+			"isFullscreen": "fullscreen"
+		}
+	)
 
 
 func _language() -> Dictionary:
-	return _fields("language_config", {"defaultLanguage": "default", "choosableLanguageCode": "choosable", "choosableLanguageTexts": "names"})
+	return _fields(
+		"language_config",
+		{
+			"defaultLanguage": "default",
+			"choosableLanguageCode": "choosable",
+			"choosableLanguageTexts": "names"
+		}
+	)
 
 
 func _save() -> Dictionary:
 	if int(config_file("save_config").get("saveKey", 0)) != 0:
-		log.warn(&"studio", "save_config.json: saveKey is for Studio's binary saves; games are written as JSON, not encrypted")
-	return _fields("save_config", {"maximumSave": "slots", "baseFilename": "file", "isCanSaveOnAnySave": "save_anywhere"})
+		log.warn(
+			&"studio",
+			(
+				"save_config.json: saveKey is for Studio's binary saves; "
+				+ "games are written as JSON, not encrypted"
+			)
+		)
+	return _fields(
+		"save_config",
+		{"maximumSave": "slots", "baseFilename": "file", "isCanSaveOnAnySave": "save_anywhere"}
+	)
 
 
 func _options() -> Dictionary:
@@ -506,17 +567,25 @@ func _boxes() -> Dictionary:
 ## Studio's splashes, its language at first launch, its controls' delay, its
 ## game's name, its title images when they exist; no prompt.
 func _title() -> Dictionary:
-	var given := _fields("scene_title_config", {"isLanguageSelectionEnabled": "choose_language", "controlWaitTime": "controls_delay"})
+	var given := _fields(
+		"scene_title_config",
+		{"isLanguageSelectionEnabled": "choose_language", "controlWaitTime": "controls_delay"}
+	)
 	var splashes: Variant = config_file("scene_title_config").get("additionalSplashes")
 	if splashes is Array:
-		given["splashes"] = (splashes as Array).map(func(splash: Variant) -> String: return _paths.resolve(&"graphics", TITLES + "%s.png" % splash))
+		given["splashes"] = (splashes as Array).map(
+			func(splash: Variant) -> String:
+				return _paths.resolve(&"graphics", TITLES + "%s.png" % splash)
+		)
 	given.merge(_fields("infos_config", {"gameTitle": "name"}))
 	given["show_prompt"] = false
 	var music := str(config_file("scene_title_config").get("bgmName", ""))
 	if not music.is_empty():
 		given["music"] = _paths.resolve(&"studio", music)
 	for field: String in ["background", "logo"]:
-		var path := _paths.resolve(&"graphics", TITLES + ("title" if field == "logo" else field) + ".png")
+		var path := _paths.resolve(
+			&"graphics", TITLES + ("title" if field == "logo" else field) + ".png"
+		)
 		if _paths.exists(path):
 			given[field] = path
 	return given
@@ -528,9 +597,12 @@ func _title() -> Dictionary:
 ## `choose.wav`: a game exported tells case apart); one not found as named.
 func _audio() -> Dictionary:
 	var data := _paths.resolve(&"data", "")
-	var sounds := _StudioSounds.named_sounds(config_file("sound_design_config"), func(_kind: String, design_name: String) -> String:
-		var found := _StudioSounds.design_file(data, design_name)
-		return found if not found.is_empty() else _paths.resolve(&"studio", design_name))
+	var sounds := _StudioSounds.named_sounds(
+		config_file("sound_design_config"),
+		func(_kind: String, design_name: String) -> String:
+			var found := _StudioSounds.design_file(data, design_name)
+			return found if not found.is_empty() else _paths.resolve(&"studio", design_name)
+	)
 	var given := {"folders": {"music": "bgm", "ambience": "bgs", "jingles": "me", "effects": "se"}}
 	if not sounds.is_empty():
 		given["sounds"] = sounds
@@ -540,7 +612,10 @@ func _audio() -> Dictionary:
 ## Studio's berry trees' sheets, where the project keeps its characters
 ## (feature 28).
 func _berries() -> Dictionary:
-	return {"planted_sheet": _paths.resolve(&"graphics", "characters/z_bp.png"), "sheets": _paths.resolve(&"graphics", "characters/z_b{number}.png")}
+	return {
+		"planted_sheet": _paths.resolve(&"graphics", "characters/z_bp.png"),
+		"sheets": _paths.resolve(&"graphics", "characters/z_b{number}.png")
+	}
 
 
 func _pokemon() -> Dictionary:
@@ -552,7 +627,12 @@ func _pokemon() -> Dictionary:
 ## Studio's look (feature 27): its fonts, windowskins, interface pictures
 ## and frames where the project keeps them.
 func _look() -> Dictionary:
-	return _StudioLookSource.read(_paths.resolve(&"data", ""), _paths.resolve(&"studio", "Fonts/"), _paths.resolve(&"graphics", "windowskins/"), _paths.resolve(&"graphics", "interface/"))
+	return _StudioLookSource.read(
+		_paths.resolve(&"data", ""),
+		_paths.resolve(&"studio", "Fonts/"),
+		_paths.resolve(&"graphics", "windowskins/"),
+		_paths.resolve(&"graphics", "interface/")
+	)
 
 
 ## The reference's switches of the moments of the day (feature 31).
@@ -585,7 +665,9 @@ func _add_translations() -> void:
 				translation.locale = _locale_of(column, columns)
 				by_column[column] = translation
 			# Studio's `%<name>s` is the engine's `{name}`.
-			by_column[column].add_message(label, _label_codes(label, _placeholders.sub(cells[column], "{$1}", true)))
+			by_column[column].add_message(
+				label, _label_codes(label, _placeholders.sub(cells[column], "{$1}", true))
+			)
 	for column: String in by_column:
 		TranslationServer.add_translation(by_column[column])
 		_translations.append(by_column[column])
@@ -598,17 +680,25 @@ func _label_codes(label: String, line: String) -> String:
 	var named: Dictionary = LABEL_VALUES.get(label, _battle_values.get(label, {}))
 	var said := line
 	for branch: RegExMatch in _gender_branch.search_all(line):
-		said = said.replace(branch.get_string(), _gendered(branch.get_string(1).hex_to_int(), branch.get_string(2)))
+		said = said.replace(
+			branch.get_string(), _gendered(branch.get_string(1).hex_to_int(), branch.get_string(2))
+		)
 	# A plural branch on a value the label names: that value's choice.
 	for branch: RegExMatch in _plural_branch.search_all(line):
 		if label in LABEL_SINGULAR:
 			var lengths := branch.get_string(3).hex_to_int()
 			var after := branch.get_string(4)
-			said = said.replace(branch.get_string(), after.substr(0, lengths & 0xFF) + after.substr((lengths & 0xFF) + (lengths >> 8)))
+			said = said.replace(
+				branch.get_string(),
+				after.substr(0, lengths & 0xFF) + after.substr((lengths & 0xFF) + (lengths >> 8))
+			)
 			continue
 		var plural: Variant = _named(named, "%s(%s)" % [branch.get_string(1), branch.get_string(2)])
 		if plural != null:
-			said = said.replace(branch.get_string(), _plural(str(plural), branch.get_string(3).hex_to_int(), branch.get_string(4)))
+			said = said.replace(
+				branch.get_string(),
+				_plural(str(plural), branch.get_string(3).hex_to_int(), branch.get_string(4))
+			)
 	if LABEL_WORDS.has(label):
 		said = _colored.sub(said, "{%s}" % LABEL_WORDS[label])
 	if LABEL_NUMBERS.has(label):
@@ -617,7 +707,9 @@ func _label_codes(label: String, line: String) -> String:
 		var value: Variant = _named(named, found.get_string(1))
 		said = said.replace(found.get_string(), "{%s}" % value if value != null else "")
 	for wait: RegExMatch in _waits.search_all(said):
-		said = said.replace(wait.get_string(), "[pause=%s]" % String.num(wait.get_string(1).to_int() / 60.0, 3))
+		said = said.replace(
+			wait.get_string(), "[pause=%s]" % String.num(wait.get_string(1).to_int() / 60.0, 3)
+		)
 	if label in LABEL_BREAKS:
 		said = _breaks.sub(said, "$1\n", true)
 	return said
@@ -647,7 +739,10 @@ static func _plural(value: String, lengths: int, after: String) -> String:
 static func _gendered(lengths: int, after: String) -> String:
 	var boy := after.substr(0, lengths & 0xFF)
 	var girl := after.substr(lengths & 0xFF, lengths >> 8)
-	return "{flag:%s?%s|%s}%s" % [_StudioMessages.GIRL, girl, boy, after.substr((lengths & 0xFF) + (lengths >> 8))]
+	return (
+		"{flag:%s?%s|%s}%s"
+		% [_StudioMessages.GIRL, girl, boy, after.substr((lengths & 0xFF) + (lengths >> 8))]
+	)
 
 
 ## The Godot locale of a column: the one the config maps to it, else its code.

@@ -230,7 +230,9 @@ func wait_for_moves(number := -2) -> void:
 		return
 	var moved := character(number)
 	if moved != null:
-		run.hold(func() -> bool: return is_instance_valid(moved) and bool(events.routes.is_forced(moved)))
+		run.hold(
+			func() -> bool: return is_instance_valid(moved) and bool(events.routes.is_forced(moved))
+		)
 
 
 ## The list waits, once this script ends, until character `number`'s sheet
@@ -244,11 +246,19 @@ func wait_for_sheet(number := 0) -> void:
 		return
 	if number == -2:
 		var walkers: WgWalkersService = _events().walkers
-		run.hold(func() -> bool: return (walkers.all() as Array).any(func(walker: WgWalker) -> bool: return walker.is_sheet_animation_ending()))
+		run.hold(
+			func() -> bool:
+				return (walkers.all() as Array).any(
+					func(walker: WgWalker) -> bool: return walker.is_sheet_animation_ending()
+				)
+		)
 		return
 	var animated := character(number)
 	if animated != null:
-		run.hold(func() -> bool: return is_instance_valid(animated) and animated.is_sheet_animation_ending())
+		run.hold(
+			func() -> bool:
+				return is_instance_valid(animated) and animated.is_sheet_animation_ending()
+		)
 
 
 ## Shows `particle` (a `WgParticle`, or its id) over character `number`

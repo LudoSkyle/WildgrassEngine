@@ -26,11 +26,11 @@ const ABILITY_CHANCES: Array[int] = [49, 98, 100]
 ## Meowstic's its gender.
 var form_rules: Dictionary[StringName, Callable] = {
 	&"unown": func(pokemon: WgPokemon) -> int: return pokemon.code % 28,
-	&"meowstic": func(pokemon: WgPokemon) -> int: return 1 if pokemon.gender == WgPokemon.Gender.FEMALE else 0,
+	&"meowstic":
+	func(pokemon: WgPokemon) -> int: return 1 if pokemon.gender == WgPokemon.Gender.FEMALE else 0,
 }
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## Every draw; a test or a judge seeds it.
 var random := RandomNumberGenerator.new()
 ## Gives the time a Pokémon is caught at, in seconds since 1970.
@@ -50,7 +50,16 @@ var _zones: _Zones
 var _warned: Dictionary[String, bool] = {}
 
 
-func _init(logger: _Log, config_registry: _ConfigRegistry, species: _SpeciesData, natures: _Natures, moves: _Moves, bag: _Bag, trainer: _Trainer, zones: _Zones) -> void:
+func _init(
+	logger: _Log,
+	config_registry: _ConfigRegistry,
+	species: _SpeciesData,
+	natures: _Natures,
+	moves: _Moves,
+	bag: _Bag,
+	trainer: _Trainer,
+	zones: _Zones
+) -> void:
 	log = logger
 	_config = config_registry
 	_species = species
@@ -113,7 +122,9 @@ func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 		var given: Variant = (options.get("ivs", {}) as Dictionary).get(stat)
 		pokemon.ivs[stat] = clampi(int(given) if given != null else draw(0, 31), 0, 31)
 	for condition in WgPokemon.CONDITIONS:
-		pokemon.conditions[condition] = int((options.get("conditions", {}) as Dictionary).get(condition, 0))
+		pokemon.conditions[condition] = int(
+			(options.get("conditions", {}) as Dictionary).get(condition, 0)
+		)
 	pokemon.nature = _nature_number(pokemon, options)
 	pokemon.hp = pokemon.max_hp()
 	# 6. Its moves.
@@ -123,7 +134,9 @@ func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 		if given_moves[index] != null:
 			_replace_move(pokemon, index, StringName(str(given_moves[index])))
 	# 7. Its held item.
-	pokemon.held_item = StringName(str(options["held_item"])) if options.has("held_item") else _held_item(data)
+	pokemon.held_item = (
+		StringName(str(options["held_item"])) if options.has("held_item") else _held_item(data)
+	)
 	# 8. Its ability.
 	if options.has("ability"):
 		pokemon.ability = StringName(str(options["ability"]))
@@ -210,16 +223,26 @@ func _catch(pokemon: WgPokemon, options: Dictionary) -> void:
 	pokemon.caught_at = int(options["caught_at"]) if options.has("caught_at") else int(now.call())
 	pokemon.caught_level = int(options.get("caught_level", pokemon.level))
 	var zone := _zones.current() if _zones != null else null
-	pokemon.caught_in = StringName(str(options["caught_in"])) if options.has("caught_in") else (zone.id if zone != null else &"")
+	pokemon.caught_in = (
+		StringName(str(options["caught_in"]))
+		if options.has("caught_in")
+		else (zone.id if zone != null else &"")
+	)
 	pokemon.trainer_id = int(options.get("trainer_id", _trainer.id))
 	pokemon.trainer_name = str(options.get("trainer_name", _trainer.name))
-	pokemon.caught_by_player = pokemon.trainer_id == _trainer.id and pokemon.trainer_name == _trainer.name
+	pokemon.caught_by_player = (
+		pokemon.trainer_id == _trainer.id and pokemon.trainer_name == _trainer.name
+	)
 	pokemon.nickname = str(options.get("nickname", ""))
 
 
 ## Given, else drawn by the species' rate; its rate wins at -1, 0 and 100.
 func _gender(data: WgSpeciesForm, options: Dictionary) -> WgPokemon.Gender:
-	var gender := int(options["gender"]) if options.has("gender") else (WgPokemon.Gender.FEMALE if draw(0, 99) < data.female_rate else WgPokemon.Gender.MALE)
+	var gender := (
+		int(options["gender"])
+		if options.has("gender")
+		else (WgPokemon.Gender.FEMALE if draw(0, 99) < data.female_rate else WgPokemon.Gender.MALE)
+	)
 	if data.female_rate == -1:
 		return WgPokemon.Gender.NONE
 	if data.female_rate == 0:
@@ -247,14 +270,25 @@ func _learn_by_level(pokemon: WgPokemon, data: WgSpeciesForm) -> void:
 	var by_level: Array[Dictionary] = []
 	for index in data.moves.size():
 		var entry: Dictionary = data.moves[index]
-		if entry.get("how") == &"level" and int(entry.get("level", 0)) >= 0 and int(entry.get("level", 0)) <= pokemon.level:
-			by_level.append({"move": StringName(str(entry["move"])), "level": int(entry["level"]), "at": index})
-	by_level.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return a["level"] > b["level"] if a["level"] != b["level"] else a["at"] > b["at"])
+		if (
+			entry.get("how") == &"level"
+			and int(entry.get("level", 0)) >= 0
+			and int(entry.get("level", 0)) <= pokemon.level
+		):
+			by_level.append(
+				{"move": StringName(str(entry["move"])), "level": int(entry["level"]), "at": index}
+			)
+	by_level.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool:
+			return a["level"] > b["level"] if a["level"] != b["level"] else a["at"] > b["at"]
+	)
 	var chosen: Array[WgMoveSlot] = []
 	for entry in by_level:
 		var move: StringName = entry["move"]
-		if chosen.size() >= WgPokemon.MOVES or chosen.any(func(slot: WgMoveSlot) -> bool: return slot.move == move):
+		if (
+			chosen.size() >= WgPokemon.MOVES
+			or chosen.any(func(slot: WgMoveSlot) -> bool: return slot.move == move)
+		):
 			continue
 		var found := _moves.find(move)
 		if found == null:
@@ -274,7 +308,9 @@ func _replace_move(pokemon: WgPokemon, index: int, move: StringName) -> void:
 	if found == null:
 		return
 	var slot := WgMoveSlot.of(move, found.pp)
-	var known := pokemon.moves.find_custom(func(known_slot: WgMoveSlot) -> bool: return known_slot.move == move)
+	var known := pokemon.moves.find_custom(
+		func(known_slot: WgMoveSlot) -> bool: return known_slot.move == move
+	)
 	if index >= pokemon.moves.size():
 		if known == -1:
 			pokemon.moves.append(slot)

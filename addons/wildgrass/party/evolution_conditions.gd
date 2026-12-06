@@ -20,11 +20,14 @@ const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 
 ## The reasons to evolve, and the condition an evolution needs for each: an
 ## evolution with one of these conditions is for its reason only.
-const REASONS: Dictionary[StringName, StringName] = {&"level": &"", &"stone": &"stone", &"trade": &"trade", &"trade_with": &"trade_with"}
-const GENDERS: Dictionary[String, WgPokemon.Gender] = {"male": WgPokemon.Gender.MALE, "female": WgPokemon.Gender.FEMALE}
+const REASONS: Dictionary[StringName, StringName] = {
+	&"level": &"", &"stone": &"stone", &"trade": &"trade", &"trade_with": &"trade_with"
+}
+const GENDERS: Dictionary[String, WgPokemon.Gender] = {
+	"male": WgPokemon.Gender.MALE, "female": WgPokemon.Gender.FEMALE
+}
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 var hooks: _Hooks
 ## The services some conditions read; null: those conditions are false.
 var daytime: WgDaytimeService
@@ -47,7 +50,13 @@ func _init(logger: _Log, hook_registry: _Hooks) -> void:
 ## `pokemon`, `reason` and `given` (the stone used, the species traded
 ## with); `{}` if none. The evolution as the form lists it, `{species,
 ## form, conditions}`.
-func evolution_of(pokemon: WgPokemon, reason: StringName, given: StringName, config: WgPartyConfig, party: WgPartyService) -> Dictionary:
+func evolution_of(
+	pokemon: WgPokemon,
+	reason: StringName,
+	given: StringName,
+	config: WgPartyConfig,
+	party: WgPartyService
+) -> Dictionary:
 	if pokemon == null or pokemon.is_egg() or not REASONS.has(reason):
 		return {}
 	if not config.everstone.is_empty() and pokemon.held_item == StringName(config.everstone):
@@ -57,14 +66,20 @@ func evolution_of(pokemon: WgPokemon, reason: StringName, given: StringName, con
 	if species == null or form == null:
 		return {}
 	var zero := species.find_form(0)
-	if config.evolutions_of == "zero" or config.evolutions_of == "own_or_zero" and form.evolutions.is_empty():
+	if (
+		config.evolutions_of == "zero"
+		or config.evolutions_of == "own_or_zero" and form.evolutions.is_empty()
+	):
 		form = zero if zero != null else form
 	var needed: StringName = REASONS[reason]
 	for evolution: Dictionary in form.evolutions:
 		var conditions: Array = evolution.get("conditions", [])
 		if not _for_reason(conditions, needed):
 			continue
-		if conditions.all(func(condition: Dictionary) -> bool: return _holds(condition, pokemon, reason, given, config, party)):
+		if conditions.all(
+			func(condition: Dictionary) -> bool:
+				return _holds(condition, pokemon, reason, given, config, party)
+		):
 			return evolution
 	return {}
 
@@ -73,14 +88,23 @@ func evolution_of(pokemon: WgPokemon, reason: StringName, given: StringName, con
 ## it (none needed: any). Another reason's condition holds for its reason
 ## only: `_holds()` makes it false.
 static func _for_reason(conditions: Array, needed: StringName) -> bool:
-	return needed.is_empty() or conditions.any(func(condition: Dictionary) -> bool: return StringName(str(condition.get("type", ""))) == needed)
+	var is_needed := func(condition: Dictionary) -> bool:
+		return StringName(str(condition.get("type", ""))) == needed
+	return needed.is_empty() or conditions.any(is_needed)
 
 
 # One return per case of a single match: a table would read worse.
 # gdlint: disable=max-returns
 ## True if `condition` holds for `pokemon`, its evolution being for
 ## `reason` (`_for_reason()`).
-func _holds(condition: Dictionary, pokemon: WgPokemon, reason: StringName, given: StringName, config: WgPartyConfig, party: WgPartyService) -> bool:
+func _holds(
+	condition: Dictionary,
+	pokemon: WgPokemon,
+	reason: StringName,
+	given: StringName,
+	config: WgPartyConfig,
+	party: WgPartyService
+) -> bool:
 	var value: Variant = condition.get("value")
 	var type := StringName(str(condition.get("type", "")))
 	match type:
@@ -104,7 +128,9 @@ func _holds(condition: Dictionary, pokemon: WgPokemon, reason: StringName, given
 			return weather != null and weather.shown() == StringName(str(value))
 		&"moment":
 			var moments: Array = value if value is Array else [value]
-			return daytime != null and moments.any(func(moment: Variant) -> bool: return daytime.moment() == StringName(str(moment)))
+			var each_moment := func(moment: Variant) -> bool:
+				return daytime.moment() == StringName(str(moment))
+			return daytime != null and moments.any(each_moment)
 		&"maps":
 			return _on_map(value)
 		&"flag":
@@ -118,11 +144,15 @@ func _holds(condition: Dictionary, pokemon: WgPokemon, reason: StringName, given
 			var checks := _checks_of(config)
 			if checks != null and checks.has_method(named):
 				return bool(checks.call(named, pokemon, party))
-	var said: Variant = hooks.filter(&"evolution_check", null, [pokemon, condition]) if hooks != null else null
+	var said: Variant = (
+		hooks.filter(&"evolution_check", null, [pokemon, condition]) if hooks != null else null
+	)
 	if said == null:
 		_warn_once("an evolution's condition %s is not known: false" % JSON.stringify(condition))
 		return false
 	return bool(said)
+
+
 # gdlint: enable=max-returns
 
 
@@ -133,7 +163,11 @@ func _on_map(listed: Variant) -> bool:
 		return false
 	var here: StringName = maps.current_id
 	for entry: Variant in listed:
-		var named: StringName = maps.map_of_number(int(entry)) if entry is int or entry is float else StringName(str(entry))
+		var named: StringName = (
+			maps.map_of_number(int(entry))
+			if entry is int or entry is float
+			else StringName(str(entry))
+		)
 		if not named.is_empty() and named == here:
 			return true
 	return false
@@ -143,7 +177,11 @@ func _on_map(listed: Variant) -> bool:
 func _checks_of(config: WgPartyConfig) -> Object:
 	if config.evolution_checks != _checks_path:
 		_checks_path = config.evolution_checks
-		var script := load(_checks_path) as GDScript if not _checks_path.is_empty() and ResourceLoader.exists(_checks_path) else null
+		var script := (
+			load(_checks_path) as GDScript
+			if not _checks_path.is_empty() and ResourceLoader.exists(_checks_path)
+			else null
+		)
 		_checks = script.new() if script != null else null
 		if script == null and not _checks_path.is_empty():
 			_warn_once("evolution_checks: no script at %s" % _checks_path)

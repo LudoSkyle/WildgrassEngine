@@ -65,11 +65,14 @@ func test_every_file_is_read_in_threads_a_registered_one_winning() -> void:
 
 func test_what_sources_give_is_read_after_one_at_least_a_frame() -> void:
 	var asked: Array[StringName] = []
-	_world.items.add_source(func(id: StringName) -> WgItem:
-		asked.append(id)
-		var made := WgItem.new()
-		made.name = String(id)
-		return made, func() -> Array: return ["berry", "nut", "seed"])
+	_world.items.add_source(
+		func(id: StringName) -> WgItem:
+			asked.append(id)
+			var made := WgItem.new()
+			made.name = String(id)
+			return made,
+		func() -> Array: return ["berry", "nut", "seed"]
+	)
 	_loader.source_budget_usec = -1
 	_loader.start([_world.items])
 	assert_array(asked).is_equal([&"berry"])
@@ -80,9 +83,12 @@ func test_what_sources_give_is_read_after_one_at_least_a_frame() -> void:
 	assert_array(_world.items.source_ids()).is_empty()
 	# Time enough: every one in a frame.
 	asked.clear()
-	_world.items.add_source(func(id: StringName) -> WgItem:
-		asked.append(id)
-		return WgItem.new(), func() -> Array: return ["acorn", "pine"])
+	_world.items.add_source(
+		func(id: StringName) -> WgItem:
+			asked.append(id)
+			return WgItem.new(),
+		func() -> Array: return ["acorn", "pine"]
+	)
 	var quick := Loader.new(_world.logger)
 	quick.source_budget_usec = 1000000000
 	quick.start([_world.items])
@@ -113,7 +119,14 @@ func test_a_file_that_cannot_be_read_is_told_and_the_rest_read() -> void:
 	_loader.start([_world.items])
 	await _until_loaded()
 	assert_bool(_loader.is_loaded()).is_true()
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("broken.tres: cannot be read"))).has_size(1)
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("broken.tres: cannot be read")
+			)
+		)
+		. has_size(1)
+	)
 	assert_str(_world.items.item(&"potion").name).is_equal("File potion")
 
 
@@ -123,17 +136,25 @@ func test_stopped_every_file_still_read_is_taken_back_and_nothing_more_read() ->
 		ids.append("item_%d" % index)
 	_item_files(ids)
 	var asked: Array[StringName] = []
-	_world.items.add_source(func(id: StringName) -> WgItem:
-		asked.append(id)
-		return WgItem.new(), func() -> Array: return ["berry", "nut"])
+	_world.items.add_source(
+		func(id: StringName) -> WgItem:
+			asked.append(id)
+			return WgItem.new(),
+		func() -> Array: return ["berry", "nut"]
+	)
 	var seen := []
 	_loader.loaded.connect(func() -> void: seen.append(true))
 	_loader.start([_world.items])
 	_loader.stop()
 	var at_stop := [asked.duplicate(), seen.duplicate(), _loader.is_loaded()]
 	var folder := _world.sandbox.root + "items/"
-	var still := ids.filter(func(id: String) -> bool:
-		return ResourceLoader.load_threaded_get_status(folder + id + ".tres") != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+	var still := ids.filter(
+		func(id: String) -> bool:
+			return (
+				ResourceLoader.load_threaded_get_status(folder + id + ".tres")
+				!= ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+			)
+	)
 	assert_array(still).is_empty()
 	for frame in 3:
 		_loader.advance()

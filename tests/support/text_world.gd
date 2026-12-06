@@ -27,8 +27,10 @@ func _init() -> void:
 	# A local array: a lambda reaching `self` would keep this world alive.
 	var lines: Array[String] = []
 	logged = lines
-	logger.logged.connect(func(level: Log.Level, _channel: StringName, message: String) -> void:
-		lines.append("%s %s" % [Log.Level.keys()[level], message]))
+	logger.logged.connect(
+		func(level: Log.Level, _channel: StringName, message: String) -> void:
+			lines.append("%s %s" % [Log.Level.keys()[level], message])
+	)
 	config = ConfigRegistry.new(Paths.new(false), logger)
 	config.register(&"language", WgLanguageConfig, "language")
 	config.register(&"studio", WgStudioConfig, "studio")

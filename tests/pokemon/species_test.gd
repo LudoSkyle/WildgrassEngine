@@ -9,7 +9,10 @@ var _missing: Array[String] = []
 func before_test() -> void:
 	_world = World.new(self)
 	_missing = []
-	_world.paths.asset_missing.connect(func(path: String, requester: String) -> void: _missing.append("%s %s" % [path.get_file(), requester]))
+	_world.paths.asset_missing.connect(
+		func(path: String, requester: String) -> void:
+			_missing.append("%s %s" % [path.get_file(), requester])
+	)
 
 
 func after_test() -> void:
@@ -41,9 +44,11 @@ func _image(file_name: String) -> String:
 
 func test_registered_then_the_folder_s_then_a_source_s_each_read_once() -> void:
 	var reads: Array[String] = []
-	_world.species.add_source(func(id: StringName) -> WgSpecies:
-		reads.append(String(id))
-		return _species(id, 999) if id == &"mew" else null)
+	_world.species.add_source(
+		func(id: StringName) -> WgSpecies:
+			reads.append(String(id))
+			return _species(id, 999) if id == &"mew" else null
+	)
 	var bulbasaur := _species(&"bulbasaur", 1)
 	bulbasaur.name = "Bulbasaur"
 	_save(bulbasaur)
@@ -74,11 +79,16 @@ func test_an_unknown_species_or_a_resource_of_another_class_is_logged_once() -> 
 	assert_object(_world.species.find(&"missingno")).is_null()
 	assert_bool(_world.species.has(&"missingno")).is_false()
 	assert_object(_world.species.find(&"potion")).is_null()
-	assert_array(_world.logged).is_equal([
-		"ERROR unknown species 'missingno'",
-		"ERROR potion.tres: not a WgSpecies",
-		"ERROR unknown species 'potion'",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				"ERROR unknown species 'missingno'",
+				"ERROR potion.tres: not a WgSpecies",
+				"ERROR unknown species 'potion'",
+			]
+		)
+	)
 
 
 func test_a_form_it_does_not_have_is_its_form_0_logged_once() -> void:
@@ -91,29 +101,44 @@ func test_a_form_it_does_not_have_is_its_form_0_logged_once() -> void:
 	assert_object(_world.species.form(&"rattata", 5)).is_same(rattata.forms[0])
 	assert_object(_world.species.form(&"ghost")).is_null()
 	assert_object(_world.species.form(&"nobody")).is_null()
-	assert_array(_world.logged).is_equal([
-		"WARN species 'rattata' has no form 5; form 0 instead",
-		"WARN species 'ghost' has no form",
-		"ERROR unknown species 'nobody'",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				"WARN species 'rattata' has no form 5; form 0 instead",
+				"WARN species 'ghost' has no form",
+				"ERROR unknown species 'nobody'",
+			]
+		)
+	)
 
 
 func test_ids_read_nothing_and_all_reads_every_species_by_national_number() -> void:
 	var read: Array[String] = []
-	_world.species.add_source(func(id: StringName) -> WgSpecies:
-		read.append(String(id))
-		return _species(id, {&"eevee": 133, &"zubat": 41, &"abra": 63}.get(id, 0)) if id != &"broken" else null,
-		func() -> Array: return [&"zubat", &"eevee", &"broken", &"abra"])
+	_world.species.add_source(
+		func(id: StringName) -> WgSpecies:
+			read.append(String(id))
+			return (
+				_species(id, {&"eevee": 133, &"zubat": 41, &"abra": 63}.get(id, 0))
+				if id != &"broken"
+				else null
+			),
+		func() -> Array: return [&"zubat", &"eevee", &"broken", &"abra"]
+	)
 	_save(_species(&"ivysaur", 2))
 	_world.species.register(_species(&"mew", 151))
 	_world.species.register(_species(&"nidoran", 29))
 	_world.species.register(_species(&"alpha", 29))
-	assert_array(_world.species.ids()).contains_exactly_in_any_order([&"mew", &"nidoran", &"alpha", &"ivysaur", &"zubat", &"eevee", &"broken", &"abra"])
+	assert_array(_world.species.ids()).contains_exactly_in_any_order(
+		[&"mew", &"nidoran", &"alpha", &"ivysaur", &"zubat", &"eevee", &"broken", &"abra"]
+	)
 	assert_array(read).is_empty()
 	var numbers: Array[String] = []
 	for species in _world.species.all():
 		numbers.append("%d %s" % [species.number, species.id])
-	assert_array(numbers).is_equal(["2 ivysaur", "29 alpha", "29 nidoran", "41 zubat", "63 abra", "133 eevee", "151 mew"])
+	assert_array(numbers).is_equal(
+		["2 ivysaur", "29 alpha", "29 nidoran", "41 zubat", "63 abra", "133 eevee", "151 mew"]
+	)
 	assert_array(_world.logged).is_empty()
 
 
@@ -132,7 +157,9 @@ func test_the_folder_is_listed_once_as_a_game_never_writes_its_species() -> void
 func test_a_picture_falls_back_from_female_then_from_shiny_and_loads_once() -> void:
 	var found := WgSpeciesForm.new()
 	var front := ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
-	found.pictures = {&"front": front, &"front_shiny": _image("shiny.png"), &"front_female": _image("female.png")}
+	found.pictures = {
+		&"front": front, &"front_shiny": _image("shiny.png"), &"front_female": _image("female.png")
+	}
 	var shiny := found.picture(&"front", true)
 	assert_object(shiny).is_not_null()
 	assert_object(found.picture(&"front", true)).is_same(shiny)
@@ -148,7 +175,11 @@ func test_a_picture_falls_back_from_female_then_from_shiny_and_loads_once() -> v
 func test_a_missing_picture_or_cry_is_reported_once_and_the_next_variant_shows() -> void:
 	var eevee := _species(&"eevee", 133)
 	var front := ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
-	eevee.forms[0].pictures = {&"front": front, &"front_shiny": _world.sandbox.root + "gone.png", &"cry": _world.sandbox.root + "gone.ogg"}
+	eevee.forms[0].pictures = {
+		&"front": front,
+		&"front_shiny": _world.sandbox.root + "gone.png",
+		&"cry": _world.sandbox.root + "gone.ogg"
+	}
 	_world.species.register(eevee)
 	var found := _world.species.form(&"eevee")
 	assert_object(found.picture(&"front", true)).is_same(front)

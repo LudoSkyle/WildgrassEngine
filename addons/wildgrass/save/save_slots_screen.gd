@@ -178,7 +178,9 @@ func _ask_action(number: int) -> StringName:
 	if not damaged:
 		actions.push_front(&"continue")
 	var labels := {&"continue": continue_choice, &"erase": erase_choice, &"cancel": cancel_choice}
-	var picked := await dialogue.ask(card_of(number), actions.map(func(action: StringName) -> String: return labels[action]))
+	var picked := await dialogue.ask(
+		card_of(number), actions.map(func(action: StringName) -> String: return labels[action])
+	)
 	return actions[picked] if picked >= 0 else &"cancel"
 
 
@@ -206,7 +208,11 @@ func _card_slots() -> Array[int]:
 func _move(step: int) -> void:
 	if slots.is_empty():
 		return
-	cursor = wrapi(cursor + step, 0, slots.size()) if wrap else clampi(cursor + step, 0, slots.size() - 1)
+	cursor = (
+		wrapi(cursor + step, 0, slots.size())
+		if wrap
+		else clampi(cursor + step, 0, slots.size() - 1)
+	)
 	_show_cursor()
 
 

@@ -37,7 +37,9 @@ func _init(debug: _Debug, services: WgServices) -> void:
 		hooks.add(&"can_step", &"wildgrass_debug_walls", _walk_through, WALLS_PRIORITY)
 		hooks.add(&"step_pace", &"wildgrass_debug_speed", _faster, WALLS_PRIORITY)
 	_tool(&"fill_bag", "wg.debug.fill_bag", fill_bag)
-	debug.add_page(&"quests", "wg.debug.quests", {"page": PAGE, "lines": quest_lines, "shown": _has_quests})
+	debug.add_page(
+		&"quests", "wg.debug.quests", {"page": PAGE, "lines": quest_lines, "shown": _has_quests}
+	)
 	_tool(&"hour", hour_label, next_hour)
 	_tool(&"weather", weather_label, next_weather)
 	_tool(&"species", "wg.debug.species", show_species, {"shown": _has_species})
@@ -157,9 +159,11 @@ func _advance(id: StringName, name: String, all: bool) -> bool:
 
 func _reload_after() -> void:
 	var maps := _s.maps
-	_debug.then(func() -> void:
-		if maps.current != null:
-			await maps.reload(&"fade"))
+	_debug.then(
+		func() -> void:
+			if maps.current != null:
+				await maps.reload(&"fade")
+	)
 
 
 func _has_quests() -> bool:
@@ -322,7 +326,9 @@ func toggle_walls() -> bool:
 
 ## The `can_step` hook, after the walkers' own: the traveller goes anywhere
 ## while walking through walls.
-func _walk_through(allowed: bool, _cell: Vector2i, _direction: Vector2i, _level: int, walker: Node) -> bool:
+func _walk_through(
+	allowed: bool, _cell: Vector2i, _direction: Vector2i, _level: int, walker: Node
+) -> bool:
 	return true if through_walls and walker != null and walker == _s.maps.traveller else allowed
 
 
@@ -349,7 +355,11 @@ func next_encounters() -> bool:
 
 
 func followers_label() -> String:
-	return _label("wg.debug.followers_on") if _s.followers.enabled else _label("wg.debug.followers_off")
+	return (
+		_label("wg.debug.followers_on")
+		if _s.followers.enabled
+		else _label("wg.debug.followers_off")
+	)
 
 
 func toggle_followers() -> bool:

@@ -15,7 +15,14 @@ const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 
 ## The places' corners: two columns, the right one lower, as the reference.
-const PLACES: Array[Vector2] = [Vector2(15, 7), Vector2(175, 31), Vector2(15, 71), Vector2(175, 95), Vector2(15, 135), Vector2(175, 159)]
+const PLACES: Array[Vector2] = [
+	Vector2(15, 7),
+	Vector2(175, 31),
+	Vector2(15, 71),
+	Vector2(175, 95),
+	Vector2(15, 135),
+	Vector2(175, 159)
+]
 ## The cursor's two drawings in `team/cursors.png`, by its place.
 const CURSOR_CELLS: Array[Rect2] = [Rect2(0, 0, 132, 52), Rect2(0, 64, 132, 52)]
 const CURSOR_AT := Vector2(3, 3)
@@ -32,9 +39,26 @@ const FRAME := 1.0 / 60.0
 
 ## The pictures the party draws, read as the game starts.
 const PICTURES: Array[String] = [
-	"team/fond", "team/win_txt", "team/select_button", "tcard/button_background", "pokedex/buttons", "pokedex/key_short",
-	"team/frame", "team/cursors", "team/but_party", "team/item", "team/hpbars", "team/but_object", "statuts", "battlebar_gender",
-	"team/dark1", "team/dark2", "team/dark3", "team/dark4", "team/dark5", "team/dark6",
+	"team/fond",
+	"team/win_txt",
+	"team/select_button",
+	"tcard/button_background",
+	"pokedex/buttons",
+	"pokedex/key_short",
+	"team/frame",
+	"team/cursors",
+	"team/but_party",
+	"team/item",
+	"team/hpbars",
+	"team/but_object",
+	"statuts",
+	"battlebar_gender",
+	"team/dark1",
+	"team/dark2",
+	"team/dark3",
+	"team/dark4",
+	"team/dark5",
+	"team/dark6",
 ]
 
 @export_group("Texts")
@@ -93,7 +117,9 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_frame.advance(delta)
 	if _cursor_mark != null and _cursor_mark.texture is AtlasTexture:
-		(_cursor_mark.texture as AtlasTexture).region = CURSOR_CELLS[int(_clock / CURSOR_SECONDS) % 2]
+		(_cursor_mark.texture as AtlasTexture).region = CURSOR_CELLS[
+			int(_clock / CURSOR_SECONDS) % 2
+		]
 	if dark != _dark_target:
 		dark = move_toward(dark, _dark_target, delta / (DARK_FRAMES * FRAME))
 		_dark.modulate.a = dark
@@ -185,7 +211,15 @@ func _build_look(shown_mode: StringName) -> void:
 		_cursor_mark.texture = cut
 		_cursor_mark.size = CURSOR_CELLS[0].size
 	var team := shown_mode == &"team"
-	_frame.add_keys(self, [key_info_text, key_move_text, key_move_item_text, key_confirm_text if team else key_cancel_text])
+	_frame.add_keys(
+		self,
+		[
+			key_info_text,
+			key_move_text,
+			key_move_item_text,
+			key_confirm_text if team else key_cancel_text
+		]
+	)
 	_frame.add_asking(self)
 	# The engine's own nodes: none here.
 	cursor = ^"None"

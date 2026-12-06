@@ -31,8 +31,10 @@ func before_test() -> void:
 	var logger := Log.new()
 	logger.echo = false
 	_logged = []
-	logger.logged.connect(func(level: Log.Level, _channel: StringName, message: String) -> void:
-		_logged.append("%s %s" % [Log.Level.keys()[level], message]))
+	logger.logged.connect(
+		func(level: Log.Level, _channel: StringName, message: String) -> void:
+			_logged.append("%s %s" % [Log.Level.keys()[level], message])
+	)
 	var paths := Paths.new(false)
 	var config := ConfigRegistry.new(paths, logger)
 	config.register(&"map", WgMapConfig, "map")
@@ -48,9 +50,13 @@ func before_test() -> void:
 	_traveller = auto_free(Node2D.new())
 	_maps.traveller = _traveller
 	_events = []
-	_maps.traveller_arrived.connect(func(_direction: Vector2i, _point: Node2D) -> void: _events.append("arrived"))
-	_maps.zone_changed.connect(func(old_zone: StringName, new_zone: StringName) -> void:
-		_events.append("zone %s>%s" % [old_zone, new_zone]))
+	_maps.traveller_arrived.connect(
+		func(_direction: Vector2i, _point: Node2D) -> void: _events.append("arrived")
+	)
+	_maps.zone_changed.connect(
+		func(old_zone: StringName, new_zone: StringName) -> void:
+			_events.append("zone %s>%s" % [old_zone, new_zone])
+	)
 	_maps.map_changed.connect(func(map: WgMap) -> void: _events.append("changed %s" % map.zone))
 
 
@@ -68,7 +74,12 @@ func _hub() -> void:
 	MapBuilder.link(hub, EAST, &"east", -2)
 	MapBuilder.link(hub, WEST, &"west", 2)
 	_build.save("hub", hub)
-	for spec: Array in [["north", Vector2i(3, 2), SOUTH, -1], ["south", Vector2i(5, 3), NORTH, 1], ["east", Vector2i(2, 6), WEST, 2], ["west", Vector2i(3, 1), EAST, -2]]:
+	for spec: Array in [
+		["north", Vector2i(3, 2), SOUTH, -1],
+		["south", Vector2i(5, 3), NORTH, 1],
+		["east", Vector2i(2, 6), WEST, 2],
+		["west", Vector2i(3, 1), EAST, -2]
+	]:
 		var map := _build.map(StringName(spec[0]), spec[1])
 		MapBuilder.link(map, spec[2], &"hub", spec[3])
 		_build.save(spec[0], map)
@@ -129,7 +140,10 @@ func _wait_for_neighbours() -> void:
 ## next looks. Returns the load's status.
 func _block_until_read(path: String) -> ResourceLoader.ThreadLoadStatus:
 	var deadline := Time.get_ticks_msec() + 5000
-	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS and Time.get_ticks_msec() < deadline:
+	while (
+		ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS
+		and Time.get_ticks_msec() < deadline
+	):
 		OS.delay_msec(1)
 	return ResourceLoader.load_threaded_get_status(path)
 
@@ -221,15 +235,24 @@ func test_a_camera_on_the_traveller_shows_the_right_view_right_after_crossing() 
 	assert_that(camera.get_screen_center_position()).is_equal(Vector2(16, 128))
 
 
-func test_crossing_keeps_shared_neighbours_frees_the_others_and_loads_the_missing_in_the_background() -> void:
+func test_crossing_keeps_shared_neighbours_frees_the_others_and_loads_the_missing_in_the_background(
+) -> void:
 	_route()
 	await _maps.go_to(&"route", &"Spawn")
 	var route := _maps.current
 	var field := _neighbour(&"field")
 	var loaded: Array[String] = []
 	var left: Array[String] = []
-	_hooks.add(&"map_loaded", &"test", func(map: WgMap) -> void: loaded.append(map.scene_file_path.get_file()))
-	_hooks.add(&"map_leaving", &"test", func(map: WgMap) -> void: left.append(map.scene_file_path.get_file()))
+	_hooks.add(
+		&"map_loaded",
+		&"test",
+		func(map: WgMap) -> void: loaded.append(map.scene_file_path.get_file())
+	)
+	_hooks.add(
+		&"map_leaving",
+		&"test",
+		func(map: WgMap) -> void: left.append(map.scene_file_path.get_file())
+	)
 	_cross_to(Vector2(16, 128))
 	assert_bool(_maps.is_loading_neighbours).is_true()
 	assert_array(_maps.neighbours).contains_exactly([route])
@@ -253,7 +276,8 @@ func test_crossing_back_and_forth_reuses_the_maps_on_screen() -> void:
 	assert_array(_events.slice(-2)).is_equal(["zone island>route", "changed route"])
 
 
-func test_cross_does_nothing_inside_the_map_off_every_map_without_traveller_or_during_a_warp() -> void:
+func test_cross_does_nothing_inside_the_map_off_every_map_without_traveller_or_during_a_warp(
+) -> void:
 	_route()
 	await _maps.go_to(&"route", &"Spawn")
 	var route := _maps.current
@@ -268,18 +292,36 @@ func test_cross_does_nothing_inside_the_map_off_every_map_without_traveller_or_d
 	assert_object(_maps.current).is_same(route)
 
 
-func test_a_warp_shows_the_target_at_the_origin_with_fresh_neighbours_and_runs_their_hooks() -> void:
+func test_a_warp_shows_the_target_at_the_origin_with_fresh_neighbours_and_runs_their_hooks(
+) -> void:
 	_route()
 	await _maps.go_to(&"route", &"Spawn")
 	var island := _neighbour(&"island")
 	var events: Array[String] = []
-	_hooks.add(&"map_loaded", &"test", func(map: WgMap) -> void: events.append("loaded " + map.scene_file_path.get_file()))
-	_hooks.add(&"map_leaving", &"test", func(map: WgMap) -> void: events.append("leaving " + map.scene_file_path.get_file()))
+	_hooks.add(
+		&"map_loaded",
+		&"test",
+		func(map: WgMap) -> void: events.append("loaded " + map.scene_file_path.get_file())
+	)
+	_hooks.add(
+		&"map_leaving",
+		&"test",
+		func(map: WgMap) -> void: events.append("leaving " + map.scene_file_path.get_file())
+	)
 	await _maps.go_to(&"island", &"Spawn")
 	assert_object(_maps.current).is_not_same(island)
 	assert_that(_maps.current.position).is_equal(Vector2.ZERO)
 	assert_that(_traveller.global_position).is_equal(Vector2(32, 32))
-	assert_array(events).is_equal(["leaving route.tscn", "leaving island.tscn", "leaving field.tscn", "loaded island.tscn", "loaded route.tscn", "loaded beach.tscn"])
+	assert_array(events).is_equal(
+		[
+			"leaving route.tscn",
+			"leaving island.tscn",
+			"leaving field.tscn",
+			"loaded island.tscn",
+			"loaded route.tscn",
+			"loaded beach.tscn"
+		]
+	)
 	assert_that(_neighbour(&"route").position).is_equal(Vector2(32, -128))
 
 
@@ -288,7 +330,11 @@ func test_clear_drops_every_map_and_their_loading_and_the_next_warp_starts_afres
 	await _maps.go_to(&"route", &"Spawn")
 	_cross_to(Vector2(16, 128))
 	var left: Array[String] = []
-	_hooks.add(&"map_leaving", &"test", func(map: WgMap) -> void: left.append(map.scene_file_path.get_file()))
+	_hooks.add(
+		&"map_leaving",
+		&"test",
+		func(map: WgMap) -> void: left.append(map.scene_file_path.get_file())
+	)
 	_maps.cleared.connect(func() -> void: left.append("cleared"))
 	_maps.clear()
 	assert_array(left).is_equal(["island.tscn", "route.tscn", "cleared"])
@@ -331,7 +377,9 @@ func test_a_warp_during_background_loading_drops_it() -> void:
 	assert_array(announced).is_empty()
 	assert_object(_neighbour(&"beach")).is_null()
 	assert_array(_maps.neighbours).has_size(1)
-	assert_int(ResourceLoader.load_threaded_get_status(beach)).is_equal(ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+	assert_int(ResourceLoader.load_threaded_get_status(beach)).is_equal(
+		ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+	)
 
 
 ## The last neighbour is read before the loading finds its host freed.
@@ -347,7 +395,9 @@ func test_a_host_freed_once_its_neighbours_are_read_ends_the_loading_quietly() -
 	await get_tree().process_frame
 	assert_bool(_maps.is_loading_neighbours).is_false()
 	assert_array(announced).is_empty()
-	assert_int(ResourceLoader.load_threaded_get_status(beach)).is_equal(ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+	assert_int(ResourceLoader.load_threaded_get_status(beach)).is_equal(
+		ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+	)
 
 
 ## The host leaves the tree before the loading looks at its first load.
@@ -361,7 +411,9 @@ func test_a_host_that_leaves_before_its_neighbours_are_read_ends_the_loading_at_
 	assert_bool(_maps.is_loading_neighbours).is_false()
 	assert_array(announced).is_empty()
 	assert_object(_neighbour(&"beach")).is_null()
-	assert_int(ResourceLoader.load_threaded_get_status(_sandbox.root + "maps/beach.tscn")).is_equal(ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+	assert_int(ResourceLoader.load_threaded_get_status(_sandbox.root + "maps/beach.tscn")).is_equal(
+		ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+	)
 	_host.free()
 
 
@@ -371,9 +423,13 @@ func test_maps_dropped_during_background_loading_leave_no_load_behind() -> void:
 	await _maps.go_to(&"route", &"Spawn")
 	_cross_to(Vector2(16, 128))
 	var beach := _sandbox.root + "maps/beach.tscn"
-	assert_int(ResourceLoader.load_threaded_get_status(beach)).is_not_equal(ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+	assert_int(ResourceLoader.load_threaded_get_status(beach)).is_not_equal(
+		ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+	)
 	_maps = null
-	assert_int(ResourceLoader.load_threaded_get_status(beach)).is_equal(ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+	assert_int(ResourceLoader.load_threaded_get_status(beach)).is_equal(
+		ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+	)
 
 
 func test_links_without_a_size_show_the_map_alone() -> void:
@@ -399,11 +455,16 @@ func test_empty_self_and_repeated_links_are_ignored() -> void:
 	await _maps.go_to(&"town", &"")
 	assert_array(_maps.neighbours).has_size(1)
 	assert_that(_maps.neighbours[0].position).is_equal(Vector2(64, 0))
-	assert_array(_problems()).is_equal([
-		"ERROR town: empty link ignored",
-		"ERROR town: linked to itself; link ignored",
-		"ERROR town: 'north' linked twice; first link kept",
-	])
+	(
+		assert_array(_problems())
+		. is_equal(
+			[
+				"ERROR town: empty link ignored",
+				"ERROR town: linked to itself; link ignored",
+				"ERROR town: 'north' linked twice; first link kept",
+			]
+		)
+	)
 
 
 func test_an_unknown_or_sizeless_neighbour_leaves_its_side_closed() -> void:
@@ -445,10 +506,15 @@ func test_a_link_that_does_not_come_back_or_disagrees_is_shown_with_a_warning() 
 	_build.save("skewed", skewed)
 	await _maps.go_to(&"town", &"")
 	assert_array(_maps.neighbours).has_size(2)
-	assert_array(_problems()).is_equal([
-		"WARN town links to lonely, which does not link back",
-		"WARN town and skewed disagree on their offset",
-	])
+	(
+		assert_array(_problems())
+		. is_equal(
+			[
+				"WARN town links to lonely, which does not link back",
+				"WARN town and skewed disagree on their offset",
+			]
+		)
+	)
 
 
 func test_overlapping_neighbours_are_shown_with_a_warning_and_the_first_wins() -> void:

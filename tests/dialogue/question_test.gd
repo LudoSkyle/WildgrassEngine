@@ -64,7 +64,9 @@ func test_choices_appear_once_the_question_is_written_with_the_default_selected(
 	french.locale = TranslationServer.get_locale()
 	french.add_message("Apple", "Pomme")
 	TranslationServer.add_translation(french)
-	var answer := _ask("Which one would you like to take with you?", ["Apple", "Pear", "Plum"], {"default": 1})
+	var answer := _ask(
+		"Which one would you like to take with you?", ["Apple", "Pear", "Plum"], {"default": 1}
+	)
 	_world.dialogue.box.advance(0.1)
 	assert_bool(_choices().visible).is_false()
 	_press("ui_accept")
@@ -235,17 +237,24 @@ func test_wrong_questions_are_logged() -> void:
 	_ask("Pick?", ["A", "B"], {"default": 5, "cancel": 7})
 	_world.dialogue.box.advance(1.0)
 	assert_int(_selected()).is_equal(0)
-	assert_array(_world.logged).is_equal([
-		"ERROR a question needs choices: \"Pick?\"",
-		"WARN default 5 is not a choice; using 0",
-		"WARN cancel 7 is not a choice; using 1",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				'ERROR a question needs choices: "Pick?"',
+				"WARN default 5 is not a choice; using 0",
+				"WARN cancel 7 is not a choice; using 1",
+			]
+		)
+	)
 
 
 ## A game's box: its choices in a frame (a column inside a panel), and a
 ## cursor pointing at the selected one.
 func _framed_box() -> void:
-	var box := (load("res://addons/wildgrass/dialogue/message_box.tscn") as PackedScene).instantiate()
+	var box := (
+		(load("res://addons/wildgrass/dialogue/message_box.tscn") as PackedScene).instantiate()
+	)
 	var column := box.get_node("Choices")
 	box.remove_child(column)
 	var frame := PanelContainer.new()
@@ -281,12 +290,18 @@ func test_a_game_s_box_frames_its_choices_and_points_at_the_selected_one() -> vo
 	await get_tree().process_frame
 	var pear := column.get_child(1) as Button
 	assert_bool(cursor.visible).is_true()
-	assert_float(cursor.get_global_rect().end.x).is_equal_approx(pear.get_global_rect().position.x, 0.01)
-	assert_float(cursor.get_global_rect().get_center().y).is_equal_approx(pear.get_global_rect().get_center().y, 0.01)
+	assert_float(cursor.get_global_rect().end.x).is_equal_approx(
+		pear.get_global_rect().position.x, 0.01
+	)
+	assert_float(cursor.get_global_rect().get_center().y).is_equal_approx(
+		pear.get_global_rect().get_center().y, 0.01
+	)
 	_press("ui_down")
 	await get_tree().process_frame
 	var plum := column.get_child(2) as Button
-	assert_float(cursor.get_global_rect().get_center().y).is_equal_approx(plum.get_global_rect().get_center().y, 0.01)
+	assert_float(cursor.get_global_rect().get_center().y).is_equal_approx(
+		plum.get_global_rect().get_center().y, 0.01
+	)
 	_press("ui_accept")
 	assert_that(answer[0]).is_equal(2)
 	assert_bool(frame.visible).is_false()

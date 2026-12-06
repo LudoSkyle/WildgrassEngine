@@ -26,7 +26,10 @@ func before_test() -> void:
 	Image.create(126, 23, false, Image.FORMAT_RGBA8).save_png(folder + "menu_button.png")
 	Image.create(46, 176, false, Image.FORMAT_RGBA8).save_png(folder + "menu_icons.png")
 	_world.config.register(&"look", WgStudioLookConfig, "look")
-	_world.sandbox.write_json("config/look.json", {"interface_folder": folder, "skins_folder": _world.sandbox.root + "skins/"})
+	_world.sandbox.write_json(
+		"config/look.json",
+		{"interface_folder": folder, "skins_folder": _world.sandbox.root + "skins/"}
+	)
 	_world.screens.set_scene(&"menu", "res://addons/wildgrass/studio/look/studio_menu_screen.tscn")
 	_sounds = Sounds.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
 	_world.services.audio = _sounds
@@ -84,7 +87,9 @@ func test_a_button_per_entry_down_the_right_edge_its_icon_s_row_and_its_text() -
 		rows.append(int(_button(screen, index).get_node("Icon").get_meta(&"row")))
 		words.append((_button(screen, index).get_node("Text") as Label).text)
 	# The first is chosen: 6 pixels to the left.
-	assert_array(places).is_equal([Vector2(186, 16), Vector2(192, 40), Vector2(192, 64), Vector2(192, 88)])
+	assert_array(places).is_equal(
+		[Vector2(186, 16), Vector2(192, 40), Vector2(192, 64), Vector2(192, 88)]
+	)
 	assert_array(rows).is_equal([2, 4, 5, 6])
 	assert_array(words).is_equal(["Bag", "Options", "Save", "Exit"])
 	# A capital 7 pixels below the button's top, measured on Studio's screen.
@@ -108,18 +113,29 @@ func test_a_girl_s_bag_the_trainer_card_s_name_and_an_entry_without_an_icon() ->
 	_world.trainer.girl_name = "Kris"
 	screen.refresh()
 	assert_object(_button(screen, 1)).is_same(card)
-	assert_array([(card.get_node("Text") as Label).text, (card.get_node("Text/Shadow10") as Label).text]).is_equal(["Kris", "Kris"])
+	(
+		assert_array(
+			[(card.get_node("Text") as Label).text, (card.get_node("Text/Shadow10") as Label).text]
+		)
+		. is_equal(["Kris", "Kris"])
+	)
 
 
-func test_opening_slides_the_buttons_in_on_whole_pixels_with_the_blur_then_marks_the_chosen() -> void:
+func test_opening_slides_the_buttons_in_on_whole_pixels_with_the_blur_then_marks_the_chosen(
+) -> void:
 	var screen := _world.menu.open() as WgStudioMenuScreen
-	assert_array([screen.offset, screen.blur, screen.chosen, _button(screen, 0).position.x]).is_equal([150, 0.0, -1, 342.0])
+	(
+		assert_array([screen.offset, screen.blur, screen.chosen, _button(screen, 0).position.x])
+		. is_equal([150, 0.0, -1, 342.0])
+	)
 	_after(screen, 0.1)
 	assert_array([screen.offset, screen.blur, screen.chosen]).is_equal([90, 0.4, -1])
 	# Keys wait, taken without a sound.
 	assert_bool(_press("ui_down").has_meta(&"quiet")).is_true()
 	_after(screen, 0.2)
-	assert_array([screen.offset, screen.blur, screen.chosen, screen.selected()]).is_equal([0, 1.0, 0, &"bag"])
+	assert_array([screen.offset, screen.blur, screen.chosen, screen.selected()]).is_equal(
+		[0, 1.0, 0, &"bag"]
+	)
 	assert_float(_button(screen, 0).position.x).is_equal(186.0)
 
 
@@ -132,7 +148,16 @@ func test_a_slide_starts_on_the_first_frame_that_shows_it_the_opening_s_time_not
 
 
 func test_a_slide_truncates_to_whole_pixels_as_studio_does() -> void:
-	assert_array([WgStudioMenuScreen.slide_offset(150, 0, 1.0 / 3.0), WgStudioMenuScreen.slide_offset(0, 150, 0.333), WgStudioMenuScreen.slide_offset(150, 0, 1.0)]).is_equal([100, 49, 0])
+	(
+		assert_array(
+			[
+				WgStudioMenuScreen.slide_offset(150, 0, 1.0 / 3.0),
+				WgStudioMenuScreen.slide_offset(0, 150, 0.333),
+				WgStudioMenuScreen.slide_offset(150, 0, 1.0)
+			]
+		)
+		. is_equal([100, 49, 0])
+	)
 
 
 func test_the_chosen_icon_swings_from_15_degrees_to_minus_15_and_back_each_second() -> void:
@@ -142,29 +167,50 @@ func test_the_chosen_icon_swings_from_15_degrees_to_minus_15_and_back_each_secon
 	assert_array(angles).is_equal([15.0, 0.0, -12.0, -15.0, 0.0, 15.0, 7.5])
 
 
-func test_moving_marks_the_next_its_icon_in_colour_swinging_anew_the_left_one_grey_and_upright() -> void:
+func test_moving_marks_the_next_its_icon_in_colour_swinging_anew_the_left_one_grey_and_upright(
+) -> void:
 	var screen := _opened()
 	_after(screen, 0.3)
-	assert_array(_icon_state(screen, 0)).is_equal([Vector2(23, 44), snappedf(WgStudioMenuScreen.swing_angle(0.3), 0.001)])
+	assert_array(_icon_state(screen, 0)).is_equal(
+		[Vector2(23, 44), snappedf(WgStudioMenuScreen.swing_angle(0.3), 0.001)]
+	)
 	_press("ui_down")
-	assert_array([screen.chosen, screen.swing_time, _button(screen, 0).position.x, _button(screen, 1).position.x]).is_equal([1, 0.0, 192.0, 186.0])
+	(
+		assert_array(
+			[
+				screen.chosen,
+				screen.swing_time,
+				_button(screen, 0).position.x,
+				_button(screen, 1).position.x
+			]
+		)
+		. is_equal([1, 0.0, 192.0, 186.0])
+	)
 	assert_array(_icon_state(screen, 0)).is_equal([Vector2(0, 44), 0.0])
 	assert_array(_icon_state(screen, 1)).is_equal([Vector2(23, 88), 15.0])
 	# Turned about its centre, where Studio's stands in its button.
-	assert_array([_icon(screen, 1).position, _icon(screen, 1).pivot_offset, _icon(screen, 1).size]).is_equal([Vector2(12, 0), Vector2(11, 11), Vector2(23, 22)])
+	(
+		assert_array(
+			[_icon(screen, 1).position, _icon(screen, 1).pivot_offset, _icon(screen, 1).size]
+		)
+		. is_equal([Vector2(12, 0), Vector2(11, 11), Vector2(23, 22)])
+	)
 
 
 func test_cancel_slides_out_with_the_blur_without_a_sound_then_closes() -> void:
 	var screen := _opened()
 	assert_bool(_press("ui_cancel").has_meta(&"quiet")).is_true()
-	assert_array([screen.is_closed(), screen.chosen, _button(screen, 0).position.x]).is_equal([false, -1, 192.0])
+	assert_array([screen.is_closed(), screen.chosen, _button(screen, 0).position.x]).is_equal(
+		[false, -1, 192.0]
+	)
 	_after(screen, 0.125)
 	assert_array([screen.offset, screen.blur]).is_equal([75, 0.5])
 	_after(screen, 0.125)
 	assert_bool(screen.is_closed()).is_true()
 
 
-func test_an_entry_s_screen_opens_once_the_menu_has_left_and_the_menu_slides_back_after_it() -> void:
+func test_an_entry_s_screen_opens_once_the_menu_has_left_and_the_menu_slides_back_after_it(
+) -> void:
 	var screen := _opened()
 	var first := _button(screen, 0)
 	_press("ui_accept")
@@ -174,7 +220,9 @@ func test_an_entry_s_screen_opens_once_the_menu_has_left_and_the_menu_slides_bac
 	assert_bool(screen.visible).is_false()
 	_press("ui_cancel")
 	# Back: chosen at once, sliding in.
-	assert_array([screen.visible, screen.chosen, screen.offset, screen.is_busy()]).is_equal([true, 0, 150, true])
+	assert_array([screen.visible, screen.chosen, screen.offset, screen.is_busy()]).is_equal(
+		[true, 0, 150, true]
+	)
 	assert_float(_button(screen, 0).position.x).is_equal(336.0)
 	_after(screen, 0.25)
 	assert_array([screen.offset, screen.blur, screen.is_busy()]).is_equal([0, 1.0, false])
@@ -183,10 +231,16 @@ func test_an_entry_s_screen_opens_once_the_menu_has_left_and_the_menu_slides_bac
 
 
 func test_an_entry_opening_two_screens_leaves_once_the_second_opening_at_once() -> void:
-	_world.menu.add_entry(&"twice", "Twice", func() -> bool:
-		await _world.menu.show_screen(&"bag")
-		await _world.menu.show_screen(&"bag")
-		return false, "", &"bag")
+	_world.menu.add_entry(
+		&"twice",
+		"Twice",
+		func() -> bool:
+			await _world.menu.show_screen(&"bag")
+			await _world.menu.show_screen(&"bag")
+			return false,
+		"",
+		&"bag"
+	)
 	var screen := _opened()
 	_press("ui_accept")
 	_after(screen, 0.25)
@@ -211,7 +265,8 @@ func test_an_entry_that_ends_the_menu_closes_it_at_once_exit_leaves_first() -> v
 	assert_bool(screen.is_closed()).is_true()
 
 
-func test_the_pointer_chooses_and_a_click_runs_once_the_slide_is_over_and_no_key_was_taken() -> void:
+func test_the_pointer_chooses_and_a_click_runs_once_the_slide_is_over_and_no_key_was_taken(
+) -> void:
 	var screen := _world.menu.open() as WgStudioMenuScreen
 	screen.point_at(1)
 	assert_str(screen.selected()).is_equal("bag")
@@ -239,4 +294,6 @@ func test_its_blur_covers_the_game_its_opacity_in_whole_steps() -> void:
 	_after(screen, 0.03)
 	var blur := screen.get_node("Blur") as ColorRect
 	assert_float(blur.color.a).is_equal_approx(30.0 / 255.0, 0.0001)
-	assert_that((blur.material as ShaderMaterial).get_shader_parameter(&"game_size")).is_equal(Vector2(256, 192))
+	assert_that((blur.material as ShaderMaterial).get_shader_parameter(&"game_size")).is_equal(
+		Vector2(256, 192)
+	)

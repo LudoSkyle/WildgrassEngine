@@ -52,16 +52,24 @@ func test_confirm_skips_a_splash_and_it_takes_every_other_key() -> void:
 
 
 func _choice() -> WgLanguageChoiceScreen:
-	_world.sandbox.write_json("config/language.json", {"choosable": ["en", "fr", "es"], "names": ["English", "Français", "Español"]})
+	_world.sandbox.write_json(
+		"config/language.json",
+		{"choosable": ["en", "fr", "es"], "names": ["English", "Français", "Español"]}
+	)
 	_world.texts.language = "fr"
-	var screen := _world.screens.open(&"language_choice", {"languages": _world.texts.languages()}) as WgLanguageChoiceScreen
+	var screen := (
+		_world.screens.open(&"language_choice", {"languages": _world.texts.languages()})
+		as WgLanguageChoiceScreen
+	)
 	return screen
 
 
 func _pressed(screen: WgLanguageChoiceScreen) -> Array[String]:
 	var shown: Array[String] = []
 	for button: Node in screen.get_node("Panel/Margin/Languages").get_children():
-		shown.append(("[%s]" if (button as Button).button_pressed else "%s") % (button as Button).text)
+		shown.append(
+			("[%s]" if (button as Button).button_pressed else "%s") % (button as Button).text
+		)
 	return shown
 
 

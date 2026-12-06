@@ -14,16 +14,41 @@ func _round_trip(value: Variant) -> Variant:
 
 
 func test_integers_small_large_and_negative_read_back() -> void:
-	var numbers := [0, 1, 122, 123, 255, 256, 65535, 70000, -1, -123, -124, -256, -257, -70000, (1 << 30) - 1, 1 << 40, -(1 << 40)]
+	var numbers := [
+		0,
+		1,
+		122,
+		123,
+		255,
+		256,
+		65535,
+		70000,
+		-1,
+		-123,
+		-124,
+		-256,
+		-257,
+		-70000,
+		(1 << 30) - 1,
+		1 << 40,
+		-(1 << 40)
+	]
 	assert_array(_round_trip(numbers)).is_equal(numbers)
 
 
 func test_text_is_utf8_symbols_are_names_and_nil_and_bools_stay() -> void:
-	assert_array(_round_trip(["§ Pokéball door", &"down", &"down", null, true, false])).is_equal(["§ Pokéball door", &"down", &"down", null, true, false])
+	assert_array(_round_trip(["§ Pokéball door", &"down", &"down", null, true, false])).is_equal(
+		["§ Pokéball door", &"down", &"down", null, true, false]
+	)
 
 
 func test_an_object_is_a_dictionary_of_its_class_and_fields_a_hash_keeps_its_keys() -> void:
-	var event := {"class": "RPG::Event", "id": 3, "name": "Door", "pages": [{"class": "RPG::Event::Page", "trigger": 1}]}
+	var event := {
+		"class": "RPG::Event",
+		"id": 3,
+		"name": "Door",
+		"pages": [{"class": "RPG::Event::Page", "trigger": 1}]
+	}
 	var events := {3: event, 7: null}
 	var read: Dictionary = _round_trip(events)
 	assert_dict(read[3]).is_equal(event)
@@ -37,7 +62,9 @@ func test_an_object_met_twice_is_the_same_dictionary() -> void:
 
 
 func test_an_object_that_dumps_itself_keeps_its_bytes() -> void:
-	var read: Dictionary = _round_trip({"class": "Table", "dumped": PackedByteArray([1, 0, 0, 0, 9])})
+	var read: Dictionary = _round_trip(
+		{"class": "Table", "dumped": PackedByteArray([1, 0, 0, 0, 9])}
+	)
 	assert_str(read["class"]).is_equal("Table")
 	assert_array(Array(read["data"])).is_equal([1, 0, 0, 0, 9])
 

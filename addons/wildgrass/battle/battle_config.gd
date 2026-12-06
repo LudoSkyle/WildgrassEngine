@@ -71,8 +71,12 @@ extends WgConfig
 ## add `ev_item_bonus` to one stat (the Power items).
 @export var ev_doubling_items: Array[String] = ["macho_brace"]
 @export var ev_items: Dictionary[String, String] = {
-	"power_weight": "hp", "power_bracer": "attack", "power_belt": "defense",
-	"power_lens": "special_attack", "power_band": "special_defense", "power_anklet": "speed",
+	"power_weight": "hp",
+	"power_bracer": "attack",
+	"power_belt": "defense",
+	"power_lens": "special_attack",
+	"power_band": "special_defense",
+	"power_anklet": "speed",
 }
 @export var ev_item_bonus := 4
 
@@ -95,13 +99,27 @@ extends WgConfig
 @export_group("Catching")
 ## The catch rate's status factor, by status (the reference's).
 @export var catch_status_rates: Dictionary[String, float] = {
-	"sleep": 2.5, "freeze": 2.5, "poison": 1.5, "toxic": 1.5, "paralysis": 1.5, "burn": 1.5,
+	"sleep": 2.5,
+	"freeze": 2.5,
+	"poison": 1.5,
+	"toxic": 1.5,
+	"paralysis": 1.5,
+	"burn": 1.5,
 }
 ## Species caught by any ball but the Beast Ball at a tenth of their rate,
 ## by it at five times (the reference's Ultra Beasts).
 @export var ultra_beasts: Array[String] = [
-	"nihilego", "buzzwole", "pheromosa", "xurkitree", "celesteela", "kartana", "guzzlord",
-	"poipole", "naganadel", "stakataka", "blacephalon",
+	"nihilego",
+	"buzzwole",
+	"pheromosa",
+	"xurkitree",
+	"celesteela",
+	"kartana",
+	"guzzlord",
+	"poipole",
+	"naganadel",
+	"stakataka",
+	"blacephalon",
 ]
 ## The critical capture: from each count of species caught, its factor
 ## (none under the first), as the reference's.
@@ -138,7 +156,15 @@ extends WgConfig
 func _validate() -> PackedStringArray:
 	var problems := PackedStringArray()
 	if random_min < 1 or random_max < random_min:
-		problems.append("random_min to random_max must be 1 or more and in order, got %d to %d; using 85 to 100" % [random_min, random_max])
+		problems.append(
+			(
+				(
+					"random_min to random_max must be 1 or more and in order, "
+					+ "got %d to %d; using 85 to 100"
+				)
+				% [random_min, random_max]
+			)
+		)
 		random_min = 85
 		random_max = 100
 	if critical_rates.is_empty():
@@ -146,14 +172,29 @@ func _validate() -> PackedStringArray:
 		critical_rates.assign([0, 6250, 12500, 50000, 100000])
 	for name: String in ["poison_fraction", "burn_fraction", "toxic_fraction", "struggle_recoil"]:
 		if int(get(name)) < 1:
-			problems.append("%s must be 1 or more, got %d; using its default" % [name, int(get(name))])
+			problems.append(
+				"%s must be 1 or more, got %d; using its default" % [name, int(get(name))]
+			)
 			set(name, 4 if name == "struggle_recoil" else (16 if name == "toxic_fraction" else 8))
 	if sleep_min < 1 or sleep_max < sleep_min:
-		problems.append("sleep_min to sleep_max must be 1 or more and in order, got %d to %d; using 2 to 5" % [sleep_min, sleep_max])
+		problems.append(
+			(
+				"sleep_min to sleep_max must be 1 or more and in order, got %d to %d; using 2 to 5"
+				% [sleep_min, sleep_max]
+			)
+		)
 		sleep_min = 2
 		sleep_max = 5
 	if confusion_min < 1 or confusion_max < confusion_min:
-		problems.append("confusion_min to confusion_max must be 1 or more and in order, got %d to %d; using 2 to 5" % [confusion_min, confusion_max])
+		problems.append(
+			(
+				(
+					"confusion_min to confusion_max must be 1 or more and in "
+					+ "order, got %d to %d; using 2 to 5"
+				)
+				% [confusion_min, confusion_max]
+			)
+		)
 		confusion_min = 2
 		confusion_max = 5
 	if fast_factor <= 0.0:
@@ -166,10 +207,20 @@ func _validate() -> PackedStringArray:
 		problems.append("payout must not be empty; using the reference's")
 		payout.assign([8, 16, 24, 36, 48, 64, 80, 100, 120])
 	if critical_capture_counts.size() != critical_capture_factors.size():
-		problems.append("critical_capture_counts and critical_capture_factors must be as long; using the reference's")
+		problems.append(
+			(
+				"critical_capture_counts and critical_capture_factors must "
+				+ "be as long; using the reference's"
+			)
+		)
 		critical_capture_counts.assign([31, 151, 301, 451, 601])
 		critical_capture_factors.assign([0.5, 1.0, 1.5, 2.0, 2.5])
 	if friendship_levels.size() < 3:
-		problems.append("friendship_levels must give 3 numbers, got %d; using 5, 4, 3" % friendship_levels.size())
+		problems.append(
+			(
+				"friendship_levels must give 3 numbers, got %d; using 5, 4, 3"
+				% friendship_levels.size()
+			)
+		)
 		friendship_levels.assign([5, 4, 3])
 	return problems

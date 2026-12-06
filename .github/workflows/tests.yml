@@ -1,6 +1,7 @@
-# Checks the scripts with gdlint, then runs the whole engine test suite
-# headless, on every push to develop and every pull request to it. A gdlint
-# problem, a failing test, or an object leaked at exit, fails it.
+# Checks the scripts with gdformat and gdlint, then runs the whole engine test
+# suite headless, on every push to develop and every pull request to it. A
+# script not formatted, a gdlint problem, a failing test, or an object leaked
+# at exit, fails it.
 name: Tests
 
 on:
@@ -31,10 +32,11 @@ jobs:
       # The rules are in gdlintrc, and in tests/gdlintrc for the suites (gdlint
       # reads the one of the folder it runs in); the version is pinned so that
       # a new rule never fails a pull request on its own.
-      - name: Lint the scripts
+      - name: Check the scripts' format and lint them
         run: |
           python3 -m venv "$RUNNER_TEMP/gdtoolkit"
           "$RUNNER_TEMP/gdtoolkit/bin/pip" install --quiet "gdtoolkit==4.5.0"
+          "$RUNNER_TEMP/gdtoolkit/bin/gdformat" --check --line-length=100 addons/wildgrass tests
           "$RUNNER_TEMP/gdtoolkit/bin/gdlint" addons/wildgrass
           cd tests && "$RUNNER_TEMP/gdtoolkit/bin/gdlint" .
 

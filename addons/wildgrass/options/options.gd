@@ -14,8 +14,7 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 ## The speeds of `message_speed`, times the config's letters per second.
 const SPEEDS: Array[float] = [0.5, 1.0, 2.0]
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## Where the options are kept.
 var file_path: String
 
@@ -52,15 +51,23 @@ func add_option(id: StringName, option: Dictionary) -> bool:
 	_options[id] = option
 	var values := values_of(id)
 	if not values.is_empty() and option.get("default") not in values:
-		log.error(&"options", "option '%s': its default %s is not among its values" % [id, option.get("default")])
+		log.error(
+			&"options",
+			"option '%s': its default %s is not among its values" % [id, option.get("default")]
+		)
 		_options.erase(id)
 		return false
 	var key := str(id)
 	var kept: Variant = _read.get(key, option.get("default"))
 	if _read.has(key) and not values.is_empty() and _index(values, kept) < 0:
-		log.warn(&"options", "option '%s': %s is not among its values; using %s" % [id, kept, option.get("default")])
+		log.warn(
+			&"options",
+			"option '%s': %s is not among its values; using %s" % [id, kept, option.get("default")]
+		)
 		kept = option.get("default")
-	_values[id] = values[_index(values, kept)] if _index(values, kept) >= 0 else option.get("default")
+	_values[id] = (
+		values[_index(values, kept)] if _index(values, kept) >= 0 else option.get("default")
+	)
 	_apply(id)
 	return true
 
@@ -141,7 +148,10 @@ func read() -> void:
 	if not FileAccess.file_exists(file_path):
 		return
 	var parser := JSON.new()
-	if parser.parse(FileAccess.get_file_as_string(file_path)) != OK or not parser.data is Dictionary:
+	if (
+		parser.parse(FileAccess.get_file_as_string(file_path)) != OK
+		or not parser.data is Dictionary
+	):
 		log.error(&"options", "%s is not a JSON object; using the defaults" % file_path.get_file())
 		return
 	_read = parser.data
@@ -155,7 +165,10 @@ func write() -> void:
 	DirAccess.make_dir_recursive_absolute(file_path.get_base_dir())
 	var file := FileAccess.open(file_path, FileAccess.WRITE)
 	if file == null:
-		log.error(&"options", "cannot write %s: %s" % [file_path, error_string(FileAccess.get_open_error())])
+		log.error(
+			&"options",
+			"cannot write %s: %s" % [file_path, error_string(FileAccess.get_open_error())]
+		)
 		return
 	file.store_string(JSON.stringify(kept, "\t"))
 	_read = kept
@@ -165,40 +178,57 @@ func write() -> void:
 func add_engine_options(dialogue: _Dialogue, texts: _Texts) -> void:
 	_dialogue = dialogue
 	_texts = texts
-	add_option(&"message_speed", {
-		"name": "wg.options.text_speed",
-		"description": "wg.options.text_speed_help",
-		"values": [1, 2, 3],
-		"texts": ["wg.options.slow", "wg.options.normal", "wg.options.fast"],
-		"default": 2,
-		"apply": _apply_speed,
-	})
-	add_option(&"message_frame", {
-		"name": "wg.options.message_frame",
-		"description": "wg.options.message_frame_help",
-		"values": _frame_styles,
-		"texts": _frame_names(),
-		# The first frame listed: Studio's lists no plain one.
-		"default": _frame_styles()[0] if not _frame_styles().is_empty() else "",
-		"apply": _apply_frame,
-	})
-	add_option(&"volume", {
-		"name": "wg.options.volume",
-		"description": "wg.options.volume_help",
-		"values": range(0, 101, 5),
-		"slider": true,
-		"format": "%d%%",
-		"default": 100,
-		"apply": _apply_volume,
-	})
-	add_option(&"language", {
-		"name": "wg.options.language",
-		"description": "wg.options.language_help",
-		"values": texts.languages,
-		"texts": texts.languages().map(texts.language_name),
-		"default": texts.language if texts.language in texts.languages() else (texts.languages()[0] if not texts.languages().is_empty() else ""),
-		"apply": _apply_language,
-	})
+	add_option(
+		&"message_speed",
+		{
+			"name": "wg.options.text_speed",
+			"description": "wg.options.text_speed_help",
+			"values": [1, 2, 3],
+			"texts": ["wg.options.slow", "wg.options.normal", "wg.options.fast"],
+			"default": 2,
+			"apply": _apply_speed,
+		}
+	)
+	add_option(
+		&"message_frame",
+		{
+			"name": "wg.options.message_frame",
+			"description": "wg.options.message_frame_help",
+			"values": _frame_styles,
+			"texts": _frame_names(),
+			# The first frame listed: Studio's lists no plain one.
+			"default": _frame_styles()[0] if not _frame_styles().is_empty() else "",
+			"apply": _apply_frame,
+		}
+	)
+	add_option(
+		&"volume",
+		{
+			"name": "wg.options.volume",
+			"description": "wg.options.volume_help",
+			"values": range(0, 101, 5),
+			"slider": true,
+			"format": "%d%%",
+			"default": 100,
+			"apply": _apply_volume,
+		}
+	)
+	add_option(
+		&"language",
+		{
+			"name": "wg.options.language",
+			"description": "wg.options.language_help",
+			"values": texts.languages,
+			"texts": texts.languages().map(texts.language_name),
+			"default":
+			(
+				texts.language
+				if texts.language in texts.languages()
+				else (texts.languages()[0] if not texts.languages().is_empty() else "")
+			),
+			"apply": _apply_language,
+		}
+	)
 
 
 ## The volumes of the music, the effects and the cries, each its bus's
@@ -209,15 +239,18 @@ func add_volume_options(buses: Dictionary) -> void:
 		[&"effects_volume", "wg.options.effects", "wg.options.effects_help", "effects"],
 		[&"cries_volume", "wg.options.cries", "wg.options.cries_help", "cries"],
 	]:
-		add_option(spec[0], {
-			"name": spec[1],
-			"description": spec[2],
-			"values": range(0, 101, 5),
-			"slider": true,
-			"format": "%d%%",
-			"default": 100,
-			"apply": _apply_bus_volume.bind(StringName(str(buses.get(spec[3], "Master")))),
-		})
+		add_option(
+			spec[0],
+			{
+				"name": spec[1],
+				"description": spec[2],
+				"values": range(0, 101, 5),
+				"slider": true,
+				"format": "%d%%",
+				"default": 100,
+				"apply": _apply_bus_volume.bind(StringName(str(buses.get(spec[3], "Master")))),
+			}
+		)
 
 
 func _apply(id: StringName) -> void:
@@ -230,13 +263,19 @@ static func _index(values: Array, wanted: Variant) -> int:
 	for at in values.size():
 		if typeof(values[at]) == typeof(wanted) and values[at] == wanted:
 			return at
-		if (values[at] is int or values[at] is float) and (wanted is int or wanted is float) and is_equal_approx(float(values[at]), float(wanted)):
+		if (
+			(values[at] is int or values[at] is float)
+			and (wanted is int or wanted is float)
+			and is_equal_approx(float(values[at]), float(wanted))
+		):
 			return at
 	return -1
 
 
 func _apply_speed(speed: Variant) -> void:
-	_dialogue.letters_per_second = _dialogue.config().letters_per_second * SPEEDS[clampi(int(speed) - 1, 0, SPEEDS.size() - 1)]
+	_dialogue.letters_per_second = (
+		_dialogue.config().letters_per_second * SPEEDS[clampi(int(speed) - 1, 0, SPEEDS.size() - 1)]
+	)
 
 
 func _frame_styles() -> Array:

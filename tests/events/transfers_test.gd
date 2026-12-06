@@ -70,10 +70,19 @@ func _autorun(commands: Array[WgEventCommand], number := 1) -> WgEvent:
 	var ended := WgEventSetLocalSwitch.new()
 	ended.letter = "D"
 	commands.append(ended)
-	return _place(Vector2i(10, 10), [Events.page(commands, {"trigger": WgEventPage.Trigger.AUTORUN}), Events.page([], {"condition": "local:D"})], number)
+	return _place(
+		Vector2i(10, 10),
+		[
+			Events.page(commands, {"trigger": WgEventPage.Trigger.AUTORUN}),
+			Events.page([], {"condition": "local:D"})
+		],
+		number
+	)
 
 
-static func _transfer(map: StringName, cell: Vector2i, direction := Vector2i.ZERO, transition := &"none") -> WgEventTransfer:
+static func _transfer(
+	map: StringName, cell: Vector2i, direction := Vector2i.ZERO, transition := &"none"
+) -> WgEventTransfer:
 	var made := WgEventTransfer.new()
 	made.map = map
 	made.cell = cell
@@ -99,10 +108,17 @@ func _run(frames := 30) -> void:
 
 func test_a_transfer_on_the_map_shown_moves_the_player_and_keeps_its_events() -> void:
 	await _start()
-	var other := _place(Vector2i(6, 6), [Events.page(), Events.page([], {"condition": "switch_5"})], 2)
+	var other := _place(
+		Vector2i(6, 6), [Events.page(), Events.page([], {"condition": "switch_5"})], 2
+	)
 	var wait := WgEventWait.new()
 	wait.seconds = 0.2
-	_autorun([_transfer(&"", Vector2i(3, 4), Vector2i.LEFT), wait, Events.switch_on()] as Array[WgEventCommand])
+	_autorun(
+		(
+			[_transfer(&"", Vector2i(3, 4), Vector2i.LEFT), wait, Events.switch_on()]
+			as Array[WgEventCommand]
+		)
+	)
 	_world.events.advance(1.0 / 60.0)
 	# Moved at once (no transition), the list waiting: held again.
 	assert_that(_player.cell).is_equal(Vector2i(3, 4))
@@ -120,7 +136,18 @@ func test_a_transfer_to_another_map_goes_on_there_its_event_forgotten() -> void:
 	await _start()
 	var place := WgEventSetEventLocation.new()
 	place.cell = Vector2i(9, 9)
-	_autorun([_transfer(&"town", Vector2i(5, 2)), _local("A"), _local("B", 1), place, Events.switch_on()] as Array[WgEventCommand])
+	_autorun(
+		(
+			[
+				_transfer(&"town", Vector2i(5, 2)),
+				_local("A"),
+				_local("B", 1),
+				place,
+				Events.switch_on()
+			]
+			as Array[WgEventCommand]
+		)
+	)
 	await _run()
 	assert_str(String(_world.maps.current_id)).is_equal("town")
 	assert_that(_player.cell).is_equal(Vector2i(5, 2))
@@ -142,12 +169,30 @@ func test_a_transfer_by_variables_reads_the_map_from_its_number() -> void:
 	by.y_variable = 3
 	by.transition = &"none"
 	_world.story.set_value(&"variable_1", 9)
-	_autorun([by, Events.switch_on(2), Events.variable(1, WgEventSetVariables.Operation.SET, 7), by, Events.switch_on()] as Array[WgEventCommand])
+	_autorun(
+		(
+			[
+				by,
+				Events.switch_on(2),
+				Events.variable(1, WgEventSetVariables.Operation.SET, 7),
+				by,
+				Events.switch_on()
+			]
+			as Array[WgEventCommand]
+		)
+	)
 	_world.story.set_value(&"variable_2", 4)
 	_world.story.set_value(&"variable_3", 6)
 	await _run(60)
 	assert_bool(_world.story.has(&"switch_2")).is_true()
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("no map numbered 9"))).has_size(1)
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("no map numbered 9")
+			)
+		)
+		. has_size(1)
+	)
 	assert_str(String(_world.maps.current_id)).is_equal("town")
 	assert_that(_player.cell).is_equal(Vector2i(4, 6))
 	assert_bool(_world.story.has(&"switch_1")).is_true()
@@ -160,7 +205,12 @@ func test_a_transfer_to_no_map_is_logged_and_the_list_goes_on() -> void:
 	assert_str(String(_world.maps.current_id)).is_equal("field")
 	assert_that(_player.cell).is_equal(Vector2i(1, 1))
 	assert_bool(_world.story.has(&"switch_1")).is_true()
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("nowhere"))).is_not_empty()
+	(
+		assert_array(
+			_world.logged.filter(func(line: String) -> bool: return line.contains("nowhere"))
+		)
+		. is_not_empty()
+	)
 
 
 func test_a_transfer_waits_for_a_warp_under_way() -> void:
@@ -178,7 +228,10 @@ func test_a_transfer_waits_for_a_warp_under_way() -> void:
 
 func test_a_transfer_dissolves_in_rpg_maker_s_twenty_ticks() -> void:
 	await _start()
-	_world.screens.register(&"transition_dissolve", _world.sandbox.scene("recording_transition.tscn", RecordingTransition))
+	_world.screens.register(
+		&"transition_dissolve",
+		_world.sandbox.scene("recording_transition.tscn", RecordingTransition)
+	)
 	_autorun([_transfer(&"", Vector2i(3, 4), Vector2i.ZERO, &"dissolve")] as Array[WgEventCommand])
 	await _run()
 	assert_array(RecordingTransition.calls).is_equal(["cover %s" % (20.0 / 60.0), "uncover"])
@@ -193,8 +246,28 @@ func test_the_dissolve_keeps_no_picture_without_a_renderer_and_never_waits_for_o
 
 
 func test_arriving_starts_no_touch_event_but_an_event_touch_one() -> void:
-	var touch := _event(Vector2i(5, 2), [Events.page([Events.switch_on(2)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.TOUCH})], 1, false)
-	var event_touch := _event(Vector2i(5, 2), [Events.page([Events.switch_on(3)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.EVENT_TOUCH})], 2, false)
+	var touch := _event(
+		Vector2i(5, 2),
+		[
+			Events.page(
+				[Events.switch_on(2)] as Array[WgEventCommand],
+				{"trigger": WgEventPage.Trigger.TOUCH}
+			)
+		],
+		1,
+		false
+	)
+	var event_touch := _event(
+		Vector2i(5, 2),
+		[
+			Events.page(
+				[Events.switch_on(3)] as Array[WgEventCommand],
+				{"trigger": WgEventPage.Trigger.EVENT_TOUCH}
+			)
+		],
+		2,
+		false
+	)
 	await _start([touch, event_touch] as Array[WgEvent])
 	_autorun([_transfer(&"town", Vector2i(5, 2))] as Array[WgEventCommand])
 	await _run(60)
@@ -232,12 +305,21 @@ func test_set_event_location_places_by_cell_and_variables_swaps_and_turns() -> v
 
 
 func test_a_local_switch_of_another_event_or_map_shows_its_page() -> void:
-	var waiting := _event(Vector2i(8, 8), [Events.page(), Events.page([], {"condition": "local:A"})], 3)
+	var waiting := _event(
+		Vector2i(8, 8), [Events.page(), Events.page([], {"condition": "local:A"})], 3
+	)
 	await _start([waiting] as Array[WgEvent])
-	var near := _place(Vector2i(6, 6), [Events.page(), Events.page([], {"condition": "local:B"})], 2)
+	var near := _place(
+		Vector2i(6, 6), [Events.page(), Events.page([], {"condition": "local:B"})], 2
+	)
 	var wait := WgEventWait.new()
 	wait.seconds = 0.2
-	_autorun([_local("B", 2), _local("A", 3, &"town"), wait, _transfer(&"town", Vector2i(2, 2))] as Array[WgEventCommand])
+	_autorun(
+		(
+			[_local("B", 2), _local("A", 3, &"town"), wait, _transfer(&"town", Vector2i(2, 2))]
+			as Array[WgEventCommand]
+		)
+	)
 	await _run(3)
 	assert_object(near.page).is_same(near.pages[1])
 	assert_bool(_world.story.has(&"field/event_2:B")).is_true()

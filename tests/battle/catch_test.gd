@@ -35,8 +35,15 @@ func _ball(id: StringName, data := {}) -> WgItem:
 	return item
 
 
-func _battle(foe_species := &"flamon", foe_level := 50, kind := &"wild", own_level := 50) -> WgBattle:
-	var battle := _world.battle([_world.make(&"plainmon", [&"tackle"], own_level)], [_world.make(foe_species, [&"splash"], foe_level)], 1, kind)
+func _battle(
+	foe_species := &"flamon", foe_level := 50, kind := &"wild", own_level := 50
+) -> WgBattle:
+	var battle := _world.battle(
+		[_world.make(&"plainmon", [&"tackle"], own_level)],
+		[_world.make(foe_species, [&"splash"], foe_level)],
+		1,
+		kind
+	)
 	battle.config.critical_rates.assign([0])
 	battle.start()
 	return battle
@@ -53,7 +60,9 @@ func test_the_rate_by_hp_and_status_as_the_reference_s() -> void:
 	# floor((3M - 2H) × 45 × 1 / 3M): full HP a third of 45.
 	assert_int(_rate(battle, poke)).is_equal(15)
 	foe.hp = 1
-	assert_int(_rate(battle, poke)).is_equal(floori((3.0 * foe.max_hp - 2.0) * 45.0 / (3.0 * foe.max_hp)))
+	assert_int(_rate(battle, poke)).is_equal(
+		floori((3.0 * foe.max_hp - 2.0) * 45.0 / (3.0 * foe.max_hp))
+	)
 	foe.hp = foe.max_hp
 	foe.status = &"sleep"
 	assert_int(_rate(battle, poke)).is_equal(37)
@@ -75,7 +84,8 @@ func test_the_ultra_beasts_at_a_tenth_by_any_ball_but_the_beast_ball() -> void:
 
 func test_each_ball_s_rule_alone() -> void:
 	var battle := _battle(&"aquamon", 10)
-	var rule := func(name: StringName) -> int: return _rate(battle, _ball(StringName(String(name) + "_ball"), {"catch_rule": name}))
+	var rule := func(name: StringName) -> int:
+		return _rate(battle, _ball(StringName(String(name) + "_ball"), {"catch_rule": name}))
 	assert_int(rule.call(&"quick")).is_equal(75)
 	assert_int(rule.call(&"dive")).is_equal(15)
 	battle.setup.surfing = true
@@ -132,7 +142,10 @@ func test_the_level_ball_by_how_far_above_the_heavy_ball_added_and_bounded() -> 
 func test_the_love_ball_against_the_same_species_of_the_other_gender() -> void:
 	var love := _ball(&"love_ball", {"catch_rule": &"love"})
 	_world.species.find(&"flamon").forms[0].female_rate = 0.5
-	var battle := _world.battle([_world.make(&"flamon", [&"tackle"], 50, {"gender": WgPokemon.Gender.MALE})], [_world.make(&"flamon", [&"splash"], 50, {"gender": WgPokemon.Gender.FEMALE})])
+	var battle := _world.battle(
+		[_world.make(&"flamon", [&"tackle"], 50, {"gender": WgPokemon.Gender.MALE})],
+		[_world.make(&"flamon", [&"splash"], 50, {"gender": WgPokemon.Gender.FEMALE})]
+	)
 	battle.start()
 	assert_int(_rate(battle, love)).is_equal(120)
 	battle.active(1).pokemon.gender = WgPokemon.Gender.MALE
@@ -143,7 +156,9 @@ func test_the_moon_ball_against_a_species_whose_first_form_evolves_by_a_moon_sto
 	var moon := _ball(&"moon_ball", {"catch_rule": &"moon"})
 	var battle := _battle()
 	assert_int(_rate(battle, moon)).is_equal(15)
-	battle.active(1).pokemon.species_data().forms[0].evolutions.assign([{"species": &"aquamon", "conditions": [{"type": "stone", "value": "moon_stone"}]}])
+	battle.active(1).pokemon.species_data().forms[0].evolutions.assign(
+		[{"species": &"aquamon", "conditions": [{"type": "stone", "value": "moon_stone"}]}]
+	)
 	assert_int(_rate(battle, moon)).is_equal(60)
 
 
@@ -155,7 +170,9 @@ func test_a_master_ball_always_catches_even_an_ultra_beast() -> void:
 	assert_array(World.keys(events)).is_equal(["wg.bag.not_now"])
 	_ball(&"master_ball", {"catch_rate": 255.0, "always": true})
 	events = battle.choose(WgBattleChoice.use_item(&"master_ball"))
-	assert_dict(events[0].values).is_equal({"shakes": 3, "caught": true, "critical": false, "blocked": false})
+	assert_dict(events[0].values).is_equal(
+		{"shakes": 3, "caught": true, "critical": false, "blocked": false}
+	)
 	assert_str(battle.result).is_equal("caught")
 
 
@@ -173,8 +190,12 @@ func test_the_shakes_as_the_reference_draws_them() -> void:
 			if rng.randi_range(0, 65535) >= floori(65536.0 / pow(255.0 / a, 0.1875)):
 				break
 			shakes += 1
-		var thrown := Catch.throw(battle, battle.active(1), _ball(&"poke_ball"), _world.battles.catch_rules())
-		assert_dict(thrown).is_equal({"shakes": mini(shakes, 3), "caught": shakes == 4, "critical": false})
+		var thrown := Catch.throw(
+			battle, battle.active(1), _ball(&"poke_ball"), _world.battles.catch_rules()
+		)
+		assert_dict(thrown).is_equal(
+			{"shakes": mini(shakes, 3), "caught": shakes == 4, "critical": false}
+		)
 
 
 func test_a_critical_capture_by_species_caught_one_shake_test() -> void:
@@ -185,7 +206,9 @@ func test_a_critical_capture_by_species_caught_one_shake_test() -> void:
 	var criticals := 0
 	for seed in 40:
 		battle.seed_all(seed)
-		var thrown := Catch.throw(battle, battle.active(1), _ball(&"poke_ball"), _world.battles.catch_rules())
+		var thrown := Catch.throw(
+			battle, battle.active(1), _ball(&"poke_ball"), _world.battles.catch_rules()
+		)
 		if thrown["critical"]:
 			criticals += 1
 			assert_int(thrown["shakes"]).is_equal(1 if thrown["caught"] else 0)
@@ -195,13 +218,24 @@ func test_a_critical_capture_by_species_caught_one_shake_test() -> void:
 	criticals = 0
 	for seed in 400:
 		battle.seed_all(seed)
-		if Catch.throw(battle, battle.active(1), _ball(&"poke_ball"), _world.battles.catch_rules())["critical"]:
+		var ball := _ball(&"poke_ball")
+		if Catch.throw(battle, battle.active(1), ball, _world.battles.catch_rules())["critical"]:
 			criticals += 1
 	assert_int(criticals).is_greater(0)
 	battle.setup.caught_count = 30
 	for seed in 40:
 		battle.seed_all(seed)
-		assert_bool(Catch.throw(battle, battle.active(1), _ball(&"poke_ball"), _world.battles.catch_rules())["critical"]).is_false()
+		(
+			assert_bool(
+				(
+					Catch
+					. throw(
+						battle, battle.active(1), _ball(&"poke_ball"), _world.battles.catch_rules()
+					)["critical"]
+				)
+			)
+			. is_false()
+		)
 
 
 func test_caught_gotcha_the_experience_the_battle_over() -> void:
@@ -209,7 +243,9 @@ func test_caught_gotcha_the_experience_the_battle_over() -> void:
 	var battle := _battle()
 	_ball(&"master_ball", {"catch_rate": 255.0, "always": true})
 	var events := battle.choose(WgBattleChoice.use_item(&"master_ball"))
-	assert_array(World.said(events).slice(0, 3)).is_equal(["throw flamon", "caught flamon", "wg.battle.caught"])
+	assert_array(World.said(events).slice(0, 3)).is_equal(
+		["throw flamon", "caught flamon", "wg.battle.caught"]
+	)
 	assert_array(World.keys(events)).contains(["wg.battle.gained"])
 	assert_str(events[0].what).is_equal("master_ball")
 	assert_object(battle.caught).is_same(battle.active(1))
@@ -234,14 +270,19 @@ func test_blocked_by_a_trainer_a_species_never_caught_or_the_flag_the_ball_back(
 	_ball(&"poke_ball")
 	var trainer := _battle(&"flamon", 50, &"trainer")
 	var events := trainer.choose(WgBattleChoice.use_item(&"poke_ball"))
-	assert_dict(events[0].values).is_equal({"shakes": 0, "caught": false, "critical": false, "blocked": true})
+	assert_dict(events[0].values).is_equal(
+		{"shakes": 0, "caught": false, "critical": false, "blocked": true}
+	)
 	assert_str(events[1].key).is_equal("wg.battle.ball.blocked")
 	assert_int(_world.bag.count(&"poke_ball")).is_equal(5)
 	assert_bool(trainer.has_chosen()).is_true()
 	var flagged := _battle()
 	flagged.setup.no_catch = true
 	flagged.config.blocked_ball_lost = true
-	assert_bool(flagged.choose(WgBattleChoice.use_item(&"poke_ball"))[0].values["blocked"]).is_true()
+	(
+		assert_bool(flagged.choose(WgBattleChoice.use_item(&"poke_ball"))[0].values["blocked"])
+		. is_true()
+	)
 	assert_int(_world.bag.count(&"poke_ball")).is_equal(4)
 	var never := _battle()
 	never.active(1).pokemon.form_data().catch_rate = 0
@@ -267,7 +308,9 @@ func test_the_one_caught_kept_with_its_ball_its_level_what_its_ball_does_then_re
 	_world.battles.quests = quests
 	_world.battles.maker.now = func() -> int: return 1234
 	var battle := _battle(&"flamon", 7)
-	var friend := _ball(&"friend_ball", {"always": true, "caught_friendship": 200, "caught_heal": true})
+	var friend := _ball(
+		&"friend_ball", {"always": true, "caught_friendship": 200, "caught_heal": true}
+	)
 	var foe := battle.active(1)
 	foe.hp = 1
 	BattleStatuses.give_status(battle, foe, &"sleep")
@@ -277,7 +320,12 @@ func test_the_one_caught_kept_with_its_ball_its_level_what_its_ball_does_then_re
 	assert_array([foe.pokemon.hp, foe.pokemon.status]).is_equal([1, &"sleep"])
 	assert_dict(_world.battles.keep_caught(battle)).is_equal({"where": &"party", "box": -1})
 	var kept := foe.pokemon
-	assert_array([kept.ball, kept.friendship, kept.hp, kept.status, kept.caught_at, kept.caught_level]).is_equal([&"friend_ball", 200, kept.max_hp(), &"", 1234, 7])
+	(
+		assert_array(
+			[kept.ball, kept.friendship, kept.hp, kept.status, kept.caught_at, kept.caught_level]
+		)
+		. is_equal([&"friend_ball", 200, kept.max_hp(), &"", 1234, 7])
+	)
 	assert_bool(_world.party.all().has(kept)).is_true()
 	assert_array(quests.recorded).is_equal(["catch_pokemon flamon"])
 
@@ -300,7 +348,8 @@ func test_nothing_kept_without_a_pokemon_caught() -> void:
 
 
 ## The quests, what is recorded kept instead of counted.
-class FakeQuests extends WgQuestsService:
+class FakeQuests:
+	extends WgQuestsService
 	var recorded: Array[String] = []
 
 	func record(kind: StringName, target: Variant, _amount := 1) -> void:

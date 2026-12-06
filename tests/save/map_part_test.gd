@@ -40,7 +40,9 @@ func test_the_player_and_the_walkers_of_the_map_come_back_where_they_stood() -> 
 	_player.place_at(Vector2i(3, 4), 1, Vector2i.LEFT)
 	_guard().place_at(Vector2i(6, 2), 0, Vector2i.UP)
 	_world.save.write(1)
-	assert_that(_world.save.summary(1)).is_equal({"seconds": 0.0, "map": "town", "zone": "harbour", "pokedex": 0.0})
+	assert_that(_world.save.summary(1)).is_equal(
+		{"seconds": 0.0, "map": "town", "zone": "harbour", "pokedex": 0.0}
+	)
 	await _world.maps.go_to(&"cave", &"Entrance")
 	assert_bool(await _world.save.load_game(1)).is_true()
 	assert_str(_world.maps.current_id).is_equal("town")
@@ -50,9 +52,20 @@ func test_the_player_and_the_walkers_of_the_map_come_back_where_they_stood() -> 
 	assert_that(_guard().cell).is_equal(Vector2i(6, 2))
 	assert_that(_guard().facing).is_equal(Vector2i.UP)
 	assert_object(_world.walkers.at(Vector2i(6, 2))).is_same(_guard())
-	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.save.path_of(1)))["parts"]["map"]
-	assert_that(saved).is_equal({"map": "town", "cell": [3.0, 4.0], "level": 1.0, "facing": [-1.0, 0.0], "walkers": {"Entities/Guard": {"cell": [6.0, 2.0], "level": 0.0, "facing": [0.0, -1.0]}},
-		"look": {"offset": [0.0, 0.0], "shadow": [0.0, 0.0], "shadow_shown": true}})
+	var saved: Dictionary = (
+		JSON.parse_string(FileAccess.get_file_as_string(_world.save.path_of(1)))["parts"]["map"]
+	)
+	assert_that(saved).is_equal(
+		{
+			"map": "town",
+			"cell": [3.0, 4.0],
+			"level": 1.0,
+			"facing": [-1.0, 0.0],
+			"walkers":
+			{"Entities/Guard": {"cell": [6.0, 2.0], "level": 0.0, "facing": [0.0, -1.0]}},
+			"look": {"offset": [0.0, 0.0], "shadow": [0.0, 0.0], "shadow_shown": true}
+		}
+	)
 
 
 func test_cells_are_the_map_s_own_and_a_walker_gone_from_it_is_skipped() -> void:
@@ -82,9 +95,13 @@ func test_a_lost_map_refuses_the_load_unless_the_game_names_another() -> void:
 	assert_bool(_world.story.has(&"now")).is_true()
 	var asked: Array[String] = []
 	var instead := [&"nowhere"]
-	_world.hooks.add(&"save_lost_map", &"test", func(found: StringName, lost: String, _state: Dictionary) -> StringName:
-		asked.append(lost)
-		return instead[0] if found.is_empty() else found)
+	_world.hooks.add(
+		&"save_lost_map",
+		&"test",
+		func(found: StringName, lost: String, _state: Dictionary) -> StringName:
+			asked.append(lost)
+			return instead[0] if found.is_empty() else found
+	)
 	assert_bool(await _world.save.load_game(1)).is_false()
 	instead[0] = &"cave"
 	assert_bool(await _world.save.load_game(1)).is_true()
@@ -92,7 +109,12 @@ func test_a_lost_map_refuses_the_load_unless_the_game_names_another() -> void:
 	assert_str(_world.maps.current_id).is_equal("cave")
 	assert_that(_player.cell).is_equal(Vector2i(3, 2))
 	assert_that(_player.facing).is_equal(Vector2i.UP)
-	assert_array(_world.logged).is_equal(["ERROR the saved map 'town' no longer exists", "ERROR the saved map 'town' no longer exists"])
+	assert_array(_world.logged).is_equal(
+		[
+			"ERROR the saved map 'town' no longer exists",
+			"ERROR the saved map 'town' no longer exists"
+		]
+	)
 
 
 func test_a_game_saved_with_no_map_restores_none() -> void:
@@ -101,7 +123,9 @@ func test_a_game_saved_with_no_map_restores_none() -> void:
 	_world.save.write(1)
 	assert_bool(await _world.save.load_game(1)).is_true()
 	assert_object(_world.maps.current).is_null()
-	assert_that(_world.save.summary(1)).is_equal({"seconds": 0.0, "map": "", "zone": "", "pokedex": 0.0})
+	assert_that(_world.save.summary(1)).is_equal(
+		{"seconds": 0.0, "map": "", "zone": "", "pokedex": 0.0}
+	)
 	_player.free()
 
 
@@ -110,7 +134,9 @@ func test_a_traveller_that_is_no_walker_lands_on_its_cell_facing_its_way() -> vo
 	var traveller := Node2D.new()
 	_world.maps.traveller = traveller
 	var arrived: Array[Vector2i] = []
-	_world.maps.traveller_arrived.connect(func(direction: Vector2i, _point: Node2D) -> void: arrived.append(direction))
+	_world.maps.traveller_arrived.connect(
+		func(direction: Vector2i, _point: Node2D) -> void: arrived.append(direction)
+	)
 	await _world.walkers.restore_map({"map": "town", "cell": [3, 4], "facing": [-1, 0]})
 	assert_that(traveller.global_position).is_equal(_world.tiles.center_of(Vector2i(3, 4)))
 	assert_array(arrived).is_equal([Vector2i.LEFT])
@@ -142,6 +168,10 @@ func test_the_player_s_looks_are_kept_and_a_new_game_shows_it_as_it_stands() -> 
 	_player.shadow_offset = Vector2.ZERO
 	_player.shadow_shown = true
 	assert_bool(await _world.save.load_game(1)).is_true()
-	assert_array([_player.look_offset, _player.shadow_offset, _player.shadow_shown]).is_equal([Vector2(0, -64), Vector2(2, -32), false])
+	assert_array([_player.look_offset, _player.shadow_offset, _player.shadow_shown]).is_equal(
+		[Vector2(0, -64), Vector2(2, -32), false]
+	)
 	_world.walkers.reset_map()
-	assert_array([_player.look_offset, _player.shadow_offset, _player.shadow_shown]).is_equal([Vector2.ZERO, Vector2.ZERO, true])
+	assert_array([_player.look_offset, _player.shadow_offset, _player.shadow_shown]).is_equal(
+		[Vector2.ZERO, Vector2.ZERO, true]
+	)

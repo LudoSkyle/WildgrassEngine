@@ -22,6 +22,9 @@ func _interact(walker: WgWalker) -> void:
 	var options := {"style": "sign", "walk_away": true}
 	var chosen := _StoryLines.choose(walker.walkers.story, self, text, states, ask)
 	var question: String = chosen["question"]
-	if not question.is_empty() and not await walker.walkers.dialogue.confirm(question, {"style": "sign"}):
+	if (
+		not question.is_empty()
+		and not await walker.walkers.dialogue.confirm(question, {"style": "sign"})
+	):
 		return
 	await walker.walkers.dialogue.say(chosen["text"], options)

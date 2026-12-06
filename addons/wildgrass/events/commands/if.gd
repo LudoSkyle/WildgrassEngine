@@ -117,7 +117,9 @@ func _holds(running: _Run) -> bool:
 			return story.has(StringName("switch_%d" % number)) == on
 		Kind.VARIABLE:
 			var left := int(story.value(StringName("variable_%d" % number)))
-			var right := int(story.value(StringName("variable_%d" % value))) if against_variable else value
+			var right := (
+				int(story.value(StringName("variable_%d" % value))) if against_variable else value
+			)
 			return _compare(left, right)
 		Kind.LOCAL_SWITCH:
 			var flag := running.local_switch(letter, event, map)
@@ -143,12 +145,18 @@ func _holds(running: _Run) -> bool:
 			var watcher := running.character(number)
 			if watcher == null:
 				return false
-			var seen: bool = running.events.sight.sees_player(watcher, reaches[DIRECTIONS.find(watcher.facing)] if reaches.size() == 4 else reach, side)
+			var seen: bool = running.events.sight.sees_player(
+				watcher,
+				reaches[DIRECTIONS.find(watcher.facing)] if reaches.size() == 4 else reach,
+				side
+			)
 			if seen and then_common > 0:
 				running.events.start_common(then_common)
 			return seen
 		Kind.PLAYER_IN_LINE:
-			return bool(running.events.sight.player_in_line(running.character(number), reach, direction))
+			return bool(
+				running.events.sight.player_in_line(running.character(number), reach, direction)
+			)
 		Kind.PLAYER_IN_RECT:
 			return bool(running.events.sight.player_in_rect(running.character(number), size))
 		Kind.PLAYER_IN_CIRCLE:
@@ -162,10 +170,18 @@ func _holds(running: _Run) -> bool:
 			var at := walker.cell - Vector2i(running.events.map_origin_of(walker))
 			return _compare(at.x if axis == 0 else at.y, value)
 		Kind.ALL:
-			return terms.all(func(term: WgEventCommand) -> bool: return term is WgEventIf and (term as WgEventIf).holds(running))
+			return terms.all(
+				func(term: WgEventCommand) -> bool:
+					return term is WgEventIf and (term as WgEventIf).holds(running)
+			)
 		Kind.ANY:
-			return terms.any(func(term: WgEventCommand) -> bool: return term is WgEventIf and (term as WgEventIf).holds(running))
+			return terms.any(
+				func(term: WgEventCommand) -> bool:
+					return term is WgEventIf and (term as WgEventIf).holds(running)
+			)
 	return false
+
+
 # gdlint: enable=max-returns
 
 

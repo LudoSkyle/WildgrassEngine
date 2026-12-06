@@ -64,7 +64,16 @@ func _build() -> void:
 	var shown := _frame.sprite(window, "", inside)
 	shown.name = "Icon"
 	icon = get_path_to(shown)
-	var named := _frame.label(window, inside + Vector2(34, 0), int(width) - 34, HORIZONTAL_ALIGNMENT_LEFT, 0, "0", false, 32)
+	var named := _frame.label(
+		window,
+		inside + Vector2(34, 0),
+		int(width) - 34,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		0,
+		"0",
+		false,
+		32
+	)
 	named.name = "Name"
 	pokemon_name = get_path_to(named)
 	var rows := Control.new()
@@ -86,7 +95,11 @@ func _build() -> void:
 func show_stats() -> void:
 	super.show_stats()
 	_sheet = pokemon.picture(&"icon")
-	_drawings = maxi(_sheet.get_width() / _sheet.get_height(), 1) if _sheet != null and _sheet.get_height() > 0 else 1
+	_drawings = (
+		maxi(_sheet.get_width() / _sheet.get_height(), 1)
+		if _sheet != null and _sheet.get_height() > 0
+		else 1
+	)
 	_step = WgPartyPlace.icon_step(pokemon)
 	for row: Node in get_node(stats).get_children():
 		for written: Node in row.get_children():
@@ -102,4 +115,6 @@ func _process(delta: float) -> void:
 	var shown := get_node_or_null(icon) as TextureRect
 	var cut := shown.texture as AtlasTexture if shown != null else null
 	if cut != null:
-		cut.region = Rect2(drawing * _sheet.get_height(), 0, _sheet.get_height(), _sheet.get_height())
+		cut.region = Rect2(
+			drawing * _sheet.get_height(), 0, _sheet.get_height(), _sheet.get_height()
+		)

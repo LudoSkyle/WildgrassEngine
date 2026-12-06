@@ -20,14 +20,18 @@ func _init(battle: WgBattle, battler: WgBattler) -> void:
 	_power = battle.config.confusion_power
 
 
-func on_status_prevention(battle: WgBattle, target: WgBattler, status: StringName, _launcher: WgBattler, _move: WgMove) -> StringName:
+func on_status_prevention(
+	battle: WgBattle, target: WgBattler, status: StringName, _launcher: WgBattler, _move: WgMove
+) -> StringName:
 	if target != holder or status != &"confusion":
 		return &""
 	battle.say("wg.battle.already.confusion", {"pokemon": target.name()}, target)
 	return PREVENT
 
 
-func on_move_prevention_user(battle: WgBattle, user: WgBattler, _targets: Array[WgBattler], _move: WgMove) -> StringName:
+func on_move_prevention_user(
+	battle: WgBattle, user: WgBattler, _targets: Array[WgBattler], _move: WgMove
+) -> StringName:
 	if user != holder or user.status in [&"sleep", &"freeze"]:
 		return &""
 	if counter == 1:

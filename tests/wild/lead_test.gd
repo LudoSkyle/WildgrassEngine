@@ -16,13 +16,26 @@ func before_test() -> void:
 	_world = World.new(self)
 	_world.trainer.reset()
 	_world.pokemon.reset()
-	for row: Array in [[&"pichu", [&"electric"], 50.0], [&"rattata", [&"normal"], 50.0], [&"magnemite", [&"electric", &"steel"], -1.0]]:
+	for row: Array in [
+		[&"pichu", [&"electric"], 50.0],
+		[&"rattata", [&"normal"], 50.0],
+		[&"magnemite", [&"electric", &"steel"], -1.0]
+	]:
 		var species := WgSpecies.new()
 		species.id = row[0]
 		var form := WgSpeciesForm.new()
 		form.types.assign(row[1])
 		form.female_rate = row[2]
-		form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
+		form.base_stats.assign(
+			{
+				&"hp": 40,
+				&"attack": 40,
+				&"defense": 40,
+				&"speed": 40,
+				&"special_attack": 40,
+				&"special_defense": 40
+			}
+		)
 		form.abilities.assign([&"run_away"])
 		species.forms.append(form)
 		_world.species.register(species)
@@ -36,7 +49,12 @@ func before_test() -> void:
 	_node.steps = 30
 	var table := WgEncounterTable.new()
 	table.id = &"route"
-	table.pokemon.assign([{"species": &"rattata", "min_level": 10, "max_level": 20}, {"species": &"magnemite", "min_level": 10, "max_level": 20}])
+	table.pokemon.assign(
+		[
+			{"species": &"rattata", "min_level": 10, "max_level": 20},
+			{"species": &"magnemite", "min_level": 10, "max_level": 20}
+		]
+	)
 	_node.tables.append(table)
 	map.add_child(_node)
 	_lead = _world.pokemon.make(&"pichu", 20, {"nature": &"modest"})
@@ -52,7 +70,9 @@ func after_test() -> void:
 ## Over `count` draws: how many of each species, at their highest, scared
 ## off, with the lead's nature, of the other gender.
 func _draws(count: int) -> Dictionary:
-	var seen := {"rattata": 0, "magnemite": 0, "highest": 0, "none": 0, "nature": 0, "other gender": 0}
+	var seen := {
+		"rattata": 0, "magnemite": 0, "highest": 0, "none": 0, "nature": 0, "other gender": 0
+	}
 	for _draw in count:
 		var pokemon := _world.encounters.draw(&"grass")
 		if pokemon.is_empty():
@@ -61,7 +81,9 @@ func _draws(count: int) -> Dictionary:
 		seen[String(pokemon["species"])] += 1
 		seen["highest"] += 1 if pokemon["level"] == 20 else 0
 		seen["nature"] += 1 if pokemon.get("nature") == 1 else 0
-		seen["other gender"] += 1 if pokemon["species"] == &"rattata" and pokemon["gender"] != _lead.gender else 0
+		seen["other gender"] += (
+			1 if pokemon["species"] == &"rattata" and pokemon["gender"] != _lead.gender else 0
+		)
 	return seen
 
 
@@ -80,8 +102,13 @@ func test_the_lead_is_the_first_not_fainted_nor_an_egg() -> void:
 
 func test_its_ability_and_item_change_the_steps_the_ability_winning_when_opposite() -> void:
 	var rows := [
-		[&"run_away", &"", 1.0], [&"no_guard", &"", 0.5], [&"stench", &"", 2.0], [&"run_away", &"cleanse_tag", 1.5],
-		[&"stench", &"cleanse_tag", 3.0], [&"no_guard", &"cleanse_tag", 0.5], [&"snow_cloak", &"", 1.0],
+		[&"run_away", &"", 1.0],
+		[&"no_guard", &"", 0.5],
+		[&"stench", &"", 2.0],
+		[&"run_away", &"cleanse_tag", 1.5],
+		[&"stench", &"cleanse_tag", 3.0],
+		[&"no_guard", &"cleanse_tag", 0.5],
+		[&"snow_cloak", &"", 1.0],
 	]
 	var got := []
 	for row: Array in rows:
@@ -101,7 +128,9 @@ func test_its_ability_and_item_change_the_steps_the_ability_winning_when_opposit
 		_world.encounters.seed(seed_value)
 		_world.encounters.redraw()
 		drawn.append(_world.encounters.countdown(&"grass"))
-	assert_array([drawn.min() >= 2, drawn.max() <= 118, drawn.max() > 70]).is_equal([true, true, true])
+	assert_array([drawn.min() >= 2, drawn.max() <= 118, drawn.max() > 70]).is_equal(
+		[true, true, true]
+	)
 
 
 func test_its_ability_favours_a_type_or_the_other_gender() -> void:

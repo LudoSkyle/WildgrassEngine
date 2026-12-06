@@ -24,7 +24,9 @@ func after_test() -> void:
 func _events(walker: WgWalker) -> Array[String]:
 	var events: Array[String] = []
 	walker.turned.connect(func(direction: Vector2i) -> void: events.append("turned %s" % direction))
-	walker.step_started.connect(func(from: Vector2i, to: Vector2i) -> void: events.append("started %s %s" % [from, to]))
+	walker.step_started.connect(
+		func(from: Vector2i, to: Vector2i) -> void: events.append("started %s %s" % [from, to])
+	)
 	walker.step_finished.connect(func(cell: Vector2i) -> void: events.append("finished %s" % cell))
 	walker.bumped.connect(func(direction: Vector2i) -> void: events.append("bumped %s" % direction))
 	return events
@@ -70,9 +72,13 @@ func test_running_and_the_pace_hook_set_the_pace_of_each_step() -> void:
 	walker.advance(0.125)
 	assert_bool(walker.is_moving).is_false()
 	var asked: Array[String] = []
-	_world.hooks.add(&"step_pace", &"bike", func(pace: float, who: WgWalker, direction: Vector2i, run: bool) -> float:
-		asked.append("%s %s %s %s" % [pace, who == walker, direction, run])
-		return 16.0)
+	_world.hooks.add(
+		&"step_pace",
+		&"bike",
+		func(pace: float, who: WgWalker, direction: Vector2i, run: bool) -> float:
+			asked.append("%s %s %s %s" % [pace, who == walker, direction, run])
+			return 16.0
+	)
 	walker.step(RIGHT)
 	walker.advance(0.0625)
 	assert_bool(walker.is_moving).is_false()
@@ -136,7 +142,11 @@ func test_a_walker_below_is_drawn_under_its_level_s_walkers_on_any_level_on_top_
 
 func test_a_ramp_lifts_the_walker_and_its_z_index_and_levels_do_not_meet() -> void:
 	var map := _world.map()
-	T.layer(map, _world.tile_set, {Vector2i(2, 1): T.RAMP, Vector2i(2, 2): T.DECK, Vector2i(2, 3): T.DECK})
+	T.layer(
+		map,
+		_world.tile_set,
+		{Vector2i(2, 1): T.RAMP, Vector2i(2, 2): T.DECK, Vector2i(2, 3): T.DECK}
+	)
 	var walker := _world.walker(Vector2i(2, 0))
 	walker.step(DOWN)
 	walker.advance(1.0)
@@ -200,7 +210,16 @@ func test_a_ledge_behind_an_edge_is_not_jumped() -> void:
 
 func test_a_deck_over_an_open_ledge_is_walked_over() -> void:
 	var map := _world.map({Vector2i(2, 3): T.OPEN_LEDGE})
-	T.layer(map, _world.tile_set, {Vector2i(2, 1): T.RAMP, Vector2i(2, 2): T.DECK, Vector2i(2, 3): T.DECK, Vector2i(2, 4): T.DECK})
+	T.layer(
+		map,
+		_world.tile_set,
+		{
+			Vector2i(2, 1): T.RAMP,
+			Vector2i(2, 2): T.DECK,
+			Vector2i(2, 3): T.DECK,
+			Vector2i(2, 4): T.DECK
+		}
+	)
 	var walker := _world.walker(Vector2i(2, 0))
 	for _step in 2:
 		walker.step(DOWN)
@@ -213,8 +232,16 @@ func test_a_deck_over_an_open_ledge_is_walked_over() -> void:
 
 
 func test_an_open_ledge_with_nowhere_to_land_or_someone_on_it_is_not_walked_onto() -> void:
-	_world.map({Vector2i(2, 2): T.OPEN_LEDGE, Vector2i(2, 3): T.WALL, Vector2i(5, 2): T.OPEN_LEDGE, Vector2i(8, 2): T.OPEN_LEDGE,
-		Vector2i(4, 9): T.OPEN_LEDGE, Vector2i(6, 6): T.OPEN_LEDGE})
+	_world.map(
+		{
+			Vector2i(2, 2): T.OPEN_LEDGE,
+			Vector2i(2, 3): T.WALL,
+			Vector2i(5, 2): T.OPEN_LEDGE,
+			Vector2i(8, 2): T.OPEN_LEDGE,
+			Vector2i(4, 9): T.OPEN_LEDGE,
+			Vector2i(6, 6): T.OPEN_LEDGE
+		}
+	)
 	var walled := _world.walker(Vector2i(2, 1))
 	assert_bool(walled.can_step(DOWN)).is_false()
 	assert_bool(walled.step(DOWN)).is_false()
@@ -234,7 +261,15 @@ func test_an_open_ledge_with_nowhere_to_land_or_someone_on_it_is_not_walked_onto
 
 
 func test_ice_slides_the_walker_straight_until_stopped_or_off_the_ice() -> void:
-	_world.map({Vector2i(2, 1): T.ICE, Vector2i(3, 1): T.ICE, Vector2i(4, 1): T.ICE, Vector2i(5, 1): T.WALL, Vector2i(2, 3): T.ICE})
+	_world.map(
+		{
+			Vector2i(2, 1): T.ICE,
+			Vector2i(3, 1): T.ICE,
+			Vector2i(4, 1): T.ICE,
+			Vector2i(5, 1): T.WALL,
+			Vector2i(2, 3): T.ICE
+		}
+	)
 	var steady := Steady.new()
 	steady.direction = Vector2i.ZERO
 	var walker := _world.walker(Vector2i(1, 1), steady)
@@ -265,7 +300,13 @@ func test_bad_directions_are_logged_and_refused() -> void:
 	walker.turn(Vector2i.ZERO)
 	walker.turn(Vector2i(1, 1))
 	assert_that(walker.facing).is_equal(DOWN)
-	assert_array(_world.logged).is_equal(["ERROR (2, 0) is not a step to a cell around", "ERROR (0, 0) is not up, down, left or right", "ERROR (1, 1) is not up, down, left or right"])
+	assert_array(_world.logged).is_equal(
+		[
+			"ERROR (2, 0) is not a step to a cell around",
+			"ERROR (0, 0) is not up, down, left or right",
+			"ERROR (1, 1) is not up, down, left or right"
+		]
+	)
 
 
 func test_a_freed_walker_gives_its_cells_back() -> void:
@@ -283,7 +324,11 @@ func _sprite(walker: WgWalker) -> AnimatedSprite2D:
 
 func test_each_state_plays_its_animation_facing_the_right_way() -> void:
 	_world.map()
-	var walker := _world.walker(Vector2i(2, 1), null, World.frames(["idle_down", "walk_right", "run_right", "turn_left", "idle_left"]))
+	var walker := _world.walker(
+		Vector2i(2, 1),
+		null,
+		World.frames(["idle_down", "walk_right", "run_right", "turn_left", "idle_left"])
+	)
 	var sprite := _sprite(walker)
 	assert_str(sprite.animation).is_equal("idle_down")
 	walker.step(RIGHT)
@@ -325,8 +370,11 @@ func test_missing_animations_fall_back_on_the_walk() -> void:
 func test_the_animation_hook_names_another_state() -> void:
 	_world.map()
 	var walker := _world.walker(Vector2i(2, 1), null, World.frames(["bike_down", "walk_down"]))
-	_world.hooks.add(&"walker_animation", &"bike", func(state: String, who: WgWalker) -> String:
-		return "bike" if who == walker else state)
+	_world.hooks.add(
+		&"walker_animation",
+		&"bike",
+		func(state: String, who: WgWalker) -> String: return "bike" if who == walker else state
+	)
 	walker.advance(0.0)
 	assert_str(_sprite(walker).animation).is_equal("bike_down")
 
@@ -386,14 +434,28 @@ func test_a_turn_or_a_run_while_stepping_goes_on_with_the_same_foot() -> void:
 	steady.direction = DOWN
 	steady.run = true
 	walker.advance(1.0 / walker.walkers.movement().walk_pace + 0.001)
-	assert_array([sprite.animation, sprite.frame, walker.is_running]).is_equal([&"run_down" if sprite.sprite_frames.has_animation(&"run_down") else &"walk_down", 2, true])
+	assert_array([sprite.animation, sprite.frame, walker.is_running]).is_equal(
+		[&"run_down" if sprite.sprite_frames.has_animation(&"run_down") else &"walk_down", 2, true]
+	)
 
 
 func test_a_cadence_sets_how_fast_the_drawings_go_at_each_pace() -> void:
 	var config := WgMovementConfig.new()
-	var problems := config.load_data({"cadence": [[8.0, 9.0], [4.0, 6.0], [2.0], [-1.0, 3.0]]}, "movement.json")
+	var problems := config.load_data(
+		{"cadence": [[8.0, 9.0], [4.0, 6.0], [2.0], [-1.0, 3.0]]}, "movement.json"
+	)
 	assert_int(problems.size()).is_equal(2)
-	assert_array([config.drawings_at(1.0), config.drawings_at(4.0), config.drawings_at(6.0), config.drawings_at(20.0)]).is_equal([6.0, 6.0, 7.5, 9.0])
+	(
+		assert_array(
+			[
+				config.drawings_at(1.0),
+				config.drawings_at(4.0),
+				config.drawings_at(6.0),
+				config.drawings_at(20.0)
+			]
+		)
+		. is_equal([6.0, 6.0, 7.5, 9.0])
+	)
 	_world.map({}, Vector2i(10, 10))
 	(_world.config.get_config(&"movement") as WgMovementConfig).cadence = [[4.0, 6.0], [8.0, 12.0]]
 	var walker := _sheet_walker(Vector2i(2, 2))
@@ -406,7 +468,15 @@ func test_a_cadence_sets_how_fast_the_drawings_go_at_each_pace() -> void:
 
 func test_movement_config_resets_impossible_values_and_keeps_unset_actions() -> void:
 	var config := WgMovementConfig.new()
-	var problems := config.load_data({"walk_pace": 0, "jump_height": -2, "hold_seconds": -1, "actions": {"run": "dash", "jump": "x"}}, "movement.json")
+	var problems := config.load_data(
+		{
+			"walk_pace": 0,
+			"jump_height": -2,
+			"hold_seconds": -1,
+			"actions": {"run": "dash", "jump": "x"}
+		},
+		"movement.json"
+	)
 	assert_array(problems).has_size(4)
 	assert_float(config.walk_pace).is_equal(4.0)
 	assert_float(config.jump_height).is_equal(8.0)
@@ -418,7 +488,21 @@ func test_movement_config_resets_impossible_values_and_keeps_unset_actions() -> 
 
 func test_a_walker_always_stepping_plays_its_walk_at_one_cadence_and_stills_it_on_ice() -> void:
 	_world.map({Vector2i(4, 1): T.ICE, Vector2i(5, 1): T.ICE})
-	var walker := _world.walker(Vector2i(2, 1), null, World.frames(["idle_down", "walk_down", "walk_right", "run_right", "turn_left", "walk_left", "jump_right"]))
+	var walker := _world.walker(
+		Vector2i(2, 1),
+		null,
+		World.frames(
+			[
+				"idle_down",
+				"walk_down",
+				"walk_right",
+				"run_right",
+				"turn_left",
+				"walk_left",
+				"jump_right"
+			]
+		)
+	)
 	walker.always_stepping = true
 	var sprite := _sprite(walker)
 	walker.advance(0.0)
@@ -514,7 +598,9 @@ func test_passing_walls_goes_through_any_tile_on_the_map_not_off_it() -> void:
 
 func test_a_fixed_direction_keeps_its_facing_and_no_walk_animation_glides() -> void:
 	_world.map()
-	var walker := _world.walker(Vector2i(5, 5), null, World.frames(["idle_down", "walk_down", "idle_left", "walk_left"]))
+	var walker := _world.walker(
+		Vector2i(5, 5), null, World.frames(["idle_down", "walk_down", "idle_left", "walk_left"])
+	)
 	walker.fixed_direction = true
 	walker.turn(LEFT)
 	walker.step(LEFT)
@@ -524,7 +610,9 @@ func test_a_fixed_direction_keeps_its_facing_and_no_walk_animation_glides() -> v
 	walker.walk_animation = false
 	walker.step(LEFT)
 	walker.advance(0.05)
-	assert_str(String((walker.get_node("Sprite") as AnimatedSprite2D).animation)).is_equal("idle_left")
+	assert_str(String((walker.get_node("Sprite") as AnimatedSprite2D).animation)).is_equal(
+		"idle_left"
+	)
 
 
 func test_its_looks_and_shadow_move_apart_from_its_cell_and_its_shadow_may_hide() -> void:

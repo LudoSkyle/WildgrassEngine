@@ -8,6 +8,7 @@
 ## need what the engine has not yet: false, the party logging it once.
 extends RefCounted
 
+
 ## Tyrogue into Hitmonlee: more attack than defense.
 func elv_kicklee(pokemon: WgPokemon, _party: WgPartyService) -> bool:
 	return pokemon.stat(&"attack") > pokemon.stat(&"defense")
@@ -69,7 +70,27 @@ func elv_nymphali(pokemon: WgPokemon, _party: WgPartyService) -> bool:
 ## Toxtricity's amped form: one of its natures.
 func elv_toxtricity_amped(pokemon: WgPokemon, _party: WgPartyService) -> bool:
 	var nature := pokemon.nature_data()
-	return nature != null and nature.id in [&"hardy", &"brave", &"adamant", &"naughty", &"docile", &"impish", &"lax", &"hasty", &"jolly", &"naive", &"rash", &"sassy", &"quirky"]
+	return (
+		nature != null
+		and (
+			nature.id
+			in [
+				&"hardy",
+				&"brave",
+				&"adamant",
+				&"naughty",
+				&"docile",
+				&"impish",
+				&"lax",
+				&"hasty",
+				&"jolly",
+				&"naive",
+				&"rash",
+				&"sassy",
+				&"quirky"
+			]
+		)
+	)
 
 
 ## Toxtricity's low key form: the other natures.

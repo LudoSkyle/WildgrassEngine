@@ -57,7 +57,10 @@ func _draw() -> void:
 	var drawn := cut.size * scale_by
 	for y in int(cut.size.y):
 		for x in int(cut.size.x):
-			draw_rect(Rect2(Vector2(x, y) * scale_by, Vector2.ONE * scale_by), LIGHT if (x + y) % 2 == 0 else DARK)
+			draw_rect(
+				Rect2(Vector2(x, y) * scale_by, Vector2.ONE * scale_by),
+				LIGHT if (x + y) % 2 == 0 else DARK
+			)
 	draw_texture_rect_region(sheet, Rect2(Vector2.ZERO, drawn), cut)
 	draw_line(Vector2(drawn.x / 2.0, 0.0), Vector2(drawn.x / 2.0, drawn.y), AXIS)
 	draw_line(Vector2(0.0, drawn.y / 2.0), Vector2(drawn.x, drawn.y / 2.0), AXIS)

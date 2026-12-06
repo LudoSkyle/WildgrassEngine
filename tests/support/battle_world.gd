@@ -13,13 +13,23 @@ const TYPES := {
 	&"ground": {&"electric": 2.0, &"grass": 0.5},
 	&"ghost": {&"normal": 0.0, &"ghost": 2.0},
 	&"poison": {&"grass": 2.0, &"poison": 0.5, &"steel": 0.0},
-	&"steel": {}, &"ice": {&"grass": 2.0}, &"rock": {},
+	&"steel": {},
+	&"ice": {&"grass": 2.0},
+	&"rock": {},
 }
 ## Species -> its types; every base stat 100.
 const SPECIES := {
-	&"plainmon": [&"normal"], &"flamon": [&"fire"], &"aquamon": [&"water"], &"leafmon": [&"grass"],
-	&"sparkmon": [&"electric"], &"mudmon": [&"ground"], &"spookmon": [&"ghost"],
-	&"toximon": [&"poison"], &"ironmon": [&"steel"], &"icemon": [&"ice"], &"bushmon": [&"grass", &"water"],
+	&"plainmon": [&"normal"],
+	&"flamon": [&"fire"],
+	&"aquamon": [&"water"],
+	&"leafmon": [&"grass"],
+	&"sparkmon": [&"electric"],
+	&"mudmon": [&"ground"],
+	&"spookmon": [&"ghost"],
+	&"toximon": [&"poison"],
+	&"ironmon": [&"steel"],
+	&"icemon": [&"ice"],
+	&"bushmon": [&"grass", &"water"],
 	&"reedmon": [&"water", &"grass"],
 }
 
@@ -49,31 +59,152 @@ func _init(parent: Node, map_config := {}) -> void:
 	_move(&"tackle", &"normal", WgMove.Category.PHYSICAL, 40)
 	_move(&"slash", &"normal", WgMove.Category.PHYSICAL, 40, {"critical_rate": 2})
 	_move(&"quick_attack", &"normal", WgMove.Category.PHYSICAL, 40, {"priority": 1})
-	_move(&"ember", &"fire", WgMove.Category.SPECIAL, 40, {"effect_chance": 10, "statuses": [{"status": &"burn", "chance": 100}]})
+	_move(
+		&"ember",
+		&"fire",
+		WgMove.Category.SPECIAL,
+		40,
+		{"effect_chance": 10, "statuses": [{"status": &"burn", "chance": 100}]}
+	)
 	_move(&"water_gun", &"water", WgMove.Category.SPECIAL, 40)
 	_move(&"thunder_shock", &"electric", WgMove.Category.SPECIAL, 40)
-	_move(&"mud_slap", &"ground", WgMove.Category.SPECIAL, 20, {"effect_chance": 100, "stat_changes": [{"stat": &"accuracy", "stages": -1}]})
-	_move(&"bite", &"normal", WgMove.Category.PHYSICAL, 60, {"effect_chance": 30, "statuses": [{"status": &"flinch", "chance": 100}]})
-	_move(&"tri_attack", &"normal", WgMove.Category.SPECIAL, 80, {"effect_chance": 20, "statuses": [{"status": &"burn", "chance": 33}, {"status": &"freeze", "chance": 33}, {"status": &"paralysis", "chance": 34}]})
-	_move(&"power_up_punch", &"normal", WgMove.Category.PHYSICAL, 40, {"effect": &"self_stat", "stat_changes": [{"stat": &"attack", "stages": 1}]})
-	_move(&"growl", &"normal", WgMove.Category.STATUS, 0, {"effect": &"stat", "stat_changes": [{"stat": &"attack", "stages": -1}]})
-	_move(&"swords_dance", &"normal", WgMove.Category.STATUS, 0, {"effect": &"stat", "accuracy": 0, "target": &"user", "stat_changes": [{"stat": &"attack", "stages": 2}]})
-	_move(&"thunder_wave", &"electric", WgMove.Category.STATUS, 0, {"effect": &"status", "accuracy": 90, "statuses": [{"status": &"paralysis", "chance": 100}]})
-	_move(&"poison_powder", &"poison", WgMove.Category.STATUS, 0, {"effect": &"status", "accuracy": 75, "flags": [&"powder"], "statuses": [{"status": &"poison", "chance": 100}]})
-	_move(&"toxic", &"poison", WgMove.Category.STATUS, 0, {"effect": &"status", "accuracy": 90, "statuses": [{"status": &"toxic", "chance": 100}]})
-	_move(&"will_o_wisp", &"fire", WgMove.Category.STATUS, 0, {"effect": &"status", "accuracy": 85, "statuses": [{"status": &"burn", "chance": 100}]})
-	_move(&"hypnosis", &"normal", WgMove.Category.STATUS, 0, {"effect": &"status", "accuracy": 60, "statuses": [{"status": &"sleep", "chance": 100}]})
-	_move(&"confuse_ray", &"ghost", WgMove.Category.STATUS, 0, {"effect": &"status", "statuses": [{"status": &"confusion", "chance": 100}]})
-	_move(&"ice_beam", &"ice", WgMove.Category.SPECIAL, 90, {"effect_chance": 10, "statuses": [{"status": &"freeze", "chance": 100}]})
+	_move(
+		&"mud_slap",
+		&"ground",
+		WgMove.Category.SPECIAL,
+		20,
+		{"effect_chance": 100, "stat_changes": [{"stat": &"accuracy", "stages": -1}]}
+	)
+	_move(
+		&"bite",
+		&"normal",
+		WgMove.Category.PHYSICAL,
+		60,
+		{"effect_chance": 30, "statuses": [{"status": &"flinch", "chance": 100}]}
+	)
+	_move(
+		&"tri_attack",
+		&"normal",
+		WgMove.Category.SPECIAL,
+		80,
+		{
+			"effect_chance": 20,
+			"statuses":
+			[
+				{"status": &"burn", "chance": 33},
+				{"status": &"freeze", "chance": 33},
+				{"status": &"paralysis", "chance": 34}
+			]
+		}
+	)
+	_move(
+		&"power_up_punch",
+		&"normal",
+		WgMove.Category.PHYSICAL,
+		40,
+		{"effect": &"self_stat", "stat_changes": [{"stat": &"attack", "stages": 1}]}
+	)
+	_move(
+		&"growl",
+		&"normal",
+		WgMove.Category.STATUS,
+		0,
+		{"effect": &"stat", "stat_changes": [{"stat": &"attack", "stages": -1}]}
+	)
+	_move(
+		&"swords_dance",
+		&"normal",
+		WgMove.Category.STATUS,
+		0,
+		{
+			"effect": &"stat",
+			"accuracy": 0,
+			"target": &"user",
+			"stat_changes": [{"stat": &"attack", "stages": 2}]
+		}
+	)
+	_move(
+		&"thunder_wave",
+		&"electric",
+		WgMove.Category.STATUS,
+		0,
+		{"effect": &"status", "accuracy": 90, "statuses": [{"status": &"paralysis", "chance": 100}]}
+	)
+	_move(
+		&"poison_powder",
+		&"poison",
+		WgMove.Category.STATUS,
+		0,
+		{
+			"effect": &"status",
+			"accuracy": 75,
+			"flags": [&"powder"],
+			"statuses": [{"status": &"poison", "chance": 100}]
+		}
+	)
+	_move(
+		&"toxic",
+		&"poison",
+		WgMove.Category.STATUS,
+		0,
+		{"effect": &"status", "accuracy": 90, "statuses": [{"status": &"toxic", "chance": 100}]}
+	)
+	_move(
+		&"will_o_wisp",
+		&"fire",
+		WgMove.Category.STATUS,
+		0,
+		{"effect": &"status", "accuracy": 85, "statuses": [{"status": &"burn", "chance": 100}]}
+	)
+	_move(
+		&"hypnosis",
+		&"normal",
+		WgMove.Category.STATUS,
+		0,
+		{"effect": &"status", "accuracy": 60, "statuses": [{"status": &"sleep", "chance": 100}]}
+	)
+	_move(
+		&"confuse_ray",
+		&"ghost",
+		WgMove.Category.STATUS,
+		0,
+		{"effect": &"status", "statuses": [{"status": &"confusion", "chance": 100}]}
+	)
+	_move(
+		&"ice_beam",
+		&"ice",
+		WgMove.Category.SPECIAL,
+		90,
+		{"effect_chance": 10, "statuses": [{"status": &"freeze", "chance": 100}]}
+	)
 	_move(&"flame_wheel", &"fire", WgMove.Category.PHYSICAL, 60, {"flags": [&"thaws"]})
-	_move(&"rest_up", &"normal", WgMove.Category.STATUS, 0, {"effect": &"self_status", "accuracy": 0, "target": &"user", "statuses": [{"status": &"sleep", "chance": 100}]})
-	_move(&"splash", &"water", WgMove.Category.STATUS, 0, {"effect": &"splash", "accuracy": 0, "target": &"user"})
+	_move(
+		&"rest_up",
+		&"normal",
+		WgMove.Category.STATUS,
+		0,
+		{
+			"effect": &"self_status",
+			"accuracy": 0,
+			"target": &"user",
+			"statuses": [{"status": &"sleep", "chance": 100}]
+		}
+	)
+	_move(
+		&"splash",
+		&"water",
+		WgMove.Category.STATUS,
+		0,
+		{"effect": &"splash", "accuracy": 0, "target": &"user"}
+	)
 	_move(&"zap_cannon", &"electric", WgMove.Category.SPECIAL, 40, {"effect": &"zap"})
 	_move(&"snore", &"normal", WgMove.Category.SPECIAL, 50)
 	_move(&"facade", &"normal", WgMove.Category.PHYSICAL, 40)
 
 
-func _move(id: StringName, type: StringName, category: WgMove.Category, power: int, more := {}) -> void:
+func _move(
+	id: StringName, type: StringName, category: WgMove.Category, power: int, more := {}
+) -> void:
 	var move := WgMove.new()
 	move.id = id
 	move.name = String(id).capitalize()
@@ -118,7 +249,13 @@ func battle(own: Array, foe: Array, seed := 1, kind := &"wild") -> WgBattle:
 static func said(events: Array[WgBattleEvent]) -> Array[String]:
 	var found: Array[String] = []
 	for event in events:
-		found.append(event.key if event.kind == &"message" else "%s %s" % [event.kind, event.battler.pokemon.species])
+		found.append(
+			(
+				event.key
+				if event.kind == &"message"
+				else "%s %s" % [event.kind, event.battler.pokemon.species]
+			)
+		)
 	return found
 
 

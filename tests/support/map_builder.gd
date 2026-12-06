@@ -22,7 +22,9 @@ func map(zone := &"", size := Vector2i.ZERO) -> WgMap:
 	return root
 
 
-static func spawn(map_node: Node, point_name: String, position: Vector2, direction := Vector2i.DOWN) -> WgSpawnPoint:
+static func spawn(
+	map_node: Node, point_name: String, position: Vector2, direction := Vector2i.DOWN
+) -> WgSpawnPoint:
 	var point := WgSpawnPoint.new()
 	point.name = point_name
 	point.position = position
@@ -31,7 +33,16 @@ static func spawn(map_node: Node, point_name: String, position: Vector2, directi
 	return point
 
 
-static func door(map_node: Node, door_name: String, position: Vector2, target_map: StringName, target_door: StringName, kind := WgDoor.Kind.CONTACT, direction := Vector2i.DOWN, transition := &"none") -> WgDoor:
+static func door(
+	map_node: Node,
+	door_name: String,
+	position: Vector2,
+	target_map: StringName,
+	target_door: StringName,
+	kind := WgDoor.Kind.CONTACT,
+	direction := Vector2i.DOWN,
+	transition := &"none"
+) -> WgDoor:
 	var node := WgDoor.new()
 	node.name = door_name
 	node.position = position
@@ -44,7 +55,9 @@ static func door(map_node: Node, door_name: String, position: Vector2, target_ma
 	return node
 
 
-static func link(map_node: WgMap, side: WgMapLink.Side, target: StringName, offset := 0) -> WgMapLink:
+static func link(
+	map_node: WgMap, side: WgMapLink.Side, target: StringName, offset := 0
+) -> WgMapLink:
 	var node := WgMapLink.new()
 	node.side = side
 	node.map = target

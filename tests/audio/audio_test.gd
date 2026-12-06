@@ -9,7 +9,9 @@ var _missing: Array[String] = []
 func before_test() -> void:
 	_world = World.new(self)
 	_missing = []
-	_world.paths.asset_missing.connect(func(path: String, _by: String) -> void: _missing.append(path.get_file()))
+	_world.paths.asset_missing.connect(
+		func(path: String, _by: String) -> void: _missing.append(path.get_file())
+	)
 	for kind: String in ["music", "jingles", "effects", "ambience"]:
 		for sound: String in ["a", "b", "c"]:
 			_wav("audio/%s/%s.wav" % [kind, sound], 0.5 if kind == "effects" else 0.05)
@@ -65,14 +67,28 @@ func test_music_crossfades_comes_back_where_it_was_and_a_third_cuts_the_leaving(
 	assert_str(_levels()).is_equal("a 0.25 / b 0.25")
 	audio.play_music(&"c")
 	assert_str(_levels()).is_equal("c 0.00 / a 0.25")
-	assert_int([audio.music.current, audio.music.leaving].filter(func(p: AudioStreamPlayer) -> bool: return p.playing).size()).is_equal(2)
+	(
+		assert_int(
+			(
+				[audio.music.current, audio.music.leaving]
+				. filter(func(p: AudioStreamPlayer) -> bool: return p.playing)
+				. size()
+			)
+		)
+		. is_equal(2)
+	)
 	audio.advance(1.0)
 	assert_str(_levels()).is_equal("c 1.00 /  0.00")
 	assert_bool(audio.music.leaving.playing).is_false()
 	audio.stop_music()
 	audio.advance(0.5)
 	assert_str(_levels()).is_equal(" 0.00 / c 0.50")
-	assert_bool((audio.music.leaving.stream as AudioStreamWAV).loop_mode != AudioStreamWAV.LOOP_DISABLED).is_true()
+	(
+		assert_bool(
+			(audio.music.leaving.stream as AudioStreamWAV).loop_mode != AudioStreamWAV.LOOP_DISABLED
+		)
+		. is_true()
+	)
 
 
 func test_ambience_crossfades_apart_from_the_music() -> void:
@@ -105,7 +121,8 @@ func test_a_missing_sound_is_reported_once_and_midi_is_not_played() -> void:
 	assert_array(_world.logged).is_equal(["WARN old.mid: Godot does not play MIDI"])
 
 
-func test_a_jingle_pauses_the_music_which_goes_on_after_it_and_the_music_asked_meanwhile_starts() -> void:
+func test_a_jingle_pauses_the_music_which_goes_on_after_it_and_the_music_asked_meanwhile_starts(
+) -> void:
 	var audio := _world.audio
 	var ended: Array[String] = []
 	audio.jingle_finished.connect(func(sound: StringName) -> void: ended.append(String(sound)))
@@ -155,7 +172,10 @@ func test_effects_take_a_free_voice_else_the_first() -> void:
 	var audio := _world.audio
 	for count in 4:
 		audio.effect(&"a")
-	assert_int(audio.voices.filter(func(v: AudioStreamPlayer) -> bool: return v.playing).size()).is_equal(4)
+	(
+		assert_int(audio.voices.filter(func(v: AudioStreamPlayer) -> bool: return v.playing).size())
+		. is_equal(4)
+	)
 	audio.effect(&"b", 0.5, 1.5)
 	assert_object(audio.voices[0].stream).is_not_same(audio.voices[1].stream)
 	assert_float(audio.voices[0].pitch_scale).is_equal(1.5)
@@ -182,7 +202,16 @@ func test_a_cry_is_its_form_s_one_at_a_time_unless_forced() -> void:
 
 func test_a_named_sound_plays_as_its_kind_with_its_volume_and_pitch() -> void:
 	var audio := _world.audio
-	audio.config().load_data({"sounds": {"bump": {"kind": "effect", "name": "a", "volume": 50, "pitch": 120}, "theme": {"kind": "music", "name": "b"}}}, "test")
+	audio.config().load_data(
+		{
+			"sounds":
+			{
+				"bump": {"kind": "effect", "name": "a", "volume": 50, "pitch": 120},
+				"theme": {"kind": "music", "name": "b"}
+			}
+		},
+		"test"
+	)
 	audio.play(&"bump")
 	assert_bool(audio.voices[0].playing).is_true()
 	assert_float(audio.voices[0].pitch_scale).is_equal_approx(1.2, 0.001)
@@ -190,14 +219,29 @@ func test_a_named_sound_plays_as_its_kind_with_its_volume_and_pitch() -> void:
 	assert_str(audio.music.name).is_equal("b")
 	audio.play(&"confirm")
 	audio.play(&"nothing")
-	assert_int(audio.voices.filter(func(v: AudioStreamPlayer) -> bool: return v.playing).size()).is_equal(1)
+	(
+		assert_int(audio.voices.filter(func(v: AudioStreamPlayer) -> bool: return v.playing).size())
+		. is_equal(1)
+	)
 	assert_array(_missing).is_empty()
 
 
 func test_the_config_keeps_the_engine_s_roles_and_refuses_a_wrong_kind() -> void:
 	var settings := WgAudioConfig.new()
-	var problems := settings.load_data({"fade_seconds": -1, "sounds": {"odd": {"kind": "noise", "name": "x"}, "door": {"kind": "effect", "name": "door"}}}, "audio.json")
-	assert_array(Array(problems)).is_equal(["audio.json: fade_seconds cannot be negative, got -1.0; using 0", "audio.json: sounds.odd: kind must be music, ambience, jingle or effect; left out"])
+	var problems := settings.load_data(
+		{
+			"fade_seconds": -1,
+			"sounds":
+			{"odd": {"kind": "noise", "name": "x"}, "door": {"kind": "effect", "name": "door"}}
+		},
+		"audio.json"
+	)
+	assert_array(Array(problems)).is_equal(
+		[
+			"audio.json: fade_seconds cannot be negative, got -1.0; using 0",
+			"audio.json: sounds.odd: kind must be music, ambience, jingle or effect; left out"
+		]
+	)
 	assert_bool(settings.sounds.has("odd")).is_false()
 	assert_str(settings.sounds["door"]["name"]).is_equal("door")
 	assert_that(settings.sounds["save"]).is_equal({"kind": "jingle", "name": ""})
@@ -209,10 +253,25 @@ func test_three_volumes_each_their_bus_s_and_the_default_order() -> void:
 	options.add_volume_options(_world.audio.config().buses)
 	options.set_value(&"music_volume", 50)
 	options.set_value(&"cries_volume", 0)
-	assert_float(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music"))).is_equal_approx(linear_to_db(0.5), 0.01)
+	(
+		assert_float(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Music")))
+		. is_equal_approx(linear_to_db(0.5), 0.01)
+	)
 	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Cries"))).is_true()
-	assert_float(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Effects"))).is_equal_approx(0.0, 0.01)
-	assert_array(options.config().order).is_equal(["message_speed", "message_frame", "music_volume", "effects_volume", "cries_volume", "language"])
+	(
+		assert_float(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Effects")))
+		. is_equal_approx(0.0, 0.01)
+	)
+	assert_array(options.config().order).is_equal(
+		[
+			"message_speed",
+			"message_frame",
+			"music_volume",
+			"effects_volume",
+			"cries_volume",
+			"language"
+		]
+	)
 	options.set_value(&"music_volume", 100)
 	options.set_value(&"cries_volume", 100)
 
@@ -251,7 +310,16 @@ func test_music_and_ambience_fade_out_over_their_own_time_or_at_once() -> void:
 	audio.fade_ambience(0.0)
 	audio.fade_music(0.0)
 	assert_str(_levels()).is_equal(" 0.00 /  0.00")
-	assert_bool(audio.music.current.playing or audio.music.leaving.playing or audio.ambience.current.playing).is_false()
+	(
+		assert_bool(
+			(
+				audio.music.current.playing
+				or audio.music.leaving.playing
+				or audio.ambience.current.playing
+			)
+		)
+		. is_false()
+	)
 
 
 func test_the_music_and_ambience_memorized_come_back_and_effects_stop() -> void:
@@ -262,13 +330,35 @@ func test_the_music_and_ambience_memorized_come_back_and_effects_stop() -> void:
 	audio.play_music(&"c")
 	audio.fade_ambience(0.0)
 	audio.restore()
-	assert_array([audio.music.name, audio.ambience.name, audio.music.playing()["volume"], audio.music.current.pitch_scale]).is_equal([&"a", &"b", 0.5, 1.5])
+	(
+		assert_array(
+			[
+				audio.music.name,
+				audio.ambience.name,
+				audio.music.playing()["volume"],
+				audio.music.current.pitch_scale
+			]
+		)
+		. is_equal([&"a", &"b", 0.5, 1.5])
+	)
 	audio.effect(&"a")
 	audio.effect(&"b")
-	assert_int(audio.voices.filter(func(voice: AudioStreamPlayer) -> bool: return voice.playing).size()).is_equal(2)
+	(
+		assert_int(
+			audio.voices.filter(func(voice: AudioStreamPlayer) -> bool: return voice.playing).size()
+		)
+		. is_equal(2)
+	)
 	audio.stop_effects()
-	assert_int(audio.voices.filter(func(voice: AudioStreamPlayer) -> bool: return voice.playing).size()).is_equal(0)
-	var fresh := World.Audio.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
+	(
+		assert_int(
+			audio.voices.filter(func(voice: AudioStreamPlayer) -> bool: return voice.playing).size()
+		)
+		. is_equal(0)
+	)
+	var fresh := World.Audio.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
 	fresh.play_music(&"a")
 	fresh.restore()
 	assert_str(String(fresh.music.name)).is_empty()

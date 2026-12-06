@@ -1,3 +1,5 @@
+# gdlint: disable=max-file-lines
+# Over 1000 lines since the 100-column reformat: split by subject next.
 ## A Studio map's events (feature 10 quater): read from its RPG Maker map
 ## file and written as the engine's events (feature 21), one to one: every
 ## page, its condition, look and trigger, and every command, as the class
@@ -11,32 +13,96 @@ const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 
 ## RPG Maker's commands, by code, as the report names them.
 const COMMANDS: Dictionary[int, String] = {
-	101: "Show Text", 102: "Show Choices", 103: "Input Number", 104: "Change Text Options", 105: "Button Input",
-	106: "Wait", 111: "Conditional Branch", 112: "Loop", 113: "Break Loop", 115: "Exit Event Processing",
-	116: "Erase Event", 117: "Call Common Event", 118: "Label", 119: "Jump to Label", 121: "Control Switches",
-	122: "Control Variables", 123: "Control Self Switch", 124: "Control Timer", 125: "Change Gold",
-	126: "Change Items", 127: "Change Weapons", 128: "Change Armor", 129: "Change Party Member",
-	131: "Change Windowskin", 132: "Change Battle BGM", 133: "Change Battle End ME", 134: "Change Save Access",
-	135: "Change Menu Access", 136: "Change Encounter", 201: "Transfer Player", 202: "Set Event Location",
-	203: "Scroll Map", 204: "Change Map Settings", 205: "Change Fog Color Tone", 206: "Change Fog Opacity",
-	207: "Show Animation", 208: "Change Transparent Flag", 209: "Set Move Route", 210: "Wait for Move's Completion",
-	221: "Prepare for Transition", 222: "Execute Transition", 223: "Change Screen Color Tone", 224: "Screen Flash",
-	225: "Screen Shake", 231: "Show Picture", 232: "Move Picture", 233: "Rotate Picture", 234: "Change Picture Color Tone",
-	235: "Erase Picture", 236: "Set Weather Effects", 241: "Play BGM", 242: "Fade Out BGM", 245: "Play BGS",
-	246: "Fade Out BGS", 247: "Memorize BGM/BGS", 248: "Restore BGM/BGS", 249: "Play ME", 250: "Play SE", 251: "Stop SE",
-	301: "Battle Processing", 302: "Shop Processing", 303: "Name Input Processing", 311: "Change HP", 312: "Change SP",
-	313: "Change State", 314: "Recover All", 315: "Change EXP", 316: "Change Level", 317: "Change Parameters",
-	318: "Change Skills", 319: "Change Equipment", 320: "Change Actor Name", 321: "Change Actor Class",
-	322: "Change Actor Graphic", 340: "Abort Battle", 351: "Call Menu Screen", 352: "Call Save Screen",
-	353: "Game Over", 354: "Return to Title Screen", 355: "Script",
+	101: "Show Text",
+	102: "Show Choices",
+	103: "Input Number",
+	104: "Change Text Options",
+	105: "Button Input",
+	106: "Wait",
+	111: "Conditional Branch",
+	112: "Loop",
+	113: "Break Loop",
+	115: "Exit Event Processing",
+	116: "Erase Event",
+	117: "Call Common Event",
+	118: "Label",
+	119: "Jump to Label",
+	121: "Control Switches",
+	122: "Control Variables",
+	123: "Control Self Switch",
+	124: "Control Timer",
+	125: "Change Gold",
+	126: "Change Items",
+	127: "Change Weapons",
+	128: "Change Armor",
+	129: "Change Party Member",
+	131: "Change Windowskin",
+	132: "Change Battle BGM",
+	133: "Change Battle End ME",
+	134: "Change Save Access",
+	135: "Change Menu Access",
+	136: "Change Encounter",
+	201: "Transfer Player",
+	202: "Set Event Location",
+	203: "Scroll Map",
+	204: "Change Map Settings",
+	205: "Change Fog Color Tone",
+	206: "Change Fog Opacity",
+	207: "Show Animation",
+	208: "Change Transparent Flag",
+	209: "Set Move Route",
+	210: "Wait for Move's Completion",
+	221: "Prepare for Transition",
+	222: "Execute Transition",
+	223: "Change Screen Color Tone",
+	224: "Screen Flash",
+	225: "Screen Shake",
+	231: "Show Picture",
+	232: "Move Picture",
+	233: "Rotate Picture",
+	234: "Change Picture Color Tone",
+	235: "Erase Picture",
+	236: "Set Weather Effects",
+	241: "Play BGM",
+	242: "Fade Out BGM",
+	245: "Play BGS",
+	246: "Fade Out BGS",
+	247: "Memorize BGM/BGS",
+	248: "Restore BGM/BGS",
+	249: "Play ME",
+	250: "Play SE",
+	251: "Stop SE",
+	301: "Battle Processing",
+	302: "Shop Processing",
+	303: "Name Input Processing",
+	311: "Change HP",
+	312: "Change SP",
+	313: "Change State",
+	314: "Recover All",
+	315: "Change EXP",
+	316: "Change Level",
+	317: "Change Parameters",
+	318: "Change Skills",
+	319: "Change Equipment",
+	320: "Change Actor Name",
+	321: "Change Actor Class",
+	322: "Change Actor Graphic",
+	340: "Abort Battle",
+	351: "Call Menu Screen",
+	352: "Call Save Screen",
+	353: "Game Over",
+	354: "Return to Title Screen",
+	355: "Script",
 }
 ## The lines that go on a command before them: text, choices' and branches'
 ## ends, comments, move routes, scripts.
 const CONTINUATIONS: Array[int] = [401, 402, 403, 408, 509, 601, 602, 603, 655]
 ## The sound commands: the engine's kind, its folder, Studio's folder.
 const EVENT_SOUNDS: Dictionary[int, Array] = {
-	241: [WgEventSound.Kind.MUSIC, "music", "bgm"], 245: [WgEventSound.Kind.AMBIENCE, "ambience", "bgs"],
-	249: [WgEventSound.Kind.JINGLE, "jingles", "me"], 250: [WgEventSound.Kind.EFFECT, "effects", "se"],
+	241: [WgEventSound.Kind.MUSIC, "music", "bgm"],
+	245: [WgEventSound.Kind.AMBIENCE, "ambience", "bgs"],
+	249: [WgEventSound.Kind.JINGLE, "jingles", "me"],
+	250: [WgEventSound.Kind.EFFECT, "effects", "se"],
 }
 ## The states a player's look has sheets for, by Studio's names: its walk,
 ## its run, its Pokémon centre pose.
@@ -46,9 +112,19 @@ const LOOK_STATES: Array[String] = ["walk", "run", "pokecenter"]
 const WILD_TROOPS: Array[int] = [1, 30]
 const WEATHERS: Array[StringName] = [&"none", &"rain", &"storm", &"snow"]
 ## RPG Maker's directions.
-const DIRECTIONS: Dictionary[int, Vector2i] = {2: Vector2i.DOWN, 4: Vector2i.LEFT, 6: Vector2i.RIGHT, 8: Vector2i.UP}
+const DIRECTIONS: Dictionary[int, Vector2i] = {
+	2: Vector2i.DOWN, 4: Vector2i.LEFT, 6: Vector2i.RIGHT, 8: Vector2i.UP
+}
 ## RPG Maker's buttons, as Godot's input actions.
-const BUTTONS: Dictionary[int, StringName] = {2: &"ui_down", 4: &"ui_left", 6: &"ui_right", 8: &"ui_up", 11: &"ui_accept", 12: &"ui_cancel", 13: &"ui_accept"}
+const BUTTONS: Dictionary[int, StringName] = {
+	2: &"ui_down",
+	4: &"ui_left",
+	6: &"ui_right",
+	8: &"ui_up",
+	11: &"ui_accept",
+	12: &"ui_cancel",
+	13: &"ui_accept"
+}
 ## Event name tags.
 const INVISIBLE := "invisible_"
 ## Every page shows the first page's sheet, whatever its own: a trainer's
@@ -57,7 +133,9 @@ const SAME_SHEET := "$"
 
 ## A script's text naming a line of Studio's files: `"19, 168 …"`.
 ## Studio's scripts setting the player's look: `set_appearance_set('base')`.
-static var _appearance_set := RegEx.create_from_string("set_appearance_set\\(\\s*['\"]([^'\"]+)['\"]")
+static var _appearance_set := RegEx.create_from_string(
+	"set_appearance_set\\(\\s*['\"]([^'\"]+)['\"]"
+)
 static var _module := RegEx.create_from_string("(?<![\\w:])(?:::)?[A-Z]\\w*::")
 
 ## Problems met: a map file unread.
@@ -91,12 +169,14 @@ var _berry_commons_read := false
 
 ## A script's `ext_text(file, line)`.
 var _ext_text := RegEx.create_from_string("ext_text\\((\\d+), *(\\d+)\\)")
-var _text_reference := RegEx.create_from_string("\"([0-9]+),( |)([0-9]+)")
+var _text_reference := RegEx.create_from_string('"([0-9]+),( |)([0-9]+)')
 ## A script saying Studio's item messages.
 var _item_words := RegEx.create_from_string("(^|[^.\\w])(pick_item|give_item|add_item)\\(")
 
 var _reader := _Reader.new()
-var _script_method := RegEx.create_from_string("^\\s*(?:[A-Za-z_][\\w]*::)*(?:[$@]?[A-Za-z_]\\w*(?:\\([^()]*\\))?\\.)*([A-Za-z_]\\w*[?!]?)")
+var _script_method := RegEx.create_from_string(
+	"^\\s*(?:[A-Za-z_][\\w]*::)*(?:[$@]?[A-Za-z_]\\w*(?:\\([^()]*\\))?\\.)*([A-Za-z_]\\w*[?!]?)"
+)
 var _items: Dictionary[int, StringName] = {}
 
 
@@ -107,14 +187,17 @@ static func _code_of(command: Variant) -> int:
 
 ## The parameters of a command of Studio's list; `missing` without any.
 static func _parameters_of(command: Variant, missing: Array = []) -> Array:
-	var found: Variant = (command as Dictionary).get("parameters", missing) if command is Dictionary else missing
+	var found: Variant = (
+		(command as Dictionary).get("parameters", missing) if command is Dictionary else missing
+	)
 	return found if found is Array else missing
 
 
 func _init(data: String) -> void:
 	data_folder = data
 	messages = _StudioMessages.new(data)
-	texture_of = func(path: String) -> Texture2D: return load(path) as Texture2D if ResourceLoader.exists(path) else null
+	texture_of = func(path: String) -> Texture2D:
+		return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
 ## The events of map `map_id` (Studio's map id, the number of its RPG Maker
@@ -145,8 +228,13 @@ func berry_commons() -> Array[int]:
 		var commons := common_events()
 		for number: int in commons:
 			for command: Variant in commons[number].get("list", []):
-				if command is Dictionary and _code_of(command) in [111, 355, 655] \
-						and _parameters_of(command, []).any(func(part: Variant) -> bool: return str(part).contains("Berries.")):
+				if (
+					command is Dictionary
+					and _code_of(command) in [111, 355, 655]
+					and _parameters_of(command, []).any(
+						func(part: Variant) -> bool: return str(part).contains("Berries.")
+					)
+				):
 					_berry_commons.append(number)
 					break
 	return _berry_commons
@@ -237,7 +325,9 @@ static func event_sounds_of(lists: Array) -> Array[Array]:
 			# The battles' music (132) is copied as music.
 			if EVENT_SOUNDS.has(code) or code == 132:
 				var sound: Variant = _parameters_of(command, [{}])[0]
-				var name := str((sound as Dictionary).get("name", "")) if sound is Dictionary else ""
+				var name := (
+					str((sound as Dictionary).get("name", "")) if sound is Dictionary else ""
+				)
 				var entry := [EVENT_SOUNDS[241 if code == 132 else code][2], name]
 				if not name.is_empty() and not entry in found:
 					found.append(entry)
@@ -267,7 +357,9 @@ static func _route_steps(lists: Array, code: int) -> Array[Dictionary]:
 		for command: Variant in list if list is Array else []:
 			if command is Dictionary and _code_of(command) == 209:
 				var route: Variant = _parameters_of(command, [0, {}])[1]
-				for step: Variant in (route as Dictionary).get("list", []) if route is Dictionary else []:
+				for step: Variant in (
+					(route as Dictionary).get("list", []) if route is Dictionary else []
+				):
 					if step is Dictionary and _code_of(step) == code:
 						found.append(step)
 	return found
@@ -282,7 +374,9 @@ static func sound_file(data: String, folder: String, name: String) -> String:
 ## Picture `name` of `kind` (`pictures`, `transitions`) where the game has
 ## it; null, reported, if it has none.
 func _picture(kind: String, name: String) -> Texture2D:
-	var path := (pictures_folder if kind == "pictures" else transitions_folder).path_join(name + ".png")
+	var path := (pictures_folder if kind == "pictures" else transitions_folder).path_join(
+		name + ".png"
+	)
 	var found: Texture2D = texture_of.call(path) if texture_of.is_valid() else null
 	if found == null:
 		problems.append("no picture %s" % path)
@@ -366,7 +460,12 @@ static func _four(value: Variant) -> Array[float]:
 	var given: Variant = (value as Dictionary).get("data") if value is Dictionary else null
 	var data: PackedByteArray = given if given is PackedByteArray else PackedByteArray()
 	if data.size() >= 32:
-		return [data.decode_double(0), data.decode_double(8), data.decode_double(16), data.decode_double(24)]
+		return [
+			data.decode_double(0),
+			data.decode_double(8),
+			data.decode_double(16),
+			data.decode_double(24)
+		]
 	return [0.0, 0.0, 0.0, 0.0]
 
 
@@ -381,7 +480,10 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 	var id := int(event.get("id", 0))
 	node.name = "Event%d" % id
 	node.event_id = id
-	node.position = Vector2(int(event.get("x", 0)) * cell_size + cell_size / 2.0, int(event.get("y", 0)) * cell_size + cell_size / 2.0)
+	node.position = Vector2(
+		int(event.get("x", 0)) * cell_size + cell_size / 2.0,
+		int(event.get("y", 0)) * cell_size + cell_size / 2.0
+	)
 	var name := str(event.get("name", ""))
 	# A berry tree's place is solid and faced, planted or not (feature 28):
 	# the reference's, never planted, shows nothing and is stepped on.
@@ -402,7 +504,11 @@ func build_page(page: Dictionary, shown: Dictionary = {}) -> WgEventPage:
 	var made := WgEventPage.new()
 	made.condition = condition_of(page.get("condition", {}))
 	var graphic: Dictionary = page.get("graphic", {})
-	var sheet := str(((shown if not shown.is_empty() else page).get("graphic", {}) as Dictionary).get("character_name", ""))
+	var sheet := str(
+		((shown if not shown.is_empty() else page).get("graphic", {}) as Dictionary).get(
+			"character_name", ""
+		)
+	)
 	if not sheet.is_empty():
 		made.sheet = texture_of.call(sheet_path(sheet))
 		if made.sheet == null:
@@ -432,7 +538,12 @@ static func condition_of(condition: Dictionary) -> String:
 		if condition.get(key + "_valid", false):
 			terms.append("switch_%d" % int(condition.get(key + "_id", 0)))
 	if condition.get("variable_valid", false):
-		terms.append("variable_%d >= %d" % [int(condition.get("variable_id", 0)), int(condition.get("variable_value", 0))])
+		terms.append(
+			(
+				"variable_%d >= %d"
+				% [int(condition.get("variable_id", 0)), int(condition.get("variable_value", 0))]
+			)
+		)
 	if condition.get("self_switch_valid", false):
 		terms.append("local:%s" % str(condition.get("self_switch_ch", "A")))
 	return ", ".join(terms)
@@ -484,11 +595,15 @@ func build_commands(list: Array) -> Array[WgEventCommand]:
 
 ## The text variables (`[POKE]`) scripts set in `lists`, for messages to read.
 func gather_text_variables(lists: Array) -> void:
-	var set_variable := RegEx.create_from_string("set_variable\\(\\s*[\"'](\\[[A-Za-z0-9_]+\\])[\"']")
+	var set_variable := RegEx.create_from_string(
+		"set_variable\\(\\s*[\"'](\\[[A-Za-z0-9_]+\\])[\"']"
+	)
 	for list: Variant in lists:
 		for command: Variant in list if list is Array else []:
 			if command is Dictionary and _code_of(command) in [355, 655]:
-				for found: RegExMatch in set_variable.search_all(str(_parameters_of(command, [""])[0])):
+				for found: RegExMatch in set_variable.search_all(
+					str(_parameters_of(command, [""])[0])
+				):
 					if not found.get_string(1) in messages.text_variables:
 						messages.text_variables.append(found.get_string(1))
 
@@ -568,7 +683,11 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			return number
 		104:
 			var options := WgEventTextOptions.new()
-			options.place = [WgEventTextOptions.Place.TOP, WgEventTextOptions.Place.MIDDLE, WgEventTextOptions.Place.BOTTOM][clampi(int(p[0]), 0, 2)]
+			options.place = [
+				WgEventTextOptions.Place.TOP,
+				WgEventTextOptions.Place.MIDDLE,
+				WgEventTextOptions.Place.BOTTOM
+			][clampi(int(p[0]), 0, 2)]
 			options.frame = int(p[1]) == 0
 			return options
 		209:
@@ -641,7 +760,11 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			if int(p[0]) == 1:
 				var graphic := WgEventPlayerGraphic.new()
 				var sheet := str(p[3]) if p.size() > 3 else ""
-				graphic.sheet = texture_of.call(sheet_path(sheet)) if not sheet.is_empty() and texture_of.is_valid() else null
+				graphic.sheet = (
+					texture_of.call(sheet_path(sheet))
+					if not sheet.is_empty() and texture_of.is_valid()
+					else null
+				)
 				return graphic
 		221:
 			return WgEventFreezeScreen.new()
@@ -659,7 +782,9 @@ func build_command(command: Dictionary) -> WgEventCommand:
 		224:
 			var flashed := WgEventScreenFlash.new()
 			var color := _four(p[0])
-			flashed.color = Color(color[0] / 255.0, color[1] / 255.0, color[2] / 255.0, color[3] / 255.0)
+			flashed.color = Color(
+				color[0] / 255.0, color[1] / 255.0, color[2] / 255.0, color[3] / 255.0
+			)
 			flashed.seconds = int(p[1]) / 30.0
 			return flashed
 		225:
@@ -687,7 +812,9 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			return kept
 		242, 246:
 			var faded := WgEventFadeSound.new()
-			faded.kind = WgEventFadeSound.Kind.MUSIC if code == 242 else WgEventFadeSound.Kind.AMBIENCE
+			faded.kind = (
+				WgEventFadeSound.Kind.MUSIC if code == 242 else WgEventFadeSound.Kind.AMBIENCE
+			)
 			faded.seconds = float(p[0])
 			return faded
 		247:
@@ -706,6 +833,8 @@ func build_command(command: Dictionary) -> WgEventCommand:
 	raw.parameters = p
 	_count_raw(code, p)
 	return raw
+
+
 # gdlint: enable=max-returns
 
 
@@ -716,7 +845,9 @@ func _transfer(p: Array) -> WgEventTransfer:
 	if int(p[0]) == 0:
 		made.map = map_symbols.get(int(p[1]), &"")
 		if made.map.is_empty():
-			raw_counts["Transfer Player to a map not in the project"] = raw_counts.get("Transfer Player to a map not in the project", 0) + 1
+			raw_counts["Transfer Player to a map not in the project"] = (
+				raw_counts.get("Transfer Player to a map not in the project", 0) + 1
+			)
 			return null
 		made.cell = Vector2i(int(p[2]), int(p[3]))
 	else:
@@ -749,7 +880,11 @@ func translated(ruby: String, condition: bool) -> String:
 ## to write, or its hash with no scripts folder.
 func to_write(ruby: String) -> String:
 	var name := hash_of(ruby) + ".gd"
-	return scripts_folder.path_join("to_translate").path_join(name) if not scripts_folder.is_empty() else name
+	return (
+		scripts_folder.path_join("to_translate").path_join(name)
+		if not scripts_folder.is_empty()
+		else name
+	)
 
 
 ## `ruby` as a file to write quotes it: each module's name, the first of a
@@ -815,10 +950,19 @@ func _write_to_translate(name: String, ruby: String, condition: bool) -> void:
 	if FileAccess.file_exists(path) and not untouched(FileAccess.get_file_as_string(path)):
 		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
-	var text := "extends \"%s\"\n# Studio's script, in Ruby, to write in GDScript below with Studio's\n# words; then move this file up a folder.\n#\n" % _Studio.SCRIPT_CONTEXT
+	var text := (
+		(
+			'extends "%s"\n# Studio\'s script, in Ruby, to write in '
+			+ "GDScript below with Studio's\n# words; then move this file "
+			+ "up a folder.\n#\n"
+		)
+		% _Studio.SCRIPT_CONTEXT
+	)
 	for line in masked(ruby).split("\n"):
 		text += ("#   " + line).strip_edges(false, true) + "\n"
-	text += "\n\nfunc check():\n\treturn false\n" if condition else "\n\nfunc run() -> void:\n\tpass\n"
+	text += (
+		"\n\nfunc check():\n\treturn false\n" if condition else "\n\nfunc run() -> void:\n\tpass\n"
+	)
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(text)
@@ -830,7 +974,11 @@ func build_route(route: Dictionary) -> WgMoveRoute:
 	made.repeat = bool(route.get("repeat", false))
 	made.skippable = bool(route.get("skippable", false))
 	for command: Variant in route.get("list", []):
-		if not command is Dictionary or _code_of(command) <= 0 or _code_of(command) > WgMoveStep.Kind.CALL:
+		if (
+			not command is Dictionary
+			or _code_of(command) <= 0
+			or _code_of(command) > WgMoveStep.Kind.CALL
+		):
 			continue
 		var step := WgMoveStep.new()
 		step.kind = int(command["code"]) as WgMoveStep.Kind
@@ -838,8 +986,11 @@ func build_route(route: Dictionary) -> WgMoveRoute:
 		match step.kind:
 			WgMoveStep.Kind.JUMP:
 				step.offset = Vector2i(int(p[0]), int(p[1]))
-			WgMoveStep.Kind.WAIT, WgMoveStep.Kind.SWITCH_ON, WgMoveStep.Kind.SWITCH_OFF, WgMoveStep.Kind.SPEED, \
-					WgMoveStep.Kind.FREQUENCY, WgMoveStep.Kind.OPACITY, WgMoveStep.Kind.BLENDING:
+			WgMoveStep.Kind.WAIT, WgMoveStep.Kind.SWITCH_ON, WgMoveStep.Kind.SWITCH_OFF:
+				step.value = int(p[0])
+			WgMoveStep.Kind.SPEED, WgMoveStep.Kind.FREQUENCY, WgMoveStep.Kind.OPACITY:
+				step.value = int(p[0])
+			WgMoveStep.Kind.BLENDING:
 				step.value = int(p[0])
 			WgMoveStep.Kind.GRAPHIC:
 				var sheet := str(p[0])
@@ -850,7 +1001,9 @@ func build_route(route: Dictionary) -> WgMoveRoute:
 				var sound: Dictionary = p[0] if p[0] is Dictionary else {}
 				var source := sound_file(data_folder, "se", str(sound.get("name", "")))
 				if source.is_empty() or not _StudioSounds.is_played(source):
-					raw_counts["route: a sound with no file Godot plays"] = raw_counts.get("route: a sound with no file Godot plays", 0) + 1
+					raw_counts["route: a sound with no file Godot plays"] = (
+						raw_counts.get("route: a sound with no file Godot plays", 0) + 1
+					)
 				else:
 					step.sound = StringName(source.get_file())
 				step.volume = int(sound.get("volume", 100))
@@ -918,7 +1071,16 @@ func _condition(p: Array) -> WgEventIf:
 				made.kind = WgEventIf.Kind.SCRIPT
 				made.source = source
 		_:
-			var what: String = "script %s" % script_method(str(p[1])) if int(p[0]) == 12 else ["actor", "enemy", "", "", "", "", "weapon", "armor"][clampi(int(p[0]) - 4, 0, 7)] + " condition"
+			var what: String = (
+				"script %s" % script_method(str(p[1]))
+				if int(p[0]) == 12
+				else (
+					["actor", "enemy", "", "", "", "", "weapon", "armor"][clampi(
+						int(p[0]) - 4, 0, 7
+					)]
+					+ " condition"
+				)
+			)
 			made.kind = WgEventIf.Kind.UNSUPPORTED
 			made.about = what
 			raw_counts["condition: " + what] = raw_counts.get("condition: " + what, 0) + 1
@@ -963,8 +1125,16 @@ func _variables(p: Array) -> WgEventSetVariables:
 func _item(id: int) -> StringName:
 	if _items.is_empty():
 		var folder := data_folder.path_join("Studio/items")
-		for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
-			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file))) if file.ends_with(".json") else null
+		for file in (
+			DirAccess.get_files_at(folder)
+			if DirAccess.dir_exists_absolute(folder)
+			else PackedStringArray()
+		):
+			var parsed: Variant = (
+				JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
+				if file.ends_with(".json")
+				else null
+			)
 			var item: Dictionary = parsed if parsed is Dictionary else {}
 			if item.has("id"):
 				_items[int(item["id"])] = StringName(str(item.get("dbSymbol", "")))

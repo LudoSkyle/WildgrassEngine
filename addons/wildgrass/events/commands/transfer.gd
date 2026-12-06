@@ -31,10 +31,15 @@ func run(running: _Run) -> bool:
 		var number := _variable(running, map_variable)
 		target = running.events.maps.map_of_number(number)
 		if target.is_empty():
-			running.log.error(&"events", "no map numbered %d to transfer to: give it in the map config's numbers" % number)
+			running.log.error(
+				&"events",
+				"no map numbered %d to transfer to: give it in the map config's numbers" % number
+			)
 			return true
 		at = Vector2i(_variable(running, x_variable), _variable(running, y_variable))
-	running.transfer(target, at, direction, transition, DISSOLVE_SECONDS if transition == &"dissolve" else 0.0)
+	running.transfer(
+		target, at, direction, transition, DISSOLVE_SECONDS if transition == &"dissolve" else 0.0
+	)
 	return true
 
 

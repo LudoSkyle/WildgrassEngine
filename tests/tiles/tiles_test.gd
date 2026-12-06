@@ -31,8 +31,10 @@ func before_test() -> void:
 	var logger := Log.new()
 	logger.echo = false
 	_logged = []
-	logger.logged.connect(func(level: Log.Level, _channel: StringName, message: String) -> void:
-		_logged.append("%s %s" % [Log.Level.keys()[level], message]))
+	logger.logged.connect(
+		func(level: Log.Level, _channel: StringName, message: String) -> void:
+			_logged.append("%s %s" % [Log.Level.keys()[level], message])
+	)
 	var config := ConfigRegistry.new(Paths.new(false), logger)
 	config.register(&"map", WgMapConfig, "map")
 	_hooks = Hooks.new()
@@ -40,7 +42,9 @@ func before_test() -> void:
 	add_child(layer)
 	_host = auto_free(Node2D.new())
 	add_child(_host)
-	_maps = Maps.new(Paths.new(false), logger, config, _hooks, ScreenRegistry.new(logger, layer), _host)
+	_maps = Maps.new(
+		Paths.new(false), logger, config, _hooks, ScreenRegistry.new(logger, layer), _host
+	)
 	_tiles = Tiles.new(logger, config, _hooks, _maps)
 	_set = T.tile_set()
 
@@ -79,12 +83,16 @@ func test_a_solid_polygon_blocks_its_cell_and_outside_every_map_is_solid() -> vo
 func test_a_cell_changed_on_a_layer_is_seen_once_the_layer_says_so() -> void:
 	var layer := T.layer(_map(), _set, {Vector2i(1, 1): T.WALL, Vector2i(2, 1): T.GROUND})
 	# Asked once: what the cells hold is remembered.
-	assert_array([_tiles.is_solid(Vector2i(1, 1)), _tiles.is_solid(Vector2i(2, 1))]).is_equal([true, false])
+	assert_array([_tiles.is_solid(Vector2i(1, 1)), _tiles.is_solid(Vector2i(2, 1))]).is_equal(
+		[true, false]
+	)
 	layer.set_cell(Vector2i(2, 1), 0, T.WALL)
 	layer.erase_cell(Vector2i(1, 1))
 	# Godot tells a layer's change at the frame's end.
 	await get_tree().process_frame
-	assert_array([_tiles.is_solid(Vector2i(1, 1)), _tiles.is_solid(Vector2i(2, 1))]).is_equal([false, true])
+	assert_array([_tiles.is_solid(Vector2i(1, 1)), _tiles.is_solid(Vector2i(2, 1))]).is_equal(
+		[false, true]
+	)
 	# The tile set changed: the wall's tile no longer collides.
 	var source := _set.get_source(0) as TileSetAtlasSource
 	var wall := source.get_tile_data(T.WALL, 0)
@@ -102,16 +110,31 @@ func test_a_tile_of_several_cells_blocks_the_cells_its_polygon_covers() -> void:
 		for y in range(2, 7):
 			if _tiles.is_solid(Vector2i(x, y)):
 				blocked.append(Vector2i(x, y))
-	assert_array(blocked).contains_exactly_in_any_order([
-		Vector2i(3, 4), Vector2i(4, 4), Vector2i(5, 4), Vector2i(3, 5), Vector2i(4, 5), Vector2i(5, 5),
-	])
+	(
+		assert_array(blocked)
+		. contains_exactly_in_any_order(
+			[
+				Vector2i(3, 4),
+				Vector2i(4, 4),
+				Vector2i(5, 4),
+				Vector2i(3, 5),
+				Vector2i(4, 5),
+				Vector2i(5, 5),
+			]
+		)
+	)
 
 
 func test_flipped_and_turned_tiles_block_exactly_where_godot_physics_does() -> void:
 	# World cells of 4 px: four by four of them sample each 16 px tile.
 	_sandbox.write_json("config/map.json", {"tile_size": 4})
 	var cells := {}
-	var flags := [0, TileSetAtlasSource.TRANSFORM_FLIP_H, TileSetAtlasSource.TRANSFORM_FLIP_V, TileSetAtlasSource.TRANSFORM_TRANSPOSE]
+	var flags := [
+		0,
+		TileSetAtlasSource.TRANSFORM_FLIP_H,
+		TileSetAtlasSource.TRANSFORM_FLIP_V,
+		TileSetAtlasSource.TRANSFORM_TRANSPOSE
+	]
 	var index := 0
 	for a: int in flags:
 		for b: int in flags:
@@ -166,7 +189,17 @@ func test_can_step_needs_a_map_no_solid_and_no_edge() -> void:
 func _bridge() -> void:
 	var map := _map()
 	T.layer(map, _set, {Vector2i(2, 2): T.WATER, Vector2i(2, 4): T.WATER}, -1)
-	T.layer(map, _set, {Vector2i(2, 1): T.RAMP, Vector2i(2, 2): T.DECK, Vector2i(2, 3): T.DECK, Vector2i(2, 4): T.DECK, Vector2i(2, 5): T.RAMP})
+	T.layer(
+		map,
+		_set,
+		{
+			Vector2i(2, 1): T.RAMP,
+			Vector2i(2, 2): T.DECK,
+			Vector2i(2, 3): T.DECK,
+			Vector2i(2, 4): T.DECK,
+			Vector2i(2, 5): T.RAMP
+		}
+	)
 
 
 ## Walks from `cell` along `steps`, as walking will; returns the levels after
@@ -185,7 +218,9 @@ func _walk(cell: Vector2i, steps: Array[Vector2i], level := 0) -> Array:
 
 func test_a_bridge_is_crossed_up_the_ramp_over_the_deck_and_down_again() -> void:
 	_bridge()
-	assert_array(_walk(Vector2i(2, 0), [DOWN, DOWN, DOWN, DOWN, DOWN, DOWN])).is_equal([1, 1, 1, 1, 1, 0])
+	assert_array(_walk(Vector2i(2, 0), [DOWN, DOWN, DOWN, DOWN, DOWN, DOWN])).is_equal(
+		[1, 1, 1, 1, 1, 0]
+	)
 	assert_array(_walk(Vector2i(2, 6), [UP, UP, UP, UP, UP, UP])).is_equal([1, 1, 1, 1, 1, 0])
 
 
@@ -216,9 +251,13 @@ func test_the_can_step_hook_has_the_last_word() -> void:
 	T.layer(_map(), _set, {Vector2i(1, 1): T.WATER})
 	var walker: Node = auto_free(Node.new())
 	var calls: Array[String] = []
-	_hooks.add(&"can_step", &"surf", func(allowed: bool, cell: Vector2i, direction: Vector2i, level: int, who: Node) -> bool:
-		calls.append("%s %s %s %s %s" % [allowed, cell, direction, level, who == walker])
-		return not allowed)
+	_hooks.add(
+		&"can_step",
+		&"surf",
+		func(allowed: bool, cell: Vector2i, direction: Vector2i, level: int, who: Node) -> bool:
+			calls.append("%s %s %s %s %s" % [allowed, cell, direction, level, who == walker])
+			return not allowed
+	)
 	assert_bool(_tiles.can_step(Vector2i(0, 1), RIGHT, 0, walker)).is_true()
 	assert_bool(_tiles.can_step(Vector2i(0, 0), RIGHT)).is_false()
 	assert_array(calls).is_equal(["false (0, 1) (1, 0) 0 true", "true (0, 0) (1, 0) 0 false"])
@@ -230,12 +269,17 @@ func test_bad_directions_and_unknown_levels_are_logged_and_refused() -> void:
 	assert_bool(_tiles.has_edge(Vector2i(1, 1), Vector2i.ZERO)).is_false()
 	assert_bool(_tiles.can_step(Vector2i(1, 1), DOWN, 2)).is_false()
 	assert_bool(_tiles.is_solid(Vector2i(1, 1), -1)).is_true()
-	assert_array(_logged).is_equal([
-		"ERROR (1, 1) is not up, down, left or right",
-		"ERROR (0, 0) is not up, down, left or right",
-		"ERROR no level 2 in the map config",
-		"ERROR no level -1 in the map config",
-	])
+	(
+		assert_array(_logged)
+		. is_equal(
+			[
+				"ERROR (1, 1) is not up, down, left or right",
+				"ERROR (0, 0) is not up, down, left or right",
+				"ERROR no level 2 in the map config",
+				"ERROR no level -1 in the map config",
+			]
+		)
+	)
 
 
 func test_a_neighbour_answers_for_its_own_cells_and_a_missing_one_is_a_wall() -> void:
@@ -249,8 +293,12 @@ func test_a_neighbour_answers_for_its_own_cells_and_a_missing_one_is_a_wall() ->
 
 func test_data_comes_from_the_first_tile_from_the_top_that_sets_it() -> void:
 	var map := _map()
-	T.layer(map, _set, {Vector2i(1, 1): T.SAND, Vector2i(2, 1): T.WATER, Vector2i(3, 1): T.SAND}, -2)
-	T.layer(map, _set, {Vector2i(1, 1): T.FLOWER, Vector2i(2, 1): T.JETTY, Vector2i(3, 1): T.JETTY}, -1)
+	T.layer(
+		map, _set, {Vector2i(1, 1): T.SAND, Vector2i(2, 1): T.WATER, Vector2i(3, 1): T.SAND}, -2
+	)
+	T.layer(
+		map, _set, {Vector2i(1, 1): T.FLOWER, Vector2i(2, 1): T.JETTY, Vector2i(3, 1): T.JETTY}, -1
+	)
 	assert_that(_tiles.data(Vector2i(1, 1), &"sand")).is_equal(true)
 	assert_that(_tiles.data(Vector2i(2, 1), &"water")).is_equal(false)
 	assert_that(_tiles.data(Vector2i(3, 1), &"sand")).is_equal(false)

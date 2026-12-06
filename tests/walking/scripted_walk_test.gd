@@ -164,7 +164,10 @@ func test_walk_to_finds_its_way_around_walls_and_over_ledges() -> void:
 
 
 func test_walk_to_jumps_a_ledge_open_on_its_near_side() -> void:
-	_world.map({Vector2i(4, 6): T.OPEN_LEDGE, Vector2i(3, 6): T.WALL, Vector2i(5, 6): T.WALL}, Vector2i(10, 10))
+	_world.map(
+		{Vector2i(4, 6): T.OPEN_LEDGE, Vector2i(3, 6): T.WALL, Vector2i(5, 6): T.WALL},
+		Vector2i(10, 10)
+	)
 	var hopper := _world.walker(Vector2i(4, 5))
 	var hopped := _walk_to(hopper, Vector2i(4, 8))
 	await _until_done(hopper, hopped)
@@ -199,7 +202,12 @@ func test_characters_do_not_block_a_path_search() -> void:
 
 func test_walk_to_gives_up_without_a_path_within_path_cells() -> void:
 	_world.sandbox.write_json("config/movement.json", {"path_cells": 30})
-	var cells := {Vector2i(14, 13): T.WALL, Vector2i(14, 15): T.WALL, Vector2i(13, 14): T.WALL, Vector2i(15, 14): T.WALL}
+	var cells := {
+		Vector2i(14, 13): T.WALL,
+		Vector2i(14, 15): T.WALL,
+		Vector2i(13, 14): T.WALL,
+		Vector2i(15, 14): T.WALL
+	}
 	_world.map(cells, Vector2i(20, 20))
 	var walker := _world.walker(Vector2i(2, 2))
 	var enclosed := _walk_to(walker, Vector2i(14, 14))
@@ -242,8 +250,13 @@ func test_wrong_options_and_config_are_logged() -> void:
 	_walk(walker, [RIGHT], {"jump": true})
 	assert_float(_world.walkers.movement().patience).is_equal(2.0)
 	assert_int(_world.walkers.movement().path_cells).is_equal(400)
-	assert_array(_world.logged).is_equal([
-		"WARN unknown walk option 'jump'",
-		"WARN movement.json: patience cannot be negative, got -1.0; using 2",
-		"WARN movement.json: path_cells must be positive, got 0; using 400",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				"WARN unknown walk option 'jump'",
+				"WARN movement.json: patience cannot be negative, got -1.0; using 2",
+				"WARN movement.json: path_cells must be positive, got 0; using 400",
+			]
+		)
+	)

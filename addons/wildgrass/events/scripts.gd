@@ -9,7 +9,17 @@ const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 const HEADER_LINES := 3
 ## A script is a few lines, often written by an importer: typing warnings,
 ## errors in the engine's own code, do not stop it.
-const IGNORED := "@warning_ignore_start(\"untyped_declaration\", \"inferred_declaration\", \"unsafe_property_access\", \"unsafe_method_access\", \"unsafe_call_argument\", \"unsafe_cast\", \"unused_variable\", \"unused_parameter\", \"unused_local_constant\", \"shadowed_variable\", \"shadowed_global_identifier\", \"return_value_discarded\", \"standalone_expression\", \"integer_division\", \"narrowing_conversion\", \"redundant_await\", \"inference_on_variant\", \"unsafe_void_return\")"
+const IGNORED := (
+	'@warning_ignore_start("untyped_declaration", '
+	+ '"inferred_declaration", "unsafe_property_access", '
+	+ '"unsafe_method_access", "unsafe_call_argument", '
+	+ '"unsafe_cast", "unused_variable", "unused_parameter", '
+	+ '"unused_local_constant", "shadowed_variable", '
+	+ '"shadowed_global_identifier", "return_value_discarded", '
+	+ '"standalone_expression", "integer_division", '
+	+ '"narrowing_conversion", "redundant_await", '
+	+ '"inference_on_variant", "unsafe_void_return")'
+)
 
 var log: _Log
 
@@ -36,14 +46,28 @@ func context_script() -> Script:
 		return script
 	if not _context_problem_logged:
 		_context_problem_logged = true
-		log.error(&"events", "%s: %s is not a script extending WgScriptContext; using WgScriptContext" % [WgScriptContext.SETTING, path])
+		log.error(
+			&"events",
+			(
+				"%s: %s is not a script extending WgScriptContext; using WgScriptContext"
+				% [WgScriptContext.SETTING, path]
+			)
+		)
 	return WgScriptContext
 
 
 ## A context running `source` (a script's lines, or a condition's expression
 ## if `condition`), bound to `events`, `run`, `event` and `kept`; null if it
 ## does not compile (logged once, with `place`).
-func make(source: String, condition: bool, place: String, events: WgEventsService, run: _Run, event: WgEvent, kept: Dictionary) -> WgScriptContext:
+func make(
+	source: String,
+	condition: bool,
+	place: String,
+	events: WgEventsService,
+	run: _Run,
+	event: WgEvent,
+	kept: Dictionary
+) -> WgScriptContext:
 	var compiled := _compile(source, condition, place)
 	if compiled == null:
 		return null
@@ -71,7 +95,7 @@ func _key(source: String, condition: bool) -> String:
 
 ## `source` wrapped and compiled, or null; logs nothing (Godot does).
 func _build(source: String, condition: bool) -> GDScript:
-	var text := "extends \"%s\"\n%s\n" % [context_script().resource_path, IGNORED]
+	var text := 'extends "%s"\n%s\n' % [context_script().resource_path, IGNORED]
 	if condition:
 		# Untyped: an answer that is not true or false is seen as it is.
 		text += "func check():\n\treturn (%s\n\t)\n" % source.strip_edges()
@@ -95,7 +119,16 @@ func _compile(source: String, condition: bool, place: String) -> GDScript:
 	_unlogged.erase(key)
 	if made == null:
 		_failed[key] = true
-		log.error(&"events", "%s: its script does not compile (Godot's error above; the script's line n is its line n + %d)" % [place, HEADER_LINES])
+		log.error(
+			&"events",
+			(
+				(
+					"%s: its script does not compile (Godot's error above; the "
+					+ "script's line n is its line n + %d)"
+				)
+				% [place, HEADER_LINES]
+			)
+		)
 		return null
 	_compiled[key] = made
 	return made

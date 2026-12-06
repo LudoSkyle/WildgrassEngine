@@ -38,7 +38,13 @@ var _texture_path := ""
 var _from_config := false
 
 
-func _init(paths: _Paths, config_registry: _ConfigRegistry, maps: WgMapsService, walkers: WgWalkersService, tiles: WgTilesService) -> void:
+func _init(
+	paths: _Paths,
+	config_registry: _ConfigRegistry,
+	maps: WgMapsService,
+	walkers: WgWalkersService,
+	tiles: WgTilesService
+) -> void:
 	_paths = paths
 	_config = config_registry
 	_maps = maps
@@ -94,7 +100,15 @@ func _on_entered(walker: WgWalker, cell: Vector2i) -> void:
 		return
 	var centre: Vector2 = _tiles.center_of(from)
 	var ground := ground_at(centre)
-	if ground == null or _TileReader.read(ground, ground.local_to_map(ground.to_local(centre)), "footprints", false) != true:
+	if (
+		ground == null
+		or (
+			_TileReader.read(
+				ground, ground.local_to_map(ground.to_local(centre)), "footprints", false
+			)
+			!= true
+		)
+	):
 		return
 	_drop(walker, ground, centre, Vector2(direction))
 
@@ -120,7 +134,9 @@ func _plant(holder: Node2D, at: Vector2, step: Vector2, side: Vector2) -> void:
 		var direction := 0 if step.y > 0.0 else (1 if step.x < 0.0 else (2 if step.x > 0.0 else 3))
 		var foot := 0 if (side.x < 0.0 if step.x == 0.0 else side.y < 0.0) else 1
 		print_node.region_enabled = true
-		print_node.region_rect = Rect2((direction * 2 + foot) * settings.cell, 0, settings.cell, settings.cell)
+		print_node.region_rect = Rect2(
+			(direction * 2 + foot) * settings.cell, 0, settings.cell, settings.cell
+		)
 	holder.add_child(print_node)
 	print_node.global_position = at.floor()
 	prints.append(print_node)

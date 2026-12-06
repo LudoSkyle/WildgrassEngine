@@ -75,9 +75,14 @@ func test_a_speed_tie_is_drawn() -> void:
 
 
 func test_a_switch_comes_before_any_move() -> void:
-	var battle := _battle([_world.make(&"plainmon"), _world.make(&"aquamon")], [_world.make(&"flamon", [&"quick_attack"])])
+	var battle := _battle(
+		[_world.make(&"plainmon"), _world.make(&"aquamon")],
+		[_world.make(&"flamon", [&"quick_attack"])]
+	)
 	battle.sides[1][0].stages[&"speed"] = 6
-	assert_array(_acted(battle, WgBattleChoice.switch_to(1))).is_equal(["come_back.switch", "used.wild"])
+	assert_array(_acted(battle, WgBattleChoice.switch_to(1))).is_equal(
+		["come_back.switch", "used.wild"]
+	)
 	# The foe's move reached the one sent out.
 	assert_object(battle.active(0)).is_same(battle.sides[0][1])
 	assert_int(battle.sides[0][1].hp).is_less(battle.sides[0][1].max_hp)
@@ -85,7 +90,9 @@ func test_a_switch_comes_before_any_move() -> void:
 
 
 func test_a_switch_resets_the_stages_and_effects_of_the_one_called_back() -> void:
-	var battle := _battle([_world.make(&"plainmon"), _world.make(&"aquamon")], [_world.make(&"flamon", [&"growl"])])
+	var battle := _battle(
+		[_world.make(&"plainmon"), _world.make(&"aquamon")], [_world.make(&"flamon", [&"growl"])]
+	)
 	var own: WgBattler = battle.sides[0][0]
 	own.stages[&"attack"] = 2
 	BattleStatuses.give_status(battle, own, &"confusion")
@@ -108,7 +115,9 @@ func test_a_switch_to_one_fainted_or_on_the_field_is_refused() -> void:
 
 
 func test_a_move_spends_a_pp_and_one_without_is_refused() -> void:
-	var battle := _battle([_world.make(&"plainmon", [&"tackle", &"growl"])], [_world.make(&"flamon")])
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"tackle", &"growl"])], [_world.make(&"flamon")]
+	)
 	var own: WgBattler = battle.sides[0][0]
 	_acted(battle, WgBattleChoice.use(0))
 	assert_int(own.moves[0].pp).is_equal(9)
@@ -128,7 +137,8 @@ func test_with_no_pp_left_it_struggles_and_is_hurt_by_a_quarter() -> void:
 	battle.config.critical_rates.assign([0])
 	battle.choose(WgBattleChoice.use(0))
 	var events := battle.play_turn()
-	var used: WgBattleEvent = events.filter(func(event: WgBattleEvent) -> bool: return event.key == "wg.battle.used")[0]
+	var is_used := func(event: WgBattleEvent) -> bool: return event.key == "wg.battle.used"
+	var used: WgBattleEvent = events.filter(is_used)[0]
 	assert_str(used.values["move"]).is_equal("wg.battle.struggle")
 	assert_array(World.keys(events)).contains(["wg.battle.recoil"])
 	# Typeless, 50 power: 22 × 50 = 1100, × 120 / 50 = 2640, / 120 = 22, + 2.
@@ -139,7 +149,9 @@ func test_with_no_pp_left_it_struggles_and_is_hurt_by_a_quarter() -> void:
 
 
 func test_a_wild_foe_picks_among_its_moves_with_pp() -> void:
-	var battle := _battle([_world.make(&"plainmon", [&"growl"])], [_world.make(&"flamon", [&"tackle", &"growl"])])
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"growl"])], [_world.make(&"flamon", [&"tackle", &"growl"])]
+	)
 	var foe: WgBattler = battle.sides[1][0]
 	foe.moves[1].pp = 0
 	for _turn in 5:

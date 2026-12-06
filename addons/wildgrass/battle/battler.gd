@@ -5,7 +5,9 @@ class_name WgBattler
 extends RefCounted
 
 ## The stats stages change, and accuracy and evasion.
-const STAGED: Array[StringName] = [&"attack", &"defense", &"speed", &"special_attack", &"special_defense", &"accuracy", &"evasion"]
+const STAGED: Array[StringName] = [
+	&"attack", &"defense", &"speed", &"special_attack", &"special_defense", &"accuracy", &"evasion"
+]
 const MOST_STAGE := 6
 ## Every battle message's key starts so; one about a Pokémon of the foe's
 ## side ends in `.wild` or `.foe` (`key()`).
@@ -73,7 +75,9 @@ static func of(made_from: WgPokemon, on_side: int, index: int) -> WgBattler:
 	for slot in made_from.moves:
 		if slot != null and not slot.move.is_empty():
 			battler.moves.append(slot.duplicate() as WgMoveSlot)
-	for stat: StringName in [&"attack", &"defense", &"speed", &"special_attack", &"special_defense"]:
+	for stat: StringName in [
+		&"attack", &"defense", &"speed", &"special_attack", &"special_defense"
+	]:
 		battler._basis[stat] = made_from.stat(stat)
 	battler.reset_stages()
 	return battler
@@ -85,7 +89,9 @@ func refresh() -> void:
 	level = pokemon.level
 	max_hp = pokemon.max_hp()
 	hp = pokemon.hp
-	for stat: StringName in [&"attack", &"defense", &"speed", &"special_attack", &"special_defense"]:
+	for stat: StringName in [
+		&"attack", &"defense", &"speed", &"special_attack", &"special_defense"
+	]:
 		_basis[stat] = pokemon.stat(stat)
 
 

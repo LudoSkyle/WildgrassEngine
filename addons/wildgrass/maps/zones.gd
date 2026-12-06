@@ -15,8 +15,7 @@ const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## The banner, made the first time it shows: the scene of the screen
 ## `location_banner`, put on the screens' layer but never on their stack, so
 ## it takes no key and stops no one.
@@ -36,7 +35,9 @@ var _last_name := ""
 var _pending: WgZone
 
 
-func _init(paths: _Paths, logger: _Log, maps: _Maps, screens: _ScreenRegistry, texts: _Texts, layer: Node) -> void:
+func _init(
+	paths: _Paths, logger: _Log, maps: _Maps, screens: _ScreenRegistry, texts: _Texts, layer: Node
+) -> void:
 	log = logger
 	_catalog = _Catalog.new(paths, logger, &"zones", WgZone, &"zones", "zone")
 	_maps = maps
@@ -77,7 +78,11 @@ func ids() -> Array[StringName]:
 ## The zone of the current map, or null: a zone needs no data.
 func current() -> WgZone:
 	var map := _maps.current
-	return _catalog.find(map.zone, false) as WgZone if map != null and not map.zone.is_empty() else null
+	return (
+		_catalog.find(map.zone, false) as WgZone
+		if map != null and not map.zone.is_empty()
+		else null
+	)
 
 
 ## Shows the banner of `zone` now, whatever was shown before.
@@ -94,7 +99,9 @@ func show_banner(zone: WgZone) -> void:
 
 func _make_banner() -> WgLocationBanner:
 	var path := _screens.scene_path(&"location_banner")
-	var scene := load(path) as PackedScene if not path.is_empty() and ResourceLoader.exists(path) else null
+	var scene := (
+		load(path) as PackedScene if not path.is_empty() and ResourceLoader.exists(path) else null
+	)
 	var node := scene.instantiate() if scene != null else null
 	var banner := node as WgLocationBanner
 	if banner == null:
@@ -113,7 +120,12 @@ func _on_zone_changed(_old: StringName, new_zone: StringName) -> void:
 	_pending = null
 	# A zone needs no data: without any, no banner.
 	var zone := _catalog.find(new_zone, false) as WgZone if not new_zone.is_empty() else null
-	if zone == null or zone.name.is_empty() or not zone.shows_banner or _texts.label(zone.name) == _last_name:
+	if (
+		zone == null
+		or zone.name.is_empty()
+		or not zone.shows_banner
+		or _texts.label(zone.name) == _last_name
+	):
 		return
 	_pending = zone
 	_show_pending()
@@ -130,7 +142,11 @@ func _on_screen_closed(_screen_name: StringName) -> void:
 ## The zone waiting shows once no transition covers the map: the maps' own,
 ## or the title's fade into the game.
 func _show_pending() -> void:
-	if _pending == null or _maps.is_changing or _screens.stack().any(func(screen: WgScreen) -> bool: return screen is WgTransition):
+	if (
+		_pending == null
+		or _maps.is_changing
+		or _screens.stack().any(func(screen: WgScreen) -> bool: return screen is WgTransition)
+	):
 		return
 	var zone := _pending
 	_pending = null

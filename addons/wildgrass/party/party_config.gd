@@ -43,6 +43,8 @@ func _validate() -> PackedStringArray:
 		problems.append("size %d is below 1; using 6" % size)
 		size = 6
 	if evolutions_of not in ["own", "own_or_zero", "zero"]:
-		problems.append("evolutions_of: '%s' is not own, own_or_zero or zero; using own_or_zero" % evolutions_of)
+		problems.append(
+			"evolutions_of: '%s' is not own, own_or_zero or zero; using own_or_zero" % evolutions_of
+		)
 		evolutions_of = "own_or_zero"
 	return problems

@@ -3,7 +3,9 @@
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 
-func deal_damage(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
+func deal_damage(
+	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
+) -> bool:
 	var hit := super(battle, user, move, targets)
 	if hit and user.is_alive():
 		@warning_ignore("integer_division")

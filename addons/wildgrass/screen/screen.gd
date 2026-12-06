@@ -27,8 +27,7 @@ const PICTURE_TRANSITION_TICKS := 60
 const FREEZE_TICKS := 10
 const LATE_TRANSITION_TICKS := 8
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## Red, green, blue added (-255 to 255), gray (0 to 255): the map's tone.
 var tone := Vector4.ZERO
 ## How much of the day's tint shows (feature 16): 0 while a tone is set,
@@ -76,7 +75,12 @@ func _init(logger: _Log, config_registry: _ConfigRegistry) -> void:
 ## Tones the map toward `target` over `seconds`; zero: back to the day's
 ## tint, which a tone replaces while it lasts.
 func tone_to(target: Vector4, seconds := 0.0) -> void:
-	_tone_target = Vector4(clampf(target.x, -255, 255), clampf(target.y, -255, 255), clampf(target.z, -255, 255), clampf(target.w, 0, 255))
+	_tone_target = Vector4(
+		clampf(target.x, -255, 255),
+		clampf(target.y, -255, 255),
+		clampf(target.z, -255, 255),
+		clampf(target.w, 0, 255)
+	)
 	_day_target = 1.0 if _tone_target == Vector4.ZERO else 0.0
 	_tone_ticks = _ticks(seconds)
 	if _tone_ticks == 0:
@@ -122,13 +126,26 @@ func show_picture(number: int, texture: Texture2D, options := {}) -> void:
 	if not _valid(number):
 		return
 	var shown := {
-		"texture": texture, "origin": int(options.get("origin", Origin.TOP_LEFT)),
-		"position": Vector2(options.get("position", Vector2.ZERO)), "zoom": Vector2(options.get("zoom", Vector2(100, 100))),
-		"opacity": float(options.get("opacity", 255.0)), "blend": int(options.get("blend", Blend.NORMAL)),
-		"tone": Vector4.ZERO, "angle": 0.0, "rotate_speed": 0.0,
+		"texture": texture,
+		"origin": int(options.get("origin", Origin.TOP_LEFT)),
+		"position": Vector2(options.get("position", Vector2.ZERO)),
+		"zoom": Vector2(options.get("zoom", Vector2(100, 100))),
+		"opacity": float(options.get("opacity", 255.0)),
+		"blend": int(options.get("blend", Blend.NORMAL)),
+		"tone": Vector4.ZERO,
+		"angle": 0.0,
+		"rotate_speed": 0.0,
 	}
-	shown.merge({"to_position": shown["position"], "to_zoom": shown["zoom"], "to_opacity": shown["opacity"], "ticks": 0,
-		"to_tone": Vector4.ZERO, "tone_ticks": 0})
+	shown.merge(
+		{
+			"to_position": shown["position"],
+			"to_zoom": shown["zoom"],
+			"to_opacity": shown["opacity"],
+			"ticks": 0,
+			"to_tone": Vector4.ZERO,
+			"tone_ticks": 0
+		}
+	)
 	_pictures[number] = shown
 	if texture == null:
 		log.warn(&"screen", "picture %d shows nothing: no texture" % number)
@@ -200,7 +217,11 @@ func transition(texture: Texture2D = null, seconds := 0.0) -> void:
 	if not frozen:
 		return
 	transition_texture = texture
-	_transition_total = _ticks(seconds) if seconds > 0.0 else (PICTURE_TRANSITION_TICKS if texture != null else DISSOLVE_TICKS)
+	_transition_total = (
+		_ticks(seconds)
+		if seconds > 0.0
+		else (PICTURE_TRANSITION_TICKS if texture != null else DISSOLVE_TICKS)
+	)
 	_transition_ticks = _transition_total
 	transition_progress = 0.0
 	if _transition_total == 0:
@@ -232,11 +253,18 @@ func state() -> Dictionary:
 		var picture_state := {}
 		for key: String in _pictures[number]:
 			var value: Variant = _pictures[number][key]
-			picture_state[key] = (value as Texture2D).resource_path if value is Texture2D else var_to_str(value)
+			picture_state[key] = (
+				(value as Texture2D).resource_path if value is Texture2D else var_to_str(value)
+			)
 		shown[str(number)] = picture_state
 	return {
-		"tone": var_to_str(tone), "tone_target": var_to_str(_tone_target), "tone_ticks": _tone_ticks,
-		"day_share": day_share, "day_target": _day_target, "scroll": var_to_str(scroll_offset), "pictures": shown,
+		"tone": var_to_str(tone),
+		"tone_target": var_to_str(_tone_target),
+		"tone_ticks": _tone_ticks,
+		"day_share": day_share,
+		"day_target": _day_target,
+		"scroll": var_to_str(scroll_offset),
+		"pictures": shown,
 	}
 
 
@@ -250,7 +278,7 @@ func restore(saved: Dictionary) -> void:
 	var offset: Variant = str_to_var(str(saved.get("scroll", "")))
 	scroll_offset = offset if offset is Vector2 else Vector2.ZERO
 	var shown: Variant = saved.get("pictures", {})
-	for key: Variant in (shown as Dictionary if shown is Dictionary else {}):
+	for key: Variant in shown as Dictionary if shown is Dictionary else {}:
 		var number := str(key).to_int()
 		var picture_state: Variant = shown[key]
 		if not _valid(number) or not picture_state is Dictionary:
@@ -259,7 +287,9 @@ func restore(saved: Dictionary) -> void:
 		for field: String in picture_state:
 			var value: Variant = picture_state[field]
 			if field == "texture":
-				restored[field] = load(str(value)) as Texture2D if ResourceLoader.exists(str(value)) else null
+				restored[field] = (
+					load(str(value)) as Texture2D if ResourceLoader.exists(str(value)) else null
+				)
 			else:
 				restored[field] = str_to_var(str(value))
 		_pictures[number] = restored

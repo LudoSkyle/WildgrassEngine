@@ -61,4 +61,3 @@ func opacity() -> float:
 	if leaving <= 0.0:
 		return 1.0
 	return clampf(1.0 - leaving / fade_out_seconds, 0.0, 1.0) if fade_out_seconds > 0.0 else 0.0
-

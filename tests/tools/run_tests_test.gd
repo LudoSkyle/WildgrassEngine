@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 const Sandbox := preload("res://tests/support/sandbox.gd")
 
 ## The import the launcher runs first ends at once.
-const STAND_IN_HEAD := "#!/bin/bash\ncase \" $* \" in *\" --import \"*) exit 0 ;; esac\n"
+const STAND_IN_HEAD := '#!/bin/bash\ncase " $* " in *" --import "*) exit 0 ;; esac\n'
 
 var _sandbox: Sandbox
 var _launcher: String
@@ -59,7 +59,14 @@ func test_godot_s_output_and_exit_code_come_through() -> void:
 ## when it comes through late. The stand-in pauses the launcher's `tee` for a
 ## second and ends before it.
 func test_objects_leaked_at_exit_fail_a_run_that_passed() -> void:
-	_stand_in("tee_pid=$(pgrep -P $PPID -x tee)\nkill -STOP $tee_pid\n(sleep 1; kill -CONT $tee_pid) > /dev/null 2>&1 &\necho 'WARNING: 2 RIDs of type \"CanvasItem\" were leaked at exit.'\nexit 0\n")
+	_stand_in(
+		(
+			"tee_pid=$(pgrep -P $PPID -x tee)\nkill -STOP "
+			+ "$tee_pid\n(sleep 1; kill -CONT $tee_pid) > /dev/null 2>&1 "
+			+ '&\necho \'WARNING: 2 RIDs of type "CanvasItem" were leaked '
+			+ "at exit.'\nexit 0\n"
+		)
+	)
 	var result := _launch()
 	assert_int(result[0]).is_equal(1)
 	assert_str(result[1]).contains("Objects leaked at exit")
@@ -70,7 +77,9 @@ func test_objects_leaked_at_exit_fail_a_run_that_passed() -> void:
 func test_a_launcher_stopped_by_its_time_limit_stops_its_godot() -> void:
 	var pid_file := ProjectSettings.globalize_path(_sandbox.root + "godot.pid")
 	_stand_in("echo $$ > '%s'\nexec sleep 30\n" % pid_file)
-	var launcher := OS.create_process("/usr/bin/perl", ["-e", "alarm 2; exec @ARGV", "/bin/bash", _launcher, "res://tests/none"])
+	var launcher := OS.create_process(
+		"/usr/bin/perl", ["-e", "alarm 2; exec @ARGV", "/bin/bash", _launcher, "res://tests/none"]
+	)
 	var deadline := Time.get_ticks_msec() + 10000
 	while OS.is_process_running(launcher) and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame

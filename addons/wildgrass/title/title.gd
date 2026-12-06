@@ -23,8 +23,7 @@ const _Save := preload("res://addons/wildgrass/save/save.gd")
 const _Options := preload("res://addons/wildgrass/options/options.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## The title screen while it shows.
 var screen: WgScreen
 ## The sound service (feature 15): the title's music.
@@ -48,7 +47,18 @@ var _starting := false
 var _kept_images: Dictionary[String, Texture2D] = {}
 
 
-func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, screen_registry: _ScreenRegistry, story: _Story, maps: _Maps, _dialogue: _Dialogue, save: _Save, options: _Options, texts: _Texts) -> void:
+func _init(
+	paths: _Paths,
+	logger: _Log,
+	config_registry: _ConfigRegistry,
+	screen_registry: _ScreenRegistry,
+	story: _Story,
+	maps: _Maps,
+	_dialogue: _Dialogue,
+	save: _Save,
+	options: _Options,
+	texts: _Texts
+) -> void:
 	_paths = paths
 	log = logger
 	_config = config_registry
@@ -88,7 +98,12 @@ func start() -> void:
 ## or more are choosable, none was ever kept in the options and no game is
 ## saved.
 func must_choose_language() -> bool:
-	return config().choose_language and _texts.languages().size() >= 2 and not _options.was_kept(&"language") and not has_game()
+	return (
+		config().choose_language
+		and _texts.languages().size() >= 2
+		and not _options.was_kept(&"language")
+		and not has_game()
+	)
 
 
 ## Opens the `language_choice` screen; the one picked is kept as the
@@ -123,7 +138,8 @@ func show_title() -> WgScreen:
 
 
 ## Back to the title from a game: every screen closed, the message box and
-## what it had to say with them, the maps dropped, every part of the game reset. True: the menu closes.
+## what it had to say with them, the maps dropped, every part of the game
+## reset. True: the menu closes.
 func back() -> bool:
 	if _maps.is_changing:
 		return false
@@ -144,7 +160,9 @@ func has_game() -> bool:
 ## Adds a choice before `before` (the last one if it is not there): its
 ## callable is awaited and returns true to close the title. An id taken again
 ## replaces that choice where it stands. Texts are labels.
-func add_choice(id: StringName, text: String, callable: Callable, condition := "", before: StringName = &"quit") -> void:
+func add_choice(
+	id: StringName, text: String, callable: Callable, condition := "", before: StringName = &"quit"
+) -> void:
 	_choices.add(id, text, callable, condition, before)
 
 
@@ -181,7 +199,11 @@ func new_game(slot := 1) -> bool:
 	_save.new_game(slot)
 	_show_screens(false, veil)
 	var reached := false
-	if settings.start_point.is_empty() and settings.start_cell.x >= 0 and settings.start_cell.y >= 0:
+	if (
+		settings.start_point.is_empty()
+		and settings.start_cell.x >= 0
+		and settings.start_cell.y >= 0
+	):
 		reached = await _maps.go_to_cell(map_id, settings.start_cell, settings.start_direction)
 	else:
 		reached = await _maps.warp(map_id, StringName(settings.start_point), &"none")
@@ -229,7 +251,14 @@ func choose_game() -> bool:
 		state["starting"] = false
 		_game_chosen.emit()
 		return state["started"]
-	var opened := _screens.open(&"save_slots", {"new_game": starting.bind(new_game), "continue": starting.bind(continue_game), "open_options": open_options})
+	var opened := _screens.open(
+		&"save_slots",
+		{
+			"new_game": starting.bind(new_game),
+			"continue": starting.bind(continue_game),
+			"open_options": open_options
+		}
+	)
 	await _until_closed(opened)
 	if state["starting"]:
 		await _game_chosen
@@ -265,7 +294,9 @@ func load_image(path: String, requester: String, keep := false) -> Texture2D:
 
 
 func _cover() -> WgTransition:
-	var veil := _screens.open(&"transition_fade", {"seconds": config().fade_seconds}) as WgTransition
+	var veil := (
+		_screens.open(&"transition_fade", {"seconds": config().fade_seconds}) as WgTransition
+	)
 	if veil != null:
 		await veil.cover()
 	return veil

@@ -39,7 +39,11 @@ extends WgConfig
 
 ## The name shown: `name`, else the project's.
 func game_name() -> String:
-	return name if not name.is_empty() else str(ProjectSettings.get_setting("application/config/name", ""))
+	return (
+		name
+		if not name.is_empty()
+		else str(ProjectSettings.get_setting("application/config/name", ""))
+	)
 
 
 func _validate() -> PackedStringArray:

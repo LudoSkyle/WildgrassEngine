@@ -66,7 +66,9 @@ func apply_page(shown: WgEventPage) -> void:
 	if not look_over.is_empty():
 		_show_look()
 		return
-	show_graphic(shown.sheet if shown != null else null, facing, shown.pattern if shown != null else 0)
+	show_graphic(
+		shown.sheet if shown != null else null, facing, shown.pattern if shown != null else 0
+	)
 
 
 ## Shows `sheet` facing `direction` over its pages, whatever page shows,
@@ -118,7 +120,11 @@ func is_locked() -> bool:
 func is_stepped_on() -> bool:
 	if page == null:
 		return false
-	if invisible_blocker or (_sheet != null and not passes_walls) or (not look_over.is_empty() and look_over[2] and not passes_walls):
+	if (
+		invisible_blocker
+		or (_sheet != null and not passes_walls)
+		or (not look_over.is_empty() and look_over[2] and not passes_walls)
+	):
 		return false
 	return walkers == null or not walkers.tiles.is_solid(cell, level)
 
@@ -132,7 +138,13 @@ func lock(player: Node2D) -> void:
 	if player is WgWalker:
 		var offset := (player as WgWalker).cell - cell
 		if offset != Vector2i.ZERO:
-			turn(Vector2i(signi(offset.x), 0) if absi(offset.x) >= absi(offset.y) else Vector2i(0, signi(offset.y)))
+			turn(
+				(
+					Vector2i(signi(offset.x), 0)
+					if absi(offset.x) >= absi(offset.y)
+					else Vector2i(0, signi(offset.y))
+				)
+			)
 
 
 func unlock() -> void:
@@ -150,10 +162,21 @@ func _rest_on(column: int) -> void:
 
 func _animate() -> void:
 	super()
-	if page == null or pattern == 0 or is_sheet_animating() or is_moving or always_stepping or _sprite == null or _sprite.sprite_frames == null:
+	if (
+		page == null
+		or pattern == 0
+		or is_sheet_animating()
+		or is_moving
+		or always_stepping
+		or _sprite == null
+		or _sprite.sprite_frames == null
+	):
 		return
 	var walk := "walk_" + DIRECTION_NAMES[facing]
-	if _sprite.sprite_frames.has_animation(walk) and pattern < _sprite.sprite_frames.get_frame_count(walk):
+	if (
+		_sprite.sprite_frames.has_animation(walk)
+		and pattern < _sprite.sprite_frames.get_frame_count(walk)
+	):
 		_sprite.animation = walk
 		_sprite.frame = pattern
 		_sprite.pause()

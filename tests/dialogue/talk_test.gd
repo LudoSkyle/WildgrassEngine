@@ -22,7 +22,9 @@ func after_test() -> void:
 
 
 ## A character on `cell` facing `facing`, saying `text`.
-func _character(cell: Vector2i, facing: Vector2i, text := "Hi!", controller: WgWalkerController = null) -> WgWalker:
+func _character(
+	cell: Vector2i, facing: Vector2i, text := "Hi!", controller: WgWalkerController = null
+) -> WgWalker:
 	var character := _world.walker(cell, controller)
 	character.facing = facing
 	var talk := WgTalk.new()

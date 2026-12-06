@@ -176,7 +176,11 @@ func _on_open(args: Dictionary) -> void:
 	if tree != null and bar != null and bar.get_parent() == tree:
 		# The rows stop short of the bar drawn over the list's right edge.
 		var panel := tree.get_theme_stylebox(&"panel").duplicate() as StyleBox
-		panel.content_margin_right = maxf(panel.content_margin_right, 0.0) + maxf(bar.size.x, bar.get_combined_minimum_size().x) + 2
+		panel.content_margin_right = (
+			maxf(panel.content_margin_right, 0.0)
+			+ maxf(bar.size.x, bar.get_combined_minimum_size().x)
+			+ 2
+		)
 		tree.add_theme_stylebox_override(&"panel", panel)
 	bag.changed.connect(_on_bag_changed)
 	bag.sorted.connect(_on_bag_sorted)
@@ -246,7 +250,9 @@ func shown_lines() -> Array[String]:
 
 ## The pocket's name as shown, or what a search shows in its place.
 func shown_pocket_name() -> String:
-	return texts.label(searching_text if _searching else bag.config().pocket(pocket).get("name", String(pocket)))
+	return texts.label(
+		searching_text if _searching else bag.config().pocket(pocket).get("name", String(pocket))
+	)
 
 
 ## True while letters are typed to search the bag.
@@ -260,7 +266,11 @@ func refresh() -> void:
 	if _searching:
 		# A letter typed found already: not found again.
 		if not _found_ready:
-			_shown = _kept(bag.find(_letters, pockets)) if not _letters.is_empty() else ([] as Array[StringName])
+			_shown = (
+				_kept(bag.find(_letters, pockets))
+				if not _letters.is_empty()
+				else ([] as Array[StringName])
+			)
 		_found_ready = false
 		_draw_list()
 		return
@@ -272,7 +282,9 @@ func refresh() -> void:
 func _kept(ids: Array[StringName]) -> Array[StringName]:
 	if mode != &"battle":
 		return ids
-	return ids.filter(func(id: StringName) -> bool: return bag.item(id) != null and bag.item(id).battle_usable)
+	return ids.filter(
+		func(id: StringName) -> bool: return bag.item(id) != null and bag.item(id).battle_usable
+	)
 
 
 ## The items in the list's rows, the first row's first; the Cancel line
@@ -291,7 +303,13 @@ func _draw_list() -> void:
 		_cursors[pocket] = clampi(_cursors.get(pocket, 0), 0, _shown.size())
 	var name_label := get_node_or_null(pocket_name) as Label
 	if name_label != null:
-		name_label.text = texts.label(searching_text if _searching else bag.config().pocket(pocket).get("name", String(pocket)))
+		name_label.text = texts.label(
+			(
+				searching_text
+				if _searching
+				else bag.config().pocket(pocket).get("name", String(pocket))
+			)
+		)
 	var typed := get_node_or_null(search) as Label
 	if typed != null:
 		typed.visible = _searching
@@ -318,7 +336,13 @@ func _draw_list() -> void:
 				var count := _count_text(id)
 				if not measured.has(count):
 					measured[count] = true
-					widest = maxf(widest, font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 2 * tree.get_theme_constant(&"h_separation"))
+					widest = maxf(
+						widest,
+						(
+							font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+							+ 2 * tree.get_theme_constant(&"h_separation")
+						)
+					)
 			tree.set_column_custom_minimum_width(1, ceili(widest))
 	_rows_stale = true
 	_show_selected()
@@ -335,7 +359,11 @@ func _count_text(id: StringName) -> String:
 func _show_rows() -> void:
 	var tree := get_node_or_null(list) as Tree
 	var lines := _shown.size() + 1
-	var rows := tree.get_root().get_child_count() if tree != null and tree.get_root() != null else mini(lines, maxi(shown_rows, 1))
+	var rows := (
+		tree.get_root().get_child_count()
+		if tree != null and tree.get_root() != null
+		else mini(lines, maxi(shown_rows, 1))
+	)
 	var line := _line()
 	var first := clampi(_first, 0, maxi(lines - rows, 0))
 	if line < first:
@@ -393,7 +421,11 @@ func _show_selected() -> void:
 	var item := bag.item(id) if not id.is_empty() else null
 	_show_rows()
 	var tree := get_node_or_null(list) as Tree
-	if tree != null and tree.get_root() != null and _line() - _first < tree.get_root().get_child_count():
+	if (
+		tree != null
+		and tree.get_root() != null
+		and _line() - _first < tree.get_root().get_child_count()
+	):
 		tree.get_root().get_child(_line() - _first).select(0)
 	var shown_icon := get_node_or_null(icon) as TextureRect
 	if shown_icon != null:
@@ -505,7 +537,12 @@ func _give(id: StringName) -> void:
 ## key registers nothing.
 func _register(id: StringName, item: WgItem) -> void:
 	var keys: Array[StringName] = [&"up", &"left", &"down", &"right", &""]
-	var picked := await _choose(register_text, [up_choice, left_choice, down_choice, right_choice, favourite_choice], {"item": item.name}, keys.size())
+	var picked := await _choose(
+		register_text,
+		[up_choice, left_choice, down_choice, right_choice, favourite_choice],
+		{"item": item.name},
+		keys.size()
+	)
 	if picked >= 0 and picked < keys.size():
 		bag.register(id, keys[picked])
 
@@ -540,7 +577,9 @@ func _sort() -> void:
 	if picked >= 0 and picked < ways.size():
 		bag.sort(pocket, ways[picked])
 		if ways[picked] != &"favourites":
-			await dialogue.say(sorted_by_name_text if ways[picked] == &"name" else sorted_by_number_text)
+			await dialogue.say(
+				sorted_by_name_text if ways[picked] == &"name" else sorted_by_number_text
+			)
 	_show_details(true)
 
 
@@ -648,11 +687,16 @@ func _show_details(shown: bool) -> void:
 func _toss(id: StringName, item: WgItem) -> void:
 	var count := 1
 	if bag.count(id) > 1:
-		var asked: Variant = await dialogue.ask_number(toss_count_text, {"min": 1, "max": bag.count(id), "default": 1, "values": {"item": item.name_for(2)}})
+		var asked: Variant = await dialogue.ask_number(
+			toss_count_text,
+			{"min": 1, "max": bag.count(id), "default": 1, "values": {"item": item.name_for(2)}}
+		)
 		if asked == null:
 			return
 		count = asked
-	if await dialogue.confirm(toss_confirm_text, {"values": {"item": item.name_for(count), "count": count}}):
+	if await dialogue.confirm(
+		toss_confirm_text, {"values": {"item": item.name_for(count), "count": count}}
+	):
 		bag.remove(id, count)
 
 

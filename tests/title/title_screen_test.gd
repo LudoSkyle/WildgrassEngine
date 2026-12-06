@@ -47,7 +47,9 @@ func _node(screen: WgTitleScreen, path: String) -> CanvasItem:
 func _labels(screen: WgTitleScreen) -> Array[String]:
 	var shown: Array[String] = []
 	for button: Node in screen.get_node("Choices/Margin/List").get_children():
-		shown.append(("[%s]" if (button as Button).button_pressed else "%s") % (button as Button).text)
+		shown.append(
+			("[%s]" if (button as Button).button_pressed else "%s") % (button as Button).text
+		)
 	return shown
 
 
@@ -59,9 +61,15 @@ func _image(file_name: String) -> String:
 
 ## A choice that runs until the test says how it ends.
 func _waiting_choice(id: StringName) -> void:
-	_world.title.add_choice(id, String(id), func() -> bool:
-		_ran.append(String(id))
-		return await choice_done, "", &"play")
+	_world.title.add_choice(
+		id,
+		String(id),
+		func() -> bool:
+			_ran.append(String(id))
+			return await choice_done,
+		"",
+		&"play"
+	)
 
 
 func test_black_lifts_then_the_arrival_plays_then_the_prompt() -> void:
@@ -69,14 +77,28 @@ func test_black_lifts_then_the_arrival_plays_then_the_prompt() -> void:
 	var seen: Array[String] = []
 	for step: float in [0.0, 0.25, 0.25, 0.3, 0.3]:
 		screen.advance(step)
-		seen.append("veil %.2f name %.2f %s" % [_node(screen, "Veil").modulate.a, _node(screen, "Name").modulate.a, WgTitleScreen.Stage.keys()[screen.stage]])
-	assert_array(seen).is_equal([
-		"veil 1.00 name 0.00 ARRIVAL",
-		"veil 0.50 name 0.00 ARRIVAL",
-		"veil 0.00 name 0.00 ARRIVAL",
-		"veil 0.00 name 0.50 ARRIVAL",
-		"veil 0.00 name 1.00 PROMPT",
-	])
+		seen.append(
+			(
+				"veil %.2f name %.2f %s"
+				% [
+					_node(screen, "Veil").modulate.a,
+					_node(screen, "Name").modulate.a,
+					WgTitleScreen.Stage.keys()[screen.stage]
+				]
+			)
+		)
+	(
+		assert_array(seen)
+		. is_equal(
+			[
+				"veil 1.00 name 0.00 ARRIVAL",
+				"veil 0.50 name 0.00 ARRIVAL",
+				"veil 0.00 name 0.00 ARRIVAL",
+				"veil 0.00 name 0.50 ARRIVAL",
+				"veil 0.00 name 1.00 PROMPT",
+			]
+		)
+	)
 	assert_bool(_node(screen, "Prompt").visible).is_true()
 	assert_bool(_node(screen, "Choices").visible).is_false()
 
@@ -96,7 +118,9 @@ func test_a_key_cuts_the_arrival_short_opening_nothing() -> void:
 func test_the_prompt_blinks_and_says_the_key() -> void:
 	var screen := _open()
 	_press("ui_accept")
-	assert_str((screen.get_node("Prompt") as Label).text).is_equal("Press %s" % _world.texts.label("{key:ui_accept}"))
+	assert_str((screen.get_node("Prompt") as Label).text).is_equal(
+		"Press %s" % _world.texts.label("{key:ui_accept}")
+	)
 	var seen: Array[bool] = []
 	for step: float in [0.0, 0.6, 0.2, 0.2, 0.2]:
 		screen.advance(step)
@@ -164,9 +188,13 @@ func test_the_choices_take_keys_after_the_controls_delay_once() -> void:
 
 func test_without_choices_the_key_goes_straight_to_play() -> void:
 	_settings({"show_choices": false})
-	_world.title.add_choice(&"play", "Play", func() -> bool:
-		_ran.append("play")
-		return false)
+	_world.title.add_choice(
+		&"play",
+		"Play",
+		func() -> bool:
+			_ran.append("play")
+			return false
+	)
 	var screen := _open()
 	_press("ui_accept")
 	_press("ui_accept")
@@ -176,9 +204,13 @@ func test_without_choices_the_key_goes_straight_to_play() -> void:
 
 func test_with_neither_prompt_nor_choices_the_title_waits_for_a_key_then_plays() -> void:
 	_settings({"show_prompt": false, "show_choices": false})
-	_world.title.add_choice(&"play", "Play", func() -> bool:
-		_ran.append("play")
-		return false)
+	_world.title.add_choice(
+		&"play",
+		"Play",
+		func() -> bool:
+			_ran.append("play")
+			return false
+	)
 	var screen := _open()
 	screen.advance(1.1)
 	screen.advance(0.8)
@@ -250,7 +282,9 @@ func test_the_choices_follow_the_language() -> void:
 	var screen := _open()
 	_world.texts.language = "fr"
 	assert_str(_labels(screen)[0]).is_equal("[Jouer]")
-	assert_str((screen.get_node("Prompt") as Label).text).is_equal("Appuyez sur %s" % _world.texts.label("{key:ui_accept}"))
+	assert_str((screen.get_node("Prompt") as Label).text).is_equal(
+		"Appuyez sur %s" % _world.texts.label("{key:ui_accept}")
+	)
 
 
 func test_a_scene_without_a_list_leaves_no_button_without_a_parent() -> void:

@@ -27,7 +27,10 @@ func _record(value: Variant) -> void:
 
 
 func _auto_run(options: Options) -> bool:
-	return options.add_option(&"auto_run", {"values": [false, true], "default": false, "apply": _record, "texts": ["Off", "On"]})
+	return options.add_option(
+		&"auto_run",
+		{"values": [false, true], "default": false, "apply": _record, "texts": ["Off", "On"]}
+	)
 
 
 func _kept() -> Dictionary:
@@ -36,7 +39,9 @@ func _kept() -> Dictionary:
 
 func test_each_change_applies_and_is_kept_then_comes_back_on_the_next_launch() -> void:
 	var changes: Array[String] = []
-	_world.options.changed.connect(func(id: StringName, value: Variant) -> void: changes.append("%s %s" % [id, value]))
+	_world.options.changed.connect(
+		func(id: StringName, value: Variant) -> void: changes.append("%s %s" % [id, value])
+	)
 	_auto_run(_world.options)
 	assert_bool(_world.options.value(&"auto_run")).is_false()
 	assert_bool(_world.options.set_value(&"auto_run", true)).is_true()
@@ -67,16 +72,23 @@ func test_wrong_options_and_values_are_refused_and_logged() -> void:
 	_auto_run(options)
 	assert_bool(options.set_value(&"auto_run", 3)).is_false()
 	assert_bool(options.set_value(&"nothing", 1)).is_false()
-	assert_array(_world.logged).is_equal([
-		"ERROR option 'none' needs values",
-		"ERROR option 'odd': its default 3 is not among its values",
-		"ERROR option 'auto_run': 3 is not among its values",
-		"ERROR no option 'nothing'",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				"ERROR option 'none' needs values",
+				"ERROR option 'odd': its default 3 is not among its values",
+				"ERROR option 'auto_run': 3 is not among its values",
+				"ERROR no option 'nothing'",
+			]
+		)
+	)
 
 
 func test_a_kept_value_no_longer_allowed_takes_the_default_and_unknown_ones_are_kept() -> void:
-	_world.sandbox.write_json("options.json", {"auto_run": "maybe", "pokedex_sort": "name", "frame": "gold"})
+	_world.sandbox.write_json(
+		"options.json", {"auto_run": "maybe", "pokedex_sort": "name", "frame": "gold"}
+	)
 	_world.options.read()
 	_auto_run(_world.options)
 	_world.options.add_option(&"frame", {"values": [], "default": ""})
@@ -85,14 +97,25 @@ func test_a_kept_value_no_longer_allowed_takes_the_default_and_unknown_ones_are_
 	assert_that(_kept()).is_equal({"auto_run": true, "pokedex_sort": "name", "frame": ""})
 	_world.sandbox.write("options.json", "nope")
 	_world.options.read()
-	assert_array(_world.logged).is_equal([
-		"WARN option 'auto_run': maybe is not among its values; using false",
-		"ERROR options.json is not a JSON object; using the defaults",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				"WARN option 'auto_run': maybe is not among its values; using false",
+				"ERROR options.json is not a JSON object; using the defaults",
+			]
+		)
+	)
 
 
 func test_the_config_orders_the_options_shown_skipping_unknown_ids_and_lone_values() -> void:
-	_world.sandbox.write_json("config/options.json", {"order": ["volume", "battle_style", "auto_run", "message_frame", "message_speed", "language"]})
+	_world.sandbox.write_json(
+		"config/options.json",
+		{
+			"order":
+			["volume", "battle_style", "auto_run", "message_frame", "message_speed", "language"]
+		}
+	)
 	_world.options.add_engine_options(_world.dialogue, _world.texts)
 	_auto_run(_world.options)
 	assert_array(_world.options.shown()).is_equal([&"volume", &"auto_run", &"message_speed"])
@@ -111,8 +134,21 @@ func test_a_value_shows_its_text_else_its_format_else_itself() -> void:
 
 
 func test_the_engine_s_options_apply_to_the_dialogue_the_sound_and_the_language() -> void:
-	_world.sandbox.write_json("config/dialogue.json", {"letters_per_second": 40, "frames": [{"style": "", "name": "Plain"}, {"style": "gold", "name": "Gold"}, {"name": "no style"}]})
-	_world.sandbox.write_json("config/language.json", {"choosable": ["en", "fr"], "names": ["English", "Français"]})
+	_world.sandbox.write_json(
+		"config/dialogue.json",
+		{
+			"letters_per_second": 40,
+			"frames":
+			[
+				{"style": "", "name": "Plain"},
+				{"style": "gold", "name": "Gold"},
+				{"name": "no style"}
+			]
+		}
+	)
+	_world.sandbox.write_json(
+		"config/language.json", {"choosable": ["en", "fr"], "names": ["English", "Français"]}
+	)
 	var options := _world.options
 	options.add_engine_options(_world.dialogue, _world.texts)
 	assert_float(_world.dialogue.letters_per_second).is_equal(40.0)
@@ -134,12 +170,22 @@ func test_the_engine_s_options_apply_to_the_dialogue_the_sound_and_the_language(
 	assert_str(_world.texts.language).is_equal("fr")
 	assert_str(options.text_of(&"language")).is_equal("Français")
 	assert_array(options.shown()).is_equal([&"message_speed", &"message_frame", &"language"])
-	assert_array(_world.logged).is_equal(["WARN dialogue.json: frames: a frame needs a style, got {\"name\":\"no style\"}"])
+	assert_array(_world.logged).is_equal(
+		['WARN dialogue.json: frames: a frame needs a style, got {"name":"no style"}']
+	)
 
 
 func test_a_frame_list_with_no_plain_frame_has_its_first_frame_by_default() -> void:
-	_world.sandbox.write_json("config/dialogue.json", {"frames": [{"style": "message", "name": "X/Y"}, {"style": "m_1", "name": "Gold"}]})
+	_world.sandbox.write_json(
+		"config/dialogue.json",
+		{"frames": [{"style": "message", "name": "X/Y"}, {"style": "m_1", "name": "Gold"}]}
+	)
 	_world.options.add_engine_options(_world.dialogue, _world.texts)
 	assert_str(_world.options.value(&"message_frame")).is_equal("message")
 	assert_str(_world.dialogue.style).is_equal("message")
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("message_frame"))).is_empty()
+	(
+		assert_array(
+			_world.logged.filter(func(line: String) -> bool: return line.contains("message_frame"))
+		)
+		. is_empty()
+	)

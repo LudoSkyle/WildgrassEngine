@@ -12,7 +12,9 @@ func _init(_battle: WgBattle, battler: WgBattler) -> void:
 	holder = battler
 
 
-func on_status_prevention(battle: WgBattle, target: WgBattler, status: StringName, _launcher: WgBattler, move: WgMove) -> StringName:
+func on_status_prevention(
+	battle: WgBattle, target: WgBattler, status: StringName, _launcher: WgBattler, move: WgMove
+) -> StringName:
 	if target != holder or not status in same:
 		return &""
 	if move == null or move.category == WgMove.Category.STATUS:

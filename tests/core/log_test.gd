@@ -10,8 +10,10 @@ func before_test() -> void:
 	_log = Log.new()
 	_log.echo = false
 	_received = []
-	_log.logged.connect(func(level: Log.Level, channel: StringName, message: String) -> void:
-		_received.append("%s %s %s" % [Log.Level.keys()[level], channel, message]))
+	_log.logged.connect(
+		func(level: Log.Level, channel: StringName, message: String) -> void:
+			_received.append("%s %s %s" % [Log.Level.keys()[level], channel, message])
+	)
 
 
 func test_messages_below_the_level_are_dropped() -> void:

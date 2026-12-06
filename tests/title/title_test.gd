@@ -15,7 +15,9 @@ func before_test() -> void:
 	_events = []
 	RecordingTransition.calls.clear()
 	_world.screens.register(&"title", _world.sandbox.scene("title.tscn", RecordingScreen))
-	_world.screens.set_scene(&"transition_fade", _world.sandbox.scene("fade.tscn", RecordingTransition))
+	_world.screens.set_scene(
+		&"transition_fade", _world.sandbox.scene("fade.tscn", RecordingTransition)
+	)
 	var build := MapBuilder.new(_world.sandbox)
 	var home := build.map(&"home", Vector2i(10, 10))
 	MapBuilder.spawn(home, "Door", Vector2(24, 24))
@@ -28,8 +30,12 @@ func before_test() -> void:
 	var title := _world.title
 	title.title_shown.connect(func() -> void: _events.append("title shown"))
 	title.back_to_title.connect(func() -> void: _events.append("back to title"))
-	title.game_started.connect(func(slot: int, new: bool) -> void: _events.append("started %d new=%s" % [slot, new]))
-	_world.hooks.add(&"new_game", &"test", func(slot: int) -> void: _events.append("new game hook %d" % slot))
+	title.game_started.connect(
+		func(slot: int, new: bool) -> void: _events.append("started %d new=%s" % [slot, new])
+	)
+	_world.hooks.add(
+		&"new_game", &"test", func(slot: int) -> void: _events.append("new game hook %d" % slot)
+	)
 
 
 func after_test() -> void:
@@ -77,9 +83,13 @@ func test_the_config_has_its_defaults_and_refuses_negative_times() -> void:
 	assert_bool(defaults.show_prompt).is_true()
 	assert_bool(defaults.show_choices).is_true()
 	assert_float(defaults.fade_seconds).is_equal(0.6)
-	assert_str(defaults.game_name()).is_equal(str(ProjectSettings.get_setting("application/config/name")))
+	assert_str(defaults.game_name()).is_equal(
+		str(ProjectSettings.get_setting("application/config/name"))
+	)
 	var settings := WgTitleConfig.new()
-	var problems := settings.load_data({"controls_delay": -1, "fade_seconds": -0.5, "name": "Mirage"}, "title.json")
+	var problems := settings.load_data(
+		{"controls_delay": -1, "fade_seconds": -0.5, "name": "Mirage"}, "title.json"
+	)
 	assert_int(problems.size()).is_equal(2)
 	assert_float(settings.controls_delay).is_equal(0.0)
 	assert_float(settings.fade_seconds).is_equal(0.0)
@@ -88,12 +98,20 @@ func test_the_config_has_its_defaults_and_refuses_negative_times() -> void:
 
 func test_start_shows_each_splash_then_the_title_and_skips_a_missing_one_reported_once() -> void:
 	var missing: Array[String] = []
-	_world.paths.asset_missing.connect(func(path: String, _requester: String) -> void: missing.append(path.get_file()))
-	_settings({"splashes": [_image("studio.png"), _world.sandbox.root + "gone.png", _image("engine.png")]})
+	_world.paths.asset_missing.connect(
+		func(path: String, _requester: String) -> void: missing.append(path.get_file())
+	)
+	_settings(
+		{"splashes": [_image("studio.png"), _world.sandbox.root + "gone.png", _image("engine.png")]}
+	)
 	var opened: Array[String] = []
-	_world.screens.screen_opened.connect(func(screen_name: StringName, screen: WgScreen) -> void:
-		var image := screen.get_node_or_null("Image") as TextureRect
-		opened.append("%s %s" % [screen_name, image.texture.get_size() if image != null else ""]))
+	_world.screens.screen_opened.connect(
+		func(screen_name: StringName, screen: WgScreen) -> void:
+			var image := screen.get_node_or_null("Image") as TextureRect
+			opened.append(
+				"%s %s" % [screen_name, image.texture.get_size() if image != null else ""]
+			)
+	)
 	_world.title.start()
 	_world.title.start()
 	assert_array(opened).is_equal(["splash (4.0, 4.0)"])
@@ -117,7 +135,9 @@ func test_the_title_screen_is_given_the_services_and_the_title_and_opens_once() 
 
 
 func _languages() -> void:
-	_world.sandbox.write_json("config/language.json", {"choosable": ["en", "fr"], "names": ["English", "Français"]})
+	_world.sandbox.write_json(
+		"config/language.json", {"choosable": ["en", "fr"], "names": ["English", "Français"]}
+	)
 	_world.options.read()
 	_world.options.add_engine_options(_world.dialogue, _world.texts)
 
@@ -134,12 +154,18 @@ func test_the_language_is_asked_at_first_launch_and_kept_as_the_option() -> void
 	_press("ui_accept")
 	await get_tree().process_frame
 	assert_str(_world.texts.language).is_equal("fr")
-	assert_that(JSON.parse_string(FileAccess.get_file_as_string(_world.options.file_path))["language"]).is_equal("fr")
+	(
+		assert_that(
+			JSON.parse_string(FileAccess.get_file_as_string(_world.options.file_path))["language"]
+		)
+		. is_equal("fr")
+	)
 	assert_array(_open_names()).is_equal([&"title"])
 	assert_bool(_world.title.must_choose_language()).is_false()
 
 
-func test_the_language_is_not_asked_unless_wanted_once_kept_with_a_game_saved_or_with_one_language() -> void:
+func test_the_language_is_not_asked_unless_wanted_once_kept_with_a_game_saved_or_with_one_language(
+) -> void:
 	_languages()
 	assert_bool(_world.title.must_choose_language()).is_false()
 	_settings({"choose_language": true})
@@ -164,7 +190,10 @@ func test_the_engine_choices_and_a_game_s_go_before_quit_or_another() -> void:
 	title.add_choice(&"mystery", "Mystery", func() -> bool: return false, "met_ghost", &"play")
 	title.add_choice(&"credits", "Thanks", func() -> bool: return false)
 	assert_array(title.choices()).is_equal([&"mystery", &"play", &"options", &"credits", &"quit"])
-	assert_array(title.shown().map(func(choice: Dictionary) -> String: return choice["text"])).is_equal(["wg.title.play", "wg.title.options", "Thanks", "wg.title.quit"])
+	(
+		assert_array(title.shown().map(func(choice: Dictionary) -> String: return choice["text"]))
+		. is_equal(["wg.title.play", "wg.title.options", "Thanks", "wg.title.quit"])
+	)
 	_world.story.set_flag(&"met_ghost")
 	assert_str(title.shown()[0]["text"]).is_equal("Mystery")
 	assert_bool(title.remove_choice(&"mystery")).is_true()
@@ -176,10 +205,27 @@ func test_play_with_no_game_starts_one_in_slot_1_on_the_start_map_behind_the_fad
 	_world.story.set_flag(&"old_flag")
 	_world.clock.advance(30.0)
 	var title_screen := _world.title.show_title()
-	_world.screens.screen_closed.connect(func(screen_name: StringName) -> void: RecordingTransition.calls.append("closed %s" % screen_name))
-	_world.hooks.add(&"map_loaded", &"test", func(_map: WgMap) -> void: RecordingTransition.calls.append("map loaded, title shown: %s" % title_screen.visible))
+	_world.screens.screen_closed.connect(
+		func(screen_name: StringName) -> void:
+			RecordingTransition.calls.append("closed %s" % screen_name)
+	)
+	_world.hooks.add(
+		&"map_loaded",
+		&"test",
+		func(_map: WgMap) -> void:
+			RecordingTransition.calls.append("map loaded, title shown: %s" % title_screen.visible)
+	)
 	assert_bool(await _world.title.play()).is_true()
-	assert_array(RecordingTransition.calls).is_equal(["cover 0.25", "map loaded, title shown: false", "closed transition_none", "uncover", "closed transition_fade", "closed title"])
+	assert_array(RecordingTransition.calls).is_equal(
+		[
+			"cover 0.25",
+			"map loaded, title shown: false",
+			"closed transition_none",
+			"uncover",
+			"closed transition_fade",
+			"closed title"
+		]
+	)
 	assert_str(_world.maps.current_id).is_equal("home")
 	assert_that(_player.cell).is_equal(Vector2i(4, 2))
 	assert_that(_player.facing).is_equal(Vector2i.LEFT)
@@ -191,7 +237,9 @@ func test_play_with_no_game_starts_one_in_slot_1_on_the_start_map_behind_the_fad
 
 
 func test_with_no_point_a_new_game_starts_on_the_start_cell_facing_its_way() -> void:
-	_settings({"start_map": "home", "start_cell": {"x": 2, "y": 3}, "start_direction": {"x": 0, "y": -1}})
+	_settings(
+		{"start_map": "home", "start_cell": {"x": 2, "y": 3}, "start_direction": {"x": 0, "y": -1}}
+	)
 	_world.title.show_title()
 	assert_bool(await _world.title.new_game(1)).is_true()
 	assert_str(_world.maps.current_id).is_equal("home")
@@ -238,10 +286,15 @@ func test_a_new_game_with_no_start_map_or_no_traveller_is_logged_and_the_title_s
 	_settings({"start_map": "home"})
 	_world.maps.traveller = null
 	assert_bool(await _world.title.new_game(1)).is_false()
-	assert_array(_world.logged).is_equal([
-		"ERROR no start map '' for a new game (title config, start_map)",
-		"ERROR no traveller for a new game: set Wildgrass.maps.traveller",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				"ERROR no start map '' for a new game (title config, start_map)",
+				"ERROR no traveller for a new game: set Wildgrass.maps.traveller",
+			]
+		)
+	)
 	assert_array(_open_names()).is_equal([&"title"])
 	assert_bool(_world.story.check("kept")).is_true()
 	assert_array(RecordingTransition.calls).is_empty()
@@ -282,9 +335,11 @@ func test_play_with_a_game_opens_the_choice_of_a_game_and_continuing_leaves_the_
 	assert_array(slots_screen.slots).is_equal([1, 2, WgSaveSlotsScreen.OPTIONS_CARD])
 	RecordingTransition.calls.clear()
 	var title_screen := _world.title.screen
-	_world.screens.screen_closed.connect(func(screen_name: StringName) -> void:
-		if screen_name == &"transition_fade":
-			RecordingTransition.calls.append("title shown: %s" % title_screen.visible))
+	_world.screens.screen_closed.connect(
+		func(screen_name: StringName) -> void:
+			if screen_name == &"transition_fade":
+				RecordingTransition.calls.append("title shown: %s" % title_screen.visible)
+	)
 	_press("ui_accept")
 	_write()
 	_press("ui_accept")
@@ -302,11 +357,17 @@ func test_with_a_real_fade_the_choice_of_a_game_announces_it_before_closing() ->
 	await _saved_game()
 	_world.title.back()
 	_world.title.config().fade_seconds = 0.05
-	_world.screens.set_scene(&"transition_fade", "res://addons/wildgrass/maps/transitions/fade.tscn")
+	_world.screens.set_scene(
+		&"transition_fade", "res://addons/wildgrass/maps/transitions/fade.tscn"
+	)
 	var chosen: Array[String] = []
-	_world.screens.screen_opened.connect(func(screen_name: StringName, screen: WgScreen) -> void:
-		if screen_name == &"save_slots":
-			(screen as WgSaveSlotsScreen).chosen.connect(func(slot: int, action: StringName) -> void: chosen.append("%d %s" % [slot, action])))
+	var each_slot := func(slot: int, action: StringName) -> void:
+		chosen.append("%d %s" % [slot, action])
+	_world.screens.screen_opened.connect(
+		func(screen_name: StringName, screen: WgScreen) -> void:
+			if screen_name == &"save_slots":
+				(screen as WgSaveSlotsScreen).chosen.connect(each_slot)
+	)
 	var playing := func() -> void: await _world.title.play()
 	playing.call()
 	_press("ui_accept")
@@ -352,7 +413,8 @@ func test_a_free_slot_chosen_starts_a_new_game_in_it() -> void:
 
 func test_options_opens_its_screen_over_the_title_and_quit_quits() -> void:
 	_world.title.show_title()
-	var opening := func() -> void: _events.append("options closes the title: %s" % await _world.title.open_options())
+	var opening := func() -> void:
+		_events.append("options closes the title: %s" % await _world.title.open_options())
 	opening.call()
 	assert_array(_open_names()).is_equal([&"title", &"options"])
 	_world.screens.top().close()
@@ -389,7 +451,8 @@ func test_back_in_the_middle_of_a_message_or_a_walk_leaves_the_next_game_free() 
 	_world.walkers.interact(_player)
 	_write()
 	var walked := [null]
-	var walking := func() -> void: walked[0] = await _world.walkers.walk(_player, [Vector2i.DOWN, Vector2i.DOWN])
+	var walking := func() -> void:
+		walked[0] = await _world.walkers.walk(_player, [Vector2i.DOWN, Vector2i.DOWN])
 	walking.call()
 	var loaded := [0]
 	_world.hooks.add(&"map_loaded", &"test", func(_map: WgMap) -> void: loaded[0] += 1)

@@ -16,8 +16,7 @@ const KEY_PREFIX := "wg."
 
 static var _placeholder: RegEx
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## The current language: Godot's locale.
 var language: String:
 	get:
@@ -40,7 +39,9 @@ var _placeholders: Dictionary[String, Callable] = {}
 var _givens: Dictionary[String, Callable] = {}
 
 
-func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks) -> void:
+func _init(
+	paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks
+) -> void:
 	_paths = paths
 	log = logger
 	_config = config_registry
@@ -148,7 +149,10 @@ func is_given_in(code: String, text: String) -> bool:
 			return false
 	if _pattern().sub(text, "", true).strip_edges().is_empty():
 		return true
-	if not TranslationServer.has_translation_for_locale(code, true) or TranslationServer.compare_locales(code, _written_in()) >= 5:
+	if (
+		not TranslationServer.has_translation_for_locale(code, true)
+		or TranslationServer.compare_locales(code, _written_in()) >= 5
+	):
 		return true
 	# A language's texts may come in several translations (the game's words,
 	# the data's): any of them gives it.
@@ -173,7 +177,9 @@ func reading_language() -> String:
 ## `{name}`, `{name:argument}`, `{name?if true|if false}`.
 static func _pattern() -> RegEx:
 	if _placeholder == null:
-		_placeholder = RegEx.create_from_string("\\{(\\w+)(?::([^{}?|]*))?(?:\\?([^{}|]*)\\|([^{}]*))?\\}")
+		_placeholder = RegEx.create_from_string(
+			"\\{(\\w+)(?::([^{}?|]*))?(?:\\?([^{}|]*)\\|([^{}]*))?\\}"
+		)
 	return _placeholder
 
 
@@ -241,7 +247,11 @@ func _key_name(action: String) -> Variant:
 	for event: InputEvent in events:
 		var key := event as InputEventKey
 		if key != null:
-			var code := key.keycode if key.keycode != KEY_NONE else DisplayServer.keyboard_get_keycode_from_physical(key.physical_keycode)
+			var code := (
+				key.keycode
+				if key.keycode != KEY_NONE
+				else DisplayServer.keyboard_get_keycode_from_physical(key.physical_keycode)
+			)
 			shown = OS.get_keycode_string(code)
 			break
 	if shown.is_empty() and not events.is_empty():

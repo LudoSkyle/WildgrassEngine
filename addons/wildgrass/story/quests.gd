@@ -21,8 +21,7 @@ const ACTIVE := "active"
 const FINISHED := "finished"
 const FAILED := "failed"
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 
 var _hooks: _Hooks
 var _paths: _Paths
@@ -155,7 +154,11 @@ func is_failed(id: StringName) -> bool:
 
 
 func progress(id: StringName, index: int) -> int:
-	return _progress[id]["progress"][index] if _progress.has(id) and _objective(id, index) != null else 0
+	return (
+		_progress[id]["progress"][index]
+		if _progress.has(id) and _objective(id, index) != null
+		else 0
+	)
 
 
 func is_done(id: StringName, index: int) -> bool:
@@ -213,7 +216,12 @@ func restore(saved: Dictionary) -> void:
 		var revealed: Array[bool] = []
 		for value: Variant in entry.get("revealed", []):
 			revealed.append(bool(value))
-		_progress[StringName(str(id))] = {"state": str(entry.get("state", ACTIVE)), "progress": counted, "revealed": revealed, "claimed": bool(entry.get("claimed", false))}
+		_progress[StringName(str(id))] = {
+			"state": str(entry.get("state", ACTIVE)),
+			"progress": counted,
+			"revealed": revealed,
+			"claimed": bool(entry.get("claimed", false))
+		}
 
 
 func reset() -> void:
@@ -245,7 +253,9 @@ func _from_folder() -> Array[WgQuest]:
 	var folder := _paths.resolve(&"quests", "")
 	if not DirAccess.dir_exists_absolute(folder):
 		return found
-	var files := Array(DirAccess.get_files_at(folder)).filter(func(file: String) -> bool: return file.get_extension() == "tres")
+	var files := Array(DirAccess.get_files_at(folder)).filter(
+		func(file: String) -> bool: return file.get_extension() == "tres"
+	)
 	files.sort()
 	for file: String in files:
 		var quest := load(folder + file) as WgQuest
@@ -308,7 +318,10 @@ func _read_term(read: Variant, term: String, _node: Node) -> Variant:
 		if term.begins_with(prefix):
 			var id := StringName(term.substr(prefix.length()))
 			match prefix:
-				"quest:": return is_finished(id)
-				"quest_active:": return is_active(id)
-				_: return is_failed(id)
+				"quest:":
+					return is_finished(id)
+				"quest_active:":
+					return is_active(id)
+				_:
+					return is_failed(id)
 	return read

@@ -189,7 +189,9 @@ func _look() -> Variant:
 			return _way(next)
 		if _closed.has(next) or _opened.has(next):
 			continue
-		var cost: int = node[0] + _cost(Vector2i(next.x, next.y)) - (1 if node[2] == direction else 0)
+		var cost: int = (
+			node[0] + _cost(Vector2i(next.x, next.y)) - (1 if node[2] == direction else 0)
+		)
 		var at := 0
 		while at < _open.size() and _open[at][0] < cost:
 			at += 1

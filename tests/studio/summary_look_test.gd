@@ -19,11 +19,26 @@ func before_test() -> void:
 	_world.pokemon.reset()
 	_folder = _world.sandbox.root + "graphics/interface/"
 	for picture: Array in [
-		["team/fond", 336, 256], ["tcard/button_background", 320, 26], ["pokedex/buttons", 149, 39], ["pokedex/key_short", 160, 80],
-		["summary/memo", 320, 214], ["summary/stats", 320, 214], ["summary/moves", 320, 214], ["summary/arrow_up", 9, 9],
-		["summary/arrow_down", 9, 9], ["exp_bar", 75, 4], ["bar_exp", 73, 4], ["menu_pokemon_hp", 67, 30], ["team/hpbars", 53, 16],
-		["types", 32, 266], ["skill_categories", 32, 42], ["shiny", 9, 9], ["icon_pokerus_affected", 12, 12],
-		["icon_pokerus_cured", 12, 12], ["battlebar_gender", 21, 10], ["statutsen", 25, 100],
+		["team/fond", 336, 256],
+		["tcard/button_background", 320, 26],
+		["pokedex/buttons", 149, 39],
+		["pokedex/key_short", 160, 80],
+		["summary/memo", 320, 214],
+		["summary/stats", 320, 214],
+		["summary/moves", 320, 214],
+		["summary/arrow_up", 9, 9],
+		["summary/arrow_down", 9, 9],
+		["exp_bar", 75, 4],
+		["bar_exp", 73, 4],
+		["menu_pokemon_hp", 67, 30],
+		["team/hpbars", 53, 16],
+		["types", 32, 266],
+		["skill_categories", 32, 42],
+		["shiny", 9, 9],
+		["icon_pokerus_affected", 12, 12],
+		["icon_pokerus_cured", 12, 12],
+		["battlebar_gender", 21, 10],
+		["statutsen", 25, 100],
 	]:
 		_picture(picture[0], Image.create(picture[1], picture[2], false, Image.FORMAT_RGBA8))
 	# The selector: a red frame, its middle clear.
@@ -37,13 +52,30 @@ func before_test() -> void:
 		palette.set_pixel(id, 2, Color(0, 0, id / 32.0))
 	palette.save_png(_world.sandbox.root + "skins/_colors.png")
 	_world.config.register(&"look", WgStudioLookConfig, "look")
-	_world.sandbox.write_json("config/look.json", {"interface_folder": _folder, "skins_folder": _world.sandbox.root + "skins/"})
-	_world.screens.set_scene(&"summary", "res://addons/wildgrass/studio/look/studio_summary_screen.tscn")
+	_world.sandbox.write_json(
+		"config/look.json",
+		{"interface_folder": _folder, "skins_folder": _world.sandbox.root + "skins/"}
+	)
+	_world.screens.set_scene(
+		&"summary", "res://addons/wildgrass/studio/look/studio_summary_screen.tscn"
+	)
 	_words.locale = "en"
-	for pair: Array in [["species.pichu", "Pichu"], ["species.nidoranm", "Nidoran"], ["nature.lonely", "Lonely"], ["nature.hardy", "Hardy"],
-			["ability.static", "Static"], ["ability.static.text", "May paralyze."], ["move.cut", "Cut"], ["move.cut.text", "Cuts."],
-			["move.growl", "Growl"], ["move.growl.text", "Growls."], ["move.tackle", "Tackle"], ["move.tackle.text", "Hits."],
-			["item.potion", "Potion"], ["item.poke_ball", "Poke Ball"]]:
+	for pair: Array in [
+		["species.pichu", "Pichu"],
+		["species.nidoranm", "Nidoran"],
+		["nature.lonely", "Lonely"],
+		["nature.hardy", "Hardy"],
+		["ability.static", "Static"],
+		["ability.static.text", "May paralyze."],
+		["move.cut", "Cut"],
+		["move.cut.text", "Cuts."],
+		["move.growl", "Growl"],
+		["move.growl.text", "Growls."],
+		["move.tackle", "Tackle"],
+		["move.tackle.text", "Hits."],
+		["item.potion", "Potion"],
+		["item.poke_ball", "Poke Ball"]
+	]:
 		_words.add_message(pair[0], pair[1])
 	TranslationServer.add_translation(_words)
 	_front = ImageTexture.create_from_image(Image.create(64, 48, false, Image.FORMAT_RGBA8))
@@ -52,7 +84,16 @@ func before_test() -> void:
 		species.id = pair[0]
 		species.name = "species.%s" % pair[0]
 		var form := WgSpeciesForm.new()
-		form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
+		form.base_stats.assign(
+			{
+				&"hp": 40,
+				&"attack": 40,
+				&"defense": 40,
+				&"speed": 40,
+				&"special_attack": 40,
+				&"special_defense": 40
+			}
+		)
 		form.abilities.assign([&"static", &"static", &"static"])
 		form.types.assign(pair[1])
 		form.growth_rate = WgExperience.Growth.NORMAL
@@ -62,8 +103,11 @@ func before_test() -> void:
 		form.pictures[&"egg_front"] = _egg_front
 		species.forms.append(form)
 		_world.species.register(species)
-	for pair: Array in [[&"cut", &"electric", WgMove.Category.PHYSICAL, 50, 95], [&"growl", &"fairy", WgMove.Category.STATUS, 0, 0],
-			[&"tackle", &"poison", WgMove.Category.SPECIAL, 40, 100]]:
+	for pair: Array in [
+		[&"cut", &"electric", WgMove.Category.PHYSICAL, 50, 95],
+		[&"growl", &"fairy", WgMove.Category.STATUS, 0, 0],
+		[&"tackle", &"poison", WgMove.Category.SPECIAL, 40, 100]
+	]:
 		var move := WgMove.new()
 		move.id = pair[0]
 		move.name = "move.%s" % pair[0]
@@ -108,7 +152,15 @@ func _picture(picture_name: String, image: Image) -> void:
 
 
 func _made(id: StringName, options := {}) -> WgPokemon:
-	var made := _world.pokemon.make(id, 10, {"moves": options.get("moves", [&"cut", &"growl", &"tackle"]), "nature": options.get("nature", &"lonely"), "ball": &"poke_ball"})
+	var made := _world.pokemon.make(
+		id,
+		10,
+		{
+			"moves": options.get("moves", [&"cut", &"growl", &"tackle"]),
+			"nature": options.get("nature", &"lonely"),
+			"ball": &"poke_ball"
+		}
+	)
 	made.trainer_name = "Alex"
 	made.trainer_id = 1234567
 	made.held_item = options.get("held", &"")
@@ -120,7 +172,12 @@ func _made(id: StringName, options := {}) -> WgPokemon:
 
 
 func _open(shown: WgPokemon, list: Array = []) -> WgStudioSummaryScreen:
-	var screen := _world.screens.open(&"summary", {"pokemon": shown, "list": list if not list.is_empty() else [shown]}) as WgStudioSummaryScreen
+	var screen := (
+		_world.screens.open(
+			&"summary", {"pokemon": shown, "list": list if not list.is_empty() else [shown]}
+		)
+		as WgStudioSummaryScreen
+	)
 	# Letters the test measures: each 6 wide, its ink 5 from its start; a
 	# "1" inked from its second pixel, 3 wide; a space 3, its cache far off
 	# as a real font's.
@@ -180,7 +237,14 @@ func _right_edge(screen: WgStudioSummaryScreen, path: String) -> float:
 
 
 func _keys(screen: Node) -> Array:
-	return range(4).map(func(at: int) -> String: return _text(screen, "Keys/Key%d/Word" % at) if _node(screen, "Keys/Key%d" % at).visible else "")
+	return range(4).map(
+		func(at: int) -> String:
+			return (
+				_text(screen, "Keys/Key%d/Word" % at)
+				if _node(screen, "Keys/Key%d" % at).visible
+				else ""
+			)
+	)
 
 
 func _key_cells(screen: Node) -> Array:
@@ -191,10 +255,24 @@ func test_the_page_s_picture_lies_over_the_background_under_the_top_and_the_keys
 	var screen := _open(_made(&"pichu"))
 	var order := screen.get_children().map(func(child: Node) -> String: return child.name)
 	assert_array(order).is_equal(["Background", "Memo", "Stats", "Moves", "Top", "Keys"])
-	assert_array(["Memo", "Stats", "Moves"].map(func(page: String) -> bool: return _node(screen, page).visible)).is_equal([true, false, false])
+	(
+		assert_array(
+			["Memo", "Stats", "Moves"].map(
+				func(page: String) -> bool: return _node(screen, page).visible
+			)
+		)
+		. is_equal([true, false, false])
+	)
 	assert_that(_node(screen, "Memo/Picture").size).is_equal(Vector2(320, 214))
 	_press("ui_right")
-	assert_array(["Memo", "Stats", "Moves"].map(func(page: String) -> bool: return _node(screen, page).visible)).is_equal([false, true, false])
+	(
+		assert_array(
+			["Memo", "Stats", "Moves"].map(
+				func(page: String) -> bool: return _node(screen, page).visible
+			)
+		)
+		. is_equal([false, true, false])
+	)
 	assert_that(_node(screen, "Keys").position).is_equal(Vector2(0, 214))
 
 
@@ -208,8 +286,12 @@ func test_the_top_shows_its_name_gender_ball_held_item_and_front_picture_as_the_
 	assert_that(_node(screen, "Top/Gender").position).is_equal(Vector2(42, 10))
 	assert_that(_region(screen, "Top/Gender")).is_equal(Rect2(14, 0, 7, 10))
 	assert_that(_node(screen, "Top/Ball").position).is_equal(Vector2(81, 0))
-	assert_object((_node(screen, "Top/Ball") as TextureRect).texture).is_same(_world.items.item(&"poke_ball").icon)
-	assert_object((_node(screen, "Top/Held") as TextureRect).texture).is_same(_world.items.item(&"potion").icon)
+	assert_object((_node(screen, "Top/Ball") as TextureRect).texture).is_same(
+		_world.items.item(&"poke_ball").icon
+	)
+	assert_object((_node(screen, "Top/Held") as TextureRect).texture).is_same(
+		_world.items.item(&"potion").icon
+	)
 	assert_that(_node(screen, "Top/Held").position).is_equal(Vector2(78, 90))
 	# Its bottom's middle at (55, 119), raised by the form's offset.
 	assert_that(_node(screen, "Top/Picture").position).is_equal(Vector2(55 - 32, 119 - 48 - 5))
@@ -223,20 +305,41 @@ func test_the_top_marks_a_shiny_pokerus_and_a_status() -> void:
 	assert_bool(_node(screen, "Top/Shiny").visible).is_true()
 	assert_that(_node(screen, "Top/Shiny").position).is_equal(Vector2(11, 27))
 	assert_bool(_node(screen, "Top/Pokerus").visible).is_true()
-	assert_object((_node(screen, "Top/Pokerus") as TextureRect).texture).is_same(screen._frame.picture("icon_pokerus_affected"))
+	assert_object((_node(screen, "Top/Pokerus") as TextureRect).texture).is_same(
+		screen._frame.picture("icon_pokerus_affected")
+	)
 	assert_that(_region(screen, "Top/Status")).is_equal(Rect2(0, 30, 25, 10))
 	assert_that(_node(screen, "Top/Status").position).is_equal(Vector2(10, 108))
 	# Cured: the other mark.
 	var cured := _made(&"pichu", {"pokerus": 0x10})
 	screen.close()
 	screen = _open(cured)
-	assert_object((_node(screen, "Top/Pokerus") as TextureRect).texture).is_same(screen._frame.picture("icon_pokerus_cured"))
+	assert_object((_node(screen, "Top/Pokerus") as TextureRect).texture).is_same(
+		screen._frame.picture("icon_pokerus_cured")
+	)
 
 
 func test_an_egg_shows_its_name_ball_and_memo_only_its_picture_lower() -> void:
-	var screen := _open(_made(&"pichu", {"egg": 100, "shiny": true, "pokerus": 0x13, "status": &"burn", "held": &"potion"}))
-	for path: String in ["Top/Gender", "Top/Held", "Top/Shiny", "Top/Pokerus", "Top/Status", "Memo/Dex", "Memo/LevelNumber", "Memo/Type1",
-			"Memo/TrainerName", "Memo/ItemName", "Memo/Exp", "Memo/ExpBar"]:
+	var screen := _open(
+		_made(
+			&"pichu",
+			{"egg": 100, "shiny": true, "pokerus": 0x13, "status": &"burn", "held": &"potion"}
+		)
+	)
+	for path: String in [
+		"Top/Gender",
+		"Top/Held",
+		"Top/Shiny",
+		"Top/Pokerus",
+		"Top/Status",
+		"Memo/Dex",
+		"Memo/LevelNumber",
+		"Memo/Type1",
+		"Memo/TrainerName",
+		"Memo/ItemName",
+		"Memo/Exp",
+		"Memo/ExpBar"
+	]:
 		assert_bool(_node(screen, path).visible).override_failure_message(path).is_false()
 	for path: String in ["Top/Ball", "Memo/Name", "Memo/Species", "Memo/Text"]:
 		assert_bool(_node(screen, path).visible).override_failure_message(path).is_true()
@@ -260,16 +363,44 @@ func test_memo_writes_its_values_on_the_reference_s_grid() -> void:
 	# column 1 at 306, the trainer's name's box at 206.
 	assert_float(_node(screen, "Memo/Name").position.x).is_equal(114.0)
 	assert_float(_node(screen, "Memo/Id").position.x).is_equal(211.0)
-	for path: String in ["Memo/Species", "Memo/LevelNumber", "Memo/IdNumber", "Memo/ExperienceNumber", "Memo/ToNextNumber", "Memo/ItemName"]:
+	for path: String in [
+		"Memo/Species",
+		"Memo/LevelNumber",
+		"Memo/IdNumber",
+		"Memo/ExperienceNumber",
+		"Memo/ToNextNumber",
+		"Memo/ItemName"
+	]:
 		assert_float(_right_edge(screen, path)).override_failure_message(path).is_equal(306.0)
 	assert_float(_right_edge(screen, "Memo/DexNumber")).is_equal(209.0)
 	assert_float(_right_edge(screen, "Memo/TrainerName")).is_equal(206.0)
-	assert_array(["Memo/Species", "Memo/IdNumber", "Memo/ItemName", "Memo/DexNumber"].map(func(path: String) -> Color: return _fill(screen, path))).is_equal([_color(1), _color(1), _color(1), _color(1)])
-	assert_array([_text(screen, "Memo/Species"), _text(screen, "Memo/IdNumber"), _text(screen, "Memo/ItemName"), _text(screen, "Memo/LevelNumber")]).is_equal(["Pichu", "34567", "Potion", "10"])
+	(
+		assert_array(
+			["Memo/Species", "Memo/IdNumber", "Memo/ItemName", "Memo/DexNumber"].map(
+				func(path: String) -> Color: return _fill(screen, path)
+			)
+		)
+		. is_equal([_color(1), _color(1), _color(1), _color(1)])
+	)
+	(
+		assert_array(
+			[
+				_text(screen, "Memo/Species"),
+				_text(screen, "Memo/IdNumber"),
+				_text(screen, "Memo/ItemName"),
+				_text(screen, "Memo/LevelNumber")
+			]
+		)
+		. is_equal(["Pichu", "34567", "Potion", "10"])
+	)
 	# The level's word 2 pixels left of the level.
-	assert_float(_right_edge(screen, "Memo/Level")).is_equal(_node(screen, "Memo/LevelNumber").position.x - 2)
+	assert_float(_right_edge(screen, "Memo/Level")).is_equal(
+		_node(screen, "Memo/LevelNumber").position.x - 2
+	)
 	# The lines' boxes 16 apart from y 19: the 7th (Item) at 115.
-	assert_that(_node(screen, "Memo/Item").position.y).is_equal(_node(screen, "Memo/Name").position.y + 6 * 16)
+	assert_that(_node(screen, "Memo/Item").position.y).is_equal(
+		_node(screen, "Memo/Name").position.y + 6 * 16
+	)
 	assert_str(_text(screen, "Memo/Exp")).is_equal("EXP")
 	assert_that(_fill(screen, "Memo/Exp")).is_equal(_color(20))
 
@@ -284,7 +415,10 @@ func test_each_type_is_its_row_of_the_types_sheet_a_missing_second_one_hidden() 
 	# Studio's numbers: electric 4, fairy 18; 14 high a row.
 	assert_that(_region(screen, "Memo/Type1")).is_equal(Rect2(0, 56, 32, 14))
 	assert_that(_region(screen, "Memo/Type2")).is_equal(Rect2(0, 252, 32, 14))
-	assert_array([_node(screen, "Memo/Type1").position, _node(screen, "Memo/Type2").position]).is_equal([Vector2(241, 53), Vector2(275, 53)])
+	(
+		assert_array([_node(screen, "Memo/Type1").position, _node(screen, "Memo/Type2").position])
+		. is_equal([Vector2(241, 53), Vector2(275, 53)])
+	)
 	screen.close()
 	screen = _open(_made(&"nidoranm"))
 	assert_that(_region(screen, "Memo/Type1")).is_equal(Rect2(0, 112, 32, 14))
@@ -307,7 +441,9 @@ func test_the_experience_bar_is_cut_to_the_level_s_progress_a_pixel_at_least() -
 	assert_that(_node(screen, "Memo/ExpBar").position).is_equal(Vector2(30, 129))
 	assert_that(_node(screen, "Memo/ExpBar/Back").position).is_equal(Vector2(1, 1))
 	assert_that(_region(screen, "Memo/ExpBar/Back")).is_equal(Rect2(0, 0, 73, 2))
-	assert_that(_region(screen, "Memo/ExpBar/Back/Fill")).is_equal(Rect2(0, 2, ceili(73 * screen.level_progress()), 2))
+	assert_that(_region(screen, "Memo/ExpBar/Back/Fill")).is_equal(
+		Rect2(0, 2, ceili(73 * screen.level_progress()), 2)
+	)
 	pichu.experience = start + 1
 	screen._show_pokemon()
 	assert_float(_region(screen, "Memo/ExpBar/Back/Fill").size.x).is_equal(1.0)
@@ -319,11 +455,22 @@ func test_the_experience_bar_is_cut_to_the_level_s_progress_a_pixel_at_least() -
 func test_stats_colour_the_raised_and_lowered_stats_and_point_arrows_at_them() -> void:
 	var screen := _open(_made(&"pichu"))
 	_press("ui_right")
-	assert_array(["attack", "defense", "special_attack", "speed"].map(func(stat: String) -> Color: return _fill(screen, "Stats/" + stat))).is_equal([_color(3), _color(2), _color(0), _color(0)])
+	(
+		assert_array(
+			["attack", "defense", "special_attack", "speed"].map(
+				func(stat: String) -> Color: return _fill(screen, "Stats/" + stat)
+			)
+		)
+		. is_equal([_color(3), _color(2), _color(0), _color(0)])
+	)
 	# 2 right of the widest stat's word ("Defense": 7 letters, 41 inked), 4
 	# (up) and 3 (down) below its line's box.
-	assert_that(_node(screen, "Stats/ArrowUp").position).is_equal(Vector2(114 + 41 + 2, 19 + 2 * 16 + 4))
-	assert_that(_node(screen, "Stats/ArrowDown").position).is_equal(Vector2(114 + 41 + 2, 19 + 3 * 16 + 3))
+	assert_that(_node(screen, "Stats/ArrowUp").position).is_equal(
+		Vector2(114 + 41 + 2, 19 + 2 * 16 + 4)
+	)
+	assert_that(_node(screen, "Stats/ArrowDown").position).is_equal(
+		Vector2(114 + 41 + 2, 19 + 3 * 16 + 3)
+	)
 	# The next Pokémon's neutral nature: no arrow left.
 	screen.close()
 	screen = _open(_made(&"pichu"), [_made(&"pichu"), _made(&"pichu", {"nature": &"hardy"})])
@@ -344,8 +491,15 @@ func test_the_arrows_stand_a_pixel_off_from_0_55_to_0_95_of_each_second() -> voi
 	for clock: float in [0.0, 0.54, 0.56, 0.94, 0.96, 1.6]:
 		screen._arrow_clock = clock
 		screen._process(0.0)
-		seen.append([_node(screen, "Stats/ArrowUp").position.y - up, _node(screen, "Stats/ArrowDown").position.y - down])
-	assert_array(seen).is_equal([[0.0, 0.0], [0.0, 0.0], [-1.0, 1.0], [-1.0, 1.0], [0.0, 0.0], [-1.0, 1.0]])
+		seen.append(
+			[
+				_node(screen, "Stats/ArrowUp").position.y - up,
+				_node(screen, "Stats/ArrowDown").position.y - down
+			]
+		)
+	assert_array(seen).is_equal(
+		[[0.0, 0.0], [0.0, 0.0], [-1.0, 1.0], [-1.0, 1.0], [0.0, 0.0], [-1.0, 1.0]]
+	)
 	# A Pokémon shown starts them again.
 	screen._arrow_clock = 0.7
 	screen._show_pokemon()
@@ -361,12 +515,19 @@ func test_stats_write_values_evs_ivs_and_the_ability_as_the_reference() -> void:
 	assert_str(_text(screen, "Stats/HpNumber")).is_equal("%d / %d" % [pichu.hp, pichu.max_hp()])
 	for path: String in ["Stats/HpNumber", "Stats/speedNumber"]:
 		assert_float(_right_edge(screen, path)).override_failure_message(path).is_equal(209.0)
-	assert_array([_text(screen, "Stats/Ev6"), _text(screen, "Stats/Iv1")]).is_equal(["EV: 12", "IV: 7"])
-	assert_array([_node(screen, "Stats/Ev6").position.x, _node(screen, "Stats/Iv1").position.x]).is_equal([216.0, 260.0])
+	assert_array([_text(screen, "Stats/Ev6"), _text(screen, "Stats/Iv1")]).is_equal(
+		["EV: 12", "IV: 7"]
+	)
+	(
+		assert_array([_node(screen, "Stats/Ev6").position.x, _node(screen, "Stats/Iv1").position.x])
+		. is_equal([216.0, 260.0])
+	)
 	# "Ability: ": 8 letters and a space, counted whole.
 	assert_str(_text(screen, "Stats/Ability")).is_equal("Ability: ")
 	assert_float(_node(screen, "Stats/AbilityName").position.x).is_equal(13.0 + 8 * 6 + 3)
-	assert_array([_text(screen, "Stats/AbilityName"), _text(screen, "Stats/AbilityText")]).is_equal(["Static", "May paralyze."])
+	assert_array([_text(screen, "Stats/AbilityName"), _text(screen, "Stats/AbilityText")]).is_equal(
+		["Static", "May paralyze."]
+	)
 	assert_that(_fill(screen, "Stats/AbilityName")).is_equal(_color(1))
 
 
@@ -381,26 +542,56 @@ func test_the_hp_bar_is_cut_to_the_hp_left_in_its_third_s_row() -> void:
 	assert_that(_region(screen, "Stats/HpBar/Fill")).is_equal(Rect2(0, 12, 52, 4))
 	pichu.hp = 1
 	screen._show_pokemon()
-	assert_that(_region(screen, "Stats/HpBar/Fill")).is_equal(Rect2(0, 4, ceili(52.0 / pichu.max_hp()), 4))
+	assert_that(_region(screen, "Stats/HpBar/Fill")).is_equal(
+		Rect2(0, 4, ceili(52.0 / pichu.max_hp()), 4)
+	)
 
 
 func test_moves_stand_at_their_corners_the_cursor_s_selected_the_held_one_green() -> void:
 	var screen := _open(_made(&"pichu"))
 	_press("ui_right")
 	_press("ui_right")
-	assert_array(range(4).map(func(at: int) -> Vector2: return _node(screen, "Moves/Move%d" % at).position)).is_equal([Vector2(28, 138), Vector2(174, 138), Vector2(28, 170), Vector2(174, 170)])
-	assert_array(range(4).map(func(at: int) -> bool: return _node(screen, "Moves/Move%d" % at).visible)).is_equal([true, true, true, false])
+	(
+		assert_array(
+			range(4).map(
+				func(at: int) -> Vector2: return _node(screen, "Moves/Move%d" % at).position
+			)
+		)
+		. is_equal([Vector2(28, 138), Vector2(174, 138), Vector2(28, 170), Vector2(174, 170)])
+	)
+	(
+		assert_array(
+			range(4).map(func(at: int) -> bool: return _node(screen, "Moves/Move%d" % at).visible)
+		)
+		. is_equal([true, true, true, false])
+	)
 	assert_that(_node(screen, "Moves/Move0/Selector").position).is_equal(Vector2(-8, 0))
-	assert_array(range(3).map(func(at: int) -> bool: return _node(screen, "Moves/Move%d/Selector" % at).visible)).is_equal([true, false, false])
+	(
+		assert_array(
+			range(3).map(
+				func(at: int) -> bool: return _node(screen, "Moves/Move%d/Selector" % at).visible
+			)
+		)
+		. is_equal([true, false, false])
+	)
 	# Picked, held, then the cursor on another: both marked, the held one green.
 	_press("ui_accept")
 	_press("ui_accept")
 	_press("ui_right")
-	assert_array(range(3).map(func(at: int) -> bool: return _node(screen, "Moves/Move%d/Selector" % at).visible)).is_equal([true, true, false])
+	(
+		assert_array(
+			range(3).map(
+				func(at: int) -> bool: return _node(screen, "Moves/Move%d/Selector" % at).visible
+			)
+		)
+		. is_equal([true, true, false])
+	)
 	var held := (_node(screen, "Moves/Move0/Selector") as TextureRect).texture.get_image()
 	assert_that(held.get_pixel(5, 0)).is_equal(Color8(0, 200, 0))
 	assert_float(held.get_pixel(5, 10).a).is_equal(0.0)
-	assert_object((_node(screen, "Moves/Move1/Selector") as TextureRect).texture).is_same(screen._frame.picture("summary/move_selector"))
+	assert_object((_node(screen, "Moves/Move1/Selector") as TextureRect).texture).is_same(
+		screen._frame.picture("summary/move_selector")
+	)
 
 
 func test_a_move_shows_its_type_name_and_pp_centred_by_its_ink() -> void:
@@ -411,7 +602,16 @@ func test_a_move_shows_its_type_name_and_pp_centred_by_its_ink() -> void:
 	_press("ui_left")
 	assert_that(_region(screen, "Moves/Move0/Type")).is_equal(Rect2(0, 56, 32, 14))
 	assert_that(_node(screen, "Moves/Move0/Type").position).is_equal(Vector2(0, 2))
-	assert_array([_text(screen, "Moves/Move0/Name"), _text(screen, "Moves/Move0/PpWord"), _text(screen, "Moves/Move1/Pp")]).is_equal(["Cut", "PP", "11 / 40"])
+	(
+		assert_array(
+			[
+				_text(screen, "Moves/Move0/Name"),
+				_text(screen, "Moves/Move0/PpWord"),
+				_text(screen, "Moves/Move1/Pp")
+			]
+		)
+		. is_equal(["Cut", "PP", "11 / 40"])
+	)
 	assert_that(_fill(screen, "Moves/Move1/Pp")).is_equal(_color(1))
 	# "11 / 40": 36 of advances, inked from the first's second pixel to the
 	# last's fifth: 34 wide; centred in 100 from 34: 33 in.
@@ -424,7 +624,16 @@ func test_a_move_shows_its_type_name_and_pp_centred_by_its_ink() -> void:
 func test_the_move_under_the_cursor_shows_its_type_category_power_accuracy_and_text() -> void:
 	var screen := _open(_made(&"pichu"))
 	_press("ui_left")
-	assert_array([_text(screen, "Moves/Power"), _text(screen, "Moves/Accuracy"), _text(screen, "Moves/Description")]).is_equal(["50", "95", "Cuts."])
+	(
+		assert_array(
+			[
+				_text(screen, "Moves/Power"),
+				_text(screen, "Moves/Accuracy"),
+				_text(screen, "Moves/Description")
+			]
+		)
+		. is_equal(["50", "95", "Cuts."])
+	)
 	assert_float(_right_edge(screen, "Moves/Power")).is_equal(306.0)
 	assert_that(_node(screen, "Moves/MoveType").position).is_equal(Vector2(175, 21))
 	assert_that(_node(screen, "Moves/Category").position).is_equal(Vector2(175, 37))
@@ -432,7 +641,9 @@ func test_the_move_under_the_cursor_shows_its_type_category_power_accuracy_and_t
 	assert_float(_node(screen, "Moves/Description").position.x).is_equal(114.0)
 	_press("ui_accept")
 	_press("ui_right")
-	assert_array([_text(screen, "Moves/Power"), _text(screen, "Moves/Accuracy")]).is_equal(["---", "---"])
+	assert_array([_text(screen, "Moves/Power"), _text(screen, "Moves/Accuracy")]).is_equal(
+		["---", "---"]
+	)
 	assert_that(_region(screen, "Moves/Category")).is_equal(Rect2(0, 28, 32, 14))
 	assert_that(_region(screen, "Moves/MoveType")).is_equal(Rect2(0, 252, 32, 14))
 
@@ -473,22 +684,46 @@ func test_a_hidden_key_stays_hidden_when_the_bottom_line_goes_and_keys_change_un
 	var screen := _open(_made(&"pichu"))
 	screen._frame.add_asking(screen)
 	screen._frame.show_line("Hello")
-	screen._frame.set_keys(["wg.summary.button_next", "wg.summary.button_memo", null, "wg.summary.button_quit"])
-	assert_array(range(4).map(func(at: int) -> bool: return _node(screen, "Keys/Key%d" % at).visible)).is_equal([false, false, false, true])
+	screen._frame.set_keys(
+		["wg.summary.button_next", "wg.summary.button_memo", null, "wg.summary.button_quit"]
+	)
+	(
+		assert_array(
+			range(4).map(func(at: int) -> bool: return _node(screen, "Keys/Key%d" % at).visible)
+		)
+		. is_equal([false, false, false, true])
+	)
 	screen._frame.show_line("")
-	assert_array(range(4).map(func(at: int) -> bool: return _node(screen, "Keys/Key%d" % at).visible)).is_equal([true, true, false, true])
+	(
+		assert_array(
+			range(4).map(func(at: int) -> bool: return _node(screen, "Keys/Key%d" % at).visible)
+		)
+		. is_equal([true, true, false, true])
+	)
 
 
 func test_a_width_runs_from_the_first_letter_s_ink_to_the_last_s() -> void:
 	var screen := _open(_made(&"pichu"))
 	# Letters 6 wide, inked 5; a "1" inked from its second pixel, 3 wide.
-	assert_array(["a", "ab", "1", "11", "a1", "1a", "a ", " a", ""].map(func(text: String) -> int: return screen.width_of(text))).is_equal([5, 11, 3, 9, 10, 10, 9, 8, 0])
+	(
+		assert_array(
+			["a", "ab", "1", "11", "a1", "1a", "a ", " a", ""].map(
+				func(text: String) -> int: return screen.width_of(text)
+			)
+		)
+		. is_equal([5, 11, 3, 9, 10, 10, 9, 8, 0])
+	)
 	# A letter the font lacks: its width as Godot draws it.
-	assert_int(screen.width_of("aé")).is_equal(int(screen._font.get_string_size("aé", HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x))
-	assert_int(screen.width_of("éa")).is_equal(int(screen._font.get_string_size("éa", HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x) - 1)
+	assert_int(screen.width_of("aé")).is_equal(
+		int(screen._font.get_string_size("aé", HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
+	)
+	assert_int(screen.width_of("éa")).is_equal(
+		int(screen._font.get_string_size("éa", HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x) - 1
+	)
 
 
-func test_a_long_text_breaks_where_its_next_word_would_pass_the_width_each_space_a_pixel_wider() -> void:
+func test_a_long_text_breaks_where_its_next_word_would_pass_the_width_each_space_a_pixel_wider(
+) -> void:
 	var screen := _open(_made(&"pichu"))
 	# "aa" inks 11, a space 4: "aa aa" 26, "aa aa aa" 41.
 	assert_str(screen.wrapped("aa aa aa", 41)).is_equal("aa aa aa")
@@ -506,7 +741,19 @@ func test_a_page_s_nodes_are_made_when_it_first_shows_then_only_filled() -> void
 	_press("ui_right")
 	_press("ui_right")
 	var count := _count(screen)
-	for action: String in ["ui_right", "ui_right", "ui_accept", "ui_right", "ui_accept", "ui_cancel", "ui_cancel", "ui_down", "ui_left", "ui_down", "ui_down"]:
+	for action: String in [
+		"ui_right",
+		"ui_right",
+		"ui_accept",
+		"ui_right",
+		"ui_accept",
+		"ui_cancel",
+		"ui_cancel",
+		"ui_down",
+		"ui_left",
+		"ui_down",
+		"ui_down"
+	]:
 		_press(action)
 		assert_int(_count(screen)).override_failure_message(action).is_equal(count)
 
@@ -521,7 +768,10 @@ func _count(node: Node) -> int:
 func test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing() -> void:
 	var services := _world.services
 	var look := _world.config.get_config(&"look") as WgStudioLookConfig
-	look.fonts = {"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}, "20": {"file": "Small.ttf", "size": 11, "line": 13}}
+	look.fonts = {
+		"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16},
+		"20": {"file": "Small.ttf", "size": 11, "line": 13}
+	}
 	TranslationServer.set_locale("fr")
 	WgStudioSummaryScreen._prepare(services)
 	var built := look.built.duplicate()

@@ -12,33 +12,123 @@ extends WgScriptContext
 ## Studio's names of its variables and switches, as its scripts write
 ## them (`<module>::Var::TMP5`): `gv(Var.TMP5)` is `gv(30)`.
 enum Var {
-	Player_ID = 1, Pokedex_Seen = 2, Pokedex_Catch = 3, Boxes_Current = 4, EnteredNumber = 5,
-	Max_Pokemon_Select = 6, Trainer_Battle_ID = 8, PAR_DatID = 9, TJN_Hour = 10, TJN_Min = 11,
-	TJN_Sec = 12, TJN_WDay = 13, TJN_Week = 14, TJN_Month = 15, TJN_MDay = 16, TJN_Tone = 17,
-	FM_N_Human = 18, FM_N_Pokem = 19, FM_N_Friend = 20, FM_Sel_Foll = 21, E_Dig_ID = 23, E_Dig_X = 24,
-	E_Dig_Y = 25, TMP1 = 26, TMP2 = 27, TMP3 = 28, TMP4 = 29, TMP5 = 30, TrainerTransitionType = 31,
-	MapTransitionID = 32, AI_LEVEL = 34, Second_Trainer_ID = 35, Allied_Trainer_ID = 36,
-	Third_Trainer_ID = 37, Second_Allied_Trainer_ID = 38, CoinCase = 41, SootSack = 42,
-	Party_Menu_Sel = 43, E_Return_ID = 47, E_Return_X = 48, E_Return_Y = 49, BT_Mode = 50,
-	Current_Player_ID = 51, Contest_Coordinator1_ID = 52, Contest_Coordinator2_ID = 53,
-	Contest_Coordinator3_ID = 54, Last_Contest_Final_Place = 55, Last_Contest_Final_Score = 56,
+	Player_ID = 1,
+	Pokedex_Seen = 2,
+	Pokedex_Catch = 3,
+	Boxes_Current = 4,
+	EnteredNumber = 5,
+	Max_Pokemon_Select = 6,
+	Trainer_Battle_ID = 8,
+	PAR_DatID = 9,
+	TJN_Hour = 10,
+	TJN_Min = 11,
+	TJN_Sec = 12,
+	TJN_WDay = 13,
+	TJN_Week = 14,
+	TJN_Month = 15,
+	TJN_MDay = 16,
+	TJN_Tone = 17,
+	FM_N_Human = 18,
+	FM_N_Pokem = 19,
+	FM_N_Friend = 20,
+	FM_Sel_Foll = 21,
+	E_Dig_ID = 23,
+	E_Dig_X = 24,
+	E_Dig_Y = 25,
+	TMP1 = 26,
+	TMP2 = 27,
+	TMP3 = 28,
+	TMP4 = 29,
+	TMP5 = 30,
+	TrainerTransitionType = 31,
+	MapTransitionID = 32,
+	AI_LEVEL = 34,
+	Second_Trainer_ID = 35,
+	Allied_Trainer_ID = 36,
+	Third_Trainer_ID = 37,
+	Second_Allied_Trainer_ID = 38,
+	CoinCase = 41,
+	SootSack = 42,
+	Party_Menu_Sel = 43,
+	E_Return_ID = 47,
+	E_Return_X = 48,
+	E_Return_Y = 49,
+	BT_Mode = 50,
+	Current_Player_ID = 51,
+	Contest_Coordinator1_ID = 52,
+	Contest_Coordinator2_ID = 53,
+	Contest_Coordinator3_ID = 54,
+	Last_Contest_Final_Place = 55,
+	Last_Contest_Final_Score = 56,
 }
 enum Sw {
-	Gender = 1, CharaShadow = 2, ThroughEvent = 3, NoSurfContact = 4, EV_Acted = 5, TJN_RealTime = 7,
-	TJN_NoTime = 8, SYS_Stored = 9, TJN_Enabled = 10, TJN_DayTime = 11, TJN_NightTime = 12,
-	TJN_MorningTime = 13, TJN_SunsetTime = 14, WRP_Transition = 15, Nuzlocke_ENA = 16,
-	EV_AccroBike = 17, FM_NoReset = 18, FM_Enabled = 19, Env_CanFly = 20, Env_CanDig = 21,
-	Env_FM_REP = 22, EV_Bicycle = 23, EV_Strength = 24, MSG_Recalibrate = 25, MSG_ChoiceOnTop = 26,
-	MSG_Ponctuation = 27, MSG_Noturn = 28, FollowMe_LetsGoMode = 29, BT_PhaseUpdate = 30,
-	BT_Phase1 = 31, BT_Phase2 = 32, BT_Phase3 = 33, BT_Wild_Flee = 34, BT_Player_Flee = 35,
-	BT_Defeat = 36, BT_Victory = 37, BT_Catch = 38, MixWeather = 39, BT_HardExp = 40,
-	BT_NoEscape = 41, BT_NoExp = 42, BT_NoCatch = 43, BT_NO_MOVE_WHEN_DEFAULT = 44,
-	BT_NO_BALL_ANIMATION = 45, BT_AUTHORIZE_DEFEAT_NUZLOCKE = 46, BT_Party_Menu_Reminder = 47,
-	BT_AI_CAN_WIN = 48, DISABLE_BATTLEBACK_RESET = 49, BT_ScaledExp = 50,
-	WATER_REFLECTION_DISABLED = 51, EV_Run = 52, EV_CanRun = 53, EV_TurnRapids = 54, EV_Flash = 55,
-	WT_Rain = 56, WT_Sunset = 57, WT_Sandstorm = 58, WT_Snow = 59, WT_Fog = 60, Env_Detection = 75,
-	CantLeaveBike = 76, OW_Poison = 77, Alola = 96, RuinsVictory = 97, FM_WasEnabled = 98,
-	Pokedex_Nat = 99, Pokedex = 100,
+	Gender = 1,
+	CharaShadow = 2,
+	ThroughEvent = 3,
+	NoSurfContact = 4,
+	EV_Acted = 5,
+	TJN_RealTime = 7,
+	TJN_NoTime = 8,
+	SYS_Stored = 9,
+	TJN_Enabled = 10,
+	TJN_DayTime = 11,
+	TJN_NightTime = 12,
+	TJN_MorningTime = 13,
+	TJN_SunsetTime = 14,
+	WRP_Transition = 15,
+	Nuzlocke_ENA = 16,
+	EV_AccroBike = 17,
+	FM_NoReset = 18,
+	FM_Enabled = 19,
+	Env_CanFly = 20,
+	Env_CanDig = 21,
+	Env_FM_REP = 22,
+	EV_Bicycle = 23,
+	EV_Strength = 24,
+	MSG_Recalibrate = 25,
+	MSG_ChoiceOnTop = 26,
+	MSG_Ponctuation = 27,
+	MSG_Noturn = 28,
+	FollowMe_LetsGoMode = 29,
+	BT_PhaseUpdate = 30,
+	BT_Phase1 = 31,
+	BT_Phase2 = 32,
+	BT_Phase3 = 33,
+	BT_Wild_Flee = 34,
+	BT_Player_Flee = 35,
+	BT_Defeat = 36,
+	BT_Victory = 37,
+	BT_Catch = 38,
+	MixWeather = 39,
+	BT_HardExp = 40,
+	BT_NoEscape = 41,
+	BT_NoExp = 42,
+	BT_NoCatch = 43,
+	BT_NO_MOVE_WHEN_DEFAULT = 44,
+	BT_NO_BALL_ANIMATION = 45,
+	BT_AUTHORIZE_DEFEAT_NUZLOCKE = 46,
+	BT_Party_Menu_Reminder = 47,
+	BT_AI_CAN_WIN = 48,
+	DISABLE_BATTLEBACK_RESET = 49,
+	BT_ScaledExp = 50,
+	WATER_REFLECTION_DISABLED = 51,
+	EV_Run = 52,
+	EV_CanRun = 53,
+	EV_TurnRapids = 54,
+	EV_Flash = 55,
+	WT_Rain = 56,
+	WT_Sunset = 57,
+	WT_Sandstorm = 58,
+	WT_Snow = 59,
+	WT_Fog = 60,
+	Env_Detection = 75,
+	CantLeaveBike = 76,
+	OW_Poison = 77,
+	Alola = 96,
+	RuinsVictory = 97,
+	FM_WasEnabled = 98,
+	Pokedex_Nat = 99,
+	Pokedex = 100,
 }
 # gdlint: enable=enum-element-name
 
@@ -55,19 +145,32 @@ const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_ba
 ## Studio's common event shown as a trainer appears (a player seen in a band).
 const APPEARANCE := 2
 ## Studio's order of the stats in a Pokémon's hash (`stats`, `bonus`).
-const HASH_STATS: Array[StringName] = [&"hp", &"attack", &"defense", &"speed", &"special_attack", &"special_defense"]
+const HASH_STATS: Array[StringName] = [
+	&"hp", &"attack", &"defense", &"speed", &"special_attack", &"special_defense"
+]
 ## Studio's order of the contest conditions in a Pokémon's hash.
-const HASH_CONDITIONS: Array[StringName] = [&"cool", &"beautiful", &"cute", &"clever", &"tough", &"sheen"]
+const HASH_CONDITIONS: Array[StringName] = [
+	&"cool", &"beautiful", &"cute", &"clever", &"tough", &"sheen"
+]
 ## A Pokémon's hash's keys read as they are: Studio's key, the option's.
 const HASH_OPTIONS: Dictionary[String, String] = {
-	"given_name": "nickname", "captured_at": "caught_at", "captured_level": "caught_level", "trainer_name": "trainer_name",
-	"trainer_id": "trainer_id", "gender": "gender", "nature": "nature", "item": "held_item", "ability": "ability",
+	"given_name": "nickname",
+	"captured_at": "caught_at",
+	"captured_level": "caught_level",
+	"trainer_name": "trainer_name",
+	"trainer_id": "trainer_id",
+	"gender": "gender",
+	"nature": "nature",
+	"item": "held_item",
+	"ability": "ability",
 	"loyalty": "friendship",
 }
 ## A text naming a line of Studio's files, as Studio reads it: `19, 168 …`.
 const TEXT_REFERENCE := "^([0-9]+),( |)([0-9]+)"
 ## Studio's names of the directions.
-const NAMED_DIRECTIONS: Dictionary[StringName, int] = {&"down": 2, &"left": 4, &"right": 6, &"up": 8}
+const NAMED_DIRECTIONS: Dictionary[StringName, int] = {
+	&"down": 2, &"left": 4, &"right": 6, &"up": 8
+}
 ## Studio's item messages (its text file 41), imported as keys.
 const ITEM_TEXTS := 100041
 ## Its lines: an item given, a key item given, a TM given, an item found, a
@@ -146,7 +249,9 @@ func gv(number: int) -> Variant:
 ## into `id_var`; `:menu` as from the menu. Another party than the player's
 ## shows the player's; the other modes are not handled yet. Then two ticks'
 ## wait, as the reference.
-func call_party_menu(id_var: Variant = 43, shown: Variant = null, mode: Variant = &"map", extend_data: Variant = null) -> void:
+func call_party_menu(
+	id_var: Variant = 43, shown: Variant = null, mode: Variant = &"map", extend_data: Variant = null
+) -> void:
 	if shown != null and not shown is _StudioActors:
 		_unsupported("the party screen showing another party than the player's")
 	var asked := StringName(str(mode)) if mode != null else &"map"
@@ -157,7 +262,9 @@ func call_party_menu(id_var: Variant = 43, shown: Variant = null, mode: Variant 
 		&"menu":
 			await party.choose({"mode": &"menu"})
 		&"select":
-			await party.choose({"mode": &"team", "count": int(gv(6)), "excluded": _species_ids(extend_data)})
+			await party.choose(
+				{"mode": &"team", "count": int(gv(6)), "excluded": _species_ids(extend_data)}
+			)
 		_:
 			_unsupported("the party screen's mode %s" % asked)
 	set_gv(int(id_var), chosen)
@@ -217,9 +324,15 @@ func event_calling(common: int, event_id: int) -> bool:
 	if event == null or event.page == null:
 		return false
 	for command in event.page.commands:
-		if command is WgEventComment or command is WgEventSetSwitches or command is WgEventSetVariables:
+		if (
+			command is WgEventComment
+			or command is WgEventSetSwitches
+			or command is WgEventSetVariables
+		):
 			continue
-		return command is WgEventCallCommon and (command as WgEventCallCommon).common_event == common
+		return (
+			command is WgEventCallCommon and (command as WgEventCallCommon).common_event == common
+		)
 	return false
 
 
@@ -267,8 +380,12 @@ func trainer_spotted_rect(reach: int, side: int) -> bool:
 func player_spotted_directional(reaches: Dictionary) -> bool:
 	if this == null:
 		return false
-	var orders := {Vector2i.DOWN: [&"down", &"up", &"left", &"right"], Vector2i.UP: [&"up", &"down", &"left", &"right"],
-		Vector2i.LEFT: [&"left", &"right", &"up", &"down"], Vector2i.RIGHT: [&"right", &"left", &"up", &"down"]}
+	var orders := {
+		Vector2i.DOWN: [&"down", &"up", &"left", &"right"],
+		Vector2i.UP: [&"up", &"down", &"left", &"right"],
+		Vector2i.LEFT: [&"left", &"right", &"up", &"down"],
+		Vector2i.RIGHT: [&"right", &"left", &"up", &"down"]
+	}
 	for key: StringName in orders.get(this.facing, []):
 		if reaches.has(key) or reaches.has(String(key)):
 			return sees_player(int(reaches.get(key, reaches.get(String(key)))))
@@ -278,7 +395,11 @@ func player_spotted_directional(reaches: Dictionary) -> bool:
 ## True if the player is on the line `direction` (`&"right"` or 6…) from
 ## this event, at most `reach` cells.
 func detect_player(reach: int, direction: Variant) -> bool:
-	var number: int = NAMED_DIRECTIONS.get(StringName(direction), 8) if direction is String or direction is StringName else int(direction)
+	var number: int = (
+		NAMED_DIRECTIONS.get(StringName(direction), 8)
+		if direction is String or direction is StringName
+		else int(direction)
+	)
 	return player_in_line(reach, _StudioCharacter.DIRECTIONS.get(number, Vector2i.UP))
 
 
@@ -301,7 +422,9 @@ func pick_item(id: Variant, count := 1, no_delete := false) -> void:
 func give_item(id: StringName, count := 1) -> bool:
 	var item: WgItem = _item(id)
 	var key_item := item != null and item.pocket == &"key_items"
-	return add_item(id, true, {"text_id": KEY_ITEM_GIVEN if key_item else ITEM_GIVEN, "count": count})
+	return add_item(
+		id, true, {"text_id": KEY_ITEM_GIVEN if key_item else ITEM_GIVEN, "count": count}
+	)
 
 
 ## Studio's `add_item` (`options`: `text_id` 4, `no_space_text_id` 7,
@@ -352,8 +475,10 @@ func _say_item(text_id: int, item: WgItem, count: int, color: int, slot: int, mo
 		line = "wg.item.no_room" if text_id == NO_ROOM else "wg.item.found"
 		line = str(texts.translate(line)).replace("{item}", "{item2_%d}" % slot)
 	var values := {
-		"trname_0": game_trainer.name, "item2_%d" % slot: str(texts.label(item.name_for(count))),
-		"move_2": move, "count_1": "%d " % count,
+		"trname_0": game_trainer.name,
+		"item2_%d" % slot: str(texts.label(item.name_for(count))),
+		"move_2": move,
+		"count_1": "%d " % count,
 	}
 	var shade := _studio_color(color)
 	for colored: String in ["item2_%d" % slot, "move_2"]:
@@ -362,7 +487,10 @@ func _say_item(text_id: int, item: WgItem, count: int, color: int, slot: int, mo
 	# Studio's other codes, as the reference cleans them: those the game has
 	# no value for.
 	for found in RegEx.create_from_string(STUDIO_VALUE).search_all(line):
-		if not values.has(found.get_string(1)) and texts.value(StringName(found.get_string(1))) == null:
+		if (
+			not values.has(found.get_string(1))
+			and texts.value(StringName(found.get_string(1))) == null
+		):
 			values[found.get_string(1)] = ""
 	say_after(line, {"values": values})
 
@@ -402,7 +530,9 @@ func item_name(id: Variant) -> String:
 ## `event_id` of the map numbered `map_id` (`init_berry`).
 func init_berry(map_id: int, event_id: int, berry: Variant, stage := 4) -> void:
 	var events := _events()
-	events.berries.set_tree(events.maps.map_of_number(map_id), "Event%d" % event_id, bag.item_id(berry), stage)
+	events.berries.set_tree(
+		events.maps.map_of_number(map_id), "Event%d" % event_id, bag.item_id(berry), stage
+	)
 
 
 ## True if a berry grows on event `event_id` (`here?`).
@@ -451,7 +581,9 @@ func plant_berry(event_id: int, berry: Variant) -> void:
 func choose_berry() -> int:
 	var events := _events()
 	var args := {"mode": &"plant"}
-	var pockets: Array = (events.bag.config() as WgBagConfig).pockets.map(func(pocket: Dictionary) -> String: return str(pocket["id"]))
+	var pockets: Array = (events.bag.config() as WgBagConfig).pockets.map(
+		func(pocket: Dictionary) -> String: return str(pocket["id"])
+	)
 	if "berries" in pockets:
 		args["pockets"] = [&"berries"]
 	var screen := events.walkers.screens.open(&"bag", args) as WgBagScreen
@@ -554,7 +686,9 @@ func emotion(type: Variant, char_id := 0, wait: Variant = 34, params: Variant = 
 
 
 ## `emotion()` over each of `chars_id`.
-func emotion_on_multiple_npc(type: Variant, chars_id: Array = [0], wait: Variant = 34, params: Variant = {}) -> void:
+func emotion_on_multiple_npc(
+	type: Variant, chars_id: Array = [0], wait: Variant = 34, params: Variant = {}
+) -> void:
 	for char_id: Variant in chars_id:
 		emotion(type, int(char_id), wait, params)
 
@@ -577,7 +711,11 @@ func cry_pokemon(id: Variant, options := {}) -> void:
 	var audio: WgAudioService = _events().audio
 	if audio == null:
 		return
-	audio.cry(StringName(str(id)), int(_option(options, "form", 0)), float(_option(options, "volume", 100)) / 100.0)
+	audio.cry(
+		StringName(str(id)),
+		int(_option(options, "form", 0)),
+		float(_option(options, "volume", 100)) / 100.0
+	)
 
 
 ## A keyword argument of Studio's, given as a String or a StringName key.
@@ -592,7 +730,9 @@ func _map_named(map_id: int) -> StringName:
 		return &""
 	var named: StringName = _events().maps.map_of_number(map_id)
 	if named.is_empty():
-		_events().log.error(&"events", "no map numbered %d: give it in the map config's numbers" % map_id)
+		_events().log.error(
+			&"events", "no map numbered %d: give it in the map config's numbers" % map_id
+		)
 	return named
 
 
@@ -600,7 +740,9 @@ func _map_named(map_id: int) -> StringName:
 ## `id` (a symbol or a national number), `level`, `shiny`, `no_shiny`,
 ## `form`, and the keys the design lists; null if its species is unknown.
 func pokemon_from_hash(hash: Dictionary) -> _StudioPokemon:
-	var made := _make(_option(hash, "id", null), int(_option(hash, "level", 0)), _hash_options(hash))
+	var made := _make(
+		_option(hash, "id", null), int(_option(hash, "level", 0)), _hash_options(hash)
+	)
 	return _StudioPokemon.new(made, _events().texts) if made != null else null
 
 
@@ -637,7 +779,9 @@ func add_specific_pokemon(hash: Dictionary) -> _StudioPokemon:
 
 ## Adds a Pokémon as `add_pokemon`, then asks its nickname on the naming
 ## screen, `letters` at most, its icon shown (feature 33).
-func add_rename_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false, letters := 12) -> _StudioPokemon:
+func add_rename_pokemon(
+	pokemon_or_id: Variant, level := 5, shiny: Variant = false, letters := 12
+) -> _StudioPokemon:
 	var added := add_pokemon(pokemon_or_id, level, shiny)
 	if added == null:
 		return null
@@ -648,8 +792,18 @@ func add_rename_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = fal
 		_unsupported("the naming screen (add_rename_pokemon)")
 		return added
 	var called := events.texts.label(pokemon.display_name())
-	var screen := screens.open(&"naming", {"max": letters, "name": called, "phrase": events.texts.label("wg.naming.nickname", {"pokemon": called}),
-		"icon": pokemon.picture(&"icon")}) as WgNamingScreen
+	var screen := (
+		screens.open(
+			&"naming",
+			{
+				"max": letters,
+				"name": called,
+				"phrase": events.texts.label("wg.naming.nickname", {"pokemon": called}),
+				"icon": pokemon.picture(&"icon")
+			}
+		)
+		as WgNamingScreen
+	)
 	if screen == null:
 		return added
 	if not screen.is_closed():
@@ -666,7 +820,11 @@ func add_rename_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = fal
 func choice(variable_id: int, cancel_type: int, ...choices: Array) -> void:
 	var listed: Array = choices[0] if choices.size() == 1 and choices[0] is Array else choices
 	var shown := listed.map(func(text: Variant) -> String: return _studio_text(str(text)))
-	next_message_asks(shown, func(answer: int) -> void: set_gv(variable_id, answer + 1), cancel_type - 1 if cancel_type > 0 else -1)
+	next_message_asks(
+		shown,
+		func(answer: int) -> void: set_gv(variable_id, answer + 1),
+		cancel_type - 1 if cancel_type > 0 else -1
+	)
 
 
 ## Line `line` of Studio's text file `file`, in the language shown: the key
@@ -721,10 +879,12 @@ func _hash_options(hash: Dictionary) -> Dictionary:
 				for index in mini((value as Array).size() if value is Array else 0, order.size()):
 					if value[index] != null:
 						by_name[order[index]] = int(value[index])
-				options[{"stats": "ivs", "bonus": "evs", "conditions": "conditions"}[name]] = by_name
+				var option_names := {"stats": "ivs", "bonus": "evs", "conditions": "conditions"}
+				var option: String = option_names[name]
+				options[option] = by_name
 			"moves":
 				var moves := []
-				for move: Variant in (value as Array if value is Array else []):
+				for move: Variant in value as Array if value is Array else []:
 					if move is StringName and not move in [&"__undef__", &"__remove__"]:
 						moves.append(move)
 					else:

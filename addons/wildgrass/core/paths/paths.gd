@@ -38,7 +38,9 @@ var _reported: Dictionary[String, bool] = {}
 
 
 func _init(testing_mode: Variant = null) -> void:
-	testing = OS.get_cmdline_user_args().has("--test") if testing_mode == null else bool(testing_mode)
+	testing = (
+		OS.get_cmdline_user_args().has("--test") if testing_mode == null else bool(testing_mode)
+	)
 
 
 ## Folder of a kind of file (`data`, `graphics`, `audio`, or any kind set in the

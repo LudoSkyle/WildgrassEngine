@@ -10,7 +10,9 @@ var _layer: TileMapLayer
 
 func before_test() -> void:
 	_world = World.new(self)
-	_map = _world.map({Vector2i(3, 5): T.TUFT, Vector2i(4, 5): T.TUFT, Vector2i(5, 5): T.GROUND}, Vector2i(10, 10))
+	_map = _world.map(
+		{Vector2i(3, 5): T.TUFT, Vector2i(4, 5): T.TUFT, Vector2i(5, 5): T.GROUND}, Vector2i(10, 10)
+	)
 	_layer = _map.get_children().filter(func(node: Node) -> bool: return node is TileMapLayer)[0]
 	_world.hooks.run(&"map_loaded", [_map])
 
@@ -25,11 +27,24 @@ func test_the_front_strips_are_built_among_the_entities_on_the_tufts_cells() -> 
 	assert_object(front.get_parent()).is_same(_map.entities_node())
 	assert_bool(front.y_sort_enabled).is_true()
 	assert_int(front.y_sort_origin).is_equal(2)
-	assert_array(front.get_used_cells()).contains_exactly_in_any_order([Vector2i(3, 5), Vector2i(4, 5)])
+	assert_array(front.get_used_cells()).contains_exactly_in_any_order(
+		[Vector2i(3, 5), Vector2i(4, 5)]
+	)
 	assert_int(front.get_cell_source_id(Vector2i(3, 5))).is_equal(1)
 	assert_that(front.get_cell_atlas_coords(Vector2i(3, 5))).is_equal(T.TUFT)
 	_world.hooks.run(&"map_loaded", [_map])
-	assert_int(_map.entities_node().get_children().filter(func(node: Node) -> bool: return node is TileMapLayer).size()).is_equal(1)
+	(
+		assert_int(
+			(
+				_map
+				. entities_node()
+				. get_children()
+				. filter(func(node: Node) -> bool: return node is TileMapLayer)
+				. size()
+			)
+		)
+		. is_equal(1)
+	)
 
 
 func test_a_walker_entering_makes_the_tuft_rustle_then_stand_again() -> void:
@@ -42,7 +57,9 @@ func test_a_walker_entering_makes_the_tuft_rustle_then_stand_again() -> void:
 		_world.grass.advance(0.07)
 		seen.append(_layer.get_cell_atlas_coords(Vector2i(3, 5)))
 		assert_that(front.get_cell_atlas_coords(Vector2i(3, 5))).is_equal(seen.back())
-	assert_array(seen).is_equal([T.TUFT_PARTING, T.TUFT_PARTED, T.TUFT_PARTED, T.TUFT_PARTING, T.TUFT, T.TUFT])
+	assert_array(seen).is_equal(
+		[T.TUFT_PARTING, T.TUFT_PARTED, T.TUFT_PARTED, T.TUFT_PARTING, T.TUFT, T.TUFT]
+	)
 	assert_that(_layer.get_cell_atlas_coords(Vector2i(4, 5))).is_equal(T.TUFT)
 
 
@@ -78,7 +95,8 @@ func test_a_cell_without_grass_never_rustles() -> void:
 func test_a_new_map_gets_its_own_front_strips_once_the_old_map_is_gone() -> void:
 	_map.free()
 	var next := _world.map({Vector2i(1, 1): T.TUFT}, Vector2i(10, 10))
-	var layer: TileMapLayer = next.get_children().filter(func(node: Node) -> bool: return node is TileMapLayer)[0]
+	var is_layer := func(node: Node) -> bool: return node is TileMapLayer
+	var layer: TileMapLayer = next.get_children().filter(is_layer)[0]
 	_world.hooks.run(&"map_loaded", [next])
 	assert_array(_world.grass.front_of(layer).get_used_cells()).contains_exactly([Vector2i(1, 1)])
 
@@ -91,7 +109,8 @@ func test_a_rustle_whose_map_is_gone_is_dropped() -> void:
 	_world.grass.advance(0.5)
 	var next := _world.map({Vector2i(1, 1): T.TUFT}, Vector2i(10, 10))
 	_world.hooks.run(&"map_loaded", [next])
-	var layer: TileMapLayer = next.get_children().filter(func(node: Node) -> bool: return node is TileMapLayer)[0]
+	var is_layer := func(node: Node) -> bool: return node is TileMapLayer
+	var layer: TileMapLayer = next.get_children().filter(is_layer)[0]
 	var other := _world.walker(Vector2i(0, 1))
 	other.step(Vector2i.RIGHT)
 	other.advance(0.15)

@@ -69,7 +69,11 @@ func numbers() -> Array[int]:
 	if not _listed:
 		_listed = true
 		var folder := _paths.resolve(&"common_events", "")
-		for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
+		for file in (
+			DirAccess.get_files_at(folder)
+			if DirAccess.dir_exists_absolute(folder)
+			else PackedStringArray()
+		):
 			var base := file.trim_suffix(".remap").get_basename()
 			if file.trim_suffix(".remap").get_extension() == "tres" and base.is_valid_int():
 				common_event(int(base))

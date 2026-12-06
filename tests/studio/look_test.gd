@@ -17,8 +17,12 @@ func before_test() -> void:
 	_world = World.new(self)
 	_skins = _world.sandbox.root + "graphics/windowskins/"
 	DirAccess.make_dir_recursive_absolute(_skins)
-	for pair: Array in [["message", 40, 40], ["m_1", 44, 22], ["pause2", 20, 24], ["cursor", 16, 16]]:
-		Image.create(pair[1], pair[2], false, Image.FORMAT_RGBA8).save_png(_skins + pair[0] + ".png")
+	for pair: Array in [
+		["message", 40, 40], ["m_1", 44, 22], ["pause2", 20, 24], ["cursor", 16, 16]
+	]:
+		Image.create(pair[1], pair[2], false, Image.FORMAT_RGBA8).save_png(
+			_skins + pair[0] + ".png"
+		)
 
 
 func after_test() -> void:
@@ -45,9 +49,31 @@ func test_a_skin_named_m_is_cut_by_the_message_box_builder_any_other_by_the_gene
 func test_a_skin_keeps_its_corners_tiles_its_edges_and_holds_its_text_in_its_margins() -> void:
 	var texture := ImageTexture.create_from_image(Image.create(44, 22, false, Image.FORMAT_RGBA8))
 	var box := Look.skin_box(texture, [14, 7, 8, 8, 16, 8, 16, 8])
-	assert_array([box.texture_margin_left, box.texture_margin_top, box.texture_margin_right, box.texture_margin_bottom]).is_equal([14.0, 7.0, 22.0, 7.0])
-	assert_array([box.content_margin_left, box.content_margin_top, box.content_margin_right, box.content_margin_bottom]).is_equal([16.0, 8.0, 16.0, 8.0])
-	assert_array([box.axis_stretch_horizontal, box.axis_stretch_vertical]).is_equal([StyleBoxTexture.AXIS_STRETCH_MODE_TILE, StyleBoxTexture.AXIS_STRETCH_MODE_TILE])
+	(
+		assert_array(
+			[
+				box.texture_margin_left,
+				box.texture_margin_top,
+				box.texture_margin_right,
+				box.texture_margin_bottom
+			]
+		)
+		. is_equal([14.0, 7.0, 22.0, 7.0])
+	)
+	(
+		assert_array(
+			[
+				box.content_margin_left,
+				box.content_margin_top,
+				box.content_margin_right,
+				box.content_margin_bottom
+			]
+		)
+		. is_equal([16.0, 8.0, 16.0, 8.0])
+	)
+	assert_array([box.axis_stretch_horizontal, box.axis_stretch_vertical]).is_equal(
+		[StyleBoxTexture.AXIS_STRETCH_MODE_TILE, StyleBoxTexture.AXIS_STRETCH_MODE_TILE]
+	)
 
 
 func test_the_theme_has_a_frame_and_a_choices_window_for_each_frame_and_the_name_s_window() -> void:
@@ -55,14 +81,47 @@ func test_the_theme_has_a_frame_and_a_choices_window_for_each_frame_and_the_name
 	var plain := theme.get_stylebox(&"panel", &"MessageFrame_message") as StyleBoxTexture
 	var gold := theme.get_stylebox(&"panel", &"StudioChoices_m_1") as StyleBoxTexture
 	assert_float(plain.texture_margin_left).is_equal(16.0)
-	assert_float((theme.get_stylebox(&"panel", &"MessageFrame_m_1") as StyleBoxTexture).texture_margin_left).is_equal(14.0)
+	(
+		assert_float(
+			(
+				(theme.get_stylebox(&"panel", &"MessageFrame_m_1") as StyleBoxTexture)
+				. texture_margin_left
+			)
+		)
+		. is_equal(14.0)
+	)
 	# An m_ skin's choices are 10 pixels wider.
 	assert_float(gold.content_margin_right).is_equal(26.0)
-	assert_float((theme.get_stylebox(&"panel", &"StudioChoices_message") as StyleBoxTexture).content_margin_right).is_equal(16.0)
+	(
+		assert_float(
+			(
+				(theme.get_stylebox(&"panel", &"StudioChoices_message") as StyleBoxTexture)
+				. content_margin_right
+			)
+		)
+		. is_equal(16.0)
+	)
 	assert_bool(theme.has_stylebox(&"panel", &"StudioName")).is_true()
-	assert_array([theme.default_font_size, theme.get_color(&"default_color", &"RichTextLabel"), theme.get_color(&"font_shadow_color", &"RichTextLabel")]) \
-		.is_equal([13, Color("101821"), Color("d0d0c8")])
-	assert_array([theme.get_constant(&"shadow_offset_x", &"RichTextLabel"), theme.get_constant(&"shadow_offset_y", &"RichTextLabel"), theme.get_constant(&"line_separation", &"RichTextLabel")]).is_equal([1, 1, 3])
+	(
+		assert_array(
+			[
+				theme.default_font_size,
+				theme.get_color(&"default_color", &"RichTextLabel"),
+				theme.get_color(&"font_shadow_color", &"RichTextLabel")
+			]
+		)
+		. is_equal([13, Color("101821"), Color("d0d0c8")])
+	)
+	(
+		assert_array(
+			[
+				theme.get_constant(&"shadow_offset_x", &"RichTextLabel"),
+				theme.get_constant(&"shadow_offset_y", &"RichTextLabel"),
+				theme.get_constant(&"line_separation", &"RichTextLabel")
+			]
+		)
+		. is_equal([1, 1, 3])
+	)
 	# No font file: Godot's.
 	assert_object(Look.font(_look(), "0")).is_null()
 
@@ -71,7 +130,9 @@ func test_a_look_reads_its_fonts_and_skins_once_and_builds_its_themes_once_for_t
 	var look := _look()
 	var fonts := _world.sandbox.root + "Fonts/"
 	DirAccess.make_dir_recursive_absolute(fonts)
-	FileAccess.open(fonts + "Default.woff2", FileAccess.WRITE).store_buffer((ThemeDB.fallback_font as FontFile).data)
+	FileAccess.open(fonts + "Default.woff2", FileAccess.WRITE).store_buffer(
+		(ThemeDB.fallback_font as FontFile).data
+	)
 	look.fonts = {"0": {"file": "Default.woff2", "size": 13, "line": 16}}
 	var font := Look.font(look, "0")
 	assert_object(font).is_not_null()
@@ -103,28 +164,73 @@ func test_the_box_and_the_menu_build_studio_s_look_as_the_game_starts() -> void:
 	look.skins_folder = _skins
 	look.frames = [{"skin": "message", "name": "X/Y"}]
 	WgStudioMessageBox._prepare(services)
-	(load("res://addons/wildgrass/studio/look/studio_menu_screen.gd") as GDScript).call(&"_prepare", services)
+	(load("res://addons/wildgrass/studio/look/studio_menu_screen.gd") as GDScript).call(
+		&"_prepare", services
+	)
 	var built := look.built.duplicate()
 	assert_dict(built).is_not_empty()
 	# What an opening asks is all there.
 	Look.message_theme(look)
 	Look.text_theme(look)
-	for picture: Array in [[_skins, "pause2"], [_skins, "cursor"], [look.interface_folder, "menu_button"], [look.interface_folder, "menu_icons"]]:
+	for picture: Array in [
+		[_skins, "pause2"],
+		[_skins, "cursor"],
+		[look.interface_folder, "menu_button"],
+		[look.interface_folder, "menu_icons"]
+	]:
 		Look.picture(look, picture[0], picture[1])
 	assert_dict(look.built).is_equal(built)
 
 
-func test_studio_s_configs_give_the_fonts_the_box_s_lines_the_builders_and_the_frames_in_order() -> void:
-	_world.sandbox.write_json("Data/configs/texts_config.json", {"fonts": {"ttfFiles": [{"id": 0, "name": "PokemonDS", "size": 13, "lineHeight": 16}, {"id": 20, "name": "PowerGreenSmall", "size": 11, "lineHeight": 13}]},
-		"messages": {"any": {"lineCount": 3, "borderSpacing": 4}}})
+func test_studio_s_configs_give_the_fonts_the_box_s_lines_the_builders_and_the_frames_in_order(
+) -> void:
+	_world.sandbox.write_json(
+		"Data/configs/texts_config.json",
+		{
+			"fonts":
+			{
+				"ttfFiles":
+				[
+					{"id": 0, "name": "PokemonDS", "size": 13, "lineHeight": 16},
+					{"id": 20, "name": "PowerGreenSmall", "size": 11, "lineHeight": 13}
+				]
+			},
+			"messages": {"any": {"lineCount": 3, "borderSpacing": 4}}
+		}
+	)
 	# Written as Studio writes it: the frames in its order, the first the default.
-	_world.sandbox.write("Data/configs/window.json", '{"message_frames": {"message": "X/Y", "m_1": "Gold"}, "builders": {"generic": [16, 16, 8, 8, 16, 8]}}')
-	var read := Source.read(_world.sandbox.root + "Data", "res://fonts/", "res://graphics/windowskins/", "res://graphics/interface/")
-	assert_dict(read).is_equal({"fonts_folder": "res://fonts/", "skins_folder": "res://graphics/windowskins/", "interface_folder": "res://graphics/interface/",
-		"fonts": {"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}, "20": {"file": "PowerGreenSmall.ttf", "size": 11, "line": 13}},
-		"message_lines": 3, "border": 4, "builders": {"generic": [16.0, 16.0, 8.0, 8.0, 16.0, 8.0]},
-		"frames": [{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}]})
-	assert_array(Source.dialogue_frames(read)).is_equal([{"style": "message", "name": "X/Y"}, {"style": "m_1", "name": "Gold"}])
+	_world.sandbox.write(
+		"Data/configs/window.json",
+		(
+			'{"message_frames": {"message": "X/Y", "m_1": "Gold"}, '
+			+ '"builders": {"generic": [16, 16, 8, 8, 16, 8]}}'
+		)
+	)
+	var read := Source.read(
+		_world.sandbox.root + "Data",
+		"res://fonts/",
+		"res://graphics/windowskins/",
+		"res://graphics/interface/"
+	)
+	assert_dict(read).is_equal(
+		{
+			"fonts_folder": "res://fonts/",
+			"skins_folder": "res://graphics/windowskins/",
+			"interface_folder": "res://graphics/interface/",
+			"fonts":
+			{
+				"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16},
+				"20": {"file": "PowerGreenSmall.ttf", "size": 11, "line": 13}
+			},
+			"message_lines": 3,
+			"border": 4,
+			"builders": {"generic": [16.0, 16.0, 8.0, 8.0, 16.0, 8.0]},
+			"frames": [{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}]
+		}
+	)
+	assert_array(Source.dialogue_frames(read)).is_equal(
+		[{"style": "message", "name": "X/Y"}, {"style": "m_1", "name": "Gold"}]
+	)
 
 
 func test_a_text_s_shadow_is_drawn_right_down_and_both_as_studio_s_never_grown() -> void:
@@ -138,8 +244,21 @@ func test_a_text_s_shadow_is_drawn_right_down_and_both_as_studio_s_never_grown()
 	assert_int(label.get_theme_constant(&"shadow_outline_size")).is_equal(0)
 	var copies: Array = []
 	for copy: Label in label.get_children():
-		copies.append([copy.text, copy.position, copy.show_behind_parent, (copy.material as ShaderMaterial).get_shader_parameter(&"shadow"), copy.get_theme_color(&"font_shadow_color").a])
-	assert_array(copies).is_equal([["Bag", Vector2(1, 0), true, look.shadow_color, 0.0], ["Bag", Vector2(0, 1), true, look.shadow_color, 0.0]])
+		copies.append(
+			[
+				copy.text,
+				copy.position,
+				copy.show_behind_parent,
+				(copy.material as ShaderMaterial).get_shader_parameter(&"shadow"),
+				copy.get_theme_color(&"font_shadow_color").a
+			]
+		)
+	assert_array(copies).is_equal(
+		[
+			["Bag", Vector2(1, 0), true, look.shadow_color, 0.0],
+			["Bag", Vector2(0, 1), true, look.shadow_color, 0.0]
+		]
+	)
 	# Sized as the text, whatever its size later.
 	label.size = Vector2(60, 40)
 	assert_that((label.get_child(0) as Control).get_rect()).is_equal(Rect2(1, 0, 60, 40))
@@ -171,19 +290,53 @@ func test_a_rich_text_s_shadow_follows_its_words_its_letters_shown_and_its_scrol
 	copy.get_v_scroll_bar().max_value = 100
 	copy.get_v_scroll_bar().page = 16
 	Look.follow_shadow(rich)
-	assert_array([copy.text, copy.visible_characters, copy.get_v_scroll_bar().value, copy.bbcode_enabled]).is_equal([rich.text, 5, 16.0, true])
+	(
+		assert_array(
+			[copy.text, copy.visible_characters, copy.get_v_scroll_bar().value, copy.bbcode_enabled]
+		)
+		. is_equal([rich.text, 5, 16.0, true])
+	)
 	rich.free()
 
 
 func test_the_arrow_shows_its_four_drawings_each_16_frames_and_the_cursor_pulses() -> void:
-	assert_array([Arrow.cell_at(0.0), Arrow.cell_at(16.0 / 60.0 + 0.001), Arrow.cell_at(48.0 / 60.0 + 0.001), Arrow.cell_at(64.0 / 60.0 + 0.001)]).is_equal([0, 1, 3, 0])
-	assert_array([WgStudioMessageBox.cursor_alpha(0), WgStudioMessageBox.cursor_alpha(64), WgStudioMessageBox.cursor_alpha(96), WgStudioMessageBox.cursor_alpha(128)]).is_equal([255.0, 127.0, 192.0, 255.0])
+	(
+		assert_array(
+			[
+				Arrow.cell_at(0.0),
+				Arrow.cell_at(16.0 / 60.0 + 0.001),
+				Arrow.cell_at(48.0 / 60.0 + 0.001),
+				Arrow.cell_at(64.0 / 60.0 + 0.001)
+			]
+		)
+		. is_equal([0, 1, 3, 0])
+	)
+	(
+		assert_array(
+			[
+				WgStudioMessageBox.cursor_alpha(0),
+				WgStudioMessageBox.cursor_alpha(64),
+				WgStudioMessageBox.cursor_alpha(96),
+				WgStudioMessageBox.cursor_alpha(128)
+			]
+		)
+		. is_equal([255.0, 127.0, 192.0, 255.0])
+	)
 
 
 func test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_them() -> void:
 	_world.config.register(&"look", WgStudioLookConfig, "look")
-	_world.sandbox.write_json("config/look.json", {"skins_folder": _skins, "fonts_folder": _world.sandbox.root + "Fonts/", "frames": [{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}]})
-	_world.screens.set_scene(&"message_box", "res://addons/wildgrass/studio/look/studio_message_box.tscn")
+	_world.sandbox.write_json(
+		"config/look.json",
+		{
+			"skins_folder": _skins,
+			"fonts_folder": _world.sandbox.root + "Fonts/",
+			"frames": [{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}]
+		}
+	)
+	_world.screens.set_scene(
+		&"message_box", "res://addons/wildgrass/studio/look/studio_message_box.tscn"
+	)
 	_world.dialogue.say("Hello there.", {"speaker": "Malo"})
 	await get_tree().process_frame
 	var box := _world.dialogue.box as WgStudioMessageBox
@@ -192,14 +345,25 @@ func test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_the
 	await get_tree().process_frame
 	var frame := (box.get_node("Frame") as Control).get_global_rect()
 	var screen := box.get_global_rect()
-	assert_array([frame.position.x, frame.size.y, screen.end.x - frame.end.x, screen.end.y - frame.end.y]).is_equal([2.0, 48.0, 2.0, 2.0])
-	assert_str(String((box.get_node("Frame") as Control).theme_type_variation)).is_equal("MessageFrame_message")
+	(
+		assert_array(
+			[frame.position.x, frame.size.y, screen.end.x - frame.end.x, screen.end.y - frame.end.y]
+		)
+		. is_equal([2.0, 48.0, 2.0, 2.0])
+	)
+	assert_str(String((box.get_node("Frame") as Control).theme_type_variation)).is_equal(
+		"MessageFrame_message"
+	)
 	# Its line inside the generic builder's margins (16 pixels a line with
 	# Studio's font: 32; the tests have Godot's).
 	var speaker := (box.get_node("Speaker") as Control).get_global_rect()
 	var line := (box.get_node("Speaker/Name") as Control).size.y
-	assert_array([speaker.position.x, speaker.size.y, frame.position.y - speaker.end.y]).is_equal([2.0, line + 16.0, 2.0])
-	assert_that((box.get_node("Waiting") as Control).get_global_position()).is_equal(frame.end - Vector2(13, 16))
+	assert_array([speaker.position.x, speaker.size.y, frame.position.y - speaker.end.y]).is_equal(
+		[2.0, line + 16.0, 2.0]
+	)
+	assert_that((box.get_node("Waiting") as Control).get_global_position()).is_equal(
+		frame.end - Vector2(13, 16)
+	)
 	# The arrow drawn from Studio's `pause2`, its first drawing.
 	var arrow := (box.get_node("Waiting") as TextureRect).texture as AtlasTexture
 	assert_object(arrow).is_not_null()
@@ -212,14 +376,20 @@ func test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_the
 	box.advance(10.0)
 	for _frame in 2:
 		await get_tree().process_frame
-	var choices := (box.get_node("Choices") as Control)
+	var choices := box.get_node("Choices") as Control
 	var rect := choices.get_global_rect()
 	frame = (box.get_node("Frame") as Control).get_global_rect()
 	var first := choices.get_node("Indent/List").get_child(0) as Button
-	assert_array([rect.end.x, frame.position.y - rect.end.y, rect.size.y]).is_equal([frame.end.x, 2.0, 2 * first.size.y + 16.0])
+	assert_array([rect.end.x, frame.position.y - rect.end.y, rect.size.y]).is_equal(
+		[frame.end.x, 2.0, 2 * first.size.y + 16.0]
+	)
 	assert_str(String(choices.theme_type_variation)).is_equal("StudioChoices_m_1")
 	var cursor := (box.get_node("Cursor") as Control).get_global_rect()
-	assert_that(cursor.position).is_equal(Vector2(rect.position.x + 12, first.get_global_rect().position.y + (first.size.y - 16) / 2.0))
+	assert_that(cursor.position).is_equal(
+		Vector2(
+			rect.position.x + 12, first.get_global_rect().position.y + (first.size.y - 16) / 2.0
+		)
+	)
 	# Each choice written by a Label of its own, its shadow drawn.
 	assert_str((first.get_child(0) as Label).text).is_equal("One")
 	assert_object(first.get_child(0).get_node_or_null("Shadow10")).is_not_null()
@@ -228,14 +398,36 @@ func test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_the
 	assert_object(box.get_node("Speaker/Name").get_node_or_null("Shadow10")).is_not_null()
 
 
-func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_dialogue_s_frames() -> void:
-	_world.sandbox.write("Data/configs/window.json", '{"message_frames": {"message": "X/Y", "m_1": "Gold"}}')
+func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_dialogue_s_frames(
+) -> void:
+	_world.sandbox.write(
+		"Data/configs/window.json", '{"message_frames": {"message": "X/Y", "m_1": "Gold"}}'
+	)
 	_world.sandbox.write("Fonts/PokemonDS.ttf", "not a real font")
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "graphics/interface")
-	_world.sandbox.write_json("Data/Studio/types/water.json", {"klass": "Type", "id": 3, "dbSymbol": "water"})
-	for picture: String in ["interface/menu_button", "interface/menu_icons", "interface/bag_selector", "interface/bag/arrow", "interface/bag/unused", "interface/team/select_button", "pokedex/buttons", "icons/return", "interface/types_fr", "interface/summary/moves", "interface/skill_learn/skill_learn", "battlebacks/back_cave"]:
-		DirAccess.make_dir_recursive_absolute((_world.sandbox.root + "graphics/%s.png" % picture).get_base_dir())
-		Image.create(4, 4, false, Image.FORMAT_RGBA8).save_png(_world.sandbox.root + "graphics/%s.png" % picture)
+	_world.sandbox.write_json(
+		"Data/Studio/types/water.json", {"klass": "Type", "id": 3, "dbSymbol": "water"}
+	)
+	for picture: String in [
+		"interface/menu_button",
+		"interface/menu_icons",
+		"interface/bag_selector",
+		"interface/bag/arrow",
+		"interface/bag/unused",
+		"interface/team/select_button",
+		"pokedex/buttons",
+		"icons/return",
+		"interface/types_fr",
+		"interface/summary/moves",
+		"interface/skill_learn/skill_learn",
+		"battlebacks/back_cave"
+	]:
+		DirAccess.make_dir_recursive_absolute(
+			(_world.sandbox.root + "graphics/%s.png" % picture).get_base_dir()
+		)
+		Image.create(4, 4, false, Image.FORMAT_RGBA8).save_png(
+			_world.sandbox.root + "graphics/%s.png" % picture
+		)
 	_world.sandbox.write_json("config/dialogue.json", {"colors": ["#ffffff"]})
 	var importer := StudioMaps.new(_world.sandbox.root + "Data", _world.sandbox.root + "maps")
 	importer.config_folder = _world.sandbox.root + "config"
@@ -246,20 +438,67 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/fonts/PokemonDS.ttf")).is_true()
 	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/skins/m_1.png")).is_true()
 	# Only the interface pictures Studio's screens use.
-	assert_array(Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/"))).contains_exactly_in_any_order(["menu_button.png", "menu_icons.png", "types_fr.png"])
+	(
+		assert_array(Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/")))
+		. contains_exactly_in_any_order(["menu_button.png", "menu_icons.png", "types_fr.png"])
+	)
 	# In their folders: the bag's, the key buttons', the Cancel line's icon.
-	assert_array(Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/bag/"))).is_equal(["arrow.png"])
-	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/interface/pokedex/buttons.png")).is_true()
-	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/interface/team/select_button.png")).is_true()
-	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/interface/icons/return.png")).is_true()
-	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/interface/summary/moves.png")).is_true()
+	(
+		assert_array(Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/bag/")))
+		. is_equal(["arrow.png"])
+	)
+	(
+		assert_bool(
+			FileAccess.file_exists(_world.sandbox.root + "game/interface/pokedex/buttons.png")
+		)
+		. is_true()
+	)
+	(
+		assert_bool(
+			FileAccess.file_exists(_world.sandbox.root + "game/interface/team/select_button.png")
+		)
+		. is_true()
+	)
+	(
+		assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/interface/icons/return.png"))
+		. is_true()
+	)
+	(
+		assert_bool(
+			FileAccess.file_exists(_world.sandbox.root + "game/interface/summary/moves.png")
+		)
+		. is_true()
+	)
 	# Learning a move's, and the battle backgrounds beside the interface (feature 29).
-	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/interface/skill_learn/skill_learn.png")).is_true()
-	assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/battlebacks/back_cave.png")).is_true()
-	var look: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/look.json"))
+	(
+		assert_bool(
+			FileAccess.file_exists(
+				_world.sandbox.root + "game/interface/skill_learn/skill_learn.png"
+			)
+		)
+		. is_true()
+	)
+	(
+		assert_bool(FileAccess.file_exists(_world.sandbox.root + "game/battlebacks/back_cave.png"))
+		. is_true()
+	)
+	var look: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(_world.sandbox.root + "config/look.json")
+	)
 	# Each type's row in the types' sheet: Studio's number for it.
 	assert_dict(look["type_rows"]).is_equal({"water": 3.0})
-	assert_array(look["frames"]).is_equal([{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}])
+	assert_array(look["frames"]).is_equal(
+		[{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}]
+	)
 	assert_str(look["interface_folder"]).is_equal(_world.sandbox.root + "game/interface/")
-	var dialogue: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/dialogue.json"))
-	assert_dict(dialogue).is_equal({"colors": ["#ffffff"], "frames": [{"style": "message", "name": "X/Y"}, {"style": "m_1", "name": "Gold"}], "advance": "scroll", "scroll_speed": 60.0})
+	var dialogue: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(_world.sandbox.root + "config/dialogue.json")
+	)
+	assert_dict(dialogue).is_equal(
+		{
+			"colors": ["#ffffff"],
+			"frames": [{"style": "message", "name": "X/Y"}, {"style": "m_1", "name": "Gold"}],
+			"advance": "scroll",
+			"scroll_speed": 60.0
+		}
+	)

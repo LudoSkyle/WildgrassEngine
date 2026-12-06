@@ -11,7 +11,9 @@ func _init(battle: WgBattle, battler: WgBattler) -> void:
 	same = [&"sleep"]
 
 
-func on_move_prevention_user(battle: WgBattle, user: WgBattler, _targets: Array[WgBattler], move: WgMove) -> StringName:
+func on_move_prevention_user(
+	battle: WgBattle, user: WgBattler, _targets: Array[WgBattler], move: WgMove
+) -> StringName:
 	if user != holder:
 		return &""
 	user.status_count -= 1

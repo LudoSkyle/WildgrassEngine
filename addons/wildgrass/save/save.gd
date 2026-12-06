@@ -15,8 +15,7 @@ const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 ## The engine's layout of a game file.
 const FORMAT := 1
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## The slot of the game played; 0: none yet.
 var slot := 0
 
@@ -33,7 +32,9 @@ var _kept: Dictionary = {}
 var _summaries: Dictionary[int, Array] = {}
 
 
-func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks) -> void:
+func _init(
+	paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks
+) -> void:
 	_paths = paths
 	log = logger
 	_config = config_registry
@@ -48,11 +49,15 @@ func config() -> WgSaveConfig:
 ## puts it back (it may be a coroutine), `reset()` is a new game; `check(state)`,
 ## if given, may refuse a load before anything is restored. False, logged, for
 ## a name already taken.
-func add_part(part_name: StringName, state: Callable, restore: Callable, reset: Callable, check := Callable()) -> bool:
+func add_part(
+	part_name: StringName, state: Callable, restore: Callable, reset: Callable, check := Callable()
+) -> bool:
 	if has_part(part_name):
 		log.error(&"save", "a part '%s' is already added" % part_name)
 		return false
-	_parts.append({"name": part_name, "state": state, "restore": restore, "reset": reset, "check": check})
+	_parts.append(
+		{"name": part_name, "state": state, "restore": restore, "reset": reset, "check": check}
+	)
 	return true
 
 
@@ -170,7 +175,9 @@ func load_game(game_slot: int) -> bool:
 	var game := _read(game_slot, true)
 	if game.is_empty():
 		return false
-	var upgraded: Variant = _hooks.filter(&"save_upgrade", game["parts"], [str(game.get("game_version", ""))])
+	var upgraded: Variant = _hooks.filter(
+		&"save_upgrade", game["parts"], [str(game.get("game_version", ""))]
+	)
 	if not upgraded is Dictionary:
 		log.error(&"save", "save_upgrade must return the parts")
 		return false
@@ -251,13 +258,22 @@ func _used_numbers() -> Array[int]:
 func _read(game_slot: int, report: bool) -> Dictionary:
 	var path := path_of(game_slot)
 	var parser := JSON.new()
-	var read: Variant = parser.data if parser.parse(FileAccess.get_file_as_string(path)) == OK else null
+	var read: Variant = (
+		parser.data if parser.parse(FileAccess.get_file_as_string(path)) == OK else null
+	)
 	var game: Dictionary = read if read is Dictionary else {}
 	var problem := ""
-	if not read is Dictionary or not game.get("parts") is Dictionary or not (game.get("format") is float or game.get("format") is int):
+	if (
+		not read is Dictionary
+		or not game.get("parts") is Dictionary
+		or not (game.get("format") is float or game.get("format") is int)
+	):
 		problem = "not a saved game"
 	elif int(game["format"]) > FORMAT:
-		problem = "written by a newer engine (format %d, this one reads %d)" % [int(game["format"]), FORMAT]
+		problem = (
+			"written by a newer engine (format %d, this one reads %d)"
+			% [int(game["format"]), FORMAT]
+		)
 	if problem.is_empty():
 		return game
 	if report:
@@ -271,7 +287,9 @@ func _write_file(path: String, text: String) -> bool:
 	var temporary := path + ".tmp"
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
-		log.error(&"save", "cannot write %s: %s" % [temporary, error_string(FileAccess.get_open_error())])
+		log.error(
+			&"save", "cannot write %s: %s" % [temporary, error_string(FileAccess.get_open_error())]
+		)
 		return false
 	file.store_string(text)
 	file.close()
@@ -297,7 +315,10 @@ static func _not_json(value: Variant, at := "") -> String:
 		TYPE_DICTIONARY:
 			for key: Variant in value:
 				if not key is String:
-					return "%s has a key that is not a text: %s" % [at if not at.is_empty() else "it", key]
+					return (
+						"%s has a key that is not a text: %s"
+						% [at if not at.is_empty() else "it", key]
+					)
 				var problem := _not_json(value[key], "%s.%s" % [at, key])
 				if not problem.is_empty():
 					return problem

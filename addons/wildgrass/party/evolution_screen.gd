@@ -75,9 +75,13 @@ func _on_open(args: Dictionary) -> void:
 	if shown != null and args.get("background") is Texture2D:
 		shown.texture = args["background"]
 	var female := pokemon.gender == WgPokemon.Gender.FEMALE
-	var after := into.find_form(into_form) if into.find_form(into_form) != null else into.find_form(0)
+	var after := (
+		into.find_form(into_form) if into.find_form(into_form) != null else into.find_form(0)
+	)
 	_set_picture(old_picture, pokemon.picture(&"front"))
-	_set_picture(new_picture, after.picture(&"front", pokemon.is_shiny(), female) if after != null else null)
+	_set_picture(
+		new_picture, after.picture(&"front", pokemon.is_shiny(), female) if after != null else null
+	)
 	draw_at(0.0)
 
 
@@ -152,7 +156,11 @@ func _process(delta: float) -> void:
 
 
 func _on_input(event: InputEvent) -> bool:
-	var cancelled := dialogue.is_action(event, "cancel") if dialogue != null else event.is_action_pressed(&"ui_cancel")
+	var cancelled := (
+		dialogue.is_action(event, "cancel")
+		if dialogue != null
+		else event.is_action_pressed(&"ui_cancel")
+	)
 	if cancelled and not forced and clock >= 0.0 and clock < WHITEN + ALTERNATE:
 		clock = -1.0
 		ended.emit(false)

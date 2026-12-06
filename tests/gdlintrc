@@ -24,7 +24,6 @@ constant-name: _?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*
 # methods: max-public-methods means nothing here. Run from this folder:
 # gdlint reads the gdlintrc of the folder it runs in.
 disable:
-- max-line-length
 - max-public-methods
 duplicated-load: null
 enum-element-name: '[A-Z][A-Z0-9]*(_[A-Z0-9]+)*'
@@ -54,7 +53,7 @@ no-else-return: null
 # A signal only the script itself emits and awaits starts with `_`.
 signal-name: '_?[a-z][a-z0-9]*(_[a-z0-9]+)*'
 sub-class-name: _?([A-Z][a-z0-9]*)+
-tab-characters: 1
+tab-characters: 4
 trailing-whitespace: null
 unnecessary-pass: null
 unused-argument: null

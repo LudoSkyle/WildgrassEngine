@@ -36,7 +36,9 @@ func test_a_battle_starts_with_the_foe_then_the_player_s_first_able_pokemon() ->
 	fainted.hp = 0
 	var battle := _battle([fainted, _world.make(&"plainmon")], [_world.make(&"flamon")])
 	var events := battle.start()
-	assert_array(World.said(events)).is_equal(["send_out flamon", "wg.wild.appeared", "send_out plainmon", "wg.battle.go"])
+	assert_array(World.said(events)).is_equal(
+		["send_out flamon", "wg.wild.appeared", "send_out plainmon", "wg.battle.go"]
+	)
 	assert_str(events[1].values["name"]).is_equal("Flamon")
 	assert_str(events[3].values["pokemon"]).is_equal("Plainmon")
 	assert_object(battle.active(0)).is_same(battle.sides[0][1])
@@ -92,10 +94,15 @@ func test_lost_once_none_can_fight() -> void:
 
 
 func test_a_fainted_foe_is_replaced_by_its_next_at_the_end_of_turn() -> void:
-	var battle := _battle([_world.make(&"plainmon", [&"tackle"], 100)], [_world.make(&"flamon", [&"tackle"], 5), _world.make(&"aquamon", [&"tackle"], 5)])
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"tackle"], 100)],
+		[_world.make(&"flamon", [&"tackle"], 5), _world.make(&"aquamon", [&"tackle"], 5)]
+	)
 	battle.start()
 	var said := World.said(_turn(battle))
-	assert_array(said.slice(said.find("faint flamon"))).is_equal(["faint flamon", "wg.battle.fainted.wild", "send_out aquamon"])
+	assert_array(said.slice(said.find("faint flamon"))).is_equal(
+		["faint flamon", "wg.battle.fainted.wild", "send_out aquamon"]
+	)
 	assert_bool(battle.is_over()).is_false()
 	assert_object(battle.active(1)).is_same(battle.sides[1][1])
 	_turn(battle)
@@ -103,7 +110,9 @@ func test_a_fainted_foe_is_replaced_by_its_next_at_the_end_of_turn() -> void:
 
 
 func test_a_move_that_cannot_touch_its_target_has_no_effect() -> void:
-	var battle := _battle([_world.make(&"plainmon", [&"tackle"])], [_world.make(&"spookmon", [&"swords_dance"])])
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"tackle"])], [_world.make(&"spookmon", [&"swords_dance"])]
+	)
 	battle.start()
 	var said := World.said(_turn(battle))
 	assert_array(said).contains(["wg.battle.no_effect.wild"])
@@ -111,18 +120,25 @@ func test_a_move_that_cannot_touch_its_target_has_no_effect() -> void:
 
 
 func test_a_missed_move_is_avoided() -> void:
-	var battle := _battle([_world.make(&"plainmon", [&"tackle"])], [_world.make(&"flamon", [&"swords_dance"])])
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"tackle"])], [_world.make(&"flamon", [&"swords_dance"])]
+	)
 	battle.start()
 	_world.moves.find(&"tackle").accuracy = 1
 	assert_array(World.keys(_turn(battle))).contains(["wg.battle.avoided.wild"])
 
 
 func test_the_words_of_a_hit() -> void:
-	var battle := _battle([_world.make(&"aquamon", [&"water_gun", &"tackle", &"ember"])], [_world.make(&"flamon", [&"swords_dance"])])
+	var battle := _battle(
+		[_world.make(&"aquamon", [&"water_gun", &"tackle", &"ember"])],
+		[_world.make(&"flamon", [&"swords_dance"])]
+	)
 	battle.start()
 	battle.config.critical_rates.assign([100000])
 	var events := _turn(battle)
-	assert_array(World.said(events)).contains(["hp flamon", "wg.battle.critical", "wg.battle.super_effective.wild"])
+	assert_array(World.said(events)).contains(
+		["hp flamon", "wg.battle.critical", "wg.battle.super_effective.wild"]
+	)
 	var hits := [_hp(events)]
 	battle.config.critical_rates.assign([24, 8, 2, 1])
 	var hp := _hp(_turn(battle, WgBattleChoice.use(1)))
@@ -131,73 +147,131 @@ func test_the_words_of_a_hit() -> void:
 	hits.append(hp)
 	hits.append(_hp(_turn(battle, WgBattleChoice.use(2))))
 	# The screen sounds the hit by its kind.
-	assert_array(hits.map(func(event: WgBattleEvent) -> StringName: return event.what)).is_equal([&"very_effective", &"effective", &"not_very_effective"])
+	(
+		assert_array(hits.map(func(event: WgBattleEvent) -> StringName: return event.what))
+		. is_equal([&"very_effective", &"effective", &"not_very_effective"])
+	)
 
 
 func test_stat_moves_on_the_target_or_the_user_with_their_words() -> void:
-	var battle := _battle([_world.make(&"plainmon", [&"growl", &"swords_dance", &"power_up_punch"])], [_world.make(&"flamon", [&"tackle"])])
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"growl", &"swords_dance", &"power_up_punch"])],
+		[_world.make(&"flamon", [&"tackle"])]
+	)
 	battle.start()
 	var own: WgBattler = battle.sides[0][0]
 	var foe: WgBattler = battle.sides[1][0]
 	own.stages[&"speed"] = 1
 	assert_array(World.keys(_turn(battle))).contains(["wg.battle.stat.attack.fell.wild"])
 	assert_int(foe.stages[&"attack"]).is_equal(-1)
-	assert_array(World.keys(_turn(battle, WgBattleChoice.use(1)))).contains(["wg.battle.stat.attack.rose_sharply"])
-	assert_array(World.keys(_turn(battle, WgBattleChoice.use(2)))).contains(["wg.battle.stat.attack.rose"])
+	assert_array(World.keys(_turn(battle, WgBattleChoice.use(1)))).contains(
+		["wg.battle.stat.attack.rose_sharply"]
+	)
+	assert_array(World.keys(_turn(battle, WgBattleChoice.use(2)))).contains(
+		["wg.battle.stat.attack.rose"]
+	)
 	own.stages[&"attack"] = 5
-	assert_array(World.keys(_turn(battle, WgBattleChoice.use(1)))).contains(["wg.battle.stat.attack.rose"])
+	assert_array(World.keys(_turn(battle, WgBattleChoice.use(1)))).contains(
+		["wg.battle.stat.attack.rose"]
+	)
 	assert_int(own.stages[&"attack"]).is_equal(6)
-	assert_array(World.keys(_turn(battle, WgBattleChoice.use(1)))).contains(["wg.battle.stat.attack.max"])
+	assert_array(World.keys(_turn(battle, WgBattleChoice.use(1)))).contains(
+		["wg.battle.stat.attack.max"]
+	)
 	foe.stages[&"attack"] = -6
 	assert_array(World.keys(_turn(battle))).contains(["wg.battle.stat.attack.min.wild"])
 
 
 func test_a_trainer_s_pokemon_has_its_own_words() -> void:
-	var battle := _battle([_world.make(&"plainmon", [&"tackle"], 100)], [_world.make(&"flamon", [&"tackle"], 5)], &"trainer")
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"tackle"], 100)],
+		[_world.make(&"flamon", [&"tackle"], 5)],
+		&"trainer"
+	)
 	battle.start()
 	assert_array(World.keys(_turn(battle))).contains(["wg.battle.used", "wg.battle.fainted.foe"])
 
 
 func test_a_procedure_the_engine_has_not_yet_hits_or_fails_logged_once() -> void:
-	var battle := _battle([_world.make(&"plainmon", [&"splash", &"zap_cannon"])], [_world.make(&"plainmon", [&"growl"])])
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"splash", &"zap_cannon"])],
+		[_world.make(&"plainmon", [&"growl"])]
+	)
 	battle.start()
 	var foe: WgBattler = battle.sides[1][0]
 	assert_array(World.keys(_turn(battle))).contains(["wg.battle.used", "wg.battle.failed"])
 	_turn(battle)
 	_turn(battle, WgBattleChoice.use(1))
 	assert_int(foe.hp).is_less(foe.max_hp)
-	var warned := _world.logged.filter(func(line: String) -> bool: return line.contains("no move procedure"))
+	var warned := _world.logged.filter(
+		func(line: String) -> bool: return line.contains("no move procedure")
+	)
 	assert_array(warned).has_size(2)
 	assert_str(warned[0]).contains("'splash'").contains("it fails")
 	assert_str(warned[1]).contains("'zap'").contains("it hits as basic")
 
 
 func test_a_game_s_procedure_wins_over_the_engine_s() -> void:
-	var battle := _battle([_world.make(&"plainmon", [&"splash"])], [_world.make(&"plainmon", [&"growl"])])
-	_world.battles.register_procedure(&"splash", load("res://addons/wildgrass/battle/procedures/failing.gd"))
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"splash"])], [_world.make(&"plainmon", [&"growl"])]
+	)
+	_world.battles.register_procedure(
+		&"splash", load("res://addons/wildgrass/battle/procedures/failing.gd")
+	)
 	battle.start()
 	_turn(battle)
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("no move procedure"))).is_empty()
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("no move procedure")
+			)
+		)
+		. is_empty()
+	)
 
 
 func test_the_studio_names_of_the_procedures_lose_their_prefix() -> void:
 	assert_object(_world.battles.procedure_for(_world.moves.find(&"power_up_punch"))).is_not_null()
-	assert_str(_world.battles.procedure_for(_world.moves.find(&"power_up_punch")).get_script().resource_path).ends_with("self_stat.gd")
-	assert_str(_world.battles.procedure_for(_world.moves.find(&"growl")).get_script().resource_path).ends_with("move_procedure.gd")
-	assert_str(_world.battles.procedure_for(_world.moves.find(&"tackle")).get_script().resource_path).ends_with("basic.gd")
+	(
+		assert_str(
+			(
+				_world
+				. battles
+				. procedure_for(_world.moves.find(&"power_up_punch"))
+				. get_script()
+				. resource_path
+			)
+		)
+		. ends_with("self_stat.gd")
+	)
+	(
+		assert_str(
+			_world.battles.procedure_for(_world.moves.find(&"growl")).get_script().resource_path
+		)
+		. ends_with("move_procedure.gd")
+	)
+	(
+		assert_str(
+			_world.battles.procedure_for(_world.moves.find(&"tackle")).get_script().resource_path
+		)
+		. ends_with("basic.gd")
+	)
 
 
 func test_the_same_seed_plays_the_same_battle() -> void:
 	var played: Array[Array] = []
 	for _time in 2:
-		var battle := _world.battle([_world.make(&"plainmon", [&"tackle", &"bite"])], [_world.make(&"flamon", [&"tackle", &"ember"])], 7)
+		var battle := _world.battle(
+			[_world.make(&"plainmon", [&"tackle", &"bite"])],
+			[_world.make(&"flamon", [&"tackle", &"ember"])],
+			7
+		)
 		var events := battle.start()
 		while not battle.is_over() and battle.turn < 30:
 			events.append_array(_turn(battle, WgBattleChoice.use(battle.turn % 2)))
 		played.append(events.map(func(event: WgBattleEvent) -> String: return str(event)))
 	assert_array(played[0]).is_equal(played[1])
 	assert_bool(played[0].size() > 10).is_true()
-
 
 
 ## The key sending the player's Pokémon out against a foe of `foe_hp` HP
@@ -212,13 +286,29 @@ func _go_word(foe_hp: int) -> String:
 
 func test_go_s_words_by_the_foe_s_hp_share() -> void:
 	var words := [100, 70, 69, 40, 39, 25, 24, 10, 9, 1].map(_go_word)
-	assert_array(words).is_equal(["go", "go", "go.in_charge", "go.in_charge", "go.for_it", "go.for_it", "go.little_more", "go.little_more", "go.weak", "go.weak"])
+	assert_array(words).is_equal(
+		[
+			"go",
+			"go",
+			"go.in_charge",
+			"go.in_charge",
+			"go.for_it",
+			"go.for_it",
+			"go.little_more",
+			"go.little_more",
+			"go.weak",
+			"go.weak"
+		]
+	)
 
 
 ## The key calling the player's Pokémon back once the foe, of 100 HP, went
 ## from `from_hp` to `to_hp` since it came out.
 func _come_back_word(from_hp: int, to_hp: int) -> String:
-	var battle := _battle([_world.make(&"plainmon"), _world.make(&"aquamon")], [_world.make(&"flamon", [&"swords_dance"])])
+	var battle := _battle(
+		[_world.make(&"plainmon"), _world.make(&"aquamon")],
+		[_world.make(&"flamon", [&"swords_dance"])]
+	)
 	battle.sides[1][0].max_hp = 100
 	battle.sides[1][0].hp = from_hp
 	battle.start()
@@ -228,9 +318,33 @@ func _come_back_word(from_hp: int, to_hp: int) -> String:
 
 
 func test_come_back_s_words_by_the_foe_s_hp_taken_since_it_came_out() -> void:
-	var words := [[100, 100], [100, 99], [100, 76], [100, 75], [100, 51], [100, 50], [100, 31], [100, 30], [60, 35], [60, 60]].map(
-		func(hp: Array) -> String: return _come_back_word(hp[0], hp[1]))
-	assert_array(words).is_equal(["come_back.switch", "come_back", "come_back", "come_back.enough", "come_back.enough", "come_back.ok", "come_back.ok", "come_back.good_job", "come_back.enough", "come_back.switch"])
+	var hps := [
+		[100, 100],
+		[100, 99],
+		[100, 76],
+		[100, 75],
+		[100, 51],
+		[100, 50],
+		[100, 31],
+		[100, 30],
+		[60, 35],
+		[60, 60],
+	]
+	var words := hps.map(func(hp: Array) -> String: return _come_back_word(hp[0], hp[1]))
+	assert_array(words).is_equal(
+		[
+			"come_back.switch",
+			"come_back",
+			"come_back",
+			"come_back.enough",
+			"come_back.enough",
+			"come_back.ok",
+			"come_back.ok",
+			"come_back.good_job",
+			"come_back.enough",
+			"come_back.switch"
+		]
+	)
 
 
 ## The first `hp` event of `events`.

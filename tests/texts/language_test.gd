@@ -88,9 +88,24 @@ func test_a_text_is_given_in_a_language_when_it_has_its_own_words_there() -> voi
 	TranslationServer.add_translation(data)
 	var from_data := _world.texts.is_given_in("fr", "Abra")
 	TranslationServer.remove_translation(data)
-	var given := [_world.texts.is_given_in("fr", "Bag"), _world.texts.is_given_in("fr", "Box"), _world.texts.is_given_in("de", "Box"), _world.texts.is_given_in("fr", "  ")]
-	_world.texts.add_placeholder("line", func(argument: String) -> String: return argument, func(argument: String, code: String) -> bool: return code == "en" or argument == "1")
-	given.append_array([_world.texts.is_given_in("fr", "{line:1}"), _world.texts.is_given_in("fr", "{line:2}"), _world.texts.is_given_in("en", "{line:2}")])
+	var given := [
+		_world.texts.is_given_in("fr", "Bag"),
+		_world.texts.is_given_in("fr", "Box"),
+		_world.texts.is_given_in("de", "Box"),
+		_world.texts.is_given_in("fr", "  ")
+	]
+	_world.texts.add_placeholder(
+		"line",
+		func(argument: String) -> String: return argument,
+		func(argument: String, code: String) -> bool: return code == "en" or argument == "1"
+	)
+	given.append_array(
+		[
+			_world.texts.is_given_in("fr", "{line:1}"),
+			_world.texts.is_given_in("fr", "{line:2}"),
+			_world.texts.is_given_in("en", "{line:2}")
+		]
+	)
 	TranslationServer.remove_translation(french)
 	assert_array(given).is_equal([true, false, true, false, true, false, true])
 	assert_bool(from_data).is_true()
@@ -99,11 +114,14 @@ func test_a_text_is_given_in_a_language_when_it_has_its_own_words_there() -> voi
 func test_the_language_read_follows_label_in_nested_and_an_override_set_elsewhere() -> void:
 	_world.texts.language = "en"
 	var read: Array[String] = []
-	_world.texts.add_placeholder("lang", func(_argument: String) -> String:
-		read.append(_world.texts.reading_language())
-		if read.size() == 1:
-			_world.texts.label_in("de", "{lang:x}")
-		return "")
+	_world.texts.add_placeholder(
+		"lang",
+		func(_argument: String) -> String:
+			read.append(_world.texts.reading_language())
+			if read.size() == 1:
+				_world.texts.label_in("de", "{lang:x}")
+			return ""
+	)
 	_world.texts.label_in("fr", "{lang:x}{lang:y}")
 	var main := TranslationServer.get_or_add_domain(&"")
 	main.set_locale_override("it")

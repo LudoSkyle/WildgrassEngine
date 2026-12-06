@@ -101,7 +101,8 @@ func test_a_neighbour_loaded_in_the_background_shows_only_what_holds() -> void:
 	_world.maps.cross()
 	if _world.maps.is_loading_neighbours:
 		await _world.maps.neighbours_loaded
-	var shown: WgMap = _world.maps.neighbours.filter(func(map: WgMap) -> bool: return _world.maps.id_of(map) == &"beach")[0]
+	var is_beach := func(map: WgMap) -> bool: return _world.maps.id_of(map) == &"beach"
+	var shown: WgMap = _world.maps.neighbours.filter(is_beach)[0]
 	assert_bool(shown.entities_node().has_node("Surfer")).is_true()
 	assert_bool(shown.entities_node().has_node("Swimmer")).is_false()
 	assert_bool(EnteringNode.entered.has("Swimmer")).is_false()

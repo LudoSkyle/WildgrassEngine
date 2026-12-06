@@ -63,7 +63,9 @@ func draw() -> void:
 	if _tone.visible:
 		(_tone.material as ShaderMaterial).set_shader_parameter(&"tone", screen.tone)
 	_flash.visible = screen.flash_color.a > 0.0
-	_flash.color = Color(screen.flash_color.r, screen.flash_color.g, screen.flash_color.b, screen.flash_color.a)
+	_flash.color = Color(
+		screen.flash_color.r, screen.flash_color.g, screen.flash_color.b, screen.flash_color.a
+	)
 	_draw_pictures()
 	_draw_still()
 	_place_camera()
@@ -101,8 +103,14 @@ func _draw_pictures() -> void:
 func _blend_shader(blend: int) -> Shader:
 	if not _materials.has(blend):
 		var made := Shader.new()
-		var mode := "blend_add" if blend == _Screen.Blend.ADD else ("blend_sub" if blend == _Screen.Blend.SUBTRACT else "blend_mix")
-		made.code = _ToneShader.code.replace("shader_type canvas_item;", "shader_type canvas_item;\nrender_mode %s;" % mode)
+		var mode := (
+			"blend_add"
+			if blend == _Screen.Blend.ADD
+			else ("blend_sub" if blend == _Screen.Blend.SUBTRACT else "blend_mix")
+		)
+		made.code = _ToneShader.code.replace(
+			"shader_type canvas_item;", "shader_type canvas_item;\nrender_mode %s;" % mode
+		)
 		_materials[blend] = made
 	return _materials[blend]
 
@@ -145,7 +153,11 @@ func _clamp_scroll(wanted: Vector2) -> Vector2:
 	var camera := get_viewport().get_camera_2d() if is_inside_tree() else null
 	if camera == null or camera.get_parent() == null:
 		return wanted
-	var centre := (camera.get_parent() as Node2D).global_position if camera.get_parent() is Node2D else Vector2.ZERO
+	var centre := (
+		(camera.get_parent() as Node2D).global_position
+		if camera.get_parent() is Node2D
+		else Vector2.ZERO
+	)
 	var half := camera.get_viewport_rect().size / camera.zoom / 2.0
 	var low := Vector2(camera.limit_left, camera.limit_top) + half
 	var high := Vector2(camera.limit_right, camera.limit_bottom) - half

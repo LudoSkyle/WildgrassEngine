@@ -60,4 +60,6 @@ func _set_shader_global(value: float) -> void:
 ## globals are loaded at start; the server's own list is for the editor only.
 static func declare_shader_global() -> void:
 	if not ProjectSettings.has_setting("shader_globals/" + SHADER_GLOBAL):
-		RenderingServer.global_shader_parameter_add(SHADER_GLOBAL, RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0)
+		RenderingServer.global_shader_parameter_add(
+			SHADER_GLOBAL, RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0
+		)

@@ -18,8 +18,17 @@ var _berries: WgBerriesService
 func before_test() -> void:
 	_world = World.new(self)
 	_world.sandbox.write_json("config/daytime.json", {"source": "game"})
-	_world.sandbox.write_json("config/berries.json", {"planted_sheet": "res://planted.png", "sheets": "res://berry_{number}_{id}.png"})
-	_world.sandbox.write_json("config/bag.json", {"max_count": 10, "pockets": [{"id": "items", "name": "Items"}, {"id": "berries", "name": "Berries"}]})
+	_world.sandbox.write_json(
+		"config/berries.json",
+		{"planted_sheet": "res://planted.png", "sheets": "res://berry_{number}_{id}.png"}
+	)
+	_world.sandbox.write_json(
+		"config/bag.json",
+		{
+			"max_count": 10,
+			"pockets": [{"id": "items", "name": "Items"}, {"id": "berries", "name": "Berries"}]
+		}
+	)
 	var map := _world.map({}, Vector2i(12, 12))
 	_world.maps._ids[map] = MAP
 	_world.maps.current_id = MAP
@@ -49,12 +58,17 @@ func after_test() -> void:
 	_world.cleanup()
 
 
-func _berry(id: StringName, number: int, growth: float, drain: float, low: int, high: int) -> WgItem:
+func _berry(
+	id: StringName, number: int, growth: float, drain: float, low: int, high: int
+) -> WgItem:
 	var item := WgItem.new()
 	item.id = id
 	item.pocket = &"berries"
 	item.stacks = true
-	item.data = {"number": number, "berry": {"growth_hours": growth, "drain_hours": drain, "min_yield": low, "max_yield": high}}
+	item.data = {
+		"number": number,
+		"berry": {"growth_hours": growth, "drain_hours": drain, "min_yield": low, "max_yield": high}
+	}
 	_world.items.register(item)
 	return item
 
@@ -64,7 +78,9 @@ func _sheet(path: String) -> Texture2D:
 	if path.contains("missing"):
 		return null
 	if not _sheets.has(path):
-		_sheets[path] = ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
+		_sheets[path] = ImageTexture.create_from_image(
+			Image.create(64, 64, false, Image.FORMAT_RGBA8)
+		)
 	return _sheets[path]
 
 
@@ -123,8 +139,17 @@ func test_what_is_not_a_berry_is_not_planted_and_said() -> void:
 	assert_bool(_berries.plant(MAP, "Event1", &"stone")).is_false()
 	assert_bool(_berries.set_tree(MAP, "Event1", &"nothing", 2)).is_false()
 	assert_int(_berries.stage(MAP, "Event1")).is_equal(-1)
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("is not a berry"))).is_equal([
-		"WARN stone is not a berry: nothing planted on Event1 of garden", "WARN nothing is not a berry: nothing planted on Event1 of garden"])
+	(
+		assert_array(
+			_world.logged.filter(func(line: String) -> bool: return line.contains("is not a berry"))
+		)
+		. is_equal(
+			[
+				"WARN stone is not a berry: nothing planted on Event1 of garden",
+				"WARN nothing is not a berry: nothing planted on Event1 of garden"
+			]
+		)
+	)
 
 
 func test_a_berry_with_no_growth_is_grown_at_once() -> void:
@@ -171,7 +196,11 @@ func test_watered_every_stage_it_gives_its_most_never_more() -> void:
 	_berry(&"wet_berry", 2, 16.0, 4.0, 2, 5)
 	_berries.plant(MAP, "Event1", &"wet_berry")
 	for stage in 4:
-		assert_bool(_berries.water(MAP, "Event1")).override_failure_message("stage %d" % stage).is_true()
+		(
+			assert_bool(_berries.water(MAP, "Event1"))
+			. override_failure_message("stage %d" % stage)
+			. is_true()
+		)
 		_later(240.0)
 	assert_int(_berries.stage(MAP, "Event1")).is_equal(4)
 	assert_int(_berries.yield_of(MAP, "Event1")).is_equal(5)
@@ -189,20 +218,43 @@ func test_watered_again_on_the_same_stage_it_counts_once_and_a_new_soil_is_dry()
 	assert_int(_berries.stage(MAP, "Event1")).is_equal(0)
 	assert_int(_berries.yield_of(MAP, "Event1")).is_equal(3)
 	# A save that says more stages than there are gives the most, no more.
-	_berries.restore({"trees": {"garden": {"Event1": {"berry": "thirsty_berry", "stage": 4, "at": 0.0, "watered": [0, 1, 2, 3, 3, 5]}}}})
+	_berries.restore(
+		{
+			"trees":
+			{
+				"garden":
+				{
+					"Event1":
+					{"berry": "thirsty_berry", "stage": 4, "at": 0.0, "watered": [0, 1, 2, 3, 3, 5]}
+				}
+			}
+		}
+	)
 	assert_int(_berries.yield_of(MAP, "Event1")).is_equal(6)
 
 
 func test_a_grown_tree_s_berries_go_to_the_bag_and_the_soil_is_left() -> void:
 	var told := []
-	_berries.changed.connect(func(map_id: StringName, place: String) -> void: told.append([map_id, place]))
+	_berries.changed.connect(
+		func(map_id: StringName, place: String) -> void: told.append([map_id, place])
+	)
 	_berries.plant(MAP, "Event1", &"oran_berry")
 	assert_int(_berries.take(MAP, "Event1")).is_equal(0)
 	_later(960.0)
 	assert_int(_berries.take(MAP, "Event1")).is_equal(2)
 	assert_int(_world.bag.count(&"oran_berry")).is_equal(2)
 	# The soil left: no tree, neither dry nor giving.
-	assert_array([_berries.stage(MAP, "Event1"), _berries.is_dry(MAP, "Event1"), _berries.yield_of(MAP, "Event1"), _berries.water(MAP, "Event1")]).is_equal([-1, false, 0, false])
+	(
+		assert_array(
+			[
+				_berries.stage(MAP, "Event1"),
+				_berries.is_dry(MAP, "Event1"),
+				_berries.yield_of(MAP, "Event1"),
+				_berries.water(MAP, "Event1")
+			]
+		)
+		. is_equal([-1, false, 0, false])
+	)
 	assert_int(_berries.take(MAP, "Event1")).is_equal(0)
 	assert_array(told).is_equal([[MAP, "Event1"], [MAP, "Event1"]])
 
@@ -224,9 +276,30 @@ func test_every_tree_is_saved_restored_and_a_new_game_has_none() -> void:
 	_berries.reset()
 	assert_int(_berries.stage(MAP, "Event1")).is_equal(-1)
 	_berries.restore(saved)
-	assert_array([_berries.stage(MAP, "Event1"), _berries.stage(&"other", "Event7"), _berries.is_dry(MAP, "Event1"), (_berries.state()["trees"]["garden"]["Event1"]["watered"] as Array)]).is_equal([1, 2, false, [0]])
-	_berries.restore({"trees": {"garden": {"Event2": {"stage": 2}, "Event3": "nonsense"}, "nowhere": 3}})
-	assert_array([_berries.stage(MAP, "Event1"), _berries.stage(MAP, "Event2"), _berries.stage(MAP, "Event3")]).is_equal([-1, -1, -1])
+	(
+		assert_array(
+			[
+				_berries.stage(MAP, "Event1"),
+				_berries.stage(&"other", "Event7"),
+				_berries.is_dry(MAP, "Event1"),
+				_berries.state()["trees"]["garden"]["Event1"]["watered"] as Array
+			]
+		)
+		. is_equal([1, 2, false, [0]])
+	)
+	_berries.restore(
+		{"trees": {"garden": {"Event2": {"stage": 2}, "Event3": "nonsense"}, "nowhere": 3}}
+	)
+	(
+		assert_array(
+			[
+				_berries.stage(MAP, "Event1"),
+				_berries.stage(MAP, "Event2"),
+				_berries.stage(MAP, "Event3")
+			]
+		)
+		. is_equal([-1, -1, -1])
+	)
 	assert_dict(_berries.state()).is_equal({"trees": {}})
 	# A harvest's soil is kept.
 	_berries.set_tree(MAP, "Event1", &"oran_berry")
@@ -234,7 +307,16 @@ func test_every_tree_is_saved_restored_and_a_new_game_has_none() -> void:
 	saved = JSON.parse_string(JSON.stringify(_berries.state()))
 	_berries.reset()
 	_berries.restore(saved)
-	assert_array([_berries.stage(MAP, "Event1"), _berries.berry(MAP, "Event1"), (_berries.state()["trees"] as Dictionary).has("garden")]).is_equal([-1, &"", true])
+	(
+		assert_array(
+			[
+				_berries.stage(MAP, "Event1"),
+				_berries.berry(MAP, "Event1"),
+				(_berries.state()["trees"] as Dictionary).has("garden")
+			]
+		)
+		. is_equal([-1, &"", true])
+	)
 
 
 func test_a_tree_on_the_map_shows_its_stage_and_the_soil_its_page() -> void:
@@ -248,7 +330,14 @@ func test_a_tree_on_the_map_shows_its_stage_and_the_soil_its_page() -> void:
 		_berries.advance(1.0)
 		rows.append(_shown(event).slice(0, 2))
 	var grown := _sheet("res://berry_155_oran_berry.png")
-	assert_array(rows).is_equal([[grown, Vector2i.DOWN], [grown, Vector2i.LEFT], [grown, Vector2i.RIGHT], [grown, Vector2i.UP]])
+	assert_array(rows).is_equal(
+		[
+			[grown, Vector2i.DOWN],
+			[grown, Vector2i.LEFT],
+			[grown, Vector2i.RIGHT],
+			[grown, Vector2i.UP]
+		]
+	)
 	# The look stays over the page when the page is shown again.
 	_world.events.refresh(event)
 	event.apply_page(event.page)
@@ -285,7 +374,9 @@ func test_the_trees_shown_are_looked_at_once_a_second() -> void:
 func test_a_map_shown_shows_its_trees_set_meanwhile_and_a_sheet_missing_is_said_once() -> void:
 	var event := _tree_event(Vector2i(5, 5))
 	var other := _tree_event(Vector2i(7, 5), 2)
-	_berries.restore({"trees": {"garden": {"Event1": {"berry": "oran_berry", "stage": 4, "at": 1000.0}}}})
+	_berries.restore(
+		{"trees": {"garden": {"Event1": {"berry": "oran_berry", "stage": 4, "at": 1000.0}}}}
+	)
 	assert_object(_shown(event)[0]).is_same(_sheet("res://berry_155_oran_berry.png"))
 	assert_object(_shown(other)[0]).is_null()
 	var config := _world.config.get_config(&"berries") as WgBerriesConfig
@@ -295,7 +386,12 @@ func test_a_map_shown_shows_its_trees_set_meanwhile_and_a_sheet_missing_is_said_
 	_berries.plant(MAP, "Event3", &"oran_berry")
 	_world.maps.map_changed.emit(_world.maps.current)
 	assert_array(_shown(other)).is_equal([null, Vector2i.DOWN, false, true])
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("no sheet"))).is_equal(["WARN no sheet res://missing.png"])
+	(
+		assert_array(
+			_world.logged.filter(func(line: String) -> bool: return line.contains("no sheet"))
+		)
+		. is_equal(["WARN no sheet res://missing.png"])
+	)
 
 
 func test_the_watering_can_waters_the_tree_faced_when_dry_asking_first() -> void:
@@ -306,7 +402,9 @@ func test_the_watering_can_waters_the_tree_faced_when_dry_asking_first() -> void
 	var use := func() -> void: used[0] = await _world.bag.use(&"sprayduck")
 	use.call()
 	_write()
-	assert_str(_world.dialogue.box.shown_text()).is_equal("The soil is dry... Would you like to water it?")
+	assert_str(_world.dialogue.box.shown_text()).is_equal(
+		"The soil is dry... Would you like to water it?"
+	)
 	_press("ui_down")
 	_press("ui_accept")
 	await await_idle_frame()
@@ -315,14 +413,18 @@ func test_the_watering_can_waters_the_tree_faced_when_dry_asking_first() -> void
 	_write()
 	_press("ui_accept")
 	_write()
-	assert_str(_world.dialogue.box.shown_text()).is_equal("You watered the soil, and now it's nice and damp.")
+	assert_str(_world.dialogue.box.shown_text()).is_equal(
+		"You watered the soil, and now it's nice and damp."
+	)
 	assert_bool(_berries.is_dry(MAP, "Event1")).is_false()
 	_press("ui_accept")
 	await await_idle_frame()
 	# Damp: said; never used up.
 	use.call()
 	_write()
-	assert_str(_world.dialogue.box.shown_text()).is_equal("The soil is damp. You don't have to water it.")
+	assert_str(_world.dialogue.box.shown_text()).is_equal(
+		"The soil is damp. You don't have to water it."
+	)
 	_press("ui_accept")
 	await await_idle_frame()
 	assert_int(_world.bag.count(&"sprayduck")).is_equal(1)
@@ -345,7 +447,9 @@ func test_the_watering_can_does_nothing_facing_no_tree_that_grows() -> void:
 	_player.place_at(Vector2i(5, 6))
 	_world.bag.use(&"sprayduck")
 	_write()
-	assert_str(_world.dialogue.box.shown_text()).is_equal("The soil is dry... Would you like to water it?")
+	assert_str(_world.dialogue.box.shown_text()).is_equal(
+		"The soil is dry... Would you like to water it?"
+	)
 
 
 func test_the_bag_s_plant_mode_gives_back_a_berry_only() -> void:
@@ -367,7 +471,9 @@ func test_minutes_follow_the_game_s_own_time_or_the_player_s_clock() -> void:
 	_world.daytime.advance(30.0)
 	assert_float(_world.daytime.minutes() - start).is_equal_approx(30.0, 0.001)
 	(_world.config.get_config(&"daytime") as WgDaytimeConfig).source = "real"
-	assert_float(_world.daytime.minutes()).is_equal_approx(Time.get_unix_time_from_system() / 60.0, 0.1)
+	assert_float(_world.daytime.minutes()).is_equal_approx(
+		Time.get_unix_time_from_system() / 60.0, 0.1
+	)
 
 
 func _press(action: String) -> void:

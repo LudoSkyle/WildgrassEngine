@@ -46,7 +46,10 @@ func _autorun(commands: Array[WgEventCommand]) -> WgEvent:
 	event.event_id = 1
 	event.walkers = _world.walkers
 	event.position = _world.tiles.center_of(Vector2i(2, 2))
-	event.pages = [Events.page(commands, {"trigger": WgEventPage.Trigger.AUTORUN}), Events.page([], {"condition": "local:A"})]
+	event.pages = [
+		Events.page(commands, {"trigger": WgEventPage.Trigger.AUTORUN}),
+		Events.page([], {"condition": "local:A"})
+	]
 	_world.maps.current.entities_node().add_child(event)
 	event.set_process(false)
 	_world.events.refresh(event)
@@ -145,8 +148,32 @@ func test_pictures_shown_from_variables_moved_turned_toned_and_erased() -> void:
 	_autorun([shown, moved, turned, toned] as Array[WgEventCommand])
 	_advance(1)
 	var picture := _world.screen.picture(7)
-	assert_array([picture["texture"], picture["origin"], picture["position"], picture["zoom"], picture["opacity"], picture["blend"], picture["tone"], picture["angle"]]) \
-		.is_equal([_texture, Screen.Origin.CENTER, Vector2(20, 50), Vector2(150, 150), 100.0, Screen.Blend.SUBTRACT, Vector4(0, 60, 0, 0), 2.0])
+	(
+		assert_array(
+			[
+				picture["texture"],
+				picture["origin"],
+				picture["position"],
+				picture["zoom"],
+				picture["opacity"],
+				picture["blend"],
+				picture["tone"],
+				picture["angle"]
+			]
+		)
+		. is_equal(
+			[
+				_texture,
+				Screen.Origin.CENTER,
+				Vector2(20, 50),
+				Vector2(150, 150),
+				100.0,
+				Screen.Blend.SUBTRACT,
+				Vector4(0, 60, 0, 0),
+				2.0
+			]
+		)
+	)
 	_again()
 	_autorun([_picture(WgEventPicture.Action.ERASE, 7)] as Array[WgEventCommand])
 	_advance(2)
@@ -205,7 +232,9 @@ func test_the_weather_is_set() -> void:
 
 
 func test_a_fade_fades_its_own_sound_only() -> void:
-	for faded_kind: WgEventFadeSound.Kind in [WgEventFadeSound.Kind.MUSIC, WgEventFadeSound.Kind.AMBIENCE]:
+	for faded_kind: WgEventFadeSound.Kind in [
+		WgEventFadeSound.Kind.MUSIC, WgEventFadeSound.Kind.AMBIENCE
+	]:
 		var commands: Array[WgEventCommand] = []
 		for kind: WgEventSound.Kind in [WgEventSound.Kind.MUSIC, WgEventSound.Kind.AMBIENCE]:
 			var sound := WgEventSound.new()
@@ -219,13 +248,17 @@ func test_a_fade_fades_its_own_sound_only() -> void:
 		_advance(1)
 		var audio := _world.audio
 		var music_left := faded_kind == WgEventFadeSound.Kind.AMBIENCE
-		assert_array([audio.music.name, audio.ambience.name]).is_equal([&"a" if music_left else &"", &"" if music_left else &"a"])
+		assert_array([audio.music.name, audio.ambience.name]).is_equal(
+			[&"a" if music_left else &"", &"" if music_left else &"a"]
+		)
 		_again()
 
 
 func test_sounds_play_fade_stop_and_come_back() -> void:
 	var commands: Array[WgEventCommand] = []
-	for kind: WgEventSound.Kind in [WgEventSound.Kind.MUSIC, WgEventSound.Kind.AMBIENCE, WgEventSound.Kind.EFFECT]:
+	for kind: WgEventSound.Kind in [
+		WgEventSound.Kind.MUSIC, WgEventSound.Kind.AMBIENCE, WgEventSound.Kind.EFFECT
+	]:
 		var sound := WgEventSound.new()
 		sound.kind = kind
 		sound.sound = &"a"
@@ -243,8 +276,13 @@ func test_sounds_play_fade_stop_and_come_back() -> void:
 	_autorun(commands)
 	_advance(1)
 	var audio := _world.audio
-	assert_array([audio.music.name, audio.ambience.name, audio.ambience.current.playing]).is_equal([&"", &"", false])
-	assert_bool(audio.voices.any(func(voice: AudioStreamPlayer) -> bool: return voice.playing)).is_false()
+	assert_array([audio.music.name, audio.ambience.name, audio.ambience.current.playing]).is_equal(
+		[&"", &"", false]
+	)
+	(
+		assert_bool(audio.voices.any(func(voice: AudioStreamPlayer) -> bool: return voice.playing))
+		. is_false()
+	)
 	_again()
 	var jingle := WgEventSound.new()
 	jingle.kind = WgEventSound.Kind.JINGLE
@@ -254,6 +292,19 @@ func test_sounds_play_fade_stop_and_come_back() -> void:
 	_autorun([WgEventRestoreSound.new(), jingle, empty] as Array[WgEventCommand])
 	_advance(1)
 	assert_bool(_done()).is_true()
-	assert_array([audio.music.name, audio.music.playing()["volume"], snappedf(audio.music.current.pitch_scale, 0.001), audio.ambience.name]).is_equal([&"a", 0.8, 1.2, &"a"])
+	(
+		assert_array(
+			[
+				audio.music.name,
+				audio.music.playing()["volume"],
+				snappedf(audio.music.current.pitch_scale, 0.001),
+				audio.ambience.name
+			]
+		)
+		. is_equal([&"a", 0.8, 1.2, &"a"])
+	)
 	assert_bool(audio.is_jingle_playing()).is_true()
-	assert_bool(audio.voices.any(func(voice: AudioStreamPlayer) -> bool: return voice.playing)).is_false()
+	(
+		assert_bool(audio.voices.any(func(voice: AudioStreamPlayer) -> bool: return voice.playing))
+		. is_false()
+	)

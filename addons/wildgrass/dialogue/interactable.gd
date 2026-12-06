@@ -12,7 +12,10 @@ signal interacted(walker: WgWalker)
 const GROUP := &"wildgrass_interactables"
 ## `sides` flags, by the direction the player faces.
 const SIDES: Dictionary[Vector2i, int] = {
-	Vector2i.UP: 1, Vector2i.DOWN: 2, Vector2i.LEFT: 4, Vector2i.RIGHT: 8,
+	Vector2i.UP: 1,
+	Vector2i.DOWN: 2,
+	Vector2i.LEFT: 4,
+	Vector2i.RIGHT: 8,
 }
 
 ## Cells covered, from its own to the right and down.

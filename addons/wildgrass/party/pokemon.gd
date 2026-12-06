@@ -11,15 +11,23 @@ extends Resource
 enum Gender { NONE, MALE, FEMALE }
 
 ## The stats, in the order the reference keeps them.
-const STATS: Array[StringName] = [&"hp", &"attack", &"defense", &"speed", &"special_attack", &"special_defense"]
+const STATS: Array[StringName] = [
+	&"hp", &"attack", &"defense", &"speed", &"special_attack", &"special_defense"
+]
 ## The statuses a Pokémon keeps out of battle.
-const STATUSES: Array[StringName] = [&"poison", &"paralysis", &"burn", &"sleep", &"freeze", &"toxic"]
+const STATUSES: Array[StringName] = [
+	&"poison", &"paralysis", &"burn", &"sleep", &"freeze", &"toxic"
+]
 ## Its contest conditions.
-const CONDITIONS: Array[StringName] = [&"cool", &"beautiful", &"cute", &"clever", &"tough", &"sheen"]
+const CONDITIONS: Array[StringName] = [
+	&"cool", &"beautiful", &"cute", &"clever", &"tough", &"sheen"
+]
 ## The most moves it knows.
 const MOVES := 4
 ## The stats a level gained shows, in the reference's order.
-const GROWN_STATS: Array[StringName] = [&"hp", &"attack", &"defense", &"special_attack", &"special_defense", &"speed"]
+const GROWN_STATS: Array[StringName] = [
+	&"hp", &"attack", &"defense", &"special_attack", &"special_defense", &"speed"
+]
 ## Below this, the code's low 16 bits make it shiny: 1 in 4096.
 const SHINY_RATE := 16
 
@@ -118,7 +126,22 @@ func stat(stat_name: StringName) -> int:
 		return 0
 	var factor := nature_found.factor(stat_name) if nature_found != null else 100
 	@warning_ignore("integer_division")
-	return ((2 * data.base_stats.get(stat_name, 0) + evs.get(stat_name, 0) / 4 + ivs.get(stat_name, 0)) * level / 100 + 5) * factor / 100
+	return (
+		(
+			(
+				(
+					2 * data.base_stats.get(stat_name, 0)
+					+ evs.get(stat_name, 0) / 4
+					+ ivs.get(stat_name, 0)
+				)
+				* level
+				/ 100
+			)
+			+ 5
+		)
+		* factor
+		/ 100
+	)
 
 
 ## Its most HP; 0 if not bound.
@@ -129,7 +152,15 @@ func max_hp() -> int:
 	if species == &"shedinja":
 		return 1
 	@warning_ignore("integer_division")
-	return (ivs.get(&"hp", 0) + 2 * data.base_stats.get(&"hp", 0) + evs.get(&"hp", 0) / 4) * level / 100 + 10 + level
+	return (
+		(
+			(ivs.get(&"hp", 0) + 2 * data.base_stats.get(&"hp", 0) + evs.get(&"hp", 0) / 4)
+			* level
+			/ 100
+		)
+		+ 10
+		+ level
+	)
 
 
 ## Sets its HP within 0 and `max_hp()`; at 0 its status ends.
@@ -205,7 +236,9 @@ func set_level(value: int) -> void:
 		return
 	level = clampi(value, 1, maker.level_limit)
 	var data := form_data()
-	experience = WgExperience.total(data.growth_rate if data != null else WgExperience.Growth.NORMAL, level)
+	experience = WgExperience.total(
+		data.growth_rate if data != null else WgExperience.Growth.NORMAL, level
+	)
 
 
 ## Gains `amount` experience (feature 33): it counts up through each
@@ -320,7 +353,9 @@ func to_data() -> Dictionary:
 	for property in _fields():
 		var field: String = property["name"]
 		if field == "moves":
-			data[field] = moves.map(func(slot: WgMoveSlot) -> Array: return [String(slot.move), slot.pp, slot.max_pp])
+			data[field] = moves.map(
+				func(slot: WgMoveSlot) -> Array: return [String(slot.move), slot.pp, slot.max_pp]
+			)
 		else:
 			data[field] = _plain(get(field))
 	return data
@@ -347,11 +382,11 @@ static func from_data(data: Dictionary) -> WgPokemon:
 			TYPE_DICTIONARY:
 				var kept: Dictionary = pokemon.get(field)
 				kept.clear()
-				for key: Variant in (value as Dictionary if value is Dictionary else {}):
+				for key: Variant in value as Dictionary if value is Dictionary else {}:
 					kept[StringName(str(key))] = int(value[key])
 			TYPE_ARRAY:
 				if field == "moves":
-					for slot: Variant in (value as Array if value is Array else []):
+					for slot: Variant in value as Array if value is Array else []:
 						var given: Array = slot if slot is Array else []
 						if given.size() == 3:
 							var made := WgMoveSlot.of(StringName(str(given[0])), int(given[2]))
@@ -359,7 +394,7 @@ static func from_data(data: Dictionary) -> WgPokemon:
 							pokemon.moves.append(made)
 				else:
 					var listed: Array = pokemon.get(field)
-					for item: Variant in (value as Array if value is Array else []):
+					for item: Variant in value as Array if value is Array else []:
 						listed.append(StringName(str(item)))
 	return pokemon
 
@@ -368,7 +403,10 @@ static func from_data(data: Dictionary) -> WgPokemon:
 func _fields() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for property in get_property_list():
-		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and property["usage"] & PROPERTY_USAGE_STORAGE:
+		if (
+			property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE
+			and property["usage"] & PROPERTY_USAGE_STORAGE
+		):
 			found.append(property)
 	return found
 

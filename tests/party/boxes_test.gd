@@ -28,7 +28,10 @@ func test_stored_in_the_current_box_then_the_next_with_room_then_a_new_one() -> 
 	var made: Array[WgPokemon] = []
 	for index in 5:
 		made.append(_world.make(&"aquamon"))
-	assert_array(made.map(func(pokemon: WgPokemon) -> int: return _world.boxes.store(pokemon))).is_equal([0, 0, 1, 1, 2])
+	(
+		assert_array(made.map(func(pokemon: WgPokemon) -> int: return _world.boxes.store(pokemon)))
+		. is_equal([0, 0, 1, 1, 2])
+	)
 	assert_int(_world.boxes.count()).is_equal(3)
 	assert_object(_world.boxes.at(1, 0)).is_same(made[2])
 	assert_int(_world.boxes.current).is_equal(2)
@@ -82,7 +85,9 @@ func test_the_party_receives_while_it_has_room_then_the_boxes_the_flag_says_wher
 	for index in 3:
 		_world.party.receive(_world.make(&"aquamon"))
 	assert_bool(_world.party.can_receive()).is_false()
-	assert_dict(_world.party.receive(_world.make(&"aquamon"))).is_equal({"where": &"none", "box": -1})
+	assert_dict(_world.party.receive(_world.make(&"aquamon"))).is_equal(
+		{"where": &"none", "box": -1}
+	)
 
 
 func test_the_current_box_written_to_its_story_value() -> void:

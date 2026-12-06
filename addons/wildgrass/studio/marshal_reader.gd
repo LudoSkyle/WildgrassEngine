@@ -138,11 +138,17 @@ func _value() -> Variant:
 				_symbol()
 				_value()
 			return wrapped
-		"\"":
+		'"':
 			return _keep(_raw().get_string_from_utf8())
 		"f":
 			var text := _raw().get_string_from_ascii()
-			return _keep(INF if text == "inf" else -INF if text == "-inf" else NAN if text == "nan" else text.to_float())
+			return _keep(
+				(
+					INF
+					if text == "inf"
+					else -INF if text == "-inf" else NAN if text == "nan" else text.to_float()
+				)
+			)
 		"l":
 			var negative := char(_byte()) == "-"
 			var size := _int() * 2
