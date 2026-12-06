@@ -9,7 +9,9 @@ var _changes: Array[String] = []
 func before_test() -> void:
 	_world = World.new(self)
 	_changes = []
-	_world.weather.changed.connect(func(old: StringName, new: StringName) -> void: _changes.append("%s>%s" % [old, new]))
+	_world.weather.changed.connect(
+		func(old: StringName, new: StringName) -> void: _changes.append("%s>%s" % [old, new])
+	)
 
 
 func after_test() -> void:
@@ -37,7 +39,10 @@ func test_weathers_are_registered_else_in_the_folder_else_a_source_s() -> void:
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "weather")
 	ResourceSaver.save(_weather(&"rain"), _world.sandbox.root + "weather/rain.tres")
 	_world.weather.register(_weather(&"snow"))
-	_world.weather.add_source(func(id: StringName) -> WgWeather: return _weather(&"") if id == &"fog" else null, func() -> Array: return [&"fog"])
+	_world.weather.add_source(
+		func(id: StringName) -> WgWeather: return _weather(&"") if id == &"fog" else null,
+		func() -> Array: return [&"fog"]
+	)
 	assert_str(_world.weather.find(&"rain").id).is_equal("rain")
 	assert_str(_world.weather.find(&"fog").id).is_equal("fog")
 	assert_array(_world.weather.ids()).is_equal([&"none", &"snow", &"rain", &"fog"])
@@ -85,7 +90,9 @@ func test_a_particle_s_picture_follows_its_rank_and_splashes_take_their_share() 
 	var rain := _weather(&"rain")
 	var pictures: Array[Texture2D] = []
 	for size: int in [1, 2, 3, 9]:
-		pictures.append(ImageTexture.create_from_image(Image.create(size, 1, false, Image.FORMAT_RGBA8)))
+		pictures.append(
+			ImageTexture.create_from_image(Image.create(size, 1, false, Image.FORMAT_RGBA8))
+		)
 	rain.particles.assign(pictures.slice(0, 3))
 	rain.splashes.assign([pictures[3]])
 	var widths: Array[int] = []

@@ -27,9 +27,13 @@ func _battle(own: WgPokemon, foe: WgPokemon, seed := 1, kind := &"wild") -> WgBa
 func test_the_faster_always_gets_away_and_its_stages_do_not_count() -> void:
 	# 122 against 120: the formula alone would give 130 of 256.
 	for seed in 40:
-		var battle := _battle(_world.make(&"plainmon", [&"tackle"], 51), _world.make(&"flamon"), seed)
+		var battle := _battle(
+			_world.make(&"plainmon", [&"tackle"], 51), _world.make(&"flamon"), seed
+		)
 		battle.sides[0][0].stages[&"speed"] = -6
-		assert_array(World.keys(battle.choose(WgBattleChoice.run()))).is_equal(["wg.battle.got_away"])
+		assert_array(World.keys(battle.choose(WgBattleChoice.run()))).is_equal(
+			["wg.battle.got_away"]
+		)
 		assert_str(battle.result).is_equal("fled")
 		assert_bool(battle.is_over()).is_true()
 		assert_str(battle.needs()["kind"]).is_equal("none")
@@ -38,14 +42,18 @@ func test_the_faster_always_gets_away_and_its_stages_do_not_count() -> void:
 func test_after_enough_tries_the_slower_always_gets_away() -> void:
 	# Level 25: speed 62. 62 × 32 / 30 = 66 of 256, + 30 a try: past 255 at 7.
 	for seed in 40:
-		var battle := _battle(_world.make(&"plainmon", [&"growl"], 25), _world.make(&"flamon", [&"growl"]), seed)
+		var battle := _battle(
+			_world.make(&"plainmon", [&"growl"], 25), _world.make(&"flamon", [&"growl"]), seed
+		)
 		battle.flee_tries = 7
 		battle.choose(WgBattleChoice.run())
 		assert_str(battle.result).is_equal("fled")
 
 
 func test_a_ghost_always_gets_away() -> void:
-	var battle := _battle(_world.make(&"spookmon", [&"tackle"], 5), _world.make(&"flamon", [&"tackle"], 100))
+	var battle := _battle(
+		_world.make(&"spookmon", [&"tackle"], 5), _world.make(&"flamon", [&"tackle"], 100)
+	)
 	assert_array(World.keys(battle.choose(WgBattleChoice.run()))).is_equal(["wg.battle.got_away"])
 
 
@@ -70,7 +78,9 @@ func test_at_the_same_speed_one_in_two_then_more_each_try() -> void:
 
 
 func test_a_failed_escape_leaves_the_turn_to_the_foe() -> void:
-	var battle := _battle(_world.make(&"plainmon", [&"tackle"], 5), _world.make(&"flamon", [&"tackle"], 100))
+	var battle := _battle(
+		_world.make(&"plainmon", [&"tackle"], 5), _world.make(&"flamon", [&"tackle"], 100)
+	)
 	assert_array(World.keys(battle.choose(WgBattleChoice.run()))).is_equal(["wg.battle.no_escape"])
 	assert_bool(battle.has_chosen()).is_true()
 	var keys := World.keys(battle.play_turn())
@@ -80,7 +90,9 @@ func test_a_failed_escape_leaves_the_turn_to_the_foe() -> void:
 
 
 func test_the_tries_count_again_once_the_player_attacks() -> void:
-	var battle := _battle(_world.make(&"plainmon", [&"growl"], 5), _world.make(&"flamon", [&"growl"], 100))
+	var battle := _battle(
+		_world.make(&"plainmon", [&"growl"], 5), _world.make(&"flamon", [&"growl"], 100)
+	)
 	battle.choose(WgBattleChoice.run())
 	battle.play_turn()
 	battle.choose(WgBattleChoice.run())
@@ -92,11 +104,15 @@ func test_the_tries_count_again_once_the_player_attacks() -> void:
 
 
 func test_no_running_from_a_trainer_nor_when_not_allowed() -> void:
-	var battle := _battle(_world.make(&"plainmon", [&"tackle"], 100), _world.make(&"flamon"), 1, &"trainer")
+	var battle := _battle(
+		_world.make(&"plainmon", [&"tackle"], 100), _world.make(&"flamon"), 1, &"trainer"
+	)
 	assert_array(World.keys(battle.choose(WgBattleChoice.run()))).is_equal(["wg.battle.no_running"])
 	assert_bool(battle.has_chosen()).is_false()
 	assert_bool(battle.is_over()).is_false()
 	var held := _battle(_world.make(&"spookmon", [&"tackle"], 100), _world.make(&"flamon"))
 	held.setup.can_flee = false
-	assert_array(World.keys(held.choose(WgBattleChoice.run()))).is_equal(["wg.battle.cannot_escape"])
+	assert_array(World.keys(held.choose(WgBattleChoice.run()))).is_equal(
+		["wg.battle.cannot_escape"]
+	)
 	assert_bool(held.has_chosen()).is_false()

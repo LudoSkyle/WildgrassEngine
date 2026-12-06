@@ -57,7 +57,9 @@ func test_the_game_s_own_hour_moves_with_the_game_clock_and_counts_days() -> voi
 func test_the_tint_glides_between_marks_and_holds_on_a_plateau() -> void:
 	var daytime := _world.daytime
 	assert_str(_color(daytime.tint(3.0))).is_equal("0.38 0.44 0.78")
-	assert_str(_color(daytime.tint(6.0))).is_equal(_color(Color(0.38, 0.44, 0.78).lerp(Color(0.96, 0.86, 0.92), 0.5)))
+	assert_str(_color(daytime.tint(6.0))).is_equal(
+		_color(Color(0.38, 0.44, 0.78).lerp(Color(0.96, 0.86, 0.92), 0.5))
+	)
 	assert_str(_color(daytime.tint(12.0))).is_equal("1.00 1.00 1.00")
 	assert_str(_color(daytime.tint(19.0))).is_equal("1.00 0.76 0.58")
 	assert_float(daytime.light(12.0)).is_equal(0.0)
@@ -79,14 +81,25 @@ func test_the_day_goes_round_past_the_last_mark() -> void:
 
 
 func test_moments_tints_may_be_written_as_text_or_numbers() -> void:
-	_settings({"moments": {"day": {"tint": "#ff8000", "light": 0}, "night": {"tint": [0.1, 0.2, 0.3], "light": 1}}, "keys": [[0, "night"], [12, "day"]]})
+	_settings(
+		{
+			"moments":
+			{
+				"day": {"tint": "#ff8000", "light": 0},
+				"night": {"tint": [0.1, 0.2, 0.3], "light": 1}
+			},
+			"keys": [[0, "night"], [12, "day"]]
+		}
+	)
 	assert_str(_color(_world.daytime.tint(12.0))).is_equal("1.00 0.50 0.00")
 	assert_str(_color(_world.daytime.tint(0.0))).is_equal("0.10 0.20 0.30")
 
 
 func test_a_moment_change_is_told_once() -> void:
 	var changes: Array[String] = []
-	_world.daytime.moment_changed.connect(func(old: StringName, new: StringName) -> void: changes.append("%s>%s" % [old, new]))
+	_world.daytime.moment_changed.connect(
+		func(old: StringName, new: StringName) -> void: changes.append("%s>%s" % [old, new])
+	)
 	_world.daytime.forced_hour = 12.0
 	_world.daytime.advance(0.1)
 	_world.daytime.forced_hour = 19.0
@@ -117,29 +130,51 @@ func test_the_game_s_own_hour_is_saved_and_a_new_game_starts_at_the_start_hour()
 
 func test_a_wrong_config_is_corrected() -> void:
 	var settings := WgDaytimeConfig.new()
-	var problems := settings.load_data({"start_hour": 30, "minutes_per_second": -1, "keys": [[5, "night"], [3, "day"], [7, "noon"], "x"]}, "daytime.json")
-	assert_array(Array(problems)).is_equal([
-		"daytime.json: minutes_per_second cannot be negative, got -1.0; using 1",
-		"daytime.json: start_hour must be from 0 to 24, got 30.0; using 12",
-		"daytime.json: keys: [3,\"day\"] is out of order; left out",
-		"daytime.json: keys: [7,\"noon\"] is not [hour, a moment]; left out",
-		"daytime.json: keys: \"x\" is not [hour, a moment]; left out",
-	])
+	var problems := settings.load_data(
+		{
+			"start_hour": 30,
+			"minutes_per_second": -1,
+			"keys": [[5, "night"], [3, "day"], [7, "noon"], "x"]
+		},
+		"daytime.json"
+	)
+	(
+		assert_array(Array(problems))
+		. is_equal(
+			[
+				"daytime.json: minutes_per_second cannot be negative, got -1.0; using 1",
+				"daytime.json: start_hour must be from 0 to 24, got 30.0; using 12",
+				'daytime.json: keys: [3,"day"] is out of order; left out',
+				'daytime.json: keys: [7,"noon"] is not [hour, a moment]; left out',
+				'daytime.json: keys: "x" is not [hour, a moment]; left out',
+			]
+		)
+	)
 	assert_that(settings.keys).is_equal([[5.0, "night"]])
 	var empty := WgDaytimeConfig.new()
-	assert_array(Array(empty.load_data({"keys": []}, "daytime.json"))).is_equal(["daytime.json: keys needs a mark; using day all day"])
+	assert_array(Array(empty.load_data({"keys": []}, "daytime.json"))).is_equal(
+		["daytime.json: keys needs a mark; using day all day"]
+	)
 	assert_that(empty.keys).is_equal([[0.0, "day"]])
 
 
 func test_each_moment_sets_its_story_flags_and_clears_the_others() -> void:
-	_settings({"moment_flags": {"day": ["switch_10", "switch_11"], "night": ["switch_10", "switch_12"]}})
+	_settings(
+		{"moment_flags": {"day": ["switch_10", "switch_11"], "night": ["switch_10", "switch_12"]}}
+	)
 	var story := _world.story
 	_world.daytime.forced_hour = 12.0
 	_world.daytime.advance(0.0)
-	assert_array([story.has(&"switch_10"), story.has(&"switch_11"), story.has(&"switch_12")]).is_equal([true, true, false])
+	(
+		assert_array([story.has(&"switch_10"), story.has(&"switch_11"), story.has(&"switch_12")])
+		. is_equal([true, true, false])
+	)
 	_world.daytime.forced_hour = 23.0
 	_world.daytime.advance(0.0)
-	assert_array([story.has(&"switch_10"), story.has(&"switch_11"), story.has(&"switch_12")]).is_equal([true, false, true])
+	(
+		assert_array([story.has(&"switch_10"), story.has(&"switch_11"), story.has(&"switch_12")])
+		. is_equal([true, false, true])
+	)
 	# A story restored (a new game, a load) gets them again.
 	story.reset()
 	_world.daytime.advance(0.0)
@@ -147,4 +182,7 @@ func test_each_moment_sets_its_story_flags_and_clears_the_others() -> void:
 	# A moment with none: the others cleared.
 	_world.daytime.forced_hour = 7.0
 	_world.daytime.advance(0.0)
-	assert_array([story.has(&"switch_10"), story.has(&"switch_11"), story.has(&"switch_12")]).is_equal([false, false, false])
+	(
+		assert_array([story.has(&"switch_10"), story.has(&"switch_11"), story.has(&"switch_12")])
+		. is_equal([false, false, false])
+	)

@@ -46,7 +46,9 @@ func _build() -> void:
 	if sheet == null or rows_order.is_empty():
 		sprite_frames = null
 		return
-	var size := Vector2(sheet.get_width() / float(columns), sheet.get_height() / float(rows_order.size()))
+	var size := Vector2(
+		sheet.get_width() / float(columns), sheet.get_height() / float(rows_order.size())
+	)
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
 	for row in rows_order.size():

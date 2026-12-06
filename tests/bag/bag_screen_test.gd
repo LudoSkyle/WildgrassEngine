@@ -18,13 +18,23 @@ func after_test() -> void:
 	_world.cleanup()
 
 
-func test_it_shows_a_pocket_with_counts_and_turns_round_the_pockets_each_keeping_its_cursor() -> void:
+func test_it_shows_a_pocket_with_counts_and_turns_round_the_pockets_each_keeping_its_cursor(
+) -> void:
 	_world.bag.add(&"potion", 3)
 	_world.bag.add(&"antidote")
 	_world.bag.add(&"bell")
 	var screen := _world.open()
 	assert_str(_world.pocket_name(screen)).is_equal("Medicine")
-	assert_float(((screen.get_node("Panel") as Panel).get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color.a).is_equal(1.0)
+	(
+		assert_float(
+			(
+				((screen.get_node("Panel") as Panel).get_theme_stylebox(&"panel") as StyleBoxFlat)
+				. bg_color
+				. a
+			)
+		)
+		. is_equal(1.0)
+	)
 	assert_array(_world.rows(screen)).is_equal([["Potion", "×3"], ["Antidote", "×1"]])
 	assert_int((screen.get_node("Box/List") as Tree).get_column_width(1)).is_equal(40)
 	assert_object(_icon(screen)).is_same(_world.potion_icon)
@@ -65,15 +75,21 @@ func test_a_long_pocket_fills_four_rows_as_the_cursor_moves() -> void:
 		_world.bag.add(StringName("drink_%d" % index), index + 1)
 	var screen := _world.open()
 	var rows := (screen.get_node("Box/List") as Tree).get_root().get_children()
-	assert_array(_view(screen)).is_equal([["[Drink 0]", "Drink 1", "Drink 2", "Drink 3"], [0.0, 4.0, 11.0]])
+	assert_array(_view(screen)).is_equal(
+		[["[Drink 0]", "Drink 1", "Drink 2", "Drink 3"], [0.0, 4.0, 11.0]]
+	)
 	assert_array(screen.shown()).is_equal([&"drink_0", &"drink_1", &"drink_2", &"drink_3"])
 	# The view moves as little as it can to keep the cursor in it.
 	for _step in 7:
 		_world.press("ui_down")
-	assert_array(_view(screen)).is_equal([["Drink 4", "Drink 5", "Drink 6", "[Drink 7]"], [4.0, 4.0, 11.0]])
+	assert_array(_view(screen)).is_equal(
+		[["Drink 4", "Drink 5", "Drink 6", "[Drink 7]"], [4.0, 4.0, 11.0]]
+	)
 	assert_array(screen.shown()).is_equal([&"drink_4", &"drink_5", &"drink_6", &"drink_7"])
 	assert_str(screen.selected()).is_equal("drink_7")
-	assert_str((screen.get_node("Box/List") as Tree).get_root().get_child(3).get_text(1)).is_equal("×8")
+	assert_str((screen.get_node("Box/List") as Tree).get_root().get_child(3).get_text(1)).is_equal(
+		"×8"
+	)
 	_world.press("ui_up")
 	_world.press("ui_up")
 	assert_array(_view(screen)[0]).is_equal(["Drink 4", "[Drink 5]", "Drink 6", "Drink 7"])
@@ -103,7 +119,9 @@ func test_a_long_pocket_fills_four_rows_as_the_cursor_moves() -> void:
 	# Round past the top: the Cancel line, last, in view.
 	for _step in 4:
 		_world.press("ui_up")
-	assert_array(_view(screen)).is_equal([["Berry 3", "Berry 4", "Berry 5", "[Cancel]"], [3.0, 4.0, 7.0]])
+	assert_array(_view(screen)).is_equal(
+		[["Berry 3", "Berry 4", "Berry 5", "[Cancel]"], [3.0, 4.0, 7.0]]
+	)
 	assert_str(screen.selected()).is_empty()
 	assert_str((screen.get_node("Box/List") as Tree).get_root().get_child(3).get_text(1)).is_empty()
 
@@ -122,10 +140,19 @@ func test_four_rows_fit_the_list_beside_the_bar() -> void:
 
 
 func test_a_long_count_widens_its_column() -> void:
-	_world.sandbox.write_json("config/bag.json", {"max_count": 0, "pockets": [{"id": "medicine", "name": "Medicine"}]})
+	_world.sandbox.write_json(
+		"config/bag.json", {"max_count": 0, "pockets": [{"id": "medicine", "name": "Medicine"}]}
+	)
 	_world.bag.add(&"potion", 5000)
 	var tree := _world.open().get_node("Box/List") as Tree
-	var shown := tree.get_theme_font(&"font").get_string_size("×5000", HORIZONTAL_ALIGNMENT_LEFT, -1, tree.get_theme_font_size(&"font_size")).x
+	var shown := (
+		tree
+		. get_theme_font(&"font")
+		. get_string_size(
+			"×5000", HORIZONTAL_ALIGNMENT_LEFT, -1, tree.get_theme_font_size(&"font_size")
+		)
+		. x
+	)
 	assert_int(tree.get_column_width(1)).is_greater(int(shown))
 
 
@@ -144,7 +171,9 @@ func test_it_follows_the_bag_while_open() -> void:
 
 func test_opened_by_name_alone_it_uses_the_engine_s_services() -> void:
 	var engine := get_tree().root.get_node("Wildgrass") as _Engine
-	assert_str(engine.screens.scene_path(&"bag")).is_equal("res://addons/wildgrass/bag/bag_screen.tscn")
+	assert_str(engine.screens.scene_path(&"bag")).is_equal(
+		"res://addons/wildgrass/bag/bag_screen.tscn"
+	)
 	var screen := engine.screens.open(&"bag") as WgBagScreen
 	assert_object(screen.bag).is_same(engine.bag)
 	assert_object(screen.dialogue).is_same(engine.dialogue)
@@ -178,7 +207,8 @@ func test_it_opens_where_it_was_left_in_its_mode() -> void:
 	assert_str(screen.selected()).is_equal("bell")
 
 
-func test_each_mode_keeps_its_own_place_and_a_mode_never_opened_starts_on_its_first_pocket() -> void:
+func test_each_mode_keeps_its_own_place_and_a_mode_never_opened_starts_on_its_first_pocket(
+) -> void:
 	_bell_and_potions()
 	_world.open_in(&"menu")
 	_world.press("ui_left")
@@ -211,7 +241,9 @@ func test_a_pocket_asked_wins_and_takes_the_line_only_if_it_is_the_one_left() ->
 func test_a_place_left_no_longer_shown_or_past_the_end_falls_back() -> void:
 	_bell_and_potions()
 	_world.bag.set_place(&"hold", &"key_items", 0)
-	assert_str(_world.open_in(&"hold", {"pockets": ["medicine", "berries"]}).pocket).is_equal("medicine")
+	assert_str(_world.open_in(&"hold", {"pockets": ["medicine", "berries"]}).pocket).is_equal(
+		"medicine"
+	)
 	_world.press("ui_cancel")
 	_world.bag.set_place(&"menu", &"medicine", 7)
 	var screen := _world.open_in(&"menu")
@@ -222,10 +254,21 @@ func test_a_place_left_no_longer_shown_or_past_the_end_falls_back() -> void:
 
 
 func test_not_remembered_it_opens_on_the_first_pocket_at_the_top_and_keeps_nothing() -> void:
-	_world.sandbox.write_json("config/bag.json", {"remember_place": false, "pockets": [
-		{"id": "medicine", "name": "Medicine"},
-		{"id": "key_items", "name": "Key Items"},
-	]})
+	(
+		_world
+		. sandbox
+		. write_json(
+			"config/bag.json",
+			{
+				"remember_place": false,
+				"pockets":
+				[
+					{"id": "medicine", "name": "Medicine"},
+					{"id": "key_items", "name": "Key Items"},
+				]
+			}
+		)
+	)
 	_bell_and_potions()
 	_world.bag.set_place(&"menu", &"key_items", 0)
 	var screen := _world.open_in(&"menu")
@@ -293,7 +336,14 @@ func test_the_info_key_shows_or_hides_the_description_kept_by_the_bag() -> void:
 
 
 func test_a_compact_config_opens_without_the_description_and_an_empty_key_does_nothing() -> void:
-	_world.sandbox.write_json("config/bag.json", {"info": "compact", "actions": {"info": ""}, "pockets": [{"id": "medicine", "name": "Medicine"}]})
+	_world.sandbox.write_json(
+		"config/bag.json",
+		{
+			"info": "compact",
+			"actions": {"info": ""},
+			"pockets": [{"id": "medicine", "name": "Medicine"}]
+		}
+	)
 	_world.bag.add(&"potion")
 	var screen := _world.open()
 	assert_bool((screen.get_node("Box/Details/Description") as CanvasItem).visible).is_false()

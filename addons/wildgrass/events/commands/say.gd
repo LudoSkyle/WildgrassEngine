@@ -12,7 +12,9 @@ extends WgEventCommand
 func run(running: _Run) -> bool:
 	if running.message_busy():
 		return false
-	var next: WgEventCommand = running.list[running.index + 1] if running.index + 1 < running.list.size() else null
+	var next: WgEventCommand = (
+		running.list[running.index + 1] if running.index + 1 < running.list.size() else null
+	)
 	if running.has_prepared_choices():
 		running.ask_prepared(text)
 	elif next is WgEventChoices:

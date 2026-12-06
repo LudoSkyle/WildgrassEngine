@@ -15,8 +15,7 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 ## sources give, at most, in microseconds.
 const SOURCE_BUDGET_USEC := 4000
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## This loader's budget for sources: `SOURCE_BUDGET_USEC`.
 var source_budget_usec := SOURCE_BUDGET_USEC
 

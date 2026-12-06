@@ -3,11 +3,20 @@ class_name WgMovementConfig
 extends WgConfig
 
 const DEFAULT_LENGTHS: Dictionary[String, float] = {
-	"walk_pace": 4.0, "run_pace": 8.0, "jump_pace": 5.0, "jump_height": 8.0,
+	"walk_pace": 4.0,
+	"run_pace": 8.0,
+	"jump_pace": 5.0,
+	"jump_height": 8.0,
 }
 const DEFAULT_ACTIONS: Dictionary[String, String] = {
-	"up": "ui_up", "down": "ui_down", "left": "ui_left", "right": "ui_right", "run": "run",
-	"interact": "ui_accept", "menu": "ui_cancel", "shortcuts": "ui_focus_prev",
+	"up": "ui_up",
+	"down": "ui_down",
+	"left": "ui_left",
+	"right": "ui_right",
+	"run": "run",
+	"interact": "ui_accept",
+	"menu": "ui_cancel",
+	"shortcuts": "ui_focus_prev",
 }
 
 ## Walking pace, in cells per second.
@@ -57,7 +66,9 @@ func _validate() -> PackedStringArray:
 	for field: String in DEFAULT_LENGTHS:
 		var value: float = get(field)
 		if value <= 0.0:
-			problems.append("%s must be positive, got %s; using %s" % [field, value, DEFAULT_LENGTHS[field]])
+			problems.append(
+				"%s must be positive, got %s; using %s" % [field, value, DEFAULT_LENGTHS[field]]
+			)
 			set(field, DEFAULT_LENGTHS[field])
 	if patience < 0.0:
 		problems.append("patience cannot be negative, got %s; using 2" % patience)
@@ -70,10 +81,17 @@ func _validate() -> PackedStringArray:
 		hold_seconds = 0.12
 	var kept: Array = []
 	for pair: Variant in cadence:
-		if pair is Array and (pair as Array).size() == 2 and float(pair[0]) > 0.0 and float(pair[1]) > 0.0:
+		if (
+			pair is Array
+			and (pair as Array).size() == 2
+			and float(pair[0]) > 0.0
+			and float(pair[1]) > 0.0
+		):
 			kept.append([float(pair[0]), float(pair[1])])
 		else:
-			problems.append("cadence: %s is no [pace, drawings a second] pair, both positive" % [pair])
+			problems.append(
+				"cadence: %s is no [pace, drawings a second] pair, both positive" % [pair]
+			)
 	kept.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	cadence = kept
 	for key: String in actions.keys():

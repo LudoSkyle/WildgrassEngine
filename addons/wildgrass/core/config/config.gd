@@ -61,7 +61,9 @@ func _fields() -> Dictionary:
 
 
 ## Returns {"value": converted} or {"error": message}.
-static func _convert(value: Variant, info: Dictionary, current: Variant, where: String) -> Dictionary:
+static func _convert(
+	value: Variant, info: Dictionary, current: Variant, where: String
+) -> Dictionary:
 	var type: int = info["type"]
 	if type == TYPE_INT and info["hint"] == PROPERTY_HINT_ENUM:
 		return _convert_enum(value, info["hint_string"], where)
@@ -118,7 +120,9 @@ static func _convert_enum(value: Variant, hint_string: String, where: String) ->
 		names.append(parts[0])
 		if value is String and parts[0].to_snake_case() == (value as String).to_snake_case():
 			return {"value": number}
-	var expected := ", ".join(Array(names).map(func(name: String) -> String: return name.to_snake_case()))
+	var expected := ", ".join(
+		Array(names).map(func(name: String) -> String: return name.to_snake_case())
+	)
 	return {"error": "%s: expected one of %s, got %s" % [where, expected, JSON.stringify(value)]}
 
 
@@ -127,25 +131,43 @@ static func _convert_array(value: Array, current: Array, where: String) -> Dicti
 	result.clear()
 	var element_type := current.get_typed_builtin()
 	for index in value.size():
-		var converted := _convert_type(value[index], element_type, null, "%s[%d]" % [where, index]) if element_type != TYPE_NIL else {"value": value[index]}
+		var converted := (
+			_convert_type(value[index], element_type, null, "%s[%d]" % [where, index])
+			if element_type != TYPE_NIL
+			else {"value": value[index]}
+		)
 		if converted.has("error"):
 			return converted
 		result.append(converted["value"])
 	return {"value": result}
 
 
-static func _convert_dictionary(value: Dictionary, current: Dictionary, where: String) -> Dictionary:
+static func _convert_dictionary(
+	value: Dictionary, current: Dictionary, where: String
+) -> Dictionary:
 	var result := current.duplicate()
 	result.clear()
 	var key_type := current.get_typed_key_builtin()
 	var value_type := current.get_typed_value_builtin()
 	for key: Variant in value:
 		# JSON writes every key as text: a number key is read back.
-		var read_key: Variant = int(key) if key_type == TYPE_INT and key is String and (key as String).is_valid_int() else key
-		var converted_key := _convert_type(read_key, key_type, null, where) if key_type != TYPE_NIL else {"value": key}
+		var read_key: Variant = (
+			int(key)
+			if key_type == TYPE_INT and key is String and (key as String).is_valid_int()
+			else key
+		)
+		var converted_key := (
+			_convert_type(read_key, key_type, null, where)
+			if key_type != TYPE_NIL
+			else {"value": key}
+		)
 		if converted_key.has("error"):
 			return converted_key
-		var converted := _convert_type(value[key], value_type, null, "%s.%s" % [where, key]) if value_type != TYPE_NIL else {"value": value[key]}
+		var converted := (
+			_convert_type(value[key], value_type, null, "%s.%s" % [where, key])
+			if value_type != TYPE_NIL
+			else {"value": value[key]}
+		)
 		if converted.has("error"):
 			return converted
 		result[converted_key["value"]] = converted["value"]

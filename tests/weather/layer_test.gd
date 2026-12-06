@@ -78,7 +78,11 @@ func test_drops_are_born_around_the_view_and_splashes_show_only_their_last_momen
 		for rank in 60:
 			var sprite := _layer.sprites[rank]
 			if rank % 2 == 0:
-				assert_bool(Rect2(1000 - 330, 2000 - 260, 980, 740).has_point(sprite.position)).override_failure_message(str(sprite.position)).is_true()
+				(
+					assert_bool(Rect2(1000 - 330, 2000 - 260, 980, 740).has_point(sprite.position))
+					. override_failure_message(str(sprite.position))
+					. is_true()
+				)
 			elif sprite.modulate.a > 0.0:
 				shown_splash += 1
 			else:
@@ -145,7 +149,11 @@ func test_the_layer_tiles_the_view_plus_one_and_drifts() -> void:
 		_layer.advance(1.0)
 	var covered := Rect2()
 	for tile in _layer.tiles:
-		covered = covered.merge(Rect2(tile.position, Vector2(64, 64))) if covered.has_area() else Rect2(tile.position, Vector2(64, 64))
+		covered = (
+			covered.merge(Rect2(tile.position, Vector2(64, 64)))
+			if covered.has_area()
+			else Rect2(tile.position, Vector2(64, 64))
+		)
 	assert_bool(covered.encloses(_layer.view)).is_true()
 
 
@@ -179,14 +187,19 @@ func test_the_sun_beats_and_fades_as_night_falls() -> void:
 	var reds: Array[float] = []
 	for step in 20:
 		_layer.advance(0.1)
-		reds.append((_layer.tone_rect.material as ShaderMaterial).get_shader_parameter(&"tone").x * 255.0)
+		reds.append(
+			(_layer.tone_rect.material as ShaderMaterial).get_shader_parameter(&"tone").x * 255.0
+		)
 	assert_float(reds.max()).is_between(120.0, 132.0)
 	assert_float(reds.min()).is_less(70.0)
 	assert_float(reds[7]).is_greater(reds[0])
 	assert_float(reds[12]).is_less(reds[8])
 	_world.daytime.forced_hour = 23.0
 	_layer.advance(0.1)
-	assert_that((_layer.tone_rect.material as ShaderMaterial).get_shader_parameter(&"tone")).is_equal(Vector3.ZERO)
+	(
+		assert_that((_layer.tone_rect.material as ShaderMaterial).get_shader_parameter(&"tone"))
+		. is_equal(Vector3.ZERO)
+	)
 	assert_bool(_layer.tone_rect.visible).is_false()
 
 

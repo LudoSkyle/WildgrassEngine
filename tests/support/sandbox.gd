@@ -17,7 +17,9 @@ func _init() -> void:
 ## Sets a project setting for the test only.
 func set_setting(key: String, value: Variant) -> void:
 	if not _saved_settings.has(key):
-		_saved_settings[key] = ProjectSettings.get_setting(key) if ProjectSettings.has_setting(key) else null
+		_saved_settings[key] = (
+			ProjectSettings.get_setting(key) if ProjectSettings.has_setting(key) else null
+		)
 	ProjectSettings.set_setting(key, value)
 
 

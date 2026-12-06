@@ -48,7 +48,10 @@ func write(message_level: Level, channel: StringName, message: String) -> void:
 	logged.emit(message_level, channel, message)
 	if not echo:
 		return
-	var head := "[%s] [%s] [%s]" % [Time.get_time_string_from_system(), Level.keys()[message_level], channel]
+	var head := (
+		"[%s] [%s] [%s]"
+		% [Time.get_time_string_from_system(), Level.keys()[message_level], channel]
+	)
 	print_rich("[color=%s][b]%s[/b][/color] %s" % [COLORS[message_level], head, message])
 	if message_level == Level.WARN:
 		push_warning("%s %s" % [head, message])
@@ -61,4 +64,6 @@ func configure(config: WgLogConfig) -> void:
 	level = config.level
 	channel_levels.clear()
 	for channel: String in config.channels:
-		channel_levels[StringName(channel)] = WgLogConfig.level_of(config.channels[channel]) as Level
+		channel_levels[StringName(channel)] = (
+			WgLogConfig.level_of(config.channels[channel]) as Level
+		)

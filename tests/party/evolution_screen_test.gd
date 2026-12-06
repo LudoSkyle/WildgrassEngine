@@ -22,13 +22,28 @@ func before_test() -> void:
 		species.id = id
 		species.name = String(id).capitalize()
 		var form := WgSpeciesForm.new()
-		form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
+		form.base_stats.assign(
+			{
+				&"hp": 40,
+				&"attack": 40,
+				&"defense": 40,
+				&"speed": 40,
+				&"special_attack": 40,
+				&"special_defense": 40
+			}
+		)
 		form.abilities.assign([&"speed_boost"])
 		form.female_rate = -1.0
-		form.pictures[&"front"] = _sheet if id == &"nincada" else ImageTexture.create_from_image(Image.create(40, 40, false, Image.FORMAT_RGBA8))
+		form.pictures[&"front"] = (
+			_sheet
+			if id == &"nincada"
+			else ImageTexture.create_from_image(Image.create(40, 40, false, Image.FORMAT_RGBA8))
+		)
 		species.forms.append(form)
 		_world.species.register(species)
-	_world.species.find(&"ninjask").forms[0].moves.assign([{"move": &"screech", "how": &"evolution", "level": 0}])
+	_world.species.find(&"ninjask").forms[0].moves.assign(
+		[{"move": &"screech", "how": &"evolution", "level": 0}]
+	)
 	for move_id: StringName in [&"tackle", &"screech"]:
 		var move := WgMove.new()
 		move.id = move_id
@@ -73,14 +88,19 @@ func _written() -> String:
 
 
 func _screen() -> WgEvolutionScreen:
-	var open := _world.screens.stack().filter(func(each: WgScreen) -> bool: return each is WgEvolutionScreen)
+	var open := _world.screens.stack().filter(
+		func(each: WgScreen) -> bool: return each is WgEvolutionScreen
+	)
 	return open[0] if not open.is_empty() else null
 
 
 func test_it_says_plays_and_evolves_once_the_animation_ends_the_moves_taught_over_it() -> void:
 	var nincada := _nincada()
 	var result := [null]
-	var evolving := func() -> void: result[0] = await _world.party.evolve(nincada, {"species": &"ninjask", "form": 0, "conditions": []})
+	var evolving := func() -> void:
+		result[0] = await _world.party.evolve(
+			nincada, {"species": &"ninjask", "form": 0, "conditions": []}
+		)
 	evolving.call()
 	assert_str(await _written()).is_equal("What? Nincada is evolving!")
 	var screen := _screen()
@@ -99,18 +119,31 @@ func test_it_says_plays_and_evolves_once_the_animation_ends_the_moves_taught_ove
 	# Evolved; its evolution move taught, the box above the screen.
 	assert_str(await _written()).is_equal("Ninjask learned Screech!")
 	assert_str(nincada.species).is_equal("ninjask")
-	assert_bool(_world.dialogue.box.get_index() > screen.get_index() and _world.dialogue.box.get_parent() == screen.get_parent()).is_true()
+	(
+		assert_bool(
+			(
+				_world.dialogue.box.get_index() > screen.get_index()
+				and _world.dialogue.box.get_parent() == screen.get_parent()
+			)
+		)
+		. is_true()
+	)
 	assert_bool(screen.is_closed()).is_false()
 	_press("ui_accept")
 	for _frame in 3:
 		await await_idle_frame()
-	assert_array([result[0], is_instance_valid(screen), _audio.played.back()]).is_equal([true, false, "restore"])
+	assert_array([result[0], is_instance_valid(screen), _audio.played.back()]).is_equal(
+		[true, false, "restore"]
+	)
 
 
 func test_cancel_stops_it_before_the_white_goes_unless_forced() -> void:
 	var nincada := _nincada()
 	var result := [null]
-	var evolving := func() -> void: result[0] = await _world.party.evolve(nincada, {"species": &"ninjask", "form": 0, "conditions": []})
+	var evolving := func() -> void:
+		result[0] = await _world.party.evolve(
+			nincada, {"species": &"ninjask", "form": 0, "conditions": []}
+		)
 	evolving.call()
 	await _written()
 	var screen := _screen()
@@ -118,15 +151,29 @@ func test_cancel_stops_it_before_the_white_goes_unless_forced() -> void:
 	screen._process(1.5)
 	_press("ui_cancel")
 	assert_str(await _written()).is_equal("Huh? Nincada stopped evolving!")
-	assert_array([(screen.get_node("Old") as CanvasItem).modulate.a, (screen.get_node("New") as CanvasItem).modulate.a]).is_equal([1.0, 0.0])
+	(
+		assert_array(
+			[
+				(screen.get_node("Old") as CanvasItem).modulate.a,
+				(screen.get_node("New") as CanvasItem).modulate.a
+			]
+		)
+		. is_equal([1.0, 0.0])
+	)
 	_press("ui_accept")
 	for _frame in 3:
 		await await_idle_frame()
-	assert_array([result[0], nincada.species, is_instance_valid(screen), _audio.played.back()]).is_equal([false, &"nincada", false, "restore"])
+	(
+		assert_array([result[0], nincada.species, is_instance_valid(screen), _audio.played.back()])
+		. is_equal([false, &"nincada", false, "restore"])
+	)
 	# Too late once the white goes; forced, never.
 	for forced: bool in [false, true]:
 		result[0] = null
-		var running := func() -> void: result[0] = await _world.party.evolve(nincada, {"species": &"ninjask", "form": 0, "conditions": []}, forced)
+		var running := func() -> void:
+			result[0] = await _world.party.evolve(
+				nincada, {"species": &"ninjask", "form": 0, "conditions": []}, forced
+			)
 		running.call()
 		await _written()
 		screen = _screen()
@@ -147,39 +194,85 @@ func test_cancel_stops_it_before_the_white_goes_unless_forced() -> void:
 
 func test_the_animation_whitens_alternates_and_shows_the_new_one() -> void:
 	var nincada := _nincada()
-	var screen := _world.screens.open(&"evolution", {"pokemon": nincada, "into": _world.species.find(&"ninjask"), "into_form": 0}) as WgEvolutionScreen
+	var screen := (
+		_world.screens.open(
+			&"evolution",
+			{"pokemon": nincada, "into": _world.species.find(&"ninjask"), "into_form": 0}
+		)
+		as WgEvolutionScreen
+	)
 	var old := screen.get_node("Old") as TextureRect
 	var fresh := screen.get_node("New") as TextureRect
 	var light := screen.get_node("Light") as CanvasItem
-	var white := func(item: CanvasItem) -> float: return (item.material as ShaderMaterial).get_shader_parameter(&"white")
+	var white := func(item: CanvasItem) -> float:
+		return (item.material as ShaderMaterial).get_shader_parameter(&"white")
 	assert_array([old.texture, fresh.texture.get_size()]).is_equal([_sheet, Vector2(40, 40)])
 	var states := []
 	for seconds: float in [0.0, 0.5, 1.0, 1.5, 2.0, 4.0, 4.5]:
 		screen.draw_at(seconds)
-		states.append([snappedf(old.modulate.a, 0.01), snappedf(white.call(old), 0.01), snappedf(fresh.modulate.a, 0.01), snappedf(white.call(fresh), 0.01), snappedf(light.modulate.a, 0.01)])
-	assert_array(states).is_equal([
-		[1.0, 0.0, 0.0, 1.0, 0.0], [1.0, 0.5, 0.0, 1.0, 0.1], [1.0, 1.0, 0.0, 1.0, 0.2], [0.0, 1.0, 1.0, 1.0, 0.2],
-		[1.0, 1.0, 0.0, 1.0, 0.2], [0.0, 0.0, 1.0, 0.5, 0.1], [0.0, 0.0, 1.0, 0.0, 0.0]])
+		states.append(
+			[
+				snappedf(old.modulate.a, 0.01),
+				snappedf(white.call(old), 0.01),
+				snappedf(fresh.modulate.a, 0.01),
+				snappedf(white.call(fresh), 0.01),
+				snappedf(light.modulate.a, 0.01)
+			]
+		)
+	assert_array(states).is_equal(
+		[
+			[1.0, 0.0, 0.0, 1.0, 0.0],
+			[1.0, 0.5, 0.0, 1.0, 0.1],
+			[1.0, 1.0, 0.0, 1.0, 0.2],
+			[0.0, 1.0, 1.0, 1.0, 0.2],
+			[1.0, 1.0, 0.0, 1.0, 0.2],
+			[0.0, 0.0, 1.0, 0.5, 0.1],
+			[0.0, 0.0, 1.0, 0.0, 0.0]
+		]
+	)
 	screen.close()
 	# Nothing to show: it closes.
 	assert_bool(_world.screens.open(&"evolution", {"pokemon": nincada}).is_closed()).is_true()
 
 
 func test_studio_s_background_by_the_tag_under_the_player_snow_and_ice_each_their_own() -> void:
-	assert_array([StudioEvolution.background_name("", true), StudioEvolution.background_name("", false), StudioEvolution.background_name("grass", false),
-		StudioEvolution.background_name("tall_grass", true), StudioEvolution.background_name("snow", true), StudioEvolution.background_name("ice", true),
-		StudioEvolution.background_name("road", true)]).is_equal(
-		["back_grass", "back_building", "back_tall_grass", "back_taller_grass", "back_snow", "back_ice", "back_grass"])
+	(
+		assert_array(
+			[
+				StudioEvolution.background_name("", true),
+				StudioEvolution.background_name("", false),
+				StudioEvolution.background_name("grass", false),
+				StudioEvolution.background_name("tall_grass", true),
+				StudioEvolution.background_name("snow", true),
+				StudioEvolution.background_name("ice", true),
+				StudioEvolution.background_name("road", true)
+			]
+		)
+		. is_equal(
+			[
+				"back_grass",
+				"back_building",
+				"back_tall_grass",
+				"back_taller_grass",
+				"back_snow",
+				"back_ice",
+				"back_grass"
+			]
+		)
+	)
 	var look := WgStudioLookConfig.new()
 	look.interface_folder = _world.sandbox.root + "graphics/interface/"
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "graphics/battlebacks")
-	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(_world.sandbox.root + "graphics/battlebacks/back_cave.png")
+	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(
+		_world.sandbox.root + "graphics/battlebacks/back_cave.png"
+	)
 	assert_object(StudioEvolution.background_picture(look, "back_cave")).is_not_null()
 	assert_object(StudioEvolution.background_picture(look, "back_sea")).is_null()
 
 
 ## The audio service as the screen asks it: what it was asked, in order.
-class FakeAudio extends WgAudioService:
+class FakeAudio:
+	extends WgAudioService
 	var played: Array = []
 
 	func memorize() -> void:

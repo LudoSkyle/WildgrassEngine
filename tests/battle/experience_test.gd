@@ -37,7 +37,9 @@ func _battle(own: Array, kind := &"wild", foe_moves: Array = [&"splash"]) -> WgB
 
 ## Each share of the foe's experience: `[species, amount, boosted]`.
 func _shares(battle: WgBattle) -> Array:
-	return BattleExperience.experience_shares(battle, battle.sides[1][0]).map(func(share: Array) -> Array: return [share[0].pokemon.species, share[1], share[2]])
+	return BattleExperience.experience_shares(battle, battle.sides[1][0]).map(
+		func(share: Array) -> Array: return [share[0].pokemon.species, share[1], share[2]]
+	)
 
 
 ## The foe at 1 HP, knocked out by the first's Tackle: the turn's events.
@@ -106,8 +108,16 @@ func test_each_multiplier_the_lucky_egg_and_not_caught_boosted() -> void:
 	var battle := _battle([own, lucky, traded, fond, not_fond, evolving])
 	battle.setup.evolves = func(pokemon: WgPokemon) -> bool: return pokemon == evolving
 	battle.start()
-	assert_array(_shares(battle)).is_equal([[&"plainmon", 142, false], [&"aquamon", 107, true], [&"leafmon", 107, true],
-		[&"mudmon", 85, false], [&"icemon", 71, false], [&"toximon", 85, false]])
+	assert_array(_shares(battle)).is_equal(
+		[
+			[&"plainmon", 142, false],
+			[&"aquamon", 107, true],
+			[&"leafmon", 107, true],
+			[&"mudmon", 85, false],
+			[&"icemon", 71, false],
+			[&"toximon", 85, false]
+		]
+	)
 
 
 func test_the_multipliers_add_up() -> void:
@@ -128,7 +138,9 @@ func test_without_the_exp_share_in_the_bag_its_holders_halve_the_others_shares()
 	var battle := _battle([_world.make(&"plainmon"), holder, _world.make(&"leafmon")])
 	battle.start()
 	# One holder: who fought 1000 / (7 × 2), the others 1000 / (14 × 2).
-	assert_array(_shares(battle)).is_equal([[&"plainmon", 71, false], [&"aquamon", 35, false], [&"leafmon", 35, false]])
+	assert_array(_shares(battle)).is_equal(
+		[[&"plainmon", 71, false], [&"aquamon", 35, false], [&"leafmon", 35, false]]
+	)
 	# Who fought and holds it has both.
 	var both := _world.make(&"plainmon")
 	both.held_item = &"exp_share"
@@ -138,11 +150,15 @@ func test_without_the_exp_share_in_the_bag_its_holders_halve_the_others_shares()
 
 
 func test_those_that_fought_this_turn_share_their_part() -> void:
-	var battle := _battle([_world.make(&"plainmon"), _world.make(&"aquamon"), _world.make(&"leafmon")])
+	var battle := _battle(
+		[_world.make(&"plainmon"), _world.make(&"aquamon"), _world.make(&"leafmon")]
+	)
 	battle.start()
 	# Aquamon fought this turn, then went back.
 	battle.sides[0][1].last_battle_turn = battle.turn
-	assert_array(_shares(battle)).is_equal([[&"plainmon", 71, false], [&"aquamon", 71, false], [&"leafmon", 71, false]])
+	assert_array(_shares(battle)).is_equal(
+		[[&"plainmon", 71, false], [&"aquamon", 71, false], [&"leafmon", 71, false]]
+	)
 
 
 func test_with_the_exp_share_in_the_bag_whole_to_who_fought_half_to_the_others() -> void:
@@ -151,7 +167,9 @@ func test_with_the_exp_share_in_the_bag_whole_to_who_fought_half_to_the_others()
 	var battle := _battle([_world.make(&"plainmon"), holder, _world.make(&"leafmon")])
 	battle.setup.exp_share = true
 	battle.start()
-	assert_array(_shares(battle)).is_equal([[&"plainmon", 142, false], [&"aquamon", 71, false], [&"leafmon", 71, false]])
+	assert_array(_shares(battle)).is_equal(
+		[[&"plainmon", 142, false], [&"aquamon", 71, false], [&"leafmon", 71, false]]
+	)
 
 
 func test_scaled_by_the_levels_over_5_and_10() -> void:
@@ -165,15 +183,22 @@ func test_scaled_by_the_levels_over_5_and_10() -> void:
 func test_hard_only_those_that_met_the_foe_or_hold_the_exp_share() -> void:
 	var holder := _world.make(&"mudmon")
 	holder.held_item = &"exp_share"
-	var battle := _battle([_world.make(&"plainmon"), _world.make(&"aquamon"), _world.make(&"leafmon"), holder])
+	var battle := _battle(
+		[_world.make(&"plainmon"), _world.make(&"aquamon"), _world.make(&"leafmon"), holder]
+	)
 	battle.setup.hard_experience = true
 	battle.start()
 	assert_array(battle.sides[0][0].met).is_equal([battle.sides[1][0]])
 	(battle.sides[0][1] as WgBattler).met.append(battle.sides[1][0])
-	assert_array(_shares(battle)).is_equal([[&"plainmon", 71, false], [&"aquamon", 35, false], [&"mudmon", 35, false]])
+	assert_array(_shares(battle)).is_equal(
+		[[&"plainmon", 71, false], [&"aquamon", 35, false], [&"mudmon", 35, false]]
+	)
 	# With the Exp. Share in the bag, all of them.
 	battle.setup.exp_share = true
-	assert_array(_shares(battle).map(func(share: Array) -> StringName: return share[0])).is_equal([&"plainmon", &"aquamon", &"leafmon", &"mudmon"])
+	(
+		assert_array(_shares(battle).map(func(share: Array) -> StringName: return share[0]))
+		. is_equal([&"plainmon", &"aquamon", &"leafmon", &"mudmon"])
+	)
 
 
 func test_none_to_the_fainted_eggs_and_those_at_the_level_limit() -> void:
@@ -193,35 +218,54 @@ func test_none_to_the_fainted_eggs_and_those_at_the_level_limit() -> void:
 
 
 func test_one_line_each_its_experience_then_each_level_reached_its_moves_to_learn() -> void:
-	_form(&"plainmon").moves.assign([{"how": &"level", "level": 6, "move": &"growl"}, {"how": &"level", "level": 6, "move": &"tackle"},
-		{"how": &"level", "level": 7, "move": &"bite"}])
+	_form(&"plainmon").moves.assign(
+		[
+			{"how": &"level", "level": 6, "move": &"growl"},
+			{"how": &"level", "level": 6, "move": &"tackle"},
+			{"how": &"level", "level": 7, "move": &"bite"}
+		]
+	)
 	var own := _world.make(&"plainmon", [&"tackle"], 5)
 	var friendship := own.friendship
 	var bench := _world.make(&"aquamon", [&"tackle"], 5)
 	var battle := _battle([own, bench])
 	var events := _knock_out(battle)
 	# Fast growth: 100 at level 5, 172 at 6, 274 at 7.
-	assert_array(_after_faint(events)).is_equal([
-		["wg.battle.fainted.wild", {"pokemon": "Flamon"}],
-		["wg.battle.gained", {"pokemon": "Plainmon", "exp": 142, "plural": true}],
-		["experience", &"plainmon", 100, 172], ["level", &"plainmon", 5, 6], ["learn", &"plainmon", &"growl"],
-		["experience", &"plainmon", 172, 242],
-		["wg.battle.gained", {"pokemon": "Aquamon", "exp": 71, "plural": true}],
-		["experience", &"aquamon", 100, 171],
-	])
-	assert_array([own.level, own.experience, bench.level, bench.experience]).is_equal([6, 242, 5, 171])
+	(
+		assert_array(_after_faint(events))
+		. is_equal(
+			[
+				["wg.battle.fainted.wild", {"pokemon": "Flamon"}],
+				["wg.battle.gained", {"pokemon": "Plainmon", "exp": 142, "plural": true}],
+				["experience", &"plainmon", 100, 172],
+				["level", &"plainmon", 5, 6],
+				["learn", &"plainmon", &"growl"],
+				["experience", &"plainmon", 172, 242],
+				["wg.battle.gained", {"pokemon": "Aquamon", "exp": 71, "plural": true}],
+				["experience", &"aquamon", 100, 171],
+			]
+		)
+	)
+	assert_array([own.level, own.experience, bench.level, bench.experience]).is_equal(
+		[6, 242, 5, 171]
+	)
 	assert_int(own.friendship).is_equal(friendship + 5)
 	assert_array(battle.leveled).is_equal([own])
 	# The battler on the field grew too, its moves kept.
 	var fighter: WgBattler = battle.sides[0][0]
 	assert_array([fighter.level, fighter.max_hp]).is_equal([6, own.max_hp()])
-	assert_array(fighter.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move)).is_equal([&"tackle"])
+	(
+		assert_array(fighter.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal([&"tackle"])
+	)
 
 
 func test_a_foe_gives_once_while_the_battle_goes_on() -> void:
 	var own := _world.make(&"plainmon")
 	var experience := own.experience
-	var battle := _world.battle([own], [_world.make(&"flamon", [&"splash"], 10), _world.make(&"flamon", [&"splash"], 10)])
+	var battle := _world.battle(
+		[own], [_world.make(&"flamon", [&"splash"], 10), _world.make(&"flamon", [&"splash"], 10)]
+	)
 	battle.config.critical_rates.assign([0])
 	battle.start()
 	battle.sides[1][0].hp = 1
@@ -245,17 +289,26 @@ func test_the_level_events_hold_the_stats_before_and_after() -> void:
 	var own := _world.make(&"plainmon", [&"tackle"], 5)
 	var before := own.grown_stats()
 	var events := _knock_out(_battle([own]))
-	var level: WgBattleEvent = events.filter(func(event: WgBattleEvent) -> bool: return event.kind == &"level")[0]
+	var is_level := func(event: WgBattleEvent) -> bool: return event.kind == &"level"
+	var level: WgBattleEvent = events.filter(is_level)[0]
 	assert_array(level.values["before"]).is_equal(before)
 	assert_array(level.values["after"]).is_equal(own.grown_stats())
 
 
 func test_one_point_said_as_one() -> void:
 	_form(&"flamon").base_experience = 7
-	var battle := _world.battle([_world.make(&"plainmon")], [_world.make(&"flamon", [&"splash"], 1)])
+	var battle := _world.battle(
+		[_world.make(&"plainmon")], [_world.make(&"flamon", [&"splash"], 1)]
+	)
 	var events := _knock_out(battle)
-	assert_array(_after_faint(events).filter(func(event: Array) -> bool: return event[0] == "wg.battle.gained")) \
-		.is_equal([["wg.battle.gained", {"pokemon": "Plainmon", "exp": 1, "plural": false}]])
+	(
+		assert_array(
+			_after_faint(events).filter(
+				func(event: Array) -> bool: return event[0] == "wg.battle.gained"
+			)
+		)
+		. is_equal([["wg.battle.gained", {"pokemon": "Plainmon", "exp": 1, "plural": false}]])
+	)
 
 
 func test_with_the_exp_share_in_the_bag_one_shared_line_for_those_that_did_not_fight() -> void:
@@ -265,10 +318,26 @@ func test_with_the_exp_share_in_the_bag_one_shared_line_for_those_that_did_not_f
 	battle.setup.exp_share = true
 	var events := _after_faint(_knock_out(battle))
 	# 1000 × 1.5 / 7 to who fought; 1000 / 14 to each other.
-	assert_array(events.filter(func(event: Array) -> bool: return event[0] is String)).is_equal([
-		["wg.battle.fainted.wild", {"pokemon": "Flamon"}], ["wg.battle.gained.boosted", {"pokemon": "Plainmon", "exp": 214, "plural": true}], ["wg.battle.gained.shared", {}]])
-	assert_array(events.filter(func(event: Array) -> bool: return event[0] == "experience").map(func(event: Array) -> Array: return [event[1], event[3] - event[2]])) \
-		.is_equal([[&"plainmon", 214], [&"aquamon", 71], [&"leafmon", 71]])
+	(
+		assert_array(events.filter(func(event: Array) -> bool: return event[0] is String))
+		. is_equal(
+			[
+				["wg.battle.fainted.wild", {"pokemon": "Flamon"}],
+				["wg.battle.gained.boosted", {"pokemon": "Plainmon", "exp": 214, "plural": true}],
+				["wg.battle.gained.shared", {}]
+			]
+		)
+	)
+	(
+		assert_array(
+			(
+				events
+				. filter(func(event: Array) -> bool: return event[0] == "experience")
+				. map(func(event: Array) -> Array: return [event[1], event[3] - event[2]])
+			)
+		)
+		. is_equal([[&"plainmon", 214], [&"aquamon", 71], [&"leafmon", 71]])
+	)
 
 
 func test_nothing_gained_without_experience() -> void:
@@ -305,7 +374,9 @@ func test_evs_capped_each_stat_and_the_total_stat_after_stat() -> void:
 	_knock_out(_battle([near, full]))
 	assert_dict(_evs(near)).is_equal({&"attack": 252, &"speed": 101})
 	# 509: the attack takes the last point, the speed none.
-	assert_dict(_evs(full)).is_equal({&"hp": 252, &"defense": 252, &"special_attack": 5, &"attack": 1})
+	assert_dict(_evs(full)).is_equal(
+		{&"hp": 252, &"defense": 252, &"special_attack": 5, &"attack": 1}
+	)
 
 
 ## The friendship of a level-5 Pokémon one level up, from `friendship`.
@@ -321,9 +392,21 @@ func _friendship_after_level(friendship: int, ball := &"poke_ball", item := &"")
 	return own.friendship
 
 
-func test_friendship_per_level_5_4_3_doubled_in_a_luxury_ball_half_more_with_a_soothe_bell() -> void:
-	assert_array([_friendship_after_level(0), _friendship_after_level(99), _friendship_after_level(100), _friendship_after_level(199),
-		_friendship_after_level(200), _friendship_after_level(254)]).is_equal([5, 104, 104, 203, 203, 255])
+func test_friendship_per_level_5_4_3_doubled_in_a_luxury_ball_half_more_with_a_soothe_bell(
+) -> void:
+	(
+		assert_array(
+			[
+				_friendship_after_level(0),
+				_friendship_after_level(99),
+				_friendship_after_level(100),
+				_friendship_after_level(199),
+				_friendship_after_level(200),
+				_friendship_after_level(254)
+			]
+		)
+		. is_equal([5, 104, 104, 203, 203, 255])
+	)
 	assert_int(_friendship_after_level(50, &"luxury_ball")).is_equal(60)
 	assert_int(_friendship_after_level(150, &"poke_ball", &"soothe_bell")).is_equal(156)
 	assert_int(_friendship_after_level(150, &"luxury_ball", &"soothe_bell")).is_equal(162)
@@ -343,5 +426,15 @@ func _friendship_after_fainting(friendship: int, level: int) -> int:
 
 
 func test_fainting_takes_1_friendship_5_or_10_against_a_foe_30_levels_higher() -> void:
-	assert_array([_friendship_after_fainting(100, 34), _friendship_after_fainting(100, 35), _friendship_after_fainting(199, 35),
-		_friendship_after_fainting(200, 35), _friendship_after_fainting(0, 35)]).is_equal([99, 95, 194, 190, 0])
+	(
+		assert_array(
+			[
+				_friendship_after_fainting(100, 34),
+				_friendship_after_fainting(100, 35),
+				_friendship_after_fainting(199, 35),
+				_friendship_after_fainting(200, 35),
+				_friendship_after_fainting(0, 35)
+			]
+		)
+		. is_equal([99, 95, 194, 190, 0])
+	)

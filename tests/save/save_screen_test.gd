@@ -101,7 +101,12 @@ func test_no_or_cancel_writes_nothing() -> void:
 
 
 func test_a_game_that_cannot_be_written_says_so_and_the_key_closes_it() -> void:
-	_world.save.add_part(&"bad", func() -> Dictionary: return {"at": Vector2.ONE}, func(_state: Dictionary) -> void: pass, func() -> void: pass)
+	_world.save.add_part(
+		&"bad",
+		func() -> Dictionary: return {"at": Vector2.ONE},
+		func(_state: Dictionary) -> void: pass,
+		func() -> void: pass
+	)
 	var screen := await _open()
 	_answer()
 	assert_str(_text()).is_equal("The game could not be saved.")
@@ -126,20 +131,27 @@ func test_when_any_file_may_be_written_the_player_picks_one() -> void:
 	assert_bool(screen.is_closed()).is_true()
 	screen = await _open()
 	var buttons := _world.dialogue.box.get_node("Choices").get_children()
-	assert_int(buttons.find_custom(func(button: Button) -> bool: return button.button_pressed)).is_equal(1)
+	(
+		assert_int(buttons.find_custom(func(button: Button) -> bool: return button.button_pressed))
+		. is_equal(1)
+	)
 	_answer("ui_cancel")
 	assert_bool(screen.is_closed()).is_true()
 	assert_array(_results).is_equal([true, false])
 
 
 func test_a_game_with_no_zone_is_shown_by_its_map() -> void:
-	assert_that(WgSaveScreen.describe({"map": "town", "zone": "", "seconds": 7259.0})).is_equal({"place": "town", "time": "2:00"})
+	assert_that(WgSaveScreen.describe({"map": "town", "zone": "", "seconds": 7259.0})).is_equal(
+		{"place": "town", "time": "2:00"}
+	)
 	assert_that(WgSaveScreen.describe({})).is_equal({"place": "", "time": "0:00"})
 
 
 func test_opened_by_name_alone_it_uses_the_engine_s_services() -> void:
 	var engine := get_tree().root.get_node("Wildgrass") as _Engine
-	assert_str(engine.screens.scene_path(&"save")).is_equal("res://addons/wildgrass/save/save_screen.tscn")
+	assert_str(engine.screens.scene_path(&"save")).is_equal(
+		"res://addons/wildgrass/save/save_screen.tscn"
+	)
 	var screen := engine.screens.open(&"save") as WgSaveScreen
 	assert_object(screen.save).is_same(engine.save)
 	assert_object(screen.dialogue).is_same(engine.dialogue)

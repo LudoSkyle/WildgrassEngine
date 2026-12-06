@@ -14,7 +14,15 @@ var _sprite: AnimatedSprite2D
 ## drawn 4 px up: mirrored, it spans x 48 to 64 and y 59 to 83.
 func before_test() -> void:
 	_world = World.new(self)
-	_map = _world.map({Vector2i(3, 3): T.GROUND, Vector2i(4, 3): T.GROUND, Vector2i(3, 4): T.WATER, Vector2i(3, 5): T.WATER}, Vector2i(10, 10))
+	_map = _world.map(
+		{
+			Vector2i(3, 3): T.GROUND,
+			Vector2i(4, 3): T.GROUND,
+			Vector2i(3, 4): T.WATER,
+			Vector2i(3, 5): T.WATER
+		},
+		Vector2i(10, 10)
+	)
 	_ground = _map.get_children().filter(func(node: Node) -> bool: return node is TileMapLayer)[0]
 	_walker = _world.walker(Vector2i(3, 3))
 	_walker.position = Vector2(56, 56)
@@ -37,7 +45,10 @@ func after_test() -> void:
 ## Shows a blank picture of `size` instead.
 func _picture(size: Vector2i) -> void:
 	_sprite.sprite_frames.add_animation(&"other")
-	_sprite.sprite_frames.add_frame(&"other", ImageTexture.create_from_image(Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)))
+	_sprite.sprite_frames.add_frame(
+		&"other",
+		ImageTexture.create_from_image(Image.create(size.x, size.y, false, Image.FORMAT_RGBA8))
+	)
 	_sprite.animation = &"other"
 
 
@@ -138,8 +149,11 @@ func test_it_sways_a_pixel_four_times_a_second() -> void:
 	assert_array(places).is_equal([56.0, 57.0, 56.0, 55.0, 56.0])
 
 
-func test_no_reflection_under_a_jetty_off_water_or_for_a_walker_hidden_or_that_does_not_reflect() -> void:
-	var jetty := T.layer(_map, _ground.tile_set, {Vector2i(3, 4): T.JETTY, Vector2i(3, 5): T.JETTY}, 0)
+func test_no_reflection_under_a_jetty_off_water_or_for_a_walker_hidden_or_that_does_not_reflect(
+) -> void:
+	var jetty := T.layer(
+		_map, _ground.tile_set, {Vector2i(3, 4): T.JETTY, Vector2i(3, 5): T.JETTY}, 0
+	)
 	assert_object(_glass()).is_null()
 	jetty.free()
 	assert_bool(_glass().visible).is_true()
@@ -153,7 +167,11 @@ func test_no_reflection_under_a_jetty_off_water_or_for_a_walker_hidden_or_that_d
 	_walker.position = Vector2(120, 56)
 	assert_bool(_glass().visible).is_false()
 	_walker.position = Vector2(56, 56)
-	(_ground.tile_set.get_source(0) as TileSetAtlasSource).get_tile_data(T.WATER, 0).set_custom_data("reflects", false)
+	(
+		(_ground.tile_set.get_source(0) as TileSetAtlasSource)
+		. get_tile_data(T.WATER, 0)
+		. set_custom_data("reflects", false)
+	)
 	assert_bool(_glass().visible).is_false()
 
 

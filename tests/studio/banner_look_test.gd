@@ -24,9 +24,13 @@ func before_test() -> void:
 	palette.save_png(skins + "_colors.png")
 	_world.config.register(&"look", WgStudioLookConfig, "look")
 	_world.sandbox.write_json("config/look.json", {"skins_folder": skins})
-	_world.screens.set_scene(&"location_banner", "res://addons/wildgrass/studio/look/studio_location_banner.tscn")
+	_world.screens.set_scene(
+		&"location_banner", "res://addons/wildgrass/studio/look/studio_location_banner.tscn"
+	)
 	var build := MapBuilder.new(_world.sandbox)
-	for spec: Array in [[&"route", "Seaside Route", &"panel_4"], [&"cave", "\\c[3]Rocky Cavern", &"panel_7"]]:
+	for spec: Array in [
+		[&"route", "Seaside Route", &"panel_4"], [&"cave", "\\c[3]Rocky Cavern", &"panel_7"]
+	]:
 		var zone := WgZone.new()
 		zone.id = spec[0]
 		zone.name = spec[1]
@@ -56,8 +60,26 @@ func test_its_background_and_name_in_colour_10_moving_down_a_pixel_at_a_time() -
 	var panel := banner.get_node("Panel") as Control
 	var back := panel.get_node("Background") as TextureRect
 	var written := panel.get_node("Name") as Label
-	assert_array([back.texture.get_size(), panel.size, written.text, written.horizontal_alignment, written.size.x]).is_equal(
-		[Vector2(160, 28), Vector2(160, 28), "Seaside Route", HORIZONTAL_ALIGNMENT_CENTER, 160.0])
+	(
+		assert_array(
+			[
+				back.texture.get_size(),
+				panel.size,
+				written.text,
+				written.horizontal_alignment,
+				written.size.x
+			]
+		)
+		. is_equal(
+			[
+				Vector2(160, 28),
+				Vector2(160, 28),
+				"Seaside Route",
+				HORIZONTAL_ALIGNMENT_CENTER,
+				160.0
+			]
+		)
+	)
 	assert_float(written.get_theme_color(&"font_color").r).is_equal_approx(10 / 32.0, 0.01)
 	# From (2, -30) down 32 pixels in 0.54 s, whole pixels, 1.5 s, back up.
 	var places := [panel.position]
@@ -65,7 +87,18 @@ func test_its_background_and_name_in_colour_10_moving_down_a_pixel_at_a_time() -
 		banner.advance(step)
 		places.append(panel.position)
 	# 0.1 s in: 5.9 pixels down, -24.07 written -24, as the reference's.
-	assert_array(places).is_equal([Vector2(2, -30), Vector2(2, -24), Vector2(2, -14), Vector2(2, 2), Vector2(2, 2), Vector2(2, 2), Vector2(2, -14), Vector2(2, -30)])
+	assert_array(places).is_equal(
+		[
+			Vector2(2, -30),
+			Vector2(2, -24),
+			Vector2(2, -14),
+			Vector2(2, 2),
+			Vector2(2, 2),
+			Vector2(2, 2),
+			Vector2(2, -14),
+			Vector2(2, -30)
+		]
+	)
 	assert_bool(banner.is_showing()).is_false()
 
 
@@ -73,7 +106,12 @@ func test_panel_first_then_pannel_and_a_colour_code_in_the_name() -> void:
 	await _world.maps.go_to(&"cave", &"Spawn")
 	var panel := _world.zones.banner.get_node("Panel") as Control
 	var written := panel.get_node("Name") as Label
-	assert_array([(panel.get_node("Background") as TextureRect).texture.get_width(), written.text]).is_equal([120, "Rocky Cavern"])
+	(
+		assert_array(
+			[(panel.get_node("Background") as TextureRect).texture.get_width(), written.text]
+		)
+		. is_equal([120, "Rocky Cavern"])
+	)
 	assert_float(written.get_theme_color(&"font_color").r).is_equal_approx(3 / 32.0, 0.01)
 	assert_object(StudioBanner.background(_look(), &"panel_4")).is_not_null()
 	assert_object(StudioBanner.background(_look(), &"panel_9")).is_null()
@@ -82,4 +120,13 @@ func test_panel_first_then_pannel_and_a_colour_code_in_the_name() -> void:
 func test_its_backgrounds_are_read_as_the_game_starts() -> void:
 	StudioBanner._prepare(_world.services)
 	var skins := _look().skins_folder
-	assert_array([_look().built.has("picture " + skins + "pannel_4.png"), _look().built.has("picture " + skins + "panel_7.png"), _look().built.has("picture " + skins + "_colors.png")]).is_equal([true, true, false])
+	(
+		assert_array(
+			[
+				_look().built.has("picture " + skins + "pannel_4.png"),
+				_look().built.has("picture " + skins + "panel_7.png"),
+				_look().built.has("picture " + skins + "_colors.png")
+			]
+		)
+		. is_equal([true, true, false])
+	)

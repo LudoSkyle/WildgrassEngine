@@ -23,7 +23,9 @@ var _holders: Dictionary[TileMapLayer, Node2D] = {}
 var _layers: Dictionary[int, Array] = {}
 
 
-func _init(config_registry: _ConfigRegistry, walkers: WgWalkersService, tiles: WgTilesService) -> void:
+func _init(
+	config_registry: _ConfigRegistry, walkers: WgWalkersService, tiles: WgTilesService
+) -> void:
 	_config = config_registry
 	_walkers = walkers
 	_tiles = tiles
@@ -118,12 +120,20 @@ func _picture(walker: WgWalker) -> Dictionary:
 	var sprite := walker.get_node_or_null(walker.sprite)
 	if sprite is AnimatedSprite2D:
 		var animated := sprite as AnimatedSprite2D
-		if animated.sprite_frames == null or not animated.sprite_frames.has_animation(animated.animation):
+		if (
+			animated.sprite_frames == null
+			or not animated.sprite_frames.has_animation(animated.animation)
+		):
 			return {}
 		var texture := animated.sprite_frames.get_frame_texture(animated.animation, animated.frame)
 		if texture == null or not animated.is_visible_in_tree():
 			return {}
-		return {"sprite": animated, "texture": texture, "frame": Rect2(Vector2.ZERO, texture.get_size()), "flip_h": animated.flip_h}
+		return {
+			"sprite": animated,
+			"texture": texture,
+			"frame": Rect2(Vector2.ZERO, texture.get_size()),
+			"flip_h": animated.flip_h
+		}
 	if sprite is Sprite2D:
 		var still := sprite as Sprite2D
 		if still.texture == null or not still.is_visible_in_tree():
@@ -154,7 +164,9 @@ func _map_of(walker: WgWalker) -> WgMap:
 ## The water under a picture spanning `left` to `right` and `top` to
 ## `bottom`: the widest run of columns of cells where water starts below,
 ## sharing some height, and the height they share. {rect, layer}, or {}.
-func _pool(layers: Array[TileMapLayer], left: float, right: float, top: float, bottom: float) -> Dictionary:
+func _pool(
+	layers: Array[TileMapLayer], left: float, right: float, top: float, bottom: float
+) -> Dictionary:
 	var cell_size: float = _tiles.tile_size()
 	var best := {}
 	var run := {}
@@ -167,28 +179,59 @@ func _pool(layers: Array[TileMapLayer], left: float, right: float, top: float, b
 			run = {}
 		elif run.is_empty() or maxf(run["top"], span["top"]) >= minf(run["bottom"], span["bottom"]):
 			# A column whose water shares no height with the run starts its own.
-			run = {"left": x, "right": edge, "top": span["top"], "bottom": span["bottom"], "layer": span["layer"]}
+			run = {
+				"left": x,
+				"right": edge,
+				"top": span["top"],
+				"bottom": span["bottom"],
+				"layer": span["layer"]
+			}
 		else:
-			run = {"left": run["left"], "right": edge, "top": maxf(run["top"], span["top"]), "bottom": minf(run["bottom"], span["bottom"]), "layer": run["layer"]}
-		if not run.is_empty() and (best.is_empty() or run["right"] - run["left"] > best["right"] - best["left"]):
+			run = {
+				"left": run["left"],
+				"right": edge,
+				"top": maxf(run["top"], span["top"]),
+				"bottom": minf(run["bottom"], span["bottom"]),
+				"layer": run["layer"]
+			}
+		if (
+			not run.is_empty()
+			and (best.is_empty() or run["right"] - run["left"] > best["right"] - best["left"])
+		):
 			best = run
 		x = edge
 	if best.is_empty():
 		return {}
-	return {"rect": Rect2(best["left"], best["top"], best["right"] - best["left"], best["bottom"] - best["top"]), "layer": best["layer"]}
+	return {
+		"rect":
+		Rect2(
+			best["left"], best["top"], best["right"] - best["left"], best["bottom"] - best["top"]
+		),
+		"layer": best["layer"]
+	}
 
 
 ## The first stretch of water going down at `x` from `top` to `bottom`, cell
 ## by cell: {top, bottom, layer}, or {}. A dry cell after water ends it: a
 ## bank cuts a reflection, never takes it up again lower.
-func _span(layers: Array[TileMapLayer], x: float, top: float, bottom: float, cell_size: float) -> Dictionary:
+func _span(
+	layers: Array[TileMapLayer], x: float, top: float, bottom: float, cell_size: float
+) -> Dictionary:
 	var found := {}
 	var y := top + 0.5
 	while y < bottom:
 		var row := floorf(y / cell_size)
 		var point := Vector2(x, y)
 		var layer := _TileReader.top_in(layers, point)
-		if layer != null and _TileReader.read(layer, layer.local_to_map(layer.to_local(point)), "reflects", false) == true:
+		if (
+			layer != null
+			and (
+				_TileReader.read(
+					layer, layer.local_to_map(layer.to_local(point)), "reflects", false
+				)
+				== true
+			)
+		):
 			if found.is_empty():
 				found = {"top": maxf(top, row * cell_size), "layer": layer}
 			found["bottom"] = minf(bottom, (row + 1.0) * cell_size)

@@ -15,7 +15,9 @@ func _init(story: _Story) -> void:
 
 ## Adds an entry before `before` (the last one if it is not there). An id
 ## taken again replaces that entry where it stands.
-func add(id: StringName, text: String, callable: Callable, condition: String, before: StringName) -> void:
+func add(
+	id: StringName, text: String, callable: Callable, condition: String, before: StringName
+) -> void:
 	var entry := {"id": id, "text": text, "callable": callable, "condition": condition}
 	var at := _index(id)
 	if at >= 0:

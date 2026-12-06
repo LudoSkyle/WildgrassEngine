@@ -23,7 +23,9 @@ func after_test() -> void:
 
 func _open() -> WgSaveSlotsScreen:
 	var screen := _world.screens.open(&"save_slots") as WgSaveSlotsScreen
-	screen.chosen.connect(func(slot: int, action: StringName) -> void: _chosen.append("%d %s" % [slot, action]))
+	screen.chosen.connect(
+		func(slot: int, action: StringName) -> void: _chosen.append("%d %s" % [slot, action])
+	)
 	return screen
 
 
@@ -61,20 +63,37 @@ func _cards(screen: WgSaveSlotsScreen) -> Array[String]:
 
 
 func _pressed(screen: WgSaveSlotsScreen) -> int:
-	return screen.get_node("Cards/List").get_children().find_custom(func(card: Button) -> bool: return card.button_pressed)
+	return screen.get_node("Cards/List").get_children().find_custom(
+		func(card: Button) -> bool: return card.button_pressed
+	)
 
 
 func test_each_slot_shows_a_card_from_its_summary_the_game_s_selected() -> void:
 	_world.sandbox.write_json("config/save.json", {"slots": 3})
-	_world.hooks.add(&"save_summary", &"test", func(summary: Dictionary, _slot: int) -> Dictionary:
-		summary["name"] = "Ludo"
-		return summary)
+	_world.hooks.add(
+		&"save_summary",
+		&"test",
+		func(summary: Dictionary, _slot: int) -> Dictionary:
+			summary["name"] = "Ludo"
+			return summary
+	)
 	_world.clock.advance(3725.0)
 	_world.save.write(2)
 	_world.sandbox.write("saves/saves/game-3.json", "nope")
 	var screen := _open()
-	assert_array(_cards(screen)).is_equal(["File 1\nNew game", "File 2\nharbour   1:02", "File 3\nThis file is damaged."])
-	assert_float(((screen.get_node("Panel") as Panel).get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color.a).is_equal(1.0)
+	assert_array(_cards(screen)).is_equal(
+		["File 1\nNew game", "File 2\nharbour   1:02", "File 3\nThis file is damaged."]
+	)
+	(
+		assert_float(
+			(
+				((screen.get_node("Panel") as Panel).get_theme_stylebox(&"panel") as StyleBoxFlat)
+				. bg_color
+				. a
+			)
+		)
+		. is_equal(1.0)
+	)
 	assert_int(screen.selected()).is_equal(2)
 	assert_int(_pressed(screen)).is_equal(1)
 	screen.card_text = "{name}, {place}"
@@ -143,8 +162,13 @@ func test_erasing_asks_no_first_then_empties_the_card() -> void:
 
 func test_a_damaged_file_may_only_be_erased_and_a_failed_load_says_so() -> void:
 	_world.sandbox.write("saves/saves/game-1.json", "nope")
-	_world.save.add_part(&"guard", func() -> Dictionary: return {}, func(_state: Dictionary) -> void: pass, func() -> void: pass,
-		func(_state: Dictionary) -> bool: return false)
+	_world.save.add_part(
+		&"guard",
+		func() -> Dictionary: return {},
+		func(_state: Dictionary) -> void: pass,
+		func() -> void: pass,
+		func(_state: Dictionary) -> bool: return false
+	)
 	_world.save.write(2)
 	var screen := _open()
 	_press("ui_up")
@@ -165,8 +189,12 @@ func test_a_damaged_file_may_only_be_erased_and_a_failed_load_says_so() -> void:
 
 
 func test_keys_wait_while_a_game_loads() -> void:
-	_world.save.add_part(&"late", func() -> Dictionary: return {}, func(_state: Dictionary) -> void:
-		await restored_late, func() -> void: pass)
+	_world.save.add_part(
+		&"late",
+		func() -> Dictionary: return {},
+		func(_state: Dictionary) -> void: await restored_late,
+		func() -> void: pass
+	)
 	_world.save.write(1)
 	var screen := _open()
 	_answer()
@@ -234,9 +262,12 @@ func test_an_options_card_comes_last_and_writes_the_cards_again_once_back() -> v
 	assert_array(screen.slots).is_equal([1])
 	screen.close()
 	var opened: Array[String] = []
-	screen = _world.screens.open(&"save_slots", {"open_options": func() -> void:
+	var open_options := func() -> void:
 		opened.append("options")
-		_world.texts.language = "fr"}) as WgSaveSlotsScreen
+		_world.texts.language = "fr"
+	screen = (
+		_world.screens.open(&"save_slots", {"open_options": open_options}) as WgSaveSlotsScreen
+	)
 	screen.options_card = true
 	screen.refresh()
 	assert_array(screen.slots).is_equal([1, WgSaveSlotsScreen.OPTIONS_CARD])
@@ -258,7 +289,9 @@ func test_a_game_s_scene_makes_its_cards_and_asks_its_own_questions() -> void:
 	_world.sandbox.write("saves/saves/game-3.json", "nope")
 	_world.screens.set_scene(&"save_slots", _world.sandbox.scene("slots.tscn", CustomSaveSlots))
 	var screen := _open() as CustomSaveSlots
-	assert_array(screen.made).is_equal(["1 []", "2 [\"seconds\", \"map\", \"zone\", \"pokedex\"]", "3 [\"damaged\"]"])
+	assert_array(screen.made).is_equal(
+		["1 []", '2 ["seconds", "map", "zone", "pokedex"]', '3 ["damaged"]']
+	)
 	assert_array(screen.selections.slice(-1)).is_equal(["Card2"])
 	_press("ui_accept")
 	screen.erase = true
@@ -274,7 +307,9 @@ func test_a_game_s_scene_makes_its_cards_and_asks_its_own_questions() -> void:
 
 func test_opened_by_name_alone_it_uses_the_engine_s_services() -> void:
 	var engine := get_tree().root.get_node("Wildgrass") as _Engine
-	assert_str(engine.screens.scene_path(&"save_slots")).is_equal("res://addons/wildgrass/save/save_slots_screen.tscn")
+	assert_str(engine.screens.scene_path(&"save_slots")).is_equal(
+		"res://addons/wildgrass/save/save_slots_screen.tscn"
+	)
 	var screen := engine.screens.open(&"save_slots") as WgSaveSlotsScreen
 	assert_object(screen.save).is_same(engine.save)
 	assert_object(screen.dialogue).is_same(engine.dialogue)

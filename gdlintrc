@@ -20,12 +20,11 @@ class-name: ([A-Z][a-z0-9]*)+
 class-variable-name: _?[a-z][a-z0-9]*(_[a-z0-9]+)*
 comparison-with-itself: null
 constant-name: _?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*
-# Lines are not wrapped at 100 columns yet: that comes with a reformat of
-# its own. The size rules are on: a file the game calls into says why it
+# Lines are 100 columns at most, a tab counted 4 (gdformat -l 100 wraps
+# them; the CI checks it). The size rules are on: a file the game calls into says why it
 # keeps more than 20 public methods, a function why it keeps more than 6
 # returns. tests/gdlintrc is this file but for the suites' many tests.
-disable:
-- max-line-length
+disable: []
 duplicated-load: null
 enum-element-name: '[A-Z][A-Z0-9]*(_[A-Z0-9]+)*'
 enum-name: ([A-Z][a-z0-9]*)+
@@ -54,7 +53,7 @@ no-else-return: null
 # A signal only the script itself emits and awaits starts with `_`.
 signal-name: '_?[a-z][a-z0-9]*(_[a-z0-9]+)*'
 sub-class-name: _?([A-Z][a-z0-9]*)+
-tab-characters: 1
+tab-characters: 4
 trailing-whitespace: null
 unnecessary-pass: null
 unused-argument: null

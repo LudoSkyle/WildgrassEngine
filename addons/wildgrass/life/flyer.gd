@@ -97,7 +97,18 @@ func _ready() -> void:
 	if shadow == null:
 		shadow = Polygon2D.new()
 		shadow.name = "Shadow"
-		shadow.polygon = PackedVector2Array([Vector2(-7, 0), Vector2(-5, -2), Vector2(0, -3), Vector2(5, -2), Vector2(7, 0), Vector2(5, 2), Vector2(0, 3), Vector2(-5, 2)])
+		shadow.polygon = PackedVector2Array(
+			[
+				Vector2(-7, 0),
+				Vector2(-5, -2),
+				Vector2(0, -3),
+				Vector2(5, -2),
+				Vector2(7, 0),
+				Vector2(5, 2),
+				Vector2(0, 3),
+				Vector2(-5, 2)
+			]
+		)
 		add_child(shadow)
 		move_child(shadow, 0)
 	shadow.position = Vector2(0.0, shadow_offset)
@@ -199,7 +210,11 @@ func _call(delta: float) -> void:
 	if _cry_wait > 0.0:
 		return
 	var player: Node2D = services.maps.traveller
-	var near := player != null and player.is_inside_tree() and global_position.distance_to(player.global_position) <= cry_range * _grid()
+	var near := (
+		player != null
+		and player.is_inside_tree()
+		and global_position.distance_to(player.global_position) <= cry_range * _grid()
+	)
 	if near and not services.dialogue.is_open() and services.audio.cry(species, form, cry_volume):
 		_cry_wait = _next_cry()
 	else:

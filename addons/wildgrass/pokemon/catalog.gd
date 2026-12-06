@@ -26,7 +26,14 @@ var _folder_files := PackedStringArray()
 var _listed_folder := "-"
 
 
-func _init(paths: _Paths, logger: _Log, kind: StringName, script: GDScript, channel: StringName, what: String) -> void:
+func _init(
+	paths: _Paths,
+	logger: _Log,
+	kind: StringName,
+	script: GDScript,
+	channel: StringName,
+	what: String
+) -> void:
 	_paths = paths
 	_log = logger
 	_kind = kind
@@ -64,7 +71,9 @@ func knows(id: StringName) -> bool:
 		return true
 	if _known_ids.is_empty():
 		for source: Dictionary in _sources:
-			var listed: Variant = (source["ids"] as Callable).call() if (source["ids"] as Callable).is_valid() else []
+			var listed: Variant = (
+				(source["ids"] as Callable).call() if (source["ids"] as Callable).is_valid() else []
+			)
 			for listed_id: Variant in listed:
 				_known_ids[StringName(str(listed_id))] = true
 	return _known_ids.has(id)
@@ -101,12 +110,18 @@ func ids() -> Array[StringName]:
 	for id in known:
 		listed_once[id] = true
 	for file in _files():
-		var id := StringName(file.trim_suffix(".remap").trim_suffix(".tres")) if file.trim_suffix(".remap").ends_with(".tres") else &""
+		var id := (
+			StringName(file.trim_suffix(".remap").trim_suffix(".tres"))
+			if file.trim_suffix(".remap").ends_with(".tres")
+			else &""
+		)
 		if not id.is_empty() and not listed_once.has(id):
 			listed_once[id] = true
 			known.append(id)
 	for source: Dictionary in _sources:
-		var listed: Variant = (source["ids"] as Callable).call() if (source["ids"] as Callable).is_valid() else []
+		var listed: Variant = (
+			(source["ids"] as Callable).call() if (source["ids"] as Callable).is_valid() else []
+		)
 		for given: Variant in listed:
 			var id := StringName(str(given))
 			if not listed_once.has(id):
@@ -132,10 +147,19 @@ func source_ids() -> Array[StringName]:
 	var listed: Array[StringName] = []
 	var folder := _paths.root(_kind)
 	for source: Dictionary in _sources:
-		var given: Variant = (source["ids"] as Callable).call() if (source["ids"] as Callable).is_valid() else []
+		var given: Variant = (
+			(source["ids"] as Callable).call() if (source["ids"] as Callable).is_valid() else []
+		)
 		for id: Variant in given:
 			var known := StringName(str(id))
-			if not _found.has(known) and known not in listed and not (not folder.is_empty() and ResourceLoader.exists(folder.path_join("%s.tres" % known))):
+			if (
+				not _found.has(known)
+				and known not in listed
+				and not (
+					not folder.is_empty()
+					and ResourceLoader.exists(folder.path_join("%s.tres" % known))
+				)
+			):
 				listed.append(known)
 	return listed
 
@@ -166,7 +190,11 @@ func _files() -> PackedStringArray:
 	var folder := _paths.root(_kind)
 	if folder != _listed_folder:
 		_listed_folder = folder
-		_folder_files = DirAccess.get_files_at(folder) if not folder.is_empty() and DirAccess.dir_exists_absolute(folder) else PackedStringArray()
+		_folder_files = (
+			DirAccess.get_files_at(folder)
+			if not folder.is_empty() and DirAccess.dir_exists_absolute(folder)
+			else PackedStringArray()
+		)
 		_folder_files.sort()
 	return _folder_files
 

@@ -5,7 +5,9 @@
 ## depends on it.
 extends RefCounted
 
-const DIRECTIONS: Dictionary[int, Vector2i] = {2: Vector2i.DOWN, 4: Vector2i.LEFT, 6: Vector2i.RIGHT, 8: Vector2i.UP}
+const DIRECTIONS: Dictionary[int, Vector2i] = {
+	2: Vector2i.DOWN, 4: Vector2i.LEFT, 6: Vector2i.RIGHT, 8: Vector2i.UP
+}
 
 const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 
@@ -68,8 +70,14 @@ var front_system_tag: int:
 	get:
 		var events: WgEventsService = _events.get_ref()
 		var tiles: WgTilesService = events.tiles if events != null else null
-		var named: Variant = tiles.data(walker.cell + walker.facing, &"system_tag") if tiles != null else null
-		return _StudioMaps.TAG_NAMES.find_key(str(named)) if named != null and _StudioMaps.TAG_NAMES.find_key(str(named)) != null else 0
+		var named: Variant = (
+			tiles.data(walker.cell + walker.facing, &"system_tag") if tiles != null else null
+		)
+		return (
+			_StudioMaps.TAG_NAMES.find_key(str(named))
+			if named != null and _StudioMaps.TAG_NAMES.find_key(str(named)) != null
+			else 0
+		)
 var shadow_disabled: bool:
 	get:
 		return not walker.shadow_shown
@@ -99,11 +107,29 @@ func leave_fishing_state() -> void:
 ## back (facing left, its four drawings back, then down). None for a
 ## character that is not the player or a look without that sheet.
 func enter_in_giving_pokemon_state() -> void:
-	_pose([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(3, 1), Vector2i(3, 1)])
+	_pose(
+		[
+			Vector2i(0, 0),
+			Vector2i(1, 0),
+			Vector2i(2, 0),
+			Vector2i(3, 0),
+			Vector2i(3, 1),
+			Vector2i(3, 1)
+		]
+	)
 
 
 func enter_in_taking_pokemon_state() -> void:
-	_pose([Vector2i(3, 1), Vector2i(2, 1), Vector2i(1, 1), Vector2i(0, 1), Vector2i(0, 0), Vector2i(0, 0)])
+	_pose(
+		[
+			Vector2i(3, 1),
+			Vector2i(2, 1),
+			Vector2i(1, 1),
+			Vector2i(0, 1),
+			Vector2i(0, 0),
+			Vector2i(0, 0)
+		]
+	)
 
 
 ## `cells` on the pose's sheet; the last shown as it ends, so the one
@@ -115,7 +141,11 @@ func _pose(cells: Array[Vector2i]) -> void:
 	var looks := events.player_look
 	var look: WgPlayerLook = looks.look if looks != null else null
 	var trainer: WgTrainerService = events.trainer
-	var sheet := look.own_sheet(bool(trainer.girl) if trainer != null else false, &"pokecenter") if look != null else null
+	var sheet := (
+		look.own_sheet(bool(trainer.girl) if trainer != null else false, &"pokecenter")
+		if look != null
+		else null
+	)
 	if sheet == null:
 		events.report_unsupported("the player's Pokémon centre pose (no pokecenter sheet)")
 		return
@@ -154,7 +184,12 @@ func set_appearance_set(base: Variant) -> void:
 	if looks == null:
 		return
 	var look := WgPlayerLook.new()
-	var folder := str(ProjectSettings.get_setting("wildgrass/paths/graphics", "res://graphics/")).trim_suffix("/") + "/characters/"
+	var folder := (
+		str(ProjectSettings.get_setting("wildgrass/paths/graphics", "res://graphics/")).trim_suffix(
+			"/"
+		)
+		+ "/characters/"
+	)
 	for who: String in ["boy", "girl"]:
 		var sheets: Dictionary[StringName, Texture2D] = {}
 		for state: String in _StudioMaps._StudioEvents.LOOK_STATES:
@@ -254,11 +289,18 @@ func animate_from_charset(lines: Array, duration: int, options := {}) -> bool:
 	if cells.is_empty():
 		return false
 	var repeat: Variant = _option(options, "repeat", false)
-	walker.animate_sheet(cells, roundi(float(duration) / cells.size()), {
-		"repeat": repeat if repeat is int or repeat is bool else repeat != null,
-		"last_frame_delay": bool(_option(options, "last_frame_delay", false)),
-		"reset_at_end": bool(_option(options, "reset_at_end", false)),
-	})
+	(
+		walker
+		. animate_sheet(
+			cells,
+			roundi(float(duration) / cells.size()),
+			{
+				"repeat": repeat if repeat is int or repeat is bool else repeat != null,
+				"last_frame_delay": bool(_option(options, "last_frame_delay", false)),
+				"reset_at_end": bool(_option(options, "reset_at_end", false)),
+			}
+		)
+	)
 	return true
 
 

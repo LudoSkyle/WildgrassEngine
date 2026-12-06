@@ -23,6 +23,11 @@ func on_end_turn_event(battle: WgBattle) -> void:
 
 
 func mod1_multiplier(user: WgBattler, _target: WgBattler, move: WgMove) -> float:
-	if user != holder or move.category != WgMove.Category.PHYSICAL or user.ability == &"guts" or move.id == &"facade":
+	if (
+		user != holder
+		or move.category != WgMove.Category.PHYSICAL
+		or user.ability == &"guts"
+		or move.id == &"facade"
+	):
 		return 1.0
 	return _factor

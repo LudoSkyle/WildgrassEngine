@@ -107,7 +107,10 @@ func test_a_watcher_s_reach_follows_its_facing() -> void:
 func test_a_band_sees_the_player_aside_and_starts_its_common_event() -> void:
 	var watcher := _watcher(Vector2i(5, 2))
 	_at(Vector2i(6, 4))
-	assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4, "side": 1, "then_common": 7}), watcher)).is_true()
+	(
+		assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4, "side": 1, "then_common": 7}), watcher))
+		. is_true()
+	)
 	assert_int(_world.events.commons.wanted).is_equal(7)
 	_at(Vector2i(8, 4))
 	assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4, "side": 1}), watcher)).is_false()
@@ -126,9 +129,22 @@ func test_the_action_key_facing_the_watcher_is_seen_from_any_side() -> void:
 func test_the_player_in_a_line_a_rectangle_or_a_circle_whatever_stands_between() -> void:
 	var watcher := _watcher(Vector2i(2, 2))
 	_at(Vector2i(2, 6))
-	assert_bool(_holds(_if(K.PLAYER_IN_LINE, {"reach": 4, "direction": Vector2i.DOWN}), watcher)).is_true()
-	assert_bool(_holds(_if(K.PLAYER_IN_LINE, {"reach": 3, "direction": Vector2i.DOWN}), watcher)).is_false()
-	assert_bool(_holds(_if(K.PLAYER_IN_LINE, {"reach": 4, "direction": Vector2i.UP}), watcher)).is_false()
+	(
+		assert_bool(
+			_holds(_if(K.PLAYER_IN_LINE, {"reach": 4, "direction": Vector2i.DOWN}), watcher)
+		)
+		. is_true()
+	)
+	(
+		assert_bool(
+			_holds(_if(K.PLAYER_IN_LINE, {"reach": 3, "direction": Vector2i.DOWN}), watcher)
+		)
+		. is_false()
+	)
+	(
+		assert_bool(_holds(_if(K.PLAYER_IN_LINE, {"reach": 4, "direction": Vector2i.UP}), watcher))
+		. is_false()
+	)
 	assert_bool(_holds(_if(K.PLAYER_IN_RECT, {"size": Vector2i(0, 4)}), watcher)).is_true()
 	assert_bool(_holds(_if(K.PLAYER_IN_RECT, {"size": Vector2i(4, 3)}), watcher)).is_false()
 	assert_bool(_holds(_if(K.PLAYER_IN_CIRCLE, {"value": 16}), watcher)).is_true()
@@ -140,20 +156,63 @@ func test_conditions_held_together_turned_over_and_a_part_not_read_making_all_fa
 	_world.story.set_flag(&"switch_1")
 	var on := _if(K.SWITCH, {"number": 1})
 	var off := _if(K.SWITCH, {"number": 2})
-	assert_bool(_holds(_if(K.ALL, {"terms": [on, off] as Array[WgEventCommand]}), watcher)).is_false()
-	assert_bool(_holds(_if(K.ANY, {"terms": [on, off] as Array[WgEventCommand]}), watcher)).is_true()
+	(
+		assert_bool(_holds(_if(K.ALL, {"terms": [on, off] as Array[WgEventCommand]}), watcher))
+		. is_false()
+	)
+	(
+		assert_bool(_holds(_if(K.ANY, {"terms": [on, off] as Array[WgEventCommand]}), watcher))
+		. is_true()
+	)
 	assert_bool(_holds(_if(K.SWITCH, {"number": 2, "negate": true}), watcher)).is_true()
 	var unread := _if(K.UNSUPPORTED, {"about": "script nope"})
-	assert_bool(_holds(_if(K.ANY, {"terms": [on, unread] as Array[WgEventCommand]}), watcher)).is_false()
-	assert_bool(_holds(_if(K.ALL, {"terms": [on, unread] as Array[WgEventCommand], "negate": true}), watcher)).is_false()
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("script nope"))).has_size(1)
+	(
+		assert_bool(_holds(_if(K.ANY, {"terms": [on, unread] as Array[WgEventCommand]}), watcher))
+		. is_false()
+	)
+	(
+		assert_bool(
+			_holds(
+				_if(K.ALL, {"terms": [on, unread] as Array[WgEventCommand], "negate": true}),
+				watcher
+			)
+		)
+		. is_false()
+	)
+	(
+		assert_array(
+			_world.logged.filter(func(line: String) -> bool: return line.contains("script nope"))
+		)
+		. has_size(1)
+	)
 
 
 func test_a_cell_and_another_event_s_local_switch() -> void:
 	var watcher := _watcher(Vector2i(2, 2))
 	assert_bool(_holds(_if(K.CELL, {"number": -1, "axis": 1, "value": 6}), watcher)).is_true()
 	assert_bool(_holds(_if(K.CELL, {"number": -1, "axis": 0, "value": 6}), watcher)).is_false()
-	assert_bool(_holds(_if(K.CELL, {"number": 0, "axis": 0, "comparison": WgEventIf.Comparison.LESS, "value": 3}), watcher)).is_true()
+	(
+		assert_bool(
+			_holds(
+				_if(
+					K.CELL,
+					{"number": 0, "axis": 0, "comparison": WgEventIf.Comparison.LESS, "value": 3}
+				),
+				watcher
+			)
+		)
+		. is_true()
+	)
 	_world.story.set_flag(&"town/event_4:B")
-	assert_bool(_holds(_if(K.LOCAL_SWITCH, {"letter": "B", "event": 4, "map": &"town"}), watcher)).is_true()
-	assert_bool(_holds(_if(K.LOCAL_SWITCH, {"letter": "B", "event": 4, "map": &"field"}), watcher)).is_false()
+	(
+		assert_bool(
+			_holds(_if(K.LOCAL_SWITCH, {"letter": "B", "event": 4, "map": &"town"}), watcher)
+		)
+		. is_true()
+	)
+	(
+		assert_bool(
+			_holds(_if(K.LOCAL_SWITCH, {"letter": "B", "event": 4, "map": &"field"}), watcher)
+		)
+		. is_false()
+	)

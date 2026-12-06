@@ -73,7 +73,9 @@ func test_interact_reads_the_sign_faced_and_the_player_waits() -> void:
 	_sign(Vector2i(5, 4), "Route 1")
 	_interact()
 	assert_str(_shown()).is_equal("Route 1")
-	assert_str((_world.dialogue.box.get_node("Frame") as Control).theme_type_variation).is_equal("MessageFrame_sign")
+	assert_str((_world.dialogue.box.get_node("Frame") as Control).theme_type_variation).is_equal(
+		"MessageFrame_sign"
+	)
 	assert_bool(_world.walkers.is_busy(_player)).is_true()
 	Input.action_press("ui_left")
 	_player.advance(1.0)
@@ -176,9 +178,13 @@ func test_a_tile_message_is_said_whatever_the_level() -> void:
 func test_the_interact_hook_runs_last_with_what_was_handled() -> void:
 	_field()
 	var seen: Array[String] = []
-	_world.hooks.add(&"interact", &"surf", func(handled: bool, cell: Vector2i, walker: WgWalker) -> bool:
-		seen.append("%s %s %s" % [handled, cell, walker == _player])
-		return true)
+	_world.hooks.add(
+		&"interact",
+		&"surf",
+		func(handled: bool, cell: Vector2i, walker: WgWalker) -> bool:
+			seen.append("%s %s %s" % [handled, cell, walker == _player])
+			return true
+	)
 	_interact()
 	assert_array(seen).is_equal(["false (5, 4) true"])
 	_sign(Vector2i(5, 4), "Route 1")

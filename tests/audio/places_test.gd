@@ -16,12 +16,22 @@ func before_test() -> void:
 		var data := PackedByteArray()
 		data.resize(400)
 		stream.data = data
-		var path := _world.sandbox.root + "audio/%s/%s.wav" % ["ambience" if sound == "wind" else "music", sound]
+		var path := (
+			_world.sandbox.root
+			+ "audio/%s/%s.wav" % ["ambience" if sound == "wind" else "music", sound]
+		)
 		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 		stream.save_to_wav(path)
 	var build := MapBuilder.new(_world.sandbox)
-	for spec: Array in [["town", &"town", &"wind"], ["square", &"town", &""], ["house", &"house", &""], ["quiet", &"", &""],
-			["porch", &"", &"", true, false], ["hall", &"house", &"", false, true], ["named", &"house", &"", true, false]]:
+	for spec: Array in [
+		["town", &"town", &"wind"],
+		["square", &"town", &""],
+		["house", &"house", &""],
+		["quiet", &"", &""],
+		["porch", &"", &"", true, false],
+		["hall", &"house", &"", false, true],
+		["named", &"house", &"", true, false]
+	]:
 		var map := build.map(&"", Vector2i(4, 4))
 		map.music = spec[1]
 		map.ambience = spec[2]

@@ -46,7 +46,9 @@ static func switch_on(number := 1, on := true) -> WgEventSetSwitches:
 	return command
 
 
-static func variable(number: int, operation: WgEventSetVariables.Operation, amount: int, indent := 0) -> WgEventSetVariables:
+static func variable(
+	number: int, operation: WgEventSetVariables.Operation, amount: int, indent := 0
+) -> WgEventSetVariables:
 	var command := WgEventSetVariables.new()
 	command.first = number
 	command.last = number
@@ -94,7 +96,8 @@ func _value(number: int) -> int:
 	return int(_world.story.value(StringName("variable_%d" % number)))
 
 
-func test_an_event_shows_its_last_page_whose_condition_holds_chosen_again_as_the_story_changes() -> void:
+func test_an_event_shows_its_last_page_whose_condition_holds_chosen_again_as_the_story_changes(
+) -> void:
 	var first := page()
 	var second := page([], {"condition": "switch_2"})
 	var third := page([], {"condition": "switch_3"})
@@ -155,14 +158,18 @@ func test_while_a_list_runs_the_event_faces_the_player_and_the_player_is_held() 
 
 
 func test_a_touch_event_starts_stepped_on_or_bumped_into() -> void:
-	var under := _event(Vector2i(5, 4), [page([switch_on(1)], {"trigger": WgEventPage.Trigger.TOUCH})], false, 1)
+	var under := _event(
+		Vector2i(5, 4), [page([switch_on(1)], {"trigger": WgEventPage.Trigger.TOUCH})], false, 1
+	)
 	assert_bool(under.is_stepped_on()).is_true()
 	_player.step(Vector2i.UP)
 	_player.advance(1.0)
 	assert_that(_player.cell).is_equal(Vector2i(5, 4))
 	_advance()
 	assert_bool(_flag(1)).is_true()
-	var wall := _event(Vector2i(5, 3), [page([switch_on(2)], {"trigger": WgEventPage.Trigger.TOUCH})], true, 2)
+	var wall := _event(
+		Vector2i(5, 3), [page([switch_on(2)], {"trigger": WgEventPage.Trigger.TOUCH})], true, 2
+	)
 	assert_bool(wall.is_stepped_on()).is_false()
 	assert_bool(_player.step(Vector2i.UP)).is_false()
 	_advance()
@@ -181,10 +188,19 @@ func test_an_autorun_runs_again_until_its_page_changes_holding_the_player() -> v
 	var set_local := WgEventSetLocalSwitch.new()
 	var wait := WgEventWait.new()
 	wait.seconds = 0.1
-	var event := _event(Vector2i(2, 2), [
-		page([variable(1, WgEventSetVariables.Operation.ADD, 1), wait, set_local] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.AUTORUN}),
-		page([], {"condition": "local:A"}),
-	])
+	var event := _event(
+		Vector2i(2, 2),
+		[
+			page(
+				(
+					[variable(1, WgEventSetVariables.Operation.ADD, 1), wait, set_local]
+					as Array[WgEventCommand]
+				),
+				{"trigger": WgEventPage.Trigger.AUTORUN}
+			),
+			page([], {"condition": "local:A"}),
+		]
+	)
 	_advance()
 	assert_bool(_world.walkers.is_busy(_player)).is_true()
 	_advance(20)
@@ -196,10 +212,16 @@ func test_an_autorun_runs_again_until_its_page_changes_holding_the_player() -> v
 func test_a_parallel_list_runs_beside_and_again_and_stops_with_its_page() -> void:
 	var wait := WgEventWait.new()
 	wait.seconds = 0.1
-	var event := _event(Vector2i(2, 2), [
-		page([variable(1, WgEventSetVariables.Operation.ADD, 1), wait] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL}),
-		page([], {"condition": "switch_5"}),
-	])
+	var event := _event(
+		Vector2i(2, 2),
+		[
+			page(
+				[variable(1, WgEventSetVariables.Operation.ADD, 1), wait] as Array[WgEventCommand],
+				{"trigger": WgEventPage.Trigger.PARALLEL}
+			),
+			page([], {"condition": "switch_5"}),
+		]
+	)
 	_advance(20)
 	assert_int(_value(1)).is_between(2, 4)
 	assert_bool(_world.walkers.is_busy(_player)).is_false()
@@ -214,7 +236,10 @@ func test_a_parallel_list_runs_beside_and_again_and_stops_with_its_page() -> voi
 func test_a_list_goes_on_after_its_event_changes_page() -> void:
 	var wait := WgEventWait.new()
 	wait.seconds = 0.2
-	_event(Vector2i(5, 4), [page([switch_on(2), wait, switch_on(1)]), page([], {"condition": "switch_2"})])
+	_event(
+		Vector2i(5, 4),
+		[page([switch_on(2), wait, switch_on(1)]), page([], {"condition": "switch_2"})]
+	)
 	_world.walkers.interact(_player)
 	_advance(30)
 	assert_bool(_flag(1)).is_true()
@@ -233,10 +258,23 @@ func test_conditions_branch_and_else() -> void:
 	compare.value = 2
 	compare.against_variable = true
 	var commands: Array[WgEventCommand] = [
-		variable(1, WgEventSetVariables.Operation.SET, 5), variable(2, WgEventSetVariables.Operation.SET, 5),
-		on, at(switch_on(10), 1), at(WgEventBlockEnd.new(), 1), WgEventElse.new(), at(switch_on(11), 1), at(WgEventBlockEnd.new(), 1), WgEventBlockEnd.new(),
-		off, at(switch_on(12), 1), at(WgEventBlockEnd.new(), 1), WgEventBlockEnd.new(),
-		compare, at(switch_on(13), 1), at(WgEventBlockEnd.new(), 1), WgEventBlockEnd.new(),
+		variable(1, WgEventSetVariables.Operation.SET, 5),
+		variable(2, WgEventSetVariables.Operation.SET, 5),
+		on,
+		at(switch_on(10), 1),
+		at(WgEventBlockEnd.new(), 1),
+		WgEventElse.new(),
+		at(switch_on(11), 1),
+		at(WgEventBlockEnd.new(), 1),
+		WgEventBlockEnd.new(),
+		off,
+		at(switch_on(12), 1),
+		at(WgEventBlockEnd.new(), 1),
+		WgEventBlockEnd.new(),
+		compare,
+		at(switch_on(13), 1),
+		at(WgEventBlockEnd.new(), 1),
+		WgEventBlockEnd.new(),
 	]
 	_event(Vector2i(5, 4), [page(commands)])
 	_world.walkers.interact(_player)
@@ -256,8 +294,18 @@ func test_a_loop_repeats_until_a_break_and_a_jump_goes_to_its_label() -> void:
 	var jump := WgEventJump.new()
 	jump.label = "end"
 	var commands: Array[WgEventCommand] = [
-		WgEventLoop.new(), variable(1, WgEventSetVariables.Operation.ADD, 1, 1), enough, at(WgEventBreak.new(), 2), at(WgEventBlockEnd.new(), 2), at(WgEventBlockEnd.new(), 1), at(WgEventBlockEnd.new(), 1), WgEventRepeat.new(),
-		jump, switch_on(1), label, switch_on(2),
+		WgEventLoop.new(),
+		variable(1, WgEventSetVariables.Operation.ADD, 1, 1),
+		enough,
+		at(WgEventBreak.new(), 2),
+		at(WgEventBlockEnd.new(), 2),
+		at(WgEventBlockEnd.new(), 1),
+		at(WgEventBlockEnd.new(), 1),
+		WgEventRepeat.new(),
+		jump,
+		switch_on(1),
+		label,
+		switch_on(2),
 	]
 	_event(Vector2i(5, 4), [page(commands)])
 	_world.walkers.interact(_player)
@@ -267,7 +315,12 @@ func test_a_loop_repeats_until_a_break_and_a_jump_goes_to_its_label() -> void:
 
 
 func test_a_loop_that_never_waits_gives_the_frame_back() -> void:
-	var commands: Array[WgEventCommand] = [WgEventLoop.new(), variable(1, WgEventSetVariables.Operation.ADD, 1, 1), at(WgEventBlockEnd.new(), 1), WgEventRepeat.new()]
+	var commands: Array[WgEventCommand] = [
+		WgEventLoop.new(),
+		variable(1, WgEventSetVariables.Operation.ADD, 1, 1),
+		at(WgEventBlockEnd.new(), 1),
+		WgEventRepeat.new()
+	]
 	_event(Vector2i(5, 4), [page(commands)])
 	_world.walkers.interact(_player)
 	_advance()
@@ -280,17 +333,30 @@ func test_variables_take_each_operation_floored_and_kept_within_bounds() -> void
 	other.operand = WgEventSetVariables.Operand.VARIABLE
 	other.value = 1
 	var commands: Array[WgEventCommand] = [
-		variable(1, ops.SET, -7), variable(2, ops.SET, -7), variable(1, ops.DIVIDE, 2), variable(2, ops.MODULO, 3), other,
-		variable(4, ops.SET, 99999998), variable(4, ops.ADD, 5), variable(5, ops.SET, 4), variable(5, ops.DIVIDE, 0), variable(5, ops.MULTIPLY, 3), variable(5, ops.SUBTRACT, 1),
+		variable(1, ops.SET, -7),
+		variable(2, ops.SET, -7),
+		variable(1, ops.DIVIDE, 2),
+		variable(2, ops.MODULO, 3),
+		other,
+		variable(4, ops.SET, 99999998),
+		variable(4, ops.ADD, 5),
+		variable(5, ops.SET, 4),
+		variable(5, ops.DIVIDE, 0),
+		variable(5, ops.MULTIPLY, 3),
+		variable(5, ops.SUBTRACT, 1),
 	]
 	_event(Vector2i(5, 4), [page(commands)])
 	_world.walkers.interact(_player)
 	_advance()
-	assert_array([_value(1), _value(2), _value(3), _value(4), _value(5)]).is_equal([-4, 2, -4, 99999999, 11])
+	assert_array([_value(1), _value(2), _value(3), _value(4), _value(5)]).is_equal(
+		[-4, 2, -4, 99999999, 11]
+	)
 
 
 func test_a_local_switch_belongs_to_its_event_and_erasing_hides_it() -> void:
-	var commands: Array[WgEventCommand] = [WgEventSetLocalSwitch.new(), WgEventErase.new(), switch_on()]
+	var commands: Array[WgEventCommand] = [
+		WgEventSetLocalSwitch.new(), WgEventErase.new(), switch_on()
+	]
 	var event := _event(Vector2i(5, 4), [page(commands)])
 	_world.walkers.interact(_player)
 	_advance()
@@ -302,7 +368,9 @@ func test_a_local_switch_belongs_to_its_event_and_erasing_hides_it() -> void:
 
 
 func test_a_common_event_is_called_and_runs_by_itself_while_its_switch_is_on() -> void:
-	_world.sandbox.set_setting("wildgrass/paths/common_events", _world.sandbox.root + "common_events/")
+	_world.sandbox.set_setting(
+		"wildgrass/paths/common_events", _world.sandbox.root + "common_events/"
+	)
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "common_events")
 	var called := WgCommonEvent.new()
 	called.commands = [switch_on(2)]
@@ -320,7 +388,14 @@ func test_a_common_event_is_called_and_runs_by_itself_while_its_switch_is_on() -
 	_world.walkers.interact(_player)
 	_advance(2)
 	assert_array([_flag(2), _flag(3)]).is_equal([true, true])
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("common event 77"))).has_size(1)
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("common event 77")
+			)
+		)
+		. has_size(1)
+	)
 	_world.story.set_flag(&"switch_8")
 	_advance(3)
 	assert_int(_value(1)).is_equal(1)
@@ -337,10 +412,27 @@ func test_a_command_with_no_class_yet_is_told_once_and_the_list_goes_on() -> voi
 	_world.walkers.interact(_player)
 	_advance()
 	assert_bool(_flag()).is_true()
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("command 999"))).has_size(1)
+	(
+		assert_array(
+			_world.logged.filter(func(line: String) -> bool: return line.contains("command 999"))
+		)
+		. has_size(1)
+	)
 	# One that says what it is says so, not its code.
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("a script to write: res://x.gd"))).has_size(1)
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("command 355"))).is_empty()
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("a script to write: res://x.gd")
+			)
+		)
+		. has_size(1)
+	)
+	(
+		assert_array(
+			_world.logged.filter(func(line: String) -> bool: return line.contains("command 355"))
+		)
+		. is_empty()
+	)
 
 
 func test_a_game_started_or_loaded_keeps_no_list_nor_route_of_the_one_before() -> void:
@@ -354,7 +446,9 @@ func test_a_game_started_or_loaded_keeps_no_list_nor_route_of_the_one_before() -
 	moving.route.steps.append(step)
 	var wait := WgEventWait.new()
 	wait.seconds = 0.1
-	var event := _event(Vector2i(5, 4), [page([moving, loop, at(wait, 1), at(WgEventRepeat.new(), 0)])])
+	var event := _event(
+		Vector2i(5, 4), [page([moving, loop, at(wait, 1), at(WgEventRepeat.new(), 0)])]
+	)
 	_world.walkers.interact(_player)
 	_advance(3)
 	assert_bool(_world.events.main.is_running()).is_true()
@@ -408,11 +502,22 @@ func test_a_break_leaves_only_the_loop_it_is_in() -> void:
 	var ops := WgEventSetVariables.Operation
 	var commands: Array[WgEventCommand] = [
 		WgEventLoop.new(),
-		variable(1, ops.ADD, 1, 1), variable(2, ops.SET, 0, 1),
+		variable(1, ops.ADD, 1, 1),
+		variable(2, ops.SET, 0, 1),
 		at(WgEventLoop.new(), 1),
-		variable(2, ops.ADD, 1, 2), variable(3, ops.ADD, 1, 2), inner_done, at(WgEventBreak.new(), 3), at(WgEventBlockEnd.new(), 3), at(WgEventBlockEnd.new(), 2), at(WgEventBlockEnd.new(), 2),
+		variable(2, ops.ADD, 1, 2),
+		variable(3, ops.ADD, 1, 2),
+		inner_done,
+		at(WgEventBreak.new(), 3),
+		at(WgEventBlockEnd.new(), 3),
+		at(WgEventBlockEnd.new(), 2),
+		at(WgEventBlockEnd.new(), 2),
 		at(WgEventRepeat.new(), 1),
-		outer_done, at(WgEventBreak.new(), 2), at(WgEventBlockEnd.new(), 2), at(WgEventBlockEnd.new(), 1), at(WgEventBlockEnd.new(), 1),
+		outer_done,
+		at(WgEventBreak.new(), 2),
+		at(WgEventBlockEnd.new(), 2),
+		at(WgEventBlockEnd.new(), 1),
+		at(WgEventBlockEnd.new(), 1),
 		WgEventRepeat.new(),
 		switch_on(),
 	]
@@ -426,10 +531,19 @@ func test_a_new_parallel_page_drops_the_list_of_the_page_before() -> void:
 	var wait := WgEventWait.new()
 	wait.seconds = 0.2
 	var ops := WgEventSetVariables.Operation
-	var event := _event(Vector2i(2, 2), [
-		page([wait, variable(1, ops.ADD, 1)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL}),
-		page([variable(2, ops.ADD, 1)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL, "condition": "switch_5"}),
-	])
+	var event := _event(
+		Vector2i(2, 2),
+		[
+			page(
+				[wait, variable(1, ops.ADD, 1)] as Array[WgEventCommand],
+				{"trigger": WgEventPage.Trigger.PARALLEL}
+			),
+			page(
+				[variable(2, ops.ADD, 1)] as Array[WgEventCommand],
+				{"trigger": WgEventPage.Trigger.PARALLEL, "condition": "switch_5"}
+			),
+		]
+	)
 	_advance(3)
 	_world.story.set_flag(&"switch_5")
 	_advance(30)
@@ -441,9 +555,15 @@ func test_a_new_parallel_page_drops_the_list_of_the_page_before() -> void:
 func test_a_break_skips_a_loop_that_follows_it_in_the_same_body() -> void:
 	var ops := WgEventSetVariables.Operation
 	var commands: Array[WgEventCommand] = [
-		WgEventLoop.new(), variable(1, ops.ADD, 1, 1), at(WgEventBreak.new(), 1),
-		at(WgEventLoop.new(), 1), variable(2, ops.ADD, 1, 2), at(WgEventBlockEnd.new(), 2), at(WgEventRepeat.new(), 1),
-		at(WgEventBlockEnd.new(), 1), WgEventRepeat.new(),
+		WgEventLoop.new(),
+		variable(1, ops.ADD, 1, 1),
+		at(WgEventBreak.new(), 1),
+		at(WgEventLoop.new(), 1),
+		variable(2, ops.ADD, 1, 2),
+		at(WgEventBlockEnd.new(), 2),
+		at(WgEventRepeat.new(), 1),
+		at(WgEventBlockEnd.new(), 1),
+		WgEventRepeat.new(),
 		switch_on(),
 	]
 	_event(Vector2i(5, 4), [page(commands)])

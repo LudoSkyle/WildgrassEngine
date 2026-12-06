@@ -7,14 +7,23 @@ extends RefCounted
 const _WavDecoder := preload("res://addons/wildgrass/audio/wav_decoder.gd")
 
 ## The extensions Studio tries, in order, for a sound named without one.
-const STUDIO_FORMATS: Array[String] = ["ogg", "mp3", "wav", "mid", "aac", "wma", "it", "xm", "mod", "s3m", "midi", "flac"]
+const STUDIO_FORMATS: Array[String] = [
+	"ogg", "mp3", "wav", "mid", "aac", "wma", "it", "xm", "mod", "s3m", "midi", "flac"
+]
 ## The formats Godot plays.
 const PLAYED_FORMATS: Array[String] = ["ogg", "mp3", "wav"]
 ## Studio's names of the engine's sound roles.
 const ROLES: Dictionary[String, String] = {
-	"decision": "confirm", "receiveItem": "item", "receiveKeyItem": "key_item",
-	"baseWildBattle": "wild_battle", "baseWildDefeat": "wild_victory", "sendingBall": "send_out",
-	"openingBall": "ball_open", "backBall": "recall", "statRiseUp": "stat_rise", "statFallDown": "stat_fall",
+	"decision": "confirm",
+	"receiveItem": "item",
+	"receiveKeyItem": "key_item",
+	"baseWildBattle": "wild_battle",
+	"baseWildDefeat": "wild_victory",
+	"sendingBall": "send_out",
+	"openingBall": "ball_open",
+	"backBall": "recall",
+	"statRiseUp": "stat_rise",
+	"statFallDown": "stat_fall",
 	"catchCreature": "caught",
 }
 ## The sound a Pokémon fainting makes: not in the sound design, the
@@ -31,7 +40,10 @@ const BALL_SOUNDS: Dictionary[String, Dictionary] = {
 }
 ## The parts of Studio's sound design, as the engine's kinds of sound.
 const KINDS: Dictionary[String, String] = {
-	"soundEffects": "effect", "musicEffects": "jingle", "backgroundMusic": "music", "backgroundSound": "ambience",
+	"soundEffects": "effect",
+	"musicEffects": "jingle",
+	"backgroundMusic": "music",
+	"backgroundSound": "ambience",
 }
 
 
@@ -41,9 +53,13 @@ const KINDS: Dictionary[String, String] = {
 static func sound_file(data: String, folder: String, name: String) -> String:
 	var path := data.path_join("../audio").simplify_path().path_join(folder)
 	var files: Dictionary[String, String] = {}
-	for file in DirAccess.get_files_at(path) if DirAccess.dir_exists_absolute(path) else PackedStringArray():
+	for file in (
+		DirAccess.get_files_at(path) if DirAccess.dir_exists_absolute(path) else PackedStringArray()
+	):
 		files[file.to_lower()] = file
-	for candidate: String in [name] + STUDIO_FORMATS.map(func(format: String) -> String: return name + "." + format):
+	for candidate: String in (
+		[name] + STUDIO_FORMATS.map(func(format: String) -> String: return name + "." + format)
+	):
 		if files.has(candidate.to_lower()):
 			return path.path_join(files[candidate.to_lower()])
 	return ""
@@ -53,7 +69,9 @@ static func sound_file(data: String, folder: String, name: String) -> String:
 ## (`audio/se/Choose.wav`, `audio/se/moves/stat_rise_up.mp3`), found as
 ## Studio finds it; "" if none.
 static func design_file(data: String, design_name: String) -> String:
-	return sound_file(data, design_name.get_base_dir().trim_prefix("audio/"), design_name.get_file())
+	return sound_file(
+		data, design_name.get_base_dir().trim_prefix("audio/"), design_name.get_file()
+	)
 
 
 ## Whether the game plays Studio's sound `source` once written into it: an
@@ -70,7 +88,10 @@ static func is_played(source: String) -> bool:
 ## Whether Studio's sound `source` is a WAV Godot cannot read, which the
 ## import decodes (Microsoft ADPCM).
 static func is_decoded(source: String) -> bool:
-	return source.get_extension().to_lower() == "wav" and _WavDecoder.codec_of(source) == _WavDecoder.MS_ADPCM
+	return (
+		source.get_extension().to_lower() == "wav"
+		and _WavDecoder.codec_of(source) == _WavDecoder.MS_ADPCM
+	)
 
 
 ## Writes Studio's sound `source` into the game at `target` as Godot plays
@@ -80,8 +101,11 @@ static func is_decoded(source: String) -> bool:
 static func write(source: String, target: String) -> Error:
 	var path := ProjectSettings.globalize_path(target)
 	var decoded := is_decoded(source)
-	if FileAccess.file_exists(path) and FileAccess.get_modified_time(path) >= FileAccess.get_modified_time(source) \
-			and not (decoded and _WavDecoder.codec_of(path) == _WavDecoder.MS_ADPCM):
+	if (
+		FileAccess.file_exists(path)
+		and FileAccess.get_modified_time(path) >= FileAccess.get_modified_time(source)
+		and not (decoded and _WavDecoder.codec_of(path) == _WavDecoder.MS_ADPCM)
+	):
 		return ERR_ALREADY_EXISTS
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	if not decoded:
@@ -112,7 +136,12 @@ static func named_sounds(design: Dictionary, played: Callable) -> Dictionary:
 			if name.is_empty():
 				continue
 			var role: String = ROLES.get(str(key), str(key).to_snake_case())
-			sounds[role] = {"kind": KINDS[part], "name": name, "volume": float(sound.get("volume", 100)), "pitch": float(sound.get("pitch", 100))}
+			sounds[role] = {
+				"kind": KINDS[part],
+				"name": name,
+				"volume": float(sound.get("volume", 100)),
+				"pitch": float(sound.get("pitch", 100))
+			}
 	if sounds.has("confirm") and not sounds.has("menu"):
 		sounds["menu"] = (sounds["confirm"] as Dictionary).duplicate()
 	if not sounds.has("faint"):
@@ -124,5 +153,10 @@ static func named_sounds(design: Dictionary, played: Callable) -> Dictionary:
 			continue
 		var found: String = played.call("effect", str(BALL_SOUNDS[role]["name"]))
 		if not found.is_empty():
-			sounds[role] = {"kind": "effect", "name": found, "volume": 100.0, "pitch": float(BALL_SOUNDS[role]["pitch"])}
+			sounds[role] = {
+				"kind": "effect",
+				"name": found,
+				"volume": 100.0,
+				"pitch": float(BALL_SOUNDS[role]["pitch"])
+			}
 	return sounds

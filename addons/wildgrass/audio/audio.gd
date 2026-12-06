@@ -21,8 +21,7 @@ const FORMATS: Array[String] = ["ogg", "wav", "mp3"]
 ## Effects playing at once.
 const VOICES := 4
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## The music and the ambience.
 var music: _Channel
 var ambience: _Channel
@@ -53,7 +52,9 @@ var _traveller: WgWalker
 var _bump_left := 0.0
 
 
-func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, species: _SpeciesData, host: Node) -> void:
+func _init(
+	paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, species: _SpeciesData, host: Node
+) -> void:
 	_paths = paths
 	log = logger
 	_config = config_registry
@@ -94,7 +95,13 @@ func follow(maps: WgMapsService) -> void:
 ## Plays the engine's named sounds as the game goes: the screens' keys, the
 ## menu, the player bumping and jumping, doors, saving, items given; and the
 ## `[jingle=…]` and `[sound=…]` tags of messages.
-func follow_game(screens: WgScreensService, dialogue: WgDialogueService, save: WgSaveService, bag: WgBagService, items: WgItemsService) -> void:
+func follow_game(
+	screens: WgScreensService,
+	dialogue: WgDialogueService,
+	save: WgSaveService,
+	bag: WgBagService,
+	items: WgItemsService
+) -> void:
 	_dialogue = dialogue
 	_items = items
 	screens.input_taken.connect(_on_input_taken)
@@ -149,7 +156,12 @@ func _on_input_taken(event: InputEvent) -> void:
 		play(&"confirm")
 	elif _dialogue.is_action(event, "cancel"):
 		play(&"cancel")
-	elif _dialogue.is_action(event, "up") or _dialogue.is_action(event, "down") or _dialogue.is_action(event, "left") or _dialogue.is_action(event, "right"):
+	elif (
+		_dialogue.is_action(event, "up")
+		or _dialogue.is_action(event, "down")
+		or _dialogue.is_action(event, "left")
+		or _dialogue.is_action(event, "right")
+	):
 		play(&"cursor")
 
 
@@ -170,7 +182,9 @@ func _on_written(_slot: int) -> void:
 ## message waits for it.
 func _on_given(id: StringName, _count: int) -> void:
 	var item: WgItem = _items.item(id)
-	var reveals: bool = item != null and _items.bag_config().pocket(item.pocket).get("reveal", false)
+	var reveals: bool = (
+		item != null and _items.bag_config().pocket(item.pocket).get("reveal", false)
+	)
 	_hold_for(&"key_item" if reveals else &"item")
 
 
@@ -227,7 +241,11 @@ func stop_music() -> void:
 ## The music asked for.
 func music_name() -> StringName:
 	setup()
-	return _pending_music.get("name", music.name) if not _jingle.is_empty() and not _pending_music.is_empty() else music.name
+	return (
+		_pending_music.get("name", music.name)
+		if not _jingle.is_empty() and not _pending_music.is_empty()
+		else music.name
+	)
 
 
 ## Fades the music out over `seconds` (0: at once); nothing plays after.
@@ -263,8 +281,14 @@ func restore() -> void:
 	setup()
 	var kept_music: Dictionary = _memorized.get("music", {"name": &""})
 	var kept_ambience: Dictionary = _memorized.get("ambience", {"name": &""})
-	play_music(StringName(kept_music["name"]), kept_music.get("volume", 1.0), kept_music.get("pitch", 1.0))
-	play_ambience(StringName(kept_ambience["name"]), kept_ambience.get("volume", 1.0), kept_ambience.get("pitch", 1.0))
+	play_music(
+		StringName(kept_music["name"]), kept_music.get("volume", 1.0), kept_music.get("pitch", 1.0)
+	)
+	play_ambience(
+		StringName(kept_ambience["name"]),
+		kept_ambience.get("volume", 1.0),
+		kept_ambience.get("pitch", 1.0)
+	)
 
 
 func play_ambience(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
@@ -314,7 +338,18 @@ func is_jingle_playing() -> bool:
 
 ## The `audio` part of a saved game: the battles' music.
 func battle_state() -> Dictionary:
-	return {"battle_music": {"name": str(battle_music.get("name", "")), "volume": battle_music.get("volume", 1.0), "pitch": battle_music.get("pitch", 1.0)}} if not battle_music.is_empty() else {}
+	return (
+		{
+			"battle_music":
+			{
+				"name": str(battle_music.get("name", "")),
+				"volume": battle_music.get("volume", 1.0),
+				"pitch": battle_music.get("pitch", 1.0)
+			}
+		}
+		if not battle_music.is_empty()
+		else {}
+	)
 
 
 func restore_battle(saved: Dictionary) -> void:
@@ -322,11 +357,16 @@ func restore_battle(saved: Dictionary) -> void:
 	var music: Dictionary = found if found is Dictionary else {}
 	battle_music = {}
 	if not music.is_empty():
-		battle_music = {"name": StringName(str(music.get("name", ""))), "volume": float(music.get("volume", 1.0)), "pitch": float(music.get("pitch", 1.0))}
+		battle_music = {
+			"name": StringName(str(music.get("name", ""))),
+			"volume": float(music.get("volume", 1.0)),
+			"pitch": float(music.get("pitch", 1.0))
+		}
 
 
 func reset_battle() -> void:
 	battle_music = {}
+
 
 ## Plays effect `sound_name` over everything, on a free voice, else the first.
 func effect(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:

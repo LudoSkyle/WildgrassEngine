@@ -14,7 +14,9 @@ const POCKETS: Array[Dictionary] = [
 	{"id": "favourites", "name": "wg.pocket.favourites", "registered": true},
 ]
 ## The bag screen's own keys: `sort`, Studio's Y; `info`, Studio's X.
-const DEFAULT_ACTIONS: Dictionary[String, String] = {"sort": "ui_focus_prev", "info": "ui_focus_next"}
+const DEFAULT_ACTIONS: Dictionary[String, String] = {
+	"sort": "ui_focus_prev", "info": "ui_focus_next"
+}
 const INFOS: Array[String] = ["compact", "wide"]
 
 ## Each `{"id", "name", "reveal", "registered"}`, in the order shown;

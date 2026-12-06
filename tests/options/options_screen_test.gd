@@ -8,10 +8,17 @@ var _world: World
 
 func before_test() -> void:
 	_world = World.new(self)
-	_world.sandbox.write_json("config/dialogue.json", {"frames": [{"style": "", "name": "Plain"}, {"style": "gold", "name": "Gold"}]})
-	_world.sandbox.write_json("config/language.json", {"choosable": ["en", "fr"], "names": ["English", "Français"]})
+	_world.sandbox.write_json(
+		"config/dialogue.json",
+		{"frames": [{"style": "", "name": "Plain"}, {"style": "gold", "name": "Gold"}]}
+	)
+	_world.sandbox.write_json(
+		"config/language.json", {"choosable": ["en", "fr"], "names": ["English", "Français"]}
+	)
 	# A single volume, as a Studio project's order asks.
-	_world.sandbox.write_json("config/options.json", {"order": ["message_speed", "message_frame", "volume", "language"]})
+	_world.sandbox.write_json(
+		"config/options.json", {"order": ["message_speed", "message_frame", "volume", "language"]}
+	)
 	_world.options.add_engine_options(_world.dialogue, _world.texts)
 
 
@@ -48,10 +55,28 @@ func _description(screen: WgOptionsScreen) -> String:
 
 func test_each_option_shows_its_name_and_value_and_the_description_follows_the_cursor() -> void:
 	var screen := _open()
-	assert_array(_rows(screen)).is_equal([["Text speed", "Normal"], ["Message frame", "Plain"], ["Volume", "100%"], ["Language", "English"]])
-	assert_float(((screen.get_node("Panel") as Panel).get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color.a).is_equal(1.0)
+	assert_array(_rows(screen)).is_equal(
+		[
+			["Text speed", "Normal"],
+			["Message frame", "Plain"],
+			["Volume", "100%"],
+			["Language", "English"]
+		]
+	)
+	(
+		assert_float(
+			(
+				((screen.get_node("Panel") as Panel).get_theme_stylebox(&"panel") as StyleBoxFlat)
+				. bg_color
+				. a
+			)
+		)
+		. is_equal(1.0)
+	)
 	assert_str(_description(screen)).is_equal("Choose how fast messages are written.")
-	assert_str((screen.get_node("Box/List") as Tree).get_selected().get_text(0)).is_equal("Text speed")
+	assert_str((screen.get_node("Box/List") as Tree).get_selected().get_text(0)).is_equal(
+		"Text speed"
+	)
 	_press("ui_up")
 	assert_str(screen.selected()).is_equal("message_speed")
 	_press("ui_down")
@@ -87,7 +112,9 @@ func test_left_and_right_change_a_value_round_and_a_slider_stops_at_its_ends() -
 	# Only the value of its row written again, the rows kept.
 	assert_array((screen.get_node("Box/List") as Tree).get_root().get_children()).is_equal(rows)
 	screen.close()
-	var kept: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.options.file_path))
+	var kept: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(_world.options.file_path)
+	)
 	assert_array([int(kept["volume"]), int(kept["message_speed"])]).is_equal([0, 3])
 
 
@@ -122,7 +149,9 @@ func test_confirm_on_the_frame_shows_a_message_in_it_and_cancel_closes() -> void
 	box.set_process(false)
 	box.advance(10.0)
 	assert_str(box.shown_text()).is_equal("This is how messages look.")
-	assert_str((box.get_node("Frame") as Control).theme_type_variation).is_equal("MessageFrame_gold")
+	assert_str((box.get_node("Frame") as Control).theme_type_variation).is_equal(
+		"MessageFrame_gold"
+	)
 	_press("ui_accept")
 	await get_tree().process_frame
 	_press("ui_cancel")
@@ -140,7 +169,9 @@ func test_the_menu_opens_it_and_comes_back() -> void:
 
 func test_opened_alone_it_uses_the_engine_s_services() -> void:
 	var engine := get_tree().root.get_node("Wildgrass") as _Engine
-	assert_str(engine.screens.scene_path(&"options")).is_equal("res://addons/wildgrass/options/options_screen.tscn")
+	assert_str(engine.screens.scene_path(&"options")).is_equal(
+		"res://addons/wildgrass/options/options_screen.tscn"
+	)
 	var screen := engine.screens.open(&"options") as WgOptionsScreen
 	assert_object(screen.options).is_same(engine.options)
 	assert_object(screen.texts).is_same(engine.texts)

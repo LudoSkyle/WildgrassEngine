@@ -18,7 +18,11 @@ static func item_refusal(battle: WgBattle, id: StringName, party_index := -1) ->
 		&"ball":
 			return "" if battle.procedures.has_room() else "wg.bag.no_room"
 		&"fleeing":
-			return "wg.bag.not_now" if battle.setup.kind == &"trainer" or not battle.setup.can_flee else ""
+			return (
+				"wg.bag.not_now"
+				if battle.setup.kind == &"trainer" or not battle.setup.can_flee
+				else ""
+			)
 	var use := battle.procedures.item_use_of(item.kind)
 	if use.is_empty():
 		return "wg.bag.not_now"
@@ -32,7 +36,11 @@ static func item_target(battle: WgBattle, id: StringName) -> StringName:
 	var item := item_of(battle, id)
 	if item == null or item.kind in [&"ball", &"fleeing"]:
 		return &"none"
-	return &"active" if bool(battle.procedures.item_use_of(item.kind).get("active", false)) else &"party"
+	return (
+		&"active"
+		if bool(battle.procedures.item_use_of(item.kind).get("active", false))
+		else &"party"
+	)
 
 
 ## The item `id` asks a move of the Pokémon chosen first (an Ether).
@@ -49,7 +57,9 @@ static func item_of(battle: WgBattle, id: StringName) -> WgItem:
 
 ## The name of the move `id`, for messages.
 static func move_name(battle: WgBattle, id: StringName) -> String:
-	var move: WgMove = battle.moves.find(id) if battle.moves != null and battle.moves.has(id) else null
+	var move: WgMove = (
+		battle.moves.find(id) if battle.moves != null and battle.moves.has(id) else null
+	)
 	return move.name if move != null else String(id)
 
 
@@ -71,7 +81,9 @@ static func restore_hp(battle: WgBattle, battler: WgBattler, amount: int) -> int
 
 ## The refusal of the use `use` of `item` on the player's Pokémon
 ## `party_index`: none there, or an egg, is no effect.
-static func _refusal_on(battle: WgBattle, use: Dictionary, item: WgItem, party_index: int) -> String:
+static func _refusal_on(
+	battle: WgBattle, use: Dictionary, item: WgItem, party_index: int
+) -> String:
 	if party_index >= battle.sides[0].size():
 		return "wg.bag.no_effect"
 	var battler: WgBattler = battle.sides[0][party_index]

@@ -8,8 +8,7 @@ const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _Catalog := preload("res://addons/wildgrass/pokemon/catalog.gd")
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 
 var _catalog: _Catalog
 

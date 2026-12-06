@@ -11,7 +11,9 @@ var _changes: Array[String] = []
 func before_test() -> void:
 	_world = World.new(self)
 	_changes = []
-	_world.bag.changed.connect(func(id: StringName, count: int) -> void: _changes.append("%s %d" % [id, count]))
+	_world.bag.changed.connect(
+		func(id: StringName, count: int) -> void: _changes.append("%s %d" % [id, count])
+	)
 	_item(&"potion", &"medicine", 2)
 	_item(&"super_potion", &"medicine", 1)
 	_item(&"antidote", &"medicine", 1)
@@ -96,7 +98,9 @@ func test_money_stays_between_zero_and_its_maximum() -> void:
 
 func test_a_gift_is_announced_and_a_refused_one_logged() -> void:
 	var gifts: Array[String] = []
-	_world.bag.given.connect(func(id: StringName, count: int) -> void: gifts.append("%s %d" % [id, count]))
+	_world.bag.given.connect(
+		func(id: StringName, count: int) -> void: gifts.append("%s %d" % [id, count])
+	)
 	assert_bool(_world.bag.give(&"bell")).is_true()
 	assert_bool(_world.bag.give(&"bell")).is_false()
 	assert_array(gifts).is_equal(["bell 1"])
@@ -126,7 +130,9 @@ func test_items_count_for_quests_and_quest_earnings_come_through_the_bag() -> vo
 	assert_int(_world.bag.money).is_equal(0)
 	_world.bag.remove(&"poke_ball", 10)
 	var gifts: Array[String] = []
-	_world.bag.given.connect(func(id: StringName, count: int) -> void: gifts.append("%s %d" % [id, count]))
+	_world.bag.given.connect(
+		func(id: StringName, count: int) -> void: gifts.append("%s %d" % [id, count])
+	)
 	assert_bool(quests.claim(&"heal")).is_true()
 	assert_int(_world.bag.money).is_equal(500)
 	assert_int(_world.bag.count(&"poke_ball")).is_equal(95)
@@ -153,8 +159,7 @@ func test_using_an_item_does_what_its_use_says_and_takes_a_consumed_one() -> voi
 	_world.items.add_use(&"potion", func(_id: StringName) -> bool: return false)
 	assert_bool(await bag.use(&"potion")).is_false()
 	assert_int(bag.count(&"potion")).is_equal(1)
-	_world.items.add_use(&"potion", func(_id: StringName) -> void:
-		await used_up)
+	_world.items.add_use(&"potion", func(_id: StringName) -> void: await used_up)
 	var done := [null]
 	var using := func() -> void: done[0] = await bag.use(&"potion")
 	using.call()
@@ -229,12 +234,23 @@ func test_a_pocket_sorted_by_name_reads_the_names_as_shown_accents_and_case_asid
 	var told: Array[StringName] = []
 	_world.bag.sorted.connect(func(pocket: StringName) -> void: told.append(pocket))
 	_world.bag.sort(&"berries", &"name")
-	assert_array(_world.bag.items(&"berries")).is_equal([&"cancel", &"elixir", &"oran_a", &"oran_c", &"oran_b", &"tm2", &"tm10", &"zinc"])
+	assert_array(_world.bag.items(&"berries")).is_equal(
+		[&"cancel", &"elixir", &"oran_a", &"oran_c", &"oran_b", &"tm2", &"tm10", &"zinc"]
+	)
 	assert_array(told).is_equal([&"berries"])
 	_world.bag.sort(&"berries", &"number")
-	assert_array(_world.bag.items(&"berries")).is_equal([&"zinc", &"elixir", &"tm10", &"cancel", &"tm2", &"oran_a", &"oran_c", &"oran_b"])
+	assert_array(_world.bag.items(&"berries")).is_equal(
+		[&"zinc", &"elixir", &"tm10", &"cancel", &"tm2", &"oran_a", &"oran_c", &"oran_b"]
+	)
 	# Saved in that order.
-	assert_array((_world.bag.state()["items"] as Array).map(func(entry: Array) -> String: return entry[0])).is_equal(["zinc", "elixir", "tm10", "cancel", "tm2", "oran_a", "oran_c", "oran_b"])
+	(
+		assert_array(
+			(_world.bag.state()["items"] as Array).map(
+				func(entry: Array) -> String: return entry[0]
+			)
+		)
+		. is_equal(["zinc", "elixir", "tm10", "cancel", "tm2", "oran_a", "oran_c", "oran_b"])
+	)
 
 
 func test_without_texts_a_sort_by_name_reads_the_labels_as_written() -> void:
@@ -253,19 +269,30 @@ func test_an_unknown_way_to_sort_is_logged_and_sorts_nothing() -> void:
 	_world.bag.sort(&"berries", &"count")
 	assert_array(_world.bag.items(&"berries")).is_equal([&"zinc", &"bell"])
 	assert_array(told).is_empty()
-	assert_array(_world.logged).contains(["WARN cannot sort by 'count': by number, by name or favourites first"])
+	assert_array(_world.logged).contains(
+		["WARN cannot sort by 'count': by number, by name or favourites first"]
+	)
 
 
 func test_the_bag_config_keeps_its_keys_known() -> void:
 	_world.sandbox.write_json("config/bag.json", {"actions": {"sort": "", "zoom": "x"}})
 	var config := _world.bag.config()
 	assert_dict(config.actions).is_equal({"sort": "", "info": "ui_focus_next"})
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("unknown key 'zoom'"))).has_size(1)
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("unknown key 'zoom'")
+			)
+		)
+		. has_size(1)
+	)
 
 
 func test_a_bag_config_without_keys_keeps_the_engine_s() -> void:
 	_world.sandbox.write_json("config/bag.json", {"actions": {}})
-	assert_dict(_world.bag.config().actions).is_equal({"sort": "ui_focus_prev", "info": "ui_focus_next"})
+	assert_dict(_world.bag.config().actions).is_equal(
+		{"sort": "ui_focus_prev", "info": "ui_focus_next"}
+	)
 
 
 func _registering() -> void:
@@ -312,7 +339,9 @@ func test_registering_refuses_an_unknown_item_or_key() -> void:
 	assert_bool(bag.register(&"nope")).is_false()
 	assert_bool(bag.register(&"bicycle", &"middle")).is_false()
 	assert_array(bag.registered()).is_empty()
-	assert_array(_world.logged).contains(["WARN cannot register bicycle on 'middle': up, left, down or right"])
+	assert_array(_world.logged).contains(
+		["WARN cannot register bicycle on 'middle': up, left, down or right"]
+	)
 	# An item not held may be registered: it shows once held.
 	assert_bool(bag.register(&"super_potion", &"down")).is_true()
 
@@ -363,7 +392,15 @@ func test_the_registered_go_through_json_each_item_once() -> void:
 	assert_array(bag.registered()).is_equal([&"bicycle", &"potion", &"repel", &"bell"])
 	assert_str(bag.key_of(&"potion")).is_equal("right")
 	# Unknown keys and items, an item twice: each known item once, first place.
-	bag.restore({"registered": {"keys": {"middle": "bell", "up": "bicycle", "left": "nope", "down": "bicycle"}, "favourites": ["bicycle", "repel", "", "repel", 3]}})
+	bag.restore(
+		{
+			"registered":
+			{
+				"keys": {"middle": "bell", "up": "bicycle", "left": "nope", "down": "bicycle"},
+				"favourites": ["bicycle", "repel", "", "repel", 3]
+			}
+		}
+	)
 	assert_array(bag.registered()).is_equal([&"bicycle", &"repel"])
 	assert_str(bag.key_of(&"bicycle")).is_equal("up")
 	# A game saved before, or a broken entry: none.
@@ -387,9 +424,16 @@ func test_favourites_first_puts_the_registered_first_in_the_bag_s_order() -> voi
 	bag.sorted.connect(func(pocket: StringName) -> void: told.append(pocket))
 	bag.sort(&"medicine", &"favourites")
 	# The keys' first, then the favourites, then the others as they were.
-	assert_array(bag.items(&"medicine")).is_equal([&"antidote", &"elixir", &"potion", &"super_potion"])
+	assert_array(bag.items(&"medicine")).is_equal(
+		[&"antidote", &"elixir", &"potion", &"super_potion"]
+	)
 	assert_array(told).is_equal([&"medicine"])
-	assert_array((bag.state()["items"] as Array).map(func(entry: Array) -> String: return entry[0])).is_equal(["antidote", "elixir", "potion", "super_potion"])
+	(
+		assert_array(
+			(bag.state()["items"] as Array).map(func(entry: Array) -> String: return entry[0])
+		)
+		. is_equal(["antidote", "elixir", "potion", "super_potion"])
+	)
 
 
 func test_sorting_the_favourites_keeps_the_keys_items_first() -> void:
@@ -426,7 +470,9 @@ func test_find_reads_the_names_as_shown_accents_and_case_aside() -> void:
 	_world.bag.add(&"potion")
 	(_world.items.item(&"potion") as WgItem).name = "Elixir Potion"
 	var bag := _world.bag
-	assert_array(bag.find(PackedStringArray(["e", "L", "i"]))).is_equal([&"potion", &"elixir", &"max_elixir"])
+	assert_array(bag.find(PackedStringArray(["e", "L", "i"]))).is_equal(
+		[&"potion", &"elixir", &"max_elixir"]
+	)
 	assert_array(bag.find(PackedStringArray(["c", "a", "n"]))).is_equal([&"cancel"])
 	# Letters as they are: a dot is a dot.
 	assert_array(bag.find(PackedStringArray(["r", "."]))).is_equal([&"dot"])
@@ -434,7 +480,9 @@ func test_find_reads_the_names_as_shown_accents_and_case_aside() -> void:
 	assert_array(bag.find(PackedStringArray(["m", "", "x"]))).is_equal([&"max_elixir"])
 	# Held only, in the pockets given.
 	assert_array(bag.find(PackedStringArray(["o", "r"]))).is_empty()
-	assert_array(bag.find(PackedStringArray(["e"]), [&"medicine"] as Array[StringName])).is_equal([&"potion"])
+	assert_array(bag.find(PackedStringArray(["e"]), [&"medicine"] as Array[StringName])).is_equal(
+		[&"potion"]
+	)
 	assert_array(bag.find(PackedStringArray(["z"]))).is_empty()
 
 
@@ -471,7 +519,14 @@ func test_find_leaves_the_favourites_out_unless_asked() -> void:
 	_named(&"oran", "Oran", 1)
 	_world.bag.register(&"oran")
 	assert_array(_world.bag.find(PackedStringArray(["o"]))).is_equal([&"oran"])
-	assert_array(_world.bag.find(PackedStringArray(["o"]), [&"favourites", &"berries"] as Array[StringName])).is_equal([&"oran"])
+	(
+		assert_array(
+			_world.bag.find(
+				PackedStringArray(["o"]), [&"favourites", &"berries"] as Array[StringName]
+			)
+		)
+		. is_equal([&"oran"])
+	)
 
 
 func test_how_the_screen_shows_an_item_is_kept_and_saved_the_config_s_until_turned() -> void:
@@ -495,4 +550,6 @@ func test_how_the_screen_shows_an_item_is_kept_and_saved_the_config_s_until_turn
 func test_the_config_s_info_is_compact_or_wide() -> void:
 	_world.sandbox.write_json("config/bag.json", {"info": "large"})
 	assert_str(_world.bag.config().info).is_equal("wide")
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("info: compact or wide, got 'large'"))).has_size(1)
+	var says_info := func(line: String) -> bool:
+		return line.contains("info: compact or wide, got 'large'")
+	assert_array(_world.logged.filter(says_info)).has_size(1)

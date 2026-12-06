@@ -59,8 +59,19 @@ func reset_variables() -> void:
 ## The placeholder `token` is in messages: `[TEAM]` is `team`.
 static func name_of(token: String) -> StringName:
 	# `[VAR ITEM2(0001)]` as the importer writes it in messages: `{item2_1}`.
-	var coded := RegEx.create_from_string("^\\[VAR (\\w+)(?:\\(([0-9A-Fa-f]+)[^)]*\\))?\\]$").search(token)
+	var coded := (
+		RegEx.create_from_string("^\\[VAR (\\w+)(?:\\(([0-9A-Fa-f]+)[^)]*\\))?\\]$").search(token)
+	)
 	if coded != null:
 		var value_name := coded.get_string(1).to_lower()
-		return StringName(value_name + ("_%d" % coded.get_string(2).hex_to_int() if not coded.get_string(2).is_empty() else ""))
+		return StringName(
+			(
+				value_name
+				+ (
+					"_%d" % coded.get_string(2).hex_to_int()
+					if not coded.get_string(2).is_empty()
+					else ""
+				)
+			)
+		)
 	return StringName(token.trim_prefix("[").trim_suffix("]").to_lower())

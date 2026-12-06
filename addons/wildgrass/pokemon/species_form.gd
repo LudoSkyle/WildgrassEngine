@@ -7,7 +7,9 @@ const _WavDecoder := preload("res://addons/wildgrass/audio/wav_decoder.gd")
 
 ## The picture kinds; each has `_shiny`, `_female` and `_shiny_female`
 ## variants. An egg's icon and front picture (feature 30), one each.
-const KINDS: Array[StringName] = [&"icon", &"front", &"back", &"footprint", &"character", &"egg_icon", &"egg_front"]
+const KINDS: Array[StringName] = [
+	&"icon", &"front", &"back", &"footprint", &"character", &"egg_icon", &"egg_front"
+]
 
 ## Its number: 0, 1…
 @export var form := 0
@@ -60,7 +62,11 @@ var on_missing := Callable()
 func moves_at(level: int) -> Array[StringName]:
 	var found: Array[StringName] = []
 	for move: Dictionary in moves:
-		if move.get("how") == &"level" and int(move.get("level", 0)) == level and not move["move"] in found:
+		if (
+			move.get("how") == &"level"
+			and int(move.get("level", 0)) == level
+			and not move["move"] in found
+		):
 			found.append(move["move"])
 	return found
 
@@ -76,7 +82,9 @@ func evolution_moves() -> Array[StringName]:
 
 ## True if it learns `move` from a TM.
 func learns_by_tm(move: StringName) -> bool:
-	return moves.any(func(each: Dictionary) -> bool: return each.get("how") == &"tm" and each.get("move") == move)
+	return moves.any(
+		func(each: Dictionary) -> bool: return each.get("how") == &"tm" and each.get("move") == move
+	)
 
 
 ## The picture of `kind` asked, else without `_female`, else without

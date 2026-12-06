@@ -12,11 +12,20 @@ var _suite: GdUnitTestSuite
 func _init(suite: GdUnitTestSuite) -> void:
 	super(suite)
 	_suite = suite
-	sandbox.write_json("config/bag.json", {"pockets": [
-		{"id": "medicine", "name": "Medicine"},
-		{"id": "key_items", "name": "Key Items"},
-		{"id": "berries", "name": "Berries"},
-	]})
+	(
+		sandbox
+		. write_json(
+			"config/bag.json",
+			{
+				"pockets":
+				[
+					{"id": "medicine", "name": "Medicine"},
+					{"id": "key_items", "name": "Key Items"},
+					{"id": "berries", "name": "Berries"},
+				]
+			}
+		)
+	)
 	potion_icon = ImageTexture.create_from_image(Image.create(8, 8, false, Image.FORMAT_RGBA8))
 	var potion := item(&"potion", "Potion", &"medicine", "Heals 20 HP.")
 	potion.plural = "Potions"
@@ -88,7 +97,9 @@ func pick(answer: int) -> void:
 func type(text: String) -> void:
 	for letter in text:
 		var event := InputEventKey.new()
-		event.keycode = OS.find_keycode_from_string(letter.to_upper()) if letter != " " else KEY_SPACE
+		event.keycode = (
+			OS.find_keycode_from_string(letter.to_upper()) if letter != " " else KEY_SPACE
+		)
 		event.unicode = letter.unicode_at(0)
 		event.pressed = true
 		screens.handle_input(event)
@@ -125,7 +136,13 @@ func three_medicines() -> void:
 
 ## The bag's config made of `pockets` and `more` (by default Medicine and a
 ## pocket of the registered items), the three medicines, the Elixir usable.
-func registering(pockets := [{"id": "medicine", "name": "Medicine"}, {"id": "favourites", "name": "Favourites", "registered": true}], more := {}) -> void:
+func registering(
+	pockets := [
+		{"id": "medicine", "name": "Medicine"},
+		{"id": "favourites", "name": "Favourites", "registered": true}
+	],
+	more := {}
+) -> void:
 	var bag_config := {"pockets": pockets}
 	bag_config.merge(more)
 	sandbox.write_json("config/bag.json", bag_config)

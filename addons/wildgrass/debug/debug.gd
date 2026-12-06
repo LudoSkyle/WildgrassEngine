@@ -14,8 +14,7 @@ const FIRST := &"first"
 const ENGINE := &"engine"
 const GAME := &"game"
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 
 var _config: _ConfigRegistry
 var _screens: _ScreenRegistry
@@ -26,12 +25,16 @@ var _entries: Array[Dictionary] = []
 var _pending: Array[Callable] = []
 
 
-func _init(logger: _Log, config_registry: _ConfigRegistry, screen_registry: _ScreenRegistry) -> void:
+func _init(
+	logger: _Log, config_registry: _ConfigRegistry, screen_registry: _ScreenRegistry
+) -> void:
 	log = logger
 	_config = config_registry
 	_screens = screen_registry
 	_entries.append(_entry(ENGINE, "wg.debug.engine", Callable(), {"page": FIRST}, ENGINE))
-	_entries.append(_entry(GAME, "wg.debug.game", Callable(), {"page": FIRST, "shown": _has_game_tools}, GAME))
+	_entries.append(
+		_entry(GAME, "wg.debug.game", Callable(), {"page": FIRST, "shown": _has_game_tools}, GAME)
+	)
 
 
 func config() -> WgDebugConfig:
@@ -174,7 +177,10 @@ func _is_debug_build() -> bool:
 
 
 func _has_game_tools() -> bool:
-	return _entries.any(func(entry: Dictionary) -> bool: return entry["page"] != FIRST and entry["page"] != ENGINE and _in_game(entry["page"]))
+	return _entries.any(
+		func(entry: Dictionary) -> bool:
+			return entry["page"] != FIRST and entry["page"] != ENGINE and _in_game(entry["page"])
+	)
 
 
 ## True if `page` is the game's or below it.
@@ -193,9 +199,14 @@ func _in_game(page: StringName) -> bool:
 	return false
 
 
-static func _entry(id: StringName, label: Variant, action: Callable, options: Dictionary, opens: StringName = &"") -> Dictionary:
+static func _entry(
+	id: StringName, label: Variant, action: Callable, options: Dictionary, opens: StringName = &""
+) -> Dictionary:
 	return {
-		"id": id, "label": label, "action": action, "opens": opens,
+		"id": id,
+		"label": label,
+		"action": action,
+		"opens": opens,
 		"page": StringName(str(options.get("page", GAME))),
 		"before": StringName(str(options.get("before", ""))),
 		"shown": options.get("shown", Callable()),

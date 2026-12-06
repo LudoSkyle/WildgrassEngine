@@ -23,25 +23,39 @@ const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.
 
 ## The statuses a Pokémon keeps, and their effects.
 const STATUS_EFFECTS: Dictionary[StringName, GDScript] = {
-	&"sleep": _Sleep, &"poison": _Poison, &"toxic": _Toxic, &"burn": _Burn,
-	&"paralysis": _Paralysis, &"freeze": _Freeze,
+	&"sleep": _Sleep,
+	&"poison": _Poison,
+	&"toxic": _Toxic,
+	&"burn": _Burn,
+	&"paralysis": _Paralysis,
+	&"freeze": _Freeze,
 }
 ## The line of a stat's messages, after the change's (Studio's file 19).
-const STAT_ORDER: Array[StringName] = [&"attack", &"defense", &"special_attack", &"special_defense", &"speed", &"accuracy", &"evasion"]
+const STAT_ORDER: Array[StringName] = [
+	&"attack", &"defense", &"special_attack", &"special_defense", &"speed", &"accuracy", &"evasion"
+]
 ## A stat's change's key starts so: then the stat and the change.
 const STAT_KEY := "wg.battle.stat."
 ## A stat's change, by stages: 1, 2, 3 or more, up then down.
-const STAT_CHANGES: Array[StringName] = [&"rose", &"rose_sharply", &"rose_drastically", &"fell", &"fell_harshly", &"fell_severely"]
+const STAT_CHANGES: Array[StringName] = [
+	&"rose", &"rose_sharply", &"rose_drastically", &"fell", &"fell_harshly", &"fell_severely"
+]
 ## The player's words sending a Pokémon out, by the foe's HP share: the
 ## first share it reaches, as the main games.
-const GO_WORDS := [[0.7, ""], [0.4, ".in_charge"], [0.25, ".for_it"], [0.1, ".little_more"], [0.0, ".weak"]]
+const GO_WORDS := [
+	[0.7, ""], [0.4, ".in_charge"], [0.25, ".for_it"], [0.1, ".little_more"], [0.0, ".weak"]
+]
 ## Calling one back, by the share of the foe's HP taken since it came out
 ## (none: `.switch`): the first share it is under.
 const COME_BACK_WORDS := [[0.25, ""], [0.5, ".enough"], [0.7, ".ok"], [INF, ".good_job"]]
 ## The words of a status cured by an item (step 4).
 const CURED_WORDS: Dictionary[StringName, String] = {
-	&"poison": "wg.battle.cured.poison", &"toxic": "wg.battle.cured.poison", &"burn": "wg.battle.cured.burn",
-	&"paralysis": "wg.battle.cured.paralysis", &"freeze": "wg.battle.thawed", &"sleep": "wg.battle.woke_up",
+	&"poison": "wg.battle.cured.poison",
+	&"toxic": "wg.battle.cured.poison",
+	&"burn": "wg.battle.cured.burn",
+	&"paralysis": "wg.battle.cured.paralysis",
+	&"freeze": "wg.battle.thawed",
+	&"sleep": "wg.battle.woke_up",
 }
 ## The order of actions: switches, items, then moves.
 const BRACKETS: Dictionary[StringName, int] = {&"switch": 0, &"item": 1, &"move": 2}
@@ -67,8 +81,7 @@ var sides: Array[Array] = [[], []]
 ## The player's Pokémon that gained a level in this battle, in order: they
 ## may evolve once it ends (step 3).
 var leveled: Array[WgPokemon] = []
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## The foe caught (step 4), and the ball that caught it; null if none.
 var caught: WgBattler
 var caught_ball: WgItem
@@ -92,7 +105,14 @@ var _struggle: WgMove
 var _acting: WgBattler
 
 
-func _init(battle_setup: WgBattleSetup, battle_config: WgBattleConfig, battle_types: _Types, battle_moves: WgMovesService, battle_procedures: WgBattlesService, logger: _Log) -> void:
+func _init(
+	battle_setup: WgBattleSetup,
+	battle_config: WgBattleConfig,
+	battle_types: _Types,
+	battle_moves: WgMovesService,
+	battle_procedures: WgBattlesService,
+	logger: _Log
+) -> void:
 	setup = battle_setup
 	config = battle_config
 	types = battle_types
@@ -123,7 +143,10 @@ func start() -> Array[WgBattleEvent]:
 	if foe != null:
 		_send_out(foe, 0)
 		var species := foe.pokemon.species_data()
-		say("wg.wild.appeared", {"name": species.name if species != null else String(foe.pokemon.species)})
+		say(
+			"wg.wild.appeared",
+			{"name": species.name if species != null else String(foe.pokemon.species)}
+		)
 	var own := _first_able(0)
 	if own != null:
 		_send_out(own, 0)
@@ -193,14 +216,20 @@ func choose(choice: WgBattleChoice) -> Array[WgBattleEvent]:
 		&"item":
 			_choose_item(choice)
 		&"switch":
-			var next: WgBattler = sides[0][choice.party_index] if choice.party_index >= 0 and choice.party_index < sides[0].size() else null
+			var next: WgBattler = (
+				sides[0][choice.party_index]
+				if choice.party_index >= 0 and choice.party_index < sides[0].size()
+				else null
+			)
 			if next != null and next.is_alive() and not next.on_field():
 				_choice = choice
 		_:
 			if usable_moves(own).is_empty():
 				choice.move = -1
 				_choice = choice
-			elif choice.move < 0 or choice.move >= own.moves.size() or own.moves[choice.move].pp <= 0:
+			elif (
+				choice.move < 0 or choice.move >= own.moves.size() or own.moves[choice.move].pp <= 0
+			):
 				say("wg.battle.no_pp")
 			else:
 				_choice = choice
@@ -247,7 +276,9 @@ func play_turn() -> Array[WgBattleEvent]:
 
 ## The player sends `party_index` out in place of its fainted Pokémon.
 func replace(party_index: int) -> Array[WgBattleEvent]:
-	var next: WgBattler = sides[0][party_index] if party_index >= 0 and party_index < sides[0].size() else null
+	var next: WgBattler = (
+		sides[0][party_index] if party_index >= 0 and party_index < sides[0].size() else null
+	)
 	var gone := active(0)
 	if next == null or not next.is_alive() or next.on_field() or (gone != null and gone.is_alive()):
 		return []
@@ -289,14 +320,24 @@ func _choose_item(choice: WgBattleChoice) -> void:
 ## the bag, as the reference's Dire Hit.
 func _use_item(user: WgBattler, choice: WgBattleChoice) -> void:
 	var item := _BattleBag.item_of(self, choice.item)
-	var target: WgBattler = sides[user.side][choice.party_index] if choice.party_index >= 0 and choice.party_index < sides[user.side].size() else null
-	say("wg.battle.item.used", {"player": setup.player, "item": item.name if item != null else String(choice.item)})
+	var target: WgBattler = (
+		sides[user.side][choice.party_index]
+		if choice.party_index >= 0 and choice.party_index < sides[user.side].size()
+		else null
+	)
+	say(
+		"wg.battle.item.used",
+		{"player": setup.player, "item": item.name if item != null else String(choice.item)}
+	)
 	var use := procedures.item_use_of(item.kind) if item != null else {}
 	var worked := false
 	if target != null and not use.is_empty():
 		var refusal: Callable = use["refusal"]
 		var used: Callable = use["use"]
-		worked = str(refusal.call(self, target, item)).is_empty() and bool(used.call(self, target, item, choice.move))
+		worked = (
+			str(refusal.call(self, target, item)).is_empty()
+			and bool(used.call(self, target, item, choice.move))
+		)
 	if not worked:
 		say("wg.battle.item.no_effect")
 		if item != null and item.consumed and procedures.bag != null:
@@ -313,7 +354,11 @@ func _throw(ball: WgItem) -> void:
 	var event := WgBattleEvent.of(&"throw", target)
 	event.what = ball.id
 	var form := target.pokemon.form_data()
-	if (setup.kind == &"trainer" and not bool(ball.data.get("thief", false))) or setup.no_catch or (form != null and form.catch_rate <= 0):
+	if (
+		(setup.kind == &"trainer" and not bool(ball.data.get("thief", false)))
+		or setup.no_catch
+		or (form != null and form.catch_rate <= 0)
+	):
 		event.values = {"shakes": 0, "caught": false, "critical": false, "blocked": true}
 		events.append(event)
 		say("wg.battle.ball.blocked")
@@ -346,7 +391,9 @@ func _throw(ball: WgItem) -> void:
 ## A message, its key the player's, a wild one's or a trainer's when it is
 ## about `about`.
 func say(base_key: String, values := {}, about: WgBattler = null) -> void:
-	events.append(WgBattleEvent.message(about.key(base_key) if about != null else base_key, values, about))
+	events.append(
+		WgBattleEvent.message(about.key(base_key) if about != null else base_key, values, about)
+	)
 
 
 ## Every effect on `battlers`, in the reference's order: theirs, then their
@@ -430,7 +477,11 @@ func cure(battler: WgBattler, told := false) -> void:
 	if battler.status.is_empty():
 		return
 	if told:
-		say(CURED_WORDS.get(battler.status, "wg.battle.cured.poison"), {"pokemon": battler.name()}, battler)
+		say(
+			CURED_WORDS.get(battler.status, "wg.battle.cured.poison"),
+			{"pokemon": battler.name()},
+			battler
+		)
 	battler.status = &""
 	battler.status_count = 0
 	if battler.status_effect != null:
@@ -444,7 +495,9 @@ func cure(battler: WgBattler, told := false) -> void:
 ## name the key `wg.battle.struggle`.
 func struggle() -> WgMove:
 	if _struggle == null:
-		var found: WgMove = moves.find(&"struggle") if moves != null and moves.has(&"struggle") else null
+		var found: WgMove = (
+			moves.find(&"struggle") if moves != null and moves.has(&"struggle") else null
+		)
 		_struggle = found.duplicate() if found != null else WgMove.new()
 		if found == null:
 			_struggle.id = &"struggle"
@@ -463,9 +516,12 @@ func struggle() -> WgMove:
 func _action(battler: WgBattler, choice: WgBattleChoice) -> Dictionary:
 	var move := _move_of(battler, choice)
 	return {
-		"battler": battler, "choice": choice, "move": move,
+		"battler": battler,
+		"choice": choice,
+		"move": move,
 		"priority": move.priority if move != null else 0,
-		"speed": _BattleFormulas.stat_of(self, battler, &"speed"), "tie": random.randf(),
+		"speed": _BattleFormulas.stat_of(self, battler, &"speed"),
+		"tie": random.randf(),
 	}
 
 
@@ -520,7 +576,9 @@ func _act(action: Dictionary) -> void:
 
 ## `user` uses `move` (its slot `slot`, -1: none) on the side and position
 ## aimed at: can it act, its PP, "used", its targets, then its procedure.
-func use_move(user: WgBattler, move: WgMove, slot: int, target_side: int, target_position: int) -> void:
+func use_move(
+	user: WgBattler, move: WgMove, slot: int, target_side: int, target_position: int
+) -> void:
 	var targets := _targets(user, move, target_side, target_position)
 	for effect in each_effects([user]):
 		if effect.on_move_prevention_user(self, user, targets, move) == WgBattleEffect.PREVENT:
@@ -649,10 +707,12 @@ func _end_turn() -> void:
 	var ties := {}
 	for battler in order:
 		ties[battler] = random.randf()
-	order.sort_custom(func(a: WgBattler, b: WgBattler) -> bool:
-		if a.basis(&"speed") != b.basis(&"speed"):
-			return a.basis(&"speed") > b.basis(&"speed")
-		return ties[a] < ties[b])
+	order.sort_custom(
+		func(a: WgBattler, b: WgBattler) -> bool:
+			if a.basis(&"speed") != b.basis(&"speed"):
+				return a.basis(&"speed") > b.basis(&"speed")
+			return ties[a] < ties[b]
+	)
 	for effect in each_effects(order):
 		if is_over():
 			return
@@ -666,12 +726,16 @@ func _end_turn() -> void:
 		for battler: WgBattler in sides[side]:
 			for effect in battler.effects:
 				effect.count_down()
-			battler.effects = battler.effects.filter(func(effect: WgBattleEffect) -> bool: return not effect.is_dead())
+			battler.effects = battler.effects.filter(
+				func(effect: WgBattleEffect) -> bool: return not effect.is_dead()
+			)
 		for effect: WgBattleEffect in side_effects[side]:
 			effect.count_down()
 			if effect.is_dead():
 				effect.on_delete(self)
-		side_effects[side] = side_effects[side].filter(func(effect: WgBattleEffect) -> bool: return not effect.is_dead())
+		side_effects[side] = side_effects[side].filter(
+			func(effect: WgBattleEffect) -> bool: return not effect.is_dead()
+		)
 	var foe := active(1)
 	if foe != null and not foe.is_alive():
 		var next := _first_able(1)
@@ -700,7 +764,9 @@ func _check_over() -> void:
 
 
 func _able(side: int) -> bool:
-	return sides[side].any(func(battler: WgBattler) -> bool: return battler.is_alive() and not battler.pokemon.is_egg())
+	return sides[side].any(
+		func(battler: WgBattler) -> bool: return battler.is_alive() and not battler.pokemon.is_egg()
+	)
 
 
 func _finish(how: StringName) -> void:
@@ -731,7 +797,13 @@ func _flee(own: WgBattler) -> void:
 		var speed := own.basis(&"speed")
 		var foe_speed := maxi(foe.basis(&"speed") if foe != null else 0, 4)
 		@warning_ignore("integer_division")
-		fled = speed > foe_speed or random.randi_range(0, 255) < speed * config.flee_speed / (foe_speed / 4) + config.flee_try * flee_tries
+		fled = (
+			speed > foe_speed
+			or (
+				random.randi_range(0, 255)
+				< speed * config.flee_speed / (foe_speed / 4) + config.flee_try * flee_tries
+			)
+		)
 		flee_tries += 1
 	if fled:
 		say("wg.battle.got_away")

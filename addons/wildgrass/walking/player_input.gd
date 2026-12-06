@@ -6,7 +6,10 @@ class_name WgPlayerInput
 extends WgWalkerController
 
 const DIRECTIONS: Dictionary[String, Vector2i] = {
-	"up": Vector2i.UP, "down": Vector2i.DOWN, "left": Vector2i.LEFT, "right": Vector2i.RIGHT,
+	"up": Vector2i.UP,
+	"down": Vector2i.DOWN,
+	"left": Vector2i.LEFT,
+	"right": Vector2i.RIGHT,
 }
 
 ## Directions held, in the order they were pressed.
@@ -71,7 +74,11 @@ func block(direction: Vector2i) -> void:
 ## before it interacts.
 func _hands_over(walker: WgWalker) -> bool:
 	var walkers := walker.walkers
-	if walkers.maps.is_changing or not walkers.screens.stack().is_empty() or walkers.screens.took_input():
+	if (
+		walkers.maps.is_changing
+		or not walkers.screens.stack().is_empty()
+		or walkers.screens.took_input()
+	):
 		return true
 	if walkers.is_pressed("interact"):
 		_active = Vector2i.ZERO
@@ -82,7 +89,13 @@ func _hands_over(walker: WgWalker) -> bool:
 		return false
 	if walkers.is_pressed("menu") and walkers.menu.open() != null:
 		return true
-	if walkers.is_pressed("shortcuts") and walkers.menu.open_shortcuts({"close_action": walkers.movement().actions["shortcuts"]}) != null:
+	if (
+		walkers.is_pressed("shortcuts")
+		and (
+			walkers.menu.open_shortcuts({"close_action": walkers.movement().actions["shortcuts"]})
+			!= null
+		)
+	):
 		return true
 	return walkers.menu.open_entry(walkers.menu.pressed_entry())
 

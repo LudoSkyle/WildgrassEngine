@@ -17,11 +17,18 @@ const CELL_HEIGHT := 56
 ## Each status's row in `statuts.png` (in the game's language), as Studio
 ## numbers them.
 const STATUS_ROWS: Dictionary[StringName, int] = {
-	&"poison": 1, &"paralysis": 2, &"burn": 3, &"sleep": 4, &"freeze": 5, &"toxic": 8,
+	&"poison": 1,
+	&"paralysis": 2,
+	&"burn": 3,
+	&"sleep": 4,
+	&"freeze": 5,
+	&"toxic": 8,
 }
 const BAR_WIDTH := 53
 ## A note's color by kind: able and a rank 1, unable and banned 2.
-const NOTE_COLORS: Dictionary[StringName, int] = {&"able": 1, &"rank": 1, &"unable": 2, &"banned": 2, &"learned": 3, &"none": 0}
+const NOTE_COLORS: Dictionary[StringName, int] = {
+	&"able": 1, &"rank": 1, &"unable": 2, &"banned": 2, &"learned": 3, &"none": 0
+}
 
 var _frame: _Frame
 var _background: TextureRect
@@ -44,22 +51,33 @@ func setup(frame: _Frame) -> void:
 	var shown_icon := frame.sprite(self, "", Vector2(1, 1))
 	shown_icon.name = "Icon"
 	shown_icon.size = Vector2(32, 32)
-	frame.label(self, Vector2(35, 10), 79, HORIZONTAL_ALIGNMENT_LEFT, 9, "0", false, 16).name = "Name"
+	var name_label := frame.label(
+		self, Vector2(35, 10), 79, HORIZONTAL_ALIGNMENT_LEFT, 9, "0", false, 16
+	)
+	name_label.name = "Name"
 	_gender = frame.sprite(self, "", Vector2(117, 13))
 	_gender.name = "Gender"
 	frame.sprite(self, "team/item", Vector2(108, 24)).name = "Held"
-	frame.label(self, Vector2(23, 31), 61, HORIZONTAL_ALIGNMENT_LEFT, 9, "0", false, 16).name = "Level"
+	var level_label := frame.label(
+		self, Vector2(23, 31), 61, HORIZONTAL_ALIGNMENT_LEFT, 9, "0", false, 16
+	)
+	level_label.name = "Level"
 	_status = frame.sprite(self, "", Vector2(104, 39))
 	_status.name = "Status"
 	_bar = frame.sprite(self, "", Vector2(49, 27))
 	_bar.name = "Bar"
 	_fill = frame.sprite(_bar, "", Vector2.ZERO)
 	_fill.name = "Fill"
-	frame.label(self, Vector2(47, 32), 56, HORIZONTAL_ALIGNMENT_CENTER, 9, "20", false, 13).name = "Hp"
+	var hp_label := frame.label(
+		self, Vector2(47, 32), 56, HORIZONTAL_ALIGNMENT_CENTER, 9, "20", false, 13
+	)
+	hp_label.name = "Hp"
 	_item_frame = frame.sprite(self, "", Vector2(9, 32))
 	_item_frame.name = "ItemFrame"
 	_item_frame.visible = false
-	var held_name := frame.label(self, Vector2(12, 33), 113, HORIZONTAL_ALIGNMENT_LEFT, 0, "0", false, 16)
+	var held_name := frame.label(
+		self, Vector2(12, 33), 113, HORIZONTAL_ALIGNMENT_LEFT, 0, "0", false, 16
+	)
 	held_name.name = "Item"
 	held_name.visible = false
 	# The engine's nodes it draws its own way.
@@ -75,10 +93,16 @@ func refresh() -> void:
 	if _frame == null or pokemon == null:
 		return
 	var egg := pokemon.is_egg()
-	var gender_cell := 1 if pokemon.gender == WgPokemon.Gender.MALE else (2 if pokemon.gender == WgPokemon.Gender.FEMALE else 0)
+	var gender_cell := (
+		1
+		if pokemon.gender == WgPokemon.Gender.MALE
+		else (2 if pokemon.gender == WgPokemon.Gender.FEMALE else 0)
+	)
 	_gender.texture = _Frame.cell(_frame.picture("battlebar_gender"), gender_cell, 3, 1)
 	_gender.visible = not egg
-	_status.texture = _Frame.cell(_frame.picture("statuts"), STATUS_ROWS.get(pokemon.status, 0), 1, 10)
+	_status.texture = _Frame.cell(
+		_frame.picture("statuts"), STATUS_ROWS.get(pokemon.status, 0), 1, 10
+	)
 	_status.visible = not egg and STATUS_ROWS.has(pokemon.status)
 	var most := maxi(pokemon.max_hp(), 1)
 	var rate := clampf(float(pokemon.hp) / most, 0.0, 1.0)
@@ -133,7 +157,9 @@ func _paint() -> void:
 	# As the reference: `but_party<language>`, else `but_partyen`; the
 	# French `but_party.png`, laid out otherwise, never shows.
 	var sheet := _frame.picture("team/but_party")
-	_background.texture = _cut(sheet, Rect2(0, CELL_HEIGHT * cell, sheet.get_width() if sheet != null else 0, CELL_HEIGHT))
+	_background.texture = _cut(
+		sheet, Rect2(0, CELL_HEIGHT * cell, sheet.get_width() if sheet != null else 0, CELL_HEIGHT)
+	)
 	_show_item_frame()
 
 

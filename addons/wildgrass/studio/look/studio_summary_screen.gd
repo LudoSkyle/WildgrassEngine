@@ -14,9 +14,13 @@ const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 
 ## The page's picture, over the background.
-const PAGE_PICTURES: Dictionary[StringName, String] = {&"memo": "summary/memo", &"stats": "summary/stats", &"moves": "summary/moves"}
+const PAGE_PICTURES: Dictionary[StringName, String] = {
+	&"memo": "summary/memo", &"stats": "summary/stats", &"moves": "summary/moves"
+}
 ## Where the four moves are, as the reference.
-const MOVE_CORNERS: Array[Vector2] = [Vector2(28, 138), Vector2(174, 138), Vector2(28, 170), Vector2(174, 170)]
+const MOVE_CORNERS: Array[Vector2] = [
+	Vector2(28, 138), Vector2(174, 138), Vector2(28, 170), Vector2(174, 170)
+]
 ## The held move's selector: its every pixel this colour.
 const HELD_COLOR := Color8(0, 200, 0)
 ## The nature's arrows stand a pixel off (up, down) for this part of every
@@ -29,10 +33,26 @@ const TYPE_CELL := Vector2(32, 14)
 
 ## The pictures the summary draws, read as the game starts.
 const PICTURES: Array[String] = [
-	"team/fond", "tcard/button_background", "pokedex/buttons", "pokedex/key_short", "summary/memo", "summary/stats",
-	"summary/moves", "summary/move_selector", "summary/arrow_up", "summary/arrow_down", "exp_bar", "bar_exp",
-	"menu_pokemon_hp", "team/hpbars", "skill_categories", "shiny", "icon_pokerus_affected", "icon_pokerus_cured",
-	"battlebar_gender", "statuts",
+	"team/fond",
+	"tcard/button_background",
+	"pokedex/buttons",
+	"pokedex/key_short",
+	"summary/memo",
+	"summary/stats",
+	"summary/moves",
+	"summary/move_selector",
+	"summary/arrow_up",
+	"summary/arrow_down",
+	"exp_bar",
+	"bar_exp",
+	"menu_pokemon_hp",
+	"team/hpbars",
+	"skill_categories",
+	"shiny",
+	"icon_pokerus_affected",
+	"icon_pokerus_cured",
+	"battlebar_gender",
+	"statuts",
 ]
 
 @export_group("Texts")
@@ -84,7 +104,11 @@ static func _prepare(services: WgServices) -> void:
 ## `types`; read once for the look.
 static func types_sheet(look_config: WgStudioLookConfig, language: String) -> Texture2D:
 	var found := _Look.picture(look_config, look_config.interface_folder, "types_" + language)
-	return found if found != null else _Look.picture(look_config, look_config.interface_folder, "types")
+	return (
+		found
+		if found != null
+		else _Look.picture(look_config, look_config.interface_folder, "types")
+	)
 
 
 ## `summary/move_selector` with every pixel `HELD_COLOR`, as the reference
@@ -151,11 +175,27 @@ func width_of(text: String, font_id := "0") -> int:
 	var font_rid: RID = used.get_rids()[0]
 	# A glyph is cached a pixel wider on each side than its ink. A letter
 	# the font lacks (drawn by a fallback font) keeps Godot's width.
-	if not text.right(1).strip_edges().is_empty() and server.font_has_char(font_rid, text.unicode_at(text.length() - 1)):
-		var last := server.font_get_glyph_index(font_rid, size, text.unicode_at(text.length() - 1), 0)
-		var ink_end := int(server.font_get_glyph_offset(font_rid, Vector2i(size, 0), last).x + server.font_get_glyph_size(font_rid, Vector2i(size, 0), last).x) - 1
+	if (
+		not text.right(1).strip_edges().is_empty()
+		and server.font_has_char(font_rid, text.unicode_at(text.length() - 1))
+	):
+		var last := server.font_get_glyph_index(
+			font_rid, size, text.unicode_at(text.length() - 1), 0
+		)
+		var ink_end := (
+			int(
+				(
+					server.font_get_glyph_offset(font_rid, Vector2i(size, 0), last).x
+					+ server.font_get_glyph_size(font_rid, Vector2i(size, 0), last).x
+				)
+			)
+			- 1
+		)
 		whole += ink_end - int(server.font_get_glyph_advance(font_rid, size, last).x)
-	if not text.left(1).strip_edges().is_empty() and server.font_has_char(font_rid, text.unicode_at(0)):
+	if (
+		not text.left(1).strip_edges().is_empty()
+		and server.font_has_char(font_rid, text.unicode_at(0))
+	):
 		var first := server.font_get_glyph_index(font_rid, size, text.unicode_at(0), 0)
 		whole -= int(server.font_get_glyph_offset(font_rid, Vector2i(size, 0), first).x) + 1
 	return whole
@@ -193,11 +233,23 @@ func _show_pokemon() -> void:
 	if face.texture != null:
 		var drawn := face.texture.get_size()
 		face.size = drawn
-		face.position = Vector2(55 - int(drawn.x) / 2, 119 - drawn.y - (EGG_OFFSET if egg else (form.front_offset_y if form != null else 0)))
+		face.position = Vector2(
+			55 - int(drawn.x) / 2,
+			119 - drawn.y - (EGG_OFFSET if egg else (form.front_offset_y if form != null else 0))
+		)
 	var name_text := _write("Top/Name", _label(pokemon.display_name()))
 	var gender_mark := part("Top/Gender") as TextureRect
 	gender_mark.visible = not egg and not String(pokemon.species) in _config().gender_in_name
-	gender_mark.texture = _Frame.cell(_frame.picture("battlebar_gender"), 1 if pokemon.gender == WgPokemon.Gender.MALE else (2 if pokemon.gender == WgPokemon.Gender.FEMALE else 0), 3, 1)
+	gender_mark.texture = _Frame.cell(
+		_frame.picture("battlebar_gender"),
+		(
+			1
+			if pokemon.gender == WgPokemon.Gender.MALE
+			else (2 if pokemon.gender == WgPokemon.Gender.FEMALE else 0)
+		),
+		3,
+		1
+	)
 	gender_mark.position.x = 13 + width_of(name_text)
 	var ball := _item(pokemon.ball)
 	_icon("Top/Ball", ball.icon if ball != null else null)
@@ -206,9 +258,13 @@ func _show_pokemon() -> void:
 	(part("Top/Shiny") as CanvasItem).visible = pokemon.is_shiny() and not egg
 	var sick := part("Top/Pokerus") as TextureRect
 	sick.visible = pokemon.pokerus > 0 and not egg
-	sick.texture = _frame.picture("icon_pokerus_affected" if pokemon.pokerus & 0x0F > 0 else "icon_pokerus_cured")
+	sick.texture = _frame.picture(
+		"icon_pokerus_affected" if pokemon.pokerus & 0x0F > 0 else "icon_pokerus_cured"
+	)
 	var status_mark := part("Top/Status") as TextureRect
-	status_mark.texture = _Frame.cell(_frame.picture("statuts"), WgStudioPartyPlace.STATUS_ROWS.get(pokemon.status, 0), 1, 10)
+	status_mark.texture = _Frame.cell(
+		_frame.picture("statuts"), WgStudioPartyPlace.STATUS_ROWS.get(pokemon.status, 0), 1, 10
+	)
 	status_mark.visible = not egg and WgStudioPartyPlace.STATUS_ROWS.has(pokemon.status)
 	_show_page()
 
@@ -249,7 +305,15 @@ func _show_keys() -> void:
 	var cells: Array[int] = [_Frame.KEY_DOWN, _Frame.KEY_LEFT, _Frame.KEY_RIGHT, _Frame.KEY_CANCEL]
 	if picking:
 		cells[0] = _Frame.KEY_CONFIRM
-		_frame.set_keys([button_confirm_text if move_held >= 0 else button_switch_text, null, null, button_cancel_text], cells)
+		_frame.set_keys(
+			[
+				button_confirm_text if move_held >= 0 else button_switch_text,
+				null,
+				null,
+				button_cancel_text
+			],
+			cells
+		)
 		return
 	var words: Array = [button_next_text if list.size() > 1 else null, null, null, button_quit_text]
 	if page_shown == &"moves":
@@ -263,13 +327,35 @@ func _show_keys() -> void:
 
 
 func _page_word(id: StringName) -> String:
-	return {&"memo": button_memo_text, &"stats": button_stats_text, &"moves": button_moves_text}.get(id, "")
+	return (
+		{&"memo": button_memo_text, &"stats": button_stats_text, &"moves": button_moves_text}
+		. get(id, "")
+	)
 
 
 func _fill_memo() -> void:
 	var egg := pokemon.is_egg()
-	for path: String in ["Dex", "DexNumber", "Level", "LevelNumber", "Type", "Type1", "Type2", "Trainer", "TrainerName", "Id", "IdNumber",
-			"Experience", "ExperienceNumber", "ToNext", "ToNextNumber", "Item", "ItemName", "Exp", "ExpBar"]:
+	for path: String in [
+		"Dex",
+		"DexNumber",
+		"Level",
+		"LevelNumber",
+		"Type",
+		"Type1",
+		"Type2",
+		"Trainer",
+		"TrainerName",
+		"Id",
+		"IdNumber",
+		"Experience",
+		"ExperienceNumber",
+		"ToNext",
+		"ToNextNumber",
+		"Item",
+		"ItemName",
+		"Exp",
+		"ExpBar"
+	]:
 		(part("Memo/" + path) as CanvasItem).visible = not egg
 	_write("Memo/Species", _label(_species_name()), true)
 	if egg:
@@ -279,7 +365,13 @@ func _fill_memo() -> void:
 	_frame.set_color(part("Memo/DexNumber") as Label, 2 if pokemon.is_shiny() else 1)
 	_Frame.follow_shadow_of(part("Memo/DexNumber"))
 	var level_text := _write("Memo/LevelNumber", str(pokemon.level), true)
-	(part("Memo/Level") as Label).position.x = COLUMNS[1] + COLUMN_WIDTH - width_of(level_text) - width_of((part("Memo/Level") as Label).text) - 2
+	(part("Memo/Level") as Label).position.x = (
+		COLUMNS[1]
+		+ COLUMN_WIDTH
+		- width_of(level_text)
+		- width_of((part("Memo/Level") as Label).text)
+		- 2
+	)
 	var types: Array = pokemon.form_data().types if pokemon.form_data() != null else []
 	for at in 2:
 		var shown := part("Memo/Type%d" % (at + 1)) as TextureRect
@@ -291,13 +383,23 @@ func _fill_memo() -> void:
 	_write("Memo/ToNextNumber", str(to_next_level()), true)
 	var item := _item(pokemon.held_item) if not pokemon.held_item.is_empty() else null
 	_write("Memo/ItemName", _label(item.name) if item != null else _word("no_item"), true)
-	_cut_bar(part("Memo/ExpBar/Back/Fill") as TextureRect, _frame.picture("bar_exp"), level_progress(), 73, 2, 1)
+	_cut_bar(
+		part("Memo/ExpBar/Back/Fill") as TextureRect,
+		_frame.picture("bar_exp"),
+		level_progress(),
+		73,
+		2,
+		1
+	)
 	_write("Memo/Text", wrapped(memo(), 320))
 
 
 func _fill_stats() -> void:
 	var nature: WgNature = pokemon.nature_data()
-	_write("Stats/Nature", _label(texts_used["nature"], {"nature": _label(nature.name) if nature != null else ""}))
+	_write(
+		"Stats/Nature",
+		_label(texts_used["nature"], {"nature": _label(nature.name) if nature != null else ""})
+	)
 	_write("Stats/HpNumber", "%d / %d" % [pokemon.hp, pokemon.max_hp()], true)
 	var widest := 0
 	for stat: StringName in STATS:
@@ -325,11 +427,17 @@ func _fill_stats() -> void:
 		_write("Stats/Iv%d" % line, _label(texts_used["ivs"], {"value": pokemon.ivs.get(stat, 0)}))
 	var rate := clampf(float(pokemon.hp) / maxi(pokemon.max_hp(), 1), 0.0, 1.0)
 	_cut_bar(part("Stats/HpBar/Fill") as TextureRect, _frame.picture("team/hpbars"), rate, 52, 4, 3)
-	var ability: WgAbility = abilities.find(pokemon.ability) if abilities != null and not pokemon.ability.is_empty() else null
+	var ability: WgAbility = (
+		abilities.find(pokemon.ability)
+		if abilities != null and not pokemon.ability.is_empty()
+		else null
+	)
 	var said := _write("Stats/Ability", _word("ability") + ": ")
 	(part("Stats/AbilityName") as Label).position.x = 13 + width_of(said)
 	_write("Stats/AbilityName", _label(ability.name) if ability != null else "")
-	_write("Stats/AbilityText", wrapped(_label(ability.description) if ability != null else "", 294))
+	_write(
+		"Stats/AbilityText", wrapped(_label(ability.description) if ability != null else "", 294)
+	)
 
 
 func _fill_moves() -> void:
@@ -343,9 +451,18 @@ func _fill_moves() -> void:
 		var move: WgMove = _move(pokemon.moves[at].move)
 		var selector := slot.get_node(^"Selector") as TextureRect
 		selector.visible = at == cursor or at == move_held
-		selector.texture = held_selector(look, _frame.language) if at == move_held else _frame.picture("summary/move_selector")
-		(slot.get_node(^"Type") as TextureRect).texture = _type_cell(move.type) if move != null else null
-		_write("Moves/Move%d/Name" % at, _label(move.name) if move != null else String(pokemon.moves[at].move))
+		selector.texture = (
+			held_selector(look, _frame.language)
+			if at == move_held
+			else _frame.picture("summary/move_selector")
+		)
+		(slot.get_node(^"Type") as TextureRect).texture = (
+			_type_cell(move.type) if move != null else null
+		)
+		_write(
+			"Moves/Move%d/Name" % at,
+			_label(move.name) if move != null else String(pokemon.moves[at].move)
+		)
 		_write("Moves/Move%d/Pp" % at, "%d / %d" % [pokemon.moves[at].pp, pokemon.moves[at].max_pp])
 	var shown: WgMove = _move(pokemon.moves[cursor].move) if count > 0 else null
 	for path: String in ["Power", "Accuracy", "Description", "MoveType", "Category"]:
@@ -356,7 +473,9 @@ func _fill_moves() -> void:
 	_write("Moves/Accuracy", str(shown.accuracy) if shown.accuracy > 0 else _word("none"), true)
 	_write("Moves/Description", wrapped(_label(shown.description), 195))
 	(part("Moves/MoveType") as TextureRect).texture = _type_cell(shown.type)
-	(part("Moves/Category") as TextureRect).texture = _Frame.cell(_frame.picture("skill_categories"), shown.category, 1, 3)
+	(part("Moves/Category") as TextureRect).texture = _Frame.cell(
+		_frame.picture("skill_categories"), shown.category, 1, 3
+	)
 
 
 ## Writes `text` in the label at `path`, its shadow too; right-aligned in
@@ -398,7 +517,9 @@ func _type_cell(id: Variant) -> Texture2D:
 ## A bar as the reference's: `fill` cut from `sheet` below its background
 ## (`height` a row, `states` rows), `width` × the rate rounded up, a pixel
 ## at least; the row of the rate's third when there are three.
-func _cut_bar(fill: TextureRect, sheet: Texture2D, rate: float, width: int, height: int, states: int) -> void:
+func _cut_bar(
+	fill: TextureRect, sheet: Texture2D, rate: float, width: int, height: int, states: int
+) -> void:
 	var back := fill.get_parent() as TextureRect
 	if sheet == null:
 		return
@@ -421,8 +542,21 @@ func _cut_bar(fill: TextureRect, sheet: Texture2D, rate: float, width: int, heig
 ## A text in its box: at (`x`, `y`), `width` wide, `height` high, in
 ## `color`, font `font`; `name` under `parent`. Right-aligned and centred
 ## texts are placed by `_write`.
-func _box_text(parent: Node, text_name: String, x: int, y: int, width: int, color: int, font := "0", height := 16, wrap := false, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
-	var made := _frame.label(parent, Vector2(x, y), width, HORIZONTAL_ALIGNMENT_LEFT, color, font, wrap, height)
+func _box_text(
+	parent: Node,
+	text_name: String,
+	x: int,
+	y: int,
+	width: int,
+	color: int,
+	font := "0",
+	height := 16,
+	wrap := false,
+	align := HORIZONTAL_ALIGNMENT_LEFT
+) -> Label:
+	var made := _frame.label(
+		parent, Vector2(x, y), width, HORIZONTAL_ALIGNMENT_LEFT, color, font, wrap, height
+	)
 	made.name = text_name
 	made.set_meta(&"box", Vector2(x, width))
 	made.set_meta(&"centred", align == HORIZONTAL_ALIGNMENT_CENTER)
@@ -436,8 +570,12 @@ func _box_text(parent: Node, text_name: String, x: int, y: int, width: int, colo
 
 ## A grid line's text: line `line`, column `column` (`dx`), as the
 ## reference's `add_line`.
-func _grid(parent: Node, text_name: String, line: int, column: int, color: int, words := "") -> Label:
-	var made := _box_text(parent, text_name, COLUMNS[column], FIRST_LINE + line * LINE, COLUMN_WIDTH, color)
+func _grid(
+	parent: Node, text_name: String, line: int, column: int, color: int, words := ""
+) -> Label:
+	var made := _box_text(
+		parent, text_name, COLUMNS[column], FIRST_LINE + line * LINE, COLUMN_WIDTH, color
+	)
 	if not words.is_empty():
 		made.text = _word(words)
 		_Look.follow_shadow(made)

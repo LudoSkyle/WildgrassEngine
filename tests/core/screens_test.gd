@@ -22,7 +22,10 @@ func before_test() -> void:
 	var logger := Log.new()
 	logger.echo = false
 	_errors = []
-	logger.logged.connect(func(_level: Log.Level, _channel: StringName, message: String) -> void: _errors.append(message))
+	logger.logged.connect(
+		func(_level: Log.Level, _channel: StringName, message: String) -> void:
+			_errors.append(message)
+	)
 	_screens = ScreenRegistry.new(logger, _layer)
 
 
@@ -48,7 +51,9 @@ func test_the_scene_set_during_play_wins_then_the_setting_then_the_default() -> 
 func test_open_passes_its_arguments_and_announces_the_screen() -> void:
 	_screens.register(&"bag", _sandbox.scene("bag.tscn", RecordingScreen))
 	var opened: Array[StringName] = []
-	_screens.screen_opened.connect(func(screen_name: StringName, _screen: WgScreen) -> void: opened.append(screen_name))
+	_screens.screen_opened.connect(
+		func(screen_name: StringName, _screen: WgScreen) -> void: opened.append(screen_name)
+	)
 	var screen := _screens.open(&"bag", {"pocket": &"items"}) as RecordingScreen
 	assert_dict(screen.opened_with).is_equal({"pocket": &"items"})
 	assert_that(screen.screen_name).is_equal(&"bag")
@@ -95,7 +100,9 @@ func test_a_key_the_top_screen_lets_through_goes_to_the_one_below() -> void:
 	middle.through = true
 	assert_bool(_screens.handle_input(InputEventKey.new())).is_true()
 	assert_bool(_screens.took_input()).is_true()
-	assert_array([top.inputs.size(), middle.inputs.size(), bottom.inputs.size()]).is_equal([3, 2, 1])
+	assert_array([top.inputs.size(), middle.inputs.size(), bottom.inputs.size()]).is_equal(
+		[3, 2, 1]
+	)
 	# One taken is not given further down.
 	middle.takes = true
 	_screens.handle_input(InputEventKey.new())
@@ -132,7 +139,9 @@ func test_close_runs_once_and_announces_it() -> void:
 	var screen := _screens.open(&"bag") as RecordingScreen
 	var closed_names: Array[StringName] = []
 	var closed_signals: Array[bool] = []
-	_screens.screen_closed.connect(func(screen_name: StringName) -> void: closed_names.append(screen_name))
+	_screens.screen_closed.connect(
+		func(screen_name: StringName) -> void: closed_names.append(screen_name)
+	)
 	screen.closed.connect(func() -> void: closed_signals.append(true))
 	screen.close()
 	screen.close()
@@ -165,7 +174,9 @@ func test_a_screen_freed_without_close_still_closes() -> void:
 	var bottom := _screens.open(&"a") as RecordingScreen
 	var top := _screens.open(&"b")
 	var closed_names: Array[StringName] = []
-	_screens.screen_closed.connect(func(screen_name: StringName) -> void: closed_names.append(screen_name))
+	_screens.screen_closed.connect(
+		func(screen_name: StringName) -> void: closed_names.append(screen_name)
+	)
 	top.free()
 	assert_array(closed_names).is_equal([&"b"])
 	assert_object(_screens.top()).is_same(bottom)
@@ -176,7 +187,9 @@ func test_a_screen_freed_without_close_still_closes() -> void:
 func test_a_screen_closing_itself_on_open_comes_back_closed_and_unannounced() -> void:
 	_screens.register(&"empty", _sandbox.scene("empty.tscn", SelfClosingScreen))
 	var opened: Array[StringName] = []
-	_screens.screen_opened.connect(func(screen_name: StringName, _screen: WgScreen) -> void: opened.append(screen_name))
+	_screens.screen_opened.connect(
+		func(screen_name: StringName, _screen: WgScreen) -> void: opened.append(screen_name)
+	)
 	var screen := _screens.open(&"empty")
 	assert_bool(screen.is_closed()).is_true()
 	assert_array(opened).is_empty()
@@ -197,7 +210,17 @@ func _advance_until_prepared() -> Array[int]:
 ## A scene inheriting `base`, as Godot writes one: its root an instance of
 ## `base`, its script not set again.
 func _inheriting(relative: String, base: String) -> String:
-	return _sandbox.write(relative, '[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="%s" id="1"]\n\n[node name="Inheriting" instance=ExtResource("1")]\n' % base)
+	return _sandbox.write(
+		relative,
+		(
+			(
+				'[gd_scene format=3]\n\n[ext_resource type="PackedScene" '
+				+ 'path="%s" id="1"]\n\n[node name="Inheriting" '
+				+ 'instance=ExtResource("1")]\n'
+			)
+			% base
+		)
+	)
 
 
 func test_every_screen_known_is_read_at_start_once_a_scene_and_kept_after_it_closes() -> void:
@@ -211,7 +234,9 @@ func test_every_screen_known_is_read_at_start_once_a_scene_and_kept_after_it_clo
 	_sandbox.set_setting("wildgrass/screens/options", in_settings)
 	_screens.prepare_all()
 	await _advance_until_prepared()
-	assert_array((_screens.get(&"_kept") as Dictionary).keys()).contains_exactly_in_any_order([shared, set_in_play, in_settings])
+	assert_array((_screens.get(&"_kept") as Dictionary).keys()).contains_exactly_in_any_order(
+		[shared, set_in_play, in_settings]
+	)
 	_screens.open(&"bag").close()
 	await get_tree().process_frame
 	# Opened and closed, never read again.
@@ -243,7 +268,8 @@ func test_each_screen_read_is_prepared_once_with_the_services_one_a_frame() -> v
 	assert_array(_errors).is_empty()
 
 
-func test_a_screen_has_the_registry_s_services_as_it_enters_the_tree_and_when_opened_again() -> void:
+func test_a_screen_has_the_registry_s_services_as_it_enters_the_tree_and_when_opened_again(
+) -> void:
 	var services := WgServices.new()
 	_screens.services = services
 	_screens.register(&"bag", _sandbox.scene("bag.tscn", RecordingScreen))
@@ -304,7 +330,9 @@ func test_a_screen_opened_before_the_engine_gives_its_scene_is_kept_and_prepared
 
 func test_stopping_prepares_no_screen_left_to_prepare() -> void:
 	for index in 3:
-		_screens.register(StringName("p%d" % index), _sandbox.scene("p%d.tscn" % index, PreparedScreen))
+		_screens.register(
+			StringName("p%d" % index), _sandbox.scene("p%d.tscn" % index, PreparedScreen)
+		)
 	_screens.prepare_all()
 	await _wait_for_the_reader()
 	# The three kept, one prepared.
@@ -325,7 +353,12 @@ func test_stopping_waits_for_the_scene_being_read_reads_no_other_and_prepares_no
 	_screens.stop()
 	# The engine's thread is over: nothing is read as the game ends.
 	assert_object(_screens.get(&"_reader")).is_null()
-	assert_int(paths.filter(func(path: String) -> bool: return ResourceLoader.has_cached(path)).size()).is_less(paths.size())
+	(
+		assert_int(
+			paths.filter(func(path: String) -> bool: return ResourceLoader.has_cached(path)).size()
+		)
+		. is_less(paths.size())
+	)
 	_screens.advance()
 	assert_bool(_screens.is_prepared()).is_true()
 	assert_array(PreparedScreen.prepared).is_empty()
@@ -341,8 +374,13 @@ func test_no_scene_is_asked_of_godots_threads() -> void:
 		_screens.register(StringName("q%d" % index), paths[-1])
 	_screens.prepare_all()
 	var asked := func() -> Array:
-		return paths.filter(func(path: String) -> bool:
-			return ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+		return paths.filter(
+			func(path: String) -> bool:
+				return (
+					ResourceLoader.load_threaded_get_status(path)
+					!= ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+				)
+		)
 	assert_array(asked.call()).is_empty()
 	await _advance_until_prepared()
 	assert_array(asked.call()).is_empty()
@@ -377,15 +415,33 @@ func test_a_screen_kept_on_close_hides_and_stops_then_opens_again_on_top() -> vo
 	var kept := _screens.open(&"bag", {"first": true}) as RecordingScreen
 	kept.keep_on_close = true
 	var events: Array[String] = []
-	_screens.screen_opened.connect(func(screen_name: StringName, _screen: WgScreen) -> void: events.append("opened %s" % screen_name))
-	_screens.screen_closed.connect(func(screen_name: StringName) -> void: events.append("closed %s" % screen_name))
+	_screens.screen_opened.connect(
+		func(screen_name: StringName, _screen: WgScreen) -> void:
+			events.append("opened %s" % screen_name)
+	)
+	_screens.screen_closed.connect(
+		func(screen_name: StringName) -> void: events.append("closed %s" % screen_name)
+	)
 	kept.close()
 	await get_tree().process_frame
-	assert_array([is_instance_valid(kept), kept.is_inside_tree(), kept.visible, kept.process_mode, kept.close_calls]).is_equal([true, true, false, Node.PROCESS_MODE_DISABLED, 1])
+	(
+		assert_array(
+			[
+				is_instance_valid(kept),
+				kept.is_inside_tree(),
+				kept.visible,
+				kept.process_mode,
+				kept.close_calls
+			]
+		)
+		. is_equal([true, true, false, Node.PROCESS_MODE_DISABLED, 1])
+	)
 	assert_array(_screens.stack()).is_empty()
 	var party := _screens.open(&"party")
 	assert_object(_screens.reopen(kept, {"again": true})).is_same(kept)
-	assert_array([kept.is_closed(), kept.visible, kept.process_mode, kept.opened_with]).is_equal([false, true, Node.PROCESS_MODE_INHERIT, {"again": true}])
+	assert_array([kept.is_closed(), kept.visible, kept.process_mode, kept.opened_with]).is_equal(
+		[false, true, Node.PROCESS_MODE_INHERIT, {"again": true}]
+	)
 	# On top of the others: it draws last and takes the input.
 	assert_array(_screens.stack()).is_equal([party, kept])
 	assert_int(kept.get_index()).is_equal(_layer.get_child_count() - 1)
@@ -397,4 +453,3 @@ func test_a_screen_kept_on_close_hides_and_stops_then_opens_again_on_top() -> vo
 	assert_object(_screens.reopen(party)).is_null()
 	kept.keep_on_close = false
 	kept.close()
-

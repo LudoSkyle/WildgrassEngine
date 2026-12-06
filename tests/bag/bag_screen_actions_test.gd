@@ -88,8 +88,7 @@ func test_toss_cancelled_at_how_many_takes_nothing_and_asks_nothing_more() -> vo
 
 func test_keys_wait_for_an_item_in_use_then_cancel_closes_and_lets_go_of_the_bag() -> void:
 	var listeners := _world.bag.changed.get_connections().size()
-	_world.items.add_use(&"potion", func(_id: StringName) -> void:
-		await used_up)
+	_world.items.add_use(&"potion", func(_id: StringName) -> void: await used_up)
 	_world.bag.add(&"potion", 3)
 	var screen := _world.open()
 	_world.press("ui_accept")
@@ -108,14 +107,27 @@ func test_keys_wait_for_an_item_in_use_then_cancel_closes_and_lets_go_of_the_bag
 	assert_int(_world.bag.changed.get_connections().size()).is_equal(listeners)
 
 
-func test_the_hold_mode_shows_the_pockets_asked_and_closes_with_an_item_a_pokemon_can_hold() -> void:
+func test_the_hold_mode_shows_the_pockets_asked_and_closes_with_an_item_a_pokemon_can_hold(
+) -> void:
 	(_world.items.item(&"antidote") as WgItem).holdable = true
 	_world.bag.add(&"potion")
 	_world.bag.add(&"antidote")
 	_world.bag.add(&"bell")
-	var screen := _world.screens.open(&"bag", {"mode": &"hold", "pockets": ["key_items", "medicine", "nowhere"]}) as WgBagScreen
+	var screen := (
+		_world.screens.open(
+			&"bag", {"mode": &"hold", "pockets": ["key_items", "medicine", "nowhere"]}
+		)
+		as WgBagScreen
+	)
 	assert_array(screen.pockets).is_equal([&"key_items", &"medicine"])
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("no pocket 'nowhere'"))).has_size(1)
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("no pocket 'nowhere'")
+			)
+		)
+		. has_size(1)
+	)
 	assert_str(_world.pocket_name(screen)).is_equal("Key Items")
 	# Not holdable: refused, nothing asked, still open.
 	_world.press("ui_accept")
@@ -228,7 +240,13 @@ func test_register_cancelled_registers_nothing() -> void:
 
 
 func test_an_item_not_usable_or_a_bag_that_does_not_register_offers_no_register() -> void:
-	_world.registering([{"id": "medicine", "name": "Medicine"}, {"id": "favourites", "name": "Favourites", "registered": true}], {"register": false})
+	_world.registering(
+		[
+			{"id": "medicine", "name": "Medicine"},
+			{"id": "favourites", "name": "Favourites", "registered": true}
+		],
+		{"register": false}
+	)
 	var screen := _world.open()
 	assert_array(screen.pockets).is_equal([&"medicine"])
 	_world.press("ui_accept")
@@ -260,17 +278,26 @@ func test_the_favourites_pocket_lists_the_registered_held_and_follows_them() -> 
 	_world.bag.register(&"bell")
 	var screen := _world.open(&"favourites")
 	assert_str(_world.pocket_name(screen)).is_equal("Favourites")
-	assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Elixir", "Antidote"])
+	(
+		assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0]))
+		. is_equal(["Elixir", "Antidote"])
+	)
 	_world.press("ui_down")
 	_world.press("ui_accept")
 	_world.write()
 	_world.pick(0)
 	await get_tree().process_frame
-	assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Elixir"])
+	(
+		assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0]))
+		. is_equal(["Elixir"])
+	)
 	assert_str(screen.selected()).is_empty()
 	# A script's registration shows at once.
 	_world.bag.register(&"potion")
-	assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0])).is_equal(["Elixir", "Potion"])
+	(
+		assert_array(_world.rows(screen).map(func(row: Array) -> String: return row[0]))
+		. is_equal(["Elixir", "Potion"])
+	)
 	var listeners := _world.bag.registered_changed.get_connections().size()
 	_world.press("ui_cancel")
 	assert_int(_world.bag.registered_changed.get_connections().size()).is_equal(listeners - 1)
@@ -280,6 +307,8 @@ func test_the_favourites_pocket_shows_in_the_menu_mode_only() -> void:
 	_world.registering()
 	assert_array(_world.open_in(&"hold").pockets).is_equal([&"medicine"])
 	_world.press("ui_cancel")
-	assert_array(_world.open_in(&"hold", {"pockets": ["favourites", "medicine"]}).pockets).is_equal([&"medicine"])
+	assert_array(_world.open_in(&"hold", {"pockets": ["favourites", "medicine"]}).pockets).is_equal(
+		[&"medicine"]
+	)
 	_world.press("ui_cancel")
 	assert_array(_world.open_in(&"menu").pockets).is_equal([&"medicine", &"favourites"])

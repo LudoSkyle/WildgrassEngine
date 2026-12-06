@@ -11,11 +11,19 @@ const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 
 ## Studio's places, as the engine names them.
-const PLACES: Dictionary[StringName, StringName] = {&"center_pos": &"center", &"grass_pos": &"grass", &"character_pos": &"character"}
+const PLACES: Dictionary[StringName, StringName] = {
+	&"center_pos": &"center", &"grass_pos": &"grass", &"character_pos": &"character"
+}
 ## Studio's action keys the engine reads as they are, by its names.
 const KEYS: Dictionary[StringName, String] = {
-	&"state": "state", &"zoom": "zoom", &"angle": "angle", &"oy_offset": "offset_y", &"ox_offset": "offset_x",
-	&"opacity": "opacity", &"wait": "wait", &"chara": "chara",
+	&"state": "state",
+	&"zoom": "zoom",
+	&"angle": "angle",
+	&"oy_offset": "offset_y",
+	&"ox_offset": "offset_x",
+	&"opacity": "opacity",
+	&"wait": "wait",
+	&"chara": "chara",
 }
 ## The formats of the sounds the engine takes.
 const SOUND_FORMATS: Array[String] = ["ogg", "wav", "mp3"]
@@ -46,7 +54,9 @@ func _init(data_folder: String) -> void:
 	var display := data_folder.path_join("configs/display_config.json")
 	if FileAccess.file_exists(display):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(display))
-		var settings: Variant = (parsed as Dictionary).get("tilemapSettings") if parsed is Dictionary else null
+		var settings: Variant = (
+			(parsed as Dictionary).get("tilemapSettings") if parsed is Dictionary else null
+		)
 		if settings is Dictionary:
 			_zoom = float((settings as Dictionary).get("characterTileZoom", _zoom))
 
@@ -84,7 +94,13 @@ func write_media() -> Array[String]:
 	for source: String in copies:
 		var target: String = copies[source]
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(target.get_base_dir()))
-		if FileAccess.file_exists(target) and FileAccess.get_modified_time(ProjectSettings.globalize_path(target)) >= FileAccess.get_modified_time(source):
+		if (
+			FileAccess.file_exists(target)
+			and (
+				FileAccess.get_modified_time(ProjectSettings.globalize_path(target))
+				>= FileAccess.get_modified_time(source)
+			)
+		):
 			continue
 		if DirAccess.copy_absolute(source, ProjectSettings.globalize_path(target)) == OK:
 			written.append(target)
@@ -95,11 +111,25 @@ func write_media() -> Array[String]:
 func write_particles() -> int:
 	for index in _data.size():
 		if index > 0 and _data[index] is Dictionary and not (_data[index] as Dictionary).is_empty():
-			problems.append("particles of terrain %d left: %s" % [index, ", ".join((_data[index] as Dictionary).keys().map(func(key: Variant) -> String: return str(key)))])
+			problems.append(
+				(
+					"particles of terrain %d left: %s"
+					% [
+						index,
+						", ".join(
+							(_data[index] as Dictionary).keys().map(
+								func(key: Variant) -> String: return str(key)
+							)
+						)
+					]
+				)
+			)
 	if not _data.is_empty() and _data[0] is Dictionary:
 		for key: Variant in _data[0]:
 			if not key is StringName:
-				problems.append("particle %s of terrain 0 left: numbered (the engine's grass)" % key)
+				problems.append(
+					"particle %s of terrain 0 left: numbered (the engine's grass)" % key
+				)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(particles_folder))
 	var count := 0
 	var taken := named()
@@ -152,7 +182,9 @@ func _action(name: StringName, action: Dictionary) -> Dictionary:
 			var sound: Variant = _sound(value)
 			# A name, or [name, volume, pitch]; [] when its file is missing.
 			if sound is Array and (sound as Array).is_empty():
-				problems.append("particle %s: no sound %s" % [name, value[0] if value is Array else value])
+				problems.append(
+					"particle %s: no sound %s" % [name, value[0] if value is Array else value]
+				)
 			else:
 				made["sound" if key == &"se_play" else "player_sound"] = sound
 		else:

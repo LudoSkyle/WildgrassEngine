@@ -8,8 +8,7 @@ const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## Uses an item that works on a Pokémon, called with its id, awaited; it
 ## returns how many were used up: the party's `use_item`.
 var pokemon_user: Callable
@@ -89,7 +88,11 @@ func source_ids() -> Array[StringName]:
 		var given: Variant = lister.call()
 		for id: Variant in given if given is Array else []:
 			var known := StringName(str(id))
-			if not _items.has(known) and known not in listed and _from_folder_path(known).is_empty():
+			if (
+				not _items.has(known)
+				and known not in listed
+				and _from_folder_path(known).is_empty()
+			):
 				listed.append(known)
 	return listed
 

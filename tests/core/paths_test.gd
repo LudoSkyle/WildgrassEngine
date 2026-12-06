@@ -44,7 +44,9 @@ func test_resolve_ignores_a_leading_slash() -> void:
 
 func test_a_game_can_add_a_kind_of_folder_in_the_settings() -> void:
 	_sandbox.set_setting("wildgrass/paths/cutscenes", "res://cutscenes/")
-	assert_str(Paths.new(false).resolve(&"cutscenes", "intro.tscn")).is_equal("res://cutscenes/intro.tscn")
+	assert_str(Paths.new(false).resolve(&"cutscenes", "intro.tscn")).is_equal(
+		"res://cutscenes/intro.tscn"
+	)
 
 
 func test_an_unknown_kind_resolves_to_empty() -> void:
@@ -62,7 +64,9 @@ func test_exists_finds_plain_files_only() -> void:
 func test_a_missing_asset_is_reported_once_per_path() -> void:
 	var paths := Paths.new(false)
 	var reports: Array[String] = []
-	paths.asset_missing.connect(func(path: String, requester: String) -> void: reports.append("%s|%s" % [path, requester]))
+	paths.asset_missing.connect(
+		func(path: String, requester: String) -> void: reports.append("%s|%s" % [path, requester])
+	)
 	assert_bool(paths.report_missing("res://a.png", "Bag")).is_true()
 	assert_bool(paths.report_missing("res://a.png", "Menu")).is_false()
 	assert_bool(paths.report_missing("res://b.png", "Bag")).is_true()

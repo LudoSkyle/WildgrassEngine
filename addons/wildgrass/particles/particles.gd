@@ -14,7 +14,20 @@ const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
 const TICK := 1.0 / 60.0
 ## The keys of an action, in the order the reference does them.
 const ORDER: Array[String] = [
-	"state", "zoom", "texture", "place", "angle", "z", "offset_y", "offset_x", "opacity", "sound", "player_sound", "wait", "chara", "rect",
+	"state",
+	"zoom",
+	"texture",
+	"place",
+	"angle",
+	"z",
+	"offset_y",
+	"offset_x",
+	"opacity",
+	"sound",
+	"player_sound",
+	"wait",
+	"chara",
+	"rect",
 ]
 const ROWS: Array[String] = ["down", "left", "right", "up"]
 
@@ -39,6 +52,7 @@ class Shown:
 	var foot := Vector2.ZERO
 	var offset := Vector2.ZERO
 	var ended := false
+
 
 var log: _Log
 ## Plays the particles' sounds; set once the audio service exists.
@@ -75,8 +89,17 @@ func particle(id: StringName) -> WgParticle:
 ## actions set), `state` (the one it starts in: `&"enter"`). Null for a
 ## walker that shows nothing, a particle missing.
 func show(walker: WgWalker, what: Variant, options := {}) -> Shown:
-	var made := what as WgParticle if what is WgParticle else (particle(StringName(str(what))) if what != null else null)
-	if made == null or walker == null or not walker.is_inside_tree() or not _shows_something(walker):
+	var made := (
+		what as WgParticle
+		if what is WgParticle
+		else (particle(StringName(str(what))) if what != null else null)
+	)
+	if (
+		made == null
+		or walker == null
+		or not walker.is_inside_tree()
+		or not _shows_something(walker)
+	):
 		return null
 	var map := _Walkers.map_of(walker)
 	var holder: Node = map.entities_node() if map != null else walker.get_parent()
@@ -135,7 +158,9 @@ func _tick(item: Shown) -> void:
 		_end(item)
 		return
 	if item.counter < data.ticks:
-		var action: Variant = data.actions[item.counter] if item.counter < data.actions.size() else null
+		var action: Variant = (
+			data.actions[item.counter] if item.counter < data.actions.size() else null
+		)
 		if action is Dictionary:
 			_do(item, action)
 		item.counter += 1
@@ -236,7 +261,10 @@ func _place(item: Shown) -> void:
 		var center := tiles.center_of(item.cell)
 		anchor = center + Vector2(0.0, half)
 		var z := item.z
-		if item.place == &"grass" and anchor.y < item.walker.global_position.y + item.walker.look_offset.y + half:
+		if (
+			item.place == &"grass"
+			and anchor.y < item.walker.global_position.y + item.walker.look_offset.y + half
+		):
 			z = -1.0
 		sort_y = center.y + z
 	item.node.z_index = item.walker.z_index
@@ -250,7 +278,11 @@ func _play(sound: Variant) -> void:
 		return
 	if sound is Array and not (sound as Array).is_empty():
 		var listed: Array = sound
-		audio.effect(StringName(str(listed[0])), float(listed[1]) / 100.0 if listed.size() > 1 else 1.0, float(listed[2]) / 100.0 if listed.size() > 2 else 1.0)
+		audio.effect(
+			StringName(str(listed[0])),
+			float(listed[1]) / 100.0 if listed.size() > 1 else 1.0,
+			float(listed[2]) / 100.0 if listed.size() > 2 else 1.0
+		)
 	else:
 		audio.effect(StringName(str(sound)))
 

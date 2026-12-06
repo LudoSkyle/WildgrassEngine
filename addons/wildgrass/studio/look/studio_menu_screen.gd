@@ -163,7 +163,14 @@ func _show_after_entry() -> void:
 
 
 func _slide_to(to: int, blur_to: float) -> void:
-	_slide = {"from": offset, "to": to, "blur_from": blur, "blur_to": blur_to, "elapsed": 0.0, "started": false}
+	_slide = {
+		"from": offset,
+		"to": to,
+		"blur_from": blur,
+		"blur_to": blur_to,
+		"elapsed": 0.0,
+		"started": false
+	}
 	_sliding = true
 	await slid
 
@@ -257,9 +264,14 @@ func _show_state() -> void:
 	for index in _buttons.size():
 		var button := _buttons[index]
 		var is_chosen := index == chosen
-		button.position = Vector2(FIRST_BUTTON.x + offset + (CHOSEN_SHIFT if is_chosen else 0), FIRST_BUTTON.y + index * BUTTON_STEP)
+		button.position = Vector2(
+			FIRST_BUTTON.x + offset + (CHOSEN_SHIFT if is_chosen else 0),
+			FIRST_BUTTON.y + index * BUTTON_STEP
+		)
 		var icon := button.get_node_or_null(^"Icon") as TextureRect
 		if icon != null:
-			(icon.texture as AtlasTexture).region.position = Vector2((1 if is_chosen else 0) * ICON_CELL.x, int(icon.get_meta(&"row")) * ICON_CELL.y)
+			(icon.texture as AtlasTexture).region.position = Vector2(
+				(1 if is_chosen else 0) * ICON_CELL.x, int(icon.get_meta(&"row")) * ICON_CELL.y
+			)
 			# Counter-clockwise for a positive angle; Godot's turns clockwise.
 			icon.rotation_degrees = -swing_angle(swing_time) if is_chosen else 0.0

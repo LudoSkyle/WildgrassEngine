@@ -27,15 +27,21 @@ const GAUGE := 92
 
 @export_group("Look")
 ## Red, yellow, green.
-@export var gauge_colors: Array[Color] = [Color(0.94, 0.25, 0.19), Color(0.97, 0.78, 0.13), Color(0.31, 0.85, 0.44)]
+@export var gauge_colors: Array[Color] = [
+	Color(0.94, 0.25, 0.19), Color(0.97, 0.78, 0.13), Color(0.31, 0.85, 0.44)
+]
 @export var level_text := "wg.party.level"
 ## `{hp}`, `{max}`.
 @export var hp_text := "wg.party.hp"
 @export var male_text := "wg.party.male"
 @export var female_text := "wg.party.female"
 @export var status_texts: Dictionary[StringName, String] = {
-	&"poison": "wg.status.poison", &"toxic": "wg.status.toxic", &"paralysis": "wg.status.paralysis",
-	&"burn": "wg.status.burn", &"sleep": "wg.status.sleep", &"freeze": "wg.status.freeze",
+	&"poison": "wg.status.poison",
+	&"toxic": "wg.status.toxic",
+	&"paralysis": "wg.status.paralysis",
+	&"burn": "wg.status.burn",
+	&"sleep": "wg.status.sleep",
+	&"freeze": "wg.status.freeze",
 }
 
 var texts: _Texts
@@ -71,7 +77,14 @@ func refresh() -> void:
 		gender = _label(female_text)
 	_set_text(gender_label, gender)
 	_set_text(level_label, _label(level_text, {"level": level}))
-	_set_text(status_label, "" if battler.status.is_empty() else _label(status_texts.get(battler.status, String(battler.status))))
+	_set_text(
+		status_label,
+		(
+			""
+			if battler.status.is_empty()
+			else _label(status_texts.get(battler.status, String(battler.status)))
+		)
+	)
 	show_hp(hp)
 	show_experience(experience)
 

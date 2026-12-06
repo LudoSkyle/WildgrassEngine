@@ -128,7 +128,10 @@ func test_an_action_missing_from_the_input_map_is_logged_once() -> void:
 	Input.action_press("ui_right")
 	for frame in 5:
 		walker.advance(0.1)
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("dash"))).is_equal(["WARN no input action 'dash' (movement config, actions.run)"])
+	(
+		assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("dash")))
+		. is_equal(["WARN no input action 'dash' (movement config, actions.run)"])
+	)
 	assert_bool(walker.is_running).is_false()
 
 
@@ -203,8 +206,10 @@ func test_a_warp_during_a_step_drops_it_and_gives_its_cell_back() -> void:
 	walker.step(RIGHT)
 	walker.advance(0.1)
 	var on_arrival: Array[String] = []
-	_world.maps.traveller_arrived.connect(func(_direction: Vector2i, _point: Node2D) -> void:
-		on_arrival.append("%s %s" % [walker.position, walker.is_moving]))
+	_world.maps.traveller_arrived.connect(
+		func(_direction: Vector2i, _point: Node2D) -> void:
+			on_arrival.append("%s %s" % [walker.position, walker.is_moving])
+	)
 	await _world.maps.go_to(&"town", &"Spawn")
 	assert_array(on_arrival).is_equal(["(88.0, 88.0) false"])
 	assert_bool(walker.is_moving).is_false()

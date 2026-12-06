@@ -5,7 +5,9 @@ const Display := preload("res://addons/wildgrass/core/display/display.gd")
 
 func test_display_config_resets_impossible_values() -> void:
 	var config := WgDisplayConfig.new()
-	var problems := config.load_data({"resolution": {"x": 0, "y": 240}, "window_scale": 0}, "display.json")
+	var problems := config.load_data(
+		{"resolution": {"x": 0, "y": 240}, "window_scale": 0}, "display.json"
+	)
 	assert_array(problems).has_size(2)
 	assert_that(config.resolution).is_equal(Vector2i(320, 240))
 	assert_int(config.window_scale).is_equal(1)
@@ -20,7 +22,9 @@ func test_windowed_the_game_is_drawn_at_window_size_keeping_its_aspect() -> void
 	assert_int(window.content_scale_aspect).is_equal(Window.CONTENT_SCALE_ASPECT_KEEP)
 	assert_that(window.content_scale_size).is_equal(Vector2i(320, 240))
 	assert_that(window.size).is_equal(Vector2i(1280, 960))
-	assert_int(window.canvas_item_default_texture_filter).is_equal(Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST)
+	assert_int(window.canvas_item_default_texture_filter).is_equal(
+		Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	)
 
 
 func test_on_a_screen_of_scale_2_the_window_is_twice_as_many_pixels() -> void:

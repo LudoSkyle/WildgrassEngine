@@ -23,7 +23,9 @@ func after_test() -> void:
 func _battle(own: WgPokemon, foe: WgPokemon, seed := 1) -> WgBattle:
 	var battle := _world.battle([own], [foe], seed)
 	battle.config.critical_rates.assign([0])
-	for move_id: StringName in [&"thunder_wave", &"poison_powder", &"toxic", &"will_o_wisp", &"hypnosis"]:
+	for move_id: StringName in [
+		&"thunder_wave", &"poison_powder", &"toxic", &"will_o_wisp", &"hypnosis"
+	]:
 		_world.moves.find(move_id).accuracy = 0
 	battle.start()
 	battle.sides[0][0].stages[&"speed"] = 1
@@ -38,12 +40,16 @@ func _turn(battle: WgBattle, index := 0) -> Array[String]:
 
 ## Two Pokémon that only raise their own attack.
 func _quiet(own_species := &"plainmon", foe_species := &"plainmon") -> WgBattle:
-	return _battle(_world.make(own_species, [&"swords_dance"]), _world.make(foe_species, [&"swords_dance"]))
+	return _battle(
+		_world.make(own_species, [&"swords_dance"]), _world.make(foe_species, [&"swords_dance"])
+	)
 
 
 func test_poison_and_burn_take_an_eighth_at_the_end_of_each_turn() -> void:
 	# The faster's first, its stages not counted: a level more.
-	var battle := _battle(_world.make(&"plainmon", [&"swords_dance"], 51), _world.make(&"plainmon", [&"swords_dance"]))
+	var battle := _battle(
+		_world.make(&"plainmon", [&"swords_dance"], 51), _world.make(&"plainmon", [&"swords_dance"])
+	)
 	var own: WgBattler = battle.sides[0][0]
 	var foe: WgBattler = battle.sides[1][0]
 	BattleStatuses.give_status(battle, own, &"burn")
@@ -54,11 +60,16 @@ func test_poison_and_burn_take_an_eighth_at_the_end_of_each_turn() -> void:
 	@warning_ignore("integer_division")
 	assert_int(foe.max_hp - foe.hp).is_equal(foe.max_hp / 8)
 	# After every move.
-	assert_array(keys.slice(-2)).is_equal(["wg.battle.hurt_by_burn", "wg.battle.hurt_by_poison.wild"])
+	assert_array(keys.slice(-2)).is_equal(
+		["wg.battle.hurt_by_burn", "wg.battle.hurt_by_poison.wild"]
+	)
 
 
 func test_toxic_takes_one_more_sixteenth_each_turn_and_starts_again_once_called_back() -> void:
-	var battle := _world.battle([_world.make(&"plainmon", [&"growl"]), _world.make(&"aquamon", [&"growl"])], [_world.make(&"plainmon", [&"growl"])])
+	var battle := _world.battle(
+		[_world.make(&"plainmon", [&"growl"]), _world.make(&"aquamon", [&"growl"])],
+		[_world.make(&"plainmon", [&"growl"])]
+	)
 	battle.start()
 	var own: WgBattler = battle.sides[0][0]
 	BattleStatuses.give_status(battle, own, &"toxic")
@@ -104,7 +115,10 @@ func test_a_fully_paralysed_pokemon_does_not_act() -> void:
 
 
 func test_sleep_counts_down_at_each_try_and_snore_is_still_used() -> void:
-	var battle := _battle(_world.make(&"plainmon", [&"swords_dance", &"snore"]), _world.make(&"plainmon", [&"swords_dance"]))
+	var battle := _battle(
+		_world.make(&"plainmon", [&"swords_dance", &"snore"]),
+		_world.make(&"plainmon", [&"swords_dance"])
+	)
 	battle.config.sleep_min = 3
 	battle.config.sleep_max = 3
 	var own: WgBattler = battle.sides[0][0]
@@ -131,7 +145,10 @@ func test_sleep_lasts_one_to_four_tries() -> void:
 
 
 func test_freeze_stops_until_it_thaws_or_a_thawing_move_is_used() -> void:
-	var battle := _battle(_world.make(&"plainmon", [&"swords_dance", &"flame_wheel"]), _world.make(&"plainmon", [&"swords_dance"]))
+	var battle := _battle(
+		_world.make(&"plainmon", [&"swords_dance", &"flame_wheel"]),
+		_world.make(&"plainmon", [&"swords_dance"])
+	)
 	battle.config.thaw_chance = 0
 	var own: WgBattler = battle.sides[0][0]
 	BattleStatuses.give_status(battle, own, &"freeze")
@@ -155,13 +172,18 @@ func test_who_cannot_have_a_status_and_the_words_of_a_status_move() -> void:
 		[&"leafmon", &"poison_powder", "wg.battle.unaffected.wild"],
 	]
 	for case: Array in cases:
-		var battle := _battle(_world.make(&"plainmon", [case[1]]), _world.make(case[0], [&"swords_dance"]))
+		var battle := _battle(
+			_world.make(&"plainmon", [case[1]]), _world.make(case[0], [&"swords_dance"])
+		)
 		assert_array(_turn(battle)).contains([case[2]])
 		assert_str(battle.sides[1][0].status).is_empty()
 
 
 func test_one_status_at_a_time() -> void:
-	var battle := _battle(_world.make(&"plainmon", [&"will_o_wisp", &"thunder_wave"]), _world.make(&"plainmon", [&"swords_dance"]))
+	var battle := _battle(
+		_world.make(&"plainmon", [&"will_o_wisp", &"thunder_wave"]),
+		_world.make(&"plainmon", [&"swords_dance"])
+	)
 	var foe: WgBattler = battle.sides[1][0]
 	assert_array(_turn(battle)).contains(["wg.battle.status.burn.wild"])
 	assert_array(_turn(battle)).contains(["wg.battle.already.burn.wild"])
@@ -181,7 +203,9 @@ func test_a_damaging_move_s_status_kept_out_says_nothing_but_for_sleep() -> void
 	assert_bool(BattleStatuses.give_status(battle, foe, &"sleep", own, ember)).is_false()
 	var keys := World.keys(battle.choose(WgBattleChoice.use(0)))
 	assert_array(keys).contains(["wg.battle.stays_awake.wild"])
-	assert_array(keys).not_contains(["wg.battle.already.burn.wild", "wg.battle.cannot.paralysis.wild"])
+	assert_array(keys).not_contains(
+		["wg.battle.already.burn.wild", "wg.battle.cannot.paralysis.wild"]
+	)
 	# An Ice type is never frozen, said or not.
 	var icy := _quiet(&"plainmon", &"icemon")
 	assert_bool(BattleStatuses.give_status(icy, icy.sides[1][0], &"freeze")).is_false()
@@ -207,7 +231,9 @@ func test_confusion_hurts_its_holder_then_ends() -> void:
 
 
 func test_confusion_once_and_not_while_asleep() -> void:
-	var battle := _battle(_world.make(&"plainmon", [&"confuse_ray"]), _world.make(&"plainmon", [&"swords_dance"]))
+	var battle := _battle(
+		_world.make(&"plainmon", [&"confuse_ray"]), _world.make(&"plainmon", [&"swords_dance"])
+	)
 	battle.config.confusion_chance = 0
 	battle.config.confusion_min = 5
 	battle.config.confusion_max = 5
@@ -223,7 +249,9 @@ func test_confusion_once_and_not_while_asleep() -> void:
 func test_a_flinch_stops_only_one_who_has_not_acted() -> void:
 	var bite := _world.moves.find(&"bite")
 	bite.effect_chance = 0
-	var battle := _battle(_world.make(&"plainmon", [&"bite"]), _world.make(&"plainmon", [&"swords_dance"]))
+	var battle := _battle(
+		_world.make(&"plainmon", [&"bite"]), _world.make(&"plainmon", [&"swords_dance"])
+	)
 	var keys := _turn(battle)
 	assert_array(keys).contains(["wg.battle.flinched.wild"])
 	assert_array(keys).not_contains(["wg.battle.used.wild"])

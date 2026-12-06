@@ -27,7 +27,9 @@ const SPECIAL_NODES: Dictionary[String, String] = {
 ## A system tag is this plus its tile in `systemtags.tsx`.
 const TAG_BASE := 384
 ## The passage bits: each blocks a side, both ways.
-const BLOCKS: Dictionary[int, Vector2i] = {0x01: Vector2i.DOWN, 0x02: Vector2i.LEFT, 0x04: Vector2i.RIGHT, 0x08: Vector2i.UP}
+const BLOCKS: Dictionary[int, Vector2i] = {
+	0x01: Vector2i.DOWN, 0x02: Vector2i.LEFT, 0x04: Vector2i.RIGHT, 0x08: Vector2i.UP
+}
 const BUSH := 0x40
 const COUNTER := 0x80
 ## Width of an edge strip, in px: the engine probes 2 px each side.
@@ -39,20 +41,81 @@ const FLIP_D := 2
 
 ## System tags by number: their name, given as data `system_tag`.
 const TAG_NAMES: Dictionary[int, String] = {
-	384: "empty", 385: "ice", 386: "wet_sand", 387: "waterfall", 388: "headbutt", 389: "grass", 390: "tall_grass", 391: "cave",
-	392: "jump_right", 393: "rapids_left", 394: "rapids_down", 395: "rapids_up", 396: "rapids_right", 397: "mountain", 398: "sand", 399: "pond",
-	400: "jump_left", 401: "stop_slide", 402: "bridge_up_down", 403: "puddle", 404: "bridge_left_right", 405: "sea", 406: "under_water", 407: "snow",
-	408: "jump_down", 409: "cracked_soil", 410: "hole", 411: "acro_bike_up_down", 412: "acro_bike_left_right", 413: "mach_bike", 414: "acro_bike", 415: "slopes_left",
-	416: "jump_up", 417: "stairs_left", 418: "stairs_down", 419: "stairs_up", 420: "stairs_right", 421: "swamp_border", 422: "deep_swamp", 423: "slopes_right",
-	424: "height_0", 425: "height_1", 426: "height_2", 427: "height_3", 428: "height_4", 429: "height_5", 430: "height_6", 431: "road",
-	432: "rocket_left", 433: "rocket_down", 434: "rocket_up", 435: "rocket_right", 436: "rocket_rotating_left", 437: "rocket_rotating_down", 438: "rocket_rotating_up", 439: "rocket_rotating_right",
-	445: "whirlpool", 446: "rock_climb",
+	384: "empty",
+	385: "ice",
+	386: "wet_sand",
+	387: "waterfall",
+	388: "headbutt",
+	389: "grass",
+	390: "tall_grass",
+	391: "cave",
+	392: "jump_right",
+	393: "rapids_left",
+	394: "rapids_down",
+	395: "rapids_up",
+	396: "rapids_right",
+	397: "mountain",
+	398: "sand",
+	399: "pond",
+	400: "jump_left",
+	401: "stop_slide",
+	402: "bridge_up_down",
+	403: "puddle",
+	404: "bridge_left_right",
+	405: "sea",
+	406: "under_water",
+	407: "snow",
+	408: "jump_down",
+	409: "cracked_soil",
+	410: "hole",
+	411: "acro_bike_up_down",
+	412: "acro_bike_left_right",
+	413: "mach_bike",
+	414: "acro_bike",
+	415: "slopes_left",
+	416: "jump_up",
+	417: "stairs_left",
+	418: "stairs_down",
+	419: "stairs_up",
+	420: "stairs_right",
+	421: "swamp_border",
+	422: "deep_swamp",
+	423: "slopes_right",
+	424: "height_0",
+	425: "height_1",
+	426: "height_2",
+	427: "height_3",
+	428: "height_4",
+	429: "height_5",
+	430: "height_6",
+	431: "road",
+	432: "rocket_left",
+	433: "rocket_down",
+	434: "rocket_up",
+	435: "rocket_right",
+	436: "rocket_rotating_left",
+	437: "rocket_rotating_down",
+	438: "rocket_rotating_up",
+	439: "rocket_rotating_right",
+	445: "whirlpool",
+	446: "rock_climb",
 }
 ## The tags an encounter group names, as the Studio layer names them.
 const ENCOUNTERS: Dictionary[int, String] = {
-	385: "ice", 389: "grass", 390: "tall_grass", 391: "cave", 397: "mountain", 398: "sand", 399: "pond", 405: "ocean", 406: "under_water", 407: "snow",
+	385: "ice",
+	389: "grass",
+	390: "tall_grass",
+	391: "cave",
+	397: "mountain",
+	398: "sand",
+	399: "pond",
+	405: "ocean",
+	406: "under_water",
+	407: "snow",
 }
-const JUMPS: Dictionary[int, Vector2i] = {392: Vector2i.RIGHT, 400: Vector2i.LEFT, 408: Vector2i.DOWN, 416: Vector2i.UP}
+const JUMPS: Dictionary[int, Vector2i] = {
+	392: Vector2i.RIGHT, 400: Vector2i.LEFT, 408: Vector2i.DOWN, 416: Vector2i.UP
+}
 ## A bridge's deck: crossed up and down, or left and right.
 const BRIDGES: Array[int] = [402, 404]
 ## The height tags; from height 2 up, a walker on them stands above the
@@ -65,8 +128,16 @@ const DECK := 1
 const ANIMATED := "#animated"
 ## The data layers the TileSet carries, and their type.
 const DATA: Dictionary[String, int] = {
-	"covers": TYPE_BOOL, "ice": TYPE_BOOL, "jump": TYPE_VECTOR2I, "encounter": TYPE_STRING, "system_tag": TYPE_STRING,
-	"terrain_tag": TYPE_INT, "bush": TYPE_BOOL, "counter": TYPE_BOOL, "floor": TYPE_INT, "ramp": TYPE_BOOL,
+	"covers": TYPE_BOOL,
+	"ice": TYPE_BOOL,
+	"jump": TYPE_VECTOR2I,
+	"encounter": TYPE_STRING,
+	"system_tag": TYPE_STRING,
+	"terrain_tag": TYPE_INT,
+	"bush": TYPE_BOOL,
+	"counter": TYPE_BOOL,
+	"floor": TYPE_INT,
+	"ramp": TYPE_BOOL,
 	"encounter_area": TYPE_INT,
 }
 
@@ -177,7 +248,13 @@ func import_map(symbol: String) -> bool:
 		var name := str(tileset["path"]).get_file()
 		if not _sources.has(name):
 			_sources[name] = _add_source(tile_set, name, tsx)
-		var entry := {"first": tileset["first"], "source": _sources[name], "name": name, "columns": tsx["columns"], "tsx": tsx}
+		var entry := {
+			"first": tileset["first"],
+			"source": _sources[name],
+			"name": name,
+			"columns": tsx["columns"],
+			"tsx": tsx
+		}
 		if not (tsx["animated"] as Array).is_empty():
 			if not _sources.has(name + ANIMATED):
 				_sources[name + ANIMATED] = _add_animated_source(tile_set, name, tsx)
@@ -225,8 +302,10 @@ func import_map(symbol: String) -> bool:
 				for name: String in special:
 					special[name][at] = 0
 				continue
-			var bridge := (special.has("systemtags_bridge1") and special["systemtags_bridge1"][at] != 0) \
+			var bridge := (
+				(special.has("systemtags_bridge1") and special["systemtags_bridge1"][at] != 0)
 				or (special.has("systemtags_bridge2") and special["systemtags_bridge2"][at] != 0)
+			)
 			var highest := 0
 			for index in drawn:
 				highest = maxi(highest, regular[index]["z"])
@@ -249,10 +328,18 @@ func import_map(symbol: String) -> bool:
 		priorities.sort()
 		for priority: int in priorities:
 			var node := TileMapLayer.new()
-			node.name = layer["name"] if priority == natural else "%s p%d" % [layer["name"], priority]
+			node.name = (
+				layer["name"] if priority == natural else "%s p%d" % [layer["name"], priority]
+			)
 			node.tile_set = tile_set
 			for cell: Vector2i in cells[priority]:
-				_paint(node, cell, (layer["gids"] as PackedInt64Array)[cell.y * width + cell.x], firsts, symbol)
+				_paint(
+					node,
+					cell,
+					(layer["gids"] as PackedInt64Array)[cell.y * width + cell.x],
+					firsts,
+					symbol
+				)
 			if priority == 0:
 				node.z_index = -1
 				root.add_child(node)
@@ -274,7 +361,11 @@ func import_map(symbol: String) -> bool:
 		node.tile_set = tile_set
 		node.visible = false
 		var source := _sources.get(_StudioTiled.SPECIAL[name], -1) as int
-		var columns := (tile_set.get_source(source) as TileSetAtlasSource).get_atlas_grid_size().x if source >= 0 else 1
+		var columns := (
+			(tile_set.get_source(source) as TileSetAtlasSource).get_atlas_grid_size().x
+			if source >= 0
+			else 1
+		)
 		var values := special[name]
 		for at in values.size():
 			# Values are tile indices plus one: 0 is no tile.
@@ -282,7 +373,9 @@ func import_map(symbol: String) -> bool:
 			# No passage bit, no terrain tag: nothing to paint.
 			if index < 0 or source < 0 or (index == 0 and not name.begins_with("systemtags")):
 				continue
-			node.set_cell(Vector2i(at % width, at / width), source, Vector2i(index % columns, index / columns))
+			node.set_cell(
+				Vector2i(at % width, at / width), source, Vector2i(index % columns, index / columns)
+			)
 		root.add_child(node)
 	_own(root, root)
 	var scene := PackedScene.new()
@@ -414,7 +507,9 @@ func write_translations() -> String:
 	return path if _events_reader().messages.write_translations(path) else ""
 
 
-func _special_values(symbol: String, layer: Dictionary, firsts: Array[Dictionary], tileset: String) -> PackedInt32Array:
+func _special_values(
+	symbol: String, layer: Dictionary, firsts: Array[Dictionary], tileset: String
+) -> PackedInt32Array:
 	var values := PackedInt32Array()
 	var gids: PackedInt64Array = layer["gids"]
 	values.resize(gids.size())
@@ -434,7 +529,9 @@ func _special_values(symbol: String, layer: Dictionary, firsts: Array[Dictionary
 
 
 ## Paints the tile of `raw` (a gid, flips in its top nibble) on `cell`.
-func _paint(node: TileMapLayer, cell: Vector2i, raw: int, firsts: Array[Dictionary], symbol: String) -> void:
+func _paint(
+	node: TileMapLayer, cell: Vector2i, raw: int, firsts: Array[Dictionary], symbol: String
+) -> void:
 	var gid := raw & 0x0FFFFFFF
 	var flips := (raw >> 28) & 15
 	for entry in firsts:
@@ -445,7 +542,12 @@ func _paint(node: TileMapLayer, cell: Vector2i, raw: int, firsts: Array[Dictiona
 		var animated: Array = tsx["animated"]
 		var row := animated.bsearch(index)
 		if entry.has("animated_source") and row < animated.size() and animated[row] == index:
-			node.set_cell(cell, entry["animated_source"], _animated_tile(entry["animated_source"], row, tsx["animations"][index]), _alternative(flips))
+			node.set_cell(
+				cell,
+				entry["animated_source"],
+				_animated_tile(entry["animated_source"], row, tsx["animations"][index]),
+				_alternative(flips)
+			)
 			return
 		var source := _tile_set.get_source(entry["source"]) as TileSetAtlasSource
 		var coords := Vector2i(index % int(entry["columns"]), index / int(entry["columns"]))
@@ -481,7 +583,9 @@ func _animated_tile(source_id: int, row: int, frames: Array) -> Vector2i:
 		source.set_tile_animation_columns(coords, 0)
 		source.set_tile_animation_frames_count(coords, frames.size())
 		for index in frames.size():
-			source.set_tile_animation_frame_duration(coords, index, tiled.frame_seconds(frames[index][1]))
+			source.set_tile_animation_frame_duration(
+				coords, index, tiled.frame_seconds(frames[index][1])
+			)
 	return coords
 
 
@@ -539,7 +643,18 @@ func _make_passages(source: TileSetAtlasSource) -> void:
 		var sides := passage & 0x0F
 		if sides == 0x0F:
 			data.add_collision_polygon(0)
-			data.set_collision_polygon_points(0, 0, PackedVector2Array([Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half)]))
+			data.set_collision_polygon_points(
+				0,
+				0,
+				PackedVector2Array(
+					[
+						Vector2(-half, -half),
+						Vector2(half, -half),
+						Vector2(half, half),
+						Vector2(-half, half)
+					]
+				)
+			)
 		else:
 			for bit: int in BLOCKS:
 				if sides & bit == 0:
@@ -548,13 +663,33 @@ func _make_passages(source: TileSetAtlasSource) -> void:
 				var strip := PackedVector2Array()
 				match side:
 					Vector2i.DOWN:
-						strip = [Vector2(-half, half - EDGE), Vector2(half, half - EDGE), Vector2(half, half), Vector2(-half, half)]
+						strip = [
+							Vector2(-half, half - EDGE),
+							Vector2(half, half - EDGE),
+							Vector2(half, half),
+							Vector2(-half, half)
+						]
 					Vector2i.UP:
-						strip = [Vector2(-half, -half), Vector2(half, -half), Vector2(half, -half + EDGE), Vector2(-half, -half + EDGE)]
+						strip = [
+							Vector2(-half, -half),
+							Vector2(half, -half),
+							Vector2(half, -half + EDGE),
+							Vector2(-half, -half + EDGE)
+						]
 					Vector2i.LEFT:
-						strip = [Vector2(-half, -half), Vector2(-half + EDGE, -half), Vector2(-half + EDGE, half), Vector2(-half, half)]
+						strip = [
+							Vector2(-half, -half),
+							Vector2(-half + EDGE, -half),
+							Vector2(-half + EDGE, half),
+							Vector2(-half, half)
+						]
 					Vector2i.RIGHT:
-						strip = [Vector2(half - EDGE, -half), Vector2(half, -half), Vector2(half, half), Vector2(half - EDGE, half)]
+						strip = [
+							Vector2(half - EDGE, -half),
+							Vector2(half, -half),
+							Vector2(half, half),
+							Vector2(half - EDGE, half)
+						]
 				var at := data.get_collision_polygons_count(1)
 				data.add_collision_polygon(1)
 				data.set_collision_polygon_points(1, at, strip)
@@ -602,7 +737,18 @@ func _set_sounds(root: WgMap, symbol: String, record: Dictionary) -> void:
 			sound_name = StringName((found["source"] as String).get_file())
 			var settings: Dictionary = record[key]
 			if int(settings.get("volume", 100)) != 100 or int(settings.get("pitch", 100)) != 100:
-				problems.append("%s: its %s '%s' at volume %d and pitch %d: played at 100" % [symbol, kind, found["name"], int(settings.get("volume", 100)), int(settings.get("pitch", 100))])
+				problems.append(
+					(
+						"%s: its %s '%s' at volume %d and pitch %d: played at 100"
+						% [
+							symbol,
+							kind,
+							found["name"],
+							int(settings.get("volume", 100)),
+							int(settings.get("pitch", 100))
+						]
+					)
+				)
 		root.set(kind, sound_name)
 		root.set("keep_" + kind, found.is_empty())
 

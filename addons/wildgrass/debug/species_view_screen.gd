@@ -68,8 +68,14 @@ func _on_open(_args: Dictionary) -> void:
 	# Numbers from the species' index: none read but those shown.
 	for id: StringName in species.ids():
 		entries.append({"id": id, "number": species.number_of(id), "missing": null})
-	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return a["number"] < b["number"] if a["number"] != b["number"] else String(a["id"]) < String(b["id"]))
+	entries.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool:
+			return (
+				a["number"] < b["number"]
+				if a["number"] != b["number"]
+				else String(a["id"]) < String(b["id"])
+			)
+	)
 	refresh()
 
 
@@ -144,7 +150,9 @@ func missing(found: WgSpecies) -> Array[String]:
 
 ## How many species checked lack something.
 func incomplete() -> int:
-	return entries.filter(func(entry: Dictionary) -> bool: return entry["missing"] != null and not (entry["missing"] as Array).is_empty()).size()
+	var lacks_something := func(entry: Dictionary) -> bool:
+		return entry["missing"] != null and not (entry["missing"] as Array).is_empty()
+	return entries.filter(lacks_something).size()
 
 
 ## What entry `at`'s species lacks, checked the first time.
@@ -162,7 +170,9 @@ func _show_title() -> void:
 	var heading := get_node_or_null(title) as Label
 	if heading != null:
 		var count := str(incomplete()) + ("…" if is_checking() else "")
-		heading.text = texts.label("wg.debug.species_heading", {"count": entries.size(), "missing": count})
+		heading.text = texts.label(
+			"wg.debug.species_heading", {"count": entries.size(), "missing": count}
+		)
 
 
 ## Shows the list around the species selected, and its card.
@@ -192,7 +202,15 @@ func _line(at: int) -> String:
 	var entry := entries[at]
 	var found := species.find(entry["id"])
 	var star := " *" if not _missing_of(at).is_empty() else ""
-	return "%s %04d %s%s" % [">" if at == selected else " ", entry["number"], texts.label(found.name) if found != null else str(entry["id"]), star]
+	return (
+		"%s %04d %s%s"
+		% [
+			">" if at == selected else " ",
+			entry["number"],
+			texts.label(found.name) if found != null else str(entry["id"]),
+			star
+		]
+	)
 
 
 func _select(at: int) -> void:
@@ -233,11 +251,25 @@ func _show_card() -> void:
 	var types: Array[String] = []
 	for type: StringName in form.types if form != null else []:
 		types.append(str(type))
-	parts.append("%s %s · %s" % [texts.label("wg.debug.generation"), found.generation, "/".join(types)])
-	parts.append("%s · %s" % [_measure("%s m" % form.height if form != null else "", "height" in lacks), _measure("%s kg" % form.weight if form != null else "", "weight" in lacks)])
+	parts.append(
+		"%s %s · %s" % [texts.label("wg.debug.generation"), found.generation, "/".join(types)]
+	)
+	parts.append(
+		(
+			"%s · %s"
+			% [
+				_measure("%s m" % form.height if form != null else "", "height" in lacks),
+				_measure("%s kg" % form.weight if form != null else "", "weight" in lacks)
+			]
+		)
+	)
 	for code in _languages():
 		var name := texts.label_in(code, found.name) if "name (%s)" % code not in lacks else ""
-		var said := texts.label_in(code, found.description) if "description (%s)" % code not in lacks else ""
+		var said := (
+			texts.label_in(code, found.description)
+			if "description (%s)" % code not in lacks
+			else ""
+		)
 		parts.append("[b]%s[/b] %s" % [code, _or_missing(name, texts.label("wg.debug.no_name"))])
 		parts.append(_or_missing(said, texts.label("wg.debug.no_description")))
 	var pictures: Array[String] = []
@@ -245,7 +277,12 @@ func _show_card() -> void:
 		if kind in lacks:
 			pictures.append(kind)
 	if not pictures.is_empty():
-		parts.append("[color=%s]%s %s[/color]" % [MISSING, texts.label("wg.debug.no_picture"), ", ".join(pictures)])
+		parts.append(
+			(
+				"[color=%s]%s %s[/color]"
+				% [MISSING, texts.label("wg.debug.no_picture"), ", ".join(pictures)]
+			)
+		)
 	text.text = "\n".join(parts)
 
 
@@ -275,4 +312,3 @@ static func _first_frame(picture: Texture2D) -> Texture2D:
 	cut.atlas = picture
 	cut.region = Rect2(0, 0, picture.get_height(), picture.get_height())
 	return cut
-

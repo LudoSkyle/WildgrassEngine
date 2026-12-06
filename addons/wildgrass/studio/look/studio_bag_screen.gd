@@ -16,7 +16,14 @@ const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 
 ## Each pocket's cell in `bag/pockets_*.png` and drawing in `bag/bag.png`.
 const POCKET_CELLS: Dictionary[StringName, int] = {
-	&"items": 0, &"balls": 1, &"medicine": 2, &"tms": 3, &"key_items": 4, &"berries": 5, &"letters": 6, &"favourites": 7,
+	&"items": 0,
+	&"balls": 1,
+	&"medicine": 2,
+	&"tms": 3,
+	&"key_items": 4,
+	&"berries": 5,
+	&"letters": 6,
+	&"favourites": 7,
 }
 const POCKET_STEP := 20
 const POCKET_Y := 198
@@ -46,11 +53,30 @@ const CHOICES_BOTTOM := 200
 
 ## The pictures the bag draws, read as the game starts.
 const PICTURES: Array[String] = [
-	"team/fond", "team/win_txt", "team/select_button", "tcard/button_background", "icons/return",
-	"bag/win_pocket", "bag/button_list", "bag/arrow", "bag/scroll", "bag/button_scroll", "bag/search_bar",
-	"bag/win_info_compact", "bag/win_info_wide", "bag/selec_compact_shadow", "bag/selec_wide_shadow",
-	"bag/icon_fav", "bag/num_x", "bag/overlay_", "bag/pockets_active", "bag/pockets_inactive",
-	"bag/bag", "bag/bag_girl", "pokedex/buttons", "pokedex/key_short",
+	"team/fond",
+	"team/win_txt",
+	"team/select_button",
+	"tcard/button_background",
+	"icons/return",
+	"bag/win_pocket",
+	"bag/button_list",
+	"bag/arrow",
+	"bag/scroll",
+	"bag/button_scroll",
+	"bag/search_bar",
+	"bag/win_info_compact",
+	"bag/win_info_wide",
+	"bag/selec_compact_shadow",
+	"bag/selec_wide_shadow",
+	"bag/icon_fav",
+	"bag/num_x",
+	"bag/overlay_",
+	"bag/pockets_active",
+	"bag/pockets_inactive",
+	"bag/bag",
+	"bag/bag_girl",
+	"pokedex/buttons",
+	"pokedex/key_short",
 ]
 
 @export_group("Texts")
@@ -123,7 +149,9 @@ func _on_open(args: Dictionary) -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 	_frame.advance(delta)
-	_arrow.position.x = ARROW_AT.x - (1 if fposmod(_clock, ARROW_SECONDS * 2) >= ARROW_SECONDS else 0)
+	_arrow.position.x = (
+		ARROW_AT.x - (1 if fposmod(_clock, ARROW_SECONDS * 2) >= ARROW_SECONDS else 0)
+	)
 	if shake_frame >= 0:
 		_shake_time += delta
 		shake_frame = mini(roundi(_shake_time / FRAME), SHAKE.size() - 1)
@@ -163,9 +191,16 @@ func refresh() -> void:
 	for at in _pockets.get_child_count():
 		var cell := _pockets.get_child(at) as TextureRect
 		var shown := pockets[at] == pocket
-		cell.texture = _cell(_picture("bag/pockets_active" if shown else "bag/pockets_inactive"), POCKET_CELLS.get(pockets[at], 0), 8, 1)
+		cell.texture = _cell(
+			_picture("bag/pockets_active" if shown else "bag/pockets_inactive"),
+			POCKET_CELLS.get(pockets[at], 0),
+			8,
+			1
+		)
 		cell.position = Vector2(POCKET_STEP * at, POCKET_SHOWN_Y if shown else POCKET_Y)
-	_bag.texture = _cell(_picture("bag/bag_girl" if _is_girl() else "bag/bag"), POCKET_CELLS.get(pocket, 0), 1, 8)
+	_bag.texture = _cell(
+		_picture("bag/bag_girl" if _is_girl() else "bag/bag"), POCKET_CELLS.get(pocket, 0), 1, 8
+	)
 	if _bag.texture != null:
 		_bag.size = _bag.texture.get_size()
 		_bag.position = BAG_AT - _bag.size / 2
@@ -183,7 +218,9 @@ func _show_selected() -> void:
 	var item := bag.item(id) if not id.is_empty() else null
 	var cancel_icon := _picture("icons/return")
 	for window: Control in [_compact, _wide]:
-		(window.get_node(^"Icon") as TextureRect).texture = item.icon if item != null else cancel_icon
+		(window.get_node(^"Icon") as TextureRect).texture = (
+			item.icon if item != null else cancel_icon
+		)
 		var counted := item != null and item.consumed
 		(window.get_node(^"Times") as CanvasItem).visible = counted
 		(window.get_node(^"Count") as Label).text = _Frame.figures(bag.count(id)) if counted else ""
@@ -247,7 +284,11 @@ func _show_list() -> void:
 		var button := _buttons[slot]
 		button.visible = line >= 0 and line <= _shown.size()
 		var label := button.get_node(^"Name") as Label
-		label.text = texts.label(bag.item(_shown[line]).name if line < _shown.size() else cancel_line) if button.visible else ""
+		label.text = (
+			texts.label(bag.item(_shown[line]).name if line < _shown.size() else cancel_line)
+			if button.visible
+			else ""
+		)
 		_Look.follow_shadow(label)
 
 
@@ -261,7 +302,9 @@ func _build(shown_mode: StringName) -> void:
 	add_child(_pockets)
 	var name_window := _sprite(self, "bag/win_pocket", Vector2(15, 4))
 	name_window.name = "Pocket"
-	var pocket_label := _text(name_window, Vector2(5, 6), 87, HORIZONTAL_ALIGNMENT_CENTER, 10, "0", false, 13)
+	var pocket_label := _text(
+		name_window, Vector2(5, 6), 87, HORIZONTAL_ALIGNMENT_CENTER, 10, "0", false, 13
+	)
 	pocket_label.name = "Name"
 	pocket_name = get_path_to(pocket_label)
 	_list = Control.new()
@@ -269,7 +312,11 @@ func _build(shown_mode: StringName) -> void:
 	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_list)
 	for slot in SLOTS:
-		var button := _sprite(_list, "bag/button_list", Vector2(CURSOR_X if slot == CURSOR_SLOT else LIST_X, LIST_Y + LINE * slot))
+		var button := _sprite(
+			_list,
+			"bag/button_list",
+			Vector2(CURSOR_X if slot == CURSOR_SLOT else LIST_X, LIST_Y + LINE * slot)
+		)
 		button.name = "Button%d" % slot
 		_text(button, Vector2(7, 4), 0, HORIZONTAL_ALIGNMENT_LEFT, 10, "0", false, 13).name = "Name"
 		_buttons.append(button)
@@ -278,7 +325,15 @@ func _build(shown_mode: StringName) -> void:
 	_sprite(self, "bag/scroll", SCROLL_AT).name = "Scroll"
 	_thumb = _sprite(self, "bag/button_scroll", SCROLL_AT - Vector2(1, 0))
 	_thumb.name = "Thumb"
-	_compact = _info_window("Compact", "bag/win_info_compact", Vector2(9, 145), Vector2(1, 3), Vector2(35, 7), Vector2(41, 1), Vector2(36, 16))
+	_compact = _info_window(
+		"Compact",
+		"bag/win_info_compact",
+		Vector2(9, 145),
+		Vector2(1, 3),
+		Vector2(35, 7),
+		Vector2(41, 1),
+		Vector2(36, 16)
+	)
 	_compact_shadow = _sprite(self, "bag/selec_compact_shadow", Vector2.ZERO)
 	_compact_shadow.name = "CompactShade"
 	_compact_shadow.visible = false
@@ -287,19 +342,39 @@ func _build(shown_mode: StringName) -> void:
 	_wide_shadow.visible = false
 	# The arrow and the wide info stand above the shade.
 	move_child(_arrow, -1)
-	_wide = _info_window("Wide", "bag/win_info_wide", Vector2(0, 33), Vector2(0, 3), Vector2(34, 7), Vector2(41, 1), Vector2(34, 17))
+	_wide = _info_window(
+		"Wide",
+		"bag/win_info_wide",
+		Vector2(0, 33),
+		Vector2(0, 3),
+		Vector2(34, 7),
+		Vector2(41, 1),
+		Vector2(34, 17)
+	)
 	_sprite(_wide, "bag/icon_fav", Vector2(147, 6)).name = "Favourite"
-	var shown_description := _text(_wide, Vector2(3, 37), 151, HORIZONTAL_ALIGNMENT_LEFT, 0, "0", true, 16)
+	var shown_description := _text(
+		_wide, Vector2(3, 37), 151, HORIZONTAL_ALIGNMENT_LEFT, 0, "0", true, 16
+	)
 	shown_description.name = "Description"
 	description = get_path_to(shown_description)
 	# `overlay_<language>`, else `overlay_en`, as every picture is found.
 	var overlay := _sprite(self, "bag/overlay_", Vector2.ZERO)
 	overlay.name = "Overlay"
-	_frame.add_keys(self, [{&"hold": key_give_text, &"plant": key_plant_text}.get(shown_mode, key_action_text), key_info_text, key_sort_text, key_quit_text if shown_mode == &"menu" else key_cancel_text])
+	_frame.add_keys(
+		self,
+		[
+			{&"hold": key_give_text, &"plant": key_plant_text}.get(shown_mode, key_action_text),
+			key_info_text,
+			key_sort_text,
+			key_quit_text if shown_mode == &"menu" else key_cancel_text
+		]
+	)
 	_search_bar = _sprite(self, "bag/search_bar", Vector2(3, 220))
 	_search_bar.name = "SearchBar"
 	_search_bar.visible = false
-	var letters := _text(_search_bar, Vector2(29, 1), 200, HORIZONTAL_ALIGNMENT_LEFT, 0, "0", false, 13)
+	var letters := _text(
+		_search_bar, Vector2(29, 1), 200, HORIZONTAL_ALIGNMENT_LEFT, 0, "0", false, 13
+	)
 	letters.name = "Letters"
 	search = get_path_to(letters)
 	# The questions' bottom line and the choices' windows, above it all.
@@ -310,7 +385,15 @@ func _build(shown_mode: StringName) -> void:
 	details = ^"None"
 
 
-func _info_window(window_name: String, picture: String, at: Vector2, icon_at: Vector2, times_at: Vector2, count_at: Vector2, name_at: Vector2) -> Control:
+func _info_window(
+	window_name: String,
+	picture: String,
+	at: Vector2,
+	icon_at: Vector2,
+	times_at: Vector2,
+	count_at: Vector2,
+	name_at: Vector2
+) -> Control:
 	var window := _sprite(self, picture, at)
 	window.name = window_name
 	_sprite(window, "", icon_at).name = "Icon"
@@ -325,7 +408,16 @@ func _sprite(parent: Node, picture: String, at: Vector2) -> TextureRect:
 	return _frame.sprite(parent, picture, at)
 
 
-func _text(parent: Node, at: Vector2, width: int, align: HorizontalAlignment, color: int, font := "0", wrap := false, height := 0) -> Label:
+func _text(
+	parent: Node,
+	at: Vector2,
+	width: int,
+	align: HorizontalAlignment,
+	color: int,
+	font := "0",
+	wrap := false,
+	height := 0
+) -> Label:
 	return _frame.label(parent, at, width, align, color, font, wrap, height)
 
 

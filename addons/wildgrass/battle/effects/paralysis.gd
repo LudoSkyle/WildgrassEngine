@@ -17,7 +17,9 @@ func _init(battle: WgBattle, battler: WgBattler) -> void:
 	_chance = battle.config.paralysis_chance
 
 
-func on_move_prevention_user(battle: WgBattle, user: WgBattler, _targets: Array[WgBattler], _move: WgMove) -> StringName:
+func on_move_prevention_user(
+	battle: WgBattle, user: WgBattler, _targets: Array[WgBattler], _move: WgMove
+) -> StringName:
 	if user != holder or not _BattleFormulas.chance(battle, _chance):
 		return &""
 	battle.say("wg.battle.fully_paralyzed", {"pokemon": user.name()}, user)

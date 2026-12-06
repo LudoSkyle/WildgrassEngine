@@ -97,7 +97,10 @@ func leave_loop(at: int) -> void:
 func jump_to(label: String) -> void:
 	var running := _running()
 	for look in running.list.size():
-		if running.list[look] is WgEventLabel and (running.list[look] as WgEventLabel).label == label:
+		if (
+			running.list[look] is WgEventLabel
+			and (running.list[look] as WgEventLabel).label == label
+		):
 			running.index = look
 			return
 
@@ -107,7 +110,9 @@ func jump_to(label: String) -> void:
 func call_common(number: int) -> void:
 	var running := _running()
 	if running.depth >= _Run.MAX_DEPTH:
-		running.log.error(&"events", "common event %d: calls nested deeper than %d" % [number, _Run.MAX_DEPTH])
+		running.log.error(
+			&"events", "common event %d: calls nested deeper than %d" % [number, _Run.MAX_DEPTH]
+		)
 		return
 	var common: WgCommonEvent = running.events.commons.common_event(number)
 	if common == null:

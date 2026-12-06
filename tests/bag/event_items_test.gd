@@ -17,8 +17,13 @@ func before_test() -> void:
 	_player = _world.walker(Vector2i(5, 5), WgPlayerInput.new())
 	_world.maps.traveller = _player
 	_world.trainer.name = "Ash"
-	_world.sandbox.write_json("config/bag.json", {"pockets": [{"id": "key_items", "name": "Key Items"}, {"id": "items", "name": "Items"}]})
-	_world.sandbox.set_setting("wildgrass/paths/common_events", _world.sandbox.root + "common_events/")
+	_world.sandbox.write_json(
+		"config/bag.json",
+		{"pockets": [{"id": "key_items", "name": "Key Items"}, {"id": "items", "name": "Items"}]}
+	)
+	_world.sandbox.set_setting(
+		"wildgrass/paths/common_events", _world.sandbox.root + "common_events/"
+	)
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "common_events")
 	var fishing := WgCommonEvent.new()
 	var hooked := WgEventSetSwitches.new()
@@ -94,7 +99,8 @@ func _stack() -> Array[StringName]:
 	return names
 
 
-func test_used_from_the_bag_of_the_menu_it_says_so_then_closes_both_and_its_event_runs_on_the_map() -> void:
+func test_used_from_the_bag_of_the_menu_it_says_so_then_closes_both_and_its_event_runs_on_the_map(
+) -> void:
 	_world.story.set_flag(&"by_water")
 	var menu := _world.menu.open() as WgMenuScreen
 	_press("ui_accept")
@@ -149,7 +155,12 @@ func test_a_common_event_that_does_not_exist_is_logged_and_nothing_is_used_said_
 	assert_bool(bag.is_closed()).is_false()
 	assert_bool(_world.bag.has(&"map")).is_true()
 	assert_bool(_world.events.commons.is_common_wanted()).is_false()
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.begins_with("ERROR"))).is_equal(["ERROR map: no common event 77 to start"])
+	(
+		assert_array(
+			_world.logged.filter(func(line: String) -> bool: return line.begins_with("ERROR"))
+		)
+		. is_equal(["ERROR map: no common event 77 to start"])
+	)
 
 
 func test_from_the_bag_opened_by_its_key_the_bag_closes() -> void:
@@ -199,7 +210,11 @@ func test_a_common_event_wanted_waits_while_a_screen_is_open_and_goes_first() ->
 	_world.story.set_flag(&"switch_8")
 	_advance(3)
 	assert_bool(_ran()).is_false()
-	assert_bool(_world.story.has(&"switch_8")).override_failure_message("another list ran first").is_true()
+	(
+		assert_bool(_world.story.has(&"switch_8"))
+		. override_failure_message("another list ran first")
+		. is_true()
+	)
 	bag.close()
 	_advance()
 	assert_bool(_ran()).is_true()

@@ -10,8 +10,7 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const COUNTS: Dictionary[String, int] = {"simple": 1, "double": 2, "triple": 3, "horde": 5}
 const FOLDER := "Studio/groups/"
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 
 var _paths: _Paths
 var _warned: Dictionary[String, bool] = {}
@@ -28,7 +27,9 @@ func read(id: StringName) -> WgEncounterTable:
 	if not FileAccess.file_exists(path):
 		return null
 	var parser := JSON.new()
-	var parsed: Variant = parser.data if parser.parse(FileAccess.get_file_as_string(path)) == OK else null
+	var parsed: Variant = (
+		parser.data if parser.parse(FileAccess.get_file_as_string(path)) == OK else null
+	)
 	var data: Dictionary = parsed if parsed is Dictionary else {}
 	if not parsed is Dictionary or str(data.get("dbSymbol", "")) != str(id):
 		_warn_once(&"error", "%s: not a Studio group" % path.get_file())
@@ -37,7 +38,9 @@ func read(id: StringName) -> WgEncounterTable:
 	table.id = id
 	table.terrain = StringName(str(data.get("systemTag", "")).to_snake_case())
 	table.area = int(data.get("terrainTag", 0))
-	table.tool = StringName(str(data["tool"]).to_snake_case()) if data.get("tool") is String else &""
+	table.tool = (
+		StringName(str(data["tool"]).to_snake_case()) if data.get("tool") is String else &""
+	)
 	table.steps = int(data.get("stepsAverage", 0))
 	table.count = COUNTS.get(str(data.get("vsType", "")), 1)
 	table.condition = _condition(id, data.get("customConditions", []))
@@ -73,7 +76,9 @@ func _condition(id: StringName, conditions: Variant) -> String:
 			"mapId":
 				pass
 			var kind:
-				_warn_once(&"warn", "group %s: its condition '%s' is not read yet; ignored" % [id, kind])
+				_warn_once(
+					&"warn", "group %s: its condition '%s' is not read yet; ignored" % [id, kind]
+				)
 		if str(condition.get("relationWithPreviousCondition", "AND")) != "AND":
 			_warn_once(&"warn", "group %s: conditions joined by OR are read as AND" % id)
 	return ", ".join(flags)

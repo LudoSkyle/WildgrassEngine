@@ -38,18 +38,29 @@ func count_down() -> void:
 
 
 ## `user` tries to use `move`: `PREVENT` stops it (its message given).
-func on_move_prevention_user(_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove) -> StringName:
+func on_move_prevention_user(
+	_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove
+) -> StringName:
 	return &""
 
 
 ## `status` is to be given to `target`: `PREVENT` keeps it out.
-func on_status_prevention(_battle: WgBattle, _target: WgBattler, _status: StringName, _launcher: WgBattler, _move: WgMove) -> StringName:
+func on_status_prevention(
+	_battle: WgBattle, _target: WgBattler, _status: StringName, _launcher: WgBattler, _move: WgMove
+) -> StringName:
 	return &""
 
 
 ## `stat` of `target` is to be lowered by `stages`: `PREVENT` keeps it
 ## (Mist, step 4; its message given).
-func on_stat_decrease_prevention(_battle: WgBattle, _target: WgBattler, _stat: StringName, _stages: int, _launcher: WgBattler, _move: WgMove) -> StringName:
+func on_stat_decrease_prevention(
+	_battle: WgBattle,
+	_target: WgBattler,
+	_stat: StringName,
+	_stages: int,
+	_launcher: WgBattler,
+	_move: WgMove
+) -> StringName:
 	return &""
 
 

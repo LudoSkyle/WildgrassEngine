@@ -16,7 +16,16 @@ func before_test() -> void:
 		var species := WgSpecies.new()
 		species.id = id
 		var form := WgSpeciesForm.new()
-		form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
+		form.base_stats.assign(
+			{
+				&"hp": 40,
+				&"attack": 40,
+				&"defense": 40,
+				&"speed": 40,
+				&"special_attack": 40,
+				&"special_defense": 40
+			}
+		)
 		form.abilities.assign([&"static", &"run_away", &"lightning_rod"])
 		form.female_rate = 50.0
 		species.forms.append(form)
@@ -84,7 +93,12 @@ func test_removed_swapped_and_read_in_order_each_change_told() -> void:
 		_world.party.add(_made(species))
 	assert_bool(_world.party.swap(0, 2)).is_true()
 	assert_bool(_world.party.swap(0, 3)).is_false()
-	assert_array(_world.party.all().map(func(pokemon: WgPokemon) -> StringName: return pokemon.species)).is_equal([&"ralts", &"eevee", &"pichu"])
+	(
+		assert_array(
+			_world.party.all().map(func(pokemon: WgPokemon) -> StringName: return pokemon.species)
+		)
+		. is_equal([&"ralts", &"eevee", &"pichu"])
+	)
 	assert_that(_world.party.remove(1).species).is_equal(&"eevee")
 	assert_object(_world.party.remove(5)).is_null()
 	assert_object(_world.party.remove(2)).is_null()
@@ -120,7 +134,17 @@ func test_found_by_species_alive_counted_among_the_first_healed() -> void:
 
 
 func test_kept_by_the_save_through_json_and_not_told_to_the_pokedex_again() -> void:
-	var pichu := _made(&"pichu", 12, {"nickname": "Zap", "held_item": "oran_berry", "ivs": {"attack": 7}, "evs": {"hp": 252}, "moves": ["tackle"]})
+	var pichu := _made(
+		&"pichu",
+		12,
+		{
+			"nickname": "Zap",
+			"held_item": "oran_berry",
+			"ivs": {"attack": 7},
+			"evs": {"hp": 252},
+			"moves": ["tackle"]
+		}
+	)
 	pichu.code = 0xFFFFFFFE
 	pichu.status = &"burn"
 	pichu.moves[0].pp = 3

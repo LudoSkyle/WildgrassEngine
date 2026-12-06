@@ -62,24 +62,52 @@ func read_tmx(path: String) -> Dictionary:
 					"tileset":
 						var source := parser.get_named_attribute_value_safe("source")
 						if source.is_empty():
-							problems.append("%s: a tileset inside the map is not read" % path.get_file())
+							problems.append(
+								"%s: a tileset inside the map is not read" % path.get_file()
+							)
 							continue
-						(map["tilesets"] as Array).append({"first": parser.get_named_attribute_value_safe("firstgid").to_int(), "path": path.get_base_dir().path_join(source).simplify_path()})
+						(map["tilesets"] as Array).append(
+							{
+								"first": parser.get_named_attribute_value_safe("firstgid").to_int(),
+								"path": path.get_base_dir().path_join(source).simplify_path()
+							}
+						)
 					"group":
 						var name := parser.get_named_attribute_value_safe("name")
 						var parent: Dictionary = groups.back()
 						var z: int = parent["z"]
 						if name.begins_with("z="):
 							z = name.split("=")[1].to_int() - 1
-						var read: bool = parent["read"] and (parser.get_named_attribute_value_safe("visible") != "0" or name.begins_with("system"))
+						var read: bool = (
+							parent["read"]
+							and (
+								parser.get_named_attribute_value_safe("visible") != "0"
+								or name.begins_with("system")
+							)
+						)
 						groups.append({"z": z, "read": read})
 						if parser.is_empty():
 							groups.pop_back()
 					"layer":
 						var name := parser.get_named_attribute_value_safe("name")
 						var parent: Dictionary = groups.back()
-						var read: bool = parent["read"] and (parser.get_named_attribute_value_safe("visible") != "0" or SPECIAL.has(name))
-						layer = {"name": name, "z": level_of(name, parent["z"]), "read": read, "gids": PackedInt64Array()} if read else {}
+						var read: bool = (
+							parent["read"]
+							and (
+								parser.get_named_attribute_value_safe("visible") != "0"
+								or SPECIAL.has(name)
+							)
+						)
+						layer = (
+							{
+								"name": name,
+								"z": level_of(name, parent["z"]),
+								"read": read,
+								"gids": PackedInt64Array()
+							}
+							if read
+							else {}
+						)
 					"data":
 						in_data = not layer.is_empty()
 						encoding = parser.get_named_attribute_value_safe("encoding")
@@ -92,10 +120,21 @@ func read_tmx(path: String) -> Dictionary:
 					"data":
 						in_data = false
 					"layer":
-						if not layer.is_empty() and (layer["gids"] as PackedInt64Array).size() == int(map["width"]) * int(map["height"]):
+						if (
+							not layer.is_empty()
+							and (
+								(layer["gids"] as PackedInt64Array).size()
+								== int(map["width"]) * int(map["height"])
+							)
+						):
 							(map["layers"] as Array).append(layer)
 						elif not layer.is_empty():
-							problems.append("%s: layer '%s' has not one tile per cell, left out" % [path.get_file(), layer["name"]])
+							problems.append(
+								(
+									"%s: layer '%s' has not one tile per cell, left out"
+									% [path.get_file(), layer["name"]]
+								)
+							)
 						layer = {}
 					"group":
 						if groups.size() > 1:
@@ -132,18 +171,35 @@ func read_tsx(path: String) -> Dictionary:
 				if not tsx.is_empty():
 					continue
 				var trans := parser.get_named_attribute_value_safe("trans")
-				size = Vector2i(parser.get_named_attribute_value_safe("width").to_int(), parser.get_named_attribute_value_safe("height").to_int())
-				var image := path.get_base_dir().path_join(parser.get_named_attribute_value_safe("source")).simplify_path()
+				size = Vector2i(
+					parser.get_named_attribute_value_safe("width").to_int(),
+					parser.get_named_attribute_value_safe("height").to_int()
+				)
+				var image := (
+					path
+					. get_base_dir()
+					. path_join(parser.get_named_attribute_value_safe("source"))
+					. simplify_path()
+				)
 				if size.x <= 0 or size.y <= 0:
 					var picture := Image.load_from_file(image)
 					size = picture.get_size() if picture != null else Vector2i.ZERO
-				tsx = {"image": image, "trans": Color.html(trans) if trans.is_valid_html_color() else null, "columns": maxi(1, size.x / STUDIO_CELL)}
+				tsx = {
+					"image": image,
+					"trans": Color.html(trans) if trans.is_valid_html_color() else null,
+					"columns": maxi(1, size.x / STUDIO_CELL)
+				}
 			"tile":
 				tile = parser.get_named_attribute_value_safe("id").to_int()
 			"frame":
 				if not animations.has(tile):
 					animations[tile] = []
-				animations[tile].append([parser.get_named_attribute_value_safe("tileid").to_int(), parser.get_named_attribute_value_safe("duration").to_int()])
+				animations[tile].append(
+					[
+						parser.get_named_attribute_value_safe("tileid").to_int(),
+						parser.get_named_attribute_value_safe("duration").to_int()
+					]
+				)
 	if tsx.is_empty():
 		problems.append("%s: a tileset with no picture" % path.get_file())
 		return {}
@@ -151,9 +207,16 @@ func read_tsx(path: String) -> Dictionary:
 	var count: int = tsx["columns"] * maxi(1, size.y / STUDIO_CELL)
 	var animated: Array[int] = []
 	for id: int in animations.keys():
-		var outside: Array = animations[id].filter(func(frame: Array) -> bool: return frame[0] < 0 or frame[0] >= count)
+		var outside: Array = animations[id].filter(
+			func(frame: Array) -> bool: return frame[0] < 0 or frame[0] >= count
+		)
 		if id < 0 or id >= count or not outside.is_empty():
-			problems.append("%s: tile %d's animation shows a tile outside the picture, left still" % [path.get_file(), id])
+			problems.append(
+				(
+					"%s: tile %d's animation shows a tile outside the picture, left still"
+					% [path.get_file(), id]
+				)
+			)
 			animations.erase(id)
 		else:
 			animated.append(id)
@@ -180,7 +243,11 @@ func idle_frames() -> int:
 		return _idle_frames
 	_idle_frames = IDLE_FRAMES
 	var path := data_folder.path_join("configs/display_config.json")
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	var parsed: Variant = (
+		JSON.parse_string(FileAccess.get_file_as_string(path))
+		if FileAccess.file_exists(path)
+		else null
+	)
 	var config: Dictionary = parsed if parsed is Dictionary else {}
 	if config.get("tilemapSettings") is Dictionary:
 		var settings: Dictionary = config["tilemapSettings"]
@@ -190,7 +257,9 @@ func idle_frames() -> int:
 	return _idle_frames
 
 
-static func _decode(text: String, encoding: String, compression: String, path: String) -> PackedInt64Array:
+static func _decode(
+	text: String, encoding: String, compression: String, path: String
+) -> PackedInt64Array:
 	var gids := PackedInt64Array()
 	if encoding == "csv":
 		for value in text.strip_edges().replace("\n", "").replace("\r", "").split(",", false):

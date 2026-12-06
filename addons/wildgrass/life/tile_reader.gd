@@ -5,7 +5,9 @@ extends RefCounted
 
 ## The data `data_name` of the tile at `cell` of `layer`; `fallback` if the
 ## cell is empty or the TileSet has no such data.
-static func read(layer: TileMapLayer, cell: Vector2i, data_name: String, fallback: Variant = null) -> Variant:
+static func read(
+	layer: TileMapLayer, cell: Vector2i, data_name: String, fallback: Variant = null
+) -> Variant:
 	if layer.tile_set == null or not layer.tile_set.has_custom_data_layer_by_name(data_name):
 		return fallback
 	var data := layer.get_cell_tile_data(cell)
@@ -33,12 +35,21 @@ static func top_at(node: Node, point: Vector2) -> TileMapLayer:
 static func top_in(layers: Array[TileMapLayer], point: Vector2) -> TileMapLayer:
 	var top: TileMapLayer = null
 	for layer in layers:
-		if layer.get_cell_source_id(layer.local_to_map(layer.to_local(point))) != -1 and (top == null or layer.z_index >= top.z_index):
+		if (
+			layer.get_cell_source_id(layer.local_to_map(layer.to_local(point))) != -1
+			and (top == null or layer.z_index >= top.z_index)
+		):
 			top = layer
 	return top
 
 
 ## The data `data_name` of the tile drawn on top at `point` under `node`.
-static func top_data(node: Node, point: Vector2, data_name: String, fallback: Variant = null) -> Variant:
+static func top_data(
+	node: Node, point: Vector2, data_name: String, fallback: Variant = null
+) -> Variant:
 	var layer := top_at(node, point)
-	return read(layer, layer.local_to_map(layer.to_local(point)), data_name, fallback) if layer != null else fallback
+	return (
+		read(layer, layer.local_to_map(layer.to_local(point)), data_name, fallback)
+		if layer != null
+		else fallback
+	)

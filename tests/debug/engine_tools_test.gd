@@ -17,12 +17,16 @@ func before_test() -> void:
 	var town := build.map(&"", Vector2i(12, 12))
 	MapBuilder.spawn(town, "Spawn", Vector2(40, 40))
 	T.layer(town, T.tile_set(), {Vector2i(3, 2): T.WALL}, -1)
-	MapBuilder.door(town, "ToCave", Vector2(72, 40), &"cave", &"Entrance", WgDoor.Kind.CONTACT, Vector2i.DOWN)
+	MapBuilder.door(
+		town, "ToCave", Vector2(72, 40), &"cave", &"Entrance", WgDoor.Kind.CONTACT, Vector2i.DOWN
+	)
 	build.save("town", town)
 	var cave := build.map(&"", Vector2i(8, 8))
 	MapBuilder.spawn(cave, "Entrance", Vector2(24, 24))
 	build.save("cave", cave)
-	FileAccess.open(_world.sandbox.root + "maps/notes.txt", FileAccess.WRITE).store_string("not a map")
+	FileAccess.open(_world.sandbox.root + "maps/notes.txt", FileAccess.WRITE).store_string(
+		"not a map"
+	)
 	_player = WgWalker.new()
 	_player.walkers = _world.walkers
 	_world.maps.traveller = _player
@@ -83,8 +87,23 @@ func _labels() -> Array[String]:
 
 func test_the_engine_page_lists_mirage_s_tools_then_the_others() -> void:
 	await _world.maps.go_to(&"town", &"Spawn")
-	assert_array(_labels()).is_equal(["Fill the bag", "Hour: real", "Weather: Clear", "Fill the Pokédex", "Speed: x1",
-		"Empty the bag", "Empty the Pokédex", "Warp", "Reload the map", "Through walls: off", "Encounters: chance", "Followers: on", "Save here"])
+	assert_array(_labels()).is_equal(
+		[
+			"Fill the bag",
+			"Hour: real",
+			"Weather: Clear",
+			"Fill the Pokédex",
+			"Speed: x1",
+			"Empty the bag",
+			"Empty the Pokédex",
+			"Warp",
+			"Reload the map",
+			"Through walls: off",
+			"Encounters: chance",
+			"Followers: on",
+			"Save here"
+		]
+	)
 	var quest := WgQuest.new()
 	quest.id = &"bell"
 	_world.quests.register(quest)
@@ -92,7 +111,9 @@ func test_the_engine_page_lists_mirage_s_tools_then_the_others() -> void:
 	mew.id = &"mew"
 	mew.forms.append(WgSpeciesForm.new())
 	_world.species.register(mew)
-	assert_array(_labels().slice(0, 6)).is_equal(["Fill the bag", "Quests", "Hour: real", "Weather: Clear", "Species", "Fill the Pokédex"])
+	assert_array(_labels().slice(0, 6)).is_equal(
+		["Fill the bag", "Quests", "Hour: real", "Weather: Clear", "Species", "Fill the Pokédex"]
+	)
 
 
 func test_fill_the_bag_gives_every_item_but_key_ones_more_each_time_up_to_the_limit() -> void:
@@ -102,7 +123,17 @@ func test_fill_the_bag_gives_every_item_but_key_ones_more_each_time_up_to_the_li
 	_item(&"antidote", &"medicine")
 	_item(&"repel", &"items")
 	assert_bool(_tools.fill_bag()).is_false()
-	assert_array([_world.bag.count(&"potion"), _world.bag.count(&"bike"), _world.bag.count(&"antidote"), _world.bag.count(&"repel")]).is_equal([3, 0, 4, 4])
+	(
+		assert_array(
+			[
+				_world.bag.count(&"potion"),
+				_world.bag.count(&"bike"),
+				_world.bag.count(&"antidote"),
+				_world.bag.count(&"repel")
+			]
+		)
+		. is_equal([3, 0, 4, 4])
+	)
 	assert_str(_said()).is_equal("Test items were added to the bag.")
 	assert_bool(_tools.empty_bag()).is_false()
 	assert_array([_world.bag.count(&"potion"), _world.bag.count(&"antidote")]).is_equal([0, 0])
@@ -114,7 +145,15 @@ func test_the_hour_cycles_the_config_s_then_the_real_one_and_stays_open() -> voi
 	for step in 5:
 		assert_bool(_tools.next_hour()).is_true()
 		seen.append("%s %s" % [_tools.hour_label(), _world.daytime.forced_hour])
-	assert_array(seen).is_equal(["Hour: dawn 6.5", "Hour: day 12.0", "Hour: dusk 19.0", "Hour: night 23.0", "Hour: real -1.0"])
+	assert_array(seen).is_equal(
+		[
+			"Hour: dawn 6.5",
+			"Hour: day 12.0",
+			"Hour: dusk 19.0",
+			"Hour: night 23.0",
+			"Hour: real -1.0"
+		]
+	)
 	_world.daytime.forced_hour = 12.0
 	assert_str(_tools.hour_label()).is_equal("Hour: day")
 	_world.daytime.forced_hour = 3.0
@@ -144,7 +183,18 @@ func test_fill_the_pokedex_catches_one_in_three_sees_the_next_and_empty_forgets_
 		_world.species.register(species)
 	assert_bool(_tools.fill_pokedex()).is_false()
 	var pokedex := _world.pokedex
-	assert_array([pokedex.is_caught(&"bulbasaur"), pokedex.is_seen(&"ivysaur"), pokedex.is_caught(&"ivysaur"), pokedex.is_seen(&"venusaur"), pokedex.is_caught(&"charmander")]).is_equal([true, true, false, false, true])
+	(
+		assert_array(
+			[
+				pokedex.is_caught(&"bulbasaur"),
+				pokedex.is_seen(&"ivysaur"),
+				pokedex.is_caught(&"ivysaur"),
+				pokedex.is_seen(&"venusaur"),
+				pokedex.is_caught(&"charmander")
+			]
+		)
+		. is_equal([true, true, false, false, true])
+	)
 	assert_str(_said()).is_equal("The Pokédex was filled.")
 	_tools.empty_pokedex()
 	assert_int(pokedex.seen_count()).is_equal(0)
@@ -163,7 +213,11 @@ func test_the_speed_cycles_the_config_s_speeds_for_the_player_s_steps_only() -> 
 	# Twice as fast: the player's steps, running too; not another walker's,
 	# nor the game's time.
 	var other := WgWalker.new()
-	var paces := [_world.hooks.filter(&"step_pace", 4.0, [_player, Vector2i.UP, false]), _world.hooks.filter(&"step_pace", 8.0, [_player, Vector2i.UP, true]), _world.hooks.filter(&"step_pace", 4.0, [other, Vector2i.UP, false])]
+	var paces := [
+		_world.hooks.filter(&"step_pace", 4.0, [_player, Vector2i.UP, false]),
+		_world.hooks.filter(&"step_pace", 8.0, [_player, Vector2i.UP, true]),
+		_world.hooks.filter(&"step_pace", 4.0, [other, Vector2i.UP, false])
+	]
 	other.free()
 	assert_array(paces + [Engine.time_scale]).is_equal([8.0, 16.0, 4.0, 1.0])
 
@@ -182,7 +236,10 @@ func test_a_quest_moves_on_finishes_and_starts_over_each_said_then_the_map_reloa
 	var lines: Array = _tools.quest_lines()
 	assert_str(lines[0]["label"]).is_equal("Bell quest")
 	var actions: Array = (lines[0]["lines"] as Callable).call()
-	assert_array(actions.map(func(line: Dictionary) -> String: return line["label"])).is_equal(["Start over", "Next objective", "Finish"])
+	(
+		assert_array(actions.map(func(line: Dictionary) -> String: return line["label"]))
+		. is_equal(["Start over", "Next objective", "Finish"])
+	)
 	assert_bool(await (actions[1]["action"] as Callable).call()).is_false()
 	assert_bool(_world.quests.is_done(&"bell", 0)).is_true()
 	assert_bool(_world.quests.is_done(&"bell", 1)).is_false()
@@ -209,7 +266,10 @@ func test_a_quest_moves_on_finishes_and_starts_over_each_said_then_the_map_reloa
 func test_warp_lists_the_maps_and_goes_to_the_first_spawn_point() -> void:
 	await _world.maps.go_to(&"town", &"Spawn")
 	var lines: Array = _tools.map_lines()
-	assert_array(lines.map(func(line: Dictionary) -> String: return line["label"])).is_equal(["cave", "town"])
+	(
+		assert_array(lines.map(func(line: Dictionary) -> String: return line["label"]))
+		. is_equal(["cave", "town"])
+	)
 	assert_bool((lines[0]["action"] as Callable).call()).is_false()
 	_world.debug._run_pending()
 	await _changed()
@@ -218,7 +278,10 @@ func test_warp_lists_the_maps_and_goes_to_the_first_spawn_point() -> void:
 
 
 func test_reload_and_save_here_show_on_a_map_only() -> void:
-	var shown := func(id: StringName) -> bool: return _world.debug.lines(&"engine").any(func(line: Dictionary) -> bool: return line["id"] == id)
+	var shown := func(id: StringName) -> bool:
+		return _world.debug.lines(&"engine").any(
+			func(line: Dictionary) -> bool: return line["id"] == id
+		)
 	assert_bool(shown.call(&"reload")).is_false()
 	assert_bool(shown.call(&"save_here")).is_false()
 	await _world.maps.go_to(&"town", &"Spawn")
@@ -248,7 +311,14 @@ func test_through_walls_the_traveller_alone_walks_anywhere() -> void:
 	assert_bool(_player.can_step(Vector2i.DOWN)).is_true()
 	other.place_at(Vector2i(4, 2))
 	assert_bool(other.can_step(Vector2i.LEFT)).is_false()
-	_world.hooks.add(&"can_step", &"game_rule", func(_allowed: bool, _cell: Vector2i, _direction: Vector2i, _level: int, _walker: Node) -> bool: return false)
+	_world.hooks.add(
+		&"can_step",
+		&"game_rule",
+		func(
+			_allowed: bool, _cell: Vector2i, _direction: Vector2i, _level: int, _walker: Node
+		) -> bool:
+			return false
+	)
 	assert_bool(_player.can_step(Vector2i.RIGHT)).is_true()
 	_tools.toggle_walls()
 	assert_str(_tools.walls_label()).is_equal("Through walls: off")
@@ -276,7 +346,9 @@ func test_encounters_and_followers_cycle_in_place() -> void:
 	for step in 3:
 		assert_bool(_tools.next_encounters()).is_true()
 		seen.append("%s %d" % [_tools.encounters_label(), _world.encounters.forced])
-	assert_array(seen).is_equal(["Encounters: always 1", "Encounters: never 0", "Encounters: chance -1"])
+	assert_array(seen).is_equal(
+		["Encounters: always 1", "Encounters: never 0", "Encounters: chance -1"]
+	)
 	assert_bool(_tools.toggle_followers()).is_true()
 	assert_str(_tools.followers_label()).is_equal("Followers: off")
 	assert_bool(_world.followers.enabled).is_false()

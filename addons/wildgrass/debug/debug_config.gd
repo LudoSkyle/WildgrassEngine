@@ -27,14 +27,26 @@ func load_data(data: Dictionary, source: String) -> PackedStringArray:
 func _validate() -> PackedStringArray:
 	var problems := PackedStringArray()
 	if enabled not in ["auto", "true", "false"]:
-		problems.append("enabled must be \"auto\", true or false, got \"%s\"; using \"auto\"" % enabled)
+		problems.append('enabled must be "auto", true or false, got "%s"; using "auto"' % enabled)
 		enabled = "auto"
 	var kept_hours := []
 	for written: Variant in hours:
 		var hour: Array = written if written is Array else []
-		if not (hour.size() == 2 and (hour[1] is float or hour[1] is int) and float(hour[1]) >= 0.0 and float(hour[1]) < 24.0):
-			problems.append("hours: each is [moment, hour from 0 to 24], got %s; left out" % JSON.stringify(written))
-		elif kept_hours.any(func(kept: Array) -> bool: return is_equal_approx(kept[1], float(hour[1]))):
+		if not (
+			hour.size() == 2
+			and (hour[1] is float or hour[1] is int)
+			and float(hour[1]) >= 0.0
+			and float(hour[1]) < 24.0
+		):
+			problems.append(
+				(
+					"hours: each is [moment, hour from 0 to 24], got %s; left out"
+					% JSON.stringify(written)
+				)
+			)
+		elif kept_hours.any(
+			func(kept: Array) -> bool: return is_equal_approx(kept[1], float(hour[1]))
+		):
 			problems.append("hours: %s is there already; left out" % float(hour[1]))
 		else:
 			kept_hours.append([str(hour[0]), float(hour[1])])
@@ -44,6 +56,11 @@ func _validate() -> PackedStringArray:
 		if (speed is float or speed is int) and float(speed) > 0.0 and float(speed) <= MAX_SPEED:
 			kept_speeds.append(float(speed))
 		else:
-			problems.append("speeds go from above 0 to %s, got %s; left out" % [MAX_SPEED, JSON.stringify(speed)])
+			problems.append(
+				(
+					"speeds go from above 0 to %s, got %s; left out"
+					% [MAX_SPEED, JSON.stringify(speed)]
+				)
+			)
 	speeds = kept_speeds if not kept_speeds.is_empty() else [1.0]
 	return problems

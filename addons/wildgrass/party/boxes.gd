@@ -15,8 +15,7 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## Gets the current box's index (the `boxes` config's `current_value`).
 var story: WgStoryService
 ## Shows the boxes' names.
@@ -81,7 +80,9 @@ func at(box: int, slot: int) -> WgPokemon:
 	if held is Dictionary:
 		var made := WgPokemon.from_data(held as Dictionary)
 		if not _maker.bind(made):
-			log.warn(&"boxes", "the stored Pokémon's species '%s' is not in the game" % made.species)
+			log.warn(
+				&"boxes", "the stored Pokémon's species '%s' is not in the game" % made.species
+			)
 		slots[slot] = made
 		return made
 	return held as WgPokemon
@@ -100,7 +101,11 @@ func take(box: int, slot: int) -> WgPokemon:
 func filled(box: int) -> int:
 	if box < 0 or box >= _boxes.size():
 		return 0
-	return (_boxes[box]["slots"] as Array).filter(func(held: Variant) -> bool: return held != null).size()
+	return (
+		(_boxes[box]["slots"] as Array)
+		. filter(func(held: Variant) -> bool: return held != null)
+		. size()
+	)
 
 
 ## A Pokémon can be stored: a box has room, or a new one can be made.
@@ -157,13 +162,13 @@ func state() -> Dictionary:
 func restore(saved: Dictionary) -> void:
 	_boxes.clear()
 	var listed: Variant = saved.get("boxes", [])
-	for entry: Variant in (listed if listed is Array else []):
+	for entry: Variant in listed if listed is Array else []:
 		if not entry is Dictionary:
 			continue
 		var box: Dictionary = entry
 		var slots := []
 		var held_list: Variant = box.get("slots", [])
-		for held: Variant in (held_list if held_list is Array else []):
+		for held: Variant in held_list if held_list is Array else []:
 			slots.append(held if held is Dictionary else null)
 		slots.resize(maxi(slots.size(), size()))
 		_boxes.append({"name": str(box.get("name", "")), "slots": slots})

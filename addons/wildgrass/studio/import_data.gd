@@ -2,7 +2,8 @@
 ## items, zones and wild groups into this Godot project, as its own resources and translations,
 ## with the species' pictures and cries, the items' icons and the sound
 ## design's files (features 23, 22 and 15):
-##   godot --headless --path <game> -s res://addons/wildgrass/studio/import_data.gd -- <Studio Data folder>
+##   godot --headless --path <game> \
+##     -s res://addons/wildgrass/studio/import_data.gd -- <Studio Data folder>
 ## A resource already there is written over.
 extends SceneTree
 
@@ -17,18 +18,38 @@ func _initialize() -> void:
 		return
 	var importer := _StudioData.new(args[0])
 	print("%d species, %d types written" % [importer.write_species(), importer.write_types()])
-	print("%d moves, %d abilities, %d natures written" % [importer.write_moves(), importer.write_abilities(), importer.write_natures()])
-	print("%d items, %d zones, %d wild groups written" % [importer.write_items(), importer.write_zones(), importer.write_encounters()])
+	print(
+		(
+			"%d moves, %d abilities, %d natures written"
+			% [importer.write_moves(), importer.write_abilities(), importer.write_natures()]
+		)
+	)
+	print(
+		(
+			"%d items, %d zones, %d wild groups written"
+			% [importer.write_items(), importer.write_zones(), importer.write_encounters()]
+		)
+	)
 	var boxes := importer.write_boxes_config()
 	if not boxes.is_empty():
 		print("the boxes' names: %s" % boxes)
 	var translations := importer.write_translations()
 	if not translations.is_empty():
-		print("their words: %s; list its translations in Project Settings > Localization" % translations)
+		print(
+			(
+				"their words: %s; list its translations in Project Settings > Localization"
+				% translations
+			)
+		)
 	print("%d pictures, cries and icons copied; Godot imports them and the words" % importer.copied)
 	var audio := importer.write_audio_config()
 	var output: Array = []
-	OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--import"], output, true)
+	OS.execute(
+		OS.get_executable_path(),
+		["--headless", "--path", ProjectSettings.globalize_path("res://"), "--import"],
+		output,
+		true
+	)
 	var config := importer.write_config()
 	if not config.is_empty():
 		print("the highest level: %s" % config)

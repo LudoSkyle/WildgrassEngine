@@ -53,7 +53,14 @@ const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_reg
 ## A place: a `WgPartyPlace`.
 @export var place_scene: PackedScene = preload("res://addons/wildgrass/party/party_place.tscn")
 ## Where each place stands, in order: the reference's layout.
-@export var positions: Array[Vector2] = [Vector2(2, 4), Vector2(162, 28), Vector2(2, 68), Vector2(162, 92), Vector2(2, 132), Vector2(162, 156)]
+@export var positions: Array[Vector2] = [
+	Vector2(2, 4),
+	Vector2(162, 28),
+	Vector2(2, 68),
+	Vector2(162, 92),
+	Vector2(2, 132),
+	Vector2(162, 156)
+]
 
 @export_group("Texts")
 ## Asked with the choices; `{pokemon}` is its name.
@@ -102,11 +109,31 @@ const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_reg
 ## A place's note in a team: not in it, its species excluded, its rank.
 @export var not_entered_text := "wg.party.not_entered"
 @export var banned_text := "wg.party.banned"
-@export var rank_texts: Array[String] = ["wg.party.rank_first", "wg.party.rank_second", "wg.party.rank_third", "wg.party.rank_fourth", "wg.party.rank_fifth", "wg.party.rank_sixth"]
+@export var rank_texts: Array[String] = [
+	"wg.party.rank_first",
+	"wg.party.rank_second",
+	"wg.party.rank_third",
+	"wg.party.rank_fourth",
+	"wg.party.rank_fifth",
+	"wg.party.rank_sixth"
+]
 ## Said validating a team short of `count`, one a count from 1.
-@export var needs_texts: Array[String] = ["wg.party.needs_one", "wg.party.needs_two", "wg.party.needs_three", "wg.party.needs_four", "wg.party.needs_five", "wg.party.needs_six"]
+@export var needs_texts: Array[String] = [
+	"wg.party.needs_one",
+	"wg.party.needs_two",
+	"wg.party.needs_three",
+	"wg.party.needs_four",
+	"wg.party.needs_five",
+	"wg.party.needs_six"
+]
 ## Said entering one more than `count`, one a count from 1.
-@export var no_more_texts: Array[String] = ["wg.party.no_more_one", "wg.party.no_more_two", "wg.party.no_more_three", "wg.party.no_more_four", "wg.party.no_more_five"]
+@export var no_more_texts: Array[String] = [
+	"wg.party.no_more_one",
+	"wg.party.no_more_two",
+	"wg.party.no_more_three",
+	"wg.party.no_more_four",
+	"wg.party.no_more_five"
+]
 
 var party: _Party
 var bag: _Bag
@@ -186,7 +213,14 @@ func _on_open(args: Dictionary) -> void:
 		party.log.warn(&"party", "the party screen opened with no Pokémon")
 		close()
 		return
-	if mode == &"use" and (items == null or items.item(item) == null or items.pokemon_use_of(items.item(item)).is_empty()):
+	if (
+		mode == &"use"
+		and (
+			items == null
+			or items.item(item) == null
+			or items.pokemon_use_of(items.item(item)).is_empty()
+		)
+	):
 		party.log.warn(&"party", "the party screen cannot use '%s' on a Pokémon" % item)
 		close()
 		return
@@ -536,7 +570,10 @@ func _give() -> void:
 		return
 	if bag == null or screens == null:
 		return
-	var opened := screens.open(&"bag", {"mode": &"hold", "pockets": party.config().hold_pockets}) as WgBagScreen
+	var opened := (
+		screens.open(&"bag", {"mode": &"hold", "pockets": party.config().hold_pockets})
+		as WgBagScreen
+	)
 	if opened == null:
 		return
 	if not opened.is_closed():
@@ -603,7 +640,16 @@ func _use_in_battle() -> void:
 			if slot.pp >= slot.max_pp:
 				continue
 			var move := moves.find(slot.move) if moves != null else null
-			choices.append(texts.label(move_pp_choice, {"move": texts.label(move.name) if move != null else String(slot.move), "pp": slot.pp, "max_pp": slot.max_pp}))
+			choices.append(
+				texts.label(
+					move_pp_choice,
+					{
+						"move": texts.label(move.name) if move != null else String(slot.move),
+						"pp": slot.pp,
+						"max_pp": slot.max_pp
+					}
+				)
+			)
 			at.append(slot_index)
 		choices.append(cancel_choice)
 		var picked := await _choose(which_move_text, choices)
@@ -648,7 +694,16 @@ func _ask_move(found: WgItem, pokemon: WgPokemon, how: Dictionary) -> WgMoveSlot
 		if can.is_valid() and not bool(can.call(found, pokemon, slot)):
 			continue
 		var move := moves.find(slot.move) if moves != null else null
-		choices.append(texts.label(move_pp_choice, {"move": texts.label(move.name) if move != null else String(slot.move), "pp": slot.pp, "max_pp": slot.max_pp}))
+		choices.append(
+			texts.label(
+				move_pp_choice,
+				{
+					"move": texts.label(move.name) if move != null else String(slot.move),
+					"pp": slot.pp,
+					"max_pp": slot.max_pp
+				}
+			)
+		)
 		slots.append(slot)
 	choices.append(cancel_choice)
 	var picked := await _choose(str(how.get("move_text", "")), choices)
@@ -669,11 +724,15 @@ func _show_able() -> void:
 	if mode == &"battle_item":
 		for at in _places.size():
 			var able := refusal.is_valid() and str(refusal.call(at)).is_empty()
-			_places[at].show_note(texts.label(able_text if able else unable_text), &"able" if able else &"unable")
+			_places[at].show_note(
+				texts.label(able_text if able else unable_text), &"able" if able else &"unable"
+			)
 		return
 	if mode != &"use":
 		return
-	var notes: Array = items.pokemon_use_of(items.item(item)).get("notes", [able_text, unable_text, unable_text])
+	var notes: Array = items.pokemon_use_of(items.item(item)).get(
+		"notes", [able_text, unable_text, unable_text]
+	)
 	for at in _places.size():
 		var can: Variant = _can(party.at(at))
 		var kind: StringName = &"learned" if can == null else &"able" if can else &"unable"
@@ -693,9 +752,21 @@ func _hand(given: StringName) -> void:
 	pokemon.held_item = given
 	if not held.is_empty():
 		bag.add(held, 1)
-		await dialogue.say(swapped_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(held), "item2": _item_name(given)}})
+		await dialogue.say(
+			swapped_text,
+			{
+				"values":
+				{
+					"pokemon": pokemon.display_name(),
+					"item": _item_name(held),
+					"item2": _item_name(given)
+				}
+			}
+		)
 	else:
-		await dialogue.say(given_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(given)}})
+		await dialogue.say(
+			given_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(given)}}
+		)
 	_places[index].refresh()
 
 
@@ -710,7 +781,9 @@ func _take() -> void:
 		return
 	pokemon.held_item = &""
 	_places[index].refresh()
-	await dialogue.say(taken_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(held)}})
+	await dialogue.say(
+		taken_text, {"values": {"pokemon": pokemon.display_name(), "item": _item_name(held)}}
+	)
 
 
 func _item_name(id: StringName) -> String:
@@ -733,7 +806,11 @@ func _ask(text: String) -> void:
 ## Nothing asked of the player: while choosing, which Pokémon.
 func _ask_nothing() -> void:
 	if mode != &"menu":
-		_ask({&"give": give_to_text, &"use": use_on_text, &"battle_item": use_on_text}.get(mode, choose_text))
+		_ask(
+			{&"give": give_to_text, &"use": use_on_text, &"battle_item": use_on_text}.get(
+				mode, choose_text
+			)
+		)
 		return
 	var node := get_node_or_null(prompt) as CanvasItem
 	if node != null:

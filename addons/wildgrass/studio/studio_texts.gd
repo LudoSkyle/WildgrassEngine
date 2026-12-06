@@ -14,8 +14,7 @@ const FOLDER := "Text/Dialogs/"
 static var _untranslated := RegEx.create_from_string("^\\[~ ?\\d+\\]$")
 static var _token := RegEx.create_from_string("\\[VAR (\\w+)(?:\\(([^)]*)\\))?\\]")
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## Gives the language read now; set by the Studio layer to the engine
 ## texts' `reading_language`.
 var language_of := Callable()
@@ -101,7 +100,10 @@ func tokens(text: String) -> String:
 		var format_code := value_name.is_valid_int()
 		if index.is_valid_hex_number():
 			value_name += "_%d" % index.hex_to_int()
-		result += text.substr(from, found.get_start() - from) + ("" if format_code else "{%s}" % value_name)
+		result += (
+			text.substr(from, found.get_start() - from)
+			+ ("" if format_code else "{%s}" % value_name)
+		)
 		from = found.get_end()
 	return result + text.substr(from)
 

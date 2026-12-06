@@ -43,7 +43,11 @@ func test_the_builder_makes_every_service() -> void:
 	var fields := _fields(services)
 	assert_array(fields).contains(["paths", "log", "party", "battles", "debug_tools"])
 	for field in fields:
-		assert_object(services.get(field)).override_failure_message("services.%s is empty" % field).is_not_null()
+		(
+			assert_object(services.get(field))
+			. override_failure_message("services.%s is empty" % field)
+			. is_not_null()
+		)
 
 
 func test_no_service_keeps_a_link_to_another_one_empty() -> void:
@@ -60,14 +64,24 @@ func test_no_service_keeps_a_link_to_another_one_empty() -> void:
 			# A field named after a service and typed as one, or not typed
 			# yet (`Object`, `RefCounted`): `menu.screen`, a screen, is not the
 			# screen service.
-			var as_service := declared in ["", "Object", "RefCounted"] or declared.ends_with("Service")
-			if not int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE or int(property["type"]) != TYPE_OBJECT \
-					or not field.trim_prefix("_") in names or not as_service:
+			var as_service := (
+				declared in ["", "Object", "RefCounted"] or declared.ends_with("Service")
+			)
+			if (
+				not int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE
+				or int(property["type"]) != TYPE_OBJECT
+				or not field.trim_prefix("_") in names
+				or not as_service
+			):
 				continue
 			var link := "%s.%s" % [service_name, field]
 			if link in given_at_start:
 				continue
-			assert_object(service.get(field)).override_failure_message("%s is not linked" % link).is_not_null()
+			(
+				assert_object(service.get(field))
+				. override_failure_message("%s is not linked" % link)
+				. is_not_null()
+			)
 
 
 func test_a_link_holds_the_service_the_holder_holds() -> void:

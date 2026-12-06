@@ -14,7 +14,9 @@ func before_test() -> void:
 	_world = World.new(self)
 	_world.trainer.reset()
 	_world.pokemon.reset()
-	_world.sandbox.write_json("config/bag.json", {"pockets": [{"id": "medicine", "name": "Medicine"}]})
+	_world.sandbox.write_json(
+		"config/bag.json", {"pockets": [{"id": "medicine", "name": "Medicine"}]}
+	)
 	_names.locale = "en"
 	_names.add_message("test.species.pichu", "Pichu")
 	_names.add_message("test.species.eevee", "Eevee")
@@ -24,12 +26,27 @@ func before_test() -> void:
 		species.id = id
 		species.name = "test.species.%s" % id
 		var form := WgSpeciesForm.new()
-		form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
+		form.base_stats.assign(
+			{
+				&"hp": 40,
+				&"attack": 40,
+				&"defense": 40,
+				&"speed": 40,
+				&"special_attack": 40,
+				&"special_defense": 40
+			}
+		)
 		form.abilities.assign([&"static"])
 		form.female_rate = -1.0
 		if id == &"pichu":
 			form.moves.append({"move": &"work_up", "how": &"tm", "level": 0})
-			form.evolutions.append({"species": &"eevee", "form": 0, "conditions": [{"type": &"stone", "value": "thunder_stone"}]})
+			form.evolutions.append(
+				{
+					"species": &"eevee",
+					"form": 0,
+					"conditions": [{"type": &"stone", "value": "thunder_stone"}]
+				}
+			)
 		species.forms.append(form)
 		_world.species.register(species)
 	for move_id: StringName in [&"tackle", &"growl", &"work_up"]:
@@ -46,7 +63,15 @@ func before_test() -> void:
 	_item(&"potion", "Potion", &"heal", {"hp": 20})
 	_item(&"super_potion", "Super Potion", &"heal", {"hp_rate": 0.5, "friendship": -3})
 	_item(&"antidote", "Antidote", &"heal", {"statuses": [&"poison", &"toxic"]})
-	_item(&"full_restore", "Full Restore", &"heal", {"hp_rate": 1.0, "statuses": [&"poison", &"paralysis", &"burn", &"sleep", &"freeze", &"toxic"]})
+	_item(
+		&"full_restore",
+		"Full Restore",
+		&"heal",
+		{
+			"hp_rate": 1.0,
+			"statuses": [&"poison", &"paralysis", &"burn", &"sleep", &"freeze", &"toxic"]
+		}
+	)
 	_item(&"revive", "Revive", &"heal", {"hp_rate": 0.5, "statuses": [&"fainted"]})
 	_item(&"drop", "Drop", &"heal", {"hp_rate": 0.001})
 	_item(&"ether", "Ether", &"pp", {"pp": 10})
@@ -59,7 +84,10 @@ func before_test() -> void:
 	_item(&"tm01", "TM01 Work Up", &"tech", {"move": &"work_up"}).consumed = false
 	_item(&"tr01", "TR01 Work Up", &"tech", {"move": &"work_up"})
 	_item(&"thunder_stone", "Thunder Stone", &"stone", {})
-	_item(&"rare_candy", "Rare Candy", &"level_increase", {"levels": 1, "friendship": 5}).plural = "Rare Candies"
+	var candy := _item(
+		&"rare_candy", "Rare Candy", &"level_increase", {"levels": 1, "friendship": 5}
+	)
+	candy.plural = "Rare Candies"
 	_item(&"fire_stone", "Fire Stone", &"stone", {})
 
 
@@ -142,25 +170,41 @@ func _apply(id: StringName, pokemon: WgPokemon) -> Array:
 func test_heal_restores_hp_and_cures_its_statuses_and_says_so() -> void:
 	var pichu := _make(&"pichu")
 	var most := pichu.max_hp()
-	assert_bool((_world.items.pokemon_use_of(_world.items.item(&"potion"))["can"] as Callable).call(_world.items.item(&"potion"), pichu)).is_false()
+	(
+		assert_bool(
+			(_world.items.pokemon_use_of(_world.items.item(&"potion"))["can"] as Callable).call(
+				_world.items.item(&"potion"), pichu
+			)
+		)
+		. is_false()
+	)
 	pichu.hp = most - 15
 	assert_array(await _apply(&"potion", pichu)).is_equal([true, 1, ["Pichu recovered 15 HP."]])
 	assert_int(pichu.hp).is_equal(most)
 	pichu.status = &"toxic"
 	pichu.status_count = 3
-	assert_array(await _apply(&"antidote", pichu)).is_equal([true, 1, ["Pichu was cured of poisoning."]])
+	assert_array(await _apply(&"antidote", pichu)).is_equal(
+		[true, 1, ["Pichu was cured of poisoning."]]
+	)
 	assert_array([pichu.status, pichu.status_count]).is_equal([&"", 0])
 	# A status it doesn't cure: nothing to do.
 	pichu.status = &"paralysis"
 	var antidote := _world.items.item(&"antidote")
-	assert_bool((_world.items.pokemon_use_of(antidote)["can"] as Callable).call(antidote, pichu)).is_false()
+	(
+		assert_bool(
+			(_world.items.pokemon_use_of(antidote)["can"] as Callable).call(antidote, pichu)
+		)
+		. is_false()
+	)
 	pichu.status = &""
 	# A rate too small still gives 1.
 	pichu.hp = most - 5
 	assert_array(await _apply(&"drop", pichu)).is_equal([true, 1, ["Pichu recovered 1 HP."]])
 	pichu.hp = 1
 	pichu.status = &"sleep"
-	assert_array(await _apply(&"full_restore", pichu)).is_equal([true, 1, ["Pichu recovered %d HP." % (most - 1), "Pichu woke up!"]])
+	assert_array(await _apply(&"full_restore", pichu)).is_equal(
+		[true, 1, ["Pichu recovered %d HP." % (most - 1), "Pichu woke up!"]]
+	)
 	# A rate gives at least 1, friendship moves and stays within 0 to 255.
 	pichu.hp = 1
 	pichu.friendship = 2
@@ -176,13 +220,28 @@ func test_a_fainted_one_only_takes_a_revive_and_an_egg_nothing() -> void:
 	var revive := _world.items.item(&"revive")
 	var revives := _world.items.pokemon_use_of(revive)
 	assert_bool((revives["can"] as Callable).call(revive, _make(&"eevee"))).is_false()
-	assert_array(await _apply(&"revive", pichu)).is_equal([true, 1, ["Pichu recovered %d HP." % (pichu.max_hp() / 2)]])
+	assert_array(await _apply(&"revive", pichu)).is_equal(
+		[true, 1, ["Pichu recovered %d HP." % (pichu.max_hp() / 2)]]
+	)
 	var egg := _make(&"eevee", {"steps_left": 100})
 	egg.hp = 1
 	egg.status = &"poison"
-	for id: StringName in [&"potion", &"antidote", &"revive", &"ether", &"elixir", &"pp_up", &"protein", &"adamant_mint"]:
+	for id: StringName in [
+		&"potion",
+		&"antidote",
+		&"revive",
+		&"ether",
+		&"elixir",
+		&"pp_up",
+		&"protein",
+		&"adamant_mint"
+	]:
 		var found := _world.items.item(id)
-		assert_bool((_world.items.pokemon_use_of(found)["can"] as Callable).call(found, egg)).override_failure_message(String(id)).is_false()
+		(
+			assert_bool((_world.items.pokemon_use_of(found)["can"] as Callable).call(found, egg))
+			. override_failure_message(String(id))
+			. is_false()
+		)
 
 
 func test_pp_items_work_on_a_move_or_on_every_move() -> void:
@@ -257,12 +316,21 @@ func test_ev_items_ask_how_many_and_stop_at_the_limits() -> void:
 	pichu.evs[&"hp"] = 5
 	assert_array(await _apply(&"pomeg", pichu)).is_equal([true, 1, ["Pichu's base HP fell!"]])
 	assert_int(pichu.evs[&"hp"]).is_equal(0)
-	assert_bool((_world.items.pokemon_use_of(_world.items.item(&"pomeg"))["can"] as Callable).call(_world.items.item(&"pomeg"), pichu)).is_false()
+	(
+		assert_bool(
+			(_world.items.pokemon_use_of(_world.items.item(&"pomeg"))["can"] as Callable).call(
+				_world.items.item(&"pomeg"), pichu
+			)
+		)
+		. is_false()
+	)
 
 
 func test_a_mint_changes_the_nature() -> void:
 	var pichu := _make(&"pichu", {"nature": 0})
-	assert_array(await _apply(&"adamant_mint", pichu)).is_equal([true, 1, ["Pichu's stats may have changed due to the effects of the Adamant Mint!"]])
+	assert_array(await _apply(&"adamant_mint", pichu)).is_equal(
+		[true, 1, ["Pichu's stats may have changed due to the effects of the Adamant Mint!"]]
+	)
 	assert_int(pichu.nature).is_equal(1)
 	var mint := _world.items.item(&"adamant_mint")
 	assert_bool((_world.items.pokemon_use_of(mint)["can"] as Callable).call(mint, pichu)).is_false()
@@ -278,7 +346,9 @@ func _party_screen() -> WgPartyScreen:
 
 
 func _notes(screen: WgPartyScreen) -> Array:
-	return screen.get_node("Places").get_children().map(func(place: WgPartyPlace) -> String: return (place.get_node(place.item_name) as Label).text)
+	return screen.get_node("Places").get_children().map(
+		func(place: WgPartyPlace) -> String: return (place.get_node(place.item_name) as Label).text
+	)
 
 
 func test_the_bag_s_use_opens_the_party_says_who_it_helps_and_uses_it_up() -> void:
@@ -414,7 +484,14 @@ func test_an_item_without_a_use_on_a_pokemon_is_refused_by_the_use_mode() -> voi
 	_make(&"pichu")
 	var screen := _world.screens.open(&"party", {"mode": &"use", "item": &"nope"}) as WgPartyScreen
 	assert_bool(screen.is_closed()).is_true()
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("cannot use 'nope'"))).has_size(1)
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("cannot use 'nope'")
+			)
+		)
+		. has_size(1)
+	)
 
 
 func test_a_shortcut_s_key_uses_its_item_through_the_party_and_closes_once_used() -> void:
@@ -452,7 +529,9 @@ func test_a_tm_teaches_its_move_to_one_that_learns_it_by_tm_never_an_egg() -> vo
 	var pichu := _make(&"pichu")
 	var egg := _make(&"pichu")
 	egg.steps_left = 10
-	assert_array([can.call(tm, pichu), can.call(tm, _make(&"eevee")), can.call(tm, egg)]).is_equal([true, false, false])
+	assert_array([can.call(tm, pichu), can.call(tm, _make(&"eevee")), can.call(tm, egg)]).is_equal(
+		[true, false, false]
+	)
 	assert_array(await _apply(&"tm01", pichu)).is_equal([true, 1, ["Pichu learned Work Up!"]])
 	assert_bool(pichu.knows(&"work_up")).is_true()
 	# Known: "learned", neither able nor unable; out of its TMs too, as the
@@ -475,7 +554,14 @@ func test_the_party_says_able_unable_learned_and_stays_open_after_a_tm() -> void
 	await _settle()
 	var screen := _party_screen()
 	assert_array(_notes(screen)).is_equal(["ABLE!", "UNABLE!", "LEARNED"])
-	assert_array(screen.get_node("Places").get_children().map(func(place: WgPartyPlace) -> StringName: return place.note_kind)).is_equal([&"able", &"unable", &"learned"])
+	(
+		assert_array(
+			screen.get_node("Places").get_children().map(
+				func(place: WgPartyPlace) -> StringName: return place.note_kind
+			)
+		)
+		. is_equal([&"able", &"unable", &"learned"])
+	)
 	_press("ui_accept")
 	_write()
 	_press("ui_accept")
@@ -524,14 +610,26 @@ func test_a_stone_works_on_one_it_makes_evolve_never_an_egg_nor_one_holding_an_e
 	egg.steps_left = 10
 	var kept := _make(&"pichu")
 	kept.held_item = &"everstone"
-	assert_array([can.call(stone, pichu), can.call(stone, _make(&"eevee")), can.call(stone, egg), can.call(stone, kept),
-		can.call(_world.items.item(&"fire_stone"), pichu)]).is_equal([true, false, false, false, false])
+	(
+		assert_array(
+			[
+				can.call(stone, pichu),
+				can.call(stone, _make(&"eevee")),
+				can.call(stone, egg),
+				can.call(stone, kept),
+				can.call(_world.items.item(&"fire_stone"), pichu)
+			]
+		)
+		. is_equal([true, false, false, false, false])
+	)
 	assert_array(await _apply(&"thunder_stone", pichu)).is_equal([true, 1, []])
 	assert_str(pichu.species).is_equal("eevee")
 	# Nothing to evolve into: nothing used.
 	assert_array(await _apply(&"thunder_stone", kept)).is_equal([false, 0, []])
 	# Its notes: a TM's.
-	assert_array(_world.items.pokemon_use_of(stone)["notes"]).is_equal(["wg.party.apt", "wg.party.not_apt", "wg.party.learned"])
+	assert_array(_world.items.pokemon_use_of(stone)["notes"]).is_equal(
+		["wg.party.apt", "wg.party.not_apt", "wg.party.learned"]
+	)
 
 
 func test_a_stone_s_evolution_may_not_be_cancelled() -> void:
@@ -539,12 +637,15 @@ func test_a_stone_s_evolution_may_not_be_cancelled() -> void:
 	var pichu := _make(&"pichu")
 	var stone := _world.items.item(&"thunder_stone")
 	var run := [null]
-	var using := func() -> void: run[0] = await (_world.items.pokemon_use_of(stone)["use"] as Callable).call(stone, pichu)
+	var using := func() -> void:
+		run[0] = await (_world.items.pokemon_use_of(stone)["use"] as Callable).call(stone, pichu)
 	using.call()
 	var evolving: WgEvolutionScreen = null
 	for _frame in 30:
 		await get_tree().process_frame
-		var open := _world.screens.stack().filter(func(each: WgScreen) -> bool: return each is WgEvolutionScreen)
+		var open := _world.screens.stack().filter(
+			func(each: WgScreen) -> bool: return each is WgEvolutionScreen
+		)
 		evolving = open[0] if not open.is_empty() else null
 		if evolving != null and _world.dialogue.box != null:
 			_write()
@@ -554,7 +655,11 @@ func test_a_stone_s_evolution_may_not_be_cancelled() -> void:
 	evolving._process(5.0)
 	while run[0] == null:
 		await get_tree().process_frame
-		if _world.dialogue.is_open() and _world.dialogue.box != null and _world.dialogue.box.state != WgMessageBox.State.IDLE:
+		if (
+			_world.dialogue.is_open()
+			and _world.dialogue.box != null
+			and _world.dialogue.box.state != WgMessageBox.State.IDLE
+		):
 			_write()
 			_press("ui_accept")
 	assert_array([run[0], pichu.species]).is_equal([1, &"eevee"])
@@ -589,7 +694,8 @@ func _use_candies(id: StringName, pokemon: WgPokemon, ups: Variant) -> Array:
 	var item := _world.items.item(id)
 	var run := [null]
 	var said: Array[String] = []
-	var using := func() -> void: run[0] = await (_world.items.pokemon_use_of(item)["use"] as Callable).call(item, pokemon)
+	var using := func() -> void:
+		run[0] = await (_world.items.pokemon_use_of(item)["use"] as Callable).call(item, pokemon)
 	using.call()
 	for _frame in 600:
 		if run[0] != null:
@@ -625,13 +731,17 @@ func test_a_rare_candy_works_below_the_limit_or_on_one_that_would_evolve() -> vo
 	assert_array([can.call(candy, pichu), can.call(candy, egg)]).is_equal([true, false])
 	_world.pokemon.level_limit = 10
 	assert_bool(can.call(candy, eevee)).is_false()
-	eevee.form_data().evolutions.append({"species": &"pichu", "form": 0, "conditions": [{"type": &"min_level", "value": 10}]})
+	eevee.form_data().evolutions.append(
+		{"species": &"pichu", "form": 0, "conditions": [{"type": &"min_level", "value": 10}]}
+	)
 	assert_bool(can.call(candy, eevee)).is_true()
 	# At the limit: one candy, no level, the evolution.
 	_world.bag.add(&"rare_candy", 5)
 	var friendship := eevee.friendship
 	assert_array(await _use_candies(&"rare_candy", eevee, 0)).is_equal([1, []])
-	assert_array([eevee.species, eevee.level, eevee.friendship]).is_equal([&"pichu", 10, friendship + 5])
+	assert_array([eevee.species, eevee.level, eevee.friendship]).is_equal(
+		[&"pichu", 10, friendship + 5]
+	)
 
 
 func test_rare_candies_ask_how_many_and_grow_as_many_levels() -> void:
@@ -639,10 +749,21 @@ func test_rare_candies_ask_how_many_and_grow_as_many_levels() -> void:
 	_world.bag.add(&"rare_candy", 3)
 	var friendship := pichu.friendship
 	var used := await _use_candies(&"rare_candy", pichu, 1)
-	assert_array(used).is_equal([2, ["How many Rare Candies would you like to use?", "Pichu grew to Lv. 11!", "Pichu grew to Lv. 12!"]])
+	assert_array(used).is_equal(
+		[
+			2,
+			[
+				"How many Rare Candies would you like to use?",
+				"Pichu grew to Lv. 11!",
+				"Pichu grew to Lv. 12!"
+			]
+		]
+	)
 	assert_array([pichu.level, pichu.friendship]).is_equal([12, friendship + 10])
 	# Cancelled: none used.
-	assert_array(await _use_candies(&"rare_candy", pichu, null)).is_equal([0, ["How many Rare Candies would you like to use?"]])
+	assert_array(await _use_candies(&"rare_candy", pichu, null)).is_equal(
+		[0, ["How many Rare Candies would you like to use?"]]
+	)
 	assert_int(pichu.level).is_equal(12)
 	# No more than those held.
 	_world.bag.add(&"rare_candy", 1)
@@ -651,7 +772,9 @@ func test_rare_candies_ask_how_many_and_grow_as_many_levels() -> void:
 	# No more than the levels left: one, not asked.
 	_world.bag.add(&"rare_candy", 5)
 	_world.pokemon.level_limit = 15
-	assert_array(await _use_candies(&"rare_candy", pichu, 5)).is_equal([1, ["Pichu grew to Lv. 15!"]])
+	assert_array(await _use_candies(&"rare_candy", pichu, 5)).is_equal(
+		[1, ["Pichu grew to Lv. 15!"]]
+	)
 	# An egg: none used.
 	var egg := _make(&"pichu")
 	egg.steps_left = 10

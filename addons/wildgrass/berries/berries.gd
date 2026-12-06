@@ -16,12 +16,13 @@ const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_regi
 ## The last stage: berries to take.
 const GROWN := 4
 ## A tree's row of its sheet by stage, as the reference's.
-const ROWS: Dictionary[int, Vector2i] = {0: Vector2i.DOWN, 1: Vector2i.DOWN, 2: Vector2i.LEFT, 3: Vector2i.RIGHT, 4: Vector2i.UP}
+const ROWS: Dictionary[int, Vector2i] = {
+	0: Vector2i.DOWN, 1: Vector2i.DOWN, 2: Vector2i.LEFT, 3: Vector2i.RIGHT, 4: Vector2i.UP
+}
 ## Seconds of the game clock between two looks at the trees shown.
 const LOOK_SECONDS := 1.0
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## Said facing a tree already damp, asked facing a dry one, said once
 ## watered: the words of a watering can.
 var damp_text := "wg.berries.damp"
@@ -58,7 +59,13 @@ var _sheets: Dictionary[String, Texture2D] = {}
 var _missing: Dictionary[String, bool] = {}
 
 
-func _init(logger: _Log, config_registry: _ConfigRegistry, items: WgItemsService, bag: WgBagService, daytime: WgDaytimeService) -> void:
+func _init(
+	logger: _Log,
+	config_registry: _ConfigRegistry,
+	items: WgItemsService,
+	bag: WgBagService,
+	daytime: WgDaytimeService
+) -> void:
 	log = logger
 	_config = config_registry
 	_items = items
@@ -88,10 +95,18 @@ func _on_map_changed(_map: WgMap) -> void:
 ## map `map_id`, from now; false, logged, if `berry` is not a berry.
 func set_tree(map_id: StringName, place: String, berry: StringName, stage := GROWN) -> bool:
 	if _berry_data(berry).is_empty():
-		log.warn(&"berries", "%s is not a berry: nothing planted on %s of %s" % [berry, place, map_id])
+		log.warn(
+			&"berries", "%s is not a berry: nothing planted on %s of %s" % [berry, place, map_id]
+		)
 		return false
 	var trees: Dictionary = _trees.get_or_add(map_id, {})
-	trees[place] = {"berry": berry, "stage": clampi(stage, 0, GROWN), "at": _now(), "watered_at": -1.0, "watered": []}
+	trees[place] = {
+		"berry": berry,
+		"stage": clampi(stage, 0, GROWN),
+		"at": _now(),
+		"watered_at": -1.0,
+		"watered": []
+	}
 	_changed(map_id, place)
 	return true
 
@@ -127,7 +142,9 @@ func is_dry(map_id: StringName, place: String) -> bool:
 	if tree.is_empty() or str(tree["berry"]).is_empty():
 		return false
 	var at := float(tree["watered_at"])
-	return at < 0.0 or _now() - at >= float(_berry_data(tree["berry"]).get("drain_hours", 0.0)) * 60.0
+	return (
+		at < 0.0 or _now() - at >= float(_berry_data(tree["berry"]).get("drain_hours", 0.0)) * 60.0
+	)
 
 
 ## Waters the tree on `place`: damp again, its stage counted once. False if
@@ -167,7 +184,9 @@ func take(map_id: StringName, place: String) -> int:
 	if not _bag.add(id, count):
 		return -1
 	# The soil stays: faced and solid, saved, as the reference's.
-	(_trees[map_id] as Dictionary)[place] = {"berry": &"", "stage": 0, "at": _now(), "watered_at": -1.0, "watered": []}
+	(_trees[map_id] as Dictionary)[place] = {
+		"berry": &"", "stage": 0, "at": _now(), "watered_at": -1.0, "watered": []
+	}
 	_changed(map_id, place)
 	return count
 
@@ -179,7 +198,13 @@ func state() -> Dictionary:
 		var trees := {}
 		for place: String in _trees[map_id]:
 			var tree: Dictionary = _trees[map_id][place]
-			trees[place] = {"berry": str(tree["berry"]), "stage": tree["stage"], "at": tree["at"], "watered_at": tree["watered_at"], "watered": (tree["watered"] as Array).duplicate()}
+			trees[place] = {
+				"berry": str(tree["berry"]),
+				"stage": tree["stage"],
+				"at": tree["at"],
+				"watered_at": tree["watered_at"],
+				"watered": (tree["watered"] as Array).duplicate()
+			}
 		if not trees.is_empty():
 			saved[str(map_id)] = trees
 	return {"trees": saved}
@@ -198,9 +223,13 @@ func restore(saved: Dictionary) -> void:
 			var watered: Array = []
 			for counted: Variant in tree.get("watered", []):
 				watered.append(int(counted))
-			(_trees.get_or_add(StringName(str(map_id)), {}) as Dictionary)[str(place)] = {"berry": StringName(str(tree["berry"])),
-				"stage": clampi(int(tree.get("stage", 0)), 0, GROWN), "at": float(tree.get("at", _now())),
-				"watered_at": float(tree.get("watered_at", -1.0)), "watered": watered}
+			(_trees.get_or_add(StringName(str(map_id)), {}) as Dictionary)[str(place)] = {
+				"berry": StringName(str(tree["berry"])),
+				"stage": clampi(int(tree.get("stage", 0)), 0, GROWN),
+				"at": float(tree.get("at", _now())),
+				"watered_at": float(tree.get("watered_at", -1.0)),
+				"watered": watered
+			}
 	show_maps()
 
 
@@ -299,9 +328,15 @@ func _sheet(id: StringName, now: int) -> Texture2D:
 	if path.is_empty():
 		return null
 	var item: WgItem = _items.find(id, false)
-	path = path.replace("{id}", str(id)).replace("{number}", str(item.data.get("number", "")) if item != null else "")
+	path = path.replace("{id}", str(id)).replace(
+		"{number}", str(item.data.get("number", "")) if item != null else ""
+	)
 	if not _sheets.has(path):
-		var found: Texture2D = texture_of.call(path) if texture_of.is_valid() else (load(path) as Texture2D if ResourceLoader.exists(path) else null)
+		var found: Texture2D = (
+			texture_of.call(path)
+			if texture_of.is_valid()
+			else (load(path) as Texture2D if ResourceLoader.exists(path) else null)
+		)
 		if found != null:
 			_sheets[path] = found
 		else:

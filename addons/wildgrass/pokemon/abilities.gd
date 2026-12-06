@@ -44,6 +44,8 @@ func ids() -> Array[StringName]:
 func all() -> Array[WgAbility]:
 	var found: Array[WgAbility] = []
 	found.assign(_catalog.all())
-	found.sort_custom(func(a: WgAbility, b: WgAbility) -> bool:
-		return a.number < b.number if a.number != b.number else String(a.id) < String(b.id))
+	found.sort_custom(
+		func(a: WgAbility, b: WgAbility) -> bool:
+			return a.number < b.number if a.number != b.number else String(a.id) < String(b.id)
+	)
 	return found

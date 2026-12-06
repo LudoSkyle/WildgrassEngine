@@ -10,7 +10,9 @@ const SOUNDS: Dictionary[String, Array] = {"bgm": ["music", "bgm"], "bgs": ["amb
 ## Sound effects: the engine's folder, Studio's.
 const EFFECTS: Array[String] = ["effects", "se"]
 ## The extensions Studio tries, in order, for a sound named without one.
-const STUDIO_SOUND_FORMATS: Array[String] = ["ogg", "mp3", "wav", "mid", "aac", "wma", "it", "xm", "mod", "s3m", "midi", "flac"]
+const STUDIO_SOUND_FORMATS: Array[String] = [
+	"ogg", "mp3", "wav", "mid", "aac", "wma", "it", "xm", "mod", "s3m", "midi", "flac"
+]
 
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
@@ -30,7 +32,13 @@ var _tiled: _StudioTiled
 var _records: _StudioMapRecords
 
 
-func _init(data: String, target: String, problems_list: Array[String], tiled: _StudioTiled, records: _StudioMapRecords) -> void:
+func _init(
+	data: String,
+	target: String,
+	problems_list: Array[String],
+	tiled: _StudioTiled,
+	records: _StudioMapRecords
+) -> void:
 	data_folder = data
 	target_folder = target
 	problems = problems_list
@@ -61,8 +69,10 @@ func write_textures(symbols: Array[String]) -> Array[String]:
 			var strip := strip_path(tsx)
 			var image_time := FileAccess.get_modified_time(tsx["image"])
 			var base_stale := not is_fresh(png, image_time)
-			var strip_stale := not (tsx["animated"] as Array).is_empty() \
+			var strip_stale := (
+				not (tsx["animated"] as Array).is_empty()
 				and not is_fresh(strip, maxi(image_time, FileAccess.get_modified_time(tsx_path)))
+			)
 			if not base_stale and not strip_stale:
 				continue
 			var picture := halved(tsx["image"], tsx["trans"])
@@ -104,12 +114,25 @@ func find_sound(key: String, record: Dictionary) -> Dictionary:
 		return {}
 	var source := _StudioEvents.sound_file(data_folder, SOUNDS[key][1], name)
 	if source.is_empty():
-		return {"name": name, "problem": "its %s '%s' is in no file of audio/%s: silent" % [SOUNDS[key][0], name, SOUNDS[key][1]]}
+		return {
+			"name": name,
+			"problem":
+			"its %s '%s' is in no file of audio/%s: silent" % [SOUNDS[key][0], name, SOUNDS[key][1]]
+		}
 	var found := source.get_file()
 	if not _StudioSounds.is_played(source):
 		var format := found.get_extension()
-		var what := "%s, which" % format.to_upper() if format.to_lower() not in _StudioSounds.PLAYED_FORMATS else "in a codec"
-		return {"name": name, "source": source, "problem": "its %s '%s' is %s Godot does not play: silent" % [SOUNDS[key][0], found, what]}
+		var what := (
+			"%s, which" % format.to_upper()
+			if format.to_lower() not in _StudioSounds.PLAYED_FORMATS
+			else "in a codec"
+		)
+		return {
+			"name": name,
+			"source": source,
+			"problem":
+			"its %s '%s' is %s Godot does not play: silent" % [SOUNDS[key][0], found, what]
+		}
 	return {"name": name, "source": source}
 
 
@@ -139,7 +162,11 @@ func write_media(lists: Array, events: _StudioEvents, audio_folder: String) -> A
 	for entry: Array in _StudioEvents.event_sounds_of(lists):
 		var source := _StudioEvents.sound_file(data_folder, entry[0], entry[1])
 		var target := audio_folder.path_join(kinds[entry[0]]).path_join(source.get_file())
-		if not source.is_empty() and _StudioSounds.is_played(source) and _StudioSounds.write(source, target) == OK:
+		if (
+			not source.is_empty()
+			and _StudioSounds.is_played(source)
+			and _StudioSounds.write(source, target) == OK
+		):
 			written.append(target)
 	var copies: Array[Array] = []
 	for entry: Array in _StudioEvents.pictures_of(lists):
@@ -147,12 +174,16 @@ func write_media(lists: Array, events: _StudioEvents, audio_folder: String) -> A
 		if source.is_empty():
 			problems.append("no picture graphics/%s/%s.png" % entry)
 			continue
-		var folder: String = events.pictures_folder if entry[0] == "pictures" else events.transitions_folder
+		var folder: String = (
+			events.pictures_folder if entry[0] == "pictures" else events.transitions_folder
+		)
 		copies.append([source, folder.path_join(entry[1] + ".png")])
 	for copy: Array in copies:
 		if is_fresh(copy[1], FileAccess.get_modified_time(copy[0])):
 			continue
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(str(copy[1]).get_base_dir()))
+		DirAccess.make_dir_recursive_absolute(
+			ProjectSettings.globalize_path(str(copy[1]).get_base_dir())
+		)
 		if DirAccess.copy_absolute(copy[0], ProjectSettings.globalize_path(copy[1])) == OK:
 			written.append(copy[1])
 	return written
@@ -193,7 +224,9 @@ func texture_path(tsx: Dictionary) -> String:
 
 ## Where the strip of a tileset's animated tiles goes.
 func strip_path(tsx: Dictionary) -> String:
-	return _tiles_folder().path_join((tsx["image"] as String).get_file().get_basename() + "-animated.png")
+	return _tiles_folder().path_join(
+		(tsx["image"] as String).get_file().get_basename() + "-animated.png"
+	)
 
 
 ## True if `path` exists and is no older than its source's `source_time`.
@@ -210,7 +243,9 @@ static func animated_strip(tsx: Dictionary, halved_picture: Image) -> Image:
 	var longest := 1
 	for id: int in animated:
 		longest = maxi(longest, (animations[id] as Array).size())
-	var strip := Image.create(longest * CELL, maxi(1, animated.size()) * CELL, false, Image.FORMAT_RGBA8)
+	var strip := Image.create(
+		longest * CELL, maxi(1, animated.size()) * CELL, false, Image.FORMAT_RGBA8
+	)
 	var columns: int = tsx["columns"]
 	for row in animated.size():
 		var frames: Array = animations[animated[row]]
@@ -229,7 +264,11 @@ static func halved(path: String, key: Variant) -> Image:
 	if picture == null:
 		return null
 	picture.convert(Image.FORMAT_RGBA8)
-	picture.resize(maxi(1, picture.get_width() / 2), maxi(1, picture.get_height() / 2), Image.INTERPOLATE_NEAREST)
+	picture.resize(
+		maxi(1, picture.get_width() / 2),
+		maxi(1, picture.get_height() / 2),
+		Image.INTERPOLATE_NEAREST
+	)
 	if key is Color:
 		var bytes := picture.get_data()
 		var r := (key as Color).r8
@@ -238,7 +277,9 @@ static func halved(path: String, key: Variant) -> Image:
 		for at in range(0, bytes.size(), 4):
 			if bytes[at] == r and bytes[at + 1] == g and bytes[at + 2] == b:
 				bytes[at + 3] = 0
-		picture.set_data(picture.get_width(), picture.get_height(), false, Image.FORMAT_RGBA8, bytes)
+		picture.set_data(
+			picture.get_width(), picture.get_height(), false, Image.FORMAT_RGBA8, bytes
+		)
 	return picture
 
 
@@ -259,9 +300,15 @@ static func _keep_alpha(png: String) -> void:
 ## Studio's picture `name` of `kind` (`pictures`, `transitions`), a PNG as
 ## Studio finds it (its name in any case); "" if none.
 func _picture_file(kind: String, name: String) -> String:
-	var folder := data_folder.path_join("../graphics").simplify_path().path_join(kind).path_join(name.get_base_dir())
+	var folder := data_folder.path_join("../graphics").simplify_path().path_join(kind).path_join(
+		name.get_base_dir()
+	)
 	var wanted := (name.get_file() + ".png").to_lower()
-	for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
+	for file in (
+		DirAccess.get_files_at(folder)
+		if DirAccess.dir_exists_absolute(folder)
+		else PackedStringArray()
+	):
 		if file.to_lower() == wanted:
 			return folder.path_join(file)
 	return ""

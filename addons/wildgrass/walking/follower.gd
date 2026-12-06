@@ -84,8 +84,13 @@ func wait_at(at: Vector2i, on_level: int, direction: Vector2i) -> void:
 func _on_leader_step(from: Vector2i, to: Vector2i) -> void:
 	var previous := _last
 	_last = {
-		"from": from, "to": to, "level": leader.destination_level, "direction": leader.heading,
-		"run": leader.is_running, "jump": leader.is_jumping, "slide": leader._legs_still(),
+		"from": from,
+		"to": to,
+		"level": leader.destination_level,
+		"direction": leader.heading,
+		"run": leader.is_running,
+		"jump": leader.is_jumping,
+		"slide": leader._legs_still(),
 	}
 	if not is_inside_tree() or walkers.is_scripted(self):
 		return
@@ -136,7 +141,12 @@ func _replay(step: Dictionary, seconds: float) -> void:
 ## Standing still beside its leader standing still, it faces it; elsewhere,
 ## out of place, it waits on its leader's cell.
 func _keep_in_place() -> void:
-	if not is_instance_valid(leader) or leader.is_moving or not is_inside_tree() or walkers.is_scripted(self):
+	if (
+		not is_instance_valid(leader)
+		or leader.is_moving
+		or not is_inside_tree()
+		or walkers.is_scripted(self)
+	):
 		return
 	var at := leader.cell
 	if _cell == at:

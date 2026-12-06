@@ -124,7 +124,14 @@ func refresh() -> void:
 	var shown_header := get_node_or_null(header) as Label
 	if shown_header != null:
 		var dex := pokedex.find(pokedex.dex)
-		shown_header.text = texts.label(header_text, {"dex": texts.label(dex.name) if dex != null else "", "seen": pokedex.seen_count(), "caught": pokedex.caught_count()})
+		shown_header.text = texts.label(
+			header_text,
+			{
+				"dex": texts.label(dex.name) if dex != null else "",
+				"seen": pokedex.seen_count(),
+				"caught": pokedex.caught_count()
+			}
+		)
 	cursor = clampi(cursor, 0, maxi(_rows.size() - 1, 0))
 	_first = -1
 	_show_cursor()
@@ -164,8 +171,13 @@ func _show_row(card: Control, row: Dictionary) -> void:
 		return
 	# A species read only for a row in view with its name.
 	var found := species.find(row["species"]) if row["seen"] else null
-	var values := {"number": number_text(row), "name": texts.label(found.name) if found != null else ""}
-	(card as Button).text = ("● " if row["caught"] else ("○ " if row["seen"] else "   ")) + texts.label(row_text if row["seen"] else unknown_row_text, values)
+	var values := {
+		"number": number_text(row), "name": texts.label(found.name) if found != null else ""
+	}
+	(card as Button).text = (
+		("● " if row["caught"] else ("○ " if row["seen"] else "   "))
+		+ texts.label(row_text if row["seen"] else unknown_row_text, values)
+	)
 
 
 ## Shows `card` under the cursor or not; the engine's presses its button.
@@ -228,7 +240,10 @@ func _open_entry() -> void:
 	var row := selected()
 	if not row.get("seen", false):
 		return
-	var entry := services.screens.open(&"pokedex_entry", {"rows": _rows.duplicate(), "index": cursor}) as WgPokedexEntryScreen
+	var entry := (
+		services.screens.open(&"pokedex_entry", {"rows": _rows.duplicate(), "index": cursor})
+		as WgPokedexEntryScreen
+	)
 	if entry == null or entry.is_closed():
 		return
 	_busy = true
@@ -251,4 +266,3 @@ func _switch() -> void:
 	pokedex.dex = owned[wrapi(owned.find(pokedex.dex) + 1, 0, owned.size())]
 	cursor = 0
 	refresh()
-

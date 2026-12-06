@@ -35,10 +35,19 @@ static func key_event(key: Variant) -> InputEventKey:
 static func has_key(events: Array, key: InputEventKey) -> bool:
 	for event: Variant in events:
 		var given := event as InputEventKey
-		if given == null or given.shift_pressed or given.ctrl_pressed or given.alt_pressed or given.meta_pressed:
+		if (
+			given == null
+			or given.shift_pressed
+			or given.ctrl_pressed
+			or given.alt_pressed
+			or given.meta_pressed
+		):
 			continue
 		var code := key.physical_keycode
-		if (given.physical_keycode == code or given.keycode == code) and given.location == key.location:
+		if (
+			(given.physical_keycode == code or given.keycode == code)
+			and given.location == key.location
+		):
 			return true
 	return false
 
@@ -63,7 +72,10 @@ static func added(events_of: Callable) -> Dictionary[String, Array]:
 static func add_to_input_map() -> Dictionary:
 	var made: Array[String] = []
 	var added_events: Dictionary[String, Array] = {}
-	var all := added(func(action: String) -> Array: return InputMap.action_get_events(action) if InputMap.has_action(action) else [])
+	var all := added(
+		func(action: String) -> Array:
+			return InputMap.action_get_events(action) if InputMap.has_action(action) else []
+	)
 	for action: String in all:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
@@ -95,7 +107,10 @@ static func remove(done: Dictionary) -> void:
 ## action's dead zone kept. A project imported again gets none.
 static func settings(setting_of: Callable) -> Dictionary:
 	var given := {}
-	var all := added(func(action: String) -> Array: return (setting_of.call("input/" + action) as Dictionary).get("events", []))
+	var all := added(
+		func(action: String) -> Array:
+			return (setting_of.call("input/" + action) as Dictionary).get("events", [])
+	)
 	for action: String in all:
 		var current: Dictionary = setting_of.call("input/" + action)
 		if (current.get("events", []) as Array).size() == all[action].size():

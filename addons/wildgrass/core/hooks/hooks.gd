@@ -21,7 +21,9 @@ func add(event: StringName, handler_name: StringName, callable: Callable, priori
 			entry["callable"] = callable
 			entry["priority"] = priority
 			return
-	entries.append({"name": handler_name, "callable": callable, "priority": priority, "order": _next_order})
+	entries.append(
+		{"name": handler_name, "callable": callable, "priority": priority, "order": _next_order}
+	)
 	_next_order += 1
 
 
@@ -78,7 +80,12 @@ func _sorted(event: StringName) -> Array:
 		return cached
 	var registered: Array = _events.get(event, [])
 	var entries := registered.duplicate()
-	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return a["priority"] < b["priority"] or (a["priority"] == b["priority"] and a["order"] < b["order"]))
+	entries.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool:
+			return (
+				a["priority"] < b["priority"]
+				or (a["priority"] == b["priority"] and a["order"] < b["order"])
+			)
+	)
 	_run_order[event] = entries
 	return entries

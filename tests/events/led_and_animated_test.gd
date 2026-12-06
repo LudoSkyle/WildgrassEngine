@@ -35,7 +35,9 @@ func after_test() -> void:
 	_world.cleanup()
 
 
-func _event(cell: Vector2i, number := 1, commands: Array[WgEventCommand] = [], options := {}) -> WgEvent:
+func _event(
+	cell: Vector2i, number := 1, commands: Array[WgEventCommand] = [], options := {}
+) -> WgEvent:
 	var event := WgEvent.new()
 	event.name = "Event%d" % number
 	event.event_id = number
@@ -107,7 +109,9 @@ func test_a_sheet_animation_shows_each_cell_its_ticks_then_rests_on_the_last() -
 
 func test_a_counted_animation_holds_its_last_cell_and_goes_back_to_the_first() -> void:
 	var event := _event(Vector2i(2, 2), 1, [], {"pattern": 2})
-	event.animate_sheet(_cells(3, [0, 1]), 2, {"repeat": 2, "last_frame_delay": true, "reset_at_end": true})
+	event.animate_sheet(
+		_cells(3, [0, 1]), 2, {"repeat": 2, "last_frame_delay": true, "reset_at_end": true}
+	)
 	# Twice through, the last cell held its ticks once more on the last time.
 	_tick(7)
 	assert_bool(event.is_sheet_animating()).is_true()
@@ -145,7 +149,10 @@ func test_a_route_waiting_for_its_sheet_steps_once_the_animation_ends() -> void:
 	var event := _event(Vector2i(2, 2))
 	var call := WgMoveStep.new()
 	call.kind = K.CALL
-	call.call = "moving.animate_sheet([Vector2i(0, 0), Vector2i(1, 0)] as Array[Vector2i], 10)\nwait_for_sheet()"
+	call.call = (
+		"moving.animate_sheet([Vector2i(0, 0), Vector2i(1, 0)] as "
+		+ "Array[Vector2i], 10)\nwait_for_sheet()"
+	)
 	var route := Moves.route([[K.WAIT, 1], K.MOVE_RIGHT])
 	route.steps.push_front(call)
 	_world.events.routes.force_route(event, route)
@@ -158,12 +165,30 @@ func test_a_route_waiting_for_its_sheet_steps_once_the_animation_ends() -> void:
 
 func test_a_list_waits_for_a_character_s_sheet_unless_it_repeats_for_ever() -> void:
 	var event := _event(Vector2i(2, 2), 2)
-	_event(Vector2i(3, 3), 1, [
-		_script("character(2).animate_sheet([Vector2i(0, 0), Vector2i(1, 0)] as Array[Vector2i], 5)\nwait_for_sheet(2)"),
-		Events.switch_on(9),
-		_script("character(2).animate_sheet([Vector2i(0, 0)] as Array[Vector2i], 5, {repeat = true})\nwait_for_sheet(2)"),
-		Events.switch_on(10),
-	] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.AUTORUN})
+	_event(
+		Vector2i(3, 3),
+		1,
+		(
+			[
+				_script(
+					(
+						"character(2).animate_sheet([Vector2i(0, 0), Vector2i(1, 0)] "
+						+ "as Array[Vector2i], 5)\nwait_for_sheet(2)"
+					)
+				),
+				Events.switch_on(9),
+				_script(
+					(
+						"character(2).animate_sheet([Vector2i(0, 0)] as "
+						+ "Array[Vector2i], 5, {repeat = true})\nwait_for_sheet(2)"
+					)
+				),
+				Events.switch_on(10),
+			]
+			as Array[WgEventCommand]
+		),
+		{"trigger": WgEventPage.Trigger.AUTORUN}
+	)
 	_tick(5)
 	assert_bool(_world.story.has(&"switch_9")).is_false()
 	_tick(1)
@@ -181,7 +206,9 @@ func test_a_led_walker_steps_into_the_cell_its_leader_left() -> void:
 	# It goes at its leader's pace.
 	assert_float(_player.step_seconds).is_equal_approx(leader.step_seconds, 0.0001)
 	_tick(120)
-	assert_array([leader.cell, _player.cell, _player.facing]).is_equal([Vector2i(4, 7), Vector2i(3, 7), Vector2i.UP])
+	assert_array([leader.cell, _player.cell, _player.facing]).is_equal(
+		[Vector2i(4, 7), Vector2i(3, 7), Vector2i.UP]
+	)
 
 
 func test_a_walker_led_steps_late_once_its_own_step_ends() -> void:
@@ -232,7 +259,12 @@ func test_a_path_goes_round_a_wall_and_a_list_waits_for_it() -> void:
 	_walk_path(event, Vector2i(8, 5))
 	var wait := WgEventWaitForMoves.new()
 	wait.character = 2
-	_event(Vector2i(1, 1), 1, [wait, Events.switch_on(9)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.AUTORUN})
+	_event(
+		Vector2i(1, 1),
+		1,
+		[wait, Events.switch_on(9)] as Array[WgEventCommand],
+		{"trigger": WgEventPage.Trigger.AUTORUN}
+	)
 	_tick(1)
 	assert_bool(_world.events.routes.is_forced(event)).is_true()
 	assert_bool(_world.events.routes.any_forced_route()).is_true()
@@ -252,7 +284,16 @@ func test_the_way_is_the_one_the_reference_s_search_finds() -> void:
 	var found: Array[Vector2i] = _world.events.routes._movers[event].path.steps
 	# Its cheapest cells first, going on straight one less, a cell taken once
 	# found: not always the fewest turns (worked out apart, from the reference's code).
-	assert_array(found).is_equal([Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.DOWN, Vector2i.DOWN, Vector2i.RIGHT])
+	assert_array(found).is_equal(
+		[
+			Vector2i.RIGHT,
+			Vector2i.RIGHT,
+			Vector2i.DOWN,
+			Vector2i.DOWN,
+			Vector2i.DOWN,
+			Vector2i.RIGHT
+		]
+	)
 
 
 func test_a_search_looks_at_150_cells_a_tick_and_stops_once_its_time_is_spent() -> void:
@@ -376,8 +417,12 @@ func test_the_player_runs_a_path_and_an_event_goes_at_speed_four() -> void:
 
 
 func test_the_path_cost_hook_steers_the_way() -> void:
-	_world.hooks.add(&"path_cost", &"test", func(cost: int, cell: Vector2i, _walker: WgWalker) -> int:
-		return 1000 if cell.x == 9 and cell.y < 5 else cost)
+	_world.hooks.add(
+		&"path_cost",
+		&"test",
+		func(cost: int, cell: Vector2i, _walker: WgWalker) -> int:
+			return 1000 if cell.x == 9 and cell.y < 5 else cost
+	)
 	var event := _event(Vector2i(8, 2), 2)
 	_walk_path(event, Vector2i(10, 2))
 	_tick(1)
@@ -393,11 +438,18 @@ func test_the_path_cost_hook_steers_the_way() -> void:
 func test_waiting_for_one_character_s_moves_lets_another_s_go_on() -> void:
 	var slow := _event(Vector2i(8, 2), 2)
 	var quick := _event(Vector2i(8, 4), 3)
-	_world.events.routes.force_route(slow, Moves.route([K.MOVE_RIGHT, K.MOVE_RIGHT, K.MOVE_RIGHT, K.MOVE_RIGHT]))
+	_world.events.routes.force_route(
+		slow, Moves.route([K.MOVE_RIGHT, K.MOVE_RIGHT, K.MOVE_RIGHT, K.MOVE_RIGHT])
+	)
 	_world.events.routes.force_route(quick, Moves.route([K.MOVE_RIGHT]))
 	var wait := WgEventWaitForMoves.new()
 	wait.character = 3
-	_event(Vector2i(1, 1), 1, [wait, Events.switch_on(9)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.AUTORUN})
+	_event(
+		Vector2i(1, 1),
+		1,
+		[wait, Events.switch_on(9)] as Array[WgEventCommand],
+		{"trigger": WgEventPage.Trigger.AUTORUN}
+	)
 	_tick(30)
 	assert_bool(_world.story.has(&"switch_9")).is_true()
 	assert_bool(_world.events.routes.is_forced(slow)).is_true()

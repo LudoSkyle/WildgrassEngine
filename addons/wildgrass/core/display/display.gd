@@ -15,7 +15,6 @@ const WINDOW_SETTINGS: Array[String] = [
 	"display/window/stretch/scale",
 ]
 
-
 ## The screen's scale, the pixels of a point; 0: the screens' own (2 on a
 ## Retina screen).
 var screen_scale := 0.0

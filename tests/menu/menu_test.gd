@@ -46,7 +46,9 @@ func _labels(screen: WgMenuScreen) -> Array[String]:
 
 
 func _pressed(screen: WgMenuScreen) -> int:
-	return screen.get_node("Panel/Margin/Entries").get_children().find_custom(func(button: Button) -> bool: return button.button_pressed)
+	return screen.get_node("Panel/Margin/Entries").get_children().find_custom(
+		func(button: Button) -> bool: return button.button_pressed
+	)
 
 
 func _mark(name: String, close: bool) -> bool:
@@ -61,7 +63,9 @@ func test_entries_go_before_exit_or_another_and_an_id_taken_again_stays_in_place
 	menu.add_entry(&"card", "Card", _mark.bind("card", false))
 	menu.add_entry(&"last", "Last", _mark.bind("last", false), "", &"nowhere")
 	menu.add_entry(&"dex", "Dex", _mark.bind("dex", true))
-	assert_array(menu.entries()).is_equal([&"dex", &"bag", &"options", &"save", &"card", &"exit", &"last"])
+	assert_array(menu.entries()).is_equal(
+		[&"dex", &"bag", &"options", &"save", &"card", &"exit", &"last"]
+	)
 	assert_bool(menu.remove_entry(&"last")).is_true()
 	assert_bool(menu.remove_entry(&"last")).is_false()
 	assert_str(menu.shown()[0]["text"]).is_equal("Dex")
@@ -118,7 +122,14 @@ func test_an_entry_s_key_opens_it_from_the_map_the_menu_not_shown() -> void:
 	# An action Godot does not have, said once; an empty one does nothing.
 	_world.menu.pressed_entry()
 	_world.menu.pressed_entry()
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("no input action"))).is_equal(["WARN no input action 'no_card_key' (menu config, keys.card)"])
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("no input action")
+			)
+		)
+		. is_equal(["WARN no input action 'no_card_key' (menu config, keys.card)"])
+	)
 	_world.screens.top().close()
 	# A key held opens its entry once, as it is pressed.
 	_calls.clear()
@@ -136,7 +147,12 @@ func test_the_entries_keys_come_from_the_menu_config_none_by_default() -> void:
 	var config := _world.config.get_config(&"menu") as WgMenuConfig
 	assert_dict(config.keys).is_empty()
 	var engine := get_tree().root.get_node("Wildgrass") as _Engine
-	assert_bool(is_same(engine.menu.keys, (engine.config.get_config(&"menu") as WgMenuConfig).keys)).is_true()
+	(
+		assert_bool(
+			is_same(engine.menu.keys, (engine.config.get_config(&"menu") as WgMenuConfig).keys)
+		)
+		. is_true()
+	)
 
 
 func test_it_stays_shut_while_disabled() -> void:
@@ -166,10 +182,16 @@ func test_the_cursor_moves_round_and_is_kept_then_falls_back_when_its_entry_is_g
 
 
 func test_an_entry_is_awaited_keys_waiting_then_it_closes_the_menu_or_stays() -> void:
-	_world.menu.add_entry(&"wait", "Wait", func() -> bool:
-		await entry_done
-		_world.story.set_flag(&"save_disabled")
-		return false, "", &"bag")
+	_world.menu.add_entry(
+		&"wait",
+		"Wait",
+		func() -> bool:
+			await entry_done
+			_world.story.set_flag(&"save_disabled")
+			return false,
+		"",
+		&"bag"
+	)
 	_world.menu.add_entry(&"leave", "Leave", _mark.bind("leave", true), "", &"bag")
 	var screen := _world.menu.open() as WgMenuScreen
 	var made := screen._buttons.duplicate()
@@ -240,7 +262,9 @@ func test_its_labels_are_translated_and_follow_the_language() -> void:
 
 func test_opened_alone_the_screen_uses_the_engine_s_services() -> void:
 	var engine := get_tree().root.get_node("Wildgrass") as _Engine
-	assert_str(engine.screens.scene_path(&"menu")).is_equal("res://addons/wildgrass/menu/menu_screen.tscn")
+	assert_str(engine.screens.scene_path(&"menu")).is_equal(
+		"res://addons/wildgrass/menu/menu_screen.tscn"
+	)
 	var screen := engine.screens.open(&"menu") as WgMenuScreen
 	assert_object(screen.menu).is_same(engine.menu)
 	assert_object(screen.texts).is_same(engine.texts)
@@ -255,18 +279,31 @@ func test_a_scene_without_a_list_leaves_no_button_without_a_parent() -> void:
 	assert_that(screen.selected()).is_not_equal(&"")
 
 
-func test_the_pokemon_entry_follows_the_pokedex_shows_with_a_party_and_a_map_move_runs_its_common_event() -> void:
+func test_the_pokemon_entry_follows_the_pokedex_shows_with_a_party_map_move_runs_common_event(
+) -> void:
 	var engine := get_tree().root.get_node("Wildgrass") as _Engine
 	var entries: Array[StringName] = engine.menu.entries()
 	assert_int(entries.find(&"pokemon")).is_equal(entries.find(&"pokedex") + 1)
 	assert_int(entries.find(&"pokemon")).is_equal(entries.find(&"bag") - 1)
-	assert_str(engine.screens.scene_path(&"party")).is_equal("res://addons/wildgrass/party/party_screen.tscn")
-	var shown: Callable = func() -> Array: return engine.menu.shown().map(func(entry: Dictionary) -> StringName: return entry["id"])
+	assert_str(engine.screens.scene_path(&"party")).is_equal(
+		"res://addons/wildgrass/party/party_screen.tscn"
+	)
+	var shown: Callable = func() -> Array:
+		return engine.menu.shown().map(func(entry: Dictionary) -> StringName: return entry["id"])
 	assert_array(shown.call()).not_contains([&"pokemon"])
 	var species := WgSpecies.new()
 	species.id = &"test_cutter"
 	var form := WgSpeciesForm.new()
-	form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
+	form.base_stats.assign(
+		{
+			&"hp": 40,
+			&"attack": 40,
+			&"defense": 40,
+			&"speed": 40,
+			&"special_attack": 40,
+			&"special_defense": 40
+		}
+	)
 	species.forms.append(form)
 	engine.species.register(species)
 	var cut := WgMove.new()
@@ -314,7 +351,9 @@ class Sounds:
 
 
 func test_the_pointer_over_an_entry_chooses_it_and_a_click_runs_it_each_with_its_sound() -> void:
-	var sounds := Sounds.new(_world.paths, _world.logger, _world.config, _world.species, _world.root)
+	var sounds := Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
 	_world.services.audio = sounds
 	var screen := _world.menu.open() as WgMenuScreen
 	await get_tree().process_frame
@@ -333,9 +372,15 @@ func test_the_pointer_over_an_entry_chooses_it_and_a_click_runs_it_each_with_its
 
 
 func test_keys_taken_while_an_entry_runs_make_no_sound() -> void:
-	_world.menu.add_entry(&"wait", "Wait", func() -> bool:
-		await entry_done
-		return false, "", &"bag")
+	_world.menu.add_entry(
+		&"wait",
+		"Wait",
+		func() -> bool:
+			await entry_done
+			return false,
+		"",
+		&"bag"
+	)
 	var screen := _world.menu.open() as WgMenuScreen
 	assert_bool(_event("ui_down").has_meta(&"quiet")).is_false()
 	_press("ui_up")
@@ -352,7 +397,8 @@ func test_a_locked_bag_hides_the_bag_entry() -> void:
 	assert_array(_labels(screen)).is_equal(["Options", "Save", "Exit"])
 
 
-func test_a_cursor_not_kept_starts_on_the_first_entry_at_each_opening_but_stays_through_an_entry() -> void:
+func test_a_cursor_not_kept_starts_on_the_first_entry_at_each_opening_but_stays_through_an_entry(
+) -> void:
 	_world.menu.keep_cursor = false
 	var screen := _world.menu.open() as WgMenuScreen
 	_press("ui_down")
@@ -371,7 +417,8 @@ func test_a_cursor_not_kept_starts_on_the_first_entry_at_each_opening_but_stays_
 
 func test_the_engine_s_bag_entry_hides_while_the_bag_is_locked() -> void:
 	var engine := get_tree().root.get_node("Wildgrass") as _Engine
-	var shown: Callable = func() -> Array: return engine.menu.shown().map(func(entry: Dictionary) -> StringName: return entry["id"])
+	var shown: Callable = func() -> Array:
+		return engine.menu.shown().map(func(entry: Dictionary) -> StringName: return entry["id"])
 	assert_array(shown.call()).contains([&"bag"])
 	engine.story.set_flag(&"bag_locked")
 	assert_array(shown.call()).not_contains([&"bag"])

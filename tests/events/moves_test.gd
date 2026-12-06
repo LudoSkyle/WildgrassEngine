@@ -98,7 +98,16 @@ func test_a_list_waits_for_the_routes_it_imposed() -> void:
 	var move := WgEventMoveRoute.new()
 	move.character = 0
 	move.route = route([K.MOVE_DOWN, K.MOVE_DOWN, K.MOVE_DOWN])
-	var event := _event(Vector2i(2, 2), Events.page([move, WgEventWaitForMoves.new(), Events.switch_on(), WgEventSetLocalSwitch.new()] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.AUTORUN}))
+	var event := _event(
+		Vector2i(2, 2),
+		Events.page(
+			(
+				[move, WgEventWaitForMoves.new(), Events.switch_on(), WgEventSetLocalSwitch.new()]
+				as Array[WgEventCommand]
+			),
+			{"trigger": WgEventPage.Trigger.AUTORUN}
+		)
+	)
 	event.pages.append(Events.page([], {"condition": "local:A"}))
 	_run(0.3)
 	assert_bool(_world.story.has(&"switch_1")).is_false()
@@ -107,10 +116,13 @@ func test_a_list_waits_for_the_routes_it_imposed() -> void:
 	assert_bool(_world.story.has(&"switch_1")).is_true()
 
 
-func test_an_imposed_route_s_first_commands_run_at_once_one_that_only_changes_looks_ends_there() -> void:
+func test_an_imposed_route_s_first_commands_run_at_once_one_that_only_changes_looks_ends_there(
+) -> void:
 	var event := _event(Vector2i(2, 2), Events.page())
 	_world.events.routes.force_route(event, route([[K.OPACITY, 128]]))
-	assert_float((event.get_node("Sprite") as CanvasItem).modulate.a).is_equal_approx(128 / 255.0, 0.001)
+	assert_float((event.get_node("Sprite") as CanvasItem).modulate.a).is_equal_approx(
+		128 / 255.0, 0.001
+	)
 	assert_bool(_world.events.routes.any_forced_route()).is_false()
 	assert_bool(_world.walkers.is_scripted(event)).is_false()
 	_world.events.routes.force_route(event, route([K.TURN_LEFT, K.MOVE_DOWN]))
@@ -122,11 +134,25 @@ func test_a_parallel_list_imposing_looks_every_frame_does_not_hold_a_wait_for_mo
 	looks.character = 1
 	looks.route = route([[K.OPACITY, 255]])
 	var door := _event(Vector2i(6, 6), Events.page(), 1)
-	_event(Vector2i(7, 7), Events.page([looks] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL}), 2)
+	_event(
+		Vector2i(7, 7),
+		Events.page([looks] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL}),
+		2
+	)
 	var move := WgEventMoveRoute.new()
 	move.character = 0
 	move.route = route([K.MOVE_DOWN])
-	var event := _event(Vector2i(2, 2), Events.page([move, WgEventWaitForMoves.new(), Events.switch_on(), WgEventSetLocalSwitch.new()] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.AUTORUN}), 3)
+	var event := _event(
+		Vector2i(2, 2),
+		Events.page(
+			(
+				[move, WgEventWaitForMoves.new(), Events.switch_on(), WgEventSetLocalSwitch.new()]
+				as Array[WgEventCommand]
+			),
+			{"trigger": WgEventPage.Trigger.AUTORUN}
+		),
+		3
+	)
 	event.pages.append(Events.page([], {"condition": "local:A"}))
 	_run(1.0)
 	assert_that(event.cell).is_equal(Vector2i(2, 3))
@@ -154,7 +180,11 @@ func test_a_route_keeps_rpg_maker_s_time_at_any_frame_rate() -> void:
 		assert_bool(event.is_moving).override_failure_message("waiting at %s" % step).is_false()
 		assert_that(event.cell).is_equal(Vector2i(2, 2))
 		_run(0.1, step)
-		assert_bool(event.is_moving or event.cell == Vector2i(3, 2)).override_failure_message("moving at %s" % step).is_true()
+		(
+			assert_bool(event.is_moving or event.cell == Vector2i(3, 2))
+			. override_failure_message("moving at %s" % step)
+			. is_true()
+		)
 		event.free()
 		_run(0.05, step)
 
@@ -259,7 +289,18 @@ func test_the_movers_of_walkers_freed_with_their_map_are_dropped() -> void:
 
 func test_a_route_changes_pace_look_through_and_more() -> void:
 	var event := _event(Vector2i(8, 3), Events.page())
-	var graphic := route([[K.SPEED, 4], [K.SWITCH_ON, 7], K.THROUGH_ON, K.MOVE_RIGHT, K.FIXED_DIRECTION_ON, K.ON_TOP_ON, [K.OPACITY, 51], K.GRAPHIC])
+	var graphic := route(
+		[
+			[K.SPEED, 4],
+			[K.SWITCH_ON, 7],
+			K.THROUGH_ON,
+			K.MOVE_RIGHT,
+			K.FIXED_DIRECTION_ON,
+			K.ON_TOP_ON,
+			[K.OPACITY, 51],
+			K.GRAPHIC
+		]
+	)
 	graphic.steps[7].sheet = null
 	_world.events.routes.force_route(event, graphic)
 	_run(1.0)
@@ -288,7 +329,16 @@ func test_a_route_imposed_on_the_player_moves_it_while_a_list_holds_it() -> void
 	var move := WgEventMoveRoute.new()
 	move.character = -1
 	move.route = route([K.MOVE_UP, K.MOVE_UP])
-	var event := _event(Vector2i(1, 1), Events.page([move, WgEventWaitForMoves.new(), Events.switch_on(), WgEventSetLocalSwitch.new()] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.AUTORUN}))
+	var event := _event(
+		Vector2i(1, 1),
+		Events.page(
+			(
+				[move, WgEventWaitForMoves.new(), Events.switch_on(), WgEventSetLocalSwitch.new()]
+				as Array[WgEventCommand]
+			),
+			{"trigger": WgEventPage.Trigger.AUTORUN}
+		)
+	)
 	event.pages.append(Events.page([], {"condition": "local:A"}))
 	_run(0.05)
 	assert_bool(_world.walkers.is_busy(_player)).is_true()
@@ -312,7 +362,9 @@ func test_a_new_page_ends_the_route_imposed_on_its_event() -> void:
 
 
 func test_an_event_touch_event_walking_into_the_player_starts() -> void:
-	var page := Events.page([Events.switch_on()] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.EVENT_TOUCH})
+	var page := Events.page(
+		[Events.switch_on()] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.EVENT_TOUCH}
+	)
 	page.move_type = WgEventPage.MoveType.APPROACH
 	page.move_frequency = 6
 	_event(Vector2i(5, 5), page)

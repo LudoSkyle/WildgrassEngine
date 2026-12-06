@@ -21,8 +21,7 @@ var story: WgStoryService:
 		story = value
 		if story != null and not story.is_connected(&"restored", _on_story_restored):
 			story.connect(&"restored", _on_story_restored)
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## An hour that wins over the others, 0 to 24; -1: none. Not saved.
 var forced_hour := -1.0
 ## Minutes that win over `minutes()`; -1: none. Not saved: tests, debug.
@@ -83,7 +82,9 @@ func day() -> int:
 	if config().source == "game":
 		return int(_game_minutes() / 1440.0)
 	var today := Time.get_date_dict_from_system()
-	var first := Time.get_unix_time_from_datetime_dict({"year": today["year"], "month": 1, "day": 1})
+	var first := Time.get_unix_time_from_datetime_dict(
+		{"year": today["year"], "month": 1, "day": 1}
+	)
 	return int((Time.get_unix_time_from_datetime_dict(today) - first) / 86400.0) + 1
 
 
@@ -102,9 +103,13 @@ func follow(maps: WgMapsService) -> void:
 ## Declares the shader globals the project does not.
 static func declare_shader_globals() -> void:
 	if not ProjectSettings.has_setting("shader_globals/" + TINT_GLOBAL):
-		RenderingServer.global_shader_parameter_add(TINT_GLOBAL, RenderingServer.GLOBAL_VAR_TYPE_COLOR, Color.WHITE)
+		RenderingServer.global_shader_parameter_add(
+			TINT_GLOBAL, RenderingServer.GLOBAL_VAR_TYPE_COLOR, Color.WHITE
+		)
 	if not ProjectSettings.has_setting("shader_globals/" + LIGHT_GLOBAL):
-		RenderingServer.global_shader_parameter_add(LIGHT_GLOBAL, RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0)
+		RenderingServer.global_shader_parameter_add(
+			LIGHT_GLOBAL, RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0
+		)
 
 
 ## The tint of the maps now: the moment's times the current map's shade
@@ -174,7 +179,11 @@ func tint(at := -1.0) -> Color:
 func light(at := -1.0) -> float:
 	var marks := _between(at)
 	var moments := config().moments
-	return lerpf(float(moments[marks[0][1]].get("light", 0.0)), float(moments[marks[1][1]].get("light", 0.0)), marks[2])
+	return lerpf(
+		float(moments[marks[0][1]].get("light", 0.0)),
+		float(moments[marks[1][1]].get("light", 0.0)),
+		marks[2]
+	)
 
 
 func _apply() -> void:
@@ -221,7 +230,9 @@ func _between(at: float) -> Array:
 	var after := 0
 	while after < keys.size() and float(keys[after][0]) <= time:
 		after += 1
-	var from: Array = keys[after - 1] if after > 0 else [float(keys.back()[0]) - 24.0, keys.back()[1]]
+	var from: Array = (
+		keys[after - 1] if after > 0 else [float(keys.back()[0]) - 24.0, keys.back()[1]]
+	)
 	var to: Array = keys[after] if after < keys.size() else [float(keys[0][0]) + 24.0, keys[0][1]]
 	var start := float(from[0])
 	var span := float(to[0]) - start

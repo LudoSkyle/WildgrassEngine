@@ -24,7 +24,9 @@ var to := 0
 var what: StringName = &""
 
 
-static func message(text_key: String, text_values := {}, concerned: WgBattler = null) -> WgBattleEvent:
+static func message(
+	text_key: String, text_values := {}, concerned: WgBattler = null
+) -> WgBattleEvent:
 	var event := WgBattleEvent.new()
 	event.key = text_key
 	event.values = text_values

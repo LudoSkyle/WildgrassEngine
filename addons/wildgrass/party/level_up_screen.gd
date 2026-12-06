@@ -14,7 +14,14 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 
 ## The words of each stat, in `WgPokemon.GROWN_STATS`'s order.
-@export var stat_texts: Array[String] = ["wg.level_up.hp", "wg.level_up.attack", "wg.level_up.defense", "wg.level_up.special_attack", "wg.level_up.special_defense", "wg.level_up.speed"]
+@export var stat_texts: Array[String] = [
+	"wg.level_up.hp",
+	"wg.level_up.attack",
+	"wg.level_up.defense",
+	"wg.level_up.special_attack",
+	"wg.level_up.special_defense",
+	"wg.level_up.speed"
+]
 
 @export_group("Nodes")
 @export var icon: NodePath = ^"Panel/Rows/Head/Icon"
@@ -74,7 +81,11 @@ static func gain(new_value: int, old_value: int) -> String:
 
 
 func _on_input(event: InputEvent) -> bool:
-	var confirmed := dialogue.is_action(event, "confirm") if dialogue != null else event.is_action_pressed(&"ui_accept")
+	var confirmed := (
+		dialogue.is_action(event, "confirm")
+		if dialogue != null
+		else event.is_action_pressed(&"ui_accept")
+	)
 	if confirmed:
 		close()
 	return true
@@ -82,4 +93,3 @@ func _on_input(event: InputEvent) -> bool:
 
 func _label(text: String) -> String:
 	return texts.label(text) if texts != null else text
-

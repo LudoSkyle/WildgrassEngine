@@ -46,7 +46,11 @@ static func accuracy_factor(stage: int) -> float:
 static func hits(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
 	if move.accuracy <= 0 or target == user:
 		return true
-	var stage := clampi(user.stages.get(&"accuracy", 0) - target.stages.get(&"evasion", 0), -WgBattler.MOST_STAGE, WgBattler.MOST_STAGE)
+	var stage := clampi(
+		user.stages.get(&"accuracy", 0) - target.stages.get(&"evasion", 0),
+		-WgBattler.MOST_STAGE,
+		WgBattler.MOST_STAGE
+	)
 	var chance_of_hit := move.accuracy * accuracy_factor(stage)
 	return battle.accuracy_random.randi_range(0, 99) < chance_of_hit
 
@@ -65,8 +69,18 @@ static func is_critical(battle: WgBattle, user: WgBattler, target: WgBattler, mo
 
 ## `move` hurts `target` by `amount`: its HP, the critical hit's and the
 ## effectiveness' words, its fainting.
-static func hurt_by_move(battle: WgBattle, target: WgBattler, amount: int, critical: bool, effectiveness: float) -> void:
-	battle.hurt(target, amount, &"very_effective" if effectiveness > 1.0 else &"not_very_effective" if effectiveness < 1.0 else &"effective")
+static func hurt_by_move(
+	battle: WgBattle, target: WgBattler, amount: int, critical: bool, effectiveness: float
+) -> void:
+	battle.hurt(
+		target,
+		amount,
+		(
+			&"very_effective"
+			if effectiveness > 1.0
+			else &"not_very_effective" if effectiveness < 1.0 else &"effective"
+		)
+	)
 	if critical:
 		battle.say("wg.battle.critical")
 	if effectiveness > 1.0:

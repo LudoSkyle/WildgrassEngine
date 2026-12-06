@@ -104,8 +104,14 @@ const OTHERS: Dictionary[String, String] = {
 ## A stat's lines: its change's first line, then 3 lines a stat in
 ## `WgBattle.STAT_ORDER`.
 const STAT_LINES: Dictionary[String, int] = {
-	"rose": 27, "rose_sharply": 48, "rose_drastically": 69, "fell": 90, "fell_harshly": 111,
-	"fell_severely": 132, "max": 153, "min": 174,
+	"rose": 27,
+	"rose_sharply": 48,
+	"rose_drastically": 69,
+	"fell": 90,
+	"fell_harshly": 111,
+	"fell_severely": 132,
+	"max": 153,
+	"min": 174,
 }
 
 
@@ -115,11 +121,15 @@ static func labels() -> Dictionary[String, String]:
 	var about := ABOUT_POKEMON.duplicate()
 	for change: String in STAT_LINES:
 		for index in WgBattle.STAT_ORDER.size():
-			about["wg.battle.stat.%s.%s" % [WgBattle.STAT_ORDER[index], change]] = "100019:%d" % (STAT_LINES[change] + 3 * index)
+			about["wg.battle.stat.%s.%s" % [WgBattle.STAT_ORDER[index], change]] = (
+				"100019:%d" % (STAT_LINES[change] + 3 * index)
+			)
 	for key: String in about:
 		var place := str(about[key]).split(":")
 		for variant in 3:
-			all[key + ["", ".wild", ".foe"][variant]] = "%s:%d" % [place[0], int(place[1]) + variant]
+			all[key + ["", ".wild", ".foe"][variant]] = (
+				"%s:%d" % [place[0], int(place[1]) + variant]
+			)
 	return all
 
 

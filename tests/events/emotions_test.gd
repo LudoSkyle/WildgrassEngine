@@ -20,6 +20,7 @@ class Recorder:
 	func effect(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
 		played.append([sound_name, volume, pitch])
 
+
 var _world: World
 var _player: WgWalker
 var _sheet: Texture2D
@@ -30,7 +31,11 @@ var _sounds: Recorder
 func before_test() -> void:
 	_world = World.new(self)
 	_world.map({}, Vector2i(12, 12))
-	_player = _world.walker(Vector2i(5, 5), WgPlayerInput.new(), World.frames(["walk_down", "walk_up", "walk_left", "walk_right"]))
+	_player = _world.walker(
+		Vector2i(5, 5),
+		WgPlayerInput.new(),
+		World.frames(["walk_down", "walk_up", "walk_left", "walk_right"])
+	)
 	_world.maps.traveller = _player
 	_sheet = ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
 	_picture = ImageTexture.create_from_image(Image.create(32, 16, false, Image.FORMAT_RGBA8))
@@ -43,7 +48,9 @@ func after_test() -> void:
 	_world.cleanup()
 
 
-func _event(cell: Vector2i, number := 1, commands: Array[WgEventCommand] = [], options := {}) -> WgEvent:
+func _event(
+	cell: Vector2i, number := 1, commands: Array[WgEventCommand] = [], options := {}
+) -> WgEvent:
 	var event := WgEvent.new()
 	event.name = "Event%d" % number
 	event.event_id = number
@@ -72,10 +79,22 @@ static func _state(ticks: int, actions: Array, loop := false) -> WgParticleState
 ## The reference's `!`: it rises, stays a tick, then goes.
 func _exclamation() -> WgParticle:
 	var made := WgParticle.new()
-	made.enter = _state(4, [
-		{"texture": _picture, "rect": Rect2i(0, 0, 16, 16), "place": &"center", "z": -0.5, "offset_y": 0, "sound": "particles/se_exclamation"},
-		null, {"offset_y": 2, "z": 32}, null,
-	])
+	made.enter = _state(
+		4,
+		[
+			{
+				"texture": _picture,
+				"rect": Rect2i(0, 0, 16, 16),
+				"place": &"center",
+				"z": -0.5,
+				"offset_y": 0,
+				"sound": "particles/se_exclamation"
+			},
+			null,
+			{"offset_y": 2, "z": 32},
+			null,
+		]
+	)
 	made.stay = _state(2, [{"state": &"leave"}])
 	made.leave = _state(1, [])
 	return made
@@ -94,7 +113,9 @@ func test_a_particle_enters_tick_by_tick_stays_then_ends() -> void:
 	var shown := _world.particles.show(event, _exclamation(), {"offset_y": 10})
 	var sprite: Sprite2D = shown.sprite
 	# Its first tick at once: its foot on its cell's, 16 by 16 of its picture.
-	assert_array([sprite.region_rect, sprite.global_position, sprite.offset]).is_equal([Rect2(0, 0, 16, 16), Vector2(56, 64), Vector2(-8, -26)])
+	assert_array([sprite.region_rect, sprite.global_position, sprite.offset]).is_equal(
+		[Rect2(0, 0, 16, 16), Vector2(56, 64), Vector2(-8, -26)]
+	)
 	assert_array(_sounds.played).is_equal([[&"particles/se_exclamation", 1.0, 1.0]])
 	_tick(2)
 	# Raised by its action and the options, drawn as if lower: over what stands below.
@@ -137,7 +158,9 @@ func test_a_particle_shown_during_a_step_is_on_the_cell_it_goes_to() -> void:
 func test_a_particle_s_wait_holds_its_ticks() -> void:
 	var event := _event(Vector2i(3, 3))
 	var made := WgParticle.new()
-	made.enter = _state(3, [{"texture": _picture, "wait": 5}, {"rect": Rect2i(16, 0, 16, 16)}, null])
+	made.enter = _state(
+		3, [{"texture": _picture, "wait": 5}, {"rect": Rect2i(16, 0, 16, 16)}, null]
+	)
 	made.stay = _state(1, [{"state": &"leave"}])
 	made.leave = _state(1, [])
 	var shown := _world.particles.show(event, made)
@@ -150,7 +173,11 @@ func test_a_particle_s_wait_holds_its_ticks() -> void:
 func test_on_its_character_it_follows_it_and_a_sound_plays_for_the_player_only() -> void:
 	var event := _event(Vector2i(3, 3))
 	var made := WgParticle.new()
-	made.enter = _state(1, [{"texture": _picture, "place": &"character", "player_sound": ["particles/dust", 80, 150]}], true)
+	made.enter = _state(
+		1,
+		[{"texture": _picture, "place": &"character", "player_sound": ["particles/dust", 80, 150]}],
+		true
+	)
 	made.stay = _state(1, [])
 	made.leave = _state(1, [])
 	var on_event := _world.particles.show(event, made)
@@ -169,14 +196,26 @@ func test_nothing_shows_on_a_character_showing_nothing_or_for_a_particle_missing
 	(hidden.get_node("Sprite") as CanvasItem).visible = false
 	assert_object(_world.particles.show(hidden, _exclamation())).is_null()
 	assert_object(_world.particles.show(_event(Vector2i(4, 4), 2), &"nowhere")).is_null()
-	assert_bool(_world.logged.any(func(line: String) -> bool: return line.contains("no particle 'nowhere'"))).is_true()
+	(
+		assert_bool(
+			_world.logged.any(
+				func(line: String) -> bool: return line.contains("no particle 'nowhere'")
+			)
+		)
+		. is_true()
+	)
 
 
 func test_a_list_shows_a_particle_and_waits_after_its_script() -> void:
 	_world.particles._loaded[&"wow"] = _exclamation()
 	var script := WgEventScript.new()
-	script.source = "show_particle(-1, &\"wow\")\nwait_after(10 * 1.0 / 60.0)\nset_flag(&\"switch_8\")"
-	_event(Vector2i(1, 1), 1, [script, Events.switch_on(9)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.AUTORUN})
+	script.source = 'show_particle(-1, &"wow")\nwait_after(10 * 1.0 / 60.0)\nset_flag(&"switch_8")'
+	_event(
+		Vector2i(1, 1),
+		1,
+		[script, Events.switch_on(9)] as Array[WgEventCommand],
+		{"trigger": WgEventPage.Trigger.AUTORUN}
+	)
 	_tick(1)
 	assert_int(_world.particles.shown.size()).is_equal(1)
 	assert_object(_world.particles.shown[0].walker).is_same(_player)
@@ -191,7 +230,7 @@ func test_a_route_s_step_making_its_character_wait_takes_its_tick() -> void:
 	var event := _event(Vector2i(3, 3))
 	var call := WgMoveStep.new()
 	call.kind = K.CALL
-	call.call = "_events().routes.call(&\"wait_moves\", moving, 20)"
+	call.call = '_events().routes.call(&"wait_moves", moving, 20)'
 	var route := Moves.route([K.MOVE_RIGHT])
 	route.steps.push_front(call)
 	_world.events.routes.force_route(event, route)

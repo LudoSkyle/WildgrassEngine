@@ -22,12 +22,21 @@ const _REFUSALS: Dictionary[StringName, Array] = {
 ## Gives `status` to `target` (a status, `confusion` or `flinch`), unless
 ## something keeps it out; their words shown for a status move. True if
 ## given.
-static func give_status(battle: WgBattle, target: WgBattler, status: StringName, launcher: WgBattler = null, move: WgMove = null) -> bool:
+static func give_status(
+	battle: WgBattle,
+	target: WgBattler,
+	status: StringName,
+	launcher: WgBattler = null,
+	move: WgMove = null
+) -> bool:
 	if not target.is_alive():
 		return false
 	var told := move == null or move.category == WgMove.Category.STATUS
 	for effect in battle.each_effects([target]):
-		if effect.on_status_prevention(battle, target, status, launcher, move) == WgBattleEffect.PREVENT:
+		if (
+			effect.on_status_prevention(battle, target, status, launcher, move)
+			== WgBattleEffect.PREVENT
+		):
 			return false
 	if status in [&"confusion", &"flinch"]:
 		return _give_effect(battle, target, status)
@@ -40,7 +49,11 @@ static func give_status(battle: WgBattle, target: WgBattler, status: StringName,
 			battle.say(refused, {"pokemon": target.name()}, target)
 		return false
 	target.status = status
-	target.status_count = battle.random.randi_range(battle.config.sleep_min, battle.config.sleep_max) if status == &"sleep" else 0
+	target.status_count = (
+		battle.random.randi_range(battle.config.sleep_min, battle.config.sleep_max)
+		if status == &"sleep"
+		else 0
+	)
 	target.status_effect = WgBattle.STATUS_EFFECTS[status].new(battle, target)
 	var event := WgBattleEvent.of(&"status", target)
 	event.what = status
@@ -51,12 +64,22 @@ static func give_status(battle: WgBattle, target: WgBattler, status: StringName,
 
 ## Changes `target`'s `stat` by `stages`, bounded to ±6, with its words.
 ## True if it changed.
-static func change_stage(battle: WgBattle, target: WgBattler, stat: StringName, stages: int, launcher: WgBattler = null, move: WgMove = null) -> bool:
+static func change_stage(
+	battle: WgBattle,
+	target: WgBattler,
+	stat: StringName,
+	stages: int,
+	launcher: WgBattler = null,
+	move: WgMove = null
+) -> bool:
 	if stages == 0 or not target.is_alive() or not stat in WgBattler.STAGED:
 		return false
 	if stages < 0:
 		for effect in battle.each_effects([target]):
-			if effect.on_stat_decrease_prevention(battle, target, stat, stages, launcher, move) == WgBattleEffect.PREVENT:
+			if (
+				effect.on_stat_decrease_prevention(battle, target, stat, stages, launcher, move)
+				== WgBattleEffect.PREVENT
+			):
 				return false
 	var now: int = target.stages[stat]
 	var values := {"pokemon": target.name()}
@@ -74,7 +97,14 @@ static func change_stage(battle: WgBattle, target: WgBattler, stat: StringName, 
 	event.to = after
 	battle.events.append(event)
 	var size := mini(absi(after - now), 3) - 1
-	battle.say(WgBattle.STAT_KEY + "%s.%s" % [stat, WgBattle.STAT_CHANGES[size + (0 if stages > 0 else 3)]], values, target)
+	battle.say(
+		(
+			WgBattle.STAT_KEY
+			+ "%s.%s" % [stat, WgBattle.STAT_CHANGES[size + (0 if stages > 0 else 3)]]
+		),
+		values,
+		target
+	)
 	return true
 
 
@@ -111,7 +141,12 @@ static func _refusal(target: WgBattler, status: StringName, move: WgMove) -> Str
 	var refusal: Array = _REFUSALS[status]
 	var key: String = refusal[0]
 	var kept_out := not target.status.is_empty() or _has_any_type(target, refusal[1])
-	if status == &"paralysis" and move != null and move.id == &"thunder_wave" and target.has_type(&"ground"):
+	if (
+		status == &"paralysis"
+		and move != null
+		and move.id == &"thunder_wave"
+		and target.has_type(&"ground")
+	):
 		kept_out = true
 	return key if kept_out else ""
 

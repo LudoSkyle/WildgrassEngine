@@ -36,13 +36,19 @@ func test_moves_registered_then_the_folder_s_then_a_source_s() -> void:
 	ResourceSaver.save(pound, _world.sandbox.root + "moves/pound.tres")
 	var tackle := _move(&"tackle", 33)
 	_world.moves.register(tackle)
-	_world.moves.add_source(func(id: StringName) -> WgMove: return _move(&"", 10) if id == &"scratch" else null, func() -> Array: return [&"scratch"])
+	_world.moves.add_source(
+		func(id: StringName) -> WgMove: return _move(&"", 10) if id == &"scratch" else null,
+		func() -> Array: return [&"scratch"]
+	)
 	assert_object(_world.moves.find(&"tackle")).is_same(tackle)
 	assert_int(_world.moves.find(&"pound").power).is_equal(40)
 	assert_str(_world.moves.find(&"pound").id).is_equal("pound")
 	assert_bool(_world.moves.has(&"scratch")).is_true()
 	assert_bool(_world.moves.has(&"splash")).is_false()
-	assert_array(_world.moves.all().map(func(move: WgMove) -> StringName: return move.id)).is_equal([&"pound", &"scratch", &"tackle"])
+	(
+		assert_array(_world.moves.all().map(func(move: WgMove) -> StringName: return move.id))
+		. is_equal([&"pound", &"scratch", &"tackle"])
+	)
 	assert_array(_world.logged).is_empty()
 
 
@@ -50,7 +56,9 @@ func test_an_unknown_move_or_ability_is_logged_once() -> void:
 	assert_object(_world.moves.find(&"splash")).is_null()
 	assert_object(_world.moves.find(&"splash")).is_null()
 	assert_object(_world.abilities.find(&"levitate")).is_null()
-	assert_array(_world.logged).is_equal(["ERROR unknown move 'splash'", "ERROR unknown ability 'levitate'"])
+	assert_array(_world.logged).is_equal(
+		["ERROR unknown move 'splash'", "ERROR unknown ability 'levitate'"]
+	)
 
 
 func test_abilities_by_number() -> void:
@@ -59,8 +67,15 @@ func test_abilities_by_number() -> void:
 		ability.id = pair[0]
 		ability.number = pair[1]
 		_world.abilities.register(ability)
-	assert_array(_world.abilities.all().map(func(ability: WgAbility) -> StringName: return ability.id)).is_equal([&"stench", &"drizzle", &"overgrow"])
-	assert_array(_world.abilities.ids()).contains_exactly_in_any_order([&"stench", &"drizzle", &"overgrow"])
+	(
+		assert_array(
+			_world.abilities.all().map(func(ability: WgAbility) -> StringName: return ability.id)
+		)
+		. is_equal([&"stench", &"drizzle", &"overgrow"])
+	)
+	assert_array(_world.abilities.ids()).contains_exactly_in_any_order(
+		[&"stench", &"drizzle", &"overgrow"]
+	)
 
 
 func test_a_move_s_flags() -> void:
@@ -73,11 +88,19 @@ func test_a_move_s_flags() -> void:
 func test_natures_are_counted_and_found_by_number() -> void:
 	_world.natures.register(_nature(&"lonely", 1))
 	_world.natures.register(_nature(&"hardy", 0))
-	_world.natures.add_source(func(id: StringName) -> WgNature: return _nature(&"", 2) if id == &"brave" else null, func() -> Array: return [&"brave"])
+	_world.natures.add_source(
+		func(id: StringName) -> WgNature: return _nature(&"", 2) if id == &"brave" else null,
+		func() -> Array: return [&"brave"]
+	)
 	assert_int(_world.natures.count()).is_equal(3)
 	assert_str(_world.natures.of_number(2).id).is_equal("brave")
 	assert_str(_world.natures.of_number(0).id).is_equal("hardy")
-	assert_array(_world.natures.all().map(func(nature: WgNature) -> StringName: return nature.id)).is_equal([&"hardy", &"lonely", &"brave"])
+	(
+		assert_array(
+			_world.natures.all().map(func(nature: WgNature) -> StringName: return nature.id)
+		)
+		. is_equal([&"hardy", &"lonely", &"brave"])
+	)
 	assert_array(_world.logged).is_empty()
 
 

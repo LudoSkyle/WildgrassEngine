@@ -30,8 +30,23 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
 
 const OPTIONS: Array[String] = [
-	"speaker", "speaker_color", "portrait", "style", "place", "auto", "hold", "walk_away", "screen",
-	"default", "cancel", "locked", "values", "min", "max", "can_cancel", "align",
+	"speaker",
+	"speaker_color",
+	"portrait",
+	"style",
+	"place",
+	"auto",
+	"hold",
+	"walk_away",
+	"screen",
+	"default",
+	"cancel",
+	"locked",
+	"values",
+	"min",
+	"max",
+	"can_cancel",
+	"align",
 ]
 ## Properties a message may set in its own words, each language its own:
 ## `[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]`.
@@ -39,13 +54,15 @@ const PROPERTIES: Array[String] = ["speaker", "speaker_color", "align"]
 const ALIGNS: Array[String] = ["left", "center", "right"]
 const PLACES: Array[String] = ["bottom", "top", "middle"]
 const DIRECTIONS: Dictionary[String, Vector2i] = {
-	"up": Vector2i.UP, "down": Vector2i.DOWN, "left": Vector2i.LEFT, "right": Vector2i.RIGHT,
+	"up": Vector2i.UP,
+	"down": Vector2i.DOWN,
+	"left": Vector2i.LEFT,
+	"right": Vector2i.RIGHT,
 }
 
 static var _properties: RegEx
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## The box on screen, or null.
 var box: WgMessageBox
 ## The frame style of messages that give none: a frame the player picks.
@@ -107,7 +124,14 @@ class Request:
 		finished.emit()
 
 
-func _init(logger: _Log, config_registry: _ConfigRegistry, hook_registry: _Hooks, screen_registry: _ScreenRegistry, maps_service: _Maps, texts_service: _Texts) -> void:
+func _init(
+	logger: _Log,
+	config_registry: _ConfigRegistry,
+	hook_registry: _Hooks,
+	screen_registry: _ScreenRegistry,
+	maps_service: _Maps,
+	texts_service: _Texts
+) -> void:
 	log = logger
 	_texts = texts_service
 	_config = config_registry
@@ -133,7 +157,7 @@ func say(text: String, options := {}) -> void:
 ## number of choices for an answer of its own (no choice is taken).
 func ask(text: String, choices: Array, options := {}) -> int:
 	if choices.is_empty():
-		log.error(&"dialogue", "a question needs choices: \"%s\"" % text)
+		log.error(&"dialogue", 'a question needs choices: "%s"' % text)
 		return -1
 	var request := _enqueue(text, options, choices)
 	if not request.done:
@@ -151,7 +175,9 @@ func ask_number(text: String, options := {}) -> Variant:
 	if high < low:
 		log.warn(&"dialogue", "max %d is below min %d; using %d" % [high, low, low])
 		high = low
-	var asked := {"min": low, "max": high, "default": clampi(int(options.get("default", low)), low, high)}
+	var asked := {
+		"min": low, "max": high, "default": clampi(int(options.get("default", low)), low, high)
+	}
 	var request := _enqueue(text, options, [], asked)
 	if not request.done:
 		await request.finished
@@ -205,7 +231,12 @@ static func escape(text: String) -> String:
 ## of the engine's tags, or already taken.
 func add_tag(tag_name: StringName, callable: Callable, narrates := false) -> bool:
 	var key := str(tag_name)
-	if not key.is_valid_ascii_identifier() or key in _MessageTags.ENGINE_TAGS or key in _MessageTags.BBCODE_TAGS or _tags.has(key):
+	if (
+		not key.is_valid_ascii_identifier()
+		or key in _MessageTags.ENGINE_TAGS
+		or key in _MessageTags.BBCODE_TAGS
+		or _tags.has(key)
+	):
 		log.error(&"dialogue", "cannot add the tag [%s]: taken" % key)
 		return false
 	_tags[key] = callable
@@ -238,7 +269,9 @@ func is_action(event: InputEvent, key: String) -> bool:
 	if not InputMap.has_action(action):
 		if action not in _missing_actions:
 			_missing_actions.append(action)
-			log.warn(&"dialogue", "no input action '%s' (dialogue config, actions.%s)" % [action, key])
+			log.warn(
+				&"dialogue", "no input action '%s' (dialogue config, actions.%s)" % [action, key]
+			)
 		return false
 	return event.is_action_pressed(action)
 
@@ -285,7 +318,11 @@ func _on_input_taken(event: InputEvent) -> void:
 
 ## The walking direction `event` presses, or zero.
 func direction_of(event: InputEvent) -> Vector2i:
-	var movement := _config.get_config(&"movement") as WgMovementConfig if _config.is_registered(&"movement") else null
+	var movement := (
+		_config.get_config(&"movement") as WgMovementConfig
+		if _config.is_registered(&"movement")
+		else null
+	)
 	if movement == null:
 		return Vector2i.ZERO
 	for key: String in DIRECTIONS:
@@ -354,7 +391,9 @@ func _next() -> void:
 			values[str(value_name)] = _texts.label(str(request.options["values"][value_name]))
 		var text := _take_properties(_texts.format(translated, true, values), request.options)
 		if request.options.has("speaker"):
-			request.options["speaker"] = _texts.format(_translated(str(request.options["speaker"])), false, values)
+			request.options["speaker"] = _texts.format(
+				_translated(str(request.options["speaker"])), false, values
+			)
 		for answer: Dictionary in request.answers:
 			answer["text"] = _texts.format(_translated(answer["text"]), false, values)
 		text = str(_hooks.filter(&"message_text", text, [request.options]))
@@ -375,7 +414,11 @@ func _open_box(screen_name: StringName) -> bool:
 	# A box freed meanwhile is not kept any more.
 	var held: Variant = _kept.get(screen_name)
 	var kept := held as WgMessageBox if is_instance_valid(held) else null
-	if kept != null and kept.is_closed() and kept.get_meta(&"scene", "") == _screens.scene_path(screen_name):
+	if (
+		kept != null
+		and kept.is_closed()
+		and kept.get_meta(&"scene", "") == _screens.scene_path(screen_name)
+	):
 		box = _screens.reopen(kept) as WgMessageBox
 		if box != null:
 			opened.emit()
@@ -413,7 +456,10 @@ func _check_translation(source: String, translated: String) -> void:
 		if written in kept:
 			kept.erase(written)
 		else:
-			log.error(&"dialogue", "the translation of \"%s\" loses [%s]" % [source, written.trim_suffix("=")])
+			log.error(
+				&"dialogue",
+				'the translation of "%s" loses [%s]' % [source, written.trim_suffix("=")]
+			)
 
 
 func _narrates(text: String) -> bool:
@@ -496,7 +542,9 @@ func _answers(choices: Array, options: Dictionary) -> Array[Dictionary]:
 	for choice: Variant in choices:
 		if choice is Dictionary:
 			var given: Dictionary = choice
-			answers.append({"text": str(given.get("text", "")), "disabled": bool(given.get("disabled", false))})
+			answers.append(
+				{"text": str(given.get("text", "")), "disabled": bool(given.get("disabled", false))}
+			)
 		else:
 			answers.append({"text": str(choice), "disabled": false})
 	var last := answers.size() - 1

@@ -10,14 +10,21 @@ extends RefCounted
 
 ## A stat's word, as the summary says it.
 const STAT_WORDS: Dictionary[StringName, String] = {
-	&"hp": "wg.summary.hp", &"attack": "wg.summary.attack", &"defense": "wg.summary.defense",
-	&"special_attack": "wg.summary.special_attack", &"special_defense": "wg.summary.special_defense",
+	&"hp": "wg.summary.hp",
+	&"attack": "wg.summary.attack",
+	&"defense": "wg.summary.defense",
+	&"special_attack": "wg.summary.special_attack",
+	&"special_defense": "wg.summary.special_defense",
 	&"speed": "wg.summary.speed",
 }
 ## What a status cured says; toxic as poison, as the reference.
 const CURED: Dictionary[StringName, String] = {
-	&"poison": "wg.use.cured_poison", &"toxic": "wg.use.cured_poison", &"paralysis": "wg.use.cured_paralysis",
-	&"burn": "wg.use.cured_burn", &"freeze": "wg.use.cured_freeze", &"sleep": "wg.use.woke_up",
+	&"poison": "wg.use.cured_poison",
+	&"toxic": "wg.use.cured_poison",
+	&"paralysis": "wg.use.cured_paralysis",
+	&"burn": "wg.use.cured_burn",
+	&"freeze": "wg.use.cured_freeze",
+	&"sleep": "wg.use.woke_up",
 }
 const MOST_FRIENDSHIP := 255
 ## Kinds that work on a Pokémon not made yet (experience, with battles):
@@ -49,7 +56,13 @@ var _config: WgConfigService
 var _bag: WgBagService
 
 
-func _init(dialogue: WgDialogueService, moves: WgMovesService, natures: WgNaturesService, config: WgConfigService, bag: WgBagService) -> void:
+func _init(
+	dialogue: WgDialogueService,
+	moves: WgMovesService,
+	natures: WgNaturesService,
+	config: WgConfigService,
+	bag: WgBagService
+) -> void:
 	_dialogue = dialogue
 	_moves = moves
 	_natures = natures
@@ -117,7 +130,11 @@ func _stone_can(item: WgItem, pokemon: WgPokemon) -> bool:
 func _stone_use(item: WgItem, pokemon: WgPokemon) -> int:
 	if party == null:
 		return 0
-	return 1 if await party.evolve(pokemon, party.evolution_of(pokemon, &"stone", item.id), true) else 0
+	return (
+		1
+		if await party.evolve(pokemon, party.evolution_of(pokemon, &"stone", item.id), true)
+		else 0
+	)
 
 
 ## A Rare Candy (feature 29): `levels` (1) a candy, `friendship` changed a
@@ -134,7 +151,9 @@ func level_increase(read := Callable()) -> Dictionary:
 func _level_can(_item: WgItem, pokemon: WgPokemon, _read: Callable) -> bool:
 	if pokemon.is_egg() or pokemon.maker == null or party == null:
 		return false
-	return pokemon.level < int(pokemon.maker.level_limit) or not party.evolution_of(pokemon).is_empty()
+	return (
+		pokemon.level < int(pokemon.maker.level_limit) or not party.evolution_of(pokemon).is_empty()
+	)
 
 
 func _level_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
@@ -143,10 +162,15 @@ func _level_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 	var fields := _fields(item, read)
 	var per := maxi(int(fields.get("levels", 1)), 1)
 	var left := maxi(int(pokemon.maker.level_limit) - pokemon.level, 0)
-	var most := maxi(mini(ceili(float(left) / per), int(_bag.count(item.id)) if _bag != null else 1), 1)
+	var most := maxi(
+		mini(ceili(float(left) / per), int(_bag.count(item.id)) if _bag != null else 1), 1
+	)
 	var taken := 1
 	if most > 1:
-		var asked: Variant = await _dialogue.ask_number(how_many_text, {"min": 1, "max": most, "default": 1, "values": {"item": item.name_for(2)}})
+		var asked: Variant = await _dialogue.ask_number(
+			how_many_text,
+			{"min": 1, "max": most, "default": 1, "values": {"item": item.name_for(2)}}
+		)
 		if asked == null:
 			return 0
 		taken = int(asked)
@@ -164,7 +188,12 @@ func heal(read := Callable()) -> Dictionary:
 
 
 func pp(read := Callable()) -> Dictionary:
-	return {"can": _pp_can.bind(read), "move_text": which_pp_text, "move_can": _pp_move_can.bind(read), "move_use": _pp_move_use.bind(read)}
+	return {
+		"can": _pp_can.bind(read),
+		"move_text": which_pp_text,
+		"move_can": _pp_move_can.bind(read),
+		"move_use": _pp_move_use.bind(read)
+	}
 
 
 func all_pp(read := Callable()) -> Dictionary:
@@ -172,7 +201,12 @@ func all_pp(read := Callable()) -> Dictionary:
 
 
 func pp_up(read := Callable()) -> Dictionary:
-	return {"can": _pp_up_can.bind(read), "move_text": which_pp_up_text, "move_can": _pp_up_move_can.bind(read), "move_use": _pp_up_move_use.bind(read)}
+	return {
+		"can": _pp_up_can.bind(read),
+		"move_text": which_pp_up_text,
+		"move_can": _pp_up_move_can.bind(read),
+		"move_use": _pp_up_move_use.bind(read)
+	}
 
 
 func ev(read := Callable()) -> Dictionary:
@@ -202,14 +236,19 @@ func _heal_can(item: WgItem, pokemon: WgPokemon, read: Callable) -> bool:
 	if pokemon.is_egg() or pokemon.is_alive() == (&"fainted" in statuses):
 		return false
 	var heals_hp := int(fields.get("hp", 0)) > 0 or float(fields.get("hp_rate", 0.0)) > 0.0
-	return heals_hp and pokemon.hp < pokemon.max_hp() or (not pokemon.status.is_empty() and pokemon.status in statuses)
+	return (
+		heals_hp and pokemon.hp < pokemon.max_hp()
+		or (not pokemon.status.is_empty() and pokemon.status in statuses)
+	)
 
 
 func _heal_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 	var fields := _fields(item, read)
 	var before := pokemon.hp
 	var rate := float(fields.get("hp_rate", 0.0))
-	var amount := int(fields.get("hp", 0)) + (maxi(int(pokemon.max_hp() * rate), 1) if rate > 0.0 else 0)
+	var amount := (
+		int(fields.get("hp", 0)) + (maxi(int(pokemon.max_hp() * rate), 1) if rate > 0.0 else 0)
+	)
 	if amount > 0:
 		pokemon.set_hp(pokemon.hp + amount)
 	_change_friendship(pokemon, fields)
@@ -224,7 +263,12 @@ func _heal_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 
 
 func _pp_can(_item: WgItem, pokemon: WgPokemon, _read: Callable) -> bool:
-	return not pokemon.is_egg() and pokemon.moves.any(func(slot: WgMoveSlot) -> bool: return slot != null and slot.pp < slot.max_pp)
+	return (
+		not pokemon.is_egg()
+		and pokemon.moves.any(
+			func(slot: WgMoveSlot) -> bool: return slot != null and slot.pp < slot.max_pp
+		)
+	)
 
 
 func _pp_move_can(_item: WgItem, _pokemon: WgPokemon, slot: WgMoveSlot, _read: Callable) -> bool:
@@ -256,7 +300,9 @@ func _top_pp(slot: WgMoveSlot) -> int:
 
 
 func _pp_up_can(item: WgItem, pokemon: WgPokemon, read: Callable) -> bool:
-	return not pokemon.is_egg() and pokemon.moves.any(func(slot: WgMoveSlot) -> bool: return slot != null and _pp_up_move_can(item, pokemon, slot, read))
+	var can_rise := func(slot: WgMoveSlot) -> bool:
+		return slot != null and _pp_up_move_can(item, pokemon, slot, read)
+	return not pokemon.is_egg() and pokemon.moves.any(can_rise)
 
 
 func _pp_up_move_can(_item: WgItem, _pokemon: WgPokemon, slot: WgMoveSlot, _read: Callable) -> bool:
@@ -313,17 +359,25 @@ func _ev_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 	var limits := _ev_limits()
 	var now: int = pokemon.evs.get(stat, 0)
 	var room := mini(limits[0] - now, limits[1] - _total_ev(pokemon)) if count > 0 else now
-	var most := mini(ceili(float(room) / absi(count)), maxi(int(_bag.count(item.id)) if _bag != null else 1, 1))
+	var most := mini(
+		ceili(float(room) / absi(count)), maxi(int(_bag.count(item.id)) if _bag != null else 1, 1)
+	)
 	var taken := 1
 	if most > 1:
-		var asked: Variant = await _dialogue.ask_number(how_many_text, {"min": 1, "max": most, "default": most, "values": {"item": item.name_for(2)}})
+		var asked: Variant = await _dialogue.ask_number(
+			how_many_text,
+			{"min": 1, "max": most, "default": most, "values": {"item": item.name_for(2)}}
+		)
 		if asked == null:
 			return 0
 		taken = int(asked)
 	pokemon.evs[stat] = clampi(now + count * taken, 0, now + room if count > 0 else now)
 	for _time in taken:
 		_change_friendship(pokemon, fields)
-	await _say(ev_up_text if count > 0 else ev_down_text, {"pokemon": pokemon.display_name(), "stat": STAT_WORDS[stat]})
+	await _say(
+		ev_up_text if count > 0 else ev_down_text,
+		{"pokemon": pokemon.display_name(), "stat": STAT_WORDS[stat]}
+	)
 	return taken
 
 
@@ -346,7 +400,9 @@ func _nature_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 
 
 static func _change_friendship(pokemon: WgPokemon, fields: Dictionary) -> void:
-	pokemon.friendship = clampi(pokemon.friendship + int(fields.get("friendship", 0)), 0, MOST_FRIENDSHIP)
+	pokemon.friendship = clampi(
+		pokemon.friendship + int(fields.get("friendship", 0)), 0, MOST_FRIENDSHIP
+	)
 
 
 func _move_name(slot: WgMoveSlot) -> String:

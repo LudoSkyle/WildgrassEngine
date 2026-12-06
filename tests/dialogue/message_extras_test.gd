@@ -56,7 +56,9 @@ func test_a_message_holding_a_narrating_tag_shows_no_speaker() -> void:
 func test_a_message_s_own_values_fill_its_placeholders_and_may_hold_some() -> void:
 	_world.texts.set_value(&"item", "nothing")
 	_world.texts.set_value(&"rival", "Gary")
-	_world.dialogue.say("Found {item} x{count}!", {"values": {"item": "{rival}'s Potion", "count": 3}})
+	_world.dialogue.say(
+		"Found {item} x{count}!", {"values": {"item": "{rival}'s Potion", "count": 3}}
+	)
 	_box().advance(10.0)
 	assert_str(_box().shown_text()).is_equal("Found Gary's Potion x3!")
 	_press("ui_accept")
@@ -82,7 +84,10 @@ func test_a_locked_message_once_written_goes_on_only_by_itself() -> void:
 
 func test_a_number_is_asked_once_written_and_moves_round_its_range() -> void:
 	var answer := [false]
-	var ask := func() -> void: answer[0] = await _world.dialogue.ask_number("Toss how many?", {"min": 1, "max": 12, "default": 3})
+	var ask := func() -> void:
+		answer[0] = await _world.dialogue.ask_number(
+			"Toss how many?", {"min": 1, "max": 12, "default": 3}
+		)
 	ask.call()
 	_box().advance(0.01)
 	assert_bool((_box().get_node("Number") as Control).visible).is_false()
@@ -105,7 +110,8 @@ func test_a_number_is_asked_once_written_and_moves_round_its_range() -> void:
 
 func test_a_number_cancelled_or_cut_short_gives_null() -> void:
 	var answers: Array = []
-	var ask := func() -> void: answers.append(await _world.dialogue.ask_number("How many?", {"max": 5}))
+	var ask := func() -> void:
+		answers.append(await _world.dialogue.ask_number("How many?", {"max": 5}))
 	ask.call()
 	_box().advance(10.0)
 	assert_str(_number()).is_equal("0")
@@ -141,7 +147,10 @@ func test_a_message_s_values_are_translated_as_labels() -> void:
 
 func test_a_number_that_cannot_be_cancelled_waits_for_confirm() -> void:
 	var answers: Array = []
-	var ask := func() -> void: answers.append(await _world.dialogue.ask_number("How many?", {"max": 5, "can_cancel": false}))
+	var ask := func() -> void:
+		answers.append(
+			await _world.dialogue.ask_number("How many?", {"max": 5, "can_cancel": false})
+		)
 	ask.call()
 	_box().advance(10.0)
 	_press("ui_cancel")

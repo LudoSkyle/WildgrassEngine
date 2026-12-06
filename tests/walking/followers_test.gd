@@ -90,7 +90,9 @@ func test_it_replays_the_leaders_last_step_in_the_same_frame_and_as_long() -> vo
 	assert_that(follower.destination).is_equal(Vector2i(6, 5))
 	assert_that(follower.facing).is_equal(RIGHT)
 	_tick(0.1)
-	assert_that(follower.global_position).is_equal(_centre(Vector2i(5, 5)).lerp(_centre(Vector2i(6, 5)), 0.4))
+	assert_that(follower.global_position).is_equal(
+		_centre(Vector2i(5, 5)).lerp(_centre(Vector2i(6, 5)), 0.4)
+	)
 	_tick(0.15)
 	assert_bool(_player.is_moving).is_false()
 	assert_bool(follower.is_moving).is_false()
@@ -177,8 +179,12 @@ func test_a_change_of_level_is_replayed() -> void:
 func test_nothing_stops_it_and_the_leader_walks_back_through_it() -> void:
 	_field()
 	var follower := _follower()
-	_world.hooks.add(&"can_step", &"no_follower", func(allowed: bool, _cell: Vector2i, _direction: Vector2i, _level: int, who: Node) -> bool:
-		return false if who is WgFollower else allowed)
+	_world.hooks.add(
+		&"can_step",
+		&"no_follower",
+		func(allowed: bool, _cell: Vector2i, _direction: Vector2i, _level: int, who: Node) -> bool:
+			return false if who is WgFollower else allowed
+	)
 	_step(RIGHT)
 	_step(RIGHT)
 	assert_that(follower.cell).is_equal(Vector2i(6, 5))
@@ -225,7 +231,10 @@ func test_a_line_of_three_unfolds_step_by_step_the_first_drawn_over_the_next() -
 	assert_array(_world.followers.line).is_equal([first, second, third])
 	assert_object(second.leader).is_same(first)
 	var parent := _player.get_parent()
-	assert_array([third.get_index(), second.get_index(), first.get_index(), _player.get_index()]).is_equal([0, 1, 2, 3].map(func(i: int) -> int: return i + parent.get_child_count() - 4))
+	var order := [third.get_index(), second.get_index(), first.get_index(), _player.get_index()]
+	assert_array(order).is_equal(
+		[0, 1, 2, 3].map(func(i: int) -> int: return i + parent.get_child_count() - 4)
+	)
 	assert_int(first.process_priority).is_greater(_player.process_priority)
 	assert_int(third.process_priority).is_greater(second.process_priority)
 	_step(RIGHT)
@@ -234,7 +243,9 @@ func test_a_line_of_three_unfolds_step_by_step_the_first_drawn_over_the_next() -
 	assert_array([first.visible, second.visible, third.visible]).is_equal([true, true, false])
 	_step(RIGHT)
 	_step(RIGHT)
-	assert_array([first.cell, second.cell, third.cell]).is_equal([Vector2i(8, 5), Vector2i(7, 5), Vector2i(6, 5)])
+	assert_array([first.cell, second.cell, third.cell]).is_equal(
+		[Vector2i(8, 5), Vector2i(7, 5), Vector2i(6, 5)]
+	)
 	assert_bool(third.visible).is_true()
 
 
@@ -276,7 +287,9 @@ func test_the_hook_and_enabled_keep_the_line_off_the_map() -> void:
 	assert_object(follower.get_parent()).is_null()
 	_world.followers.enabled = true
 	assert_object(follower.get_parent()).is_same(_player.get_parent())
-	_world.hooks.add(&"followers_shown", &"none_here", func(_shown: bool, _map: WgMap) -> bool: return false)
+	_world.hooks.add(
+		&"followers_shown", &"none_here", func(_shown: bool, _map: WgMap) -> bool: return false
+	)
 	_world.followers.remove(follower)
 	_world.followers.add(follower)
 	assert_object(follower.get_parent()).is_null()
@@ -316,7 +329,12 @@ func test_it_is_talked_to_like_any_character() -> void:
 	follower.add_child(talk)
 	_step(RIGHT)
 	_player.turn(LEFT)
-	assert_object(_world.walkers.interactable_at(get_tree(), _player.cell + _player.facing, 0, LEFT)).is_same(talk)
+	(
+		assert_object(
+			_world.walkers.interactable_at(get_tree(), _player.cell + _player.facing, 0, LEFT)
+		)
+		. is_same(talk)
+	)
 
 
 ## Maps saved for warps: a field with a spawn on (5, 5) and a house door on
@@ -325,7 +343,9 @@ func _town() -> void:
 	var build := MapBuilder.new(_world.sandbox)
 	var field := build.map(&"field", Vector2i(20, 20))
 	MapBuilder.spawn(field, "Spawn", Vector2(80, 80))
-	MapBuilder.door(field, "HouseDoor", Vector2(80, 64), &"house", &"Mat", WgDoor.Kind.CONTACT, DOWN)
+	MapBuilder.door(
+		field, "HouseDoor", Vector2(80, 64), &"house", &"Mat", WgDoor.Kind.CONTACT, DOWN
+	)
 	build.save("field", field)
 	var house := build.map(&"house", Vector2i(8, 8))
 	MapBuilder.door(house, "Mat", Vector2(32, 96), &"field", &"HouseDoor", WgDoor.Kind.EXIT, DOWN)
@@ -393,7 +413,9 @@ func test_crossing_a_seam_carries_the_line_on_in_step() -> void:
 	assert_object(follower.get_parent()).is_same(_world.maps.current.entities_node())
 	assert_bool(follower.visible).is_true()
 	assert_bool(follower.is_moving).is_true()
-	assert_that(follower.global_position).is_equal(_centre(Vector2i(2, 7)).lerp(_centre(Vector2i(2, 8)), 0.4))
+	assert_that(follower.global_position).is_equal(
+		_centre(Vector2i(2, 7)).lerp(_centre(Vector2i(2, 8)), 0.4)
+	)
 	_tick(0.15)
 	assert_that(follower.cell).is_equal(Vector2i(2, 8))
 

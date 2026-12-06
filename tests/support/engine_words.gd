@@ -6,5 +6,7 @@ extends RefCounted
 ## Empties Godot's translations, then loads the project's again.
 static func reset() -> void:
 	TranslationServer.clear()
-	for path: String in ProjectSettings.get_setting("internationalization/locale/translations", PackedStringArray()):
+	for path: String in ProjectSettings.get_setting(
+		"internationalization/locale/translations", PackedStringArray()
+	):
 		TranslationServer.add_translation(load(path) as Translation)

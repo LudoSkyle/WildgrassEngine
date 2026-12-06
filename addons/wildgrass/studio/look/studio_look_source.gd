@@ -8,14 +8,24 @@ extends RefCounted
 ## The `look` config's data of the Studio project whose `Data` folder is
 ## `data_folder`, its fonts in `fonts_folder` and its windowskins in
 ## `skins_folder`, its interface pictures in `interface_folder`.
-static func read(data_folder: String, fonts_folder: String, skins_folder: String, interface_folder: String) -> Dictionary:
-	var made := {"fonts_folder": fonts_folder, "skins_folder": skins_folder, "interface_folder": interface_folder}
+static func read(
+	data_folder: String, fonts_folder: String, skins_folder: String, interface_folder: String
+) -> Dictionary:
+	var made := {
+		"fonts_folder": fonts_folder,
+		"skins_folder": skins_folder,
+		"interface_folder": interface_folder
+	}
 	var texts := _json(data_folder.path_join("configs/texts_config.json"))
 	var fonts := {}
 	for written: Variant in (texts.get("fonts", {}) as Dictionary).get("ttfFiles", []):
 		if written is Dictionary:
 			var given: Dictionary = written
-			fonts[str(int(given.get("id", 0)))] = {"file": "%s.ttf" % given.get("name", ""), "size": int(given.get("size", 13)), "line": int(given.get("lineHeight", 16))}
+			fonts[str(int(given.get("id", 0)))] = {
+				"file": "%s.ttf" % given.get("name", ""),
+				"size": int(given.get("size", 13)),
+				"line": int(given.get("lineHeight", 16))
+			}
 	if not fonts.is_empty():
 		made["fonts"] = fonts
 	var messages: Dictionary = (texts.get("messages", {}) as Dictionary).get("any", {})

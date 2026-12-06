@@ -192,9 +192,17 @@ func _enter(next: Stage) -> void:
 func _show_arrival() -> void:
 	var black := get_node_or_null(veil) as CanvasItem
 	if black != null:
-		black.modulate.a = 1.0 - clampf(_time / fade_in_seconds, 0.0, 1.0) if fade_in_seconds > 0.0 else 0.0
+		black.modulate.a = (
+			1.0 - clampf(_time / fade_in_seconds, 0.0, 1.0) if fade_in_seconds > 0.0 else 0.0
+		)
 	if _time >= fade_in_seconds:
-		_arrival(clampf((_time - fade_in_seconds) / arrival_seconds, 0.0, 1.0) if arrival_seconds > 0.0 else 1.0)
+		_arrival(
+			(
+				clampf((_time - fade_in_seconds) / arrival_seconds, 0.0, 1.0)
+				if arrival_seconds > 0.0
+				else 1.0
+			)
+		)
 	else:
 		_arrival(0.0)
 

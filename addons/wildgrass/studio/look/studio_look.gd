@@ -11,7 +11,9 @@ const SHADOW_COPIES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]
 ## The builder of `skin`: `message_box` for a skin named `m_…`, else
 ## `generic`; `[x, y, width, height, left, top, right, bottom]`.
 static func builder_of(skin: String, builders: Dictionary) -> Array:
-	var found: Array = builders.get("message_box" if skin.to_lower().begins_with("m_") else "generic", [16, 16, 8, 8, 16, 8])
+	var found: Array = builders.get(
+		"message_box" if skin.to_lower().begins_with("m_") else "generic", [16, 16, 8, 8, 16, 8]
+	)
 	var made := found.duplicate()
 	if made.size() == 6:
 		made.append_array([made[4], made[5]])
@@ -183,7 +185,10 @@ static func follow_shadow(text: Control) -> void:
 ## one pixel right and down, never grown, for labels and rich texts. Built
 ## once for the look, then shared: not to be changed.
 static func text_theme(look: WgStudioLookConfig) -> Theme:
-	var key := "text_theme " + var_to_str([look.fonts_folder, look.fonts, look.text_color, look.shadow_color])
+	var key := (
+		"text_theme "
+		+ var_to_str([look.fonts_folder, look.fonts, look.text_color, look.shadow_color])
+	)
 	if not look.built.has(key):
 		look.built[key] = _new_text_theme(look)
 	return look.built[key]
@@ -197,12 +202,16 @@ static func _new_text_theme(look: WgStudioLookConfig) -> Theme:
 	theme.default_font_size = font_size(look, "0")
 	var separation := maxi(line_height(look, "0") - font_size(look, "0"), 0)
 	for type: StringName in [&"RichTextLabel", &"Label"]:
-		theme.set_color(&"default_color" if type == &"RichTextLabel" else &"font_color", type, look.text_color)
+		theme.set_color(
+			&"default_color" if type == &"RichTextLabel" else &"font_color", type, look.text_color
+		)
 		theme.set_color(&"font_shadow_color", type, look.shadow_color)
 		theme.set_constant(&"shadow_offset_x", type, 1)
 		theme.set_constant(&"shadow_offset_y", type, 1)
 		theme.set_constant(&"shadow_outline_size", type, 0)
-		theme.set_constant(&"line_separation" if type == &"RichTextLabel" else &"line_spacing", type, separation)
+		theme.set_constant(
+			&"line_separation" if type == &"RichTextLabel" else &"line_spacing", type, separation
+		)
 	return theme
 
 
@@ -211,8 +220,20 @@ static func _new_text_theme(look: WgStudioLookConfig) -> Theme:
 ## for its choices, `StudioName` for the speaker's window. Built once for
 ## the look, then shared: not to be changed.
 static func message_theme(look: WgStudioLookConfig) -> Theme:
-	var key := "message_theme " + var_to_str([look.fonts_folder, look.fonts, look.text_color, look.shadow_color,
-		look.skins_folder, look.frames, look.builders])
+	var key := (
+		"message_theme "
+		+ var_to_str(
+			[
+				look.fonts_folder,
+				look.fonts,
+				look.text_color,
+				look.shadow_color,
+				look.skins_folder,
+				look.frames,
+				look.builders
+			]
+		)
+	)
 	if not look.built.has(key):
 		look.built[key] = _new_message_theme(look)
 	return look.built[key]
@@ -220,11 +241,19 @@ static func message_theme(look: WgStudioLookConfig) -> Theme:
 
 static func _new_message_theme(look: WgStudioLookConfig) -> Theme:
 	var theme := _new_text_theme(look)
-	for state: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color", &"font_focus_color", &"font_hover_pressed_color"]:
+	for state: StringName in [
+		&"font_color",
+		&"font_pressed_color",
+		&"font_hover_color",
+		&"font_focus_color",
+		&"font_hover_pressed_color"
+	]:
 		theme.set_color(state, &"Button", look.text_color)
 	theme.set_color(&"font_disabled_color", &"Button", Color("606060"))
 	theme.set_color(&"font_outline_color", &"Button", look.shadow_color)
-	for state: StringName in [&"normal", &"pressed", &"hover", &"focus", &"disabled", &"hover_pressed"]:
+	for state: StringName in [
+		&"normal", &"pressed", &"hover", &"focus", &"disabled", &"hover_pressed"
+	]:
 		theme.set_stylebox(state, &"Button", StyleBoxEmpty.new())
 	for frame: Variant in look.frames:
 		var skin_name := str((frame as Dictionary).get("skin", "")) if frame is Dictionary else ""
@@ -243,5 +272,7 @@ static func _new_message_theme(look: WgStudioLookConfig) -> Theme:
 	var plain := skin(look, "message")
 	if plain != null:
 		theme.set_type_variation(&"StudioName", &"PanelContainer")
-		theme.set_stylebox(&"panel", &"StudioName", skin_box(plain, builder_of("message", look.builders)))
+		theme.set_stylebox(
+			&"panel", &"StudioName", skin_box(plain, builder_of("message", look.builders))
+		)
 	return theme

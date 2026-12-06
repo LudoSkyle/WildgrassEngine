@@ -13,7 +13,14 @@ func _init(_battle: WgBattle, on_side: int) -> void:
 	counter = 5
 
 
-func on_stat_decrease_prevention(battle: WgBattle, target: WgBattler, _stat: StringName, _stages: int, launcher: WgBattler, _move: WgMove) -> StringName:
+func on_stat_decrease_prevention(
+	battle: WgBattle,
+	target: WgBattler,
+	_stat: StringName,
+	_stages: int,
+	launcher: WgBattler,
+	_move: WgMove
+) -> StringName:
 	if target.side != side or launcher == null or launcher.side == side:
 		return &""
 	battle.say("wg.battle.mist.protected", {"pokemon": target.name()}, target)

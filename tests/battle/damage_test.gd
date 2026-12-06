@@ -97,8 +97,29 @@ func test_damage_is_at_most_the_target_s_hp() -> void:
 
 
 func test_the_stages_as_the_reference_counts_them() -> void:
-	assert_array([BattleFormulas.stage_factor(-6), BattleFormulas.stage_factor(-1), BattleFormulas.stage_factor(0), BattleFormulas.stage_factor(2), BattleFormulas.stage_factor(6)]).is_equal([0.25, 2.0 / 3.0, 1.0, 2.0, 4.0])
-	assert_array([BattleFormulas.accuracy_factor(-6), BattleFormulas.accuracy_factor(-1), BattleFormulas.accuracy_factor(3), BattleFormulas.accuracy_factor(6)]).is_equal([1.0 / 3.0, 0.75, 2.0, 3.0])
+	(
+		assert_array(
+			[
+				BattleFormulas.stage_factor(-6),
+				BattleFormulas.stage_factor(-1),
+				BattleFormulas.stage_factor(0),
+				BattleFormulas.stage_factor(2),
+				BattleFormulas.stage_factor(6)
+			]
+		)
+		. is_equal([0.25, 2.0 / 3.0, 1.0, 2.0, 4.0])
+	)
+	(
+		assert_array(
+			[
+				BattleFormulas.accuracy_factor(-6),
+				BattleFormulas.accuracy_factor(-1),
+				BattleFormulas.accuracy_factor(3),
+				BattleFormulas.accuracy_factor(6)
+			]
+		)
+		. is_equal([1.0 / 3.0, 0.75, 2.0, 3.0])
+	)
 
 
 func test_critical_hits_by_stage() -> void:
@@ -122,7 +143,12 @@ func test_critical_hits_by_stage() -> void:
 	always.critical_rate = 4
 	var said := []
 	for _try in 200:
-		said.append([BattleFormulas.is_critical(battle, user, target, never), BattleFormulas.is_critical(battle, user, target, always)])
+		said.append(
+			[
+				BattleFormulas.is_critical(battle, user, target, never),
+				BattleFormulas.is_critical(battle, user, target, always)
+			]
+		)
 	assert_bool(said.all(func(pair: Array) -> bool: return pair == [false, true])).is_true()
 
 

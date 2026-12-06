@@ -21,7 +21,10 @@ const ON_TOP_Z := 100
 ## A tick of a sheet animation: RPG Maker's 60 a second.
 const SHEET_TICK := 1.0 / 60.0
 const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
-	Vector2i.DOWN: "down", Vector2i.UP: "up", Vector2i.LEFT: "left", Vector2i.RIGHT: "right",
+	Vector2i.DOWN: "down",
+	Vector2i.UP: "up",
+	Vector2i.LEFT: "left",
+	Vector2i.RIGHT: "right",
 }
 
 @export var facing := Vector2i.DOWN
@@ -255,9 +258,13 @@ func animate_sheet(cells: Array[Vector2i], ticks: int, options := {}) -> void:
 		_before_pose = {"sheet": shown.sheet, "facing": facing}
 		shown.sheet = pose
 	_sheet_animation = {
-		"cells": cells.duplicate(), "delay": maxi(ticks, 1), "repeat": options.get("repeat", false),
-		"last_frame_delay": bool(options.get("last_frame_delay", false)), "reset_at_end": bool(options.get("reset_at_end", false)),
-		"counter": -1, "index": 0,
+		"cells": cells.duplicate(),
+		"delay": maxi(ticks, 1),
+		"repeat": options.get("repeat", false),
+		"last_frame_delay": bool(options.get("last_frame_delay", false)),
+		"reset_at_end": bool(options.get("reset_at_end", false)),
+		"counter": -1,
+		"index": 0,
 	}
 	_sheet_time = 0.0
 	_tick_sheet()
@@ -272,7 +279,10 @@ func is_sheet_animating() -> bool:
 
 ## True while a sheet animation runs that ends: not one repeating for ever.
 func is_sheet_animation_ending() -> bool:
-	return is_sheet_animating() and not (_sheet_animation["repeat"] is bool and _sheet_animation["repeat"])
+	return (
+		is_sheet_animating()
+		and not (_sheet_animation["repeat"] is bool and _sheet_animation["repeat"])
+	)
 
 
 ## True while it shows a pose (`animate_sheet`'s `sheet`).
@@ -319,7 +329,13 @@ func turn_toward(target: Node2D) -> void:
 	var offset := walkers.tiles.cell_of(target.global_position) - _cell
 	if offset == Vector2i.ZERO:
 		return
-	turn(Vector2i(signi(offset.x), 0) if absi(offset.x) >= absi(offset.y) else Vector2i(0, signi(offset.y)))
+	turn(
+		(
+			Vector2i(signi(offset.x), 0)
+			if absi(offset.x) >= absi(offset.y)
+			else Vector2i(0, signi(offset.y))
+		)
+	)
 
 
 ## True if a step in `direction` would start now: free, or a ledge to jump.
@@ -371,7 +387,9 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 		var via := _diagonal_via(direction)
 		if via == Vector2i.ZERO:
 			return false
-		next_level = tiles.level_after(_cell + via, direction - via, tiles.level_after(_cell, via, level))
+		next_level = tiles.level_after(
+			_cell + via, direction - via, tiles.level_after(_cell, via, level)
+		)
 	elif jumps and tiles.is_ledge(_cell, direction, level):
 		# A ledge is jumped, never walked onto that way: with nowhere to
 		# land, the step is refused.
@@ -507,7 +525,13 @@ func jump_by(offset: Vector2i, seconds: float, height := 0.0) -> bool:
 	var tiles := walkers.tiles
 	var landing := _cell + offset
 	if offset != Vector2i.ZERO:
-		_face(Vector2i(signi(offset.x), 0) if absi(offset.x) > absi(offset.y) else Vector2i(0, signi(offset.y)))
+		_face(
+			(
+				Vector2i(signi(offset.x), 0)
+				if absi(offset.x) > absi(offset.y)
+				else Vector2i(0, signi(offset.y))
+			)
+		)
 		if walkers.maps.map_at(tiles.center_of(landing)) == null:
 			return false
 		if not passes_walls and tiles.is_solid(landing, level):
@@ -554,9 +578,22 @@ func _face(direction: Vector2i) -> void:
 
 
 func _valid(direction: Vector2i, diagonal := false) -> bool:
-	if DIRECTION_NAMES.has(direction) or (diagonal and absi(direction.x) == 1 and absi(direction.y) == 1):
+	if (
+		DIRECTION_NAMES.has(direction)
+		or (diagonal and absi(direction.x) == 1 and absi(direction.y) == 1)
+	):
 		return true
-	walkers.log.error(&"walking", ("%s is not a step to a cell around" if diagonal else "%s is not up, down, left or right") % direction)
+	walkers.log.error(
+		&"walking",
+		(
+			(
+				"%s is not a step to a cell around"
+				if diagonal
+				else "%s is not up, down, left or right"
+			)
+			% direction
+		)
+	)
 	return false
 
 
@@ -566,7 +603,10 @@ func _diagonal_via(direction: Vector2i) -> Vector2i:
 	var tiles := walkers.tiles
 	for via: Vector2i in [Vector2i(0, direction.y), Vector2i(direction.x, 0)]:
 		var rest := direction - via
-		if tiles.can_step(_cell, via, level, self) and tiles.can_step(_cell + via, rest, tiles.level_after(_cell, via, level), self):
+		if (
+			tiles.can_step(_cell, via, level, self)
+			and tiles.can_step(_cell + via, rest, tiles.level_after(_cell, via, level), self)
+		):
 			return via
 	return Vector2i.ZERO
 
@@ -576,7 +616,12 @@ func _lift() -> void:
 	if _sprite != null:
 		var height := 0.0
 		if is_jumping:
-			height = (_jump_height if _jump_height > 0.0 else walkers.movement().jump_height) * 4.0 * _progress * (1.0 - _progress)
+			height = (
+				(_jump_height if _jump_height > 0.0 else walkers.movement().jump_height)
+				* 4.0
+				* _progress
+				* (1.0 - _progress)
+			)
 		_sprite.position = _sprite_rest + look_offset - Vector2(0.0, height)
 	if _shadow != null:
 		if _shadow is Node2D:
@@ -608,7 +653,10 @@ func _animate() -> void:
 	var frames := _sprite.sprite_frames
 	if state == "turn":
 		var turn_name := "turn" + suffix
-		if frames.has_animation(turn_name) and not (_sprite.animation == turn_name and not _sprite.is_playing()):
+		if (
+			frames.has_animation(turn_name)
+			and not (_sprite.animation == turn_name and not _sprite.is_playing())
+		):
 			_play(turn_name, 1.0)
 			return
 		_turning = false
@@ -616,7 +664,17 @@ func _animate() -> void:
 	if frames.has_animation(state + suffix):
 		var scale := 1.0
 		if is_moving and not always_stepping:
-			scale = _cadence(state + suffix, _pace / (walkers.movement().run_pace if state == "run" else walkers.movement().walk_pace))
+			scale = _cadence(
+				state + suffix,
+				(
+					_pace
+					/ (
+						walkers.movement().run_pace
+						if state == "run"
+						else walkers.movement().walk_pace
+					)
+				)
+			)
 		_play(state + suffix, scale)
 	elif state == "idle":
 		if frames.has_animation("walk" + suffix):
@@ -624,7 +682,14 @@ func _animate() -> void:
 			_sprite.frame = 0
 			_sprite.pause()
 	elif frames.has_animation("walk" + suffix):
-		_play("walk" + suffix, _cadence("walk" + suffix, _pace / walkers.movement().walk_pace) if is_moving and not always_stepping else 1.0)
+		_play(
+			"walk" + suffix,
+			(
+				_cadence("walk" + suffix, _pace / walkers.movement().walk_pace)
+				if is_moving and not always_stepping
+				else 1.0
+			)
+		)
 	if _legs_still():
 		_sprite.pause()
 
@@ -696,14 +761,21 @@ func _row_direction(row: int) -> Vector2i:
 		rows = (_sprite as WgCharacterSprite).rows_order
 	if row < 0 or row >= rows.size():
 		return Vector2i.ZERO
-	return DIRECTION_NAMES.find_key(rows[row]) if DIRECTION_NAMES.values().has(rows[row]) else Vector2i.ZERO
+	return (
+		DIRECTION_NAMES.find_key(rows[row])
+		if DIRECTION_NAMES.values().has(rows[row])
+		else Vector2i.ZERO
+	)
 
 
 ## Shows column `sheet_cell.x` of its walk facing its row's way.
 func _show_cell(sheet_cell: Vector2i) -> void:
 	var direction := _row_direction(sheet_cell.y)
 	var walk := "walk_" + DIRECTION_NAMES[direction if direction != Vector2i.ZERO else facing]
-	if _sprite.sprite_frames.has_animation(walk) and sheet_cell.x < _sprite.sprite_frames.get_frame_count(walk):
+	if (
+		_sprite.sprite_frames.has_animation(walk)
+		and sheet_cell.x < _sprite.sprite_frames.get_frame_count(walk)
+	):
 		_sprite.animation = walk
 		_sprite.frame = sheet_cell.x
 		_sprite.pause()

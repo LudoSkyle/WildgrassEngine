@@ -35,13 +35,35 @@ const PLURAL_TEXTS := 9001
 const MOVE_NAME_TEXTS := 100006
 ## Fields every Studio item has; the others go to `data`.
 const FIELDS: Array[String] = [
-	"klass", "id", "dbSymbol", "icon", "price", "socket", "position", "isLimited", "isMapUsable", "isHoldable",
+	"klass",
+	"id",
+	"dbSymbol",
+	"icon",
+	"price",
+	"socket",
+	"position",
+	"isLimited",
+	"isMapUsable",
+	"isHoldable",
 	"isBattleUsable",
 ]
 ## The balls' catch rules (feature 33), by Studio's id: `<rule>_ball`.
 const CATCH_RULES: Array[StringName] = [
-	&"beast", &"dive", &"dream", &"dusk", &"fast", &"heavy", &"level", &"love", &"lure", &"moon", &"nest", &"net",
-	&"quick", &"repeat", &"timer",
+	&"beast",
+	&"dive",
+	&"dream",
+	&"dusk",
+	&"fast",
+	&"heavy",
+	&"level",
+	&"love",
+	&"lure",
+	&"moon",
+	&"nest",
+	&"net",
+	&"quick",
+	&"repeat",
+	&"timer",
 ]
 ## The balls whose rule already gives what Studio's rate says: their rate
 ## 1, else counted twice (Studio's Dive Ball says 3.5, its rule ×3.5 on
@@ -55,38 +77,88 @@ const CAUGHT_HEAL: Array[StringName] = [&"heal_ball"]
 const THIEVES: Array[StringName] = [&"rocket_ball"]
 ## Studio's items of the bare kind `HealingItem` the engine uses in a
 ## battle (feature 33), by id.
-const BATTLE_KINDS: Dictionary[StringName, StringName] = {&"dire_hit": &"focus", &"guard_spec": &"mist"}
+const BATTLE_KINDS: Dictionary[StringName, StringName] = {
+	&"dire_hit": &"focus", &"guard_spec": &"mist"
+}
 
 ## Studio's statuses an item cures, as the engine's; confusion a battle's
 ## (feature 33), flinch left out.
 const STATUSES: Dictionary[String, StringName] = {
-	"POISONED": &"poison", "PARALYZED": &"paralysis", "BURN": &"burn", "ASLEEP": &"sleep",
-	"FROZEN": &"freeze", "TOXIC": &"toxic", "DEATH": &"fainted", "CONFUSED": &"confusion",
+	"POISONED": &"poison",
+	"PARALYZED": &"paralysis",
+	"BURN": &"burn",
+	"ASLEEP": &"sleep",
+	"FROZEN": &"freeze",
+	"TOXIC": &"toxic",
+	"DEATH": &"fainted",
+	"CONFUSED": &"confusion",
 }
 ## Studio's stats an item boosts, as the engine's; their stages a battle's
 ## (feature 33).
 const STATS: Dictionary[String, StringName] = {
-	"HP": &"hp", "ATK": &"attack", "DFE": &"defense", "SPD": &"speed", "ATS": &"special_attack", "DFS": &"special_defense",
-	"ATK_STAGE": &"attack", "DFE_STAGE": &"defense", "SPD_STAGE": &"speed", "ATS_STAGE": &"special_attack",
-	"DFS_STAGE": &"special_defense", "ACC_STAGE": &"accuracy", "EVA_STAGE": &"evasion",
+	"HP": &"hp",
+	"ATK": &"attack",
+	"DFE": &"defense",
+	"SPD": &"speed",
+	"ATS": &"special_attack",
+	"DFS": &"special_defense",
+	"ATK_STAGE": &"attack",
+	"DFE_STAGE": &"defense",
+	"SPD_STAGE": &"speed",
+	"ATS_STAGE": &"special_attack",
+	"DFS_STAGE": &"special_defense",
+	"ACC_STAGE": &"accuracy",
+	"EVA_STAGE": &"evasion",
 }
 ## Studio's mints, by id: the nature each gives.
 const MINTS: Array[StringName] = [
-	&"lonely", &"adamant", &"naughty", &"brave", &"bold", &"impish", &"lax", &"relaxed", &"modest", &"mild",
-	&"rash", &"quiet", &"calm", &"gentle", &"careful", &"sassy", &"timid", &"hasty", &"jolly", &"naive", &"serious",
+	&"lonely",
+	&"adamant",
+	&"naughty",
+	&"brave",
+	&"bold",
+	&"impish",
+	&"lax",
+	&"relaxed",
+	&"modest",
+	&"mild",
+	&"rash",
+	&"quiet",
+	&"calm",
+	&"gentle",
+	&"careful",
+	&"sassy",
+	&"timid",
+	&"hasty",
+	&"jolly",
+	&"naive",
+	&"serious",
 ]
 ## Studio's kinds of items that work on a Pokémon or start a common event
 ## as the engine's kinds: the engine's kind and its fields, read from
 ## Studio's.
 const EFFECTS: Dictionary[StringName, StringName] = {
-	&"constant_heal": &"heal", &"rate_heal": &"heal", &"status_heal": &"heal",
-	&"status_constant_heal": &"heal", &"status_rate_heal": &"heal",
-	&"pp_heal": &"pp", &"all_pp_heal": &"all_pp", &"pp_increase": &"pp_up", &"ev_boost": &"ev",
-	&"level_increase": &"level_increase", &"repel": &"repel", &"event": &"event",
-	&"stat_boost": &"stat_boost", &"fleeing": &"fleeing",
+	&"constant_heal": &"heal",
+	&"rate_heal": &"heal",
+	&"status_heal": &"heal",
+	&"status_constant_heal": &"heal",
+	&"status_rate_heal": &"heal",
+	&"pp_heal": &"pp",
+	&"all_pp_heal": &"all_pp",
+	&"pp_increase": &"pp_up",
+	&"ev_boost": &"ev",
+	&"level_increase": &"level_increase",
+	&"repel": &"repel",
+	&"event": &"event",
+	&"stat_boost": &"stat_boost",
+	&"fleeing": &"fleeing",
 }
 ## Facing a pond, the sea or rapids: the reference's water to fish in.
-const FACING_WATER := "faces:system_tag=pond|faces:system_tag=sea|faces:system_tag=rapids_left|faces:system_tag=rapids_right|faces:system_tag=rapids_up|faces:system_tag=rapids_down"
+const FACING_WATER := (
+	"faces:system_tag=pond|faces:system_tag=sea|"
+	+ "faces:system_tag=rapids_left|faces:system_tag=rapids_right|"
+	+ "faces:system_tag=rapids_up|faces:system_tag=rapids_down"
+)
 ## The reference's conditions of the items that start a common event
 ## (feature 32), by common event: the bikes, on one or outdoors or in a
 ## cave (switches 23 or 17, 20, 21); the Escape Rope and Dig, in a cave;
@@ -102,8 +174,7 @@ const EVENT_CONDITIONS: Dictionary[int, String] = {
 	24: FACING_WATER,
 }
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 
 var _paths: _Paths
 
@@ -119,7 +190,9 @@ func _init(paths: _Paths, logger: _Log) -> void:
 static func effect(kind: StringName, id: StringName, data: Dictionary) -> Dictionary:
 	var friendship := -int(data.get("loyalty_malus", 0))
 	if String(id).ends_with("_mint") and StringName(String(id).trim_suffix("_mint")) in MINTS:
-		return {"kind": &"nature", "fields": {"nature": StringName(String(id).trim_suffix("_mint"))}}
+		return {
+			"kind": &"nature", "fields": {"nature": StringName(String(id).trim_suffix("_mint"))}
+		}
 	if BATTLE_KINDS.has(id):
 		return {"kind": BATTLE_KINDS[id], "fields": {"friendship": friendship}}
 	match EFFECTS.get(kind, &""):
@@ -128,22 +201,59 @@ static func effect(kind: StringName, id: StringName, data: Dictionary) -> Dictio
 			for status: Variant in data.get("status_list", []):
 				if STATUSES.has(str(status)):
 					statuses.append(STATUSES[str(status)])
-			return {"kind": &"heal", "fields": {"hp": int(data.get("hp_count", 0)), "hp_rate": float(data.get("hp_rate", 0.0)), "statuses": statuses, "friendship": friendship}}
+			return {
+				"kind": &"heal",
+				"fields":
+				{
+					"hp": int(data.get("hp_count", 0)),
+					"hp_rate": float(data.get("hp_rate", 0.0)),
+					"statuses": statuses,
+					"friendship": friendship
+				}
+			}
 		&"pp", &"all_pp":
-			return {"kind": EFFECTS[kind], "fields": {"pp": int(data.get("pp_count", 0)), "friendship": friendship}}
+			return {
+				"kind": EFFECTS[kind],
+				"fields": {"pp": int(data.get("pp_count", 0)), "friendship": friendship}
+			}
 		&"pp_up":
-			return {"kind": &"pp_up", "fields": {"max": bool(data.get("is_max", false)), "friendship": friendship}}
+			return {
+				"kind": &"pp_up",
+				"fields": {"max": bool(data.get("is_max", false)), "friendship": friendship}
+			}
 		&"ev":
-			return {"kind": &"ev", "fields": {"stat": STATS.get(str(data.get("stat", "")), &""), "count": int(data.get("count", 0)), "friendship": friendship}}
+			return {
+				"kind": &"ev",
+				"fields":
+				{
+					"stat": STATS.get(str(data.get("stat", "")), &""),
+					"count": int(data.get("count", 0)),
+					"friendship": friendship
+				}
+			}
 		&"level_increase":
-			return {"kind": &"level_increase", "fields": {"levels": int(data.get("level_count", 1)), "friendship": friendship}}
+			return {
+				"kind": &"level_increase",
+				"fields": {"levels": int(data.get("level_count", 1)), "friendship": friendship}
+			}
 		&"repel":
 			return {"kind": &"repel", "fields": {"steps": int(data.get("repel_count", 0))}}
 		&"event":
 			var number := int(data.get("event_id", 0))
-			return {"kind": &"event", "fields": {"common_event": number, "condition": EVENT_CONDITIONS.get(number, "")}}
+			return {
+				"kind": &"event",
+				"fields": {"common_event": number, "condition": EVENT_CONDITIONS.get(number, "")}
+			}
 		&"stat_boost":
-			return {"kind": &"stat_boost", "fields": {"stat": STATS.get(str(data.get("stat", "")), &""), "count": int(data.get("count", 1)), "friendship": friendship}}
+			return {
+				"kind": &"stat_boost",
+				"fields":
+				{
+					"stat": STATS.get(str(data.get("stat", "")), &""),
+					"count": int(data.get("count", 1)),
+					"friendship": friendship
+				}
+			}
 		&"fleeing":
 			return {"kind": &"fleeing", "fields": {}}
 	return {}
@@ -155,7 +265,9 @@ static func effect(kind: StringName, id: StringName, data: Dictionary) -> Dictio
 ## what it does once it caught; `thief` for one that catches a trainer's.
 static func ball(id: StringName, data: Dictionary) -> Dictionary:
 	var added := {}
-	var rule := StringName(String(id).trim_suffix("_ball")) if String(id).ends_with("_ball") else &""
+	var rule := (
+		StringName(String(id).trim_suffix("_ball")) if String(id).ends_with("_ball") else &""
+	)
 	var rate := float(data.get("catch_rate", 1.0))
 	if rule in CATCH_RULES:
 		added["catch_rule"] = rule
@@ -246,9 +358,13 @@ func read(id: StringName) -> WgItem:
 	# and drain rate in hours, its yields.
 	if bool(data.get("isBerry", false)) and data.get("berryData") is Dictionary:
 		var berry: Dictionary = data["berryData"]
-		item.data["berry"] = {"growth_hours": float(berry.get("growth", 0)), "drain_hours": float(berry.get("drainRate", 0)),
-			"min_yield": int(berry.get("minYield", 1)), "max_yield": int(berry.get("maxYield", 1)),
-			"tag": "{text:%d:%d}" % [BERRY_TEXTS, berry_line(number)]}
+		item.data["berry"] = {
+			"growth_hours": float(berry.get("growth", 0)),
+			"drain_hours": float(berry.get("drainRate", 0)),
+			"min_yield": int(berry.get("minYield", 1)),
+			"max_yield": int(berry.get("maxYield", 1)),
+			"tag": "{text:%d:%d}" % [BERRY_TEXTS, berry_line(number)]
+		}
 	if str(id) in WATERING_CANS:
 		item.kind = &"watering_can"
 	return item
@@ -267,7 +383,11 @@ static func berry_line(number: int) -> int:
 ## Studio's number of move `id`; 0 if the project has none.
 func _move_number(id: String) -> int:
 	var path := _paths.resolve(&"data", "Studio/moves/%s.json" % id)
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if not id.is_empty() and FileAccess.file_exists(path) else null
+	var parsed: Variant = (
+		JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not id.is_empty() and FileAccess.file_exists(path)
+		else null
+	)
 	return int((parsed as Dictionary).get("id", 0)) if parsed is Dictionary else 0
 
 

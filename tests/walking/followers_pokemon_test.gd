@@ -82,8 +82,12 @@ func test_the_engines_pokemon_shows_its_sheet_stepping_at_the_end_of_the_line() 
 
 func test_the_form_shiny_and_female_pick_their_pictures() -> void:
 	assert_object(_sheet(_world.followers.follow_pokemon(&"vulpix", 0, true))).is_same(_shiny)
-	assert_object(_sheet(_world.followers.follow_pokemon(&"vulpix", 0, true, true))).is_same(_shiny_female)
-	assert_object(_sheet(_world.followers.follow_pokemon(&"vulpix", 0, false, true))).is_same(_plain)
+	assert_object(_sheet(_world.followers.follow_pokemon(&"vulpix", 0, true, true))).is_same(
+		_shiny_female
+	)
+	assert_object(_sheet(_world.followers.follow_pokemon(&"vulpix", 0, false, true))).is_same(
+		_plain
+	)
 	var alolan := _world.followers.follow_pokemon(&"vulpix", 1)
 	assert_object(_sheet(alolan)).is_same(_alolan)
 	assert_int(alolan.form).is_equal(1)
@@ -113,7 +117,12 @@ func test_an_unknown_species_or_one_without_a_sheet_is_logged_and_nobody_follows
 	assert_object(_world.followers.follow_pokemon(&"ghost")).is_null()
 	assert_float(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)).is_equal(nodes)
 	assert_array(_world.followers.line).is_empty()
-	assert_array(_world.logged).contains(["ERROR no species 'missingno' to follow", "ERROR 'ghost' has no character picture to follow with"])
+	assert_array(_world.logged).contains(
+		[
+			"ERROR no species 'missingno' to follow",
+			"ERROR 'ghost' has no character picture to follow with"
+		]
+	)
 
 
 func test_a_games_scene_and_its_own_dressing() -> void:
@@ -146,7 +155,14 @@ func test_the_part_saves_the_line_and_puts_it_back_hidden() -> void:
 	_world.followers.follow_pokemon(&"vulpix", 1, true, true)
 	_world.followers.enabled = false
 	var saved := _world.followers.state()
-	assert_dict(saved).is_equal({"enabled": false, "people": [friend_path], "party": false, "pokemon": {"species": "vulpix", "form": 1, "shiny": true, "female": true}})
+	assert_dict(saved).is_equal(
+		{
+			"enabled": false,
+			"people": [friend_path],
+			"party": false,
+			"pokemon": {"species": "vulpix", "form": 1, "shiny": true, "female": true}
+		}
+	)
 	assert_str(_world.logged.back()).contains("Coded was made in code: it is not saved")
 	_world.followers.restore(JSON.parse_string(JSON.stringify(saved)))
 	assert_bool(_world.followers.enabled).is_false()
@@ -176,7 +192,9 @@ func test_a_new_game_empties_the_line_and_turns_following_on() -> void:
 	assert_bool(_world.followers.enabled).is_true()
 	_world.followers.restore({"people": ["res://nowhere.tscn"]})
 	assert_array(_world.followers.line).is_empty()
-	assert_str(_world.logged.back()).contains("the saved follower 'res://nowhere.tscn' is not a WgFollower scene")
+	assert_str(_world.logged.back()).contains(
+		"the saved follower 'res://nowhere.tscn' is not a WgFollower scene"
+	)
 
 
 ## A Pokémon of the party, written by hand.

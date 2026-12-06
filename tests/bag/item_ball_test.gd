@@ -92,7 +92,9 @@ func test_taken_it_goes_in_the_bag_says_its_name_and_is_gone() -> void:
 	_field()
 	var ball := _ball(Vector2i(5, 4), 3)
 	var gifts: Array[String] = []
-	_world.bag.given.connect(func(id: StringName, count: int) -> void: gifts.append("%s %d" % [id, count]))
+	_world.bag.given.connect(
+		func(id: StringName, count: int) -> void: gifts.append("%s %d" % [id, count])
+	)
 	_interact()
 	assert_int(_world.bag.count(&"potion")).is_equal(3)
 	assert_array(gifts).is_equal(["potion 3"])
@@ -127,7 +129,17 @@ func test_a_ball_taken_is_gone_from_its_map_on_every_load() -> void:
 	_world.maps.traveller = Node2D.new()
 	await _world.maps.go_to(&"town", &"Spawn")
 	var shown := _world.maps.current.get_node("Entities/Ball")
-	assert_int(shown.get_children(true).filter(func(child: Node) -> bool: return child is WgShowIf).size()).is_equal(1)
+	(
+		assert_int(
+			(
+				shown
+				. get_children(true)
+				. filter(func(child: Node) -> bool: return child is WgShowIf)
+				. size()
+			)
+		)
+		. is_equal(1)
+	)
 	_world.story.set_flag(_world.story.local(shown, &"taken"))
 	await _world.maps.reload(&"none")
 	assert_bool(_world.maps.current.entities_node().has_node("Ball")).is_false()
@@ -151,7 +163,17 @@ func test_a_child_of_a_ball_may_bear_any_name() -> void:
 	await _world.maps.go_to(&"town", &"Spawn")
 	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	var shown := _world.maps.current.get_node("Entities/Ball")
-	assert_int(shown.get_children(true).filter(func(child: Node) -> bool: return child is WgShowIf).size()).is_equal(2)
+	(
+		assert_int(
+			(
+				shown
+				. get_children(true)
+				. filter(func(child: Node) -> bool: return child is WgShowIf)
+				. size()
+			)
+		)
+		. is_equal(2)
+	)
 	_world.story.set_flag(_world.story.local(shown, &"taken"))
 	await _world.maps.reload(&"none")
 	assert_bool(_world.maps.current.entities_node().has_node("Ball")).is_false()

@@ -28,13 +28,19 @@ func test_registered_then_the_folder_s_then_a_source_s() -> void:
 	ResourceSaver.save(water, _world.sandbox.root + "types/water.tres")
 	var fire := _type(&"fire")
 	_world.types.register(fire)
-	_world.types.add_source(func(id: StringName) -> WgType: return _type(&"") if id == &"ice" else null, func() -> Array: return [&"ice"])
+	_world.types.add_source(
+		func(id: StringName) -> WgType: return _type(&"") if id == &"ice" else null,
+		func() -> Array: return [&"ice"]
+	)
 	assert_object(_world.types.find(&"fire")).is_same(fire)
 	assert_str(_world.types.find(&"water").name).is_equal("Water")
 	assert_str(_world.types.find(&"ice").id).is_equal("ice")
 	assert_bool(_world.types.has(&"shadow")).is_false()
 	assert_array(_world.types.ids()).contains_exactly_in_any_order([&"fire", &"ice", &"water"])
-	assert_array(_world.types.all().map(func(type: WgType) -> StringName: return type.id)).is_equal([&"fire", &"ice", &"water"])
+	(
+		assert_array(_world.types.all().map(func(type: WgType) -> StringName: return type.id))
+		. is_equal([&"fire", &"ice", &"water"])
+	)
 
 
 func test_factors_multiply_and_a_type_not_named_counts_1() -> void:
@@ -54,4 +60,6 @@ func test_an_unknown_type_is_logged_once_and_counts_1() -> void:
 	assert_float(_world.types.factor(&"fire", [&"grass", &"steel"])).is_equal(2.0)
 	assert_float(_world.types.factor(&"shadow", [&"grass"])).is_equal(1.0)
 	assert_float(_world.types.factor(&"shadow", [&"grass"])).is_equal(1.0)
-	assert_array(_world.logged).is_equal(["ERROR unknown type 'steel'", "ERROR unknown type 'shadow'"])
+	assert_array(_world.logged).is_equal(
+		["ERROR unknown type 'steel'", "ERROR unknown type 'shadow'"]
+	)

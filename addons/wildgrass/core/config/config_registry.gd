@@ -26,10 +26,18 @@ func _init(paths: _Paths, logger: _Log) -> void:
 ## new script extends the old one. Returns false if refused.
 func register(config_name: StringName, script: GDScript, file: String) -> bool:
 	if not _extends(script, WgConfig):
-		_log.error(&"config", "%s: %s does not extend WgConfig" % [config_name, script.resource_path])
+		_log.error(
+			&"config", "%s: %s does not extend WgConfig" % [config_name, script.resource_path]
+		)
 		return false
 	if _entries.has(config_name) and not _extends(script, _entries[config_name]["script"]):
-		_log.error(&"config", "%s: %s does not extend %s" % [config_name, script.resource_path, _entries[config_name]["script"].resource_path])
+		_log.error(
+			&"config",
+			(
+				"%s: %s does not extend %s"
+				% [config_name, script.resource_path, _entries[config_name]["script"].resource_path]
+			)
+		)
 		return false
 	_entries[config_name] = {"script": script, "file": file}
 	_loaded.erase(config_name)
@@ -89,7 +97,11 @@ func get_config(config_name: StringName) -> WgConfig:
 	if path.ends_with(".tres"):
 		var own := load(path) as WgConfig
 		if own == null or not _extends(own.get_script(), script):
-			var kind: String = str(script.get_global_name()) if not str(script.get_global_name()).is_empty() else script.resource_path.get_file()
+			var kind: String = (
+				str(script.get_global_name())
+				if not str(script.get_global_name()).is_empty()
+				else script.resource_path.get_file()
+			)
 			_log.error(&"config", "%s: not a %s, ignored" % [path.get_file(), kind])
 		else:
 			for problem in config.take_from(own, script.new()):

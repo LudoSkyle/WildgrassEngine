@@ -32,12 +32,18 @@ func before_test() -> void:
 	bicycle.usable = true
 	_item(&"repel", "Repel", &"items").usable = true
 	_item(&"potion", "Potion", &"medicine").usable = true
-	_world.items.add_use(&"bicycle", func(id: StringName) -> bool:
-		_used.append(id)
-		return true)
-	_world.items.add_use(&"repel", func(id: StringName) -> bool:
-		_used.append(id)
-		return true)
+	_world.items.add_use(
+		&"bicycle",
+		func(id: StringName) -> bool:
+			_used.append(id)
+			return true
+	)
+	_world.items.add_use(
+		&"repel",
+		func(id: StringName) -> bool:
+			_used.append(id)
+			return true
+	)
 
 
 func after_test() -> void:
@@ -78,7 +84,13 @@ func _open() -> WgShortcutsScreen:
 func _rows(screen: WgShortcutsScreen) -> Array:
 	var rows := []
 	for row: Node in screen.get_node("Panel/Rows").get_children():
-		rows.append([(row.get_node("Key") as Label).text, (row.get_node("Name") as Label).text, (row.get_node("Count") as Label).text])
+		rows.append(
+			[
+				(row.get_node("Key") as Label).text,
+				(row.get_node("Name") as Label).text,
+				(row.get_node("Count") as Label).text
+			]
+		)
 	return rows
 
 
@@ -90,7 +102,9 @@ func test_the_shortcuts_key_shows_the_four_keys_items_from_the_top() -> void:
 	_world.bag.register(&"potion")
 	var screen := _open()
 	assert_object(screen).is_not_null()
-	assert_array(_rows(screen)).is_equal([["↑", "Repel", "×3"], ["←", "None", ""], ["↓", "None", ""], ["→", "Bicycle", ""]])
+	assert_array(_rows(screen)).is_equal(
+		[["↑", "Repel", "×3"], ["←", "None", ""], ["↓", "None", ""], ["→", "Bicycle", ""]]
+	)
 	# It follows the bag.
 	_world.bag.add(&"repel")
 	assert_str((screen.get_node("Panel/Rows/Up/Count") as Label).text).is_equal("×4")
@@ -131,9 +145,12 @@ func test_a_direction_held_does_not_go_again() -> void:
 
 
 func test_a_use_refused_leaves_it_open_and_keys_wait_meanwhile() -> void:
-	_world.items.add_use(&"repel", func(_id: StringName) -> bool:
-		await used_up
-		return false)
+	_world.items.add_use(
+		&"repel",
+		func(_id: StringName) -> bool:
+			await used_up
+			return false
+	)
 	_world.bag.add(&"repel")
 	_world.bag.register(&"repel", &"up")
 	var screen := _open()
@@ -191,7 +208,9 @@ func test_an_empty_shortcuts_action_is_no_key_and_logs_nothing() -> void:
 
 func test_opened_by_name_alone_it_uses_the_engine_s_services() -> void:
 	var engine := get_tree().root.get_node("Wildgrass") as _Engine
-	assert_str(engine.screens.scene_path(&"shortcuts")).is_equal("res://addons/wildgrass/bag/shortcuts_screen.tscn")
+	assert_str(engine.screens.scene_path(&"shortcuts")).is_equal(
+		"res://addons/wildgrass/bag/shortcuts_screen.tscn"
+	)
 	var screen := engine.screens.open(&"shortcuts") as WgShortcutsScreen
 	assert_object(screen.bag).is_same(engine.bag)
 	assert_object(screen.dialogue).is_same(engine.dialogue)

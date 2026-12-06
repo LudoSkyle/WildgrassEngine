@@ -66,7 +66,14 @@ func _repeats(_key: String) -> bool:
 func _on_input(event: InputEvent) -> bool:
 	if _busy:
 		return true
-	if dialogue.is_action(event, "cancel") or (not close_action.is_empty() and InputMap.has_action(close_action) and event.is_action_pressed(close_action)):
+	if (
+		dialogue.is_action(event, "cancel")
+		or (
+			not close_action.is_empty()
+			and InputMap.has_action(close_action)
+			and event.is_action_pressed(close_action)
+		)
+	):
 		close()
 		return true
 	for key in _Bag.KEYS:
@@ -99,7 +106,9 @@ func refresh() -> void:
 			name_label.text = texts.label(item.name if item != null else empty_text)
 		var count := row.get_node_or_null(^"Count") as Label
 		if count != null:
-			count.text = "×%d" % bag.count(id) if item != null and (item.consumed or item.stacks) else ""
+			count.text = (
+				"×%d" % bag.count(id) if item != null and (item.consumed or item.stacks) else ""
+			)
 
 
 ## Uses the item on `key`, as the bag's Use; refused with the `buzzer`
@@ -119,4 +128,3 @@ func _use(key: StringName) -> void:
 
 func _on_bag_changed(_id: StringName, _count: int) -> void:
 	refresh()
-

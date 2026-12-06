@@ -4,7 +4,9 @@ class_name WgNature
 extends Resource
 
 ## The stats a nature changes.
-const STATS: Array[StringName] = [&"attack", &"defense", &"speed", &"special_attack", &"special_defense"]
+const STATS: Array[StringName] = [
+	&"attack", &"defense", &"speed", &"special_attack", &"special_defense"
+]
 
 @export var id: StringName = &""
 ## Its number: a Pokémon's nature is drawn by number.

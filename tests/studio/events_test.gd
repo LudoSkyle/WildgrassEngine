@@ -19,11 +19,30 @@ static func command(code: int, parameters: Array = []) -> Dictionary:
 ## A page saying `list`; options: trigger, graphic, through, self_switch,
 ## switch (a condition on switch 1).
 static func page(list: Array, options := {}) -> Dictionary:
-	return {"class": "RPG::Event::Page", "trigger": options.get("trigger", 0), "through": options.get("through", false),
-		"condition": {"class": "RPG::Event::Page::Condition", "switch1_valid": options.get("switch", false), "switch1_id": 1,
-			"switch2_valid": false, "variable_valid": false, "self_switch_valid": options.get("self_switch", false), "self_switch_ch": "A"},
-		"graphic": {"class": "RPG::Event::Page::Graphic", "character_name": options.get("graphic", ""), "tile_id": 0, "direction": 2, "pattern": 0},
-		"list": list + [command(0)]}
+	return {
+		"class": "RPG::Event::Page",
+		"trigger": options.get("trigger", 0),
+		"through": options.get("through", false),
+		"condition":
+		{
+			"class": "RPG::Event::Page::Condition",
+			"switch1_valid": options.get("switch", false),
+			"switch1_id": 1,
+			"switch2_valid": false,
+			"variable_valid": false,
+			"self_switch_valid": options.get("self_switch", false),
+			"self_switch_ch": "A"
+		},
+		"graphic":
+		{
+			"class": "RPG::Event::Page::Graphic",
+			"character_name": options.get("graphic", ""),
+			"tile_id": 0,
+			"direction": 2,
+			"pattern": 0
+		},
+		"list": list + [command(0)]
+	}
 
 
 static func event(pages: Array, name := "EV") -> Dictionary:
@@ -34,7 +53,9 @@ static func words(text := "1, 0 Hello") -> Array:
 	return [command(101, [text]), command(401, ["again"])]
 
 
-static func transfer(map_id := 2, cell := Vector2i(3, 1), direction := 2, by_variables := false) -> Dictionary:
+static func transfer(
+	map_id := 2, cell := Vector2i(3, 1), direction := 2, by_variables := false
+) -> Dictionary:
 	return command(201, [1 if by_variables else 0, map_id, cell.x, cell.y, direction, 1])
 
 
@@ -45,7 +66,8 @@ func _built(code: int, parameters: Array, indent := 0) -> WgEventCommand:
 
 func test_an_event_is_written_with_every_page_its_condition_look_and_trigger() -> void:
 	var sheet := ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
-	_events.texture_of = func(path: String) -> Texture2D: return sheet if path == "res://graphics/characters/npc.png" else null
+	_events.texture_of = func(path: String) -> Texture2D:
+		return sheet if path == "res://graphics/characters/npc.png" else null
 	var first := page([], {"trigger": 1, "graphic": "npc", "through": true})
 	first["graphic"]["direction"] = 4
 	first["graphic"]["pattern"] = 2
@@ -53,19 +75,46 @@ func test_an_event_is_written_with_every_page_its_condition_look_and_trigger() -
 	first["direction_fix"] = true
 	first["step_anime"] = true
 	var second := page([])
-	second["condition"] = {"class": "RPG::Event::Page::Condition", "switch1_valid": true, "switch1_id": 3, "switch2_valid": true, "switch2_id": 5,
-		"variable_valid": true, "variable_id": 7, "variable_value": 2, "self_switch_valid": true, "self_switch_ch": "B"}
+	second["condition"] = {
+		"class": "RPG::Event::Page::Condition",
+		"switch1_valid": true,
+		"switch1_id": 3,
+		"switch2_valid": true,
+		"switch2_id": 5,
+		"variable_valid": true,
+		"variable_id": 7,
+		"variable_value": 2,
+		"self_switch_valid": true,
+		"self_switch_ch": "B"
+	}
 	var made := event([first, second], "invisible_box")
 	made["id"] = 4
 	made["x"] = 2
 	made["y"] = 3
 	var node := _events.build_event(made, 16)
-	assert_array([node.name, node.event_id, node.position, node.invisible_blocker]).is_equal([&"Event4", 4, Vector2(40, 56), true])
+	assert_array([node.name, node.event_id, node.position, node.invisible_blocker]).is_equal(
+		[&"Event4", 4, Vector2(40, 56), true]
+	)
 	assert_object(node.get_node("Sprite")).is_instanceof(WgCharacterSprite)
-	assert_array(node.pages.map(func(each: WgEventPage) -> String: return each.condition)).is_equal(["", "switch_3, switch_5, variable_7 >= 2, local:B"])
+	(
+		assert_array(node.pages.map(func(each: WgEventPage) -> String: return each.condition))
+		. is_equal(["", "switch_3, switch_5, variable_7 >= 2, local:B"])
+	)
 	var shown := node.pages[0]
 	assert_object(shown.sheet).is_same(sheet)
-	assert_array([shown.direction, shown.pattern, shown.trigger, shown.through, shown.fixed_direction, shown.step_animation]).is_equal([Vector2i.LEFT, 2, WgEventPage.Trigger.TOUCH, true, true, true])
+	(
+		assert_array(
+			[
+				shown.direction,
+				shown.pattern,
+				shown.trigger,
+				shown.through,
+				shown.fixed_direction,
+				shown.step_animation
+			]
+		)
+		. is_equal([Vector2i.LEFT, 2, WgEventPage.Trigger.TOUCH, true, true, true])
+	)
 	assert_float(shown.opacity).is_equal_approx(0.2, 0.001)
 	assert_object(node.pages[1].sheet).is_null()
 	node.free()
@@ -74,29 +123,57 @@ func test_an_event_is_written_with_every_page_its_condition_look_and_trigger() -
 func test_a_dollar_in_its_name_shows_the_first_page_s_sheet_on_every_page() -> void:
 	var trainer := ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
 	var other := ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
-	var sheets := {"res://graphics/characters/trainer.png": trainer, "res://graphics/characters/other.png": other}
+	var sheets := {
+		"res://graphics/characters/trainer.png": trainer,
+		"res://graphics/characters/other.png": other
+	}
 	_events.texture_of = func(path: String) -> Texture2D: return sheets.get(path)
 	var spotted := page([], {"self_switch": true})
 	spotted["graphic"]["direction"] = 8
 	var pages := [page([], {"graphic": "trainer"}), spotted, page([], {"graphic": "other"})]
 	var same := _events.build_event(event(pages, "$Lucie the Camper"), 16)
 	var own := _events.build_event(event(pages, "Lucie"), 16)
-	assert_array(same.pages.map(func(each: WgEventPage) -> Texture2D: return each.sheet)).is_equal([trainer, trainer, trainer])
-	assert_array(own.pages.map(func(each: WgEventPage) -> Texture2D: return each.sheet)).is_equal([trainer, null, other])
-	assert_array([same.pages[1].direction, same.pages[1].condition]).is_equal([Vector2i.UP, "local:A"])
+	(
+		assert_array(same.pages.map(func(each: WgEventPage) -> Texture2D: return each.sheet))
+		. is_equal([trainer, trainer, trainer])
+	)
+	(
+		assert_array(own.pages.map(func(each: WgEventPage) -> Texture2D: return each.sheet))
+		. is_equal([trainer, null, other])
+	)
+	assert_array([same.pages[1].direction, same.pages[1].condition]).is_equal(
+		[Vector2i.UP, "local:A"]
+	)
 	same.free()
 	own.free()
 
 
 func test_commands_are_the_engine_s_one_to_one_with_their_indent() -> void:
 	var branch := _built(111, [0, 12, 1], 1) as WgEventIf
-	assert_array([branch.kind, branch.number, branch.on, branch.indent]).is_equal([WgEventIf.Kind.SWITCH, 12, false, 1])
+	assert_array([branch.kind, branch.number, branch.on, branch.indent]).is_equal(
+		[WgEventIf.Kind.SWITCH, 12, false, 1]
+	)
 	var compare := _built(111, [1, 3, 1, 4, 3]) as WgEventIf
-	assert_array([compare.kind, compare.number, compare.against_variable, compare.value, compare.comparison]).is_equal([WgEventIf.Kind.VARIABLE, 3, true, 4, WgEventIf.Comparison.MORE])
+	(
+		assert_array(
+			[
+				compare.kind,
+				compare.number,
+				compare.against_variable,
+				compare.value,
+				compare.comparison
+			]
+		)
+		. is_equal([WgEventIf.Kind.VARIABLE, 3, true, 4, WgEventIf.Comparison.MORE])
+	)
 	var local := _built(111, [2, "C", 0]) as WgEventIf
-	assert_array([local.kind, local.letter, local.on]).is_equal([WgEventIf.Kind.LOCAL_SWITCH, "C", true])
+	assert_array([local.kind, local.letter, local.on]).is_equal(
+		[WgEventIf.Kind.LOCAL_SWITCH, "C", true]
+	)
 	var facing := _built(111, [6, -1, 8]) as WgEventIf
-	assert_array([facing.kind, facing.number, facing.direction]).is_equal([WgEventIf.Kind.FACING, -1, Vector2i.UP])
+	assert_array([facing.kind, facing.number, facing.direction]).is_equal(
+		[WgEventIf.Kind.FACING, -1, Vector2i.UP]
+	)
 	var money := _built(111, [7, 500, 1]) as WgEventIf
 	assert_array([money.kind, money.value, money.on]).is_equal([WgEventIf.Kind.MONEY, 500, false])
 	assert_object(_built(411, [])).is_instanceof(WgEventElse)
@@ -121,60 +198,164 @@ func test_commands_are_the_engine_s_one_to_one_with_their_indent() -> void:
 func test_variables_take_their_operand_as_rpg_maker_says() -> void:
 	var operands := WgEventSetVariables.Operand
 	var constant := _built(122, [5, 6, 1, 0, 9]) as WgEventSetVariables
-	assert_array([constant.first, constant.last, constant.operation, constant.operand, constant.value]).is_equal([5, 6, WgEventSetVariables.Operation.ADD, operands.CONSTANT, 9])
+	(
+		assert_array(
+			[constant.first, constant.last, constant.operation, constant.operand, constant.value]
+		)
+		. is_equal([5, 6, WgEventSetVariables.Operation.ADD, operands.CONSTANT, 9])
+	)
 	var random := _built(122, [1, 1, 0, 2, 3, 8]) as WgEventSetVariables
 	assert_array([random.operand, random.value, random.value_max]).is_equal([operands.RANDOM, 3, 8])
 	var character := _built(122, [1, 1, 0, 6, -1, 2]) as WgEventSetVariables
-	assert_array([character.operand, character.value, character.character_value]).is_equal([operands.CHARACTER, -1, WgEventSetVariables.Of.FACING])
+	assert_array([character.operand, character.value, character.character_value]).is_equal(
+		[operands.CHARACTER, -1, WgEventSetVariables.Of.FACING]
+	)
 	var game := _built(122, [1, 1, 0, 7, 2]) as WgEventSetVariables
-	assert_array([game.operand, game.game_value]).is_equal([operands.GAME, WgEventSetVariables.Game.MONEY])
+	assert_array([game.operand, game.game_value]).is_equal(
+		[operands.GAME, WgEventSetVariables.Game.MONEY]
+	)
 	var actor := _built(122, [1, 1, 0, 4, 1, 0]) as WgEventSetVariables
 	assert_array([actor.operand, actor.about]).is_equal([operands.UNSUPPORTED, "actor"])
 
 
 func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> void:
 	var list := [
-		command(207, [1, 5]), command(355, ["Mod::Follow.smart_disable"]), command(655, ["more"]),
-		command(204, [0, "panorama", 0]), command(111, [12, "$bag.empty?"]), command(111, [4, 1, 0]),
+		command(207, [1, 5]),
+		command(355, ["Mod::Follow.smart_disable"]),
+		command(655, ["more"]),
+		command(204, [0, "panorama", 0]),
+		command(111, [12, "$bag.empty?"]),
+		command(111, [4, 1, 0]),
 	]
 	var built := _events.build_commands(list)
-	assert_array(built.slice(0, 4).map(func(made: WgEventCommand) -> int: return (made as WgEventRaw).code)).is_equal([207, 355, 655, 204])
+	(
+		assert_array(
+			built.slice(0, 4).map(
+				func(made: WgEventCommand) -> int: return (made as WgEventRaw).code
+			)
+		)
+		. is_equal([207, 355, 655, 204])
+	)
 	assert_array((built[3] as WgEventRaw).parameters).is_equal([0, "panorama", 0])
-	assert_array([(built[4] as WgEventIf).kind, (built[4] as WgEventIf).about, (built[5] as WgEventIf).about]).is_equal([WgEventIf.Kind.UNSUPPORTED, "a script to write: %s.gd" % StudioEvents.hash_of("$bag.empty?"), "actor condition"])
-	assert_str((built[1] as WgEventRaw).about).is_equal("a script to write: %s.gd" % StudioEvents.hash_of("Mod::Follow.smart_disable\nmore"))
+	(
+		assert_array(
+			[
+				(built[4] as WgEventIf).kind,
+				(built[4] as WgEventIf).about,
+				(built[5] as WgEventIf).about
+			]
+		)
+		. is_equal(
+			[
+				WgEventIf.Kind.UNSUPPORTED,
+				"a script to write: %s.gd" % StudioEvents.hash_of("$bag.empty?"),
+				"actor condition"
+			]
+		)
+	)
+	assert_str((built[1] as WgEventRaw).about).is_equal(
+		"a script to write: %s.gd" % StudioEvents.hash_of("Mod::Follow.smart_disable\nmore")
+	)
 	assert_str((built[0] as WgEventRaw).about).is_empty()
 	var counts := {}
 	counts.merge(_events.raw_counts)
-	assert_dict(counts).is_equal({"Show Animation": 1, "script smart_disable": 1, "Change Map Settings": 1, "condition: script empty?": 1, "condition: actor condition": 1})
+	assert_dict(counts).is_equal(
+		{
+			"Show Animation": 1,
+			"script smart_disable": 1,
+			"Change Map Settings": 1,
+			"condition: script empty?": 1,
+			"condition: actor condition": 1
+		}
+	)
 
 
 func test_a_transfer_goes_to_the_map_of_studio_s_number_or_by_variables() -> void:
 	_events.map_symbols = {2: &"map002"}
-	var built := _events.build_commands([transfer(2, Vector2i(3, 1), 4), command(201, [1, 5, 6, 7, 0, 0]), transfer(9)])
+	var built := _events.build_commands(
+		[transfer(2, Vector2i(3, 1), 4), command(201, [1, 5, 6, 7, 0, 0]), transfer(9)]
+	)
 	var direct := built[0] as WgEventTransfer
-	assert_array([direct.map, direct.cell, direct.by_variables, direct.direction, direct.transition]).is_equal([&"map002", Vector2i(3, 1), false, Vector2i.LEFT, &"none"])
+	(
+		assert_array(
+			[direct.map, direct.cell, direct.by_variables, direct.direction, direct.transition]
+		)
+		. is_equal([&"map002", Vector2i(3, 1), false, Vector2i.LEFT, &"none"])
+	)
 	var by := built[1] as WgEventTransfer
-	assert_array([by.by_variables, by.map_variable, by.x_variable, by.y_variable, by.direction, by.transition]).is_equal([true, 5, 6, 7, Vector2i.ZERO, &"dissolve"])
+	(
+		assert_array(
+			[
+				by.by_variables,
+				by.map_variable,
+				by.x_variable,
+				by.y_variable,
+				by.direction,
+				by.transition
+			]
+		)
+		. is_equal([true, 5, 6, 7, Vector2i.ZERO, &"dissolve"])
+	)
 	assert_int((built[2] as WgEventRaw).code).is_equal(201)
 	assert_int(_events.raw_counts.get("Transfer Player to a map not in the project", 0)).is_equal(1)
 
 
 func test_an_event_location_is_set_by_cell_by_variables_or_by_swapping() -> void:
-	var built := _events.build_commands([command(202, [3, 0, 4, 5, 8]), command(202, [0, 1, 10, 11, 0]), command(202, [-1, 2, 4, 0, 6])])
+	var built := _events.build_commands(
+		[
+			command(202, [3, 0, 4, 5, 8]),
+			command(202, [0, 1, 10, 11, 0]),
+			command(202, [-1, 2, 4, 0, 6])
+		]
+	)
 	var by_cell := built[0] as WgEventSetEventLocation
-	assert_array([by_cell.character, by_cell.mode, by_cell.cell, by_cell.direction]).is_equal([3, WgEventSetEventLocation.Mode.CELL, Vector2i(4, 5), Vector2i.UP])
+	assert_array([by_cell.character, by_cell.mode, by_cell.cell, by_cell.direction]).is_equal(
+		[3, WgEventSetEventLocation.Mode.CELL, Vector2i(4, 5), Vector2i.UP]
+	)
 	var by_variables := built[1] as WgEventSetEventLocation
-	assert_array([by_variables.mode, by_variables.x_variable, by_variables.y_variable, by_variables.direction]).is_equal([WgEventSetEventLocation.Mode.VARIABLES, 10, 11, Vector2i.ZERO])
+	(
+		assert_array(
+			[
+				by_variables.mode,
+				by_variables.x_variable,
+				by_variables.y_variable,
+				by_variables.direction
+			]
+		)
+		. is_equal([WgEventSetEventLocation.Mode.VARIABLES, 10, 11, Vector2i.ZERO])
+	)
 	var swap := built[2] as WgEventSetEventLocation
-	assert_array([swap.character, swap.mode, swap.other, swap.direction]).is_equal([-1, WgEventSetEventLocation.Mode.SWAP, 4, Vector2i.RIGHT])
+	assert_array([swap.character, swap.mode, swap.other, swap.direction]).is_equal(
+		[-1, WgEventSetEventLocation.Mode.SWAP, 4, Vector2i.RIGHT]
+	)
 
 
 func test_a_wild_troop_s_battle_is_a_wild_battle_another_kept() -> void:
-	var built := _events.build_commands([command(301, [1, true, false]), command(301, [30, false, true]), command(301, [5, false, false])])
-	assert_array([built[0] is WgEventWildBattle, built[1] is WgEventWildBattle, built[2] is WgEventRaw]).is_equal([true, true, true])
+	var built := _events.build_commands(
+		[
+			command(301, [1, true, false]),
+			command(301, [30, false, true]),
+			command(301, [5, false, false])
+		]
+	)
+	(
+		assert_array(
+			[built[0] is WgEventWildBattle, built[1] is WgEventWildBattle, built[2] is WgEventRaw]
+		)
+		. is_equal([true, true, true])
+	)
 	# Its "can lose" kept; its "can escape" left out, as the reference: a
 	# switch keeps the player from running away.
-	assert_array([(built[0] as WgEventWildBattle).can_lose, (built[1] as WgEventWildBattle).can_lose, (built[1] as WgEventWildBattle).can_flee]).is_equal([false, true, true])
+	(
+		assert_array(
+			[
+				(built[0] as WgEventWildBattle).can_lose,
+				(built[1] as WgEventWildBattle).can_lose,
+				(built[1] as WgEventWildBattle).can_flee
+			]
+		)
+		. is_equal([false, true, true])
+	)
 
 
 func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() -> void:
@@ -184,30 +365,94 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 		FileAccess.open(root.path_join(file), FileAccess.WRITE).store_string("x")
 	_events = StudioEvents.new(root.path_join("Data"))
 	var sheet := ImageTexture.create_from_image(Image.create(2, 2, false, Image.FORMAT_RGBA8))
-	_events.texture_of = func(path: String) -> Texture2D: return sheet if path == "res://graphics/characters/hero.png" else null
+	_events.texture_of = func(path: String) -> Texture2D:
+		return sheet if path == "res://graphics/characters/hero.png" else null
 	var given := _built(125, [0, 0, 3000]) as WgEventChangeMoney
 	var taken := _built(125, [1, 1, 12]) as WgEventChangeMoney
-	assert_array([given.take, given.by_variable, given.amount, taken.take, taken.by_variable, taken.variable]).is_equal([false, false, 3000, true, true, 12])
-	var music := _built(132, [{"class": "RPG::AudioFile", "name": "Wild Battle", "volume": 90, "pitch": 110}]) as WgEventBattleMusic
+	(
+		assert_array(
+			[
+				given.take,
+				given.by_variable,
+				given.amount,
+				taken.take,
+				taken.by_variable,
+				taken.variable
+			]
+		)
+		. is_equal([false, false, 3000, true, true, 12])
+	)
+	var music := (
+		_built(
+			132, [{"class": "RPG::AudioFile", "name": "Wild Battle", "volume": 90, "pitch": 110}]
+		)
+		as WgEventBattleMusic
+	)
 	assert_array([music.music, music.volume, music.pitch]).is_equal([&"Wild Battle.ogg", 0.9, 1.1])
-	assert_object(_built(132, [{"class": "RPG::AudioFile", "name": "Lost", "volume": 100, "pitch": 100}]) as WgEventRaw).is_not_null()
+	(
+		assert_object(
+			(
+				_built(
+					132, [{"class": "RPG::AudioFile", "name": "Lost", "volume": 100, "pitch": 100}]
+				)
+				as WgEventRaw
+			)
+		)
+		. is_not_null()
+	)
 	assert_object((_built(322, [1, "", 0, "hero", 0]) as WgEventPlayerGraphic).sheet).is_same(sheet)
 	assert_object(_built(322, [2, "", 0, "hero", 0]) as WgEventRaw).is_not_null()
 	assert_int((_built(303, [1, 12]) as WgEventNameInput).letters).is_equal(12)
 	assert_object(_built(303, [2, 12]) as WgEventRaw).is_not_null()
 	# The sheets they show, copied with the maps'.
-	var lists := [[command(322, [1, "", 0, "hero", 0]), command(355, ["$game_player.set_appearance_set('player')"])]]
-	assert_array(StudioEvents.sheets_of([], lists)).is_equal(["hero", "player_m_walk", "player_m_run", "player_m_pokecenter", "player_f_walk", "player_f_run", "player_f_pokecenter"])
+	var lists := [
+		[
+			command(322, [1, "", 0, "hero", 0]),
+			command(355, ["$game_player.set_appearance_set('player')"])
+		]
+	]
+	assert_array(StudioEvents.sheets_of([], lists)).is_equal(
+		[
+			"hero",
+			"player_m_walk",
+			"player_m_run",
+			"player_m_pokecenter",
+			"player_f_walk",
+			"player_f_run",
+			"player_f_pokecenter"
+		]
+	)
 
 
 func test_no_ruby_is_translated_a_script_without_its_file_stays_raw() -> void:
 	# Scripts made only of Studio's words: the engine still writes none of them.
-	var scripts := ["set_self_switch(true, \"A\", 7)", "delete_this_event_forever", "gv[26] = 3", "$pokemon_party.heal_party"]
+	var scripts := [
+		'set_self_switch(true, "A", 7)',
+		"delete_this_event_forever",
+		"gv[26] = 3",
+		"$pokemon_party.heal_party"
+	]
 	for ruby: String in scripts:
-		assert_object(_built(355, [ruby]) as WgEventRaw).override_failure_message(ruby).is_not_null()
+		(
+			assert_object(_built(355, [ruby]) as WgEventRaw)
+			. override_failure_message(ruby)
+			. is_not_null()
+		)
 	for ruby: String in ["gs[37] || gs[38]", "trainer_spotted(4)"]:
-		assert_int((_built(111, [12, ruby]) as WgEventIf).kind).override_failure_message(ruby).is_equal(WgEventIf.Kind.UNSUPPORTED)
-	var route := {"repeat": false, "skippable": false, "list": [{"code": 45, "parameters": ["animate_from_charset([1],12)"]}, {"code": 0, "parameters": []}]}
+		(
+			assert_int((_built(111, [12, ruby]) as WgEventIf).kind)
+			. override_failure_message(ruby)
+			. is_equal(WgEventIf.Kind.UNSUPPORTED)
+		)
+	var route := {
+		"repeat": false,
+		"skippable": false,
+		"list":
+		[
+			{"code": 45, "parameters": ["animate_from_charset([1],12)"]},
+			{"code": 0, "parameters": []}
+		]
+	}
 	var step := _events.build_route(route).steps[0]
 	assert_array([step.call, step.original]).is_equal(["", "animate_from_charset([1],12)"])
 	assert_int(_events.to_translate.size()).is_equal(7)
@@ -219,23 +464,47 @@ func test_the_project_s_file_wins_and_a_script_without_one_gets_its_file_to_writ
 	DirAccess.make_dir_recursive_absolute(folder + "/to_translate")
 	var ruby := "choice(26, -1, *@choices)"
 	var mine := FileAccess.open("%s/%s.gd" % [folder, StudioEvents.hash_of(ruby)], FileAccess.WRITE)
-	mine.store_string("extends WgScriptContext\n# Ruby: choice(26, -1, *@choices)\n\n\nfunc run() -> void:\n\tvar answer := await ask(\"?\", [ext_text(5, 6)])\n\n\tset_value(&\"variable_26\", answer + 1)\n\n\nfunc other() -> void:\n\tpass\n")
+	mine.store_string(
+		(
+			"extends WgScriptContext\n# Ruby: choice(26, -1, "
+			+ "*@choices)\n\n\nfunc run() -> void:\n\tvar answer := await "
+			+ 'ask("?", [ext_text(5, 6)])\n\n\tset_value(&"variable_26", '
+			+ "answer + 1)\n\n\nfunc other() -> void:\n\tpass\n"
+		)
+	)
 	mine.close()
-	var seen := FileAccess.open("%s/%s.gd" % [folder, StudioEvents.hash_of("seen_by(3)")], FileAccess.WRITE)
+	var seen := FileAccess.open(
+		"%s/%s.gd" % [folder, StudioEvents.hash_of("seen_by(3)")], FileAccess.WRITE
+	)
 	seen.store_string("extends WgScriptContext\n\nfunc check():\n\treturn sees_player(3)\n")
 	seen.close()
-	assert_str((_built(355, [ruby]) as WgEventScript).source).is_equal("var answer := await ask(\"?\", [ext_text(5, 6)])\n\nset_value(&\"variable_26\", answer + 1)")
+	assert_str((_built(355, [ruby]) as WgEventScript).source).is_equal(
+		'var answer := await ask("?", [ext_text(5, 6)])\n\nset_value(&"variable_26", answer + 1)'
+	)
 	assert_bool(_events.messages.translations.has("dialogs.5.6")).is_true()
 	assert_str((_built(111, [12, "seen_by(3)"]) as WgEventIf).source).is_equal("sees_player(3)")
 	var waiting := "%s/to_translate/%s.gd" % [folder, StudioEvents.hash_of("wave(1)\nwave(2)")]
-	assert_str((_built(355, ["wave(1)\nwave(2)"]) as WgEventRaw).about).is_equal("a script to write: " + waiting)
+	assert_str((_built(355, ["wave(1)\nwave(2)"]) as WgEventRaw).about).is_equal(
+		"a script to write: " + waiting
+	)
 	assert_bool(FileAccess.file_exists(waiting)).is_true()
-	assert_str(FileAccess.get_file_as_string(waiting)).contains("#   wave(1)\n#   wave(2)").contains("func run() -> void:\n\tpass")
+	(
+		assert_str(FileAccess.get_file_as_string(waiting))
+		. contains("#   wave(1)\n#   wave(2)")
+		. contains("func run() -> void:\n\tpass")
+	)
 	# The modules' names it quotes are hidden, the first of each chain.
 	var named := "Mod::Follow.go\ngv[::Other::Var::TMP5] = Ab::Cd.new(x::y)"
 	_built(355, [named])
-	var quoted := FileAccess.get_file_as_string("%s/to_translate/%s.gd" % [folder, StudioEvents.hash_of(named)])
-	assert_str(quoted).contains("#   <module>::Follow.go\n#   gv[<module>::Var::TMP5] = <module>::Cd.new(x::y)").not_contains("Mod").not_contains("Other")
+	var quoted := FileAccess.get_file_as_string(
+		"%s/to_translate/%s.gd" % [folder, StudioEvents.hash_of(named)]
+	)
+	(
+		assert_str(quoted)
+		. contains("#   <module>::Follow.go\n#   gv[<module>::Var::TMP5] = <module>::Cd.new(x::y)")
+		. not_contains("Mod")
+		. not_contains("Other")
+	)
 	_events.build_commands([command(111, [12, "nope?(1)"])])
 	var condition := "%s/to_translate/%s.gd" % [folder, StudioEvents.hash_of("nope?(1)")]
 	assert_str(FileAccess.get_file_as_string(condition)).contains("func check():\n\treturn false")
@@ -243,10 +512,14 @@ func test_the_project_s_file_wins_and_a_script_without_one_gets_its_file_to_writ
 	_built(355, ["wave(1)\nwave(2)"])
 	assert_str(FileAccess.get_file_as_string(waiting)).is_equal("kept")
 	# One nobody wrote in is written again: an older header goes.
-	FileAccess.open(waiting, FileAccess.WRITE).store_string("extends X\n# old\n\n\nfunc run() -> void:\n\tpass\n")
+	FileAccess.open(waiting, FileAccess.WRITE).store_string(
+		"extends X\n# old\n\n\nfunc run() -> void:\n\tpass\n"
+	)
 	_built(355, ["wave(1)\nwave(2)"])
 	assert_str(FileAccess.get_file_as_string(waiting)).not_contains("# old").contains("#   wave(1)")
-	assert_dict(_events.to_translate).contains_keys([StudioEvents.hash_of("wave(1)\nwave(2)"), StudioEvents.hash_of("nope?(1)")])
+	assert_dict(_events.to_translate).contains_keys(
+		[StudioEvents.hash_of("wave(1)\nwave(2)"), StudioEvents.hash_of("nope?(1)")]
+	)
 	for file in DirAccess.get_files_at(folder + "/to_translate"):
 		DirAccess.remove_absolute(folder + "/to_translate/" + file)
 	for file in DirAccess.get_files_at(folder):
@@ -260,10 +533,12 @@ func test_files_to_write_no_longer_waiting_and_untouched_are_removed() -> void:
 	var folder := "user://studio_prune_test"
 	DirAccess.make_dir_recursive_absolute(folder)
 	var files := {
-		"done.gd": "extends X\n#   ruby\n\n\nfunc run() -> void:\n\tpass\n", "done.gd.uid": "uid://a",
+		"done.gd": "extends X\n#   ruby\n\n\nfunc run() -> void:\n\tpass\n",
+		"done.gd.uid": "uid://a",
 		"waiting.gd": "extends X\n\n\nfunc run() -> void:\n\tpass\n",
-		"started.gd": "extends X\n\n\nfunc run() -> void:\n\tgive_item(&\"potion\")\n",
-		"seen.gd": "extends X\n\n\nfunc check():\n\treturn false\n", "lost.gd.uid": "uid://b",
+		"started.gd": 'extends X\n\n\nfunc run() -> void:\n\tgive_item(&"potion")\n',
+		"seen.gd": "extends X\n\n\nfunc check():\n\treturn false\n",
+		"lost.gd.uid": "uid://b",
 	}
 	for file: String in files:
 		FileAccess.open(folder.path_join(file), FileAccess.WRITE).store_string(files[file])
@@ -288,14 +563,30 @@ static func _four(a: float, b: float, c: float, d: float) -> Dictionary:
 
 func test_the_screen_and_sound_commands_are_written_as_the_engine_s() -> void:
 	var root := "user://studio_screen_test"
-	for file: String in ["audio/bgm/Town.ogg", "audio/me/Fanfare.ogg", "audio/se/door.wav", "audio/se/Old.mid", "Data/x"]:
+	for file: String in [
+		"audio/bgm/Town.ogg",
+		"audio/me/Fanfare.ogg",
+		"audio/se/door.wav",
+		"audio/se/Old.mid",
+		"Data/x"
+	]:
 		DirAccess.make_dir_recursive_absolute(root.path_join(file).get_base_dir())
 		FileAccess.open(root.path_join(file), FileAccess.WRITE).store_string("x")
 	_events = StudioEvents.new(root.path_join("Data"))
 	var picture := ImageTexture.create_from_image(Image.create(2, 2, false, Image.FORMAT_RGBA8))
-	_events.texture_of = func(path: String) -> Texture2D: return picture if path == "res://graphics/pictures/intro.png" or path == "res://graphics/transitions/swirl.png" else null
+	_events.texture_of = func(path: String) -> Texture2D:
+		return (
+			picture
+			if (
+				path == "res://graphics/pictures/intro.png"
+				or path == "res://graphics/transitions/swirl.png"
+			)
+			else null
+		)
 	var scrolled := _built(203, [6, 3, 5]) as WgEventScrollMap
-	assert_array([scrolled.direction, scrolled.cells, scrolled.speed]).is_equal([Vector2i.RIGHT, 3, 5])
+	assert_array([scrolled.direction, scrolled.cells, scrolled.speed]).is_equal(
+		[Vector2i.RIGHT, 3, 5]
+	)
 	assert_object(_built(221, []) as WgEventFreezeScreen).is_not_null()
 	assert_object((_built(222, [""]) as WgEventScreenTransition).texture).is_null()
 	assert_object((_built(222, ["swirl"]) as WgEventScreenTransition).texture).is_same(picture)
@@ -306,26 +597,89 @@ func test_the_screen_and_sound_commands_are_written_as_the_engine_s() -> void:
 	var shaken := _built(225, [4, 7, 15]) as WgEventScreenShake
 	assert_array([shaken.power, shaken.speed, shaken.seconds]).is_equal([4, 7, 0.5])
 	var shown := _built(231, [2, "intro", 1, 0, 40, 50, 150, 80, 128, 2]) as WgEventPicture
-	assert_array([shown.action, shown.number, shown.texture, shown.origin, shown.by_variables, shown.position, shown.zoom, shown.opacity, shown.blend]) \
-		.is_equal([WgEventPicture.Action.SHOW, 2, picture, 1, false, Vector2(40, 50), Vector2(150, 80), 128.0, 2])
+	(
+		assert_array(
+			[
+				shown.action,
+				shown.number,
+				shown.texture,
+				shown.origin,
+				shown.by_variables,
+				shown.position,
+				shown.zoom,
+				shown.opacity,
+				shown.blend
+			]
+		)
+		. is_equal(
+			[
+				WgEventPicture.Action.SHOW,
+				2,
+				picture,
+				1,
+				false,
+				Vector2(40, 50),
+				Vector2(150, 80),
+				128.0,
+				2
+			]
+		)
+	)
 	var moved := _built(232, [2, 15, 0, 1, 7, 8, 100, 100, 255, 0]) as WgEventPicture
-	assert_array([moved.action, moved.seconds, moved.by_variables, moved.x_variable, moved.y_variable]).is_equal([WgEventPicture.Action.MOVE, 0.5, true, 7, 8])
+	(
+		assert_array(
+			[moved.action, moved.seconds, moved.by_variables, moved.x_variable, moved.y_variable]
+		)
+		. is_equal([WgEventPicture.Action.MOVE, 0.5, true, 7, 8])
+	)
 	var turned := _built(233, [2, -6]) as WgEventPicture
 	assert_array([turned.action, turned.speed]).is_equal([WgEventPicture.Action.ROTATE, -6.0])
 	var tinted := _built(234, [2, _four(0, 0, 0, 255), 30]) as WgEventPicture
-	assert_array([tinted.action, tinted.tone, tinted.seconds]).is_equal([WgEventPicture.Action.TONE, Vector4(0, 0, 0, 255), 1.0])
+	assert_array([tinted.action, tinted.tone, tinted.seconds]).is_equal(
+		[WgEventPicture.Action.TONE, Vector4(0, 0, 0, 255), 1.0]
+	)
 	assert_int((_built(235, [2]) as WgEventPicture).action).is_equal(WgEventPicture.Action.ERASE)
-	assert_object((_built(231, [3, "lost", 0, 0, 0, 0, 100, 100, 255, 0]) as WgEventPicture).texture).is_null()
+	(
+		assert_object(
+			(_built(231, [3, "lost", 0, 0, 0, 0, 100, 100, 255, 0]) as WgEventPicture).texture
+		)
+		. is_null()
+	)
 	assert_bool(_events.problems.has("no picture res://graphics/pictures/lost.png")).is_true()
 	var weather := _built(236, [3, 5, 40]) as WgEventWeather
-	assert_array([weather.weather, weather.power, weather.seconds]).is_equal([&"snow", 5, 40 / 30.0])
+	assert_array([weather.weather, weather.power, weather.seconds]).is_equal(
+		[&"snow", 5, 40 / 30.0]
+	)
 	var music := _built(241, [{"name": "town", "volume": 80, "pitch": 150}]) as WgEventSound
-	assert_array([music.kind, music.sound, music.volume, music.pitch]).is_equal([WgEventSound.Kind.MUSIC, &"Town.ogg", 0.8, 1.5])
-	assert_that((_built(249, [{"name": "Fanfare", "volume": 100, "pitch": 100}]) as WgEventSound).sound).is_equal(&"Fanfare.ogg")
-	assert_that((_built(250, [{"name": "door", "volume": 100, "pitch": 100}]) as WgEventSound).sound).is_equal(&"door.wav")
-	assert_that((_built(245, [{"name": "", "volume": 100, "pitch": 100}]) as WgEventSound).sound).is_equal(&"")
-	assert_object(_built(250, [{"name": "Old", "volume": 100, "pitch": 100}]) as WgEventRaw).is_not_null()
-	assert_object(_built(249, [{"name": "nowhere", "volume": 100, "pitch": 100}]) as WgEventRaw).is_not_null()
+	assert_array([music.kind, music.sound, music.volume, music.pitch]).is_equal(
+		[WgEventSound.Kind.MUSIC, &"Town.ogg", 0.8, 1.5]
+	)
+	(
+		assert_that(
+			(_built(249, [{"name": "Fanfare", "volume": 100, "pitch": 100}]) as WgEventSound).sound
+		)
+		. is_equal(&"Fanfare.ogg")
+	)
+	(
+		assert_that(
+			(_built(250, [{"name": "door", "volume": 100, "pitch": 100}]) as WgEventSound).sound
+		)
+		. is_equal(&"door.wav")
+	)
+	(
+		assert_that(
+			(_built(245, [{"name": "", "volume": 100, "pitch": 100}]) as WgEventSound).sound
+		)
+		. is_equal(&"")
+	)
+	(
+		assert_object(_built(250, [{"name": "Old", "volume": 100, "pitch": 100}]) as WgEventRaw)
+		. is_not_null()
+	)
+	(
+		assert_object(_built(249, [{"name": "nowhere", "volume": 100, "pitch": 100}]) as WgEventRaw)
+		. is_not_null()
+	)
 	assert_int(_events.raw_counts.get("Play SE: a sound with no file Godot plays", 0)).is_equal(1)
 	assert_int(_events.raw_counts.get("Play ME: a sound with no file Godot plays", 0)).is_equal(1)
 	assert_int(_events.raw_counts.get("Play SE", 0)).is_equal(0)
@@ -335,11 +689,28 @@ func test_the_screen_and_sound_commands_are_written_as_the_engine_s() -> void:
 	assert_object(_built(247, []) as WgEventMemorizeSound).is_not_null()
 	assert_object(_built(248, []) as WgEventRestoreSound).is_not_null()
 	assert_object(_built(251, []) as WgEventStopEffects).is_not_null()
-	var lists := [[command(231, [1, "intro", 0, 0, 0, 0, 100, 100, 255, 0]), command(222, ["swirl"]), command(222, [""]), command(241, [{"name": "Town"}]),
-		command(250, [{"name": "door"}]), command(250, [{"name": "door"}]), command(231, [2, "intro", 0, 0, 0, 0, 100, 100, 255, 0])]]
-	assert_array(StudioEvents.pictures_of(lists)).is_equal([["pictures", "intro"], ["transitions", "swirl"]])
+	var lists := [
+		[
+			command(231, [1, "intro", 0, 0, 0, 0, 100, 100, 255, 0]),
+			command(222, ["swirl"]),
+			command(222, [""]),
+			command(241, [{"name": "Town"}]),
+			command(250, [{"name": "door"}]),
+			command(250, [{"name": "door"}]),
+			command(231, [2, "intro", 0, 0, 0, 0, 100, 100, 255, 0])
+		]
+	]
+	assert_array(StudioEvents.pictures_of(lists)).is_equal(
+		[["pictures", "intro"], ["transitions", "swirl"]]
+	)
 	assert_array(StudioEvents.event_sounds_of(lists)).is_equal([["bgm", "Town"], ["se", "door"]])
-	for file: String in ["audio/bgm/Town.ogg", "audio/me/Fanfare.ogg", "audio/se/door.wav", "audio/se/Old.mid", "Data/x"]:
+	for file: String in [
+		"audio/bgm/Town.ogg",
+		"audio/me/Fanfare.ogg",
+		"audio/se/door.wav",
+		"audio/se/Old.mid",
+		"Data/x"
+	]:
 		DirAccess.remove_absolute(root.path_join(file))
 	for folder: String in ["audio/bgm", "audio/me", "audio/se", "audio", "Data", ""]:
 		DirAccess.remove_absolute(root.path_join(folder))
@@ -347,7 +718,9 @@ func test_the_screen_and_sound_commands_are_written_as_the_engine_s() -> void:
 
 func test_a_script_s_method_drops_its_modules_and_receivers() -> void:
 	assert_str(_events.script_method("Mod::Follow.smart_disable")).is_equal("smart_disable")
-	assert_str(_events.script_method("ge(2).animate_from_charset([0,1],20)")).is_equal("animate_from_charset")
+	assert_str(_events.script_method("ge(2).animate_from_charset([0,1],20)")).is_equal(
+		"animate_from_charset"
+	)
 	assert_str(_events.script_method("$game_player.moveto(3, 4)")).is_equal("moveto")
 	assert_str(_events.script_method("set_self_switch(true, 'A', 1)")).is_equal("set_self_switch")
 	assert_str(_events.script_method("  give_item(:potion)")).is_equal("give_item")
@@ -368,24 +741,57 @@ func test_a_page_s_way_of_moving_and_its_route_are_the_engine_s() -> void:
 	moving["move_type"] = 3
 	moving["move_speed"] = 4
 	moving["move_frequency"] = 6
-	moving["move_route"] = move_route([[1], [15, 10], [14, -1, 2], [29, 5], [27, 12], [42, 128], [45, "Mod::Thing.wave(1)"]], true)
+	moving["move_route"] = move_route(
+		[[1], [15, 10], [14, -1, 2], [29, 5], [27, 12], [42, 128], [45, "Mod::Thing.wave(1)"]], true
+	)
 	var made := _events.build_page(moving)
-	assert_array([made.move_type, made.move_speed, made.move_frequency, made.move_route.repeat]).is_equal([WgEventPage.MoveType.ROUTE, 4, 6, true])
+	(
+		assert_array([made.move_type, made.move_speed, made.move_frequency, made.move_route.repeat])
+		. is_equal([WgEventPage.MoveType.ROUTE, 4, 6, true])
+	)
 	var steps := made.move_route.steps
-	assert_array(steps.map(func(step: WgMoveStep) -> int: return step.kind)).is_equal([1, 15, 14, 29, 27, 42, 45])
-	assert_array([steps[1].value, steps[2].offset, steps[3].value, steps[4].value, steps[5].value, steps[6].original, steps[6].call]).is_equal([10, Vector2i(-1, 2), 5, 12, 128, "Mod::Thing.wave(1)", ""])
+	(
+		assert_array(steps.map(func(step: WgMoveStep) -> int: return step.kind))
+		. is_equal([1, 15, 14, 29, 27, 42, 45])
+	)
+	(
+		assert_array(
+			[
+				steps[1].value,
+				steps[2].offset,
+				steps[3].value,
+				steps[4].value,
+				steps[5].value,
+				steps[6].original,
+				steps[6].call
+			]
+		)
+		. is_equal([10, Vector2i(-1, 2), 5, 12, 128, "Mod::Thing.wave(1)", ""])
+	)
 	var counts := {}
 	counts.merge(_events.raw_counts)
 	assert_dict(counts).is_equal({"route script wave": 1})
 
 
 func test_a_route_imposed_drops_its_editor_lines_and_a_wait_for_moves_follows() -> void:
-	var route := move_route([[4], [44, {"class": "RPG::AudioFile", "name": "nowhere", "volume": 80, "pitch": 100}]])
-	var built := _events.build_commands([command(209, [-1, route]), command(509, [route["list"][0]]), command(509, [route["list"][1]]), command(210, [])])
+	var route := move_route(
+		[[4], [44, {"class": "RPG::AudioFile", "name": "nowhere", "volume": 80, "pitch": 100}]]
+	)
+	var built := _events.build_commands(
+		[
+			command(209, [-1, route]),
+			command(509, [route["list"][0]]),
+			command(509, [route["list"][1]]),
+			command(210, [])
+		]
+	)
 	assert_int(built.size()).is_equal(2)
 	var move := built[0] as WgEventMoveRoute
 	assert_int(move.character).is_equal(-1)
-	assert_array(move.route.steps.map(func(step: WgMoveStep) -> int: return step.kind)).is_equal([4, 44])
+	(
+		assert_array(move.route.steps.map(func(step: WgMoveStep) -> int: return step.kind))
+		. is_equal([4, 44])
+	)
 	assert_int(move.route.steps[1].volume).is_equal(80)
 	assert_object(built[1]).is_instanceof(WgEventWaitForMoves)
 	# A sound with no file is told, never kept.
@@ -394,8 +800,15 @@ func test_a_route_imposed_drops_its_editor_lines_and_a_wait_for_moves_follows() 
 
 
 func test_the_sheets_and_sounds_routes_name_are_listed_to_be_copied() -> void:
-	var graphic := move_route([[41, "walker_b", 0, 4, 1], [44, {"class": "RPG::AudioFile", "name": "door", "volume": 100, "pitch": 100}]])
+	var graphic := move_route(
+		[
+			[41, "walker_b", 0, 4, 1],
+			[44, {"class": "RPG::AudioFile", "name": "door", "volume": 100, "pitch": 100}]
+		]
+	)
 	var moving := page([command(209, [0, graphic])], {"graphic": "walker_a"})
 	moving["move_route"] = move_route([[41, "walker_c", 0, 2, 0]])
-	assert_array(StudioEvents.sheets_of([event([moving])])).is_equal(["walker_a", "walker_b", "walker_c"])
+	assert_array(StudioEvents.sheets_of([event([moving])])).is_equal(
+		["walker_a", "walker_b", "walker_c"]
+	)
 	assert_array(StudioEvents.effects_of([[command(209, [0, graphic])]])).is_equal(["door"])

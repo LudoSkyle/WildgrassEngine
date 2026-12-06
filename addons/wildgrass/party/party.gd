@@ -17,8 +17,7 @@ const _Pokedex := preload("res://addons/wildgrass/pokedex/pokedex.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _EvolutionConditions := preload("res://addons/wildgrass/party/evolution_conditions.gd")
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 
 ## Whether a Pokémon evolves (feature 29): its conditions read the
 ## daytime, the weather, the maps and the story given to it.
@@ -55,7 +54,13 @@ var _pokemon: Array[WgPokemon] = []
 var _team: Array[WgPokemon] = []
 
 
-func _init(logger: _Log, config_registry: _ConfigRegistry, maker: _PokemonMaker, pokedex: _Pokedex, hooks: _Hooks = null) -> void:
+func _init(
+	logger: _Log,
+	config_registry: _ConfigRegistry,
+	maker: _PokemonMaker,
+	pokedex: _Pokedex,
+	hooks: _Hooks = null
+) -> void:
 	log = logger
 	_config = config_registry
 	_maker = maker
@@ -136,9 +141,13 @@ func _grown(pokemon: WgPokemon, stats: Dictionary) -> void:
 		if dialogue != null and audio.is_jingle_playing():
 			# The message, once shown, waits for the jingle.
 			var finished := Signal(audio, &"jingle_finished")
-			dialogue.connect(&"page_shown", func() -> void: dialogue.hold_until(finished), CONNECT_ONE_SHOT)
+			dialogue.connect(
+				&"page_shown", func() -> void: dialogue.hold_until(finished), CONNECT_ONE_SHOT
+			)
 	if dialogue != null:
-		var named: String = texts.label(pokemon.display_name()) if texts != null else pokemon.display_name()
+		var named: String = (
+			texts.label(pokemon.display_name()) if texts != null else pokemon.display_name()
+		)
 		await dialogue.say(grew_text, {"values": {"pokemon": named, "level": str(pokemon.level)}})
 	var given := {"pokemon": pokemon, "before": stats["before"], "after": stats["after"]}
 	var opened: WgScreen = screens.open(&"level_up", given) if screens != null else null
@@ -154,7 +163,9 @@ func _grown(pokemon: WgPokemon, stats: Dictionary) -> void:
 ## (`given`, the species traded with). The first evolution of its form
 ## whose conditions all hold: `{species, form, conditions}`; `{}` if none,
 ## or holding the config's `everstone`, whatever the reason.
-func evolution_of(pokemon: WgPokemon, reason: StringName = &"level", given: StringName = &"") -> Dictionary:
+func evolution_of(
+	pokemon: WgPokemon, reason: StringName = &"level", given: StringName = &""
+) -> Dictionary:
 	return evolutions.evolution_of(pokemon, reason, given, config(), self)
 
 
@@ -173,7 +184,12 @@ func evolve(pokemon: WgPokemon, evolution: Dictionary, forced := false) -> bool:
 		return false
 	var screen: WgEvolutionScreen = null
 	if screens != null and not str(screens.scene_path(&"evolution")).is_empty():
-		var given := {"pokemon": pokemon, "into": species, "into_form": int(evolution.get("form", 0)), "forced": forced}
+		var given := {
+			"pokemon": pokemon,
+			"into": species,
+			"into_form": int(evolution.get("form", 0)),
+			"forced": forced
+		}
 		screen = screens.open(&"evolution", given) as WgEvolutionScreen
 	if screen != null and not screen.is_closed() and not await screen.run():
 		_close(screen)
@@ -182,12 +198,19 @@ func evolve(pokemon: WgPokemon, evolution: Dictionary, forced := false) -> bool:
 		_close(screen)
 		return false
 	for condition: Dictionary in evolution.get("conditions", []):
-		if StringName(str(condition.get("type", ""))) == &"held_item" and pokemon.held_item == StringName(str(condition.get("value", ""))):
+		if (
+			StringName(str(condition.get("type", ""))) == &"held_item"
+			and pokemon.held_item == StringName(str(condition.get("value", "")))
+		):
 			pokemon.held_item = &""
 	_pokedex.catch(pokemon.species, pokemon.form)
 	changed.emit()
 	var form := pokemon.form_data()
-	var taught: Array[StringName] = form.moves_at(pokemon.level) + form.evolution_moves() if form != null else ([] as Array[StringName])
+	var taught: Array[StringName] = (
+		form.moves_at(pokemon.level) + form.evolution_moves()
+		if form != null
+		else ([] as Array[StringName])
+	)
 	for move in taught:
 		await teach(pokemon, move)
 	_close(screen)
@@ -227,7 +250,9 @@ func _leave_behind(pokemon: WgPokemon) -> void:
 func teach(pokemon: WgPokemon, move: StringName) -> bool:
 	if pokemon.knows(move) or _maker.move_of(move) == null:
 		return false
-	var values := {"pokemon": _label(pokemon.display_name()), "move": _label(_maker.move_of(move).name)}
+	var values := {
+		"pokemon": _label(pokemon.display_name()), "move": _label(_maker.move_of(move).name)
+	}
 	if pokemon.moves.size() < WgPokemon.MOVES:
 		pokemon.learn(move)
 		changed.emit()
@@ -243,7 +268,11 @@ func teach(pokemon: WgPokemon, move: StringName) -> bool:
 				return false
 		if screen == null or screen.is_closed():
 			var given := {"pokemon": pokemon, "move": move}
-			screen = screens.open(&"move_teaching", given) as WgMoveTeachingScreen if screens != null else null
+			screen = (
+				screens.open(&"move_teaching", given) as WgMoveTeachingScreen
+				if screens != null
+				else null
+			)
 			if screen == null:
 				return false
 			await _say(dialogue, which_text, values)
@@ -258,7 +287,9 @@ func teach(pokemon: WgPokemon, move: StringName) -> bool:
 			continue
 		screen.mark(picked)
 		var forgetting := values.duplicate()
-		forgetting["old"] = _label(_maker.move_of(old).name) if _maker.move_of(old) != null else String(old)
+		forgetting["old"] = (
+			_label(_maker.move_of(old).name) if _maker.move_of(old) != null else String(old)
+		)
 		forgetting["move"] = forgetting["old"]
 		if not await _confirm(dialogue, forget_text, forgetting):
 			screen.mark(-1)
@@ -435,7 +466,9 @@ func first_alive() -> WgPokemon:
 
 ## The `party` part of a saved game: each Pokémon as data.
 func state() -> Dictionary:
-	return {"pokemon": _pokemon.map(func(pokemon: WgPokemon) -> Dictionary: return pokemon.to_data())}
+	return {
+		"pokemon": _pokemon.map(func(pokemon: WgPokemon) -> Dictionary: return pokemon.to_data())
+	}
 
 
 ## Puts back the party `state()` saw, each Pokémon bound; the Pokédex is
@@ -443,12 +476,14 @@ func state() -> Dictionary:
 func restore(saved: Dictionary) -> void:
 	_pokemon.clear()
 	var listed: Variant = saved.get("pokemon", [])
-	for data: Variant in (listed if listed is Array else []):
+	for data: Variant in listed if listed is Array else []:
 		if not data is Dictionary:
 			continue
 		var pokemon := WgPokemon.from_data(data)
 		if not _maker.bind(pokemon):
-			log.warn(&"party", "the saved Pokémon's species '%s' is not in the game" % pokemon.species)
+			log.warn(
+				&"party", "the saved Pokémon's species '%s' is not in the game" % pokemon.species
+			)
 		_pokemon.append(pokemon)
 	changed.emit()
 

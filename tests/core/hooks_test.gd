@@ -77,10 +77,14 @@ func test_a_handler_whose_object_was_freed_is_dropped() -> void:
 
 
 func test_changes_made_while_running_apply_from_the_next_run() -> void:
-	_hooks.add(&"e", &"a", func() -> void:
-		_calls.append("a")
-		_hooks.remove(&"e", &"b")
-		_hooks.add(&"e", &"c", _record("c")))
+	_hooks.add(
+		&"e",
+		&"a",
+		func() -> void:
+			_calls.append("a")
+			_hooks.remove(&"e", &"b")
+			_hooks.add(&"e", &"c", _record("c"))
+	)
 	_hooks.add(&"e", &"b", _record("b"))
 	_hooks.run(&"e")
 	assert_array(_calls).is_equal(["a", "b"])

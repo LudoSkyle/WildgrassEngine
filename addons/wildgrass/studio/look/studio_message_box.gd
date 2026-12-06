@@ -77,11 +77,16 @@ func _arrange(place: String) -> void:
 	var area := _frame.get_rect()
 	var below := place == "top"
 	if _speaker != null and _speaker.visible:
-		_speaker.position = Vector2(area.position.x, area.end.y + margin if below else area.position.y - _speaker.size.y - margin)
+		_speaker.position = Vector2(
+			area.position.x,
+			area.end.y + margin if below else area.position.y - _speaker.size.y - margin
+		)
 	if _waiting is Control:
 		(_waiting as Control).position = area.end - ARROW_FROM_CORNER
 	if _choices != null:
-		_choices.theme_type_variation = StringName("StudioChoices_" + String(_frame.theme_type_variation).trim_prefix("MessageFrame_"))
+		_choices.theme_type_variation = StringName(
+			"StudioChoices_" + String(_frame.theme_type_variation).trim_prefix("MessageFrame_")
+		)
 
 
 ## As the engine's, each choice then written by a `Label` of its own over
@@ -90,7 +95,14 @@ func _arrange(place: String) -> void:
 func _open_choices() -> void:
 	super._open_choices()
 	for button in _buttons:
-		for state: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color", &"font_focus_color", &"font_hover_pressed_color", &"font_disabled_color"]:
+		for state: StringName in [
+			&"font_color",
+			&"font_pressed_color",
+			&"font_hover_color",
+			&"font_focus_color",
+			&"font_hover_pressed_color",
+			&"font_disabled_color"
+		]:
 			button.add_theme_color_override(state, Color.TRANSPARENT)
 		var written := Label.new()
 		written.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED

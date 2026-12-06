@@ -49,15 +49,58 @@ static func tile_set(size := 16) -> TileSet:
 	tiles.tile_size = Vector2i(size, size)
 	for bit: int in [1, 4, 2, 5]:
 		tiles.add_physics_layer()
-		tiles.set_physics_layer_collision_layer(tiles.get_physics_layers_count() - 1, 1 << (bit - 1))
-	for data: Array in [["sand", TYPE_BOOL], ["water", TYPE_BOOL], ["covers", TYPE_BOOL], ["ramp", TYPE_BOOL], ["floor", TYPE_INT], ["ice", TYPE_BOOL], ["jump", TYPE_VECTOR2I], ["counter", TYPE_BOOL], ["message", TYPE_STRING], ["grass", TYPE_BOOL], ["encounter", TYPE_STRING], ["encounter_area", TYPE_INT], ["front_source", TYPE_INT], ["rustle", TYPE_ARRAY], ["footprints", TYPE_BOOL], ["reflects", TYPE_BOOL]]:
+		tiles.set_physics_layer_collision_layer(
+			tiles.get_physics_layers_count() - 1, 1 << (bit - 1)
+		)
+	for data: Array in [
+		["sand", TYPE_BOOL],
+		["water", TYPE_BOOL],
+		["covers", TYPE_BOOL],
+		["ramp", TYPE_BOOL],
+		["floor", TYPE_INT],
+		["ice", TYPE_BOOL],
+		["jump", TYPE_VECTOR2I],
+		["counter", TYPE_BOOL],
+		["message", TYPE_STRING],
+		["grass", TYPE_BOOL],
+		["encounter", TYPE_STRING],
+		["encounter_area", TYPE_INT],
+		["front_source", TYPE_INT],
+		["rustle", TYPE_ARRAY],
+		["footprints", TYPE_BOOL],
+		["reflects", TYPE_BOOL]
+	]:
 		tiles.add_custom_data_layer()
 		tiles.set_custom_data_layer_name(tiles.get_custom_data_layers_count() - 1, data[0])
 		tiles.set_custom_data_layer_type(tiles.get_custom_data_layers_count() - 1, data[1])
 	var source := TileSetAtlasSource.new()
-	source.texture = ImageTexture.create_from_image(Image.create(size * 10, size * 4, false, Image.FORMAT_RGBA8))
+	source.texture = ImageTexture.create_from_image(
+		Image.create(size * 10, size * 4, false, Image.FORMAT_RGBA8)
+	)
 	source.texture_region_size = Vector2i(size, size)
-	for coords: Vector2i in [GROUND, WALL, SAND, WATER, JETTY, TOP_EDGE, HALF, FLOWER, DECK, RAMP, RAILED_RAMP, ICE, LEDGE, OPEN_LEDGE, COUNTER, SHELF, GRASS, NORTH_GRASS, TUFT, TUFT_PARTING, TUFT_PARTED]:
+	for coords: Vector2i in [
+		GROUND,
+		WALL,
+		SAND,
+		WATER,
+		JETTY,
+		TOP_EDGE,
+		HALF,
+		FLOWER,
+		DECK,
+		RAMP,
+		RAILED_RAMP,
+		ICE,
+		LEDGE,
+		OPEN_LEDGE,
+		COUNTER,
+		SHELF,
+		GRASS,
+		NORTH_GRASS,
+		TUFT,
+		TUFT_PARTING,
+		TUFT_PARTED
+	]:
 		source.create_tile(coords)
 	source.create_tile(TREE, Vector2i(3, 3))
 	tiles.add_source(source, 0)
@@ -73,14 +116,28 @@ static func tile_set(size := 16) -> TileSet:
 	_polygon(source, LEDGE, 0, FULL, k)
 	_polygon(source, COUNTER, 0, FULL, k)
 	_polygon(source, SHELF, 0, FULL, k)
-	_polygon(source, OPEN_LEDGE, 1, [Vector2(-8, 5), Vector2(8, 5), Vector2(8, 8), Vector2(-8, 8)], k)
-	_polygon(source, TOP_EDGE, 1, [Vector2(-8, -8), Vector2(8, -8), Vector2(8, -5), Vector2(-8, -5)], k)
+	_polygon(
+		source, OPEN_LEDGE, 1, [Vector2(-8, 5), Vector2(8, 5), Vector2(8, 8), Vector2(-8, 8)], k
+	)
+	_polygon(
+		source, TOP_EDGE, 1, [Vector2(-8, -8), Vector2(8, -8), Vector2(8, -5), Vector2(-8, -5)], k
+	)
 	_polygon(source, HALF, 0, [Vector2(-8, -8), Vector2(0, -8), Vector2(0, 4), Vector2(-8, 4)], k)
-	_polygon(source, TREE, 0, [Vector2(-24, -8), Vector2(24, -8), Vector2(24, 24), Vector2(-24, 24)], k)
+	_polygon(
+		source, TREE, 0, [Vector2(-24, -8), Vector2(24, -8), Vector2(24, 24), Vector2(-24, 24)], k
+	)
 	_polygon(source, DECK, 3, [Vector2(-8, -8), Vector2(-6, -8), Vector2(-6, 8), Vector2(-8, 8)], k)
 	_polygon(source, DECK, 3, [Vector2(6, -8), Vector2(8, -8), Vector2(8, 8), Vector2(6, 8)], k)
-	_polygon(source, RAILED_RAMP, 3, [Vector2(-8, -8), Vector2(-6, -8), Vector2(-6, 8), Vector2(-8, 8)], k)
-	_polygon(source, RAILED_RAMP, 3, [Vector2(6, -8), Vector2(8, -8), Vector2(8, 8), Vector2(6, 8)], k)
+	_polygon(
+		source,
+		RAILED_RAMP,
+		3,
+		[Vector2(-8, -8), Vector2(-6, -8), Vector2(-6, 8), Vector2(-8, 8)],
+		k
+	)
+	_polygon(
+		source, RAILED_RAMP, 3, [Vector2(6, -8), Vector2(8, -8), Vector2(8, 8), Vector2(6, 8)], k
+	)
 	_data(source, SAND, "sand", true)
 	_data(source, SAND, "footprints", true)
 	_data(source, WATER, "water", true)
@@ -124,14 +181,20 @@ static func layer(parent: Node, tiles: TileSet, cells: Dictionary, z := 0) -> Ti
 	return node
 
 
-static func _polygon(source: TileSetAtlasSource, coords: Vector2i, physics: int, points: Array, scale: float) -> void:
+static func _polygon(
+	source: TileSetAtlasSource, coords: Vector2i, physics: int, points: Array, scale: float
+) -> void:
 	var tile := source.get_tile_data(coords, 0)
 	var scaled := PackedVector2Array()
 	for point: Vector2 in points:
 		scaled.append(point * scale)
 	tile.add_collision_polygon(physics)
-	tile.set_collision_polygon_points(physics, tile.get_collision_polygons_count(physics) - 1, scaled)
+	tile.set_collision_polygon_points(
+		physics, tile.get_collision_polygons_count(physics) - 1, scaled
+	)
 
 
-static func _data(source: TileSetAtlasSource, coords: Vector2i, data_name: String, value: Variant) -> void:
+static func _data(
+	source: TileSetAtlasSource, coords: Vector2i, data_name: String, value: Variant
+) -> void:
 	source.get_tile_data(coords, 0).set_custom_data(data_name, value)

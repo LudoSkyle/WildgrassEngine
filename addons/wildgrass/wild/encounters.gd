@@ -24,8 +24,7 @@ const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 ## What the engine's `start` says.
 const ANNOUNCE := "wg.wild.appeared"
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## -1: the chance; 1: every step that can; 0: never.
 var forced := -1
 ## How many wild Pokémon came out.
@@ -71,7 +70,18 @@ var _countdowns: Dictionary[String, int] = {}
 var _repel_ended := false
 
 
-func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, maps: _Maps, story: _Story, species: _SpeciesData, tiles: _Tiles, hooks: _Hooks, pokedex: _Pokedex, dialogue: _Dialogue) -> void:
+func _init(
+	paths: _Paths,
+	logger: _Log,
+	config_registry: _ConfigRegistry,
+	maps: _Maps,
+	story: _Story,
+	species: _SpeciesData,
+	tiles: _Tiles,
+	hooks: _Hooks,
+	pokedex: _Pokedex,
+	dialogue: _Dialogue
+) -> void:
 	log = logger
 	_tiles = tiles
 	_hooks = hooks
@@ -82,7 +92,9 @@ func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, maps: 
 	_maps = maps
 	_story = story
 	_species = species
-	_catalog = _Catalog.new(paths, logger, &"encounters", WgEncounterTable, &"encounters", "encounter table")
+	_catalog = _Catalog.new(
+		paths, logger, &"encounters", WgEncounterTable, &"encounters", "encounter table"
+	)
 	maps.map_changed.connect(_on_map_changed)
 	_rng.randomize()
 
@@ -152,7 +164,12 @@ func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 			if _valid(entry, table):
 				var made := _candidate(entry, table.id, highest)
 				# A Repel keeps those below the lead away; not on a rod.
-				if repel_steps > 0 and tool.is_empty() and leader != null and int(made["level"]) < leader.level:
+				if (
+					repel_steps > 0
+					and tool.is_empty()
+					and leader != null
+					and int(made["level"]) < leader.level
+				):
 					continue
 				var weight := float(entry.get("weight", 1.0)) * _favour(made, leader, ability)
 				pool.append([made, weight])
@@ -166,7 +183,12 @@ func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 		if pick < 0.0:
 			chosen = candidate[0]
 			break
-	if leader != null and ability in rules.scare_abilities and int(chosen["level"]) <= leader.level - rules.scare_levels and _rng.randi_range(0, 99) < 50:
+	if (
+		leader != null
+		and ability in rules.scare_abilities
+		and int(chosen["level"]) <= leader.level - rules.scare_levels
+		and _rng.randi_range(0, 99) < 50
+	):
 		return {}
 	if leader != null and ability in rules.nature_abilities and _rng.randi_range(0, 99) < 50:
 		chosen["nature"] = leader.nature
@@ -324,7 +346,11 @@ func _candidate(entry: Dictionary, table: StringName, highest: bool) -> Dictiona
 	var data := _species.form(species, form)
 	var gender := WgPokemon.Gender.NONE
 	if data != null and data.female_rate >= 0.0:
-		gender = WgPokemon.Gender.FEMALE if _rng.randf() * 100.0 < data.female_rate else WgPokemon.Gender.MALE
+		gender = (
+			WgPokemon.Gender.FEMALE
+			if _rng.randf() * 100.0 < data.female_rate
+			else WgPokemon.Gender.MALE
+		)
 	return {
 		"species": species,
 		"form": form,
@@ -342,9 +368,18 @@ func _favour(made: Dictionary, leader: WgPokemon, ability: String) -> float:
 	var rules := config()
 	var factor := 1.0
 	var data := _species.form(made["species"], int(made["form"]))
-	if rules.type_abilities.has(ability) and data != null and StringName(str(rules.type_abilities[ability])) in data.types:
+	if (
+		rules.type_abilities.has(ability)
+		and data != null
+		and StringName(str(rules.type_abilities[ability])) in data.types
+	):
 		factor *= rules.favour
-	if ability in rules.gender_abilities and leader.gender != WgPokemon.Gender.NONE and made["gender"] != WgPokemon.Gender.NONE and made["gender"] != leader.gender:
+	if (
+		ability in rules.gender_abilities
+		and leader.gender != WgPokemon.Gender.NONE
+		and made["gender"] != WgPokemon.Gender.NONE
+		and made["gender"] != leader.gender
+	):
 		factor *= rules.favour
 	return factor
 
@@ -364,7 +399,11 @@ func roll(walker: WgWalker, counted := true) -> Dictionary:
 	if forced == 0:
 		return {}
 	var terrain: Variant = _tiles.data(walker.cell, &"encounter")
-	var area := int(_tiles.data(walker.cell, &"encounter_area")) if _tiles.data(walker.cell, &"encounter_area") != null else 0
+	var area := (
+		int(_tiles.data(walker.cell, &"encounter_area"))
+		if _tiles.data(walker.cell, &"encounter_area") != null
+		else 0
+	)
 	var here := "%s %d" % [terrain, area] if terrain != null and not str(terrain).is_empty() else ""
 	var hit := false
 	_draw_missing()
@@ -427,7 +466,15 @@ func _countdown_of(key: String) -> int:
 	var average: int = _terrains().get(key, 0)
 	if average <= 0:
 		return 1 << 30
-	return maxi(roundi((_rng.randi_range(0, average - 1) + _rng.randi_range(0, average - 1) + 1) * frequency_factor()), 1)
+	return maxi(
+		roundi(
+			(
+				(_rng.randi_range(0, average - 1) + _rng.randi_range(0, average - 1) + 1)
+				* frequency_factor()
+			)
+		),
+		1
+	)
 
 
 func _tables_of(node: WgEncounters) -> Array[WgEncounterTable]:
@@ -462,7 +509,9 @@ func meet(pokemon: Dictionary) -> bool:
 ## The engine's `start`: "A wild {name} appeared!".
 func announce(pokemon: Dictionary) -> void:
 	var found := _species.find(pokemon["species"])
-	await _dialogue.say(ANNOUNCE, {"values": {"name": found.name if found != null else str(pokemon["species"])}})
+	await _dialogue.say(
+		ANNOUNCE, {"values": {"name": found.name if found != null else str(pokemon["species"])}}
+	)
 
 
 ## True for an entry that can be drawn; a wrong one is logged once.

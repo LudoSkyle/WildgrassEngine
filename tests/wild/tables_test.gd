@@ -42,10 +42,19 @@ func _draws(count: int, terrain := &"grass", tool := &"", area := 0) -> Dictiona
 
 
 func test_a_draw_picks_by_weight_and_a_level_between_the_two() -> void:
-	_node.tables.append(_table(&"route", [
-		{"species": &"rattata", "min_level": 2, "max_level": 4, "weight": 3},
-		{"species": &"pidgey", "min_level": 5, "max_level": 5, "weight": 1},
-	]))
+	(
+		_node
+		. tables
+		. append(
+			_table(
+				&"route",
+				[
+					{"species": &"rattata", "min_level": 2, "max_level": 4, "weight": 3},
+					{"species": &"pidgey", "min_level": 5, "max_level": 5, "weight": 1},
+				]
+			)
+		)
+	)
 	var counts := {}
 	var levels := {}
 	for draw in 4000:
@@ -58,7 +67,15 @@ func test_a_draw_picks_by_weight_and_a_level_between_the_two() -> void:
 
 
 func test_the_seed_makes_it_repeatable() -> void:
-	_node.tables.append(_table(&"route", [{"species": &"rattata", "min_level": 2, "max_level": 9}, {"species": &"pidgey", "min_level": 2, "max_level": 9}]))
+	_node.tables.append(
+		_table(
+			&"route",
+			[
+				{"species": &"rattata", "min_level": 2, "max_level": 9},
+				{"species": &"pidgey", "min_level": 2, "max_level": 9}
+			]
+		)
+	)
 	_world.encounters.seed(42)
 	var first := _draws(20)
 	_world.encounters.seed(42)
@@ -87,32 +104,53 @@ func test_every_table_that_fits_is_drawn_from_and_tables_are_found_by_id() -> vo
 	_node.tables.append(_table(&"own", [{"species": &"rattata", "min_level": 2}]))
 	_world.encounters.register(_table(&"shared", [{"species": &"pidgey", "min_level": 3}]))
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "encounters")
-	ResourceSaver.save(_table(&"saved", [{"species": &"caterpie", "min_level": 4}]), _world.sandbox.root + "encounters/saved.tres")
+	ResourceSaver.save(
+		_table(&"saved", [{"species": &"caterpie", "min_level": 4}]),
+		_world.sandbox.root + "encounters/saved.tres"
+	)
 	_node.table_ids.assign([&"shared", &"saved", &"gone"])
-	assert_array(_draws(300).keys()).contains_exactly_in_any_order(["rattata 2", "pidgey 3", "caterpie 4"])
+	assert_array(_draws(300).keys()).contains_exactly_in_any_order(
+		["rattata 2", "pidgey 3", "caterpie 4"]
+	)
 	assert_array(_world.encounters.ids()).contains_exactly_in_any_order([&"shared", &"saved"])
 	assert_array(_world.logged).is_equal(["ERROR unknown encounter table 'gone'"])
 
 
 func test_a_wrong_entry_is_left_out_logged_once() -> void:
-	_node.tables.append(_table(&"route", [
-		{"species": &"missingno", "min_level": 2},
-		{"species": &"rattata", "min_level": 5, "max_level": 3},
-		{"species": &"pidgey", "min_level": 0},
-		{"species": &"caterpie", "min_level": 2, "weight": 0},
-		{"species": &"zubat", "min_level": 7},
-	]))
+	(
+		_node
+		. tables
+		. append(
+			_table(
+				&"route",
+				[
+					{"species": &"missingno", "min_level": 2},
+					{"species": &"rattata", "min_level": 5, "max_level": 3},
+					{"species": &"pidgey", "min_level": 0},
+					{"species": &"caterpie", "min_level": 2, "weight": 0},
+					{"species": &"zubat", "min_level": 7},
+				]
+			)
+		)
+	)
 	assert_that(_draws(10)).is_equal({"zubat 7": 10})
-	assert_array(_world.logged).is_equal([
-		"WARN encounter table 'route': unknown species 'missingno', left out",
-		"WARN encounter table 'route': levels 5 to 3, left out",
-		"WARN encounter table 'route': levels 0 to 0, left out",
-		"WARN encounter table 'route': no weight, left out",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				"WARN encounter table 'route': unknown species 'missingno', left out",
+				"WARN encounter table 'route': levels 5 to 3, left out",
+				"WARN encounter table 'route': levels 0 to 0, left out",
+				"WARN encounter table 'route': no weight, left out",
+			]
+		)
+	)
 
 
 func test_shiny_once_in_its_rate_else_the_config_s() -> void:
-	_node.tables.append(_table(&"route", [{"species": &"rattata", "min_level": 2, "shiny_rate": 1}]))
+	_node.tables.append(
+		_table(&"route", [{"species": &"rattata", "min_level": 2, "shiny_rate": 1}])
+	)
 	assert_bool(_world.encounters.draw(&"grass")["shiny"]).is_true()
 	_node.tables[0].pokemon[0]["shiny_rate"] = 0
 	_world.config.get_config(&"encounters").load_data({"shiny_rate": 2}, "test")

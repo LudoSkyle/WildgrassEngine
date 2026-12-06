@@ -9,8 +9,26 @@ var _world: World
 func before_test() -> void:
 	_world = World.new(self)
 	_world.screens.register(&"pokedex", "res://addons/wildgrass/pokedex/pokedex_screen.tscn")
-	_world.screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
-	var names: Array[String] = ["Bulbasaur", "Ivysaur", "Venusaur", "Charmander", "Charmeleon", "Charizard", "Squirtle", "Wartortle", "Blastoise", "Caterpie", "Metapod", "Butterfree", "Weedle", "Kakuna", "Beedrill"]
+	_world.screens.register(
+		&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn"
+	)
+	var names: Array[String] = [
+		"Bulbasaur",
+		"Ivysaur",
+		"Venusaur",
+		"Charmander",
+		"Charmeleon",
+		"Charizard",
+		"Squirtle",
+		"Wartortle",
+		"Blastoise",
+		"Caterpie",
+		"Metapod",
+		"Butterfree",
+		"Weedle",
+		"Kakuna",
+		"Beedrill"
+	]
 	for index in names.size():
 		var species := WgSpecies.new()
 		species.id = StringName(names[index].to_lower())
@@ -22,7 +40,9 @@ func before_test() -> void:
 		form.types.assign([&"grass", &"poison"] if index < 3 else [&"bug"])
 		form.height = 0.7
 		form.weight = 6.9
-		form.pictures = {&"front": ImageTexture.create_from_image(Image.create(2, 2, false, Image.FORMAT_RGBA8))}
+		form.pictures = {
+			&"front": ImageTexture.create_from_image(Image.create(2, 2, false, Image.FORMAT_RGBA8))
+		}
 		species.forms.append(form)
 		_world.species.register(species)
 	for id: StringName in [&"grass", &"poison"]:
@@ -112,23 +132,61 @@ func test_a_long_list_makes_its_cards_once_and_fills_those_in_view_as_the_cursor
 	var cards := screen.get_node("List/Rows").get_children()
 	# Six cards for fifteen rows, whatever the moves.
 	assert_int(cards.size()).is_equal(6)
-	assert_array(_rows(screen)).is_equal(["[   001  -----]", "   002  -----", "   003  -----", "   004  -----", "   005  -----", "   006  -----"])
+	assert_array(_rows(screen)).is_equal(
+		[
+			"[   001  -----]",
+			"   002  -----",
+			"   003  -----",
+			"   004  -----",
+			"   005  -----",
+			"   006  -----"
+		]
+	)
 	var bar := screen.get_node("List/Bar") as ScrollBar
 	assert_array([bar.visible, bar.max_value, bar.page, bar.value]).is_equal([true, 15.0, 6.0, 0.0])
 	# The view moves as little as it can to keep the cursor in it.
 	for _step in 7:
 		_press("ui_down")
-	assert_array(_rows(screen)).is_equal(["   003  -----", "   004  -----", "   005  -----", "   006  -----", "   007  -----", "[   008  -----]"])
+	assert_array(_rows(screen)).is_equal(
+		[
+			"   003  -----",
+			"   004  -----",
+			"   005  -----",
+			"   006  -----",
+			"   007  -----",
+			"[   008  -----]"
+		]
+	)
 	assert_float(bar.value).is_equal(2.0)
 	_press("ui_up")
 	_press("ui_up")
-	assert_array(_rows(screen)).is_equal(["   003  -----", "   004  -----", "   005  -----", "[   006  -----]", "   007  -----", "   008  -----"])
+	assert_array(_rows(screen)).is_equal(
+		[
+			"   003  -----",
+			"   004  -----",
+			"   005  -----",
+			"[   006  -----]",
+			"   007  -----",
+			"   008  -----"
+		]
+	)
 	# Going round to the end: the last rows, the species seen named.
 	for _step in 6:
 		_press("ui_up")
-	assert_array(_rows(screen)).is_equal(["   010  -----", "   011  -----", "   012  -----", "   013  -----", "   014  -----", "[○ 015  Beedrill]"])
-	assert_array(screen.shown().map(func(row: Dictionary) -> StringName: return row["species"])) \
-		.is_equal([&"caterpie", &"metapod", &"butterfree", &"weedle", &"kakuna", &"beedrill"])
+	assert_array(_rows(screen)).is_equal(
+		[
+			"   010  -----",
+			"   011  -----",
+			"   012  -----",
+			"   013  -----",
+			"   014  -----",
+			"[○ 015  Beedrill]"
+		]
+	)
+	(
+		assert_array(screen.shown().map(func(row: Dictionary) -> StringName: return row["species"]))
+		. is_equal([&"caterpie", &"metapod", &"butterfree", &"weedle", &"kakuna", &"beedrill"])
+	)
 	assert_array(screen.get_node("List/Rows").get_children()).is_equal(cards)
 
 
@@ -145,7 +203,9 @@ func test_the_cards_in_view_fit_the_list() -> void:
 	var screen := _open()
 	await get_tree().process_frame
 	var rows := screen.get_node("List/Rows") as Control
-	assert_float(rows.get_combined_minimum_size().y).is_less_equal((screen.get_node("List") as Control).size.y)
+	assert_float(rows.get_combined_minimum_size().y).is_less_equal(
+		(screen.get_node("List") as Control).size.y
+	)
 
 
 func test_the_entry_of_a_species_seen_shows_what_is_known_once_caught() -> void:
@@ -159,10 +219,30 @@ func test_the_entry_of_a_species_seen_shows_what_is_known_once_caught() -> void:
 	_press("ui_accept")
 	var entry := _entry()
 	assert_str(_label(entry, "Title")).is_equal("001  Bulbasaur")
-	assert_array([_label(entry, "Details/Genus"), _label(entry, "Details/Types"), _label(entry, "Details/Size"), _label(entry, "Description")]).is_equal(["?????", "?????", "?????", ""])
+	(
+		assert_array(
+			[
+				_label(entry, "Details/Genus"),
+				_label(entry, "Details/Types"),
+				_label(entry, "Details/Size"),
+				_label(entry, "Description")
+			]
+		)
+		. is_equal(["?????", "?????", "?????", ""])
+	)
 	_press("ui_down")
 	assert_str(_label(entry, "Title")).is_equal("003  Venusaur")
-	assert_array([_label(entry, "Details/Genus"), _label(entry, "Details/Types"), _label(entry, "Details/Size"), _label(entry, "Description")]).is_equal(["Genus 3", "Grass / Poison", "Height 0.7 m   Weight 6.9 kg", "About Venusaur."])
+	(
+		assert_array(
+			[
+				_label(entry, "Details/Genus"),
+				_label(entry, "Details/Types"),
+				_label(entry, "Details/Size"),
+				_label(entry, "Description")
+			]
+		)
+		. is_equal(["Genus 3", "Grass / Poison", "Height 0.7 m   Weight 6.9 kg", "About Venusaur."])
+	)
 	_press("ui_down")
 	assert_str(_label(entry, "Title")).is_equal("003  Venusaur")
 	_press("ui_cancel")
@@ -190,7 +270,9 @@ func test_the_entry_cries_as_it_shows() -> void:
 
 func test_the_switch_action_shows_the_next_pokedex() -> void:
 	InputMap.add_action(&"test_switch")
-	_world.sandbox.write_json("config/pokedex.json", {"dexes": ["kanto", "national"], "switch": "test_switch"})
+	_world.sandbox.write_json(
+		"config/pokedex.json", {"dexes": ["kanto", "national"], "switch": "test_switch"}
+	)
 	var kanto := WgDex.new()
 	kanto.id = &"kanto"
 	kanto.name = "Kanto"
@@ -232,8 +314,12 @@ func test_the_rows_say_their_words_in_the_language() -> void:
 func test_opened_by_the_pause_menu_from_the_engine() -> void:
 	var engine := get_tree().root.get_node("Wildgrass") as _Engine
 	assert_array(engine.menu.entries().slice(0, 2)).is_equal([&"pokedex", &"pokemon"])
-	assert_str(engine.screens.scene_path(&"pokedex")).is_equal("res://addons/wildgrass/pokedex/pokedex_screen.tscn")
-	assert_str(engine.screens.scene_path(&"pokedex_entry")).is_equal("res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
+	assert_str(engine.screens.scene_path(&"pokedex")).is_equal(
+		"res://addons/wildgrass/pokedex/pokedex_screen.tscn"
+	)
+	assert_str(engine.screens.scene_path(&"pokedex_entry")).is_equal(
+		"res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn"
+	)
 	var screen := engine.screens.open(&"pokedex") as WgPokedexScreen
 	assert_object(screen.pokedex).is_same(engine.pokedex)
 	screen.close()

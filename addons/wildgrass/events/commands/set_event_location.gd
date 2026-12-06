@@ -26,7 +26,10 @@ func run(running: _Run) -> bool:
 		Mode.CELL:
 			moved.place_at(origin + cell, moved.level)
 		Mode.VARIABLES:
-			var at := Vector2i(int(running.story.value(StringName("variable_%d" % x_variable))), int(running.story.value(StringName("variable_%d" % y_variable))))
+			var at := Vector2i(
+				int(running.story.value(StringName("variable_%d" % x_variable))),
+				int(running.story.value(StringName("variable_%d" % y_variable)))
+			)
 			moved.place_at(origin + at, moved.level)
 		Mode.SWAP:
 			var partner := running.character(other)

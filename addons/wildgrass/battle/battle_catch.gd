@@ -4,39 +4,76 @@
 ## against Ultra Beasts; the Master Ball always catches.
 extends RefCounted
 
+
 ## The balls' rules, by the ball data's `catch_rule`: the species' rate
 ## through the ball, `func(battle, target, ball, rate) -> float`.
 ## `Wildgrass.battles.add_catch_rule()` registers them.
 static func register(battles: WgBattlesService) -> void:
-	battles.add_catch_rule(&"dive", func(battle: WgBattle, _target: WgBattler, _ball: WgItem, rate: float) -> float:
-		return rate * (3.5 if battle.setup.fishing or battle.setup.surfing else 1.0))
-	battles.add_catch_rule(&"dusk", func(battle: WgBattle, _target: WgBattler, _ball: WgItem, rate: float) -> float:
-		return rate * (3.5 if battle.setup.in_cave or battle.setup.night else 1.0))
-	battles.add_catch_rule(&"fast", func(_battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
-		var form := target.pokemon.form_data()
-		return rate * (4.0 if form != null and int(form.base_stats.get(&"speed", 0)) >= 100 else 1.0))
+	battles.add_catch_rule(
+		&"dive",
+		func(battle: WgBattle, _target: WgBattler, _ball: WgItem, rate: float) -> float:
+			return rate * (3.5 if battle.setup.fishing or battle.setup.surfing else 1.0)
+	)
+	battles.add_catch_rule(
+		&"dusk",
+		func(battle: WgBattle, _target: WgBattler, _ball: WgItem, rate: float) -> float:
+			return rate * (3.5 if battle.setup.in_cave or battle.setup.night else 1.0)
+	)
+	battles.add_catch_rule(
+		&"fast",
+		func(_battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
+			var form := target.pokemon.form_data()
+			return (
+				rate
+				* (4.0 if form != null and int(form.base_stats.get(&"speed", 0)) >= 100 else 1.0)
+			)
+	)
 	battles.add_catch_rule(&"heavy", _heavy)
 	battles.add_catch_rule(&"level", _level)
 	battles.add_catch_rule(&"love", _love)
-	battles.add_catch_rule(&"lure", func(battle: WgBattle, _target: WgBattler, _ball: WgItem, rate: float) -> float:
-		return rate * (3.0 if battle.setup.fishing else 1.0))
+	battles.add_catch_rule(
+		&"lure",
+		func(battle: WgBattle, _target: WgBattler, _ball: WgItem, rate: float) -> float:
+			return rate * (3.0 if battle.setup.fishing else 1.0)
+	)
 	battles.add_catch_rule(&"moon", _moon)
-	battles.add_catch_rule(&"nest", func(_battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
-		if target.level >= 30:
-			return rate
-		@warning_ignore("integer_division")
-		return rate * clampf(int((41 - target.level) * 4096 / 10.0) / 4096.0, 1.0, 4.0))
-	battles.add_catch_rule(&"net", func(_battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
-		return rate * (3.0 if target.has_type(&"water") or target.has_type(&"bug") else 1.0))
-	battles.add_catch_rule(&"quick", func(battle: WgBattle, _target: WgBattler, _ball: WgItem, rate: float) -> float:
-		return rate * (5.0 if battle.turn == 0 else 1.0))
-	battles.add_catch_rule(&"repeat", func(battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
-		var caught := battle.setup.caught
-		return rate * (3.0 if caught.is_valid() and bool(caught.call(target.pokemon.species)) else 1.0))
-	battles.add_catch_rule(&"timer", func(battle: WgBattle, _target: WgBattler, _ball: WgItem, rate: float) -> float:
-		return rate * minf(1.0 + battle.turn * 1229.0 / 4096.0, 4.0))
-	battles.add_catch_rule(&"dream", func(_battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
-		return rate * (4.0 if target.status == &"sleep" else 1.0))
+	battles.add_catch_rule(
+		&"nest",
+		func(_battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
+			if target.level >= 30:
+				return rate
+			@warning_ignore("integer_division")
+			return rate * clampf(int((41 - target.level) * 4096 / 10.0) / 4096.0, 1.0, 4.0)
+	)
+	battles.add_catch_rule(
+		&"net",
+		func(_battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
+			return rate * (3.0 if target.has_type(&"water") or target.has_type(&"bug") else 1.0)
+	)
+	battles.add_catch_rule(
+		&"quick",
+		func(battle: WgBattle, _target: WgBattler, _ball: WgItem, rate: float) -> float:
+			return rate * (5.0 if battle.turn == 0 else 1.0)
+	)
+	battles.add_catch_rule(
+		&"repeat",
+		func(battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
+			var caught := battle.setup.caught
+			return (
+				rate
+				* (3.0 if caught.is_valid() and bool(caught.call(target.pokemon.species)) else 1.0)
+			)
+	)
+	battles.add_catch_rule(
+		&"timer",
+		func(battle: WgBattle, _target: WgBattler, _ball: WgItem, rate: float) -> float:
+			return rate * minf(1.0 + battle.turn * 1229.0 / 4096.0, 4.0)
+	)
+	battles.add_catch_rule(
+		&"dream",
+		func(_battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
+			return rate * (4.0 if target.status == &"sleep" else 1.0)
+	)
 
 
 ## Added, not multiplied: −20 up to 204.7 kg, then +20, +30, +40; kept in
@@ -85,16 +122,21 @@ static func _moon(_battle: WgBattle, target: WgBattler, _ball: WgItem, rate: flo
 		return rate
 	for evolution: Dictionary in species.forms[0].evolutions:
 		var conditions: Variant = evolution.get("conditions", [])
-		for entry: Variant in (conditions if conditions is Array else []):
+		for entry: Variant in conditions if conditions is Array else []:
 			var condition: Dictionary = entry if entry is Dictionary else {}
-			if str(condition.get("type", "")) == "stone" and str(condition.get("value", "")) == "moon_stone":
+			if (
+				str(condition.get("type", "")) == "stone"
+				and str(condition.get("value", "")) == "moon_stone"
+			):
 				return rate * 4.0
 	return rate
 
 
 ## The species' rate through `ball`: a tenth for an Ultra Beast, five times
 ## by the Beast Ball (its rule `beast`); else the ball's rule, if any.
-static func species_rate(battle: WgBattle, target: WgBattler, ball: WgItem, rules: Dictionary[StringName, Callable]) -> float:
+static func species_rate(
+	battle: WgBattle, target: WgBattler, ball: WgItem, rules: Dictionary[StringName, Callable]
+) -> float:
 	var form := target.pokemon.form_data()
 	var rate := float(form.catch_rate if form != null else 0)
 	var rule := StringName(str(ball.data.get("catch_rule", "")))
@@ -108,17 +150,25 @@ static func species_rate(battle: WgBattle, target: WgBattler, ball: WgItem, rule
 
 
 ## The reference's `a`: `floor((3M − 2H) × rate × ball × status / 3M)`.
-static func final_rate(battle: WgBattle, target: WgBattler, ball: WgItem, rules: Dictionary[StringName, Callable]) -> int:
+static func final_rate(
+	battle: WgBattle, target: WgBattler, ball: WgItem, rules: Dictionary[StringName, Callable]
+) -> int:
 	var rate := species_rate(battle, target, ball, rules)
 	var bonus := float(ball.data.get("catch_rate", 1.0))
-	var status := float(battle.config.catch_status_rates.get(String(target.status), 1.0)) if not target.status.is_empty() else 1.0
+	var status := (
+		float(battle.config.catch_status_rates.get(String(target.status), 1.0))
+		if not target.status.is_empty()
+		else 1.0
+	)
 	var most := target.max_hp * 3.0
 	return floori((most - 2.0 * target.hp) * rate * bonus / most * status)
 
 
 ## The throw at `target`: `{shakes, caught, critical}`, drawn on the
 ## battle's generic draw.
-static func throw(battle: WgBattle, target: WgBattler, ball: WgItem, rules: Dictionary[StringName, Callable]) -> Dictionary:
+static func throw(
+	battle: WgBattle, target: WgBattler, ball: WgItem, rules: Dictionary[StringName, Callable]
+) -> Dictionary:
 	if bool(ball.data.get("always", false)):
 		return {"shakes": 3, "caught": true, "critical": false}
 	var a := final_rate(battle, target, ball, rules)

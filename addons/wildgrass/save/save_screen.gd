@@ -80,7 +80,10 @@ func _run() -> void:
 		_end(false)
 		return
 	var written := save.write(target)
-	await dialogue.say(saved_text if written else failed_text, {"locked": written, "auto": saved_seconds if written else 0.0})
+	await dialogue.say(
+		saved_text if written else failed_text,
+		{"locked": written, "auto": saved_seconds if written else 0.0}
+	)
 	_end(written)
 
 
@@ -92,7 +95,12 @@ func _ask_file(current: int) -> int:
 		var summary := save.summary(number)
 		var values := describe(summary)
 		values["slot"] = number
-		choices.append(texts.label(new_file_choice if summary.is_empty() or summary.has("damaged") else file_choice, values))
+		choices.append(
+			texts.label(
+				new_file_choice if summary.is_empty() or summary.has("damaged") else file_choice,
+				values
+			)
+		)
 	choices.append(cancel_choice)
 	var picked := await dialogue.ask(file_text, choices, {"default": maxi(shown.find(current), 0)})
 	return shown[picked] if picked >= 0 and picked < shown.size() else 0

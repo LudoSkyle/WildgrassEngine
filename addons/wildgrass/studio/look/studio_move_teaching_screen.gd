@@ -12,9 +12,17 @@ const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _BlurShader := preload("res://addons/wildgrass/studio/look/studio_blur.gdshader")
 
-const PICTURES: Array[String] = ["skill_learn/skill_learn", "skill_learn/move_selector", "skill_learn/new_move_selector", "skill_categories", "battlebar_gender"]
+const PICTURES: Array[String] = [
+	"skill_learn/skill_learn",
+	"skill_learn/move_selector",
+	"skill_learn/new_move_selector",
+	"skill_categories",
+	"battlebar_gender"
+]
 ## The four known moves' corners, as the reference's.
-const CORNERS: Array[Vector2] = [Vector2(28, 156), Vector2(174, 156), Vector2(28, 188), Vector2(174, 188)]
+const CORNERS: Array[Vector2] = [
+	Vector2(28, 156), Vector2(174, 156), Vector2(28, 188), Vector2(174, 188)
+]
 ## A move marked to forget: its selector in this colour.
 const FORGET_COLOR := Color8(0, 200, 0)
 ## The front picture's foot, and the new move's place.
@@ -93,11 +101,20 @@ func _build() -> void:
 	info_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(info_node)
 	info = get_path_to(info_node)
-	for word: Array in [["TypeWord", Vector2(114, 16), type_text], ["CategoryWord", Vector2(114, 32), category_text], ["PowerWord", Vector2(211, 16), power_text], ["AccuracyWord", Vector2(211, 32), accuracy_text]]:
-		_text(word[0], word[1], 95, HORIZONTAL_ALIGNMENT_LEFT, 0, 16, info_node).text = _label(word[2])
+	for word: Array in [
+		["TypeWord", Vector2(114, 16), type_text],
+		["CategoryWord", Vector2(114, 32), category_text],
+		["PowerWord", Vector2(211, 16), power_text],
+		["AccuracyWord", Vector2(211, 32), accuracy_text]
+	]:
+		_text(word[0], word[1], 95, HORIZONTAL_ALIGNMENT_LEFT, 0, 16, info_node).text = _label(
+			word[2]
+		)
 	_text("Power", Vector2(211, 16), 95, HORIZONTAL_ALIGNMENT_RIGHT, 1, 16, info_node)
 	_text("Accuracy", Vector2(211, 32), 95, HORIZONTAL_ALIGNMENT_RIGHT, 1, 16, info_node)
-	var said := _frame.label(info_node, Vector2(114, 48), 195, HORIZONTAL_ALIGNMENT_LEFT, 1, "0", true, 16)
+	var said := _frame.label(
+		info_node, Vector2(114, 48), 195, HORIZONTAL_ALIGNMENT_LEFT, 1, "0", true, 16
+	)
 	said.name = "Description"
 	_frame.sprite(info_node, "", Vector2(175, 17)).name = "Type"
 	_frame.sprite(info_node, "", Vector2(175, 33)).name = "Category"
@@ -107,7 +124,8 @@ func _build() -> void:
 	fresh.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fresh)
 	new_move = get_path_to(fresh)
-	_frame.sprite(fresh, "skill_learn/new_move_selector", NEW_AT + Vector2(61, -2)).name = "Selector"
+	var selector := _frame.sprite(fresh, "skill_learn/new_move_selector", NEW_AT + Vector2(61, -2))
+	selector.name = "Selector"
 	_text("Label", NEW_AT + Vector2(6, 2), 0, HORIZONTAL_ALIGNMENT_LEFT, 10, 14, fresh)
 	_text("Name", NEW_AT + Vector2(66, 3), 0, HORIZONTAL_ALIGNMENT_LEFT, 0, 14, fresh)
 	_frame.sprite(fresh, "", NEW_AT + Vector2(155, 2)).name = "Type"
@@ -132,7 +150,15 @@ func _build() -> void:
 		_text("PpWord", corner + Vector2(74, 18), 0, HORIZONTAL_ALIGNMENT_LEFT, 0, 16, row)
 
 
-func _text(text_name: String, at: Vector2, width: int, align: HorizontalAlignment, color: int, height: int, parent: Node = self) -> Label:
+func _text(
+	text_name: String,
+	at: Vector2,
+	width: int,
+	align: HorizontalAlignment,
+	color: int,
+	height: int,
+	parent: Node = self
+) -> Label:
 	var made := _frame.label(parent, at, width, align, color, "0", false, height)
 	made.name = text_name
 	return made
@@ -150,11 +176,22 @@ func refresh() -> void:
 	if face.texture != null:
 		var drawn := face.texture.get_size()
 		face.size = drawn
-		face.position = Vector2(FOOT.x - int(drawn.x) / 2, FOOT.y - drawn.y - (form.front_offset_y if form != null else 0))
+		face.position = Vector2(
+			FOOT.x - int(drawn.x) / 2,
+			FOOT.y - drawn.y - (form.front_offset_y if form != null else 0)
+		)
 	var gender_mark := get_node("Gender") as TextureRect
 	var name_text := get_node(pokemon_name) as Label
-	gender_mark.visible = pokemon.gender != WgPokemon.Gender.NONE and not pokemon.species in [&"nidoran_f", &"nidoran_m", &"nidoranf", &"nidoranm"]
-	gender_mark.texture = _Frame.cell(_frame.picture("battlebar_gender"), 1 if pokemon.gender == WgPokemon.Gender.MALE else 2, 3, 1)
+	gender_mark.visible = (
+		pokemon.gender != WgPokemon.Gender.NONE
+		and not pokemon.species in [&"nidoran_f", &"nidoran_m", &"nidoranf", &"nidoranm"]
+	)
+	gender_mark.texture = _Frame.cell(
+		_frame.picture("battlebar_gender"),
+		1 if pokemon.gender == WgPokemon.Gender.MALE else 2,
+		3,
+		1
+	)
 	gender_mark.position.x = name_text.position.x + name_text.get_minimum_size().x + 2
 	var fresh: WgMove = maker.move_of(move)
 	_write(String(new_move) + "/Pp", "%d / %d" % [fresh.pp, fresh.pp])
@@ -169,13 +206,20 @@ func refresh() -> void:
 			continue
 		_write(String(known) + "/Move%d/Pp" % at, "%d / %d" % [slot.pp, slot.max_pp])
 		_write(String(known) + "/Move%d/PpWord" % at, _label(pp_text))
-		(get_node(String(known) + "/Move%d/Type" % at) as TextureRect).texture = _type_cell(found.type)
+		(get_node(String(known) + "/Move%d/Type" % at) as TextureRect).texture = _type_cell(
+			found.type
+		)
 	var shown: WgMove = maker.move_of(move if cursor == NEW else pokemon.moves[cursor].move)
 	if shown != null:
 		_write(String(info) + "/Power", str(shown.power) if shown.power > 0 else _label(none_text))
-		_write(String(info) + "/Accuracy", str(shown.accuracy) if shown.accuracy > 0 else _label(none_text))
+		_write(
+			String(info) + "/Accuracy",
+			str(shown.accuracy) if shown.accuracy > 0 else _label(none_text)
+		)
 		(get_node(String(info) + "/Type") as TextureRect).texture = _type_cell(shown.type)
-		(get_node(String(info) + "/Category") as TextureRect).texture = _Frame.cell(_frame.picture("skill_categories"), shown.category, 1, 3)
+		(get_node(String(info) + "/Category") as TextureRect).texture = _Frame.cell(
+			_frame.picture("skill_categories"), shown.category, 1, 3
+		)
 	for written: Node in find_children("*", "Label", true, false):
 		_Frame.follow_shadow_of(written)
 
@@ -189,7 +233,9 @@ func _show_cursor() -> void:
 	for at in CORNERS.size():
 		var selector := get_node(String(known) + "/Move%d/Selector" % at) as TextureRect
 		selector.visible = at == cursor or at == marked
-		selector.texture = _forget_selector if at == marked else _frame.picture("skill_learn/move_selector")
+		selector.texture = (
+			_forget_selector if at == marked else _frame.picture("skill_learn/move_selector")
+		)
 
 
 func _process(delta: float) -> void:
@@ -207,7 +253,9 @@ func _type_cell(id: Variant) -> Texture2D:
 		return null
 	var cut := AtlasTexture.new()
 	cut.atlas = sheet
-	cut.region = Rect2(Vector2(0, row * WgStudioSummaryScreen.TYPE_CELL.y), WgStudioSummaryScreen.TYPE_CELL)
+	cut.region = Rect2(
+		Vector2(0, row * WgStudioSummaryScreen.TYPE_CELL.y), WgStudioSummaryScreen.TYPE_CELL
+	)
 	return cut
 
 

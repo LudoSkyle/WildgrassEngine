@@ -28,7 +28,9 @@ enum Game { MAP_ID, PARTY_SIZE, MONEY, STEPS, PLAY_TIME, TIMER, SAVE_COUNT }
 
 const LIMIT := 99999999
 ## RPG Maker's numbers of the directions.
-const FACINGS: Dictionary[Vector2i, int] = {Vector2i.DOWN: 2, Vector2i.LEFT: 4, Vector2i.RIGHT: 6, Vector2i.UP: 8}
+const FACINGS: Dictionary[Vector2i, int] = {
+	Vector2i.DOWN: 2, Vector2i.LEFT: 4, Vector2i.RIGHT: 6, Vector2i.UP: 8
+}
 
 @export var first := 1
 @export var last := 1

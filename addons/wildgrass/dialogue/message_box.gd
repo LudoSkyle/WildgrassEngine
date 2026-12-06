@@ -152,9 +152,17 @@ func _process(delta: float) -> void:
 ## Starts writing `message`, with the options of `say()`. `answers`, each
 ## `{"text", "disabled"}`, are shown once it is written: a question. Texts come
 ## translated and formatted.
-func show_message(message: String, options: Dictionary, answers: Array[Dictionary] = [], asked: Dictionary = {}) -> void:
+func show_message(
+	message: String, options: Dictionary, answers: Array[Dictionary] = [], asked: Dictionary = {}
+) -> void:
 	if _text == null:
-		dialogue._message_done(null if not asked.is_empty() else (int(options.get("cancel", -1)) if not answers.is_empty() else 0))
+		dialogue._message_done(
+			(
+				null
+				if not asked.is_empty()
+				else (int(options.get("cancel", -1)) if not answers.is_empty() else 0)
+			)
+		)
 		return
 	_options = options
 	_answers = answers
@@ -165,7 +173,7 @@ func show_message(message: String, options: Dictionary, answers: Array[Dictionar
 	_dress()
 	var split := _MessageTags.split(message, dialogue.tag_names(), _effect_tags())
 	for tag_name: String in split["unknown"]:
-		dialogue.log.warn(&"dialogue", "unknown tag [%s] in \"%s\"" % [tag_name, message])
+		dialogue.log.warn(&"dialogue", 'unknown tag [%s] in "%s"' % [tag_name, message])
 	_tags.clear()
 	_breaks.clear()
 	var counter := RichTextLabel.new()
@@ -494,11 +502,19 @@ func _select(index: int, announce := true) -> void:
 ## Puts the cursor at the left of choice `index`, once the choices are laid
 ## out, its middle at the choice's.
 func _point_at(index: int) -> void:
-	if _cursor == null or index != _selected or index >= _buttons.size() or not is_instance_valid(_buttons[index]):
+	if (
+		_cursor == null
+		or index != _selected
+		or index >= _buttons.size()
+		or not is_instance_valid(_buttons[index])
+	):
 		return
 	var button := _buttons[index]
 	var parent := _cursor.get_parent() as CanvasItem
-	var left := button.get_global_rect().position + Vector2(-_cursor.size.x, (button.size.y - _cursor.size.y) / 2.0)
+	var left := (
+		button.get_global_rect().position
+		+ Vector2(-_cursor.size.x, (button.size.y - _cursor.size.y) / 2.0)
+	)
 	_cursor.global_position = left
 	_cursor.show()
 	if parent != null and not parent.is_visible_in_tree():
@@ -535,7 +551,11 @@ func _answer(index: int) -> void:
 ## Rows of choices between the frame and the edge of the screen, at least one.
 func _rows_that_fit() -> int:
 	var row := _buttons[0].get_combined_minimum_size().y
-	var gap := float(_choice_list.get_theme_constant(&"separation")) if _choice_list is BoxContainer else 0.0
+	var gap := (
+		float(_choice_list.get_theme_constant(&"separation"))
+		if _choice_list is BoxContainer
+		else 0.0
+	)
 	var area := _frame.get_rect()
 	var below := str(_options.get("place", "bottom")) == "top"
 	var space := (size.y - area.end.y if below else area.position.y) - margin - beside_gap
@@ -551,7 +571,10 @@ func _place_beside(node: Control) -> void:
 	node.reset_size()
 	var area := _frame.get_rect()
 	var below := str(_options.get("place", "bottom")) == "top"
-	node.position = Vector2(area.end.x - node.size.x, area.end.y + beside_gap if below else area.position.y - node.size.y - beside_gap)
+	node.position = Vector2(
+		area.end.x - node.size.x,
+		area.end.y + beside_gap if below else area.position.y - node.size.y - beside_gap
+	)
 
 
 func _open_number() -> void:
@@ -583,7 +606,10 @@ func _answer_number(value: Variant) -> void:
 
 func _next_page() -> void:
 	var next := _bottom + 1
-	if dialogue.config().advance == WgDialogueConfig.Advance.SCROLL and _line_start(next) not in _breaks:
+	if (
+		dialogue.config().advance == WgDialogueConfig.Advance.SCROLL
+		and _line_start(next) not in _breaks
+	):
 		state = State.SCROLLING
 		_scroll_position = _text.get_line_offset(_top)
 		_scroll_target = _text.get_line_offset(_top + 1)
@@ -598,7 +624,9 @@ func _next_page() -> void:
 ## Slides the lines up; the scrollbar keeps whole pixels, the position its
 ## fraction.
 func _scroll(delta: float) -> void:
-	_scroll_position = move_toward(_scroll_position, _scroll_target, dialogue.config().scroll_speed * delta)
+	_scroll_position = move_toward(
+		_scroll_position, _scroll_target, dialogue.config().scroll_speed * delta
+	)
 	_text.get_v_scroll_bar().value = _scroll_position
 	if _scroll_position < _scroll_target:
 		return
@@ -626,7 +654,10 @@ func _fit_window() -> void:
 	var start := _text.get_line_offset(_top)
 	while _bottom + 1 < _lines:
 		var next := _bottom + 1
-		if _line_start(next) in _breaks or _text.get_line_offset(next) + _text.get_line_height(next) - start > room + 0.5:
+		if (
+			_line_start(next) in _breaks
+			or _text.get_line_offset(next) + _text.get_line_height(next) - start > room + 0.5
+		):
 			break
 		_bottom = next
 	_page_end = _total if _bottom == _lines - 1 else _text.get_line_range(_bottom).y
@@ -661,9 +692,14 @@ func _dress() -> void:
 		_portrait.texture = _options.get("portrait") as Texture2D
 		_portrait.visible = _portrait.texture != null
 	if _text != null:
-		_text.horizontal_alignment = {"center": HORIZONTAL_ALIGNMENT_CENTER, "right": HORIZONTAL_ALIGNMENT_RIGHT}.get(str(_options.get("align", "left")), HORIZONTAL_ALIGNMENT_LEFT)
+		_text.horizontal_alignment = (
+			{"center": HORIZONTAL_ALIGNMENT_CENTER, "right": HORIZONTAL_ALIGNMENT_RIGHT}
+			. get(str(_options.get("align", "left")), HORIZONTAL_ALIGNMENT_LEFT)
+		)
 	var style := str(_options.get("style", ""))
-	_frame.theme_type_variation = StringName("MessageFrame_" + style) if not style.is_empty() else &""
+	_frame.theme_type_variation = (
+		StringName("MessageFrame_" + style) if not style.is_empty() else &""
+	)
 	if arrange:
 		_arrange(str(_options.get("place", "bottom")))
 	var node: Node = _text.get_parent()

@@ -66,7 +66,9 @@ func _allowed(walker: WgWalker, direction: Vector2i) -> bool:
 ## True if `layer` draws the cell at `point`.
 func _drawn(map: WgMap, point: Vector2) -> bool:
 	var drawn := map.get_node_or_null(layer) as TileMapLayer
-	return drawn != null and drawn.get_cell_source_id(drawn.local_to_map(drawn.to_local(point))) != -1
+	return (
+		drawn != null and drawn.get_cell_source_id(drawn.local_to_map(drawn.to_local(point))) != -1
+	)
 
 
 static func _is_true(value: Variant) -> bool:

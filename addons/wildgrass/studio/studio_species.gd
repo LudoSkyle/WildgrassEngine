@@ -30,20 +30,44 @@ const FORM_DESCRIPTION_TEXTS := 100068
 ## The last national number of each generation.
 const GENERATIONS: Array[int] = [151, 251, 386, 493, 649, 721, 809, 905, 1025]
 const STATS: Dictionary[String, StringName] = {
-	"Hp": &"hp", "Atk": &"attack", "Dfe": &"defense", "Ats": &"special_attack", "Dfs": &"special_defense", "Spd": &"speed",
+	"Hp": &"hp",
+	"Atk": &"attack",
+	"Dfe": &"defense",
+	"Ats": &"special_attack",
+	"Dfs": &"special_defense",
+	"Spd": &"speed",
 }
 const HOW: Dictionary[String, StringName] = {
-	"LevelLearnableMove": &"level", "TechLearnableMove": &"tm", "TutorLearnableMove": &"tutor",
-	"BreedLearnableMove": &"egg", "EvolutionLearnableMove": &"evolution",
+	"LevelLearnableMove": &"level",
+	"TechLearnableMove": &"tm",
+	"TutorLearnableMove": &"tutor",
+	"BreedLearnableMove": &"egg",
+	"EvolutionLearnableMove": &"evolution",
 }
 ## Studio's conditions of an evolution as the engine's (feature 29); `id`
 ## and `form`, always true in the reference, left out; another kept as it
 ## is, for the `evolution_check` hook.
 const EVOLUTION_TYPES: Dictionary[String, String] = {
-	"minLevel": "min_level", "maxLevel": "max_level", "minLoyalty": "min_friendship", "maxLoyalty": "max_friendship",
-	"itemHold": "held_item", "skill1": "knows", "skill2": "knows", "skill3": "knows", "skill4": "knows",
-	"gender": "gender", "weather": "weather", "dayNight": "moment", "maps": "maps", "switch": "flag",
-	"nature": "nature", "stone": "stone", "trade": "trade", "tradeWith": "trade_with", "func": "check", "gemme": "mega",
+	"minLevel": "min_level",
+	"maxLevel": "max_level",
+	"minLoyalty": "min_friendship",
+	"maxLoyalty": "max_friendship",
+	"itemHold": "held_item",
+	"skill1": "knows",
+	"skill2": "knows",
+	"skill3": "knows",
+	"skill4": "knows",
+	"gender": "gender",
+	"weather": "weather",
+	"dayNight": "moment",
+	"maps": "maps",
+	"switch": "flag",
+	"nature": "nature",
+	"stone": "stone",
+	"trade": "trade",
+	"tradeWith": "trade_with",
+	"func": "check",
+	"gemme": "mega",
 }
 ## Studio's genders and moments of the day (its tone variable), as the
 ## engine's; its day the morning too, as the main games' (the reference's
@@ -68,36 +92,69 @@ const EGG_NAMES: Array[String] = ["egg_%03d_%02d", "egg_%03d", "egg_%s_%02d", "e
 ## Studio's move flags, and the engine's. Studio's `isEffectChance` is not
 ## read: its runtime has no use for it.
 const MOVE_FLAGS: Dictionary[String, StringName] = {
-	"isDirect": &"contact", "isCharge": &"charge", "isRecharge": &"recharge", "isBlocable": &"protectable",
-	"isSnatchable": &"snatchable", "isMirrorMove": &"mirrorable", "isMagicCoatAffected": &"reflectable",
-	"isPunch": &"punch", "isBite": &"bite", "isPulse": &"pulse", "isSlicingAttack": &"slicing",
-	"isSoundAttack": &"sound", "isWind": &"wind", "isDance": &"dance", "isPowder": &"powder",
-	"isBallistics": &"ballistic", "isMental": &"mental", "isHeal": &"heal", "isGravity": &"gravity",
-	"isUnfreeze": &"thaws", "isDistance": &"distance", "isAuthentic": &"bypasses_substitute",
-	"isNonSkyBattle": &"non_sky_battle", "isKingRockUtility": &"flinch_item",
+	"isDirect": &"contact",
+	"isCharge": &"charge",
+	"isRecharge": &"recharge",
+	"isBlocable": &"protectable",
+	"isSnatchable": &"snatchable",
+	"isMirrorMove": &"mirrorable",
+	"isMagicCoatAffected": &"reflectable",
+	"isPunch": &"punch",
+	"isBite": &"bite",
+	"isPulse": &"pulse",
+	"isSlicingAttack": &"slicing",
+	"isSoundAttack": &"sound",
+	"isWind": &"wind",
+	"isDance": &"dance",
+	"isPowder": &"powder",
+	"isBallistics": &"ballistic",
+	"isMental": &"mental",
+	"isHeal": &"heal",
+	"isGravity": &"gravity",
+	"isUnfreeze": &"thaws",
+	"isDistance": &"distance",
+	"isAuthentic": &"bypasses_substitute",
+	"isNonSkyBattle": &"non_sky_battle",
+	"isKingRockUtility": &"flinch_item",
 }
 ## Studio's stages a move changes, and the engine's stats.
 const MOVE_STAGES: Dictionary[String, StringName] = {
-	"ATK_STAGE": &"attack", "DFE_STAGE": &"defense", "SPD_STAGE": &"speed", "ATS_STAGE": &"special_attack",
-	"DFS_STAGE": &"special_defense", "EVA_STAGE": &"evasion", "ACC_STAGE": &"accuracy",
+	"ATK_STAGE": &"attack",
+	"DFE_STAGE": &"defense",
+	"SPD_STAGE": &"speed",
+	"ATS_STAGE": &"special_attack",
+	"DFS_STAGE": &"special_defense",
+	"EVA_STAGE": &"evasion",
+	"ACC_STAGE": &"accuracy",
 }
 ## Studio's statuses a move gives, and the engine's.
 const MOVE_STATUSES: Dictionary[String, StringName] = {
-	"POISONED": &"poison", "TOXIC": &"toxic", "BURN": &"burn", "PARALYZED": &"paralysis",
-	"ASLEEP": &"sleep", "FROZEN": &"freeze", "CONFUSED": &"confusion", "FLINCH": &"flinch",
+	"POISONED": &"poison",
+	"TOXIC": &"toxic",
+	"BURN": &"burn",
+	"PARALYZED": &"paralysis",
+	"ASLEEP": &"sleep",
+	"FROZEN": &"freeze",
+	"CONFUSED": &"confusion",
+	"FLINCH": &"flinch",
 }
 const MOVE_CATEGORIES: Dictionary[String, WgMove.Category] = {
-	"physical": WgMove.Category.PHYSICAL, "special": WgMove.Category.SPECIAL, "status": WgMove.Category.STATUS,
+	"physical": WgMove.Category.PHYSICAL,
+	"special": WgMove.Category.SPECIAL,
+	"status": WgMove.Category.STATUS,
 }
 ## Studio's stats of a nature, and the engine's.
 const NATURE_STATS: Dictionary[String, StringName] = {
-	"atk": &"attack", "dfe": &"defense", "spd": &"speed", "ats": &"special_attack", "dfs": &"special_defense",
+	"atk": &"attack",
+	"dfe": &"defense",
+	"spd": &"speed",
+	"ats": &"special_attack",
+	"dfs": &"special_defense",
 }
 ## Studio's way of saying "no type", "no item".
 const NONE: Array[String] = ["__undef__", "none", ""]
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 
 var _paths: _Paths
 ## Files that are not what they should be, logged once.
@@ -154,7 +211,12 @@ func read_dex(id: StringName) -> WgDex:
 		dex.name = "{text:%d:%d}" % [int(csv.get("csvFileId", 0)), int(csv.get("csvTextIndex", 0))]
 	dex.start = int(data.get("startId", 1))
 	for creature in _dicts(data, "creatures"):
-		dex.creatures.append({"species": StringName(str(creature.get("dbSymbol", ""))), "form": int(creature.get("form", 0))})
+		dex.creatures.append(
+			{
+				"species": StringName(str(creature.get("dbSymbol", ""))),
+				"form": int(creature.get("form", 0))
+			}
+		)
 	return dex
 
 
@@ -185,10 +247,20 @@ func read_move(id: StringName) -> WgMove:
 	move.effect_chance = int(data.get("effectChance", 0))
 	for change in _dicts(data, "battleStageMod"):
 		var stage := str(change.get("battleStage", ""))
-		move.stat_changes.append({"stat": MOVE_STAGES.get(stage, StringName(stage.to_lower())), "stages": int(change.get("modificator", 0))})
+		move.stat_changes.append(
+			{
+				"stat": MOVE_STAGES.get(stage, StringName(stage.to_lower())),
+				"stages": int(change.get("modificator", 0))
+			}
+		)
 	for given in _dicts(data, "moveStatus"):
 		var status := str(given.get("status", ""))
-		move.statuses.append({"status": MOVE_STATUSES.get(status, StringName(status.to_lower())), "chance": int(given.get("luckRate", 0))})
+		move.statuses.append(
+			{
+				"status": MOVE_STATUSES.get(status, StringName(status.to_lower())),
+				"chance": int(given.get("luckRate", 0))
+			}
+		)
 	move.map_use = int(data.get("mapUse", 0))
 	move.contest_condition = StringName(str(data.get("condition", "")))
 	move.appeal = int(data.get("appeal", 0))
@@ -280,7 +352,9 @@ func _form(data: Dictionary, number := 0, symbol: StringName = &"") -> WgSpecies
 		if form.form != 0:
 			form.name = "{text:%d:%d}" % [FORM_NAME_TEXTS, int(texts.get("name", 0))]
 		if int(texts.get("description", 0)) > 0:
-			form.description = "{text:%d:%d}" % [FORM_DESCRIPTION_TEXTS, int(texts.get("description", 0))]
+			form.description = (
+				"{text:%d:%d}" % [FORM_DESCRIPTION_TEXTS, int(texts.get("description", 0))]
+			)
 	form.height = float(data.get("height", 0.0))
 	form.weight = float(data.get("weight", 0.0))
 	for key: String in ["type1", "type2"]:
@@ -301,18 +375,34 @@ func _form(data: Dictionary, number := 0, symbol: StringName = &"") -> WgSpecies
 	form.baby_form = int(data.get("babyForm", 0))
 	for held in _dicts(data, "itemHeld"):
 		if str(held.get("dbSymbol", "")) not in NONE:
-			form.held_items.append({"item": StringName(str(held["dbSymbol"])), "chance": float(held.get("chance", 0))})
+			form.held_items.append(
+				{"item": StringName(str(held["dbSymbol"])), "chance": float(held.get("chance", 0))}
+			)
 	for ability: Variant in _list(data, "abilities"):
 		form.abilities.append(StringName(str(ability)))
 	for evolution in _dicts(data, "evolutions"):
 		var conditions := []
 		for condition in _dicts(evolution, "conditions"):
 			if not str(condition.get("type", "")) in ["id", "form"]:
-				conditions.append(evolution_condition(str(condition.get("type", "")), condition.get("value")))
-		form.evolutions.append({"species": StringName(str(evolution.get("dbSymbol", ""))), "form": int(evolution.get("form", 0)), "conditions": conditions})
+				conditions.append(
+					evolution_condition(str(condition.get("type", "")), condition.get("value"))
+				)
+		form.evolutions.append(
+			{
+				"species": StringName(str(evolution.get("dbSymbol", ""))),
+				"form": int(evolution.get("form", 0)),
+				"conditions": conditions
+			}
+		)
 	for move in _dicts(data, "moveSet"):
 		if HOW.has(str(move.get("klass", ""))):
-			form.moves.append({"move": StringName(str(move.get("move", ""))), "how": HOW[str(move["klass"])], "level": int(move.get("level", 0))})
+			form.moves.append(
+				{
+					"move": StringName(str(move.get("move", ""))),
+					"how": HOW[str(move["klass"])],
+					"level": int(move.get("level", 0))
+				}
+			)
 	form.front_offset_y = int(data.get("frontOffsetY", 0))
 	var resources: Variant = data.get("resources", {})
 	if resources is Dictionary:
@@ -322,7 +412,9 @@ func _form(data: Dictionary, number := 0, symbol: StringName = &"") -> WgSpecies
 
 ## The form's pictures and cry, as paths in the project's folders; an egg's
 ## the species does not give found as the reference finds it (`EGG_NAMES`).
-func _pictures(form: WgSpeciesForm, resources: Dictionary, number := 0, symbol: StringName = &"") -> void:
+func _pictures(
+	form: WgSpeciesForm, resources: Dictionary, number := 0, symbol: StringName = &""
+) -> void:
 	for kind: StringName in [&"egg_icon", &"egg_front"]:
 		var key: String = PICTURES[kind][0]
 		if str(resources.get(key, "")).is_empty():
@@ -331,13 +423,17 @@ func _pictures(form: WgSpeciesForm, resources: Dictionary, number := 0, symbol: 
 	for kind: StringName in PICTURES:
 		var place: Array = PICTURES[kind]
 		var variants := {
-			"": [place[0], place[1]], "_female": [place[0] + "F", place[1]],
-			"_shiny": [place[0] + "Shiny", place[2]], "_shiny_female": [place[0] + "ShinyF", place[2]],
+			"": [place[0], place[1]],
+			"_female": [place[0] + "F", place[1]],
+			"_shiny": [place[0] + "Shiny", place[2]],
+			"_shiny_female": [place[0] + "ShinyF", place[2]],
 		}
 		for suffix: String in variants:
 			var file := str(resources.get(variants[suffix][0], ""))
 			if not file.is_empty():
-				form.pictures[StringName(kind + suffix)] = _paths.resolve(&"graphics", variants[suffix][1] + file + ".png")
+				form.pictures[StringName(kind + suffix)] = _paths.resolve(
+					&"graphics", variants[suffix][1] + file + ".png"
+				)
 	var cry := str(resources.get("cry", ""))
 	if not cry.is_empty():
 		form.pictures[&"cry"] = _paths.resolve(&"audio", "se/cries/" + cry)
@@ -351,7 +447,10 @@ func _egg_file(folder: String, number: int, form: int, symbol: StringName) -> St
 			1:
 				named = pattern % (number if pattern.contains("%03d") else String(symbol))
 			2:
-				named = pattern % ([number, form] if pattern.contains("%03d") else [String(symbol), form])
+				named = (
+					pattern
+					% ([number, form] if pattern.contains("%03d") else [String(symbol), form])
+				)
 		if FileAccess.file_exists(_paths.resolve(&"graphics", folder + named + ".png")):
 			return named
 	return "egg"
@@ -362,7 +461,9 @@ func _file(folder: String, id: StringName, what: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var parser := JSON.new()
-	var parsed: Variant = parser.data if parser.parse(FileAccess.get_file_as_string(path)) == OK else null
+	var parsed: Variant = (
+		parser.data if parser.parse(FileAccess.get_file_as_string(path)) == OK else null
+	)
 	var data: Dictionary = parsed if parsed is Dictionary else {}
 	if not parsed is Dictionary or str(data.get("dbSymbol", "")) != str(id):
 		if not _broken.has(path):
@@ -409,13 +510,25 @@ static func evolution_condition(type: String, value: Variant) -> Dictionary:
 	var named: String = EVOLUTION_TYPES.get(type, type)
 	match type:
 		"gender":
-			value = EVOLUTION_GENDERS[int(value)] if int(value) > 0 and int(value) < EVOLUTION_GENDERS.size() else ""
+			value = (
+				EVOLUTION_GENDERS[int(value)]
+				if int(value) > 0 and int(value) < EVOLUTION_GENDERS.size()
+				else ""
+			)
 		"dayNight":
-			value = EVOLUTION_MOMENTS[int(value)] if int(value) >= 0 and int(value) < EVOLUTION_MOMENTS.size() else ""
+			value = (
+				EVOLUTION_MOMENTS[int(value)]
+				if int(value) >= 0 and int(value) < EVOLUTION_MOMENTS.size()
+				else ""
+			)
 		"switch":
 			value = "switch_%d" % int(value)
 		"nature", "minLevel", "maxLevel", "minLoyalty", "maxLoyalty":
 			value = int(value)
 		"maps":
-			value = (value as Array).map(func(number: Variant) -> int: return int(number)) if value is Array else []
+			value = (
+				(value as Array).map(func(number: Variant) -> int: return int(number))
+				if value is Array
+				else []
+			)
 	return {"type": StringName(named), "value": value}

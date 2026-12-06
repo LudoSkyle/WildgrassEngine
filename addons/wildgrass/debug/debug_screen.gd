@@ -148,7 +148,11 @@ func _run() -> void:
 		cursor = 0
 		refresh()
 		return
-	if line.get("lines") is Callable and (line["lines"] as Callable).is_valid() and not line.has("action"):
+	if (
+		line.get("lines") is Callable
+		and (line["lines"] as Callable).is_valid()
+		and not line.has("action")
+	):
 		pages.append({"title": line["label"], "lines": line["lines"]})
 		cursor = 0
 		refresh()
@@ -166,4 +170,3 @@ func _run() -> void:
 	else:
 		closed_by_tool = true
 		close()
-

@@ -32,7 +32,7 @@ func after_test() -> void:
 ## shows as that start.
 static func _keys_in(folder: String) -> Array[String]:
 	var found: Dictionary[String, bool] = {}
-	var pattern := RegEx.create_from_string("\"(wg(?:\\.[a-z_]+)+\\.?)\"")
+	var pattern := RegEx.create_from_string('"(wg(?:\\.[a-z_]+)+\\.?)"')
 	for path in _files_in(folder):
 		for hit in pattern.search_all(FileAccess.get_file_as_string(path)):
 			found[hit.get_string(1)] = true
@@ -82,7 +82,12 @@ static func _english(texts: Array[String]) -> Array[String]:
 	for text in texts:
 		var stripped := text.strip_edges()
 		# The game's own name, shown where it has no logo, is the game's.
-		if stripped.is_empty() or Texts.is_key(stripped) or words.search(stripped) == null or stripped == ProjectSettings.get_setting("application/config/name"):
+		if (
+			stripped.is_empty()
+			or Texts.is_key(stripped)
+			or words.search(stripped) == null
+			or stripped == ProjectSettings.get_setting("application/config/name")
+		):
 			continue
 		found.append(stripped)
 	return found
@@ -95,10 +100,15 @@ func test_a_key_with_no_text_stays_as_written_and_is_logged_once_a_game_s_label_
 	_world.texts.label("wg.menu.bag")
 	assert_str(_world.texts.label("Shall we go?")).is_equal("Shall we go?")
 	assert_str(_world.texts.label("wg.not a key")).is_equal("wg.not a key")
-	assert_array(_world.logged).is_equal([
-		"WARN no text for wg.menu.bag: give it in the game's translations",
-		"WARN no text for wg.item.found: give it in the game's translations",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				"WARN no text for wg.menu.bag: give it in the game's translations",
+				"WARN no text for wg.item.found: give it in the game's translations",
+			]
+		)
+	)
 
 
 func _confirm(text: String, answer: Array) -> void:
@@ -125,13 +135,17 @@ func test_every_key_the_engine_writes_has_its_english_and_its_line_in_the_list()
 	var english := load(ENGLISH) as Translation
 	var listed := FileAccess.get_file_as_string(LIST)
 	var missing: Array[String] = []
-	for key: String in keys.filter(func(written: String) -> bool: return not written.ends_with(".")):
+	for key: String in keys.filter(
+		func(written: String) -> bool: return not written.ends_with(".")
+	):
 		if String(english.get_message(key)).is_empty():
 			missing.append("no English: " + key)
 		if not listed.contains("`%s`" % key):
 			missing.append("not in the list: " + key)
 	for key: String in english.get_message_list():
-		var built := keys.any(func(start: String) -> bool: return start.ends_with(".") and key.begins_with(start))
+		var built := keys.any(
+			func(start: String) -> bool: return start.ends_with(".") and key.begins_with(start)
+		)
 		if not key.is_empty() and key not in keys and not built:
 			missing.append("written nowhere: " + key)
 	assert_array(missing).is_empty()

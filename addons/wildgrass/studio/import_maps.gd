@@ -1,5 +1,7 @@
 ## Imports a Studio project's maps into this Godot project (feature 10 ter):
-##   godot --headless --path <game> -s res://addons/wildgrass/studio/import_maps.gd -- <Studio Data folder> [map dbSymbol…]
+##   godot --headless --path <game> \
+##     -s res://addons/wildgrass/studio/import_maps.gd \
+##     -- <Studio Data folder> [map dbSymbol…]
 ## The textures are written first and imported by Godot, then the TileSet
 ## and the maps.
 extends SceneTree
@@ -32,7 +34,12 @@ func _initialize() -> void:
 	if not written.is_empty():
 		print("%d textures and sounds written; Godot imports them" % written.size())
 		var output: Array = []
-		OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--import"], output, true)
+		OS.execute(
+			OS.get_executable_path(),
+			["--headless", "--path", ProjectSettings.globalize_path("res://"), "--import"],
+			output,
+			true
+		)
 	var imported := 0
 	for symbol in wanted:
 		if importer.import_map(symbol):
@@ -51,7 +58,9 @@ func _initialize() -> void:
 	var battle := importer.write_battle()
 	if not battle.is_empty():
 		print("the battles' switches and variables, the return point: %s" % battle)
-	var inputs := _StudioKeys.settings(func(setting: String) -> Dictionary: return ProjectSettings.get_setting(setting, {}))
+	var inputs := _StudioKeys.settings(
+		func(setting: String) -> Dictionary: return ProjectSettings.get_setting(setting, {})
+	)
 	if not inputs.is_empty():
 		# The file's [input] only: ProjectSettings.save() writes every setting
 		# as the running game holds it, which is not what the project says.
@@ -60,7 +69,12 @@ func _initialize() -> void:
 			for setting: String in inputs:
 				project.set_value("input", setting.trim_prefix("input/"), inputs[setting])
 			project.save("res://project.godot")
-			print("Studio's keys added to %d input actions (Project Settings > Input Map)" % inputs.size())
+			print(
+				(
+					"Studio's keys added to %d input actions (Project Settings > Input Map)"
+					% inputs.size()
+				)
+			)
 	var berries := importer.write_berries()
 	if not berries.is_empty():
 		print("Studio's berry trees' sheets: %s" % berries)
@@ -73,16 +87,69 @@ func _initialize() -> void:
 	var look := importer.write_look()
 	if not look.is_empty():
 		# The pictures it copied, imported by Godot as the others.
-		OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--import"], [], true)
-		print("Studio's look: %s; point Project Settings > wildgrass/screens/message_box to res://addons/wildgrass/studio/look/studio_message_box.tscn wildgrass/screens/menu to res://addons/wildgrass/studio/look/studio_menu_screen.tscn, wildgrass/screens/bag to res://addons/wildgrass/studio/look/studio_bag_screen.tscn, wildgrass/screens/party to res://addons/wildgrass/studio/look/studio_party_screen.tscn, wildgrass/screens/summary to res://addons/wildgrass/studio/look/studio_summary_screen.tscn, wildgrass/screens/level_up to res://addons/wildgrass/studio/look/studio_level_up_screen.tscn, wildgrass/screens/move_teaching to res://addons/wildgrass/studio/look/studio_move_teaching_screen.tscn, wildgrass/screens/evolution to res://addons/wildgrass/studio/look/studio_evolution_screen.tscn and wildgrass/screens/location_banner to res://addons/wildgrass/studio/look/studio_location_banner.tscn" % look)
+		OS.execute(
+			OS.get_executable_path(),
+			["--headless", "--path", ProjectSettings.globalize_path("res://"), "--import"],
+			[],
+			true
+		)
+		print(
+			(
+				(
+					"Studio's look: %s; point Project Settings > "
+					+ "wildgrass/screens/message_box to "
+					+ "res://addons/wildgrass/studio/look/studio_message_box.tscn "
+					+ "wildgrass/screens/menu to "
+					+ "res://addons/wildgrass/studio/look/studio_menu_screen.tscn, "
+					+ "wildgrass/screens/bag to "
+					+ "res://addons/wildgrass/studio/look/studio_bag_screen.tscn, "
+					+ "wildgrass/screens/party to "
+					+ "res://addons/wildgrass/studio/look/studio_party_screen.tscn, "
+					+ "wildgrass/screens/summary to "
+					+ "res://addons/wildgrass/studio/look/studio_summary_screen.tscn, "
+					+ "wildgrass/screens/level_up to "
+					+ "res://addons/wildgrass/studio/look/studio_level_up_screen.tscn, "
+					+ "wildgrass/screens/move_teaching to "
+					+ "res://addons/wildgrass/studio/look/studio_move_teaching_screen.tscn, "
+					+ "wildgrass/screens/evolution to "
+					+ "res://addons/wildgrass/studio/look/studio_evolution_screen.tscn "
+					+ "and wildgrass/screens/location_banner to "
+					+ "res://addons/wildgrass/studio/look/studio_location_banner.tscn"
+				)
+				% look
+			)
+		)
 	var translations := importer.write_translations()
 	if not translations.is_empty():
-		print("the words of messages and choices: %s; list its translations in Project Settings > Localization" % translations)
+		print(
+			(
+				(
+					"the words of messages and choices: %s; list its "
+					+ "translations in Project Settings > Localization"
+				)
+				% translations
+			)
+		)
 	var counts := importer.write_event_report(wanted)
-	print("%d events, %d commands, %d not run yet (maps/events.txt)" % [counts["events"], counts["commands"], counts["raw"]])
-	print("%d scripts to translate in %s/to_translate/" % [counts["to_translate"], importer.scripts_folder])
+	print(
+		(
+			"%d events, %d commands, %d not run yet (maps/events.txt)"
+			% [counts["events"], counts["commands"], counts["raw"]]
+		)
+	)
+	print(
+		(
+			"%d scripts to translate in %s/to_translate/"
+			% [counts["to_translate"], importer.scripts_folder]
+		)
+	)
 	if str(ProjectSettings.get_setting(WgScriptContext.SETTING, "")).is_empty():
-		print("scripts are written with Studio's words: name %s in Project Settings > %s" % [_Studio.SCRIPT_CONTEXT, WgScriptContext.SETTING])
+		print(
+			(
+				"scripts are written with Studio's words: name %s in Project Settings > %s"
+				% [_Studio.SCRIPT_CONTEXT, WgScriptContext.SETTING]
+			)
+		)
 	for problem in importer.problems:
 		printerr(problem)
 	print("%d of %d maps imported" % [imported, wanted.size()])

@@ -122,7 +122,11 @@ func test_a_long_message_is_read_page_by_page_on_a_cleared_box() -> void:
 
 
 func test_pages_break_where_the_text_wraps_and_hold_what_the_box_shows() -> void:
-	var text := "The quick brown fox jumps over the lazy dog while the sleepy cat watches from the old wooden fence near the river bank."
+	var text := (
+		"The quick brown fox jumps over the lazy dog while the "
+		+ "sleepy cat watches from the old wooden fence near the river "
+		+ "bank."
+	)
 	_say(text)
 	var label := _box().get_node("Frame/Margin/Text") as RichTextLabel
 	var read: Array[String] = []
@@ -253,18 +257,25 @@ func test_a_game_cannot_take_a_bbcode_or_engine_tag_or_one_taken() -> void:
 	assert_bool(_world.dialogue.add_tag(&"pause", _record.bind("pause"))).is_false()
 	assert_bool(_world.dialogue.add_tag(&"gift", _record.bind("gift"))).is_true()
 	assert_bool(_world.dialogue.add_tag(&"gift", _record.bind("gift"))).is_false()
-	assert_array(_world.logged).is_equal([
-		"ERROR cannot add the tag [color]: taken",
-		"ERROR cannot add the tag [pause]: taken",
-		"ERROR cannot add the tag [gift]: taken",
-	])
+	(
+		assert_array(_world.logged)
+		. is_equal(
+			[
+				"ERROR cannot add the tag [color]: taken",
+				"ERROR cannot add the tag [pause]: taken",
+				"ERROR cannot add the tag [gift]: taken",
+			]
+		)
+	)
 
 
 func test_an_unknown_tag_is_shown_and_logged_and_bbcode_works() -> void:
 	_say("a[nope]b [color=red]c[/color]")
 	_box().advance(10.0)
 	assert_str(_shown()).is_equal("a[nope]b c")
-	assert_array(_world.logged).is_equal(["WARN unknown tag [nope] in \"a[nope]b [color=red]c[/color]\""])
+	assert_array(_world.logged).is_equal(
+		['WARN unknown tag [nope] in "a[nope]b [color=red]c[/color]"']
+	)
 
 
 func test_a_message_goes_through_tr_then_the_hook_which_may_change_options() -> void:
@@ -272,9 +283,13 @@ func test_a_message_goes_through_tr_then_the_hook_which_may_change_options() -> 
 	french.locale = TranslationServer.get_locale()
 	french.add_message("Hello NAME", "Salut NAME")
 	TranslationServer.add_translation(french)
-	_world.hooks.add(&"message_text", &"names", func(text: String, options: Dictionary) -> String:
-		options["speaker"] = "Bob"
-		return text.replace("NAME", _world.dialogue.escape("[page]Bob")))
+	_world.hooks.add(
+		&"message_text",
+		&"names",
+		func(text: String, options: Dictionary) -> String:
+			options["speaker"] = "Bob"
+			return text.replace("NAME", _world.dialogue.escape("[page]Bob"))
+	)
 	_say("Hello NAME")
 	_box().advance(10.0)
 	assert_str(_shown()).is_equal("Salut [page]Bob")
@@ -325,7 +340,9 @@ func test_a_portrait_shows_beside_the_box() -> void:
 	var portrait := _box().get_node("Portrait") as TextureRect
 	assert_bool(portrait.visible).is_true()
 	assert_object(portrait.texture).is_same(texture)
-	assert_float(portrait.get_rect().end.y).is_equal((_box().get_node("Frame") as Control).get_rect().position.y)
+	assert_float(portrait.get_rect().end.y).is_equal(
+		(_box().get_node("Frame") as Control).get_rect().position.y
+	)
 
 
 func test_style_sets_the_frame_variation_and_defaults_to_the_dialogue_style() -> void:
@@ -457,13 +474,18 @@ func test_the_box_is_kept_between_conversations_and_opened_again() -> void:
 	# Kept, it holds no node out of the tree: its choices' model neither.
 	assert_float(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)).is_equal(orphans)
 	# Hidden and stopped, still in the tree, out of the screens open.
-	assert_array([kept.is_closed(), kept.visible, kept.process_mode, kept.is_inside_tree()]).is_equal([true, false, Node.PROCESS_MODE_DISABLED, true])
+	(
+		assert_array([kept.is_closed(), kept.visible, kept.process_mode, kept.is_inside_tree()])
+		. is_equal([true, false, Node.PROCESS_MODE_DISABLED, true])
+	)
 	assert_array(_world.screens.stack()).is_empty()
 	var opened := [0]
 	_world.dialogue.opened.connect(func() -> void: opened[0] += 1)
 	_say("Two.")
 	assert_object(_box()).is_same(kept)
-	assert_array([kept.is_closed(), kept.visible, _world.screens.stack()]).is_equal([false, true, [kept]])
+	assert_array([kept.is_closed(), kept.visible, _world.screens.stack()]).is_equal(
+		[false, true, [kept]]
+	)
 	assert_int(opened[0]).is_equal(1)
 	assert_str(_shown()).is_empty()
 	_world.dialogue.close()
@@ -478,7 +500,9 @@ func test_the_box_is_kept_between_conversations_and_opened_again() -> void:
 ## A message box scene of its own: the engine's, saved again elsewhere.
 func _other_box() -> String:
 	var path := _world.sandbox.root + "other_box.tscn"
-	var copy := (load("res://addons/wildgrass/dialogue/message_box.tscn") as PackedScene).instantiate()
+	var copy := (
+		(load("res://addons/wildgrass/dialogue/message_box.tscn") as PackedScene).instantiate()
+	)
 	var packed := PackedScene.new()
 	packed.pack(copy)
 	copy.free()
@@ -520,12 +544,22 @@ func test_a_click_on_the_box_confirms() -> void:
 
 func test_unknown_options_and_places_are_logged() -> void:
 	_say("Hi.", {"colour": Color.RED, "place": "left"})
-	assert_array(_world.logged).is_equal(["WARN unknown message option 'colour'", "WARN unknown place 'left'; using bottom"])
+	assert_array(_world.logged).is_equal(
+		["WARN unknown message option 'colour'", "WARN unknown place 'left'; using bottom"]
+	)
 	assert_float((_box().get_node("Frame") as Control).get_rect().end.y).is_equal(236.0)
 
 
 func test_config_errors_are_logged_and_reset() -> void:
-	_config({"letters_per_second": -1, "scroll_speed": 0, "max_choices": 0, "advance": "slide", "actions": {"jump": "x"}})
+	_config(
+		{
+			"letters_per_second": -1,
+			"scroll_speed": 0,
+			"max_choices": 0,
+			"advance": "slide",
+			"actions": {"jump": "x"}
+		}
+	)
 	var config := _world.dialogue.config()
 	assert_float(config.letters_per_second).is_equal(50.0)
 	assert_float(config.scroll_speed).is_equal(60.0)
@@ -541,7 +575,9 @@ func test_a_missing_confirm_action_is_logged_once() -> void:
 	_press("ui_accept")
 	_press("ui_accept")
 	assert_bool(done[0]).is_false()
-	assert_array(_world.logged).is_equal(["WARN no input action 'talk' (dialogue config, actions.confirm)"])
+	assert_array(_world.logged).is_equal(
+		["WARN no input action 'talk' (dialogue config, actions.confirm)"]
+	)
 
 
 func test_a_message_sets_its_speaker_colour_and_alignment_in_its_own_words() -> void:
@@ -560,7 +596,12 @@ func test_a_message_sets_its_speaker_colour_and_alignment_in_its_own_words() -> 
 	_press("ui_accept")
 	_press("ui_accept")
 	assert_int(text.horizontal_alignment).is_equal(HORIZONTAL_ALIGNMENT_LEFT)
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("align sideways"))).has_size(1)
+	(
+		assert_array(
+			_world.logged.filter(func(line: String) -> bool: return line.contains("align sideways"))
+		)
+		. has_size(1)
+	)
 
 
 func test_a_screen_opened_over_the_box_between_two_messages_the_next_one_is_on_top() -> void:

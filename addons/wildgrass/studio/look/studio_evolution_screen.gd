@@ -12,9 +12,16 @@ const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 ## folder beside its interface folder; the reference's, but snow and ice
 ## each their own (it swaps them).
 const BACKS: Dictionary[String, String] = {
-	"grass": "back_tall_grass", "tall_grass": "back_taller_grass", "cave": "back_cave", "mountain": "back_mount",
-	"sand": "back_sand", "pond": "back_pond", "sea": "back_sea", "under_water": "back_under_water",
-	"snow": "back_snow", "ice": "back_ice",
+	"grass": "back_tall_grass",
+	"tall_grass": "back_taller_grass",
+	"cave": "back_cave",
+	"mountain": "back_mount",
+	"sand": "back_sand",
+	"pond": "back_pond",
+	"sea": "back_sea",
+	"under_water": "back_under_water",
+	"snow": "back_snow",
+	"ice": "back_ice",
 }
 const OUTSIDE := "back_grass"
 const INSIDE := "back_building"
@@ -31,7 +38,11 @@ static func _prepare(services: WgServices) -> void:
 
 ## The background `picture_name` of the look's `battlebacks` folder.
 static func background_picture(look_config: WgStudioLookConfig, picture_name: String) -> Texture2D:
-	return _Look.picture(look_config, look_config.interface_folder.path_join("../battlebacks").simplify_path(), picture_name)
+	return _Look.picture(
+		look_config,
+		look_config.interface_folder.path_join("../battlebacks").simplify_path(),
+		picture_name
+	)
 
 
 ## The background's name under system tag `tag` (empty: none), `outside`
@@ -46,7 +57,9 @@ func _on_open(args: Dictionary) -> void:
 	look = _Look.config_of(services.config)
 	if not args.has("background"):
 		args = args.duplicate()
-		args["background"] = background_picture(look, background_name(_tag_under_player(args), _outside(args)))
+		args["background"] = background_picture(
+			look, background_name(_tag_under_player(args), _outside(args))
+		)
 	super._on_open(args)
 
 

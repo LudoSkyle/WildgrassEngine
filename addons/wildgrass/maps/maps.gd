@@ -54,7 +54,14 @@ var _generation := 0
 var _requested: Dictionary[String, int] = {}
 
 
-func _init(paths: _Paths, logger: _Log, config: _ConfigRegistry, hooks: _Hooks, screens: _ScreenRegistry, map_host: Node) -> void:
+func _init(
+	paths: _Paths,
+	logger: _Log,
+	config: _ConfigRegistry,
+	hooks: _Hooks,
+	screens: _ScreenRegistry,
+	map_host: Node
+) -> void:
 	_paths = paths
 	_log = logger
 	_config = config
@@ -76,7 +83,13 @@ func _notification(what: int) -> void:
 ## Moves the traveller to `point` of map `map_id` (empty: this map), plus
 ## `offset` tiles, facing `direction` if not zero. An empty `point` is the
 ## map's first spawn point. Returns false if refused.
-func warp(map_id: StringName, point: StringName, transition := &"fade", offset := Vector2i.ZERO, direction := Vector2i.ZERO) -> bool:
+func warp(
+	map_id: StringName,
+	point: StringName,
+	transition := &"fade",
+	offset := Vector2i.ZERO,
+	direction := Vector2i.ZERO
+) -> bool:
 	return await _warp(map_id, point, transition, offset, direction, false)
 
 
@@ -90,7 +103,13 @@ func go_to_cell(map_id: StringName, cell: Vector2i, direction := Vector2i.ZERO) 
 ## again), counted from its origin, facing `direction` (zero: as it faces),
 ## through `transition` for `seconds` (negative: the map config's fade). An
 ## event's transfer. Returns false if refused: a warp under way, no map.
-func transfer(map_id: StringName, cell: Vector2i, direction := Vector2i.ZERO, transition := &"dissolve", seconds := -1.0) -> bool:
+func transfer(
+	map_id: StringName,
+	cell: Vector2i,
+	direction := Vector2i.ZERO,
+	transition := &"dissolve",
+	seconds := -1.0
+) -> bool:
 	var facing := direction
 	if facing == Vector2i.ZERO and traveller != null:
 		facing = traveller.get(&"facing")
@@ -108,7 +127,15 @@ func has_map(map_id: StringName) -> bool:
 	return not map_id.is_empty() and ResourceLoader.exists(_map_path(map_id))
 
 
-func _warp(map_id: StringName, point: StringName, transition: StringName, offset: Vector2i, direction: Vector2i, at_cell: bool, seconds := -1.0) -> bool:
+func _warp(
+	map_id: StringName,
+	point: StringName,
+	transition: StringName,
+	offset: Vector2i,
+	direction: Vector2i,
+	at_cell: bool,
+	seconds := -1.0
+) -> bool:
 	if is_changing:
 		return false
 	var target_id := current_id if map_id.is_empty() else map_id
@@ -123,9 +150,15 @@ func _warp(map_id: StringName, point: StringName, transition: StringName, offset
 	if not same_map:
 		_replace(next, target_id, Vector2.ZERO)
 	var half := Vector2(_tile_size(), _tile_size()) * 0.5
-	var arrival := {"position": current.global_position + half, "direction": Vector2i.DOWN, "point": null} if at_cell else _arrival(current, point)
+	var arrival := (
+		{"position": current.global_position + half, "direction": Vector2i.DOWN, "point": null}
+		if at_cell
+		else _arrival(current, point)
+	)
 	_place(arrival["position"] + Vector2(offset * _tile_size()))
-	traveller_arrived.emit(direction if direction != Vector2i.ZERO else arrival["direction"], arrival["point"])
+	traveller_arrived.emit(
+		direction if direction != Vector2i.ZERO else arrival["direction"], arrival["point"]
+	)
 	_announce_zone(next)
 	await _uncover(screen)
 	is_changing = false
@@ -341,11 +374,15 @@ func _show_neighbour(neighbour: WgMap, link: WgMapLink) -> void:
 		neighbour.free()
 		return
 	_check_link_back(neighbour, link)
-	neighbour.position = current.position + Vector2(_link_tiles(current.size, neighbour.size, link) * _tile_size())
+	neighbour.position = (
+		current.position + Vector2(_link_tiles(current.size, neighbour.size, link) * _tile_size())
+	)
 	host.add_child(neighbour)
 	for other: WgMap in neighbours:
 		if rect(other).intersects(rect(neighbour)):
-			_log.warn(&"maps", "%s overlaps %s next to %s" % [link.map, _neighbour_ids[other], current_id])
+			_log.warn(
+				&"maps", "%s overlaps %s next to %s" % [link.map, _neighbour_ids[other], current_id]
+			)
 	neighbours.append(neighbour)
 	_neighbour_ids[neighbour] = link.map
 	_hooks.run(&"map_loaded", [neighbour])
@@ -396,7 +433,10 @@ func _load_neighbours(links: Array[WgMapLink]) -> void:
 		await host.get_tree().process_frame
 		for link: WgMapLink in waiting.keys():
 			var path := waiting[link]
-			if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			if (
+				ResourceLoader.load_threaded_get_status(path)
+				== ResourceLoader.THREAD_LOAD_IN_PROGRESS
+			):
 				continue
 			waiting.erase(link)
 			var packed := _collect(path)
@@ -442,10 +482,21 @@ func _arrival(map: WgMap, point_name: StringName) -> Dictionary:
 			return {"position": door.global_position, "direction": -door.direction, "point": door}
 		var way := door.direction
 		if way == Vector2i.ZERO:
-			_log.warn(&"maps", "%s: contact door '%s' has no direction; using down" % [current_id, door.name])
+			_log.warn(
+				&"maps",
+				"%s: contact door '%s' has no direction; using down" % [current_id, door.name]
+			)
 			way = Vector2i.DOWN
-		return {"position": door.global_position + Vector2(way * _tile_size()), "direction": way, "point": door}
-	return {"position": point.global_position, "direction": (point as WgSpawnPoint).direction, "point": point}
+		return {
+			"position": door.global_position + Vector2(way * _tile_size()),
+			"direction": way,
+			"point": door
+		}
+	return {
+		"position": point.global_position,
+		"direction": (point as WgSpawnPoint).direction,
+		"point": point
+	}
 
 
 func _place(global_position: Vector2) -> void:
@@ -476,7 +527,13 @@ func _announce_zone(next: WgMap) -> void:
 
 
 func _cover(transition: StringName, seconds := -1.0) -> WgTransition:
-	var screen := _screens.open(StringName("transition_" + transition), {"seconds": seconds if seconds >= 0.0 else _fade_seconds()}) as WgTransition
+	var screen := (
+		_screens.open(
+			StringName("transition_" + transition),
+			{"seconds": seconds if seconds >= 0.0 else _fade_seconds()}
+		)
+		as WgTransition
+	)
 	if screen != null:
 		await screen.cover()
 	return screen

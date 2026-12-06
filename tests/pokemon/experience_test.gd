@@ -17,12 +17,22 @@ func test_the_parabolic_curve_starts_at_1_then_follows_its_formula() -> void:
 
 func test_the_erratic_curve_changes_formula_at_50_68_98_and_100() -> void:
 	var levels: Array[int] = [50, 51, 68, 69, 70, 99, 101]
-	assert_array(levels.map(func(level: int) -> int: return WgExperience.total(C.ERRATIC, level))).is_equal([125000, 131324, 257834, 267406, 276458, 591882, 730124])
+	(
+		assert_array(
+			levels.map(func(level: int) -> int: return WgExperience.total(C.ERRATIC, level))
+		)
+		. is_equal([125000, 131324, 257834, 267406, 276458, 591882, 730124])
+	)
 
 
 func test_the_fluctuating_curve_changes_formula_at_15_and_35() -> void:
 	var levels: Array[int] = [15, 16, 35, 36]
-	assert_array(levels.map(func(level: int) -> int: return WgExperience.total(C.FLUCTUATING, level))).is_equal([1957, 2457, 42017, 46656])
+	(
+		assert_array(
+			levels.map(func(level: int) -> int: return WgExperience.total(C.FLUCTUATING, level))
+		)
+		. is_equal([1957, 2457, 42017, 46656])
+	)
 
 
 func test_divisions_round_down_at_each_step() -> void:

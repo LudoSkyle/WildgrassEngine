@@ -18,12 +18,28 @@ func before_test() -> void:
 	_world = World.new(self)
 	_world.trainer.reset()
 	_world.pokemon.reset()
-	_world.sandbox.write_json("config/bag.json", {"pockets": [
-		{"id": "medicine", "name": "Medicine"},
-		{"id": "key_items", "name": "Key Items"},
-		{"id": "berries", "name": "Berries"},
-	]})
-	_world.sandbox.write_json("config/party.json", {"actions": {"move": MOVE_KEY, "move_item": ITEM_KEY}, "hold_pockets": ["berries", "medicine"]})
+	(
+		_world
+		. sandbox
+		. write_json(
+			"config/bag.json",
+			{
+				"pockets":
+				[
+					{"id": "medicine", "name": "Medicine"},
+					{"id": "key_items", "name": "Key Items"},
+					{"id": "berries", "name": "Berries"},
+				]
+			}
+		)
+	)
+	_world.sandbox.write_json(
+		"config/party.json",
+		{
+			"actions": {"move": MOVE_KEY, "move_item": ITEM_KEY},
+			"hold_pockets": ["berries", "medicine"]
+		}
+	)
 	for action: String in [MOVE_KEY, ITEM_KEY]:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
@@ -40,7 +56,16 @@ func before_test() -> void:
 		# Its name a key, as an imported game's: shown in the language.
 		species.name = "test.species.%s" % id
 		var form := WgSpeciesForm.new()
-		form.base_stats.assign({&"hp": 40, &"attack": 40, &"defense": 40, &"speed": 40, &"special_attack": 40, &"special_defense": 40})
+		form.base_stats.assign(
+			{
+				&"hp": 40,
+				&"attack": 40,
+				&"defense": 40,
+				&"speed": 40,
+				&"special_attack": 40,
+				&"special_defense": 40
+			}
+		)
 		form.abilities.assign([&"static"])
 		form.female_rate = -1.0
 		form.pictures[&"icon"] = _sheet
@@ -84,7 +109,9 @@ func _item(id: StringName, item_name: String, pocket: StringName, holdable: bool
 func _party(made: Array) -> void:
 	for entry: Array in made:
 		var options: Dictionary = entry[1] if entry.size() > 1 else {}
-		var pokemon := _world.pokemon.make(entry[0], int(options.get("level", 10)), {"moves": options.get("moves", [&"tackle"])})
+		var pokemon := _world.pokemon.make(
+			entry[0], int(options.get("level", 10)), {"moves": options.get("moves", [&"tackle"])}
+		)
 		pokemon.gender = options.get("gender", WgPokemon.Gender.NONE)
 		pokemon.held_item = options.get("held", &"")
 		if options.has("hp"):
@@ -131,7 +158,11 @@ func _choose(what: Variant) -> void:
 	_press("ui_accept")
 	_write()
 	var at: int = _choices().find(what) if what is String else int(what)
-	assert_int(at).override_failure_message("no choice %s in %s" % [what, _choices()]).is_greater_equal(0)
+	(
+		assert_int(at)
+		. override_failure_message("no choice %s in %s" % [what, _choices()])
+		. is_greater_equal(0)
+	)
 	for _down in at:
 		_press("ui_down")
 	_press("ui_accept")
@@ -158,32 +189,72 @@ func _prompt(screen: WgPartyScreen) -> String:
 
 
 func test_each_place_shows_its_pokemon_the_right_column_lower() -> void:
-	_party([[&"pichu", {"gender": WgPokemon.Gender.MALE, "held": &"potion", "status": &"burn"}], [&"eevee", {"gender": WgPokemon.Gender.FEMALE, "hp": 0}], [&"ralts", {"egg": 100}]])
+	_party(
+		[
+			[&"pichu", {"gender": WgPokemon.Gender.MALE, "held": &"potion", "status": &"burn"}],
+			[&"eevee", {"gender": WgPokemon.Gender.FEMALE, "hp": 0}],
+			[&"ralts", {"egg": 100}]
+		]
+	)
 	var screen := _open()
 	var pichu := _place(screen, 0)
 	var most := _world.party.at(0).max_hp()
-	assert_array([_text(pichu, "Name"), _text(pichu, "Gender"), _text(pichu, "Level"), _text(pichu, "Hp"), _text(pichu, "Status")]) \
-		.is_equal(["Pichu", "♂", "Lv. 10", "%d/%d" % [most, most], "BRN"])
+	(
+		assert_array(
+			[
+				_text(pichu, "Name"),
+				_text(pichu, "Gender"),
+				_text(pichu, "Level"),
+				_text(pichu, "Hp"),
+				_text(pichu, "Status")
+			]
+		)
+		. is_equal(["Pichu", "♂", "Lv. 10", "%d/%d" % [most, most], "BRN"])
+	)
 	assert_bool((pichu.get_node("Held") as CanvasItem).visible).is_true()
-	assert_float((pichu.get_node("Bar/Fill") as Control).size.x).is_equal((pichu.get_node("Bar") as Control).size.x)
+	assert_float((pichu.get_node("Bar/Fill") as Control).size.x).is_equal(
+		(pichu.get_node("Bar") as Control).size.x
+	)
 	var eevee := _place(screen, 1)
 	assert_array([_text(eevee, "Gender"), _text(eevee, "Status")]).is_equal(["♀", ""])
 	assert_bool((eevee.get_node("Held") as CanvasItem).visible).is_false()
 	assert_float((eevee.get_node("Bar/Fill") as Control).size.x).is_equal(0.0)
-	assert_that((eevee.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color).is_equal(eevee.colors["fainted"])
+	assert_that((eevee.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color).is_equal(
+		eevee.colors["fainted"]
+	)
 	var egg := _place(screen, 2)
-	assert_array([_text(egg, "Name"), _text(egg, "Level"), _text(egg, "Hp"), _text(egg, "Gender")]).is_equal(["Egg", "", "", ""])
+	(
+		assert_array(
+			[_text(egg, "Name"), _text(egg, "Level"), _text(egg, "Hp"), _text(egg, "Gender")]
+		)
+		. is_equal(["Egg", "", "", ""])
+	)
 	assert_bool((egg.get_node("Bar") as CanvasItem).visible).is_false()
 	# An egg's icon, not its species' (feature 30).
 	assert_object((egg.get_node("Icon") as TextureRect).texture).is_same(_egg_icon)
-	assert_that((egg.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color).is_equal(egg.colors["egg"])
-	assert_array([pichu.position, eevee.position, egg.position]).is_equal([Vector2(2, 4), Vector2(162, 28), Vector2(2, 68)])
+	assert_that((egg.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color).is_equal(
+		egg.colors["egg"]
+	)
+	assert_array([pichu.position, eevee.position, egg.position]).is_equal(
+		[Vector2(2, 4), Vector2(162, 28), Vector2(2, 68)]
+	)
 	assert_str(_prompt(screen)).is_empty()
 	assert_str((screen.get_node("Keys") as Label).text).is_equal("Confirm: choose  Cancel: back")
 
 
 func test_the_bar_s_three_states_and_the_icon_s_pace_as_the_reference() -> void:
-	assert_array([WgPartyPlace.bar_state(0.1), WgPartyPlace.bar_state(0.34), WgPartyPlace.bar_state(0.66), WgPartyPlace.bar_state(0.67), WgPartyPlace.bar_state(1.0)]).is_equal([0, 1, 1, 2, 2])
+	(
+		assert_array(
+			[
+				WgPartyPlace.bar_state(0.1),
+				WgPartyPlace.bar_state(0.34),
+				WgPartyPlace.bar_state(0.66),
+				WgPartyPlace.bar_state(0.67),
+				WgPartyPlace.bar_state(1.0)
+			]
+		)
+		. is_equal([0, 1, 1, 2, 2])
+	)
 	_party([[&"pichu"], [&"eevee", {"status": &"poison"}], [&"ralts", {"status": &"sleep"}]])
 	var pichu := _world.party.at(0)
 	assert_float(WgPartyPlace.icon_step(pichu)).is_equal_approx(10.0 / 60.0, 0.0001)
@@ -211,7 +282,9 @@ func test_the_cursor_goes_a_column_and_a_place_round_the_party_as_the_reference(
 	_party([[&"pichu"], [&"eevee"], [&"ralts"]])
 	var screen := _open()
 	var seen: Array[int] = []
-	for action: String in ["ui_down", "ui_down", "ui_right", "ui_down", "ui_up", "ui_up", "ui_left", "ui_left"]:
+	for action: String in [
+		"ui_down", "ui_down", "ui_right", "ui_down", "ui_up", "ui_up", "ui_left", "ui_left"
+	]:
 		_press(action)
 		seen.append(screen.index)
 	assert_array(seen).is_equal([2, 0, 1, 1, 1, 1, 0, 2])
@@ -225,7 +298,9 @@ func test_the_cursor_goes_a_column_and_a_place_round_the_party_as_the_reference(
 		_press(action)
 		seen.append(screen.index)
 	assert_array(seen).is_equal([4, 2, 3, 5, 4])
-	assert_that((screen.get_node("Cursor") as Control).position).is_equal(_place(screen, 4).position - Vector2(1, 1))
+	assert_that((screen.get_node("Cursor") as Control).position).is_equal(
+		_place(screen, 4).position - Vector2(1, 1)
+	)
 
 
 func test_confirm_asks_what_to_do_with_its_map_moves_and_hides_what_can_t_be_done() -> void:
@@ -281,7 +356,9 @@ func test_a_map_move_closes_the_screen_with_its_common_event_and_the_pokemon() -
 	_party([[&"pichu"], [&"eevee", {"moves": [&"cut"]}]])
 	var screen := _open()
 	var closed_with := []
-	screen.closed.connect(func() -> void: closed_with.append_array([screen.used_move, screen.chosen]))
+	screen.closed.connect(
+		func() -> void: closed_with.append_array([screen.used_move, screen.chosen])
+	)
 	_press("ui_right")
 	await _choose(0)
 	assert_array(closed_with).is_equal([7, 1])
@@ -298,8 +375,15 @@ func test_move_swaps_two_pokemon_cancel_lets_go_and_on_itself_nothing() -> void:
 	assert_str(_world.party.at(0).species).is_equal("pichu")
 	_press("ui_right")
 	_press("ui_accept")
-	assert_array(_world.party.all().map(func(made: WgPokemon) -> StringName: return made.species)).is_equal([&"eevee", &"pichu", &"ralts"])
-	assert_array([_text(_place(screen, 0), "Name"), _text(_place(screen, 1), "Name")]).is_equal(["Eevee", "Pichu"])
+	(
+		assert_array(
+			_world.party.all().map(func(made: WgPokemon) -> StringName: return made.species)
+		)
+		. is_equal([&"eevee", &"pichu", &"ralts"])
+	)
+	assert_array([_text(_place(screen, 0), "Name"), _text(_place(screen, 1), "Name")]).is_equal(
+		["Eevee", "Pichu"]
+	)
 	assert_bool(_place(screen, 0).picked).is_false()
 	assert_str(_prompt(screen)).is_empty()
 	# The move key, then cancel: nothing moved, the screen still open.
@@ -340,7 +424,9 @@ func test_held_items_move_between_two_pokemon_one_holding_none_not_picked() -> v
 	assert_str(_world.party.at(0).held_item).is_equal("potion")
 	_press("ui_down")
 	_press("ui_accept")
-	assert_array([_world.party.at(0).held_item, _world.party.at(2).held_item]).is_equal([&"oran_berry", &"potion"])
+	assert_array([_world.party.at(0).held_item, _world.party.at(2).held_item]).is_equal(
+		[&"oran_berry", &"potion"]
+	)
 	assert_bool((_place(screen, 0).get_node("Item") as CanvasItem).visible).is_false()
 	assert_int(screen.step).is_equal(WgPartyScreen.Step.NORMAL)
 
@@ -359,7 +445,9 @@ func test_give_chooses_in_the_bag_s_hold_pockets_and_the_one_held_comes_back() -
 	await _settle()
 	_write()
 	assert_str(_box_text()).is_equal("Pichu is now holding the Oran Berry.")
-	assert_array([_world.party.at(0).held_item, _world.bag.count(&"oran_berry")]).is_equal([&"oran_berry", 0])
+	assert_array([_world.party.at(0).held_item, _world.bag.count(&"oran_berry")]).is_equal(
+		[&"oran_berry", 0]
+	)
 	_press("ui_accept")
 	await get_tree().process_frame
 	await _choose("Give")
@@ -368,7 +456,16 @@ func test_give_chooses_in_the_bag_s_hold_pockets_and_the_one_held_comes_back() -
 	await _settle()
 	_write()
 	assert_str(_box_text()).is_equal("Took the Pokémon's Oran Berry and gave it the Potion.")
-	assert_array([_world.party.at(0).held_item, _world.bag.count(&"oran_berry"), _world.bag.count(&"potion")]).is_equal([&"potion", 1, 1])
+	(
+		assert_array(
+			[
+				_world.party.at(0).held_item,
+				_world.bag.count(&"oran_berry"),
+				_world.bag.count(&"potion")
+			]
+		)
+		. is_equal([&"potion", 1, 1])
+	)
 
 
 func test_give_the_same_item_or_none_does_nothing_and_an_egg_holds_nothing() -> void:
@@ -380,7 +477,9 @@ func test_give_the_same_item_or_none_does_nothing_and_an_egg_holds_nothing() -> 
 	_press("ui_accept")
 	await get_tree().process_frame
 	assert_bool(_world.dialogue.is_open()).is_false()
-	assert_array([_world.party.at(0).held_item, _world.bag.count(&"potion")]).is_equal([&"potion", 1])
+	assert_array([_world.party.at(0).held_item, _world.bag.count(&"potion")]).is_equal(
+		[&"potion", 1]
+	)
 	await _choose("Give")
 	_press("ui_cancel")
 	await _settle()
@@ -465,7 +564,9 @@ func test_choose_without_leave_keeps_cancel_from_closing() -> void:
 
 func test_the_battle_mode_sends_one_refusing_an_egg_one_fainted_and_the_one_out() -> void:
 	_party([[&"pichu"], [&"eevee", {"hp": 0}], [&"pichu", {"egg": 100}], [&"eevee"]])
-	var screen: WgPartyScreen = _world.screens.open(&"party", {"mode": &"battle", "out": 0, "leave": false})
+	var screen: WgPartyScreen = _world.screens.open(
+		&"party", {"mode": &"battle", "out": 0, "leave": false}
+	)
 	assert_str(_prompt(screen)).is_equal("Choose a Pokémon.")
 	var said: Array[String] = []
 	for at in 3:
@@ -479,7 +580,13 @@ func test_the_battle_mode_sends_one_refusing_an_egg_one_fainted_and_the_one_out(
 		_press("ui_accept")
 		await _settle()
 		_press("ui_right")
-	assert_array(said).is_equal(["Pichu is already in battle!", "Eevee has no energy left to battle!", "An Egg can't battle!"])
+	assert_array(said).is_equal(
+		[
+			"Pichu is already in battle!",
+			"Eevee has no energy left to battle!",
+			"An Egg can't battle!"
+		]
+	)
 	# Cancel refused: its Pokémon fainted.
 	_press("ui_cancel")
 	await _settle()
@@ -502,9 +609,19 @@ func test_the_battle_item_mode_notes_who_can_take_it_says_a_refusal_and_asks_the
 	cut.move = &"cut"
 	cut.pp = 4
 	cut.max_pp = 30
-	var refusal := func(index: int) -> String: return "It won't have any effect." if index == 1 else ""
+	var refusal := func(index: int) -> String:
+		return "It won't have any effect." if index == 1 else ""
 	var moves := func(_index: int) -> Array[WgMoveSlot]: return [tackle, cut] as Array[WgMoveSlot]
-	var screen: WgPartyScreen = _world.screens.open(&"party", {"mode": &"battle_item", "item": &"potion", "refusal": refusal, "battle_moves": moves, "asks_move": true})
+	var screen: WgPartyScreen = _world.screens.open(
+		&"party",
+		{
+			"mode": &"battle_item",
+			"item": &"potion",
+			"refusal": refusal,
+			"battle_moves": moves,
+			"asks_move": true
+		}
+	)
 	assert_str(_prompt(screen)).is_equal("Use on which Pokémon?")
 	assert_array([_note(screen, 0), _note(screen, 1)]).is_equal(["ABLE!", "UNABLE!"])
 	_press("ui_right")
@@ -536,7 +653,9 @@ func test_a_team_is_entered_in_order_withdrawn_banned_and_validated_at_its_count
 	_choosing({"mode": &"team", "count": 2, "excluded": [&"eevee"]}, answer)
 	await _settle()
 	var screen := _world.screens.top() as WgPartyScreen
-	assert_array([_note(screen, 0), _note(screen, 1), _note(screen, 2)]).is_equal(["Not entered", "Banned", "Not entered"])
+	assert_array([_note(screen, 0), _note(screen, 1), _note(screen, 2)]).is_equal(
+		["Not entered", "Banned", "Not entered"]
+	)
 	_press("ui_right")
 	_press("ui_accept")
 	_write()
@@ -597,7 +716,14 @@ func test_a_team_of_no_pokemon_or_more_than_six_is_refused() -> void:
 	var answer := []
 	await _choosing({"mode": &"team", "count": 7}, answer)
 	assert_array(answer).is_equal([-1])
-	assert_array(_world.logged.filter(func(line: String) -> bool: return line.contains("a team of 7 Pokémon"))).has_size(1)
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("a team of 7 Pokémon")
+			)
+		)
+		. has_size(1)
+	)
 
 
 func _bag(mode: StringName = &"menu") -> WgBagScreen:
@@ -642,7 +768,9 @@ func test_the_bag_s_give_opens_the_party_to_choose_who_holds_the_item() -> void:
 	assert_bool(is_instance_valid(screen)).is_false()
 	assert_int(chosen[0]).is_equal(0)
 	assert_object(_world.screens.top()).is_same(bag)
-	assert_array([_world.party.at(0).held_item, _world.bag.count(&"potion")]).is_equal([&"potion", 1])
+	assert_array([_world.party.at(0).held_item, _world.bag.count(&"potion")]).is_equal(
+		[&"potion", 1]
+	)
 	assert_bool((bag.get_node("Box/Details") as CanvasItem).visible).is_true()
 	# To one holding an item: it comes back to the bag.
 	await _bag_choose(0)
@@ -650,7 +778,16 @@ func test_the_bag_s_give_opens_the_party_to_choose_who_holds_the_item() -> void:
 	await _choose(0)
 	_write()
 	assert_str(_box_text()).is_equal("Took the Pokémon's Oran Berry and gave it the Potion.")
-	assert_array([_world.party.at(1).held_item, _world.bag.count(&"potion"), _world.bag.count(&"oran_berry")]).is_equal([&"potion", 0, 1])
+	(
+		assert_array(
+			[
+				_world.party.at(1).held_item,
+				_world.bag.count(&"potion"),
+				_world.bag.count(&"oran_berry")
+			]
+		)
+		. is_equal([&"potion", 0, 1])
+	)
 
 
 func test_the_bag_s_give_cancelled_gives_nothing_and_an_egg_lets_another_be_chosen() -> void:
@@ -674,7 +811,8 @@ func test_the_bag_s_give_cancelled_gives_nothing_and_an_egg_lets_another_be_chos
 	assert_str(_world.party.at(1).held_item).is_empty()
 
 
-func test_give_is_offered_for_an_item_held_with_a_pokemon_not_an_egg_in_the_menu_mode_only() -> void:
+func test_give_is_offered_for_an_item_held_with_a_pokemon_not_an_egg_in_the_menu_mode_only(
+) -> void:
 	_world.bag.add(&"potion")
 	_world.bag.add(&"bell")
 	_party([[&"ralts", {"egg": 100}]])

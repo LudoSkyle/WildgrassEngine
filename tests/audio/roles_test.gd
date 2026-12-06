@@ -70,7 +70,12 @@ func _stop_all() -> void:
 func test_a_screen_s_keys_and_the_menu_opening_sound() -> void:
 	_world.screens.register(&"probe", _world.sandbox.scene("probe.tscn", RecordingScreen))
 	_world.screens.open(&"probe")
-	for spec: Array in [["ui_accept", "confirm"], ["ui_cancel", "cancel"], ["ui_down", "cursor"], ["ui_left", "cursor"]]:
+	for spec: Array in [
+		["ui_accept", "confirm"],
+		["ui_cancel", "cancel"],
+		["ui_down", "cursor"],
+		["ui_left", "cursor"]
+	]:
 		_stop_all()
 		_press(spec[0])
 		assert_array(_played()).override_failure_message(spec[0]).is_equal([spec[1]])

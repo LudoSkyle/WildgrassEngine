@@ -19,8 +19,10 @@ func before_test() -> void:
 	var logger := Log.new()
 	logger.echo = false
 	_logged = []
-	logger.logged.connect(func(level: Log.Level, _channel: StringName, message: String) -> void:
-		_logged.append("%s %s" % [Log.Level.keys()[level], message]))
+	logger.logged.connect(
+		func(level: Log.Level, _channel: StringName, message: String) -> void:
+			_logged.append("%s %s" % [Log.Level.keys()[level], message])
+	)
 	_registry = ConfigRegistry.new(Paths.new(false), logger)
 	_registry.register(&"sample", SampleConfig, "sample")
 
@@ -55,7 +57,12 @@ func test_a_file_that_is_not_a_json_object_falls_back_to_defaults() -> void:
 	_registry.register(&"broken", SampleConfig, "broken")
 	_sandbox.write("config/broken.json", "{ not json")
 	assert_int((_registry.get_config(&"broken") as SampleConfig).count).is_equal(1)
-	assert_array(_logged).is_equal(["ERROR sample.json: not a JSON object, using defaults", "ERROR broken.json: not a JSON object, using defaults"])
+	assert_array(_logged).is_equal(
+		[
+			"ERROR sample.json: not a JSON object, using defaults",
+			"ERROR broken.json: not a JSON object, using defaults"
+		]
+	)
 
 
 func test_an_unknown_config_is_null_and_logged() -> void:
@@ -91,9 +98,12 @@ func test_registering_again_discards_the_loaded_config() -> void:
 func test_sources_come_over_the_defaults_and_the_project_s_file_over_them_field_by_field() -> void:
 	assert_bool(_registry.is_given(&"sample")).is_false()
 	var asked := [0]
-	_registry.add_source(&"sample", func() -> Dictionary:
-		asked[0] += 1
-		return {"count": 5, "title": "from a source", "cuont": 2})
+	_registry.add_source(
+		&"sample",
+		func() -> Dictionary:
+			asked[0] += 1
+			return {"count": 5, "title": "from a source", "cuont": 2}
+	)
 	assert_bool(_registry.is_given(&"sample")).is_true()
 	var config := _registry.get_config(&"sample") as SampleConfig
 	assert_int(config.count).is_equal(5)
@@ -105,11 +115,15 @@ func test_sources_come_over_the_defaults_and_the_project_s_file_over_them_field_
 	config = _registry.get_config(&"sample") as SampleConfig
 	assert_int(config.count).is_equal(9)
 	assert_str(config.title).is_equal("from a source")
-	assert_array(_logged).is_equal(["WARN sample (source): unknown key 'cuont'", "WARN sample (source): unknown key 'cuont'"])
+	assert_array(_logged).is_equal(
+		["WARN sample (source): unknown key 'cuont'", "WARN sample (source): unknown key 'cuont'"]
+	)
 
 
 func test_a_resource_of_the_project_wins_over_its_json_field_by_field() -> void:
-	_registry.add_source(&"sample", func() -> Dictionary: return {"title": "from a source", "count": 5})
+	_registry.add_source(
+		&"sample", func() -> Dictionary: return {"title": "from a source", "count": 5}
+	)
 	_sandbox.write_json("config/sample.json", {"count": 7})
 	var own := SampleConfig.new()
 	own.count = 3

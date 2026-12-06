@@ -14,13 +14,30 @@ var _messages: StudioMessages
 
 func before_test() -> void:
 	_sandbox = Sandbox.new()
-	_sandbox.write("Data/Text/Dialogs/3.csv", "\n".join([
-		"en,fr,kana",
-		"\":[name=Ann,2]:Hi \\c[2]there\\c[0].\",\":[name=Anne,2]:Salut \\c[2]toi\\c[0].\",x",
-		"\"Wait...[WAIT 30] done\",[~ 4],x",
-		"\"Line one\\nlline two\",\"Ligne un\\nlligne deux\",x",
-	]) + "\n")
-	_sandbox.write("Data/Text/Dialogs/100011.csv", "en,fr\nYes,Oui\n\"\\c[2]No\",\"\\c[2]Non\"\n")
+	(
+		_sandbox
+		. write(
+			"Data/Text/Dialogs/3.csv",
+			(
+				(
+					"\n"
+					. join(
+						[
+							"en,fr,kana",
+							(
+								'":[name=Ann,2]:Hi \\c[2]there\\c[0].",":[name=Anne,2]:Salut '
+								+ '\\c[2]toi\\c[0].",x'
+							),
+							'"Wait...[WAIT 30] done",[~ 4],x',
+							'"Line one\\nlline two","Ligne un\\nlligne deux",x',
+						]
+					)
+				)
+				+ "\n"
+			)
+		)
+	)
+	_sandbox.write("Data/Text/Dialogs/100011.csv", 'en,fr\nYes,Oui\n"\\c[2]No","\\c[2]Non"\n')
 	var colors := Image.create(4, 3, false, Image.FORMAT_RGBA8)
 	colors.set_pixel(2, 1, Color8(255, 0, 0))
 	DirAccess.make_dir_recursive_absolute(_sandbox.root + "graphics/windowskins")
@@ -39,17 +56,26 @@ func _converted(text: String) -> String:
 func test_a_message_naming_a_dialog_line_is_a_key_its_words_in_each_language() -> void:
 	assert_array(_messages.languages()).is_equal(["en", "fr"])
 	assert_str(_messages.text_of("3, 0 :[name=Ann]:Hi there.")).is_equal("dialogs.3.0")
-	assert_dict(_messages.translations["dialogs.3.0"]).is_equal({
-		"en": "[speaker=Ann][speaker_color=#ff0000]Hi [color=#ff0000]there[/color].",
-		"fr": "[speaker=Anne][speaker_color=#ff0000]Salut [color=#ff0000]toi[/color].",
-	})
+	(
+		assert_dict(_messages.translations["dialogs.3.0"])
+		. is_equal(
+			{
+				"en": "[speaker=Ann][speaker_color=#ff0000]Hi [color=#ff0000]there[/color].",
+				"fr": "[speaker=Anne][speaker_color=#ff0000]Salut [color=#ff0000]toi[/color].",
+			}
+		)
+	)
 	# An untranslated cell takes the fallback language's words.
 	assert_str(_messages.text_of("3,1")).is_equal("dialogs.3.1")
 	assert_str(_messages.translations["dialogs.3.1"]["fr"]).is_equal("Wait…[pause=0.5] done")
-	assert_str(_messages.translations[_messages.text_of("3, 2")]["en"]).is_equal("Line one\nline two")
+	assert_str(_messages.translations[_messages.text_of("3, 2")]["en"]).is_equal(
+		"Line one\nline two"
+	)
 	# A choice that is a whole `\t[11, 1]` is a key of file 100011.
 	assert_str(_messages.text_of("\\t[11, 1]")).is_equal("dialogs.100011.1")
-	assert_str(_messages.translations["dialogs.100011.1"]["fr"]).is_equal("[color=#ff0000]Non[/color]")
+	assert_str(_messages.translations["dialogs.100011.1"]["fr"]).is_equal(
+		"[color=#ff0000]Non[/color]"
+	)
 	# The fallback language's words, not the first column's.
 	_sandbox.write("Data/Text/Dialogs/5.csv", "fr,en,es\nBonjour,Hello,[~ 1]\n")
 	assert_str(_messages.line(5, 0, "es")).is_equal("Hello")
@@ -59,10 +85,21 @@ func test_a_message_naming_a_dialog_line_is_a_key_its_words_in_each_language() -
 
 func test_studio_s_codes_become_the_engine_s_placeholders_and_tags() -> void:
 	_messages.text_variables.append("[POKE]")
-	assert_str(_converted("\\v[5] \\N[1] \\n[2] \\E \\f[she§he] \\k[a]")).is_equal("{value:variable_5} {player} {actor_2} {flag:switch_1?e|} {flag:switch_1?she|he} {key:ui_accept}")
-	assert_str(_converted("Got \\t[11, 0]! [POKE] [VAR PKNAME(0002)] [VAR 0000] 5 $")).is_equal("Got Yes! {poke} {pkname_2}  5\u00a0$")
-	assert_str(_converted("\\s[b]bold\\s[bi]both\\s[r] plain")).is_equal("[b]bold[/b][b][i]both[/i][/b] plain")
-	assert_str(_converted(":[align=center;lookto=3]:Look. \\\\v")).is_equal("[align=center][look_to=3]Look. \\v")
+	assert_str(_converted("\\v[5] \\N[1] \\n[2] \\E \\f[she§he] \\k[a]")).is_equal(
+		(
+			"{value:variable_5} {player} {actor_2} {flag:switch_1?e|} "
+			+ "{flag:switch_1?she|he} {key:ui_accept}"
+		)
+	)
+	assert_str(_converted("Got \\t[11, 0]! [POKE] [VAR PKNAME(0002)] [VAR 0000] 5 $")).is_equal(
+		"Got Yes! {poke} {pkname_2}  5\u00a0$"
+	)
+	assert_str(_converted("\\s[b]bold\\s[bi]both\\s[r] plain")).is_equal(
+		"[b]bold[/b][b][i]both[/i][/b] plain"
+	)
+	assert_str(_converted(":[align=center;lookto=3]:Look. \\\\v")).is_equal(
+		"[align=center][look_to=3]Look. \\v"
+	)
 	# `\t` is read before the colours: its own codes are read too.
 	assert_str(_converted("\\t[11, 1]")).is_equal("[color=#ff0000]No[/color]")
 
@@ -75,17 +112,51 @@ func test_a_message_of_studio_s_lines_one_a_row_is_one_key_their_words_joined() 
 
 
 func test_studio_s_plural_branches_and_item_plural_marks_as_the_reference_reads_them() -> void:
-	assert_str(_converted("Took [VAR NUM2(0003)] Berr[VAR NUMBRNCH(0003,0301)]yies from [VAR ITEMPLUR0][VAR ITEM2(0001)]!")).is_equal("Took {num2_3} Berr{plural_3?ies|y} from {item2_1}!")
-	assert_str(_converted("Baie[VAR NUMBRNCH(0003,0100)]s récoltée[VAR NUMBRNCH(0003,0100)]s [VAR ITEMPLUR1]ici")).is_equal("Baie{plural_3?s|} récoltée{plural_3?s|} ici")
+	(
+		assert_str(
+			_converted(
+				(
+					"Took [VAR NUM2(0003)] Berr[VAR NUMBRNCH(0003,0301)]yies "
+					+ "from [VAR ITEMPLUR0][VAR ITEM2(0001)]!"
+				)
+			)
+		)
+		. is_equal("Took {num2_3} Berr{plural_3?ies|y} from {item2_1}!")
+	)
+	(
+		assert_str(
+			_converted(
+				(
+					"Baie[VAR NUMBRNCH(0003,0100)]s récoltée[VAR "
+					+ "NUMBRNCH(0003,0100)]s [VAR ITEMPLUR1]ici"
+				)
+			)
+		)
+		. is_equal("Baie{plural_3?s|} récoltée{plural_3?s|} ici")
+	)
 	assert_str(_converted("A[VAR NUMBRNCH(000A,0201)]xyz.")).is_equal("A{plural_10?yz|x}.")
-	assert_str(_converted("Planted [VAR iCOLOR2(0001)][VAR ITEM2(0001)]!")).is_equal("Planted {item2_1}!")
+	assert_str(_converted("Planted [VAR iCOLOR2(0001)][VAR ITEM2(0001)]!")).is_equal(
+		"Planted {item2_1}!"
+	)
 
 
 func test_what_the_engine_cannot_show_yet_is_counted_once_never_kept_as_code() -> void:
-	_sandbox.write("Data/Text/Dialogs/4.csv", "en,fr\n\"\\G:[face=0,x;city=y]:Cash\\^ \\spd[2]\\img[a,b,0,0]\",\"\\GSous\"\n")
+	_sandbox.write(
+		"Data/Text/Dialogs/4.csv",
+		'en,fr\n"\\G:[face=0,x;city=y]:Cash\\^ \\spd[2]\\img[a,b,0,0]","\\GSous"\n'
+	)
 	var key := _messages.text_of("4, 0")
 	assert_str(_messages.translations[key]["en"]).is_equal("Cash ")
-	assert_dict(_messages.counts).is_equal({"message: money window": 1, "message: face": 1, "message: city": 1, "message: big text": 1, "message: writing speed": 1, "message: picture": 1})
+	assert_dict(_messages.counts).is_equal(
+		{
+			"message: money window": 1,
+			"message: face": 1,
+			"message: city": 1,
+			"message: big text": 1,
+			"message: writing speed": 1,
+			"message: picture": 1
+		}
+	)
 
 
 func test_the_translation_file_holds_every_key_and_takes_the_words_as_written() -> void:
@@ -96,22 +167,42 @@ func test_the_translation_file_holds_every_key_and_takes_the_words_as_written() 
 	assert_bool(_messages.write_translations(path)).is_true()
 	var file := FileAccess.open(path, FileAccess.READ)
 	assert_array(Array(file.get_csv_line())).is_equal(["keys", "en", "fr"])
-	assert_array(Array(file.get_csv_line()).slice(0, 2)).is_equal(["dialogs.3.0", "[speaker=Ann][speaker_color=#ff0000]Hi [color=#ff0000]there[/color]."])
+	assert_array(Array(file.get_csv_line()).slice(0, 2)).is_equal(
+		["dialogs.3.0", "[speaker=Ann][speaker_color=#ff0000]Hi [color=#ff0000]there[/color]."]
+	)
 	assert_str(file.get_csv_line()[0]).is_equal("dialogs.100011.1")
 	var settings := ConfigFile.new()
 	settings.load(path + ".import")
-	assert_array([settings.get_value("params", "unescape_translations"), settings.get_value("params", "unescape_keys"), settings.get_value("remap", "importer")]).is_equal([false, false, "csv_translation"])
+	(
+		assert_array(
+			[
+				settings.get_value("params", "unescape_translations"),
+				settings.get_value("params", "unescape_keys"),
+				settings.get_value("remap", "importer")
+			]
+		)
+		. is_equal([false, false, "csv_translation"])
+	)
 
 
 func test_messages_choices_numbers_and_text_options_are_the_engine_s_commands() -> void:
 	var events := StudioEvents.new(_sandbox.root + "Data")
-	events.gather_text_variables([[Events.command(355, ["set_variable(\"[POKE]\", name)"])]])
+	events.gather_text_variables([[Events.command(355, ['set_variable("[POKE]", name)'])]])
 	assert_array(events.messages.text_variables).is_equal(["[POKE]"])
-	var built := events.build_commands([
-		Events.command(101, ["Hello [POKE],"]), Events.command(401, ["there."]),
-		Events.command(102, [["\\t[11, 0]", "Maybe"], 5]), Events.command(402, [1, "Maybe"]), Events.command(403, []),
-		Events.command(103, [7, 3]), Events.command(104, [0, 1]),
-	])
+	var built := (
+		events
+		. build_commands(
+			[
+				Events.command(101, ["Hello [POKE],"]),
+				Events.command(401, ["there."]),
+				Events.command(102, [["\\t[11, 0]", "Maybe"], 5]),
+				Events.command(402, [1, "Maybe"]),
+				Events.command(403, []),
+				Events.command(103, [7, 3]),
+				Events.command(104, [0, 1]),
+			]
+		)
+	)
 	assert_str((built[0] as WgEventSay).text).is_equal("Hello {poke},\nthere.")
 	var asked := built[1] as WgEventChoices
 	assert_array([asked.choices, asked.cancel]).is_equal([["dialogs.100011.0", "Maybe"], 5])
@@ -126,11 +217,34 @@ func test_messages_choices_numbers_and_text_options_are_the_engine_s_commands() 
 func test_the_item_messages_are_keys_the_count_kept_and_the_palette_read() -> void:
 	var rows := PackedStringArray(["en,fr"])
 	for at in 8:
-		rows.append("\"[VAR TRNAME(0000)] got [VAR 1402(0001)][VAR BD00(0007,0000,0000)][VAR ITEM2(0001)][VAR BD01] %d!\",\"[VAR TRNAME(0000)] a [VAR 1402(0001)][VAR ITEM2(0001)] %d !\"" % [at, at])
+		rows.append(
+			(
+				(
+					'"[VAR TRNAME(0000)] got [VAR 1402(0001)][VAR '
+					+ 'BD00(0007,0000,0000)][VAR ITEM2(0001)][VAR BD01] %d!","[VAR '
+					+ 'TRNAME(0000)] a [VAR 1402(0001)][VAR ITEM2(0001)] %d !"'
+				)
+				% [at, at]
+			)
+		)
 	_sandbox.write("Data/Text/Dialogs/100041.csv", "\n".join(rows) + "\n")
 	_messages.item_keys()
-	assert_array(_messages.translations.keys()).is_equal(["dialogs.100041.0", "dialogs.100041.1", "dialogs.100041.3", "dialogs.100041.4", "dialogs.100041.6", "dialogs.100041.7"])
-	assert_dict(_messages.translations["dialogs.100041.4"]).is_equal({"en": "{trname_0} got {count_1}{bd00_7}{item2_1}{bd01} 4!", "fr": "{trname_0} a {count_1}{item2_1} 4 !"})
+	assert_array(_messages.translations.keys()).is_equal(
+		[
+			"dialogs.100041.0",
+			"dialogs.100041.1",
+			"dialogs.100041.3",
+			"dialogs.100041.4",
+			"dialogs.100041.6",
+			"dialogs.100041.7"
+		]
+	)
+	assert_dict(_messages.translations["dialogs.100041.4"]).is_equal(
+		{
+			"en": "{trname_0} got {count_1}{bd00_7}{item2_1}{bd01} 4!",
+			"fr": "{trname_0} a {count_1}{item2_1} 4 !"
+		}
+	)
 	# Elsewhere a code of digits shows nothing, its argument too.
 	assert_str(_converted("[VAR 1402(0001)][VAR ITEM2(0001)][VAR 1900]")).is_equal("{item2_1}")
 	assert_array(_messages.palette()).is_equal(["#000000", "#000000", "#ff0000", "#000000"])

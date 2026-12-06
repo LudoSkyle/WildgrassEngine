@@ -25,8 +25,7 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 ## The keys an item can be registered on, in the order offered.
 const KEYS: Array[StringName] = [&"up", &"left", &"down", &"right"]
 
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
+@warning_ignore("shadowed_global_identifier") var log: _Log
 ## The items' names as shown, to sort by name; their labels as written
 ## without it.
 var texts: _Texts
@@ -162,7 +161,13 @@ func items(pocket: StringName) -> Array[StringName]:
 		for id in _order:
 			var item := _items.item(id)
 			if item != null:
-				(_by_pocket.get_or_add(item.pocket, [] as Array[StringName]) as Array[StringName]).append(id)
+				(
+					(
+						_by_pocket.get_or_add(item.pocket, [] as Array[StringName])
+						as Array[StringName]
+					)
+					. append(id)
+				)
 	found.assign(_by_pocket.get(pocket, []))
 	return found
 
@@ -351,7 +356,12 @@ func state() -> Dictionary:
 	var favourites := []
 	for id in _favourites:
 		favourites.append(str(id))
-	var saved := {"items": held, "money": _money, "places": places, "registered": {"keys": keys, "favourites": favourites}}
+	var saved := {
+		"items": held,
+		"money": _money,
+		"places": places,
+		"registered": {"keys": keys, "favourites": favourites}
+	}
 	if not _info.is_empty():
 		saved["info"] = str(_info)
 	return saved
@@ -373,7 +383,9 @@ func restore(saved: Dictionary) -> void:
 	for mode: Variant in places:
 		var kept: Dictionary = places[mode] if places[mode] is Dictionary else {}
 		if kept.has("pocket"):
-			set_place(StringName(str(mode)), StringName(str(kept["pocket"])), int(kept.get("line", 0)))
+			set_place(
+				StringName(str(mode)), StringName(str(kept["pocket"])), int(kept.get("line", 0))
+			)
 	var found_registered: Variant = saved.get("registered", {})
 	if not found_registered is Dictionary:
 		return
@@ -421,18 +433,20 @@ func _sorted(ids: Array[StringName], by: StringName) -> Array[StringName]:
 	if by == &"name":
 		for id in ordered:
 			names[id] = _plain_name(id)
-	ordered.sort_custom(func(a: StringName, b: StringName) -> bool:
-		if by == &"favourites":
-			var rank_a: int = firsts.get(a, firsts.size())
-			var rank_b: int = firsts.get(b, firsts.size())
-			if rank_a != rank_b:
-				return rank_a < rank_b
-			return before[a] < before[b]
-		if by == &"name" and names[a].naturalnocasecmp_to(names[b]) != 0:
-			return names[a].naturalnocasecmp_to(names[b]) < 0
-		var left := _items.item(a).position
-		var right := _items.item(b).position
-		return left < right or (left == right and before[a] < before[b]))
+	ordered.sort_custom(
+		func(a: StringName, b: StringName) -> bool:
+			if by == &"favourites":
+				var rank_a: int = firsts.get(a, firsts.size())
+				var rank_b: int = firsts.get(b, firsts.size())
+				if rank_a != rank_b:
+					return rank_a < rank_b
+				return before[a] < before[b]
+			if by == &"name" and names[a].naturalnocasecmp_to(names[b]) != 0:
+				return names[a].naturalnocasecmp_to(names[b]) < 0
+			var left := _items.item(a).position
+			var right := _items.item(b).position
+			return left < right or (left == right and before[a] < before[b])
+	)
 	return ordered
 
 
@@ -500,7 +514,9 @@ func _take_tag(value: String) -> void:
 ## `id` or `id*n` as [id, n].
 static func _parse(value: String) -> Array:
 	var parts := value.split("*")
-	return [StringName(parts[0].strip_edges()), maxi(parts[1].to_int(), 1) if parts.size() > 1 else 1]
+	return [
+		StringName(parts[0].strip_edges()), maxi(parts[1].to_int(), 1) if parts.size() > 1 else 1
+	]
 
 
 func _close_reveal() -> void:

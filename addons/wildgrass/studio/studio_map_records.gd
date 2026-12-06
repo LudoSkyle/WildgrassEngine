@@ -6,8 +6,10 @@ extends RefCounted
 ## A Studio map link's lists, in the order Studio reads them, and the side
 ## of the map each touches.
 const SIDES: Dictionary[String, WgMapLink.Side] = {
-	"northMaps": WgMapLink.Side.NORTH, "eastMaps": WgMapLink.Side.EAST,
-	"southMaps": WgMapLink.Side.SOUTH, "westMaps": WgMapLink.Side.WEST,
+	"northMaps": WgMapLink.Side.NORTH,
+	"eastMaps": WgMapLink.Side.EAST,
+	"southMaps": WgMapLink.Side.SOUTH,
+	"westMaps": WgMapLink.Side.WEST,
 }
 
 ## Problems met, each a line: the importer's list, appended to.
@@ -42,7 +44,11 @@ func map_symbols() -> Array[String]:
 ## The Studio record of a map, or {} with a problem.
 func map_record(symbol: String) -> Dictionary:
 	var path := data_folder.path_join("Studio/maps/%s.json" % symbol)
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	var parsed: Variant = (
+		JSON.parse_string(FileAccess.get_file_as_string(path))
+		if FileAccess.file_exists(path)
+		else null
+	)
 	if not parsed is Dictionary:
 		problems.append("%s: no Studio map record" % symbol)
 		return {}
@@ -72,11 +78,15 @@ func links_of(symbol: String, map_id: int) -> Array[WgMapLink]:
 			var other := int((entry as Dictionary).get("mapId", 0)) if entry is Dictionary else 0
 			var other_symbol := _symbol_of(other)
 			if other_symbol.is_empty():
-				problems.append("%s: linked %s to map %d, which is no map; left out" % [symbol, side, other])
+				problems.append(
+					"%s: linked %s to map %d, which is no map; left out" % [symbol, side, other]
+				)
 			elif other == map_id:
 				problems.append("%s: linked %s to itself; left out" % [symbol, side])
 			elif StringName(other_symbol) in linked:
-				problems.append("%s: linked %s to %s, already linked; left out" % [symbol, side, other_symbol])
+				problems.append(
+					"%s: linked %s to %s, already linked; left out" % [symbol, side, other_symbol]
+				)
 			else:
 				var link := WgMapLink.new()
 				link.side = SIDES[key]
@@ -91,13 +101,25 @@ func links_of(symbol: String, map_id: int) -> Array[WgMapLink]:
 func zone_of(map_id: int) -> StringName:
 	if _zones.is_empty():
 		var folder := data_folder.path_join("Studio/zones")
-		for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
-			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
+		for file in (
+			DirAccess.get_files_at(folder)
+			if DirAccess.dir_exists_absolute(folder)
+			else PackedStringArray()
+		):
+			var parsed: Variant = JSON.parse_string(
+				FileAccess.get_file_as_string(folder.path_join(file))
+			)
 			if parsed is Dictionary:
 				var zone: Dictionary = parsed
 				for listed: Variant in zone.get("maps", []):
 					_zones[int(listed)] = StringName(str(zone.get("dbSymbol", "")))
-					_zone_groups[int(listed)] = (zone.get("wildGroups", []) as Array).map(func(group: Variant) -> StringName: return StringName(str(group))) if zone.get("wildGroups") is Array else []
+					_zone_groups[int(listed)] = (
+						(zone.get("wildGroups", []) as Array).map(
+							func(group: Variant) -> StringName: return StringName(str(group))
+						)
+						if zone.get("wildGroups") is Array
+						else []
+					)
 	return _zones.get(map_id, &"")
 
 
@@ -123,11 +145,22 @@ func encounters_of(map_id: int, steps: int) -> WgEncounters:
 func _links() -> Array[Dictionary]:
 	if _map_links.is_empty():
 		var folder := data_folder.path_join("Studio/maplinks")
-		for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
-			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file))) if file.ends_with(".json") else null
+		for file in (
+			DirAccess.get_files_at(folder)
+			if DirAccess.dir_exists_absolute(folder)
+			else PackedStringArray()
+		):
+			var parsed: Variant = (
+				JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
+				if file.ends_with(".json")
+				else null
+			)
 			if parsed is Dictionary:
 				_map_links.append(parsed)
-		_map_links.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("id", 0)) < int(b.get("id", 0)))
+		_map_links.sort_custom(
+			func(a: Dictionary, b: Dictionary) -> bool:
+				return int(a.get("id", 0)) < int(b.get("id", 0))
+		)
 	return _map_links
 
 
@@ -146,11 +179,17 @@ func _symbol_of(map_id: int) -> String:
 ## True if group `group`'s `mapId` conditions, if any, name `map_id`.
 func _group_on_map(group: StringName, map_id: int) -> bool:
 	var path := data_folder.path_join("Studio/groups/%s.json" % group)
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	var parsed: Variant = (
+		JSON.parse_string(FileAccess.get_file_as_string(path))
+		if FileAccess.file_exists(path)
+		else null
+	)
 	if not parsed is Dictionary:
 		return false
 	var data: Dictionary = parsed
-	for written: Variant in data.get("customConditions", []) if data.get("customConditions") is Array else []:
+	for written: Variant in (
+		data.get("customConditions", []) if data.get("customConditions") is Array else []
+	):
 		var condition: Dictionary = written if written is Dictionary else {}
 		if str(condition.get("type", "")) == "mapId" and int(condition.get("value", 0)) != map_id:
 			return false

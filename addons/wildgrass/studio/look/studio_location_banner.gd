@@ -29,7 +29,11 @@ static func _prepare(services: WgServices) -> void:
 	_Look.text_theme(look_config)
 	_Look.font(look_config, "0")
 	var folder := look_config.skins_folder
-	for file: String in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
+	for file: String in (
+		DirAccess.get_files_at(folder)
+		if DirAccess.dir_exists_absolute(folder)
+		else PackedStringArray()
+	):
 		if file.ends_with(".png") and (file.begins_with("panel_") or file.begins_with("pannel_")):
 			_Look.skin(look_config, file.get_basename())
 
@@ -52,7 +56,9 @@ func show_zone(text: String, banner_style: StringName) -> void:
 	_build()
 	var found := _color.search(text)
 	super.show_zone(_color.sub(text, "", true), banner_style)
-	_frame.set_color(get_node(label) as Label, found.get_string(1).to_int() if found != null else COLOR)
+	_frame.set_color(
+		get_node(label) as Label, found.get_string(1).to_int() if found != null else COLOR
+	)
 
 
 ## The background of `banner_style`, the name centred on it.

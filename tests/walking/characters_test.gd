@@ -59,7 +59,11 @@ func test_a_wanderer_keeps_to_its_area() -> void:
 	var cells := _run(walker, 60.0)
 	assert_int(cells.size()).is_greater(4)
 	for cell: Vector2i in cells:
-		assert_bool(Rect2i(4, 4, 3, 3).has_point(cell)).override_failure_message("left its area: %s" % cell).is_true()
+		(
+			assert_bool(Rect2i(4, 4, 3, 3).has_point(cell))
+			. override_failure_message("left its area: %s" % cell)
+			. is_true()
+		)
 
 
 func test_a_wanderer_keeps_to_its_tiles() -> void:
@@ -77,7 +81,13 @@ func test_a_wanderer_keeps_to_its_tiles() -> void:
 
 func test_a_wanderer_keeps_to_the_cells_a_layer_draws() -> void:
 	var map := _world.map({}, Vector2i(20, 20))
-	var patch := {Vector2i(10, 5): T.GROUND, Vector2i(11, 5): T.GROUND, Vector2i(11, 6): T.GROUND, Vector2i(11, 7): T.GROUND, Vector2i(12, 7): T.GROUND}
+	var patch := {
+		Vector2i(10, 5): T.GROUND,
+		Vector2i(11, 5): T.GROUND,
+		Vector2i(11, 6): T.GROUND,
+		Vector2i(11, 7): T.GROUND,
+		Vector2i(12, 7): T.GROUND
+	}
 	var drawn := T.layer(map, _world.tile_set, patch, 0)
 	drawn.name = "Patch"
 	var wander := _wander()
@@ -94,11 +104,19 @@ func test_a_wanderer_keeps_to_its_map_and_area_wherever_the_map_is_shown() -> vo
 	map.position = Vector2(32, 16)
 	var walker := _world.walker(Vector2i(3, 2), _wander())
 	for cell: Vector2i in _run(walker, 60.0):
-		assert_bool(Rect2i(2, 1, 4, 4).has_point(cell)).override_failure_message("left its map: %s" % cell).is_true()
+		(
+			assert_bool(Rect2i(2, 1, 4, 4).has_point(cell))
+			. override_failure_message("left its map: %s" % cell)
+			. is_true()
+		)
 	walker.controller = _wander(Rect2i(1, 1, 2, 2))
 	walker.add_child(walker.controller)
 	for cell: Vector2i in _run(walker, 60.0).slice(1):
-		assert_bool(Rect2i(3, 2, 2, 2).has_point(cell)).override_failure_message("left its area: %s" % cell).is_true()
+		(
+			assert_bool(Rect2i(3, 2, 2, 2).has_point(cell))
+			. override_failure_message("left its area: %s" % cell)
+			. is_true()
+		)
 
 
 func test_a_wanderer_never_walks_into_a_neighbour_shown_beside_its_map() -> void:
@@ -111,11 +129,21 @@ func test_a_wanderer_never_walks_into_a_neighbour_shown_beside_its_map() -> void
 	_world.maps.neighbours.append(neighbour)
 	var walker := _world.walker(Vector2i(3, 1), _wander())
 	for cell: Vector2i in _run(walker, 60.0):
-		assert_int(cell.x).override_failure_message("walked into the neighbour: %s" % cell).is_less(4)
+		assert_int(cell.x).override_failure_message("walked into the neighbour: %s" % cell).is_less(
+			4
+		)
 
 
 func test_a_wanderer_never_steps_onto_a_ledge_or_ice() -> void:
-	_world.map({Vector2i(5, 6): T.LEDGE, Vector2i(6, 5): T.ICE, Vector2i(4, 5): T.WALL, Vector2i(5, 4): T.WALL}, Vector2i(20, 20))
+	_world.map(
+		{
+			Vector2i(5, 6): T.LEDGE,
+			Vector2i(6, 5): T.ICE,
+			Vector2i(4, 5): T.WALL,
+			Vector2i(5, 4): T.WALL
+		},
+		Vector2i(20, 20)
+	)
 	var walker := _world.walker(Vector2i(5, 5), _wander())
 	assert_array(_run(walker, 30.0)).is_equal([Vector2i(5, 5)])
 
@@ -141,11 +169,27 @@ func test_a_patrol_walks_its_route_in_straight_lines_and_loops() -> void:
 	var steps: Array[Vector2i] = []
 	walker.step_finished.connect(func(cell: Vector2i) -> void: steps.append(cell))
 	_run(walker, 3.5)
-	assert_array(steps).is_equal([
-		Vector2i(6, 5), Vector2i(7, 5), Vector2i(8, 5), Vector2i(8, 6), Vector2i(8, 7),
-		Vector2i(7, 7), Vector2i(6, 7), Vector2i(5, 7), Vector2i(5, 6), Vector2i(5, 5),
-		Vector2i(6, 5), Vector2i(7, 5), Vector2i(8, 5), Vector2i(8, 6),
-	])
+	(
+		assert_array(steps)
+		. is_equal(
+			[
+				Vector2i(6, 5),
+				Vector2i(7, 5),
+				Vector2i(8, 5),
+				Vector2i(8, 6),
+				Vector2i(8, 7),
+				Vector2i(7, 7),
+				Vector2i(6, 7),
+				Vector2i(5, 7),
+				Vector2i(5, 6),
+				Vector2i(5, 5),
+				Vector2i(6, 5),
+				Vector2i(7, 5),
+				Vector2i(8, 5),
+				Vector2i(8, 6),
+			]
+		)
+	)
 
 
 func test_a_route_is_in_cells_of_the_map_wherever_it_is_shown() -> void:
@@ -181,7 +225,9 @@ func test_a_route_point_off_the_map_is_skipped_and_logged_once() -> void:
 	var walker := _world.walker(Vector2i(5, 5), patrol)
 	_run(walker, 3.0)
 	assert_bool(walker.cell.x <= 7).is_true()
-	assert_array(_world.logged).is_equal(["WARN %s: route point (15, 5) is off its map" % walker.name])
+	assert_array(_world.logged).is_equal(
+		["WARN %s: route point (15, 5) is off its map" % walker.name]
+	)
 
 
 func test_nobody_moves_by_themselves_during_a_screen_a_warp_or_an_interaction() -> void:
@@ -228,7 +274,8 @@ func test_the_traveller_is_always_asked_its_moves() -> void:
 	assert_int(asked[0]).is_equal(1)
 
 
-class CountingController extends WgWalkerController:
+class CountingController:
+	extends WgWalkerController
 	var asked: Array
 
 	func _drive(_walker: WgWalker, _delta: float) -> void:

@@ -110,7 +110,9 @@ func test_arriving_by_a_warp_does_nothing() -> void:
 
 
 func test_a_slide_ends_on_a_trigger() -> void:
-	_field({Vector2i(5, 4): T.ICE, Vector2i(5, 3): T.ICE, Vector2i(5, 2): T.ICE, Vector2i(5, 1): T.ICE})
+	_field(
+		{Vector2i(5, 4): T.ICE, Vector2i(5, 3): T.ICE, Vector2i(5, 2): T.ICE, Vector2i(5, 1): T.ICE}
+	)
 	var trigger := _place(WaitingTrigger.new(), Vector2i(5, 2)) as WaitingTrigger
 	_player.step(Vector2i.UP)
 	_player.advance(2.0)

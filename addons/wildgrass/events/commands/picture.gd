@@ -36,8 +36,13 @@ func run(running: _Run) -> bool:
 		return true
 	var at := position
 	if by_variables:
-		at = Vector2(float(running.story.value(StringName("variable_%d" % x_variable))), float(running.story.value(StringName("variable_%d" % y_variable))))
-	var options := {"origin": origin, "position": at, "zoom": zoom, "opacity": opacity, "blend": blend}
+		at = Vector2(
+			float(running.story.value(StringName("variable_%d" % x_variable))),
+			float(running.story.value(StringName("variable_%d" % y_variable)))
+		)
+	var options := {
+		"origin": origin, "position": at, "zoom": zoom, "opacity": opacity, "blend": blend
+	}
 	match action:
 		Action.SHOW:
 			screen.show_picture(number, texture, options)

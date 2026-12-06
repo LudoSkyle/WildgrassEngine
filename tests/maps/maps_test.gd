@@ -28,8 +28,10 @@ func before_test() -> void:
 	var logger := Log.new()
 	logger.echo = false
 	_logged = []
-	logger.logged.connect(func(level: Log.Level, _channel: StringName, message: String) -> void:
-		_logged.append("%s %s" % [Log.Level.keys()[level], message]))
+	logger.logged.connect(
+		func(level: Log.Level, _channel: StringName, message: String) -> void:
+			_logged.append("%s %s" % [Log.Level.keys()[level], message])
+	)
 	var paths := Paths.new(false)
 	var config := ConfigRegistry.new(paths, logger)
 	config.register(&"map", WgMapConfig, "map")
@@ -39,7 +41,9 @@ func before_test() -> void:
 	_screens = ScreenRegistry.new(logger, layer)
 	_screens.register(&"transition_none", "res://addons/wildgrass/maps/transitions/none.tscn")
 	_screens.register(&"transition_fade", "res://addons/wildgrass/maps/transitions/fade.tscn")
-	_screens.register(&"transition_test", _sandbox.scene("test_transition.tscn", RecordingTransition))
+	_screens.register(
+		&"transition_test", _sandbox.scene("test_transition.tscn", RecordingTransition)
+	)
 	RecordingTransition.calls.clear()
 	_host = auto_free(Node2D.new())
 	add_child(_host)
@@ -47,10 +51,14 @@ func before_test() -> void:
 	_traveller = auto_free(Node2D.new())
 	_maps.traveller = _traveller
 	_events = []
-	_maps.traveller_arrived.connect(func(direction: Vector2i, point: Node2D) -> void:
-		_events.append("arrived %s %s" % [direction, point.name if point else "-"]))
-	_maps.zone_changed.connect(func(old_zone: StringName, new_zone: StringName) -> void:
-		_events.append("zone %s>%s" % [old_zone, new_zone]))
+	_maps.traveller_arrived.connect(
+		func(direction: Vector2i, point: Node2D) -> void:
+			_events.append("arrived %s %s" % [direction, point.name if point else "-"])
+	)
+	_maps.zone_changed.connect(
+		func(old_zone: StringName, new_zone: StringName) -> void:
+			_events.append("zone %s>%s" % [old_zone, new_zone])
+	)
 	_maps.map_changed.connect(func(_map: WgMap) -> void: _events.append("changed"))
 
 
@@ -62,10 +70,14 @@ func after_test() -> void:
 func _town_and_house() -> void:
 	var town := _build.map(&"town")
 	MapBuilder.spawn(town, "Spawn", Vector2(32, 32), Vector2i.UP)
-	MapBuilder.door(town, "HouseDoor", Vector2(64, 48), &"house", &"Mat", WgDoor.Kind.CONTACT, Vector2i.DOWN)
+	MapBuilder.door(
+		town, "HouseDoor", Vector2(64, 48), &"house", &"Mat", WgDoor.Kind.CONTACT, Vector2i.DOWN
+	)
 	_build.save("town", town)
 	var house := _build.map(&"town")
-	MapBuilder.door(house, "Mat", Vector2(16, 80), &"town", &"HouseDoor", WgDoor.Kind.EXIT, Vector2i.DOWN)
+	MapBuilder.door(
+		house, "Mat", Vector2(16, 80), &"town", &"HouseDoor", WgDoor.Kind.EXIT, Vector2i.DOWN
+	)
 	_build.save("house", house)
 
 
@@ -109,7 +121,9 @@ func test_a_contact_door_without_direction_sends_you_down_and_is_logged() -> voi
 	_build.save("town", town)
 	await _maps.go_to(&"town", &"Broken")
 	assert_that(_traveller.global_position).is_equal(Vector2(0, 16))
-	assert_array(_logged).is_equal(["WARN town: contact door 'Broken' has no direction; using down"])
+	assert_array(_logged).is_equal(
+		["WARN town: contact door 'Broken' has no direction; using down"]
+	)
 
 
 func test_warp_adds_its_offset_in_tiles_and_may_force_the_direction() -> void:
@@ -162,11 +176,22 @@ func test_hooks_and_signals_run_in_order_and_the_old_map_is_freed() -> void:
 	_town_and_house()
 	await _maps.go_to(&"town", &"Spawn")
 	var town := _maps.current
-	_hooks.add(&"map_leaving", &"test", func(map: WgMap) -> void: _events.append("leaving %s inside=%s" % [map.zone, map.is_inside_tree()]))
-	_hooks.add(&"map_loaded", &"test", func(map: WgMap) -> void: _events.append("loaded inside=%s" % map.is_inside_tree()))
+	_hooks.add(
+		&"map_leaving",
+		&"test",
+		func(map: WgMap) -> void:
+			_events.append("leaving %s inside=%s" % [map.zone, map.is_inside_tree()])
+	)
+	_hooks.add(
+		&"map_loaded",
+		&"test",
+		func(map: WgMap) -> void: _events.append("loaded inside=%s" % map.is_inside_tree())
+	)
 	_events.clear()
 	await _maps.go_to(&"house", &"Mat")
-	assert_array(_events).is_equal(["leaving town inside=true", "loaded inside=true", "arrived (0, -1) Mat", "changed"])
+	assert_array(_events).is_equal(
+		["leaving town inside=true", "loaded inside=true", "arrived (0, -1) Mat", "changed"]
+	)
 	assert_bool(is_instance_valid(town)).is_false()
 
 
@@ -178,7 +203,10 @@ func test_the_zone_is_announced_only_when_it_changes() -> void:
 	await _maps.go_to(&"town", &"Spawn")
 	await _maps.go_to(&"house", &"Mat")
 	await _maps.go_to(&"cave", &"Spawn")
-	assert_array(_events.filter(func(event: String) -> bool: return event.begins_with("zone"))).is_equal(["zone >town", "zone town>cave"])
+	(
+		assert_array(_events.filter(func(event: String) -> bool: return event.begins_with("zone")))
+		. is_equal(["zone >town", "zone town>cave"])
+	)
 
 
 func test_a_warp_during_a_warp_is_ignored() -> void:

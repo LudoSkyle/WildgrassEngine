@@ -15,7 +15,18 @@ func test_a_sheet_gives_idle_and_walk_for_each_row_feet_at_the_bottom_of_the_cel
 	sprite.sheet = _sheet()
 	var names := Array(sprite.sprite_frames.get_animation_names())
 	names.sort()
-	assert_array(names).is_equal(["idle_down", "idle_left", "idle_right", "idle_up", "walk_down", "walk_left", "walk_right", "walk_up"])
+	assert_array(names).is_equal(
+		[
+			"idle_down",
+			"idle_left",
+			"idle_right",
+			"idle_up",
+			"walk_down",
+			"walk_left",
+			"walk_right",
+			"walk_up"
+		]
+	)
 	assert_int(sprite.sprite_frames.get_frame_count("idle_left")).is_equal(1)
 	assert_that(_region(sprite, "idle_left", 0)).is_equal(Rect2(0, 24, 16, 24))
 	assert_int(sprite.sprite_frames.get_frame_count("walk_up")).is_equal(4)
@@ -59,10 +70,15 @@ func test_a_new_sheet_goes_on_with_the_drawing_shown_playing_or_not() -> void:
 	sprite.set_frame_and_progress(3, 0.5)
 	# Walk to run: the same animation, foot and progress, still playing.
 	sprite.sheet = _sheet()
-	assert_array([sprite.animation, sprite.frame, sprite.frame_progress, sprite.is_playing()]).is_equal([&"walk_left", 3, 0.5, true])
+	(
+		assert_array([sprite.animation, sprite.frame, sprite.frame_progress, sprite.is_playing()])
+		. is_equal([&"walk_left", 3, 0.5, true])
+	)
 	sprite.pause()
 	sprite.sheet = _sheet()
-	assert_array([sprite.animation, sprite.frame, sprite.is_playing()]).is_equal([&"walk_left", 3, false])
+	assert_array([sprite.animation, sprite.frame, sprite.is_playing()]).is_equal(
+		[&"walk_left", 3, false]
+	)
 	# A sheet with fewer steps shows its last one.
 	sprite.columns = 2
 	assert_array([sprite.animation, sprite.frame]).is_equal([&"walk_left", 1])
