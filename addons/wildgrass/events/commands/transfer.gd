@@ -7,6 +7,9 @@
 class_name WgEventTransfer
 extends WgEventCommand
 
+## RPG Maker's fade: 20 ticks.
+const DISSOLVE_SECONDS := 20.0 / 60.0
+
 @export var map: StringName = &""
 @export var cell := Vector2i.ZERO
 @export var by_variables := false
@@ -17,9 +20,6 @@ extends WgEventCommand
 ## `dissolve` (RPG Maker's fade: the last picture dissolves into the new
 ## one) or `none`.
 @export var transition: StringName = &"dissolve"
-
-## RPG Maker's fade: 20 ticks.
-const DISSOLVE_SECONDS := 20.0 / 60.0
 
 
 func run(running: _Run) -> bool:

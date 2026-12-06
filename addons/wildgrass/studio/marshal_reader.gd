@@ -171,8 +171,8 @@ func _value() -> Variant:
 				object[field] = _value()
 			return object
 		"u":
-			var class_name_ := String(_symbol())
-			return _keep({"class": class_name_, "data": _raw()})
+			var type_name := String(_symbol())
+			return _keep({"class": type_name, "data": _raw()})
 		"U":
 			var dumped: Dictionary = _keep({"class": String(_symbol())})
 			dumped["data"] = _value()

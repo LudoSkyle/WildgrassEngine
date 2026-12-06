@@ -5,6 +5,9 @@
 class_name WgPartyService
 extends RefCounted
 
+## A Pokémon came, left, or moved.
+signal changed
+
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
@@ -12,17 +15,8 @@ const _Pokedex := preload("res://addons/wildgrass/pokedex/pokedex.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _EvolutionConditions := preload("res://addons/wildgrass/party/evolution_conditions.gd")
 
-## A Pokémon came, left, or moved.
-signal changed
-
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
-
-var _config: _ConfigRegistry
-var _maker: _PokemonMaker
-var _pokedex: _Pokedex
-var _pokemon: Array[WgPokemon] = []
-var _team: Array[WgPokemon] = []
 
 ## Whether a Pokémon evolves (feature 29): its conditions read the
 ## daytime, the weather, the maps and the story given to it.
@@ -49,6 +43,12 @@ var dialogue: WgDialogueService
 var audio: WgAudioService
 var texts: WgTextsService
 var bag: WgBagService
+
+var _config: _ConfigRegistry
+var _maker: _PokemonMaker
+var _pokedex: _Pokedex
+var _pokemon: Array[WgPokemon] = []
+var _team: Array[WgPokemon] = []
 
 
 func _init(logger: _Log, config_registry: _ConfigRegistry, maker: _PokemonMaker, pokedex: _Pokedex, hooks: _Hooks = null) -> void:

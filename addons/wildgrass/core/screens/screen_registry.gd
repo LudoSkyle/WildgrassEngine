@@ -5,13 +5,21 @@
 class_name WgScreensService
 extends RefCounted
 
-const _Log := preload("res://addons/wildgrass/core/log/log.gd")
-const SETTING_PREFIX := "wildgrass/screens/"
-
 signal screen_opened(screen_name: StringName, screen: WgScreen)
 signal screen_closed(screen_name: StringName)
 ## The top screen took `event`.
 signal input_taken(event: InputEvent)
+
+const _Log := preload("res://addons/wildgrass/core/log/log.gd")
+const SETTING_PREFIX := "wildgrass/screens/"
+
+## The engine's services, given to every screen it opens (feature 0 bis);
+## held weakly: they hold the registry. None for a registry made alone.
+var services: WgServices:
+	get:
+		return _services.get_ref() as WgServices if _services != null else null
+	set(value):
+		_services = weakref(value) if value != null else null
 
 var _log: _Log
 var _layer: Node
@@ -25,13 +33,6 @@ var _requested: Dictionary[String, bool] = {}
 var _kept: Dictionary[String, PackedScene] = {}
 ## Scenes read whose screen is still to prepare, first read first.
 var _to_prepare: Array[String] = []
-## The engine's services, given to every screen it opens (feature 0 bis);
-## held weakly: they hold the registry. None for a registry made alone.
-var services: WgServices:
-	get:
-		return _services.get_ref() as WgServices if _services != null else null
-	set(value):
-		_services = weakref(value) if value != null else null
 var _services: WeakRef
 ## The engine's thread reading the scenes asked, one after the other, and
 ## what it shares with the game's thread under `_mutex`: the scenes still

@@ -2,17 +2,19 @@
 class_name WgTextsService
 extends RefCounted
 
+## The language changed.
+signal language_changed(code: String)
+
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 
-## The language changed.
-signal language_changed(code: String)
-
 ## What every key of the engine's own words begins with: the engine writes
 ## none of them, a game gives them in its translations.
 const KEY_PREFIX := "wg."
+
+static var _placeholder: RegEx
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
@@ -31,8 +33,6 @@ var _config: _ConfigRegistry
 var _hooks: _Hooks
 var _warned: Dictionary[String, bool] = {}
 var _values: Dictionary[StringName, Variant] = {}
-
-static var _placeholder: RegEx
 ## Placeholders plugins add: name -> callable given the argument.
 var _placeholders: Dictionary[String, Callable] = {}
 ## Name -> callable given the argument and a language, true if the

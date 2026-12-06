@@ -7,6 +7,9 @@
 class_name WgBerriesService
 extends RefCounted
 
+## A tree was set, planted, watered or taken.
+signal changed(map_id: StringName, place: String)
+
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 
@@ -16,9 +19,6 @@ const GROWN := 4
 const ROWS: Dictionary[int, Vector2i] = {0: Vector2i.DOWN, 1: Vector2i.DOWN, 2: Vector2i.LEFT, 3: Vector2i.RIGHT, 4: Vector2i.UP}
 ## Seconds of the game clock between two looks at the trees shown.
 const LOOK_SECONDS := 1.0
-
-## A tree was set, planted, watered or taken.
-signal changed(map_id: StringName, place: String)
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log

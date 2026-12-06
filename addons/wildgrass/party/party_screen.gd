@@ -23,6 +23,10 @@
 class_name WgPartyScreen
 extends WgScreen
 
+## Where the screen stands: looking, or moving a Pokémon or an item (picking
+## the first, then the second).
+enum Step { NORMAL, MOVE_WHICH, MOVE_WHERE, ITEM_WHICH, ITEM_WHERE }
+
 const _Party := preload("res://addons/wildgrass/party/party.gd")
 const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
@@ -30,10 +34,6 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Items := preload("res://addons/wildgrass/bag/items.gd")
 const _Moves := preload("res://addons/wildgrass/pokemon/moves.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
-
-## Where the screen stands: looking, or moving a Pokémon or an item (picking
-## the first, then the second).
-enum Step { NORMAL, MOVE_WHICH, MOVE_WHERE, ITEM_WHICH, ITEM_WHERE }
 
 @export_group("Nodes")
 ## The `Control` the places go in.
@@ -699,4 +699,3 @@ func _set_label(path: NodePath, text: String) -> void:
 	var node := get_node_or_null(path) as Label
 	if node != null:
 		node.text = text
-

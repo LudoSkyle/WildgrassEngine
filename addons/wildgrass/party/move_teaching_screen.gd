@@ -12,14 +12,14 @@
 class_name WgMoveTeachingScreen
 extends WgScreen
 
+## The player chose (0 to 3: a known move; -1: the new one, or cancel).
+signal chosen(index: int)
+
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 
 ## The new move's place among the cursor's: the four known are 0 to 3.
 const NEW := 4
-
-## The player chose (0 to 3: a known move; -1: the new one, or cancel).
-signal chosen(index: int)
 
 @export_group("Texts")
 @export var new_text := "wg.teach.new"
@@ -174,4 +174,3 @@ func _set_text(path: String, text: String) -> void:
 
 func _label(text: String) -> String:
 	return texts.label(text) if texts != null else text
-

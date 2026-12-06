@@ -1,10 +1,10 @@
 extends GdUnitTestSuite
 
+signal jingle_done
+
 const World := preload("res://tests/support/walking_world.gd")
 const EngineWords := preload("res://tests/support/engine_words.gd")
 const MapBuilder := preload("res://tests/support/map_builder.gd")
-
-signal jingle_done
 
 var _world: World
 var _calls: Array[String] = []

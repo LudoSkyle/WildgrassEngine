@@ -13,16 +13,16 @@
 class_name WgSaveSlotsScreen
 extends WgScreen
 
+## What was done: `continue` or `new_game` (the screen then closes), `erase`,
+## or `cancel` (slot 0, the screen closes).
+signal chosen(slot: int, action: StringName)
+
 const _Save := preload("res://addons/wildgrass/save/save.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
 ## The slot of the Options card.
 const OPTIONS_CARD := -1
-
-## What was done: `continue` or `new_game` (the screen then closes), `erase`,
-## or `cancel` (slot 0, the screen closes).
-signal chosen(slot: int, action: StringName)
 
 @export_group("Layout")
 ## True: left and right move along a row; false: up and down.
@@ -270,4 +270,3 @@ func _end(number: int, action: StringName) -> void:
 	_ended = true
 	chosen.emit(number, action)
 	close()
-

@@ -9,12 +9,12 @@
 class_name WgSaveScreen
 extends WgScreen
 
+## Emitted once, before the screen closes: true if the game was written.
+signal done(saved: bool)
+
 const _Save := preload("res://addons/wildgrass/save/save.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
-
-## Emitted once, before the screen closes: true if the game was written.
-signal done(saved: bool)
 
 @export_group("Nodes")
 ## The `Label` of where the game is: its zone, else its map.
@@ -42,7 +42,7 @@ var dialogue: _Dialogue
 var texts: _Texts
 
 
-func _on_open(args: Dictionary) -> void:
+func _on_open(_args: Dictionary) -> void:
 	save = services.save
 	dialogue = services.dialogue
 	texts = services.texts
@@ -113,4 +113,3 @@ func _end(saved: bool) -> void:
 		return
 	done.emit(saved)
 	close()
-

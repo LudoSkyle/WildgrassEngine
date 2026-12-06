@@ -22,6 +22,8 @@ const DELETED := &"deleted"
 
 ## The group every event of the maps shown is in.
 const GROUP := &"wildgrass_events"
+## A frame's time compiling scripts ahead, at most, in microseconds.
+const COMPILE_BUDGET_USEC := 3000
 
 ## The list holding the player, running or not.
 var main: _Run
@@ -51,21 +53,6 @@ var dialogue: WgDialogueService:
 var message_place := "bottom"
 var message_frame := true
 var clock: _Clock
-
-var _paths: _Paths
-var _hooks: _Hooks
-var _refresh_wanted := false
-var _parallel: Dictionary[WgEvent, _Run] = {}
-## Who moves each walker moving by itself or along a route imposed.
-var _movers: Dictionary[WgWalker, _Mover] = {}
-var _common_parallel: Dictionary[int, _Run] = {}
-var _commons: Dictionary[int, WgCommonEvent] = {}
-var _commons_listed := false
-var _reported: Dictionary[String, bool] = {}
-## The event the main list runs for, when the player started it.
-var _locked: WgEvent
-## The player's hold while the main list runs: [walker, number].
-var _hold: Array = []
 ## The texts service, for scripts' words (feature 22); null without one.
 var texts: WgTextsService
 ## Berry trees (feature 28), for the words of scripts.
@@ -92,6 +79,23 @@ var player_look: WgPlayerLookService
 var item_used_text := "wg.bag.used"
 ## Said instead when its condition does not hold.
 var not_now_text := "wg.bag.not_now"
+## This service's budget: `COMPILE_BUDGET_USEC`, which a test raises.
+var compile_budget_usec := COMPILE_BUDGET_USEC
+
+var _paths: _Paths
+var _hooks: _Hooks
+var _refresh_wanted := false
+var _parallel: Dictionary[WgEvent, _Run] = {}
+## Who moves each walker moving by itself or along a route imposed.
+var _movers: Dictionary[WgWalker, _Mover] = {}
+var _common_parallel: Dictionary[int, _Run] = {}
+var _commons: Dictionary[int, WgCommonEvent] = {}
+var _commons_listed := false
+var _reported: Dictionary[String, bool] = {}
+## The event the main list runs for, when the player started it.
+var _locked: WgEvent
+## The player's hold while the main list runs: [walker, number].
+var _hold: Array = []
 ## A common event to run first as soon as no list holds the player and no
 ## screen is open.
 var _common_wanted := 0
@@ -99,10 +103,6 @@ var _common_wanted := 0
 var _path_time := 0.0
 ## [source, condition] of the maps' scripts not yet compiled.
 var _to_compile: Array[Array] = []
-## A frame's time compiling scripts ahead, at most, in microseconds.
-const COMPILE_BUDGET_USEC := 3000
-## This service's budget: `COMPILE_BUDGET_USEC`, which a test raises.
-var compile_budget_usec := COMPILE_BUDGET_USEC
 
 
 func _init(paths: _Paths, logger: _Log, hooks: _Hooks, maps_service: _Maps, story_service: _Story, walkers_service: _Walkers, clock_service: _Clock) -> void:

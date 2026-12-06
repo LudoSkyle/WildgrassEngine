@@ -2,12 +2,6 @@
 class_name WgMapsService
 extends RefCounted
 
-const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
-const _Log := preload("res://addons/wildgrass/core/log/log.gd")
-const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
-const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
-const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
-
 ## The traveller was put on the new map, facing `direction`. `point` is the
 ## door or spawn point it arrived at, or null.
 signal traveller_arrived(direction: Vector2i, point: Node2D)
@@ -21,6 +15,12 @@ signal neighbours_loaded
 signal cleared
 ## A door is used, before its warp.
 signal door_used(door: WgDoor)
+
+const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
+const _Log := preload("res://addons/wildgrass/core/log/log.gd")
+const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
+const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
+const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
 
 ## The map on screen, or null.
 var current: WgMap

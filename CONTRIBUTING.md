@@ -35,6 +35,10 @@ One feature at a time:
 - Never a class name Godot already uses.
 - One class per file, `snake_case` file names.
 - Signals in the past tense, methods in the imperative.
+- Godot's GDScript style guide: its naming and its order of declarations
+  (signals, enums, constants, variables public then private, then
+  functions). `gdlint addons/wildgrass tests` checks them with the rules of
+  `gdlintrc` (`pip install gdtoolkit==4.5.0`); the CI runs it too.
 
 ## Tests
 

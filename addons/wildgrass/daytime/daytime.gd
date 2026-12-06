@@ -3,6 +3,9 @@
 class_name WgDaytimeService
 extends RefCounted
 
+## The hour crossed a mark of another moment.
+signal moment_changed(old: StringName, new: StringName)
+
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
@@ -11,9 +14,6 @@ const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const TINT_GLOBAL := &"day_tint"
 const LIGHT_GLOBAL := &"night_light"
 
-## The hour crossed a mark of another moment.
-signal moment_changed(old: StringName, new: StringName)
-
 ## The story whose flags say the moment (`moment_flags`), given by the
 ## engine.
 var story: WgStoryService:
@@ -21,8 +21,6 @@ var story: WgStoryService:
 		story = value
 		if story != null and not story.is_connected(&"restored", _on_story_restored):
 			story.connect(&"restored", _on_story_restored)
-## The moment whose flags are set.
-var _flagged: StringName = &""
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
 ## An hour that wins over the others, 0 to 24; -1: none. Not saved.
@@ -36,6 +34,9 @@ var tint_share := 1.0
 var updates_shader_globals := false
 ## What tints the maps outside, under the maps' host.
 var canvas_modulate: CanvasModulate
+
+## The moment whose flags are set.
+var _flagged: StringName = &""
 
 var _config: _ConfigRegistry
 ## The game's own time, in minutes since day 0 at midnight.

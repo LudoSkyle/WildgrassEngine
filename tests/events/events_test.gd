@@ -275,13 +275,13 @@ func test_a_loop_that_never_waits_gives_the_frame_back() -> void:
 
 
 func test_variables_take_each_operation_floored_and_kept_within_bounds() -> void:
-	var Op := WgEventSetVariables.Operation
-	var other := variable(3, Op.SET, 0)
+	var ops := WgEventSetVariables.Operation
+	var other := variable(3, ops.SET, 0)
 	other.operand = WgEventSetVariables.Operand.VARIABLE
 	other.value = 1
 	var commands: Array[WgEventCommand] = [
-		variable(1, Op.SET, -7), variable(2, Op.SET, -7), variable(1, Op.DIVIDE, 2), variable(2, Op.MODULO, 3), other,
-		variable(4, Op.SET, 99999998), variable(4, Op.ADD, 5), variable(5, Op.SET, 4), variable(5, Op.DIVIDE, 0), variable(5, Op.MULTIPLY, 3), variable(5, Op.SUBTRACT, 1),
+		variable(1, ops.SET, -7), variable(2, ops.SET, -7), variable(1, ops.DIVIDE, 2), variable(2, ops.MODULO, 3), other,
+		variable(4, ops.SET, 99999998), variable(4, ops.ADD, 5), variable(5, ops.SET, 4), variable(5, ops.DIVIDE, 0), variable(5, ops.MULTIPLY, 3), variable(5, ops.SUBTRACT, 1),
 	]
 	_event(Vector2i(5, 4), [page(commands)])
 	_world.walkers.interact(_player)
@@ -405,12 +405,12 @@ func test_a_break_leaves_only_the_loop_it_is_in() -> void:
 	outer_done.comparison = WgEventIf.Comparison.AT_LEAST
 	outer_done.value = 3
 	outer_done.indent = 1
-	var Op := WgEventSetVariables.Operation
+	var ops := WgEventSetVariables.Operation
 	var commands: Array[WgEventCommand] = [
 		WgEventLoop.new(),
-		variable(1, Op.ADD, 1, 1), variable(2, Op.SET, 0, 1),
+		variable(1, ops.ADD, 1, 1), variable(2, ops.SET, 0, 1),
 		at(WgEventLoop.new(), 1),
-		variable(2, Op.ADD, 1, 2), variable(3, Op.ADD, 1, 2), inner_done, at(WgEventBreak.new(), 3), at(WgEventBlockEnd.new(), 3), at(WgEventBlockEnd.new(), 2), at(WgEventBlockEnd.new(), 2),
+		variable(2, ops.ADD, 1, 2), variable(3, ops.ADD, 1, 2), inner_done, at(WgEventBreak.new(), 3), at(WgEventBlockEnd.new(), 3), at(WgEventBlockEnd.new(), 2), at(WgEventBlockEnd.new(), 2),
 		at(WgEventRepeat.new(), 1),
 		outer_done, at(WgEventBreak.new(), 2), at(WgEventBlockEnd.new(), 2), at(WgEventBlockEnd.new(), 1), at(WgEventBlockEnd.new(), 1),
 		WgEventRepeat.new(),
@@ -425,10 +425,10 @@ func test_a_break_leaves_only_the_loop_it_is_in() -> void:
 func test_a_new_parallel_page_drops_the_list_of_the_page_before() -> void:
 	var wait := WgEventWait.new()
 	wait.seconds = 0.2
-	var Op := WgEventSetVariables.Operation
+	var ops := WgEventSetVariables.Operation
 	var event := _event(Vector2i(2, 2), [
-		page([wait, variable(1, Op.ADD, 1)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL}),
-		page([variable(2, Op.ADD, 1)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL, "condition": "switch_5"}),
+		page([wait, variable(1, ops.ADD, 1)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL}),
+		page([variable(2, ops.ADD, 1)] as Array[WgEventCommand], {"trigger": WgEventPage.Trigger.PARALLEL, "condition": "switch_5"}),
 	])
 	_advance(3)
 	_world.story.set_flag(&"switch_5")
@@ -439,10 +439,10 @@ func test_a_new_parallel_page_drops_the_list_of_the_page_before() -> void:
 
 
 func test_a_break_skips_a_loop_that_follows_it_in_the_same_body() -> void:
-	var Op := WgEventSetVariables.Operation
+	var ops := WgEventSetVariables.Operation
 	var commands: Array[WgEventCommand] = [
-		WgEventLoop.new(), variable(1, Op.ADD, 1, 1), at(WgEventBreak.new(), 1),
-		at(WgEventLoop.new(), 1), variable(2, Op.ADD, 1, 2), at(WgEventBlockEnd.new(), 2), at(WgEventRepeat.new(), 1),
+		WgEventLoop.new(), variable(1, ops.ADD, 1, 1), at(WgEventBreak.new(), 1),
+		at(WgEventLoop.new(), 1), variable(2, ops.ADD, 1, 2), at(WgEventBlockEnd.new(), 2), at(WgEventRepeat.new(), 1),
 		at(WgEventBlockEnd.new(), 1), WgEventRepeat.new(),
 		switch_on(),
 	]

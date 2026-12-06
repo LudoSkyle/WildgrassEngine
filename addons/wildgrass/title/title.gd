@@ -3,6 +3,14 @@
 class_name WgTitleService
 extends RefCounted
 
+## The title screen shows; a game plays its music.
+signal title_shown
+## A game was left for the title.
+signal back_to_title
+## A game is on screen, the black lifted: `new`, a new game.
+signal game_started(slot: int, new: bool)
+signal _game_chosen
+
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
@@ -14,14 +22,6 @@ const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Save := preload("res://addons/wildgrass/save/save.gd")
 const _Options := preload("res://addons/wildgrass/options/options.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
-
-## The title screen shows; a game plays its music.
-signal title_shown
-## A game was left for the title.
-signal back_to_title
-## A game is on screen, the black lifted: `new`, a new game.
-signal game_started(slot: int, new: bool)
-signal _game_chosen
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
@@ -48,7 +48,7 @@ var _starting := false
 var _kept_images: Dictionary[String, Texture2D] = {}
 
 
-func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, screen_registry: _ScreenRegistry, story: _Story, maps: _Maps, dialogue: _Dialogue, save: _Save, options: _Options, texts: _Texts) -> void:
+func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry, screen_registry: _ScreenRegistry, story: _Story, maps: _Maps, _dialogue: _Dialogue, save: _Save, options: _Options, texts: _Texts) -> void:
 	_paths = paths
 	log = logger
 	_config = config_registry

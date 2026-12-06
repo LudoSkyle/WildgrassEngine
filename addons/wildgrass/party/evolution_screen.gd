@@ -18,6 +18,9 @@
 class_name WgEvolutionScreen
 extends WgScreen
 
+## Ended: true once evolved, false once cancelled.
+signal ended(evolved: bool)
+
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 
@@ -29,9 +32,6 @@ const SHOW := 1.0
 const ALTERNATION := 1.0
 ## How bright the screen grows, the white at its most.
 const LIGHT := 0.2
-
-## Ended: true once evolved, false once cancelled.
-signal ended(evolved: bool)
 
 @export var evolving_text := "wg.evolution.evolving"
 @export var stopped_text := "wg.evolution.stopped"
@@ -179,4 +179,3 @@ static func _white(item: CanvasItem, value: float) -> void:
 
 func _label(text: String) -> String:
 	return texts.label(text) if texts != null else text
-

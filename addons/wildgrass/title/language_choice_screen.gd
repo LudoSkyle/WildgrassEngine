@@ -8,11 +8,11 @@
 class_name WgLanguageChoiceScreen
 extends WgScreen
 
-const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
-const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
-
 ## Emitted with the code picked, just before the screen closes.
 signal chosen(code: String)
+
+const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
+const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
 @export_group("Nodes")
 ## The container the languages are added to.
@@ -75,4 +75,3 @@ func _move(step: int) -> void:
 func _show_cursor() -> void:
 	for index in _buttons.size():
 		_buttons[index].set_pressed_no_signal(index == cursor)
-

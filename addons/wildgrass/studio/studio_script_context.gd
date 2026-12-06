@@ -5,17 +5,8 @@
 ## `wildgrass/events/script_context`; nothing of the engine depends on it.
 extends WgScriptContext
 
-const _StudioCharacter := preload("res://addons/wildgrass/studio/studio_character.gd")
-const _StudioText := preload("res://addons/wildgrass/studio/studio_text.gd")
-const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
-const _StudioActors := preload("res://addons/wildgrass/studio/studio_actors.gd")
-const _StudioParty := preload("res://addons/wildgrass/studio/studio_party.gd")
-const _StudioMap := preload("res://addons/wildgrass/studio/studio_map.gd")
-const _StudioFollowMe := preload("res://addons/wildgrass/studio/studio_follow_me.gd")
-const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
-const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
-const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
-
+# Studio's own spelling, which its scripts write: not CONSTANT_CASE.
+# gdlint: disable=enum-element-name
 ## Studio's names of its variables and switches, as its scripts write
 ## them (`<module>::Var::TMP5`): `gv(Var.TMP5)` is `gv(30)`.
 enum Var {
@@ -47,6 +38,18 @@ enum Sw {
 	CantLeaveBike = 76, OW_Poison = 77, Alola = 96, RuinsVictory = 97, FM_WasEnabled = 98,
 	Pokedex_Nat = 99, Pokedex = 100,
 }
+# gdlint: enable=enum-element-name
+
+const _StudioCharacter := preload("res://addons/wildgrass/studio/studio_character.gd")
+const _StudioText := preload("res://addons/wildgrass/studio/studio_text.gd")
+const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
+const _StudioActors := preload("res://addons/wildgrass/studio/studio_actors.gd")
+const _StudioParty := preload("res://addons/wildgrass/studio/studio_party.gd")
+const _StudioMap := preload("res://addons/wildgrass/studio/studio_map.gd")
+const _StudioFollowMe := preload("res://addons/wildgrass/studio/studio_follow_me.gd")
+const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
+const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
+const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
 ## Studio's common event shown as a trainer appears (a player seen in a band).
 const APPEARANCE := 2
 ## Studio's switch on when a Pokémon given went to the PC, off when it
@@ -92,7 +95,6 @@ var text: _StudioText:
 		if not events.has_meta(&"studio_text"):
 			events.set_meta(&"studio_text", _StudioText.new(events.texts))
 		return events.get_meta(&"studio_text")
-
 
 ## The player as a trainer, as Studio's scripts name it (`$trainer`).
 var game_trainer: _StudioTrainer:

@@ -55,11 +55,13 @@ const INVISIBLE := "invisible_"
 ## pages after "spotted" name none and still show the trainer.
 const SAME_SHEET := "$"
 
+## A script's text naming a line of Studio's files: `"19, 168 …"`.
+## Studio's scripts setting the player's look: `set_appearance_set('base')`.
+static var _appearance_set := RegEx.create_from_string("set_appearance_set\\(\\s*['\"]([^'\"]+)['\"]")
+static var _module := RegEx.create_from_string("(?<![\\w:])(?:::)?[A-Z]\\w*::")
+
 ## Problems met: a map file unread.
 var problems: Array[String] = []
-## The common events tending a berry tree (`berry_commons()`).
-var _berry_commons: Array[int] = []
-var _berry_commons_read := false
 ## The Studio project's `Data` folder.
 var data_folder := ""
 ## Gives the texture of a character sheet, by its Godot path. Default: load().
@@ -79,21 +81,21 @@ var messages: _StudioMessages
 var scripts_folder := ""
 ## The scripts not written yet, by their hash: their files to write.
 var to_translate: Dictionary[String, bool] = {}
-
-## A script's `ext_text(file, line)`.
-var _ext_text := RegEx.create_from_string("ext_text\\((\\d+), *(\\d+)\\)")
-## A script's text naming a line of Studio's files: `"19, 168 …"`.
-## Studio's scripts setting the player's look: `set_appearance_set('base')`.
-static var _appearance_set := RegEx.create_from_string("set_appearance_set\\(\\s*['\"]([^'\"]+)['\"]")
-var _text_reference := RegEx.create_from_string("\"([0-9]+),( |)([0-9]+)")
-## A script saying Studio's item messages.
-var _item_words := RegEx.create_from_string("(^|[^.\\w])(pick_item|give_item|add_item)\\(")
 ## Each Studio map's id (its RPG Maker number) and its dbSymbol, the engine's
 ## map id: where a transfer goes.
 var map_symbols: Dictionary[int, StringName] = {}
 
+## The common events tending a berry tree (`berry_commons()`).
+var _berry_commons: Array[int] = []
+var _berry_commons_read := false
+
+## A script's `ext_text(file, line)`.
+var _ext_text := RegEx.create_from_string("ext_text\\((\\d+), *(\\d+)\\)")
+var _text_reference := RegEx.create_from_string("\"([0-9]+),( |)([0-9]+)")
+## A script saying Studio's item messages.
+var _item_words := RegEx.create_from_string("(^|[^.\\w])(pick_item|give_item|add_item)\\(")
+
 var _reader := _Reader.new()
-static var _module := RegEx.create_from_string("(?<![\\w:])(?:::)?[A-Z]\\w*::")
 var _script_method := RegEx.create_from_string("^\\s*(?:[A-Za-z_][\\w]*::)*(?:[$@]?[A-Za-z_]\\w*(?:\\([^()]*\\))?\\.)*([A-Za-z_]\\w*[?!]?)")
 var _items: Dictionary[int, StringName] = {}
 
@@ -925,30 +927,30 @@ func _variables(p: Array) -> WgEventSetVariables:
 	made.first = int(p[0])
 	made.last = int(p[1])
 	made.operation = clampi(int(p[2]), 0, 5) as WgEventSetVariables.Operation
-	var Operand := WgEventSetVariables.Operand
+	var operands := WgEventSetVariables.Operand
 	match int(p[3]):
 		0:
-			made.operand = Operand.CONSTANT
+			made.operand = operands.CONSTANT
 			made.value = int(p[4])
 		1:
-			made.operand = Operand.VARIABLE
+			made.operand = operands.VARIABLE
 			made.value = int(p[4])
 		2:
-			made.operand = Operand.RANDOM
+			made.operand = operands.RANDOM
 			made.value = int(p[4])
 			made.value_max = int(p[5])
 		3:
-			made.operand = Operand.ITEM
+			made.operand = operands.ITEM
 			made.item = _item(int(p[4]))
 		6:
-			made.operand = Operand.CHARACTER
+			made.operand = operands.CHARACTER
 			made.value = int(p[4])
 			made.character_value = clampi(int(p[5]), 0, 5) as WgEventSetVariables.Of
 		7:
-			made.operand = Operand.GAME
+			made.operand = operands.GAME
 			made.game_value = clampi(int(p[4]), 0, 6) as WgEventSetVariables.Game
 		_:
-			made.operand = Operand.UNSUPPORTED
+			made.operand = operands.UNSUPPORTED
 			made.about = "actor" if int(p[3]) == 4 else "enemy"
 			raw_counts["operand: " + made.about] = raw_counts.get("operand: " + made.about, 0) + 1
 	return made

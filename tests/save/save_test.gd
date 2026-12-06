@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
 
+signal restored_late
+
 const World := preload("res://tests/support/walking_world.gd")
 const Log := preload("res://addons/wildgrass/core/log/log.gd")
-
-signal restored_late
 
 var _world: World
 var _events: Array[String] = []
@@ -288,4 +288,3 @@ func test_a_bad_config_is_logged_and_corrected() -> void:
 func test_a_game_launched_for_testing_writes_apart_from_the_player_s() -> void:
 	var testing := World.Save.new(World.Paths.new(true), Log.new(), _world.config, _world.hooks)
 	assert_str(testing.path_of(2)).is_equal(_world.sandbox.root + "saves/test_saves/game-2.json")
-

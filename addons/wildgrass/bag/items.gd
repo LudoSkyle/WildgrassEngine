@@ -10,15 +10,15 @@ const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_regi
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
+## Uses an item that works on a Pokémon, called with its id, awaited; it
+## returns how many were used up: the party's `use_item`.
+var pokemon_user: Callable
 
 var _paths: _Paths
 var _config: _ConfigRegistry
 var _items: Dictionary[StringName, WgItem] = {}
 var _uses: Dictionary[StringName, Callable] = {}
 var _pokemon_uses: Dictionary[StringName, Dictionary] = {}
-## Uses an item that works on a Pokémon, called with its id, awaited; it
-## returns how many were used up: the party's `use_item`.
-var pokemon_user: Callable
 var _unknown: Dictionary[StringName, bool] = {}
 var _sources: Array[Callable] = []
 var _listers: Array[Callable] = []

@@ -44,6 +44,15 @@ const FRAME := 1.0 / 60.0
 const CHOICES_RIGHT := 306
 const CHOICES_BOTTOM := 200
 
+## The pictures the bag draws, read as the game starts.
+const PICTURES: Array[String] = [
+	"team/fond", "team/win_txt", "team/select_button", "tcard/button_background", "icons/return",
+	"bag/win_pocket", "bag/button_list", "bag/arrow", "bag/scroll", "bag/button_scroll", "bag/search_bar",
+	"bag/win_info_compact", "bag/win_info_wide", "bag/selec_compact_shadow", "bag/selec_wide_shadow",
+	"bag/icon_fav", "bag/num_x", "bag/overlay_", "bag/pockets_active", "bag/pockets_inactive",
+	"bag/bag", "bag/bag_girl", "pokedex/buttons", "pokedex/key_short",
+]
+
 @export_group("Texts")
 ## The key buttons' words: the confirm key's in the `menu` mode and in the
 ## `hold` mode, the info key's, the sort key's, the cancel key's in each.
@@ -81,16 +90,6 @@ var _compact_shadow: TextureRect
 var _wide_shadow: TextureRect
 var _search_bar: Control
 var _trainer: WgTrainerService
-
-
-## The pictures the bag draws, read as the game starts.
-const PICTURES: Array[String] = [
-	"team/fond", "team/win_txt", "team/select_button", "tcard/button_background", "icons/return",
-	"bag/win_pocket", "bag/button_list", "bag/arrow", "bag/scroll", "bag/button_scroll", "bag/search_bar",
-	"bag/win_info_compact", "bag/win_info_wide", "bag/selec_compact_shadow", "bag/selec_wide_shadow",
-	"bag/icon_fav", "bag/num_x", "bag/overlay_", "bag/pockets_active", "bag/pockets_inactive",
-	"bag/bag", "bag/bag_girl", "pokedex/buttons", "pokedex/key_short",
-]
 
 
 ## Builds Studio's look as the game starts (foundation: Screens): its

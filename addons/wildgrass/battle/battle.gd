@@ -58,12 +58,12 @@ var sides: Array[Array] = [[], []]
 ## The player's Pokémon that gained a level in this battle, in order: they
 ## may evolve once it ends (step 3).
 var leveled: Array[WgPokemon] = []
+@warning_ignore("shadowed_global_identifier")
+var log: _Log
 
 var _types: _Types
 var _moves: WgMovesService
 var _procedures: WgBattlesService
-@warning_ignore("shadowed_global_identifier")
-var log: _Log
 var _events: Array[WgBattleEvent] = []
 ## The player's choice this turn; `lost` after a failed escape.
 var _choice: WgBattleChoice

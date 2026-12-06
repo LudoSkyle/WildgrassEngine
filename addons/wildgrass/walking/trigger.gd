@@ -3,11 +3,11 @@
 class_name WgTrigger
 extends Node2D
 
-## Every trigger is in this group.
-const GROUP := &"wildgrass_triggers"
-
 ## Emitted when the traveller steps on it, before `_triggered()` runs.
 signal triggered(walker: WgWalker)
+
+## Every trigger is in this group.
+const GROUP := &"wildgrass_triggers"
 
 ## Cells covered, from its own to the right and down.
 @export var size := Vector2i.ONE

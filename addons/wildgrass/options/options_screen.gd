@@ -38,7 +38,7 @@ var cursor := 0
 var _changed := false
 
 
-func _on_open(args: Dictionary) -> void:
+func _on_open(_args: Dictionary) -> void:
 	options = services.options
 	dialogue = services.dialogue
 	texts = services.texts

@@ -22,14 +22,6 @@ var boy_id := 0
 ## Draws the id; seeded by a test.
 var random := RandomNumberGenerator.new()
 
-var _texts: _Texts
-
-
-func _init(_logger: _Log, texts: _Texts) -> void:
-	_texts = texts
-	texts.set_value(&"player", _player_text)
-
-
 ## The name of the one played.
 var name: String:
 	get:
@@ -40,11 +32,17 @@ var name: String:
 		else:
 			boy_name = value
 
-
 ## The id of the one played.
 var id: int:
 	get:
 		return (boy_id ^ GIRL_ID_MASK) if girl else boy_id
+
+var _texts: _Texts
+
+
+func _init(_logger: _Log, texts: _Texts) -> void:
+	_texts = texts
+	texts.set_value(&"player", _player_text)
 
 
 ## The id as a trainer card shows it.

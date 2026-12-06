@@ -5,15 +5,15 @@
 class_name WgZonesService
 extends RefCounted
 
+## The banner was shown with this name and style.
+signal banner_shown(zone_name: String, style: StringName)
+
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _Catalog := preload("res://addons/wildgrass/pokemon/catalog.gd")
 const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
 const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
-
-## The banner was shown with this name and style.
-signal banner_shown(zone_name: String, style: StringName)
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log

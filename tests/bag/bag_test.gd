@@ -1,8 +1,8 @@
 extends GdUnitTestSuite
 
-const World := preload("res://tests/support/walking_world.gd")
-
 signal used_up
+
+const World := preload("res://tests/support/walking_world.gd")
 
 var _world: World
 var _changes: Array[String] = []

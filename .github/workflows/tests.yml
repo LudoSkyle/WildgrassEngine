@@ -1,5 +1,6 @@
-# Runs the whole engine test suite headless, on every push to develop and every
-# pull request to it. A failing test, or an object leaked at exit, fails it.
+# Checks the scripts with gdlint, then runs the whole engine test suite
+# headless, on every push to develop and every pull request to it. A gdlint
+# problem, a failing test, or an object leaked at exit, fails it.
 name: Tests
 
 on:
@@ -26,6 +27,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The rules are in gdlintrc; the version is pinned so that a new rule
+      # never fails a pull request on its own.
+      - name: Lint the scripts
+        run: |
+          python3 -m venv "$RUNNER_TEMP/gdtoolkit"
+          "$RUNNER_TEMP/gdtoolkit/bin/pip" install --quiet "gdtoolkit==4.5.0"
+          "$RUNNER_TEMP/gdtoolkit/bin/gdlint" addons/wildgrass tests
 
       - name: Cache Godot
         id: godot-cache

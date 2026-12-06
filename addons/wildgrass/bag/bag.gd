@@ -2,14 +2,6 @@
 class_name WgBagService
 extends RefCounted
 
-const _Log := preload("res://addons/wildgrass/core/log/log.gd")
-const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
-const _Items := preload("res://addons/wildgrass/bag/items.gd")
-const _Quests := preload("res://addons/wildgrass/story/quests.gd")
-const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
-const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
-const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
-
 ## The count of an item changed.
 signal changed(id: StringName, count: int)
 signal money_changed(money: int)
@@ -19,6 +11,14 @@ signal given(id: StringName, count: int)
 signal sorted(pocket: StringName)
 ## An item was registered, moved or unregistered.
 signal registered_changed
+
+const _Log := preload("res://addons/wildgrass/core/log/log.gd")
+const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
+const _Items := preload("res://addons/wildgrass/bag/items.gd")
+const _Quests := preload("res://addons/wildgrass/story/quests.gd")
+const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
+const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_registry.gd")
+const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
 ## The keys an item can be registered on, in the order offered.
 const KEYS: Array[StringName] = [&"up", &"left", &"down", &"right"]

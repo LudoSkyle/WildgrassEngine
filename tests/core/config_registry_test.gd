@@ -63,7 +63,7 @@ func test_an_unknown_config_is_null_and_logged() -> void:
 	assert_array(_logged).is_equal(["ERROR unknown config 'nope'"])
 
 
-func test_a_script_must_extend_WgConfig() -> void:
+func test_a_script_must_extend_wg_config() -> void:
 	assert_bool(_registry.register(&"bad", Paths, "bad")).is_false()
 	assert_bool(_registry.is_registered(&"bad")).is_false()
 

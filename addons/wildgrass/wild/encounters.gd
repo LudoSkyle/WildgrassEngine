@@ -4,6 +4,9 @@
 class_name WgEncountersService
 extends RefCounted
 
+## A wild Pokémon came out: `{species, form, level, shiny, table}`.
+signal encountered(pokemon: Dictionary)
+
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
@@ -18,9 +21,6 @@ const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 
 ## What the engine's `start` says.
 const ANNOUNCE := "wg.wild.appeared"
-
-## A wild Pokémon came out: `{species, form, level, shiny, table}`.
-signal encountered(pokemon: Dictionary)
 
 @warning_ignore("shadowed_global_identifier")
 var log: _Log
