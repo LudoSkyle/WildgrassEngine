@@ -100,10 +100,12 @@ func test_the_party_screen_s_config_unless_the_game_has_its_own() -> void:
 	assert_str(_importer.write_party_config()).is_equal(_world.sandbox.root + "config/party.json")
 	assert_that(JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/party.json"))) \
 		.is_equal({"chosen_value": "variable_43", "hold_pockets": ["items", "balls", "medicine", "berries"],
-			"evolution_checks": "res://addons/wildgrass/studio/studio_evolution_checks.gd", "evolutions_of": "zero"})
+			"evolution_checks": "res://addons/wildgrass/studio/studio_evolution_checks.gd", "evolutions_of": "zero", "stored_flag": "switch_9"})
+	# The game's own kept; what it lacks added (feature 33), then nothing.
 	_world.sandbox.write_json("config/party.json", {"size": 3})
+	assert_str(_importer.write_party_config()).is_equal(_world.sandbox.root + "config/party.json")
+	assert_that(JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/party.json"))).is_equal({"size": 3.0, "stored_flag": "switch_9"})
 	assert_str(_importer.write_party_config()).is_empty()
-	assert_that(JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/party.json"))).is_equal({"size": 3.0})
 
 
 func test_the_highest_level_unless_the_game_has_its_own() -> void:
@@ -129,9 +131,20 @@ func test_the_bag_s_config_as_studio_s_bag_unless_the_game_has_its_own() -> void
 	assert_array((written["pockets"] as Array).map(func(pocket: Dictionary) -> String: return pocket["id"])).is_equal(["items", "balls", "medicine", "tms", "key_items", "berries", "favourites"])
 	assert_dict(written["pockets"][4]).is_equal({"id": "key_items", "name": "wg.pocket.key_items", "reveal": true})
 	assert_dict(written["pockets"][6]).is_equal({"id": "favourites", "name": "wg.pocket.favourites", "registered": true})
-	assert_array([written["info"], written["max_count"]]).is_equal(["compact", 999.0])
-	_world.sandbox.write_json("config/bag.json", {"max_count": 5})
+	assert_array([written["info"], written["max_count"], written["battle_pockets"]]).is_equal(["compact", 999.0, ["items", "balls", "medicine", "berries"]])
+	_world.sandbox.write_json("config/bag.json", {"max_count": 5, "battle_pockets": ["balls"]})
 	assert_str(_importer.write_bag_config()).is_empty()
+	_world.sandbox.write_json("config/bag.json", {"max_count": 5})
+	assert_str(_importer.write_bag_config()).is_equal(_world.sandbox.root + "config/bag.json")
+	assert_that(JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/bag.json"))).is_equal({"max_count": 5.0, "battle_pockets": ["items", "balls", "medicine", "berries"]})
+
+
+func test_the_boxes_names_keyed_with_their_words_and_the_current_box_s_variable() -> void:
+	_world.sandbox.write("Data/Text/Dialogs/100016.csv", "en,fr\n" + "".join(range(15).map(func(at: int) -> String: return "Box %d,Boîte %d\n" % [at + 1, at + 1])))
+	assert_str(_importer.write_boxes_config()).is_equal(_world.sandbox.root + "config/boxes.json")
+	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/boxes.json"))
+	assert_array([written["current_value"], (written["names"] as Array).size(), written["names"][0], written["names"][14]]).is_equal(["variable_4", 15, "box.1.name", "box.15.name"])
+	assert_str(_importer.write_boxes_config()).is_empty()
 
 
 func test_the_sound_design_s_files_copied_into_the_game_unless_it_has_its_own() -> void:
@@ -159,9 +172,18 @@ func test_the_sound_design_s_files_copied_into_the_game_unless_it_has_its_own() 
 	assert_array([FileAccess.get_file_as_string(game + "effects/choose.wav"), FileAccess.get_file_as_string(game + "effects/select.wav"),
 		FileAccess.get_file_as_string(game + "jingles/key.ogg")]).is_equal(["choose", "select", "key"])
 	assert_bool(FileAccess.file_exists(game + "effects/tune.mid")).is_false()
-	assert_array(_importer.problems).is_equal(["sound audio/se/gone.ogg: no file, left out", "sound audio/se/tune.mid: Godot does not play it, left out",
+	assert_array(_importer.problems.slice(0, 3)).is_equal(["sound audio/se/gone.ogg: no file, left out", "sound audio/se/tune.mid: Godot does not play it, left out",
 		"sound audio/se/Down: no file, left out"])
-	_world.sandbox.write_json("config/audio.json", {"fade_seconds": 2})
+	# A game with its own: only the roles it lacks (feature 33), its own kept.
+	_world.sandbox.write("audio/se/pokemove.wav", "shake")
+	_world.sandbox.write_json("config/audio.json", {"fade_seconds": 2, "sounds": {"cursor": {"kind": "effect", "name": "mine.wav"}, "buzzer": {"kind": "effect", "name": "no.wav"}}})
+	_importer.problems.clear()
+	assert_str(_importer.write_audio_config()).is_equal(_world.sandbox.root + "config/audio.json")
+	var kept: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.sandbox.root + "config/audio.json"))
+	assert_array([kept["fade_seconds"], kept["sounds"]["cursor"]["name"], kept["sounds"]["confirm"]["name"], kept["sounds"]["ball_shake"]["name"]]).is_equal([2.0, "mine.wav", "select.wav", "pokemove.wav"])
+	assert_str(FileAccess.get_file_as_string(game + "effects/pokemove.wav")).is_equal("shake")
+	# Its own roles not said again.
+	assert_array(_importer.problems).not_contains(["sound audio/se/gone.ogg: no file, left out"])
 	assert_str(_importer.write_audio_config()).is_empty()
 
 

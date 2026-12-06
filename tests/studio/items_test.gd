@@ -110,8 +110,9 @@ func test_studio_s_kinds_that_work_on_a_pokemon_are_read_as_the_engine_s() -> vo
 	var potion := _world.items.item(&"potion")
 	assert_array([potion.kind, potion.data["hp"], potion.data["hp_rate"], potion.data["statuses"], potion.data["friendship"], potion.data["hp_count"]]).is_equal([&"heal", 20, 0.0, [], 0, 20.0])
 	assert_bool(_world.items.pokemon_use_of(potion).has("can")).is_true()
+	assert_array([potion.battle_usable, _world.items.item(&"tm56").battle_usable]).is_equal([true, false])
 	assert_dict(StudioItems.effect(&"status_rate_heal", &"revive", {"hp_rate": 1, "status_list": ["POISONED", "CONFUSED", "TOXIC", "DEATH"], "loyalty_malus": 5})) \
-		.is_equal({"kind": &"heal", "fields": {"hp": 0, "hp_rate": 1.0, "statuses": [&"poison", &"toxic", &"fainted"] as Array[StringName], "friendship": -5}})
+		.is_equal({"kind": &"heal", "fields": {"hp": 0, "hp_rate": 1.0, "statuses": [&"poison", &"confusion", &"toxic", &"fainted"] as Array[StringName], "friendship": -5}})
 	var fields := {"pp_count": 10, "is_max": true, "stat": "DFS", "count": -10, "loyalty_malus": -2}
 	assert_dict(StudioItems.effect(&"pp_heal", &"ether", fields)).is_equal({"kind": &"pp", "fields": {"pp": 10, "friendship": 2}})
 	assert_dict(StudioItems.effect(&"all_pp_heal", &"elixir", fields)).is_equal({"kind": &"all_pp", "fields": {"pp": 10, "friendship": 2}})
@@ -121,6 +122,23 @@ func test_studio_s_kinds_that_work_on_a_pokemon_are_read_as_the_engine_s() -> vo
 	assert_dict(StudioItems.effect(&"", &"spearmint", {})).is_empty()
 	assert_dict(StudioItems.effect(&"", &"rare_mint", {})).is_empty()
 	assert_dict(StudioItems.effect(&"tech", &"tm56", fields)).is_empty()
+	# A battle's (feature 33).
+	assert_dict(StudioItems.effect(&"stat_boost", &"x_accuracy", {"stat": "ACC_STAGE", "count": 2, "loyalty_malus": -1})).is_equal({"kind": &"stat_boost", "fields": {"stat": &"accuracy", "count": 2, "friendship": 1}})
+	assert_dict(StudioItems.effect(&"fleeing", &"poke_doll", {})).is_equal({"kind": &"fleeing", "fields": {}})
+	assert_dict(StudioItems.effect(&"healing", &"dire_hit", {"loyalty_malus": -1})).is_equal({"kind": &"focus", "fields": {"friendship": 1}})
+	assert_dict(StudioItems.effect(&"healing", &"guard_spec", {})).is_equal({"kind": &"mist", "fields": {"friendship": 0}})
+
+
+func test_studio_s_balls_get_their_rule_their_rate_and_what_they_do() -> void:
+	assert_dict(StudioItems.ball(&"poke_ball", {"catch_rate": 1})).is_equal({"catch_rate": 1.0})
+	assert_dict(StudioItems.ball(&"master_ball", {"catch_rate": 255})).is_equal({"catch_rate": 255.0, "always": true})
+	assert_dict(StudioItems.ball(&"dive_ball", {"catch_rate": 3.5})).is_equal({"catch_rate": 1.0, "catch_rule": &"dive"})
+	assert_dict(StudioItems.ball(&"dream_ball", {"catch_rate": 255})).is_equal({"catch_rate": 1.0, "catch_rule": &"dream"})
+	assert_dict(StudioItems.ball(&"net_ball", {"catch_rate": 1})).is_equal({"catch_rate": 1.0, "catch_rule": &"net"})
+	assert_dict(StudioItems.ball(&"beast_ball", {"catch_rate": 1})).is_equal({"catch_rate": 1.0, "catch_rule": &"beast"})
+	assert_dict(StudioItems.ball(&"friend_ball", {"catch_rate": 1})).is_equal({"catch_rate": 1.0, "caught_friendship": 200})
+	assert_dict(StudioItems.ball(&"heal_ball", {"catch_rate": 1})).is_equal({"catch_rate": 1.0, "caught_heal": true})
+	assert_dict(StudioItems.ball(&"rocket_ball", {})).is_equal({"catch_rate": 1.0, "thief": true})
 
 
 func test_studio_s_event_items_start_their_common_event_on_the_reference_s_condition() -> void:

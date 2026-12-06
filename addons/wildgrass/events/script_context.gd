@@ -131,8 +131,9 @@ func item_count(id: StringName) -> int:
 
 
 ## Makes a Pokémon of `species` at `level` (`options` as
-## `Wildgrass.pokemon.make()`'s) and adds it to the party, the Pokédex told;
-## false if it cannot be made or the party is full.
+## `Wildgrass.pokemon.make()`'s) and gives it to the party, else a box
+## (`Wildgrass.party.receive`, feature 33), the Pokédex told; false if it
+## cannot be made or the party and the boxes are full.
 func give_pokemon(species: StringName, level: int, options := {}) -> bool:
 	var maker: WgPokemonService = _events().pokemon
 	var found := party
@@ -140,7 +141,7 @@ func give_pokemon(species: StringName, level: int, options := {}) -> bool:
 		_unsupported("Pokémon (no party)")
 		return false
 	var made: WgPokemon = maker.make(species, level, options)
-	return made != null and found.add(made)
+	return made != null and found.receive(made)["where"] != &"none"
 
 
 ## The list's next message asks `choices` (texts or keys): `answered` is

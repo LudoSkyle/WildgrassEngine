@@ -113,6 +113,7 @@ static func _focus_refusal(_battle: WgBattle, battler: WgBattler, _item: WgItem)
 static func _focus(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
 	battler.add_effect(_FocusEnergy.new(battle, battler))
 	battle.say("wg.battle.pumped", {"pokemon": battler.name(), "item": item.name}, battler)
+	WgBattle.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
 	return true
 
 
@@ -121,7 +122,8 @@ static func _mist_refusal(battle: WgBattle, battler: WgBattler, _item: WgItem) -
 	return NO_EFFECT if not battler.is_alive() or not battler.on_field() or battle.side_effect(battler.side, &"mist") != null else ""
 
 
-static func _mist(battle: WgBattle, battler: WgBattler, _item: WgItem, _move: int) -> bool:
+static func _mist(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
 	battle.add_side_effect(battler.side, _Mist.new(battle, battler.side))
 	battle.say("wg.battle.mist" + ("" if battler.side == 0 else ".foe"))
+	WgBattle.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
 	return true

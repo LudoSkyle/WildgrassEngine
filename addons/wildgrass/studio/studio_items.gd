@@ -18,6 +18,8 @@ const POCKETS: Array[Dictionary] = [
 	{"id": "berries", "name": "{text:100015:3}", "socket": 4},
 	{"id": "favourites", "name": "{text:9000:151}", "socket": 8, "registered": true},
 ]
+## The pockets the bag shows in a battle (feature 33), as the reference's.
+const BATTLE_POCKETS: Array[String] = ["items", "balls", "medicine", "berries"]
 ## The item files, inside the data folder: `<id>.json`.
 const FOLDER := "Studio/items/"
 ## The item icons, inside the graphics folder: `<icon>.png`.
@@ -34,17 +36,39 @@ const MOVE_NAME_TEXTS := 100006
 ## Fields every Studio item has; the others go to `data`.
 const FIELDS: Array[String] = [
 	"klass", "id", "dbSymbol", "icon", "price", "socket", "position", "isLimited", "isMapUsable", "isHoldable",
+	"isBattleUsable",
 ]
+## The balls' catch rules (feature 33), by Studio's id: `<rule>_ball`.
+const CATCH_RULES: Array[StringName] = [
+	&"beast", &"dive", &"dream", &"dusk", &"fast", &"heavy", &"level", &"love", &"lure", &"moon", &"nest", &"net",
+	&"quick", &"repeat", &"timer",
+]
+## The balls whose rule already gives what Studio's rate says: their rate
+## 1, else counted twice (Studio's Dive Ball says 3.5, its rule ×3.5 on
+## water; its Dream Ball 255, its rule ×4 asleep).
+const RULE_RATES: Array[StringName] = [&"dive", &"dream"]
+## A Studio rate this high, for a ball without a rule: it always catches.
+const ALWAYS_RATE := 255.0
+## What the reference's balls do once they caught.
+const CAUGHT_FRIENDSHIP: Dictionary[StringName, int] = {&"friend_ball": 200}
+const CAUGHT_HEAL: Array[StringName] = [&"heal_ball"]
+const THIEVES: Array[StringName] = [&"rocket_ball"]
+## Studio's items of the bare kind `HealingItem` the engine uses in a
+## battle (feature 33), by id.
+const BATTLE_KINDS: Dictionary[StringName, StringName] = {&"dire_hit": &"focus", &"guard_spec": &"mist"}
 
-## Studio's statuses an item cures, as the engine's; confusion and flinch
-## are battle's.
+## Studio's statuses an item cures, as the engine's; confusion a battle's
+## (feature 33), flinch left out.
 const STATUSES: Dictionary[String, StringName] = {
 	"POISONED": &"poison", "PARALYZED": &"paralysis", "BURN": &"burn", "ASLEEP": &"sleep",
-	"FROZEN": &"freeze", "TOXIC": &"toxic", "DEATH": &"fainted",
+	"FROZEN": &"freeze", "TOXIC": &"toxic", "DEATH": &"fainted", "CONFUSED": &"confusion",
 }
-## Studio's stats an item boosts, as the engine's.
+## Studio's stats an item boosts, as the engine's; their stages a battle's
+## (feature 33).
 const STATS: Dictionary[String, StringName] = {
 	"HP": &"hp", "ATK": &"attack", "DFE": &"defense", "SPD": &"speed", "ATS": &"special_attack", "DFS": &"special_defense",
+	"ATK_STAGE": &"attack", "DFE_STAGE": &"defense", "SPD_STAGE": &"speed", "ATS_STAGE": &"special_attack",
+	"DFS_STAGE": &"special_defense", "ACC_STAGE": &"accuracy", "EVA_STAGE": &"evasion",
 }
 ## Studio's mints, by id: the nature each gives.
 const MINTS: Array[StringName] = [
@@ -59,6 +83,7 @@ const EFFECTS: Dictionary[StringName, StringName] = {
 	&"status_constant_heal": &"heal", &"status_rate_heal": &"heal",
 	&"pp_heal": &"pp", &"all_pp_heal": &"all_pp", &"pp_increase": &"pp_up", &"ev_boost": &"ev",
 	&"level_increase": &"level_increase", &"repel": &"repel", &"event": &"event",
+	&"stat_boost": &"stat_boost", &"fleeing": &"fleeing",
 }
 ## Facing a pond, the sea or rapids: the reference's water to fish in.
 const FACING_WATER := "faces:system_tag=pond|faces:system_tag=sea|faces:system_tag=rapids_left|faces:system_tag=rapids_right|faces:system_tag=rapids_up|faces:system_tag=rapids_down"
@@ -95,6 +120,8 @@ static func effect(kind: StringName, id: StringName, data: Dictionary) -> Dictio
 	var friendship := -int(data.get("loyalty_malus", 0))
 	if String(id).ends_with("_mint") and StringName(String(id).trim_suffix("_mint")) in MINTS:
 		return {"kind": &"nature", "fields": {"nature": StringName(String(id).trim_suffix("_mint"))}}
+	if BATTLE_KINDS.has(id):
+		return {"kind": BATTLE_KINDS[id], "fields": {"friendship": friendship}}
 	match EFFECTS.get(kind, &""):
 		&"heal":
 			var statuses: Array[StringName] = []
@@ -115,7 +142,35 @@ static func effect(kind: StringName, id: StringName, data: Dictionary) -> Dictio
 		&"event":
 			var number := int(data.get("event_id", 0))
 			return {"kind": &"event", "fields": {"common_event": number, "condition": EVENT_CONDITIONS.get(number, "")}}
+		&"stat_boost":
+			return {"kind": &"stat_boost", "fields": {"stat": STATS.get(str(data.get("stat", "")), &""), "count": int(data.get("count", 1)), "friendship": friendship}}
+		&"fleeing":
+			return {"kind": &"fleeing", "fields": {}}
 	return {}
+
+
+## What a Studio ball `id` adds to its data (feature 33): its `catch_rule`
+## from its id, its `catch_rate` (Studio's), 1 for a rule that already
+## gives it; `always` for a rate of 255 without a rule (the Master Ball);
+## what it does once it caught; `thief` for one that catches a trainer's.
+static func ball(id: StringName, data: Dictionary) -> Dictionary:
+	var added := {}
+	var rule := StringName(String(id).trim_suffix("_ball")) if String(id).ends_with("_ball") else &""
+	var rate := float(data.get("catch_rate", 1.0))
+	if rule in CATCH_RULES:
+		added["catch_rule"] = rule
+		if rule in RULE_RATES:
+			rate = 1.0
+	elif rate >= ALWAYS_RATE:
+		added["always"] = true
+	added["catch_rate"] = rate
+	if CAUGHT_FRIENDSHIP.has(id):
+		added["caught_friendship"] = CAUGHT_FRIENDSHIP[id]
+	if id in CAUGHT_HEAL:
+		added["caught_heal"] = true
+	if id in THIEVES:
+		added["thief"] = true
+	return added
 
 
 ## The bag's pockets of a Studio project, as the bag config has them.
@@ -171,6 +226,7 @@ func read(id: StringName) -> WgItem:
 	item.stacks = true
 	item.usable = bool(data.get("isMapUsable", false))
 	item.holdable = bool(data.get("isHoldable", false))
+	item.battle_usable = bool(data.get("isBattleUsable", false))
 	if data.has("icon"):
 		item.icon_path = _paths.resolve(&"graphics", ICONS + "%s.png" % data["icon"])
 		item.on_missing_icon = _paths.report_missing.bind("item %s" % id)
@@ -184,6 +240,8 @@ func read(id: StringName) -> WgItem:
 	if not works.is_empty():
 		item.kind = works["kind"]
 		item.data.merge(works["fields"], true)
+	if item.kind == &"ball":
+		item.data.merge(ball(id, item.data), true)
 	# A berry as the engine's berry trees read it (feature 28): its growth
 	# and drain rate in hours, its yields.
 	if bool(data.get("isBerry", false)) and data.get("berryData") is Dictionary:

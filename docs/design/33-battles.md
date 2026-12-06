@@ -126,7 +126,7 @@ while not battle.is_over():
 		&"replace":
 			events = battle.replace(1)           # the party's index sent out
 		&"choice":
-			events = battle.choose(WgBattleChoice.use(0))  # or switch_to(), run(), item() (step 4)
+			events = battle.choose(WgBattleChoice.use(0))  # or switch_to(), run(), use_item() (step 4)
 			events.append_array(battle.play_turn())        # every action, the end of turn
 battle.result   # &"won", &"lost", &"fled", &"caught" (step 4); later &"foe_fled"
 ```
@@ -672,9 +672,10 @@ feature: here a box only receives.
 ### Choosing an item
 
 ```gdscript
-var choice := WgBattleChoice.item(&"potion", 0)          # the party's index
-var choice := WgBattleChoice.item(&"ether", 0, 2)        # and the move's
-var choice := WgBattleChoice.item(&"poke_ball")          # the foe
+var choice := WgBattleChoice.use_item(&"potion", 0)      # the party's index
+var choice := WgBattleChoice.use_item(&"ether", 0, 2)    # and the move's
+var choice := WgBattleChoice.use_item(&"poke_ball")      # the foe
+var target := battle.item_target(&"x_attack")            # none, active, party
 var refusal := battle.item_refusal(&"poke_ball")         # a key, or &""
 var refusal := battle.item_refusal(&"potion", 0)         # on that Pokémon
 ```
@@ -694,15 +695,16 @@ var refusal := battle.item_refusal(&"potion", 0)         # on that Pokémon
      step 5): Studio's `20:50` and `20:52`, with those steps.
    - A ball in a trainer battle is no refusal: it is thrown, then blocked
      (below), as the reference's.
-3. An item used on a Pokémon opens the party screen in its `battle_item`
-   mode:
+3. An item used on the Pokémon on the field (an X item, Dire Hit, Guard
+   Spec: their battle use says `active`) asks nothing. An item used on a
+   Pokémon opens the party screen in its `battle_item` mode:
    - each Pokémon shows "Able" or "Not able", from the logic
      (`item_refusal(id, index)`), as feature 25's notes;
    - a PP item then asks its move (feature 25's move list, the battler's
      PP);
    - Cancel goes back to the bag; choosing a Pokémon that cannot take it
      says "It won't have any effect." (`wg.bag.no_effect`) and stays.
-4. `battle.choose(WgBattleChoice.item(…))`:
+4. `battle.choose(WgBattleChoice.use_item(…))`:
    - **a ball or a fleeing item** acts at once, as running away, before the
      foe chooses (the reference's `special_item_choice_action`);
    - **any other item** waits for its turn, in the items' place: after
@@ -799,9 +801,11 @@ used {item}." (`wg.battle.item.used`, Studio's `18:34`), then:
     `start_wild`: `fishing` (the encounter's tool, a new field of
     `found`), `surfing`, `in_cave` (the `battle` config's
     `cave_condition`, a story condition; Studio: `on:system_tag=cave`,
-    the reference's `TCave` under the player) and `night` (the `battle`
-    config's `night_condition`; empty: the day and night's night, feature
-    16; Studio: `switch_12`, TJN_NightTime, as the reference's).
+    the reference's `TCave` under the player), `surfing` (its
+    `surfing_condition`; Studio: `on:system_tag=pond|on:system_tag=sea`)
+    and `night` (its `night_condition`, by default `time:night`, the day
+    and night's night, feature 16; Studio: `switch_12`, TJN_NightTime, as
+    the reference's).
   - `on:<data>=<value>` is a new word of the story conditions: the cell
     the player stands on has that tile data, as feature 2's
     `faces:<data>=<value>` for the cell it faces.
@@ -837,13 +841,15 @@ reference's is Gotcha, Pokédex, nickname, box, then experience):
 3. **The nickname**, if the `battle` config's `nickname_question` is
    true: "Give a nickname to the {pokemon} you caught?" (`30:0`), Yes /
    No (`wg.yes`, `wg.no`), then the naming screen (feature 24): 12
-   letters, "What is {pokemon}'s nickname?" (`43:5`), the Pokémon's icon
-   in place of the character (a new `icon` argument).
+   letters, starting with the Pokémon's name, "What is {pokemon}'s
+   nickname?" (`43:5`), the Pokémon's icon in place of the character (a
+   new `icon` argument). The name left as it was gives no nickname.
 4. **What the ball does**: the ball's data `caught_friendship` (the
    Friend Ball's 200), `caught_heal` (the Heal Ball).
 5. **The Pokémon**: the battler's `write_back()` to the foe's
-   `WgPokemon` (HP, status, PP), then its `ball`, `caught_at` (the map),
-   `caught_level`.
+   `WgPokemon` (HP, status, PP), done by the logic as it catches; then
+   its `ball`, `caught_at` (now), `caught_level`
+   (`Wildgrass.battles.keep_caught(battle)`).
 6. **Where it goes**: `Wildgrass.party.receive(pokemon)`:
    - the party if it has room, else a box;
    - the `party` config's new `stored_flag` set true if boxed, false if
@@ -968,23 +974,32 @@ New roles of the `audio` config:
   - The sample's 935 items imported again.
 - **Configs the importer writes** (an imported game runs without the
   Studio layer):
-  - `battle.json`: `no_catch_flag` (`switch_43`), `ultra_beasts`,
-    `cave_condition`, `night_condition` (`switch_12`), its other fields kept;
+  - `battle.json`: `no_catch_flag` (`switch_43`), `cave_condition`,
+    `surfing_condition`, `night_condition` (`switch_12`), its other fields
+    kept (`ultra_beasts`: the config's default, the reference's eleven);
   - `bag.json`: `battle_pockets`;
   - `boxes.json`: the fifteen names, `current_value` (`variable_4`);
   - `party.json`: `stored_flag` (`switch_9`);
   - `audio.json`: the new roles.
-- **Scripts**: `add_pokemon` (feature 22) uses `party.receive()`; the
-  stored switch is set by it, not by the script context.
-  `add_rename_pokemon` opens the naming screen with the icon (today it
-  logs it as missing).
+  - A game with its own `bag.json`, `party.json`, `boxes.json` or
+    `audio.json` gets only the fields (the roles) it lacks, its own kept.
+  - The boxes' names are keyed (`box.1.name`…) and their words written
+    with the translations: `write_boxes_config()` runs before them.
+- **Scripts**: `add_pokemon` (feature 22) and the engine's `give_pokemon`
+  use `party.receive()`; the stored switch is set by it, not by the
+  script context. `add_rename_pokemon` opens the naming screen with the
+  icon (today it logs it as missing): a coroutine, its translated script
+  writes `await add_rename_pokemon(…)`.
+- **Sounds**: `catchCreature` is the `caught` role; the ball's sounds are
+  fixed files (`pokerebond` for a bounce and a ball knocked away,
+  `pokemove`, `pokeopenbreak`), each said once if the project lacks it.
 - **Studio's look** (feature 27): its bag and party screens learn the
   `battle` and `battle_item` modes (their key words: "Use", as the
   `menu` mode's).
 
 ### What changes elsewhere
 
-- `WgBattleChoice.item()`; `WgBattleEvent`'s kinds `throw` and
+- `WgBattleChoice.use_item()`; `WgBattleEvent`'s kinds `throw` and
   `caught`; the result `caught` (step 1's code above).
 - Every reader of the result: `play()` evolves after `caught` as after
   `won`; the screen fades as after `won`; step 10 maps it to Studio's

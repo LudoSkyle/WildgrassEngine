@@ -371,6 +371,36 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.already.confusion` | {pokemon} is already confused! | `100019:354` |
 | `wg.battle.flinched` | {pokemon} flinched and couldn't move! | `100019:363` |
 | `wg.battle.recoil` | {pokemon} is damaged by the recoil! | `100019:378` |
+| `wg.battle.hp_restored` | {pokemon}'s HP was restored. | `100019:387` |
+| `wg.battle.cured.poison` | {pokemon} was cured of its poisoning. | `100019:246` |
+| `wg.battle.cured.burn` | {pokemon}'s burn was healed. | `100019:264` |
+| `wg.battle.cured.paralysis` | {pokemon} was cured of paralysis. | `100019:279` |
+| `wg.battle.pumped` | {pokemon} used the {item} to get pumped! | `100019:1007` |
+| `wg.battle.mist.protected` | {pokemon} is protected by the mist! | `100019:845` |
+
+### The bag and catching (step 4)
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.battle.item.used` | {player} used {item}. (French's plural branch read singular) | `100018:34` |
+| `wg.battle.item.no_effect` | But it had no effect! | `100018:70` |
+| `wg.battle.item.fled` | You used {item}. (a fleeing item) | `100053:110` |
+| `wg.battle.mist` | Your team became shrouded in mist! | `100018:142` |
+| `wg.battle.mist.foe` | The opposing team became shrouded in mist! | `100018:143` |
+| `wg.battle.mist.ended` | Your team is no longer protected by mist! | `100018:144` |
+| `wg.battle.mist.ended.foe` | The opposing team is no longer protected by mist! | `100018:145` |
+| `wg.battle.ball.shake_0` | Oh no! The Pokémon broke free! | `100018:63` |
+| `wg.battle.ball.shake_1` | Aww! It appeared to be caught! | `100018:64` |
+| `wg.battle.ball.shake_2` | Aargh! Almost had it! | `100018:65` |
+| `wg.battle.ball.shake_3` | Gah! It was so close, too! | `100018:66` |
+| `wg.battle.ball.blocked` | The Trainer blocked your Poké Ball! Don't be a thief! | `100018:69` |
+| `wg.battle.caught` | Gotcha! {pokemon} was caught! | `100018:67` |
+| `wg.battle.dex_added` | {pokemon}'s data was added to the Pokédex. | `100018:68` |
+| `wg.battle.nickname` | Give a nickname to the {pokemon} you caught? | `100030:0` |
+| `wg.naming.nickname` | What is {pokemon}'s nickname? (the naming screen's phrase) | `100043:5` |
+| `wg.box.sent` | {pokemon} has been transferred to {box}! | `100030:1` |
+| `wg.box.name` | Box {number} (a box without a name; Studio's line's last number, ASCII or fullwidth, read as `{number}`) | `100016:1` |
+| `wg.bag.no_room` | There's no room left for another Pokémon! (a ball, the party and the boxes full) | — |
 
 ## Weather
 
