@@ -153,10 +153,10 @@ func all() -> Array[WgWalker]:
 
 ## `walker` now holds `cell` on `level`, as well as what it held.
 func hold(walker: WgWalker, cell: Vector2i, level: int) -> void:
-	if not _held.has(walker):
-		_held[walker] = []
-	_held[walker].append([cell, level])
-	_by_cell.get_or_add(Vector3i(cell.x, cell.y, level), []).append(walker)
+	var held: Array = _held.get_or_add(walker, [])
+	held.append([cell, level])
+	var here: Array = _by_cell.get_or_add(Vector3i(cell.x, cell.y, level), [])
+	here.append(walker)
 
 
 ## `walker` holds only `cell` on `level`.
@@ -684,8 +684,9 @@ func restore_map(state: Dictionary) -> void:
 	var traveller := maps.traveller as WgWalker
 	if traveller != null:
 		traveller.place_at(place["cell"], place["level"], place["facing"])
-		var look: Variant = state.get("look", {})
-		if look is Dictionary:
+		var found: Variant = state.get("look", {})
+		if found is Dictionary:
+			var look: Dictionary = found
 			traveller.look_offset = _read_vector(look.get("offset"))
 			traveller.shadow_offset = _read_vector(look.get("shadow"))
 			traveller.shadow_shown = bool(look.get("shadow_shown", true))
@@ -730,14 +731,16 @@ static func _read_place(saved: Dictionary) -> Dictionary:
 
 
 static func _read_vector(value: Variant) -> Vector2:
-	if value is Array and value.size() == 2:
-		return Vector2(float(value[0]), float(value[1]))
+	var pair: Array = value if value is Array else []
+	if pair.size() == 2:
+		return Vector2(float(pair[0]), float(pair[1]))
 	return Vector2.ZERO
 
 
 static func _read_cell(value: Variant) -> Vector2i:
-	if value is Array and value.size() == 2:
-		return Vector2i(int(value[0]), int(value[1]))
+	var pair: Array = value if value is Array else []
+	if pair.size() == 2:
+		return Vector2i(int(pair[0]), int(pair[1]))
 	return Vector2i.ZERO
 
 

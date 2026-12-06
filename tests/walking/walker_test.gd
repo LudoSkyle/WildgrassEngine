@@ -395,13 +395,13 @@ func test_a_cadence_sets_how_fast_the_drawings_go_at_each_pace() -> void:
 	assert_int(problems.size()).is_equal(2)
 	assert_array([config.drawings_at(1.0), config.drawings_at(4.0), config.drawings_at(6.0), config.drawings_at(20.0)]).is_equal([6.0, 6.0, 7.5, 9.0])
 	_world.map({}, Vector2i(10, 10))
-	_world.config.get_config(&"movement").cadence = [[4.0, 6.0], [8.0, 12.0]]
+	(_world.config.get_config(&"movement") as WgMovementConfig).cadence = [[4.0, 6.0], [8.0, 12.0]]
 	var walker := _sheet_walker(Vector2i(2, 2))
 	walker.step(RIGHT, true)
 	walker.advance(0.0)
 	# Running at 8 cells a second: 12 drawings a second, the sheet's 8.
 	assert_float(_sprite(walker).speed_scale).is_equal_approx(12.0 / 8.0, 0.0001)
-	_world.config.get_config(&"movement").cadence = []
+	(_world.config.get_config(&"movement") as WgMovementConfig).cadence = []
 
 
 func test_movement_config_resets_impossible_values_and_keeps_unset_actions() -> void:

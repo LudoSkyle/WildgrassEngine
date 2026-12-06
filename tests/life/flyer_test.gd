@@ -40,7 +40,7 @@ func _wav(relative: String) -> String:
 ## A wingull at the centre of `cell`, silent unless told otherwise.
 func _flyer(cell: Vector2i, settings := {}) -> WgFlyer:
 	var flyer := WgFlyer.new()
-	flyer.wildgrass = _world
+	flyer.services = _world.services
 	flyer.species = &"wingull"
 	flyer.cry_every = Vector2.ZERO
 	flyer.seed = 7
@@ -204,6 +204,6 @@ func test_its_shadow_turns_turquoise_over_water() -> void:
 	flyer.position = _world.tiles.center_of(Vector2i(3, 2))
 	flyer.advance(0.0)
 	assert_that(flyer.shadow.color).is_equal(Color(0, 0.33, 0.4, 0.33))
-	T.layer(_map, _map.get_child(1).tile_set, {Vector2i(3, 2): T.JETTY}, 0)
+	T.layer(_map, (_map.get_child(1) as TileMapLayer).tile_set, {Vector2i(3, 2): T.JETTY}, 0)
 	flyer.advance(0.0)
 	assert_that(flyer.shadow.color).is_equal(Color(0, 0, 0, 0.26))

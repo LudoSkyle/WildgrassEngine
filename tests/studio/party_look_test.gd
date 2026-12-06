@@ -298,7 +298,7 @@ func test_cancel_answers_the_last_choice_and_the_mode_s_question_comes_back() ->
 
 
 func test_a_text_stands_in_its_box_as_the_reference_writes_it() -> void:
-	var Frame := load("res://addons/wildgrass/studio/look/studio_frame.gd")
+	var Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 	# Measured on Studio's own pictures: font 0 (13, ascent 10) in boxes of
 	# 16 and 23, font 20 (11, ascent 9) in a box of 13.
 	assert_float(Frame.text_top(17, 16, 13, 10)).is_equal(19.0)

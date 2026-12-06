@@ -45,7 +45,7 @@ var dialogue: _Dialogue
 var entries: Array[Dictionary] = []
 var selected := 0
 ## The sheet turning.
-var sheet_view: Control
+var sheet_view: _SheetView
 
 ## The entries checked, and the next one to check in the background.
 var _checked := 0

@@ -76,7 +76,8 @@ func _sorted(event: StringName) -> Array:
 	var cached: Variant = _run_order.get(event)
 	if cached != null:
 		return cached
-	var entries: Array = _events.get(event, []).duplicate()
+	var registered: Array = _events.get(event, [])
+	var entries := registered.duplicate()
 	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a["priority"] < b["priority"] or (a["priority"] == b["priority"] and a["order"] < b["order"]))
 	_run_order[event] = entries

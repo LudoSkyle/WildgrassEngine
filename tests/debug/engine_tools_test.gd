@@ -5,7 +5,7 @@ const MapBuilder := preload("res://tests/support/map_builder.gd")
 const T := preload("res://tests/support/tile_builder.gd")
 
 var _world: World
-var _tools: Object
+var _tools: WgDebugToolsService
 var _player: WgWalker
 
 

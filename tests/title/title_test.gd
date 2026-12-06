@@ -306,7 +306,7 @@ func test_with_a_real_fade_the_choice_of_a_game_announces_it_before_closing() ->
 	var chosen: Array[String] = []
 	_world.screens.screen_opened.connect(func(screen_name: StringName, screen: WgScreen) -> void:
 		if screen_name == &"save_slots":
-			screen.chosen.connect(func(slot: int, action: StringName) -> void: chosen.append("%d %s" % [slot, action])))
+			(screen as WgSaveSlotsScreen).chosen.connect(func(slot: int, action: StringName) -> void: chosen.append("%d %s" % [slot, action])))
 	var playing := func() -> void: await _world.title.play()
 	playing.call()
 	_press("ui_accept")

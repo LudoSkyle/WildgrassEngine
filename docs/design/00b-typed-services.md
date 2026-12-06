@@ -1,6 +1,6 @@
 # Feature 0 bis — Services that know each other's types
 
-Status: agreed (Ludovic, 05/12: the six proposals as written); steps 1 to 4 implemented.
+Status: agreed (Ludovic, 05/12: the six proposals as written); steps 1 to 5 implemented.
 
 The engine is a set of services (`Wildgrass.party`, `.story`, `.bag`…),
 each one replaceable (feature 0). They work together: the battles read the
@@ -128,14 +128,18 @@ another object than the engine's own, only the tests do, with stand-ins):
 
 ### 4. It stays so
 
-The engine's project turns two of Godot's warnings into errors for
-`addons/wildgrass`: `unsafe_method_access` and `unsafe_property_access` (a
-method or a property called on a value with no known type). The project
-already does it for `untyped_declaration`. A field typed `Object` again
-then breaks the parse as soon as it is used by `.method()`. A call by name
-(`call(&"…")`) is not caught by Godot: a test reads the addon and fails on
-`call(&"` or `get(&"` on a service's name, the 30 kept ones listed (each
-with its reason).
+The engine's project turns two of Godot's warnings into errors:
+`unsafe_method_access` and `unsafe_property_access` (a method or a property
+called on a value with no known type). The project already does it for
+`untyped_declaration`. A field typed `Object` again then breaks the parse
+as soon as it is used by `.method()`. Godot cannot turn a warning on for one
+folder only (its folder rules take a folder in or out for every warning at
+once), so the setting holds for the whole project: the tests are typed too
+(Ludovic's choice at step 5). A call by name (`call(&"…")`) is not caught by
+Godot: a test reads the addon and fails on any `call`, `callv`,
+`call_deferred` or `set` by a written name, or `get` of one with no default
+(with one, it is a dictionary's), whatever the receiver is called; the kept
+ones are listed, each with its reason, and a listed one gone fails too.
 
 How many places these warnings flag beyond the services (values read from
 JSON, `Variant`s) is measured at step 1; if they are many, decision 4.
@@ -223,6 +227,26 @@ Each step leaves the suite green and the sample's judges at zero.
    gone: the test uses its world's events with a tiles stand-in that
    extends the service.
 5. The guard on; the stand-ins of the tests.
+   Done: the two warnings are errors in the engine's project; the addon and
+   the tests read with none (414 places in the addon at step 1, at least
+   297 in the tests, each typed). The stand-ins of the tests all extend
+   their service. The guard test found 24 more uses by name that the steps
+   before had left: the summary screen's ten calls on services it already
+   held typed, the five catalogs the autoload read by name, three nodes
+   reading the autoload by name (a walker, a flyer, a night light: they
+   now cast it to its script), five properties set by name (an event
+   command's message place and frame, weather, battle music, a script's
+   wait) and a `has_method` on a typed service. Kept, 27, each listed with
+   its reason: a game's script or node (its `run`, `check`, an optional
+   method), a screen's static `_prepare`, a game's service built with its
+   links, the traveller (any `Node2D`), the data loader's catalogs, a data
+   resource's `id`, two of Godot's classes sharing a property with no class
+   in common (a sprite's offset, a stream's loop), a game's text effect,
+   the Studio layer's views, and two dictionaries keyed by `StringName`.
+   Proved: an unsafe call or read planted in a script of the addon or in a
+   test stops the run (exit not zero); a call by name planted on a
+   service, on a service under another name, on the autoload, by `set` or
+   by `call_deferred`, and a listed place gone, each fail the guard test.
 
 ## Rules
 
@@ -250,7 +274,8 @@ Each step leaves the suite green and the sample's judges at zero.
   (`wildgrass/services/<name>`) still takes the place of the engine's; a
   screen has the registry's `WgServices` as it enters the tree, opened or
   opened again, and a registry made alone gives none and keeps none alive;
-  the guard test fails on a call by name added to a service.
+  the guard test fails on a call by name added anywhere in the engine,
+  whatever the receiver is called, and on a kept place gone.
 - The sample: every judge at zero after the last step, the real game
   played once.
 

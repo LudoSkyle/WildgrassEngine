@@ -139,7 +139,7 @@ func test_the_part_saves_the_line_and_puts_it_back_hidden() -> void:
 	var friend := WgFollower.new()
 	friend.name = "Friend"
 	var friend_path := _scene(friend, "friend.tscn")
-	_world.followers.add(load(friend_path).instantiate())
+	_world.followers.add((load(friend_path) as PackedScene).instantiate())
 	var coded := WgFollower.new()
 	coded.name = "Coded"
 	_world.followers.add(coded)

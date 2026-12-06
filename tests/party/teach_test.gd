@@ -237,8 +237,8 @@ func test_a_move_kept_by_the_config_is_refused_with_the_buzzer() -> void:
 func test_the_screen_shows_the_moves_the_one_under_the_cursor_and_moves_as_the_reference() -> void:
 	var pichu := _pichu([&"tackle", &"growl", &"cut"])
 	var screen := _world.screens.open(&"move_teaching", {"pokemon": pichu, "move": &"surf"}) as WgMoveTeachingScreen
-	assert_array([screen.get_node("Panel/Rows/New/Name").text, screen.get_node("Panel/Rows/Info/Description").text, screen.get_node("Panel/Rows/Known/Move1/Name").text,
-		screen.get_node("Panel/Rows/Known/Move3/Name").text, screen.get_node("Panel/Rows/Known/Move0/Pp").text]).is_equal(["Surf", "surf's words.", "Growl", "", "5/5 PP"])
+	assert_array([(screen.get_node("Panel/Rows/New/Name") as Label).text, (screen.get_node("Panel/Rows/Info/Description") as Label).text, (screen.get_node("Panel/Rows/Known/Move1/Name") as Label).text,
+		(screen.get_node("Panel/Rows/Known/Move3/Name") as Label).text, (screen.get_node("Panel/Rows/Known/Move0/Pp") as Label).text]).is_equal(["Surf", "surf's words.", "Growl", "", "5/5 PP"])
 	# Keys do nothing until it waits for a choice.
 	_press("ui_down")
 	assert_int(screen.cursor).is_equal(WgMoveTeachingScreen.NEW)
@@ -251,7 +251,7 @@ func test_the_screen_shows_the_moves_the_one_under_the_cursor_and_moves_as_the_r
 	assert_array(visited).is_equal([4, 0, 1, 1, 1, 0, 1, 4, 4, 4])
 	_press("ui_down")
 	_press("ui_down")
-	assert_array([screen.cursor, screen.get_node("Panel/Rows/Info/Description").text]).is_equal([2, "cut's words."])
+	assert_array([screen.cursor, (screen.get_node("Panel/Rows/Info/Description") as Label).text]).is_equal([2, "cut's words."])
 	# The new move confirmed answers -1, a known one its index.
 	var answers := []
 	for path: Array in [["ui_up", "ui_up"], ["ui_down", "ui_right"]]:

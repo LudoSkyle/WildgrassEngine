@@ -194,9 +194,10 @@ func evolve(pokemon: WgPokemon, evolution: Dictionary, forced := false) -> bool:
 ## What `pokemon`, just evolved, leaves behind (`left_behind`): a copy of
 ## it in the item used up, when the party has a place and the bag the item.
 func _leave_behind(pokemon: WgPokemon) -> void:
-	var left: Variant = config().left_behind.get(String(pokemon.species))
-	if not left is Dictionary or is_full() or bag == null:
+	var found: Variant = config().left_behind.get(String(pokemon.species))
+	if not found is Dictionary or is_full() or bag == null:
 		return
+	var left: Dictionary = found
 	var item := StringName(str(left.get("item", "")))
 	if item.is_empty() or not bool(bag.has(item)):
 		return

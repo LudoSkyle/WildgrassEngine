@@ -47,7 +47,8 @@ func _interact(walker: WgWalker) -> void:
 	if speaker_color.a > 0.0:
 		options["speaker_color"] = speaker_color
 	var chosen := _StoryLines.choose(walkers.story, self, text, states, ask)
-	if chosen["question"].is_empty() or await walkers.dialogue.confirm(chosen["question"], options):
+	var question: String = chosen["question"]
+	if question.is_empty() or await walkers.dialogue.confirm(question, options):
 		await walkers.dialogue.say(chosen["text"], options)
 	if character == null or not is_instance_valid(character):
 		return

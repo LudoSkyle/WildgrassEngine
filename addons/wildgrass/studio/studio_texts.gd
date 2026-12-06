@@ -170,7 +170,7 @@ func _pick(header: PackedStringArray, row: PackedStringArray, locale: String) ->
 func column(header: PackedStringArray, locale: String) -> int:
 	var columns := (_config.get_config(&"studio") as WgStudioConfig).columns
 	for code: String in [locale, locale.get_slice("_", 0)]:
-		var index := header.find(columns.get(code, code).to_lower())
+		var index := header.find(str(columns.get(code, code)).to_lower())
 		if index >= 0:
 			return index
 	return -1

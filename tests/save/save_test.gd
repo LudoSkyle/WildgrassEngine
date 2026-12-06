@@ -62,7 +62,7 @@ func test_a_game_written_comes_back_whole() -> void:
 	assert_array(_events).is_equal(["written 1", "new game 2", "loaded 1"])
 	var file := _file(1)
 	assert_int(int(file["format"])).is_equal(1)
-	assert_array(file["parts"].keys()).is_equal(["story", "quests", "bag", "berries", "trainer", "pokemon", "party", "clock", "daytime", "pokedex", "encounters", "followers", "map", "screen", "look", "audio", "lists"])
+	assert_array((file["parts"] as Dictionary).keys()).is_equal(["story", "quests", "bag", "berries", "trainer", "pokemon", "party", "clock", "daytime", "pokedex", "encounters", "followers", "map", "screen", "look", "audio", "lists"])
 	assert_bool(FileAccess.file_exists(_world.save.path_of(1) + ".tmp")).is_false()
 
 
@@ -125,7 +125,7 @@ func test_a_part_no_one_added_is_kept_and_one_the_file_lacks_is_reset() -> void:
 	assert_that(_file(1)["parts"]["medals"]).is_equal({"won": [25.0]})
 	_world.save.new_game(2)
 	_world.save.write()
-	assert_bool(_file(2)["parts"].has("medals")).is_false()
+	assert_bool((_file(2)["parts"] as Dictionary).has("medals")).is_false()
 
 
 func test_reset_empties_every_part_and_forgets_the_game_telling_no_one() -> void:
@@ -139,7 +139,7 @@ func test_reset_empties_every_part_and_forgets_the_game_telling_no_one() -> void
 	assert_int(_world.bag.money).is_equal(0)
 	assert_array(_events).is_empty()
 	_world.save.write(2)
-	assert_bool(_file(2)["parts"].has("medals")).is_false()
+	assert_bool((_file(2)["parts"] as Dictionary).has("medals")).is_false()
 
 
 func test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_told() -> void:

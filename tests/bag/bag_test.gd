@@ -234,7 +234,7 @@ func test_a_pocket_sorted_by_name_reads_the_names_as_shown_accents_and_case_asid
 	_world.bag.sort(&"berries", &"number")
 	assert_array(_world.bag.items(&"berries")).is_equal([&"zinc", &"elixir", &"tm10", &"cancel", &"tm2", &"oran_a", &"oran_c", &"oran_b"])
 	# Saved in that order.
-	assert_array(_world.bag.state()["items"].map(func(entry: Array) -> String: return entry[0])).is_equal(["zinc", "elixir", "tm10", "cancel", "tm2", "oran_a", "oran_c", "oran_b"])
+	assert_array((_world.bag.state()["items"] as Array).map(func(entry: Array) -> String: return entry[0])).is_equal(["zinc", "elixir", "tm10", "cancel", "tm2", "oran_a", "oran_c", "oran_b"])
 
 
 func test_without_texts_a_sort_by_name_reads_the_labels_as_written() -> void:
@@ -389,7 +389,7 @@ func test_favourites_first_puts_the_registered_first_in_the_bag_s_order() -> voi
 	# The keys' first, then the favourites, then the others as they were.
 	assert_array(bag.items(&"medicine")).is_equal([&"antidote", &"elixir", &"potion", &"super_potion"])
 	assert_array(told).is_equal([&"medicine"])
-	assert_array(bag.state()["items"].map(func(entry: Array) -> String: return entry[0])).is_equal(["antidote", "elixir", "potion", "super_potion"])
+	assert_array((bag.state()["items"] as Array).map(func(entry: Array) -> String: return entry[0])).is_equal(["antidote", "elixir", "potion", "super_potion"])
 
 
 func test_sorting_the_favourites_keeps_the_keys_items_first() -> void:

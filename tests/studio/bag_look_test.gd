@@ -376,7 +376,7 @@ func test_each_text_stands_in_its_box_as_the_reference_gives_it() -> void:
 	}
 	for path: String in places:
 		assert_that(_node(screen, path).position).override_failure_message(path).is_equal(places[path])
-	assert_that(_node(screen, "Keys/Key0").get_child(1).position).is_equal(Vector2(17, 1))
+	assert_that((_node(screen, "Keys/Key0").get_child(1) as Control).position).is_equal(Vector2(17, 1))
 	# The pocket's name and the keys' words written in their shadows too.
 	for written: Node in [_node(screen, "Pocket/Name"), _node(screen, "Keys/Key0").get_child(1)]:
 		for shadow: String in ["Shadow10", "Shadow01"]:

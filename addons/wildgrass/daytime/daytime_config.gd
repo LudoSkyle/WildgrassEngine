@@ -32,8 +32,9 @@ static func color_of(written: Variant) -> Color:
 		return written
 	if written is String and Color.html_is_valid(written):
 		return Color.html(written)
-	if written is Array and written.size() >= 3:
-		return Color(float(written[0]), float(written[1]), float(written[2]))
+	var parts: Array = written if written is Array else []
+	if parts.size() >= 3:
+		return Color(float(parts[0]), float(parts[1]), float(parts[2]))
 	return Color.WHITE
 
 
@@ -47,9 +48,10 @@ func _validate() -> PackedStringArray:
 		start_hour = 12.0
 	var kept := []
 	var last := -1.0
-	for key: Variant in keys:
-		if not key is Array or key.size() != 2 or not (key[0] is float or key[0] is int) or not moments.has(str(key[1])):
-			problems.append("keys: %s is not [hour, a moment]; left out" % JSON.stringify(key))
+	for written: Variant in keys:
+		var key: Array = written if written is Array else []
+		if key.size() != 2 or not (key[0] is float or key[0] is int) or not moments.has(str(key[1])):
+			problems.append("keys: %s is not [hour, a moment]; left out" % JSON.stringify(written))
 		elif float(key[0]) < last or float(key[0]) < 0.0 or float(key[0]) > 24.0:
 			problems.append("keys: %s is out of order; left out" % JSON.stringify(key))
 		else:

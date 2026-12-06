@@ -3,10 +3,11 @@
 extends RefCounted
 
 const Studio := preload("res://addons/wildgrass/studio/studio.gd")
+const World := preload("res://tests/support/walking_world.gd")
 
 
 ## `world` is a walking world; returns the layer, to uninstall after the test.
-static func install(world: RefCounted) -> Studio:
+static func install(world: World) -> Studio:
 	world.sandbox.set_setting("wildgrass/paths/studio", world.sandbox.root)
 	world.sandbox.write("project.studio", "{}")
 	world.config.register(&"studio", WgStudioConfig, "studio")

@@ -33,7 +33,7 @@ func _on_open(args: Dictionary) -> void:
 	theme = _Look.message_theme(look)
 	margin = look.border
 	beside_gap = look.border
-	var first := str(look.frames[0].get("skin", "message")) if not look.frames.is_empty() else "message"
+	var first := _first_skin()
 	var builder := _Look.builder_of(first, look.builders)
 	if _frame != null:
 		_frame_height = builder[5] + builder[7] + _Look.line_height(look, "0") * look.message_lines
@@ -72,7 +72,7 @@ static func cursor_alpha(frames: float) -> float:
 func _arrange(place: String) -> void:
 	# No frame picked: Studio's first, its default.
 	if _frame.theme_type_variation == &"" and not look.frames.is_empty():
-		_frame.theme_type_variation = StringName("MessageFrame_" + str(look.frames[0].get("skin", "message")))
+		_frame.theme_type_variation = StringName("MessageFrame_" + _first_skin())
 	super._arrange(place)
 	var area := _frame.get_rect()
 	var below := place == "top"
@@ -102,3 +102,9 @@ func _open_choices() -> void:
 			written.add_theme_color_override(&"font_color", DISABLED_COLOR)
 		button.add_child(written)
 		_Look.add_shadow(written, look)
+
+
+## The skin of Studio's first frame, its default; `message` without any.
+func _first_skin() -> String:
+	var first: Variant = look.frames[0] if not look.frames.is_empty() else {}
+	return str((first as Dictionary).get("skin", "message")) if first is Dictionary else "message"

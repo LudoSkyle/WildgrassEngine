@@ -12,5 +12,5 @@ extends WgEventCommand
 func run(running: _Run) -> bool:
 	var service := running.events.weather
 	if service != null:
-		service.set(&"current", weather)
+		service.current = weather
 	return true

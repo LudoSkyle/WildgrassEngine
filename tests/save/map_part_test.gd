@@ -64,7 +64,7 @@ func test_cells_are_the_map_s_own_and_a_walker_gone_from_it_is_skipped() -> void
 	_world.root.add_child(elsewhere)
 	var state := _world.walkers.map_state()
 	assert_that(state["cell"]).is_equal([3, 4])
-	assert_array(state["walkers"].keys()).is_equal(["Entities/Guard"])
+	assert_array((state["walkers"] as Dictionary).keys()).is_equal(["Entities/Guard"])
 	state["walkers"]["Entities/Gone"] = {"cell": [1, 1]}
 	await _world.walkers.restore_map(state)
 	assert_that(_player.cell).is_equal(Vector2i(3, 4))

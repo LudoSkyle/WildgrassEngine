@@ -317,9 +317,10 @@ func battle_state() -> Dictionary:
 
 
 func restore_battle(saved: Dictionary) -> void:
-	var music: Variant = saved.get("battle_music", {})
+	var found: Variant = saved.get("battle_music", {})
+	var music: Dictionary = found if found is Dictionary else {}
 	battle_music = {}
-	if music is Dictionary and not (music as Dictionary).is_empty():
+	if not music.is_empty():
 		battle_music = {"name": StringName(str(music.get("name", ""))), "volume": float(music.get("volume", 1.0)), "pitch": float(music.get("pitch", 1.0))}
 
 

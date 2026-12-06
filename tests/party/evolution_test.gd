@@ -8,6 +8,7 @@ const StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd"
 const StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 
 const STUDIO_CHECKS := "res://addons/wildgrass/studio/studio_evolution_checks.gd"
+const StudioChecks := preload(STUDIO_CHECKS)
 
 var _world: World
 var _made := 0
@@ -200,7 +201,7 @@ func test_studio_s_conditions_are_named_as_the_engine_s() -> void:
 
 
 func test_studio_s_checks_as_the_reference_s() -> void:
-	var checks: Object = load(STUDIO_CHECKS).new()
+	var checks := StudioChecks.new()
 	var pokemon := _pokemon([])
 	pokemon.ivs[&"attack"] = 31
 	pokemon.ivs[&"defense"] = 31

@@ -350,9 +350,10 @@ static func from_data(data: Dictionary) -> WgPokemon:
 			TYPE_ARRAY:
 				if field == "moves":
 					for slot: Variant in (value as Array if value is Array else []):
-						if slot is Array and slot.size() == 3:
-							var made := WgMoveSlot.of(StringName(str(slot[0])), int(slot[2]))
-							made.pp = int(slot[1])
+						var given: Array = slot if slot is Array else []
+						if given.size() == 3:
+							var made := WgMoveSlot.of(StringName(str(given[0])), int(given[2]))
+							made.pp = int(given[1])
 							pokemon.moves.append(made)
 				else:
 					var listed: Array = pokemon.get(field)

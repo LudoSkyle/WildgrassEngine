@@ -276,7 +276,7 @@ func say_after(text: String, options := {}) -> void:
 func wait_after(seconds: float) -> void:
 	var run := _run()
 	if run != null:
-		run.set(&"wait_left", seconds)
+		run.wait_left = seconds
 
 
 ## Plays sound effect `sound_name`.

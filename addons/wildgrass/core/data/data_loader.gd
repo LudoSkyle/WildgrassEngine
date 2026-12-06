@@ -67,7 +67,9 @@ func advance() -> void:
 		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			reading.append(entry)
 		elif status == ResourceLoader.THREAD_LOAD_LOADED:
-			entry[0].call(&"adopt", entry[1], ResourceLoader.load_threaded_get(entry[2]))
+			# Each catalog its own class: the items' or a catalog of data.
+			var catalog: Object = entry[0]
+			catalog.call(&"adopt", entry[1], ResourceLoader.load_threaded_get(entry[2]))
 			taken += 1
 		else:
 			taken += 1
@@ -80,7 +82,8 @@ func advance() -> void:
 		started = Time.get_ticks_usec()
 		while not _sourced.is_empty():
 			var entry: Array = _sourced.pop_front()
-			entry[0].call(&"find", entry[1], false)
+			var catalog: Object = entry[0]
+			catalog.call(&"find", entry[1], false)
 			if Time.get_ticks_usec() - started > source_budget_usec:
 				break
 	if _pending.is_empty() and _sourced.is_empty():

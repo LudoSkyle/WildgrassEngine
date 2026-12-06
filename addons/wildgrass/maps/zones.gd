@@ -96,12 +96,13 @@ func _make_banner() -> WgLocationBanner:
 	var path := _screens.scene_path(&"location_banner")
 	var scene := load(path) as PackedScene if not path.is_empty() and ResourceLoader.exists(path) else null
 	var node := scene.instantiate() if scene != null else null
-	if not node is WgLocationBanner:
+	var banner := node as WgLocationBanner
+	if banner == null:
 		log.error(&"zones", "location_banner: no WgLocationBanner at '%s'" % path)
 		if node != null:
 			node.free()
 		return null
-	node.config = config
+	banner.config = config
 	# Under every screen: a transition or a message covers it.
 	_layer.add_child(node)
 	_layer.move_child(node, 0)

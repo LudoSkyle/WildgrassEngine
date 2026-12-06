@@ -98,10 +98,11 @@ func choose_language() -> void:
 	var opened := _screens.open(&"language_choice", {"languages": _texts.languages()})
 	if opened == null or opened.is_closed():
 		return
+	# A game's own screen may say the language chosen by the same signal.
 	if opened.has_signal(&"chosen"):
-		opened.chosen.connect(func(code: String) -> void: picked[0] = code)
+		opened.connect(&"chosen", func(code: String) -> void: picked[0] = code)
 	await opened.closed
-	if picked[0].is_empty():
+	if str(picked[0]).is_empty():
 		return
 	if _options.has_option(&"language"):
 		_options.set_value(&"language", picked[0])

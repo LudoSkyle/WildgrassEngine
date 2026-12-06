@@ -4,6 +4,7 @@
 class_name WgNightLight
 extends PointLight2D
 
+const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 const _Daytime := preload("res://addons/wildgrass/daytime/daytime.gd")
 
 ## Its energy at full night.
@@ -27,8 +28,8 @@ func _ready() -> void:
 		texture = glow(radius)
 	_phase = fmod(global_position.x * 0.37 + global_position.y * 0.61, TAU)
 	if daytime == null:
-		var engine := get_node_or_null(^"/root/Wildgrass")
-		daytime = engine.get(&"daytime") if engine != null else null
+		var engine := get_node_or_null(^"/root/Wildgrass") as _Engine
+		daytime = engine.daytime if engine != null else null
 	advance(0.0)
 
 

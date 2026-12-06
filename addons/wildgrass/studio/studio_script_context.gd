@@ -425,7 +425,8 @@ func berry_number(event_id := 0) -> int:
 ## file 40 says it (`GameData::Text.get(40, get_berry_internal_id)`).
 func berry_tag(event_id := 0) -> String:
 	var found := _item(_berry_on(event_id)) if _berry_stage(event_id) >= 0 else null
-	var tag: Variant = found.data.get("berry", {}).get("tag", "") if found != null else ""
+	var berry: Variant = found.data.get("berry", {}) if found != null else {}
+	var tag: Variant = (berry as Dictionary).get("tag", "") if berry is Dictionary else ""
 	return _events().texts.label(str(tag)) if not str(tag).is_empty() else ""
 
 

@@ -91,7 +91,7 @@ func _tick(ticks := 1) -> void:
 
 func test_a_particle_enters_tick_by_tick_stays_then_ends() -> void:
 	var event := _event(Vector2i(3, 3))
-	var shown: RefCounted = _world.particles.show(event, _exclamation(), {"offset_y": 10})
+	var shown := _world.particles.show(event, _exclamation(), {"offset_y": 10})
 	var sprite: Sprite2D = shown.sprite
 	# Its first tick at once: its foot on its cell's, 16 by 16 of its picture.
 	assert_array([sprite.region_rect, sprite.global_position, sprite.offset]).is_equal([Rect2(0, 0, 16, 16), Vector2(56, 64), Vector2(-8, -26)])
@@ -114,7 +114,7 @@ func test_a_particle_stays_while_its_character_stays_and_leaves_once_it_moves() 
 	made.enter = _state(1, [{"texture": _picture, "opacity": 51}])
 	made.stay = _state(1, [])
 	made.leave = _state(3, [{"opacity": 255}])
-	var shown: RefCounted = _world.particles.show(event, made)
+	var shown := _world.particles.show(event, made)
 	assert_float(shown.sprite.modulate.a).is_equal_approx(0.2, 0.001)
 	_tick(120)
 	assert_array([shown.ended, shown.state]).is_equal([false, &"stay"])
@@ -130,7 +130,7 @@ func test_a_particle_stays_while_its_character_stays_and_leaves_once_it_moves() 
 func test_a_particle_shown_during_a_step_is_on_the_cell_it_goes_to() -> void:
 	var event := _event(Vector2i(3, 3))
 	_world.events.force_route(event, Moves.route([K.MOVE_RIGHT]))
-	var shown: RefCounted = _world.particles.show(event, _exclamation())
+	var shown := _world.particles.show(event, _exclamation())
 	assert_that(shown.sprite.global_position).is_equal(Vector2(72, 64))
 
 
@@ -140,7 +140,7 @@ func test_a_particle_s_wait_holds_its_ticks() -> void:
 	made.enter = _state(3, [{"texture": _picture, "wait": 5}, {"rect": Rect2i(16, 0, 16, 16)}, null])
 	made.stay = _state(1, [{"state": &"leave"}])
 	made.leave = _state(1, [])
-	var shown: RefCounted = _world.particles.show(event, made)
+	var shown := _world.particles.show(event, made)
 	_tick(5)
 	assert_bool(shown.sprite.region_enabled).is_false()
 	_tick(1)
@@ -153,7 +153,7 @@ func test_on_its_character_it_follows_it_and_a_sound_plays_for_the_player_only()
 	made.enter = _state(1, [{"texture": _picture, "place": &"character", "player_sound": ["particles/dust", 80, 150]}], true)
 	made.stay = _state(1, [])
 	made.leave = _state(1, [])
-	var on_event: RefCounted = _world.particles.show(event, made)
+	var on_event := _world.particles.show(event, made)
 	assert_array(_sounds.played).is_empty()
 	_world.particles.show(_player, made)
 	assert_array(_sounds.played).is_equal([[&"particles/dust", 0.8, 1.5]])
@@ -166,7 +166,7 @@ func test_on_its_character_it_follows_it_and_a_sound_plays_for_the_player_only()
 
 func test_nothing_shows_on_a_character_showing_nothing_or_for_a_particle_missing() -> void:
 	var hidden := _event(Vector2i(3, 3))
-	hidden.get_node("Sprite").visible = false
+	(hidden.get_node("Sprite") as CanvasItem).visible = false
 	assert_object(_world.particles.show(hidden, _exclamation())).is_null()
 	assert_object(_world.particles.show(_event(Vector2i(4, 4), 2), &"nowhere")).is_null()
 	assert_bool(_world.logged.any(func(line: String) -> bool: return line.contains("no particle 'nowhere'"))).is_true()

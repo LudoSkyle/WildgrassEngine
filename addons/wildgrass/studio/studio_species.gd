@@ -137,10 +137,8 @@ func read_type(id: StringName) -> WgType:
 	type.id = id
 	type.name = "{text:%d:%d}" % [TYPE_TEXTS, int(data.get("textId", 0))]
 	type.color = Color.from_string(str(data.get("color", "")), Color.WHITE)
-	var damage: Variant = data.get("damageTo", [])
-	for hit: Variant in damage if damage is Array else []:
-		if hit is Dictionary:
-			type.damage[StringName(str(hit.get("defensiveType", "")))] = float(hit.get("factor", 1.0))
+	for hit in _dicts(data, "damageTo"):
+		type.damage[StringName(str(hit.get("defensiveType", "")))] = float(hit.get("factor", 1.0))
 	return type
 
 
@@ -151,13 +149,12 @@ func read_dex(id: StringName) -> WgDex:
 		return null
 	var dex := WgDex.new()
 	dex.id = id
-	var csv: Variant = data.get("csv", {})
-	if csv is Dictionary:
+	if data.get("csv", {}) is Dictionary:
+		var csv := _dict(data, "csv")
 		dex.name = "{text:%d:%d}" % [int(csv.get("csvFileId", 0)), int(csv.get("csvTextIndex", 0))]
 	dex.start = int(data.get("startId", 1))
-	for creature: Variant in _list(data, "creatures"):
-		if creature is Dictionary:
-			dex.creatures.append({"species": StringName(str(creature.get("dbSymbol", ""))), "form": int(creature.get("form", 0))})
+	for creature in _dicts(data, "creatures"):
+		dex.creatures.append({"species": StringName(str(creature.get("dbSymbol", ""))), "form": int(creature.get("form", 0))})
 	return dex
 
 
@@ -186,14 +183,12 @@ func read_move(id: StringName) -> WgMove:
 	# The reference's procedures are the engine's, without their `s_`.
 	move.effect = StringName(str(data.get("battleEngineMethod", "")).trim_prefix("s_"))
 	move.effect_chance = int(data.get("effectChance", 0))
-	for change: Variant in _list(data, "battleStageMod"):
-		if change is Dictionary:
-			var stage := str(change.get("battleStage", ""))
-			move.stat_changes.append({"stat": MOVE_STAGES.get(stage, StringName(stage.to_lower())), "stages": int(change.get("modificator", 0))})
-	for given: Variant in _list(data, "moveStatus"):
-		if given is Dictionary:
-			var status := str(given.get("status", ""))
-			move.statuses.append({"status": MOVE_STATUSES.get(status, StringName(status.to_lower())), "chance": int(given.get("luckRate", 0))})
+	for change in _dicts(data, "battleStageMod"):
+		var stage := str(change.get("battleStage", ""))
+		move.stat_changes.append({"stat": MOVE_STAGES.get(stage, StringName(stage.to_lower())), "stages": int(change.get("modificator", 0))})
+	for given in _dicts(data, "moveStatus"):
+		var status := str(given.get("status", ""))
+		move.statuses.append({"status": MOVE_STATUSES.get(status, StringName(status.to_lower())), "chance": int(given.get("luckRate", 0))})
 	move.map_use = int(data.get("mapUse", 0))
 	move.contest_condition = StringName(str(data.get("condition", "")))
 	move.appeal = int(data.get("appeal", 0))
@@ -229,11 +224,11 @@ func read_nature(id: StringName) -> WgNature:
 	nature.id = id
 	nature.number = int(data.get("id", 0))
 	nature.name = "{text:%d:%d}" % [NATURE_NAME_TEXTS, nature.number]
-	var stats: Variant = data.get("stats", {})
+	var stats := _dict(data, "stats")
 	for key: String in NATURE_STATS:
-		nature.stats[NATURE_STATS[key]] = int(stats.get(key, 100)) if stats is Dictionary else 100
-	var flavors: Variant = data.get("flavors", {})
-	if flavors is Dictionary:
+		nature.stats[NATURE_STATS[key]] = int(stats.get(key, 100))
+	if data.get("flavors", {}) is Dictionary:
+		var flavors := _dict(data, "flavors")
 		for side: String in ["liked", "disliked"]:
 			var flavor := str(flavors.get(side, ""))
 			nature.set(side + "_flavor", StringName(flavor) if flavor not in NONE else &"")
@@ -280,8 +275,8 @@ static func generation_of(number: int) -> int:
 func _form(data: Dictionary, number := 0, symbol: StringName = &"") -> WgSpeciesForm:
 	var form := WgSpeciesForm.new()
 	form.form = int(data.get("form", 0))
-	var texts: Variant = data.get("formTextId", {})
-	if texts is Dictionary:
+	if data.get("formTextId", {}) is Dictionary:
+		var texts := _dict(data, "formTextId")
 		if form.form != 0:
 			form.name = "{text:%d:%d}" % [FORM_NAME_TEXTS, int(texts.get("name", 0))]
 		if int(texts.get("description", 0)) > 0:
@@ -304,20 +299,19 @@ func _form(data: Dictionary, number := 0, symbol: StringName = &"") -> WgSpecies
 	form.hatch_steps = int(data.get("hatchSteps", 0))
 	form.baby = StringName(str(data.get("babyDbSymbol", "")))
 	form.baby_form = int(data.get("babyForm", 0))
-	for held: Variant in _list(data, "itemHeld"):
-		if held is Dictionary and str(held.get("dbSymbol", "")) not in NONE:
+	for held in _dicts(data, "itemHeld"):
+		if str(held.get("dbSymbol", "")) not in NONE:
 			form.held_items.append({"item": StringName(str(held["dbSymbol"])), "chance": float(held.get("chance", 0))})
 	for ability: Variant in _list(data, "abilities"):
 		form.abilities.append(StringName(str(ability)))
-	for evolution: Variant in _list(data, "evolutions"):
-		if evolution is Dictionary:
-			var conditions := []
-			for condition: Variant in _list(evolution, "conditions"):
-				if condition is Dictionary and not str(condition.get("type", "")) in ["id", "form"]:
-					conditions.append(evolution_condition(str(condition.get("type", "")), condition.get("value")))
-			form.evolutions.append({"species": StringName(str(evolution.get("dbSymbol", ""))), "form": int(evolution.get("form", 0)), "conditions": conditions})
-	for move: Variant in _list(data, "moveSet"):
-		if move is Dictionary and HOW.has(str(move.get("klass", ""))):
+	for evolution in _dicts(data, "evolutions"):
+		var conditions := []
+		for condition in _dicts(evolution, "conditions"):
+			if not str(condition.get("type", "")) in ["id", "form"]:
+				conditions.append(evolution_condition(str(condition.get("type", "")), condition.get("value")))
+		form.evolutions.append({"species": StringName(str(evolution.get("dbSymbol", ""))), "form": int(evolution.get("form", 0)), "conditions": conditions})
+	for move in _dicts(data, "moveSet"):
+		if HOW.has(str(move.get("klass", ""))):
 			form.moves.append({"move": StringName(str(move.get("move", ""))), "how": HOW[str(move["klass"])], "level": int(move.get("level", 0))})
 	form.front_offset_y = int(data.get("frontOffsetY", 0))
 	var resources: Variant = data.get("resources", {})
@@ -368,8 +362,9 @@ func _file(folder: String, id: StringName, what: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var parser := JSON.new()
-	var data: Variant = parser.data if parser.parse(FileAccess.get_file_as_string(path)) == OK else null
-	if not data is Dictionary or str(data.get("dbSymbol", "")) != str(id):
+	var parsed: Variant = parser.data if parser.parse(FileAccess.get_file_as_string(path)) == OK else null
+	var data: Dictionary = parsed if parsed is Dictionary else {}
+	if not parsed is Dictionary or str(data.get("dbSymbol", "")) != str(id):
 		if not _broken.has(path):
 			_broken[path] = true
 			log.error(&"studio", "%s: not a Studio %s" % [path.get_file(), what])
@@ -391,6 +386,21 @@ func _ids(folder: String) -> Array[StringName]:
 static func _list(data: Dictionary, key: String) -> Array:
 	var value: Variant = data.get(key, [])
 	return value if value is Array else []
+
+
+## The dictionaries of the list at `key`, anything else left out.
+static func _dicts(data: Dictionary, key: String) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for entry: Variant in _list(data, key):
+		if entry is Dictionary:
+			found.append(entry)
+	return found
+
+
+## The dictionary at `key`; empty if there is none.
+static func _dict(data: Dictionary, key: String) -> Dictionary:
+	var value: Variant = data.get(key, {})
+	return value if value is Dictionary else {}
 
 
 ## Studio's condition of an evolution as the engine's (feature 29): its

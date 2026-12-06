@@ -97,15 +97,17 @@ func _run(battle: WgBattle) -> StringName:
 			break
 		var top := _world.screens.top()
 		if top is WgBattleScreen and not connected:
-			top.said.connect(func(text: String) -> void: _said.append(text))
+			(top as WgBattleScreen).said.connect(func(text: String) -> void: _said.append(text))
 			connected = true
-		if top is WgBattleScreen and top.phase in [&"menu", &"moves"]:
+		if top is WgBattleScreen and (top as WgBattleScreen).phase in [&"menu", &"moves"]:
 			assert_bool(_inputs.is_empty()).override_failure_message("the battle waits, nothing left to press").is_false()
 			if _inputs.is_empty():
 				break
 			_press(_inputs.pop_front())
-		elif top is WgBattleScreen or top is WgBattleTransition:
-			top.advance(0.1)
+		elif top is WgBattleScreen:
+			(top as WgBattleScreen).advance(0.1)
+		elif top is WgBattleTransition:
+			(top as WgBattleTransition).advance(0.1)
 		elif _world.dialogue.box != null and _world.dialogue.box.visible and top == _world.dialogue.box:
 			# The box shows its choices a frame later.
 			for _frame in 3:
@@ -248,7 +250,7 @@ func test_the_experience_gauge_goes_1_point_a_frame_a_whole_gauge_in_2_seconds_a
 		assert_int(screen._bar(0).experience).is_equal(case[4])
 	# The foe's bar has no gauge.
 	screen._bar(1).show_battler(battle.sides[1][0])
-	assert_bool(screen._bar(1).get_node(screen._bar(1).experience_gauge).visible).is_false()
+	assert_bool((screen._bar(1).get_node(screen._bar(1).experience_gauge) as CanvasItem).visible).is_false()
 	screen.close()
 
 
@@ -368,11 +370,12 @@ func test_a_list_s_battle_lost_ends_the_list_then_the_common_event_runs_at_the_r
 	for _step in 3000:
 		_world.events.advance(0.1)
 		var top := _world.screens.top()
-		if top is WgBattleScreen and top.phase in [&"menu", &"moves"] and not _inputs.is_empty():
+		if top is WgBattleScreen and (top as WgBattleScreen).phase in [&"menu", &"moves"] and not _inputs.is_empty():
 			battled = true
 			_press(_inputs.pop_front())
 		elif top != null and top.has_method(&"advance"):
-			top.advance(0.1)
+			# Whatever is on top, moved on: a battle, its transition, a message.
+			top.call(&"advance", 0.1)
 		elif _world.story.has(&"switch_9"):
 			break
 		await get_tree().process_frame
@@ -569,13 +572,15 @@ func test_a_step_in_the_grass_starts_a_wild_battle_with_the_event_s_rules() -> v
 			break
 		var top := _world.screens.top()
 		if top is WgBattleScreen and not connected:
-			top.said.connect(func(text: String) -> void: _said.append(text))
+			(top as WgBattleScreen).said.connect(func(text: String) -> void: _said.append(text))
 			connected = true
-			rules = [top.battle.setup.can_flee, top.battle.setup.can_lose]
-		if top is WgBattleScreen and top.phase in [&"menu", &"moves"] and not _inputs.is_empty():
+			var setup := (top as WgBattleScreen).battle.setup
+			rules = [setup.can_flee, setup.can_lose]
+		if top is WgBattleScreen and (top as WgBattleScreen).phase in [&"menu", &"moves"] and not _inputs.is_empty():
 			_press(_inputs.pop_front())
 		elif top != null and top.has_method(&"advance"):
-			top.advance(0.1)
+			# Whatever is on top, moved on: a battle, its transition, a message.
+			top.call(&"advance", 0.1)
 		else:
 			break
 	assert_str(ended[1]).is_equal("won")
@@ -600,12 +605,13 @@ func test_the_no_escape_flag_keeps_the_player_from_running_and_is_cleared() -> v
 			break
 		var top := _world.screens.top()
 		if top is WgBattleScreen and not connected:
-			top.said.connect(func(text: String) -> void: _said.append(text))
+			(top as WgBattleScreen).said.connect(func(text: String) -> void: _said.append(text))
 			connected = true
-		if top is WgBattleScreen and top.phase in [&"menu", &"moves"] and not _inputs.is_empty():
+		if top is WgBattleScreen and (top as WgBattleScreen).phase in [&"menu", &"moves"] and not _inputs.is_empty():
 			_press(_inputs.pop_front())
 		elif top != null and top.has_method(&"advance"):
-			top.advance(0.1)
+			# Whatever is on top, moved on: a battle, its transition, a message.
+			top.call(&"advance", 0.1)
 		else:
 			break
 	assert_array(_said).contains(["You can't escape!"])

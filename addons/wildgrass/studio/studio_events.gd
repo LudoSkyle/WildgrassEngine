@@ -100,6 +100,17 @@ var _script_method := RegEx.create_from_string("^\\s*(?:[A-Za-z_][\\w]*::)*(?:[$
 var _items: Dictionary[int, StringName] = {}
 
 
+## The code of a command of Studio's list; 0 for anything else.
+static func _code_of(command: Variant) -> int:
+	return int((command as Dictionary).get("code", 0)) if command is Dictionary else 0
+
+
+## The parameters of a command of Studio's list; `missing` without any.
+static func _parameters_of(command: Variant, missing: Array = []) -> Array:
+	var found: Variant = (command as Dictionary).get("parameters", missing) if command is Dictionary else missing
+	return found if found is Array else missing
+
+
 func _init(data: String) -> void:
 	data_folder = data
 	messages = _StudioMessages.new(data)
@@ -134,8 +145,8 @@ func berry_commons() -> Array[int]:
 		var commons := common_events()
 		for number: int in commons:
 			for command: Variant in commons[number].get("list", []):
-				if command is Dictionary and int(command.get("code", 0)) in [111, 355, 655] \
-						and (command.get("parameters", []) as Array).any(func(part: Variant) -> bool: return str(part).contains("Berries.")):
+				if command is Dictionary and _code_of(command) in [111, 355, 655] \
+						and _parameters_of(command, []).any(func(part: Variant) -> bool: return str(part).contains("Berries.")):
 					_berry_commons.append(number)
 					break
 	return _berry_commons
@@ -145,8 +156,8 @@ func berry_commons() -> Array[int]:
 func is_berry_tree(event: Dictionary) -> bool:
 	for page: Variant in event.get("pages", []):
 		for command: Variant in (page as Dictionary).get("list", []) if page is Dictionary else []:
-			if command is Dictionary and int(command.get("code", 0)) == 117:
-				var parameters: Array = command.get("parameters", [])
+			if command is Dictionary and _code_of(command) == 117:
+				var parameters: Array = _parameters_of(command)
 				if not parameters.is_empty() and int(parameters[0]) in berry_commons():
 					return true
 	return false
@@ -188,13 +199,13 @@ static func sheets_of(events: Array[Dictionary], lists: Array = []) -> Array[Str
 		for command: Variant in list if list is Array else []:
 			if not command is Dictionary:
 				continue
-			var parameters: Array = command.get("parameters", [])
+			var parameters: Array = _parameters_of(command)
 			var names: Array[String] = []
 			# The player's graphic (322), and the sheets of a look Studio's
 			# scripts set (`set_appearance_set('player')`).
-			if int(command.get("code", 0)) == 322 and parameters.size() > 3:
+			if _code_of(command) == 322 and parameters.size() > 3:
 				names.append(str(parameters[3]))
-			elif int(command.get("code", 0)) in [355, 655] and not parameters.is_empty():
+			elif _code_of(command) in [355, 655] and not parameters.is_empty():
 				for found_set in _appearance_set.search_all(str(parameters[0])):
 					for who: String in ["m", "f"]:
 						for state: String in LOOK_STATES:
@@ -222,10 +233,10 @@ static func event_sounds_of(lists: Array) -> Array[Array]:
 	var found: Array[Array] = []
 	for list: Variant in lists:
 		for command: Variant in list if list is Array else []:
-			var code := int(command.get("code", 0)) if command is Dictionary else 0
+			var code := _code_of(command) if command is Dictionary else 0
 			# The battles' music (132) is copied as music.
 			if EVENT_SOUNDS.has(code) or code == 132:
-				var sound: Variant = (command.get("parameters", [{}]) as Array)[0]
+				var sound: Variant = _parameters_of(command, [{}])[0]
 				var name := str((sound as Dictionary).get("name", "")) if sound is Dictionary else ""
 				var entry := [EVENT_SOUNDS[241 if code == 132 else code][2], name]
 				if not name.is_empty() and not entry in found:
@@ -239,12 +250,13 @@ static func pictures_of(lists: Array) -> Array[Array]:
 	var found: Array[Array] = []
 	for list: Variant in lists:
 		for command: Variant in list if list is Array else []:
-			if not command is Dictionary or int(command.get("code", 0)) not in [222, 231]:
+			if not command is Dictionary or _code_of(command) not in [222, 231]:
 				continue
-			var p: Array = command.get("parameters", [])
-			var entry := ["transitions" if int(command["code"]) == 222 else "pictures", str(p[0] if int(command["code"]) == 222 else p[1])]
-			if not entry[1].is_empty() and not entry in found:
-				found.append(entry)
+			var p: Array = _parameters_of(command)
+			var kind := "transitions" if _code_of(command) == 222 else "pictures"
+			var named := str(p[0] if kind == "transitions" else p[1])
+			if not named.is_empty() and not [kind, named] in found:
+				found.append([kind, named])
 	return found
 
 
@@ -253,10 +265,10 @@ static func _route_steps(lists: Array, code: int) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for list: Variant in lists:
 		for command: Variant in list if list is Array else []:
-			if command is Dictionary and int(command.get("code", 0)) == 209:
-				var route: Variant = (command.get("parameters", [0, {}]) as Array)[1]
+			if command is Dictionary and _code_of(command) == 209:
+				var route: Variant = _parameters_of(command, [0, {}])[1]
 				for step: Variant in (route as Dictionary).get("list", []) if route is Dictionary else []:
-					if step is Dictionary and int(step.get("code", 0)) == code:
+					if step is Dictionary and _code_of(step) == code:
 						found.append(step)
 	return found
 
@@ -351,8 +363,9 @@ func _battle_music(sound: Dictionary) -> WgEventBattleMusic:
 ## RPG Maker's tone or colour: its four numbers (red, green, blue, gray or
 ## alpha), as Studio keeps them.
 static func _four(value: Variant) -> Array[float]:
-	var data: Variant = (value as Dictionary).get("data") if value is Dictionary else null
-	if data is PackedByteArray and (data as PackedByteArray).size() >= 32:
+	var given: Variant = (value as Dictionary).get("data") if value is Dictionary else null
+	var data: PackedByteArray = given if given is PackedByteArray else PackedByteArray()
+	if data.size() >= 32:
 		return [data.decode_double(0), data.decode_double(8), data.decode_double(16), data.decode_double(24)]
 	return [0.0, 0.0, 0.0, 0.0]
 
@@ -434,22 +447,22 @@ func build_commands(list: Array) -> Array[WgEventCommand]:
 		var command: Variant = list[at]
 		at += 1
 		# A route's lines repeat its steps for the editor: the route has them.
-		if not command is Dictionary or int(command.get("code", 0)) == 509:
+		if not command is Dictionary or _code_of(command) == 509:
 			continue
 		var made: WgEventCommand
-		if int(command.get("code", 0)) == 101:
-			var text := str((command.get("parameters", [""]) as Array)[0])
-			while at < list.size() and list[at] is Dictionary and int(list[at].get("code", 0)) == 401:
-				text += "\n" + str((list[at].get("parameters", [""]) as Array)[0])
+		if _code_of(command) == 101:
+			var text := str(_parameters_of(command, [""])[0])
+			while at < list.size() and list[at] is Dictionary and _code_of(list[at]) == 401:
+				text += "\n" + str(_parameters_of(list[at], [""])[0])
 				at += 1
 			var say := WgEventSay.new()
 			say.text = messages.text_of(text)
 			made = say
-		elif int(command.get("code", 0)) == 355:
-			var lines := [str((command.get("parameters", [""]) as Array)[0])]
+		elif _code_of(command) == 355:
+			var lines := [str(_parameters_of(command, [""])[0])]
 			var next := at
-			while next < list.size() and list[next] is Dictionary and int(list[next].get("code", 0)) == 655:
-				lines.append(str((list[next].get("parameters", [""]) as Array)[0]))
+			while next < list.size() and list[next] is Dictionary and _code_of(list[next]) == 655:
+				lines.append(str(_parameters_of(list[next], [""])[0]))
 				next += 1
 			var ruby := "\n".join(lines)
 			var source := translated(ruby, false)
@@ -474,15 +487,15 @@ func gather_text_variables(lists: Array) -> void:
 	var set_variable := RegEx.create_from_string("set_variable\\(\\s*[\"'](\\[[A-Za-z0-9_]+\\])[\"']")
 	for list: Variant in lists:
 		for command: Variant in list if list is Array else []:
-			if command is Dictionary and int(command.get("code", 0)) in [355, 655]:
-				for found: RegExMatch in set_variable.search_all(str((command.get("parameters", [""]) as Array)[0])):
+			if command is Dictionary and _code_of(command) in [355, 655]:
+				for found: RegExMatch in set_variable.search_all(str(_parameters_of(command, [""])[0])):
 					if not found.get_string(1) in messages.text_variables:
 						messages.text_variables.append(found.get_string(1))
 
 
 func build_command(command: Dictionary) -> WgEventCommand:
-	var code := int(command.get("code", 0))
-	var p: Array = command.get("parameters", [])
+	var code := _code_of(command)
+	var p: Array = _parameters_of(command)
 	match code:
 		0, 404, 412, 604:
 			return WgEventBlockEnd.new()
@@ -814,11 +827,11 @@ func build_route(route: Dictionary) -> WgMoveRoute:
 	made.repeat = bool(route.get("repeat", false))
 	made.skippable = bool(route.get("skippable", false))
 	for command: Variant in route.get("list", []):
-		if not command is Dictionary or int(command.get("code", 0)) <= 0 or int(command.get("code", 0)) > WgMoveStep.Kind.CALL:
+		if not command is Dictionary or _code_of(command) <= 0 or _code_of(command) > WgMoveStep.Kind.CALL:
 			continue
 		var step := WgMoveStep.new()
 		step.kind = int(command["code"]) as WgMoveStep.Kind
-		var p: Array = command.get("parameters", [])
+		var p: Array = _parameters_of(command)
 		match step.kind:
 			WgMoveStep.Kind.JUMP:
 				step.offset = Vector2i(int(p[0]), int(p[1]))
@@ -949,8 +962,9 @@ func _item(id: int) -> StringName:
 		var folder := data_folder.path_join("Studio/items")
 		for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
 			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file))) if file.ends_with(".json") else null
-			if parsed is Dictionary and parsed.has("id"):
-				_items[int(parsed["id"])] = StringName(str(parsed.get("dbSymbol", "")))
+			var item: Dictionary = parsed if parsed is Dictionary else {}
+			if item.has("id"):
+				_items[int(item["id"])] = StringName(str(item.get("dbSymbol", "")))
 	return _items.get(id, StringName("item_%d" % id))
 
 

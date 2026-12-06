@@ -137,15 +137,15 @@ func test_the_reference_s_script_words_fish_and_smash() -> void:
 
 
 func test_the_system_tag_faced_by_the_reference_s_number() -> void:
-	var StudioCharacter := load("res://addons/wildgrass/studio/studio_character.gd")
+	var StudioCharacter := preload("res://addons/wildgrass/studio/studio_character.gd")
 	var tiles := FakeTiles.new(_world.logger, _world.config, _world.hooks, _world.maps)
 	tiles.tags[_player.cell + _player.facing] = "headbutt"
 	_world.events.tiles = tiles
-	var seen: Object = StudioCharacter.new(_player, _world.events)
-	assert_int(seen.get(&"front_system_tag")).is_equal(388)
+	var seen := StudioCharacter.new(_player, _world.events)
+	assert_int(seen.front_system_tag).is_equal(388)
 	_player.turn(Vector2i.LEFT)
 	_player.advance(0.3)
-	assert_int(seen.get(&"front_system_tag")).is_equal(0)
+	assert_int(seen.front_system_tag).is_equal(0)
 
 
 class FakeTiles extends WgTilesService:

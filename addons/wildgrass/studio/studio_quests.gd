@@ -39,8 +39,9 @@ func read_all() -> Array:
 	var files := Array(DirAccess.get_files_at(folder)).filter(func(file: String) -> bool: return file.get_extension() == "json")
 	files.sort()
 	for file: String in files:
-		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder + file))
-		if not data is Dictionary or not data.has("dbSymbol"):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder + file))
+		var data: Dictionary = parsed if parsed is Dictionary else {}
+		if not parsed is Dictionary or not data.has("dbSymbol"):
 			log.error(&"studio", "%s: not a Studio quest" % (folder + file))
 			continue
 		found.append(_quest(data))
@@ -54,7 +55,7 @@ func _quest(data: Dictionary) -> WgQuest:
 	built.name = "{text:%d:%d}" % [NAME_TEXTS, number]
 	built.description = "{text:%d:%d}" % [DESCRIPTION_TEXTS, number]
 	built.primary = bool(data.get("isPrimary", true))
-	for written: Variant in data.get("objectives", []):
+	for written: Dictionary in data.get("objectives", []):
 		var objective := WgQuestObjective.new()
 		var kind := str(written.get("objectiveMethodName", "")).trim_prefix("objective_")
 		objective.kind = StringName(kind)
@@ -69,7 +70,7 @@ func _quest(data: Dictionary) -> WgQuest:
 		if places[1] >= 0 and places[1] < objective.args.size() and objective.args[places[1]] != null:
 			objective.amount = maxi(int(objective.args[places[1]]), 1)
 		built.objectives.append(objective)
-	for written: Variant in data.get("earnings", []):
+	for written: Dictionary in data.get("earnings", []):
 		var earning := WgQuestEarning.new()
 		earning.kind = StringName(str(written.get("earningMethodName", "")).trim_prefix("earning_"))
 		earning.args = written.get("earningArgs", [])

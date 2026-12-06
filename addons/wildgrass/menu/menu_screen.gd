@@ -257,7 +257,7 @@ func _leave_menu() -> void:
 
 
 func _play(role: StringName) -> void:
-	if audio != null and audio.has_method(&"play"):
+	if audio != null:
 		audio.play(role)
 
 

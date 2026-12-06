@@ -248,7 +248,7 @@ func write_sounds(symbols: Array[String]) -> Array[String]:
 		for key: String in SOUNDS:
 			var found := find_sound(key, record)
 			var source: String = found.get("source", "")
-			if source.is_empty() or not found.get("problem", "").is_empty():
+			if source.is_empty() or not str(found.get("problem", "")).is_empty():
 				continue
 			var target := sound_path(key, source)
 			if _is_fresh(target, FileAccess.get_modified_time(source)):
@@ -437,7 +437,7 @@ func import_map(symbol: String) -> bool:
 		var tsx := read_tsx(tileset["path"])
 		if tsx.is_empty():
 			continue
-		var name: String = tileset["path"].get_file()
+		var name := str(tileset["path"]).get_file()
 		if not _sources.has(name):
 			_sources[name] = _add_source(tile_set, name, tsx)
 		var entry := {"first": tileset["first"], "source": _sources[name], "name": name, "columns": tsx["columns"], "tsx": tsx}
@@ -750,9 +750,11 @@ func idle_frames() -> int:
 		return _idle_frames
 	_idle_frames = IDLE_FRAMES
 	var path := data_folder.path_join("configs/display_config.json")
-	var config: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
-	if config is Dictionary and config.get("tilemapSettings") is Dictionary:
-		var given: Variant = config["tilemapSettings"].get("autotileIdleFrameCount")
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	var config: Dictionary = parsed if parsed is Dictionary else {}
+	if config.get("tilemapSettings") is Dictionary:
+		var settings: Dictionary = config["tilemapSettings"]
+		var given: Variant = settings.get("autotileIdleFrameCount")
 		if (given is float or given is int) and int(given) >= 1:
 			_idle_frames = int(given)
 	return _idle_frames
@@ -1123,11 +1125,12 @@ func write_map_numbers() -> String:
 ## `start_direction` down; its other fields kept, a start point dropped).
 ## Returns its path, or "" if Studio's start is not one of its maps.
 func write_start() -> String:
-	var system: Variant = _Reader.new().read_file(data_folder.path_join("System.rxdata"))
-	if not system is Dictionary:
+	var read: Variant = _Reader.new().read_file(data_folder.path_join("System.rxdata"))
+	if not read is Dictionary:
 		problems.append("System.rxdata could not be read: the start not written")
 		return ""
-	var number := int((system as Dictionary).get("start_map_id", 0))
+	var system: Dictionary = read
+	var number := int(system.get("start_map_id", 0))
 	var start := ""
 	for symbol in map_symbols():
 		if int(map_record(symbol).get("id", -1)) == number:
@@ -1266,7 +1269,7 @@ func write_look() -> String:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(copied[1]))
 		for file: String in DirAccess.get_files_at(copied[0]):
 			if file.to_lower().ends_with(copied[2]):
-				_copy_if_changed(copied[0].path_join(file), str(copied[1]).path_join(file))
+				_copy_if_changed(str(copied[0]).path_join(file), str(copied[1]).path_join(file))
 	for source: String in INTERFACE_PICTURES:
 		var from := root.path_join("graphics").path_join(source + ".png")
 		if FileAccess.file_exists(from):
@@ -1386,8 +1389,9 @@ func _symbol_of(map_id: int) -> String:
 		for symbol in map_symbols():
 			var path := data_folder.path_join("Studio/maps/%s.json" % symbol)
 			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-			if parsed is Dictionary and parsed.has("id"):
-				_symbols[int(parsed["id"])] = symbol
+			var map: Dictionary = parsed if parsed is Dictionary else {}
+			if map.has("id"):
+				_symbols[int(map["id"])] = symbol
 	return _symbols.get(map_id, "")
 
 
@@ -1395,8 +1399,9 @@ func _zone_of(map_id: int) -> StringName:
 	if _zones.is_empty():
 		var folder := data_folder.path_join("Studio/zones")
 		for file in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
-			var zone: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
-			if zone is Dictionary:
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
+			if parsed is Dictionary:
+				var zone: Dictionary = parsed
 				for listed: Variant in zone.get("maps", []):
 					_zones[int(listed)] = StringName(str(zone.get("dbSymbol", "")))
 					_zone_groups[int(listed)] = (zone.get("wildGroups", []) as Array).map(func(group: Variant) -> StringName: return StringName(str(group))) if zone.get("wildGroups") is Array else []
@@ -1424,11 +1429,13 @@ func encounters_of(map_id: int, steps: int) -> WgEncounters:
 ## True if group `group`'s `mapId` conditions, if any, name `map_id`.
 func _group_on_map(group: StringName, map_id: int) -> bool:
 	var path := data_folder.path_join("Studio/groups/%s.json" % group)
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
-	if not data is Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+	if not parsed is Dictionary:
 		return false
-	for condition: Variant in data.get("customConditions", []) if data.get("customConditions") is Array else []:
-		if condition is Dictionary and str(condition.get("type", "")) == "mapId" and int(condition.get("value", 0)) != map_id:
+	var data: Dictionary = parsed
+	for written: Variant in data.get("customConditions", []) if data.get("customConditions") is Array else []:
+		var condition: Dictionary = written if written is Dictionary else {}
+		if str(condition.get("type", "")) == "mapId" and int(condition.get("value", 0)) != map_id:
 			return false
 	return true
 

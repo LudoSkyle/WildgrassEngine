@@ -190,7 +190,7 @@ func test_the_interact_hook_runs_last_with_what_was_handled() -> void:
 
 func test_the_player_waits_until_the_interaction_ends_its_target_goes_or_the_map_changes() -> void:
 	_field()
-	var waiting := _place(WaitingInteractable.new(), Vector2i(5, 4))
+	var waiting := _place(WaitingInteractable.new(), Vector2i(5, 4)) as WaitingInteractable
 	_interact()
 	assert_bool(_world.walkers.is_busy(_player)).is_true()
 	await get_tree().process_frame

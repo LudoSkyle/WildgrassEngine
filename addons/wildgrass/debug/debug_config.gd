@@ -30,9 +30,10 @@ func _validate() -> PackedStringArray:
 		problems.append("enabled must be \"auto\", true or false, got \"%s\"; using \"auto\"" % enabled)
 		enabled = "auto"
 	var kept_hours := []
-	for hour: Variant in hours:
-		if not (hour is Array and hour.size() == 2 and (hour[1] is float or hour[1] is int) and float(hour[1]) >= 0.0 and float(hour[1]) < 24.0):
-			problems.append("hours: each is [moment, hour from 0 to 24], got %s; left out" % JSON.stringify(hour))
+	for written: Variant in hours:
+		var hour: Array = written if written is Array else []
+		if not (hour.size() == 2 and (hour[1] is float or hour[1] is int) and float(hour[1]) >= 0.0 and float(hour[1]) < 24.0):
+			problems.append("hours: each is [moment, hour from 0 to 24], got %s; left out" % JSON.stringify(written))
 		elif kept_hours.any(func(kept: Array) -> bool: return is_equal_approx(kept[1], float(hour[1]))):
 			problems.append("hours: %s is there already; left out" % float(hour[1]))
 		else:

@@ -86,10 +86,11 @@ static func _convert_type(value: Variant, type: int, current: Variant, where: St
 			if value is String:
 				return {"value": StringName(value)}
 		TYPE_VECTOR2I, TYPE_VECTOR2:
-			if value is Dictionary and value.size() == 2 and value.has("x") and value.has("y"):
+			var axes: Dictionary = value if value is Dictionary else {}
+			if axes.size() == 2 and axes.has("x") and axes.has("y"):
 				var axis_type := TYPE_INT if type == TYPE_VECTOR2I else TYPE_FLOAT
-				var x := _convert_type(value["x"], axis_type, null, where)
-				var y := _convert_type(value["y"], axis_type, null, where)
+				var x := _convert_type(axes["x"], axis_type, null, where)
+				var y := _convert_type(axes["y"], axis_type, null, where)
 				if x.has("value") and y.has("value"):
 					if type == TYPE_VECTOR2I:
 						return {"value": Vector2i(x["value"], y["value"])}

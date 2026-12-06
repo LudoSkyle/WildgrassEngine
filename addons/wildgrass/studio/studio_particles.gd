@@ -106,9 +106,10 @@ func write_particles() -> int:
 func particle(name: StringName, states: Dictionary) -> WgParticle:
 	var made := WgParticle.new()
 	for state_name: StringName in [&"enter", &"stay", &"leave"]:
-		var state: Variant = states.get(state_name)
-		if not state is Dictionary:
+		var found: Variant = states.get(state_name)
+		if not found is Dictionary:
 			continue
+		var state: Dictionary = found
 		var built := WgParticleState.new()
 		built.ticks = int(state.get(&"max_counter", 1))
 		built.loop = bool(state.get(&"loop", false))
@@ -141,7 +142,8 @@ func _action(name: StringName, action: Dictionary) -> Dictionary:
 			made["rect"] = Rect2i(int(value[0]), int(value[1]), int(value[2]), int(value[3]))
 		elif key in [&"se_play", &"se_player_play"]:
 			var sound: Variant = _sound(value)
-			if sound.is_empty():
+			# A name, or [name, volume, pitch]; [] when its file is missing.
+			if sound is Array and (sound as Array).is_empty():
 				problems.append("particle %s: no sound %s" % [name, value[0] if value is Array else value])
 			else:
 				made["sound" if key == &"se_play" else "player_sound"] = sound
@@ -188,8 +190,8 @@ static func _texture(path: String) -> Texture2D:
 static func _actions(states: Dictionary) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for state: Variant in states.values():
-		if state is Dictionary:
-			for action: Variant in state.get(&"data", []):
-				if action is Dictionary:
-					found.append(action)
+		var actions: Variant = (state as Dictionary).get(&"data", []) if state is Dictionary else []
+		for action: Variant in actions:
+			if action is Dictionary:
+				found.append(action)
 	return found
