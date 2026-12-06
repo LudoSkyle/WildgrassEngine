@@ -37,8 +37,14 @@ One feature at a time:
 - Signals in the past tense, methods in the imperative.
 - Godot's GDScript style guide: its naming and its order of declarations
   (signals, enums, constants, variables public then private, then
-  functions). `gdlint addons/wildgrass tests` checks them with the rules of
-  `gdlintrc` (`pip install gdtoolkit==4.5.0`); the CI runs it too.
+  functions). `gdlint addons/wildgrass`, then `gdlint .` in `tests/`,
+  check them with the rules of `gdlintrc` and `tests/gdlintrc`
+  (`pip install gdtoolkit==4.5.0`); the CI runs both.
+- Files under 1000 lines, at most 20 public methods, 6 returns a function,
+  10 arguments. A service games call into may keep more public methods,
+  a function that is one flat `match` more returns: a
+  `# gdlint: disable=` comment says why. Otherwise, split by subject into
+  preloaded helpers.
 
 ## Tests
 

@@ -284,5 +284,3 @@ Each step leaves the suite green and the sample's judges at zero.
 
 - The walker's states (seven booleans today): with the first new way to
   move (bicycle, surf…), as a state machine.
-- Splitting the largest files (`studio_maps.gd`, 1 451 lines;
-  `battle.gd`, 961).

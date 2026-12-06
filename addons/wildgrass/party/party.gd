@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# A service's face: games call its methods, so it stays one service.
 ## The player's party (feature 23): up to the `party` config's size of
 ## Pokémon, in order. A Pokémon added is bound to the game's data and
 ## recorded by the Pokédex; the party is kept by the save, each Pokémon as

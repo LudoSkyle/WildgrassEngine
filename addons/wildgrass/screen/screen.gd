@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# A service's face: games call its methods, so it stays one service.
 ## What a scene does to the screen (feature 21, step 2), as the reference
 ## does, in RPG Maker's ticks (60 a second): the tone of the map, a flash, a
 ## shake, the view scrolled away from the player, pictures over the map, the

@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# A service's face: games call its methods, so it stays one service.
 ## What the game sounds like: music and ambience crossfaded, jingles that
 ## pause the music, effects over everything, cries, and the named sounds of
 ## the `audio` config. The engine ships no sound.

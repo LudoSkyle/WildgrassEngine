@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# A service's face: games call its methods, so it stays one service.
 ## The walkers in the game: who stands or steps where, so that no two go to the
 ## same cell, and what they need to walk.
 class_name WgWalkersService

@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# A Pokémon's face: games read and change it through these methods.
 ## A Pokémon: what it is, what it knows, where it comes from. Made by
 ## `Wildgrass.pokemon.make()`, or written in the inspector; its words that
 ## need the game's data (its species, nature, moves) work once it is bound

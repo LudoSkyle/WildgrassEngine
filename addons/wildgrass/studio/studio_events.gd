@@ -493,6 +493,8 @@ func gather_text_variables(lists: Array) -> void:
 						messages.text_variables.append(found.get_string(1))
 
 
+# One return per case of a single match: a table would read worse.
+# gdlint: disable=max-returns
 func build_command(command: Dictionary) -> WgEventCommand:
 	var code := _code_of(command)
 	var p: Array = _parameters_of(command)
@@ -704,6 +706,7 @@ func build_command(command: Dictionary) -> WgEventCommand:
 	raw.parameters = p
 	_count_raw(code, p)
 	return raw
+# gdlint: enable=max-returns
 
 
 ## Transfer Player: to a map by its id, or by variables; null (kept raw) for a

@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# A service's face: games call its methods, so it stays one service.
 ## Quests: started, counted toward, finished the moment their last objective
 ## is done, failed, claimed. Those the game registers, then its resources
 ## (`res://quests/*.tres`), then what sources give.

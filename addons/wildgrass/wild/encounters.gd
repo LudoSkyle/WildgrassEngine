@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# A service's face: games call its methods, so it stays one service.
 ## Wild Pokémon: the tables found by id (registered, then
 ## `res://encounters/<id>.tres`, then what sources give), and drawing one
 ## among the current map's tables.

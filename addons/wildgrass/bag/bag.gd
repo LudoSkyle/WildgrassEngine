@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# A service's face: games call its methods, so it stays one service.
 ## What the player carries: items, in the order received, and money.
 class_name WgBagService
 extends RefCounted

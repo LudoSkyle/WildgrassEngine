@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# A service's face: games call its methods, so it stays one service.
 ## What the player has seen and caught, form by form, and the Pokédexes that
 ## list species in a region's order: those the game registers, then its
 ## resources (`res://dex/<id>.tres`), then what sources give; `national`, if

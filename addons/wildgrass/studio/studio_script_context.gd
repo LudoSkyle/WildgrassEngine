@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# Studio's script API: each public method is a command Studio's scripts call.
 ## Studio's words for events' scripts (feature 22): the names Studio's Ruby
 ## scripts call, doing what they do in Studio, on the engine's services. The
 ## developer writes each Studio script in GDScript with them (the importer

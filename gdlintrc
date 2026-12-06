@@ -21,14 +21,11 @@ class-variable-name: _?[a-z][a-z0-9]*(_[a-z0-9]+)*
 comparison-with-itself: null
 constant-name: _?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*
 # Lines are not wrapped at 100 columns yet: that comes with a reformat of
-# its own. The size measures (methods, returns, lines, arguments) are hints
-# for a review, not rules.
+# its own. The size rules are on: a file the game calls into says why it
+# keeps more than 20 public methods, a function why it keeps more than 6
+# returns. tests/gdlintrc is this file but for the suites' many tests.
 disable:
 - max-line-length
-- max-public-methods
-- max-returns
-- max-file-lines
-- function-arguments-number
 duplicated-load: null
 enum-element-name: '[A-Z][A-Z0-9]*(_[A-Z0-9]+)*'
 enum-name: ([A-Z][a-z0-9]*)+
