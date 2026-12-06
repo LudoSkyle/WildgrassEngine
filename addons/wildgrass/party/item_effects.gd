@@ -40,16 +40,16 @@ var which_pp_up_text := "wg.party.which_move_pp_up"
 ## learned.
 var apt_notes: Array[String] = ["wg.party.apt", "wg.party.not_apt", "wg.party.learned"]
 ## The party, which teaches a TM's move (feature 29).
-var party: Object
+var party: WgPartyService
 
-var _dialogue: Object
-var _moves: Object
-var _natures: Object
-var _config: Object
-var _bag: Object
+var _dialogue: WgDialogueService
+var _moves: WgMovesService
+var _natures: WgNaturesService
+var _config: WgConfigService
+var _bag: WgBagService
 
 
-func _init(dialogue: Object, moves: Object, natures: Object, config: Object, bag: Object) -> void:
+func _init(dialogue: WgDialogueService, moves: WgMovesService, natures: WgNaturesService, config: WgConfigService, bag: WgBagService) -> void:
 	_dialogue = dialogue
 	_moves = moves
 	_natures = natures
@@ -64,18 +64,18 @@ func _not_yet(_id: StringName) -> bool:
 
 
 ## Gives the engine's kinds to `items`.
-func add_to(items: Object) -> void:
-	items.call(&"add_pokemon_use", &"heal", heal())
-	items.call(&"add_pokemon_use", &"pp", pp())
-	items.call(&"add_pokemon_use", &"all_pp", all_pp())
-	items.call(&"add_pokemon_use", &"pp_up", pp_up())
-	items.call(&"add_pokemon_use", &"ev", ev())
-	items.call(&"add_pokemon_use", &"nature", nature())
-	items.call(&"add_pokemon_use", &"tech", tech())
-	items.call(&"add_pokemon_use", &"stone", stone())
-	items.call(&"add_pokemon_use", &"level_increase", level_increase())
+func add_to(items: WgItemsService) -> void:
+	items.add_pokemon_use(&"heal", heal())
+	items.add_pokemon_use(&"pp", pp())
+	items.add_pokemon_use(&"all_pp", all_pp())
+	items.add_pokemon_use(&"pp_up", pp_up())
+	items.add_pokemon_use(&"ev", ev())
+	items.add_pokemon_use(&"nature", nature())
+	items.add_pokemon_use(&"tech", tech())
+	items.add_pokemon_use(&"stone", stone())
+	items.add_pokemon_use(&"level_increase", level_increase())
 	for kind in NOT_YET:
-		items.call(&"add_use", kind, _not_yet)
+		items.add_use(kind, _not_yet)
 
 
 ## A TM (feature 29): teaches its move (`data.move`) to a Pokémon whose
@@ -99,7 +99,7 @@ func _tech_can(item: WgItem, pokemon: WgPokemon) -> Variant:
 func _tech_use(item: WgItem, pokemon: WgPokemon) -> int:
 	if party == null:
 		return 0
-	return 1 if await party.call(&"teach", pokemon, StringName(str(item.data.get("move", "")))) else 0
+	return 1 if await party.teach(pokemon, StringName(str(item.data.get("move", "")))) else 0
 
 
 ## An evolution stone (feature 29): makes a Pokémon evolve when one of its
@@ -111,13 +111,13 @@ func stone() -> Dictionary:
 
 
 func _stone_can(item: WgItem, pokemon: WgPokemon) -> bool:
-	return party != null and not party.call(&"evolution_of", pokemon, &"stone", item.id).is_empty()
+	return party != null and not party.evolution_of(pokemon, &"stone", item.id).is_empty()
 
 
 func _stone_use(item: WgItem, pokemon: WgPokemon) -> int:
 	if party == null:
 		return 0
-	return 1 if await party.call(&"evolve", pokemon, party.call(&"evolution_of", pokemon, &"stone", item.id), true) else 0
+	return 1 if await party.evolve(pokemon, party.evolution_of(pokemon, &"stone", item.id), true) else 0
 
 
 ## A Rare Candy (feature 29): `levels` (1) a candy, `friendship` changed a
@@ -134,7 +134,7 @@ func level_increase(read := Callable()) -> Dictionary:
 func _level_can(_item: WgItem, pokemon: WgPokemon, _read: Callable) -> bool:
 	if pokemon.is_egg() or pokemon.maker == null or party == null:
 		return false
-	return pokemon.level < int(pokemon.maker.get(&"level_limit")) or not party.call(&"evolution_of", pokemon).is_empty()
+	return pokemon.level < int(pokemon.maker.level_limit) or not party.evolution_of(pokemon).is_empty()
 
 
 func _level_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
@@ -142,17 +142,17 @@ func _level_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 		return 0
 	var fields := _fields(item, read)
 	var per := maxi(int(fields.get("levels", 1)), 1)
-	var left := maxi(int(pokemon.maker.get(&"level_limit")) - pokemon.level, 0)
-	var most := maxi(mini(ceili(float(left) / per), int(_bag.call(&"count", item.id)) if _bag != null else 1), 1)
+	var left := maxi(int(pokemon.maker.level_limit) - pokemon.level, 0)
+	var most := maxi(mini(ceili(float(left) / per), int(_bag.count(item.id)) if _bag != null else 1), 1)
 	var taken := 1
 	if most > 1:
-		var asked: Variant = await _dialogue.call(&"ask_number", how_many_text, {"min": 1, "max": most, "default": 1, "values": {"item": item.name_for(2)}})
+		var asked: Variant = await _dialogue.ask_number(how_many_text, {"min": 1, "max": most, "default": 1, "values": {"item": item.name_for(2)}})
 		if asked == null:
 			return 0
 		taken = int(asked)
 	for _time in taken:
 		_change_friendship(pokemon, fields)
-	await party.call(&"grow", pokemon, taken * per)
+	await party.grow(pokemon, taken * per)
 	return taken
 
 
@@ -251,7 +251,7 @@ func _all_pp_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 
 ## The most PP a move may have: 8/5 of its base, as the reference.
 func _top_pp(slot: WgMoveSlot) -> int:
-	var move: WgMove = _moves.call(&"find", slot.move) if _moves != null else null
+	var move: WgMove = _moves.find(slot.move) if _moves != null else null
 	return move.pp * 8 / 5 if move != null else slot.max_pp
 
 
@@ -266,7 +266,7 @@ func _pp_up_move_can(_item: WgItem, _pokemon: WgPokemon, slot: WgMoveSlot, _read
 ## A fifth of its base more, or to the most (`max`); its PP full.
 func _pp_up_move_use(item: WgItem, pokemon: WgPokemon, slot: WgMoveSlot, read: Callable) -> int:
 	var fields := _fields(item, read)
-	var move: WgMove = _moves.call(&"find", slot.move)
+	var move: WgMove = _moves.find(slot.move)
 	var top := _top_pp(slot)
 	slot.max_pp = top if bool(fields.get("max", false)) else mini(slot.max_pp + move.pp / 5, top)
 	slot.pp = slot.max_pp
@@ -276,7 +276,7 @@ func _pp_up_move_use(item: WgItem, pokemon: WgPokemon, slot: WgMoveSlot, read: C
 
 
 func _ev_limits() -> Array[int]:
-	var config: WgPokemonConfig = _config.call(&"get_config", &"pokemon") if _config != null else null
+	var config: WgPokemonConfig = _config.get_config(&"pokemon") if _config != null else null
 	var limits: Array[int] = [252, 510]
 	if config != null:
 		limits.assign([config.max_ev, config.max_ev_total])
@@ -313,10 +313,10 @@ func _ev_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 	var limits := _ev_limits()
 	var now: int = pokemon.evs.get(stat, 0)
 	var room := mini(limits[0] - now, limits[1] - _total_ev(pokemon)) if count > 0 else now
-	var most := mini(ceili(float(room) / absi(count)), maxi(int(_bag.call(&"count", item.id)) if _bag != null else 1, 1))
+	var most := mini(ceili(float(room) / absi(count)), maxi(int(_bag.count(item.id)) if _bag != null else 1, 1))
 	var taken := 1
 	if most > 1:
-		var asked: Variant = await _dialogue.call(&"ask_number", how_many_text, {"min": 1, "max": most, "default": most, "values": {"item": item.name_for(2)}})
+		var asked: Variant = await _dialogue.ask_number(how_many_text, {"min": 1, "max": most, "default": most, "values": {"item": item.name_for(2)}})
 		if asked == null:
 			return 0
 		taken = int(asked)
@@ -329,7 +329,7 @@ func _ev_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 
 func _nature_of(fields: Dictionary) -> WgNature:
 	var id := StringName(str(fields.get("nature", "")))
-	return _natures.call(&"find", id) if _natures != null and not id.is_empty() else null
+	return _natures.find(id) if _natures != null and not id.is_empty() else null
 
 
 func _nature_can(item: WgItem, pokemon: WgPokemon, read: Callable) -> bool:
@@ -350,10 +350,10 @@ static func _change_friendship(pokemon: WgPokemon, fields: Dictionary) -> void:
 
 
 func _move_name(slot: WgMoveSlot) -> String:
-	var move: WgMove = _moves.call(&"find", slot.move) if _moves != null else null
+	var move: WgMove = _moves.find(slot.move) if _moves != null else null
 	return move.name if move != null else String(slot.move)
 
 
 func _say(text: String, values: Dictionary) -> void:
 	if _dialogue != null:
-		await _dialogue.call(&"say", text, {"values": values})
+		await _dialogue.say(text, {"values": values})

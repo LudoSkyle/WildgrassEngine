@@ -71,7 +71,7 @@ const SHINY_RATE := 16
 @export var ribbons: Array[StringName] = []
 
 ## The service it is bound to; null until bound.
-var maker: RefCounted = null
+var maker: WgPokemonService = null
 
 
 func is_shiny() -> bool:
@@ -301,7 +301,7 @@ func picture(kind: StringName) -> Texture2D:
 		return form.picture(kind, is_shiny(), gender == Gender.FEMALE) if form != null else null
 	var found: Texture2D = form.picture(StringName("egg_%s" % kind)) if form != null else null
 	if found == null and _bound():
-		found = maker.call(&"egg_picture", kind)
+		found = maker.egg_picture(kind)
 	return found
 
 

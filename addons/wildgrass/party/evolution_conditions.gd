@@ -27,10 +27,10 @@ const GENDERS: Dictionary[String, WgPokemon.Gender] = {"male": WgPokemon.Gender.
 var log: _Log
 var hooks: _Hooks
 ## The services some conditions read; null: those conditions are false.
-var daytime: Object
-var weather: Object
-var maps: Object
-var story: Object
+var daytime: WgDaytimeService
+var weather: WgWeatherService
+var maps: WgMapsService
+var story: WgStoryService
 
 var _warned: Dictionary[String, bool] = {}
 var _checks: Object
@@ -47,7 +47,7 @@ func _init(logger: _Log, hook_registry: _Hooks) -> void:
 ## `pokemon`, `reason` and `given` (the stone used, the species traded
 ## with); `{}` if none. The evolution as the form lists it, `{species,
 ## form, conditions}`.
-func evolution_of(pokemon: WgPokemon, reason: StringName, given: StringName, config: WgPartyConfig, party: Object) -> Dictionary:
+func evolution_of(pokemon: WgPokemon, reason: StringName, given: StringName, config: WgPartyConfig, party: WgPartyService) -> Dictionary:
 	if pokemon == null or pokemon.is_egg() or not REASONS.has(reason):
 		return {}
 	if not config.everstone.is_empty() and pokemon.held_item == StringName(config.everstone):
@@ -78,7 +78,7 @@ static func _for_reason(conditions: Array, needed: StringName) -> bool:
 
 ## True if `condition` holds for `pokemon`, its evolution being for
 ## `reason` (`_for_reason()`).
-func _holds(condition: Dictionary, pokemon: WgPokemon, reason: StringName, given: StringName, config: WgPartyConfig, party: Object) -> bool:
+func _holds(condition: Dictionary, pokemon: WgPokemon, reason: StringName, given: StringName, config: WgPartyConfig, party: WgPartyService) -> bool:
 	var value: Variant = condition.get("value")
 	var type := StringName(str(condition.get("type", "")))
 	match type:
@@ -99,14 +99,14 @@ func _holds(condition: Dictionary, pokemon: WgPokemon, reason: StringName, given
 		&"nature":
 			return pokemon.nature == int(value)
 		&"weather":
-			return weather != null and weather.call(&"shown") == StringName(str(value))
+			return weather != null and weather.shown() == StringName(str(value))
 		&"moment":
 			var moments: Array = value if value is Array else [value]
-			return daytime != null and moments.any(func(moment: Variant) -> bool: return daytime.call(&"moment") == StringName(str(moment)))
+			return daytime != null and moments.any(func(moment: Variant) -> bool: return daytime.moment() == StringName(str(moment)))
 		&"maps":
 			return _on_map(value)
 		&"flag":
-			return story != null and bool(story.call(&"has", StringName(str(value))))
+			return story != null and bool(story.has(StringName(str(value))))
 		&"stone", &"trade_with", &"trade":
 			return reason == type and (type == &"trade" or given == StringName(str(value)))
 		&"mega":
@@ -128,9 +128,9 @@ func _holds(condition: Dictionary, pokemon: WgPokemon, reason: StringName, given
 func _on_map(listed: Variant) -> bool:
 	if maps == null or not listed is Array:
 		return false
-	var here: StringName = maps.get(&"current_id")
+	var here: StringName = maps.current_id
 	for entry: Variant in listed:
-		var named: StringName = maps.call(&"map_of_number", int(entry)) if entry is int or entry is float else StringName(str(entry))
+		var named: StringName = maps.map_of_number(int(entry)) if entry is int or entry is float else StringName(str(entry))
 		if not named.is_empty() and named == here:
 			return true
 	return false
