@@ -24,6 +24,10 @@ const KEYS_AT := Vector2(0, 214)
 ## and the arrows'.
 const KEY_CELLS: Array[int] = [2, 21, 1, 23]
 const KEY_CONFIRM := 2
+## A greyed key button: its picture's row in `pokedex/buttons` (the
+## reference's pressed one) and how much of its key and word shows.
+const GREYED_ROW := 20.0
+const GREYED_FADE := 0.5
 const KEY_CANCEL := 23
 const KEY_LEFT := 43
 const KEY_RIGHT := 44
@@ -106,8 +110,9 @@ func add_keys(screen: Control, words: Array, cells: Array[int] = KEY_CELLS) -> v
 
 
 ## The key buttons' words and their keys' cells; a button without a word
-## (empty or null) hidden.
-func set_keys(words: Array, cells: Array[int] = KEY_CELLS) -> void:
+## (empty or null) hidden; a button `greyed` (by its place) shown pressed,
+## its key and word faded: a key that does nothing there.
+func set_keys(words: Array, cells: Array[int] = KEY_CELLS, greyed: Array[bool] = []) -> void:
 	if _keys == null:
 		return
 	var keys := picture("pokedex/key_short")
@@ -121,6 +126,14 @@ func set_keys(words: Array, cells: Array[int] = KEY_CELLS) -> void:
 		var written := button.get_node(^"Word") as Label
 		written.text = texts.label(word) if not word.is_empty() else ""
 		_Look.follow_shadow(written)
+		var faded := at < greyed.size() and greyed[at]
+		var cut := (button as TextureRect).texture as AtlasTexture
+		if cut != null:
+			# The reference's pressed button: its sheet's second row, a pixel
+			# lower.
+			cut.region.position.y = GREYED_ROW if faded else 0.0
+		for part: CanvasItem in [button.get_node(^"Key"), written]:
+			part.modulate.a = GREYED_FADE if faded else 1.0
 
 
 ## The bottom line and the choices' windows, above all else on `screen`.

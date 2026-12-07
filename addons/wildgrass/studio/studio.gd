@@ -50,6 +50,9 @@ const MOVEMENT := {
 		[30.0, 12.0]
 	],
 }
+## The reference's Pokédex: the list opening on the species seen, the
+## menu's entry shown while its switch 100 is on.
+const POKEDEX := {"seen_only": true, "condition": "switch_100"}
 ## The reference's switches and variables for battles: no escape, no
 ## experience, its scaled and hard ways; the return point a defeat sends the
 ## player to (set by the nurse's common event), then common event 3; no
@@ -102,9 +105,11 @@ const LABELS: Dictionary[String, String] = {
 	"wg.pokedex.button_infos": "9000:6",
 	"wg.pokedex.button_list": "9000:8",
 	"wg.pokedex.button_quit": "9000:9",
+	"wg.pokedex.button_habitat": "9000:10",
 	"wg.pokedex.button_forms": "9000:11",
 	"wg.pokedex.button_cry": "9000:12",
 	"wg.pokedex.button_back": "9000:13",
+	"wg.pokedex.number": "100050:6",
 	"wg.pokedex.seen": "9000:20",
 	"wg.pokedex.caught": "9000:21",
 	"wg.menu.bag": "100014:2",
@@ -316,6 +321,7 @@ const LABELS: Dictionary[String, String] = {
 ## say; every other code of the line says nothing, as Studio's text parser
 ## leaves it out.
 const LABEL_VALUES: Dictionary[String, Dictionary] = {
+	"wg.pokedex.number": {"NUM3(0000)": "number"},
 	"wg.party.selected": {"PKNICK(0000)": "pokemon"},
 	"wg.party.in_battle": {"PKNICK(0001)": "pokemon"},
 	"wg.party.no_energy": {"PKNICK(0001)": "pokemon"},
@@ -728,10 +734,10 @@ func _summary() -> Dictionary:
 	return _StudioData.summary_config(config_file("settings_config"), config_file("conditions"))
 
 
-## The reference's Pokédex: the regional one if the project has it, the
-## list opening on the species seen.
+## The reference's Pokédex: the regional one if the project has it, and
+## `POKEDEX`.
 func _pokedex() -> Dictionary:
-	var given := {"seen_only": true}
+	var given := POKEDEX.duplicate()
 	if _species.has_regional():
 		given["dexes"] = ["regional"]
 	return given

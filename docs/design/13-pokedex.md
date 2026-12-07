@@ -101,7 +101,7 @@ menu's `pokedex` entry, before Bag, shown while the `pokedex` config's
   `quiet_moves`: the moves make no `cursor` sound (the reference's are
   silent).
 - **The entry**, `pokedex_entry` (`WgPokedexEntryScreen`): the picture, the
-  number and the name; once caught, the genus, the types (their names), the
+  number, the name and the genus; once caught, the types (their names), the
   weight, the height and the description, else question marks. The species
   cries as it opens (`cry_on_open`), and at the config's `cry` key. Up and
   down go to the species seen before or after, stopping at the ends
@@ -148,6 +148,7 @@ menu's `pokedex` entry, before Bag, shown while the `pokedex` config's
 | `csv`: `csvFileId`, `csvTextIndex` | `name`, that text |
 | `regional.json` there | the `pokedex` config's `dexes`: `["regional"]` |
 | the list of the species seen, every species at Y | the `pokedex` config's `seen_only`: true |
+| the menu's Pokédex shown while switch 100 is on | the `pokedex` config's `condition`: `switch_100`; the layer gives it, the map importer writes it into `pokedex.json` |
 | the list and the entry as Studio draws them | `WgStudioPokedexScreen`, `WgStudioPokedexEntryScreen` (feature 27, step 7), named by the importer for `wildgrass/screens/pokedex` and `pokedex_entry` |
 
 A Pokédex of the game's own wins over Studio's.

@@ -136,15 +136,28 @@ func _text(screen: Node, path: String) -> String:
 	return (screen.get_node(path) as Label).text
 
 
+## The key buttons' words, "" for a hidden one, a greyed one's in
+## brackets.
 func _keys(screen: Node) -> Array:
 	return range(4).map(
 		func(at: int) -> String:
-			return (
-				_text(screen, "Keys/Key%d/Word" % at)
-				if _node(screen, "Keys/Key%d" % at).visible
-				else ""
-			)
+			var word := _text(screen, "Keys/Key%d/Word" % at)
+			if not _node(screen, "Keys/Key%d" % at).visible:
+				return ""
+			return "(%s)" % word if _greyed(screen, at) else word
 	)
+
+
+## Key button `at` drawn greyed: the pressed row of its picture, its key
+## and word faded.
+func _greyed(screen: Node, at: int) -> bool:
+	var button := _node(screen, "Keys/Key%d" % at) as TextureRect
+	var row := (button.texture as AtlasTexture).region.position.y
+	var faded := [_node(button, "Key").modulate.a, _node(button, "Word").modulate.a]
+	if row == 20.0 and faded == [0.5, 0.5]:
+		return true
+	assert_array([row, faded]).is_equal([0.0, [1.0, 1.0]])
+	return false
 
 
 ## `text` written in the font's figures, back in digits; anything else a
@@ -315,12 +328,12 @@ func test_the_keys_hide_what_does_nothing() -> void:
 	assert_array(_keys(screen)).is_equal([": infos", "", ": alt. list", ": cancel"])
 	_press("ui_focus_prev")
 	_press("ui_up")
-	assert_array(_keys(screen)).is_equal(["", "", ": alt. list", ": cancel"])
+	assert_array(_keys(screen)).is_equal(["(: infos)", "", ": alt. list", ": cancel"])
 	screen.close()
 	_world.pokedex.config().actions["list"] = ""
 	_world.pokedex.forget(&"mon1")
 	screen = _open()
-	assert_array(_keys(screen)).is_equal(["", "", "", ": cancel"])
+	assert_array(_keys(screen)).is_equal(["(: infos)", "", "", ": cancel"])
 	assert_bool(_node(screen, "Arrow").visible).is_false()
 
 
@@ -346,6 +359,7 @@ func test_the_entry_of_a_species_caught_its_details_in_the_info_panel() -> void:
 		["Background", "Frame", "Face", "Info", "Description", "Cry", "Keys"]
 	)
 	assert_vector(_node(entry, "Info").position).is_equal(Vector2(131, 35))
+	assert_str(_text(entry, "Info/Number")).is_equal("No. 101")
 	assert_str(_text(entry, "Info/Form")).is_equal("MON 0")
 	assert_str(_text(entry, "Info/Genus")).is_equal("Genus 0")
 	assert_str(_text(entry, "Info/Weight")).is_equal("Weight: 310.00 kg")
@@ -355,8 +369,8 @@ func test_the_entry_of_a_species_caught_its_details_in_the_info_panel() -> void:
 	)
 	assert_array(cells).is_equal([Rect2(0, 80, 48, 16), Rect2(0, 144, 48, 16)])
 	assert_str(_text(entry, "Description")).is_equal("The form's own words.")
-	assert_array(_keys(entry)).is_equal(["", "", "", ": cancel"])
-	var places := ["Catch", "Form", "Genus", "Weight", "Height", "Type1", "Type2"].map(
+	assert_array(_keys(entry)).is_equal(["(: habitat)", "(: forms)", "(: cry)", ": cancel"])
+	var places := ["Catch", "Number", "Form", "Genus", "Weight", "Height", "Type1", "Type2"].map(
 		func(path: String) -> Vector2: return _node(entry, "Info/" + path).position
 	)
 	# Each text's box at the reference's place, its letters 2 lower in it.
@@ -364,6 +378,7 @@ func test_the_entry_of_a_species_caught_its_details_in_the_info_panel() -> void:
 		[
 			Vector2(8, 4),
 			Vector2(29, 6),
+			Vector2(29 + 38 + 5, 6),
 			Vector2(9, 29),
 			Vector2(9, 69),
 			Vector2(9, 89),
@@ -407,14 +422,21 @@ func test_the_entry_of_a_species_seen_only_shows_its_face() -> void:
 		_press("ui_down")
 	_press("ui_accept")
 	var entry := _entry()
-	for path: String in ["Catch", "Form", "Genus", "Weight", "Height", "Type1", "Type2"]:
+	for path: String in ["Catch", "Weight", "Height", "Type1", "Type2"]:
 		assert_bool(_node(entry, "Info/" + path).visible).is_false()
+	# Seen: its number, name and genus still.
+	for path: String in ["Number", "Form", "Genus"]:
+		assert_bool(_node(entry, "Info/" + path).visible).is_true()
+	assert_array([_text(entry, "Info/Number"), _text(entry, "Info/Form")]).is_equal(
+		["No. 106", "MON 5"]
+	)
+	assert_str(_text(entry, "Info/Genus")).is_equal("Genus 5")
 	assert_str(_text(entry, "Description")).is_empty()
 	assert_str((_node(entry, "Face/Name").get_child(0) as Label).text).is_equal("MON 5")
 	assert_object(screen).is_not_null()
 
 
-func test_the_entry_in_french_its_form_name_as_written_its_decimal_comma() -> void:
+func test_the_entry_in_french_its_form_name_in_upper_case_its_decimal_comma() -> void:
 	_words.locale = "fr"
 	_words.add_message("wg.pokedex.weight", "Poids : {weight} kg")
 	_words.add_message("wg.decimal_point", ",")
@@ -424,7 +446,7 @@ func test_the_entry_in_french_its_form_name_as_written_its_decimal_comma() -> vo
 	_four()
 	_open()
 	_press("ui_accept")
-	assert_str(_text(_entry(), "Info/Form")).is_equal("Mon 0")
+	assert_str(_text(_entry(), "Info/Form")).is_equal("MON 0")
 	# The language's types' sheet.
 	var cell := (_node(_entry(), "Info/Type1") as TextureRect).texture as AtlasTexture
 	assert_int(cell.atlas.get_height()).is_equal(320)
@@ -447,10 +469,10 @@ func test_the_entry_goes_round_silent_cries_at_its_key_and_shows_the_forms_key()
 	var entry := _entry()
 	assert_array([entry.cry_on_open, entry.wraps, entry.quiet_moves]).is_equal([false, true, true])
 	assert_object((entry.get_node("Cry") as AudioStreamPlayer).stream).is_null()
-	assert_array(_keys(entry)).is_equal(["", ": forms", ": cry", ": cancel"])
+	assert_array(_keys(entry)).is_equal(["(: habitat)", ": forms", ": cry", ": cancel"])
 	_press("ui_focus_next")
 	assert_str(_text(entry, "Info/Form")).is_equal("MON ZERO")
-	assert_array(_keys(entry)).is_equal(["", ": forms", "", ": cancel"])
+	assert_array(_keys(entry)).is_equal(["(: habitat)", ": forms", "(: cry)", ": cancel"])
 	_press("ui_up")
 	assert_str((_node(entry, "Face/Name").get_child(0) as Label).text).is_equal("MON 5")
 
