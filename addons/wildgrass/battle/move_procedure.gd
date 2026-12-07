@@ -50,8 +50,8 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 
 
 ## Whether `move` reaches `target`, its words said if not: "" if it does,
-## else why not (`immunity`, `blocked`, `accuracy`). Its immunity (an
-## ability's, Levitate, then its types'), then what keeps it off
+## else why not (`immunity`, `blocked`, `accuracy`). Its immunity (its
+## types', then an ability's: Levitate), then what keeps it off
 ## (Protect…), then its accuracy.
 func reach(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> StringName:
 	var values := {"pokemon": target.name()}

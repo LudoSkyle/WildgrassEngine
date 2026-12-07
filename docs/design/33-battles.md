@@ -2004,7 +2004,10 @@ Choices:
   Quick Guard and Psychic Terrain read it.
 - `reach()` asks `on_move_ability_immunity()` of the target's effects
   after the types' immunity, never on a move its user aims at itself.
-  Levitate shows no banner, as the reference's.
+  Levitate shows no banner, as the reference's. It keeps Ground moves
+  off even when grounded (Gravity, Smack Down, Iron Ball), as a Flying
+  type does here: the reference lifts both then, which waits for one
+  change of the types' factors.
 - Run Away's words are "{pokemon} fled from battle!" (19:767), with its
   banner; Keen Eye's, "{pokemon}'s accuracy was not lowered!" (19:207).
 - Oblivious keeps off Attract, Captivate and Taunt, as the main games.
