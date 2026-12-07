@@ -38,7 +38,9 @@ func test_the_music_an_event_chose_plays_instead() -> void:
 	_world.fake_audio.battle_music = {"name": &"gym", "volume": 0.8, "pitch": 1.0}
 	_world.inputs.assign(["ui_accept", "ui_accept"])
 	await _world.play(_world.wild(_world.make(&"flamon", [&"tackle"], 5)))
-	assert_array(_world.fake_audio.played.slice(0, 2)).is_equal(["memorize", "music gym 0.8"])
+	assert_array(_world.fake_audio.played.slice(0, 3)).is_equal(
+		["play battle_start", "memorize", "music gym 0.8"]
+	)
 
 
 func test_lost_its_words_then_the_party_healed_where_it_stands() -> void:

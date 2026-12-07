@@ -304,9 +304,10 @@ func return_point() -> Dictionary:
 
 
 ## Plays `battle` on the battle screen, behind its transition, to its end;
-## its result. The battle music (the one an event chose, else the `audio`
-## config's `wild_battle`) plays from its start; the map's music and
-## ambience come back after. The foes knocked out count as defeated. A
+## its result. The `battle_start` sound plays first, on the map. The
+## battle music (the one an event chose, else the `audio` config's
+## `wild_battle`) plays from its start; the map's music and ambience come
+## back after. The foes knocked out count as defeated. A
 ## battle lost, unless it may be, costs money and sends the player to the
 ## return point (`_send_back()`), or with none heals the party where the
 ## player stands; one that may be lost leaves it as it is, as the
@@ -316,6 +317,7 @@ func play(battle: WgBattle) -> StringName:
 		log.warn(&"battle", "no battle screen: the battle is not played")
 		return &""
 	if audio != null:
+		audio.play(&"battle_start")
 		audio.memorize()
 		var chosen: Dictionary = audio.battle_music if audio.battle_music is Dictionary else {}
 		if chosen.is_empty():

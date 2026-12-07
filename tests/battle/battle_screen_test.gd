@@ -38,6 +38,7 @@ func test_a_battle_won_from_the_transition_to_the_map() -> void:
 	)
 	assert_array(_world.fake_audio.played).is_equal(
 		[
+			"play battle_start",
 			"memorize",
 			"play wild_battle",
 			"cry flamon",
