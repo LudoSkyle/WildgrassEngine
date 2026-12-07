@@ -49,8 +49,10 @@ named `Sprite`:
 - It blocks its cell when it shows a sheet and is not `through`
   (`invisible_blocker`: even with none).
 - **Starting.** The action key starts the event the player faces with an
-  `ACTION` page, across a counter too, unless it can be stepped on; then
-  one under the player. `TOUCH` and `EVENT_TOUCH` start it when the
+  `ACTION`, `TOUCH` or `EVENT_TOUCH` page, across a counter too, unless it
+  can be stepped on (as in the reference: what starts when bumped into
+  starts when faced too, a boulder pushed, an elevator's door); then an
+  `ACTION` one under the player. `TOUCH` and `EVENT_TOUCH` start it when the
   player's step ends on it, if it can be stepped on (no sheet, or `through`,
   on a cell not solid); else when a step of the player toward it fails,
   whatever stopped it. `AUTORUN` starts by itself, again each time its list
@@ -345,8 +347,9 @@ headless, by playing its events.
 
 Maps, events and common events are built by the tests. Covered: the last
 page that holds, chosen again as the story changes, no page; blocking; the
-action key, across the event or under the player; touch stepped on and
-bumped into; a moving event found on the cell its step goes to (walking
+action key, across the event or under the player, on a touch event faced
+that blocks, not one stepped on nor under the player, nor a parallel one;
+touch stepped on and bumped into; a moving event found on the cell its step goes to (walking
 away: not talked to, under the player either; walking in: talked to,
 bumped into), none in the air; the event facing the player then turning
 back, the player held, once its step ends when started mid-step, only once;
