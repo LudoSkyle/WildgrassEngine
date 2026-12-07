@@ -1,9 +1,21 @@
-## The terrain of a battle (feature 33, step 5e): electric, grassy, misty
-## or psychic, for the `battle` config's `terrain_turns` (with a Terrain
-## Extender, `terrain_extender_turns`), counting the turn it starts; on its
-## last, it ends with its words, as the reference's. What it does (a
-## grassy terrain's healing, a misty one's guard) comes with step 6.
+## The terrain of a battle (feature 33, steps 5e and 6b): electric,
+## grassy, misty or psychic, for the `battle` config's `terrain_turns`
+## (with a Terrain Extender, `terrain_extender_turns`), counting the turn
+## it starts; on its last, it ends with its words, as the reference's.
+## On the battlers it reaches (`battle_field.gd`'s `on_terrain()`):
+## - electric: their Electric moves × `terrain_boost`; they don't fall
+##   asleep;
+## - grassy: their Grass moves × `terrain_boost`; 1/16 of their max HP
+##   back at each end of turn but its last; Earthquake, Bulldoze and
+##   Magnitude halved against them (the reference never halves them);
+## - misty: no status nor confusion for them; Dragon moves halved against
+##   them;
+## - psychic: their Psychic moves × `terrain_boost`; no priority move hits
+##   them.
 extends WgBattleEffect
+
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 
 ## Its words as it starts; as it ends, `.ended`.
 const STARTED: Dictionary[StringName, String] = {
@@ -12,20 +24,97 @@ const STARTED: Dictionary[StringName, String] = {
 	&"misty_terrain": "wg.battle.misty_terrain",
 	&"psychic_terrain": "wg.battle.psychic_terrain",
 }
+## The type each terrain strengthens, for a user it reaches.
+const BOOSTED: Dictionary[StringName, StringName] = {
+	&"electric_terrain": &"electric",
+	&"grassy_terrain": &"grass",
+	&"psychic_terrain": &"psychic",
+}
+## The moves a grassy terrain halves against a battler it reaches.
+const GRASSY_HALVED: Array[StringName] = [&"earthquake", &"bulldoze", &"magnitude"]
+## What a battler it reaches says, kept from a status or a move.
+const PROTECTED: Dictionary[StringName, String] = {
+	&"electric_terrain": "wg.battle.electric_terrain.protected",
+	&"misty_terrain": "wg.battle.mist.protected",
+	&"psychic_terrain": "wg.battle.psychic_terrain.protected",
+}
 
 ## Turns left, this one counted.
 var turns := 0
 
+var _battle: WeakRef
 
-func _init(terrain: StringName, terrain_turns: int) -> void:
+
+## `battle`: the one it is on, for its numbers and its field (Gravity).
+func _init(terrain: StringName, terrain_turns: int, battle: WgBattle = null) -> void:
 	name = terrain
 	turns = terrain_turns
+	_battle = weakref(battle)
+
+
+func mod1_multiplier(user: WgBattler, target: WgBattler, move: WgMove, _critical: bool) -> float:
+	var battle := _battle.get_ref() as WgBattle
+	if move.type == BOOSTED.get(name, &"") and _BattleField.on_terrain(battle, user):
+		return battle.config.terrain_boost if battle != null else 1.5
+	if (
+		(name == &"misty_terrain" and move.type == &"dragon")
+		or (name == &"grassy_terrain" and move.id in GRASSY_HALVED)
+	):
+		return 0.5 if _BattleField.on_terrain(battle, target) else 1.0
+	return 1.0
+
+
+func on_status_prevention(
+	battle: WgBattle, target: WgBattler, status: StringName, _launcher: WgBattler, move: WgMove
+) -> StringName:
+	if not _BattleField.on_terrain(battle, target):
+		return &""
+	if (
+		(name == &"electric_terrain" and status == &"sleep")
+		or (name == &"misty_terrain" and status != &"flinch")
+	):
+		if move == null or move.category == WgMove.Category.STATUS:
+			battle.say(PROTECTED[name], {"pokemon": target.name()}, target)
+		return PREVENT
+	return &""
+
+
+func on_move_prevention_target(
+	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
+) -> bool:
+	if target == user or not _BattleField.on_terrain(battle, target):
+		return false
+	var status := move.category == WgMove.Category.STATUS
+	var kept := false
+	match name:
+		&"electric_terrain":
+			kept = (
+				status
+				and (
+					move.id == &"yawn"
+					or move.statuses.any(
+						func(given: Dictionary) -> bool: return given.get("status") == &"sleep"
+					)
+				)
+			)
+		&"misty_terrain":
+			kept = status and (move.id == &"yawn" or not move.statuses.is_empty())
+		&"psychic_terrain":
+			kept = move.priority >= 1 and &"protectable" in move.flags
+	if kept:
+		battle.say(PROTECTED[name], {"pokemon": target.name()}, target)
+	return kept
 
 
 func on_end_turn_event(battle: WgBattle) -> void:
 	turns -= 1
 	if turns <= 0:
 		end(battle)
+	elif name == &"grassy_terrain":
+		for battler in _BattleField.by_speed(battle, battle.fighting()):
+			if _BattleField.on_terrain(battle, battler):
+				@warning_ignore("integer_division")
+				_BattleHealth.heal(battle, battler, battler.max_hp / 16)
 
 
 ## It ends now, its words said (another terrain replaces it, or its turns

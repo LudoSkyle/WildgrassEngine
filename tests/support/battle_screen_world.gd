@@ -42,6 +42,7 @@ func _init(suite: GdUnitTestSuite) -> void:
 	battles.maker = pokemon
 	battles.trainer = trainer
 	battles.maps = maps
+	battles.weather = weather
 	battles.story = story
 	battles.bag = bag
 	battles.pokedex = pokedex

@@ -267,8 +267,9 @@ func test_moonlight_gives_back_by_the_weather() -> void:
 		[null, own.max_hp / 2],
 		[&"sunny", own.max_hp * 2 / 3],
 		[&"rain", own.max_hp / 4],
-		[&"sandstorm", own.max_hp / 4],
-		[&"hail", own.max_hp / 4],
+		# Less what a sandstorm and hail cost it at the end of turn (step 6b).
+		[&"sandstorm", own.max_hp / 4 - own.max_hp / 16],
+		[&"hail", own.max_hp / 4 - own.max_hp / 16],
 	]
 	for case: Array in cases:
 		battle.weather = Weather.new(case[0], 9) if case[0] != null else null
@@ -311,16 +312,6 @@ func test_a_pledge_alone_is_a_plain_special_move_of_80() -> void:
 		func(line: String) -> bool: return line.contains("no move procedure")
 	)
 	assert_array(warned).is_empty()
-
-
-# --- Aurora Veil ------------------------------------------------------------
-
-
-func test_aurora_veil_still_fails_in_hail_studio_having_no_words_for_it() -> void:
-	var battle := _plain([&"aurora_veil"])
-	battle.weather = Weather.new(&"hail", 5)
-	assert_array(_turn(battle)).contains(["wg.battle.failed"])
-	assert_array(battle.side_effects[0]).is_empty()
 
 
 # --- The config -------------------------------------------------------------

@@ -1,7 +1,8 @@
-## `reflect` (feature 33, step 5d): Reflect and Light Screen raise their
-## wall on their user's side, "Reflect raised your team's Defense!"; it
-## fails when the side has it already. Aurora Veil fails: Studio has no
-## words for it (a decision for Ludovic, feature 33).
+## `reflect` (feature 33, steps 5d and 6b): Reflect, Light Screen and
+## Aurora Veil raise their wall on their user's side, "Reflect raised your
+## team's Defense!"; it fails when the side has it already, and Aurora
+## Veil fails out of hail felt. Aurora Veil's words are the engine's, the
+## main games' (Studio has none: decision 10).
 extends WgMoveProcedure
 
 const _Wall := preload("res://addons/wildgrass/battle/effects/wall.gd")
@@ -10,11 +11,16 @@ const _Wall := preload("res://addons/wildgrass/battle/effects/wall.gd")
 const RAISED: Dictionary[StringName, String] = {
 	&"reflect": "wg.battle.reflect",
 	&"light_screen": "wg.battle.light_screen",
+	&"aurora_veil": "wg.battle.aurora_veil",
 }
 
 
 func proceed(battle: WgBattle, user: WgBattler, move: WgMove, _targets: Array[WgBattler]) -> bool:
-	if not RAISED.has(move.id) or _BattleStatuses.side_effect(battle, user.side, move.id) != null:
+	if (
+		not RAISED.has(move.id)
+		or _BattleStatuses.side_effect(battle, user.side, move.id) != null
+		or (move.id == &"aurora_veil" and _BattleField.weather_felt(battle) != &"hail")
+	):
 		battle.say("wg.battle.failed")
 		return false
 	var turns := (

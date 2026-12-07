@@ -221,6 +221,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	battles.events = events
 	battles.encounters = encounters
 	battles.quests = quests
+	battles.weather = weather
 	encounters.start = battles.start_wild
 	events.encounters = encounters
 	encounters.items = items

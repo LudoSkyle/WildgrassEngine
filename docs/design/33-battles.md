@@ -1441,7 +1441,8 @@ Words: `protect`, `protected`, `braced`, `endured`, `quick_guard`,
   that side times 0.5 (`wall_factor`), in `mod1`. A critical hit and an
   Infiltrator user go through. Raised already: "But it failed!". Its
   words when raised (18:130, 18:134) and when it ends (18:132, 18:136),
-  by side. Aurora Veil fails: Studio has no words for it (decision 10).
+  by side. Aurora Veil (step 6b, decision 10) does both, raised in hail
+  only.
 - **Brick Break** (`brick_break`): once it reaches its target, it breaks
   the walls on the target's side (Reflect, Light Screen, Aurora Veil),
   each end said once, then hits. Kept off (a Ghost), it breaks nothing.
@@ -1519,7 +1520,7 @@ Words: `rain`, `sunny`, `sandstorm`, `hail`, each with its `.ended`;
   does. The reference says nothing and counts the move a success.
 - A sandstorm and hail say they rage but deal no damage yet: what the
   weather does comes with step 6, as this plan says.
-- Aurora Veil still fails in hail (decision 10).
+- Aurora Veil still fails in hail (decision 10; it works from step 6b).
 
 ### Batch 5f: switches and items
 
@@ -1806,6 +1807,42 @@ terrains and, later, the spikes read it.
   them.
 ×1.5 is the reference's (`terrain_boost`; the main games today: 1.3).
 
+**As built (6b).**
+- The map's weather: `WgBattlesService.play()` reads the category of the
+  weather shown (`WgWeatherService.weather()`), on a map outside only
+  (none is shown inside). A game's weathers need their `category`; the
+  Sample has no weather resource yet, so its battles start with none
+  until it has some.
+- `battle_field.gd` holds `weather_effect()` and `weather_felt()` (the
+  weather felt, none under Air Lock or Cloud Nine), `is_grounded()` and
+  `on_terrain()` (grounded and not out of reach). `battle.gd` is at its
+  20 public methods, so they are not on `WgBattle`.
+- The weather effect keeps a `felt` flag, set each time the effects are
+  asked: its hooks don't get the battle.
+- `effects/weather.gd`'s `start(battle, name, user)` starts a weather for
+  Rain Dance and its kind and for Drizzle and its kind (5 turns, 8 with
+  the rock); the map's never ends (`turns` below 0).
+- The damage formula asks a new hook, `sp_def_multiplier(user, target,
+  move)`, on both, after the defense's stat modifiers.
+- Air Lock and Cloud Nine say "The effects of the weather disappeared."
+  on entering even with no weather, as the reference's.
+- Solar Beam's half power is rounded down (the reference keeps the
+  fraction: Solar Blade 62 instead of 62.5).
+- Weather Ball plays a copy of itself with the weather's type and power
+  100: immunities, damage, effectiveness and the weather's factors read
+  it.
+- Growth: each of its stats +1, +2 in harsh sunlight.
+- A terrain keeps a weak reference to its battle, for `terrain_boost` and
+  Gravity: its hooks don't get the battle either.
+- A terrain's words for a status kept out are said for a status move
+  only (an added effect's is kept out unsaid); Misty Terrain says Mist's
+  line (19:845), as the reference's.
+- Aurora Veil (decision 10): `reflect`'s third wall, failing out of hail
+  felt; `effects/wall.gd` keeps a weak reference to its battle to look
+  for Reflect or Light Screen on its side, which take their category
+  instead. Its four keys are the engine's (`05b-text-keys.md`, no Studio
+  line).
+
 ### Batch 6c and 6d: the abilities read by the first half
 
 Each ability is ported method by method from the reference's class, with
@@ -1978,6 +2015,13 @@ reference is wrong*). Numbers follow the reference (decision 1).
     which Studio doesn't have either. Else: it keeps failing until
     Studio has its lines.
 
+    Chosen (Ludovic, 07/12): the engine gets its keys,
+    `wg.battle.aurora_veil` and `.ended`, each with its `.foe`, in the
+    main games' words; the Sample gives its English and French lines. In
+    hail felt, for 5 turns (8 with a Light Clay), physical and special
+    damage on its side halved, as the walls'; broken by Brick Break and
+    Psychic Fangs; not added to Reflect nor Light Screen. Built in 6b.
+
 ## Where the reference is wrong, and what we do
 
 | The reference | We do |
@@ -2024,7 +2068,8 @@ reference is wrong*). Numbers follow the reference (decision 1).
 | A two-turn move, a recharge or a rampage whose user falls asleep or flinches is counted on through it, by a rule that does the opposite of its name: Hyper Beam can recharge for several turns. | Stopped, it ends (step 5b). |
 | Freeze Shock's charge reads a line about PP; Solar Blade says nothing. | Freeze Shock's own line (19:866); Solar Blade says Solar Beam's (step 5b). |
 | Brick Break breaks the walls after its blow, and says each end twice. | Before its blow, each end once (step 5d). |
-| Aurora Veil's end says Safeguard's line; its other lines are missing from Studio's file 18, an error shown in their place. | It fails, even in hail, until decision 10 (step 5e). |
+| Aurora Veil's end says Safeguard's line; its other lines are missing from Studio's file 18, an error shown in their place. | The engine's own keys in the main games' words, the game's lines for them (decision 10, step 6b). |
+| Aurora Veil adds up with Reflect and Light Screen: a physical move under both is quartered. | They don't add up, as the main games' (step 6b). |
 | A Pokémon trapped (Wrap, Mean Look) that tries to run away loses its turn, with no word that it failed. | It can't, says so, and the player chooses again (step 5c). |
 | Wrap and its kind say their binding words again at each end of turn; their "is hurt by" line is never read. | The binding words once; "is hurt by" at each end of turn (step 5c). |
 | Spiky Shield takes 1/8 of the attacker's HP left. | 1/8 of its max HP, as the main games (step 5c). |

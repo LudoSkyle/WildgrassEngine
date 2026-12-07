@@ -89,6 +89,10 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.obtained": "100019:685",
 	"wg.battle.ate_berry": "100019:776",
 	"wg.battle.restored_with_item": "100019:914",
+	"wg.battle.sandstorm.buffeted": "100019:396",
+	"wg.battle.hail.buffeted": "100019:399",
+	"wg.battle.electric_terrain.protected": "100019:1207",
+	"wg.battle.psychic_terrain.protected": "100059:1872",
 }
 ## Bind and its kind's words (`wg.battle.bind.<move>`): Studio's first line
 ## in file 19, and whether its lines name the two Pokémon. Those of one
@@ -191,6 +195,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.hail": "100018:90",
 	"wg.battle.hail.raging": "100018:99",
 	"wg.battle.hail.ended": "100018:95",
+	"wg.battle.weather_gone": "100018:97",
 	"wg.battle.electric_terrain": "100060:226",
 	"wg.battle.electric_terrain.ended": "100060:227",
 	"wg.battle.grassy_terrain": "100060:222",

@@ -1,0 +1,26 @@
+## Drizzle, Drought, Sand Stream and Snow Warning (feature 33, step 6b), as
+## the reference's: on entering, its banner, then its weather for 5 turns
+## (8 with its rock held), with its words. Already on (even under Air
+## Lock): nothing, unsaid. Snow Warning brings hail, as the reference's
+## (Studio has no snow).
+extends WgAbilityEffect
+
+const _Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
+
+## The weather each ability brings.
+const WEATHERS: Dictionary[StringName, StringName] = {
+	&"drizzle": &"rain",
+	&"drought": &"sunny",
+	&"sand_stream": &"sandstorm",
+	&"snow_warning": &"hail",
+}
+
+
+func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void:
+	var weather: StringName = WEATHERS.get(name, &"")
+	if with != holder or weather.is_empty():
+		return
+	if battle.weather != null and battle.weather.name == weather:
+		return
+	show_banner(battle)
+	_Weather.start(battle, weather, holder)

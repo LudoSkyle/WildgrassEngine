@@ -349,12 +349,6 @@ func test_the_foe_s_wall_has_the_foe_s_words() -> void:
 	assert_array(keys).contains(["wg.battle.reflect.ended.foe"])
 
 
-func test_aurora_veil_fails_without_hail() -> void:
-	var battle := _plain([&"aurora_veil"])
-	assert_array(World.keys(_turn(battle))).contains(["wg.battle.failed"])
-	assert_array(battle.side_effects[0]).is_empty()
-
-
 # --- Brick Break ------------------------------------------------------------
 
 

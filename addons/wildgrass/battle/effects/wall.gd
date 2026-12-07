@@ -1,8 +1,11 @@
-## Reflect and Light Screen (feature 33, step 5d): on a side for the
-## `battle` config's `wall_turns` (`light_clay_turns` with a Light Clay),
-## the damage of the moves of its category on that side's Pokémon times
-## the config's `wall_factor`, unless a critical hit or an Infiltrator's,
-## as the reference's. Its words as it ends.
+## Reflect, Light Screen and Aurora Veil (feature 33, steps 5d and 6b): on
+## a side for the `battle` config's `wall_turns` (`light_clay_turns` with
+## a Light Clay), the damage of the moves of its category on that side's
+## Pokémon times the config's `wall_factor`, unless a critical hit or an
+## Infiltrator's, as the reference's. Aurora Veil takes physical and
+## special moves, but not those Reflect or Light Screen on its side
+## already takes: they don't add up, as the main games' (the reference's
+## do). Its words as it ends.
 extends WgBattleEffect
 
 ## The category each wall weakens.
@@ -14,12 +17,19 @@ const CATEGORIES: Dictionary[StringName, WgMove.Category] = {
 const ENDED: Dictionary[StringName, String] = {
 	&"reflect": "wg.battle.reflect.ended",
 	&"light_screen": "wg.battle.light_screen.ended",
+	&"aurora_veil": "wg.battle.aurora_veil.ended",
+}
+## The wall that takes each category, before Aurora Veil.
+const BY_CATEGORY: Dictionary[WgMove.Category, StringName] = {
+	WgMove.Category.PHYSICAL: &"reflect",
+	WgMove.Category.SPECIAL: &"light_screen",
 }
 
 ## Its side: 0 the player's, 1 the foe's.
 var side := 0
 
 var _factor := 0.5
+var _battle_on: WeakRef
 
 
 func _init(battle: WgBattle, wall: StringName, on_side: int, turns: int) -> void:
@@ -27,16 +37,15 @@ func _init(battle: WgBattle, wall: StringName, on_side: int, turns: int) -> void
 	side = on_side
 	counter = turns
 	_factor = battle.config.wall_factor
+	_battle_on = weakref(battle)
 
 
 func mod1_multiplier(user: WgBattler, target: WgBattler, move: WgMove, critical: bool) -> float:
-	if (
-		target.side != side
-		or critical
-		or user.ability == &"infiltrator"
-		or not CATEGORIES.has(name)
-		or move.category != CATEGORIES[name]
-	):
+	if target.side != side or critical or user.ability == &"infiltrator":
+		return 1.0
+	if name == &"aurora_veil":
+		return _factor if BY_CATEGORY.has(move.category) and not _walled(move.category) else 1.0
+	if not CATEGORIES.has(name) or move.category != CATEGORIES[name]:
 		return 1.0
 	return _factor
 
@@ -44,3 +53,14 @@ func mod1_multiplier(user: WgBattler, target: WgBattler, move: WgMove, critical:
 func on_delete(battle: WgBattle) -> void:
 	if ENDED.has(name):
 		battle.say(ENDED[name] + ("" if side == 0 else ".foe"))
+
+
+## True if Reflect or Light Screen on its side takes `category` already.
+func _walled(category: WgMove.Category) -> bool:
+	var battle := _battle_on.get_ref() as WgBattle
+	if battle == null:
+		return false
+	for wall: WgBattleEffect in battle.side_effects[side]:
+		if wall.name == BY_CATEGORY[category] and not wall.is_dead():
+			return true
+	return false

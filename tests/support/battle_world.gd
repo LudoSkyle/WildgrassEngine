@@ -19,6 +19,7 @@ const TYPES := {
 	&"flying": {},
 	&"fighting": {&"ghost": 0.0},
 	&"psychic": {},
+	&"dragon": {},
 }
 ## Species -> its types; every base stat 100.
 const SPECIES := {
@@ -462,6 +463,27 @@ func _weather_moves() -> void:
 		[&"fire_pledge", &"fire"], [&"grass_pledge", &"grass"], [&"water_pledge", &"water"]
 	]:
 		_move(move[0], move[1], WgMove.Category.SPECIAL, 80, {"accuracy": 100, "effect": &"pledge"})
+	# Those that read the weather (step 6b).
+	var special := WgMove.Category.SPECIAL
+	_move(&"solar_beam", &"grass", special, 120, {"effect": &"solar_beam"})
+	_move(&"thunder", &"electric", special, 110, {"accuracy": 70, "effect": &"thunder"})
+	_move(&"hurricane", &"flying", special, 110, {"accuracy": 70, "effect": &"hurricane"})
+	_move(&"blizzard", &"ice", special, 110, {"accuracy": 70})
+	_move(&"weather_ball", &"normal", special, 50, {"effect": &"weather_ball"})
+	# Those a terrain reads.
+	var physical := WgMove.Category.PHYSICAL
+	_move(&"vine_whip", &"grass", physical, 45)
+	_move(&"confusion", &"psychic", special, 50)
+	_move(&"dragon_breath", &"dragon", special, 60)
+	_move(&"aqua_jet", &"water", physical, 40, {"priority": 1, "flags": [&"protectable"]})
+	var growth := [{"stat": &"attack", "stages": 1}, {"stat": &"special_attack", "stages": 1}]
+	_move(
+		&"growth",
+		&"normal",
+		status,
+		0,
+		own.merged({"effect": &"growth", "stat_changes": growth}, true)
+	)
 
 
 func _switch_moves() -> void:

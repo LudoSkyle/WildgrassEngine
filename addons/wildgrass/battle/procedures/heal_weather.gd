@@ -2,16 +2,17 @@
 ## Synthesis; `heal`, by the weather: the `battle` config's
 ## `heal_weather_part` with none, `heal_weather_sun_part` in harsh
 ## sunlight, `heal_weather_other_part` in another weather (the reference:
-## 1/2, 2/3, 1/4).
+## 1/2, 2/3, 1/4). The weather felt: none under Air Lock (step 6b).
 extends "res://addons/wildgrass/battle/procedures/heal.gd"
 
 
 func amount_of(battle: WgBattle, target: WgBattler) -> int:
+	var weather := _BattleField.weather_felt(battle)
 	var part := battle.config.heal_weather_part
-	if battle.weather != null:
+	if not weather.is_empty():
 		part = (
 			battle.config.heal_weather_sun_part
-			if battle.weather.name == &"sunny"
+			if weather == &"sunny"
 			else battle.config.heal_weather_other_part
 		)
 	@warning_ignore("integer_division")
