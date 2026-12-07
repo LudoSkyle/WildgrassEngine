@@ -78,6 +78,9 @@ var berries: WgBerriesService
 var party: WgPartyService
 ## The wild encounters an event's wild battle meets (feature 31).
 var encounters: WgEncountersService
+## Battles lost that sent the player back (feature 33): a list whose wild
+## battle ended so stops, a parallel one too (its run's `meet_wild()`).
+var sent_back := 0
 var pokemon: WgPokemonService
 var trainer: WgTrainerService
 var species: WgSpeciesService
