@@ -9,6 +9,9 @@ extends WgConfig
 @export var fade_seconds := 0.25
 ## The map each number names, for a transfer by variables (an event's).
 @export var numbers: Dictionary[int, StringName] = {}
+## How many maps stay read once left (their scenes kept in memory): a warp
+## back to one, or to a map linked to it, reads no file. 0 keeps none.
+@export var kept_maps := 12
 ## Physics layer number (1 to 32) whose polygons make a cell solid, per level:
 ## by default the ground and a bridge's deck.
 @export var solid_layers: Array[int] = [1, 2]
@@ -24,6 +27,9 @@ func _validate() -> PackedStringArray:
 	if fade_seconds < 0.0:
 		problems.append("fade_seconds cannot be negative, got %s; using 0" % fade_seconds)
 		fade_seconds = 0.0
+	if kept_maps < 0:
+		problems.append("kept_maps cannot be negative, got %d; using 0" % kept_maps)
+		kept_maps = 0
 	if not _valid_layers():
 		problems.append(
 			(

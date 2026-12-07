@@ -52,6 +52,9 @@ var _ids: Dictionary[WgMap, StringName] = {}
 var _generation := 0
 ## Background loads asked for and not collected yet: path -> requests.
 var _requested: Dictionary[String, int] = {}
+## The scenes of the maps read last, the oldest first (the `map` config's
+## `kept_maps`): read again from memory, not from their file.
+var _kept: Dictionary[String, PackedScene] = {}
 
 
 func _init(
@@ -303,7 +306,27 @@ func _instantiate(map_id: StringName) -> WgMap:
 	if not ResourceLoader.exists(path):
 		_log.error(&"maps", "unknown map '%s' (no %s)" % [map_id, path])
 		return null
-	return _instantiate_scene(load(path) as PackedScene, path, map_id)
+	return _instantiate_scene(_scene_of(path), path, map_id)
+
+
+## The scene of `path`: a kept one, else read from its file and kept.
+func _scene_of(path: String) -> PackedScene:
+	var packed: PackedScene = _kept.get(path)
+	if packed == null:
+		packed = load(path) as PackedScene
+	_keep(path, packed)
+	return packed
+
+
+## Keeps `packed` as the scene read last; the oldest beyond `kept_maps` go.
+func _keep(path: String, packed: PackedScene) -> void:
+	_kept.erase(path)
+	var most := (_config.get_config(&"map") as WgMapConfig).kept_maps
+	if packed == null or most == 0:
+		return
+	_kept[path] = packed
+	while _kept.size() > most:
+		_kept.erase(_kept.keys()[0])
 
 
 ## Builds a map from its scene; the `map_built` hook sees it before it enters
@@ -450,6 +473,7 @@ func _load_neighbours(links: Array[WgMapLink]) -> void:
 				continue
 			waiting.erase(link)
 			var packed := _collect(path)
+			_keep(path, packed)
 			if generation != _generation or not _host_alive():
 				continue
 			var neighbour := _instantiate_scene(packed, path, link.map)

@@ -218,6 +218,41 @@ func test_a_warp_during_a_warp_is_ignored() -> void:
 	assert_that(_maps.current_id).is_equal(&"town")
 
 
+func _is_read(map_id: String) -> bool:
+	return ResourceLoader.has_cached(_sandbox.root + "maps/%s.tscn" % map_id)
+
+
+func test_a_map_left_stays_read_and_comes_back_fresh() -> void:
+	_town_and_house()
+	await _maps.go_to(&"town", &"Spawn")
+	var town := _maps.current
+	await _maps.go_to(&"house", &"Mat")
+	# Its scene kept: a warp back reads no file.
+	assert_array([_is_read("town"), _is_read("house")]).is_equal([true, true])
+	assert_bool(await _maps.go_to(&"town", &"Spawn")).is_true()
+	assert_bool(is_instance_valid(town)).is_false()
+	assert_that(_maps.current_id).is_equal(&"town")
+	assert_object(_maps.current.find_point(&"HouseDoor")).is_not_null()
+
+
+func test_kept_maps_says_how_many_maps_stay_read() -> void:
+	_sandbox.write_json("config/map.json", {"kept_maps": 1})
+	_town_and_house()
+	await _maps.go_to(&"town", &"Spawn")
+	await _maps.go_to(&"house", &"Mat")
+	assert_array([_is_read("town"), _is_read("house")]).is_equal([false, true])
+	await _maps.go_to(&"town", &"Spawn")
+	assert_array([_is_read("town"), _is_read("house")]).is_equal([true, false])
+
+
+func test_no_map_stays_read_with_kept_maps_0() -> void:
+	_sandbox.write_json("config/map.json", {"kept_maps": 0})
+	_town_and_house()
+	await _maps.go_to(&"town", &"Spawn")
+	await _maps.go_to(&"house", &"Mat")
+	assert_bool(_is_read("town")).is_false()
+
+
 func test_reload_gives_a_fresh_map_and_keeps_the_traveller_in_place() -> void:
 	_town_and_house()
 	await _maps.go_to(&"town", &"Spawn")
