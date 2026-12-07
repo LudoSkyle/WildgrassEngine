@@ -287,7 +287,11 @@ shadow; font 0 unless said.
   widest choice and 36; each in a box at +24, +3 + 16 i, 16 high, in color 0, the
   windowskins' `cursor` at +8, +3 + 16 i; up and down go round; cancel
   answers as the question says (the last choice, or nothing for where to
-  register). The engine's bag screen asks through `_choose()`, which a look
+  register). As the reference, no key is taken in the first quarter of a
+  second the choices show (`CHOICE_WAIT`, its `display_choice`), and up
+  and down rest 0.15 s after each move (`CHOICE_REST`, its choice window's
+  `cool_down`), confirm and cancel taken meanwhile; a key held goes again
+  as the engine repeats it. The engine's bag screen asks through `_choose()`, which a look
   replaces; what follows (how many to toss, sorted) is said in the message
   box, as the reference's.
 - **Sounds**: moving and turning `cursor`, closing `cancel` (the engine's
@@ -314,8 +318,6 @@ shadow; font 0 unless said.
 
 ### Not yet (the bag)
 
-- The reference's choices wait a quarter of a second before taking a key,
-  and a sixth after each move: ours take keys at once.
 - The mouse; the shop's price and the `berry` mode.
 
 ## Step 4: the party
@@ -386,7 +388,7 @@ For every Studio screen (the bag's too), measured on Studio's pictures:
   key bar stays), fading in 8 frames and out in 8; the question on the
   bottom line; the choices in the bag's windows, their corner at the
   place + (53, 32), moved up all their rows but one when they would cover
-  the bar, as the reference.
+  the bar, as the reference; waiting and resting as the bag's.
 
 ### What we do better
 
@@ -407,8 +409,6 @@ the same but the egg's note (Studio shows none; ours, `Impossible`).
 
 ### Not yet (the party)
 
-- As the bag's, the choices take keys at once (the reference waits a
-  quarter of a second).
 - The mouse.
 
 ## Step 5: the summary

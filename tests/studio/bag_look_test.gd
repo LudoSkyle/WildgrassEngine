@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # reference draws it; pictures made by the test, their sizes Studio's.
 
 const World := preload("res://tests/support/walking_world.gd")
+const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 
 var _world: World
 var _folder := ""
@@ -101,6 +102,13 @@ func _press(action: String) -> void:
 	event.action = action
 	event.pressed = true
 	_world.screens.handle_input(event)
+
+
+## The choices' first wait gone by, as the reference waits before taking a
+## key; `rest`: the rest after a move instead.
+func _waited(screen: Node, rest := false) -> void:
+	var frame := screen.get("_frame") as _Frame
+	frame.advance(_Frame.CHOICE_REST if rest else _Frame.CHOICE_WAIT)
 
 
 func _node(screen: WgStudioBagScreen, path: String) -> Control:
@@ -298,6 +306,7 @@ func test_while_asking_the_screen_is_shaded_as_its_info_is() -> void:
 	_press("ui_accept")
 	assert_bool(_node(screen, "CompactShade").visible).is_true()
 	assert_bool(_node(screen, "WideShade").visible).is_false()
+	_waited(screen)
 	_press("ui_cancel")
 	await get_tree().process_frame
 	assert_bool(_node(screen, "CompactShade").visible).is_false()
@@ -422,9 +431,12 @@ func test_an_item_s_choices_in_button_windows_its_question_on_the_bottom_line() 
 	assert_float(choices.position.y).is_equal(200.0 - 16 * 3)
 	assert_float(choices.size.y).is_equal(16.0 * 3 + 6)
 	assert_that(_node(screen, "Choices/Cursor").position).is_equal(Vector2(8, 3))
+	_waited(screen)
 	_press("ui_up")
 	assert_that(_node(screen, "Choices/Cursor").position).is_equal(Vector2(8, 35))
+	_waited(screen, true)
 	_press("ui_down")
+	_waited(screen, true)
 	_press("ui_down")
 	assert_int(screen.choice).is_equal(1)
 	# Toss: one only, asked in the message box, as the reference.
@@ -439,8 +451,10 @@ func test_cancel_answers_as_the_question_says_and_the_keys_come_back() -> void:
 	(_world.items.item(&"potion_0") as WgItem).usable = true
 	var screen := _open()
 	_press("ui_accept")
+	_waited(screen)
 	_press("ui_accept")
 	await get_tree().process_frame
+	_waited(screen)
 	# Register: where, the four keys and Favourite; cancel registers nothing.
 	assert_array(_choices(screen)).is_equal(["↑", "←", "↓", "→", "Favourite"])
 	assert_str((_node(screen, "Line/Text") as Label).text).is_equal("Register Potion 0 where?")
@@ -459,6 +473,7 @@ func test_cancel_answers_as_the_question_says_and_the_keys_come_back() -> void:
 	assert_array(_choices(screen)).is_equal(
 		["By Name", "By Number", "Favourites first", "Search", "Cancel"]
 	)
+	_waited(screen)
 	_press("ui_cancel")
 	await get_tree().process_frame
 	assert_bool(screen.is_closed()).is_false()

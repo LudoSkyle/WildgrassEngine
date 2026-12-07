@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # reference draws it; pictures made by the test, their sizes Studio's.
 
 const World := preload("res://tests/support/walking_world.gd")
+const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 
 var _world: World
 var _folder := ""
@@ -118,6 +119,13 @@ func _press(action: String) -> void:
 	_world.screens.handle_input(event)
 
 
+## The choices' first wait gone by, as the reference waits before taking a
+## key; `rest`: the rest after a move instead.
+func _waited(screen: Node, rest := false) -> void:
+	var frame := screen.get("_frame") as _Frame
+	frame.advance(_Frame.CHOICE_REST if rest else _Frame.CHOICE_WAIT)
+
+
 func _place(screen: WgStudioPartyScreen, at: int) -> WgStudioPartyPlace:
 	return screen.get_node("Places").get_child(at) as WgStudioPartyPlace
 
@@ -226,6 +234,7 @@ func test_asking_darkens_all_but_the_place_its_choices_by_the_place() -> void:
 	var choices := screen.get_node("Choices") as Control
 	# By the place, at +53, +32.
 	assert_that(choices.position).is_equal(Vector2(15 + 53, 7 + 32))
+	_waited(screen)
 	_press("ui_cancel")
 	await get_tree().process_frame
 	assert_int(screen.choice).is_equal(-1)
@@ -248,6 +257,7 @@ func test_the_right_column_s_choices_stay_on_the_screen_and_above_the_bar() -> v
 	assert_float(choices.position.y + choices.size.y).is_less_equal(214.0)
 	# The last place's four rows: up three rows, as the reference; a wide
 	# window kept within the screen, where the reference lets it go past.
+	_waited(screen)
 	_press("ui_cancel")
 	await get_tree().process_frame
 	assert_int(screen.index).is_equal(5)
@@ -337,6 +347,47 @@ func test_pictures_are_found_as_the_reference_finds_them_in_the_game_s_language(
 	assert_object(screen._frame.picture("team/nothing")).is_null()
 
 
+func test_the_choices_wait_a_quarter_second_then_rest_after_each_move() -> void:
+	_party(2)
+	var screen := _open()
+	var answers: Array[int] = []
+	screen._frame.chosen.connect(func(picked: int) -> void: answers.append(picked))
+	_press("ui_accept")
+	# The first quarter second: no key taken, the cursor kept.
+	_press("ui_down")
+	_press("ui_accept")
+	_press("ui_cancel")
+	assert_int(screen.choice).is_equal(0)
+	assert_array(answers).is_empty()
+	screen._frame.advance(0.24)
+	_press("ui_down")
+	assert_int(screen.choice).is_equal(0)
+	screen._frame.advance(0.02)
+	_press("ui_down")
+	assert_int(screen.choice).is_equal(1)
+	# A move rests up and down 0.15 s; confirm still taken.
+	_press("ui_down")
+	assert_int(screen.choice).is_equal(1)
+	screen._frame.advance(0.14)
+	_press("ui_up")
+	assert_int(screen.choice).is_equal(1)
+	screen._frame.advance(0.02)
+	_press("ui_up")
+	assert_int(screen.choice).is_equal(0)
+	_press("ui_accept")
+	assert_array(answers).is_equal([0])
+	await get_tree().process_frame
+	# Asked again: the wait again, the rest gone.
+	_press("ui_cancel")
+	await get_tree().process_frame
+	_press("ui_accept")
+	_press("ui_down")
+	assert_int(screen.choice).is_equal(0)
+	screen._frame.advance(0.25)
+	_press("ui_down")
+	assert_int(screen.choice).is_equal(1)
+
+
 func test_cancel_answers_the_last_choice_and_the_mode_s_question_comes_back() -> void:
 	_party(2)
 	var screen := _open(&"team", {"count": 1})
@@ -350,6 +401,7 @@ func test_cancel_answers_the_last_choice_and_the_mode_s_question_comes_back() ->
 		. size()
 	)
 	assert_int(shown).is_greater(1)
+	_waited(screen)
 	_press("ui_cancel")
 	await get_tree().process_frame
 	assert_array(answers).is_equal([shown - 1])
@@ -369,6 +421,7 @@ func test_on_the_menu_and_in_a_battle_no_cancel_choice_the_key_answers_none() ->
 			if child is Label:
 				shown.append((child as Label).text)
 		assert_bool(shown.has("Cancel")).is_false()
+		_waited(screen)
 		_press("ui_cancel")
 		await get_tree().process_frame
 		# One past the last: none taken.
@@ -388,15 +441,14 @@ func test_cancel_s_key_is_hidden_when_the_screen_can_t_be_left() -> void:
 
 
 func test_a_text_stands_in_its_box_as_the_reference_writes_it() -> void:
-	var Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 	# Measured on Studio's own pictures: font 0 (13, ascent 10) in boxes of
 	# 16 and 23, font 20 (11, ascent 9) in a box of 13.
-	assert_float(Frame.text_top(17, 16, 13, 10)).is_equal(19.0)
-	assert_float(Frame.text_top(0, 23, 13, 10)).is_equal(6.0)
-	assert_float(Frame.text_top(39, 13, 11, 9)).is_equal(40.0)
-	assert_float(Frame.text_top(4, 13, 13, 10)).is_equal(5.0)
+	assert_float(_Frame.text_top(17, 16, 13, 10)).is_equal(19.0)
+	assert_float(_Frame.text_top(0, 23, 13, 10)).is_equal(6.0)
+	assert_float(_Frame.text_top(39, 13, 11, 9)).is_equal(40.0)
+	assert_float(_Frame.text_top(4, 13, 13, 10)).is_equal(5.0)
 	# A long text: a line every 16 for font 0's 13.
-	assert_int(Frame.line_gap(16, 10.0, 3.0)).is_equal(3)
+	assert_int(_Frame.line_gap(16, 10.0, 3.0)).is_equal(3)
 
 
 func test_each_place_s_text_stands_in_its_box_and_pictures_are_found_once() -> void:
