@@ -93,6 +93,7 @@ const LABELS: Dictionary[String, String] = {
 	"wg.yes": "100011:27",
 	"wg.naming.hint": "9000:162",
 	"wg.naming.phrase": "9000:163",
+	"wg.naming.player": "100043:0",
 	"wg.naming.nickname": "100043:5",
 	"wg.box.name": "100016:1",
 	"wg.trainer.boy": "9000:2",

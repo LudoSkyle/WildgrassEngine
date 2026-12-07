@@ -49,8 +49,9 @@ The sample's own start (the Hub's boat) goes: its new game starts on
 RPG Maker's *Name Input Processing* (303: actor 1, at most n letters):
 `WgEventNameInput`, the engine's naming screen, `WgNamingScreen`
 (`naming`), as the reference's: the map behind, blurred; a window with
-the player's sheet (its first cell), a phrase (`wg.naming.phrase`: "How
-would you name {name}?"), the name so far in as many slots as it may have
+the player's sheet (its first cell), a phrase (`wg.naming.player`: "What
+is your name?", Studio's 43:0, as the reference asks the player; a game
+opening it itself: `wg.naming.phrase`, "How would you name {name}?"), the name so far in as many slots as it may have
 letters, the next one blinking; a hint below (`wg.naming.hint`). Typed on
 a keyboard, as the reference's: a letter adds itself, Backspace erases,
 Ctrl+V pastes, Enter confirms the name typed, or the one it started with
@@ -59,6 +60,14 @@ none). It starts with the trainer's name; the name confirmed is the
 trainer's. The list waits until it closes. A game opens it with
 `Wildgrass.screens.open(&"naming", {"name": …, "max": 12})`, its `result`
 once `closed`. Another actor's: reported.
+
+A Pokémon's nickname opens it with `pokemon` in place of the character:
+its icon's first drawing, its foot where the character's is, the next
+drawing as on the party screen (feature 25: slower with less HP or a
+status, still asleep or fainted), as the reference's. An `icon` given
+alone shows its first drawing, still. A game's scene may make its own
+slots (`_make_slot()`): Studio's draws them as Studio does (feature 27,
+step 9).
 
 ## Left for later, reported
 

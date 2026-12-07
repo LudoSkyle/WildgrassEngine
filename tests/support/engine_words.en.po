@@ -513,6 +513,9 @@ msgstr "Use your keyboard and press ENTER"
 msgid "wg.naming.phrase"
 msgstr "How would you name {name}?"
 
+msgid "wg.naming.player"
+msgstr "What is your name?"
+
 msgid "wg.menu.pokemon"
 msgstr "Pokémon"
 

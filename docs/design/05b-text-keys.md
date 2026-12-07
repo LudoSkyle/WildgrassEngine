@@ -28,6 +28,7 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.trainer.girl` | the girl's name at a new game | `9000:3` |
 | `wg.naming.phrase` | How would you name {name}? (the naming screen, feature 24; Studio's `%<name>s` read as `{name}`) | `9000:163` |
 | `wg.naming.hint` | Use your keyboard and press ENTER | `9000:162` |
+| `wg.naming.player` | What is your name? (the naming screen's phrase for the player, feature 24) | `100043:0` |
 
 ## Pause menu
 
