@@ -465,6 +465,24 @@ func first_alive() -> WgPokemon:
 	return null
 
 
+## The `save_summary` hook: a game's card shows its party's icons, each
+## Pokémon as `{species, form, shiny, female, egg, status, hp_rate}`.
+func save_summary(summary: Dictionary, _slot: int) -> Dictionary:
+	summary["party"] = _pokemon.map(
+		func(pokemon: WgPokemon) -> Dictionary:
+			return {
+				"species": str(pokemon.species),
+				"form": pokemon.form,
+				"shiny": pokemon.is_shiny(),
+				"female": pokemon.gender == WgPokemon.Gender.FEMALE,
+				"egg": pokemon.is_egg(),
+				"status": str(pokemon.status),
+				"hp_rate": clampf(float(pokemon.hp) / maxi(pokemon.max_hp(), 1), 0.0, 1.0),
+			}
+	)
+	return summary
+
+
 ## The `party` part of a saved game: each Pokémon as data.
 func state() -> Dictionary:
 	return {

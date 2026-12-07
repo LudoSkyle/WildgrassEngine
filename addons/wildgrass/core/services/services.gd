@@ -342,6 +342,22 @@ func _add_parts() -> void:
 	hooks.add(&"save_summary", &"wildgrass_clock", clock.save_summary)
 	hooks.add(&"save_summary", &"wildgrass_map", walkers.map_summary)
 	hooks.add(&"save_summary", &"wildgrass_pokedex", pokedex.save_summary)
+	hooks.add(&"save_summary", &"wildgrass_zone", zones.save_summary)
+	hooks.add(&"save_summary", &"wildgrass_trainer", trainer.save_summary)
+	hooks.add(&"save_summary", &"wildgrass_party", party.save_summary)
+	hooks.add(&"save_summary", &"wildgrass_look", player_look.save_summary)
+	hooks.add(&"save_summary", &"wildgrass_badges", _badges_summary)
+
+
+## The `save_summary` hook: a game's card shows its badges, the value of
+## the `battle` config's `badges_variable` (none: 0, until the engine has
+## badges).
+func _badges_summary(summary: Dictionary, _slot: int) -> Dictionary:
+	var battle_config := config.get_config(&"battle") as WgBattleConfig
+	var variable := battle_config.badges_variable if battle_config != null else ""
+	var value: Variant = story.value(StringName(variable)) if not variable.is_empty() else 0
+	summary["badges"] = maxi(int(value) if value is int or value is float else 0, 0)
+	return summary
 
 
 ## The engine's entries of the pause menu every game has, in order (the

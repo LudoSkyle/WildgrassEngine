@@ -153,10 +153,18 @@ static func bar_state(rate: float) -> int:
 ## Seconds each drawing of `shown`'s icon stays, as the reference: slower
 ## with less HP, slower again with a status; 0 (still) asleep or fainted.
 static func icon_step(shown: WgPokemon) -> float:
-	if shown.status == &"sleep" or not shown.is_alive():
+	return icon_step_of(
+		shown.status, clampf(float(shown.hp) / maxi(shown.max_hp(), 1), 0.0, 1.0), shown.is_alive()
+	)
+
+
+## `icon_step()` from a status, the HP's rate left and whether it lives (a
+## game's card, from its summary).
+static func icon_step_of(status: StringName, hp_rate: float, alive: bool) -> float:
+	if status == &"sleep" or not alive:
 		return 0.0
-	var lost := 1.0 - clampf(float(shown.hp) / maxi(shown.max_hp(), 1), 0.0, 1.0)
-	if not shown.status.is_empty():
+	var lost := 1.0 - clampf(hp_rate, 0.0, 1.0)
+	if not status.is_empty():
 		return (20.0 + lost * 120.0) / 60.0
 	return (10.0 + lost * 60.0) / 60.0
 

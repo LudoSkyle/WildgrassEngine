@@ -37,6 +37,15 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 ## Seconds the saved text stays, then the screen closes by itself.
 @export var saved_seconds := 1.0
 
+@export_group("Steps")
+## True: "Would you like to save the game?" before writing.
+@export var ask_to_save := true
+## True: a file holding a game is written over only once the player agrees.
+@export var ask_to_overwrite := true
+## True: "The game was saved." once written; false: the screen closes at
+## once (a failure is always said).
+@export var say_saved := true
+
 var save: _Save
 var dialogue: _Dialogue
 var texts: _Texts
@@ -55,9 +64,14 @@ func _on_open(_args: Dictionary) -> void:
 	_run.call_deferred()
 
 
-## Where a game is and how long it was played, as a card shows them.
-static func describe(summary: Dictionary) -> Dictionary:
-	var where := str(summary.get("zone", ""))
+## Where a game is and how long it was played, as a card shows them: the
+## zone's name (its label read through `texts`), else the zone, else the map.
+static func describe(summary: Dictionary, texts: _Texts = null) -> Dictionary:
+	var where := str(summary.get("place", ""))
+	if not where.is_empty() and texts != null:
+		where = texts.label(where)
+	if where.is_empty() or texts == null:
+		where = str(summary.get("zone", ""))
 	if where.is_empty():
 		where = str(summary.get("map", ""))
 	var seconds := int(float(summary.get("seconds", 0.0)))
@@ -67,19 +81,20 @@ static func describe(summary: Dictionary) -> Dictionary:
 func _run() -> void:
 	if is_closed():
 		return
-	var target := save.slot if save.slot > 0 else save.first_empty()
-	if save.config().save_anywhere:
-		target = await _ask_file(target)
-		if target <= 0:
-			_end(false)
-			return
-	if not await dialogue.confirm(save_text):
+	var target := await _choose_file(save.slot if save.slot > 0 else save.first_empty())
+	if target <= 0 or is_closed():
 		_end(false)
 		return
-	if save.has(target) and not await dialogue.confirm(overwrite_text):
+	if ask_to_save and not await dialogue.confirm(save_text):
+		_end(false)
+		return
+	if ask_to_overwrite and save.has(target) and not await dialogue.confirm(overwrite_text):
 		_end(false)
 		return
 	var written := save.write(target)
+	if written and not say_saved:
+		_end(true)
+		return
 	await dialogue.say(
 		saved_text if written else failed_text,
 		{"locked": written, "auto": saved_seconds if written else 0.0}
@@ -87,13 +102,22 @@ func _run() -> void:
 	_end(written)
 
 
-## The file chosen, 0 if cancelled.
+## The file to write, 0 to write none: `current`, the game's (else the
+## first free one), or, when the game may be written in any, the one asked
+## for (`_ask_file()`). A game's screen may show its own choice here.
+func _choose_file(current: int) -> int:
+	if save.config().save_anywhere:
+		return await _ask_file(current)
+	return current
+
+
+## The file chosen in the message box, 0 if cancelled.
 func _ask_file(current: int) -> int:
 	var shown := save.slots()
 	var choices: Array = []
 	for number in shown:
 		var summary := save.summary(number)
-		var values := describe(summary)
+		var values := describe(summary, texts)
 		values["slot"] = number
 		choices.append(
 			texts.label(
@@ -107,7 +131,7 @@ func _ask_file(current: int) -> int:
 
 
 func _show_summary(summary: Dictionary) -> void:
-	var shown := describe(summary)
+	var shown := describe(summary, texts)
 	var place_label := get_node_or_null(place) as Label
 	if place_label != null:
 		place_label.text = shown["place"]

@@ -282,10 +282,71 @@ func test_a_summary_shows_the_play_time_and_what_the_game_adds() -> void:
 	)
 	_world.clock.advance(60.0)
 	_world.save.write(1)
-	assert_that(_world.save.summary(1)).is_equal(
-		{"seconds": 60.0, "map": "", "zone": "", "pokedex": 0.0, "name": "Ludo 1"}
+	(
+		assert_that(_world.save.summary(1))
+		. is_equal(
+			{
+				"seconds": 60.0,
+				"map": "",
+				"zone": "",
+				"pokedex": 0.0,
+				"name": "Ludo 1",
+				"girl": false,
+				"party": [],
+				"character": "",
+				"badges": 0.0,
+			}
+		)
 	)
 	assert_that(_world.save.summary(2)).is_equal({})
+
+
+func test_a_summary_names_the_player_the_zone_the_badges_and_the_sheet_shown() -> void:
+	_world.trainer.girl = true
+	_world.trainer.girl_name = "Lyra"
+	_world.sandbox.write_json("config/battle.json", {"badges_variable": "badges"})
+	_world.story.set_value(&"badges", 3)
+	var zone := WgZone.new()
+	zone.id = &"harbour"
+	zone.name = "zone.harbour"
+	_world.zones.register(zone)
+	_world.map().zone = &"harbour"
+	var sheets: Array[Texture2D] = []
+	for name: String in ["own", "walk", "run", "set"]:
+		var sheet := ImageTexture.create_from_image(Image.create(8, 8, false, Image.FORMAT_RGBA8))
+		sheet.take_over_path("res://tests/%s.png" % name)
+		sheets.append(sheet)
+	var player := WgWalker.new()
+	var sprite := WgCharacterSprite.new()
+	sprite.name = "Sprite"
+	sprite.sheet = sheets[0]
+	player.add_child(sprite)
+	_world.maps.current.entities_node().add_child(player)
+	player.set_process(false)
+	_world.maps.traveller = player
+	var summary: Dictionary = _world.save.summary_now()
+	assert_array([summary["name"], summary["girl"], summary["badges"], summary["place"]]).is_equal(
+		["Lyra", true, 3, "zone.harbour"]
+	)
+	assert_str(summary["character"]).is_equal("res://tests/own.png")
+	# The look's walking sheet for the one played, even running; a sheet a
+	# list set while it shows.
+	var look := WgPlayerLook.new()
+	look.boy.assign({&"walk": sheets[0]})
+	look.girl.assign({&"walk": sheets[1], &"run": sheets[2]})
+	_world.player_look.set_look(look)
+	assert_str(_world.save.summary_now()["character"]).is_equal("res://tests/walk.png")
+	_world.player_look.show_graphic(sheets[3])
+	assert_str(_world.save.summary_now()["character"]).is_equal("res://tests/set.png")
+	# A count below 0: none.
+	_world.story.set_value(&"badges", -2)
+	assert_int(_world.save.summary_now()["badges"]).is_equal(0)
+	# No badges' variable, a zone without a name: 0 badges, no place.
+	(_world.config.get_config(&"battle") as WgBattleConfig).badges_variable = ""
+	zone.name = ""
+	summary = _world.save.summary_now()
+	assert_bool(summary.has("place")).is_false()
+	assert_int(summary["badges"]).is_equal(0)
 
 
 func test_a_summary_is_read_once_until_its_file_is_written_or_erased() -> void:

@@ -112,6 +112,13 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/options/option": "options/option",
 	"interface/options/arrow": "options/arrow",
 	"interface/options/frame": "options/frame",
+	"interface/load/box_main": "load/box_main",
+	"interface/load/box_new": "load/box_new",
+	"interface/load/box_corrupted": "load/box_corrupted",
+	"interface/load/cursor_main": "load/cursor_main",
+	"interface/load/cursor_corrupted_new": "load/cursor_corrupted_new",
+	"interface/load/frame_load": "load/frame_load",
+	"interface/load/frame_save": "load/frame_save",
 }
 
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")

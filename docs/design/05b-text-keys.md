@@ -178,6 +178,7 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.save.which_file` | Save in which file? | — |
 | `wg.save.file_choice` | File {slot}: {place}, {time} | — |
 | `wg.save.new_file_choice` | File {slot}: new | — |
+| `wg.save.key_save` | SAVE | `100014:4` |
 
 ## Choosing a game
 
@@ -192,6 +193,12 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.slots.erase` | Erase | `9000:22` |
 | `wg.slots.erase_question` | Erase file {slot}? | — |
 | `wg.slots.load_failed` | This file could not be loaded. | — |
+| `wg.slots.card_title` | Save {slot} | — (Studio's load screen writes "Save %d" in every language) |
+| `wg.slots.damaged_title` | Corrupted Save File | — (written in English in every language) |
+| `wg.slots.badges` | Badges: | `100025:1` |
+| `wg.slots.pokedex` | Pokédex: | `100025:3` |
+| `wg.slots.time` | Time: | `100025:5` |
+| `wg.slots.key_quit` | : quit | `9000:115` |
 
 ## Bag
 

@@ -77,12 +77,20 @@ func test_each_slot_shows_a_card_from_its_summary_the_game_s_selected() -> void:
 			summary["name"] = "Ludo"
 			return summary
 	)
+	# A zone's name, a label read when the card shows.
+	_world.hooks.add(
+		&"save_summary",
+		&"test_place",
+		func(summary: Dictionary, _slot: int) -> Dictionary:
+			summary["place"] = "Harbour Town"
+			return summary
+	)
 	_world.clock.advance(3725.0)
 	_world.save.write(2)
 	_world.sandbox.write("saves/saves/game-3.json", "nope")
 	var screen := _open()
 	assert_array(_cards(screen)).is_equal(
-		["File 1\nNew game", "File 2\nharbour   1:02", "File 3\nThis file is damaged."]
+		["File 1\nNew game", "File 2\nHarbour Town   1:02", "File 3\nThis file is damaged."]
 	)
 	(
 		assert_float(
@@ -97,7 +105,7 @@ func test_each_slot_shows_a_card_from_its_summary_the_game_s_selected() -> void:
 	assert_int(screen.selected()).is_equal(2)
 	assert_int(_pressed(screen)).is_equal(1)
 	screen.card_text = "{name}, {place}"
-	assert_str(screen.card_of(2)).is_equal("Ludo, harbour")
+	assert_str(screen.card_of(2)).is_equal("Ludo, Harbour Town")
 	_press("ui_down")
 	_press("ui_down")
 	assert_int(screen.selected()).is_equal(3)
@@ -290,7 +298,14 @@ func test_a_game_s_scene_makes_its_cards_and_asks_its_own_questions() -> void:
 	_world.screens.set_scene(&"save_slots", _world.sandbox.scene("slots.tscn", CustomSaveSlots))
 	var screen := _open() as CustomSaveSlots
 	assert_array(screen.made).is_equal(
-		["1 []", '2 ["seconds", "map", "zone", "pokedex"]', '3 ["damaged"]']
+		[
+			"1 []",
+			(
+				'2 ["seconds", "map", "zone", "pokedex", "name", "girl", "party", "character", '
+				+ '"badges"]'
+			),
+			'3 ["damaged"]'
+		]
 	)
 	assert_array(screen.selections.slice(-1)).is_equal(["Card2"])
 	_press("ui_accept")

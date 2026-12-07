@@ -1,7 +1,8 @@
 # Feature 27 — Studio's look
 
-Status: steps 1 to 7 (fonts and the message box, the pause menu, the
-bag, the party, the summary, the options, the Pokédex) implemented.
+Status: steps 1 to 8 (fonts and the message box, the pause menu, the
+bag, the party, the summary, the options, the Pokédex, saving and
+loading) implemented.
 
 A Studio project's screens drawn as Studio draws them: its fonts, its
 windowskins, its interface pictures, its layouts. The engine's own screens
@@ -776,18 +777,121 @@ entry's details, the name in upper case) differ from them by design.
 - Imperial units, which the reference writes when the weight's text does
   not end in kilograms.
 
+## Step 8: saving and loading
+
+`WgStudioSaveScreen` and `WgStudioSaveSlotsScreen`
+(`studio/look/studio_save_screen.tscn`,
+`studio/look/studio_save_slots_screen.tscn`): the engine's save screen and
+choice of a game (feature 9) drawn as the reference draws them, on 320 ×
+240, pointed to by `wildgrass/screens/save` and `save_slots`. Which files
+there are, writing, loading and a new game stay the engine's; the look
+replaces how a game is shown and chosen (`_choose_file()`, `_card_slots()`,
+`_move()`, `_show_cursor()`, `_ask_new_game()`, `_ask_action()`, feature
+9). Every number is read from the reference's code. Its pictures are
+copied at import with the others (`load/box_main`, `box_new`,
+`box_corrupted`, `cursor_main`, `cursor_corrupted_new`, `frame_load`,
+`frame_save`).
+
+First, in the engine, for every game (feature 9): a game's summary holds
+all a card draws (the zone's name, the player's name and sheet, the
+badges, the party's icons); the save screen's questions and saved text
+are switches of its scene; its choice of a file and the slots screen's
+questions are a game's to replace, `new_game` among the answers.
+
+A card (`studio/look/studio_save_cards.gd`, shared by both screens) is
+written as step 4 says, with Studio's shadow, in font 0, measured as step
+5 says.
+
+- **Background**: `team/fond`, drifting as the bag's. **Header**:
+  `load/frame_load` or `load/frame_save` at (0, 0).
+- **Cards**: five, the chosen game's in the middle at (47, 51), the others
+  240 apart (the one left of it shows its edge); a place past either end
+  of the row shows none.
+- **A game's card**: `load/box_main`; "Save 1" (`wg.slots.card_title`,
+  `{slot}`) centred in 226 at y 1; the first cell of the player's walking
+  sheet, its bottom middle at (44, 62); the player's name centred on x 45
+  at y 63, color 9; the zone's name at (91, 19), color 0; the badges', the
+  Pokédex's and the play time's words (`wg.slots.badges`, `pokedex`,
+  `time`; Studio's 100025:1, 3, 5) at x 91 from y 35, a line every 16,
+  color 26, their values right-aligned to x 216, the time as `hh:mm`; the
+  party's six icons, their middles 35 apart from (24, 99), each moving as
+  on the party screen (step 4: slower with less HP or a status, still
+  asleep or fainted, an egg still).
+- **A free slot's card**: `load/box_new`, "New game" (`wg.slots.new_game`,
+  Studio's 9000:0) centred at y 4, color 10. **A damaged file's**:
+  `load/box_corrupted`, "Corrupted Save File" (`wg.slots.damaged_title`)
+  the same.
+- **Cursor**: `load/cursor_main` round a game's card,
+  `load/cursor_corrupted_new` round the others, at (-4, -4); its first
+  drawing half a second, then its second as long, from each stop; on the
+  middle card only, hidden while the cards slide.
+- **Moving**: left and right slide every card a card along in 0.1 s,
+  going round at the ends; keys wait meanwhile, as the reference's.
+- **Which cards**: each file up to the last game written, then a free one,
+  within the `save` config's maximum (`card_slots()`).
+- **Loading**: confirm plays the game at once, or starts a new one on a
+  free slot or a damaged file, asking nothing; cancel goes back to the
+  title. The quit key alone, `: quit` (`wg.slots.key_quit`, 9000:115).
+- **Saving**: the game's file in the middle (a new game's, the first free
+  one); confirm writes it at once, saying nothing but a failure; cancel
+  closes. Left and right move only when the game may be written in any
+  file (`save_anywhere`, Studio's `isCanSaveOnAnySave`), else the
+  `buzzer`. Keys `SAVE` (`wg.save.key_save`, 100014:4) and `: quit`.
+
+### Built once
+
+Its fonts and pictures are read as the game starts (`_prepare`); a game's
+player sheet and party icons depend on its file, read when its card
+shows. Only the five cards shown read their summaries, each kept until
+its file changes (feature 9). First opening of the load screen in a fresh
+process: 29 to 37 ms with 2 games, 31 to 33 ms with 50 (building the five
+cards, their labels and shadows, about 20 ms of it); the save screen's
+the same; the pause menu's is about 40.
+
+### What we do better
+
+- A card's title and a damaged file's text are words a game translates;
+  the reference writes "Save 1" and "Corrupted Save File" in English in
+  every language.
+- With a maximum reached, left from the first card goes round to the
+  last one shown; the reference lands on a hidden card, and right on the
+  last game does nothing.
+- A free file between two games is a "New game" card; the reference shows
+  it damaged.
+- The zone's name read in the language the card shows in.
+- As the reference, and Ludovic's to say otherwise: saving asks nothing
+  and writes over a game without a question; loading has no erase; a
+  damaged file starts a new game.
+
+### Against Studio's pictures
+
+Studio's pictures of the load screen (two games, a free slot) and of the
+save screen, compared at 1× with the same games: a game's card the same
+game pixel by game pixel but for the drifting background, the icons'
+drawing and the cursor's blink (another phase each), the badges' words a
+couple of levels apart (253 against 255); the free slot's card the same
+but the background; the save screen's cards, header and keys at the same
+places.
+
+### Not yet (saving and loading)
+
+- The mouse: the reference's cards and keys take a click.
+- A damaged file's card against a picture of Studio's (none taken yet).
+
 ## Not yet
 
 - Studio's number input (`numin_bg.png`, a digit at a time): the engine's
   asks the number a whole value at a time.
 - The fades of the box (contents in ~11 frames, the whole box out in ~5),
   the gold window, faces, city images: later steps.
-- The other screens: saving and loading, the naming screen.
+- The other screens: the naming screen.
 - The menu's trainer card entry: with the trainer card.
 - The crossfades between screens (Studio's 16 frames into a screen, 8
   back to the menu): a step of their own, for every screen.
 
 ## Checked
+
+Saving and loading against Studio's own pictures of them, as step 8 says.
 
 The Pokédex against Studio's own pictures of it (French): the list and
 the entry, game pixel by game pixel, as step 7 says.
@@ -840,6 +944,13 @@ pictures taken during the slides.
 
 ## Tests
 
+Saving and loading: a game's card as the reference draws it (its title,
+sheet, name, place, words and values, icons), the cursor's blink and an
+icon's drawing by its HP, the slide and its going round, keys waiting,
+confirm playing a game or starting one on a free slot or a damaged file,
+the cards shown up to the last game and within the maximum, an old
+summary, a lost species and a lost sheet, saving asking nothing and
+cancel writing nothing, moving only when any file may be written.
 The Pokédex: the pictures' order, the buttons' places and contents in a
 short list, a long one and through every species, the number in the
 font's figures, the counts after their bold words, the face panel, the

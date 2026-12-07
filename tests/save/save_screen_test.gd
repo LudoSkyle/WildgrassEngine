@@ -140,11 +140,50 @@ func test_when_any_file_may_be_written_the_player_picks_one() -> void:
 	assert_array(_results).is_equal([true, false])
 
 
-func test_a_game_with_no_zone_is_shown_by_its_map() -> void:
+func test_a_game_is_shown_by_its_zone_s_name_else_its_zone_else_its_map() -> void:
 	assert_that(WgSaveScreen.describe({"map": "town", "zone": "", "seconds": 7259.0})).is_equal(
 		{"place": "town", "time": "2:00"}
 	)
 	assert_that(WgSaveScreen.describe({})).is_equal({"place": "", "time": "0:00"})
+	var words := Translation.new()
+	words.locale = "en"
+	words.add_message("zone.harbour", "Harbour")
+	TranslationServer.add_translation(words)
+	var named := {"map": "town", "zone": "harbour", "place": "zone.harbour"}
+	assert_str(WgSaveScreen.describe(named, _world.texts)["place"]).is_equal("Harbour")
+	# Its name read only through the texts.
+	assert_str(WgSaveScreen.describe(named)["place"]).is_equal("harbour")
+	TranslationServer.remove_translation(words)
+
+
+func test_a_game_s_screen_may_save_with_no_question_nor_saved_text() -> void:
+	_world.save.write(1)
+	var before := FileAccess.get_file_as_string(_world.save.path_of(1))
+	_world.clock.advance(30.0)
+	var screen := _world.screens.open(&"save") as WgSaveScreen
+	screen.done.connect(func(saved: bool) -> void: _results.append(saved))
+	screen.ask_to_save = false
+	screen.ask_to_overwrite = false
+	screen.say_saved = false
+	await get_tree().process_frame
+	assert_str(FileAccess.get_file_as_string(_world.save.path_of(1))).is_not_equal(before)
+	assert_bool(not is_instance_valid(screen) or screen.is_closed()).is_true()
+	assert_array(_results).is_equal([true])
+	# A failure is still said.
+	_world.save.add_part(
+		&"bad",
+		func() -> Dictionary: return {"at": Vector2.ONE},
+		func(_state: Dictionary) -> void: pass,
+		func() -> void: pass
+	)
+	screen = _world.screens.open(&"save") as WgSaveScreen
+	screen.ask_to_save = false
+	screen.ask_to_overwrite = false
+	screen.say_saved = false
+	await get_tree().process_frame
+	_write()
+	assert_str(_text()).is_equal("The game could not be saved.")
+	assert_bool(screen.is_closed()).is_false()
 
 
 func test_opened_by_name_alone_it_uses_the_engine_s_services() -> void:

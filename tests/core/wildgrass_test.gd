@@ -115,7 +115,16 @@ func test_the_autoload_provides_every_service() -> void:
 		]
 	)
 	assert_array(engine.hooks.names(&"save_summary")).is_equal(
-		[&"wildgrass_clock", &"wildgrass_map", &"wildgrass_pokedex"]
+		[
+			&"wildgrass_clock",
+			&"wildgrass_map",
+			&"wildgrass_pokedex",
+			&"wildgrass_zone",
+			&"wildgrass_trainer",
+			&"wildgrass_party",
+			&"wildgrass_look",
+			&"wildgrass_badges"
+		]
 	)
 	# The tests run in a debug build: the Debug entry shows.
 	assert_array(engine.menu.entries()).is_equal(
@@ -452,6 +461,8 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgStudioPartyScreen",
 			"WgStudioPokedexEntryScreen",
 			"WgStudioPokedexScreen",
+			"WgStudioSaveScreen",
+			"WgStudioSaveSlotsScreen",
 			"WgStudioService",
 			"WgStudioSummaryScreen",
 			"WgSummaryConfig",

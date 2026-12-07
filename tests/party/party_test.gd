@@ -180,3 +180,54 @@ func test_a_saved_pokemon_of_a_species_gone_is_kept_and_logged() -> void:
 	assert_int(_world.party.size()).is_equal(1)
 	assert_int(_world.party.at(0).level).is_equal(3)
 	assert_array(_logged("species 'missingno' is not in the game")).has_size(1)
+
+
+func test_a_game_s_card_shows_each_pokemon_s_icon_from_the_summary() -> void:
+	var pichu := _made(&"pichu", 10, {"shiny": true, "gender": WgPokemon.Gender.FEMALE, "form": 1})
+	pichu.hp = pichu.max_hp() / 2
+	pichu.status = &"burn"
+	var egg := _made(&"ralts", 1, {"shiny": false, "gender": WgPokemon.Gender.MALE})
+	egg.steps_left = 2560
+	var fainted := _made(&"eevee", 10, {"shiny": false, "gender": WgPokemon.Gender.MALE})
+	fainted.hp = 0
+	for pokemon: WgPokemon in [pichu, egg, fainted]:
+		_world.party.add(pokemon)
+	var party: Array = _world.save.summary_now()["party"]
+	(
+		assert_that(party)
+		. is_equal(
+			[
+				{
+					"species": "pichu",
+					"form": 1,
+					"shiny": true,
+					"female": true,
+					"egg": false,
+					"status": "burn",
+					"hp_rate": float(pichu.max_hp() / 2) / pichu.max_hp(),
+				},
+				{
+					"species": "ralts",
+					"form": 0,
+					"shiny": false,
+					"female": false,
+					"egg": true,
+					"status": "",
+					"hp_rate": 1.0,
+				},
+				{
+					"species": "eevee",
+					"form": 0,
+					"shiny": false,
+					"female": false,
+					"egg": false,
+					"status": "",
+					"hp_rate": 0.0,
+				},
+			]
+		)
+	)
+	_world.party.remove(0)
+	_world.party.remove(0)
+	_world.party.remove(0)
+	assert_that(_world.save.summary_now()["party"]).is_equal([])

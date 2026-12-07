@@ -135,7 +135,7 @@ func card_of(number: int) -> String:
 		return texts.label(options_card_text)
 	var summary := save.summary(number)
 	var values := summary.duplicate()
-	values.merge(WgSaveScreen.describe(summary), true)
+	values.merge(WgSaveScreen.describe(summary, texts), true)
 	values["slot"] = number
 	var text := card_text
 	if summary.is_empty():
@@ -171,7 +171,8 @@ func _ask_new_game(number: int) -> bool:
 
 
 ## Asked on a game: `continue`, `erase` or `cancel`; a damaged file may only
-## be erased.
+## be erased. A game's screen may also answer `new_game`: a new game there
+## (a damaged file started over).
 func _ask_action(number: int) -> StringName:
 	var damaged: bool = save.summary(number).get("damaged", false)
 	var actions: Array[StringName] = [&"erase", &"cancel"]
@@ -247,6 +248,11 @@ func _act() -> void:
 				_end(number, &"continue")
 				return
 			await dialogue.say(failed_text)
+		&"new_game":
+			if await _start_new(number):
+				_busy = false
+				_end(number, &"new_game")
+				return
 		&"erase":
 			if await _ask_erase(number):
 				save.erase(number)

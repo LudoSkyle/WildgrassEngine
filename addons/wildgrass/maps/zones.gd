@@ -85,6 +85,15 @@ func current() -> WgZone:
 	)
 
 
+## The `save_summary` hook: a game's card says where it was left by its
+## zone's name, a label read when the card shows (the language then).
+func save_summary(summary: Dictionary, _slot: int) -> Dictionary:
+	var zone := current()
+	if zone != null and not zone.name.is_empty():
+		summary["place"] = zone.name
+	return summary
+
+
 ## Shows the banner of `zone` now, whatever was shown before.
 func show_banner(zone: WgZone) -> void:
 	var zone_name := _texts.label(zone.name)
