@@ -612,9 +612,6 @@ msgstr "LEARNED"
 msgid "wg.party.use"
 msgstr "Use"
 
-msgid "wg.party.move_pp"
-msgstr "{move}  {pp}/{max_pp}"
-
 msgid "wg.party.which_move_pp"
 msgstr "Restore PP to which move?"
 

@@ -349,10 +349,9 @@ Wildgrass.items.add_pokemon_use(&"pp", {"can": …, "move_text": "wg.party.which
   EV item may use several). Cancelled, or with no Pokémon (`There's no
   Pokémon.`, `wg.bag.no_pokemon`), nothing is used. `can_use()` holds for it
   as for an item with a use.
-- A use on a move (`move_text`, `move_can`, `move_use`) asks which move in
-  the message box: each move it can help with its PP (the others not
-  shown), and Cancel, which goes back to the party. The reference asks on its summary
-  screen: with Studio's look.
+- A use on a move (`move_text`, `move_can`, `move_use`) asks which move on
+  the Pokémon's summary, as the reference (feature 26): `move_text` its
+  question, a move `move_can` refuses said, cancel back to the party.
 - **The engine's kinds**, their fields in the item's `data`; each may
   change `friendship` (signed, kept between 0 and 255) when used:
 

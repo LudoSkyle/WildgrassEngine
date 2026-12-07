@@ -600,6 +600,7 @@ func test_the_battle_mode_sends_one_refusing_an_egg_one_fainted_and_the_one_out(
 
 
 func test_the_battle_item_mode_notes_who_can_take_it_says_a_refusal_and_asks_the_move() -> void:
+	_world.screens.register(&"summary", "res://addons/wildgrass/party/summary_screen.tscn")
 	_party([[&"pichu", {"moves": [&"tackle", &"cut"]}], [&"eevee"]])
 	var tackle := WgMoveSlot.new()
 	tackle.move = &"tackle"
@@ -635,9 +636,28 @@ func test_the_battle_item_mode_notes_who_can_take_it_says_a_refusal_and_asks_the
 	_press("ui_left")
 	_press("ui_accept")
 	await _settle()
+	# On its summary, in a battle, the battle's moves, the cursor on Cut: the
+	# one it can help.
+	var summary := _world.screens.top() as WgSummaryScreen
+	assert_bool(summary.choosing_move).is_true()
+	assert_bool(summary.battle).is_true()
+	assert_str(summary.move_question).is_equal("wg.party.which_move_pp")
+	assert_array([summary.pokemon.moves[0], summary.pokemon.moves[1]]).is_equal([tackle, cut])
+	assert_int(summary.move_cursor).is_equal(1)
+	_press("ui_left")
+	_press("ui_accept")
+	await _settle()
 	_write()
-	# Only the move it can help, and Cancel.
-	assert_array(_choices()).is_equal(["Cut  4/30", "Cancel"])
+	assert_str(_box_text()).is_equal("It won't have any effect.")
+	_press("ui_accept")
+	await _settle()
+	# Cancelled: back to the party, nothing chosen.
+	_press("ui_cancel")
+	await _settle()
+	assert_object(_world.screens.top()).is_same(screen)
+	assert_bool(screen.is_closed()).is_false()
+	_press("ui_accept")
+	await _settle()
 	var chosen := []
 	screen.closed.connect(func() -> void: chosen.assign([screen.chosen, screen.chosen_move]))
 	_press("ui_accept")

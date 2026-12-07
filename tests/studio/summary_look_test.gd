@@ -39,6 +39,7 @@ func before_test() -> void:
 		["icon_pokerus_cured", 12, 12],
 		["battlebar_gender", 21, 10],
 		["statutsen", 25, 100],
+		["team/win_txt", 241, 23],
 	]:
 		_picture(picture[0], Image.create(picture[1], picture[2], false, Image.FORMAT_RGBA8))
 	# The selector: a red frame, its middle clear.
@@ -74,7 +75,8 @@ func before_test() -> void:
 		["move.tackle", "Tackle"],
 		["move.tackle.text", "Hits."],
 		["item.potion", "Potion"],
-		["item.poke_ball", "Poke Ball"]
+		["item.poke_ball", "Poke Ball"],
+		["ask.pp", "Restore PP to which move?"]
 	]:
 		_words.add_message(pair[0], pair[1])
 	TranslationServer.add_translation(_words)
@@ -738,6 +740,21 @@ func test_a_long_text_breaks_where_its_next_word_would_pass_the_width_each_space
 	assert_str(screen.wrapped("aaaaaaaaa", 20)).is_equal("aaaaaaaaa")
 	screen._font = null
 	assert_str(screen.wrapped("aa aa aa", 1)).is_equal("aa aa aa")
+
+
+func test_choosing_a_move_asks_on_the_bottom_line_over_the_keys_cancel_alone() -> void:
+	var pichu := _made(&"pichu")
+	var screen := (
+		_world.screens.open(&"summary", {"pokemon": pichu, "choose_move": "ask.pp"})
+		as WgStudioSummaryScreen
+	)
+	var order := screen.get_children().map(func(child: Node) -> String: return child.name)
+	assert_array(order.slice(-3)).is_equal(["Top", "Keys", "Line"])
+	assert_bool(_node(screen, "Moves").visible).is_true()
+	assert_bool(_node(screen, "Line").visible).is_true()
+	assert_that(_node(screen, "Line").position).is_equal(Vector2(0, 217))
+	assert_str(_text(screen, "Line/Text")).is_equal("Restore PP to which move?")
+	assert_array(_keys(screen)).is_equal(["", "", "", ": cancel"])
 
 
 func test_a_page_s_nodes_are_made_when_it_first_shows_then_only_filled() -> void:

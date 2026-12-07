@@ -116,10 +116,7 @@ func set_keys(words: Array, cells: Array[int] = KEY_CELLS) -> void:
 
 ## The bottom line and the choices' windows, above all else on `screen`.
 func add_asking(screen: Control) -> void:
-	_line = sprite(screen, "team/win_txt", Vector2(0, 217))
-	_line.name = "Line"
-	_line.visible = false
-	label(_line, Vector2(5, 5), 238, HORIZONTAL_ALIGNMENT_LEFT, 9, "0", false, 15).name = "Text"
+	add_line(screen)
 	_choices = Panel.new()
 	_choices.name = "Choices"
 	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -133,6 +130,14 @@ func add_asking(screen: Control) -> void:
 	_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cursor.texture = _Look.picture(look, look.skins_folder, "cursor")
 	_choices.add_child(_cursor)
+
+
+## The bottom line alone (`show_line()`), above all else on `screen`.
+func add_line(screen: Control) -> void:
+	_line = sprite(screen, "team/win_txt", Vector2(0, 217))
+	_line.name = "Line"
+	_line.visible = false
+	label(_line, Vector2(5, 5), 238, HORIZONTAL_ALIGNMENT_LEFT, 9, "0", false, 15).name = "Text"
 
 
 ## The background's drift.

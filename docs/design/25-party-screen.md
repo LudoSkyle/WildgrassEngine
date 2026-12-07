@@ -142,7 +142,8 @@ item could help it now (a TM says its own three notes, `LEARNED` for one
 that knows its move: feature 29). Confirm offers Use (`wg.party.use`), Summary when
 there is one, Cancel. Use on a Pokémon it can't help says `It won't have
 any effect.` (`wg.bag.no_effect`) and stays; else the item works (a move
-asked first, when it works on one), the screen closes (a TM's stays while
+chosen first on the Pokémon's summary, feature 26, when it works on one;
+cancelled, back to the party), the screen closes (a TM's stays while
 the bag holds one more: feature 29) and `use_item()`
 returns how many were used up, 0 if cancelled. An empty party says `There's
 no Pokémon.` (`wg.bag.no_pokemon`) and opens nothing.

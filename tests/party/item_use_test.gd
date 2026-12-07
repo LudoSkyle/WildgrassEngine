@@ -410,7 +410,8 @@ func test_cancelled_nothing_is_used_and_with_no_pokemon_it_says_so() -> void:
 	assert_int(_world.bag.count(&"potion")).is_equal(1)
 
 
-func test_a_move_is_asked_with_its_pp_those_it_cannot_help_greyed_and_cancel_goes_back() -> void:
+func test_a_move_is_chosen_on_the_summary_one_it_cannot_help_said_and_cancel_goes_back() -> void:
+	_world.screens.register(&"summary", "res://addons/wildgrass/party/summary_screen.tscn")
 	var pichu := _make(&"pichu")
 	pichu.moves[0].pp = 5
 	_world.bag.add(&"ether")
@@ -422,19 +423,29 @@ func test_a_move_is_asked_with_its_pp_those_it_cannot_help_greyed_and_cancel_goe
 	_write()
 	_press("ui_accept")
 	await _settle()
+	# The summary of the Pokémon, on Moves, the cursor on Tackle; Growl's PP
+	# are full.
+	var summary := _world.screens.top() as WgSummaryScreen
+	assert_bool(summary.choosing_move).is_true()
+	assert_str(summary.move_question).is_equal("wg.party.which_move_pp")
+	assert_object(summary.pokemon).is_same(pichu)
+	assert_int(summary.move_cursor).is_equal(0)
+	_press("ui_right")
+	_press("ui_accept")
+	await _settle()
 	_write()
-	assert_str(_box_text()).is_equal("Restore PP to which move?")
-	# Growl, its PP full, not shown.
-	assert_array(_choices()).is_equal(["Tackle  5/35", "Cancel"])
+	assert_str(_box_text()).is_equal("It won't have any effect.")
+	_press("ui_accept")
+	await _settle()
 	_press("ui_cancel")
 	await _settle()
 	assert_object(_party_screen()).is_same(screen)
 	assert_int(_world.bag.count(&"ether")).is_equal(1)
+	assert_int(pichu.moves[0].pp).is_equal(5)
 	_press("ui_accept")
 	_write()
 	_press("ui_accept")
 	await _settle()
-	_write()
 	_press("ui_accept")
 	await _settle()
 	_write()
@@ -442,6 +453,22 @@ func test_a_move_is_asked_with_its_pp_those_it_cannot_help_greyed_and_cancel_goe
 	_press("ui_accept")
 	await _settle()
 	assert_array([got, pichu.moves[0].pp, _world.bag.count(&"ether")]).is_equal([[true], 15, 0])
+
+
+func test_without_a_summary_screen_no_move_is_chosen_and_nothing_used() -> void:
+	var pichu := _make(&"pichu")
+	pichu.moves[0].pp = 5
+	_world.bag.add(&"ether")
+	var got := []
+	_using(&"ether", got)
+	await _settle()
+	var screen := _party_screen()
+	_press("ui_accept")
+	_write()
+	_press("ui_accept")
+	await _settle()
+	assert_object(_world.screens.top()).is_same(screen)
+	assert_array([pichu.moves[0].pp, _world.bag.count(&"ether")]).is_equal([5, 1])
 
 
 func test_an_ev_item_takes_from_the_bag_as_many_as_used() -> void:
