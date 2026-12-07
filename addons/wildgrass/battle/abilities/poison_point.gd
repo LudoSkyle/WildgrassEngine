@@ -4,6 +4,7 @@
 ## could be poisoned.
 extends WgAbilityEffect
 
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 
 
@@ -12,7 +13,10 @@ func on_post_damage(
 ) -> void:
 	if target != holder or launcher == null or launcher == holder or move == null:
 		return
-	if not move.has_flag(&"contact") or not _BattleStatuses.can_have(launcher, &"poison"):
+	if (
+		not _BattleField.makes_contact(launcher, move)
+		or not _BattleStatuses.can_have(launcher, &"poison")
+	):
 		return
 	if battle.random.randi_range(0, 99) >= 30:
 		return

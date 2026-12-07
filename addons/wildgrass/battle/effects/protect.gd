@@ -42,7 +42,7 @@ func on_move_prevention_target(
 	elif kind == &"wide_guard":
 		key = "wg.battle.wide_guard"
 	battle.say(key, {"pokemon": target.name()}, target)
-	if &"contact" in move.flags and user.is_alive():
+	if _BattleField.makes_contact(user, move) and user.is_alive():
 		_punish(battle, user)
 	return true
 

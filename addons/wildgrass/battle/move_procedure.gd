@@ -70,11 +70,15 @@ func reach(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -
 
 
 ## True if `move` cannot touch `target`: one of its types does nothing to
-## it (not a status move, nor on its user).
+## it (not a status move, nor on its user); or a status move of a
+## Prankster on a Dark type of the other side (step 6e).
 func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
+	if move.category == WgMove.Category.STATUS:
+		return (
+			user.ability == &"prankster" and target.side != user.side and target.has_type(&"dark")
+		)
 	return (
 		target != user
-		and move.category != WgMove.Category.STATUS
 		and _BattleFormulas.product(type_factors_of(battle, user, target, move)) == 0.0
 	)
 

@@ -172,6 +172,12 @@ static func _has_gravity(battle: WgBattle) -> bool:
 	return false
 
 
+## True if `user`'s `move` touches its target: a contact move, but from a
+## Pokémon with Long Reach (step 6e).
+static func makes_contact(user: WgBattler, move: WgMove) -> bool:
+	return move.has_flag(&"contact") and user.ability != &"long_reach"
+
+
 ## True if both sides still have a Pokémon able to fight (Moxie: not on
 ## the blow that ends the battle).
 static func can_go_on(battle: WgBattle) -> bool:

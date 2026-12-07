@@ -1,5 +1,6 @@
-## Burn (feature 33): max HP / 8 at each end of turn (`burn_fraction`); its
-## holder's physical damage halved (`burn_damage`), but with Guts or Facade.
+## Burn (feature 33): max HP / 8 at each end of turn (`burn_fraction`),
+## halved with Heatproof; its holder's physical damage halved
+## (`burn_damage`), but with Guts or Facade.
 extends "res://addons/wildgrass/battle/effects/status_base.gd"
 
 var _fraction := 8
@@ -19,7 +20,12 @@ func on_end_turn_event(battle: WgBattle) -> void:
 	if not holder.is_alive():
 		return
 	battle.say("wg.battle.hurt_by_burn", {"pokemon": holder.name()}, holder)
-	battle.hurt(holder, _part(_fraction))
+	var lost := _part(_fraction)
+	# Heatproof: halved, at least 1 (step 6e).
+	if holder.ability == &"heatproof":
+		@warning_ignore("integer_division")
+		lost = maxi(lost / 2, 1)
+	battle.hurt(holder, lost)
 
 
 func mod1_multiplier(user: WgBattler, _target: WgBattler, move: WgMove, _critical: bool) -> float:
