@@ -558,3 +558,36 @@ func test_the_transition_flashes_then_fades_to_black_in_two_seconds() -> void:
 	assert_object(veil.color).is_equal(Color.BLACK)
 	assert_float(veil.modulate.a).is_equal(1.0)
 	transition.close()
+
+
+func test_a_form_changed_shows_its_picture_on_the_field() -> void:
+	var school := _world.make(&"schoolmon", [&"splash"], 30)
+	var shapes: Array[ImageTexture] = []
+	var species: WgSpecies = _world.species.find(&"schoolmon")
+	for shape: WgSpeciesForm in species.forms:
+		var texture := ImageTexture.create_from_image(
+			Image.create(8 + shape.form, 8, false, Image.FORMAT_RGBA8)
+		)
+		shape.pictures[&"front"] = texture
+		shapes.append(texture)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 50)])
+	var battle := _world.wild(school)
+	var foe: WgBattler = battle.sides[1][0]
+	# Its picture is its battler's form's, not its Pokémon's.
+	foe.change_form(1)
+	var screen: WgBattleScreen = _world.screens.open(&"battle", {"battle": battle})
+	assert_object(screen._textures[foe]).is_same(shapes[1])
+	foe.change_form(0)
+	screen._change_form(foe)
+	assert_object(screen._textures[foe]).is_same(shapes[0])
+	assert_object(screen._picture(1).texture).is_not_same(shapes[0])
+	foe.change_form(1)
+	screen._shown[1] = foe
+	foe.change_form(0)
+	screen._change_form(foe)
+	assert_object(screen._picture(1).texture).is_same(shapes[0])
+	# Through the events.
+	foe.change_form(1)
+	var event := WgBattleEvent.of(&"form", foe)
+	await screen._play([event])
+	assert_object(screen._picture(1).texture).is_same(shapes[1])

@@ -2052,6 +2052,23 @@ The abilities, as the reference's, each with its banner first:
 Schooling, a form changed in battle, is its own pull request after
 this one.
 
+**Batch 6d'', as built: Schooling.** A battler has its own `form`, its
+Pokémon's at first. `WgBattler.change_form(form)` gives it that form's
+types and stats but HP; its weight, its picture and a level's refresh
+follow it. Its Pokémon keeps its own form: nothing is written back, so
+the party, a capture and the experience see form 0, as the reference's
+recalibration at the end of a battle. A `form` event tells the screen,
+which shows the new picture at once.
+
+Schooling (`schooling.gd`), as the reference's Zen Mode rule: on entering
+and at each end of turn, at level 20 or more with a quarter of its HP or
+more, form 1, else form 0. A change shows its banner, the `form` event,
+then "{pokemon} formed a school!" (59:1864) or "{pokemon} stopped
+schooling!" (59:1868). The reference points at lines 18:288 and 18:289,
+which the sample's file 18 doesn't have. Leaving the field, form 0 with
+only the `form` event. Zen Mode and Shields Down can take the same
+rule; no Pokémon of the sample has them.
+
 ### Batch 6e: the abilities read by the second half
 
 As 6c and 6d (the reading: `lot-talents-2.md`). It brings:

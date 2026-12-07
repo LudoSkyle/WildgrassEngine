@@ -2667,6 +2667,24 @@ msgstr "The wild {pokemon} fled from battle!"
 msgid "wg.battle.fled.foe"
 msgstr "The opposing {pokemon} fled from battle!"
 
+msgid "wg.battle.schooling"
+msgstr "{pokemon} formed a school!"
+
+msgid "wg.battle.schooling.wild"
+msgstr "The wild {pokemon} formed a school!"
+
+msgid "wg.battle.schooling.foe"
+msgstr "The opposing {pokemon} formed a school!"
+
+msgid "wg.battle.schooling.ended"
+msgstr "{pokemon} stopped schooling!"
+
+msgid "wg.battle.schooling.ended.wild"
+msgstr "The wild {pokemon} stopped schooling!"
+
+msgid "wg.battle.schooling.ended.foe"
+msgstr "The opposing {pokemon} stopped schooling!"
+
 msgid "wg.battle.electric_terrain"
 msgstr "An electric current ran across the battlefield!"
 
