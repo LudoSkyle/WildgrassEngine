@@ -296,19 +296,23 @@ func test_the_maps_events_transfer_to_are_read_ahead() -> void:
 	)
 	var read := func(id: String) -> bool:
 		return ResourceLoader.has_cached(_world.sandbox.root + "maps/%s.tscn" % id)
+	var loading := func(id: String) -> bool:
+		var path := _world.sandbox.root + "maps/%s.tscn" % id
+		return (
+			ResourceLoader.load_threaded_get_status(path)
+			!= ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+		)
 	assert_bool(read.call("house")).is_false()
 	await _world.maps.go_to(&"town", &"Spawn")
-	var deadline := Time.get_ticks_msec() + 5000
-	while not read.call("house") and Time.get_ticks_msec() < deadline:
+	# Asked for as town shows; waited for until the maps service takes the
+	# read (Godot caches a scene as its thread ends, before that).
+	assert_bool(loading.call("house")).is_true()
+	var deadline := Time.get_ticks_msec() + 10000
+	while loading.call("house") and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
-	await get_tree().process_frame
-	assert_bool(read.call("house")).is_true()
+	assert_array([read.call("house"), loading.call("house")]).is_equal([true, false])
 	# Never asked for: neither read nor being read.
-	assert_bool(read.call("cave")).is_false()
-	(
-		assert_int(ResourceLoader.load_threaded_get_status(_world.sandbox.root + "maps/cave.tscn"))
-		. is_equal(ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
-	)
+	assert_array([read.call("cave"), loading.call("cave")]).is_equal([false, false])
 
 
 func test_set_event_location_places_by_cell_and_variables_swaps_and_turns() -> void:

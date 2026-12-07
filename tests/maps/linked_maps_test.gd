@@ -432,6 +432,13 @@ func test_maps_dropped_during_background_loading_leave_no_load_behind() -> void:
 	)
 
 
+func _loading(map_id: String) -> bool:
+	var path := _sandbox.root + "maps/%s.tscn" % map_id
+	return (
+		ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+	)
+
+
 func _is_read(map_id: String) -> bool:
 	return ResourceLoader.has_cached(_sandbox.root + "maps/%s.tscn" % map_id)
 
@@ -441,14 +448,28 @@ func _is_read(map_id: String) -> bool:
 func test_prepare_reads_the_maps_its_target_links_to_but_not_theirs() -> void:
 	_route()
 	_maps.prepare(&"island")
-	var deadline := Time.get_ticks_msec() + 5000
-	while not (_is_read("route") and _is_read("beach")) and Time.get_ticks_msec() < deadline:
+	# Each read taken by the service: the island's, then its links', asked
+	# for as it takes the island's. Not on `_is_read`: Godot caches a scene
+	# as its thread ends, before the service takes it.
+	var deadline := Time.get_ticks_msec() + 10000
+	while (
+		(
+			_loading("island")
+			or _loading("route")
+			or _loading("beach")
+			or not (_is_read("route") and _is_read("beach"))
+		)
+		and Time.get_ticks_msec() < deadline
+	):
 		await get_tree().process_frame
-	await get_tree().process_frame
+	assert_array([_loading("island"), _loading("route"), _loading("beach")]).is_equal(
+		[false, false, false]
+	)
 	assert_array([_is_read("island"), _is_read("route"), _is_read("beach")]).is_equal(
 		[true, true, true]
 	)
-	assert_bool(_is_read("field")).is_false()
+	# The route's own link, never asked for: neither read nor being read.
+	assert_array([_is_read("field"), _loading("field")]).is_equal([false, false])
 	assert_int(_host.get_child_count()).is_equal(0)
 
 

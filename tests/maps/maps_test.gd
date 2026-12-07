@@ -253,11 +253,13 @@ func test_no_map_stays_read_with_kept_maps_0() -> void:
 	assert_bool(_is_read("town")).is_false()
 
 
-## Waits, frame by frame, for `map_id` to be read; gives up after a few
-## seconds, so that a read that never ends fails a test, not the run.
-func _wait_until_read(map_id: String) -> void:
-	var deadline := Time.get_ticks_msec() + 5000
-	while not _is_read(map_id) and Time.get_ticks_msec() < deadline:
+## Waits, frame by frame, for the background read of `map_id` to end, taken
+## by the service; gives up after a few seconds, so that a read that never
+## ends fails a test, not the run. Not on `_is_read`: Godot caches the scene
+## as its thread ends, a frame or more before the service takes the read.
+func _wait_until_taken(map_id: String) -> void:
+	var deadline := Time.get_ticks_msec() + 10000
+	while _loading(map_id) and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
 
 
@@ -273,9 +275,11 @@ func test_prepare_reads_a_map_ahead_without_showing_it() -> void:
 	await _maps.go_to(&"town", &"Spawn")
 	_events.clear()
 	_maps.prepare(&"house")
-	await _wait_until_read("house")
-	assert_bool(_is_read("house")).is_true()
+	assert_bool(_loading("house")).is_true()
+	await _wait_until_taken("house")
 	assert_bool(_loading("house")).is_false()
+	# Taken and kept: still read once the service holds it alone.
+	assert_bool(_is_read("house")).is_true()
 	assert_that(_maps.current_id).is_equal(&"town")
 	assert_int(_host.get_child_count()).is_equal(1)
 	assert_array(_events).is_empty()

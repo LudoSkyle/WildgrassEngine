@@ -240,9 +240,19 @@ func _read(map_id: String) -> bool:
 	return ResourceLoader.has_cached(_world.sandbox.root + "maps/%s.tscn" % map_id)
 
 
+func _loading(map_id: String) -> bool:
+	var path := _world.sandbox.root + "maps/%s.tscn" % map_id
+	return (
+		ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+	)
+
+
+## Waits, frame by frame, for `map_id` to be read and its read taken by the
+## maps service (Godot caches a scene as its thread ends, before the service
+## takes it); gives up after a few seconds.
 func _wait_until_read(map_id: String) -> void:
-	var deadline := Time.get_ticks_msec() + 5000
-	while not _read(map_id) and Time.get_ticks_msec() < deadline:
+	var deadline := Time.get_ticks_msec() + 10000
+	while (not _read(map_id) or _loading(map_id)) and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
 
 
@@ -259,10 +269,11 @@ func test_the_map_of_the_game_selected_is_read_ahead() -> void:
 	var screen := _open()
 	assert_int(screen.selected()).is_equal(2)
 	await _wait_until_read("pier")
-	assert_array([_read("dock"), _read("pier")]).is_equal([false, true])
+	assert_array([_read("pier"), _loading("pier")]).is_equal([true, false])
+	assert_array([_read("dock"), _loading("dock")]).is_equal([false, false])
 	_press("ui_up")
 	await _wait_until_read("dock")
-	assert_bool(_read("dock")).is_true()
+	assert_array([_read("dock"), _loading("dock")]).is_equal([true, false])
 
 
 func test_one_new_game_card_for_the_first_free_slot_after_the_games() -> void:
