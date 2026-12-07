@@ -93,7 +93,7 @@ when the lead's Synchronize gave it (feature 31: the lead's effects).
 Studio's groups (`Data/Studio/groups/<dbSymbol>.json`) become tables, found
 by id, and the import writes them (`res://encounters/`, feature 31); the map
 importer gives each map a `WgEncounters` node: its zone's `wildGroups` but
-those whose `mapId` conditions name another map, its `steps` the map's
+those whose `mapId` conditions can never hold there, its `steps` the map's
 `stepsAverage`; a tile's terrain tag is its `encounter_area`:
 
 | Studio | Engine |
@@ -103,7 +103,7 @@ those whose `mapId` conditions name another map, its `steps` the map's
 | `tool` (`OldRod`, `GoodRod`, `SuperRod`, `RockSmash`; none) | `tool` (`old_rod`…; empty); a `HeadButt` group's is `headbutt`, as the reference's |
 | `stepsAverage` (0: the map's) | `steps` |
 | `vsType` `simple`, `double`, `triple`, `horde` | `count` 1, 2, 3, 5 |
-| `customConditions`: `enabledSwitch` | `condition`: the story flag `switch_<n>`, all of them (`AND`; an `OR` is logged once and read as `AND`); `mapId` is the map choosing the table; another kind is logged once and ignored |
+| `customConditions`: `enabledSwitch`, `mapId` | `condition`, read as the reference reads it: left to right, without precedence (`a AND b OR c` is `(a AND b) OR c`), so an AND adds a term and an OR adds an alternative to every term (`switch_1\|switch_3, switch_2\|switch_3`); the first counts whatever its relation. A switch is the story flag `switch_<n>`; a map under an OR is `map:<its id>`, read at each step; a term of maps only is the map importer's: the table is listed only on maps where it can hold. Another kind is logged once and ignored |
 | `encounters[]`: `specie`, `form`, `levelSetup` (`minmax`, `fixed`), `randomEncounterChance`, `shinySetup` (`automatic`: the config's; `rate`, a chance: once in 1 / chance, 0 never) | `pokemon`: `species`, `form`, `min_level`, `max_level`, `weight`, `shiny_rate` |
 
 The engine's terrain names are Studio's system tags in snake case. The tile
@@ -151,5 +151,6 @@ terrain's tables sharing the first's steps; a trigger or a screen coming first; 
 cancelling, `start` replaced; the tile's area choosing its tables; a regular ground table drawn where
 no tile names a terrain. Studio's
 groups as tables with every field, fixed levels, never-shiny, unknown
-conditions and OR logged once, a broken file, a map naming a group; each
+conditions logged once, AND and OR read left to right (every switch
+on or off, a map under an OR), a broken file, a map naming a group; each
 system tag's terrain (Headbutt with its tool), a cell's topmost tag.

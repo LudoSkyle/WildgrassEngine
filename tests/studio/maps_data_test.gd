@@ -567,7 +567,7 @@ func test_a_map_s_wild_groups_are_its_zone_s_but_those_of_another_map() -> void:
 			"id": 0,
 			"dbSymbol": "snowfield",
 			"maps": [1, 2],
-			"wildGroups": ["group_9", "group_4", "group_2"]
+			"wildGroups": ["group_9", "group_4", "group_2", "group_5", "group_6"]
 		}
 	)
 	for group: Array in [
@@ -578,6 +578,24 @@ func test_a_map_s_wild_groups_are_its_zone_s_but_those_of_another_map() -> void:
 			[
 				{"type": "enabledSwitch", "value": 11, "relationWithPreviousCondition": "AND"},
 				{"type": "mapId", "value": 1, "relationWithPreviousCondition": "AND"}
+			]
+		],
+		# Map 2 and switch 11, or map 1: on both, not on map 7.
+		[
+			"group_5",
+			[
+				{"type": "mapId", "value": 2, "relationWithPreviousCondition": "AND"},
+				{"type": "enabledSwitch", "value": 11, "relationWithPreviousCondition": "AND"},
+				{"type": "mapId", "value": 1, "relationWithPreviousCondition": "OR"}
+			]
+		],
+		# Map 2 or 7, and switch 3: on map 2 only.
+		[
+			"group_6",
+			[
+				{"type": "mapId", "value": 2, "relationWithPreviousCondition": "AND"},
+				{"type": "mapId", "value": 7, "relationWithPreviousCondition": "OR"},
+				{"type": "enabledSwitch", "value": 3, "relationWithPreviousCondition": "AND"}
 			]
 		]
 	]:
@@ -603,9 +621,9 @@ func test_a_map_s_wild_groups_are_its_zone_s_but_those_of_another_map() -> void:
 	)
 	var map := _world.import_map()
 	var wild := map.get_node("Encounters") as WgEncounters
-	assert_array([wild.steps, wild.table_ids]).is_equal([25, [&"group_9", &"group_2"]])
+	assert_array([wild.steps, wild.table_ids]).is_equal([25, [&"group_9", &"group_2", &"group_5"]])
 	var other := _importer.records.encounters_of(2, 30)
 	assert_array([other.table_ids, _importer.records.encounters_of(7, 30)]).is_equal(
-		[[&"group_9", &"group_4"], null]
+		[[&"group_9", &"group_4", &"group_5", &"group_6"], null]
 	)
 	other.free()

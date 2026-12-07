@@ -125,7 +125,7 @@ func test_studio_s_groups_become_tables_found_by_id() -> void:
 	assert_array(_world.logged).is_empty()
 
 
-func test_an_unknown_condition_or_an_or_is_logged_once_and_a_broken_file_too() -> void:
+func test_an_unknown_condition_is_logged_once_and_ignored_and_a_broken_file_too() -> void:
 	_world.sandbox.write_json(
 		"Data/Studio/groups/group_3.json",
 		{
@@ -151,7 +151,6 @@ func test_an_unknown_condition_or_an_or_is_logged_once_and_a_broken_file_too() -
 		. is_equal(
 			[
 				"WARN group group_3: its condition 'dayTime' is not read yet; ignored",
-				"WARN group group_3: conditions joined by OR are read as AND",
 				"ERROR group_4.json: not a Studio group",
 				"ERROR unknown encounter table 'group_4'",
 			]
@@ -242,3 +241,116 @@ func test_a_group_s_system_tag_is_its_terrain_as_the_reference_names_it() -> voi
 		)
 	)
 	assert_str(WgEncounterTable.GROUND).is_equal("regular_ground")
+
+
+func _conditions(id: int, written: Array) -> void:
+	var conditions := []
+	for condition: Array in written:
+		conditions.append(
+			{
+				"type": condition[0],
+				"value": condition[1],
+				"relationWithPreviousCondition": condition[2]
+			}
+		)
+	_world.sandbox.write_json(
+		"Data/Studio/groups/group_%d.json" % id,
+		{
+			"klass": "Group",
+			"id": id,
+			"dbSymbol": "group_%d" % id,
+			"systemTag": "Grass",
+			"terrainTag": 0,
+			"tool": null,
+			"customConditions": conditions,
+			"encounters": [_encounter("ditto", 5, 5, 1)],
+			"stepsAverage": 0,
+			"vsType": "simple"
+		}
+	)
+
+
+## The reference's reading: from true, left to right, no precedence; but
+## the first condition counts whatever its relation.
+static func _folded(written: Array, flags: Array) -> bool:
+	var held := true
+	for at in written.size():
+		var condition: Array = written[at]
+		var value: bool = condition[1] in flags
+		if at == 0:
+			held = value
+		elif condition[2] == "OR":
+			held = held or value
+		else:
+			held = held and value
+	return held
+
+
+func test_conditions_joined_by_or_hold_as_the_reference_reads_them_left_to_right() -> void:
+	var mixed := [
+		["enabledSwitch", 1, "AND"],
+		["enabledSwitch", 2, "AND"],
+		["enabledSwitch", 3, "OR"],
+		["enabledSwitch", 4, "AND"]
+	]
+	_conditions(0, mixed)
+	_conditions(1, [["enabledSwitch", 5, "OR"]])
+	_conditions(2, [["enabledSwitch", 1, "OR"], ["enabledSwitch", 2, "OR"]])
+	_conditions(3, [["dayTime", 1, "AND"], ["enabledSwitch", 2, "OR"], ["enabledSwitch", 3, "OR"]])
+	_studio = StudioProject.install(_world)
+	var read := []
+	for at in 4:
+		read.append(_world.encounters.find(StringName("group_%d" % at)).condition)
+	(
+		assert_array(read)
+		. is_equal(
+			[
+				"switch_1|switch_3, switch_2|switch_3, switch_4",
+				# The first counts, whatever its relation: the reference's
+				# never reads a first OR.
+				"switch_5",
+				"switch_1|switch_2",
+				"switch_2|switch_3",
+			]
+		)
+	)
+	# Every switch on or off: as the reference's reading.
+	var wrong := []
+	for bits in 16:
+		var flags := []
+		for number in range(1, 5):
+			if bits & (1 << (number - 1)):
+				flags.append(number)
+				_world.story.set_flag(StringName("switch_%d" % number))
+			else:
+				_world.story.clear_flag(StringName("switch_%d" % number))
+		if _world.story.check(read[0]) != _folded(mixed, flags):
+			wrong.append(flags)
+	assert_array(wrong).is_empty()
+
+
+func test_a_map_joined_by_or_is_read_at_each_step_on_the_map_s_id() -> void:
+	_world.sandbox.write_json(
+		"Data/Studio/maps/map001.json", {"klass": "Map", "id": 1, "dbSymbol": "map001"}
+	)
+	_conditions(0, [["mapId", 1, "AND"], ["enabledSwitch", 7, "OR"]])
+	_conditions(1, [["mapId", 9, "AND"], ["enabledSwitch", 7, "OR"]])
+	var ditto := WgSpecies.new()
+	ditto.id = &"ditto"
+	ditto.forms.append(WgSpeciesForm.new())
+	_world.species.register(ditto)
+	_studio = StudioProject.install(_world)
+	var table := _world.encounters.find(&"group_0")
+	assert_str(table.condition).is_equal("map:map001|switch_7")
+	assert_str(_world.encounters.find(&"group_1").condition).is_equal("map:9|switch_7")
+	assert_array(_world.logged).is_equal(["WARN group group_1: no map has the number 9"])
+	var node := WgEncounters.new()
+	node.table_ids.assign([&"group_0"])
+	_world.map().add_child(node)
+	_world.maps.current_id = &"map002"
+	assert_dict(_world.encounters.draw(&"grass")).is_empty()
+	_world.story.set_flag(&"switch_7")
+	assert_dict(_world.encounters.draw(&"grass")).is_not_empty()
+	_world.story.clear_flag(&"switch_7")
+	_world.maps.current_id = &"map001"
+	assert_dict(_world.encounters.draw(&"grass")).is_not_empty()

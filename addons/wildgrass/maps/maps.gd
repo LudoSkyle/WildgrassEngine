@@ -68,6 +68,8 @@ func _init(
 	_hooks = hooks
 	_screens = screens
 	host = map_host
+	# A method, not a lambda: the hooks would keep this service alive.
+	hooks.add(&"story_term", &"wildgrass_maps", _story_term)
 
 
 ## Dropped mid-load, the loading coroutine never resumes: collect what it
@@ -114,6 +116,14 @@ func transfer(
 	if facing == Vector2i.ZERO and traveller != null:
 		facing = traveller.get(&"facing")
 	return await _warp(map_id, &"", transition, cell, facing, true, seconds)
+
+
+## `map:<id>` in a story condition: the map on screen is map `id`
+## (feature 31: a Studio group's map, read at each step).
+func _story_term(read: Variant, term: String, _node: Node) -> Variant:
+	if read != null or not term.begins_with("map:"):
+		return read
+	return not current_id.is_empty() and current_id == StringName(term.substr(4))
 
 
 ## The map number `number` names (the `map` config's `numbers`); empty if
