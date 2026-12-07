@@ -4,11 +4,13 @@
 ## `minimize` effect), twice that and it cannot miss.
 extends "res://addons/wildgrass/battle/procedures/stomp.gd"
 
+const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 const _SHARES: Array[float] = [0.5, 0.3334, 0.25, 0.2]
 
 
-func power_of(_battle: WgBattle, user: WgBattler, target: WgBattler, _move: WgMove) -> int:
-	var share := target.weight() / maxf(user.weight(), 0.1)
+func power_of(battle: WgBattle, user: WgBattler, target: WgBattler, _move: WgMove) -> int:
+	var felt := not _BattleAbilities.breaks_the_mold(battle, user)
+	var share := target.weight(felt) / maxf(user.weight(), 0.1)
 	var index := 0
 	while index < _SHARES.size() and share <= _SHARES[index]:
 		index += 1

@@ -2658,6 +2658,15 @@ msgstr "The wild {pokemon}'s accuracy was not lowered!"
 msgid "wg.battle.accuracy_not_lowered.foe"
 msgstr "The opposing {pokemon}'s accuracy was not lowered!"
 
+msgid "wg.battle.attack_not_lowered"
+msgstr "{pokemon}'s Attack was not lowered!"
+
+msgid "wg.battle.attack_not_lowered.wild"
+msgstr "The wild {pokemon}'s Attack was not lowered!"
+
+msgid "wg.battle.attack_not_lowered.foe"
+msgstr "The opposing {pokemon}'s Attack was not lowered!"
+
 msgid "wg.battle.fled"
 msgstr "{pokemon} fled from battle!"
 

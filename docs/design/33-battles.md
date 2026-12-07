@@ -2071,13 +2071,62 @@ rule; no Pokémon of the sample has them.
 
 ### Batch 6e: the abilities read by the second half
 
-As 6c and 6d (the reading: `lot-talents-2.md`). It brings:
-- an ability changed (`change_ability`, with the new one entering:
-  Trace);
-- an item changed (`change_item(battler, item, launcher, move)`, with
-  its hooks before and after: Pickpocket, Magician, Unburden, Sticky
-  Hold);
-- a move's final type (`on_move_type_change`: Protean, Liquid Voice).
+As 6c and 6d (the reading: `lot-talents-2.md`). Four pull requests,
+stacked, by what the engine needs:
+- 6e: the abilities the hooks of 6a to 6d' already carry;
+- 6e': those after a blow or a status (Static, Flame Body, Poison Touch,
+  Gooey, Water Compaction, Cursed Body, Synchronize, Anger Point; the
+  critical hit known after the blow);
+- 6e'': new hooks of stats and damage: `mod3_multiplier` (Strong Jaw,
+  Tinted Lens), an attack multiplier by move (Water Bubble, which also
+  keeps burns off), a rise prevented and a change turned or answered
+  (Contrary, Defiant), Sheer Force, Flash Fire, Magic Guard, Arena Trap,
+  Technician on the move's real power;
+- 6e''': an ability changed (`change_ability`, with the new one
+  entering: Trace); an item changed (`change_item(battler, item,
+  launcher, move)`, with its hooks before and after: Pickpocket,
+  Magician, Unburden, Sticky Hold); a move's final type
+  (`on_move_type_change`: Protean, Liquid Voice); Battle Bond if the
+  sample has its form.
+
+Plus and Minus do nothing in a single battle; what abilities do outside
+a battle (the party's first Pokémon) is not this step.
+
+**Batch 6e, as built.** Twenty-five abilities, as the reference's, each
+with its banner unless said:
+- Immunity, Insomnia and Vital Spirit (`status_immunity.gd`): their
+  statuses kept off ("{pokemon} cannot be poisoned!", "{pokemon} stays
+  awake!"), with no launcher too; one given anyway (a mold breaker's)
+  cured on entering and after each action, with its cure's words;
+- Hyper Cutter (`keen_eye.gd`'s table): another's move can't lower its
+  Attack, "{pokemon}'s Attack was not lowered!" (19:201);
+- with no banner: Huge Power (Attack × 2), Toxic Boost (Attack × 1.5
+  while poisoned), Grass Pelt (the Defense a move hits × 1.5 on Grassy
+  Terrain, `defense_multiplier`), Sand Rush (Speed × 2 in a sandstorm,
+  which spares it);
+- with no banner, a move's power: Tough Claws (contact × 1.3), Stakeout
+  (× 2 on a target that came out this turn), Heatproof (Fire × 0.5 on
+  it, its burn halved), Multiscale (× 0.5 at full HP); Adaptability
+  (same type × 2, in `damage()`);
+- with no banner: Heavy Metal (`weight()` × 2, not for a mold breaker's
+  Low Kick or Heavy Slam), Compound Eyes (accuracy × 1.3), Snow Cloak
+  (× 0.8 in hail, which spares it), Prankster (status moves +1 priority;
+  "It doesn't affect {pokemon}..." on a Dark type of the other side);
+- Bulletproof and Soundproof (`flag_guard.gd`): the `ballistic` or
+  `sound` moves of another, status ones too, don't affect it;
+- Ice Body (`rain_dish.gd`'s table): 1/16 of its max HP at the end of
+  turn in hail;
+- Moody: at the end of turn, +2 to a stat drawn among those under +6,
+  accuracy and evasion too, then -1 to another drawn among those above
+  -6;
+- with no banner: Early Bird (its sleep drawn, then halved), Corrosion
+  (its launcher poisons Poison and Steel types), Damp (Explosion and
+  Self-Destruct fail while a Pokémon with Damp is on the field, "But it
+  failed!"), Long Reach (`makes_contact()`: its moves touch nothing,
+  for Effect Spore, Poison Point, Spiky Shield…).
+Mold Breaker ignores Immunity, Insomnia, Vital Spirit, Hyper Cutter,
+Grass Pelt, Heatproof, Multiscale, Heavy Metal, Snow Cloak, Bulletproof,
+Soundproof and Damp.
 
 ### Batch 6f: held items
 
@@ -2120,6 +2169,15 @@ reference is wrong*). Numbers follow the reference (decision 1).
 - Clear Body and Leaf Guard guard against an effect with no launcher
   (Sticky Web, Toxic Spikes).
 - Mold Breaker ignores Damp and Grass Pelt too.
+- Immunity, Insomnia and Vital Spirit keep their statuses off with no
+  launcher too (Toxic Spikes); the reference lets one through, then
+  cures it as the holder enters.
+- Corrosion doesn't poison a Pokémon that has another status. The
+  reference replaces that status.
+- Stakeout doubles on any target that came out this turn. The reference:
+  only one switched in by choice.
+- Bulletproof and Soundproof, as every immunity, come before the
+  accuracy's draw. The reference draws it first.
 - Sheer Force is cleared after each move. The reference never clears it.
 - A gem shows nothing and stays on a miss or a status move. The
   reference shows its banner.

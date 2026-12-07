@@ -530,7 +530,8 @@ func damage(
 	@warning_ignore("integer_division")
 	dealt /= 100
 	if not move.type.is_empty() and user.has_type(move.type):
-		dealt = floori(dealt * config.stab)
+		# Adaptability: × 2, as the reference's (step 6e).
+		dealt = floori(dealt * (2.0 if user.ability == &"adaptability" else config.stab))
 	if factors.is_empty():
 		factors = _BattleFormulas.type_factors(self, move.type, target)
 	for factor in factors:

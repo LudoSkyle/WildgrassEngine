@@ -142,10 +142,12 @@ func on_field() -> bool:
 	return position >= 0
 
 
-## Its weight in kg, its form's.
-func weight() -> float:
+## Its weight in kg, its form's; twice that with Heavy Metal (step 6e),
+## unless `ability_felt` is false (a mold breaker's move).
+func weight(ability_felt := true) -> float:
 	var data := form_data()
-	return data.weight if data != null else 0.0
+	var found := data.weight if data != null else 0.0
+	return found * 2.0 if ability_felt and ability == &"heavy_metal" else found
 
 
 ## Its form's data, `form`'s; null if its Pokémon is not bound.
