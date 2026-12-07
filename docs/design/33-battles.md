@@ -1082,6 +1082,134 @@ New roles of the `audio` config:
 | The last item used (the reference's X key in its choice: the last ball or item, used again) | — | the X key | — | step 9, with Studio's choice screen; the bag keeps nothing until then |
 | The branch after a catch | none taken | none | — | step 10: `caught` its own result, the switch `38` |
 
+## Step 5 — the common procedures
+
+The sample's moves name 58 procedures used by 2 moves or more (528 of its
+728 moves). Step 1 plays `basic`, `stat`, `status`, `self_stat` and
+`self_status` (324 moves). `z_move` and `self_stat_z_move` (12 moves) do
+nothing in the reference either: they stay out (see *Not here*). That
+leaves 52 procedures and 192 moves, in six batches, one PR each, in this
+order:
+
+| # | Batch | Procedures (moves) | What the engine needs first |
+|---|---|---|---|
+| 5a | **Damage of their own** | `multi_hit` (14), `2hits` (6), `recoil` (12), `absorb` (9), `explosion` (2), `jump_kick` (2), `stomp` (4), `a_fang` (3), `full_crit` (2), `sacred_sword` (3), `psyshock` (2), `fixed_damage` (2), `hp_eq_level` (2), `super_fang` (2), `ohko` (4), `false_swipe` (2), `flail` (2), `eruption` (2), `wring_out` (2), `low_kick` (2), `heavy_slam` (2), `stored_power` (3): 84 moves | the procedure's hooks (below), the history, HP given back |
+| 5b | **Turns** | `2turns` (12), `solar_beam` (2), `reload` (8), `outrage` (2), `future_sight` (2): 26 | a forced next action (no choice, no PP), a semi-invulnerable state, an effect on a position |
+| 5c | **Hindrances** | `protect` (9), `bind` (8), `cantflee` (7), `smack_down` (2), `foresight` (2), `follow_me` (3), `mirror_move` (2): 33 | hooks against switching and running away, the order of the turn's actions |
+| 5d | **Healing and the side** | `heal` (6), `heal_bell` (3), `haze` (2), `splash` (3), `add_type` (2), `reflect` (3), `brick_break` (2), `thing_sport` (2): 23 | effects on a side (walls), a third type |
+| 5e | **Weather and terrain** | `weather` (4), `heal_weather` (3), `terrain` (4), `pledge` (3): 14 | the least of weather and terrain (below) |
+| 5f | **Switches and items** | `u_turn` (2), `roar` (2), `dragon_tail` (2), `thief` (2), `pluck` (2), `trick` (2): 12 | a switch in the middle of a turn, the held item in battle apart from the Pokémon's |
+
+**Weather and terrain** belong to step 6. Batch 5e does the least its
+moves need: a weather or a terrain set for 5 turns, its words when it
+starts, each turn and when it ends, and its effects in `each_effects`.
+What weather does to damage, abilities and items (rain's ×1.5…) comes
+with step 6.
+
+Each batch keeps the reference's numbers in the `battle` config (its
+`Moves` group), with the main games' in its comments.
+
+### The procedure's hooks
+
+A procedure (`WgMoveProcedure`) overrides what it changes, as the
+reference's. Step 5 adds:
+- `is_immune`, `chance_of_hit`: the checks of each target;
+- `power_of`, `damage_of`, `effectiveness_of`, `is_critical`: the damage;
+- `hit`: one blow on a target, with its words;
+- `on_failure(reason)`: the move reached no target; the reason is
+  `immunity`, `blocked` (Protect), `accuracy` or `no_target`.
+
+`proceed` returns whether the move reached a target. The battler keeps
+its `history` of moves used (`{move, turn, success}`; `last_used()`), as
+the reference's. A move stopped before it starts (asleep, paralysed) is
+kept, but not as a success.
+
+The checks of each target, in order:
+1. **immunity:** "It doesn't affect {pokemon}…";
+2. **kept off** (`on_move_prevention_target`, a new hook of the effects:
+   Protect, Dig's hole…): the effect says its own words;
+3. **accuracy:** "{pokemon} avoided the attack!", or "But it failed to
+   affect {pokemon}!" when it had no chance (a one-hit KO on a higher
+   level).
+
+The reference checks accuracy first, then immunity, then Protect: a
+Protect user is "missed". The main games' order is ours.
+
+**The words of a blow before the faint.** `hurt()` takes the words said
+after the HP bar and before the faint ("A critical hit!", "It's super
+effective!", "{pokemon} is damaged by the recoil!"). Before, a target
+fainted before its critical hit was said.
+
+`hurt()` may take 0 HP: False Swipe on 1 HP. Healing, draining and the
+recoil are in `battle_health.gd` (the bag's healing items use it too).
+
+### Batch 5a: damage of their own
+
+- **Multi-hit:** the blows drawn among `multi_hit_counts` (the
+  reference's `[2, 2, 2, 3, 3, 5, 4, 3]`); `2hits` always 2. Each blow
+  draws its critical hit and its random factor. It stops when the user
+  or the target faints. Then "Hit {count} time(s)!" (Studio's 18:33, its
+  plural from the count). The added effect is drawn once, after the
+  blows. The effectiveness is said at the last blow: the planned last,
+  or the one that knocks the target out.
+- **Recoil:** the damage dealt ÷ the move's factor (`recoil_factors`,
+  else `recoil_factor` 4), at least 1, "{pokemon} is damaged by the
+  recoil!" (19:378). Mind Blown is not in the reference's table: ¼ of
+  the damage. Struggle takes ¼ of its user's max HP, as before.
+- **Absorb:** the damage dealt ÷ the move's factor (`drain_factors`, else
+  2; Draining Kiss and Oblivion Wing ¾), at least 1, "{pokemon} had its
+  energy drained!" (19:905) about the target; nothing at full HP. No
+  added effect is drawn, as the reference's.
+- **Explosion:** the user faints after its blow. It also faints when it
+  misses, the target is immune or kept off; not when no target is left.
+- **Jump Kick:** missed, immune, kept off or no target: its user loses
+  half its max HP, "{pokemon} kept going and crashed!" (19:908). Not when
+  the user could not move.
+- **Stomp, Heavy Slam:** against a target that used Minimize (the
+  `minimize` effect; Minimize itself is a single move's procedure, for
+  later), twice the power and no miss.
+- **Fangs:** as the reference's, the effect chance drawn once, then a
+  status or a flinch, even odds. `fang_apart` draws each on its own (the
+  main games').
+- **Full crit:** always a critical hit.
+- **Sacred Sword:** the target's defense stages and evasion left out (its
+  user's accuracy still counts).
+- **Psyshock:** a special move that hits the Defense. The reference makes
+  it physical for the whole engine (burn halves it, Reflect reduces it);
+  here it stays special.
+- **Fixed damage, level, Super Fang:** Sonic Boom 20, Dragon Rage 40
+  (`fixed_damages`, else 1); the user's level; half the target's HP, at
+  least 1. No critical hit, no effectiveness; a type that does nothing
+  still does nothing.
+- **One-hit KO:** the user's level less the target's, plus `ohko_chance`
+  (30); no chance against a higher level. All the target's HP; "It's a
+  one-hit KO!" (18:100) before the faint (the reference: after). Sheer
+  Cold does nothing to an Ice type.
+- **False Swipe:** the target keeps 1 HP.
+- **Variable power:** Flail and Reversal by the user's HP (the reference's
+  shares 0.7, 0.35, 0.2, 0.1, 0.04); Eruption and Water Spout `power ×
+  HP / max HP`; Wring Out and Crush Grip `120 × the target's HP / max
+  HP`; each at least 1. Low Kick and Grass Knot by the target's weight
+  (the form's `weight`, in kg: 10, 25, 50, 100, 200); Heavy Slam and Heat
+  Crash by the target's weight ÷ the user's (0.5, 0.3334, 0.25, 0.2);
+  Stored Power and Power Trip +20 by stage raised; Punishment 60 + 20 by
+  the target's stage raised, at most 7.
+- **Brick Break** waits for the walls (batch 5d); it hits as `basic`.
+
+Words: `wg.battle.hit_times`, `one_hit_ko`, `failed_to_affect`,
+`drained`, `crashed`, from Studio's lines.
+
+### Batch 5a's tests
+
+Each procedure against hand-computed values and at each bound (the
+shares and weights at their exact limits, a one-hit KO at an equal and a
+higher level, False Swipe and Super Fang on 1 HP, the least power of 1);
+the words' order (critical hit, effectiveness, recoil, crash and one-hit
+KO before the faint); each failure's reason (immune, kept off by a test
+effect, missed, no target, the user kept from moving); the history; the
+config's wrong numbers reset. Mutations: each rule of each procedure,
+each check's order and reason, the config's checks.
+
 ## Decisions for Ludovic
 
 1. **Which numbers by default?** The reference mixes older games' numbers.
@@ -1186,6 +1314,13 @@ New roles of the `audio` config:
 | An unknown move procedure does nothing, silently, and the AI never picks it. | Logged once; it hits as `basic`, or fails. |
 | A trainer walking up to the player, blocked, freezes the game. | It stops where it is blocked (step 7). |
 | A trainer's sight band (`player_spotted_rect?`) sees through walls. | Walls block it (step 7). |
+| A multi-hit move says its effectiveness only at the planned last blow: a target fainted before it hears none. | Said at the last blow landed (step 5). |
+| "Hit 3 time!": the English plural of the hits' count is read from a value left by the battle's start. | The plural from the count (step 5). |
+| A fainted target's words come before "A critical hit!" and the effectiveness. | The blow's words, then the faint (step 5). |
+| "It's a one-hit KO!" comes after the faint. | Before it (step 5). |
+| Explosion's user survives when it misses or when no target is reached for another reason than immunity. | It faints whenever it reaches no target, unless none is left (step 5). |
+| Psyshock is a physical move for the whole engine: a burn halves it, Reflect reduces it. | A special move hitting the Defense (step 5). |
+| Brick Break's end of Reflect is said twice; Aurora Veil's end says Safeguard's line. | With the walls (step 5d). |
 
 ## Not here
 

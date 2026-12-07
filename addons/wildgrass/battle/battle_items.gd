@@ -10,6 +10,7 @@ const _FocusEnergy := preload("res://addons/wildgrass/battle/effects/focus_energ
 const _Mist := preload("res://addons/wildgrass/battle/effects/mist.gd")
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
+const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 
 ## The refusal of an item that cannot be used on that Pokémon.
@@ -61,7 +62,7 @@ static func _heal(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int
 	)
 	var statuses := _statuses(item)
 	if amount > 0:
-		_BattleBag.restore_hp(battle, battler, amount)
+		_BattleHealth.heal(battle, battler, amount)
 	if not battler.status.is_empty() and battler.status in statuses:
 		battle.cure(battler, true)
 	var confused := battler.effect(&"confusion")

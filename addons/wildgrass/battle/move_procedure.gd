@@ -1,5 +1,6 @@
 ## What a move does once used (feature 33), as the reference's procedure:
-## each target's immunity, then accuracy, then its chain (damage, the added
+## each target's immunity, what keeps it off (Protect…), then accuracy,
+## then its chain (damage, the added
 ## effect's draw, statuses, stages, its own effect), any link stopping the
 ## rest. `WgMove.effect` names it, the reference's names without `s_`.
 ##
@@ -12,21 +13,33 @@ const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 
 
-func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> void:
+## Plays the move on `targets`; true if it reached one (the reference's
+## successful use, kept in its user's `history`).
+func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]) -> bool:
 	var reached: Array[WgBattler] = []
+	var reason := &""
 	for target in targets:
-		if (
-			target != user
-			and move.category != WgMove.Category.STATUS
-			and _BattleFormulas.type_factor(battle, move.type, target) == 0.0
-		):
-			battle.say("wg.battle.no_effect", {"pokemon": target.name()}, target)
-		elif not _BattleFormulas.hits(battle, user, target, move):
-			battle.say("wg.battle.avoided", {"pokemon": target.name()}, target)
+		var values := {"pokemon": target.name()}
+		var chance := -1.0
+		if is_immune(battle, user, target, move):
+			battle.say("wg.battle.no_effect", values, target)
+			reason = &"immunity"
+		elif _blocked(battle, user, target, move):
+			reason = &"blocked"
 		else:
-			reached.append(target)
+			chance = chance_of_hit(battle, user, target, move)
+			if _BattleFormulas.hits(battle, chance):
+				reached.append(target)
+			else:
+				battle.say(
+					"wg.battle.avoided" if chance > 0.0 else "wg.battle.failed_to_affect",
+					values,
+					target
+				)
+				reason = &"accuracy"
 	if reached.is_empty():
-		return
+		on_failure(battle, user, move, targets, reason)
+		return false
 	if (
 		deal_damage(battle, user, move, reached)
 		and effect_working(battle, user, move, reached)
@@ -34,6 +47,57 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		and deal_stats(battle, user, move, reached)
 	):
 		deal_effect(battle, user, move, reached)
+	return true
+
+
+## True if `move` cannot touch `target`: one of its types does nothing to
+## it (not a status move, nor on its user).
+func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
+	return (
+		target != user
+		and move.category != WgMove.Category.STATUS
+		and _BattleFormulas.type_factor(battle, move.type, target) == 0.0
+	)
+
+
+## The chance in 100 it reaches `target`; -1: it cannot miss.
+func chance_of_hit(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> float:
+	return _BattleFormulas.chance_of_hit(battle, user, target, move)
+
+
+## Its power against `target` (the reference's `real_base_power`).
+func power_of(_battle: WgBattle, _user: WgBattler, _target: WgBattler, move: WgMove) -> int:
+	return move.power
+
+
+## Its damage on `target`, `critical` or not.
+func damage_of(
+	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove, critical: bool
+) -> int:
+	return battle.damage(user, target, move, critical, power_of(battle, user, target, move))
+
+
+## How hard it hits `target`, its types against the target's (1: its
+## words say nothing).
+func effectiveness_of(battle: WgBattle, _user: WgBattler, target: WgBattler, move: WgMove) -> float:
+	return _BattleFormulas.type_factor(battle, move.type, target)
+
+
+## True if its blow on `target` is a critical hit, drawn by its stage.
+func is_critical(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
+	return _BattleFormulas.is_critical(battle, user, target, move)
+
+
+## It reached none of its `targets`: `reason` is `no_target` (all fainted),
+## `immunity`, `blocked` (Protect…) or `accuracy`.
+func on_failure(
+	_battle: WgBattle,
+	_user: WgBattler,
+	_move: WgMove,
+	_targets: Array[WgBattler],
+	_reason: StringName
+) -> void:
+	pass
 
 
 ## Its damage; false stops the chain.
@@ -94,6 +158,21 @@ func deal_effect(
 	return true
 
 
+## One blow of `move` on `target`, as the reference's: a critical hit
+## drawn, its damage, the HP lost with the critical hit's and (when
+## `told`) the effectiveness' words, then a faint. The HP lost.
+func hit(battle: WgBattle, user: WgBattler, move: WgMove, target: WgBattler, told := true) -> int:
+	var critical := is_critical(battle, user, target, move)
+	return _BattleFormulas.hurt_by_move(
+		battle,
+		target,
+		damage_of(battle, user, target, move, critical),
+		critical,
+		effectiveness_of(battle, user, target, move),
+		told
+	)
+
+
 ## Who gets its status.
 func status_targets(_user: WgBattler, targets: Array[WgBattler]) -> Array[WgBattler]:
 	return targets
@@ -102,3 +181,12 @@ func status_targets(_user: WgBattler, targets: Array[WgBattler]) -> Array[WgBatt
 ## Who gets its stages.
 func stat_targets(_user: WgBattler, targets: Array[WgBattler]) -> Array[WgBattler]:
 	return targets
+
+
+## True if an effect on `target` or `user` keeps `move` off `target`
+## (Protect…), its words given.
+static func _blocked(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
+	for effect in battle.each_effects([user, target]):
+		if effect.on_move_prevention_target(battle, user, target, move):
+			return true
+	return false

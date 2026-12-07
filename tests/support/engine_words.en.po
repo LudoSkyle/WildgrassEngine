@@ -1440,6 +1440,39 @@ msgstr "The wild {pokemon} flinched and couldn't move!"
 msgid "wg.battle.flinched.foe"
 msgstr "The opposing {pokemon} flinched and couldn't move!"
 
+msgid "wg.battle.hit_times"
+msgstr "Hit {count} time{plural?s|}!"
+
+msgid "wg.battle.one_hit_ko"
+msgstr "It's a one-hit KO!"
+
+msgid "wg.battle.failed_to_affect"
+msgstr "But it failed to affect {pokemon}!"
+
+msgid "wg.battle.failed_to_affect.wild"
+msgstr "But it failed to affect the wild {pokemon}!"
+
+msgid "wg.battle.failed_to_affect.foe"
+msgstr "But it failed to affect the opposing {pokemon}!"
+
+msgid "wg.battle.drained"
+msgstr "{pokemon} had its energy drained!"
+
+msgid "wg.battle.drained.wild"
+msgstr "The wild {pokemon} had its energy drained!"
+
+msgid "wg.battle.drained.foe"
+msgstr "The opposing {pokemon} had its energy drained!"
+
+msgid "wg.battle.crashed"
+msgstr "{pokemon} kept going and crashed!"
+
+msgid "wg.battle.crashed.wild"
+msgstr "The wild {pokemon} kept going and crashed!"
+
+msgid "wg.battle.crashed.foe"
+msgstr "The opposing {pokemon} kept going and crashed!"
+
 msgid "wg.battle.recoil"
 msgstr "{pokemon} is damaged by the recoil!"
 

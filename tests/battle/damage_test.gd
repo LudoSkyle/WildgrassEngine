@@ -164,7 +164,7 @@ func test_accuracy_and_evasion_are_one_stage_bounded() -> void:
 	target.stages[&"evasion"] = -6
 	var hit := 0
 	for _try in 4000:
-		if BattleFormulas.hits(battle, user, target, move):
+		if BattleFormulas.hits(battle, BattleFormulas.chance_of_hit(battle, user, target, move)):
 			hit += 1
 	assert_int(hit).is_between(3500, 3700)
 	# A move of 0 accuracy never misses, nor one on its own user.
@@ -173,8 +173,16 @@ func test_accuracy_and_evasion_are_one_stage_bounded() -> void:
 	user.stages[&"accuracy"] = -6
 	var always := true
 	for _try in 200:
-		always = always and BattleFormulas.hits(battle, user, target, move)
+		always = (
+			always
+			and BattleFormulas.hits(
+				battle, BattleFormulas.chance_of_hit(battle, user, target, move)
+			)
+		)
 	move.accuracy = 1
 	for _try in 200:
-		always = always and BattleFormulas.hits(battle, user, user, move)
+		always = (
+			always
+			and BattleFormulas.hits(battle, BattleFormulas.chance_of_hit(battle, user, user, move))
+		)
 	assert_bool(always).is_true()

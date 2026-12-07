@@ -347,8 +347,10 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.hurt_itself` | It hurt itself in its confusion! | `100018:83` |
 | `wg.battle.critical` | A critical hit! | `100018:84` |
 | `wg.battle.no_pp` | But there was no PP left for the move! | `100018:85` |
+| `wg.battle.hit_times` | Hit {count} times! | `100018:33` |
 | `wg.battle.nothing` | But nothing happened! | `100018:106` |
 | `wg.battle.struggle` | Struggle (the move's name when the game has none) | `100006:165` |
+| `wg.battle.one_hit_ko` | It's a one-hit KO! | `100018:100` |
 | `wg.battle.used` | {pokemon} used {move}! | `8999:12` |
 | `wg.battle.fainted` | {pokemon} fainted! | `100019:0` |
 | `wg.battle.super_effective` | It's super effective on {pokemon}! | `100019:6` |
@@ -356,6 +358,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.no_effect` | It doesn't affect {pokemon}... | `100019:210` |
 | `wg.battle.avoided` | {pokemon} avoided the attack! | `100019:213` |
 | `wg.battle.unaffected` | {pokemon} is unaffected! | `100019:216` |
+| `wg.battle.failed_to_affect` | But it failed to affect {pokemon}! | `100019:24` |
 | `wg.battle.status.poison` | {pokemon} was poisoned! | `100019:234` |
 | `wg.battle.status.toxic` | {pokemon} was badly poisoned! | `100019:237` |
 | `wg.battle.hurt_by_poison` | {pokemon} was hurt by poison! | `100019:243` |
@@ -387,6 +390,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.flinched` | {pokemon} flinched and couldn't move! | `100019:363` |
 | `wg.battle.recoil` | {pokemon} is damaged by the recoil! | `100019:378` |
 | `wg.battle.hp_restored` | {pokemon}'s HP was restored. | `100019:387` |
+| `wg.battle.drained` | {pokemon} had its energy drained! | `100019:905` |
+| `wg.battle.crashed` | {pokemon} kept going and crashed! | `100019:908` |
 | `wg.battle.cured.poison` | {pokemon} was cured of its poisoning. | `100019:246` |
 | `wg.battle.cured.burn` | {pokemon}'s burn was healed. | `100019:264` |
 | `wg.battle.cured.paralysis` | {pokemon} was cured of paralysis. | `100019:279` |

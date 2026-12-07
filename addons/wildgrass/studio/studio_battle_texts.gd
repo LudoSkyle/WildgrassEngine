@@ -12,6 +12,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.not_very_effective": "100019:15",
 	"wg.battle.no_effect": "100019:210",
 	"wg.battle.avoided": "100019:213",
+	"wg.battle.failed_to_affect": "100019:24",
 	"wg.battle.unaffected": "100019:216",
 	"wg.battle.status.poison": "100019:234",
 	"wg.battle.status.toxic": "100019:237",
@@ -49,6 +50,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.cured.paralysis": "100019:279",
 	"wg.battle.pumped": "100019:1007",
 	"wg.battle.mist.protected": "100019:845",
+	"wg.battle.drained": "100019:905",
+	"wg.battle.crashed": "100019:908",
 }
 ## The keys about no Pokémon or the player's only, Struggle's name, and
 ## the screen's words.
@@ -100,6 +103,8 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.ball.blocked": "100018:69",
 	"wg.battle.nickname": "100030:0",
 	"wg.box.sent": "100030:1",
+	"wg.battle.hit_times": "100018:33",
+	"wg.battle.one_hit_ko": "100018:100",
 }
 ## A stat's lines: its change's first line, then 3 lines a stat in
 ## `WgBattle.STAT_ORDER`.
@@ -155,6 +160,8 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"0109(0001)": "item", "ITEM2(0001)": "item"}
 		elif key in ["wg.battle.caught", "wg.battle.dex_added", "wg.battle.nickname"]:
 			all[key] = {"PKNAME(0000)": "pokemon"}
+		elif key == "wg.battle.hit_times":
+			all[key] = {"NUM1(0000)": "count", "NUMBRNCH(0000)": "plural"}
 		elif key == "wg.box.sent":
 			all[key] = {"PKNICK(0000)": "pokemon", "BOX(0001)": "box"}
 		else:
