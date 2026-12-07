@@ -259,6 +259,11 @@ the engine's.
   result. The engine sets it as `Wildgrass.encounters.start`, so a step in
   the grass, a rod, Rock Smash and an event's Battle Processing (feature
   31) all start a battle instead of saying "appeared".
+- The battle starts with the `audio` config's `battle_start` sound
+  (Studio's `battleStart`), on the map before the transition, then the
+  battle music. Every battle plays it, wild or a trainer's, however it
+  starts; the reference forgets it for a wild battle a script starts.
+  The sample's Studio names no file: it stays silent, as the reference.
 - The battle music: the one an event set (`Wildgrass.audio.battle_music`,
   feature 22's Change Battle Music), else the `audio` config's
   `wild_battle` (Studio's `baseWildBattle`), played from its start. The
@@ -371,8 +376,8 @@ The screen plays the logic's events one after the other:
 - A move's `hp` event says its hit (`effective`, `very_effective`,
   `not_very_effective`): the screen plays its sound without reading the
   messages after it.
-- The sounds are the `audio` config's roles: `wild_battle`, `wild_victory`,
-  `send_out`, `ball_open`, `recall`, `faint`, `stat_rise`, `stat_fall`,
+- The sounds are the `audio` config's roles: `battle_start`, `wild_battle`,
+  `wild_victory`, `send_out`, `ball_open`, `recall`, `faint`, `stat_rise`, `stat_fall`,
   `move_effective`, `move_very_effective`, `move_not_very_effective`,
   `escape`. Studio's sound design names most (`sendingBall`,
   `openingBall`, `backBall`, `statRiseUp`…); the Studio layer maps them,
@@ -1690,6 +1695,7 @@ Words: `dragged_out`, `stole` (`.from_foe`, `.wild`, `.foe`),
 | Battle-usable items with no battle effect (`x_attack_2`, `red_flute`…) are used up for nothing. | Refused and kept (step 4, decision 9). |
 | The money lost goes by the level of the Pokémon last on the field. | By the highest level, as the main games (step 3). |
 | After a defeat sending the player away, the event list that started the battle goes on, its event forgotten. | It stops (step 3), a parallel one too. |
+| A wild battle a script starts plays no start sound; one the map starts plays it. | Every battle plays the `battle_start` sound. |
 | The send-out and recall phrases are drawn by HP modulo 5 or 2; two of them never show. | Chosen by the foe's HP, as the main games (step 2). |
 | The battle bar's EXP gauge fills only 58 of its 88 pixels. | All of it (step 9). |
 | A move with no PP buzzes with no word. | "There's no PP left for this move!", its unused line (step 2). |

@@ -756,7 +756,8 @@ func test_studio_s_sound_design_becomes_the_engine_s_named_sounds() -> void:
 			{
 				"decision": {"name": "audio/se/select.wav", "pitch": 100, "volume": 80},
 				"buzzer": {"name": "audio/se/buzzer.ogg", "pitch": 90, "volume": 100},
-				"cursor": {"name": "audio/se/Choose.wav", "pitch": 100, "volume": 80}
+				"cursor": {"name": "audio/se/Choose.wav", "pitch": 100, "volume": 80},
+				"battleStart": {"name": "audio/se/start.ogg", "pitch": 100, "volume": 80}
 			},
 			"musicEffects":
 			{
@@ -789,6 +790,7 @@ func test_studio_s_sound_design_becomes_the_engine_s_named_sounds() -> void:
 		{"kind": "jingle", "name": root + "audio/me/key.ogg", "volume": 100.0, "pitch": 100.0}
 	)
 	assert_str(audio.sounds["acro_bike"]["kind"]).is_equal("music")
+	assert_str(audio.sounds["battle_start"]["name"]).is_equal(root + "audio/se/start.ogg")
 	assert_bool(audio.sounds.has("game_over")).is_false()
 	# The menu opens with the decision sound.
 	assert_that(audio.sounds["menu"]).is_equal(audio.sounds["confirm"])
