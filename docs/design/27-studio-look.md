@@ -505,11 +505,14 @@ as on Studio's pictures.
   Their words are `wg.summary.button_*` (9000:112 to 119, 169 to 171 and
   13), not the plain line's `key_*`, which name their keys.
 - **Wrapping**: the reference breaks a long text where its next word
-  would pass the width; the look breaks it the same way before writing
-  it. Studio's pictures of the options later showed how it counts: each
-  word whole and each space two pixels wider than the font's (step 6,
-  `studio_text.gd`); the summary keeps its own copy, counting the ink and a
-  space a pixel wider, until it takes the shared one.
+  would pass the width, each space a pixel wider than the font's; there a
+  word counts its letters' whole advances, a pixel more than its width as
+  above (Studio's pictures break the ribbon's, the move's and the
+  ability's texts so, and no other count breaks all three as they do). The
+  look breaks it the same way before writing it.
+  The options (step 6) count with the shared `studio_text.gd` (each word's
+  whole width, each space two pixels wider than the font's); the summary
+  keeps its own count, checked on its pictures, until the two are made one.
 
 ### Built once
 
@@ -770,10 +773,16 @@ game pixel by game pixel in every region but the drifting background
 (the letters' edges a shade apart, 4 of 255 at most, as the other
 pages'), the shape of the conditions window pixel by window pixel (Studio
 draws it at the window's size, as Godot does: 0 apart); but for Ribbons'
-`select` key, which ours hides without ribbons. Studio has no picture of
-the moves' half, of ribbons worn or of the title: those are checked
-against the reference's coordinates, by the tests and on pictures of the
-sample.
+`select` key, which ours hides without ribbons. Then against Studio's
+pictures at the window's own size (French, Monferno with a ribbon, Piplup
+with its moves' PP lowered): Contest with the moves' conditions and PP,
+Ribbons with a ribbon worn, and that ribbon picked (its name, description,
+title line and the `title` and `cancel` keys) identical game pixel by
+game pixel but the drifting background; the description broke its lines
+otherwise until a word counted its whole advances (see Wrapping). The
+shape at 0 there is a dot drawn at that small window's size, ours at the
+large one's. Picking a move on Contest is checked against the reference's
+coordinates, by the tests and on pictures of the sample.
 
 The bag and the party against Studio's own pictures of them (French, 4
 times as large): each text's rows and columns, the places' backgrounds,

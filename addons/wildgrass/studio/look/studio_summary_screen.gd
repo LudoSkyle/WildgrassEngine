@@ -219,15 +219,20 @@ func width_of(text: String, font_id := "0") -> int:
 
 ## `text` broken into lines as the reference breaks a long text in `width`:
 ## a word goes to the next line when it would pass the width, each space a
-## pixel wider than the font's; a line break kept.
+## pixel wider than the font's; a line break kept. Here the reference counts
+## a word by its letters' whole advances, a pixel more than its ink. Without
+## its font, the text as it is.
 func wrapped(text: String, width: int) -> String:
+	if _font == null:
+		return text
 	var space := width_of(" ") + 1
+	var size := _Look.font_size(look, "0")
 	var lines: Array[String] = []
 	for paragraph: String in text.split("\n"):
 		var line := ""
 		var x := 0
 		for word: String in paragraph.split(" ", false):
-			var wide := width_of(word)
+			var wide := int(_font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
 			if x + wide > width and not line.is_empty():
 				lines.append(line.strip_edges(false, true))
 				line = ""
