@@ -377,7 +377,8 @@ For every Studio screen (the bag's too), measured on Studio's pictures:
 - **Cursor**: `team/cursors`, its drawing (0, 0, 132, 52) and (0, 64,
   132, 52) a second each, at the place + (3, 3).
 - **Keys**: as the bag's, `: infos`, `: sw. Pkmn`, `: sw. item`,
-  `: cancel` (choosing a team: `: confirm`).
+  `: cancel` (choosing a team: `: confirm`; `: cancel` hidden when the
+  screen can't be left, a fainted Pokémon replaced in a battle).
 - **A mode's question** (`Choose a Pokémon.`…): on the bottom line, as the
   bag asks.
 - **Asking** (what to do with a Pokémon, which move…): the screen
@@ -394,12 +395,21 @@ For every Studio screen (the bag's too), measured on Studio's pictures:
   above the screen's top.
 - The bag and the party draw their keys, line and choices with the same
   code: a fix to one is a fix to both.
+- A Pokémon replaced in a battle can't be left: the reference still shows
+  `: cancel`, which does nothing; ours hides it.
+- The menu's choices hide what can't be taken: the reference greys Take
+  for a Pokémon holding nothing (four rows), ours shows three.
+
+The battle's party (the `battle` and `battle_item` modes) is this same
+screen: checked against Studio's pictures of it (opening, the cursor on a
+Pokémon, its Switch and Summary, a Potion's Possible and Impossible),
+the same but the egg's note (Studio shows none; ours, `Impossible`).
 
 ### Not yet (the party)
 
 - As the bag's, the choices take keys at once (the reference waits a
   quarter of a second).
-- The mouse; the battle's party.
+- The mouse.
 
 ## Step 5: the summary
 

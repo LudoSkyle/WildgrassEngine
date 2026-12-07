@@ -63,6 +63,7 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.party.taken` | Received the {item} from {pokemon}. | `100023:78` (`PKNICK(0000)`, `ITEM2(0001)`) |
 | `wg.party.egg_holds_nothing` | An Egg cannot hold an item. | `100033:99` |
 | `wg.party.keys` | Confirm: choose  Cancel: back | — |
+| `wg.party.keys_forced` | Confirm: choose | — |
 | `wg.party.level` | Lv. {level} | — |
 | `wg.party.hp` | {hp}/{max} | — |
 | `wg.party.male` | ♂ | — |

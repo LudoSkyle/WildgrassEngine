@@ -14,6 +14,14 @@ var _egg_icon: Texture2D
 var _names := Translation.new()
 
 
+class Sounds:
+	extends WgAudioService
+	var played: Array[StringName] = []
+
+	func play(role: StringName) -> void:
+		played.append(role)
+
+
 func before_test() -> void:
 	_world = World.new(self)
 	_world.trainer.reset()
@@ -310,26 +318,60 @@ func test_confirm_asks_what_to_do_with_its_map_moves_and_hides_what_can_t_be_don
 	_write()
 	assert_str(_box_text()).is_equal("Do what with Pichu?")
 	# Alone: no Move.
-	assert_array(_choices()).is_equal(["Cut", "Give", "Take", "Cancel"])
+	assert_array(_choices()).is_equal(["Cut", "Give", "Take"])
 	_press("ui_cancel")
 	await _settle()
 	_party([[&"eevee"], [&"ralts", {"egg": 100, "moves": [&"cut"]}]])
 	_press("ui_accept")
 	_write()
-	assert_array(_choices()).is_equal(["Cut", "Move", "Give", "Take", "Cancel"])
+	assert_array(_choices()).is_equal(["Cut", "Move", "Give", "Take"])
 	_press("ui_cancel")
 	await _settle()
 	_press("ui_right")
 	_press("ui_accept")
 	_write()
 	# Nothing held: no Take.
-	assert_array(_choices()).is_equal(["Move", "Give", "Cancel"])
+	assert_array(_choices()).is_equal(["Move", "Give"])
 	_press("ui_cancel")
 	await _settle()
 	_press("ui_right")
 	_press("ui_accept")
 	_write()
-	assert_array(_choices()).is_equal(["Move", "Cancel"])
+	assert_array(_choices()).is_equal(["Move"])
+
+
+func test_without_a_cancel_choice_the_cancel_key_answers_and_nothing_to_offer_buzzes() -> void:
+	_party([[&"pichu", {"held": &"potion"}], [&"ralts", {"egg": 100}]])
+	var sounds := Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	_world.services.audio = sounds
+	var screen := _open()
+	_press("ui_accept")
+	_write()
+	assert_array(_choices()).is_equal(["Move", "Give", "Take"])
+	# The cancel key: the choices gone, nothing done, the screen open.
+	_press("ui_cancel")
+	await _settle()
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_object(_world.screens.top()).is_same(screen)
+	assert_array([_world.party.at(0).species, _world.party.at(0).held_item]).is_equal(
+		[&"pichu", &"potion"]
+	)
+	assert_array(sounds.played).is_empty()
+	# An egg alone, no summary screen: nothing to offer, the buzzer, nothing
+	# asked.
+	_world.party.remove(0)
+	var logged: Array[String] = []
+	_world.logger.logged.connect(
+		func(_level: int, _channel: StringName, message: String) -> void: logged.append(message)
+	)
+	_press("ui_accept")
+	await _settle()
+	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_array(sounds.played).is_equal([&"buzzer"])
+	assert_array(logged).is_empty()
+	assert_object(_world.screens.top()).is_same(screen)
 
 
 func test_the_summary_is_offered_once_a_summary_screen_is_there() -> void:
@@ -338,7 +380,7 @@ func test_the_summary_is_offered_once_a_summary_screen_is_there() -> void:
 	_open()
 	_press("ui_accept")
 	_write()
-	assert_array(_choices()).is_equal(["Summary", "Give", "Cancel"])
+	assert_array(_choices()).is_equal(["Summary", "Give"])
 
 
 func test_the_summary_shows_the_pokemon_chosen_among_the_whole_party() -> void:
@@ -568,11 +610,13 @@ func test_the_battle_mode_sends_one_refusing_an_egg_one_fainted_and_the_one_out(
 		&"party", {"mode": &"battle", "out": 0, "leave": false}
 	)
 	assert_str(_prompt(screen)).is_equal("Choose a Pokémon.")
+	# It can't be left: no cancel among the keys.
+	assert_str((screen.get_node("Keys") as Label).text).is_equal("Confirm: choose")
 	var said: Array[String] = []
 	for at in 3:
 		_press("ui_accept")
 		_write()
-		assert_array(_choices()).is_equal(["Switch", "Cancel"])
+		assert_array(_choices()).is_equal(["Switch"])
 		_press("ui_accept")
 		await _settle()
 		_write()

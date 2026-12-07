@@ -63,7 +63,8 @@ const PICTURES: Array[String] = [
 
 @export_group("Texts")
 ## The key buttons' words: summary, move a Pokémon, move an item, cancel;
-## in the `team` mode, the last one confirms.
+## in the `team` mode, the last one confirms; cancel hidden when the screen
+## can't be left (the reference shows it).
 @export var key_info_text := "wg.party.key_info"
 @export var key_move_text := "wg.party.key_move"
 @export var key_move_item_text := "wg.party.key_move_item"
@@ -104,7 +105,7 @@ func _on_open(args: Dictionary) -> void:
 	look = _Look.config_of(services.config)
 	theme = _Look.text_theme(look)
 	_frame = _Frame.new(look, services.texts)
-	_build_look(StringName(args.get("mode", &"menu")))
+	_build_look(StringName(args.get("mode", &"menu")), bool(args.get("leave", true)))
 	place_scene = preload("res://addons/wildgrass/studio/look/studio_party_place.tscn")
 	positions = PLACES
 	super._on_open(args)
@@ -137,7 +138,7 @@ func _made(place: WgPartyPlace) -> void:
 
 ## As the reference asks: the screen darkened but the place, the question on
 ## the bottom line, the choices in button windows by the place.
-func _choose(text: String, choices: Array, values := {}) -> int:
+func _choose(text: String, choices: Array, values := {}, cancel := -1) -> int:
 	_dark.texture = _frame.picture("team/dark%d" % (index + 1))
 	if _dark.texture != null:
 		var cut := AtlasTexture.new()
@@ -146,7 +147,7 @@ func _choose(text: String, choices: Array, values := {}) -> int:
 		_dark.texture = cut
 		_dark.size = cut.region.size
 	_dark_target = 1.0
-	var picked := await _frame.ask(text, choices, values, -1, _choices_place)
+	var picked := await _frame.ask(text, choices, values, cancel, _choices_place)
 	_dark_target = 0.0
 	# Back to what the mode asks.
 	_ask_nothing()
@@ -186,7 +187,7 @@ func _ask_nothing() -> void:
 		_frame.show_line("")
 
 
-func _build_look(shown_mode: StringName) -> void:
+func _build_look(shown_mode: StringName, can_leave: bool) -> void:
 	_frame.add_background(self)
 	var holder := Control.new()
 	holder.name = "Places"
@@ -217,7 +218,7 @@ func _build_look(shown_mode: StringName) -> void:
 			key_info_text,
 			key_move_text,
 			key_move_item_text,
-			key_confirm_text if team else key_cancel_text
+			key_confirm_text if team else key_cancel_text if can_leave else null
 		]
 	)
 	_frame.add_asking(self)
