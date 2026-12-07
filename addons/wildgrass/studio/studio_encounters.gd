@@ -11,11 +11,17 @@ const TERRAINS: Dictionary[String, StringName] = {"HeadButt": &"headbutt"}
 ## Studio's `vsType`: how many come out at once.
 const COUNTS: Dictionary[String, int] = {"simple": 1, "double": 2, "triple": 3, "horde": 5}
 const FOLDER := "Studio/groups/"
+## The condition kinds the reference reads; another is never true there.
+const KINDS: Array[String] = ["enabledSwitch", "mapId"]
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 
 var _paths: _Paths
 var _warned: Dictionary[String, bool] = {}
+## Studio's map numbers -> their ids (`dbSymbol`), read when a condition
+## first names one.
+var _map_ids: Dictionary[int, StringName] = {}
+var _maps_read := false
 
 
 func _init(paths: _Paths, logger: _Log) -> void:
@@ -78,26 +84,97 @@ static func _terrain(system_tag: String) -> StringName:
 	return StringName(system_tag.to_snake_case())
 
 
-## Its switches as story flags, all of them; the map is the one choosing the
-## table; another kind is logged once and ignored.
-func _condition(id: StringName, conditions: Variant) -> String:
-	var flags: PackedStringArray = []
+## A group's conditions as terms that must all hold, each a list of
+## alternatives (`{type, value}`), read as the reference reads them: left to
+## right, without precedence (`a AND b OR c` is `(a AND b) OR c`); an AND
+## adds a term, an OR adds an alternative to every term. The first counts
+## whatever its relation (the reference's never reads a first OR). Kinds
+## the reference does not read are left out.
+static func terms_of(conditions: Variant) -> Array[Array]:
+	var terms: Array[Array] = []
 	for written: Variant in conditions if conditions is Array else []:
 		if not written is Dictionary:
 			continue
 		var condition: Dictionary = written
-		match str(condition.get("type", "")):
-			"enabledSwitch":
-				flags.append("switch_%d" % int(condition.get("value", 0)))
-			"mapId":
-				pass
-			var kind:
-				_warn_once(
-					&"warn", "group %s: its condition '%s' is not read yet; ignored" % [id, kind]
-				)
-		if str(condition.get("relationWithPreviousCondition", "AND")) != "AND":
-			_warn_once(&"warn", "group %s: conditions joined by OR are read as AND" % id)
-	return ", ".join(flags)
+		if str(condition.get("type", "")) not in KINDS:
+			continue
+		var alternative := {"type": str(condition["type"]), "value": int(condition.get("value", 0))}
+		if terms.is_empty() or str(condition.get("relationWithPreviousCondition", "AND")) != "OR":
+			terms.append([alternative])
+		else:
+			for term: Array in terms:
+				term.append(alternative)
+	return terms
+
+
+## False if `terms` can never hold on map `map_id`: a term of maps only,
+## none of them `map_id`.
+static func can_hold_on(terms: Array[Array], map_id: int) -> bool:
+	for term: Array in terms:
+		var open := false
+		for alternative: Dictionary in term:
+			open = open or not _is_map(alternative) or alternative["value"] == map_id
+		if not open:
+			return false
+	return true
+
+
+## Its conditions as a story condition: a switch is the story flag
+## `switch_<n>`, a map under an OR `map:<its id>`, read at each step; a term
+## of maps only is the map importer's (`can_hold_on`: the table is not on
+## the other maps), left out; another kind is logged once and ignored.
+func _condition(id: StringName, conditions: Variant) -> String:
+	for written: Variant in conditions if conditions is Array else []:
+		var kind := str((written as Dictionary).get("type", "")) if written is Dictionary else ""
+		if not kind.is_empty() and kind not in KINDS:
+			_warn_once(
+				&"warn", "group %s: its condition '%s' is not read yet; ignored" % [id, kind]
+			)
+	var written_terms := PackedStringArray()
+	for term: Array in terms_of(conditions):
+		if term.all(_is_map):
+			continue
+		var alternatives := PackedStringArray()
+		for alternative: Dictionary in term:
+			alternatives.append(_term(id, alternative))
+		written_terms.append("|".join(alternatives))
+	return ", ".join(written_terms)
+
+
+static func _is_map(alternative: Dictionary) -> bool:
+	return alternative["type"] == "mapId"
+
+
+func _term(id: StringName, alternative: Dictionary) -> String:
+	var value: int = alternative["value"]
+	if alternative["type"] == "enabledSwitch":
+		return "switch_%d" % value
+	var map := _map_id(value)
+	if map.is_empty():
+		_warn_once(&"warn", "group %s: no map has the number %d" % [id, value])
+		return "map:%d" % value
+	return "map:%s" % map
+
+
+## The id of Studio's map `number`, or empty if none has it.
+func _map_id(number: int) -> StringName:
+	if not _maps_read:
+		_maps_read = true
+		var folder := _paths.resolve(&"data", "Studio/maps/")
+		for file in (
+			DirAccess.get_files_at(folder)
+			if DirAccess.dir_exists_absolute(folder)
+			else PackedStringArray()
+		):
+			var parsed: Variant = (
+				JSON.parse_string(FileAccess.get_file_as_string(folder.path_join(file)))
+				if file.ends_with(".json")
+				else null
+			)
+			if parsed is Dictionary and (parsed as Dictionary).has("id"):
+				var map: Dictionary = parsed
+				_map_ids[int(map["id"])] = StringName(str(map.get("dbSymbol", "")))
+	return _map_ids.get(number, &"")
 
 
 func _pokemon(encounter: Dictionary) -> Dictionary:

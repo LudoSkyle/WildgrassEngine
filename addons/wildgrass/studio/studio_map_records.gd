@@ -3,6 +3,8 @@
 ## wild groups, each list read once.
 extends RefCounted
 
+const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
+
 ## A Studio map link's lists, in the order Studio reads them, and the side
 ## of the map each touches.
 const SIDES: Dictionary[String, WgMapLink.Side] = {
@@ -187,10 +189,6 @@ func _group_on_map(group: StringName, map_id: int) -> bool:
 	if not parsed is Dictionary:
 		return false
 	var data: Dictionary = parsed
-	for written: Variant in (
-		data.get("customConditions", []) if data.get("customConditions") is Array else []
-	):
-		var condition: Dictionary = written if written is Dictionary else {}
-		if str(condition.get("type", "")) == "mapId" and int(condition.get("value", 0)) != map_id:
-			return false
-	return true
+	return _StudioEncounters.can_hold_on(
+		_StudioEncounters.terms_of(data.get("customConditions", [])), map_id
+	)

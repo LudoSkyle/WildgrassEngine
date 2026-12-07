@@ -29,7 +29,9 @@ oddities.
 - **The map importer** puts a `WgEncounters` node in each map whose zone
   has groups.
   - Its `table_ids` are the zone's `wildGroups`, in order, except those
-    whose `mapId` conditions name another map.
+    whose `mapId` conditions can never hold on this map (a term of maps
+    only, none of them this one); a map joined by OR is read at each step
+    (`map:<id>`, feature 14).
   - Its `rate` is the map's `stepsAverage` as a chance (feature 14: 100 /
     steps).
   - A group's own `stepsAverage` stays its table's `rate`.
@@ -187,6 +189,7 @@ reference's first, even fainted or an egg):
 |---|---|
 | A second group of one terrain is never drawn, and doubles the frequency (a countdown per group). | Every table that fits drawn from, by weight; one countdown per terrain. |
 | A forced move (an event moving the player) counts the countdowns down. | Only the player's own steps count. |
+| A first condition marked OR is never read (the fold starts from true). | The first counts whatever its relation; the rest are read as the reference's, left to right. |
 | Conditions are read on arriving and as the hour turns (every game minute with 24 tints), every counter drawn again then. | Read at each step. |
 | The lead is the party's first, even fainted or an egg. | The first not fainted and not an egg. |
 | Keen Eye and Intimidate count twice, with two thresholds. | Once: half of those 5 levels below cancelled. |

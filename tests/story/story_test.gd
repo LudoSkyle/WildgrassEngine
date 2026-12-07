@@ -207,3 +207,25 @@ func test_a_value_shows_in_texts_unless_a_text_value_has_its_name() -> void:
 	)
 	_world.texts.set_value(&"badges", "eight")
 	assert_str(_world.texts.format("{badges}")).is_equal("eight")
+
+
+func test_a_map_term_holds_on_that_map_only() -> void:
+	var story := _world.story
+	_world.maps.current_id = &"route"
+	(
+		assert_array([story.check("map:route"), story.check("map:cave"), story.check("!map:cave")])
+		. is_equal([true, false, true])
+	)
+	_world.maps.current_id = &""
+	assert_array([story.check("map:route"), story.check("map:")]).is_equal([false, false])
+	# A game's reading of the term comes first; another term is not the maps'.
+	_world.hooks.add(
+		&"story_term",
+		&"game",
+		func(read: Variant, term: String, _node: Node) -> Variant:
+			return true if term == "map:secret" else read,
+		-10
+	)
+	assert_bool(story.check("map:secret")).is_true()
+	assert_bool(story.check("mark:x")).is_false()
+	assert_array(_world.logged).contains(["WARN nobody reads the condition term 'mark:x'"])
