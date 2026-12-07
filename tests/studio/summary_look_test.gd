@@ -254,7 +254,9 @@ func _key_cells(screen: Node) -> Array:
 func test_the_page_s_picture_lies_over_the_background_under_the_top_and_the_keys() -> void:
 	var screen := _open(_made(&"pichu"))
 	var order := screen.get_children().map(func(child: Node) -> String: return child.name)
-	assert_array(order).is_equal(["Background", "Memo", "Stats", "Moves", "Top", "Keys"])
+	assert_array(order).is_equal(
+		["Background", "Memo", "Stats", "Moves", "Contest", "Ribbons", "Top", "Keys"]
+	)
 	(
 		assert_array(
 			["Memo", "Stats", "Moves"].map(

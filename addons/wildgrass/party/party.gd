@@ -234,6 +234,7 @@ func _leave_behind(pokemon: WgPokemon) -> void:
 	copy.status = &""
 	copy.status_count = 0
 	copy.ribbons.clear()
+	copy.title_ribbon = &""
 	copy.ball = item
 	_maker.bind(copy)
 	if not copy.evolve_into(StringName(str(left.get("species", ""))), 0):

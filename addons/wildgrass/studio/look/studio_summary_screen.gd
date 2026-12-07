@@ -1,7 +1,8 @@
 ## Studio's summary screen (feature 27): the engine's summary screen drawn
 ## as the reference draws it, on 320 × 240, every number read from the
 ## reference's code. The background drifts; the page's picture
-## (`summary/memo`, `stats`, `moves`) over it, its texts on the
+## (`summary/memo`, `stats`, `moves`, `contest`, `ribbons`) over it, its
+## texts on the
 ## reference's grid; on top, the Pokémon's name, gender, ball, marks,
 ## status and front picture; the key buttons at the bottom, as the page and
 ## the moves' picking say. Its pictures come from the look's
@@ -12,10 +13,15 @@ extends WgSummaryScreen
 
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
+const _Contest := preload("res://addons/wildgrass/studio/look/studio_summary_contest.gd")
 
 ## The page's picture, over the background.
 const PAGE_PICTURES: Dictionary[StringName, String] = {
-	&"memo": "summary/memo", &"stats": "summary/stats", &"moves": "summary/moves"
+	&"memo": "summary/memo",
+	&"stats": "summary/stats",
+	&"moves": "summary/moves",
+	&"contest": "summary/contest",
+	&"ribbons": "summary/ribbons",
 }
 ## Where the four moves are, as the reference.
 const MOVE_CORNERS: Array[Vector2] = [
@@ -40,6 +46,12 @@ const PICTURES: Array[String] = [
 	"summary/memo",
 	"summary/stats",
 	"summary/moves",
+	"summary/contest",
+	"summary/ribbons",
+	"summary/ribbon_selector",
+	"summary/title_ribbon_selector",
+	"contest/star",
+	"contest/hearts",
 	"summary/move_selector",
 	"summary/arrow_up",
 	"summary/arrow_down",
@@ -66,6 +78,9 @@ const PICTURES: Array[String] = [
 @export var button_switch_text := "wg.summary.button_switch"
 @export var button_confirm_text := "wg.summary.button_confirm"
 @export var button_cancel_text := "wg.summary.button_cancel"
+@export var button_contest_text := "wg.summary.button_contest"
+@export var button_ribbons_text := "wg.summary.button_ribbons"
+@export var button_title_text := "wg.summary.button_title"
 
 var look: WgStudioLookConfig
 ## The nature's arrows: how far they stand from their place now (-1, 0, 1).
@@ -96,6 +111,7 @@ static func _prepare(services: WgServices) -> void:
 	for picture: String in PICTURES:
 		_Frame.find_picture(look_config, picture, language)
 	types_sheet(look_config, language)
+	_Contest.conditions_sheet(look_config, language)
 	held_selector(look_config, language)
 	_Look.image(look_config, look_config.skins_folder, "_colors")
 
@@ -285,6 +301,10 @@ func _show_page() -> void:
 				_build_stats(shown)
 			&"moves":
 				_build_moves(shown)
+			&"contest":
+				_Contest.build_contest(self, shown)
+			&"ribbons":
+				_Contest.build_ribbons(self, shown)
 	match page_shown:
 		&"memo":
 			_fill_memo()
@@ -292,12 +312,17 @@ func _show_page() -> void:
 			_fill_stats()
 		&"moves":
 			_fill_moves()
+		&"contest":
+			_Contest.fill_contest(self)
+		&"ribbons":
+			_Contest.fill_ribbons(self)
 	_show_keys()
 
 
 ## The key buttons as the reference's for the page and the picking: the
 ## down key `next`, left and right the pages they lead to, X `quit`; on
-## Moves, C `select`; picking, `switch` (`confirm` with a move held) and
+## Moves, Contest and Ribbons, C `select`; picking moves, `switch`
+## (`confirm` with a move held) and `cancel`; picking a ribbon, `title` and
 ## `cancel`. A key that does nothing has no button.
 func _show_keys() -> void:
 	if _frame == null:
@@ -315,20 +340,38 @@ func _show_keys() -> void:
 			cells
 		)
 		return
-	var words: Array = [button_next_text if list.size() > 1 else null, null, null, button_quit_text]
-	if page_shown == &"moves":
+	if picking_ribbon:
+		var ribbon := picked_ribbon()
 		cells[0] = _Frame.KEY_CONFIRM
-		words[0] = button_select_text if not pokemon.moves.is_empty() else null
-	if not pokemon.is_egg():
-		var at := PAGES.find(page_shown)
-		words[1] = _page_word(PAGES[wrapi(at - 1, 0, PAGES.size())])
-		words[2] = _page_word(PAGES[wrapi(at + 1, 0, PAGES.size())])
+		_frame.set_keys(
+			[
+				button_title_text if ribbon != null and ribbon.gives_title() else null,
+				null,
+				null,
+				button_cancel_text
+			],
+			cells
+		)
+		return
+	var words: Array = [button_next_text if list.size() > 1 else null, null, null, button_quit_text]
+	if page_shown in [&"moves", &"contest", &"ribbons"]:
+		cells[0] = _Frame.KEY_CONFIRM
+		words[0] = button_select_text if can_select() else null
+	if not pokemon.is_egg() and pages.size() > 1:
+		words[1] = _page_word(neighbour_page(-1))
+		words[2] = _page_word(neighbour_page(1))
 	_frame.set_keys(words, cells)
 
 
 func _page_word(id: StringName) -> String:
 	return (
-		{&"memo": button_memo_text, &"stats": button_stats_text, &"moves": button_moves_text}
+		{
+			&"memo": button_memo_text,
+			&"stats": button_stats_text,
+			&"moves": button_moves_text,
+			&"contest": button_contest_text,
+			&"ribbons": button_ribbons_text,
+		}
 		. get(id, "")
 	)
 

@@ -1,6 +1,6 @@
 # Feature 26 — A Pokémon's summary
 
-Status: step 1 implemented.
+Status: steps 1 and 2 implemented.
 
 The screen that shows one of the player's Pokémon in full, opened from the
 party screen (feature 25, its Summary choice): where it comes from, its
@@ -8,7 +8,7 @@ stats and nature, its moves, which the player may put in another order.
 As the reference's: its pages, keys, values and words; in the engine's
 look, replaceable.
 
-Not here: the contest and ribbons pages (step 2), choosing a move for an
+Not here: choosing a move for an
 item (restoring PP: with items used on Pokémon), the move reminder, the PC
 and trade screens that open it too; the memos of a hatched egg and an
 egg's own dates (with eggs hatching).
@@ -23,8 +23,10 @@ A replaceable screen, `summary` (`WgSummaryScreen`), in Godot's theme,
 covering the screen. Arguments: `pokemon` (a `WgPokemon`), `list` (the
 Pokémon one may move through, in order; `[pokemon]` by default; with
 one, up and down do nothing) and `index` (its place there); the services,
-which the party screen hands on (`maker`: the engine's `pokemon`). Registered, the party screen
-offers Summary.
+which the party screen hands on (`maker`: the engine's `pokemon`); `battle`
+(true from the party screen's `battle` and `battle_item` modes: the contest
+and ribbons pages are not shown, as the reference's). Registered, the
+party screen offers Summary.
 
 **On every page**, a top block: the Pokémon's front picture (shiny or not,
 female or not), its name (`display_name()`), its gender's sign (none for
@@ -33,11 +35,15 @@ the `summary` config, Nidoran's by default), its held item's name, the
 ball it was caught in, a shiny mark, a Pokérus mark (infected or cured)
 and its status. An egg shows its picture, name and ball only.
 
-**Pages**, in order, round: Memo, Stats, Moves; left and right turn them,
-held or not. An egg stays on Memo. The keys' line names what each key
+**Pages**, in order, round: Memo, Stats, Moves, then Contest and Ribbons
+as the `summary` config says (`contest_page`, `ribbons_page`: Studio's
+settings `showContestSummaryPage`, `showRibbonsSummaryPage`; never in a
+battle); left and right turn them, held or not. An egg stays on Memo. The keys' line names what each key
 does, as the reference's bar: up/down `next`, left and right the page
-they lead to, cancel `quit`; while moves are picked, `switch` and
-`cancel`.
+they lead to, confirm `select` (on Moves and Contest with moves, on
+Ribbons with ribbons), cancel `quit`; while moves are picked, `switch`
+and `cancel`; while a ribbon is picked, `title` (a ribbon that gives one)
+and `cancel`.
 
 ### Memo
 
@@ -86,6 +92,48 @@ the same column). Confirm holds the move under the cursor, then on
 another swaps them; cancel lets go of the move held, else stops picking.
 While picking, the Pokémon and the page don't change.
 
+### Contest
+
+As Moves, each move's contest condition (`wg.summary.cool`, `beautiful`,
+`cute`, `clever`, `tough`; none for a move without one) in place of its
+type. Not picking: the Pokémon's five conditions and its sheen
+(`conditions` of `WgPokemon`, 0 for one it lacks; `wg.summary.sheen`).
+Confirm picks moves, as on Moves, the same cursor (the reference keeps one
+a page): while picking, the move under the cursor's condition, appeal and
+jamming (`wg.summary.condition`, `appeal`, `jam`: its `contest_condition`,
+`appeal`, `jam`) and what it does in contests (`contest_description`).
+
+### Ribbons
+
+The ribbons it wears (`ribbons` of `WgPokemon`, in the order given),
+twelve a view, four a row (three rows); none: `wg.summary.no_ribbons`.
+Confirm picks the first, the view back at the top; none: the buzzer,
+the key's sound left out. While one is picked:
+
+- Left and right one ribbon, up and down a row (four), kept within the
+  ribbons: past the first or the last, the cursor stops there. A key that
+  moves nothing is silent (the reference sounds the cursor all the same).
+- The rows shown follow the cursor a row at a time: a row on when it
+  reaches the last row shown, a row back when it leaves the first, as the
+  reference.
+- The ribbon's name, description and title line: `wg.summary.title`
+  (`Title:`), then the Pokémon's name and the ribbon's `title` ("Pichu the
+  Champion"), or `wg.summary.no_title` for a ribbon that gives none.
+- Confirm makes that ribbon the Pokémon's title (`title_ribbon`, saved
+  with it), or takes it back if it is already; a ribbon that gives no
+  title sounds the buzzer, the key's sound left out. Cancel stops picking.
+
+The ribbon worn as the title is marked. An unknown ribbon shows its id.
+
+**Ribbons** are data, read once as the game starts (foundation: Data):
+`Wildgrass.ribbons` (`WgRibbonsService`), registered `WgRibbon`s, then
+`res://ribbons/<id>.tres`, then sources. A `WgRibbon` has its `id`,
+`number`, `name`, `description` and `title` (labels; an empty title gives
+none) and its `picture`, read from `picture_path` the first time it shows
+(the path saved, not the picture). `WgPokemon.add_ribbon(id)` gives one
+once, `remove_ribbon(id)` takes it off with its title, `has_ribbon(id)`.
+A Shedinja left by an evolution wears none.
+
 **Built once, filled after.** The reference makes its pages once and
 fills them with the Pokémon shown, a page turned only showing another.
 The page's labels and bars are made as they are first needed and kept;
@@ -106,7 +154,9 @@ instead of 3.1-3.5, the move cursor in 0.15 ms instead of 0.85.
 
 Better than the reference: cancel sounds once (it played twice on the
 moves page); the move under the cursor shows its details when not
-picking too; the nature's name, color and arrows come from one nature;
+picking too; a ribbon cursor that cannot move is silent; the select key
+is not named on Ribbons without ribbons, nor the title key for a ribbon
+that gives no title; the nature's name, color and arrows come from one nature;
 the EV and IV labels and every word are the game's, none written in.
 
 ## Studio's words
@@ -121,8 +171,21 @@ Through `LABELS`: `wg.summary.name` 100027:2, `dex_number` 100027:0,
 egg's 100028:84 to 87. The key buttons of Studio's look (feature 27, step
 5): `wg.summary.button_next` 9000:112, `button_moves` 113, `button_stats`
 114, `button_quit` 115, `button_memo` 116, `button_select` 117,
-`button_switch` 118, `button_confirm` 119, `button_cancel` 13. The plain
-line's `key_*` words name their keys, so Studio has none of them.
+`button_switch` 118, `button_confirm` 119, `button_cancel` 13,
+`button_contest` 169, `button_ribbons` 170, `button_title` 171. The plain
+line's `key_*` and `page_*` words name their keys and pages, so Studio
+has none of them.
+
+Contest and ribbons: `wg.summary.cool` to `tough` 100032:129 to 133,
+`sheen` 100027:66, `condition` 100027:65, `appeal` 100027:61, `jam`
+100027:62, `no_ribbons` 100074:52, `title` 100074:53, `no_title`
+100074:54. A Studio project's ribbons are the reference's list of 107, in
+its order: names 100075, descriptions 100076, titles 100077 (an empty
+title line: no title), pictures `graphics/interface/ribbons/<id>_ribbon.png`;
+the import writes them with their texts keyed (`ribbon.<id>.name`,
+`description`, `title`) and their pictures copied. The last three
+(`master_rank`, `hisui`, `once_in_a_lifetime`) have no line of Studio's
+texts: no name.
 
 - `wg.summary.met`, 100028:25: its codes as the engine's placeholders
   (`NUM2(0000)` year, `NUM2(0001)` month, `NUM2(0002)` day, `NUM3(0003)`
@@ -134,7 +197,10 @@ line's `key_*` words name their keys, so Studio has none of them.
   number or a full stop (French's `Provenance :`), as Studio shows it.
 - `wg.pokemon.egg`: 100000:0.
 
-The `summary` config of a Studio project: `gender_in_name` Nidoran's.
+The `summary` config of a Studio project: `gender_in_name` Nidoran's;
+`contest_page` and `ribbons_page` its settings' `showContestSummaryPage`
+and `showRibbonsSummaryPage`; `max_condition` its conditions'
+`max_condition_value` (255 without it).
 
 ## For a look
 
@@ -143,13 +209,17 @@ inheriting `WgSummaryScreen` replaces `_show_pokemon()` (the top block,
 then the page), `_show_page()` (the page shown, then the keys) and
 `_show_keys()`, and reads the values from the screen (`memo()`,
 `dex_number()`, `to_next_level()`, `level_progress()`, `pokemon`,
-`page_shown`, `picking`, `move_cursor`, `move_held`). Studio's is
+`pages`, `page_shown`, `neighbour_page()`, `can_select()`, `picking`,
+`move_cursor`, `move_held`, `picking_ribbon`, `ribbon_cursor`,
+`ribbon_offset`, `picked_ribbon()`, `ribbon_of()`, `title_line()`). Studio's is
 `WgStudioSummaryScreen` (feature 27, step 5).
 
 ## Config
 
 `config/summary.json`: `gender_in_name` (species ids; `nidoran_f`,
-`nidoran_m`), `raised_color`, `lowered_color`.
+`nidoran_m`), `raised_color`, `lowered_color`, `contest_page` and
+`ribbons_page` (false), `max_condition` (255: where a look's conditions
+reach their most).
 
 ## In steps
 
@@ -162,7 +232,9 @@ then the page), `_show_page()` (the page shown, then the keys) and
 In a Godot project of the engine's own and on the sample, played headless:
 from the party screen, each page's values against the Pokémon, in English
 and French with Studio's words; moving through the party, an egg; two
-moves swapped.
+moves swapped. Step 2 on the sample: the contest page's conditions and a
+move's appeal, ribbons given by the test picked, scrolled and worn as the
+title, in English and French.
 
 ## Tests
 
@@ -173,4 +245,12 @@ the party and the cry, picking and swapping moves with each wrap, cancel
 in each state, the party screen opening it, Studio's labels and their
 codes; the labels made once and reused through every page, Pokémon and
 move cursor, none keeping another page's colour or alignment, no bar on
-the moves.
+the moves. Step 2: the pages by the config and in a battle, the party
+screen's battle modes, the conditions and sheen, a move's condition,
+appeal, jamming and text, one of no condition, the ribbons twelve a view,
+the cursor kept within them by one and by a row, the rows shown following
+it, a silent cursor, the title given and taken back, the buzzer for none
+and for no ribbons, the keys in each state, an unknown ribbon; ribbons
+worn once and taken off with their title, kept by the save, none on a
+Shedinja; the ribbons' catalog and pictures read when shown; Studio's
+ribbons and summary config, live and imported.

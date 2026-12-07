@@ -526,6 +526,21 @@ project does).
 | `wg.summary.page_memo` | Memo | — |
 | `wg.summary.page_stats` | Stats | — |
 | `wg.summary.page_moves` | Moves | — |
+| `wg.summary.page_contest` | Contest | — |
+| `wg.summary.page_ribbons` | Ribbons | — |
+| `wg.summary.key_title` | Confirm: title | — |
+| `wg.summary.cool` | COOL | `100032:129` |
+| `wg.summary.beautiful` | BEAUTIFUL | `100032:130` |
+| `wg.summary.cute` | CUTE | `100032:131` |
+| `wg.summary.clever` | CLEVER | `100032:132` |
+| `wg.summary.tough` | TOUGH | `100032:133` |
+| `wg.summary.sheen` | Sheen | `100027:66` |
+| `wg.summary.condition` | Condition | `100027:65` |
+| `wg.summary.appeal` | Appeal | `100027:61` |
+| `wg.summary.jam` | Jamming | `100027:62` |
+| `wg.summary.no_ribbons` | No ribbons to display. | `100074:52` |
+| `wg.summary.title` | Title: | `100074:53` |
+| `wg.summary.no_title` | No associated title | `100074:54` |
 | `wg.summary.button_next` | : next | `9000:112` |
 | `wg.summary.button_moves` | : moves | `9000:113` |
 | `wg.summary.button_stats` | : stats | `9000:114` |
@@ -535,3 +550,6 @@ project does).
 | `wg.summary.button_switch` | : switch | `9000:118` |
 | `wg.summary.button_confirm` | : confirm | `9000:119` |
 | `wg.summary.button_cancel` | : cancel | `9000:13` |
+| `wg.summary.button_contest` | : contest | `9000:169` |
+| `wg.summary.button_ribbons` | : ribbons | `9000:170` |
+| `wg.summary.button_title` | : title | `9000:171` |

@@ -7,3 +7,10 @@ extends WgConfig
 ## The color of the stat a nature raises, and of the one it lowers.
 @export var raised_color := Color(0.95, 0.45, 0.4)
 @export var lowered_color := Color(0.45, 0.65, 0.95)
+## The contest page (its conditions, its moves' appeal) and the ribbons
+## page shown after Moves; never in a battle.
+@export var contest_page := false
+@export var ribbons_page := false
+## The highest a contest condition goes: the contest page's shape reaches
+## its edge there.
+@export var max_condition := 255

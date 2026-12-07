@@ -16,6 +16,7 @@ const _StudioBattleTexts := preload("res://addons/wildgrass/studio/studio_battle
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
+const _StudioRibbons := preload("res://addons/wildgrass/studio/studio_ribbons.gd")
 const _StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
@@ -217,6 +218,21 @@ const LABELS: Dictionary[String, String] = {
 	"wg.summary.button_switch": "9000:118",
 	"wg.summary.button_confirm": "9000:119",
 	"wg.summary.button_cancel": "9000:13",
+	"wg.summary.button_contest": "9000:169",
+	"wg.summary.button_ribbons": "9000:170",
+	"wg.summary.button_title": "9000:171",
+	"wg.summary.cool": "100032:129",
+	"wg.summary.beautiful": "100032:130",
+	"wg.summary.cute": "100032:131",
+	"wg.summary.clever": "100032:132",
+	"wg.summary.tough": "100032:133",
+	"wg.summary.sheen": "100027:66",
+	"wg.summary.condition": "100027:65",
+	"wg.summary.appeal": "100027:61",
+	"wg.summary.jam": "100027:62",
+	"wg.summary.no_ribbons": "100074:52",
+	"wg.summary.title": "100074:53",
+	"wg.summary.no_title": "100074:54",
 	"wg.party.choose": "100023:17",
 	"wg.party.key_info": "9000:14",
 	"wg.party.key_move": "9000:15",
@@ -372,6 +388,7 @@ var _quests: _StudioQuests
 var _species: _StudioSpecies
 var _encounters: _StudioEncounters
 var _zones: _StudioZones
+var _ribbons: _StudioRibbons
 ## Studio config file -> its data, read once.
 var _files: Dictionary[String, Dictionary] = {}
 var _translations: Array[Translation] = []
@@ -423,6 +440,7 @@ func _init(
 	_species = _StudioSpecies.new(paths, logger)
 	_encounters = _StudioEncounters.new(paths, logger)
 	_zones = _StudioZones.new(paths, logger)
+	_ribbons = _StudioRibbons.new(paths, texts.says)
 
 
 ## True when the project is a Studio project, as the setting says.
@@ -447,7 +465,7 @@ func path_cost(cost: int, cell: Vector2i, walker: WgWalker) -> int:
 
 ## Plugs the project into the engine's `services`: its configs as sources,
 ## its texts, its items, pockets, quests, species, types, moves, abilities,
-## natures, Pokédexes, wild groups and zones, its words for events'
+## natures, ribbons, Pokédexes, wild groups and zones, its words for events'
 ## scripts. Done once.
 func install(services: WgServices) -> void:
 	if installed:
@@ -468,6 +486,7 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"title", _title)
 	_config.add_source(&"pokemon", _pokemon)
 	_config.add_source(&"party", _party)
+	_config.add_source(&"summary", _summary)
 	_config.add_source(&"look", _look)
 	_config.add_source(&"pokedex", _pokedex)
 	_config.add_source(&"audio", _audio)
@@ -490,6 +509,7 @@ func install(services: WgServices) -> void:
 	services.pokedex.add_source(_species.read_dex, _species.dex_ids)
 	services.encounters.add_source(_encounters.read, _encounters.ids)
 	services.zones.add_source(_zones.read, _zones.ids)
+	services.ribbons.add_source(_ribbons.read, _ribbons.ids)
 	_add_translations()
 
 
@@ -699,6 +719,12 @@ func _daytime() -> Dictionary:
 ## (`_StudioData.party_config()`).
 func _party() -> Dictionary:
 	return _StudioData.party_config(config_file("settings_config"))
+
+
+## The summary's contest and ribbons pages and its conditions' limit, as
+## the project's settings say (`_StudioData.summary_config()`).
+func _summary() -> Dictionary:
+	return _StudioData.summary_config(config_file("settings_config"), config_file("conditions"))
 
 
 ## The reference's Pokédex: the regional one if the project has it, the

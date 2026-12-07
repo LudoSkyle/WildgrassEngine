@@ -78,7 +78,10 @@ const SHINY_RATE := 16
 @export var pokerus := 0
 ## `{condition: points}`, the conditions of `CONDITIONS`.
 @export var conditions: Dictionary[StringName, int] = {}
+## The ribbons it wears, in the order given (feature 26).
 @export var ribbons: Array[StringName] = []
+## The ribbon whose title it carries, among `ribbons`; empty: none.
+@export var title_ribbon: StringName = &""
 
 ## The service it is bound to; null until bound.
 var maker: WgPokemonService = null
@@ -99,6 +102,25 @@ func is_egg() -> bool:
 
 func is_alive() -> bool:
 	return hp > 0 and not is_egg()
+
+
+## Gives it ribbon `id`, once; false if it wears it already.
+func add_ribbon(id: StringName) -> bool:
+	if id.is_empty() or id in ribbons:
+		return false
+	ribbons.append(id)
+	return true
+
+
+## Takes ribbon `id` off, and its title with it.
+func remove_ribbon(id: StringName) -> void:
+	ribbons.erase(id)
+	if title_ribbon == id:
+		title_ribbon = &""
+
+
+func has_ribbon(id: StringName) -> bool:
+	return id in ribbons
 
 
 ## Its species; null if not bound or unknown.

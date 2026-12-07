@@ -555,7 +555,14 @@ func _use_move(common_event: int) -> void:
 
 
 func _summary() -> void:
-	var opened := screens.open(&"summary", {"pokemon": party.at(index), "list": party.all()})
+	var opened := screens.open(
+		&"summary",
+		{
+			"pokemon": party.at(index),
+			"list": party.all(),
+			"battle": mode in [&"battle", &"battle_item"]
+		}
+	)
 	if opened != null and not opened.is_closed():
 		await opened.closed
 	_places[index].refresh()

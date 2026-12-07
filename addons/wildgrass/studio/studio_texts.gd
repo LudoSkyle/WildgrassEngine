@@ -64,6 +64,11 @@ func cells(file: int, at: int) -> Dictionary:
 	return found
 
 
+## True if line `at` of file `file` says something in some language.
+func says(file: int, at: int) -> bool:
+	return not cells(file, at).is_empty()
+
+
 ## True if `{text:file:line}` has a cell of its own in language `code`, not
 ## the fallback's.
 func text_given(argument: String, code: String) -> bool:

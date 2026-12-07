@@ -660,3 +660,20 @@ func test_an_egg_shows_its_form_s_egg_else_the_game_s_never_its_species() -> voi
 	# Hatched: its own.
 	pichu.steps_left = 0
 	assert_object(pichu.picture(&"front")).is_same(pictures[&"front"])
+
+
+func test_a_ribbon_is_worn_once_and_taken_off_with_its_title() -> void:
+	var pichu := WgPokemon.new()
+	(
+		assert_array(
+			[pichu.add_ribbon(&"effort"), pichu.add_ribbon(&"effort"), pichu.add_ribbon(&"")]
+		)
+		. is_equal([true, false, false])
+	)
+	pichu.add_ribbon(&"champion")
+	pichu.title_ribbon = &"champion"
+	assert_array([pichu.has_ribbon(&"effort"), pichu.has_ribbon(&"")]).is_equal([true, false])
+	pichu.remove_ribbon(&"effort")
+	assert_array([pichu.ribbons, pichu.title_ribbon]).is_equal([[&"champion"], &"champion"])
+	pichu.remove_ribbon(&"champion")
+	assert_array([pichu.ribbons, pichu.title_ribbon]).is_equal([[], &""])

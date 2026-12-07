@@ -631,6 +631,8 @@ func test_ninjask_leaves_a_shedinja_behind_with_a_place_and_a_poke_ball() -> voi
 	nincada.nickname = "Buzz"
 	nincada.ability_index = 0
 	nincada.ball = &"great_ball"
+	nincada.ribbons.append(&"effort")
+	nincada.title_ribbon = &"effort"
 	_world.party.add(nincada)
 	nincada.set_hp(nincada.max_hp() - 10)
 	_world.bag.add(&"poke_ball", 2)
@@ -649,7 +651,9 @@ func test_ninjask_leaves_a_shedinja_behind_with_a_place_and_a_poke_ball() -> voi
 				shed.code,
 				shed.ivs,
 				shed.ability,
-				shed.hp
+				shed.hp,
+				shed.ribbons.size(),
+				shed.title_ribbon
 			]
 		)
 		. is_equal(
@@ -663,7 +667,9 @@ func test_ninjask_leaves_a_shedinja_behind_with_a_place_and_a_poke_ball() -> voi
 				nincada.code,
 				nincada.ivs,
 				&"wonder_guard",
-				shed.max_hp()
+				shed.max_hp(),
+				0,
+				&""
 			]
 		)
 	)
