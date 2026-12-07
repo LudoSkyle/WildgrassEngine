@@ -115,12 +115,13 @@ static func _love(battle: WgBattle, target: WgBattler, _ball: WgItem, rate: floa
 	return rate * 8.0
 
 
-## ×4 if the species' first form evolves with a Moon Stone.
+## ×4 if its own form evolves with a Moon Stone (the reference reads the
+## species' first form).
 static func _moon(_battle: WgBattle, target: WgBattler, _ball: WgItem, rate: float) -> float:
-	var species := target.pokemon.species_data()
-	if species == null or species.forms.is_empty():
+	var form := target.pokemon.form_data()
+	if form == null:
 		return rate
-	for evolution: Dictionary in species.forms[0].evolutions:
+	for evolution: Dictionary in form.evolutions:
 		var conditions: Variant = evolution.get("conditions", [])
 		for entry: Variant in conditions if conditions is Array else []:
 			var condition: Dictionary = entry if entry is Dictionary else {}

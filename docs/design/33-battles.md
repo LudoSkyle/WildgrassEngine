@@ -790,7 +790,7 @@ used {item}." (`wg.battle.item.used`, Studio's `18:34`), then:
   | `level` | 8, 4 or 2 when the player's battler's level is at least 4×, at least 2×, above the foe's |
   | `love` | 8 if the same species and opposite genders |
   | `lure` | 3 fishing |
-  | `moon` | 4 if the species' first form evolves with a Moon Stone |
+  | `moon` | 4 if the Pokémon's own form evolves with a Moon Stone (the reference reads the species' first form) |
   | `nest` | under level 30: `(41 − level) / 10` in 4096ths, kept in 1–4 |
   | `net` | 3 against Water and Bug (Studio's types 3 and 12) |
   | `quick` | 5 on the first turn |
@@ -1686,6 +1686,7 @@ Words: `dragged_out`, `stole` (`.from_foe`, `.wild`, `.foe`),
 | The Master Ball goes through the formula: against an Ultra Beast (×0.1) with a low catch rate, it can fail. | It always catches (step 4). |
 | A wild Pokémon that cannot be caught (catch rate 0, the no-catch switch) gets "The Trainer blocked your Poké Ball!". | The same line for now (Studio has no other); a game gives its own words to `wg.battle.ball.blocked`. |
 | The Beast Ball's ×5 against Ultra Beasts never applies: its test compares the ball object with a name, so every ball gets ×0.1. | It applies (step 4). |
+| The Moon Ball reads the species' first form: a form that evolves by a Moon Stone while the first does not gets no bonus, and the other way round. | The Pokémon's own form (step 4). |
 | A new box's name replaces an ASCII `2` in "Box 2": in Japanese ("ボックス２") every new box is named "Box 2" again. | The last digit, ASCII or fullwidth, is the number (step 4). |
 | Battle-usable items with no battle effect (`x_attack_2`, `red_flute`…) are used up for nothing. | Refused and kept (step 4, decision 9). |
 | The money lost goes by the level of the Pokémon last on the field. | By the highest level, as the main games (step 3). |
