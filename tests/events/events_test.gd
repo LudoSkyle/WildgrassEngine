@@ -462,6 +462,24 @@ func test_a_game_started_or_loaded_keeps_no_list_nor_route_of_the_one_before() -
 	assert_dict(_world.events.lists.state()).is_empty()
 
 
+func test_a_game_loaded_ends_every_route_though_a_walker_with_one_was_freed() -> void:
+	var turning := WgMoveRoute.new()
+	turning.repeat = true
+	var step := WgMoveStep.new()
+	step.kind = WgMoveStep.Kind.TURN_LEFT
+	turning.steps.append(step)
+	# The first walker given a route freed with its map, the player's still
+	# forced.
+	var gone := _event(Vector2i(5, 4), [page()])
+	_world.events.routes.force_route(gone, turning)
+	_world.events.routes.force_route(_player, turning)
+	gone.free()
+	_world.events.stop_all()
+	assert_bool(_world.events.routes.is_forced(_player)).is_false()
+	assert_bool(_world.walkers.is_busy(_player)).is_false()
+	assert_int(_world.events.routes._movers.size()).is_equal(0)
+
+
 func test_an_event_moving_by_itself_goes_on_after_a_game_is_loaded() -> void:
 	var wandering := page()
 	wandering.move_type = WgEventPage.MoveType.RANDOM
