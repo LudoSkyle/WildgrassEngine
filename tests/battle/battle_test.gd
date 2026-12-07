@@ -194,7 +194,7 @@ func test_a_trainer_s_pokemon_has_its_own_words() -> void:
 
 func test_a_procedure_the_engine_has_not_yet_hits_or_fails_logged_once() -> void:
 	var battle := _battle(
-		[_world.make(&"plainmon", [&"splash", &"zap_cannon"])],
+		[_world.make(&"plainmon", [&"odd_dance", &"zap_cannon"])],
 		[_world.make(&"plainmon", [&"growl"])]
 	)
 	battle.start()
@@ -207,7 +207,7 @@ func test_a_procedure_the_engine_has_not_yet_hits_or_fails_logged_once() -> void
 		func(line: String) -> bool: return line.contains("no move procedure")
 	)
 	assert_array(warned).has_size(2)
-	assert_str(warned[0]).contains("'splash'").contains("it fails")
+	assert_str(warned[0]).contains("'odd'").contains("it fails")
 	assert_str(warned[1]).contains("'zap'").contains("it hits as basic")
 
 

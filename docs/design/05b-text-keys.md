@@ -351,6 +351,19 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.nothing` | But nothing happened! | `100018:106` |
 | `wg.battle.struggle` | Struggle (the move's name when the game has none) | `100006:165` |
 | `wg.battle.one_hit_ko` | It's a one-hit KO! | `100018:100` |
+| `wg.battle.no_effect_at_all` | But it had no effect! | `100018:70` |
+| `wg.battle.reflect` | Reflect raised your team's Defense! | `100018:130` |
+| `wg.battle.reflect.foe` | Reflect raised the opposing team's Defense! | `100018:131` |
+| `wg.battle.reflect.ended` | Your team's Reflect wore off! | `100018:132` |
+| `wg.battle.reflect.ended.foe` | The opposing team's Reflect wore off! | `100018:133` |
+| `wg.battle.light_screen` | Light Screen raised your team's Special Defense! | `100018:134` |
+| `wg.battle.light_screen.foe` | Light Screen raised the opposing team's Special Defense! | `100018:135` |
+| `wg.battle.light_screen.ended` | Your team's Light Screen wore off! | `100018:136` |
+| `wg.battle.light_screen.ended.foe` | The opposing team's Light Screen wore off! | `100018:137` |
+| `wg.battle.water_sport` | Fire's power was weakened! | `100018:118` |
+| `wg.battle.water_sport.ended` | The effects of Water Sport have faded. | `100018:119` |
+| `wg.battle.mud_sport` | Electricity's power was weakened! | `100018:120` |
+| `wg.battle.mud_sport.ended` | The effects of Mud Sport have faded. | `100018:121` |
 | `wg.battle.used` | {pokemon} used {move}! | `8999:12` |
 | `wg.battle.fainted` | {pokemon} fainted! | `100019:0` |
 | `wg.battle.super_effective` | It's super effective on {pokemon}! | `100019:6` |
@@ -427,6 +440,9 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.cured.paralysis` | {pokemon} was cured of paralysis. | `100019:279` |
 | `wg.battle.pumped` | {pokemon} used the {item} to get pumped! | `100019:1007` |
 | `wg.battle.mist.protected` | {pokemon} is protected by the mist! | `100019:845` |
+| `wg.battle.hp_full` | {pokemon}'s HP is full! | `100019:896` |
+| `wg.battle.stats_reset` | {pokemon}'s stat changes were removed! | `100019:195` |
+| `wg.battle.type_added` | {type} type was added to {pokemon}! | `100019:902` |
 
 ### The bag and catching (step 4)
 

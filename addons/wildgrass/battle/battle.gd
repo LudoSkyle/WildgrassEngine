@@ -87,6 +87,8 @@ var caught: WgBattler
 var caught_ball: WgItem
 ## Each side's effects (Mist…), the player's then the foe's.
 var side_effects: Array[Array] = [[], []]
+## The field's effects, every Pokémon's (Mud Sport…).
+var field_effects: Array[WgBattleEffect] = []
 ## The services the battle reads, for its helpers (`battle_*.gd`): the
 ## types' chart, the moves, the battles' procedures and item uses.
 var types: _Types
@@ -402,7 +404,7 @@ func say(base_key: String, values := {}, about: WgBattler = null) -> void:
 
 
 ## Every effect on `battlers`, in the reference's order: theirs, then their
-## statuses (later: positions, sides, the field, abilities, items).
+## statuses, their sides', the field's (later: positions, abilities, items).
 func each_effects(battlers: Array[WgBattler]) -> Array[WgBattleEffect]:
 	var found: Array[WgBattleEffect] = []
 	for battler in battlers:
@@ -417,6 +419,9 @@ func each_effects(battlers: Array[WgBattler]) -> Array[WgBattleEffect]:
 			for effect: WgBattleEffect in side_effects[side]:
 				if not effect.is_dead():
 					found.append(effect)
+	for effect in field_effects:
+		if not effect.is_dead():
+			found.append(effect)
 	return found
 
 
@@ -476,11 +481,13 @@ func damage(
 		defense = floori(defense * effect.stat_modifier(defense_stat))
 	defense = maxi(defense, 1)
 	var mod1 := 1.0
+	var base_power := move.power if power < 0 else power
 	for effect in each_effects([user, target]):
-		mod1 *= effect.mod1_multiplier(user, target, move)
+		mod1 *= effect.mod1_multiplier(user, target, move, critical)
+		base_power = floori(base_power * effect.base_power_multiplier(user, target, move))
 	@warning_ignore("integer_division")
 	var dealt := user.level * 2 / 5 + 2
-	dealt = floori(dealt * (move.power if power < 0 else power))
+	dealt = floori(dealt * base_power)
 	@warning_ignore("integer_division")
 	dealt = floori(dealt * attack) / 50
 	dealt = floori(float(dealt) / defense)
@@ -715,10 +722,12 @@ func _meet() -> void:
 				own.met.append(foe)
 
 
-## Off the field: its stages and effects end; toxic's count starts again.
+## Off the field: its stages, effects and type added end; toxic's count
+## starts again.
 func _recall(battler: WgBattler) -> void:
 	battler.position = -1
 	battler.reset_stages()
+	battler.add_type(&"")
 	for effect in battler.effects:
 		effect.kill()
 	battler.effects.clear()
@@ -731,6 +740,7 @@ func _faint(battler: WgBattler) -> void:
 	battler.status = &""
 	battler.status_count = 0
 	battler.status_effect = null
+	battler.add_type(&"")
 	for effect in battler.effects:
 		effect.kill()
 	battler.effects.clear()
@@ -779,6 +789,14 @@ func _end_turn() -> void:
 		_check_over()
 	if is_over():
 		return
+	# The field's first, as the reference's.
+	for effect in field_effects:
+		effect.count_down()
+		if effect.is_dead():
+			effect.on_delete(self)
+	field_effects = field_effects.filter(
+		func(effect: WgBattleEffect) -> bool: return not effect.is_dead()
+	)
 	for side in 2:
 		for battler: WgBattler in sides[side]:
 			for effect in battler.effects:

@@ -59,6 +59,14 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	# as the reference's.
 	&"follow_me": _Failing,
 	&"mirror_move": preload("res://addons/wildgrass/battle/procedures/mirror_move.gd"),
+	&"heal": preload("res://addons/wildgrass/battle/procedures/heal.gd"),
+	&"heal_bell": preload("res://addons/wildgrass/battle/procedures/heal_bell.gd"),
+	&"haze": preload("res://addons/wildgrass/battle/procedures/haze.gd"),
+	&"splash": preload("res://addons/wildgrass/battle/procedures/splash.gd"),
+	&"add_type": preload("res://addons/wildgrass/battle/procedures/add_type.gd"),
+	&"reflect": preload("res://addons/wildgrass/battle/procedures/reflect.gd"),
+	&"brick_break": preload("res://addons/wildgrass/battle/procedures/brick_break.gd"),
+	&"thing_sport": preload("res://addons/wildgrass/battle/procedures/thing_sport.gd"),
 }
 
 @warning_ignore("shadowed_global_identifier") var log: _Log

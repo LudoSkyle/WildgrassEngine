@@ -81,6 +81,9 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.cant_escape": "100019:878",
 	"wg.battle.fell_down": "100019:1134",
 	"wg.battle.identified": "100019:369",
+	"wg.battle.hp_full": "100019:896",
+	"wg.battle.stats_reset": "100019:195",
+	"wg.battle.type_added": "100019:902",
 }
 ## Bind and its kind's words (`wg.battle.bind.<move>`): Studio's first line
 ## in file 19, and whether its lines name the two Pokémon. Those of one
@@ -151,6 +154,19 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.box.sent": "100030:1",
 	"wg.battle.hit_times": "100018:33",
 	"wg.battle.one_hit_ko": "100018:100",
+	"wg.battle.no_effect_at_all": "100018:70",
+	"wg.battle.reflect": "100018:130",
+	"wg.battle.reflect.foe": "100018:131",
+	"wg.battle.reflect.ended": "100018:132",
+	"wg.battle.reflect.ended.foe": "100018:133",
+	"wg.battle.light_screen": "100018:134",
+	"wg.battle.light_screen.foe": "100018:135",
+	"wg.battle.light_screen.ended": "100018:136",
+	"wg.battle.light_screen.ended.foe": "100018:137",
+	"wg.battle.water_sport": "100018:118",
+	"wg.battle.water_sport.ended": "100018:119",
+	"wg.battle.mud_sport": "100018:120",
+	"wg.battle.mud_sport.ended": "100018:121",
 }
 ## A stat's lines: its change's first line, then 3 lines a stat in
 ## `WgBattle.STAT_ORDER`.
@@ -209,6 +225,8 @@ static func values() -> Dictionary[String, Dictionary]:
 			)
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"}
+		elif key.begins_with("wg.battle.type_added"):
+			all[key] = {"PKNICK(0000)": "pokemon", "TYPE(0001)": "type"}
 		elif key == "wg.battle.what_will":
 			all[key] = {"010C(0000)": "pokemon"}
 		elif key.begins_with("wg.battle.lost."):
