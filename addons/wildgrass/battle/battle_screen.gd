@@ -215,7 +215,7 @@ func _on_open(args: Dictionary) -> void:
 
 
 ## Plays the battle to its end; its result (`won`, `lost`, `fled`,
-## `caught`). Once.
+## `caught`, `blown_away`). Once.
 func run() -> StringName:
 	if _ran or is_closed() or battle == null:
 		return &""

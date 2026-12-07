@@ -417,6 +417,30 @@ func test_a_fainted_pokemon_is_replaced_cancel_refused() -> void:
 	assert_bool(_world.heard.has("Plainmon fainted!")).is_true()
 
 
+func test_u_turn_waits_for_the_party_screen_then_the_turn_goes_on() -> void:
+	_world.add_party(
+		[_world.make(&"plainmon", [&"u_turn"], 50), _world.make(&"aquamon", [&"water_gun"], 100)]
+	)
+	# FIGHT, U-turn; the party screen: Cancel refused, the second sent;
+	# then FIGHT, Water Gun until the end.
+	_world.inputs.assign(
+		["ui_accept", "ui_accept", "ui_cancel", "ui_right", "ui_accept", "ui_accept"]
+	)
+	for _press in 12:
+		_world.inputs.append("ui_accept")
+	var battle := _world.wild(_world.make(&"flamon", [&"growl"], 45))
+	assert_str(await _world.play(battle)).is_equal("won")
+	assert_array(_world.fake_audio.played).contains(["play buzzer"])
+	# The foe hurt: "Go!" said its way ("You're in charge, …").
+	var sent := _world.heard.find_custom(
+		func(line: String) -> bool: return line.ends_with("Aquamon!") and line != "Go! Aquamon!"
+	)
+	assert_int(sent).is_greater(-1)
+	# The foe's Growl after the switch, on the one that came.
+	assert_int(_world.heard.find("The wild Flamon used Growl!")).is_greater(sent)
+	assert_object(battle.active(0)).is_same(battle.sides[0][1])
+
+
 func test_the_gauge_goes_1_hp_a_frame_in_12_to_60_frames_the_target_blinking() -> void:
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 50)])
 	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 50))

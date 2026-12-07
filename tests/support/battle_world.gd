@@ -217,6 +217,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_hindrance_moves()
 	_side_moves()
 	_weather_moves()
+	_switch_moves()
 
 
 ## Moves of step 5's damage procedures, each of its procedure.
@@ -461,3 +462,19 @@ func _weather_moves() -> void:
 		[&"fire_pledge", &"fire"], [&"grass_pledge", &"grass"], [&"water_pledge", &"water"]
 	]:
 		_move(move[0], move[1], WgMove.Category.SPECIAL, 80, {"accuracy": 100, "effect": &"pledge"})
+
+
+func _switch_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	var hit := {"flags": [&"contact", &"protectable"], "effect": &"u_turn"}
+	_move(&"u_turn", &"normal", physical, 70, hit)
+	_move(&"volt_switch", &"electric", WgMove.Category.SPECIAL, 70, {"effect": &"u_turn"})
+	var roar := {"accuracy": 0, "priority": -6, "effect": &"roar"}
+	_move(&"roar", &"normal", WgMove.Category.STATUS, 0, roar)
+	_move(&"whirlwind", &"normal", WgMove.Category.STATUS, 0, roar)
+	var tail := {"priority": -6, "flags": [&"contact", &"protectable"], "effect": &"dragon_tail"}
+	_move(&"dragon_tail", &"normal", physical, 60, tail)
+	_move(&"circle_throw", &"fighting", physical, 60, tail)
+	_move(&"thief", &"normal", physical, 60, {"flags": [&"contact"], "effect": &"thief"})
+	_move(&"trick", &"normal", WgMove.Category.STATUS, 0, {"effect": &"trick"})
+	_move(&"pluck", &"normal", physical, 60, {"flags": [&"contact"], "effect": &"pluck"})

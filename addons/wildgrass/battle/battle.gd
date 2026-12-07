@@ -72,7 +72,8 @@ var accuracy_random := RandomNumberGenerator.new()
 var random := RandomNumberGenerator.new()
 ## The turn being played; 0 before the first.
 var turn := 0
-## &"" while it goes on; then `won`, `lost`, `fled`, `caught` (step 4).
+## &"" while it goes on; then `won`, `lost`, `fled`, `caught` (step 4),
+## `blown_away` (a wild Pokémon roared away, step 5f).
 var result: StringName = &""
 ## The player's tries to run away since its Pokémon last attacked.
 var flee_tries := 0
@@ -93,6 +94,12 @@ var field_effects: Array[WgBattleEffect] = []
 var weather: WgBattleEffect
 ## The terrain (Electric Terrain…); null: none.
 var terrain: WgBattleEffect
+## The switches the action just played asked for, made right after it, as
+## the reference's: `{who}` leaves, its trainer choosing who comes (U-turn;
+## the player: `needs()` asks, `replace()` goes on); `{who, dragged: true}`
+## leaves, one of its side drawn to come (Roar); `{who, away: true}` is
+## blown away, the battle over (Roar on a wild Pokémon).
+var switch_requests: Array[Dictionary] = []
 ## The services the battle reads, for its helpers (`battle_*.gd`): the
 ## types' chart, the moves, the battles' procedures and item uses.
 var types: _Types
@@ -109,6 +116,10 @@ var _struggle: WgMove
 ## The battler whose action is being played: the one that knocks a
 ## Pokémon out; null at the end of a turn.
 var _acting: WgBattler
+## The player's Pokémon leaving in the middle of a turn (U-turn), and the
+## actions left: the turn goes on once the player has chosen who comes.
+var _leaving: WgBattler
+var _rest: Array[Dictionary] = []
 
 
 func _init(
@@ -166,13 +177,13 @@ func is_over() -> bool:
 
 
 ## What the logic waits for: `{kind: none}` once over; `{kind: replace}`
-## when the player's Pokémon fainted and another can come; else
-## `{kind: choice, battler}`.
+## when the player's Pokémon fainted or leaves in the middle of a turn
+## (U-turn) and another can come; else `{kind: choice, battler}`.
 func needs() -> Dictionary:
 	if is_over():
 		return {"kind": &"none"}
 	var own := active(0)
-	if own == null or not own.is_alive():
+	if _leaving != null or own == null or not own.is_alive():
 		return {"kind": &"replace"}
 	return {"kind": &"choice", "battler": own}
 
@@ -215,7 +226,7 @@ func usable_moves(battler: WgBattler) -> Array[int]:
 ## (Wrap). A move without PP is refused; with none at all, Struggle.
 func choose(choice: WgBattleChoice) -> Array[WgBattleEvent]:
 	var own := active(0)
-	if is_over() or own == null or not own.is_alive():
+	if is_over() or _leaving != null or own == null or not own.is_alive():
 		return []
 	match choice.kind:
 		&"run":
@@ -251,7 +262,7 @@ func has_chosen() -> bool:
 
 ## Plays a turn: the foe chooses, every action in order, the end of turn.
 func play_turn() -> Array[WgBattleEvent]:
-	if is_over() or not has_chosen():
+	if is_over() or _leaving != null or not has_chosen():
 		return _take_events()
 	turn += 1
 	for battler in fighting():
@@ -274,25 +285,48 @@ func play_turn() -> Array[WgBattleEvent]:
 		if action["choice"].kind == &"move":
 			action["battler"].attack_order = order
 			order += 1
-	for action in actions:
+	_play_actions(actions)
+	return _take_events()
+
+
+## Plays `actions`, then the end of turn; stops for the player's choice
+## when its Pokémon leaves (U-turn), the actions left kept.
+func _play_actions(actions: Array[Dictionary]) -> void:
+	for index in actions.size():
 		if is_over():
 			break
-		_act(action)
+		_act(actions[index])
+		if _switch_as_asked():
+			_rest = actions.slice(index + 1)
+			return
 	_choice = null
 	_turn_lost = false
 	if not is_over():
 		_end_turn()
-	return _take_events()
 
 
-## The player sends `party_index` out in place of its fainted Pokémon.
+## The player sends `party_index` out in place of its fainted Pokémon, or
+## of the one leaving in the middle of a turn (U-turn): the turn goes on.
 func replace(party_index: int) -> Array[WgBattleEvent]:
 	var next: WgBattler = (
 		sides[0][party_index] if party_index >= 0 and party_index < sides[0].size() else null
 	)
 	var gone := active(0)
-	if next == null or not next.is_alive() or next.on_field() or (gone != null and gone.is_alive()):
+	if (
+		next == null
+		or not next.is_alive()
+		or next.on_field()
+		or next.pokemon.is_egg()
+		or (gone != null and gone.is_alive() and gone != _leaving)
+	):
 		return []
+	if _leaving != null:
+		_leaving = null
+		_switch(gone, next)
+		var rest := _rest
+		_rest = []
+		_play_actions(rest)
+		return _take_events()
 	var position := 0
 	if gone != null:
 		gone.position = -1
@@ -829,6 +863,35 @@ func _end_turn() -> void:
 			foe.position = -1
 			_send_out(next, 0)
 	_check_over()
+
+
+## Makes the switches the action just played asked for; true if the turn
+## waits for the player's choice (its Pokémon leaving).
+func _switch_as_asked() -> bool:
+	while not switch_requests.is_empty() and not is_over():
+		var request: Dictionary = switch_requests.pop_front()
+		var who: WgBattler = request["who"]
+		if request.get("away", false):
+			_finish(&"blown_away")
+			break
+		var bench := sides[who.side].filter(
+			func(other: WgBattler) -> bool:
+				return other.is_alive() and not other.on_field() and not other.pokemon.is_egg()
+		)
+		if bench.is_empty():
+			continue
+		if who.side == 0 and not request.get("dragged", false):
+			_leaving = who
+			switch_requests.clear()
+			return true
+		var next: WgBattler = bench[random.randi_range(0, bench.size() - 1)]
+		var position := who.position
+		_recall(who)
+		_send_out(next, position)
+		if request.get("dragged", false):
+			say("wg.battle.dragged_out", {"pokemon": next.name()}, next)
+	switch_requests.clear()
+	return false
 
 
 func _first_able(side: int) -> WgBattler:

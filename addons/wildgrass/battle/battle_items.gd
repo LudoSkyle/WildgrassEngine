@@ -17,6 +17,26 @@ const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.
 const NO_EFFECT := "wg.bag.no_effect"
 
 
+## True if `holder`'s item can change hands (Thief, Trick, Pluck): able
+## to fight, holding one, not one the `battle` config's `held_for_good`
+## or `held_by_species` keeps on it. Later (step 6): Sticky Hold, a
+## Substitute, a Mega Stone.
+static func can_lose(battle: WgBattle, holder: WgBattler) -> bool:
+	if not holder.is_alive() or holder.held_item.is_empty():
+		return false
+	var item := String(holder.held_item)
+	return (
+		item not in battle.config.held_for_good
+		and item not in battle.config.held_by_species.get(String(holder.pokemon.species), [])
+	)
+
+
+## The name of `id`, for messages: its item's, else the id.
+static func item_name(battle: WgBattle, id: StringName) -> String:
+	var item := _BattleBag.item_of(battle, id)
+	return item.name if item != null else String(id)
+
+
 ## Registers each kind on `battles`.
 static func register(battles: WgBattlesService) -> void:
 	battles.add_item_use(&"heal", {"refusal": _heal_refusal, "use": _heal})

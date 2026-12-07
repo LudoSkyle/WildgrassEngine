@@ -84,6 +84,10 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.hp_full": "100019:896",
 	"wg.battle.stats_reset": "100019:195",
 	"wg.battle.type_added": "100019:902",
+	"wg.battle.dragged_out": "100019:848",
+	"wg.battle.switched_items": "100019:682",
+	"wg.battle.obtained": "100019:685",
+	"wg.battle.ate_berry": "100019:776",
 }
 ## Bind and its kind's words (`wg.battle.bind.<move>`): Studio's first line
 ## in file 19, and whether its lines name the two Pokémon. Those of one
@@ -101,6 +105,15 @@ const BIND_LINES: Dictionary[String, Array] = {
 	"fire_spin": [830, false],
 	"magma_storm": [833, false],
 	"sand_tomb": [836, false],
+}
+## Thief's words, by the two Pokémon's sides: the player's Pokémon
+## stealing from a wild one (`""`) or a trainer's (`.from_foe`), a wild
+## one (`.wild`) or a trainer's (`.foe`) from the player's.
+const STOLE_LINES: Dictionary[String, String] = {
+	"wg.battle.stole": "100019:1064",
+	"wg.battle.stole.from_foe": "100019:1065",
+	"wg.battle.stole.wild": "100019:1066",
+	"wg.battle.stole.foe": "100019:1068",
 }
 ## The keys about no Pokémon or the player's only, Struggle's name, and
 ## the screen's words.
@@ -215,6 +228,7 @@ static func labels() -> Dictionary[String, String]:
 			all[key + ["", ".wild", ".foe"][variant]] = (
 				"%s:%d" % [place[0], int(place[1]) + variant]
 			)
+	all.merge(STOLE_LINES)
 	for move: String in BIND_LINES:
 		var first: int = BIND_LINES[move][0]
 		var offsets := [1, 2, 3, 5] if BIND_LINES[move][1] else [0, 0, 1, 2]
@@ -251,7 +265,13 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"TRNAME(0000)": "player", "NUM5(0001)": "money"}
 		elif key.begins_with("wg.battle.gained"):
 			all[key] = {"010C(0000)": "pokemon", "NUM7(0001)": "exp", "NUMBRNCH(0001)": "plural"}
-		elif key.begins_with("wg.battle.pumped"):
+		elif key.begins_with("wg.battle.stole"):
+			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "target", "ITEM2(0002)": "item"}
+		elif (
+			key.begins_with("wg.battle.pumped")
+			or key.begins_with("wg.battle.obtained")
+			or key.begins_with("wg.battle.ate_berry")
+		):
 			all[key] = {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"}
 		elif key == "wg.battle.item.used":
 			all[key] = {"TRNAME(0000)": "player", "ITEM2(0001)": "item"}
