@@ -5,7 +5,8 @@
 ## `pokedex/wininfos`, the catch mark, the form's name, the genus, the types
 ## (`pokedex/types_<language>`), the weight and height with the language's
 ## decimal point, and below the description broken as the reference breaks
-## it; the key buttons at the bottom, a key that does nothing hidden. As
+## it; seen only, the number, name and genus still. The key buttons at the
+## bottom, a key that does nothing greyed. As
 ## the reference, it cries at the cry key only, its moves go round silent
 ## and the weight and height have two decimals. Its pictures come from the
 ## look's `interface_folder` (`WgStudioLookConfig`).
@@ -31,12 +32,15 @@ const TYPE_CELL := Vector2(48, 16)
 ## The description's box, its lines 16 apart.
 const DESCRIPTION_AT := Vector2(11, 151)
 const DESCRIPTION_WIDTH := 298
-## The form's name keeps its letters in this language; upper case in the
-## others, as the reference.
-const NAME_AS_WRITTEN := "fr"
+## The form's name this far after the number's last pixel.
+const NUMBER_GAP := 5
 
 @export_group("Texts")
-## The key buttons' words: the forms, the cry, back to the list.
+## The species' number on the info panel (`{number}`).
+@export var number_word := "wg.pokedex.number"
+## The key buttons' words: the habitat, the forms, the cry, back to the
+## list.
+@export var button_habitat_text := "wg.pokedex.button_habitat"
 @export var button_forms_text := "wg.pokedex.button_forms"
 @export var button_cry_text := "wg.pokedex.button_cry"
 @export var button_back_text := "wg.pokedex.button_back"
@@ -83,6 +87,7 @@ func _build() -> void:
 	_info.name = "Info"
 	_frame.sprite(_info, "pokedex/catch", CATCH_AT).name = "Catch"
 	for pair: Array in [
+		["Number", FORM_AT, _Parts.WORDS_COLOR],
 		["Form", FORM_AT, _Parts.WORDS_COLOR],
 		["Genus", GENUS_AT, 0],
 		["Weight", WEIGHT_AT, 0],
@@ -136,12 +141,21 @@ func _show_entry(shown: Dictionary) -> void:
 	var female: bool = shown.get("female", false)
 	_Parts.show_face(_face, found, form, female, texts, look)
 	var caught: bool = shown.get("caught", false) and form != null
-	for path: String in ["Catch", "Form", "Genus", "Weight", "Height", "Type1", "Type2"]:
+	var seen := found != null and form != null
+	for path: String in ["Number", "Form", "Genus"]:
+		(_info.get_node(NodePath(path)) as CanvasItem).visible = seen
+	for path: String in ["Catch", "Weight", "Height", "Type1", "Type2"]:
 		(_info.get_node(NodePath(path)) as CanvasItem).visible = caught
-	if caught:
+	if seen:
+		var number := texts.label(number_word, {"number": WgPokedexScreen.number_text(shown)})
+		_put("Info/Number", number)
 		var named := texts.label(form.name if not form.name.is_empty() else found.name)
-		_put("Info/Form", named if _frame.language == NAME_AS_WRITTEN else named.to_upper())
+		_put("Info/Form", named.to_upper())
+		(part("Info/Form") as Control).position.x = (
+			FORM_AT.x + _Text.width_of(look, number) + NUMBER_GAP
+		)
 		_put("Info/Genus", texts.label(found.genus))
+	if caught:
 		_put(
 			"Info/Weight",
 			texts.label(weight_text, {"weight": number_text(form.weight, size_decimals)})
@@ -161,17 +175,17 @@ func _show_entry(shown: Dictionary) -> void:
 	_show_keys(form)
 
 
-## The key buttons: the forms with more than one to show, the cry if the
-## form has one, back; the reference's habitat key, with no world map,
-## hidden.
+## The key buttons as the reference's: the habitat, the forms, the cry,
+## back; greyed, the habitat (no world map yet), the forms with a single one
+## to show, the cry for a form without one.
 func _show_keys(form: WgSpeciesForm) -> void:
+	var greyed: Array[bool] = [
+		true, forms.size() < 2, form == null or not form.has_picture(&"cry"), false
+	]
 	_frame.set_keys(
-		[
-			null,
-			button_forms_text if forms.size() > 1 else null,
-			button_cry_text if form != null and form.has_picture(&"cry") else null,
-			button_back_text
-		]
+		[button_habitat_text, button_forms_text, button_cry_text, button_back_text],
+		_Frame.KEY_CELLS,
+		greyed
 	)
 
 

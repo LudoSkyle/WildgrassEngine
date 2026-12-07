@@ -58,6 +58,9 @@ func _initialize() -> void:
 	var battle := importer.write_battle()
 	if not battle.is_empty():
 		print("the battles' switches and variables, the return point: %s" % battle)
+	var pokedex := importer.configs.write_pokedex(importer.config_folder)
+	if not pokedex.is_empty():
+		print("the Pokédex's list of the species seen and its menu switch: %s" % pokedex)
 	var options := importer.configs.write_options(importer.config_folder)
 	if not options.is_empty():
 		print("Studio's options and their message speeds: %s" % options)

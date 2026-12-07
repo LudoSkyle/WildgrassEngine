@@ -318,6 +318,12 @@ msgstr ": alt. list"
 msgid "wg.pokedex.button_quit"
 msgstr ": cancel"
 
+msgid "wg.pokedex.button_habitat"
+msgstr ": habitat"
+
+msgid "wg.pokedex.number"
+msgstr "No. {number}"
+
 msgid "wg.pokedex.button_forms"
 msgstr ": forms"
 

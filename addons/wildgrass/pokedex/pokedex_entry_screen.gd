@@ -1,5 +1,5 @@
-## A species' entry in the Pokédex: its picture, number and name; once
-## caught, its genus, types, weight, height and description, else question
+## A species' entry in the Pokédex: its picture, number, name and genus;
+## once caught, its types, weight, height and description, else question
 ## marks. It cries as it shows, and at the config's `cry` key. Up and down go
 ## to the species seen before or after; the config's `forms` key shows the
 ## next form seen (and a form's female picture), the `buzzer` sound with no
@@ -162,7 +162,7 @@ func _show_entry(shown: Dictionary) -> void:
 			title_text, {"number": WgPokedexScreen.number_text(shown), "name": texts.label(named)}
 		)
 	)
-	_write(genus, texts.label(found.genus) if caught else unknown_text)
+	_write(genus, texts.label(found.genus))
 	var names: Array[String] = []
 	for id in form.types if form != null else []:
 		var type := types.find(id)

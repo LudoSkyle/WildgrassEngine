@@ -390,3 +390,5 @@ func test_without_a_regional_pokedex_the_national_one_is_shown_the_species_seen_
 	_studio = StudioProject.install(_world)
 	assert_array(_world.pokedex.dexes).is_equal([&"national"])
 	assert_bool(_world.pokedex.config().seen_only).is_true()
+	# The menu's entry, while the reference's switch 100 is on.
+	assert_str(_world.pokedex.config().condition).is_equal("switch_100")

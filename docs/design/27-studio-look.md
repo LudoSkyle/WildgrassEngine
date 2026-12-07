@@ -709,21 +709,28 @@ the face panel).
   species not seen.
 - **Frame**: `pokedex/frame` over the buttons, under the face panel.
 - **Keys**: `: infos` (9000:6), `: alt. list` (9000:8), `: cancel`
-  (9000:9).
+  (9000:9); `: infos` greyed on a species not seen, `: alt. list` hidden
+  when no key turns the list.
 
 **The entry**
 
 - **Frame**: `pokedex/frameinfos`; the face panel as the list's.
-- **Info panel**: `pokedex/wininfos` at (131, 35); once caught, on it:
-  the catch mark at (8, 4); the form's name at (29, 4), color 10, upper
-  case but in French, as the reference; the genus at (9, 27), the weight
-  at (9, 67), the height at (9, 87), color 0; the types' cells (48 × 16,
-  a type's row as the summary's) from `pokedex/types_<language>`, else
-  `pokedex/types`, at (25, 47) and (112, 47).
+- **Info panel**: `pokedex/wininfos` at (131, 35); on it, once seen: the
+  number (`wg.pokedex.number`, Studio's 100050:6, "No. 389") at (29, 4),
+  color 10, the form's name 5 pixels after its ink, upper case in every
+  language; the genus at (9, 27), color 0. Once caught, also: the catch
+  mark at (8, 4); the weight at (9, 67), the height at (9, 87), color 0;
+  the types' cells (48 × 16, a type's row as the summary's) from
+  `pokedex/types_<language>`, else `pokedex/types`, at (25, 47) and
+  (112, 47).
 - **Description**: at (11, 151), color 10, broken in 298 as step 5 breaks
   (`wrapped()`), a line every 16; once caught.
-- **Keys**: `: formes` (9000:11), `: cry` (9000:12), `: cancel`
-  (9000:13).
+- **Keys**: `: habitat` (9000:10), `: forms` (9000:11), `: cry`
+  (9000:12), `: cancel` (9000:13); greyed: the habitat (no world map yet),
+  the forms with a single one to show, the cry for a form without one.
+- **A greyed key**: its button drawn as the reference's pressed one (the
+  second row of `pokedex/buttons`, a pixel lower), its key and word at
+  half opacity (`set_keys()`'s `greyed`, `studio_frame.gd`).
 - **As the reference**: no cry as it opens, up and down go round the
   list, no sound at a move, two decimals.
 
@@ -738,10 +745,14 @@ again as the list moves, as feature 13's cards.
 - The weight and height with the language's decimal point
   (`wg.decimal_point`, feature 13): "310,00 kg" in French, where the
   reference writes "310.00 kg".
-- A key that does nothing is hidden: the habitat (no world map yet), the
+- A key that does nothing is greyed: the habitat (no world map yet), the
   forms with a single one to show, the cry for a form without one, the
-  entry on a species not seen, the full list when its action is empty.
-  The reference shows them all and buzzes or does nothing.
+  entry on a species not seen. The reference shows them as the others and
+  buzzes or does nothing (Ludovic's choice, 07/12).
+- A species seen only shows its number, name and genus on the entry; the
+  reference's panel stays empty (Ludovic's choice, 07/12).
+- The form's name in upper case in every language; the reference keeps
+  its letters in French only (Ludovic's choice, 07/12).
 
 ### Against Studio's pictures
 
@@ -750,15 +761,14 @@ only) and of the entry (a species caught, a species seen), compared at
 1× with the same species seen and caught, the background and the arrow
 set to each picture's phase: the same pixels but for colors a few levels
 apart at the letters' edges (the reference's font smoothing), the
-window's rounded corners of the machine that took them, the keys hidden
-above and the decimal comma.
+window's rounded corners of the machine that took them, the decimal
+comma; since, the choices above (keys greyed, the number, the seen
+entry's details, the name in upper case) differ from them by design.
 
 ### Not yet (the Pokédex)
 
 - The habitat and the world map, the reference's first key on the entry.
 - The mouse: the reference's buttons take a click.
-- The reference's switch that lets the menu show the Pokédex: not
-  imported yet; the menu's own `pokedex` condition stands in.
 - Imperial units, which the reference writes when the weight's text does
   not end in kilograms.
 
@@ -829,10 +839,12 @@ pictures taken during the slides.
 The Pokédex: the pictures' order, the buttons' places and contents in a
 short list, a long one and through every species, the number in the
 font's figures, the counts after their bold words, the face panel, the
-keys hidden, the arrow's steps, the entry of a species caught (its
-details, the types' cells, the decimal point in French, the form's name
-as written) and seen only, the forms and cry keys, the background going
-on from the list, the bold text's copies, colors and centring.
+keys greyed or hidden, the arrow's steps, the entry of a species caught
+(its number and name, details, places, the types' cells, the decimal
+point and the name in upper case in French) and seen only (its number,
+name and genus), the forms and cry keys, a female form, the description
+broken in 298, the background going on from the list, the bold text's
+copies, colors and centring; the menu's switch written by the importer.
 The options: the pictures' places, the buttons' window and its cut, a
 button's name and value centred by its ink, the description's name and
 words broken, the arrow before the chosen button and its step, the scroll

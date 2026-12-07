@@ -256,6 +256,14 @@ func write_battle(config_folder: String) -> String:
 	return _merge_config(config_folder, "battle.json", _Studio.BATTLE, "the battles' switches")
 
 
+## Writes the reference's Pokédex (`_Studio.POKEDEX`: the list of the
+## species seen, the menu's switch) into the game's `pokedex` config, its
+## other fields kept: an imported game runs without the Studio layer.
+## Returns its path, or "".
+func write_pokedex(config_folder: String) -> String:
+	return _merge_config(config_folder, "pokedex.json", _Studio.POKEDEX, "the Pokédex")
+
+
 ## Writes Studio's options (`_Studio.options_config()`: its order, its one
 ## volume as three, its message speeds) into the game's options config
 ## (`options.json`), and its letters a second into the `dialogue` config,

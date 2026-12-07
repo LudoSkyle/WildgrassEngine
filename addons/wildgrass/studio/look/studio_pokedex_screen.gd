@@ -240,9 +240,12 @@ func _show_species(row: Dictionary) -> void:
 	_scroll.visible = count > 1
 	if count > 1:
 		_scroll_button.position.y = SCROLL_TOP + SCROLL_ROOM * cursor / (count - 1) - SCROLL_AT.y
+	# The entry greyed on a species not seen; the full list's key hidden
+	# when no key turns it.
+	var greyed: Array[bool] = [not seen, false, false, false]
 	_frame.set_keys(
 		[
-			button_infos_text if seen else null,
+			button_infos_text,
 			null,
 			(
 				button_list_text
@@ -250,7 +253,9 @@ func _show_species(row: Dictionary) -> void:
 				else null
 			),
 			button_quit_text
-		]
+		],
+		_Frame.KEY_CELLS,
+		greyed
 	)
 
 
