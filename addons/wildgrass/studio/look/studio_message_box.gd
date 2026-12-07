@@ -6,6 +6,7 @@ extends WgMessageBox
 
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Arrow := preload("res://addons/wildgrass/studio/look/studio_pause_arrow.gd")
+const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 ## Studio's arrow: its top left this far from the frame's bottom right.
 const ARROW_FROM_CORNER := Vector2(13, 16)
 ## The cursor's alpha pulses over this many frames of 60.
@@ -44,6 +45,7 @@ func _on_open(args: Dictionary) -> void:
 	var cursor := get_node_or_null(choice_cursor) as TextureRect
 	if cursor != null:
 		cursor.texture = _Look.skin(look, "cursor")
+	_place_lines()
 	# Studio's shadow on the message and the speaker's name.
 	for written: Control in [_text, _speaker_name]:
 		if written != null and written.get_node_or_null(^"Shadow10") == null:
@@ -59,6 +61,22 @@ func _process(delta: float) -> void:
 	if cursor != null and cursor.visible:
 		_pulse = fmod(_pulse + delta * 60.0, PULSE_FRAMES)
 		cursor.modulate.a = cursor_alpha(_pulse) / 255.0
+
+
+## The message's lines where the reference writes them: a line's text placed
+## in its box as any of its texts (step 4), lower than Godot's line by the
+## difference; the text keeps its height, so the lines that fit stay two.
+func _place_lines() -> void:
+	var margins := _text.get_parent() as MarginContainer if _text != null else null
+	var used := _Look.font(look, "0")
+	if margins == null or used == null:
+		return
+	var size := _Look.font_size(look, "0")
+	var rise := int(
+		_Frame.text_top(0, _Look.line_height(look, "0"), size, roundi(used.get_ascent(size)))
+	)
+	margins.add_theme_constant_override(&"margin_top", rise)
+	margins.add_theme_constant_override(&"margin_bottom", -rise)
 
 
 ## The cursor's alpha `frames` into its pulse: 255 to 127 and back.

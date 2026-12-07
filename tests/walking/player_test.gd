@@ -103,6 +103,21 @@ func test_the_run_action_runs() -> void:
 	assert_bool(walker.is_running).is_true()
 
 
+func test_with_auto_run_walking_runs_the_run_action_not_held() -> void:
+	_field()
+	var walker: WgWalker = await _player(&"field", &"Spawn")
+	_world.walkers.auto_run = true
+	Input.action_press("ui_right")
+	walker.advance(0.12)
+	walker.advance(0.125)
+	assert_that(walker.cell).is_equal(Vector2i(6, 5))
+	assert_bool(walker.is_running).is_true()
+	# Off again, the next step walks.
+	_world.walkers.auto_run = false
+	walker.advance(0.25)
+	assert_bool(walker.is_running).is_false()
+
+
 func test_nothing_is_read_while_a_screen_is_open_or_a_warp_runs() -> void:
 	_field()
 	var walker: WgWalker = await _player(&"field", &"Spawn")

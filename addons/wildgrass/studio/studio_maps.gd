@@ -167,18 +167,19 @@ var texture_of := Callable()
 var solid_layer := 1
 var edge_layer := 4
 ## The Tiled files, each read once; the maps' records, links and zones; the
-## textures and sounds they need. Made with the importer, on its
-## `data_folder` and `target_folder`; they add to its `problems`.
+## textures and sounds they need; the game's configs it fills. Made with the
+## importer, on its `data_folder` and `target_folder`; they add to its
+## `problems`.
 var tiled: _StudioTiled
 var records: _StudioMapRecords
 var media: _StudioMapMedia
+var configs: _StudioMapConfigs
 
 var _tile_set: TileSet
 ## Source id of each Tiled tileset, by its file name.
 var _sources: Dictionary[String, int] = {}
 var _events: _StudioEvents
 var _map_events: _StudioMapEvents
-var _configs: _StudioMapConfigs
 
 
 func _init(data: String, target := "res://maps") -> void:
@@ -189,7 +190,7 @@ func _init(data: String, target := "res://maps") -> void:
 	records = _StudioMapRecords.new(data_folder, problems)
 	media = _StudioMapMedia.new(data_folder, target_folder, problems, tiled, records)
 	_map_events = _StudioMapEvents.new(data_folder, target_folder, problems, records)
-	_configs = _StudioMapConfigs.new(data_folder, problems, records)
+	configs = _StudioMapConfigs.new(data_folder, problems, records)
 
 
 ## The dbSymbols of the project's maps, sorted.
@@ -451,7 +452,7 @@ func write_common_events() -> int:
 ## (`numbers`, its other fields kept), for transfers by variables. Returns
 ## its path, or "" if it could not be written.
 func write_map_numbers() -> String:
-	return _configs.write_map_numbers(config_folder)
+	return configs.write_map_numbers(config_folder)
 
 
 ## Writes where a new game starts, Studio's (`System.rxdata`'s start map and
@@ -459,7 +460,7 @@ func write_map_numbers() -> String:
 ## `start_direction` down; its other fields kept, a start point dropped).
 ## Returns its path, or "" if Studio's start is not one of its maps.
 func write_start() -> String:
-	return _configs.write_start(config_folder)
+	return configs.write_start(config_folder)
 
 
 ## Copies Studio's berry trees' sheets (`z_bp.png` planted, `z_b<number>.png`
@@ -467,27 +468,27 @@ func write_start() -> String:
 ## the `berries` config naming them (feature 28). Returns its path, or ""
 ## without them.
 func write_berries() -> String:
-	return _configs.write_berries(_events_reader(), config_folder)
+	return configs.write_berries(_events_reader(), config_folder)
 
 
 ## Writes Studio's paces and cadence into the game's movement config
 ## (`movement.json`, its other fields kept). Returns its path, or "".
 func write_movement() -> String:
-	return _configs.write_movement(config_folder)
+	return configs.write_movement(config_folder)
 
 
 ## Writes the reference's switches and variables for battles into the
 ## game's battle config (`battle.json`, its other fields kept): an imported
 ## game runs without the Studio layer. Returns its path, or "".
 func write_battle() -> String:
-	return _configs.write_battle(config_folder)
+	return configs.write_battle(config_folder)
 
 
 ## Writes Studio's text colors into the `dialogue` config (`colors`), the
 ## rest of it kept: a script's messages color their words at play time.
 ## Returns its path, or "" without a palette.
 func write_text_colors() -> String:
-	return _configs.write_text_colors(_events_reader(), config_folder)
+	return configs.write_text_colors(_events_reader(), config_folder)
 
 
 ## Studio's look (feature 27): copies its fonts into `res://fonts/`, its
@@ -496,7 +497,7 @@ func write_text_colors() -> String:
 ## config, and Studio's frames, scrolling advance and speed into the
 ## `dialogue` config, the rest of it kept. Returns the look's path, or "".
 func write_look() -> String:
-	return _configs.write_look(config_folder, fonts_folder, skins_folder, interface_folder)
+	return configs.write_look(config_folder, fonts_folder, skins_folder, interface_folder)
 
 
 ## Writes the words of the messages and choices imported so far into the

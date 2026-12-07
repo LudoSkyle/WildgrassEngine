@@ -1,7 +1,7 @@
 # Feature 27 — Studio's look
 
-Status: steps 1 to 5 (fonts and the message box, the pause menu, the
-bag, the party, the summary) implemented.
+Status: steps 1 to 6 (fonts and the message box, the pause menu, the
+bag, the party, the summary, the options) implemented.
 
 A Studio project's screens drawn as Studio draws them: its fonts, its
 windowskins, its interface pictures, its layouts. The engine's own screens
@@ -56,6 +56,10 @@ As Studio's, on 320 × 240:
 - the text 284 pixels wide, two lines; a full box scrolls a line up by 16
   pixels in 16 frames (the dialogue's `scroll` advance at 60 pixels a
   second);
+- a line's words placed in it as any text in its box (step 4), the
+  reference writing them so: two pixels lower than Godot's line with
+  Studio's font, the text as high (Studio's pictures of the options, step
+  6);
 - the waiting arrow, `pause2.png`'s four drawings of 10 × 12 in turn, each
   16 frames, at 13 pixels from the frame's right and 16 from its bottom;
 - the speaker's name in a `generic` window `message`, its text's width +
@@ -474,8 +478,11 @@ as on Studio's pictures.
   Their words are `wg.summary.button_*` (9000:112 to 119 and 13), not the
   plain line's `key_*`, which name their keys.
 - **Wrapping**: the reference breaks a long text where its next word
-  (its width as above) would pass the width, each space a pixel wider than
-  the font's; the look breaks it the same way before writing it.
+  would pass the width; the look breaks it the same way before writing
+  it. Studio's pictures of the options later showed how it counts: each
+  word whole and each space two pixels wider than the font's (step 6,
+  `studio_text.gd`); the summary keeps its own copy, counting the ink and a
+  space a pixel wider, until it takes the shared one.
 
 ### Built once
 
@@ -509,15 +516,97 @@ in 1 ms and a Pokémon switched in 1 ms.
   Pokémon was met with no place's name (the pictures below give the zone
   by hand).
 
+## Step 6: the options
+
+`WgStudioOptionsScreen` (`studio/look/studio_options_screen.tscn`): the
+engine's options screen (feature 10) drawn as the reference draws it, on
+320 × 240. The options, their values, what they do and when they are kept
+stay the engine's; the look replaces how the rows, a value and the cursor
+are drawn (`_show_rows()`, `_show_value()`, `_show_cursor()`, feature 10).
+Every number is read from the reference's code. Its pictures are copied at
+import with the others (`options/description`, `options/option`,
+`options/arrow`, `options/frame`).
+
+A text is given by its box and placed in it as step 4 says, with Studio's
+shadow, in font 0; its width is measured as step 5 says
+(`studio/look/studio_text.gd`, shared by the Studio screens that place a
+text by its width).
+
+- **Background**: `team/fond`, drifting as the bag's.
+- **Header**: `options/frame` (320 × 28, its word drawn in the picture) at
+  (0, 0).
+- **Description**: `options/description` at (0, 45); the option's name at
+  (3, 19) in a box 13 high, color 25; its description at (3, 37), broken
+  in 151, a line every 16, color 0. Breaking, the reference counts each
+  word whole (Godot's width, not step 5's ink) and each space two pixels
+  wider than the font's: only this fits all of Studio's breaks ("trois"
+  sent to the next line, "des" and a closing "!" kept at a line's end).
+- **Buttons**: a window at (160, 45), 156 × 156, cutting what passes it
+  (the fourth button's last 2 pixels); in it a button per option shown,
+  `options/option` (135 × 38) at (19, 40 × its row); its option's name at
+  (8, 3), color 10; its value centred in a box 96 wide at (14, 19), color
+  0. All 16 high.
+- **Scrolling**: with more than four options, the list scrolls by whole
+  buttons once the cursor is on the third: the first button shown is the
+  cursor's row less one, never past the last four.
+- **Arrow**: `options/arrow` (16 × 14) at x 0 in the window, its top 12
+  below its button's (their middles level); a pixel to the right in the
+  second half of every second.
+- **Keys**: the quit key alone, `: quit` (`wg.options.key_quit`, 9000:115).
+- **Sounds**: as the engine's screen (feature 10): moving `cursor`, nothing
+  at an end, `buzzer` when a value cannot change; cancel closes without a
+  sound, as the reference's.
+- **Confirm on the message frame** says the frame's name in it, as the
+  reference (`frame_sample_text` empty in the look's scene).
+
+### Built once
+
+Its fonts and pictures are read as the game starts (`_prepare`), as the
+other screens'. A button is made once per opening and only written again
+after: a value changed writes its button's value, a language changed every
+button's words, a cursor moved the arrow, the scroll and the description.
+The reference makes its buttons at each opening too, and rewrites one
+button at a change.
+
+### What we do better
+
+- The arrow keeps a 1-second period (the reference counts frames).
+
+### Against Studio's pictures
+
+Studio's pictures of the screen (opening, the cursor on each row, values
+changed, the volume at 0, 50 and 100, the frame tried, the list
+scrolled), compared at 1× with the same rows and values: the same pixels
+but for the drifting background (another phase, seen through the
+pictures' soft edges too), the arrow's and the waiting arrow's phase, the
+window's rounded corners of the machine that took them, and colors a
+level apart at letters' edges. They set the two rules above: the breaking
+and the message's lines.
+
+### Studio's order and speeds
+
+The rows are Studio's, in its order, with the engine's three volumes for
+its one, no row for its screen's scale, and the language last when the
+game offers more than one (Ludovic's choice); its text writes 1, 2 or 3 letters a frame (60, 120, 180 a
+second), the third at first. The Studio layer gives them and the map
+importer writes them (feature 10). Running without the key (`auto_run`,
+Studio's words) is an engine option a game shows by naming it in its
+order; Studio's order does not.
+
+### Not yet (the options)
+
+- The mouse: the reference's quit key takes a click.
+- The battles' options, `battle_animation` and `battle_style`: hidden while
+  the engine has nothing they set (feature 10).
+
 ## Not yet
 
 - Studio's number input (`numin_bg.png`, a digit at a time): the engine's
   asks the number a whole value at a time.
-- The text's speed in Studio's letters a frame, the fades of the box
-  (contents in ~11 frames, the whole box out in ~5), the gold window,
-  faces, city images: later steps.
+- The fades of the box (contents in ~11 frames, the whole box out in ~5),
+  the gold window, faces, city images: later steps.
 - The other screens: the Pokédex,
-  saving and loading, the options, the naming screen.
+  saving and loading, the naming screen.
 - The menu's trainer card entry: with the trainer card.
 - The crossfades between screens (Studio's 16 frames into a screen, 8
   back to the menu): a step of their own, for every screen.
@@ -551,6 +640,12 @@ pictures taken during the slides.
 
 ## Tests
 
+The options: the pictures' places, the buttons' window and its cut, a
+button's name and value centred by its ink, the description's name and
+words broken, the arrow before the chosen button and its step, the scroll
+past four options, none with four, a value changed writing its button
+only and keeping every node, a language changed, cancel quiet, the frame's
+name on confirm, a first opening reading nothing.
 The skins cut by each builder (corners, tiled edges, margins), the
 frames and their names, the theme's variations, the fonts by id, the
 config written by the importer, the box's places with a name and choices.

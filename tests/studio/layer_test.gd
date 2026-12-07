@@ -51,7 +51,7 @@ func _write_configs() -> void:
 		"game_options_config":
 		{
 			"klass": "Configs::Project::GameOptions",
-			"order": ["message_speed", "volume", "battle_style"]
+			"order": ["message_speed", "volume", "battle_style", "screen_scale"]
 		},
 		"settings_config":
 		{"klass": "Configs::Project::Settings", "maxBagItemCount": 999, "pokemonMaxLevel": 100},
@@ -98,12 +98,38 @@ func test_studio_s_configs_become_the_engine_s() -> void:
 	assert_int(save.slots).is_equal(3)
 	assert_str(save.file).is_equal("Saves/Pokemon_Party")
 	assert_bool(save.save_anywhere).is_true()
+	# Studio's one volume shown as the three, its screen's scale not at all,
+	# the language last.
 	assert_array(_world.options.config().order).is_equal(
-		["message_speed", "volume", "battle_style"]
+		[
+			"message_speed",
+			"music_volume",
+			"effects_volume",
+			"cries_volume",
+			"battle_style",
+			"language"
+		]
 	)
+	(
+		assert_array(
+			[_world.options.config().message_speeds, _world.options.config().message_speed]
+		)
+		. is_equal([[1.0, 2.0, 3.0], 3])
+	)
+	assert_float(_world.dialogue.config().letters_per_second).is_equal(60.0)
 	assert_int(_world.items.bag_config().max_count).is_equal(999)
 	assert_str(_world.items.bag_config().info).is_equal("compact")
 	assert_array(_world.logged).is_empty()
+
+
+func test_studio_s_order_keeps_a_language_it_names_once_and_none_given_leaves_the_engine_s(
+) -> void:
+	var given := StudioProject.Studio.options_config({"order": ["language", "volume"]})
+	assert_array(given["order"]).is_equal(
+		["language", "music_volume", "effects_volume", "cries_volume"]
+	)
+	assert_bool(StudioProject.Studio.options_config({}).has("order")).is_false()
+	assert_bool(StudioProject.Studio.options_config({"order": "nope"}).has("order")).is_false()
 
 
 func test_the_project_s_own_config_wins_field_by_field() -> void:
@@ -262,6 +288,26 @@ func test_the_engine_s_labels_say_studio_s_words_until_uninstalled() -> void:
 	assert_str(_world.texts.label("wg.options.volume")).is_equal("wg.options.volume")
 	_studio.uninstall()
 	assert_str(_world.texts.label("wg.menu.bag")).is_equal("wg.menu.bag")
+
+
+func test_running_without_the_key_says_studio_s_words() -> void:
+	var lines := PackedStringArray(["en,fr"])
+	for line in 68:
+		lines.append("line %d,ligne %d" % [line, line])
+	lines[10] = "ON,Avec"
+	lines[11] = "OFF,Sans"
+	lines[67] = "Auto Run,Course Auto"
+	lines[68] = "Run without the key.,Courir sans la touche."
+	_world.sandbox.write("Data/Text/Dialogs/100042.csv", "\n".join(lines) + "\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	_world.texts.language = "fr"
+	var keys := [
+		"wg.options.auto_run", "wg.options.auto_run_help", "wg.options.on", "wg.options.off"
+	]
+	assert_array(keys.map(_world.texts.label)).is_equal(
+		["Course Auto", "Courir sans la touche.", "Avec", "Sans"]
+	)
 
 
 func test_the_party_screen_s_lines_say_studio_s_codes_as_the_engine_s_placeholders() -> void:

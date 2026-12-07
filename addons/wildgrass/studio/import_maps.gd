@@ -58,6 +58,9 @@ func _initialize() -> void:
 	var battle := importer.write_battle()
 	if not battle.is_empty():
 		print("the battles' switches and variables, the return point: %s" % battle)
+	var options := importer.configs.write_options(importer.config_folder)
+	if not options.is_empty():
+		print("Studio's options and their message speeds: %s" % options)
 	var inputs := _StudioKeys.settings(
 		func(setting: String) -> Dictionary: return ProjectSettings.get_setting(setting, {})
 	)
@@ -112,7 +115,9 @@ func _initialize() -> void:
 					+ "wildgrass/screens/move_teaching to "
 					+ "res://addons/wildgrass/studio/look/studio_move_teaching_screen.tscn, "
 					+ "wildgrass/screens/evolution to "
-					+ "res://addons/wildgrass/studio/look/studio_evolution_screen.tscn "
+					+ "res://addons/wildgrass/studio/look/studio_evolution_screen.tscn, "
+					+ "wildgrass/screens/options to "
+					+ "res://addons/wildgrass/studio/look/studio_options_screen.tscn "
 					+ "and wildgrass/screens/location_banner to "
 					+ "res://addons/wildgrass/studio/look/studio_location_banner.tscn"
 				)

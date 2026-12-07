@@ -68,6 +68,17 @@ const BATTLE := {
 	"surfing_condition": "on:system_tag=pond|on:system_tag=sea",
 	"night_condition": "switch_12",
 }
+## The reference's messages write 60 letters a second times their speed, 1
+## to 3, the third at first.
+const LETTERS_PER_SECOND := 60.0
+const MESSAGE_SPEEDS: Array[float] = [1.0, 2.0, 3.0]
+const MESSAGE_SPEED := 3
+## Studio's options the engine shows otherwise: its one volume as the
+## music's, the effects' and the cries' (feature 15); its screen's scale not
+## at all, the window resized by hand (feature 10).
+const OPTIONS_SHOWN_AS: Dictionary[String, Array] = {
+	"volume": ["music_volume", "effects_volume", "cries_volume"], "screen_scale": []
+}
 ## What Studio's paths cost through a cell of these system tags; others 10.
 const PATH_COSTS: Dictionary[String, int] = {
 	"road": 2, "sand": 4, "swamp_border": 20, "deep_swamp": 30, "mach_bike": 1000, "grass": 20
@@ -137,6 +148,11 @@ const LABELS: Dictionary[String, String] = {
 	"wg.options.volume_help": "9000:30",
 	"wg.options.language": "9000:167",
 	"wg.options.language_help": "9000:168",
+	"wg.options.key_quit": "9000:115",
+	"wg.options.auto_run": "100042:66",
+	"wg.options.auto_run_help": "100042:67",
+	"wg.options.on": "100042:9",
+	"wg.options.off": "100042:10",
 	"wg.menu.pokemon": "100014:0",
 	"wg.party.selected": "100023:30",
 	"wg.party.summary": "100023:4",
@@ -436,6 +452,9 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"language", _language)
 	_config.add_source(&"save", _save)
 	_config.add_source(&"options", _options)
+	_config.add_source(
+		&"dialogue", func() -> Dictionary: return {"letters_per_second": LETTERS_PER_SECOND}
+	)
 	_config.add_source(&"bag", _bag)
 	_config.add_source(&"boxes", _boxes)
 	_config.add_source(&"title", _title)
@@ -550,7 +569,26 @@ func _save() -> Dictionary:
 
 
 func _options() -> Dictionary:
-	return _fields("game_options_config", {"order": "order"})
+	return options_config(config_file("game_options_config"))
+
+
+## The `options` config as Studio's options (its `game_options_config`):
+## its order, each option as the engine shows it (`OPTIONS_SHOWN_AS`), the
+## language last (Ludovic's choice: Studio has no such row; shown only when
+## the game offers more than one), and its message speeds.
+static func options_config(studio_options: Dictionary) -> Dictionary:
+	var given := {"message_speeds": MESSAGE_SPEEDS.duplicate(), "message_speed": MESSAGE_SPEED}
+	if studio_options.get("order") is Array:
+		var order: Array[String] = []
+		for id: Variant in studio_options["order"]:
+			if OPTIONS_SHOWN_AS.has(str(id)):
+				order.append_array(OPTIONS_SHOWN_AS[str(id)])
+			else:
+				order.append(str(id))
+		if not order.has("language"):
+			order.append("language")
+		given["order"] = order
+	return given
 
 
 func _bag() -> Dictionary:

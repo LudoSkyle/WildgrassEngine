@@ -35,11 +35,13 @@ func _open() -> WgOptionsScreen:
 	return _world.screens.open(&"options") as WgOptionsScreen
 
 
-func _press(action: String) -> void:
+## Presses `action`; the event, taken quietly or not.
+func _press(action: String) -> InputEventAction:
 	var event := InputEventAction.new()
 	event.action = action
 	event.pressed = true
 	_world.screens.handle_input(event)
+	return event
 
 
 func _rows(screen: WgOptionsScreen) -> Array:
@@ -101,12 +103,12 @@ func test_left_and_right_change_a_value_round_and_a_slider_stops_at_its_ends() -
 	_press("ui_right")
 	assert_int(_world.options.value(&"volume")).is_equal(100)
 	_press("ui_left")
-	assert_int(_world.options.value(&"volume")).is_equal(95)
-	assert_array(_rows(screen)[2]).is_equal(["Volume", "95%"])
+	assert_int(_world.options.value(&"volume")).is_equal(99)
+	assert_array(_rows(screen)[2]).is_equal(["Volume", "99%"])
 	# Applied at once, written once as the screen closes.
 	assert_bool(FileAccess.file_exists(_world.options.file_path)).is_false()
 	var rows := (screen.get_node("Box/List") as Tree).get_root().get_children()
-	for step in 25:
+	for step in 99:
 		_press("ui_left")
 	assert_int(_world.options.value(&"volume")).is_equal(0)
 	# Only the value of its row written again, the rows kept.
@@ -149,6 +151,7 @@ func test_confirm_on_the_frame_shows_a_message_in_it_and_cancel_closes() -> void
 	box.set_process(false)
 	box.advance(10.0)
 	assert_str(box.shown_text()).is_equal("This is how messages look.")
+	assert_str(screen.frame_sample_text).is_equal("wg.options.frame_sample")
 	assert_str((box.get_node("Frame") as Control).theme_type_variation).is_equal(
 		"MessageFrame_gold"
 	)
@@ -176,3 +179,51 @@ func test_opened_alone_it_uses_the_engine_s_services() -> void:
 	assert_object(screen.options).is_same(engine.options)
 	assert_object(screen.texts).is_same(engine.texts)
 	screen.close()
+
+
+func test_with_no_sample_text_confirm_on_the_frame_says_the_frame_s_name() -> void:
+	var screen := _open()
+	screen.frame_sample_text = ""
+	_press("ui_down")
+	_press("ui_right")
+	_press("ui_accept")
+	var box := _world.dialogue.box
+	box.set_process(false)
+	box.advance(10.0)
+	assert_str(box.shown_text()).is_equal("Gold")
+
+
+func test_a_key_that_changes_nothing_makes_no_sound_and_a_value_at_its_end_buzzes() -> void:
+	var audio := FakeAudio.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	_world.services.audio = audio
+	_open()
+	assert_bool(_press("ui_up").has_meta(&"quiet")).is_true()
+	assert_bool(_press("ui_down").has_meta(&"quiet")).is_false()
+	# Confirm does nothing but on the frame.
+	assert_bool(_press("ui_accept").has_meta(&"quiet")).is_false()
+	_world.dialogue.close()
+	_press("ui_down")
+	assert_bool(_press("ui_accept").has_meta(&"quiet")).is_true()
+	# The volume at 100: right cannot go further.
+	assert_array(audio.played).is_empty()
+	assert_bool(_press("ui_right").has_meta(&"quiet")).is_true()
+	assert_array(audio.played).is_equal(["play buzzer"])
+	assert_bool(_press("ui_left").has_meta(&"quiet")).is_false()
+	_press("ui_down")
+	assert_bool(_press("ui_down").has_meta(&"quiet")).is_true()
+	assert_array(audio.played).is_equal(["play buzzer"])
+
+
+func test_the_volume_goes_by_one() -> void:
+	assert_array(_world.options.values_of(&"volume")).is_equal(range(0, 101))
+
+
+## The audio service, what the screen asks of it recorded instead of played.
+class FakeAudio:
+	extends WgAudioService
+	var played: Array = []
+
+	func play(role: StringName) -> void:
+		played.append("play %s" % role)

@@ -1,7 +1,7 @@
 ## The game's configs the map importer fills from Studio's project (feature
 ## 10 ter): the map numbers, where a new game starts, the berry trees'
-## sheets, the paces, the battles' switches, the text colors and Studio's
-## look. Each writes into the game's config folder, its other fields kept.
+## sheets, the paces, the battles' switches, the options, the text colors
+## and Studio's look. Each writes into the game's config folder, its other fields kept.
 extends RefCounted
 
 ## The pictures Studio's screens use, as Studio's `graphics/` names them,
@@ -84,6 +84,10 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"pokedex/buttons": "pokedex/buttons",
 	"pokedex/key_short": "pokedex/key_short",
 	"icons/return": "icons/return",
+	"interface/options/description": "options/description",
+	"interface/options/option": "options/option",
+	"interface/options/arrow": "options/arrow",
+	"interface/options/frame": "options/frame",
 }
 
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
@@ -226,6 +230,32 @@ func write_movement(config_folder: String) -> String:
 ## or "".
 func write_battle(config_folder: String) -> String:
 	return _merge_config(config_folder, "battle.json", _Studio.BATTLE, "the battles' switches")
+
+
+## Writes Studio's options (`_Studio.options_config()`: its order, its one
+## volume as three, its message speeds) into the game's options config
+## (`options.json`), and its letters a second into the `dialogue` config,
+## their other fields kept. Returns the options' path, or "".
+func write_options(config_folder: String) -> String:
+	var source := data_folder.path_join("configs/game_options_config.json")
+	var parsed: Variant = (
+		JSON.parse_string(FileAccess.get_file_as_string(source))
+		if FileAccess.file_exists(source)
+		else {}
+	)
+	if not parsed is Dictionary:
+		problems.append("%s: not a JSON object, Studio's order not written" % source)
+		parsed = {}
+	var path := _merge_config(
+		config_folder, "options.json", _Studio.options_config(parsed), "the options"
+	)
+	_merge_config(
+		config_folder,
+		"dialogue.json",
+		{"letters_per_second": _Studio.LETTERS_PER_SECOND},
+		"the letters a second"
+	)
+	return path
 
 
 ## Writes Studio's text colors, as `events` reads them, into the `dialogue`
