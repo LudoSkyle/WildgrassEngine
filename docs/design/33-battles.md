@@ -2014,6 +2014,44 @@ Choices:
   The reference gives it Aroma Veil's list (Encore, Torment, Heal Block
   and Disable, not Captivate).
 
+**Batch 6d', as built.** The abilities read after a blow or a status,
+under the reference's hook names:
+- `on_post_damage(battle, target, lost, launcher, move)` and
+  `on_post_damage_death(...)`: asked of the user's and the target's
+  effects after each blow of a move (`hurt_by_move()`, each hit of a
+  multi-hit move, a one-hit KO), the first if the target stands, the
+  second if it fainted. The end of turn's losses don't ask them.
+- `on_post_status_change(battle, status, target, launcher, move)`:
+  asked of the target's effects once a status, confusion or a flinch is
+  given.
+- `battle_statuses.gd`'s `can_have(target, status)` says, silently,
+  whether a status could be given (alive, none yet, not a type it never
+  reaches); `battle_field.gd`'s `can_go_on(battle)`, whether both sides
+  still have a Pokémon able to fight.
+
+The abilities, as the reference's, each with its banner first:
+- Stamina: a stage of Defense after a damaging move of another; nothing
+  at +6.
+- Weak Armor: a physical move of another takes a stage of Defense and
+  gives one of Speed (+1, the reference's; decision 1's numbers).
+- Rattled: a Ghost, Dark or Bug move of another gives a stage of Speed;
+  Intimidate lowering its Attack does too (`intimidate.gd`), not when
+  its Attack doesn't fall.
+- Effect Spore: a contact move of another, the user standing, draws 0
+  to 9: 0 poison, 1 sleep, 2 paralysis. Not drawn against a Grass type,
+  Overcoat or Safety Goggles; nothing said when the status drawn can't
+  be had.
+- Poison Point: a contact move of another poisons its user 3 times in
+  10, drawn only when it could be poisoned.
+- Steadfast: a stage of Speed as it is made to flinch; a flinch is given
+  only before its holder acts, so it always flinches then.
+- Moxie, Chilling Neigh (Attack) and Grim Neigh (Special Attack): a
+  stage when its move makes a foe faint and the battle goes on; nothing
+  at +6.
+
+Schooling, a form changed in battle, is its own pull request after
+this one.
+
 ### Batch 6e: the abilities read by the second half
 
 As 6c and 6d (the reading: `lot-talents-2.md`). It brings:

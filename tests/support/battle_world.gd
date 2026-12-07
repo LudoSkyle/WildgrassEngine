@@ -519,3 +519,10 @@ func _ability_moves() -> void:
 	_move(&"soak", &"water", status, 0, {"effect": &"stat"})
 	for mental: StringName in [&"attract", &"captivate", &"taunt", &"encore"]:
 		_move(mental, &"normal", status, 0, {"effect": &"stat", "flags": [&"mental"]})
+	# Step 6d'.
+	var touching := {"flags": [&"contact", &"protectable"]}
+	_move(&"scratch", &"normal", physical, 40, touching)
+	_move(&"crunch", &"dark", physical, 80, touching)
+	_move(&"swift", &"normal", WgMove.Category.SPECIAL, 60)
+	var flinching := {"effect_chance": 100, "statuses": [{"status": &"flinch", "chance": 100}]}
+	_move(&"astonish", &"ghost", physical, 30, flinching)
