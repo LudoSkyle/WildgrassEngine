@@ -55,8 +55,23 @@ named `Sprite`:
   on a cell not solid); else when a step of the player toward it fails,
   whatever stopped it. `AUTORUN` starts by itself, again each time its list
   ends, as long as the page shows; an `EVENT_TOUCH` under the player too.
+- **A moving event, for the action key and touch**, is on the cell its step
+  goes to (`destination`) from the step's first frame, never on the one it
+  leaves, as in the reference, whose characters change cell as a step
+  starts: one walking away from the cell faced is not talked to, one
+  walking into it is, one walking into the cell the player bumps into is
+  touched. One in the air (a jump) is on no cell until it lands, as in the
+  reference. An interactable a walker holds is found on its `destination`
+  too.
 - An event the player started faces the player while its list runs, then
-  turns back, unless `fixed_direction`.
+  turns back, unless `fixed_direction`. Started mid-step, it ends its step
+  first, then faces the player (if its list still runs). The reference
+  turns it at once, so that it slides sideways into its cell; we do not.
+- Not changed: an `EVENT_TOUCH` under the player, and one walking into the
+  player, compare the player's own cell (the one it stands in, or leaves),
+  so that such a list never starts while the player is mid-step; a
+  watcher's sight, and whether an event can be stepped on, read the cell
+  the event stands in, or leaves.
 - Local switches `A` to `D` are its local flags (`local:A`), kept by the
   save. They are named by its number on its map (`map019/event_7:A`), so
   that a list elsewhere can set them; an event numbered 0 by its path in
@@ -331,7 +346,10 @@ headless, by playing its events.
 Maps, events and common events are built by the tests. Covered: the last
 page that holds, chosen again as the story changes, no page; blocking; the
 action key, across the event or under the player; touch stepped on and
-bumped into; the event facing the player then turning back, the player held;
+bumped into; a moving event found on the cell its step goes to (walking
+away: not talked to, under the player either; walking in: talked to,
+bumped into), none in the air; the event facing the player then turning
+back, the player held, once its step ends when started mid-step, only once;
 autorun again until its page changes; parallel lists beside, again, and
 dropped with their page; a list going on after its page changes and after a
 warp frees its map; branches and else, variables compared to variables;

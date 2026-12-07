@@ -57,11 +57,13 @@ func touch_there(walker: WgWalker, direction: Vector2i) -> bool:
 	return false
 
 
-## The events showing on `cell`, on any map shown.
+## The events showing on `cell`, on any map shown. A moving event is on the
+## cell its step goes to from the step's start, never on the one it leaves;
+## one in the air is on none.
 func _at(cell: Vector2i) -> Array[WgEvent]:
 	var found: Array[WgEvent] = []
 	for event in _events().shown():
-		if event.page != null and event.cell == cell:
+		if event.page != null and event.destination == cell and not event.is_jumping:
 			found.append(event)
 	return found
 
