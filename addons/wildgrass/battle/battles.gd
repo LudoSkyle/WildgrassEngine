@@ -170,7 +170,7 @@ func seed(value: int) -> void:
 
 
 ## A wild battle against `found`, an encounter's Pokémon (`{species, form,
-## level, shiny, gender, nature}`; `can_flee`, true, and `can_lose`, false,
+## level, shiny, gender, nature, held_item}`; `can_flee`, true, and `can_lose`, false,
 ## from the event that starts it), played on the battle screen; its result
 ## (`won`, `lost`, `fled`), or &"" if it could not be played. The engine's
 ## `Wildgrass.encounters.start`. The `battle` config's `no_escape_flag`
@@ -185,6 +185,8 @@ func start_wild(found: Dictionary) -> StringName:
 		}
 		if found.has("nature"):
 			options["nature"] = found["nature"]
+		if found.has("held_item"):
+			options["held_item"] = found["held_item"]
 		made = maker.make(StringName(str(found["species"])), int(found.get("level", 1)), options)
 	if made == null or party == null:
 		log.warn(

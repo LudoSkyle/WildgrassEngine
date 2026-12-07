@@ -17,9 +17,23 @@ func before_test() -> void:
 	_world.trainer.reset()
 	_world.pokemon.reset()
 	for row: Array in [
-		[&"pichu", [&"electric"], 50.0],
-		[&"rattata", [&"normal"], 50.0],
-		[&"magnemite", [&"electric", &"steel"], -1.0]
+		[&"pichu", [&"electric"], 50.0, []],
+		[
+			&"rattata",
+			[&"normal"],
+			50.0,
+			[
+				{"item": &"never", "chance": 0},
+				{"item": &"oran_berry", "chance": 10},
+				{"item": &"sitrus_berry", "chance": 11}
+			]
+		],
+		[
+			&"magnemite",
+			[&"electric", &"steel"],
+			-1.0,
+			[{"item": &"metal_coat", "chance": 50}, {"item": &"magnet", "chance": 50}]
+		]
 	]:
 		var species := WgSpecies.new()
 		species.id = row[0]
@@ -37,6 +51,7 @@ func before_test() -> void:
 			}
 		)
 		form.abilities.assign([&"run_away"])
+		form.held_items.assign(row[3])
 		species.forms.append(form)
 		_world.species.register(species)
 	for at in 2:
@@ -162,3 +177,61 @@ func test_hustle_its_highest_level_synchronize_its_nature_keen_eye_scares_the_we
 	assert_int(scared["none"]).is_between(450, 650)
 	_lead.level = 10
 	assert_int(_draws(1000)["none"]).is_equal(0)
+
+
+## Over `count` draws, the held items each species came out with: "none"
+## if it holds nothing, "-" if the draw left it to the maker.
+func _items(count: int) -> Dictionary:
+	var seen := {}
+	for _draw in count:
+		var pokemon := _world.encounters.draw(&"grass")
+		var key := "%s %s" % [pokemon["species"], pokemon.get("held_item", "-")]
+		seen[key] = int(seen.get(key, 0)) + 1
+	return seen
+
+
+func test_compound_eyes_and_super_luck_raise_the_held_items_chances_in_one_draw() -> void:
+	_lead.ability = &"run_away"
+	assert_array(_items(200).keys()).contains_exactly_in_any_order(["rattata -", "magnemite -"])
+	for ability: StringName in [&"compound_eyes", &"super_luck"]:
+		_lead.ability = ability
+		var seen := _items(4000)
+		# Rattata, 2000: 10 % then 11 %, as 40 % and 13.2 %.
+		assert_int(seen.get("rattata oran_berry", 0)).is_between(700, 900)
+		assert_int(seen.get("rattata sitrus_berry", 0)).is_between(190, 340)
+		assert_int(seen.get("rattata ", 0)).is_between(830, 1040)
+		assert_int(seen.get("rattata never", 0)).is_equal(0)
+		# Magnemite, 2000: 50 % and 50 %, as 60 % and what is left, 40 %.
+		assert_int(seen.get("magnemite metal_coat", 0)).is_between(1100, 1300)
+		assert_int(seen.get("magnemite magnet", 0)).is_between(700, 900)
+		assert_int(seen.get("magnemite ", 0)).is_equal(0)
+
+
+func test_the_held_item_drawn_reaches_the_wild_battle_s_pokemon() -> void:
+	var recorder := Recorder.new(
+		_world.logger,
+		_world.config,
+		_world.species,
+		_world.natures,
+		_world.moves,
+		_world.bag,
+		_world.trainer,
+		_world.zones
+	)
+	_world.battles.maker = recorder
+	await _world.battles.start_wild({"species": &"rattata", "level": 5, "held_item": &"magnet"})
+	# None drawn under the lead's ability: none, not the maker's own draw;
+	# without that ability, the maker's (Magnemite always holds one).
+	await _world.battles.start_wild({"species": &"magnemite", "level": 5, "held_item": &""})
+	await _world.battles.start_wild({"species": &"magnemite", "level": 5})
+	assert_array(recorder.held.slice(0, 2)).is_equal([&"magnet", &""])
+	assert_array([&"metal_coat", &"magnet"]).contains([recorder.held[2]])
+
+
+class Recorder:
+	extends WgPokemonService
+	var held: Array = []
+
+	func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
+		held.append(super.make(species_id, level, options).held_item)
+		return null
