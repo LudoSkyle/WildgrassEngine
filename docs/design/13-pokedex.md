@@ -148,6 +148,7 @@ menu's `pokedex` entry, before Bag, shown while the `pokedex` config's
 | `csv`: `csvFileId`, `csvTextIndex` | `name`, that text |
 | `regional.json` there | the `pokedex` config's `dexes`: `["regional"]` |
 | the list of the species seen, every species at Y | the `pokedex` config's `seen_only`: true |
+| the list and the entry as Studio draws them | `WgStudioPokedexScreen`, `WgStudioPokedexEntryScreen` (feature 27, step 7), named by the importer for `wildgrass/screens/pokedex` and `pokedex_entry` |
 
 A Pokédex of the game's own wins over Studio's.
 

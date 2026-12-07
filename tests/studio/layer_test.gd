@@ -637,6 +637,23 @@ func test_the_pokedex_weight_and_height_take_the_number_studio_writes_with_print
 	)
 
 
+func test_the_pokedex_s_look_says_studio_s_words() -> void:
+	var rows := PackedStringArray(["en"])
+	for line in 22:
+		rows.append("word %d" % line)
+	_world.sandbox.write("Data/Text/Dialogs/9000.csv", "\n".join(rows) + "\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var keys := ["button_infos", "button_list", "button_quit", "button_forms", "button_cry"]
+	keys.append_array(["button_back", "seen", "caught"])
+	var said := keys.map(
+		func(key: String) -> String: return _world.texts.label("wg.pokedex." + key)
+	)
+	assert_array(said).is_equal(
+		["word 6", "word 8", "word 9", "word 11", "word 12", "word 13", "word 20", "word 21"]
+	)
+
+
 func test_a_word_s_pauses_wait_as_studio_s() -> void:
 	var rows := PackedStringArray(["en,fr"])
 	for line in 102:
