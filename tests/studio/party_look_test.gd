@@ -357,6 +357,36 @@ func test_cancel_answers_the_last_choice_and_the_mode_s_question_comes_back() ->
 	assert_bool((screen.get_node("Line") as CanvasItem).visible).is_true()
 
 
+func test_on_the_menu_and_in_a_battle_no_cancel_choice_the_key_answers_none() -> void:
+	_party(2)
+	for mode: StringName in [&"menu", &"battle"]:
+		var screen := _open(mode)
+		var answers: Array[int] = []
+		screen._frame.chosen.connect(func(picked: int) -> void: answers.append(picked))
+		_press("ui_accept")
+		var shown: Array[String] = []
+		for child: Node in screen.get_node("Choices").get_children():
+			if child is Label:
+				shown.append((child as Label).text)
+		assert_bool(shown.has("Cancel")).is_false()
+		_press("ui_cancel")
+		await get_tree().process_frame
+		# One past the last: none taken.
+		assert_array(answers).is_equal([shown.size()])
+		assert_bool(screen.is_closed()).is_false()
+		screen.close()
+
+
+func test_cancel_s_key_is_hidden_when_the_screen_can_t_be_left() -> void:
+	_party(2)
+	var forced := _open(&"battle", {"out": 0, "leave": false})
+	assert_bool((forced.get_node("Keys/Key3") as CanvasItem).visible).is_false()
+	forced.close()
+	var free := _open(&"battle", {"out": 0})
+	assert_bool((free.get_node("Keys/Key3") as CanvasItem).visible).is_true()
+	assert_str((free.get_node("Keys/Key3").get_child(1) as Label).text).is_equal(": cancel")
+
+
 func test_a_text_stands_in_its_box_as_the_reference_writes_it() -> void:
 	var Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 	# Measured on Studio's own pictures: font 0 (13, ascent 10) in boxes of

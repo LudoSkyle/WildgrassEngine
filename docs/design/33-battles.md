@@ -336,12 +336,13 @@ The screen plays the logic's events one after the other:
   - FIGHT: the moves; Cancel goes back; one without PP says so (logic)
     and the moves stay shown. The menu's cursor stays where it was.
   - BAG: step 4. Until then, the buzzer.
-  - POKÉMON: the party screen in a new `battle` mode: Switch or Summary;
-    refused for one fainted (`20:33`), already out (`20:32`), an egg
+  - POKÉMON: the party screen in a new `battle` mode: Switch or Summary,
+    no Cancel among them (the cancel key, as the reference); refused for one fainted (`20:33`), already out (`20:32`), an egg
     (`20:34`).
   - RUN: the logic's flee.
 - **A fainted Pokémon of the player's:** the party screen opens in the
-  `battle` mode; Cancel is refused (the reference asks nothing).
+  `battle` mode; Cancel is refused (the reference asks nothing), its key
+  not shown (the reference shows it).
 - **Holding the fast key** (the reference's HOME) plays the screen four
   times faster: the `battle` config's `fast_action` (an input action) and
   `fast_factor`.

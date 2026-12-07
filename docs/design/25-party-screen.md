@@ -64,9 +64,11 @@ redoing what it does, through three hooks, as the bag's:
 - `place_scene` and `positions`: its places' scene (a `WgPartyPlace`)
   and their corners;
 - `_made(place)`: each place, once made, before it is added;
-- `_choose(text, choices, values)`: every question the screen asks (what
-  to do with a Pokémon, which move to use…), the engine's through the
-  dialogue; the choice taken returned, the last for cancel.
+- `_choose(text, choices, values, cancel)`: every question the screen
+  asks (what to do with a Pokémon, which move to use…), the engine's
+  through the dialogue; the choice taken returned, `cancel` for the cancel
+  key (the last choice when -1; the number of choices when none is
+  Cancel).
 
 A place's `show_note(note, kind)` says what kind of note it shows (`able`,
 `unable`, `learned`, `rank`, `banned`, `none`), kept in `note_kind`, for a
@@ -89,7 +91,9 @@ Confirm on a Pokémon asks, in the message box, `Do what with {pokemon}?`
 | Move (`wg.party.move`) | two Pokémon or more | picks it: the next confirm on another Pokémon swaps them; on itself, nothing |
 | Give (`wg.party.give`) | not an egg | opens the bag to choose an item it can hold (below), gives it |
 | Take (`wg.party.take`) | not an egg, holding an item | puts it back in the bag |
-| Cancel (`wg.cancel`) | | |
+No Cancel among them, as the reference's menu: the cancel key answers,
+nothing done. With nothing to offer (an egg alone, no summary screen), the
+buzzer.
 
 A choice that can't be taken is not shown, in every game (one Pokémon:
 no Move; nothing held: no Take); the reference greys them. An egg is
@@ -173,7 +177,9 @@ reference's variable 43.
   `Wildgrass.party.chosen_team()` gives the team (`[]` cancelled), until the
   next choice. A count past 1 to 6 is logged, the screen closed.
 - `leave := false` keeps cancel from closing (the reference's `no_leave`),
-  the buzzer instead.
+  the buzzer instead; the keys then say no cancel
+  (`wg.party.keys_forced`, `Confirm: choose`), in every game (the
+  reference still shows it).
 
 `next_message_asks` aside, the event list waits for the screen, as for any
 screen a command opens.

@@ -82,6 +82,8 @@ const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_reg
 @export_multiline var taken_text := "wg.party.taken"
 @export_multiline var egg_text := "wg.party.egg_holds_nothing"
 @export var keys_text := "wg.party.keys"
+## The keys when the screen can't be left (`leave` false): no cancel.
+@export var forced_keys_text := "wg.party.keys_forced"
 ## Asked while choosing (`choose`, `team`).
 @export var choose_text := "wg.party.choose"
 ## The line while choosing who holds the bag's item (the `give` mode).
@@ -226,7 +228,7 @@ func _on_open(args: Dictionary) -> void:
 	_show_team()
 	_show_able()
 	party.changed.connect(_on_party_changed)
-	_set_label(keys, texts.label(keys_text))
+	_set_label(keys, texts.label(keys_text if leave else forced_keys_text))
 	_ask_nothing()
 	_show_cursor()
 
@@ -473,10 +475,19 @@ func _ask_what() -> void:
 			acts.push_front(_enter)
 		choices.append(validate_choice)
 		acts.append(_validate)
-	choices.append(cancel_choice)
-	acts.append(Callable())
+	# On the menu and in a battle the reference has no cancel choice: the
+	# cancel key answers, none taken.
+	var cancel := choices.size()
+	if not mode in [&"menu", &"battle"]:
+		choices.append(cancel_choice)
+		acts.append(Callable())
+		cancel = -1
+	elif choices.is_empty():
+		_buzz()
+		return
 	_busy = true
-	var picked := await _choose(selected_text, choices, {"pokemon": pokemon.display_name()})
+	var values := {"pokemon": pokemon.display_name()}
+	var picked := await _choose(selected_text, choices, values, cancel)
 	if picked >= 0 and picked < acts.size() and acts[picked].is_valid():
 		await acts[picked].call()
 	_busy = false
@@ -703,10 +714,14 @@ func _pick_move(text: String, can: Callable, slots: Variant = null) -> int:
 
 
 ## Asks `text` (its placeholders `values`) with `choices`, returning the
-## one taken: in the message box (`Wildgrass.dialogue.ask()`), cancel taking
-## the last. A look asks its own way.
-func _choose(text: String, choices: Array, values := {}) -> int:
-	return await dialogue.ask(text, choices, {"values": values})
+## one taken: in the message box (`Wildgrass.dialogue.ask()`). `cancel`, what
+## the cancel key answers (the last choice without it). A look asks its own
+## way.
+func _choose(text: String, choices: Array, values := {}, cancel := -1) -> int:
+	var options := {"values": values}
+	if cancel >= 0:
+		options["cancel"] = cancel
+	return await dialogue.ask(text, choices, options)
 
 
 ## Each place's note in the `use` mode: whether the item helps it; an item

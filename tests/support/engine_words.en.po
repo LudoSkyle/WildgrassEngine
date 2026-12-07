@@ -531,6 +531,9 @@ msgstr "An Egg cannot hold an item."
 msgid "wg.party.keys"
 msgstr "Confirm: choose  Cancel: back"
 
+msgid "wg.party.keys_forced"
+msgstr "Confirm: choose"
+
 msgid "wg.party.level"
 msgstr "Lv. {level}"
 
