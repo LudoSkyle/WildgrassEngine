@@ -162,6 +162,10 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.options.language` | Language | `9000:167` |
 | `wg.options.language_help` | Choose the language of the game. | `9000:168` |
 | `wg.options.key_quit` | : quit | `9000:115` |
+| `wg.options.auto_run` | Auto Run | `100042:66` |
+| `wg.options.auto_run_help` | You can activate the automatic run without having to press the Back key. | `100042:67` |
+| `wg.options.on` | ON | `100042:9` |
+| `wg.options.off` | OFF | `100042:10` |
 
 ## Saving
 

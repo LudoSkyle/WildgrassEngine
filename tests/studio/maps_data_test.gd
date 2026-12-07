@@ -2,8 +2,8 @@ extends GdUnitTestSuite
 
 # Studio's maps made Godot maps (feature 10 ter), on a tiny Studio project the
 # tests write: what the importer writes beside the scenes. A map's sounds, the
-# game's configs (map numbers, movement, battles, berries, text colours, the
-# start), a map's events and the media they use, its wild groups.
+# game's configs (map numbers, movement, battles, options, berries, text
+# colours, the start), a map's events and the media they use, its wild groups.
 
 const World := preload("res://tests/support/studio_maps_world.gd")
 const StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
@@ -187,6 +187,81 @@ func test_the_battles_switches_and_return_point_go_into_the_battle_config_its_ot
 			(
 				_world.sandbox.root
 				+ "config/battle.json: not a JSON object, the battles' switches not written"
+			)
+		]
+	)
+
+
+# Ludovic's choice: Studio's order, its one volume shown as the three, its
+# screen's scale not shown, the language last; its message speeds, 60
+# letters a second times 1 to 3, the third at first.
+func test_studio_s_options_and_message_speeds_go_into_the_options_and_dialogue_configs() -> void:
+	_world.sandbox.write_json(
+		"Data/configs/game_options_config.json",
+		{
+			"klass": "Configs::Project::GameOptions",
+			"order":
+			[
+				"message_speed",
+				"message_frame",
+				"volume",
+				"battle_animation",
+				"battle_style",
+				"screen_scale"
+			]
+		}
+	)
+	_world.sandbox.write_json("config/options.json", {"order": ["language"], "kept": 1})
+	_world.sandbox.write_json(
+		"config/dialogue.json", {"letters_per_second": 50, "scroll_speed": 30}
+	)
+	var configs := _world.sandbox.root + "config"
+	assert_str(_importer.configs.write_options(configs)).is_equal(configs + "/options.json")
+	var options: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(configs + "/options.json")
+	)
+	assert_array(options["order"]).is_equal(
+		[
+			"message_speed",
+			"message_frame",
+			"music_volume",
+			"effects_volume",
+			"cries_volume",
+			"battle_animation",
+			"battle_style",
+			"language"
+		]
+	)
+	assert_array([options["message_speeds"], options["message_speed"], options["kept"]]).is_equal(
+		[[1.0, 2.0, 3.0], 3.0, 1.0]
+	)
+	var dialogue: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(configs + "/dialogue.json")
+	)
+	assert_array([dialogue["letters_per_second"], dialogue["scroll_speed"]]).is_equal([60.0, 30.0])
+	assert_array(_importer.problems).is_empty()
+
+
+func test_without_studio_s_order_the_game_s_is_kept_and_a_broken_one_is_said() -> void:
+	_world.sandbox.write_json("config/options.json", {"order": ["language"]})
+	var configs := _world.sandbox.root + "config"
+	assert_str(_importer.configs.write_options(configs)).is_equal(configs + "/options.json")
+	var options: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(configs + "/options.json")
+	)
+	assert_array([options["order"], options["message_speed"]]).is_equal([["language"], 3.0])
+	assert_array(_importer.problems).is_empty()
+	# A broken one: the game's order kept, Studio's speeds written all the same.
+	_world.sandbox.write("Data/configs/game_options_config.json", "[1]")
+	_world.sandbox.write_json("config/options.json", {"order": ["language"]})
+	assert_str(_importer.configs.write_options(configs)).is_equal(configs + "/options.json")
+	options = JSON.parse_string(FileAccess.get_file_as_string(configs + "/options.json"))
+	assert_array([options["order"], options["message_speed"]]).is_equal([["language"], 3.0])
+	assert_array(_importer.problems).is_equal(
+		[
+			(
+				_data.path_join("configs/game_options_config.json")
+				+ ": not a JSON object, Studio's order not written"
 			)
 		]
 	)

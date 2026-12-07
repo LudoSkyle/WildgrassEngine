@@ -49,6 +49,9 @@ var bag: _Bag
 var menu: _Menu
 ## The wild encounters, set by the engine: a step in grass may bring one.
 var encounters: WgEncountersService
+## The player runs as it walks, the run action not held (the `auto_run`
+## option, feature 10).
+var auto_run := false
 
 var _events: WeakRef
 ## Who drives each driven walker (`drive()`).

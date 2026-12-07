@@ -122,6 +122,81 @@ func test_the_config_orders_the_options_shown_skipping_unknown_ids_and_lone_valu
 	assert_str(_world.texts.label(_world.options.option(&"volume")["name"])).is_equal("Volume")
 
 
+func test_the_message_speeds_and_the_first_one_come_from_the_config() -> void:
+	_world.sandbox.write_json("config/dialogue.json", {"letters_per_second": 60})
+	_world.sandbox.write_json(
+		"config/options.json", {"message_speeds": [1, 2, 3, 4], "message_speed": 4}
+	)
+	var options := _world.options
+	options.add_engine_options(_world.dialogue, _world.texts)
+	assert_array(options.values_of(&"message_speed")).is_equal([1, 2, 3, 4])
+	assert_int(options.value(&"message_speed")).is_equal(4)
+	assert_float(_world.dialogue.letters_per_second).is_equal(240.0)
+	# Slow, normal and fast name three speeds only; four show their number.
+	assert_str(options.text_of(&"message_speed")).is_equal("4")
+	options.set_value(&"message_speed", 1)
+	assert_float(_world.dialogue.letters_per_second).is_equal(60.0)
+	assert_str(options.text_of(&"message_speed")).is_equal("1")
+	assert_array(_world.logged).is_empty()
+
+
+func test_three_speeds_keep_their_words_whatever_their_numbers() -> void:
+	_world.sandbox.write_json(
+		"config/options.json", {"message_speeds": [1, 2, 3], "message_speed": 3}
+	)
+	_world.options.add_engine_options(_world.dialogue, _world.texts)
+	assert_str(_world.texts.label(_world.options.text_of(&"message_speed"))).is_equal("Fast")
+	assert_float(_world.dialogue.letters_per_second).is_equal(150.0)
+
+
+func test_wrong_message_speeds_are_said_and_the_engine_s_used() -> void:
+	for wrong: Array in [
+		[[], 2, "got []; using [0.5, 1.0, 2.0]"],
+		[[1, 0], 2, "got [1.0, 0.0]; using [0.5, 1.0, 2.0]"],
+		[[1, -2, 3], 1, "got [1.0, -2.0, 3.0]; using [0.5, 1.0, 2.0]"],
+	]:
+		var config := WgOptionsConfig.new()
+		var problems := config.load_data(
+			{"message_speeds": wrong[0], "message_speed": wrong[1]}, "options.json"
+		)
+		assert_array([config.message_speeds, config.message_speed]).is_equal(
+			[[0.5, 1.0, 2.0], wrong[1]]
+		)
+		assert_array(problems).is_equal(
+			["options.json: message_speeds must be positive numbers, " + wrong[2]]
+		)
+
+
+func test_a_first_speed_past_the_speeds_is_said_and_brought_back_to_them() -> void:
+	for wrong: Array in [[4, 3], [0, 1], [-1, 1]]:
+		var config := WgOptionsConfig.new()
+		var problems := config.load_data({"message_speed": wrong[0]}, "options.json")
+		assert_int(config.message_speed).is_equal(wrong[1])
+		assert_array(problems).is_equal(
+			["options.json: message_speed must be 1 to 3, got %d; using %d" % [wrong[0], wrong[1]]]
+		)
+	# The edges are speeds.
+	for right: int in [1, 3]:
+		assert_array(WgOptionsConfig.new().load_data({"message_speed": right}, "o")).is_empty()
+
+
+func test_running_without_the_key_is_an_option_on_first_off_at_first_and_not_shown_by_default(
+) -> void:
+	var options := _world.options
+	options.add_engine_options(_world.dialogue, _world.texts)
+	options.add_run_option(_world.walkers)
+	assert_array(options.values_of(&"auto_run")).is_equal([true, false])
+	assert_bool(_world.walkers.auto_run).is_false()
+	assert_str(_world.texts.label(options.text_of(&"auto_run"))).is_equal("OFF")
+	assert_bool(options.shown().has(&"auto_run")).is_false()
+	options.set_value(&"auto_run", true)
+	assert_bool(_world.walkers.auto_run).is_true()
+	assert_str(_world.texts.label(options.text_of(&"auto_run"))).is_equal("ON")
+	assert_str(_world.texts.label(options.option(&"auto_run")["name"])).is_equal("Auto Run")
+	options.set_value(&"auto_run", false)
+	assert_bool(_world.walkers.auto_run).is_false()
+
+
 func test_a_value_shows_its_text_else_its_format_else_itself() -> void:
 	_world.options.add_engine_options(_world.dialogue, _world.texts)
 	_auto_run(_world.options)
