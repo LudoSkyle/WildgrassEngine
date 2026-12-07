@@ -61,6 +61,24 @@ func _init(parent: Node, map_config := {}) -> void:
 		form.female_rate = -1.0
 		species_made.forms.append(form)
 		species.register(species_made)
+	# Two forms, as Wishiwashi's (Schooling, step 6d''): a school stronger,
+	# heavier, of another type.
+	var school := WgSpecies.new()
+	school.id = &"schoolmon"
+	school.name = "Schoolmon"
+	for form_id in 2:
+		var shape := WgSpeciesForm.new()
+		shape.form = form_id
+		shape.types.assign([&"water"] if form_id == 0 else [&"ice"])
+		for stat in WgPokemon.STATS:
+			shape.base_stats[stat] = 50
+		if form_id == 1:
+			shape.base_stats[&"attack"] = 200
+			shape.base_stats[&"defense"] = 200
+		shape.weight = 0.3 if form_id == 0 else 78.6
+		shape.female_rate = -1.0
+		school.forms.append(shape)
+	species.register(school)
 	var nature := WgNature.new()
 	nature.id = &"hardy"
 	natures.register(nature)

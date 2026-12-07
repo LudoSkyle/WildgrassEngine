@@ -78,6 +78,7 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"moxie": _Moxie,
 	&"chilling_neigh": _Moxie,
 	&"grim_neigh": _Moxie,
+	&"schooling": preload("res://addons/wildgrass/battle/abilities/schooling.gd"),
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {

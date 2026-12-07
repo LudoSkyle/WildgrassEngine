@@ -70,6 +70,9 @@ var experience_given := false
 ## success}`, `success` true if it reached a target.
 var history: Array[Dictionary] = []
 
+## Its form in the battle, its Pokémon's at first; changed by an ability
+## (Schooling), never written back.
+var form := 0
 var _basis: Dictionary[StringName, int] = {}
 
 
@@ -86,6 +89,7 @@ static func of(made_from: WgPokemon, on_side: int, index: int) -> WgBattler:
 	battler.held_item = made_from.held_item
 	battler.kept_item = made_from.held_item
 	battler.ability = made_from.ability
+	battler.form = made_from.form
 	var form := made_from.form_data()
 	if form != null:
 		battler.types.assign(form.types)
@@ -106,10 +110,7 @@ func refresh() -> void:
 	level = pokemon.level
 	max_hp = pokemon.max_hp()
 	hp = pokemon.hp
-	for stat: StringName in [
-		&"attack", &"defense", &"speed", &"special_attack", &"special_defense"
-	]:
-		_basis[stat] = pokemon.stat(stat)
+	_take_stats()
 
 
 ## Takes its Pokémon's moves after one was learnt (step 3): a new one with
@@ -143,8 +144,34 @@ func on_field() -> bool:
 
 ## Its weight in kg, its form's.
 func weight() -> float:
-	var form := pokemon.form_data()
-	return form.weight if form != null else 0.0
+	var data := form_data()
+	return data.weight if data != null else 0.0
+
+
+## Its form's data, `form`'s; null if its Pokémon is not bound.
+func form_data() -> WgSpeciesForm:
+	var kept := _wear_form()
+	var data := pokemon.form_data()
+	pokemon.form = kept
+	return data
+
+
+## Its picture (`front`, `back`) in its form.
+func picture(kind: StringName) -> Texture2D:
+	var kept := _wear_form()
+	var found := pokemon.picture(kind)
+	pokemon.form = kept
+	return found
+
+
+## Takes `new_form`: its types and stats (not its HP) become that form's;
+## its Pokémon keeps its own.
+func change_form(new_form: int) -> void:
+	form = new_form
+	var data := form_data()
+	if data != null:
+		types.assign(data.types)
+	_take_stats()
 
 
 func has_type(type: StringName) -> bool:
@@ -228,6 +255,23 @@ func write_back() -> void:
 			if kept != null and kept.move == slot.move:
 				kept.pp = slot.pp
 				break
+
+
+## Its stats but HP, its Pokémon's in `form`.
+func _take_stats() -> void:
+	var kept := _wear_form()
+	for stat: StringName in [
+		&"attack", &"defense", &"speed", &"special_attack", &"special_defense"
+	]:
+		_basis[stat] = pokemon.stat(stat)
+	pokemon.form = kept
+
+
+## Its Pokémon put in `form` for a moment; the form to give it back.
+func _wear_form() -> int:
+	var kept := pokemon.form
+	pokemon.form = form
+	return kept
 
 
 func _to_string() -> String:

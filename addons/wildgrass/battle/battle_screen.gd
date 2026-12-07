@@ -203,7 +203,7 @@ func _on_open(args: Dictionary) -> void:
 		shown.visible = shown.texture != null
 	for side in 2:
 		for battler: WgBattler in battle.sides[side]:
-			_textures[battler] = battler.pokemon.picture(&"back" if side == 0 else &"front")
+			_textures[battler] = battler.picture(&"back" if side == 0 else &"front")
 		_picture(side).visible = false
 		_bar(side).visible = false
 		_bar(side).texts = texts
@@ -321,6 +321,8 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				_victory_music()
 			&"ability", &"item":
 				_ScreenBanner.show(self, event)
+			&"form":
+				_change_form(event.battler)
 
 
 ## Writes `text` in the box at the player's message speed; it goes on at
@@ -354,6 +356,15 @@ func say(text: String) -> void:
 		else:
 			waited += seconds
 	phase = &"playing"
+
+
+## `battler` changed its form (Schooling): its picture, shown at once if
+## it is on the field.
+func _change_form(battler: WgBattler) -> void:
+	var side := battler.side
+	_textures[battler] = battler.picture(&"back" if side == 0 else &"front")
+	if _shown[side] == battler:
+		_set_picture(side, _textures[battler])
 
 
 func _send_out(battler: WgBattler) -> void:
@@ -750,7 +761,7 @@ func _set_picture(side: int, texture: Texture2D) -> void:
 	var size := texture.get_size() if texture != null else Vector2.ZERO
 	var lift := 0
 	if side == 1 and _shown[1] != null:
-		var form := _shown[1].pokemon.form_data()
+		var form := _shown[1].form_data()
 		lift = form.front_offset_y if form != null else 0
 	sprite.offset = Vector2(-size.x / 2.0, -size.y - lift)
 
