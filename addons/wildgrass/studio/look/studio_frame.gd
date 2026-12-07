@@ -35,6 +35,11 @@ const KEY_DOWN := 46
 const CHOICE_BUILDER: Array[int] = [11, 3, 100, 16, 12, 3, 12, 3]
 const CHOICE_LINE := 16
 const CHOICE_ROOM := 36
+## The reference's waits while choosing: no key taken this long once the
+## choices show; up and down resting this long after each move, confirm and
+## cancel taken.
+const CHOICE_WAIT := 0.25
+const CHOICE_REST := 0.15
 
 var look: WgStudioLookConfig
 var texts: WgTextsService
@@ -54,6 +59,10 @@ var _choices: Control
 var _cursor: TextureRect
 var _choice_count := 0
 var _cancel_answer := -1
+## Seconds left before the choices take a key, and before up and down move
+## again.
+var _wait := 0.0
+var _rest := 0.0
 
 
 func _init(look_config: WgStudioLookConfig, texts_service: WgTextsService) -> void:
@@ -143,6 +152,8 @@ func add_line(screen: Control) -> void:
 ## The background's drift.
 func advance(delta: float) -> void:
 	_clock += delta
+	_wait = maxf(_wait - delta, 0.0)
+	_rest = maxf(_rest - delta, 0.0)
 	if _background != null:
 		_background.position = (
 			Vector2(DRIFT, DRIFT) * (fposmod(_clock, DRIFT_SECONDS) / DRIFT_SECONDS)
@@ -161,6 +172,7 @@ func ask(text: String, choices: Array, values: Dictionary, cancel: int, place: C
 	show_line(texts.label(text, shown))
 	_open(choices, shown, place)
 	_cancel_answer = cancel if cancel >= 0 else choices.size() - 1
+	_wait = CHOICE_WAIT
 	var picked: int = await chosen
 	choice = -1
 	_choices.visible = false
@@ -169,14 +181,23 @@ func ask(text: String, choices: Array, values: Dictionary, cancel: int, place: C
 
 
 ## A key while choosing: up and down go round, confirm takes, cancel
-## answers as asked. False when not choosing.
+## answers as asked; none taken in the first `CHOICE_WAIT` seconds, and up
+## and down resting `CHOICE_REST` after a move, as the reference. False when
+## not choosing.
 func handle(event: InputEvent, dialogue: WgDialogueService) -> bool:
 	if choice < 0:
 		return false
+	if _wait > 0.0:
+		return true
+	var step := 0
 	if dialogue.is_action(event, "up"):
-		point(wrapi(choice - 1, 0, _choice_count))
+		step = -1
 	elif dialogue.is_action(event, "down"):
-		point(wrapi(choice + 1, 0, _choice_count))
+		step = 1
+	if step != 0:
+		if _rest <= 0.0:
+			point(wrapi(choice + step, 0, _choice_count))
+			_rest = CHOICE_REST
 	elif dialogue.is_action(event, "confirm"):
 		chosen.emit(choice)
 	elif dialogue.is_action(event, "cancel"):
