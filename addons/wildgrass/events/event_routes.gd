@@ -151,9 +151,10 @@ func prune() -> void:
 func stop_all() -> void:
 	var walkers := _events().walkers
 	for walker: Variant in _movers.keys():
-		var mover := _movers[walker] as _Mover
+		# A freed key cannot even be read in a typed dictionary.
 		if not is_instance_valid(walker):
 			continue
+		var mover := _movers[walker] as _Mover
 		mover.end_path()
 		mover.forced = null
 		if not mover.is_needed():
