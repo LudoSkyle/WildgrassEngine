@@ -179,6 +179,46 @@ func test_hustle_its_highest_level_synchronize_its_nature_keen_eye_scares_the_we
 	assert_int(_draws(1000)["none"]).is_equal(0)
 
 
+func test_a_double_s_second_has_the_lead_s_effects_each_drawn_on_its_own() -> void:
+	_node.tables[0].count = 2
+	var pairs := {}
+	for ability: StringName in [&"hustle", &"synchronize", &"compound_eyes"]:
+		_lead.ability = ability
+		for _draw in 1000:
+			var pokemon := _world.encounters.draw(&"grass")
+			var other: Dictionary = pokemon["others"][0]
+			var key := "%s %s %s" % [ability, pokemon["level"] == 20, other["level"] == 20]
+			if ability == &"synchronize":
+				key = "%s %s %s" % [ability, pokemon.get("nature") == 1, other.get("nature") == 1]
+			elif ability == &"compound_eyes":
+				# Magnemite always holds one: drawn for the second too.
+				key = "%s %s" % [ability, other["species"] != &"magnemite" or other["held_item"]]
+			pairs[key] = int(pairs.get(key, 0)) + 1
+	# Hustle: the highest for both or for neither (each 1 in 11 otherwise).
+	assert_int(pairs["hustle true true"]).is_between(440, 570)
+	assert_int(pairs.get("hustle true false", 0) + pairs.get("hustle false true", 0)).is_between(
+		40, 130
+	)
+	# Synchronize: half the time each.
+	for key: String in ["true true", "true false", "false true", "false false"]:
+		assert_int(pairs["synchronize " + key]).is_between(190, 310)
+	assert_dict(pairs).contains_key_value("compound_eyes true", 1000)
+	# Keen Eye: one weak among them (each 6 in 11) scares both off, half
+	# the time: 39.7 % (27.3 % by the first alone).
+	_lead.ability = &"keen_eye"
+	assert_int(_draws(2000)["none"]).is_between(710, 880)
+
+
+func test_a_favour_of_zero_keeps_the_favoured_away() -> void:
+	_world.encounters.config().favour = 0.0
+	_lead.ability = &"magnet_pull"
+	assert_int(_draws(300)["magnemite"]).is_equal(0)
+	_node.tables[0].pokemon.reverse()
+	assert_int(_draws(300)["magnemite"]).is_equal(0)
+	_node.tables[0].pokemon.pop_back()
+	assert_dict(_world.encounters.draw(&"grass")).is_empty()
+
+
 ## Over `count` draws, the held items each species came out with: "none"
 ## if it holds nothing, "-" if the draw left it to the maker.
 func _items(count: int) -> Dictionary:

@@ -95,6 +95,48 @@ func test_a_step_in_grass_brings_one_out_says_so_and_holds_the_player() -> void:
 	assert_bool(_world.walkers.is_busy(_player)).is_false()
 
 
+func test_a_double_comes_out_whole_its_second_unseen_until_a_battle_shows_it() -> void:
+	var pidgey := WgSpecies.new()
+	pidgey.id = &"pidgey"
+	var form := WgSpeciesForm.new()
+	form.female_rate = -1.0
+	pidgey.forms.append(form)
+	_world.species.register(pidgey)
+	var table: WgEncounterTable = _node.tables[0]
+	table.count = 2
+	table.pokemon.assign(
+		[{"species": &"pidgey", "min_level": 3}, {"species": &"rattata", "min_level": 4}]
+	)
+	var started: Array[Dictionary] = []
+	_world.encounters.start = func(pokemon: Dictionary) -> void: started.append(pokemon)
+	# A seed that brings a Rattata first and a Pidgey second.
+	for seed_value in 50:
+		_world.pokedex.reset()
+		_world.encounters.seed(seed_value)
+		var drawn := _world.encounters.draw(&"grass")
+		if drawn["species"] == &"rattata" and drawn["others"][0]["species"] == &"pidgey":
+			_world.encounters.seed(seed_value)
+			break
+	_step(Vector2i.RIGHT)
+	assert_int(started.size()).is_equal(1)
+	assert_that(started[0]["others"]).is_equal(
+		[
+			{
+				"species": &"pidgey",
+				"form": 0,
+				"level": 3,
+				"shiny": false,
+				"gender": WgPokemon.Gender.NONE,
+				"table": &"route"
+			}
+		]
+	)
+	assert_that(_world.encounters.last).is_equal(started[0])
+	assert_array([_world.pokedex.is_seen(&"rattata"), _world.pokedex.is_seen(&"pidgey")]).is_equal(
+		[true, false]
+	)
+
+
 func test_off_the_grass_turning_or_another_walker_bring_no_one() -> void:
 	_player.place_at(Vector2i(1, 7))
 	_step(Vector2i.RIGHT)

@@ -100,7 +100,7 @@ The reference's behaviour is in three reports outside the repository:
 | 5 | **The common procedures**: the 58 the sample uses for 2 moves or more (528 of its 728 moves): multi-hit, recoil, drain, two-turn moves, recharging, protection, binding, healing, one-hit KOs, weather and terrain moves… | most moves do what they say |
 | 6 | **Weather, abilities and held items in battle**: those of the sample's wild and trainers' Pokémon first, then the rest by batches | Intimidate, Leftovers, rain… |
 | 7 | **Trainers**: their data, sight and walking up, the trainer AI (its seven levels), switching, their words, money won, a battle that may be lost | the route's trainers |
-| 8 | **Doubles**: two against two, targets, an ally, two trainers, two wild Pokémon | the arena's double battles, the two wild double groups |
+| 8 | **Doubles**: two against two, targets, an ally, two trainers, two wild Pokémon (it reads `others` from the encounter, feature 31; seen in the Pokédex when shown) | the arena's double battles, the two wild double groups |
 | 9 | **Studio's battle look**: the sample's pictures and positions, its transitions, its experience screen | the battle looks as in Studio |
 | 10 | **Studio's trainers and the battle words**: the trainers imported; the engine's battle words in GDScript for a developer's scripts (`start_trainer_battle` and its variants, `trainer_eye_sequence`, `call_battle_wild`, the result switches); the sample's battle scripts written by hand (feature 22b); common event 3's Nuzlocke branch | every battle of the sample starts as in Studio |
 | 11 | **Mega Evolution and battle scripts**: the Mega Bracelet, Palbolsky's script (its hooks), the arena's level cap | the arena's last battles |

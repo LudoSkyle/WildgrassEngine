@@ -173,3 +173,26 @@ func test_kept_by_the_save() -> void:
 	assert_array([_world.encounters.repel_steps, _world.encounters.repel_item]).is_equal(
 		[42, &"repel"]
 	)
+
+
+func test_a_double_under_it_brings_two_or_no_one_when_too_few_can() -> void:
+	var table: WgEncounterTable = _node.tables[0]
+	table.count = 2
+	table.pokemon.assign(
+		[
+			{"species": &"rattata", "min_level": 5},
+			{"species": &"rattata", "min_level": 8, "max_level": 12}
+		]
+	)
+	_world.encounters.repel_steps = 50
+	# Each copy of the second kept at 10 or more (3 in 5): both, 36 %; one
+	# alone cannot make a double, as the reference never ends its draw.
+	var none := 0
+	for _draw in 500:
+		var pokemon := _world.encounters.draw(&"grass")
+		if pokemon.is_empty():
+			none += 1
+			continue
+		assert_int(pokemon["level"]).is_greater_equal(10)
+		assert_int(pokemon["others"][0]["level"]).is_greater_equal(10)
+	assert_int(none).is_between(280, 360)

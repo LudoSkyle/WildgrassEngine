@@ -53,7 +53,7 @@ Wildgrass.encounters.forced = 1     # always (tests, debug); 0 never; -1 the cou
 | `tool` | empty: a step; else what brings it out (`old_rod`, `rock_smash`…), for the features that use one |
 | `condition` | a story condition (feature 7); empty: always |
 | `steps` | its own steps on average; 0: the map's; the first table of a terrain gives its countdown's |
-| `count` | how many come out at once, for battles: 1, 2, 3, 5 (a horde) |
+| `count` | how many come out at once: 1, 2 (a double), 3 (a triple), 5 (a horde); the first's table gives the count and the others |
 | `pokemon` | `[{species, form, min_level, max_level, weight, shiny_rate}]` |
 
 - A step draws among the entries of every table of the map that fits the
@@ -76,12 +76,19 @@ Wildgrass.encounters.forced = 1     # always (tests, debug); 0 never; -1 the cou
 A Dictionary: `{species, form, level, shiny, gender, table}`, `nature`
 when the lead's Synchronize gave it, and `held_item` when the lead's
 Compound Eyes or Super Luck drew one (feature 31: the lead's effects;
-`""` for none). The wild battle gives the Pokémon that item.
+`""` for none). The wild battle gives the Pokémon that item. A table of
+a `count` above 1 adds `others`: the rest of its double, triple or horde,
+each a Dictionary as the first's without `terrain` and `tool`, drawn as
+the reference draws them (the table that many times over, the first's
+copy taken out, none drawn twice); no one comes out when too few can (a
+Repel). The lead's effects reach each of them, and one weak among them is
+enough for Keen Eye to scare them off.
 
 1. The filter hook `wild_encounter(pokemon)` may change it, or return `{}` to
    cancel it (a repel, later).
 2. `count` goes up, `last` keeps it, signal `encountered(pokemon)`; the
-   Pokédex records it as seen (its form).
+   Pokédex records it as seen (its form); its `others` wait for a battle
+   to show them.
 3. `Wildgrass.encounters.start` (a callable, awaited) does what follows: the
    engine's says "A wild {name} appeared!" in the message box, the player
    held until it closes. Battles replace it.
@@ -130,7 +137,7 @@ as the reference's.
 
 ## Later
 
-- Battles: `start` replaced, `count` read.
+- Battles: `start` replaced, `others` brought in (doubles, step 8).
 - Repels, abilities changing the rate, roaming Pokémon, fishing and smashing
   rocks: with their features, through the hook and `draw()`.
 - Studio's zones choosing groups, and its other conditions: with the map
@@ -152,7 +159,11 @@ after one and on a new map, none for a jump; forced always or never; a
 terrain's tables sharing the first's steps; a trigger or a screen coming first; the hook changing or
 cancelling, `start` replaced; the tile's area choosing its tables; a regular ground table drawn where
 no tile names a terrain; Compound Eyes and Super Luck drawing a held item
-in one draw, at the raised chances, carried to the wild battle. Studio's
+in one draw, at the raised chances, carried to the wild battle; a double
+or a horde drawn as the reference's (pairs by their chances, each its own
+level), from the first's table, under a Repel two or no one, the lead's
+effects on each, its second not seen; a weight of zero (a `favour` of 0)
+never drawn. Studio's
 groups as tables with every field, fixed levels, never-shiny, unknown
 conditions logged once, AND and OR read left to right (every switch
 on or off, a map under an OR), a broken file, a map naming a group; each
