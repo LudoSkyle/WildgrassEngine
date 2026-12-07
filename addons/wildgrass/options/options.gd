@@ -206,7 +206,7 @@ func add_engine_options(dialogue: _Dialogue, texts: _Texts) -> void:
 		{
 			"name": "wg.options.volume",
 			"description": "wg.options.volume_help",
-			"values": range(0, 101, 5),
+			"values": range(0, 101),
 			"slider": true,
 			"format": "%d%%",
 			"default": 100,
@@ -244,7 +244,7 @@ func add_volume_options(buses: Dictionary) -> void:
 			{
 				"name": spec[1],
 				"description": spec[2],
-				"values": range(0, 101, 5),
+				"values": range(0, 101),
 				"slider": true,
 				"format": "%d%%",
 				"default": 100,

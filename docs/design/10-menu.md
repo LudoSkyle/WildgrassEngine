@@ -153,7 +153,7 @@ and for the screen `name`, `description`, `texts` (one per value),
   |---|---|---|
   | `message_speed` | 1, 2, 3 (slow, normal, fast; 2) | `Wildgrass.dialogue.letters_per_second`: the config's × 0.5, 1, 2 |
   | `message_frame` | the `frames` of the `dialogue` config (`{"style", "name"}`; none by default) | `Wildgrass.dialogue.style` |
-  | `volume` | 0 to 100 by 5, a slider (100) | the volume of the `Master` audio bus, muted at 0 |
+  | `volume` | 0 to 100 by 1, a slider (100), as Studio's | the volume of the `Master` audio bus, muted at 0 |
   | `music_volume`, `effects_volume`, `cries_volume` | the same | the `Music`, `Effects`, `Cries` buses (feature 15) |
   | `language` | the choosable languages (feature 5), by their names | `Wildgrass.texts.language` |
 
@@ -174,8 +174,18 @@ of the option under the cursor below.
   screen closes. The reference updates one button and writes nothing; the
   screen wrote the file and every row again at each step of a slider held
   (0.7 to 3.6 ms a step, 0.02 now). There is no undo. Cancel closes it.
+  Keys held repeat (the dialogue config's `repeating`).
+- Sounds, as the reference's: moving plays `cursor`; a key that changes
+  nothing (the cursor at an end, confirm on another option than the frame)
+  plays none; a value that cannot change (a slider at its end) plays
+  `buzzer`.
 - Confirm on `message_frame` says a sample message in that frame
-  (`frame_sample_text`).
+  (`frame_sample_text`); empty, it says the frame's name, as the
+  reference does (Studio's look).
+- For a look: the rows, a value and the cursor are drawn by
+  `_show_rows()`, `_show_value(row)` and `_show_cursor()`, the engine's
+  filling its `Tree`; `name_of(id)`, `value_text_of(id)` and
+  `description_of(id)` give their words (Studio's look, feature 27).
 - A language changed, by the screen or otherwise, the rows are written again
   in it.
 - `Wildgrass.screens.open(&"options")`; the menu and the title open it.
@@ -211,7 +221,9 @@ a broken file, the order and what is skipped, value texts, formats, the
 engine's options on the dialogue, the sound and the language, frames
 without a style; the options screen's rows, descriptions, moving, values
 round and sliders stopping, the value column, the language changed, the
-frame sample, the menu opening it, opaque backgrounds, the engine's services;
+frame sample and the frame's name, no sound for a key that changes nothing
+and the buzzer at a slider's end, the menu opening it, opaque backgrounds,
+the engine's services;
 the pointer choosing and running with its sounds and waiting for a key
 taken, keys taken quietly while an entry runs, a locked bag, the cursor
 not kept, the menu config's default; an entry's key opening it from the
