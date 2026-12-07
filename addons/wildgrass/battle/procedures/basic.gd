@@ -8,17 +8,13 @@ func deal_damage(
 ) -> bool:
 	if move.category == WgMove.Category.STATUS:
 		return true
-	var hit := false
+	var landed := false
 	for target in targets:
 		if not target.is_alive():
 			continue
-		var critical := _BattleFormulas.is_critical(battle, user, target, move)
-		var dealt := battle.damage(user, target, move, critical)
-		_BattleFormulas.hurt_by_move(
-			battle, target, dealt, critical, _BattleFormulas.type_factor(battle, move.type, target)
-		)
-		hit = true
-	return hit
+		hit(battle, user, move, target)
+		landed = true
+	return landed
 
 
 func effect_working(

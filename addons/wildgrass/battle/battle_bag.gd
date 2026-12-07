@@ -63,22 +63,6 @@ static func move_name(battle: WgBattle, id: StringName) -> String:
 	return move.name if move != null else String(id)
 
 
-## `battler` gains `amount` HP, at most its most, with its words; the HP
-## gained.
-static func restore_hp(battle: WgBattle, battler: WgBattler, amount: int) -> int:
-	var before := battler.hp
-	var after := mini(before + amount, battler.max_hp)
-	if after <= before:
-		return 0
-	var event := WgBattleEvent.of(&"hp", battler)
-	event.from = before
-	event.to = after
-	battler.hp = after
-	battle.events.append(event)
-	battle.say("wg.battle.hp_restored", {"pokemon": battler.name()}, battler)
-	return after - before
-
-
 ## The refusal of the use `use` of `item` on the player's Pokémon
 ## `party_index`: none there, or an egg, is no effect.
 static func _refusal_on(

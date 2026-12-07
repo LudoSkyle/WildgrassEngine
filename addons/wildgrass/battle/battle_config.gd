@@ -152,6 +152,47 @@ extends WgConfig
 ## A Pokémon struggling loses max HP / this.
 @export var struggle_recoil := 4
 
+@export_group("Moves")
+## A `multi_hit` move's blows: one of these, drawn (the reference's: 2 and
+## 3 three times in eight, 4 and 5 once; the main games': 2 and 3 35 %
+## each, 4 and 5 15 %).
+@export var multi_hit_counts: Array[int] = [2, 2, 2, 3, 3, 5, 4, 3]
+## A `recoil` move's user loses the damage it dealt / its move's factor
+## here, else / `recoil_factor` (the reference's).
+@export var recoil_factors: Dictionary[String, float] = {
+	"brave_bird": 3.0,
+	"double_edge": 3.0,
+	"chloroblast": 2.0,
+	"flare_blitz": 3.0,
+	"head_charge": 4.0,
+	"head_smash": 2.0,
+	"light_of_ruin": 2.0,
+	"shadow_end": 2.0,
+	"submission": 4.0,
+	"take_down": 4.0,
+	"volt_tackle": 3.0,
+	"wave_crash": 3.0,
+	"wild_charge": 4.0,
+	"wood_hammer": 3.0,
+}
+@export var recoil_factor := 4.0
+## An `absorb` move's user gets back the damage it dealt / its move's
+## factor here, else / `drain_factor` (the reference's: half, three
+## quarters).
+@export var drain_factors: Dictionary[String, float] = {
+	"draining_kiss": 4.0 / 3.0, "oblivion_wing": 4.0 / 3.0
+}
+@export var drain_factor := 2.0
+## A `fixed_damage` move's damage, by move; 1 for one not here.
+@export var fixed_damages: Dictionary[String, int] = {"sonic_boom": 20, "dragon_rage": 40}
+## A one-hit KO move's chance: the user's level less the target's, plus
+## this.
+@export var ohko_chance := 30
+## A fang move's status and flinch each drawn on its chance (the main
+## games'); else the chance drawn once, then one of the two (the
+## reference's).
+@export var fang_apart := false
+
 
 func _validate() -> PackedStringArray:
 	var problems := PackedStringArray()
@@ -223,4 +264,29 @@ func _validate() -> PackedStringArray:
 			)
 		)
 		friendship_levels.assign([5, 4, 3])
+	if (
+		multi_hit_counts.is_empty()
+		or multi_hit_counts.any(func(count: int) -> bool: return count < 1)
+	):
+		problems.append("multi_hit_counts must give counts of 1 or more; using the reference's")
+		multi_hit_counts.assign([2, 2, 2, 3, 3, 5, 4, 3])
+	_check_factors(problems, "recoil", 4.0)
+	_check_factors(problems, "drain", 2.0)
 	return problems
+
+
+## The factor `<kind>_factor` and those of `<kind>_factors` must be
+## positive: they divide.
+func _check_factors(problems: PackedStringArray, kind: String, default: float) -> void:
+	if float(get(kind + "_factor")) <= 0.0:
+		problems.append(
+			"%s_factor must be positive, got %s; using %s" % [kind, get(kind + "_factor"), default]
+		)
+		set(kind + "_factor", default)
+	var factors: Dictionary = get(kind + "_factors")
+	for move: String in factors.keys():
+		if float(factors[move]) <= 0.0:
+			problems.append(
+				"%s_factors' %s must be positive, got %s; dropped" % [kind, move, factors[move]]
+			)
+			factors.erase(move)

@@ -199,7 +199,55 @@ func _init(parent: Node, map_config := {}) -> void:
 	)
 	_move(&"zap_cannon", &"electric", WgMove.Category.SPECIAL, 40, {"effect": &"zap"})
 	_move(&"snore", &"normal", WgMove.Category.SPECIAL, 50)
+	_move(&"double_slap", &"normal", WgMove.Category.PHYSICAL, 15, {"effect": &"multi_hit"})
+	_move(&"bullet_seed", &"grass", WgMove.Category.PHYSICAL, 25, {"effect": &"multi_hit"})
+	_move(&"double_kick", &"normal", WgMove.Category.PHYSICAL, 30, {"effect": &"2hits"})
+	_move(&"double_edge", &"normal", WgMove.Category.PHYSICAL, 120, {"effect": &"recoil"})
+	_move(&"ram_charge", &"normal", WgMove.Category.PHYSICAL, 90, {"effect": &"recoil"})
+	_move(&"giga_drain", &"grass", WgMove.Category.SPECIAL, 75, {"effect": &"absorb"})
+	_move(&"draining_kiss", &"normal", WgMove.Category.SPECIAL, 50, {"effect": &"absorb"})
 	_move(&"facade", &"normal", WgMove.Category.PHYSICAL, 40)
+	_procedure_moves()
+
+
+## Moves of step 5's damage procedures, each of its procedure.
+func _procedure_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	var special := WgMove.Category.SPECIAL
+	for made: Array in [
+		[&"stomp", &"normal", physical, 65, &"stomp"],
+		[&"full_crit", &"normal", physical, 60, &"full_crit"],
+		[&"sacred_sword", &"normal", physical, 90, &"sacred_sword"],
+		[&"psyshock", &"normal", special, 80, &"psyshock"],
+		[&"false_swipe", &"normal", physical, 40, &"false_swipe"],
+		[&"sonic_boom", &"normal", special, 0, &"fixed_damage"],
+		[&"odd_boom", &"fire", special, 0, &"fixed_damage"],
+		[&"seismic_toss", &"normal", physical, 0, &"hp_eq_level"],
+		[&"super_fang", &"normal", physical, 0, &"super_fang"],
+		[&"guillotine", &"normal", physical, 0, &"ohko"],
+		[&"sheer_cold", &"ice", special, 0, &"ohko"],
+		[&"flail", &"normal", physical, 0, &"flail"],
+		[&"eruption", &"fire", special, 150, &"eruption"],
+		[&"wring_out", &"normal", special, 0, &"wring_out"],
+		[&"low_kick", &"normal", physical, 0, &"low_kick"],
+		[&"heavy_slam", &"normal", physical, 0, &"heavy_slam"],
+		[&"stored_power", &"normal", special, 20, &"stored_power"],
+		[&"punishment", &"normal", physical, 0, &"stored_power"],
+		[&"jump_kick", &"normal", physical, 100, &"jump_kick"],
+		[&"explosion", &"normal", physical, 250, &"explosion"],
+	]:
+		_move(made[0], made[1], made[2], made[3], {"effect": made[4]})
+	_move(
+		&"fire_fang",
+		&"fire",
+		physical,
+		65,
+		{
+			"effect": &"a_fang",
+			"effect_chance": 100,
+			"statuses": [{"status": &"burn", "chance": 100}]
+		}
+	)
 
 
 func _move(

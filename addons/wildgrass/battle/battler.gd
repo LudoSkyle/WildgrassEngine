@@ -53,6 +53,9 @@ var foe_share_seen := 1.0
 var met: Array[WgBattler] = []
 ## A foe that fainted has given its experience (step 3).
 var experience_given := false
+## The moves it used, in order (the reference's history): `{move, turn,
+## success}`, `success` true if it reached a target.
+var history: Array[Dictionary] = []
 
 var _basis: Dictionary[StringName, int] = {}
 
@@ -124,6 +127,12 @@ func on_field() -> bool:
 	return position >= 0
 
 
+## Its weight in kg, its form's.
+func weight() -> float:
+	var form := pokemon.form_data()
+	return form.weight if form != null else 0.0
+
+
 func has_type(type: StringName) -> bool:
 	return type in types
 
@@ -168,6 +177,20 @@ func all_effects() -> Array[WgBattleEffect]:
 	if status_effect != null and not status_effect.is_dead():
 		all.append(status_effect)
 	return all
+
+
+## Keeps in its `history` that it used `move` on `turn`.
+func remember(move: WgMove, on_turn: int, success: bool) -> void:
+	history.append({"move": move, "turn": on_turn, "success": success})
+
+
+## Its last use in its `history` (`success`: its last successful one);
+## {} if none.
+func last_used(success := false) -> Dictionary:
+	for index in range(history.size() - 1, -1, -1):
+		if not success or history[index]["success"]:
+			return history[index]
+	return {}
 
 
 ## Writes back what a battle keeps on its Pokémon.

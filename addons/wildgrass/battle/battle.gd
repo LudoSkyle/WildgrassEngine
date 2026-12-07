@@ -415,31 +415,48 @@ func each_effects(battlers: Array[WgBattler]) -> Array[WgBattleEffect]:
 	return found
 
 
-## `battler` loses `amount` HP (at least 1, at most its HP); it may faint.
-## `hit`: a move's, by its effectiveness (the event's `what`). The HP lost.
-func hurt(battler: WgBattler, amount: int, hit := &"") -> int:
+## `battler` loses `amount` HP (at most its HP; 0 only when asked: False
+## Swipe on a Pokémon at 1 HP); it may faint.
+## `hit`: a move's, by its effectiveness (the event's `what`). `said`
+## comes between the HP and a faint, as the reference's (a critical hit's
+## words). The HP lost.
+func hurt(battler: WgBattler, amount: int, hit := &"", said: Array[WgBattleEvent] = []) -> int:
 	if not battler.is_alive():
 		return 0
-	var lost := clampi(amount, 1, battler.hp)
+	var lost := clampi(amount, 0, battler.hp)
 	var event := WgBattleEvent.of(&"hp", battler)
 	event.what = hit
 	event.from = battler.hp
 	battler.hp -= lost
 	event.to = battler.hp
 	events.append(event)
+	events.append_array(said)
 	if battler.hp == 0:
 		_faint(battler)
 	return lost
 
 
 ## The damage of `move` on `target`, the reference's formula and its
-## rounding at each step: at least 1, at most the target's HP.
-func damage(user: WgBattler, target: WgBattler, move: WgMove, critical: bool, power := -1) -> int:
+## rounding at each step: at least 1, at most the target's HP. `power`:
+## the move's, unless given; `defended`: the target's stat it hits
+## (Psyshock's defense), else its category's; `defense_stages` false
+## leaves that stat's stages out (Sacred Sword).
+func damage(
+	user: WgBattler,
+	target: WgBattler,
+	move: WgMove,
+	critical: bool,
+	power := -1,
+	defended := &"",
+	defense_stages := true
+) -> int:
 	var physical := move.category == WgMove.Category.PHYSICAL
 	var attack_stat := &"attack" if physical else &"special_attack"
-	var defense_stat := &"defense" if physical else &"special_defense"
+	var defense_stat := (
+		defended if not defended.is_empty() else &"defense" if physical else &"special_defense"
+	)
 	var attack_stage: int = user.stages.get(attack_stat, 0)
-	var defense_stage: int = target.stages.get(defense_stat, 0)
+	var defense_stage: int = target.stages.get(defense_stat, 0) if defense_stages else 0
 	if critical:
 		attack_stage = maxi(attack_stage, 0)
 		defense_stage = mini(defense_stage, 0)
@@ -580,8 +597,10 @@ func use_move(
 	user: WgBattler, move: WgMove, slot: int, target_side: int, target_position: int
 ) -> void:
 	var targets := _targets(user, move, target_side, target_position)
+	var procedure := procedures.procedure_for(move)
 	for effect in each_effects([user]):
 		if effect.on_move_prevention_user(self, user, targets, move) == WgBattleEffect.PREVENT:
+			user.remember(move, turn, false)
 			return
 		if not user.is_alive():
 			return
@@ -591,8 +610,10 @@ func use_move(
 	targets = targets.filter(func(target: WgBattler) -> bool: return target.is_alive())
 	if targets.is_empty():
 		say("wg.battle.nothing")
+		procedure.on_failure(self, user, move, targets, &"no_target")
+		user.remember(move, turn, false)
 		return
-	procedures.procedure_for(move).proceed(self, user, move, targets)
+	user.remember(move, turn, procedure.proceed(self, user, move, targets))
 
 
 func _targets(user: WgBattler, move: WgMove, side: int, position: int) -> Array[WgBattler]:

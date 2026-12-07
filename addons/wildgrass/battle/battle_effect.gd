@@ -44,6 +44,14 @@ func on_move_prevention_user(
 	return &""
 
 
+## `move` of `user` is to reach `target`: true keeps it off (Protect, a
+## Pokémon out of reach), its words given.
+func on_move_prevention_target(
+	_battle: WgBattle, _user: WgBattler, _target: WgBattler, _move: WgMove
+) -> bool:
+	return false
+
+
 ## `status` is to be given to `target`: `PREVENT` keeps it out.
 func on_status_prevention(
 	_battle: WgBattle, _target: WgBattler, _status: StringName, _launcher: WgBattler, _move: WgMove

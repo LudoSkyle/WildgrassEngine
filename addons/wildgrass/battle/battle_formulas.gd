@@ -40,19 +40,27 @@ static func accuracy_factor(stage: int) -> float:
 	return (3.0 + stage) / 3.0 if stage >= 0 else 3.0 / (3.0 - stage)
 
 
-## True if `move` reaches `target`: the move's accuracy × one stage, the
-## user's accuracy less the target's evasion, bounded (the reference
-## multiplies the two apart). Never misses at 0 accuracy, nor on its user.
-static func hits(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
+## The chance in 100 that `move` reaches `target`: the move's accuracy ×
+## one stage, the user's accuracy less the target's evasion, bounded (the
+## reference multiplies the two apart). -1: it cannot miss (0 accuracy, or
+## on its user).
+static func chance_of_hit(
+	_battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
+) -> float:
 	if move.accuracy <= 0 or target == user:
-		return true
+		return -1.0
 	var stage := clampi(
 		user.stages.get(&"accuracy", 0) - target.stages.get(&"evasion", 0),
 		-WgBattler.MOST_STAGE,
 		WgBattler.MOST_STAGE
 	)
-	var chance_of_hit := move.accuracy * accuracy_factor(stage)
-	return battle.accuracy_random.randi_range(0, 99) < chance_of_hit
+	return move.accuracy * accuracy_factor(stage)
+
+
+## True if a move of `chance` in 100 (`chance_of_hit()`) reaches its
+## target, on the accuracy draw.
+static func hits(battle: WgBattle, chance: float) -> bool:
+	return chance < 0.0 or battle.accuracy_random.randi_range(0, 99) < chance
 
 
 ## True if `move` is a critical hit on `target`, by its stage.
@@ -67,23 +75,33 @@ static func is_critical(battle: WgBattle, user: WgBattler, target: WgBattler, mo
 	return battle.critical_random.randi_range(0, 99999) < rate
 
 
-## `move` hurts `target` by `amount`: its HP, the critical hit's and the
-## effectiveness' words, its fainting.
+## `move` hurts `target` by `amount`: its HP, the critical hit's and (when
+## `told`) the effectiveness' words, then its fainting. The HP lost.
 static func hurt_by_move(
-	battle: WgBattle, target: WgBattler, amount: int, critical: bool, effectiveness: float
-) -> void:
-	battle.hurt(
+	battle: WgBattle,
+	target: WgBattler,
+	amount: int,
+	critical: bool,
+	effectiveness: float,
+	told := true
+) -> int:
+	var said: Array[WgBattleEvent] = []
+	if critical:
+		said.append(WgBattleEvent.message("wg.battle.critical"))
+	var values := {"pokemon": target.name()}
+	if told and effectiveness > 1.0:
+		said.append(WgBattleEvent.message(target.key("wg.battle.super_effective"), values, target))
+	elif told and effectiveness > 0.0 and effectiveness < 1.0:
+		said.append(
+			WgBattleEvent.message(target.key("wg.battle.not_very_effective"), values, target)
+		)
+	return battle.hurt(
 		target,
 		amount,
 		(
 			&"very_effective"
 			if effectiveness > 1.0
 			else &"not_very_effective" if effectiveness < 1.0 else &"effective"
-		)
+		),
+		said
 	)
-	if critical:
-		battle.say("wg.battle.critical")
-	if effectiveness > 1.0:
-		battle.say("wg.battle.super_effective", {"pokemon": target.name()}, target)
-	elif effectiveness > 0.0 and effectiveness < 1.0:
-		battle.say("wg.battle.not_very_effective", {"pokemon": target.name()}, target)
