@@ -90,6 +90,12 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.ate_berry": "100019:776",
 	"wg.battle.restored_with_item": "100019:914",
 	"wg.battle.sandstorm.buffeted": "100019:396",
+	"wg.battle.stats_not_lowered": "100019:198",
+	"wg.battle.cannot_be_confused": "100019:357",
+	"wg.battle.shuddered": "100019:436",
+	"wg.battle.frisked": "100019:439",
+	"wg.battle.mold_breaker": "100019:442",
+	"wg.battle.sweet_veil": "100019:1186",
 	"wg.battle.hail.buffeted": "100019:399",
 	"wg.battle.electric_terrain.protected": "100019:1207",
 	"wg.battle.psychic_terrain.protected": "100059:1872",
@@ -271,7 +277,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"TRNAME(0000)": "player", "NUM5(0001)": "money"}
 		elif key.begins_with("wg.battle.gained"):
 			all[key] = {"010C(0000)": "pokemon", "NUM7(0001)": "exp", "NUMBRNCH(0001)": "plural"}
-		elif key.begins_with("wg.battle.stole"):
+		elif key.begins_with("wg.battle.stole") or key.begins_with("wg.battle.frisked"):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "target", "ITEM2(0002)": "item"}
 		elif (
 			key.begins_with("wg.battle.pumped")

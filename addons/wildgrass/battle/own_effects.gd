@@ -5,6 +5,12 @@ extends RefCounted
 
 const _WeatherSetter := preload("res://addons/wildgrass/battle/abilities/weather_setter.gd")
 const _AirLock := preload("res://addons/wildgrass/battle/abilities/air_lock.gd")
+const _MoldBreaker := preload("res://addons/wildgrass/battle/abilities/mold_breaker.gd")
+const _TypeBoost := preload("res://addons/wildgrass/battle/abilities/type_boost.gd")
+const _WeatherSpeed := preload("res://addons/wildgrass/battle/abilities/weather_speed.gd")
+const _TypeAbsorb := preload("res://addons/wildgrass/battle/abilities/type_absorb.gd")
+const _ShedSkin := preload("res://addons/wildgrass/battle/abilities/shed_skin.gd")
+const _StatusGuard := preload("res://addons/wildgrass/battle/abilities/status_guard.gd")
 
 ## The abilities' effects (`WgAbilityEffect`), by ability.
 const ABILITIES: Dictionary[StringName, GDScript] = {
@@ -15,6 +21,38 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"snow_warning": _WeatherSetter,
 	&"air_lock": _AirLock,
 	&"cloud_nine": _AirLock,
+	&"mold_breaker": _MoldBreaker,
+	&"teravolt": _MoldBreaker,
+	&"turboblaze": _MoldBreaker,
+	&"anticipation": preload("res://addons/wildgrass/battle/abilities/anticipation.gd"),
+	&"frisk": preload("res://addons/wildgrass/battle/abilities/frisk.gd"),
+	&"regenerator": preload("res://addons/wildgrass/battle/abilities/regenerator.gd"),
+	&"shed_skin": _ShedSkin,
+	&"hydration": _ShedSkin,
+	&"rain_dish": preload("res://addons/wildgrass/battle/abilities/rain_dish.gd"),
+	&"speed_boost": preload("res://addons/wildgrass/battle/abilities/speed_boost.gd"),
+	&"solar_power": preload("res://addons/wildgrass/battle/abilities/solar_power.gd"),
+	&"blaze": _TypeBoost,
+	&"overgrow": _TypeBoost,
+	&"torrent": _TypeBoost,
+	&"swarm": _TypeBoost,
+	&"steelworker": _TypeBoost,
+	&"iron_fist": preload("res://addons/wildgrass/battle/abilities/iron_fist.gd"),
+	&"sand_force": preload("res://addons/wildgrass/battle/abilities/sand_force.gd"),
+	&"thick_fat": preload("res://addons/wildgrass/battle/abilities/thick_fat.gd"),
+	&"swift_swim": _WeatherSpeed,
+	&"chlorophyll": _WeatherSpeed,
+	&"guts": preload("res://addons/wildgrass/battle/abilities/guts.gd"),
+	&"marvel_scale": preload("res://addons/wildgrass/battle/abilities/marvel_scale.gd"),
+	&"water_absorb": _TypeAbsorb,
+	&"volt_absorb": _TypeAbsorb,
+	&"sap_sipper": preload("res://addons/wildgrass/battle/abilities/sap_sipper.gd"),
+	&"clear_body": preload("res://addons/wildgrass/battle/abilities/clear_body.gd"),
+	&"shield_dust": preload("res://addons/wildgrass/battle/abilities/shield_dust.gd"),
+	&"inner_focus": _StatusGuard,
+	&"own_tempo": _StatusGuard,
+	&"leaf_guard": _StatusGuard,
+	&"sweet_veil": _StatusGuard,
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {

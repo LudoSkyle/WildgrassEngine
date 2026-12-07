@@ -29,7 +29,6 @@ const BY_CATEGORY: Dictionary[WgMove.Category, StringName] = {
 var side := 0
 
 var _factor := 0.5
-var _battle_on: WeakRef
 
 
 func _init(battle: WgBattle, wall: StringName, on_side: int, turns: int) -> void:
@@ -37,7 +36,7 @@ func _init(battle: WgBattle, wall: StringName, on_side: int, turns: int) -> void
 	side = on_side
 	counter = turns
 	_factor = battle.config.wall_factor
-	_battle_on = weakref(battle)
+	current_battle = battle
 
 
 func mod1_multiplier(user: WgBattler, target: WgBattler, move: WgMove, critical: bool) -> float:
@@ -57,7 +56,7 @@ func on_delete(battle: WgBattle) -> void:
 
 ## True if Reflect or Light Screen on its side takes `category` already.
 func _walled(category: WgMove.Category) -> bool:
-	var battle := _battle_on.get_ref() as WgBattle
+	var battle := current_battle
 	if battle == null:
 		return false
 	for wall: WgBattleEffect in battle.side_effects[side]:

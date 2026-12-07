@@ -393,6 +393,12 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.electric_terrain.protected` | {pokemon} surrounds itself with electrified terrain! | `100019:1207` |
 | `wg.battle.psychic_terrain.protected` | {pokemon} is protected by the Psychic Terrain! | `100059:1872` |
 | `wg.battle.weather_gone` | The effects of the weather disappeared. (Air Lock, Cloud Nine) | `100018:97` |
+| `wg.battle.mold_breaker` | {pokemon} breaks the mold! | `100019:442` |
+| `wg.battle.shuddered` | {pokemon} shuddered! (Anticipation) | `100019:436` |
+| `wg.battle.frisked` | {pokemon} frisked {target} and found its {item}! | `100019:439` |
+| `wg.battle.stats_not_lowered` | {pokemon}'s stats were not lowered! (Clear Body) | `100019:198` |
+| `wg.battle.cannot_be_confused` | {pokemon} doesn't become confused! (Own Tempo) | `100019:357` |
+| `wg.battle.sweet_veil` | {pokemon} surrounded itself with a veil of sweetness! | `100019:1186` |
 | `wg.battle.electric_terrain` | An electric current ran across the battlefield! | `100060:226` |
 | `wg.battle.electric_terrain.ended` | The electricity disappeared from the battlefield. | `100060:227` |
 | `wg.battle.grassy_terrain` | Grass grew to cover the battlefield! | `100060:222` |

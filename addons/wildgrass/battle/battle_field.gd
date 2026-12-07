@@ -119,6 +119,7 @@ static func _made(
 	var made: WgBattleEffect = script.new()
 	made.name = symbol
 	made.holder = battler
+	made.current_battle = battle
 	return made
 
 
