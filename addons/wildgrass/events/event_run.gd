@@ -271,7 +271,8 @@ func say(text: String) -> void:
 ## waits until it closes.
 ## The wild Pokémon a tool brought out comes out (feature 31), the list
 ## waiting until it is over; nothing if none waits. `rules` go with it to
-## the battle (`can_flee`, `can_lose`).
+## the battle (`can_flee`, `can_lose`). A battle lost that sent the player
+## back ends the list, the main one or a parallel one (feature 33).
 func meet_wild(rules := {}) -> void:
 	var wild := events.encounters
 	if wild == null:
@@ -281,9 +282,12 @@ func meet_wild(rules := {}) -> void:
 	if pokemon.is_empty():
 		return
 	pokemon.merge(rules, true)
+	var defeats := events.sent_back
 	var mine := _start_wait()
 	await wild.meet(pokemon)
 	_end_wait(mine)
+	if events.sent_back != defeats and is_running():
+		finish()
 
 
 func name_player(letters: int) -> void:

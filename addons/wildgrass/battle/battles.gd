@@ -364,11 +364,14 @@ func keep_caught(battle: WgBattle) -> Dictionary:
 ## A defeat sends the player to `point`, facing up, under the battle
 ## screen still black; the wild encounters' countdowns are drawn again; the
 ## `defeat_common_event` starts (it heals the party, as the reference's).
-## The event list that started the battle stops: the reference's goes on,
-## its event forgotten, where the player was sent.
+## The event list that started the battle stops, the main one or a
+## parallel one (its run's `meet_wild()`): the reference's goes on, its
+## event forgotten, where the player was sent.
 func _send_back(point: Dictionary) -> void:
-	if events != null and events.main != null and events.main.is_running():
-		events.main.finish()
+	if events != null:
+		events.sent_back += 1
+		if events.main != null and events.main.is_running():
+			events.main.finish()
 	await maps.transfer(point["map"], point["cell"], Vector2i.UP, &"none", 0.0)
 	if encounters != null:
 		encounters.redraw()

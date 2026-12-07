@@ -555,8 +555,10 @@ comes at step 9.
     step 2's end stays. The party is healed where the player stands: a
     game with no centres is never stuck.
   - **The event list that started the battle stops** (an event's Battle
-    Processing, a script). The reference lets it go on, its event
-    forgotten, on the map the player was sent to.
+    Processing, a script), the main one or a parallel one (a parallel
+    common event starts again from its top while its switch is on). The
+    reference lets it go on, its event forgotten, on the map the player
+    was sent to.
 
 ### Words
 
@@ -632,7 +634,8 @@ comes at step 9.
   - the three lines and the money (the highest level, clamped);
   - the trip to the return point and its common event;
   - healing in place without a return point;
-  - the event list that started the battle stopped.
+  - the event list that started the battle stopped, a parallel one too;
+    one whose battle may be lost goes on.
 - **The sample**:
   - the `play` judge gains a battle lost: the lines, the money, the
     centre;
@@ -1175,7 +1178,7 @@ New roles of the `audio` config:
 | Battle-usable items with no battle effect (`x_attack_2`, `red_flute`…) are used up for nothing. | Refused and kept (step 4, decision 9). |
 | An enemy giving EVs in several stats can go past 510 in all. | 510 at most (step 3). |
 | The money lost goes by the level of the Pokémon last on the field. | By the highest level, as the main games (step 3). |
-| After a defeat sending the player away, the event list that started the battle goes on, its event forgotten. | It stops (step 3). |
+| After a defeat sending the player away, the event list that started the battle goes on, its event forgotten. | It stops (step 3), a parallel one too. |
 | The send-out and recall phrases are drawn by HP modulo 5 or 2; two of them never show. | Chosen by the foe's HP, as the main games (step 2). |
 | The battle bar's EXP gauge fills only 58 of its 88 pixels. | All of it (step 9). |
 | A move with no PP buzzes with no word. | "There's no PP left for this move!", its unused line (step 2). |

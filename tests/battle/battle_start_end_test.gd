@@ -9,6 +9,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/battle_screen_world.gd")
 const MapBuilder := preload("res://tests/support/map_builder.gd")
 const CatchTest := preload("res://tests/battle/catch_test.gd")
+const EventRun := preload("res://addons/wildgrass/events/event_run.gd")
 
 var _world: World
 
@@ -217,6 +218,62 @@ func test_a_list_s_battle_lost_ends_the_list_then_the_common_event_runs_at_the_r
 	assert_str(_world.maps.current_id).is_equal("town")
 	assert_array([player.cell, player.facing]).is_equal([Vector2i(5, 6), Vector2i.UP])
 	assert_bool(_world.events.main.is_running()).is_false()
+
+
+## A list, not the main one (a parallel one, a common event's): a wild
+## battle against a level 100 flamon (`can_lose` or not), then switch 8 on;
+## the battle played and lost, the list advanced once more.
+func _parallel_list_lost(can_lose: bool) -> EventRun:
+	await _return_point()
+	_world.encounters.start = _world.battles.start_wild
+	_world.encounters.pending = {"species": &"flamon", "level": 100, "nature": &"hardy"}
+	var battle := WgEventWildBattle.new()
+	battle.can_lose = can_lose
+	var after := WgEventSetSwitches.new()
+	after.first = 8
+	after.last = 8
+	var parallel := EventRun.new(_world.events)
+	parallel.setup([battle, after] as Array[WgEventCommand], null)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 5)])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var battled := false
+	for _step in 3000:
+		parallel.advance(0.1)
+		var top := _world.screens.top()
+		if (
+			top is WgBattleScreen
+			and (top as WgBattleScreen).phase in [&"menu", &"moves"]
+			and not _world.inputs.is_empty()
+		):
+			battled = true
+			_world.press(_world.inputs.pop_front())
+		elif top != null and top.has_method(&"advance"):
+			top.call(&"advance", 0.1)
+		elif battled:
+			break
+		await get_tree().process_frame
+	parallel.advance(0.1)
+	assert_bool(battled).is_true()
+	return parallel
+
+
+func test_a_parallel_list_s_battle_lost_ends_that_list_too() -> void:
+	var parallel := await _parallel_list_lost(false)
+	assert_str(_world.maps.current_id).is_equal("town")
+	assert_bool(parallel.is_running()).is_false()
+	(
+		assert_bool(_world.story.has(&"switch_8"))
+		. override_failure_message("the list went on")
+		. is_false()
+	)
+	assert_int(_world.events.sent_back).is_equal(1)
+
+
+func test_a_list_s_battle_that_may_be_lost_lets_it_go_on() -> void:
+	await _parallel_list_lost(true)
+	assert_str(_world.maps.current_id).is_equal("field")
+	assert_bool(_world.story.has(&"switch_8")).is_true()
+	assert_int(_world.events.sent_back).is_equal(0)
 
 
 func test_no_return_point_without_a_map_numbered() -> void:
