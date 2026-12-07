@@ -178,8 +178,8 @@ func test_the_description_shows_the_option_s_name_and_its_words_broken_as_the_re
 	assert_vector(title.position).is_equal(Vector2(3, _top(19, 13)))
 	assert_that(_color(screen, "Description/Title")).is_equal(_look_color(25))
 	var text := _node(screen, "Description/Text") as Label
-	# "aa" inks 11 and a space counts 4: ten words fit in 151.
-	assert_str(text.text).is_equal("aa aa aa aa aa aa aa aa aa aa\naa aa aa")
+	# "aa" counts 12 whole and a space 5: nine words fit in 151.
+	assert_str(text.text).is_equal("aa aa aa aa aa aa aa aa aa\naa aa aa aa")
 	assert_vector(text.position).is_equal(Vector2(3, _top(37)))
 	assert_that(_color(screen, "Description/Text")).is_equal(_look_color(0))
 	_press("ui_down")

@@ -56,6 +56,10 @@ As Studio's, on 320 × 240:
 - the text 284 pixels wide, two lines; a full box scrolls a line up by 16
   pixels in 16 frames (the dialogue's `scroll` advance at 60 pixels a
   second);
+- a line's words placed in it as any text in its box (step 4), the
+  reference writing them so: two pixels lower than Godot's line with
+  Studio's font, the text as high (Studio's pictures of the options, step
+  6);
 - the waiting arrow, `pause2.png`'s four drawings of 10 × 12 in turn, each
   16 frames, at 13 pixels from the frame's right and 16 from its bottom;
 - the speaker's name in a `generic` window `message`, its text's width +
@@ -474,8 +478,11 @@ as on Studio's pictures.
   Their words are `wg.summary.button_*` (9000:112 to 119 and 13), not the
   plain line's `key_*`, which name their keys.
 - **Wrapping**: the reference breaks a long text where its next word
-  (its width as above) would pass the width, each space a pixel wider than
-  the font's; the look breaks it the same way before writing it.
+  would pass the width; the look breaks it the same way before writing
+  it. Studio's pictures of the options later showed how it counts: each
+  word whole and each space two pixels wider than the font's (step 6,
+  `studio_text.gd`); the summary keeps its own copy, counting the ink and a
+  space a pixel wider, until it takes the shared one.
 
 ### Built once
 
@@ -530,7 +537,10 @@ text by its width).
   (0, 0).
 - **Description**: `options/description` at (0, 45); the option's name at
   (3, 19) in a box 13 high, color 25; its description at (3, 37), broken
-  in 151 as step 5 breaks a text, a line every 16, color 0.
+  in 151, a line every 16, color 0. Breaking, the reference counts each
+  word whole (Godot's width, not step 5's ink) and each space two pixels
+  wider than the font's: only this fits all of Studio's breaks ("trois"
+  sent to the next line, "des" and a closing "!" kept at a line's end).
 - **Buttons**: a window at (160, 45), 156 × 156, cutting what passes it
   (the fourth button's last 2 pixels); in it a button per option shown,
   `options/option` (135 × 38) at (19, 40 × its row); its option's name at
@@ -561,6 +571,17 @@ button at a change.
 ### What we do better
 
 - The arrow keeps a 1-second period (the reference counts frames).
+
+### Against Studio's pictures
+
+Studio's pictures of the screen (opening, the cursor on each row, values
+changed, the volume at 0, 50 and 100, the frame tried, the list
+scrolled), compared at 1× with the same rows and values: the same pixels
+but for the drifting background (another phase, seen through the
+pictures' soft edges too), the arrow's and the waiting arrow's phase, the
+window's rounded corners of the machine that took them, and colors a
+level apart at letters' edges. They set the two rules above: the breaking
+and the message's lines.
 
 ### Not yet (the options)
 

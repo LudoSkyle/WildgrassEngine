@@ -4,6 +4,10 @@ extends RefCounted
 
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 
+## What a space counts more than the font's when the reference breaks a
+## text: its own pixel, and its space a pixel wider than Godot's.
+const SPACE_MARGIN := 2
+
 
 ## How wide the reference makes `text` in font `font_id` of `look`: from its
 ## first letter's ink to its last letter's (a space at either end counts
@@ -38,6 +42,16 @@ static func width_of(look: WgStudioLookConfig, text: String, font_id := "0") -> 
 	return whole
 
 
+## How wide `text` is with each letter's whole spacing, as Godot measures
+## it: how the reference measures a word it breaks a text at.
+static func whole_width_of(look: WgStudioLookConfig, text: String, font_id := "0") -> int:
+	var used := _Look.font(look, font_id)
+	if used == null:
+		return 0
+	var size := _Look.font_size(look, font_id)
+	return int(used.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+
+
 ## Where a text `width` wide starts, centred in a box `box` wide at `x`, as
 ## the reference centres it: half the room left, rounded down.
 static func centred_x(x: float, box: int, width: int) -> float:
@@ -45,16 +59,19 @@ static func centred_x(x: float, box: int, width: int) -> float:
 
 
 ## `text` broken into lines as the reference breaks a long text in `width`:
-## a word goes to the next line when it would pass the width, each space a
-## pixel wider than the font's; a line break kept.
+## a word goes to the next line when it would pass the width, each space
+## `SPACE_MARGIN` wider than the font's; a line break kept. Breaking, the
+## reference counts each word's whole width (Godot's), not its ink, as
+## Studio's options show (step 6): "trois" broken off a line its ink would
+## hold, "des" and a "!" kept at a line's end.
 static func wrapped(look: WgStudioLookConfig, text: String, width: int, font_id := "0") -> String:
-	var space := width_of(look, " ", font_id) + 1
+	var space := whole_width_of(look, " ", font_id) + SPACE_MARGIN
 	var lines: Array[String] = []
 	for paragraph: String in text.split("\n"):
 		var line := ""
 		var x := 0
 		for word: String in paragraph.split(" ", false):
-			var wide := width_of(look, word, font_id)
+			var wide := whole_width_of(look, word, font_id)
 			if x + wide > width and not line.is_empty():
 				lines.append(line.strip_edges(false, true))
 				line = ""

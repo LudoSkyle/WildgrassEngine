@@ -398,6 +398,48 @@ func test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_the
 	assert_object(box.get_node("Speaker/Name").get_node_or_null("Shadow10")).is_not_null()
 
 
+# The reference writes a message's line as any text in its box (step 4): its
+# baseline 12 below the line's top; Godot's stands at the font's ascent.
+func test_the_message_s_lines_stand_where_the_reference_writes_them() -> void:
+	_world.config.register(&"look", WgStudioLookConfig, "look")
+	_world.sandbox.write_json(
+		"config/look.json",
+		{
+			"skins_folder": _skins,
+			"fonts_folder": _world.sandbox.root + "Fonts/",
+			"frames": [{"skin": "message", "name": "X/Y"}]
+		}
+	)
+	var look := _world.config.get_config(&"look") as WgStudioLookConfig
+	var font := FontFile.new()
+	font.fixed_size = 13
+	font.set_cache_ascent(0, 13, 10.0)
+	font.set_cache_descent(0, 13, 3.0)
+	look.built["font %s 13" % look.fonts_folder.path_join(str(look.fonts["0"]["file"]))] = font
+	_world.screens.set_scene(
+		&"message_box", "res://addons/wildgrass/studio/look/studio_message_box.tscn"
+	)
+	_world.dialogue.say("Hello there.")
+	await get_tree().process_frame
+	var box := _world.dialogue.box as WgStudioMessageBox
+	box.advance(10.0)
+	await get_tree().process_frame
+	var margins := box.get_node("Frame/Margin") as MarginContainer
+	var text := box.get_node("Frame/Margin/Text") as Control
+	# An ascent of 10: two pixels lower, the text as high as before.
+	(
+		assert_array(
+			[
+				margins.get_theme_constant(&"margin_top"),
+				margins.get_theme_constant(&"margin_bottom"),
+				text.position.y,
+				text.size.y
+			]
+		)
+		. is_equal([2, -2, 2.0, margins.size.y])
+	)
+
+
 func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_dialogue_s_frames(
 ) -> void:
 	_world.sandbox.write(

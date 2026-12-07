@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 
-# How the reference measures and breaks a text (feature 27, step 5), with a
+# How the reference measures and breaks a text (feature 27, steps 5 and 6), with a
 # bitmap font whose letters' advances and ink the test knows: each 6 wide,
 # its ink 5 from its start; a "1" inked from its second pixel, 3 wide; a
 # space 3, its cache far off as a real font's.
@@ -58,15 +58,30 @@ func test_without_its_font_a_text_is_no_wide() -> void:
 	assert_int(Text.width_of(WgStudioLookConfig.new(), "a")).is_equal(0)
 
 
+func test_a_word_s_whole_width_counts_every_letter_s_spacing() -> void:
+	(
+		assert_array(
+			["a", "aa", "1", " ", "a a", ""].map(
+				func(text: String) -> int: return Text.whole_width_of(_look, text)
+			)
+		)
+		. is_equal([6, 12, 6, 3, 15, 0])
+	)
+	assert_int(Text.whole_width_of(WgStudioLookConfig.new(), "a")).is_equal(0)
+
+
 func test_a_centred_text_leaves_half_the_room_rounded_down() -> void:
 	assert_array([Text.centred_x(14, 96, 35), Text.centred_x(14, 96, 36)]).is_equal([44.0, 44.0])
 
 
 func test_a_long_text_breaks_where_its_next_word_would_pass_the_width_each_space_a_pixel_wider(
 ) -> void:
-	# "aa" inks 11, a space 4: "aa aa" 26, "aa aa aa" 41.
-	assert_str(Text.wrapped(_look, "aa aa aa", 41)).is_equal("aa aa aa")
-	assert_str(Text.wrapped(_look, "aa aa aa", 40)).is_equal("aa aa\naa")
-	assert_str(Text.wrapped(_look, "aa\naa aa", 41)).is_equal("aa\naa aa")
+	# A word counts whole, "aa" 12 (its ink 11), a space 5: "aa aa aa" 46.
+	assert_str(Text.wrapped(_look, "aa aa aa", 46)).is_equal("aa aa aa")
+	assert_str(Text.wrapped(_look, "aa aa aa", 45)).is_equal("aa aa\naa")
+	assert_str(Text.wrapped(_look, "aa\naa aa", 46)).is_equal("aa\naa aa")
+	# A "1" inked from its second pixel counts whole too: "11" 12, not 9.
+	assert_str(Text.wrapped(_look, "11 11", 29)).is_equal("11 11")
+	assert_str(Text.wrapped(_look, "11 11", 28)).is_equal("11\n11")
 	# A word wider than the line stays on its own.
 	assert_str(Text.wrapped(_look, "aaaaaaaa aa", 20)).is_equal("aaaaaaaa\naa")
