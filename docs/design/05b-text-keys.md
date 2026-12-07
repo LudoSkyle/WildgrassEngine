@@ -477,6 +477,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.switched_items` | {pokemon} switched items with its target! | `100019:682` |
 | `wg.battle.obtained` | {pokemon} obtained {item}. | `100019:685` |
 | `wg.battle.ate_berry` | {pokemon} stole and ate its target's {item}! | `100019:776` |
+| `wg.battle.restored_with_item` | {pokemon} restored its health using its {item}! (Leftovers) | `100019:914` |
 | `wg.battle.stats_reset` | {pokemon}'s stat changes were removed! | `100019:195` |
 | `wg.battle.type_added` | {type} type was added to {pokemon}! | `100019:902` |
 

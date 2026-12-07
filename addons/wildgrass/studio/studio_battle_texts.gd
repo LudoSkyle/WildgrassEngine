@@ -88,6 +88,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.switched_items": "100019:682",
 	"wg.battle.obtained": "100019:685",
 	"wg.battle.ate_berry": "100019:776",
+	"wg.battle.restored_with_item": "100019:914",
 }
 ## Bind and its kind's words (`wg.battle.bind.<move>`): Studio's first line
 ## in file 19, and whether its lines name the two Pokémon. Those of one
@@ -271,6 +272,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			key.begins_with("wg.battle.pumped")
 			or key.begins_with("wg.battle.obtained")
 			or key.begins_with("wg.battle.ate_berry")
+			or key.begins_with("wg.battle.restored_with_item")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"}
 		elif key == "wg.battle.item.used":

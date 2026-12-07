@@ -1634,24 +1634,29 @@ the hooks of `hurt` move to a preloaded helper, `battle_field.gd`
 
 **An ability and an item are effects.**
 - The battle service registers them by symbol, as the procedures:
-  - `register_ability(symbol, script)`;
-  - `register_item_effect(symbol, script)`.
-  The engine's are in `battle/abilities/` and `battle/items/`.
-- The battler makes its effect when asked (`ability_effect()`,
-  `item_effect()`). It makes it again when the symbol changes (Trace,
-  Thief, an item used up).
-- The battler reads its ability and item through `battle_ability()` and
-  `battle_item()`:
-  - "" when the ability is suppressed (Gastro Acid, later);
-  - "" when the item can't be used (Klutz, Embargo, Magic Room, later).
-- An ability or item with no effect yet has none: nothing happens, as
-  the reference's. The first time, its symbol is logged.
-- Neither counts down. Neither is removed by `on_delete`.
+  `register_effect(kind, symbol, script)`, `kind` `ability` (a
+  `WgAbilityEffect`) or `item` (a `WgItemEffect`). The engine's are in
+  `battle/abilities/` and `battle/items/`, listed in `own_effects.gd`.
+- The battle makes a battler's effect when first asked
+  (`battle_field.gd`'s `ability_of()`, `item_of()`), kept on the battler
+  (`ability_effect`, `item_effect`). It makes it again when the symbol
+  changes (Trace, Thief, an item used up).
+- Suppression (Gastro Acid) and items that can't be used (Klutz, Embargo,
+  Magic Room) come with the first of them that the sample needs.
+- An ability or item with no effect has none: nothing happens, silently,
+  as the reference's (many have nothing to do in battle).
+- Neither counts down.
 
 **`each_effects` in the reference's order.**
-1. The battlers, by their raw speed, fastest first. A tie keeps the
-   order of the sides, the player's first. No draw: `each_effects` is
-   asked many times a turn, and a draw would shift the battle's seed.
+1. The battlers, each once, by their raw speed, fastest first. A tie
+   is drawn (the battle's generic draw), as for the actions. The
+   reference leaves it to its sort, in no set order; the main games are
+   said to draw a speed tie when ordering the end of turn and the
+   switch-ins (not checked against a source). The draw is only made on
+   a tie, so it also happens in a move's hooks (damage, accuracy) when
+   the user and its target tie. The end of turn takes this one instead
+   of drawing for every battler each turn: a seeded battle's draws
+   shift from step 6a on.
    For each battler:
    1. its volatile effects;
    2. its status.
@@ -1662,12 +1667,13 @@ the hooks of `hurt` move to a preloaded helper, `battle_field.gd`
 6. The battlers' abilities, in the same order.
 7. Their items.
 
-The end of turn is unchanged (step 1): the order of its kinds is kept.
+The end of turn keeps the order of its kinds (step 1); its battlers' tie
+is now drawn here.
 
 **Entering the field (`on_switch_event(battle, who, with)`).**
 - At the start, once both are out, each battler gets the hook, fastest
-  first by its effective speed. A tie keeps the order of the sides, the
-  player's first.
+  first by its effective speed. A tie is drawn, as above (the
+  reference's sort sets no order).
 - After each switch or replacement, `who` (leaving) and `with` (coming)
   get the hook, after the send-out words:
   - a choice;
@@ -1695,8 +1701,9 @@ The end of turn is unchanged (step 1): the order of its kinds is kept.
 2. Each foe on the field in front gets −1 Attack, through
    `change_stage` with the holder as launcher, so the guards act (Clear
    Body later, the Mist).
-3. A foe behind a Substitute is skipped (the main games; the
-   reference's Substitute guards against moves only).
+3. A foe behind a Substitute will be skipped once the engine has
+   Substitute (the main games; the reference's guards against moves
+   only).
 4. "{pokemon}'s Attack fell!" (19:90) is said as any drop.
 5. A foe with Own Tempo, Oblivious, Inner Focus or Scrappy shows its own
    banner and keeps its Attack, with no words (the reference's
@@ -1713,8 +1720,8 @@ max HP and not under Heal Block:
 - sun: Fire ×1.5, Water ×0.5.
 They read the move's final type.
 
-Words: `wg.battle.leftovers`. The banner shows the ability's or the
-item's own name.
+Words: `wg.battle.restored_with_item` (19:914, Leftovers and later Black
+Sludge). The banner shows the ability's or the item's own name.
 
 ### Batch 6b: weather and terrain at work
 
@@ -1854,8 +1861,9 @@ brings:
 
 These follow the main games where the reference is wrong (*Where the
 reference is wrong*). Numbers follow the reference (decision 1).
-- `each_effects` and the start's switch-in break a speed tie by side, the
-  player's first, with no draw.
+- A speed tie in `each_effects` and at the start's switch-in is drawn,
+  as the main games and as the actions; the reference's sort sets no
+  order.
 - Weather, incenses and plates read the move's final type. The reference
   reads its data's type.
 - Schooling says Studio's lines (59:1864 to 1871, by side). The
@@ -1994,7 +2002,7 @@ reference is wrong*). Numbers follow the reference (decision 1).
 | The money lost goes by the level of the Pokémon last on the field. | By the highest level, as the main games (step 3). |
 | After a defeat sending the player away, the event list that started the battle goes on, its event forgotten. | It stops (step 3), a parallel one too. |
 | A wild battle a script starts plays no start sound; one the map starts plays it. | Every battle plays the `battle_start` sound. |
-| `each_effects` and the start's switch-in leave a speed tie to an unstable sort. | The player's side first, with no draw (step 6). |
+| `each_effects` and the start's switch-in leave a speed tie to an unstable sort. | Drawn, as the actions' (step 6). |
 | The weather in battle forgets the map's after the battle: the next battles have none. | The map keeps its weather (step 6). |
 | Rain, sun and incenses read the move's data type, not its final type. | The final type (step 6). |
 | Schooling, Aurora Veil and snow ask lines 18:288 and 18:289, which Studio doesn't have (and they can't all be right). | Schooling says Studio's 59:1864 to 1871 (step 6). |

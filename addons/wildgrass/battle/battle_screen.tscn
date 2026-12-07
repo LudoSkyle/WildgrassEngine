@@ -97,6 +97,42 @@ offset_top = 140.0
 offset_right = 312.0
 offset_bottom = 184.0
 
+[node name="FoeBanner" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 52.0
+offset_right = 142.0
+offset_bottom = 82.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Menu")
+
+[node name="Text" type="Label" parent="FoeBanner"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 1.0
+offset_right = 128.0
+offset_bottom = 29.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+
+[node name="OwnBanner" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 178.0
+offset_top = 106.0
+offset_right = 312.0
+offset_bottom = 136.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Menu")
+
+[node name="Text" type="Label" parent="OwnBanner"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 1.0
+offset_right = 128.0
+offset_bottom = 29.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+
 [node name="Box" type="Panel" parent="."]
 layout_mode = 0
 offset_top = 188.0

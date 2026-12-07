@@ -14,6 +14,7 @@ const _TwoTurns := preload("res://addons/wildgrass/battle/procedures/two_turns.g
 const _StatusStat := preload("res://addons/wildgrass/battle/move_procedure.gd")
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
 const _Catch := preload("res://addons/wildgrass/battle/battle_catch.gd")
+const _OwnEffects := preload("res://addons/wildgrass/battle/own_effects.gd")
 
 ## The engine's procedures, by name.
 const PROCEDURES: Dictionary[StringName, GDScript] = {
@@ -110,6 +111,9 @@ var _made: Dictionary[StringName, WgMoveProcedure] = {}
 var _warned: Dictionary[StringName, bool] = {}
 var _item_uses: Dictionary[StringName, Dictionary] = {}
 var _catch_rules: Dictionary[StringName, Callable] = {}
+## The effects of abilities and held items, by kind (`ability`, `item`)
+## then symbol.
+var _effects: Dictionary[StringName, Dictionary] = {&"ability": {}, &"item": {}}
 ## Draws each battle's seed.
 var _rng := RandomNumberGenerator.new()
 
@@ -123,6 +127,7 @@ func _init(logger: _Log, config: _ConfigRegistry, types: _Types, moves: _Moves) 
 		_scripts[name] = PROCEDURES[name]
 	_Items.register(self)
 	_Catch.register(self)
+	_OwnEffects.register(self)
 
 
 func config() -> WgBattleConfig:
@@ -472,6 +477,21 @@ func _value(name: String) -> Variant:
 func register_procedure(name: StringName, script: GDScript) -> void:
 	_scripts[name] = script
 	_made.erase(name)
+
+
+## Makes `script` the effect of an ability (`kind` `ability`, a
+## `WgAbilityEffect`) or a held item (`item`, a `WgItemEffect`) of that
+## symbol; a game's wins over the engine's.
+func register_effect(kind: StringName, symbol: StringName, script: GDScript) -> void:
+	if _effects.has(kind):
+		_effects[kind][symbol] = script
+
+
+## The effect of an ability or a held item (`kind` `ability` or `item`);
+## null if none: it does nothing in battle, as the reference's.
+func effect_script(kind: StringName, symbol: StringName) -> GDScript:
+	var known: Dictionary = _effects.get(kind, {})
+	return known.get(symbol) as GDScript
 
 
 ## `move`'s procedure. One the engine does not have is logged once: with

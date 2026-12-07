@@ -1485,6 +1485,15 @@ msgstr "But it failed to affect the wild {pokemon}!"
 msgid "wg.battle.failed_to_affect.foe"
 msgstr "But it failed to affect the opposing {pokemon}!"
 
+msgid "wg.battle.restored_with_item"
+msgstr "{pokemon} restored its health using its {item}!"
+
+msgid "wg.battle.restored_with_item.wild"
+msgstr "The wild {pokemon} restored its health using its {item}!"
+
+msgid "wg.battle.restored_with_item.foe"
+msgstr "The opposing {pokemon} restored its health using its {item}!"
+
 msgid "wg.battle.drained"
 msgstr "{pokemon} had its energy drained!"
 

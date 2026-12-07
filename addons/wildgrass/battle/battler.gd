@@ -36,6 +36,10 @@ var held_item: StringName = &""
 ## player's Thief).
 var kept_item: StringName = &""
 var ability: StringName = &""
+## The effects of its ability and its held item, made by the battle
+## (`battle_field.gd`); null until asked, or with none.
+var ability_effect: WgAbilityEffect
+var item_effect: WgItemEffect
 var types: Array[StringName] = []
 ## A type a move added after its own (Trick-or-Treat), among `types`; &"":
 ## none.

@@ -1,7 +1,7 @@
-## What changes a battle (feature 33): a status, confusion, and later an
-## ability, a held item, the weather. It answers hooks, named as the
-## reference's; the battle asks every effect in the reference's order. Each
-## hook's default changes nothing.
+## What changes a battle (feature 33): a status, confusion, an ability
+## (`WgAbilityEffect`), a held item (`WgItemEffect`), the weather. It
+## answers hooks, named as the reference's; the battle asks every effect in
+## the reference's order. Each hook's default changes nothing.
 class_name WgBattleEffect
 extends RefCounted
 
@@ -41,6 +41,14 @@ func count_down() -> void:
 ## two-turn move's second turn, a recharge); null: none.
 func forced_choice(_battle: WgBattle) -> WgBattleChoice:
 	return null
+
+
+## `with` comes onto the field in place of `who` (both the same at the
+## battle's start): the reference's `on_switch_event`. Asked of both
+## battlers' effects; `who`'s ability and item too, so one can act as it
+## leaves.
+func on_switch_event(_battle: WgBattle, _who: WgBattler, _with: WgBattler) -> void:
+	pass
 
 
 ## `user` tries to use `move`: `PREVENT` stops it (its message given).

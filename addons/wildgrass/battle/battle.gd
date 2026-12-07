@@ -169,6 +169,7 @@ func start() -> Array[WgBattleEvent]:
 	if own != null:
 		_send_out(own, 0)
 		_say_go(own)
+	_BattleField.start(self)
 	_check_over()
 	return _take_events()
 
@@ -333,6 +334,7 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 		gone.position = -1
 	_send_out(next, position)
 	_say_go(next)
+	_BattleField.enter(self, gone, next)
 	return _take_events()
 
 
@@ -706,6 +708,7 @@ func _switch(gone: WgBattler, next: WgBattler) -> void:
 	_recall(gone)
 	_send_out(next, position)
 	_say_go(next)
+	_BattleField.enter(self, gone, next)
 
 
 ## "Go! {pokemon}!" or another word by the foe's HP; that share is kept for
@@ -792,17 +795,7 @@ func _forced(battler: WgBattler) -> WgBattleChoice:
 
 
 func _end_turn() -> void:
-	var order := fighting()
-	var ties := {}
-	for battler in order:
-		ties[battler] = random.randf()
-	order.sort_custom(
-		func(a: WgBattler, b: WgBattler) -> bool:
-			if a.basis(&"speed") != b.basis(&"speed"):
-				return a.basis(&"speed") > b.basis(&"speed")
-			return ties[a] < ties[b]
-	)
-	for effect in each_effects(order):
+	for effect in each_effects(fighting()):
 		if is_over():
 			return
 		if effect.holder != null and not effect.holder.is_alive():
@@ -818,6 +811,7 @@ func _end_turn() -> void:
 		if next != null:
 			foe.position = -1
 			_send_out(next, 0)
+			_BattleField.enter(self, foe, next)
 	_check_over()
 
 
@@ -846,6 +840,7 @@ func _switch_as_asked() -> bool:
 		_send_out(next, position)
 		if request.get("dragged", false):
 			say("wg.battle.dragged_out", {"pokemon": next.name()}, next)
+		_BattleField.enter(self, who, next)
 	switch_requests.clear()
 	return false
 
