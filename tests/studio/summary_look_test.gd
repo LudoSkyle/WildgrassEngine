@@ -727,12 +727,13 @@ func test_a_width_runs_from_the_first_letter_s_ink_to_the_last_s() -> void:
 func test_a_long_text_breaks_where_its_next_word_would_pass_the_width_each_space_a_pixel_wider(
 ) -> void:
 	var screen := _open(_made(&"pichu"))
-	# A word counted by its letters' advances, "aa" 12 (inked 11), a space 4:
-	# "aa aa" 28, "aa aa aa" 44.
-	assert_str(screen.wrapped("aa aa aa", 44)).is_equal("aa aa aa")
-	assert_str(screen.wrapped("aa aa aa", 43)).is_equal("aa aa\naa")
-	assert_str(screen.wrapped("aa aa", 28)).is_equal("aa aa")
-	assert_str(screen.wrapped("aa aa", 27)).is_equal("aa\naa")
+	# A word and the space counted a pixel wider than their width: "aa" 12
+	# (inked 11), a space 5 (3, a pixel wider, then one more): "aa aa" 29,
+	# "aa aa aa" 46.
+	assert_str(screen.wrapped("aa aa aa", 46)).is_equal("aa aa aa")
+	assert_str(screen.wrapped("aa aa aa", 45)).is_equal("aa aa\naa")
+	assert_str(screen.wrapped("aa aa", 29)).is_equal("aa aa")
+	assert_str(screen.wrapped("aa aa", 28)).is_equal("aa\naa")
 	assert_str(screen.wrapped("aa aa\naa", 100)).is_equal("aa aa\naa")
 	assert_str(screen.wrapped("aaaaaaaaa", 20)).is_equal("aaaaaaaaa")
 	screen._font = null

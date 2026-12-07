@@ -505,11 +505,13 @@ as on Studio's pictures.
   Their words are `wg.summary.button_*` (9000:112 to 119, 169 to 171 and
   13), not the plain line's `key_*`, which name their keys.
 - **Wrapping**: the reference breaks a long text where its next word
-  would pass the width, each space a pixel wider than the font's; there a
-  word counts its letters' whole advances, a pixel more than its width as
-  above (Studio's pictures break the ribbon's, the move's and the
-  ability's texts so; the ink-to-ink width keeps "Sinnoh" on the ribbon's
-  first line). The look breaks it the same way before writing it.
+  would pass the width, each space a pixel wider than the font's; there it
+  measures a word, and the space, a pixel wider than its width as above:
+  a word its width and 1, a space 3 and 2. Studio's pictures break the
+  ribbon's description, three moves' (Fury Swipes, Bide, Bubble Beam) and
+  the ability's so, line by line; the width as above keeps "Sinnoh" on the
+  ribbon's first line, and the advances alone "durant" on Bide's. The look
+  breaks it the same way before writing it.
   The options (step 6) count with the shared `studio_text.gd` (each word's
   whole width, each space two pixels wider than the font's); the summary
   keeps its own count, checked on its pictures, until the two are made one.
@@ -783,9 +785,10 @@ with its moves' PP lowered): Contest with the moves' conditions and PP,
 Ribbons with a ribbon worn, and that ribbon picked (its name, description,
 title line and the `title` and `cancel` keys) identical game pixel by
 game pixel but the drifting background; the description broke its lines
-otherwise until a word counted its whole advances (see Wrapping). With
-that count, Moves (the move's description broken as Studio breaks it) the
-same, and Stats' ability text (its values are the sample Monferno's own). The
+otherwise until a word and a space were counted as the reference counts
+them (see Wrapping). Then Moves (the move's description broken as Studio
+breaks it) the same, and Stats' ability text (its values are the sample
+Monferno's own). The
 shape at 0 there is a dot drawn at that small window's size, ours at the
 large one's. Picking a move on Contest is checked against the reference's
 coordinates, by the tests and on pictures of the sample.
