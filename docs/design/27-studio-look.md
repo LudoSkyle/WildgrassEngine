@@ -508,8 +508,8 @@ as on Studio's pictures.
   would pass the width, each space a pixel wider than the font's; there a
   word counts its letters' whole advances, a pixel more than its width as
   above (Studio's pictures break the ribbon's, the move's and the
-  ability's texts so, and no other count breaks all three as they do). The
-  look breaks it the same way before writing it.
+  ability's texts so; the ink-to-ink width keeps "Sinnoh" on the ribbon's
+  first line). The look breaks it the same way before writing it.
   The options (step 6) count with the shared `studio_text.gd` (each word's
   whole width, each space two pixels wider than the font's); the summary
   keeps its own count, checked on its pictures, until the two are made one.
@@ -553,6 +553,10 @@ shows. The 107 ribbons read as the game starts leave its start as it was
 - Zones in the sample: it imports none yet, so its memo says where a
   Pokémon was met with no place's name (the pictures below give the zone
   by hand).
+- An egg's memo: Studio's picture breaks its last text a word early
+  ("… qui va en" / "sortir ? Ça va mettre du temps.", where 285 of 320
+  pixels are used), which no width of the reference's rule explains; the
+  look breaks it at the width.
 
 ## Step 6: the options
 
@@ -779,7 +783,9 @@ with its moves' PP lowered): Contest with the moves' conditions and PP,
 Ribbons with a ribbon worn, and that ribbon picked (its name, description,
 title line and the `title` and `cancel` keys) identical game pixel by
 game pixel but the drifting background; the description broke its lines
-otherwise until a word counted its whole advances (see Wrapping). The
+otherwise until a word counted its whole advances (see Wrapping). With
+that count, Moves (the move's description broken as Studio breaks it) the
+same, and Stats' ability text (its values are the sample Monferno's own). The
 shape at 0 there is a dot drawn at that small window's size, ours at the
 large one's. Picking a move on Contest is checked against the reference's
 coordinates, by the tests and on pictures of the sample.
