@@ -17,6 +17,7 @@ const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
+const _StudioRibbons := preload("res://addons/wildgrass/studio/studio_ribbons.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 ## The party screen as the reference's (feature 25): the Pokémon chosen into
 ## variable 43, an item to hold chosen among the items, balls, medicine and
@@ -41,6 +42,7 @@ const TEXT_FIELDS: Dictionary[StringName, Array] = {
 	&"species": [&"name", &"genus", &"description"],
 	&"item": [&"name", &"plural", &"description"],
 	&"zone": [&"name"],
+	&"ribbon": [&"name", &"description", &"title"],
 	&"encounters": [],
 }
 ## Where the cries go, in the game's `audio` folder.
@@ -83,6 +85,7 @@ var _items: _StudioItems
 var _words: _StudioMessages
 var _zones: _StudioZones
 var _groups: _StudioEncounters
+var _ribbons: _StudioRibbons
 var _label := RegEx.create_from_string("^\\{text:([0-9]+):([0-9]+)\\}( \\{text:[0-9]+:[0-9]+\\})*$")
 var _part := RegEx.create_from_string("\\{text:([0-9]+):([0-9]+)\\}")
 
@@ -117,6 +120,7 @@ func _init(data: String) -> void:
 	_words = _StudioMessages.new(data)
 	_zones = _StudioZones.new(_paths, logger)
 	_groups = _StudioEncounters.new(_paths, logger)
+	_ribbons = _StudioRibbons.new(_paths)
 
 
 ## Writes every species, its pictures and cries copied; returns how many.
@@ -161,6 +165,12 @@ func write_encounters() -> int:
 ## Writes every zone (feature 30), its name keyed; returns how many.
 func write_zones() -> int:
 	return _write(&"zones", &"zone", _zones.ids(), _zones.read)
+
+
+## Writes every ribbon of the reference (feature 26), its texts keyed (an
+## empty title: none), its picture copied; returns how many.
+func write_ribbons() -> int:
+	return _write(&"ribbons", &"ribbon", _ribbons.ids(), _ribbon_with_picture)
 
 
 ## Writes the words of every text written so far into `texts_file`, a column
@@ -381,6 +391,26 @@ func write_daytime_config() -> String:
 	return _write_config(path, DAYTIME_CONFIG.duplicate(true))
 
 
+## Writes the `summary` config's contest and ribbons pages and its
+## conditions' limit as the project's settings say; a game with its own gets
+## those it lacks. Returns its path, or "".
+func write_summary_config() -> String:
+	return _write_or_add(
+		_paths.resolve(&"config", "summary.json"),
+		summary_config(_studio_config("settings_config"), _studio_config("conditions"))
+	)
+
+
+## The `summary` config by Studio's `settings` (its contest and ribbons
+## pages) and `conditions` (the conditions' limit, 255 without it).
+static func summary_config(settings: Dictionary, conditions: Dictionary) -> Dictionary:
+	return {
+		"contest_page": bool(settings.get("showContestSummaryPage", false)),
+		"ribbons_page": bool(settings.get("showRibbonsSummaryPage", false)),
+		"max_condition": int(conditions.get("max_condition_value", 255)),
+	}
+
+
 ## The `party` config as the reference's party screen and evolutions, by
 ## Studio's `settings` (its form 0's evolutions).
 static func party_config(settings: Dictionary) -> Dictionary:
@@ -466,6 +496,22 @@ func _item_with_icon(id: StringName) -> WgItem:
 		if source.begins_with(_paths.root(&"graphics")) and _copy(source, target):
 			item.icon_path = target
 	return item
+
+
+## The ribbon of `id`, its picture copied into the game's
+## `graphics/interface/ribbons/`; a picture Studio has not is left out.
+func _ribbon_with_picture(id: StringName) -> WgRibbon:
+	var ribbon := _ribbons.read(id)
+	if ribbon == null:
+		return null
+	var source := ribbon.picture_path
+	ribbon.picture_path = ""
+	var target := _Paths.new(false).resolve(
+		&"graphics", source.trim_prefix(_paths.root(&"graphics"))
+	)
+	if source.begins_with(_paths.root(&"graphics")) and _copy(source, target):
+		ribbon.picture_path = target
+	return ribbon
 
 
 ## Copies `source` to `target`, unless it is there already the same; false

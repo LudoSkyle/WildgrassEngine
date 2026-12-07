@@ -864,6 +864,51 @@ msgstr "Stats"
 msgid "wg.summary.page_moves"
 msgstr "Moves"
 
+msgid "wg.summary.page_contest"
+msgstr "Contest"
+
+msgid "wg.summary.page_ribbons"
+msgstr "Ribbons"
+
+msgid "wg.summary.key_title"
+msgstr "Confirm: title"
+
+msgid "wg.summary.cool"
+msgstr "COOL"
+
+msgid "wg.summary.beautiful"
+msgstr "BEAUTIFUL"
+
+msgid "wg.summary.cute"
+msgstr "CUTE"
+
+msgid "wg.summary.clever"
+msgstr "CLEVER"
+
+msgid "wg.summary.tough"
+msgstr "TOUGH"
+
+msgid "wg.summary.sheen"
+msgstr "Sheen"
+
+msgid "wg.summary.condition"
+msgstr "Condition"
+
+msgid "wg.summary.appeal"
+msgstr "Appeal"
+
+msgid "wg.summary.jam"
+msgstr "Jamming"
+
+msgid "wg.summary.no_ribbons"
+msgstr "No ribbons to display."
+
+msgid "wg.summary.title"
+msgstr "Title:"
+
+msgid "wg.summary.no_title"
+msgstr "No associated title"
+
 msgid "wg.summary.button_next"
 msgstr ": next"
 
@@ -890,6 +935,15 @@ msgstr ": confirm"
 
 msgid "wg.summary.button_cancel"
 msgstr ": cancel"
+
+msgid "wg.summary.button_contest"
+msgstr ": contest"
+
+msgid "wg.summary.button_ribbons"
+msgstr ": ribbons"
+
+msgid "wg.summary.button_title"
+msgstr ": title"
 
 msgid "wg.party.grew"
 msgstr "{pokemon} grew to Lv. {level}!"

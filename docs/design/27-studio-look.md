@@ -411,7 +411,8 @@ look replaces only how a page is drawn (`_show_pokemon()`, `_show_page()`,
 reference's code and checked against pictures of Studio's own summary,
 pixel by pixel. Its pictures are copied at import with the others
 (`summary/*`, `exp_bar`, `bar_exp`, `menu_pokemon_hp`, `types*`,
-`skill_categories`, `shiny`, `icon_pokerus_*`).
+`skill_categories`, `shiny`, `icon_pokerus_*`, `contest/star`,
+`contest/hearts`, `conditions*`; the ribbons' with the ribbons).
 
 A text is given by its box and placed in it as step 4 says, with Studio's
 shadow; font 0 unless said, its color the font's (0) unless said. The
@@ -429,8 +430,8 @@ a pixel in, so moves "17473" a pixel right of where Godot's width puts it,
 as on Studio's pictures.
 
 - **Background**: `team/fond`, drifting as the bag's; the page's picture
-  over it, 320 × 214 at (0, 0): `summary/memo`, `summary/stats` or
-  `summary/moves`.
+  over it, 320 × 214 at (0, 0): `summary/memo`, `summary/stats`,
+  `summary/moves`, half of `summary/contest` or `summary/ribbons`.
 - **Top, on every page**: the name at (11, 8), 100 wide, color 9; the
   gender's mark, a third of `battlebar_gender`, at (13 + the name's width,
   10), none for an egg or Nidoran; the ball's icon (its item's) at (81, 0);
@@ -469,20 +470,51 @@ as on Studio's pictures.
   `PP` at +34, +16 and `pp / max` centred in a box 100 wide there, color 1;
   `summary/move_selector` at −8, +0 on the move under the cursor, green
   (`#00C800`, every pixel's colour replaced) on the move held.
+- **Contest**: the top half of `summary/contest` (320 × 214), the bottom
+  half while moves are picked. Not picking: the conditions' labels, rows 1
+  to 5 (cool to tough) of `conditions_<language>` (else `conditions`),
+  32 × 14, at (194, 21), (243, 44), (232, 99), (157, 99), (146, 44); the
+  shape of the conditions, each corner from its point at nothing ((210.5,
+  67.5), (213.5, 69.5), (212.5, 72.5), (208.5, 72.5), (207.5, 69.5)) to its
+  point at the most ((210.5, 39.5), (240.5, 61.5), (229.5, 95.5), (192.5,
+  95.5), (180.5, 61.5)) as far as the condition goes to `max_condition`,
+  filled `#7FE9D2` at 150 of 255, its outline `#418EC0` a pixel outside its
+  edges, each edge kept parallel; `Sheen` right-aligned at x 154 on y 116,
+  color 10; a `contest/star` for every 16 of sheen (a part counting whole),
+  from (162, 120), 9 apart, 16 at most. Picking: `Condition`, `Appeal`,
+  `Jamming` on lines 0 to 2 of column 0; the move's condition at (275,
+  21); a heart of `contest/hearts` (7 × 7: appeal its second row, jamming
+  its third) a point, right to left from x 300, 10 apart, at y 40 and 57,
+  8 at most; its contest text at (114, 67), wrapped in 195, color 1. The
+  moves as on Moves, each its condition's label in place of its type.
+- **Ribbons**: `summary/ribbons`; twelve ribbons a view at (120 + 45 c,
+  17 + 39 r) for column c and row r, each its picture,
+  `summary/ribbon_selector` over the cursor's, `summary/title_ribbon_selector`
+  over the title's; the picked one's name at (13, 138), 100 wide, its
+  description at (13, 154), wrapped in 294, and its title line at (13,
+  186); no ribbon: `No ribbons to display.` centred in a box 200 wide at
+  (110, 60).
 - **Keys**: as the bag's, a picture and a word each, the reference's for
-  each state: Memo `next`, `memo`/`stats`/`moves` for the pages left and
-  right, `quit` (the down key, left, right, X); Stats the same; Moves
-  `select` (C) instead of `next`; picking `switch`, then `confirm` with a
-  move held, and `cancel`, the middle two hidden. `next` is hidden with a
+  each state: Memo `next`, the pages' words (`memo`, `stats`, `moves`,
+  `contest`, `ribbons`) for the pages left and right, `quit` (the down
+  key, left, right, X); Stats the same; Moves, Contest and Ribbons
+  `select` (C) instead of `next`; picking moves `switch`, then `confirm`
+  with a move held, and `cancel`, the middle two hidden; picking a ribbon
+  `title` and `cancel`. `next` is hidden with a
   single Pokémon, the pages' with an egg (the reference shows them).
-  Their words are `wg.summary.button_*` (9000:112 to 119 and 13), not the
-  plain line's `key_*`, which name their keys.
+  Their words are `wg.summary.button_*` (9000:112 to 119, 169 to 171 and
+  13), not the plain line's `key_*`, which name their keys.
 - **Wrapping**: the reference breaks a long text where its next word
-  would pass the width; the look breaks it the same way before writing
-  it. Studio's pictures of the options later showed how it counts: each
-  word whole and each space two pixels wider than the font's (step 6,
-  `studio_text.gd`); the summary keeps its own copy, counting the ink and a
-  space a pixel wider, until it takes the shared one.
+  would pass the width, each space a pixel wider than the font's; there it
+  measures a word, and the space, a pixel wider than its width as above:
+  a word its width and 1, a space 3 and 2. Studio's pictures break the
+  ribbon's description, three moves' (Fury Swipes, Bide, Bubble Beam) and
+  the ability's so, line by line; the width as above keeps "Sinnoh" on the
+  ribbon's first line, and the advances alone "durant" on Bide's. The look
+  breaks it the same way before writing it.
+  The options (step 6) count with the shared `studio_text.gd` (each word's
+  whole width, each space two pixels wider than the font's); the summary
+  keeps its own count, checked on its pictures, until the two are made one.
 
 ### Built once
 
@@ -494,7 +526,11 @@ it makes no node. The reference builds its five pages at each opening; ours
 builds only Memo then, the others when first turned to. On the sample: an
 opening in 7-12 ms instead of 18-21 with every page built (the party
 screen's 4.6, the bag's 6-10), a page first shown in 7-10 ms, then a page
-in 1 ms and a Pokémon switched in 1 ms.
+in 1 ms and a Pokémon switched in 1 ms. Contest and Ribbons are built the
+same way: on the sample (a fresh process, a full party), each first shown
+in 4-8 ms, then in 0.2-0.4 ms; a ribbon's picture is read when it first
+shows. The 107 ribbons read as the game starts leave its start as it was
+(450-560 ms either way).
 
 ### What we do better
 
@@ -503,18 +539,26 @@ in 1 ms and a Pokémon switched in 1 ms.
   that do nothing.
 - The nature's arrows keep a 1-second period (the reference restarts its
   loop late by a frame's overshoot).
+- Ribbons: `select` is not shown without ribbons (the reference shows it
+  and buzzes), nor `title` for a ribbon that gives none; a ribbon cursor
+  that cannot move is silent (the reference sounds the cursor).
+- Contest and Moves share the move cursor (the reference keeps one a
+  page): a move looked at on one is the one shown on the other.
+- A ribbon's picture is read the first time it shows, not the 107 of the
+  list at each opening.
 
 ### Not yet (the summary)
 
-- The contest and ribbons pages (feature 26, step 2): Studio's sample
-  shows them, so its Memo's left key says `ribbons` and its Moves' right
-  key `contest`, where ours name Moves and Memo.
 - Choosing a move for an item (PP restored on the summary): the party
   screen still asks in its choices.
 - The mouse.
 - Zones in the sample: it imports none yet, so its memo says where a
   Pokémon was met with no place's name (the pictures below give the zone
   by hand).
+- An egg's memo: Studio's picture breaks its last text a word early
+  ("… qui va en" / "sortir ? Ça va mettre du temps.", where 285 of 320
+  pixels are used), which no width of the reference's rule explains; the
+  look breaks it at the width.
 
 ## Step 6: the options
 
@@ -729,9 +773,25 @@ moves, trainer and date): Memo, Stats and Moves identical, game pixel by
 game pixel and colour by colour, in every region (the top, each line, the
 bars, the arrows, the moves, the key buttons), the background's drift and
 the arrows' second set as on each picture; but for the key buttons'
-words that lead to the contest and ribbons pages, which ours do not have.
-The contest and ribbons pictures, on their shared parts (the top, the
-quit key).
+words that lead to the contest and ribbons pages, added since. Contest
+(the conditions' half, every condition at 0) and Ribbons (none) the same,
+game pixel by game pixel in every region but the drifting background
+(the letters' edges a shade apart, 4 of 255 at most, as the other
+pages'), the shape of the conditions window pixel by window pixel (Studio
+draws it at the window's size, as Godot does: 0 apart); but for Ribbons'
+`select` key, which ours hides without ribbons. Then against Studio's
+pictures at the window's own size (French, Monferno with a ribbon, Piplup
+with its moves' PP lowered): Contest with the moves' conditions and PP,
+Ribbons with a ribbon worn, and that ribbon picked (its name, description,
+title line and the `title` and `cancel` keys) identical game pixel by
+game pixel but the drifting background; the description broke its lines
+otherwise until a word and a space were counted as the reference counts
+them (see Wrapping). Then Moves (the move's description broken as Studio
+breaks it) the same, and Stats' ability text (its values are the sample
+Monferno's own). The
+shape at 0 there is a dot drawn at that small window's size, ours at the
+large one's. Picking a move on Contest is checked against the reference's
+coordinates, by the tests and on pictures of the sample.
 
 The bag and the party against Studio's own pictures of them (French, 4
 times as large): each text's rows and columns, the places' backgrounds,

@@ -149,6 +149,7 @@ func test_kept_by_the_save_through_json_and_not_told_to_the_pokedex_again() -> v
 	pichu.status = &"burn"
 	pichu.moves[0].pp = 3
 	pichu.ribbons.append(&"champion")
+	pichu.title_ribbon = &"champion"
 	pichu.conditions[&"cool"] = 9
 	_world.party.add(pichu)
 	_world.party.add(_made(&"eevee"))
@@ -170,6 +171,7 @@ func test_kept_by_the_save_through_json_and_not_told_to_the_pokedex_again() -> v
 	assert_int(back.moves[0].pp).is_equal(3)
 	assert_int(back.moves[0].max_pp).is_equal(35)
 	assert_that(back.ribbons[0]).is_equal(&"champion")
+	assert_that(back.title_ribbon).is_equal(&"champion")
 	assert_int(back.stat(&"attack")).is_equal(pichu.stat(&"attack"))
 
 

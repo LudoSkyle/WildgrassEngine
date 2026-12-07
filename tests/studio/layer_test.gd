@@ -925,3 +925,23 @@ func test_a_studio_text_is_given_in_a_language_when_its_cell_is_not_empty() -> v
 	assert_bool(_world.texts.is_given_in("fr", "{text:100000:1}")).is_false()
 	assert_bool(_world.texts.is_given_in("en", "{text:100000:1}")).is_true()
 	assert_bool(_world.texts.is_given_in("en", "{text:100000:9}")).is_false()
+
+
+func test_studio_s_ribbons_and_summary_pages_are_the_engine_s() -> void:
+	_world.sandbox.write_json(
+		"Data/configs/settings_config.json",
+		{"showContestSummaryPage": false, "showRibbonsSummaryPage": true}
+	)
+	_world.sandbox.write("Data/Text/Dialogs/100075.csv", "en,fr\nKalos Ribbon,Ruban Kalos\nB,B\n")
+	_world.sandbox.write("Data/Text/Dialogs/100077.csv", "en,fr\nthe Kalos Champion,le Maître\n,\n")
+	_studio = StudioProject.install(_world)
+	var summary := _world.config.get_config(&"summary") as WgSummaryConfig
+	assert_array([summary.contest_page, summary.ribbons_page, summary.max_condition]).is_equal(
+		[false, true, 255]
+	)
+	var kalos := _world.services.ribbons.find(&"kalos_champion")
+	assert_str(_world.texts.label(kalos.name)).is_equal("Kalos Ribbon")
+	assert_str(_world.texts.label(kalos.title)).is_equal("the Kalos Champion")
+	# A title line saying nothing: no title.
+	assert_bool(_world.services.ribbons.find(&"champion").gives_title()).is_false()
+	assert_bool(_world.services.ribbons.has(&"once_in_a_lifetime")).is_true()

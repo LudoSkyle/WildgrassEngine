@@ -1,7 +1,8 @@
 ## Writes a Studio project's species, types, moves, abilities, natures,
-## items, zones and wild groups into this Godot project, as its own resources and translations,
-## with the species' pictures and cries, the items' icons and the sound
-## design's files (features 23, 22 and 15):
+## ribbons, items, zones and wild groups into this Godot project, as its own
+## resources and translations, with the species' pictures and cries, the
+## items' and ribbons' pictures and the sound design's files (features 23,
+## 22, 15 and 26):
 ##   godot --headless --path <game> \
 ##     -s res://addons/wildgrass/studio/import_data.gd -- <Studio Data folder>
 ## A resource already there is written over.
@@ -30,6 +31,7 @@ func _initialize() -> void:
 			% [importer.write_items(), importer.write_zones(), importer.write_encounters()]
 		)
 	)
+	print("%d ribbons written" % importer.write_ribbons())
 	var boxes := importer.write_boxes_config()
 	if not boxes.is_empty():
 		print("the boxes' names: %s" % boxes)
@@ -61,6 +63,9 @@ func _initialize() -> void:
 	var bag := importer.write_bag_config()
 	if not bag.is_empty():
 		print("the bag's: %s" % bag)
+	var summary := importer.write_summary_config()
+	if not summary.is_empty():
+		print("the summary's pages: %s" % summary)
 	var daytime := importer.write_daytime_config()
 	if not daytime.is_empty():
 		print("the moments' switches: %s" % daytime)

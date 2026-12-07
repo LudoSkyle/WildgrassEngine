@@ -180,6 +180,12 @@ var natures: WgNaturesService:
 	set(_value):
 		_refuse_replace(&"natures")
 
+var ribbons: WgRibbonsService:
+	get:
+		return services.ribbons
+	set(_value):
+		_refuse_replace(&"ribbons")
+
 var trainer: WgTrainerService:
 	get:
 		return services.trainer
@@ -335,7 +341,7 @@ func _init() -> void:
 	studio = services.make(&"studio", WgStudioService, [paths, log, config, hooks])
 	if studio.is_project():
 		studio.install(services)
-	# Every item, species, move, ability, nature and type read once, while
+	# Every item, species, move, ability, nature, ribbon and type read once, while
 	# the title shows: no screen reads a list as it opens.
 	data = services.make(&"data", WgDataService, [log])
 	# The national Pokédex ordered once the species are read: the reference
@@ -348,6 +354,7 @@ func _init() -> void:
 			moves._catalog,
 			abilities._catalog,
 			natures._catalog,
+			ribbons._catalog,
 			types._catalog
 		]
 	)

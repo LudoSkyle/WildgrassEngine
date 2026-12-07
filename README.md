@@ -43,7 +43,7 @@ stand):
 **Folders** default to `res://config/`, `res://graphics/`, `res://audio/`,
 `res://maps/`, `res://items/`, `res://quests/`, `res://pokemon/`,
 `res://types/`, `res://moves/`, `res://abilities/`, `res://natures/`,
-`res://dex/` and `res://encounters/`. Change them in *Project
+`res://ribbons/`, `res://dex/` and `res://encounters/`. Change them in *Project
 Settings → wildgrass/paths*.
 
 **Studio projects**: a project with a `project.studio` file runs as it is.
@@ -67,9 +67,9 @@ layer's scenes
 (`addons/wildgrass/studio/look/`) to draw them as Studio does
 ([feature 27](docs/design/27-studio-look.md)).
 
-Its species, types, moves, abilities and natures likewise become the game's
-resources, their texts translation keys in `locale/data.csv`, the species'
-pictures and cries copied in ([feature 23](docs/design/23-party.md)):
+Its species, types, moves, abilities, natures and ribbons likewise become
+the game's resources, their texts translation keys in `locale/data.csv`,
+the species' pictures and cries copied in ([feature 23](docs/design/23-party.md)):
 
 ```bash
 godot --headless --path <game> -s res://addons/wildgrass/studio/import_data.gd -- <Studio Data folder>
@@ -282,6 +282,11 @@ priority, flags, effects, contests), `WgAbility` and `WgNature` resources in
 `res://moves/`, `res://abilities/`, `res://natures/`, or registered; the
 engine ships none. The experience of each curve by `WgExperience`, up to
 `config/pokemon.json`'s `max_level` (100).
+
+**Ribbons**: `WgRibbon` resources (name, description, the title it gives, its
+picture) in `res://ribbons/`, or registered; a Pokémon's `ribbons` and its
+`title_ribbon`, shown on the summary's Ribbons page
+([feature 26](docs/design/26-summary.md)).
 
 ```gdscript
 Wildgrass.moves.find(&"thunder_punch").has_flag(&"punch")

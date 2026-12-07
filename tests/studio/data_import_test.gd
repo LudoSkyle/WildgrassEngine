@@ -656,3 +656,65 @@ func test_types_and_their_names() -> void:
 	assert_int(_importer.write_types()).is_equal(1)
 	var fire := load(_world.sandbox.root + "types/fire.tres") as WgType
 	assert_array([fire.name, fire.factor_against(&"grass")]).is_equal(["type.fire.name", 2.0])
+
+
+func test_ribbons_become_the_game_s_their_texts_keyed_an_empty_title_none() -> void:
+	_texts(
+		100075,
+		{0: "Kalos Champion Ribbon,Ruban Maître de Kalos", 1: "Champion Ribbon,Ruban Maître"}
+	)
+	_texts(100076, {0: "For the Champion.,Pour le Maître.", 1: "Also.,Aussi."})
+	_texts(100077, {0: "the Kalos Champion,le Maître de Kalos", 1: ","})
+	_world.sandbox.write("graphics/interface/ribbons/kalos_champion_ribbon.png", "ribbon")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "game/graphics/")
+	assert_int(_importer.write_ribbons()).is_equal(107)
+	var kalos := load(_world.sandbox.root + "ribbons/kalos_champion.tres") as WgRibbon
+	var game := _world.sandbox.root + "game/graphics/interface/ribbons/"
+	(
+		assert_array(
+			[kalos.id, kalos.number, kalos.name, kalos.description, kalos.title, kalos.picture_path]
+		)
+		. is_equal(
+			[
+				&"kalos_champion",
+				0,
+				"ribbon.kalos_champion.name",
+				"ribbon.kalos_champion.description",
+				"ribbon.kalos_champion.title",
+				game + "kalos_champion_ribbon.png"
+			]
+		)
+	)
+	assert_str(FileAccess.get_file_as_string(game + "kalos_champion_ribbon.png")).is_equal("ribbon")
+	# A title line saying nothing: no title; a picture Studio has not: none.
+	var champion := load(_world.sandbox.root + "ribbons/champion.tres") as WgRibbon
+	assert_array([champion.number, champion.title, champion.picture_path]).is_equal([1, "", ""])
+	var last := load(_world.sandbox.root + "ribbons/once_in_a_lifetime.tres") as WgRibbon
+	assert_int(last.number).is_equal(106)
+	_importer.write_translations()
+	var words := FileAccess.get_file_as_string(_world.sandbox.root + "locale/data.csv")
+	for line: String in [
+		"ribbon.kalos_champion.name,Kalos Champion Ribbon,Ruban Maître de Kalos",
+		"ribbon.kalos_champion.title,the Kalos Champion,le Maître de Kalos",
+		"ribbon.champion.description,Also.,Aussi."
+	]:
+		assert_str(words).contains(line)
+	assert_str(words).not_contains("ribbon.champion.title")
+
+
+func test_the_summary_s_config_as_studio_s_settings_unless_the_game_has_its_own() -> void:
+	_world.sandbox.write_json(
+		"Data/configs/settings_config.json",
+		{"showContestSummaryPage": true, "showRibbonsSummaryPage": false}
+	)
+	_world.sandbox.write_json("Data/configs/conditions.json", {"max_condition_value": 200})
+	var path := _world.sandbox.root + "config/summary.json"
+	assert_str(_importer.write_summary_config()).is_equal(path)
+	assert_that(JSON.parse_string(FileAccess.get_file_as_string(path))).is_equal(
+		{"contest_page": true, "ribbons_page": false, "max_condition": 200.0}
+	)
+	assert_str(_importer.write_summary_config()).is_empty()
+	# Without Studio's: no pages, the conditions' limit 255.
+	assert_dict(StudioData.summary_config({}, {})).is_equal(
+		{"contest_page": false, "ribbons_page": false, "max_condition": 255}
+	)

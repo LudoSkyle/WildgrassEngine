@@ -132,3 +132,55 @@ func test_the_pokemon_config_s_max_level() -> void:
 	_world.config.register(&"pokemon", WgPokemonConfig, "pokemon")
 	assert_int((_world.config.get_config(&"pokemon") as WgPokemonConfig).max_level).is_equal(100)
 	assert_array(_world.logged).contains(["WARN pokemon.json: max_level 0 is below 1; using 100"])
+
+
+func _ribbon(id: StringName, title := "") -> WgRibbon:
+	var ribbon := WgRibbon.new()
+	ribbon.id = id
+	ribbon.title = title
+	return ribbon
+
+
+func test_ribbons_registered_then_the_folder_s_then_a_source_s() -> void:
+	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "ribbons")
+	ResourceSaver.save(_ribbon(&"", "the Champion"), _world.sandbox.root + "ribbons/champion.tres")
+	var effort := _ribbon(&"effort")
+	_world.services.ribbons.register(effort)
+	_world.services.ribbons.add_source(
+		func(id: StringName) -> WgRibbon: return _ribbon(&"") if id == &"alert" else null,
+		func() -> Array: return [&"alert"]
+	)
+	var ribbons := _world.services.ribbons
+	assert_object(ribbons.find(&"effort")).is_same(effort)
+	assert_str(ribbons.find(&"champion").id).is_equal("champion")
+	assert_array([ribbons.find(&"champion").gives_title(), effort.gives_title()]).is_equal(
+		[true, false]
+	)
+	assert_array([ribbons.has(&"alert"), ribbons.has(&"careless")]).is_equal([true, false])
+	assert_array(_world.logged).is_empty()
+	assert_object(ribbons.find(&"careless")).is_null()
+	assert_object(ribbons.find(&"careless")).is_null()
+	assert_array(_world.logged).is_equal(["ERROR unknown ribbon 'careless'"])
+
+
+func test_a_ribbon_s_picture_is_read_when_shown_and_its_file_s_name_saved() -> void:
+	var file := _world.sandbox.root + "effort_ribbon.png"
+	Image.create(4, 3, false, Image.FORMAT_RGBA8).save_png(file)
+	var effort := _ribbon(&"effort")
+	effort.picture_path = file
+	var saved := _world.sandbox.root + "effort.tres"
+	ResourceSaver.save(effort, saved)
+	assert_bool(FileAccess.get_file_as_string(saved).contains("Image")).is_false()
+	assert_object(effort.picture).is_not_null()
+	assert_int(effort.picture.get_width()).is_equal(4)
+	assert_object(effort.picture).is_same(effort.picture)
+	# None at its path: told once, then none.
+	var lost := _ribbon(&"lost")
+	lost.picture_path = _world.sandbox.root + "lost.png"
+	assert_object(lost.picture).is_null()
+	assert_str(lost.picture_path).is_empty()
+	# One without a path keeps the picture it was given.
+	var given := ImageTexture.create_from_image(Image.create(2, 2, false, Image.FORMAT_RGBA8))
+	var drawn := _ribbon(&"drawn")
+	drawn.picture = given
+	assert_object(drawn.picture).is_same(given)

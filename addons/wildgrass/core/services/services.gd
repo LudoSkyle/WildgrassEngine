@@ -39,6 +39,8 @@ var types: WgTypesService
 var moves: WgMovesService
 var abilities: WgAbilitiesService
 var natures: WgNaturesService
+## The ribbons a Pokémon may wear (feature 26).
+var ribbons: WgRibbonsService
 ## The player as a trainer.
 var trainer: WgTrainerService
 ## Makes Pokémon and binds them to the game's data.
@@ -121,6 +123,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	moves = make(&"moves", WgMovesService, [paths, log])
 	abilities = make(&"abilities", WgAbilitiesService, [paths, log])
 	natures = make(&"natures", WgNaturesService, [paths, log])
+	ribbons = make(&"ribbons", WgRibbonsService, [paths, log])
 	battles = make(&"battles", WgBattlesService, [log, config, types, moves])
 	pokedex = make(&"pokedex", WgPokedexService, [paths, log, config, species])
 	bag = make(&"bag", WgBagService, [log, hooks, items, quests])

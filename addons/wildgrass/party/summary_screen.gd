@@ -1,10 +1,12 @@
 ## A Pokémon's summary (feature 26): on top, its picture, name, gender,
-## ball, shiny and Pokérus marks and status; then a page among Memo, Stats
-## and Moves, turned with left and right. Up and down show the list's
-## previous and next Pokémon, its cry playing. On Moves, confirm picks
-## moves to put them in another order. Cancel closes. The engine's scene
-## uses Godot's default theme; a game points `wildgrass/screens/summary`
-## to its own.
+## ball, shiny and Pokérus marks and status; then a page among Memo, Stats,
+## Moves, and Contest and Ribbons when the `summary` config shows them (never
+## in a battle), turned with left and right. Up and down show the list's
+## previous and next Pokémon, its cry playing. On Moves and Contest, confirm
+## picks moves to put them in another order (Contest then shows the move's
+## appeal); on Ribbons, it picks a ribbon, whose title confirm gives or takes
+## back. Cancel closes. The engine's scene uses Godot's default theme; a game
+## points `wildgrass/screens/summary` to its own.
 ##
 ## A look (Studio's, feature 27) draws it its own way and keeps the rest:
 ## it replaces `_show_pokemon()` (the top block, then the page),
@@ -14,14 +16,21 @@
 ##
 ## `Wildgrass.screens.open(&"summary", {"pokemon": …})`; arguments:
 ## `pokemon`; `list`, the Pokémon one may move through (`[pokemon]`) and
-## `index`, its place there; the services (the engine's): `texts`,
+## `index`, its place there; `battle` (false): true in a battle, no
+## contest nor ribbons page; the services (the engine's): `texts`,
 ## `dialogue`, `species`, `types`, `moves`, `abilities`, `natures`,
-## `items`, `zones`, `pokedex`, `maker` (the engine's `pokemon`), `audio`,
-## `config`.
+## `ribbons`, `items`, `zones`, `pokedex`, `maker` (the engine's `pokemon`),
+## `audio`, `config`.
 class_name WgSummaryScreen
 extends WgScreen
 
-const PAGES: Array[StringName] = [&"memo", &"stats", &"moves"]
+## Every page, in order; `pages` are those shown.
+const ALL_PAGES: Array[StringName] = [&"memo", &"stats", &"moves", &"contest", &"ribbons"]
+## The contest conditions the contest page draws, in the reference's order.
+const CONDITIONS: Array[StringName] = [&"cool", &"beautiful", &"cute", &"clever", &"tough"]
+## The ribbons page: so many a row, so many rows shown.
+const RIBBON_COLUMNS := 4
+const RIBBON_ROWS := 3
 const STATS: Array[StringName] = [
 	&"attack", &"defense", &"special_attack", &"special_defense", &"speed"
 ]
@@ -92,6 +101,21 @@ const MOVE_PLACES: Array[Vector2] = [
 	"page_memo": "wg.summary.page_memo",
 	"page_stats": "wg.summary.page_stats",
 	"page_moves": "wg.summary.page_moves",
+	"page_contest": "wg.summary.page_contest",
+	"page_ribbons": "wg.summary.page_ribbons",
+	"key_title": "wg.summary.key_title",
+	"cool": "wg.summary.cool",
+	"beautiful": "wg.summary.beautiful",
+	"cute": "wg.summary.cute",
+	"clever": "wg.summary.clever",
+	"tough": "wg.summary.tough",
+	"sheen": "wg.summary.sheen",
+	"condition": "wg.summary.condition",
+	"appeal": "wg.summary.appeal",
+	"jam": "wg.summary.jam",
+	"no_ribbons": "wg.summary.no_ribbons",
+	"title": "wg.summary.title",
+	"no_title": "wg.summary.no_title",
 }
 @export var status_texts: Dictionary[StringName, String] = {
 	&"poison": "wg.status.poison",
@@ -106,12 +130,21 @@ var pokemon: WgPokemon
 ## The Pokémon one may move through, and the place of the one shown.
 var list: Array[WgPokemon] = []
 var index := 0
-## The page shown, among `PAGES`.
+## The pages shown, in order, among `ALL_PAGES`; the page shown, among them.
+var pages: Array[StringName] = [&"memo", &"stats", &"moves"]
 var page_shown: StringName = &"memo"
-## True while moves are picked; the move under the cursor, the one held.
+## True in a battle: no contest nor ribbons page.
+var battle := false
+## True while moves are picked, on Moves or Contest; the move under the
+## cursor, the one held.
 var picking := false
 var move_cursor := 0
 var move_held := -1
+## True while a ribbon is picked; the ribbon under the cursor (-1: none),
+## and the first ribbon of the rows shown.
+var picking_ribbon := false
+var ribbon_cursor := -1
+var ribbon_offset := 0
 
 var texts: WgTextsService
 var species: WgSpeciesService
@@ -119,6 +152,7 @@ var types: WgTypesService
 var moves: WgMovesService
 var abilities: WgAbilitiesService
 var natures: WgNaturesService
+var ribbons: WgRibbonsService
 var items: WgItemsService
 var zones: WgZonesService
 var pokedex: WgPokedexService
@@ -144,6 +178,7 @@ func _on_open(args: Dictionary) -> void:
 	moves = services.moves
 	abilities = services.abilities
 	natures = services.natures
+	ribbons = services.ribbons
 	items = services.items
 	zones = services.zones
 	pokedex = services.pokedex
@@ -159,13 +194,30 @@ func _on_open(args: Dictionary) -> void:
 	if not pokemon in list:
 		list.push_front(pokemon)
 	index = list.find(pokemon)
+	battle = bool(args.get("battle", false))
+	pages = shown_pages(_config(), battle)
 	_show_pokemon()
 	_cry()
+
+
+## The pages `config` shows, in order: the contest and ribbons pages as it
+## says, never in a battle.
+static func shown_pages(summary_config: WgSummaryConfig, in_battle: bool) -> Array[StringName]:
+	var shown: Array[StringName] = []
+	for id in ALL_PAGES:
+		if id == &"contest" and (in_battle or not summary_config.contest_page):
+			continue
+		if id == &"ribbons" and (in_battle or not summary_config.ribbons_page):
+			continue
+		shown.append(id)
+	return shown
 
 
 func _on_input(event: InputEvent) -> bool:
 	if picking:
 		return _pick_input(event)
+	if picking_ribbon:
+		return _ribbon_input(event)
 	if dialogue.is_action(event, "cancel"):
 		close()
 	elif dialogue.is_action(event, "left"):
@@ -177,21 +229,41 @@ func _on_input(event: InputEvent) -> bool:
 	elif dialogue.is_action(event, "down"):
 		_switch(1)
 	elif dialogue.is_action(event, "confirm"):
-		if page_shown == &"moves" and not pokemon.moves.is_empty():
-			picking = true
-			move_cursor = clampi(move_cursor, 0, pokemon.moves.size() - 1)
-			_show_page()
+		_confirm()
 	else:
 		return false
 	return true
 
 
-## The page `step` pages on, round; an egg stays on Memo.
+## Confirm, not picking: on Moves and Contest, picks moves; on Ribbons,
+## picks the first ribbon (none: the buzzer, as the reference).
+func _confirm() -> void:
+	if page_shown in [&"moves", &"contest"] and not pokemon.moves.is_empty():
+		picking = true
+		move_cursor = clampi(move_cursor, 0, pokemon.moves.size() - 1)
+		_show_page()
+	elif page_shown == &"ribbons":
+		if pokemon.ribbons.is_empty():
+			take_quietly()
+			_buzz()
+			return
+		picking_ribbon = true
+		ribbon_cursor = 0
+		_show_page()
+
+
+## The page `step` pages on among those shown, round; an egg stays on Memo.
 func _turn(step: int) -> void:
 	if pokemon.is_egg():
 		return
-	page_shown = PAGES[wrapi(PAGES.find(page_shown) + step, 0, PAGES.size())]
+	page_shown = neighbour_page(step)
 	_show_page()
+
+
+## The page `step` pages on from the one shown, among those shown, round.
+func neighbour_page(step: int) -> StringName:
+	var at := maxi(pages.find(page_shown), 0)
+	return pages[wrapi(at + step, 0, pages.size())]
 
 
 ## The list's Pokémon `step` places on, round; an egg shows Memo.
@@ -242,6 +314,94 @@ func _pick_input(event: InputEvent) -> bool:
 		return false
 	_show_page()
 	return true
+
+
+## Keys while a ribbon is picked: left and right one ribbon, up and down a
+## row, kept within the ribbons (a key that moves nothing is silent: the
+## reference sounds the cursor all the same); the rows shown follow the
+## cursor a row at a time, a row below it shown while there is one.
+## Confirm gives the ribbon's title, or takes it back (none: the buzzer);
+## cancel stops picking.
+func _ribbon_input(event: InputEvent) -> bool:
+	if dialogue.is_action(event, "cancel"):
+		picking_ribbon = false
+		ribbon_cursor = -1
+		ribbon_offset = 0
+	elif dialogue.is_action(event, "confirm"):
+		_give_title()
+		return true
+	else:
+		var step := _ribbon_step(event)
+		if step == 0:
+			return false
+		var moved := clampi(ribbon_cursor + step, 0, pokemon.ribbons.size() - 1)
+		if moved == ribbon_cursor:
+			take_quietly()
+			return true
+		ribbon_cursor = moved
+		ribbon_offset = rows_shown_from(ribbon_cursor, ribbon_offset)
+	_show_page()
+	return true
+
+
+## How far a key moves the ribbon cursor: 0 for a key that does not.
+func _ribbon_step(event: InputEvent) -> int:
+	for pair: Array in [
+		["left", -1], ["right", 1], ["up", -RIBBON_COLUMNS], ["down", RIBBON_COLUMNS]
+	]:
+		if dialogue.is_action(event, pair[0]):
+			return pair[1]
+	return 0
+
+
+## The first ribbon of the rows shown, `offset` before, once the cursor is
+## on ribbon `cursor`: a row on when it reaches the last row shown, a row
+## back when it leaves the first, as the reference.
+static func rows_shown_from(cursor: int, offset: int) -> int:
+	if cursor >= offset + RIBBON_COLUMNS * (RIBBON_ROWS - 1):
+		return offset + RIBBON_COLUMNS
+	if cursor < offset:
+		return offset - RIBBON_COLUMNS
+	return offset
+
+
+## The ribbon under the cursor becomes the Pokémon's title, or stops being
+## it; a ribbon that gives none sounds the buzzer.
+func _give_title() -> void:
+	var ribbon := picked_ribbon()
+	if ribbon == null or not ribbon.gives_title():
+		take_quietly()
+		_buzz()
+		return
+	pokemon.title_ribbon = &"" if pokemon.title_ribbon == ribbon.id else ribbon.id
+	_show_page()
+
+
+## The ribbon under the cursor; null if none is picked or it is unknown.
+func picked_ribbon() -> WgRibbon:
+	if ribbon_cursor < 0:
+		return null
+	return ribbon_of(pokemon.ribbons[ribbon_cursor])
+
+
+func ribbon_of(id: StringName) -> WgRibbon:
+	return ribbons.find(id) if ribbons != null else null
+
+
+## The ribbon's title line: `Title:` then the Pokémon's name and the title,
+## or that it gives none.
+func title_line(ribbon: WgRibbon) -> String:
+	var said := (
+		"%s %s" % [_label(pokemon.display_name()), _label(ribbon.title)]
+		if ribbon.gives_title()
+		else _word("no_title")
+	)
+	return "%s %s" % [_word("title"), said]
+
+
+func _buzz() -> void:
+	if audio != null:
+		audio.play(&"buzzer")
 
 
 ## The move two places up from `at` among `count`, as the reference: from
@@ -300,6 +460,10 @@ func _show_page() -> void:
 			_show_stats(holder)
 		&"moves":
 			_show_moves(holder)
+		&"contest":
+			_show_contest(holder)
+		&"ribbons":
+			_show_ribbons(holder)
 	for at in range(_labels_used, _labels.size()):
 		_labels[at].visible = false
 	for at in range(_bars_used, _bars.size()):
@@ -404,32 +568,10 @@ func _numbers(holder: Node, line: int, stat: StringName) -> void:
 	)
 
 
+## Moves: the four moves, their type and PP, the move under the cursor's
+## details.
 func _show_moves(holder: Node) -> void:
-	for at in pokemon.moves.size():
-		var slot := pokemon.moves[at]
-		var move: WgMove = _move(slot.move)
-		var place := MOVE_PLACES[at] if at < MOVE_PLACES.size() else MOVE_PLACES[0]
-		var shown := _text(
-			holder,
-			place,
-			150,
-			(
-				"%s%s"
-				% [
-					"> " if picking and at == move_cursor else "",
-					_label(move.name) if move != null else String(slot.move)
-				]
-			)
-		)
-		if at == move_held:
-			shown.modulate = Color(0.5, 0.95, 0.5)
-		_text(
-			holder,
-			place + Vector2(0, 14),
-			70,
-			", ".join(_type_names([move.type])) if move != null else ""
-		)
-		_text(holder, place + Vector2(70, 14), 80, "%s %d/%d" % [_word("pp"), slot.pp, slot.max_pp])
+	_list_moves(holder, false)
 	if pokemon.moves.is_empty():
 		return
 	var cursor := clampi(move_cursor, 0, pokemon.moves.size() - 1)
@@ -450,31 +592,143 @@ func _show_moves(holder: Node) -> void:
 	)
 
 
-## The keys' line: what each key does now.
+## Contest: the moves, their condition and PP; while picking, the move under
+## the cursor's condition, appeal, jamming and what it does in contests,
+## else the Pokémon's conditions and sheen.
+func _show_contest(holder: Node) -> void:
+	_list_moves(holder, true)
+	if not picking:
+		for at in CONDITIONS.size():
+			var condition := CONDITIONS[at]
+			_line(
+				holder, at, 0, _word(String(condition)), str(pokemon.conditions.get(condition, 0))
+			)
+		_line(
+			holder, CONDITIONS.size(), 0, _word("sheen"), str(pokemon.conditions.get(&"sheen", 0))
+		)
+		return
+	var cursor := clampi(move_cursor, 0, pokemon.moves.size() - 1)
+	var move: WgMove = _move(pokemon.moves[cursor].move)
+	if move == null:
+		return
+	_line(holder, 0, 0, _word("condition"), _condition_word(move.contest_condition))
+	_line(holder, 1, 0, _word("appeal"), str(move.appeal))
+	_line(holder, 2, 0, _word("jam"), str(move.jam))
+	_text(
+		holder,
+		Vector2(COLUMNS[0], FIRST_LINE + 3 * LINE),
+		COLUMNS[1] + COLUMN_WIDTH - COLUMNS[0],
+		_label(move.contest_description)
+	)
+
+
+## A move's contest condition's word; empty for none.
+func _condition_word(condition: StringName) -> String:
+	return _word(String(condition)) if condition in CONDITIONS else ""
+
+
+## Ribbons: the rows shown, a ribbon's name each, the picked one marked
+## and the title's with a star; the picked one's name, description and
+## title; or that it has none.
+func _show_ribbons(holder: Node) -> void:
+	if pokemon.ribbons.is_empty():
+		_text(
+			holder,
+			Vector2(COLUMNS[0], FIRST_LINE + 2 * LINE),
+			2 * COLUMN_WIDTH,
+			_word("no_ribbons")
+		)
+		return
+	for at in RIBBON_COLUMNS * RIBBON_ROWS:
+		var shown := ribbon_offset + at
+		if shown >= pokemon.ribbons.size():
+			break
+		var ribbon := ribbon_of(pokemon.ribbons[shown])
+		var marks := (
+			("> " if shown == ribbon_cursor else "")
+			+ ("* " if pokemon.title_ribbon == pokemon.ribbons[shown] else "")
+		)
+		_text(
+			holder,
+			Vector2(COLUMNS[at % 2], FIRST_LINE + floori(at / 2.0) * LINE),
+			COLUMN_WIDTH,
+			marks + (_label(ribbon.name) if ribbon != null else String(pokemon.ribbons[shown]))
+		)
+	var picked := picked_ribbon()
+	if picked == null:
+		return
+	_text(holder, Vector2(13, 138), 294, _label(picked.name))
+	_text(holder, Vector2(13, 154), 294, _label(picked.description))
+	_text(holder, Vector2(13, 186), 294, title_line(picked))
+
+
+## The four moves, each its name, type (its contest condition on Contest)
+## and PP; the one under the cursor marked while picking.
+func _list_moves(holder: Node, contest: bool) -> void:
+	for at in pokemon.moves.size():
+		var slot := pokemon.moves[at]
+		var move: WgMove = _move(slot.move)
+		var place := MOVE_PLACES[at] if at < MOVE_PLACES.size() else MOVE_PLACES[0]
+		var shown := _text(
+			holder,
+			place,
+			150,
+			(
+				"%s%s"
+				% [
+					"> " if picking and at == move_cursor else "",
+					_label(move.name) if move != null else String(slot.move)
+				]
+			)
+		)
+		if at == move_held:
+			shown.modulate = Color(0.5, 0.95, 0.5)
+		var kind := ""
+		if move != null:
+			kind = (
+				_condition_word(move.contest_condition)
+				if contest
+				else ", ".join(_type_names([move.type]))
+			)
+		_text(holder, place + Vector2(0, 14), 70, kind)
+		_text(holder, place + Vector2(70, 14), 80, "%s %d/%d" % [_word("pp"), slot.pp, slot.max_pp])
+
+
+## The keys' line: what each key does now; a key that does nothing is not
+## named.
 func _show_keys() -> void:
 	if picking:
 		_put(keys, "%s  %s" % [_word("key_switch"), _word("key_cancel")])
 		return
+	if picking_ribbon:
+		var ribbon := picked_ribbon()
+		_put(
+			keys,
+			(
+				"%s  %s" % [_word("key_title"), _word("key_cancel")]
+				if ribbon != null and ribbon.gives_title()
+				else _word("key_cancel")
+			)
+		)
+		return
 	var parts: Array[String] = []
 	if list.size() > 1:
 		parts.append(_word("key_next"))
-	if not pokemon.is_egg():
-		parts.append(
-			(
-				"< "
-				+ _word("page_" + String(PAGES[wrapi(PAGES.find(page_shown) - 1, 0, PAGES.size())]))
-			)
-		)
-		parts.append(
-			(
-				_word("page_" + String(PAGES[wrapi(PAGES.find(page_shown) + 1, 0, PAGES.size())]))
-				+ " >"
-			)
-		)
-	if page_shown == &"moves" and not pokemon.moves.is_empty():
+	if not pokemon.is_egg() and pages.size() > 1:
+		parts.append("< " + _word("page_" + String(neighbour_page(-1))))
+		parts.append(_word("page_" + String(neighbour_page(1))) + " >")
+	if can_select():
 		parts.append(_word("key_select"))
 	parts.append(_word("key_quit"))
 	_put(keys, "  ".join(parts))
+
+
+## True if confirm picks something on the page shown: a move on Moves and
+## Contest, a ribbon on Ribbons.
+func can_select() -> bool:
+	if page_shown in [&"moves", &"contest"]:
+		return not pokemon.moves.is_empty()
+	return page_shown == &"ribbons" and not pokemon.ribbons.is_empty()
 
 
 ## Its memo: when and where it was caught, at which level.
