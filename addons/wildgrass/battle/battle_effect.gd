@@ -37,6 +37,12 @@ func count_down() -> void:
 		counter -= 1
 
 
+## The action its battler must take this turn, chosen by no one (a
+## two-turn move's second turn, a recharge); null: none.
+func forced_choice(_battle: WgBattle) -> WgBattleChoice:
+	return null
+
+
 ## `user` tries to use `move`: `PREVENT` stops it (its message given).
 func on_move_prevention_user(
 	_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove

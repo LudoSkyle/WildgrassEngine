@@ -1210,6 +1210,55 @@ effect, missed, no target, the user kept from moving); the history; the
 config's wrong numbers reset. Mutations: each rule of each procedure,
 each check's order and reason, the config's checks.
 
+### Batch 5b: turns
+
+**A forced action.** An effect may choose its battler's action
+(`forced_choice`, a new hook): a two-turn move's second turn, a
+recharge, a rampage. Then `has_chosen()` is true with no choice, so the
+battle screen shows no menu, and the wild AI asks nothing. A forced move
+spends no PP (`WgBattleChoice.forced`). A move stopped before it starts
+(asleep, paralysed, flinched) now calls `on_failure` with the reason
+`usable_by_user`. A charge or a rampage stopped that way ends, as in
+the main games. The reference counts some of them on through sleep and
+flinching, by a rule that names the opposite of what it does.
+
+- **Two-turn moves** (`2turns`):
+  - **First turn:** "{pokemon} used Fly!", then its own words
+    (`wg.battle.charge.<move>`). Skull Bash raises its Defense
+    (`charge_stages`). Fly, Bounce, Dig, Dive, Phantom Force and Shadow
+    Force put their user out of reach (`out_of_reach_moves`): a move not
+    in its list misses it ("avoided"). Earthquake reaches a Pokémon
+    underground, Thunder one flying. The weather's and terrain's moves
+    reach anyone.
+  - **Second turn:** used again, as `basic` (accuracy, damage, its added
+    effect). Stopped (asleep, missed, no target), the charge is lost.
+  - Solar Blade has no words in the reference; here it says Solar Beam's
+    line. Freeze Shock's line is Studio's 19:866, where its neighbours
+    are; the reference reads a line of file 59 that is about PP.
+- **Solar Beam:** a two-turn move until the weather (batch 5e):
+  - at once in the sun;
+  - half its power in rain, sand or hail.
+- **Recharge** (`reload`): once the move has hit, the next turn is
+  forced: "{pokemon} must recharge!" (19:851), with no "used". Missed or
+  kept off: no recharge.
+- **Rampage** (`outrage`): 2 or 3 turns in all (`rampage_turns`), then
+  the user is confused (19:345), unless it already is. Stopped before
+  its last turn: no confusion. Stopped at its last: confused.
+- **Future Sight:** checked at once (immunity, accuracy), no damage.
+  "{pokemon} foresaw an attack!" (19:1080). At the end of the turn after
+  next (`future_turns` 3), whoever stands at that position takes it:
+  "{pokemon} took the Future Sight attack!" (19:1086). Its accuracy,
+  immunity and damage are counted then, from its user as it is then. A
+  position already foreseen: "But it failed!". Doom Desire says the same
+  line, as the reference's.
+
+A ball thrown at a Pokémon out of reach is refused in the bag: "It's no
+good! It's impossible to aim at a Pokémon that's not in sight!" (20:52,
+step 4's note), `wg.bag.out_of_sight`.
+
+Words: `wg.battle.charge.<move>` (14 moves), `must_recharge`, `foresaw`,
+`took_attack`, `wg.bag.out_of_sight`.
+
 ## Decisions for Ludovic
 
 1. **Which numbers by default?** The reference mixes older games' numbers.
@@ -1320,6 +1369,8 @@ each check's order and reason, the config's checks.
 | "It's a one-hit KO!" comes after the faint. | Before it (step 5). |
 | Explosion's user survives when it misses or when no target is reached for another reason than immunity. | It faints whenever it reaches no target, unless none is left (step 5). |
 | Psyshock is a physical move for the whole engine: a burn halves it, Reflect reduces it. | A special move hitting the Defense (step 5). |
+| A two-turn move, a recharge or a rampage whose user falls asleep or flinches is counted on through it, by a rule that does the opposite of its name: Hyper Beam can recharge for several turns. | Stopped, it ends (step 5b). |
+| Freeze Shock's charge reads a line about PP; Solar Blade says nothing. | Freeze Shock's own line (19:866); Solar Blade says Solar Beam's (step 5b). |
 | Brick Break's end of Reflect is said twice; Aurora Veil's end says Safeguard's line. | With the walls (step 5d). |
 
 ## Not here

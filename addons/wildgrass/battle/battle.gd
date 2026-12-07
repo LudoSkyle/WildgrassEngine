@@ -236,9 +236,10 @@ func choose(choice: WgBattleChoice) -> Array[WgBattleEvent]:
 	return _take_events()
 
 
-## True once the player has chosen this turn (or lost it running away).
+## True once the player has chosen this turn (or lost it running away),
+## or an effect chooses for it (a two-turn move's second turn).
 func has_chosen() -> bool:
-	return _choice != null or _turn_lost
+	return _choice != null or _turn_lost or _forced(active(0)) != null
 
 
 ## Plays a turn: the foe chooses, every action in order, the end of turn.
@@ -252,8 +253,11 @@ func play_turn() -> Array[WgBattleEvent]:
 		battler.attack_order = -1
 	_meet()
 	var actions: Array[Dictionary] = []
-	if _choice != null:
-		actions.append(_action(active(0), _choice))
+	var own_choice := _forced(active(0))
+	if own_choice == null:
+		own_choice = _choice
+	if own_choice != null:
+		actions.append(_action(active(0), own_choice))
 	for foe: WgBattler in sides[1]:
 		if foe.on_field() and foe.is_alive():
 			actions.append(_action(foe, _wild_choice(foe)))
@@ -559,6 +563,8 @@ static func _before(a: Dictionary, b: Dictionary) -> bool:
 func _move_of(battler: WgBattler, choice: WgBattleChoice) -> WgMove:
 	if choice.kind != &"move":
 		return null
+	if choice.forced != null:
+		return choice.forced
 	if choice.move < 0 or choice.move >= battler.moves.size():
 		return struggle()
 	var found: WgMove = moves.find(battler.moves[choice.move].move) if moves != null else null
@@ -600,6 +606,7 @@ func use_move(
 	var procedure := procedures.procedure_for(move)
 	for effect in each_effects([user]):
 		if effect.on_move_prevention_user(self, user, targets, move) == WgBattleEffect.PREVENT:
+			procedure.on_failure(self, user, move, targets, &"usable_by_user")
 			user.remember(move, turn, false)
 			return
 		if not user.is_alive():
@@ -633,6 +640,9 @@ func _targets(user: WgBattler, move: WgMove, side: int, position: int) -> Array[
 ## The wild AI (the reference's level 0): a usable move at random; with none,
 ## Struggle.
 func _wild_choice(battler: WgBattler) -> WgBattleChoice:
+	var forced := _forced(battler)
+	if forced != null:
+		return forced
 	var usable := usable_moves(battler)
 	var index := usable[random.randi_range(0, usable.size() - 1)] if not usable.is_empty() else -1
 	return WgBattleChoice.use(index, 0, 0)
@@ -723,6 +733,17 @@ func _faint(battler: WgBattler) -> void:
 ## The end of turn: each effect's event, in the reference's order, those on
 ## the field by speed (a tie drawn); then every counter goes down; then the
 ## foe's fainted Pokémon are replaced.
+## The action an effect forces on `battler` this turn; null if none.
+func _forced(battler: WgBattler) -> WgBattleChoice:
+	if battler == null:
+		return null
+	for effect in each_effects([battler]):
+		var forced := effect.forced_choice(self)
+		if forced != null:
+			return forced
+	return null
+
+
 func _end_turn() -> void:
 	var order := fighting()
 	var ties := {}

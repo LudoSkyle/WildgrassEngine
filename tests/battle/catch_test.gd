@@ -303,6 +303,21 @@ func test_a_ball_refused_with_no_room_anywhere() -> void:
 	assert_str(BattleBag.item_refusal(battle, &"poke_ball")).is_equal("wg.bag.no_room")
 
 
+func test_a_ball_refused_at_a_pokemon_out_of_reach() -> void:
+	_ball(&"poke_ball")
+	var battle := _world.battle(
+		[_world.make(&"plainmon", [&"splash"])], [_world.make(&"flamon", [&"fly"])]
+	)
+	battle.start()
+	battle.choose(WgBattleChoice.use(0))
+	battle.play_turn()
+	assert_str(BattleBag.item_refusal(battle, &"poke_ball")).is_equal("wg.bag.out_of_sight")
+	# Back after its blow.
+	battle.choose(WgBattleChoice.use(0))
+	battle.play_turn()
+	assert_str(BattleBag.item_refusal(battle, &"poke_ball")).is_equal("")
+
+
 func test_the_one_caught_kept_with_its_ball_its_level_what_its_ball_does_then_received() -> void:
 	var quests := FakeQuests.new(_world.logger, _world.hooks, _world.paths)
 	_world.battles.quests = quests

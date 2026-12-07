@@ -1473,6 +1473,159 @@ msgstr "The wild {pokemon} kept going and crashed!"
 msgid "wg.battle.crashed.foe"
 msgstr "The opposing {pokemon} kept going and crashed!"
 
+msgid "wg.battle.charge.fly"
+msgstr "{pokemon} flew up high!"
+
+msgid "wg.battle.charge.fly.wild"
+msgstr "The wild {pokemon} flew up high!"
+
+msgid "wg.battle.charge.fly.foe"
+msgstr "The opposing {pokemon} flew up high!"
+
+msgid "wg.battle.charge.bounce"
+msgstr "{pokemon} sprang up!"
+
+msgid "wg.battle.charge.bounce.wild"
+msgstr "The wild {pokemon} sprang up!"
+
+msgid "wg.battle.charge.bounce.foe"
+msgstr "The opposing {pokemon} sprang up!"
+
+msgid "wg.battle.charge.dig"
+msgstr "{pokemon} burrowed its way under the ground!"
+
+msgid "wg.battle.charge.dig.wild"
+msgstr "The wild {pokemon} burrowed its way under the ground!"
+
+msgid "wg.battle.charge.dig.foe"
+msgstr "The opposing {pokemon} burrowed its way under the ground!"
+
+msgid "wg.battle.charge.dive"
+msgstr "{pokemon} hid underwater!"
+
+msgid "wg.battle.charge.dive.wild"
+msgstr "The wild {pokemon} hid underwater!"
+
+msgid "wg.battle.charge.dive.foe"
+msgstr "The opposing {pokemon} hid underwater!"
+
+msgid "wg.battle.charge.phantom_force"
+msgstr "{pokemon} vanished instantly!"
+
+msgid "wg.battle.charge.phantom_force.wild"
+msgstr "The wild {pokemon} vanished instantly!"
+
+msgid "wg.battle.charge.phantom_force.foe"
+msgstr "The opposing {pokemon} vanished instantly!"
+
+msgid "wg.battle.charge.shadow_force"
+msgstr "{pokemon} vanished instantly!"
+
+msgid "wg.battle.charge.shadow_force.wild"
+msgstr "The wild {pokemon} vanished instantly!"
+
+msgid "wg.battle.charge.shadow_force.foe"
+msgstr "The opposing {pokemon} vanished instantly!"
+
+msgid "wg.battle.charge.razor_wind"
+msgstr "{pokemon} whipped up a whirlwind!"
+
+msgid "wg.battle.charge.razor_wind.wild"
+msgstr "The wild {pokemon} whipped up a whirlwind!"
+
+msgid "wg.battle.charge.razor_wind.foe"
+msgstr "The opposing {pokemon} whipped up a whirlwind!"
+
+msgid "wg.battle.charge.sky_attack"
+msgstr "{pokemon} became cloaked in a harsh light!"
+
+msgid "wg.battle.charge.sky_attack.wild"
+msgstr "The wild {pokemon} became cloaked in a harsh light!"
+
+msgid "wg.battle.charge.sky_attack.foe"
+msgstr "The opposing {pokemon} became cloaked in a harsh light!"
+
+msgid "wg.battle.charge.skull_bash"
+msgstr "{pokemon} tucked in its head!"
+
+msgid "wg.battle.charge.skull_bash.wild"
+msgstr "The wild {pokemon} tucked in its head!"
+
+msgid "wg.battle.charge.skull_bash.foe"
+msgstr "The opposing {pokemon} tucked in its head!"
+
+msgid "wg.battle.charge.solar_beam"
+msgstr "{pokemon} absorbed light!"
+
+msgid "wg.battle.charge.solar_beam.wild"
+msgstr "The wild {pokemon} absorbed light!"
+
+msgid "wg.battle.charge.solar_beam.foe"
+msgstr "The opposing {pokemon} absorbed light!"
+
+msgid "wg.battle.charge.solar_blade"
+msgstr "{pokemon} absorbed light!"
+
+msgid "wg.battle.charge.solar_blade.wild"
+msgstr "The wild {pokemon} absorbed light!"
+
+msgid "wg.battle.charge.solar_blade.foe"
+msgstr "The opposing {pokemon} absorbed light!"
+
+msgid "wg.battle.charge.geomancy"
+msgstr "{pokemon} is absorbing power!"
+
+msgid "wg.battle.charge.geomancy.wild"
+msgstr "The wild {pokemon} is absorbing power!"
+
+msgid "wg.battle.charge.geomancy.foe"
+msgstr "The opposing {pokemon} is absorbing power!"
+
+msgid "wg.battle.charge.ice_burn"
+msgstr "{pokemon} became cloaked in freezing air!"
+
+msgid "wg.battle.charge.ice_burn.wild"
+msgstr "The wild {pokemon} became cloaked in freezing air!"
+
+msgid "wg.battle.charge.ice_burn.foe"
+msgstr "The opposing {pokemon} became cloaked in freezing air!"
+
+msgid "wg.battle.charge.freeze_shock"
+msgstr "{pokemon} became cloaked in a freezing light!"
+
+msgid "wg.battle.charge.freeze_shock.wild"
+msgstr "The wild {pokemon} became cloaked in a freezing light!"
+
+msgid "wg.battle.charge.freeze_shock.foe"
+msgstr "The opposing {pokemon} became cloaked in a freezing light!"
+
+msgid "wg.battle.must_recharge"
+msgstr "{pokemon} must recharge!"
+
+msgid "wg.battle.must_recharge.wild"
+msgstr "The wild {pokemon} must recharge!"
+
+msgid "wg.battle.must_recharge.foe"
+msgstr "The opposing {pokemon} must recharge!"
+
+msgid "wg.battle.foresaw"
+msgstr "{pokemon} foresaw an attack!"
+
+msgid "wg.battle.foresaw.wild"
+msgstr "The wild {pokemon} foresaw an attack!"
+
+msgid "wg.battle.foresaw.foe"
+msgstr "The opposing {pokemon} foresaw an attack!"
+
+msgid "wg.battle.took_attack"
+msgstr "{pokemon} took the {move} attack!"
+
+msgid "wg.battle.took_attack.wild"
+msgstr "The wild {pokemon} took the {move} attack!"
+
+msgid "wg.battle.took_attack.foe"
+msgstr "The opposing {pokemon} took the {move} attack!"
+
 msgid "wg.battle.recoil"
 msgstr "{pokemon} is damaged by the recoil!"
 
@@ -2093,6 +2246,9 @@ msgstr "{pokemon} has been transferred to {box}!"
 
 msgid "wg.box.name"
 msgstr "Box {number}"
+
+msgid "wg.bag.out_of_sight"
+msgstr "It's no good! It's impossible to aim at a Pokémon that's not in sight!"
 
 msgid "wg.bag.no_room"
 msgstr "There's no room left for another Pokémon!"

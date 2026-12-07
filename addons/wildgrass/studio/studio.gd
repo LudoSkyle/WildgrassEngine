@@ -122,6 +122,7 @@ const LABELS: Dictionary[String, String] = {
 	"wg.save.question": "100026:15",
 	"wg.save.failed": "100026:19",
 	"wg.bag.use": "100022:0",
+	"wg.bag.out_of_sight": "100020:52",
 	"wg.bag.give": "100022:3",
 	"wg.bag.toss": "100022:1",
 	"wg.bag.sort": "100022:79",

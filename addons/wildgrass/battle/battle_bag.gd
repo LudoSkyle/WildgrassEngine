@@ -16,7 +16,12 @@ static func item_refusal(battle: WgBattle, id: StringName, party_index := -1) ->
 		return "wg.bag.not_now"
 	match item.kind:
 		&"ball":
-			return "" if battle.procedures.has_room() else "wg.bag.no_room"
+			if not battle.procedures.has_room():
+				return "wg.bag.no_room"
+			var foe := battle.active(1)
+			return (
+				"wg.bag.out_of_sight" if foe != null and foe.effect(&"out_of_reach") != null else ""
+			)
 		&"fleeing":
 			return (
 				"wg.bag.not_now"

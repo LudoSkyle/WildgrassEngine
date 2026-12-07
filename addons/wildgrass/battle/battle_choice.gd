@@ -16,6 +16,9 @@ var target_position := 0
 var party_index := -1
 ## The item used.
 var item: StringName = &""
+## The move an effect forces (a two-turn move's second turn): used without
+## its PP, whatever `move` says.
+var forced: WgMove = null
 
 
 ## Use its move `index` on the foe at `position` (side 1).
@@ -48,4 +51,12 @@ static func use_item(id: StringName, index := -1, move_index := -1) -> WgBattleC
 	choice.item = id
 	choice.party_index = index
 	choice.move = move_index
+	return choice
+
+
+## The move `forced`, by an effect, on the battler at `position` of `side`:
+## no slot, so no PP spent.
+static func force(forced_move: WgMove, side := 1, position := 0) -> WgBattleChoice:
+	var choice := use(-1, side, position)
+	choice.forced = forced_move
 	return choice
