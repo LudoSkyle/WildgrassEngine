@@ -420,6 +420,7 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 		"interface/types_fr",
 		"interface/summary/moves",
 		"interface/skill_learn/skill_learn",
+		"interface/options/arrow",
 		"battlebacks/back_cave"
 	]:
 		DirAccess.make_dir_recursive_absolute(
@@ -466,6 +467,13 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 	(
 		assert_bool(
 			FileAccess.file_exists(_world.sandbox.root + "game/interface/summary/moves.png")
+		)
+		. is_true()
+	)
+	# The options' (feature 27, step 6).
+	(
+		assert_bool(
+			FileAccess.file_exists(_world.sandbox.root + "game/interface/options/arrow.png")
 		)
 		. is_true()
 	)

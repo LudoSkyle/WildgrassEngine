@@ -135,6 +135,7 @@ const LABELS: Dictionary[String, String] = {
 	"wg.options.volume_help": "9000:30",
 	"wg.options.language": "9000:167",
 	"wg.options.language_help": "9000:168",
+	"wg.options.key_quit": "9000:115",
 	"wg.menu.pokemon": "100014:0",
 	"wg.party.selected": "100023:30",
 	"wg.party.summary": "100023:4",

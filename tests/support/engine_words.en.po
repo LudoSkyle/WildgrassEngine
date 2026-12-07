@@ -105,6 +105,9 @@ msgstr "Language"
 msgid "wg.options.language_help"
 msgstr "Choose the language of the game."
 
+msgid "wg.options.key_quit"
+msgstr ": quit"
+
 msgid "wg.save.question"
 msgstr "Would you like to save the game?"
 

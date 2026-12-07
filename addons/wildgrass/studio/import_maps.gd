@@ -112,7 +112,9 @@ func _initialize() -> void:
 					+ "wildgrass/screens/move_teaching to "
 					+ "res://addons/wildgrass/studio/look/studio_move_teaching_screen.tscn, "
 					+ "wildgrass/screens/evolution to "
-					+ "res://addons/wildgrass/studio/look/studio_evolution_screen.tscn "
+					+ "res://addons/wildgrass/studio/look/studio_evolution_screen.tscn, "
+					+ "wildgrass/screens/options to "
+					+ "res://addons/wildgrass/studio/look/studio_options_screen.tscn "
 					+ "and wildgrass/screens/location_banner to "
 					+ "res://addons/wildgrass/studio/look/studio_location_banner.tscn"
 				)

@@ -84,6 +84,10 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"pokedex/buttons": "pokedex/buttons",
 	"pokedex/key_short": "pokedex/key_short",
 	"icons/return": "icons/return",
+	"interface/options/description": "options/description",
+	"interface/options/option": "options/option",
+	"interface/options/arrow": "options/arrow",
+	"interface/options/frame": "options/frame",
 }
 
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")

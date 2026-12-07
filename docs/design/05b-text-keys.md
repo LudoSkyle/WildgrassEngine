@@ -161,6 +161,7 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.options.cries_help` | Set the volume of the Pokémon's cries. | — |
 | `wg.options.language` | Language | `9000:167` |
 | `wg.options.language_help` | Choose the language of the game. | `9000:168` |
+| `wg.options.key_quit` | : quit | `9000:115` |
 
 ## Saving
 

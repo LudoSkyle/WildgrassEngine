@@ -1,10 +1,12 @@
 ## The options: a row per option shown, its name and value, and the
-## description of the one under the cursor. Up and down move, left and right
-## change the value, applied at once, kept as the screen closes (each step
-## of a slider written, the file was written again and again); cancel
-## closes it. The engine's
-## scene uses Godot's default theme; a game points `wildgrass/screens/options`
-## to its own.
+## description of the one under the cursor. Up and down move, stopping at the
+## ends; left and right change the value, applied at once, kept as the screen
+## closes (each step of a slider written, the file was written again and
+## again); cancel closes it. A key that changes nothing makes no sound, a
+## value that cannot change plays the `buzzer`. The engine's scene uses
+## Godot's default theme; a game points `wildgrass/screens/options` to its
+## own, and a look draws the rows through `_show_rows()`, `_show_value()` and
+## `_show_cursor()`.
 ##
 ## `Wildgrass.screens.open(&"options")`; arguments: `options`, `dialogue`,
 ## `texts`, the services (the engine's).
@@ -24,7 +26,8 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 @export var value_width := 110
 
 @export_group("Texts")
-## Said in the frame chosen when confirm is pressed on `message_frame`.
+## Said in the frame chosen when confirm is pressed on `message_frame`;
+## empty: the frame's name, as Studio says it.
 @export_multiline var frame_sample_text := "wg.options.frame_sample"
 
 var options: _Options
@@ -65,7 +68,8 @@ func _on_input(event: InputEvent) -> bool:
 	if dialogue.is_action(event, "cancel"):
 		close()
 	elif dialogue.is_action(event, "confirm"):
-		_sample()
+		if not _sample():
+			take_quietly()
 	elif dialogue.is_action(event, "up"):
 		_move(-1)
 	elif dialogue.is_action(event, "down"):
@@ -88,48 +92,48 @@ func selected() -> StringName:
 func refresh() -> void:
 	rows = options.shown()
 	cursor = clampi(cursor, 0, maxi(rows.size() - 1, 0))
+	_show_rows()
+	_show_cursor()
+
+
+## The name of option `id`, in words.
+func name_of(id: StringName) -> String:
+	return texts.label(str(options.option(id).get("name", id)))
+
+
+## The value of option `id`, in words.
+func value_text_of(id: StringName) -> String:
+	return texts.label(options.text_of(id))
+
+
+## The description of option `id`, in words.
+func description_of(id: StringName) -> String:
+	return texts.label(str(options.option(id).get("description", "")))
+
+
+## Draws every row (`rows`): the engine's fills its `Tree`.
+func _show_rows() -> void:
 	var tree := get_node_or_null(list) as Tree
 	if tree != null:
 		tree.clear()
 		var root := tree.create_item()
 		for id in rows:
 			var row := tree.create_item(root)
-			row.set_text(0, texts.label(str(options.option(id).get("name", id))))
+			row.set_text(0, name_of(id))
 			if tree.columns > 1:
-				row.set_text(1, texts.label(options.text_of(id)))
+				row.set_text(1, value_text_of(id))
 				row.set_text_alignment(1, HORIZONTAL_ALIGNMENT_RIGHT)
-	_show_cursor()
 
 
-func _move(step: int) -> void:
-	if rows.is_empty():
-		return
-	cursor = clampi(cursor + step, 0, rows.size() - 1)
-	_show_cursor()
+## Draws row `at`'s value again, its option changed: only that row, as the
+## reference updates one button.
+func _show_value(at: int) -> void:
+	var tree := get_node_or_null(list) as Tree
+	if tree != null and tree.columns > 1 and at < tree.get_root().get_child_count():
+		tree.get_root().get_child(at).set_text(1, value_text_of(rows[at]))
 
 
-## The next value, round the values; a slider stops at its ends.
-func _change(step: int) -> void:
-	var id := selected()
-	if id.is_empty():
-		return
-	var values := options.values_of(id)
-	var at := values.find(options.value(id))
-	var next := (
-		clampi(at + step, 0, values.size() - 1)
-		if options.option(id).get("slider", false)
-		else wrapi(at + step, 0, values.size())
-	)
-	if next != at:
-		options.set_value(id, values[next], false)
-		_changed = true
-		# Its row only, as the reference updates one button; a language
-		# changed writes every row again (`_on_language_changed`).
-		var tree := get_node_or_null(list) as Tree
-		if tree != null and tree.columns > 1 and cursor < tree.get_root().get_child_count():
-			tree.get_root().get_child(cursor).set_text(1, texts.label(options.text_of(id)))
-
-
+## Shows the cursor on its row and that option's description.
 func _show_cursor() -> void:
 	var tree := get_node_or_null(list) as Tree
 	if tree != null and cursor < rows.size():
@@ -138,17 +142,53 @@ func _show_cursor() -> void:
 		tree.scroll_to_item(row)
 	var shown := get_node_or_null(description) as Label
 	if shown != null:
-		shown.text = (
-			texts.label(str(options.option(selected()).get("description", "")))
-			if not rows.is_empty()
-			else ""
-		)
+		shown.text = description_of(selected()) if not rows.is_empty() else ""
 
 
-## On `message_frame`, a message in the frame chosen, already applied.
-func _sample() -> void:
-	if selected() == &"message_frame":
-		dialogue.say(frame_sample_text)
+## The cursor moved by `step`; at an end, nothing, without a sound.
+func _move(step: int) -> void:
+	var next := clampi(cursor + step, 0, maxi(rows.size() - 1, 0))
+	if rows.is_empty() or next == cursor:
+		take_quietly()
+		return
+	cursor = next
+	_show_cursor()
+
+
+## The next value, round the values; a slider stops at its ends, where the
+## `buzzer` plays instead.
+func _change(step: int) -> void:
+	var id := selected()
+	if id.is_empty():
+		take_quietly()
+		return
+	var values := options.values_of(id)
+	var at := values.find(options.value(id))
+	var next := (
+		clampi(at + step, 0, values.size() - 1)
+		if options.option(id).get("slider", false)
+		else wrapi(at + step, 0, values.size())
+	)
+	if next == at:
+		take_quietly()
+		if services != null and services.audio != null:
+			services.audio.play(&"buzzer")
+		return
+	options.set_value(id, values[next], false)
+	_changed = true
+	# A language changed writes every row again (`_on_language_changed`).
+	_show_value(cursor)
+
+
+## On `message_frame`, a message in the frame chosen, already applied: the
+## sample text, or the frame's name. False on another option.
+func _sample() -> bool:
+	if selected() != &"message_frame":
+		return false
+	dialogue.say(
+		frame_sample_text if not frame_sample_text.is_empty() else value_text_of(selected())
+	)
+	return true
 
 
 func _on_language_changed(_code: String) -> void:
