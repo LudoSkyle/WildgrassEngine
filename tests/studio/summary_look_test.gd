@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # bitmap font whose letters' advances and ink the test knows.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 
 var _world: World
 var _folder := ""
@@ -173,7 +174,7 @@ func _made(id: StringName, options := {}) -> WgPokemon:
 	return made
 
 
-func _open(shown: WgPokemon, list: Array = []) -> WgStudioSummaryScreen:
+func _open(shown: WgPokemon, list: Array = [], measured := true) -> WgStudioSummaryScreen:
 	var screen := (
 		_world.screens.open(
 			&"summary", {"pokemon": shown, "list": list if not list.is_empty() else [shown]}
@@ -183,7 +184,9 @@ func _open(shown: WgPokemon, list: Array = []) -> WgStudioSummaryScreen:
 	# Letters the test measures: each 6 wide, its ink 5 from its start; a
 	# "1" inked from its second pixel, 3 wide; a space 3, its cache far off
 	# as a real font's.
-	screen._font = _bitmap_font()
+	if measured:
+		var fonts := screen.look.fonts_folder.path_join(str(screen.look.fonts["0"]["file"]))
+		screen.look.built["font %s 13" % fonts] = _bitmap_font()
 	screen._show_pokemon()
 	return screen
 
@@ -235,7 +238,7 @@ func _color(id: int) -> Color:
 
 ## Where a right-aligned text ends: its start and its ink's width.
 func _right_edge(screen: WgStudioSummaryScreen, path: String) -> float:
-	return _node(screen, path).position.x + screen.width_of(_text(screen, path))
+	return _node(screen, path).position.x + Text.width_of(screen.look, _text(screen, path))
 
 
 func _keys(screen: Node) -> Array:
@@ -652,6 +655,25 @@ func test_the_move_under_the_cursor_shows_its_type_category_power_accuracy_and_t
 	assert_that(_region(screen, "Moves/MoveType")).is_equal(Rect2(0, 252, 32, 14))
 
 
+func test_long_texts_break_at_their_box_s_width_memo_320_ability_294_move_195() -> void:
+	# Each "aaaa" counts 24, each space 5: six of them and "aaa" 192.
+	var line := " ".join(["aaaa", "aaaa", "aaaa", "aaaa", "aaaa", "aaaa"])
+	_words.add_message("move.cut.text", line + " aaa aa")
+	# Nine and "aaaaa" 291.
+	_words.add_message("ability.static.text", line + " aaaa aaaa aaaa aaaaa aa")
+	# Ten and "aaaaa" 320, the whole width.
+	_words.add_message("met", line + " aaaa aaaa aaaa aaaa aaaaa aa")
+	var screen := _open(_made(&"pichu"))
+	screen.texts_used["met"] = "met"
+	_press("ui_right")
+	assert_str(_text(screen, "Stats/AbilityText")).is_equal(line + " aaaa aaaa aaaa aaaaa\naa")
+	_press("ui_left")
+	assert_str(_text(screen, "Memo/Text")).is_equal(line + " aaaa aaaa aaaa aaaa aaaaa\naa")
+	_press("ui_left")
+	assert_str(_text(screen, "Moves/Description")).is_equal(line + " aaa\naa")
+	_words.erase_message("met")
+
+
 func test_the_keys_say_what_each_does_on_each_page_and_while_picking() -> void:
 	var screen := _open(_made(&"pichu"), [_made(&"pichu"), _made(&"nidoranm")])
 	var down := Rect2(96, 64, 16, 16)
@@ -704,42 +726,6 @@ func test_a_hidden_key_stays_hidden_when_the_bottom_line_goes_and_keys_change_un
 		)
 		. is_equal([true, true, false, true])
 	)
-
-
-func test_a_width_runs_from_the_first_letter_s_ink_to_the_last_s() -> void:
-	var screen := _open(_made(&"pichu"))
-	# Letters 6 wide, inked 5; a "1" inked from its second pixel, 3 wide.
-	(
-		assert_array(
-			["a", "ab", "1", "11", "a1", "1a", "a ", " a", ""].map(
-				func(text: String) -> int: return screen.width_of(text)
-			)
-		)
-		. is_equal([5, 11, 3, 9, 10, 10, 9, 8, 0])
-	)
-	# A letter the font lacks: its width as Godot draws it.
-	assert_int(screen.width_of("aé")).is_equal(
-		int(screen._font.get_string_size("aé", HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x)
-	)
-	assert_int(screen.width_of("éa")).is_equal(
-		int(screen._font.get_string_size("éa", HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x) - 1
-	)
-
-
-func test_a_long_text_breaks_where_its_next_word_would_pass_the_width_each_space_a_pixel_wider(
-) -> void:
-	var screen := _open(_made(&"pichu"))
-	# A word and the space counted a pixel wider than their width: "aa" 12
-	# (inked 11), a space 5 (3, a pixel wider, then one more): "aa aa" 29,
-	# "aa aa aa" 46.
-	assert_str(screen.wrapped("aa aa aa", 46)).is_equal("aa aa aa")
-	assert_str(screen.wrapped("aa aa aa", 45)).is_equal("aa aa\naa")
-	assert_str(screen.wrapped("aa aa", 29)).is_equal("aa aa")
-	assert_str(screen.wrapped("aa aa", 28)).is_equal("aa\naa")
-	assert_str(screen.wrapped("aa aa\naa", 100)).is_equal("aa aa\naa")
-	assert_str(screen.wrapped("aaaaaaaaa", 20)).is_equal("aaaaaaaaa")
-	screen._font = null
-	assert_str(screen.wrapped("aa aa aa", 1)).is_equal("aa aa aa")
 
 
 func test_choosing_a_move_asks_on_the_bottom_line_over_the_keys_cancel_alone() -> void:
@@ -801,7 +787,7 @@ func test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing
 	WgStudioSummaryScreen._prepare(services)
 	var built := look.built.duplicate()
 	assert_dict(built).is_not_empty()
-	var screen := _open(_made(&"pichu"), [_made(&"pichu"), _made(&"pichu")])
+	var screen := _open(_made(&"pichu"), [_made(&"pichu"), _made(&"pichu")], false)
 	for action: String in ["ui_right", "ui_right", "ui_accept", "ui_accept", "ui_right", "ui_down"]:
 		_press(action)
 	assert_dict(look.built).is_equal(built)

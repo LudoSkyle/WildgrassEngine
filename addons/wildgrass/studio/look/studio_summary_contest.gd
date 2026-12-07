@@ -12,6 +12,7 @@ extends RefCounted
 
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
+const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 
 ## The page's picture: two halves of 214, the conditions then the move.
 const PAGE_HEIGHT := 214
@@ -251,7 +252,8 @@ static func fill_contest(screen: WgStudioSummaryScreen) -> void:
 		for at in HEARTS:
 			(screen.part("Contest/Info/%s%d" % [kind[0], at]) as CanvasItem).visible = at < kind[1]
 	screen._write(
-		"Contest/Info/Description", screen.wrapped(screen._label(shown.contest_description), 195)
+		"Contest/Info/Description",
+		_Text.wrapped(screen.look, screen._label(shown.contest_description), 195)
 	)
 	var condition := screen.part("Contest/Info/Condition") as TextureRect
 	condition.texture = condition_cell(screen, shown.contest_condition)
@@ -309,6 +311,6 @@ static func fill_ribbons(screen: WgStudioSummaryScreen) -> void:
 	screen._write("Ribbons/Name", screen._label(picked.name) if picked != null else "")
 	screen._write(
 		"Ribbons/Description",
-		screen.wrapped(screen._label(picked.description), 294) if picked != null else ""
+		_Text.wrapped(screen.look, screen._label(picked.description), 294) if picked != null else ""
 	)
 	screen._write("Ribbons/Title", screen.title_line(picked) if picked != null else "")

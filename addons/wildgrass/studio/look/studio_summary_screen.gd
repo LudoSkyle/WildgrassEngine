@@ -13,6 +13,7 @@ extends WgSummaryScreen
 
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
+const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 const _Contest := preload("res://addons/wildgrass/studio/look/studio_summary_contest.gd")
 
 ## The page's picture, over the background.
@@ -87,8 +88,6 @@ var look: WgStudioLookConfig
 var arrow_shift := 0
 
 var _frame: _Frame
-var _font: Font
-var _font_size := 13
 ## The arrows' clock, from the Pokémon shown.
 var _arrow_clock := 0.0
 ## Every node drawn, by its path under the screen.
@@ -155,8 +154,6 @@ func _on_open(args: Dictionary) -> void:
 	# services again as it opens.
 	texts = services.texts
 	_frame = _Frame.new(look, texts)
-	_font = _Look.font(look, "0")
-	_font_size = _Look.font_size(look, "0")
 	_build(not str(args.get("choose_move", "")).is_empty())
 	super._on_open(args)
 
@@ -176,70 +173,6 @@ func _process(delta: float) -> void:
 ## The node at `path` under the screen.
 func part(path: String) -> Node:
 	return get_node_or_null(NodePath(path))
-
-
-## How wide the reference makes `text`: from its first letter's ink to its
-## last letter's (a space at either end counts whole); Godot counts every
-## letter's whole advance.
-func width_of(text: String, font_id := "0") -> int:
-	var used := _font if font_id == "0" else _Look.font(look, font_id) as Font
-	if used == null or text.is_empty():
-		return 0
-	var size := _Look.font_size(look, font_id)
-	var whole := int(used.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
-	var server := TextServerManager.get_primary_interface()
-	var font_rid: RID = used.get_rids()[0]
-	# A glyph is cached a pixel wider on each side than its ink. A letter
-	# the font lacks (drawn by a fallback font) keeps Godot's width.
-	if (
-		not text.right(1).strip_edges().is_empty()
-		and server.font_has_char(font_rid, text.unicode_at(text.length() - 1))
-	):
-		var last := server.font_get_glyph_index(
-			font_rid, size, text.unicode_at(text.length() - 1), 0
-		)
-		var ink_end := (
-			int(
-				(
-					server.font_get_glyph_offset(font_rid, Vector2i(size, 0), last).x
-					+ server.font_get_glyph_size(font_rid, Vector2i(size, 0), last).x
-				)
-			)
-			- 1
-		)
-		whole += ink_end - int(server.font_get_glyph_advance(font_rid, size, last).x)
-	if (
-		not text.left(1).strip_edges().is_empty()
-		and server.font_has_char(font_rid, text.unicode_at(0))
-	):
-		var first := server.font_get_glyph_index(font_rid, size, text.unicode_at(0), 0)
-		whole -= int(server.font_get_glyph_offset(font_rid, Vector2i(size, 0), first).x) + 1
-	return whole
-
-
-## `text` broken into lines as the reference breaks a long text in `width`:
-## a word goes to the next line when it would pass the width, each space a
-## pixel wider than the font's; a line break kept. Here the reference
-## measures a word, and the space, a pixel wider than `width_of()` does.
-## Without its font, the text as it is.
-func wrapped(text: String, width: int) -> String:
-	if _font == null:
-		return text
-	var space := width_of(" ") + 2
-	var lines: Array[String] = []
-	for paragraph: String in text.split("\n"):
-		var line := ""
-		var x := 0
-		for word: String in paragraph.split(" ", false):
-			var wide := width_of(word) + 1
-			if x + wide > width and not line.is_empty():
-				lines.append(line.strip_edges(false, true))
-				line = ""
-				x = 0
-			line += word + " "
-			x += wide + space
-		lines.append(line.strip_edges(false, true))
-	return "\n".join(lines)
 
 
 func _show_pokemon() -> void:
@@ -270,7 +203,7 @@ func _show_pokemon() -> void:
 		3,
 		1
 	)
-	gender_mark.position.x = 13 + width_of(name_text)
+	gender_mark.position.x = 13 + _Text.width_of(look, name_text)
 	var ball := _item(pokemon.ball)
 	_icon("Top/Ball", ball.icon if ball != null else null)
 	var held := _item(pokemon.held_item) if not egg else null
@@ -411,7 +344,7 @@ func _fill_memo() -> void:
 		(part("Memo/" + path) as CanvasItem).visible = not egg
 	_write("Memo/Species", _label(_species_name()), true)
 	if egg:
-		_write("Memo/Text", wrapped(_egg_text(), 320))
+		_write("Memo/Text", _Text.wrapped(look, _egg_text(), 320))
 		return
 	var dex := _write("Memo/DexNumber", "%03d" % dex_number(), true)
 	_frame.set_color(part("Memo/DexNumber") as Label, 2 if pokemon.is_shiny() else 1)
@@ -420,8 +353,8 @@ func _fill_memo() -> void:
 	(part("Memo/Level") as Label).position.x = (
 		COLUMNS[1]
 		+ COLUMN_WIDTH
-		- width_of(level_text)
-		- width_of((part("Memo/Level") as Label).text)
+		- _Text.width_of(look, level_text)
+		- _Text.width_of(look, (part("Memo/Level") as Label).text)
 		- 2
 	)
 	var types: Array = pokemon.form_data().types if pokemon.form_data() != null else []
@@ -443,7 +376,7 @@ func _fill_memo() -> void:
 		2,
 		1
 	)
-	_write("Memo/Text", wrapped(memo(), 320))
+	_write("Memo/Text", _Text.wrapped(look, memo(), 320))
 
 
 func _fill_stats() -> void:
@@ -455,7 +388,7 @@ func _fill_stats() -> void:
 	_write("Stats/HpNumber", "%d / %d" % [pokemon.hp, pokemon.max_hp()], true)
 	var widest := 0
 	for stat: StringName in STATS:
-		widest = maxi(widest, width_of((part("Stats/" + String(stat)) as Label).text))
+		widest = maxi(widest, _Text.width_of(look, (part("Stats/" + String(stat)) as Label).text))
 	for arrow: TextureRect in _arrows:
 		arrow.visible = false
 	for at in STATS.size():
@@ -485,10 +418,11 @@ func _fill_stats() -> void:
 		else null
 	)
 	var said := _write("Stats/Ability", _word("ability") + ": ")
-	(part("Stats/AbilityName") as Label).position.x = 13 + width_of(said)
+	(part("Stats/AbilityName") as Label).position.x = 13 + _Text.width_of(look, said)
 	_write("Stats/AbilityName", _label(ability.name) if ability != null else "")
 	_write(
-		"Stats/AbilityText", wrapped(_label(ability.description) if ability != null else "", 294)
+		"Stats/AbilityText",
+		_Text.wrapped(look, _label(ability.description) if ability != null else "", 294)
 	)
 
 
@@ -523,7 +457,7 @@ func _fill_moves() -> void:
 		return
 	_write("Moves/Power", str(shown.power) if shown.power > 0 else _word("none"), true)
 	_write("Moves/Accuracy", str(shown.accuracy) if shown.accuracy > 0 else _word("none"), true)
-	_write("Moves/Description", wrapped(_label(shown.description), 195))
+	_write("Moves/Description", _Text.wrapped(look, _label(shown.description), 195))
 	(part("Moves/MoveType") as TextureRect).texture = _type_cell(shown.type)
 	(part("Moves/Category") as TextureRect).texture = _Frame.cell(
 		_frame.picture("skill_categories"), shown.category, 1, 3
@@ -539,9 +473,9 @@ func _write(path: String, text: String, right := false) -> String:
 	written.text = text
 	var box: Vector2 = written.get_meta(&"box")
 	if right:
-		written.position.x = box.x + box.y - width_of(text)
+		written.position.x = box.x + box.y - _Text.width_of(look, text)
 	elif written.get_meta(&"centred", false):
-		written.position.x = box.x + floori((box.y - width_of(text)) / 2.0)
+		written.position.x = box.x + floori((box.y - _Text.width_of(look, text)) / 2.0)
 	_Look.follow_shadow(written)
 	return text
 
