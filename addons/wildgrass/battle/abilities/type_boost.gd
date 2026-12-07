@@ -1,0 +1,24 @@
+## Blaze, Overgrow, Torrent, Swarm and Steelworker (feature 33, step 6c), as
+## the reference's: its type's moves of the holder at ×1.5 power. The first
+## four only with 1/3 of its max HP or less (the reference compares with
+## 0.333: not at exactly 1/3).
+extends WgAbilityEffect
+
+## The type each strengthens.
+const TYPES: Dictionary[StringName, StringName] = {
+	&"blaze": &"fire",
+	&"overgrow": &"grass",
+	&"torrent": &"water",
+	&"swarm": &"bug",
+	&"steelworker": &"steel",
+}
+## Those that wait for the holder's HP to fall.
+const PINCH: Array[StringName] = [&"blaze", &"overgrow", &"torrent", &"swarm"]
+
+
+func base_power_multiplier(user: WgBattler, _target: WgBattler, move: WgMove) -> float:
+	if user != holder or move.type != TYPES.get(name, &""):
+		return 1.0
+	if name in PINCH and user.hp * 3 > user.max_hp:
+		return 1.0
+	return 1.5

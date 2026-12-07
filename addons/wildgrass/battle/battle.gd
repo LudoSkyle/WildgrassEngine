@@ -505,7 +505,7 @@ func damage(
 		defense = floori(defense * effect.stat_modifier(defense_stat))
 	var both := each_effects([user, target])
 	for effect in both:
-		defense = floori(defense * effect.sp_def_multiplier(user, target, move))
+		defense = floori(defense * effect.defense_multiplier(user, target, move, defense_stat))
 	defense = maxi(defense, 1)
 	var mod1 := 1.0
 	var base_power := move.power if power < 0 else power

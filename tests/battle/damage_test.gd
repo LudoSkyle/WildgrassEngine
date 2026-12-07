@@ -86,8 +86,9 @@ func test_a_burn_halves_physical_damage_but_with_guts_or_facade() -> void:
 	assert_int(_damage(battle, &"tackle")).is_equal(10)
 	assert_int(_damage(battle, &"facade")).is_equal(19)
 	assert_int(_damage(battle, &"thunder_shock")).is_equal(19)
+	# Guts: no halving, and its Attack × 1.5.
 	battle.sides[0][0].ability = &"guts"
-	assert_int(_damage(battle, &"tackle")).is_equal(19)
+	assert_int(_damage(battle, &"tackle")).is_equal(28)
 
 
 func test_damage_is_at_most_the_target_s_hp() -> void:

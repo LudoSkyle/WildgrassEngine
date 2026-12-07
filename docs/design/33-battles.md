@@ -1767,7 +1767,7 @@ Sludge). The banner shows the ability's or the item's own name.
   - the Safety Goggles;
   - anyone out of reach.
 - In a sandstorm, a Rock type's Special Defense is ×1.5 against special
-  moves (`sp_def_multiplier`).
+  moves (`defense_multiplier`).
 
 **The weather's abilities.** On entering, with a banner (none when the
 weather doesn't change); 5 turns, 8 with the rock:
@@ -1822,8 +1822,9 @@ terrains and, later, the spikes read it.
 - `effects/weather.gd`'s `start(battle, name, user)` starts a weather for
   Rain Dance and its kind and for Drizzle and its kind (5 turns, 8 with
   the rock); the map's never ends (`turns` below 0).
-- The damage formula asks a new hook, `sp_def_multiplier(user, target,
-  move)`, on both, after the defense's stat modifiers.
+- The damage formula asks a new hook, `defense_multiplier(user, target,
+  move, stat)` (`sp_def_multiplier` until 6c), on both, after the
+  defense's stat modifiers.
 - Air Lock and Cloud Nine say "The effects of the weather disappeared."
   on entering even with no weather, as the reference's.
 - Solar Beam's half power is rounded down (the reference keeps the
@@ -1838,10 +1839,10 @@ terrains and, later, the spikes read it.
   only (an added effect's is kept out unsaid); Misty Terrain says Mist's
   line (19:845), as the reference's.
 - Aurora Veil (decision 10): `reflect`'s third wall, failing out of hail
-  felt; `effects/wall.gd` keeps a weak reference to its battle to look
-  for Reflect or Light Screen on its side, which take their category
-  instead. Its four keys are the engine's (`05b-text-keys.md`, no Studio
-  line).
+  felt; `effects/wall.gd` keeps a weak reference to its battle (from 6c
+  `current_battle`) to look for Reflect or Light Screen on its side,
+  which take their category instead. Its four keys are the engine's
+  (`05b-text-keys.md`, no Studio line).
 
 ### Batch 6c and 6d: the abilities read by the first half
 
@@ -1868,6 +1869,71 @@ Hooks added, with the first ability needing each:
 - the attacker's banner shows once a move, the first time the test is
   reached;
 - the flag is cleared when the move starts.
+
+**As built (6c).** Batch 6c brings Mold Breaker and the abilities that
+need no new hook (30). Batch 6d brings the new hooks with the abilities
+that read them: an ability lands whole, so Hustle, Keen Eye, Water Veil,
+Dry Skin, Sturdy and Oblivious wait for 6d.
+- Mold Breaker, Teravolt and Turboblaze: their banner and "{pokemon}
+  breaks the mold!" (19:442) on entering. The test is
+  `battle_abilities.gd`'s `breaks_the_mold(battle, launcher)`: false
+  with no launcher. Its banner shows the first time it is asked in a
+  move, and the holder's `on_move_prevention_user` clears it.
+- An effect knows its battle (`current_battle`, held weakly), set when
+  an ability or an item is made; a terrain and a wall set it too. The
+  hooks that aren't given the battle read the weather through it
+  (`weather_of()`: none under Air Lock).
+- On entering:
+  - Anticipation: "{pokemon} shuddered!" (19:436), once a foe, for a
+    super effective move (status moves too) or a one-hit KO move.
+  - Frisk: the first foe holding an item, "{pokemon} frisked {target}
+    and found its {item}!" (19:439). The French line's article code is
+    left out.
+  - Regenerator: 1/3 of the max HP back on leaving, unsaid.
+- At the end of turn:
+  - Shed Skin: cures when `battle.random` draws 0.66 or more, drawn only
+    with a status.
+  - Hydration: cures in the rain.
+  - Rain Dish: 1/16 back in the rain.
+  - Solar Power: Special Attack ×1.5 in the sun, and 1/8 lost there,
+    unsaid.
+  - Speed Boost: a stage of Speed, but not on the turn the holder came
+    onto the field, by any switch. The reference spares only a switch
+    chosen.
+- The power multipliers:
+  - Blaze, Overgrow, Torrent, Swarm (at 1/3 of the max HP or less) and
+    Steelworker (always) give their type's moves ×1.5.
+  - Iron Fist gives the `punch` flag's moves ×1.2.
+  - Sand Force gives Steel, Rock and Ground moves ×1.3 in a sandstorm.
+  - Thick Fat halves Fire and Ice moves against the holder.
+- The stats:
+  - Swift Swim and Chlorophyll double Speed in their weather; the turn's
+    order reads it.
+  - Guts gives Attack ×1.5 with a status, and a burn no longer halves
+    the damage (`burn.gd`).
+  - Marvel Scale gives Defense ×1.5 with a status, through
+    `defense_multiplier(user, target, move, stat)`. This is 6b's
+    `sp_def_multiplier`, renamed; it now knows the stat hit, so
+    Psyshock meets Marvel Scale and not the sandstorm.
+- Taking a move, through `on_move_prevention_target`:
+  - Water Absorb and Volt Absorb heal 1/4 ("…'s HP is full!" when full),
+    status moves too.
+  - Sap Sipper gives a stage of Attack for a Grass move, but not for
+    Aromatherapy.
+  - These act before accuracy, as the engine's prevention does; the
+    reference tests accuracy first.
+- The guards:
+  - Clear Body: "{pokemon}'s stats were not lowered!" (19:198), with no
+    launcher too (the reference lets Sticky Web through).
+  - Shield Dust: a damaging move's added effects, a status (but
+    confusion) or a stage, its banner only.
+  - Inner Focus: flinching, with a launcher.
+  - Own Tempo: confusion, even with no launcher (19:357).
+  - Leaf Guard: in the sun, each major status with its words; Rest and
+    no launcher too.
+  - Sweet Veil: sleep on its side, with a launcher (19:1186).
+  - Rest's and Yawn's own checks against Sweet Veil wait for those
+    moves.
 
 ### Batch 6e: the abilities read by the second half
 

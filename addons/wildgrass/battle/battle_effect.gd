@@ -18,9 +18,17 @@ var holder: WgBattler:
 		_holder = weakref(value) if value != null else null
 ## Turns left, one less at each end of turn; it ends at 0. -1: no end.
 var counter := -1
+## The battle it is in, for the hooks not given it (an ability's speed in
+## the rain); null if not set or gone. Held weakly, as `holder`.
+var current_battle: WgBattle:
+	get:
+		return _battle_ref.get_ref() as WgBattle if _battle_ref != null else null
+	set(value):
+		_battle_ref = weakref(value) if value != null else null
 
 var _killed := false
 var _holder: WeakRef
+var _battle_ref: WeakRef
 
 
 func is_dead() -> bool:
@@ -134,10 +142,12 @@ func base_power_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove) 
 	return 1.0
 
 
-## The defense the move hits, times this (a sandstorm on a Rock type's
-## Special Defense), rounded down after each effect, as the reference's
-## `sp_def_multiplier`.
-func sp_def_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove) -> float:
+## The defense the move hits, `stat`, times this (a sandstorm on a Rock
+## type's Special Defense, Marvel Scale), rounded down after each effect,
+## as the reference's `sp_def_multiplier` and `dfe_modifier`.
+func defense_multiplier(
+	_user: WgBattler, _target: WgBattler, _move: WgMove, _stat: StringName
+) -> float:
 	return 1.0
 
 

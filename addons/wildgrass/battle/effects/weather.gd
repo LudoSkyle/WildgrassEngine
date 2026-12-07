@@ -90,13 +90,10 @@ func mod1_multiplier(_user: WgBattler, _target: WgBattler, move: WgMove, _critic
 	return float(factors.get(move.type, 1.0))
 
 
-func sp_def_multiplier(_user: WgBattler, target: WgBattler, move: WgMove) -> float:
-	if (
-		felt
-		and name == &"sandstorm"
-		and move.category == WgMove.Category.SPECIAL
-		and target.has_type(&"rock")
-	):
+func defense_multiplier(
+	_user: WgBattler, target: WgBattler, _move: WgMove, stat: StringName
+) -> float:
+	if felt and name == &"sandstorm" and stat == &"special_defense" and target.has_type(&"rock"):
 		return 1.5
 	return 1.0
 

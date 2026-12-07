@@ -2595,6 +2595,60 @@ msgstr "The opposing {pokemon} is protected by the Psychic Terrain!"
 msgid "wg.battle.weather_gone"
 msgstr "The effects of the weather disappeared."
 
+msgid "wg.battle.mold_breaker"
+msgstr "{pokemon} breaks the mold!"
+
+msgid "wg.battle.mold_breaker.wild"
+msgstr "The wild {pokemon} breaks the mold!"
+
+msgid "wg.battle.mold_breaker.foe"
+msgstr "The opposing {pokemon} breaks the mold!"
+
+msgid "wg.battle.shuddered"
+msgstr "{pokemon} shuddered!"
+
+msgid "wg.battle.shuddered.wild"
+msgstr "The wild {pokemon} shuddered!"
+
+msgid "wg.battle.shuddered.foe"
+msgstr "The opposing {pokemon} shuddered!"
+
+msgid "wg.battle.frisked"
+msgstr "{pokemon} frisked {target} and found its {item}!"
+
+msgid "wg.battle.frisked.wild"
+msgstr "The wild {pokemon} frisked {target} and found its {item}!"
+
+msgid "wg.battle.frisked.foe"
+msgstr "The opposing {pokemon} frisked {target} and found its {item}!"
+
+msgid "wg.battle.stats_not_lowered"
+msgstr "{pokemon}'s stats were not lowered!"
+
+msgid "wg.battle.stats_not_lowered.wild"
+msgstr "The wild {pokemon}'s stats were not lowered!"
+
+msgid "wg.battle.stats_not_lowered.foe"
+msgstr "The opposing {pokemon}'s stats were not lowered!"
+
+msgid "wg.battle.cannot_be_confused"
+msgstr "{pokemon} doesn't become confused!"
+
+msgid "wg.battle.cannot_be_confused.wild"
+msgstr "The wild {pokemon} doesn't become confused!"
+
+msgid "wg.battle.cannot_be_confused.foe"
+msgstr "The opposing {pokemon} doesn't become confused!"
+
+msgid "wg.battle.sweet_veil"
+msgstr "{pokemon} surrounded itself with a veil of sweetness!"
+
+msgid "wg.battle.sweet_veil.wild"
+msgstr "The wild {pokemon} surrounded itself with a veil of sweetness!"
+
+msgid "wg.battle.sweet_veil.foe"
+msgstr "The opposing {pokemon} surrounded itself with a veil of sweetness!"
+
 msgid "wg.battle.electric_terrain"
 msgstr "An electric current ran across the battlefield!"
 

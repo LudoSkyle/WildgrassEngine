@@ -210,12 +210,17 @@ func test_a_sandstorm_makes_a_rock_type_s_special_defense_1_5() -> void:
 	assert_int(battle.damage(own, foe, special, false)).is_less(before)
 	assert_int(battle.damage(own, foe, physical, false)).is_equal(hit)
 	var sand := battle.weather as Weather
-	assert_float(sand.sp_def_multiplier(own, foe, special)).is_equal(1.5)
-	assert_float(sand.sp_def_multiplier(foe, own, special)).is_equal(1.0)
-	assert_float(sand.sp_def_multiplier(own, foe, physical)).is_equal(1.0)
-	assert_float(Weather.new(&"hail", 5).sp_def_multiplier(own, foe, special)).is_equal(1.0)
+	assert_float(sand.defense_multiplier(own, foe, special, &"special_defense")).is_equal(1.5)
+	assert_float(sand.defense_multiplier(foe, own, special, &"special_defense")).is_equal(1.0)
+	assert_float(sand.defense_multiplier(own, foe, physical, &"defense")).is_equal(1.0)
+	(
+		assert_float(
+			Weather.new(&"hail", 5).defense_multiplier(own, foe, special, &"special_defense")
+		)
+		. is_equal(1.0)
+	)
 	sand.felt = false
-	assert_float(sand.sp_def_multiplier(own, foe, special)).is_equal(1.0)
+	assert_float(sand.defense_multiplier(own, foe, special, &"special_defense")).is_equal(1.0)
 
 
 # --- Air Lock and Cloud Nine -------------------------------------------------------

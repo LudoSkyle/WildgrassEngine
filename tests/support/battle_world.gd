@@ -20,6 +20,7 @@ const TYPES := {
 	&"fighting": {&"ghost": 0.0},
 	&"psychic": {},
 	&"dragon": {},
+	&"bug": {},
 }
 ## Species -> its types; every base stat 100.
 const SPECIES := {
@@ -219,6 +220,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_side_moves()
 	_weather_moves()
 	_switch_moves()
+	_ability_moves()
 
 
 ## Moves of step 5's damage procedures, each of its procedure.
@@ -500,3 +502,12 @@ func _switch_moves() -> void:
 	_move(&"thief", &"normal", physical, 60, {"flags": [&"contact"], "effect": &"thief"})
 	_move(&"trick", &"normal", WgMove.Category.STATUS, 0, {"effect": &"trick"})
 	_move(&"pluck", &"normal", physical, 60, {"flags": [&"contact"], "effect": &"pluck"})
+
+
+## Moves the abilities read (step 6c).
+func _ability_moves() -> void:
+	var physical := WgMove.Category.PHYSICAL
+	_move(&"mega_punch", &"normal", physical, 80, {"flags": [&"contact", &"punch"]})
+	_move(&"bug_bite", &"bug", physical, 60)
+	_move(&"iron_head", &"steel", physical, 80)
+	_move(&"rock_throw", &"rock", physical, 50)
