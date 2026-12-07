@@ -285,8 +285,14 @@ msgstr "National Pokédex"
 msgid "wg.pokedex.header"
 msgstr "{dex}   Seen {seen}   Caught {caught}"
 
-msgid "wg.pokedex.size"
-msgstr "Height {height} m   Weight {weight} kg"
+msgid "wg.pokedex.weight"
+msgstr "Weight: {weight} kg"
+
+msgid "wg.pokedex.height"
+msgstr "Height: {height} m"
+
+msgid "wg.decimal_point"
+msgstr "."
 
 msgid "wg.wild.appeared"
 msgstr "A wild {name} appeared!"

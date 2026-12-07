@@ -386,6 +386,7 @@ func test_studio_s_pokedexes_become_the_engine_s_the_regional_one_shown_first() 
 	assert_str(_world.logged[0]).is_equal("ERROR broken.json: not a Studio Pokédex")
 
 
-func test_without_a_regional_pokedex_the_national_one_is_shown() -> void:
+func test_without_a_regional_pokedex_the_national_one_is_shown_the_species_seen_only() -> void:
 	_studio = StudioProject.install(_world)
 	assert_array(_world.pokedex.dexes).is_equal([&"national"])
+	assert_bool(_world.pokedex.config().seen_only).is_true()

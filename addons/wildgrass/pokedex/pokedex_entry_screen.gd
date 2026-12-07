@@ -1,18 +1,36 @@
 ## A species' entry in the Pokédex: its picture, number and name; once
-## caught, its genus, types, height, weight and description, else question
-## marks. It cries as it shows. Up and down go to the species seen before or
-## after; cancel goes back. A game's scene extends it (`_show_entry()`) and
+## caught, its genus, types, weight, height and description, else question
+## marks. It cries as it shows, and at the config's `cry` key. Up and down go
+## to the species seen before or after; the config's `forms` key shows the
+## next form seen (and a form's female picture), the `buzzer` sound with no
+## other; cancel goes back. A game's scene extends it (`_show_entry()`) and
 ## points `wildgrass/screens/pokedex_entry` to it.
 ##
-## Opened by the Pokédex; arguments: `rows` and `index` (the list's),
-## `species`, `types`, `texts`, `dialogue`, the services (the engine's).
+## Opened by the Pokédex; arguments: `rows` and `index` (the list's). It
+## reads the engine's `species`, `types`, `pokedex`, `texts` and `dialogue`
+## in its `services`.
 class_name WgPokedexEntryScreen
 extends WgScreen
 
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 const _Types := preload("res://addons/wildgrass/pokemon/types.gd")
+const _Pokedex := preload("res://addons/wildgrass/pokedex/pokedex.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
+
+## It cries as it shows a species; false: only at the `cry` key (the
+## reference's).
+@export var cry_on_open := true
+## Up and down go round, past the last species seen to the first; false:
+## they stop at the ends.
+@export var wraps := false
+## The moves make no `cursor` sound (the reference's entry is silent).
+@export var quiet_moves := false
+## The highest form offered by the `forms` key: Studio numbers Mega
+## Evolutions and other battle forms from 30.
+@export var max_form := 29
+## The figures after the decimal point of the weight and the height.
+@export var size_decimals := 1
 
 @export_group("Nodes")
 @export var picture: NodePath = ^"Picture"
@@ -21,7 +39,8 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 ## `Label`s shown once caught.
 @export var genus: NodePath = ^"Details/Genus"
 @export var type_names: NodePath = ^"Details/Types"
-@export var size_label: NodePath = ^"Details/Size"
+@export var weight_label: NodePath = ^"Details/Weight"
+@export var height_label: NodePath = ^"Details/Height"
 @export var description: NodePath = ^"Description"
 ## An `AudioStreamPlayer` for the cry.
 @export var cry_player: NodePath = ^"Cry"
@@ -29,23 +48,34 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 @export_group("Texts")
 ## `{number}`, `{name}`.
 @export var title_text := "{number}  {name}"
-## `{height}`, `{weight}`.
-@export var size_text := "wg.pokedex.size"
+## `{weight}`, in kilograms, written as the language writes a number.
+@export var weight_text := "wg.pokedex.weight"
+## `{height}`, in metres.
+@export var height_text := "wg.pokedex.height"
+## What the language writes between a number's units and its decimals.
+@export var decimal_text := "wg.decimal_point"
 ## Shown in place of what is known once caught.
 @export var unknown_text := "?????"
 
 var species: _SpeciesData
 var types: _Types
+var pokedex: _Pokedex
 var dialogue: _Dialogue
 var texts: _Texts
 ## The list's rows, and the index of the one shown.
 var rows: Array[Dictionary] = []
 var index := 0
+## What the `forms` key goes through for the species shown: each
+## `{form, female}`, every form seen, then its female picture if it has one.
+var forms: Array[Dictionary] = []
+## The one of `forms` shown.
+var form_shown := 0
 
 
 func _on_open(args: Dictionary) -> void:
 	species = services.species
 	types = services.types
+	pokedex = services.pokedex
 	dialogue = services.dialogue
 	texts = services.texts
 	rows.assign(args.get("rows", []))
@@ -71,29 +101,65 @@ func _on_input(event: InputEvent) -> bool:
 		_go(-1)
 	elif dialogue.is_action(event, "down"):
 		_go(1)
+	elif pokedex != null and pokedex.is_action(event, "forms"):
+		_next_form()
+	elif pokedex != null and pokedex.is_action(event, "cry"):
+		cry()
 	else:
 		return false
 	return true
 
 
-## The row shown.
+## The row shown, as the list gives it.
 func row() -> Dictionary:
 	return rows[index]
 
 
-## Shows the species of `shown`: its fields, and the engine's nodes.
+## The row shown with the form shown: its `form`, and `female` for a form's
+## female picture.
+func shown_row() -> Dictionary:
+	var shown := row().duplicate()
+	if form_shown < forms.size():
+		shown["form"] = forms[form_shown]["form"]
+		shown["female"] = forms[form_shown]["female"]
+	else:
+		shown["female"] = false
+	return shown
+
+
+## Plays the cry of the form shown.
+func cry() -> void:
+	var shown := shown_row()
+	var form := species.form(shown["species"], shown["form"])
+	var player := get_node_or_null(cry_player) as AudioStreamPlayer
+	if player != null and form != null:
+		player.stream = form.cry()
+		if player.stream != null:
+			player.play()
+
+
+## `value` with `decimals` figures after the point, the language's
+## `decimal_text` in its place (`310,00` in French).
+func number_text(value: float, decimals: int) -> String:
+	var written := String.num(value, decimals).pad_decimals(decimals)
+	return written.replace(".", texts.label(decimal_text)) if decimals > 0 else written
+
+
+## Shows `shown` (`shown_row()`): its fields, and the engine's nodes.
 func _show_entry(shown: Dictionary) -> void:
 	var found := species.find(shown["species"])
 	var form := species.form(shown["species"], shown["form"])
 	var caught: bool = shown.get("caught", false)
 	var shown_picture := get_node_or_null(picture) as TextureRect
 	if shown_picture != null:
-		shown_picture.texture = form.picture(&"front") if form != null else null
+		shown_picture.texture = (
+			form.picture(&"front", false, shown.get("female", false)) if form != null else null
+		)
+	var named := form.name if form != null and not form.name.is_empty() else found.name
 	_write(
 		title,
 		texts.label(
-			title_text,
-			{"number": WgPokedexScreen.number_text(shown), "name": texts.label(found.name)}
+			title_text, {"number": WgPokedexScreen.number_text(shown), "name": texts.label(named)}
 		)
 	)
 	_write(genus, texts.label(found.genus) if caught else unknown_text)
@@ -102,11 +168,20 @@ func _show_entry(shown: Dictionary) -> void:
 		var type := types.find(id)
 		names.append(texts.label(type.name) if type != null else str(id))
 	_write(type_names, " / ".join(names) if caught else unknown_text)
+	var known := caught and form != null
 	_write(
-		size_label,
+		weight_label,
 		(
-			texts.label(size_text, {"height": "%.1f" % form.height, "weight": "%.1f" % form.weight})
-			if caught and form != null
+			texts.label(weight_text, {"weight": number_text(form.weight, size_decimals)})
+			if known
+			else unknown_text
+		)
+	)
+	_write(
+		height_label,
+		(
+			texts.label(height_text, {"height": number_text(form.height, size_decimals)})
+			if known
 			else unknown_text
 		)
 	)
@@ -117,24 +192,68 @@ func _show_entry(shown: Dictionary) -> void:
 
 
 func _show() -> void:
-	_show_entry(row())
-	var form := species.form(row()["species"], row()["form"])
-	var player := get_node_or_null(cry_player) as AudioStreamPlayer
-	if player != null and form != null:
-		player.stream = form.cry()
-		if player.stream != null:
-			player.play()
+	forms = _forms_of(row())
+	form_shown = 0
+	for at in forms.size():
+		if forms[at]["form"] == int(row().get("form", 0)) and not forms[at]["female"]:
+			form_shown = at
+	_show_entry(shown_row())
+	if cry_on_open:
+		cry()
 
 
-## To the species seen before or after, stopping at the ends.
-func _go(step: int) -> void:
-	var at := index + step
-	while at >= 0 and at < rows.size() and not rows[at].get("seen", false):
-		at += step
-	if at < 0 or at >= rows.size():
+## Every form of `shown`'s species seen (up to `max_form`), each followed by
+## its female picture when it has one and the species is not all one
+## gender; none for a species not seen (the row's form shows).
+func _forms_of(shown: Dictionary) -> Array[Dictionary]:
+	var options: Array[Dictionary] = []
+	var found := species.find(shown["species"])
+	var seen: Array[int] = pokedex.forms_seen(shown["species"]) if pokedex != null else []
+	for number in seen:
+		var form := found.find_form(number) if found != null else null
+		if form == null or number > max_form:
+			continue
+		options.append({"form": number, "female": false})
+		if (
+			form.female_rate >= 1.0
+			and form.female_rate <= 99.0
+			and form.has_picture(&"front_female")
+		):
+			options.append({"form": number, "female": true})
+	return options
+
+
+## To the next of `forms`; the `buzzer` sound with no other.
+func _next_form() -> void:
+	take_quietly()
+	if forms.size() < 2:
+		if services.audio != null:
+			services.audio.play(&"buzzer")
 		return
-	index = at
-	_show()
+	if services.audio != null:
+		services.audio.play(&"confirm")
+	form_shown = (form_shown + 1) % forms.size()
+	_show_entry(shown_row())
+
+
+## To the species seen before or after: round when `wraps`, else stopping
+## at the ends.
+func _go(step: int) -> void:
+	if quiet_moves:
+		take_quietly()
+	var at := index
+	for _tried in rows.size():
+		at += step
+		if wraps:
+			at = wrapi(at, 0, rows.size())
+		elif at < 0 or at >= rows.size():
+			return
+		if at == index:
+			return
+		if rows[at].get("seen", false):
+			index = at
+			_show()
+			return
 
 
 func _write(path: NodePath, text: String) -> void:

@@ -227,6 +227,22 @@ func add_dex(id: StringName) -> bool:
 	return true
 
 
+## True if `event` presses the config's action `key` (`list`, `forms`,
+## `cry`); an action Godot does not have is logged once, an empty one does
+## nothing.
+func is_action(event: InputEvent, key: String) -> bool:
+	var action: String = config().actions.get(key, "")
+	if action.is_empty():
+		return false
+	if not InputMap.has_action(action):
+		var problem := "no input action '%s' (pokedex config, actions.%s)" % [action, key]
+		if not _skipped.has(problem):
+			_skipped[problem] = true
+			log.warn(&"pokedex", problem)
+		return false
+	return event.is_action_pressed(action)
+
+
 ## Counts one more of species `id` defeated in battle (feature 33, the
 ## reference's "fought"). Nothing shows it; a condition or a game may read
 ## it.

@@ -570,6 +570,27 @@ func test_the_bag_s_and_the_catch_s_words_are_studio_s_lines() -> void:
 	assert_str(_world.boxes.name(1)).is_equal("ボックス２")
 
 
+func test_the_pokedex_weight_and_height_take_the_number_studio_writes_with_printf() -> void:
+	var rows := PackedStringArray(["en,fr"])
+	for line in 72:
+		rows.append("x,x")
+	rows[71] = "Weight: %.2f kg,Poids : %.2f kg"
+	rows[72] = "Height: %.2f m,Taille : %d m"
+	_world.sandbox.write("Data/Text/Dialogs/9000.csv", "\n".join(rows) + "\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	assert_str(_world.texts.label("wg.pokedex.weight", {"weight": "6.90"})).is_equal(
+		"Weight: 6.90 kg"
+	)
+	_world.texts.language = "fr"
+	assert_str(_world.texts.label("wg.pokedex.weight", {"weight": "6,90"})).is_equal(
+		"Poids : 6,90 kg"
+	)
+	assert_str(_world.texts.label("wg.pokedex.height", {"height": "0,70"})).is_equal(
+		"Taille : 0,70 m"
+	)
+
+
 func test_a_word_s_pauses_wait_as_studio_s() -> void:
 	var rows := PackedStringArray(["en,fr"])
 	for line in 102:

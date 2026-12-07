@@ -85,6 +85,8 @@ const LABELS: Dictionary[String, String] = {
 	"wg.no": "100011:28",
 	"wg.cancel": "100022:7",
 	"wg.menu.pokedex": "100014:1",
+	"wg.pokedex.weight": "9000:70",
+	"wg.pokedex.height": "9000:71",
 	"wg.menu.bag": "100014:2",
 	"wg.menu.save": "100014:4",
 	"wg.menu.options": "100014:5",
@@ -325,6 +327,11 @@ const LABEL_SINGULAR: Array[String] = ["wg.battle.item.used"]
 ## The labels whose line's last number is the placeholder given: a box's
 ## name, Studio's second box ("Box 2", "ボックス２") said for any number.
 const LABEL_NUMBERS: Dictionary[String, String] = {"wg.box.name": "number"}
+## The labels whose line writes a number as `printf` does (`%.2f`): that
+## number is the placeholder given, the engine writing it.
+const LABEL_FORMATS: Dictionary[String, String] = {
+	"wg.pokedex.weight": "weight", "wg.pokedex.height": "height"
+}
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## Studio's text files.
@@ -373,6 +380,8 @@ var _colored := RegEx.create_from_string(
 )
 ## The last number of a line, its digits ASCII or fullwidth.
 var _last_number := RegEx.create_from_string("[0-9０-９]+(?!.*[0-9０-９])")
+## A number written as `printf` writes it: `%d`, `%.2f`.
+var _printf := RegEx.create_from_string("%[-+ 0#]*[0-9]*(?:\\.[0-9]+)?[dfi]")
 ## A number or a full stop, then spaces before a word and its colon.
 var _breaks := RegEx.create_from_string("([\\d.}])\\s+(?=[^\\s:]+ ?:)")
 
@@ -646,8 +655,13 @@ func _party() -> Dictionary:
 	return _StudioData.party_config(config_file("settings_config"))
 
 
+## The reference's Pokédex: the regional one if the project has it, the
+## list opening on the species seen.
 func _pokedex() -> Dictionary:
-	return {"dexes": ["regional"]} if _species.has_regional() else {}
+	var given := {"seen_only": true}
+	if _species.has_regional():
+		given["dexes"] = ["regional"]
+	return given
 
 
 ## A translation per language of Studio's texts, saying the engine's labels
@@ -703,6 +717,8 @@ func _label_codes(label: String, line: String) -> String:
 		said = _colored.sub(said, "{%s}" % LABEL_WORDS[label])
 	if LABEL_NUMBERS.has(label):
 		said = _last_number.sub(said, "{%s}" % LABEL_NUMBERS[label])
+	if LABEL_FORMATS.has(label):
+		said = _printf.sub(said, "{%s}" % LABEL_FORMATS[label])
 	for found: RegExMatch in _codes.search_all(line):
 		var value: Variant = _named(named, found.get_string(1))
 		said = said.replace(found.get_string(), "{%s}" % value if value != null else "")
