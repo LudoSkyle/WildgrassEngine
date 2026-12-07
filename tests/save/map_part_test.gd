@@ -84,6 +84,8 @@ func test_cells_are_the_map_s_own_and_a_walker_gone_from_it_is_skipped() -> void
 
 
 func test_a_lost_map_refuses_the_load_unless_the_game_names_another() -> void:
+	# A map gone between two versions of the game: a new run, none kept.
+	(_world.config.get_config(&"map") as WgMapConfig).kept_maps = 0
 	await _world.maps.go_to(&"town", &"Spawn")
 	_player.place_at(Vector2i(3, 4))
 	_world.save.write(1)

@@ -104,6 +104,9 @@ time, whatever the frame rate.
   from code. The map shown is not built again: its events keep their
   places and pages. A map or number unknown is logged once and the list
   goes on.
+- The maps the pages of a map's events transfer to are read ahead once it
+  shows (`maps.prepare`, feature 1): the transfer then reads no file. Not
+  a transfer by variables, its map unknown until it runs.
 - **On another map the list goes on**, its event forgotten: a character it
   names by number is an event of the map shown, 0 none. A local switch it
   names by number is still one of the map it started on.
@@ -348,7 +351,8 @@ the player while a list holds it; a new page ending a route; an
 on, its event forgotten, a local switch named by number still the starting
 map's), by variables through the map numbers, to no map; waiting for a
 warp; RPG Maker's 20 ticks of dissolve, and none without a renderer;
-arriving starting no `TOUCH` page but an `EVENT_TOUCH` one; events placed by
+arriving starting no `TOUCH` page but an `EVENT_TOUCH` one; the maps
+transferred to read ahead, not by variables; events placed by
 cell, by variables, swapped, turned; local switches of another event and
 of another map, shown there. Conditions: the player seen ahead within the
 reach, not beyond, not aside, not past someone or a wall, not by a watcher

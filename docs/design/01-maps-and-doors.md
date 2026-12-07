@@ -110,6 +110,18 @@ A warp, in order:
   every interaction and scripted walk (feature 11).
 - Saves store positions local to the current map: it is not always at the
   origin.
+- The maps read last stay read (`kept_maps`, 12): their scenes are kept in
+  memory, so a warp back to one, or to a map linked to it, reads no file;
+  every map shown is still a fresh instance. The reference reads a map's
+  file at each warp but reuses the maps its links already show. A map of
+  Studio's sample costs 55 to 90 ms to read, against 10 to 20 to instance.
+- `Wildgrass.maps.prepare(&"town")` reads a map ahead, in the background,
+  then the maps it links to (not theirs): a warp to it to come reads no
+  file, and one that comes before the read is over waits for it. Nothing
+  for a map kept or being read, an unknown one, or with `kept_maps` 0. The
+  events read the maps their pages transfer to once their map shows (not a
+  transfer by variables, feature 21); the load screen reads the selected
+  game's map (feature 9).
 
 ## Transitions
 
@@ -124,10 +136,11 @@ unknown transition is logged and the warp happens without one.
 `config/map.json`:
 
 ```json
-{ "tile_size": 16, "fade_seconds": 0.25, "numbers": { "7": "town" } }
+{ "tile_size": 16, "fade_seconds": 0.25, "numbers": { "7": "town" }, "kept_maps": 12 }
 ```
 
-A tile size below 1 or a negative length is logged and reset. `numbers`
+A tile size below 1, a negative length or a negative `kept_maps` is logged
+and reset. `numbers`
 says which map each number names, for an event's transfer by variables
 (feature 21); the Studio importer writes Studio's.
 
@@ -136,4 +149,7 @@ says which map each number names, for an event's transfer by variables
 Map and door scenes are built by the tests in `user://`: no asset. Covered:
 ids, both kinds of door, every arrival rule, offsets, warps within a map,
 unknown map or point, a warp during a warp, hook and signal order, zone
-changes, reload, named and replaced transitions.
+changes, reload, named and replaced transitions, the maps kept read and
+how many, a map read ahead without showing it, with its links but not
+theirs, a warp taking a map still being read, a read left behind by no
+service dropped.

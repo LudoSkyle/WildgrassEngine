@@ -223,6 +223,17 @@ func _show_cursor() -> void:
 	var container := get_node_or_null(scroll) as ScrollContainer
 	if container != null and cursor < _cards.size() and _cards[cursor].is_inside_tree():
 		container.ensure_control_visible(_cards[cursor])
+	_prepare_selected.call_deferred()
+
+
+## The map of the game under the cursor, read ahead (`maps.prepare`):
+## loading it then reads no file. Called deferred, once the cursor settles.
+func _prepare_selected() -> void:
+	var maps: WgMapsService = services.maps if services != null else null
+	var number := selected()
+	if maps == null or number <= 0 or not save.has(number):
+		return
+	maps.prepare(StringName(str(save.summary(number).get("map", ""))))
 
 
 func _act() -> void:

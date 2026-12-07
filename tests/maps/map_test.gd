@@ -50,9 +50,15 @@ func test_entities_falls_back_to_the_map_itself() -> void:
 
 func test_map_config_resets_impossible_values() -> void:
 	var config := WgMapConfig.new()
-	assert_array(config.load_data({"tile_size": 0, "fade_seconds": -1}, "map.json")).has_size(2)
+	(
+		assert_array(
+			config.load_data({"tile_size": 0, "fade_seconds": -1, "kept_maps": -2}, "map.json")
+		)
+		. has_size(3)
+	)
 	assert_int(config.tile_size).is_equal(16)
 	assert_float(config.fade_seconds).is_equal(0.0)
+	assert_int(config.kept_maps).is_equal(0)
 
 
 func test_map_config_needs_one_solid_and_one_edge_layer_from_1_to_32_per_level() -> void:

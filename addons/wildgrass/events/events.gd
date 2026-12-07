@@ -139,6 +139,7 @@ func _init(
 	story.changed.connect(_on_story_changed)
 	story.restored.connect(_on_story_restored)
 	maps.cleared.connect(_on_cleared)
+	maps.map_changed.connect(_prepare_destinations)
 
 
 ## Each frame: pages chosen again if the story changed, events started by
@@ -409,6 +410,24 @@ func stop_all(_saved: Dictionary = {}) -> void:
 	# Routes imposed and paths end; the events' own ways of moving stay: a
 	# game loaded after its map is built keeps its characters walking.
 	routes.stop_all()
+
+
+## The maps the events of `map` transfer to, named in their pages, read
+## ahead (`maps.prepare`): the transfer then reads no file.
+func _prepare_destinations(map: WgMap) -> void:
+	if map == null:
+		return
+	var found: Array[WgEvent] = []
+	_collect(map, found)
+	var targets: Array[StringName] = []
+	for event in found:
+		for page in event.pages:
+			for command in page.commands if page != null else []:
+				var transfer := command as WgEventTransfer
+				if transfer != null and not transfer.by_variables and not transfer.map in targets:
+					targets.append(transfer.map)
+	for target in targets:
+		maps.prepare(target)
 
 
 func _collect(node: Node, found: Array[WgEvent]) -> void:

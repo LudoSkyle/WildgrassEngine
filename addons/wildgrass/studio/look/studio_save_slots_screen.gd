@@ -91,6 +91,7 @@ func _show_cursor() -> void:
 		return
 	cards.index = cursor
 	cards.fill()
+	_prepare_selected.call_deferred()
 
 
 func _ask_new_game(_number: int) -> bool:
