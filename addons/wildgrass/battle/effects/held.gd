@@ -1,0 +1,24 @@
+## Its holder held by `user` (feature 33, step 5c: Mean Look, Block,
+## Anchor Shot…): it can neither run away nor switch out, "{pokemon} can't
+## escape!", while its user stays on the field.
+extends WgBattleEffect
+
+var user: WgBattler:
+	get:
+		return _user.get_ref() as WgBattler if _user != null else null
+
+var _user: WeakRef
+
+
+func _init(by: WgBattler) -> void:
+	name = &"cant_escape"
+	_user = weakref(by)
+
+
+func is_dead() -> bool:
+	return super() or user == null or not user.on_field() or not user.is_alive()
+
+
+func escape_refusal(battle: WgBattle, battler: WgBattler, _running: bool) -> bool:
+	battle.say("wg.battle.cant_escape", {"pokemon": battler.name()}, battler)
+	return true

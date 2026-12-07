@@ -1626,6 +1626,114 @@ msgstr "The wild {pokemon} took the {move} attack!"
 msgid "wg.battle.took_attack.foe"
 msgstr "The opposing {pokemon} took the {move} attack!"
 
+msgid "wg.battle.protect"
+msgstr "{pokemon} protected itself!"
+
+msgid "wg.battle.protect.wild"
+msgstr "The wild {pokemon} protected itself!"
+
+msgid "wg.battle.protect.foe"
+msgstr "The opposing {pokemon} protected itself!"
+
+msgid "wg.battle.protected"
+msgstr "{pokemon} protected itself!"
+
+msgid "wg.battle.protected.wild"
+msgstr "The wild {pokemon} protected itself!"
+
+msgid "wg.battle.protected.foe"
+msgstr "The opposing {pokemon} protected itself!"
+
+msgid "wg.battle.braced"
+msgstr "{pokemon} braced itself!"
+
+msgid "wg.battle.braced.wild"
+msgstr "The wild {pokemon} braced itself!"
+
+msgid "wg.battle.braced.foe"
+msgstr "The opposing {pokemon} braced itself!"
+
+msgid "wg.battle.endured"
+msgstr "{pokemon} endured the hit!"
+
+msgid "wg.battle.endured.wild"
+msgstr "The wild {pokemon} endured the hit!"
+
+msgid "wg.battle.endured.foe"
+msgstr "The opposing {pokemon} endured the hit!"
+
+msgid "wg.battle.quick_guard"
+msgstr "Quick Guard protected {pokemon}!"
+
+msgid "wg.battle.quick_guard.wild"
+msgstr "Quick Guard protected the wild {pokemon}!"
+
+msgid "wg.battle.quick_guard.foe"
+msgstr "Quick Guard protected the opposing {pokemon}!"
+
+msgid "wg.battle.wide_guard"
+msgstr "Wide Guard protected {pokemon}!"
+
+msgid "wg.battle.wide_guard.wild"
+msgstr "Wide Guard protected the wild {pokemon}!"
+
+msgid "wg.battle.wide_guard.foe"
+msgstr "Wide Guard protected the opposing {pokemon}!"
+
+msgid "wg.battle.hurt_by"
+msgstr "{pokemon} is hurt by {move}!"
+
+msgid "wg.battle.hurt_by.wild"
+msgstr "The wild {pokemon} is hurt by {move}!"
+
+msgid "wg.battle.hurt_by.foe"
+msgstr "The opposing {pokemon} is hurt by {move}!"
+
+msgid "wg.battle.freed"
+msgstr "{pokemon} was freed from {move}!"
+
+msgid "wg.battle.freed.wild"
+msgstr "The wild {pokemon} was freed from {move}!"
+
+msgid "wg.battle.freed.foe"
+msgstr "The opposing {pokemon} was freed from {move}!"
+
+msgid "wg.battle.cant_escape_now"
+msgstr "{pokemon} can no longer escape!"
+
+msgid "wg.battle.cant_escape_now.wild"
+msgstr "The wild {pokemon} can no longer escape!"
+
+msgid "wg.battle.cant_escape_now.foe"
+msgstr "The opposing {pokemon} can no longer escape!"
+
+msgid "wg.battle.cant_escape"
+msgstr "{pokemon} can't escape!"
+
+msgid "wg.battle.cant_escape.wild"
+msgstr "The wild {pokemon} can't escape!"
+
+msgid "wg.battle.cant_escape.foe"
+msgstr "The opposing {pokemon} can't escape!"
+
+msgid "wg.battle.fell_down"
+msgstr "{pokemon} fell straight down!"
+
+msgid "wg.battle.fell_down.wild"
+msgstr "The wild {pokemon} fell straight down!"
+
+msgid "wg.battle.fell_down.foe"
+msgstr "The opposing {pokemon} fell straight down!"
+
+msgid "wg.battle.identified"
+msgstr "{pokemon} was identified!"
+
+msgid "wg.battle.identified.wild"
+msgstr "The wild {pokemon} was identified!"
+
+msgid "wg.battle.identified.foe"
+msgstr "The opposing {pokemon} was identified!"
+
 msgid "wg.battle.recoil"
 msgstr "{pokemon} is damaged by the recoil!"
 

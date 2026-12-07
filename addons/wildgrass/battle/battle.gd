@@ -205,7 +205,8 @@ func usable_moves(battler: WgBattler) -> Array[int]:
 
 ## The player's choice for this turn. Running away is tried at once, as the
 ## reference's: refused, the player chooses again; failed, the turn is the
-## foe's only. A move without PP is refused; with none at all, Struggle.
+## foe's only. A switch is refused while an effect holds the Pokémon in
+## (Wrap). A move without PP is refused; with none at all, Struggle.
 func choose(choice: WgBattleChoice) -> Array[WgBattleEvent]:
 	var own := active(0)
 	if is_over() or own == null or not own.is_alive():
@@ -221,7 +222,7 @@ func choose(choice: WgBattleChoice) -> Array[WgBattleEvent]:
 				if choice.party_index >= 0 and choice.party_index < sides[0].size()
 				else null
 			)
-			if next != null and next.is_alive() and not next.on_field():
+			if next != null and next.is_alive() and not next.on_field() and not _held(own, false):
 				_choice = choice
 		_:
 			if usable_moves(own).is_empty():
@@ -444,7 +445,9 @@ func hurt(battler: WgBattler, amount: int, hit := &"", said: Array[WgBattleEvent
 ## rounding at each step: at least 1, at most the target's HP. `power`:
 ## the move's, unless given; `defended`: the target's stat it hits
 ## (Psyshock's defense), else its category's; `defense_stages` false
-## leaves that stat's stages out (Sacred Sword).
+## leaves that stat's stages out (Sacred Sword); `factors`: how hard it
+## hits each of the target's types, else as its effects say
+## (`type_factors()` of the formulas).
 func damage(
 	user: WgBattler,
 	target: WgBattler,
@@ -452,7 +455,8 @@ func damage(
 	critical: bool,
 	power := -1,
 	defended := &"",
-	defense_stages := true
+	defense_stages := true,
+	factors: Array[float] = []
 ) -> int:
 	var physical := move.category == WgMove.Category.PHYSICAL
 	var attack_stat := &"attack" if physical else &"special_attack"
@@ -487,9 +491,10 @@ func damage(
 	dealt /= 100
 	if not move.type.is_empty() and user.has_type(move.type):
 		dealt = floori(dealt * config.stab)
-	if not move.type.is_empty():
-		for defending in target.types:
-			dealt = floori(dealt * types.factor(move.type, [defending]))
+	if factors.is_empty():
+		factors = _BattleFormulas.type_factors(self, move.type, target)
+	for factor in factors:
+		dealt = floori(dealt * factor)
 	return clampi(dealt, 1, maxi(target.hp, 1))
 
 
@@ -599,12 +604,21 @@ func _act(action: Dictionary) -> void:
 
 ## `user` uses `move` (its slot `slot`, -1: none) on the side and position
 ## aimed at: can it act, its PP, "used", its targets, then its procedure.
+## Not `stoppable`, nothing stops it (a move Mirror Move uses).
 func use_move(
-	user: WgBattler, move: WgMove, slot: int, target_side: int, target_position: int
+	user: WgBattler,
+	move: WgMove,
+	slot: int,
+	target_side: int,
+	target_position: int,
+	stoppable := true
 ) -> void:
 	var targets := _targets(user, move, target_side, target_position)
 	var procedure := procedures.procedure_for(move)
-	for effect in each_effects([user]):
+	var stoppers: Array[WgBattler] = []
+	if stoppable:
+		stoppers.append(user)
+	for effect in each_effects(stoppers):
 		if effect.on_move_prevention_user(self, user, targets, move) == WgBattleEffect.PREVENT:
 			procedure.on_failure(self, user, move, targets, &"usable_by_user")
 			user.remember(move, turn, false)
@@ -686,6 +700,7 @@ func _foe_share() -> float:
 func _send_out(battler: WgBattler, position: int) -> void:
 	battler.position = position
 	battler.last_battle_turn = turn
+	battler.came_out = turn
 	events.append(WgBattleEvent.of(&"send_out", battler))
 	_meet()
 
@@ -768,6 +783,8 @@ func _end_turn() -> void:
 		for battler: WgBattler in sides[side]:
 			for effect in battler.effects:
 				effect.count_down()
+				if effect.is_dead():
+					effect.on_delete(self)
 			battler.effects = battler.effects.filter(
 				func(effect: WgBattleEffect) -> bool: return not effect.is_dead()
 			)
@@ -824,14 +841,17 @@ func write_back_party() -> void:
 		battler.write_back()
 
 
-## Running away, as the reference's: refused in a trainer's battle or when
-## not allowed; always with a Ghost; else by speed (stages not counted).
+## Running away, as the reference's: refused in a trainer's battle, when
+## not allowed or held by an effect (Wrap); always with a Ghost; else by
+## speed (stages not counted).
 func _flee(own: WgBattler) -> void:
 	if setup.kind == &"trainer":
 		say("wg.battle.no_running")
 		return
 	if not setup.can_flee:
 		say("wg.battle.cannot_escape")
+		return
+	if _held(own, true):
 		return
 	var foe := active(1)
 	var fled := own.has_type(&"ghost")
@@ -853,6 +873,18 @@ func _flee(own: WgBattler) -> void:
 	else:
 		say("wg.battle.no_escape")
 		_turn_lost = true
+
+
+## True if an effect keeps `battler` from running away (`running`) or
+## switching out (Wrap, Mean Look), its words said; the player then
+## chooses again. A Ghost is never held, as the main games'.
+func _held(battler: WgBattler, running: bool) -> bool:
+	if battler.has_type(&"ghost"):
+		return false
+	for effect in each_effects([battler]):
+		if effect.escape_refusal(self, battler, running):
+			return true
+	return false
 
 
 func _take_events() -> Array[WgBattleEvent]:

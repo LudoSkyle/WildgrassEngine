@@ -7,7 +7,14 @@ func damage_of(
 	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove, critical: bool
 ) -> int:
 	return battle.damage(
-		user, target, move, critical, power_of(battle, user, target, move), &"", false
+		user,
+		target,
+		move,
+		critical,
+		power_of(battle, user, target, move),
+		&"",
+		false,
+		type_factors_of(battle, user, target, move)
 	)
 
 

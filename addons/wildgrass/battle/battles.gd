@@ -50,6 +50,15 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"reload": preload("res://addons/wildgrass/battle/procedures/reload.gd"),
 	&"outrage": preload("res://addons/wildgrass/battle/procedures/outrage.gd"),
 	&"future_sight": preload("res://addons/wildgrass/battle/procedures/future_sight.gd"),
+	&"protect": preload("res://addons/wildgrass/battle/procedures/protect.gd"),
+	&"bind": preload("res://addons/wildgrass/battle/procedures/bind.gd"),
+	&"cantflee": preload("res://addons/wildgrass/battle/procedures/cant_flee.gd"),
+	&"smack_down": preload("res://addons/wildgrass/battle/procedures/smack_down.gd"),
+	&"foresight": preload("res://addons/wildgrass/battle/procedures/foresight.gd"),
+	# It only redirects moves in a double battle: in a single one it fails,
+	# as the reference's.
+	&"follow_me": _Failing,
+	&"mirror_move": preload("res://addons/wildgrass/battle/procedures/mirror_move.gd"),
 }
 
 @warning_ignore("shadowed_global_identifier") var log: _Log

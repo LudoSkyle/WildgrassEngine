@@ -10,12 +10,13 @@ const TYPES := {
 	&"water": {&"fire": 2.0, &"grass": 0.5, &"water": 0.5},
 	&"grass": {&"water": 2.0, &"fire": 0.5, &"grass": 0.5},
 	&"electric": {&"water": 2.0, &"ground": 0.0, &"electric": 0.5},
-	&"ground": {&"electric": 2.0, &"grass": 0.5},
+	&"ground": {&"electric": 2.0, &"grass": 0.5, &"flying": 0.0},
 	&"ghost": {&"normal": 0.0, &"ghost": 2.0},
 	&"poison": {&"grass": 2.0, &"poison": 0.5, &"steel": 0.0},
 	&"steel": {},
 	&"ice": {&"grass": 2.0},
 	&"rock": {},
+	&"flying": {},
 }
 ## Species -> its types; every base stat 100.
 const SPECIES := {
@@ -31,6 +32,9 @@ const SPECIES := {
 	&"icemon": [&"ice"],
 	&"bushmon": [&"grass", &"water"],
 	&"reedmon": [&"water", &"grass"],
+	&"birdmon": [&"flying"],
+	&"crowmon": [&"normal", &"flying"],
+	&"shademon": [&"ghost", &"rock"],
 }
 
 
@@ -208,6 +212,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_move(&"draining_kiss", &"normal", WgMove.Category.SPECIAL, 50, {"effect": &"absorb"})
 	_move(&"facade", &"normal", WgMove.Category.PHYSICAL, 40)
 	_procedure_moves()
+	_hindrance_moves()
 
 
 ## Moves of step 5's damage procedures, each of its procedure.
@@ -321,3 +326,65 @@ static func keys(events: Array[WgBattleEvent]) -> Array[String]:
 		if event.kind == &"message":
 			found.append(event.key)
 	return found
+
+
+## The moves of step 5c: Protect and its kind, Wrap, Mean Look, Smack
+## Down, Foresight, Follow Me, Mirror Move; a few with the flags they stop.
+func _hindrance_moves() -> void:
+	var status := WgMove.Category.STATUS
+	var physical := WgMove.Category.PHYSICAL
+	var guard := {"accuracy": 0, "target": &"user", "priority": 4, "effect": &"protect"}
+	for id: StringName in [
+		&"protect", &"detect", &"endure", &"spiky_shield", &"king_s_shield", &"baneful_bunker"
+	]:
+		_move(id, &"normal", status, 0, guard)
+	var side := {"accuracy": 0, "target": &"all_ally", "priority": 3, "effect": &"protect"}
+	_move(&"quick_guard", &"normal", status, 0, side)
+	_move(&"wide_guard", &"rock", status, 0, side)
+	_move(&"mat_block", &"normal", status, 0, side.merged({"priority": 0}, true))
+	var hit := [&"contact", &"protectable", &"mirrorable"]
+	_move(&"jab", &"normal", physical, 40, {"flags": hit})
+	_move(&"swift_jab", &"normal", physical, 40, {"flags": [&"protectable"], "priority": 1})
+	_move(
+		&"wave",
+		&"water",
+		WgMove.Category.SPECIAL,
+		40,
+		{"flags": hit, "target": &"adjacent_all_foe"}
+	)
+	_move(
+		&"glower",
+		&"normal",
+		status,
+		0,
+		{"flags": [&"protectable"], "stat_changes": [{"stat": &"defense", "stages": -1}]}
+	)
+	_move(&"wrap", &"normal", physical, 15, {"flags": hit, "effect": &"bind"})
+	_move(&"whirlpool", &"water", WgMove.Category.SPECIAL, 35, {"effect": &"bind"})
+	_move(&"mean_look", &"normal", status, 0, {"accuracy": 0, "effect": &"cantflee"})
+	_move(&"anchor_shot", &"normal", physical, 80, {"flags": hit, "effect": &"cantflee"})
+	_move(&"smack_down", &"rock", physical, 50, {"flags": hit, "effect": &"smack_down"})
+	_move(
+		&"thousand_arrows",
+		&"ground",
+		physical,
+		90,
+		{"effect": &"smack_down", "target": &"adjacent_all_foe"}
+	)
+	_move(&"foresight", &"normal", status, 0, {"accuracy": 0, "effect": &"foresight"})
+	_move(&"lick", &"ghost", physical, 30, {"flags": hit})
+	_move(
+		&"follow_me",
+		&"normal",
+		status,
+		0,
+		{"accuracy": 0, "target": &"user", "priority": 2, "effect": &"follow_me"}
+	)
+	_move(&"mirror_move", &"flying", status, 0, {"accuracy": 0, "effect": &"mirror_move"})
+	_move(
+		&"copycat",
+		&"normal",
+		status,
+		0,
+		{"accuracy": 0, "target": &"user", "effect": &"mirror_move"}
+	)

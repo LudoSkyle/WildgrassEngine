@@ -78,7 +78,33 @@ func on_stat_decrease_prevention(
 	return &""
 
 
-## Once it has ended by its counter, at the end of a turn (Mist's words).
+## `battler` tries to run away (`running`) or to switch out: true keeps it
+## in (Wrap, Mean Look), its words given.
+func escape_refusal(_battle: WgBattle, _battler: WgBattler, _running: bool) -> bool:
+	return false
+
+
+## The damage `move` of `user` is to deal `target`, changed (Endure); its
+## words, said after the HP, go in `said`. The end of turn's damage
+## doesn't come here.
+func damage_from_move(
+	_battle: WgBattle,
+	_target: WgBattler,
+	amount: int,
+	_user: WgBattler,
+	_move: WgMove,
+	_said: Array[WgBattleEvent]
+) -> int:
+	return amount
+
+
+## `type`'s factor on its holder's `defending` type, replaced (Foresight:
+## Normal on a Ghost ×1); -1 changes nothing.
+func type_factor(_type: StringName, _defending: StringName) -> float:
+	return -1.0
+
+
+## Once it has ended, at the end of a turn (Mist's words).
 func on_delete(_battle: WgBattle) -> void:
 	pass
 

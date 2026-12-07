@@ -280,6 +280,101 @@ func test_an_added_effect_happens_by_its_chance() -> void:
 	assert_int(worked).is_between(240, 360)
 
 
+## Two foes for one move, yet to act: a battle's foe and a second Pokémon
+## of its side.
+func _two_foes(battle: WgBattle) -> Array[WgBattler]:
+	var second := WgBattler.of(_world.make(&"plainmon", [&"swords_dance"]), 1, 1)
+	second.wild = true
+	var foes: Array[WgBattler] = [battle.sides[1][0], second]
+	# Both to act this turn: a flinch can stop them.
+	for foe in foes:
+		foe.attack_order = 1
+	return foes
+
+
+## How the two foes ended after `play`, `tries` times: each pair of
+## outcomes (each foe's status and flinch), counted; each foe healed and
+## cured between tries.
+func _outcomes(
+	battle: WgBattle, foes: Array[WgBattler], tries: int, play: Callable
+) -> Dictionary[String, int]:
+	var counted: Dictionary[String, int] = {}
+	for _try in tries:
+		play.call()
+		var each: PackedStringArray = []
+		for foe in foes:
+			each.append("%s %s" % [foe.status, foe.effect(&"flinch") != null])
+		var pair := " | ".join(each)
+		counted[pair] = counted.get(pair, 0) + 1
+		for foe in foes:
+			battle.cure(foe)
+			foe.effects.clear()
+			foe.hp = foe.max_hp
+	return counted
+
+
+## Times, out of `tries`, the two foes ended differently (`_outcomes()`).
+func _differ(battle: WgBattle, foes: Array[WgBattler], tries: int, play: Callable) -> int:
+	var differ := 0
+	var counted := _outcomes(battle, foes, tries, play)
+	for pair in counted:
+		var halves := pair.split(" | ")
+		if halves[0] != halves[1]:
+			differ += counted[pair]
+	return differ
+
+
+func test_an_added_effect_is_drawn_for_each_target() -> void:
+	var battle := _quiet()
+	var own: WgBattler = battle.sides[0][0]
+	var foes := _two_foes(battle)
+	var ember := _world.moves.find(&"ember")
+	var procedure := _world.battles.procedure_for(ember)
+	# 10 % each: one burnt alone 18 % of the time (the reference: never).
+	var differ := _differ(
+		battle, foes, 1000, func() -> void: procedure.proceed(battle, own, ember, foes)
+	)
+	assert_int(differ).is_between(120, 240)
+
+
+func test_the_status_picked_is_drawn_for_each_target() -> void:
+	var battle := _quiet()
+	var own: WgBattler = battle.sides[0][0]
+	var foes := _two_foes(battle)
+	var tri := _world.moves.find(&"tri_attack")
+	var procedure := _world.battles.procedure_for(tri)
+	# A third each, for each: each of the 9 pairs 1 time in 9.
+	var counted := _outcomes(
+		battle, foes, 900, func() -> void: procedure.deal_status(battle, own, tri, foes)
+	)
+	assert_int(counted.size()).is_equal(9)
+	for pair in counted:
+		assert_int(counted[pair]).is_between(60, 140)
+
+
+func test_a_fang_draws_for_each_target_apart_or_not() -> void:
+	var battle := _quiet()
+	var own: WgBattler = battle.sides[0][0]
+	var foes := _two_foes(battle)
+	var fang := _world.moves.find(&"fire_fang")
+	var procedure := _world.battles.procedure_for(fang)
+	var play := func() -> void: procedure.deal_status(battle, own, fang, foes)
+	# Burnt or flinched at even odds: they differ half of the time.
+	assert_int(_differ(battle, foes, 600, play)).is_between(240, 360)
+	# Its chance was drawn before (`effect_working()`): one of the two each
+	# time, whatever its chance.
+	fang.effect_chance = 50
+	for pair in _outcomes(battle, foes, 200, play):
+		assert_array(Array(pair.split(" | "))).not_contains([" false"])
+	# Apart, each always (its chance 100): both burnt and flinched.
+	fang.effect_chance = 100
+	battle.config.fang_apart = true
+	assert_int(_differ(battle, foes, 50, play)).is_equal(0)
+	fang.effect_chance = 50
+	# Two draws at 50 % each: four outcomes, the same 1 time in 4.
+	assert_int(_differ(battle, foes, 600, play)).is_between(380, 520)
+
+
 func test_one_status_among_several_picked_by_their_chances() -> void:
 	var battle := _quiet()
 	var own: WgBattler = battle.sides[0][0]

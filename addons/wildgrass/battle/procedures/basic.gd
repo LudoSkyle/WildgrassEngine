@@ -1,5 +1,5 @@
-## `basic` (feature 33): damage to each target, then its added effect once
-## for all, drawn on `effect_chance` (0: always).
+## `basic` (feature 33): damage to each target, then its added effect,
+## drawn on `effect_chance` (0: always) for each target.
 extends WgMoveProcedure
 
 

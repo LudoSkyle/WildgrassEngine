@@ -6,12 +6,14 @@
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 
-## All its HP, "It's a one-hit KO!" said before the target faints.
-func hit(
-	battle: WgBattle, _user: WgBattler, _move: WgMove, target: WgBattler, _told := true
-) -> int:
-	var said: Array[WgBattleEvent] = [WgBattleEvent.message("wg.battle.one_hit_ko")]
-	return battle.hurt(target, target.max_hp, &"effective", said)
+## All its HP, "It's a one-hit KO!" said before the target faints; held
+## back (Endure), only the target's words.
+func hit(battle: WgBattle, user: WgBattler, move: WgMove, target: WgBattler, _told := true) -> int:
+	var said: Array[WgBattleEvent] = []
+	var amount := _BattleFormulas.held_back(battle, user, move, target, target.max_hp, said)
+	if amount >= target.hp:
+		said.push_front(WgBattleEvent.message("wg.battle.one_hit_ko"))
+	return battle.hurt(target, amount, &"effective", said)
 
 
 func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:

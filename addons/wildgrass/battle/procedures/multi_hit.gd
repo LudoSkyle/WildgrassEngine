@@ -21,6 +21,8 @@ func deal_damage(
 			var dealt := damage_of(battle, user, target, move, critical)
 			_BattleFormulas.hurt_by_move(
 				battle,
+				user,
+				move,
 				target,
 				dealt,
 				critical,

@@ -150,6 +150,8 @@ func test_a_recoil_is_at_least_1_and_said_before_its_user_faints() -> void:
 	assert_array(_hp(events, own)).is_equal([[1, 0]])
 	var keys := World.keys(events)
 	assert_int(keys.find("wg.battle.recoil")).is_less(keys.find("wg.battle.fainted"))
+	# Both last ones down at once: lost, as the reference's.
+	assert_str(battle.result).is_equal("lost")
 
 
 func test_a_draining_move_gives_back_half_the_damage_and_says_so() -> void:
