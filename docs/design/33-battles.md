@@ -1393,6 +1393,76 @@ Words: `protect`, `protected`, `braced`, `endured`, `quick_guard`,
   p)ⁿ). Nothing changes in a single battle; to look at again with double
   battles.
 
+### Batch 5d: healing and the side
+
+**What the engine gets first.**
+
+- **Effects on the field.** `field_effects` holds what lies on the whole
+  field (Mud Sport, Water Sport; weather and terrain at 5e). They are in
+  `each_effects`, and the end of turn counts them down first, then the
+  battlers' and the sides', as the reference's.
+- **A third type.** A battler can get a type of its own (`add_type`): it
+  replaces the one added before, and goes as its Pokémon leaves the field
+  or faints.
+- **Two hooks of the damage.** `mod1_multiplier` now knows if the blow is
+  critical (a wall lets a critical hit through), and
+  `base_power_multiplier(user, target, move)` changes the power (Mud
+  Sport).
+
+**The procedures.**
+
+- **Recover and its kind** (`heal`, 6 moves): its target gets back half
+  its max HP (1 at least), "{pokemon}'s HP was restored." At full HP:
+  "{pokemon}'s HP is full!" (19:896), and the move failed in its user's
+  history (Stomping Tantrum doubles after it). Heal Pulse heals its target, the foe in a single
+  battle.
+- **Heal Bell and its kind** (`heal_bell`, 3 moves): every Pokémon of its
+  user's party not fainted, on the field or not, loses its status, each
+  with its own words. Refresh cures only its user's poison, burn or
+  paralysis. No one to cure: "But it had no effect!" (18:70).
+- **Haze** (`haze`): every Pokémon on the field, its user first, loses
+  its stages: "{pokemon}'s stat changes were removed!" (19:195), for each
+  one that had any. None has any: "But it failed!". Clear Smog (the
+  sample gives it `haze`) hits, then its target loses its stages; it
+  never fails for want of them.
+- **Splash** (`splash`, 3 moves): "But nothing happened!".
+- **A type added** (`add_type`): Trick-or-Treat adds Ghost, Forest's
+  Curse adds Grass: "{type} type was added to {pokemon}!" (19:902). A
+  Pokémon of that type already: "It doesn't affect {pokemon}…".
+- **Reflect and Light Screen** (`reflect`): for 5 turns on its user's
+  side (`wall_turns`; 8 with a Light Clay, `light_clay_turns`), the
+  damage of physical moves (Reflect) or special moves (Light Screen) on
+  that side times 0.5 (`wall_factor`), in `mod1`. A critical hit and an
+  Infiltrator user go through. Raised already: "But it failed!". Its
+  words when raised (18:130, 18:134) and when it ends (18:132, 18:136),
+  by side. Aurora Veil needs hail: it fails until the weather comes
+  (5e).
+- **Brick Break** (`brick_break`): once it reaches its target, it breaks
+  the walls on the target's side (Reflect, Light Screen, Aurora Veil),
+  each end said once, then hits. Kept off (a Ghost), it breaks nothing.
+- **Mud Sport and Water Sport** (`thing_sport`): for 5 turns on the field
+  (`sport_turns`), the power of Electric moves (Mud Sport) or Fire moves
+  (Water Sport) times 0.5 (`sport_factor`), whoever uses them:
+  "Electricity's power was weakened!" (18:120), "Fire's power was
+  weakened!" (18:118), and their end (18:121, 18:119). On the field
+  already: "But it failed!".
+
+Words: `hp_full`, `no_effect_at_all`, `stats_reset`, `nothing`,
+`type_added`, `reflect`, `light_screen`, `mud_sport`, `water_sport`,
+each with its `.ended`; the walls' by side (`.foe`).
+
+### Batch 5d's choices
+- Brick Break breaks the walls before its blow, each end said once, as
+  the main games. The reference breaks them after, and says each end
+  twice.
+- Refresh cures poison, burn and paralysis only, as the main games. The
+  reference cures any status, sleep and freeze too.
+- Clear Smog hits, then takes its target's stages, as the main games. The
+  sample's data gives it `haze`, which in the reference deals no damage:
+  its target loses its stages, untouched.
+- Recover at full HP says "{pokemon}'s HP is full!" and fails in its
+  user's history, as the main games. The reference counts it a success.
+
 ## Decisions for Ludovic
 
 1. **Which numbers by default?** The reference mixes older games' numbers.
@@ -1504,13 +1574,17 @@ Words: `protect`, `protected`, `braced`, `endured`, `quick_guard`,
 | Psyshock is a physical move for the whole engine: a burn halves it, Reflect reduces it. | A special move hitting the Defense (step 5). |
 | A two-turn move, a recharge or a rampage whose user falls asleep or flinches is counted on through it, by a rule that does the opposite of its name: Hyper Beam can recharge for several turns. | Stopped, it ends (step 5b). |
 | Freeze Shock's charge reads a line about PP; Solar Blade says nothing. | Freeze Shock's own line (19:866); Solar Blade says Solar Beam's (step 5b). |
-| Brick Break's end of Reflect is said twice; Aurora Veil's end says Safeguard's line. | With the walls (step 5d). |
+| Brick Break breaks the walls after its blow, and says each end twice. | Before its blow, each end once (step 5d). |
+| Aurora Veil's end says Safeguard's line. | With hail (step 5e). |
 | A Pokémon trapped (Wrap, Mean Look) that tries to run away loses its turn, with no word that it failed. | It can't, says so, and the player chooses again (step 5c). |
 | Wrap and its kind say their binding words again at each end of turn; their "is hurt by" line is never read. | The binding words once; "is hurt by" at each end of turn (step 5c). |
 | Spiky Shield takes 1/8 of the attacker's HP left. | 1/8 of its max HP, as the main games (step 5c). |
 | Foresight keeps the target's evasion raised. | Left out, as the main games (step 5c). |
 | A Ghost held by Mean Look can't switch out. | A Ghost is never held, as the main games (step 5c). |
 | A move on several targets draws its added effect once for all, and Tri Attack's status once: both foes burnt, or neither. | Each target has its own draws, as the main games (step 5c). |
+| Recover at full HP counts as a success in its user's history. | A failure, "{pokemon}'s HP is full!" said (step 5d). |
+| Refresh cures any status, sleep and freeze too. | Poison, burn and paralysis, as the main games (step 5d). |
+| Clear Smog, given `haze` by Studio's data, deals no damage. | It hits, then takes its target's stages, as the main games (step 5d). |
 
 ## Not here
 

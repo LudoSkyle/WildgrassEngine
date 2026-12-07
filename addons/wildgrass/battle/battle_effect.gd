@@ -114,8 +114,15 @@ func on_end_turn_event(_battle: WgBattle) -> void:
 	pass
 
 
-## The damage's first modifier (burn halving physical damage).
-func mod1_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove) -> float:
+## The damage's first modifier (burn halving physical damage; a wall,
+## unless a `critical` hit).
+func mod1_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove, _critical: bool) -> float:
+	return 1.0
+
+
+## The move's power, times this (Mud Sport on Electric moves), rounded
+## down after each effect, as the reference's.
+func base_power_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove) -> float:
 	return 1.0
 
 

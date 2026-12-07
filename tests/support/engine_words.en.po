@@ -2360,3 +2360,69 @@ msgstr "It's no good! It's impossible to aim at a Pokémon that's not in sight!"
 
 msgid "wg.bag.no_room"
 msgstr "There's no room left for another Pokémon!"
+
+msgid "wg.battle.hp_full"
+msgstr "{pokemon}'s HP is full!"
+
+msgid "wg.battle.hp_full.wild"
+msgstr "The wild {pokemon}'s HP is full!"
+
+msgid "wg.battle.hp_full.foe"
+msgstr "The opposing {pokemon}'s HP is full!"
+
+msgid "wg.battle.stats_reset"
+msgstr "{pokemon}'s stat changes were removed!"
+
+msgid "wg.battle.stats_reset.wild"
+msgstr "The wild {pokemon}'s stat changes were removed!"
+
+msgid "wg.battle.stats_reset.foe"
+msgstr "The opposing {pokemon}'s stat changes were removed!"
+
+msgid "wg.battle.type_added"
+msgstr "{type} type was added to {pokemon}!"
+
+msgid "wg.battle.type_added.wild"
+msgstr "{type} type was added to the wild {pokemon}!"
+
+msgid "wg.battle.type_added.foe"
+msgstr "{type} type was added to the opposing {pokemon}!"
+
+msgid "wg.battle.no_effect_at_all"
+msgstr "But it had no effect!"
+
+msgid "wg.battle.reflect"
+msgstr "Reflect raised your team's Defense!"
+
+msgid "wg.battle.reflect.foe"
+msgstr "Reflect raised the opposing team's Defense!"
+
+msgid "wg.battle.reflect.ended"
+msgstr "Your team's Reflect wore off!"
+
+msgid "wg.battle.reflect.ended.foe"
+msgstr "The opposing team's Reflect wore off!"
+
+msgid "wg.battle.light_screen"
+msgstr "Light Screen raised your team's Special Defense!"
+
+msgid "wg.battle.light_screen.foe"
+msgstr "Light Screen raised the opposing team's Special Defense!"
+
+msgid "wg.battle.light_screen.ended"
+msgstr "Your team's Light Screen wore off!"
+
+msgid "wg.battle.light_screen.ended.foe"
+msgstr "The opposing team's Light Screen wore off!"
+
+msgid "wg.battle.water_sport"
+msgstr "Fire's power was weakened!"
+
+msgid "wg.battle.water_sport.ended"
+msgstr "The effects of Water Sport have faded."
+
+msgid "wg.battle.mud_sport"
+msgstr "Electricity's power was weakened!"
+
+msgid "wg.battle.mud_sport.ended"
+msgstr "The effects of Mud Sport have faded."

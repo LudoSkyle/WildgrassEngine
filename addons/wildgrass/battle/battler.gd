@@ -33,6 +33,9 @@ var status_count := 0
 var held_item: StringName = &""
 var ability: StringName = &""
 var types: Array[StringName] = []
+## A type a move added after its own (Trick-or-Treat), among `types`; &"":
+## none.
+var added_type: StringName = &""
 ## Copies of its moves: their PP go back at the end.
 var moves: Array[WgMoveSlot] = []
 ## Each stat of `STAGED`: -6 to 6.
@@ -150,6 +153,16 @@ func key(base: String) -> String:
 	if side == 0:
 		return base
 	return base + (".wild" if wild else ".foe")
+
+
+## Adds `type` after its own, in place of the one added before (none:
+## takes it away).
+func add_type(type: StringName) -> void:
+	if not added_type.is_empty():
+		types.erase(added_type)
+	added_type = type
+	if not type.is_empty():
+		types.append(type)
 
 
 func reset_stages() -> void:

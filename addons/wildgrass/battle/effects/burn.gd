@@ -22,7 +22,7 @@ func on_end_turn_event(battle: WgBattle) -> void:
 	battle.hurt(holder, _part(_fraction))
 
 
-func mod1_multiplier(user: WgBattler, _target: WgBattler, move: WgMove) -> float:
+func mod1_multiplier(user: WgBattler, _target: WgBattler, move: WgMove, _critical: bool) -> float:
 	if (
 		user != holder
 		or move.category != WgMove.Category.PHYSICAL

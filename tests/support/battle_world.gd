@@ -17,6 +17,8 @@ const TYPES := {
 	&"ice": {&"grass": 2.0},
 	&"rock": {},
 	&"flying": {},
+	&"fighting": {&"ghost": 0.0},
+	&"psychic": {},
 }
 ## Species -> its types; every base stat 100.
 const SPECIES := {
@@ -213,6 +215,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_move(&"facade", &"normal", WgMove.Category.PHYSICAL, 40)
 	_procedure_moves()
 	_hindrance_moves()
+	_side_moves()
 
 
 ## Moves of step 5's damage procedures, each of its procedure.
@@ -388,3 +391,44 @@ func _hindrance_moves() -> void:
 		0,
 		{"accuracy": 0, "target": &"user", "effect": &"mirror_move"}
 	)
+
+
+## The moves of step 5d: healing, curing, Haze, Splash, a type added, the
+## walls, Brick Break, Mud Sport and Water Sport.
+func _side_moves() -> void:
+	var status := WgMove.Category.STATUS
+	var own := {"accuracy": 0, "target": &"user"}
+	for id: StringName in [&"recover", &"soft_boiled"]:
+		_move(id, &"normal", status, 0, own.merged({"effect": &"heal"}))
+	_move(
+		&"heal_pulse",
+		&"psychic",
+		status,
+		0,
+		{"accuracy": 0, "target": &"any_other_pokemon", "effect": &"heal"}
+	)
+	var party := {"accuracy": 0, "target": &"all_ally", "effect": &"heal_bell"}
+	_move(&"heal_bell", &"normal", status, 0, party)
+	_move(&"aromatherapy", &"grass", status, 0, party)
+	_move(&"refresh", &"normal", status, 0, own.merged({"effect": &"heal_bell"}))
+	_move(&"haze", &"ice", status, 0, {"accuracy": 0, "target": &"all_pokemon", "effect": &"haze"})
+	_move(&"clear_smog", &"poison", WgMove.Category.SPECIAL, 50, {"accuracy": 0, "effect": &"haze"})
+	_move(&"celebrate", &"normal", status, 0, {"accuracy": 0, "effect": &"splash"})
+	# A procedure the engine never has.
+	_move(&"odd_dance", &"normal", status, 0, {"accuracy": 0, "effect": &"odd", "target": &"user"})
+	for id: StringName in [&"trick_or_treat", &"forest_s_curse"]:
+		_move(id, &"normal", status, 0, {"accuracy": 100, "effect": &"add_type"})
+	var wall := {"accuracy": 0, "target": &"all_ally", "effect": &"reflect"}
+	_move(&"reflect", &"psychic", status, 0, wall)
+	_move(&"light_screen", &"psychic", status, 0, wall)
+	_move(&"aurora_veil", &"ice", status, 0, wall)
+	_move(
+		&"brick_break",
+		&"fighting",
+		WgMove.Category.PHYSICAL,
+		75,
+		{"flags": [&"contact", &"protectable"], "effect": &"brick_break"}
+	)
+	var sport := {"accuracy": 0, "target": &"all_pokemon", "effect": &"thing_sport"}
+	_move(&"mud_sport", &"ground", status, 0, sport)
+	_move(&"water_sport", &"water", status, 0, sport)
