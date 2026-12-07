@@ -1,0 +1,26 @@
+## Intimidate (feature 33, step 6), as the reference's: on entering, with a
+## foe alive in front, its banner; each foe then loses a stage of Attack,
+## the holder its launcher (Mist and the guards act). A foe with one of
+## `IMMUNE` shows its own banner and keeps its Attack, with no words (the
+## reference's generation 8 rule).
+extends WgAbilityEffect
+
+const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
+
+const IMMUNE: Array[StringName] = [&"own_tempo", &"oblivious", &"inner_focus", &"scrappy"]
+
+
+func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void:
+	if with != holder:
+		return
+	var foes := battle.foes_of(with)
+	if foes.is_empty():
+		return
+	show_banner(battle)
+	for foe in foes:
+		if foe.ability in IMMUNE:
+			var banner := WgBattleEvent.of(&"ability", foe)
+			banner.what = foe.ability
+			battle.events.append(banner)
+		else:
+			_BattleStatuses.change_stage(battle, foe, &"attack", -1, with)

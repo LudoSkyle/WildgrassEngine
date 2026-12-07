@@ -20,6 +20,7 @@ const _Catch := preload("res://addons/wildgrass/battle/battle_catch.gd")
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 
 ## The statuses a Pokémon keeps, and their effects.
 const STATUS_EFFECTS: Dictionary[StringName, GDScript] = {
@@ -168,6 +169,7 @@ func start() -> Array[WgBattleEvent]:
 	if own != null:
 		_send_out(own, 0)
 		_say_go(own)
+	_BattleField.start(self)
 	_check_over()
 	return _take_events()
 
@@ -332,6 +334,7 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 		gone.position = -1
 	_send_out(next, position)
 	_say_go(next)
+	_BattleField.enter(self, gone, next)
 	return _take_events()
 
 
@@ -441,29 +444,9 @@ func say(base_key: String, values := {}, about: WgBattler = null) -> void:
 	)
 
 
-## Every effect on `battlers`, in the reference's order: theirs, then their
-## statuses, their sides', the field's (later: positions, abilities, items).
+## Every effect on `battlers`, in the reference's order (`battle_field.gd`).
 func each_effects(battlers: Array[WgBattler]) -> Array[WgBattleEffect]:
-	var found: Array[WgBattleEffect] = []
-	for battler in battlers:
-		for effect in battler.effects:
-			if not effect.is_dead():
-				found.append(effect)
-	for battler in battlers:
-		if battler.status_effect != null and not battler.status_effect.is_dead():
-			found.append(battler.status_effect)
-	for side in 2:
-		if battlers.any(func(battler: WgBattler) -> bool: return battler.side == side):
-			for effect: WgBattleEffect in side_effects[side]:
-				if not effect.is_dead():
-					found.append(effect)
-	for effect: WgBattleEffect in [weather, terrain]:
-		if effect != null and not effect.is_dead():
-			found.append(effect)
-	for effect in field_effects:
-		if not effect.is_dead():
-			found.append(effect)
-	return found
+	return _BattleField.each_effects(self, battlers)
 
 
 ## `battler` loses `amount` HP (at most its HP; 0 only when asked: False
@@ -725,6 +708,7 @@ func _switch(gone: WgBattler, next: WgBattler) -> void:
 	_recall(gone)
 	_send_out(next, position)
 	_say_go(next)
+	_BattleField.enter(self, gone, next)
 
 
 ## "Go! {pokemon}!" or another word by the foe's HP; that share is kept for
@@ -811,17 +795,7 @@ func _forced(battler: WgBattler) -> WgBattleChoice:
 
 
 func _end_turn() -> void:
-	var order := fighting()
-	var ties := {}
-	for battler in order:
-		ties[battler] = random.randf()
-	order.sort_custom(
-		func(a: WgBattler, b: WgBattler) -> bool:
-			if a.basis(&"speed") != b.basis(&"speed"):
-				return a.basis(&"speed") > b.basis(&"speed")
-			return ties[a] < ties[b]
-	)
-	for effect in each_effects(order):
+	for effect in each_effects(fighting()):
 		if is_over():
 			return
 		if effect.holder != null and not effect.holder.is_alive():
@@ -830,38 +804,14 @@ func _end_turn() -> void:
 		_check_over()
 	if is_over():
 		return
-	# The counters as the reference's: the field's, the sides', then the
-	# battlers'.
-	for effect in field_effects:
-		effect.count_down()
-		if effect.is_dead():
-			effect.on_delete(self)
-	field_effects = field_effects.filter(
-		func(effect: WgBattleEffect) -> bool: return not effect.is_dead()
-	)
-	for side in 2:
-		for effect: WgBattleEffect in side_effects[side]:
-			effect.count_down()
-			if effect.is_dead():
-				effect.on_delete(self)
-		side_effects[side] = side_effects[side].filter(
-			func(effect: WgBattleEffect) -> bool: return not effect.is_dead()
-		)
-	for side in 2:
-		for battler: WgBattler in sides[side]:
-			for effect in battler.effects:
-				effect.count_down()
-				if effect.is_dead():
-					effect.on_delete(self)
-			battler.effects = battler.effects.filter(
-				func(effect: WgBattleEffect) -> bool: return not effect.is_dead()
-			)
+	_BattleField.count_down(self)
 	var foe := active(1)
 	if foe != null and not foe.is_alive():
 		var next := _first_able(1)
 		if next != null:
 			foe.position = -1
 			_send_out(next, 0)
+			_BattleField.enter(self, foe, next)
 	_check_over()
 
 
@@ -890,6 +840,7 @@ func _switch_as_asked() -> bool:
 		_send_out(next, position)
 		if request.get("dragged", false):
 			say("wg.battle.dragged_out", {"pokemon": next.name()}, next)
+		_BattleField.enter(self, who, next)
 	switch_requests.clear()
 	return false
 

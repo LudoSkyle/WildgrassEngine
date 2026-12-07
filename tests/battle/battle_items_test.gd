@@ -60,6 +60,7 @@ func test_a_potion_heals_the_battler_before_the_foe_s_quicker_move_its_pokemon_a
 	assert_int(_world.bag.count(&"potion")).is_equal(2)
 	# Its Pokémon changes at the end only.
 	assert_int(own.hp).is_equal(own.max_hp())
+	battle.flee_tries = 99  # A sure escape.
 	battle.choose(WgBattleChoice.run())
 	assert_int(own.hp).is_less(own.max_hp())
 

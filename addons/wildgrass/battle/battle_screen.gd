@@ -25,6 +25,7 @@ const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _ScreenBall := preload("res://addons/wildgrass/battle/battle_screen_ball.gd")
 const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
 const _ScreenWelcome := preload("res://addons/wildgrass/battle/battle_screen_welcome.gd")
+const _ScreenBanner := preload("res://addons/wildgrass/battle/battle_screen_banner.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const INTRO_SLIDE := 0.8
@@ -75,6 +76,9 @@ const SPARKLE_DOTS := 6
 @export var pictures: Array[NodePath] = [^"Own", ^"Foe"]
 ## Each side's `WgBattleBar`.
 @export var bars: Array[NodePath] = [^"OwnBar", ^"FoeBar"]
+## Each side's banner of an ability or an item (step 6): a `Control`
+## with a `Text` `Label`, hidden until shown.
+@export var banners: Array[NodePath] = [^"OwnBanner", ^"FoeBanner"]
 ## The ball thrown and opened: any `Control`.
 @export var ball: NodePath = ^"Ball"
 ## The `Label` of the box's messages.
@@ -144,6 +148,8 @@ var audio: WgAudioService
 var screens: WgScreensService
 ## The party (`Wildgrass.party`): it teaches a move learnt by a level.
 var party: WgPartyService
+## The abilities (`Wildgrass.abilities`): their names on the banners.
+var abilities: WgAbilitiesService
 ## The moves and types (`Wildgrass.moves`, `Wildgrass.types`): their names.
 var moves: WgMovesService
 var types: WgTypesService
@@ -183,6 +189,7 @@ func _on_open(args: Dictionary) -> void:
 	party = services.party
 	moves = services.moves
 	types = services.types
+	abilities = services.abilities
 	battle = args.get("battle")
 	player = str(args.get("player", ""))
 	lose_money = args.get("lose_money", Callable())
@@ -205,6 +212,8 @@ func _on_open(args: Dictionary) -> void:
 		if hidden != null:
 			hidden.visible = false
 	_node(ball).visible = false
+	for path in banners:
+		_node(path).visible = false
 	_node(menu).visible = false
 	_node(moves_panel).visible = false
 	_node(prompt).visible = false
@@ -244,6 +253,7 @@ func advance(delta: float) -> void:
 	var seconds := delta * speed()
 	clock += seconds
 	_tint()
+	_ScreenBanner.update(self)
 	ticked.emit(seconds)
 
 
@@ -309,6 +319,8 @@ func _play(events: Array[WgBattleEvent]) -> void:
 			&"caught":
 				_sound(&"caught")
 				_victory_music()
+			&"ability", &"item":
+				_ScreenBanner.show(self, event)
 
 
 ## Writes `text` in the box at the player's message speed; it goes on at

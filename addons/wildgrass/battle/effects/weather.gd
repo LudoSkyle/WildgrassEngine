@@ -2,9 +2,15 @@
 ## sandstorm or hail, for the `battle` config's `weather_turns` (with its
 ## rock, `weather_rock_turns`), counting the turn it starts. At each end of
 ## turn, a sandstorm or hail says it rages; on its last, the weather ends
-## with its words, as the reference's. What it does (rain on Fire moves, a
-## sandstorm's damage) comes with step 6.
+## with its words, as the reference's. Rain makes Water moves ×1.5 and
+## Fire moves ×0.5, harsh sunlight the other way round (step 6).
 extends WgBattleEffect
+
+## Each weather's damage factor by the move's type.
+const FACTORS: Dictionary[StringName, Dictionary] = {
+	&"rain": {&"water": 1.5, &"fire": 0.5},
+	&"sunny": {&"fire": 1.5, &"water": 0.5},
+}
 
 ## Its words as it starts.
 const STARTED: Dictionary[StringName, String] = {
@@ -26,6 +32,11 @@ var turns := 0
 func _init(weather: StringName, weather_turns: int) -> void:
 	name = weather
 	turns = weather_turns
+
+
+func mod1_multiplier(_user: WgBattler, _target: WgBattler, move: WgMove, _critical: bool) -> float:
+	var factors: Dictionary = FACTORS.get(name, {})
+	return float(factors.get(move.type, 1.0))
 
 
 func on_end_turn_event(battle: WgBattle) -> void:

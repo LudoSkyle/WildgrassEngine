@@ -1590,6 +1590,311 @@ Words: `dragged_out`, `stole` (`.from_foe`, `.wild`, `.foe`),
   Emergency Exit, Cheek Pouch, a Rocky Helmet or Rough Skin knocking
   Thief's user out.
 
+## Step 6 — weather, abilities and held items
+
+The sample's Pokémon have 111 abilities and 19 held items:
+- the wild ones, over their three slots (the hidden one 2 %);
+- the trainers', and the event Pokémon (starters, gifts).
+
+Only trainers hold items: the forms' `itemHeld` chances are all 0. Step 6
+does those abilities and items, and what the weather and the terrain do.
+The rest of the abilities and items comes later, as its own feature (see
+*The steps*).
+
+Six batches, one PR each, stacked, in this order:
+
+| # | Batch | What | What the engine needs first |
+|---|---|---|---|
+| 6a | **The foundation** | abilities and items as effects, their banners, entering the field; Intimidate, Leftovers, rain and harsh sunlight on damage | the battler's ability and item effects, `each_effects` in the reference's order, the switch-in hook, the `ability` and `item` events |
+| 6b | **Weather and terrain at work** | the map's weather in battle; a sandstorm's and hail's damage; sand on Rock types; Air Lock and Cloud Nine; Drizzle, Drought, Sand Stream, Snow Warning, the rocks; the moves that read the weather (Solar Beam, Thunder, Hurricane, Blizzard, Weather Ball, Growth, Moonlight's kind); the four terrains' effects | `weather_effect()`, `change_weather()`, "grounded", `sp_def_multiplier` |
+| 6c | **Abilities I: entering, the end of turn, stats, damage** | Anticipation, Frisk, Schooling, Regenerator; Shed Skin, Hydration, Rain Dish, Solar Power, Speed Boost; Swift Swim, Chlorophyll, Hustle, Guts, Marvel Scale; Blaze, Overgrow, Torrent, Swarm, Steelworker, Iron Fist, Sand Force, Thick Fat, Sniper, Shell Armor, Gale Wings… | the hooks of the accuracy, the critical hit and the priority |
+| 6d | **Abilities II: immunities, guards, after damage** | Levitate, Water Absorb, Volt Absorb, Sap Sipper, Storm Drain, Dry Skin, Sturdy, Oblivious; Shield Dust, Inner Focus, Own Tempo, Water Veil, Leaf Guard, Sweet Veil, Clear Body, Keen Eye; Effect Spore, Poison Point, Rattled, Weak Armor, Stamina, Moxie, Steadfast; Run Away; Mold Breaker | the hooks around damage, statuses and stats; Mold Breaker's test |
+| 6e | **Abilities III: the second half** | the 55 others: Immunity, Insomnia, Vital Spirit, Corrosion, Early Bird, Magic Guard, Synchronize, Static, Flame Body, Poison Touch, Cursed Body, Gooey, Pickpocket, Magician, Anger Point, Water Compaction, Defiant, Sheer Force, Contrary, Hyper Cutter, Moody, Unburden, Sticky Hold, Damp, Trace, Arena Trap, Battle Bond, Protean, Liquid Voice, Prankster, Long Reach, Snow Cloak, Compound Eyes (in battle), Bulletproof, Soundproof, Huge Power, Water Bubble, Grass Pelt, Plus, Minus, Sand Rush, Heatproof, Heavy Metal, Battle Armor, Tinted Lens, Strong Jaw, Tough Claws, Technician, Toxic Boost, Adaptability, Stakeout, Multiscale, Flash Fire, Ice Body… | an ability changed (Trace), an item changed (`change_item`), a move's final type (Protean) |
+| 6f | **Held items** | Life Orb, Choice Band, Choice Specs, Choice Scarf, Assault Vest, Focus Sash, Wide Lens, Electric Gem, Sea Incense, Sharp Beak, Big Root, White Herb, Rocky Helmet, Quick Claw, Persim Berry; Latiasite and Latiosite (a holder's own Mega Stone never changes hands); Heat Rock comes with 6b, Leftovers with 6a | a move refused (Choice, Assault Vest), the turn's order (Quick Claw), an item used up |
+
+Each batch keeps the reference's numbers in the `battle` config, the
+main games' in its comments (decision 1). Its words come from Studio's
+lines through `battle_po.py`. A hook comes with the first ability or
+item that needs it, so its tests and mutations come with it.
+
+Abilities with nothing to do in a single battle or in battle:
+- Illuminate (encounters, feature 31);
+- Honey Gather (its Honey at the battle's end comes with 6e);
+- Telepathy (doubles, step 8);
+- Plus and Minus (doubles);
+- Compound Eyes and Super Luck on the wild Pokémon's held items belong to
+  the encounters (feature 31), not here.
+
+### Batch 6a: the foundation
+
+**`battle.gd` first makes room.** It has 983 of its 1000 lines. The
+batch's first commit changes nothing: `each_effects`, sending out and
+the hooks of `hurt` move to a preloaded helper, `battle_field.gd`
+(static functions taking the battle first, as `battle_statuses.gd`).
+
+**An ability and an item are effects.**
+- The battle service registers them by symbol, as the procedures:
+  `register_effect(kind, symbol, script)`, `kind` `ability` (a
+  `WgAbilityEffect`) or `item` (a `WgItemEffect`). The engine's are in
+  `battle/abilities/` and `battle/items/`, listed in `own_effects.gd`.
+- The battle makes a battler's effect when first asked
+  (`battle_field.gd`'s `ability_of()`, `item_of()`), kept on the battler
+  (`ability_effect`, `item_effect`). It makes it again when the symbol
+  changes (Trace, Thief, an item used up).
+- Suppression (Gastro Acid) and items that can't be used (Klutz, Embargo,
+  Magic Room) come with the first of them that the sample needs.
+- An ability or item with no effect has none: nothing happens, silently,
+  as the reference's (many have nothing to do in battle).
+- Neither counts down.
+
+**`each_effects` in the reference's order.**
+1. The battlers, each once, by their raw speed, fastest first. A tie
+   is drawn (the battle's generic draw), as for the actions. The
+   reference leaves it to its sort, in no set order; the main games are
+   said to draw a speed tie when ordering the end of turn and the
+   switch-ins (not checked against a source). The draw is only made on
+   a tie, so it also happens in a move's hooks (damage, accuracy) when
+   the user and its target tie. The end of turn takes this one instead
+   of drawing for every battler each turn: a seeded battle's draws
+   shift from step 6a on.
+   For each battler:
+   1. its volatile effects;
+   2. its status.
+2. The sides.
+3. The weather.
+4. The terrain.
+5. The field.
+6. The battlers' abilities, in the same order.
+7. Their items.
+
+The end of turn keeps the order of its kinds (step 1); its battlers' tie
+is now drawn here.
+
+**Entering the field (`on_switch_event(battle, who, with)`).**
+- At the start, once both are out, each battler gets the hook, fastest
+  first by its effective speed. A tie is drawn, as above (the
+  reference's sort sets no order).
+- After each switch or replacement, `who` (leaving) and `with` (coming)
+  get the hook, after the send-out words:
+  - a choice;
+  - U-turn;
+  - Roar;
+  - a fainted one replaced.
+  `with`'s effects are asked; a fainted `with`'s ability and item are not.
+- At the end of a turn, the foe is replaced before the player's Pokémon,
+  as the reference's and as the engine already does.
+
+**The banners.**
+- The logic writes `ability` (the battler, the ability) and `item` (the
+  battler, the item). The item is read before it is used up.
+- The engine's screen shows a small bar by the Pokémon's own bar: the
+  Pokémon's name and its ability's (or item's) name.
+  - It slides in for 0.1 s, stays 1.2 s and slides out for 0.1 s, as the
+    reference's.
+  - It doesn't wait: the next event plays at once.
+  - It plays the `ability` sound (Studio's `ability`, the reference's
+    `effect_activation_se`).
+- Step 9 brings Studio's pictures (`battle/ability_bar_*`).
+
+**Intimidate**, the first ability:
+1. On entering, its banner.
+2. Each foe on the field in front gets −1 Attack, through
+   `change_stage` with the holder as launcher, so the guards act (Clear
+   Body later, the Mist).
+3. A foe behind a Substitute will be skipped once the engine has
+   Substitute (the main games; the reference's guards against moves
+   only).
+4. "{pokemon}'s Attack fell!" (19:90) is said as any drop.
+5. A foe with Own Tempo, Oblivious, Inner Focus or Scrappy shows its own
+   banner and keeps its Attack, with no words (the reference's
+   generation 8 rule). These abilities come with 6d.
+
+**Leftovers**, the first item: at the end of turn, a holder below its
+max HP and not under Heal Block:
+- heals 1/16 of its max HP (at least 1);
+- says "{pokemon} restored its health using its {item}!" (19:914);
+- shows no banner and is not used up, as the reference's.
+
+**Rain and harsh sunlight on damage** (`mod1_multiplier` of the weather):
+- rain: Water ×1.5, Fire ×0.5;
+- sun: Fire ×1.5, Water ×0.5.
+They read the move's final type.
+
+Words: `wg.battle.restored_with_item` (19:914, Leftovers and later Black
+Sludge). The banner shows the ability's or the item's own name.
+
+### Batch 6b: weather and terrain at work
+
+**The map's weather starts the battle.**
+- The battle takes the weather shown on the map (`WgWeather.category`):
+  - `rain`;
+  - `hail` (Studio's snow);
+  - `sandstorm`;
+  - `sun`.
+  `fog` and `none` give no weather.
+- It lasts as long as the battle and says nothing at the start, as the
+  reference's.
+- The map keeps its weather after the battle; the reference loses it.
+- `play()` sets it on the setup, as it sets the player's name.
+  `start_wild` is left alone.
+
+**`weather_effect()`** is the weather the battle feels:
+- none while a battler on the field has Air Lock or Cloud Nine;
+- every reading goes through it: damage, abilities, moves, Moonlight's
+  kind.
+- The raw weather still counts its turns.
+
+**`change_weather(name, turns, by)`**, for moves and abilities:
+1. the same weather already: the move fails, an ability says nothing;
+2. else the new weather starts, with its words;
+3. it lasts 5 turns, 8 with its rock (`weather_turns`,
+   `weather_rock_turns`).
+
+**Sandstorm and hail.**
+- At the end of turn, the weather says it rages (18:98, 18:99).
+- Then each battler that isn't exempt loses 1/16 of its max HP (at least
+  1), with its own line: "{pokemon} is buffeted by the sandstorm!"
+  (19:396…). The reference has the line and doesn't say it.
+- Exempt from a sandstorm:
+  - Rock, Ground and Steel types;
+  - Magic Guard, Sand Veil, Sand Rush, Sand Force, Overcoat;
+  - the Safety Goggles;
+  - anyone out of reach (Dig, Dive).
+- Exempt from hail:
+  - Ice types;
+  - Magic Guard, Ice Body, Snow Cloak, Overcoat;
+  - the Safety Goggles;
+  - anyone out of reach.
+- In a sandstorm, a Rock type's Special Defense is ×1.5 against special
+  moves (`sp_def_multiplier`).
+
+**The weather's abilities.** On entering, with a banner (none when the
+weather doesn't change); 5 turns, 8 with the rock:
+- Drizzle;
+- Drought;
+- Sand Stream;
+- Snow Warning: hail, as the reference's (Studio has no snow).
+
+**The moves that read the weather.**
+- Solar Beam and Solar Blade:
+  - no charging turn in harsh sunlight;
+  - half power in rain, a sandstorm or hail.
+- Thunder and Hurricane:
+  - never miss in rain;
+  - accuracy 50 in harsh sunlight.
+- Blizzard never misses in hail.
+- Weather Ball: power 100 and the weather's type.
+- Growth: +2 in harsh sunlight.
+
+**Grounded.** A battler is grounded unless:
+- it is of Flying type;
+- it has Levitate (unless Mold Breaker, 6d);
+- it holds an Air Balloon;
+- it is under Magnet Rise or Telekinesis.
+Gravity, Ingrain, Smack Down and an Iron Ball ground it again. The
+terrains and, later, the spikes read it.
+
+**The terrains**, on grounded battlers:
+- Electric: a grounded user's Electric moves ×1.5; no falling asleep;
+- Grassy:
+  - a grounded user's Grass moves ×1.5;
+  - 1/16 of the max HP healed at the end of turn;
+  - Earthquake, Bulldoze and Magnitude halved against a grounded target
+    (the reference tests the user, and never halves them);
+- Misty: no new status; Dragon moves ×0.5 against them;
+- Psychic: a grounded user's Psychic moves ×1.5; no priority move hits
+  them.
+×1.5 is the reference's (`terrain_boost`; the main games today: 1.3).
+
+### Batch 6c and 6d: the abilities read by the first half
+
+Each ability is ported method by method from the reference's class, with
+its banner and words (the reading: `~/.wg_work/step6/lot-talents-1.md`).
+
+Hooks added, with the first ability needing each:
+- `on_post_action_event` (Water Veil, Oblivious);
+- `on_post_damage`, `on_post_damage_death` (Effect Spore… Moxie);
+- `on_post_status_change` (Steadfast);
+- `on_stat_change_post` (Rattled);
+- `on_damage_prevention` (Storm Drain, Dry Skin, Sturdy);
+- `on_move_ability_immunity` (Levitate, Oblivious, Sturdy: "It doesn't
+  affect {pokemon}…" 19:210);
+- `chance_of_hit_multiplier` (Hustle, Sand Veil, Keen Eye);
+- `prevent_critical_hit` (Shell Armor: no number drawn);
+- the critical hit's factor (Sniper, ×2.25);
+- `on_move_priority_change` (Gale Wings);
+- `on_flee_passthrough` (Run Away).
+
+**Mold Breaker** is the attacker's test, not a hook:
+- each ability that can be ignored asks the launcher
+  `ignores_abilities()`;
+- the attacker's banner shows once a move, the first time the test is
+  reached;
+- the flag is cleared when the move starts.
+
+### Batch 6e: the abilities read by the second half
+
+As 6c and 6d (the reading: `lot-talents-2.md`). It brings:
+- an ability changed (`change_ability`, with the new one entering:
+  Trace);
+- an item changed (`change_item(battler, item, launcher, move)`, with
+  its hooks before and after: Pickpocket, Magician, Unburden, Sticky
+  Hold);
+- a move's final type (`on_move_type_change`: Protean, Liquid Voice).
+
+### Batch 6f: held items
+
+Each item ported from its class (the reading: `lot-objets.md`). It
+brings:
+- `mod2_multiplier` (Life Orb);
+- `mod3_multiplier` and `on_pre_accuracy_check` (the gems);
+- `on_move_disabled_check`: the player's choice, the AI's filter, and
+  Struggle when nothing is left (Choice items, Assault Vest);
+- the turn's order with Quick Claw: "{pokemon} moved first thanks to its
+  Quick Claw!" before its action;
+- `on_pre_drain` (Big Root);
+- an item used up: `held_item` emptied, `kept_item` too, as the
+  reference's;
+- a Mega Stone never changes hands from its own species.
+
+### Step 6's choices
+
+These follow the main games where the reference is wrong (*Where the
+reference is wrong*). Numbers follow the reference (decision 1).
+- A speed tie in `each_effects` and at the start's switch-in is drawn,
+  as the main games and as the actions; the reference's sort sets no
+  order.
+- Weather, incenses and plates read the move's final type. The reference
+  reads its data's type.
+- Schooling says Studio's lines (59:1864 to 1871, by side). The
+  reference asks 18:288 and 18:289, absent from the sample. Its Aurora
+  Veil and its snow ask those two lines too.
+- A sandstorm and hail say each Pokémon hurt (19:396 to 401, Studio's
+  lines the reference doesn't use).
+- The map's weather stays after the battle.
+- Blaze, Overgrow, Torrent and Swarm act at 1/3 of the max HP or less.
+  The reference compares with 0.333.
+- Dry Skin healed by a Water move keeps no target: the move does nothing
+  more.
+- Water Absorb and Volt Absorb under Heal Block take the move and heal
+  nothing. The reference lets the move hit.
+- Oblivious blocks infatuation, Taunt and Intimidate, not Encore.
+- Keen Eye's test of Mold Breaker reads the attacker, not the holder.
+- Clear Body and Leaf Guard guard against an effect with no launcher
+  (Sticky Web, Toxic Spikes).
+- Mold Breaker ignores Damp and Grass Pelt too.
+- Sheer Force is cleared after each move. The reference never clears it.
+- A gem shows nothing and stays on a miss or a status move. The
+  reference shows its banner.
+- Rocky Helmet says its line (19:424) and spares Magic Guard.
+- White Herb acts after any drop, Intimidate's on entering too. The
+  reference waits for the end of an action.
+- Big Root strengthens Leech Seed's drain.
+- Life Orb's recoil comes after hitting a Substitute too.
+- A Choice item's lock reads the last move other than Struggle. The
+  reference can crash on a Struggle-only history.
+- Quick Claw can act for every battler (step 1's choice).
+
 ## Decisions for Ludovic
 
 1. **Which numbers by default?** The reference mixes older games' numbers.
@@ -1697,6 +2002,13 @@ Words: `dragged_out`, `stole` (`.from_foe`, `.wild`, `.foe`),
 | The money lost goes by the level of the Pokémon last on the field. | By the highest level, as the main games (step 3). |
 | After a defeat sending the player away, the event list that started the battle goes on, its event forgotten. | It stops (step 3), a parallel one too. |
 | A wild battle a script starts plays no start sound; one the map starts plays it. | Every battle plays the `battle_start` sound. |
+| `each_effects` and the start's switch-in leave a speed tie to an unstable sort. | Drawn, as the actions' (step 6). |
+| The weather in battle forgets the map's after the battle: the next battles have none. | The map keeps its weather (step 6). |
+| Rain, sun and incenses read the move's data type, not its final type. | The final type (step 6). |
+| Schooling, Aurora Veil and snow ask lines 18:288 and 18:289, which Studio doesn't have (and they can't all be right). | Schooling says Studio's 59:1864 to 1871 (step 6). |
+| Blaze and its kind compare the HP share with 0.333. | 1/3 exactly (step 6). |
+| Sheer Force stays on after its first move. | Cleared after each move (step 6). |
+| A gem shows its banner on a miss or a status move without being used. | Nothing then (step 6). |
 | The send-out and recall phrases are drawn by HP modulo 5 or 2; two of them never show. | Chosen by the foe's HP, as the main games (step 2). |
 | The battle bar's EXP gauge fills only 58 of its 88 pixels. | All of it (step 9). |
 | A move with no PP buzzes with no word. | "There's no PP left for this move!", its unused line (step 2). |

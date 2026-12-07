@@ -8,7 +8,8 @@ extends RefCounted
 ## `values` its stats `before` and `after`), `learn` (`what`, a move of the
 ## level gained it does not know); `throw` (`what` the ball, `values` its
 ## `shakes`, and `caught`, `critical`, `blocked`), `caught` (the foe caught,
-## step 4).
+## step 4); `ability` and `item` (`what` the ability or item: its banner,
+## step 6).
 var kind: StringName = &"message"
 ## The battler concerned; null for a message about none.
 var battler: WgBattler
