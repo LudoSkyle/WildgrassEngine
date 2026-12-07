@@ -2432,3 +2432,57 @@ msgstr "Electricity's power was weakened!"
 
 msgid "wg.battle.mud_sport.ended"
 msgstr "The effects of Mud Sport have faded."
+
+msgid "wg.battle.rain"
+msgstr "It started to rain!"
+
+msgid "wg.battle.rain.ended"
+msgstr "The rain stopped."
+
+msgid "wg.battle.sunny"
+msgstr "The sunlight turned harsh!"
+
+msgid "wg.battle.sunny.ended"
+msgstr "The sunlight faded."
+
+msgid "wg.battle.sandstorm"
+msgstr "A sandstorm kicked up!"
+
+msgid "wg.battle.sandstorm.raging"
+msgstr "The sandstorm is raging."
+
+msgid "wg.battle.sandstorm.ended"
+msgstr "The sandstorm subsided."
+
+msgid "wg.battle.hail"
+msgstr "It started to hail!"
+
+msgid "wg.battle.hail.raging"
+msgstr "The hail is crashing down."
+
+msgid "wg.battle.hail.ended"
+msgstr "The hail stopped."
+
+msgid "wg.battle.electric_terrain"
+msgstr "An electric current ran across the battlefield!"
+
+msgid "wg.battle.electric_terrain.ended"
+msgstr "The electricity disappeared from the battlefield."
+
+msgid "wg.battle.grassy_terrain"
+msgstr "Grass grew to cover the battlefield!"
+
+msgid "wg.battle.grassy_terrain.ended"
+msgstr "The grass disappeared from the battlefield."
+
+msgid "wg.battle.misty_terrain"
+msgstr "Mist swirled around the battlefield!"
+
+msgid "wg.battle.misty_terrain.ended"
+msgstr "The mist disappeared from the battlefield."
+
+msgid "wg.battle.psychic_terrain"
+msgstr "The battlefield got weird!"
+
+msgid "wg.battle.psychic_terrain.ended"
+msgstr "The weirdness disappeared from the battlefield!"

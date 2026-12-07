@@ -89,6 +89,10 @@ var caught_ball: WgItem
 var side_effects: Array[Array] = [[], []]
 ## The field's effects, every Pokémon's (Mud Sport…).
 var field_effects: Array[WgBattleEffect] = []
+## The weather (rain…); null: none.
+var weather: WgBattleEffect
+## The terrain (Electric Terrain…); null: none.
+var terrain: WgBattleEffect
 ## The services the battle reads, for its helpers (`battle_*.gd`): the
 ## types' chart, the moves, the battles' procedures and item uses.
 var types: _Types
@@ -419,6 +423,9 @@ func each_effects(battlers: Array[WgBattler]) -> Array[WgBattleEffect]:
 			for effect: WgBattleEffect in side_effects[side]:
 				if not effect.is_dead():
 					found.append(effect)
+	for effect: WgBattleEffect in [weather, terrain]:
+		if effect != null and not effect.is_dead():
+			found.append(effect)
 	for effect in field_effects:
 		if not effect.is_dead():
 			found.append(effect)
@@ -789,7 +796,8 @@ func _end_turn() -> void:
 		_check_over()
 	if is_over():
 		return
-	# The field's first, as the reference's.
+	# The counters as the reference's: the field's, the sides', then the
+	# battlers'.
 	for effect in field_effects:
 		effect.count_down()
 		if effect.is_dead():
@@ -797,6 +805,14 @@ func _end_turn() -> void:
 	field_effects = field_effects.filter(
 		func(effect: WgBattleEffect) -> bool: return not effect.is_dead()
 	)
+	for side in 2:
+		for effect: WgBattleEffect in side_effects[side]:
+			effect.count_down()
+			if effect.is_dead():
+				effect.on_delete(self)
+		side_effects[side] = side_effects[side].filter(
+			func(effect: WgBattleEffect) -> bool: return not effect.is_dead()
+		)
 	for side in 2:
 		for battler: WgBattler in sides[side]:
 			for effect in battler.effects:
@@ -806,13 +822,6 @@ func _end_turn() -> void:
 			battler.effects = battler.effects.filter(
 				func(effect: WgBattleEffect) -> bool: return not effect.is_dead()
 			)
-		for effect: WgBattleEffect in side_effects[side]:
-			effect.count_down()
-			if effect.is_dead():
-				effect.on_delete(self)
-		side_effects[side] = side_effects[side].filter(
-			func(effect: WgBattleEffect) -> bool: return not effect.is_dead()
-		)
 	var foe := active(1)
 	if foe != null and not foe.is_alive():
 		var next := _first_able(1)

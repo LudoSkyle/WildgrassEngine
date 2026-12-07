@@ -1,7 +1,7 @@
 ## `reflect` (feature 33, step 5d): Reflect and Light Screen raise their
 ## wall on their user's side, "Reflect raised your team's Defense!"; it
-## fails when the side has it already. Aurora Veil fails: it needs hail,
-## and the battle has no weather yet (batch 5e).
+## fails when the side has it already. Aurora Veil fails: Studio has no
+## words for it (a decision for Ludovic, feature 33).
 extends WgMoveProcedure
 
 const _Wall := preload("res://addons/wildgrass/battle/effects/wall.gd")

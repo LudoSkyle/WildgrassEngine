@@ -67,6 +67,11 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"reflect": preload("res://addons/wildgrass/battle/procedures/reflect.gd"),
 	&"brick_break": preload("res://addons/wildgrass/battle/procedures/brick_break.gd"),
 	&"thing_sport": preload("res://addons/wildgrass/battle/procedures/thing_sport.gd"),
+	&"weather": preload("res://addons/wildgrass/battle/procedures/weather.gd"),
+	&"heal_weather": preload("res://addons/wildgrass/battle/procedures/heal_weather.gd"),
+	&"terrain": preload("res://addons/wildgrass/battle/procedures/terrain.gd"),
+	# In a single battle, a Pledge is a plain move, as the reference's.
+	&"pledge": _Basic,
 }
 
 @warning_ignore("shadowed_global_identifier") var log: _Log

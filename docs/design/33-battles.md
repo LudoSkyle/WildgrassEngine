@@ -1398,9 +1398,9 @@ Words: `protect`, `protected`, `braced`, `endured`, `quick_guard`,
 **What the engine gets first.**
 
 - **Effects on the field.** `field_effects` holds what lies on the whole
-  field (Mud Sport, Water Sport; weather and terrain at 5e). They are in
-  `each_effects`, and the end of turn counts them down first, then the
-  battlers' and the sides', as the reference's.
+  field (Mud Sport, Water Sport). They are in `each_effects`. The end of
+  turn counts down the field's, then the sides', then the battlers', as
+  the reference's (the sides' and the battlers' swapped at 5e).
 - **A third type.** A battler can get a type of its own (`add_type`): it
   replaces the one added before, and goes as its Pokémon leaves the field
   or faints.
@@ -1435,8 +1435,7 @@ Words: `protect`, `protected`, `braced`, `endured`, `quick_guard`,
   that side times 0.5 (`wall_factor`), in `mod1`. A critical hit and an
   Infiltrator user go through. Raised already: "But it failed!". Its
   words when raised (18:130, 18:134) and when it ends (18:132, 18:136),
-  by side. Aurora Veil needs hail: it fails until the weather comes
-  (5e).
+  by side. Aurora Veil fails: Studio has no words for it (decision 10).
 - **Brick Break** (`brick_break`): once it reaches its target, it breaks
   the walls on the target's side (Reflect, Light Screen, Aurora Veil),
   each end said once, then hits. Kept off (a Ghost), it breaks nothing.
@@ -1462,6 +1461,59 @@ each with its `.ended`; the walls' by side (`.foe`).
   its target loses its stages, untouched.
 - Recover at full HP says "{pokemon}'s HP is full!" and fails in its
   user's history, as the main games. The reference counts it a success.
+
+### Batch 5e: weather and terrain
+
+**What the engine gets first.** The battle has one `weather` and one
+`terrain`, each an effect (or null), in `each_effects` after the sides'.
+At the end of turn they speak after the battlers' and the sides'
+events, the weather first, then the terrain; then the counters (the
+field's, the sides', the battlers'). Each counts its own turns: 5 with
+the one it starts on (`weather_turns`, `terrain_turns`), 8 with its
+rock or a Terrain Extender (`weather_rock_turns`,
+`terrain_extender_turns`). Nothing is said once the battle is over.
+
+What they do (rain on Fire and Water moves, a sandstorm's damage, a
+grassy terrain's healing, a misty terrain's guard…) comes with step 6:
+here they start, last and end.
+
+**The procedures.**
+
+- **The weather** (`weather`): Rain Dance, Sunny Day, Sandstorm, Hail.
+  On the whole field, no target reached or missed:
+  - "It started to rain!" (18:88), "The sunlight turned harsh!" (18:87),
+    "A sandstorm kicked up!" (18:89), "It started to hail!" (18:90);
+  - a sandstorm or hail says it rages at each end of turn but its last
+    (18:98, 18:99);
+  - on its last: "The rain stopped." (18:93), "The sunlight faded."
+    (18:92), "The sandstorm subsided." (18:94), "The hail stopped."
+    (18:95);
+  - another weather takes its place, with its own words only, as the
+    reference's;
+  - the same weather already: "But it failed!", its turns kept.
+- **The terrain** (`terrain`): Electric, Grassy, Misty, Psychic Terrain,
+  on the whole field: their words when they start and end (60:226/227,
+  60:222/223, 60:224/225, 60:346/347). Another terrain ends the one
+  before, its words said, then starts. The same terrain already: "But
+  it failed!".
+- **Moonlight and its kind** (`heal_weather`): `heal`, by the weather:
+  1/2 of the max HP with none (`heal_weather_part`), 2/3 in harsh
+  sunlight (`heal_weather_sun_part`), 1/4 in another
+  (`heal_weather_other_part`). At full HP, it fails as Recover does.
+- **The Pledges** (`pledge`): in a single battle, a special move of 80
+  with no effect, as the reference's (`basic`). Combined Pledges come
+  with double battles.
+
+Words: `rain`, `sunny`, `sandstorm`, `hail`, each with its `.ended`;
+`sandstorm.raging`, `hail.raging`; `electric_terrain`, `grassy_terrain`,
+`misty_terrain`, `psychic_terrain`, each with its `.ended`.
+
+### Batch 5e's choices
+- The same terrain again fails with "But it failed!", as the weather
+  does. The reference says nothing and counts the move a success.
+- A sandstorm and hail say they rage but deal no damage yet: what the
+  weather does comes with step 6, as this plan says.
+- Aurora Veil still fails in hail (decision 10).
 
 ## Decisions for Ludovic
 
@@ -1537,6 +1589,14 @@ each with its `.ended`; the walls' by side (`.foe`).
    boxes, the last item used, the branch after a catch.
 
    Chosen (Ludovic, 06/12): every proposal of the table.
+10. **Aurora Veil has no words in Studio.** Its lines are missing from
+    the sample's file 18 (287 reads `[~ 287]`, 288 and 289 are absent):
+    the reference shows an error in their place. The engine keeps Aurora
+    Veil failing, even in hail. Proposed: the engine gets its keys
+    (raised and ended, by side) with the main games' words, and the
+    sample gives its own English and French lines, as for `wg.battle.pp`
+    which Studio doesn't have either. Else: it keeps failing until
+    Studio has its lines.
 
 ## Where the reference is wrong, and what we do
 
@@ -1575,7 +1635,7 @@ each with its `.ended`; the walls' by side (`.foe`).
 | A two-turn move, a recharge or a rampage whose user falls asleep or flinches is counted on through it, by a rule that does the opposite of its name: Hyper Beam can recharge for several turns. | Stopped, it ends (step 5b). |
 | Freeze Shock's charge reads a line about PP; Solar Blade says nothing. | Freeze Shock's own line (19:866); Solar Blade says Solar Beam's (step 5b). |
 | Brick Break breaks the walls after its blow, and says each end twice. | Before its blow, each end once (step 5d). |
-| Aurora Veil's end says Safeguard's line. | With hail (step 5e). |
+| Aurora Veil's end says Safeguard's line; its other lines are missing from Studio's file 18, an error shown in their place. | It fails, even in hail, until decision 10 (step 5e). |
 | A Pokémon trapped (Wrap, Mean Look) that tries to run away loses its turn, with no word that it failed. | It can't, says so, and the player chooses again (step 5c). |
 | Wrap and its kind say their binding words again at each end of turn; their "is hurt by" line is never read. | The binding words once; "is hurt by" at each end of turn (step 5c). |
 | Spiky Shield takes 1/8 of the attacker's HP left. | 1/8 of its max HP, as the main games (step 5c). |
@@ -1584,6 +1644,7 @@ each with its `.ended`; the walls' by side (`.foe`).
 | A move on several targets draws its added effect once for all, and Tri Attack's status once: both foes burnt, or neither. | Each target has its own draws, as the main games (step 5c). |
 | Recover at full HP counts as a success in its user's history. | A failure, "{pokemon}'s HP is full!" said (step 5d). |
 | Refresh cures any status, sleep and freeze too. | Poison, burn and paralysis, as the main games (step 5d). |
+| The same terrain again says nothing and counts as a success. | "But it failed!", as the weather (step 5e). |
 | Clear Smog, given `haze` by Studio's data, deals no damage. | It hits, then takes its target's stages, as the main games (step 5d). |
 
 ## Not here

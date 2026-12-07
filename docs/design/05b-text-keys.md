@@ -366,6 +366,24 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.water_sport.ended` | The effects of Water Sport have faded. | `100018:119` |
 | `wg.battle.mud_sport` | Electricity's power was weakened! | `100018:120` |
 | `wg.battle.mud_sport.ended` | The effects of Mud Sport have faded. | `100018:121` |
+| `wg.battle.rain` | It started to rain! | `100018:88` |
+| `wg.battle.rain.ended` | The rain stopped. | `100018:93` |
+| `wg.battle.sunny` | The sunlight turned harsh! | `100018:87` |
+| `wg.battle.sunny.ended` | The sunlight faded. | `100018:92` |
+| `wg.battle.sandstorm` | A sandstorm kicked up! | `100018:89` |
+| `wg.battle.sandstorm.raging` | The sandstorm is raging. | `100018:98` |
+| `wg.battle.sandstorm.ended` | The sandstorm subsided. | `100018:94` |
+| `wg.battle.hail` | It started to hail! | `100018:90` |
+| `wg.battle.hail.raging` | The hail is crashing down. | `100018:99` |
+| `wg.battle.hail.ended` | The hail stopped. | `100018:95` |
+| `wg.battle.electric_terrain` | An electric current ran across the battlefield! | `100060:226` |
+| `wg.battle.electric_terrain.ended` | The electricity disappeared from the battlefield. | `100060:227` |
+| `wg.battle.grassy_terrain` | Grass grew to cover the battlefield! | `100060:222` |
+| `wg.battle.grassy_terrain.ended` | The grass disappeared from the battlefield. | `100060:223` |
+| `wg.battle.misty_terrain` | Mist swirled around the battlefield! | `100060:224` |
+| `wg.battle.misty_terrain.ended` | The mist disappeared from the battlefield. | `100060:225` |
+| `wg.battle.psychic_terrain` | The battlefield got weird! | `100060:346` |
+| `wg.battle.psychic_terrain.ended` | The weirdness disappeared from the battlefield! | `100060:347` |
 | `wg.battle.used` | {pokemon} used {move}! | `8999:12` |
 | `wg.battle.fainted` | {pokemon} fainted! | `100019:0` |
 | `wg.battle.super_effective` | It's super effective on {pokemon}! | `100019:6` |
