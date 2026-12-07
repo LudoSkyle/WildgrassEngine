@@ -198,27 +198,39 @@ func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 	return chosen
 
 
-## The terrain and area of the cell `walker` faces: [terrain, area];
-## terrain empty if none.
+## The terrain and area of the cell `walker` faces: [terrain, area].
 func faced(walker: WgWalker) -> Array:
-	var cell := walker.cell + walker.facing
+	return terrain_at(walker.cell + walker.facing)
+
+
+## The terrain and area of `cell`: its `encounter` and `encounter_area`
+## data, [terrain, area]; a tile naming no terrain, or no tile, is
+## `WgEncounterTable.GROUND`, as the reference's.
+func terrain_at(cell: Vector2i) -> Array:
 	var terrain: Variant = _tiles.data(cell, &"encounter")
 	var area: Variant = _tiles.data(cell, &"encounter_area")
-	return [StringName(str(terrain)) if terrain != null else &"", int(area) if area != null else 0]
+	return [
+		(
+			StringName(str(terrain))
+			if terrain != null and not str(terrain).is_empty()
+			else WgEncounterTable.GROUND
+		),
+		int(area) if area != null else 0
+	]
 
 
 ## True if `tool` brings a wild Pokémon out of the cell `walker` faces
 ## (feature 31: a rod on water, Rock Smash, Headbutt).
 func can_draw_facing(walker: WgWalker, tool: StringName) -> bool:
 	var at := faced(walker)
-	return not StringName(at[0]).is_empty() and not tables_for(at[0], tool, at[1]).is_empty()
+	return not tables_for(at[0], tool, at[1]).is_empty()
 
 
 ## A wild Pokémon `tool` brings out of the cell `walker` faces, kept as
 ## `pending` for an event's wild battle; {} if none.
 func draw_facing(walker: WgWalker, tool: StringName) -> Dictionary:
 	var at := faced(walker)
-	pending = draw(at[0], tool, at[1]) if not StringName(at[0]).is_empty() else {}
+	pending = draw(at[0], tool, at[1])
 	return pending
 
 
@@ -398,13 +410,8 @@ func roll(walker: WgWalker, counted := true) -> Dictionary:
 		_repel_ended = repel_steps == 0
 	if forced == 0:
 		return {}
-	var terrain: Variant = _tiles.data(walker.cell, &"encounter")
-	var area := (
-		int(_tiles.data(walker.cell, &"encounter_area"))
-		if _tiles.data(walker.cell, &"encounter_area") != null
-		else 0
-	)
-	var here := "%s %d" % [terrain, area] if terrain != null and not str(terrain).is_empty() else ""
+	var at := terrain_at(walker.cell)
+	var here := "%s %d" % at
 	var hit := false
 	_draw_missing()
 	for key: String in _countdowns.keys():
@@ -412,9 +419,9 @@ func roll(walker: WgWalker, counted := true) -> Dictionary:
 		if _countdowns[key] <= 0:
 			hit = hit or key == here
 			_countdowns[key] = _countdown_of(key)
-	if here.is_empty() or not (hit or forced == 1):
+	if not (hit or forced == 1):
 		return {}
-	return draw(StringName(str(terrain)), &"", area)
+	return draw(at[0], &"", at[1])
 
 
 ## Steps left on the countdown of `terrain` and `area` on the current map;

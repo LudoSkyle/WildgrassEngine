@@ -18,7 +18,9 @@ Wildgrass.encounters.forced = 1     # always (tests, debug); 0 never; -1 the cou
 - **The terrain** is tile data (feature 2): `encounter` names it on the tiles
   where Pokémon live (`grass`, `tall_grass`, `cave`, `water`…, open to any
   name), and `encounter_area` (0 by default) tells apart two parts of a map
-  of the same terrain. A tile without `encounter` brings no one.
+  of the same terrain. A tile without `encounter`, or no tile, is the
+  terrain `regular_ground` (`WgEncounterTable.GROUND`), as the reference's
+  `RegularGround` groups: only a table of that terrain is drawn there.
 - **A map's encounters** are a `WgEncounters` node in its scene: `steps`,
   the steps between two wild Pokémon on average; `tables`, its encounter
   tables, as resources or by id.
@@ -97,15 +99,19 @@ those whose `mapId` conditions name another map, its `steps` the map's
 | Studio | Engine |
 |---|---|
 | `dbSymbol` | `id` |
-| `systemTag` (`Grass`, `TallGrass`, `Cave`, `Pond`, `Ocean`, `Sand`…), `terrainTag` | `terrain` in snake case (`tall_grass`), `area` |
-| `tool` (`OldRod`, `GoodRod`, `SuperRod`, `RockSmash`; none) | `tool` (`old_rod`…; empty) |
+| `systemTag` (`RegularGround`, `Grass`, `TallGrass`, `Cave`, `Pond`, `Ocean`, `Sand`…), `terrainTag` | `terrain` in snake case (`regular_ground`, `tall_grass`), `area`; `HeadButt`: `headbutt`; `Custom_…` in lower case |
+| `tool` (`OldRod`, `GoodRod`, `SuperRod`, `RockSmash`; none) | `tool` (`old_rod`…; empty); a `HeadButt` group's is `headbutt`, as the reference's |
 | `stepsAverage` (0: the map's) | `steps` |
 | `vsType` `simple`, `double`, `triple`, `horde` | `count` 1, 2, 3, 5 |
 | `customConditions`: `enabledSwitch` | `condition`: the story flag `switch_<n>`, all of them (`AND`; an `OR` is logged once and read as `AND`); `mapId` is the map choosing the table; another kind is logged once and ignored |
 | `encounters[]`: `specie`, `form`, `levelSetup` (`minmax`, `fixed`), `randomEncounterChance`, `shinySetup` (`automatic`: the config's; `rate`, a chance: once in 1 / chance, 0 never) | `pokemon`: `species`, `form`, `min_level`, `max_level`, `weight`, `shiny_rate` |
 
-The engine's terrain names are Studio's system tags in snake case: the tile
-importer, later, writes them as tile data.
+The engine's terrain names are Studio's system tags in snake case. The tile
+importer writes them as tile data: each system tag names its terrain, those
+no group can name (a jump, a bridge, wet sand, the empty tag) are
+`regular_ground`, and the topmost tag of a cell decides, as the reference's
+(a bridge over grass is regular ground). A puddle is `puddle`, never drawn,
+as the reference's.
 
 ## Pokémon Mirage, step by step
 
@@ -142,6 +148,8 @@ off the grass, turning, another walker bring no one; the countdown drawn as
 the reference's, counted down off the grass too, lost there, drawn again
 after one and on a new map, none for a jump; forced always or never; a
 terrain's tables sharing the first's steps; a trigger or a screen coming first; the hook changing or
-cancelling, `start` replaced; the tile's area choosing its tables. Studio's
+cancelling, `start` replaced; the tile's area choosing its tables; a regular ground table drawn where
+no tile names a terrain. Studio's
 groups as tables with every field, fixed levels, never-shiny, unknown
-conditions and OR logged once, a broken file, a map naming a group.
+conditions and OR logged once, a broken file, a map naming a group; each
+system tag's terrain (Headbutt with its tool), a cell's topmost tag.

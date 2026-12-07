@@ -25,6 +25,7 @@ func before_test() -> void:
 		cells[Vector2i(x, 5)] = T.GRASS
 	cells[Vector2i(5, 4)] = T.NORTH_GRASS
 	cells[Vector2i(8, 6)] = T.LEDGE
+	cells[Vector2i(2, 7)] = T.GROUND
 	_world.map(cells, Vector2i(12, 12))
 	_player = _world.walker(Vector2i(1, 5), WgPlayerInput.new())
 	_world.maps.traveller = _player
@@ -301,3 +302,20 @@ func test_a_countdown_reaching_zero_elsewhere_brings_no_one_here_and_each_is_dra
 	_step(Vector2i.DOWN)
 	assert_array(_met).is_equal(["rattata 9"])
 	assert_int(_world.encounters.countdown(&"grass")).is_not_equal(grass - 1)
+
+
+func test_a_regular_ground_table_brings_one_out_where_no_tile_names_a_terrain() -> void:
+	_node.tables[0].terrain = WgEncounterTable.GROUND
+	_world.encounters.start = func(_pokemon: Dictionary) -> void: pass
+	# Into the grass: not its terrain.
+	_step(Vector2i.RIGHT)
+	assert_array(_met).is_empty()
+	# Off the grass, on a tile naming none, then where no tile is.
+	_player.place_at(Vector2i(1, 7))
+	_step(Vector2i.RIGHT)
+	assert_array(_met).is_equal(["rattata 3"])
+	_player.place_at(Vector2i(1, 9))
+	_step(Vector2i.RIGHT)
+	assert_array(_met).is_equal(["rattata 3", "rattata 3"])
+	assert_int(_world.encounters.countdown(WgEncounterTable.GROUND)).is_between(1, 1)
+	assert_str(_world.encounters.last["terrain"]).is_equal("regular_ground")

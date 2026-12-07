@@ -3,6 +3,10 @@
 class_name WgEncounterTable
 extends Resource
 
+## The terrain of a tile whose `encounter` data names none (feature 31):
+## a table of it is drawn there, as the reference's `RegularGround` groups.
+const GROUND := &"regular_ground"
+
 @export var id: StringName = &""
 ## The tiles it is drawn on: their `encounter` and `encounter_area` data.
 @export var terrain: StringName = &"grass"

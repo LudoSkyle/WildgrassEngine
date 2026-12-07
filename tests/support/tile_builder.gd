@@ -32,6 +32,10 @@ const SHELF := Vector2i(7, 1)
 const GRASS := Vector2i(8, 1)
 ## Grass of the map's second area.
 const NORTH_GRASS := Vector2i(9, 1)
+## A pond's water, walked on (surfing), where rods fish.
+const POND := Vector2i(9, 2)
+## The sea, as Studio names it.
+const SEA := Vector2i(4, 2)
 ## A tuft of tall grass standing, then its two rustling states; their front
 ## strips are the same coordinates of source 1.
 const TUFT := Vector2i(5, 2)
@@ -97,6 +101,8 @@ static func tile_set(size := 16) -> TileSet:
 		SHELF,
 		GRASS,
 		NORTH_GRASS,
+		POND,
+		SEA,
 		TUFT,
 		TUFT_PARTING,
 		TUFT_PARTED
@@ -158,6 +164,8 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, GRASS, "encounter", "grass")
 	_data(source, NORTH_GRASS, "encounter", "grass")
 	_data(source, NORTH_GRASS, "encounter_area", 1)
+	_data(source, POND, "encounter", "pond")
+	_data(source, SEA, "encounter", "ocean")
 	_data(source, TUFT, "front_source", 1)
 	_data(source, TUFT, "rustle", [TUFT_PARTING, TUFT_PARTED, TUFT_PARTED, TUFT_PARTING])
 	# A rustling state that says it rustles too: a tuft rustling is not started again.

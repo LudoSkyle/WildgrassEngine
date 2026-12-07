@@ -6,6 +6,8 @@ extends RefCounted
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 
+## Studio's system tags the reference names otherwise than in snake case.
+const TERRAINS: Dictionary[String, StringName] = {"HeadButt": &"headbutt"}
 ## Studio's `vsType`: how many come out at once.
 const COUNTS: Dictionary[String, int] = {"simple": 1, "double": 2, "triple": 3, "horde": 5}
 const FOLDER := "Studio/groups/"
@@ -36,11 +38,14 @@ func read(id: StringName) -> WgEncounterTable:
 		return null
 	var table := WgEncounterTable.new()
 	table.id = id
-	table.terrain = StringName(str(data.get("systemTag", "")).to_snake_case())
+	table.terrain = _terrain(str(data.get("systemTag", "")))
 	table.area = int(data.get("terrainTag", 0))
 	table.tool = (
 		StringName(str(data["tool"]).to_snake_case()) if data.get("tool") is String else &""
 	)
+	# Headbutt is reached by its tool only, as the reference reads it.
+	if table.terrain == &"headbutt":
+		table.tool = &"headbutt"
 	table.steps = int(data.get("stepsAverage", 0))
 	table.count = COUNTS.get(str(data.get("vsType", "")), 1)
 	table.condition = _condition(id, data.get("customConditions", []))
@@ -60,6 +65,17 @@ func ids() -> Array[StringName]:
 		if file.ends_with(".json"):
 			found.append(StringName(file.get_basename()))
 	return found
+
+
+## A system tag as the engine's terrain: in snake case (`TallGrass`,
+## `tall_grass`; `RegularGround`, `WgEncounterTable.GROUND`), but those the
+## reference names otherwise; a custom one (`Custom_Lava`) in lower case.
+static func _terrain(system_tag: String) -> StringName:
+	if TERRAINS.has(system_tag):
+		return TERRAINS[system_tag]
+	if system_tag.begins_with("Custom_"):
+		return StringName(system_tag.to_lower())
+	return StringName(system_tag.to_snake_case())
 
 
 ## Its switches as story flags, all of them; the map is the one choosing the
