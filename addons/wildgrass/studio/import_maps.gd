@@ -58,6 +58,9 @@ func _initialize() -> void:
 	var battle := importer.write_battle()
 	if not battle.is_empty():
 		print("the battles' switches and variables, the return point: %s" % battle)
+	var options := importer.configs.write_options(importer.config_folder)
+	if not options.is_empty():
+		print("Studio's options and their message speeds: %s" % options)
 	var inputs := _StudioKeys.settings(
 		func(setting: String) -> Dictionary: return ProjectSettings.get_setting(setting, {})
 	)

@@ -108,6 +108,18 @@ msgstr "Choose the language of the game."
 msgid "wg.options.key_quit"
 msgstr ": quit"
 
+msgid "wg.options.auto_run"
+msgstr "Auto Run"
+
+msgid "wg.options.auto_run_help"
+msgstr "You can activate the automatic run without having to press the Back key."
+
+msgid "wg.options.on"
+msgstr "ON"
+
+msgid "wg.options.off"
+msgstr "OFF"
+
 msgid "wg.save.question"
 msgstr "Would you like to save the game?"
 

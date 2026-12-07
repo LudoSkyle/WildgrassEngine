@@ -79,7 +79,7 @@ ignored), each a source of an engine config:
 | `display_config`: `gameResolution`, `windowScale`, `isFullscreen` | `display`: `resolution`, `window_scale`, `fullscreen` |
 | `language_config`: `defaultLanguage`, `choosableLanguageCode`, `choosableLanguageTexts` | `language`: `default`, `choosable`, `names` |
 | `save_config`: `maximumSave`, `baseFilename`, `isCanSaveOnAnySave` (`saveKey` set: logged) | `save`: `slots`, `file`, `save_anywhere` |
-| `game_options_config`: `order` | `options`: `order` |
+| `game_options_config`: `order` (its `volume` as the three volumes, `screen_scale` left out, `language` added last) | `options`: `order`, with Studio's `message_speeds` (1, 2, 3) and `message_speed` (3); `dialogue`: `letters_per_second` (60) |
 | `settings_config`: `maxBagItemCount` | `bag`: `max_count` |
 | `scene_title_config`, `infos_config` | `title` (feature 11) |
 

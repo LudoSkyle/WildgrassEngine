@@ -11,9 +11,6 @@ const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_regi
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 
-## The speeds of `message_speed`, times the config's letters per second.
-const SPEEDS: Array[float] = [0.5, 1.0, 2.0]
-
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## Where the options are kept.
 var file_path: String
@@ -183,9 +180,15 @@ func add_engine_options(dialogue: _Dialogue, texts: _Texts) -> void:
 		{
 			"name": "wg.options.text_speed",
 			"description": "wg.options.text_speed_help",
-			"values": [1, 2, 3],
-			"texts": ["wg.options.slow", "wg.options.normal", "wg.options.fast"],
-			"default": 2,
+			"values": range(1, config().message_speeds.size() + 1),
+			# Slow, normal and fast name three speeds; others show their number.
+			"texts":
+			(
+				["wg.options.slow", "wg.options.normal", "wg.options.fast"]
+				if config().message_speeds.size() == 3
+				else []
+			),
+			"default": config().message_speed,
 			"apply": _apply_speed,
 		}
 	)
@@ -253,6 +256,23 @@ func add_volume_options(buses: Dictionary) -> void:
 		)
 
 
+## Running without holding the run action (`walkers.auto_run`), as
+## Studio's option: shown only when the config's order names it.
+func add_run_option(walkers: WgWalkersService) -> void:
+	add_option(
+		&"auto_run",
+		{
+			"name": "wg.options.auto_run",
+			"description": "wg.options.auto_run_help",
+			# On first, as the reference lists them.
+			"values": [true, false],
+			"texts": ["wg.options.on", "wg.options.off"],
+			"default": false,
+			"apply": _apply_run.bind(walkers),
+		}
+	)
+
+
 func _apply(id: StringName) -> void:
 	var apply: Variant = _options[id].get("apply")
 	if apply is Callable and (apply as Callable).is_valid():
@@ -273,9 +293,14 @@ static func _index(values: Array, wanted: Variant) -> int:
 
 
 func _apply_speed(speed: Variant) -> void:
+	var speeds := config().message_speeds
 	_dialogue.letters_per_second = (
-		_dialogue.config().letters_per_second * SPEEDS[clampi(int(speed) - 1, 0, SPEEDS.size() - 1)]
+		_dialogue.config().letters_per_second * speeds[clampi(int(speed) - 1, 0, speeds.size() - 1)]
 	)
+
+
+func _apply_run(value: Variant, walkers: WgWalkersService) -> void:
+	walkers.auto_run = bool(value)
 
 
 func _frame_styles() -> Array:

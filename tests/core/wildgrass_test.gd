@@ -130,7 +130,7 @@ func test_the_autoload_provides_every_service() -> void:
 	assert_bool(engine.debug.has_tool(&"fill_bag")).is_true()
 	assert_object(engine.walkers.menu).is_same(engine.menu)
 	assert_bool(engine.config.is_registered(&"options")).is_true()
-	for id: StringName in [&"message_speed", &"message_frame", &"volume", &"language"]:
+	for id: StringName in [&"message_speed", &"message_frame", &"volume", &"language", &"auto_run"]:
 		assert_bool(engine.options.has_option(id)).is_true()
 	assert_str(engine.options.file_path).is_equal("user://test_options.json")
 	assert_str(engine.screens.scene_path(&"message_box")).is_equal(

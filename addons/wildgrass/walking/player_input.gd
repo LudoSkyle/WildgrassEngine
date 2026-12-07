@@ -1,5 +1,6 @@
 ## Drives its walker from the input actions of the `movement` config: tap to
-## turn, hold to walk, the last direction pressed wins, run while held; the
+## turn, hold to walk, the last direction pressed wins, run while held (or
+## always, with `auto_run`); the
 ## interact action talks to what the walker faces, the menu action opens the
 ## pause menu, the shortcuts action the registered items' shortcuts.
 class_name WgPlayerInput
@@ -56,7 +57,7 @@ func _drive(walker: WgWalker, delta: float) -> void:
 		_active = wanted
 	_held_for += delta
 	if _held_for >= hold:
-		walker.step(_active, walkers.is_held("run"))
+		walker.step(_active, walkers.auto_run or walkers.is_held("run"))
 
 
 ## Ignores `direction` until its key is released: the way back into a passage

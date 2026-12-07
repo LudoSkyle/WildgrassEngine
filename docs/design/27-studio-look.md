@@ -583,6 +583,16 @@ window's rounded corners of the machine that took them, and colors a
 level apart at letters' edges. They set the two rules above: the breaking
 and the message's lines.
 
+### Studio's order and speeds
+
+The rows are Studio's, in its order, with the engine's three volumes for
+its one, no row for its screen's scale, and the language last when the
+game offers more than one (Ludovic's choice); its text writes 1, 2 or 3 letters a frame (60, 120, 180 a
+second), the third at first. The Studio layer gives them and the map
+importer writes them (feature 10). Running without the key (`auto_run`,
+Studio's words) is an engine option a game shows by naming it in its
+order; Studio's order does not.
+
 ### Not yet (the options)
 
 - The mouse: the reference's quit key takes a click.
@@ -593,9 +603,8 @@ and the message's lines.
 
 - Studio's number input (`numin_bg.png`, a digit at a time): the engine's
   asks the number a whole value at a time.
-- The text's speed in Studio's letters a frame, the fades of the box
-  (contents in ~11 frames, the whole box out in ~5), the gold window,
-  faces, city images: later steps.
+- The fades of the box (contents in ~11 frames, the whole box out in ~5),
+  the gold window, faces, city images: later steps.
 - The other screens: the Pokédex,
   saving and loading, the naming screen.
 - The menu's trainer card entry: with the trainer card.
