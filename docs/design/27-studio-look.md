@@ -524,10 +524,14 @@ as on Studio's pictures.
   ribbon's description, three moves' (Fury Swipes, Bide, Bubble Beam) and
   the ability's so, line by line; the width as above keeps "Sinnoh" on the
   ribbon's first line, and the advances alone "durant" on Bide's. The look
-  breaks it the same way before writing it.
-  The options (step 6) count with the shared `studio_text.gd` (each word's
-  whole width, each space two pixels wider than the font's); the summary
-  keeps its own count, checked on its pictures, until the two are made one.
+  breaks it the same way before writing it, with `wrapped()` of
+  `studio/look/studio_text.gd`, the one count of every Studio screen
+  (the options' and the Pokédex's descriptions too). The options once
+  counted each word whole (its advances): of the sample's 1580 words, 26
+  have another width so (those starting with "I", "1", a quote or a
+  sign), moving 11 breaks in the sample's texts, none in an option's or a
+  Pokédex description; the one a Studio screen shows, an English egg's
+  memo, the summary already broke this way. No picture changes.
 
 ### Built once
 
@@ -592,10 +596,10 @@ text by its width).
   (0, 0).
 - **Description**: `options/description` at (0, 45); the option's name at
   (3, 19) in a box 13 high, color 25; its description at (3, 37), broken
-  in 151, a line every 16, color 0. Breaking, the reference counts each
-  word whole (Godot's width, not step 5's ink) and each space two pixels
-  wider than the font's: only this fits all of Studio's breaks ("trois"
-  sent to the next line, "des" and a closing "!" kept at a line's end).
+  in 151, a line every 16, color 0, as step 5 breaks (`wrapped()`): each
+  word its ink and a pixel, each space two pixels wider than the font's;
+  only this fits all of Studio's breaks ("trois" sent to the next line,
+  "des" and a closing "!" kept at a line's end).
 - **Buttons**: a window at (160, 45), 156 × 156, cutting what passes it
   (the fourth button's last 2 pixels); in it a button per option shown,
   `options/option` (135 × 38) at (19, 40 × its row); its option's name at
@@ -870,7 +874,8 @@ rows and the language's sheet, the experience and HP bars' cuts and rows,
 the stats' colours and arrows and their second, EVs, IVs and the ability,
 the moves' corners, selectors and the held one's green, the move's type,
 category and words, the keys of each page and state, a text's width from
-ink to ink and its line breaks, a page's nodes made when it first shows,
+ink to ink and its line breaks at each box's width (the memo's, the
+ability's, the move's), a page's nodes made when it first shows,
 a first opening reading nothing.
 The party: the places' corners and order, a place's drawing (its
 background cell, gender, held mark, level figures, status row, HP bar

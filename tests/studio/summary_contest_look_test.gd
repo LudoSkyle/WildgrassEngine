@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # Studio's; a bitmap font whose letters' advances and ink the test knows.
 
 const World := preload("res://tests/support/walking_world.gd")
+const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 const Contest := preload("res://addons/wildgrass/studio/look/studio_summary_contest.gd")
 
 var _world: World
@@ -123,7 +124,8 @@ func _open(shown: WgPokemon, page: StringName) -> WgStudioSummaryScreen:
 		as WgStudioSummaryScreen
 	)
 	# Letters the test measures: each 6 wide, its ink 5 from its start.
-	screen._font = _bitmap_font()
+	var fonts := screen.look.fonts_folder.path_join(str(screen.look.fonts["0"]["file"]))
+	screen.look.built["font %s 13" % fonts] = _bitmap_font()
 	screen._show_pokemon()
 	while screen.page_shown != page:
 		_press("ui_left")
@@ -134,7 +136,8 @@ func _bitmap_font() -> FontFile:
 	var font := FontFile.new()
 	font.fixed_size = 13
 	var size := Vector2i(13, 0)
-	font.set_cache_ascent(0, 13, 10.0)
+	# Its ascent its size: a page built after it came stands as without it.
+	font.set_cache_ascent(0, 13, 13.0)
 	font.set_cache_descent(0, 13, 3.0)
 	font.set_texture_image(0, size, 0, Image.create(8, 16, false, Image.FORMAT_RGBA8))
 	for code in range(32, 127):
@@ -317,6 +320,20 @@ func test_picking_on_contest_shows_the_move_s_half_condition_hearts_and_text() -
 	assert_array(_keys(screen)).is_equal([": switch", "", "", ": cancel"])
 
 
+func test_long_texts_break_at_their_box_s_width_the_move_s_195_the_ribbon_s_294() -> void:
+	# Each "aaaa" counts 24, each space 5: six of them and "aaa" 192.
+	var line := " ".join(["aaaa", "aaaa", "aaaa", "aaaa", "aaaa", "aaaa"])
+	_words.add_message("move.cut.contest", line + " aaa aa")
+	# Nine and "aaaaa" 291.
+	_words.add_message("ribbon.effort.text", line + " aaaa aaaa aaaa aaaaa aa")
+	var screen := _open(_made(), &"contest")
+	_press("ui_accept")
+	assert_str(_text(screen, "Contest/Info/Description")).is_equal(line + " aaa\naa")
+	screen = _open(_made({"ribbons": [&"effort"] as Array[StringName]}), &"ribbons")
+	_press("ui_accept")
+	assert_str(_text(screen, "Ribbons/Description")).is_equal(line + " aaaa aaaa aaaa aaaaa\naa")
+
+
 func test_contest_lists_the_moves_with_their_condition_and_the_cursor_s_selector() -> void:
 	var screen := _open(_made(), &"contest")
 	(
@@ -358,7 +375,7 @@ func test_no_ribbon_says_so_centred_and_names_no_select_key() -> void:
 	assert_str(_text(screen, "Ribbons/None")).is_equal("No ribbons to display.")
 	# 22 letters and a space each 6 wide... its ink 3 short of its advances.
 	assert_float(_node(screen, "Ribbons/None").position.x).is_equal(
-		110 + floorf((200 - screen.width_of("No ribbons to display.")) / 2.0)
+		110 + floorf((200 - Text.width_of(screen.look, "No ribbons to display.")) / 2.0)
 	)
 	assert_array(_shown(screen, _numbered("Ribbons/Ribbon%d", 12))).is_equal(
 		range(12).map(func(_at: int) -> bool: return false)
