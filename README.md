@@ -1,6 +1,6 @@
 # Wildgrass Engine
 
-Godot 4 engine for Pokémon fan games. Runs Pokémon Studio projects too.
+Godot 4 engine for monster taming fan games. Runs Pokémon Studio projects too.
 GDScript only, ships no assets.
 
 ## Status
