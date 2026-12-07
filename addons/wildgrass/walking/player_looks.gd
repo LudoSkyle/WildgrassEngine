@@ -74,6 +74,19 @@ func apply() -> void:
 		sprite.sheet = wanted
 
 
+## The `save_summary` hook: a game's card shows the player's sheet as it
+## walks (a sheet a list set while it shows), its path; none: "".
+func save_summary(summary: Dictionary, _slot: int) -> Dictionary:
+	_sprite()
+	var shown := _own
+	if graphic_set:
+		shown = graphic
+	elif look != null:
+		shown = look.sheet(bool(_trainer.girl) if _trainer != null else false, &"walk")
+	summary["character"] = _path(shown)
+	return summary
+
+
 ## The `look` part of a saved game: the look's sheets and the sheet set.
 func state() -> Dictionary:
 	var saved := {"graphic_set": graphic_set, "graphic": _path(graphic)}

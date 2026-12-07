@@ -40,9 +40,8 @@ func test_the_player_and_the_walkers_of_the_map_come_back_where_they_stood() -> 
 	_player.place_at(Vector2i(3, 4), 1, Vector2i.LEFT)
 	_guard().place_at(Vector2i(6, 2), 0, Vector2i.UP)
 	_world.save.write(1)
-	assert_that(_world.save.summary(1)).is_equal(
-		{"seconds": 0.0, "map": "town", "zone": "harbour", "pokedex": 0.0}
-	)
+	var summary := _world.save.summary(1)
+	assert_array([summary["map"], summary["zone"]]).is_equal(["town", "harbour"])
 	await _world.maps.go_to(&"cave", &"Entrance")
 	assert_bool(await _world.save.load_game(1)).is_true()
 	assert_str(_world.maps.current_id).is_equal("town")
@@ -123,9 +122,8 @@ func test_a_game_saved_with_no_map_restores_none() -> void:
 	_world.save.write(1)
 	assert_bool(await _world.save.load_game(1)).is_true()
 	assert_object(_world.maps.current).is_null()
-	assert_that(_world.save.summary(1)).is_equal(
-		{"seconds": 0.0, "map": "", "zone": "", "pokedex": 0.0}
-	)
+	var summary := _world.save.summary(1)
+	assert_array([summary["map"], summary["zone"]]).is_equal(["", ""])
 	_player.free()
 
 

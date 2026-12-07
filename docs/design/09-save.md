@@ -109,8 +109,15 @@ map's own, from its corner, whichever map the player crossed into.
 - Nothing in it depends on the project's layout: a map by its id, a place in
   cells.
 - The `summary` is what a card shows without reading the parts, built by the
-  filter hook `save_summary(summary, slot)`: the engine adds the play time,
-  the map and its zone; a game adds the player's name, badges, its party.
+  filter hook `save_summary(summary, slot)`. The engine adds the play time
+  (`seconds`), the map and its zone (`map`, `zone`), the zone's name as a
+  label (`place`, read in the language the card shows in), the Pokémon
+  seen (`pokedex`), the player's name and whether the girl is played
+  (`name`, `girl`), the walking sheet's path (`character`), the badges
+  (`badges`: the `battle` config's `badges_variable`, 0 without one) and
+  the party, each Pokémon as `{species, form, shiny, female, egg, status,
+  hp_rate}` (`party`): all a card needs to draw a game as the reference's
+  save sign does (feature 27, step 8). A game adds what it likes.
   `Wildgrass.save.summary_now()` is the game played's.
 - A slot's summary is read once and kept with its file's time, read again
   only once the file changes (written, erased, or its time moved): the
@@ -131,8 +138,9 @@ map's own, from its corner, whichever map the player crossed into.
 ## The save screen
 
 A replaceable screen, `save` (`WgSaveScreen`), the engine's in Godot's theme:
-a summary of the game in a corner (its zone, else its map, and the play time
-as `h:mm`), then in the message box:
+a summary of the game in a corner (its zone's name, else its zone, else its
+map, and the play time as `h:mm`; `describe(summary, texts)`), then in the
+message box:
 
 1. when `save_anywhere`: "Save in which file?", a choice per slot (the
    game's selected; a new one offered) and Cancel;
@@ -144,7 +152,16 @@ as `h:mm`), then in the message box:
    saved.".
 
 No, or cancel, closes it writing nothing. Signal `done(saved)`. Its texts are
-the scene's. `Wildgrass.screens.open(&"save")`; the pause menu opens it
+the scene's.
+
+- **Its steps are the scene's**: `ask_to_save`, `ask_to_overwrite` and
+  `say_saved` (all true) drop questions 2 and 3 and the saved text; a
+  failure is always said. Studio's screen sets all three false: the
+  reference writes at once, asking nothing.
+- **The file is chosen by `_choose_file(current)`**: the game's (else the
+  first free one), or the one asked for when `save_anywhere`. A game's
+  screen replaces it with its own choice (Studio's: its cards, left and
+  right moving along them). `Wildgrass.screens.open(&"save")`; the pause menu opens it
 (feature 10).
 
 ## The choice of a game
@@ -160,6 +177,10 @@ their own.
   empties), Cancel.
 - On a free slot: New game (`new_game()`, then closes). On a damaged file:
   Erase.
+- A game's screen may answer its own questions (`_ask_new_game()`,
+  `_ask_action()`): `new_game` on a game's card or a damaged file starts a
+  new game there. Studio's plays a game at once and starts a new one on a
+  free slot or a damaged file, asking nothing, as the reference.
 - Keys wait while a game loads; cancel closes it. Signal
   `chosen(slot, action)`: `continue`, `new_game`, `erase`, or `cancel` with
   slot 0.
@@ -195,7 +216,9 @@ level and facing, walkers put back and one gone, cells of a map not at the
 origin, walkers of other maps left out, a lost map refused or replaced, no
 map, a traveller that is no walker; the save screen's summary, saving, the
 saved text held, overwriting on Yes only, No and cancel, a write that fails,
-picking a file and the game's selected, the engine's services; the choice's
+picking a file and the game's selected, its steps switched off, the zone's
+name read in the language, what the engine adds to a summary (name, zone,
+badges, sheet, party), the engine's services; the choice's
 cards and templates, moving, continuing, a new game, erasing with No first, a
 damaged file, a failed load, keys waiting for a load, the engine's services;
 reset emptying every part and what no one added.

@@ -124,7 +124,11 @@ func _initialize() -> void:
 					+ "wildgrass/screens/evolution to "
 					+ "res://addons/wildgrass/studio/look/studio_evolution_screen.tscn, "
 					+ "wildgrass/screens/options to "
-					+ "res://addons/wildgrass/studio/look/studio_options_screen.tscn "
+					+ "res://addons/wildgrass/studio/look/studio_options_screen.tscn, "
+					+ "wildgrass/screens/save to "
+					+ "res://addons/wildgrass/studio/look/studio_save_screen.tscn, "
+					+ "wildgrass/screens/save_slots to "
+					+ "res://addons/wildgrass/studio/look/studio_save_slots_screen.tscn "
 					+ "and wildgrass/screens/location_banner to "
 					+ "res://addons/wildgrass/studio/look/studio_location_banner.tscn"
 				)

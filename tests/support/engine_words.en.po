@@ -141,6 +141,9 @@ msgstr "File {slot}: {place}, {time}"
 msgid "wg.save.new_file_choice"
 msgstr "File {slot}: new"
 
+msgid "wg.save.key_save"
+msgstr "SAVE"
+
 msgid "wg.slots.card"
 msgstr "File {slot}\n{place}   {time}"
 
@@ -167,6 +170,24 @@ msgstr "Erase file {slot}?"
 
 msgid "wg.slots.load_failed"
 msgstr "This file could not be loaded."
+
+msgid "wg.slots.card_title"
+msgstr "Save {slot}"
+
+msgid "wg.slots.damaged_title"
+msgstr "Corrupted Save File"
+
+msgid "wg.slots.badges"
+msgstr "Badges:"
+
+msgid "wg.slots.pokedex"
+msgstr "Pokédex:"
+
+msgid "wg.slots.time"
+msgstr "Time:"
+
+msgid "wg.slots.key_quit"
+msgstr ": quit"
 
 msgid "wg.bag.selected"
 msgstr "{item} is selected."

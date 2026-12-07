@@ -61,6 +61,14 @@ func restore(saved: Dictionary) -> void:
 	boy_id = int(saved.get("boy_id", 0))
 
 
+## The `save_summary` hook: a game's card shows the player's name, and
+## whether the girl is played.
+func save_summary(summary: Dictionary, _slot: int) -> Dictionary:
+	summary["name"] = name
+	summary["girl"] = girl
+	return summary
+
+
 func _player_text() -> String:
 	return name
 
