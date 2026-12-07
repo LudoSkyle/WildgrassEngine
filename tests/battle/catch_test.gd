@@ -152,14 +152,37 @@ func test_the_love_ball_against_the_same_species_of_the_other_gender() -> void:
 	assert_int(_rate(battle, love)).is_equal(15)
 
 
-func test_the_moon_ball_against_a_species_whose_first_form_evolves_by_a_moon_stone() -> void:
+func test_the_moon_ball_against_a_pokemon_whose_form_evolves_by_a_moon_stone() -> void:
 	var moon := _ball(&"moon_ball", {"catch_rule": &"moon"})
 	var battle := _battle()
 	assert_int(_rate(battle, moon)).is_equal(15)
-	battle.active(1).pokemon.species_data().forms[0].evolutions.assign(
-		[{"species": &"aquamon", "conditions": [{"type": "stone", "value": "moon_stone"}]}]
-	)
+	var form := battle.active(1).pokemon.form_data()
+	form.evolutions = [
+		{"species": &"aquamon", "conditions": [{"type": "stone", "value": "fire_stone"}]}
+	]
+	assert_int(_rate(battle, moon)).is_equal(15)
+	form.evolutions = _by_moon_stone()
 	assert_int(_rate(battle, moon)).is_equal(60)
+
+
+func test_the_moon_ball_reads_the_pokemon_s_own_form_not_the_first() -> void:
+	var moon := _ball(&"moon_ball", {"catch_rule": &"moon"})
+	var battle := _battle()
+	var species := battle.active(1).pokemon.species_data()
+	var second := species.forms[0].duplicate() as WgSpeciesForm
+	second.form = 1
+	second.evolutions = _by_moon_stone()
+	species.forms.append(second)
+	battle.active(1).pokemon.form = 1
+	assert_int(_rate(battle, moon)).is_equal(60)
+	# The first form evolving by it, not the Pokémon's: no bonus.
+	second.evolutions = []
+	species.forms[0].evolutions = _by_moon_stone()
+	assert_int(_rate(battle, moon)).is_equal(15)
+
+
+func _by_moon_stone() -> Array[Dictionary]:
+	return [{"species": &"aquamon", "conditions": [{"type": "stone", "value": "moon_stone"}]}]
 
 
 func test_a_master_ball_always_catches_even_an_ultra_beast() -> void:
