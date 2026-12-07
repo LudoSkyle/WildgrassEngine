@@ -61,21 +61,76 @@ func test_it_starts_with_the_name_given_its_phrase_hint_and_character() -> void:
 	)
 	var cell := (screen.get_node("Window/Character") as TextureRect).texture as AtlasTexture
 	assert_array([cell.atlas, cell.region]).is_equal([_sheet, Rect2(0, 0, 16, 16)])
+	# A slot every `slot_width`.
+	var places := screen.get_node("Window/Slots").get_children().map(
+		func(label: Label) -> float: return label.position.x
+	)
+	assert_array(places).is_equal([0.0, 8.0, 16.0, 24.0, 32.0, 40.0, 48.0])
 
 
-func test_a_pokemon_s_icon_shows_whole_in_the_character_s_place() -> void:
-	var icon := ImageTexture.create_from_image(Image.create(32, 32, false, Image.FORMAT_RGBA8))
+func test_a_pokemon_s_icon_its_first_drawing_in_the_character_s_place() -> void:
+	# Two drawings of 32 × 32.
+	var icon := ImageTexture.create_from_image(Image.create(64, 32, false, Image.FORMAT_RGBA8))
 	var plain := _open()
 	var foot := (plain.get_node("Window/Character") as TextureRect).position
 	plain.close()
 	var screen := _open({"name": "Flamon", "icon": icon, "phrase": "What is Flamon's nickname?"})
 	var shown := screen.get_node("Window/Character") as TextureRect
-	assert_array([shown.visible, shown.texture, shown.size, shown.position]).is_equal(
-		[true, icon, Vector2(32, 32), foot - Vector2(16, 32)]
+	var cut := shown.texture as AtlasTexture
+	assert_array([shown.visible, cut.atlas, cut.region, shown.size, shown.position]).is_equal(
+		[true, icon, Rect2(0, 0, 32, 32), Vector2(32, 32), foot - Vector2(16, 32)]
 	)
 	assert_str((screen.get_node("Window/Phrase") as Label).text).is_equal(
 		"What is Flamon's nickname?"
 	)
+	# An icon given alone stays still.
+	var drawings: Array[float] = []
+	for _step in 8:
+		screen._process(0.05)
+		drawings.append(cut.region.position.x)
+	assert_array(drawings).is_equal([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+
+
+func test_a_pokemon_s_icon_moves_as_on_the_party_screen_still_asleep() -> void:
+	var species := WgSpecies.new()
+	species.id = &"pichu"
+	var form := WgSpeciesForm.new()
+	form.base_stats.assign(
+		{
+			&"hp": 40,
+			&"attack": 40,
+			&"defense": 40,
+			&"speed": 40,
+			&"special_attack": 40,
+			&"special_defense": 40
+		}
+	)
+	form.abilities.assign([&"static"])
+	form.pictures[&"icon"] = ImageTexture.create_from_image(
+		Image.create(64, 32, false, Image.FORMAT_RGBA8)
+	)
+	species.forms.append(form)
+	_world.species.register(species)
+	var nature := WgNature.new()
+	nature.id = &"hardy"
+	_world.natures.register(nature)
+	var pichu := _world.pokemon.make(&"pichu", 5, {"shiny": false})
+	# Its HP whole: each drawing 10 / 60 s.
+	var screen := _open({"name": "Pichu", "pokemon": pichu})
+	var cut := (screen.get_node("Window/Character") as TextureRect).texture as AtlasTexture
+	assert_object(cut.atlas).is_same(form.pictures[&"icon"])
+	screen._process(0.16)
+	assert_float(cut.region.position.x).is_equal(0.0)
+	screen._process(0.02)
+	assert_float(cut.region.position.x).is_equal(32.0)
+	screen._process(1.0 / 6.0)
+	assert_float(cut.region.position.x).is_equal(0.0)
+	screen.close()
+	pichu.status = &"sleep"
+	screen = _open({"name": "Pichu", "pokemon": pichu})
+	cut = (screen.get_node("Window/Character") as TextureRect).texture as AtlasTexture
+	screen._process(1.0)
+	assert_float(cut.region.position.x).is_equal(0.0)
 
 
 func test_letters_are_added_up_to_its_most_erased_then_confirmed() -> void:
@@ -173,6 +228,8 @@ func test_a_list_names_the_player_and_waits() -> void:
 		)
 		. is_equal(["Ethan", _sheet])
 	)
+	# The player's own question.
+	assert_str((screen.get_node("Window/Phrase") as Label).text).is_equal("What is your name?")
 	_world.events.advance(1.0 / 60.0)
 	assert_bool(_world.story.has(&"switch_9")).is_false()
 	_key(KEY_BACKSPACE)

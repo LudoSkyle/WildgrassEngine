@@ -799,7 +799,7 @@ func add_rename_pokemon(
 				"max": letters,
 				"name": called,
 				"phrase": events.texts.label("wg.naming.nickname", {"pokemon": called}),
-				"icon": pokemon.picture(&"icon")
+				"pokemon": pokemon
 			}
 		)
 		as WgNamingScreen

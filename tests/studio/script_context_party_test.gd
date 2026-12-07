@@ -570,6 +570,8 @@ func test_add_pokemon_as_studio_adds_one() -> void:
 
 func test_add_rename_pokemon_asks_its_nickname_on_the_naming_screen() -> void:
 	_party_data()
+	var icon := ImageTexture.create_from_image(Image.create(64, 32, false, Image.FORMAT_RGBA8))
+	_world.species.form(&"pikachu").pictures[&"icon"] = icon
 	var done := [false]
 	var run := func() -> void:
 		await _world.run_script('await add_rename_pokemon(&"pikachu", 9, false, 6)')
@@ -578,6 +580,11 @@ func test_add_rename_pokemon_asks_its_nickname_on_the_naming_screen() -> void:
 	var naming := _world.screens.top() as WgNamingScreen
 	assert_object(naming).is_not_null()
 	assert_array([naming.max_length, "".join(naming.chars)]).is_equal([6, "Pikachu".left(6)])
+	# Its icon, moving as on the party screen.
+	var cut := (naming.get_node("Window/Character") as TextureRect).texture as AtlasTexture
+	assert_object(cut.atlas).is_same(icon)
+	naming._process(0.2)
+	assert_float(cut.region.position.x).is_equal(32.0)
 	for _letter in naming.chars.size():
 		naming.remove_char()
 	for letter in "Volt":

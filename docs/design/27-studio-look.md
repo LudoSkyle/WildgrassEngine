@@ -1,8 +1,8 @@
 # Feature 27 — Studio's look
 
-Status: steps 1 to 8 (fonts and the message box, the pause menu, the
+Status: steps 1 to 9 (fonts and the message box, the pause menu, the
 bag, the party, the summary, the options, the Pokédex, saving and
-loading) implemented.
+loading, the naming screen) implemented.
 
 A Studio project's screens drawn as Studio draws them: its fonts, its
 windowskins, its interface pictures, its layouts. The engine's own screens
@@ -871,12 +871,65 @@ game pixel by game pixel but for the drifting background, the icons'
 drawing and the cursor's blink (another phase each), the badges' words a
 couple of levels apart (253 against 255); the free slot's card the same
 but the background; the save screen's cards, header and keys at the same
-places.
+places. A damaged file's card (the third slot): its card, its words and
+its frame the same pixel by pixel, the header and the keys too; what
+differs is the drifting background alone, seen as is or through the
+cards' shadows.
 
 ### Not yet (saving and loading)
 
 - The mouse: the reference's cards and keys take a click.
-- A damaged file's card against a picture of Studio's (none taken yet).
+
+## Step 9: the naming screen
+
+`WgStudioNamingScreen` (`studio/look/studio_naming_screen.tscn`): the
+engine's naming screen (feature 24) drawn as the reference draws it, on
+320 × 240, pointed to by `wildgrass/screens/naming`. What is typed, the
+blink, pasting and confirming stay the engine's; the look replaces the
+windows, how a slot is made (`_make_slot()`) and written. Every number is
+read from the reference's code; no picture but Studio's `message` skin.
+
+First, in the engine, for every game (feature 24): a Pokémon named
+(`pokemon`) shows its icon's first drawing, the next one as on the party
+screen (feature 25), where the whole sheet showed, both drawings side by
+side; a game's scene may make its own slots.
+
+- **Behind**: the map, blurred as the pause menu's (step 2).
+- **The name's window**: the `message` skin (whatever frame the player
+  picked, as the reference) at (2, 2), 316 × 64, its contents inside the
+  skin's builder (16 right, 8 down). In them: the character's sheet's
+  first cell or the Pokémon's icon, its foot's middle at (16, 40); the
+  phrase at (40, 8); a slot every 8 pixels from (40, 24), 16 high, each
+  letter centred in it as the reference centres a text; color 0, Studio's
+  shadow, font 0.
+- **The hint's window**: the same skin at (2, 190), 316 × 48; the hint
+  (`wg.naming.hint`, 9000:162) at (0, 0) of its contents, broken in 284 as
+  step 5 breaks (`wrapped()`), a line every 16.
+
+### Built once
+
+Its font and skin are read as the game starts (`_prepare`). First opening
+in a fresh process: 7 to 8 ms, again 4 to 5; a Pokémon whose icon was
+never read yet reads it then (about 40 ms, the picture's own reading,
+already done for one in the party).
+
+### What we do better
+
+- A Pokémon's icon moves as on the party screen; the engine showed its
+  whole sheet (feature 24).
+
+### Against Studio's pictures
+
+Studio's pictures of a Pokémon's nickname (opening with its name, the name
+erased, three letters typed), compared at 1× with the same Pokémon and
+letters: both windows, the icon, the phrase, the letters and the hint the
+same game pixel by game pixel (3 levels of 255 at most), but the windows'
+outer edge, which shows the map behind (another map), and the blinking
+slot (another phase). The player's name (opening, three letters typed):
+its sheet's first cell in the icon's place, the phrase, the letters and
+the hint the same pixel by pixel, but the same outer edge and blinking
+slot; the reference too shows a slot more than letters typed, the
+blinking one.
 
 ## Not yet
 
@@ -884,14 +937,14 @@ places.
   asks the number a whole value at a time.
 - The fades of the box (contents in ~11 frames, the whole box out in ~5),
   the gold window, faces, city images: later steps.
-- The other screens: the naming screen.
 - The menu's trainer card entry: with the trainer card.
 - The crossfades between screens (Studio's 16 frames into a screen, 8
   back to the menu): a step of their own, for every screen.
 
 ## Checked
 
-Saving and loading against Studio's own pictures of them, as step 8 says.
+Saving and loading against Studio's own pictures of them, as step 8 says;
+the naming screen, as step 9 says.
 
 The Pokédex against Studio's own pictures of it (French): the list and
 the entry, game pixel by game pixel, as step 7 says.
@@ -944,6 +997,9 @@ pictures taken during the slides.
 
 ## Tests
 
+The naming screen: its two windows in the `message` skin and the blur, the
+sheet's cell, the phrase and each letter where the reference writes them,
+a letter's shadow following it, the hint broken in 284.
 Saving and loading: a game's card as the reference draws it (its title,
 sheet, name, place, words and values, icons), the cursor's blink and an
 icon's drawing by its HP, the slide and its going round, keys waiting,

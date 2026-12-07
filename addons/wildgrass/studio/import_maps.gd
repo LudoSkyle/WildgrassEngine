@@ -130,7 +130,9 @@ func _initialize() -> void:
 					+ "wildgrass/screens/save_slots to "
 					+ "res://addons/wildgrass/studio/look/studio_save_slots_screen.tscn "
 					+ "and wildgrass/screens/location_banner to "
-					+ "res://addons/wildgrass/studio/look/studio_location_banner.tscn"
+					+ "res://addons/wildgrass/studio/look/studio_location_banner.tscn; "
+					+ "wildgrass/screens/naming to "
+					+ "res://addons/wildgrass/studio/look/studio_naming_screen.tscn"
 				)
 				% look
 			)

@@ -301,6 +301,12 @@ func name_player(letters: int) -> void:
 	var sprite := (
 		player.get_node_or_null(player.sprite) as WgCharacterSprite if player != null else null
 	)
+	# The player's own question, as the reference's.
+	var question := (
+		str(events.texts.label("wg.naming.player"))
+		if events.texts != null
+		else tr("wg.naming.player")
+	)
 	var mine := _start_wait()
 	var screen := (
 		(
@@ -311,6 +317,7 @@ func name_player(letters: int) -> void:
 					"name": str(trainer.name),
 					"max": letters,
 					"character": sprite.sheet if sprite != null else null,
+					"phrase": question,
 				}
 			)
 		)
