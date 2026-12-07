@@ -5,8 +5,12 @@
 ## previous and next Pokémon, its cry playing. On Moves and Contest, confirm
 ## picks moves to put them in another order (Contest then shows the move's
 ## appeal); on Ribbons, it picks a ribbon, whose title confirm gives or takes
-## back. Cancel closes. The engine's scene uses Godot's default theme; a game
-## points `wildgrass/screens/summary` to its own.
+## back. Cancel closes. Asked to choose a move for an item (the party's, a
+## PP restored), it shows Moves only, its keys the question and cancel:
+## confirm closes with the move under the cursor, one the item can't help
+## said and the summary stays; cancel closes with none. The engine's scene
+## uses Godot's default theme; a game points `wildgrass/screens/summary` to
+## its own.
 ##
 ## A look (Studio's, feature 27) draws it its own way and keeps the rest:
 ## it replaces `_show_pokemon()` (the top block, then the page),
@@ -17,7 +21,11 @@
 ## `Wildgrass.screens.open(&"summary", {"pokemon": …})`; arguments:
 ## `pokemon`; `list`, the Pokémon one may move through (`[pokemon]`) and
 ## `index`, its place there; `battle` (false): true in a battle, no
-## contest nor ribbons page; the services (the engine's): `texts`,
+## contest nor ribbons page; `choose_move`, the question asked to choose a
+## move for an item, with `move_can`, `func(index) -> bool`, whether the
+## item helps that move (any, unless given), `refused`, what one it can't
+## help says, and `moves`, the moves shown (the Pokémon's, unless given: a
+## battle's), closed with `chosen_move` (-1: none); the services (the engine's): `texts`,
 ## `dialogue`, `species`, `types`, `moves`, `abilities`, `natures`,
 ## `ribbons`, `items`, `zones`, `pokedex`, `maker` (the engine's `pokemon`),
 ## `audio`, `config`.
@@ -145,6 +153,13 @@ var move_held := -1
 var picking_ribbon := false
 var ribbon_cursor := -1
 var ribbon_offset := 0
+## Choosing a move for an item: the question asked, which moves it helps
+## (`move_can`), what a refused one says, the move chosen (-1: none).
+var choosing_move := false
+var move_question := ""
+var move_can := Callable()
+var refused_text := ""
+var chosen_move := -1
 
 var texts: WgTextsService
 var species: WgSpeciesService
@@ -190,14 +205,47 @@ func _on_open(args: Dictionary) -> void:
 		push_error("summary screen: no Pokémon, texts or dialogue")
 		close()
 		return
-	list.assign(args.get("list", [pokemon]))
-	if not pokemon in list:
-		list.push_front(pokemon)
+	move_question = str(args.get("choose_move", ""))
+	choosing_move = not move_question.is_empty()
+	if choosing_move:
+		_start_choosing(args)
+	else:
+		list.assign(args.get("list", [pokemon]))
+		if not pokemon in list:
+			list.push_front(pokemon)
 	index = list.find(pokemon)
 	battle = bool(args.get("battle", false))
 	pages = shown_pages(_config(), battle)
+	if choosing_move:
+		pages.assign([&"moves"])
 	_show_pokemon()
 	_cry()
+
+
+## Choosing a move: the Pokémon alone, on Moves, with the moves given (a
+## copy of it shows them, the Pokémon untouched); the cursor on the first
+## move the item helps.
+func _start_choosing(args: Dictionary) -> void:
+	move_can = args.get("move_can", Callable())
+	refused_text = str(args.get("refused", ""))
+	if args.has("moves"):
+		var slots: Array[WgMoveSlot] = []
+		slots.assign(args["moves"])
+		var own := pokemon
+		pokemon = own.duplicate() as WgPokemon
+		pokemon.maker = own.maker
+		pokemon.moves = slots
+	list.assign([pokemon])
+	page_shown = &"moves"
+	for at in pokemon.moves.size():
+		if can_help(at):
+			move_cursor = at
+			return
+
+
+## True if the item being given helps the move at `at` (any, unless said).
+func can_help(at: int) -> bool:
+	return not move_can.is_valid() or bool(move_can.call(at))
 
 
 ## The pages `config` shows, in order: the contest and ribbons pages as it
@@ -214,6 +262,8 @@ static func shown_pages(summary_config: WgSummaryConfig, in_battle: bool) -> Arr
 
 
 func _on_input(event: InputEvent) -> bool:
+	if choosing_move:
+		return _choose_input(event)
 	if picking:
 		return _pick_input(event)
 	if picking_ribbon:
@@ -285,8 +335,26 @@ func _cry() -> void:
 		audio.cry(pokemon.species, pokemon.form, 1.0, true)
 
 
+## Keys while choosing a move for an item: the cursor moves as when
+## picking; confirm closes with the move under it, or says that the item
+## can't help it and stays (no move: the same); cancel closes with none.
+func _choose_input(event: InputEvent) -> bool:
+	if dialogue.is_action(event, "cancel"):
+		close()
+	elif dialogue.is_action(event, "confirm"):
+		if pokemon.moves.is_empty() or not can_help(move_cursor):
+			dialogue.say(refused_text)
+			return true
+		chosen_move = move_cursor
+		close()
+	elif _cursor_input(event):
+		_show_page()
+	else:
+		return false
+	return true
+
+
 func _pick_input(event: InputEvent) -> bool:
-	var count := pokemon.moves.size()
 	if dialogue.is_action(event, "cancel"):
 		if move_held >= 0:
 			move_held = -1
@@ -302,7 +370,17 @@ func _pick_input(event: InputEvent) -> bool:
 			move_held = -1
 		else:
 			move_held = -1
-	elif dialogue.is_action(event, "left"):
+	elif not _cursor_input(event):
+		return false
+	_show_page()
+	return true
+
+
+## Left and right move the move cursor a move, round; up and down two, as
+## the reference. False for another key.
+func _cursor_input(event: InputEvent) -> bool:
+	var count := pokemon.moves.size()
+	if dialogue.is_action(event, "left"):
 		move_cursor = count - 1 if move_cursor == 0 else move_cursor - 1
 	elif dialogue.is_action(event, "right"):
 		move_cursor = 0 if move_cursor + 1 >= count else move_cursor + 1
@@ -312,7 +390,6 @@ func _pick_input(event: InputEvent) -> bool:
 		move_cursor = move_below(move_cursor, count)
 	else:
 		return false
-	_show_page()
 	return true
 
 
@@ -663,7 +740,7 @@ func _show_ribbons(holder: Node) -> void:
 
 
 ## The four moves, each its name, type (its contest condition on Contest)
-## and PP; the one under the cursor marked while picking.
+## and PP; the one under the cursor marked while picking or choosing.
 func _list_moves(holder: Node, contest: bool) -> void:
 	for at in pokemon.moves.size():
 		var slot := pokemon.moves[at]
@@ -676,7 +753,7 @@ func _list_moves(holder: Node, contest: bool) -> void:
 			(
 				"%s%s"
 				% [
-					"> " if picking and at == move_cursor else "",
+					"> " if (picking or choosing_move) and at == move_cursor else "",
 					_label(move.name) if move != null else String(slot.move)
 				]
 			)
@@ -697,6 +774,9 @@ func _list_moves(holder: Node, contest: bool) -> void:
 ## The keys' line: what each key does now; a key that does nothing is not
 ## named.
 func _show_keys() -> void:
+	if choosing_move:
+		_put(keys, "%s  %s" % [_label(move_question), _word("key_cancel")])
+		return
 	if picking:
 		_put(keys, "%s  %s" % [_word("key_switch"), _word("key_cancel")])
 		return

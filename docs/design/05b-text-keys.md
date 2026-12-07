@@ -90,7 +90,6 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.party.not_apt` | UNABLE! (a TM, a stone) | `100022:144` |
 | `wg.party.learned` | LEARNED (a TM's move known) | `100022:142` |
 | `wg.party.use` | Use | `100023:209` |
-| `wg.party.move_pp` | {move}  {pp}/{max_pp} | — |
 | `wg.party.which_move_pp` | Restore PP to which move? | `100023:34` |
 | `wg.party.which_move_pp_up` | Boost the PP of which move? | `100023:35` |
 | `wg.use.hp` | {pokemon} recovered {count} HP. | `100022:109` |

@@ -704,8 +704,8 @@ var refusal := _BattleBag.item_refusal(battle, &"potion", 0)  # on that Pokémon
    Pokémon opens the party screen in its `battle_item` mode:
    - each Pokémon shows "Able" or "Not able", from the logic
      (`battle_bag.gd`'s `item_refusal(battle, id, index)`), as feature 25's notes;
-   - a PP item then asks its move (feature 25's move list, the battler's
-     PP);
+   - a PP item then asks its move, on the summary (feature 26), the
+     battler's moves and PP;
    - Cancel goes back to the bag; choosing a Pokémon that cannot take it
      says "It won't have any effect." (`wg.bag.no_effect`) and stays.
 4. `battle.choose(WgBattleChoice.use_item(…))`:

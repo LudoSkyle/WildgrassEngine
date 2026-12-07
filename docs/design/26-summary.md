@@ -1,6 +1,6 @@
 # Feature 26 — A Pokémon's summary
 
-Status: steps 1 and 2 implemented.
+Status: steps 1 to 3 implemented.
 
 The screen that shows one of the player's Pokémon in full, opened from the
 party screen (feature 25, its Summary choice): where it comes from, its
@@ -8,9 +8,7 @@ stats and nature, its moves, which the player may put in another order.
 As the reference's: its pages, keys, values and words; in the engine's
 look, replaceable.
 
-Not here: choosing a move for an
-item (restoring PP: with items used on Pokémon), the move reminder, the PC
-and trade screens that open it too; the memos of a hatched egg and an
+Not here: the move reminder, the PC and trade screens that open it too; the memos of a hatched egg and an
 egg's own dates (with eggs hatching).
 
 An egg's name is `wg.pokemon.egg` (Studio's 100000:0, "Egg") unless it
@@ -91,6 +89,28 @@ staying when there is none, down past the end back to the first row of
 the same column). Confirm holds the move under the cursor, then on
 another swaps them; cancel lets go of the move held, else stops picking.
 While picking, the Pokémon and the page don't change.
+
+### Choosing a move for an item
+
+The party screen opens the summary to choose the move an item works on (a
+PP item, in its `use` and `battle_item` modes), as the reference's: with
+`choose_move`, the question (`wg.party.which_move_pp`, Studio's 100023:34,
+or the item's own `move_text`); `move_can`, `func(index) -> bool`, the
+moves the item helps; `refused`, what one it can't help says (`It won't
+have any effect.`, `wg.bag.no_effect`); and in a battle `moves`, the
+battler's moves, shown in place of the Pokémon's (a copy of it shows them).
+
+Moves only, the Pokémon alone: left, right, up and down move the cursor as
+when picking; the keys' line the question and cancel. Confirm closes with
+the move under the cursor (`chosen_move`), or says that the item can't
+help it and the summary stays; cancel closes with none (-1), back to the
+party. Nothing is used here: the party screen uses the item on the move,
+or hands it to the battle.
+
+Better than the reference: the cursor opens on the first move the item
+helps (the reference's on the first move); the moves the item can't help
+can't be hidden on the page, so they are refused as the reference's. A
+game without a summary screen can't choose a move (nothing is used).
 
 ### Contest
 
@@ -210,7 +230,8 @@ then the page), `_show_page()` (the page shown, then the keys) and
 `_show_keys()`, and reads the values from the screen (`memo()`,
 `dex_number()`, `to_next_level()`, `level_progress()`, `pokemon`,
 `pages`, `page_shown`, `neighbour_page()`, `can_select()`, `picking`,
-`move_cursor`, `move_held`, `picking_ribbon`, `ribbon_cursor`,
+`move_cursor`, `move_held`, `choosing_move`, `move_question`,
+`can_help()`, `picking_ribbon`, `ribbon_cursor`,
 `ribbon_offset`, `picked_ribbon()`, `ribbon_of()`, `title_line()`). Studio's is
 `WgStudioSummaryScreen` (feature 27, step 5).
 
@@ -226,6 +247,7 @@ reach their most).
 1. The screen, Memo, Stats and Moves, moving through the party, the moves
    put in another order; Studio's words.
 2. The contest and ribbons pages, as Studio's settings show them.
+3. Choosing a move for an item, on the summary.
 
 ## Checked
 
@@ -234,7 +256,8 @@ from the party screen, each page's values against the Pokémon, in English
 and French with Studio's words; moving through the party, an egg; two
 moves swapped. Step 2 on the sample: the contest page's conditions and a
 move's appeal, ribbons given by the test picked, scrolled and worn as the
-title, in English and French.
+title, in English and French. Step 3 on the sample: an Ether from the bag,
+a full move refused, another's PP restored.
 
 ## Tests
 
@@ -253,4 +276,10 @@ it, a silent cursor, the title given and taken back, the buzzer for none
 and for no ribbons, the keys in each state, an unknown ribbon; ribbons
 worn once and taken off with their title, kept by the save, none on a
 Shedinja; the ribbons' catalog and pictures read when shown; Studio's
-ribbons and summary config, live and imported.
+ribbons and summary config, live and imported. Step 3: Moves alone and
+the Pokémon alone, the cursor's moves, the cursor on the first move
+helped (or the first), a move chosen and none swapped, cancel, a move
+refused and said with the summary staying, no move at all, the moves
+given shown on a bound copy and the Pokémon's untouched, any move taken
+unless said; the party's `use` and `battle_item` modes through it, none
+without a summary screen; Studio's bottom line and its cancel key.

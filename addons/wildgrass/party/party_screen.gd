@@ -21,8 +21,8 @@
 ## `refusal`, `func(index) -> String`, the battle's; Confirm on one it can
 ## take closes with it as `chosen`, and for an item that asks a move
 ## (`asks_move`) the move of `battle_moves`, `func(index) ->
-## Array[WgMoveSlot]`, as `chosen_move`; nothing is used here, the battle
-## uses it); `leave` (true): false,
+## Array[WgMoveSlot]`, chosen on the summary, as `chosen_move`; nothing is
+## used here, the battle uses it); `leave` (true): false,
 ## cancel does not close; `party`, `bag`, `dialogue`, `texts`, `items`, `moves`, `audio`,
 ## `screens`, the services (the engine's). Closed on a move used on the
 ## map, `used_move` is its common event and `chosen` the Pokémon's index.
@@ -92,8 +92,6 @@ const _ScreenRegistry := preload("res://addons/wildgrass/core/screens/screen_reg
 @export var unable_text := "wg.party.unable"
 @export var use_choice := "wg.party.use"
 @export_multiline var no_effect_text := "wg.bag.no_effect"
-## A move offered to an item that works on one: `{move}`, `{pp}`, `{max_pp}`.
-@export var move_pp_choice := "wg.party.move_pp"
 ## Asked for a PP item in a battle (feature 33).
 @export var which_move_text := "wg.party.which_move_pp"
 @export var select_choice := "wg.party.select"
@@ -640,29 +638,12 @@ func _use_in_battle() -> void:
 		return
 	if asks_move:
 		var slots: Array = battle_moves.call(index) if battle_moves.is_valid() else []
-		var choices: Array = []
-		var at: Array[int] = []
-		for slot_index in slots.size():
-			var slot: WgMoveSlot = slots[slot_index]
-			if slot.pp >= slot.max_pp:
-				continue
-			var move := moves.find(slot.move) if moves != null else null
-			choices.append(
-				texts.label(
-					move_pp_choice,
-					{
-						"move": texts.label(move.name) if move != null else String(slot.move),
-						"pp": slot.pp,
-						"max_pp": slot.max_pp
-					}
-				)
-			)
-			at.append(slot_index)
-		choices.append(cancel_choice)
-		var picked := await _choose(which_move_text, choices)
-		if picked < 0 or picked >= at.size():
+		var can := func(at: int) -> bool:
+			return (slots[at] as WgMoveSlot).pp < (slots[at] as WgMoveSlot).max_pp
+		var picked := await _pick_move(which_move_text, can, slots)
+		if picked < 0:
 			return
-		chosen_move = at[picked]
+		chosen_move = picked
 	chosen = index
 	close()
 
@@ -688,33 +669,37 @@ func _can(pokemon: WgPokemon) -> Variant:
 	return null if said == null else bool(said)
 
 
-## Asks which move of `pokemon` the item works on: each it can help with its
-## PP (the others not shown; the reference greys them), and Cancel; null if
+## Asks which move of `pokemon` the item works on, on its summary; null if
 ## cancelled.
 func _ask_move(found: WgItem, pokemon: WgPokemon, how: Dictionary) -> WgMoveSlot:
-	var choices: Array = []
-	var slots: Array[WgMoveSlot] = []
-	var can: Callable = how.get("move_can", Callable())
-	for slot: WgMoveSlot in pokemon.moves:
-		if slot == null:
-			continue
-		if can.is_valid() and not bool(can.call(found, pokemon, slot)):
-			continue
-		var move := moves.find(slot.move) if moves != null else null
-		choices.append(
-			texts.label(
-				move_pp_choice,
-				{
-					"move": texts.label(move.name) if move != null else String(slot.move),
-					"pp": slot.pp,
-					"max_pp": slot.max_pp
-				}
-			)
-		)
-		slots.append(slot)
-	choices.append(cancel_choice)
-	var picked := await _choose(str(how.get("move_text", "")), choices)
-	return slots[picked] if picked >= 0 and picked < slots.size() else null
+	var item_can: Callable = how.get("move_can", Callable())
+	var can := func(at: int) -> bool:
+		return not item_can.is_valid() or bool(item_can.call(found, pokemon, pokemon.moves[at]))
+	var picked := await _pick_move(str(how.get("move_text", "")), can)
+	return pokemon.moves[picked] if picked >= 0 else null
+
+
+## The move chosen on the summary of the Pokémon under the cursor, as the
+## reference asks it: `text` its question, `can`, `func(index) -> bool`,
+## the moves the item helps (one it can't, said, and the summary stays),
+## `slots` the moves shown (the Pokémon's, unless given: a battle's); -1 if
+## cancelled, or with no summary screen.
+func _pick_move(text: String, can: Callable, slots: Variant = null) -> int:
+	var args := {
+		"pokemon": party.at(index),
+		"choose_move": text,
+		"move_can": can,
+		"refused": no_effect_text,
+		"battle": mode == &"battle_item"
+	}
+	if slots != null:
+		args["moves"] = slots
+	var opened := screens.open(&"summary", args)
+	if opened == null:
+		return -1
+	if not opened.is_closed():
+		await opened.closed
+	return int(opened.get("chosen_move"))
 
 
 ## Asks `text` (its placeholders `values`) with `choices`, returning the

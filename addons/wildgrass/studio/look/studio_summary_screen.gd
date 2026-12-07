@@ -157,7 +157,7 @@ func _on_open(args: Dictionary) -> void:
 	_frame = _Frame.new(look, texts)
 	_font = _Look.font(look, "0")
 	_font_size = _Look.font_size(look, "0")
-	_build()
+	_build(not str(args.get("choose_move", "")).is_empty())
 	super._on_open(args)
 
 
@@ -327,11 +327,16 @@ func _show_page() -> void:
 ## down key `next`, left and right the pages they lead to, X `quit`; on
 ## Moves, Contest and Ribbons, C `select`; picking moves, `switch`
 ## (`confirm` with a move held) and `cancel`; picking a ribbon, `title` and
-## `cancel`. A key that does nothing has no button.
+## `cancel`; choosing a move for an item, its question on the bottom line
+## and `cancel`. A key that does nothing has no button.
 func _show_keys() -> void:
 	if _frame == null:
 		return
 	var cells: Array[int] = [_Frame.KEY_DOWN, _Frame.KEY_LEFT, _Frame.KEY_RIGHT, _Frame.KEY_CANCEL]
+	if choosing_move:
+		_frame.set_keys([null, null, null, button_cancel_text], cells)
+		_frame.show_line(_label(move_question))
+		return
 	if picking:
 		cells[0] = _Frame.KEY_CONFIRM
 		_frame.set_keys(
@@ -629,7 +634,8 @@ func _grid(
 	return made
 
 
-func _build() -> void:
+## The nodes every page shares; choosing a move, the bottom line too.
+func _build(choosing: bool) -> void:
 	_frame.add_background(self)
 	for id: StringName in PAGE_PICTURES:
 		var holder := Control.new()
@@ -641,6 +647,8 @@ func _build() -> void:
 		_pages[id] = holder
 	_build_top()
 	_frame.add_keys(self, [null, null, null, null])
+	if choosing:
+		_frame.add_line(self)
 	# The engine's own nodes: none here.
 	picture = ^"None"
 	name_label = ^"None"

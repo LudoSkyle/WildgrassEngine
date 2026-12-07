@@ -500,7 +500,10 @@ as on Studio's pictures.
   key, left, right, X); Stats the same; Moves, Contest and Ribbons
   `select` (C) instead of `next`; picking moves `switch`, then `confirm`
   with a move held, and `cancel`, the middle two hidden; picking a ribbon
-  `title` and `cancel`. `next` is hidden with a
+  `title` and `cancel`; choosing a move for an item, `cancel` alone, the
+  question on the bottom line over the other three (`team/win_txt` at (0,
+  217), its text at (5, 222), 238 wide, color 9, as the party's line;
+  made only then). `next` is hidden with a
   single Pokémon, the pages' with an egg (the reference shows them).
   Their words are `wg.summary.button_*` (9000:112 to 119, 169 to 171 and
   13), not the plain line's `key_*`, which name their keys.
@@ -549,8 +552,6 @@ shows. The 107 ribbons read as the game starts leave its start as it was
 
 ### Not yet (the summary)
 
-- Choosing a move for an item (PP restored on the summary): the party
-  screen still asks in its choices.
 - The mouse.
 - Zones in the sample: it imports none yet, so its memo says where a
   Pokémon was met with no place's name (the pictures below give the zone
@@ -792,6 +793,11 @@ Monferno's own). The
 shape at 0 there is a dot drawn at that small window's size, ours at the
 large one's. Picking a move on Contest is checked against the reference's
 coordinates, by the tests and on pictures of the sample.
+
+Choosing a move for an item against Studio's pictures of an Ether
+(Piplup, Bubble Beam 12/20, Bide 4/10), on opening and with the cursor on
+Bide: identical game pixel by game pixel, the bottom line and its key
+too, but the drifting background.
 
 The bag and the party against Studio's own pictures of them (French, 4
 times as large): each text's rows and columns, the places' backgrounds,
