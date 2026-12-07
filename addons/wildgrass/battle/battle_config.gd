@@ -4,6 +4,18 @@
 class_name WgBattleConfig
 extends WgConfig
 
+const _SKY_REACHING: Array[String] = [
+	"gust",
+	"gravity",
+	"whirlwind",
+	"thunder",
+	"sky_uppercut",
+	"twister",
+	"smack_down",
+	"hurricane",
+	"thousand_arrows",
+]
+
 @export_group("Damage")
 ## The random factor, in percent: drawn from `random_min` to `random_max`.
 @export var random_min := 85
@@ -192,6 +204,27 @@ extends WgConfig
 ## games'); else the chance drawn once, then one of the two (the
 ## reference's).
 @export var fang_apart := false
+## A two-turn move's stages on its first turn (Skull Bash's Defense).
+@export var charge_stages: Dictionary[String, Dictionary] = {"skull_bash": {"defense": 1}}
+## The two-turn moves that put their user out of reach on their first
+## turn, each with the moves that still reach it.
+@export var out_of_reach_moves: Dictionary[String, Array] = {
+	"dig": ["earthquake", "fissure", "magnitude"],
+	"fly": _SKY_REACHING,
+	"bounce": _SKY_REACHING,
+	"dive": ["surf", "whirlpool"],
+	"phantom_force": [],
+	"shadow_force": [],
+}
+## The procedures of the moves that reach a Pokémon out of reach.
+@export var reaching_procedures: Array[String] = [
+	"weather", "terrain", "spike", "toxic_spike", "stealth_rock", "fairy_lock", "sky_drop"
+]
+## Outrage's turns in all: one of these, drawn.
+@export var rampage_turns: Array[int] = [2, 3]
+## Future Sight hits at the end of the turn this many turns on, counting
+## the turn it is used (3: the turn after next).
+@export var future_turns := 3
 
 
 func _validate() -> PackedStringArray:
@@ -270,6 +303,12 @@ func _validate() -> PackedStringArray:
 	):
 		problems.append("multi_hit_counts must give counts of 1 or more; using the reference's")
 		multi_hit_counts.assign([2, 2, 2, 3, 3, 5, 4, 3])
+	if rampage_turns.is_empty() or rampage_turns.any(func(turns: int) -> bool: return turns < 1):
+		problems.append("rampage_turns must give turns of 1 or more; using 2 and 3")
+		rampage_turns.assign([2, 3])
+	if future_turns < 1:
+		problems.append("future_turns must be 1 or more, got %d; using 3" % future_turns)
+		future_turns = 3
 	_check_factors(problems, "recoil", 4.0)
 	_check_factors(problems, "drain", 2.0)
 	return problems

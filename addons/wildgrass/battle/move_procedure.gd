@@ -19,24 +19,11 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	var reached: Array[WgBattler] = []
 	var reason := &""
 	for target in targets:
-		var values := {"pokemon": target.name()}
-		var chance := -1.0
-		if is_immune(battle, user, target, move):
-			battle.say("wg.battle.no_effect", values, target)
-			reason = &"immunity"
-		elif _blocked(battle, user, target, move):
-			reason = &"blocked"
+		var why := reach(battle, user, target, move)
+		if why.is_empty():
+			reached.append(target)
 		else:
-			chance = chance_of_hit(battle, user, target, move)
-			if _BattleFormulas.hits(battle, chance):
-				reached.append(target)
-			else:
-				battle.say(
-					"wg.battle.avoided" if chance > 0.0 else "wg.battle.failed_to_affect",
-					values,
-					target
-				)
-				reason = &"accuracy"
+			reason = why
 	if reached.is_empty():
 		on_failure(battle, user, move, targets, reason)
 		return false
@@ -48,6 +35,25 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	):
 		deal_effect(battle, user, move, reached)
 	return true
+
+
+## Whether `move` reaches `target`, its words said if not: "" if it does,
+## else why not (`immunity`, `blocked`, `accuracy`). Its immunity, then
+## what keeps it off (Protect…), then its accuracy.
+func reach(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> StringName:
+	var values := {"pokemon": target.name()}
+	if is_immune(battle, user, target, move):
+		battle.say("wg.battle.no_effect", values, target)
+		return &"immunity"
+	if _blocked(battle, user, target, move):
+		return &"blocked"
+	var chance := chance_of_hit(battle, user, target, move)
+	if _BattleFormulas.hits(battle, chance):
+		return &""
+	battle.say(
+		"wg.battle.avoided" if chance > 0.0 else "wg.battle.failed_to_affect", values, target
+	)
+	return &"accuracy"
 
 
 ## True if `move` cannot touch `target`: one of its types does nothing to
@@ -88,7 +94,8 @@ func is_critical(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgM
 	return _BattleFormulas.is_critical(battle, user, target, move)
 
 
-## It reached none of its `targets`: `reason` is `no_target` (all fainted),
+## It reached none of its `targets`: `reason` is `usable_by_user` (its
+## user could not move: asleep, recharging…), `no_target` (all fainted),
 ## `immunity`, `blocked` (Protect…) or `accuracy`.
 func on_failure(
 	_battle: WgBattle,

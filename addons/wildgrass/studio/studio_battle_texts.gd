@@ -52,6 +52,23 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.mist.protected": "100019:845",
 	"wg.battle.drained": "100019:905",
 	"wg.battle.crashed": "100019:908",
+	"wg.battle.charge.fly": "100019:529",
+	"wg.battle.charge.bounce": "100019:544",
+	"wg.battle.charge.dig": "100019:538",
+	"wg.battle.charge.dive": "100019:535",
+	"wg.battle.charge.phantom_force": "100019:541",
+	"wg.battle.charge.shadow_force": "100019:541",
+	"wg.battle.charge.razor_wind": "100019:547",
+	"wg.battle.charge.sky_attack": "100019:550",
+	"wg.battle.charge.skull_bash": "100019:556",
+	"wg.battle.charge.solar_beam": "100019:553",
+	"wg.battle.charge.solar_blade": "100019:553",
+	"wg.battle.charge.geomancy": "100019:1213",
+	"wg.battle.charge.ice_burn": "100019:869",
+	"wg.battle.charge.freeze_shock": "100019:866",
+	"wg.battle.must_recharge": "100019:851",
+	"wg.battle.foresaw": "100019:1080",
+	"wg.battle.took_attack": "100019:1086",
 }
 ## The keys about no Pokémon or the player's only, Struggle's name, and
 ## the screen's words.
@@ -144,7 +161,7 @@ static func values() -> Dictionary[String, Dictionary]:
 	for key: String in labels():
 		if key.begins_with("wg.battle.used"):
 			all[key] = {"PKNAME(0000)": "pokemon", "MOVE(0000)": "move"}
-		elif key.begins_with("wg.battle.melted"):
+		elif key.begins_with("wg.battle.melted") or key.begins_with("wg.battle.took_attack"):
 			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"}
 		elif key == "wg.battle.what_will":
 			all[key] = {"010C(0000)": "pokemon"}

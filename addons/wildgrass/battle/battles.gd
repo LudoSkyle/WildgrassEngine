@@ -9,6 +9,7 @@ const _Types := preload("res://addons/wildgrass/pokemon/types.gd")
 const _Moves := preload("res://addons/wildgrass/pokemon/moves.gd")
 const _Basic := preload("res://addons/wildgrass/battle/procedures/basic.gd")
 const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
+const _TwoTurns := preload("res://addons/wildgrass/battle/procedures/two_turns.gd")
 const _StatusStat := preload("res://addons/wildgrass/battle/move_procedure.gd")
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
 const _Catch := preload("res://addons/wildgrass/battle/battle_catch.gd")
@@ -43,6 +44,12 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"stored_power": preload("res://addons/wildgrass/battle/procedures/stored_power.gd"),
 	&"jump_kick": preload("res://addons/wildgrass/battle/procedures/jump_kick.gd"),
 	&"explosion": preload("res://addons/wildgrass/battle/procedures/explosion.gd"),
+	&"2turns": _TwoTurns,
+	# Its weather comes with the weather (step 5e).
+	&"solar_beam": _TwoTurns,
+	&"reload": preload("res://addons/wildgrass/battle/procedures/reload.gd"),
+	&"outrage": preload("res://addons/wildgrass/battle/procedures/outrage.gd"),
+	&"future_sight": preload("res://addons/wildgrass/battle/procedures/future_sight.gd"),
 }
 
 @warning_ignore("shadowed_global_identifier") var log: _Log

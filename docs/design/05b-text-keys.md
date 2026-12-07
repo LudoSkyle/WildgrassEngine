@@ -392,6 +392,23 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.hp_restored` | {pokemon}'s HP was restored. | `100019:387` |
 | `wg.battle.drained` | {pokemon} had its energy drained! | `100019:905` |
 | `wg.battle.crashed` | {pokemon} kept going and crashed! | `100019:908` |
+| `wg.battle.charge.fly` | {pokemon} flew up high! | `100019:529` |
+| `wg.battle.charge.bounce` | {pokemon} sprang up! | `100019:544` |
+| `wg.battle.charge.dig` | {pokemon} burrowed its way under the ground! | `100019:538` |
+| `wg.battle.charge.dive` | {pokemon} hid underwater! | `100019:535` |
+| `wg.battle.charge.phantom_force` | {pokemon} vanished instantly! | `100019:541` |
+| `wg.battle.charge.shadow_force` | {pokemon} vanished instantly! | `100019:541` |
+| `wg.battle.charge.razor_wind` | {pokemon} whipped up a whirlwind! | `100019:547` |
+| `wg.battle.charge.sky_attack` | {pokemon} became cloaked in a harsh light! | `100019:550` |
+| `wg.battle.charge.skull_bash` | {pokemon} tucked in its head! | `100019:556` |
+| `wg.battle.charge.solar_beam` | {pokemon} absorbed light! | `100019:553` |
+| `wg.battle.charge.solar_blade` | {pokemon} absorbed light! | `100019:553` |
+| `wg.battle.charge.geomancy` | {pokemon} is absorbing power! | `100019:1213` |
+| `wg.battle.charge.ice_burn` | {pokemon} became cloaked in freezing air! | `100019:869` |
+| `wg.battle.charge.freeze_shock` | {pokemon} became cloaked in a freezing light! | `100019:866` |
+| `wg.battle.must_recharge` | {pokemon} must recharge! | `100019:851` |
+| `wg.battle.foresaw` | {pokemon} foresaw an attack! | `100019:1080` |
+| `wg.battle.took_attack` | {pokemon} took the {move} attack! | `100019:1086` |
 | `wg.battle.cured.poison` | {pokemon} was cured of its poisoning. | `100019:246` |
 | `wg.battle.cured.burn` | {pokemon}'s burn was healed. | `100019:264` |
 | `wg.battle.cured.paralysis` | {pokemon} was cured of paralysis. | `100019:279` |
@@ -420,6 +437,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.naming.nickname` | What is {pokemon}'s nickname? (the naming screen's phrase) | `100043:5` |
 | `wg.box.sent` | {pokemon} has been transferred to {box}! | `100030:1` |
 | `wg.box.name` | Box {number} (a box without a name; Studio's line's last number, ASCII or fullwidth, read as `{number}`) | `100016:1` |
+| `wg.bag.out_of_sight` | It's no good! It's impossible to aim at a Pokémon that's not in sight! | `100020:52` |
 | `wg.bag.no_room` | There's no room left for another Pokémon! (a ball, the party and the boxes full) | — |
 
 ## Weather

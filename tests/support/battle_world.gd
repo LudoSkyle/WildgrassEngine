@@ -235,6 +235,13 @@ func _procedure_moves() -> void:
 		[&"punishment", &"normal", physical, 0, &"stored_power"],
 		[&"jump_kick", &"normal", physical, 100, &"jump_kick"],
 		[&"explosion", &"normal", physical, 250, &"explosion"],
+		[&"fly", &"normal", physical, 90, &"2turns"],
+		[&"dig", &"normal", physical, 80, &"2turns"],
+		[&"skull_bash", &"normal", physical, 130, &"2turns"],
+		[&"earthquake", &"ground", physical, 100, &""],
+		[&"hyper_beam", &"normal", special, 150, &"reload"],
+		[&"outrage", &"normal", physical, 120, &"outrage"],
+		[&"future_sight", &"normal", special, 120, &"future_sight"],
 	]:
 		_move(made[0], made[1], made[2], made[3], {"effect": made[4]})
 	_move(
