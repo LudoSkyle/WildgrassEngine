@@ -181,6 +181,8 @@ their own.
   `_ask_action()`): `new_game` on a game's card or a damaged file starts a
   new game there. Studio's plays a game at once and starts a new one on a
   free slot or a damaged file, asking nothing, as the reference.
+- The map of the game under the cursor is read ahead (`maps.prepare`,
+  feature 1): loading it then reads no file.
 - Keys wait while a game loads; cancel closes it. Signal
   `chosen(slot, action)`: `continue`, `new_game`, `erase`, or `cancel` with
   slot 0.

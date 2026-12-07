@@ -253,6 +253,77 @@ func test_no_map_stays_read_with_kept_maps_0() -> void:
 	assert_bool(_is_read("town")).is_false()
 
 
+## Waits, frame by frame, for `map_id` to be read; gives up after a few
+## seconds, so that a read that never ends fails a test, not the run.
+func _wait_until_read(map_id: String) -> void:
+	var deadline := Time.get_ticks_msec() + 5000
+	while not _is_read(map_id) and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+
+
+func _loading(map_id: String) -> bool:
+	var path := _sandbox.root + "maps/%s.tscn" % map_id
+	return (
+		ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+	)
+
+
+func test_prepare_reads_a_map_ahead_without_showing_it() -> void:
+	_town_and_house()
+	await _maps.go_to(&"town", &"Spawn")
+	_events.clear()
+	_maps.prepare(&"house")
+	await _wait_until_read("house")
+	assert_bool(_is_read("house")).is_true()
+	assert_bool(_loading("house")).is_false()
+	assert_that(_maps.current_id).is_equal(&"town")
+	assert_int(_host.get_child_count()).is_equal(1)
+	assert_array(_events).is_empty()
+	assert_bool(await _maps.go_to(&"house", &"Mat")).is_true()
+	assert_int(_events.size()).is_equal(2)
+	assert_str(_events[-1]).is_equal("changed")
+
+
+func test_a_warp_takes_a_map_still_being_read_ahead() -> void:
+	_town_and_house()
+	await _maps.go_to(&"town", &"Spawn")
+	_maps.prepare(&"house")
+	assert_bool(_loading("house")).is_true()
+	assert_bool(await _maps.go_to(&"house", &"Mat")).is_true()
+	assert_that(_maps.current_id).is_equal(&"house")
+	assert_bool(_loading("house")).is_false()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(_is_read("house")).is_true()
+	assert_array(_logged).is_empty()
+
+
+func test_prepare_does_nothing_for_an_unknown_map() -> void:
+	_town_and_house()
+	await _maps.go_to(&"town", &"Spawn")
+	_maps.prepare(&"nowhere")
+	_maps.prepare(&"")
+	assert_array(_logged).is_empty()
+	assert_bool(_loading("nowhere")).is_false()
+
+
+func test_prepare_does_nothing_with_kept_maps_0() -> void:
+	_sandbox.write_json("config/map.json", {"kept_maps": 0})
+	_town_and_house()
+	await _maps.go_to(&"town", &"Spawn")
+	_maps.prepare(&"house")
+	assert_bool(_loading("house")).is_false()
+
+
+func test_a_map_read_ahead_by_a_service_dropped_leaves_no_load_behind() -> void:
+	_town_and_house()
+	await _maps.go_to(&"town", &"Spawn")
+	_maps.prepare(&"house")
+	assert_bool(_loading("house")).is_true()
+	_maps = null
+	assert_bool(_loading("house")).is_false()
+
+
 func test_reload_gives_a_fresh_map_and_keeps_the_traveller_in_place() -> void:
 	_town_and_house()
 	await _maps.go_to(&"town", &"Spawn")

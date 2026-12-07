@@ -115,6 +115,13 @@ A warp, in order:
   every map shown is still a fresh instance. The reference reads a map's
   file at each warp but reuses the maps its links already show. A map of
   Studio's sample costs 55 to 90 ms to read, against 10 to 20 to instance.
+- `Wildgrass.maps.prepare(&"town")` reads a map ahead, in the background,
+  then the maps it links to (not theirs): a warp to it to come reads no
+  file, and one that comes before the read is over waits for it. Nothing
+  for a map kept or being read, an unknown one, or with `kept_maps` 0. The
+  events read the maps their pages transfer to once their map shows (not a
+  transfer by variables, feature 21); the load screen reads the selected
+  game's map (feature 9).
 
 ## Transitions
 
@@ -143,4 +150,6 @@ Map and door scenes are built by the tests in `user://`: no asset. Covered:
 ids, both kinds of door, every arrival rule, offsets, warps within a map,
 unknown map or point, a warp during a warp, hook and signal order, zone
 changes, reload, named and replaced transitions, the maps kept read and
-how many.
+how many, a map read ahead without showing it, with its links but not
+theirs, a warp taking a map still being read, a read left behind by no
+service dropped.

@@ -55,6 +55,9 @@ var _requested: Dictionary[String, int] = {}
 ## The scenes of the maps read last, the oldest first (the `map` config's
 ## `kept_maps`): read again from memory, not from their file.
 var _kept: Dictionary[String, PackedScene] = {}
+## The maps being read ahead (`prepare`), by path: true if the maps they
+## link to are to be read next.
+var _preparing: Dictionary[String, bool] = {}
 
 
 func _init(
@@ -309,13 +312,82 @@ func _instantiate(map_id: StringName) -> WgMap:
 	return _instantiate_scene(_scene_of(path), path, map_id)
 
 
-## The scene of `path`: a kept one, else read from its file and kept.
+## The scene of `path`: a kept one, else the one being read ahead (waited
+## for), else read from its file; kept.
 func _scene_of(path: String) -> PackedScene:
 	var packed: PackedScene = _kept.get(path)
+	if packed == null and _preparing.has(path):
+		_preparing.erase(path)
+		packed = _collect(path)
 	if packed == null:
 		packed = load(path) as PackedScene
 	_keep(path, packed)
 	return packed
+
+
+## Starts reading map `map_id` ahead, in the background, then the maps it
+## links to: a warp to it to come (an event's transfer, a game about to be
+## loaded) then reads no file. Nothing for a map kept or being read, an
+## unknown one, or with `kept_maps` 0.
+func prepare(map_id: StringName) -> void:
+	_prepare(map_id, true)
+
+
+## `prepare`, the maps `map_id` links to too if `with_links`: only the
+## target's links, which a warp shows at once, not theirs.
+func _prepare(map_id: StringName, with_links: bool) -> void:
+	if map_id.is_empty() or not _host_alive():
+		return
+	if (_config.get_config(&"map") as WgMapConfig).kept_maps == 0:
+		return
+	var path := _map_path(map_id)
+	if _kept.has(path):
+		for linked in _links_in(_kept[path]) if with_links else []:
+			_prepare(linked, false)
+		return
+	if _preparing.has(path):
+		_preparing[path] = _preparing[path] or with_links
+		return
+	if not ResourceLoader.exists(path):
+		return
+	_preparing[path] = with_links
+	_request(path)
+	_end_preparing(path)
+
+
+## Keeps the map read ahead once read, unless a warp took it first, then
+## prepares the maps it links to if asked.
+func _end_preparing(path: String) -> void:
+	while (
+		_preparing.has(path)
+		and _host_alive()
+		and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS
+	):
+		await host.get_tree().process_frame
+	if not _preparing.has(path):
+		return
+	var with_links := _preparing[path]
+	_preparing.erase(path)
+	var packed := _collect(path)
+	_keep(path, packed)
+	for linked in _links_in(packed) if with_links else []:
+		_prepare(linked, false)
+
+
+## The maps the root of `packed` links to, read from the scene unbuilt.
+static func _links_in(packed: PackedScene) -> Array[StringName]:
+	var found: Array[StringName] = []
+	if packed == null:
+		return found
+	var state := packed.get_state()
+	for index in state.get_node_property_count(0):
+		if state.get_node_property_name(0, index) != &"links":
+			continue
+		var links: Variant = state.get_node_property_value(0, index)
+		for link: Variant in links if links is Array else []:
+			if link is WgMapLink and not (link as WgMapLink).map.is_empty():
+				found.append((link as WgMapLink).map)
+	return found
 
 
 ## Keeps `packed` as the scene read last; the oldest beyond `kept_maps` go.
@@ -455,8 +527,7 @@ func _load_neighbours(links: Array[WgMapLink]) -> void:
 		if not ResourceLoader.exists(path):
 			_log.error(&"maps", "unknown map '%s' (no %s)" % [link.map, path])
 			continue
-		ResourceLoader.load_threaded_request(path)
-		_requested[path] = _requested.get(path, 0) + 1
+		_request(path)
 		waiting[link] = path
 	while not waiting.is_empty():
 		if not _host_alive():
@@ -486,6 +557,12 @@ func _load_neighbours(links: Array[WgMapLink]) -> void:
 	is_loading_neighbours = false
 	if _host_alive():
 		neighbours_loaded.emit()
+
+
+## Starts one background load of `path`, ended by `_collect`.
+func _request(path: String) -> void:
+	ResourceLoader.load_threaded_request(path)
+	_requested[path] = _requested.get(path, 0) + 1
 
 
 ## Ends one background load of `path`, waiting for it if needed.

@@ -5,6 +5,7 @@ signal restored_late
 const World := preload("res://tests/support/walking_world.gd")
 const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 const CustomSaveSlots := preload("res://tests/support/custom_save_slots.gd")
+const MapBuilder := preload("res://tests/support/map_builder.gd")
 
 var _world: World
 var _chosen: Array[String] = []
@@ -233,6 +234,35 @@ func test_a_row_moves_left_and_right_and_may_go_round() -> void:
 	assert_int(screen.selected()).is_equal(1)
 	_press("ui_left")
 	assert_int(screen.selected()).is_equal(3)
+
+
+func _read(map_id: String) -> bool:
+	return ResourceLoader.has_cached(_world.sandbox.root + "maps/%s.tscn" % map_id)
+
+
+func _wait_until_read(map_id: String) -> void:
+	var deadline := Time.get_ticks_msec() + 5000
+	while not _read(map_id) and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+
+
+## The map of the game under the cursor is read ahead: loading it then reads
+## no file.
+func test_the_map_of_the_game_selected_is_read_ahead() -> void:
+	var build := MapBuilder.new(_world.sandbox)
+	for id: String in ["dock", "pier"]:
+		build.save(id, build.map(&"harbour", Vector2i(4, 4)))
+	_world.maps.current_id = &"dock"
+	_world.save.write(1)
+	_world.maps.current_id = &"pier"
+	_world.save.write(2)
+	var screen := _open()
+	assert_int(screen.selected()).is_equal(2)
+	await _wait_until_read("pier")
+	assert_array([_read("dock"), _read("pier")]).is_equal([false, true])
+	_press("ui_up")
+	await _wait_until_read("dock")
+	assert_bool(_read("dock")).is_true()
 
 
 func test_one_new_game_card_for_the_first_free_slot_after_the_games() -> void:

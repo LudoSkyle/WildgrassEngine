@@ -432,6 +432,26 @@ func test_maps_dropped_during_background_loading_leave_no_load_behind() -> void:
 	)
 
 
+func _is_read(map_id: String) -> bool:
+	return ResourceLoader.has_cached(_sandbox.root + "maps/%s.tscn" % map_id)
+
+
+## A warp shows the maps its target links to at once: they are read ahead
+## with it, but not the maps they link to.
+func test_prepare_reads_the_maps_its_target_links_to_but_not_theirs() -> void:
+	_route()
+	_maps.prepare(&"island")
+	var deadline := Time.get_ticks_msec() + 5000
+	while not (_is_read("route") and _is_read("beach")) and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	await get_tree().process_frame
+	assert_array([_is_read("island"), _is_read("route"), _is_read("beach")]).is_equal(
+		[true, true, true]
+	)
+	assert_bool(_is_read("field")).is_false()
+	assert_int(_host.get_child_count()).is_equal(0)
+
+
 func test_links_without_a_size_show_the_map_alone() -> void:
 	var town := _build.map(&"town")
 	MapBuilder.link(town, NORTH, &"route")
