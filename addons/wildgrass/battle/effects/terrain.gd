@@ -98,7 +98,9 @@ func on_move_prevention_target(
 		&"misty_terrain":
 			kept = status and (move.id == &"yawn" or not move.statuses.is_empty())
 		&"psychic_terrain":
-			kept = move.priority >= 1 and &"protectable" in move.flags
+			kept = (
+				_BattleField.priority_of(battle, user, move) >= 1 and &"protectable" in move.flags
+			)
 	if kept:
 		battle.say(PROTECTED[name], {"pokemon": target.name()}, target)
 	return kept

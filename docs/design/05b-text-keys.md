@@ -399,6 +399,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.stats_not_lowered` | {pokemon}'s stats were not lowered! (Clear Body) | `100019:198` |
 | `wg.battle.cannot_be_confused` | {pokemon} doesn't become confused! (Own Tempo) | `100019:357` |
 | `wg.battle.sweet_veil` | {pokemon} surrounded itself with a veil of sweetness! | `100019:1186` |
+| `wg.battle.accuracy_not_lowered` | {pokemon}'s accuracy was not lowered! (Keen Eye) | `100019:207` |
+| `wg.battle.fled` | {pokemon} fled from battle! (Run Away) | `100019:767` |
 | `wg.battle.electric_terrain` | An electric current ran across the battlefield! | `100060:226` |
 | `wg.battle.electric_terrain.ended` | The electricity disappeared from the battlefield. | `100060:227` |
 | `wg.battle.grassy_terrain` | Grass grew to cover the battlefield! | `100060:222` |

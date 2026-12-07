@@ -172,6 +172,14 @@ static func _has_gravity(battle: WgBattle) -> bool:
 	return false
 
 
+## `move`'s priority for `user`, as its effects change it (Gale Wings).
+static func priority_of(battle: WgBattle, user: WgBattler, move: WgMove) -> int:
+	var priority := move.priority
+	for effect in battle.each_effects([user]):
+		priority = effect.move_priority(user, move, priority)
+	return priority
+
+
 ## True if the terrain reaches `battler`: grounded and not out of reach
 ## (Dig, Fly), as the reference's `affected_by_terrain?`.
 static func on_terrain(battle: WgBattle, battler: WgBattler) -> bool:

@@ -50,11 +50,12 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 
 
 ## Whether `move` reaches `target`, its words said if not: "" if it does,
-## else why not (`immunity`, `blocked`, `accuracy`). Its immunity, then
-## what keeps it off (Protect…), then its accuracy.
+## else why not (`immunity`, `blocked`, `accuracy`). Its immunity (an
+## ability's, Levitate, then its types'), then what keeps it off
+## (Protect…), then its accuracy.
 func reach(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> StringName:
 	var values := {"pokemon": target.name()}
-	if is_immune(battle, user, target, move):
+	if is_immune(battle, user, target, move) or _ability_immune(battle, user, target, move):
 		battle.say("wg.battle.no_effect", values, target)
 		return &"immunity"
 	if _blocked(battle, user, target, move):
@@ -227,6 +228,19 @@ func status_targets(_user: WgBattler, targets: Array[WgBattler]) -> Array[WgBatt
 ## Who gets its stages.
 func stat_targets(_user: WgBattler, targets: Array[WgBattler]) -> Array[WgBattler]:
 	return targets
+
+
+## True if an ability of `target` keeps `move` off it (Levitate, Sturdy),
+## its banner shown; never on a move its user aims at itself.
+static func _ability_immune(
+	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
+) -> bool:
+	if target == user:
+		return false
+	for effect in battle.each_effects([target]):
+		if effect.on_move_ability_immunity(battle, user, target, move):
+			return true
+	return false
 
 
 ## True if an effect on `target` or `user` keeps `move` off `target`

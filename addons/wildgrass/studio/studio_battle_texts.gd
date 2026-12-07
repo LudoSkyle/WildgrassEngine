@@ -99,6 +99,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.hail.buffeted": "100019:399",
 	"wg.battle.electric_terrain.protected": "100019:1207",
 	"wg.battle.psychic_terrain.protected": "100059:1872",
+	"wg.battle.accuracy_not_lowered": "100019:207",
+	"wg.battle.fled": "100019:767",
 }
 ## Bind and its kind's words (`wg.battle.bind.<move>`): Studio's first line
 ## in file 19, and whether its lines name the two Pokémon. Those of one
