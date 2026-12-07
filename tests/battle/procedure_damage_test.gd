@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/battle_world.gd")
 const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 const BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
+const TypeChange := preload("res://addons/wildgrass/battle/effects/type_change.gd")
 
 var _world: World
 
@@ -35,6 +36,48 @@ class Recorder:
 		why: StringName
 	) -> void:
 		reason = why
+
+
+## A procedure keeping each link of its chain called, with its targets'
+## party indexes: `stop_at` answers false; the added effect works on the
+## targets of `working`.
+class Chain:
+	extends WgMoveProcedure
+
+	var called: Array[String] = []
+	var stop_at := ""
+	var working: Array[WgBattler] = []
+
+	func deal_damage(
+		_battle: WgBattle, _user: WgBattler, _move: WgMove, targets: Array[WgBattler]
+	) -> bool:
+		return _link("damage", targets)
+
+	func effect_working(
+		_battle: WgBattle, _user: WgBattler, _move: WgMove, targets: Array[WgBattler]
+	) -> bool:
+		return _link("working", targets) and targets[0] in working
+
+	func deal_status(
+		_battle: WgBattle, _user: WgBattler, _move: WgMove, targets: Array[WgBattler]
+	) -> bool:
+		return _link("status", targets)
+
+	func deal_stats(
+		_battle: WgBattle, _user: WgBattler, _move: WgMove, targets: Array[WgBattler]
+	) -> bool:
+		return _link("stats", targets)
+
+	func deal_effect(
+		_battle: WgBattle, _user: WgBattler, _move: WgMove, targets: Array[WgBattler]
+	) -> bool:
+		return _link("effect", targets)
+
+	func _link(link: String, targets: Array[WgBattler]) -> bool:
+		called.append(
+			"%s %s" % [link, targets.map(func(one: WgBattler) -> int: return one.party_index)]
+		)
+		return link != stop_at
 
 
 func before_test() -> void:
@@ -244,6 +287,34 @@ func test_psyshock_hits_the_defense_with_the_special_attack() -> void:
 	assert_int(_lost(_use(guarded), guarded.sides[1][0])[0]).is_less(dealt)
 
 
+func test_psyshock_and_sacred_sword_count_the_target_s_types_as_its_effects_say() -> void:
+	for move_id: StringName in [&"psyshock", &"sacred_sword"]:
+		var battle := _battle(
+			[_world.make(&"plainmon", [move_id], 50)], [_world.make(&"shademon", [&"splash"], 50)]
+		)
+		battle.config.random_min = 100
+		var own: WgBattler = battle.sides[0][0]
+		var foe: WgBattler = battle.sides[1][0]
+		var move := _world.moves.find(move_id)
+		var procedure := _procedure(battle, move_id)
+		# Identified: its Ghost type hit ×1, its Rock type ×0.5.
+		var by: Array[StringName] = [&"normal"]
+		foe.add_effect(TypeChange.new(&"foresight", &"ghost", by))
+		var neutral := battle.damage(
+			own,
+			foe,
+			move,
+			false,
+			-1,
+			&"defense" if move_id == &"psyshock" else &"",
+			true,
+			[1.0] as Array[float]
+		)
+		assert_int(procedure.damage_of(battle, own, foe, move, false)).is_equal(
+			floori(neutral * 0.5)
+		)
+
+
 func test_stomp_hits_a_minimized_target_twice_as_hard_and_surely() -> void:
 	var battle := _plain(&"stomp")
 	assert_int(_power(battle, &"stomp")).is_equal(65)
@@ -447,6 +518,38 @@ func test_a_failure_is_given_its_reason() -> void:
 	own.stages[&"evasion"] = 6
 	recorder.proceed(battle, foe, tackle, targets)
 	assert_str(String(recorder.reason)).is_equal("accuracy")
+
+
+func test_the_chain_stops_at_a_false_link_its_added_effect_drawn_for_each_target() -> void:
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"tackle"])], [_world.make(&"plainmon", [&"splash"])]
+	)
+	var own: WgBattler = battle.sides[0][0]
+	var second := WgBattler.of(_world.make(&"plainmon", [&"splash"]), 1, 1)
+	var targets: Array[WgBattler] = [battle.sides[1][0], second]
+	var tackle := _world.moves.find(&"tackle")
+	var chain := Chain.new()
+	chain.stop_at = "damage"
+	assert_bool(chain.proceed(battle, own, tackle, targets)).is_true()
+	assert_array(chain.called).is_equal(["damage [0, 1]"])
+	# Working on none: the chain ends there.
+	chain.called.clear()
+	chain.stop_at = ""
+	chain.proceed(battle, own, tackle, targets)
+	assert_array(chain.called).is_equal(["damage [0, 1]", "working [0]", "working [1]"])
+	# On the second only: the rest on it alone.
+	chain.called.clear()
+	chain.working = [second]
+	chain.proceed(battle, own, tackle, targets)
+	assert_array(chain.called.slice(3)).is_equal(["status [1]", "stats [1]", "effect [1]"])
+	chain.called.clear()
+	chain.stop_at = "status"
+	chain.proceed(battle, own, tackle, targets)
+	assert_array(chain.called.slice(3)).is_equal(["status [1]"])
+	chain.called.clear()
+	chain.stop_at = "stats"
+	chain.proceed(battle, own, tackle, targets)
+	assert_array(chain.called.slice(3)).is_equal(["status [1]", "stats [1]"])
 
 
 func test_healing_a_full_battler_gives_nothing() -> void:

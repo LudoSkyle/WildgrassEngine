@@ -409,6 +409,19 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.must_recharge` | {pokemon} must recharge! | `100019:851` |
 | `wg.battle.foresaw` | {pokemon} foresaw an attack! | `100019:1080` |
 | `wg.battle.took_attack` | {pokemon} took the {move} attack! | `100019:1086` |
+| `wg.battle.protect` | {pokemon} protected itself! (set) | `100019:517` |
+| `wg.battle.protected` | {pokemon} protected itself! (a move kept off) | `100019:523` |
+| `wg.battle.braced` | {pokemon} braced itself! | `100019:511` |
+| `wg.battle.endured` | {pokemon} endured the hit! | `100019:514` |
+| `wg.battle.quick_guard` | Quick Guard protected {pokemon}! | `100019:800` |
+| `wg.battle.wide_guard` | Wide Guard protected {pokemon}! | `100019:797` |
+| `wg.battle.hurt_by` | {pokemon} is hurt by {move}! | `100019:372` |
+| `wg.battle.freed` | {pokemon} was freed from {move}! | `100019:375` |
+| `wg.battle.cant_escape_now` | {pokemon} can no longer escape! | `100019:875` |
+| `wg.battle.cant_escape` | {pokemon} can't escape! | `100019:878` |
+| `wg.battle.fell_down` | {pokemon} fell straight down! | `100019:1134` |
+| `wg.battle.identified` | {pokemon} was identified! | `100019:369` |
+| `wg.battle.bind.<move>` | {pokemon} was squeezed by {user}! (Bind and its kind; `.by_foe`: the player's Pokémon bound by a trainer's) | `100019:806`… |
 | `wg.battle.cured.poison` | {pokemon} was cured of its poisoning. | `100019:246` |
 | `wg.battle.cured.burn` | {pokemon}'s burn was healed. | `100019:264` |
 | `wg.battle.cured.paralysis` | {pokemon} was cured of paralysis. | `100019:279` |

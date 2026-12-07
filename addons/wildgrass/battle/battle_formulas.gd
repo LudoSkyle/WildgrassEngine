@@ -11,14 +11,36 @@ static func chance(battle: WgBattle, percent: float) -> bool:
 	return battle.random.randf() * 100.0 < percent
 
 
-## How hard `type` hits `battler`: each of its types' factors multiplied.
+## How hard `type` hits `battler`: each of its types' factors multiplied
+## (`type_factors()`).
 static func type_factor(battle: WgBattle, type: StringName, battler: WgBattler) -> float:
+	return product(type_factors(battle, type, battler))
+
+
+## How hard `type` hits each of `battler`'s types, in their order, as its
+## effects may replace one (Foresight's Ghost hit by Normal); none for no
+## type.
+static func type_factors(battle: WgBattle, type: StringName, battler: WgBattler) -> Array[float]:
+	var factors: Array[float] = []
 	if type.is_empty():
-		return 1.0
-	var factor := 1.0
+		return factors
+	var effects := battle.each_effects([battler])
 	for defending in battler.types:
-		factor *= battle.types.factor(type, [defending])
-	return factor
+		var one := battle.types.factor(type, [defending])
+		for effect in effects:
+			var replaced := effect.type_factor(type, defending)
+			if replaced >= 0.0:
+				one = replaced
+		factors.append(one)
+	return factors
+
+
+## `factors` multiplied; 1 for none.
+static func product(factors: Array[float]) -> float:
+	var all := 1.0
+	for factor in factors:
+		all *= factor
+	return all
 
 
 ## A stat as it counts now: its basis × its stage, then × each effect's
@@ -49,10 +71,12 @@ static func chance_of_hit(
 ) -> float:
 	if move.accuracy <= 0 or target == user:
 		return -1.0
+	var evasion: int = target.stages.get(&"evasion", 0)
+	# Identified (Foresight): its evasion raised no longer counts.
+	if target.effect(&"foresight") != null:
+		evasion = mini(evasion, 0)
 	var stage := clampi(
-		user.stages.get(&"accuracy", 0) - target.stages.get(&"evasion", 0),
-		-WgBattler.MOST_STAGE,
-		WgBattler.MOST_STAGE
+		user.stages.get(&"accuracy", 0) - evasion, -WgBattler.MOST_STAGE, WgBattler.MOST_STAGE
 	)
 	return move.accuracy * accuracy_factor(stage)
 
@@ -75,10 +99,13 @@ static func is_critical(battle: WgBattle, user: WgBattler, target: WgBattler, mo
 	return battle.critical_random.randi_range(0, 99999) < rate
 
 
-## `move` hurts `target` by `amount`: its HP, the critical hit's and (when
+## `move` of `user` hurts `target` by `amount`, as the target's effects
+## hold it back (`held_back()`): its HP, the critical hit's and (when
 ## `told`) the effectiveness' words, then its fainting. The HP lost.
 static func hurt_by_move(
 	battle: WgBattle,
+	user: WgBattler,
+	move: WgMove,
 	target: WgBattler,
 	amount: int,
 	critical: bool,
@@ -97,7 +124,7 @@ static func hurt_by_move(
 		)
 	return battle.hurt(
 		target,
-		amount,
+		held_back(battle, user, move, target, amount, said),
 		(
 			&"very_effective"
 			if effectiveness > 1.0
@@ -105,3 +132,18 @@ static func hurt_by_move(
 		),
 		said
 	)
+
+
+## The damage `move` of `user` deals `target`, as the target's effects
+## change it (Endure); their words go in `said`.
+static func held_back(
+	battle: WgBattle,
+	user: WgBattler,
+	move: WgMove,
+	target: WgBattler,
+	amount: int,
+	said: Array[WgBattleEvent]
+) -> int:
+	for effect in battle.each_effects([target]):
+		amount = effect.damage_from_move(battle, target, amount, user, move, said)
+	return amount

@@ -42,6 +42,8 @@ var status_effect: WgBattleEffect
 var effects: Array[WgBattleEffect] = []
 ## The turn it last was on the field.
 var last_battle_turn := -1
+## The turn it came out on (0: at the start).
+var came_out := -1
 ## Its action this turn: 0 first; -1 none planned or done.
 var attack_order := -1
 ## It has acted this turn.

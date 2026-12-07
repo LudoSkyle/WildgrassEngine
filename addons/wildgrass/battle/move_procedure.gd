@@ -1,8 +1,9 @@
 ## What a move does once used (feature 33), as the reference's procedure:
 ## each target's immunity, what keeps it off (Protect…), then accuracy,
-## then its chain (damage, the added
-## effect's draw, statuses, stages, its own effect), any link stopping the
-## rest. `WgMove.effect` names it, the reference's names without `s_`.
+## then its chain (damage, the added effect's draw for each target, then
+## on the targets it worked on: statuses, stages, its own effect), any
+## link stopping the rest. `WgMove.effect` names it, the reference's names
+## without `s_`.
 ##
 ## This one is the reference's `stat` and `status` (one procedure): no
 ## damage, the move's statuses and stages on its targets, always.
@@ -27,13 +28,20 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	if reached.is_empty():
 		on_failure(battle, user, move, targets, reason)
 		return false
+	if not deal_damage(battle, user, move, reached):
+		return true
+	# Its added effect drawn for each target (the reference: once for all).
+	var affected: Array[WgBattler] = []
+	for target in reached:
+		var one: Array[WgBattler] = [target]
+		if effect_working(battle, user, move, one):
+			affected.append(target)
 	if (
-		deal_damage(battle, user, move, reached)
-		and effect_working(battle, user, move, reached)
-		and deal_status(battle, user, move, reached)
-		and deal_stats(battle, user, move, reached)
+		not affected.is_empty()
+		and deal_status(battle, user, move, affected)
+		and deal_stats(battle, user, move, affected)
 	):
-		deal_effect(battle, user, move, reached)
+		deal_effect(battle, user, move, affected)
 	return true
 
 
@@ -62,7 +70,7 @@ func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 	return (
 		target != user
 		and move.category != WgMove.Category.STATUS
-		and _BattleFormulas.type_factor(battle, move.type, target) == 0.0
+		and _BattleFormulas.product(type_factors_of(battle, user, target, move)) == 0.0
 	)
 
 
@@ -80,13 +88,30 @@ func power_of(_battle: WgBattle, _user: WgBattler, _target: WgBattler, move: WgM
 func damage_of(
 	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove, critical: bool
 ) -> int:
-	return battle.damage(user, target, move, critical, power_of(battle, user, target, move))
+	return battle.damage(
+		user,
+		target,
+		move,
+		critical,
+		power_of(battle, user, target, move),
+		&"",
+		true,
+		type_factors_of(battle, user, target, move)
+	)
+
+
+## How hard it hits each of `target`'s types, in their order (its
+## immunity, its damage, its effectiveness).
+func type_factors_of(
+	battle: WgBattle, _user: WgBattler, target: WgBattler, move: WgMove
+) -> Array[float]:
+	return _BattleFormulas.type_factors(battle, move.type, target)
 
 
 ## How hard it hits `target`, its types against the target's (1: its
 ## words say nothing).
-func effectiveness_of(battle: WgBattle, _user: WgBattler, target: WgBattler, move: WgMove) -> float:
-	return _BattleFormulas.type_factor(battle, move.type, target)
+func effectiveness_of(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> float:
+	return _BattleFormulas.product(type_factors_of(battle, user, target, move))
 
 
 ## True if its blow on `target` is a critical hit, drawn by its stage.
@@ -114,29 +139,31 @@ func deal_damage(
 	return true
 
 
-## Whether its added effect happens.
+## Whether its added effect happens on `targets` (`proceed()` asks for
+## each target alone).
 func effect_working(
 	_battle: WgBattle, _user: WgBattler, _move: WgMove, _targets: Array[WgBattler]
 ) -> bool:
 	return true
 
 
-## Its status, one of the move's `statuses`: the first whose `chance` is
-## above a draw of 0 to 99 less the chances before it, else the first, as
-## the reference's (Tri Attack's third each).
+## Its status, one of the move's `statuses`, for each target: the first
+## whose `chance` is above a draw of 0 to 99 less the chances before it,
+## else the first, as the reference's (Tri Attack's third each), drawn for
+## each target (the reference: once for all).
 func deal_status(
 	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
 ) -> bool:
 	if move.statuses.is_empty():
 		return true
-	var roll := battle.random.randi_range(0, 99)
-	var picked: Dictionary = move.statuses[0]
-	for given: Dictionary in move.statuses:
-		if int(given.get("chance", 0)) > roll:
-			picked = given
-			break
-		roll -= int(given.get("chance", 0))
 	for target in status_targets(user, targets):
+		var roll := battle.random.randi_range(0, 99)
+		var picked: Dictionary = move.statuses[0]
+		for given: Dictionary in move.statuses:
+			if int(given.get("chance", 0)) > roll:
+				picked = given
+				break
+			roll -= int(given.get("chance", 0))
 		_BattleStatuses.give_status(
 			battle, target, StringName(str(picked.get("status", ""))), user, move
 		)
@@ -172,6 +199,8 @@ func hit(battle: WgBattle, user: WgBattler, move: WgMove, target: WgBattler, tol
 	var critical := is_critical(battle, user, target, move)
 	return _BattleFormulas.hurt_by_move(
 		battle,
+		user,
+		move,
 		target,
 		damage_of(battle, user, target, move, critical),
 		critical,

@@ -69,6 +69,35 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.must_recharge": "100019:851",
 	"wg.battle.foresaw": "100019:1080",
 	"wg.battle.took_attack": "100019:1086",
+	"wg.battle.protect": "100019:517",
+	"wg.battle.protected": "100019:523",
+	"wg.battle.braced": "100019:511",
+	"wg.battle.endured": "100019:514",
+	"wg.battle.quick_guard": "100019:800",
+	"wg.battle.wide_guard": "100019:797",
+	"wg.battle.hurt_by": "100019:372",
+	"wg.battle.freed": "100019:375",
+	"wg.battle.cant_escape_now": "100019:875",
+	"wg.battle.cant_escape": "100019:878",
+	"wg.battle.fell_down": "100019:1134",
+	"wg.battle.identified": "100019:369",
+}
+## Bind and its kind's words (`wg.battle.bind.<move>`): Studio's first line
+## in file 19, and whether its lines name the two Pokémon. Those of one
+## have three lines (the player's Pokémon, a wild one, a trainer's);
+## those of two have seven, by the bound one's side and its binder's: the
+## player's Pokémon bound by a wild one (`""`) or by a trainer's
+## (`.by_foe`), a wild one (`.wild`) or a trainer's (`.foe`) by the
+## player's.
+const BIND_LINES: Dictionary[String, Array] = {
+	"bind": [806, true],
+	"wrap": [813, true],
+	"clamp": [820, true],
+	"infestation": [1234, true],
+	"whirlpool": [827, false],
+	"fire_spin": [830, false],
+	"magma_storm": [833, false],
+	"sand_tomb": [836, false],
 }
 ## The keys about no Pokémon or the player's only, Struggle's name, and
 ## the screen's words.
@@ -152,6 +181,14 @@ static func labels() -> Dictionary[String, String]:
 			all[key + ["", ".wild", ".foe"][variant]] = (
 				"%s:%d" % [place[0], int(place[1]) + variant]
 			)
+	for move: String in BIND_LINES:
+		var first: int = BIND_LINES[move][0]
+		var offsets := [1, 2, 3, 5] if BIND_LINES[move][1] else [0, 0, 1, 2]
+		var variants := ["", ".by_foe", ".wild", ".foe"]
+		for index in variants.size():
+			all["wg.battle.bind.%s%s" % [move, variants[index]]] = (
+				"100019:%d" % (first + offsets[index])
+			)
 	return all
 
 
@@ -161,7 +198,16 @@ static func values() -> Dictionary[String, Dictionary]:
 	for key: String in labels():
 		if key.begins_with("wg.battle.used"):
 			all[key] = {"PKNAME(0000)": "pokemon", "MOVE(0000)": "move"}
-		elif key.begins_with("wg.battle.melted") or key.begins_with("wg.battle.took_attack"):
+		elif key.begins_with("wg.battle.bind."):
+			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "user"}
+		elif (
+			key.begins_with("wg.battle.melted")
+			or key.begins_with("wg.battle.took_attack")
+			or (
+				key.trim_suffix(".wild").trim_suffix(".foe")
+				in ["wg.battle.hurt_by", "wg.battle.freed"]
+			)
+		):
 			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"}
 		elif key == "wg.battle.what_will":
 			all[key] = {"010C(0000)": "pokemon"}

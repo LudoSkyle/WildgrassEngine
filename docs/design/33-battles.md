@@ -486,8 +486,8 @@ comes at step 9.
     - The new slot's PP are written back with the others.
 - **EVs**: the foe's `effort`, given at once as the reference's, to the
   same receivers. Each is capped at the `party` config's `max_ev` (252),
-  and the total at `max_ev_total` (510): the cap holds for the total (the
-  reference can go past it, see below).
+  and the total at `max_ev_total` (510), as the reference's (it reads the
+  total again before each stat).
 - **Friendship lost on fainting**: −1. Knocked out by a foe at least 30
   levels higher: −5 under 200 friendship, −10 above.
 
@@ -1259,6 +1259,140 @@ step 4's note), `wg.bag.out_of_sight`.
 Words: `wg.battle.charge.<move>` (14 moves), `must_recharge`, `foresaw`,
 `took_attack`, `wg.bag.out_of_sight`.
 
+### Batch 5c: hindrances
+
+**What the engine gets first.**
+
+- **Escaping refused.** A new effects' hook, `escape_refusal(battle,
+  battler, running)`, lets an effect keep its battler from running away or
+  switching. It gives its words and returns true. Like the engine's other
+  refusals (a trainer's battle, `can_flee` off), the player then chooses
+  again: "{pokemon} can't escape!" (19:878). A Ghost is never held, as
+  in the main games.
+- **An effect on a battler ends with its words.** At the end of turn, a
+  battler's effect that runs out now calls `on_delete`, as a side's
+  effect already does ("{pokemon} was freed from Wrap!").
+- **An effect that hangs on its user.** Bind and Mean Look end when their
+  user leaves the field or faints.
+- **Damage from a move held back.** A new hook,
+  `damage_from_move(battle, target, amount, user, move, said)`, can
+  change a move's damage before it is taken, its words said after the HP
+  (Endure). The end of turn's damage doesn't go through it.
+- **A type's factor changed.** A new hook, `type_factor(type,
+  defending)`, can replace a type's factor on its holder (Foresight: a
+  Ghost is hit by Normal and Fighting; Smack Down: a Flying type is hit by
+  Ground). It returns -1 to change nothing.
+- **When it came out.** A battler keeps the turn it came out on (Mat
+  Block, Protect's run of successes).
+- **A move used for another.** `use_move` can skip its user's
+  prevention: Mirror Move's move then spends no PP, as the reference's.
+
+**The procedures.**
+
+- **Protect and its kind** (`protect`):
+  - **Fails, with "But it failed!",** if no one acts after its user this
+    turn. A row of successes divides the chance by 3 each time:
+    - 1/3, then 1/9, … down to 1/729 (`protect_divisor`, `protect_row_most`);
+    - only the run since the user came out counts;
+    - any of the kind counts in the run, Endure too;
+    - Quick Guard and Wide Guard are never drawn, as the reference's.
+  - **Mat Block** works only on its user's first turn out.
+  - **Its words:**
+    - "{pokemon} protected itself!" (19:517) when set, and again (19:523)
+      when a move is stopped;
+    - Endure: "{pokemon} braced itself!" (19:511), then "{pokemon}
+      endured the hit!" (19:514);
+    - Quick Guard (19:800) and Wide Guard (19:797).
+  - **What each stops**, until the end of the turn:
+    - Protect and Detect: every move with the `protectable` flag aimed at
+      its holder;
+    - King's Shield and Mat Block: the same, status moves apart;
+    - Spiky Shield: as Protect, and a move with contact costs its user
+      1/8 of its max HP (`spiky_shield_part`);
+    - King's Shield: −1 Attack to a user with contact
+      (`kings_shield_attack`);
+    - Baneful Bunker: poisons a user with contact;
+    - Quick Guard: a move with a raised priority;
+    - Wide Guard: a move aimed at more than one Pokémon.
+  - **Endure:** a move's damage that would knock its holder out leaves it
+    1 HP. The end of turn's damage still can.
+  - **What none of them stops:** a move without `protectable` (Mean
+    Look, Block…).
+- **Bind and its kind** (`bind`, 8 moves). Once it has hit, a target not
+  yet bound is bound for 4 or 5 turns (`bind_turns`):
+  - its words when bound: "{pokemon} was squeezed by {user}!" (19:806…)
+    or "became trapped in the vortex!" (19:827…);
+  - each end of turn, it loses 1/8 of its max HP (`bind_part`), with
+    "{pokemon} is hurt by Wrap!" (19:372);
+  - it can neither run away nor switch out;
+  - when the turns run out: "{pokemon} was freed from Wrap!" (19:375);
+  - it ends, silently, when its user leaves the field or faints;
+  - the words' key is `wg.battle.bind.<move>`, by the bound Pokémon's
+    side; the lines naming both Pokémon have one more for the player's
+    Pokémon bound by a trainer's (`.by_foe`).
+- **Can't flee** (`cantflee`, 7 moves): its target can neither run away
+  nor switch out while its user stays on the field:
+  - its words: "{pokemon} can no longer escape!" (19:875);
+  - a status move fails on a Ghost;
+  - a target already held: no effect, and a status move fails;
+  - Fairy Lock has this procedure in the sample's data. We read the data
+    as it is: it holds the foe while its user stays out.
+- **Smack Down** (`smack_down`):
+  - a target flying (Fly, Bounce) falls: "{pokemon} kept going and
+    crashed!" (19:908), its charge lost;
+  - a Flying type, or a target that just fell, is grounded: "{pokemon}
+    fell straight down!" (19:1134);
+  - until it leaves the field, Ground moves hit it (its Flying type
+    counts ×1);
+  - Thousand Arrows hits a Flying type.
+- **Foresight** (`foresight`):
+  - "{pokemon} was identified!" (19:369);
+  - until it leaves the field, Normal and Fighting moves hit its Ghost
+    type, and its evasion's stages raised no longer count;
+  - said again on a target already identified, as the reference's.
+- **Follow Me** (`follow_me`): it only redirects moves in a double battle.
+  In a single battle it fails, as the reference's (`failing`).
+- **Mirror Move** (`mirror_move`):
+  - **Mirror Move:** uses the last move its target tried, this turn or
+    the last, if that move is `mirrorable`.
+  - **Copycat:** uses the last move tried in the battle by another
+    Pokémon, unless it is in `copycat_excluded` (Protect and its kind,
+    Mirror Move, Copycat, Struggle…).
+  - **The move used:**
+    - it says "{pokemon} used …!" again;
+    - it spends no PP, and nothing stops it again (sleep, paralysis);
+    - it goes in the user's history before Mirror Move does;
+    - nothing to copy: "But it failed!".
+
+**A double KO.** When the player's last Pokémon and the foe's last both
+faint in one action (a recoil, Explosion), the battle is lost, as the
+reference's.
+
+Words: `protect`, `protected`, `braced`, `endured`, `quick_guard`,
+`wide_guard`, `bind.<move>`, `hurt_by`, `freed`, `cant_escape_now`,
+`cant_escape`, `crashed`, `fell_down`, `identified`.
+
+### Batch 5c's choices
+- A trapped Pokémon trying to run away: the player chooses again, as the
+  main games and the engine's other refusals. The reference loses the
+  turn without saying it failed.
+- Bind says its words once, when it binds; each turn after it says "is
+  hurt by". The reference repeats the binding words each turn, and its
+  "is hurt by" line is never read.
+- Spiky Shield takes 1/8 of the attacker's max HP, as the main games. The
+  reference takes 1/8 of its current HP.
+- Foresight leaves the target's evasion raised out, as the main games.
+  The reference keeps it.
+- A Ghost is never held, as the main games. The reference lets a Ghost
+  run away, but not switch out once held by Mean Look.
+- A move's added effect is drawn for each target: its chance, the status
+  picked among several (Tri Attack), a fang's status or flinch. The
+  reference draws once for all its targets.
+  An added effect on its user (`self_stat`, `self_status`) comes once if
+  one target's draw works: on several targets, its chance grows (1 − (1 −
+  p)ⁿ). Nothing changes in a single battle; to look at again with double
+  battles.
+
 ## Decisions for Ludovic
 
 1. **Which numbers by default?** The reference mixes older games' numbers.
@@ -1354,7 +1488,6 @@ Words: `wg.battle.charge.<move>` (14 moves), `must_recharge`, `foresaw`,
 | The Beast Ball's ×5 against Ultra Beasts never applies: its test compares the ball object with a name, so every ball gets ×0.1. | It applies (step 4). |
 | A new box's name replaces an ASCII `2` in "Box 2": in Japanese ("ボックス２") every new box is named "Box 2" again. | The last digit, ASCII or fullwidth, is the number (step 4). |
 | Battle-usable items with no battle effect (`x_attack_2`, `red_flute`…) are used up for nothing. | Refused and kept (step 4, decision 9). |
-| An enemy giving EVs in several stats can go past 510 in all. | 510 at most (step 3). |
 | The money lost goes by the level of the Pokémon last on the field. | By the highest level, as the main games (step 3). |
 | After a defeat sending the player away, the event list that started the battle goes on, its event forgotten. | It stops (step 3), a parallel one too. |
 | The send-out and recall phrases are drawn by HP modulo 5 or 2; two of them never show. | Chosen by the foe's HP, as the main games (step 2). |
@@ -1372,6 +1505,12 @@ Words: `wg.battle.charge.<move>` (14 moves), `must_recharge`, `foresaw`,
 | A two-turn move, a recharge or a rampage whose user falls asleep or flinches is counted on through it, by a rule that does the opposite of its name: Hyper Beam can recharge for several turns. | Stopped, it ends (step 5b). |
 | Freeze Shock's charge reads a line about PP; Solar Blade says nothing. | Freeze Shock's own line (19:866); Solar Blade says Solar Beam's (step 5b). |
 | Brick Break's end of Reflect is said twice; Aurora Veil's end says Safeguard's line. | With the walls (step 5d). |
+| A Pokémon trapped (Wrap, Mean Look) that tries to run away loses its turn, with no word that it failed. | It can't, says so, and the player chooses again (step 5c). |
+| Wrap and its kind say their binding words again at each end of turn; their "is hurt by" line is never read. | The binding words once; "is hurt by" at each end of turn (step 5c). |
+| Spiky Shield takes 1/8 of the attacker's HP left. | 1/8 of its max HP, as the main games (step 5c). |
+| Foresight keeps the target's evasion raised. | Left out, as the main games (step 5c). |
+| A Ghost held by Mean Look can't switch out. | A Ghost is never held, as the main games (step 5c). |
+| A move on several targets draws its added effect once for all, and Tri Attack's status once: both foes burnt, or neither. | Each target has its own draws, as the main games (step 5c). |
 
 ## Not here
 

@@ -225,6 +225,64 @@ const _SKY_REACHING: Array[String] = [
 ## Future Sight hits at the end of the turn this many turns on, counting
 ## the turn it is used (3: the turn after next).
 @export var future_turns := 3
+## Protect and its kind after a row of successes: a chance of 1 in this
+## to the row's power (1/3, 1/9…), the row counted up to `protect_row_most`.
+@export var protect_divisor := 3.0
+@export var protect_row_most := 6
+## Spiky Shield: a user with contact loses its max HP / this (the
+## reference: its HP left / this).
+@export var spiky_shield_part := 8
+## King's Shield: a user with contact gets these Attack stages.
+@export var kings_shield_attack := -1
+## Bind and its kind: the turns a Pokémon is bound, one of these drawn.
+@export var bind_turns: Array[int] = [4, 5]
+## A Pokémon bound loses its max HP / this at each end of turn.
+@export var bind_part := 8
+## The moves Copycat doesn't use.
+@export var copycat_excluded: Array[String] = [
+	"assist",
+	"baneful_bunker",
+	"beak_blast",
+	"behemoth_blade",
+	"bestow",
+	"celebrate",
+	"chatter",
+	"circle_throw",
+	"copycat",
+	"counter",
+	"covet",
+	"destiny_bond",
+	"detect",
+	"dragon_tail",
+	"endure",
+	"feint",
+	"focus_punch",
+	"follow_me",
+	"helping_hand",
+	"hold_hands",
+	"king_s_shield",
+	"mat_block",
+	"me_first",
+	"metronome",
+	"mimic",
+	"mirror_coat",
+	"mirror_move",
+	"protect",
+	"rage_powder",
+	"roar",
+	"shell_trap",
+	"sketch",
+	"sleep_talk",
+	"snatch",
+	"spiky_shield",
+	"spotlight",
+	"struggle",
+	"switcheroo",
+	"thief",
+	"transform",
+	"trick",
+	"whirlwind"
+]
 
 
 func _validate() -> PackedStringArray:
@@ -309,6 +367,21 @@ func _validate() -> PackedStringArray:
 	if future_turns < 1:
 		problems.append("future_turns must be 1 or more, got %d; using 3" % future_turns)
 		future_turns = 3
+	if protect_divisor < 1.0:
+		problems.append("protect_divisor must be 1 or more, got %s; using 3" % protect_divisor)
+		protect_divisor = 3.0
+	if protect_row_most < 0:
+		problems.append("protect_row_most must be 0 or more, got %d; using 6" % protect_row_most)
+		protect_row_most = 6
+	if spiky_shield_part < 1:
+		problems.append("spiky_shield_part must be 1 or more, got %d; using 8" % spiky_shield_part)
+		spiky_shield_part = 8
+	if bind_turns.is_empty() or bind_turns.any(func(turns: int) -> bool: return turns < 1):
+		problems.append("bind_turns must give turns of 1 or more; using 4 and 5")
+		bind_turns.assign([4, 5])
+	if bind_part < 1:
+		problems.append("bind_part must be 1 or more, got %d; using 8" % bind_part)
+		bind_part = 8
 	_check_factors(problems, "recoil", 4.0)
 	_check_factors(problems, "drain", 2.0)
 	return problems
