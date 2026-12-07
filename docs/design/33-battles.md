@@ -128,7 +128,7 @@ while not battle.is_over():
 		&"choice":
 			events = battle.choose(WgBattleChoice.use(0))  # or switch_to(), run(), use_item() (step 4)
 			events.append_array(battle.play_turn())        # every action, the end of turn
-battle.result   # &"won", &"lost", &"fled", &"caught" (step 4); later &"foe_fled"
+battle.result   # &"won", &"lost", &"fled", &"caught" (step 4), &"blown_away" (5f); later &"foe_fled"
 ```
 
 - Every call returns its events. Each is a `WgBattleEvent`:
@@ -241,7 +241,8 @@ As the reference's:
 ### The end
 
 - The battle ends when one side has no Pokémon able to fight.
-- `result`: `won`, `lost`, `fled`, `caught` (step 4); later `foe_fled`.
+- `result`: `won`, `lost`, `fled`, `caught` (step 4), `blown_away` (a wild
+  Pokémon roared away, 5f); later `foe_fled`.
 - `lost` with `can_lose` false is what step 3 turns into the trip back to
   the centre.
 
@@ -1515,6 +1516,75 @@ Words: `rain`, `sunny`, `sandstorm`, `hail`, each with its `.ended`;
   weather does comes with step 6, as this plan says.
 - Aurora Veil still fails in hail (decision 10).
 
+### Batch 5f: switches and items
+
+**What the engine gets first.**
+- **A switch in the middle of a turn.** A procedure asks for one in the
+  battle's `switch_requests` (`{who}`, `{who, dragged}`, `{who, away}`);
+  after each action the battle makes them. The player's Pokémon leaving
+  of its own (U-turn) pauses the turn: `needs()` says `replace`, and
+  `replace(index)` sends the one chosen (not the one leaving, a fainted
+  one or an egg), then plays the rest of the turn and its end. Until
+  then `choose()` and `play_turn()` do nothing. A trainer's Pokémon, or
+  one dragged out, gets one of its side drawn (the battle's seed). The
+  one that comes acts no more this turn. With no one to come, nothing
+  moves.
+- **The held item in battle.** The battler holds `held_item` and keeps
+  `kept_item`, what its Pokémon holds after the battle (`write_back()`):
+  its own, unless a move took it for good or gave it one. An item
+  changes hands (`battle_items.gd`'s `can_lose`) when its holder can
+  fight and it is not held for good: the `battle` config's
+  `held_for_good` (the mail, the Exp. Share…) and `held_by_species`
+  (Giratina's Griseous Orb…), the reference's lists.
+
+**The procedures.**
+- **U-turn and Volt Switch** (`u_turn`): `basic`; once it has hit, the
+  user leaves, even held (Wrap, Mean Look), as the reference's. Kept off
+  (Volt Switch on a Ground type), it stays.
+- **Roar and Whirlwind** (`roar`), **Dragon Tail and Circle Throw**
+  (`dragon_tail`, `basic` first): the target leaves, even held, as the
+  remontée expects; one of its side drawn comes, "{pokemon} was dragged
+  out!" (19:848). A wild Pokémon alone, its level not above the user's,
+  is blown away: the result is `blown_away`, the battle over. Roar
+  fails, said, with no one to come or a wild Pokémon of a higher level;
+  Dragon Tail only hits.
+- **Thief and Covet** (`thief`): `basic`; once it has hit, a user
+  holding nothing takes its target's item, "{pokemon} stole {target}'s
+  {item}!" (19:1063 to 1069, by the two Pokémon's sides as Bind's). It
+  goes back after the battle, but the player's Pokémon keeps an item
+  taken from a wild one, which loses it (a wild one caught after holds
+  nothing), as the reference's.
+- **Trick and Switcheroo** (`trick`): the user and its target swap their
+  items, "{pokemon} switched items with its target!" (19:682), then
+  "{pokemon} obtained {item}." (19:685) when the user got one. It fails,
+  said, when neither holds an item or one's can't change hands. Both go
+  back after the battle.
+- **Pluck and Bug Bite** (`pluck`): `basic`; once it has hit, the user
+  eats its target's berry, "{pokemon} stole and ate its target's
+  {item}!" (19:776): the berry's use as the bag's in a battle (`heal`,
+  `stat_boost`…) on the user, forced as the reference's; the target
+  loses it for good, the player's Pokémon too.
+
+Words: `dragged_out`, `stole` (`.from_foe`, `.wild`, `.foe`),
+`switched_items`, `obtained`, `ate_berry`.
+
+### Batch 5f's choices
+- A wild Pokémon roared away ends the battle with its own result,
+  `blown_away` (the reference: the player's fleeing code). The screen
+  fades out as after a win, with no words, as the reference's.
+- A trainer's Pokémon leaving or coming says nothing yet: a trainer's
+  words come with step 7.
+- Trick fails when either item can't change hands (the remontée); the
+  reference fails only when neither can.
+- Thief's line names the two Pokémon by their sides (the remontée); the
+  reference reads it by the user's side only.
+- A berry asking for a move (Leppa) is eaten with no effect: its own
+  rule comes with step 6's berries.
+- Step 6 brings what holds an item or a switch: Sticky Hold, Suction
+  Cups, a Substitute, a Mega Stone, the Red Card, the Eject Button,
+  Emergency Exit, Cheek Pouch, a Rocky Helmet or Rough Skin knocking
+  Thief's user out.
+
 ## Decisions for Ludovic
 
 1. **Which numbers by default?** The reference mixes older games' numbers.
@@ -1646,6 +1716,10 @@ Words: `rain`, `sunny`, `sandstorm`, `hail`, each with its `.ended`;
 | Refresh cures any status, sleep and freeze too. | Poison, burn and paralysis, as the main games (step 5d). |
 | The same terrain again says nothing and counts as a success. | "But it failed!", as the weather (step 5e). |
 | Clear Smog, given `haze` by Studio's data, deals no damage. | It hits, then takes its target's stages, as the main games (step 5d). |
+| Roar and Whirlwind fail on a Pokémon held (Wrap, Mean Look), with no words; a wild Pokémon roared away ends the battle as the player's fleeing; "{pokemon} was dragged out!" is never said. | The target leaves even held; `blown_away`; the line said (step 5f). |
+| Thief's line is read by the user's side alone ("Rattata stole the wild Pikachu's…" for a wild Rattata stealing the player's), and a Rough Skin or Iron Barbs target keeps its item even when the user survives. | The line by the two Pokémon's sides; Rough Skin and Iron Barbs only when the user falls, with step 6 (step 5f). |
+| Trick swaps when only one side's item can change hands (a Choice Scarf for Giratina's Griseous Orb). | It fails when either can't (step 5f). |
+| U-turn reads the Red Card on its user, not its target. | The target's, with step 6's items. |
 
 ## Not here
 

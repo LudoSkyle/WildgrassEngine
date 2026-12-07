@@ -461,6 +461,14 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.pumped` | {pokemon} used the {item} to get pumped! | `100019:1007` |
 | `wg.battle.mist.protected` | {pokemon} is protected by the mist! | `100019:845` |
 | `wg.battle.hp_full` | {pokemon}'s HP is full! | `100019:896` |
+| `wg.battle.dragged_out` | {pokemon} was dragged out! | `100019:848` |
+| `wg.battle.stole` | {pokemon} stole the wild {target}'s {item}! (Thief: the player's Pokémon from a wild one) | `100019:1064` |
+| `wg.battle.stole.from_foe` | {pokemon} stole the opposing {target}'s {item}! (from a trainer's) | `100019:1065` |
+| `wg.battle.stole.wild` | The wild {pokemon} stole {target}'s {item}! (a wild one from the player's) | `100019:1066` |
+| `wg.battle.stole.foe` | The opposing {pokemon} stole {target}'s {item}! (a trainer's from the player's) | `100019:1068` |
+| `wg.battle.switched_items` | {pokemon} switched items with its target! | `100019:682` |
+| `wg.battle.obtained` | {pokemon} obtained {item}. | `100019:685` |
+| `wg.battle.ate_berry` | {pokemon} stole and ate its target's {item}! | `100019:776` |
 | `wg.battle.stats_reset` | {pokemon}'s stat changes were removed! | `100019:195` |
 | `wg.battle.type_added` | {type} type was added to {pokemon}! | `100019:902` |
 

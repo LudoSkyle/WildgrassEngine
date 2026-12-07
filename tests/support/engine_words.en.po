@@ -2367,6 +2367,54 @@ msgstr "It's no good! It's impossible to aim at a Pokémon that's not in sight!"
 msgid "wg.bag.no_room"
 msgstr "There's no room left for another Pokémon!"
 
+msgid "wg.battle.dragged_out"
+msgstr "{pokemon} was dragged out!"
+
+msgid "wg.battle.dragged_out.wild"
+msgstr "The wild {pokemon} was dragged out!"
+
+msgid "wg.battle.dragged_out.foe"
+msgstr "The opposing {pokemon} was dragged out!"
+
+msgid "wg.battle.stole"
+msgstr "{pokemon} stole the wild {target}'s {item}!"
+
+msgid "wg.battle.stole.from_foe"
+msgstr "{pokemon} stole the opposing {target}'s {item}!"
+
+msgid "wg.battle.stole.wild"
+msgstr "The wild {pokemon} stole {target}'s {item}!"
+
+msgid "wg.battle.stole.foe"
+msgstr "The opposing {pokemon} stole {target}'s {item}!"
+
+msgid "wg.battle.switched_items"
+msgstr "{pokemon} switched items with its target!"
+
+msgid "wg.battle.switched_items.wild"
+msgstr "The wild {pokemon} switched items with its target!"
+
+msgid "wg.battle.switched_items.foe"
+msgstr "The opposing {pokemon} switched items with its target!"
+
+msgid "wg.battle.obtained"
+msgstr "{pokemon} obtained {item}."
+
+msgid "wg.battle.obtained.wild"
+msgstr "The wild {pokemon} obtained {item}."
+
+msgid "wg.battle.obtained.foe"
+msgstr "The opposing {pokemon} obtained {item}."
+
+msgid "wg.battle.ate_berry"
+msgstr "{pokemon} stole and ate its target's {item}!"
+
+msgid "wg.battle.ate_berry.wild"
+msgstr "The wild {pokemon} stole and ate its target's {item}!"
+
+msgid "wg.battle.ate_berry.foe"
+msgstr "The opposing {pokemon} stole and ate its target's {item}!"
+
 msgid "wg.battle.hp_full"
 msgstr "{pokemon}'s HP is full!"
 

@@ -8,6 +8,7 @@ const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_regi
 const _Types := preload("res://addons/wildgrass/pokemon/types.gd")
 const _Moves := preload("res://addons/wildgrass/pokemon/moves.gd")
 const _Basic := preload("res://addons/wildgrass/battle/procedures/basic.gd")
+const _Roar := preload("res://addons/wildgrass/battle/procedures/roar.gd")
 const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
 const _TwoTurns := preload("res://addons/wildgrass/battle/procedures/two_turns.gd")
 const _StatusStat := preload("res://addons/wildgrass/battle/move_procedure.gd")
@@ -72,6 +73,12 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"terrain": preload("res://addons/wildgrass/battle/procedures/terrain.gd"),
 	# In a single battle, a Pledge is a plain move, as the reference's.
 	&"pledge": _Basic,
+	&"u_turn": preload("res://addons/wildgrass/battle/procedures/u_turn.gd"),
+	&"roar": _Roar,
+	&"dragon_tail": _Roar,
+	&"thief": preload("res://addons/wildgrass/battle/procedures/thief.gd"),
+	&"trick": preload("res://addons/wildgrass/battle/procedures/trick.gd"),
+	&"pluck": preload("res://addons/wildgrass/battle/procedures/pluck.gd"),
 }
 
 @warning_ignore("shadowed_global_identifier") var log: _Log

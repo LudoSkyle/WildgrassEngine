@@ -31,6 +31,10 @@ var status: StringName = &""
 ## Sleep's count, kept with the Pokémon as the reference's.
 var status_count := 0
 var held_item: StringName = &""
+## What its Pokémon holds after the battle: its own, unless a move took it
+## for good (the player's Thief on a wild one, Pluck) or gave it one (the
+## player's Thief).
+var kept_item: StringName = &""
 var ability: StringName = &""
 var types: Array[StringName] = []
 ## A type a move added after its own (Trick-or-Treat), among `types`; &"":
@@ -76,6 +80,7 @@ static func of(made_from: WgPokemon, on_side: int, index: int) -> WgBattler:
 	battler.status = made_from.status if made_from.hp > 0 else &""
 	battler.status_count = made_from.status_count
 	battler.held_item = made_from.held_item
+	battler.kept_item = made_from.held_item
 	battler.ability = made_from.ability
 	var form := made_from.form_data()
 	if form != null:
@@ -213,7 +218,7 @@ func write_back() -> void:
 	pokemon.hp = clampi(hp, 0, pokemon.max_hp())
 	pokemon.status = status if hp > 0 else &""
 	pokemon.status_count = status_count if hp > 0 else 0
-	pokemon.held_item = held_item
+	pokemon.held_item = kept_item
 	for slot in moves:
 		for kept in pokemon.moves:
 			if kept != null and kept.move == slot.move:

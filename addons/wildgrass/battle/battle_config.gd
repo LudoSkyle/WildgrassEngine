@@ -263,6 +263,82 @@ const _SKY_REACHING: Array[String] = [
 @export var heal_weather_part := Vector2i(1, 2)
 @export var heal_weather_sun_part := Vector2i(2, 3)
 @export var heal_weather_other_part := Vector2i(1, 4)
+## The items no move takes from their holder or gives it (Thief, Trick,
+## Pluck), as the reference's.
+@export var held_for_good: Array[String] = [
+	"exp_share",
+	"lucky_egg",
+	"amulet_coin",
+	"oak_s_letter",
+	"gram_1",
+	"gram_2",
+	"gram_3",
+	"prof_s_letter",
+	"letter",
+	"greet_mail",
+	"favored_mail",
+	"rsvp_mail",
+	"thanks_mail",
+	"inquiry_mail",
+	"like_mail",
+	"reply_mail",
+	"bridge_mail_s",
+	"bridge_mail_d",
+	"bridge_mail_t",
+	"bridge_mail_v",
+	"bridge_mail_m"
+]
+## The items held for good by a species only (Giratina's Griseous Orb…),
+## as the reference's.
+@export var held_by_species: Dictionary[String, Array] = {
+	"giratina": ["griseous_orb"],
+	"arceus":
+	[
+		"flame_plate",
+		"splash_plate",
+		"zap_plate",
+		"meadow_plate",
+		"icicle_plate",
+		"fist_plate",
+		"toxic_plate",
+		"earth_plate",
+		"sky_plate",
+		"mind_plate",
+		"insect_plate",
+		"stone_plate",
+		"spooky_plate",
+		"draco_plate",
+		"dread_plate",
+		"iron_plate",
+		"pixie_plate"
+	],
+	"genesect": ["shock_drive", "burn_drive", "chill_drive", "douse_drive"],
+	"silvally":
+	[
+		"bug_memory",
+		"dark_memory",
+		"dragon_memory",
+		"electry_memory",
+		"fairy_memory",
+		"fighting_memory",
+		"fire_memory",
+		"flying_memory",
+		"ghost_memory",
+		"grass_memory",
+		"ground_memory",
+		"ice_memory",
+		"poison_memory",
+		"psychic_memory",
+		"rock_memory",
+		"steel_memory",
+		"water_memory"
+	],
+	"kyogre": ["blue_orb"],
+	"groudon": ["red_orb"],
+	"zacian": ["rusted_sword"],
+	"zamazenta": ["rusted_shield"],
+	"ogerpon": ["wellspring_mask", "hearthflame_mask", "cornerstone_mask"],
+}
 ## The moves Copycat doesn't use.
 @export var copycat_excluded: Array[String] = [
 	"assist",
