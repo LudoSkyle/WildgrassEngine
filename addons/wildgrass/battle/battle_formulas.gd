@@ -64,10 +64,11 @@ static func accuracy_factor(stage: int) -> float:
 
 ## The chance in 100 that `move` reaches `target`: the move's accuracy ×
 ## one stage, the user's accuracy less the target's evasion, bounded (the
-## reference multiplies the two apart). -1: it cannot miss (0 accuracy, or
-## on its user).
+## reference multiplies the two apart; Keen Eye's user ignores evasion),
+## times the effects' (Hustle). -1: it cannot miss (0 accuracy, or on its
+## user).
 static func chance_of_hit(
-	_battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
+	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
 ) -> float:
 	if move.accuracy <= 0 or target == user:
 		return -1.0
@@ -75,10 +76,16 @@ static func chance_of_hit(
 	# Identified (Foresight): its evasion raised no longer counts.
 	if target.effect(&"foresight") != null:
 		evasion = mini(evasion, 0)
+	# Keen Eye: none of it counts, raised or lowered.
+	if user.ability == &"keen_eye":
+		evasion = 0
 	var stage := clampi(
 		user.stages.get(&"accuracy", 0) - evasion, -WgBattler.MOST_STAGE, WgBattler.MOST_STAGE
 	)
-	return move.accuracy * accuracy_factor(stage)
+	var chance := move.accuracy * accuracy_factor(stage)
+	for effect in battle.each_effects([user, target]):
+		chance *= effect.chance_of_hit_multiplier(user, target, move)
+	return chance
 
 
 ## True if a move of `chance` in 100 (`chance_of_hit()`) reaches its
@@ -87,8 +94,22 @@ static func hits(battle: WgBattle, chance: float) -> bool:
 	return chance < 0.0 or battle.accuracy_random.randi_range(0, 99) < chance
 
 
-## True if `move` is a critical hit on `target`, by its stage.
+## True if an effect keeps any critical hit of `move` off `target` (Shell
+## Armor), before a draw.
+static func critical_prevented(
+	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
+) -> bool:
+	for effect in battle.each_effects([user, target]):
+		if effect.prevents_critical_hit(user, target, move):
+			return true
+	return false
+
+
+## True if `move` is a critical hit on `target`, by its stage, unless kept
+## off (`critical_prevented()`).
 static func is_critical(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> bool:
+	if critical_prevented(battle, user, target, move):
+		return false
 	var stage := move.critical_rate
 	for effect in battle.each_effects([user, target]):
 		stage += effect.critical_count_modifier(user, target, move)

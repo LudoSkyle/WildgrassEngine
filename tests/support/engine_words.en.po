@@ -2649,6 +2649,24 @@ msgstr "The wild {pokemon} surrounded itself with a veil of sweetness!"
 msgid "wg.battle.sweet_veil.foe"
 msgstr "The opposing {pokemon} surrounded itself with a veil of sweetness!"
 
+msgid "wg.battle.accuracy_not_lowered"
+msgstr "{pokemon}'s accuracy was not lowered!"
+
+msgid "wg.battle.accuracy_not_lowered.wild"
+msgstr "The wild {pokemon}'s accuracy was not lowered!"
+
+msgid "wg.battle.accuracy_not_lowered.foe"
+msgstr "The opposing {pokemon}'s accuracy was not lowered!"
+
+msgid "wg.battle.fled"
+msgstr "{pokemon} fled from battle!"
+
+msgid "wg.battle.fled.wild"
+msgstr "The wild {pokemon} fled from battle!"
+
+msgid "wg.battle.fled.foe"
+msgstr "The opposing {pokemon} fled from battle!"
+
 msgid "wg.battle.electric_terrain"
 msgstr "An electric current ran across the battlefield!"
 

@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# The hooks a game's own abilities and items override, one a moment of a battle.
 ## What changes a battle (feature 33): a status, confusion, an ability
 ## (`WgAbilityEffect`), a held item (`WgItemEffect`), the weather. It
 ## answers hooks, named as the reference's; the battle asks every effect in
@@ -164,3 +166,41 @@ func effect_chance_modifier(_move: WgMove) -> float:
 ## The critical stage, plus this.
 func critical_count_modifier(_user: WgBattler, _target: WgBattler, _move: WgMove) -> int:
 	return 0
+
+
+## True keeps any critical hit off `move` of `user` on `target` (Shell
+## Armor), asked before the draw and by the always-critical moves.
+func prevents_critical_hit(_user: WgBattler, _target: WgBattler, _move: WgMove) -> bool:
+	return false
+
+
+## The chance in 100 that `move` of `user` reaches `target`, times this
+## (Hustle, Sand Veil). A move that can't miss doesn't ask.
+func chance_of_hit_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove) -> float:
+	return 1.0
+
+
+## `move`'s priority for `user`, changed (Gale Wings); `priority` is what
+## it is so far.
+func move_priority(_user: WgBattler, _move: WgMove, priority: int) -> int:
+	return priority
+
+
+## `battler` tries to run away: true lets it, before anything holds it,
+## its words given (Run Away).
+func on_flee_passthrough(_battle: WgBattle, _battler: WgBattler) -> bool:
+	return false
+
+
+## True if `target`'s ability keeps `move` of `user` off (Levitate,
+## Sturdy), status moves too; its banner shown. The move then says "It
+## doesn't affect {pokemon}…".
+func on_move_ability_immunity(
+	_battle: WgBattle, _user: WgBattler, _target: WgBattler, _move: WgMove
+) -> bool:
+	return false
+
+
+## After each action (Water Veil's cure).
+func on_post_action_event(_battle: WgBattle) -> void:
+	pass

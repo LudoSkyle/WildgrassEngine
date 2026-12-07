@@ -1935,6 +1935,85 @@ Dry Skin, Sturdy and Oblivious wait for 6d.
   - Rest's and Yawn's own checks against Sweet Veil wait for those
     moves.
 
+**Batch 6d, as planned.** Two pull requests, each ability whole in one:
+- 6d, reaching and running: Hustle, Sand Veil, Keen Eye, Shell Armor,
+  Battle Armor, Sniper, Gale Wings, Run Away, Levitate, Sturdy,
+  Oblivious, Water Veil, Storm Drain, Dry Skin;
+- 6d', after the blow: Effect Spore, Poison Point, Rattled, Weak Armor,
+  Stamina, Moxie, Steadfast, then Schooling (forms in battle).
+
+`battle_effect.gd` is the class a game's own abilities and items extend:
+it keeps a hook per moment of a battle, past 20 public methods (a
+`gdlint: disable` says so). Only the hooks nothing existing can carry
+are new, under the reference's names where they fit:
+- `chance_of_hit_multiplier(user, target, move)`: Hustle (×0.8 for its
+  physical moves), Sand Veil (×0.8 against it in a sandstorm). Not on a
+  move that can't miss, and not on a one-hit KO's own chance;
+- `prevents_critical_hit(user, target, move)`: Shell Armor and Battle
+  Armor; asked before the critical hit's draw (none drawn), and by the
+  always-critical moves too;
+- `move_priority(user, move, priority)`: Gale Wings (+1 to a Flying
+  move at full HP); the turn's order, Psychic Terrain and Quick Guard
+  read one helper;
+- `on_flee_passthrough(battle, battler)`: Run Away; asked after a
+  trainer's battle and a battle with no running refuse, before what
+  holds the battler; no draw, the tries untouched, "{pokemon} fled from
+  battle!" (19:767) instead of "You got away safely!";
+- `on_move_ability_immunity(battle, user, target, move)`: Levitate
+  (Ground moves but status moves), Sturdy (one-hit KO moves), Oblivious
+  (Attract, Captivate, Taunt); asked first in `reach()`, status moves
+  too, "It doesn't affect {pokemon}…" (19:210);
+- `on_post_action_event(battle)`: Water Veil cures a burn after each
+  action.
+
+Folded into what exists:
+- Sniper and Keen Eye's evasion read the user's ability where the
+  damage and the chance are counted, as Infiltrator and Foresight;
+- Sturdy's survival at 1 HP is `damage_from_move()`, as Endure: its
+  banner and "{pokemon} endured the hit!" (19:514) after the HP;
+- Storm Drain is Sap Sipper's (Water, Special Attack), Dry Skin's Water
+  is Water Absorb's: `on_move_prevention_target`, before accuracy;
+- Dry Skin's Fire ×1.25 is `base_power_multiplier()`, its end of turn
+  1/8 back in the rain (said; silent when full) or lost in the sun;
+- Keen Eye's guard is `on_stat_decrease_prevention()`, "{pokemon}'s
+  accuracy was not lowered!" (19:207); Water Veil's is
+  `on_status_prevention()`, "{pokemon} cannot be burned!" (19:270), and
+  on entering it cures a burn.
+
+Choices:
+- Mold Breaker breaks Sturdy (both halves) and Dry Skin (all of it), as
+  the main games. The reference tests it only for Sturdy's survival.
+- Storm Drain and Dry Skin take Water status moves too (Soak), as the
+  main games. The reference takes damaging moves only.
+- Water Veil guards with no launcher too, as Clear Body and Leaf Guard.
+- Weak Armor's Speed is +1, the reference's (decision 1's numbers).
+- Telepathy guards against an ally's moves: the engine has one battler
+  a side, so it waits for double battles.
+- Oblivious's cures after an action wait for Attract and Taunt's
+  effects, which the engine doesn't have yet.
+
+**As built (6d).** As planned, with these details:
+- `battle_formulas.gd`'s `chance_of_hit()` now takes the battle; Keen
+  Eye's user counts the target's evasion as 0, then each effect of the
+  user and the target multiplies the chance. A one-hit KO's own chance
+  (`ohko.gd`) asks none.
+- `critical_prevented()` is asked before the draw (none drawn) and by
+  `full_crit.gd`.
+- `battle_field.gd`'s `priority_of(battle, user, move)` folds each
+  effect's `move_priority()` over the move's priority; the turn's order,
+  Quick Guard and Psychic Terrain read it.
+- `reach()` asks `on_move_ability_immunity()` of the target's effects
+  after the types' immunity, never on a move its user aims at itself.
+  Levitate shows no banner, as the reference's. It keeps Ground moves
+  off even when grounded (Gravity, Smack Down, Iron Ball), as a Flying
+  type does here: the reference lifts both then, which waits for one
+  change of the types' factors.
+- Run Away's words are "{pokemon} fled from battle!" (19:767), with its
+  banner; Keen Eye's, "{pokemon}'s accuracy was not lowered!" (19:207).
+- Oblivious keeps off Attract, Captivate and Taunt, as the main games.
+  The reference gives it Aroma Veil's list (Encore, Torment, Heal Block
+  and Disable, not Captivate).
+
 ### Batch 6e: the abilities read by the second half
 
 As 6c and 6d (the reading: `lot-talents-2.md`). It brings:

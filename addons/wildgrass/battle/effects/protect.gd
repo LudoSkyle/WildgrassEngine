@@ -9,6 +9,7 @@
 ## `kings_shield_attack`) or a poisoning (Baneful Bunker).
 extends WgBattleEffect
 
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 ## The targets of a move aimed at one Pokémon (the reference's).
 const ONE_TARGET: Array[StringName] = [
@@ -33,7 +34,7 @@ func _init(by: StringName) -> void:
 func on_move_prevention_target(
 	battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove
 ) -> bool:
-	if target != holder or user == holder or not stops(move):
+	if target != holder or user == holder or not stops(battle, user, move):
 		return false
 	var key := "wg.battle.protected"
 	if kind == &"quick_guard":
@@ -46,11 +47,11 @@ func on_move_prevention_target(
 	return true
 
 
-## True if it keeps `move` off.
-func stops(move: WgMove) -> bool:
+## True if it keeps `move` of `user` off.
+func stops(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
 	match kind:
 		&"quick_guard":
-			return move.priority > 0
+			return _BattleField.priority_of(battle, user, move) > 0
 		&"wide_guard":
 			return move.target not in ONE_TARGET
 		&"king_s_shield", &"mat_block":

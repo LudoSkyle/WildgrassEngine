@@ -298,6 +298,8 @@ func _play_actions(actions: Array[Dictionary]) -> void:
 		if is_over():
 			break
 		_act(actions[index])
+		for effect in each_effects(fighting()):
+			effect.on_post_action_event(self)
 		if _switch_as_asked():
 			_rest = actions.slice(index + 1)
 			return
@@ -519,7 +521,11 @@ func damage(
 	dealt = floori(dealt * attack) / 50
 	dealt = floori(float(dealt) / defense)
 	dealt = floori(dealt * mod1) + 2
-	dealt = floori(dealt * (config.critical_factor if critical else 1.0))
+	if critical:
+		dealt = floori(dealt * config.critical_factor)
+		# Sniper: × 1.5 more, as the reference's.
+		if user.ability == &"sniper":
+			dealt = floori(dealt * 1.5)
 	dealt *= damage_random.randi_range(config.random_min, config.random_max)
 	@warning_ignore("integer_division")
 	dealt /= 100
@@ -579,7 +585,7 @@ func _action(battler: WgBattler, choice: WgBattleChoice) -> Dictionary:
 		"battler": battler,
 		"choice": choice,
 		"move": move,
-		"priority": move.priority if move != null else 0,
+		"priority": _BattleField.priority_of(self, battler, move) if move != null else 0,
 		"speed": _BattleFormulas.stat_of(self, battler, &"speed"),
 		"tie": random.randf(),
 	}
@@ -886,8 +892,9 @@ func write_back_party() -> void:
 
 
 ## Running away, as the reference's: refused in a trainer's battle, when
-## not allowed or held by an effect (Wrap); always with a Ghost; else by
-## speed (stages not counted).
+## not allowed; let through by an effect (Run Away), with no draw; held
+## by an effect (Wrap); always with a Ghost; else by speed (stages not
+## counted).
 func _flee(own: WgBattler) -> void:
 	if setup.kind == &"trainer":
 		say("wg.battle.no_running")
@@ -895,6 +902,10 @@ func _flee(own: WgBattler) -> void:
 	if not setup.can_flee:
 		say("wg.battle.cannot_escape")
 		return
+	for effect in each_effects([own]):
+		if effect.on_flee_passthrough(self, own):
+			_finish(&"fled")
+			return
 	if _held(own, true):
 		return
 	var foe := active(1)

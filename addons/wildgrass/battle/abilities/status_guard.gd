@@ -8,7 +8,9 @@
 ##   burned!"… Rest too; with no launcher (Toxic Spikes), kept too: the
 ##   reference lets it through;
 ## - Sweet Veil: no sleep, "{pokemon} surrounded itself with a veil of
-##   sweetness!" (19:1186); a launcher needed.
+##   sweetness!" (19:1186); a launcher needed;
+## - Water Veil (step 6d, `water_veil.gd`): no burn, "{pokemon} cannot be
+##   burned!" (19:270); with no launcher too (the reference needs one).
 ## Unless the launcher breaks the mold. Intimidate's banner on Inner Focus
 ## and Own Tempo is `intimidate.gd`'s.
 extends WgAbilityEffect
@@ -57,4 +59,7 @@ func _words(target: WgBattler, status: StringName, launcher: WgBattler) -> Strin
 		&"sweet_veil":
 			if target.side == holder.side and status == &"sleep" and launcher != null:
 				return "wg.battle.sweet_veil"
+		&"water_veil":
+			if target == holder and status == &"burn":
+				return "wg.battle.cannot.burn"
 	return "-"

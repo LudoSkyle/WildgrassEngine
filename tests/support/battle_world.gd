@@ -511,3 +511,11 @@ func _ability_moves() -> void:
 	_move(&"bug_bite", &"bug", physical, 60)
 	_move(&"iron_head", &"steel", physical, 80)
 	_move(&"rock_throw", &"rock", physical, 50)
+	# Step 6d.
+	var status := WgMove.Category.STATUS
+	var lowering := {"effect": &"stat", "stat_changes": [{"stat": &"accuracy", "stages": -1}]}
+	_move(&"sand_attack", &"ground", status, 0, lowering)
+	_move(&"wing_attack", &"flying", physical, 60, {"flags": [&"contact", &"protectable"]})
+	_move(&"soak", &"water", status, 0, {"effect": &"stat"})
+	for mental: StringName in [&"attract", &"captivate", &"taunt", &"encore"]:
+		_move(mental, &"normal", status, 0, {"effect": &"stat", "flags": [&"mental"]})
