@@ -69,7 +69,11 @@ As Studio's, on 320 × 240:
   edge, above it (below at the top), 2 pixels apart: as wide as the widest
   choice + 44 (+ 10 for an `m_` skin), 16 a choice + 16; each choice 12
   pixels in, `cursor.png` at its left, pulsing from opaque to half and
-  back every 128 frames.
+  back every 128 frames;
+- up and down resting 0.15 s after each move, confirm and cancel taken
+  meanwhile: the reference's window of choices, the bag's and the party's
+  own (`studio/look/studio_choice_pace.gd`, shared with them); no first
+  wait, which the reference keeps for a screen's choices.
 
 ### Where it comes from
 
@@ -857,7 +861,8 @@ only and keeping every node, a language changed, cancel quiet, the frame's
 name on confirm, a first opening reading nothing.
 The skins cut by each builder (corners, tiled edges, margins), the
 frames and their names, the theme's variations, the fonts by id, the
-config written by the importer, the box's places with a name and choices.
+config written by the importer, the box's places with a name and choices,
+its choices resting after each move and not waiting first.
 The menu: the buttons' places, rows and texts (the player's name, a
 girl's bag, an entry without an icon), the chosen one moved and its icon
 in colour, the rocking angle over time, the slides' positions over time

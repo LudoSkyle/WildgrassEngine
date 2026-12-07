@@ -7,6 +7,7 @@ extends WgMessageBox
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Arrow := preload("res://addons/wildgrass/studio/look/studio_pause_arrow.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
+const _Pace := preload("res://addons/wildgrass/studio/look/studio_choice_pace.gd")
 ## Studio's arrow: its top left this far from the frame's bottom right.
 const ARROW_FROM_CORNER := Vector2(13, 16)
 ## The cursor's alpha pulses over this many frames of 60.
@@ -16,6 +17,7 @@ const DISABLED_COLOR := Color("606060")
 
 var look: WgStudioLookConfig
 var _pulse := 0.0
+var _pace := _Pace.new()
 
 
 ## Builds Studio's look as the game starts (foundation: Screens): the box's
@@ -63,6 +65,12 @@ func _process(delta: float) -> void:
 		cursor.modulate.a = cursor_alpha(_pulse) / 255.0
 
 
+## As the engine's; the choices' rest goes by too.
+func advance(delta: float) -> void:
+	super.advance(delta)
+	_pace.advance(delta)
+
+
 ## The message's lines where the reference writes them: a line's text placed
 ## in its box as any of its texts (step 4), lower than Godot's line by the
 ## difference; the text keeps its height, so the lines that fit stay two.
@@ -107,11 +115,25 @@ func _arrange(place: String) -> void:
 		)
 
 
+## As the engine's, up and down resting `_Pace.REST` after each move, as
+## the reference's window of choices: a key pressed again sooner, or held and
+## repeated sooner, moves nothing; confirm and cancel are taken meanwhile.
+## No first wait: the reference waits only for a screen's choices.
+func _on_choice_input(event: InputEvent) -> bool:
+	if (
+		(dialogue.is_action(event, "up") or dialogue.is_action(event, "down"))
+		and not _pace.take_move()
+	):
+		return true
+	return super._on_choice_input(event)
+
+
 ## As the engine's, each choice then written by a `Label` of its own over
 ## its button: Studio's choices have their shadow, which a `Button` does not
 ## draw.
 func _open_choices() -> void:
 	super._open_choices()
+	_pace.start()
 	for button in _buttons:
 		for state: StringName in [
 			&"font_color",
