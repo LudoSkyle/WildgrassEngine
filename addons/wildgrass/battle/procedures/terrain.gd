@@ -23,6 +23,6 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, _targets: Array[Wg
 	)
 	if battle.terrain != null:
 		(battle.terrain as _Terrain).end(battle)
-	battle.terrain = _Terrain.new(move.id, turns)
+	battle.terrain = _Terrain.new(move.id, turns, battle)
 	battle.say(_Terrain.STARTED[move.id])
 	return true

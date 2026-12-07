@@ -134,6 +134,13 @@ func base_power_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove) 
 	return 1.0
 
 
+## The defense the move hits, times this (a sandstorm on a Rock type's
+## Special Defense), rounded down after each effect, as the reference's
+## `sp_def_multiplier`.
+func sp_def_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove) -> float:
+	return 1.0
+
+
 ## A stat of the battler it is on, times this (paralysis' speed).
 func stat_modifier(_stat: StringName) -> float:
 	return 1.0

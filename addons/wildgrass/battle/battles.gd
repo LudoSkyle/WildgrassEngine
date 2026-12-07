@@ -11,12 +11,20 @@ const _Basic := preload("res://addons/wildgrass/battle/procedures/basic.gd")
 const _Roar := preload("res://addons/wildgrass/battle/procedures/roar.gd")
 const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
 const _TwoTurns := preload("res://addons/wildgrass/battle/procedures/two_turns.gd")
+const _Thunder := preload("res://addons/wildgrass/battle/procedures/thunder.gd")
 const _StatusStat := preload("res://addons/wildgrass/battle/move_procedure.gd")
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
 const _Catch := preload("res://addons/wildgrass/battle/battle_catch.gd")
 const _OwnEffects := preload("res://addons/wildgrass/battle/own_effects.gd")
 
 ## The engine's procedures, by name.
+## The battle's weather by a map weather's category (`WgWeather.category`).
+const BATTLE_WEATHERS: Dictionary[StringName, StringName] = {
+	&"rain": &"rain",
+	&"sun": &"sunny",
+	&"sandstorm": &"sandstorm",
+	&"hail": &"hail",
+}
 const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"basic": _Basic,
 	&"stat": _StatusStat,
@@ -47,8 +55,11 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"jump_kick": preload("res://addons/wildgrass/battle/procedures/jump_kick.gd"),
 	&"explosion": preload("res://addons/wildgrass/battle/procedures/explosion.gd"),
 	&"2turns": _TwoTurns,
-	# Its weather comes with the weather (step 5e).
-	&"solar_beam": _TwoTurns,
+	&"solar_beam": preload("res://addons/wildgrass/battle/procedures/solar_beam.gd"),
+	&"thunder": _Thunder,
+	&"hurricane": _Thunder,
+	&"weather_ball": preload("res://addons/wildgrass/battle/procedures/weather_ball.gd"),
+	&"growth": preload("res://addons/wildgrass/battle/procedures/growth.gd"),
 	&"reload": preload("res://addons/wildgrass/battle/procedures/reload.gd"),
 	&"outrage": preload("res://addons/wildgrass/battle/procedures/outrage.gd"),
 	&"future_sight": preload("res://addons/wildgrass/battle/procedures/future_sight.gd"),
@@ -102,6 +113,8 @@ var pokedex: WgPokedexService
 var events: WgEventsService
 var encounters: WgEncountersService
 var quests: WgQuestsService
+## The weather shown on the map, which a battle starts with (step 6b).
+var weather: WgWeatherService
 
 var _config: _ConfigRegistry
 var _types: _Types
@@ -342,6 +355,8 @@ func play(battle: WgBattle) -> StringName:
 		await transition.run()
 	if battle.setup.player.is_empty() and trainer != null:
 		battle.setup.player = str(trainer.name)
+	if battle.setup.weather.is_empty():
+		battle.setup.weather = _map_weather()
 	var current: Variant = maps.current if maps != null else null
 	var background: Texture2D = current.battle_background if current is WgMap else null
 	var point := return_point()
@@ -380,6 +395,16 @@ func play(battle: WgBattle) -> StringName:
 
 ## Each foe knocked out counts as defeated in the Pokédex and beaten for
 ## the quests; a foe caught, as beaten (step 4).
+## The battle's name of the weather shown on the current map, if it is
+## outside (none is shown inside): `rain`, `sunny`, `sandstorm`, `hail`;
+## empty for none or fog.
+func _map_weather() -> StringName:
+	var map: WgMap = maps.current if maps != null else null
+	if weather == null or map == null or not map.outside:
+		return &""
+	return BATTLE_WEATHERS.get(weather.weather().category, &"")
+
+
 func _count_defeated(battle: WgBattle) -> void:
 	for foe: WgBattler in battle.sides[1]:
 		if foe == battle.caught:

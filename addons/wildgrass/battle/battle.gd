@@ -503,10 +503,13 @@ func damage(
 	var defense := floori(target.basis(defense_stat) * _BattleFormulas.stage_factor(defense_stage))
 	for effect in each_effects([target]):
 		defense = floori(defense * effect.stat_modifier(defense_stat))
+	var both := each_effects([user, target])
+	for effect in both:
+		defense = floori(defense * effect.sp_def_multiplier(user, target, move))
 	defense = maxi(defense, 1)
 	var mod1 := 1.0
 	var base_power := move.power if power < 0 else power
-	for effect in each_effects([user, target]):
+	for effect in both:
 		mod1 *= effect.mod1_multiplier(user, target, move, critical)
 		base_power = floori(base_power * effect.base_power_multiplier(user, target, move))
 	@warning_ignore("integer_division")

@@ -31,6 +31,10 @@ var fishing := false
 var surfing := false
 var in_cave := false
 var night := false
+## The weather on at the start, for the whole battle, unsaid (step 6b):
+## `rain`, `sunny`, `sandstorm`, `hail`; empty, none. `play()` sets the
+## map's.
+var weather: StringName = &""
 ## How many species the player has caught (the critical capture's chance),
 ## and whether a species was caught before: `func(species: StringName) ->
 ## bool`; none: never.

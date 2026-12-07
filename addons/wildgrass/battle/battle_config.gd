@@ -258,6 +258,9 @@ const _SKY_REACHING: Array[String] = [
 ## Extender held, `terrain_extender_turns`.
 @export var terrain_turns := 5
 @export var terrain_extender_turns := 8
+## A terrain's moves (Electric on electric terrain…) of a grounded user,
+## times this (the reference: 1.5; the main games: 1.3).
+@export var terrain_boost := 1.5
 ## Moonlight and its kind give back this part of the max HP (x / y), with
 ## no weather, in harsh sunlight, in another weather.
 @export var heal_weather_part := Vector2i(1, 2)

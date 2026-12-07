@@ -132,3 +132,22 @@ func test_intimidate_in_a_battle_played_shows_its_banner_and_the_battle_goes_on(
 	assert_array(_world.heard.slice(0, 3)).is_equal(
 		["A wild Flamon appeared!", "Go! Plainmon!", "The wild Flamon's Attack fell!"]
 	)
+
+
+func test_a_battle_played_on_a_map_in_the_rain_starts_in_the_rain_unsaid() -> void:
+	var map := WgMap.new()
+	map.outside = true
+	var rain := WgWeather.new()
+	rain.id = &"downpour"
+	rain.category = &"rain"
+	_world.weather.register(rain)
+	map.weather = &"downpour"
+	_world.maps.current = map
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	assert_str(await _world.play(battle)).is_equal("won")
+	assert_str(String(battle.setup.weather)).is_equal("rain")
+	assert_array(_world.heard).not_contains(["It started to rain!"])
+	_world.maps.current = null
+	map.free()

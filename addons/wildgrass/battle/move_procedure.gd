@@ -12,6 +12,10 @@ extends RefCounted
 
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+
+## The moves that can't miss in a weather (the reference's Blizzard).
+const SURE_IN_WEATHER: Dictionary[StringName, StringName] = {&"blizzard": &"hail"}
 
 
 ## Plays the move on `targets`; true if it reached one (the reference's
@@ -75,7 +79,13 @@ func is_immune(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMov
 
 
 ## The chance in 100 it reaches `target`; -1: it cannot miss.
+## Blizzard can't miss in hail (`SURE_IN_WEATHER`).
 func chance_of_hit(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> float:
+	if (
+		SURE_IN_WEATHER.has(move.id)
+		and _BattleField.weather_felt(battle) == SURE_IN_WEATHER[move.id]
+	):
+		return -1.0
 	return _BattleFormulas.chance_of_hit(battle, user, target, move)
 
 

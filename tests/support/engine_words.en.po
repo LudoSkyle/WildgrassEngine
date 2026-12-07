@@ -2502,6 +2502,18 @@ msgstr "Your team's Light Screen wore off!"
 msgid "wg.battle.light_screen.ended.foe"
 msgstr "The opposing team's Light Screen wore off!"
 
+msgid "wg.battle.aurora_veil"
+msgstr "Aurora Veil made your team stronger against physical and special moves!"
+
+msgid "wg.battle.aurora_veil.foe"
+msgstr "Aurora Veil made the opposing team stronger against physical and special moves!"
+
+msgid "wg.battle.aurora_veil.ended"
+msgstr "Your team's Aurora Veil wore off!"
+
+msgid "wg.battle.aurora_veil.ended.foe"
+msgstr "The opposing team's Aurora Veil wore off!"
+
 msgid "wg.battle.water_sport"
 msgstr "Fire's power was weakened!"
 
@@ -2543,6 +2555,45 @@ msgstr "The hail is crashing down."
 
 msgid "wg.battle.hail.ended"
 msgstr "The hail stopped."
+
+msgid "wg.battle.sandstorm.buffeted"
+msgstr "{pokemon} is buffeted by the sandstorm!"
+
+msgid "wg.battle.sandstorm.buffeted.wild"
+msgstr "The wild {pokemon} is buffeted by the sandstorm!"
+
+msgid "wg.battle.sandstorm.buffeted.foe"
+msgstr "The opposing {pokemon} is buffeted by the sandstorm!"
+
+msgid "wg.battle.hail.buffeted"
+msgstr "{pokemon} is buffeted by the hail!"
+
+msgid "wg.battle.hail.buffeted.wild"
+msgstr "The wild {pokemon} is buffeted by the hail!"
+
+msgid "wg.battle.hail.buffeted.foe"
+msgstr "The opposing {pokemon} is buffeted by the hail!"
+
+msgid "wg.battle.electric_terrain.protected"
+msgstr "{pokemon} surrounds itself with electrified terrain!"
+
+msgid "wg.battle.electric_terrain.protected.wild"
+msgstr "The wild {pokemon} surrounds itself with electrified terrain!"
+
+msgid "wg.battle.electric_terrain.protected.foe"
+msgstr "The opposing {pokemon} surrounds itself with electrified terrain!"
+
+msgid "wg.battle.psychic_terrain.protected"
+msgstr "{pokemon} is protected by the Psychic Terrain!"
+
+msgid "wg.battle.psychic_terrain.protected.wild"
+msgstr "The wild {pokemon} is protected by the Psychic Terrain!"
+
+msgid "wg.battle.psychic_terrain.protected.foe"
+msgstr "The opposing {pokemon} is protected by the Psychic Terrain!"
+
+msgid "wg.battle.weather_gone"
+msgstr "The effects of the weather disappeared."
 
 msgid "wg.battle.electric_terrain"
 msgstr "An electric current ran across the battlefield!"

@@ -370,6 +370,10 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.light_screen.foe` | Light Screen raised the opposing team's Special Defense! | `100018:135` |
 | `wg.battle.light_screen.ended` | Your team's Light Screen wore off! | `100018:136` |
 | `wg.battle.light_screen.ended.foe` | The opposing team's Light Screen wore off! | `100018:137` |
+| `wg.battle.aurora_veil` | Aurora Veil made your team stronger against physical and special moves! | — |
+| `wg.battle.aurora_veil.foe` | Aurora Veil made the opposing team stronger against physical and special moves! | — |
+| `wg.battle.aurora_veil.ended` | Your team's Aurora Veil wore off! | — |
+| `wg.battle.aurora_veil.ended.foe` | The opposing team's Aurora Veil wore off! | — |
 | `wg.battle.water_sport` | Fire's power was weakened! | `100018:118` |
 | `wg.battle.water_sport.ended` | The effects of Water Sport have faded. | `100018:119` |
 | `wg.battle.mud_sport` | Electricity's power was weakened! | `100018:120` |
@@ -384,6 +388,11 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.hail` | It started to hail! | `100018:90` |
 | `wg.battle.hail.raging` | The hail is crashing down. | `100018:99` |
 | `wg.battle.hail.ended` | The hail stopped. | `100018:95` |
+| `wg.battle.sandstorm.buffeted` | {pokemon} is buffeted by the sandstorm! | `100019:396` |
+| `wg.battle.hail.buffeted` | {pokemon} is buffeted by the hail! | `100019:399` |
+| `wg.battle.electric_terrain.protected` | {pokemon} surrounds itself with electrified terrain! | `100019:1207` |
+| `wg.battle.psychic_terrain.protected` | {pokemon} is protected by the Psychic Terrain! | `100059:1872` |
+| `wg.battle.weather_gone` | The effects of the weather disappeared. (Air Lock, Cloud Nine) | `100018:97` |
 | `wg.battle.electric_terrain` | An electric current ran across the battlefield! | `100060:226` |
 | `wg.battle.electric_terrain.ended` | The electricity disappeared from the battlefield. | `100060:227` |
 | `wg.battle.grassy_terrain` | Grass grew to cover the battlefield! | `100060:222` |

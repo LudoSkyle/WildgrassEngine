@@ -5,6 +5,10 @@
 extends RefCounted
 
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
+const _Weather := preload("res://addons/wildgrass/battle/effects/weather.gd")
+
+## The abilities that keep the weather from being felt.
+const WEATHER_LOCKS: Array[StringName] = [&"air_lock", &"cloud_nine"]
 
 
 ## Every effect on `battlers` (each once), in the reference's order: the battlers by
@@ -30,9 +34,13 @@ static func each_effects(battle: WgBattle, battlers: Array[WgBattler]) -> Array[
 			for effect: WgBattleEffect in battle.side_effects[side]:
 				if not effect.is_dead():
 					found.append(effect)
-	for effect: WgBattleEffect in [battle.weather, battle.terrain]:
-		if effect != null and not effect.is_dead():
-			found.append(effect)
+	if battle.weather != null and not battle.weather.is_dead():
+		var raw := battle.weather as _Weather
+		if raw != null:
+			raw.felt = weather_effect(battle) != null
+		found.append(battle.weather)
+	if battle.terrain != null and not battle.terrain.is_dead():
+		found.append(battle.terrain)
 	for effect in battle.field_effects:
 		if not effect.is_dead():
 			found.append(effect)
@@ -114,9 +122,67 @@ static func _made(
 	return made
 
 
-## The battle starts: each battler on the field enters, fastest first by
-## its speed in battle (a tie drawn).
+## The weather the battle feels: none while a battler on the field has
+## Air Lock or Cloud Nine (it still counts its turns), as the reference's
+## `weather_effect`. What moves and abilities read.
+static func weather_effect(battle: WgBattle) -> WgBattleEffect:
+	if battle.weather == null or battle.weather.is_dead():
+		return null
+	for battler in battle.fighting():
+		if battler.ability in WEATHER_LOCKS:
+			return null
+	return battle.weather
+
+
+## The name of the weather the battle feels (`weather_effect()`); empty if
+## none.
+static func weather_felt(battle: WgBattle) -> StringName:
+	var felt := weather_effect(battle)
+	return felt.name if felt != null else &""
+
+
+## True if `battler` is on the ground, as the reference's: Gravity (on
+## `battle`'s field, if given), Ingrain, Smack Down or an Iron Ball hold it
+## there; else a Flying type, Levitate, an Air Balloon, Magnet Rise or
+## Telekinesis lift it.
+static func is_grounded(battle: WgBattle, battler: WgBattler) -> bool:
+	if (
+		battler.held_item == &"iron_ball"
+		or battler.effect(&"ingrain") != null
+		or battler.effect(&"smack_down") != null
+		or _has_gravity(battle)
+	):
+		return true
+	return not (
+		battler.has_type(&"flying")
+		or battler.ability == &"levitate"
+		or battler.held_item == &"air_balloon"
+		or battler.effect(&"magnet_rise") != null
+		or battler.effect(&"telekinesis") != null
+	)
+
+
+static func _has_gravity(battle: WgBattle) -> bool:
+	if battle == null:
+		return false
+	for effect in battle.field_effects:
+		if effect.name == &"gravity" and not effect.is_dead():
+			return true
+	return false
+
+
+## True if the terrain reaches `battler`: grounded and not out of reach
+## (Dig, Fly), as the reference's `affected_by_terrain?`.
+static func on_terrain(battle: WgBattle, battler: WgBattler) -> bool:
+	return is_grounded(battle, battler) and battler.effect(&"out_of_reach") == null
+
+
+## The battle starts: the setup's weather (the map's) is on for the whole
+## battle, unsaid, as the reference's; then each battler on the field
+## enters, fastest first by its speed in battle (a tie drawn).
 static func start(battle: WgBattle) -> void:
+	if not battle.setup.weather.is_empty() and battle.weather == null:
+		battle.weather = _Weather.new(battle.setup.weather, -1)
 	var order := battle.fighting()
 	var speeds: Array[int] = []
 	for battler in order:
