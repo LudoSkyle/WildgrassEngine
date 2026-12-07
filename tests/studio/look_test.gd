@@ -398,6 +398,54 @@ func test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_the
 	assert_object(box.get_node("Speaker/Name").get_node_or_null("Shadow10")).is_not_null()
 
 
+func _ask_studio(choices: Array, answer: Array) -> void:
+	answer[0] = await _world.dialogue.ask("Which?", choices)
+
+
+func _press(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	_world.screens.handle_input(event)
+
+
+# As the reference's window of choices: no first wait, up and down resting
+# 0.15 s after each move, confirm and cancel taken meanwhile.
+func test_the_box_s_choices_rest_after_each_move_and_take_confirm_meanwhile() -> void:
+	_world.screens.set_scene(
+		&"message_box", "res://addons/wildgrass/studio/look/studio_message_box.tscn"
+	)
+	var moved: Array[int] = []
+	_world.dialogue.choice_moved.connect(func(index: int) -> void: moved.append(index))
+	var answer: Array = [null]
+	_ask_studio(["One", "Two", "Three"], answer)
+	await get_tree().process_frame
+	var box := _world.dialogue.box as WgStudioMessageBox
+	box.advance(10.0)
+	assert_int(box.state).is_equal(WgMessageBox.State.CHOOSING)
+	_press("ui_down")
+	_press("ui_down")
+	box.advance(0.14)
+	_press("ui_up")
+	assert_array(moved).is_equal([1])
+	box.advance(0.02)
+	_press("ui_down")
+	_press("ui_up")
+	assert_array(moved).is_equal([1, 2])
+	_press("ui_accept")
+	assert_int(answer[0]).is_equal(2)
+	# Asked again at once, written by the key: no rest left from the last
+	# question, no wait; cancel taken resting.
+	_ask_studio(["One", "Two"], answer)
+	await get_tree().process_frame
+	_press("ui_accept")
+	assert_int(box.state).is_equal(WgMessageBox.State.CHOOSING)
+	_press("ui_up")
+	_press("ui_cancel")
+	assert_array(moved).is_equal([1, 2, 1])
+	assert_int(answer[0]).is_equal(1)
+
+
 # The reference writes a message's line as any text in its box (step 4): its
 # baseline 12 below the line's top; Godot's stands at the font's ascent.
 func test_the_message_s_lines_stand_where_the_reference_writes_them() -> void:
