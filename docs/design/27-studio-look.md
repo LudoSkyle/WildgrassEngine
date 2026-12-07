@@ -1,7 +1,7 @@
 # Feature 27 — Studio's look
 
-Status: steps 1 to 6 (fonts and the message box, the pause menu, the
-bag, the party, the summary, the options) implemented.
+Status: steps 1 to 7 (fonts and the message box, the pause menu, the
+bag, the party, the summary, the options, the Pokédex) implemented.
 
 A Studio project's screens drawn as Studio draws them: its fonts, its
 windowskins, its interface pictures, its layouts. The engine's own screens
@@ -599,19 +599,129 @@ order; Studio's order does not.
 - The battles' options, `battle_animation` and `battle_style`: hidden while
   the engine has nothing they set (feature 10).
 
+## Step 7: the Pokédex
+
+`WgStudioPokedexScreen` and `WgStudioPokedexEntryScreen`
+(`studio/look/studio_pokedex_screen.tscn`,
+`studio/look/studio_pokedex_entry_screen.tscn`): the engine's Pokédex and
+its entry (feature 13) drawn as the reference draws them, on 320 × 240,
+pointed to by `wildgrass/screens/pokedex` and `pokedex_entry`. What is
+listed, seen, caught, the forms and the cry stay the engine's (feature
+13 gives it all the reference does: the list of the species seen, the
+full list at a key, the forms, the cry key, two decimals); the look
+replaces how a row, the selected one and the species are drawn
+(`_make_card()`, `_show_row()`, `_show_selected()`, `_show_species()`,
+`_show_entry()`, feature 13). Every number is read from the reference's
+code. Its pictures come from Studio's `graphics/pokedex/` and are copied
+at import with the others (`pokedex/arrow`, `but_list`,
+`but_listshadow`, `but_scroll`, `catch`, `frame`, `frameinfos`, `scroll`,
+`wininfos`, `winnum`, `winsprite`, `types`, `types_<language>`).
+
+A text is given by its box and placed in it as step 4 says, with Studio's
+shadow, in font 0, measured as step 5 says (`studio/look/studio_text.gd`).
+Some words are in the reference's bold: each letter's ink drawn again a
+pixel right, a pixel up and both, each letter (a space too) a pixel
+wider, the shadow right of and under all that ink; its width is the
+plain text's from ink to ink plus a pixel a letter
+(`studio/look/studio_pokedex_parts.gd`, which the two screens share with
+the face panel).
+
+**The list**
+
+- **Background**: `team/fond`, drifting as the bag's; the entry goes on
+  from the list's phase.
+- **Buttons**: six `pokedex/but_list`, 40 apart from y 22; the selected
+  one at x 147, the others at 163 behind `pokedex/but_listshadow`. On a
+  button: the catch mark at (119, 9) once caught; the icon's first
+  drawing centred on (17, 15) once seen; the number at (35, 1) in the
+  font's small figures, always; the name at (35, 16) once seen; both
+  color 10, in boxes 116 × 16. Nothing on a button past the list's ends.
+- **Scrolling**: the first button empty while the list has fewer than
+  five rows or the cursor is on its first two; further, the cursor on the
+  third button (`_first_in_view()`, feature 13).
+- **Arrow**: `pokedex/arrow` at x 127, 11 below the selected button's
+  top, on top of everything; two pixels right in a quarter second and
+  back, at the whole pixel reached.
+- **Scroll bar**: `pokedex/scroll` at (309, 36), shown with more than one
+  row; its button (`pokedex/but_scroll`) a pixel left of it, its top from
+  41 to 191 as the cursor goes from the first row to the last.
+- **Counts**: `pokedex/winnum` at (0, 152); the seen and caught words in
+  bold at (2, 152) and (2, 180), boxes 79 × 26; each count 4 pixels after
+  its word's ink.
+- **Face panel**: `pokedex/winsprite` at (3, 9); the front picture's
+  bottom middle at (63, 133), raised by the form's front offset; the name
+  in bold, upper case, centred in a box 116 × 19 at (6, 15). Empty for a
+  species not seen.
+- **Frame**: `pokedex/frame` over the buttons, under the face panel.
+- **Keys**: `: infos` (9000:6), `: alt. list` (9000:8), `: cancel`
+  (9000:9).
+
+**The entry**
+
+- **Frame**: `pokedex/frameinfos`; the face panel as the list's.
+- **Info panel**: `pokedex/wininfos` at (131, 35); once caught, on it:
+  the catch mark at (8, 4); the form's name at (29, 4), color 10, upper
+  case but in French, as the reference; the genus at (9, 27), the weight
+  at (9, 67), the height at (9, 87), color 0; the types' cells (48 × 16,
+  a type's row as the summary's) from `pokedex/types_<language>`, else
+  `pokedex/types`, at (25, 47) and (112, 47).
+- **Description**: at (11, 151), color 10, broken in 298 as step 5 breaks
+  (`wrapped()`), a line every 16; once caught.
+- **Keys**: `: formes` (9000:11), `: cry` (9000:12), `: cancel`
+  (9000:13).
+- **As the reference**: no cry as it opens, up and down go round the
+  list, no sound at a move, two decimals.
+
+### Built once
+
+Its fonts, the bold font and pictures are read as the game starts
+(`_prepare`). The six buttons are made at the opening and only written
+again as the list moves, as feature 13's cards.
+
+### What we do better
+
+- The weight and height with the language's decimal point
+  (`wg.decimal_point`, feature 13): "310,00 kg" in French, where the
+  reference writes "310.00 kg".
+- A key that does nothing is hidden: the habitat (no world map yet), the
+  forms with a single one to show, the cry for a form without one, the
+  entry on a species not seen, the full list when its action is empty.
+  The reference shows them all and buzzes or does nothing.
+
+### Against Studio's pictures
+
+Studio's pictures of the list (two phases, the cursor on a species seen
+only) and of the entry (a species caught, a species seen), compared at
+1× with the same species seen and caught, the background and the arrow
+set to each picture's phase: the same pixels but for colors a few levels
+apart at the letters' edges (the reference's font smoothing), the
+window's rounded corners of the machine that took them, the keys hidden
+above and the decimal comma.
+
+### Not yet (the Pokédex)
+
+- The habitat and the world map, the reference's first key on the entry.
+- The mouse: the reference's buttons take a click.
+- The reference's switch that lets the menu show the Pokédex: not
+  imported yet; the menu's own `pokedex` condition stands in.
+- Imperial units, which the reference writes when the weight's text does
+  not end in kilograms.
+
 ## Not yet
 
 - Studio's number input (`numin_bg.png`, a digit at a time): the engine's
   asks the number a whole value at a time.
 - The fades of the box (contents in ~11 frames, the whole box out in ~5),
   the gold window, faces, city images: later steps.
-- The other screens: the Pokédex,
-  saving and loading, the naming screen.
+- The other screens: saving and loading, the naming screen.
 - The menu's trainer card entry: with the trainer card.
 - The crossfades between screens (Studio's 16 frames into a screen, 8
   back to the menu): a step of their own, for every screen.
 
 ## Checked
+
+The Pokédex against Studio's own pictures of it (French): the list and
+the entry, game pixel by game pixel, as step 7 says.
 
 The summary against Studio's own pictures of it (French, 4 times as
 large; the sample's Piplup made as Studio's: level 30, Impish, its IVs,
@@ -640,6 +750,13 @@ pictures taken during the slides.
 
 ## Tests
 
+The Pokédex: the pictures' order, the buttons' places and contents in a
+short list, a long one and through every species, the number in the
+font's figures, the counts after their bold words, the face panel, the
+keys hidden, the arrow's steps, the entry of a species caught (its
+details, the types' cells, the decimal point in French, the form's name
+as written) and seen only, the forms and cry keys, the background going
+on from the list, the bold text's copies, colors and centring.
 The options: the pictures' places, the buttons' window and its cut, a
 button's name and value centred by its ink, the description's name and
 words broken, the arrow before the chosen button and its step, the scroll

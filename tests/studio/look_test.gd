@@ -458,6 +458,8 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 		"interface/bag/unused",
 		"interface/team/select_button",
 		"pokedex/buttons",
+		"pokedex/winsprite",
+		"pokedex/types_fr",
 		"icons/return",
 		"interface/types_fr",
 		"interface/summary/moves",
@@ -512,6 +514,16 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 		)
 		. is_true()
 	)
+	# The Pokédex's (feature 27, step 7).
+	for copied: String in ["winsprite", "types_fr"]:
+		(
+			assert_bool(
+				FileAccess.file_exists(
+					_world.sandbox.root + "game/interface/pokedex/%s.png" % copied
+				)
+			)
+			. is_true()
+		)
 	# The options' (feature 27, step 6).
 	(
 		assert_bool(

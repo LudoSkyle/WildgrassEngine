@@ -309,6 +309,30 @@ msgstr "Height: {height} m"
 msgid "wg.decimal_point"
 msgstr "."
 
+msgid "wg.pokedex.button_infos"
+msgstr ": infos"
+
+msgid "wg.pokedex.button_list"
+msgstr ": alt. list"
+
+msgid "wg.pokedex.button_quit"
+msgstr ": cancel"
+
+msgid "wg.pokedex.button_forms"
+msgstr ": forms"
+
+msgid "wg.pokedex.button_cry"
+msgstr ": cry"
+
+msgid "wg.pokedex.button_back"
+msgstr ": cancel"
+
+msgid "wg.pokedex.seen"
+msgstr "SEEN:"
+
+msgid "wg.pokedex.caught"
+msgstr "OBTAINED:"
+
 msgid "wg.wild.appeared"
 msgstr "A wild {name} appeared!"
 
