@@ -204,3 +204,26 @@ func on_move_ability_immunity(
 ## After each action (Water Veil's cure).
 func on_post_action_event(_battle: WgBattle) -> void:
 	pass
+
+
+## After a blow of `move` of `launcher` took `lost` HP from `target`,
+## still standing (Stamina, Effect Spore); not a fixed loss (poison).
+func on_post_damage(
+	_battle: WgBattle, _target: WgBattler, _lost: int, _launcher: WgBattler, _move: WgMove
+) -> void:
+	pass
+
+
+## After a blow of `move` of `launcher` made `target` faint (Moxie).
+func on_post_damage_death(
+	_battle: WgBattle, _target: WgBattler, _lost: int, _launcher: WgBattler, _move: WgMove
+) -> void:
+	pass
+
+
+## After `status` (a status, `confusion` or `flinch`) was given to
+## `target` (Steadfast).
+func on_post_status_change(
+	_battle: WgBattle, _status: StringName, _target: WgBattler, _launcher: WgBattler, _move: WgMove
+) -> void:
+	pass

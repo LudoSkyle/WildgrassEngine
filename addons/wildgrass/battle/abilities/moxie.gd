@@ -1,0 +1,26 @@
+## Moxie, Chilling Neigh and Grim Neigh (feature 33, step 6d'), as the
+## reference's: making a foe faint with a move gives the holder a stage of
+## its stat (`BOOSTED`), its banner first; not when the battle ends with
+## it, nor at +6, nor when the holder fainted too.
+extends WgAbilityEffect
+
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
+## The stat each raises.
+const BOOSTED: Dictionary[StringName, StringName] = {
+	&"moxie": &"attack",
+	&"chilling_neigh": &"attack",
+	&"grim_neigh": &"special_attack",
+}
+
+
+func on_post_damage_death(
+	battle: WgBattle, target: WgBattler, _lost: int, launcher: WgBattler, _move: WgMove
+) -> void:
+	if launcher != holder or target == holder or not holder.is_alive():
+		return
+	var stat: StringName = BOOSTED.get(name, &"attack")
+	if holder.stages[stat] >= WgBattler.MOST_STAGE or not _BattleField.can_go_on(battle):
+		return
+	show_banner(battle)
+	_BattleStatuses.change_stage(battle, holder, stat, 1, holder)

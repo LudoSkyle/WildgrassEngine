@@ -13,6 +13,7 @@ const _ShedSkin := preload("res://addons/wildgrass/battle/abilities/shed_skin.gd
 const _StatusGuard := preload("res://addons/wildgrass/battle/abilities/status_guard.gd")
 const _SapSipper := preload("res://addons/wildgrass/battle/abilities/sap_sipper.gd")
 const _Armor := preload("res://addons/wildgrass/battle/abilities/armor.gd")
+const _Moxie := preload("res://addons/wildgrass/battle/abilities/moxie.gd")
 
 ## The abilities' effects (`WgAbilityEffect`), by ability.
 const ABILITIES: Dictionary[StringName, GDScript] = {
@@ -68,6 +69,15 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"water_veil": preload("res://addons/wildgrass/battle/abilities/water_veil.gd"),
 	&"storm_drain": _SapSipper,
 	&"dry_skin": preload("res://addons/wildgrass/battle/abilities/dry_skin.gd"),
+	&"effect_spore": preload("res://addons/wildgrass/battle/abilities/effect_spore.gd"),
+	&"poison_point": preload("res://addons/wildgrass/battle/abilities/poison_point.gd"),
+	&"rattled": preload("res://addons/wildgrass/battle/abilities/rattled.gd"),
+	&"weak_armor": preload("res://addons/wildgrass/battle/abilities/weak_armor.gd"),
+	&"stamina": preload("res://addons/wildgrass/battle/abilities/stamina.gd"),
+	&"steadfast": preload("res://addons/wildgrass/battle/abilities/steadfast.gd"),
+	&"moxie": _Moxie,
+	&"chilling_neigh": _Moxie,
+	&"grim_neigh": _Moxie,
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {

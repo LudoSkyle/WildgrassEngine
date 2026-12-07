@@ -172,6 +172,18 @@ static func _has_gravity(battle: WgBattle) -> bool:
 	return false
 
 
+## True if both sides still have a Pokémon able to fight (Moxie: not on
+## the blow that ends the battle).
+static func can_go_on(battle: WgBattle) -> bool:
+	for side: Array in battle.sides:
+		if not side.any(
+			func(battler: WgBattler) -> bool:
+				return battler.is_alive() and not battler.pokemon.is_egg()
+		):
+			return false
+	return true
+
+
 ## `move`'s priority for `user`, as its effects change it (Gale Wings).
 static func priority_of(battle: WgBattle, user: WgBattler, move: WgMove) -> int:
 	var priority := move.priority

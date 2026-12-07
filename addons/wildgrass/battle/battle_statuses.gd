@@ -21,7 +21,7 @@ const _REFUSALS: Dictionary[StringName, Array] = {
 
 ## Gives `status` to `target` (a status, `confusion` or `flinch`), unless
 ## something keeps it out; their words shown for a status move. True if
-## given.
+## given, then its effects asked (`on_post_status_change`).
 static func give_status(
 	battle: WgBattle,
 	target: WgBattler,
@@ -39,7 +39,10 @@ static func give_status(
 		):
 			return false
 	if status in [&"confusion", &"flinch"]:
-		return _give_effect(battle, target, status)
+		if not _give_effect(battle, target, status):
+			return false
+		_after(battle, status, target, launcher, move)
+		return true
 	if not WgBattle.STATUS_EFFECTS.has(status):
 		battle.log.warn(&"battle", "unknown status '%s', not given" % status)
 		return false
@@ -59,7 +62,14 @@ static func give_status(
 	event.what = status
 	battle.events.append(event)
 	battle.say("wg.battle.status." + status, {"pokemon": target.name()}, target)
+	_after(battle, status, target, launcher, move)
 	return true
+
+
+## True if `target` could have `status` (`poison`…): alive, without one,
+## not of a type it never reaches. Nothing said.
+static func can_have(target: WgBattler, status: StringName) -> bool:
+	return target.is_alive() and _REFUSALS.has(status) and _refusal(target, status, null).is_empty()
 
 
 ## Changes `target`'s `stat` by `stages`, bounded to ±6, with its words.
@@ -130,6 +140,14 @@ static func _give_effect(battle: WgBattle, target: WgBattler, status: StringName
 		return false
 	target.add_effect(_Flinch.new(battle, target))
 	return true
+
+
+## After `status` was given to `target`: its effects are asked (Steadfast).
+static func _after(
+	battle: WgBattle, status: StringName, target: WgBattler, launcher: WgBattler, move: WgMove
+) -> void:
+	for effect in battle.each_effects([target]):
+		effect.on_post_status_change(battle, status, target, launcher, move)
 
 
 ## Why `target` cannot have `status`: a message key, or "" if it can.

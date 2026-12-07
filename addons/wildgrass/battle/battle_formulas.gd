@@ -143,7 +143,7 @@ static func hurt_by_move(
 		said.append(
 			WgBattleEvent.message(target.key("wg.battle.not_very_effective"), values, target)
 		)
-	return battle.hurt(
+	var lost := battle.hurt(
 		target,
 		held_back(battle, user, move, target, amount, said),
 		(
@@ -153,6 +153,21 @@ static func hurt_by_move(
 		),
 		said
 	)
+	after_blow(battle, user, move, target, lost)
+	return lost
+
+
+## After a blow of `move` of `user` took `lost` HP from `target`: the
+## effects of both are asked, `on_post_damage` if it stands, else
+## `on_post_damage_death`.
+static func after_blow(
+	battle: WgBattle, user: WgBattler, move: WgMove, target: WgBattler, lost: int
+) -> void:
+	for effect in battle.each_effects([user, target]):
+		if target.is_alive():
+			effect.on_post_damage(battle, target, lost, user, move)
+		else:
+			effect.on_post_damage_death(battle, target, lost, user, move)
 
 
 ## The damage `move` of `user` deals `target`, as the target's effects
