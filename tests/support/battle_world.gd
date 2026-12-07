@@ -216,6 +216,7 @@ func _init(parent: Node, map_config := {}) -> void:
 	_procedure_moves()
 	_hindrance_moves()
 	_side_moves()
+	_weather_moves()
 
 
 ## Moves of step 5's damage procedures, each of its procedure.
@@ -432,3 +433,31 @@ func _side_moves() -> void:
 	var sport := {"accuracy": 0, "target": &"all_pokemon", "effect": &"thing_sport"}
 	_move(&"mud_sport", &"ground", status, 0, sport)
 	_move(&"water_sport", &"water", status, 0, sport)
+
+
+func _weather_moves() -> void:
+	var status := WgMove.Category.STATUS
+	var field := {"accuracy": 0, "target": &"all_pokemon"}
+	for move: Array in [
+		[&"rain_dance", &"water"],
+		[&"sunny_day", &"fire"],
+		[&"sandstorm", &"rock"],
+		[&"hail", &"ice"]
+	]:
+		_move(move[0], move[1], status, 0, field.merged({"effect": &"weather"}))
+	for move: Array in [
+		[&"electric_terrain", &"electric"],
+		[&"grassy_terrain", &"grass"],
+		[&"misty_terrain", &"normal"],
+		[&"psychic_terrain", &"psychic"],
+	]:
+		_move(move[0], move[1], status, 0, field.merged({"effect": &"terrain"}))
+	var own := {"accuracy": 0, "target": &"user", "effect": &"heal_weather"}
+	for move: Array in [
+		[&"moonlight", &"normal"], [&"morning_sun", &"normal"], [&"synthesis", &"grass"]
+	]:
+		_move(move[0], move[1], status, 0, own)
+	for move: Array in [
+		[&"fire_pledge", &"fire"], [&"grass_pledge", &"grass"], [&"water_pledge", &"water"]
+	]:
+		_move(move[0], move[1], WgMove.Category.SPECIAL, 80, {"accuracy": 100, "effect": &"pledge"})

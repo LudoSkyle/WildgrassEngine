@@ -22,6 +22,11 @@ func deal_effect(
 		if target.hp >= target.max_hp:
 			battle.say("wg.battle.hp_full", {"pokemon": target.name()}, target)
 		else:
-			@warning_ignore("integer_division")
-			_BattleHealth.heal(battle, target, target.max_hp / 2)
+			_BattleHealth.heal(battle, target, amount_of(battle, target))
 	return true
+
+
+## The HP `target` gets back: half its max HP.
+func amount_of(_battle: WgBattle, target: WgBattler) -> int:
+	@warning_ignore("integer_division")
+	return target.max_hp / 2

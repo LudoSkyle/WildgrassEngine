@@ -250,6 +250,19 @@ const _SKY_REACHING: Array[String] = [
 ## reference: 0.5; the main games: 1/3).
 @export var sport_turns := 5
 @export var sport_factor := 0.5
+## The weather's turns, counting the turn it starts; with its rock held
+## (Damp Rock…), `weather_rock_turns`.
+@export var weather_turns := 5
+@export var weather_rock_turns := 8
+## The terrain's turns, counting the turn it starts; with a Terrain
+## Extender held, `terrain_extender_turns`.
+@export var terrain_turns := 5
+@export var terrain_extender_turns := 8
+## Moonlight and its kind give back this part of the max HP (x / y), with
+## no weather, in harsh sunlight, in another weather.
+@export var heal_weather_part := Vector2i(1, 2)
+@export var heal_weather_sun_part := Vector2i(2, 3)
+@export var heal_weather_other_part := Vector2i(1, 4)
 ## The moves Copycat doesn't use.
 @export var copycat_excluded: Array[String] = [
 	"assist",
@@ -409,6 +422,28 @@ func _validate() -> PackedStringArray:
 	if sport_factor < 0.0 or sport_factor > 1.0:
 		problems.append("sport_factor must be from 0 to 1, got %s; using 0.5" % sport_factor)
 		sport_factor = 0.5
+	for turns: Array in [
+		["weather_turns", 5],
+		["weather_rock_turns", 8],
+		["terrain_turns", 5],
+		["terrain_extender_turns", 8],
+	]:
+		if int(get(turns[0])) < 1:
+			problems.append(
+				"%s must be 1 or more, got %d; using %d" % [turns[0], get(turns[0]), turns[1]]
+			)
+			set(turns[0], turns[1])
+	for part: Array in [
+		["heal_weather_part", Vector2i(1, 2)],
+		["heal_weather_sun_part", Vector2i(2, 3)],
+		["heal_weather_other_part", Vector2i(1, 4)],
+	]:
+		var value: Vector2i = get(part[0])
+		if value.x < 1 or value.y < value.x:
+			problems.append(
+				"%s must be a part from 1/y to y/y, got %s; using %s" % [part[0], value, part[1]]
+			)
+			set(part[0], part[1])
 	_check_factors(problems, "recoil", 4.0)
 	_check_factors(problems, "drain", 2.0)
 	return problems
