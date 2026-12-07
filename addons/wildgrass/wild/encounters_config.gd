@@ -42,6 +42,14 @@ extends WgConfig
 ## Its abilities scaring off half of those `scare_levels` below it.
 @export var scare_abilities: Array[String] = ["keen_eye", "intimidate"]
 @export var scare_levels := 5
+## Its abilities giving wild Pokémon a better chance of holding an item:
+## each chance of their species' held items up to `item_low_chance`, times
+## `item_low_factor`; above it, times `item_factor` (5 % is 20 %, 50 % is
+## 60 %), as the reference's.
+@export var item_abilities: Array[String] = ["compound_eyes", "super_luck"]
+@export var item_low_chance := 10.0
+@export var item_low_factor := 4.0
+@export var item_factor := 1.2
 
 ## Fishing (feature 31), as the reference's.
 @export_group("Rods")

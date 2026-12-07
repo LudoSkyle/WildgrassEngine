@@ -107,12 +107,15 @@ reference's first, even fainted or an egg):
     cancels half the encounters (level ≤ the lead's − 5);
   - we do only the second, the main games' rule.
 - **Synchronize:** half the time, the lead's nature.
-- **Compound Eyes, Super Luck:** a better chance of a held item, once
-  wild Pokémon hold items (with battles).
+- **Compound Eyes, Super Luck:** the wild Pokémon may hold one of its
+  form's `held_items`, drawn once with each chance raised: × 4 up to 10 %,
+  × 1.2 above (a 5 % item: 20 %; a 50 % one: 60 %). Without them, the
+  usual chances, drawn as the Pokémon is made.
 - These live in the `encounters` config (`frequency_abilities`,
   `frequency_items`, `type_abilities`, `gender_abilities`, `favour`,
   `max_level_abilities`, `nature_abilities`, `scare_abilities`,
-  `scare_levels`), so a game can change them; the engine's defaults are the
+  `scare_levels`, `item_abilities`, `item_low_chance`, `item_low_factor`,
+  `item_factor`), so a game can change them; the engine's defaults are the
   reference's. `Wildgrass.encounters.lead()`, `frequency_factor()`.
 - A drawn Pokémon now says its `gender` (drawn by its form's
   `female_rate`, as the reference draws every candidate before weighing
@@ -191,6 +194,7 @@ reference's first, even fainted or an egg):
 | A forced move (an event moving the player) counts the countdowns down. | Only the player's own steps count. |
 | A first condition marked OR is never read (the fold starts from true). | The first counts whatever its relation; the rest are read as the reference's, left to right. |
 | Conditions are read on arriving and as the hour turns (every game minute with 24 tints), every counter drawn again then. | Read at each step. |
+| Compound Eyes and Super Luck draw an item twice: at the usual chances, then at the raised ones if nothing came (a 5 % item: 24 %, not the 20 % its comment says); that second draw reads each item against the same number, not one after the other (of two 50 % items, the second never comes). | One draw at the raised chances, walking down the items as the usual draw does. |
 | The lead is the party's first, even fainted or an egg. | The first not fainted and not an egg. |
 | Keen Eye and Intimidate count twice, with two thresholds. | Once: half of those 5 levels below cancelled. |
 | A weight total below 1 cancels every encounter (weights cut to whole numbers). | Weights drawn as they are. |

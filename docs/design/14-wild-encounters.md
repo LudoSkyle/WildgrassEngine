@@ -73,8 +73,10 @@ Wildgrass.encounters.forced = 1     # always (tests, debug); 0 never; -1 the cou
 
 ## A wild Pokémon
 
-A Dictionary: `{species, form, level, shiny, gender, table}`, and `nature`
-when the lead's Synchronize gave it (feature 31: the lead's effects).
+A Dictionary: `{species, form, level, shiny, gender, table}`, `nature`
+when the lead's Synchronize gave it, and `held_item` when the lead's
+Compound Eyes or Super Luck drew one (feature 31: the lead's effects;
+`""` for none). The wild battle gives the Pokémon that item.
 
 1. The filter hook `wild_encounter(pokemon)` may change it, or return `{}` to
    cancel it (a repel, later).
@@ -149,7 +151,8 @@ the reference's, counted down off the grass too, lost there, drawn again
 after one and on a new map, none for a jump; forced always or never; a
 terrain's tables sharing the first's steps; a trigger or a screen coming first; the hook changing or
 cancelling, `start` replaced; the tile's area choosing its tables; a regular ground table drawn where
-no tile names a terrain. Studio's
+no tile names a terrain; Compound Eyes and Super Luck drawing a held item
+in one draw, at the raised chances, carried to the wild battle. Studio's
 groups as tables with every field, fixed levels, never-shiny, unknown
 conditions logged once, AND and OR read left to right (every switch
 on or off, a map under an OR), a broken file, a map naming a group; each

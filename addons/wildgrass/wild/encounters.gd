@@ -149,7 +149,8 @@ func tables_for(terrain: StringName, tool := &"", area := 0) -> Array[WgEncounte
 
 
 ## A wild Pokémon of the current map's tables, `{species, form, level,
-## shiny, gender, table}` (and `nature` the lead gave it), or {} if none
+## shiny, gender, table}` (and the `nature` and `held_item` the lead gave
+## it), or {} if none
 ## fits or the lead scared it off. Each entry is drawn first (its level,
 ## its gender), then weighed by what the lead favours (feature 31).
 func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
@@ -192,6 +193,8 @@ func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 		return {}
 	if leader != null and ability in rules.nature_abilities and _rng.randi_range(0, 99) < 50:
 		chosen["nature"] = leader.nature
+	if leader != null and ability in rules.item_abilities:
+		chosen["held_item"] = _held_item(chosen)
 	# What a battle's balls read (feature 33): the terrain, the tool.
 	chosen["terrain"] = terrain
 	chosen["tool"] = tool
@@ -371,6 +374,27 @@ func _candidate(entry: Dictionary, table: StringName, highest: bool) -> Dictiona
 		"gender": gender,
 		"table": table,
 	}
+
+
+## The item `made` holds with the lead's `item_abilities` (feature 31), or
+## empty: one draw from 0 to 99 walking down its species' chances, each
+## raised. The reference draws the plain chances first, then the raised
+## ones if that gave none: 20 % comes out 24 %, 60 % comes out 80 %; and
+## it reads every item against that one number, so of two 50 % items the
+## second never comes.
+func _held_item(made: Dictionary) -> StringName:
+	var data := _species.form(made["species"], int(made["form"]))
+	if data == null:
+		return &""
+	var rules := config()
+	var draw := float(_rng.randi_range(0, 99))
+	for held: Dictionary in data.held_items:
+		var chance := float(held.get("chance", 0))
+		chance *= rules.item_low_factor if chance <= rules.item_low_chance else rules.item_factor
+		if draw < chance:
+			return StringName(str(held.get("item", "")))
+		draw -= chance
+	return &""
 
 
 ## How much the lead's ability favours `made`: its type, the other gender.
