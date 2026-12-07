@@ -116,6 +116,62 @@ func test_every_table_that_fits_is_drawn_from_and_tables_are_found_by_id() -> vo
 	assert_array(_world.logged).is_equal(["ERROR unknown encounter table 'gone'"])
 
 
+func test_a_double_or_a_horde_brings_its_table_s_count_each_drawn_on_its_own() -> void:
+	var double := _table(
+		&"double",
+		[
+			{"species": &"rattata", "min_level": 2, "weight": 3},
+			{"species": &"pidgey", "min_level": 3, "weight": 1}
+		]
+	)
+	double.count = 2
+	var horde := _table(&"horde", [{"species": &"zubat", "min_level": 2, "max_level": 9}], &"cave")
+	horde.count = 5
+	_node.tables.append_array([double, horde])
+	_node.tables.append(_table(&"single", [{"species": &"caterpie", "min_level": 4}], &"water"))
+	# As the reference: the table twice over, the first's own taken out.
+	# Rattata then rattata 45 %, then pidgey 30 %; pidgey then rattata
+	# 21.4 %, then pidgey 3.6 % (6.25 % if drawn back).
+	var pairs := {}
+	for _draw in 4000:
+		var pokemon := _world.encounters.draw(&"grass")
+		assert_array(pokemon["others"]).has_size(1)
+		var other: Dictionary = pokemon["others"][0]
+		assert_array(other.keys()).contains_exactly_in_any_order(
+			["species", "form", "level", "shiny", "gender", "table"]
+		)
+		assert_str(other["table"]).is_equal("double")
+		var key := "%s %s" % [pokemon["species"], other["species"]]
+		pairs[key] = int(pairs.get(key, 0)) + 1
+	assert_int(pairs["rattata rattata"]).is_between(1680, 1920)
+	assert_int(pairs["rattata pidgey"]).is_between(1090, 1310)
+	assert_int(pairs["pidgey rattata"]).is_between(760, 950)
+	assert_int(pairs.get("pidgey pidgey", 0)).is_between(100, 190)
+	# A horde: five, each its own level, none drawn twice.
+	var levels := {}
+	for _draw in 50:
+		var pokemon := _world.encounters.draw(&"cave")
+		assert_array(pokemon["others"]).has_size(4)
+		var others: Array = pokemon["others"]
+		for at in others.size():
+			levels[others[at]["level"]] = true
+			for then in range(at + 1, others.size()):
+				assert_bool(is_same(others[at], others[then])).is_false()
+	assert_int(levels.size()).is_greater(4)
+	assert_dict(_world.encounters.draw(&"water")).not_contains_keys(["others"])
+	# The first's table gives the count and the others, when two fit.
+	_node.tables.append(_table(&"alone", [{"species": &"caterpie", "min_level": 4}]))
+	var alone := 0
+	for _draw in 400:
+		var pokemon := _world.encounters.draw(&"grass")
+		if pokemon["table"] == &"alone":
+			alone += 1
+			assert_dict(pokemon).not_contains_keys(["others"])
+		else:
+			assert_str(pokemon["others"][0]["species"]).is_not_equal("caterpie")
+	assert_int(alone).is_between(60, 140)
+
+
 func test_a_wrong_entry_is_left_out_logged_once() -> void:
 	(
 		_node

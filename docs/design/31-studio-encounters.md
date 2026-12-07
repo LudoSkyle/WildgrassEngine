@@ -25,7 +25,8 @@ oddities.
   group of `Data/Studio/groups/` becomes `res://encounters/<group>.tres`, a
   `WgEncounterTable`, as the Studio layer already reads it (feature 14).
   - `randomEncounterChance` is a weight, as the engine's.
-  - `vsType` is kept (`double`, and now `triple` and `horde`) for battles.
+  - `vsType` is the table's `count` (`double` 2, `triple` 3, `horde` 5):
+    that many come out, the first and its `others` (feature 14).
 - **The map importer** puts a `WgEncounters` node in each map whose zone
   has groups.
   - Its `table_ids` are the zone's `wildGroups`, in order, except those
@@ -181,9 +182,13 @@ reference's first, even fainted or an egg):
 
 ## Not here
 
-- **Battles:** doubles, hordes, allies, roaming Pokémon (they appear in
-  place of an encounter, and need their HP kept), the Pokédex's "seen" at
-  a battle's end, the music and the transition.
+- **Battles:** doubles, triples and hordes on the battle screen (the
+  `others` are drawn, but the battle does not show them yet: neither
+  fought nor seen until step 8 of feature 33), allies (the reference's
+  variables 36 and 38 turn any group into a double or a triple: not
+  read), roaming Pokémon (they appear in place of an encounter, and need
+  their HP kept), the Pokédex's "seen" at a battle's end, the music and
+  the transition.
 - **The shiny chain while fishing:** it comes with the Shiny Charm.
 
 ## Where the reference is wrong, and what we do
@@ -200,6 +205,7 @@ reference's first, even fainted or an egg):
 | A weight total below 1 cancels every encounter (weights cut to whole numbers). | Weights drawn as they are. |
 | No to "Use another?" cancels the next encounter, even fishing. | It only ends the Repel. |
 | A double battle under a Repel may never end its draw. | Nothing comes out when too few can. |
+| A horde of 5 is started as a triple; an ally turns any group into a double or a triple. | A table's `count` alone says how many come out. |
 | A jump and a slide count steps but never bring one out. | The same: a jump lands, a slide moves without walking. |
 
 ## In four PRs
