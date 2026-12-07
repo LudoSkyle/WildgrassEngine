@@ -179,6 +179,49 @@ func test_system_tags_are_data_a_bridge_s_over_the_ground_s_and_terrain_tags_too
 	assert_bool(tiles.data(Vector2i(3, 3), &"system_tag") in [null, ""]).is_true()
 
 
+func test_every_system_tag_names_the_terrain_the_reference_s_groups_read() -> void:
+	_world.import_map()
+	var tiles := _world.tiles
+	# The topmost tag decides, as the reference's: a bridge over grass, a
+	# jump, the empty tag are regular ground; ice is ice.
+	(
+		assert_array(
+			[
+				tiles.data(Vector2i(0, 2), &"encounter"),
+				tiles.data(Vector2i(1, 2), &"encounter"),
+				tiles.data(Vector2i(2, 3), &"encounter"),
+				tiles.data(Vector2i(0, 0), &"encounter")
+			]
+		)
+		. is_equal(["regular_ground", "regular_ground", "regular_ground", "ice"])
+	)
+	var tags: TileSetAtlasSource = null
+	var tile_set := _importer.tile_set()
+	for at in tile_set.get_source_count():
+		var source := tile_set.get_source(tile_set.get_source_id(at)) as TileSetAtlasSource
+		if source != null and source.resource_name == "systemtags":
+			tags = source
+	var columns := tags.get_atlas_grid_size().x
+	var named := {}
+	for tag: int in [386, 388, 389, 399, 403, 405]:
+		var index := tag - 384
+		named[tag] = (
+			tags
+			. get_tile_data(Vector2i(index % columns, index / columns), 0)
+			. get_custom_data("encounter")
+		)
+	assert_dict(named).is_equal(
+		{
+			386: "regular_ground",
+			388: "headbutt",
+			389: "grass",
+			399: "pond",
+			403: "puddle",
+			405: "ocean"
+		}
+	)
+
+
 func test_maps_share_the_tile_set_and_what_is_missing_is_told() -> void:
 	_world.import_map()
 	var sources := _importer.tile_set().get_source_count()

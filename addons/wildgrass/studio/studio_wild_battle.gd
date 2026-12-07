@@ -12,6 +12,8 @@ const TOOLS: Dictionary[StringName, StringName] = {
 	&"rock": &"rock_smash",
 	&"headbutt": &"headbutt",
 }
+## The terrains a rod fishes in: Studio's ponds and sea.
+const WATERS: Array[StringName] = [&"pond", &"ocean"]
 
 var _encounters: WgEncountersService
 var _player: WgWalker
@@ -30,9 +32,12 @@ func check_fishing_chances(type: Variant) -> bool:
 	)
 
 
-## True if the rod `rod` brings a Pokémon out of the water faced; `start`:
-## drawn and kept for the wild battle, null returned, as the reference's.
+## True if the rod `rod` brings a Pokémon out of the water faced, a pond or
+## the sea, as the reference's; `start`: drawn and kept for the wild
+## battle, null returned.
 func any_fish(rod: Variant = &"normal", start := false) -> Variant:
+	if not _ready() or _encounters.faced(_player)[0] not in WATERS:
+		return false
 	return _any(rod, start)
 
 

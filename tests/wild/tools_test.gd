@@ -41,12 +41,13 @@ func before_test() -> void:
 	var nature := WgNature.new()
 	nature.id = &"hardy"
 	_world.natures.register(nature)
-	# A pond of "grass" tiles, 3 to 8, and one cell alone.
+	# A pond, 3 to 8, and one cell alone.
 	var cells := {}
 	for x in range(3, 9):
 		for y in range(3, 9):
-			cells[Vector2i(x, y)] = T.GRASS
-	cells[Vector2i(10, 1)] = T.GRASS
+			cells[Vector2i(x, y)] = T.POND
+	cells[Vector2i(10, 1)] = T.POND
+	cells[Vector2i(1, 10)] = T.SEA
 	_world.map(cells, Vector2i(12, 12))
 	_player = _world.walker(Vector2i(2, 5), WgPlayerInput.new())
 	_world.maps.traveller = _player
@@ -55,6 +56,7 @@ func before_test() -> void:
 	_node = WgEncounters.new()
 	var rod := WgEncounterTable.new()
 	rod.id = &"rod"
+	rod.terrain = &"pond"
 	rod.tool = &"old_rod"
 	rod.pokemon.assign([{"species": &"magikarp", "min_level": 5}])
 	_node.tables.append(rod)
@@ -162,6 +164,47 @@ func test_the_reference_s_script_words_fish_and_smash() -> void:
 		bites += 1 if words.check_fishing_chances(&"normal") else 0
 	assert_int(bites).is_between(260, 400)
 	assert_bool(StudioWildBattle.new(null, _player).any_fish(&"normal")).is_false()
+
+
+func test_a_tile_naming_no_terrain_is_regular_ground_for_rock_smash_but_never_fished() -> void:
+	_player.place_at(Vector2i(1, 5))
+	_player.turn(Vector2i.LEFT)
+	_player.advance(0.3)
+	assert_array(_world.encounters.faced(_player)).is_equal([WgEncounterTable.GROUND, 0])
+	var rock := WgEncounterTable.new()
+	rock.id = &"rock"
+	rock.terrain = WgEncounterTable.GROUND
+	rock.tool = &"rock_smash"
+	rock.pokemon.assign([{"species": &"magikarp", "min_level": 7}])
+	var land_rod := WgEncounterTable.new()
+	land_rod.id = &"land_rod"
+	land_rod.terrain = WgEncounterTable.GROUND
+	land_rod.tool = &"old_rod"
+	land_rod.pokemon.assign([{"species": &"magikarp", "min_level": 9}])
+	_node.tables.append_array([rock, land_rod])
+	var words := StudioWildBattle.new(_world.encounters, _player)
+	assert_bool(words.any_hidden_pokemon(&"rock")).is_true()
+	assert_int(_world.encounters.draw_facing(_player, &"rock_smash")["level"]).is_equal(7)
+	_world.encounters.take_pending()
+	# The reference's rods fish only in water faced: a pond or the sea.
+	assert_bool(_world.encounters.can_draw_facing(_player, &"old_rod")).is_true()
+	assert_bool(words.any_fish(&"normal")).is_false()
+	assert_that(words.any_fish(&"normal", true)).is_equal(false)
+	assert_dict(_world.encounters.pending).is_empty()
+	_player.place_at(Vector2i(2, 5))
+	_player.turn(Vector2i.RIGHT)
+	_player.advance(0.3)
+	assert_bool(words.any_fish(&"normal")).is_true()
+	var sea := WgEncounterTable.new()
+	sea.id = &"sea"
+	sea.terrain = &"ocean"
+	sea.tool = &"good_rod"
+	sea.pokemon.assign([{"species": &"magikarp", "min_level": 11}])
+	_node.tables.append(sea)
+	_player.place_at(Vector2i(1, 9))
+	_player.turn(Vector2i.DOWN)
+	_player.advance(0.3)
+	assert_bool(words.any_fish(&"super")).is_true()
 
 
 func test_the_system_tag_faced_by_the_reference_s_number() -> void:

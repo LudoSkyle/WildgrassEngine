@@ -196,3 +196,49 @@ func test_a_map_names_a_studio_group_and_never_shiny_holds() -> void:
 	assert_array([pokemon["species"], pokemon["level"], pokemon["shiny"]]).is_equal(
 		[&"ditto", 12, false]
 	)
+
+
+func _group(id: int, system_tag: String, tool: Variant = null) -> void:
+	_world.sandbox.write_json(
+		"Data/Studio/groups/group_%d.json" % id,
+		{
+			"klass": "Group",
+			"id": id,
+			"dbSymbol": "group_%d" % id,
+			"systemTag": system_tag,
+			"terrainTag": 0,
+			"tool": tool,
+			"customConditions": [],
+			"encounters": [],
+			"stepsAverage": 0,
+			"vsType": "simple"
+		}
+	)
+
+
+func test_a_group_s_system_tag_is_its_terrain_as_the_reference_names_it() -> void:
+	var tags := ["RegularGround", "TallGrass", "UnderWater", "Ocean", "HeadButt", "Custom_LavaPit"]
+	for at in tags.size():
+		_group(at, tags[at])
+	_group(6, "Cave", "RockSmash")
+	_studio = StudioProject.install(_world)
+	var read := []
+	for at in 7:
+		var table := _world.encounters.find(StringName("group_%d" % at))
+		read.append([table.terrain, table.tool])
+	# Headbutt is a terrain and the tool that reaches it.
+	(
+		assert_array(read)
+		. is_equal(
+			[
+				[&"regular_ground", &""],
+				[&"tall_grass", &""],
+				[&"under_water", &""],
+				[&"ocean", &""],
+				[&"headbutt", &"headbutt"],
+				[&"custom_lavapit", &""],
+				[&"cave", &"rock_smash"],
+			]
+		)
+	)
+	assert_str(WgEncounterTable.GROUND).is_equal("regular_ground")

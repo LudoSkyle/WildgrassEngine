@@ -147,6 +147,9 @@ reference's first, even fainted or an egg):
     `leave_fishing_state` do nothing yet (no fishing pose); `gp.front_system_tag`
     is the faced cell's tag number, and the reference's names of system
     tags (`::Game_Player::HeadButt`) are their numbers.
+  - `any_fish?` fishes only in the water faced, a pond or the sea, as the
+    reference's: a `RegularGround` rod group never bites on land. Rock
+    Smash and Headbutt draw from any cell their group's terrain names.
   - The engine gains, on the cell the player faces: `faced(walker)`,
     `can_draw_facing(walker, tool)`, `draw_facing(walker, tool)` (kept as
     `pending`, `take_pending()`), and `fishing_bite(walker, rod)` (the

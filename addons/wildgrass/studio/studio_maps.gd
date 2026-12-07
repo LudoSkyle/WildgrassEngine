@@ -100,15 +100,19 @@ const TAG_NAMES: Dictionary[int, String] = {
 	445: "whirlpool",
 	446: "rock_climb",
 }
-## The tags an encounter group names, as the Studio layer names them.
+## The tags an encounter group names, as the Studio layer names them; every
+## other tag is regular ground (`WgEncounterTable.GROUND`), as the
+## reference's.
 const ENCOUNTERS: Dictionary[int, String] = {
 	385: "ice",
+	388: "headbutt",
 	389: "grass",
 	390: "tall_grass",
 	391: "cave",
 	397: "mountain",
 	398: "sand",
 	399: "pond",
+	403: "puddle",
 	405: "ocean",
 	406: "under_water",
 	407: "snow",
@@ -708,8 +712,8 @@ func _make_tags(source: TileSetAtlasSource) -> void:
 			data.set_custom_data("covers", true)
 		if TAG_NAMES.has(tag):
 			data.set_custom_data("system_tag", TAG_NAMES[tag])
-		if ENCOUNTERS.has(tag):
-			data.set_custom_data("encounter", ENCOUNTERS[tag])
+		# Every tag names its terrain: the topmost decides, as the reference's.
+		data.set_custom_data("encounter", ENCOUNTERS.get(tag, String(WgEncounterTable.GROUND)))
 		if tag == 385:
 			data.set_custom_data("ice", true)
 		if JUMPS.has(tag):
