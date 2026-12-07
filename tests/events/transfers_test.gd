@@ -276,6 +276,41 @@ func test_arriving_starts_no_touch_event_but_an_event_touch_one() -> void:
 	assert_bool(_world.story.has(&"switch_3")).is_true()
 
 
+## The maps an event's page transfers to are read ahead once its map shows;
+## not a map read from the variables, unknown before the transfer runs.
+func test_the_maps_events_transfer_to_are_read_ahead() -> void:
+	var build := MapBuilder.new(_world.sandbox)
+	for id: String in ["house", "cave"]:
+		build.save(id, build.map(&"", Vector2i(4, 4)))
+	var by_variables := _transfer(&"cave", Vector2i(1, 1))
+	by_variables.by_variables = true
+	await _start(
+		[
+			_event(
+				Vector2i(2, 2),
+				[Events.page([_transfer(&"house", Vector2i(1, 1))] as Array[WgEventCommand])],
+				1
+			),
+			_event(Vector2i(3, 3), [Events.page([by_variables] as Array[WgEventCommand])], 2)
+		]
+	)
+	var read := func(id: String) -> bool:
+		return ResourceLoader.has_cached(_world.sandbox.root + "maps/%s.tscn" % id)
+	assert_bool(read.call("house")).is_false()
+	await _world.maps.go_to(&"town", &"Spawn")
+	var deadline := Time.get_ticks_msec() + 5000
+	while not read.call("house") and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(read.call("house")).is_true()
+	# Never asked for: neither read nor being read.
+	assert_bool(read.call("cave")).is_false()
+	(
+		assert_int(ResourceLoader.load_threaded_get_status(_world.sandbox.root + "maps/cave.tscn"))
+		. is_equal(ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
+	)
+
+
 func test_set_event_location_places_by_cell_and_variables_swaps_and_turns() -> void:
 	await _start()
 	var second := _place(Vector2i(6, 6), [Events.page()], 2)
