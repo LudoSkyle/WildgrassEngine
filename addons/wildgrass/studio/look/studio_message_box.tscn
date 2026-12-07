@@ -13,6 +13,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1")
 choice_cursor = NodePath("Cursor")
+number_by_digit = true
 
 [node name="Frame" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -83,11 +84,7 @@ layout_mode = 0
 offset_right = 16.0
 offset_bottom = 16.0
 
-[node name="Number" type="PanelContainer" parent="."]
+[node name="Number" type="Control" parent="."]
 visible = false
 layout_mode = 0
-theme_type_variation = &"StudioName"
-
-[node name="Value" type="Label" parent="Number"]
-layout_mode = 2
-horizontal_alignment = 2
+mouse_filter = 2

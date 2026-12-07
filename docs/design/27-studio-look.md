@@ -1,8 +1,8 @@
 # Feature 27 — Studio's look
 
-Status: steps 1 to 9 (fonts and the message box, the pause menu, the
+Status: steps 1 to 10 (fonts and the message box, the pause menu, the
 bag, the party, the summary, the options, the Pokédex, saving and
-loading, the naming screen) implemented.
+loading, the naming screen, the number asked) implemented.
 
 A Studio project's screens drawn as Studio draws them: its fonts, its
 windowskins, its interface pictures, its layouts. The engine's own screens
@@ -935,10 +935,54 @@ the hint the same pixel by pixel, but the same outer edge and blinking
 slot; the reference too shows a slot more than letters typed, the
 blinking one.
 
+## Step 10: the number asked
+
+The box asks a number as the reference does (`ask_number()`, feature 4):
+a digit at a time, Studio's box scene setting `number_by_digit`. First,
+in the engine, for every game (feature 4): a number entered a digit at a
+time, the place chosen by left and right, changed by up and down, held
+within the range; the engine's box writes it plainly, a game's box draws
+it its own way. Every number is read from the reference's code. Its
+picture is copied at import with the others (`numin_bg`).
+
+- **The window**: `numin_bg` (162 × 44) cut as the reference cuts it:
+  its left end (0, 0, 33, 44), then a place (33, 0, 24, 44) per figure
+  with the separator (57, 0, 6, 44) between two, then its right end
+  (83, 0, 10, 44): 97 wide for two places, 127 for three.
+- **Where**: against the screen's right edge (the frame's stops 2 pixels
+  before it), its bottom 2 pixels above the frame; below it, 2 pixels
+  apart, when the box is at the top.
+- **A place's figure**: centred in its place, in a box 24 × 44, as step 4
+  places a text; font 0, Studio's shadow; color 1 for the place chosen,
+  color 0 the others; nothing before the number's first figure, as the
+  reference writes it (a place chosen there shows no colour).
+- **Keys**: the units chosen first; left and right move to the next place
+  and stop at either end, once a press; up and down add or take away one
+  of the place chosen, repeating while held, the number held within its
+  range; confirm answers. Cancel puts the default back when the question
+  cannot be cancelled (an event's), as the reference; else it cancels.
+- **Places**: as many as the highest number allowed has figures.
+
+### Built once
+
+`numin_bg` is read as the game starts (`_prepare`), with the box's other
+pictures. A question's window is made when it opens, its places only
+written again as the keys move them, and kept for the next question of
+as many places; the reference makes its window at each question too.
+
+### What we do better
+
+- An item used a number of times (a Rare Candy, an EV item) asks from 1,
+  its places the highest number allowed has; the reference asks from 0
+  (0 may be confirmed) and gives as many places as the bag has figures of
+  that item, places that can never hold one.
+- An item's count can be cancelled; the reference's cancel puts 0 back
+  and only confirm leaves.
+
 ## Not yet
 
-- Studio's number input (`numin_bg.png`, a digit at a time): the engine's
-  asks the number a whole value at a time.
+- The money a shop's count costs, beside it (`numin_bg`'s last part):
+  with the shops.
 - The fades of the box (contents in ~11 frames, the whole box out in ~5),
   the gold window, faces, city images: later steps.
 - The menu's trainer card entry: with the trainer card.
@@ -1001,6 +1045,11 @@ pictures taken during the slides.
 
 ## Tests
 
+The number: `numin_bg`'s parts and places for two and three figures, its
+place against the screen's edge, above the frame or below it at the top,
+each figure's place and colour, no figure before the first, the chosen
+place moved and its colour, its shadow written again, its parts made
+again for a number of another length.
 The naming screen: its two windows in the `message` skin and the blur, the
 sheet's cell, the phrase and each letter where the reference writes them,
 a letter's shadow following it, the hint broken in 284.
