@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
+const _Centred := preload("res://tests/support/centred_pokedex_screen.gd")
 
 var _world: World
 
@@ -170,8 +171,21 @@ func test_a_long_list_makes_its_cards_once_and_fills_those_in_view_as_the_cursor
 			"   008  -----"
 		]
 	)
+	# Up past the top of the view: it follows.
+	for _step in 4:
+		_press("ui_up")
+	assert_array(_rows(screen)).is_equal(
+		[
+			"[   002  -----]",
+			"   003  -----",
+			"   004  -----",
+			"   005  -----",
+			"   006  -----",
+			"   007  -----"
+		]
+	)
 	# Going round to the end: the last rows, the species seen named.
-	for _step in 6:
+	for _step in 2:
 		_press("ui_up")
 	assert_array(_rows(screen)).is_equal(
 		[
@@ -224,11 +238,12 @@ func test_the_entry_of_a_species_seen_shows_what_is_known_once_caught() -> void:
 			[
 				_label(entry, "Details/Genus"),
 				_label(entry, "Details/Types"),
-				_label(entry, "Details/Size"),
+				_label(entry, "Details/Weight"),
+				_label(entry, "Details/Height"),
 				_label(entry, "Description")
 			]
 		)
-		. is_equal(["?????", "?????", "?????", ""])
+		. is_equal(["?????", "?????", "?????", "?????", ""])
 	)
 	_press("ui_down")
 	assert_str(_label(entry, "Title")).is_equal("003  Venusaur")
@@ -237,11 +252,14 @@ func test_the_entry_of_a_species_seen_shows_what_is_known_once_caught() -> void:
 			[
 				_label(entry, "Details/Genus"),
 				_label(entry, "Details/Types"),
-				_label(entry, "Details/Size"),
+				_label(entry, "Details/Weight"),
+				_label(entry, "Details/Height"),
 				_label(entry, "Description")
 			]
 		)
-		. is_equal(["Genus 3", "Grass / Poison", "Height 0.7 m   Weight 6.9 kg", "About Venusaur."])
+		. is_equal(
+			["Genus 3", "Grass / Poison", "Weight: 6.9 kg", "Height: 0.7 m", "About Venusaur."]
+		)
 	)
 	_press("ui_down")
 	assert_str(_label(entry, "Title")).is_equal("003  Venusaur")
@@ -323,3 +341,293 @@ func test_opened_by_the_pause_menu_from_the_engine() -> void:
 	var screen := engine.screens.open(&"pokedex") as WgPokedexScreen
 	assert_object(screen.pokedex).is_same(engine.pokedex)
 	screen.close()
+
+
+func _seen_only() -> void:
+	_world.config.get_config(&"pokedex").load_data({"seen_only": true}, "test")
+
+
+func _sounds() -> Sounds:
+	var sounds := Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	_world.services.audio = sounds
+	return sounds
+
+
+func test_the_seen_only_list_its_key_turning_to_every_species_on_the_same_one() -> void:
+	_seen_only()
+	_world.pokedex.catch(&"bulbasaur")
+	_world.pokedex.see(&"venusaur")
+	_world.pokedex.see(&"beedrill")
+	var screen := _open()
+	assert_array(_rows(screen)).is_equal(
+		["[● 001  Bulbasaur]", "○ 003  Venusaur", "○ 015  Beedrill"]
+	)
+	_press("ui_down")
+	_press("ui_focus_prev")
+	assert_bool(screen.seen_only).is_false()
+	assert_int(screen.rows().size()).is_equal(15)
+	assert_dict(screen.selected()).contains_key_value("species", &"venusaur")
+	# A species the seen list lacks: the cursor kept as near as it can.
+	_press("ui_up")
+	_press("ui_focus_prev")
+	assert_bool(screen.seen_only).is_true()
+	assert_dict(screen.selected()).contains_key_value("species", &"venusaur")
+	screen.close()
+	assert_bool(_open().seen_only).is_true()
+
+
+func test_the_list_key_does_nothing_without_an_action() -> void:
+	_world.config.get_config(&"pokedex").load_data({"actions": {"list": ""}}, "test")
+	_world.pokedex.see(&"ivysaur")
+	var screen := _open()
+	_press("ui_focus_prev")
+	assert_bool(screen.seen_only).is_false()
+	assert_int(screen.rows().size()).is_equal(2)
+
+
+func test_confirm_on_a_species_not_seen_or_on_no_species_buzzes() -> void:
+	var sounds := _sounds()
+	_world.pokedex.see(&"ivysaur")
+	var screen := _open()
+	_press("ui_accept")
+	assert_object(_world.screens.top()).is_same(screen)
+	assert_array(sounds.played).is_equal([&"buzzer"])
+	screen.close()
+	_world.pokedex.forget(&"ivysaur")
+	_seen_only()
+	screen = _open()
+	assert_array(screen.rows()).is_empty()
+	_press("ui_accept")
+	_press("ui_down")
+	assert_object(_world.screens.top()).is_same(screen)
+	assert_array(sounds.played).is_equal([&"buzzer", &"buzzer"])
+
+
+func test_quiet_moves_take_the_keys_without_the_cursor_sound() -> void:
+	var quiet: Array[bool] = []
+	var record := func(event: InputEvent) -> void: quiet.append(event.has_meta(&"quiet"))
+	_world.screens.input_taken.connect(record)
+	_world.pokedex.see(&"bulbasaur")
+	_world.pokedex.see(&"charmander")
+	var screen := _open()
+	_press("ui_down")
+	screen.quiet_moves = true
+	_press("ui_down")
+	_press("ui_right")
+	_press("ui_accept")
+	var entry := _entry()
+	_press("ui_down")
+	entry.quiet_moves = true
+	_press("ui_down")
+	# The forms key plays its own sound; a species not seen, the buzzer.
+	_press("ui_focus_next")
+	_press("ui_cancel")
+	_press("ui_up")
+	_press("ui_accept")
+	assert_array(quiet).is_equal([false, true, true, false, false, true, true, false, true, true])
+	_world.screens.input_taken.disconnect(record)
+
+
+func _two_forms() -> void:
+	var bulbasaur := _world.species.find(&"bulbasaur")
+	var plain := bulbasaur.forms[0]
+	plain.female_rate = 50.0
+	plain.pictures[&"front_female"] = (ImageTexture.create_from_image(
+		Image.create(3, 3, false, Image.FORMAT_RGBA8)
+	))
+	var second := WgSpeciesForm.new()
+	second.form = 1
+	second.name = "Bulbasaur One"
+	second.types.assign([&"bug"])
+	second.weight = 12.5
+	second.height = 1.25
+	second.pictures = {
+		&"front": ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGBA8))
+	}
+	var unseen := second.duplicate() as WgSpeciesForm
+	unseen.form = 2
+	var mega := second.duplicate() as WgSpeciesForm
+	mega.form = 30
+	bulbasaur.forms.append_array([second, unseen, mega])
+
+
+func test_the_forms_key_goes_through_the_forms_seen_and_a_female_picture() -> void:
+	_two_forms()
+	var sounds := _sounds()
+	_world.pokedex.catch(&"bulbasaur")
+	_world.pokedex.see(&"bulbasaur", 1)
+	_world.pokedex.see(&"bulbasaur", 30)
+	_open()
+	_press("ui_accept")
+	var entry := _entry()
+	var form := _world.species.find(&"bulbasaur").forms[0]
+	assert_array(entry.forms).is_equal(
+		[{"form": 0, "female": false}, {"form": 0, "female": true}, {"form": 1, "female": false}]
+	)
+	var shown := entry.get_node("Picture") as TextureRect
+	assert_object(shown.texture).is_same(form.pictures[&"front"])
+	_press("ui_focus_next")
+	assert_object(shown.texture).is_same(form.pictures[&"front_female"])
+	_press("ui_focus_next")
+	assert_str(_label(entry, "Title")).is_equal("001  Bulbasaur One")
+	assert_str(_label(entry, "Details/Types")).is_equal("bug")
+	assert_str(_label(entry, "Details/Weight")).is_equal("Weight: 12.5 kg")
+	assert_dict(entry.shown_row()).contains_key_value("form", 1)
+	_press("ui_focus_next")
+	assert_str(_label(entry, "Title")).is_equal("001  Bulbasaur")
+	assert_array(sounds.played).is_equal([&"confirm", &"confirm", &"confirm"])
+
+
+func test_the_forms_key_buzzes_with_a_single_form_and_a_one_gender_species() -> void:
+	_two_forms()
+	_world.species.find(&"bulbasaur").forms[0].female_rate = 100.0
+	var sounds := _sounds()
+	_world.pokedex.see(&"bulbasaur")
+	_open()
+	_press("ui_accept")
+	assert_array(_entry().forms).is_equal([{"form": 0, "female": false}])
+	_press("ui_focus_next")
+	assert_array(sounds.played).is_equal([&"buzzer"])
+	_press("ui_cancel")
+	_world.species.find(&"bulbasaur").forms[0].female_rate = 0.0
+	_press("ui_accept")
+	assert_array(_entry().forms).is_equal([{"form": 0, "female": false}])
+
+
+func test_the_entry_starts_on_the_form_seen_when_the_listed_one_was_not() -> void:
+	_two_forms()
+	_world.pokedex.see(&"bulbasaur", 1)
+	_open()
+	_press("ui_accept")
+	assert_str(_label(_entry(), "Title")).is_equal("001  Bulbasaur One")
+
+
+func test_the_entry_opened_on_a_form_starts_on_it() -> void:
+	_two_forms()
+	_world.pokedex.catch(&"bulbasaur")
+	_world.pokedex.catch(&"bulbasaur", 1)
+	var row := {"species": &"bulbasaur", "form": 1, "number": 1, "seen": true, "caught": true}
+	_world.screens.open(&"pokedex_entry", {"rows": [row], "index": 0})
+	assert_int(_entry().form_shown).is_equal(2)
+	assert_str(_label(_entry(), "Title")).is_equal("001  Bulbasaur One")
+
+
+func test_the_cry_key_cries_the_form_shown_and_the_entry_may_not_cry_as_it_shows() -> void:
+	_two_forms()
+	var cries: Array[AudioStreamWAV] = []
+	for form: WgSpeciesForm in _world.species.find(&"bulbasaur").forms.slice(0, 2):
+		var stream := AudioStreamWAV.new()
+		stream.mix_rate = 8000
+		var data := PackedByteArray()
+		data.resize(4000)
+		stream.data = data
+		form.pictures[&"cry"] = stream
+		cries.append(stream)
+	_world.pokedex.see(&"bulbasaur")
+	_world.pokedex.see(&"bulbasaur", 1)
+	_world.pokedex.see(&"ivysaur")
+	_open()
+	_press("ui_down")
+	_press("ui_accept")
+	var entry := _entry()
+	var player := entry.get_node("Cry") as AudioStreamPlayer
+	entry.cry_on_open = false
+	player.stop()
+	_press("ui_up")
+	assert_bool(player.playing).is_false()
+	_press("ui_focus_prev")
+	assert_object(player.stream).is_same(cries[0])
+	assert_bool(player.playing).is_true()
+	_press("ui_focus_next")
+	_press("ui_focus_next")
+	_press("ui_focus_prev")
+	assert_object(player.stream).is_same(cries[1])
+
+
+func test_the_weight_and_the_height_take_the_language_s_decimal_point() -> void:
+	var translation := Translation.new()
+	translation.locale = "fr"
+	translation.add_message("wg.pokedex.weight", "Poids : {weight} kg")
+	translation.add_message("wg.pokedex.height", "Taille : {height} m")
+	translation.add_message("wg.decimal_point", ",")
+	TranslationServer.add_translation(translation)
+	_world.texts.language = "fr"
+	_world.pokedex.catch(&"bulbasaur")
+	_open()
+	_press("ui_accept")
+	var entry := _entry()
+	assert_str(_label(entry, "Details/Weight")).is_equal("Poids : 6,9 kg")
+	assert_str(_label(entry, "Details/Height")).is_equal("Taille : 0,7 m")
+	assert_str(entry.number_text(0.7, 2)).is_equal("0,70")
+	assert_str(entry.number_text(12.0, 0)).is_equal("12")
+	TranslationServer.remove_translation(translation)
+
+
+func test_up_and_down_may_go_round_the_species_seen() -> void:
+	_world.pokedex.see(&"ivysaur")
+	_world.pokedex.see(&"charmander")
+	_world.pokedex.see(&"beedrill")
+	var screen := _open()
+	_press("ui_down")
+	_press("ui_accept")
+	var entry := _entry()
+	entry.wraps = true
+	_press("ui_up")
+	assert_str(_label(entry, "Title")).is_equal("015  Beedrill")
+	_press("ui_down")
+	assert_str(_label(entry, "Title")).is_equal("002  Ivysaur")
+	_press("ui_down")
+	assert_str(_label(entry, "Title")).is_equal("004  Charmander")
+	assert_object(screen).is_not_null()
+
+
+func test_a_lone_species_seen_stays_when_going_round() -> void:
+	_two_forms()
+	_world.pokedex.see(&"bulbasaur")
+	_world.pokedex.see(&"bulbasaur", 1)
+	_open()
+	_press("ui_accept")
+	var entry := _entry()
+	entry.wraps = true
+	_press("ui_focus_next")
+	_press("ui_down")
+	_press("ui_up")
+	assert_array([entry.index, entry.form_shown]).is_equal([0, 1])
+
+
+func test_a_game_may_place_the_view_its_own_way_the_first_cards_empty() -> void:
+	_world.screens.register(&"pokedex", "res://tests/support/centred_pokedex_screen.tscn")
+	_world.pokedex.see(&"beedrill")
+	var screen := _open() as _Centred
+	assert_array(_rows(screen)).is_equal(
+		["[   001  -----]", "   002  -----", "   003  -----", "   004  -----", "   005  -----"]
+	)
+	assert_bool((screen.get_node("List/Rows").get_child(0) as Control).visible).is_false()
+	assert_int(screen.shown().size()).is_equal(5)
+	assert_float((screen.get_node("List/Bar") as ScrollBar).value).is_equal(0.0)
+	var filled := screen.filled
+	# The view stays: the cards are not filled again.
+	_press("ui_down")
+	assert_int(screen.filled).is_equal(filled)
+	_press("ui_down")
+	assert_array(_rows(screen)).is_equal(
+		[
+			"   001  -----",
+			"   002  -----",
+			"[   003  -----]",
+			"   004  -----",
+			"   005  -----",
+			"   006  -----"
+		]
+	)
+	assert_int(screen.filled).is_equal(filled + 6)
+
+
+class Sounds:
+	extends WgAudioService
+	var played: Array[StringName] = []
+
+	func play(role: StringName) -> void:
+		played.append(role)

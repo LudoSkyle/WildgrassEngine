@@ -241,6 +241,36 @@ func test_an_empty_list_of_pokedexes_is_corrected() -> void:
 	)
 
 
+func test_the_screens_keys_keep_the_defaults_unless_given_and_drop_unknown_ones() -> void:
+	_world.sandbox.write_json(
+		"config/pokedex.json", {"actions": {"list": "", "forms": "test_forms", "zoom": "ui_up"}}
+	)
+	var config := _world.pokedex.config()
+	assert_dict(config.actions).is_equal(
+		{"list": "", "forms": "test_forms", "cry": "ui_focus_prev"}
+	)
+	assert_array(_world.logged).is_equal(["WARN pokedex.json: actions: unknown key 'zoom'"])
+
+
+func test_a_screen_key_needs_its_input_action_the_missing_one_logged_once() -> void:
+	_world.sandbox.write_json(
+		"config/pokedex.json", {"actions": {"list": "", "forms": "test_missing"}}
+	)
+	var event := InputEventAction.new()
+	event.action = &"ui_focus_prev"
+	event.pressed = true
+	var pokedex := _world.pokedex
+	assert_bool(pokedex.is_action(event, "cry")).is_true()
+	assert_bool(pokedex.is_action(event, "list")).is_false()
+	assert_bool(pokedex.is_action(event, "zoom")).is_false()
+	event.action = &"test_missing"
+	assert_bool(pokedex.is_action(event, "forms")).is_false()
+	assert_bool(pokedex.is_action(event, "forms")).is_false()
+	assert_array(_world.logged).is_equal(
+		["WARN no input action 'test_missing' (pokedex config, actions.forms)"]
+	)
+
+
 func test_saved_and_restored_whole_a_new_game_seeing_nothing() -> void:
 	_world.pokedex.register(_dex(&"kanto", [&"bulbasaur", &"rattata"]))
 	var pokedex := _world.pokedex

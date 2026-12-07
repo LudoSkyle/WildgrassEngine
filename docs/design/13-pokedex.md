@@ -77,30 +77,54 @@ menu's `pokedex` entry, before Bag, shown while the `pokedex` config's
 - **The list**: a row per species of the Pokédex shown, its number and its
   name, marked seen or caught; a species never seen is a row of dashes.
   `hide_after_last_seen` (true): the list stops at the last species seen;
-  nothing seen, every row in dashes. Beside it, the species under the
+  nothing seen, every row in dashes. With the config's `seen_only`, it
+  opens on the species seen only (the reference's list), and the config's
+  `list` key shows every species, or the species seen again, the cursor
+  kept on the same species (else on the nearest row); each opening starts
+  on the species seen again. Beside it, the species under the
   cursor (its front picture once seen) and the counts seen and caught.
 - **Only the rows in view are drawn.** The reference makes six buttons
   once and fills them with the creatures around the cursor as it moves,
   with a scroll bar for the place in the list. We do the same:
   `shown_rows` cards (6, as many as fit), made once as the screen opens and filled with
   the rows in view; the view moves as little as it can to keep the cursor
-  in it, the cards filled again only when it moves; a scroll bar
+  in it (`_first_in_view(at, first)`, a game's scene may place it its own
+  way: the reference keeps the cursor on the third card, the first cards
+  empty near the top), the cards filled again only when it moves; a scroll bar
   (`scroll_bar`) shows where the view stands. Before, a card was made for
   every row at each opening: 807 for the sample's national Pokédex,
   about 50 ms.
 - Up and down move one row, going round; left and right ten; confirm on a
-  species seen opens its entry; cancel closes. With several Pokédexes, the
+  species seen opens its entry, on one never seen (or an empty list) it
+  plays the `buzzer` sound; cancel closes. With several Pokédexes, the
   `switch` action of the config (none by default) shows the next one.
+  `quiet_moves`: the moves make no `cursor` sound (the reference's are
+  silent).
 - **The entry**, `pokedex_entry` (`WgPokedexEntryScreen`): the picture, the
   number and the name; once caught, the genus, the types (their names), the
-  height, the weight and the description, else question marks. The species
-  cries as it opens. Up and down go to the species seen before or after,
-  stopping at the ends; cancel goes back to the list, on that species. It
-  is given the list's `rows` and the `index` shown.
+  weight, the height and the description, else question marks. The species
+  cries as it opens (`cry_on_open`), and at the config's `cry` key. Up and
+  down go to the species seen before or after, stopping at the ends
+  (`wraps`: going round, as the reference does); cancel goes back to the
+  list, on that species. It is given the list's `rows` and the `index`
+  shown.
+- **Forms**: the config's `forms` key shows the next form seen of the
+  species, up to `max_form` (29: Studio numbers Mega Evolutions and other
+  battle forms from 30), each followed by its female picture when it has
+  one and the species is not all one gender (a female rate from 1 to 99);
+  the entry opens on the form listed, else on the first seen. With a
+  single one, the `buzzer` sound. The name shown is the form's if it has
+  one, the picture, types, weight, height, description and cry are the
+  form's.
+- **Weight and height** are two labels, `wg.pokedex.weight` (`{weight}`, in
+  kilograms) and `wg.pokedex.height` (`{height}`, in metres), written with
+  `size_decimals` figures (1) and the language's decimal point,
+  `wg.decimal_point` (`,` in French, where the reference writes `310.00`).
 - A game's scenes extend them: the cards (`_make_card()`, an empty one;
   `_show_row(card, row)`, a row on it, `{}` past the list's end;
   `_show_selected(card, selected)`), the species beside the list
-  (`_show_species(row)`), the entry's fields (`_show_entry(row)`); `rows()`
+  (`_show_species(row)`), what the entry is given (`_entry_args()`), the
+  entry's fields (`_show_entry(row)`); `rows()`
   gives each row's `{species, form, number, seen, caught}`, `shown()` the
   rows in view.
 
@@ -113,6 +137,8 @@ menu's `pokedex` entry, before Bag, shown while the `pokedex` config's
 | `dexes` | `["national"]` | the Pokédexes of a new game |
 | `condition` | `""` | the menu entry shows while it holds |
 | `switch` | `""` | the input action showing the next Pokédex |
+| `seen_only` | `false` | the list opens on the species seen only |
+| `actions` | `{"list": "ui_focus_prev", "forms": "ui_focus_next", "cry": "ui_focus_prev"}` | the screens' own keys (Studio's Y on the list, X and Y on the entry); empty: the key does nothing; an unknown one is dropped, logged; an input action Godot does not have is logged once |
 
 ## A Studio project
 
@@ -121,6 +147,7 @@ menu's `pokedex` entry, before Bag, shown while the `pokedex` config's
 | `Data/Studio/dex/<dbSymbol>.json`: `dbSymbol`, `startId`, `creatures` | a `WgDex`: `id`, `start`, `creatures` |
 | `csv`: `csvFileId`, `csvTextIndex` | `name`, that text |
 | `regional.json` there | the `pokedex` config's `dexes`: `["regional"]` |
+| the list of the species seen, every species at Y | the `pokedex` config's `seen_only`: true |
 
 A Pokédex of the game's own wins over Studio's.
 
@@ -143,7 +170,8 @@ A Pokédex of the game's own wins over Studio's.
 - Where a species lives (Studio's world maps and zones): with encounters
   and zones.
 - Times caught and fought: with catching and battles.
-- Searching and sorting the list.
+- Searching and sorting the list (the reference has neither: its key for
+  searching says so and does nothing).
 
 ## Tests
 
@@ -161,9 +189,20 @@ dashes, every row when nothing is seen, the header and the side, moving
 round and by ten, closing; six cards made once for a long list, filled
 with the rows in view as the view moves as little as it can, the scroll
 bar, a short list hiding the cards past its end and the bar, the cards
-fitting the list; the entry of a species seen, its fields once
-caught, question marks before, going to the species seen before or after
-and stopping, back on that species, its cry; the switch action, a single
+fitting the list; the seen-only list, its key turning to every species
+and back on the same one, the key with no action, the buzzer on a species
+never seen or an empty list, quiet moves; the entry of a species seen, its
+fields once caught, question marks before, going to the species seen
+before or after and stopping, or round, a lone species staying, back on
+that species, its cry as it opens or not, the cry key crying the form
+shown; the forms key through the forms seen and a female picture, the
+buzzer with a single form or a one-gender species, the entry opening on
+the form seen; the weight and height in the language's decimal point;
+the screens' keys from the config, defaults kept, an unknown one dropped,
+a missing input action logged once; a game's scene placing the view its
+own way, the first cards empty, filled again only when the view moves;
+the entry opened on a form starting on it; the switch action, a single
 Pokédex keeping the cursor; texts in the language; the pause menu's entry
 and the engine's screens. Studio's Pokédexes, the regional one shown
-first, the national one without it, a broken file logged, a game's winning.
+first, the national one without it, a broken file logged, a game's winning;
+the list of the species seen.

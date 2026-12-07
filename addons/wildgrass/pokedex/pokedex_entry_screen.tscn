@@ -57,7 +57,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 12
 auto_translate_mode = 2
 
-[node name="Size" type="Label" parent="Details"]
+[node name="Weight" type="Label" parent="Details"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+auto_translate_mode = 2
+
+[node name="Height" type="Label" parent="Details"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 auto_translate_mode = 2

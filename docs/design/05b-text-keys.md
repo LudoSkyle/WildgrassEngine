@@ -284,7 +284,9 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 |---|---|---|
 | `wg.pokedex.national` | National Pokédex | `100063:0` |
 | `wg.pokedex.header` | {dex}   Seen {seen}   Caught {caught} | — |
-| `wg.pokedex.size` | Height {height} m   Weight {weight} kg | — |
+| `wg.pokedex.weight` | Weight: {weight} kg | `9000:70` |
+| `wg.pokedex.height` | Height: {height} m | `9000:71` |
+| `wg.decimal_point` | . (between a number's units and its decimals; `,` in French) | — |
 
 ## Wild Pokémon
 

@@ -1,11 +1,13 @@
 ## The Pokédex: a row per species of the Pokédex shown, its number and name
 ## once seen, and beside it the species under the cursor and the counts. Up
 ## and down move one row, going round; left and right ten; confirm opens the
-## entry of a species seen; cancel closes. However long the list, only
-## `shown_rows` cards are made, once, and filled with the rows in view as
-## the cursor moves. The engine's scene uses Godot's default theme; a game's
-## extends it (`_make_card()`, `_show_row()`, `_show_selected()`,
-## `_show_species()`) and points `wildgrass/screens/pokedex` to it.
+## entry of a species seen (the `buzzer` sound on another); the config's
+## `list` key shows the species seen only, or every species; cancel closes.
+## However long the list, only `shown_rows` cards are made, once, and filled
+## with the rows in view as the cursor moves. The engine's scene uses
+## Godot's default theme; a game's extends it (`_make_card()`,
+## `_show_row()`, `_show_selected()`, `_show_species()`, `_first_in_view()`,
+## `_entry_args()`) and points `wildgrass/screens/pokedex` to it.
 ##
 ## Opened by the pause menu; it reads the engine's `pokedex`, `species`,
 ## `texts` and `dialogue` in its `services`.
@@ -23,6 +25,9 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 @export var page := 10
 ## The rows in view at once: the cards made.
 @export var shown_rows := 6
+## The cursor moves without the `cursor` sound (the reference's list is
+## silent).
+@export var quiet_moves := false
 
 @export_group("Nodes")
 ## The container the cards are added to.
@@ -49,11 +54,17 @@ var dialogue: _Dialogue
 var texts: _Texts
 ## The index of the row under the cursor.
 var cursor := 0
+## The list shows the species seen only: the config's `seen_only` as the
+## screen opens, turned by the `list` key.
+var seen_only := false
 
 var _rows: Array[Dictionary] = []
 var _cards: Array[Control] = []
-## The row in the first card.
+## The row in the first card; before the first row, the first cards are
+## empty.
 var _first := 0
+## The cards are to be filled again, whatever the view.
+var _stale := true
 var _busy := false
 
 
@@ -66,6 +77,7 @@ func _on_open(_args: Dictionary) -> void:
 		push_error("pokedex screen: no pokedex, species, dialogue or texts service")
 		close()
 		return
+	seen_only = pokedex.config().seen_only
 	refresh()
 
 
@@ -84,6 +96,8 @@ func _on_input(event: InputEvent) -> bool:
 		_move_by(-page)
 	elif dialogue.is_action(event, "right"):
 		_move_by(page)
+	elif pokedex.is_action(event, "list"):
+		_turn_list()
 	elif _is_switch(event):
 		_switch()
 	else:
@@ -101,7 +115,8 @@ func selected() -> Dictionary:
 	return _rows[cursor] if cursor < _rows.size() else {}
 
 
-## Builds the rows again from what was seen.
+## Builds the rows again from what was seen: the species seen only, or
+## every species.
 func refresh() -> void:
 	_rows.clear()
 	var last_seen := -1
@@ -109,6 +124,8 @@ func refresh() -> void:
 		var row := entry.duplicate()
 		row["seen"] = pokedex.is_seen(entry["species"])
 		row["caught"] = pokedex.is_caught(entry["species"])
+		if seen_only and not row["seen"]:
+			continue
 		if row["seen"]:
 			last_seen = _rows.size()
 		_rows.append(row)
@@ -133,7 +150,7 @@ func refresh() -> void:
 			}
 		)
 	cursor = clampi(cursor, 0, maxi(_rows.size() - 1, 0))
-	_first = -1
+	_stale = true
 	_show_cursor()
 
 
@@ -142,11 +159,11 @@ static func number_text(row: Dictionary) -> String:
 	return "%03d" % int(row.get("number", 0))
 
 
-## The row in each card: the cards in view, from `first`.
+## The rows in the cards, in order: the rows in view.
 func shown() -> Array[Dictionary]:
 	var in_view: Array[Dictionary] = []
 	for slot in _cards.size():
-		if _first + slot < _rows.size():
+		if _first + slot >= 0 and _first + slot < _rows.size():
 			in_view.append(_rows[_first + slot])
 	return in_view
 
@@ -199,9 +216,28 @@ func _show_species(row: Dictionary) -> void:
 		shown_name.text = texts.label(species.find(row["species"]).name) if seen else ""
 
 
+## What the entry is opened with: the list's `rows` and the `index` of the
+## one under the cursor; a game's scene may give its own more.
+func _entry_args() -> Dictionary:
+	return {"rows": _rows.duplicate(), "index": cursor}
+
+
+## The row in the first card for the cursor at `at`, the view's first row
+## being `first`; below 0, the first cards stay empty. The engine's moves
+## the view as little as it can to keep the cursor in it.
+func _first_in_view(at: int, first: int) -> int:
+	var shown_first := clampi(first, 0, maxi(_rows.size() - _cards.size(), 0))
+	if at < shown_first:
+		return at
+	if at >= shown_first + _cards.size():
+		return at - _cards.size() + 1
+	return shown_first
+
+
 func _move_round(step: int) -> void:
 	if _rows.is_empty():
 		return
+	_quiet_move()
 	cursor = wrapi(cursor + step, 0, _rows.size())
 	_show_cursor()
 
@@ -209,22 +245,26 @@ func _move_round(step: int) -> void:
 func _move_by(step: int) -> void:
 	if _rows.is_empty():
 		return
+	_quiet_move()
 	cursor = clampi(cursor + step, 0, _rows.size() - 1)
 	_show_cursor()
 
 
-## Moves the view to keep the cursor in it, as little as it can; fills
-## the cards again only when the view moved.
+func _quiet_move() -> void:
+	if quiet_moves:
+		take_quietly()
+
+
+## Moves the view to keep the cursor in it (`_first_in_view()`); fills the
+## cards again only when the view moved.
 func _show_cursor() -> void:
-	var first := clampi(_first, 0, maxi(_rows.size() - _cards.size(), 0))
-	if cursor < first:
-		first = cursor
-	elif cursor >= first + _cards.size():
-		first = cursor - _cards.size() + 1
-	if first != _first:
+	var first := _first_in_view(cursor, _first)
+	if first != _first or _stale:
 		_first = first
+		_stale = false
 		for slot in _cards.size():
-			_show_row(_cards[slot], _rows[first + slot] if first + slot < _rows.size() else {})
+			var at := first + slot
+			_show_row(_cards[slot], _rows[at] if at >= 0 and at < _rows.size() else {})
 	for slot in _cards.size():
 		_show_selected(_cards[slot], _first + slot == cursor)
 	var bar := get_node_or_null(scroll_bar) as ScrollBar
@@ -236,14 +276,27 @@ func _show_cursor() -> void:
 	_show_species(selected())
 
 
+## The species seen only, or every species: the cursor stays on its
+## species if the other list has it, else as near as it can.
+func _turn_list() -> void:
+	var on: StringName = selected().get("species", &"")
+	seen_only = not seen_only
+	refresh()
+	for at in _rows.size():
+		if _rows[at]["species"] == on:
+			cursor = at
+			_show_cursor()
+			return
+
+
 func _open_entry() -> void:
 	var row := selected()
 	if not row.get("seen", false):
+		take_quietly()
+		if services.audio != null:
+			services.audio.play(&"buzzer")
 		return
-	var entry := (
-		services.screens.open(&"pokedex_entry", {"rows": _rows.duplicate(), "index": cursor})
-		as WgPokedexEntryScreen
-	)
+	var entry := services.screens.open(&"pokedex_entry", _entry_args()) as WgPokedexEntryScreen
 	if entry == null or entry.is_closed():
 		return
 	_busy = true
