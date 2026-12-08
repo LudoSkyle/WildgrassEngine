@@ -192,8 +192,8 @@ func test_a_map_names_a_studio_group_and_never_shiny_holds() -> void:
 	_world.map().add_child(node)
 	_world.config.get_config(&"encounters").load_data({"shiny_rate": 1}, "test")
 	var pokemon := _world.encounters.draw(&"grass")
-	assert_array([pokemon["species"], pokemon["level"], pokemon["shiny"]]).is_equal(
-		[&"ditto", 12, false]
+	assert_array([pokemon["species"], pokemon["level"], pokemon["shiny_rate"]]).is_equal(
+		[&"ditto", 12, -1]
 	)
 
 
