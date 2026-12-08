@@ -309,7 +309,9 @@ places with Studio's pictures.
 - **The battle's box** is the screen's own, not the dialogue's: it shares
   its space with the menu. Its words are the texts' (`texts.label`, the
   values too: a move's name may be a key), written at the player's message
-  speed; a message closes on Confirm or after the `battle` config's
+  speed, holding at its `[pause=seconds]` as a message box does (Studio's
+  `[WAIT n]`; the other tags of the engine and the game are taken out,
+  never shown); a message closes on Confirm or after the `battle` config's
   `message_seconds` (2 s, the reference's 120 frames).
 
 - **The HP gauge**, as the reference's: green at 50 % and more, yellow
