@@ -66,6 +66,12 @@ var dialogue: WgDialogueService:
 ## frame, as a list's text options set them.
 var message_place := "bottom"
 var message_frame := true
+## The frame the lists' messages show in until changed, a style of the box
+## (`MessageFrame_<style>`), over the player's (`WgDialogueService.style`);
+## empty: the player's. A game's lasting frame (Studio's
+## `$game_system.windowskin_name`); a message without its frame stays bare,
+## a message's own options win. None on a new game or a game loaded.
+var message_style := ""
 var clock: _Clock
 ## The texts service, for scripts' words (feature 22); null without one.
 var texts: WgTextsService
@@ -294,6 +300,8 @@ func message_options() -> Dictionary:
 	var options := {"place": message_place}
 	if not message_frame:
 		options["style"] = "transparent"
+	elif not message_style.is_empty():
+		options["style"] = message_style
 	return options
 
 
@@ -426,6 +434,7 @@ func stop_all(_saved: Dictionary = {}) -> void:
 	_common_parallel.clear()
 	commons.wanted = 0
 	lists.unlock()
+	message_style = ""
 	# Routes imposed and paths end; the events' own ways of moving stay: a
 	# game loaded after its map is built keeps its characters walking.
 	routes.stop_all()

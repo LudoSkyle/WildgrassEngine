@@ -1184,6 +1184,34 @@ options`: the menu's slide, then the options at once, no frame mixed.
 The 16 ticks into and out of a screen over the map are read from the
 reference's code; no burst of them taken yet.
 
+## Step 17: the frame until changed
+
+Studio's scripts change the frame of every message after them,
+`$game_system.windowskin_name = 'm_22'`, until `= nil`: the reference's
+system skin, which its messages and their choices show in unless a
+message gives its own (`windowskin_overwrite`, step 14). The engine gives
+every game the same: the events' `message_style` (feature 21), a lists'
+messages' frame over the player's, put in `message_options()`. A message
+without its frame (the text options) stays bare; a script's window for one
+message wins; a new game or a game loaded starts without it. The word:
+`game_system.windowskin_name` (`studio_game_system.gd`), `null` or empty
+giving the player's frame back; read, that skin, else the player's.
+
+The Sample: the stone's puzzle (map014) and the battle arena (map017) show
+their messages and choices in `m_22`, then give the player's frame back;
+from the reference's code and the Sample's events, not captured.
+
+### What we do better
+
+- **`nil` gives the player's frame back.** The reference's getter answers
+  `'message'` for `nil`, and its options write the player's frame into
+  that same skin: after a script's `nil`, the frame the player chose is
+  lost until the options are set again. Here the player's frame stays its
+  own (the dialogue's `style`), and `nil` drops only the script's.
+- **Not saved.** The reference keeps the skin in its saved system. Here,
+  as the text options' place and frame, it is not saved: every Sample's
+  script gives it back in the same list.
+
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
@@ -1270,6 +1298,9 @@ frame, speaker's window and place for the next message alone, `auto_skip`
 going on without the key, a message under way keeping its own; the left
 at the bottom, the right and a point said; the frame dropped where
 messages show without theirs; nothing kept with no dialogue.
+The frame until changed: the skin for every next message and question,
+the player's back with `null`, a script's window winning for one message,
+a message without its frame bare, none after a new game or a load.
 The faces: a face and another from the right standing on the screen's
 bottom by the middle of their bottom, behind the frame; one without x
 beside the frame. Studio's face read as a portrait, its name first, the
