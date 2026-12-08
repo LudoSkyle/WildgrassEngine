@@ -22,17 +22,17 @@ var current: StringName = &"none":
 	set(value):
 		current = value
 		_tell()
-
-var _catalog: _Catalog
-var _none: WgWeather
-var _maps: WgMapsService
-var _shown: StringName = &"none"
 ## How strong the weather on is, 0 to 9 (an event's): how many of its
 ## particles fall and how opaque its layer (`WgWeatherLayer.power`).
 var power := 9:
 	set(value):
 		power = clampi(value, 0, 9)
 		_refresh()
+
+var _catalog: _Catalog
+var _none: WgWeather
+var _maps: WgMapsService
+var _shown: StringName = &"none"
 var _config: _ConfigRegistry
 
 
