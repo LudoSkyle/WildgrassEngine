@@ -99,7 +99,10 @@ Pokémon settings with the party.
   else the fallback locale's, else the first with a text; a cell Studio left
   untranslated (`[~ 0]`) is empty; `fr_FR` reads `fr`; a column differing
   from the Godot locale is mapped by the `studio` config's `columns`
-  (`{"ja": "kana"}`). A missing file or line gives `""`, logged once. The
+  (`{"ja": "kana"}`); an `index` column first is not a language, and an
+  empty line keeps its number. The import of Studio's events reads them
+  through the same reader (`studio_dialog_files.gd`), so a line number names
+  the same words in both. A missing file or line gives `""`, logged once. The
   module's editor side keeps these files as files (*Keep File*), not
   translations;
 - `{text:file:line}` in any text: a placeholder the layer adds;
