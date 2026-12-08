@@ -106,9 +106,14 @@ Pokémon settings with the party.
   module's editor side keeps these files as files (*Keep File*), not
   translations;
 - `{text:file:line}` in any text: a placeholder the layer adds;
-- Studio's `[VAR …]` tokens, rewritten by the `text_tokens` hook into
-  placeholders: `[VAR PKNICK(0001)]` → `{pknick_1}`, `[VAR NAME]` →
-  `{name}`; a token of digits alone (a format code) shows nothing;
+- Studio's codes, rewritten by the `text_tokens` hook as the import of
+  Studio's events writes them (`studio_codes.gd`, one converter for both
+  and for the labels below): `[VAR PKNICK(0001)]` → `{pknick_1}`,
+  `[VAR NAME]` → `{name}`; a token of digits alone (a format code),
+  `[VAR ITEMPLUR0]` and `[VAR iCOLOR2(0001)]` show nothing; a plural branch
+  `[VAR NUMBRNCH(000n,PPSS)]` → `{plural_n?more|one}`, a gender branch
+  `[VAR GENDBR(00FF,GGBB)]` → `{flag:switch_1?girl|boy}`; `[WAIT n]` →
+  `[pause=n/60]`;
 - the engine's keys shown with Studio's words: at install, the layer makes
   a Godot translation per column from a table of the engine's keys and their
   Studio lines (`wg.menu.bag` → `100014:2`, `wg.options.text_speed` →

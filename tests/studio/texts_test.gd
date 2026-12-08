@@ -138,3 +138,17 @@ func test_a_studio_text_and_studio_s_tokens_show_in_any_text() -> void:
 		. is_equal("The wild [lb]wait]Pikachu used Pound on Ludo!")
 	)
 	assert_array(_world.logged).is_equal(["WARN bad Studio text reference {text:abc:1}"])
+
+
+func test_studio_s_branches_and_pauses_show_in_any_text_as_the_import_converts_them() -> void:
+	(
+		assert_str(
+			_studio.tokens(
+				(
+					"[VAR GENDBR(00FF,0806)]fistonma fille, [VAR NUM2(0003)] Berr"
+					+ "[VAR NUMBRNCH(0003,0301)]yies[WAIT 30] [VAR ITEMPLUR0]![VAR iCOLOR2(0001)]"
+				)
+			)
+		)
+		. is_equal("{flag:switch_1?ma fille|fiston}, {num2_3} Berr{plural_3?ies|y}[pause=0.5] !")
+	)
