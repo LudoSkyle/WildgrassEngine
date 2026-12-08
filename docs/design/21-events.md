@@ -314,9 +314,15 @@ stays raw, counted by what it lacks; a GIF picture plays (step 4).
 Compiling a script takes some milliseconds: a list running several at
 its first run held its frame (a third of a second at the tower's
 welcome). As a map is built, its events' scripts (lists, conditions,
-routes' steps) are queued and compiled a few each frame, three
-milliseconds at most; one needed before is compiled then. One that does
-not compile is told with its place when it runs, once.
+routes' steps) are queued and compiled on the next frame, all together:
+each its own class inside one, so the project's script context, which
+every compile reads whole, is read once (89 scripts of a map in about
+17 ms, the time of one alone). That frame is inside the map's change
+while a transition covers the screen, else the first after the cut. One
+needed before is compiled then. A script holding a string over several
+lines is compiled alone (the inner class would indent it). If one does
+not compile, the rest are compiled by halves, a half each frame, down to
+the broken one alone, which is told with its place when it runs, once.
 
 A game loaded stops every list and every route a list imposed; the
 events' own ways of moving stay (they had been wiped: nobody walked after
