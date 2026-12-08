@@ -2133,8 +2133,8 @@ each with its banner:
 - Static and Flame Body (`poison_point.gd`'s table): a contact move of
   another, the holder standing, paralyzes or burns its user 3 times in
   10, drawn only when it could have that status;
-- Poison Touch: the holder's contact move poisons its standing target 3
-  times in 10, then "It poisoned {pokemon}!" (19:472) once given (the
+- Poison Touch: the holder's contact move, both standing, poisons its
+  target 3 times in 10, then "It poisoned {pokemon}!" (19:472) once given (the
   reference says it after a refusal too);
 - Gooey, Water Compaction and Anger Point (`blow_stage.gd`): a contact
   move's user -1 Speed (no launcher: Clear Body keeps it); +2 Defense

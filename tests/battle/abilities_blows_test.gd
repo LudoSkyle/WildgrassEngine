@@ -135,8 +135,8 @@ func test_poison_touch_poisons_the_target_of_its_contact_moves() -> void:
 		assert_array(_told_by(battle, touch.on_post_damage.bind(battle, foe, 1, own, scratch)))
 		. is_equal(["ability plainmon", "ability plainmon", "wg.battle.cannot.poison.wild"])
 	)
-	# Nothing drawn: another's move, no contact, on itself, a target that
-	# can't be poisoned.
+	# Nothing drawn: another's move, no contact, on itself, the holder down,
+	# a target that can't be poisoned.
 	foe.ability = &""
 	var state := battle.random.state
 	for hook: Callable in [
@@ -147,6 +147,10 @@ func test_poison_touch_poisons_the_target_of_its_contact_moves() -> void:
 		touch.on_post_damage.bind(battle, foe, 1, foe, scratch),
 	]:
 		assert_array(_told_by(battle, hook)).is_empty()
+	var hp := own.hp
+	own.hp = 0
+	touch.on_post_damage(battle, foe, 1, own, scratch)
+	own.hp = hp
 	foe.types.assign([&"steel"])
 	touch.on_post_damage(battle, foe, 1, own, scratch)
 	assert_int(battle.random.state).is_equal(state)
