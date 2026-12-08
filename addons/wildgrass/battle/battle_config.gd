@@ -108,6 +108,11 @@ const _SKY_REACHING: Array[String] = [
 ## 0: none.
 @export var defeat_common_event := 0
 
+@export_group("Trainers")
+## Held items that double the money won from a trainer, held by one of the
+## player's Pokémon that met a foe (the Amulet Coin, the Luck Incense).
+@export var prize_items: Array[String] = ["amulet_coin", "luck_incense"]
+
 @export_group("Catching")
 ## The catch rate's status factor, by status (the reference's).
 @export var catch_status_rates: Dictionary[String, float] = {

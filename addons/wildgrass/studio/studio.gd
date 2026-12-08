@@ -380,9 +380,14 @@ const LABEL_BREAKS: Array[String] = ["wg.summary.met"]
 ## The labels whose plural branches say their singular, their `.wild` and
 ## `.foe` lines too: the player is one (feature 33's "{player} used
 ## {item}.", a plural in French); a held item is one (Quick Claw's and
-## White Herb's words, step 6fc).
+## White Herb's words, step 6fc); the trainer is one (step 7; two at step
+## 8).
 const LABEL_SINGULAR: Array[String] = [
-	"wg.battle.item.used", "wg.battle.quick_claw", "wg.battle.white_herb"
+	"wg.battle.item.used",
+	"wg.battle.quick_claw",
+	"wg.battle.white_herb",
+	"wg.battle.trainer.challenge",
+	"wg.battle.trainer.sent_out",
 ]
 ## The labels whose line's last number is the placeholder given: a box's
 ## name, Studio's second box ("Box 2", "ボックス２") said for any number.
@@ -794,7 +799,8 @@ func _add_translations() -> void:
 
 
 ## `line` with its `[VAR …]` codes as the engine's placeholders of
-## `LABEL_VALUES`, the others left out. Its pauses (`[WAIT n]`) are the
+## `LABEL_VALUES` (a value naming several, each one's), the others left
+## out. Its pauses (`[WAIT n]`) are the
 ## game's texts' (`text_tokens`), as any Studio text's.
 func _label_codes(label: String, line: String) -> String:
 	var named: Dictionary = LABEL_VALUES.get(label, _battle_values.get(label, {}))
@@ -816,7 +822,11 @@ func _label_codes(label: String, line: String) -> String:
 		said = _printf.sub(said, "{%s}" % LABEL_FORMATS[label])
 	for found: RegExMatch in _codes.search_all(line):
 		var value: Variant = _named(named, found.get_string(1))
-		said = said.replace(found.get_string(), "{%s}" % value if value != null else "")
+		# Several names: each one's placeholder, spaced (a trainer's class and
+		# name, one code in French).
+		said = said.replace(
+			found.get_string(), "{%s}" % str(value).replace(" ", "} {") if value != null else ""
+		)
 	if label in LABEL_BREAKS:
 		said = _breaks.sub(said, "$1\n", true)
 	return said

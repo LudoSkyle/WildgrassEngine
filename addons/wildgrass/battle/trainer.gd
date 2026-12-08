@@ -1,0 +1,55 @@
+## A trainer the player fights (feature 33, step 7): who it is, its
+## Pokémon, its bag, its mind, its money, its words, its pictures and
+## musics. Its Pokémon are made fresh for each battle. Its texts are
+## labels (`Wildgrass.texts.label()`): a key or words. The game's folder
+## `trainers` holds them (`<id>.tres`), read at start.
+class_name WgTrainer
+extends Resource
+
+@export var id: StringName = &""
+## Its class ("Youngster") and its name ("Joey").
+@export var title := ""
+@export var name := ""
+## Its Pokémon, in order, each the maker's options (`Wildgrass.pokemon.make`)
+## with its `species` and its `level`, or a level drawn from `min_level` to
+## `max_level`: `form`, `shiny`, `shiny_rate`, `gender`, `nature`,
+## `ability`, `held_item`, `moves`, `ivs`, `evs`, `friendship`,
+## `nickname`, `ball`.
+@export var party: Array[Dictionary] = []
+## The items it may use in battle and how many: its AI's (a copy each
+## battle).
+@export var bag: Dictionary[StringName, int] = {}
+## Its AI's level, 0 to 7: what it sees and may do (the `battle` config's
+## `ai_levels`).
+@export_range(0, 7) var ai := 1
+## The money won from it: this times its last Pokémon's level.
+@export var money := 0
+## What it says once the player won, and once the player lost; empty:
+## nothing.
+@export_multiline var won_text := ""
+@export_multiline var lost_text := ""
+## Its picture in battle.
+@export var picture: Texture2D
+## Its musics (names in the music folder): its battle's, once the player
+## won, once the player lost, as it spots the player. Empty: the `audio`
+## config's (`trainer_battle`, `trainer_victory`, none, `trainer_eye`).
+@export var music: StringName = &""
+@export var won_music: StringName = &""
+@export var lost_music: StringName = &""
+@export var eye_music: StringName = &""
+
+
+## Its Pokémon, made by `maker` as its rows say: a range's level drawn.
+## A row of an unknown species is left out, logged by the maker.
+func make_party(maker: WgPokemonService) -> Array[WgPokemon]:
+	var made: Array[WgPokemon] = []
+	for row in party:
+		var level := int(row.get("level", 0))
+		if row.has("min_level"):
+			var lowest := int(row["min_level"])
+			level = maker.draw(lowest, maxi(int(row.get("max_level", lowest)), lowest))
+		# The maker reads its options, not the species nor the levels.
+		var pokemon := maker.make(StringName(str(row.get("species", ""))), level, row)
+		if pokemon != null:
+			made.append(pokemon)
+	return made

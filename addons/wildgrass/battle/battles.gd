@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# A service's face: games call its methods, so it stays one service.
 ## Battles (feature 33): makes them, knows the moves' procedures, and plays
 ## a wild one on the battle screen. `Wildgrass.battles`.
 class_name WgBattlesService
@@ -16,6 +18,8 @@ const _StatusStat := preload("res://addons/wildgrass/battle/move_procedure.gd")
 const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
 const _Catch := preload("res://addons/wildgrass/battle/battle_catch.gd")
 const _OwnEffects := preload("res://addons/wildgrass/battle/own_effects.gd")
+const _Trainers := preload("res://addons/wildgrass/battle/trainers.gd")
+const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 
 ## The engine's procedures, by name.
 ## The battle's weather by a map weather's category (`WgWeather.category`).
@@ -94,6 +98,9 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 }
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
+## The trainers the player fights (step 7): `register`, `add_source`,
+## `find`, `ids`.
+var trainers: _Trainers
 
 ## What a battle on the screen needs, given by the engine: the party, the
 ## music, the screens, the Pokémon maker (`Wildgrass.pokemon`), the player
@@ -106,7 +113,7 @@ var party: WgPartyService
 var audio: WgAudioService
 var screens: WgScreensService
 var maker: WgPokemonService
-var trainer: WgTrainerService
+var player: WgTrainerService
 var maps: WgMapsService
 var story: WgStoryService
 var bag: WgBagService
@@ -133,8 +140,11 @@ var _effects: Dictionary[StringName, Dictionary] = {&"ability": {}, &"item": {}}
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(logger: _Log, config: _ConfigRegistry, types: _Types, moves: _Moves) -> void:
+func _init(
+	logger: _Log, config: _ConfigRegistry, types: _Types, moves: _Moves, paths: _Paths
+) -> void:
 	log = logger
+	trainers = _Trainers.new(paths, logger)
 	_config = config
 	_types = types
 	_moves = moves
@@ -230,6 +240,41 @@ func start_wild(found: Dictionary) -> StringName:
 	return result
 
 
+## A battle against the trainer `id` (step 7, `trainers`), its Pokémon
+## made fresh, played on the battle screen; its result (`won`, `lost`), or
+## &"" if it could not be played: an unknown trainer, one with no Pokémon,
+## a party with none able to fight. `options`: `can_lose` (false), losing
+## then not sending the player back. No running away, no ball; the money
+## won (`battle.prize`) goes to the bag.
+func start_trainer(id: StringName, options := {}) -> StringName:
+	var trainer := trainers.find(id)
+	var made: Array[WgPokemon] = []
+	if trainer != null and maker != null:
+		made = trainer.make_party(maker)
+	var able := (
+		party != null
+		and party.all().any(
+			func(pokemon: WgPokemon) -> bool: return not pokemon.is_egg() and pokemon.hp > 0
+		)
+	)
+	if made.is_empty() or not able:
+		log.warn(
+			&"battle",
+			"no battle against trainer %s: unknown, no Pokémon, or none able in the party" % id
+		)
+		return &""
+	var setup := WgBattleSetup.wild(party.all(), made)
+	setup.kind = &"trainer"
+	setup.trainers = [trainer]
+	setup.can_flee = false
+	setup.can_lose = bool(options.get("can_lose", false))
+	experience_rules(setup)
+	catch_rules_of(setup)
+	var battle := create(setup)
+	battle.seed_all(_rng.randi())
+	return await play(battle)
+
+
 ## Sets `setup`'s experience rules (step 3): the `battle` config's flags,
 ## the Exp. Share in the bag, the EV limits of the `pokemon` config, and
 ## whether a Pokémon would evolve now (the party's `evolution_of`).
@@ -258,7 +303,7 @@ func experience_rules(setup: WgBattleSetup) -> void:
 ## night), the Pokédex's count and its caught species.
 func catch_rules_of(setup: WgBattleSetup, found := {}) -> void:
 	var rules := config()
-	setup.player = str(trainer.name) if trainer != null else ""
+	setup.player = str(player.name) if player != null else ""
 	setup.no_catch = _flag(rules.no_catch_flag)
 	var tool := str(found.get("tool", ""))
 	setup.fishing = (
@@ -354,8 +399,8 @@ func play(battle: WgBattle) -> StringName:
 		transition = screens.open(&"battle_transition") as WgBattleTransition
 	if transition != null and not transition.is_closed():
 		await transition.run()
-	if battle.setup.player.is_empty() and trainer != null:
-		battle.setup.player = str(trainer.name)
+	if battle.setup.player.is_empty() and player != null:
+		battle.setup.player = str(player.name)
 	if battle.setup.weather.is_empty():
 		battle.setup.weather = _map_weather()
 	var current: Variant = maps.current if maps != null else null
@@ -367,7 +412,7 @@ func play(battle: WgBattle) -> StringName:
 			{
 				"battle": battle,
 				"background": background,
-				"player": str(trainer.name) if trainer != null else "",
+				"player": str(player.name) if player != null else "",
 				"lose_money": lose_money,
 				"sent_away": not point.is_empty()
 			}
@@ -379,6 +424,8 @@ func play(battle: WgBattle) -> StringName:
 	if screen != null and not screen.is_closed():
 		await screen.run()
 	_count_defeated(battle)
+	if battle.prize > 0 and bag != null:
+		bag.add_money(battle.prize)
 	var blacked_out := battle.result == &"lost" and not battle.setup.can_lose
 	if audio != null:
 		audio.restore()

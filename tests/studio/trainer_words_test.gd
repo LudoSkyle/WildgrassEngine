@@ -1,0 +1,77 @@
+extends GdUnitTestSuite
+
+# A trainer's battle words in Studio's lines (feature 33, step 7a): its
+# class and its name, one code in French, its plural branches said for one
+# trainer; the money's lines.
+
+const EngineWords := preload("res://tests/support/engine_words.gd")
+const World := preload("res://tests/support/walking_world.gd")
+const StudioProject := preload("res://tests/studio/support/studio_project.gd")
+const StudioWords := preload("res://tests/studio/support/studio_words.gd")
+
+var _world: World
+var _studio: StudioProject.Studio
+
+
+func before_test() -> void:
+	StudioWords.add()
+	_world = World.new(self)
+
+
+func after_test() -> void:
+	StudioWords.remove()
+	if _studio != null:
+		_studio.uninstall()
+	EngineWords.reset()
+	TranslationServer.set_locale("en")
+	_world.root.free()
+	_world.cleanup()
+
+
+func test_a_trainer_s_words_name_its_class_and_name_said_for_one_in_french() -> void:
+	var lines := {
+		8:
+		[
+			"You are challenged by [VAR 010E(0000)] [VAR TRNAME(0001)]!",
+			"[VAR 019E(0000)] veu[VAR NUMBRNCH(0000,0300)]lent se battre !"
+		],
+		15:
+		[
+			"[VAR 010E(0000)] [VAR TRNAME(0001)] sent out [VAR PKNICK(0002)]!",
+			"[VAR 019E(0000)] envoie[VAR NUMBRNCH(0000,0200)]nt un [VAR PKNICK(0002)] !"
+		],
+		46:
+		["You defeated [VAR 010E(0000)] [VAR TRNAME(0001)]!", "Vous avez battu [VAR 019E(0000)] !"],
+		58:
+		[
+			"[VAR TRNAME(0000)] gave $[VAR NUM5(0001,002C)] to the winner...",
+			"[VAR TRNAME(0000)] donne [VAR NUM5(0001,E07F)] $ au vainqueur."
+		],
+		60:
+		[
+			"[VAR TRNAME(0000)] received $[VAR NUM6(0001,002C)] for winning!",
+			"[VAR TRNAME(0000)] remporte [VAR NUM6(0001,E07F)] $ !"
+		],
+	}
+	var rows := PackedStringArray(["en,fr"])
+	for line in 80:
+		rows.append('"%s","%s"' % lines.get(line, ["x", "x"]))
+	_world.sandbox.write("Data/Text/Dialogs/100018.csv", "\n".join(rows) + "\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var values := {"title": "Gamin", "name": "Farouk", "pokemon": "Rattata", "player": "Red"}
+	var expected := {
+		"wg.battle.trainer.challenge":
+		["You are challenged by Gamin Farouk!", "Gamin Farouk veut se battre !"],
+		"wg.battle.trainer.sent_out":
+		["Gamin Farouk sent out Rattata!", "Gamin Farouk envoie un Rattata !"],
+		"wg.battle.trainer.defeated":
+		["You defeated Gamin Farouk!", "Vous avez battu Gamin Farouk !"],
+		"wg.battle.trainer.paid": ["Red gave $40 to the winner...", "Red donne 40 $ au vainqueur."],
+		"wg.battle.trainer.prize": ["Red received $40 for winning!", "Red remporte 40 $ !"],
+	}
+	values["money"] = 40
+	for language: int in 2:
+		_world.texts.language = ["en", "fr"][language]
+		for key: String in expected:
+			assert_str(_world.texts.label(key, values)).is_equal(expected[key][language])
