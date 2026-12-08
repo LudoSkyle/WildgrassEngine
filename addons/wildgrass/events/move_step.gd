@@ -62,6 +62,12 @@ enum Kind {
 	## `call`, GDScript in the project's script words (feature 22), run at
 	## once; empty, `original` names the tool's script not translated.
 	CALL,
+	## A step at random within `rect` (cells from the map's origin); outside
+	## it, a step toward its centre. Not one of RPG Maker's.
+	MOVE_RANDOM_WITHIN,
+	## A step at random onto a cell whose tile data `tile_data` is
+	## `tile_value`; none off such a cell. Not one of RPG Maker's.
+	MOVE_RANDOM_ON_TILE,
 }
 
 @export var kind := Kind.MOVE_DOWN
@@ -76,3 +82,8 @@ enum Kind {
 @export_multiline var call := ""
 ## CALL: the script as the tool wrote it, kept when not translated (not run).
 @export var original := ""
+## MOVE_RANDOM_WITHIN: the zone, its cells counted from the map's origin.
+@export var rect := Rect2i()
+## MOVE_RANDOM_ON_TILE: the tile data and the value the cells must have.
+@export var tile_data: StringName = &""
+@export var tile_value := ""

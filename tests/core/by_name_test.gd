@@ -6,7 +6,8 @@ extends GdUnitTestSuite
 ## other fails, whatever the receiver is called (a service under another
 ## name too).
 
-const FOLDER := "res://addons/wildgrass/"
+const Places := preload("res://tests/support/by_name_places.gd")
+const _Modules := preload("res://addons/wildgrass/core/modules/modules.gd")
 
 ## Each kept place: its file, then its line as written (trimmed), then why.
 const KEPT: Array[Array] = [
@@ -99,38 +100,9 @@ const KEPT: Array[Array] = [
 		'names.append(str(made.get(&"bbcode")))',
 		"a game's text effect names its tag in its own field"
 	],
-	# The Studio layer: a view a Studio project's script is given.
-	[
-		"studio/studio_character.gd",
-		'if character is RefCounted and (character as RefCounted).get(&"walker") is WgWalker:',
-		"a Studio character view, or anything"
-	],
-	[
-		"studio/studio_character.gd",
-		'return (character as RefCounted).get(&"walker")',
-		"a Studio character view, or anything"
-	],
-	[
-		"studio/studio_pokemon.gd",
-		'if given is RefCounted and (given as RefCounted).get(&"pokemon") is WgPokemon:',
-		"a Studio Pokémon view, or anything"
-	],
-	[
-		"studio/studio_pokemon.gd",
-		'return (given as RefCounted).get(&"pokemon")',
-		"a Studio Pokémon view, or anything"
-	],
 	# A dictionary keyed by StringName, not an object.
-	["studio/studio_particles.gd", 'if action.get(&"file") != null:', "a dictionary"],
 	["walking/player_look.gd", 'return sheets.get(state, sheets.get(&"walk"))', "a dictionary"],
 ]
-
-## A call or a property by a written name: `call`, `callv`,
-## `call_deferred`, `set`, and `get` with one argument (with two, it is a
-## dictionary's).
-var _pattern := RegEx.create_from_string(
-	'\\.(call|callv|call_deferred|set)\\(&"|\\.get\\(&"[^"]*"\\)'
-)
 
 
 func test_nothing_in_the_engine_is_called_by_name_but_the_kept_places() -> void:
@@ -158,27 +130,10 @@ func test_each_kept_place_says_why() -> void:
 
 
 func _kept() -> Dictionary[String, String]:
-	var kept: Dictionary[String, String] = {}
-	for entry in KEPT:
-		kept["%s: %s" % [entry[0], entry[1]]] = str(entry[2])
-	return kept
+	return Places.kept(KEPT)
 
 
-## Every line of the engine calling by name, as `file: line`.
+## Every line of the engine calling by name, its import modules left out:
+## each checks its own.
 func _places() -> Array[String]:
-	var places: Array[String] = []
-	for path: String in _scripts(FOLDER):
-		for line in FileAccess.get_file_as_string(path).split("\n"):
-			if _pattern.search(line) != null:
-				places.append("%s: %s" % [path.trim_prefix(FOLDER), line.strip_edges()])
-	return places
-
-
-static func _scripts(folder: String) -> Array[String]:
-	var found: Array[String] = []
-	for file in DirAccess.get_files_at(folder):
-		if file.ends_with(".gd"):
-			found.append(folder + file)
-	for sub in DirAccess.get_directories_at(folder):
-		found.append_array(_scripts(folder + sub + "/"))
-	return found
+	return Places.places(Places.ROOT, _Modules.folders())

@@ -118,6 +118,7 @@ following Pokémon, the sheets' animations, emotions…
 |---|---|
 | `gv[26]`, `$game_variables[26]` | `gv(26)`; `gv[26] = 3` is `set_gv(26, 3)` (GDScript cannot index an object by a number) |
 | `gs[12]`, `$game_switches[12]` | `gs(12)`; `set_gs(12, true)` |
+| `$user_data[:wins]`, `$user_data[:wins][3] = true` | `user_data.value("wins")`; `user_data.set_value("wins.3", true)`, a list item by item (feature 23) |
 | `gp`, `$game_player` | `gp`: the player as Studio sees it (`x`, `y` from its map's origin, `direction` 2, 4, 6 or 8) |
 | `ge`, `ge(3)`, `get_character(3)` | `ge()`, `ge(3)`, `get_character(3)` |
 | a method ending in `?` | the same without it: `player_spotted(3)`, `bag.contain_item(&"potion")` |
@@ -207,6 +208,9 @@ still, the elevator shows no ride.
 | `stop_path` | `stop_path()` |
 | `wait_character_move_completion(id)`, `wait_event(id)` | `wait_for_moves()`, Studio's 0 the player, none this event |
 | the paths' costs | the `path_cost` hook by system tag, as the reference's: road 2, sand 4, grass 20, swamp border 20, deep swamp 30, Mach bike 1000, others 10 |
+| a character's `move_random_within_zone(lx, rx, ty, dy)`, a script's own (in a route's step, the character moving) | `routes.step_random_within()`: columns `lx` to `rx`, rows `ty` to `dy` of its map, ends included and taken either way round, as the reference's |
+| a character's `move_random_within_systemtag(tag)`, a script's own | `routes.step_random_on_tile()` on data `system_tag`, Studio's number as its name; `SystemTags.TGrass` for `<module>::SystemTags::TGrass` (Studio's names, `studio_system_tags.gd`) |
+| a script's own `moveto(x, y)` (in a route's step, the character moving) | the character's `moveto()` |
 
 **The translator**: these calls on a character (`gp`, `ge(n)`,
 `get_character(n)`) and as a script's own (this event's); a route's step
