@@ -266,8 +266,11 @@ func advance(delta: float) -> void:
 
 
 ## Keeps the message from going on until `done` comes: the key may still
-## finish writing it.
+## finish writing it. A box going away (`fade_out`) holds nothing, as a
+## closed one: its conversation is over.
 func hold_until(done: Signal) -> void:
+	if _going > 0.0:
+		return
 	_held = true
 	done.connect(func(..._args: Array) -> void: _held = false, CONNECT_ONE_SHOT)
 

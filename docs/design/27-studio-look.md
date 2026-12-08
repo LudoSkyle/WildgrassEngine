@@ -1009,7 +1009,21 @@ time-based animations give them, Studio's box scene setting both:
   it go at 2880 levels a second: 255 / 2880 s, 0.089 s (5.3 frames), then
   the box closes; the player waits meanwhile, as the reference holds the
   map until its window is gone. A message said meanwhile brings the box
-  back at once, as the reference's.
+  back at once, as the reference's. A jingle asked meanwhile (an item
+  given between two messages) holds nothing, as when the box closed at
+  once: fading changes what is drawn, not how a conversation goes.
+
+### Against Studio's pictures
+
+Two bursts of Studio's screen, about 62 pictures a second, timed by the
+clock (not by the game's frames):
+
+- **Opening** (a message with a name and a face): the frame drawn whole
+  in the first picture after the key; the name's window and the face go
+  from clear to drawn in 180 ms, against 177 ms here.
+- **Closing** (the last message read): the whole box at 84 % 35 ms after
+  the key, 5 % at 103 ms, gone at 117 ms: 11.7 levels of 100 a second,
+  against 11.3 here (0.089 s), within the bursts' own steps.
 
 ### Not yet (the fades)
 
