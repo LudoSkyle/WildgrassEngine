@@ -1,5 +1,5 @@
 ## Writes a Studio project's species, types, moves, abilities, natures,
-## ribbons, items, zones and wild groups into this Godot project, as its own
+## ribbons, items, zones, quests and wild groups into this Godot project, as its own
 ## resources and translations, with the species' pictures and cries, the
 ## items' and ribbons' pictures and the sound design's files (features 23,
 ## 22, 15 and 26):
@@ -32,6 +32,7 @@ func _initialize() -> void:
 		)
 	)
 	print("%d ribbons written" % importer.write_ribbons())
+	print("%d quests written" % importer.write_quests())
 	var boxes := importer.write_boxes_config()
 	if not boxes.is_empty():
 		print("the boxes' names: %s" % boxes)

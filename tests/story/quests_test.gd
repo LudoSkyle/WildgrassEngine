@@ -29,7 +29,7 @@ func before_test() -> void:
 				[
 					_earning(&"money", [500]),
 					_earning(&"item", ["poke_ball", 10]),
-					_earning(&"pokemon", ["eevee"])
+					_earning(&"badge", ["volcano"])
 				]
 			)
 		)
@@ -126,14 +126,18 @@ func test_earnings_are_given_once_and_a_kind_nobody_gives_is_logged() -> void:
 	)
 	quests.start(&"bell")
 	assert_bool(quests.claim(&"bell")).is_false()
+	assert_bool(quests.is_claimed(&"bell")).is_false()
+	assert_bool(quests.is_claimed(&"nope")).is_false()
 	quests.complete(&"bell", 0)
 	quests.complete(&"bell", 1)
 	quests.reveal(&"bell", 2)
 	quests.complete(&"bell", 2)
+	assert_bool(quests.is_claimed(&"bell")).is_false()
 	assert_bool(quests.claim(&"bell")).is_true()
+	assert_bool(quests.is_claimed(&"bell")).is_true()
 	assert_bool(quests.claim(&"bell")).is_false()
 	assert_array(given).is_equal(["money 500", "poke_ball x10"])
-	assert_array(_world.logged).is_equal(["ERROR bell: nobody gives the earning 'pokemon'"])
+	assert_array(_world.logged).is_equal(["ERROR bell: nobody gives the earning 'badge'"])
 
 
 func test_a_target_more_than_a_name_is_matched_by_the_hook_and_an_empty_one_takes_anything(

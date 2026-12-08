@@ -181,6 +181,16 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.save.new_file_choice` | File {slot}: new | — |
 | `wg.save.key_save` | SAVE | `100014:4` |
 
+## Quests
+
+The words before a quest's name on the banner over the map (feature 7).
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.quests.started` | New | `9000:147` |
+| `wg.quests.finished` | Completed | `9000:148` |
+| `wg.quests.failed` | Failed | `9000:149` |
+
 ## Choosing a game
 
 | Key | English | Studio line |

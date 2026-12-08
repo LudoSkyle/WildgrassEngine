@@ -117,7 +117,13 @@ stay in the layer.
 
 **Quests** (`Data/Studio/quests/*.json`): a source of the quests service,
 read as before (names `{text:100045:<id>}`, descriptions
-`{text:100046:<id>}`).
+`{text:100046:<id>}`), each numbered by Studio's `id`, a Pokémon to catch
+asked by its species and conditions (feature 7). The data importer writes
+them into `res://quests/` (`write_quests`), their names and descriptions
+keyed (`quest.<id>.name`, `.description`), for a game that is not a Studio
+project. **The quests' banner**: the `quest_banner` config, from the look
+(`quest/quest_bg`, colours 13 and 12 of `_colors.png`, font 0); the maps
+importer copies the picture and writes the config with the look's.
 
 **Species and types** (`Data/Studio/pokemon`, `types`): sources of the
 species and types services (feature 12). **Pokédexes**
@@ -193,4 +199,7 @@ untranslated cells, whole files, read once, missing files and lines logged
 once, set to *Keep File*, `{text:…}` and tokens in any text; Studio items read
 once on demand, icons loaded when shown and a missing one reported once, a
 game's item winning; Studio quests read, their names following the language,
-played like any other, a game's winning, bad files logged.
+played like any other, a game's winning, bad files logged, numbered, a
+Pokémon to catch asked each way Studio writes it, the banner's look from
+the palette (none too small), the project giving it; quests written by the
+data importer, keyed, the Pokémon asked kept.
