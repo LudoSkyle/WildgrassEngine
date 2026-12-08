@@ -2,7 +2,8 @@
 
 Status: steps 1 to 10 (fonts and the message box, the pause menu, the
 bag, the party, the summary, the options, the Pokédex, saving and
-loading, the naming screen, the number asked) implemented.
+loading, the naming screen, the number asked, the box's fades)
+implemented.
 
 A Studio project's screens drawn as Studio draws them: its fonts, its
 windowskins, its interface pictures, its layouts. The engine's own screens
@@ -979,12 +980,35 @@ as many places; the reference makes its window at each question too.
 - An item's count can be cancelled; the reference's cancel puts 0 back
   and only confirm leaves.
 
+## Step 11: the box's fades
+
+The box's fades (feature 4's `fade_in` and `fade_out`), as the reference's
+time-based animations give them, Studio's box scene setting both:
+
+- **In**: as a conversation opens the box, the frame is drawn at once and
+  its text, the speaker's window and the portrait go from clear to drawn
+  at 1440 levels of 255 a second: 255 / 1440 s, 0.177 s (10.6 frames at
+  60 a second). The next messages of the conversation show at once, as
+  the reference's, whose contents are already drawn. The choices, the
+  number and the waiting arrow are not faded: the reference draws them
+  apart from the window's contents.
+- **Out**: as the conversation ends, the whole box and the windows beside
+  it go at 2880 levels a second: 255 / 2880 s, 0.089 s (5.3 frames), then
+  the box closes; the player waits meanwhile, as the reference holds the
+  map until its window is gone. A message said meanwhile brings the box
+  back at once, as the reference's.
+
+### Not yet (the fades)
+
+- An event goes on as the box goes (`say()` has returned); the
+  reference's waits the 5 frames: a character the next command moves
+  starts 5 frames sooner. Waiting there is the events' to do.
+
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
   with the shops.
-- The fades of the box (contents in ~11 frames, the whole box out in ~5),
-  the gold window, faces, city images: later steps.
+- The gold window, faces, city images: later steps.
 - The menu's trainer card entry: with the trainer card.
 - The crossfades between screens (Studio's 16 frames into a screen, 8
   back to the menu): a step of their own, for every screen.
@@ -1045,6 +1069,7 @@ pictures taken during the slides.
 
 ## Tests
 
+The box's fades: Studio's scene's durations.
 The number: `numin_bg`'s parts and places for two and three figures, its
 place against the screen's edge, above the frame or below it at the top,
 each figure's place and colour, no figure before the first, the chosen

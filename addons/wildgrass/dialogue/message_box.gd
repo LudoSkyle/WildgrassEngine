@@ -50,6 +50,14 @@ const _NumberEntry := preload("res://addons/wildgrass/dialogue/number_entry.gd")
 @export var number_by_digit := false
 ## The colour of the place chosen, a digit at a time.
 @export var chosen_digit_color := Color(1.0, 0.8, 0.25)
+## Seconds the text and the windows beside the frame (the speaker's, the
+## portrait) take to appear once a conversation opens the box; the frame
+## shows at once. 0: at once.
+@export var fade_in := 0.0
+## Seconds the whole box takes to go once a conversation ends, the screen
+## open meanwhile (the player waits); a message said meanwhile brings it
+## back at once. 0: at once.
+@export var fade_out := 0.0
 
 ## The dialogue service that opened the box.
 var dialogue: WgDialogueService
@@ -105,6 +113,9 @@ var _bottom := 0
 var _page_end := 0
 var _scroll_target := 0.0
 var _scroll_position := 0.0
+## Seconds left of the fade in, and of the fade out.
+var _appearing := 0.0
+var _going := 0.0
 
 
 func _ready() -> void:
@@ -156,6 +167,8 @@ func _notification(what: int) -> void:
 
 func _on_open(_args: Dictionary) -> void:
 	dialogue = services.dialogue
+	_appearing = fade_in
+	_show_faded(0.0 if fade_in > 0.0 else 1.0)
 
 
 func _process(delta: float) -> void:
@@ -180,6 +193,10 @@ func show_message(
 	_options = options
 	_answers = answers
 	_range = asked
+	# Said while the box was going, or opened again after one closed
+	# while going: drawn at once.
+	_going = 0.0
+	modulate.a = 1.0
 	_close_choices()
 	if _number != null:
 		_number.hide()
@@ -217,8 +234,9 @@ func show_message(
 	_write(0.0)
 
 
-## Moves writing on by `delta` seconds.
+## Moves writing on by `delta` seconds, and the fades.
 func advance(delta: float) -> void:
+	_fade(delta)
 	match state:
 		State.WRITING:
 			_write(delta)
@@ -262,6 +280,14 @@ func confirm() -> void:
 				return
 			dialogue.advanced.emit()
 			_end()
+
+
+## Closes the box once it has faded away (`fade_out`); at once without.
+func fade_away() -> void:
+	if fade_out <= 0.0:
+		close()
+		return
+	_going = fade_out
 
 
 ## The text as the player sees it: the characters written, on the lines shown.
@@ -789,6 +815,33 @@ func _arrange(place: String) -> void:
 	if _waiting is Control:
 		var marker := _waiting as Control
 		marker.position = area.end - marker.size - Vector2(margin, margin)
+
+
+## What fades in as a conversation opens the box: its text and the
+## windows beside the frame. A game's box may add its own.
+func _faded_in() -> Array[CanvasItem]:
+	var faded: Array[CanvasItem] = []
+	for node: CanvasItem in [_text, _speaker, _portrait]:
+		if node != null:
+			faded.append(node)
+	return faded
+
+
+func _show_faded(alpha: float) -> void:
+	for node: CanvasItem in _faded_in():
+		node.modulate.a = alpha
+
+
+## Moves the fades on by `delta` seconds; a box faded away closes.
+func _fade(delta: float) -> void:
+	if _appearing > 0.0:
+		_appearing = maxf(_appearing - delta, 0.0)
+		_show_faded(1.0 - _appearing / fade_in)
+	if _going > 0.0:
+		_going = maxf(_going - delta, 0.0)
+		modulate.a = _going / fade_out
+		if _going == 0.0:
+			close()
 
 
 func _show_waiting(shown: bool) -> void:

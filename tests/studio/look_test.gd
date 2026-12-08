@@ -720,3 +720,13 @@ func test_the_number_stands_below_a_box_at_the_top_its_parts_made_again_for_anot
 	assert_int(box.get_node("Number").get_child_count()).is_equal(10)
 	await get_tree().process_frame
 	assert_float((box.get_node("Number") as Control).size.x).is_equal(127.0)
+
+
+# The reference's fades: the text and the windows beside it from clear
+# at 1440 levels of 255 a second, the whole box away at 2880.
+func test_the_box_fades_as_the_reference_s() -> void:
+	var scene := load("res://addons/wildgrass/studio/look/studio_message_box.tscn") as PackedScene
+	var box := scene.instantiate() as WgStudioMessageBox
+	assert_float(box.fade_in).is_equal_approx(255.0 / 1440.0, 0.000001)
+	assert_float(box.fade_out).is_equal_approx(255.0 / 2880.0, 0.000001)
+	box.free()
