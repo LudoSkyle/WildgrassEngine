@@ -365,7 +365,7 @@ func test_the_one_caught_kept_with_its_ball_its_level_what_its_ball_does_then_re
 		. is_equal([&"friend_ball", 200, kept.max_hp(), &"", 1234, 7])
 	)
 	assert_bool(_world.party.all().has(kept)).is_true()
-	assert_array(quests.recorded).is_equal(["catch_pokemon flamon"])
+	assert_array(quests.recorded).is_equal(["catch_pokemon flamon L7"])
 
 
 func test_a_ball_without_effects_keeps_its_hp_and_friendship() -> void:
@@ -385,10 +385,18 @@ func test_nothing_kept_without_a_pokemon_caught() -> void:
 	assert_bool(_world.party.all().has(battle.active(1).pokemon)).is_false()
 
 
-## The quests, what is recorded kept instead of counted.
+## The quests, what is recorded kept instead of counted: a Pokémon by its
+## species and level.
 class FakeQuests:
 	extends WgQuestsService
 	var recorded: Array[String] = []
 
 	func record(kind: StringName, target: Variant, _amount := 1) -> void:
-		recorded.append("%s %s" % [kind, target])
+		var pokemon := target as WgPokemon if target is WgPokemon else null
+		recorded.append(
+			(
+				"%s %s L%d" % [kind, pokemon.species, pokemon.level]
+				if pokemon != null
+				else "%s %s" % [kind, target]
+			)
+		)

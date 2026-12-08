@@ -138,6 +138,15 @@ msgstr "File {slot}: {place}, {time}"
 msgid "wg.save.new_file_choice"
 msgstr "File {slot}: new"
 
+msgid "wg.quests.started"
+msgstr "New"
+
+msgid "wg.quests.finished"
+msgstr "Completed"
+
+msgid "wg.quests.failed"
+msgstr "Failed"
+
 msgid "wg.slots.card"
 msgstr "File {slot}\n{place}   {time}"
 
