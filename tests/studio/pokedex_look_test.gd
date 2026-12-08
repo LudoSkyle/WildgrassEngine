@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/walking_world.gd")
 const _Parts := preload("res://addons/wildgrass/studio/look/studio_pokedex_parts.gd")
 const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
+const StudioWords := preload("res://tests/studio/support/studio_words.gd")
 
 var _world: World
 var _folder := ""
@@ -16,6 +17,7 @@ var _icon := ImageTexture.create_from_image(Image.create(64, 32, false, Image.FO
 
 
 func before_test() -> void:
+	StudioWords.add()
 	_world = World.new(self)
 	_folder = _world.sandbox.root + "graphics/interface/"
 	for picture: Array in [
@@ -84,6 +86,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	StudioWords.remove()
 	TranslationServer.remove_translation(_words)
 	TranslationServer.set_locale("en")
 	_world.root.free()
