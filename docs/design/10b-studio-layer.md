@@ -181,7 +181,7 @@ item in `res://items/` over Studio's, a screen of its own over the engine's.
 ## Tests
 
 The core's tests use no Studio file. The layer's, in `tests/studio/`, make
-their sandbox a small Studio project (`tests/support/studio_project.gd`) and
+their sandbox a small Studio project (`tests/studio/support/studio_project.gd`) and
 install the layer on their own services.
 Covered: the config registry's sources over the defaults and the project's
 file over them field by field, a resource winning over its JSON, one of
