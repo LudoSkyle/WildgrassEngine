@@ -238,15 +238,28 @@ func interactable_at(
 	return null
 
 
-## `walker` interacts with what it faces: an interactable, through a counter,
-## then a tile's `message` data; then the `interact` filter hook. Returns once
-## the interaction ended.
+## The cells `walker` faces, as the action key reads them (feature 4): the
+## one in front, then the one past it when that one is a counter. Look in
+## that order, on `walker.level`, and stop at the first that answers: the
+## interactables and the events read them so.
+func faced_cells(walker: WgWalker) -> Array[Vector2i]:
+	var cell := walker.cell + walker.facing
+	if tiles.data(cell, &"counter") == true:
+		return [cell, cell + walker.facing]
+	return [cell]
+
+
+## `walker` interacts with what it faces (`faced_cells()`): an interactable,
+## an event, then a tile's `message` data; then the `interact` filter hook.
+## Returns once the interaction ended.
 func interact(walker: WgWalker) -> void:
 	var cell := walker.cell + walker.facing
-	var target := interactable_at(walker.get_tree(), cell, walker.level, walker.facing)
-	if target == null and tiles.data(cell, &"counter") == true:
-		cell += walker.facing
-		target = interactable_at(walker.get_tree(), cell, walker.level, walker.facing)
+	var target: WgInteractable = null
+	for at in faced_cells(walker):
+		cell = at
+		target = interactable_at(walker.get_tree(), at, walker.level, walker.facing)
+		if target != null:
+			break
 	_interactions += 1
 	var number := _interactions
 	_busy[walker] = [weakref(target if target != null else walker), number]
