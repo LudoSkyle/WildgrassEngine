@@ -219,3 +219,14 @@ func test_the_weather_shows_on_maps_outside_only() -> void:
 	_world.maps.map_changed.emit(map)
 	_world.weather.current = &"none"
 	assert_int(layer.sprites.size()).is_equal(0)
+
+
+func test_the_weather_shows_on_every_map_as_the_config_says() -> void:
+	_world.weather.register(_rain())
+	_world.weather.current = &"rain"
+	assert_bool(_world.weather.config().outside_only).is_true()
+	_world.weather.config().outside_only = false
+	var map := _world.map()
+	map.outside = false
+	_world.maps.map_changed.emit(map)
+	assert_int(_world.weather.layer.sprites.size()).is_equal(60)

@@ -45,7 +45,9 @@ nothing tints.
   (feature 16, `day_tint`), adds the weather's tone to the world as it is by
   day, and puts the day's tint back, so rain darkens night in proportion as
   it does day. The sun's fades as night falls (`1 - night_light`).
-- Only on a map outside (feature 16); never on screens. `WgWeatherLayer`,
+- Only on a map outside (feature 16), unless the `weather` config's
+  `outside_only` (true) is false: then on every map; never on screens.
+  `WgWeatherLayer`,
   under the maps' host above the maps (`z_index` 51), draws it
   (`Wildgrass.weather.layer`): `show_weather()`, `view` (the camera's),
   `advance(delta)`, `seed()`.
@@ -70,7 +72,9 @@ Studio names six weathers by number, its pictures in its engine, not in its
 project: a Studio project writes its `WgWeather` resources with its own
 pictures. Studio's numbers become the engine's ids: 0 `none`, 1 `rain`,
 2 `sun`, 3 `sandstorm`, 4 `snow`, 5 `fog`; a zone's `forcedWeather` becomes
-its maps' `weather` with the map importer.
+its maps' `weather` with the map importer. The reference draws its weather
+on every map: the import writes the `weather` config's `outside_only` false
+(a game's own kept).
 
 ## Pokémon Mirage, step by step
 
@@ -106,4 +110,5 @@ born again after their distance; drops born around the view, splashes
 shown only at the end; particles anchored when the view moves; snow
 floating; the layer tiling the view plus one and drifting; the tone set,
 shown, hidden without one; the sun beating and gone at night; the weather
-on maps outside only.
+on maps outside only, on every map as the config says; the Studio import's
+`weather` config, a game's own kept.
