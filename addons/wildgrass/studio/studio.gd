@@ -499,9 +499,7 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"party", _party)
 	_config.add_source(&"summary", _summary)
 	_config.add_source(&"look", _look)
-	_config.add_source(
-		&"quest_banner", func() -> Dictionary: return _StudioQuests.banner_config(_look())
-	)
+	_config.add_source(&"quest_banner", _quest_banner)
 	_config.add_source(&"pokedex", _pokedex)
 	_config.add_source(&"audio", _audio)
 	_config.add_source(&"berries", _berries)
@@ -715,6 +713,11 @@ func _pokemon() -> Dictionary:
 
 ## Studio's look (feature 27): its fonts, windowskins, interface pictures
 ## and frames where the project keeps them.
+## The quests' banner as the reference draws it (feature 7).
+func _quest_banner() -> Dictionary:
+	return _StudioQuests.banner_config(_look())
+
+
 func _look() -> Dictionary:
 	return _StudioLookSource.read(
 		_paths.resolve(&"data", ""),
