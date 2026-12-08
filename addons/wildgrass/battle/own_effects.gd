@@ -128,6 +128,10 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"pickpocket": _ItemThief,
 	&"magician": _ItemThief,
 	&"unburden": preload("res://addons/wildgrass/battle/abilities/unburden.gd"),
+	&"trace": preload("res://addons/wildgrass/battle/abilities/trace.gd"),
+	&"liquid_voice": preload("res://addons/wildgrass/battle/abilities/liquid_voice.gd"),
+	&"protean": preload("res://addons/wildgrass/battle/abilities/protean.gd"),
+	&"battle_bond": preload("res://addons/wildgrass/battle/abilities/battle_bond.gd"),
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {

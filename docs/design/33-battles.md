@@ -2237,6 +2237,53 @@ The effects of a blow are asked in the battlers' order (by raw Speed): a
 faster Magician takes the item, then a Pickpocket target takes it back;
 a faster Pickpocket target, holding an item, does nothing.
 
+**Batch 6e'''b, as built.** An ability changed, a move's type at use,
+a form won by a knock-out:
+- `change_ability(battle, battler, ability)` of `battle_abilities.gd`
+  sets the battler's ability (its effect made anew), then, if it
+  changed, the new one comes in as on entering (`on_switch_event(battler,
+  battler)`: a traced Intimidate scares). The battler's Pokémon keeps its
+  own. `ability_name(battle, id)` names an ability in the words, by the
+  game's abilities (`WgBattlesService.abilities`, given by the engine),
+  else by its id.
+- Leaving the field (`enter()` of `battle_field.gd`, once the leaving
+  battler's effects acted: a traced Regenerator heals it), a battler has
+  its Pokémon's ability and its form's types back, as the reference's
+  (`reset_states` after the switch's events).
+- Trace: as the holder comes onto the field, a foe on the field whose
+  ability can be copied (none, Trace, Battle Bond, Schooling, Wonder
+  Guard, Illusion, Imposter, Forecast… can't, as the reference's list)
+  gives it: the holder's banner, the new ability's banner, "It traced
+  {pokemon}'s {ability}!" by the foe's side (19:381-383), then the
+  change, the new ability coming in. One foe drawn among several; no
+  draw with one. No foe to copy: nothing, and no new try later, as the
+  reference's.
+- The move played: `use_move()` has `played()` of `battle_field.gd` make
+  it, then the procedure plays it; the user's history keeps the move
+  used. The procedure gives its own (`played_move()`: Weather Ball's
+  copy, which used to be made in its `proceed()`); then the effects of
+  the user and its targets, by raw Speed, may change its type
+  (`on_move_type_change(battle, user, targets, move, type)`), in a copy,
+  never the game's move; then they are told before its immunities and
+  accuracy (`on_pre_accuracy_check(battle, user, targets, move)`), as
+  the reference's. A move finding no target is not played.
+- Liquid Voice: the holder's sound moves are Water. The reference also
+  turns the foe's sound moves on the holder, and its Flash Fire, Water
+  Compaction and type-boosting items read the move's base type; here
+  every effect reads the move played.
+- Protean: before the accuracy of each of its moves but Mirror Move (the
+  move it calls changes it), the holder takes the move's type as played
+  as its only type (a type a move added gone), unless it already has
+  that one alone; a typeless move (Struggle) changes nothing. Its
+  banner, then "{pokemon} transformed into the {type} type!"
+  (19:899-901).
+- Battle Bond: the holder's move knocked a foe out, the holder standing,
+  the battle going on, the holder in form 0 and its species having a
+  form 1: its banner, then form 1 (`change_form()`, the `form` event),
+  no words. Leaving the field standing, it keeps its form. Knocked out in
+  form 1 (by a blow, or seen as it is replaced), back to form 0,
+  silently, and never again this battle.
+
 ### Batch 6f: held items
 
 Each item ported from its class (the reading: `lot-objets.md`). It
