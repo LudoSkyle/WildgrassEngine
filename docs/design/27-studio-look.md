@@ -1087,6 +1087,23 @@ the box and the name's window, as here.
   never equal, so a face is never turned; the importer turns a face
   marked `true`.
 
+## Step 14: a script's window
+
+Studio's scripts dress the next message alone: `$scene.message_window`'s
+`windowskin_overwrite` (a frame's skin, `m_18` for a gift's "reçu !"),
+`nameskin_overwrite` (the name's window), `auto_skip` (going on once
+written, no key), all three dropped once that message ends, as the
+reference's. The engine gives every game the same: the event command
+`WgEventMessageWindow` and the dialogue's `next_message()` (feature 4:
+`style`, `speaker_style`, `skip`). Studio's look gives each frame's skin
+a speaker's window, `MessageSpeaker_<skin>`, cut by that skin's builder
+as the reference cuts the name's window; without one, the name's window
+stays `StudioName`, in the `message` skin.
+
+The scripts' words (`message_window` in Studio's script context) come
+with the scripts' scene; skins that are not a frame of the box (`m_21`,
+`m_22`, the cities') with the city images.
+
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
@@ -1152,6 +1169,9 @@ pictures taken during the slides.
 
 ## Tests
 
+A script's window: each frame's skin a speaker's window cut by its
+builder, without the choices' width; the speaker's window in a skin for
+one message, then `StudioName` again.
 The faces: a face and another from the right standing on the screen's
 bottom by the middle of their bottom, behind the frame; one without x
 beside the frame. Studio's face read as a portrait, its name first, the

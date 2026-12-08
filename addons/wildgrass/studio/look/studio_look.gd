@@ -229,7 +229,8 @@ static func _new_text_theme(look: WgStudioLookConfig) -> Theme:
 
 ## The message box's theme: font 0 in Studio's colors and shadow, a frame
 ## variation `MessageFrame_<skin>` for each frame, `StudioChoices_<skin>`
-## for its choices, `StudioName` for the speaker's window. Built once for
+## for its choices, `MessageSpeaker_<skin>` for a speaker's window in it,
+## `StudioName` for the speaker's window of the others. Built once for
 ## the look, then shared: not to be changed.
 static func message_theme(look: WgStudioLookConfig) -> Theme:
 	var key := (
@@ -273,7 +274,7 @@ static func _new_message_theme(look: WgStudioLookConfig) -> Theme:
 		if texture == null:
 			continue
 		var builder := builder_of(skin_name, look.builders)
-		for prefix: String in ["MessageFrame_", "StudioChoices_"]:
+		for prefix: String in ["MessageFrame_", "StudioChoices_", "MessageSpeaker_"]:
 			var type := StringName(prefix + skin_name)
 			theme.set_type_variation(type, &"PanelContainer")
 			var box := skin_box(texture, builder)

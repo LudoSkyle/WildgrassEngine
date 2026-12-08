@@ -103,6 +103,9 @@ func test_the_theme_has_a_frame_and_a_choices_window_for_each_frame_and_the_name
 		. is_equal(16.0)
 	)
 	assert_bool(theme.has_stylebox(&"panel", &"StudioName")).is_true()
+	# A speaker's window in a frame's skin: its builder, not the choices' width.
+	var speaker := theme.get_stylebox(&"panel", &"MessageSpeaker_m_1") as StyleBoxTexture
+	assert_array([speaker.texture_margin_left, speaker.content_margin_right]).is_equal([14.0, 16.0])
 	(
 		assert_array(
 			[
@@ -397,6 +400,36 @@ func test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_the
 	# Studio's shadow on the message and the name too.
 	assert_object(box.get_node("Frame/Margin/Text").get_node_or_null("Shadow01")).is_not_null()
 	assert_object(box.get_node("Speaker/Name").get_node_or_null("Shadow10")).is_not_null()
+
+
+func test_the_speaker_s_window_takes_a_frame_s_skin_for_one_message_then_studio_s_name() -> void:
+	_world.config.register(&"look", WgStudioLookConfig, "look")
+	_world.sandbox.write_json(
+		"config/look.json",
+		{
+			"skins_folder": _skins,
+			"fonts_folder": _world.sandbox.root + "Fonts/",
+			"frames": [{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}]
+		}
+	)
+	_world.screens.set_scene(
+		&"message_box", "res://addons/wildgrass/studio/look/studio_message_box.tscn"
+	)
+	_world.dialogue.next_message({"speaker_style": "m_1"})
+	_world.dialogue.say("Gold.", {"speaker": "Malo"})
+	await get_tree().process_frame
+	var box := _world.dialogue.box as WgStudioMessageBox
+	var speaker := box.get_node("Speaker") as Control
+	var window := func() -> Array:
+		return [
+			String(speaker.theme_type_variation),
+			(speaker.get_theme_stylebox(&"panel") as StyleBoxTexture).texture_margin_left
+		]
+	assert_array(window.call()).is_equal(["MessageSpeaker_m_1", 14.0])
+	box.advance(10.0)
+	_press("ui_accept")
+	_world.dialogue.say("Plain.", {"speaker": "Malo"})
+	assert_array(window.call()).is_equal(["StudioName", 16.0])
 
 
 func _ask_studio(choices: Array, answer: Array) -> void:

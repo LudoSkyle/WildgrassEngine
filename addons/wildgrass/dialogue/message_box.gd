@@ -14,7 +14,8 @@ const _NumberEntry := preload("res://addons/wildgrass/dialogue/number_entry.gd")
 @export var frame: NodePath = ^"Frame"
 ## The `RichTextLabel` the text is written in.
 @export var text: NodePath = ^"Frame/Margin/Text"
-## Shown with the speaker's name; optional.
+## Shown with the speaker's name; optional. `speaker_style` sets its
+## `theme_type_variation`, the scene's own without.
 @export var speaker: NodePath = ^"Speaker"
 ## The `Label` of the speaker's name.
 @export var speaker_name: NodePath = ^"Speaker/Name"
@@ -77,6 +78,8 @@ var state := State.IDLE
 var _frame: Control
 var _text: RichTextLabel
 var _speaker: Control
+## The speaker's variation in the scene: its frame when no style is given.
+var _speaker_variation := &""
 var _number: Control
 var _number_value: Label
 var _number_digits: Container
@@ -139,6 +142,8 @@ func _ready() -> void:
 	_frame = get_node_or_null(frame) as Control
 	_text = get_node_or_null(text) as RichTextLabel
 	_speaker = get_node_or_null(speaker) as Control
+	if _speaker != null:
+		_speaker_variation = _speaker.theme_type_variation
 	_speaker_name = get_node_or_null(speaker_name) as Label
 	_portrait = get_node_or_null(portrait) as TextureRect
 	if _portrait != null:
@@ -264,7 +269,12 @@ func advance(delta: float) -> void:
 		State.SCROLLING:
 			_scroll(delta)
 		State.WRITTEN:
-			if _auto_left > 0.0:
+			if _options.get("skip", false):
+				# Goes on as the key would, without it: a hold asked on the way
+				# (a jingle) is the message's own and goes with it.
+				_held = false
+				_end()
+			elif _auto_left > 0.0:
 				_auto_left -= delta
 				if _auto_left <= 0.0:
 					_end()
@@ -523,7 +533,7 @@ func _page_written() -> void:
 		return
 	state = State.WRITTEN
 	_auto_left = float(_options.get("auto", 0.0))
-	_show_waiting(_auto_left <= 0.0)
+	_show_waiting(_auto_left <= 0.0 and not _options.get("skip", false))
 
 
 func _end() -> void:
@@ -791,12 +801,18 @@ func _padding() -> int:
 	return ceili(_text.get_v_scroll_bar().page / line_height) + 1
 
 
-## Speaker, portrait, style and place, then the layout, so that lines are
+## Speaker and its style, portrait, style and place, then the layout, so that lines are
 ## counted at the box's real size.
 func _dress() -> void:
 	var speaker_text := str(_options.get("speaker", ""))
 	if _speaker != null:
 		_speaker.visible = not speaker_text.is_empty()
+		var speaker_style := str(_options.get("speaker_style", ""))
+		_speaker.theme_type_variation = (
+			StringName("MessageSpeaker_" + speaker_style)
+			if not speaker_style.is_empty()
+			else _speaker_variation
+		)
 	if _speaker_name != null:
 		_speaker_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		_speaker_name.text = speaker_text
