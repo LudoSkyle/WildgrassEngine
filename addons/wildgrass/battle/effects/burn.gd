@@ -3,6 +3,8 @@
 ## (`burn_damage`), but with Guts or Facade.
 extends "res://addons/wildgrass/battle/effects/status_base.gd"
 
+const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
+
 var _fraction := 8
 var _factor := 0.5
 
@@ -17,7 +19,7 @@ func _init(battle: WgBattle, battler: WgBattler) -> void:
 
 
 func on_end_turn_event(battle: WgBattle) -> void:
-	if not holder.is_alive():
+	if not holder.is_alive() or not _BattleAbilities.hurt_indirectly(holder):
 		return
 	battle.say("wg.battle.hurt_by_burn", {"pokemon": holder.name()}, holder)
 	var lost := _part(_fraction)

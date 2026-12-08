@@ -96,8 +96,36 @@ func on_stat_decrease_prevention(
 	return &""
 
 
+## `stat` of `target` is to change by `stages`, before any bound or
+## prevention: the stages it changes by (Contrary turns them), as the
+## reference's `on_stat_change`.
+func on_stat_change(
+	_battle: WgBattle,
+	_target: WgBattler,
+	_stat: StringName,
+	stages: int,
+	_launcher: WgBattler,
+	_move: WgMove
+) -> int:
+	return stages
+
+
+## `stat` of `target` changed by `stages` (Defiant answers a drop), as the
+## reference's `on_stat_change_post`.
+func on_stat_change_post(
+	_battle: WgBattle,
+	_target: WgBattler,
+	_stat: StringName,
+	_stages: int,
+	_launcher: WgBattler,
+	_move: WgMove
+) -> void:
+	pass
+
+
 ## `battler` tries to run away (`running`) or to switch out: true keeps it
-## in (Wrap, Mean Look), its words given.
+## in (Wrap, Mean Look, a foe's Arena Trap), its words given. Asked of its
+## effects and of its foes' on the field.
 func escape_refusal(_battle: WgBattle, _battler: WgBattler, _running: bool) -> bool:
 	return false
 
