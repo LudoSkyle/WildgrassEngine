@@ -12,6 +12,8 @@ signal input_taken(event: InputEvent)
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const SETTING_PREFIX := "wildgrass/screens/"
+## A tick of the crossfades (`WgScreen.crossfade`): one of RPG Maker's frames.
+const TICK := 1.0 / 60.0
 
 ## The engine's services, given to every screen it opens (feature 0 bis);
 ## held weakly: they hold the registry. None for a registry made alone.
@@ -20,6 +22,10 @@ var services: WgServices:
 		return _services.get_ref() as WgServices if _services != null else null
 	set(value):
 		_services = weakref(value) if value != null else null
+
+## The picture shown now, which a crossfade fades away; by default read
+## from the screens' viewport (`picture_shown()`). A test may give its own.
+var capture := Callable()
 
 var _log: _Log
 var _layer: Node
@@ -41,6 +47,18 @@ var _reader: Thread
 var _mutex := Mutex.new()
 var _to_read: Array[String] = []
 var _read: Array[Array] = []
+## The crossfade under way: the picture shown before it, over the screens,
+## its ticks left of all, the time not counted yet, and the screen it takes
+## away, if one goes.
+var _still: TextureRect
+var _ticks_left := 0
+var _ticks_total := 0
+var _time := 0.0
+## The frame `advance()` last ran in.
+var _advanced := -1
+var _going: WgScreen
+## The screen in its `_on_open`: closing there, it closes at once.
+var _opening: WgScreen
 
 
 ## Screens are added as children of `layer`.
@@ -131,9 +149,20 @@ func _read_all() -> void:
 		_mutex.unlock()
 
 
-## Keeps the scenes the engine's thread has read, then prepares one screen.
-## The engine calls it each frame.
-func advance() -> void:
+## The picture `viewport` shows now, as a texture: what a crossfade or a
+## transition fades from. Null where none can be read (headless).
+static func picture_shown(viewport: Viewport) -> Texture2D:
+	var shown := viewport.get_texture() if viewport != null else null
+	var image := shown.get_image() if shown != null else null
+	return ImageTexture.create_from_image(image) if image != null and not image.is_empty() else null
+
+
+## Keeps the scenes the engine's thread has read, then prepares one screen,
+## and moves the crossfade on by `delta` seconds. The engine calls it each
+## frame.
+func advance(delta := 0.0) -> void:
+	_advanced = Engine.get_process_frames()
+	_fade(delta)
 	_mutex.lock()
 	var read := _read.duplicate()
 	_read.clear()
@@ -244,6 +273,7 @@ func open(screen_name: StringName, args: Dictionary = {}) -> WgScreen:
 	var screen := node as WgScreen
 	screen.screen_name = screen_name
 	screen.services = services
+	screen._crossfade_close = _crossfade_away
 	screen.closed.connect(_on_screen_closed.bind(screen))
 	_layer.add_child(screen)
 	return _show(screen, args)
@@ -264,13 +294,21 @@ func reopen(screen: WgScreen, args: Dictionary = {}) -> WgScreen:
 
 
 func _show(screen: WgScreen, args: Dictionary) -> WgScreen:
-	if not _stack.is_empty():
-		_set_active(_stack.back(), false)
+	var beneath := top()
+	if beneath != null:
+		_set_active(beneath, false)
 	_set_active(screen, true)
 	_stack.append(screen)
+	_opening = screen
 	screen._on_open(args)
-	if not screen.is_closed():
-		screen_opened.emit(screen.screen_name, screen)
+	_opening = null
+	if screen.is_closed():
+		return screen
+	# Over a screen hidden for it, nothing to fade from: that one went its
+	# own way (the menu).
+	if beneath == null or beneath.visible:
+		_crossfade(_ticks(screen.crossfade))
+	screen_opened.emit(screen.screen_name, screen)
 	return screen
 
 
@@ -288,11 +326,20 @@ func is_open(screen_name: StringName) -> bool:
 	return _stack.any(func(screen: WgScreen) -> bool: return screen.screen_name == screen_name)
 
 
+## True while a crossfade runs (`WgScreen.crossfade`).
+func is_crossfading() -> bool:
+	return _ticks_left > 0
+
+
 ## Gives `event` to the top screen; one that does not take it and lets keys
 ## through (`_lets_input_through()`) passes it to the one beneath. Returns
 ## true if one handled it. An event the screen took quietly carries the
-## meta `quiet`: no sound for it.
+## meta `quiet`: no sound for it. During a crossfade, every event is taken,
+## by none, silently: the reference waits for its transition.
 func handle_input(event: InputEvent) -> bool:
+	if is_crossfading():
+		_took_frame = Engine.get_process_frames()
+		return true
 	var screens := stack()
 	var screen: WgScreen = null
 	for at in range(screens.size() - 1, -1, -1):
@@ -323,6 +370,10 @@ func _on_screen_closed(screen: WgScreen) -> void:
 	_stack.erase(screen)
 	if was_top and not _stack.is_empty():
 		_set_active(_stack.back(), true)
+	if screen == _going:
+		# Freed while it went.
+		_going = null
+		_end_crossfade()
 	screen_closed.emit(screen.screen_name)
 
 
@@ -334,3 +385,100 @@ static func _set_active(screen: WgScreen, active: bool) -> void:
 	screen.focus_behavior_recursive = (
 		Control.FOCUS_BEHAVIOR_INHERITED if active else Control.FOCUS_BEHAVIOR_DISABLED
 	)
+
+
+## Takes `screen`, asked to close, away through a crossfade: the top screen,
+## shown, with a crossfade of its own, the one beneath's `crossfade_back`
+## long if it has one. False if not: it closes at once.
+func _crossfade_away(screen: WgScreen) -> bool:
+	if (
+		screen.crossfade <= 0.0
+		or screen == _opening
+		or screen != top()
+		or not screen.visible
+		or not screen.is_inside_tree()
+	):
+		return false
+	var beneath := _stack[-2] if _stack.size() > 1 else null
+	var seconds := (
+		beneath.crossfade_back
+		if beneath != null and beneath.crossfade_back >= 0.0
+		else screen.crossfade
+	)
+	var ticks := _ticks(seconds)
+	if ticks <= 0:
+		return false
+	_crossfade(ticks, screen)
+	screen.hide()
+	return true
+
+
+## Starts a crossfade of `ticks` from the picture shown now, taking `going`
+## away if given; one under way ends first. The top screen gets nothing
+## meanwhile.
+func _crossfade(ticks: int, going: WgScreen = null) -> void:
+	if ticks <= 0:
+		return
+	_end_crossfade()
+	_going = going
+	if _still == null:
+		_still = TextureRect.new()
+		_still.name = "Crossfade"
+		_still.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_still.stretch_mode = TextureRect.STRETCH_SCALE
+		_still.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_still.mouse_filter = Control.MOUSE_FILTER_STOP
+		# Over every screen, and not one of them.
+		_layer.add_child(_still, false, Node.INTERNAL_MODE_BACK)
+	_still.texture = (
+		capture.call() as Texture2D if capture.is_valid() else picture_shown(_layer.get_viewport())
+	)
+	_still.modulate.a = 1.0
+	_still.show()
+	_ticks_total = ticks
+	_ticks_left = ticks
+	_time = 0.0
+	if top() != null:
+		_set_active(top(), false)
+	# Its first frame shows its first step, as the reference's first after
+	# its freeze: started once this frame has moved it, it takes it now.
+	if _advanced == Engine.get_process_frames():
+		_ticks_left -= 1
+		_show_step()
+
+
+## Moves the crossfade on by `delta` seconds, a tick at a time.
+func _fade(delta: float) -> void:
+	if _ticks_left <= 0:
+		return
+	_time += delta
+	while _time >= TICK * 0.999 and _ticks_left > 0:
+		_time -= TICK
+		_ticks_left -= 1
+	_show_step()
+
+
+func _show_step() -> void:
+	_still.modulate.a = float(_ticks_left) / _ticks_total
+	if _ticks_left == 0:
+		_end_crossfade()
+
+
+## Ends the crossfade under way at once; the screen it took away closes.
+func _end_crossfade() -> void:
+	if _still == null:
+		return
+	_ticks_left = 0
+	_still.hide()
+	_still.texture = null
+	var going := _going
+	_going = null
+	if is_instance_valid(going):
+		going._close_now()
+	if top() != null:
+		_set_active(top(), true)
+
+
+static func _ticks(seconds: float) -> int:
+	return maxi(roundi(seconds / TICK), 0)

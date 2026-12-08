@@ -150,8 +150,7 @@ func _draw_still() -> void:
 
 ## What shows now, as a texture; null where it cannot be read (headless).
 func _capture() -> Texture2D:
-	var image := get_viewport().get_texture().get_image() if is_inside_tree() else null
-	return ImageTexture.create_from_image(image) if image != null and not image.is_empty() else null
+	return WgScreensService.picture_shown(get_viewport()) if is_inside_tree() else null
 
 
 ## The shake moves the view sideways past the map's edges, as the
