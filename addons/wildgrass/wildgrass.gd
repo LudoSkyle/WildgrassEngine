@@ -9,6 +9,7 @@ const _Daytime := preload("res://addons/wildgrass/daytime/daytime.gd")
 const _ReflectionsDriver := preload("res://addons/wildgrass/life/reflections_driver.gd")
 const _ScreenView := preload("res://addons/wildgrass/screen/screen_view.gd")
 const _AfterWalkers := preload("res://addons/wildgrass/walking/after_walkers.gd")
+const _Modules := preload("res://addons/wildgrass/core/modules/modules.gd")
 
 ## A project setting here names a subclass to use instead of a service.
 const SERVICE_SETTING_PREFIX := WgServices.SETTING_PREFIX
@@ -315,8 +316,9 @@ var debug_tools: WgDebugToolsService:
 ## Reads every data resource at start (foundation: Data).
 var data: WgDataService
 
-## The Studio layer, installed when the project is a Studio project.
-var studio: WgStudioService
+## The import modules found (`WgImportModule`), each started with the
+## services: the Studio layer's is one. `module(id)` finds one.
+var modules: Array[WgImportModule] = []
 ## Parent of every open screen, above the game.
 var screen_layer: CanvasLayer
 ## Default parent of the maps on screen; y-sorted, so the lower map draws on top.
@@ -338,9 +340,9 @@ func _init() -> void:
 	reflections_driver.name = "Reflections"
 	reflections_driver.reflections = reflections
 	add_child(reflections_driver)
-	studio = services.make(&"studio", WgStudioService, [paths, log, config, hooks])
-	if studio.is_project():
-		studio.install(services)
+	modules = _Modules.find()
+	for module in modules:
+		module.start(services)
 	# Every item, species, move, ability, nature, ribbon and type read once, while
 	# the title shows: no screen reads a list as it opens.
 	data = services.make(&"data", WgDataService, [log])
@@ -367,6 +369,14 @@ func _init() -> void:
 		&"bag"
 	)
 	menu.add_entry(&"pokemon", "wg.menu.pokemon", _open_party, "party:any", &"bag")
+
+
+## The import module of id `id` (`&"studio"`…), null if there is none.
+func module(id: StringName) -> WgImportModule:
+	for found in modules:
+		if found.id == id:
+			return found
+	return null
 
 
 ## A service is chosen once, as the engine is built: a game names its own

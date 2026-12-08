@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
+const StudioWords := preload("res://tests/studio/support/studio_words.gd")
 
 var _world: World
 var _folder := ""
@@ -15,6 +16,7 @@ var _front: Texture2D
 
 
 func before_test() -> void:
+	StudioWords.add()
 	_world = World.new(self)
 	_world.trainer.reset()
 	_world.pokemon.reset()
@@ -143,6 +145,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	StudioWords.remove()
 	TranslationServer.remove_translation(_words)
 	_world.root.free()
 	_world.cleanup()

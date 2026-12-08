@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 # Their characters: script_context_characters_test.gd; the bag and the
 # party: script_context_party_test.gd.
 
-const World := preload("res://tests/support/studio_script_world.gd")
+const World := preload("res://tests/studio/support/studio_script_world.gd")
 const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
 

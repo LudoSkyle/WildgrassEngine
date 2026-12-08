@@ -105,9 +105,6 @@ msgstr "Language"
 msgid "wg.options.language_help"
 msgstr "Choose the language of the game."
 
-msgid "wg.options.key_quit"
-msgstr ": quit"
-
 msgid "wg.options.auto_run"
 msgstr "Auto Run"
 
@@ -141,9 +138,6 @@ msgstr "File {slot}: {place}, {time}"
 msgid "wg.save.new_file_choice"
 msgstr "File {slot}: new"
 
-msgid "wg.save.key_save"
-msgstr "SAVE"
-
 msgid "wg.slots.card"
 msgstr "File {slot}\n{place}   {time}"
 
@@ -170,24 +164,6 @@ msgstr "Erase file {slot}?"
 
 msgid "wg.slots.load_failed"
 msgstr "This file could not be loaded."
-
-msgid "wg.slots.card_title"
-msgstr "Save {slot}"
-
-msgid "wg.slots.damaged_title"
-msgstr "Corrupted Save File"
-
-msgid "wg.slots.badges"
-msgstr "Badges:"
-
-msgid "wg.slots.pokedex"
-msgstr "Pokédex:"
-
-msgid "wg.slots.time"
-msgstr "Time:"
-
-msgid "wg.slots.key_quit"
-msgstr ": quit"
 
 msgid "wg.bag.selected"
 msgstr "{item} is selected."
@@ -258,15 +234,6 @@ msgstr "Search"
 msgid "wg.bag.searching"
 msgstr "Searching..."
 
-msgid "wg.bag.key_action"
-msgstr ": action"
-
-msgid "wg.bag.key_give"
-msgstr ": give"
-
-msgid "wg.bag.key_plant"
-msgstr ": plant"
-
 msgid "wg.berries.damp"
 msgstr "The soil is damp. You don't have to water it."
 
@@ -275,18 +242,6 @@ msgstr "The soil is dry... Would you like to water it?"
 
 msgid "wg.berries.watered"
 msgstr "You watered the soil, and now it's nice and damp."
-
-msgid "wg.bag.key_info"
-msgstr ": info"
-
-msgid "wg.bag.key_sort"
-msgstr ": sort"
-
-msgid "wg.bag.key_quit"
-msgstr ": quit"
-
-msgid "wg.bag.key_cancel"
-msgstr ": cancel"
 
 msgid "wg.pocket.items"
 msgstr "Items"
@@ -329,36 +284,6 @@ msgstr "Height: {height} m"
 
 msgid "wg.decimal_point"
 msgstr "."
-
-msgid "wg.pokedex.button_infos"
-msgstr ": infos"
-
-msgid "wg.pokedex.button_list"
-msgstr ": alt. list"
-
-msgid "wg.pokedex.button_quit"
-msgstr ": cancel"
-
-msgid "wg.pokedex.button_habitat"
-msgstr ": habitat"
-
-msgid "wg.pokedex.number"
-msgstr "No. {number}"
-
-msgid "wg.pokedex.button_forms"
-msgstr ": forms"
-
-msgid "wg.pokedex.button_cry"
-msgstr ": cry"
-
-msgid "wg.pokedex.button_back"
-msgstr ": cancel"
-
-msgid "wg.pokedex.seen"
-msgstr "SEEN:"
-
-msgid "wg.pokedex.caught"
-msgstr "OBTAINED:"
 
 msgid "wg.wild.appeared"
 msgstr "A wild {name} appeared!"
@@ -596,21 +521,6 @@ msgstr "FRZ"
 
 msgid "wg.party.choose"
 msgstr "Choose a Pokémon."
-
-msgid "wg.party.key_info"
-msgstr ": infos"
-
-msgid "wg.party.key_move"
-msgstr ": sw. Pkmn"
-
-msgid "wg.party.key_move_item"
-msgstr ": sw. item"
-
-msgid "wg.party.key_cancel"
-msgstr ": cancel"
-
-msgid "wg.party.key_confirm"
-msgstr ": confirm"
 
 msgid "wg.bag.no_effect"
 msgstr "It won't have any effect."
@@ -938,42 +848,6 @@ msgstr "Title:"
 
 msgid "wg.summary.no_title"
 msgstr "No associated title"
-
-msgid "wg.summary.button_next"
-msgstr ": next"
-
-msgid "wg.summary.button_moves"
-msgstr ": moves"
-
-msgid "wg.summary.button_stats"
-msgstr ": stats"
-
-msgid "wg.summary.button_quit"
-msgstr ": quit"
-
-msgid "wg.summary.button_memo"
-msgstr ": memo"
-
-msgid "wg.summary.button_select"
-msgstr ": select"
-
-msgid "wg.summary.button_switch"
-msgstr ": switch"
-
-msgid "wg.summary.button_confirm"
-msgstr ": confirm"
-
-msgid "wg.summary.button_cancel"
-msgstr ": cancel"
-
-msgid "wg.summary.button_contest"
-msgstr ": contest"
-
-msgid "wg.summary.button_ribbons"
-msgstr ": ribbons"
-
-msgid "wg.summary.button_title"
-msgstr ": title"
 
 msgid "wg.party.grew"
 msgstr "{pokemon} grew to Lv. {level}!"
