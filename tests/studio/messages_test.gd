@@ -83,6 +83,21 @@ func test_a_message_naming_a_dialog_line_is_a_key_its_words_in_each_language() -
 	assert_str(_messages.text_of("Plain [words].")).is_equal("Plain [lb]words].")
 
 
+func test_a_dialog_file_is_read_as_the_game_reads_it_index_first_empty_lines_kept() -> void:
+	# An index first, as Studio writes some files: not a language, never
+	# words; the header read in any case.
+	_sandbox.write("Data/Text/Dialogs/8999.csv", "Index,EN,fr\n0,,Bonjour\n1,Bye,Au revoir\n")
+	assert_str(_messages.line(8999, 0, "en")).is_equal("Bonjour")
+	assert_str(_messages.line(8999, 1, "en")).is_equal("Bye")
+	# An empty line keeps its number: the lines after it are not shifted.
+	_sandbox.write("Data/Text/Dialogs/9000.csv", "en\nFirst\n\nThird\n")
+	assert_str(_messages.line(9000, 1, "en")).is_empty()
+	assert_str(_messages.line(9000, 2, "en")).is_equal("Third")
+	assert_dict(_messages.counts).is_empty()
+	assert_str(_messages.line(9000, 3, "en")).is_empty()
+	assert_dict(_messages.counts).is_equal({"message: no line 3 in Studio's file 9000": 1})
+
+
 func test_studio_s_codes_become_the_engine_s_placeholders_and_tags() -> void:
 	_messages.text_variables.append("[POKE]")
 	assert_str(_converted("\\v[5] \\N[1] \\n[2] \\E \\f[she§he] \\k[a]")).is_equal(

@@ -61,9 +61,12 @@ to one, nothing left out.
 A message `3, 30 …` (Studio's dialog file `Data/Text/Dialogs/3.csv`, line
 30) or a choice `\t[11, 27]` (file `100011.csv`, line 27) is the key
 `dialogs.3.30`, `dialogs.100011.27`; words written in the event itself are
-converted and kept in it. Each key's words, in each language of Studio's
-files that Godot knows (an untranslated cell: the fallback language's, else
-the first), are written into `<maps>/dialogs.csv`, a translation file the
+converted and kept in it. The files are read as the game reads them
+(`studio_dialog_files.gd`, one reader for both): an `index` column first is
+not a language, and an empty line keeps its number, so `dialogs.3.30` names
+the same words as `{text:3:30}`. Each key's words, in each language of
+Studio's files that Godot knows (an untranslated cell: the fallback
+language's, else the first), are written into `<maps>/dialogs.csv`, a translation file the
 game lists in *Project Settings → Localization* (the importer says so); its
 import takes the words as written (`unescape_translations` off), as Studio's
 own words may hold a backslash.

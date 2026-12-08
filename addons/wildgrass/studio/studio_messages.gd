@@ -5,7 +5,7 @@
 ## them. What the engine cannot show yet is counted, never kept as code.
 extends RefCounted
 
-const _StudioTexts := preload("res://addons/wildgrass/studio/studio_texts.gd")
+const _DialogFiles := preload("res://addons/wildgrass/studio/studio_dialog_files.gd")
 
 ## Studio's money sign, after a space that must not break.
 const MONEY := " $"
@@ -43,7 +43,7 @@ var translations: Dictionary[String, Dictionary] = {}
 ## graphics folder, without `.png`: `battlers/steven_sma`.
 var pictures: Dictionary[String, bool] = {}
 
-var _files: Dictionary[int, Dictionary] = {}
+var _dialogs := _DialogFiles.new()
 var _counting := true
 var _colors: Image
 var _languages: Array[String] = []
@@ -67,7 +67,7 @@ func _init(data: String) -> void:
 func languages() -> Array[String]:
 	if not _languages.is_empty():
 		return _languages
-	var folder := data_folder.path_join("Text/Dialogs")
+	var folder := data_folder.path_join(_DialogFiles.FOLDER)
 	for file in (
 		DirAccess.get_files_at(folder)
 		if DirAccess.dir_exists_absolute(folder)
@@ -188,21 +188,10 @@ func convert_text(text: String, language: String) -> String:
 ## codes left in: the cell, else the fallback language's, else the first.
 func line(file: int, at: int, language: String) -> String:
 	var data := _file(file)
-	var rows: Array = data.get("rows", [])
-	if at < 0 or at >= rows.size():
+	if not _DialogFiles.has_line(data, at):
 		_count("message: no line %d in Studio's file %d" % [at, file], "")
 		return ""
-	var header: PackedStringArray = data["header"]
-	var row: PackedStringArray = rows[at]
-	var fallback := str(ProjectSettings.get_setting("internationalization/locale/fallback", "en"))
-	for code: String in [language, fallback]:
-		var index := header.find(code)
-		if index >= 0 and index < row.size() and not _StudioTexts.is_empty(row[index]):
-			return row[index].replace("\\nl", "\n")
-	for cell in row:
-		if not _StudioTexts.is_empty(cell):
-			return cell.replace("\\nl", "\n")
-	return ""
+	return _DialogFiles.pick(data, at, language)
 
 
 ## Writes the words of every key into `path`, a translation file Godot reads
@@ -457,21 +446,4 @@ static func _sub(text: String, pattern: String, fill: Callable) -> String:
 
 
 func _file(file: int) -> Dictionary:
-	if not _files.has(file):
-		var data := {}
-		var path := data_folder.path_join("Text/Dialogs/%d.csv" % file)
-		var handle := (
-			FileAccess.open(path, FileAccess.READ) if FileAccess.file_exists(path) else null
-		)
-		if handle != null:
-			var header := handle.get_csv_line()
-			for index in header.size():
-				header[index] = header[index].strip_edges().to_lower()
-			var rows: Array = []
-			while not handle.eof_reached():
-				var row := handle.get_csv_line()
-				if row.size() > 1 or (row.size() == 1 and not row[0].is_empty()):
-					rows.append(row)
-			data = {"header": header, "rows": rows}
-		_files[file] = data
-	return _files[file]
+	return _dialogs.read(data_folder.path_join(_DialogFiles.FOLDER + "%d.csv" % file))
