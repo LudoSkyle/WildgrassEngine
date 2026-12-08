@@ -21,6 +21,7 @@ const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+const _BattleItems := preload("res://addons/wildgrass/battle/battle_items.gd")
 
 ## The statuses a Pokémon keeps, and their effects.
 const STATUS_EFFECTS: Dictionary[StringName, GDScript] = {
@@ -907,6 +908,8 @@ func _able(side: int) -> bool:
 
 func _finish(how: StringName) -> void:
 	result = how
+	if how != &"lost":
+		_BattleItems.gather_honey(self)
 	write_back_party()
 
 

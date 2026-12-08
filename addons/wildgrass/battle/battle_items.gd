@@ -17,6 +17,8 @@ const _ItemRules := preload("res://addons/wildgrass/party/item_rules.gd")
 
 ## The refusal of an item that cannot be used on that Pokémon.
 const NO_EFFECT := "wg.bag.no_effect"
+## The item Honey Gather finds.
+const HONEY := &"honey"
 
 
 ## `holder` uses its item up (a gem, a sash, a berry: step 6f), or
@@ -30,6 +32,19 @@ static func use_up(
 	change_item(battle, holder, &"", launcher, move)
 	if holder.kept_item == item:
 		holder.kept_item = &""
+
+
+## Honey Gather (feature 33, step 6g), as the reference's: as a battle
+## ends but in a defeat, each of the player's Pokémon whose own ability is
+## Honey Gather, holding nothing after the battle (`kept_item`), draws: below
+## half its level in 100, it keeps Honey; an egg draws but finds none.
+static func gather_honey(battle: WgBattle) -> void:
+	for battler: WgBattler in battle.sides[0]:
+		if battler.pokemon.ability != &"honey_gather" or not battler.kept_item.is_empty():
+			continue
+		@warning_ignore("integer_division")
+		if battle.random.randi_range(0, 99) < battler.level / 2 and not battler.pokemon.is_egg():
+			battler.kept_item = HONEY
 
 
 ## `battler` eats `berry`: its use (as the bag's in a battle), no move
