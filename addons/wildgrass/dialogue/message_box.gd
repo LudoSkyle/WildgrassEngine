@@ -123,6 +123,8 @@ var _tags: Array[Dictionary] = []
 var _tag_index := 0
 ## Characters where `[page]` starts a page.
 var _breaks: Array[int] = []
+## The pictures written in the message's text, kept while it shows.
+var _hung: Array[Texture2D] = []
 var _total := 0
 var _lines := 0
 var _shown := 0
@@ -239,6 +241,7 @@ func show_message(
 	if _number != null:
 		_number.hide()
 	_dress()
+	message = _Pictures.hang(message, services.paths if services != null else null, _hung)
 	var split := _MessageTags.split(message, dialogue.tag_names(), _effect_tags())
 	for tag_name: String in split["unknown"]:
 		dialogue.log.warn(&"dialogue", 'unknown tag [%s] in "%s"' % [tag_name, message])

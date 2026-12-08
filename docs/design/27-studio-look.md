@@ -1212,6 +1212,27 @@ from the reference's code and the Sample's events, not captured.
   as the text options' place and frame, it is not saved: every Sample's
   script gives it back in the same list.
 
+## Step 18: pictures in the text
+
+Studio's `\img[name,cache]` writes a picture in a message's line, where
+writing has got to: the bag's pocket before its name (map014's "Key
+Items Pocket", the Fresh Water put in the "Medicine pocket"), a Bike's
+32-pixel icon before a line the text leaves room under. The reference
+draws it from the top of its line, moved by the marker's `dx`, `dy`, and
+writes on after its width; its line keeps its height, a taller picture
+over the next line. The engine gives every game the same (feature 4,
+`[picture=name]`); the importer writes `[picture=pictures/pocket-keys]`
+(`icon` → `icons/`, every cache of the reference a folder of the graphics)
+and copies the picture as a face's.
+
+- **Writing** reaches it as one letter, as the reference shows its sprite
+  when its marker comes.
+- **Not a marker**: `\\img[...]` (map014's next line, which names it)
+  stays text.
+
+From the reference's code and the Sample's dialogs: no picture of them
+taken yet.
+
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
@@ -1298,6 +1319,13 @@ frame, speaker's window and place for the next message alone, `auto_skip`
 going on without the key, a message under way keeping its own; the left
 at the bottom, the right and a point said; the frame dropped where
 messages show without theirs; nothing kept with no dialogue.
+Pictures in the text: a 32-pixel picture leaving its line's height and the
+next lines' places as they are, one letter more; the label finding each
+picture while its message shows, its shift kept, then letting it go; drawn
+whole from its place, moved by its shift; writing's tags after it in
+place; one not found left out, reported once; the tag no game's. Studio's
+`\img` read with its cache's folder, `picture` by default, its shift kept,
+its picture kept to copy, `\\img` left as text, an unknown cache counted.
 The frame until changed: the skin for every next message and question,
 the player's back with `null`, a script's window winning for one message,
 a message without its frame bare, none after a new game or a load.

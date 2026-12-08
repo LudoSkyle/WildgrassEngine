@@ -201,7 +201,14 @@ the label and acted on when writing reaches them:
 | `[pause=0.5]` | writing stops for that many seconds |
 | `[speed=2]` | letters per second × 2 until the end of the message; `[speed]` alone: back to normal |
 | `[wait]` | writing stops until the confirm action |
+| `[picture=icons/713]`, `[picture=name,dx,dy]` | a picture of the graphics folder written here, as wide as itself: its line keeps its height, the picture drawn whole from the line's top (moved `dx`, `dy` pixels, the text not), over the lines below if taller; writing reaches it as one letter |
 
+- **A picture in a line**: Godot's `[img]` makes its line as tall as the
+  picture, pushing the next lines down; `[picture]` leaves the lines where
+  the text puts them, so a tall icon can hang over a line the text leaves
+  room on. The box writes it as Godot's `[img]` of a picture one pixel tall
+  (`message_pictures.gd`, `Hung`), found by the label at a path it holds
+  while the message shows. One not found is left out, reported once.
 - **Every tag runs once, in order**, however the text is shown.
 - The confirm action while writing shows the text up to the next `[wait]`,
   running the tags on the way; `[pause]` is skipped. So does a pace of 0.

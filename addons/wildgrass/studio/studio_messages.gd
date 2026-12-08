@@ -31,6 +31,26 @@ const KEYS: Dictionary[String, String] = {
 	"start": "ui_menu",
 	"select": "ui_select",
 }
+## The reference's picture caches a picture in the text names (`\img[name,
+## icon]`), as their folders of the graphics.
+const PICTURE_FOLDERS: Dictionary[String, String] = {
+	"animation": "animations",
+	"ball": "ball",
+	"battleback": "battlebacks",
+	"battler": "battlers",
+	"character": "characters",
+	"fog": "fogs",
+	"icon": "icons",
+	"interface": "interface",
+	"panorama": "panoramas",
+	"particle": "particles",
+	"pc": "pc",
+	"picture": "pictures",
+	"pokedex": "pokedex",
+	"title": "titles",
+	"transition": "transitions",
+	"windowskin": "windowskins",
+}
 
 ## The Studio project's `Data` folder.
 var data_folder := ""
@@ -307,6 +327,23 @@ func _inset(city: String) -> String:
 	return "[inset=pictures/%s]" % _escaped(named)
 
 
+## The reference's picture in the text, `name[,cache[,dx,dy]]`, `cache` one
+## of `PICTURE_FOLDERS` (`picture` if none), as the engine's
+## `[picture=folder/name[,dx,dy]]`; the picture kept in `pictures`.
+func _picture(marker: String) -> String:
+	var parts := marker.split(",")
+	var named := parts[0].strip_edges()
+	var cache := parts[1].strip_edges() if parts.size() > 1 else "picture"
+	if named.is_empty() or not PICTURE_FOLDERS.has(cache):
+		return _count("message: a picture from %s" % cache, "")
+	var picture := PICTURE_FOLDERS[cache] + "/" + named
+	pictures[picture] = true
+	var shift := ""
+	if parts.size() > 2:
+		shift = ",%d,%d" % [parts[2].to_int(), parts[3].to_int() if parts.size() > 3 else 0]
+	return "[picture=%s%s]" % [_escaped(picture), shift]
+
+
 ## The reference's face, `x,name,opacity,mirror`, as the engine's portrait,
 ## its name first: `battlers/name,x[,opacity[,mirror]]`; the picture kept
 ## in `pictures`. Its mirror is "true".
@@ -356,7 +393,7 @@ func _markers(text: String) -> String:
 		elif not found.get_string(4).is_empty():
 			_count("message: writing speed", "")
 		elif not found.get_string(5).is_empty():
-			_count("message: picture", "")
+			result += _picture(found.get_string(5))
 		else:
 			_count("message: a day-care Pokémon's name", "")
 	result += _escaped(text.substr(from))

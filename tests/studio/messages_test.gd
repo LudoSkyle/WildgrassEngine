@@ -185,6 +185,35 @@ func test_a_face_becomes_a_portrait_its_picture_kept_to_copy() -> void:
 	assert_dict(_messages.counts).is_equal({"message: a face without a picture": 1})
 
 
+func test_a_picture_in_the_text_becomes_the_engine_s_its_folder_from_its_cache() -> void:
+	_sandbox.write(
+		"Data/Text/Dialogs/4.csv",
+		(
+			'en\n"a \\img[pocket-keys,picture]Key"\n" \\img[713,icon]Bike"\n'
+			+ '"\\img[x]\\img[y,icon,4,-2]\\img[z,battler,1]"\n'
+			+ '"Thanks to \\\\img[...], pictures."\n'
+		)
+	)
+	var said: Array[String] = []
+	for at in 4:
+		said.append(_messages.translations[_messages.text_of("4, %d" % at)]["en"])
+	(
+		assert_array(said)
+		. is_equal(
+			[
+				"a [picture=pictures/pocket-keys]Key",
+				" [picture=icons/713]Bike",
+				"[picture=pictures/x][picture=icons/y,4,-2][picture=battlers/z,1,0]",
+				"Thanks to \\img[lb]…], pictures.",
+			]
+		)
+	)
+	assert_array(_messages.pictures.keys()).is_equal(
+		["pictures/pocket-keys", "icons/713", "pictures/x", "icons/y", "battlers/z"]
+	)
+	assert_dict(_messages.counts).is_empty()
+
+
 func test_a_city_becomes_an_inset_its_picture_kept_to_copy() -> void:
 	_sandbox.write(
 		"Data/Text/Dialogs/4.csv",
@@ -219,7 +248,7 @@ func test_what_the_engine_cannot_show_yet_is_counted_once_never_kept_as_code() -
 			"message: can_skip": 1,
 			"message: big text": 1,
 			"message: writing speed": 1,
-			"message: picture": 1
+			"message: a picture from b": 1
 		}
 	)
 
