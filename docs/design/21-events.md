@@ -426,6 +426,10 @@ a GIF in and shows it.
 | `$scene.spriteset.sprite_picture(n).gif_done?` | `scene.spriteset.sprite_picture(n).gif_done()`: `picture_done(n)` |
 | `….gif_loop_disabled = b` | `….gif_loop_disabled = b`: `set_picture_looping(n, not b)` |
 | `….update` | `….update()`: `step_picture(n)` |
+| `$scene.message_window.windowskin_overwrite = 'm_18'` | `scene.message_window.windowskin_overwrite = "m_18"`: the next message's frame (`next_message()`'s `style`) |
+| `….nameskin_overwrite = 'm_2'` | `….nameskin_overwrite = "m_2"`: its speaker's window (`speaker_style`) |
+| `….auto_skip = true` | `….auto_skip = true`: it goes on once written (`skip`) |
+| `….position_overwrite = :top` | `….position_overwrite = &"top"`: its place (`place`); `:left` at the bottom, `:right` and `[x, y]` said, not followed |
 
 ### Loading, memory, cost
 
