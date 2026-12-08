@@ -953,8 +953,10 @@ picture is copied at import with the others (`numin_bg`).
 - **Where**: against the screen's right edge (the frame's stops 2 pixels
   before it), its bottom 2 pixels above the frame; below it, 2 pixels
   apart, when the box is at the top.
-- **A place's figure**: centred in its place, in a box 24 × 44, as step 4
-  places a text; font 0, Studio's shadow; color 1 for the place chosen,
+- **A place's figure**: centred in its place by its ink, from its first
+  letter's to its last's, half the room left rounded down, as the
+  reference centres a text (`centred_x()` of `studio_text.gd`), its line in a box
+  24 × 44 as step 4 places a text; font 0, Studio's shadow; color 1 for the place chosen,
   color 0 the others; nothing before the number's first figure, as the
   reference writes it (a place chosen there shows no colour).
 - **Keys**: the units chosen first; left and right move to the next place
@@ -970,6 +972,17 @@ picture is copied at import with the others (`numin_bg`).
 pictures. A question's window is made when it opens, its places only
 written again as the keys move them, and kept for the next question of
 as many places; the reference makes its window at each question too.
+
+### Against Studio's pictures
+
+Studio's pictures of a Rare Candy's count (1×, 320 × 240), the box at the
+bottom and at the top, against ours of the same moments (3, the tens
+chosen, 13): every pixel of the window the same, its figures and their
+colours included, in both places; only its rounded corners differ, where
+the screen behind shows (the party's in Studio's, a map in ours). Godot's
+centring put a "3" a pixel too far right and a "1" right: the reference
+centres by the ink, not by the letters' advance. The opening is not
+compared: Studio's starts from 0, ours from 1 (below).
 
 ### What we do better
 
@@ -1072,7 +1085,7 @@ pictures taken during the slides.
 The box's fades: Studio's scene's durations.
 The number: `numin_bg`'s parts and places for two and three figures, its
 place against the screen's edge, above the frame or below it at the top,
-each figure's place and colour, no figure before the first, the chosen
+each figure's place (centred by its ink) and colour, no figure before the first, the chosen
 place moved and its colour, its shadow written again, its parts made
 again for a number of another length.
 The naming screen: its two windows in the `message` skin and the blur, the

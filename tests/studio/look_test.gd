@@ -7,6 +7,7 @@ const World := preload("res://tests/support/walking_world.gd")
 const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const Source := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
 const Arrow := preload("res://addons/wildgrass/studio/look/studio_pause_arrow.gd")
+const StudioText := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 
 var _world: World
@@ -653,7 +654,8 @@ func _studio_number(top: int, place: String) -> WgStudioMessageBox:
 
 
 ## Each part of the number: its picture's region and its left, or a place's
-## figure, its left and top, its colour.
+## figure, the left of the place it is centred in by its ink (as the
+## reference centres it), its top, its colour.
 func _number_parts(box: WgStudioMessageBox) -> Array:
 	var parts := []
 	for child: Node in box.get_node("Number").get_children():
@@ -662,8 +664,16 @@ func _number_parts(box: WgStudioMessageBox) -> Array:
 			parts.append([cut.region, (child as Control).position.x])
 		else:
 			var figure := child as Label
-			parts.append(
-				[figure.text, figure.position, figure.get_theme_color(&"font_color").to_html(false)]
+			var ink := StudioText.width_of(box.look, figure.text)
+			(
+				parts
+				. append(
+					[
+						figure.text,
+						figure.position - Vector2(StudioText.centred_x(0, 24, ink), 0),
+						figure.get_theme_color(&"font_color").to_html(false),
+					]
+				)
 			)
 	return parts
 
@@ -673,19 +683,18 @@ func test_the_number_is_studio_s_numin_bg_a_place_a_digit_against_the_screen_s_e
 	await get_tree().process_frame
 	assert_bool(box.number_by_digit).is_true()
 	# Its left end, a place, the separator, a place, its right end; each
-	# figure centred in its place (a pixel right, as the reference), its
-	# line 16 below the top: the units chosen, in colour 1; no figure before
-	# the first.
+	# figure centred in its place by its ink, its line 16 below the top:
+	# the units chosen, in colour 1; no figure before the first.
 	(
 		assert_array(_number_parts(box))
 		. is_equal(
 			[
 				[Rect2(0, 0, 33, 44), 0.0],
 				[Rect2(33, 0, 24, 44), 33.0],
-				[" ", Vector2(34, 16), "101821"],
+				[" ", Vector2(33, 16), "101821"],
 				[Rect2(57, 0, 6, 44), 57.0],
 				[Rect2(33, 0, 24, 44), 63.0],
-				["0", Vector2(64, 16), "f00000"],
+				["0", Vector2(63, 16), "f00000"],
 				[Rect2(83, 0, 10, 44), 87.0],
 			]
 		)
@@ -703,6 +712,10 @@ func test_the_number_is_studio_s_numin_bg_a_place_a_digit_against_the_screen_s_e
 	)
 	assert_str((box.get_node("Number").get_child(2).get_node("Shadow10") as Label).text).is_equal(
 		"1"
+	)
+	# Placed by its ink, not by Godot's centring.
+	assert_int((box.get_node("Number").get_child(2) as Label).horizontal_alignment).is_equal(
+		HORIZONTAL_ALIGNMENT_LEFT
 	)
 
 
