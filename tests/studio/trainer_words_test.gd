@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 
-# A trainer's battle words in Studio's lines (feature 33, step 7a): its
+# A trainer's battle words in Studio's lines (feature 33, steps 7a and 7b): its
 # class and its name, one code in French, its plural branches said for one
 # trainer; the money's lines.
 
@@ -40,6 +40,11 @@ func test_a_trainer_s_words_name_its_class_and_name_said_for_one_in_french() -> 
 			"[VAR 010E(0000)] [VAR TRNAME(0001)] sent out [VAR PKNICK(0002)]!",
 			"[VAR 019E(0000)] envoie[VAR NUMBRNCH(0000,0200)]nt un [VAR PKNICK(0002)] !"
 		],
+		31:
+		[
+			"[VAR 010E(0000)] [VAR TRNAME(0001)] withdrew [VAR PKNICK(0002)]!",
+			"[VAR 019E(0000)] retire[VAR NUMBRNCH(0000,0200)]nt le [VAR PKNICK(0002)]\u00a0!"
+		],
 		46:
 		["You defeated [VAR 010E(0000)] [VAR TRNAME(0001)]!", "Vous avez battu [VAR 019E(0000)] !"],
 		58:
@@ -65,6 +70,8 @@ func test_a_trainer_s_words_name_its_class_and_name_said_for_one_in_french() -> 
 		["You are challenged by Gamin Farouk!", "Gamin Farouk veut se battre !"],
 		"wg.battle.trainer.sent_out":
 		["Gamin Farouk sent out Rattata!", "Gamin Farouk envoie un Rattata !"],
+		"wg.battle.trainer.withdrew":
+		["Gamin Farouk withdrew Rattata!", "Gamin Farouk retire le Rattata\u00a0!"],
 		"wg.battle.trainer.defeated":
 		["You defeated Gamin Farouk!", "Vous avez battu Gamin Farouk !"],
 		"wg.battle.trainer.paid": ["Red gave $40 to the winner...", "Red donne 40 $ au vainqueur."],

@@ -348,7 +348,10 @@ party, bag, AI level, money, words, picture and musics) is fought with
 "sent out" said, no running away, no ball; won, it says its words and
 pays its money times its last Pokémon's level (doubled by an Amulet Coin,
 the `battle` config's `prize_items`); lost, the player gives money to the
-winner, unless the battle may be lost.
+winner, unless the battle may be lost. Its AI (`ai`, 0 to 7: the `battle`
+config's `ai_levels`) weighs its moves (power, effectiveness, kind, a
+procedure's own weighing), switches and uses its bag's items; a wild
+Pokémon is level 0.
 
 ```gdscript
 var battle := Wildgrass.battles.create(WgBattleSetup.wild(party, [wild]))
@@ -359,6 +362,7 @@ await Wildgrass.battles.start_wild({"species": &"pidgey", "level": 3})
 await Wildgrass.battles.start_trainer(&"youngster_joey", {"can_lose": false})
 Wildgrass.battles.trainers.register(trainer)       # find(), ids(), add_source()
 Wildgrass.battles.register_procedure(&"drain", preload("res://drain.gd"))
+Wildgrass.battles.register_ai_weighing(&"drain", {"weigh": weigh_drain}, 3)
 ```
 
 **Sound**: music and ambience crossfaded (a map's `music`, `ambience`, or

@@ -9,6 +9,9 @@ var sides: Array[Array] = [[], []]
 ## The foe's trainer (step 7; two at step 8): its words, its money; none,
 ## a wild battle's words.
 var trainers: Array[WgTrainer] = []
+## The items its AI may use and how many (step 7b): a copy of its
+## trainer's bag, which the battle uses up.
+var trainer_bag: Dictionary[StringName, int] = {}
 ## The player may run away.
 var can_flee := true
 ## Losing does not send the player back (step 3).

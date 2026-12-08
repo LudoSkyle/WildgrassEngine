@@ -999,6 +999,9 @@ msgstr "You are challenged by {title} {name}!"
 msgid "wg.battle.trainer.sent_out"
 msgstr "{title} {name} sent out {pokemon}!"
 
+msgid "wg.battle.trainer.withdrew"
+msgstr "{title} {name} withdrew {pokemon}!"
+
 msgid "wg.battle.trainer.defeated"
 msgstr "You defeated {title} {name}!"
 

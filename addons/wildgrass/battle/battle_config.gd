@@ -112,6 +112,112 @@ const _SKY_REACHING: Array[String] = [
 ## Held items that double the money won from a trainer, held by one of the
 ## player's Pokémon that met a foe (the Amulet Coin, the Luck Incense).
 @export var prize_items: Array[String] = ["amulet_coin", "luck_incense"]
+## What each AI level sees and may do, 0 (the wild one) to 7, as the
+## reference's: `power`, `effectiveness`, `kind` (the move's own
+## weighing), `switch`, `items` (a boost), `mega` (step 11), `target`
+## (step 8), `heal` (an HP item, a cure), `read_moves` (the moves the
+## player's Pokémon used, to switch). A trainer's `ai` is its level.
+@export var ai_levels: Array[Array] = [
+	[],
+	["power"],
+	["power", "effectiveness"],
+	["power", "effectiveness", "kind"],
+	["power", "effectiveness", "kind", "switch", "items", "mega"],
+	["power", "effectiveness", "kind", "switch", "items", "mega", "target"],
+	["power", "effectiveness", "kind", "switch", "items", "mega", "target", "heal"],
+	["power", "effectiveness", "kind", "switch", "items", "mega", "target", "heal", "read_moves"],
+]
+## The share of its HP at or under which the AI uses an HP item.
+@export var ai_heal_threshold := 0.1
+## The items the AI may use from its bag: the boosts; the HP items; the
+## cures by status (`poison` for `toxic` too). The reference's.
+@export var ai_boost_items: Array[String] = [
+	"x_attack", "x_sp_atk", "x_speed", "x_defense", "x_sp_def", "dire_hit", "guard_spec"
+]
+@export var ai_heal_items: Array[String] = [
+	"full_restore",
+	"hyper_potion",
+	"energy_root",
+	"moomoo_milk",
+	"lemonade",
+	"super_potion",
+	"energy_powder",
+	"soda_pop",
+	"fresh_water",
+	"potion",
+	"berry_juice",
+	"sweet_heart",
+	"sitrus_berry",
+	"oran_berry",
+]
+@export var ai_cure_items: Dictionary[String, Array] = {
+	"poison":
+	[
+		"antidote",
+		"full_heal",
+		"heal_powder",
+		"lava_cookie",
+		"old_gateau",
+		"pecha_berry",
+		"lum_berry",
+		"casteliacone",
+		"lumiose_galette",
+		"shalour_sable",
+	],
+	"burn":
+	[
+		"burn_heal",
+		"full_heal",
+		"heal_powder",
+		"lava_cookie",
+		"old_gateau",
+		"rawst_berry",
+		"lum_berry",
+		"casteliacone",
+		"lumiose_galette",
+		"shalour_sable",
+	],
+	"paralysis":
+	[
+		"paralyze_heal",
+		"full_heal",
+		"heal_powder",
+		"lava_cookie",
+		"old_gateau",
+		"cheri_berry",
+		"lum_berry",
+		"casteliacone",
+		"lumiose_galette",
+		"shalour_sable",
+	],
+	"freeze":
+	[
+		"ice_heal",
+		"full_heal",
+		"heal_powder",
+		"lava_cookie",
+		"old_gateau",
+		"aspear_berry",
+		"lum_berry",
+		"casteliacone",
+		"lumiose_galette",
+		"shalour_sable",
+	],
+	"sleep":
+	[
+		"awakening",
+		"full_heal",
+		"heal_powder",
+		"lava_cookie",
+		"old_gateau",
+		"blue_flute",
+		"chesto_berry",
+		"lum_berry",
+		"casteliacone",
+		"lumiose_galette",
+		"shalour_sable",
+	],
+}
 
 @export_group("Catching")
 ## The catch rate's status factor, by status (the reference's).

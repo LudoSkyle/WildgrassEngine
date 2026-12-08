@@ -164,6 +164,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.lost.dropped": "100018:57",
 	"wg.battle.trainer.challenge": "100018:8",
 	"wg.battle.trainer.sent_out": "100018:15",
+	"wg.battle.trainer.withdrew": "100018:31",
 	"wg.battle.trainer.defeated": "100018:46",
 	"wg.battle.trainer.prize": "100018:60",
 	"wg.battle.trainer.paid": "100018:58",

@@ -1,0 +1,317 @@
+## A foe's mind (feature 33, step 7b), the reference's AI: what its level
+## sees and may do (the `battle` config's `ai_levels`), each action it may
+## take weighed, the heaviest chosen, a tie drawn. A wild Pokémon, or a
+## battle with no trainer, is level 0. Each takes the battle.
+extends RefCounted
+
+const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
+const _Weighing := preload("res://addons/wildgrass/battle/ai_weighing.gd")
+const _Procedure := preload("res://addons/wildgrass/battle/move_procedure.gd")
+const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+
+## A status cure's weight by the status it cures; poison and burn weigh
+## `1 − HP share / 4`, as the reference's.
+const CURE_WEIGHTS: Dictionary[StringName, float] = {
+	&"paralysis": 0.78, &"freeze": 0.85, &"sleep": 0.76
+}
+## The turns out a switch's draw counts at most (from 4, it always may).
+const SWITCH_TURNS := 5
+
+
+## The AI's level: its trainer's, 0 to 7; 0 with none.
+static func level_of(battle: WgBattle) -> int:
+	var trainer := _BattleTrainer.trainer_of(battle)
+	return clampi(trainer.ai, 0, 7) if trainer != null else 0
+
+
+## True if the AI's level sees or may do `what` (`power`,
+## `effectiveness`, `kind`, `switch`, `items`, `heal`, `read_moves`…).
+static func can(battle: WgBattle, what: String) -> bool:
+	var levels := battle.config.ai_levels
+	var level := level_of(battle)
+	return level < levels.size() and what in levels[level]
+
+
+## What `battler` does this turn: each usable move weighed on its target
+## (itself for a move on its own side), a switch and an item when its
+## level may; the heaviest, a tie drawn. When every one weighs the same
+## (the wild AI), one draw over the moves, as before the AI. With no
+## move: Struggle.
+static func choose(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
+	var foe_side := 1 - battler.side
+	var weighed: Array[Array] = []
+	for index in usable(battle, battler):
+		var move: WgMove = battle.moves.find(battler.moves[index].move)
+		weighed.append(
+			[
+				move_weight(battle, move, battler, aim(battle, move, battler)),
+				WgBattleChoice.use(index, foe_side, 0)
+			]
+		)
+	if weighed.is_empty():
+		var struggle := battle.struggle()
+		weighed.append(
+			[
+				move_weight(battle, struggle, battler, aim(battle, struggle, battler)),
+				WgBattleChoice.use(-1, foe_side, 0)
+			]
+		)
+	var moves_weights: Array[float] = []
+	for each in weighed:
+		moves_weights.append(each[0])
+	if can(battle, "switch"):
+		weighed.append_array(_switches(battle, battler, moves_weights))
+	if can(battle, "items"):
+		weighed.append_array(_items(battle, battler))
+	var chosen: WgBattleChoice = _heaviest(battle, weighed)
+	if chosen.kind == &"item":
+		var bag := battle.setup.trainer_bag
+		bag[chosen.item] = bag.get(chosen.item, 1) - 1
+		if bag[chosen.item] <= 0:
+			bag.erase(chosen.item)
+	return chosen
+
+
+## The moves `battler` may choose: those it can use (`usable_moves()`);
+## a trainer's, those whose procedure the engine has, as the reference
+## never picks a move without its own. A wild Pokémon keeps them all, its
+## draw as before.
+static func usable(battle: WgBattle, battler: WgBattler) -> Array[int]:
+	if _BattleTrainer.trainer_of(battle) == null:
+		return battle.usable_moves(battler)
+	var found: Array[int] = []
+	for index in battle.usable_moves(battler):
+		var move: WgMove = battle.moves.find(battler.moves[index].move)
+		if move != null and battle.procedures.has_procedure(move.effect):
+			found.append(index)
+	return found
+
+
+## Who comes in place of `gone` (fainted, or leaving: U-turn), the
+## reference's `request_switch`: the bench Pokémon whose best damaging
+## move weighs most on its foe, a tie drawn; null with none. With no
+## trainer, the first able one, as before the AI.
+static func replacement(battle: WgBattle, gone: WgBattler) -> WgBattler:
+	var bench := _bench(battle, gone)
+	if bench.is_empty():
+		return null
+	if _BattleTrainer.trainer_of(battle) == null:
+		return bench[0]
+	var weighed: Array[Array] = []
+	for each in bench:
+		weighed.append([_best_blow(battle, each, _target_of(battle, gone)), each])
+	return _heaviest(battle, weighed)
+
+
+## The weight of `move` of `user` on `target`, as the reference's: its
+## power (by its effectiveness), its kind, a procedure's own weighing,
+## and a status move whose statuses can no longer work, each as the AI's
+## level sees them.
+static func move_weight(
+	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler
+) -> float:
+	if target == null:
+		return 1.0
+	var weighing := battle.procedures.ai_weighing_of(move.effect, level_of(battle))
+	var weight := 1.0
+	var effectiveness := 1.0
+	if can(battle, "effectiveness") and weighing.get("effectiveness", true):
+		effectiveness = _Weighing.effectiveness(battle, move, user, target)
+	if can(battle, "power") and weighing.get("power", true):
+		weight *= _power(battle, move, user, target, effectiveness)
+	if can(battle, "kind") or weighing.get("always", false):
+		var weigh: Callable = weighing.get("weigh", _Weighing.kind_weight)
+		weight *= float(weigh.call(battle, move, user, target))
+	return weight * _status_weight(battle, move, target)
+
+
+## The power's weight: none if it can't touch its target; a status move's
+## less each turn since its user came out; a damaging move's on the power
+## curve.
+static func _power(
+	battle: WgBattle, move: WgMove, user: WgBattler, target: WgBattler, effectiveness: float
+) -> float:
+	if effectiveness == 0.0:
+		return 0.0
+	if move.category == WgMove.Category.STATUS:
+		return exp((user.came_out - battle.turn + 1) / 10.0) * effectiveness * 0.85
+	var procedure: _Procedure = battle.procedures.procedure_for(move)
+	var power := procedure.power_of(battle, user, target, move)
+	return _Weighing.power_weight(battle, power * effectiveness)
+
+
+## A status move whose every status can no longer work on `target` (it
+## has one, it is confused already): drawn from 0.15 to 0.5; else 1.
+static func _status_weight(battle: WgBattle, move: WgMove, target: WgBattler) -> float:
+	if move.category != WgMove.Category.STATUS or move.statuses.is_empty():
+		return 1.0
+	for given: Dictionary in move.statuses:
+		var status := StringName(str(given.get("status", "")))
+		if status == &"flinch":
+			return 1.0
+		if status == &"confusion":
+			if target.effect(&"confusion") == null:
+				return 1.0
+		elif target.status.is_empty():
+			return 1.0
+	return 0.15 + battle.random.randf() * 0.35
+
+
+## Switching (`103 Switch.rb`): unless held, when its best move weighs no
+## more than the danger, each bench Pokémon weighed by its best damaging
+## move; not just after coming out, by a draw, unless every move weighs 0.
+static func _switches(
+	battle: WgBattle, battler: WgBattler, moves_weights: Array[float]
+) -> Array[Array]:
+	var found: Array[Array] = []
+	if _held(battle, battler):
+		return found
+	var best: float = moves_weights.max() if not moves_weights.is_empty() else 0.0
+	if best > _danger(battle, battler):
+		return found
+	var forced := moves_weights.all(func(weight: float) -> bool: return weight == 0.0)
+	var target := _target_of(battle, battler)
+	for each in _bench(battle, battler):
+		if forced or _may_switch(battle, battler):
+			found.append(
+				[_best_blow(battle, each, target), WgBattleChoice.switch_to(each.party_index)]
+			)
+	return found
+
+
+## The danger to `battler`: the heaviest of the moves its foes used, when
+## its level reads them; else a draw from 0 to 1.
+static func _danger(battle: WgBattle, battler: WgBattler) -> float:
+	var weights: Array[float] = []
+	if can(battle, "read_moves"):
+		for foe in battle.foes_of(battler):
+			for used: Dictionary in foe.history:
+				var move: WgMove = used.get("move")
+				if move != null:
+					weights.append(move_weight(battle, move, foe, battler))
+	return weights.max() if not weights.is_empty() else battle.random.randf()
+
+
+## A switch soon after coming out, by a draw: `1 / floor(10 / turns^1.2)`
+## (one in 10, 4, 2), always from 4 turns (no draw then).
+static func _may_switch(battle: WgBattle, battler: WgBattler) -> bool:
+	var turns := clampi(battle.turn - battler.came_out, 1, SWITCH_TURNS)
+	return battle.random.randi_range(0, floori(10.0 / pow(turns, 1.2)) - 1) < 1
+
+
+## True if an effect holds `battler` in (Wrap, Mean Look), its words
+## unsaid, no speed tie drawn; a Ghost never.
+static func _held(battle: WgBattle, battler: WgBattler) -> bool:
+	if battler.has_type(&"ghost"):
+		return false
+	var said := battle.events.size()
+	var held := false
+	for effect in _BattleField.each_effects(battle, battle.fighting(), false):
+		if effect.escape_refusal(battle, battler, false):
+			held = true
+			break
+	battle.events.resize(said)
+	return held
+
+
+## Items (`104 Item.rb`), from its trainer's bag: a boost that can work;
+## from the level that heals, an HP item at `ai_heal_threshold` of its HP
+## or less, and a cure for its status.
+static func _items(battle: WgBattle, battler: WgBattler) -> Array[Array]:
+	var found: Array[Array] = []
+	var rules := battle.config
+	var boost := exp((battler.came_out - battle.turn + 1) / 10.0) * 0.85
+	for id: String in rules.ai_boost_items:
+		if _usable_item(battle, battler, id):
+			found.append([boost, _item_choice(battler, id)])
+	if not can(battle, "heal") or battler.max_hp <= 0:
+		return found
+	var share := float(battler.hp) / battler.max_hp
+	if share <= rules.ai_heal_threshold and battler.is_alive():
+		for id: String in rules.ai_heal_items:
+			if _usable_item(battle, battler, id):
+				var data := _item_data(battle, id)
+				var given := (
+					float(data.get("hp", 0)) / battler.max_hp
+					if int(data.get("hp", 0)) > 0
+					else float(data.get("hp_rate", 0.0))
+				)
+				found.append([given * 2.0, _item_choice(battler, id)])
+	if not battler.status.is_empty():
+		var status := &"poison" if battler.status == &"toxic" else battler.status
+		var weight: float = CURE_WEIGHTS.get(status, 1.0 - share / 4.0)
+		for id: String in rules.ai_cure_items.get(String(status), []):
+			if _usable_item(battle, battler, id):
+				found.append([weight, _item_choice(battler, id)])
+	return found
+
+
+static func _usable_item(battle: WgBattle, battler: WgBattler, id: String) -> bool:
+	if int(battle.setup.trainer_bag.get(StringName(id), 0)) <= 0:
+		return false
+	var item := _item(battle, id)
+	var use := battle.procedures.item_use_of(item.kind) if item != null else {}
+	if use.is_empty():
+		return false
+	var refusal: Callable = use["refusal"]
+	return str(refusal.call(battle, battler, item)).is_empty()
+
+
+static func _item(battle: WgBattle, id: String) -> WgItem:
+	return _BattleBag.item_of(battle, StringName(id))
+
+
+static func _item_data(battle: WgBattle, id: String) -> Dictionary:
+	var item := _item(battle, id)
+	return item.data if item != null else {}
+
+
+static func _item_choice(battler: WgBattler, id: String) -> WgBattleChoice:
+	return WgBattleChoice.use_item(StringName(id), battler.party_index)
+
+
+## The weight of `battler`'s best damaging move on `target`; 0 with none.
+static func _best_blow(battle: WgBattle, battler: WgBattler, target: WgBattler) -> float:
+	var best := 0.0
+	for index in usable(battle, battler):
+		var move: WgMove = battle.moves.find(battler.moves[index].move)
+		if move.category != WgMove.Category.STATUS:
+			best = maxf(best, move_weight(battle, move, battler, target))
+	return best
+
+
+## The Pokémon of `battler`'s side that could come: alive, not out, not
+## an egg, in party order.
+static func _bench(battle: WgBattle, battler: WgBattler) -> Array[WgBattler]:
+	var found: Array[WgBattler] = []
+	for other: WgBattler in battle.sides[battler.side]:
+		if other.is_alive() and not other.on_field() and not other.pokemon.is_egg():
+			found.append(other)
+	return found
+
+
+## Who `move` of `user` is weighed on: `user` itself for a move on its own
+## side (Recover, Reflect, Heal Bell), as the battle aims it; else its foe.
+static func aim(battle: WgBattle, move: WgMove, user: WgBattler) -> WgBattler:
+	if move.target in [&"user", &"all_ally", &"user_or_adjacent_ally"]:
+		return user
+	return _target_of(battle, user)
+
+
+## The foe `battler` aims at: the other side's first on the field.
+static func _target_of(battle: WgBattle, battler: WgBattler) -> WgBattler:
+	return battle.active(1 - battler.side)
+
+
+## The heaviest of `weighed` (`[weight, what]`), drawn among the ties in
+## their order, as the wild AI's draw before (one alone takes no draw).
+static func _heaviest(battle: WgBattle, weighed: Array[Array]) -> Variant:
+	var best := -INF
+	for each in weighed:
+		best = maxf(best, each[0])
+	var ties: Array = []
+	for each in weighed:
+		if each[0] == best:
+			ties.append(each[1])
+	return ties[battle.random.randi_range(0, ties.size() - 1)]
