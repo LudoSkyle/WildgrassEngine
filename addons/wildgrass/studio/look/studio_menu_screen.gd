@@ -65,6 +65,12 @@ static func _prepare(services: WgServices) -> void:
 	_Look.picture(look, look.interface_folder, "menu_icons")
 
 
+## The screens its entries open go back to it in 8 ticks, the reference's
+## transition as it comes back, then it slides in.
+func _init() -> void:
+	crossfade_back = 8.0 / 60.0
+
+
 func _on_open(args: Dictionary) -> void:
 	_trainer = services.trainer
 	look = _Look.config_of(services.config)
