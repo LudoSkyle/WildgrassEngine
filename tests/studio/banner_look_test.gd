@@ -67,6 +67,7 @@ func test_its_background_and_name_in_colour_10_moving_down_a_pixel_at_a_time() -
 				panel.size,
 				written.text,
 				written.horizontal_alignment,
+				written.position.x,
 				written.size.x
 			]
 		)
@@ -75,7 +76,10 @@ func test_its_background_and_name_in_colour_10_moving_down_a_pixel_at_a_time() -
 				Vector2(160, 28),
 				Vector2(160, 28),
 				"Seaside Route",
-				HORIZONTAL_ALIGNMENT_CENTER,
+				# Centred by its ink across the background (no font here: no
+				# ink, half of 160).
+				HORIZONTAL_ALIGNMENT_LEFT,
+				80.0,
 				160.0
 			]
 		)

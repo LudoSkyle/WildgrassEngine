@@ -6,6 +6,8 @@ extends GdUnitTestSuite
 # space 3, its cache far off as a real font's.
 
 const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
+const Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
+const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 
 var _look: WgStudioLookConfig
 
@@ -78,3 +80,22 @@ func test_a_long_text_breaks_where_its_next_word_would_pass_the_width_each_space
 
 func test_without_its_font_a_long_text_stays_whole() -> void:
 	assert_str(Text.wrapped(WgStudioLookConfig.new(), "aa aa\naa", 1)).is_equal("aa aa\naa")
+
+
+func test_a_centred_label_stands_by_its_ink_again_at_each_new_word() -> void:
+	var parent: Control = auto_free(Control.new())
+	var written := Frame.new(_look, null).label(
+		parent, Vector2(10, 0), 24, HORIZONTAL_ALIGNMENT_CENTER, 0
+	)
+	# Placed by hand, not by Godot's centring.
+	assert_int(written.horizontal_alignment).is_equal(HORIZONTAL_ALIGNMENT_LEFT)
+	var lefts := []
+	for text: String in ["1", "11", "a", "ab", ""]:
+		written.text = text
+		Look.follow_shadow(written)
+		lefts.append(written.position.x)
+	# Inks 3, 9, 5, 11 and none in 24 from 10: half the room left, rounded
+	# down; a "1" and an "a" a pixel apart, as Studio's pictures.
+	assert_array(lefts).is_equal([20.0, 17.0, 19.0, 16.0, 22.0])
+	# Its shadow follows it.
+	assert_str((written.get_node("Shadow10") as Label).text).is_empty()

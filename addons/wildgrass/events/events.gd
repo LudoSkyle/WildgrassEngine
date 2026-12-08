@@ -89,6 +89,8 @@ var species: WgSpeciesService
 ## The screen's effects and the weather, for the screen's commands.
 var screen: WgScreenService
 var weather: WgWeatherService
+## The hour and its tones (feature 16), for the words of scripts.
+var daytime: WgDaytimeService
 ## The followers' line, for scripts' words.
 var followers: WgFollowersService
 ## The particles over characters, for scripts' words.

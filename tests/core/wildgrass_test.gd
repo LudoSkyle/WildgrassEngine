@@ -218,6 +218,15 @@ func test_game_time_advances_with_frames() -> void:
 	assert_float(engine.clock.seconds).is_greater(0.0)
 
 
+func test_the_screen_draws_the_day_s_tone_each_frame() -> void:
+	var engine := _start_engine()
+	add_child(engine)
+	engine.screen.day_tone = Vector4(9, 9, 9, 9)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_that(engine.screen.day_tone).is_equal(engine.daytime.map_tone())
+
+
 func test_berry_trees_follow_the_maps_the_events_and_the_frames_and_water_from_the_bag() -> void:
 	var engine := _start_engine()
 	add_child(engine)
@@ -552,21 +561,19 @@ func test_the_engine_reads_every_screen_as_it_starts_and_ends_leaving_none_in_go
 	var paths: Array[String] = []
 	for screen_name: StringName in [&"bag", &"menu", &"message_box", &"title"]:
 		paths.append(engine.screens.scene_path(screen_name))
+	# Asked as it starts: still to read by the engine's thread, or read.
 	var asked := paths.filter(
 		func(path: String) -> bool:
 			return (
-				(
-					ResourceLoader.load_threaded_get_status(path)
-					!= ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
-				)
+				(engine.screens.get(&"_requested") as Dictionary).has(path)
 				or (engine.screens.get(&"_kept") as Dictionary).has(path)
 			)
 	)
 	assert_array(asked).is_equal(paths)
-	# Each frame takes what is read and prepares a screen.
-	for _frame in 600:
-		if engine.screens.is_prepared():
-			break
+	# Each frame takes what is read and prepares a screen. Waited for by
+	# the clock, not a count of frames: a busy machine reads slower.
+	var deadline := Time.get_ticks_msec() + 30_000
+	while not engine.screens.is_prepared() and Time.get_ticks_msec() < deadline:
 		await await_idle_frame()
 	assert_bool(engine.screens.is_prepared()).is_true()
 	assert_dict(engine.screens.get(&"_kept") as Dictionary).contains_keys(paths)

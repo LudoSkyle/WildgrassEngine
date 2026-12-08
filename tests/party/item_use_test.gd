@@ -724,7 +724,9 @@ func _use_candies(id: StringName, pokemon: WgPokemon, ups: Variant) -> Array:
 	var using := func() -> void:
 		run[0] = await (_world.items.pokemon_use_of(item)["use"] as Callable).call(item, pokemon)
 	using.call()
-	for _frame in 600:
+	# 30 seconds by the clock at most, however busy the machine.
+	var deadline := Time.get_ticks_msec() + 30_000
+	while Time.get_ticks_msec() < deadline:
 		if run[0] != null:
 			break
 		await get_tree().process_frame

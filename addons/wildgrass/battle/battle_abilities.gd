@@ -37,3 +37,25 @@ static func weather_of(effect: WgBattleEffect) -> StringName:
 ## the reference's tests in each (step 6e''b).
 static func hurt_indirectly(battler: WgBattler) -> bool:
 	return battler.ability != &"magic_guard"
+
+
+## `battler` takes `ability` for the battle (its effect made anew), as
+## Trace (step 6e'''b); a new one then comes in as on entering
+## (`on_switch_event(battler, battler)`: a traced Intimidate scares). Its
+## Pokémon keeps its own, given back as it leaves the field (`enter()` of
+## `battle_field.gd`).
+static func change_ability(battle: WgBattle, battler: WgBattler, ability: StringName) -> void:
+	if battler.ability == ability:
+		return
+	battler.ability = ability
+	var effect := _BattleField.ability_of(battle, battler)
+	if effect != null:
+		effect.on_switch_event(battle, battler, battler)
+
+
+## The name of ability `id` in the words (the game's abilities); its id if
+## unknown.
+static func ability_name(battle: WgBattle, id: StringName) -> String:
+	var abilities := battle.procedures.abilities if battle.procedures != null else null
+	var found := abilities.find(id) if abilities != null and abilities.has(id) else null
+	return found.name if found != null else String(id)

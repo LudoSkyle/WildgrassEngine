@@ -111,10 +111,11 @@ func ask(question: String, choices: Array) -> int:
 	return int(await dialogue.ask(question, choices, _events().message_options()))
 
 
-## Gives `count` of item `id`; false if the bag cannot take them.
+## Gives `count` of item `id`, received as any gift (`bag.receive`, its
+## jingle); false if the bag cannot take them.
 func give_item(id: StringName, count := 1) -> bool:
 	var bag: WgBagService = _events().bag
-	return bag != null and bool(bag.add(id, count))
+	return bag != null and bool(bag.receive(id, count))
 
 
 ## Takes `count` of item `id`; false if the bag has fewer.

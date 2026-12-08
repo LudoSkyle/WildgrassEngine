@@ -649,7 +649,9 @@ func _act(action: Dictionary) -> void:
 
 
 ## `user` uses `move` (its slot `slot`, -1: none) on the side and position
-## aimed at: can it act, its PP, "used", its targets, then its procedure.
+## aimed at: can it act, its PP, "used", its targets, then its procedure
+## plays it as changed (`played()` of `battle_field.gd`), its user
+## remembering `move`.
 ## Not `stoppable`, nothing stops it (a move Mirror Move uses).
 func use_move(
 	user: WgBattler,
@@ -680,7 +682,8 @@ func use_move(
 		procedure.on_failure(self, user, move, targets, &"no_target")
 		user.remember(move, turn, false)
 		return
-	user.remember(move, turn, procedure.proceed(self, user, move, targets))
+	var played := _BattleField.played(self, procedure, user, move, targets)
+	user.remember(move, turn, procedure.proceed(self, user, played, targets))
 
 
 func _targets(user: WgBattler, move: WgMove, side: int, position: int) -> Array[WgBattler]:

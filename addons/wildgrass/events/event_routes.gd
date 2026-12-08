@@ -67,6 +67,21 @@ func wait_moves(walker: WgWalker, ticks: int) -> void:
 		mover.wait(ticks)
 
 
+## `walker` takes a step at random within `rect`, its cells counted from its
+## map's origin; outside it, a step toward its centre (the mover's
+## `step_random_within()`). Its stop between moves starts again if it goes.
+func step_random_within(walker: WgWalker, rect: Rect2i) -> void:
+	if walker != null:
+		_mover_or_new(walker).step_random_within(rect)
+
+
+## `walker` takes a step at random onto a cell whose tile data `data_name`
+## is `value`, if it stands on one (the mover's `step_random_on_tile()`).
+func step_random_on_tile(walker: WgWalker, data_name: StringName, value: Variant) -> void:
+	if walker != null:
+		_mover_or_new(walker).step_random_on_tile(data_name, value)
+
+
 ## `walker` stops following its path, if it has one.
 func stop_path(walker: WgWalker) -> void:
 	var mover := _movers.get(walker) as _Mover
@@ -172,6 +187,13 @@ func _mover_of(walker: WgWalker) -> _Mover:
 		mover = _Mover.new(_events(), walker)
 		_movers[walker] = mover
 	return mover
+
+
+## The mover of `walker`, or one made for this move and not kept: a walker
+## that does not move by itself has none to keep.
+func _mover_or_new(walker: WgWalker) -> _Mover:
+	var mover := _movers.get(walker) as _Mover
+	return mover if mover != null else _Mover.new(_events(), walker)
 
 
 func _events() -> WgEventsService:
