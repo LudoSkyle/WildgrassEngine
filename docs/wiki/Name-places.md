@@ -1,0 +1,85 @@
+This page covers places: zones that name a group of maps, the banner that slides down when the player arrives in a new place, and a banner of your own.
+
+> **Example:** the town, its houses and its Pokémon Center all belong to the zone `bell_town`, named "Bell Town". Leaving Route 1 for the town, a wooden banner reading "Bell Town" slides down at the top left; going into a house shows nothing, since the name is the same.
+
+## Principle
+
+A zone is a `WgZone` resource: what several maps share, first of all a place's name. Each map names its zone in its `zone` field ([Add a map](Add-a-map)). `Wildgrass.zones` (a `WgZonesService`) finds them and shows the banner.
+
+- **The banner shows when the place's name changes**: arriving in a zone whose name differs from the last one shown. Two maps of one zone, or two zones of one name (a house's floors), show nothing.
+- It shows once no transition covers the map: after a door's fade, after the title's fade into the game; at once when crossing into a linked map.
+- **A zone needs no data**: a map whose zone has no resource, or a zone with no name, shows no banner, and nothing is logged.
+- The banner is the screen `location_banner` (a `WgLocationBanner`), but never on the screens' stack: it takes no key, stops no one, and is drawn under every screen.
+- The zone is also recorded as where a Pokémon was caught, and its name is the place a saved game's card shows ([Save the game](Save-the-game)).
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| A zone | `res://zones/<id>.tres` | `WgZone` resource |
+| Its name | your translations | a text key, `zone.bell_town.name` |
+| A banner of your own | `res://screens/location_banner.tscn` (any path) | scene, root extending `WgLocationBanner` |
+
+The folder is the project setting *wildgrass/paths/zones*. A Studio project's zones are written by the import, their banner style `panel_<number>`: see [Studio: import a project](Studio-Import-a-project).
+
+## Steps
+
+1. **Create the zone.** In the FileSystem dock, right-click `res://zones/`, *New Resource…*, choose `WgZone`, save it as `bell_town.tres`. Set:
+   - `id`: `bell_town`;
+   - `name`: `zone.bell_town.name`, a key your translations give ([Translate your game](Translate-your-game));
+   - `banner`: `wood`, the style your banner draws (the engine's draws every style alike);
+   - `shows_banner`: on. Off: arriving shows no banner, though the place keeps its name.
+2. **Put the maps in it.** On the root of `town.tscn` and of each of its houses, set `zone` to `bell_town`.
+3. **Try it.** Walk from Route 1 (zone `route_1`) into town: the banner slides in over `slide_seconds`, stays `stay_seconds`, slides up. A new name while it shows slides it in again.
+
+## The zones in code
+
+| Call or field | Does |
+|---|---|
+| `current()` | the zone of the map on screen, or null |
+| `find(id)`, `has(id)`, `ids()` | a zone by id (null, logged once, if unknown); whether it exists; every id |
+| `register(zone)`, `add_source(read, ids)` | zones made in code, or from elsewhere; they win over the folder |
+| `show_banner(zone)` | shows the banner of `zone` now, whatever was shown before |
+| `banner` | the banner, made the first time it shows |
+
+Signal `banner_shown(zone_name, style)`. The maps service's `zone_changed(old, new)` says when the zone changes ([Add a map](Add-a-map)).
+
+## A banner of your own
+
+The engine's banner is a `PanelContainer` named `Panel` with a `Label` named `Name`, in Godot's theme. To draw your styles:
+
+1. *Scene → New Inherited Scene…* from `res://addons/wildgrass/maps/location_banner.tscn`, save it as `res://screens/location_banner.tscn`.
+2. Extend its script:
+
+   ```gdscript
+   extends WgLocationBanner
+
+   const STYLES := {
+   	&"wood": preload("res://graphics/banners/wood.tres"),
+   	&"cave": preload("res://graphics/banners/cave.tres"),
+   }
+
+
+   ## Draws the banner of `banner_style`: called each time it slides in.
+   func _show_style(banner_style: StringName) -> void:
+   	var box := get_node(panel) as PanelContainer
+   	box.add_theme_stylebox_override(&"panel", STYLES.get(banner_style, STYLES[&"wood"]))
+   ```
+
+3. Set the project setting *wildgrass/screens/location_banner* to that scene ([Replace a screen](Replace-a-screen)).
+
+| `WgLocationBanner` field | Default | Meaning |
+|---|---|---|
+| `slide_seconds` | `0.3` | seconds to slide in, and out |
+| `stay_seconds` | `2.2` | seconds it stays |
+| `margin` | `8` | its distance from the top-left corner, in pixels |
+| `panel` | `Panel` | the `Control` that slides |
+| `label` | `Panel/Name` | the `Label` showing the name |
+
+`zone_name`, `style`, `phase` and `is_showing()` say what it shows; `config` is the engine's config registry, for a banner reading a config of its own. A static `_prepare(services)` is called once as the game starts, to read ahead what its first showing needs.
+
+## See also
+
+- [Add a map](Add-a-map): the map's `zone` field.
+- [Replace a screen](Replace-a-screen): replacing a screen by a project setting.
+- [Set up a quest](Set-up-a-quest): the other banner over the map.

@@ -1,0 +1,112 @@
+This page covers doors and arrival points: a door to another map, where the player arrives and faces, the transitions shown on the way, and a transition of your own.
+
+> **Example:** the player walks into the door of the Pokémon Center in `town`, the screen fades to black, and the player appears inside `town_center`, one step in front of the doormat, facing up. Walking down off the doormat takes the player back outside, below the door.
+
+## Principle
+
+A door is a `WgDoor` node (an `Area2D`) placed in a map: it sends the traveller to a named point of a map. A named point is a `WgSpawnPoint` (a `Marker2D`) or another door.
+
+- **A door is found by the cell it stands in**: one door per cell. A passage three cells wide is three doors. It needs no collision shape (Godot's warning about one can be ignored), and it never blocks.
+- **Two kinds of door.** A *contact* door is used by stepping onto it (a house door, a map's edge). An *exit* door is used by stepping off it in its `direction`, even toward a wall (a doormat, stairs).
+- **Where you arrive** depends on the point you arrive at:
+
+  | Arrival point | You arrive | You face |
+  |---|---|---|
+  | `WgSpawnPoint` | on it | its `direction` |
+  | contact `WgDoor` | one cell away along its `direction` | its `direction` |
+  | exit `WgDoor` | on it | the opposite of its `direction` |
+
+- **The way back is blocked** while held: after a door, the direction that would take the player straight back is ignored until its key is released.
+- Only the traveller uses doors; a door's warp plays the sound role `door` ([Play music and sounds](Play-music-and-sounds)).
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| Doors, spawn points | anywhere inside a map scene | `WgDoor`, `WgSpawnPoint` nodes |
+| A transition of your own | `res://screens/<name>_transition.tscn` (any path) | scene, root extending `WgTransition` |
+| Its name | project setting *wildgrass/screens/transition_<name>* | the scene's path |
+
+## Steps
+
+1. **Add the door outside.** In `town.tscn`, add a `WgDoor` named `CenterDoor` and move it inside the cell of the door drawn on the tiles. Set:
+   - `target_map`: `town_center` (empty: this same map);
+   - `target_door`: `Mat`, the name of the point to arrive at;
+   - `kind`: `Contact`;
+   - `direction`: `(0, 1)`, down: when the player comes back through `Mat`, it arrives one cell below this door, facing down;
+   - `transition`: `fade` (the default).
+2. **Add the doormat inside.** In `town_center.tscn`, add a `WgDoor` named `Mat` in the doormat's cell. Set `target_map` `town`, `target_door` `CenterDoor`, `kind` `Exit`, `direction` `(0, 1)`: walking down off it goes out; arriving on it, the player faces up.
+3. **Try it.** Walk into the door: the player arrives on the mat facing up; holding down does nothing until the key is released.
+4. **A point that is no door.** For a warp from a scene, an event or a new game, add a `WgSpawnPoint` and set its `direction`. Warp to it in code:
+
+   ```gdscript
+   await Wildgrass.maps.warp(&"cave", &"Ladder")                     # fade, the point's facing
+   await Wildgrass.maps.warp(&"cave", &"Ladder", &"none", Vector2i(0, 1), Vector2i.DOWN)
+   ```
+
+   The second warps with no transition to the cell below `Ladder`, facing down.
+
+## The fields
+
+| `WgDoor` field | Default | Meaning |
+|---|---|---|
+| `target_map` | empty | the map's id; empty: this map |
+| `target_door` | empty | the name of a door or spawn point there; empty: the map's first spawn point |
+| `kind` | `Contact` | `Contact`: used by stepping onto it; `Exit`: by stepping off it in `direction` |
+| `direction` | down | contact: where you arrive and face on arriving at it; exit: the way out |
+| `transition` | `fade` | the transition's name, without its `transition_` prefix |
+
+A contact door with no direction is logged and taken as down. `WgSpawnPoint` has one field, `direction` (down).
+
+A door used in code goes the same way: `await Wildgrass.maps.use(door)`. The maps service emits `door_used(door)` before the warp. On any map, `map.find_point(&"Mat")` returns the door or spawn point of that name; `map.first_spawn_point()` the first spawn point.
+
+## Transitions
+
+A transition is a screen named `transition_<name>` that covers the screen while the map changes. It swallows every key while open. The engine ships three:
+
+| Name | Shows |
+|---|---|
+| `none` | nothing: a cut |
+| `fade` | fades to black, then back |
+| `dissolve` | keeps the last picture and dissolves it into the new map (an event's transfer, by default) |
+
+Each lasts the `map` config's `fade_seconds` (`0.25`), unless the warp gives its own length (`transfer(..., seconds)`). An unknown transition is logged and the warp happens without one.
+
+**Your own transition**: make a scene whose root is a full-screen `Control` with a script extending `WgTransition`, and a `ColorRect` child named `Veil` (white, *Modulate* alpha 0):
+
+```gdscript
+extends WgTransition
+
+@onready var _veil: ColorRect = $Veil
+
+
+## Awaited by the engine before it changes the map.
+func cover() -> void:
+	await _fade_to(1.0)
+
+
+## Awaited by the engine once the new map is placed.
+func uncover() -> void:
+	await _fade_to(0.0)
+
+
+func _fade_to(alpha: float) -> void:
+	if seconds <= 0.0:
+		_veil.modulate.a = alpha
+		return
+	var tween := create_tween()
+	tween.tween_property(_veil, "modulate:a", alpha, seconds)
+	await tween.finished
+```
+
+Set the project setting *wildgrass/screens/transition_white* to that scene, and `white` in a door's `transition`. The same setting with an engine name (*wildgrass/screens/transition_fade*) replaces the engine's ([Replace a screen](Replace-a-screen)).
+
+## Check it
+
+The log's `maps` channel tells an unknown map or point, and a contact door with no direction ([Read the log](Read-the-log)).
+
+## See also
+
+- [Add a map](Add-a-map): every way to warp, and the order of a warp.
+- [Link two maps](Link-two-maps): maps walked into with no door.
+- [Event commands](Event-commands): `WgEventTransfer`, an event's warp.

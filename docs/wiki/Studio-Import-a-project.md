@@ -1,0 +1,233 @@
+This page covers the Studio module: what it adds to the engine, the two import commands, what each one writes, the setting that reads a Pokémon Studio project in place, and importing again.
+
+> **Example:** you made a region in Pokémon Studio: its species, items, quests and twenty maps with their events. You import it once into a Godot project, and the game runs on the engine with no Studio file left.
+
+## Principle
+
+The Studio module is `addons/wildgrass/studio/`, an import module (see [Write an import module](Write-an-import-module)). **Delete that folder and the engine runs without it**: nothing of the engine depends on it. It gives three things:
+
+- **Two import commands** that turn a Studio project into the engine's own files: scenes, resources, configs, translations. The game then reads no Studio file. This is the way to use it: the `WildgrassSample` game is made so.
+- **A layer** (`WgStudioService`) that reads a Studio project in place, while the game runs: when the Godot project is itself a Studio project, its `Data/` folder gives the engine its configs, texts and data. Maps are never read in place: they are always imported.
+- **Studio's words and screens**: a script context for the events' scripts ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)) and screens drawn as Studio draws them ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
+
+Rules:
+
+- An import writes the engine's files where the engine looks for them: the data import follows the *wildgrass/paths/** settings, the maps import writes to the folders of the table below, whatever they say. After it, edit the files in Godot as any other.
+- **A file of the game wins.** A config file in `res://config/` wins over what the layer reads, field by field; an item resource in `res://items/` wins over a Studio item; a screen set in the settings wins over the engine's.
+- Importing again writes most files again: see [Import again](#import-again).
+- What the engine does not run yet is reported, never dropped: see [Studio: what runs](Studio-What-runs).
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| The Studio project you import from | anywhere; you give its `Data` folder to the commands | Studio's folders: `Data/`, `graphics/`, `audio/`, `Fonts/` beside each other |
+| Species, types, moves, abilities, natures, items, zones, wild groups, quests, ribbons | `res://pokemon/`, `res://types/`, `res://moves/`, `res://abilities/`, `res://natures/`, `res://items/`, `res://zones/`, `res://encounters/`, `res://quests/`, `res://ribbons/` | one `<id>.tres` each, `id` Studio's dbSymbol |
+| Their words, every language | `res://locale/data.csv` | a translation file Godot imports (`data.<lang>.translation`) |
+| Species' pictures, item icons, ribbons | `res://graphics/` (Studio's sub-folders kept) | PNG, as Studio has them |
+| Cries | `res://audio/cries/` | as Studio has them |
+| Maps | `res://maps/<dbSymbol>.tscn` | `WgMap` scenes |
+| The maps' tiles | `res://maps/studio_tiles.tres`, `res://maps/tiles/` | one TileSet for every map; 16 px textures |
+| Messages and choices of the events | `res://maps/dialogs.csv` | a translation file (`dialogs.<lang>.translation`) |
+| Common events | `res://common_events/<number>.tres` | `WgCommonEvent` |
+| Character sheets, pictures, transitions | `res://graphics/characters/`, `res://graphics/pictures/`… | PNG |
+| Music, ambiences, jingles, effects | `res://audio/music/`, `ambience/`, `jingles/`, `effects/` | as Studio has them |
+| Emotions | `res://particles/`, `res://graphics/particles/`, `res://audio/effects/particles/` | `WgParticle` |
+| Studio's fonts, windowskins, screen pictures | `res://fonts/`, `res://graphics/windowskins/`, `res://graphics/interface/` | TTF, PNG |
+| Configs | `res://config/*.json` | see [What each command writes](#what-each-command-writes) |
+| The events report | `res://maps/events.txt` | text, see [Studio: what runs](Studio-What-runs) |
+| Scripts to write | `res://studio/scripts/to_translate/` | GDScript, see [Studio: write scripts by hand](Studio-Write-scripts-by-hand) |
+
+## Steps
+
+1. **Make the game's Godot project** and install the engine in it ([Install the engine](Install-the-engine)): copy `addons/wildgrass/` (with its `studio/` folder), enable the plugin, keep the `Wildgrass` autoload.
+2. **Import the data.** From a terminal, with the Studio project's `Data` folder:
+
+   ```bash
+   godot --headless --path <game> -s res://addons/wildgrass/studio/import_data.gd -- <Studio project>/Data
+   ```
+
+   It says what it wrote, then each problem (a picture missing, a file it could not read), and ends with code 1 if there was one.
+3. **Import the maps**, all of them or the ones you name by dbSymbol:
+
+   ```bash
+   godot --headless --path <game> -s res://addons/wildgrass/studio/import_maps.gd -- <Studio project>/Data [map001 map002…]
+   ```
+
+   Godot imports the pictures and sounds it copied on the way. It ends with code 1 unless every map named was imported.
+4. **List the translations** in *Project Settings → Localization → Translations*: the `data.<lang>.translation` files of `res://locale/` and the `dialogs.<lang>.translation` files of `res://maps/`. Both commands say so when they wrote them.
+5. **Give the engine's own words**: the menus' `wg.*` keys are your translations' (see [Translate your game](Translate-your-game)). An imported game does not take them from Studio.
+6. **Name Studio's script context**: in *Project Settings*, set *wildgrass/events/script_context* to `res://addons/wildgrass/studio/studio_script_context.gd`. The maps command reminds you while it is empty.
+7. **Draw the screens as Studio**, if you want: point the fifteen *wildgrass/screens/** settings the maps command prints to the module's scenes ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
+8. **Write the scripts** the maps command left in `res://studio/scripts/to_translate/`, then import the maps again ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)).
+9. **Start the game.** The first scene sets the player and starts the title, as any game ([Install the engine](Install-the-engine)). The maps command wrote Studio's start into `config/title.json`: *Play* starts a new game there.
+
+   ```gdscript
+   extends Node
+
+   const PLAYER := preload("res://player.tscn")
+
+
+   func _ready() -> void:
+       Wildgrass.maps.traveller = PLAYER.instantiate()
+       Wildgrass.title.start()
+   ```
+
+## What each command writes
+
+`import_data.gd`:
+
+| Written | From Studio |
+|---|---|
+| species, types, moves, abilities, natures, items, zones, encounter tables (`WgEncounterTable`), quests | `Data/Studio/<kind>/`; each text a key (`item.potion.name`) with its words in `data.csv` |
+| ribbons | Studio's own list of ribbons, named by its text files, pictures from `graphics/interface/ribbons/` |
+| `res://pokemon/index.json` | the species' index the engine reads |
+| `config/pokemon.json` | highest level, effort limits (when Studio's settings give a highest level) |
+| `config/bag.json` | Studio's pockets in its order, its item limit, the compact info, the battle pockets |
+| `config/audio.json` | the sound design: each sound copied into its kind's folder |
+| `config/boxes.json` | the fifteen boxes' names, the current box's variable (`variable_4`) |
+| `config/party.json`, `config/summary.json`, `config/daytime.json`, `config/weather.json` | the party screen and evolutions, the summary's contest and ribbon pages, day and night's switches and tones, weather on every map |
+
+`import_maps.gd`:
+
+| Written | From Studio |
+|---|---|
+| each map's scene: its layers, passages, system tags, terrain tags, bridges, animated tiles, links to the maps beside it, music and ambience, zone, wild encounters, events | `Data/Studio/maps/`, `Data/Studio/maplinks/`, the Tiled maps, the map files' events |
+| the TileSet and its textures | Studio's tilesets, halved to 16 px |
+| common events | the project's common events |
+| emotions (`res://particles/`) | Studio's particles |
+| `config/map.json` `numbers` | each Studio map's number and dbSymbol, for transfers by variables |
+| `config/title.json` `start_map`, `start_cell`, `start_direction` | Studio's start |
+| `config/movement.json` | Studio's walk and run paces and the walking cadence; the `menu` and `run` actions |
+| `config/battle.json` | the battles' switches and variables, common event 3 after a defeat (see [Studio's switches and variables](#studios-switches-and-variables)) |
+| `config/pokedex.json` | the list opening on the species seen; the menu's entry shown while switch 100 is on |
+| `config/options.json`, `config/dialogue.json` | Studio's options in its order, its message speeds, its text colors and frames |
+| `config/berries.json` | the berry trees' sheets |
+| `config/look.json`, `config/quest_banner.json` | Studio's look ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)) |
+| `project.godot` *Input Map* | Studio's keys, see below |
+| `maps/dialogs.csv`, `maps/events.txt`, `studio/scripts/to_translate/` | the events' words, the report, the scripts to write |
+
+**Studio's keys.** Each of Studio's buttons is the action the engine already uses for it, with Studio's keys added (by their place on the keyboard: W A S D are Z Q S D on an AZERTY keyboard). An action keeps its own keys.
+
+| Action | Studio's button | Keys added |
+|---|---|---|
+| `ui_accept` | A | C, Space, Enter, numpad Enter |
+| `ui_cancel` | B (held: run) | X, Backspace, Escape, left Shift |
+| `ui_focus_next` | X | V, Menu, numpad 3 |
+| `ui_focus_prev` | Y | B, numpad 1, right Shift |
+| `ui_up`, `ui_down`, `ui_left`, `ui_right` | the directions | the arrows, W A S D, numpad 8 2 4 6 |
+| `menu` | the map's menu | V, Escape |
+
+## What the tiles carry
+
+The maps import gives the TileSet these custom data layers (see [Set up tiles](Set-up-tiles)); a game's rules may read them too.
+
+| Data | Type | From Studio |
+|---|---|---|
+| `bush` | bool | passage bit 0x40 |
+| `counter` | bool | passage bit 0x80: talking reaches across it |
+| `system_tag` | String | every system tag, by name: `wet_sand`, `rapids_left`, `stairs_down`… |
+| `covers` | bool | the empty system tag: hides the tags of the layers below |
+| `ice` | bool | the ice tag |
+| `encounter` | String | the tags wild Pokémon live on: `ice`, `headbutt`, `grass`, `tall_grass`, `cave`, `mountain`, `sand`, `pond`, `puddle`, `ocean`, `under_water`, `snow` |
+| `jump` | Vector2i | the four ledge tags: `(1, 0)`, `(-1, 0)`, `(0, 1)`, `(0, -1)` |
+| `floor` | int | 1 on a bridge's deck and its ramps |
+| `ramp` | bool | the height tags 2 to 6: where a walker climbs onto a deck |
+| `terrain_tag` | int | the terrain tag |
+| `encounter_area` | int | the terrain tag, for wild encounters |
+
+Blocked sides are physics polygons: solid tiles on physics layer 1, edges on layer 4.
+
+## Studio's switches and variables
+
+An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, variable `n` the value `variable_n` (see [Set story flags](Set-story-flags)). The configs the imports write name these:
+
+| Config | Field | Studio's |
+|---|---|---|
+| `battle` | `no_escape_flag`, `no_experience_flag`, `scaled_experience_flag`, `hard_experience_flag`, `no_catch_flag` | `switch_41`, `switch_42`, `switch_50`, `switch_40`, `switch_43` |
+| `battle` | `return_map_variable`, `return_x_variable`, `return_y_variable` | `variable_47`, `variable_48`, `variable_49` (set by the nurse's common event) |
+| `battle` | `defeat_common_event`, `night_condition` | 3, `switch_12` |
+| `pokedex` | `condition` | `switch_100` |
+| `boxes` | `current_value` | `variable_4` |
+| `daytime` | `moment_flags`, `moment_values` | `switch_10` (time on), `switch_11` day, `switch_12` night, `switch_13` morning, `switch_14` evening; `variable_17` (0 night, 1 evening, 2 morning, 3 day) |
+| `party` | `chosen_value`, `stored_flag` | `variable_43` (the Pokémon chosen), `switch_9` (a Pokémon sent to a box) |
+| the trainer | its gender | `switch_1` (on: a girl) |
+
+## Import again
+
+Run a command again after changing the Studio project or a script. What it does to each file:
+
+| File | Imported again |
+|---|---|
+| resources (`res://pokemon/`, `res://items/`…), maps, common events, `data.csv`, `dialogs.csv`, `look.json`, `quest_banner.json`, `berries.json`, `events.txt` | written over |
+| the TileSet | keeps the tiles of every map, adds the new ones |
+| pictures, sounds, fonts copied | copied again only when Studio's file is newer |
+| `map.json`, `title.json`, `movement.json`, `battle.json`, `pokedex.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
+| `pokemon.json`, `daytime.json` | left alone once the game has one |
+| `bag.json`, `party.json` | left alone once the game has one, but `bag.json` gets `battle_pockets` and `party.json` gets `stored_flag` if they lack them |
+| `audio.json`, `boxes.json`, `summary.json`, `weather.json` | only the fields the game's file lacks are added |
+| `project.godot` *Input Map* | only the keys an action lacks |
+| a script you wrote in `res://studio/scripts/` | never touched; its body is copied into the events again |
+| a file of `to_translate/` | written again while its function is still `pass` (or `return false`); removed once its script is gone or written |
+
+So: change a map, a resource or a look in Godot only if you will not import it again, or keep your changes in files of your own (a config field the importer does not set, a screen of your own).
+
+## A Studio project read in place
+
+When the Godot project is itself a Studio project (Studio's folders and `project.godot` side by side), the layer installs as the engine starts and gives it, while it runs, what the data command would have written:
+
+- **Configs** from `Data/configs/*.json`, each the source of an engine config: `display`, `language`, `save`, `options`, `dialogue`, `bag`, `boxes`, `title`, `pokemon`, `party`, `summary`, `look`, `quest_banner`, `pokedex`, `audio`, `berries`, `daytime`, `battle`, `movement` (see [Configure the engine](Configure-the-engine)).
+- **Data** from `Data/Studio/`: items, quests, species, types, moves, abilities, natures, ribbons, Pokédexes, wild groups, zones, read when first asked for.
+- **Texts** from `Data/Text/Dialogs/*.csv`, in the language shown; `{text:file:line}` in any text says line `line` of file `file`; Studio's text codes (`[VAR PKNICK(0000)]`, `[WAIT n]`…) become the engine's. Most of the engine's `wg.*` keys are said with Studio's own lines; the others are the game's to give.
+- **Keys** added to the input map, as above. Studio's gender switch (switch 1) is the trainer's gender.
+- **The script context**: *wildgrass/events/script_context* is set to Studio's, unless the game set its own.
+- **Two hooks** (owner `wildgrass_studio`, see [Hook into the engine](Hook-into-the-engine)): `text_tokens` turns Studio's codes in any text into the engine's; `path_cost` makes a path found by an event cost what Studio's paths cost through a cell, by its `system_tag` (`road` 2, `sand` 4, `swamp_border` 20, `deep_swamp` 30, `grass` 20, `mach_bike` 1000).
+
+The maps are imported all the same, with `import_maps.gd`, and the screens pointed to by hand. In the editor, the module keeps `Data/Text/Dialogs/*.csv` as files (*Keep File*), not as Godot translations.
+
+The setting *wildgrass/studio/enabled* decides when the layer installs:
+
+| Value | The layer installs |
+|---|---|
+| `auto` (default) | when `project.studio` is in the folder of *wildgrass/paths/studio* |
+| `on` | always |
+| `off` | never: the game reads only its own files, even beside a `project.studio` |
+
+| Setting | Default | Meaning |
+|---|---|---|
+| *wildgrass/paths/studio* | `res://` | the Studio project's root, where `project.studio` is |
+| *wildgrass/paths/data* | `res://Data/` | its `Data` folder |
+| *wildgrass/services/studio* | empty | a script extending `WgStudioService`, to replace the layer |
+
+**The `studio` config** (`res://config/studio.json`, a `WgStudioConfig`) has one field, `columns`: the column of Studio's text files for a Godot locale, where the two differ.
+
+```json
+{ "columns": { "ja": "kana" } }
+```
+
+## The layer in code
+
+`Wildgrass.module(&"studio")` is the module; its `service` is the `WgStudioService`, null when the module did not start.
+
+```gdscript
+var studio := Wildgrass.module(&"studio")
+if studio != null and studio.is_installed():
+    var layer := studio.get(&"service") as WgStudioService
+    print(layer.config_file("infos_config").get("gameTitle", ""))
+```
+
+| Call on `WgStudioService` | Does |
+|---|---|
+| `is_project()` | true if the layer should install, as *wildgrass/studio/enabled* says |
+| `installed` | true once installed |
+| `config_file(name)` | `Data/configs/<name>.json` as a Dictionary, `{}` if missing |
+| `texts.line(file, line)`, `texts.file_lines(file)`, `texts.cells(file, line)` | Studio's text files, in the language shown, each language's cell |
+| `install(services)`, `uninstall()` | done by the engine; `uninstall()` takes back the translations, keys and script context it added |
+
+## See also
+
+- [Studio: what runs](Studio-What-runs): what the engine runs of a Studio project, and what it reports.
+- [Studio: write scripts by hand](Studio-Write-scripts-by-hand): the events' scripts in GDScript.
+- [Studio: draw screens as Studio](Studio-Draw-screens-as-Studio): Studio's message box, menu and screens.
+- [Configure the engine](Configure-the-engine): configs, and which file wins.
+- [Add a map](Add-a-map): what an imported map is made of.

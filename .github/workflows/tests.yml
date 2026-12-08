@@ -40,6 +40,11 @@ jobs:
           "$RUNNER_TEMP/gdtoolkit/bin/gdlint" addons/wildgrass
           cd tests && "$RUNNER_TEMP/gdtoolkit/bin/gdlint" .
 
+      # The wiki's pages (docs/wiki/) against the code: a feature changes
+      # its pages in the same pull request (CONTRIBUTING.md, Docs).
+      - name: Check the wiki's pages
+        run: python3 tools/check_wiki.py
+
       - name: Cache Godot
         id: godot-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

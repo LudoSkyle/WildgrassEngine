@@ -1,0 +1,135 @@
+This page covers trainers: making one, its Pokémon, its money, how it fights (its AI and its bag), starting its battle, and what the player wins or loses.
+
+> **Example:** Youngster Joey stands on Route 30 with a Rattata of level 4. When the player talks to him, he challenges them; beaten, he says "My Rattata is the best… in a way!" and pays 64 money.
+
+## Principle
+
+A trainer is a `WgTrainer` resource. `Wildgrass.battles.start_trainer(id)` fights it on the battle screen and returns `won` or `lost`.
+
+- Its Pokémon are **made fresh for each battle** from its `party` rows: a rematch finds them healed.
+- The player cannot run away. A ball thrown at its Pokémon is blocked ("Don't be a thief!") and goes back to the bag, unless the ball's `data` says `thief`.
+- Its Pokémon give 1.5 times the experience of a wild one.
+- Won: the trainer's words, then its money: `money × the level of its last Pokémon on the field`, doubled when one of the player's Pokémon that fought holds an item of the `battle` config's `prize_items` (`amulet_coin`, `luck_incense`).
+- Lost: the trainer's `lost_text`, then the player gives money to the winner and is sent back, as after a wild battle (see [Start a wild battle](Start-a-wild-battle)). With `can_lose`, only the `lost_text`: nothing is taken, the player stays.
+- Its **AI level** (`ai`, 0 to 7, default 1) decides how its Pokémon choose: from level 1 they weigh their moves, from level 4 they may switch and use the items of its `bag` (below).
+- The battle plays the event's battle music, else `wild_battle`.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| A trainer | `res://trainers/<id>.tres` | `WgTrainer` resource |
+| Its words | its `won_text`, `lost_text`: a text key or the words | text |
+| The battle's words | your translations | keys `wg.battle.trainer.challenge`, `.sent_out`, `.withdrew`, `.defeated`, `.prize`, `.paid`, `wg.battle.item.used`, `wg.battle.no_running` |
+| What each AI level does | `res://config/battle.json`, `ai_levels` | lists of words (below) |
+
+The folder is the project setting *wildgrass/paths/trainers*. A Studio project's trainers are not imported yet: make them here.
+
+## Steps
+
+1. **Create the trainer.** In the FileSystem dock, right-click `res://trainers/`, *New Resource…*, choose `WgTrainer`, save it as `joey.tres`. Set:
+
+   | Field | Meaning | Joey |
+   |---|---|---|
+   | `id` | the name `start_trainer` uses | `joey` |
+   | `title`, `name` | its class and its name: "Youngster Joey" | `Youngster`, `Joey` |
+   | `party` | its Pokémon, in order (below) | one row |
+   | `money` | the money won: this times its last Pokémon's level | `16` |
+   | `ai` | its AI level, 0 to 7 (below) | `1` |
+   | `bag` | the items it may use in battle and how many (below) | empty |
+   | `won_text` | said once the player won; empty: nothing | `trainer.joey.won` |
+   | `lost_text` | said once the player lost; empty: nothing | `trainer.joey.lost` |
+
+2. **Give it its Pokémon.** Each row of `party` is a Dictionary: `species` and `level`, or a level drawn between `min_level` and `max_level`, plus any option of `Wildgrass.pokemon.make()`: `form`, `shiny`, `shiny_rate`, `gender`, `nature`, `ability`, `held_item`, `moves`, `ivs`, `evs`, `friendship`, `nickname`, `ball` (see [Give the player a Pokémon](Give-the-player-a-Pokemon)). A row of an unknown species is left out and logged.
+
+   | Key | Joey's Rattata |
+   |---|---|
+   | `species` | `rattata` |
+   | `level` | `4` |
+   | `moves` | `["tackle", "tail_whip"]` |
+
+3. **Start the battle** from the trainer's event script, or your code:
+
+   ```gdscript
+   var result := await Wildgrass.battles.start_trainer(&"joey")
+   if result == &"won":
+   	Wildgrass.story.set_flag(&"joey_beaten")
+   ```
+
+   For a rival the player may lose to, `start_trainer(&"rival_1", {"can_lose": true})`: losing sends no one back, and the story goes on either way.
+4. **Hide the battle once won.** Give the trainer's talk a state with the condition `joey_beaten` (see [Add an NPC](Add-an-NPC) and [Set story flags](Set-story-flags)).
+
+`start_trainer` returns empty, logged, when the trainer is unknown, has no Pokémon, or the party has none able to fight.
+
+## Its AI
+
+Each turn, each of its Pokémon weighs every move it may use, plus a switch and an item when its level allows; the heaviest is chosen, a tie drawn. What a level sees is the `battle` config's `ai_levels`, one list per level:
+
+| Level | Default list |
+|---|---|
+| 0 | none: a wild Pokémon's level |
+| 1 | `power` |
+| 2 | `power`, `effectiveness` |
+| 3 | `power`, `effectiveness`, `kind` |
+| 4 | `power`, `effectiveness`, `kind`, `switch`, `items`, `mega` |
+| 5 | level 4's, `target` |
+| 6 | level 5's, `heal` |
+| 7 | level 6's, `read_moves` |
+
+| Word | What the Pokémon does |
+|---|---|
+| `power` | a damaging move weighs more as its power grows, against the game's other moves; a status move weighs less each turn since it came out |
+| `effectiveness` | the type effectiveness and the same-type bonus count; a move that cannot touch its target weighs nothing |
+| `kind` | its Attack against the target's Defense (special ones for a special move) counts, and a move's own weighing (see [Write a move effect](Write-a-move-effect)) |
+| `switch` | when no move weighs more than the danger it is in (a draw), it may switch to the Pokémon of its bench whose best damaging move weighs most; not while held in (Wrap, Mean Look; a Ghost always may), seldom just after coming out |
+| `items` | it may use a boost from its bag |
+| `heal` | it may also use an HP item from its bag at `ai_heal_threshold` of its HP or less (10 %), and a cure for its status |
+| `read_moves` | the danger of `switch` is the heaviest move its foes used, not a draw |
+| `mega`, `target` | kept for later: the engine does not use them yet |
+
+At every level:
+
+- A trainer's Pokémon never chooses a move whose procedure the engine does not have. With no move left: Struggle.
+- A status move whose every status can no longer work (Thunder Wave on a paralysed Pokémon) weighs little.
+- When its Pokémon faints, the next one is the bench Pokémon whose best damaging move weighs most on the player's.
+
+A wild Pokémon is level 0: a usable move at random, and the first able Pokémon of its side comes next.
+
+## Its bag
+
+`bag` lists the items its AI may use, by id, and how many: `{&"potion": 2, &"x_attack": 1}`. Each battle uses a copy, so a rematch finds it full. Only the items of the `battle` config's lists are ever used: `ai_boost_items` (X items, Dire Hit, Guard Spec), `ai_heal_items` (Potion… Full Restore, Oran and Sitrus Berries) and `ai_cure_items` (by status); see [Tune battles](Tune-battles). Each must exist in your items with a battle kind (see [Make an item work in battle](Make-an-item-work-in-battle)), and is used only when it would work. The battle says "{name} used {item}.", with the trainer's name.
+
+## Fields kept for later
+
+`WgTrainer` also has `picture` (its picture in battle) and `music`, `won_music`, `lost_music`, `eye_music` (music names). The engine does not read them yet.
+
+## Trainers in code
+
+`Wildgrass.battles.trainers` finds trainers: registered first, then `res://trainers/<id>.tres`, then the sources.
+
+```gdscript
+var trainer := WgTrainer.new()
+trainer.id = &"lass_1"
+trainer.title = "Lass"
+trainer.name = "Dana"
+trainer.money = 24
+trainer.ai = 4
+trainer.bag[&"x_attack"] = 1
+trainer.party.assign([{"species": &"pidgey", "min_level": 5, "max_level": 7}])
+Wildgrass.battles.trainers.register(trainer)
+```
+
+| Call | Does |
+|---|---|
+| `trainers.register(trainer)` | makes it known by its `id`; it wins over a resource |
+| `trainers.add_source(read, ids)` | trainers from another origin: `read(id)` returns a `WgTrainer` or null, `ids()` the ids it has |
+| `trainers.find(id)` | the trainer, or null (logged once) |
+| `trainers.ids()` | every trainer known |
+| `start_trainer(id, options)` | its battle; `options`: `can_lose` (`false`) |
+| `trainer.make_party(Wildgrass.pokemon)` | its Pokémon, made as a battle makes them |
+
+## See also
+
+- [Start a wild battle](Start-a-wild-battle): the screen, experience, a defeat.
+- [Tune battles](Tune-battles): `prize_items`, the AI's item lists, the losing rules.
+- [Drive a battle in code](Drive-a-battle-in-code): a trainer's battle without a screen (`WgBattleSetup.trainers`).

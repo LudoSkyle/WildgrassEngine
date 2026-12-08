@@ -1,0 +1,128 @@
+This page covers the Studio module's screens: the message box, the pause menu and the other screens drawn as Pokémon Studio draws them, the `look` config they are drawn with, and the settings that point the engine to them.
+
+> **Example:** your game was made in Studio and its players know its menu: buttons sliding in from the right over the blurred map, a rocking icon. You point *wildgrass/screens/menu* to the module's menu scene, and the pause menu is Studio's again, its entries still the engine's.
+
+## Principle
+
+The engine's screens are plain and replaceable ([Replace a screen](Replace-a-screen)). The Studio module gives fifteen of them drawn as Studio draws them, on 320 × 240: each a scene that **inherits the engine's screen**, so what the screen shows and does stays the engine's (the bag's pockets, the menu's entries and conditions, the save slots…); only how it is drawn changes.
+
+- A screen is used once its setting *wildgrass/screens/<id>* names its scene. Nothing changes until you set it; you may set some and not others.
+- They are drawn with the **`look` config** (a `WgStudioLookConfig`): Studio's fonts, its windowskins cut in nine, and the pictures of `graphics/interface/`. The maps import writes it and copies the files; a Studio project read in place gets it from its `Data/` folder.
+- Every font and picture is read once, then kept for the game.
+- Studio's screens come and go as Studio's do: the party, bag, summary, Pokédex list, options, save, load, naming and move-teaching screens crossfade over 16 ticks from what was shown; back to the menu, 8 ticks; the menu slides instead.
+- Their words are the engine's keys (`wg.bag.key_quit`…): each scene names them in the Inspector, under *Texts*.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| The look | `res://config/look.json` or `.tres` | `WgStudioLookConfig` |
+| Fonts | `res://fonts/` (the look's `fonts_folder`) | TTF, Studio's `Fonts/` |
+| Windowskins | `res://graphics/windowskins/` (`skins_folder`) | PNG, Studio's; `_colors.png` the palette |
+| The screens' pictures | `res://graphics/interface/` (`interface_folder`) | PNG, as Studio's `graphics/interface/` names them (`team/frame`, `bag/…`, `menu_button`, `menu_icons`…) |
+| Evolution backgrounds | `res://graphics/battlebacks/` | PNG, `back_grass`, `back_cave`… |
+| The frames a player picks | `res://config/dialogue.json`, `frames` | written by the import from the look |
+| The screens' scenes | `res://addons/wildgrass/studio/look/` | `.tscn` |
+
+## Steps
+
+1. **Import the maps** ([Studio: import a project](Studio-Import-a-project)). Among its lines: `Studio's look: res://config/look.json; point Project Settings > …`, and the fifteen settings. It copied the fonts, windowskins and pictures and had Godot import them.
+2. **Point the screens.** In *Project Settings → General*, add each setting of the table below, type *String*, and give it its scene's path, for example *wildgrass/screens/menu* = `res://addons/wildgrass/studio/look/studio_menu_screen.tscn`. Or paste the lines into `project.godot`:
+
+   ```ini
+   [wildgrass]
+
+   screens/message_box="res://addons/wildgrass/studio/look/studio_message_box.tscn"
+   screens/menu="res://addons/wildgrass/studio/look/studio_menu_screen.tscn"
+   ```
+
+3. **Give the words** the screens show: their keys in your translations ([Translate your game](Translate-your-game)). To use other keys, inherit the scene (*New Inherited Scene*), change its *Texts* in the Inspector, and point the setting to your scene.
+4. **Play.** Open the menu (V or Escape with Studio's keys): it slides in.
+
+## The screens
+
+Each scene is `res://addons/wildgrass/studio/look/<scene>.tscn`.
+
+| Setting *wildgrass/screens/…* | Scene | Class | Draws |
+|---|---|---|---|
+| `message_box` | `studio_message_box` | `WgStudioMessageBox` | the box, 316 × 48, two lines; the speaker's window; the choices; the waiting arrow; the money window; faces and city pictures; the number asked |
+| `menu` | `studio_menu_screen` | `WgStudioMenuScreen` | a button per entry against the right, its icon rocking while chosen, the map blurred |
+| `bag` | `studio_bag_screen` | `WgStudioBagScreen` | the pockets' bar, the bag's drawing, a sliding list, the item's compact or wide info, the search bar |
+| `party` | `studio_party_screen` | `WgStudioPartyScreen` | six places in two columns, each a `WgStudioPartyPlace` (the screen's `place_scene`, `studio_party_place.tscn`) |
+| `summary` | `studio_summary_screen` | `WgStudioSummaryScreen` | the memo, stats, moves, contest and ribbons pages |
+| `pokedex` | `studio_pokedex_screen` | `WgStudioPokedexScreen` | the list, the face panel, seen and caught |
+| `pokedex_entry` | `studio_pokedex_entry_screen` | `WgStudioPokedexEntryScreen` | a species' entry |
+| `level_up` | `studio_level_up_screen` | `WgStudioLevelUpScreen` | the stats' window, 140 × 180, on the right |
+| `move_teaching` | `studio_move_teaching_screen` | `WgStudioMoveTeachingScreen` | the move to forget, over the blurred map |
+| `evolution` | `studio_evolution_screen` | `WgStudioEvolutionScreen` | the front pictures over a battle background chosen by the system tag under the player |
+| `options` | `studio_options_screen` | `WgStudioOptionsScreen` | the description window, four option buttons, the list scrolling |
+| `save` | `studio_save_screen` | `WgStudioSaveScreen` | a row of save cards; confirm writes at once |
+| `save_slots` | `studio_save_slots_screen` | `WgStudioSaveSlotsScreen` | the load screen: a row of cards going round; confirm plays at once |
+| `naming` | `studio_naming_screen` | `WgStudioNamingScreen` | the name typed, the character's sheet or the Pokémon's icon, the hint |
+| `location_banner` | `studio_location_banner` | `WgStudioLocationBanner` | the place's panel (windowskin `panel_<id>`) moving down from the top |
+
+The quests' banner keeps the engine's screen: the import writes `config/quest_banner.json` from the look (its picture, colors and font). The title, the battle, the shortcuts and the item reveal are the engine's own.
+
+**Their words**, in the Inspector under *Texts* (the defaults are keys):
+
+| Class | Fields |
+|---|---|
+| `WgStudioBagScreen` | `key_action_text`, `key_give_text`, `key_plant_text`, `key_info_text`, `key_sort_text`, `key_quit_text`, `key_cancel_text` (`wg.bag.key_…`) |
+| `WgStudioPartyScreen` | `key_info_text`, `key_move_text`, `key_move_item_text`, `key_cancel_text`, `key_confirm_text` (`wg.party.key_…`) |
+| `WgStudioSummaryScreen` | `button_next_text`, `button_memo_text`, `button_stats_text`, `button_moves_text`, `button_quit_text`, `button_select_text`, `button_switch_text`, `button_confirm_text`, `button_cancel_text`, `button_contest_text`, `button_ribbons_text`, `button_title_text` (`wg.summary.button_…`) |
+| `WgStudioPokedexScreen` | `button_infos_text`, `button_list_text`, `button_quit_text`, `seen_text`, `caught_text` |
+| `WgStudioPokedexEntryScreen` | `number_word` (`wg.pokedex.number`), `button_habitat_text`, `button_forms_text`, `button_cry_text`, `button_back_text` |
+| `WgStudioOptionsScreen` | `key_quit_text` (`wg.options.key_quit`) |
+| `WgStudioSaveScreen` | `card_title_text`, `damaged_title_text`, `new_card_text`, `badges_text`, `pokedex_text`, `time_text` (`wg.slots.…`), `key_save_text` (`wg.save.key_save`), `key_quit_text` |
+| `WgStudioSaveSlotsScreen` | `card_title_text`, `damaged_title_text`, `badges_text`, `pokedex_text`, `time_text`, `key_quit_text` (`wg.slots.…`) |
+
+## The look config
+
+`res://config/look.json` (a `WgStudioLookConfig`). The import writes it whole from the Studio project, and writes it again at each maps import.
+
+| Field | Default | Meaning |
+|---|---|---|
+| `fonts_folder` | `res://fonts/` | where the fonts are |
+| `skins_folder` | `res://graphics/windowskins/` | where the windowskins are |
+| `interface_folder` | `res://graphics/interface/` | where the screens' pictures are; the evolution's backgrounds are in `../battlebacks/` beside it |
+| `fonts` | `{"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}}` | each font id: its file, its size and line height in game pixels; font 0 writes messages, choices and names |
+| `builders` | `generic`: `[16, 16, 8, 8, 16, 8]`; `message_box`: `[14, 7, 8, 8, 16, 8]` | how a windowskin is cut in nine: `[x, y, width, height, left, top(, right, bottom)]`; `message_box` for a skin named `m_…`, `generic` for the others |
+| `frames` | `[{"skin": "message", "name": "X/Y"}]` | the message frames a player picks in the options; the first is the default |
+| `message_lines` | `2` | the message box's lines |
+| `border` | `2` | the box's spacing from the screen's edges, in pixels |
+| `text_color`, `shadow_color` | `#101821`, `#d0d0c8` | a message's text and its shadow |
+| `menu_icons` | `pokedex` 0, `pokemon` 1, `bag` 2, `trainer_card` 3, `options` 4, `save` 5, `exit` 6 | a menu entry's row in `menu_icons.png`; an entry with none shows no icon |
+| `menu_girl_bag` | `7` | the Bag's row when a girl is played |
+| `type_rows` | `normal` 1 … `fairy` 18 | a type's row in the types' sheet (`types_<language>.png`) |
+
+```json
+{
+	"fonts": { "0": { "file": "PokemonDS.ttf", "size": 13, "line": 16 } },
+	"frames": [{ "skin": "message", "name": "X/Y" }, { "skin": "m_1", "name": "Gold" }]
+}
+```
+
+**Frames from the events.** Studio's scripts change the frame without the player's choice ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)): `scene.message_window.windowskin_overwrite = "m_18"` for the next message only, `game_system.windowskin_name = "m_22"` for every message of the events until changed (`null` gives the player's frame back). A skin no frame lists (`m_21`, `m_22`) is cut as the frames are, once, from `skins_folder`.
+
+```gdscript
+extends "res://addons/wildgrass/studio/studio_script_context.gd"
+
+
+func run() -> void:
+	game_system.windowskin_name = "m_22"
+	await say("The stones glow.")
+	game_system.windowskin_name = null
+```
+
+A menu entry of your own (see [Add a menu entry](Add-a-menu-entry)) gets a button like the others, with an icon once you give its row in `menu_icons`. Nine buttons fit; more need a menu scene of your own.
+
+## A screen of your own over Studio's
+
+To change one screen beyond its words, inherit the module's scene (*New Inherited Scene*), or extend its class in a script, and point the setting to yours, as for any screen ([Replace a screen](Replace-a-screen)). The look config is the module's: `WgStudioLookConfig` is read by every Studio screen from the `look` config, so one change there (a font, a frame) reaches them all.
+
+## See also
+
+- [Replace a screen](Replace-a-screen): screen ids, settings, inheriting a screen.
+- [Show a message](Show-a-message): what the message box shows, frames and tags.
+- [Studio: import a project](Studio-Import-a-project): the import that copies the look.
+- [Studio: what runs](Studio-What-runs): what of Studio's screens waits.

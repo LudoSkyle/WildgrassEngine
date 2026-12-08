@@ -1,0 +1,171 @@
+This page covers the player's Pokémon: making a `WgPokemon`, every option of `Wildgrass.pokemon.make()`, giving it to the party, what a Pokémon holds, and the `party` config.
+
+> **Example:** in her lab, the professor gives the player an Eevee at level 5, in a Premier Ball, holding an Oran Berry. The party is full, so it goes to a box, and the game says which.
+
+## Principle
+
+A Pokémon of the player is a `WgPokemon` resource: its species and form, level, nature, IVs and EVs, moves, held item, where it was caught… `Wildgrass.pokemon` (a `WgPokemonService`) makes one from a species, drawing what is not given. `Wildgrass.party` (a `WgPartyService`) carries up to six, in order.
+
+- `make()` draws, in this order: a 32-bit code (which makes it shiny, 1 in 4096), its form, its gender, its IVs (0 to 31), its nature, its moves (the last four learnt by level up to its level), its held item (from its form's `held_items`) and its ability. Every option given wins over the draw.
+- A Pokémon is **bound** to the game's data (its species, nature, moves) when made, received or loaded. Its stats, HP and moves need it bound.
+- `Wildgrass.party.receive()` is the way to give one: the party if it has room, else a box (see [Store Pokémon in boxes](Store-Pokemon-in-boxes)). Received, it is seen and caught in the Pokédex, unless it is an egg.
+- The party, the boxes and the level limit are saved with the game (parts `party`, `boxes`, `pokemon`); each Pokémon as plain data.
+- An egg is a Pokémon whose `steps_left` is above 0: it shows its egg pictures and the name "Egg" (`wg.pokemon.egg`). Eggs do not hatch yet.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| The party's size and rules | `res://config/party.json` or `.tres` | `WgPartyConfig` |
+| The level limit, EV limits, the game's egg | `res://config/pokemon.json` or `.tres` | `WgPokemonConfig` (see [Make Pokémon grow](Make-Pokemon-grow)) |
+| The player's name and id, written on each Pokémon | `Wildgrass.trainer` | see [Set up the introduction](Set-up-the-introduction) |
+
+## Steps
+
+1. **Have the species ready**, with its moves, abilities and a nature list (see [Add a Pokémon](Add-a-Pokemon), [Add a nature](Add-a-nature)).
+2. **Make it**, giving only what must not be drawn:
+
+   ```gdscript
+   var eevee := Wildgrass.pokemon.make(
+   	&"eevee", 5, {"ball": &"premier_ball", "held_item": &"oran_berry"}
+   )
+   ```
+
+3. **Give it** and tell the player where it went:
+
+   ```gdscript
+   var went := Wildgrass.party.receive(eevee)
+   if went["where"] == &"box":
+   	var box := Wildgrass.boxes.name(went["box"])
+   	await Wildgrass.dialogue.say("Eevee was sent to {box}.", {"values": {"box": box}})
+   ```
+
+   `receive()` gives `{"where": &"party", "box": -1}`, `{"where": &"box", "box": 2}`, or `{"where": &"none", "box": -1}` when the party and the boxes are full. Ask `Wildgrass.party.can_receive()` first to refuse the gift before making it.
+4. **Make the story follow it.** The story term `party:any` holds while the party has a Pokémon (the pause menu's Pokémon entry uses it); the `party` config's `stored_flag` says whether the last one received went to a box.
+
+In an event's script the same is one word: `give_pokemon(&"eevee", 5, {"ball": &"premier_ball"})`, true if received (see [Write an event script](Write-an-event-script)). A quest's earning `pokemon` or `egg` does it too (see [Set up a quest](Set-up-a-quest)).
+
+## The options of `make()`
+
+`Wildgrass.pokemon.make(species, level, options)` returns the bound `WgPokemon`, or null (logged) for an unknown species.
+
+| Option | Value | When not given |
+|---|---|---|
+| `shiny` | `true` or `false` | drawn |
+| `shiny_rate` | shiny once in so many tries; `-1`: never | `4096`; three tries with a `shiny_charm` in the bag |
+| `form` | a form number | 0, or the species' rule (below); a form it has not: 0 |
+| `nickname` | its name | empty: the species' name |
+| `gender` | `WgPokemon.Gender.MALE`, `FEMALE` or `NONE` | drawn by the form's `female_rate`, which wins at -1, 0 and 100 |
+| `nature` | a nature's id, or its number | drawn from the code |
+| `ivs`, `evs` | `{stat: value}`, stats of `WgPokemon.STATS` | IVs drawn 0 to 31; EVs 0 |
+| `friendship` | 0 to 255 | the form's `base_friendship` |
+| `moves` | move ids, replacing from the first; `null` keeps one | the last four learnt by level up to its level |
+| `held_item` | an item id; `""`: none | drawn from the form's `held_items` |
+| `ability` | an ability id | drawn from the form's `abilities` (49%, 49%, 2%) |
+| `conditions` | `{cool, beautiful, cute, clever, tough, sheen}` | 0 each |
+| `pokerus` | its strain in the high 4 bits, days in the low 4 | `0` |
+| `ball` | an item id | `poke_ball` |
+| `caught_at` | seconds since 1970 | now (`Wildgrass.pokemon.now`) |
+| `caught_level` | a level | its level |
+| `caught_in` | a zone id | the zone the player is in |
+| `trainer_name`, `trainer_id` | its original trainer | the player's (`Wildgrass.trainer`) |
+
+A move given that it knows already moves to the place asked, never twice. `caught_by_player` is true when the trainer given is the player.
+
+Species whose form follows the Pokémon when none is given are in `Wildgrass.pokemon.form_rules`: Unown by its code, Meowstic by its gender. Add your own:
+
+```gdscript
+Wildgrass.pokemon.form_rules[&"spinda"] = func(made: WgPokemon) -> int: return made.code % 4
+```
+
+Every draw goes through `Wildgrass.pokemon.random`, a `RandomNumberGenerator`: seed it for a game that must draw the same each time.
+
+## What a Pokémon holds
+
+| Field | Meaning |
+|---|---|
+| `species`, `form`, `nickname` | what it is; `display_name()` gives the nickname, else the species' name |
+| `level`, `experience` | its level and total experience |
+| `code` | 32 bits: the low 16 make it shiny (below 16), the high 16 draw its nature |
+| `nature` | its nature's **number** |
+| `ivs`, `evs` | `{hp, attack, defense, speed, special_attack, special_defense}` |
+| `hp`, `status`, `status_count` | its HP; `poison`, `toxic`, `burn`, `paralysis`, `sleep`, `freeze` or empty; how long |
+| `friendship` | 0 to 255 |
+| `ability`, `ability_index` | its ability; which of its form's (0, 1, 2; -1: given) |
+| `gender` | `WgPokemon.Gender`: `NONE`, `MALE`, `FEMALE` |
+| `held_item` | an item id; empty: none |
+| `moves` | up to four `WgMoveSlot` (`move`, `pp`, `max_pp`) |
+| `learnt_moves` | every move it has known |
+| `ball`, `caught_at`, `caught_level`, `caught_in`, `trainer_name`, `trainer_id`, `caught_by_player` | where and how it was caught (the summary's memo) |
+| `steps_left` | above 0: an egg |
+| `pokerus`, `conditions` | Pokérus; contest conditions |
+| `ribbons`, `title_ribbon` | see [Add a ribbon](Add-a-ribbon) |
+
+Its stats, each division rounded down: HP is `(IV + 2 × base + EV / 4) × level / 100 + 10 + level` (Shedinja: 1); the others `((2 × base + EV / 4 + IV) × level / 100 + 5) × nature / 100`.
+
+| Call | Does |
+|---|---|
+| `stat(name)`, `max_hp()` | a stat of `WgPokemon.STATS`; 0 if not bound |
+| `set_hp(value)` | HP within 0 and the most; at 0 its status ends |
+| `heal()` | HP, status and PP restored |
+| `is_shiny()`, `set_shiny(shiny)`, `is_egg()`, `is_alive()` | what it is (an egg is never alive) |
+| `knows(move)`, `learn(move)`, `forget(move)` | its moves; `learn` past four forgets the first |
+| `set_form(form)` | another form its species has, its ability following |
+| `set_level(level)` | within 1 and the level limit, its experience that level's |
+| `species_data()`, `form_data()`, `nature_data()` | its `WgSpecies`, `WgSpeciesForm`, `WgNature` |
+| `picture(kind)`, `cry()` | its picture as its form, shininess and gender want (an egg: its egg picture); its cry |
+| `to_data()`, `WgPokemon.from_data(data)` | as a Dictionary JSON holds, and back (not bound) |
+
+Growing, learning and evolving: see [Make Pokémon grow](Make-Pokemon-grow).
+
+## The party in code
+
+| Call | Does |
+|---|---|
+| `receive(pokemon)` | the party, else a box; `{where, box}` |
+| `can_receive()` | the party or a box has room |
+| `add(pokemon)` | the party only; false if full or already in it |
+| `remove(index)`, `swap(a, b)` | takes one out (the others close up); swaps two |
+| `at(index)`, `all()`, `size()`, `is_empty()`, `is_full()` | what it holds |
+| `has(species)`, `index_of(species)` | one of that species; its index, -1 if none |
+| `first_alive()`, `alive_count(among := -1)` | the first able to fight; how many alive among the first `among` |
+| `heal()` | every Pokémon's HP, status and PP |
+| `give_pokemon(data, level := 5)`, `give_egg(data)`, `can_give()` | a quest's earnings: a species id, or `{"species", "level", …make's options}` |
+
+Signal `changed`: a Pokémon came, left or moved. The save screen's cards get each Pokémon's `{species, form, shiny, female, egg, status, hp_rate}` under `party` (the `save_summary` hook). On `Wildgrass.pokemon`: `bind(pokemon)`, `find_species(id)`, `species_of(pokemon)`, `form_of(pokemon)`, `nature_of(pokemon)`, `move_of(id)`, `draw(from, to)`, `egg_picture(kind)`, `config()`.
+
+## The `party` config
+
+`res://config/party.json`:
+
+```json
+{
+	"size": 6,
+	"stored_flag": "sent_to_box",
+	"chosen_value": "party_chosen",
+	"actions": { "move": "", "move_item": "" },
+	"hold_pockets": [],
+	"kept_moves": [],
+	"everstone": "everstone",
+	"evolutions_of": "own_or_zero",
+	"evolution_checks": "",
+	"left_behind": { "ninjask": { "species": "shedinja", "item": "poke_ball" } }
+}
+```
+
+| Field | Meaning | Default |
+|---|---|---|
+| `size` | the most Pokémon in the party | `6` |
+| `stored_flag` | story flag set when a Pokémon received went to a box, cleared when it joined the party; empty: none | `""` |
+| `chosen_value` | story value that gets the index of the Pokémon chosen on the party screen, -1 if none | `"party_chosen"` |
+| `actions` | input actions of the party screen's keys `move` and `move_item`; empty: none | `""` each |
+| `hold_pockets` | the bag's pockets shown to choose an item to hold; empty: all | `[]` |
+| `kept_moves`, `everstone`, `evolutions_of`, `evolution_checks`, `left_behind` | growing and evolving: see [Make Pokémon grow](Make-Pokemon-grow) | |
+
+## See also
+
+- [Store Pokémon in boxes](Store-Pokemon-in-boxes): where they go when the party is full.
+- [Show the party and summary](Show-the-party-and-summary): the party screen, choosing a Pokémon in a script.
+- [Make Pokémon grow](Make-Pokemon-grow): levels, moves, evolution.
+- [Add a follower](Add-a-follower): the party's first Pokémon walking behind the player.
+- [Studio: import a project](Studio-Import-a-project): a Studio project's scripts give Pokémon with Studio's own words.

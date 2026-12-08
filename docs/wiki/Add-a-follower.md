@@ -1,0 +1,93 @@
+This page covers followers: the Pokémon walking behind the player, people who walk along with it, and how the line behaves on doors, seams and saves.
+
+> **Example:** the player's first Pokémon, a Vulpix, walks one step behind the player everywhere. For one chapter, a friend joins the line between them; inside the gym, nobody follows.
+
+## Principle
+
+`Wildgrass.followers` (a `WgFollowersService`) keeps a **line** of `WgFollower` nodes behind the traveller: people first, in the order added, then the Pokémon. A `WgFollower` is a `WgWalker` that replays its leader's steps one behind.
+
+- **Each follower replays the step its leader made before**, in the same frame and for as long as the leader's new step: walking, running, jumping a ledge, sliding. Nothing blocks it, since its leader passed there. At rest, it faces its leader.
+- **It is `through`**: it blocks no one, triggers nothing, opens no door, meets no wild Pokémon.
+- **Arriving on a map** (a door, a warp, a loaded game), the line waits hidden on the player's cell and unfolds as the player walks. Across a linked map's seam, it goes on in step.
+- **It never belongs to a map**: as a map leaves, the line is taken out of it and put back beside the player.
+- **The Pokémon shows its species' `character` sheet** ([Add a Pokémon](Add-a-Pokemon)): four rows, down, left, right, up, of four columns. Its walk plays all the time (`always_stepping`), it leaves no prints.
+- The line, `enabled`, `follow_party` and who is in it are saved with the game (the part `followers`); where they stand is not.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| The Pokémon's sheet | its species' `character` picture | 4×4 sheet |
+| A person who follows | `res://characters/<name>.tscn` (any path) | scene, root `WgFollower` |
+| A Pokémon scene of your own | project setting *wildgrass/followers/pokemon_scene* | scene, root `WgFollower` |
+
+## Steps
+
+1. **Make the first Pokémon follow.** A new game turns it off: set it once the game has started (in your introduction's event, or when the title says so):
+
+   ```gdscript
+   Wildgrass.title.game_started.connect(_on_game_started)
+
+
+   func _on_game_started(_slot: int, new: bool) -> void:
+   	if new:
+   		Wildgrass.followers.follow_party = true
+   ```
+
+   The party's first Pokémon with HP left, not an egg, follows, and the follower changes whenever the party does. With none, none follows. A loaded game keeps what was saved.
+2. **Or name the Pokémon.** For a scene, a Pokémon that is not in the party:
+
+   ```gdscript
+   Wildgrass.followers.follow_pokemon(&"vulpix")                 # form 0
+   Wildgrass.followers.follow_pokemon(&"vulpix", 1, true, true)  # form 1, shiny, female
+   Wildgrass.followers.stop_pokemon()
+   ```
+
+   An unknown species, or one with no `character` picture, is logged and nobody follows.
+3. **Add a person.** Make a character scene whose root is a `WgFollower` (its `Sprite` a `WgCharacterSprite`, as any character: [Add an NPC](Add-an-NPC)); add a `WgTalk` to have it talk. Then:
+
+   ```gdscript
+   var friend := preload("res://characters/friend.tscn").instantiate() as WgFollower
+   Wildgrass.followers.add(friend)      # after the people already there, before the Pokémon
+   # … later …
+   Wildgrass.followers.remove(friend)   # out of the line and off the map, not freed
+   friend.queue_free()
+   ```
+
+4. **Keep the line off some maps.** The filter hook `followers_shown(shown, map)`:
+
+   ```gdscript
+   Wildgrass.hooks.add(&"followers_shown", &"no_gym", _followers_shown)
+
+
+   func _followers_shown(shown: bool, map: WgMap) -> bool:
+   	return shown and Wildgrass.maps.id_of(map) != &"gym"
+   ```
+
+   The line waits off that map, and comes back on the next one.
+
+## The followers in code
+
+| Call or field | Does |
+|---|---|
+| `follow_pokemon(species, form, shiny, female)` | the line's Pokémon, in place of the one following; returns its `WgFollower`, or null |
+| `stop_pokemon()` | no Pokémon follows |
+| `follow_party` | the party's first Pokémon with HP left follows (off by default; a new game turns it off) |
+| `add(follower)`, `remove(follower)` | a person joins (hidden on the player's cell) or leaves the line |
+| `line`, `pokemon` | the line, the first behind the player; the line's Pokémon or null |
+| `enabled` | false: no one follows (on by default; a new game turns it back on) |
+| `is_shown()`, `put_back()` | whether the line shows on this map; the line back on the player's cell, hidden |
+
+Signal `line_changed`. A follower freed leaves the line, which closes up. A person made in code, not from a scene, is not saved (logged). On a `WgFollower`: `leader`, the walker it follows; `species`, `form`, `shiny`, `female` for the Pokémon; `stop()` ends its step where it goes and shows it.
+
+**A Pokémon drawn your way**: set *wildgrass/followers/pokemon_scene* to a scene whose root is a `WgFollower`, with a `WgCharacterSprite` named `Sprite` (a scale, a shadow always shown under another name than `Shadow`). With a sprite of another kind, override `_dress(species_form, shiny, female) -> bool` in its script to draw it. The engine's own walks at 6 drawings a second.
+
+## Check it
+
+In a debug build, the pause menu's **Debug** page has a tool that turns following on and off ([Add a debug option](Add-a-debug-option)).
+
+## See also
+
+- [Make the player walk](Make-the-player-walk): the walker's fields a follower has too.
+- [Give the player a Pokémon](Give-the-player-a-Pokemon): the party `follow_party` reads.
+- [Add an NPC](Add-an-NPC): a character scene and what it says.

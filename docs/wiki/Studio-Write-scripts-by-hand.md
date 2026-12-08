@@ -1,0 +1,190 @@
+This page covers the scripts of a Studio project's events: the files the import leaves you to write, how to write them in GDScript with Studio's words, every word Studio's script context gives, and how they reach the events.
+
+> **Example:** a fisherman's event runs a Ruby script that counts the player's Old Rods into variable `TMP1`. The import leaves you a file quoting that Ruby; you write its two lines in GDScript, move the file up a folder and import the maps again: the fisherman's script runs.
+
+## Principle
+
+A Studio project writes some of its events in Ruby: a script command, a script condition, a script step of a move route. **The engine translates no Ruby.** You write each piece once, by hand, in GDScript, with Studio's own names (`gv`, `gs`, `ge`, `$bag` as `bag`…): the module's script context gives them, on the engine's services.
+
+- Each different piece of Ruby is **one file**, `res://studio/scripts/<hash>.gd`, its name a hash of the Ruby. You never work it out: the maps import writes every file still to write into `res://studio/scripts/to_translate/`, the Ruby quoted at its top.
+- A file is a real GDScript file extending Studio's context, so Godot's editor completes and checks it. It holds `func run() -> void:` (a script, a route's step) or `func check():` (a condition; `func check() -> bool:` is taken too, for a project that wants typed functions).
+- **The import copies the function's body into the event.** Editing a file changes nothing until the maps are imported again.
+- Until its file is written, a script is kept as it is and does nothing; the game says which file to write when it meets it (see [Check it](#check-it)).
+
+Rules the import follows when it takes a body:
+
+- Only the body of `run()` (or `check()`) is taken: a helper function or a variable of the file outside it is lost.
+- The body's lines are indented with **tabs**; the first line that is not ends the body.
+- `check()` is **one** `return` of a true-or-false expression.
+- A file in `studio/scripts/` that has no such function is a problem the import prints.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| A script written | `res://studio/scripts/<hash>.gd` | GDScript, extending `res://addons/wildgrass/studio/studio_script_context.gd` |
+| A script to write | `res://studio/scripts/to_translate/<hash>.gd` | the same, its body `pass` (`return false` for a condition) |
+| Studio's script context | `res://addons/wildgrass/studio/studio_script_context.gd` | named in *wildgrass/events/script_context* |
+| How many are left | `res://maps/events.txt`, its last line | text |
+
+## Steps
+
+1. **Name Studio's context.** In *Project Settings*, *wildgrass/events/script_context* is `res://addons/wildgrass/studio/studio_script_context.gd` (a Studio project read in place gets it by itself): the events' scripts run with Studio's words.
+2. **Import the maps** ([Studio: import a project](Studio-Import-a-project)). It ends saying how many scripts wait in `to_translate/`.
+3. **Open a file to write.** In the FileSystem dock, open `res://studio/scripts/to_translate/` and a file in it:
+
+   ```gdscript
+   extends "res://addons/wildgrass/studio/studio_script_context.gd"
+   # Studio's script, in Ruby, to write in GDScript below with Studio's
+   # words; then move this file up a folder.
+   #
+   #   gv[<module>::Var::TMP1] = $bag.item_quantity(:old_rod)
+   #   set_self_switch(true, 'A') if gs[<module>::Sw::Pokedex]
+
+
+   func run() -> void:
+   	pass
+   ```
+
+4. **Write its body** with the words below and the rules of [From Ruby to GDScript](#from-ruby-to-gdscript):
+
+   ```gdscript
+   func run() -> void:
+   	set_gv(Var.TMP1, bag.item_quantity(&"old_rod"))
+   	if gs(Sw.Pokedex):
+   		set_self_switch(true, "A")
+   ```
+
+   A condition returns its answer:
+
+   ```gdscript
+   func check() -> bool:
+   	return gv(Var.TMP1) > 0 and not gs(Sw.BT_NoEscape)
+   ```
+
+   Keep the Ruby comment: it says what the file is. Add a line crediting the Ruby's authors if you know them.
+5. **Move the file up a folder**, into `res://studio/scripts/`, its name unchanged (drag it in the FileSystem dock).
+6. **Import the maps again.** The body goes into every event, condition and route that runs that Ruby. A file of `to_translate/` that nobody wrote in is written again at each import; one whose Ruby is gone from the project is removed.
+
+## Studio's words
+
+The context extends the engine's own (`WgScriptContext`, see [Write an event script](Write-an-event-script)): its words (`say`, `ask`, `wait`, `transfer`, `memory`, `this`, `engine`…) work too. A word the engine cannot do yet logs `not handled yet: …` once and goes on.
+
+**Variables, switches, local switches.** Studio's variable `n` is the story value `variable_n`, its switch `n` the flag `switch_n`.
+
+| Word | Does |
+|---|---|
+| `gv(n)`, `set_gv(n, value)` | variable `n`; 0 if never set |
+| `gs(n)`, `set_gs(n, on)` | switch `n` |
+| `Var.<Name>`, `Sw.<Name>` | Studio's names of its variables and switches: `Var.TMP5` is 30, `Sw.Gender` is 1 |
+| `SystemTags.<Name>` | Studio's system tags: `SystemTags.TGrass` is 389 |
+| `set_self_switch(on, letter, event_id := 0, map_id := 0)`, `get_self_switch(letter, event_id := 0, map_id := 0)` | local switch `letter` of an event (0: this one) of the map numbered `map_id` (0: the map the list started on) |
+
+**Characters.** `gp` is the player, `ge()` this event, `ge(n)` event `n` of the map, `get_character(n)` (-1 the player, 0 this event); null if there is none.
+
+| Word on a character | Does |
+|---|---|
+| `x`, `y`, `direction` (2, 4, 6, 8), `z` | its cell from the map's origin, its facing (set at once), its height (1 on the ground) |
+| `moveto(x, y)` | put on that cell at once |
+| `move_random_within_zone(lx, rx, ty, dy)`, `move_random_within_systemtag(tag)` | a step at random within columns `lx`–`rx` and rows `ty`–`dy`, or onto cells of that system tag |
+| `find_path({"to": [x, y]})`, `stop_path()` | finds its way to a cell (or a character) and walks it; `radius`, `tries`, `running` as options |
+| `animate_from_charset(lines, duration, options)`, `cancel_charset_animation()`, `wait_charset_animation()` | plays rows of its sheet (0 down, 1 left, 2 right, 3 up) over `duration` ticks (60 a second); options `reverse`, `repeat`, `last_frame_delay`, `reset_at_end` |
+| `emotion(type, wait := 34, params := {})` | an emotion over it (`res://particles/<type>.tres`) |
+| `set_follower(other)`, `reset_follower()` | `other` follows it a step behind; its followers let go |
+| `set_appearance_set(base)` | the player's sheets from now: `<base>_m_walk`, `<base>_m_run`, `<base>_f_walk`, `<base>_f_run` |
+| `enter_in_giving_pokemon_state()`, `enter_in_taking_pokemon_state()` | the player hands its Pokémon over at a counter, or takes them back |
+| `offset_screen_x`, `offset_screen_y`, `offset_shadow_screen_x`, `offset_shadow_screen_y`, `shadow_disabled`, `front_system_tag` | where it shows from its cell, its shadow, the system tag of the cell it faces |
+| `enter_in_fishing_state()`, `leave_fishing_state()`, `leave_cycling_state()` | accepted, do nothing yet |
+
+The same moves on this event (or, in a route's step, on the character moving): `moveto`, `move_random_within_zone`, `move_random_within_systemtag`, `find_path`, `stop_path`, `animate_from_charset`.
+
+| Word | Does |
+|---|---|
+| `wait_event(event_id := -1)`, `wait_character_move_completion(event_id := -1)`, `wait_charset_animation(event_id := -1)` | once the script ends, the list waits for that character's route or path, or its sheet animation (0 the player; none: this event) |
+| `emotion(type, char_id := 0, wait := 34, params := {})`, `emotion_on_multiple_npc(type, chars_id, wait, params)` | an emotion over a character (-1 the player, 0 this event), then the list waits `wait` ticks; `params`: `ox_offset`, `oy_offset` |
+| `delete_this_event_forever()`, `delete_event_forever(event_id)`, `delete_event(event_id)` | the event gone for good, even when its map is built again |
+| `player_spotted(reach)`, `trainer_spotted(reach)` | this event sees the player within `reach` cells ahead, nothing between them |
+| `player_spotted_rect(reach, side)`, `trainer_spotted_rect(reach, side)` | the same in a band `side` cells wide each side; then common event 2 starts |
+| `player_spotted_directional({"up": 3, "down": 4})` | the reach of this event's facing |
+| `detect_player(reach, direction)`, `detect_player_rect(across, along)`, `detect_player_circle(distance_squared)` | the player on a line, in a rectangle, in a circle around this event |
+| `event_calling(common, event_id)` | event `event_id` starts by calling common event `common` |
+
+**Items and berries.** An item is named by its id (`&"potion"`) or by Studio's number.
+
+| Word | Does |
+|---|---|
+| `pick_item(id, count := 1, no_delete := false)` | an item found on the ground; this event gone for good unless `no_delete` |
+| `give_item(id, count := 1)` | an item given, this event staying; false if it did not fit |
+| `add_item(id, no_delete := false, options := {})` | Studio's message said and the item given; `options`: `text_id` (4), `no_space_text_id` (7), `color` (11), `count` (1) |
+| `item_name(id)` | the item's name in the language shown |
+| `bag.add_item(id, count := 1)`, `bag.remove_item(id, count := 999)` | silently; 999 takes them all |
+| `bag.contain_item(id, quantity := 1)`, `bag.has_item(id, quantity := 1)`, `bag.item_quantity(id)`, `bag.item_id(id)` | what the bag holds; an item's id from Studio's number |
+| `bag.locked` | the menu's Bag hidden while true |
+| `init_berry(map_id, event_id, berry, stage := 4)`, `plant_berry(event_id, berry)`, `take_berries(event_id := 0)` | a berry tree set, planted, picked |
+| `berry_here(event_id := 0)`, `berry_stage(event_id := 0)`, `berry_number(event_id := 0)`, `berry_tag(event_id := 0)`, `choose_berry()` | what grows there; the bag opened on its berries (-1: none chosen) |
+
+**Pokémon and the party.**
+
+| Word | Does |
+|---|---|
+| `add_pokemon(pokemon_or_id, level := 5, shiny := false)` | a Pokémon to the party, else a box; `shiny`: true always, 0 never, `n` one chance in `n` |
+| `add_specific_pokemon(hash)`, `pokemon_from_hash(hash)` | one made from Studio's hash (`id`, `level`, `shiny`, `form`, `given_name`, `nature`, `item`, `ability`, `loyalty`…) |
+| `add_rename_pokemon(pokemon_or_id, level := 5, shiny := false, letters := 12)` | added, then its nickname asked |
+| `cry_pokemon(id, options := {})` | its cry; `volume`, `tempo`, `form` |
+| `call_party_menu(id_var := 43, shown := null, mode := &"map", extend_data := null)` | the party screen: `&"map"` chooses one into variable `id_var`; `&"select"` chooses a team into `game_temp` |
+| `actors.at(i)`, `actors.size()`, `actors.empty()`, `actors.all()`, `actors.any(test)`, `actors.find(test)`, `actors.index(test)`, `actors.count(test)` | the party, each Pokémon as Studio sees it |
+| on such a Pokémon: `id`, `db_symbol`, `form`, `level`, `loyalty`, `shiny`, `hp`, `max_hp`, `name`, `given_name`, `egg()`, `dead()`, `cure()` | its number, species, values; true while an egg, while it cannot fight; its status ended |
+| `pokemon_party.heal_party()`, `pokemon_alive(among := -1)`, `size()`, `empty()`, `full()`, `has_pokemon(id, level, form, shiny)` | the party healed, counted, searched |
+| `pokemon_party.tint_time_set` | the day's set of tones |
+| `game_temp` | `{"temp_team": […]}`: the team the party screen last chose |
+| `game_trainer.name`, `game_trainer.define_gender(girl)`, `set_gender(girl)` | the player's name and gender |
+
+**Texts and messages.**
+
+| Word | Does |
+|---|---|
+| `choice(variable_id, cancel_type, "12, 14 Tower", …)` | the next message asks these choices; the one taken, from 1, into `variable_id`; `"12, 14 …"` is line 14 of Studio's file 12 |
+| `ext_text(file, line)` | that line of Studio's texts, in the language shown |
+| `text.set_variable("[TEAM]", value)`, `text.unset_variable(token)`, `text.reset_variables()`, `text.set_plural(…)` | the values Studio's messages show |
+| `scene.message_window.windowskin_overwrite`, `nameskin_overwrite`, `auto_skip`, `position_overwrite` | the next message only: its frame's skin, its name's skin, going on once written, its place (`&"top"`, `&"middle"`, `&"bottom"`) |
+| `game_system.windowskin_name` | the frame of every message of the events from now on, until changed (`"m_22"`); `null` or `""` gives the player's frame back; read, that skin, else the player's frame. A message's own frame wins; not saved: a new game or a game loaded starts without it |
+| `scene.spriteset.sprite_picture(n).gif_done()`, `.gif_loop_disabled`, `.update()` | picture `n`'s GIF on its last frame; held there once ended; moved one tick |
+
+**The rest of the game.**
+
+| Word | Does |
+|---|---|
+| `quests.start(n)`, `speak_to_npc(n, npc)`, `beat_npc(n, npc)`, `complete_custom_objective(n, objective)`, `show_goal(n, index)`, `goal_shown(n, index)`, `fail_quest(n)`, `finished(n)`, `failed(n)`, `get_earnings(n)`, `earnings_got(n)`, `check_up_signal()`, `id_of(n)` | the quests, by Studio's numbers ([Set up a quest](Set-up-a-quest)) |
+| `user_data.value(key)`, `user_data.set_value(key, kept)` | what Studio's scripts keep for the game, saved with it: `"wins.3"` reaches into a list |
+| `follow_me.smart_disable()`, `smart_enable()`, `reset_position()`, `update()` | the followers' line off, back as it was, back on the player's cell; `update()` needs nothing |
+| `wild_battle.check_fishing_chances(rod)`, `any_fish(rod, start)`, `any_hidden_pokemon(rod, start)` | a fish bites; a rod, Rock Smash (`&"rock"`) or Headbutt (`&"headbutt"`) finds a Pokémon |
+| `gm.scroll_up(distance)`, `scroll_down`, `scroll_left`, `scroll_right` | the view nudged |
+
+## From Ruby to GDScript
+
+| Ruby | GDScript |
+|---|---|
+| `gv[26]`, `$game_variables[26]`; `gv[26] = 3` | `gv(26)`; `set_gv(26, 3)` |
+| `gs[12]`, `$game_switches[12]`; `gs[12] = true` | `gs(12)`; `set_gs(12, true)` |
+| `<module>::Var::TMP5`, `<module>::Sw::Gender`, `<module>::SystemTags::TGrass` | `Var.TMP5`, `Sw.Gender`, `SystemTags.TGrass` |
+| `$game_player`, `$bag`, `$actors`, `$quests`, `$user_data`, `$scene`, `$game_system`, `$trainer`, `$game_temp` | `gp`, `bag`, `actors`, `quests`, `user_data`, `scene`, `game_system`, `game_trainer`, `game_temp` |
+| `$user_data[:wins][3] = true` | `user_data.set_value("wins.3", true)` |
+| a method ending in `?` | the same without it: `player_spotted(3)`, `bag.contain_item(&"potion")` |
+| `:town_map` | `&"town_map"` |
+| `@choices` | `memory.choices` |
+| `&&`, `\|\|`, `!`, `nil` | `and`, `or`, `not`, `null` |
+| `list.map { \|x\| … }`, `.each do … end` | `list.map(func(x): …)`, `for x in list:` |
+| keyword arguments `f(1, volume: 80)` | a Dictionary last: `f(1, {"volume": 80})` |
+
+## Check it
+
+- `res://maps/events.txt` ends with `Scripts to translate: N`, and counts each script not written by the method it calls (`script heal_party`).
+- At play time, a script not written logs once `not handled yet: a script to write: res://studio/scripts/to_translate/<hash>.gd`; a route's step, `a route's script to write:` and its Ruby.
+- A body that does not compile is logged once with its map, event and page, and skipped (see [Write an event script](Write-an-event-script)).
+
+## See also
+
+- [Write an event script](Write-an-event-script): scripts in any game, the engine's own words, a context of your own.
+- [Studio: import a project](Studio-Import-a-project): the maps import that takes the scripts.
+- [Studio: what runs](Studio-What-runs): what else of an event waits.
+- [Set story flags](Set-story-flags): `variable_n` and `switch_n` in conditions.

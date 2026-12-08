@@ -1,0 +1,140 @@
+This page covers wild battles: how one starts (a step, a tool, an event, code), what the player sees, and what the engine does after it: experience, a catch, a defeat and its return point.
+
+> **Example:** a Snorlax sleeps across Route 12. When the player wakes it, a battle starts that the player cannot run from; once it is beaten or caught, the road is free. If the player loses, they wake up in the last Pokémon Center they visited.
+
+## Principle
+
+`Wildgrass.battles.start_wild(found)` plays a wild battle against one Pokémon and returns how it ended. The engine sets it as `Wildgrass.encounters.start`, so every wild Pokémon that comes out fights (see [Add wild Pokémon](Add-wild-Pokemon)).
+
+A battle, in order:
+
+1. The `battle_start` sound plays on the map. The map's music and ambience are kept.
+2. The battle music starts: the one an event chose (the event command `WgEventBattleMusic`, kept in `Wildgrass.audio.battle_music` and saved), else the `wild_battle` sound.
+3. The screen `battle_transition` flashes three times white and three times black (1.5 s), then fades to black (0.5 s).
+4. The screen `battle` opens: the map's `battle_background` picture, or a sky and a ground drawn by the engine. A map marked `outside` gives the battle its weather: rain, harsh sunlight, a sandstorm or hail.
+5. "A wild … appeared!", the player's first able Pokémon is sent out. Each turn the player picks **FIGHT**, **BAG**, **POKÉMON** or **RUN**.
+6. The battle ends. The map's music comes back.
+
+The result:
+
+| Result | When |
+|---|---|
+| `won` | the foe fainted |
+| `lost` | the player has no Pokémon able to fight |
+| `fled` | the player ran away, or used a fleeing item |
+| `caught` | a ball caught the foe |
+| `blown_away` | a move (Roar, Whirlwind) blew the wild Pokémon away |
+| empty | it could not be played: no species, no party, or no battle screen |
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| The battle rules (fleeing, experience, losing, catching) | `res://config/battle.json` or `.tres` | `WgBattleConfig`, see [Tune battles](Tune-battles) |
+| The sounds and musics | `res://config/audio.json` | roles `battle_start`, `wild_battle`, `wild_victory`, … (see [Tune battles](Tune-battles)) |
+| A map's battle background | the map's `battle_background` | `Texture2D`, 320×240 |
+| The return point | story values named in the `battle` config | the map's number and a cell |
+| The words | your translations | keys `wg.battle.*`, `wg.wild.appeared` |
+
+## Steps
+
+1. **Give the battle its sounds.** In `res://config/audio.json`, name a file for `wild_battle` (the battle music), `wild_victory` (played once a wild Pokémon is beaten) and the other roles you want. Every role is silent until named. See [Play music and sounds](Play-music-and-sounds).
+2. **Give each map its background.** Select the map's root node (`WgMap`), and in the Inspector drop a 320×240 picture on `battle_background`.
+3. **Set where a defeat sends the player.** Number your maps in the `map` config's `numbers` (see [Add a map](Add-a-map)), then name three story values in `res://config/battle.json`:
+
+   ```json
+   {
+   	"return_map_variable": "return_map",
+   	"return_x_variable": "return_x",
+   	"return_y_variable": "return_y",
+   	"defeat_common_event": 3
+   }
+   ```
+
+   At each Pokémon Center, set them (a nurse's event, or code):
+
+   ```gdscript
+   Wildgrass.story.set_value(&"return_map", 3)
+   Wildgrass.story.set_value(&"return_x", 18)
+   Wildgrass.story.set_value(&"return_y", 42)
+   ```
+
+   Common event 3 heals the party there: the engine does not heal it when it sends the player back (see [Add a common event](Add-a-common-event)).
+4. **Start a battle of your own.** In an event's script or your code:
+
+   ```gdscript
+   var result := await Wildgrass.battles.start_wild(
+   	{"species": &"snorlax", "level": 30, "gender": WgPokemon.Gender.MALE, "can_flee": false}
+   )
+   if result in [&"won", &"caught"]:
+   	Wildgrass.story.set_flag(&"snorlax_gone")
+   ```
+
+   A battle started this way skips the `wild_encounter` hook, and the foe is not marked seen in the Pokédex. To go through both, call `await Wildgrass.encounters.meet(found)` instead.
+
+## What a battle is given
+
+`start_wild(found)` reads:
+
+| Key | Meaning | Default |
+|---|---|---|
+| `species`, `level` | the foe | required, `1` |
+| `form`, `gender` | its form, its `WgPokemon.Gender` (`MALE`, `FEMALE`): give it, else a species with genders comes out genderless | `0`, `NONE` |
+| `shiny_rate`, `shiny` | its chance to be shiny, or `true` to force it | the maker's |
+| `nature`, `held_item` | given to it | drawn, none |
+| `can_flee` | the player may run away | `true` |
+| `can_lose` | losing does not send the player back | `false` |
+| `tool` | a rod (`old_rod`…): the Lure and Dive Balls read it | empty |
+
+The `battle` config's `no_escape_flag`, a story flag, also keeps the player from running away; the battle clears it once over.
+
+## What the player does
+
+- **FIGHT**: the moves, their type and PP. A move without PP is refused. With no usable move, the Pokémon struggles.
+- **BAG**: the bag in its battle mode (see [Make an item work in battle](Make-an-item-work-in-battle)).
+- **POKÉMON**: the party screen in its battle mode: switch, or look at a summary. When the Pokémon on the field faints, the party screen opens to choose the next one, Cancel refused.
+- **RUN**: it succeeds if the player's Pokémon is faster; else by a draw that gets better at each try. A Ghost type always gets away. Refused when the battle forbids it: "You can't escape!".
+
+The foe picks a usable move at random, leaving aside a status move that can no longer work (its AI is level 0; see [Add a trainer](Add-a-trainer)). Hold the `battle` config's `fast_action` key to play the screen faster.
+
+## After the battle
+
+- **Experience.** Each foe knocked out or caught gives its experience and its EVs. The gauge fills, a level shows its screen, a new move is learnt or offered (see [Make Pokémon grow](Make-Pokemon-grow)).
+- **The Pokédex and quests.** A foe that fought counts toward the quests' `see_pokemon`. One knocked out counts as defeated in the Pokédex (`Wildgrass.pokedex.defeated(species)`) and toward `beat_pokemon`; one caught toward `beat_pokemon` and `catch_pokemon` (see [Set up a quest](Set-up-a-quest)).
+- **Caught.** The `caught` jingle, then the `wild_victory` music (it also plays as a beaten foe faints). A species never caught before is marked caught; if the Pokédex is open, "…'s data was added to the Pokédex." and its entry. If the `battle` config's `nickname_question` is on (default), the player may name it (12 letters). It joins the party, else a box ("… has been transferred to …!"). See [Store Pokémon in boxes](Store-Pokemon-in-boxes).
+- **Won, fled or caught.** Each Pokémon that gained a level and can evolve evolves now, over the map.
+- **Lost** (unless `can_lose`):
+  1. "… has no more Pokémon that can fight!", "… panicked and dropped $…", "… blacked out!".
+  2. The money lost is `payout[badges] × the party's highest level`, at most what the player holds. `payout` is `[8, 16, 24, 36, 48, 64, 80, 100, 120]`; the badges are the story value named by `badges_variable` (none: 0).
+  3. With a return point: the player is sent there, facing up; the wild countdowns are drawn again; `defeat_common_event` starts. The event that started the battle stops.
+  4. Without one: the party is healed where the player stands.
+- **Lost with `can_lose`**: nothing is said, nothing is taken, the party stays as it is, the event goes on.
+
+Every Pokémon keeps its HP, status, PP and held item from the battle.
+
+## The battles in code
+
+| Call | Does |
+|---|---|
+| `start_wild(found)` | the wild battle above; its result |
+| `play(battle)` | plays a `WgBattle` you made on the screens, with everything above; its result |
+| `return_point()` | `{map, cell}` a defeat sends the player to; `{}` if none |
+| `lose_money()` | takes and returns the money a defeat costs |
+| `keep_caught(battle)` | gives the caught Pokémon its ball and sends it to the party or a box: `{where, box}` |
+| `dex_shows()` | the Pokédex is open (its config's `condition`) |
+| `seed(value)` | the same battles again |
+| `config()` | the `battle` config (`WgBattleConfig`) |
+| `has_room()` | a caught Pokémon has somewhere to go: the party, else a box |
+
+`Wildgrass.battles` is a `WgBattlesService`. To play a battle step by step without a screen, see [Drive a battle in code](Drive-a-battle-in-code).
+
+## Check it
+
+Set the `encounters` debug tool to **Encounters: always** (pause menu, **Debug → Engine**): each step in the grass starts a battle. A battle that cannot be played says why in the log, channel `battle` (see [Read the log](Read-the-log)).
+
+## See also
+
+- [Add wild Pokémon](Add-wild-Pokemon): where they come from.
+- [Add a trainer](Add-a-trainer): a trainer's battle.
+- [Tune battles](Tune-battles): every rule and the screens.
+- [Event commands](Event-commands): **Wild Battle** and **Battle Music**.

@@ -22,7 +22,9 @@ One feature at a time:
    (`docs/design/00-foundation.md`, Performance).
 2. Implement it in `addons/wildgrass/`.
 3. Test it.
-4. Update the README if it changes how the engine is used.
+4. Update the wiki's pages (`docs/wiki/`) in the same pull request: each
+   class, service, config, hook, screen or setting it adds or changes, on
+   the task page a game developer would open (see Docs).
 
 ## Code
 
@@ -77,8 +79,22 @@ for every pull request to `develop` and every push to it.
 ## Docs
 
 - Short, clear, straight to the point. No filler.
-- The README is the user guide until a docs site exists: install and usage
-  only.
+- **The wiki is the user guide.** Its pages live in `docs/wiki/`, one file
+  per task (`Add-a-map.md` is the page "Add a map"); the `Wiki` workflow
+  copies them to the GitHub wiki at each push to `develop`. Never edit the
+  wiki on GitHub: the next copy replaces it.
+- **Every feature pull request updates its pages**: a new page for a new
+  task, the existing ones for what changed, and `_Sidebar.md` for a new page.
+  A page opens with "This page covers …", then "> **Example:** …", a
+  concrete situation of a game; then Principle, Where things go, Steps,
+  and the reference tables. Links to other pages are their file names
+  without `.md`. Every example is checked against the code and run.
+- `python3 tools/check_wiki.py` checks the pages: their first lines, their
+  links, every `Wg…` class and `Wildgrass.…` call they name, and that each
+  class, service, hook, screen and `wildgrass/…` setting of the engine is on
+  a page. The CI runs it on every pull request.
+- The README is a short tour of the engine, and links to the wiki.
+- `docs/design/` holds each feature's design: why and how it works inside.
 
 ## Git
 

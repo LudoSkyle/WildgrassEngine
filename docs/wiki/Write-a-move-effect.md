@@ -1,0 +1,196 @@
+This page covers what a move does once used: the procedure its `effect` names, the procedures the engine has, and how to write and register your own.
+
+> **Example:** your game has Facade, twice as strong while its user is burnt, poisoned or paralysed. The engine has no procedure for it: you write one in a few lines and name it in the move's `effect`.
+
+## Principle
+
+A move's `effect` (a `WgMove` field, see [Add a move](Add-a-move)) names its **procedure**: a script extending `WgMoveProcedure` that plays the move once it is used. Empty means `basic`.
+
+- The battle has already checked that the user can act, used its PP and said "… used …!". The procedure does the rest.
+- A procedure the engine does not have is logged once (channel `battle`): a move with power then hits as `basic`, one without fails ("But it failed!").
+- `Wildgrass.battles.register_procedure(name, script)` adds a procedure, or replaces one of the engine's: a game's wins. `procedure_for(move)` returns the one a move plays; `WgBattlesService.PROCEDURES` lists the engine's.
+- One procedure object is made per name and shared by every move and every battle: keep nothing in its variables. What must last goes on a battler (an effect, see [Write an ability or item effect](Write-an-ability-or-item-effect)).
+
+How `proceed()` plays a move on its targets, any link able to stop the rest:
+
+1. **Reach** each target (`reach()`): its types' immunity (`is_immune`) or an ability's (Levitate), then what keeps the move off (Protect), then accuracy (`chance_of_hit`). A target missed is told why.
+2. None reached: `on_failure(reason)`, and the move failed.
+3. `deal_damage()` on those reached; false stops here.
+4. For each target, `effect_working()`: does the added effect happen (`basic` draws the move's `effect_chance`, 0: always)?
+5. On those it works on: `deal_status()` (the move's `statuses`), `deal_stats()` (its `stat_changes`), then `deal_effect()` (its own).
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| Your procedures | `res://battle/procedures/<name>.gd` (any folder) | a script extending `WgMoveProcedure` or a built-in one |
+| Registering them | your game's start (an `engine_ready` hook, your first scene) | GDScript |
+| The move that uses one | `res://moves/<id>.tres`, its `effect` | `WgMove` |
+| Its words | your translations | your own keys |
+
+## Steps
+
+1. **Write the procedure.** Most moves deal damage first: extend the engine's `basic` and change one hook. Save as `res://battle/procedures/facade.gd`:
+
+   ```gdscript
+   ## Facade: twice the power while its user is burnt, poisoned or paralysed.
+   extends "res://addons/wildgrass/battle/procedures/basic.gd"
+
+
+   func power_of(battle: WgBattle, user: WgBattler, target: WgBattler, move: WgMove) -> int:
+   	var power := super(battle, user, target, move)
+   	return power * 2 if user.status in [&"burn", &"poison", &"toxic", &"paralysis"] else power
+   ```
+
+2. **Register it** once, as the game starts:
+
+   ```gdscript
+   Wildgrass.battles.register_procedure(&"facade", preload("res://battle/procedures/facade.gd"))
+   ```
+
+3. **Name it in the move.** Open `res://moves/facade.tres`, set `effect` to `facade`.
+
+A move with an effect of its own overrides `deal_effect()`. Pay Day scatters coins the player picks up after a wild battle (`battle.prize` goes to the bag; a trainer's battle sets its own prize at its end):
+
+```gdscript
+## Pay Day: coins scatter, picked up after the battle.
+extends "res://addons/wildgrass/battle/procedures/basic.gd"
+
+
+func deal_effect(
+	battle: WgBattle, user: WgBattler, _move: WgMove, _targets: Array[WgBattler]
+) -> bool:
+	battle.prize += 5 * user.level
+	battle.say("move.pay_day.coins")
+	return true
+```
+
+## The hooks of a procedure
+
+| Hook | Returns | Default (`WgMoveProcedure`) |
+|---|---|---|
+| `proceed(battle, user, move, targets)` | true if it reached a target | the chain above |
+| `played_move(battle, user, move)` | the move played: itself, or a changed copy (Weather Ball's type) | the move |
+| `reach(battle, user, target, move)` | `""` if reached, else `immunity`, `blocked` or `accuracy` | immunity, blocking, accuracy |
+| `is_immune(battle, user, target, move)` | true if it cannot touch the target | a type factor of 0 (not a status move) |
+| `chance_of_hit(battle, user, target, move)` | the chance in 100; `-1`: cannot miss | accuracy and stages |
+| `power_of(battle, user, target, move)` | its power on that target | the move's `power` |
+| `damage_of(battle, user, target, move, critical)` | its damage | the damage formula |
+| `type_factors_of(battle, user, target, move)` | how hard it hits each of the target's types | the type chart |
+| `effectiveness_of(battle, user, target, move)` | the product of those | |
+| `is_critical(battle, user, target, move)` | a critical hit | drawn by its stage |
+| `on_failure(battle, user, move, targets, reason)` | | nothing |
+| `deal_damage(battle, user, move, targets)` | false stops the chain | nothing (a status move) |
+| `effect_working(battle, user, move, targets)` | its added effect happens | always |
+| `deal_status(battle, user, move, targets)` | false stops | one of the move's `statuses` on each target |
+| `deal_stats(battle, user, move, targets)` | false stops | the move's `stat_changes` |
+| `deal_effect(battle, user, move, targets)` | | nothing |
+| `hit(battle, user, move, target, told)` | the HP lost | one blow: critical hit drawn, damage, words, faint |
+| `status_targets(user, targets)`, `stat_targets(user, targets)` | who gets the statuses, the stages | the targets |
+| `has_added_effect(user, move)` | Sheer Force takes its effect off | statuses or stages of an attack |
+
+`on_failure`'s `reason` is `usable_by_user` (the user could not move), `no_target`, `immunity`, `blocked` or `accuracy`.
+
+What a procedure uses on the battle: `battle.say(key, values, about)` (a message; with `about`, its key gets `.wild` or `.foe` for the foe's side), `battle.hurt(battler, amount)`, `battle.damage(user, target, move, critical)`, `battle.cure(battler)`, `battle.each_effects(battlers)`, `battle.random` (draws), `battle.config` (the `battle` config). On a battler: `hp`, `max_hp`, `status`, `stages`, `types`, `has_type()`, `effect(name)`, `add_effect()`, `name()`. See [Drive a battle in code](Drive-a-battle-in-code).
+
+## How a trainer weighs it
+
+A trainer's AI weighs each move (see [Add a trainer](Add-a-trainer)). Its power and effectiveness come from your procedure's `power_of()` and `effectiveness_of()`, so Facade above needs nothing more. A move whose worth is elsewhere gets a weighing of its own, from an AI level:
+
+```gdscript
+func _ready() -> void:
+	Wildgrass.battles.register_ai_weighing(&"pay_day", {"weigh": _weigh_pay_day}, 3)
+
+
+## A trainer has no use for Pay Day's coins: weighed as half a blow.
+func _weigh_pay_day(
+	_battle: WgBattle, _move: WgMove, _user: WgBattler, _target: WgBattler
+) -> float:
+	return 0.5
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `weigh` | its Attack against the target's Defense | `func(battle, move, user, target) -> float`, multiplied into the move's weight |
+| `effectiveness` | `true` | false: the type effectiveness is left out (your `weigh` counts it) |
+| `power` | `true` | false: the power is left out |
+| `always` | `false` | true: it counts below the level that sees `kind` (3 by default) |
+
+The level is the lowest AI level that uses it; another weighing of the same procedure from a higher level wins from there. Registering one again for the same level replaces it; `{}` takes it away. The engine weighs its own healing, Heal Bell, Reflect, weather, terrain, multi-hit, `2hits`, Mean Look and Foresight procedures this way. `Wildgrass.battles.ai_weighing_of(procedure, level)` returns the one in use, `{}` for none.
+
+A trainer's AI never picks a move whose procedure the engine does not have (`Wildgrass.battles.has_procedure(name)`).
+
+## The engine's procedures
+
+| `effect` | What it does |
+|---|---|
+| `basic` | damage, then its added effect drawn on `effect_chance` |
+| `stat`, `status` | no damage; the move's statuses and stages on its targets |
+| `self_stat`, `self_status` | as `basic`, its stages or its status on its user |
+| `struggle` | `basic`, the user loses max HP / `struggle_recoil` |
+| `multi_hit` | 2 to 5 blows, drawn from `multi_hit_counts` |
+| `2hits` | two blows |
+| `recoil` | `basic`, the user loses damage / `recoil_factors` (else `recoil_factor`) |
+| `absorb` | `basic`, the user gets back damage / `drain_factors` (else `drain_factor`) |
+| `stomp` | ×2 power and sure to hit against a Minimized target |
+| `a_fang` | `basic`, its status or a flinch (`fang_apart`) |
+| `full_crit` | always a critical hit |
+| `sacred_sword` | ignores the target's defense stages and evasion |
+| `psyshock` | special, hits the Defense |
+| `false_swipe` | leaves the target 1 HP |
+| `fixed_damage` | `fixed_damages` of the move (Sonic Boom 20, Dragon Rage 40), else 1 |
+| `hp_eq_level` | damage equal to the user's level |
+| `super_fang` | half the target's HP |
+| `ohko` | a one-hit KO; chance: level difference + `ohko_chance` |
+| `flail` | power by the user's HP left: 20 to 200 |
+| `eruption` | power times the user's HP share |
+| `wring_out` | 120 times the target's HP share |
+| `low_kick` | power by the target's weight |
+| `heavy_slam` | power by the target's weight over the user's |
+| `stored_power` | +20 a stage the user raised (Punishment: the target's) |
+| `jump_kick` | the user crashes for half its max HP when it misses |
+| `explosion` | `basic`, then the user faints |
+| `2turns` | charges a turn (`charge_stages`, out of reach for `out_of_reach_moves`), hits the next |
+| `solar_beam` | `2turns`, at once in harsh sunlight, half power in rain, sand, hail |
+| `thunder`, `hurricane` | sure to hit in rain, 50 accuracy in harsh sunlight |
+| `weather_ball` | type and power by the weather |
+| `growth` | its stats up, two stages in harsh sunlight |
+| `reload` | the user recharges next turn |
+| `outrage` | 2 or 3 turns (`rampage_turns`), then the user is confused |
+| `future_sight` | hits the target's place two turns later (`future_turns`) |
+| `protect` | protects the user this turn (Protect, Detect, Endure, Spiky Shield, King's Shield…) |
+| `bind` | binds the target for `bind_turns`, `1 / bind_part` each turn |
+| `cantflee` | the target can neither run nor switch out |
+| `smack_down` | grounds the target |
+| `foresight` | Normal and Fighting moves hit the target's Ghost type |
+| `follow_me` | fails (one against one) |
+| `mirror_move` | uses the target's last move (Mirror Move) or the last one used (Copycat) |
+| `heal` | the target gets back half its max HP |
+| `heal_bell` | cures the party's statuses |
+| `haze` | every stage back to 0 |
+| `splash` | "But nothing happened!" |
+| `add_type` | adds a type to the target (Trick-or-Treat, Forest's Curse) |
+| `reflect` | Reflect, Light Screen, Aurora Veil on the user's side (`wall_turns`) |
+| `brick_break` | breaks the target's walls, then hits |
+| `thing_sport` | Mud Sport, Water Sport (`sport_turns`, `sport_factor`) |
+| `weather` | starts its weather (`weather_turns`) |
+| `heal_weather` | heals by the weather (`heal_weather_*_part`) |
+| `terrain` | starts its terrain (`terrain_turns`) |
+| `pledge` | a plain hit |
+| `u_turn` | `basic`, then the user switches out |
+| `roar`, `dragon_tail` | the target is dragged out; a lone wild Pokémon is blown away |
+| `thief` | takes the target's item |
+| `trick` | swaps items |
+| `pluck` | eats the target's berry |
+
+The numbers in the table are fields of the `battle` config (see [Tune battles](Tune-battles)).
+
+## Check it
+
+Play the move in a battle made in code and read its events (see [Drive a battle in code](Drive-a-battle-in-code)). A move whose procedure is unknown says so once in the log, channel `battle` (see [Read the log](Read-the-log)).
+
+## See also
+
+- [Add a move](Add-a-move): the move's fields (`statuses`, `stat_changes`, `effect_chance`, `flags`).
+- [Write an ability or item effect](Write-an-ability-or-item-effect): effects that last on a battler.
+- [Tune battles](Tune-battles): the numbers procedures read.

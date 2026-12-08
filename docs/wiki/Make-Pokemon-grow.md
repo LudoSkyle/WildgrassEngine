@@ -1,0 +1,174 @@
+This page covers growing: experience and levels (`WgExperience`, the level limit), learning moves (`WgMoveSlot`), evolution and its conditions, the level-up, move-teaching and evolution screens, the `pokemon` config and the `evolution_check` hook.
+
+> **Example:** the player's Pichu, very friendly, wins a battle and reaches level 12: its stats show, it learns Sweet Kiss, then it evolves into Pikachu. Later a Thunder Stone makes the Pikachu a Raichu.
+
+## Principle
+
+A Pokémon's level follows its experience along its form's curve (`growth_rate`), up to the **level limit**. `Wildgrass.party` grows, teaches and evolves the party's Pokémon, each step on its screen with its words:
+
+- `grow(pokemon, levels)`: for each level, the `level_up` sound, "{pokemon} grew to Lv. {level}!", the `level_up` window with each stat as "new (+gain)" until confirmed, then that level's moves taught; then, gained or not, whether it evolves by level (the player may cancel). It stops at the level limit.
+- `teach(pokemon, move)`: learnt at once with fewer than four moves; else the player is asked which to forget on the `move_teaching` screen, or gives up.
+- `evolve(pokemon, evolution)`: the `evolution` screen; cancel stops it unless forced. Evolved: its new species and form, its ability by index, the HP it had lost still lost; the held item that made it evolve is used up; caught in the Pokédex; its level's moves and its evolution moves taught.
+- **The engine calls them itself**: after a battle won (experience, EVs, levels, then evolutions), and for a Rare Candy, a TM or an evolution stone used from the bag (see [Make an item usable](Make-an-item-usable)). Call them for what your game adds.
+- Holding the `everstone` item, a Pokémon never evolves.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| Curves, moves, evolutions | each species' form | `growth_rate`, `moves`, `evolutions` (see [Add a Pokémon](Add-a-Pokemon)) |
+| The level limit, EV limits, the game's egg | `res://config/pokemon.json` or `.tres` | `WgPokemonConfig` |
+| Moves never forgotten, Everstone, evolution rules | `res://config/party.json` or `.tres` | `WgPartyConfig` |
+| Your own evolution checks | e.g. `res://scripts/evolution_checks.gd` | a script named by the party config's `evolution_checks` |
+| Their sounds | `res://config/audio.json` | roles `level_up` (a jingle), `evolve` and `evolved` (music), `buzzer` |
+| Their words | your translations | `wg.party.grew`, `wg.level_up.*`, `wg.teach.*`, `wg.evolution.*` |
+
+## Steps
+
+1. **Give each form its curve and moves.** `growth_rate` (table below), and in `moves` its level moves (`"how": "level"`), and the moves it learns by evolving into it (`"how": "evolution"`).
+2. **Write its evolutions.** In Pichu's form 0, `evolutions`:
+
+   ```json
+   [{ "species": "pikachu", "form": 0, "conditions": [{ "type": "min_friendship", "value": 220 }] }]
+   ```
+
+   In Pikachu's: `[{"species": "raichu", "form": 0, "conditions": [{"type": "stone", "value": "thunder_stone"}]}]`. The first evolution whose conditions all hold is taken.
+3. **Set the level limit**, if not 100, in `res://config/pokemon.json`:
+
+   ```json
+   { "max_level": 50 }
+   ```
+
+   Raise it during play (after a badge) with `Wildgrass.pokemon.level_limit = 60`; it is saved with the game.
+4. **Grow, teach and evolve** from your own scenes (a gift of levels, a move tutor):
+
+   ```gdscript
+   var pichu := Wildgrass.party.at(0)
+   var gained := await Wildgrass.party.grow(pichu, 2)          # levels gained
+   var learnt := await Wildgrass.party.teach(pichu, &"sweet_kiss")   # false if refused or known
+   ```
+
+   An evolution your game decides (a trade, a key item):
+
+   ```gdscript
+   var evolution := Wildgrass.party.evolution_of(pichu, &"trade")
+   if not evolution.is_empty():
+   	await Wildgrass.party.evolve(pichu, evolution, true)    # forced: no cancel
+   ```
+
+5. **Answer conditions the engine does not know** with the `evolution_check` hook, or with methods of the `evolution_checks` script (below).
+
+## Experience and levels
+
+| `growth_rate` | `WgExperience.Growth` | Experience at level 100 |
+|---|---|---|
+| 0 | `FAST` | 800 000 |
+| 1 | `NORMAL` (any other number too) | 1 000 000 |
+| 2 | `SLOW` | 1 250 000 |
+| 3 | `PARABOLIC` | 1 059 860 |
+| 4 | `ERRATIC` | 600 000 |
+| 5 | `FLUCTUATING` | 1 640 000 |
+
+```gdscript
+var at_50 := WgExperience.total(WgExperience.Growth.NORMAL, 50)   # 125000
+```
+
+On a `WgPokemon`:
+
+| Call | Does |
+|---|---|
+| `level_up()` | one level, nothing shown: `{before, after}`, its six stats (`GROWN_STATS`: HP, Attack, Defense, Sp. Atk, Sp. Def, Speed); `{}` at the limit |
+| `gain_experience(amount)` | experience added, levels gained through each threshold, nothing shown; each level `{level, before, after}` |
+| `experience_share()` | 0 to 1, how far it is from its level to the next |
+| `set_level(level)` | within 1 and the limit, its experience that level's |
+| `learn(move)`, `forget(move)`, `knows(move)` | nothing asked; `learn` past four forgets the first |
+| `evolve_into(species, form := 0)` | becomes it at once, nothing shown |
+
+`moves` holds up to four `WgMoveSlot`s: `move`, `pp`, `max_pp`; `WgMoveSlot.of(move, pp)` makes one full.
+
+## Evolution conditions
+
+Each condition is `{"type": …, "value": …}` in an evolution's `conditions`.
+
+| `type` | Holds when | `value` |
+|---|---|---|
+| `min_level`, `max_level` | its level is at least, at most | a number |
+| `min_friendship`, `max_friendship` | its friendship is at least, at most | 0 to 255 |
+| `held_item` | it holds that item (used up as it evolves) | an item id |
+| `knows` | it knows that move | a move id |
+| `gender` | it is that gender | `male`, `female` |
+| `nature` | its nature is that number | a number |
+| `weather` | that weather shows | a weather id |
+| `moment` | the day is at that moment | `night`, `dawn`, `day`, `dusk`, or a list |
+| `maps` | the player is on one of these maps | map ids, or map numbers of the map config |
+| `flag` | the story flag is set | a flag |
+| `stone` | that item is used on it (only then) | an item id |
+| `trade`, `trade_with` | it is traded (with that species) (only then) | none, a species id |
+| `check` | your method of that name returns true | a method name |
+| `mega` | never, outside battle | |
+
+Another `type` asks the `evolution_check` hook; unanswered, it is false, logged once.
+
+`evolution_of(pokemon, reason := &"level", given := &"")` gives the evolution that holds, `{species, form, conditions}`, or `{}`. The reasons are `level`, `stone` (`given`: the stone), `trade` and `trade_with` (`given`: the other species). An evolution with a `stone`, `trade` or `trade_with` condition is for that reason only.
+
+A condition of your own, by hook (see [Hook into the engine](Hook-into-the-engine)):
+
+```gdscript
+func _ready() -> void:
+	Wildgrass.hooks.add(&"evolution_check", &"my_game", _evolution_check)
+
+
+## Gives true or false for the conditions this game knows; passes the others on.
+func _evolution_check(read: Variant, pokemon: WgPokemon, condition: Dictionary) -> Variant:
+	if StringName(str(condition.get("type", ""))) == &"full_moon":
+		return Wildgrass.story.has(&"full_moon") and pokemon.level >= 10
+	return read
+```
+
+Or by name: set the party config's `evolution_checks` to a script, and write `{"type": "check", "value": "wears_scarf"}`:
+
+```gdscript
+extends RefCounted
+
+
+func wears_scarf(pokemon: WgPokemon, _party: WgPartyService) -> bool:
+	return pokemon.held_item == &"silk_scarf"
+```
+
+## The configs
+
+`pokemon` config:
+
+| Field | Meaning | Default |
+|---|---|---|
+| `max_level` | the level limit at a new game | `100` |
+| `max_ev`, `max_ev_total` | the most EVs in a stat, and in all of them (battles and items) | `252`, `510` |
+| `egg_pictures` | `{"icon": path, "front": path}`: an egg's pictures when its form gives none; empty: none | `{}` |
+
+`party` config, for growing:
+
+| Field | Meaning | Default |
+|---|---|---|
+| `kept_moves` | moves that may not be forgotten for another (HMs); chosen, the buzzer | `[]` |
+| `everstone` | the held item that stops every evolution; empty: none | `"everstone"` |
+| `evolutions_of` | whose evolutions a form follows: `own`; `own_or_zero` (its own, else form 0's); `zero` | `"own_or_zero"` |
+| `evolution_checks` | a script whose methods answer `check` conditions, each called with the Pokémon and the party | `""` |
+| `left_behind` | evolving into a key leaves another species behind, with a place in the party and the `item` in the bag (used up) | `{"ninjask": {"species": "shedinja", "item": "poke_ball"}}` |
+
+## The screens
+
+| Screen id | Default scene | Opened with |
+|---|---|---|
+| `level_up` | `res://addons/wildgrass/party/level_up_screen.tscn` (`WgLevelUpScreen`) | `{pokemon, before, after}`; confirm closes it, only confirm |
+| `move_teaching` | `res://addons/wildgrass/party/move_teaching_screen.tscn` (`WgMoveTeachingScreen`) | `{pokemon, move}`; `choose()` returns the index of a known move, -1 for the new one or cancel; `mark(index)`, `refuse()`; signal `chosen(index)` |
+| `evolution` | `res://addons/wildgrass/party/evolution_screen.tscn` (`WgEvolutionScreen`) | `{pokemon, into, into_form, forced, background}`; `run()` plays it and returns true once evolved; signal `ended(evolved)` |
+
+Each is set by the project setting of its id: *wildgrass/screens/level_up*, *wildgrass/screens/move_teaching*, *wildgrass/screens/evolution* (see [Replace a screen](Replace-a-screen)). With no `evolution` screen, a Pokémon evolves at once. The level-up window's stat words are its `stat_texts` (`wg.level_up.hp` …); the evolution's messages are `evolving_text`, `stopped_text`, `evolved_text`. The messages of growing and teaching are keys held by `Wildgrass.party`: `grew_text` (`wg.party.grew`), `learned_text`, `wants_text`, `which_text`, `forget_text`, `forgot_text`, `give_up_text`, `did_not_text` (`wg.teach.*`); set one to another key to change it.
+
+## See also
+
+- [Make an item usable](Make-an-item-usable): Rare Candy, TMs, evolution stones.
+- [Start a wild battle](Start-a-wild-battle): experience after a battle.
+- [Add a Pokémon](Add-a-Pokemon): `growth_rate`, `moves`, `evolutions`.
+- [Play music and sounds](Play-music-and-sounds): the `level_up`, `evolve` and `evolved` roles.
+- [Studio: import a project](Studio-Import-a-project): a Studio project's evolution conditions are read as these, its own checks included.

@@ -1,0 +1,141 @@
+This page covers what abilities and held items do in battle: the effects the engine has, and how to write and register your own.
+
+> **Example:** your game gives Mr. Mime the ability Filter, which softens super-effective hits, and sells a Black Belt that powers up Fighting moves. Neither is in the engine: each is a short script registered under the ability's or the item's id.
+
+## Principle
+
+Everything that changes a battle is an **effect** (`WgBattleEffect`): a status, confusion, the weather, a wall, an ability, a held item. The battle asks every effect at each moment of a turn through its **hooks** (below); each hook's default changes nothing, so an effect overrides only what it changes.
+
+- An ability's effect is a `WgAbilityEffect`; a held item's, a `WgItemEffect`. Both extend `WgBattleEffect`.
+- They are found **by the ability's or the item's id**: `Wildgrass.battles.register_effect(&"ability", id, script)` or `register_effect(&"item", id, script)`. A game's wins over the engine's.
+- The battle makes one for a battler when first asked, and again when its ability or item changes. It never counts down. Its `name` is the id, its `holder` the battler, its `current_battle` the battle.
+- An ability or an item with neither an effect nor a rule below does nothing in battle.
+- The battle also reads some abilities by their id, with no effect script: `adaptability`, `corrosion`, `damp`, `early_bird`, `heatproof`, `infiltrator`, `keen_eye`, `levitate`, `overcoat`, `prankster`, `sheer_force`, `sniper`, `honey_gather`, `long_reach`, `magic_guard`, `quick_feet`, `sticky_hold`, `heavy_metal`, `guts`, and those a sandstorm or hail does not hurt (`sand_force`, `sand_rush`, `sand_veil`, `ice_body`, `snow_cloak`). Wild encounters read the lead's abilities too (see [Add wild Pokémon](Add-wild-Pokemon)).
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| An ability's effect | `res://battle/abilities/<id>.gd` (any folder) | a script extending `WgAbilityEffect` |
+| A held item's effect | `res://battle/items/<id>.gd` (any folder) | a script extending `WgItemEffect` |
+| Registering them | your game's start | GDScript |
+| Their words | your translations | your own keys |
+
+## Steps
+
+1. **Write the ability's effect.** Save as `res://battle/abilities/filter.gd`:
+
+   ```gdscript
+   ## Filter: super-effective moves hit its holder for 3/4 of their damage.
+   extends WgAbilityEffect
+
+
+   func mod3_multiplier(
+   	_user: WgBattler, target: WgBattler, _move: WgMove, effectiveness: float
+   ) -> float:
+   	return 0.75 if target == holder and effectiveness > 1.0 else 1.0
+   ```
+
+2. **Write the item's effect.** Save as `res://battle/items/black_belt.gd`:
+
+   ```gdscript
+   ## Black Belt: its holder's Fighting moves at 1.2 times their power.
+   extends WgItemEffect
+
+
+   func base_power_multiplier(
+   	user: WgBattler, _target: WgBattler, move: WgMove, _power: int
+   ) -> float:
+   	return 1.2 if user == holder and move.type == &"fighting" else 1.0
+   ```
+
+3. **Register them** once, as the game starts:
+
+   ```gdscript
+   Wildgrass.battles.register_effect(&"ability", &"filter", preload("res://battle/abilities/filter.gd"))
+   Wildgrass.battles.register_effect(&"item", &"black_belt", preload("res://battle/items/black_belt.gd"))
+   ```
+
+4. **Give them out.** A Pokémon with the ability `filter` (its species' abilities, or `Wildgrass.pokemon.make()`'s `ability`) or holding `black_belt` now has them in battle.
+
+An effect that speaks shows its banner first (the battler's name and the ability's or item's, on the battle screen), then its words:
+
+```gdscript
+## Pressure: says so as its holder comes onto the field.
+extends WgAbilityEffect
+
+
+func on_switch_event(battle: WgBattle, _who: WgBattler, with: WgBattler) -> void:
+	if with == holder:
+		show_banner(battle)
+		battle.say("ability.pressure.said", {"pokemon": holder.name()}, holder)
+```
+
+`battle.say(key, values, about)` adds `.wild` or `.foe` to the key when `about` is on the foe's side: give your translations `ability.pressure.said`, `ability.pressure.said.wild` and `ability.pressure.said.foe`.
+
+## The hooks
+
+Asked of every effect concerned, in this order: the battlers' own effects (confusion…), their statuses, their sides' effects (walls, Mist), the weather, the terrain, the field's effects, the battlers' abilities, then their held items; battlers fastest first.
+
+| Hook | When | Returns |
+|---|---|---|
+| `on_switch_event(battle, who, with)` | `with` comes onto the field in place of `who` (the same at the start) | |
+| `on_post_action_event(battle)` | after each action, and each entry on the field | |
+| `on_end_turn_event(battle)` | at the end of each turn | |
+| `on_delete(battle)` | once the effect has ended | |
+| `forced_choice(battle)` | the holder's action, chosen by no one (a recharge) | a `WgBattleChoice`, or null |
+| `on_move_disabled_check(battle, user, move)` | the move is offered (Choice items, Disable) | events saying why not; `[]`: allowed |
+| `on_speed_bypass_check(battle, user, move)` | the turn's order is drawn (Quick Claw) | events said if it goes first; `[]`: no |
+| `move_priority(user, move, priority)` | the move's priority (Gale Wings) | the priority |
+| `on_move_prevention_user(battle, user, targets, move)` | the user tries to move (asleep, flinched) | `WgBattleEffect.PREVENT` stops it |
+| `on_move_type_change(battle, user, targets, move, type)` | after "used" (Liquid Voice) | the type |
+| `on_pre_accuracy_check(battle, user, targets, move)` | before immunities and accuracy (Protean) | |
+| `on_move_ability_immunity(battle, user, target, move)` | the target's ability keeps the move off (Levitate) | true |
+| `on_move_prevention_target(battle, user, target, move)` | the move is to reach the target (Protect) | true keeps it off |
+| `chance_of_hit_multiplier(user, target, move)` | the accuracy (Compound Eyes, Sand Veil) | a factor |
+| `prevents_critical_hit(user, target, move)` | before the critical draw (Shell Armor) | true |
+| `critical_count_modifier(user, target, move)` | the critical stage (Focus Energy) | stages added |
+| `base_power_multiplier(user, target, move, power)` | the move's power (Iron Fist) | a factor |
+| `attack_multiplier(user, target, move, stat)` | the attacking stat (Water Bubble) | a factor |
+| `defense_multiplier(user, target, move, stat)` | the defending stat (Marvel Scale) | a factor |
+| `mod1_multiplier(user, target, move, critical)` | damage, first modifier (a burn, a wall, the weather) | a factor |
+| `mod2_multiplier(user, target, move)` | damage, after the critical hit (Life Orb) | a factor |
+| `mod3_multiplier(user, target, move, effectiveness)` | damage, after the types (Tinted Lens) | a factor |
+| `type_factor(type, defending)` | a type on the holder's type (Foresight) | the factor; `-1`: unchanged |
+| `damage_from_move(battle, target, amount, user, move, said)` | the blow is dealt (Focus Sash, Sturdy) | the damage |
+| `on_post_damage(battle, target, lost, launcher, move)` | after a blow, target standing (Rocky Helmet) | |
+| `on_post_damage_death(battle, target, lost, launcher, move)` | after a blow that made it faint (Moxie) | |
+| `on_pre_drain(battle, user, target, move)` | a drain (Big Root) | a factor |
+| `effect_chance_modifier(move)` | the added effect's chance | a factor |
+| `stat_modifier(stat)` | the holder's stat (paralysis, Guts) | a factor |
+| `on_status_prevention(battle, target, status, launcher, move)` | a status is to be given | `PREVENT` keeps it out |
+| `on_post_status_change(battle, status, target, launcher, move)` | a status was given (Synchronize) | |
+| `on_stat_change(battle, target, stat, stages, launcher, move)` | a stage is to change (Contrary) | the stages |
+| `on_stat_decrease_prevention(battle, target, stat, stages, launcher, move)` | a stage is to fall (Clear Body, Mist) | `PREVENT` keeps it |
+| `on_stat_change_post(battle, target, stat, stages, launcher, move)` | a stage changed (Defiant) | |
+| `on_post_item_change(battle, target, item, launcher, move)` | a held item changed hands (Unburden) | |
+| `escape_refusal(battle, battler, running)` | the battler tries to run or switch (Arena Trap, Wrap) | true keeps it in |
+| `on_flee_passthrough(battle, battler)` | the battler tries to run (Run Away) | true lets it |
+
+Other members of `WgBattleEffect`: `counter` (turns left, one less each end of turn; `-1`: no end), `count_down()`, `kill()`, `is_dead()`. A procedure gives a battler an effect of your own with `battler.add_effect(effect)`; the battle finds it again with `battler.effect(name)`.
+
+## The engine's abilities
+
+`intimidate`, `drizzle`, `drought`, `sand_stream`, `snow_warning`, `air_lock`, `cloud_nine`, `mold_breaker`, `teravolt`, `turboblaze`, `anticipation`, `frisk`, `regenerator`, `shed_skin`, `hydration`, `rain_dish`, `ice_body`, `speed_boost`, `solar_power`, `blaze`, `overgrow`, `torrent`, `swarm`, `steelworker`, `iron_fist`, `sand_force`, `thick_fat`, `swift_swim`, `chlorophyll`, `sand_rush`, `guts`, `marvel_scale`, `water_absorb`, `volt_absorb`, `sap_sipper`, `storm_drain`, `clear_body`, `shield_dust`, `inner_focus`, `own_tempo`, `leaf_guard`, `sweet_veil`, `hustle`, `sand_veil`, `snow_cloak`, `keen_eye`, `hyper_cutter`, `shell_armor`, `battle_armor`, `gale_wings`, `run_away`, `levitate`, `sturdy`, `oblivious`, `water_veil`, `dry_skin`, `effect_spore`, `poison_point`, `static`, `flame_body`, `poison_touch`, `cursed_body`, `rattled`, `weak_armor`, `stamina`, `steadfast`, `moxie`, `chilling_neigh`, `grim_neigh`, `schooling`, `immunity`, `insomnia`, `vital_spirit`, `huge_power`, `toxic_boost`, `grass_pelt`, `tough_claws`, `stakeout`, `heatproof`, `multiscale`, `technician`, `compound_eyes`, `prankster`, `bulletproof`, `soundproof`, `moody`, `gooey`, `water_compaction`, `anger_point`, `synchronize`, `strong_jaw`, `tinted_lens`, `water_bubble`, `sheer_force`, `flash_fire`, `contrary`, `defiant`, `arena_trap`, `pickpocket`, `magician`, `unburden`, `trace`, `liquid_voice`, `protean`, `battle_bond`.
+
+## The engine's held items
+
+`leftovers`, `life_orb`, `choice_band`, `choice_specs`, `choice_scarf`, `assault_vest`, `wide_lens`, `sea_incense`, `sharp_beak`, `electric_gem`, `focus_sash`, `rocky_helmet`, `quick_claw`, `big_root`, `white_herb`, `persim_berry`.
+
+Replacing one of these ids with your own script replaces the engine's effect.
+
+## Check it
+
+Play a battle made in code and look for the `ability` and `item` events (the banners) and your words (see [Drive a battle in code](Drive-a-battle-in-code)). `Wildgrass.battles.effect_script(&"ability", &"filter")` returns the script registered, or null.
+
+## See also
+
+- [Add an ability](Add-an-ability): the ability's resource.
+- [Add an item](Add-an-item): the item's resource.
+- [Write a move effect](Write-a-move-effect): what a move does.
+- [Make an item work in battle](Make-an-item-work-in-battle): items used from the bag.

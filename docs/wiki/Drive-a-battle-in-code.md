@@ -1,0 +1,170 @@
+This page covers a battle without its screen: making one from a setup, giving the player's choices, reading what happened, and the classes a battle is made of.
+
+> **Example:** your game has a "battle simulator" in the Pokémon Center that fights the player's party against a test Pokémon and prints who would win; or a test of your own move effect that plays three turns and checks the damage.
+
+## Principle
+
+A battle's logic is a `WgBattle`: no node, no screen. The battle screen only plays what it writes.
+
+- `WgBattleSetup` says who fights and the rules; `Wildgrass.battles.create(setup)` makes the battle.
+- Each call returns what happened as a list of `WgBattleEvent`s, in order: a message, HP going down, a faint…
+- `needs()` says what the battle waits for: the player's **choice** for its Pokémon on the field, a **replacement** for one that fainted, or **none** once over.
+- The foe chooses by itself, by its trainer's AI level; a wild one, a usable move at random (see [Add a trainer](Add-a-trainer)).
+- The battle works on `WgBattler`s, copies of the Pokémon. At its end, it writes back on each Pokémon its HP, status, PP and held item; experience and levels are written as they come.
+- Its four draws (damage, critical hits, accuracy, the rest) are seeded by `seed_all(value)`: the same seed plays the same battle.
+
+A battle made in code does nothing around it: no transition, no music, no money, no evolution, no return point. `await Wildgrass.battles.play(battle)` plays it on the screens with all of that (see [Start a wild battle](Start-a-wild-battle)).
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| Your code | any script | GDScript |
+| The rules it reads | `res://config/battle.json` | `WgBattleConfig`, see [Tune battles](Tune-battles) |
+| The words of its messages | your translations | keys `wg.battle.*` |
+
+## Steps
+
+1. **Make the setup and the battle**, seeded:
+
+   ```gdscript
+   var foe := Wildgrass.pokemon.make(&"rattata", 3)
+   var setup := WgBattleSetup.wild(Wildgrass.party.all(), [foe])
+   setup.can_flee = false
+   var battle := Wildgrass.battles.create(setup)
+   battle.seed_all(42)
+   ```
+
+2. **Play it to its end.** Start it, then answer what it needs:
+
+   ```gdscript
+   var events := battle.start()
+   while not battle.is_over():
+   	if battle.needs()["kind"] == &"replace":
+   		var next := battle.sides[0].find_custom(
+   			func(other: WgBattler) -> bool:
+   				return other.is_alive() and not other.on_field() and not other.pokemon.is_egg()
+   		)
+   		events.append_array(battle.replace(next))
+   	else:
+   		var usable := battle.usable_moves(battle.active(0))
+   		events.append_array(battle.choose(WgBattleChoice.use(usable[0] if not usable.is_empty() else 0)))
+   		events.append_array(battle.play_turn())
+   ```
+
+   With no usable move left, any move choice struggles.
+3. **Read what happened.**
+
+   ```gdscript
+   for event in events:
+   	if event.kind == &"message":
+   		print(Wildgrass.texts.label(event.key, event.values))
+   	elif event.kind == &"hp":
+   		print("%s: %d → %d HP" % [event.battler.name(), event.from, event.to])
+   print(battle.result)   # won, lost, fled, caught, blown_away
+   ```
+
+A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign([trainer])`; its words, its AI level and its prize come with it; `setup.trainer_bag = trainer.bag.duplicate()` gives its AI its items (see [Add a trainer](Add-a-trainer)).
+
+## `WgBattleSetup`
+
+| Field | Meaning | Default |
+|---|---|---|
+| `kind` | `wild` or `trainer` | `wild` |
+| `sides` | the player's Pokémon, then the foe's: `[[…], […]]` | empty |
+| `trainers` | the foe's `WgTrainer`s | none |
+| `trainer_bag` | the items its AI may use and how many, used up by the battle (`start_trainer` puts a copy of the trainer's `bag`) | empty |
+| `can_flee`, `can_lose` | the player may run; losing sends nobody back | `true`, `false` |
+| `experience`, `scaled_experience`, `hard_experience`, `exp_share` | the experience rules | `true`, `false`, `false`, `false` |
+| `evolves` | `func(pokemon) -> bool`: it would evolve now (the experience bonus) | none |
+| `ev_limits` | each stat's most EVs, and the total's | `[252, 510]` |
+| `player` | the player's name in messages | empty |
+| `no_catch`, `fishing`, `surfing`, `in_cave`, `night` | what the balls read | `false` |
+| `weather` | the weather at the start: `rain`, `sunny`, `sandstorm`, `hail` | none |
+| `caught_count`, `caught` | species caught; `func(species) -> bool` | `0`, none |
+
+`WgBattleSetup.wild(party, foes)` fills `sides`. `Wildgrass.battles.experience_rules(setup)` and `catch_rules_of(setup, found)` fill the rest from the configs, the bag and the Pokédex, as `start_wild` does.
+
+## `WgBattleChoice`
+
+| Made by | Does |
+|---|---|
+| `WgBattleChoice.use(index, side, position)` | its move `index` (-1: Struggle) on the foe (`side` 1, `position` 0) |
+| `WgBattleChoice.switch_to(index)` | sends out the party's Pokémon `index` |
+| `WgBattleChoice.run()` | tries to run away, at once |
+| `WgBattleChoice.use_item(id, index, move_index)` | an item from the bag on the party's Pokémon `index` (-1: none, a ball), a move's PP `move_index` |
+| `WgBattleChoice.force(move, side, position)` | a move an effect forces, no PP spent |
+
+Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `target_position`, `party_index`, `item`, `forced`. A refused choice (a move without PP, a switch while held) is said in the events and `has_chosen()` stays false: choose again.
+
+## `WgBattle`
+
+| Call or field | Does |
+|---|---|
+| `seed_all(value)` | seeds the four draws: `damage_random`, `critical_random`, `accuracy_random`, `random` |
+| `start()` | the foe appears, the player's first able Pokémon comes out |
+| `needs()` | `{kind: choice, battler}`, `{kind: replace}` or `{kind: none}` |
+| `choose(choice)` | the player's choice; running and balls act at once |
+| `has_chosen()` | a choice is made, or forced |
+| `play_turn()` | the foe chooses, every action in order, the end of the turn |
+| `replace(party_index)` | sends out a Pokémon in place of a fainted one, or one leaving (U-turn) |
+| `is_over()`, `result` | `won`, `lost`, `fled`, `caught`, `blown_away`; empty while it goes on |
+| `active(side, position)`, `fighting()`, `foes_of(battler)` | who is on the field |
+| `usable_moves(battler)` | the moves it may choose |
+| `turn`, `prize`, `flee_tries`, `sides`, `leveled`, `caught`, `caught_ball` | its state: the turn, money won, run tries, battlers, Pokémon that levelled, the foe caught and its ball |
+| `weather`, `terrain`, `side_effects`, `field_effects` | effects on the field |
+| `say(key, values, about)`, `hurt(battler, amount)`, `damage(…)`, `cure(battler, told)`, `struggle()`, `use_move(…)`, `each_effects(battlers)` | what procedures and effects use |
+| `write_back_party()` | writes the battle's HP, status, PP and items back now |
+| `setup`, `config`, `events`, `switch_requests` | its setup, the `battle` config, the events not yet taken, switches asked |
+| `types`, `moves`, `procedures`, `log` | the services it reads: the type chart, the moves, `Wildgrass.battles` |
+| `STATUS_EFFECTS`, `STAT_ORDER`, `STAT_KEY`, `STAT_CHANGES`, `BRACKETS`, … | its constants: the statuses' effects, stat words, the actions' order |
+
+## `WgBattleEvent`
+
+| Field | Meaning |
+|---|---|
+| `kind` | what happened (below) |
+| `battler` | the `WgBattler` concerned, or null |
+| `key`, `values` | a message's text key and its values |
+| `from`, `to` | HP before and after; a stat's stages; experience; levels |
+| `what` | a hit's strength (`effective`, `very_effective`, `not_very_effective`), a stat, a status, a ball, a move, an ability, an item |
+
+| `kind` | When |
+|---|---|
+| `message` | words to show |
+| `send_out`, `recall` | a Pokémon comes out, is called back |
+| `hp`, `faint` | HP changes, a Pokémon faints |
+| `stat`, `status` | a stage changes; a status is given, or cured (`what` empty) |
+| `experience`, `level`, `learn` | experience gained; a level (`values`: stats `before` and `after`); a move to learn with four known |
+| `throw`, `caught` | a ball (`values`: `shakes`, `caught`, `critical`, `blocked`); the foe caught |
+| `ability`, `item` | an ability's or a held item's banner |
+| `form` | a Pokémon changes form (Schooling) |
+
+`WgBattleEvent.message(key, values, battler)` and `WgBattleEvent.of(kind, battler)` make one, for an effect that writes its own.
+
+## `WgBattler`
+
+A Pokémon in a battle: `pokemon` (its `WgPokemon`), `side` (0: the player's), `party_index`, `position` (-1: not on the field), `wild`, `level`, `hp`, `max_hp`, `status`, `status_count` (sleep's), `held_item`, `kept_item` (what its Pokémon holds after the battle), `ability`, `ability_effect`, `item_effect`, `types`, `added_type`, `moves` (copies of its `WgMoveSlot`s), `stages` (-6 to 6, `WgBattler.STAGED`, `MOST_STAGE`), `status_effect`, `effects`, `history` (the moves it used), `met` (the foes it met), `came_out` and `last_battle_turn` (turns), `attack_order`, `acted`, `foe_share_seen`, `experience_given`, `critical_taken` (the last blow was critical), `form`.
+
+Its calls: `WgBattler.of(pokemon, side, index)` (made by the battle), `name()`, `is_alive()`, `on_field()`, `has_type(type)`, `add_type(type)`, `basis(stat)` (a stat without stages), `weight()`, `form_data()`, `change_form(form)`, `picture(kind)`, `effect(name)`, `add_effect(effect)`, `all_effects()`, `reset_stages()`, `remember(move, turn, success)`, `last_used(success)`, `refresh()`, `refresh_moves()`, `key(base)` (a message key for its side), `write_back()`.
+
+## Show a battler in your own interface
+
+A `WgBattleBar` (scene `addons/wildgrass/battle/battle_bar.tscn`) shows a battler's name, gender, level, status, HP gauge and experience. Instance it in your scene, then:
+
+```gdscript
+@onready var bar: WgBattleBar = $BattleBar
+
+
+func show_lead(battle: WgBattle) -> void:
+	bar.texts = Wildgrass.texts
+	bar.show_battler(battle.active(0))
+```
+
+`show_hp(value)` and `show_experience(value)` move the gauges; `refresh()` writes it all again. `WgBattleBar.gauge_width(hp, max_hp)` and `gauge_state(share)` (0 red, 1 yellow, 2 green) give the gauge's look.
+
+## See also
+
+- [Start a wild battle](Start-a-wild-battle): a battle on the screen.
+- [Write a move effect](Write-a-move-effect) and [Write an ability or item effect](Write-an-ability-or-item-effect): what plays inside.
+- [Tune battles](Tune-battles): the numbers.

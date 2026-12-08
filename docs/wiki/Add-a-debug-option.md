@@ -1,0 +1,156 @@
+This page covers the debug tools: the pause menu's Debug entry, the engine's tools, adding your own tools and pages, and the `debug` config.
+
+> **Example:** while building the lighthouse quest, the game's maker adds a *Lighthouse* page to the debug tools, with a line per step of the quest, and a *Give the rod* tool; in the release build, none of it shows.
+
+## Principle
+
+`Wildgrass.debug` (a `WgDebugService`) keeps the tools, in **pages**. The pause menu's **Debug** entry opens them, in debug builds only by default. The first page has two lines:
+
+- **Engine**: the engine's tools, which work in every game;
+- **Game**: your tools, the page they go to by default; hidden while you have none (Debug then opens the Engine page at once).
+
+A tool is an **id**, a **label**, and an **action** (a callable, awaited):
+
+- the action returns **true to keep the page open** (a setting cycled in place, its label read again);
+- it returns **false to close the tools and the pause menu**: what it asked with `Wildgrass.debug.then()` (a message, a warp) then runs over the game.
+
+A page lists its tools, then *Back*. Up and down move round, confirm runs a line, cancel goes back a page.
+
+What a tool forces outside the game's state (the hour, the weather, the speed, walls, encounters) lasts until changed or the game quits, and is never saved. What it changes in the game's state (the bag, the Pokédex, quests) is saved with it.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| Your tools | a script of yours (your first scene, an autoload) | `Wildgrass.debug.add_tool()`, `add_page()` |
+| When Debug shows, the tools' cycles | `res://config/debug.json` or `.tres` | `WgDebugConfig` |
+| The engine's tools' words | your translations | keys `wg.debug.*`, `wg.menu.debug` |
+
+## Steps
+
+1. **Add a tool** to the Game page:
+
+   ```gdscript
+   func _ready() -> void:
+   	Wildgrass.debug.add_tool(&"rod", "Give the rod", _give_rod)
+
+
+   func _give_rod() -> bool:
+   	Wildgrass.bag.add(&"old_rod")
+   	Wildgrass.debug.then(func() -> void: await Wildgrass.dialogue.say("Got the rod."))
+   	return false
+   ```
+
+2. **Add a tool whose label changes** (a setting cycled in place): give a callable as the label, and return true.
+
+   ```gdscript
+   var _lap := 1
+
+
+   func _lap_label() -> String:
+   	return "Lap: %d" % _lap
+
+
+   func _next_lap() -> bool:
+   	_lap = _lap % 3 + 1
+   	return true
+   ```
+
+   ```gdscript
+   Wildgrass.debug.add_tool(&"lap", _lap_label, _next_lap)
+   ```
+
+3. **Add a page** whose lines are made each time it opens:
+
+   ```gdscript
+   func _ready() -> void:
+   	Wildgrass.debug.add_page(&"lighthouse", "Lighthouse", {"lines": _lighthouse_lines})
+
+
+   func _lighthouse_lines() -> Array:
+   	return [
+   		{"label": "Before the storm", "action": _set_step.bind(1)},
+   		{"label": "Lamp repaired", "action": _set_step.bind(2)},
+   	]
+
+
+   func _set_step(step: int) -> bool:
+   	Wildgrass.story.set_value(&"lighthouse_step", step)
+   	return false
+   ```
+
+   A line may also hold `"lines"` (a callable) instead of `"action"`: it opens a page of those lines.
+4. **Place or hide it** with the options of `add_tool()` and `add_page()`: `page` (`&"game"` by default; `&"engine"`, or a page of yours), `before` (a tool of that page; empty: at the end), `shown` (a callable: false hides the line).
+
+   ```gdscript
+   Wildgrass.debug.add_tool(&"boss", "Skip the boss", _skip_boss, {"shown": _boss_here, "before": &"rod"})
+   ```
+
+5. **Remove an engine tool** you do not want: `Wildgrass.debug.remove_tool(&"speed")`.
+6. **Open the tools from a key of yours** (anywhere, the pause menu shut): `Wildgrass.debug.open()`.
+
+## The engine's tools
+
+On the **Engine** page (`&"engine"`), in this order:
+
+| Id | Line | Does |
+|---|---|---|
+| `fill_bag` | Fill the bag | adds every item but those of pockets that `reveal` (key items): 3 of the first, 4 of the next…, up to the bag's `max_count` |
+| `quests` | Quests | a page: a line per quest; each opens *Start over*, *Next objective*, *Finish*; then the map reloads. Hidden with no quest |
+| `hour` | Hour | cycles the config's `hours`, then the real hour again (`Wildgrass.daytime.forced_hour`) |
+| `weather` | Weather | the next weather (`Wildgrass.weather.cycle()`); says the map's own when it has one |
+| `species` | Species | the species view (below); hidden with no species |
+| `fill_pokedex` | Fill the Pokédex | in the Pokédex shown: one species in three caught, the next seen, the next left as it was |
+| `speed` | Speed | cycles the config's `speeds`: the player's steps that many times faster, its followers keeping up |
+| `empty_bag` | Empty the bag | takes everything out |
+| `empty_pokedex` | Empty the Pokédex | forgets every species seen |
+| `warp` | Warp | a page: a line per map of the maps folder; warps to its first spawn point |
+| `reload` | Reload the map | the map built again, its characters back where they start; hidden with no map |
+| `walls` | Through walls | the player walks through tiles and characters; doors and triggers still work |
+| `encounters` | Encounters | cycles chance, always, never (`Wildgrass.encounters.forced`) |
+| `followers` | Followers | on or off (`Wildgrass.followers.enabled`) |
+| `save_here` | Save here | writes the game in its slot, even where saving is off; hidden with no map |
+
+`Wildgrass.debug_tools` (a `WgDebugToolsService`) holds them: a game may call them too (`Wildgrass.debug_tools.fill_bag()`, `warp_to(&"town")`, `through_walls`, `speed`).
+
+## The debug config
+
+`WgDebugConfig`:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `enabled` | `"auto"` | `"auto"`: the Debug entry in debug builds only; `true`, `false` |
+| `hours` | `[["dawn", 6.5], ["day", 12.0], ["dusk", 19.0], ["night", 23.0]]` | the hours the Hour tool forces, each `[moment, hour]` |
+| `speeds` | `[1.0, 2.0, 4.0]` | the speeds the Speed tool cycles, above 0, 4 at most |
+
+```json
+{ "enabled": true, "speeds": [1.0, 3.0] }
+```
+
+## The screens
+
+- `debug` (`WgDebugScreen`): a page at a time, its lines then *Back*, against the top left corner, scrolling with the cursor. Its nodes: `title` (`Panel/Margin/Column/Title`), `scroll`, `list`. `closed_by_tool` is true once a tool closed it.
+- `species_view` (`WgSpeciesViewScreen`), from *Species*: every species by national number. On the left the list (`lines_shown`, 12 at a time), a star by a species with something missing; on the right its card: icon, front picture, its `character` sheet turning (at `sheet_scale`, 2), number, types, height, weight, and its name and description in each language of the `language` config's `choosable`, what is missing in red. Up and down: one species; left and right: ten; cancel closes.
+
+## The tools in code
+
+| Call | Does |
+|---|---|
+| `add_tool(id, label, action, options = {})` | adds a tool; an id added again replaces it |
+| `add_page(id, label, options = {})` | adds a page, and its line; options as a tool's, plus `lines` |
+| `remove_tool(id)`, `has_tool(id)` | take a tool or page away; whether it is there |
+| `then(callable)` | runs once the tools are closed |
+| `open()` | opens the tools alone, unless they are open |
+| `is_enabled()` | whether the Debug entry shows |
+| `lines(page)`, `first_page()`, `title_of(page)`, `label_of(line, texts)` | what a page shows, for a screen of yours |
+
+## Check it
+
+Play from the editor (*F5*, a debug build), open the pause menu, then *Debug → Game*: your tools are there. An exported release build has no *Debug* entry while `enabled` is `"auto"`.
+
+## See also
+
+- [Add a menu entry](Add-a-menu-entry): the pause menu the Debug entry is in.
+- [Set up a quest](Set-up-a-quest): the Quests page.
+- [Add a Pokémon](Add-a-Pokemon): the data the species view checks.
+- [Read the log](Read-the-log): the other tool for finding what is wrong.
