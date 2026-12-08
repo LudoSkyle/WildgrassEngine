@@ -155,6 +155,24 @@ func test_a_map_s_scripts_are_compiled_together_on_the_frame_after_its_build() -
 	assert_bool(_holds(asked.source, event)).is_true()
 
 
+func test_while_a_map_changes_its_scripts_wait_for_the_screen_covered() -> void:
+	var said := _script('set_flag(&"switch_4")')
+	var other := _script('set_flag(&"switch_5")')
+	var page := Events.page([said, other] as Array[WgEventCommand])
+	_event(Vector2i(1, 1), [page] as Array[WgEventPage], 1)
+	_world.events._on_map_built(_world.maps.current)
+	var scripts := _world.events.scripts
+	var key := scripts._key(said.source, false)
+	# The fade going out is played: nothing compiled in its frames.
+	_world.maps.is_changing = true
+	_world.events.advance(1.0 / 60.0)
+	assert_bool(scripts._compiled.has(key)).is_false()
+	_world.maps.covered.emit()
+	assert_bool(scripts._compiled.has(key)).is_true()
+	assert_int(scripts._together.size()).is_equal(1)
+	_world.maps.is_changing = false
+
+
 func test_a_script_compiled_before_its_map_is_not_compiled_again() -> void:
 	var said := _script('set_flag(&"switch_4")')
 	var other := _script('set_flag(&"switch_5")')

@@ -143,6 +143,7 @@ func _init(
 	story.restored.connect(_on_story_restored)
 	maps.cleared.connect(_on_cleared)
 	maps.map_changed.connect(_prepare_destinations)
+	maps.covered.connect(_compile_ahead)
 
 
 ## Each frame: pages chosen again if the story changed, events started by
@@ -153,7 +154,9 @@ func advance(delta: float) -> void:
 		for event in shown():
 			refresh(event)
 	routes.prune()
-	_compile_ahead()
+	# While a map changes, its scripts wait for the screen covered.
+	if not maps.is_changing:
+		_compile_ahead()
 	routes.advance(delta)
 	var current := events_of(maps.current)
 	# A list may free an event before its turn (a warp, a script).
@@ -368,9 +371,9 @@ func _queue_route(route: WgMoveRoute) -> void:
 
 
 ## Compiles every script queued, together, in about the time of one alone:
-## on the frame after a map is built, inside its change while a transition
-## covers the screen, else the first frame after the cut. If one does not
-## compile, each half is tried on a frame of its own, down to one alone.
+## as a warp's screen is covered (with no transition, in the frame of the
+## cut), else on the frame after a map is built (a neighbour). If one does
+## not compile, each half is tried on a frame of its own, down to one alone.
 func _compile_ahead() -> void:
 	var batch: Array[Array] = _to_compile
 	if batch.is_empty():

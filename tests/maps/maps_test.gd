@@ -336,12 +336,13 @@ func test_reload_gives_a_fresh_map_and_keeps_the_traveller_in_place() -> void:
 	var loaded: Array[WgMap] = []
 	_hooks.add(&"map_loaded", &"test", func(map: WgMap) -> void: loaded.append(map))
 	_events.clear()
+	_maps.covered.connect(func() -> void: _events.append("covered"))
 	assert_bool(await _maps.reload(&"none")).is_true()
 	assert_object(_maps.current).is_not_same(old)
 	assert_array(loaded).is_equal([_maps.current])
 	assert_object(_traveller.get_parent()).is_same(_maps.current.entities_node())
 	assert_that(_traveller.global_position).is_equal(Vector2(80, 80))
-	assert_array(_events).is_equal(["changed"])
+	assert_array(_events).is_equal(["covered", "changed"])
 
 
 func test_reload_without_a_map_is_refused() -> void:
@@ -351,8 +352,15 @@ func test_reload_without_a_map_is_refused() -> void:
 func test_the_named_transition_covers_then_uncovers_with_the_configured_length() -> void:
 	_sandbox.write_json("config/map.json", {"fade_seconds": 0.5})
 	_town_and_house()
+	_hooks.add(
+		&"map_built",
+		&"test",
+		func(_map: WgMap, _id: StringName) -> void: RecordingTransition.calls.append("built")
+	)
+	# The screen covered is said, the next map built, before it is shown.
+	_maps.covered.connect(func() -> void: RecordingTransition.calls.append("covered"))
 	await _maps.warp(&"town", &"Spawn", &"test")
-	assert_array(RecordingTransition.calls).is_equal(["cover 0.5", "uncover"])
+	assert_array(RecordingTransition.calls).is_equal(["built", "cover 0.5", "covered", "uncover"])
 	assert_array(_screens.stack()).is_empty()
 
 
