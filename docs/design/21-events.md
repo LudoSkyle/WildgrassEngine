@@ -48,7 +48,10 @@ named `Sprite`:
   before's.
 - It blocks its cell when it shows a sheet and is not `through`
   (`invisible_blocker`: even with none).
-- **Starting.** The action key starts the event the player faces with an
+- **Starting.** Only an event on the player's level starts: it blocks on
+  its level only, and starts there only, as an interactable (the reference
+  lets one of a close height start too). The action key starts the event
+  the player faces (`faced_cells()`, feature 4) with an
   `ACTION`, `TOUCH` or `EVENT_TOUCH` page, across a counter too, unless it
   can be stepped on (as in the reference: what starts when bumped into
   starts when faced too, a boulder pushed, an elevator's door); then an
@@ -348,8 +351,9 @@ headless, by playing its events.
 Maps, events and common events are built by the tests. Covered: the last
 page that holds, chosen again as the story changes, no page; blocking; the
 action key, across the event or under the player, on a touch event faced
-that blocks, not one stepped on nor under the player, nor a parallel one;
-touch stepped on and bumped into; a moving event found on the cell its step goes to (walking
+that blocks, not one stepped on nor under the player, nor a parallel one,
+past a counter unless one is on it; none on another level, by the action
+key or touch; touch stepped on and bumped into; a moving event found on the cell its step goes to (walking
 away: not talked to, under the player either; walking in: talked to,
 bumped into), none in the air; the event facing the player then turning
 back, the player held, once its step ends when started mid-step, only once;
