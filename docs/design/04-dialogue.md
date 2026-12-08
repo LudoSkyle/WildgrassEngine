@@ -67,12 +67,13 @@ await Wildgrass.dialogue.say("Look!", {"portrait": [
 | `walk_away` | `false` | a direction other than the one faced ends the message, and the player walks on that way (signs) |
 | `screen` | `message_box` | another screen extending `WgMessageBox` (a battle's box) |
 | `align` | `left` | `center`, `right`: the text's alignment |
+| `inset` | none | a picture inside the frame, at the text's top left, the text beside it (a place's sign): a `Texture2D` or a file's name in the graphics folder. See the box |
 | `money` | `false` | the player's money shown beside the box, at the top right of the screen (a shop's prices) |
 | `skip` | `false` | once written, goes on at once without the key or the arrow, a hold asked on the way (a jingle) going with it; a pause at its end is served first, its pages still wait for the key, a question or a number still waits for its answer. Not `auto`: 0 there means never |
 
 **In the message's own words**, each language its own, a message may set
-`[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]`, `[money]` and
-`[portrait=name,x,opacity,mirror]` (all but the name optional, `mirror` the
+`[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]`, `[money]`,
+`[inset=name]` and `[portrait=name,x,opacity,mirror]` (all but the name optional, `mirror` the
 word): taken out of the text once its placeholders are filled, the last of
 each winning, before the `message_text` hook, but each portrait added to
 the others (the option's first). A colour, an alignment or a portrait's part
@@ -112,6 +113,7 @@ MessageBox (WgMessageBox)
 ├── Speaker (PanelContainer)      optional
 │   └── Name (Label)
 ├── Portrait (TextureRect)        optional; copied after it for more portraits
+├── Inset (TextureRect)           optional: the `inset` picture in the frame
 ├── Waiting (CanvasItem)          optional: shown while a written page waits
 ├── Money (PanelContainer)        optional: the player's money (`money`)
 │   └── Lines (VBoxContainer)
@@ -163,6 +165,18 @@ nodes stay hidden when unused.
   `self_modulate`, so the fade multiplies it; mirror its `flip_h`. A picture
   not found is left out and reported as a missing asset. A game's box
   places them its own way (Studio's, step 13 of feature 27).
+- **The inset** (`inset`, `[inset=name]`): a picture in the `Inset` node,
+  at the text's top left, the text beside it, `inset_gap` (4) apart: the
+  text's style (`normal`) gets a left margin as wide as both, before its
+  lines are counted, so centred and right-aligned text keep to the room
+  left. The next message without it hides it and gives the text its own
+  style again. It fades in with the text. Not found: none, and reported as
+  a missing asset. A game's box places it its own way (`_place_inset()`;
+  Studio's, step 15 of feature 27).
+
+  ```gdscript
+  await Wildgrass.dialogue.say("Library\nWhere books teach you.", {"inset": "pictures/city/library"})
+  ```
 - **The money** (`money`, `[money]`): its window at the top right of the
   screen, `margin` from its edges, wherever the box stands, its words
   written as the message opens (`wg.money.title`, `wg.money.amount` with
@@ -369,7 +383,9 @@ a digit at a time: its places, the chosen one moved and held, the number held in
 its range, cancel giving null or the default back, left and right not
 repeating, its places made again for another number, a range below 0 entered
 whole; the money beside the box, at the top right, its words and amount, `[money]`,
-hidden by the next message, fading in; portraits named in the words, several,
+hidden by the next message, fading in; an inset at the text's corner, the
+lines counted beside it, hidden with the text's own style again by the next
+message, named in the words, wrongly asked, fading in; portraits named in the words, several,
 each at its x (from the right if negative), opacity and mirror, the next
 message's own only, as options (one picture by its name, a list of several, a copy made
 once), each fading in its opacity kept, wrong ones logged and left out;

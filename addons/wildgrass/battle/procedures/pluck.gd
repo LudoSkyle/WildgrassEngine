@@ -1,7 +1,8 @@
 ## `pluck` (feature 33, step 5f): Pluck, Bug Bite; `basic`, then, once it
 ## has hit, the user eats its target's berry, "{pokemon} stole and ate its
 ## target's {item}!": the berry's use (as the bag's in a battle) on the
-## user, forced as the reference's; the target loses it for good. A berry
+## user, forced as the reference's; the target loses it for good
+## (`use_up()`, if it was its own). A berry
 ## whose use asks for a move (Leppa) is only eaten, no move chosen
 ## (step 6).
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
@@ -29,8 +30,7 @@ func deal_effect(
 			continue
 		battle.say("wg.battle.ate_berry", {"pokemon": user.name(), "item": berry.name}, user)
 		_eat(battle, user, berry)
-		_Items.change_item(battle, target, &"", user, move)
-		target.kept_item = &""
+		_Items.use_up(battle, target, user, move)
 	return true
 
 

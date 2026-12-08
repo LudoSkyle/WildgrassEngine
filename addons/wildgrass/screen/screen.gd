@@ -3,7 +3,8 @@
 ## What a scene does to the screen (feature 21, step 2), as the reference
 ## does, in RPG Maker's ticks (60 a second): the tone of the map, a flash, a
 ## shake, the view scrolled away from the player, pictures over the map, the
-## screen held still then shown again through a transition. The state only:
+## screen held still then shown again through a transition; an animated
+## picture plays on the reference's clock (step 4). The state only:
 ## its view (`screen_view.gd`) draws it. Kept by the save.
 class_name WgScreenService
 extends RefCounted
@@ -26,6 +27,9 @@ const PICTURE_TRANSITION_TICKS := 60
 ## it again by itself through a dissolve of `LATE_TRANSITION_TICKS`.
 const FREEZE_TICKS := 10
 const LATE_TRANSITION_TICKS := 8
+## A tick on the animated pictures' clock, in thousandths of a second: the
+## reference's figure, a hair under 1000 / 60.
+const ANIMATION_TICK_MS := 16.666666666666666
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## Red, green, blue added (-255 to 255), gray (0 to 255): the map's tone.
@@ -68,6 +72,8 @@ var _transition_ticks := 0
 var _transition_total := 0
 var _freeze_left := 0
 var _pictures: Dictionary[int, Dictionary] = {}
+## The numbers whose animation stays on its last frame.
+var _held: Dictionary[int, bool] = {}
 
 
 func _init(logger: _Log, config_registry: _ConfigRegistry) -> void:
@@ -122,14 +128,19 @@ func is_scrolling() -> bool:
 	return _scroll_rest > 0.0
 
 
-## Shows `texture` as picture `number` (1 to 50). Options: `origin`
-## (`Origin`), `position` (game pixels from the screen's top-left), `zoom`
-## (`Vector2`, percent), `opacity` (0 to 255), `blend` (`Blend`).
-func show_picture(number: int, texture: Texture2D, options := {}) -> void:
+## Shows `picture`, a `Texture2D` or a `WgAnimatedPicture` played from its
+## first frame, as picture `number` (1 to 50). Options: `origin` (`Origin`),
+## `position` (game pixels from the screen's top-left), `zoom` (`Vector2`,
+## percent), `opacity` (0 to 255), `blend` (`Blend`).
+func show_picture(number: int, picture_shown: Resource, options := {}) -> void:
 	if not _valid(number):
 		return
+	var animation := picture_shown as WgAnimatedPicture
 	var shown := {
-		"texture": texture,
+		"texture": picture_shown as Texture2D,
+		"animation": animation if animation != null and animation.frame_count() > 0 else null,
+		"frame": 0,
+		"counter": 0.0,
 		"origin": int(options.get("origin", Origin.TOP_LEFT)),
 		"position": Vector2(options.get("position", Vector2.ZERO)),
 		"zoom": Vector2(options.get("zoom", Vector2(100, 100))),
@@ -150,8 +161,8 @@ func show_picture(number: int, texture: Texture2D, options := {}) -> void:
 		}
 	)
 	_pictures[number] = shown
-	if texture == null:
-		log.warn(&"screen", "picture %d shows nothing: no texture" % number)
+	if shown["texture"] == null and shown["animation"] == null:
+		log.warn(&"screen", "picture %d shows nothing: no texture, no frame" % number)
 
 
 ## Moves picture `number` toward the options given (as `show_picture`'s;
@@ -191,10 +202,42 @@ func erase_picture(number: int) -> void:
 	_pictures.erase(number)
 
 
-## Picture `number` as it shows now (`texture`, `origin`, `position`, `zoom`,
-## `opacity`, `blend`, `tone`, `angle`); empty if none.
+## Picture `number` as it shows now (`texture` or `animation` and its
+## `frame`, `origin`, `position`, `zoom`, `opacity`, `blend`, `tone`,
+## `angle`); empty if none.
 func picture(number: int) -> Dictionary:
 	return _pictures.get(number, {})
+
+
+## True on the last frame of picture `number`'s animation; true for a still
+## picture or none, as the reference.
+func picture_done(number: int) -> bool:
+	if not _valid(number):
+		return true
+	var shown: Dictionary = _pictures.get(number, {})
+	var animation: WgAnimatedPicture = shown.get("animation")
+	return animation == null or int(shown["frame"]) + 1 >= animation.frame_count()
+
+
+## False: picture `number`'s animation, once on its last frame, stays there;
+## kept for that number, whatever it shows, until changed.
+func set_picture_looping(number: int, looping: bool) -> void:
+	if not _valid(number):
+		return
+	if looping:
+		_held.erase(number)
+	else:
+		_held[number] = true
+
+
+func is_picture_looping(number: int) -> bool:
+	return not _held.has(number)
+
+
+## Moves picture `number`'s animation one tick at once.
+func step_picture(number: int) -> void:
+	if _valid(number) and _pictures.has(number):
+		_step(number, _pictures[number])
 
 
 ## The numbers of the pictures shown, in order.
@@ -257,7 +300,7 @@ func state() -> Dictionary:
 		for key: String in _pictures[number]:
 			var value: Variant = _pictures[number][key]
 			picture_state[key] = (
-				(value as Texture2D).resource_path if value is Texture2D else var_to_str(value)
+				(value as Resource).resource_path if value is Resource else var_to_str(value)
 			)
 		shown[str(number)] = picture_state
 	return {
@@ -268,6 +311,7 @@ func state() -> Dictionary:
 		"day_target": _day_target,
 		"scroll": var_to_str(scroll_offset),
 		"pictures": shown,
+		"held": _held.keys(),
 	}
 
 
@@ -289,13 +333,15 @@ func restore(saved: Dictionary) -> void:
 		var restored := {}
 		for field: String in picture_state:
 			var value: Variant = picture_state[field]
-			if field == "texture":
-				restored[field] = (
-					load(str(value)) as Texture2D if ResourceLoader.exists(str(value)) else null
-				)
+			if field == "texture" or field == "animation":
+				restored[field] = load(str(value)) if ResourceLoader.exists(str(value)) else null
 			else:
 				restored[field] = str_to_var(str(value))
-		_pictures[number] = restored
+		_pictures[number] = _restored_picture(restored)
+	var held: Variant = saved.get("held", [])
+	for number: Variant in held as Array if held is Array else []:
+		if _valid(int(number)):
+			_held[int(number)] = true
 
 
 ## A new game: no tone, no flash, no shake, no scroll, no picture.
@@ -312,6 +358,7 @@ func reset() -> void:
 	_shake_power = 0
 	reset_scroll()
 	_pictures.clear()
+	_held.clear()
 	frozen = false
 	_transition_ticks = 0
 	transition_progress = 0.0
@@ -345,6 +392,7 @@ func _tick() -> void:
 		_scroll_rest -= distance
 	for number: int in _pictures:
 		_tick_picture(_pictures[number])
+		_step(number, _pictures[number])
 	if frozen and _transition_ticks == 0:
 		_freeze_left -= 1
 		if _freeze_left <= 0:
@@ -372,6 +420,21 @@ func _tick_picture(shown: Dictionary) -> void:
 		shown["angle"] = fposmod(shown["angle"] + shown["rotate_speed"] / 2.0, 360.0)
 
 
+## The reference's clock, one tick: the first frame shows at once; a frame
+## is left once its time is counted, the rest kept, one frame a tick at most;
+## after the last, the first, unless held.
+func _step(number: int, shown: Dictionary) -> void:
+	var animation: WgAnimatedPicture = shown["animation"]
+	if animation == null or (_held.has(number) and picture_done(number)):
+		return
+	var frame: int = shown["frame"]
+	var counter: float = shown["counter"]
+	if animation.milliseconds(frame) <= counter and (frame != 0 or counter != 0.0):
+		shown["counter"] = counter - animation.milliseconds(frame)
+		shown["frame"] = (frame + 1) % animation.frame_count()
+	shown["counter"] += ANIMATION_TICK_MS
+
+
 func _land(shown: Dictionary) -> void:
 	shown["position"] = shown["to_position"]
 	shown["zoom"] = shown["to_zoom"]
@@ -395,6 +458,25 @@ func _valid(number: int) -> bool:
 func _cell() -> float:
 	var config := _config.get_config(&"map") as WgMapConfig if _config != null else null
 	return float(config.tile_size) if config != null else 16.0
+
+
+## A picture read from a save, as it now stands: one saved before pictures
+## played has no animation; a frame past the animation's, its first.
+static func _restored_picture(restored: Dictionary) -> Dictionary:
+	var animation := restored.get("animation") as WgAnimatedPicture
+	restored["texture"] = restored.get("texture") as Texture2D
+	restored["animation"] = animation if animation != null and animation.frame_count() > 0 else null
+	var frame: Variant = restored.get("frame")
+	var counter: Variant = restored.get("counter")
+	restored["frame"] = frame if frame is int else 0
+	restored["counter"] = float(counter) if counter is float or counter is int else 0.0
+	if (
+		restored["animation"] == null
+		or restored["frame"] < 0
+		or restored["frame"] >= animation.frame_count()
+	):
+		restored["frame"] = 0
+	return restored
 
 
 static func _ticks(seconds: float) -> int:

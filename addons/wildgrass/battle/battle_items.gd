@@ -19,12 +19,31 @@ const _ItemRules := preload("res://addons/wildgrass/party/item_rules.gd")
 const NO_EFFECT := "wg.bag.no_effect"
 
 
+## `holder` uses its item up (a gem, a sash, a berry: step 6f), or
+## `launcher`'s `move` takes it to nothing (Pluck): `change_item()` to
+## none, and lost after the battle if it was its own (`kept_item`), as
+## the reference's. One given in the battle (Trick) leaves its own kept.
+static func use_up(
+	battle: WgBattle, holder: WgBattler, launcher: WgBattler = null, move: WgMove = null
+) -> void:
+	var item := holder.held_item
+	change_item(battle, holder, &"", launcher, move)
+	if holder.kept_item == item:
+		holder.kept_item = &""
+
+
+## The HP a Rocky Helmet takes from `battler` touching its holder: 1/6 of
+## its max HP, at least 1 (step 6f; Magician reads it).
+static func helmet_damage(battler: WgBattler) -> int:
+	@warning_ignore("integer_division")
+	return maxi(battler.max_hp / 6, 1)
+
+
 ## True if `holder`'s item can change hands by `launcher` (Thief, Trick,
 ## Pluck, Pickpocket; the holder itself giving its own): able to fight,
 ## holding one, not one the `battle` config's `held_for_good` or
 ## `held_by_species` keeps on it; a Sticky Hold keeps it from any other
-## launcher not breaking the mold (step 6e'''a). Later: a Substitute, a
-## Mega Stone.
+## launcher not breaking the mold (step 6e'''a). Later: a Substitute.
 static func can_lose(battle: WgBattle, holder: WgBattler, launcher: WgBattler) -> bool:
 	if not holder.is_alive() or holder.held_item.is_empty():
 		return false

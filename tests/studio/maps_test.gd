@@ -222,6 +222,39 @@ func test_every_system_tag_names_the_terrain_the_reference_s_groups_read() -> vo
 	)
 
 
+func test_a_map_is_outside_as_its_zone_lets_the_player_fly_and_warp_out() -> void:
+	assert_bool(_world.import_map().outside).is_false()
+	# A map in no zone: inside.
+	assert_bool(_importer.records.outside_of(2)).is_false()
+	var fresh := World.new(self)
+	fresh.sandbox.write_json(
+		"Data/Studio/zones/zone_0.json",
+		{
+			"klass": "Zone",
+			"id": 0,
+			"dbSymbol": "snowfield",
+			"maps": [1],
+			"isFlyAllowed": true,
+			"isWarpDisallowed": true
+		}
+	)
+	fresh.sandbox.write_json(
+		"Data/Studio/zones/zone_1.json",
+		{"klass": "Zone", "id": 1, "dbSymbol": "route", "maps": [2], "isFlyAllowed": true}
+	)
+	# Asked first, the zones read.
+	assert_bool(fresh.importer.records.outside_of(2)).is_true()
+	assert_bool(fresh.import_map().outside).is_false()
+	fresh.importer.import_map("map002")
+	var route := (
+		(load(fresh.sandbox.root + "maps/map002.tscn") as PackedScene).instantiate() as WgMap
+	)
+	assert_bool(route.outside).is_true()
+	route.free()
+	fresh.root.free()
+	fresh.cleanup()
+
+
 func test_maps_share_the_tile_set_and_what_is_missing_is_told() -> void:
 	_world.import_map()
 	var sources := _importer.tile_set().get_source_count()

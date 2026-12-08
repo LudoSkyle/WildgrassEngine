@@ -171,14 +171,16 @@ func write_media(lists: Array, events: _StudioEvents, audio_folder: String) -> A
 			written.append(target)
 	var copies: Array[Array] = []
 	for entry: Array in _StudioEvents.pictures_of(lists):
-		var source := _picture_file(entry[0], entry[1])
+		var source := _picture_file(entry[0], entry[1], entry[0] == "pictures")
 		if source.is_empty():
 			problems.append("no picture graphics/%s/%s.png" % entry)
 			continue
 		var folder: String = (
 			events.pictures_folder if entry[0] == "pictures" else events.transitions_folder
 		)
-		copies.append([source, folder.path_join(entry[1] + ".png")])
+		copies.append(
+			[source, folder.path_join(entry[1] + "." + source.get_extension().to_lower())]
+		)
 	written.append_array(_write_copies(copies))
 	return written
 
@@ -307,8 +309,6 @@ static func _keep_alpha(png: String) -> void:
 	settings.save(png + ".import")
 
 
-## Studio's picture `name` of `kind` (`pictures`, `transitions`), a PNG as
-## Studio finds it (its name in any case); "" if none.
 ## Each `[source, target]` copied, unless the target is newer. Returns the
 ## targets written.
 func _write_copies(copies: Array[Array]) -> Array[String]:
@@ -324,18 +324,23 @@ func _write_copies(copies: Array[Array]) -> Array[String]:
 	return written
 
 
-func _picture_file(kind: String, name: String) -> String:
+## Studio's picture `name` of `kind` (`pictures`, `transitions`) as Studio
+## finds it (its name in any case): its GIF before its PNG if `gif_first`, a
+## picture shown (step 4); "" if none.
+func _picture_file(kind: String, name: String, gif_first := false) -> String:
 	var folder := data_folder.path_join("../graphics").simplify_path().path_join(kind).path_join(
 		name.get_base_dir()
 	)
-	var wanted := (name.get_file() + ".png").to_lower()
-	for file in (
+	var files := (
 		DirAccess.get_files_at(folder)
 		if DirAccess.dir_exists_absolute(folder)
 		else PackedStringArray()
-	):
-		if file.to_lower() == wanted:
-			return folder.path_join(file)
+	)
+	for extension: String in ["gif", "png"] if gif_first else ["png"]:
+		var wanted := (name.get_file() + "." + extension).to_lower()
+		for file in files:
+			if file.to_lower() == wanted:
+				return folder.path_join(file)
 	return ""
 
 

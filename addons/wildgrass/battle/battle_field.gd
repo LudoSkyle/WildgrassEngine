@@ -14,13 +14,16 @@ const WEATHER_LOCKS: Array[StringName] = [&"air_lock", &"cloud_nine"]
 ## Every effect on `battlers` (each once), in the reference's order: the battlers by
 ## their raw speed (`by_speed()`, a tie drawn), their own effects, then their statuses;
 ## their sides'; the weather, the terrain, the field's; then their
-## abilities, then their items.
-static func each_effects(battle: WgBattle, battlers: Array[WgBattler]) -> Array[WgBattleEffect]:
+## abilities, then their items. Not `drawn`, the battlers as given, nothing
+## drawn (a question asked again and again: `move_refusal()`).
+static func each_effects(
+	battle: WgBattle, battlers: Array[WgBattler], drawn := true
+) -> Array[WgBattleEffect]:
 	var once: Array[WgBattler] = []
 	for battler in battlers:
 		if not battler in once:
 			once.append(battler)
-	var ordered := by_speed(battle, once)
+	var ordered := by_speed(battle, once) if drawn else once
 	var found: Array[WgBattleEffect] = []
 	for battler in ordered:
 		for effect in battler.effects:
@@ -53,6 +56,19 @@ static func each_effects(battle: WgBattle, battlers: Array[WgBattler]) -> Array[
 		if own != null:
 			found.append(own)
 	return found
+
+
+## What refuses `move` to `user` (Choice items, Assault Vest, Disable):
+## the first answer of the effects of every battler on the field
+## (`on_move_disabled_check`), the events said when the player chooses it;
+## empty when nothing does. Nothing drawn, nothing said: the menu, the AI
+## and the choice ask it (step 6f).
+static func move_refusal(battle: WgBattle, user: WgBattler, move: WgMove) -> Array[WgBattleEvent]:
+	for effect in each_effects(battle, battle.fighting(), false):
+		var said := effect.on_move_disabled_check(battle, user, move)
+		if not said.is_empty():
+			return said
+	return []
 
 
 ## `battlers` by their raw speed, fastest first; a tie drawn (`ordered()`).
