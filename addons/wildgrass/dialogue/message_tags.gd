@@ -2,8 +2,9 @@
 ## BBCode to the label.
 extends RefCounted
 
-## Tags the engine acts on itself.
-const ENGINE_TAGS: Array[String] = ["page", "pause", "speed", "wait"]
+## Tags the engine acts on itself; `picture` is written in the text before
+## (a picture in a line, `WgMessageBox`), left out where nothing shows it.
+const ENGINE_TAGS: Array[String] = ["page", "pause", "picture", "speed", "wait"]
 ## Tag names of Godot's BBCode: never taken by a game.
 const BBCODE_TAGS: Array[String] = [
 	"b",

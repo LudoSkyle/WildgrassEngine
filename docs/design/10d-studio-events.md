@@ -98,7 +98,8 @@ words use too:
 | `\c[n]` | `[color=#…]` (the fill row of `graphics/windowskins/_colors.png`), `\c[0]` back to the default |
 | `[WAIT n]` | `[pause=n/60]` |
 | `\s[b]`, `\s[i]`, `\s[r]` | `[b]`, `[i]`, back to plain |
-| `city`, `\^` (big text), `\spd`, `\img`, `\d` | not shown yet: counted in the report, taken out |
+| `\img[name,cache,dx,dy]` | `[picture=folder/name,dx,dy]`: the cache's folder of the graphics (`picture` → `pictures/`, the default, `icon` → `icons/`…), the picture copied as a face's; an unknown cache counted (feature 27, step 18) |
+| `\^` (big text), `\spd`, `\d` | not shown yet: counted in the report, taken out |
 | any other `[` | written as text (`[lb]`) |
 
 ## Scripts
