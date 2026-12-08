@@ -115,6 +115,16 @@ nodes stay hidden when unused.
 
   Never a scrollbar. Each language breaks where it must, since layout follows
   `tr()`. How many lines: as many as `Text` is tall.
+- **Fades** (`fade_in`, `fade_out` on the box, in seconds; 0 by default,
+  at once): as a conversation opens the box, its text and the windows
+  beside the frame (the speaker's, the portrait) go from clear to drawn,
+  the frame drawn at once; the next messages of the conversation show at
+  once. As a conversation ends, the whole box goes, then closes: the screen
+  stays open meanwhile, so the player waits, but `say()` has returned; a
+  message said meanwhile brings it back at once, and `close()` closes it
+  at once. A `hold_until()` asked meanwhile holds nothing, as with a
+  closed box: the conversation is over. A game's box adds what else fades
+  in (`_faded_in()`).
 - **`place`** moves the box; the speaker's name sits above it, below when the
   box is at the top.
 - **`style`** sets `theme_type_variation` on `Frame`: a game draws a sign's
@@ -300,7 +310,8 @@ options, escaping, speaker, portrait, style and its default, places, a game's
 own box, `auto`, `hold`, `walk_away`, another box screen, messages cut by
 `close()`, a freed box or a warp, a seam that keeps the box, the box kept
 between conversations (hidden, stopped, no node out of the tree) and opened
-again, another box scene replacing it, a click, option
+again, the fades (what fades in and what shows at once, the box going while
+the player waits, a message bringing it back, `close()` at once), another box scene replacing it, a click, option
 and config errors, missing actions; choices shown once written, the default,
 moving round, cancel and its values, `confirm()`, disabled choices, the mouse,
 only the config's actions, scrolling and fitting the screen, placing,

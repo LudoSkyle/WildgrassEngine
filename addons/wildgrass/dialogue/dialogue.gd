@@ -473,9 +473,13 @@ func _translated(text: String) -> String:
 	return _texts.translate(text)
 
 
+## The conversation over: the box fades away (its `fade_out`), then closes.
 func _close_if_idle() -> void:
 	if _current == null and _queue.is_empty() and not _held_open:
-		close()
+		if is_open():
+			box.fade_away()
+		else:
+			close()
 
 
 func _on_box_closed(which: WgMessageBox) -> void:

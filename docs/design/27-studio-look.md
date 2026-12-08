@@ -1,8 +1,9 @@
 # Feature 27 — Studio's look
 
-Status: steps 1 to 10 (fonts and the message box, the pause menu, the
+Status: steps 1 to 11 (fonts and the message box, the pause menu, the
 bag, the party, the summary, the options, the Pokédex, saving and
-loading, the naming screen, the number asked) implemented.
+loading, the naming screen, the number asked, the box's fades)
+implemented.
 
 A Studio project's screens drawn as Studio draws them: its fonts, its
 windowskins, its interface pictures, its layouts. The engine's own screens
@@ -997,12 +998,49 @@ compared: Studio's starts from 0, ours from 1 (below).
 - An item's count can be cancelled; the reference's cancel puts 0 back
   and only confirm leaves.
 
+## Step 11: the box's fades
+
+The box's fades (feature 4's `fade_in` and `fade_out`), as the reference's
+time-based animations give them, Studio's box scene setting both:
+
+- **In**: as a conversation opens the box, the frame is drawn at once and
+  its text, the speaker's window and the portrait go from clear to drawn
+  at 1440 levels of 255 a second: 255 / 1440 s, 0.177 s (10.6 frames at
+  60 a second). The next messages of the conversation show at once, as
+  the reference's, whose contents are already drawn. The choices, the
+  number and the waiting arrow are not faded: the reference draws them
+  apart from the window's contents.
+- **Out**: as the conversation ends, the whole box and the windows beside
+  it go at 2880 levels a second: 255 / 2880 s, 0.089 s (5.3 frames), then
+  the box closes; the player waits meanwhile, as the reference holds the
+  map until its window is gone. A message said meanwhile brings the box
+  back at once, as the reference's. A jingle asked meanwhile (an item
+  given between two messages) holds nothing, as when the box closed at
+  once: fading changes what is drawn, not how a conversation goes.
+
+### Against Studio's pictures
+
+Two bursts of Studio's screen, about 62 pictures a second, timed by the
+clock (not by the game's frames):
+
+- **Opening** (a message with a name and a face): the frame drawn whole
+  in the first picture after the key; the name's window and the face go
+  from clear to drawn in 180 ms, against 177 ms here.
+- **Closing** (the last message read): the whole box at 84 % 35 ms after
+  the key, 5 % at 103 ms, gone at 117 ms: 11.7 levels of 100 a second,
+  against 11.3 here (0.089 s), within the bursts' own steps.
+
+### Not yet (the fades)
+
+- An event goes on as the box goes (`say()` has returned); the
+  reference's waits the 5 frames: a character the next command moves
+  starts 5 frames sooner. Waiting there is the events' to do.
+
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
   with the shops.
-- The fades of the box (contents in ~11 frames, the whole box out in ~5),
-  the gold window, faces, city images: later steps.
+- The gold window, faces, city images: later steps.
 - The menu's trainer card entry: with the trainer card.
 - The crossfades between screens (Studio's 16 frames into a screen, 8
   back to the menu): a step of their own, for every screen.
@@ -1063,6 +1101,7 @@ pictures taken during the slides.
 
 ## Tests
 
+The box's fades: Studio's scene's durations.
 The number: `numin_bg`'s parts and places for two and three figures, its
 place against the screen's edge, above the frame or below it at the top,
 each figure's place (centred by its ink) and colour, no figure before the first, the chosen
