@@ -401,8 +401,7 @@ func test_portraits_given_as_options_one_picture_or_a_list_of_several() -> void:
 	_press("ui_accept")
 	_press("ui_accept")
 	_world.dialogue.say(
-		"Three.",
-		{"portrait": [{"picture": ann}, {"picture": bob}, {"picture": &"faces/ann.tres"}]}
+		"Three.", {"portrait": [{"picture": ann}, {"picture": bob}, {"picture": &"faces/ann.tres"}]}
 	)
 	assert_array([_portrait(1).texture, _portrait(2).texture, _portrait(3).texture]).is_equal(
 		[ann, bob, ann]
