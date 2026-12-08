@@ -134,7 +134,7 @@ func test_an_item_given_plays_its_jingle_and_the_message_waits_for_it() -> void:
 	await get_tree().process_frame
 	assert_bool(_world.dialogue.is_open()).is_false()
 	_world.audio.jingle_player.stop()
-	_world.bag.give(&"bell")
+	_world.bag.receive(&"bell")
 	assert_array(_played()).contains(["key_item"])
 	assert_array(_played()).not_contains(["item"])
 

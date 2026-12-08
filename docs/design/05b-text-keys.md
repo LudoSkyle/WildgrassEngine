@@ -414,6 +414,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.poison_touch` | It poisoned {pokemon}! (Poison Touch) | `100019:472` |
 | `wg.battle.synchronized` | It is completely synchronized with {pokemon}! (Synchronize) | `100019:1159` |
 | `wg.battle.flash_fire` | The power of {pokemon}'s Fire-type moves rose! (Flash Fire) | `100019:427` |
+| `wg.battle.pickpocketed` | It stole {pokemon}'s {item}! (Pickpocket, the user named) | `100019:460` |
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away) | `100019:767` |
 | `wg.battle.schooling` | {pokemon} formed a school! (Schooling) | `100059:1864` |
 | `wg.battle.schooling.ended` | {pokemon} stopped schooling! | `100059:1868` |

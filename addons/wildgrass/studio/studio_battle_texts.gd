@@ -104,6 +104,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.poison_touch": "100019:472",
 	"wg.battle.synchronized": "100019:1159",
 	"wg.battle.flash_fire": "100019:427",
+	"wg.battle.pickpocketed": "100019:460",
 	"wg.battle.fled": "100019:767",
 	"wg.battle.schooling": "100059:1864",
 	"wg.battle.schooling.ended": "100059:1868",
@@ -292,6 +293,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.obtained")
 			or key.begins_with("wg.battle.ate_berry")
 			or key.begins_with("wg.battle.restored_with_item")
+			or key.begins_with("wg.battle.pickpocketed")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"}
 		elif key == "wg.battle.item.used":

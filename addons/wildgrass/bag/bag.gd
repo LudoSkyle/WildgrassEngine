@@ -108,10 +108,12 @@ func add(id: StringName, count := 1) -> bool:
 	return true
 
 
-## Adds as a gift (`given`), logging a refusal.
-func give(id: StringName, count := 1) -> bool:
+## The player receives `count` of `id`, all or nothing: by a message's
+## `[give]`, a ball on a map, a script, a quest. False, nothing added nor
+## logged, if it is unknown or does not fit: the caller says so as it
+## wants. Else added and `given` emitted (its jingle).
+func receive(id: StringName, count := 1) -> bool:
 	if not add(id, count):
-		log.warn(&"bag", "%s x%d does not fit in the bag" % [id, count])
 		return false
 	given.emit(id, count)
 	return true
@@ -495,7 +497,8 @@ func _is_registered_pocket(pocket: StringName) -> bool:
 
 func _give_tag(value: String) -> void:
 	var parts := _parse(value)
-	if not give(parts[0], parts[1]):
+	if not receive(parts[0], parts[1]):
+		log.warn(&"bag", "%s x%d does not fit in the bag" % [parts[0], parts[1]])
 		return
 	var given_item := _items.item(parts[0])
 	if not _items.bag_config().pocket(given_item.pocket).get("reveal", false):
@@ -541,7 +544,7 @@ func _can_give_money(_amount: Variant) -> bool:
 
 
 func _give_item(id: Variant, count: Variant = 1) -> void:
-	give(StringName(str(id)), int(count))
+	receive(StringName(str(id)), int(count))
 
 
 func _can_give_item(id: Variant, count: Variant = 1) -> bool:
