@@ -23,6 +23,7 @@ const _PowerFactor := preload("res://addons/wildgrass/battle/abilities/power_fac
 const _FlagGuard := preload("res://addons/wildgrass/battle/abilities/flag_guard.gd")
 const _PoisonPoint := preload("res://addons/wildgrass/battle/abilities/poison_point.gd")
 const _BlowStage := preload("res://addons/wildgrass/battle/abilities/blow_stage.gd")
+const _DamageFactor := preload("res://addons/wildgrass/battle/abilities/damage_factor.gd")
 
 ## The abilities' effects (`WgAbilityEffect`), by ability.
 const ABILITIES: Dictionary[StringName, GDScript] = {
@@ -114,6 +115,12 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"water_compaction": _BlowStage,
 	&"anger_point": _BlowStage,
 	&"synchronize": preload("res://addons/wildgrass/battle/abilities/synchronize.gd"),
+	&"strong_jaw": _DamageFactor,
+	&"tinted_lens": _DamageFactor,
+	&"technician": _PowerFactor,
+	&"water_bubble": preload("res://addons/wildgrass/battle/abilities/water_bubble.gd"),
+	&"sheer_force": preload("res://addons/wildgrass/battle/abilities/sheer_force.gd"),
+	&"flash_fire": preload("res://addons/wildgrass/battle/abilities/flash_fire.gd"),
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {

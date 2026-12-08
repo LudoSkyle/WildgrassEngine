@@ -35,6 +35,23 @@ static func type_factors(battle: WgBattle, type: StringName, battler: WgBattler)
 	return factors
 
 
+## The damage's last modifier, each of `effects`' `mod3_multiplier()`
+## (Strong Jaw, Tinted Lens), as the reference's `calc_mod3`; `factors`:
+## how hard `move` hits each of `target`'s types.
+static func mod3(
+	effects: Array[WgBattleEffect],
+	user: WgBattler,
+	target: WgBattler,
+	move: WgMove,
+	factors: Array[float]
+) -> float:
+	var result := 1.0
+	var effectiveness := product(factors)
+	for effect in effects:
+		result *= effect.mod3_multiplier(user, target, move, effectiveness)
+	return result
+
+
 ## `factors` multiplied; 1 for none.
 static func product(factors: Array[float]) -> float:
 	var all := 1.0

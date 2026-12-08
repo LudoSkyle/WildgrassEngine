@@ -2685,6 +2685,15 @@ msgstr "It is completely synchronized with the wild {pokemon}!"
 msgid "wg.battle.synchronized.foe"
 msgstr "It is completely synchronized with the opposing {pokemon}!"
 
+msgid "wg.battle.flash_fire"
+msgstr "The power of {pokemon}'s Fire-type moves rose!"
+
+msgid "wg.battle.flash_fire.wild"
+msgstr "The power of the wild {pokemon}'s Fire-type moves rose!"
+
+msgid "wg.battle.flash_fire.foe"
+msgstr "The power of the opposing {pokemon}'s Fire-type moves rose!"
+
 msgid "wg.battle.fled"
 msgstr "{pokemon} fled from battle!"
 

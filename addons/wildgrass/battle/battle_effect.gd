@@ -139,8 +139,20 @@ func mod1_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove, _criti
 
 
 ## The move's power, times this (Mud Sport on Electric moves), rounded
-## down after each effect, as the reference's.
-func base_power_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove) -> float:
+## down after each effect, as the reference's. `power`: the move's own
+## power on this target, before any effect (Technician reads it).
+func base_power_multiplier(
+	_user: WgBattler, _target: WgBattler, _move: WgMove, _power: int
+) -> float:
+	return 1.0
+
+
+## The attack the move hits with, `stat`, times this (Water Bubble on a
+## Water move), rounded down after each effect, as the reference's
+## `sp_atk_multiplier`: `defense_multiplier()`'s pair.
+func attack_multiplier(
+	_user: WgBattler, _target: WgBattler, _move: WgMove, _stat: StringName
+) -> float:
 	return 1.0
 
 
@@ -149,6 +161,15 @@ func base_power_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove) 
 ## as the reference's `sp_def_multiplier` and `dfe_modifier`.
 func defense_multiplier(
 	_user: WgBattler, _target: WgBattler, _move: WgMove, _stat: StringName
+) -> float:
+	return 1.0
+
+
+## The damage's last modifier, after the types' (Strong Jaw, Tinted
+## Lens), as the reference's `mod3_multiplier`. `effectiveness`: how hard
+## the move hits the target's types (0.5: not very effective).
+func mod3_multiplier(
+	_user: WgBattler, _target: WgBattler, _move: WgMove, _effectiveness: float
 ) -> float:
 	return 1.0
 

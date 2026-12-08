@@ -103,6 +103,7 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.attack_not_lowered": "100019:201",
 	"wg.battle.poison_touch": "100019:472",
 	"wg.battle.synchronized": "100019:1159",
+	"wg.battle.flash_fire": "100019:427",
 	"wg.battle.fled": "100019:767",
 	"wg.battle.schooling": "100059:1864",
 	"wg.battle.schooling.ended": "100059:1868",
