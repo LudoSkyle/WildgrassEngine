@@ -5,7 +5,8 @@
 ## launcher breaks the mold. One it has anyway (given by a mold breaker)
 ## is cured on entering and after each action: its banner, then its cure's
 ## words. With no launcher (Toxic Spikes), kept off too: the reference
-## lets it through, then cures it as the holder enters.
+## lets it through, then cures it as the holder enters. Water Bubble
+## (`water_bubble.gd`, step 6e''a) keeps burns off the same way.
 extends WgAbilityEffect
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
@@ -15,6 +16,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"immunity": [[&"poison", &"toxic"], "wg.battle.cannot.poison"],
 	&"insomnia": [[&"sleep"], "wg.battle.stays_awake"],
 	&"vital_spirit": [[&"sleep"], "wg.battle.stays_awake"],
+	&"water_bubble": [[&"burn"], "wg.battle.cannot.burn"],
 }
 
 

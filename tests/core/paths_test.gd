@@ -14,9 +14,8 @@ func after_test() -> void:
 	_sandbox.cleanup()
 
 
-func test_resolve_uses_the_studio_folders_by_default() -> void:
+func test_resolve_uses_the_engine_s_folders_by_default() -> void:
 	var paths := Paths.new(false)
-	assert_str(paths.resolve(&"data", "configs/x.json")).is_equal("res://Data/configs/x.json")
 	assert_str(paths.resolve(&"graphics", "a.png")).is_equal("res://graphics/a.png")
 	assert_str(paths.resolve(&"audio", "a.ogg")).is_equal("res://audio/a.ogg")
 	assert_str(paths.resolve(&"maps", "town.tscn")).is_equal("res://maps/town.tscn")
@@ -36,6 +35,19 @@ func test_resolve_follows_the_project_setting_with_or_without_trailing_slash() -
 	assert_str(Paths.new(false).resolve(&"graphics", "a.png")).is_equal("res://art/a.png")
 	_sandbox.set_setting("wildgrass/paths/graphics", "res://art/")
 	assert_str(Paths.new(false).resolve(&"graphics", "a.png")).is_equal("res://art/a.png")
+
+
+func test_a_module_adds_a_kind_of_folder_the_settings_move_and_cannot_take_an_engine_s() -> void:
+	assert_str(Paths.new(false).resolve(&"module_files", "a.json")).is_empty()
+	Paths.add_default(&"module_files", "res://module_files/")
+	Paths.add_default(&"graphics", "res://elsewhere/")
+	assert_str(Paths.new(false).resolve(&"module_files", "a.json")).is_equal(
+		"res://module_files/a.json"
+	)
+	assert_str(Paths.new(false).resolve(&"graphics", "a.png")).is_equal("res://graphics/a.png")
+	assert_str(Paths.defaults()[&"module_files"]).is_equal("res://module_files/")
+	_sandbox.set_setting("wildgrass/paths/module_files", "res://moved")
+	assert_str(Paths.new(false).resolve(&"module_files", "a.json")).is_equal("res://moved/a.json")
 
 
 func test_resolve_ignores_a_leading_slash() -> void:

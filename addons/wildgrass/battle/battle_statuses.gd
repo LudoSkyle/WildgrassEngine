@@ -76,8 +76,9 @@ static func can_have(target: WgBattler, status: StringName) -> bool:
 	return target.is_alive() and _REFUSALS.has(status) and _refusal(target, status, null).is_empty()
 
 
-## Changes `target`'s `stat` by `stages`, bounded to ±6, with its words.
-## True if it changed.
+## Changes `target`'s `stat` by `stages`, bounded to ±6, with its words:
+## first turned by its effects (Contrary), then its preventions; once
+## changed, its effects told (Defiant). True if it changed.
 static func change_stage(
 	battle: WgBattle,
 	target: WgBattler,
@@ -88,6 +89,8 @@ static func change_stage(
 ) -> bool:
 	if stages == 0 or not target.is_alive() or not stat in WgBattler.STAGED:
 		return false
+	for effect in battle.each_effects([target]):
+		stages = effect.on_stat_change(battle, target, stat, stages, launcher, move)
 	if stages < 0:
 		for effect in battle.each_effects([target]):
 			if (
@@ -119,6 +122,8 @@ static func change_stage(
 		values,
 		target
 	)
+	for effect in battle.each_effects([target]):
+		effect.on_stat_change_post(battle, target, stat, after - now, launcher, move)
 	return true
 
 

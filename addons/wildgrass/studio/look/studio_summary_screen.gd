@@ -466,16 +466,13 @@ func _fill_moves() -> void:
 
 ## Writes `text` in the label at `path`, its shadow too; right-aligned in
 ## its box as the reference (the box's right edge less the text's width),
-## or centred if made so (half the room left, rounded down). Returns the
-## text.
+## or centred by its ink if made so. Returns the text.
 func _write(path: String, text: String, right := false) -> String:
 	var written := part(path) as Label
 	written.text = text
 	var box: Vector2 = written.get_meta(&"box")
 	if right:
 		written.position.x = box.x + box.y - _Text.width_of(look, text)
-	elif written.get_meta(&"centred", false):
-		written.position.x = box.x + floori((box.y - _Text.width_of(look, text)) / 2.0)
 	_Look.follow_shadow(written)
 	return text
 
@@ -540,12 +537,9 @@ func _box_text(
 	wrap := false,
 	align := HORIZONTAL_ALIGNMENT_LEFT
 ) -> Label:
-	var made := _frame.label(
-		parent, Vector2(x, y), width, HORIZONTAL_ALIGNMENT_LEFT, color, font, wrap, height
-	)
+	var made := _frame.label(parent, Vector2(x, y), width, align, color, font, wrap, height)
 	made.name = text_name
 	made.set_meta(&"box", Vector2(x, width))
-	made.set_meta(&"centred", align == HORIZONTAL_ALIGNMENT_CENTER)
 	if wrap:
 		# Broken into lines by `wrapped`, as the reference breaks them.
 		made.autowrap_mode = TextServer.AUTOWRAP_OFF

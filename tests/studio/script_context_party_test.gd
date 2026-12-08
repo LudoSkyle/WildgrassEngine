@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 # items picked up and given, the bag, the party's Pokémon, adding one, the
 # party menu.
 
-const World := preload("res://tests/support/studio_script_world.gd")
+const World := preload("res://tests/studio/support/studio_script_world.gd")
 const Events := preload("res://tests/events/events_test.gd")
 const _PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
 
@@ -164,6 +164,7 @@ func test_an_item_picked_up_is_in_the_bag_its_event_gone_for_good_as_studio_s_wo
 	# Malo spoke before: the item's words are the game's, no speaker.
 	var malo := WgEventSay.new()
 	malo.text = "[speaker=Malo]Look!"
+	var gifts := _gifts()
 	var event := _list('pick_item(&"stardust")', [malo] as Array[WgEventCommand])
 	assert_bool(_box()[1]).is_true()
 	_read_on(3)
@@ -172,6 +173,8 @@ func test_an_item_picked_up_is_in_the_bag_its_event_gone_for_good_as_studio_s_wo
 	# bag, the ball already gone; its name in Studio's color 11, the codes
 	# the reference cleans out, none; the game's voice, no speaker.
 	assert_array(_box()).is_equal(["Lyra found 1 [color=#ff0000]Stardust[/color]!", false])
+	# Received once, its jingle with it.
+	assert_array(gifts).is_equal(["stardust 1"])
 	(
 		assert_array([_world.bag.count(&"stardust"), event.erased, _world.story.has(&"switch_9")])
 		. is_equal([1, true, false])
@@ -226,6 +229,7 @@ func test_items_given_stay_their_event_a_key_item_and_a_tm_with_their_own_words(
 func test_no_room_says_so_and_gives_nothing_the_ball_staying() -> void:
 	var words := _items_world()
 	_world.bag.add(&"stardust", 3)
+	var gifts := _gifts()
 	var event := _list("pick_item(90)")
 	assert_array(_box()).is_equal(
 		[
@@ -235,6 +239,7 @@ func test_no_room_says_so_and_gives_nothing_the_ball_staying() -> void:
 	)
 	_read_on(3)
 	assert_array([_world.bag.count(&"stardust"), event.erased]).is_equal([3, false])
+	assert_array([gifts, _world.logged_lines("does not fit")]).is_equal([[], []])
 	TranslationServer.remove_translation(words)
 
 
@@ -406,6 +411,30 @@ func test_the_party_s_words_as_studio_calls_them() -> void:
 	)
 	await _world.run_script("pokemon_party.heal_party()")
 	assert_int(_world.party.alive_count()).is_equal(2)
+
+
+func test_has_pokemon_looks_for_a_species_by_name_or_number_its_level_form_and_shininess() -> void:
+	_party_data()
+	assert_bool(_world.holds('pokemon_party.has_pokemon(&"eevee")', null)).is_false()
+	var eevee := _world.pokemon.make(&"eevee", 10, {"form": 1, "shiny": false})
+	eevee.steps_left = 5
+	_world.party.add(_world.pokemon.make(&"pikachu", 12))
+	_world.party.add(eevee)
+	var asked := {
+		'pokemon_party.has_pokemon(&"eevee")': true,
+		"pokemon_party.has_pokemon(133)": true,
+		"pokemon_party.has_pokemon(132)": false,
+		'pokemon_party.has_pokemon("pikachu", 12)': true,
+		'pokemon_party.has_pokemon("pikachu", 11)': false,
+		'pokemon_party.has_pokemon(&"eevee", null, 1)': true,
+		'pokemon_party.has_pokemon(&"eevee", null, 0)': false,
+		'pokemon_party.has_pokemon(&"eevee", 10, 1, false)': true,
+		'pokemon_party.has_pokemon(&"eevee", null, null, true)': false,
+	}
+	var found := {}
+	for script: String in asked:
+		found[script] = _world.holds(script, null)
+	assert_dict(found).is_equal(asked)
 
 
 func test_a_pokemon_from_studio_s_hash() -> void:
@@ -595,7 +624,7 @@ func test_add_rename_pokemon_asks_its_nickname_on_the_naming_screen() -> void:
 	assert_array([_world.party.at(0).level, _world.party.at(0).nickname]).is_equal([9, "Volt"])
 
 
-func test_add_pokemon_s_shiny_chances_as_studio_draws_them() -> void:
+func test_add_pokemon_s_shiny_chances_drawn_once_by_the_maker() -> void:
 	_party_data()
 	var maker := ScriptedMaker.new(
 		_world.logger,
@@ -609,12 +638,13 @@ func test_add_pokemon_s_shiny_chances_as_studio_draws_them() -> void:
 	)
 	maker.reset()
 	_world.events.pokemon = maker
-	# A code of 0 is shiny: 0 never is; 3 is one chance in three, drawn first.
+	# A code of 0 is shiny: 0 never is. 3 is one chance in three, the code
+	# drawn once at that rate: its last 16 bits times 3 below 0x10000.
 	maker.rolls.assign([0])
 	await _world.run_script('add_pokemon(&"eevee", 5, 0)')
-	maker.rolls.assign([0, 0xFFFF])
+	maker.rolls.assign([21845])
 	await _world.run_script('add_pokemon(&"eevee", 5, 3)')
-	maker.rolls.assign([1, 0xFFFF])
+	maker.rolls.assign([21846])
 	await _world.run_script('add_pokemon(&"eevee", 5, 3)')
 	maker.rolls.assign([0xFFFF])
 	await _world.run_script('add_pokemon(&"eevee", 5, true)')
@@ -712,3 +742,12 @@ func test_call_party_menu_s_other_modes_are_told_not_handled() -> void:
 		)
 		. is_not_empty()
 	)
+
+
+## What the bag announces as given, as `"id count"`, from now on.
+func _gifts() -> Array[String]:
+	var gifts: Array[String] = []
+	_world.bag.given.connect(
+		func(id: StringName, count: int) -> void: gifts.append("%s %d" % [id, count])
+	)
+	return gifts

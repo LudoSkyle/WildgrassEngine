@@ -9,6 +9,7 @@
 ## `kings_shield_attack`) or a poisoning (Baneful Bunker).
 extends WgBattleEffect
 
+const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 ## The targets of a move aimed at one Pokémon (the reference's).
@@ -62,6 +63,8 @@ func stops(battle: WgBattle, user: WgBattler, move: WgMove) -> bool:
 func _punish(battle: WgBattle, user: WgBattler) -> void:
 	match kind:
 		&"spiky_shield":
+			if not _BattleAbilities.hurt_indirectly(user):
+				return
 			@warning_ignore("integer_division")
 			battle.hurt(user, maxi(user.max_hp / battle.config.spiky_shield_part, 1))
 		&"king_s_shield":

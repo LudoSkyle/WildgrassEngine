@@ -21,6 +21,10 @@ const _StatusImmunity := preload("res://addons/wildgrass/battle/abilities/status
 const _StatBoost := preload("res://addons/wildgrass/battle/abilities/stat_boost.gd")
 const _PowerFactor := preload("res://addons/wildgrass/battle/abilities/power_factor.gd")
 const _FlagGuard := preload("res://addons/wildgrass/battle/abilities/flag_guard.gd")
+const _PoisonPoint := preload("res://addons/wildgrass/battle/abilities/poison_point.gd")
+const _BlowStage := preload("res://addons/wildgrass/battle/abilities/blow_stage.gd")
+const _ItemThief := preload("res://addons/wildgrass/battle/abilities/item_thief.gd")
+const _DamageFactor := preload("res://addons/wildgrass/battle/abilities/damage_factor.gd")
 
 ## The abilities' effects (`WgAbilityEffect`), by ability.
 const ABILITIES: Dictionary[StringName, GDScript] = {
@@ -77,7 +81,7 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"storm_drain": _SapSipper,
 	&"dry_skin": preload("res://addons/wildgrass/battle/abilities/dry_skin.gd"),
 	&"effect_spore": preload("res://addons/wildgrass/battle/abilities/effect_spore.gd"),
-	&"poison_point": preload("res://addons/wildgrass/battle/abilities/poison_point.gd"),
+	&"poison_point": _PoisonPoint,
 	&"rattled": preload("res://addons/wildgrass/battle/abilities/rattled.gd"),
 	&"weak_armor": preload("res://addons/wildgrass/battle/abilities/weak_armor.gd"),
 	&"stamina": preload("res://addons/wildgrass/battle/abilities/stamina.gd"),
@@ -105,6 +109,29 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"soundproof": _FlagGuard,
 	&"ice_body": _RainDish,
 	&"moody": preload("res://addons/wildgrass/battle/abilities/moody.gd"),
+	&"static": _PoisonPoint,
+	&"flame_body": _PoisonPoint,
+	&"poison_touch": preload("res://addons/wildgrass/battle/abilities/poison_touch.gd"),
+	&"gooey": _BlowStage,
+	&"water_compaction": _BlowStage,
+	&"anger_point": _BlowStage,
+	&"synchronize": preload("res://addons/wildgrass/battle/abilities/synchronize.gd"),
+	&"strong_jaw": _DamageFactor,
+	&"tinted_lens": _DamageFactor,
+	&"technician": _PowerFactor,
+	&"water_bubble": preload("res://addons/wildgrass/battle/abilities/water_bubble.gd"),
+	&"sheer_force": preload("res://addons/wildgrass/battle/abilities/sheer_force.gd"),
+	&"flash_fire": preload("res://addons/wildgrass/battle/abilities/flash_fire.gd"),
+	&"contrary": preload("res://addons/wildgrass/battle/abilities/contrary.gd"),
+	&"defiant": preload("res://addons/wildgrass/battle/abilities/defiant.gd"),
+	&"arena_trap": preload("res://addons/wildgrass/battle/abilities/arena_trap.gd"),
+	&"pickpocket": _ItemThief,
+	&"magician": _ItemThief,
+	&"unburden": preload("res://addons/wildgrass/battle/abilities/unburden.gd"),
+	&"trace": preload("res://addons/wildgrass/battle/abilities/trace.gd"),
+	&"liquid_voice": preload("res://addons/wildgrass/battle/abilities/liquid_voice.gd"),
+	&"protean": preload("res://addons/wildgrass/battle/abilities/protean.gd"),
+	&"battle_bond": preload("res://addons/wildgrass/battle/abilities/battle_bond.gd"),
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {

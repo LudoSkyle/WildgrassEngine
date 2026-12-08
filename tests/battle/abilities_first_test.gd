@@ -343,17 +343,19 @@ func test_blaze_and_its_kind_strengthen_their_type_at_a_third_of_hp_or_less() ->
 		var move := _move(battle, case[1])
 		own.max_hp = 150
 		own.hp = 51
-		assert_float(effect.base_power_multiplier(own, foe, move)).is_equal(1.0)
+		assert_float(effect.base_power_multiplier(own, foe, move, 40)).is_equal(1.0)
 		own.hp = 50
 		(
-			assert_float(effect.base_power_multiplier(own, foe, move))
+			assert_float(effect.base_power_multiplier(own, foe, move, 40))
 			. override_failure_message(str(case))
 			. is_equal(1.5)
 		)
-		assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"tackle"))).is_equal(1.0)
+		assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"tackle"), 40)).is_equal(
+			1.0
+		)
 		foe.max_hp = 150
 		foe.hp = 50
-		assert_float(effect.base_power_multiplier(foe, own, move)).is_equal(1.0)
+		assert_float(effect.base_power_multiplier(foe, own, move, 40)).is_equal(1.0)
 
 
 func test_steelworker_strengthens_steel_always() -> void:
@@ -361,8 +363,10 @@ func test_steelworker_strengthens_steel_always() -> void:
 	var own: WgBattler = battle.sides[0][0]
 	var foe: WgBattler = battle.sides[1][0]
 	var effect := _ability(battle, own)
-	assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"iron_head"))).is_equal(1.5)
-	assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"tackle"))).is_equal(1.0)
+	assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"iron_head"), 40)).is_equal(
+		1.5
+	)
+	assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"tackle"), 40)).is_equal(1.0)
 	var plain := _battle([_mon()], [_mon()])
 	var iron_head := _move(battle, &"iron_head")
 	assert_int(battle.damage(own, foe, iron_head, false)).is_greater(
@@ -376,9 +380,9 @@ func test_iron_fist_strengthens_punches() -> void:
 	var foe: WgBattler = battle.sides[1][0]
 	var effect := _ability(battle, own)
 	var punch := _move(battle, &"mega_punch")
-	assert_float(effect.base_power_multiplier(own, foe, punch)).is_equal(1.2)
-	assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"tackle"))).is_equal(1.0)
-	assert_float(effect.base_power_multiplier(foe, own, punch)).is_equal(1.0)
+	assert_float(effect.base_power_multiplier(own, foe, punch, 40)).is_equal(1.2)
+	assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"tackle"), 40)).is_equal(1.0)
+	assert_float(effect.base_power_multiplier(foe, own, punch, 40)).is_equal(1.0)
 
 
 func test_sand_force_strengthens_steel_rock_ground_in_a_sandstorm_felt() -> void:
@@ -387,20 +391,21 @@ func test_sand_force_strengthens_steel_rock_ground_in_a_sandstorm_felt() -> void
 	var foe: WgBattler = battle.sides[1][0]
 	var effect := _ability(battle, own)
 	for id: StringName in [&"iron_head", &"rock_throw", &"earthquake"]:
-		assert_float(effect.base_power_multiplier(own, foe, _move(battle, id))).is_equal(1.3)
-	assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"tackle"))).is_equal(1.0)
+		assert_float(effect.base_power_multiplier(own, foe, _move(battle, id), 40)).is_equal(1.3)
+	assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"tackle"), 40)).is_equal(1.0)
 	var rock := _move(battle, &"rock_throw")
-	assert_float(effect.base_power_multiplier(foe, own, rock)).is_equal(1.0)
+	assert_float(effect.base_power_multiplier(foe, own, rock, 40)).is_equal(1.0)
 	battle.weather = Weather.new(&"hail", 5)
-	assert_float(effect.base_power_multiplier(own, foe, rock)).is_equal(1.0)
+	assert_float(effect.base_power_multiplier(own, foe, rock, 40)).is_equal(1.0)
 	var locked := _battle(
 		[_mon(&"plainmon", {"ability": &"sand_force"})],
 		[_mon(&"plainmon", {"ability": &"air_lock"})],
 		&"sandstorm"
 	)
 	var held := _ability(locked, locked.sides[0][0])
-	assert_float(held.base_power_multiplier(locked.sides[0][0], locked.sides[1][0], rock)).is_equal(
-		1.0
+	(
+		assert_float(held.base_power_multiplier(locked.sides[0][0], locked.sides[1][0], rock, 40))
+		. is_equal(1.0)
 	)
 
 
@@ -410,21 +415,24 @@ func test_thick_fat_halves_fire_and_ice_unless_the_mold_is_broken() -> void:
 	var foe: WgBattler = battle.sides[1][0]
 	var effect := _ability(battle, foe)
 	for id: StringName in [&"ember", &"ice_beam"]:
-		assert_float(effect.base_power_multiplier(own, foe, _move(battle, id))).is_equal(0.5)
-	assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"tackle"))).is_equal(1.0)
-	assert_float(effect.base_power_multiplier(foe, own, _move(battle, &"ember"))).is_equal(1.0)
+		assert_float(effect.base_power_multiplier(own, foe, _move(battle, id), 40)).is_equal(0.5)
+	assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"tackle"), 40)).is_equal(1.0)
+	assert_float(effect.base_power_multiplier(foe, own, _move(battle, &"ember"), 40)).is_equal(1.0)
 	own.ability = &"mold_breaker"
 	var told := _told_by(
 		battle,
 		func() -> void:
-			assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"ember"))).is_equal(
-				1.0
+			(
+				assert_float(effect.base_power_multiplier(own, foe, _move(battle, &"ember"), 40))
+				. is_equal(1.0)
 			)
 	)
 	assert_array(told).is_equal(["ability plainmon"])
 	# A move not of its types: the mold isn't asked.
 	(_ability(battle, own) as MoldBreaker).shown = false
-	told = _told_by(battle, effect.base_power_multiplier.bind(own, foe, _move(battle, &"tackle")))
+	told = _told_by(
+		battle, effect.base_power_multiplier.bind(own, foe, _move(battle, &"tackle"), 40)
+	)
 	assert_array(told).is_empty()
 
 

@@ -33,12 +33,15 @@ const KEYS: Dictionary[String, String] = {
 
 ## The Studio project's `Data` folder.
 var data_folder := ""
-## What could not be shown yet, by what it is: "message: money window".
+## What could not be shown yet, by what it is: "message: a picture".
 var counts: Dictionary[String, int] = {}
 ## The text variables scripts set (`[POKE]`): placeholders, `{poke}`.
 var text_variables: Array[String] = []
 ## The words written so far: key -> {language: text}.
 var translations: Dictionary[String, Dictionary] = {}
+## The pictures the messages converted so far show, by their path in the
+## graphics folder, without `.png`: `battlers/steven_sma`.
+var pictures: Dictionary[String, bool] = {}
 
 var _files: Dictionary[int, Dictionary] = {}
 var _counting := true
@@ -171,10 +174,10 @@ func convert_text(text: String, language: String) -> String:
 		func(_found: RegExMatch) -> String: return ""
 	)
 	text = _sub(text, "\\[VAR (\\w+)(?:\\(([^)]*)\\))?\\]", _var)
-	if text.contains("\\G") or text.contains("\\g"):
-		_count("message: money window", "")
-		text = text.replace("\\G", "").replace("\\g", "")
 	var tags := ""
+	if text.contains("\\G") or text.contains("\\g"):
+		tags += "[money]"
+		text = text.replace("\\G", "").replace("\\g", "")
 	for found: RegExMatch in _properties_pattern.search_all(text):
 		tags += _properties(found.get_string(1))
 	text = _properties_pattern.sub(text, "", true)
@@ -333,9 +336,29 @@ func _properties(properties: String) -> String:
 				tags += "[align=%s]" % value
 			"lookto":
 				tags += "[look_to=%s]" % value
+			"face":
+				tags += _portrait(value)
 			_:
 				_count("message: %s" % key, "")
 	return tags
+
+
+## The reference's face, `x,name,opacity,mirror`, as the engine's portrait,
+## its name first: `battlers/name,x[,opacity[,mirror]]`; the picture kept
+## in `pictures`. Its mirror is "true".
+func _portrait(face: String) -> String:
+	var parts := face.split(",")
+	var named := parts[1].strip_edges() if parts.size() > 1 else ""
+	if named.is_empty():
+		return _count("message: a face without a picture", "")
+	var picture := "battlers/" + named
+	pictures[picture] = true
+	var asked: Array[String] = [picture, str(parts[0].to_int())]
+	if parts.size() > 2:
+		asked.append(str(clampi(parts[2].to_int(), 0, 255)))
+	if parts.size() > 3 and parts[3].strip_edges() == "true":
+		asked.append("mirror")
+	return "[portrait=%s]" % ",".join(asked)
 
 
 ## Studio's markers as the engine's tags; the rest escaped.

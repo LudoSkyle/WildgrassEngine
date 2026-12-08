@@ -14,10 +14,13 @@ const SPACE_MARGIN := 2
 ## first letter's ink to its last letter's (a space at either end counts
 ## whole); Godot counts every letter's whole advance.
 static func width_of(look: WgStudioLookConfig, text: String, font_id := "0") -> int:
-	var used := _Look.font(look, font_id)
+	return ink_width(_Look.font(look, font_id), _Look.font_size(look, font_id), text)
+
+
+## `width_of()`, from font `used` at `size`: 0 without a font.
+static func ink_width(used: Font, size: int, text: String) -> int:
 	if used == null or text.is_empty():
 		return 0
-	var size := _Look.font_size(look, font_id)
 	var whole := int(used.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
 	var server := TextServerManager.get_primary_interface()
 	var font_rid: RID = used.get_rids()[0]

@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
+const StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 
 var _world: World
 var _importer: StudioData
@@ -139,6 +140,66 @@ func test_zones_become_the_game_s_their_names_keyed() -> void:
 	)
 
 
+func test_quests_become_the_game_s_their_texts_keyed_the_pokemon_asked_kept() -> void:
+	(
+		_world
+		. sandbox
+		. write_json(
+			"Data/Studio/quests/quest_2.json",
+			{
+				"klass": "Quest",
+				"id": 2,
+				"dbSymbol": "quest_2",
+				"objectives":
+				[
+					{
+						"objectiveMethodName": "objective_catch_pokemon",
+						"objectiveMethodArgs":
+						[
+							[
+								{"type": "pokemon", "value": "froslass"},
+								{"type": "minLevel", "value": 30}
+							],
+							1
+						],
+					}
+				],
+				"earnings": [{"earningMethodName": "earning_money", "earningArgs": [3000]}],
+			}
+		)
+	)
+	_texts(100045, {2: "A ghost's regrets,Les regrets d'un fantôme"})
+	_texts(100046, {2: "Catch it.,Attrape-le."})
+	assert_int(_importer.write_quests()).is_equal(1)
+	var quest := load(_world.sandbox.root + "quests/quest_2.tres") as WgQuest
+	(
+		assert_array(
+			[
+				StudioQuests.number_of(quest),
+				quest.name,
+				quest.description,
+				quest.objectives[0].target,
+				quest.objectives[0].conditions,
+				quest.earnings[0].args
+			]
+		)
+		. is_equal(
+			[
+				2,
+				"quest.quest_2.name",
+				"quest.quest_2.description",
+				"froslass",
+				{"min_level": 30},
+				[3000.0]
+			]
+		)
+	)
+	_importer.write_translations()
+	var written := FileAccess.get_file_as_string(_world.sandbox.root + "locale/data.csv")
+	assert_str(written).contains("quest.quest_2.name,A ghost's regrets,Les regrets d'un fantôme")
+	assert_str(written).contains("quest.quest_2.description,Catch it.,Attrape-le.")
+
+
 func test_wild_groups_become_the_game_s_encounter_tables() -> void:
 	_world.sandbox.write_json(
 		"Data/Studio/groups/group_2.json",
@@ -194,6 +255,9 @@ func test_the_moments_switches_as_the_reference_s_unless_the_game_has_its_own() 
 		FileAccess.get_file_as_string(_world.sandbox.root + "config/daytime.json")
 	)
 	assert_array(written["moment_flags"]["dusk"]).is_equal(["switch_10", "switch_14"])
+	assert_str(written["tone_set"]).is_equal("default")
+	assert_array((written["tone_sets"] as Dictionary).keys()).has_size(6)
+	assert_that(written["moment_values"]["dawn"]).is_equal({"variable_17": 2.0})
 	assert_str(_importer.write_daytime_config()).is_empty()
 
 

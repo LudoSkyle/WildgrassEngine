@@ -16,6 +16,10 @@ const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 
 ## The moves that can't miss in a weather (the reference's Blizzard).
 const SURE_IN_WEATHER: Dictionary[StringName, StringName] = {&"blizzard": &"hail"}
+## The statuses an added effect gives that Sheer Force takes off.
+const ADDED_STATUSES: Array[StringName] = [
+	&"poison", &"toxic", &"sleep", &"freeze", &"paralysis", &"burn", &"flinch", &"confusion"
+]
 
 
 ## Plays the move on `targets`; true if it reached one (the reference's
@@ -40,12 +44,42 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		var one: Array[WgBattler] = [target]
 		if effect_working(battle, user, move, one):
 			affected.append(target)
+	# Sheer Force: its statuses and stages taken off (step 6e''a).
+	var taken_off := user.ability == &"sheer_force" and has_added_effect(user, move)
 	if (
 		not affected.is_empty()
-		and deal_status(battle, user, move, affected)
-		and deal_stats(battle, user, move, affected)
+		and (taken_off or deal_status(battle, user, move, affected))
+		and (taken_off or deal_stats(battle, user, move, affected))
 	):
 		deal_effect(battle, user, move, affected)
+	return true
+
+
+## The move played when `user` uses `move`: `move` itself, or a copy of it
+## changed (Weather Ball's type and power), never `move` changed. Its
+## user's effects may still change its type (`use_move()` of `WgBattle`).
+func played_move(_battle: WgBattle, _user: WgBattler, move: WgMove) -> WgMove:
+	return move
+
+
+## True if `move` of `user` has an added effect Sheer Force takes off, as
+## the reference's `can_be_boosted?`: a damaging move whose statuses go to
+## its target, all in `ADDED_STATUSES`; or whose stages all lower its
+## target's, or all raise its user's.
+func has_added_effect(user: WgBattler, move: WgMove) -> bool:
+	if move.category == WgMove.Category.STATUS:
+		return false
+	if not move.statuses.is_empty() and user not in status_targets(user, []):
+		for given: Dictionary in move.statuses:
+			if StringName(str(given.get("status", ""))) not in ADDED_STATUSES:
+				return false
+		return true
+	if move.stat_changes.is_empty():
+		return false
+	var on_user := user in stat_targets(user, [])
+	for change: Dictionary in move.stat_changes:
+		if (int(change.get("stages", 0)) > 0) != on_user:
+			return false
 	return true
 
 

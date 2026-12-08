@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
+const StudioWords := preload("res://tests/studio/support/studio_words.gd")
 
 var _world: World
 var _folder := ""
@@ -12,6 +13,7 @@ var _names := Translation.new()
 
 
 func before_test() -> void:
+	StudioWords.add()
 	_world = World.new(self)
 	_world.trainer.reset()
 	_world.pokemon.reset()
@@ -96,6 +98,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	StudioWords.remove()
 	TranslationServer.remove_translation(_names)
 	_world.root.free()
 	_world.cleanup()
@@ -458,8 +461,9 @@ func test_each_place_s_text_stands_in_its_box_and_pictures_are_found_once() -> v
 	var place := _place(screen, 0)
 	place.show_item(true)
 	# No font here: a text's top 2 above its box, and half what its box has
-	# more than the font's 13; the HP centred a pixel right.
-	var places := {"Level": Vector2(23, 30), "Hp": Vector2(48, 30), "Item": Vector2(12, 32)}
+	# more than the font's 13; the HP centred by its ink in 56 from 47 (no
+	# ink without its font: half the box).
+	var places := {"Level": Vector2(23, 30), "Hp": Vector2(75, 30), "Item": Vector2(12, 32)}
 	for path: String in places:
 		(
 			assert_that((place.get_node(path) as Control).position)

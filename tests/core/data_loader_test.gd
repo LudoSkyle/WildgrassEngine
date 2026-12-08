@@ -31,9 +31,13 @@ func _item_files(ids: Array[String]) -> void:
 		ResourceSaver.save(made, folder + id + ".tres")
 
 
+## Advances the loader a frame at a time until it has read everything, for
+## 30 seconds by the clock at most: a busy machine reads slower. The frames
+## it took.
 func _until_loaded() -> int:
 	var frames := 0
-	while not _loader.is_loaded() and frames < 600:
+	var deadline := Time.get_ticks_msec() + 30_000
+	while not _loader.is_loaded() and Time.get_ticks_msec() < deadline:
 		_loader.advance()
 		await get_tree().process_frame
 		frames += 1

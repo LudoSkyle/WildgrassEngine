@@ -3,6 +3,7 @@
 extends RefCounted
 
 const _ShadowShader := preload("res://addons/wildgrass/studio/look/studio_shadow.gdshader")
+const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 ## Where the copies of a text stand for Studio's shadow, beside Godot's own
 ## (1, 1).
 const SHADOW_COPIES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]
@@ -163,8 +164,19 @@ static func add_shadow(text: Control, look: WgStudioLookConfig) -> void:
 
 
 ## The copies of `text`'s shadow on its text now: the same words, letters
-## shown and scroll.
+## shown and scroll. A label made centred (`centred_in`, its box's left and
+## width) is centred again by its ink, as the reference centres a text: half
+## the room left, rounded down.
 static func follow_shadow(text: Control) -> void:
+	if text is Label and text.has_meta(&"centred_in"):
+		var written := text as Label
+		var box: Vector2 = written.get_meta(&"centred_in")
+		# Without its font, no width, as `width_of()` of `studio_text.gd`.
+		var used := (
+			written.get_theme_font(&"font") if written.has_theme_font_override(&"font") else null
+		)
+		var ink := _Text.ink_width(used, written.get_theme_font_size(&"font_size"), written.text)
+		written.position.x = _Text.centred_x(box.x, int(box.y), ink)
 	for offset: Vector2i in SHADOW_COPIES:
 		var copy := text.get_node_or_null(NodePath("Shadow%d%d" % [offset.x, offset.y])) as Control
 		if copy == null:
@@ -217,7 +229,8 @@ static func _new_text_theme(look: WgStudioLookConfig) -> Theme:
 
 ## The message box's theme: font 0 in Studio's colors and shadow, a frame
 ## variation `MessageFrame_<skin>` for each frame, `StudioChoices_<skin>`
-## for its choices, `StudioName` for the speaker's window. Built once for
+## for its choices, `MessageSpeaker_<skin>` for a speaker's window in it,
+## `StudioName` for the speaker's window of the others. Built once for
 ## the look, then shared: not to be changed.
 static func message_theme(look: WgStudioLookConfig) -> Theme:
 	var key := (
@@ -261,7 +274,7 @@ static func _new_message_theme(look: WgStudioLookConfig) -> Theme:
 		if texture == null:
 			continue
 		var builder := builder_of(skin_name, look.builders)
-		for prefix: String in ["MessageFrame_", "StudioChoices_"]:
+		for prefix: String in ["MessageFrame_", "StudioChoices_", "MessageSpeaker_"]:
 			var type := StringName(prefix + skin_name)
 			theme.set_type_variation(type, &"PanelContainer")
 			var box := skin_box(texture, builder)

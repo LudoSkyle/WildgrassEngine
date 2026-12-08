@@ -13,6 +13,13 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1")
 choice_cursor = NodePath("Cursor")
+number_by_digit = true
+fade_in = 0.17708333
+fade_out = 0.08854167
+
+[node name="Portrait" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
 
 [node name="Frame" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -48,10 +55,6 @@ custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 vertical_alignment = 1
 
-[node name="Portrait" type="TextureRect" parent="."]
-visible = false
-layout_mode = 0
-
 [node name="Waiting" type="TextureRect" parent="."]
 visible = false
 layout_mode = 0
@@ -83,11 +86,16 @@ layout_mode = 0
 offset_right = 16.0
 offset_bottom = 16.0
 
-[node name="Number" type="PanelContainer" parent="."]
+[node name="Number" type="Control" parent="."]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Money" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 0
 theme_type_variation = &"StudioName"
 
-[node name="Value" type="Label" parent="Number"]
+[node name="Lines" type="Control" parent="Money"]
 layout_mode = 2
-horizontal_alignment = 2
+mouse_filter = 2

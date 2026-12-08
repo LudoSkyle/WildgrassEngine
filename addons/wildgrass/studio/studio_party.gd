@@ -2,11 +2,21 @@
 ## feature 23). The Studio layer's; nothing of the engine depends on it.
 extends RefCounted
 
+## The set of tones of the day (`tint_time_set`, feature 16):
+## `Wildgrass.daytime.tone_set`.
+var tint_time_set: StringName:
+	get:
+		return (_daytime.get_ref() as WgDaytimeService).tone_set
+	set(value):
+		(_daytime.get_ref() as WgDaytimeService).tone_set = value
+
 var _party: WeakRef
+var _daytime: WeakRef
 
 
-func _init(party: WgPartyService) -> void:
+func _init(party: WgPartyService, daytime: WgDaytimeService) -> void:
 	_party = weakref(party)
+	_daytime = weakref(daytime)
 
 
 ## Each one's HP, status and PP restored.
@@ -34,3 +44,29 @@ func empty() -> bool:
 func full() -> bool:
 	var party: WgPartyService = _party.get_ref()
 	return party != null and bool(party.is_full())
+
+
+## True if a Pokémon of species `id` (a name, or Studio's number) is in the
+## party, an egg too, as the reference's `has_pokemon?`; of that `level`,
+## `form`, shininess if given.
+func has_pokemon(
+	id: Variant, level: Variant = null, form: Variant = null, shiny: Variant = null
+) -> bool:
+	var party: WgPartyService = _party.get_ref()
+	if party == null:
+		return false
+	for pokemon in party.all():
+		var species := pokemon.species_data()
+		var named := (
+			species != null and species.number == int(id)
+			if id is int
+			else pokemon.species == StringName(str(id))
+		)
+		if (
+			named
+			and (level == null or pokemon.level == int(level))
+			and (form == null or pokemon.form == int(form))
+			and (shiny == null or pokemon.is_shiny() == bool(shiny))
+		):
+			return true
+	return false

@@ -14,8 +14,10 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
+const _StudioDaytime := preload("res://addons/wildgrass/studio/studio_daytime.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
+const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
 const _StudioRibbons := preload("res://addons/wildgrass/studio/studio_ribbons.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
@@ -42,6 +44,7 @@ const TEXT_FIELDS: Dictionary[StringName, Array] = {
 	&"species": [&"name", &"genus", &"description"],
 	&"item": [&"name", &"plural", &"description"],
 	&"zone": [&"name"],
+	&"quest": [&"name", &"description"],
 	&"ribbon": [&"name", &"description", &"title"],
 	&"encounters": [],
 }
@@ -50,18 +53,6 @@ const CRIES := "cries/"
 ## Each kind of sound's folder in the `audio` config.
 const SOUND_FOLDERS: Dictionary[String, String] = {
 	"effect": "effects", "jingle": "jingles", "music": "music", "ambience": "ambience"
-}
-
-## The reference's switches of the moments of the day (feature 31): 10 the
-## day and night on, 11 day, 12 night, 13 morning, 14 evening.
-const DAYTIME_CONFIG := {
-	"moment_flags":
-	{
-		"day": ["switch_10", "switch_11"],
-		"night": ["switch_10", "switch_12"],
-		"dawn": ["switch_10", "switch_13"],
-		"dusk": ["switch_10", "switch_14"],
-	}
 }
 
 ## The boxes' names, Studio's fifteen lines (feature 33), and the current
@@ -84,6 +75,7 @@ var _reader: _StudioSpecies
 var _items: _StudioItems
 var _words: _StudioMessages
 var _zones: _StudioZones
+var _quests: _StudioQuests
 var _groups: _StudioEncounters
 var _ribbons: _StudioRibbons
 var _label := RegEx.create_from_string("^\\{text:([0-9]+):([0-9]+)\\}( \\{text:[0-9]+:[0-9]+\\})*$")
@@ -119,6 +111,7 @@ func _init(data: String) -> void:
 	_items = _StudioItems.new(_paths, logger)
 	_words = _StudioMessages.new(data)
 	_zones = _StudioZones.new(_paths, logger)
+	_quests = _StudioQuests.new(_paths, logger)
 	_groups = _StudioEncounters.new(_paths, logger)
 	_ribbons = _StudioRibbons.new(_paths)
 
@@ -165,6 +158,12 @@ func write_encounters() -> int:
 ## Writes every zone (feature 30), its name keyed; returns how many.
 func write_zones() -> int:
 	return _write(&"zones", &"zone", _zones.ids(), _zones.read)
+
+
+## Writes every quest of the project (feature 7), its name and description
+## keyed; returns how many.
+func write_quests() -> int:
+	return _write(&"quests", &"quest", _quests.ids(), _quests.read)
 
 
 ## Writes every ribbon of the reference (feature 26), its texts keyed (an
@@ -382,13 +381,14 @@ func write_party_config() -> String:
 	return path
 
 
-## Writes the `daytime` config with the reference's switches of the
-## moments, unless the game has one. Returns its path, or "".
+## Writes the `daytime` config as the reference's day and night
+## (`_StudioDaytime.config()`), unless the game has one. Returns its path,
+## or "".
 func write_daytime_config() -> String:
 	var path := _paths.resolve(&"config", "daytime.json")
 	if FileAccess.file_exists(path):
 		return ""
-	return _write_config(path, DAYTIME_CONFIG.duplicate(true))
+	return _write_config(path, _StudioDaytime.config())
 
 
 ## Writes the `summary` config's contest and ribbons pages and its

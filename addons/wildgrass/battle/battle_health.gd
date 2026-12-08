@@ -2,6 +2,8 @@
 ## takes the battle; `WgBattle.hurt()` takes HP.
 extends RefCounted
 
+const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
+
 
 ## `battler` gets back `amount` HP (at least 1, up to its most; a fainted
 ## one too, revived), then `said` about it (none if ""). The HP given; 0 if
@@ -35,8 +37,11 @@ static func drain(
 
 
 ## `user` loses `amount` / `factor` HP, at least 1, "{pokemon} is damaged
-## by the recoil!" before it may faint. The HP lost.
+## by the recoil!" before it may faint; nothing with Magic Guard. The HP
+## lost.
 static func recoil(battle: WgBattle, user: WgBattler, amount: int, factor: float) -> int:
+	if not _BattleAbilities.hurt_indirectly(user):
+		return 0
 	var said: Array[WgBattleEvent] = [
 		WgBattleEvent.message(user.key("wg.battle.recoil"), {"pokemon": user.name()}, user)
 	]

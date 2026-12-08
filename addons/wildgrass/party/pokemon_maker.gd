@@ -75,14 +75,15 @@ func config() -> WgPokemonConfig:
 
 
 ## A Pokémon of `species` at `level`, made as the reference makes it, bound.
-## `options` gives what is not to be drawn: `shiny` (bool), `form`,
-## `nickname`, `ball`, `caught_at`, `caught_level`, `caught_in`,
-## `trainer_name`, `trainer_id`, `gender` (`WgPokemon.Gender`), `friendship`,
-## `evs` and `ivs` (`{stat: value}`), `conditions`, `nature` (a number or a
-## nature's id), `moves` (move ids, replacing from the first; null leaves
-## one; one already known moves there, never twice), `held_item`
-## (empty: none), `ability`, `pokerus`. Null, logged, if the species is
-## unknown.
+## `options` gives what is not to be drawn: `shiny` (bool), `shiny_rate`
+## (shiny once in so many tries, -1 never; the reference's 4096 by
+## default; a wild entry's or its config's), `form`, `nickname`, `ball`,
+## `caught_at`, `caught_level`, `caught_in`, `trainer_name`, `trainer_id`,
+## `gender` (`WgPokemon.Gender`), `friendship`, `evs` and `ivs` (`{stat:
+## value}`), `conditions`, `nature` (a number or a nature's id), `moves`
+## (move ids, replacing from the first; null leaves one; one already known
+## moves there, never twice), `held_item` (empty: none), `ability`,
+## `pokerus`. Null, logged, if the species is unknown.
 func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 	var species := _species.find(species_id)
 	if species == null or species.forms.is_empty():
@@ -91,10 +92,7 @@ func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 	pokemon.species = species_id
 	pokemon.maker = self
 	# 1. Its code, its shininess.
-	for _try in _shiny_tries():
-		pokemon.code = draw(0, CODE_RANGE - 1)
-		if pokemon.is_shiny():
-			break
+	_draw_code(pokemon, int(options.get("shiny_rate", 0x10000 / WgPokemon.SHINY_RATE)))
 	if options.has("shiny"):
 		pokemon.set_shiny(bool(options["shiny"]))
 	# 2. Its level.
@@ -212,6 +210,21 @@ func restore(saved: Dictionary) -> void:
 
 func reset() -> void:
 	level_limit = config().max_level
+
+
+## Draws `pokemon`'s code, again with the shiny charm, until a try is
+## shiny: once in `rate` (a wild entry's own, or its config's; the
+## reference's 4096 by default), -1 never. The code says it: its low 16
+## bits, rewritten only when the rate is not the reference's.
+func _draw_code(pokemon: WgPokemon, rate: int) -> void:
+	var shiny := false
+	for _try in _shiny_tries():
+		pokemon.code = draw(0, CODE_RANGE - 1)
+		shiny = rate > 0 and (pokemon.code & 0xFFFF) * rate < 0x10000
+		if shiny:
+			break
+	if pokemon.is_shiny() != shiny:
+		pokemon.set_shiny(shiny)
 
 
 func _shiny_tries() -> int:

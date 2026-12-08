@@ -93,7 +93,10 @@ reference does, in its order:
 
 1. A 32-bit `code`, drawn below `0xFFFFFFFF`, again up to 3 times with
    the shiny charm in the bag, until shiny: shiny when its low 16 bits are
-   below 16 (1 in 4096). `shiny: true` or `false` forces it, by setting
+   below 16 (1 in 4096). `shiny_rate: n` draws at one chance in `n`
+   instead (its low 16 bits times `n` below 65536; -1: never), the code
+   rewritten only when it says otherwise: a wild Pokémon's rate (feature
+   14). `shiny: true` or `false` forces it, by setting
    those bits to 0 or `0xFFFF`.
 2. Level: at least 1.
 3. Form: given, else the species' own rule (Unown: `code % 28`; Meowstic:
@@ -204,13 +207,14 @@ of preparing a choice that the next message shows.
 | Studio | Words |
 |---|---|
 | `$actors` | `actors`: `at(i)` for `$actors[i]` (from the end below 0; null past it), `empty()`, `size()`, `any(func)`, `find(func)`, `index(func)`, `count(func)`; each Pokémon as Studio's view of it |
-| `$pokemon_party` | `pokemon_party`: `heal_party()`, `pokemon_alive(max := size)`, `size()`, `empty()`, `full()` |
+| `$pokemon_party`, `PFM.game_state` | `pokemon_party`: `heal_party()`, `pokemon_alive(max := size)`, `size()`, `empty()`, `full()`, `has_pokemon(id, level, form, shiny)` (a species by name or number, an egg too; each other argument only if given) |
 | a Pokémon (`PFM::Pokemon`) | Studio's view of a `WgPokemon` (`pokemon` gives it): `id` (its species' number), `db_symbol`, `form` (set: only to a form its species has, its ability following), `level`, `loyalty` (0 to 255), `shiny`, `hp`, `max_hp`, `name` (its species' name, in the language shown), `given_name` (its nickname, else `name`; set to `name`, it has none), `egg()`, `dead()`, `cure()` |
 | `PFM::Pokemon.generate_from_hash(…)` | `pokemon_from_hash({…})`: made by `Wildgrass.pokemon.make()` from Studio's keys: `id`, `level`, `shiny` (true: shiny), `no_shiny` (not shiny), `form`, `given_name`, `captured_with` or `ball`, `captured_at`, `captured_level`, `trainer_name`, `trainer_id`, `gender`, `nature` (a symbol or a number), `stats` (IVs) and `bonus` (EVs), each a list in Studio's order of the stats (HP, attack, defense, speed, special attack, special defense), `conditions`, `item`, `ability`, `moves`, `loyalty`; `captured_in` given as a zone's number, `rareness`, `memo_text`, the egg's and the Pokérus's keys: not handled yet, logged once |
-| `add_pokemon(id_or_pokemon, level = 5, shiny = false)` | made (`shiny`: true always, 0 never, n one chance in n, false by the draws) and added; its switch "stored" (9) off; null and logged if the party is full (no PC yet) |
+| `add_pokemon(id_or_pokemon, level = 5, shiny = false)` | made (`shiny`: true always, 0 never, n one chance in n — the maker's `shiny_rate`, one draw, the Shiny Charm counted —, false by the draws) and added; its switch "stored" (9) off; null and logged if the party is full (no PC yet) |
 | `add_specific_pokemon({…})`, `add_rename_pokemon(…)` | `pokemon_from_hash` then added; renaming waits for the naming screen: added, logged once |
 | `choice(variable, cancel, choices…)` | `next_message_asks`: the choice taken, from 1, into the variable; `cancel` from 1, -1 or 0 not allowed; the choices as a list, or one after another; a choice `"19, 168 …"` is line 168 of Studio's file 19, as Studio reads it; Studio's colors (`\c[18]`) in a script's own text left out, logged once |
 | `ext_text(file, line)` | the text of Studio's file `file`, line `line`, in the language shown: the key `dialogs.<file>.<line>` an imported game has, else Studio's text itself |
+| `$user_data[:key]` | `user_data.value("key")`, `user_data.set_value("key", kept)`, in the story (one tool for the game's state): a bool is the flag `user_data.<key>` (false: no flag, read null, false alike in a test), a number or a text the value `user_data.<key>`, a Pokémon (the engine's or Studio's view) its data as a text, the value `user_data_pokemon.<key>`; null erases (`$user_data.delete(:key)`). A Pokémon reads as the party's one of the same code if there is one (Elm's egg, as it hatches), else as a copy of the one kept (a wild Froslass met again with its HP): keep it again to keep a change. A list is kept item by item, each its own key (`battle_arena_win.3`, `player_team.0`), its size too where a script counts it (`battle_arena_win.size`). Anything else (a list, a hash, an object) refused, logged with its key and its type |
 
 **The translator** (feature 22's rules): `$actors` is `actors`,
 `$actors[i]` is `actors.at(i)`; `$pokemon_party` is `pokemon_party`;
@@ -225,8 +229,8 @@ own translation or the project's), and each of its texts naming a line
 removes the files to translate of scripts no longer waiting (now
 translated, or gone), unless someone wrote in them.
 
-**Not handled yet**, logged once: the PC (a full party), the naming screen,
-`$user_data` (Studio's saved hash).
+**Not handled yet**, logged once: the PC (a full party), the naming screen.
+A Pokémon roaming (`$user_data[:roaming_eon]`) comes with its own design.
 
 ## In steps
 

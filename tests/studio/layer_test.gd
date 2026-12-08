@@ -3,17 +3,20 @@ extends GdUnitTestSuite
 const EngineWords := preload("res://tests/support/engine_words.gd")
 const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 const World := preload("res://tests/support/walking_world.gd")
-const StudioProject := preload("res://tests/support/studio_project.gd")
+const StudioProject := preload("res://tests/studio/support/studio_project.gd")
+const StudioWords := preload("res://tests/studio/support/studio_words.gd")
 
 var _world: World
 var _studio: StudioProject.Studio
 
 
 func before_test() -> void:
+	StudioWords.add()
 	_world = World.new(self)
 
 
 func after_test() -> void:
+	StudioWords.remove()
 	if _studio != null:
 		_studio.uninstall()
 	EngineWords.reset()
@@ -673,6 +676,32 @@ func test_the_pokedex_s_look_says_studio_s_words() -> void:
 	assert_str(_world.texts.label("wg.pokedex.number", {"number": "007"})).is_equal("No. 007")
 
 
+func test_the_money_beside_the_box_says_studio_s_words_each_language_its_own() -> void:
+	var rows := PackedStringArray(["en,fr"])
+	for line in 10:
+		rows.append("x,x")
+	rows[7] = "Money,Argent"
+	rows[10] = '"$[VAR NUM7(0000,002C)]","[VAR NUM7(0000,E07F)] $"'
+	_world.sandbox.write("Data/Text/Dialogs/100011.csv", "\n".join(rows) + "\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var said := [
+		_world.texts.label("wg.money.title"),
+		_world.texts.label("wg.money.amount", {"money": 300}),
+	]
+	_world.texts.language = "fr"
+	(
+		said
+		. append_array(
+			[
+				_world.texts.label("wg.money.title"),
+				_world.texts.label("wg.money.amount", {"money": 300}),
+			]
+		)
+	)
+	assert_array(said).is_equal(["Money", "$300", "Argent", "300 $"])
+
+
 func test_a_word_s_pauses_wait_as_studio_s() -> void:
 	var rows := PackedStringArray(["en,fr"])
 	for line in 102:
@@ -716,8 +745,8 @@ func test_installed_once_only() -> void:
 
 func test_a_godot_project_never_meets_the_layer() -> void:
 	var engine := get_tree().root.get_node("Wildgrass") as _Engine
-	assert_object(engine.studio).is_not_null()
-	assert_bool(engine.studio.installed).is_false()
+	assert_object(engine.module(&"studio")).is_not_null()
+	assert_bool(engine.module(&"studio").is_installed()).is_false()
 	assert_str(engine.texts.label("wg.menu.bag")).is_equal("Bag")
 
 

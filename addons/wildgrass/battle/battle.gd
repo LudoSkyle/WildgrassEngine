@@ -507,13 +507,17 @@ func damage(
 		defense = floori(defense * effect.stat_modifier(defense_stat))
 	var both := each_effects([user, target])
 	for effect in both:
+		attack = floori(attack * effect.attack_multiplier(user, target, move, attack_stat))
 		defense = floori(defense * effect.defense_multiplier(user, target, move, defense_stat))
 	defense = maxi(defense, 1)
 	var mod1 := 1.0
-	var base_power := move.power if power < 0 else power
+	var own_power := move.power if power < 0 else power
+	var base_power := own_power
 	for effect in both:
 		mod1 *= effect.mod1_multiplier(user, target, move, critical)
-		base_power = floori(base_power * effect.base_power_multiplier(user, target, move))
+		base_power = floori(
+			base_power * effect.base_power_multiplier(user, target, move, own_power)
+		)
 	@warning_ignore("integer_division")
 	var dealt := user.level * 2 / 5 + 2
 	dealt = floori(dealt * base_power)
@@ -536,6 +540,7 @@ func damage(
 		factors = _BattleFormulas.type_factors(self, move.type, target)
 	for factor in factors:
 		dealt = floori(dealt * factor)
+	dealt = floori(dealt * _BattleFormulas.mod3(both, user, target, move, factors))
 	return clampi(dealt, 1, maxi(target.hp, 1))
 
 
@@ -644,7 +649,9 @@ func _act(action: Dictionary) -> void:
 
 
 ## `user` uses `move` (its slot `slot`, -1: none) on the side and position
-## aimed at: can it act, its PP, "used", its targets, then its procedure.
+## aimed at: can it act, its PP, "used", its targets, then its procedure
+## plays it as changed (`played()` of `battle_field.gd`), its user
+## remembering `move`.
 ## Not `stoppable`, nothing stops it (a move Mirror Move uses).
 func use_move(
 	user: WgBattler,
@@ -675,7 +682,8 @@ func use_move(
 		procedure.on_failure(self, user, move, targets, &"no_target")
 		user.remember(move, turn, false)
 		return
-	user.remember(move, turn, procedure.proceed(self, user, move, targets))
+	var played := _BattleField.played(self, procedure, user, move, targets)
+	user.remember(move, turn, procedure.proceed(self, user, played, targets))
 
 
 func _targets(user: WgBattler, move: WgMove, side: int, position: int) -> Array[WgBattler]:
@@ -931,13 +939,14 @@ func _flee(own: WgBattler) -> void:
 		_turn_lost = true
 
 
-## True if an effect keeps `battler` from running away (`running`) or
-## switching out (Wrap, Mean Look), its words said; the player then
-## chooses again. A Ghost is never held, as the main games'.
+## True if an effect of a battler on the field keeps `battler` from
+## running away (`running`) or switching out (Wrap, Mean Look, a foe's
+## Arena Trap), its words said; the player then chooses again. A Ghost is never held, as the main
+## games'.
 func _held(battler: WgBattler, running: bool) -> bool:
 	if battler.has_type(&"ghost"):
 		return false
-	for effect in each_effects([battler]):
+	for effect in each_effects(fighting()):
 		if effect.escape_refusal(self, battler, running):
 			return true
 	return false

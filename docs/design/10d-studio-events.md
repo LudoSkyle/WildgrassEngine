@@ -47,7 +47,7 @@ to one, nothing left out.
 | 121 Switches, 123 Self Switch | `WgEventSetSwitches`, `WgEventSetLocalSwitch` |
 | 201 Transfer Player: a map by its id, or by variables; with or without fade | `WgEventTransfer`: the map's dbSymbol (a map not in the project: raw, counted), or the variables; `dissolve` or `none` |
 | 202 Set Event Location: a cell, variables, another event | `WgEventSetEventLocation` |
-| 355 Script and its 655 lines | `WgEventScript`, in GDScript (see *Scripts*); not written: raw |
+| 355 Script and its 655 lines | `WgEventScript`, in GDScript (see *Scripts*); not written: raw, its 655 lines in it (a 655 with no script before it: raw) |
 | 101 Show Text and its 401 lines | `WgEventSay`: its words (see *Messages*) |
 | 102 Show Choices, 402 When, 403 When Cancel | `WgEventChoices` (each choice's words, its cancel), `WgEventWhen`, `WgEventWhenCancel` |
 | 103 Input Number, 104 Text Options | `WgEventInputNumber`, `WgEventTextOptions` |
@@ -86,10 +86,12 @@ Studio's codes, in the order Studio reads them:
 | `[VAR ITEMPLUR0]`, `[VAR iCOLOR2(0001)]` | nothing: the reference never sets them |
 | a message of Studio's lines alone, one a row | one key, `dialogs.<file>.<a>+<b>`, their words joined in each language |
 | `:[name=Ann,2]:`, `align`, `lookto` | `[speaker=Ann][speaker_color=#…]`, `[align=…]`, `[look_to=…]` |
+| `\G`, `\g` | `[money]`: the money beside the box (feature 27, step 12) |
+| `:[face=x,name,opacity,mirror]:` | `[portrait=battlers/name,x,opacity]`, `mirror` added for `true`; the picture copied from Studio's `graphics/battlers/` to the game's (`import_maps.gd`, after the maps); Studio's face (feature 27, step 13) |
 | `\c[n]` | `[color=#…]` (the fill row of `graphics/windowskins/_colors.png`), `\c[0]` back to the default |
 | `[WAIT n]` | `[pause=n/60]` |
 | `\s[b]`, `\s[i]`, `\s[r]` | `[b]`, `[i]`, back to plain |
-| `\G` (money window), `face`, `city`, `\^` (big text), `\spd`, `\img`, `\d` | not shown yet: counted in the report, taken out |
+| `city`, `\^` (big text), `\spd`, `\img`, `\d` | not shown yet: counted in the report, taken out |
 | any other `[` | written as text (`[lb]`) |
 
 ## Scripts
