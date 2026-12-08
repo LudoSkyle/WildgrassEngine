@@ -390,7 +390,9 @@ func _evolve(pokemon: WgPokemon, evolution: Dictionary, forced := false) -> Arra
 	var said: Array[String] = []
 	var evolving := func() -> void: run[0] = await _world.party.evolve(pokemon, evolution, forced)
 	evolving.call()
-	for _frame in 600:
+	# 30 seconds by the clock at most, however busy the machine.
+	var deadline := Time.get_ticks_msec() + 30_000
+	while Time.get_ticks_msec() < deadline:
 		if run[0] != null:
 			break
 		await await_idle_frame()
