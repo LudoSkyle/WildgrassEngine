@@ -8,6 +8,7 @@ const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Arrow := preload("res://addons/wildgrass/studio/look/studio_pause_arrow.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Pace := preload("res://addons/wildgrass/studio/look/studio_choice_pace.gd")
+const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 ## Studio's arrow: its top left this far from the frame's bottom right.
 const ARROW_FROM_CORNER := Vector2(13, 16)
 ## The cursor's alpha pulses over this many frames of 60.
