@@ -73,10 +73,13 @@ static func choose(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
 	return chosen
 
 
-## The moves `battler` may choose: those it can use (`usable_moves()`)
-## whose procedure the engine has, as the reference never picks a move
-## without its own.
+## The moves `battler` may choose: those it can use (`usable_moves()`);
+## a trainer's, those whose procedure the engine has, as the reference
+## never picks a move without its own. A wild Pokémon keeps them all, its
+## draw as before.
 static func usable(battle: WgBattle, battler: WgBattler) -> Array[int]:
+	if _BattleTrainer.trainer_of(battle) == null:
+		return battle.usable_moves(battler)
 	var found: Array[int] = []
 	for index in battle.usable_moves(battler):
 		var move: WgMove = battle.moves.find(battler.moves[index].move)

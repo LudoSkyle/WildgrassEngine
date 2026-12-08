@@ -159,7 +159,7 @@ func test_the_wild_ai_draws_one_of_its_usable_moves_as_before_the_ai() -> void:
 	assert_int(battle.random.state).is_equal(twin.random.state)
 
 
-func test_a_move_without_its_procedure_is_never_chosen_none_left_struggle() -> void:
+func test_a_trainer_never_chooses_a_move_without_its_procedure_none_left_struggle() -> void:
 	var unknown := WgMove.new()
 	unknown.id = &"odd_beam"
 	unknown.type = &"normal"
@@ -172,6 +172,9 @@ func test_a_move_without_its_procedure_is_never_chosen_none_left_struggle() -> v
 	assert_array(BattleAi.usable(battle, battle.active(1))).is_equal([0])
 	assert_dict(_chosen(battle)).is_equal({&"tackle": 30})
 	assert_int(battle.active(1).moves.size()).is_equal(2)
+	# A wild Pokémon keeps it: its draw as before.
+	var wild := _against([&"tackle", &"odd_beam"], -1)
+	assert_array(BattleAi.usable(wild, wild.active(1))).is_equal([0, 1])
 	var stuck := _against([&"odd_beam"])
 	assert_dict(_chosen(stuck, 3)).is_equal({&"struggle": 3})
 	var choice := BattleAi.choose(stuck, stuck.active(1))

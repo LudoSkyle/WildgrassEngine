@@ -2606,9 +2606,10 @@ changes them.
 
 **A choice, as the reference's** (`100 Base.rb`, `101 MoveActionFor.rb`):
 - **The moves it can use**: PP left, not refused (Disable, a Choice
-  item), the forced one if any; a move whose procedure the engine lacks
-  is not one (the reference never picks a move without its own class).
-  None: Struggle.
+  item), the forced one if any; a trainer's move whose procedure the
+  engine lacks is not one (the reference never picks a move without its
+  own class). A wild Pokémon keeps them, its draw as before: 207 of the
+  sample's 728 moves have no procedure yet. None: Struggle.
 - **Each move weighed** on its target (its user for a move on its own
   side: Recover, Reflect, Heal Bell), a product, 1 to start:
   - the power (level 1+): `0.75 + 0.125 × (1 + erf((power ×
