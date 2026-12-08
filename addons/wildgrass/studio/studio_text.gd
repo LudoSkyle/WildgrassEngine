@@ -3,6 +3,8 @@
 ## the texts service's. The Studio layer's.
 extends RefCounted
 
+const _Codes := preload("res://addons/wildgrass/studio/studio_codes.gd")
+
 ## How many plural branches a text has at most, as the reference's.
 const PLURALS := 8
 
@@ -56,22 +58,10 @@ func reset_variables() -> void:
 	_set.clear()
 
 
-## The placeholder `token` is in messages: `[TEAM]` is `team`.
+## The placeholder `token` is in messages: `[TEAM]` is `team`, and
+## `[VAR ITEM2(0001)]` `item2_1`, as Studio's codes are converted.
 static func name_of(token: String) -> StringName:
-	# `[VAR ITEM2(0001)]` as the importer writes it in messages: `{item2_1}`.
-	var coded := (
-		RegEx.create_from_string("^\\[VAR (\\w+)(?:\\(([0-9A-Fa-f]+)[^)]*\\))?\\]$").search(token)
-	)
+	var coded := RegEx.create_from_string("^" + _Codes.CODE + "$").search(token)
 	if coded != null:
-		var value_name := coded.get_string(1).to_lower()
-		return StringName(
-			(
-				value_name
-				+ (
-					"_%d" % coded.get_string(2).hex_to_int()
-					if not coded.get_string(2).is_empty()
-					else ""
-				)
-			)
-		)
+		return StringName(_Codes.value_name(coded.get_string(1), coded.get_string(2)))
 	return StringName(token.trim_prefix("[").trim_suffix("]").to_lower())

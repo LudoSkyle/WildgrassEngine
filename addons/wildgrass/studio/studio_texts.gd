@@ -7,11 +7,10 @@ const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _DialogFiles := preload("res://addons/wildgrass/studio/studio_dialog_files.gd")
+const _Codes := preload("res://addons/wildgrass/studio/studio_codes.gd")
 
 ## The text files, inside the data folder.
 const FOLDER := _DialogFiles.FOLDER
-
-static var _token := RegEx.create_from_string("\\[VAR (\\w+)(?:\\(([^)]*)\\))?\\]")
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## Gives the language read now; set by the Studio layer to the engine
@@ -94,24 +93,13 @@ func text_reference(argument: String) -> Variant:
 	return line(parts[0].to_int(), parts[1].to_int())
 
 
-## Studio's `[VAR NAME(000n, …)]` reads the value `name_n`, `[VAR NAME]`
-## the value `name`, as placeholders; a token of digits alone (a format code)
-## shows nothing.
+## Studio's codes in any text, as the import of Studio's events converts
+## them (`studio_codes.gd`): `[VAR NAME(000n, …)]` reads the value `name_n`,
+## `[VAR NAME]` the value `name`, as placeholders, a format code shows
+## nothing; a plural or gender branch is the engine's choice; `[WAIT n]` a
+## pause.
 func tokens(text: String) -> String:
-	var result := ""
-	var from := 0
-	for found: RegExMatch in _token.search_all(text):
-		var value_name := found.get_string(1).to_lower()
-		var index := found.get_string(2).get_slice(",", 0).strip_edges()
-		var format_code := value_name.is_valid_int()
-		if index.is_valid_hex_number():
-			value_name += "_%d" % index.hex_to_int()
-		result += (
-			text.substr(from, found.get_start() - from)
-			+ ("" if format_code else "{%s}" % value_name)
-		)
-		from = found.get_end()
-	return result + text.substr(from)
+	return _Codes.convert(text)
 
 
 func _line(file: int, at: int, report: bool) -> String:

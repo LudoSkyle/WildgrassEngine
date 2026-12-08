@@ -6,11 +6,12 @@
 extends RefCounted
 
 const _DialogFiles := preload("res://addons/wildgrass/studio/studio_dialog_files.gd")
+const _Codes := preload("res://addons/wildgrass/studio/studio_codes.gd")
 
 ## Studio's money sign, after a space that must not break.
 const MONEY := " $"
 ## The flag Studio reads as the player's gender (switch 1: a girl).
-const GIRL := "switch_1"
+const GIRL := _Codes.GIRL
 ## Studio's item messages (its text file 41): the lines the items' words
 ## say (found, given, a TM's, no room), and the one code the reference
 ## fills in them, the count and a space.
@@ -163,17 +164,7 @@ func convert_text(text: String, language: String) -> String:
 	text = text.replace("...", "…").replace(" $", MONEY)
 	for token in text_variables:
 		text = text.replace(token, "{%s}" % token.trim_prefix("[").trim_suffix("]").to_lower())
-	text = _sub(
-		text, "\\[VAR NUMBRNCH\\(([0-9A-Fa-f]{4}),([0-9A-Fa-f]{4})\\)\\]([^\\[]*)", _plural_branch
-	)
-	# An item's plural mark and the item's colour, never set by the
-	# reference: nothing shown, as there.
-	text = _sub(
-		text,
-		"(?i)\\[VAR (?:ITEMPLUR[0-9]|ICOLOR[0-9]*(?:\\([^)]*\\))?)\\]",
-		func(_found: RegExMatch) -> String: return ""
-	)
-	text = _sub(text, "\\[VAR (\\w+)(?:\\(([^)]*)\\))?\\]", _var)
+	text = _Codes.values(_Codes.genders(_Codes.plurals(text)))
 	var tags := ""
 	if text.contains("\\G") or text.contains("\\g"):
 		tags += "[money]"
@@ -281,34 +272,6 @@ func _gendered(found: RegExMatch) -> String:
 	return "{flag:%s?%s|%s}" % [GIRL, forms[0], forms[1] if forms.size() > 1 else ""]
 
 
-## Studio's plural branch `[VAR NUMBRNCH(000n,PPSS)]`: of the text after it,
-## its first `SS` letters said for one, the next `PP` for more, as the
-## reference reads it: `{plural_n?more|one}`, `plural_n` set by a script
-## (`text.set_plural`).
-func _plural_branch(found: RegExMatch) -> String:
-	var index := found.get_string(1).hex_to_int()
-	var lengths := found.get_string(2).hex_to_int()
-	var after := found.get_string(3)
-	var one := after.substr(0, lengths & 0xFF)
-	var more := after.substr(lengths & 0xFF, lengths >> 8)
-	return (
-		"{plural_%d?%s|%s}%s" % [index, more, one, after.substr((lengths & 0xFF) + (lengths >> 8))]
-	)
-
-
-## Studio's `[VAR NAME(000n)]`: the value `name_n`, as the Studio layer reads it.
-func _var(found: RegExMatch) -> String:
-	var value_name := found.get_string(1).to_lower()
-	# A code of digits alone (a format code: an article, a particle) shows
-	# nothing, with an argument or not.
-	if value_name.is_valid_int():
-		return ""
-	var index := found.get_string(2).get_slice(",", 0).strip_edges()
-	if index.is_valid_hex_number():
-		value_name += "_%d" % index.hex_to_int()
-	return "{%s}" % value_name
-
-
 ## The properties of `:[name=…;align=…]:` as the engine's tags.
 func _properties(properties: String) -> String:
 	var tags := ""
@@ -378,7 +341,7 @@ func _markers(text: String) -> String:
 			if colored:
 				result += "[color=#%s]" % _color(found.get_string(1).to_int()).to_html(false)
 		elif not found.get_string(2).is_empty():
-			result += "[pause=%s]" % String.num(found.get_string(2).to_int() / 60.0, 3)
+			result += _Codes.pause(found.get_string(2).to_int())
 		elif not found.get_string(3).is_empty():
 			while not styles.is_empty():
 				result += "[/%s]" % styles.pop_back()

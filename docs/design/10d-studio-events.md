@@ -71,7 +71,10 @@ game lists in *Project Settings → Localization* (the importer says so); its
 import takes the words as written (`unescape_translations` off), as Studio's
 own words may hold a backslash.
 
-Studio's codes, in the order Studio reads them:
+Studio's codes, in the order Studio reads them. The `[VAR …]` codes, the
+branches and `[WAIT n]` are converted by `studio_codes.gd`, the one converter
+the game's texts (`text_tokens`) and the engine's labels said with Studio's
+words use too:
 
 | Studio | Engine |
 |---|---|
@@ -87,6 +90,7 @@ Studio's codes, in the order Studio reads them:
 | `[VAR NAME(000n)]` | `{name_n}`, as the Studio layer reads it |
 | `[VAR NUMBRNCH(000n,PPSS)]` and the text after it | `{plural_n?more\|one}`: its first `SS` letters for one, the next `PP` for more, as the reference reads them; `plural_n` set by a script's `text.set_plural` |
 | `[VAR ITEMPLUR0]`, `[VAR iCOLOR2(0001)]` | nothing: the reference never sets them |
+| `[VAR GENDBR(00FF,GGBB)]` and the text after it | `{flag:switch_1?girl\|boy}`: its first `BB` letters for a boy, the next `GG` for a girl |
 | a message of Studio's lines alone, one a row | one key, `dialogs.<file>.<a>+<b>`, their words joined in each language |
 | `:[name=Ann,2]:`, `align`, `lookto` | `[speaker=Ann][speaker_color=#…]`, `[align=…]`, `[look_to=…]` |
 | `\G`, `\g` | `[money]`: the money beside the box (feature 27, step 12) |

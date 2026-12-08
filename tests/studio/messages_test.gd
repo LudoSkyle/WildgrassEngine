@@ -150,6 +150,11 @@ func test_studio_s_plural_branches_and_item_plural_marks_as_the_reference_reads_
 		. is_equal("Baie{plural_3?s|} récoltée{plural_3?s|} ici")
 	)
 	assert_str(_converted("A[VAR NUMBRNCH(000A,0201)]xyz.")).is_equal("A{plural_10?yz|x}.")
+	# A gender branch, as the game's own texts read it: the boy's letters
+	# first, then the girl's.
+	assert_str(_converted("Go, [VAR GENDBR(00FF,0806)]fistonma fille!")).is_equal(
+		"Go, {flag:switch_1?ma fille|fiston}!"
+	)
 	assert_str(_converted("Planted [VAR iCOLOR2(0001)][VAR ITEM2(0001)]!")).is_equal(
 		"Planted {item2_1}!"
 	)
