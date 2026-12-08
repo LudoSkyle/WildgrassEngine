@@ -78,6 +78,9 @@ func _initialize() -> void:
 	var daytime := importer.write_daytime_config()
 	if not daytime.is_empty():
 		print("the moments' switches: %s" % daytime)
+	var weather := importer.write_weather_config()
+	if not weather.is_empty():
+		print("the weather on every map: %s" % weather)
 	for problem in importer.problems:
 		printerr(problem)
 	quit(0 if importer.problems.is_empty() else 1)

@@ -1,6 +1,6 @@
-## The weather of the maps outside: the one on, a map's own, and the
-## weathers known (registered, then `res://weather/<id>.tres`, then what
-## sources give; `none`, the engine's).
+## The weather of the maps outside (of every map, as the `weather` config
+## says): the one on, a map's own, and the weathers known (registered, then
+## `res://weather/<id>.tres`, then what sources give; `none`, the engine's).
 class_name WgWeatherService
 extends RefCounted
 
@@ -10,9 +10,10 @@ signal changed(old: StringName, new: StringName)
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _Catalog := preload("res://addons/wildgrass/pokemon/catalog.gd")
+const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
-## What draws the weather, under the maps' host, on maps outside.
+## What draws the weather, under the maps' host.
 var layer: WgWeatherLayer
 ## The day and night the sun's tone fades with.
 var daytime: WgDaytimeService
@@ -21,19 +22,32 @@ var current: StringName = &"none":
 	set(value):
 		current = value
 		_tell()
+## How strong the weather on is, 0 to 9 (an event's): how many of its
+## particles fall and how opaque its layer (`WgWeatherLayer.power`).
+var power := 9:
+	set(value):
+		power = clampi(value, 0, 9)
+		_refresh()
 
 var _catalog: _Catalog
 var _none: WgWeather
 var _maps: WgMapsService
 var _shown: StringName = &"none"
+var _config: _ConfigRegistry
 
 
-func _init(paths: _Paths, logger: _Log) -> void:
+func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry) -> void:
 	log = logger
+	_config = config_registry
 	_catalog = _Catalog.new(paths, logger, &"weather", WgWeather, &"weather", "weather")
 	_none = WgWeather.new()
 	_none.id = &"none"
 	_none.name = "wg.weather.clear"
+
+
+## The `weather` config.
+func config() -> WgWeatherConfig:
+	return _config.get_config(&"weather") as WgWeatherConfig
 
 
 ## Makes `weather` known by its id; it wins over a resource or a source's.
@@ -104,7 +118,8 @@ func _tell() -> void:
 		_refresh()
 
 
-## The layer draws the weather shown on a map outside, nothing inside.
+## The layer draws the weather shown on a map outside, nothing inside; on
+## every map if the config says so.
 func _refresh() -> void:
 	if _maps == null or not is_instance_valid(_maps.host):
 		return
@@ -112,5 +127,7 @@ func _refresh() -> void:
 		layer = WgWeatherLayer.new()
 		_maps.host.add_child(layer)
 	layer.daytime = daytime
+	layer.power = power
 	var map: WgMap = _maps.current
-	layer.show_weather(weather() if map != null and map.outside else null)
+	var drawn := map != null and (map.outside or not config().outside_only)
+	layer.show_weather(weather() if drawn else null)

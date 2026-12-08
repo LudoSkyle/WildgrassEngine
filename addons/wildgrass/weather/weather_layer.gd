@@ -19,9 +19,14 @@ var weather: WgWeather
 var daytime: _Daytime
 ## The view, in the layer's coordinates.
 var view := Rect2(0, 0, 320, 240)
+## How strong the weather is, 0 to 9: (power + 1) tenths of its particles
+## fall, rounded up, and a layer by power shows as opaque.
+var power := 9
 var sprites: Array[Sprite2D] = []
 var tiles: Array[Sprite2D] = []
 var tone_rect: ColorRect
+## The weather's own particle scene, drawn; null without one.
+var scene: Node2D
 
 var _places: PackedVector2Array = []
 var _lives: PackedFloat64Array = []
@@ -32,6 +37,7 @@ var _tile_origin := Vector2.ZERO
 var _pulse := 0.0
 var _pulse_way := 1.0
 var _rng := RandomNumberGenerator.new()
+var _scene_from: PackedScene
 
 
 func _init() -> void:
@@ -58,7 +64,11 @@ func seed(value: int) -> void:
 ## Draws `next`, its particles born again.
 func show_weather(next: WgWeather) -> void:
 	weather = next
-	var count := next.particle_count if next != null and not next.particles.is_empty() else 0
+	var count := (
+		ceili(next.particle_count * share())
+		if next != null and not next.particles.is_empty()
+		else 0
+	)
 	while sprites.size() > count:
 		var gone: Sprite2D = sprites.pop_back()
 		gone.queue_free()
@@ -87,8 +97,15 @@ func show_weather(next: WgWeather) -> void:
 		tiles.append(tile)
 	for tile in tiles:
 		tile.texture = picture
+		tile.modulate.a = share() if next.layer_by_power else 1.0
+	_show_scene(next.particles_scene if next != null else null)
 	_pulse = 0.0
 	_pulse_way = 1.0
+
+
+## The share of the weather the power shows: a tenth at 0, all at 9.
+func share() -> float:
+	return (clampi(power, 0, 9) + 1) / 10.0
 
 
 ## Where the view is: the camera's, else the viewport's.
@@ -112,7 +129,34 @@ func advance(delta: float) -> void:
 		sprites[rank].modulate.a = _shown[rank]
 	if not tiles.is_empty():
 		_drift(delta)
+	if scene != null:
+		scene.position = view.position
 	_tone(delta)
+
+
+## The weather's own scene drawn, kept if it is the one already drawn, so a
+## rain goes on falling from map to map; its GPU emitters given the power's
+## share.
+func _show_scene(packed: PackedScene) -> void:
+	if scene != null and packed != _scene_from:
+		scene.queue_free()
+		scene = null
+	_scene_from = packed
+	if packed != null and scene == null:
+		var made := packed.instantiate()
+		scene = made as Node2D
+		if scene == null:
+			made.free()
+			return
+		scene.position = view.position
+		add_child(scene)
+	if scene == null:
+		return
+	var nodes: Array[Node] = scene.find_children("*", "", true, false)
+	nodes.append(scene)
+	for node in nodes:
+		if node is GPUParticles2D:
+			(node as GPUParticles2D).amount_ratio = share()
 
 
 ## Particle `rank` born again: a splash anywhere in the view, a drop where it
@@ -131,6 +175,14 @@ func _born(rank: int) -> void:
 		)
 		_lives[rank] = (30 + _rng.randi_range(0, 19)) * 0.01
 		_shown[rank] = 0.0
+		return
+	if weather.fade_seconds > 0.0:
+		_places[rank] = Vector2(
+			origin.x - w + _rand(size.x + w * 2.0), origin.y - h + _rand(size.y + h * 2.0)
+		)
+		_lives[rank] = INF
+		# Born first at any moment of its fade, so they do not fade as one.
+		_shown[rank] = 1.0 if _shown[rank] > 0.0 else _rng.randf_range(0.25, 1.0)
 		return
 	var velocity := weather.particle_velocity
 	var slope := velocity.x / velocity.y if velocity.y != 0.0 else INF
@@ -160,6 +212,8 @@ func _move(rank: int, delta: float) -> void:
 	if weather.is_splash(rank):
 		_shown[rank] = 1.0 if _lives[rank] < 0.2 else 0.0
 		return
+	if weather.fade_seconds > 0.0:
+		_shown[rank] -= delta / weather.fade_seconds
 	var step := weather.particle_velocity * delta
 	var place := _places[rank] + step
 	var origin := view.position
@@ -187,19 +241,20 @@ func _move(rank: int, delta: float) -> void:
 func _drift(delta: float) -> void:
 	var tile_size := Vector2(tiles[0].texture.get_size())
 	var origin := view.position
-	_tile_origin += weather.layer_velocity * delta
-	while _tile_origin.x < origin.x - tile_size.x:
-		_tile_origin.x += tile_size.x
-	while _tile_origin.x > origin.x:
-		_tile_origin.x -= tile_size.x
-	while _tile_origin.y < origin.y - tile_size.y:
-		_tile_origin.y += tile_size.y
-	while _tile_origin.y > origin.y:
-		_tile_origin.y -= tile_size.y
+	# Held to the view: its origin kept from the view's corner, not the map's.
+	var anchor := origin if weather.layer_fixed else Vector2.ZERO
+	var start := _tile_origin + weather.layer_velocity * delta + anchor
+	while start.x < origin.x - tile_size.x:
+		start.x += tile_size.x
+	while start.x > origin.x:
+		start.x -= tile_size.x
+	while start.y < origin.y - tile_size.y:
+		start.y += tile_size.y
+	while start.y > origin.y:
+		start.y -= tile_size.y
+	_tile_origin = start - anchor
 	for index in tiles.size():
-		var place := (
-			_tile_origin.round() + Vector2(index % _tiles_wide, index / _tiles_wide) * tile_size
-		)
+		var place := start.round() + Vector2(index % _tiles_wide, index / _tiles_wide) * tile_size
 		if place.x - origin.x < -tile_size.x:
 			place.x += _tiles_wide * tile_size.x
 		if place.y - origin.y > view.size.y:
@@ -214,7 +269,7 @@ func _tone(delta: float) -> void:
 		if (_pulse_way > 0.0 and _pulse > weather.pulse) or (_pulse_way < 0.0 and _pulse < 0.0):
 			_pulse_way = -_pulse_way
 		_pulse += _pulse_way * weather.pulse * delta / weather.pulse_seconds
-		tone += Vector3(_pulse, _pulse, _pulse / 2.0)
+		tone += weather.pulse_channels * _pulse
 	if weather.sunlight and daytime != null:
 		tone *= 1.0 - daytime.map_light()
 	var material := tone_rect.material as ShaderMaterial

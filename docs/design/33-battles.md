@@ -2348,35 +2348,66 @@ reference's class, but where *Step 6's choices* say otherwise.
 - Words `wg.battle.hurt_by_item` (19:1044) and `wg.battle.rocky_helmet`
   (19:424).
 
-**Batch 6fb, as planned.** The items of a choice and of the turn:
-- A hook `on_move_disabled_check(battle, user, move)` of every battler
-  on the field's effects: a non-empty answer refuses `move`. The
-  player's choice is refused with the item's banner and "{pokemon}
-  cannot use {move}!" (19:911-913); the AI leaves it out; with nothing
-  left, Struggle. Used anyway (Encore…): "But it failed!".
-- Choice items: once the holder used a move since it came onto the
-  field (its history's last move but Struggle, a move tried counted),
-  the others are refused. Assault Vest: status moves refused.
-- Quick Claw: a draw of 20 % for each battler holding it, each turn,
-  in its priority; a success acts first in its priority, and "{pokemon}'s
-  {item} let it move first!" (19:1031-1033) just before its action.
-- A hook `on_pre_drain(battle, user, target, move)`: Big Root × 1.3 to a
-  drain of the holder's moves, and of Leech Seed's.
-- White Herb: once an action is over (`on_post_action_event`), and once
-  battlers came onto the field (Intimidate), the holder with a stage
-  below 0: the item's banner, "{pokemon} returned its status to normal
-  using its {item}!" (19:1016-1018), every lowered stage back at 0 (Shell
-  Smash's two), the herb used up.
-- Persim Berry: the holder confused: the berry's use (the bag's rule,
-  `item_rules.gd`, through the battle's `heal` item use) cures it, "{pokemon}
-  snapped out of its confusion." (19:351-353, `wg.battle.snapped_out`),
-  the berry used up. Not
-  under a foe's Unnerve.
-- Cursed Body (step 6e'): a move of another that hit the holder, 3
-  times in 10: that move disabled for 4 turns (Disable's effect, the
-  choice refused as above), its banner and Disable's words.
-- A Mega Stone never changes hands from its own species
-  (`held_by_species`: Latias's Latiasite, Latios's Latiosite).
+**Batch 6fb, as built.** The moves refused, as the reference's:
+- A hook `on_move_disabled_check(battle, user, move)` answers the events
+  that refuse `move` to `user` (a banner, words), never saying them;
+  `move_refusal()` of `battle_field.gd` asks the effects of every battler
+  on the field, in their order on the field, nothing drawn (each choice
+  menu asks it). `usable_moves()` leaves a refused move out, so the
+  menu, the wild AI and Struggle agree: with nothing left, Struggle. The
+  player's choice of a refused move says its events and is not taken.
+- Choice Band, Choice Specs, Choice Scarf: once the holder used a move
+  since it came onto the field (its history's last move but Struggle, a
+  move tried counted; one used on the turn it came is not), any other is
+  refused: the item's banner, "{pokemon} cannot use {move}!"
+  (19:911-913). Assault Vest: the holder's status moves, the same.
+  Used anyway (a choice made before the item came, by Trick): "{pokemon}
+  used {move}!", "But it failed!" (`on_move_prevention_user`), no PP.
+- Disable's effect (`effects/disable.gd`): on its holder, the move
+  refused 4 turns (counted at the end of each), "{pokemon}'s {move} is
+  disabled!" (19:595-597) when chosen or used anyway (a rampage stops);
+  as it ends, "{pokemon}'s move is no longer disabled!" (19:598-600); gone
+  as the holder leaves. The move Disable: later.
+- Cursed Body: a move of another that hit the holder (any move, as the
+  games: the reference asks for contact), the holder standing, its user
+  standing, not Struggle, the user without a move disabled (the
+  reference reads the holder's), 3 times in 10: its banner, that move
+  disabled, "{pokemon}'s {move} was disabled!" (19:592-594). Nothing
+  drawn otherwise.
+- Words `wg.battle.cannot_use` (19:911), `wg.battle.disabled` (19:592),
+  `wg.battle.is_disabled` (19:595), `wg.battle.disable_ended` (19:598).
+
+**Batch 6fc, as built.** The items of the turn:
+- A hook `on_speed_bypass_check(battle, user, move)`: the events that
+  let `user`'s move go first in its priority this turn; the battler's
+  effects asked as the turn's actions are made (`first_in_priority()` of
+  `battle_field.gd`). Sorted after the priority, before the Speed; the
+  events said just before its action.
+- Quick Claw: 2 times in 10, drawn for its holder only (no draw without
+  one): "{pokemon}'s {item} let it move first!" (19:1031-1033), no
+  banner. The reference draws for one battler at most, never the first
+  in order, and says it as the turn starts.
+- A hook `on_pre_drain(battle, user, target, move)` of both's effects,
+  nothing drawn: their product times the HP drained, rounded down after,
+  as the reference's. Big Root: × 1.3 to its holder's moves.
+- After each entry onto the field, as after each action, every effect
+  on the field is told (`on_post_action_event`, at the end of `enter()`
+  of `battle_field.gd`).
+- White Herb: then, the holder standing on the field with a stage below
+  0 (an Intimidate as it enters, faster or slower; a Growl): the item's
+  banner, "{pokemon} returned its status to normal using its {item}!"
+  (19:1016-1018), every lowered stage at 0 (the raised ones kept), the
+  herb used up.
+- Persim Berry (`items/cure_berry.gd`): as the holder, standing, is given
+  a status its berry cures (its data's `statuses`: confusion), the berry
+  used up, then its use, Pluck's (`eat()` of `battle_items.gd`: the bag's
+  `heal` use, `item_rules.gd` untouched): "{pokemon} snapped out of its
+  confusion." (19:351-353). No banner, as the reference's.
+- A Mega Stone: `can_lose()` keeps on its holder the item one of its
+  form's evolutions asks by its `mega` condition, as the reference's
+  `holds_own_megastone?`; no list of species.
+- Words `wg.battle.quick_claw` (19:1031) and `wg.battle.white_herb`
+  (19:1016).
 
 ### Step 6's choices
 

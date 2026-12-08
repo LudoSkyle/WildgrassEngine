@@ -61,7 +61,36 @@ func on_switch_event(_battle: WgBattle, _who: WgBattler, _with: WgBattler) -> vo
 	pass
 
 
+## Why `user` cannot use `move` (Choice items, Assault Vest, Disable):
+## the events to say when the player chooses it (a banner, words), never
+## said here; empty when it can. Asked of every battler on the field's
+## effects, as the menu, the AI and the choice ask (`move_refusal()` of
+## `battle_field.gd`, step 6f); refused, the move is left out, and with
+## none left, Struggle.
+func on_move_disabled_check(
+	_battle: WgBattle, _user: WgBattler, _move: WgMove
+) -> Array[WgBattleEvent]:
+	return []
+
+
+## Whether `user`'s `move` goes first in its priority this turn (Quick
+## Claw: drawn as the turn's actions are sorted): the events said just
+## before its action; empty when it does not (`first_in_priority()` of
+## `battle_field.gd`, step 6fc).
+func on_speed_bypass_check(
+	_battle: WgBattle, _user: WgBattler, _move: WgMove
+) -> Array[WgBattleEvent]:
+	return []
+
+
+## A drain by `user`'s `move` from `target` (Giga Drain), times this (Big
+## Root), as the reference's `on_pre_drain`; asked of both's effects.
+func on_pre_drain(_battle: WgBattle, _user: WgBattler, _target: WgBattler, _move: WgMove) -> float:
+	return 1.0
+
+
 ## `user` tries to use `move`: `PREVENT` stops it (its message given).
+## Asked of the user's own effects only.
 func on_move_prevention_user(
 	_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove
 ) -> StringName:
@@ -286,7 +315,8 @@ func on_move_ability_immunity(
 	return false
 
 
-## After each action (Water Veil's cure).
+## After each action, and after each entry onto the field (`enter()` of
+## `battle_field.gd`): Water Veil's cure, White Herb.
 func on_post_action_event(_battle: WgBattle) -> void:
 	pass
 

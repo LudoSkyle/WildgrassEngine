@@ -61,14 +61,20 @@ to one, nothing left out.
 A message `3, 30 …` (Studio's dialog file `Data/Text/Dialogs/3.csv`, line
 30) or a choice `\t[11, 27]` (file `100011.csv`, line 27) is the key
 `dialogs.3.30`, `dialogs.100011.27`; words written in the event itself are
-converted and kept in it. Each key's words, in each language of Studio's
-files that Godot knows (an untranslated cell: the fallback language's, else
-the first), are written into `<maps>/dialogs.csv`, a translation file the
+converted and kept in it. The files are read as the game reads them
+(`studio_dialog_files.gd`, one reader for both): an `index` column first is
+not a language, and an empty line keeps its number, so `dialogs.3.30` names
+the same words as `{text:3:30}`. Each key's words, in each language of
+Studio's files that Godot knows (an untranslated cell: the fallback
+language's, else the first), are written into `<maps>/dialogs.csv`, a translation file the
 game lists in *Project Settings → Localization* (the importer says so); its
 import takes the words as written (`unescape_translations` off), as Studio's
 own words may hold a backslash.
 
-Studio's codes, in the order Studio reads them:
+Studio's codes, in the order Studio reads them. The `[VAR …]` codes, the
+branches and `[WAIT n]` are converted by `studio_codes.gd`, the one converter
+the game's texts (`text_tokens`) and the engine's labels said with Studio's
+words use too:
 
 | Studio | Engine |
 |---|---|
@@ -84,6 +90,7 @@ Studio's codes, in the order Studio reads them:
 | `[VAR NAME(000n)]` | `{name_n}`, as the Studio layer reads it |
 | `[VAR NUMBRNCH(000n,PPSS)]` and the text after it | `{plural_n?more\|one}`: its first `SS` letters for one, the next `PP` for more, as the reference reads them; `plural_n` set by a script's `text.set_plural` |
 | `[VAR ITEMPLUR0]`, `[VAR iCOLOR2(0001)]` | nothing: the reference never sets them |
+| `[VAR GENDBR(00FF,GGBB)]` and the text after it | `{flag:switch_1?girl\|boy}`: its first `BB` letters for a boy, the next `GG` for a girl |
 | a message of Studio's lines alone, one a row | one key, `dialogs.<file>.<a>+<b>`, their words joined in each language |
 | `:[name=Ann,2]:`, `align`, `lookto` | `[speaker=Ann][speaker_color=#…]`, `[align=…]`, `[look_to=…]` |
 | `\G`, `\g` | `[money]`: the money beside the box (feature 27, step 12) |

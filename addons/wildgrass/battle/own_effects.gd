@@ -84,6 +84,7 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"dry_skin": preload("res://addons/wildgrass/battle/abilities/dry_skin.gd"),
 	&"effect_spore": preload("res://addons/wildgrass/battle/abilities/effect_spore.gd"),
 	&"poison_point": _PoisonPoint,
+	&"cursed_body": preload("res://addons/wildgrass/battle/abilities/cursed_body.gd"),
 	&"rattled": preload("res://addons/wildgrass/battle/abilities/rattled.gd"),
 	&"weak_armor": preload("res://addons/wildgrass/battle/abilities/weak_armor.gd"),
 	&"stamina": preload("res://addons/wildgrass/battle/abilities/stamina.gd"),
@@ -149,6 +150,10 @@ const ITEMS: Dictionary[StringName, GDScript] = {
 	&"electric_gem": preload("res://addons/wildgrass/battle/items/gem.gd"),
 	&"focus_sash": preload("res://addons/wildgrass/battle/items/focus_sash.gd"),
 	&"rocky_helmet": preload("res://addons/wildgrass/battle/items/rocky_helmet.gd"),
+	&"quick_claw": preload("res://addons/wildgrass/battle/items/quick_claw.gd"),
+	&"big_root": preload("res://addons/wildgrass/battle/items/big_root.gd"),
+	&"white_herb": preload("res://addons/wildgrass/battle/items/white_herb.gd"),
+	&"persim_berry": preload("res://addons/wildgrass/battle/items/cure_berry.gd"),
 }
 
 

@@ -22,6 +22,7 @@ func deal_damage(
 			user,
 			target,
 			dealt,
-			battle.config.drain_factors.get(String(move.id), battle.config.drain_factor)
+			battle.config.drain_factors.get(String(move.id), battle.config.drain_factor),
+			move
 		)
 	return true

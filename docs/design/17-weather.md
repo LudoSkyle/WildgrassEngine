@@ -17,12 +17,17 @@ are the game's.
 | `category` | `none`, `rain`, `hail`, `sandstorm`, `sun`, `fog`: what battles will read |
 | `particles` | the pictures that fall; a particle's picture follows its rank |
 | `particle_velocity` | pixels per second, along which they fall: the slope of their pictures |
-| `particle_count` | 60 |
+| `particle_count` | 60, at full power (below) |
 | `splashes`, `splash_share` | a splash's pictures, and the share of particles that are splashes (rain: half) |
 | `floating` | snow: each fall wavers, faster low on the screen, a step aside |
+| `fade_seconds` | seconds a particle takes to fade out (0: it does not); a fading particle is born anywhere in the view and again once a quarter shown, first at any moment of its fade (Studio's snow: 255 / 8 ticks) |
+| `particles_scene` | a scene of the game's own drawing particles, a `Node2D` (a `GPUParticles2D` whose drops end in a splash, say); see below |
 | `layer`, `layer_velocity` | a picture tiled over the map, drifting (fog, a blizzard, sand) |
+| `layer_fixed` | the layer held to the view, not to the map (a fog over the screen) |
+| `layer_by_power` | the layer as opaque as the power says (a fog); false: fully (sand) |
 | `tone`, `gray` | added to the screen (a `Vector3`, each channel -1 to 1), and taken from it first, 0 to 1 (a rain: -30 / 255 each, gray 10 / 255) |
 | `pulse`, `pulse_seconds` | the tone's strength beating (the sun) |
+| `pulse_channels` | how much of the beat each channel takes, red, green, blue (1, 1, 0.5; Studio's sun: blue only) |
 | `sunlight` | the tone fades as night falls (the sun) |
 
 Found as species are: registered, else `res://weather/<id>.tres` (paths,
@@ -39,13 +44,28 @@ nothing tints.
   where it falls.
 - **A splash** follows no drop: placed at random, it lives 0.3 to 0.5
   seconds and shows only its last 0.2.
+- **The power**, 0 to 9 (an event's, `Wildgrass.weather.power`, 9 at the
+  start): (power + 1) tenths of the particles fall, rounded up, and a
+  layer by power (`layer_by_power`) shows as opaque; another layer is
+  opaque (Studio's sand). Studio's weather: 61 particles, 49 at power 7,
+  as its sprites `min((p + 1) × 6, 60) + 1`; its fog as opaque.
+- **A weather's own particle scene** (`particles_scene`) is drawn beside
+  its particles: kept on the view's corner, its particles living in the
+  map (its emitters' `local_coords` off); each `GPUParticles2D`'s
+  `amount_ratio` is the power's share. Shown again (a new map, a new
+  power), the same scene is kept and goes on falling. What Godot's
+  particles do that the engine's do not, such as a drop ending in its
+  splash (a sub-emitter at the end), is the scene's. A root not a `Node2D`
+  is left out.
 - **The layer** tiles enough copies to cover the view plus one row and one
   column, put back as they leave it.
 - **The tone** reads the screen already drawn: it takes the day's tint off
   (feature 16, `day_tint`), adds the weather's tone to the world as it is by
   day, and puts the day's tint back, so rain darkens night in proportion as
   it does day. The sun's fades as night falls (`1 - night_light`).
-- Only on a map outside (feature 16); never on screens. `WgWeatherLayer`,
+- Only on a map outside (feature 16), unless the `weather` config's
+  `outside_only` (true) is false: then on every map; never on screens.
+  `WgWeatherLayer`,
   under the maps' host above the maps (`z_index` 51), draws it
   (`Wildgrass.weather.layer`): `show_weather()`, `view` (the camera's),
   `advance(delta)`, `seed()`.
@@ -70,7 +90,9 @@ Studio names six weathers by number, its pictures in its engine, not in its
 project: a Studio project writes its `WgWeather` resources with its own
 pictures. Studio's numbers become the engine's ids: 0 `none`, 1 `rain`,
 2 `sun`, 3 `sandstorm`, 4 `snow`, 5 `fog`; a zone's `forcedWeather` becomes
-its maps' `weather` with the map importer.
+its maps' `weather` with the map importer. The reference draws its weather
+on every map: the import writes the `weather` config's `outside_only` false
+(a game's own kept).
 
 ## Pokémon Mirage, step by step
 
@@ -106,4 +128,11 @@ born again after their distance; drops born around the view, splashes
 shown only at the end; particles anchored when the view moves; snow
 floating; the layer tiling the view plus one and drifting; the tone set,
 shown, hidden without one; the sun beating and gone at night; the weather
-on maps outside only.
+on maps outside only, on every map as the config says; the Studio import's
+`weather` config, a game's own kept; the power's tenths of particles and of a
+layer by power, given by the service and an event; a fading particle born in the
+view, first at any moment of its fade, and again once a quarter shown; a
+layer held to the view; the beat by
+channel; a weather's own particle scene on the view's corner, given the
+power's share, kept when shown again, freed for another, a root not a
+`Node2D` left out.

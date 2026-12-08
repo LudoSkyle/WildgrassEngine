@@ -395,6 +395,13 @@ func write_daytime_config() -> String:
 	return _write_config(path, _StudioDaytime.config())
 
 
+## Writes the `weather` config: the reference draws its weather on every
+## map, not only outside; a game with its own keeps it. Returns its path, or
+## "".
+func write_weather_config() -> String:
+	return _write_or_add(_paths.resolve(&"config", "weather.json"), {"outside_only": false})
+
+
 ## Writes the `summary` config's contest and ribbons pages and its
 ## conditions' limit as the project's settings say; a game with its own gets
 ## those it lacks. Returns its path, or "".

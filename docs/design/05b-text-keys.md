@@ -426,6 +426,12 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
 | `wg.battle.hurt_by_item` | {pokemon} is hurt by its {item}! (Life Orb) | `100019:1044` |
 | `wg.battle.rocky_helmet` | {pokemon} was hurt by the Rocky Helmet! | `100019:424` |
+| `wg.battle.cannot_use` | {pokemon} cannot use {move}! (Choice items) | `100019:911` |
+| `wg.battle.disabled` | {pokemon}’s {move} was disabled! (Cursed Body) | `100019:592` |
+| `wg.battle.is_disabled` | {pokemon}’s {move} is disabled! | `100019:595` |
+| `wg.battle.disable_ended` | {pokemon}’s move is no longer disabled! | `100019:598` |
+| `wg.battle.quick_claw` | {pokemon}’s {item} let it move first! (Quick Claw) | `100019:1031` |
+| `wg.battle.white_herb` | {pokemon} returned its status to normal using its {item}! (White Herb) | `100019:1016` |
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away) | `100019:767` |
 | `wg.battle.schooling` | {pokemon} formed a school! (Schooling) | `100059:1864` |
 | `wg.battle.schooling.ended` | {pokemon} stopped schooling! | `100059:1868` |

@@ -106,7 +106,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	daytime.follow(maps)
 	zones = make(&"zones", WgZonesService, [paths, log, maps, screens, texts, screen_layer])
 	zones.config = config
-	weather = make(&"weather", WgWeatherService, [paths, log])
+	weather = make(&"weather", WgWeatherService, [paths, log, config])
 	screen = make(&"screen", WgScreenService, [log, config])
 	# A local: a lambda reaching a field would hold this object, and with it
 	# every service, as long as the maps live.
@@ -293,6 +293,7 @@ func _register_configs() -> void:
 	config.register(&"battle", WgBattleConfig, "battle")
 	config.register(&"audio", WgAudioConfig, "audio")
 	config.register(&"daytime", WgDaytimeConfig, "daytime")
+	config.register(&"weather", WgWeatherConfig, "weather")
 	config.register(&"berries", WgBerriesConfig, "berries")
 	config.register(&"footprints", WgFootprintsConfig, "footprints")
 	config.register(&"reflections", WgReflectionsConfig, "reflections")
