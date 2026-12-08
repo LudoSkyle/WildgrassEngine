@@ -70,7 +70,10 @@ func _press(action: String) -> void:
 	var event := InputEventAction.new()
 	event.action = action
 	event.pressed = true
+	# Any crossfade over: the key reaches the screen, one it starts ends.
+	_world.screens.advance(1.0)
 	_world.screens.handle_input(event)
+	_world.screens.advance(1.0)
 
 
 func test_studio_s_window_where_the_reference_places_it_its_icon_moving() -> void:

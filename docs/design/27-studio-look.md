@@ -1143,13 +1143,50 @@ here.
   left) and not at all when it aligns right (the text stops that far from
   the edge); here both keep to the room left.
 
+## Step 16: crossfades between screens
+
+Studio's screens come and go as the reference's do, through the engine's
+crossfades (feature 0): the picture shown before held still and mixed
+into the next, tick by tick. The reference holds the screen it leaves
+(`Graphics.freeze`) and mixes it into the new one over 16 ticks
+(`Graphics.transition(16)`, its screens' default), but its menu, which
+slides instead and holds nothing.
+
+| From → to | The reference, here the same |
+|---|---|
+| The map → a screen (an event's party, bag, naming…) | the map mixed into the screen, 16 ticks |
+| A screen → the map | 16 ticks |
+| A screen → another (party → summary, bag → party) and back | 16 ticks |
+| The map → the menu → the map | none: the menu slides |
+| The menu → an entry's screen | the menu slides out, then the screen at once: nothing held to mix |
+| An entry's screen → the menu | 8 ticks into the map, then the menu slides in |
+
+The screens: the party, the bag, the summary, the Pokédex's list, the
+options, saving, loading, naming and choosing the move to forget, 16
+ticks each (`crossfade`); the menu takes them back in 8
+(`crossfade_back`). Not the level-up window (a window there, not a
+screen), nor the Pokédex's entry (a page of the list's screen there).
+
+### Against Studio's pictures
+
+`rafale-options-vers-menu`: each frame between the options and the map
+is their mix, linear, 0.28 to 0.99 from 147 to 245 ms: 8 ticks (139 ms
+measured); the menu's slide starts some 60 ms later. `rafale-menu-vers-
+options`: the menu's slide, then the options at once, no frame mixed.
+The 16 ticks into and out of a screen over the map are read from the
+reference's code; no burst of them taken yet.
+
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
   with the shops.
 - The menu's trainer card entry: with the trainer card.
-- The crossfades between screens (Studio's 16 frames into a screen, 8
-  back to the menu): a step of their own, for every screen.
+- The menu ended by its entry (saved, the language changed, a move used
+  on the map): the reference's bare `Graphics.transition` there has a
+  length its native code sets, not read; here the 8 ticks of coming back.
+- The evolution's crossfades (after a battle, the reference keeps the
+  battle from fading back between two evolutions) and the Pokédex's entry
+  opened by an event (a screen of its own there, 16 ticks): at once here.
 
 ## Checked
 
@@ -1206,6 +1243,11 @@ pixels at its edge); the blur against Studio's sum on every game pixel;
 pictures taken during the slides.
 
 ## Tests
+
+Crossfades: Studio's screens 16 ticks, the menu taking them back in 8, the
+level-up window, the Pokédex's entry and the evolution none; an entry's
+screen opening over the menu gone at once, going back in 8 ticks, the
+menu sliding in once it has gone.
 
 City images: the picture at the frame's corner inside its builder's
 margins, at the bottom and the top, the text and its shadow 62 pixels

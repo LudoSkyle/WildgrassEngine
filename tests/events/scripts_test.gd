@@ -120,18 +120,75 @@ func test_an_event_freed_by_a_list_before_its_turn_runs_nothing() -> void:
 	assert_bool(_world.story.has(&"switch_9")).is_false()
 
 
-func test_a_frame_compiles_ahead_no_longer_than_its_budget() -> void:
+func test_a_map_s_scripts_are_compiled_together_on_the_frame_after_its_build() -> void:
 	var said := WgEventScript.new()
-	said.source = 'set_flag(&"switch_6")'
-	_event(Vector2i(1, 1), [Events.page([said] as Array[WgEventCommand])] as Array[WgEventPage], 1)
-	_world.events.compile_budget_usec = 0
+	said.source = 'var shown = 4\nset_flag(&"switch_4")'
+	var other := WgEventScript.new()
+	other.source = 'var told = 5\nset_flag(&"switch_5")'
+	var asked := WgEventIf.new()
+	asked.kind = WgEventIf.Kind.SCRIPT
+	asked.source = 'not flag(&"switch_7")'
+	var again := WgEventScript.new()
+	again.source = said.source
+	var page := Events.page([said, other, asked, again] as Array[WgEventCommand])
+	var event := _event(Vector2i(1, 1), [page] as Array[WgEventPage], 1)
+	_world.events._on_map_built(_world.maps.current)
+	var scripts := _world.events.scripts
+	var keys: Array[String] = [
+		scripts._key(said.source, false),
+		scripts._key(other.source, false),
+		scripts._key(asked.source, true)
+	]
+	assert_bool(scripts._compiled.has(keys[0])).is_false()
+	_world.events.advance(1.0 / 60.0)
+	# One class holds them all, untyped lines and all: the context read once;
+	# a script met twice is in it once.
+	assert_int(scripts._together.size()).is_equal(1)
+	var held := scripts._together[0].get_script_constant_map().values()
+	assert_int(held.size()).is_equal(3)
+	for key in keys:
+		assert_bool(held.has(scripts._compiled.get(key))).is_true()
+	_world.events.start(event)
+	for _frame in 3:
+		_world.events.advance(1.0 / 60.0)
+	assert_bool(_world.story.has(&"switch_4") and _world.story.has(&"switch_5")).is_true()
+	assert_bool(_holds(asked.source, event)).is_true()
+
+
+func test_while_a_map_changes_its_scripts_wait_for_the_screen_covered() -> void:
+	var said := _script('set_flag(&"switch_4")')
+	var other := _script('set_flag(&"switch_5")')
+	var page := Events.page([said, other] as Array[WgEventCommand])
+	_event(Vector2i(1, 1), [page] as Array[WgEventPage], 1)
+	_world.events._on_map_built(_world.maps.current)
+	var scripts := _world.events.scripts
+	var key := scripts._key(said.source, false)
+	# The fade going out is played: nothing compiled in its frames.
+	_world.maps.is_changing = true
+	_world.events.advance(1.0 / 60.0)
+	assert_bool(scripts._compiled.has(key)).is_false()
+	_world.maps.covered.emit()
+	assert_bool(scripts._compiled.has(key)).is_true()
+	assert_int(scripts._together.size()).is_equal(1)
+	_world.maps.is_changing = false
+
+
+func test_a_script_compiled_before_its_map_is_not_compiled_again() -> void:
+	var said := _script('set_flag(&"switch_4")')
+	var other := _script('set_flag(&"switch_5")')
+	var told := _script('set_flag(&"switch_6")')
+	var scripts := _world.events.scripts
+	scripts.prepare(said.source, false)
+	var first := scripts._compiled[scripts._key(said.source, false)]
+	var page := Events.page([said, other, told] as Array[WgEventCommand])
+	_event(Vector2i(1, 1), [page] as Array[WgEventPage], 1)
 	_world.events._on_map_built(_world.maps.current)
 	_world.events.advance(1.0 / 60.0)
-	var scripts := _world.events.scripts
-	assert_bool(scripts._compiled.has(scripts._key(said.source, false))).is_false()
+	assert_object(scripts._compiled[scripts._key(said.source, false)]).is_same(first)
+	assert_int(scripts._together[0].get_script_constant_map().size()).is_equal(2)
 
 
-func test_a_map_s_scripts_are_compiled_ahead_a_few_each_frame() -> void:
+func test_a_script_that_does_not_compile_leaves_the_others_compiled_by_halves() -> void:
 	var said := WgEventScript.new()
 	said.source = 'set_flag(&"switch_4")'
 	var broken := WgEventScript.new()
@@ -144,22 +201,24 @@ func test_a_map_s_scripts_are_compiled_ahead_a_few_each_frame() -> void:
 	page.move_route = WgMoveRoute.new()
 	page.move_route.steps = [step]
 	var event := _event(Vector2i(1, 1), [page] as Array[WgEventPage], 1)
-	# Time enough, however busy the machine: what is compiled, not how fast.
-	_world.events.compile_budget_usec = 1000000000
 	_world.events._on_map_built(_world.maps.current)
-	await (
-		assert_error(func() -> void: _world.events.advance(1.0 / 60.0))
-		. is_runtime_error("Parse Error: Expected parameter name.")
-	)
 	var scripts := _world.events.scripts
+	var advance := func() -> void: _world.events.advance(1.0 / 60.0)
+	# All three together, then the lone first, then the other two, then each.
+	for fails: bool in [true, false, true, true, false]:
+		if fails:
+			await assert_error(advance).is_runtime_error("Parse Error: Expected parameter name.")
+		else:
+			advance.call()
 	assert_bool(scripts._compiled.has(scripts._key(said.source, false))).is_true()
 	assert_bool(scripts._compiled.has(scripts._key(step.call, false))).is_true()
+	assert_bool(_world.events._halves.is_empty()).is_true()
 	# One that does not compile is told with its place when it runs, once,
 	# not compiled again.
 	_world.logged.clear()
 	_world.events.start(event)
 	for _frame in 3:
-		_world.events.advance(1.0 / 60.0)
+		advance.call()
 	assert_bool(_world.story.has(&"switch_4")).is_true()
 	(
 		assert_array(
@@ -169,6 +228,29 @@ func test_a_map_s_scripts_are_compiled_ahead_a_few_each_frame() -> void:
 		)
 		. has_size(1)
 	)
+
+
+func test_a_script_with_a_string_over_several_lines_is_compiled_alone() -> void:
+	var said := WgEventScript.new()
+	said.source = 'set_value(&"variable_3", """a\nb""")'
+	var other := WgEventScript.new()
+	other.source = 'set_flag(&"switch_4")'
+	var event := _event(
+		Vector2i(1, 1),
+		[Events.page([said, other] as Array[WgEventCommand])] as Array[WgEventPage],
+		1
+	)
+	_world.events._on_map_built(_world.maps.current)
+	_world.events.advance(1.0 / 60.0)
+	var scripts := _world.events.scripts
+	var alone: GDScript = scripts._compiled[scripts._key(said.source, false)]
+	assert_bool(scripts._together[0].get_script_constant_map().values().has(alone)).is_false()
+	_world.events.start(event)
+	for _frame in 3:
+		_world.events.advance(1.0 / 60.0)
+	# Not indented again inside a class holding others.
+	assert_str(str(_world.story.value(&"variable_3"))).not_contains("\t\t")
+	assert_bool(_world.story.has(&"switch_4")).is_true()
 
 
 func test_a_script_runs_its_lines_with_the_engine_s_words() -> void:

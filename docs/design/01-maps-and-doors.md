@@ -76,7 +76,10 @@ Wildgrass.maps.traveller = player # any Node2D, set by feature 3
 A warp, in order:
 
 1. ignored while another runs (`is_changing`);
-2. the transition covers the screen;
+2. the transition covers the screen; signal `covered`, the next map built
+   (step 3's `map_built` runs before the cover): what would hold a frame
+   the player sees runs now (feature 22 compiles the map's scripts). With
+   no transition, it is the frame of the cut;
 3. hook `map_leaving(map)` and free, for every map on screen; the new map
    at the origin, then its neighbours, each with hook `map_built(map, id)` as
    soon as it is instanced, before the tree (feature 7 frees what the story
@@ -98,7 +101,8 @@ A warp, in order:
   game can give its own (inside a `SubViewport`, say).
 - `reload()` loads the current map and its neighbours again, in place: the
   maps and the traveller keep their position, the traveller its facing. It
-  runs the map hooks, but neither `traveller_arrived` nor `zone_changed`.
+  runs the map hooks and `covered`, but neither `traveller_arrived` nor
+  `zone_changed`.
 - A map's `music` and `ambience` play when it shows, or with none the ones
   playing go on if it keeps them (feature 15); one
   `outside` is tinted by the moment of the day, times its `shade` (feature

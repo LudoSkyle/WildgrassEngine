@@ -134,6 +134,10 @@ static func _prepare(services: WgServices) -> void:
 	_Look.image(look, look.skins_folder, "_colors")
 
 
+func _init() -> void:
+	crossfade = _Look.CROSSFADE
+
+
 func _on_open(args: Dictionary) -> void:
 	look = _Look.config_of(services.config)
 	theme = _Look.text_theme(look)
