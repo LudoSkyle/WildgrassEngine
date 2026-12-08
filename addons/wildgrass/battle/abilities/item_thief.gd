@@ -66,7 +66,6 @@ func _conjures(battle: WgBattle, target: WgBattler, lost: int, move: WgMove) -> 
 	if _BattleField.makes_contact(holder, move):
 		if target.held_item == &"sticky_barb":
 			return false
-		@warning_ignore("integer_division")
-		if target.held_item == &"rocky_helmet" and holder.max_hp / 6 >= holder.hp:
+		if target.held_item == &"rocky_helmet" and _Items.helmet_damage(holder) >= holder.hp:
 			return false
 	return true

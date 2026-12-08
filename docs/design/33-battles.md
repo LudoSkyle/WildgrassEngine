@@ -2306,19 +2306,21 @@ brings:
 items of a choice and of the turn, with Cursed Body. Each item as the
 reference's class, but where *Step 6's choices* say otherwise.
 
-**Batch 6fa, as planned.** The items a blow reads, and an item used up:
+**Batch 6fa, as built.** The items a blow reads, and an item used up:
 - An item used up goes through `use_up(battle, holder)` of
   `battle_items.gd`: `change_item()` to none (Unburden sees it), and
-  `kept_item` emptied too: lost after the battle, as the reference's.
+  `kept_item` emptied too when it was that item: lost after the battle,
+  as the reference's. Pluck and Bug Bite eat a berry through it.
 - A hook `mod2_multiplier(user, target, move)` of the effects of the
-  user and the target, after the critical hit and before the random
-  factor, as the reference's `calc_mod2`.
+  user and the target, after the critical hit and Sniper, before the
+  random factor, as the reference's `calc_mod2`.
 - Life Orb: the holder's moves × 1.3 (`mod2_multiplier`); a blow it
   dealt with a move (not to itself; not under Sheer Force's boost; not
-  with Magic Guard) marks it; after the action (`on_post_action_event`),
-  the holder standing loses 1/10 of its max HP, at least 1, "{pokemon}
-  is hurt by its {item}!" (19:1044-1046), the mark cleared; leaving the
-  field clears it too. No banner.
+  with Magic Guard) marks it, standing or not; after the action
+  (`on_post_action_event`), the holder still on the field loses 1/10 of
+  its max HP, at least 1, "{pokemon} is hurt by its {item}!"
+  (19:1044-1046), the mark cleared: once for a multi-hit move. Not once
+  the battle is over; leaving the field clears the mark. No banner.
 - Choice Band, Choice Specs, Choice Scarf: Attack, Special Attack, Speed
   × 1.5 (`stat_modifier`, after the stage, kept on a critical hit).
   Assault Vest: Special Defense × 1.5. Their refusals: 6fb.
@@ -2326,19 +2328,22 @@ reference's class, but where *Step 6's choices* say otherwise.
   (`chance_of_hit_multiplier`).
 - Sea Incense, Sharp Beak: the holder's Water, Flying moves × 1.2 in
   power, by the type played (`base_power_multiplier`).
-- Electric Gem: the holder's first damaging Electric move (played type;
-  not a one-hit knock-out) that reaches a target: the item's banner,
-  × 1.3 (`mod3_multiplier`), the gem used up before the HP fall. On a
-  miss, an immunity or a status move, nothing shown, the gem kept.
+- Electric Gem: the holder's damaging Electric move (played type) as
+  its damage is reckoned (`mod3_multiplier`): the item's banner, the gem
+  used up, × 1.3; the next blow finds no gem. On a miss, an immunity, a
+  status move or a one-hit knock-out, no damage reckoned: nothing shown,
+  the gem kept.
 - Focus Sash: a move's blow that would knock out the holder at full HP
-  leaves it 1 HP (`damage_from_move`); then the item's banner, "{pokemon}
-  endured the hit!" (19:514-516, Endure's `wg.battle.endured`), the sash
-  used up. Not on poison,
-  weather, recoil.
+  leaves it 1 HP (`damage_from_move`, so after Sturdy); the item's
+  banner and "{pokemon} endured the hit!" (19:514-516, Endure's
+  `wg.battle.endured`) after the HP fall, then the sash used up
+  (`on_post_damage`). Not on poison, weather, recoil; one blow of a
+  multi-hit move only.
 - Rocky Helmet: a contact move's blow on the holder (standing or not),
   its user standing and not the holder: the item's banner, the user
   loses 1/6 of its max HP, at least 1, "{pokemon} was hurt by the Rocky
-  Helmet!" (19:424-426); not with Magic Guard. At each blow.
+  Helmet!" (19:424-426); not with Magic Guard. At each blow. Item
+  Thief reads the same amount (`helmet_damage()`).
 - Words `wg.battle.hurt_by_item` (19:1044) and `wg.battle.rocky_helmet`
   (19:424).
 

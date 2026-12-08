@@ -194,6 +194,12 @@ func mod1_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove, _criti
 	return 1.0
 
 
+## The damage's second modifier, after the critical hit and before the
+## random factor (Life Orb), as the reference's `mod2_multiplier`.
+func mod2_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove) -> float:
+	return 1.0
+
+
 ## The move's power, times this (Mud Sport on Electric moves), rounded
 ## down after each effect, as the reference's. `power`: the move's own
 ## power on this target, before any effect (Technician reads it).

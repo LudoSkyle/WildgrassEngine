@@ -25,6 +25,8 @@ const _PoisonPoint := preload("res://addons/wildgrass/battle/abilities/poison_po
 const _BlowStage := preload("res://addons/wildgrass/battle/abilities/blow_stage.gd")
 const _ItemThief := preload("res://addons/wildgrass/battle/abilities/item_thief.gd")
 const _DamageFactor := preload("res://addons/wildgrass/battle/abilities/damage_factor.gd")
+const _ChoiceItem := preload("res://addons/wildgrass/battle/items/choice_item.gd")
+const _TypePower := preload("res://addons/wildgrass/battle/items/type_power.gd")
 
 ## The abilities' effects (`WgAbilityEffect`), by ability.
 const ABILITIES: Dictionary[StringName, GDScript] = {
@@ -136,6 +138,17 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {
 	&"leftovers": preload("res://addons/wildgrass/battle/items/leftovers.gd"),
+	&"life_orb": preload("res://addons/wildgrass/battle/items/life_orb.gd"),
+	&"choice_band": _ChoiceItem,
+	&"choice_specs": _ChoiceItem,
+	&"choice_scarf": _ChoiceItem,
+	&"assault_vest": _ChoiceItem,
+	&"wide_lens": preload("res://addons/wildgrass/battle/items/wide_lens.gd"),
+	&"sea_incense": _TypePower,
+	&"sharp_beak": _TypePower,
+	&"electric_gem": preload("res://addons/wildgrass/battle/items/gem.gd"),
+	&"focus_sash": preload("res://addons/wildgrass/battle/items/focus_sash.gd"),
+	&"rocky_helmet": preload("res://addons/wildgrass/battle/items/rocky_helmet.gd"),
 }
 
 
