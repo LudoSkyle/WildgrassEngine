@@ -214,6 +214,7 @@ of preparing a choice that the next message shows.
 | `add_specific_pokemon({…})`, `add_rename_pokemon(…)` | `pokemon_from_hash` then added; renaming waits for the naming screen: added, logged once |
 | `choice(variable, cancel, choices…)` | `next_message_asks`: the choice taken, from 1, into the variable; `cancel` from 1, -1 or 0 not allowed; the choices as a list, or one after another; a choice `"19, 168 …"` is line 168 of Studio's file 19, as Studio reads it; Studio's colors (`\c[18]`) in a script's own text left out, logged once |
 | `ext_text(file, line)` | the text of Studio's file `file`, line `line`, in the language shown: the key `dialogs.<file>.<line>` an imported game has, else Studio's text itself |
+| `$user_data[:key]` | `user_data.value("key")`, `user_data.set_value("key", kept)`, in the story (one tool for the game's state): a bool is the flag `user_data.<key>` (false: no flag, read null, false alike in a test), a number or a text the value `user_data.<key>`, a Pokémon (the engine's or Studio's view) its data as a text, the value `user_data_pokemon.<key>`; null erases (`$user_data.delete(:key)`). A Pokémon reads as the party's one of the same code if there is one (Elm's egg, as it hatches), else as a copy of the one kept (a wild Froslass met again with its HP): keep it again to keep a change. A list is kept item by item, each its own key (`battle_arena_win.3`, `player_team.0`), its size too where a script counts it (`battle_arena_win.size`). Anything else (a list, a hash, an object) refused, logged with its key and its type |
 
 **The translator** (feature 22's rules): `$actors` is `actors`,
 `$actors[i]` is `actors.at(i)`; `$pokemon_party` is `pokemon_party`;
@@ -228,8 +229,8 @@ own translation or the project's), and each of its texts naming a line
 removes the files to translate of scripts no longer waiting (now
 translated, or gone), unless someone wrote in them.
 
-**Not handled yet**, logged once: the PC (a full party), the naming screen,
-`$user_data` (Studio's saved hash).
+**Not handled yet**, logged once: the PC (a full party), the naming screen.
+A Pokémon roaming (`$user_data[:roaming_eon]`) comes with its own design.
 
 ## In steps
 
