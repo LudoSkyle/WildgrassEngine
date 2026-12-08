@@ -12,7 +12,8 @@ A trainer is a `WgTrainer` resource. `Wildgrass.battles.start_trainer(id)` fight
 - Won: the trainer's words, then its money: `money × the level of its last Pokémon on the field`, doubled when one of the player's Pokémon that fought holds an item of the `battle` config's `prize_items` (`amulet_coin`, `luck_incense`).
 - Lost: the trainer's `lost_text`, then the player gives money to the winner and is sent back, as after a wild battle (see [Start a wild battle](Start-a-wild-battle)). With `can_lose`, only the `lost_text`: nothing is taken, the player stays.
 - Its **AI level** (`ai`, 0 to 7, default 1) decides how its Pokémon choose: from level 1 they weigh their moves, from level 4 they may switch and use the items of its `bag` (below).
-- The battle plays the event's battle music, else `wild_battle`.
+- On the battle screen its picture slides in, it challenges the player, slides out, and its first Pokémon comes out of its ball. It comes back once the battle is over, won or lost, before its last words. While the player chooses, the party balls of both sides show (fine, a status, fainted, or none).
+- Its musics: the battle's, `start_trainer`'s `music`, else its `music`, else the `trainer_battle` sound; won, its `won_music`, else `trainer_victory`; lost, its `lost_music`, played as the player's last Pokémon faints (none: the battle's goes on). The music an event chose for wild battles (`WgEventBattleMusic`) is not used.
 
 ## Where things go
 
@@ -39,6 +40,8 @@ The folder is the project setting *wildgrass/paths/trainers*. A Studio project's
    | `bag` | the items it may use in battle and how many (below) | empty |
    | `won_text` | said once the player won; empty: nothing | `trainer.joey.won` |
    | `lost_text` | said once the player lost; empty: nothing | `trainer.joey.lost` |
+   | `picture` | its picture in battle, standing where its Pokémon will; none: no picture | `joey.png` |
+   | `music`, `won_music`, `lost_music` | music names (see [Play music and sounds](Play-music-and-sounds)); empty: the `audio` config's | empty |
 
 2. **Give it its Pokémon.** Each row of `party` is a Dictionary: `species` and `level`, or a level drawn between `min_level` and `max_level`, plus any option of `Wildgrass.pokemon.make()`: `form`, `shiny`, `shiny_rate`, `gender`, `nature`, `ability`, `held_item`, `moves`, `ivs`, `evs`, `friendship`, `nickname`, `ball` (see [Give the player a Pokémon](Give-the-player-a-Pokemon)). A row of an unknown species is left out and logged.
 
@@ -56,7 +59,7 @@ The folder is the project setting *wildgrass/paths/trainers*. A Studio project's
    	Wildgrass.story.set_flag(&"joey_beaten")
    ```
 
-   For a rival the player may lose to, `start_trainer(&"rival_1", {"can_lose": true})`: losing sends no one back, and the story goes on either way.
+   For a rival the player may lose to, `start_trainer(&"rival_1", {"can_lose": true})`: losing sends no one back, and the story goes on either way. `{"music": &"rival_theme"}` gives this battle its own music.
 4. **Hide the battle once won.** Give the trainer's talk a state with the condition `joey_beaten` (see [Add an NPC](Add-an-NPC) and [Set story flags](Set-story-flags)).
 
 `start_trainer` returns empty, logged, when the trainer is unknown, has no Pokémon, or the party has none able to fight.
@@ -101,7 +104,7 @@ A wild Pokémon is level 0: a usable move at random, and the first able Pokémon
 
 ## Fields kept for later
 
-`WgTrainer` also has `picture` (its picture in battle) and `music`, `won_music`, `lost_music`, `eye_music` (music names). The engine does not read them yet.
+`WgTrainer` also has `eye_music` (the music as it spots the player). The engine does not read it yet.
 
 ## Trainers in code
 
@@ -125,7 +128,7 @@ Wildgrass.battles.trainers.register(trainer)
 | `trainers.add_source(read, ids)` | trainers from another origin: `read(id)` returns a `WgTrainer` or null, `ids()` the ids it has |
 | `trainers.find(id)` | the trainer, or null (logged once) |
 | `trainers.ids()` | every trainer known |
-| `start_trainer(id, options)` | its battle; `options`: `can_lose` (`false`) |
+| `start_trainer(id, options)` | its battle; `options`: `can_lose` (`false`), `music` (none) |
 | `trainer.make_party(Wildgrass.pokemon)` | its Pokémon, made as a battle makes them |
 
 ## See also

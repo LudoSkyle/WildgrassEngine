@@ -11,11 +11,14 @@ static func trainer_of(battle: WgBattle) -> WgTrainer:
 	return battle.setup.trainers[0] if not battle.setup.trainers.is_empty() else null
 
 
-## Before its first Pokémon comes: "{title} {name} would like to battle!".
+## Before its first Pokémon comes: its picture in, "You are challenged by
+## {title} {name}!", its picture out.
 static func challenge(battle: WgBattle) -> void:
 	var trainer := trainer_of(battle)
 	if trainer != null:
+		_picture(battle, &"in")
 		battle.say("wg.battle.trainer.challenge", _who(trainer))
+		_picture(battle, &"out")
 
 
 ## The foe `battler` came: the trainer sent it out, else a wild Pokémon
@@ -52,15 +55,17 @@ static func used_item(battle: WgBattle, user: WgBattler, item: String) -> void:
 	battle.say("wg.battle.item.used", {"player": player, "item": item})
 
 
-## The battle ended `how`. Won: "You defeated {title} {name}!", its
-## `won_text`, the money won (`battle.prize`) and its words. Lost: its
-## `lost_text` (the screen then says what the player loses).
+## The battle ended `how`. Won: its picture back, "You defeated {title}
+## {name}!", its `won_text`, the money won (`battle.prize`) and its words.
+## Lost: its picture back, its `lost_text` (the screen then says what the
+## player loses).
 static func finish(battle: WgBattle, how: StringName) -> void:
 	var trainer := trainer_of(battle)
 	if trainer == null:
 		return
 	var values := _who(trainer)
 	values["player"] = battle.setup.player
+	_picture(battle, &"back")
 	if how == &"won":
 		battle.say("wg.battle.trainer.defeated", values)
 		if not trainer.won_text.is_empty():
@@ -86,6 +91,13 @@ static func prize(battle: WgBattle, trainer: WgTrainer) -> int:
 		if not own.met.is_empty() and String(own.held_item) in battle.config.prize_items:
 			return money * 2
 	return money
+
+
+## The trainer's picture moves (`in`, `out`, `back`): a `trainer` event.
+static func _picture(battle: WgBattle, what: StringName) -> void:
+	var event := WgBattleEvent.of(&"trainer", null)
+	event.what = what
+	battle.events.append(event)
 
 
 static func _who(trainer: WgTrainer) -> Dictionary:

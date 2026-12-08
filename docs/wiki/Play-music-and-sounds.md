@@ -89,6 +89,7 @@ The root folder is the project setting *wildgrass/paths/audio*.
 | `level_up` | jingle | a Pokémon grows a level |
 | `evolve`, `evolved` | music | a Pokémon starts evolving; it has evolved |
 | `wild_battle`, `wild_victory` | music | a wild battle, won (see [Tune battles](Tune-battles)) |
+| `trainer_battle`, `trainer_victory` | music | a trainer's battle, won, when the trainer has none (see [Add a trainer](Add-a-trainer)) |
 | `caught` | jingle | a Pokémon is caught |
 | `battle_start`, `send_out`, `ball_open`, `recall`, `faint`, `stat_rise`, `stat_fall`, `move_effective`, `move_very_effective`, `move_not_very_effective`, `escape`, `experience_gain`, `ball_bounce`, `ball_shake`, `ball_caught`, `ball_break`, `ball_deflect` | effect | in a battle, as their names say |
 

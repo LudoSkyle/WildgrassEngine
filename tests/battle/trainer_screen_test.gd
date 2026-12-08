@@ -1,10 +1,12 @@
 extends GdUnitTestSuite
 
 # A trainer's battle started and played on the battle screen (feature 33,
-# steps 7a, 7b): `Wildgrass.battles.start_trainer`, what it refuses, its words
-# heard, the money won and lost, a battle that may be lost.
+# steps 7a to 7c): `Wildgrass.battles.start_trainer`, what it refuses, its
+# words heard, the money won and lost, a battle that may be lost; its
+# picture in, out and back, its musics, the party balls.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
+const ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
 
 var _world: World
 
@@ -125,3 +127,218 @@ func test_no_battle_against_an_unknown_trainer_one_with_no_pokemon_nor_with_no_a
 	assert_str(await _world.battles.start_trainer(&"joey")).is_empty()
 	assert_object(_world.battle_screen()).is_null()
 	assert_array(_world.fake_audio.played).is_empty()
+
+
+## The trainer's picture as the screen opens (`[shown, black]`), then as
+## each line is said (`[line, shown, at its place]`), a critical hit's
+## line left out (the battle's draws are not the test's).
+func _watch_picture() -> Array:
+	var seen := []
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		var sprite := screen.get_node(screen.trainer_picture) as Sprite2D
+		seen.append([sprite.visible, sprite.modulate == Color.BLACK])
+		screen.said.connect(
+			func(text: String) -> void:
+				if text != "A critical hit!":
+					seen.append(
+						[text, sprite.visible, sprite.position == WgBattleScreen.ANCHORS[1]]
+					)
+		)
+	return seen
+
+
+func test_its_picture_comes_says_its_challenge_leaves_and_comes_back_once_beaten() -> void:
+	var joey := _joey(5, 10)
+	joey.picture = _world.picture
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var seen := _watch_picture()
+	assert_str(await _start()).is_equal("won")
+	(
+		assert_array(seen)
+		. is_equal(
+			[
+				# Sliding in, black.
+				[true, true],
+				["You are challenged by Youngster Joey!", true, true],
+				["Youngster Joey sent out Flamon!", false, false],
+				["Go! Plainmon!", false, false],
+				["Plainmon used Tackle!", false, false],
+				["The opposing Flamon fainted!", false, false],
+				["You defeated Youngster Joey!", true, true],
+				["My Flamon!", true, true],
+				["Red received $50 for winning!", true, true]
+			]
+		)
+	)
+	# Its Pokémon came out of a ball, not sliding in as a wild one.
+	assert_int(_world.fake_audio.played.count("play ball_open")).is_equal(2)
+
+
+func test_lost_its_picture_comes_back_before_its_text() -> void:
+	var joey := _joey(100)
+	joey.picture = _world.picture
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 5)])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var seen := _watch_picture()
+	assert_str(await _start({"can_lose": true})).is_equal("lost")
+	assert_array(seen.back()).is_equal(["Too easy!", true, true])
+	assert_bool(seen[-2][1]).is_false()
+
+
+func test_a_trainer_with_no_picture_shows_none() -> void:
+	_joey(5, 10)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var seen := _watch_picture()
+	assert_str(await _start()).is_equal("won")
+	assert_array(seen[0]).is_equal([false, false])
+	for row: Array in seen.slice(1):
+		assert_bool(row[1]).override_failure_message(str(row)).is_false()
+	assert_int(seen.size()).is_greater(4)
+
+
+func test_its_battle_plays_the_trainer_battle_music_then_the_trainer_victory_one() -> void:
+	# Two musics of the `audio` config.
+	for role: String in ["trainer_battle", "trainer_victory"]:
+		assert_str(_world.audio.config().sounds[role]["kind"]).is_equal("music")
+	_joey(5, 10).picture = _world.picture
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _start()).is_equal("won")
+	assert_array(_world.fake_audio.played).is_equal(
+		[
+			"play battle_start",
+			"memorize",
+			"play trainer_battle",
+			"play ball_open",
+			"cry flamon",
+			"play send_out",
+			"play ball_open",
+			"cry plainmon",
+			"play confirm",
+			"play confirm",
+			"play move_effective",
+			"play faint",
+			"cry flamon",
+			"play trainer_victory",
+			"restore"
+		]
+	)
+
+
+func test_its_musics_the_battle_s_own_else_the_trainer_s() -> void:
+	var joey := _joey(5, 10)
+	joey.music = &"joey_battle"
+	joey.won_music = &"joey_beaten"
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _start({"music": &"duel"})).is_equal("won")
+	var played := _world.fake_audio.played
+	assert_array(played).contains(["music duel 1.0", "music joey_beaten 1.0"])
+	assert_array(played).not_contains(["music joey_battle 1.0", "play trainer_battle"])
+	assert_array(played).not_contains(["play trainer_victory", "play wild_victory"])
+	# With none given, the trainer's.
+	played.clear()
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	_world.party.at(0).hp = _world.party.at(0).max_hp()
+	assert_str(await _start()).is_equal("won")
+	assert_array(played).contains(["music joey_battle 1.0"])
+	assert_array(played).not_contains(["music duel 1.0", "play trainer_battle"])
+
+
+func test_lost_its_lost_music_plays_as_the_last_pokemon_faints_none_the_battle_s_goes_on() -> void:
+	var joey := _joey(100)
+	joey.lost_music = &"joey_won"
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 5)])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _start({"can_lose": true})).is_equal("lost")
+	var played := _world.fake_audio.played
+	var faint := played.find("play faint")
+	assert_int(faint).is_greater(0)
+	assert_array(played.slice(faint)).is_equal(
+		["play faint", "cry plainmon", "music joey_won 1.0", "restore"]
+	)
+	# None: no music after the faint.
+	joey.lost_music = &""
+	played.clear()
+	_world.party.at(0).hp = _world.party.at(0).max_hp()
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _start({"can_lose": true})).is_equal("lost")
+	faint = played.find("play faint")
+	assert_array(played.slice(faint)).is_equal(["play faint", "cry plainmon", "restore"])
+
+
+func test_the_party_balls_show_while_the_player_chooses_in_a_trainer_s_battle_only() -> void:
+	_joey(5, 10)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var shown := {}
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		# The player chooses (no time goes by); the rest of the time.
+		var seen := func(choosing: bool) -> void:
+			var balls := screen.get_node_or_null(^"PartyBalls") as Control
+			shown[str([choosing, balls != null and balls.visible])] = true
+		screen.picked.connect(func(_index: int) -> void: seen.call(true))
+		screen.ticked.connect(func(_seconds: float) -> void: seen.call(false))
+	assert_str(await _start()).is_equal("won")
+	assert_bool(shown.has(str([true, true]))).is_true()
+	assert_bool(shown.has(str([true, false]))).is_false()
+	assert_bool(shown.has(str([false, true]))).is_false()
+	# A wild battle: none.
+	shown.clear()
+	_world.party.at(0).hp = _world.party.at(0).max_hp()
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _world.play(_world.wild(_world.make(&"flamon", [&"tackle"], 5)))).is_equal(
+		"won"
+	)
+	assert_dict(shown).is_equal({str([true, false]): true, str([false, false]): true})
+
+
+func test_each_party_ball_shows_none_fainted_a_status_or_fine() -> void:
+	var battle := _world.battle(
+		[
+			_world.make(&"plainmon"),
+			_world.make(&"plainmon"),
+			_world.make(&"plainmon"),
+			_world.make(&"plainmon")
+		],
+		[_world.make(&"flamon")]
+	)
+	battle.sides[0][1].status = &"poison"
+	battle.sides[0][2].hp = 0
+	battle.sides[0][3].pokemon.steps_left = 100
+	assert_array(ScreenTrainer.ball_states(battle, 0)).is_equal(
+		[&"fine", &"status", &"fainted", &"none", &"none", &"none"]
+	)
+	assert_array(ScreenTrainer.ball_states(battle, 1)).is_equal(
+		[&"fine", &"none", &"none", &"none", &"none", &"none"]
+	)
+	# Six at most.
+	var seven: Array[WgPokemon] = []
+	for _at in 7:
+		seven.append(_world.make(&"plainmon"))
+	battle = _world.battle(seven, [_world.make(&"flamon")])
+	assert_int(ScreenTrainer.ball_states(battle, 0).size()).is_equal(6)
+
+
+func test_its_lost_music_plays_once_as_the_player_s_last_pokemon_faints_after_the_foe_s() -> void:
+	var joey := _joey(5)
+	joey.lost_music = &"joey_won"
+	# Double-Edge knocks the foe out, its recoil the player's Pokémon.
+	var battle := _world.battle(
+		[_world.make(&"plainmon", [&"double_edge"], 50)],
+		[_world.make(&"flamon", [&"tackle"], 5)],
+		1,
+		&"trainer"
+	)
+	battle.setup.trainers.assign([joey])
+	battle.setup.can_lose = true
+	battle.sides[0][0].hp = 1
+	battle.sides[1][0].hp = 1
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _world.play(battle)).is_equal("lost")
+	var played := _world.fake_audio.played
+	assert_int(played.count("play faint")).is_equal(2)
+	assert_int(played.count("music joey_won 1.0")).is_equal(1)
+	assert_int(played.find("music joey_won 1.0")).is_greater(played.rfind("play faint"))

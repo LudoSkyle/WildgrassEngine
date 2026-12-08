@@ -349,11 +349,15 @@ new, is asked its nickname, then joins the party, else a box
 (`Wildgrass.boxes`, `config/boxes.json`).
 A trainer (`WgTrainer`, `res://trainers/<id>.tres`: its class, name,
 party, bag, AI level, money, words, picture and musics) is fought with
-`start_trainer`: its Pokémon made fresh each battle, its challenge and
-"sent out" said, no running away, no ball; won, it says its words and
+`start_trainer`: its Pokémon made fresh each battle; its picture slides in,
+its challenge said, it slides out and its Pokémon comes out of its ball;
+its party balls show while the player chooses; its music (`start_trainer`'s
+`music`, its own, else the `trainer_battle` sound), its victory's
+(`won_music`, else `trainer_victory`) and its `lost_music`; no running
+away, no ball; won, it comes back, says its words and
 pays its money times its last Pokémon's level (doubled by an Amulet Coin,
 the `battle` config's `prize_items`); lost, the player gives money to the
-winner, unless the battle may be lost. Its AI (`ai`, 0 to 7: the `battle`
+winner, unless the battle may be lost (it comes back then too). Its AI (`ai`, 0 to 7: the `battle`
 config's `ai_levels`) weighs its moves (power, effectiveness, kind, a
 procedure's own weighing), switches and uses its bag's items; a wild
 Pokémon is level 0.
@@ -364,7 +368,7 @@ var events := battle.start()                       # WgBattleEvents to play
 events = battle.choose(WgBattleChoice.use(0))      # or switch_to(), run(), use_item()
 events = battle.play_turn()                        # battle.needs(), result
 await Wildgrass.battles.start_wild({"species": &"pidgey", "level": 3})
-await Wildgrass.battles.start_trainer(&"youngster_joey", {"can_lose": false})
+await Wildgrass.battles.start_trainer(&"youngster_joey", {"can_lose": false, "music": &""})
 Wildgrass.battles.trainers.register(trainer)       # find(), ids(), add_source()
 Wildgrass.battles.register_procedure(&"drain", preload("res://drain.gd"))
 Wildgrass.battles.register_ai_weighing(&"drain", {"weigh": weigh_drain}, 3)

@@ -1,0 +1,139 @@
+## A trainer on the battle screen (feature 33, step 7c), as the
+## reference's: its picture where its Pokémon will stand, sliding in as the
+## battle starts, out before its first Pokémon, back at the end; its
+## musics; the party balls of both sides while the player chooses. Each
+## takes the screen.
+extends RefCounted
+
+const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
+
+## The picture's slides, in seconds: in as the wild Pokémon's, out and back.
+const SLIDE_IN := 0.8
+const SLIDE := 0.4
+## Out of the screen to the left (in) and to the right (out, back).
+const OFF := 320.0
+## The party balls: where each side's first is, the space between two, the
+## size of one.
+const BALLS: Array[Vector2] = [Vector2(190, 132), Vector2(20, 56)]
+const BALL_STEP := 12.0
+const BALL_RADIUS := 4.0
+const BALL_COLORS: Dictionary[StringName, Color] = {
+	&"none": Color(0.3, 0.3, 0.3, 0.5),
+	&"fainted": Color(0.45, 0.45, 0.45),
+	&"status": Color(0.95, 0.6, 0.2),
+	&"fine": Color(0.9, 0.2, 0.2),
+}
+
+
+## Shows the trainer's picture, hidden, where its Pokémon will stand.
+static func setup(screen: WgBattleScreen) -> void:
+	var sprite := _sprite(screen)
+	if sprite == null:
+		return
+	sprite.visible = false
+	var trainer := _BattleTrainer.trainer_of(screen.battle)
+	var texture := trainer.picture if trainer != null else null
+	sprite.texture = texture
+	sprite.centered = false
+	var size := texture.get_size() if texture != null else Vector2.ZERO
+	sprite.offset = Vector2(-size.x / 2.0, -size.y)
+
+
+## Plays the picture's move `what`: `in`, from the left, black, then
+## shown; `out`, to the right; `back`, from the right.
+static func move(screen: WgBattleScreen, what: StringName) -> void:
+	var sprite := _sprite(screen)
+	if sprite == null or sprite.texture == null:
+		return
+	var anchor: Vector2 = WgBattleScreen.ANCHORS[1]
+	sprite.visible = true
+	match what:
+		&"in":
+			sprite.modulate = Color.BLACK
+			await screen._animate(
+				SLIDE_IN,
+				func(t: float) -> void: sprite.position = anchor + Vector2(-OFF * (1.0 - t), 0.0)
+			)
+			sprite.modulate = Color.WHITE
+		&"out":
+			await screen._animate(
+				SLIDE, func(t: float) -> void: sprite.position = anchor + Vector2(OFF * t, 0.0)
+			)
+			sprite.visible = false
+		&"back":
+			sprite.modulate = Color.WHITE
+			await screen._animate(
+				SLIDE,
+				func(t: float) -> void: sprite.position = anchor + Vector2(OFF * (1.0 - t), 0.0)
+			)
+
+
+## The music once the player won: the trainer's `won_music`, else the
+## `trainer_victory` role; with no trainer (a wild Pokémon, one caught),
+## `wild_victory`.
+static func victory_music(screen: WgBattleScreen) -> void:
+	if screen.audio == null:
+		return
+	var trainer := _BattleTrainer.trainer_of(screen.battle)
+	if trainer == null:
+		screen.audio.play(&"wild_victory")
+	elif not trainer.won_music.is_empty():
+		screen.audio.play_music(trainer.won_music)
+	else:
+		screen.audio.play(&"trainer_victory")
+
+
+## The music once the player lost: the trainer's `lost_music`; none, the
+## battle's goes on, as the reference's.
+static func lost_music(screen: WgBattleScreen) -> void:
+	var trainer := _BattleTrainer.trainer_of(screen.battle)
+	if screen.audio != null and trainer != null and not trainer.lost_music.is_empty():
+		screen.audio.play_music(trainer.lost_music)
+
+
+## Shows the party balls of both sides (`shown`), in a trainer's battle
+## only, or hides them.
+static func balls(screen: WgBattleScreen, shown: bool) -> void:
+	if _BattleTrainer.trainer_of(screen.battle) == null:
+		return
+	var drawn := screen.get_node_or_null(^"PartyBalls") as Control
+	if drawn == null:
+		drawn = Control.new()
+		drawn.name = &"PartyBalls"
+		drawn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		drawn.draw.connect(func() -> void: _draw_balls(screen, drawn))
+		screen.add_child(drawn)
+	drawn.visible = shown
+	drawn.queue_redraw()
+
+
+## What each of the six balls of `side` shows: `none` (no Pokémon, or an
+## egg), `fainted`, `status`, `fine`.
+static func ball_states(battle: WgBattle, side: int) -> Array[StringName]:
+	var states: Array[StringName] = []
+	for battler: WgBattler in battle.sides[side]:
+		if states.size() == 6:
+			break
+		if battler.pokemon.is_egg():
+			states.append(&"none")
+		elif not battler.is_alive():
+			states.append(&"fainted")
+		elif not battler.status.is_empty():
+			states.append(&"status")
+		else:
+			states.append(&"fine")
+	while states.size() < 6:
+		states.append(&"none")
+	return states
+
+
+static func _draw_balls(screen: WgBattleScreen, drawn: Control) -> void:
+	for side in 2:
+		var states := ball_states(screen.battle, side)
+		for at in states.size():
+			var centre := BALLS[side] + Vector2(BALL_STEP * at, 0.0)
+			drawn.draw_circle(centre, BALL_RADIUS, BALL_COLORS[states[at]])
+
+
+static func _sprite(screen: WgBattleScreen) -> Sprite2D:
+	return screen.get_node_or_null(screen.trainer_picture) as Sprite2D

@@ -331,17 +331,17 @@ func battle(own: Array, foe: Array, seed := 1, kind := &"wild") -> WgBattle:
 	return made
 
 
-## The events as text: a message's key, else its kind and battler.
+## The events as text: a message's key, else its kind and battler (its
+## `what` with none: a trainer's picture).
 static func said(events: Array[WgBattleEvent]) -> Array[String]:
 	var found: Array[String] = []
 	for event in events:
-		found.append(
-			(
-				event.key
-				if event.kind == &"message"
-				else "%s %s" % [event.kind, event.battler.pokemon.species]
-			)
-		)
+		if event.kind == &"message":
+			found.append(event.key)
+		elif event.battler == null:
+			found.append("%s %s" % [event.kind, event.what])
+		else:
+			found.append("%s %s" % [event.kind, event.battler.pokemon.species])
 	return found
 
 

@@ -249,8 +249,9 @@ func start_wild(found: Dictionary) -> StringName:
 ## made fresh, played on the battle screen; its result (`won`, `lost`), or
 ## &"" if it could not be played: an unknown trainer, one with no Pokémon,
 ## a party with none able to fight. `options`: `can_lose` (false), losing
-## then not sending the player back. No running away, no ball; the money
-## won (`battle.prize`) goes to the bag.
+## then not sending the player back; `music` (none), its battle's music
+## (`play`). No running away, no ball; the money won (`battle.prize`) goes
+## to the bag.
 func start_trainer(id: StringName, options := {}) -> StringName:
 	var trainer := trainers.find(id)
 	var made: Array[WgPokemon] = []
@@ -278,7 +279,7 @@ func start_trainer(id: StringName, options := {}) -> StringName:
 	catch_rules_of(setup)
 	var battle := create(setup)
 	battle.seed_all(_rng.randi())
-	return await play(battle)
+	return await play(battle, StringName(str(options.get("music", ""))))
 
 
 ## Sets `setup`'s experience rules (step 3): the `battle` config's flags,
@@ -377,14 +378,15 @@ func return_point() -> Dictionary:
 
 ## Plays `battle` on the battle screen, behind its transition, to its end;
 ## its result. The `battle_start` sound plays first, on the map. The
-## battle music (the one an event chose, else the `audio` config's
-## `wild_battle`) plays from its start; the map's music and ambience come
-## back after. The foes knocked out count as defeated. A
+## battle music plays from its start: a wild one's, the one an event chose,
+## else the `audio` config's `wild_battle`; a trainer's (step 7c), `music`,
+## else the trainer's, else `trainer_battle`. The map's music and ambience
+## come back after. The foes knocked out count as defeated. A
 ## battle lost, unless it may be, costs money and sends the player to the
 ## return point (`_send_back()`), or with none heals the party where the
 ## player stands; one that may be lost leaves it as it is, as the
 ## reference. After a battle won or fled, who gained a level evolves.
-func play(battle: WgBattle) -> StringName:
+func play(battle: WgBattle, music := &"") -> StringName:
 	if screens == null or str(screens.scene_path(&"battle")).is_empty():
 		log.warn(&"battle", "no battle screen: the battle is not played")
 		return &""
@@ -392,7 +394,17 @@ func play(battle: WgBattle) -> StringName:
 		audio.play(&"battle_start")
 		audio.memorize()
 		var chosen: Dictionary = audio.battle_music if audio.battle_music is Dictionary else {}
-		if chosen.is_empty():
+		var trainer: WgTrainer = (
+			battle.setup.trainers[0] if not battle.setup.trainers.is_empty() else null
+		)
+		if trainer != null:
+			if music.is_empty():
+				music = trainer.music
+			if music.is_empty():
+				audio.play(&"trainer_battle")
+			else:
+				audio.play_music(music)
+		elif chosen.is_empty():
 			audio.play(&"wild_battle")
 		else:
 			audio.play_music(

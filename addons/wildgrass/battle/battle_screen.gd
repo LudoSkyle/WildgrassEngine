@@ -27,6 +27,7 @@ const _ScreenBall := preload("res://addons/wildgrass/battle/battle_screen_ball.g
 const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
 const _ScreenWelcome := preload("res://addons/wildgrass/battle/battle_screen_welcome.gd")
 const _ScreenBanner := preload("res://addons/wildgrass/battle/battle_screen_banner.gd")
+const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const INTRO_SLIDE := 0.8
@@ -82,6 +83,8 @@ const SPARKLE_DOTS := 6
 @export var banners: Array[NodePath] = [^"OwnBanner", ^"FoeBanner"]
 ## The ball thrown and opened: any `Control`.
 @export var ball: NodePath = ^"Ball"
+## The trainer's picture, where its Pokémon will stand (step 7c).
+@export var trainer_picture: NodePath = ^"Trainer"
 ## The `Label` of the box's messages.
 @export var message: NodePath = ^"Box/Message"
 ## The `Label` beside the menu: "What will {pokemon} do?".
@@ -221,6 +224,7 @@ func _on_open(args: Dictionary) -> void:
 		if hidden != null:
 			hidden.visible = false
 	_node(ball).visible = false
+	_ScreenTrainer.setup(self)
 	for path in banners:
 		_node(path).visible = false
 	_node(menu).visible = false
@@ -327,11 +331,13 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				await _ScreenBall.throw(self, event)
 			&"caught":
 				_sound(&"caught")
-				_victory_music()
+				_ScreenTrainer.victory_music(self)
 			&"ability", &"item":
 				_ScreenBanner.show(self, event)
 			&"form":
 				_change_form(event.battler)
+			&"trainer":
+				await _ScreenTrainer.move(self, event.what)
 
 
 ## Writes `text` in the box at the player's message speed, holding at its
@@ -423,8 +429,9 @@ func _send_out(battler: WgBattler) -> void:
 	sprite.position = anchor
 	sprite.modulate = Color.WHITE
 	sprite.scale = Vector2.ONE
-	if side == 1 and not _bar(1).visible and battle.turn == 0:
-		# The intro: the foe slides in, black, then shows.
+	if side == 1 and not _bar(1).visible and battle.turn == 0 and battle.setup.trainers.is_empty():
+		# The intro: the wild foe slides in, black, then shows; a
+		# trainer's comes out of its ball.
 		sprite.visible = true
 		sprite.modulate = Color.BLACK
 		await _animate(
@@ -483,7 +490,9 @@ func _faint(battler: WgBattler) -> void:
 	_sound(&"faint")
 	_cry(battler)
 	if side == 1 and battle.result == &"won":
-		_victory_music()
+		_ScreenTrainer.victory_music(self)
+	elif side == 0 and battle.result == &"lost":
+		_ScreenTrainer.lost_music(self)
 	var from := sprite.position
 	await _animate(
 		FAINT,
@@ -593,8 +602,10 @@ func _tint() -> void:
 # --- The player's choice -----------------------------------------------------
 
 
-## The player chooses until the logic has their action (or the battle ends).
+## The player chooses until the logic has their action (or the battle ends);
+## in a trainer's battle, the party balls show meanwhile.
 func _choose() -> void:
+	_ScreenTrainer.balls(self, true)
 	while not battle.is_over() and not battle.has_chosen():
 		var own := battle.active(0)
 		match await _menu(own):
@@ -613,6 +624,7 @@ func _choose() -> void:
 					await _play(battle.choose(WgBattleChoice.switch_to(index)))
 			3:
 				await _play(battle.choose(WgBattleChoice.run()))
+	_ScreenTrainer.balls(self, false)
 
 
 ## The menu beside "What will {pokemon} do?"; the entry chosen.
@@ -699,11 +711,6 @@ func _end() -> void:
 	if battle.result == &"caught":
 		await _ScreenWelcome.welcome(self)
 	await _animate(END_FADE, func(t: float) -> void: modulate.a = 1.0 - t)
-
-
-func _victory_music() -> void:
-	if audio != null:
-		audio.play(&"wild_victory")
 
 
 # --- Input -----------------------------------------------------------------
