@@ -289,6 +289,7 @@ func import_map(symbol: String) -> bool:
 	root.name = symbol
 	root.size = Vector2i(width, height)
 	root.zone = records.zone_of(int(record.get("id", 0)))
+	root.outside = records.outside_of(int(record.get("id", 0)))
 	root.links = records.links_of(symbol, int(record.get("id", 0)))
 	_set_sounds(root, symbol, record)
 	# The entities of neighbouring maps sort together, as Studio draws its

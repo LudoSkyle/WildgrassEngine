@@ -23,6 +23,8 @@ var data_folder := ""
 var _zones: Dictionary[int, StringName] = {}
 ## Each map's zone's wild groups, in order.
 var _zone_groups: Dictionary[int, Array] = {}
+## The maps whose zone is outside.
+var _outside: Dictionary[int, bool] = {}
 ## The dbSymbol of each map id; the project's map links, by id.
 var _symbols: Dictionary[int, String] = {}
 var _map_links: Array[Dictionary] = []
@@ -115,6 +117,9 @@ func zone_of(map_id: int) -> StringName:
 				var zone: Dictionary = parsed
 				for listed: Variant in zone.get("maps", []):
 					_zones[int(listed)] = StringName(str(zone.get("dbSymbol", "")))
+					_outside[int(listed)] = (
+						zone.get("isFlyAllowed") == true and zone.get("isWarpDisallowed") != true
+					)
 					_zone_groups[int(listed)] = (
 						(zone.get("wildGroups", []) as Array).map(
 							func(group: Variant) -> StringName: return StringName(str(group))
@@ -123,6 +128,13 @@ func zone_of(map_id: int) -> StringName:
 						else []
 					)
 	return _zones.get(map_id, &"")
+
+
+## Whether map `map_id` is outside: the day's tone shows on it (feature 16).
+## As the reference: its zone lets the player fly from it and warp out.
+func outside_of(map_id: int) -> bool:
+	zone_of(map_id)
+	return _outside.get(map_id, false)
 
 
 ## The wild encounters of map `map_id` (feature 31): its zone's groups, in
