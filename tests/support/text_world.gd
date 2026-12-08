@@ -33,7 +33,6 @@ func _init() -> void:
 	)
 	config = ConfigRegistry.new(Paths.new(false), logger)
 	config.register(&"language", WgLanguageConfig, "language")
-	config.register(&"studio", WgStudioConfig, "studio")
 	hooks = Hooks.new()
 	texts = Texts.new(Paths.new(false), logger, config, hooks)
 

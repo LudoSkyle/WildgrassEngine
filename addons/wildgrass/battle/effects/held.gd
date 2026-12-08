@@ -20,5 +20,7 @@ func is_dead() -> bool:
 
 
 func escape_refusal(battle: WgBattle, battler: WgBattler, _running: bool) -> bool:
+	if battler != holder:
+		return false
 	battle.say("wg.battle.cant_escape", {"pokemon": battler.name()}, battler)
 	return true

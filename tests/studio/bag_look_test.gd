@@ -5,12 +5,14 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
+const StudioWords := preload("res://tests/studio/support/studio_words.gd")
 
 var _world: World
 var _folder := ""
 
 
 func before_test() -> void:
+	StudioWords.add()
 	_world = World.new(self)
 	_folder = _world.sandbox.root + "graphics/interface/"
 	for picture: Array in [
@@ -87,6 +89,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	StudioWords.remove()
 	_world.root.free()
 	_world.cleanup()
 

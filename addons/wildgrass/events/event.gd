@@ -24,6 +24,9 @@ var look_over: Array = []
 
 var _locked := false
 var _before_lock := Vector2i.ZERO
+## The player who started it mid-step: it faces that player once the step
+## ends.
+var _locked_by: WeakRef
 ## The direction of the page shown last: a new page turns the event only
 ## when its own direction differs.
 var _page_direction := Vector2i.ZERO
@@ -44,6 +47,7 @@ static func local_place_of(number: int) -> String:
 
 func _ready() -> void:
 	super()
+	step_finished.connect(_face_locker)
 	apply_page(page)
 
 
@@ -129,30 +133,50 @@ func is_stepped_on() -> bool:
 	return walkers == null or not walkers.tiles.is_solid(cell, level)
 
 
-## Faces the player while it runs, as it was started by the player.
+## Faces the player while it runs, as it was started by the player; started
+## mid-step, once that step has ended.
 func lock(player: Node2D) -> void:
 	if _locked:
 		return
 	_before_lock = facing
 	_locked = true
-	if player is WgWalker:
-		var offset := (player as WgWalker).cell - cell
-		if offset != Vector2i.ZERO:
-			turn(
-				(
-					Vector2i(signi(offset.x), 0)
-					if absi(offset.x) >= absi(offset.y)
-					else Vector2i(0, signi(offset.y))
-				)
-			)
+	if not player is WgWalker:
+		return
+	if is_moving:
+		_locked_by = weakref(player)
+	else:
+		_turn_to(player as WgWalker)
 
 
 func unlock() -> void:
 	if not _locked:
 		return
 	_locked = false
+	_locked_by = null
 	if _before_lock != Vector2i.ZERO:
 		turn(_before_lock)
+
+
+## A step ended: started mid-step, it faces the player who started it.
+func _face_locker(_cell: Vector2i) -> void:
+	if _locked_by == null:
+		return
+	var player := _locked_by.get_ref() as WgWalker
+	_locked_by = null
+	if player != null:
+		_turn_to(player)
+
+
+func _turn_to(player: WgWalker) -> void:
+	var offset := player.cell - cell
+	if offset != Vector2i.ZERO:
+		turn(
+			(
+				Vector2i(signi(offset.x), 0)
+				if absi(offset.x) >= absi(offset.y)
+				else Vector2i(0, signi(offset.y))
+			)
+		)
 
 
 ## A sheet animation ended on `column`: it shows it at rest from now.

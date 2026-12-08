@@ -9,9 +9,9 @@ extends RefCounted
 const _FocusEnergy := preload("res://addons/wildgrass/battle/effects/focus_energy.gd")
 const _Mist := preload("res://addons/wildgrass/battle/effects/mist.gd")
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
-const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
+const _ItemRules := preload("res://addons/wildgrass/party/item_rules.gd")
 
 ## The refusal of an item that cannot be used on that Pokémon.
 const NO_EFFECT := "wg.bag.no_effect"
@@ -47,40 +47,20 @@ static func register(battles: WgBattlesService) -> void:
 	battles.add_item_use(&"mist", {"refusal": _mist_refusal, "use": _mist, "active": true})
 
 
-static func _statuses(item: WgItem) -> Array[StringName]:
-	var found: Array[StringName] = []
-	for status: Variant in item.data.get("statuses", []):
-		found.append(StringName(str(status)))
-	return found
-
-
-## Fainted only for an item that revives, and only then; HP below its most,
-## or a status it cures, or confusion: an item that does several (Full
-## Restore) is refused only when it does none.
+## The item's rule (`item_rules.gd`), or confusion it cures: an item that
+## does several (Full Restore) is refused only when it does none.
 static func _heal_refusal(_battle: WgBattle, battler: WgBattler, item: WgItem) -> String:
-	var statuses := _statuses(item)
-	if battler.is_alive() == (&"fainted" in statuses):
-		return NO_EFFECT
-	if not battler.is_alive():
+	if _ItemRules.helps(item.data, battler.is_alive(), battler.hp, battler.max_hp, battler.status):
 		return ""
-	var heals_hp := int(item.data.get("hp", 0)) > 0 or float(item.data.get("hp_rate", 0.0)) > 0.0
-	if heals_hp and battler.hp < battler.max_hp:
-		return ""
-	if not battler.status.is_empty() and battler.status in statuses:
-		return ""
-	if &"confusion" in statuses and battler.effect(&"confusion") != null:
-		return ""
-	return NO_EFFECT
+	var confused := battler.is_alive() and battler.effect(&"confusion") != null
+	return "" if confused and &"confusion" in _ItemRules.statuses(item.data) else NO_EFFECT
 
 
 ## Its HP (`hp`, plus `hp_rate` of its most), its statuses and confusion, as
 ## feature 23's on a Pokémon.
 static func _heal(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
-	var rate := float(item.data.get("hp_rate", 0.0))
-	var amount := (
-		int(item.data.get("hp", 0)) + (maxi(int(battler.max_hp * rate), 1) if rate > 0.0 else 0)
-	)
-	var statuses := _statuses(item)
+	var amount := _ItemRules.hp_healed(item.data, battler.max_hp)
+	var statuses := _ItemRules.statuses(item.data)
 	if amount > 0:
 		_BattleHealth.heal(battle, battler, amount)
 	if not battler.status.is_empty() and battler.status in statuses:
@@ -89,7 +69,7 @@ static func _heal(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int
 	if &"confusion" in statuses and confused != null:
 		confused.kill()
 		battle.say("wg.battle.snapped_out", {"pokemon": battler.name()}, battler)
-	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+	_ItemRules.change_friendship(battler.pokemon, item.data)
 	return true
 
 
@@ -110,8 +90,8 @@ static func _pp(battle: WgBattle, battler: WgBattler, item: WgItem, move: int) -
 	):
 		return false
 	var slot := battler.moves[move]
-	slot.pp = mini(slot.pp + int(item.data.get("pp", 0)), slot.max_pp)
-	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+	slot.pp = _ItemRules.pp_restored(item.data, slot)
+	_ItemRules.change_friendship(battler.pokemon, item.data)
 	battle.say(
 		"wg.use.pp", {"pokemon": battler.name(), "move": _BattleBag.move_name(battle, slot.move)}
 	)
@@ -120,8 +100,8 @@ static func _pp(battle: WgBattle, battler: WgBattler, item: WgItem, move: int) -
 
 static func _all_pp(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
 	for slot in battler.moves:
-		slot.pp = mini(slot.pp + int(item.data.get("pp", 0)), slot.max_pp)
-	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+		slot.pp = _ItemRules.pp_restored(item.data, slot)
+	_ItemRules.change_friendship(battler.pokemon, item.data)
 	battle.say("wg.use.pp", {"pokemon": battler.name()})
 	return true
 
@@ -139,7 +119,7 @@ static func _boost(battle: WgBattle, battler: WgBattler, item: WgItem, _move: in
 		battle, battler, StringName(str(item.data.get("stat", ""))), int(item.data.get("count", 1))
 	)
 	if changed:
-		_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+		_ItemRules.change_friendship(battler.pokemon, item.data)
 	return changed
 
 
@@ -159,7 +139,7 @@ static func _focus_refusal(_battle: WgBattle, battler: WgBattler, _item: WgItem)
 static func _focus(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
 	battler.add_effect(_FocusEnergy.new(battle, battler))
 	battle.say("wg.battle.pumped", {"pokemon": battler.name(), "item": item.name}, battler)
-	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+	_ItemRules.change_friendship(battler.pokemon, item.data)
 	return true
 
 
@@ -179,5 +159,5 @@ static func _mist_refusal(battle: WgBattle, battler: WgBattler, _item: WgItem) -
 static func _mist(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
 	_BattleStatuses.add_side_effect(battle, battler.side, _Mist.new(battle, battler.side))
 	battle.say("wg.battle.mist" + ("" if battler.side == 0 else ".foe"))
-	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+	_ItemRules.change_friendship(battler.pokemon, item.data)
 	return true

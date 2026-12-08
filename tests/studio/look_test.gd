@@ -515,6 +515,7 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 		"interface/summary/moves",
 		"interface/skill_learn/skill_learn",
 		"interface/options/arrow",
+		"interface/quest/quest_bg",
 		"battlebacks/back_cave"
 	]:
 		DirAccess.make_dir_recursive_absolute(
@@ -605,6 +606,19 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 		[{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}]
 	)
 	assert_str(look["interface_folder"]).is_equal(_world.sandbox.root + "game/interface/")
+	# The quests' banner's (feature 7): its picture copied, its config written.
+	(
+		assert_bool(
+			FileAccess.file_exists(_world.sandbox.root + "game/interface/quest/quest_bg.png")
+		)
+		. is_true()
+	)
+	var banner: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(_world.sandbox.root + "config/quest_banner.json")
+	)
+	assert_array([banner["background"], banner["pixel_font"]]).is_equal(
+		[_world.sandbox.root + "game/interface/quest/quest_bg.png", true]
+	)
 	var dialogue: Dictionary = JSON.parse_string(
 		FileAccess.get_file_as_string(_world.sandbox.root + "config/dialogue.json")
 	)

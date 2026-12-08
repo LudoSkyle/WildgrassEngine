@@ -130,7 +130,9 @@ func test_a_ball_from_the_bag_catches_the_pokemon_its_entry_its_nickname_then_th
 		["Sparky", &"master_ball", 0]
 	)
 	assert_bool(_world.pokedex.is_caught(&"flamon")).is_true()
-	assert_array(quests.recorded).is_equal(["catch_pokemon flamon", "beat_pokemon flamon"])
+	assert_array(quests.recorded).is_equal(
+		["catch_pokemon flamon L5", "see_pokemon flamon", "beat_pokemon flamon"]
+	)
 	assert_int(_world.pokedex.defeated(&"flamon")).is_equal(0)
 	(
 		assert_array(_world.fake_audio.played.slice(_world.fake_audio.played.find("play confirm")))

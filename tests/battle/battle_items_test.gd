@@ -97,6 +97,48 @@ func test_a_revive_only_on_a_fainted_one_back_on_the_bench() -> void:
 	assert_bool(revived.on_field()).is_false()
 
 
+func test_the_bag_and_a_battle_read_one_rule_of_healing() -> void:
+	var items: Array[WgItem] = [
+		_item(&"potion", &"heal", {"hp": 20}),
+		_item(&"antidote", &"heal", {"statuses": [&"poison"]}),
+		_item(&"revive", &"heal", {"hp_rate": 0.5, "statuses": [&"fainted"]}),
+		# A revive giving no HP leaves it fainted: no effect, in a battle too.
+		_item(&"bare_revive", &"heal", {"statuses": [&"fainted"]}),
+	]
+	var battle := _battle([_world.make(&"plainmon")])
+	var own: WgBattler = battle.sides[0][0]
+	var states: Array[Array] = [
+		[own.max_hp, &""], [own.max_hp - 1, &""], [own.max_hp, &"poison"], [0, &""]
+	]
+	var in_battle: Array[Array] = []
+	var on_the_map: Array[Array] = []
+	for state in states:
+		own.hp = state[0]
+		own.status = state[1]
+		own.pokemon.hp = state[0]
+		own.pokemon.status = state[1]
+		var answers: Array[bool] = []
+		var map_answers: Array[bool] = []
+		for item in items:
+			answers.append(BattleBag.item_refusal(battle, item.id, 0).is_empty())
+			var use := _world.items.pokemon_use_of(item)
+			map_answers.append(bool((use["can"] as Callable).call(item, own.pokemon)))
+		in_battle.append(answers)
+		on_the_map.append(map_answers)
+	(
+		assert_array(in_battle)
+		. is_equal(
+			[
+				[false, false, false, false],
+				[true, false, false, false],
+				[false, true, false, false],
+				[false, false, true, false],
+			]
+		)
+	)
+	assert_array(on_the_map).is_equal(in_battle)
+
+
 func test_a_full_restore_heals_cures_with_its_words_and_ends_confusion() -> void:
 	_item(
 		&"full_restore", &"heal", {"hp_rate": 1.0, "statuses": [&"poison", &"burn", &"confusion"]}
@@ -123,6 +165,12 @@ func test_a_full_restore_heals_cures_with_its_words_and_ends_confusion() -> void
 	# A status it does not cure and full HP: nothing to do.
 	BattleStatuses.give_status(battle, own, &"paralysis")
 	assert_str(BattleBag.item_refusal(battle, &"full_restore", 0)).is_equal("wg.bag.no_effect")
+	# Confusion alone is reason enough; not on a fainted one.
+	BattleStatuses.give_status(battle, own, &"confusion")
+	var refusals := [BattleBag.item_refusal(battle, &"full_restore", 0)]
+	own.hp = 0
+	refusals.append(BattleBag.item_refusal(battle, &"full_restore", 0))
+	assert_array(refusals).is_equal(["", "wg.bag.no_effect"])
 
 
 func test_an_ether_gives_pp_to_the_move_chosen() -> void:

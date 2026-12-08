@@ -165,6 +165,25 @@ func test_a_counter_reaches_the_cell_beyond_and_a_wall_does_not() -> void:
 	assert_bool(_world.dialogue.is_open()).is_false()
 
 
+func test_the_cells_faced_are_the_one_in_front_and_past_a_counter_the_one_past() -> void:
+	_field({Vector2i(5, 4): T.COUNTER})
+	var cells: Array[Array] = [_world.walkers.faced_cells(_player)]
+	_player.facing = Vector2i.LEFT
+	cells.append(_world.walkers.faced_cells(_player))
+	assert_array(cells).is_equal([[Vector2i(5, 4), Vector2i(5, 3)], [Vector2i(4, 5)]])
+	# Nothing faced past the counter: its message is read there.
+	(_world.maps.current.get_child(1) as TileMapLayer).set_cell(Vector2i(5, 3), 0, T.SHELF)
+	_world.tiles.forget_layers()
+	_player.facing = Vector2i.UP
+	_interact()
+	assert_str(_shown()).is_equal("Full of books.")
+	_world.dialogue.close()
+	# Something on the counter itself comes first.
+	_sign(Vector2i(5, 4), "On the counter.")
+	_interact()
+	assert_str(_shown()).is_equal("On the counter.")
+
+
 func test_a_tile_message_is_said_whatever_the_level() -> void:
 	_field({Vector2i(5, 4): T.SHELF})
 	_interact()
