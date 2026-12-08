@@ -130,7 +130,9 @@ nodes stay hidden when unused.
   once. As a conversation ends, the whole box goes, then closes: the screen
   stays open meanwhile, so the player waits, but `say()` has returned; a
   message said meanwhile brings it back at once, and `close()` closes it
-  at once. A game's box adds what else fades in (`_faded_in()`).
+  at once. A `hold_until()` asked meanwhile holds nothing, as with a
+  closed box: the conversation is over. A game's box adds what else fades
+  in (`_faded_in()`).
 - **Portraits** (`portrait`, `[portrait=…]`): each in the `Portrait` node or
   a copy of it made after it (`Portrait2`, `Portrait3`…), made once and kept;
   the ones a message does not ask hidden. Without `x`, side by side above

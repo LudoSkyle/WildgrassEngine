@@ -3,6 +3,9 @@ extends GdUnitTestSuite
 # The box's fades (feature 4): the text and the windows beside the frame
 # appear as a conversation opens it; the whole box goes as it ends.
 
+## Never emitted: a jingle that never ends.
+signal never_ends
+
 const World := preload("res://tests/support/walking_world.gd")
 
 var _world: World
@@ -146,3 +149,36 @@ func test_a_box_closed_while_it_goes_closes_at_once() -> void:
 	assert_float(box.modulate.a).is_equal(1.0)
 	box.advance(1.0)
 	assert_bool(_world.dialogue.is_open()).is_true()
+
+
+func test_a_hold_asked_while_the_box_goes_holds_nothing_as_a_closed_box() -> void:
+	var box := _faded_box(0.0, 0.1)
+	_world.dialogue.say("Two.")
+	box.set_process(false)
+	box.advance(10.0)
+	_press("ui_accept")
+	await get_tree().process_frame
+	# Asked between two conversations.
+	_world.dialogue.hold_until(never_ends)
+	var done := [false]
+	var talk := func() -> void:
+		await _world.dialogue.say("Three.")
+		done[0] = true
+	talk.call()
+	box.advance(10.0)
+	_press("ui_accept")
+	assert_bool(done[0]).is_true()
+
+
+func test_a_hold_asked_while_a_message_is_under_way_still_holds_it() -> void:
+	var box := _faded_box(0.0, 0.1)
+	var done := [false]
+	var talk := func() -> void:
+		await _world.dialogue.say("Two.")
+		done[0] = true
+	talk.call()
+	box.set_process(false)
+	_world.dialogue.hold_until(never_ends)
+	box.advance(10.0)
+	_press("ui_accept")
+	assert_bool(done[0]).is_false()
