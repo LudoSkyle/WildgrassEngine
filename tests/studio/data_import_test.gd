@@ -591,6 +591,53 @@ func test_species_become_the_game_s_their_pictures_and_cry_copied() -> void:
 	assert_array(_importer.problems).is_empty()
 
 
+func test_species_imported_twice_are_the_same_files_their_forms_named_by_place() -> void:
+	_pichu()
+	var path := _world.sandbox.root + "pokemon/pichu.tres"
+	_importer.write_species()
+	var first := FileAccess.get_file_as_string(path)
+	# Read between the two, as a game or an earlier step may have.
+	assert_object(load(path)).is_not_null()
+	_importer.write_species()
+	assert_str(FileAccess.get_file_as_string(path)).is_equal(first)
+	assert_str(first).contains(
+		'[sub_resource type="Resource" id="Resource_%08x"]' % "forms/0".hash()
+	)
+	assert_str(first).contains(
+		'[sub_resource type="Resource" id="Resource_%08x"]' % "forms/1".hash()
+	)
+
+
+func test_the_index_reads_the_species_as_written_not_as_read_before() -> void:
+	_pichu()
+	_importer.write_species()
+	# Held, so Godot keeps it as the file's.
+	var read := load(_world.sandbox.root + "pokemon/pichu.tres") as WgSpecies
+	assert_int(read.number).is_equal(172)
+	var studio := _world.sandbox.root + "Data/Studio/pokemon/pichu.json"
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(studio))
+	data["id"] = 999
+	_world.sandbox.write_json("Data/Studio/pokemon/pichu.json", data)
+	_importer.write_species()
+	var index: Variant = JSON.parse_string(
+		FileAccess.get_file_as_string(_world.sandbox.root + "pokemon/index.json")
+	)
+	assert_int(int((index as Dictionary)["pichu"])).is_equal(999)
+
+
+func test_a_species_file_that_cannot_be_read_is_a_problem_left_out_of_the_index() -> void:
+	_pichu()
+	_world.sandbox.write("pokemon/broken.tres", "[gd_resource broken")
+	_importer.write_species()
+	var index: Variant = JSON.parse_string(
+		FileAccess.get_file_as_string(_world.sandbox.root + "pokemon/index.json")
+	)
+	assert_array((index as Dictionary).keys()).is_equal(["pichu"])
+	assert_array(_importer.problems).contains(
+		["%spokemon/broken.tres: cannot be read, not in the index" % _world.sandbox.root]
+	)
+
+
 func test_a_file_copied_already_the_same_is_not_copied_again() -> void:
 	_pichu()
 	_importer.write_species()

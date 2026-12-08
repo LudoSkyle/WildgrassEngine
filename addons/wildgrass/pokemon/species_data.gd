@@ -53,14 +53,21 @@ func number_of(id: StringName) -> int:
 
 
 ## Writes the index of the species of `folder` (id -> national number), each
-## read once: an importer calls it after writing them.
-static func write_index(folder: String) -> bool:
+## read once: an importer calls it after writing them. A file that cannot be
+## read is left out of it and added to `unread`.
+static func write_index(folder: String, unread: Array[String] = []) -> bool:
 	var numbers := {}
 	for file in DirAccess.get_files_at(folder):
 		if file.ends_with(".tres"):
-			var species := load(folder.path_join(file)) as WgSpecies
+			# The file as just written, not one read before it.
+			var species := (
+				ResourceLoader.load(folder.path_join(file), "", ResourceLoader.CACHE_MODE_IGNORE)
+				as WgSpecies
+			)
 			if species != null:
 				numbers[file.get_basename()] = species.number
+			else:
+				unread.append(folder.path_join(file))
 	var written := FileAccess.open(folder.path_join("index.json"), FileAccess.WRITE)
 	if written == null:
 		return false

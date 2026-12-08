@@ -533,6 +533,33 @@ func test_the_project_s_file_wins_and_a_script_without_one_gets_its_file_to_writ
 	DirAccess.remove_absolute(folder)
 
 
+func test_a_project_s_file_not_taken_is_a_problem_and_no_file_to_write_is_made() -> void:
+	var folder := "user://studio_scripts_kept_test"
+	_events.scripts_folder = folder
+	DirAccess.make_dir_recursive_absolute(folder)
+	var ruby := "$user_data[:egg]&.egg?"
+	var own := "%s/%s.gd" % [folder, StudioEvents.hash_of(ruby)]
+	var draft := "%s/to_translate/%s.gd" % [folder, StudioEvents.hash_of(ruby)]
+	DirAccess.remove_absolute(draft)
+	# A condition is one expression: two lines cannot be taken.
+	FileAccess.open(own, FileAccess.WRITE).store_string(
+		'extends X\n\n\nfunc check():\n\tvar egg = value("egg")\n\treturn egg != null\n'
+	)
+	var made := _built(111, [12, ruby]) as WgEventIf
+	assert_int(made.kind).is_equal(WgEventIf.Kind.UNSUPPORTED)
+	assert_str(made.about).is_equal("a script to write: " + own)
+	assert_array(_events.problems).contains(
+		["%s: no check() returning one expression to take" % own]
+	)
+	var drafted := FileAccess.file_exists(draft)
+	DirAccess.remove_absolute(draft)
+	DirAccess.remove_absolute(folder + "/to_translate")
+	DirAccess.remove_absolute(own)
+	DirAccess.remove_absolute(folder)
+	assert_bool(drafted).is_false()
+	assert_dict(_events.to_translate).is_empty()
+
+
 func test_files_to_write_no_longer_waiting_and_untouched_are_removed() -> void:
 	const StudioMapEvents := preload("res://addons/wildgrass/studio/studio_map_events.gd")
 	var folder := "user://studio_prune_test"

@@ -5,6 +5,7 @@ extends RefCounted
 
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _StudioMapRecords := preload("res://addons/wildgrass/studio/studio_map_records.gd")
+const _StudioSave := preload("res://addons/wildgrass/studio/studio_save.gd")
 
 ## Problems met, each a line: the importer's list, appended to.
 var problems: Array[String] = []
@@ -30,6 +31,8 @@ func _init(
 ## scripts in `scripts_folder`.
 func new_reader(texture_of: Callable, scripts_folder: String) -> _StudioEvents:
 	var made := _StudioEvents.new(data_folder)
+	# Its problems are the importer's: a script written but not taken shows.
+	made.problems = problems
 	made.texture_of = texture_of
 	made.scripts_folder = scripts_folder
 	var lists: Array = []
@@ -183,6 +186,6 @@ func write_common_events(events: _StudioEvents, folder: String) -> int:
 		common.trigger = clampi(int(entry.get("trigger", 0)), 0, 2) as WgCommonEvent.Trigger
 		common.switch = StringName("switch_%d" % int(entry.get("switch_id", 0)))
 		common.commands = events.build_commands(entry.get("list", []))
-		if ResourceSaver.save(common, folder.path_join("%d.tres" % number)) == OK:
+		if _StudioSave.save(common, folder.path_join("%d.tres" % number)) == OK:
 			count += 1
 	return count

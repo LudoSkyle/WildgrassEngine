@@ -9,6 +9,7 @@ extends RefCounted
 
 const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
+const _StudioSave := preload("res://addons/wildgrass/studio/studio_save.gd")
 
 ## Studio's places, as the engine names them.
 const PLACES: Dictionary[StringName, StringName] = {
@@ -135,7 +136,7 @@ func write_particles() -> int:
 	var taken := named()
 	for name: StringName in taken:
 		var made := particle(name, taken[name])
-		if ResourceSaver.save(made, particles_folder.path_join("%s.tres" % name)) == OK:
+		if _StudioSave.save(made, particles_folder.path_join("%s.tres" % name)) == OK:
 			count += 1
 	return count
 

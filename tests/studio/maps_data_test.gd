@@ -507,6 +507,52 @@ func test_a_map_s_events_are_written_in_its_scene_their_sheets_and_common_events
 	)
 
 
+func test_what_the_events_reader_meets_is_the_importer_s_problem() -> void:
+	_importer._events_reader().problems.append("a script not taken")
+	assert_array(_importer.problems).contains(["a script not taken"])
+
+
+func test_a_map_and_its_common_events_imported_twice_are_the_same_files() -> void:
+	var talker := Events.event(
+		[Events.page([Events.command(101, ["Hi"]), Events.command(111, [8, 17])])], "Talker"
+	)
+	var file := FileAccess.open(_data + "Map001.rxdata", FileAccess.WRITE)
+	file.store_buffer(Writer.bytes_of({"class": "RPG::Map", "events": {1: talker}}))
+	file.close()
+	var common := {
+		"class": "RPG::CommonEvent",
+		"id": 3,
+		"trigger": 0,
+		"list": [Events.command(121, [1, 1, 0]), Events.command(101, ["Healed"])]
+	}
+	file = FileAccess.open(_data + "CommonEvents.rxdata", FileAccess.WRITE)
+	file.store_buffer(Writer.bytes_of([null, common]))
+	file.close()
+	_importer.common_events_folder = _world.sandbox.root + "common_events"
+	var paths: Array[String] = [
+		_world.sandbox.root + "maps/map001.tscn", _world.sandbox.root + "common_events/3.tres"
+	]
+	var texts: Array[String] = []
+	for _time in 2:
+		_world.import_map()
+		_importer.write_common_events()
+		for path in paths:
+			texts.append(FileAccess.get_file_as_string(path))
+	assert_str(texts[2]).is_equal(texts[0])
+	assert_str(texts[3]).is_equal(texts[1])
+	# Each built-in resource named after where it sits, in hex digits only.
+	var named := RegEx.create_from_string('sub_resource type="[^"]+" id="([^"]+)"')
+	var hex := RegEx.create_from_string("^Resource_[0-9a-f]{8}$")
+	var names := named.search_all(texts[0]).map(
+		func(found: RegExMatch) -> String: return found.get_string(1)
+	)
+	assert_bool(names.is_empty()).is_false()
+	(
+		assert_array(names.filter(func(name: String) -> bool: return hex.search(name) == null))
+		. is_empty()
+	)
+
+
 func test_the_pictures_messages_show_are_copied_once_where_the_box_finds_them() -> void:
 	_world.sandbox.write("graphics/battlers/Steven_SMA.png", "x")
 	# A message's picture is its PNG, even beside a GIF a picture shown takes.
