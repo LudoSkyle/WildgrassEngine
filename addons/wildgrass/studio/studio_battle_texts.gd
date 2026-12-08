@@ -101,6 +101,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.psychic_terrain.protected": "100059:1872",
 	"wg.battle.accuracy_not_lowered": "100019:207",
 	"wg.battle.attack_not_lowered": "100019:201",
+	"wg.battle.poison_touch": "100019:472",
+	"wg.battle.synchronized": "100019:1159",
 	"wg.battle.fled": "100019:767",
 	"wg.battle.schooling": "100059:1864",
 	"wg.battle.schooling.ended": "100059:1868",

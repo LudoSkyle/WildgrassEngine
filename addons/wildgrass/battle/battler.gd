@@ -70,6 +70,8 @@ var experience_given := false
 ## success}`, `success` true if it reached a target.
 var history: Array[Dictionary] = []
 
+## True if the last blow it took was a critical hit (Anger Point).
+var critical_taken := false
 ## Its form in the battle, its Pokémon's at first; changed by an ability
 ## (Schooling), never written back.
 var form := 0

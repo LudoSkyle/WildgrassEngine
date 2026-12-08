@@ -21,6 +21,8 @@ const _StatusImmunity := preload("res://addons/wildgrass/battle/abilities/status
 const _StatBoost := preload("res://addons/wildgrass/battle/abilities/stat_boost.gd")
 const _PowerFactor := preload("res://addons/wildgrass/battle/abilities/power_factor.gd")
 const _FlagGuard := preload("res://addons/wildgrass/battle/abilities/flag_guard.gd")
+const _PoisonPoint := preload("res://addons/wildgrass/battle/abilities/poison_point.gd")
+const _BlowStage := preload("res://addons/wildgrass/battle/abilities/blow_stage.gd")
 
 ## The abilities' effects (`WgAbilityEffect`), by ability.
 const ABILITIES: Dictionary[StringName, GDScript] = {
@@ -77,7 +79,7 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"storm_drain": _SapSipper,
 	&"dry_skin": preload("res://addons/wildgrass/battle/abilities/dry_skin.gd"),
 	&"effect_spore": preload("res://addons/wildgrass/battle/abilities/effect_spore.gd"),
-	&"poison_point": preload("res://addons/wildgrass/battle/abilities/poison_point.gd"),
+	&"poison_point": _PoisonPoint,
 	&"rattled": preload("res://addons/wildgrass/battle/abilities/rattled.gd"),
 	&"weak_armor": preload("res://addons/wildgrass/battle/abilities/weak_armor.gd"),
 	&"stamina": preload("res://addons/wildgrass/battle/abilities/stamina.gd"),
@@ -105,6 +107,13 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"soundproof": _FlagGuard,
 	&"ice_body": _RainDish,
 	&"moody": preload("res://addons/wildgrass/battle/abilities/moody.gd"),
+	&"static": _PoisonPoint,
+	&"flame_body": _PoisonPoint,
+	&"poison_touch": preload("res://addons/wildgrass/battle/abilities/poison_touch.gd"),
+	&"gooey": _BlowStage,
+	&"water_compaction": _BlowStage,
+	&"anger_point": _BlowStage,
+	&"synchronize": preload("res://addons/wildgrass/battle/abilities/synchronize.gd"),
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {
