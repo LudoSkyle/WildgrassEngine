@@ -237,9 +237,11 @@ func test_a_transition_with_nothing_frozen_goes_on() -> void:
 func test_the_weather_is_set() -> void:
 	var weather := WgEventWeather.new()
 	weather.weather = &"rain"
+	weather.power = 7
 	_autorun([weather] as Array[WgEventCommand])
 	_advance(1)
 	assert_that(_world.weather.current).is_equal(&"rain")
+	assert_int(_world.weather.power).is_equal(7)
 
 
 func test_a_fade_fades_its_own_sound_only() -> void:

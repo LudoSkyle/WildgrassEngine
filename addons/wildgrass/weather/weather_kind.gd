@@ -21,11 +21,16 @@ extends Resource
 @export var splash_share := 0.5
 ## Snow: each fall wavers, faster low on the view, a step aside.
 @export var floating := false
+## Seconds a particle takes to fade out; 0: it does not. A fading particle
+## is born anywhere in the view and lives until it is a quarter shown.
+@export var fade_seconds := 0.0
 
 @export_group("Layer")
 ## A picture tiled over the map, drifting.
 @export var layer: Texture2D
 @export var layer_velocity := Vector2.ZERO
+## The layer held to the view, not to the map: a fog over the screen.
+@export var layer_fixed := false
 
 @export_group("Tone")
 ## Added to the screen, each channel from -1 to 1.
@@ -35,6 +40,8 @@ extends Resource
 ## How far the tone's strength beats over `pulse_seconds`, each way.
 @export var pulse := 0.0
 @export var pulse_seconds := 0.8
+## How much of the beat each channel takes: red, green, blue.
+@export var pulse_channels := Vector3(1.0, 1.0, 0.5)
 ## The tone fades as night falls: the sun's.
 @export var sunlight := false
 

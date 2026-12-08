@@ -22,7 +22,7 @@ const _StudioDaytime := preload("res://addons/wildgrass/studio/studio_daytime.gd
 const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
-const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
+const _StudioCodes := preload("res://addons/wildgrass/studio/studio_codes.gd")
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
 
 ## Studio's words for events' scripts (feature 22).
@@ -420,19 +420,8 @@ var _battle_values: Dictionary[String, Dictionary] = _StudioBattleTexts.values()
 var _placeholders := RegEx.create_from_string("%<(\\w+)>s")
 ## Studio's text codes: `[VAR PKNICK(0000)]`.
 var _codes := RegEx.create_from_string("\\[VAR ([^\\]]+)\\]")
-## Studio's pause in frames, `[WAIT 20]`: the engine's `[pause=seconds]`.
-var _waits := RegEx.create_from_string("\\[WAIT ([0-9]+)\\]")
-## Studio's gender branch, `[VAR GENDBR(00FF,GGBB)]` then text: its first
-## `BB` letters for a boy, the next `GG` for a girl, then the rest.
-## Studio's plural branch: `[VAR NUMBRNCH(index,lengths)]` then the forms.
-var _plural_branch := RegEx.create_from_string(
-	"\\[VAR (NUMBRNCH)\\(([0-9A-Fa-f]{4}),([0-9A-Fa-f]{4})\\)\\]([^\\[]*)"
-)
 ## A code's name and first value: `NUM7(0001,002C)` read as `NUM7(0001)`.
 var _short_code := RegEx.create_from_string("^([^(]+\\([^,)]*)")
-var _gender_branch := RegEx.create_from_string(
-	"\\[VAR GENDBR\\([0-9A-Fa-f]{4},([0-9A-Fa-f]{4})\\)\\]([^\\[]*)"
-)
 ## A word between two color codes, whatever its letters.
 var _colored := RegEx.create_from_string(
 	"\\[VAR COLOR\\(\\d+\\)\\][^\\[]+\\[VAR COLOR\\(\\d+\\)\\]"
@@ -801,31 +790,20 @@ func _add_translations() -> void:
 
 
 ## `line` with its `[VAR …]` codes as the engine's placeholders of
-## `LABEL_VALUES`, the others left out; its pauses (`[WAIT n]`, frames) as
-## the engine's.
+## `LABEL_VALUES`, the others left out. Its pauses (`[WAIT n]`) are the
+## game's texts' (`text_tokens`), as any Studio text's.
 func _label_codes(label: String, line: String) -> String:
 	var named: Dictionary = LABEL_VALUES.get(label, _battle_values.get(label, {}))
-	var said := line
-	for branch: RegExMatch in _gender_branch.search_all(line):
-		said = said.replace(
-			branch.get_string(), _gendered(branch.get_string(1).hex_to_int(), branch.get_string(2))
-		)
+	var said := _StudioCodes.genders(line)
 	# A plural branch on a value the label names: that value's choice.
-	for branch: RegExMatch in _plural_branch.search_all(line):
-		if label in LABEL_SINGULAR:
-			var lengths := branch.get_string(3).hex_to_int()
-			var after := branch.get_string(4)
-			said = said.replace(
-				branch.get_string(),
-				after.substr(0, lengths & 0xFF) + after.substr((lengths & 0xFF) + (lengths >> 8))
-			)
-			continue
-		var plural: Variant = _named(named, "%s(%s)" % [branch.get_string(1), branch.get_string(2)])
-		if plural != null:
-			said = said.replace(
-				branch.get_string(),
-				_plural(str(plural), branch.get_string(3).hex_to_int(), branch.get_string(4))
-			)
+	said = _StudioCodes.plurals(
+		said,
+		func(value: String, lengths: int, after: String) -> Variant:
+			if label in LABEL_SINGULAR:
+				return _StudioCodes.singular(lengths, after)
+			var plural: Variant = _named(named, "NUMBRNCH(%s)" % value)
+			return _StudioCodes.plural(str(plural), lengths, after) if plural != null else null
+	)
 	if LABEL_WORDS.has(label):
 		said = _colored.sub(said, "{%s}" % LABEL_WORDS[label])
 	if LABEL_NUMBERS.has(label):
@@ -835,10 +813,6 @@ func _label_codes(label: String, line: String) -> String:
 	for found: RegExMatch in _codes.search_all(line):
 		var value: Variant = _named(named, found.get_string(1))
 		said = said.replace(found.get_string(), "{%s}" % value if value != null else "")
-	for wait: RegExMatch in _waits.search_all(said):
-		said = said.replace(
-			wait.get_string(), "[pause=%s]" % String.num(wait.get_string(1).to_int() / 60.0, 3)
-		)
 	if label in LABEL_BREAKS:
 		said = _breaks.sub(said, "$1\n", true)
 	return said
@@ -852,26 +826,6 @@ func _named(named: Dictionary, code: String) -> Variant:
 		return named[code]
 	var short := _short_code.search(code)
 	return named.get(short.get_string(1) + ")") if short != null else null
-
-
-## Studio's plural branch as the engine's choice on `value`: `lengths`, the
-## plural's letters times 256 and the singular's, as the messages read it.
-static func _plural(value: String, lengths: int, after: String) -> String:
-	var one := after.substr(0, lengths & 0xFF)
-	var more := after.substr(lengths & 0xFF, lengths >> 8)
-	return "{%s?%s|%s}%s" % [value, more, one, after.substr((lengths & 0xFF) + (lengths >> 8))]
-
-
-## Studio's gender branch as the engine's flag choice, as the messages say
-## it: `{flag:switch_1?girl|boy}` and the rest; `lengths`, the girl's
-## letters times 256 and the boy's.
-static func _gendered(lengths: int, after: String) -> String:
-	var boy := after.substr(0, lengths & 0xFF)
-	var girl := after.substr(lengths & 0xFF, lengths >> 8)
-	return (
-		"{flag:%s?%s|%s}%s"
-		% [_StudioMessages.GIRL, girl, boy, after.substr((lengths & 0xFF) + (lengths >> 8))]
-	)
 
 
 ## The Godot locale of a column: the one the config maps to it, else its code.
