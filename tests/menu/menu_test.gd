@@ -225,6 +225,19 @@ func test_bag_opens_above_and_comes_back_to_the_menu_and_exit_closes() -> void:
 	assert_bool(screen.is_closed()).is_true()
 
 
+func test_a_screen_crossfading_back_to_the_menu_keeps_it_hidden_until_it_has_gone() -> void:
+	var screen := _world.menu.open() as WgMenuScreen
+	screen.crossfade_back = 2.0 / 60.0
+	_press("ui_accept")
+	var bag := _world.screens.top()
+	bag.crossfade = 4.0 / 60.0
+	_press("ui_cancel")
+	_world.screens.advance(1.0 / 60.0)
+	assert_array([_world.screens.top() == bag, screen.visible]).is_equal([true, false])
+	_world.screens.advance(1.0 / 60.0)
+	assert_array([_world.screens.top() == screen, screen.visible]).is_equal([true, true])
+
+
 func test_save_closes_the_menu_once_saved_only() -> void:
 	var screen := _world.menu.open() as WgMenuScreen
 	_press("ui_down")
