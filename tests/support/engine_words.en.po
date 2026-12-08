@@ -15,6 +15,12 @@ msgstr "No"
 msgid "wg.cancel"
 msgstr "Cancel"
 
+msgid "wg.money.title"
+msgstr "Money"
+
+msgid "wg.money.amount"
+msgstr "${money}"
+
 msgid "wg.menu.pokedex"
 msgstr "Pokédex"
 

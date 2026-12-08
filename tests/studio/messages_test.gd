@@ -140,16 +140,23 @@ func test_studio_s_plural_branches_and_item_plural_marks_as_the_reference_reads_
 	)
 
 
+func test_the_money_window_s_code_shows_the_money_beside_the_box() -> void:
+	_sandbox.write("Data/Text/Dialogs/4.csv", 'en,fr\n"Hi\\g there, \\\\g","\\GSalut"\n')
+	var key := _messages.text_of("4, 0")
+	assert_str(_messages.translations[key]["en"]).is_equal("[money]Hi there, \\g")
+	assert_str(_messages.translations[key]["fr"]).is_equal("[money]Salut")
+	assert_dict(_messages.counts).is_empty()
+
+
 func test_what_the_engine_cannot_show_yet_is_counted_once_never_kept_as_code() -> void:
 	_sandbox.write(
 		"Data/Text/Dialogs/4.csv",
 		'en,fr\n"\\G:[face=0,x;city=y]:Cash\\^ \\spd[2]\\img[a,b,0,0]","\\GSous"\n'
 	)
 	var key := _messages.text_of("4, 0")
-	assert_str(_messages.translations[key]["en"]).is_equal("Cash ")
+	assert_str(_messages.translations[key]["en"]).is_equal("[money]Cash ")
 	assert_dict(_messages.counts).is_equal(
 		{
-			"message: money window": 1,
 			"message: face": 1,
 			"message: city": 1,
 			"message: big text": 1,

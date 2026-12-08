@@ -52,11 +52,12 @@ if await Wildgrass.dialogue.confirm("Save the game?"):   # Yes / No, cancel = No
 | `walk_away` | `false` | a direction other than the one faced ends the message, and the player walks on that way (signs) |
 | `screen` | `message_box` | another screen extending `WgMessageBox` (a battle's box) |
 | `align` | `left` | `center`, `right`: the text's alignment |
+| `money` | `false` | the player's money shown beside the box, at the top right of the screen (a shop's prices) |
 
 **In the message's own words**, each language its own, a message may set
-`[speaker=Name]`, `[speaker_color=#ff8000]` and `[align=center]`: taken out
-of the text once its placeholders are filled, the last of each winning, before
-the `message_text` hook. A colour or an alignment that is none is logged.
+`[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]` and `[money]`:
+taken out of the text once its placeholders are filled, the last of each
+winning, before the `message_text` hook. A colour or an alignment that is none is logged.
 
 `is_busy()`: true while a message or a question is under way or waits its
 turn (`is_open()`: while the box shows).
@@ -87,6 +88,10 @@ MessageBox (WgMessageBox)
 │   └── Name (Label)
 ├── Portrait (TextureRect)        optional
 ├── Waiting (CanvasItem)          optional: shown while a written page waits
+├── Money (PanelContainer)        optional: the player's money (`money`)
+│   └── Lines (VBoxContainer)
+│       ├── Title (Label)         `wg.money.title`
+│       └── Amount (Label)        `wg.money.amount`, `{money}`
 └── Choices (VBoxContainer)       optional, with one Button as a model
 ```
 
@@ -125,6 +130,11 @@ nodes stay hidden when unused.
   at once. A `hold_until()` asked meanwhile holds nothing, as with a
   closed box: the conversation is over. A game's box adds what else fades
   in (`_faded_in()`).
+- **The money** (`money`, `[money]`): its window at the top right of the
+  screen, `margin` from its edges, wherever the box stands, its words
+  written as the message opens (`wg.money.title`, `wg.money.amount` with
+  `{money}`); the next message without it hides it. It fades in with the
+  text.
 - **`place`** moves the box; the speaker's name sits above it, below when the
   box is at the top.
 - **`style`** sets `theme_type_variation` on `Frame`: a game draws a sign's
@@ -322,7 +332,8 @@ range, cancelled or cut short, placed against the frame, a bad range; a number
 a digit at a time: its places, the chosen one moved and held, the number held in
 its range, cancel giving null or the default back, left and right not
 repeating, its places made again for another number, a range below 0 entered
-whole; reading a sign,
+whole; the money beside the box, at the top right, its words and amount, `[money]`,
+hidden by the next message, fading in; reading a sign,
 the player held, the key that ends a sign, walking away, sides, size and
 level, an interactable in a walker, counters, tile messages, the interact
 hook, an interaction ended by its end, a freed target or a warp, a seam that

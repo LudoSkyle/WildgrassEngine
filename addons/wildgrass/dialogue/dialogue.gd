@@ -47,10 +47,13 @@ const OPTIONS: Array[String] = [
 	"max",
 	"can_cancel",
 	"align",
+	"money",
 ]
 ## Properties a message may set in its own words, each language its own:
-## `[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]`.
+## `[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]`; and
+## `[money]`, the player's money shown beside the box.
 const PROPERTIES: Array[String] = ["speaker", "speaker_color", "align"]
+const FLAGS: Array[String] = ["money"]
 const ALIGNS: Array[String] = ["left", "center", "right"]
 const PLACES: Array[String] = ["bottom", "top", "middle"]
 const DIRECTIONS: Dictionary[String, Vector2i] = {
@@ -519,6 +522,9 @@ func _take_properties(text: String, options: Dictionary) -> String:
 		from = found.get_end()
 		var value := found.get_string(2)
 		match found.get_string(1):
+			"":
+				# A flag: `[money]`.
+				options[found.get_string(3)] = true
 			"speaker":
 				options["speaker"] = value
 			"speaker_color":
@@ -536,7 +542,9 @@ func _take_properties(text: String, options: Dictionary) -> String:
 
 static func _property_pattern() -> RegEx:
 	if _properties == null:
-		_properties = RegEx.create_from_string("\\[(%s)=([^\\]]*)\\]" % "|".join(PROPERTIES))
+		_properties = RegEx.create_from_string(
+			"\\[(?:(%s)=([^\\]]*)|(%s))\\]" % ["|".join(PROPERTIES), "|".join(FLAGS)]
+		)
 	return _properties
 
 

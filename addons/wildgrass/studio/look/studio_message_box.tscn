@@ -90,3 +90,12 @@ offset_bottom = 16.0
 visible = false
 layout_mode = 0
 mouse_filter = 2
+
+[node name="Money" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+theme_type_variation = &"StudioName"
+
+[node name="Lines" type="Control" parent="Money"]
+layout_mode = 2
+mouse_filter = 2

@@ -8,6 +8,7 @@ const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Arrow := preload("res://addons/wildgrass/studio/look/studio_pause_arrow.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Pace := preload("res://addons/wildgrass/studio/look/studio_choice_pace.gd")
+const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 ## Studio's arrow: its top left this far from the frame's bottom right.
 const ARROW_FROM_CORNER := Vector2(13, 16)
 ## The cursor's alpha pulses over this many frames of 60.
@@ -20,6 +21,10 @@ const NUMBER_LEFT := Rect2(0, 0, 33, 44)
 const NUMBER_PLACE := Rect2(33, 0, 24, 44)
 const NUMBER_SEPARATOR := Rect2(57, 0, 6, 44)
 const NUMBER_RIGHT := Rect2(83, 0, 10, 44)
+## The money's window: its contents' size, as the reference's, and its
+## two lines' width.
+const MONEY_LINES := Vector2(48, 32)
+const MONEY_WIDTH := 44
 ## A place's figure: Studio's color 1 for the place chosen, 0 the others.
 const CHOSEN_COLOR := 1
 const PLACE_COLOR := 0
@@ -64,6 +69,7 @@ func _on_open(args: Dictionary) -> void:
 	if cursor != null:
 		cursor.texture = _Look.skin(look, "cursor")
 	_place_lines()
+	_make_money_lines()
 	# Studio's shadow on the message and the speaker's name.
 	for written: Control in [_text, _speaker_name]:
 		if written != null and written.get_node_or_null(^"Shadow10") == null:
@@ -255,3 +261,28 @@ func _number_part(sheet: Texture2D, part: Rect2, x: float) -> float:
 	drawn.position = Vector2(x, 0)
 	_number.add_child(drawn)
 	return x + part.size.x
+
+
+## The money's two lines as the reference writes them, made once: its
+## title at the top, the amount below it, each 44 wide.
+func _make_money_lines() -> void:
+	var lines := get_node_or_null(^"Money/Lines") as Control
+	if lines == null or _money_title != null:
+		return
+	lines.custom_minimum_size = MONEY_LINES
+	_money_title = _parts.label(lines, Vector2.ZERO, MONEY_WIDTH, HORIZONTAL_ALIGNMENT_LEFT, 0)
+	_money_amount = _parts.label(
+		lines, Vector2(0, _Frame.LINE), MONEY_WIDTH, HORIZONTAL_ALIGNMENT_LEFT, 0
+	)
+
+
+## As the engine's, each line's shadow on its new words; the amount
+## right-aligned as the reference aligns it: its ink ends at the line's
+## right edge.
+func _show_money(shown: bool) -> void:
+	super._show_money(shown)
+	if _money_amount != null:
+		_money_amount.position.x = MONEY_WIDTH - _Text.width_of(look, _money_amount.text)
+	for written: Label in [_money_title, _money_amount]:
+		if written != null:
+			_Look.follow_shadow(written)

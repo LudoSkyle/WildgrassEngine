@@ -33,7 +33,7 @@ const KEYS: Dictionary[String, String] = {
 
 ## The Studio project's `Data` folder.
 var data_folder := ""
-## What could not be shown yet, by what it is: "message: money window".
+## What could not be shown yet, by what it is: "message: a picture".
 var counts: Dictionary[String, int] = {}
 ## The text variables scripts set (`[POKE]`): placeholders, `{poke}`.
 var text_variables: Array[String] = []
@@ -171,10 +171,10 @@ func convert_text(text: String, language: String) -> String:
 		func(_found: RegExMatch) -> String: return ""
 	)
 	text = _sub(text, "\\[VAR (\\w+)(?:\\(([^)]*)\\))?\\]", _var)
-	if text.contains("\\G") or text.contains("\\g"):
-		_count("message: money window", "")
-		text = text.replace("\\G", "").replace("\\g", "")
 	var tags := ""
+	if text.contains("\\G") or text.contains("\\g"):
+		tags += "[money]"
+		text = text.replace("\\G", "").replace("\\g", "")
 	for found: RegExMatch in _properties_pattern.search_all(text):
 		tags += _properties(found.get_string(1))
 	text = _properties_pattern.sub(text, "", true)
