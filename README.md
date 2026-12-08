@@ -342,6 +342,13 @@ capture, its rule (`catch_rule`: Dive, Dusk, Net, Timer…, `add_catch_rule`)
 and its shakes on the screen. A caught Pokémon shows its Pokédex entry if
 new, is asked its nickname, then joins the party, else a box
 (`Wildgrass.boxes`, `config/boxes.json`).
+A trainer (`WgTrainer`, `res://trainers/<id>.tres`: its class, name,
+party, bag, AI level, money, words, picture and musics) is fought with
+`start_trainer`: its Pokémon made fresh each battle, its challenge and
+"sent out" said, no running away, no ball; won, it says its words and
+pays its money times its last Pokémon's level (doubled by an Amulet Coin,
+the `battle` config's `prize_items`); lost, the player gives money to the
+winner, unless the battle may be lost.
 
 ```gdscript
 var battle := Wildgrass.battles.create(WgBattleSetup.wild(party, [wild]))
@@ -349,6 +356,8 @@ var events := battle.start()                       # WgBattleEvents to play
 events = battle.choose(WgBattleChoice.use(0))      # or switch_to(), run(), use_item()
 events = battle.play_turn()                        # battle.needs(), result
 await Wildgrass.battles.start_wild({"species": &"pidgey", "level": 3})
+await Wildgrass.battles.start_trainer(&"youngster_joey", {"can_lose": false})
+Wildgrass.battles.trainers.register(trainer)       # find(), ids(), add_source()
 Wildgrass.battles.register_procedure(&"drain", preload("res://drain.gd"))
 ```
 

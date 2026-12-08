@@ -2769,6 +2769,8 @@ Seen by the player, sent to Ludovic (08/12):
 7. The money won is limited by the bag's `max_money`, as the main games.
 8. "Switch?" on by default, with its `battle_style` option.
 
+Chosen (Ludovic, 08/12): every proposal above.
+
 ### Tests
 
 - 7a: a trainer found, registered, read from its folder and from a

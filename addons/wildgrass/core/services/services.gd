@@ -128,7 +128,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	abilities = make(&"abilities", WgAbilitiesService, [paths, log])
 	natures = make(&"natures", WgNaturesService, [paths, log])
 	ribbons = make(&"ribbons", WgRibbonsService, [paths, log])
-	battles = make(&"battles", WgBattlesService, [log, config, types, moves])
+	battles = make(&"battles", WgBattlesService, [log, config, types, moves, paths])
 	pokedex = make(&"pokedex", WgPokedexService, [paths, log, config, species])
 	bag = make(&"bag", WgBagService, [log, hooks, items, quests])
 	trainer = make(&"trainer", WgTrainerService, [log, texts])
@@ -219,7 +219,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	battles.audio = audio
 	battles.screens = screens
 	battles.maker = pokemon
-	battles.trainer = trainer
+	battles.player = trainer
 	battles.maps = maps
 	battles.story = story
 	battles.bag = bag

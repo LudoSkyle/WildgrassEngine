@@ -40,7 +40,7 @@ func _init(suite: GdUnitTestSuite) -> void:
 	battles.audio = fake_audio
 	battles.screens = screens
 	battles.maker = pokemon
-	battles.trainer = trainer
+	battles.player = trainer
 	battles.maps = maps
 	battles.weather = weather
 	battles.story = story
@@ -84,9 +84,15 @@ func battle_screen() -> WgBattleScreen:
 ## Plays `fought` from its transition to its end, 0.1 s a step, pressing
 ## `inputs` one by one whenever a screen waits for the player; its result.
 func play(fought: WgBattle) -> StringName:
+	return await run(func() -> StringName: return await battles.play(fought))
+
+
+## Runs `starting`, which starts a battle and returns its result, as
+## `play` plays one.
+func run(starting: Callable) -> StringName:
 	var ended := [false, &""]
 	var playing := func() -> void:
-		ended[1] = await battles.play(fought)
+		ended[1] = await starting.call()
 		ended[0] = true
 	playing.call()
 	var connected := false

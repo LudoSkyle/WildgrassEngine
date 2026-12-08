@@ -162,6 +162,11 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.lost.no_more": "100018:56",
 	"wg.battle.lost.blacked_out": "100018:59",
 	"wg.battle.lost.dropped": "100018:57",
+	"wg.battle.trainer.challenge": "100018:8",
+	"wg.battle.trainer.sent_out": "100018:15",
+	"wg.battle.trainer.defeated": "100018:46",
+	"wg.battle.trainer.prize": "100018:60",
+	"wg.battle.trainer.paid": "100018:58",
 	"wg.battle.gained": "100018:43",
 	"wg.battle.gained.boosted": "100018:44",
 	"wg.battle.gained.shared": "100018:45",
@@ -300,8 +305,18 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"PKNICK(0000)": "pokemon", "ABILITY(0001)": "ability"}
 		elif key == "wg.battle.what_will":
 			all[key] = {"010C(0000)": "pokemon"}
-		elif key.begins_with("wg.battle.lost."):
+		elif key.begins_with("wg.battle.lost.") or key == "wg.battle.trainer.paid":
 			all[key] = {"TRNAME(0000)": "player", "NUM5(0001)": "money"}
+		elif key == "wg.battle.trainer.prize":
+			all[key] = {"TRNAME(0000)": "player", "NUM6(0001)": "money"}
+		elif key.begins_with("wg.battle.trainer."):
+			# French says the class and the name in one code.
+			all[key] = {
+				"010E(0000)": "title",
+				"TRNAME(0001)": "name",
+				"019E(0000)": "title name",
+				"PKNICK(0002)": "pokemon"
+			}
 		elif key.begins_with("wg.battle.gained"):
 			all[key] = {"010C(0000)": "pokemon", "NUM7(0001)": "exp", "NUMBRNCH(0001)": "plural"}
 		elif key.begins_with("wg.battle.stole") or key.begins_with("wg.battle.frisked"):

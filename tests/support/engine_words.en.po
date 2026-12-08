@@ -993,6 +993,21 @@ msgstr "The rest of your team gained Exp. Points thanks to the Exp. Share!"
 msgid "wg.battle.lost.blacked_out"
 msgstr "{player} blacked out!"
 
+msgid "wg.battle.trainer.challenge"
+msgstr "You are challenged by {title} {name}!"
+
+msgid "wg.battle.trainer.sent_out"
+msgstr "{title} {name} sent out {pokemon}!"
+
+msgid "wg.battle.trainer.defeated"
+msgstr "You defeated {title} {name}!"
+
+msgid "wg.battle.trainer.prize"
+msgstr "{player} received ${money} for winning!"
+
+msgid "wg.battle.trainer.paid"
+msgstr "{player} gave ${money} to the winner..."
+
 msgid "wg.party.switch"
 msgstr "Switch"
 

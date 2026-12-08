@@ -357,7 +357,8 @@ func _init() -> void:
 			abilities._catalog,
 			natures._catalog,
 			ribbons._catalog,
-			types._catalog
+			types._catalog,
+			battles.trainers._catalog
 		]
 	)
 	title.data = data

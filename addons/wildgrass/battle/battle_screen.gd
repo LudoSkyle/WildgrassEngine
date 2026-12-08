@@ -113,6 +113,10 @@ const SPARKLE_DOTS := 6
 @export var lost_texts: Array[String] = [
 	"wg.battle.lost.no_more", "wg.battle.lost.dropped", "wg.battle.lost.blacked_out"
 ]
+## The same against a trainer (step 7): the money given to the winner.
+@export var trainer_lost_texts: Array[String] = [
+	"wg.battle.lost.no_more", "wg.battle.trainer.paid", "wg.battle.lost.blacked_out"
+]
 ## A level gained (feature 29's words): `{pokemon}`, `{level}`.
 @export var grew_text := "wg.party.grew"
 ## The welcome of a caught Pokémon (step 4): `{pokemon}`; the box,
@@ -639,7 +643,7 @@ func _battle_moves(index: int) -> Array[WgMoveSlot]:
 func _end() -> void:
 	if battle.result == &"lost" and not battle.setup.can_lose:
 		var money: int = int(lose_money.call()) if lose_money.is_valid() else 0
-		for text in lost_texts:
+		for text in trainer_lost_texts if not battle.setup.trainers.is_empty() else lost_texts:
 			await say(_label(text, {"player": player, "money": money}))
 		if sent_away:
 			# To black, and it stays so while the player is sent back.
