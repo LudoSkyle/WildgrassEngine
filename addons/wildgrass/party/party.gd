@@ -417,14 +417,11 @@ func can_give(_data: Variant = null, _level := 5) -> bool:
 
 
 func _made(data: Variant, level: int) -> WgPokemon:
-	var options: Dictionary = (data as Dictionary).duplicate() if data is Dictionary else {}
+	var options: Dictionary = data if data is Dictionary else {}
 	var species := StringName(
 		str(options.get("species", options.get("id", ""))) if data is Dictionary else str(data)
 	)
-	if data is Dictionary:
-		level = int(options.get("level", level))
-		for key: String in ["species", "id", "level"]:
-			options.erase(key)
+	level = int(options.get("level", level))
 	var made := _maker.make(species, level, options) if not species.is_empty() else null
 	if made == null:
 		log.error(&"party", "no species '%s' to give" % species)

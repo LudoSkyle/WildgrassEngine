@@ -97,6 +97,8 @@ func test_a_quest_fails_and_an_objective_of_another_quest_or_none_is_refused() -
 	assert_bool(_world.holds("quests.failed(2)", null)).is_true()
 	assert_bool(_world.holds("quests.speak_to_npc(2, 0)", null)).is_false()
 	assert_bool(_world.holds("quests.fail_quest(2)", null)).is_false()
+	await _world.run_script("quests.show_goal(2, 2)")
+	assert_bool(_world.quests.is_revealed(&"quest_2", 2)).is_false()
 	assert_bool(_world.holds("quests.finished(5)", null)).is_false()
 
 

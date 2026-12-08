@@ -216,6 +216,14 @@ func test_nothing_shows_but_over_the_map_and_what_waited_shows_once_it_does() ->
 	assert_int(_banner().get_index()).is_equal(0)
 
 
+func test_what_waited_shows_as_the_map_shows() -> void:
+	_world.quests.start(&"bell")
+	_world.map()
+	_world.maps.map_changed.emit(_world.maps.current)
+	assert_int(_world.services.quest_informer.waiting()).is_equal(0)
+	assert_bool(_banner().is_showing()).is_true()
+
+
 func test_what_waits_shows_when_asked_once_the_map_shows() -> void:
 	var informer := _world.services.quest_informer
 	_world.map()

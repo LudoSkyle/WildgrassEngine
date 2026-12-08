@@ -142,8 +142,6 @@ func _label(look: WgQuestBannerConfig, text: String, color: String, shadow: Stri
 	label.add_theme_color_override(&"font_color", Color(color))
 	if not shadow.is_empty():
 		label.add_theme_color_override(&"font_shadow_color", Color(shadow))
-		label.add_theme_constant_override(&"shadow_offset_x", 1)
-		label.add_theme_constant_override(&"shadow_offset_y", 1)
 	var font := _font(look)
 	if font != null:
 		label.add_theme_font_override(&"font", font)
