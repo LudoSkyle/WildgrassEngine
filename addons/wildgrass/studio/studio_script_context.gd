@@ -133,6 +133,7 @@ enum Sw {
 # gdlint: enable=enum-element-name
 
 const _StudioCharacter := preload("res://addons/wildgrass/studio/studio_character.gd")
+const _StudioSystemTags := preload("res://addons/wildgrass/studio/studio_system_tags.gd")
 const _StudioText := preload("res://addons/wildgrass/studio/studio_text.gd")
 const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
 const _StudioActors := preload("res://addons/wildgrass/studio/studio_actors.gd")
@@ -144,6 +145,9 @@ const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
 const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
 const _StudioQuestWords := preload("res://addons/wildgrass/studio/studio_quest_words.gd")
 const _StudioUserData := preload("res://addons/wildgrass/studio/studio_user_data.gd")
+## Studio's system tags by name, as its scripts write them
+## (`<module>::SystemTags::TGrass` is `SystemTags.TGrass`).
+const SystemTags := _StudioSystemTags.SystemTags  # gdlint: ignore=constant-name
 ## Studio's common event shown as a trainer appears (a player seen in a band).
 const APPEARANCE := 2
 ## Studio's order of the stats in a Pokémon's hash (`stats`, `bonus`).
@@ -680,6 +684,31 @@ func stop_path() -> void:
 	var walking := _self_character()
 	if walking != null:
 		walking.stop_path()
+
+
+## This event (in a route's step, the character moving) put on cell
+## (`x`, `y`) of its map, as a character's `moveto`.
+func moveto(to_x: int, to_y: int) -> void:
+	var moved := _self_character()
+	if moved != null:
+		moved.moveto(to_x, to_y)
+
+
+## This event (in a route's step, the character moving) takes a step at
+## random within the zone, as a character's `move_random_within_zone`.
+func move_random_within_zone(lx: int, rx: int, ty: int, dy: int) -> void:
+	var moved := _self_character()
+	if moved != null:
+		moved.move_random_within_zone(lx, rx, ty, dy)
+
+
+## This event (in a route's step, the character moving) takes a step at
+## random onto cells of system tag `tag` (`SystemTags.TGrass`), as a
+## character's `move_random_within_systemtag`.
+func move_random_within_systemtag(tag: int) -> void:
+	var moved := _self_character()
+	if moved != null:
+		moved.move_random_within_systemtag(tag)
 
 
 ## Studio's emotion over character `char_id` (-1 the player, 0 this event):
