@@ -325,15 +325,15 @@ func shown_text() -> String:
 ## The portraits `value` asks (the `portrait` option), each a dictionary
 ## `{"picture", "x", "opacity", "mirror"}`, all but the picture optional:
 ## `value` is one picture (a `Texture2D`, or a file's name in the graphics
-## folder), one such dictionary, or an array of them.
+## folder), or an array of such dictionaries, whatever else in it left out.
 static func portraits_of(value: Variant) -> Array[Dictionary]:
-	var listed: Array = value if value is Array else [value]
 	var found: Array[Dictionary] = []
-	for each: Variant in listed:
-		if each is Dictionary:
-			found.append(each)
-		elif each != null:
-			found.append({"picture": each})
+	if value is Array:
+		for each: Variant in value:
+			if each is Dictionary:
+				found.append(each)
+	elif value != null:
+		found.append({"picture": value})
 	return found
 
 
@@ -919,8 +919,8 @@ func _show_portraits(asked: Array[Dictionary]) -> void:
 
 
 ## A portrait's picture: `value` itself, or the file it names in the graphics
-## folder (`battlers/steven`, `.png` if no extension) or by its full path;
-## null, reported once, if there is none.
+## folder (`battlers/steven`, `.png` if no extension); null, reported once,
+## if there is none.
 func _picture(value: Variant) -> Texture2D:
 	if value is Texture2D:
 		return value
@@ -928,9 +928,7 @@ func _picture(value: Variant) -> Texture2D:
 	if named.is_empty():
 		return null
 	var paths := services.paths if services != null else null
-	var path := named
-	if not named.contains("://") and paths != null:
-		path = paths.resolve(&"graphics", named)
+	var path := paths.resolve(&"graphics", named) if paths != null else named
 	if path.get_extension().is_empty():
 		path += ".png"
 	if ResourceLoader.exists(path, "Texture2D"):
