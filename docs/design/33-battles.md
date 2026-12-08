@@ -2075,8 +2075,8 @@ As 6c and 6d (the reading: `lot-talents-2.md`). Four pull requests,
 stacked, by what the engine needs:
 - 6e: the abilities the hooks of 6a to 6d' already carry;
 - 6e': those after a blow or a status (Static, Flame Body, Poison Touch,
-  Gooey, Water Compaction, Cursed Body, Synchronize, Anger Point; the
-  critical hit known after the blow);
+  Gooey, Water Compaction, Synchronize, Anger Point; the critical hit
+  known after the blow);
 - 6e'': new hooks of stats and damage: `mod3_multiplier` (Strong Jaw,
   Tinted Lens), an attack multiplier by move (Water Bubble, which also
   keeps burns off), a rise prevented and a change turned or answered
@@ -2128,6 +2128,25 @@ Mold Breaker ignores Immunity, Insomnia, Vital Spirit, Hyper Cutter,
 Grass Pelt, Heatproof, Multiscale, Heavy Metal, Snow Cloak, Bulletproof,
 Soundproof and Damp.
 
+**Batch 6e', as built.** After a blow or a status, as the reference's,
+each with its banner:
+- Static and Flame Body (`poison_point.gd`'s table): a contact move of
+  another, the holder standing, paralyzes or burns its user 3 times in
+  10, drawn only when it could have that status;
+- Poison Touch: the holder's contact move poisons its standing target 3
+  times in 10, then "It poisoned {pokemon}!" (19:472) once given (the
+  reference says it after a refusal too);
+- Gooey, Water Compaction and Anger Point (`blow_stage.gd`): a contact
+  move's user -1 Speed (no launcher: Clear Body keeps it); +2 Defense
+  after a Water move; Attack to +6 after a critical hit, which
+  `after_blow()` keeps in the target's `critical_taken`. Nothing, unsaid,
+  when that stage can't move;
+- Synchronize: poison, bad poison, paralysis or a burn given by another
+  is given back, "It is completely synchronized with {pokemon}!"
+  (19:1159), then the status or its refusal's words.
+Cursed Body needs a move disabled (Disable's effect, the choice refused):
+it comes with 6f's Choice items, which refuse a move too.
+
 ### Batch 6f: held items
 
 Each item ported from its class (the reading: `lot-objets.md`). It
@@ -2139,6 +2158,8 @@ brings:
 - the turn's order with Quick Claw: "{pokemon} moved first thanks to its
   Quick Claw!" before its action;
 - `on_pre_drain` (Big Root);
+- Cursed Body (step 6e'): a move of another that hit the holder
+  disabled 3 times in 10, with Disable's effect;
 - an item used up: `held_item` emptied, `kept_item` too, as the
   reference's;
 - a Mega Stone never changes hands from its own species.

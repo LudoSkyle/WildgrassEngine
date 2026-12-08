@@ -2667,6 +2667,24 @@ msgstr "The wild {pokemon}'s Attack was not lowered!"
 msgid "wg.battle.attack_not_lowered.foe"
 msgstr "The opposing {pokemon}'s Attack was not lowered!"
 
+msgid "wg.battle.poison_touch"
+msgstr "It poisoned {pokemon}!"
+
+msgid "wg.battle.poison_touch.wild"
+msgstr "It poisoned the wild {pokemon}!"
+
+msgid "wg.battle.poison_touch.foe"
+msgstr "It poisoned the opposing {pokemon}!"
+
+msgid "wg.battle.synchronized"
+msgstr "It is completely synchronized with {pokemon}!"
+
+msgid "wg.battle.synchronized.wild"
+msgstr "It is completely synchronized with the wild {pokemon}!"
+
+msgid "wg.battle.synchronized.foe"
+msgstr "It is completely synchronized with the opposing {pokemon}!"
+
 msgid "wg.battle.fled"
 msgstr "{pokemon} fled from battle!"
 
