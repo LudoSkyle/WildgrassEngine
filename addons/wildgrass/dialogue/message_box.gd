@@ -8,6 +8,7 @@ enum State { IDLE, WRITING, WAITING_KEY, PAGE_WRITTEN, SCROLLING, WRITTEN, HELD,
 
 const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
 const _NumberEntry := preload("res://addons/wildgrass/dialogue/number_entry.gd")
+const _Pictures := preload("res://addons/wildgrass/dialogue/message_pictures.gd")
 
 @export_group("Nodes")
 ## The box's frame; `style` sets its `theme_type_variation`.
@@ -24,6 +25,9 @@ const _NumberEntry := preload("res://addons/wildgrass/dialogue/number_entry.gd")
 @export var portrait: NodePath = ^"Portrait"
 ## Shown while a written page waits for the key; optional.
 @export var waiting: NodePath = ^"Waiting"
+## A `TextureRect` showing the `inset` option's picture inside the frame,
+## the text beside it; optional.
+@export var inset: NodePath = ^"Inset"
 ## The choices of a question, shown and placed as one: a container holding
 ## one Button as a model, at any depth (a frame around a column); the
 ## choices go beside the model. Optional.
@@ -56,6 +60,8 @@ const _NumberEntry := preload("res://addons/wildgrass/dialogue/number_entry.gd")
 ## Gap between the frame and the choices or the number shown beside it, in
 ## game pixels.
 @export var beside_gap := 0.0
+## Gap between the `inset` picture and the text beside it, in game pixels.
+@export var inset_gap := 4.0
 ## The number `ask_number()` asks entered a digit at a time, as Studio's:
 ## left and right choose a place, up and down change it, the number held
 ## within its range.
@@ -78,6 +84,9 @@ var state := State.IDLE
 var _frame: Control
 var _text: RichTextLabel
 var _speaker: Control
+var _inset: TextureRect
+## The text's style its scene gives, or null: the theme's.
+var _text_style: StyleBox
 ## The speaker's variation in the scene: its frame when no style is given.
 var _speaker_variation := &""
 var _number: Control
@@ -149,6 +158,7 @@ func _ready() -> void:
 	if _portrait != null:
 		_portraits = [_portrait]
 	_waiting = get_node_or_null(waiting) as CanvasItem
+	_inset = get_node_or_null(inset) as TextureRect
 	_choices = get_node_or_null(choices) as Control
 	_number = get_node_or_null(number) as Control
 	_number_value = get_node_or_null(number_value) as Label
@@ -181,6 +191,8 @@ func _ready() -> void:
 	_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_text.mouse_filter = Control.MOUSE_FILTER_PASS
+	if _text.has_theme_stylebox_override(&"normal"):
+		_text_style = _text.get_theme_stylebox(&"normal")
 	for optional: CanvasItem in [_speaker, _portrait, _waiting]:
 		if optional != null:
 			optional.hide()
@@ -820,8 +832,10 @@ func _dress() -> void:
 			_speaker_name.add_theme_color_override(&"font_color", _options["speaker_color"])
 		else:
 			_speaker_name.remove_theme_color_override(&"font_color")
+	var paths := services.paths if services != null else null
 	if _portrait != null:
-		_show_portraits(portraits_of(_options.get("portrait")))
+		_Pictures.show_portraits(_portraits, portraits_of(_options.get("portrait")), paths)
+	_show_inset(_Pictures.picture(_options.get("inset"), paths))
 	if _text != null:
 		_text.horizontal_alignment = (
 			{"center": HORIZONTAL_ALIGNMENT_CENTER, "right": HORIZONTAL_ALIGNMENT_RIGHT}
@@ -842,6 +856,8 @@ func _dress() -> void:
 		node = node.get_parent()
 	for container in containers:
 		container.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	if _inset != null and _inset.visible:
+		_place_inset()
 
 
 func _arrange(place: String) -> void:
@@ -906,59 +922,32 @@ func _show_money(shown: bool) -> void:
 		_money_amount.text = texts.label(money_amount_text, {"money": amount})
 
 
-## Each portrait asked in a portrait node, `portrait`'s copies made as
-## needed; the others hidden. A picture not found is left out.
-func _show_portraits(asked: Array[Dictionary]) -> void:
-	var shown := 0
-	for each: Dictionary in asked:
-		var texture := _picture(each.get("picture"))
-		if texture == null:
-			continue
-		if shown == _portraits.size():
-			var copy := _portrait.duplicate() as TextureRect
-			copy.name = "%s%d" % [_portrait.name, shown + 1]
-			_portraits[-1].add_sibling(copy)
-			_portraits.append(copy)
-		var showing := _portraits[shown]
-		showing.texture = texture
-		showing.flip_h = bool(each.get("mirror", false))
-		showing.self_modulate.a = clampf(float(each.get("opacity", 255)) / 255.0, 0.0, 1.0)
-		if each.has("x"):
-			showing.set_meta(&"x", float(each["x"]))
-		else:
-			showing.remove_meta(&"x")
-		showing.show()
-		shown += 1
-	for hidden in range(shown, _portraits.size()):
-		_portraits[hidden].hide()
-		_portraits[hidden].texture = null
+## The `inset` picture shown, or none; the text beside it, `inset_gap`
+## apart, its lines counted at their real width.
+func _show_inset(picture: Texture2D) -> void:
+	if _inset == null or _text == null:
+		return
+	_inset.texture = picture
+	_inset.visible = picture != null
+	_Pictures.widen(_text, picture, inset_gap, _text_style)
 
 
-## A portrait's picture: `value` itself, or the file it names in the graphics
-## folder (`battlers/steven`, `.png` if no extension); null, reported once,
-## if there is none.
-func _picture(value: Variant) -> Texture2D:
-	if value is Texture2D:
-		return value
-	var named := str(value) if value is String or value is StringName else ""
-	if named.is_empty():
-		return null
-	var paths := services.paths if services != null else null
-	var path := paths.resolve(&"graphics", named) if paths != null else named
-	if path.get_extension().is_empty():
-		path += ".png"
-	if ResourceLoader.exists(path, "Texture2D"):
-		return load(path) as Texture2D
-	if paths != null:
-		paths.report_missing(path, "message portrait")
-	return null
+## Places the `inset` picture, once the box is laid out: at the text's top
+## left. A game's box may place it elsewhere.
+func _place_inset() -> void:
+	var own := _text.get_theme_stylebox(&"normal")
+	var corner := _text.get_global_rect().position - get_global_rect().position
+	_inset.position = (
+		corner
+		+ Vector2(own.get_margin(SIDE_LEFT) - _inset.size.x - inset_gap, own.get_margin(SIDE_TOP))
+	)
 
 
 ## What fades in as a conversation opens the box: its text and the
 ## windows beside the frame. A game's box may add its own.
 func _faded_in() -> Array[CanvasItem]:
 	var faded: Array[CanvasItem] = []
-	for node: CanvasItem in [_text, _speaker, _money]:
+	for node: CanvasItem in [_text, _speaker, _money, _inset]:
 		if node != null:
 			faded.append(node)
 	faded.append_array(_portraits)
