@@ -788,10 +788,10 @@ func pokemon_from_hash(hash: Dictionary) -> _StudioPokemon:
 
 
 ## Adds a Pokémon to the party: one given, else species `pokemon_or_id` at
-## `level`, `shiny` true always, 0 never, n one chance in n, false by the
-## draws; a full party sends it to a box, the stored switch says so
-## (`Wildgrass.party.receive`, feature 33). Null, logged, if it cannot be
-## made or the party and the boxes are full.
+## `level`, `shiny` true always, 0 never, n one chance in n (the maker's
+## `shiny_rate`, one draw), false by the draws; a full party sends it to a
+## box, the stored switch says so (`Wildgrass.party.receive`, feature 33).
+## Null, logged, if it cannot be made or the party and the boxes are full.
 func add_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -> _StudioPokemon:
 	var given := _StudioPokemon.engine_of(pokemon_or_id)
 	if given == null:
@@ -804,8 +804,8 @@ func add_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -> 
 			options["shiny"] = true
 		elif shiny is int and shiny == 0:
 			options["shiny"] = false
-		elif shiny is int and shiny > 0 and int(maker.draw(0, shiny - 1)) == 0:
-			options["shiny"] = true
+		elif shiny is int and shiny > 0:
+			options["shiny_rate"] = shiny
 		given = _make(pokemon_or_id, level, options)
 	if given == null or party == null or party.receive(given)["where"] == &"none":
 		return null

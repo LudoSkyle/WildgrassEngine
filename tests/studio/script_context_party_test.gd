@@ -624,7 +624,7 @@ func test_add_rename_pokemon_asks_its_nickname_on_the_naming_screen() -> void:
 	assert_array([_world.party.at(0).level, _world.party.at(0).nickname]).is_equal([9, "Volt"])
 
 
-func test_add_pokemon_s_shiny_chances_as_studio_draws_them() -> void:
+func test_add_pokemon_s_shiny_chances_drawn_once_by_the_maker() -> void:
 	_party_data()
 	var maker := ScriptedMaker.new(
 		_world.logger,
@@ -638,12 +638,13 @@ func test_add_pokemon_s_shiny_chances_as_studio_draws_them() -> void:
 	)
 	maker.reset()
 	_world.events.pokemon = maker
-	# A code of 0 is shiny: 0 never is; 3 is one chance in three, drawn first.
+	# A code of 0 is shiny: 0 never is. 3 is one chance in three, the code
+	# drawn once at that rate: its last 16 bits times 3 below 0x10000.
 	maker.rolls.assign([0])
 	await _world.run_script('add_pokemon(&"eevee", 5, 0)')
-	maker.rolls.assign([0, 0xFFFF])
+	maker.rolls.assign([21845])
 	await _world.run_script('add_pokemon(&"eevee", 5, 3)')
-	maker.rolls.assign([1, 0xFFFF])
+	maker.rolls.assign([21846])
 	await _world.run_script('add_pokemon(&"eevee", 5, 3)')
 	maker.rolls.assign([0xFFFF])
 	await _world.run_script('add_pokemon(&"eevee", 5, true)')
