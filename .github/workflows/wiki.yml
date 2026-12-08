@@ -1,0 +1,51 @@
+# Copies docs/wiki/ to the repository's GitHub wiki on every push to develop
+# that changes it: the pages are written in pull requests, beside the code
+# they describe, and the wiki shows develop's. The pages are checked first
+# (tools/check_wiki.py, also run on pull requests by tests.yml).
+name: Wiki
+
+on:
+  push:
+    branches: [develop]
+    paths: ["docs/wiki/**", "tools/check_wiki.py", ".github/workflows/wiki.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the pages
+        run: python3 tools/check_wiki.py
+
+      # The wiki is a git repository of its own; the workflow's token may push
+      # to it. Its pages are replaced by docs/wiki/'s, so a page deleted or
+      # renamed there goes from the wiki too.
+      - name: Copy the pages to the wiki
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          wiki="$RUNNER_TEMP/wiki"
+          git clone --depth 1 \
+            "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" "$wiki"
+          find "$wiki" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R docs/wiki/. "$wiki/"
+          cd "$wiki"
+          git add --all
+          if git diff --cached --quiet; then
+            echo "The wiki is already up to date."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Wiki from ${GITHUB_SHA::7}"
+          git push --quiet origin HEAD

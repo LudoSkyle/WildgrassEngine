@@ -1,0 +1,189 @@
+This page covers wild Pokémon: the tiles they live on, a map's encounter tables, how often they come out, what the party's lead changes, rods and Rock Smash, Repels, and the hook that changes or cancels one.
+
+> **Example:** Pidgey and Rattata live in Route 2's tall grass, levels 2 to 4, one every 20 steps or so; an Old Rod facing the pond brings out a Magikarp.
+
+## Principle
+
+A wild Pokémon comes from three things:
+
+- **The tiles**: the tile custom data `encounter` names a terrain (`grass`, `cave`, `water`… any name). A tile without it, or no tile, is the terrain `regular_ground`. `encounter_area` (0 by default) tells apart two parts of one map with the same terrain.
+- **The map's `WgEncounters` node**: its `steps` and its tables.
+- **The tables** (`WgEncounterTable`): who lives on a terrain, at which levels, how often each.
+
+How often:
+
+- Each terrain and area of the map's step tables has a **countdown**, drawn as `rand(steps) + rand(steps) + 1` (1 to `2 × steps − 1`, most often near `steps`).
+- Every step of the player counts **every** countdown down, wherever the player walks.
+- On the step one reaches 0, a Pokémon of that terrain comes out **if the player stands on it**; otherwise the chance is lost. That countdown is drawn again.
+- All countdowns are drawn again on arriving on a map and after an encounter.
+- A jump or a slide counts no step. Turning on the spot counts nothing.
+
+Who comes out:
+
+- Every table of the map that fits the cell (terrain, area, no `tool`, its `condition` holding) is drawn from, each entry by its `weight`; the level is drawn between `min_level` and `max_level`.
+- None comes out while the party has no Pokémon able to fight, while a screen is open, or while the map changes.
+- A wild Pokémon is first passed to the hook `wild_encounter`, then counted, marked seen in the Pokédex, then fought (see [Start a wild battle](Start-a-wild-battle)).
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| Where Pokémon live | the map's TileSet, custom data layers `encounter` and `encounter_area` | `String`, `int` |
+| A map's encounters | a `WgEncounters` node anywhere in the map scene | node |
+| A table shared by maps | `res://encounters/<id>.tres` | `WgEncounterTable` resource |
+| Shininess, the lead's effects, rods | `res://config/encounters.json` or `.tres` | `WgEncountersConfig` |
+| The Repel's words | your translations | keys `wg.repel.linger`, `wg.repel.off`, `wg.repel.again` |
+
+The tables' folder is the project setting *wildgrass/paths/encounters*. A Studio project gets its groups as tables and a `WgEncounters` node on each map (see [Studio: import a project](Studio-Import-a-project)).
+
+## Steps
+
+1. **Mark the tiles.** Open the map's TileSet in the Inspector, *Custom Data Layers*, add `encounter` (type `String`) and, if you need it, `encounter_area` (type `int`). In the TileSet editor, *Paint*, set `encounter` to `grass` on the tall grass tiles. See [Set up tiles](Set-up-tiles).
+2. **Make the table.** In the FileSystem dock, right-click `res://encounters/`, *New Resource…*, choose `WgEncounterTable`, save it as `route_2_grass.tres`. Set:
+
+   | Field | Meaning | Default | Route 2 |
+   |---|---|---|---|
+   | `id` | the name maps use | | `route_2_grass` |
+   | `terrain` | the tiles' `encounter` | `grass` | `grass` |
+   | `area` | the tiles' `encounter_area` | `0` | `0` |
+   | `tool` | empty: a step; else what brings them out (`old_rod`, `good_rod`, `super_rod`, `rock_smash`, `headbutt`…) | empty | empty |
+   | `condition` | a story condition; empty: always (see [Set story flags](Set-story-flags)) | empty | |
+   | `steps` | this terrain's steps between two Pokémon, on average; 0: the map's. The first table of a terrain sets its countdown | `0` | `0` |
+   | `count` | how many come out at once: 1, or 2, 3, 5 (drawn together, see below) | `1` | `1` |
+   | `pokemon` | one Dictionary per entry (below) | | two entries |
+
+   Each entry of `pokemon`:
+
+   | Key | Meaning | Default |
+   |---|---|---|
+   | `species` | the species id | required |
+   | `form` | its form | `0` |
+   | `min_level`, `max_level` | its level, drawn between the two | `1`, `min_level` |
+   | `weight` | how often, against the others | `1.0` |
+   | `shiny_rate` | shiny once in this many; `0`: the config's; `-1`: never | `0` |
+
+   An entry with an unknown species, levels the wrong way round or no weight is logged once and left out.
+3. **Give the map its encounters.** Open the map scene, add a child node `WgEncounters`. Set `steps` to `20` (0: none comes out by a step), and add `route_2_grass` to `table_ids`. A table used by this map only can go in `tables` instead, as an embedded resource.
+4. **Walk in the grass.** The player meets one every 20 steps or so, and its wild battle starts.
+
+Tables made in code are registered before the map shows; a registered table wins over a resource of the same id:
+
+```gdscript
+var table := WgEncounterTable.new()
+table.id = &"route_2_grass"
+table.terrain = &"grass"
+table.pokemon.assign([
+	{"species": &"pidgey", "min_level": 2, "max_level": 4, "weight": 60},
+	{"species": &"rattata", "min_level": 2, "max_level": 3, "weight": 40},
+])
+Wildgrass.encounters.register(table)
+```
+
+## Several at once
+
+A table whose `count` is above 1 brings that many: the first is drawn as usual, then the others from the same table (its entries that many times over, the first's copy taken out, none drawn twice). Each has its own level. If too few can come out (a Repel), none comes. The others are in the wild Pokémon's `others`; today's battles fight the first only.
+
+## The lead
+
+The lead is the party's first Pokémon that is not fainted and not an egg. Its ability and held item change what comes out. Every number is in the `encounters` config:
+
+| Field | Default | Does |
+|---|---|---|
+| `shiny_rate` | `4096` | a wild Pokémon is shiny once in this many, unless its entry says |
+| `frequency_abilities` | `no_guard`, `illuminate`, `arena_trap`: 0.5; `white_smoke`, `quick_feet`, `stench`: 2.0; `snow_cloak`, `sand_veil`: 2.0 in `snow`, `sandstorm` | ability → the countdown's factor (below 1: more often); `{"factor", "weather"}`: only in that weather shown |
+| `frequency_items` | `cleanse_tag`, `pure_incense`: 1.5 | held item → the countdown's factor |
+| `type_abilities` | `magnet_pull`, `static`, `lightning_rod`, `flash_fire`, `storm_drain`, `harvest` → their type | ability → a type whose Pokémon come out more |
+| `gender_abilities` | `cute_charm` | the other gender comes out more |
+| `favour` | `1.5` | a favoured entry's weight, times this |
+| `max_level_abilities` | `hustle`, `pressure`, `vital_spirit` | half the time, at their highest level |
+| `nature_abilities` | `synchronize` | half the time, the lead's nature |
+| `scare_abilities`, `scare_levels` | `keen_eye`, `intimidate`; `5` | half of those `scare_levels` or more below the lead flee |
+| `item_abilities` | `compound_eyes`, `super_luck` | better chances of a held item: each chance up to `item_low_chance` (`10.0`) times `item_low_factor` (`4.0`), above it times `item_factor` (`1.2`) |
+| `rod_bites` | `old_rod` 30, `good_rod` 45, `super_rod` 60 | each rod's chance of a bite, in percent |
+| `bite_abilities`, `bite_favour` | `sticky_hold`, `suction_cups`; `1.5` | the lead's abilities making bites likelier |
+
+The ability and the item factors multiply when they pull the same way; else the ability's wins.
+
+```json
+{
+	"shiny_rate": 8192,
+	"rod_bites": {"old_rod": 50.0, "good_rod": 60.0, "super_rod": 75.0}
+}
+```
+
+## Rods, Rock Smash, Headbutt
+
+A table with a `tool` is never drawn by a step. The game draws it when the player uses the tool, facing a cell:
+
+```gdscript
+var player := Wildgrass.maps.traveller as WgWalker
+if Wildgrass.encounters.can_draw_facing(player, &"old_rod"):
+	if Wildgrass.encounters.fishing_bite(player, &"old_rod"):
+		var found := Wildgrass.encounters.draw_facing(player, &"old_rod")
+		if not found.is_empty():
+			await Wildgrass.encounters.meet(Wildgrass.encounters.take_pending())
+```
+
+- `can_draw_facing(walker, tool)`: a table of that tool fits the cell faced.
+- `fishing_bite(walker, rod)`: a fish bites. Certain when 3 or more of the 4 cells around the one faced are not its water; else the rod's `rod_bites`, times `bite_favour` for the lead's `bite_abilities`, times 1 + 0.1 for each cell around that is not water.
+- `draw_facing(walker, tool)`: draws one and keeps it in `pending`; `{}` if none fits or the lead scared it off. `take_pending()` returns it and empties `pending`. An event's **Wild Battle** command (`WgEventWildBattle`, its `can_flee` and `can_lose`) fights the one pending; see [Event commands](Event-commands).
+
+## Repels
+
+An item of kind `repel` with `data` `{"steps": 100}` is a Repel: the engine registers its use. While it lasts, a step brings out no Pokémon below the lead's level (tools still do). One still on refuses another (`wg.repel.linger`). When it wears off, the engine says `wg.repel.off`, or with another in the bag asks `wg.repel.again` and Yes uses it. Its steps left are saved with the game. See [Make an item usable](Make-an-item-usable).
+
+## Change or cancel one
+
+The filter hook `wild_encounter` receives the wild Pokémon and returns it, changed, or `{}` to cancel it:
+
+```gdscript
+func _ready() -> void:
+	Wildgrass.hooks.add(&"wild_encounter", &"my_game", _swarm)
+
+
+## While the swarm is on, every Pidgey is a Spearow.
+func _swarm(pokemon: Dictionary) -> Dictionary:
+	if Wildgrass.story.has(&"swarm_route_2") and pokemon["species"] == &"pidgey":
+		pokemon["species"] = &"spearow"
+	return pokemon
+```
+
+A wild Pokémon is a Dictionary: `species`, `form`, `level`, `shiny_rate`, `gender` (a `WgPokemon.Gender`), `table` (its table's id), `terrain`, `tool`; `nature` and `held_item` when the lead gave them; `others` for several at once. A key `shiny` set to `true` makes it shiny. See [Hook into the engine](Hook-into-the-engine).
+
+## The encounters in code
+
+`Wildgrass.encounters` is a `WgEncountersService`:
+
+| Call | Does |
+|---|---|
+| `register(table)`, `add_source(read, ids)`, `find(id)`, `ids()` | tables made in code, from another origin, by id |
+| `map_node()` | the current map's `WgEncounters`, or null |
+| `tables_for(terrain, tool, area)` | the current map's tables that fit, their condition holding |
+| `terrain_at(cell)`, `faced(walker)` | `[terrain, area]` of a cell, of the cell faced |
+| `draw(terrain, tool, area)` | a wild Pokémon of the current map's tables, or `{}` |
+| `roll(walker, counted)` | what a step brings: counts the countdowns down, then draws, or `{}`; the engine calls it on each step of the player |
+| `meet(pokemon)` | it comes out: the hook, counted, seen, then `start` awaited; false if cancelled or no Pokémon can fight |
+| `start` | the Callable `meet()` awaits; the engine sets it to `Wildgrass.battles.start_wild`; `announce(pokemon)` only says "A wild … appeared!" (`wg.wild.appeared`) |
+| `countdown(terrain, area)`, `redraw()` | steps left on a countdown; every countdown drawn again |
+| `forced` | `-1` the countdown (default), `1` every step on a terrain that can, `0` never |
+| `seed(value)` | the same draws again |
+| `count`, `last` | how many came out, the last one |
+| `lead()`, `frequency_factor()` | the lead, and the factor it gives the countdowns |
+| `use_repel(id)`, `repel_steps`, `repel_item`, `repel_ended()`, `end_repel()` | the Repel: use one; steps left and its item; true once after the step it wore off; say so or offer another |
+| `repel_linger_text`, `repel_off_text`, `repel_again_text` | the Repel's three text keys |
+| `state()`, `restore(saved)`, `reset()` | the Repel as the save keeps it (the engine's `encounters` save part) |
+
+The signal `encountered(pokemon)` is sent for each one that comes out.
+
+On a table, `fits(terrain, tool, area)` says whether it is drawn there; `WgEncounterTable.GROUND` is `regular_ground`.
+
+## Check it
+
+In a debug build, the pause menu's **Debug → Engine** page has **Encounters: chance / always / never**: it cycles `forced` (see [Add a debug option](Add-a-debug-option)). A wrong table entry shows in the log, channel `encounters` (see [Read the log](Read-the-log)).
+
+## See also
+
+- [Start a wild battle](Start-a-wild-battle): what follows a wild Pokémon.
+- [Set up tiles](Set-up-tiles): custom data layers.
+- [Add a Pokémon](Add-a-Pokemon): the species, its held items' chances.
+- [Add a map](Add-a-map): the map scene.

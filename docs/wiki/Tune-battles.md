@@ -1,0 +1,205 @@
+This page covers the battles' settings: every field of the `battle` config, the sounds and musics a battle plays, and the battle screen, its bars and its transition, to change or replace.
+
+> **Example:** your game wants the newer games' numbers: critical hits at 1 in 24, paralysis halving speed, a burn's damage at 1/16. Three lines of `res://config/battle.json` do it, without touching a script.
+
+## Principle
+
+- The **`battle` config** (`WgBattleConfig`) holds every number of the formulas and the rules around a battle. Where the main games use another value, the tables give it as "newer".
+- The **sounds** are roles of the `audio` config, silent until named.
+- The **screens** are `battle` (`WgBattleScreen`) and `battle_transition` (`WgBattleTransition`); a game points their settings to its own scenes.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| The rules and numbers | `res://config/battle.json` or `.tres` | `WgBattleConfig` |
+| The sounds | `res://config/audio.json` | roles (below) |
+| Your battle screen | any scene; setting *wildgrass/screens/battle* | a scene whose root extends `WgBattleScreen` |
+| Your transition | any scene; setting *wildgrass/screens/battle_transition* | a scene whose root extends `WgBattleTransition` |
+| A map's background | the map's `battle_background` | `Texture2D`, 320×240 |
+| A Pokémon's pictures | its species form's `front` and `back` pictures | see [Add a Pokémon](Add-a-Pokemon) |
+
+## Steps
+
+1. **Change a number.** Create `res://config/battle.json` with only the fields you change:
+
+   ```json
+   {
+   	"critical_rates": [0, 4167, 12500, 50000, 100000],
+   	"paralysis_speed": 0.5,
+   	"burn_fraction": 16,
+   	"fast_action": "fast_forward"
+   }
+   ```
+
+   An unknown key or a wrong value is reported in the log, channel `config`, and the default is kept. See [Configure the engine](Configure-the-engine).
+2. **Name the sounds** in `res://config/audio.json` (see [Play music and sounds](Play-music-and-sounds)).
+3. **Restyle the screen.** In the FileSystem dock, right-click `addons/wildgrass/battle/battle_screen.tscn`, *New Inherited Scene*, change its look, save it as `res://screens/battle.tscn`, and set the project setting *wildgrass/screens/battle* to it (see [Replace a screen](Replace-a-screen)).
+
+## The `battle` config
+
+**Damage**
+
+| Field | Default | Meaning |
+|---|---|---|
+| `random_min`, `random_max` | `85`, `100` | the random factor, in percent |
+| `stab` | `1.5` | same-type attack bonus |
+| `critical_rates` | `[0, 6250, 12500, 50000, 100000]` | a critical hit's chance by stage, out of 100 000 (newer games: 4167, 12 500, 50 000, 100 000) |
+| `critical_factor` | `1.5` | a critical hit's damage factor |
+
+**Statuses**
+
+| Field | Default | Meaning |
+|---|---|---|
+| `paralysis_speed` | `0.25` | a paralysed Pokémon's speed factor (newer: 0.5) |
+| `paralysis_chance` | `25` | percent chance it cannot act |
+| `poison_fraction`, `burn_fraction` | `8`, `8` | max HP / this lost each turn (newer burn: 16) |
+| `toxic_fraction` | `16` | Toxic: max HP × n / this, n growing |
+| `burn_damage` | `0.5` | a burnt Pokémon's physical damage factor |
+| `sleep_min`, `sleep_max` | `2`, `5` | sleep's count: asleep 1 to 4 turns |
+| `thaw_chance` | `20` | percent chance to thaw at each try |
+| `confusion_min`, `confusion_max` | `2`, `5` | confusion's turns |
+| `confusion_chance` | `50` | percent chance to hurt itself (newer: 33) |
+| `confusion_power` | `40` | the power of that blow |
+
+**Running away**
+
+| Field | Default | Meaning |
+|---|---|---|
+| `flee_speed`, `flee_try` | `32`, `30` | it works if `rand(256) < speed × flee_speed / (foe's speed / 4) + flee_try × tries` |
+| `no_escape_flag` | empty | a story flag that forbids running; cleared after the battle |
+
+**Experience**
+
+| Field | Default | Meaning |
+|---|---|---|
+| `no_experience_flag` | empty | a story flag: no experience at all |
+| `scaled_experience_flag` | empty | a story flag: experience scaled by the levels |
+| `hard_experience_flag` | empty | a story flag: only those that fought, or hold the Exp. Share, gain |
+| `exp_share_item` | `exp_share` | in the bag, the whole party gains; held, its holder does |
+| `lucky_items` | `["lucky_egg"]` | held, ×1.5 experience |
+| `friendship_levels` | `[5, 4, 3]` | friendship gained at a level: under 100, under 200, above |
+| `friendship_balls` | `{"luxury_ball": 2.0}` | that, times this for the ball it was caught in |
+| `friendship_items` | `{"soothe_bell": 1.5}` | and for the item it holds |
+| `ev_doubling_items` | `["macho_brace"]` | held, EVs ×2 |
+| `ev_items`, `ev_item_bonus` | the Power items → their stat; `4` | held, this many EVs more in that stat |
+
+**Losing**
+
+| Field | Default | Meaning |
+|---|---|---|
+| `payout` | `[8, 16, 24, 36, 48, 64, 80, 100, 120]` | money lost: `payout[badges] × the party's highest level` |
+| `badges_variable` | empty | the story value holding the badges (also on save cards) |
+| `return_map_variable`, `return_x_variable`, `return_y_variable` | empty | story values: the map's number and the cell a defeat sends to |
+| `defeat_common_event` | `0` | the common event started there; 0: none |
+
+**Trainers**
+
+| Field | Default | Meaning |
+|---|---|---|
+| `prize_items` | `["amulet_coin", "luck_incense"]` | held, the money won ×2 |
+| `ai_levels` | 8 lists, level 0 (empty) to 7 | what each AI level sees and may do: `power`, `effectiveness`, `kind`, `switch`, `items`, `heal`, `read_moves` (see [Add a trainer](Add-a-trainer)) |
+| `ai_heal_threshold` | `0.1` | the share of its HP at or under which the AI uses an HP item |
+| `ai_boost_items` | the X items, `dire_hit`, `guard_spec` | the boosts the AI may use from its trainer's bag |
+| `ai_heal_items` | `full_restore`, `hyper_potion` … `potion`, `sitrus_berry`, `oran_berry` (14) | the HP items it may use; each weighs twice the share of its max HP it gives back, against its moves |
+| `ai_cure_items` | by status (`poison`, `burn`, `paralysis`, `freeze`, `sleep`): its cure, `full_heal`, its berry, `lum_berry`… | the cures it may use; `poison` serves `toxic` too |
+
+**Catching** (see [Make an item work in battle](Make-an-item-work-in-battle))
+
+| Field | Default | Meaning |
+|---|---|---|
+| `catch_status_rates` | sleep, freeze 2.5; poison, toxic, paralysis, burn 1.5 | the status factor |
+| `ultra_beasts` | the eleven Ultra Beasts | caught at 0.1, at 5 by a `beast` ball |
+| `critical_capture_counts`, `critical_capture_factors` | `[31, 151, 301, 451, 601]`, `[0.5, 1.0, 1.5, 2.0, 2.5]` | the critical capture's factor by species caught |
+| `no_catch_flag` | empty | a story flag that blocks every ball |
+| `blocked_ball_lost` | `false` | a blocked ball is lost |
+| `cave_condition`, `surfing_condition`, `night_condition` | empty, empty, `time:night` | story conditions the balls' rules read |
+| `nickname_question` | `true` | ask a nickname for a caught Pokémon |
+
+**Screen**
+
+| Field | Default | Meaning |
+|---|---|---|
+| `fast_action` | empty | an input action held to play the screen faster |
+| `fast_factor` | `4.0` | how much faster |
+| `message_seconds` | `2.0` | a message goes on by itself after this |
+
+**Struggle and moves** (see [Write a move effect](Write-a-move-effect))
+
+| Field | Default | Meaning |
+|---|---|---|
+| `struggle_recoil` | `4` | Struggle: max HP / this lost |
+| `multi_hit_counts` | `[2, 2, 2, 3, 3, 5, 4, 3]` | `multi_hit`'s blows, one drawn |
+| `recoil_factors`, `recoil_factor` | by move; `4.0` | `recoil`: damage / this lost |
+| `drain_factors`, `drain_factor` | by move; `2.0` | `absorb`: damage / this healed |
+| `fixed_damages` | `{"sonic_boom": 20, "dragon_rage": 40}` | `fixed_damage` by move |
+| `ohko_chance` | `30` | a one-hit KO's chance: level difference + this |
+| `fang_apart` | `false` | a fang's status and flinch drawn apart |
+| `charge_stages` | `{"skull_bash": {"defense": 1}}` | a two-turn move's stages on its first turn |
+| `out_of_reach_moves` | Dig, Fly, Bounce, Dive, Phantom Force, Shadow Force | the moves that hide their user, each with those still reaching it |
+| `reaching_procedures` | `weather`, `terrain`, … | procedures that reach a hidden Pokémon |
+| `rampage_turns` | `[2, 3]` | Outrage's turns |
+| `future_turns` | `3` | Future Sight hits this many turns on, counting its own |
+| `protect_divisor`, `protect_row_most` | `3.0`, `6` | Protect in a row: 1 in this to the row's power |
+| `spiky_shield_part` | `8` | Spiky Shield: max HP / this |
+| `kings_shield_attack` | `-1` | King's Shield: Attack stages |
+| `bind_turns`, `bind_part` | `[4, 5]`, `8` | binding's turns, max HP / this each turn |
+| `wall_turns`, `light_clay_turns`, `wall_factor` | `5`, `8`, `0.5` | Reflect and Light Screen |
+| `sport_turns`, `sport_factor` | `5`, `0.5` | Mud Sport and Water Sport |
+| `weather_turns`, `weather_rock_turns` | `5`, `8` | the weather's turns, with its rock held |
+| `terrain_turns`, `terrain_extender_turns`, `terrain_boost` | `5`, `8`, `1.5` | the terrain |
+| `heal_weather_part`, `heal_weather_sun_part`, `heal_weather_other_part` | `Vector2i(1, 2)`, `(2, 3)`, `(1, 4)` | Moonlight's part of max HP: no weather, sun, another |
+| `held_for_good`, `held_by_species` | the Exp. Share, Lucky Egg, Amulet Coin, letters and mail; Griseous Orb and the like, by species | items no move takes or gives |
+| `copycat_excluded` | | moves Copycat does not use |
+
+## The sounds
+
+The `audio` config's roles a battle plays:
+
+| Role | When |
+|---|---|
+| `battle_start` | on the map, before the transition |
+| `wild_battle` | the battle music, unless an event chose one (`WgEventBattleMusic`) |
+| `wild_victory` | the music once the last foe faints, or once caught; a trainer's battle too |
+| `send_out`, `ball_open`, `recall` | a ball thrown, opened, a Pokémon called back |
+| `faint` | a Pokémon faints (its cry plays too) |
+| `move_effective`, `move_very_effective`, `move_not_very_effective` | a move's hit |
+| `stat_rise`, `stat_fall` | a stage up, down |
+| `escape` | the player got away |
+| `experience_gain`, `level_up` | the experience gauge, a level |
+| `caught` | a jingle once caught |
+| `ball_bounce`, `ball_shake`, `ball_caught`, `ball_break`, `ball_deflect` | a ball thrown at the foe |
+| `ability` | a banner shows (not in the config's roles by default: add it to `sounds`) |
+| `cursor`, `confirm`, `cancel`, `buzzer` | the menus |
+
+## The battle screen
+
+`WgBattleScreen` (scene `addons/wildgrass/battle/battle_screen.tscn`, 320×240) plays the battle's events one after the other and asks the player. Opened by `Wildgrass.screens.open(&"battle", {"battle": …, "background": …, "player": …})`; `run()` plays it to its end and returns the result.
+
+Its fields, in the Inspector:
+
+| Group | Field | Default |
+|---|---|---|
+| Nodes | `background` (a `TextureRect`), `pictures` (two `Sprite2D`: the player's, the foe's), `bars` (two `WgBattleBar`), `banners`, `ball`, `message`, `prompt`, `menu`, `menu_labels`, `menu_cursor`, `moves_panel`, `move_labels`, `move_cursor`, `move_info` | the scene's nodes |
+| Texts | `menu_texts` | `wg.battle.menu.fight`, `.bag`, `.pokemon`, `.run` |
+| | `what_will_text`, `pp_text` | `wg.battle.what_will`, `wg.battle.pp` |
+| | `lost_texts`, `trainer_lost_texts` | a defeat's three lines |
+| | `grew_text`, `dex_added_text`, `nickname_text`, `naming_text`, `box_sent_text` | `wg.party.grew`, `wg.battle.dex_added`, `wg.battle.nickname`, `wg.naming.nickname`, `wg.box.sent` |
+| | `nickname_letters` | `12` |
+| Look | `sky`, `ground`, `platform` | the colours drawn without a background |
+| | `tints` | each status's tint on the picture |
+
+Each side's bar is a `WgBattleBar` (`addons/wildgrass/battle/battle_bar.tscn`): name, gender, level, status, the HP gauge (92 pixels; green from half the HP, yellow from a sixth, red under), the player's HP as numbers and its experience gauge. Its fields: the nodes (`name_label`, `gender_label`, `level_label`, `status_label`, `fill`, `hp_label`, `experience_gauge`, `experience_fill`), `gauge_colors`, and the texts `level_text`, `hp_text`, `male_text`, `female_text`, `status_texts`.
+
+Its members a game or a test uses: `run()`; `advance(delta)` moves it on by hand (it does so itself each frame); `speed()` (`fast_factor` while the fast key is held, or `fast` is on); `say(text)` writes a line in its box, holding at each `[pause=seconds]` tag (other message tags are taken out), and waits; `phase` (`playing`, `message`, `menu`, `moves`: what it waits for); `clock`; the signals `ticked(seconds)`, `said(text)` and `picked(index)`.
+
+## The transition
+
+`WgBattleTransition` (scene `addons/wildgrass/battle/battle_transition.tscn`): its `veil` (a `ColorRect`) flashes white and black three times in 1.5 s, then fades to black in 0.5 s, and stays black until the battle screen is on. Its members: `run()` (returns once black), `advance(delta)`, `draw_at(seconds)` (draws it that far in), `clock`, the signal `finished`. A transition of your own is a `WgScreen` whose `run()` returns once the screen is hidden; the battle closes it.
+
+## See also
+
+- [Start a wild battle](Start-a-wild-battle): what a battle does with these.
+- [Replace a screen](Replace-a-screen): inheriting a screen.
+- [Configure the engine](Configure-the-engine): configs in JSON or `.tres`.
+- [Play music and sounds](Play-music-and-sounds): the roles.

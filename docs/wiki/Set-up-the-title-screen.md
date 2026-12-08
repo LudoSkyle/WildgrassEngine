@@ -1,0 +1,147 @@
+This page covers what comes before the first map: splash images, the language asked at first launch, the title screen and its choices, a new game, a game continued, and going back to the title.
+
+> **Example:** the game shows its team's logo, asks English or French the first time it is launched, then its title over a sky picture with the music `title`. *Play* starts a new game in the player's bedroom; a *Credits* choice rolls the credits.
+
+## Principle
+
+`Wildgrass.title` (a `WgTitleService`) runs the way into a game. `Wildgrass.title.start()` shows, in order:
+
+1. each image of the `title` config's `splashes`, on the `splash` screen (it fades in, stays, fades out; confirm skips it);
+2. the `language_choice` screen, **at first launch only**: when `choose_language` is on, two languages or more can be chosen, the player never kept one, and no game is saved. The language picked is kept as the `language` option;
+3. the `title` screen: the black lifts, the logo arrives, a prompt blinks until a key, then the choices.
+
+The engine's choices, in order:
+
+| Id | Text key | Does |
+|---|---|---|
+| `play` | `wg.title.play` | no game saved: a new game in slot 1; else the `save_slots` screen, to continue a game or start one |
+| `options` | `wg.title.options` | opens the `options` screen, then back to the title |
+| `quit` | `wg.title.quit` | quits the game; not on the web or mobile |
+
+A **new game** fades to black over `fade_seconds`, resets every part of the game (the `new_game` hook runs), puts the traveller on `start_map`, lifts the black, then closes the title. A game **continued** leaves the same way, its saved game loaded. Both emit `game_started(slot, new)` once the black has lifted.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| The title's settings | `res://config/title.json` or `.tres` | `WgTitleConfig` |
+| Splash images, background, logo | `res://graphics/titles/` (any path) | PNG, shown whole and centred |
+| The title's music | `res://audio/music/` | a music name (see [Play music and sounds](Play-music-and-sounds)) |
+| Your own title screen | `res://screens/title_screen.tscn` | a scene inheriting `res://addons/wildgrass/title/title_screen.tscn` |
+| Its words | your translations | keys `wg.title.play`, `wg.title.options`, `wg.title.quit`, `wg.title.prompt` |
+
+## Steps
+
+1. **Start the title** from your first scene (see [Install the engine](Install-the-engine)): set `Wildgrass.maps.traveller`, then call `Wildgrass.title.start()`. Or set `show_at_start` to `true`: the engine shows it once ready.
+2. **Fill the config.** `res://config/title.json`:
+
+   ```json
+   {
+   	"start_map": "bedroom",
+   	"start_point": "Start",
+   	"splashes": ["res://graphics/titles/team.png"],
+   	"choose_language": true,
+   	"background": "res://graphics/titles/sky.png",
+   	"logo": "res://graphics/titles/logo.png",
+   	"music": "title"
+   }
+   ```
+
+3. **Offer the languages.** List them in `res://config/language.json` (`choosable` and `names`, see [Translate your game](Translate-your-game)): two or more, and the title asks once.
+4. **Add a choice.** In your first scene, before the title shows:
+
+   ```gdscript
+   func _ready() -> void:
+   	Wildgrass.title.add_choice(&"credits", "title.credits", _roll_credits)
+   	Wildgrass.title.start()
+
+
+   func _roll_credits() -> bool:
+   	var credits := Wildgrass.screens.open(&"credits")
+   	if credits != null and not credits.is_closed():
+   		await credits.closed
+   	return false
+   ```
+
+   The text is a key of your translations, or plain text. The callable is awaited: it returns true to close the title (it started a game), false to come back to it. A fourth argument is a story condition (the choice shows while it holds); a fifth, the choice it goes before (`&"quit"` by default).
+5. **Let the player go back to the title** from the pause menu:
+
+   ```gdscript
+   Wildgrass.menu.add_entry(&"back_to_title", "menu.back_to_title", Wildgrass.title.back)
+   ```
+
+   `back()` drops the maps, closes every screen, resets the game, and shows the title again, without the splashes. It is refused while a map changes.
+6. **Draw your own title.** *Scene → New Inherited Scene…*, pick `res://addons/wildgrass/title/title_screen.tscn`, add your pictures and animations, *Extend Script…*, and override `_arrival(progress)`, called each frame of the arrival with `progress` from 0 to 1:
+
+   ```gdscript
+   extends WgTitleScreen
+
+
+   func _arrival(progress: float) -> void:
+   	($Logo as TextureRect).scale = Vector2.ONE * lerpf(0.5, 1.0, progress)
+   	($Logo as TextureRect).modulate.a = progress
+   ```
+
+   Point *wildgrass/screens/title* to your scene (see [Replace a screen](Replace-a-screen)).
+
+## The title config
+
+`WgTitleConfig`:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `show_at_start` | `false` | the engine shows the title once ready; false: your scene calls `Wildgrass.title.start()` |
+| `start_map` | `""` | the map a new game starts on |
+| `start_point` | `""` | a spawn point or door of it; empty: its first spawn point, unless `start_cell` is set |
+| `start_cell` | `{"x": -1, "y": -1}` | with no point, the cell a new game starts on (`-1, -1`: none) |
+| `start_direction` | `{"x": 0, "y": 1}` | the way the player then faces (down) |
+| `splashes` | `[]` | image paths shown one after the other before the title |
+| `choose_language` | `false` | ask the language at first launch |
+| `show_prompt` | `true` | the title waits for a key, a prompt blinking |
+| `show_choices` | `true` | the title offers its choices; false: the key goes straight to *Play* |
+| `controls_delay` | `0.0` | seconds before the choices take a key, the first time they show |
+| `fade_seconds` | `0.6` | the fade from the title to the map |
+| `name` | `""` | the name the engine's title shows when it has no logo; empty: the project's name |
+| `background` | `""` | the engine's title's background picture |
+| `logo` | `""` | its logo picture |
+| `music` | `""` | the music it plays, crossfaded into the first map's |
+
+A new game with no `start_map`, a start map that does not exist, or no traveller is refused and logged on the `title` channel; the title stays.
+
+## The screens
+
+**`title`** (`WgTitleScreen`). Stages: arrival (the `Veil` fades out over `fade_in_seconds`, 0.5; then `_arrival()` plays over `arrival_seconds`, 0.6; confirm cuts it short), prompt (`Prompt` shows `blink_on_seconds`, 0.7, hides `blink_off_seconds`, 0.4; its text the key `prompt_text`, `wg.title.prompt`), choices (up and down move round, confirm runs one, cancel goes back to the prompt). While a choice's screen is open over it, the nodes of `hidden_under_choice` (`Logo`, `Name`, `Prompt`) hide. Its nodes: `Veil`, `Background`, `Logo`, `Name`, `Prompt`, `Choices`, and the list `Choices/Margin/List`, each a field of the *Nodes* group.
+
+**`splash`** (`WgSplashScreen`): `fade_in_seconds` 0.4, `stay_seconds` 1.0, `fade_out_seconds` 0.4, its picture in the `Image` node. Opened with `{"texture": …}`. A missing image is reported once and skipped.
+
+**`language_choice`** (`WgLanguageChoiceScreen`): a column of the languages by their names; up and down move round, confirm picks one, there is no cancel. Opened with `{"languages": […]}`; signal `chosen(code)`.
+
+**`save_slots`**: the choice of a game *Play* opens when a game is saved. Its settings (a row of cards, an Options card…): see [Save the game](Save-the-game).
+
+## The title in code
+
+| Call | Does |
+|---|---|
+| `start()` | splashes, the language at first launch, the title; a second call while it runs does nothing |
+| `show_title()` | the title screen alone; the one open if it is |
+| `back()` | from a game back to the title; true if done |
+| `new_game(slot = 1)`, `continue_game(slot)` | start or continue a game, as the title does; false, the title staying, if refused |
+| `play()`, `choose_game()`, `open_options()`, `quit()` | the engine's choices, callable from yours |
+| `add_choice(id, text, callable, condition = "", before = &"quit")`, `remove_choice(id)` | add or take away a choice; an id taken again is replaced in place |
+| `choices()`, `shown()` | every choice's id; the choices shown now |
+| `has_game()` | true if a slot holds a game |
+| `must_choose_language()`, `choose_language()` | whether the language will be asked; ask it now |
+| `load_image(path, requester, keep = false)` | a picture, imported or a plain file; null, reported, if missing |
+| `quit_game` | the callable `quit` runs: replace it to say goodbye first |
+| signals `title_shown`, `back_to_title`, `game_started(slot, new)` | the title shows; a game was left for it; a game is on screen |
+
+## Check it
+
+Play (*F5*): the title shows, then *Play* starts a game on the start map. With no start map, the `title` channel logs `no start map 'bedroom' for a new game (title config, start_map)` and the title stays; with no player, `no traveller for a new game: set Wildgrass.maps.traveller`.
+
+## See also
+
+- [Install the engine](Install-the-engine): the first scene that starts the title.
+- [Set up the introduction](Set-up-the-introduction): what a new game does next.
+- [Save the game](Save-the-game): the choice of a game.
+- [Studio: import a project](Studio-Import-a-project): a Studio project's splashes, language choice, name and start map come from its files.

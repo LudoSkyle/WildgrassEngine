@@ -1,0 +1,79 @@
+This page covers the boxes: where a Pokémon goes when the party is full, the `boxes` config, and `Wildgrass.boxes` in code.
+
+> **Example:** the player catches a seventh Pokémon on Route 3. The party holds six, so the Pokémon goes to box 1, healed, and the game can later take it out to swap it with one of the party.
+
+## Principle
+
+`Wildgrass.boxes` (a `WgBoxesService`) holds the Pokémon the party has no room for: 15 boxes of 30 by default. A Pokémon received (`Wildgrass.party.receive()`, a caught Pokémon, a quest's or a script's gift) goes to a box only when the party is full.
+
+- It goes to the **current box**, else the first box with room, which becomes the current box. With every box full, a new box is made, unless the config's `grows` is off: then the Pokémon has nowhere to go (and a ball is refused in battle).
+- A stored Pokémon is fully healed, unless the config's `heal_stored` is off.
+- The boxes are saved with the game (part `boxes`). A stored Pokémon is kept as its saved data and made the first time it is asked for: a save with hundreds stored loads as fast as one with none.
+- The engine has no PC screen yet: the boxes receive, and your game takes Pokémon out in code.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| How many boxes, their size and names | `res://config/boxes.json` or `.tres` | `WgBoxesConfig` |
+| The boxes' names | your translations | the labels of `names`; else `wg.box.name` with `{number}` ("Box 1") |
+
+## Steps
+
+1. **Set the boxes** in `res://config/boxes.json`, only what you change:
+
+   ```json
+   {
+   	"count": 8,
+   	"size": 30,
+   	"names": ["box.home", "box.garden"],
+   	"grows": false,
+   	"heal_stored": true,
+   	"current_value": "current_box"
+   }
+   ```
+
+2. **Give Pokémon with `receive()`**: it stores by itself when the party is full (see [Give the player a Pokémon](Give-the-player-a-Pokemon)).
+3. **Take one out** to put it in the party:
+
+   ```gdscript
+   if not Wildgrass.party.is_full():
+   	var stored := Wildgrass.boxes.take(0, 3)   # box 1, its fourth place; null if empty
+   	if stored != null:
+   		Wildgrass.party.add(stored)
+   ```
+
+4. **Show what a box holds** in your own screen: `name(box)`, `filled(box)`, `at(box, slot)` for each slot of `size()`.
+
+## The `boxes` config
+
+| Field | Meaning | Default |
+|---|---|---|
+| `count` | how many boxes at a new game | `15` |
+| `size` | how many Pokémon a box holds | `30` |
+| `names` | each box's name, a label; past them, `wg.box.name` with its `number` | `[]` |
+| `grows` | a new box when all are full; off: the Pokémon has nowhere to go | `true` |
+| `heal_stored` | a stored Pokémon is fully healed | `true` |
+| `current_value` | story value that gets the current box's index; empty: none | `""` |
+
+## The boxes in code
+
+| Call | Does |
+|---|---|
+| `store(pokemon)` | stores it as above; its box, or -1 if none had room |
+| `can_store()` | a box has room, or a new one can be made |
+| `take(box, slot)` | takes it out; null if empty |
+| `at(box, slot)` | the Pokémon there, left in; null if empty |
+| `filled(box)` | how many it holds |
+| `count()`, `size()` | how many boxes now (the config's, or more once grown); places a box |
+| `name(box)` | its name as shown |
+| `current` | the box stored to first; set it to choose |
+| `config()` | the `WgBoxesConfig` |
+
+Signal `changed`: a Pokémon came or left.
+
+## See also
+
+- [Give the player a Pokémon](Give-the-player-a-Pokemon): `receive()` and the party config's `stored_flag`.
+- [Make an item work in battle](Make-an-item-work-in-battle): a ball thrown with nowhere to put the Pokémon.
+- [Save the game](Save-the-game): the `boxes` part.

@@ -1,0 +1,65 @@
+This page covers the player's look: its sheets as it walks and runs, for a boy and for a girl, and a sheet shown for a while by a scene.
+
+> **Example:** the player chose to play a girl: she walks with `girl_walk.png` and switches to `girl_run.png` while the run key is held. In a dream scene, the player is shown as a ghost until the scene sets the look back.
+
+## Principle
+
+`Wildgrass.player_look` (a `WgPlayerLookService`) sets the `sheet` of the player's `Sprite`, a `WgCharacterSprite`, each frame once every walker has moved. It shows, in this order of priority:
+
+1. **a sheet a scene set** (`show_graphic()`), until a look is set or, with a look, until the player starts or stops running;
+2. **the look** (`set_look()`), a `WgPlayerLook` resource: the sheet of the player's state, `walk` or `run`, for the trainer played, `Wildgrass.trainer.girl` ([Set up the introduction](Set-up-the-introduction)); a state with no sheet shows the `walk` one;
+3. **the player scene's own sheet**, with no look.
+
+- The player runs only while it moves running: standing, it shows its `walk` sheet.
+- Changing sheet keeps the animation, its frame and progress: the feet do not jump.
+- The look and the sheet set are saved with the game (the part `look`); a new game shows the scene's own sheet.
+- The player's `Sprite` must be a `WgCharacterSprite` ([Make the player walk](Make-the-player-walk)); with any other sprite, nothing changes.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| A look | `res://graphics/characters/player_look.tres` (any path) | `WgPlayerLook` resource |
+| Its sheets | `res://graphics/characters/` (any path) | 4×4 character sheets, as the player's |
+
+## Steps
+
+1. **Make the look.** In the FileSystem dock, right-click a folder, *New Resource…*, choose `WgPlayerLook`, save it as `player_look.tres`.
+2. **Fill its sheets.** In `boy`, add the key `walk` with the boy's walking sheet, `run` with his running sheet. In `girl`, the same with hers. A key of your own (`pokecenter`) holds a pose's sheet.
+3. **Set it**, as the new game starts or once the player has chosen:
+
+   ```gdscript
+   Wildgrass.player_look.set_look(load("res://graphics/characters/player_look.tres"))
+   ```
+
+   From now on the player shows the sheet of its state and of `Wildgrass.trainer.girl`, as soon as either changes.
+4. **Show another sheet for a scene**, then go back:
+
+   ```gdscript
+   Wildgrass.player_look.show_graphic(load("res://graphics/characters/ghost.png"))
+   # … the scene …
+   Wildgrass.player_look.set_look(Wildgrass.player_look.look)
+   ```
+
+   `show_graphic(null)` shows nothing at all. An event does the same with the command `WgEventPlayerGraphic` ([Event commands](Event-commands)).
+
+## The look in code
+
+| Call or field | Does |
+|---|---|
+| `set_look(look)` | shows `look` from now (null: the scene's own sheet); a sheet a scene set goes |
+| `show_graphic(sheet)` | shows `sheet` (null: nothing) until a look is set or, with a look, the state changes |
+| `look`, `graphic`, `graphic_set` | the look; the sheet set and whether one is |
+| `apply()` | shows now the sheet it should |
+| `WgPlayerLook.sheet(girl, state)` | the sheet of a state, else the `walk` one |
+| `WgPlayerLook.own_sheet(girl, state)` | the sheet of a state, or null |
+
+To show a pose's sheet while a character animates, pass it as the `sheet` option of `animate_sheet()` ([Make an NPC move](Make-an-NPC-move)): the look waits until the pose ends.
+
+A saved game's card shows the player's walking sheet (the `save_summary` hook, `character`): see [Save the game](Save-the-game).
+
+## See also
+
+- [Set up the introduction](Set-up-the-introduction): choosing to play a boy or a girl.
+- [Add an NPC](Add-an-NPC): `WgCharacterSprite` and its sheet.
+- [Studio: write scripts by hand](Studio-Write-scripts-by-hand): in a Studio project, `$game_player.set_appearance_set` makes the look.

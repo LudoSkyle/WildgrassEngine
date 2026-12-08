@@ -1,0 +1,100 @@
+This page covers texts and languages: giving the engine's words, translating your own texts, the `language` config, the values texts show (`{player}`, `{key:…}`…), and changing the language.
+
+> **Example:** a game in English and French. The player picks *Français* at first launch: the pause menu says *Sac*, the rival says "Salut, Mia !", and a sign reads "Appuyez sur Entrée".
+
+## Principle
+
+The engine translates through **Godot's translations**: `.po` files listed in *Project Settings → Localization*. Every text it shows (a message, a speaker, a choice, a label) goes through them.
+
+- **The engine writes none of its own words.** Each is a **key** beginning with `wg.` (`wg.menu.bag`, `wg.yes`), and your translations give its text in each language. A key with no text shows as written and is logged once on the `texts` channel: what is missing shows at once.
+- **Your texts** are keys of yours (`intro.welcome`) or plain text, translated the same way.
+- **Placeholders** in a text are filled as it shows: `{player}`, `{name?yes|no}`, `{key:action}`… (below).
+- `Wildgrass.texts` (a `WgTextsService`) holds the language and the values.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| Your translations | `res://locale/` (any path) | a `.po` per language, added in *Project Settings → Localization → Translations* |
+| The engine's words | the same files | keys `wg.*`: the [list of keys](https://github.com/LudoSkyle/WildgrassEngine/blob/develop/docs/design/05b-text-keys.md); every one in English in [`engine_words.en.po`](https://github.com/LudoSkyle/WildgrassEngine/blob/develop/tests/support/engine_words.en.po) |
+| The languages offered | `res://config/language.json` or `.tres` | `WgLanguageConfig` |
+| The language the texts are written in | *Project Settings → Internationalization → Locale → Fallback* | a code (`en`) |
+
+## Steps
+
+1. **Start from the engine's English.** Copy [`engine_words.en.po`](https://github.com/LudoSkyle/WildgrassEngine/blob/develop/tests/support/engine_words.en.po) to `res://locale/en.po`; add your own keys below them. Translate it into `res://locale/fr.po` (same `msgid`, French `msgstr`): `msgid "rival.hello"`, `msgstr "Salut, {player} !"`.
+2. **Add them to the project:** *Project Settings → Localization → Translations → Add…*, pick each `.po`.
+3. **List the languages offered.** `res://config/language.json`:
+
+   ```json
+   { "default": "", "choosable": ["en", "fr"], "names": ["English", "Français"] }
+   ```
+
+   | Field | Default | Meaning |
+   |---|---|---|
+   | `default` | `""` | the language at start; empty: the system's |
+   | `choosable` | `[]` | the languages the player may choose, in order; empty: every language your translations have |
+   | `names` | `[]` | each one's name, written in that language; empty: Godot's names |
+
+   The player chooses in the options (the `language` option, kept on the machine), and the title asks at first launch when the `title` config's `choose_language` is on (see [Set up the title screen](Set-up-the-title-screen)).
+4. **Use keys in your messages and screens.** `Wildgrass.dialogue.say("rival.hello")` shows "Hi, Mia!". In code, `Wildgrass.texts.label("rival.hello")` gives the text translated and filled.
+5. **Give values to your texts.** A value is anything shown as text, or a callable called each time it shows:
+
+   ```gdscript
+   Wildgrass.texts.set_value(&"rival", "Blue")
+   Wildgrass.texts.set_value(&"badge_count", func() -> int: return Wildgrass.bag.count(&"badge"))
+   var said := Wildgrass.texts.format("{rival} has {badge_count} badge{badge_count?s|}.")
+   ```
+
+   `set_value(name, null)` removes a value.
+6. **Change the language in code**, if a game does it itself:
+
+   ```gdscript
+   Wildgrass.options.set_value(&"language", "fr")   # applied and kept for the next launch
+   ```
+
+   `Wildgrass.texts.language = "fr"` changes it for this run only. The signal `Wildgrass.texts.language_changed(code)` tells your own screens to write their texts again; a Label whose text is a key typed in the editor follows by itself.
+
+## Placeholders
+
+| In a text | Shows |
+|---|---|
+| `{name}` | the value `name`: one set with `set_value()`, a story value (`Wildgrass.story.set_value()`), or one a `text_value` hook gives |
+| `{player}` | the player's name (see [Set up the introduction](Set-up-the-introduction)) |
+| `{name?yes\|no}` | `yes` if the value is true, a number other than 0 or a text not empty; else `no` (a value never set too): plurals, gendered words |
+| `{key:action}` | the key bound to an input action (`{key:ui_accept}`: *Enter*), through the `key_name` hook |
+| `{flag:name}` | whether a story flag is set: `{flag:met_oak?again\|for the first time}` |
+| `{value:name}` | a story value, 0 when unset |
+| `{name:argument}` | a placeholder of yours: `add_placeholder(name, callable)` |
+
+A name with no value shows as written, logged once. What a value puts into a message is escaped: a name never reads as a message tag. Screens give their own values too (`{item}`, `{count}`, `{slot}`…): each page says which.
+
+## The texts in code
+
+| Call | Does |
+|---|---|
+| `language` | the language shown (Godot's locale); setting it changes it |
+| `languages()`, `language_name(code)` | the languages offered, in order; a language's name |
+| `label(text, values = {})` | a text translated, then filled |
+| `format(text, escape = false, values = {})` | a text filled, not translated |
+| `translate(text)` | a text translated; a `wg.` key with no text is logged once |
+| `label_in(code, text, values = {})` | a text in another language than the one shown |
+| `is_given_in(code, text)` | true if a text has words of its own in that language |
+| `set_value(name, value)`, `value(name)` | a value for `{name}` |
+| `add_placeholder(name, callable, given = Callable())` | adds `{name:argument}`: `callable` gets the argument and returns what shows, or null |
+| `is_key(text)` | true for a key of the engine's words (`KEY_PREFIX`, `wg.`) |
+| `reading_language()` | the language a text is read in now (for a placeholder that picks one) |
+| `apply_default()`, `config()` | apply the config's `default`; the `language` config |
+| signal `language_changed(code)` | the language changed |
+
+The filter hooks `text_value`, `text_tokens` and `key_name` change values, texts and key names (see [Hook into the engine](Hook-into-the-engine)).
+
+## Check it
+
+Play with the Output panel open: each `wg.` key your translations lack is logged once, `[10:12:00] [WARN] [texts] no text for wg.menu.bag: give it in the game's translations`; a placeholder with no value, `no value for {rival}`. The debug tools' species view shows each species' name and description in every language offered (see [Add a debug option](Add-a-debug-option)).
+
+## See also
+
+- [Show a message](Show-a-message): messages, choices and their tags.
+- [Add an option](Add-an-option): the `language` option.
+- [Studio: import a project](Studio-Import-a-project): a Studio project's texts are read from its own files.

@@ -1,0 +1,140 @@
+This page covers what the engine runs of an imported Studio project, and how it tells you what it does not run yet: the events report, the warnings while playing, and the scripts left to write.
+
+> **Example:** after importing your project, a shopkeeper says his line but no shop opens. `maps/events.txt` lists `1 Shop Processing`, and the log said `not handled yet: command 302` when you talked to him: the engine has no shop yet, so you open your own from his event.
+
+## Principle
+
+The import writes **every** event, page and command of the Studio project, one to one; nothing is left out. What the engine has a class for runs. Everything else is **kept as it is and reported**, never guessed:
+
+- a command with no engine class is a `WgEventRaw` holding its command code and parameters; running it does nothing but log once;
+- a condition the engine cannot read is false; a value it cannot read is 0;
+- a message code it cannot show is taken out of the words;
+- a Ruby script is kept until you write it in GDScript ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)).
+
+Three places tell you what waits:
+
+| Signal | When | Says |
+|---|---|---|
+| `res://maps/events.txt` | written by each maps import | how many events and commands were imported, then each thing not run, by count |
+| the log, channel `events` | the first time each one runs | `not handled yet: <what>`: `command <code>` for a command, the file to write for a script |
+| `res://studio/scripts/to_translate/` | written by each maps import | one file per Ruby script still to write |
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| The events report | `res://maps/events.txt` | text, rewritten at each maps import |
+| The warnings | the log (see [Read the log](Read-the-log)) | `not handled yet: …`, level warning |
+| The scripts to write | `res://studio/scripts/to_translate/<hash>.gd` | GDScript |
+
+## Steps
+
+1. **Import the maps** ([Studio: import a project](Studio-Import-a-project)). Its last lines say `N events, N commands, N not run yet (maps/events.txt)` and how many scripts wait.
+2. **Read `res://maps/events.txt`**:
+
+   ```
+   Studio events, as the importer writes them.
+   40 events on 3 maps, 900 commands.
+   What the engine does not run yet, by count:
+     6 Play SE: a sound with no file Godot plays
+     3 script open_shop
+     1 Shop Processing
+     1 condition: script any?
+     1 message: writing speed
+   Scripts to translate: 12, in res://studio/scripts/to_translate/ (each to fill, then move up a folder).
+   ```
+
+   A line is a Studio command's name (`Shop Processing`), `script <method>` for a script not written (by the method it calls), `route script <method>` for a route's step, `condition: …` for a condition not read, `operand: …` for a value not read, `message: …` for a message code not shown.
+3. **Write the scripts** of the commonest lines first, then import the maps again: their counts go down.
+4. **Play**, the log open, through the maps you care about. Each `not handled yet:` line names what that event needed: `command <code>` (the codes are in the tables below), or the file of a script not written.
+5. **Fill each gap your way**: an event command of the engine in its place ([Event commands](Event-commands)), a script, or a feature of your own.
+
+## What runs
+
+**Data and configs**: every species, type, move, ability, nature, item, zone, wild group, quest and ribbon, and Studio's configs ([Studio: import a project](Studio-Import-a-project)). Studio's trainers are not imported yet.
+
+**Maps**: tiles at 16 px, layers and what hides whom, passages (blocked sides, bushes, counters), system tags and terrain tags as tile data, ledges, bridges and their ramps, animated tiles, links to the maps beside them, music and ambience, the zone and its wild encounters (see [Set up tiles](Set-up-tiles), [Link two maps](Link-two-maps)).
+
+**Events**: each a `WgEvent` (`Event<id>`) on its cell, its pages `WgEventPage`s with their conditions, sheet, trigger, moves and route ([Add an event](Add-an-event)). Their commands:
+
+| Studio's command (code) | The engine's |
+|---|---|
+| Show Text (101) | `WgEventSay`, its words a key of `dialogs.csv` |
+| Show Choices (102), When (402), When Cancel (403) | `WgEventChoices`, `WgEventWhen`, `WgEventWhenCancel` |
+| Input Number (103), Change Text Options (104) | `WgEventInputNumber`, `WgEventTextOptions` |
+| Wait (106), Comment (108) | `WgEventWait` (ticks / 30 s), `WgEventComment` |
+| Conditional Branch (111), Else (411), ends of blocks | `WgEventIf`, `WgEventElse`, `WgEventBlockEnd` |
+| Loop (112), Repeat (413), Break Loop (113), Exit (115), Label (118), Jump to Label (119) | `WgEventLoop`, `WgEventRepeat`, `WgEventBreak`, `WgEventExit`, `WgEventLabel`, `WgEventJump` |
+| Erase Event (116), Call Common Event (117) | `WgEventErase`, `WgEventCallCommon` |
+| Control Switches (121), Control Variables (122), Control Self Switch (123) | `WgEventSetSwitches`, `WgEventSetVariables`, `WgEventSetLocalSwitch` |
+| Change Gold (125) | `WgEventChangeMoney` |
+| Change Battle BGM (132) | `WgEventBattleMusic` |
+| Transfer Player (201) | `WgEventTransfer`, to the map's dbSymbol or by variables |
+| Set Event Location (202), Scroll Map (203) | `WgEventSetEventLocation`, `WgEventScrollMap` |
+| Set Move Route (209), Wait for Move's Completion (210) | `WgEventMoveRoute`, `WgEventWaitForMoves` |
+| Prepare for Transition (221), Execute Transition (222) | `WgEventFreezeScreen`, `WgEventScreenTransition` |
+| Change Screen Color Tone (223), Screen Flash (224), Screen Shake (225) | `WgEventScreenTone`, `WgEventScreenFlash`, `WgEventScreenShake` |
+| Show, Move, Rotate, Tone, Erase Picture (231–235) | `WgEventPicture` |
+| Set Weather Effects (236) | `WgEventWeather` |
+| Play BGM, BGS, ME, SE (241, 245, 249, 250) | `WgEventSound` |
+| Fade Out BGM, BGS (242, 246), Memorize (247), Restore (248), Stop SE (251) | `WgEventFadeSound`, `WgEventMemorizeSound`, `WgEventRestoreSound`, `WgEventStopEffects` |
+| Battle Processing (301) with Studio's wild troops 1 and 30 | `WgEventWildBattle` |
+| Name Input Processing (303), Change Actor Graphic (322), for the player | `WgEventNameInput`, `WgEventPlayerGraphic` |
+| Script (355) | `WgEventScript`, once written |
+
+Conditions read: a switch, a variable, a local switch, the timer, a character's facing, the money, an item, a button, a script once written. Values read: a number, a variable, random, an item's count, a character's place, facing or terrain tag, the map, the party, the money, the steps, the play time, the timer, the saves.
+
+**Messages**: Studio's codes become the engine's tags and placeholders ([Show a message](Show-a-message)):
+
+| Studio | The engine |
+|---|---|
+| `\v[n]` | `{value:variable_n}` |
+| `\N[1]`, `\n[1]` | `{player}` |
+| `\k[a]` | `{key:ui_accept}`: Studio's key names as Godot's actions |
+| `\E`, `\f[girl§boy]` | `{flag:switch_1?e\|}`, `{flag:switch_1?girl\|boy}` |
+| `\t[file, line]` | that line's words, in the same language |
+| `\c[n]` | `[color=#…]`, from the palette `graphics/windowskins/_colors.png` |
+| `\s[b]`, `\s[i]`, `\s[r]` | `[b]`, `[i]`, back to plain |
+| `[WAIT n]` | `[pause=n/60]` |
+| `\G`, `\g` | `[money]` |
+| `:[name=Ann]:`, `align`, `lookto` | `[speaker=Ann]`, `[align=…]`, `[look_to=…]` |
+| `:[face=x,name,opacity,mirror]:` | `[portrait=battlers/name,x,opacity]`, `mirror` added when true; the picture copied |
+| `:[city=name]:` | `[inset=pictures/name]`; the picture copied |
+| `[VAR PKNICK(0001)]`, `[VAR NAME(0001)]` and the other `[VAR …]` codes | `{pknick_1}`, `{name_1}`: values the scripts give |
+| `[VAR NUMBRNCH(…)]`, `[VAR GENDBR(…)]` | `{plural_n?more\|one}`, `{flag:switch_1?girl\|boy}` |
+| a text variable a script sets (`[TEAM]`) | `{team}` |
+| `...`, ` $` | `…`, a space that does not break |
+
+**Routes**: every step, its waits, jumps, switches, speeds, sheets and sounds; a script step once written.
+
+**Scripts**: those written, with Studio's words.
+
+**Screens**: fifteen drawn as Studio's ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
+
+## What waits
+
+| Kind | Reported as | Does |
+|---|---|---|
+| A command with no engine class: Button Input (105), Control Timer (124), Change Items (126), Change Party Member (129), Change Windowskin (131), Change Battle End ME (133), Change Save Access (134), Change Menu Access (135), Change Encounter (136), Change Map Settings (204), Change Fog Color Tone (205), Change Fog Opacity (206), Show Animation (207), Change Transparent Flag (208), Shop Processing (302), Change HP to Change Actor Class (311–321), Abort Battle (340), Call Menu Screen (351), Call Save Screen (352), Game Over (353), Return to Title Screen (354) | its name (`Return to Title Screen`) | nothing; a `WgEventRaw`, logged as `command <code>` |
+| A battle with a trainer (Battle Processing, another troop than 1 and 30) | not counted in `events.txt`; logged as `command 301` | nothing |
+| A transfer to a map not in the project | `Transfer Player to a map not in the project` | nothing |
+| A sound with no file Godot plays (MIDI, a file missing), in a command or a route | `Play SE: a sound with no file Godot plays`, `route: a sound with no file Godot plays`… | nothing |
+| A script not written | `script <method>` | nothing, warns with its file |
+| A condition on an actor, an enemy, a weapon, an armor, or a script not written | `condition: …` | false |
+| A value of an actor or an enemy | `operand: actor`, `operand: enemy` | 0 |
+| In a message: big text, a writing speed, a picture, a day-care Pokémon's name, a city or a face whose picture is missing, a line missing from Studio's file, another `:[key=…]:` | `message: …` | taken out of the words |
+| In a message: an actor's or a party Pokémon's name | `message: an actor's name`, `message: a party Pokémon's name` | written as `{actor_n}`, `{party_n}`: a value the game gives ([Translate your game](Translate-your-game)) |
+| A route's script step not written | `route script <method>` | nothing; warns `a route's script to write:` and its Ruby |
+| A Studio word in a script the engine cannot do yet (the party screen's other modes, the fishing pose, a bike) | — | warns `not handled yet: …` |
+| A map's music at a volume or pitch other than 100 | an import problem | played at 100 |
+
+## Check it
+
+Play from the editor and watch the Output: the log shows warnings at its default level (`info`); a `config/log.json` that raises the channel `events` above `warn` hides them (see [Read the log](Read-the-log)). Each warning comes once while the game runs, the first time its command runs.
+
+## See also
+
+- [Studio: import a project](Studio-Import-a-project): the imports, and importing again.
+- [Studio: write scripts by hand](Studio-Write-scripts-by-hand): turning `script …` lines into running scripts.
+- [Event commands](Event-commands): every command the engine runs.
+- [Add an event](Add-an-event): pages, conditions and triggers.

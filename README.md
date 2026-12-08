@@ -12,6 +12,11 @@ abilities and natures, the Pokédex, wild encounters, wild battles, sound, day a
 weather, life on the maps, followers, and the debug tools. The engine holds no
 game data: each game brings its own species, moves and items.
 
+## Documentation
+
+The [wiki](https://github.com/LudoSkyle/WildgrassEngine/wiki) explains how to
+use the engine, a page per task: add a map, a Pokémon, an event, a quest…
+
 ## Install
 
 1. Copy `addons/wildgrass/` into your project.

@@ -1,0 +1,121 @@
+This page covers the party screen (`WgPartyScreen`, its places `WgPartyPlace`, its modes, choosing Pokémon in a script) and a Pokémon's summary (`WgSummaryScreen`, its pages, the `summary` config).
+
+> **Example:** before the tower's challenge, a guard asks the player to enter three Pokémon, Mewtwo not allowed. The party screen opens, the player picks three in order, looks at one's summary on the way, and confirms; the game gets the team.
+
+## Principle
+
+The party screen (`party`) shows a place per Pokémon of the party, two columns, the right one lower. It opens in a **mode**, which says what confirm offers:
+
+| Mode | Opened by | Confirm offers |
+|---|---|---|
+| `menu` | the pause menu's **Pokémon** entry (shown while `party:any` holds) | its moves with a map use, Summary, Move, Give, Take |
+| `choose` | `Wildgrass.party.choose()` | Select, Summary, Cancel |
+| `team` | `Wildgrass.party.choose({"mode": &"team", …})` | Enter or Withdraw, Summary, Confirm, Cancel |
+| `give` | the bag's Give | Give, Summary, Cancel |
+| `use` | an item used from the bag (`Wildgrass.party.use_item(id)`) | Use, Summary, Cancel; each place says Able or Unable |
+| `battle`, `battle_item` | a battle | Switch; an item used on a Pokémon |
+
+- Up and down go a column, left and right a place, round the party; cancel goes back a step, then closes.
+- The screen follows the party while open: a Pokémon added, moved or gone shows at once.
+- The summary (`summary`) opens from Summary, on that Pokémon; up and down go to the party's previous and next one (its cry plays); left and right turn the pages: Memo, Stats, Moves, then Contest and Ribbons if the `summary` config shows them (never in a battle). An egg stays on Memo.
+- Both are replaceable scenes: inherit them, or set *wildgrass/screens/party* and *wildgrass/screens/summary* to your own (see [Replace a screen](Replace-a-screen)).
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| The party screen | *wildgrass/screens/party* | default `res://addons/wildgrass/party/party_screen.tscn` (`WgPartyScreen`) |
+| A place of it | the screen's `place_scene` | default `res://addons/wildgrass/party/party_place.tscn` (`WgPartyPlace`) |
+| The summary | *wildgrass/screens/summary* | default `res://addons/wildgrass/party/summary_screen.tscn` (`WgSummaryScreen`) |
+| The party screen's keys, held items' pockets | `res://config/party.json` | `actions`, `hold_pockets` (see [Give the player a Pokémon](Give-the-player-a-Pokemon)) |
+| What the summary shows | `res://config/summary.json` or `.tres` | `WgSummaryConfig` |
+| Their words | your translations | `wg.party.*`, `wg.summary.*`, `wg.status.*` |
+
+## Steps
+
+1. **Give the party screen its extra keys**, if you want them: two actions of your input map that start moving a Pokémon or its held item, in `res://config/party.json`:
+
+   ```json
+   { "actions": { "move": "party_move", "move_item": "party_move_item" } }
+   ```
+
+2. **Choose a Pokémon in a script.** The index chosen comes back, -1 if cancelled; the story value `party_chosen` (the config's `chosen_value`) gets it too, for event conditions.
+
+   ```gdscript
+   var index := await Wildgrass.party.choose()
+   if index >= 0:
+   	var chosen := Wildgrass.party.at(index)
+   ```
+
+3. **Choose a team**: `count` from 1 to 6, `excluded` species that may not enter. Confirm (or the `move` key) validates a full team.
+
+   ```gdscript
+   await Wildgrass.party.choose({"mode": &"team", "count": 3, "excluded": [&"mewtwo"]})
+   var team := Wildgrass.party.chosen_team()    # in the order entered; [] if cancelled
+   ```
+
+   Add `"leave": false` to either to keep cancel from closing the screen.
+4. **Show the contest and ribbons pages**, if your game has them, in `res://config/summary.json`:
+
+   ```json
+   { "contest_page": true, "ribbons_page": true }
+   ```
+
+5. **Open a summary yourself**, e.g. from your own PC screen:
+
+   ```gdscript
+   var shown := Wildgrass.party.at(0)
+   Wildgrass.screens.open(&"summary", {"pokemon": shown, "list": Wildgrass.party.all()})
+   ```
+
+## From the pause menu
+
+| Choice | Shown | Does |
+|---|---|---|
+| a move with a map use | not an egg, the move's `map_use` above 0 | closes the screen and the menu, sets `chosen_value`, runs that common event (see [Add a move](Add-a-move)) |
+| Summary | a `summary` screen is set | opens it |
+| Move | two Pokémon or more | the next Pokémon confirmed swaps with it |
+| Give | not an egg | opens the bag on the items it can hold (`WgItem.holdable`), in the pockets of `hold_pockets`; the one held goes back to the bag |
+| Take | not an egg, holding an item | puts it back in the bag |
+
+## The summary's pages
+
+| Page | Shows |
+|---|---|
+| Memo | species name, its number in the Pokédex shown, level, types, original trainer and id, experience and to the next level, held item; where, when and at what level it was caught; an egg: how close it is to hatching |
+| Stats | nature, HP and the five stats (the one its nature raises ▲ in `raised_color`, the one it lowers ▼ in `lowered_color`), EVs and IVs, ability and its description |
+| Moves | the four moves, type, PP; the one under the cursor's category, power, accuracy and description. Confirm picks a move, confirm on another swaps them |
+| Contest | each move's condition; the Pokémon's conditions and sheen; a move's appeal and jam while picking |
+| Ribbons | its ribbons, twelve a view; confirm picks one, confirm again makes it its title (see [Add a ribbon](Add-a-ribbon)) |
+
+The `summary` config:
+
+| Field | Meaning | Default |
+|---|---|---|
+| `gender_in_name` | species whose name says their gender: no sign shown | `["nidoranf", "nidoranm"]` |
+| `raised_color`, `lowered_color` | the stat a nature raises, lowers (JSON: `"#f27366"`) | red, blue |
+| `contest_page`, `ribbons_page` | show those pages | `false` |
+| `max_condition` | the highest contest condition | `255` |
+
+The summary's arguments: `pokemon`; `list`, the Pokémon up and down go through (`[pokemon]`); `battle` (`false`); and to choose a move for an item, `choose_move` (the question), `move_can` (`func(index) -> bool`), `refused` (what a move it can't help says), `moves`; it then closes with `chosen_move` (-1: none).
+
+## Draw them your way
+
+On the party screen (a scene inheriting `party_screen.tscn`):
+
+- `place_scene` and `positions`: your place scene (its root a `WgPartyPlace`) and where each of the six stands;
+- `_made(place)`: called for each place once made;
+- `_choose(text, choices, values, cancel)`: every question it asks; return the index taken.
+
+A `WgPartyPlace` shows a Pokémon's icon (its drawings played faster the more HP it has), name, gender, level, HP bar and `hp/max`, status, and a mark when it holds an item; `colors` (`normal`, `fainted`, `egg`, each with `_picked`) and `bar_colors` (under a third, under two thirds, above) set its look; `show_note(note, kind)` writes Able, Unable, a rank… (`note_kind`: `able`, `unable`, `learned`, `rank`, `banned`, `none`).
+
+On the summary (a scene inheriting `summary_screen.tscn`): override `_show_pokemon()`, `_show_page()` and `_show_keys()`, and read what to show from `memo()`, `dex_number()`, `to_next_level()`, `level_progress()`, `pages`, `page_shown`, `neighbour_page(step)`, `can_select()`, `picking`, `move_cursor`, `move_held`, `picking_ribbon`, `ribbon_cursor`, `picked_ribbon()`, `title_line(ribbon)`.
+
+Every word on both is an export holding a key (`selected_text`, `level_text`…): change it in the Inspector, or give the key your words (see [Translate your game](Translate-your-game)).
+
+## See also
+
+- [Give the player a Pokémon](Give-the-player-a-Pokemon): the party and its config.
+- [Make an item usable](Make-an-item-usable): items used on a Pokémon from the bag.
+- [Set up the bag](Set-up-the-bag): the bag the Give choice opens.
+- [Studio: draw screens as Studio](Studio-Draw-screens-as-Studio): Studio's look for both screens.

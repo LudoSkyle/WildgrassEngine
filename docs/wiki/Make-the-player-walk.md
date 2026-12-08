@@ -1,0 +1,151 @@
+This page covers the player scene: walking cell by cell, running, ledges, ice, bridges, the animations, the camera, the `movement` config, and moving any walker in code.
+
+> **Example:** the player holds the arrow keys to walk through town, holds the run key to run, jumps down a ledge on Route 1, slides across the ice of a cave until a rock stops it, and the camera stops at the walls of the player's bedroom.
+
+## Principle
+
+The player is a scene whose root is a `WgWalker` (a `Node2D` that walks cell by cell), set as `Wildgrass.maps.traveller`. Its child `WgPlayerInput` reads the keys; its child `WgCamera` follows it. The same `WgWalker` is the root of every character of the maps ([Add an NPC](Add-an-NPC)).
+
+- **A step always goes to its end**, from a cell's centre to the next. A step asked for during one is refused.
+- **Tap to turn, hold to walk**: a direction tapped from a standstill only turns the player; held longer than `hold_seconds`, it walks. The last direction pressed wins. The run action held makes each step a run.
+- **`Wildgrass.tiles.can_step()` decides each step** ([Set up tiles](Set-up-tiles)); walkers never share a cell. A step refused is a bump: the walker faces that way and plays its walk in place.
+- **The traveller, on its own**: steps onto a contact door and goes through it, steps off an exit door, crosses into a linked map, sets off triggers and wild Pokémon. Nothing is read while a screen is open, a warp runs, or the player slides.
+- **Its level** (0: the ground, 1: a bridge's deck) changes as the tiles say; it is drawn at `z_index` twice its level.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| The player scene | `res://player.tscn` (any path) | scene, root `WgWalker` |
+| Its sheet | `res://graphics/characters/` (any path) | a 4×4 character sheet: columns are steps, rows face down, left, right, up |
+| The movement config | `res://config/movement.json` or `.tres` | `WgMovementConfig` |
+| The run key | *Project Settings → Input Map* | an action named `run` |
+
+## Steps
+
+1. **Make the scene.** *Scene → New Scene*, *Other Node*, `WgWalker`; rename it `Player`. Add these children:
+   - `Sprite`, a `WgCharacterSprite` (an `AnimatedSprite2D` that cuts a sheet), its `sheet` your player's 4×4 sheet ([Add an NPC](Add-an-NPC) gives its fields);
+   - `Camera`, a `WgCamera`;
+   - `Input`, a `WgPlayerInput`;
+   - optionally `Shadow`, a `Sprite2D` shown only while jumping.
+
+   Save it as `res://player.tscn`.
+2. **Add the run action.** *Project → Project Settings → Input Map*, add `run` and bind a key. The arrows are Godot's `ui_up`, `ui_down`, `ui_left`, `ui_right`.
+3. **Make it the traveller**, before the first map:
+
+   ```gdscript
+   Wildgrass.maps.traveller = preload("res://player.tscn").instantiate()
+   ```
+
+   The title screen's new game then puts it on the start map ([Set up the title screen](Set-up-the-title-screen)). Wherever it is put, it moves to the centre of its cell.
+4. **Tune the paces** in `res://config/movement.json`:
+
+   ```json
+   { "walk_pace": 4, "run_pace": 8, "hold_seconds": 0.12 }
+   ```
+
+5. **Try the ground.** A ledge (`jump` tile data) is jumped in one step of two cells, at `jump_pace`, the sprite rising `jump_height` pixels; nowhere to land, it is a bump. A step onto ice (`ice` data) slides on in that direction, legs still, until a step is refused or the walker leaves the ice. Both are set up in [Set up tiles](Set-up-tiles).
+
+## The walker's fields
+
+| Field | Default | Meaning |
+|---|---|---|
+| `facing` | down | where it faces |
+| `level` | `0` | its level: 0 the ground, 1 a bridge's deck |
+| `sprite` | `Sprite` | its `AnimatedSprite2D` |
+| `shadow` | `Shadow` | shown while it jumps, if present |
+| `jumps` | on | jumps ledges; off: an open ledge is a cell like any other |
+| `slides` | on | slides on ice |
+| `through` | off | blocks no walker and no walker blocks it |
+| `pace` | `0` | its walking pace in cells a second; 0: the config's `walk_pace`. Running keeps `run_pace` |
+| `reflects` | on | shows its reflection in water ([Add life to a map](Add-life-to-a-map)) |
+| `ground_offset` | `8` | its feet below its origin, in pixels: where water mirrors it |
+| `prints` | on | leaves prints in sand |
+| `rustles` | on | rustles the tall grass it walks into |
+| `always_stepping` | off | its walk plays all the time, standing too (a Pokémon) |
+| `passes_walls` | off | goes through any tile, edge or ledge while on a map |
+| `fixed_direction` | off | keeps its facing when it steps or turns |
+| `walk_animation` | on | moves its legs as it walks; off: it glides |
+| `on_top` | off | drawn over the map and the walkers (`z_index` 100) |
+| `below` | off | drawn under the walkers of its level, over its ground: something lying on the floor |
+
+## The animations
+
+A `WgCharacterSprite` makes `idle_<direction>` (its first column) and `walk_<direction>` (every column). With a plain `AnimatedSprite2D`, name your animations `<state>_<direction>`, the directions `down`, `up`, `left`, `right`:
+
+| State | When | If missing |
+|---|---|---|
+| `idle` | standing | the first frame of `walk`, paused |
+| `walk` | walking, bumping | none |
+| `run` | running | `walk`, faster |
+| `turn` | turning in place (not looping) | straight to `idle` |
+| `jump` | jumping | `walk` |
+
+The walk goes on from step to step, so the feet alternate. It is drawn for the walk pace and sped up with the pace, unless the config's `cadence` sets the drawings a second at each pace. The filter hook `walker_animation(state, walker)` may return another state (`bike`, `surf`) for a game's own animations.
+
+## The camera
+
+`WgCamera` goes inside the walker it follows.
+
+- On a map **with links**: no limits; beyond the maps, the game's clear colour.
+- On a map **without links and with a `size`** (a room, a cave): held within the map; on an axis where the map is narrower than the screen, centred on it.
+- On a map with no `size`: no limits.
+
+Limits change under a warp's transition, never during a crossing. `apply_limits()` sets them again for the current map.
+
+## The `movement` config
+
+| Field | Default | Meaning |
+|---|---|---|
+| `walk_pace` | `4` | cells a second, walking |
+| `run_pace` | `8` | cells a second, running |
+| `jump_pace` | `5` | cells a second of a ledge's jump (two cells) |
+| `jump_height` | `8` | pixels a jump's arc rises |
+| `cadence` | none | `[pace, drawings a second]` pairs, read between them; none: the sprite's own speed, scaled with the pace |
+| `hold_seconds` | `0.12` | how long a direction is held, from a standstill, before walking |
+| `still_during_dialogue` | `true` | characters do not move by themselves while a screen is open, a warp runs or the player is talking |
+| `patience` | `2` | seconds a scripted walk waits for a cell before giving up ([Make an NPC move](Make-an-NPC-move)) |
+| `path_cells` | `400` | cells a path search visits at most |
+| `actions` | below | the input action of each key |
+
+`actions`: `up` `ui_up`, `down` `ui_down`, `left` `ui_left`, `right` `ui_right`, `run` `run`, `interact` `ui_accept`, `menu` `ui_cancel`, `shortcuts` `ui_focus_prev`. Set only those you change; an empty one is no key; one missing from the input map is logged once. See [Change the controls](Change-the-controls).
+
+A pace or a length not positive, a negative `patience` or `hold_seconds`, a `path_cells` below 1 are logged and reset.
+
+The option `auto_run` (off by default) makes the player run without the key ([Add an option](Add-an-option)); in code, `Wildgrass.walkers.auto_run`.
+
+## Walkers in code
+
+| Call | Does |
+|---|---|
+| `step(direction, run, face)` | starts a step, running or not, turning to it unless `face` is false; false if refused. A diagonal goes if one way round its corner is free |
+| `turn(direction)`, `turn_toward(node)` | turns in place |
+| `jump_by(offset, seconds, height)` | jumps any number of cells (none: a hop in place), if it can land there |
+| `place_at(cell, level, direction)` | puts it on a cell at once |
+| `can_step(direction)` | true if a step would start now |
+| `cell`, `destination`, `heading`, `is_moving`, `is_running`, `is_jumping`, `is_sliding` | where it is and what it does |
+| `step_progress`, `step_pace`, `step_seconds`, `destination_level`, `step_count` | its step under way |
+| `look_offset`, `shadow_offset`, `shadow_shown` | moves its picture or its shadow without moving its cell |
+
+```gdscript
+var player := Wildgrass.maps.traveller as WgWalker
+player.turn(Vector2i.LEFT)
+if player.step(Vector2i.LEFT, true):    # running
+	await player.step_finished
+player.step(Vector2i.UP, false, false)  # backing away: keeps its facing
+player.jump_by(Vector2i(2, 0), 0.3)     # two cells right, 0.3 s in the air
+```
+
+Signals: `turned(direction)`, `step_started(from, to)`, `step_finished(cell)`, `bumped(direction)` (once per push), `placed(at)`. `Wildgrass.walkers` emits `walker_left(walker, cell, direction, running)` as any walker starts a step and `walker_entered(walker, cell)` halfway into its cell. To walk characters along a route or to a cell, see [Make an NPC move](Make-an-NPC-move). `WgPlayerInput.block(direction)` ignores a direction until its key is released.
+
+The filter hook `step_pace(pace, walker, direction, running)` changes a step's pace (a bike); `can_step` lets a step through or not ([Hook into the engine](Hook-into-the-engine)).
+
+## Check it
+
+In a debug build, the pause menu's **Debug** page has a tool that cycles the player's speed and one that lets it walk through walls ([Add a debug option](Add-a-debug-option)). The log's `walking` channel names an input action missing from the input map.
+
+## See also
+
+- [Change the player's look](Change-the-player-look): its sheets as it walks and runs, boy or girl.
+- [Add a follower](Add-a-follower): who walks behind the player.
+- [Set up tiles](Set-up-tiles): what blocks, ledges, ice, bridges.

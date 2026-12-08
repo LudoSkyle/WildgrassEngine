@@ -1,0 +1,132 @@
+This page covers sound: music and ambience, jingles, effects and cries, the named sounds the engine plays itself, the folders and buses, and the sound tags of messages.
+
+> **Example:** Pallet Town plays its theme with birdsong under it; entering the lab crossfades to the lab's theme; receiving the Pokédex pauses the music for a short fanfare; every menu cursor clicks.
+
+## Principle
+
+`Wildgrass.audio` (a `WgAudioService`) plays four kinds of sound. The engine ships none: every sound is the game's file, or silence.
+
+| Kind | Folder | Plays |
+|---|---|---|
+| music | `res://audio/music/` | loops; a new one crossfades with the old one over `fade_seconds` |
+| ambience | `res://audio/ambience/` | loops under the music, crossfaded apart |
+| jingle | `res://audio/jingles/` | pauses the music, which goes on where it was once the jingle ends |
+| effect | `res://audio/effects/` | over everything, four at once |
+
+A Pokémon's cry is its species' (see [Add a Pokémon](Add-a-Pokemon)); one plays at a time.
+
+- **A sound is its file's name** without the extension, in its kind's folder: `pallet_town` finds `music/pallet_town.ogg`, `.wav` or `.mp3`. A path inside the folder (`towns/pallet`) or a full path (`res://…`) works too. A missing file is reported once and plays nothing. MIDI files do not play.
+- **Music:** asking for the music already playing changes nothing; coming back to the one fading out brings it back where it was. Music asked for during a jingle starts once the jingle ends.
+- **Named sounds** (roles): the `audio` config gives each role a file. The engine plays its roles itself (a cursor, a door, a save…); all are silent until given a name. Add your own roles and play them by name.
+- Each kind plays on an audio bus: `Music` (music, ambience), `Effects` (effects, jingles), `Cries`. The engine adds the buses your layout lacks. The options `music_volume`, `effects_volume` and `cries_volume` set their volumes (see [Add an option](Add-an-option)).
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| Music | `res://audio/music/` | OGG, WAV or MP3; set the loop in Godot's import settings for a loop point |
+| Ambience | `res://audio/ambience/` | OGG, WAV or MP3 |
+| Jingles | `res://audio/jingles/` | OGG, WAV or MP3 |
+| Effects | `res://audio/effects/` | OGG, WAV or MP3 |
+| The roles, folders, buses, fade | `res://config/audio.json` or `.tres` | `WgAudioConfig` |
+| A map's music and ambience | the map's `music`, `ambience` fields | sound names (see [Add a map](Add-a-map)) |
+
+The root folder is the project setting *wildgrass/paths/audio*.
+
+## Steps
+
+1. **Drop the files** in their kind's folder: `res://audio/music/pallet_town.ogg`, `res://audio/effects/cursor.wav`.
+2. **Give the map its music.** Select the map's root (`WgMap`) and set `music` to `pallet_town`, `ambience` to `birds`. Each warp, reload or crossing into a linked map plays them; two maps with the same music keep it going.
+3. **Name the engine's sounds.** Write `res://config/audio.json`:
+
+   ```json
+   {
+       "fade_seconds": 1.0,
+       "sounds": {
+           "cursor": {"kind": "effect", "name": "cursor"},
+           "confirm": {"kind": "effect", "name": "confirm"},
+           "door": {"kind": "effect", "name": "door", "volume": 80},
+           "item": {"kind": "jingle", "name": "item_get"},
+           "key_item": {"kind": "jingle", "name": "key_item_get"},
+           "heal": {"kind": "jingle", "name": "pokemon_healed"}
+       }
+   }
+   ```
+
+   `volume` and `pitch` are in percent (100). `heal` is a role of the game's own.
+4. **Play sounds in messages.** Tags in a message's text:
+
+   | Tag | Plays |
+   |---|---|
+   | `[jingle=pokemon_healed]` | a jingle; the message waits for its end |
+   | `[sound=door]` | an effect |
+   | `[cry=pikachu]`, `[cry=pikachu:1]` | a species' cry (of form 1), over any one playing |
+
+5. **Play sounds in code:**
+
+   ```gdscript
+   Wildgrass.audio.play_music(&"rival_theme")
+   await Wildgrass.audio.jingle(&"pokemon_healed")
+   Wildgrass.audio.effect(&"door")
+   Wildgrass.audio.cry(&"pikachu")
+   Wildgrass.audio.play(&"heal")    # a role of the config
+   ```
+
+   In an event, the commands `WgEventSound`, `WgEventFadeSound`, `WgEventMemorizeSound`, `WgEventRestoreSound`, `WgEventStopEffects` and `WgEventBattleMusic` do the same (see [Event commands](Event-commands)).
+
+## The roles the engine plays
+
+| Role | Kind | When |
+|---|---|---|
+| `cursor`, `confirm`, `cancel` | effect | a screen takes a direction, confirm, cancel |
+| `menu` | effect | the pause menu opens |
+| `buzzer` | effect | a screen refuses what was asked |
+| `bump` | effect | the player walks into something, again every `bump_seconds` while pushing |
+| `jump` | effect | a ledge jump starts |
+| `door` | effect | a door is used |
+| `save` | jingle | the game is written |
+| `item`, `key_item` | jingle | an item is received; `key_item` for a pocket that reveals |
+| `level_up` | jingle | a Pokémon grows a level |
+| `evolve`, `evolved` | music | a Pokémon starts evolving; it has evolved |
+| `wild_battle`, `wild_victory` | music | a wild battle, won (see [Tune battles](Tune-battles)) |
+| `caught` | jingle | a Pokémon is caught |
+| `battle_start`, `send_out`, `ball_open`, `recall`, `faint`, `stat_rise`, `stat_fall`, `move_effective`, `move_very_effective`, `move_not_very_effective`, `escape`, `experience_gain`, `ball_bounce`, `ball_shake`, `ball_caught`, `ball_break`, `ball_deflect` | effect | in a battle, as their names say |
+
+Other features name a role you add yourself: the quest banner's `quest_progression` ([Set up a quest](Set-up-a-quest)), the battle's `ability`.
+
+## The `audio` config
+
+| Field | Default | Meaning |
+|---|---|---|
+| `fade_seconds` | `1.0` | a crossfade |
+| `bump_seconds` | `0.3` | how often walking into something sounds again |
+| `folders` | `{"music": "music", "ambience": "ambience", "jingles": "jingles", "effects": "effects"}` | each kind's folder inside *wildgrass/paths/audio* |
+| `buses` | `{"music": "Music", "effects": "Effects", "cries": "Cries"}` | each kind's audio bus |
+| `sounds` | every engine role, silent | role → `{"kind", "name", "volume", "pitch"}`; `kind` is `music`, `ambience`, `jingle` or `effect` |
+
+## The sound in code
+
+| Call on `Wildgrass.audio` | Does |
+|---|---|
+| `play_music(name, volume, pitch)`, `stop_music()`, `fade_music(seconds)` | music; an empty name fades it out |
+| `music_name()` | the music asked for |
+| `play_ambience(name, volume, pitch)`, `stop_ambience()`, `fade_ambience(seconds)` | ambience |
+| `jingle(name, volume, pitch)`, `is_jingle_playing()` | a jingle; `await` it to wait for its end |
+| `effect(name, volume, pitch)`, `stop_effects()` | an effect |
+| `cry(species, form, volume, force)` | a cry; false if one plays (unless `force`) or there is none |
+| `play(role)` | a named sound, as its kind; awaited for a jingle |
+| `memorize()`, `restore()` | keeps the music and ambience playing, plays them again |
+| `battle_music` | `{"name", "volume", "pitch"}`: the music battles play; empty: the battle config's; saved |
+| `path_of(kind, name)` | the file a name finds; `kind` is a folder key (`music`, `jingles`…) |
+| `load_stream(path)` | a stream from a file, imported or not |
+
+`volume` and `pitch` are 1.0 for normal. Signal `jingle_finished(name)`. A WAV in Microsoft ADPCM is decoded as it loads; Godot reads other WAVs only in PCM or float.
+
+## See also
+
+- [Add a map](Add-a-map): `music`, `keep_music`, `ambience`, `keep_ambience`.
+- [Set up the title screen](Set-up-the-title-screen): the title's music.
+- [Tune battles](Tune-battles): the battles' music and sounds.
+- [Add an option](Add-an-option): the three volume options.
+- [Show a message](Show-a-message): every message tag.
+- [Studio: import a project](Studio-Import-a-project): a Studio project's sound design becomes the `audio` config.
