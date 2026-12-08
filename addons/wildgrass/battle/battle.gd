@@ -936,13 +936,14 @@ func _flee(own: WgBattler) -> void:
 		_turn_lost = true
 
 
-## True if an effect keeps `battler` from running away (`running`) or
-## switching out (Wrap, Mean Look), its words said; the player then
-## chooses again. A Ghost is never held, as the main games'.
+## True if an effect of a battler on the field keeps `battler` from
+## running away (`running`) or switching out (Wrap, Mean Look, a foe's
+## Arena Trap), its words said; the player then chooses again. A Ghost is never held, as the main
+## games'.
 func _held(battler: WgBattler, running: bool) -> bool:
 	if battler.has_type(&"ghost"):
 		return false
-	for effect in each_effects([battler]):
+	for effect in each_effects(fighting()):
 		if effect.escape_refusal(self, battler, running):
 			return true
 	return false

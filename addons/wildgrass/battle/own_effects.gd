@@ -121,6 +121,9 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"water_bubble": preload("res://addons/wildgrass/battle/abilities/water_bubble.gd"),
 	&"sheer_force": preload("res://addons/wildgrass/battle/abilities/sheer_force.gd"),
 	&"flash_fire": preload("res://addons/wildgrass/battle/abilities/flash_fire.gd"),
+	&"contrary": preload("res://addons/wildgrass/battle/abilities/contrary.gd"),
+	&"defiant": preload("res://addons/wildgrass/battle/abilities/defiant.gd"),
+	&"arena_trap": preload("res://addons/wildgrass/battle/abilities/arena_trap.gd"),
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {

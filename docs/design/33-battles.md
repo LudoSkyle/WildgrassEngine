@@ -2179,6 +2179,25 @@ Abilities, no banner unless said:
   affect {pokemon}!" (19:24) once fed; its Fire moves × 1.5 (mod1) until
   it leaves the field.
 
+**Batch 6e''b, as built.** Two hooks of `change_stage()`, as the
+reference's: `on_stat_change()` turns the stages first, before the
+bounds and the preventions; `on_stat_change_post()` is told once a stage
+changed, by how much. `_held()` also asks the foes' effects on the field;
+Wrap's and Mean Look's `escape_refusal()` answer only for their holder.
+- Contrary: every change of the holder's stages turned, its own moves'
+  too, its banner each time; unless the launcher breaks the mold.
+- Defiant: a stage of the holder lowered by a foe or by no one (Gooey):
+  its banner, Attack +2; not its own drops, nor an ally's, nor one kept
+  off.
+- Magic Guard (`hurt_indirectly()` of `battle_abilities.gd`, no
+  script): no HP lost to poison (bad poison's count still grows), a
+  burn (its halving stays), Wrap, recoil, Jump Kick's crash, Spiky
+  Shield, a sandstorm or hail (already spared). Not kept off: confusion,
+  Explosion, its own Solar Power. Life Orb and the other items: 6f.
+- Arena Trap: a foe on the ground (not Flying, Levitate, a Ghost) can
+  neither switch out nor run away while the holder is on the field: its
+  banner, "{pokemon} can't escape!" (19:878); Run Away still gets away.
+
 ### Batch 6f: held items
 
 Each item ported from its class (the reading: `lot-objets.md`). It
@@ -2240,6 +2259,13 @@ reference is wrong*). Numbers follow the reference (decision 1).
   whole battle once one move was boosted.
 - Flash Fire keeps off only Fire moves, before their accuracy; the
   reference, after it, and keeps off every burn.
+- Contrary turns a change before its bounds and preventions: lowered at
+  -6, it rises; Mist and Clear Body don't keep a turned drop off. The
+  reference tests them on the change as asked.
+- Magic Guard also keeps off recoil, Jump Kick's crash and Spiky Shield,
+  as the main games; the reference doesn't.
+- Arena Trap keeps the player from running away, with Wrap's words. The
+  reference lets them run, and never says its line (19:881).
 - Bulletproof and Soundproof, as every immunity, come before the
   accuracy's draw. The reference draws it first.
 - Sheer Force is cleared after each move. The reference never clears it.

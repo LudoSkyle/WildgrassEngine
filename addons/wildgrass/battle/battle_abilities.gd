@@ -1,5 +1,5 @@
 ## What the abilities share in battle (feature 33, step 6c): Mold Breaker's
-## test, and the weather an ability reads.
+## test, the weather an ability reads, Magic Guard's test (step 6e''b).
 extends RefCounted
 
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
@@ -30,3 +30,10 @@ static func breaks_the_mold(battle: WgBattle, launcher: WgBattler) -> bool:
 static func weather_of(effect: WgBattleEffect) -> StringName:
 	var battle := effect.current_battle
 	return _BattleField.weather_felt(battle) if battle != null else &""
+
+
+## True if `battler` loses HP to what is not a move's blow (poison, a
+## burn, Wrap, recoil, a crash, Spiky Shield): not with Magic Guard, as
+## the reference's tests in each (step 6e''b).
+static func hurt_indirectly(battler: WgBattler) -> bool:
+	return battler.ability != &"magic_guard"

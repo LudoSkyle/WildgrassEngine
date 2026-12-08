@@ -2,6 +2,8 @@
 ## time; n starts again when it leaves the field.
 extends "res://addons/wildgrass/battle/effects/status_base.gd"
 
+const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
+
 var count := 0
 var _fraction := 16
 
@@ -18,6 +20,9 @@ func on_end_turn_event(battle: WgBattle) -> void:
 	if not holder.is_alive():
 		return
 	count += 1
+	# Magic Guard: its count still grows (step 6e''b).
+	if not _BattleAbilities.hurt_indirectly(holder):
+		return
 	battle.say("wg.battle.hurt_by_poison", {"pokemon": holder.name()}, holder)
 	battle.hurt(holder, _part(_fraction, count))
 
