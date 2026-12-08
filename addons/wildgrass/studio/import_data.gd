@@ -17,6 +17,14 @@ func _initialize() -> void:
 		printerr("Usage: -- <Studio Data folder>")
 		quit(1)
 		return
+	# The engine reads the game's data in Godot's threads as it starts: the
+	# import would write the very files being read, some read half written.
+	# Every read ends first. (The engine's node, not its name: a `-s` script
+	# is compiled before the engine is made.)
+	var engine := root.get_node_or_null(^"Wildgrass")
+	var reading: Variant = engine.get(&"data") if engine != null else null
+	if reading is WgDataService:
+		(reading as WgDataService).stop()
 	var importer := _StudioData.new(args[0])
 	print("%d species, %d types written" % [importer.write_species(), importer.write_types()])
 	print(

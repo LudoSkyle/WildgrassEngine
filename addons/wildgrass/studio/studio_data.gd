@@ -19,6 +19,7 @@ const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
+const _StudioSave := preload("res://addons/wildgrass/studio/studio_save.gd")
 const _StudioRibbons := preload("res://addons/wildgrass/studio/studio_ribbons.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 ## The party screen as the reference's (feature 25): the Pokémon chosen into
@@ -119,8 +120,11 @@ func _init(data: String) -> void:
 ## Writes every species, its pictures and cries copied; returns how many.
 func write_species() -> int:
 	var written := _write(&"pokemon", &"species", _reader.species_ids(), _species_with_files)
-	if not _SpeciesData.write_index(_paths.root(&"pokemon")):
+	var unread: Array[String] = []
+	if not _SpeciesData.write_index(_paths.root(&"pokemon"), unread):
 		problems.append("%sindex.json: cannot be written" % _paths.root(&"pokemon"))
+	for path in unread:
+		problems.append("%s: cannot be read, not in the index" % path)
 	return written
 
 
@@ -449,7 +453,7 @@ func _write(kind: StringName, what: StringName, ids: Array[StringName], read: Ca
 		if berry.has("tag"):
 			berry["tag"] = _keyed(str(berry["tag"]), "item.%s.berry_tag" % id)
 		var path := folder + "%s.tres" % id
-		if ResourceSaver.save(resource, path) != OK:
+		if _StudioSave.save(resource, path) != OK:
 			problems.append("%s: cannot be written" % path)
 			continue
 		written += 1
