@@ -150,9 +150,12 @@ func _read_all() -> void:
 
 
 ## The picture `viewport` shows now, as a texture: what a crossfade or a
-## transition fades from. Null where none can be read (headless).
+## transition fades from. Null where none can be read: headless, nothing is
+## drawn, and asking would only print errors.
 static func picture_shown(viewport: Viewport) -> Texture2D:
-	var shown := viewport.get_texture() if viewport != null else null
+	if viewport == null or DisplayServer.get_name() == "headless":
+		return null
+	var shown := viewport.get_texture()
 	var image := shown.get_image() if shown != null else null
 	return ImageTexture.create_from_image(image) if image != null and not image.is_empty() else null
 
