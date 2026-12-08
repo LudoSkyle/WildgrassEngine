@@ -211,6 +211,13 @@ each with its own services. Done:
 | `WgEventComment`, `WgEventBlockEnd` | nothing |
 | `WgEventRaw` | a command with no class yet: its code and parameters, logged once |
 
+The events' `message_style` is the frame the lists' messages show in until
+changed, over the player's (`WgDialogueService.style`): a game's lasting
+frame (Studio's `$game_system.windowskin_name`). A message without its
+frame stays bare, a message's own options win, and a new game or a loaded
+one starts without it. Like the text options' place and frame, it is not
+saved.
+
 Characters are named as RPG Maker does: -1 the player, 0 the event running
 the list, a number an event of its map.
 
@@ -430,6 +437,7 @@ a GIF in and shows it.
 | `….nameskin_overwrite = 'm_2'` | `….nameskin_overwrite = "m_2"`: its speaker's window (`speaker_style`) |
 | `….auto_skip = true` | `….auto_skip = true`: it goes on once written (`skip`) |
 | `….position_overwrite = :top` | `….position_overwrite = &"top"`: its place (`place`); `:left` at the bottom, `:right` and `[x, y]` said, not followed |
+| `$game_system.windowskin_name = 'm_22'` / `= nil` | `game_system.windowskin_name = "m_22"` / `= null`: the lists' messages' frame until changed (`message_style`), the player's back |
 
 ### Loading, memory, cost
 
