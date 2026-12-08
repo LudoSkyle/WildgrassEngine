@@ -29,15 +29,6 @@ func deal_effect(
 		):
 			continue
 		battle.say("wg.battle.ate_berry", {"pokemon": user.name(), "item": berry.name}, user)
-		_eat(battle, user, berry)
+		_Items.eat(battle, user, berry)
 		_Items.use_up(battle, target, user, move)
 	return true
-
-
-## The berry's use on `user`, no move chosen.
-static func _eat(battle: WgBattle, user: WgBattler, berry: WgItem) -> void:
-	var use := battle.procedures.item_use_of(berry.kind)
-	if use.is_empty():
-		return
-	var used: Callable = use["use"]
-	used.call(battle, user, berry, -1)
