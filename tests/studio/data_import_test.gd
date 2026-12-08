@@ -611,7 +611,9 @@ func test_species_imported_twice_are_the_same_files_their_forms_named_by_place()
 func test_the_index_reads_the_species_as_written_not_as_read_before() -> void:
 	_pichu()
 	_importer.write_species()
-	assert_int((load(_world.sandbox.root + "pokemon/pichu.tres") as WgSpecies).number).is_equal(172)
+	# Held, so Godot keeps it as the file's.
+	var read := load(_world.sandbox.root + "pokemon/pichu.tres") as WgSpecies
+	assert_int(read.number).is_equal(172)
 	var studio := _world.sandbox.root + "Data/Studio/pokemon/pichu.json"
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(studio))
 	data["id"] = 999
