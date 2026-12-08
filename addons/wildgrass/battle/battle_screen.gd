@@ -22,6 +22,7 @@ signal picked(index: int)
 
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
+const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
 const _ScreenBall := preload("res://addons/wildgrass/battle/battle_screen_ball.gd")
 const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
 const _ScreenWelcome := preload("res://addons/wildgrass/battle/battle_screen_welcome.gd")
@@ -178,6 +179,10 @@ var _shown: Array[WgBattler] = [null, null]
 var _menu_at := 0
 var _move_at := 0
 var _confirmed := false
+## The pauses of the message written, `[letter, seconds]`, the next first.
+var _stops: Array[Array] = []
+## What is left of the pause holding the message.
+var _held := 0.0
 var _ran := false
 ## The sparkle of a ball that caught, 0 to 1; 0: none.
 var _sparkle := 0.0
@@ -329,13 +334,19 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				_change_form(event.battler)
 
 
-## Writes `text` in the box at the player's message speed; it goes on at
-## Confirm, or by itself after the `battle` config's `message_seconds`.
-## Confirm while it is written writes it all.
+## Writes `text` in the box at the player's message speed, holding at its
+## `[pause=seconds]`, as a message box does (the engine's and the game's
+## other tags are taken out); it goes on at Confirm, or by itself after the
+## `battle` config's `message_seconds`. Confirm while it is written writes
+## it all.
 func say(text: String) -> void:
+	var split := _MessageTags.split(text, dialogue.tag_names() if dialogue != null else [], [])
+	text = split["text"]
 	said.emit(text)
 	_set_text(message, text)
 	var shown := get_node_or_null(message) as Label
+	_stops = _pauses(split["tags"])
+	_held = 0.0
 	_node(prompt).visible = false
 	_node(menu).visible = false
 	_node(moves_panel).visible = false
@@ -355,11 +366,43 @@ func say(text: String) -> void:
 			break
 		var seconds: float = await ticked
 		if written < total:
-			written = float(total) if _confirmed else written + rate * seconds
+			written = float(total) if _confirmed else _write(written, seconds, rate, total)
 			_confirmed = false
 		else:
 			waited += seconds
 	phase = &"playing"
+
+
+## The pauses of `tags`, each `[letter, seconds]` (a label counts every
+## character of its text).
+static func _pauses(tags: Array) -> Array[Array]:
+	var found: Array[Array] = []
+	for tag: Dictionary in tags:
+		if tag["name"] == "pause":
+			found.append([tag["index"], maxf(str(tag["value"]).to_float(), 0.0)])
+	return found
+
+
+## `written` letters, `seconds` later at `rate` a second: the writing holds
+## at each pause it reaches, for its time.
+func _write(written: float, seconds: float, rate: float, total: int) -> float:
+	var left := seconds
+	while left > 0.0 and written < total:
+		if _held > 0.0:
+			var used := minf(left, _held)
+			_held -= used
+			left -= used
+		elif not _stops.is_empty() and written >= _stops[0][0]:
+			_held = _stops.pop_front()[1]
+		else:
+			var stop := minf(float(_stops[0][0]) if not _stops.is_empty() else float(total), total)
+			if stop - written > left * rate:
+				written += left * rate
+				left = 0.0
+			else:
+				left -= (stop - written) / rate
+				written = stop
+	return written
 
 
 ## `battler` changed its form (Schooling): its picture, shown at once if

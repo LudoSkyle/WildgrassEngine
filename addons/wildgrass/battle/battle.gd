@@ -808,7 +808,7 @@ func _faint(battler: WgBattler) -> void:
 		var lost := 1
 		if by != null and by.level - battler.level >= 30:
 			lost = 5 if battler.pokemon.friendship < 200 else 10
-		_BattleExperience.change_friendship(battler.pokemon, -lost)
+		battler.pokemon.friendship -= lost
 
 
 ## The end of turn: each effect's event, in the reference's order, those on

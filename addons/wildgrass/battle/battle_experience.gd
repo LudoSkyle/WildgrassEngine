@@ -98,11 +98,6 @@ static func experience_shares(battle: WgBattle, foe: WgBattler) -> Array[Array]:
 	return found
 
 
-## Changes `pokemon`'s friendship by `amount`, kept in 0–255.
-static func change_friendship(pokemon: WgPokemon, amount: int) -> void:
-	pokemon.friendship = clampi(pokemon.friendship + amount, 0, 255)
-
-
 ## The reference's `exp_multipliers`: the Lucky Egg, not caught by the
 ## player, friendship over 200, evolving by level now.
 static func _experience_factor(battle: WgBattle, receiver: WgBattler) -> float:
@@ -209,7 +204,7 @@ static func _grant(battle: WgBattle, receiver: WgBattler, amount: int) -> void:
 		)
 		gained *= battle.config.friendship_balls.get(String(pokemon.ball), 1.0)
 		gained *= battle.config.friendship_items.get(String(receiver.held_item), 1.0)
-		change_friendship(pokemon, floori(gained))
+		pokemon.friendship += floori(gained)
 		var shown := WgBattleEvent.of(&"level", receiver)
 		shown.from = level["level"] - 1
 		shown.to = level["level"]

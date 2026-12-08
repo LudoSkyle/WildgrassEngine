@@ -1100,8 +1100,18 @@ a speaker's window, `MessageSpeaker_<skin>`, cut by that skin's builder
 as the reference cuts the name's window; without one, the name's window
 stays `StudioName`, in the `message` skin.
 
-The scripts' words (`message_window` in Studio's script context) come
-with the scripts' scene.
+The scripts' words: `scene.message_window` (Studio's scene, its window
+built each time it is read). Its `windowskin_overwrite`,
+`nameskin_overwrite` and `auto_skip` give the next message the event
+command's options, by the same rule (`WgEventMessageWindow.options_for()`:
+no frame where messages show without theirs, `skip` only when true).
+`position_overwrite` gives its place, the box's: `&"top"`, `&"middle"`,
+`&"bottom"`, and `&"left"` at the bottom as the reference's. The
+reference's right and its `[x, y]` are said, not followed. All of them are
+taken when the next message is asked for, as the dialogue takes them: a
+message already under way keeps its own (the reference's interpreter runs
+a script once its message has gone). Studio's scripts only write them:
+read back, each is what that window was given.
 
 ## Step 15: city images
 
@@ -1131,10 +1141,8 @@ the theme's again.
 
 `ville-a` (the library, `m_21`): the picture's 60 × 32 at (18, 198), the
 text's first letter at x 80, as here. `ville-suivant-a`: the next message
-in the plain frame, its text back at x 18. The Sample shows `m_21` once
-the scripts' words (`message_window`, step 14) are there; until then the
-library's message stands in the plain frame, its picture and text as
-here.
+in the plain frame, its text back at x 18. The Sample shows `m_21`
+through its script's words (`scene.message_window`, step 14).
 
 ### What we do better
 
@@ -1257,7 +1265,11 @@ speaker's window and the choices (10 wider), the theme's again after;
 counted.
 A script's window: each frame's skin a speaker's window cut by its
 builder, without the choices' width; the speaker's window in a skin for
-one message, then `StudioName` again.
+one message, then `StudioName` again. Its words: `scene.message_window`'s
+frame, speaker's window and place for the next message alone, `auto_skip`
+going on without the key, a message under way keeping its own; the left
+at the bottom, the right and a point said; the frame dropped where
+messages show without theirs; nothing kept with no dialogue.
 The faces: a face and another from the right standing on the screen's
 bottom by the middle of their bottom, behind the frame; one without x
 beside the frame. Studio's face read as a portrait, its name first, the

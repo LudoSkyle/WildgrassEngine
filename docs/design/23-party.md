@@ -140,7 +140,8 @@ past 31 bits drawn on 32).
 `level`, `experience`, `code`, `nature` (a number), `ivs`, `evs`
 (`{hp, attack, defense, speed, special_attack, special_defense}`), `hp`,
 `status` (empty, `poison`, `paralysis`, `burn`, `sleep`, `freeze`,
-`toxic`) and `status_count`, `friendship`, `ability` and
+`toxic`) and `status_count`, `friendship` (kept within 0 and
+`MOST_FRIENDSHIP`, 255, by the Pokémon itself), `ability` and
 `ability_index`, `gender` (`NONE`, `MALE`, `FEMALE`), `held_item`,
 `moves` (up to four `WgMoveSlot`: `move`, `pp`, `max_pp`),
 `learnt_moves` (every move it has known), the catch (`ball`,

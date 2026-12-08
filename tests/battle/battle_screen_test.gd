@@ -593,3 +593,37 @@ func test_a_form_changed_shows_its_picture_on_the_field() -> void:
 	var event := WgBattleEvent.of(&"form", foe)
 	await screen._play([event])
 	assert_object(screen._picture(1).texture).is_same(shapes[1])
+
+
+func test_a_message_s_pause_holds_its_writing_and_is_never_shown() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 50)])
+	var given := {"battle": _world.wild(_world.make(&"flamon", [&"tackle"], 5))}
+	var screen: WgBattleScreen = _world.screens.open(&"battle", given)
+	_world.dialogue.letters_per_second = 10.0
+	var heard: Array[String] = []
+	screen.said.connect(func(text: String) -> void: heard.append(text))
+	screen.say("Go 1.[pause=0.5]2.")
+	var shown := screen.get_node(screen.message) as Label
+	assert_str(shown.text).is_equal("Go 1.2.")
+	assert_array(heard).is_equal(["Go 1.2."])
+	# Five letters in 0.5 s, then 0.5 s held, then the last two.
+	screen.advance(0.55)
+	assert_int(shown.visible_characters).is_equal(5)
+	screen.advance(0.4)
+	assert_int(shown.visible_characters).is_equal(5)
+	screen.advance(0.15)
+	assert_int(shown.visible_characters).is_equal(6)
+	screen.advance(0.2)
+	assert_int(shown.visible_characters).is_equal(-1)
+	screen.advance(2.0)
+	# Confirmed while it holds: written at once, the next one not held.
+	screen.say("A[pause=5]B")
+	screen.advance(0.15)
+	_world.press("ui_accept")
+	screen.advance(0.01)
+	assert_int(shown.visible_characters).is_equal(-1)
+	screen.advance(2.0)
+	screen.say("CD")
+	screen.advance(0.15)
+	assert_int(shown.visible_characters).is_equal(1)
+	screen.close()
