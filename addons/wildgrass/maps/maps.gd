@@ -5,6 +5,10 @@ extends RefCounted
 ## The traveller was put on the new map, facing `direction`. `point` is the
 ## door or spawn point it arrived at, or null.
 signal traveller_arrived(direction: Vector2i, point: Node2D)
+## The screen is covered for a warp or a reload, the next map built, before
+## it is shown (with no transition, in the frame of the cut): what would hold
+## a frame the player sees runs now.
+signal covered
 ## The zone changed with the map.
 signal zone_changed(old_zone: StringName, new_zone: StringName)
 ## A warp, reload or crossing is over.
@@ -163,6 +167,7 @@ func _warp(
 			return false
 	is_changing = true
 	var screen := await _cover(transition, seconds)
+	covered.emit()
 	if not same_map:
 		_replace(next, target_id, Vector2.ZERO)
 	var half := Vector2(_tile_size(), _tile_size()) * 0.5
@@ -222,6 +227,7 @@ func reload(transition := &"fade") -> bool:
 		return false
 	is_changing = true
 	var screen := await _cover(transition)
+	covered.emit()
 	var position := traveller.global_position if traveller != null else Vector2.ZERO
 	_replace(next, current_id, current.position)
 	_place(position)

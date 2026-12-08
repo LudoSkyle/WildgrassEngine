@@ -26,8 +26,6 @@ const DELETED := &"deleted"
 
 ## The group every event of the maps shown is in.
 const GROUP := &"wildgrass_events"
-## A frame's time compiling scripts ahead, at most, in microseconds.
-const COMPILE_BUDGET_USEC := 3000
 
 ## The list holding the player, running or not.
 var main: _Run
@@ -102,8 +100,6 @@ var player_look: WgPlayerLookService
 var item_used_text := "wg.bag.used"
 ## Said instead when its condition does not hold.
 var not_now_text := "wg.bag.not_now"
-## This service's budget: `COMPILE_BUDGET_USEC`, which a test raises.
-var compile_budget_usec := COMPILE_BUDGET_USEC
 
 var _hooks: _Hooks
 var _refresh_wanted := false
@@ -112,6 +108,9 @@ var _common_parallel: Dictionary[int, _Run] = {}
 var _reported: Dictionary[String, bool] = {}
 ## [source, condition] of the maps' scripts not yet compiled.
 var _to_compile: Array[Array] = []
+## Scripts compiled together that did not all compile: each half compiled
+## together on a frame of its own, down to one alone.
+var _halves: Array[Array] = []
 
 
 func _init(
@@ -144,6 +143,7 @@ func _init(
 	story.restored.connect(_on_story_restored)
 	maps.cleared.connect(_on_cleared)
 	maps.map_changed.connect(_prepare_destinations)
+	maps.covered.connect(_compile_ahead)
 
 
 ## Each frame: pages chosen again if the story changed, events started by
@@ -154,7 +154,9 @@ func advance(delta: float) -> void:
 		for event in shown():
 			refresh(event)
 	routes.prune()
-	_compile_ahead(compile_budget_usec)
+	# While a map changes, its scripts wait for the screen covered.
+	if not maps.is_changing:
+		_compile_ahead()
 	routes.advance(delta)
 	var current := events_of(maps.current)
 	# A list may free an event before its turn (a warp, a script).
@@ -344,7 +346,7 @@ func _on_map_built(map: Node, built_id: StringName = &"") -> void:
 
 
 ## The scripts of `commands` and the routes in them (and `route`), to compile
-## ahead, a few each frame: compiling one takes some milliseconds, a list
+## ahead, all together: compiling one takes some milliseconds, a list
 ## running several at its first run held the frame.
 func _queue_scripts(commands: Array[WgEventCommand], route: WgMoveRoute = null) -> void:
 	for command in commands:
@@ -368,12 +370,24 @@ func _queue_route(route: WgMoveRoute) -> void:
 			_to_compile.append([step.call, false])
 
 
-## Compiles queued scripts for `budget_usec` at most.
-func _compile_ahead(budget_usec: int) -> void:
-	var started := Time.get_ticks_usec()
-	while not _to_compile.is_empty() and Time.get_ticks_usec() - started < budget_usec:
-		var next: Array = _to_compile.pop_back()
-		scripts.prepare(next[0], next[1])
+## Compiles every script queued, together, in about the time of one alone:
+## as a warp's screen is covered (with no transition, in the frame of the
+## cut), else on the frame after a map is built (a neighbour). If one does
+## not compile, each half is tried on a frame of its own, down to one alone.
+func _compile_ahead() -> void:
+	var batch: Array[Array] = _to_compile
+	if batch.is_empty():
+		if _halves.is_empty():
+			return
+		batch = _halves.pop_back()
+	else:
+		_to_compile = []
+	if scripts.prepare_all(batch):
+		return
+	@warning_ignore("integer_division")
+	var half := batch.size() / 2
+	_halves.append(batch.slice(half))
+	_halves.append(batch.slice(0, half))
 
 
 ## `[look_to=3]` in a message: the player turns toward event 3 of the map

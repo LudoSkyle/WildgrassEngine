@@ -230,6 +230,54 @@ func test_an_entry_s_screen_opens_once_the_menu_has_left_and_the_menu_slides_bac
 	assert_object(_button(screen, 0)).is_same(first)
 
 
+func test_an_entry_s_screen_crossfading_goes_back_in_8_ticks_then_the_menu_slides_in() -> void:
+	var screen := _opened()
+	_press("ui_accept")
+	_after(screen, 0.25)
+	var bag := _world.screens.top()
+	# Over the menu gone its own way: at once.
+	assert_bool(_world.screens.is_crossfading()).is_false()
+	bag.crossfade = 16.0 / 60.0
+	_press("ui_cancel")
+	for _tick in 7:
+		_world.screens.advance(1.0 / 60.0)
+	assert_array([_world.screens.top() == bag, screen.visible]).is_equal([true, false])
+	_world.screens.advance(1.0 / 60.0)
+	assert_array([_world.screens.top() == screen, screen.visible, screen.offset]).is_equal(
+		[true, true, 150]
+	)
+
+
+func test_studio_s_screens_crossfade_in_16_ticks_its_menu_takes_them_back_in_8() -> void:
+	var crossfades: Array[float] = []
+	for script: GDScript in [
+		WgStudioBagScreen,
+		WgStudioMoveTeachingScreen,
+		WgStudioNamingScreen,
+		WgStudioOptionsScreen,
+		WgStudioPartyScreen,
+		WgStudioPokedexScreen,
+		WgStudioSaveScreen,
+		WgStudioSaveSlotsScreen,
+		WgStudioSummaryScreen,
+		# Not the reference's own screens: a window, a page of the list's, and
+		# the evolution's, its transition not studied yet.
+		WgStudioLevelUpScreen,
+		WgStudioPokedexEntryScreen,
+		WgStudioEvolutionScreen,
+		WgStudioMenuScreen,
+	]:
+		var made := script.new() as WgScreen
+		crossfades.append(snappedf(made.crossfade * 60.0, 0.001))
+		made.free()
+	assert_array(crossfades).is_equal(
+		[16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 0.0, 0.0, 0.0, 0.0]
+	)
+	var menu := WgStudioMenuScreen.new()
+	assert_float(menu.crossfade_back * 60.0).is_equal_approx(8.0, 0.001)
+	menu.free()
+
+
 func test_an_entry_opening_two_screens_leaves_once_the_second_opening_at_once() -> void:
 	_world.menu.add_entry(
 		&"twice",

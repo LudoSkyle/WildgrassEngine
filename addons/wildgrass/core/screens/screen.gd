@@ -5,6 +5,17 @@ extends Control
 ## Emitted once, when the screen closes.
 signal closed
 
+## Seconds the screen takes to show over the picture shown before it, and
+## to go as it closes, mixed with what it uncovers: the reference's frozen
+## screen and its transition. Counted in ticks of 1/60 s; nothing reaches
+## the screens meanwhile. 0: at once. None opening over a screen hidden for
+## it (the menu gone its own way), nor going while hidden or under another.
+@export var crossfade := 0.0
+## Seconds a screen opened over this one takes to go back to it, if it
+## crossfades, instead of its own `crossfade` (Studio's menu: 8 ticks).
+## Below 0: its own.
+@export var crossfade_back := -1.0
+
 ## The name it was opened under.
 var screen_name: StringName
 ## True: closing hides it and stops it, kept in the tree, instead of freeing
@@ -17,6 +28,12 @@ var keep_on_close := false
 var services: WgServices
 
 var _closed := false
+## Given by the registry that opened it: takes the screen asked to close
+## through a crossfade, the screen closed as it ends (`_close_now()`);
+## false if none.
+var _crossfade_close := Callable()
+## Set while the crossfade takes it away: closed, not gone yet.
+var _leaving := false
 ## Set by `take_quietly()` while `_on_input` runs.
 var _quiet := false
 
@@ -66,7 +83,18 @@ func is_closed() -> bool:
 	return _closed
 
 
+## Closes the screen: at once, or once its crossfade ends (`crossfade`),
+## `closed` emitted then; asked again meanwhile, nothing more.
 func close() -> void:
+	if _closed or _leaving:
+		return
+	_leaving = true
+	if not (_crossfade_close.is_valid() and _crossfade_close.call(self)):
+		_close_now()
+
+
+func _close_now() -> void:
+	_leaving = false
 	if not _finish():
 		return
 	if keep_on_close:

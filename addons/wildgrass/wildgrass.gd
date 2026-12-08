@@ -462,7 +462,7 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	data.advance()
-	screens.advance()
+	screens.advance(delta)
 	clock.advance(delta)
 	events.advance(delta)
 	screen.advance(delta)

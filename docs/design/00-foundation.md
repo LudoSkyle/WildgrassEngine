@@ -241,6 +241,32 @@ if bag and not bag.is_closed():
   key from going again, feature 4); call `close()`; signal `closed`, emitted once. A screen freed or removed
   without `close()` still closes. One that closes in `_on_open` comes back
   closed and is not announced.
+- **Crossfades** (`crossfade`, seconds, counted in ticks of 1/60 s; 0 by
+  default: at once). A screen with one opens over a still of the picture
+  shown before it, faded away over that time, and goes the same way: the
+  picture of it shown as it closes faded into what it uncovers (at 60
+  frames a second, the first frame shown already a step on, as the
+  reference's first after its freeze: 15 frames mixed of 16, the 16th
+  whole; at another rate the steps follow the time: at 120, the first
+  frame whole, the step on the next, 1/60 s in as there), `closed` emitted
+  once the fade ends; until then it is the top screen, hidden,
+  `is_closed()` false, and the player waits. The reference's frozen screen
+  and its transition, mixed as it mixes them, rather than the screen's own
+  opacity, which would show its background through its texts. The screen
+  beneath may give its own length back to it, `crossfade_back` (Studio's
+  menu: 8 ticks). None over a screen hidden for it (a menu gone its own
+  way), none going while hidden or under another, nor for one closing in
+  `_on_open`. Nothing reaches the screens meanwhile: every key is taken,
+  by none, without a sound, the top screen gets no mouse or focus. With
+  no picture to read (headless: none is asked for), the same time passes,
+  nothing shown. A crossfade starting ends the one under way, its screen
+  closed at once. `is_crossfading()` while one runs; the engine moves it
+  each frame (`advance(delta)`).
+  Not the box's fades (`WgMessageBox.fade_in`, `fade_out`, feature 4: its
+  text and windows, the whole box after a conversation), nor the events'
+  `freeze()` and `transition()` (feature 21, drawn under the screens), nor
+  a change of map (`WgTransition`). `picture_shown(viewport)` reads the
+  picture all three fade from.
 - Screens stack. Only the top one gets `_on_input`, mouse and focus; a key
   it does not take goes to the one beneath if it lets keys through
   (`_lets_input_through()`: a message held on screen, feature 29).
