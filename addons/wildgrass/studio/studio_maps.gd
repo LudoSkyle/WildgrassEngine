@@ -13,6 +13,7 @@ const _StudioMapRecords := preload("res://addons/wildgrass/studio/studio_map_rec
 const _StudioMapMedia := preload("res://addons/wildgrass/studio/studio_map_media.gd")
 const _StudioMapEvents := preload("res://addons/wildgrass/studio/studio_map_events.gd")
 const _StudioMapConfigs := preload("res://addons/wildgrass/studio/studio_map_configs.gd")
+const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 ## The engine's cell, and Studio's tiles: 16 px pictures drawn doubled.
 const CELL := _StudioTiled.CELL
 ## The scene nodes of the special layers, in tree order: the last is read
@@ -178,6 +179,11 @@ var tiled: _StudioTiled
 var records: _StudioMapRecords
 var media: _StudioMapMedia
 var configs: _StudioMapConfigs
+## The messages the maps' events said, as imported so far: their words and
+## pictures.
+var messages: _StudioMessages:
+	get:
+		return _events_reader().messages
 
 var _tile_set: TileSet
 ## Source id of each Tiled tileset, by its file name.

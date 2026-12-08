@@ -20,6 +20,13 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.cancel` | Cancel | `100022:7` |
 | `wg.back` | Back | — |
 
+## The message box
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.money.title` | Money (the money beside the box, `money`) | `100011:6` |
+| `wg.money.amount` | ${money} (Studio's `[VAR NUM7(0000,…)]` read as `{money}`) | `100011:9` |
+
 ## The trainer
 
 | Key | English | Studio line |

@@ -14,11 +14,13 @@ const _NumberEntry := preload("res://addons/wildgrass/dialogue/number_entry.gd")
 @export var frame: NodePath = ^"Frame"
 ## The `RichTextLabel` the text is written in.
 @export var text: NodePath = ^"Frame/Margin/Text"
-## Shown with the speaker's name; optional.
+## Shown with the speaker's name; optional. `speaker_style` sets its
+## `theme_type_variation`, the scene's own without.
 @export var speaker: NodePath = ^"Speaker"
 ## The `Label` of the speaker's name.
 @export var speaker_name: NodePath = ^"Speaker/Name"
-## A `TextureRect` showing the portrait; optional.
+## A `TextureRect` showing the portrait; optional. More portraits are shown
+## in copies of it, after it.
 @export var portrait: NodePath = ^"Portrait"
 ## Shown while a written page waits for the key; optional.
 @export var waiting: NodePath = ^"Waiting"
@@ -35,6 +37,16 @@ const _NumberEntry := preload("res://addons/wildgrass/dialogue/number_entry.gd")
 ## A row holding one `Label`, the model of a place, for a number entered a
 ## digit at a time; optional.
 @export var number_digits: NodePath = ^"Number/Digits"
+## The player's money, shown beside the box when a message asks it
+## (`money`, `[money]`); optional.
+@export var money: NodePath = ^"Money"
+## Its words: the `Label` of its title and of the amount; optional.
+@export var money_title: NodePath = ^"Money/Lines/Title"
+@export var money_amount: NodePath = ^"Money/Lines/Amount"
+@export_group("Words")
+## The money's title, and its amount (`{money}`).
+@export var money_title_text := "wg.money.title"
+@export var money_amount_text := "wg.money.amount"
 @export_group("")
 ## Places the frame by `place`, and the speaker, portrait and marker around
 ## it. Off: the scene's own layout is kept.
@@ -50,6 +62,14 @@ const _NumberEntry := preload("res://addons/wildgrass/dialogue/number_entry.gd")
 @export var number_by_digit := false
 ## The colour of the place chosen, a digit at a time.
 @export var chosen_digit_color := Color(1.0, 0.8, 0.25)
+## Seconds the text and the windows beside the frame (the speaker's, the
+## portrait) take to appear once a conversation opens the box; the frame
+## shows at once. 0: at once.
+@export var fade_in := 0.0
+## Seconds the whole box takes to go once a conversation ends, the screen
+## open meanwhile (the player waits); a message said meanwhile brings it
+## back at once. 0: at once.
+@export var fade_out := 0.0
 
 ## The dialogue service that opened the box.
 var dialogue: WgDialogueService
@@ -58,15 +78,22 @@ var state := State.IDLE
 var _frame: Control
 var _text: RichTextLabel
 var _speaker: Control
+## The speaker's variation in the scene: its frame when no style is given.
+var _speaker_variation := &""
 var _number: Control
 var _number_value: Label
 var _number_digits: Container
+var _money: Control
+var _money_title: Label
+var _money_amount: Label
 ## `{"min", "max", "default"}` while a number is asked.
 var _range: Dictionary = {}
 ## The number asked, as the keys move it.
 var _entry := _NumberEntry.new()
 var _speaker_name: Label
 var _portrait: TextureRect
+## The `portrait` node, then its copies.
+var _portraits: Array[TextureRect] = []
 var _waiting: CanvasItem
 var _frame_height := 0.0
 var _options: Dictionary = {}
@@ -105,6 +132,9 @@ var _bottom := 0
 var _page_end := 0
 var _scroll_target := 0.0
 var _scroll_position := 0.0
+## Seconds left of the fade in, and of the fade out.
+var _appearing := 0.0
+var _going := 0.0
 
 
 func _ready() -> void:
@@ -112,13 +142,20 @@ func _ready() -> void:
 	_frame = get_node_or_null(frame) as Control
 	_text = get_node_or_null(text) as RichTextLabel
 	_speaker = get_node_or_null(speaker) as Control
+	if _speaker != null:
+		_speaker_variation = _speaker.theme_type_variation
 	_speaker_name = get_node_or_null(speaker_name) as Label
 	_portrait = get_node_or_null(portrait) as TextureRect
+	if _portrait != null:
+		_portraits = [_portrait]
 	_waiting = get_node_or_null(waiting) as CanvasItem
 	_choices = get_node_or_null(choices) as Control
 	_number = get_node_or_null(number) as Control
 	_number_value = get_node_or_null(number_value) as Label
 	_number_digits = get_node_or_null(number_digits) as Container
+	_money = get_node_or_null(money) as Control
+	_money_title = get_node_or_null(money_title) as Label
+	_money_amount = get_node_or_null(money_amount) as Label
 	if _number != null:
 		_number.hide()
 	if _choices != null:
@@ -156,6 +193,8 @@ func _notification(what: int) -> void:
 
 func _on_open(_args: Dictionary) -> void:
 	dialogue = services.dialogue
+	_appearing = fade_in
+	_show_faded(0.0 if fade_in > 0.0 else 1.0)
 
 
 func _process(delta: float) -> void:
@@ -180,6 +219,10 @@ func show_message(
 	_options = options
 	_answers = answers
 	_range = asked
+	# Said while the box was going, or opened again after one closed
+	# while going: drawn at once.
+	_going = 0.0
+	modulate.a = 1.0
 	_close_choices()
 	if _number != null:
 		_number.hide()
@@ -217,23 +260,32 @@ func show_message(
 	_write(0.0)
 
 
-## Moves writing on by `delta` seconds.
+## Moves writing on by `delta` seconds, and the fades.
 func advance(delta: float) -> void:
+	_fade(delta)
 	match state:
 		State.WRITING:
 			_write(delta)
 		State.SCROLLING:
 			_scroll(delta)
 		State.WRITTEN:
-			if _auto_left > 0.0:
+			if _options.get("skip", false):
+				# Goes on as the key would, without it: a hold asked on the way
+				# (a jingle) is the message's own and goes with it.
+				_held = false
+				_end()
+			elif _auto_left > 0.0:
 				_auto_left -= delta
 				if _auto_left <= 0.0:
 					_end()
 
 
 ## Keeps the message from going on until `done` comes: the key may still
-## finish writing it.
+## finish writing it. A box going away (`fade_out`) holds nothing, as a
+## closed one: its conversation is over.
 func hold_until(done: Signal) -> void:
+	if _going > 0.0:
+		return
 	_held = true
 	done.connect(func(..._args: Array) -> void: _held = false, CONNECT_ONE_SHOT)
 
@@ -264,12 +316,42 @@ func confirm() -> void:
 			_end()
 
 
+## Closes the box once it has faded away (`fade_out`); at once without.
+func fade_away() -> void:
+	if fade_out <= 0.0:
+		close()
+		return
+	_going = fade_out
+
+
 ## The text as the player sees it: the characters written, on the lines shown.
 func shown_text() -> String:
 	if _text == null or _lines == 0:
 		return ""
 	var from := _text.get_line_range(_top).x
 	return _text.get_parsed_text().substr(from, maxi(_shown - from, 0)).strip_edges()
+
+
+## The portraits `value` asks (the `portrait` option), each a dictionary
+## `{"picture", "x", "opacity", "mirror"}`, all but the picture optional:
+## `value` is one picture (a `Texture2D`, or a file's name in the graphics
+## folder), or an array of such dictionaries, whatever else in it left out.
+static func portraits_of(value: Variant) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if value is Array:
+		for each: Variant in value:
+			if each is Dictionary:
+				found.append(each)
+	elif value != null:
+		found.append({"picture": value})
+	return found
+
+
+## Where the middle of `shown`, a portrait given an `x`, stands across the
+## box: `x` game pixels from the left, or from the right if negative.
+func portrait_middle(shown: TextureRect) -> float:
+	var x := float(shown.get_meta(&"x", 0.0))
+	return x if x >= 0.0 else size.x + x
 
 
 func _on_input(event: InputEvent) -> bool:
@@ -451,7 +533,7 @@ func _page_written() -> void:
 		return
 	state = State.WRITTEN
 	_auto_left = float(_options.get("auto", 0.0))
-	_show_waiting(_auto_left <= 0.0)
+	_show_waiting(_auto_left <= 0.0 and not _options.get("skip", false))
 
 
 func _end() -> void:
@@ -719,12 +801,18 @@ func _padding() -> int:
 	return ceili(_text.get_v_scroll_bar().page / line_height) + 1
 
 
-## Speaker, portrait, style and place, then the layout, so that lines are
+## Speaker and its style, portrait, style and place, then the layout, so that lines are
 ## counted at the box's real size.
 func _dress() -> void:
 	var speaker_text := str(_options.get("speaker", ""))
 	if _speaker != null:
 		_speaker.visible = not speaker_text.is_empty()
+		var speaker_style := str(_options.get("speaker_style", ""))
+		_speaker.theme_type_variation = (
+			StringName("MessageSpeaker_" + speaker_style)
+			if not speaker_style.is_empty()
+			else _speaker_variation
+		)
 	if _speaker_name != null:
 		_speaker_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		_speaker_name.text = speaker_text
@@ -733,13 +821,13 @@ func _dress() -> void:
 		else:
 			_speaker_name.remove_theme_color_override(&"font_color")
 	if _portrait != null:
-		_portrait.texture = _options.get("portrait") as Texture2D
-		_portrait.visible = _portrait.texture != null
+		_show_portraits(portraits_of(_options.get("portrait")))
 	if _text != null:
 		_text.horizontal_alignment = (
 			{"center": HORIZONTAL_ALIGNMENT_CENTER, "right": HORIZONTAL_ALIGNMENT_RIGHT}
 			. get(str(_options.get("align", "left")), HORIZONTAL_ALIGNMENT_LEFT)
 		)
+	_show_money(bool(_options.get("money", false)))
 	var style := str(_options.get("style", ""))
 	_frame.theme_type_variation = (
 		StringName("MessageFrame_" + style) if not style.is_empty() else &""
@@ -780,15 +868,118 @@ func _arrange(place: String) -> void:
 	var area := _frame.get_rect()
 	var below := place == "top"
 	var x := area.position.x + margin
-	if _portrait != null and _portrait.visible:
-		_portrait.position = Vector2(x, area.end.y if below else area.position.y - _portrait.size.y)
-		x += _portrait.size.x + margin
+	for shown: TextureRect in _portraits:
+		if not shown.visible:
+			continue
+		var top := area.end.y if below else area.position.y - shown.size.y
+		if shown.has_meta(&"x"):
+			shown.position = Vector2(portrait_middle(shown) - floorf(shown.size.x / 2.0), top)
+		else:
+			shown.position = Vector2(x, top)
+			x += shown.size.x + margin
 	if _speaker != null and _speaker.visible:
 		_speaker.reset_size()
 		_speaker.position = Vector2(x, area.end.y if below else area.position.y - _speaker.size.y)
 	if _waiting is Control:
 		var marker := _waiting as Control
 		marker.position = area.end - marker.size - Vector2(margin, margin)
+	if _money != null and _money.visible:
+		_money.reset_size()
+		_money.position = Vector2(size.x - margin - _money.size.x, margin)
+
+
+## The player's money beside the box, its words written as the message
+## opens; hidden when the message does not ask it.
+func _show_money(shown: bool) -> void:
+	if _money == null:
+		return
+	_money.visible = shown
+	if not shown:
+		return
+	var texts := services.texts if services != null else null
+	if texts == null:
+		return
+	if _money_title != null:
+		_money_title.text = texts.label(money_title_text)
+	if _money_amount != null:
+		var amount := services.bag.money if services.bag != null else 0
+		_money_amount.text = texts.label(money_amount_text, {"money": amount})
+
+
+## Each portrait asked in a portrait node, `portrait`'s copies made as
+## needed; the others hidden. A picture not found is left out.
+func _show_portraits(asked: Array[Dictionary]) -> void:
+	var shown := 0
+	for each: Dictionary in asked:
+		var texture := _picture(each.get("picture"))
+		if texture == null:
+			continue
+		if shown == _portraits.size():
+			var copy := _portrait.duplicate() as TextureRect
+			copy.name = "%s%d" % [_portrait.name, shown + 1]
+			_portraits[-1].add_sibling(copy)
+			_portraits.append(copy)
+		var showing := _portraits[shown]
+		showing.texture = texture
+		showing.flip_h = bool(each.get("mirror", false))
+		showing.self_modulate.a = clampf(float(each.get("opacity", 255)) / 255.0, 0.0, 1.0)
+		if each.has("x"):
+			showing.set_meta(&"x", float(each["x"]))
+		else:
+			showing.remove_meta(&"x")
+		showing.show()
+		shown += 1
+	for hidden in range(shown, _portraits.size()):
+		_portraits[hidden].hide()
+		_portraits[hidden].texture = null
+
+
+## A portrait's picture: `value` itself, or the file it names in the graphics
+## folder (`battlers/steven`, `.png` if no extension); null, reported once,
+## if there is none.
+func _picture(value: Variant) -> Texture2D:
+	if value is Texture2D:
+		return value
+	var named := str(value) if value is String or value is StringName else ""
+	if named.is_empty():
+		return null
+	var paths := services.paths if services != null else null
+	var path := paths.resolve(&"graphics", named) if paths != null else named
+	if path.get_extension().is_empty():
+		path += ".png"
+	if ResourceLoader.exists(path, "Texture2D"):
+		return load(path) as Texture2D
+	if paths != null:
+		paths.report_missing(path, "message portrait")
+	return null
+
+
+## What fades in as a conversation opens the box: its text and the
+## windows beside the frame. A game's box may add its own.
+func _faded_in() -> Array[CanvasItem]:
+	var faded: Array[CanvasItem] = []
+	for node: CanvasItem in [_text, _speaker, _money]:
+		if node != null:
+			faded.append(node)
+	faded.append_array(_portraits)
+	return faded
+
+
+func _show_faded(alpha: float) -> void:
+	for node: CanvasItem in _faded_in():
+		node.modulate.a = alpha
+
+
+## Moves the fades on by `delta` seconds; a box faded away closes.
+func _fade(delta: float) -> void:
+	if _appearing > 0.0:
+		_appearing = maxf(_appearing - delta, 0.0)
+		_show_faded(1.0 - _appearing / fade_in)
+	if _going > 0.0:
+		_going = maxf(_going - delta, 0.0)
+		modulate.a = _going / fade_out
+		if _going == 0.0:
+			close()
 
 
 func _show_waiting(shown: bool) -> void:

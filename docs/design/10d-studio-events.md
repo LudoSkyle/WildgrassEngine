@@ -86,10 +86,12 @@ Studio's codes, in the order Studio reads them:
 | `[VAR ITEMPLUR0]`, `[VAR iCOLOR2(0001)]` | nothing: the reference never sets them |
 | a message of Studio's lines alone, one a row | one key, `dialogs.<file>.<a>+<b>`, their words joined in each language |
 | `:[name=Ann,2]:`, `align`, `lookto` | `[speaker=Ann][speaker_color=#…]`, `[align=…]`, `[look_to=…]` |
+| `\G`, `\g` | `[money]`: the money beside the box (feature 27, step 12) |
+| `:[face=x,name,opacity,mirror]:` | `[portrait=battlers/name,x,opacity]`, `mirror` added for `true`; the picture copied from Studio's `graphics/battlers/` to the game's (`import_maps.gd`, after the maps); Studio's face (feature 27, step 13) |
 | `\c[n]` | `[color=#…]` (the fill row of `graphics/windowskins/_colors.png`), `\c[0]` back to the default |
 | `[WAIT n]` | `[pause=n/60]` |
 | `\s[b]`, `\s[i]`, `\s[r]` | `[b]`, `[i]`, back to plain |
-| `\G` (money window), `face`, `city`, `\^` (big text), `\spd`, `\img`, `\d` | not shown yet: counted in the report, taken out |
+| `city`, `\^` (big text), `\spd`, `\img`, `\d` | not shown yet: counted in the report, taken out |
 | any other `[` | written as text (`[lb]`) |
 
 ## Scripts

@@ -103,6 +103,9 @@ func test_the_theme_has_a_frame_and_a_choices_window_for_each_frame_and_the_name
 		. is_equal(16.0)
 	)
 	assert_bool(theme.has_stylebox(&"panel", &"StudioName")).is_true()
+	# A speaker's window in a frame's skin: its builder, not the choices' width.
+	var speaker := theme.get_stylebox(&"panel", &"MessageSpeaker_m_1") as StyleBoxTexture
+	assert_array([speaker.texture_margin_left, speaker.content_margin_right]).is_equal([14.0, 16.0])
 	(
 		assert_array(
 			[
@@ -399,6 +402,36 @@ func test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_the
 	assert_object(box.get_node("Speaker/Name").get_node_or_null("Shadow10")).is_not_null()
 
 
+func test_the_speaker_s_window_takes_a_frame_s_skin_for_one_message_then_studio_s_name() -> void:
+	_world.config.register(&"look", WgStudioLookConfig, "look")
+	_world.sandbox.write_json(
+		"config/look.json",
+		{
+			"skins_folder": _skins,
+			"fonts_folder": _world.sandbox.root + "Fonts/",
+			"frames": [{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}]
+		}
+	)
+	_world.screens.set_scene(
+		&"message_box", "res://addons/wildgrass/studio/look/studio_message_box.tscn"
+	)
+	_world.dialogue.next_message({"speaker_style": "m_1"})
+	_world.dialogue.say("Gold.", {"speaker": "Malo"})
+	await get_tree().process_frame
+	var box := _world.dialogue.box as WgStudioMessageBox
+	var speaker := box.get_node("Speaker") as Control
+	var window := func() -> Array:
+		return [
+			String(speaker.theme_type_variation),
+			(speaker.get_theme_stylebox(&"panel") as StyleBoxTexture).texture_margin_left
+		]
+	assert_array(window.call()).is_equal(["MessageSpeaker_m_1", 14.0])
+	box.advance(10.0)
+	_press("ui_accept")
+	_world.dialogue.say("Plain.", {"speaker": "Malo"})
+	assert_array(window.call()).is_equal(["StudioName", 16.0])
+
+
 func _ask_studio(choices: Array, answer: Array) -> void:
 	answer[0] = await _world.dialogue.ask("Which?", choices)
 
@@ -661,6 +694,8 @@ func _studio_number(top: int, place: String) -> WgStudioMessageBox:
 	_world.screens.set_scene(
 		&"message_box", "res://addons/wildgrass/studio/look/studio_message_box.tscn"
 	)
+	if top < 0:
+		return null
 	_world.dialogue.ask_number("How many?", {"max": top, "place": place})
 	var box := _world.dialogue.box as WgStudioMessageBox
 	box.advance(10.0)
@@ -747,3 +782,89 @@ func test_the_number_stands_below_a_box_at_the_top_its_parts_made_again_for_anot
 	assert_int(box.get_node("Number").get_child_count()).is_equal(10)
 	await get_tree().process_frame
 	assert_float((box.get_node("Number") as Control).size.x).is_equal(127.0)
+
+
+# The reference's fades: the text and the windows beside it from clear
+# at 1440 levels of 255 a second, the whole box away at 2880.
+func test_the_box_fades_as_the_reference_s() -> void:
+	var scene := load("res://addons/wildgrass/studio/look/studio_message_box.tscn") as PackedScene
+	var box := scene.instantiate() as WgStudioMessageBox
+	assert_float(box.fade_in).is_equal_approx(255.0 / 1440.0, 0.000001)
+	assert_float(box.fade_out).is_equal_approx(255.0 / 2880.0, 0.000001)
+	box.free()
+
+
+# The reference's money window: the `message` skin's window at the top
+# right, 2 pixels from the edges, around 48 × 32; its title, then the
+# amount right-aligned by its ink, each 44 wide, a line every 16.
+func test_the_money_window_stands_at_the_top_right_its_two_lines_as_the_reference_s() -> void:
+	_studio_number(-1, "")
+	var words := Translation.new()
+	words.locale = "en"
+	words.add_message("wg.money.title", "Money")
+	words.add_message("wg.money.amount", "${money}")
+	TranslationServer.add_translation(words)
+	_world.bag.add_money(300)
+	_world.dialogue.say("Here.[money]")
+	var box := _world.dialogue.box as WgStudioMessageBox
+	box.advance(10.0)
+	await get_tree().process_frame
+	var money := box.get_node("Money") as PanelContainer
+	assert_str(String(money.theme_type_variation)).is_equal("StudioName")
+	var lines := box.get_node("Money/Lines") as Control
+	assert_that(lines.size).is_equal(Vector2(48, 32))
+	var shown := money.get_global_rect()
+	assert_that(Vector2(shown.end.x, shown.position.y)).is_equal(
+		Vector2(box.get_global_rect().end.x - 2, 2)
+	)
+	# The amount's ink ends at the line's right edge, as the reference's.
+	var right := StudioText.width_of(box.look, "$300")
+	var written: Array = []
+	for line: Node in lines.get_children():
+		var label := line as Label
+		written.append([label.text, label.position, label.size.x, label.horizontal_alignment])
+		assert_str((label.get_node("Shadow10") as Label).text).is_equal(label.text)
+	(
+		assert_array(written)
+		. is_equal(
+			[
+				["Money", Vector2(0, 2), 44.0, HORIZONTAL_ALIGNMENT_LEFT],
+				["$300", Vector2(44 - right, 18), 44.0, HORIZONTAL_ALIGNMENT_LEFT],
+			]
+		)
+	)
+	# The box kept and opened again: its lines made once.
+	_world.dialogue.close()
+	_world.dialogue.say("Again.[money]")
+	assert_int(lines.get_child_count()).is_equal(2)
+	TranslationServer.remove_translation(words)
+
+
+func test_a_portrait_given_an_x_stands_on_the_screen_s_bottom_behind_the_box() -> void:
+	_studio_number(-1, "")
+	var face := ImageTexture.create_from_image(Image.create(169, 231, false, Image.FORMAT_RGBA8))
+	var small := ImageTexture.create_from_image(Image.create(30, 40, false, Image.FORMAT_RGBA8))
+	_world.dialogue.say(
+		"Hi.",
+		{"speaker": "Ann", "portrait": [{"picture": face, "x": 160}, {"picture": small, "x": -50}]}
+	)
+	var box := _world.dialogue.box as WgStudioMessageBox
+	box.advance(10.0)
+	await get_tree().process_frame
+	var first := box.get_node("Portrait") as TextureRect
+	var second := box.get_node("Portrait2") as TextureRect
+	# The reference's face: its origin the middle of its bottom (half its
+	# width rounded down), at x across the screen (from the right if
+	# negative) and the screen's bottom.
+	assert_that(first.get_rect()).is_equal(Rect2(160 - 84, box.size.y - 231, 169, 231))
+	assert_that(second.get_rect()).is_equal(Rect2(box.size.x - 50 - 15, box.size.y - 40, 30, 40))
+	# Behind the frame and the speaker's window.
+	assert_int(second.get_index()).is_less(box.get_node("Frame").get_index())
+	# Without x, beside the frame as the engine's.
+	_world.dialogue.close()
+	_world.dialogue.say("Bye.", {"portrait": small})
+	box.advance(10.0)
+	await get_tree().process_frame
+	assert_float(first.get_rect().end.y).is_equal(
+		(box.get_node("Frame") as Control).get_rect().position.y
+	)

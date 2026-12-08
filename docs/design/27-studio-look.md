@@ -1,8 +1,9 @@
 # Feature 27 — Studio's look
 
-Status: steps 1 to 10 (fonts and the message box, the pause menu, the
+Status: steps 1 to 13 (fonts and the message box, the pause menu, the
 bag, the party, the summary, the options, the Pokédex, saving and
-loading, the naming screen, the number asked) implemented.
+loading, the naming screen, the number asked, the box's fades, the
+money beside the box, the faces) implemented.
 
 A Studio project's screens drawn as Studio draws them: its fonts, its
 windowskins, its interface pictures, its layouts. The engine's own screens
@@ -354,8 +355,13 @@ For every Studio screen (the bag's too), measured on Studio's pictures:
   size) / 2⌋ + size − ascent`, the ascent Godot's (font 0: 13 and 10,
   font 20: 11 and 9). The menu's texts (boxes 23 high) stand 8 below
   their box, the places' names 4, the HP and the keys' words 3.
-- **Centred**, a text stands a pixel further right than Godot centres it:
-  the reference measures it without its last letter's spacing.
+- **Centred**, a text stands where the reference centres it: by its ink,
+  from its first letter's to its last's, half the room left rounded down
+  (`ink_width()` of `studio_text.gd`), again at each new word. Godot's
+  centre a pixel right was right for most words, not all: "Objets",
+  "Médicaments", "Poké Balls", "Route Bordemer", "Seaside Route", "Tour"
+  stood a pixel too far right. These follow the reference's rule (no Studio picture
+  shows them); the party's HP, which a picture shows, do not move.
 - **A long text** wraps a line every box's height (16 for the bag's
   description), not every font's line (13).
 
@@ -954,7 +960,7 @@ picture is copied at import with the others (`numin_bg`).
   apart, when the box is at the top.
 - **A place's figure**: centred in its place by its ink, from its first
   letter's to its last's, half the room left rounded down, as the
-  reference centres a text (`centred_x()` of `studio_text.gd`), its line in a box
+  reference centres a text (step 4), its line in a box
   24 × 44 as step 4 places a text; font 0, Studio's shadow; color 1 for the place chosen,
   color 0 the others; nothing before the number's first figure, as the
   reference writes it (a place chosen there shows no colour).
@@ -992,12 +998,117 @@ compared: Studio's starts from 0, ours from 1 (below).
 - An item's count can be cancelled; the reference's cancel puts 0 back
   and only confirm leaves.
 
+## Step 11: the box's fades
+
+The box's fades (feature 4's `fade_in` and `fade_out`), as the reference's
+time-based animations give them, Studio's box scene setting both:
+
+- **In**: as a conversation opens the box, the frame is drawn at once and
+  its text, the speaker's window and the portrait go from clear to drawn
+  at 1440 levels of 255 a second: 255 / 1440 s, 0.177 s (10.6 frames at
+  60 a second). The next messages of the conversation show at once, as
+  the reference's, whose contents are already drawn. The choices, the
+  number and the waiting arrow are not faded: the reference draws them
+  apart from the window's contents.
+- **Out**: as the conversation ends, the whole box and the windows beside
+  it go at 2880 levels a second: 255 / 2880 s, 0.089 s (5.3 frames), then
+  the box closes; the player waits meanwhile, as the reference holds the
+  map until its window is gone. A message said meanwhile brings the box
+  back at once, as the reference's. A jingle asked meanwhile (an item
+  given between two messages) holds nothing, as when the box closed at
+  once: fading changes what is drawn, not how a conversation goes.
+
+### Against Studio's pictures
+
+Two bursts of Studio's screen, about 62 pictures a second, timed by the
+clock (not by the game's frames):
+
+- **Opening** (a message with a name and a face): the frame drawn whole
+  in the first picture after the key; the name's window and the face go
+  from clear to drawn in 180 ms, against 177 ms here.
+- **Closing** (the last message read): the whole box at 84 % 35 ms after
+  the key, 5 % at 103 ms, gone at 117 ms: 11.7 levels of 100 a second,
+  against 11.3 here (0.089 s), within the bursts' own steps.
+
+### Not yet (the fades)
+
+- An event goes on as the box goes (`say()` has returned); the
+  reference's waits the 5 frames: a character the next command moves
+  starts 5 frames sooner. Waiting there is the events' to do.
+
+## Step 12: the money beside the box
+
+A message's `\g` or `\G` shows the player's money beside the box, as the
+reference's gold window (a shop's greeting, a gift's price). The engine
+gives it to every game (feature 4's `money` option, `[money]` in a
+message's own words); the importer turns Studio's code into `[money]`
+instead of counting it.
+
+- **Its window**: the `message` skin's, as the speaker's (`StudioName`),
+  its contents 48 × 32, against the screen's top right 2 px from its
+  edges, wherever the box stands, as the reference's.
+- **Its two lines**, 44 wide, font 0 with Studio's shadow, color 0: the
+  title (`100011:6`, "Money") at the top, the amount (`100011:9`,
+  "$300") 16 px below, right-aligned as the reference aligns a text: its
+  last letter's ink at the line's right edge (`width_of()`); Godot's own
+  right alignment put "8000 ₽" a pixel left of Studio's picture. Each
+  language its own line: the French writes "300 $".
+- **Shown with the message** that asks it, fading in with its text;
+  the next message without it hides it, as the reference's, which
+  clears its codes after each message.
+
+## Step 13: the faces
+
+A message's `:[face=x,name,opacity,mirror]:` shows a character's picture
+from Studio's `graphics/battlers/` standing on the screen's bottom behind
+the box, as the reference's faces. The engine gives several portraits to
+every game, each its x, opacity and mirror (feature 4's `portrait`,
+`[portrait=name,x,opacity,mirror]`); the importer writes Studio's face as
+`[portrait=battlers/name,x,opacity]` and copies its picture into the
+game's graphics folder.
+
+- **Where**: its origin the middle of its bottom (half its width, rounded
+  down), at x across the screen (from the right edge if negative) and the
+  screen's bottom, whether the box is at the bottom or the top.
+- **Behind** the frame and the speaker's window: the portrait node comes
+  first in Studio's box; several stand in the order written.
+- **Opacity** multiplies the fade in, as the reference's.
+- **Fades in** with the text and the windows beside the frame (step 11).
+- A portrait without x (a game's own, `{"portrait": texture}`): beside
+  the frame, as the engine's.
+
+Against Studio's picture (`visage-1-a`, `[face=160,steven_sma]`): the
+picture's 169 × 231 at (76, 9), standing on the screen's bottom behind
+the box and the name's window, as here.
+
+### What we do better
+
+- **The mirror**: the reference compares the word it reads with `true`,
+  never equal, so a face is never turned; the importer turns a face
+  marked `true`.
+
+## Step 14: a script's window
+
+Studio's scripts dress the next message alone: `$scene.message_window`'s
+`windowskin_overwrite` (a frame's skin, `m_18` for a gift's "reçu !"),
+`nameskin_overwrite` (the name's window), `auto_skip` (going on once
+written, no key), all three dropped once that message ends, as the
+reference's. The engine gives every game the same: the event command
+`WgEventMessageWindow` and the dialogue's `next_message()` (feature 4:
+`style`, `speaker_style`, `skip`). Studio's look gives each frame's skin
+a speaker's window, `MessageSpeaker_<skin>`, cut by that skin's builder
+as the reference cuts the name's window; without one, the name's window
+stays `StudioName`, in the `message` skin.
+
+The scripts' words (`message_window` in Studio's script context) come
+with the scripts' scene; skins that are not a frame of the box (`m_21`,
+`m_22`, the cities') with the city images.
+
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
   with the shops.
-- The fades of the box (contents in ~11 frames, the whole box out in ~5),
-  the gold window, faces, city images: later steps.
+- City images: a later step.
 - The menu's trainer card entry: with the trainer card.
 - The crossfades between screens (Studio's 16 frames into a screen, 8
   back to the menu): a step of their own, for every screen.
@@ -1058,6 +1169,18 @@ pictures taken during the slides.
 
 ## Tests
 
+A script's window: each frame's skin a speaker's window cut by its
+builder, without the choices' width; the speaker's window in a skin for
+one message, then `StudioName` again.
+The faces: a face and another from the right standing on the screen's
+bottom by the middle of their bottom, behind the frame; one without x
+beside the frame. Studio's face read as a portrait, its name first, the
+mirror for `true`, the opacity held in 0 to 255, its picture kept and
+copied once into the game's graphics folder, a face without a picture
+counted.
+The money: its window's skin, size and place at the top right, its two
+lines' words, places, widths, alignments and shadows.
+The box's fades: Studio's scene's durations.
 The number: `numin_bg`'s parts and places for two and three figures, its
 place against the screen's edge, above the frame or below it at the top,
 each figure's place (centred by its ink) and colour, no figure before the first, the chosen

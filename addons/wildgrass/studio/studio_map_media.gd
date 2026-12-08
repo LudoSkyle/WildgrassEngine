@@ -18,6 +18,7 @@ const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioTiled := preload("res://addons/wildgrass/studio/studio_tiled.gd")
 const _StudioMapRecords := preload("res://addons/wildgrass/studio/studio_map_records.gd")
+const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 ## The engine's cell: a tile of a halved picture.
 const CELL := _StudioTiled.CELL
 
@@ -178,15 +179,24 @@ func write_media(lists: Array, events: _StudioEvents, audio_folder: String) -> A
 			events.pictures_folder if entry[0] == "pictures" else events.transitions_folder
 		)
 		copies.append([source, folder.path_join(entry[1] + ".png")])
-	for copy: Array in copies:
-		if is_fresh(copy[1], FileAccess.get_modified_time(copy[0])):
-			continue
-		DirAccess.make_dir_recursive_absolute(
-			ProjectSettings.globalize_path(str(copy[1]).get_base_dir())
-		)
-		if DirAccess.copy_absolute(copy[0], ProjectSettings.globalize_path(copy[1])) == OK:
-			written.append(copy[1])
+	written.append_array(_write_copies(copies))
 	return written
+
+
+## Copies the pictures messages show (`battlers/steven_sma`: Studio's
+## graphics folder's path, without `.png`) to the same path in the game's
+## graphics folder, where the box finds them. Returns the files written.
+func write_message_pictures(pictures: Array) -> Array[String]:
+	var copies: Array[Array] = []
+	var paths := _Paths.new(false)
+	for picture: String in pictures:
+		var kind := picture.get_slice("/", 0)
+		var source := _picture_file(kind, picture.substr(kind.length() + 1))
+		if source.is_empty():
+			problems.append("no picture graphics/%s.png" % picture)
+			continue
+		copies.append([source, paths.resolve(&"graphics", picture + ".png")])
+	return _write_copies(copies)
 
 
 ## Copies the character sheets the command `lists` and the events of the
@@ -299,6 +309,21 @@ static func _keep_alpha(png: String) -> void:
 
 ## Studio's picture `name` of `kind` (`pictures`, `transitions`), a PNG as
 ## Studio finds it (its name in any case); "" if none.
+## Each `[source, target]` copied, unless the target is newer. Returns the
+## targets written.
+func _write_copies(copies: Array[Array]) -> Array[String]:
+	var written: Array[String] = []
+	for copy: Array in copies:
+		if is_fresh(copy[1], FileAccess.get_modified_time(copy[0])):
+			continue
+		DirAccess.make_dir_recursive_absolute(
+			ProjectSettings.globalize_path(str(copy[1]).get_base_dir())
+		)
+		if DirAccess.copy_absolute(copy[0], ProjectSettings.globalize_path(copy[1])) == OK:
+			written.append(copy[1])
+	return written
+
+
 func _picture_file(kind: String, name: String) -> String:
 	var folder := data_folder.path_join("../graphics").simplify_path().path_join(kind).path_join(
 		name.get_base_dir()
