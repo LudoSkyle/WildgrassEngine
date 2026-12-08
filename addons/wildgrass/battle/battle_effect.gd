@@ -68,6 +68,24 @@ func on_move_prevention_user(
 	return &""
 
 
+## The type `move` of `user` is played with on `targets`, changed (Liquid
+## Voice); `type` is what it is so far, the procedure's (Weather Ball).
+## Asked of the effects of the user and its targets, after "used".
+func on_move_type_change(
+	_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove, type: StringName
+) -> StringName:
+	return type
+
+
+## `move` of `user`, as played (its type changed), is about to be tried on
+## `targets`: before their immunities and its accuracy (Protean). Asked of
+## the effects of the user and its targets.
+func on_pre_accuracy_check(
+	_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove
+) -> void:
+	pass
+
+
 ## `move` of `user` is to reach `target`: true keeps it off (Protect, a
 ## Pokémon out of reach), its words given.
 func on_move_prevention_target(
@@ -96,8 +114,46 @@ func on_stat_decrease_prevention(
 	return &""
 
 
+## `stat` of `target` is to change by `stages`, before any bound or
+## prevention: the stages it changes by (Contrary turns them), as the
+## reference's `on_stat_change`.
+func on_stat_change(
+	_battle: WgBattle,
+	_target: WgBattler,
+	_stat: StringName,
+	stages: int,
+	_launcher: WgBattler,
+	_move: WgMove
+) -> int:
+	return stages
+
+
+## `stat` of `target` changed by `stages` (Defiant answers a drop), as the
+## reference's `on_stat_change_post`.
+func on_stat_change_post(
+	_battle: WgBattle,
+	_target: WgBattler,
+	_stat: StringName,
+	_stages: int,
+	_launcher: WgBattler,
+	_move: WgMove
+) -> void:
+	pass
+
+
+## `target` now holds `item` (&"": none), changed by `launcher`'s `move`
+## or by no one (`change_item()` of `battle_items.gd`; Unburden), as the
+## reference's `on_post_item_change`. Asked of the effects of `target`
+## and of `launcher`.
+func on_post_item_change(
+	_battle: WgBattle, _target: WgBattler, _item: StringName, _launcher: WgBattler, _move: WgMove
+) -> void:
+	pass
+
+
 ## `battler` tries to run away (`running`) or to switch out: true keeps it
-## in (Wrap, Mean Look), its words given.
+## in (Wrap, Mean Look, a foe's Arena Trap), its words given. Asked of its
+## effects and of its foes' on the field.
 func escape_refusal(_battle: WgBattle, _battler: WgBattler, _running: bool) -> bool:
 	return false
 

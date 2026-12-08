@@ -33,6 +33,17 @@ Wildgrass.story.value(&"badges")              # 3; unset: 0
   the game set a text value of that name; an unset one stays as written.
 - Studio and RPG Maker number their switches and variables; an importer names
   them `switch_12` and `variable_12`, and local switches `A` to `D`.
+- **A held flag** is one another service keeps:
+  `hold_flag(&"switch_1", read, write)`, two callables (`read() -> bool`,
+  `write(on: bool)`), makes the flag a view of it. `has()`, conditions and texts read it there;
+  `set_flag()` and `clear_flag()` write it there, `changed` told of a real
+  change only; `state()` never holds it and `restore()` drops it (its
+  keeper saves it); `release_flag()` gives it back, off. One fact, one
+  place: the Studio layer makes Studio's gender switch (1) the trainer's
+  gender, so a script that sets the switch changes the player's sheet and
+  bag too. The reference keeps the two apart and reads one or the other
+  depending on the screen (the player's sheet and texts read the switch,
+  the bag and the menu its trainer's gender), so they can disagree.
 
 ## Conditions
 
@@ -100,6 +111,7 @@ Wildgrass.quests.complete(&"bell", 0)          # objective 0 done
 Wildgrass.quests.record(&"obtain_item", &"potion", 1)   # counts for every quest
 Wildgrass.quests.is_finished(&"bell")
 Wildgrass.quests.claim(&"bell")                # its earnings, once
+Wildgrass.quests.is_claimed(&"bell")           # given already
 Wildgrass.quests.forget(&"bell")               # as never started; signal forgotten
 Wildgrass.quests.ids()                         # every quest known
 ```
@@ -116,16 +128,27 @@ Wildgrass.quests.ids()                         # every quest known
   `Wildgrass.texts.format()` so that they follow the language; an objective's
   kind is its method name without `objective_` (`speak_to`,
   `catch_pokemon`…), its target and amount taken from its arguments as each
-  kind writes them, its arguments kept whole for the game's quest book.
-- An objective has a `kind`, a `target`, an `amount` (1) and may start
-  hidden. **Recorded by hand**: `complete()`, `add(quest, index, amount)`
+  kind writes them, its arguments kept whole for the game's quest book; its
+  Studio's `id` is kept in its metadata (`studio_number`), for Studio's
+  scripts: the engine's quests know nothing of it. A Pokémon to catch is asked as the reference
+  reads it: its species (`pokemon`, a name) the target; a national number,
+  types (`type`, once or twice), a `nature`, `minLevel`, `maxLevel` and
+  `level` its conditions. A game that is not a Studio project gets them from
+  the data importer, written into `res://quests/` (feature 10 bis).
+- An objective has a `kind`, a `target`, an `amount` (1), `conditions`
+  and may start hidden. **Recorded by hand**: `complete()`, `add(quest, index, amount)`
   (Studio's `speak_to`, `beat_npc`, `custom`). **Recorded by events**:
   `record(kind, target, amount)` counts toward every active quest's visible
   objectives of that kind and target; the bag, battles and eggs call it in
   their features (`obtain_item`, `see_pokemon`, `beat_pokemon`,
-  `catch_pokemon`, `obtain_egg`, `hatch_egg`). The filter hook
-  `quest_match(matches, objective, target)` matches targets that are more than
-  a name (a Pokémon of a type and level).
+  `catch_pokemon`, `obtain_egg`, `hatch_egg`). A battle counts each foe that
+  fought as seen, each knocked out or caught as beaten, and the Pokémon caught
+  itself; the party counts each egg taken in, in the party or a box. **A
+  Pokémon as target** matches by its species, then meets the objective's
+  `conditions`: `number` (its species' national number), `types` (each
+  among its form's), `nature`, `min_level` and `max_level` (both counted),
+  `level`. The filter hook `quest_match(matches, objective, target)` sees
+  every target after that, for what conditions cannot say.
 - What happens before `start()` does not count. A hidden objective counts
   for nothing, by hand or by event, until `reveal(quest, index)` (logged when
   completed by hand); a quest needs all its objectives, hidden ones included.
@@ -134,10 +157,31 @@ Wildgrass.quests.ids()                         # every quest known
   **the moment** its last objective is done. `fail()` fails an active quest.
 - **Earnings** (`kind`, `args`) are given by `claim()`, once, through
   `Wildgrass.quests.add_earning(&"money", callable)`: the bag adds money and
-  items (feature 8), Pokémon data adds Pokémon and eggs. A kind nobody gives is
-  logged, and the others given.
+  items (feature 8); the party adds `pokemon` (a species and a level, 5 by
+  default, or a dictionary of `species`, `level` and the maker's options)
+  and `egg` (the same, at level 1, its form's steps to hatch), taken in as
+  `receive()` takes one, nothing given while the party and the boxes are
+  full. A kind nobody gives is logged, and the others given.
 - Signals `started`, `objective_done(quest, index)`, `finished`, `failed`:
-  a game shows its banner and its quest book from them.
+  a game shows its quest book from them.
+- **The banner** tells over the map each quest started, finished or failed,
+  as the reference's: a line of the key `wg.quests.started`, `finished` or
+  `failed` then the quest's name, its picture fading in (30 ticks of 1/60 s),
+  the words sliding in from the left until the name is centred (30),
+  staying (90), all fading out (30). A line shown while others show stands
+  below them, and they go together; the sound plays for the first. It waits
+  for the map to show: a map, not changing, nothing over it but a message (a
+  battle, a menu, a transition make it wait); `Wildgrass.quests.check_up()`
+  (signal `checked_up`) shows what waits now, if the map shows; back to the
+  title, what waited is forgotten. It is the screen scene `quest_banner` (a `WgQuestBanner`),
+  made the first time on the screens' layer, under every screen, never on
+  their stack. Its look is the `quest_banner` config (`WgQuestBannerConfig`):
+  `background` (a picture, else a panel of the theme), `colors` and
+  `shadows` of the words by state, `name_color` and `name_shadow`, `font`,
+  `font_size`, `pixel_font`, `sound` (the role `quest_progression`), `top`
+  (34), `spacing` (24), `gap` (4), `text_top` (3). A Studio project's look
+  comes from the Studio layer: the picture `quest/quest_bg`, Studio's colours
+  13 (started) and 12 (finished, failed), the name in colour 0, font 0.
 - Condition terms: `quest:bell` (finished), `quest_active:bell`,
   `quest_failed:bell`.
 - `state()`, `restore()`, `reset()`, as the story state. A quest the game
@@ -165,6 +209,8 @@ Maps, flags, characters and quests are built by the tests.
 Covered: flags and their signal, values apart from flags and refused types,
 local flags on a map shown as a neighbour; every kind of term, `!`, `,`,
 `local:`, game terms and unknown ones; the state through JSON, `restored`;
+a held flag read and written where it is kept, neither saved nor restored,
+released off;
 values in texts; what does not show freed before the tree, on a reload, by a
 local flag, on a neighbour loaded in the background; states and their order, a
 state without its arrow, a sign's states and its local flag, questions for the
@@ -173,5 +219,12 @@ dropping it; a guarded passage's current text; translations losing tags; the
 story's tags keeping no service alive; quests finishing at once, what counts
 before start and while hidden, starting and restarting, earnings once and a
 kind nobody gives, matched and empty targets, quest terms, progress through
-JSON, wrong calls, quests registered, in the quests folder or from a source.
+JSON, wrong calls, quests registered, in the quests folder or from a source;
+a Pokémon caught met against levels (both bounds), a level, a nature, types
+and a number, the filter after the conditions; eggs counted in the party and
+a box; Pokémon and eggs given as earnings, refused when full, an unknown
+species; the banner's phases tick by tick, lines stacked and going together,
+its look from its config and its picture, waiting for the map (no map, a map
+changing, a screen over it but a message), forgotten back to the title, a
+scene that is no banner.
 Studio quest files: feature 10 bis.

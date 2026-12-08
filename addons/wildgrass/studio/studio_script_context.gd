@@ -133,6 +133,7 @@ enum Sw {
 # gdlint: enable=enum-element-name
 
 const _StudioCharacter := preload("res://addons/wildgrass/studio/studio_character.gd")
+const _StudioSystemTags := preload("res://addons/wildgrass/studio/studio_system_tags.gd")
 const _StudioText := preload("res://addons/wildgrass/studio/studio_text.gd")
 const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
 const _StudioActors := preload("res://addons/wildgrass/studio/studio_actors.gd")
@@ -142,6 +143,11 @@ const _StudioFollowMe := preload("res://addons/wildgrass/studio/studio_follow_me
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
 const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
 const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
+const _StudioQuestWords := preload("res://addons/wildgrass/studio/studio_quest_words.gd")
+const _StudioUserData := preload("res://addons/wildgrass/studio/studio_user_data.gd")
+## Studio's system tags by name, as its scripts write them
+## (`<module>::SystemTags::TGrass` is `SystemTags.TGrass`).
+const SystemTags := _StudioSystemTags.SystemTags  # gdlint: ignore=constant-name
 ## Studio's common event shown as a trainer appears (a player seen in a band).
 const APPEARANCE := 2
 ## Studio's order of the stats in a Pokémon's hash (`stats`, `bonus`).
@@ -215,6 +221,12 @@ var bag: _StudioBag:
 var wild_battle: _StudioWildBattle:
 	get:
 		return _StudioWildBattle.new(_events().encounters, player)
+## The quests, by Studio's numbers (`$quests`, feature 7); null without
+## them.
+var quests: _StudioQuestWords:
+	get:
+		var found: WgQuestsService = _events().quests
+		return _StudioQuestWords.new(found) if found != null else null
 ## The followers' line, as Studio's scripts turn it off and back.
 var follow_me: _StudioFollowMe:
 	get:
@@ -226,7 +238,12 @@ var actors: _StudioActors:
 ## The party's words, as Studio's scripts call them (`$pokemon_party`).
 var pokemon_party: _StudioParty:
 	get:
-		return _StudioParty.new(party)
+		return _StudioParty.new(party, _events().daytime)
+## What Studio's scripts keep for the game, in the story (`$user_data`):
+## `user_data.value("elm_egg")`, `user_data.set_value("player_team.0", …)`.
+var user_data: _StudioUserData:
+	get:
+		return _StudioUserData.new(_events())
 ## Studio's temporary state (`$game_temp`): `temp_team`, the team the party
 ## screen last chose, each Pokémon as Studio's scripts see it.
 var game_temp: Dictionary:
@@ -442,7 +459,7 @@ func add_item(id: Variant, no_delete := false, options := {}) -> bool:
 	var given := false
 	if item == null:
 		_unsupported("an item Studio's scripts name but the game has not")
-	elif not bool(_events().bag.can_add(item_id, count)):
+	elif not bool(_events().bag.receive(item_id, count)):
 		_say_item(int(_option(options, "no_space_text_id", NO_ROOM)), item, count, color, 0)
 	else:
 		var text_id := int(_option(options, "text_id", ITEM_FOUND))
@@ -450,7 +467,6 @@ func add_item(id: Variant, no_delete := false, options := {}) -> bool:
 		if item.kind == &"tech" and item.data.has("move"):
 			text_id = TM_GIVEN if text_id <= TM_GIVEN else TM_FOUND
 			move = _move_name(StringName(str(item.data["move"])))
-		_events().bag.give(item_id, count)
 		_say_item(text_id, item, count, color, 1, move)
 		given = true
 		if not no_delete:
@@ -669,6 +685,31 @@ func stop_path() -> void:
 		walking.stop_path()
 
 
+## This event (in a route's step, the character moving) put on cell
+## (`x`, `y`) of its map, as a character's `moveto`.
+func moveto(to_x: int, to_y: int) -> void:
+	var moved := _self_character()
+	if moved != null:
+		moved.moveto(to_x, to_y)
+
+
+## This event (in a route's step, the character moving) takes a step at
+## random within the zone, as a character's `move_random_within_zone`.
+func move_random_within_zone(lx: int, rx: int, ty: int, dy: int) -> void:
+	var moved := _self_character()
+	if moved != null:
+		moved.move_random_within_zone(lx, rx, ty, dy)
+
+
+## This event (in a route's step, the character moving) takes a step at
+## random onto cells of system tag `tag` (`SystemTags.TGrass`), as a
+## character's `move_random_within_systemtag`.
+func move_random_within_systemtag(tag: int) -> void:
+	var moved := _self_character()
+	if moved != null:
+		moved.move_random_within_systemtag(tag)
+
+
 ## Studio's emotion over character `char_id` (-1 the player, 0 this event):
 ## its particle `type` (`res://particles/<type>.tres`), `params`' `oy_offset`
 ## and `ox_offset` added to its offsets; then the list waits `wait` ticks.
@@ -747,10 +788,10 @@ func pokemon_from_hash(hash: Dictionary) -> _StudioPokemon:
 
 
 ## Adds a Pokémon to the party: one given, else species `pokemon_or_id` at
-## `level`, `shiny` true always, 0 never, n one chance in n, false by the
-## draws; a full party sends it to a box, the stored switch says so
-## (`Wildgrass.party.receive`, feature 33). Null, logged, if it cannot be
-## made or the party and the boxes are full.
+## `level`, `shiny` true always, 0 never, n one chance in n (the maker's
+## `shiny_rate`, one draw), false by the draws; a full party sends it to a
+## box, the stored switch says so (`Wildgrass.party.receive`, feature 33).
+## Null, logged, if it cannot be made or the party and the boxes are full.
 func add_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -> _StudioPokemon:
 	var given := _StudioPokemon.engine_of(pokemon_or_id)
 	if given == null:
@@ -763,8 +804,8 @@ func add_pokemon(pokemon_or_id: Variant, level := 5, shiny: Variant = false) -> 
 			options["shiny"] = true
 		elif shiny is int and shiny == 0:
 			options["shiny"] = false
-		elif shiny is int and shiny > 0 and int(maker.draw(0, shiny - 1)) == 0:
-			options["shiny"] = true
+		elif shiny is int and shiny > 0:
+			options["shiny_rate"] = shiny
 		given = _make(pokemon_or_id, level, options)
 	if given == null or party == null or party.receive(given)["where"] == &"none":
 		return null

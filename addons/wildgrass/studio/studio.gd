@@ -18,10 +18,12 @@ const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encount
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 const _StudioRibbons := preload("res://addons/wildgrass/studio/studio_ribbons.gd")
 const _StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
+const _StudioDaytime := preload("res://addons/wildgrass/studio/studio_daytime.gd")
 const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
+const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
 
 ## Studio's words for events' scripts (feature 22).
 const SCRIPT_CONTEXT := "res://addons/wildgrass/studio/studio_script_context.gd"
@@ -127,6 +129,9 @@ const LABELS: Dictionary[String, String] = {
 	"wg.slots.options": "100014:5",
 	"wg.save.question": "100026:15",
 	"wg.save.failed": "100026:19",
+	"wg.quests.started": "9000:147",
+	"wg.quests.finished": "9000:148",
+	"wg.quests.failed": "9000:149",
 	"wg.bag.use": "100022:0",
 	"wg.bag.out_of_sight": "100020:52",
 	"wg.bag.give": "100022:3",
@@ -404,6 +409,8 @@ var _translations: Array[Translation] = []
 var _named_context := false
 ## The keys `install` added to Godot's input map, for `uninstall`.
 var _keys_done := {}
+## The story whose gender switch the trainer holds, while installed.
+var _gender_story: WeakRef
 
 ## The battles' placeholders (feature 33).
 var _battle_values: Dictionary[String, Dictionary] = _StudioBattleTexts.values()
@@ -474,7 +481,7 @@ func path_cost(cost: int, cell: Vector2i, walker: WgWalker) -> int:
 ## Plugs the project into the engine's `services`: its configs as sources,
 ## its texts, its items, pockets, quests, species, types, moves, abilities,
 ## natures, ribbons, Pokédexes, wild groups and zones, its words for events'
-## scripts. Done once.
+## scripts; its gender switch is the trainer's gender. Done once.
 func install(services: WgServices) -> void:
 	if installed:
 		return
@@ -496,6 +503,7 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"party", _party)
 	_config.add_source(&"summary", _summary)
 	_config.add_source(&"look", _look)
+	_config.add_source(&"quest_banner", _quest_banner)
 	_config.add_source(&"pokedex", _pokedex)
 	_config.add_source(&"audio", _audio)
 	_config.add_source(&"berries", _berries)
@@ -518,6 +526,7 @@ func install(services: WgServices) -> void:
 	services.encounters.add_source(_encounters.read, _encounters.ids)
 	services.zones.add_source(_zones.read, _zones.ids)
 	services.ribbons.add_source(_ribbons.read, _ribbons.ids)
+	_hold_gender(services.story, services.trainer)
 	_add_translations()
 
 
@@ -540,6 +549,21 @@ func uninstall() -> void:
 	_translations.clear()
 	_StudioKeys.remove(_keys_done)
 	_keys_done = {}
+	var story: WgStoryService = _gender_story.get_ref() if _gender_story != null else null
+	if story != null:
+		story.release_flag(_StudioTrainer.GENDER_SWITCH)
+	_gender_story = null
+
+
+## Studio's gender switch read from the trainer and written to it: one
+## gender, whether a script sets the switch or the trainer's gender.
+func _hold_gender(story: WgStoryService, trainer: WgTrainerService) -> void:
+	if story == null or trainer == null:
+		return
+	var read := func() -> bool: return trainer.girl
+	var write := func(on: bool) -> void: trainer.girl = on
+	story.hold_flag(_StudioTrainer.GENDER_SWITCH, read, write)
+	_gender_story = weakref(story)
 
 
 ## A Studio config file, `Data/configs/<name>.json`; {} if missing.
@@ -709,6 +733,11 @@ func _pokemon() -> Dictionary:
 
 ## Studio's look (feature 27): its fonts, windowskins, interface pictures
 ## and frames where the project keeps them.
+## The quests' banner as the reference draws it (feature 7).
+func _quest_banner() -> Dictionary:
+	return _StudioQuests.banner_config(_look())
+
+
 func _look() -> Dictionary:
 	return _StudioLookSource.read(
 		_paths.resolve(&"data", ""),
@@ -718,9 +747,10 @@ func _look() -> Dictionary:
 	)
 
 
-## The reference's switches of the moments of the day (feature 31).
+## The reference's day and night: its switches and variable of the moments,
+## its hours and its sets of tones.
 func _daytime() -> Dictionary:
-	return _StudioData.DAYTIME_CONFIG.duplicate(true)
+	return _StudioDaytime.config()
 
 
 ## The party screen and evolutions as the reference's

@@ -1,0 +1,134 @@
+# The words in English of the keys only the Studio layer writes, for its
+# tests: the engine writes none.
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8-bit\n"
+
+msgid "wg.options.key_quit"
+msgstr ": quit"
+
+msgid "wg.save.key_save"
+msgstr "SAVE"
+
+msgid "wg.slots.card_title"
+msgstr "Save {slot}"
+
+msgid "wg.slots.damaged_title"
+msgstr "Corrupted Save File"
+
+msgid "wg.slots.badges"
+msgstr "Badges:"
+
+msgid "wg.slots.pokedex"
+msgstr "Pokédex:"
+
+msgid "wg.slots.time"
+msgstr "Time:"
+
+msgid "wg.slots.key_quit"
+msgstr ": quit"
+
+msgid "wg.bag.key_action"
+msgstr ": action"
+
+msgid "wg.bag.key_give"
+msgstr ": give"
+
+msgid "wg.bag.key_plant"
+msgstr ": plant"
+
+msgid "wg.bag.key_info"
+msgstr ": info"
+
+msgid "wg.bag.key_sort"
+msgstr ": sort"
+
+msgid "wg.bag.key_quit"
+msgstr ": quit"
+
+msgid "wg.bag.key_cancel"
+msgstr ": cancel"
+
+msgid "wg.pokedex.button_infos"
+msgstr ": infos"
+
+msgid "wg.pokedex.button_list"
+msgstr ": alt. list"
+
+msgid "wg.pokedex.button_quit"
+msgstr ": cancel"
+
+msgid "wg.pokedex.button_habitat"
+msgstr ": habitat"
+
+msgid "wg.pokedex.number"
+msgstr "No. {number}"
+
+msgid "wg.pokedex.button_forms"
+msgstr ": forms"
+
+msgid "wg.pokedex.button_cry"
+msgstr ": cry"
+
+msgid "wg.pokedex.button_back"
+msgstr ": cancel"
+
+msgid "wg.pokedex.seen"
+msgstr "SEEN:"
+
+msgid "wg.pokedex.caught"
+msgstr "OBTAINED:"
+
+msgid "wg.party.key_info"
+msgstr ": infos"
+
+msgid "wg.party.key_move"
+msgstr ": sw. Pkmn"
+
+msgid "wg.party.key_move_item"
+msgstr ": sw. item"
+
+msgid "wg.party.key_cancel"
+msgstr ": cancel"
+
+msgid "wg.party.key_confirm"
+msgstr ": confirm"
+
+msgid "wg.summary.button_next"
+msgstr ": next"
+
+msgid "wg.summary.button_moves"
+msgstr ": moves"
+
+msgid "wg.summary.button_stats"
+msgstr ": stats"
+
+msgid "wg.summary.button_quit"
+msgstr ": quit"
+
+msgid "wg.summary.button_memo"
+msgstr ": memo"
+
+msgid "wg.summary.button_select"
+msgstr ": select"
+
+msgid "wg.summary.button_switch"
+msgstr ": switch"
+
+msgid "wg.summary.button_confirm"
+msgstr ": confirm"
+
+msgid "wg.summary.button_cancel"
+msgstr ": cancel"
+
+msgid "wg.summary.button_contest"
+msgstr ": contest"
+
+msgid "wg.summary.button_ribbons"
+msgstr ": ribbons"
+
+msgid "wg.summary.button_title"
+msgstr ": title"

@@ -48,7 +48,10 @@ named `Sprite`:
   before's.
 - It blocks its cell when it shows a sheet and is not `through`
   (`invisible_blocker`: even with none).
-- **Starting.** The action key starts the event the player faces with an
+- **Starting.** Only an event on the player's level starts: it blocks on
+  its level only, and starts there only, as an interactable (the reference
+  lets one of a close height start too). The action key starts the event
+  the player faces (`faced_cells()`, feature 4) with an
   `ACTION`, `TOUCH` or `EVENT_TOUCH` page, across a counter too, unless it
   can be stepped on (as in the reference: what starts when bumped into
   starts when faced too, a boulder pushed, an elevator's door); then an
@@ -96,6 +99,16 @@ time, whatever the frame rate.
   `repeat`. A step blocked is tried again until it passes, unless the route
   is `skippable`. A jump of `d` cells lasts `(10 + d − speed) × 2` ticks.
   Blending, and a script not translated, are logged.
+- Two steps of the engine's own, not RPG Maker's (the reference's
+  characters' `move_random_within_zone` and `move_random_within_systemtag`,
+  which its routes call by script): `MOVE_RANDOM_WITHIN`, a step at random
+  within `rect` (cells from the map's origin), or toward its centre when
+  outside it; `MOVE_RANDOM_ON_TILE`, a step at random onto a cell whose
+  tile data `tile_data` is `tile_value`, none off such a cell. A way that
+  leaves the zone or the tiles is no step and no bump; a blocked way inside
+  bumps without turning. Both are moves: they take their tick and stand the
+  frequency after a step. `Wildgrass.events.routes.step_random_within()`
+  and `step_random_on_tile()` do the same from code.
 - **By itself**, as its page says, between its frequency's stops (a step,
   a jump or a turn starts its stop again); not while
   it is starting or its list holds it, nor during a warp or a screen other
@@ -256,7 +269,7 @@ screen:
 | Effect | As the reference | Drawn |
 |---|---|---|
 | **Tone** `tone(Vector4(red, green, blue, gray), seconds)`, each -255 to 255 (gray 0 to 255) | each tick a share of the way left (`(now × (d - 1) + target) / d`) | the map and its characters, under the pictures and the screens: red, green, blue added, gray the colours toward grey |
-| **Neutral tone** `tone(Vector4.ZERO, seconds)` | the reference goes back to its day and night tone | back to the day's tint (feature 16): while a tone is set, the day's tint is not applied; it fades back in as the tone fades out |
+| **Neutral tone** `tone(Vector4.ZERO, seconds)` | the reference goes back to its day and night tone | back to the day's tint or tone (feature 16): while a tone is set, the day's is not applied; it fades back in as the tone fades out |
 | **Flash** `flash(Color, seconds)` | its alpha down to 0 | over the map and the pictures |
 | **Shake** `shake(power, speed, seconds)`, 1 to 9 | RPG Maker's sideways swing, back to 0 at the end | the map and its characters move sideways; the pictures and the screens stay |
 | **Scroll** `scroll(direction, cells, speed)`, speed 1 to 6 (`2^speed / 128` cells a tick) | `start_scroll`: the view slides away from the player and stays there until a scroll brings it back; held within the map as the camera is | the camera's offset; `is_scrolling()` |
@@ -348,8 +361,9 @@ headless, by playing its events.
 Maps, events and common events are built by the tests. Covered: the last
 page that holds, chosen again as the story changes, no page; blocking; the
 action key, across the event or under the player, on a touch event faced
-that blocks, not one stepped on nor under the player, nor a parallel one;
-touch stepped on and bumped into; a moving event found on the cell its step goes to (walking
+that blocks, not one stepped on nor under the player, nor a parallel one,
+past a counter unless one is on it; none on another level, by the action
+key or touch; touch stepped on and bumped into; a moving event found on the cell its step goes to (walking
 away: not talked to, under the player either; walking in: talked to,
 bumped into), none in the air; the event facing the player then turning
 back, the player held, once its step ends when started mid-step, only once;

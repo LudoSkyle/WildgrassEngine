@@ -1,0 +1,88 @@
+extends GdUnitTestSuite
+
+# The Studio layer as an import module (feature 10 bis): found by the
+# engine, its folders' kinds, installed on a Studio project from the start,
+# its public classes all in its own folder.
+
+const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
+const Sandbox := preload("res://tests/support/sandbox.gd")
+const RecordingDisplay := preload("res://tests/support/recording_display.gd")
+const _Modules := preload("res://addons/wildgrass/core/modules/modules.gd")
+const FOLDER := "res://addons/wildgrass/studio/"
+
+var _sandbox: Sandbox
+
+
+func before_test() -> void:
+	_sandbox = Sandbox.new()
+	_sandbox.use_data_folder()
+
+
+func after_test() -> void:
+	_sandbox.cleanup()
+
+
+func _start_engine() -> _Engine:
+	var engine: _Engine = auto_free(_Engine.new())
+	engine.log.echo = false
+	return engine
+
+
+func test_the_engine_finds_the_layer_with_its_folders() -> void:
+	assert_bool(FOLDER in _Modules.folders()).is_true()
+	assert_str(WgPathsService.defaults()[&"data"]).is_equal("res://Data/")
+	assert_str(WgPathsService.defaults()[&"studio"]).is_equal("res://")
+
+
+func test_a_studio_project_is_read_through_the_layer_from_the_start() -> void:
+	_sandbox.set_setting("wildgrass/services/display", "res://tests/support/recording_display.gd")
+	_sandbox.set_setting("wildgrass/paths/studio", _sandbox.root)
+	_sandbox.write("project.studio", "{}")
+	_sandbox.write_json(
+		"Data/configs/display_config.json", {"klass": "Configs::Project::Display", "windowScale": 4}
+	)
+	var engine := _start_engine()
+	add_child(engine)
+	var module := engine.module(&"studio")
+	assert_bool(module.is_installed()).is_true()
+	var display := engine.display as RecordingDisplay
+	assert_array(display.applied).has_size(1)
+	assert_int(display.applied[0].window_scale).is_equal(4)
+	module.stop()
+
+
+func test_another_project_leaves_the_layer_uninstalled() -> void:
+	_sandbox.set_setting("wildgrass/paths/studio", _sandbox.root)
+	var engine := _start_engine()
+	assert_bool(engine.module(&"studio").is_installed()).is_false()
+
+
+func test_the_layer_declares_exactly_its_public_classes_in_its_folder() -> void:
+	var names: Array[String] = []
+	for entry: Dictionary in ProjectSettings.get_global_class_list():
+		if str(entry["path"]).begins_with(FOLDER):
+			names.append(str(entry["class"]))
+	names.sort()
+	assert_array(names).is_equal(
+		[
+			"WgStudioBagScreen",
+			"WgStudioConfig",
+			"WgStudioEvolutionScreen",
+			"WgStudioLevelUpScreen",
+			"WgStudioLocationBanner",
+			"WgStudioLookConfig",
+			"WgStudioMenuScreen",
+			"WgStudioMessageBox",
+			"WgStudioMoveTeachingScreen",
+			"WgStudioNamingScreen",
+			"WgStudioOptionsScreen",
+			"WgStudioPartyPlace",
+			"WgStudioPartyScreen",
+			"WgStudioPokedexEntryScreen",
+			"WgStudioPokedexScreen",
+			"WgStudioSaveScreen",
+			"WgStudioSaveSlotsScreen",
+			"WgStudioService",
+			"WgStudioSummaryScreen"
+		]
+	)

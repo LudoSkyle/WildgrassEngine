@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 # events and common events are built by the tests.
 
 const World := preload("res://tests/support/walking_world.gd")
+const T := preload("res://tests/support/tile_builder.gd")
 
 const STEP := 1.0 / 60.0
 
@@ -196,6 +197,46 @@ func test_the_action_key_starts_an_event_touch_event_faced_that_blocks() -> void
 	_world.walkers.interact(_player)
 	_advance()
 	assert_bool(_flag()).is_true()
+
+
+func test_the_action_key_reaches_an_event_past_a_counter_unless_one_is_on_it() -> void:
+	(_world.maps.current.get_child(1) as TileMapLayer).set_cell(Vector2i(5, 4), 0, T.COUNTER)
+	_world.tiles.forget_layers()
+	_event(Vector2i(5, 3), [page([switch_on(1)])], true, 1)
+	_world.walkers.interact(_player)
+	_advance()
+	assert_bool(_flag(1)).is_true()
+	_event(Vector2i(5, 4), [page([switch_on(2)])], false, 2)
+	_world.story.clear_flag(&"switch_1")
+	_world.walkers.interact(_player)
+	_advance()
+	assert_array([_flag(1), _flag(2)]).is_equal([false, true])
+
+
+func test_an_event_on_another_level_starts_neither_by_the_action_key_nor_by_touch() -> void:
+	var touch := {"trigger": WgEventPage.Trigger.TOUCH}
+	var faced := _event(Vector2i(5, 4), [page([switch_on(1)])], true, 1)
+	var under := _event(Vector2i(5, 5), [page([switch_on(2)])], false, 2)
+	var bumped := _event(Vector2i(6, 5), [page([switch_on(3)], touch)], true, 3)
+	var stepped := _event(Vector2i(4, 5), [page([switch_on(4)], touch)], false, 4)
+	for event: WgEvent in [faced, under, bumped, stepped]:
+		event.level = 1
+	_world.walkers.interact(_player)
+	_advance()
+	_player.facing = Vector2i.RIGHT
+	_world.events.triggers.touch_there(_player, Vector2i.RIGHT)
+	_advance()
+	_player.place_at(Vector2i(4, 5))
+	_world.events.triggers.touch_here(_player)
+	_advance()
+	assert_array([_flag(1), _flag(2), _flag(3), _flag(4)]).is_equal([false, false, false, false])
+	for event: WgEvent in [faced, under, bumped, stepped]:
+		event.level = 0
+	_player.place_at(Vector2i(5, 5))
+	_player.facing = Vector2i.UP
+	_world.walkers.interact(_player)
+	_advance()
+	assert_bool(_flag(1)).is_true()
 
 
 func test_the_action_key_never_starts_a_parallel_event_faced() -> void:

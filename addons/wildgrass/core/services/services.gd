@@ -12,6 +12,8 @@ extends RefCounted
 ## A project setting here names a subclass to use instead of a service.
 const SETTING_PREFIX := "wildgrass/services/"
 
+const _QuestInformer := preload("res://addons/wildgrass/story/quest_informer.gd")
+
 var paths: WgPathsService
 @warning_ignore("shadowed_global_identifier") var log: WgLogService
 var config: WgConfigService
@@ -70,6 +72,8 @@ var grass: WgGrassService
 var footprints: WgFootprintsService
 var reflections: WgReflectionsService
 var zones: WgZonesService
+## Tells over the map each quest started, finished or failed (feature 7).
+var quest_informer: _QuestInformer
 ## The debug tools.
 var debug: WgDebugService
 ## The engine's debug tools, on the `engine` page.
@@ -157,11 +161,13 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.dialogue = dialogue
 	events.texts = texts
 	events.party = party
+	events.quests = quests
 	events.pokemon = pokemon
 	events.trainer = trainer
 	events.species = species
 	events.screen = screen
 	events.weather = weather
+	events.daytime = daytime
 	berries = make(&"berries", WgBerriesService, [log, config, items, bag, daytime])
 	berries.follow(maps, events, dialogue)
 	events.berries = berries
@@ -221,6 +227,13 @@ func build(parent: Node, screen_layer: Node) -> void:
 	battles.events = events
 	battles.encounters = encounters
 	battles.quests = quests
+	battles.abilities = abilities
+	party.quests = quests
+	quests.add_earning(&"pokemon", party.give_pokemon, party.can_give)
+	quests.add_earning(&"egg", party.give_egg, party.can_give)
+	quest_informer = _QuestInformer.new(log, quests, maps, screens, texts, screen_layer)
+	quest_informer.config = config
+	quest_informer.audio = audio
 	battles.weather = weather
 	encounters.start = battles.start_wild
 	events.encounters = encounters
@@ -270,11 +283,11 @@ func _register_configs() -> void:
 	config.register(&"map", WgMapConfig, "map")
 	config.register(&"movement", WgMovementConfig, "movement")
 	config.register(&"dialogue", WgDialogueConfig, "dialogue")
-	config.register(&"studio", WgStudioConfig, "studio")
 	config.register(&"title", WgTitleConfig, "title")
 	config.register(&"pokemon", WgPokemonConfig, "pokemon")
 	config.register(&"party", WgPartyConfig, "party")
 	config.register(&"boxes", WgBoxesConfig, "boxes")
+	config.register(&"quest_banner", WgQuestBannerConfig, "quest_banner")
 	config.register(&"pokedex", WgPokedexConfig, "pokedex")
 	config.register(&"encounters", WgEncountersConfig, "encounters")
 	config.register(&"battle", WgBattleConfig, "battle")
@@ -314,6 +327,7 @@ func _register_screens() -> void:
 	screens.register(&"pokedex", "res://addons/wildgrass/pokedex/pokedex_screen.tscn")
 	screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
 	screens.register(&"location_banner", "res://addons/wildgrass/maps/location_banner.tscn")
+	screens.register(&"quest_banner", "res://addons/wildgrass/story/quest_banner.tscn")
 	screens.register(&"debug", "res://addons/wildgrass/debug/debug_screen.tscn")
 	screens.register(&"species_view", "res://addons/wildgrass/debug/species_view_screen.tscn")
 
