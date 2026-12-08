@@ -28,6 +28,9 @@ var _compiled: Dictionary[String, GDScript] = {}
 var _failed: Dictionary[String, bool] = {}
 ## Failed when prepared ahead, its place not yet logged.
 var _unlogged: Dictionary[String, bool] = {}
+## The classes holding scripts compiled together: a script compiled in one
+## lives only as long as the class holding it.
+var _together: Array[GDScript] = []
 var _context_problem_logged := false
 
 
@@ -89,6 +92,40 @@ func prepare(source: String, condition: bool) -> void:
 		_unlogged[key] = true
 
 
+## Compiles every one of `entries` (`[source, condition]`) not compiled yet,
+## together: each its own class inside one, so the project's script context
+## is read once for them all. Compiling a script reads its context whole,
+## some milliseconds each time, however short the script. A lone one is
+## compiled alone. False, nothing kept, if one of them does not compile.
+func prepare_all(entries: Array[Array]) -> bool:
+	var keys: Array[String] = []
+	var text := "extends RefCounted\n%s\n" % IGNORED
+	var context := context_script().resource_path
+	for entry in entries:
+		var source: String = entry[0]
+		var key := _key(source, entry[1])
+		if _compiled.has(key) or _failed.has(key) or _unlogged.has(key) or key in keys:
+			continue
+		# A string over several lines would gain the inner class's indent.
+		if source.contains('"""') or source.contains("'''") or entries.size() == 1:
+			prepare(source, entry[1])
+			continue
+		text += 'class S%d extends "%s":\n' % [keys.size(), context]
+		text += _body(source, entry[1]).indent("\t")
+		keys.append(key)
+	if keys.is_empty():
+		return true
+	var made := GDScript.new()
+	made.source_code = text
+	if made.reload() != OK:
+		return false
+	_together.append(made)
+	var inner := made.get_script_constant_map()
+	for index in keys.size():
+		_compiled[keys[index]] = inner[StringName("S%d" % index)]
+	return true
+
+
 func _key(source: String, condition: bool) -> String:
 	return "%s\n%s\n%s" % [context_script().resource_path, "check" if condition else "run", source]
 
@@ -96,17 +133,21 @@ func _key(source: String, condition: bool) -> String:
 ## `source` wrapped and compiled, or null; logs nothing (Godot does).
 func _build(source: String, condition: bool) -> GDScript:
 	var text := 'extends "%s"\n%s\n' % [context_script().resource_path, IGNORED]
-	if condition:
-		# Untyped: an answer that is not true or false is seen as it is.
-		text += "func check():\n\treturn (%s\n\t)\n" % source.strip_edges()
-	else:
-		text += "func run() -> void:\n"
-		for line in source.split("\n"):
-			text += "\t" + line + "\n"
-		text += "\tpass\n"
+	text += _body(source, condition)
 	var made := GDScript.new()
 	made.source_code = text
 	return made if made.reload() == OK else null
+
+
+## The method `source` is wrapped in: `run()`, or `check()` if `condition`.
+static func _body(source: String, condition: bool) -> String:
+	if condition:
+		# Untyped: an answer that is not true or false is seen as it is.
+		return "func check():\n\treturn (%s\n\t)\n" % source.strip_edges()
+	var text := "func run() -> void:\n"
+	for line in source.split("\n"):
+		text += "\t" + line + "\n"
+	return text + "\tpass\n"
 
 
 func _compile(source: String, condition: bool, place: String) -> GDScript:
