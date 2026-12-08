@@ -159,8 +159,9 @@ func escape_refusal(_battle: WgBattle, _battler: WgBattler, _running: bool) -> b
 
 
 ## The damage `move` of `user` is to deal `target`, changed (Endure); its
-## words, said after the HP, go in `said`. The end of turn's damage
-## doesn't come here.
+## words, said after the HP, go in `said`. Asked only as the blow is
+## dealt (an item may be used up); the end of turn's damage doesn't come
+## here.
 func damage_from_move(
 	_battle: WgBattle,
 	_target: WgBattler,
@@ -194,6 +195,12 @@ func mod1_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove, _criti
 	return 1.0
 
 
+## The damage's second modifier, after the critical hit and before the
+## random factor (Life Orb), as the reference's `mod2_multiplier`.
+func mod2_multiplier(_user: WgBattler, _target: WgBattler, _move: WgMove) -> float:
+	return 1.0
+
+
 ## The move's power, times this (Mud Sport on Electric moves), rounded
 ## down after each effect, as the reference's. `power`: the move's own
 ## power on this target, before any effect (Technician reads it).
@@ -223,7 +230,8 @@ func defense_multiplier(
 
 ## The damage's last modifier, after the types' (Strong Jaw, Tinted
 ## Lens), as the reference's `mod3_multiplier`. `effectiveness`: how hard
-## the move hits the target's types (0.5: not very effective).
+## the move hits the target's types (0.5: not very effective). The damage
+## is reckoned only as the blow is dealt (a gem may be used up).
 func mod3_multiplier(
 	_user: WgBattler, _target: WgBattler, _move: WgMove, _effectiveness: float
 ) -> float:

@@ -82,6 +82,22 @@ static func line_height(look: WgStudioLookConfig, id: String) -> int:
 	return int((look.fonts.get(id, {}) as Dictionary).get("line", 16))
 
 
+## A window in the skin `skin_name`, cut by its builder (a choices' window
+## of an `m_` skin 10 pixels wider), for a skin no frame of the look names:
+## a script's (`m_21`). Built once for the look; null without the skin.
+static func window(look: WgStudioLookConfig, skin_name: String, choices := false) -> StyleBox:
+	var key := "window %s %s" % [skin_name, choices]
+	if not look.built.has(key):
+		var texture := skin(look, skin_name)
+		var made: StyleBoxTexture = null
+		if texture != null:
+			made = skin_box(texture, builder_of(skin_name, look.builders))
+			if choices and skin_name.to_lower().begins_with("m_"):
+				made.content_margin_right += 10
+		look.built[key] = made
+	return look.built[key]
+
+
 ## A windowskin of the look; null if missing.
 static func skin(look: WgStudioLookConfig, skin_name: String) -> Texture2D:
 	return picture(look, look.skins_folder, skin_name)
