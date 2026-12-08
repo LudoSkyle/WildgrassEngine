@@ -338,7 +338,7 @@ func _picture_command(code: int, p: Array) -> WgEventPicture:
 		231, 232:
 			made.action = WgEventPicture.Action.SHOW if code == 231 else WgEventPicture.Action.MOVE
 			if code == 231:
-				made.picture = _picture("pictures", str(p[1])) if not str(p[1]).is_empty() else null
+				made.picture = _shown(str(p[1]))
 			else:
 				made.seconds = int(p[1]) / 30.0
 			made.origin = clampi(int(p[2]), 0, 1) as WgEventPicture._Screen.Origin
@@ -376,6 +376,23 @@ func _picture(kind: String, name: String) -> Texture2D:
 	if found == null:
 		events.problems.append("no picture %s" % path)
 	return found
+
+
+## What a picture command shows, `name`: its GIF where the game has one
+## (step 4), else its picture; null for none.
+func _shown(name: String) -> Resource:
+	if name.is_empty():
+		return null
+	var animation := _animation(name)
+	return animation if animation != null else _picture("pictures", name)
+
+
+## The animated picture `name` where the game has it (its GIF, step 4); null
+## if it has none.
+func _animation(name: String) -> WgAnimatedPicture:
+	var events := _reader()
+	var path := events.pictures_folder.path_join(name + ".gif")
+	return events.animation_of.call(path) if events.animation_of.is_valid() else null
 
 
 func _count_raw(code: int, p: Array) -> void:

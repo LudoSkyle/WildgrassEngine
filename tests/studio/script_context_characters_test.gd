@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/studio/support/studio_script_world.gd")
 const Moves := preload("res://tests/events/moves_test.gd")
 const _Run := preload("res://addons/wildgrass/events/event_run.gd")
+const StudioScene := preload("res://addons/wildgrass/studio/studio_scene.gd")
 
 var _world: World
 var _player: WgWalker
@@ -178,6 +179,31 @@ func test_gm_nudges_the_view_in_studio_s_map_units() -> void:
 		"gm.scroll_up(16)\ngm.scroll_left(256)\ngm.scroll_right(64)\ngm.scroll_down(8)"
 	)
 	assert_that(_world.screen.scroll_offset).is_equal(Vector2(-24, -1))
+
+
+func test_a_picture_s_sprite_waits_for_its_gif_holds_its_loop_and_moves_it_on() -> void:
+	var frames: Array[Image] = []
+	for index in 2:
+		frames.append(Image.create(2, 2, false, Image.FORMAT_RGBA8))
+	frames[1].fill(Color.RED)
+	var picture := "scene.spriteset.sprite_picture(2)"
+	assert_bool(_world.holds(picture + ".gif_done()", null)).is_true()
+	_world.screen.show_picture(2, WgAnimatedPicture.from_frames(frames, PackedFloat64Array([0, 1])))
+	assert_bool(_world.holds(picture + ".gif_done()", null)).is_false()
+	await _world.run_script(picture + ".gif_loop_disabled = true\n" + picture + ".update()")
+	assert_bool(_world.screen.is_picture_looping(2)).is_false()
+	assert_bool(_world.holds(picture + ".gif_loop_disabled", null)).is_true()
+	assert_int(_world.screen.picture(2)["frame"]).is_equal(0)
+	await _world.run_script(picture + ".update()")
+	assert_bool(_world.holds(picture + ".gif_done()", null)).is_true()
+	await _world.run_script(picture + ".gif_loop_disabled = false")
+	assert_bool(_world.screen.is_picture_looping(2)).is_true()
+	assert_bool(_world.holds(picture + ".gif_loop_disabled", null)).is_false()
+	# With no screen, as the reference with no GIF: done, nothing held.
+	var alone := StudioScene.PictureSprite.new(null, 2)
+	alone.gif_loop_disabled = true
+	alone.update()
+	assert_array([alone.gif_done(), alone.gif_loop_disabled]).is_equal([true, false])
 
 
 func test_follow_me_turns_the_line_off_and_back_as_it_was() -> void:
