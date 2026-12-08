@@ -1044,8 +1044,10 @@ instead of counting it.
   edges, wherever the box stands, as the reference's.
 - **Its two lines**, 44 wide, font 0 with Studio's shadow, color 0: the
   title (`100011:6`, "Money") at the top, the amount (`100011:9`,
-  "$300") right-aligned 16 px below. Each language its own line: the
-  French writes "300 $".
+  "$300") 16 px below, right-aligned as the reference aligns a text: its
+  last letter's ink at the line's right edge (`width_of()`); Godot's own
+  right alignment put "8000 ₽" a pixel left of Studio's picture. Each
+  language its own line: the French writes "300 $".
 - **Shown with the message** that asks it, fading in with its text;
   the next message without it hides it, as the reference's, which
   clears its codes after each message.

@@ -763,7 +763,7 @@ func test_the_box_fades_as_the_reference_s() -> void:
 
 # The reference's money window: the `message` skin's window at the top
 # right, 2 pixels from the edges, around 48 × 32; its title, then the
-# amount right-aligned, each 44 wide, a line every 16.
+# amount right-aligned by its ink, each 44 wide, a line every 16.
 func test_the_money_window_stands_at_the_top_right_its_two_lines_as_the_reference_s() -> void:
 	_studio_number(-1, "")
 	var words := Translation.new()
@@ -784,6 +784,8 @@ func test_the_money_window_stands_at_the_top_right_its_two_lines_as_the_referenc
 	assert_that(Vector2(shown.end.x, shown.position.y)).is_equal(
 		Vector2(box.get_global_rect().end.x - 2, 2)
 	)
+	# The amount's ink ends at the line's right edge, as the reference's.
+	var right := StudioText.width_of(box.look, "$300")
 	var written: Array = []
 	for line: Node in lines.get_children():
 		var label := line as Label
@@ -794,7 +796,7 @@ func test_the_money_window_stands_at_the_top_right_its_two_lines_as_the_referenc
 		. is_equal(
 			[
 				["Money", Vector2(0, 2), 44.0, HORIZONTAL_ALIGNMENT_LEFT],
-				["$300", Vector2(0, 18), 44.0, HORIZONTAL_ALIGNMENT_RIGHT],
+				["$300", Vector2(44 - right, 18), 44.0, HORIZONTAL_ALIGNMENT_LEFT],
 			]
 		)
 	)
