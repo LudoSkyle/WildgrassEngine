@@ -7,6 +7,7 @@ extends RefCounted
 
 const _DialogFiles := preload("res://addons/wildgrass/studio/studio_dialog_files.gd")
 const _Codes := preload("res://addons/wildgrass/studio/studio_codes.gd")
+const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
 
 ## Studio's money sign, after a space that must not break.
 const MONEY := " $"
@@ -391,7 +392,9 @@ func _markers(text: String) -> String:
 		elif found.get_string() == "\\^":
 			_count("message: big text", "")
 		elif not found.get_string(4).is_empty():
-			_count("message: writing speed", "")
+			# The reference's speed, its letters a second whatever the player's.
+			var speed := found.get_string(4).to_int() * _Studio.LETTERS_PER_SECOND
+			result += "[speed=%d/s]" % speed if speed > 0.0 else "[speed]"
 		elif not found.get_string(5).is_empty():
 			result += _picture(found.get_string(5))
 		else:

@@ -205,6 +205,39 @@ func test_speed_changes_the_pace_and_alone_brings_it_back() -> void:
 	assert_str(_shown()).is_equal("abcdefg")
 
 
+func test_speed_in_letters_a_second_holds_whatever_the_player_s_pace() -> void:
+	for pace: float in [40.0, 80.0]:
+		_world.dialogue.letters_per_second = pace
+		_say("ab[speed=10/s]cdef[speed]gh")
+		_box().advance(2.0 / pace)
+		assert_str(_shown()).is_equal("ab")
+		_box().advance(0.2)
+		assert_str(_shown()).is_equal("abcd")
+		_box().advance(0.2)
+		assert_str(_shown()).is_equal("abcdef")
+		_box().advance(1.0 / pace)
+		assert_str(_shown()).is_equal("abcdefg")
+		_press("ui_accept")
+		_press("ui_accept")
+
+
+func test_the_next_message_starts_at_the_player_s_pace() -> void:
+	_world.dialogue.letters_per_second = 10.0
+	_say("a[speed=1/s]b")
+	_press("ui_accept")
+	_press("ui_accept")
+	_say("abcd")
+	_box().advance(0.3)
+	assert_str(_shown()).is_equal("abc")
+
+
+func test_a_speed_of_none_a_second_is_the_player_s_pace() -> void:
+	_world.dialogue.letters_per_second = 10.0
+	_say("ab[speed=0/s]cd")
+	_box().advance(0.3)
+	assert_str(_shown()).is_equal("abc")
+
+
 func test_wait_stops_writing_until_the_key() -> void:
 	_say("ab[wait]cd")
 	_box().advance(10.0)

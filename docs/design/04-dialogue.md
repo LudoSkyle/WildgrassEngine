@@ -200,6 +200,7 @@ the label and acted on when writing reaches them:
 | `[page]` | a new page here |
 | `[pause=0.5]` | writing stops for that many seconds |
 | `[speed=2]` | letters per second × 2 until the end of the message; `[speed]` alone: back to normal |
+| `[speed=60/s]` | 60 letters a second until the end of the message, whatever the player's pace (a line read slowly on purpose); `[speed]` alone: back to the player's |
 | `[wait]` | writing stops until the confirm action |
 | `[picture=icons/713]`, `[picture=name,dx,dy]` | a picture of the graphics folder written here, as wide as itself: its line keeps its height, the picture drawn whole from the line's top (moved `dx`, `dy` pixels, the text not), over the lines below if taller; writing reaches it as one letter |
 

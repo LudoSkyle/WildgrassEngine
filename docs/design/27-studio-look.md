@@ -1233,6 +1233,18 @@ and copies the picture as a face's.
 From the reference's code and the Sample's dialogs: no picture of them
 taken yet.
 
+## Step 19: the writing speed
+
+Studio's `\spd[n]` writes the rest of a message at the reference's speed
+`n`, whatever the player chose in the options: 60 letters a second times
+`n` (the player's own speeds are the same 1 to 3, the third at first), so
+a tongue twister reads slowly (map014's `\spd[1]`, 60 a second, against
+180 by default). `\spd[0]` gives the player's speed back; the next message
+starts at it. The engine gives every game the same (feature 4,
+`[speed=60/s]`); the importer writes `[speed=60/s]` for `\spd[1]`.
+
+From the reference's code and the Sample's dialogs.
+
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
@@ -1319,6 +1331,9 @@ frame, speaker's window and place for the next message alone, `auto_skip`
 going on without the key, a message under way keeping its own; the left
 at the bottom, the right and a point said; the frame dropped where
 messages show without theirs; nothing kept with no dialogue.
+The writing speed: letters a second whatever the player's pace, the
+player's again after `[speed]`, none a second the player's; Studio's
+`\spd[n]` as n × 60 a second, `\spd[0]` the player's.
 Pictures in the text: a 32-pixel picture leaving its line's height and the
 next lines' places as they are, one letter more; the label finding each
 picture while its message shows, its shift kept, then letting it go; drawn
