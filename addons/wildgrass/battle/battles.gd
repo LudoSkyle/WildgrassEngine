@@ -392,8 +392,6 @@ func play(battle: WgBattle) -> StringName:
 	return battle.result
 
 
-## Each foe knocked out counts as defeated in the Pokédex and beaten for
-## the quests; a foe caught, as beaten (step 4).
 ## The battle's name of the weather shown on the current map, if it is
 ## outside (none is shown inside): `rain`, `sunny`, `sandstorm`, `hail`;
 ## empty for none or fog.
@@ -404,8 +402,14 @@ func _map_weather() -> StringName:
 	return BATTLE_WEATHERS.get(weather.weather().category, &"")
 
 
+## Each foe knocked out counts as defeated in the Pokédex and beaten for
+## the quests; a foe caught, as beaten (step 4); each foe that fought, as
+## seen.
 func _count_defeated(battle: WgBattle) -> void:
 	for foe: WgBattler in battle.sides[1]:
+		# Seen once it fought, as the reference counts it for the quests.
+		if foe == battle.caught or foe.last_battle_turn >= 0:
+			_record(&"see_pokemon", foe.pokemon.species)
 		if foe == battle.caught:
 			_record(&"beat_pokemon", foe.pokemon.species)
 		elif not foe.is_alive() and foe.last_battle_turn >= 0:
@@ -414,9 +418,10 @@ func _count_defeated(battle: WgBattle) -> void:
 			_record(&"beat_pokemon", foe.pokemon.species)
 
 
-func _record(kind: StringName, species: StringName) -> void:
+## Counts `target` (a species, or the Pokémon) toward the quests.
+func _record(kind: StringName, target: Variant) -> void:
 	if quests != null:
-		quests.record(kind, species)
+		quests.record(kind, target)
 
 
 ## The Pokédex is open: its config's `condition` holds (feature 13). A
@@ -448,7 +453,8 @@ func keep_caught(battle: WgBattle) -> Dictionary:
 	)
 	pokemon.caught_level = pokemon.level
 	var kept := party.receive(pokemon)
-	_record(&"catch_pokemon", pokemon.species)
+	# The Pokémon itself: a quest may ask for its level, its nature, its types.
+	_record(&"catch_pokemon", pokemon)
 	return kept
 
 

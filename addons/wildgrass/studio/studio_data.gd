@@ -16,6 +16,7 @@ const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
+const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
 const _StudioRibbons := preload("res://addons/wildgrass/studio/studio_ribbons.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
@@ -42,6 +43,7 @@ const TEXT_FIELDS: Dictionary[StringName, Array] = {
 	&"species": [&"name", &"genus", &"description"],
 	&"item": [&"name", &"plural", &"description"],
 	&"zone": [&"name"],
+	&"quest": [&"name", &"description"],
 	&"ribbon": [&"name", &"description", &"title"],
 	&"encounters": [],
 }
@@ -84,6 +86,7 @@ var _reader: _StudioSpecies
 var _items: _StudioItems
 var _words: _StudioMessages
 var _zones: _StudioZones
+var _quests: _StudioQuests
 var _groups: _StudioEncounters
 var _ribbons: _StudioRibbons
 var _label := RegEx.create_from_string("^\\{text:([0-9]+):([0-9]+)\\}( \\{text:[0-9]+:[0-9]+\\})*$")
@@ -119,6 +122,7 @@ func _init(data: String) -> void:
 	_items = _StudioItems.new(_paths, logger)
 	_words = _StudioMessages.new(data)
 	_zones = _StudioZones.new(_paths, logger)
+	_quests = _StudioQuests.new(_paths, logger)
 	_groups = _StudioEncounters.new(_paths, logger)
 	_ribbons = _StudioRibbons.new(_paths)
 
@@ -165,6 +169,12 @@ func write_encounters() -> int:
 ## Writes every zone (feature 30), its name keyed; returns how many.
 func write_zones() -> int:
 	return _write(&"zones", &"zone", _zones.ids(), _zones.read)
+
+
+## Writes every quest of the project (feature 7), its name and description
+## keyed; returns how many.
+func write_quests() -> int:
+	return _write(&"quests", &"quest", _quests.ids(), _quests.read)
 
 
 ## Writes every ribbon of the reference (feature 26), its texts keyed (an
