@@ -8,16 +8,30 @@ const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Arrow := preload("res://addons/wildgrass/studio/look/studio_pause_arrow.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Pace := preload("res://addons/wildgrass/studio/look/studio_choice_pace.gd")
+const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 ## Studio's arrow: its top left this far from the frame's bottom right.
 const ARROW_FROM_CORNER := Vector2(13, 16)
 ## The cursor's alpha pulses over this many frames of 60.
 const PULSE_FRAMES := 128.0
 ## A disabled choice's color: Studio's color 7.
 const DISABLED_COLOR := Color("606060")
+## Studio's number (`numin_bg`), cut as the reference cuts it: its left
+## end, a place, the separator between two places, its right end.
+const NUMBER_LEFT := Rect2(0, 0, 33, 44)
+const NUMBER_PLACE := Rect2(33, 0, 24, 44)
+const NUMBER_SEPARATOR := Rect2(57, 0, 6, 44)
+const NUMBER_RIGHT := Rect2(83, 0, 10, 44)
+## A place's figure: Studio's color 1 for the place chosen, 0 the others.
+const CHOSEN_COLOR := 1
+const PLACE_COLOR := 0
 
 var look: WgStudioLookConfig
 var _pulse := 0.0
 var _pace := _Pace.new()
+## Writes the number's figures as Studio's screens write a text.
+var _parts: _Frame
+## The number's places, the highest first.
+var _places: Array[Label] = []
 
 
 ## Builds Studio's look as the game starts (foundation: Screens): the box's
@@ -27,12 +41,15 @@ static func _prepare(services: WgServices) -> void:
 	_Look.message_theme(look)
 	_Look.skin(look, "pause2")
 	_Look.skin(look, "cursor")
+	_Look.picture(look, look.interface_folder, "numin_bg")
 
 
 ## Dressed once the dialogue opens it: its look is the dialogue's config's.
 func _on_open(args: Dictionary) -> void:
 	super._on_open(args)
 	look = _Look.config_of(services.config)
+	if _parts == null or _parts.look != look:
+		_parts = _Frame.new(look, services.texts)
 	theme = _Look.message_theme(look)
 	margin = look.border
 	beside_gap = look.border
@@ -160,3 +177,87 @@ func _open_choices() -> void:
 func _first_skin() -> String:
 	var first: Variant = look.frames[0] if not look.frames.is_empty() else {}
 	return str((first as Dictionary).get("skin", "message")) if first is Dictionary else "message"
+
+
+## The number as the reference draws it: `numin_bg`'s left end, a place
+## per digit with a separator between two, its right end; each figure
+## centred in its place, the chosen one in color 1, no figure before the
+## number's first.
+func _show_number() -> void:
+	if _places.size() != _entry.digits:
+		_build_number(_entry.digits)
+	var shown := _entry.places(" ")
+	for index in _places.size():
+		var figure := _places[index]
+		figure.text = shown[index]
+		# Centred by its ink, as the reference centres it.
+		figure.position.x = _Text.centred_x(
+			NUMBER_LEFT.size.x + index * (NUMBER_PLACE.size.x + NUMBER_SEPARATOR.size.x),
+			int(NUMBER_PLACE.size.x),
+			_Text.width_of(look, figure.text)
+		)
+		_Look.follow_shadow(figure)
+		_parts.set_color(
+			_places[index],
+			CHOSEN_COLOR if _entry.by_digit and index == _entry.chosen() else PLACE_COLOR
+		)
+
+
+## Against the screen's right edge, where the reference puts it: 2 pixels
+## above the frame, below it when the box is at the top.
+func _place_number() -> void:
+	var area := _frame.get_rect()
+	_number.position = Vector2(
+		size.x - _number.size.x,
+		(
+			area.end.y + look.border
+			if str(_options.get("place", "bottom")) == "top"
+			else area.position.y - _number.size.y - look.border
+		)
+	)
+
+
+## The number's pictures and places for `digits` places, those of the last
+## number freed.
+func _build_number(digits: int) -> void:
+	for child: Node in _number.get_children():
+		_number.remove_child(child)
+		child.queue_free()
+	_places.clear()
+	var sheet := _Look.picture(look, look.interface_folder, "numin_bg")
+	var x := _number_part(sheet, NUMBER_LEFT, 0.0)
+	for index in digits:
+		if index > 0:
+			x = _number_part(sheet, NUMBER_SEPARATOR, x)
+		var place := x
+		x = _number_part(sheet, NUMBER_PLACE, x)
+		_places.append(
+			_parts.label(
+				_number,
+				Vector2(place, 0),
+				int(NUMBER_PLACE.size.x),
+				HORIZONTAL_ALIGNMENT_LEFT,
+				PLACE_COLOR,
+				"0",
+				false,
+				int(NUMBER_PLACE.size.y)
+			)
+		)
+	x = _number_part(sheet, NUMBER_RIGHT, x)
+	_number.size = Vector2(x, NUMBER_PLACE.size.y)
+
+
+## Part `part` of `sheet` at `x` in the number; returns where the next goes.
+func _number_part(sheet: Texture2D, part: Rect2, x: float) -> float:
+	var drawn := TextureRect.new()
+	drawn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	drawn.stretch_mode = TextureRect.STRETCH_KEEP
+	if sheet != null:
+		var cut := AtlasTexture.new()
+		cut.atlas = sheet
+		cut.region = part
+		drawn.texture = cut
+	drawn.size = part.size
+	drawn.position = Vector2(x, 0)
+	_number.add_child(drawn)
+	return x + part.size.x

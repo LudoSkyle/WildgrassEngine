@@ -10,6 +10,7 @@ extends RefCounted
 const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/menu_button": "menu_button",
 	"interface/menu_icons": "menu_icons",
+	"interface/numin_bg": "numin_bg",
 	"interface/bag/arrow": "bag/arrow",
 	"interface/bag/bag": "bag/bag",
 	"interface/bag/bag_girl": "bag/bag_girl",

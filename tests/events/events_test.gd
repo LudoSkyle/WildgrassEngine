@@ -184,6 +184,147 @@ func test_an_action_event_under_the_player_starts_only_from_its_cell() -> void:
 	assert_bool(_flag()).is_true()
 
 
+func test_the_action_key_starts_a_touch_event_faced_that_blocks_as_bumping_into_it() -> void:
+	_event(Vector2i(5, 4), [page([switch_on()], {"trigger": WgEventPage.Trigger.TOUCH})])
+	_world.walkers.interact(_player)
+	_advance()
+	assert_bool(_flag()).is_true()
+
+
+func test_the_action_key_starts_an_event_touch_event_faced_that_blocks() -> void:
+	_event(Vector2i(5, 4), [page([switch_on()], {"trigger": WgEventPage.Trigger.EVENT_TOUCH})])
+	_world.walkers.interact(_player)
+	_advance()
+	assert_bool(_flag()).is_true()
+
+
+func test_the_action_key_never_starts_a_parallel_event_faced() -> void:
+	var wait := WgEventWait.new()
+	wait.seconds = 0.5
+	_event(Vector2i(5, 4), [page([wait], {"trigger": WgEventPage.Trigger.PARALLEL})])
+	_world.walkers.interact(_player)
+	_advance()
+	assert_bool(_world.events.main.is_running()).is_false()
+
+
+func test_the_action_key_never_starts_a_touch_event_faced_that_is_stepped_on() -> void:
+	_event(
+		Vector2i(5, 4),
+		[page([switch_on()], {"trigger": WgEventPage.Trigger.TOUCH, "through": true})]
+	)
+	_world.walkers.interact(_player)
+	_advance()
+	assert_bool(_flag()).is_false()
+
+
+func test_the_action_key_never_starts_a_touch_event_under_the_player() -> void:
+	_event(Vector2i(5, 5), [page([switch_on()], {"trigger": WgEventPage.Trigger.TOUCH})], false)
+	_world.walkers.interact(_player)
+	_advance()
+	assert_bool(_flag()).is_false()
+
+
+func test_the_action_key_never_starts_an_event_stepping_away_from_the_cell_faced() -> void:
+	var away := _event(Vector2i(5, 4), [page([switch_on()])])
+	assert_bool(away.step(Vector2i.LEFT)).is_true()
+	for seconds: float in [0.0, 0.05]:
+		away.advance(seconds)
+		assert_bool(away.is_moving).is_true()
+		_world.walkers.interact(_player)
+		_advance()
+		assert_bool(_flag()).is_false()
+	away.advance(1.0)
+	assert_that(away.cell).is_equal(Vector2i(4, 4))
+	_world.walkers.interact(_player)
+	_advance()
+	assert_bool(_flag()).is_false()
+
+
+func test_the_action_key_never_starts_an_event_under_the_player_stepping_away() -> void:
+	var away := _event(Vector2i(5, 5), [page([switch_on()])], false)
+	assert_bool(away.step(Vector2i.LEFT)).is_true()
+	away.advance(0.05)
+	assert_bool(away.is_moving).is_true()
+	_world.walkers.interact(_player)
+	_advance()
+	assert_bool(_flag()).is_false()
+
+
+func test_the_action_key_starts_an_event_stepping_into_the_cell_faced_facing_the_player_once_in(
+) -> void:
+	var wait := WgEventWait.new()
+	wait.seconds = 0.5
+	var coming := _event(Vector2i(4, 4), [page([wait, switch_on()])])
+	assert_bool(coming.step(Vector2i.RIGHT)).is_true()
+	coming.advance(0.05)
+	assert_bool(coming.is_moving).is_true()
+	_world.walkers.interact(_player)
+	_advance()
+	assert_bool(_world.walkers.is_busy(_player)).is_true()
+	assert_that(coming.facing).is_equal(Vector2i.RIGHT)
+	coming.advance(1.0)
+	assert_that(coming.cell).is_equal(Vector2i(5, 4))
+	assert_that(coming.facing).is_equal(Vector2i.DOWN)
+	assert_bool(coming.step(Vector2i.RIGHT)).is_true()
+	coming.advance(1.0)
+	assert_that(coming.facing).is_equal(Vector2i.RIGHT)
+	_advance(40)
+	assert_bool(_flag()).is_true()
+	assert_that(coming.facing).is_equal(Vector2i.RIGHT)
+
+
+func test_an_event_started_mid_step_and_done_before_it_ends_does_not_turn_to_the_player() -> void:
+	var coming := _event(Vector2i(4, 4), [page([switch_on()])])
+	assert_bool(coming.step(Vector2i.RIGHT)).is_true()
+	coming.advance(0.05)
+	_world.walkers.interact(_player)
+	_advance()
+	assert_bool(_flag()).is_true()
+	coming.advance(1.0)
+	assert_that(coming.facing).is_equal(Vector2i.RIGHT)
+
+
+func test_a_touch_event_stepping_into_the_cell_the_player_bumps_into_starts() -> void:
+	var coming := _event(
+		Vector2i(4, 4), [page([switch_on()], {"trigger": WgEventPage.Trigger.TOUCH})]
+	)
+	assert_bool(coming.step(Vector2i.RIGHT)).is_true()
+	coming.advance(0.05)
+	assert_bool(_player.step(Vector2i.UP)).is_false()
+	_advance()
+	assert_bool(_flag()).is_true()
+
+
+func test_an_event_jumping_into_the_cell_faced_is_talked_to_only_once_landed() -> void:
+	var jumping := _event(Vector2i(5, 2), [page([switch_on()])])
+	assert_bool(jumping.jump_by(Vector2i(0, 2), 1.0)).is_true()
+	jumping.advance(0.5)
+	assert_bool(jumping.is_jumping).is_true()
+	_world.walkers.interact(_player)
+	_advance()
+	assert_bool(_flag()).is_false()
+	jumping.advance(1.0)
+	_world.walkers.interact(_player)
+	_advance()
+	assert_bool(_flag()).is_true()
+
+
+func test_a_touch_event_jumping_into_the_cell_bumped_into_starts_only_once_landed() -> void:
+	var jumping := _event(
+		Vector2i(5, 2), [page([switch_on()], {"trigger": WgEventPage.Trigger.TOUCH})]
+	)
+	assert_bool(jumping.jump_by(Vector2i(0, 2), 1.0)).is_true()
+	jumping.advance(0.5)
+	assert_bool(jumping.is_jumping).is_true()
+	assert_bool(_player.step(Vector2i.UP)).is_false()
+	_advance()
+	assert_bool(_flag()).is_false()
+	jumping.advance(1.0)
+	assert_bool(_player.step(Vector2i.UP)).is_false()
+	_advance()
+	assert_bool(_flag()).is_true()
+
+
 func test_an_autorun_runs_again_until_its_page_changes_holding_the_player() -> void:
 	var set_local := WgEventSetLocalSwitch.new()
 	var wait := WgEventWait.new()
