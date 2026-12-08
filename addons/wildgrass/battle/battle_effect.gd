@@ -123,6 +123,16 @@ func on_stat_change_post(
 	pass
 
 
+## `target` now holds `item` (&"": none), changed by `launcher`'s `move`
+## or by no one (`change_item()` of `battle_items.gd`; Unburden), as the
+## reference's `on_post_item_change`. Asked of the effects of `target`
+## and of `launcher`.
+func on_post_item_change(
+	_battle: WgBattle, _target: WgBattler, _item: StringName, _launcher: WgBattler, _move: WgMove
+) -> void:
+	pass
+
+
 ## `battler` tries to run away (`running`) or to switch out: true keeps it
 ## in (Wrap, Mean Look, a foe's Arena Trap), its words given. Asked of its
 ## effects and of its foes' on the field.

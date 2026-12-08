@@ -2703,6 +2703,15 @@ msgstr "The power of the wild {pokemon}'s Fire-type moves rose!"
 msgid "wg.battle.flash_fire.foe"
 msgstr "The power of the opposing {pokemon}'s Fire-type moves rose!"
 
+msgid "wg.battle.pickpocketed"
+msgstr "It stole {pokemon}'s {item}!"
+
+msgid "wg.battle.pickpocketed.wild"
+msgstr "It stole the wild {pokemon}'s {item}!"
+
+msgid "wg.battle.pickpocketed.foe"
+msgstr "It stole the opposing {pokemon}'s {item}!"
+
 msgid "wg.battle.fled"
 msgstr "{pokemon} fled from battle!"
 
