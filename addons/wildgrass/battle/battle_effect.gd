@@ -68,6 +68,24 @@ func on_move_prevention_user(
 	return &""
 
 
+## The type `move` of `user` is played with on `targets`, changed (Liquid
+## Voice); `type` is what it is so far, the procedure's (Weather Ball).
+## Asked of the effects of the user and its targets, after "used".
+func on_move_type_change(
+	_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove, type: StringName
+) -> StringName:
+	return type
+
+
+## `move` of `user`, as played (its type changed), is about to be tried on
+## `targets`: before their immunities and its accuracy (Protean). Asked of
+## the effects of the user and its targets.
+func on_pre_accuracy_check(
+	_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove
+) -> void:
+	pass
+
+
 ## `move` of `user` is to reach `target`: true keeps it off (Protect, a
 ## Pokémon out of reach), its words given.
 func on_move_prevention_target(
@@ -119,6 +137,16 @@ func on_stat_change_post(
 	_stages: int,
 	_launcher: WgBattler,
 	_move: WgMove
+) -> void:
+	pass
+
+
+## `target` now holds `item` (&"": none), changed by `launcher`'s `move`
+## or by no one (`change_item()` of `battle_items.gd`; Unburden), as the
+## reference's `on_post_item_change`. Asked of the effects of `target`
+## and of `launcher`.
+func on_post_item_change(
+	_battle: WgBattle, _target: WgBattler, _item: StringName, _launcher: WgBattler, _move: WgMove
 ) -> void:
 	pass
 

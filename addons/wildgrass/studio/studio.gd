@@ -18,6 +18,7 @@ const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encount
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 const _StudioRibbons := preload("res://addons/wildgrass/studio/studio_ribbons.gd")
 const _StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
+const _StudioDaytime := preload("res://addons/wildgrass/studio/studio_daytime.gd")
 const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
@@ -749,9 +750,10 @@ func _look() -> Dictionary:
 	)
 
 
-## The reference's switches of the moments of the day (feature 31).
+## The reference's day and night: its switches and variable of the moments,
+## its hours and its sets of tones.
 func _daytime() -> Dictionary:
-	return _StudioData.DAYTIME_CONFIG.duplicate(true)
+	return _StudioDaytime.config()
 
 
 ## The party screen and evolutions as the reference's

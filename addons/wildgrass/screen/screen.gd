@@ -33,6 +33,9 @@ var tone := Vector4.ZERO
 ## How much of the day's tint shows (feature 16): 0 while a tone is set,
 ## back to 1 as it goes neutral.
 var day_share := 1.0
+## The day's tone, under the scene's (feature 16), as much as shows: set by
+## the engine each frame, not saved.
+var day_tone := Vector4.ZERO
 ## The flash shown; its alpha goes down to 0.
 var flash_color := Color(0, 0, 0, 0)
 ## The shake's sideways offset, in game pixels.

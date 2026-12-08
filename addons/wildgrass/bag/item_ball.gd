@@ -34,7 +34,7 @@ func _interact(walker: WgWalker) -> void:
 	if found == null:
 		return
 	var values := {"item": found.name_for(count), "count": count}
-	if not walkers.bag.give(item, count):
+	if not walkers.bag.receive(item, count):
 		await walkers.dialogue.say(full_text, {"values": values})
 		return
 	walkers.story.set_flag(walkers.story.local(self, &"taken"))
