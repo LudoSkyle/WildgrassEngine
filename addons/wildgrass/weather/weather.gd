@@ -27,6 +27,12 @@ var _catalog: _Catalog
 var _none: WgWeather
 var _maps: WgMapsService
 var _shown: StringName = &"none"
+## How strong the weather on is, 0 to 9 (an event's): how many of its
+## particles fall and how opaque its layer (`WgWeatherLayer.power`).
+var power := 9:
+	set(value):
+		power = clampi(value, 0, 9)
+		_refresh()
 var _config: _ConfigRegistry
 
 
@@ -121,6 +127,7 @@ func _refresh() -> void:
 		layer = WgWeatherLayer.new()
 		_maps.host.add_child(layer)
 	layer.daytime = daytime
+	layer.power = power
 	var map: WgMap = _maps.current
 	var drawn := map != null and (map.outside or not config().outside_only)
 	layer.show_weather(weather() if drawn else null)

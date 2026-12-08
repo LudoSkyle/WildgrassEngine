@@ -187,8 +187,13 @@ func test_the_sun_beats_and_fades_as_night_falls() -> void:
 	var reds: Array[float] = []
 	for step in 20:
 		_layer.advance(0.1)
-		reds.append(
-			(_layer.tone_rect.material as ShaderMaterial).get_shader_parameter(&"tone").x * 255.0
+		var tone: Vector3 = (_layer.tone_rect.material as ShaderMaterial).get_shader_parameter(
+			&"tone"
+		)
+		reds.append(tone.x * 255.0)
+		# Blue takes half the beat.
+		assert_float((tone.x * 255.0 - 64.0) - 2.0 * (tone.z * 255.0 - 32.0)).is_equal_approx(
+			0.0, 0.001
 		)
 	assert_float(reds.max()).is_between(120.0, 132.0)
 	assert_float(reds.min()).is_less(70.0)
@@ -230,3 +235,91 @@ func test_the_weather_shows_on_every_map_as_the_config_says() -> void:
 	map.outside = false
 	_world.maps.map_changed.emit(map)
 	assert_int(_world.weather.layer.sprites.size()).is_equal(60)
+
+
+func test_the_power_shows_its_tenths_of_the_particles_and_of_the_layer() -> void:
+	var snow := WgWeather.new()
+	snow.id = &"snow"
+	snow.particles.assign([_picture(6, 6)])
+	snow.particle_count = 61
+	snow.layer = _picture(64, 64)
+	_layer.power = 7
+	_layer.show_weather(snow)
+	assert_int(_layer.sprites.size()).is_equal(49)
+	assert_float(_layer.tiles[0].modulate.a).is_equal_approx(0.8, 0.0001)
+	_layer.power = 0
+	_layer.show_weather(snow)
+	assert_int(_layer.sprites.size()).is_equal(7)
+	assert_float(_layer.tiles[0].modulate.a).is_equal_approx(0.1, 0.0001)
+	_layer.power = 12
+	assert_float(_layer.share()).is_equal(1.0)
+	# The service gives the layer its power, kept between 0 and 9.
+	_world.weather.register(snow)
+	_world.weather.current = &"none"
+	var map := _world.map()
+	map.outside = true
+	_world.maps.map_changed.emit(map)
+	_world.weather.power = 3
+	_world.weather.current = snow.id
+	assert_int(_world.weather.layer.power).is_equal(3)
+	assert_int(_world.weather.layer.sprites.size()).is_equal(25)
+	_world.weather.power = -2
+	assert_int(_world.weather.power).is_equal(0)
+	assert_int(_world.weather.layer.sprites.size()).is_equal(7)
+
+
+func test_a_fading_particle_is_born_in_the_view_and_again_once_a_quarter_shown() -> void:
+	var snow := WgWeather.new()
+	snow.particles.assign([_picture(6, 6)])
+	snow.particle_velocity = Vector2(-60, 240)
+	snow.fade_seconds = 255.0 / 8.0 / 60.0
+	_layer.view = Rect2(1000, 2000, 320, 240)
+	_layer.show_weather(snow)
+	_layer.advance(1.0 / 60.0)
+	var area := Rect2(1000 - 6, 2000 - 6, 320 + 12, 240 + 12)
+	for rank in 60:
+		assert_bool(area.has_point(_layer.sprites[rank].position)).is_true()
+		assert_float(_layer.sprites[rank].modulate.a).is_equal_approx(1.0, 0.0001)
+	var at := _layer.sprites[0].position
+	_layer.advance(1.0 / 60.0)
+	assert_that(_layer.sprites[0].position - at).is_equal(Vector2(-1, 4))
+	assert_float(_layer.sprites[0].modulate.a).is_equal_approx(1.0 - 8.0 / 255.0, 0.0001)
+	# As the reference's: shown 24 steps, the last at 71 / 255; then born again.
+	var shown := 1.0
+	var steps := 1
+	while _layer.sprites[0].modulate.a <= shown:
+		shown = _layer.sprites[0].modulate.a
+		_layer.advance(1.0 / 60.0)
+		steps += 1
+	assert_int(steps).is_equal(24)
+	assert_float(shown).is_equal_approx(71.0 / 255.0, 0.0001)
+
+
+func test_a_layer_held_to_the_view_follows_it() -> void:
+	var fog := WgWeather.new()
+	fog.layer = _picture(320, 240)
+	fog.layer_fixed = true
+	_layer.show_weather(fog)
+	_layer.advance(0.0)
+	assert_that(_layer.tiles[0].position).is_equal(Vector2.ZERO)
+	_layer.view = Rect2(37, 21, 320, 240)
+	_layer.advance(0.5)
+	assert_that(_layer.tiles[0].position).is_equal(Vector2(37, 21))
+	fog.layer_velocity = Vector2(10, 0)
+	_layer.advance(1.0)
+	assert_that(_layer.tiles[0].position).is_equal(Vector2(37 + 10 - 320, 21))
+
+
+func test_the_beat_goes_to_each_channel_as_the_weather_says() -> void:
+	var sun := WgWeather.new()
+	sun.tone = Vector3(90, 50, 0) / 255.0
+	sun.pulse = 40.0 / 255.0
+	sun.pulse_channels = Vector3(0, 0, 1)
+	_layer.show_weather(sun)
+	var tones: Array[Vector3] = []
+	for step in 10:
+		_layer.advance(0.1)
+		tones.append((_layer.tone_rect.material as ShaderMaterial).get_shader_parameter(&"tone"))
+	for tone in tones:
+		assert_that(Vector2(tone.x, tone.y)).is_equal(Vector2(90, 50) / 255.0)
+	assert_float(tones[9].z).is_greater(tones[0].z)
