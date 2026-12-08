@@ -23,13 +23,13 @@ func after_test() -> void:
 	_world.cleanup()
 
 
-func test_a_foe_knocked_out_counts_as_defeated_and_beaten() -> void:
+func test_a_foe_knocked_out_counts_as_seen_defeated_and_beaten() -> void:
 	var quests := CatchTest.FakeQuests.new(_world.logger, _world.hooks, _world.paths)
 	_world.battles.quests = quests
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_world.inputs.assign(["ui_accept", "ui_accept"])
 	await _world.play(_world.wild(_world.make(&"flamon", [&"tackle"], 5)))
-	assert_array(quests.recorded).is_equal(["beat_pokemon flamon"])
+	assert_array(quests.recorded).is_equal(["see_pokemon flamon", "beat_pokemon flamon"])
 	assert_int(_world.pokedex.defeated(&"flamon")).is_equal(1)
 
 

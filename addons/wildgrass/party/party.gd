@@ -46,6 +46,8 @@ var texts: WgTextsService
 var bag: WgBagService
 ## Where a Pokémon goes when the party is full (step 4 of feature 33).
 var boxes: WgBoxesService
+## Told of each egg taken in (`obtain_egg`, feature 7); none: not told.
+var quests: WgQuestsService
 
 var _config: _ConfigRegistry
 var _maker: _PokemonMaker
@@ -353,6 +355,7 @@ func add(pokemon: WgPokemon) -> bool:
 	if not pokemon.is_egg():
 		_pokedex.catch(pokemon.species, pokemon.form)
 	_pokemon.append(pokemon)
+	_count_egg(pokemon)
 	changed.emit()
 	return true
 
@@ -381,9 +384,56 @@ func receive(pokemon: WgPokemon) -> Dictionary:
 		return {"where": &"none", "box": -1}
 	if not pokemon.is_egg():
 		_pokedex.catch(pokemon.species, pokemon.form)
+	_count_egg(pokemon)
 	if story != null and not flag.is_empty():
 		story.set_flag(flag)
 	return {"where": &"box", "box": box}
+
+
+## A quest's earning (feature 7): a Pokémon of `data`, a species, or a
+## dictionary of its `species` (or `id`), `level` and the maker's options;
+## `level` 5 by default. Received as `receive()` takes one in; logged if it
+## cannot be made.
+func give_pokemon(data: Variant, level := 5) -> void:
+	var made := _made(data, level)
+	if made != null:
+		receive(made)
+
+
+## A quest's earning: an egg of `data`, as `give_pokemon()` reads it, at
+## level 1, its steps to hatch its form's.
+func give_egg(data: Variant) -> void:
+	var made := _made(data, 1)
+	if made == null:
+		return
+	var form := made.form_data()
+	made.steps_left = maxi(form.hatch_steps if form != null else 1, 1)
+	receive(made)
+
+
+## True if a quest's Pokémon or egg has somewhere to go.
+func can_give(_data: Variant = null, _level := 5) -> bool:
+	return can_receive()
+
+
+func _made(data: Variant, level: int) -> WgPokemon:
+	var options: Dictionary = (data as Dictionary).duplicate() if data is Dictionary else {}
+	var species := StringName(
+		str(options.get("species", options.get("id", ""))) if data is Dictionary else str(data)
+	)
+	if data is Dictionary:
+		level = int(options.get("level", level))
+		for key: String in ["species", "id", "level"]:
+			options.erase(key)
+	var made := _maker.make(species, level, options) if not species.is_empty() else null
+	if made == null:
+		log.error(&"party", "no species '%s' to give" % species)
+	return made
+
+
+func _count_egg(pokemon: WgPokemon) -> void:
+	if quests != null and pokemon.is_egg():
+		quests.record(&"obtain_egg", pokemon)
 
 
 ## Takes out the Pokémon at `index`, the others closing up; null if none.
