@@ -157,6 +157,25 @@ func moveto(to_x: int, to_y: int) -> void:
 	walker.place_at(_origin() + Vector2i(to_x, to_y), walker.level)
 
 
+## A step at random within the zone from column `lx` to `rx` and row `ty`
+## to `dy` of its map, ends included and taken either way round; outside
+## it, a step toward its centre (`Wildgrass.events.routes.step_random_within`).
+func move_random_within_zone(lx: int, rx: int, ty: int, dy: int) -> void:
+	var events: WgEventsService = _events.get_ref()
+	if events != null:
+		events.routes.step_random_within(
+			walker, Rect2i(mini(lx, rx), mini(ty, dy), absi(rx - lx) + 1, absi(dy - ty) + 1)
+		)
+
+
+## A step at random onto a cell of system tag `tag` (Studio's number,
+## `SystemTags.TGrass`), if it stands on one.
+func move_random_within_systemtag(tag: int) -> void:
+	var events: WgEventsService = _events.get_ref()
+	if events != null and _StudioMaps.TAG_NAMES.has(tag):
+		events.routes.step_random_on_tile(walker, &"system_tag", _StudioMaps.TAG_NAMES[tag])
+
+
 ## Studio's emotion over it, as a script's `emotion()`; then its route or
 ## its moves of its own wait `wait` ticks (in a route's step, the step takes
 ## its tick).
