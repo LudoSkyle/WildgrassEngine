@@ -2409,6 +2409,19 @@ reference's class, but where *Step 6's choices* say otherwise.
 - Words `wg.battle.quick_claw` (19:1031) and `wg.battle.white_herb`
   (19:1016).
 
+**Batch 6g, as built.** What was left of step 6's abilities:
+- Illuminate: already there with feature 31 (the encounters' steps ×
+  0.5, `encounters_config.gd`); nothing in battle, as the reference's.
+- Honey Gather (`gather_honey()` of `battle_items.gd`, from `_finish()`):
+  as a battle ends but in a defeat (won, fled, caught, blown away), each
+  of the player's Pokémon whose own ability (its Pokémon's) is Honey
+  Gather, holding nothing after the battle (`kept_item`), draws: below
+  half its level in 100, it keeps Honey (`honey`). An egg draws but
+  finds none, as the reference's; no draw otherwise. No words.
+- Studio's French plural branch of a held item's words (Quick Claw's,
+  White Herb's) said for one item, their `.wild` and `.foe` lines too
+  (`LABEL_SINGULAR` of `studio.gd`).
+
 ### Step 6's choices
 
 These follow the main games where the reference is wrong (*Where the

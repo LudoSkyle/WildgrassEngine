@@ -377,9 +377,13 @@ const LABEL_WORDS: Dictionary[String, String] = {"wg.summary.nature": "nature"}
 ## The labels shown as Studio breaks them: a line break before a word and
 ## its colon that follow a number or a full stop (the memo's `Provenance :`).
 const LABEL_BREAKS: Array[String] = ["wg.summary.met"]
-## The labels whose plural branches say their singular: the player is one
-## (feature 33's "{player} used {item}.", a plural in French).
-const LABEL_SINGULAR: Array[String] = ["wg.battle.item.used"]
+## The labels whose plural branches say their singular, their `.wild` and
+## `.foe` lines too: the player is one (feature 33's "{player} used
+## {item}.", a plural in French); a held item is one (Quick Claw's and
+## White Herb's words, step 6fc).
+const LABEL_SINGULAR: Array[String] = [
+	"wg.battle.item.used", "wg.battle.quick_claw", "wg.battle.white_herb"
+]
 ## The labels whose line's last number is the placeholder given: a box's
 ## name, Studio's second box ("Box 2", "ボックス２") said for any number.
 const LABEL_NUMBERS: Dictionary[String, String] = {"wg.box.name": "number"}
@@ -799,7 +803,7 @@ func _label_codes(label: String, line: String) -> String:
 	said = _StudioCodes.plurals(
 		said,
 		func(value: String, lengths: int, after: String) -> Variant:
-			if label in LABEL_SINGULAR:
+			if label.trim_suffix(".wild").trim_suffix(".foe") in LABEL_SINGULAR:
 				return _StudioCodes.singular(lengths, after)
 			var plural: Variant = _named(named, "NUMBRNCH(%s)" % value)
 			return _StudioCodes.plural(str(plural), lengths, after) if plural != null else null
