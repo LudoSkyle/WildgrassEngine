@@ -34,6 +34,7 @@ const OPTIONS: Array[String] = [
 	"speaker_color",
 	"portrait",
 	"style",
+	"speaker_style",
 	"place",
 	"auto",
 	"hold",
@@ -48,6 +49,7 @@ const OPTIONS: Array[String] = [
 	"can_cancel",
 	"align",
 	"money",
+	"skip",
 ]
 ## Properties a message may set in its own words, each language its own:
 ## `[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]`,
@@ -94,6 +96,8 @@ var _letters_per_second := -1.0
 var _tags: Dictionary[String, Callable] = {}
 var _narrating: Dictionary[String, bool] = {}
 var _queue: Array[Request] = []
+## Options for the next message only (`next_message()`).
+var _next_options := {}
 var _current: Request
 var _held_open := false
 var _missing_actions: Array[String] = []
@@ -193,6 +197,14 @@ func confirm(text: String, options := {}) -> bool:
 	var checked := options.duplicate()
 	checked["cancel"] = 1
 	return await ask(text, ["wg.yes", "wg.no"], checked) == 0
+
+
+## Options for the next message only, over its own: a script's frame for
+## the message after it (`style`), its speaker's (`speaker_style`), or
+## `skip`. Given again before that message, they add up; kept until a
+## message takes them, whichever comes next, a question included.
+func next_message(options: Dictionary) -> void:
+	_next_options.merge(options, true)
 
 
 ## Keeps the message shown from going on until `done` comes (a jingle).
@@ -369,7 +381,8 @@ func _message_done(result: Variant) -> void:
 func _enqueue(text: String, options: Dictionary, choices := [], asked := {}) -> Request:
 	var request := Request.new()
 	request.text = text
-	request.options = _checked(options)
+	request.options = _checked(options.merged(_next_options, true))
+	_next_options = {}
 	request.number = asked
 	if not choices.is_empty():
 		request.answers = _answers(choices, request.options)

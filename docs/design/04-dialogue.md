@@ -44,6 +44,7 @@ if await Wildgrass.dialogue.confirm("Save the game?"):   # Yes / No, cancel = No
 | `speaker_color` | the label's | |
 | `portrait` | none | a picture shown beside the box: a `Texture2D`, or a file's name in the graphics folder (`faces/ann`, `.png` if none) or its full path; a dictionary `{"picture", "x", "opacity", "mirror"}` (all but the picture optional: its middle `x` game pixels from the left, or from the right if negative; 0 to 255; turned) ; or an array of them, for several |
 | `style` | `Wildgrass.dialogue.style` | see the box |
+| `speaker_style` | the scene's | the speaker's frame: its `theme_type_variation` `MessageSpeaker_<style>` |
 | `place` | `bottom` | `top`, `middle` |
 | `auto` | `0` | seconds after the last page before going on without the key (battles) |
 | `hold` | `false` | returns once written; the box stays until the next message or `close()` (“Saving…”) |
@@ -53,6 +54,7 @@ if await Wildgrass.dialogue.confirm("Save the game?"):   # Yes / No, cancel = No
 | `screen` | `message_box` | another screen extending `WgMessageBox` (a battle's box) |
 | `align` | `left` | `center`, `right`: the text's alignment |
 | `money` | `false` | the player's money shown beside the box, at the top right of the screen (a shop's prices) |
+| `skip` | `false` | once written, goes on at once without the key or the arrow, a hold asked on the way (a jingle) going with it; a pause at its end is served first, its pages still wait for the key, a question or a number still waits for its answer. Not `auto`: 0 there means never |
 
 **In the message's own words**, each language its own, a message may set
 `[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]`, `[money]` and
@@ -61,6 +63,12 @@ word): taken out of the text once its placeholders are filled, the last of
 each winning, before the `message_text` hook, but each portrait added to
 the others (the option's first). A colour, an alignment or a portrait's part
 that is none is logged.
+
+**The next message alone**: `next_message(options)` gives options to the
+next message said or asked, over its own (a script's frame for the message
+after it, `skip` for a gift's line). Given again before it, they add up;
+kept until a message takes them, a map changed or a battle on the way
+included, as the reference keeps its window's.
 
 `is_busy()`: true while a message or a question is under way or waits its
 turn (`is_open()`: while the box shows).
@@ -337,7 +345,10 @@ and config errors, missing actions; choices shown once written, the default,
 moving round, cancel and its values, `confirm()`, disabled choices, the mouse,
 only the config's actions, scrolling and fitting the screen, placing,
 questions cut short or whose box cannot open, wrong questions; tags that
-narrate and the speaker shown again after, `locked`, a message's own values
+narrate and the speaker shown again after, `locked`, the next message's
+options (adding up, winning, gone after it, a question's), `skip` (once
+written, no arrow, a pause first, held or not and no hold left, its pages
+waiting), a message's own values
 and the placeholders they hold; numbers shown once written, moving round their
 range, cancelled or cut short, placed against the frame, a bad range; a number
 a digit at a time: its places, the chosen one moved and held, the number held in

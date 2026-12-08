@@ -221,6 +221,63 @@ func test_text_options_move_the_messages_and_look_to_turns_the_player() -> void:
 	assert_that(_player.facing).is_equal(Vector2i.LEFT)
 
 
+func test_a_message_window_dresses_the_next_message_alone_none_without_its_frame() -> void:
+	var window := WgEventMessageWindow.new()
+	window.style = "m_18"
+	window.speaker_style = "m_2"
+	window.skip = true
+	var hidden := WgEventTextOptions.new()
+	hidden.frame = false
+	_event([window, say("Got it!"), say("Read me."), hidden, window, say("Bare.")])
+	_world.walkers.interact(_player)
+	_advance()
+	var shown: Array = []
+	for _message in 3:
+		_written()
+		var options: Dictionary = _world.dialogue.box.get(&"_options")
+		shown.append(
+			[
+				_world.dialogue.box.shown_text(),
+				options.get("style", ""),
+				options.get("speaker_style", ""),
+				options.get("skip", false)
+			]
+		)
+		if options.get("skip", false):
+			_world.dialogue.box.advance(0.0)
+		else:
+			_press("ui_accept")
+		_advance(2)
+	(
+		assert_array(shown)
+		. is_equal(
+			[
+				["Got it!", "m_18", "m_2", true],
+				["Read me.", "", "", false],
+				["Bare.", "transparent", "m_2", true],
+			]
+		)
+	)
+
+
+func test_a_message_window_waits_while_another_message_is_under_way() -> void:
+	var window := WgEventMessageWindow.new()
+	window.skip = true
+	_world.dialogue.say("Other.")
+	var run := WgEventCommand._Run.new(_world.events)
+	run.setup([window, say("Mine.")] as Array[WgEventCommand], null)
+	run.advance(STEP)
+	_world.dialogue.say("Theirs.")
+	var skipped: Array = []
+	for _message in 3:
+		_written()
+		var options: Dictionary = _world.dialogue.box.get(&"_options")
+		skipped.append([_world.dialogue.box.shown_text(), options.get("skip", false)])
+		_press("ui_accept")
+		run.advance(STEP)
+	assert_array(skipped).is_equal([["Other.", false], ["Theirs.", false], ["Mine.", true]])
+
+
 func test_a_list_set_up_again_drops_what_the_one_before_waited_for() -> void:
 	var run := WgEventCommand._Run.new(_world.events)
 	run.setup([say("First.")] as Array[WgEventCommand], null)
