@@ -30,6 +30,17 @@ const KEPT: Array[Array] = [
 		'return (given as RefCounted).get(&"pokemon")',
 		"a Studio Pokémon view, or anything"
 	],
+	# A packed scene's node ids: no other way to set them.
+	[
+		"studio/studio_save.gd",
+		'var bundled: Dictionary = scene.get(&"_bundled")',
+		"a scene's node ids, set nowhere else"
+	],
+	[
+		"studio/studio_save.gd",
+		'scene.set(&"_bundled", bundled)',
+		"a scene's node ids, set nowhere else"
+	],
 	# A dictionary keyed by StringName, not an object.
 	["studio/studio_particles.gd", 'if action.get(&"file") != null:', "a dictionary"],
 ]
