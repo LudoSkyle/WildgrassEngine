@@ -61,7 +61,9 @@ func test_a_line_fades_in_slides_until_the_name_is_centred_stays_then_fades_out(
 	var back := parts[0]
 	var words := parts[1] as Label
 	var named := parts[2] as Label
-	assert_array([words.text, named.text]).is_equal(["wg.quests.started", "The bell"])
+	assert_array([words.text, named.text]).is_equal(
+		[_world.texts.label("wg.quests.started"), "The bell"]
+	)
 	var max_x := (_banner().size.x - named.size.x) / 2.0
 	var gap := words.size.x + 4
 	assert_float(named.position.x).is_equal_approx(-max_x * 2.0, 0.01)
@@ -103,7 +105,7 @@ func test_a_line_shown_while_another_shows_stands_below_and_they_go_together() -
 	var first := _banner().get_child(0) as Control
 	var second := _banner().get_child(1) as Control
 	assert_array([first.position.y, second.position.y]).is_equal([34.0, 58.0])
-	assert_str((_line(1)[1] as Label).text).is_equal("wg.quests.finished")
+	assert_str((_line(1)[1] as Label).text).is_equal(_world.texts.label("wg.quests.finished"))
 	assert_str((_line(1)[2] as Label).text).is_equal("The bell")
 	_ticks(81)
 	assert_bool(_banner().is_showing()).is_true()

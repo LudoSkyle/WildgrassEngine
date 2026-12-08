@@ -13,6 +13,7 @@ func before_test() -> void:
 	_world = World.new(self)
 	var bold := WgNature.new()
 	bold.id = &"bold"
+	bold.number = 1
 	_world.natures.register(bold)
 	(_world.species.find(&"aquamon") as WgSpecies).number = 7
 	(_world.species.find(&"leafmon") as WgSpecies).forms[0].hatch_steps = 2560
@@ -156,6 +157,7 @@ func test_an_egg_of_a_form_with_no_steps_still_is_an_egg() -> void:
 func test_nothing_is_given_while_the_party_and_the_boxes_are_full() -> void:
 	_world.boxes.config().count = 1
 	_world.boxes.config().size = 1
+	_world.boxes.config().grows = false
 	for _i in 7:
 		_world.party.receive(_world.make(&"plainmon"))
 	assert_bool(_world.party.can_give("aquamon")).is_false()

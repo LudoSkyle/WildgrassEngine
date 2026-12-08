@@ -160,16 +160,11 @@ func _picture(path: String) -> Texture2D:
 	if path.is_empty():
 		return null
 	if not _read.has(path):
-		var image := (
-			Image.load_from_file(path)
-			if not ResourceLoader.exists(path) and FileAccess.file_exists(path)
-			else null
-		)
-		_read[path] = (
-			ImageTexture.create_from_image(image) if image != null else load(path) as Texture2D
-			if ResourceLoader.exists(path)
-			else null
-		)
+		var texture: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path) else null
+		if texture == null and FileAccess.file_exists(path):
+			var image := Image.load_from_file(path)
+			texture = ImageTexture.create_from_image(image) if image != null else null
+		_read[path] = texture
 	return _read[path] as Texture2D
 
 
