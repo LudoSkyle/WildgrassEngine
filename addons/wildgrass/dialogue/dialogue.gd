@@ -33,6 +33,7 @@ const OPTIONS: Array[String] = [
 	"speaker",
 	"speaker_color",
 	"portrait",
+	"inset",
 	"style",
 	"speaker_style",
 	"place",
@@ -54,8 +55,9 @@ const OPTIONS: Array[String] = [
 ## Properties a message may set in its own words, each language its own:
 ## `[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]`,
 ## `[portrait=name,x,opacity,mirror]` (all but the name optional; again for
-## more); and `[money]`, the player's money shown beside the box.
-const PROPERTIES: Array[String] = ["speaker", "speaker_color", "align", "portrait"]
+## more); `[inset=name]`, a picture inside the frame, the text beside it;
+## and `[money]`, the player's money shown beside the box.
+const PROPERTIES: Array[String] = ["speaker", "speaker_color", "align", "portrait", "inset"]
 const FLAGS: Array[String] = ["money"]
 const ALIGNS: Array[String] = ["left", "center", "right"]
 const PLACES: Array[String] = ["bottom", "top", "middle"]
@@ -557,6 +559,11 @@ func _take_properties(text: String, options: Dictionary) -> String:
 					var listed: Array = WgMessageBox.portraits_of(options.get("portrait"))
 					listed.append(asked)
 					options["portrait"] = listed
+			"inset":
+				if value.strip_edges().is_empty():
+					log.warn(&"dialogue", "inset has no picture")
+				else:
+					options["inset"] = value.strip_edges()
 	return result + text.substr(from)
 
 
@@ -632,6 +639,9 @@ func _checked(options: Dictionary) -> Dictionary:
 		for each: Variant in portrait:
 			if not each is Dictionary:
 				log.warn(&"dialogue", "portrait %s in a list is not a dictionary" % [each])
+	var inset: Variant = checked.get("inset", "")
+	if not (inset is Texture2D or inset is String or inset is StringName):
+		log.warn(&"dialogue", "inset %s is not a picture" % [inset])
 	for asked: Dictionary in WgMessageBox.portraits_of(portrait):
 		var picture: Variant = asked.get("picture")
 		if not (picture is Texture2D or picture is String or picture is StringName):

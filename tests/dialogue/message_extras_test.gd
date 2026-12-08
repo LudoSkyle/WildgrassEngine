@@ -450,3 +450,93 @@ func test_a_portrait_wrongly_asked_is_logged_and_left_out() -> void:
 	]
 	assert_array(kept).is_equal([ann, false, 1.0, 1.0, 1.0, false, false])
 	assert_float(_portrait(4).self_modulate.a).is_equal_approx(2.0 / 255.0, 0.0001)
+
+
+func _lines() -> int:
+	return int(_box().get(&"_lines"))
+
+
+## Reads the message shown to its end, page after page.
+func _read_through() -> void:
+	var done := [false]
+	_world.dialogue.message_finished.connect(func() -> void: done[0] = true, CONNECT_ONE_SHOT)
+	for _step in 20:
+		if done[0]:
+			return
+		_box().advance(10.0)
+		_press("ui_accept")
+
+
+func test_an_inset_stands_in_the_frame_the_text_beside_it_then_goes() -> void:
+	# The graphics folder set before the box opens.
+	_graphic("city/none.tres", 1)
+	var words := "Where books teach you how to write them, page after page. ".repeat(3)
+	_world.dialogue.say(words)
+	var plain := _lines()
+	_read_through()
+	var text := _box().get_node("Frame/Margin/Text") as RichTextLabel
+	var width := int(text.size.x / 2)
+	var map := _graphic("city/library.tres", width)
+	_world.dialogue.say(words, {"inset": "city/library.tres"})
+	var inset := _box().get_node("Inset") as TextureRect
+	assert_bool(inset.visible).is_true()
+	assert_object(inset.texture).is_same(map)
+	assert_that(inset.get_global_rect()).is_equal(
+		Rect2(text.get_global_rect().position, Vector2(width, 10))
+	)
+	assert_float(text.get_theme_stylebox(&"normal").get_margin(SIDE_LEFT)).is_equal(
+		width + _box().inset_gap
+	)
+	# Its lines counted at the narrower width.
+	assert_int(_lines()).is_greater(plain)
+	_read_through()
+	_world.dialogue.say(words)
+	assert_bool(inset.visible).is_false()
+	assert_bool(text.has_theme_stylebox_override(&"normal")).is_false()
+	assert_int(_lines()).is_equal(plain)
+	assert_array(_world.logged).is_empty()
+
+
+func test_an_inset_widens_the_text_s_own_style_its_scene_s_kept() -> void:
+	var scene := (
+		(load("res://addons/wildgrass/dialogue/message_box.tscn") as PackedScene).instantiate()
+	)
+	var own := StyleBoxEmpty.new()
+	own.content_margin_left = 5
+	(scene.get_node("Frame/Margin/Text") as Control).add_theme_stylebox_override(&"normal", own)
+	var packed := PackedScene.new()
+	packed.pack(scene)
+	scene.free()
+	var path := _world.sandbox.root + "own_box.tscn"
+	ResourceSaver.save(packed, path)
+	_world.screens.set_scene(&"message_box", path)
+	var map := _graphic("city/library.tres", 20)
+	_world.dialogue.say("Library.", {"inset": map})
+	var text := _box().get_node("Frame/Margin/Text") as Control
+	assert_float(text.get_theme_stylebox(&"normal").get_margin(SIDE_LEFT)).is_equal(
+		5 + 20 + _box().inset_gap
+	)
+	_box().advance(10.0)
+	_press("ui_accept")
+	_world.dialogue.say("Plain.")
+	assert_float(text.get_theme_stylebox(&"normal").get_margin(SIDE_LEFT)).is_equal(5.0)
+
+
+func test_an_inset_named_in_the_words_and_one_wrongly_asked() -> void:
+	var map := _graphic("city/library.tres", 20)
+	_world.dialogue.say("Library.[inset=city/library.tres]")
+	var inset := _box().get_node("Inset") as TextureRect
+	assert_object(inset.texture).is_same(map)
+	_box().advance(10.0)
+	_press("ui_accept")
+	_world.dialogue.say("Hi.[inset=]", {"inset": 3})
+	assert_bool(inset.visible).is_false()
+	_box().advance(10.0)
+	_press("ui_accept")
+	_world.dialogue.say("Lost.", {"inset": "city/lost"})
+	assert_bool(inset.visible).is_false()
+	var text := _box().get_node("Frame/Margin/Text") as Control
+	assert_bool(text.has_theme_stylebox_override(&"normal")).is_false()
+	assert_array(_world.logged.slice(0, 2)).is_equal(
+		["WARN inset 3 is not a picture", "WARN inset has no picture"]
+	)

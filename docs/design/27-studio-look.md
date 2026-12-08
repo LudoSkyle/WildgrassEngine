@@ -1101,14 +1101,52 @@ as the reference cuts the name's window; without one, the name's window
 stays `StudioName`, in the `message` skin.
 
 The scripts' words (`message_window` in Studio's script context) come
-with the scripts' scene; skins that are not a frame of the box (`m_21`,
-`m_22`, the cities') with the city images.
+with the scripts' scene.
+
+## Step 15: city images
+
+A message's `:[city=name]:` shows a picture of Studio's
+`graphics/pictures/` inside the box, at its left, the text beside it, as
+the reference's city images (the library's sign). The engine gives every
+game the same (feature 4: `inset`, `[inset=name]`); the importer writes
+`[inset=pictures/name]` and copies the picture into the game's graphics
+folder, once.
+
+- **Where**: at the frame's top left, inside its builder's margins (16, 8
+  for the message box's), wherever the box stands; Studio's text, raised
+  to its line (step 4), does not move it.
+- **The text** beside it, `border` (2) further: 60 + 2 pixels right for
+  the library's 60-pixel picture. Its lines are counted at that width, its
+  shadows moved with it.
+- **Fades in** with the text (step 11); the next message without one hides
+  it.
+
+**A skin no frame names** (a script's `m_21`, `m_22`, the cities'
+windows): the box's frame, its speaker's window and its choices are cut in
+it as the frames' are (its builder, an `m_` skin's choices 10 pixels
+wider), made once for the look; the next message in a frame's skin takes
+the theme's again.
+
+### Against Studio's picture
+
+`ville-a` (the library, `m_21`): the picture's 60 × 32 at (18, 198), the
+text's first letter at x 80, as here. `ville-suivant-a`: the next message
+in the plain frame, its text back at x 18. The Sample shows `m_21` once
+the scripts' words (`message_window`, step 14) are there; until then the
+library's message stands in the plain frame, its picture and text as
+here.
+
+### What we do better
+
+- **Centred or right-aligned beside a picture**: the reference takes the
+  picture's width away twice when it centres (the text half of it too far
+  left) and not at all when it aligns right (the text stops that far from
+  the edge); here both keep to the room left.
 
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
   with the shops.
-- City images: a later step.
 - The menu's trainer card entry: with the trainer card.
 - The crossfades between screens (Studio's 16 frames into a screen, 8
   back to the menu): a step of their own, for every screen.
@@ -1169,6 +1207,12 @@ pictures taken during the slides.
 
 ## Tests
 
+City images: the picture at the frame's corner inside its builder's
+margins, at the bottom and the top, the text and its shadow 62 pixels
+right, gone with the next message; a skin no frame names on the frame, the
+speaker's window and the choices (10 wider), the theme's again after;
+`city` read as an inset, its picture kept to copy, one without a name
+counted.
 A script's window: each frame's skin a speaker's window cut by its
 builder, without the choices' width; the speaker's window in a skin for
 one message, then `StudioName` again.

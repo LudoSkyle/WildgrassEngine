@@ -49,11 +49,13 @@ func _alphas(box: WgMessageBox) -> Array[float]:
 func test_the_text_and_the_windows_beside_the_frame_appear_the_frame_at_once() -> void:
 	var box := _faded_box(0.2, 0.0)
 	var portrait := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGBA8))
-	_world.dialogue.say("Two.", {"speaker": "Malo", "portrait": portrait})
+	_world.dialogue.say("Two.", {"speaker": "Malo", "portrait": portrait, "inset": portrait})
 	box.set_process(false)
 	assert_array(_alphas(box)).is_equal([1.0, 0.0, 0.0, 0.0])
 	box.advance(0.05)
 	assert_array(_alphas(box)).is_equal([1.0, 0.25, 0.25, 0.25])
+	# The inset picture in the frame fades in with the text.
+	assert_float((box.get_node("Inset") as CanvasItem).modulate.a).is_equal(0.25)
 	box.advance(0.2)
 	assert_array(_alphas(box)).is_equal([1.0, 1.0, 1.0, 1.0])
 	# The next message of the conversation: shown at once.
