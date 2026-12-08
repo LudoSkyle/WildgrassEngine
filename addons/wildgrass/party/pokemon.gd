@@ -30,6 +30,8 @@ const GROWN_STATS: Array[StringName] = [
 ]
 ## Below this, the code's low 16 bits make it shiny: 1 in 4096.
 const SHINY_RATE := 16
+## The most friendship a Pokémon has.
+const MOST_FRIENDSHIP := 255
 
 @export var species: StringName = &""
 @export var form := 0
@@ -50,8 +52,10 @@ const SHINY_RATE := 16
 @export var status: StringName = &""
 ## How long its status lasts (sleep), or has (toxic).
 @export var status_count := 0
-## 0 to 255.
-@export var friendship := 0
+## 0 to `MOST_FRIENDSHIP`: a value outside is kept within, whoever sets it.
+@export var friendship := 0:
+	set(value):
+		friendship = clampi(value, 0, MOST_FRIENDSHIP)
 @export var ability: StringName = &""
 ## Which of its species' abilities: 0, 1, or 2 (hidden); -1: given.
 @export var ability_index := -1

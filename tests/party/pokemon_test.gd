@@ -706,3 +706,15 @@ func test_a_ribbon_is_worn_once_and_taken_off_with_its_title() -> void:
 	assert_array([pichu.ribbons, pichu.title_ribbon]).is_equal([[&"champion"], &"champion"])
 	pichu.remove_ribbon(&"champion")
 	assert_array([pichu.ribbons, pichu.title_ribbon]).is_equal([[], &""])
+
+
+func test_a_pokemon_keeps_its_friendship_within_its_bounds_whoever_sets_it() -> void:
+	var pokemon := WgPokemon.new()
+	pokemon.friendship = WgPokemon.MOST_FRIENDSHIP - 2
+	pokemon.friendship += 10
+	assert_int(pokemon.friendship).is_equal(WgPokemon.MOST_FRIENDSHIP)
+	pokemon.friendship = 3
+	pokemon.friendship -= 10
+	assert_int(pokemon.friendship).is_equal(0)
+	# A save written by hand, or by an older game, is kept within too.
+	assert_int(WgPokemon.from_data({"friendship": 999}).friendship).is_equal(255)

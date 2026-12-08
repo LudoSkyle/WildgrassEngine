@@ -27,7 +27,7 @@ var loyalty: int:
 	get:
 		return pokemon.friendship
 	set(value):
-		pokemon.friendship = clampi(value, 0, 255)
+		pokemon.friendship = value
 var shiny: bool:
 	get:
 		return pokemon.is_shiny()
