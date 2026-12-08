@@ -18,10 +18,9 @@ func _ready() -> void:
 
 ## Takes the picture shown now, at once: nothing to wait for.
 func cover() -> void:
-	var shown := get_viewport().get_texture()
-	var image := shown.get_image() if shown != null else null
-	if image != null and not image.is_empty():
-		_picture.texture = ImageTexture.create_from_image(image)
+	var shown := WgScreensService.picture_shown(get_viewport())
+	if shown != null:
+		_picture.texture = shown
 
 
 func uncover() -> void:

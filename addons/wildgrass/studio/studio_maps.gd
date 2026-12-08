@@ -14,6 +14,7 @@ const _StudioMapMedia := preload("res://addons/wildgrass/studio/studio_map_media
 const _StudioMapEvents := preload("res://addons/wildgrass/studio/studio_map_events.gd")
 const _StudioMapConfigs := preload("res://addons/wildgrass/studio/studio_map_configs.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
+const _StudioSave := preload("res://addons/wildgrass/studio/studio_save.gd")
 ## The engine's cell, and Studio's tiles: 16 px pictures drawn doubled.
 const CELL := _StudioTiled.CELL
 ## The scene nodes of the special layers, in tree order: the last is read
@@ -390,12 +391,11 @@ func import_map(symbol: String) -> bool:
 			)
 		root.add_child(node)
 	_own(root, root)
-	var scene := PackedScene.new()
-	if scene.pack(root) != OK:
-		problems.append("%s: the scene cannot be packed" % symbol)
-		root.free()
-		return false
+	var scene := _StudioSave.pack(root)
 	root.free()
+	if scene == null:
+		problems.append("%s: the scene cannot be packed" % symbol)
+		return false
 	DirAccess.make_dir_recursive_absolute(target_folder)
 	return ResourceSaver.save(scene, target_folder.path_join("%s.tscn" % symbol)) == OK
 
@@ -442,7 +442,7 @@ func tile_set_path() -> String:
 func save_tile_set() -> bool:
 	var tile_set := tile_set()
 	tile_set.set_meta(&"studio_sources", _sources.duplicate())
-	return ResourceSaver.save(tile_set, tile_set_path()) == OK
+	return _StudioSave.save(tile_set, tile_set_path()) == OK
 
 
 ## The events of the maps `symbols`, written into their scenes by

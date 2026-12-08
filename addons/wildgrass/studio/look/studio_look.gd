@@ -4,6 +4,9 @@ extends RefCounted
 
 const _ShadowShader := preload("res://addons/wildgrass/studio/look/studio_shadow.gdshader")
 const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
+## Seconds the reference takes from one screen to another: its transition
+## of 16 ticks, the screen it leaves held still and mixed into the new one.
+const CROSSFADE := 16.0 / 60.0
 ## Where the copies of a text stand for Studio's shadow, beside Godot's own
 ## (1, 1).
 const SHADOW_COPIES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]

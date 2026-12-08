@@ -3,6 +3,7 @@
 extends RefCounted
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 
 
 ## `battler` gets back `amount` HP (at least 1, up to its most; a fainted
@@ -23,15 +24,24 @@ static func heal(
 	return event.to - event.from
 
 
-## `user` gets back `dealt` / `factor` HP of the damage it gave `target`,
-## at least 1, then "{target} had its energy drained!"; nothing when full,
-## as the reference's. The HP given.
+## `user` gets back `dealt` / `factor` HP of the damage its `move` gave
+## `target`, times the effects' of both (`on_pre_drain`: Big Root, nothing
+## drawn), at least 1, then "{target} had its energy drained!"; nothing
+## when full, as the reference's. The HP given.
 static func drain(
-	battle: WgBattle, user: WgBattler, target: WgBattler, dealt: int, factor: float
+	battle: WgBattle,
+	user: WgBattler,
+	target: WgBattler,
+	dealt: int,
+	factor: float,
+	move: WgMove = null
 ) -> int:
 	if dealt <= 0 or not user.is_alive() or user.hp >= user.max_hp:
 		return 0
-	var given := heal(battle, user, maxi(floori(dealt / factor), 1), "")
+	var multiplier := 1.0
+	for effect in _BattleField.each_effects(battle, [user, target], false):
+		multiplier *= effect.on_pre_drain(battle, user, target, move)
+	var given := heal(battle, user, maxi(floori(dealt * multiplier / factor), 1), "")
 	battle.say("wg.battle.drained", {"pokemon": target.name()}, target)
 	return given
 

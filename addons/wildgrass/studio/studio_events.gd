@@ -489,7 +489,9 @@ func gather_text_variables(lists: Array) -> void:
 
 ## The GDScript of Studio's Ruby `ruby`, a condition's (`condition`) or
 ## a script's lines: the body the project wrote by hand; "" if it has
-## none, its file to write made. The engine translates no Ruby.
+## none, its file to write made. A file the project wrote whose function
+## cannot be taken is a problem, and no file to write is made beside it.
+## The engine translates no Ruby.
 func translated(ruby: String, condition: bool) -> String:
 	var name := hash_of(ruby)
 	var own := scripts_folder.path_join(name + ".gd")
@@ -498,19 +500,29 @@ func translated(ruby: String, condition: bool) -> String:
 		if not body.is_empty():
 			_keep_texts_of(body)
 			return body
-		problems.append("%s: no %s() to take" % [own, "check" if condition else "run"])
+		problems.append(
+			(
+				"%s: no %s to take"
+				% [own, "check() returning one expression" if condition else "run()"]
+			)
+		)
+		return ""
 	_write_to_translate(name, ruby, condition)
 	return ""
 
 
-## Where the project writes the GDScript of `ruby`, for a message: its file
-## to write, or its hash with no scripts folder.
+## Where the project writes the GDScript of `ruby`, for a message: its own
+## file if it wrote one, else its file to write; its hash with no scripts
+## folder.
 func to_write(ruby: String) -> String:
 	var name := hash_of(ruby) + ".gd"
+	if scripts_folder.is_empty():
+		return name
+	var own := scripts_folder.path_join(name)
 	return (
-		scripts_folder.path_join("to_translate").path_join(name)
-		if not scripts_folder.is_empty()
-		else name
+		own
+		if FileAccess.file_exists(own)
+		else scripts_folder.path_join("to_translate").path_join(name)
 	)
 
 

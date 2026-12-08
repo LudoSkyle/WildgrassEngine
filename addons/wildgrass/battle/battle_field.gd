@@ -71,6 +71,19 @@ static func move_refusal(battle: WgBattle, user: WgBattler, move: WgMove) -> Arr
 	return []
 
 
+## What lets `user`'s `move` go first in its priority (Quick Claw): the
+## first answer of its effects (`on_speed_bypass_check`), the events said
+## just before its action; empty when none does (step 6fc).
+static func first_in_priority(
+	battle: WgBattle, user: WgBattler, move: WgMove
+) -> Array[WgBattleEvent]:
+	for effect in each_effects(battle, [user]):
+		var said := effect.on_speed_bypass_check(battle, user, move)
+		if not said.is_empty():
+			return said
+	return []
+
+
 ## `battlers` by their raw speed, fastest first; a tie drawn (`ordered()`).
 static func by_speed(battle: WgBattle, battlers: Array[WgBattler]) -> Array[WgBattler]:
 	var speeds: Array[int] = []
@@ -268,7 +281,10 @@ static func start(battle: WgBattle) -> void:
 ## and item. Then `who`, gone, has its Pokémon's ability and its form's
 ## types back (a traced ability, Protean's type: step 6e'''b), once its
 ## own effects acted (a traced Regenerator heals it); not once the battle
-## is over.
+## is over. Last, as after an action, every effect on the field is told
+## (`on_post_action_event`: a White Herb after an Intimidate, step 6fc),
+## the battlers in their order on the field: nothing drawn, so a battle's
+## draws are the same as before.
 static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 	var both: Array[WgBattler] = [with]
 	if who != null and who != with:
@@ -284,6 +300,8 @@ static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 		var form := who.form_data()
 		if form != null:
 			who.types.assign(form.types)
+	for effect in each_effects(battle, battle.fighting(), false):
+		effect.on_post_action_event(battle)
 
 
 ## Every counter goes down, as the reference's: the field's, the sides',

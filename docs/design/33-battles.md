@@ -2377,23 +2377,50 @@ reference's class, but where *Step 6's choices* say otherwise.
 - Words `wg.battle.cannot_use` (19:911), `wg.battle.disabled` (19:592),
   `wg.battle.is_disabled` (19:595), `wg.battle.disable_ended` (19:598).
 
-**Batch 6fc, as planned.** The items of the turn, a pull request of its
-own after 6fb:
-- Quick Claw: a draw of 20 % for each battler holding it, each turn,
-  in its priority; a success acts first in its priority, and "{pokemon}'s
-  {item} let it move first!" (19:1031-1033) just before its action.
-- A hook `on_pre_drain(battle, user, target, move)`: Big Root × 1.3 to a
-  drain of the holder's moves.
-- White Herb: after any drop of the holder's stages (and Intimidate's on
-  entering), a stage below 0: the item's banner, "{pokemon} returned its
-  status to normal using its {item}!" (19:1016-1018), every lowered
-  stage back at 0, the herb used up.
-- Persim Berry: the holder confused: the berry's use (the bag's rule,
-  `item_rules.gd`, through the battle's `heal` item use) cures it, "{pokemon}
-  snapped out of its confusion." (19:351-353, `wg.battle.snapped_out`),
-  the berry used up.
-- A Mega Stone never changes hands from its own species
-  (`held_by_species`: Latias's Latiasite, Latios's Latiosite).
+**Batch 6fc, as built.** The items of the turn:
+- A hook `on_speed_bypass_check(battle, user, move)`: the events that
+  let `user`'s move go first in its priority this turn; the battler's
+  effects asked as the turn's actions are made (`first_in_priority()` of
+  `battle_field.gd`). Sorted after the priority, before the Speed; the
+  events said just before its action.
+- Quick Claw: 2 times in 10, drawn for its holder only (no draw without
+  one): "{pokemon}'s {item} let it move first!" (19:1031-1033), no
+  banner. The reference draws for one battler at most, never the first
+  in order, and says it as the turn starts.
+- A hook `on_pre_drain(battle, user, target, move)` of both's effects,
+  nothing drawn: their product times the HP drained, rounded down after,
+  as the reference's. Big Root: × 1.3 to its holder's moves.
+- After each entry onto the field, as after each action, every effect
+  on the field is told (`on_post_action_event`, at the end of `enter()`
+  of `battle_field.gd`).
+- White Herb: then, the holder standing on the field with a stage below
+  0 (an Intimidate as it enters, faster or slower; a Growl): the item's
+  banner, "{pokemon} returned its status to normal using its {item}!"
+  (19:1016-1018), every lowered stage at 0 (the raised ones kept), the
+  herb used up.
+- Persim Berry (`items/cure_berry.gd`): as the holder, standing, is given
+  a status its berry cures (its data's `statuses`: confusion), the berry
+  used up, then its use, Pluck's (`eat()` of `battle_items.gd`: the bag's
+  `heal` use, `item_rules.gd` untouched): "{pokemon} snapped out of its
+  confusion." (19:351-353). No banner, as the reference's.
+- A Mega Stone: `can_lose()` keeps on its holder the item one of its
+  form's evolutions asks by its `mega` condition, as the reference's
+  `holds_own_megastone?`; no list of species.
+- Words `wg.battle.quick_claw` (19:1031) and `wg.battle.white_herb`
+  (19:1016).
+
+**Batch 6g, as built.** What was left of step 6's abilities:
+- Illuminate: already there with feature 31 (the encounters' steps ×
+  0.5, `encounters_config.gd`); nothing in battle, as the reference's.
+- Honey Gather (`gather_honey()` of `battle_items.gd`, from `_finish()`):
+  as a battle ends but in a defeat (won, fled, caught, blown away), each
+  of the player's Pokémon whose own ability (its Pokémon's) is Honey
+  Gather, holding nothing after the battle (`kept_item`), draws: below
+  half its level in 100, it keeps Honey (`honey`). An egg draws but
+  finds none, as the reference's; no draw otherwise. No words.
+- Studio's French plural branch of a held item's words (Quick Claw's,
+  White Herb's) said for one item, their `.wild` and `.foe` lines too
+  (`LABEL_SINGULAR` of `studio.gd`).
 
 ### Step 6's choices
 

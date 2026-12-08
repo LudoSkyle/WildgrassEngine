@@ -71,6 +71,10 @@ static func forget_selector(look_config: WgStudioLookConfig, language: String) -
 	return look_config.built[key]
 
 
+func _init() -> void:
+	crossfade = _Look.CROSSFADE
+
+
 func _on_open(args: Dictionary) -> void:
 	look = _Look.config_of(services.config)
 	theme = _Look.text_theme(look)
