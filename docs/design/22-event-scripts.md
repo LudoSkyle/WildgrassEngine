@@ -118,6 +118,7 @@ following Pokémon, the sheets' animations, emotions…
 |---|---|
 | `gv[26]`, `$game_variables[26]` | `gv(26)`; `gv[26] = 3` is `set_gv(26, 3)` (GDScript cannot index an object by a number) |
 | `gs[12]`, `$game_switches[12]` | `gs(12)`; `set_gs(12, true)` |
+| `$user_data[:wins]`, `$user_data[:wins][3] = true` | `user_data.value("wins")`; `user_data.set_value("wins.3", true)`, a list item by item (feature 23) |
 | `gp`, `$game_player` | `gp`: the player as Studio sees it (`x`, `y` from its map's origin, `direction` 2, 4, 6 or 8) |
 | `ge`, `ge(3)`, `get_character(3)` | `ge()`, `ge(3)`, `get_character(3)` |
 | a method ending in `?` | the same without it: `player_spotted(3)`, `bag.contain_item(&"potion")` |

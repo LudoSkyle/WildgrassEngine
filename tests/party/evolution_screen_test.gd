@@ -2,10 +2,9 @@ extends GdUnitTestSuite
 
 # The evolution screen (feature 29): what it says and plays, its
 # animation, cancel unless forced, nothing changed before it ends, the
-# moves taught over it; Studio's look of it.
+# moves taught over it. Studio's look of it: tests/studio/growing_look_test.gd.
 
 const World := preload("res://tests/support/walking_world.gd")
-const StudioEvolution := preload("res://addons/wildgrass/studio/look/studio_evolution_screen.gd")
 
 var _world: World
 var _audio: FakeAudio
@@ -233,41 +232,6 @@ func test_the_animation_whitens_alternates_and_shows_the_new_one() -> void:
 	screen.close()
 	# Nothing to show: it closes.
 	assert_bool(_world.screens.open(&"evolution", {"pokemon": nincada}).is_closed()).is_true()
-
-
-func test_studio_s_background_by_the_tag_under_the_player_snow_and_ice_each_their_own() -> void:
-	(
-		assert_array(
-			[
-				StudioEvolution.background_name("", true),
-				StudioEvolution.background_name("", false),
-				StudioEvolution.background_name("grass", false),
-				StudioEvolution.background_name("tall_grass", true),
-				StudioEvolution.background_name("snow", true),
-				StudioEvolution.background_name("ice", true),
-				StudioEvolution.background_name("road", true)
-			]
-		)
-		. is_equal(
-			[
-				"back_grass",
-				"back_building",
-				"back_tall_grass",
-				"back_taller_grass",
-				"back_snow",
-				"back_ice",
-				"back_grass"
-			]
-		)
-	)
-	var look := WgStudioLookConfig.new()
-	look.interface_folder = _world.sandbox.root + "graphics/interface/"
-	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "graphics/battlebacks")
-	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(
-		_world.sandbox.root + "graphics/battlebacks/back_cave.png"
-	)
-	assert_object(StudioEvolution.background_picture(look, "back_cave")).is_not_null()
-	assert_object(StudioEvolution.background_picture(look, "back_sea")).is_null()
 
 
 ## The audio service as the screen asks it: what it was asked, in order.

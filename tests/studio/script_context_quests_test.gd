@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 # Studio's words for events' scripts on the quests (feature 22): `quests`,
 # by Studio's numbers, the engine's quests underneath.
 
-const World := preload("res://tests/support/studio_script_world.gd")
+const World := preload("res://tests/studio/support/studio_script_world.gd")
 const StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 
 var _world: World

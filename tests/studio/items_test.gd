@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 const StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 
 const World := preload("res://tests/support/walking_world.gd")
-const StudioProject := preload("res://tests/support/studio_project.gd")
+const StudioProject := preload("res://tests/studio/support/studio_project.gd")
 
 var _world: World
 var _missing: Array[String] = []
