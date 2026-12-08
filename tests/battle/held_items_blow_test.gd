@@ -379,6 +379,39 @@ func test_focus_sash_holds_the_first_lethal_blow_of_many_only() -> void:
 	assert_str(_foe(battle).held_item).is_equal("")
 
 
+func test_a_magician_finds_no_sash_once_it_held_the_blow_back() -> void:
+	var battle := _battle([_mon(&"", [&"tackle"], &"magician")], [_mon(&"focus_sash", [&"splash"])])
+	_move(&"tackle").power = 400
+	var told := _told(_turn(battle))
+	assert_int(_foe(battle).hp).is_equal(1)
+	assert_str(_foe(battle).held_item).is_equal("")
+	assert_str(_own(battle).held_item).is_equal("")
+	assert_array(told).not_contains(["ability 0 magician"])
+
+
+func test_unburden_tells_the_sash_used_up_after_its_words() -> void:
+	var battle := _battle([_mon(&"", [&"tackle"])], [_mon(&"focus_sash", [&"splash"], &"unburden")])
+	_move(&"tackle").power = 400
+	var told := _told(_turn(battle))
+	var from := told.find("hp 1 %d" % -(_foe(battle).max_hp - 1))
+	assert_int(from).is_greater(-1)
+	assert_array(told.slice(from + 1, from + 4)).is_equal(
+		["item 1 focus_sash", "wg.battle.endured.wild", "ability 1 unburden"]
+	)
+	assert_int(told.count("ability 1 unburden")).is_equal(1)
+
+
+func test_focus_sash_at_1_max_hp_is_used_up_as_it_holds() -> void:
+	var battle := _battle([_mon(&"", [&"tackle"])], [_mon(&"focus_sash", [&"splash"])])
+	var foe := _foe(battle)
+	foe.max_hp = 1
+	foe.hp = 1
+	var told := _told(_turn(battle))
+	assert_int(foe.hp).is_equal(1)
+	assert_str(foe.held_item).is_equal("")
+	assert_array(told).contains(["item 1 focus_sash", "wg.battle.endured.wild"])
+
+
 # --- Rocky Helmet --------------------------------------------------------------
 
 

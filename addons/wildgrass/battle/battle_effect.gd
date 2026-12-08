@@ -159,8 +159,9 @@ func escape_refusal(_battle: WgBattle, _battler: WgBattler, _running: bool) -> b
 
 
 ## The damage `move` of `user` is to deal `target`, changed (Endure); its
-## words, said after the HP, go in `said`. The end of turn's damage
-## doesn't come here.
+## words, said after the HP, go in `said`. Asked only as the blow is
+## dealt (an item may be used up); the end of turn's damage doesn't come
+## here.
 func damage_from_move(
 	_battle: WgBattle,
 	_target: WgBattler,
@@ -229,7 +230,8 @@ func defense_multiplier(
 
 ## The damage's last modifier, after the types' (Strong Jaw, Tinted
 ## Lens), as the reference's `mod3_multiplier`. `effectiveness`: how hard
-## the move hits the target's types (0.5: not very effective).
+## the move hits the target's types (0.5: not very effective). The damage
+## is reckoned only as the blow is dealt (a gem may be used up).
 func mod3_multiplier(
 	_user: WgBattler, _target: WgBattler, _move: WgMove, _effectiveness: float
 ) -> float:
