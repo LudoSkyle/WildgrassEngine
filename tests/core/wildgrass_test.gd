@@ -218,6 +218,15 @@ func test_game_time_advances_with_frames() -> void:
 	assert_float(engine.clock.seconds).is_greater(0.0)
 
 
+func test_the_screen_draws_the_day_s_tone_each_frame() -> void:
+	var engine := _start_engine()
+	add_child(engine)
+	engine.screen.day_tone = Vector4(9, 9, 9, 9)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_that(engine.screen.day_tone).is_equal(engine.daytime.map_tone())
+
+
 func test_berry_trees_follow_the_maps_the_events_and_the_frames_and_water_from_the_bag() -> void:
 	var engine := _start_engine()
 	add_child(engine)

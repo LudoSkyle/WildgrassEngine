@@ -2,11 +2,21 @@
 ## feature 23). The Studio layer's; nothing of the engine depends on it.
 extends RefCounted
 
+## The set of tones of the day (`tint_time_set`, feature 16):
+## `Wildgrass.daytime.tone_set`.
+var tint_time_set: StringName:
+	get:
+		return (_daytime.get_ref() as WgDaytimeService).tone_set
+	set(value):
+		(_daytime.get_ref() as WgDaytimeService).tone_set = value
+
 var _party: WeakRef
+var _daytime: WeakRef
 
 
-func _init(party: WgPartyService) -> void:
+func _init(party: WgPartyService, daytime: WgDaytimeService) -> void:
 	_party = weakref(party)
+	_daytime = weakref(daytime)
 
 
 ## Each one's HP, status and PP restored.

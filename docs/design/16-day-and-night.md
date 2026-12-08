@@ -3,8 +3,8 @@
 Status: implemented.
 
 The hour of the game, the moments of the day it falls in, the tint they
-give the maps outside, the lights that come on at night, and the story
-conditions that follow them.
+give the maps outside, the tone of the screen of a set of tones, the
+lights that come on at night, and the story conditions that follow them.
 
 ## The hour
 
@@ -59,6 +59,38 @@ night, a haze that fades): `day_tint` (the tint, white inside) and
 project does. `map_tint()` and `map_light()` give them; the tint is a
 `CanvasModulate` under the maps' host (`canvas_modulate`).
 
+## Sets of tones
+
+A game may tone the screen over the day as the reference does, with the
+screen's tone (feature 21: red, green and blue added, -255 to 255, gray 0
+to 255) rather than a tint multiplied: a gray dusk, a warm sunrise a
+multiplication cannot give. The config's `tone_sets`, name -> a set:
+
+- `tones`: marks `[hour, [red, green, blue, gray]]` in order;
+- `glide`: true, the tone glides minute by minute from a mark to the next
+  (the day going round); else each mark's tone holds until the next;
+- `keys`: the moments' own marks while the set is chosen (their flags,
+  values and `time:` following), else the config's `keys`.
+
+```gdscript
+Wildgrass.daytime.tone_set = &"platinum_daynight"   # kept in the save
+Wildgrass.daytime.tone(7.5)    # the set's tone at half past seven
+Wildgrass.daytime.map_tone()   # the tone shown now
+```
+
+- `tone_set`: the set chosen, saved with the game (the part `daytime`); a
+  new game takes the config's `tone_set` (empty: none, the tints alone, as
+  Pokémon Mirage). A set the config lacks is refused, logged.
+- Shown over the maps outside only, none inside. When the set's tone
+  changes it goes there over a third of a second (20 ticks, as the
+  reference); on another map, a new game or a game loaded it shows at once.
+- A scene's tone (command 223) is added to it and takes its place as it
+  comes (`screen.day_share`): the day's tone goes, and comes back as the
+  scene's goes neutral. The reference writes both into the same tone, so
+  the clock wipes a scene's tone at its next change; here it lasts.
+- The weather's tone is the weather's own (feature 17): a sunny day adds
+  the sun's over the set's, as it does over a tint.
+
 ## Lights at night
 
 `WgNightLight`, a `PointLight2D` the engine fills with a soft round glow
@@ -78,15 +110,34 @@ are scenes of the game with one inside.
 | `minutes_per_second` | 1 |
 | `moments`, `keys` | above |
 | `moment_flags` | none: moment -> the story flags on during it, the other moments' cleared (feature 31) |
+| `moment_values` | none: moment -> the story values set as it starts (`{"variable_17": 0}`) |
+| `tone_sets`, `tone_set` | none: above |
 
 ## A Studio project
 
 Studio keeps its day and night in its RPG Maker switches and variables and
-its tone sets in code, not in its data: a Studio project gets the engine's
-moments (or its own `daytime` config), the real hour as Studio uses by
-default. Its switches of the moments, read by its events and its wild
-groups: `moment_flags` (feature 31), switch 10 on and 11 day, 12 night, 13
-dawn, 14 dusk, from the Studio layer and written by the import.
+its tone sets in code, not in its data. The Studio layer gives them as the
+reference's (`studio_daytime.gd`), and the import writes them into the
+game's `daytime` config:
+
+- its switches of the moments, read by its events and its wild groups:
+  `moment_flags` (feature 31), switch 10 on and 11 day, 12 night, 13 dawn,
+  14 dusk; its variable 17 (`moment_values`): 0 night, 1 dusk, 2 dawn, 3
+  day;
+- its moments untinted (white), its tones doing the work, and its hours:
+  the night from 22, the dusk from 19, the day from 11, the dawn from 7;
+- its six sets: `default` (a new game's) and `summer`, its five tones (the
+  night, the dusk, the night after midnight, the day, the dawn) changing at
+  those hours; `fall` and `spring`, the same tones at 19, 17, 11 and 9;
+  `winter`, a tone each hour gliding, at 17, 16, 12 and 10 (the reference
+  calls its tones a trial); `platinum_daynight`, a tone each hour gliding.
+- The reference gives `platinum_daynight` no hours of its own: its moments
+  keep the default ones, and its night switch comes two hours after its
+  tones show the night. Ours follow its tones: the night from 20, the dusk
+  from 17, the day from 8, the dawn from 5.
+- The word `pokemon_party.tint_time_set` (`$pokemon_party.tint_time_set =
+  :platinum_daynight`) reads and sets `Wildgrass.daytime.tone_set`.
+- The real hour, as Studio uses by default.
 
 ## Pokémon Mirage, step by step
 
@@ -106,7 +157,6 @@ dawn, 14 dusk, from the Studio layer and written by the import.
 ## Later
 
 - Seasons, a calendar of months: when a game needs them.
-- Studio's switches of the moments: with the event importer.
 
 ## Tests
 
@@ -119,6 +169,14 @@ the tint and the light gliding and holding, the moment of the last mark,
 the day going round before the first mark and after the last; tints as
 text and numbers; a moment change told once; `time:` in a story
 condition; the game's own hour saved and a new game at its start; a wrong
-config corrected. A map outside tinted by the moment and its shade, inside
+config corrected. A set of tones gliding minute by minute and round the
+day, one holding each mark; none without a set, the tint alone; the tone
+outside shown at once then changing over a third of a second, halved by a
+scene's share, none inside, at once on another map, a new game and a game
+loaded; a set's own moments and each moment's values; the set chosen,
+refused when unknown, saved, a new game's from the config; a wrong set
+corrected; the Studio layer's six sets, hours, switches and variable 17,
+its platinum set's night with its tones, the word `tint_time_set`. A map
+outside tinted by the moment and its shade, inside
 or no map never; the shader globals once enabled; a night light coming on
 with the night, wavering, steady at 0, out by day, half at dusk's end.

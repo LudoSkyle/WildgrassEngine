@@ -259,7 +259,7 @@ screen:
 | Effect | As the reference | Drawn |
 |---|---|---|
 | **Tone** `tone(Vector4(red, green, blue, gray), seconds)`, each -255 to 255 (gray 0 to 255) | each tick a share of the way left (`(now × (d - 1) + target) / d`) | the map and its characters, under the pictures and the screens: red, green, blue added, gray the colours toward grey |
-| **Neutral tone** `tone(Vector4.ZERO, seconds)` | the reference goes back to its day and night tone | back to the day's tint (feature 16): while a tone is set, the day's tint is not applied; it fades back in as the tone fades out |
+| **Neutral tone** `tone(Vector4.ZERO, seconds)` | the reference goes back to its day and night tone | back to the day's tint or tone (feature 16): while a tone is set, the day's is not applied; it fades back in as the tone fades out |
 | **Flash** `flash(Color, seconds)` | its alpha down to 0 | over the map and the pictures |
 | **Shake** `shake(power, speed, seconds)`, 1 to 9 | RPG Maker's sideways swing, back to 0 at the end | the map and its characters move sideways; the pictures and the screens stay |
 | **Scroll** `scroll(direction, cells, speed)`, speed 1 to 6 (`2^speed / 128` cells a tick) | `start_scroll`: the view slides away from the player and stays there until a scroll brings it back; held within the map as the camera is | the camera's offset; `is_scrolling()` |

@@ -167,6 +167,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.species = species
 	events.screen = screen
 	events.weather = weather
+	events.daytime = daytime
 	berries = make(&"berries", WgBerriesService, [log, config, items, bag, daytime])
 	berries.follow(maps, events, dialogue)
 	events.berries = berries
