@@ -2302,6 +2302,76 @@ brings:
   Unburden sees it), `kept_item` too, as the reference's;
 - a Mega Stone never changes hands from its own species.
 
+**Batch 6f, in two pull requests.** 6fa, the items of a blow; 6fb, the
+items of a choice and of the turn, with Cursed Body. Each item as the
+reference's class, but where *Step 6's choices* say otherwise.
+
+**Batch 6fa, as planned.** The items a blow reads, and an item used up:
+- An item used up goes through `use_up(battle, holder)` of
+  `battle_items.gd`: `change_item()` to none (Unburden sees it), and
+  `kept_item` emptied too: lost after the battle, as the reference's.
+- A hook `mod2_multiplier(user, target, move)` of the effects of the
+  user and the target, after the critical hit and before the random
+  factor, as the reference's `calc_mod2`.
+- Life Orb: the holder's moves × 1.3 (`mod2_multiplier`); a blow it
+  dealt with a move (not to itself; not under Sheer Force's boost; not
+  with Magic Guard) marks it; after the action (`on_post_action_event`),
+  the holder standing loses 1/10 of its max HP, at least 1, "{pokemon}
+  is hurt by its {item}!" (19:1044-1046), the mark cleared; leaving the
+  field clears it too. No banner.
+- Choice Band, Choice Specs, Choice Scarf: Attack, Special Attack, Speed
+  × 1.5 (`stat_modifier`, after the stage, kept on a critical hit).
+  Assault Vest: Special Defense × 1.5. Their refusals: 6fb.
+- Wide Lens: the holder's moves' chance to hit × 1.1
+  (`chance_of_hit_multiplier`).
+- Sea Incense, Sharp Beak: the holder's Water, Flying moves × 1.2 in
+  power, by the type played (`base_power_multiplier`).
+- Electric Gem: the holder's first damaging Electric move (played type;
+  not a one-hit knock-out) that reaches a target: the item's banner,
+  × 1.3 (`mod3_multiplier`), the gem used up before the HP fall. On a
+  miss, an immunity or a status move, nothing shown, the gem kept.
+- Focus Sash: a move's blow that would knock out the holder at full HP
+  leaves it 1 HP (`damage_from_move`); then the item's banner, "{pokemon}
+  endured the hit!" (19:514-516, Endure's `wg.battle.endured`), the sash
+  used up. Not on poison,
+  weather, recoil.
+- Rocky Helmet: a contact move's blow on the holder (standing or not),
+  its user standing and not the holder: the item's banner, the user
+  loses 1/6 of its max HP, at least 1, "{pokemon} was hurt by the Rocky
+  Helmet!" (19:424-426); not with Magic Guard. At each blow.
+- Words `wg.battle.hurt_by_item` (19:1044) and `wg.battle.rocky_helmet`
+  (19:424).
+
+**Batch 6fb, as planned.** The items of a choice and of the turn:
+- A hook `on_move_disabled_check(battle, user, move)` of every battler
+  on the field's effects: a non-empty answer refuses `move`. The
+  player's choice is refused with the item's banner and "{pokemon}
+  cannot use {move}!" (19:911-913); the AI leaves it out; with nothing
+  left, Struggle. Used anyway (Encore…): "But it failed!".
+- Choice items: once the holder used a move since it came onto the
+  field (its history's last move but Struggle, a move tried counted),
+  the others are refused. Assault Vest: status moves refused.
+- Quick Claw: a draw of 20 % for each battler holding it, each turn,
+  in its priority; a success acts first in its priority, and "{pokemon}'s
+  {item} let it move first!" (19:1031-1033) just before its action.
+- A hook `on_pre_drain(battle, user, target, move)`: Big Root × 1.3 to a
+  drain of the holder's moves, and of Leech Seed's.
+- White Herb: once an action is over (`on_post_action_event`), and once
+  battlers came onto the field (Intimidate), the holder with a stage
+  below 0: the item's banner, "{pokemon} returned its status to normal
+  using its {item}!" (19:1016-1018), every lowered stage back at 0 (Shell
+  Smash's two), the herb used up.
+- Persim Berry: the holder confused: the berry's use (the bag's rule,
+  `item_rules.gd`, through the battle's `heal` item use) cures it, "{pokemon}
+  snapped out of its confusion." (19:351-353, `wg.battle.snapped_out`),
+  the berry used up. Not
+  under a foe's Unnerve.
+- Cursed Body (step 6e'): a move of another that hit the holder, 3
+  times in 10: that move disabled for 4 turns (Disable's effect, the
+  choice refused as above), its banner and Disable's words.
+- A Mega Stone never changes hands from its own species
+  (`held_by_species`: Latias's Latiasite, Latios's Latiosite).
+
 ### Step 6's choices
 
 These follow the main games where the reference is wrong (*Where the
@@ -2358,8 +2428,8 @@ reference is wrong*). Numbers follow the reference (decision 1).
 - A gem shows nothing and stays on a miss or a status move. The
   reference shows its banner.
 - Rocky Helmet says its line (19:424) and spares Magic Guard.
-- White Herb acts after any drop, Intimidate's on entering too. The
-  reference waits for the end of an action.
+- White Herb acts after an action, and after the entries too
+  (Intimidate's drop). The reference waits for the end of an action.
 - Big Root strengthens Leech Seed's drain.
 - Life Orb's recoil comes after hitting a Substitute too.
 - A Choice item's lock reads the last move other than Struggle. The
