@@ -507,6 +507,19 @@ func test_a_map_s_events_are_written_in_its_scene_their_sheets_and_common_events
 	)
 
 
+func test_the_pictures_messages_show_are_copied_once_where_the_box_finds_them() -> void:
+	_world.sandbox.write("graphics/battlers/Steven_SMA.png", "x")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "game/")
+	var shown := ["battlers/steven_sma", "battlers/lost"]
+	assert_array(_importer.media.write_message_pictures(shown)).is_equal(
+		[_world.sandbox.root + "game/battlers/steven_sma.png"]
+	)
+	assert_bool(_importer.problems.has("no picture graphics/battlers/lost.png")).is_true()
+	assert_array(_importer.media.write_message_pictures(shown)).is_empty()
+	# The messages they come from: the events' own.
+	assert_object(_importer.messages).is_same(_importer._events_reader().messages)
+
+
 func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 	for file: String in [
 		"graphics/pictures/Intro.png",

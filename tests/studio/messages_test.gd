@@ -140,6 +140,31 @@ func test_studio_s_plural_branches_and_item_plural_marks_as_the_reference_reads_
 	)
 
 
+func test_a_face_becomes_a_portrait_its_picture_kept_to_copy() -> void:
+	_sandbox.write(
+		"Data/Text/Dialogs/4.csv",
+		(
+			'en\n":[name=Ann ;face=160,steven_sma]:Hi."\n'
+			+ '":[face=-40, ann,300,true;face=1,bob,7,false]:Yo."\n":[face=5]:No."\n'
+		)
+	)
+	var said: Array[String] = []
+	for at in 3:
+		said.append(_messages.translations[_messages.text_of("4, %d" % at)]["en"])
+	# The name first, the engine's mirror for the reference's "true", the
+	# opacity held within 0 and 255.
+	var expected: Array[String] = [
+		"[speaker=Ann ][portrait=battlers/steven_sma,160]Hi.",
+		"[portrait=battlers/ann,-40,255,mirror][portrait=battlers/bob,1,7]Yo.",
+		"No.",
+	]
+	assert_array(said).is_equal(expected)
+	var pictures := _messages.pictures.keys()
+	pictures.sort()
+	assert_array(pictures).is_equal(["battlers/ann", "battlers/bob", "battlers/steven_sma"])
+	assert_dict(_messages.counts).is_equal({"message: a face without a picture": 1})
+
+
 func test_the_money_window_s_code_shows_the_money_beside_the_box() -> void:
 	_sandbox.write("Data/Text/Dialogs/4.csv", 'en,fr\n"Hi\\g there, \\\\g","\\GSalut"\n')
 	var key := _messages.text_of("4, 0")
@@ -151,13 +176,12 @@ func test_the_money_window_s_code_shows_the_money_beside_the_box() -> void:
 func test_what_the_engine_cannot_show_yet_is_counted_once_never_kept_as_code() -> void:
 	_sandbox.write(
 		"Data/Text/Dialogs/4.csv",
-		'en,fr\n"\\G:[face=0,x;city=y]:Cash\\^ \\spd[2]\\img[a,b,0,0]","\\GSous"\n'
+		'en,fr\n"\\G:[city=y]:Cash\\^ \\spd[2]\\img[a,b,0,0]","\\GSous"\n'
 	)
 	var key := _messages.text_of("4, 0")
 	assert_str(_messages.translations[key]["en"]).is_equal("[money]Cash ")
 	assert_dict(_messages.counts).is_equal(
 		{
-			"message: face": 1,
 			"message: city": 1,
 			"message: big text": 1,
 			"message: writing speed": 1,

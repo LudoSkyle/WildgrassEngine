@@ -18,7 +18,8 @@ const _NumberEntry := preload("res://addons/wildgrass/dialogue/number_entry.gd")
 @export var speaker: NodePath = ^"Speaker"
 ## The `Label` of the speaker's name.
 @export var speaker_name: NodePath = ^"Speaker/Name"
-## A `TextureRect` showing the portrait; optional.
+## A `TextureRect` showing the portrait; optional. More portraits are shown
+## in copies of it, after it.
 @export var portrait: NodePath = ^"Portrait"
 ## Shown while a written page waits for the key; optional.
 @export var waiting: NodePath = ^"Waiting"
@@ -88,6 +89,8 @@ var _range: Dictionary = {}
 var _entry := _NumberEntry.new()
 var _speaker_name: Label
 var _portrait: TextureRect
+## The `portrait` node, then its copies.
+var _portraits: Array[TextureRect] = []
 var _waiting: CanvasItem
 var _frame_height := 0.0
 var _options: Dictionary = {}
@@ -138,6 +141,8 @@ func _ready() -> void:
 	_speaker = get_node_or_null(speaker) as Control
 	_speaker_name = get_node_or_null(speaker_name) as Label
 	_portrait = get_node_or_null(portrait) as TextureRect
+	if _portrait != null:
+		_portraits = [_portrait]
 	_waiting = get_node_or_null(waiting) as CanvasItem
 	_choices = get_node_or_null(choices) as Control
 	_number = get_node_or_null(number) as Control
@@ -312,6 +317,28 @@ func shown_text() -> String:
 		return ""
 	var from := _text.get_line_range(_top).x
 	return _text.get_parsed_text().substr(from, maxi(_shown - from, 0)).strip_edges()
+
+
+## The portraits `value` asks (the `portrait` option), each a dictionary
+## `{"picture", "x", "opacity", "mirror"}`, all but the picture optional:
+## `value` is one picture (a `Texture2D`, or a file's name in the graphics
+## folder), one such dictionary, or an array of them.
+static func portraits_of(value: Variant) -> Array[Dictionary]:
+	var listed: Array = value if value is Array else ([] if value == null else [value])
+	var found: Array[Dictionary] = []
+	for each: Variant in listed:
+		if each is Dictionary:
+			found.append(each)
+		elif each != null:
+			found.append({"picture": each})
+	return found
+
+
+## Where the middle of `shown`, a portrait given an `x`, stands across the
+## box: `x` game pixels from the left, or from the right if negative.
+func portrait_middle(shown: TextureRect) -> float:
+	var x := float(shown.get_meta(&"x", 0.0))
+	return x if x >= 0.0 else size.x + x
 
 
 func _on_input(event: InputEvent) -> bool:
@@ -775,8 +802,7 @@ func _dress() -> void:
 		else:
 			_speaker_name.remove_theme_color_override(&"font_color")
 	if _portrait != null:
-		_portrait.texture = _options.get("portrait") as Texture2D
-		_portrait.visible = _portrait.texture != null
+		_show_portraits(portraits_of(_options.get("portrait")))
 	if _text != null:
 		_text.horizontal_alignment = (
 			{"center": HORIZONTAL_ALIGNMENT_CENTER, "right": HORIZONTAL_ALIGNMENT_RIGHT}
@@ -823,9 +849,15 @@ func _arrange(place: String) -> void:
 	var area := _frame.get_rect()
 	var below := place == "top"
 	var x := area.position.x + margin
-	if _portrait != null and _portrait.visible:
-		_portrait.position = Vector2(x, area.end.y if below else area.position.y - _portrait.size.y)
-		x += _portrait.size.x + margin
+	for shown: TextureRect in _portraits:
+		if not shown.visible:
+			continue
+		var top := area.end.y if below else area.position.y - shown.size.y
+		if shown.has_meta(&"x"):
+			shown.position = Vector2(portrait_middle(shown) - floorf(shown.size.x / 2.0), top)
+		else:
+			shown.position = Vector2(x, top)
+			x += shown.size.x + margin
 	if _speaker != null and _speaker.visible:
 		_speaker.reset_size()
 		_speaker.position = Vector2(x, area.end.y if below else area.position.y - _speaker.size.y)
@@ -855,13 +887,64 @@ func _show_money(shown: bool) -> void:
 		_money_amount.text = texts.label(money_amount_text, {"money": amount})
 
 
+## Each portrait asked in a portrait node, `portrait`'s copies made as
+## needed; the others hidden. A picture not found is left out.
+func _show_portraits(asked: Array[Dictionary]) -> void:
+	var shown := 0
+	for each: Dictionary in asked:
+		var texture := _picture(each.get("picture"))
+		if texture == null:
+			continue
+		if shown == _portraits.size():
+			var copy := _portrait.duplicate() as TextureRect
+			copy.name = "%s%d" % [_portrait.name, shown + 1]
+			_portraits[-1].add_sibling(copy)
+			_portraits.append(copy)
+		var showing := _portraits[shown]
+		showing.texture = texture
+		showing.flip_h = bool(each.get("mirror", false))
+		showing.self_modulate.a = clampf(float(each.get("opacity", 255)) / 255.0, 0.0, 1.0)
+		if each.has("x"):
+			showing.set_meta(&"x", float(each["x"]))
+		else:
+			showing.remove_meta(&"x")
+		showing.show()
+		shown += 1
+	for hidden in range(shown, _portraits.size()):
+		_portraits[hidden].hide()
+		_portraits[hidden].texture = null
+
+
+## A portrait's picture: `value` itself, or the file it names in the graphics
+## folder (`battlers/steven`, `.png` if no extension) or by its full path;
+## null, reported once, if there is none.
+func _picture(value: Variant) -> Texture2D:
+	if value is Texture2D:
+		return value
+	var named := str(value) if value is String or value is StringName else ""
+	if named.is_empty():
+		return null
+	var paths := services.paths if services != null else null
+	var path := named
+	if not named.contains("://") and paths != null:
+		path = paths.resolve(&"graphics", named)
+	if path.get_extension().is_empty():
+		path += ".png"
+	if ResourceLoader.exists(path, "Texture2D"):
+		return load(path) as Texture2D
+	if paths != null:
+		paths.report_missing(path, "message portrait")
+	return null
+
+
 ## What fades in as a conversation opens the box: its text and the
 ## windows beside the frame. A game's box may add its own.
 func _faded_in() -> Array[CanvasItem]:
 	var faded: Array[CanvasItem] = []
-	for node: CanvasItem in [_text, _speaker, _portrait, _money]:
+	for node: CanvasItem in [_text, _speaker, _money]:
 		if node != null:
 			faded.append(node)
+	faded.append_array(_portraits)
 	return faded
 
 
