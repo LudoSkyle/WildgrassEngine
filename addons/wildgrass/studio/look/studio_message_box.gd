@@ -8,6 +8,7 @@ const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Arrow := preload("res://addons/wildgrass/studio/look/studio_pause_arrow.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Pace := preload("res://addons/wildgrass/studio/look/studio_choice_pace.gd")
+const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 ## Studio's arrow: its top left this far from the frame's bottom right.
 const ARROW_FROM_CORNER := Vector2(13, 16)
 ## The cursor's alpha pulses over this many frames of 60.
@@ -192,8 +193,15 @@ func _show_number() -> void:
 		_build_number(_entry.digits)
 	var shown := _entry.places(" ")
 	for index in _places.size():
-		_places[index].text = shown[index]
-		_Look.follow_shadow(_places[index])
+		var figure := _places[index]
+		figure.text = shown[index]
+		# Centred by its ink, as the reference centres it.
+		figure.position.x = _Text.centred_x(
+			NUMBER_LEFT.size.x + index * (NUMBER_PLACE.size.x + NUMBER_SEPARATOR.size.x),
+			int(NUMBER_PLACE.size.x),
+			_Text.width_of(look, figure.text)
+		)
+		_Look.follow_shadow(figure)
 		_parts.set_color(
 			_places[index],
 			CHOSEN_COLOR if _entry.by_digit and index == _entry.chosen() else PLACE_COLOR
@@ -233,7 +241,7 @@ func _build_number(digits: int) -> void:
 				_number,
 				Vector2(place, 0),
 				int(NUMBER_PLACE.size.x),
-				HORIZONTAL_ALIGNMENT_CENTER,
+				HORIZONTAL_ALIGNMENT_LEFT,
 				PLACE_COLOR,
 				"0",
 				false,
