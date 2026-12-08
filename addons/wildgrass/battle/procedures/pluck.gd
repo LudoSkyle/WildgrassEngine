@@ -17,15 +17,19 @@ func effect_working(
 
 
 func deal_effect(
-	battle: WgBattle, user: WgBattler, _move: WgMove, targets: Array[WgBattler]
+	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
 ) -> bool:
 	for target in targets:
 		var berry := _BattleBag.item_of(battle, target.held_item)
-		if berry == null or not berry.data.has("berry") or not _Items.can_lose(battle, target):
+		if (
+			berry == null
+			or not berry.data.has("berry")
+			or not _Items.can_lose(battle, target, user)
+		):
 			continue
 		battle.say("wg.battle.ate_berry", {"pokemon": user.name(), "item": berry.name}, user)
 		_eat(battle, user, berry)
-		target.held_item = &""
+		_Items.change_item(battle, target, &"", user, move)
 		target.kept_item = &""
 	return true
 

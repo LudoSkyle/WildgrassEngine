@@ -23,14 +23,14 @@ func effect_working(
 
 
 func deal_effect(
-	battle: WgBattle, user: WgBattler, _move: WgMove, targets: Array[WgBattler]
+	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
 ) -> bool:
 	for target in targets:
 		if not _can_swap(target, battle, user):
 			continue
 		var item := target.held_item
-		target.held_item = user.held_item
-		user.held_item = item
+		_Items.change_item(battle, target, user.held_item, user, move)
+		_Items.change_item(battle, user, item, user, move)
 		battle.say("wg.battle.switched_items", {"pokemon": user.name()}, user)
 		if not item.is_empty():
 			battle.say(
@@ -49,6 +49,6 @@ static func _can_swap(target: WgBattler, battle: WgBattle, user: WgBattler) -> b
 	if user.held_item.is_empty() and target.held_item.is_empty():
 		return false
 	for holder: WgBattler in [user, target]:
-		if not holder.held_item.is_empty() and not _Items.can_lose(battle, holder):
+		if not holder.held_item.is_empty() and not _Items.can_lose(battle, holder, user):
 			return false
 	return true
