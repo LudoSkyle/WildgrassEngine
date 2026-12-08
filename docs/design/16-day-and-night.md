@@ -138,6 +138,9 @@ game's `daytime` config:
 - The word `pokemon_party.tint_time_set` (`$pokemon_party.tint_time_set =
   :platinum_daynight`) reads and sets `Wildgrass.daytime.tone_set`.
 - The real hour, as Studio uses by default.
+- A map is outside, its tone shown, as the reference's switch 20 says:
+  its zone lets the player fly from it and does not keep warps out
+  (`isFlyAllowed`, not `isWarpDisallowed`); written by the map importer.
 
 ## Pokémon Mirage, step by step
 
@@ -176,7 +179,8 @@ scene's share, none inside, at once on another map, a new game and a game
 loaded; a set's own moments and each moment's values; the set chosen,
 refused when unknown, saved, a new game's from the config; a wrong set
 corrected; the Studio layer's six sets, hours, switches and variable 17,
-its platinum set's night with its tones, the word `tint_time_set`. A map
+its platinum set's night with its tones, the word `tint_time_set`, a
+Studio map outside by its zone (`tests/studio/maps_test.gd`). A map
 outside tinted by the moment and its shade, inside
 or no map never; the shader globals once enabled; a night light coming on
 with the night, wavering, steady at 0, out by day, half at dusk's end.
