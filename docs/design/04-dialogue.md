@@ -16,6 +16,20 @@ if await Wildgrass.dialogue.confirm("Save the game?"):   # Yes / No, cancel = No
 	pass
 ```
 
+**Portraits**, one picture or several:
+
+```gdscript
+# One, beside the frame: a picture's name in the graphics folder…
+await Wildgrass.dialogue.say("Hello!", {"portrait": "faces/ann"})
+# …or a texture of the game's own.
+await Wildgrass.dialogue.say("Hello!", {"portrait": preload("res://ann_smiling.png")})
+# Several, each a dictionary: where (x), how clear (opacity), turned (mirror).
+await Wildgrass.dialogue.say("Look!", {"portrait": [
+	{"picture": "faces/ann", "x": 80},
+	{"picture": "faces/bob", "x": -80, "opacity": 128, "mirror": true},
+]})
+```
+
 - `say()` returns once the player has read the last page. `ask()` returns the
   index of the choice taken.
 - **The box stays open between messages**: it closes at the end of the frame
@@ -42,7 +56,7 @@ if await Wildgrass.dialogue.confirm("Save the game?"):   # Yes / No, cancel = No
 |---|---|---|
 | `speaker` | none | name shown beside the box, through `tr()` |
 | `speaker_color` | the label's | |
-| `portrait` | none | a picture shown beside the box: a `Texture2D`, or a file's name in the graphics folder (`faces/ann`, `.png` if none) or its full path; a dictionary `{"picture", "x", "opacity", "mirror"}` (all but the picture optional: its middle `x` game pixels from the left, or from the right if negative; 0 to 255; turned) ; or an array of them, for several |
+| `portrait` | none | one picture shown beside the box: a `Texture2D`, or a file's name in the graphics folder (`faces/ann`, `.png` if none); or several, an array of dictionaries `{"picture", "x", "opacity", "mirror"}` (all but the picture optional: its middle `x` game pixels from the left, or from the right if negative; 0 to 255; turned). See *Portraits* |
 | `style` | `Wildgrass.dialogue.style` | see the box |
 | `speaker_style` | the scene's | the speaker's frame: its `theme_type_variation` `MessageSpeaker_<style>` |
 | `place` | `bottom` | `top`, `middle` |
@@ -357,7 +371,7 @@ repeating, its places made again for another number, a range below 0 entered
 whole; the money beside the box, at the top right, its words and amount, `[money]`,
 hidden by the next message, fading in; portraits named in the words, several,
 each at its x (from the right if negative), opacity and mirror, the next
-message's own only, as options (one picture, a path, several, a copy made
+message's own only, as options (one picture by its name, a list of several, a copy made
 once), each fading in its opacity kept, wrong ones logged and left out;
 reading a sign,
 the player held, the key that ends a sign, walking away, sides, size and

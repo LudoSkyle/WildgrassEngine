@@ -385,19 +385,25 @@ func test_portraits_named_in_the_words_add_up_each_at_its_x_opacity_and_mirror()
 	assert_array(_world.logged).is_empty()
 
 
-func test_portraits_given_as_options_one_picture_a_path_or_several() -> void:
+func test_portraits_given_as_options_one_picture_or_a_list_of_several() -> void:
 	var ann := _graphic("faces/ann.tres", 10)
 	var bob := _graphic("faces/bob.tres", 7)
+	_world.dialogue.say("Hi.", {"portrait": "faces/bob.tres"})
+	assert_object(_portrait(1).texture).is_same(bob)
+	_press("ui_accept")
+	_press("ui_accept")
 	_world.dialogue.say(
-		"Hi.",
-		{"portrait": [_world.sandbox.root + "graphics/faces/bob.tres", {"picture": ann, "x": 50}]}
+		"Hi.", {"portrait": [{"picture": "faces/bob.tres"}, {"picture": ann, "x": 50}]}
 	)
 	assert_array([_portrait(1).texture, _portrait(2).texture]).is_equal([bob, ann])
 	assert_float(_portrait(2).get_meta(&"x")).is_equal(50.0)
 	# A third, once: a copy of the portrait after the others.
 	_press("ui_accept")
 	_press("ui_accept")
-	_world.dialogue.say("Three.", {"portrait": [ann, bob, &"faces/ann.tres"]})
+	_world.dialogue.say(
+		"Three.",
+		{"portrait": [{"picture": ann}, {"picture": bob}, {"picture": &"faces/ann.tres"}]}
+	)
 	assert_array([_portrait(1).texture, _portrait(2).texture, _portrait(3).texture]).is_equal(
 		[ann, bob, ann]
 	)
@@ -417,12 +423,13 @@ func test_a_portrait_wrongly_asked_is_logged_and_left_out() -> void:
 			"Hi.[portrait=,left][portrait=faces/ann.tres,left][portrait=faces/ann.tres,1,256]"
 			+ "[portrait=faces/ann.tres,1,-1][portrait=faces/ann.tres,1,2,flip]"
 		),
-		{"portrait": 3}
+		{"portrait": [{"picture": 3}, ann]}
 	)
 	assert_str(_box().shown_text()).is_empty()
 	_box().advance(10.0)
 	assert_str(_box().shown_text()).is_equal("Hi.")
 	var warned := [
+		"WARN portrait %s in a list is not a dictionary" % [ann],
 		"WARN portrait 3 is not a picture",
 		"WARN portrait ,left has no picture",
 		"WARN portrait faces/ann.tres,left: x left is not a number",

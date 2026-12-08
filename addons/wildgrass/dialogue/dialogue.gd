@@ -627,7 +627,12 @@ func _checked(options: Dictionary) -> Dictionary:
 	if checked.has("place") and str(checked["place"]) not in PLACES:
 		log.warn(&"dialogue", "unknown place '%s'; using bottom" % checked["place"])
 		checked["place"] = "bottom"
-	for asked: Dictionary in WgMessageBox.portraits_of(checked.get("portrait")):
+	var portrait: Variant = checked.get("portrait")
+	if portrait is Array:
+		for each: Variant in portrait:
+			if not each is Dictionary:
+				log.warn(&"dialogue", "portrait %s in a list is not a dictionary" % [each])
+	for asked: Dictionary in WgMessageBox.portraits_of(portrait):
 		var picture: Variant = asked.get("picture")
 		if not (picture is Texture2D or picture is String or picture is StringName):
 			log.warn(&"dialogue", "portrait %s is not a picture" % [picture])
