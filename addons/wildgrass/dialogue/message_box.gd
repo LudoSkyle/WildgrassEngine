@@ -7,6 +7,7 @@ extends WgScreen
 enum State { IDLE, WRITING, WAITING_KEY, PAGE_WRITTEN, SCROLLING, WRITTEN, HELD, CHOOSING, NUMBER }
 
 const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
+const _NumberEntry := preload("res://addons/wildgrass/dialogue/number_entry.gd")
 
 @export_group("Nodes")
 ## The box's frame; `style` sets its `theme_type_variation`.
@@ -29,8 +30,11 @@ const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
 @export var choice_cursor: NodePath = ^"Choices/Cursor"
 ## Shown with the number asked by `ask_number()`; optional.
 @export var number: NodePath = ^"Number"
-## The `Label` of that number.
+## The `Label` of that number, entered whole.
 @export var number_value: NodePath = ^"Number/Value"
+## A row holding one `Label`, the model of a place, for a number entered a
+## digit at a time; optional.
+@export var number_digits: NodePath = ^"Number/Digits"
 @export_group("")
 ## Places the frame by `place`, and the speaker, portrait and marker around
 ## it. Off: the scene's own layout is kept.
@@ -40,6 +44,12 @@ const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
 ## Gap between the frame and the choices or the number shown beside it, in
 ## game pixels.
 @export var beside_gap := 0.0
+## The number `ask_number()` asks entered a digit at a time, as Studio's:
+## left and right choose a place, up and down change it, the number held
+## within its range.
+@export var number_by_digit := false
+## The colour of the place chosen, a digit at a time.
+@export var chosen_digit_color := Color(1.0, 0.8, 0.25)
 
 ## The dialogue service that opened the box.
 var dialogue: WgDialogueService
@@ -50,9 +60,11 @@ var _text: RichTextLabel
 var _speaker: Control
 var _number: Control
 var _number_value: Label
+var _number_digits: Container
 ## `{"min", "max", "default"}` while a number is asked.
 var _range: Dictionary = {}
-var _value := 0
+## The number asked, as the keys move it.
+var _entry := _NumberEntry.new()
 var _speaker_name: Label
 var _portrait: TextureRect
 var _waiting: CanvasItem
@@ -106,6 +118,7 @@ func _ready() -> void:
 	_choices = get_node_or_null(choices) as Control
 	_number = get_node_or_null(number) as Control
 	_number_value = get_node_or_null(number_value) as Label
+	_number_digits = get_node_or_null(number_digits) as Container
 	if _number != null:
 		_number.hide()
 	if _choices != null:
@@ -278,25 +291,27 @@ func _on_input(event: InputEvent) -> bool:
 	return false
 
 
-## A key while a number is asked: confirm, cancel if allowed, up and down by
-## one, right and left by ten. True if the key is one of those.
+## A key while a number is asked: confirm, cancel, up and down, left and
+## right, as `_NumberEntry` takes them. True if the key is one of those.
 func _on_number_input(event: InputEvent) -> bool:
-	if dialogue.is_action(event, "confirm"):
-		_answer_number(_value)
-	elif dialogue.is_action(event, "cancel"):
-		if _options.get("can_cancel", true):
-			_answer_number(null)
-	elif dialogue.is_action(event, "up"):
-		_set_value(_value + 1)
-	elif dialogue.is_action(event, "down"):
-		_set_value(_value - 1)
-	elif dialogue.is_action(event, "right"):
-		_set_value(_value + 10)
-	elif dialogue.is_action(event, "left"):
-		_set_value(_value - 10)
-	else:
-		return false
-	return true
+	for key: String in ["confirm", "cancel", "up", "down", "left", "right"]:
+		if not dialogue.is_action(event, key):
+			continue
+		match _entry.press(key):
+			_NumberEntry.Outcome.CONFIRMED:
+				_answer_number(_entry.value)
+			_NumberEntry.Outcome.CANCELLED:
+				_answer_number(null)
+			_NumberEntry.Outcome.MOVED:
+				_show_number()
+		return true
+	return false
+
+
+## A number entered a digit at a time: left and right choose a place once
+## a press, as Studio's.
+func _repeats(key: String) -> bool:
+	return not (state == State.NUMBER and _entry.by_digit and key in ["left", "right"])
 
 
 ## A key while choosing: confirm, cancel if the question has a cancel
@@ -578,23 +593,52 @@ func _place_beside(node: Control) -> void:
 
 
 func _open_number() -> void:
-	if _number == null or _number_value == null:
+	if _number == null:
 		dialogue.log.error(&"dialogue", "%s: no number to ask in" % name)
 		_answer_number(null)
 		return
+	if number_by_digit and int(_range["min"]) < 0:
+		dialogue.log.warn(&"dialogue", "a number below 0 is entered whole, not a digit at a time")
 	state = State.NUMBER
-	_value = _range["default"]
-	_number_value.text = str(_value)
+	_entry.start(_range, number_by_digit, _options.get("can_cancel", true))
+	_show_number()
 	_number.show()
 	if arrange:
-		_place_beside(_number)
+		_place_number()
 
 
-## Moves the number, wrapping round its range.
-func _set_value(wanted: int) -> void:
-	var low: int = _range["min"]
-	_value = low + posmod(wanted - low, int(_range["max"]) - low + 1)
-	_number_value.text = str(_value)
+## Writes the number: whole in its `Label`, or a place a `Label` of
+## `number_digits`, each a digit or 0, the chosen one in
+## `chosen_digit_color`. A game's box may draw it otherwise.
+func _show_number() -> void:
+	if _number_value != null:
+		_number_value.visible = not _entry.by_digit
+		_number_value.text = str(_entry.value)
+	if _number_digits != null:
+		_number_digits.visible = _entry.by_digit
+	if not _entry.by_digit:
+		return
+	var places := _entry.places("0")
+	var cells := _number_digits.get_children()
+	for index in range(cells.size() - 1, places.size() - 1, -1):
+		var extra := cells[index]
+		_number_digits.remove_child(extra)
+		extra.queue_free()
+	for index in range(cells.size(), places.size()):
+		_number_digits.add_child(cells[0].duplicate())
+	for index in places.size():
+		var cell := _number_digits.get_child(index) as Label
+		cell.text = places[index]
+		if index == _entry.chosen():
+			cell.add_theme_color_override(&"font_color", chosen_digit_color)
+		else:
+			cell.remove_theme_color_override(&"font_color")
+
+
+## Against the frame's right edge: above it, below when the box is at the
+## top.
+func _place_number() -> void:
+	_place_beside(_number)
 
 
 func _answer_number(value: Variant) -> void:

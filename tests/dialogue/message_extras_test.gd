@@ -153,8 +153,133 @@ func test_a_number_that_cannot_be_cancelled_waits_for_confirm() -> void:
 		)
 	ask.call()
 	_box().advance(10.0)
+	_press("ui_up")
 	_press("ui_cancel")
 	assert_array(answers).is_empty()
+	assert_str(_number()).is_equal("1")
+	_press("ui_accept")
+	assert_array(answers).is_equal([1])
+
+
+func _places() -> Array[String]:
+	var shown: Array[String] = []
+	for cell: Node in _box().get_node("Number/Digits").get_children():
+		shown.append((cell as Label).text)
+	return shown
+
+
+## The place chosen, by the colour it is written in.
+func _chosen() -> int:
+	var cells := _box().get_node("Number/Digits").get_children()
+	for index in cells.size():
+		if (cells[index] as Label).has_theme_color_override(&"font_color"):
+			return index
+	return -1
+
+
+func test_a_number_by_digit_moves_its_chosen_place_and_holds_within_its_range() -> void:
+	var answers: Array = []
+	var ask := func() -> void:
+		answers.append(await _world.dialogue.ask_number("How many?", {"max": 250, "default": 7}))
+	ask.call()
+	_box().number_by_digit = true
+	_box().advance(10.0)
+	assert_bool((_box().get_node("Number/Value") as Control).visible).is_false()
+	assert_bool((_box().get_node("Number/Digits") as Control).visible).is_true()
+	assert_array(_places()).is_equal(["0", "0", "7"])
+	assert_int(_chosen()).is_equal(2)
+	_press("ui_up")
+	assert_array(_places()).is_equal(["0", "0", "8"])
+	_press("ui_left")
+	assert_int(_chosen()).is_equal(1)
+	_press("ui_up")
+	assert_array(_places()).is_equal(["0", "1", "8"])
+	_press("ui_left")
+	_press("ui_left")
+	assert_int(_chosen()).is_equal(0)
+	_press("ui_up")
+	_press("ui_up")
+	assert_array(_places()).is_equal(["2", "1", "8"])
+	_press("ui_up")
+	assert_array(_places()).is_equal(["2", "5", "0"])
+	_press("ui_down")
+	_press("ui_down")
+	_press("ui_down")
+	assert_array(_places()).is_equal(["0", "0", "0"])
+	_press("ui_right")
+	_press("ui_right")
+	_press("ui_right")
+	assert_int(_chosen()).is_equal(2)
 	_press("ui_up")
 	_press("ui_accept")
 	assert_array(answers).is_equal([1])
+
+
+func test_a_number_by_digit_cancelled_gives_null_or_goes_back_to_its_default() -> void:
+	var answers: Array = []
+	var ask := func(can_cancel: bool) -> void:
+		answers.append(
+			await _world.dialogue.ask_number(
+				"How many?", {"max": 99, "default": 4, "can_cancel": can_cancel}
+			)
+		)
+	ask.call(false)
+	_box().number_by_digit = true
+	_box().advance(10.0)
+	_press("ui_left")
+	_press("ui_up")
+	assert_array(_places()).is_equal(["1", "4"])
+	_press("ui_cancel")
+	assert_array(answers).is_empty()
+	assert_array(_places()).is_equal(["0", "4"])
+	_press("ui_accept")
+	ask.call(true)
+	_box().advance(10.0)
+	_press("ui_cancel")
+	assert_array(answers).is_equal([4, null])
+
+
+func test_a_number_by_digit_has_its_highest_s_places_its_cells_kept_in_the_box() -> void:
+	var ask := func(top: int) -> void: await _world.dialogue.ask_number("How many?", {"max": top})
+	ask.call(1234)
+	_box().number_by_digit = true
+	_box().advance(10.0)
+	assert_array(_places()).is_equal(["0", "0", "0", "0"])
+	_press("ui_left")
+	_press("ui_accept")
+	ask.call(99)
+	_box().advance(10.0)
+	# The units chosen again.
+	assert_array(_places()).is_equal(["0", "0"])
+	assert_int(_chosen()).is_equal(1)
+	var row := _box().get_node("Number/Digits")
+	await get_tree().process_frame
+	assert_int(row.get_child_count()).is_equal(2)
+	_press("ui_accept")
+
+
+func test_a_number_by_digit_below_0_is_entered_whole_and_logged() -> void:
+	_world.dialogue.ask_number("How many?", {"min": -5, "max": 5})
+	_box().number_by_digit = true
+	_box().advance(10.0)
+	assert_bool((_box().get_node("Number/Value") as Control).visible).is_true()
+	assert_bool((_box().get_node("Number/Digits") as Control).visible).is_false()
+	assert_str(_number()).is_equal("-5")
+	_press("ui_up")
+	assert_str(_number()).is_equal("-4")
+	assert_array(_world.logged).is_equal(
+		["WARN a number below 0 is entered whole, not a digit at a time"]
+	)
+
+
+func test_a_number_by_digit_repeats_up_and_down_held_not_left_and_right() -> void:
+	_world.dialogue.ask_number("How many?", {"max": 999})
+	_box().number_by_digit = true
+	_box().advance(10.0)
+	for action: String in ["ui_left", "ui_up"]:
+		Input.action_press(action)
+		_press(action)
+		_world.dialogue.repeat_keys(1.0)
+		Input.action_release(action)
+	assert_int(_chosen()).is_equal(1)
+	assert_array(_places()).is_equal(["0", "2", "0"])

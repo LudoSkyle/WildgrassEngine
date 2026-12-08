@@ -7,6 +7,7 @@ const World := preload("res://tests/support/walking_world.gd")
 const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const Source := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
 const Arrow := preload("res://addons/wildgrass/studio/look/studio_pause_arrow.gd")
+const StudioText := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 
 var _world: World
@@ -501,6 +502,7 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 	for picture: String in [
 		"interface/menu_button",
 		"interface/menu_icons",
+		"interface/numin_bg",
 		"interface/bag_selector",
 		"interface/bag/arrow",
 		"interface/bag/unused",
@@ -533,7 +535,9 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 	# Only the interface pictures Studio's screens use.
 	(
 		assert_array(Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/")))
-		. contains_exactly_in_any_order(["menu_button.png", "menu_icons.png", "types_fr.png"])
+		. contains_exactly_in_any_order(
+			["menu_button.png", "menu_icons.png", "numin_bg.png", "types_fr.png"]
+		)
 	)
 	# In their folders: the bag's, the key buttons', the Cancel line's icon.
 	(
@@ -612,3 +616,120 @@ func test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_di
 			"scroll_speed": 60.0
 		}
 	)
+
+
+## A Studio box asking a number up to `top`, written, with Studio's
+## `numin_bg` and colours and a font of ascent 10.
+func _studio_number(top: int, place: String) -> WgStudioMessageBox:
+	var interface := _world.sandbox.root + "graphics/interface/"
+	DirAccess.make_dir_recursive_absolute(interface)
+	Image.create(162, 44, false, Image.FORMAT_RGBA8).save_png(interface + "numin_bg.png")
+	var colors := Image.create(2, 3, false, Image.FORMAT_RGBA8)
+	colors.set_pixel(0, 1, Color("101821"))
+	colors.set_pixel(1, 1, Color("f00000"))
+	colors.save_png(_skins + "_colors.png")
+	_world.config.register(&"look", WgStudioLookConfig, "look")
+	_world.sandbox.write_json(
+		"config/look.json",
+		{
+			"skins_folder": _skins,
+			"interface_folder": interface,
+			"fonts_folder": _world.sandbox.root + "Fonts/",
+			"frames": [{"skin": "message", "name": "X/Y"}]
+		}
+	)
+	var look := _world.config.get_config(&"look") as WgStudioLookConfig
+	var font := FontFile.new()
+	font.fixed_size = 13
+	font.set_cache_ascent(0, 13, 10.0)
+	font.set_cache_descent(0, 13, 3.0)
+	look.built["font %s 13" % look.fonts_folder.path_join(str(look.fonts["0"]["file"]))] = font
+	_world.screens.set_scene(
+		&"message_box", "res://addons/wildgrass/studio/look/studio_message_box.tscn"
+	)
+	_world.dialogue.ask_number("How many?", {"max": top, "place": place})
+	var box := _world.dialogue.box as WgStudioMessageBox
+	box.advance(10.0)
+	return box
+
+
+## Each part of the number: its picture's region and its left, or a place's
+## figure, the left of the place it is centred in by its ink (as the
+## reference centres it), its top, its colour.
+func _number_parts(box: WgStudioMessageBox) -> Array:
+	var parts := []
+	for child: Node in box.get_node("Number").get_children():
+		if child is TextureRect:
+			var cut := (child as TextureRect).texture as AtlasTexture
+			parts.append([cut.region, (child as Control).position.x])
+		else:
+			var figure := child as Label
+			var ink := StudioText.width_of(box.look, figure.text)
+			(
+				parts
+				. append(
+					[
+						figure.text,
+						figure.position - Vector2(StudioText.centred_x(0, 24, ink), 0),
+						figure.get_theme_color(&"font_color").to_html(false),
+					]
+				)
+			)
+	return parts
+
+
+func test_the_number_is_studio_s_numin_bg_a_place_a_digit_against_the_screen_s_edge() -> void:
+	var box := _studio_number(15, "bottom")
+	await get_tree().process_frame
+	assert_bool(box.number_by_digit).is_true()
+	# Its left end, a place, the separator, a place, its right end; each
+	# figure centred in its place by its ink, its line 16 below the top:
+	# the units chosen, in colour 1; no figure before the first.
+	(
+		assert_array(_number_parts(box))
+		. is_equal(
+			[
+				[Rect2(0, 0, 33, 44), 0.0],
+				[Rect2(33, 0, 24, 44), 33.0],
+				[" ", Vector2(33, 16), "101821"],
+				[Rect2(57, 0, 6, 44), 57.0],
+				[Rect2(33, 0, 24, 44), 63.0],
+				["0", Vector2(63, 16), "f00000"],
+				[Rect2(83, 0, 10, 44), 87.0],
+			]
+		)
+	)
+	var frame := (box.get_node("Frame") as Control).get_global_rect()
+	var number := (box.get_node("Number") as Control).get_global_rect()
+	assert_that(number).is_equal(
+		Rect2(box.get_global_rect().end.x - 97, frame.position.y - 2 - 44, 97, 44)
+	)
+	_press("ui_left")
+	_press("ui_up")
+	var parts := _number_parts(box)
+	assert_array([parts[2][0], parts[2][2], parts[5][0], parts[5][2]]).is_equal(
+		["1", "f00000", "0", "101821"]
+	)
+	assert_str((box.get_node("Number").get_child(2).get_node("Shadow10") as Label).text).is_equal(
+		"1"
+	)
+	# Placed by its ink, not by Godot's centring.
+	assert_int((box.get_node("Number").get_child(2) as Label).horizontal_alignment).is_equal(
+		HORIZONTAL_ALIGNMENT_LEFT
+	)
+
+
+func test_the_number_stands_below_a_box_at_the_top_its_parts_made_again_for_another() -> void:
+	var box := _studio_number(9, "top")
+	await get_tree().process_frame
+	var frame := (box.get_node("Frame") as Control).get_global_rect()
+	var number := (box.get_node("Number") as Control).get_global_rect()
+	assert_that(number.position.y).is_equal(frame.end.y + 2)
+	assert_float(number.size.x).is_equal(67.0)
+	_press("ui_accept")
+	_world.dialogue.ask_number("How many?", {"max": 100})
+	box.advance(10.0)
+	# The last number's parts out at once, before the frame ends.
+	assert_int(box.get_node("Number").get_child_count()).is_equal(10)
+	await get_tree().process_frame
+	assert_float((box.get_node("Number") as Control).size.x).is_equal(127.0)
