@@ -164,6 +164,7 @@ func test_an_item_picked_up_is_in_the_bag_its_event_gone_for_good_as_studio_s_wo
 	# Malo spoke before: the item's words are the game's, no speaker.
 	var malo := WgEventSay.new()
 	malo.text = "[speaker=Malo]Look!"
+	var gifts := _gifts()
 	var event := _list('pick_item(&"stardust")', [malo] as Array[WgEventCommand])
 	assert_bool(_box()[1]).is_true()
 	_read_on(3)
@@ -172,6 +173,8 @@ func test_an_item_picked_up_is_in_the_bag_its_event_gone_for_good_as_studio_s_wo
 	# bag, the ball already gone; its name in Studio's color 11, the codes
 	# the reference cleans out, none; the game's voice, no speaker.
 	assert_array(_box()).is_equal(["Lyra found 1 [color=#ff0000]Stardust[/color]!", false])
+	# Received once, its jingle with it.
+	assert_array(gifts).is_equal(["stardust 1"])
 	(
 		assert_array([_world.bag.count(&"stardust"), event.erased, _world.story.has(&"switch_9")])
 		. is_equal([1, true, false])
@@ -226,6 +229,7 @@ func test_items_given_stay_their_event_a_key_item_and_a_tm_with_their_own_words(
 func test_no_room_says_so_and_gives_nothing_the_ball_staying() -> void:
 	var words := _items_world()
 	_world.bag.add(&"stardust", 3)
+	var gifts := _gifts()
 	var event := _list("pick_item(90)")
 	assert_array(_box()).is_equal(
 		[
@@ -235,6 +239,7 @@ func test_no_room_says_so_and_gives_nothing_the_ball_staying() -> void:
 	)
 	_read_on(3)
 	assert_array([_world.bag.count(&"stardust"), event.erased]).is_equal([3, false])
+	assert_array([gifts, _world.logged_lines("does not fit")]).is_equal([[], []])
 	TranslationServer.remove_translation(words)
 
 
@@ -736,3 +741,12 @@ func test_call_party_menu_s_other_modes_are_told_not_handled() -> void:
 		)
 		. is_not_empty()
 	)
+
+
+## What the bag announces as given, as `"id count"`, from now on.
+func _gifts() -> Array[String]:
+	var gifts: Array[String] = []
+	_world.bag.given.connect(
+		func(id: StringName, count: int) -> void: gifts.append("%s %d" % [id, count])
+	)
+	return gifts

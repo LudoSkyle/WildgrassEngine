@@ -459,7 +459,7 @@ func add_item(id: Variant, no_delete := false, options := {}) -> bool:
 	var given := false
 	if item == null:
 		_unsupported("an item Studio's scripts name but the game has not")
-	elif not bool(_events().bag.can_add(item_id, count)):
+	elif not bool(_events().bag.receive(item_id, count)):
 		_say_item(int(_option(options, "no_space_text_id", NO_ROOM)), item, count, color, 0)
 	else:
 		var text_id := int(_option(options, "text_id", ITEM_FOUND))
@@ -467,7 +467,6 @@ func add_item(id: Variant, no_delete := false, options := {}) -> bool:
 		if item.kind == &"tech" and item.data.has("move"):
 			text_id = TM_GIVEN if text_id <= TM_GIVEN else TM_FOUND
 			move = _move_name(StringName(str(item.data["move"])))
-		_events().bag.give(item_id, count)
 		_say_item(text_id, item, count, color, 1, move)
 		given = true
 		if not no_delete:
