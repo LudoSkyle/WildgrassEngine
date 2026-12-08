@@ -1009,7 +1009,9 @@ time-based animations give them, Studio's box scene setting both:
   it go at 2880 levels a second: 255 / 2880 s, 0.089 s (5.3 frames), then
   the box closes; the player waits meanwhile, as the reference holds the
   map until its window is gone. A message said meanwhile brings the box
-  back at once, as the reference's.
+  back at once, as the reference's. A jingle asked meanwhile (an item
+  given between two messages) holds nothing, as when the box closed at
+  once: fading changes what is drawn, not how a conversation goes.
 
 ### Against Studio's pictures
 

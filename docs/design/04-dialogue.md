@@ -122,7 +122,9 @@ nodes stay hidden when unused.
   once. As a conversation ends, the whole box goes, then closes: the screen
   stays open meanwhile, so the player waits, but `say()` has returned; a
   message said meanwhile brings it back at once, and `close()` closes it
-  at once. A game's box adds what else fades in (`_faded_in()`).
+  at once. A `hold_until()` asked meanwhile holds nothing, as with a
+  closed box: the conversation is over. A game's box adds what else fades
+  in (`_faded_in()`).
 - **`place`** moves the box; the speaker's name sits above it, below when the
   box is at the top.
 - **`style`** sets `theme_type_variation` on `Frame`: a game draws a sign's
