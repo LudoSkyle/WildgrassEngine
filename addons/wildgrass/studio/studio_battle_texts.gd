@@ -109,6 +109,10 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.protean": "100019:899",
 	"wg.battle.hurt_by_item": "100019:1044",
 	"wg.battle.rocky_helmet": "100019:424",
+	"wg.battle.cannot_use": "100019:911",
+	"wg.battle.disabled": "100019:592",
+	"wg.battle.is_disabled": "100019:595",
+	"wg.battle.disable_ended": "100019:598",
 	"wg.battle.fled": "100019:767",
 	"wg.battle.schooling": "100059:1864",
 	"wg.battle.schooling.ended": "100059:1868",
@@ -278,7 +282,13 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.took_attack")
 			or (
 				key.trim_suffix(".wild").trim_suffix(".foe")
-				in ["wg.battle.hurt_by", "wg.battle.freed"]
+				in [
+					"wg.battle.hurt_by",
+					"wg.battle.freed",
+					"wg.battle.cannot_use",
+					"wg.battle.disabled",
+					"wg.battle.is_disabled",
+				]
 			)
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "MOVE(0001)": "move"}
