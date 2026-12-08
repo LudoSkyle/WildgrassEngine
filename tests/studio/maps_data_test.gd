@@ -510,7 +510,10 @@ func test_a_map_s_events_are_written_in_its_scene_their_sheets_and_common_events
 func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 	for file: String in [
 		"graphics/pictures/Intro.png",
+		"graphics/pictures/Spin.GIF",
+		"graphics/pictures/spin.png",
 		"graphics/transitions/swirl.png",
+		"graphics/transitions/swirl.gif",
 		"audio/se/door.ogg",
 		"audio/bgm/Town.ogg",
 		"audio/me/Old.mid"
@@ -527,6 +530,7 @@ func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 							Events.command(231, [1, "intro", 0, 0, 0, 0, 100, 100, 255, 0]),
 							Events.command(222, ["swirl"]),
 							Events.command(231, [2, "lost", 0, 0, 0, 0, 100, 100, 255, 0]),
+							Events.command(231, [3, "spin", 0, 0, 0, 0, 100, 100, 255, 0]),
 							Events.command(250, [{"name": "door"}]),
 							Events.command(241, [{"name": "Town"}]),
 							Events.command(249, [{"name": "Old"}]),
@@ -551,6 +555,7 @@ func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 				_world.sandbox.root + "game_audio/effects/door.ogg",
 				_world.sandbox.root + "game_audio/music/Town.ogg",
 				_world.sandbox.root + "game_pictures/intro.png",
+				_world.sandbox.root + "game_pictures/spin.gif",
 				_world.sandbox.root + "game_transitions/swirl.png",
 			]
 		)

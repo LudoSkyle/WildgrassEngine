@@ -7,6 +7,9 @@ const SHADER_GLOBAL := "shader_globals/game_time"
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _StudioTexts := preload("res://addons/wildgrass/studio/studio_texts.gd")
 const _StudioImport := preload("res://addons/wildgrass/studio/studio_import.gd")
+const _GifImport := preload("res://addons/wildgrass/screen/gif_import.gd")
+
+var _gif_import: EditorImportPlugin
 
 
 func _enable_plugin() -> void:
@@ -21,8 +24,10 @@ func _disable_plugin() -> void:
 
 
 ## Shows the path settings in Project Settings, with their defaults. They are
-## saved only once changed.
+## saved only once changed. A GIF is imported as an animated picture.
 func _enter_tree() -> void:
+	_gif_import = _GifImport.new()
+	add_import_plugin(_gif_import)
 	for kind: StringName in _Paths.DEFAULTS:
 		var key := _Paths.SETTING_PREFIX + kind
 		if not ProjectSettings.has_setting(key):
@@ -36,6 +41,8 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	remove_import_plugin(_gif_import)
+	_gif_import = null
 	EditorInterface.get_resource_filesystem().filesystem_changed.disconnect(_keep_studio_texts)
 
 

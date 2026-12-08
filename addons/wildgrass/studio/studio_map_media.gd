@@ -177,7 +177,9 @@ func write_media(lists: Array, events: _StudioEvents, audio_folder: String) -> A
 		var folder: String = (
 			events.pictures_folder if entry[0] == "pictures" else events.transitions_folder
 		)
-		copies.append([source, folder.path_join(entry[1] + ".png")])
+		copies.append(
+			[source, folder.path_join(entry[1] + "." + source.get_extension().to_lower())]
+		)
 	for copy: Array in copies:
 		if is_fresh(copy[1], FileAccess.get_modified_time(copy[0])):
 			continue
@@ -297,20 +299,23 @@ static func _keep_alpha(png: String) -> void:
 	settings.save(png + ".import")
 
 
-## Studio's picture `name` of `kind` (`pictures`, `transitions`), a PNG as
-## Studio finds it (its name in any case); "" if none.
+## Studio's picture `name` of `kind` (`pictures`, `transitions`) as Studio
+## finds it (its name in any case): a picture's GIF before its PNG (step 4);
+## "" if none.
 func _picture_file(kind: String, name: String) -> String:
 	var folder := data_folder.path_join("../graphics").simplify_path().path_join(kind).path_join(
 		name.get_base_dir()
 	)
-	var wanted := (name.get_file() + ".png").to_lower()
-	for file in (
+	var files := (
 		DirAccess.get_files_at(folder)
 		if DirAccess.dir_exists_absolute(folder)
 		else PackedStringArray()
-	):
-		if file.to_lower() == wanted:
-			return folder.path_join(file)
+	)
+	for extension: String in ["gif", "png"] if kind == "pictures" else ["png"]:
+		var wanted := (name.get_file() + "." + extension).to_lower()
+		for file in files:
+			if file.to_lower() == wanted:
+				return folder.path_join(file)
 	return ""
 
 

@@ -145,6 +145,8 @@ var problems: Array[String] = []
 var data_folder := ""
 ## Gives the texture of a character sheet, by its Godot path. Default: load().
 var texture_of := Callable()
+## Gives an animated picture, by its Godot path (step 4). Default: load().
+var animation_of := Callable()
 ## Where character sheets go in the game.
 var sheets_folder := "res://graphics/characters"
 ## Where the pictures and transition pictures the events show go.
@@ -202,6 +204,8 @@ func _init(data: String) -> void:
 	_commands = _Commands.new(self)
 	texture_of = func(path: String) -> Texture2D:
 		return load(path) as Texture2D if ResourceLoader.exists(path) else null
+	animation_of = func(path: String) -> WgAnimatedPicture:
+		return load(path) as WgAnimatedPicture if ResourceLoader.exists(path) else null
 
 
 ## The events of map `map_id` (Studio's map id, the number of its RPG Maker
