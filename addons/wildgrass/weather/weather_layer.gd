@@ -20,7 +20,7 @@ var daytime: _Daytime
 ## The view, in the layer's coordinates.
 var view := Rect2(0, 0, 320, 240)
 ## How strong the weather is, 0 to 9: (power + 1) tenths of its particles
-## fall, rounded up, and its layer shows as opaque.
+## fall, rounded up, and a layer by power shows as opaque.
 var power := 9
 var sprites: Array[Sprite2D] = []
 var tiles: Array[Sprite2D] = []
@@ -94,7 +94,7 @@ func show_weather(next: WgWeather) -> void:
 		tiles.append(tile)
 	for tile in tiles:
 		tile.texture = picture
-		tile.modulate.a = share()
+		tile.modulate.a = share() if next.layer_by_power else 1.0
 	_pulse = 0.0
 	_pulse_way = 1.0
 

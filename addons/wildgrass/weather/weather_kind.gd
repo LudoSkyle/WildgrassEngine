@@ -31,6 +31,8 @@ extends Resource
 @export var layer_velocity := Vector2.ZERO
 ## The layer held to the view, not to the map: a fog over the screen.
 @export var layer_fixed := false
+## The layer shows as opaque as the power says (a fog); false: fully.
+@export var layer_by_power := false
 
 @export_group("Tone")
 ## Added to the screen, each channel from -1 to 1.

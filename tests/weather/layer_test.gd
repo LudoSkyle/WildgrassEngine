@@ -246,6 +246,9 @@ func test_the_power_shows_its_tenths_of_the_particles_and_of_the_layer() -> void
 	_layer.power = 7
 	_layer.show_weather(snow)
 	assert_int(_layer.sprites.size()).is_equal(49)
+	assert_float(_layer.tiles[0].modulate.a).is_equal(1.0)
+	snow.layer_by_power = true
+	_layer.show_weather(snow)
 	assert_float(_layer.tiles[0].modulate.a).is_equal_approx(0.8, 0.0001)
 	_layer.power = 0
 	_layer.show_weather(snow)

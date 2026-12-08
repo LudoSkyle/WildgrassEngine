@@ -23,6 +23,7 @@ are the game's.
 | `fade_seconds` | seconds a particle takes to fade out (0: it does not); a fading particle is born anywhere in the view and again once a quarter shown (Studio's snow: 255 / 8 ticks) |
 | `layer`, `layer_velocity` | a picture tiled over the map, drifting (fog, a blizzard, sand) |
 | `layer_fixed` | the layer held to the view, not to the map (a fog over the screen) |
+| `layer_by_power` | the layer as opaque as the power says (a fog); false: fully (sand) |
 | `tone`, `gray` | added to the screen (a `Vector3`, each channel -1 to 1), and taken from it first, 0 to 1 (a rain: -30 / 255 each, gray 10 / 255) |
 | `pulse`, `pulse_seconds` | the tone's strength beating (the sun) |
 | `pulse_channels` | how much of the beat each channel takes, red, green, blue (1, 1, 0.5; Studio's sun: blue only) |
@@ -43,9 +44,10 @@ nothing tints.
 - **A splash** follows no drop: placed at random, it lives 0.3 to 0.5
   seconds and shows only its last 0.2.
 - **The power**, 0 to 9 (an event's, `Wildgrass.weather.power`, 9 at the
-  start): (power + 1) tenths of the particles fall, rounded up, and the
-  layer shows as opaque. Studio's weather: 61 particles, 49 at power 7, as
-  its sprites `min((p + 1) × 6, 60) + 1`.
+  start): (power + 1) tenths of the particles fall, rounded up, and a
+  layer by power (`layer_by_power`) shows as opaque; another layer is
+  opaque (Studio's sand). Studio's weather: 61 particles, 49 at power 7,
+  as its sprites `min((p + 1) × 6, 60) + 1`; its fog as opaque.
 - **The layer** tiles enough copies to cover the view plus one row and one
   column, put back as they leave it.
 - **The tone** reads the screen already drawn: it takes the day's tint off
@@ -118,7 +120,7 @@ shown only at the end; particles anchored when the view moves; snow
 floating; the layer tiling the view plus one and drifting; the tone set,
 shown, hidden without one; the sun beating and gone at night; the weather
 on maps outside only, on every map as the config says; the Studio import's
-`weather` config, a game's own kept; the power's tenths of particles and
-layer, given by the service and an event; a fading particle born in the
+`weather` config, a game's own kept; the power's tenths of particles and of a
+layer by power, given by the service and an event; a fading particle born in the
 view and again once a quarter shown; a layer held to the view; the beat by
 channel.
