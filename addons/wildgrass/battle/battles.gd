@@ -447,7 +447,7 @@ func keep_caught(battle: WgBattle) -> Dictionary:
 	if ball != null:
 		pokemon.ball = ball.id
 		if ball.data.has("caught_friendship"):
-			pokemon.friendship = clampi(int(ball.data["caught_friendship"]), 0, 255)
+			pokemon.friendship = int(ball.data["caught_friendship"])
 		if bool(ball.data.get("caught_heal", false)):
 			pokemon.heal()
 	pokemon.caught_at = (

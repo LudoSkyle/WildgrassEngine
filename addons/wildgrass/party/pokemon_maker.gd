@@ -113,7 +113,7 @@ func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 		data = form_of(pokemon)
 		pokemon.experience = WgExperience.total(data.growth_rate, pokemon.level)
 	# 5. Its friendship, efforts, values, conditions, nature, HP.
-	pokemon.friendship = clampi(int(options.get("friendship", data.base_friendship)), 0, 255)
+	pokemon.friendship = int(options.get("friendship", data.base_friendship))
 	for stat in WgPokemon.STATS:
 		pokemon.evs[stat] = int((options.get("evs", {}) as Dictionary).get(stat, 0))
 	for stat in WgPokemon.STATS:

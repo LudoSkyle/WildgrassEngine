@@ -3,9 +3,6 @@
 ## battler (feature 33).
 extends RefCounted
 
-## The most friendship a Pokémon has.
-const MOST_FRIENDSHIP := 255
-
 
 ## The statuses it cures (`statuses`), `fainted` if it revives.
 static func statuses(fields: Dictionary) -> Array[StringName]:
@@ -39,9 +36,7 @@ static func pp_restored(fields: Dictionary, slot: WgMoveSlot) -> int:
 	return mini(slot.pp + int(fields.get("pp", 0)), slot.max_pp)
 
 
-## Changes `pokemon`'s friendship by its `friendship` (signed), within 0
-## and the most.
+## Changes `pokemon`'s friendship by its `friendship` (signed); the
+## Pokémon keeps it within its bounds.
 static func change_friendship(pokemon: WgPokemon, fields: Dictionary) -> void:
-	pokemon.friendship = clampi(
-		pokemon.friendship + int(fields.get("friendship", 0)), 0, MOST_FRIENDSHIP
-	)
+	pokemon.friendship += int(fields.get("friendship", 0))

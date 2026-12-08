@@ -28,8 +28,6 @@ const CURED: Dictionary[StringName, String] = {
 	&"freeze": "wg.use.cured_freeze",
 	&"sleep": "wg.use.woke_up",
 }
-## The most friendship a Pokémon has.
-const MOST_FRIENDSHIP := _ItemRules.MOST_FRIENDSHIP
 ## Kinds that work on a Pokémon not made yet (experience, with battles):
 ## used, they say they would have no effect.
 const NOT_YET: Array[StringName] = [&"exp_give"]
