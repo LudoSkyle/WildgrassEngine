@@ -2071,17 +2071,18 @@ rule; no Pokémon of the sample has them.
 
 ### Batch 6e: the abilities read by the second half
 
-As 6c and 6d (the reading: `lot-talents-2.md`). Four pull requests,
+As 6c and 6d (the reading: `lot-talents-2.md`). Five pull requests,
 stacked, by what the engine needs:
 - 6e: the abilities the hooks of 6a to 6d' already carry;
 - 6e': those after a blow or a status (Static, Flame Body, Poison Touch,
   Gooey, Water Compaction, Synchronize, Anger Point; the critical hit
   known after the blow);
-- 6e'': new hooks of stats and damage: `mod3_multiplier` (Strong Jaw,
-  Tinted Lens), an attack multiplier by move (Water Bubble, which also
-  keeps burns off), a rise prevented and a change turned or answered
-  (Contrary, Defiant), Sheer Force, Flash Fire, Magic Guard, Arena Trap,
-  Technician on the move's real power;
+- 6e'', in two pull requests:
+  - 6e''a, the damage: `mod3_multiplier` (Strong Jaw, Tinted Lens), an
+    attack multiplier by move (Water Bubble, which also keeps burns
+    off), Technician on the move's real power, Sheer Force, Flash Fire;
+  - 6e''b, the stages and leaving: a change turned or answered
+    (Contrary, Defiant), Magic Guard, Arena Trap;
 - 6e''': an ability changed (`change_ability`, with the new one
   entering: Trace); an item changed (`change_item(battler, item,
   launcher, move)`, with its hooks before and after: Pickpocket,
@@ -2147,12 +2148,44 @@ each with its banner:
 Cursed Body needs a move disabled (Disable's effect, the choice refused):
 it comes with 6f's Choice items, which refuse a move too.
 
+**Batch 6e''a, as built.** Three hooks of the damage, as the reference's:
+- `attack_multiplier(user, target, move, stat)`, the attack a move hits
+  with, beside `defense_multiplier()` (the reference's
+  `sp_atk_multiplier`); `stat_modifier()` stays for a stat alone;
+- `base_power_multiplier()` is also given the move's own power on that
+  target (`power_of()`), before any effect: the order of the effects
+  (by speed) changes nothing;
+- `mod3_multiplier(user, target, move, effectiveness)`, after the
+  types' factors, each rounded down (`mod3()` of the formulas).
+
+Abilities, no banner unless said:
+- Strong Jaw: biting moves (`bite` flag) × 1.5 in mod3;
+- Tinted Lens: moves not very effective × 2 in mod3;
+- Technician (`power_factor.gd`): moves of 60 power or less × 1.5, their
+  own power (Low Kick's on that target; the reference reads the data's);
+- Water Bubble (`water_bubble.gd`, on `status_immunity.gd`): Water moves
+  hit with twice the attack; Fire moves on it × 0.5 unless a mold
+  breaker's (the reference halves its defense, which doubles them);
+  burns kept off and cured, with "{pokemon} cannot be burned!" (19:270);
+- Sheer Force: `has_added_effect()` of the move's procedure (the
+  reference's `can_be_boosted?`: statuses on the target, poison, bad
+  poison, sleep, freezing, paralysis, a burn, a flinch or confusion; or
+  stages all lowering the target's, or all raising the user's) gives
+  × 1.3 to the holder's move, which then gives none of its statuses or
+  stages; its draw still made, its own effect (Wrap, U-turn) kept;
+- Flash Fire: a Fire move of another, before its accuracy, doesn't
+  reach the holder: its banner, the holder thawed, "The power of
+  {pokemon}'s Fire-type moves rose!" (19:427), then "But it failed to
+  affect {pokemon}!" (19:24) once fed; its Fire moves × 1.5 (mod1) until
+  it leaves the field.
+
 ### Batch 6f: held items
 
 Each item ported from its class (the reading: `lot-objets.md`). It
 brings:
 - `mod2_multiplier` (Life Orb);
-- `mod3_multiplier` and `on_pre_accuracy_check` (the gems);
+- the gems: `on_pre_accuracy_check`, and `mod3_multiplier` (from 6e''a)
+  for their factor;
 - `on_move_disabled_check`: the player's choice, the AI's filter, and
   Struggle when nothing is left (Choice items, Assault Vest);
 - the turn's order with Quick Claw: "{pokemon} moved first thanks to its
@@ -2197,6 +2230,16 @@ reference is wrong*). Numbers follow the reference (decision 1).
   reference replaces that status.
 - Stakeout doubles on any target that came out this turn. The reference:
   only one switched in by choice.
+- Technician reads the move's own power on its target; the reference, its
+  data's (0 for Low Kick, always boosted).
+- Water Bubble halves the Fire moves on its holder; the reference halves
+  its defense, doubling them.
+- Sheer Force boosts only the holder's moves, and takes off only that
+  move's effect; confusion is an added effect too. The reference boosts
+  the moves on the holder too, and keeps every added effect off for the
+  whole battle once one move was boosted.
+- Flash Fire keeps off only Fire moves, before their accuracy; the
+  reference, after it, and keeps off every burn.
 - Bulletproof and Soundproof, as every immunity, come before the
   accuracy's draw. The reference draws it first.
 - Sheer Force is cleared after each move. The reference never clears it.

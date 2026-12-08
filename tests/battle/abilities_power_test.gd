@@ -184,9 +184,9 @@ func test_tough_claws_strengthens_its_contact_moves() -> void:
 	var own: WgBattler = battle.sides[0][0]
 	var foe: WgBattler = battle.sides[1][0]
 	var claws := _ability(battle, own)
-	assert_float(claws.base_power_multiplier(own, foe, _move(battle, &"scratch"))).is_equal(1.3)
-	assert_float(claws.base_power_multiplier(own, foe, _move(battle, &"tackle"))).is_equal(1.0)
-	assert_float(claws.base_power_multiplier(foe, own, _move(battle, &"scratch"))).is_equal(1.0)
+	assert_float(claws.base_power_multiplier(own, foe, _move(battle, &"scratch"), 40)).is_equal(1.3)
+	assert_float(claws.base_power_multiplier(own, foe, _move(battle, &"tackle"), 40)).is_equal(1.0)
+	assert_float(claws.base_power_multiplier(foe, own, _move(battle, &"scratch"), 40)).is_equal(1.0)
 	var both := _with_and_without(battle, own, own, foe, &"scratch")
 	assert_int(both[0]).is_greater(both[1])
 
@@ -200,12 +200,12 @@ func test_stakeout_doubles_on_one_that_came_out_this_turn() -> void:
 	battle.turn = 3
 	foe.came_out = 2
 	own.came_out = 3
-	assert_float(stakeout.base_power_multiplier(own, foe, tackle)).is_equal(1.0)
-	assert_float(stakeout.base_power_multiplier(foe, own, tackle)).is_equal(1.0)
+	assert_float(stakeout.base_power_multiplier(own, foe, tackle, 40)).is_equal(1.0)
+	assert_float(stakeout.base_power_multiplier(foe, own, tackle, 40)).is_equal(1.0)
 	foe.came_out = 3
-	assert_float(stakeout.base_power_multiplier(own, foe, tackle)).is_equal(2.0)
-	assert_float(stakeout.base_power_multiplier(own, own, tackle)).is_equal(1.0)
-	assert_float(stakeout.base_power_multiplier(foe, foe, tackle)).is_equal(1.0)
+	assert_float(stakeout.base_power_multiplier(own, foe, tackle, 40)).is_equal(2.0)
+	assert_float(stakeout.base_power_multiplier(own, own, tackle, 40)).is_equal(1.0)
+	assert_float(stakeout.base_power_multiplier(foe, foe, tackle, 40)).is_equal(1.0)
 
 
 func test_heatproof_halves_fire_and_its_burn() -> void:
@@ -214,11 +214,13 @@ func test_heatproof_halves_fire_and_its_burn() -> void:
 	var foe: WgBattler = battle.sides[1][0]
 	var proof := _ability(battle, foe)
 	var ember := _move(battle, &"ember")
-	assert_float(proof.base_power_multiplier(own, foe, ember)).is_equal(0.5)
-	assert_float(proof.base_power_multiplier(own, foe, _move(battle, &"water_gun"))).is_equal(1.0)
-	assert_float(proof.base_power_multiplier(foe, own, ember)).is_equal(1.0)
+	assert_float(proof.base_power_multiplier(own, foe, ember, 40)).is_equal(0.5)
+	assert_float(proof.base_power_multiplier(own, foe, _move(battle, &"water_gun"), 40)).is_equal(
+		1.0
+	)
+	assert_float(proof.base_power_multiplier(foe, own, ember, 40)).is_equal(1.0)
 	own.ability = &"mold_breaker"
-	assert_float(proof.base_power_multiplier(own, foe, ember)).is_equal(1.0)
+	assert_float(proof.base_power_multiplier(own, foe, ember, 40)).is_equal(1.0)
 	own.ability = &""
 	# The burn: 1/16, at least 1.
 	Statuses.give_status(battle, foe, &"burn", own)
@@ -240,13 +242,13 @@ func test_multiscale_halves_a_move_at_full_hp() -> void:
 	var foe: WgBattler = battle.sides[1][0]
 	var scale := _ability(battle, foe)
 	var tackle := _move(battle, &"tackle")
-	assert_float(scale.base_power_multiplier(own, foe, tackle)).is_equal(0.5)
-	assert_float(scale.base_power_multiplier(foe, own, tackle)).is_equal(1.0)
+	assert_float(scale.base_power_multiplier(own, foe, tackle, 40)).is_equal(0.5)
+	assert_float(scale.base_power_multiplier(foe, own, tackle, 40)).is_equal(1.0)
 	foe.hp -= 1
-	assert_float(scale.base_power_multiplier(own, foe, tackle)).is_equal(1.0)
+	assert_float(scale.base_power_multiplier(own, foe, tackle, 40)).is_equal(1.0)
 	foe.hp = foe.max_hp
 	own.ability = &"mold_breaker"
-	assert_float(scale.base_power_multiplier(own, foe, tackle)).is_equal(1.0)
+	assert_float(scale.base_power_multiplier(own, foe, tackle, 40)).is_equal(1.0)
 
 
 func test_adaptability_doubles_its_own_type() -> void:

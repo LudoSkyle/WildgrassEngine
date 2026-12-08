@@ -23,7 +23,9 @@ func _init(battle: WgBattle, sport: StringName, weakened: StringName) -> void:
 	_factor = battle.config.sport_factor
 
 
-func base_power_multiplier(_user: WgBattler, _target: WgBattler, move: WgMove) -> float:
+func base_power_multiplier(
+	_user: WgBattler, _target: WgBattler, move: WgMove, _power: int
+) -> float:
 	return _factor if move.type == type else 1.0
 
 

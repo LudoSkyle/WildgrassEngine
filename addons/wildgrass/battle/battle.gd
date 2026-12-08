@@ -507,13 +507,17 @@ func damage(
 		defense = floori(defense * effect.stat_modifier(defense_stat))
 	var both := each_effects([user, target])
 	for effect in both:
+		attack = floori(attack * effect.attack_multiplier(user, target, move, attack_stat))
 		defense = floori(defense * effect.defense_multiplier(user, target, move, defense_stat))
 	defense = maxi(defense, 1)
 	var mod1 := 1.0
-	var base_power := move.power if power < 0 else power
+	var own_power := move.power if power < 0 else power
+	var base_power := own_power
 	for effect in both:
 		mod1 *= effect.mod1_multiplier(user, target, move, critical)
-		base_power = floori(base_power * effect.base_power_multiplier(user, target, move))
+		base_power = floori(
+			base_power * effect.base_power_multiplier(user, target, move, own_power)
+		)
 	@warning_ignore("integer_division")
 	var dealt := user.level * 2 / 5 + 2
 	dealt = floori(dealt * base_power)
@@ -536,6 +540,7 @@ func damage(
 		factors = _BattleFormulas.type_factors(self, move.type, target)
 	for factor in factors:
 		dealt = floori(dealt * factor)
+	dealt = floori(dealt * _BattleFormulas.mod3(both, user, target, move, factors))
 	return clampi(dealt, 1, maxi(target.hp, 1))
 
 
