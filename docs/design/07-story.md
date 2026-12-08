@@ -33,6 +33,17 @@ Wildgrass.story.value(&"badges")              # 3; unset: 0
   the game set a text value of that name; an unset one stays as written.
 - Studio and RPG Maker number their switches and variables; an importer names
   them `switch_12` and `variable_12`, and local switches `A` to `D`.
+- **A held flag** is one another service keeps:
+  `hold_flag(&"switch_1", read, write)`, two callables (`read() -> bool`,
+  `write(on: bool)`), makes the flag a view of it. `has()`, conditions and texts read it there;
+  `set_flag()` and `clear_flag()` write it there, `changed` told of a real
+  change only; `state()` never holds it and `restore()` drops it (its
+  keeper saves it); `release_flag()` gives it back, off. One fact, one
+  place: the Studio layer makes Studio's gender switch (1) the trainer's
+  gender, so a script that sets the switch changes the player's sheet and
+  bag too. The reference keeps the two apart and reads one or the other
+  depending on the screen (the player's sheet and texts read the switch,
+  the bag and the menu its trainer's gender), so they can disagree.
 
 ## Conditions
 
@@ -165,6 +176,8 @@ Maps, flags, characters and quests are built by the tests.
 Covered: flags and their signal, values apart from flags and refused types,
 local flags on a map shown as a neighbour; every kind of term, `!`, `,`,
 `local:`, game terms and unknown ones; the state through JSON, `restored`;
+a held flag read and written where it is kept, neither saved nor restored,
+released off;
 values in texts; what does not show freed before the tree, on a reload, by a
 local flag, on a neighbour loaded in the background; states and their order, a
 state without its arrow, a sign's states and its local flag, questions for the
