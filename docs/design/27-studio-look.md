@@ -1,9 +1,9 @@
 # Feature 27 — Studio's look
 
-Status: steps 1 to 12 (fonts and the message box, the pause menu, the
+Status: steps 1 to 13 (fonts and the message box, the pause menu, the
 bag, the party, the summary, the options, the Pokédex, saving and
 loading, the naming screen, the number asked, the box's fades, the
-money beside the box) implemented.
+money beside the box, the faces) implemented.
 
 A Studio project's screens drawn as Studio draws them: its fonts, its
 windowskins, its interface pictures, its layouts. The engine's own screens
@@ -1057,11 +1057,41 @@ instead of counting it.
   the next message without it hides it, as the reference's, which
   clears its codes after each message.
 
+## Step 13: the faces
+
+A message's `:[face=x,name,opacity,mirror]:` shows a character's picture
+from Studio's `graphics/battlers/` standing on the screen's bottom behind
+the box, as the reference's faces. The engine gives several portraits to
+every game, each its x, opacity and mirror (feature 4's `portrait`,
+`[portrait=name,x,opacity,mirror]`); the importer writes Studio's face as
+`[portrait=battlers/name,x,opacity]` and copies its picture into the
+game's graphics folder.
+
+- **Where**: its origin the middle of its bottom (half its width, rounded
+  down), at x across the screen (from the right edge if negative) and the
+  screen's bottom, whether the box is at the bottom or the top.
+- **Behind** the frame and the speaker's window: the portrait node comes
+  first in Studio's box; several stand in the order written.
+- **Opacity** multiplies the fade in, as the reference's.
+- **Fades in** with the text and the windows beside the frame (step 11).
+- A portrait without x (a game's own, `{"portrait": texture}`): beside
+  the frame, as the engine's.
+
+Against Studio's picture (`visage-1-a`, `[face=160,steven_sma]`): the
+picture's 169 × 231 at (76, 9), standing on the screen's bottom behind
+the box and the name's window, as here.
+
+### What we do better
+
+- **The mirror**: the reference compares the word it reads with `true`,
+  never equal, so a face is never turned; the importer turns a face
+  marked `true`.
+
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
   with the shops.
-- Faces, city images: later steps.
+- City images: a later step.
 - The menu's trainer card entry: with the trainer card.
 - The crossfades between screens (Studio's 16 frames into a screen, 8
   back to the menu): a step of their own, for every screen.
@@ -1122,6 +1152,12 @@ pictures taken during the slides.
 
 ## Tests
 
+The faces: a face and another from the right standing on the screen's
+bottom by the middle of their bottom, behind the frame; one without x
+beside the frame. Studio's face read as a portrait, its name first, the
+mirror for `true`, the opacity held in 0 to 255, its picture kept and
+copied once into the game's graphics folder, a face without a picture
+counted.
 The money: its window's skin, size and place at the top right, its two
 lines' words, places, widths, alignments and shadows.
 The box's fades: Studio's scene's durations.

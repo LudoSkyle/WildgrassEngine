@@ -338,3 +338,115 @@ func test_the_money_fades_in_with_the_text() -> void:
 	assert_float((box.get_node("Money") as CanvasItem).modulate.a).is_equal(0.0)
 	box.advance(0.1)
 	assert_float((box.get_node("Money") as CanvasItem).modulate.a).is_equal(0.5)
+
+
+## A picture `width` wide saved in the sandbox's graphics folder at `relative`.
+func _graphic(relative: String, width: int) -> Texture2D:
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "graphics/")
+	var path := _world.sandbox.root + "graphics/" + relative
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var made := ImageTexture.create_from_image(Image.create(width, 10, false, Image.FORMAT_RGBA8))
+	ResourceSaver.save(made, path)
+	return load(path) as Texture2D
+
+
+func _portrait(at: int) -> TextureRect:
+	return _box().get_node("Portrait" if at == 1 else "Portrait%d" % at) as TextureRect
+
+
+func test_portraits_named_in_the_words_add_up_each_at_its_x_opacity_and_mirror() -> void:
+	var ann := _graphic("faces/ann.tres", 10)
+	var bob := _graphic("faces/bob.tres", 7)
+	_world.dialogue.say("Hi.[portrait=faces/ann.tres,100,51,mirror][portrait=faces/bob.tres, -20]")
+	assert_str(_box().shown_text()).is_empty()
+	_box().advance(10.0)
+	assert_str(_box().shown_text()).is_equal("Hi.")
+	var frame_top := (_box().get_node("Frame") as Control).get_rect().position.y
+	var first := _portrait(1)
+	var second := _portrait(2)
+	assert_array([first.visible, first.texture, first.flip_h]).is_equal([true, ann, true])
+	assert_float(first.self_modulate.a).is_equal_approx(0.2, 0.0001)
+	assert_array([second.visible, second.texture, second.flip_h, second.self_modulate.a]).is_equal(
+		[true, bob, false, 1.0]
+	)
+	# Their middles at x, the second from the right; on the frame, as one
+	# without x. The box's portraits are 48 wide.
+	assert_that(first.get_rect().end).is_equal(Vector2(100 - 24 + 48, frame_top))
+	assert_that(second.get_rect().end).is_equal(Vector2(_box().size.x - 20 - 24 + 48, frame_top))
+	# The next message shows its own only, beside the frame.
+	_press("ui_accept")
+	_world.dialogue.say("Bye.[portrait=faces/bob]", {"portrait": ann})
+	assert_array([_portrait(1).texture, _portrait(1).has_meta(&"x")]).is_equal([ann, false])
+	assert_bool(_portrait(2).visible).is_false()
+	assert_that(_portrait(1).position.x).is_equal(_box().margin * 2)
+	# `bob` with no extension: `bob.png`, which there is not; reported.
+	var missing := _world.sandbox.root + "graphics/faces/bob.png"
+	assert_bool(_world.paths.report_missing(missing, "test")).is_false()
+	assert_array(_world.logged).is_empty()
+
+
+func test_portraits_given_as_options_one_picture_or_a_list_of_several() -> void:
+	var ann := _graphic("faces/ann.tres", 10)
+	var bob := _graphic("faces/bob.tres", 7)
+	_world.dialogue.say("Hi.", {"portrait": "faces/bob.tres"})
+	assert_object(_portrait(1).texture).is_same(bob)
+	_press("ui_accept")
+	_press("ui_accept")
+	_world.dialogue.say(
+		"Hi.", {"portrait": [{"picture": "faces/bob.tres"}, {"picture": ann, "x": 50}]}
+	)
+	assert_array([_portrait(1).texture, _portrait(2).texture]).is_equal([bob, ann])
+	assert_float(_portrait(2).get_meta(&"x")).is_equal(50.0)
+	# A third, once: a copy of the portrait after the others.
+	_press("ui_accept")
+	_press("ui_accept")
+	_world.dialogue.say(
+		"Three.", {"portrait": [{"picture": ann}, {"picture": bob}, {"picture": &"faces/ann.tres"}]}
+	)
+	assert_array([_portrait(1).texture, _portrait(2).texture, _portrait(3).texture]).is_equal(
+		[ann, bob, ann]
+	)
+	assert_int(_portrait(3).get_index()).is_equal(_portrait(2).get_index() + 1)
+	# Side by side beside the frame, each 48 wide, `margin` apart.
+	var step := 48 + _box().margin
+	assert_array([_portrait(2).position.x, _portrait(3).position.x]).is_equal(
+		[_portrait(1).position.x + step, _portrait(1).position.x + 2 * step]
+	)
+	assert_array(_world.logged).is_empty()
+
+
+func test_a_portrait_wrongly_asked_is_logged_and_left_out() -> void:
+	var ann := _graphic("faces/ann.tres", 10)
+	_world.dialogue.say(
+		(
+			"Hi.[portrait=,left][portrait=faces/ann.tres,left][portrait=faces/ann.tres,1,256]"
+			+ "[portrait=faces/ann.tres,1,-1][portrait=faces/ann.tres,1,2,flip]"
+		),
+		{"portrait": [{"picture": 3}, ann]}
+	)
+	assert_str(_box().shown_text()).is_empty()
+	_box().advance(10.0)
+	assert_str(_box().shown_text()).is_equal("Hi.")
+	var warned := [
+		"WARN portrait %s in a list is not a dictionary" % [ann],
+		"WARN portrait 3 is not a picture",
+		"WARN portrait ,left has no picture",
+		"WARN portrait faces/ann.tres,left: x left is not a number",
+		"WARN portrait faces/ann.tres,1,256: opacity 256 is not 0 to 255",
+		"WARN portrait faces/ann.tres,1,-1: opacity -1 is not 0 to 255",
+		"WARN portrait faces/ann.tres,1,2,flip: flip is not mirror",
+	]
+	assert_array(_world.logged).is_equal(warned)
+	# What is right of each kept: the picture, then x and opacity; the
+	# option's 3 shows nothing.
+	var kept := [
+		_portrait(1).texture,
+		_portrait(1).has_meta(&"x"),
+		_portrait(2).get_meta(&"x"),
+		_portrait(2).self_modulate.a,
+		_portrait(4).get_meta(&"x"),
+		_portrait(4).flip_h,
+		_box().has_node("Portrait5"),
+	]
+	assert_array(kept).is_equal([ann, false, 1.0, 1.0, 1.0, false, false])
+	assert_float(_portrait(4).self_modulate.a).is_equal_approx(2.0 / 255.0, 0.0001)

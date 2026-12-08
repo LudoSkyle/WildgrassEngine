@@ -62,6 +62,23 @@ func test_the_text_and_the_windows_beside_the_frame_appear_the_frame_at_once() -
 	assert_array(_alphas(box)).is_equal([1.0, 1.0, 1.0, 1.0])
 
 
+func test_every_portrait_fades_in_its_opacity_kept() -> void:
+	var box := _faded_box(0.2, 0.0)
+	var portrait := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGBA8))
+	_world.dialogue.say(
+		"Two.", {"portrait": [{"picture": portrait}, {"picture": portrait, "opacity": 51}]}
+	)
+	box.set_process(false)
+	var second := box.get_node("Portrait2") as CanvasItem
+	box.advance(0.05)
+	assert_array([(box.get_node("Portrait") as CanvasItem).modulate.a, second.modulate.a]).is_equal(
+		[0.25, 0.25]
+	)
+	box.advance(0.2)
+	assert_float(second.modulate.a).is_equal(1.0)
+	assert_float(second.self_modulate.a).is_equal_approx(0.2, 0.0001)
+
+
 func test_without_fades_the_box_shows_and_goes_at_once() -> void:
 	var box := _faded_box(0.0, 0.0)
 	_world.dialogue.say("Two.", {"speaker": "Malo"})

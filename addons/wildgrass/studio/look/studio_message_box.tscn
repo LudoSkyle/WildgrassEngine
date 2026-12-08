@@ -17,6 +17,10 @@ number_by_digit = true
 fade_in = 0.17708333
 fade_out = 0.08854167
 
+[node name="Portrait" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+
 [node name="Frame" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 12
@@ -50,10 +54,6 @@ theme_type_variation = &"StudioName"
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 vertical_alignment = 1
-
-[node name="Portrait" type="TextureRect" parent="."]
-visible = false
-layout_mode = 0
 
 [node name="Waiting" type="TextureRect" parent="."]
 visible = false

@@ -116,7 +116,9 @@ static func cursor_alpha(frames: float) -> float:
 
 
 ## As the engine's, then the speaker's window against the frame's left
-## corner and the arrow where Studio draws it.
+## corner, the arrow where Studio draws it, and the portraits given an `x`
+## standing on the screen's bottom, their middle at `x`, as the reference's
+## faces (behind the box: the portrait node comes first).
 func _arrange(place: String) -> void:
 	# No frame picked: Studio's first, its default.
 	if _frame.theme_type_variation == &"" and not look.frames.is_empty():
@@ -131,6 +133,12 @@ func _arrange(place: String) -> void:
 		)
 	if _waiting is Control:
 		(_waiting as Control).position = area.end - ARROW_FROM_CORNER
+	for shown: TextureRect in _portraits:
+		if shown.visible and shown.has_meta(&"x"):
+			shown.size = shown.texture.get_size()
+			shown.position = Vector2(
+				portrait_middle(shown) - floorf(shown.size.x / 2.0), size.y - shown.size.y
+			)
 	if _choices != null:
 		_choices.theme_type_variation = StringName(
 			"StudioChoices_" + String(_frame.theme_type_variation).trim_prefix("MessageFrame_")

@@ -805,3 +805,33 @@ func test_the_money_window_stands_at_the_top_right_its_two_lines_as_the_referenc
 	_world.dialogue.say("Again.[money]")
 	assert_int(lines.get_child_count()).is_equal(2)
 	TranslationServer.remove_translation(words)
+
+
+func test_a_portrait_given_an_x_stands_on_the_screen_s_bottom_behind_the_box() -> void:
+	_studio_number(-1, "")
+	var face := ImageTexture.create_from_image(Image.create(169, 231, false, Image.FORMAT_RGBA8))
+	var small := ImageTexture.create_from_image(Image.create(30, 40, false, Image.FORMAT_RGBA8))
+	_world.dialogue.say(
+		"Hi.",
+		{"speaker": "Ann", "portrait": [{"picture": face, "x": 160}, {"picture": small, "x": -50}]}
+	)
+	var box := _world.dialogue.box as WgStudioMessageBox
+	box.advance(10.0)
+	await get_tree().process_frame
+	var first := box.get_node("Portrait") as TextureRect
+	var second := box.get_node("Portrait2") as TextureRect
+	# The reference's face: its origin the middle of its bottom (half its
+	# width rounded down), at x across the screen (from the right if
+	# negative) and the screen's bottom.
+	assert_that(first.get_rect()).is_equal(Rect2(160 - 84, box.size.y - 231, 169, 231))
+	assert_that(second.get_rect()).is_equal(Rect2(box.size.x - 50 - 15, box.size.y - 40, 30, 40))
+	# Behind the frame and the speaker's window.
+	assert_int(second.get_index()).is_less(box.get_node("Frame").get_index())
+	# Without x, beside the frame as the engine's.
+	_world.dialogue.close()
+	_world.dialogue.say("Bye.", {"portrait": small})
+	box.advance(10.0)
+	await get_tree().process_frame
+	assert_float(first.get_rect().end.y).is_equal(
+		(box.get_node("Frame") as Control).get_rect().position.y
+	)
