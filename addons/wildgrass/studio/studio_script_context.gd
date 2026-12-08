@@ -142,6 +142,8 @@ const _StudioFollowMe := preload("res://addons/wildgrass/studio/studio_follow_me
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
 const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
 const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
+const _StudioQuestWords := preload("res://addons/wildgrass/studio/studio_quest_words.gd")
+const _StudioUserData := preload("res://addons/wildgrass/studio/studio_user_data.gd")
 ## Studio's common event shown as a trainer appears (a player seen in a band).
 const APPEARANCE := 2
 ## Studio's order of the stats in a Pokémon's hash (`stats`, `bonus`).
@@ -215,6 +217,12 @@ var bag: _StudioBag:
 var wild_battle: _StudioWildBattle:
 	get:
 		return _StudioWildBattle.new(_events().encounters, player)
+## The quests, by Studio's numbers (`$quests`, feature 7); null without
+## them.
+var quests: _StudioQuestWords:
+	get:
+		var found: WgQuestsService = _events().quests
+		return _StudioQuestWords.new(found) if found != null else null
 ## The followers' line, as Studio's scripts turn it off and back.
 var follow_me: _StudioFollowMe:
 	get:
@@ -227,6 +235,11 @@ var actors: _StudioActors:
 var pokemon_party: _StudioParty:
 	get:
 		return _StudioParty.new(party)
+## What Studio's scripts keep for the game, in the story (`$user_data`):
+## `user_data.value("elm_egg")`, `user_data.set_value("player_team.0", …)`.
+var user_data: _StudioUserData:
+	get:
+		return _StudioUserData.new(_events())
 ## Studio's temporary state (`$game_temp`): `temp_team`, the team the party
 ## screen last chose, each Pokémon as Studio's scripts see it.
 var game_temp: Dictionary:

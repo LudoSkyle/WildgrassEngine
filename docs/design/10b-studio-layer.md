@@ -63,13 +63,18 @@ names, and problems name them (`path_cells`, `letters_per_second`).
 
 ## The layer
 
-`addons/wildgrass/studio/`, `Wildgrass.studio`. It turns itself on when the
-project is a Studio project (`project.studio` in the folder of paths
+`addons/wildgrass/studio/`, an import module (foundation: Import modules):
+`studio/wildgrass_module.gd` declares it, `Wildgrass.module(&"studio")`
+finds it and its `service` is the layer, `WgStudioService` (a game may
+replace it: setting `wildgrass/services/studio`). It turns itself on when
+the project is a Studio project (`project.studio` in the folder of paths
 `studio`, `res://`), or by the project setting `wildgrass/studio/enabled`
 (`auto`, `on`, `off`), before any config is read, and only calls the core's
 public API. It installs once; `uninstall()` takes back the labels'
 translations (tests, a project switched). Studio's data folder is paths
-`data`, `res://Data/`.
+`data`, `res://Data/`; both kinds of folder are the module's. Its `studio`
+config is declared by its texts, not by the engine. Its editor side,
+`studio/wildgrass_editor.gd`, keeps Studio's text files as files.
 
 **Configs** (`Data/configs/*.json`, Studio's keys, the others and `klass`
 ignored), each a source of an engine config:
@@ -87,7 +92,7 @@ A file that is not a JSON object is logged. A Studio key the engine has no
 use for yet is read when its feature comes: `introMovieMapId` with maps, the
 Pokémon settings with the party.
 
-**Texts** (`Data/Text/Dialogs/*.csv`), `Wildgrass.studio.texts`:
+**Texts** (`Data/Text/Dialogs/*.csv`), the layer's `texts`:
 
 - read as data, in the current language: `line(file, line)`,
   `file_lines(file)`, `cells(file, line)`. The current language's column,
@@ -95,7 +100,8 @@ Pokémon settings with the party.
   untranslated (`[~ 0]`) is empty; `fr_FR` reads `fr`; a column differing
   from the Godot locale is mapped by the `studio` config's `columns`
   (`{"ja": "kana"}`). A missing file or line gives `""`, logged once. The
-  editor plugin keeps these files as files (*Keep File*), not translations;
+  module's editor side keeps these files as files (*Keep File*), not
+  translations;
 - `{text:file:line}` in any text: a placeholder the layer adds;
 - Studio's `[VAR …]` tokens, rewritten by the `text_tokens` hook into
   placeholders: `[VAR PKNICK(0001)]` → `{pknick_1}`, `[VAR NAME]` →
@@ -117,7 +123,13 @@ stay in the layer.
 
 **Quests** (`Data/Studio/quests/*.json`): a source of the quests service,
 read as before (names `{text:100045:<id>}`, descriptions
-`{text:100046:<id>}`).
+`{text:100046:<id>}`), each numbered by Studio's `id`, a Pokémon to catch
+asked by its species and conditions (feature 7). The data importer writes
+them into `res://quests/` (`write_quests`), their names and descriptions
+keyed (`quest.<id>.name`, `.description`), for a game that is not a Studio
+project. **The quests' banner**: the `quest_banner` config, from the look
+(`quest/quest_bg`, colours 13 and 12 of `_colors.png`, font 0); the maps
+importer copies the picture and writes the config with the look's.
 
 **Species and types** (`Data/Studio/pokemon`, `types`): sources of the
 species and types services (feature 12). **Pokédexes**
@@ -175,7 +187,7 @@ item in `res://items/` over Studio's, a screen of its own over the engine's.
 ## Tests
 
 The core's tests use no Studio file. The layer's, in `tests/studio/`, make
-their sandbox a small Studio project (`tests/support/studio_project.gd`) and
+their sandbox a small Studio project (`tests/studio/support/studio_project.gd`) and
 install the layer on their own services.
 Covered: the config registry's sources over the defaults and the project's
 file over them field by field, a resource winning over its JSON, one of
@@ -193,4 +205,7 @@ untranslated cells, whole files, read once, missing files and lines logged
 once, set to *Keep File*, `{text:…}` and tokens in any text; Studio items read
 once on demand, icons loaded when shown and a missing one reported once, a
 game's item winning; Studio quests read, their names following the language,
-played like any other, a game's winning, bad files logged.
+played like any other, a game's winning, bad files logged, numbered, a
+Pokémon to catch asked each way Studio writes it, the banner's look from
+the palette (none too small), the project giving it; quests written by the
+data importer, keyed, the Pokémon asked kept.

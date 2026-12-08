@@ -7,7 +7,7 @@
 extends "res://addons/wildgrass/battle/abilities/type_absorb.gd"
 
 
-func base_power_multiplier(user: WgBattler, target: WgBattler, move: WgMove) -> float:
+func base_power_multiplier(user: WgBattler, target: WgBattler, move: WgMove, _power: int) -> float:
 	if target != holder or move.type != &"fire":
 		return 1.0
 	return 1.0 if _BattleAbilities.breaks_the_mold(current_battle, user) else 1.25

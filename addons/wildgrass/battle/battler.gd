@@ -70,6 +70,8 @@ var experience_given := false
 ## success}`, `success` true if it reached a target.
 var history: Array[Dictionary] = []
 
+## True if the last blow it took was a critical hit (Anger Point).
+var critical_taken := false
 ## Its form in the battle, its Pokémon's at first; changed by an ability
 ## (Schooling), never written back.
 var form := 0
@@ -142,10 +144,12 @@ func on_field() -> bool:
 	return position >= 0
 
 
-## Its weight in kg, its form's.
-func weight() -> float:
+## Its weight in kg, its form's; twice that with Heavy Metal (step 6e),
+## unless `ability_felt` is false (a mold breaker's move).
+func weight(ability_felt := true) -> float:
 	var data := form_data()
-	return data.weight if data != null else 0.0
+	var found := data.weight if data != null else 0.0
+	return found * 2.0 if ability_felt and ability == &"heavy_metal" else found
 
 
 ## Its form's data, `form`'s; null if its Pokémon is not bound.

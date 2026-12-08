@@ -223,6 +223,10 @@ the engine looks at the cell faced, on the player's level:
 Tile data is read as `Wildgrass.tiles.data()` reads it: the top tile that
 sets it, whatever the level; `covers` hides what a deck covers.
 
+The cells faced are `Wildgrass.walkers.faced_cells(walker)`: the one in
+front, then the one past it when that one is a counter. Events read the
+action key through it too (feature 21): one rule for what the player faces.
+
 `Wildgrass.walkers.interact(walker)` does the same for any walker;
 `Wildgrass.walkers.is_busy(walker)` is true while an interaction holds it.
 

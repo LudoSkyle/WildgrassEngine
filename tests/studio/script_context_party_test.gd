@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 # items picked up and given, the bag, the party's Pokémon, adding one, the
 # party menu.
 
-const World := preload("res://tests/support/studio_script_world.gd")
+const World := preload("res://tests/studio/support/studio_script_world.gd")
 const Events := preload("res://tests/events/events_test.gd")
 const _PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
 
@@ -406,6 +406,30 @@ func test_the_party_s_words_as_studio_calls_them() -> void:
 	)
 	await _world.run_script("pokemon_party.heal_party()")
 	assert_int(_world.party.alive_count()).is_equal(2)
+
+
+func test_has_pokemon_looks_for_a_species_by_name_or_number_its_level_form_and_shininess() -> void:
+	_party_data()
+	assert_bool(_world.holds('pokemon_party.has_pokemon(&"eevee")', null)).is_false()
+	var eevee := _world.pokemon.make(&"eevee", 10, {"form": 1, "shiny": false})
+	eevee.steps_left = 5
+	_world.party.add(_world.pokemon.make(&"pikachu", 12))
+	_world.party.add(eevee)
+	var asked := {
+		'pokemon_party.has_pokemon(&"eevee")': true,
+		"pokemon_party.has_pokemon(133)": true,
+		"pokemon_party.has_pokemon(132)": false,
+		'pokemon_party.has_pokemon("pikachu", 12)': true,
+		'pokemon_party.has_pokemon("pikachu", 11)': false,
+		'pokemon_party.has_pokemon(&"eevee", null, 1)': true,
+		'pokemon_party.has_pokemon(&"eevee", null, 0)': false,
+		'pokemon_party.has_pokemon(&"eevee", 10, 1, false)': true,
+		'pokemon_party.has_pokemon(&"eevee", null, null, true)': false,
+	}
+	var found := {}
+	for script: String in asked:
+		found[script] = _world.holds(script, null)
+	assert_dict(found).is_equal(asked)
 
 
 func test_a_pokemon_from_studio_s_hash() -> void:

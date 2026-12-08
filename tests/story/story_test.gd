@@ -229,3 +229,54 @@ func test_a_map_term_holds_on_that_map_only() -> void:
 	assert_bool(story.check("map:secret")).is_true()
 	assert_bool(story.check("mark:x")).is_false()
 	assert_array(_world.logged).contains(["WARN nobody reads the condition term 'mark:x'"])
+
+
+func test_a_held_flag_reads_and_writes_what_its_keeper_keeps() -> void:
+	var story := _world.story
+	var keeper := Keeper.new()
+	story.hold_flag(&"girl", keeper.is_on, keeper.turn)
+	keeper.on = true
+	assert_array([story.has(&"girl"), story.check("girl"), story.check("!girl")]).is_equal(
+		[true, true, false]
+	)
+	assert_array(_changes).is_empty()
+	story.clear_flag(&"girl")
+	story.clear_flag(&"girl")
+	assert_bool(keeper.on).is_false()
+	story.set_flag(&"girl")
+	story.set_flag(&"girl")
+	assert_bool(keeper.on).is_true()
+	assert_array(_changes).is_equal(["girl", "girl"])
+	assert_int(keeper.writes).is_equal(2)
+
+
+func test_a_held_flag_is_neither_saved_nor_restored_and_is_released_off() -> void:
+	var story := _world.story
+	var keeper := Keeper.new()
+	story.set_flag(&"girl")
+	story.hold_flag(&"girl", keeper.is_on, keeper.turn)
+	assert_array([story.has(&"girl"), story.state()["flags"]]).is_equal([false, []])
+	story.restore({"flags": ["girl", "bell_told"]})
+	assert_array([story.has(&"girl"), keeper.on, story.has(&"bell_told")]).is_equal(
+		[false, false, true]
+	)
+	keeper.on = true
+	assert_array(story.state()["flags"]).is_equal(["bell_told"])
+	story.release_flag(&"girl")
+	assert_bool(story.has(&"girl")).is_false()
+	story.set_flag(&"girl")
+	assert_array([story.has(&"girl"), keeper.writes]).is_equal([true, 0])
+
+
+## A service that keeps a flag of its own.
+class Keeper:
+	extends RefCounted
+	var on := false
+	var writes := 0
+
+	func is_on() -> bool:
+		return on
+
+	func turn(value: bool) -> void:
+		on = value
+		writes += 1

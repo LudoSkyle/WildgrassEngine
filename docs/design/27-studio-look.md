@@ -1,6 +1,6 @@
 # Feature 27 — Studio's look
 
-Status: steps 1 to 10 (fonts and the message box, the pause menu, the
+Status: steps 1 to 11 (fonts and the message box, the pause menu, the
 bag, the party, the summary, the options, the Pokédex, saving and
 loading, the naming screen, the number asked, the box's fades)
 implemented.

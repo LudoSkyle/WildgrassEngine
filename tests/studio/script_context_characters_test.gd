@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 # stand, what they see, how they are drawn, follow, animate, wait and move,
 # the view, the trainer and the player's look.
 
-const World := preload("res://tests/support/studio_script_world.gd")
+const World := preload("res://tests/studio/support/studio_script_world.gd")
 const Moves := preload("res://tests/events/moves_test.gd")
 const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 
