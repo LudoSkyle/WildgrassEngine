@@ -255,6 +255,9 @@ func test_the_moments_switches_as_the_reference_s_unless_the_game_has_its_own() 
 		FileAccess.get_file_as_string(_world.sandbox.root + "config/daytime.json")
 	)
 	assert_array(written["moment_flags"]["dusk"]).is_equal(["switch_10", "switch_14"])
+	assert_str(written["tone_set"]).is_equal("default")
+	assert_array((written["tone_sets"] as Dictionary).keys()).has_size(6)
+	assert_that(written["moment_values"]["dawn"]).is_equal({"variable_17": 2.0})
 	assert_str(_importer.write_daytime_config()).is_empty()
 
 

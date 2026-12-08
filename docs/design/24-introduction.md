@@ -72,9 +72,9 @@ step 9).
 ## Left for later, reported
 
 The introduction also sets the sample's shops (`add_limited_shop`, the
-farmer's Pokémon shop), its berries (`init_berry`) and the day's tints (`tint_time_set`): they wait for the
-shops, the berries and Studio's day and night; the importer reports them
-as today.
+farmer's Pokémon shop) and its berries (`init_berry`): they wait for the
+shops and the berries; the importer reports them as today. Its day's tones
+(`tint_time_set`) are Studio's sets (feature 16).
 
 ## In steps
 
