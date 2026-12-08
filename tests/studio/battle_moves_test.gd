@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 # procedures, statuses, stages, flags and targets do what the engine's do.
 
 const World := preload("res://tests/support/battle_world.gd")
-const StudioProject := preload("res://tests/support/studio_project.gd")
+const StudioProject := preload("res://tests/studio/support/studio_project.gd")
 const BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 
 var _world: World

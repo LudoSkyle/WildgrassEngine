@@ -16,7 +16,7 @@ const TYPES: Dictionary[StringName, StringName] = {
 const PINCH: Array[StringName] = [&"blaze", &"overgrow", &"torrent", &"swarm"]
 
 
-func base_power_multiplier(user: WgBattler, _target: WgBattler, move: WgMove) -> float:
+func base_power_multiplier(user: WgBattler, _target: WgBattler, move: WgMove, _power: int) -> float:
 	if user != holder or move.type != TYPES.get(name, &""):
 		return 1.0
 	if name in PINCH and user.hp * 3 > user.max_hp:

@@ -120,6 +120,7 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/load/cursor_corrupted_new": "load/cursor_corrupted_new",
 	"interface/load/frame_load": "load/frame_load",
 	"interface/load/frame_save": "load/frame_save",
+	"interface/quest/quest_bg": "quest/quest_bg",
 }
 
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
@@ -128,6 +129,7 @@ const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _StudioMapRecords := preload("res://addons/wildgrass/studio/studio_map_records.gd")
 const _StudioMapMedia := preload("res://addons/wildgrass/studio/studio_map_media.gd")
+const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 
 ## Problems met, each a line: the importer's list, appended to.
 var problems: Array[String] = []
@@ -326,7 +328,7 @@ func write_text_colors(events: _StudioEvents, config_folder: String) -> String:
 ## Studio's look (feature 27): copies its fonts into `fonts_folder`, its
 ## windowskins into `skins_folder` and the interface pictures its screens
 ## use (`INTERFACE_PICTURES`) into `interface_folder`, writes the `look`
-## config, and Studio's frames, scrolling advance and speed into the
+## and `quest_banner` configs, and Studio's frames, scrolling advance and speed into the
 ## `dialogue` config, the rest of it kept. Returns the look's path, or "".
 func write_look(
 	config_folder: String, fonts_folder: String, skins_folder: String, interface_folder: String
@@ -356,6 +358,7 @@ func write_look(
 	var path := config_folder.path_join("look.json")
 	if not _write_json(path, look):
 		return ""
+	_write_json(config_folder.path_join("quest_banner.json"), _StudioQuests.banner_config(look))
 	var dialogue_path := config_folder.path_join("dialogue.json")
 	var dialogue: Dictionary = {}
 	if FileAccess.file_exists(dialogue_path):

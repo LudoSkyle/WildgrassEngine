@@ -6,6 +6,7 @@
 ## drawn can't be had (one already, a type it never reaches): nothing said.
 extends WgAbilityEffect
 
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
 const STATUSES: Array[StringName] = [&"poison", &"sleep", &"paralysis"]
 
@@ -15,7 +16,7 @@ func on_post_damage(
 ) -> void:
 	if target != holder or launcher == null or launcher == holder or move == null:
 		return
-	if not launcher.is_alive() or not move.has_flag(&"contact"):
+	if not launcher.is_alive() or not _BattleField.makes_contact(launcher, move):
 		return
 	if (
 		launcher.has_type(&"grass")

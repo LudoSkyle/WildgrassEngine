@@ -46,7 +46,7 @@ static func give_status(
 	if not WgBattle.STATUS_EFFECTS.has(status):
 		battle.log.warn(&"battle", "unknown status '%s', not given" % status)
 		return false
-	var refused := _refusal(target, status, move)
+	var refused := _refusal(target, status, move, launcher)
 	if not refused.is_empty():
 		if told or status == &"sleep":
 			battle.say(refused, {"pokemon": target.name()}, target)
@@ -57,6 +57,10 @@ static func give_status(
 		if status == &"sleep"
 		else 0
 	)
+	# Early Bird: half as long, as the reference's (step 6e).
+	if target.ability == &"early_bird":
+		@warning_ignore("integer_division")
+		target.status_count /= 2
 	target.status_effect = WgBattle.STATUS_EFFECTS[status].new(battle, target)
 	var event := WgBattleEvent.of(&"status", target)
 	event.what = status
@@ -72,8 +76,9 @@ static func can_have(target: WgBattler, status: StringName) -> bool:
 	return target.is_alive() and _REFUSALS.has(status) and _refusal(target, status, null).is_empty()
 
 
-## Changes `target`'s `stat` by `stages`, bounded to ±6, with its words.
-## True if it changed.
+## Changes `target`'s `stat` by `stages`, bounded to ±6, with its words:
+## first turned by its effects (Contrary), then its preventions; once
+## changed, its effects told (Defiant). True if it changed.
 static func change_stage(
 	battle: WgBattle,
 	target: WgBattler,
@@ -84,6 +89,8 @@ static func change_stage(
 ) -> bool:
 	if stages == 0 or not target.is_alive() or not stat in WgBattler.STAGED:
 		return false
+	for effect in battle.each_effects([target]):
+		stages = effect.on_stat_change(battle, target, stat, stages, launcher, move)
 	if stages < 0:
 		for effect in battle.each_effects([target]):
 			if (
@@ -115,6 +122,8 @@ static func change_stage(
 		values,
 		target
 	)
+	for effect in battle.each_effects([target]):
+		effect.on_stat_change_post(battle, target, stat, after - now, launcher, move)
 	return true
 
 
@@ -150,15 +159,23 @@ static func _after(
 		effect.on_post_status_change(battle, status, target, launcher, move)
 
 
-## Why `target` cannot have `status`: a message key, or "" if it can.
-static func _refusal(target: WgBattler, status: StringName, move: WgMove) -> String:
+## Why `target` cannot have `status`: a message key, or "" if it can. A
+## `launcher` with Corrosion poisons Poison and Steel types (step 6e).
+static func _refusal(
+	target: WgBattler, status: StringName, move: WgMove, launcher: WgBattler = null
+) -> String:
 	if move != null and move.has_flag(&"powder") and target.has_type(&"grass"):
 		return "wg.battle.unaffected"
 	if not _REFUSALS.has(status):
 		return ""
 	var refusal: Array = _REFUSALS[status]
 	var key: String = refusal[0]
-	var kept_out := not target.status.is_empty() or _has_any_type(target, refusal[1])
+	var corroded := (
+		launcher != null and launcher.ability == &"corrosion" and status in [&"poison", &"toxic"]
+	)
+	var kept_out := (
+		not target.status.is_empty() or (_has_any_type(target, refusal[1]) and not corroded)
+	)
 	if (
 		status == &"paralysis"
 		and move != null

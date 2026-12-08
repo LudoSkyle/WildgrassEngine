@@ -73,6 +73,8 @@ var clock: _Clock
 var texts: WgTextsService
 ## Berry trees (feature 28), for the words of scripts.
 var berries: WgBerriesService
+## The quests (feature 7), for the words of scripts.
+var quests: WgQuestsService
 ## The party, the Pokémon maker and the trainer, for scripts' words
 ## (feature 23); null without them.
 var party: WgPartyService
@@ -228,8 +230,9 @@ func start(event: WgEvent) -> void:
 	lists.hold_player()
 
 
-## The action key: the event the player faces (across a counter too), else
-## one under the player that can be stepped on. True if one starts.
+## The action key: the event the player faces (across a counter too), an
+## action one or one that starts when bumped into, else an action one under
+## the player that can be stepped on. True if one starts.
 func start_by_action(walker: WgWalker) -> bool:
 	return triggers.by_action(walker)
 

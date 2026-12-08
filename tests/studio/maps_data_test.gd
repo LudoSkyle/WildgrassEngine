@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 # game's configs (map numbers, movement, battles, options, berries, text
 # colours, the start), a map's events and the media they use, its wild groups.
 
-const World := preload("res://tests/support/studio_maps_world.gd")
+const World := preload("res://tests/studio/support/studio_maps_world.gd")
 const StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const Events := preload("res://tests/studio/events_test.gd")

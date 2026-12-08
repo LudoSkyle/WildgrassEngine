@@ -47,7 +47,7 @@ to one, nothing left out.
 | 121 Switches, 123 Self Switch | `WgEventSetSwitches`, `WgEventSetLocalSwitch` |
 | 201 Transfer Player: a map by its id, or by variables; with or without fade | `WgEventTransfer`: the map's dbSymbol (a map not in the project: raw, counted), or the variables; `dissolve` or `none` |
 | 202 Set Event Location: a cell, variables, another event | `WgEventSetEventLocation` |
-| 355 Script and its 655 lines | `WgEventScript`, in GDScript (see *Scripts*); not written: raw |
+| 355 Script and its 655 lines | `WgEventScript`, in GDScript (see *Scripts*); not written: raw, its 655 lines in it (a 655 with no script before it: raw) |
 | 101 Show Text and its 401 lines | `WgEventSay`: its words (see *Messages*) |
 | 102 Show Choices, 402 When, 403 When Cancel | `WgEventChoices` (each choice's words, its cancel), `WgEventWhen`, `WgEventWhenCancel` |
 | 103 Input Number, 104 Text Options | `WgEventInputNumber`, `WgEventTextOptions` |

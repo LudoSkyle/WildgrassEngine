@@ -5,6 +5,8 @@
 ## was freed from Wrap!". It ends, silently, once its user leaves the field.
 extends WgBattleEffect
 
+const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
+
 var move: WgMove
 var user: WgBattler:
 	get:
@@ -25,7 +27,7 @@ func is_dead() -> bool:
 
 
 func on_end_turn_event(battle: WgBattle) -> void:
-	if not holder.is_alive():
+	if not holder.is_alive() or not _BattleAbilities.hurt_indirectly(holder):
 		return
 	battle.say("wg.battle.hurt_by", {"pokemon": holder.name(), "move": move.name}, holder)
 	@warning_ignore("integer_division")
@@ -33,6 +35,8 @@ func on_end_turn_event(battle: WgBattle) -> void:
 
 
 func escape_refusal(battle: WgBattle, battler: WgBattler, _running: bool) -> bool:
+	if battler != holder:
+		return false
 	battle.say("wg.battle.cant_escape", {"pokemon": battler.name()}, battler)
 	return true
 

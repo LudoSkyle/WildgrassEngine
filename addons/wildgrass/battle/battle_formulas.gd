@@ -35,6 +35,23 @@ static func type_factors(battle: WgBattle, type: StringName, battler: WgBattler)
 	return factors
 
 
+## The damage's last modifier, each of `effects`' `mod3_multiplier()`
+## (Strong Jaw, Tinted Lens), as the reference's `calc_mod3`; `factors`:
+## how hard `move` hits each of `target`'s types.
+static func mod3(
+	effects: Array[WgBattleEffect],
+	user: WgBattler,
+	target: WgBattler,
+	move: WgMove,
+	factors: Array[float]
+) -> float:
+	var result := 1.0
+	var effectiveness := product(factors)
+	for effect in effects:
+		result *= effect.mod3_multiplier(user, target, move, effectiveness)
+	return result
+
+
 ## `factors` multiplied; 1 for none.
 static func product(factors: Array[float]) -> float:
 	var all := 1.0
@@ -153,16 +170,18 @@ static func hurt_by_move(
 		),
 		said
 	)
-	after_blow(battle, user, move, target, lost)
+	after_blow(battle, user, move, target, lost, critical)
 	return lost
 
 
-## After a blow of `move` of `user` took `lost` HP from `target`: the
-## effects of both are asked, `on_post_damage` if it stands, else
+## After a blow of `move` of `user` took `lost` HP from `target`
+## (`critical`: a critical hit, kept in its `critical_taken`): the effects
+## of both are asked, `on_post_damage` if it stands, else
 ## `on_post_damage_death`.
 static func after_blow(
-	battle: WgBattle, user: WgBattler, move: WgMove, target: WgBattler, lost: int
+	battle: WgBattle, user: WgBattler, move: WgMove, target: WgBattler, lost: int, critical := false
 ) -> void:
+	target.critical_taken = critical
 	for effect in battle.each_effects([user, target]):
 		if target.is_alive():
 			effect.on_post_damage(battle, target, lost, user, move)

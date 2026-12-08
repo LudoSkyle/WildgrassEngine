@@ -188,6 +188,16 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.save.new_file_choice` | File {slot}: new | — |
 | `wg.save.key_save` | SAVE | `100014:4` |
 
+## Quests
+
+The words before a quest's name on the banner over the map (feature 7).
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.quests.started` | New | `9000:147` |
+| `wg.quests.finished` | Completed | `9000:148` |
+| `wg.quests.failed` | Failed | `9000:149` |
+
 ## Choosing a game
 
 | Key | English | Studio line |
@@ -407,6 +417,10 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.cannot_be_confused` | {pokemon} doesn't become confused! (Own Tempo) | `100019:357` |
 | `wg.battle.sweet_veil` | {pokemon} surrounded itself with a veil of sweetness! | `100019:1186` |
 | `wg.battle.accuracy_not_lowered` | {pokemon}'s accuracy was not lowered! (Keen Eye) | `100019:207` |
+| `wg.battle.attack_not_lowered` | {pokemon}'s Attack was not lowered! (Hyper Cutter) | `100019:201` |
+| `wg.battle.poison_touch` | It poisoned {pokemon}! (Poison Touch) | `100019:472` |
+| `wg.battle.synchronized` | It is completely synchronized with {pokemon}! (Synchronize) | `100019:1159` |
+| `wg.battle.flash_fire` | The power of {pokemon}'s Fire-type moves rose! (Flash Fire) | `100019:427` |
 | `wg.battle.fled` | {pokemon} fled from battle! (Run Away) | `100019:767` |
 | `wg.battle.schooling` | {pokemon} formed a school! (Schooling) | `100059:1864` |
 | `wg.battle.schooling.ended` | {pokemon} stopped schooling! | `100059:1868` |
