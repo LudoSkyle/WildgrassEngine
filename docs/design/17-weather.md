@@ -20,7 +20,7 @@ are the game's.
 | `particle_count` | 60, at full power (below) |
 | `splashes`, `splash_share` | a splash's pictures, and the share of particles that are splashes (rain: half) |
 | `floating` | snow: each fall wavers, faster low on the screen, a step aside |
-| `fade_seconds` | seconds a particle takes to fade out (0: it does not); a fading particle is born anywhere in the view and again once a quarter shown (Studio's snow: 255 / 8 ticks) |
+| `fade_seconds` | seconds a particle takes to fade out (0: it does not); a fading particle is born anywhere in the view and again once a quarter shown, first at any moment of its fade (Studio's snow: 255 / 8 ticks) |
 | `particles_scene` | a scene of the game's own drawing particles, a `Node2D` (a `GPUParticles2D` whose drops end in a splash, say); see below |
 | `layer`, `layer_velocity` | a picture tiled over the map, drifting (fog, a blizzard, sand) |
 | `layer_fixed` | the layer held to the view, not to the map (a fog over the screen) |
@@ -51,8 +51,8 @@ nothing tints.
   as its sprites `min((p + 1) × 6, 60) + 1`; its fog as opaque.
 - **A weather's own particle scene** (`particles_scene`) is drawn beside
   its particles: kept on the view's corner, its particles living in the
-  map (its emitters' `local_coords` off); each node's `amount_ratio` (a
-  `GPUParticles2D`'s) is the power's share. Shown again (a new map, a new
+  map (its emitters' `local_coords` off); each `GPUParticles2D`'s
+  `amount_ratio` is the power's share. Shown again (a new map, a new
   power), the same scene is kept and goes on falling. What Godot's
   particles do that the engine's do not, such as a drop ending in its
   splash (a sub-emitter at the end), is the scene's. A root not a `Node2D`
@@ -131,7 +131,8 @@ shown, hidden without one; the sun beating and gone at night; the weather
 on maps outside only, on every map as the config says; the Studio import's
 `weather` config, a game's own kept; the power's tenths of particles and of a
 layer by power, given by the service and an event; a fading particle born in the
-view and again once a quarter shown; a layer held to the view; the beat by
+view, first at any moment of its fade, and again once a quarter shown; a
+layer held to the view; the beat by
 channel; a weather's own particle scene on the view's corner, given the
 power's share, kept when shown again, freed for another, a root not a
 `Node2D` left out.

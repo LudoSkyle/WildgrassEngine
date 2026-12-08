@@ -22,12 +22,13 @@ extends Resource
 ## Snow: each fall wavers, faster low on the view, a step aside.
 @export var floating := false
 ## Seconds a particle takes to fade out; 0: it does not. A fading particle
-## is born anywhere in the view and lives until it is a quarter shown.
+## is born anywhere in the view and lives until it is a quarter shown; first
+## shown, at any moment of its fade.
 @export var fade_seconds := 0.0
 ## A scene of the game's own drawing particles (a `GPUParticles2D` whose drops
 ## end in a splash, say), a `Node2D` kept on the view's corner. Its particles
-## live in the map (`local_coords` off); each emitter's `amount_ratio` follows
-## the power.
+## live in the map (`local_coords` off); each `GPUParticles2D`'s `amount_ratio`
+## follows the power.
 @export var particles_scene: PackedScene
 
 @export_group("Layer")

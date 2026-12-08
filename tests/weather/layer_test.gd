@@ -280,12 +280,25 @@ func test_a_fading_particle_is_born_in_the_view_and_again_once_a_quarter_shown()
 	_layer.show_weather(snow)
 	_layer.advance(1.0 / 60.0)
 	var area := Rect2(1000 - 6, 2000 - 6, 320 + 12, 240 + 12)
+	var alphas := {}
 	for rank in 60:
 		assert_bool(area.has_point(_layer.sprites[rank].position)).is_true()
-		assert_float(_layer.sprites[rank].modulate.a).is_equal_approx(1.0, 0.0001)
+		var alpha := _layer.sprites[rank].modulate.a
+		assert_float(alpha).is_between(0.25, 1.0)
+		alphas[snappedf(alpha, 0.01)] = true
+	# First shown at any moment of their fade: not fading as one.
+	assert_int(alphas.size()).is_greater(20)
 	var at := _layer.sprites[0].position
+	var before := _layer.sprites[0].modulate.a
 	_layer.advance(1.0 / 60.0)
 	assert_that(_layer.sprites[0].position - at).is_equal(Vector2(-1, 4))
+	assert_float(_layer.sprites[0].modulate.a).is_equal_approx(before - 8.0 / 255.0, 0.0001)
+	# Born again whole once a quarter shown.
+	while _layer.sprites[0].modulate.a <= before:
+		before = _layer.sprites[0].modulate.a
+		_layer.advance(1.0 / 60.0)
+	assert_float(_layer.sprites[0].modulate.a).is_equal_approx(1.0, 0.0001)
+	_layer.advance(1.0 / 60.0)
 	assert_float(_layer.sprites[0].modulate.a).is_equal_approx(1.0 - 8.0 / 255.0, 0.0001)
 	# As the reference's: shown 24 steps, the last at 71 / 255; then born again.
 	var shown := 1.0

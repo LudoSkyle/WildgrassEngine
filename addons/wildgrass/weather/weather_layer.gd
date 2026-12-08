@@ -135,7 +135,8 @@ func advance(delta: float) -> void:
 
 
 ## The weather's own scene drawn, kept if it is the one already drawn, so a
-## rain goes on falling from map to map; its emitters given the power's share.
+## rain goes on falling from map to map; its GPU emitters given the power's
+## share.
 func _show_scene(packed: PackedScene) -> void:
 	if scene != null and packed != _scene_from:
 		scene.queue_free()
@@ -154,8 +155,8 @@ func _show_scene(packed: PackedScene) -> void:
 	var nodes: Array[Node] = scene.find_children("*", "", true, false)
 	nodes.append(scene)
 	for node in nodes:
-		if &"amount_ratio" in node:
-			node.set(&"amount_ratio", share())
+		if node is GPUParticles2D:
+			(node as GPUParticles2D).amount_ratio = share()
 
 
 ## Particle `rank` born again: a splash anywhere in the view, a drop where it
@@ -180,7 +181,8 @@ func _born(rank: int) -> void:
 			origin.x - w + _rand(size.x + w * 2.0), origin.y - h + _rand(size.y + h * 2.0)
 		)
 		_lives[rank] = INF
-		_shown[rank] = 1.0
+		# Born first at any moment of its fade, so they do not fade as one.
+		_shown[rank] = 1.0 if _shown[rank] > 0.0 else _rng.randf_range(0.25, 1.0)
 		return
 	var velocity := weather.particle_velocity
 	var slope := velocity.x / velocity.y if velocity.y != 0.0 else INF
