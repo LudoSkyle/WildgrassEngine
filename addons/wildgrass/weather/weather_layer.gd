@@ -20,11 +20,13 @@ var daytime: _Daytime
 ## The view, in the layer's coordinates.
 var view := Rect2(0, 0, 320, 240)
 ## How strong the weather is, 0 to 9: (power + 1) tenths of its particles
-## fall, rounded up, and its layer shows as opaque.
+## fall, rounded up, and a layer by power shows as opaque.
 var power := 9
 var sprites: Array[Sprite2D] = []
 var tiles: Array[Sprite2D] = []
 var tone_rect: ColorRect
+## The weather's own particle scene, drawn; null without one.
+var scene: Node2D
 
 var _places: PackedVector2Array = []
 var _lives: PackedFloat64Array = []
@@ -35,6 +37,7 @@ var _tile_origin := Vector2.ZERO
 var _pulse := 0.0
 var _pulse_way := 1.0
 var _rng := RandomNumberGenerator.new()
+var _scene_from: PackedScene
 
 
 func _init() -> void:
@@ -94,7 +97,8 @@ func show_weather(next: WgWeather) -> void:
 		tiles.append(tile)
 	for tile in tiles:
 		tile.texture = picture
-		tile.modulate.a = share()
+		tile.modulate.a = share() if next.layer_by_power else 1.0
+	_show_scene(next.particles_scene if next != null else null)
 	_pulse = 0.0
 	_pulse_way = 1.0
 
@@ -125,7 +129,34 @@ func advance(delta: float) -> void:
 		sprites[rank].modulate.a = _shown[rank]
 	if not tiles.is_empty():
 		_drift(delta)
+	if scene != null:
+		scene.position = view.position
 	_tone(delta)
+
+
+## The weather's own scene drawn, kept if it is the one already drawn, so a
+## rain goes on falling from map to map; its GPU emitters given the power's
+## share.
+func _show_scene(packed: PackedScene) -> void:
+	if scene != null and packed != _scene_from:
+		scene.queue_free()
+		scene = null
+	_scene_from = packed
+	if packed != null and scene == null:
+		var made := packed.instantiate()
+		scene = made as Node2D
+		if scene == null:
+			made.free()
+			return
+		scene.position = view.position
+		add_child(scene)
+	if scene == null:
+		return
+	var nodes: Array[Node] = scene.find_children("*", "", true, false)
+	nodes.append(scene)
+	for node in nodes:
+		if node is GPUParticles2D:
+			(node as GPUParticles2D).amount_ratio = share()
 
 
 ## Particle `rank` born again: a splash anywhere in the view, a drop where it
@@ -150,7 +181,8 @@ func _born(rank: int) -> void:
 			origin.x - w + _rand(size.x + w * 2.0), origin.y - h + _rand(size.y + h * 2.0)
 		)
 		_lives[rank] = INF
-		_shown[rank] = 1.0
+		# Born first at any moment of its fade, so they do not fade as one.
+		_shown[rank] = 1.0 if _shown[rank] > 0.0 else _rng.randf_range(0.25, 1.0)
 		return
 	var velocity := weather.particle_velocity
 	var slope := velocity.x / velocity.y if velocity.y != 0.0 else INF

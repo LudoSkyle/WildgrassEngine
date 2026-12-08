@@ -246,6 +246,9 @@ func test_the_power_shows_its_tenths_of_the_particles_and_of_the_layer() -> void
 	_layer.power = 7
 	_layer.show_weather(snow)
 	assert_int(_layer.sprites.size()).is_equal(49)
+	assert_float(_layer.tiles[0].modulate.a).is_equal(1.0)
+	snow.layer_by_power = true
+	_layer.show_weather(snow)
 	assert_float(_layer.tiles[0].modulate.a).is_equal_approx(0.8, 0.0001)
 	_layer.power = 0
 	_layer.show_weather(snow)
@@ -277,12 +280,25 @@ func test_a_fading_particle_is_born_in_the_view_and_again_once_a_quarter_shown()
 	_layer.show_weather(snow)
 	_layer.advance(1.0 / 60.0)
 	var area := Rect2(1000 - 6, 2000 - 6, 320 + 12, 240 + 12)
+	var alphas := {}
 	for rank in 60:
 		assert_bool(area.has_point(_layer.sprites[rank].position)).is_true()
-		assert_float(_layer.sprites[rank].modulate.a).is_equal_approx(1.0, 0.0001)
+		var alpha := _layer.sprites[rank].modulate.a
+		assert_float(alpha).is_between(0.25, 1.0)
+		alphas[snappedf(alpha, 0.01)] = true
+	# First shown at any moment of their fade: not fading as one.
+	assert_int(alphas.size()).is_greater(20)
 	var at := _layer.sprites[0].position
+	var before := _layer.sprites[0].modulate.a
 	_layer.advance(1.0 / 60.0)
 	assert_that(_layer.sprites[0].position - at).is_equal(Vector2(-1, 4))
+	assert_float(_layer.sprites[0].modulate.a).is_equal_approx(before - 8.0 / 255.0, 0.0001)
+	# Born again whole once a quarter shown.
+	while _layer.sprites[0].modulate.a <= before:
+		before = _layer.sprites[0].modulate.a
+		_layer.advance(1.0 / 60.0)
+	assert_float(_layer.sprites[0].modulate.a).is_equal_approx(1.0, 0.0001)
+	_layer.advance(1.0 / 60.0)
 	assert_float(_layer.sprites[0].modulate.a).is_equal_approx(1.0 - 8.0 / 255.0, 0.0001)
 	# As the reference's: shown 24 steps, the last at 71 / 255; then born again.
 	var shown := 1.0
@@ -323,3 +339,64 @@ func test_the_beat_goes_to_each_channel_as_the_weather_says() -> void:
 	for tone in tones:
 		assert_that(Vector2(tone.x, tone.y)).is_equal(Vector2(90, 50) / 255.0)
 	assert_float(tones[9].z).is_greater(tones[0].z)
+
+
+func _particles_scene() -> PackedScene:
+	var root := Node2D.new()
+	var drops := GPUParticles2D.new()
+	root.add_child(drops)
+	drops.owner = root
+	var packed := PackedScene.new()
+	packed.pack(root)
+	root.free()
+	return packed
+
+
+func test_a_weather_s_own_particle_scene_follows_the_view_and_the_power() -> void:
+	var rain := WgWeather.new()
+	rain.particles_scene = _particles_scene()
+	_layer.view = Rect2(40, 80, 320, 240)
+	_layer.show_weather(rain)
+	var scene := _layer.scene
+	assert_object(scene.get_parent()).is_same(_layer)
+	assert_that(scene.position).is_equal(Vector2(40, 80))
+	var drops := scene.get_child(0) as GPUParticles2D
+	assert_float(drops.amount_ratio).is_equal(1.0)
+	_layer.view = Rect2(50, 60, 320, 240)
+	_layer.advance(1.0 / 60.0)
+	assert_that(scene.position).is_equal(Vector2(50, 60))
+	# Shown again (a new map, a new power): the same scene goes on falling.
+	_layer.power = 3
+	_layer.show_weather(rain)
+	assert_object(_layer.scene).is_same(scene)
+	assert_float(drops.amount_ratio).is_equal_approx(0.4, 0.0001)
+	var other := WgWeather.new()
+	other.particles_scene = _particles_scene()
+	_layer.show_weather(other)
+	assert_object(_layer.scene).is_not_same(scene)
+	assert_bool(scene.is_queued_for_deletion()).is_true()
+	_layer.show_weather(null)
+	assert_object(_layer.scene).is_null()
+
+
+func test_an_emitter_alone_is_a_scene_and_a_root_not_drawn_is_left_out() -> void:
+	var emitter := GPUParticles2D.new()
+	var alone := PackedScene.new()
+	alone.pack(emitter)
+	emitter.free()
+	var rain := WgWeather.new()
+	rain.particles_scene = alone
+	_layer.power = 4
+	_layer.show_weather(rain)
+	assert_float((_layer.scene as GPUParticles2D).amount_ratio).is_equal_approx(0.5, 0.0001)
+	_layer.show_weather(null)
+	var root := Node.new()
+	var packed := PackedScene.new()
+	packed.pack(root)
+	root.free()
+	var odd := WgWeather.new()
+	odd.particles_scene = packed
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	_layer.show_weather(odd)
+	assert_object(_layer.scene).is_null()
+	assert_float(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)).is_equal(orphans)

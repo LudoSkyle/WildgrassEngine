@@ -22,8 +22,14 @@ extends Resource
 ## Snow: each fall wavers, faster low on the view, a step aside.
 @export var floating := false
 ## Seconds a particle takes to fade out; 0: it does not. A fading particle
-## is born anywhere in the view and lives until it is a quarter shown.
+## is born anywhere in the view and lives until it is a quarter shown; first
+## shown, at any moment of its fade.
 @export var fade_seconds := 0.0
+## A scene of the game's own drawing particles (a `GPUParticles2D` whose drops
+## end in a splash, say), a `Node2D` kept on the view's corner. Its particles
+## live in the map (`local_coords` off); each `GPUParticles2D`'s `amount_ratio`
+## follows the power.
+@export var particles_scene: PackedScene
 
 @export_group("Layer")
 ## A picture tiled over the map, drifting.
@@ -31,6 +37,8 @@ extends Resource
 @export var layer_velocity := Vector2.ZERO
 ## The layer held to the view, not to the map: a fog over the screen.
 @export var layer_fixed := false
+## The layer shows as opaque as the power says (a fog); false: fully.
+@export var layer_by_power := false
 
 @export_group("Tone")
 ## Added to the screen, each channel from -1 to 1.
