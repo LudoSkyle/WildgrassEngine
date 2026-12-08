@@ -1,6 +1,6 @@
 ## Sets the weather of the maps outside (feature 17): `none`, `rain`,
-## `storm`, `snow`, or any weather the game has. Its power and how long it
-## fades in are the weather's own.
+## `storm`, `snow`, or any weather the game has, at its power (how many of
+## its particles fall, how opaque its layer). How long it fades in: not yet.
 class_name WgEventWeather
 extends WgEventCommand
 
@@ -12,5 +12,6 @@ extends WgEventCommand
 func run(running: _Run) -> bool:
 	var service := running.events.weather
 	if service != null:
+		service.power = power
 		service.current = weather
 	return true

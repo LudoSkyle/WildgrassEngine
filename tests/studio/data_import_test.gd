@@ -766,6 +766,19 @@ func test_ribbons_become_the_game_s_their_texts_keyed_an_empty_title_none() -> v
 	assert_str(words).not_contains("ribbon.champion.title")
 
 
+func test_the_weather_drawn_on_every_map_as_studio_s_unless_the_game_says_otherwise() -> void:
+	var path := _world.sandbox.root + "config/weather.json"
+	assert_str(_importer.write_weather_config()).is_equal(path)
+	assert_that(JSON.parse_string(FileAccess.get_file_as_string(path))).is_equal(
+		{"outside_only": false}
+	)
+	_world.sandbox.write_json("config/weather.json", {"outside_only": true})
+	assert_str(_importer.write_weather_config()).is_empty()
+	assert_that(JSON.parse_string(FileAccess.get_file_as_string(path))).is_equal(
+		{"outside_only": true}
+	)
+
+
 func test_the_summary_s_config_as_studio_s_settings_unless_the_game_has_its_own() -> void:
 	_world.sandbox.write_json(
 		"Data/configs/settings_config.json",
