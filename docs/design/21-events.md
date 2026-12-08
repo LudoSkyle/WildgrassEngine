@@ -99,6 +99,16 @@ time, whatever the frame rate.
   `repeat`. A step blocked is tried again until it passes, unless the route
   is `skippable`. A jump of `d` cells lasts `(10 + d − speed) × 2` ticks.
   Blending, and a script not translated, are logged.
+- Two steps of the engine's own, not RPG Maker's (the reference's
+  characters' `move_random_within_zone` and `move_random_within_systemtag`,
+  which its routes call by script): `MOVE_RANDOM_WITHIN`, a step at random
+  within `rect` (cells from the map's origin), or toward its centre when
+  outside it; `MOVE_RANDOM_ON_TILE`, a step at random onto a cell whose
+  tile data `tile_data` is `tile_value`, none off such a cell. A way that
+  leaves the zone or the tiles is no step and no bump; a blocked way inside
+  bumps without turning. Both are moves: they take their tick and stand the
+  frequency after a step. `Wildgrass.events.routes.step_random_within()`
+  and `step_random_on_tile()` do the same from code.
 - **By itself**, as its page says, between its frequency's stops (a step,
   a jump or a turn starts its stop again); not while
   it is starting or its list holds it, nor during a warp or a screen other
