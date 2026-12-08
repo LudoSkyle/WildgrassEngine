@@ -111,6 +111,7 @@ than one, if it has one.
 
 ```gdscript
 Wildgrass.bag.add(&"potion", 3)       # false if refused: unknown, full
+Wildgrass.bag.receive(&"potion", 3)   # the player receives it: add, then `given`
 Wildgrass.bag.remove(&"potion")       # false if not enough
 Wildgrass.bag.count(&"potion")
 Wildgrass.bag.items(&"items")         # ids of a pocket, in the order received
@@ -135,6 +136,12 @@ Wildgrass.bag.find(["p", "o", "t"])   # held, named with "pot": [&"potion", &"su
 
 - `add()` refuses what would go past `max_count`, or past 1 for an item not
   consumed, rather than adding part of it. Money stops at `max_money` and 0.
+- `receive()` is how the player gets an item, whatever gives it: `[give]`, a
+  ball on a map, a script's `give_item` or Studio's `add_item`, a quest's
+  earning. Added, it emits
+  `given`; refused (unknown, full), it adds nothing, logs nothing and returns
+  false, and the caller says so its own way (`[give]` logs it, a ball says
+  `full_text`, a script its text). `add()` is the bag's own change, silent.
 - Signals `changed(id, count)`, `money_changed(money)`, `sorted(pocket)`.
 - `sort(pocket, by)` changes the bag's order, saved, until items come in
   (at the end, as received). `number` (the default): by the items'
@@ -199,8 +206,8 @@ key not hurrying it, and the screen closes. A dialogue closed meanwhile
 closes it too. For this, messages gain the option `locked`: once written, the
 key does nothing (with `auto`).
 
-Signal `Wildgrass.bag.given(id, count)`, from `[give]`, item balls and quest
-earnings: a game plays its jingle (an item, a key item, a berry, a TM). What
+Signal `Wildgrass.bag.given(id, count)`, from `receive()`: `[give]`, item
+balls, scripts and quest earnings: a game plays its jingle (an item, a key item, a berry, a TM). What
 the box says ("You got a Potion!") is the game's text.
 
 ## Found on a map
@@ -430,8 +437,9 @@ Covered: items registered, else resources of the items folder, else a
 source's, unknown items logged once and one without an id refused; the
 engine's pockets by default, pockets and limits from the config, no limit at 0;
 adding and removing all or nothing, an item not consumed kept once, the order
-received, a stable sort, money between 0 and its maximum, gifts announced and
-refusals logged, `obtain_item` and quest earnings that would not fit, bag
+received, a stable sort, money between 0 and its maximum, what is received
+announced and a refusal left to the caller (a full ball and a script's
+`add_item` logging nothing, `[give]` logging it), `obtain_item` and quest earnings that would not fit, bag
 terms, using an item (a use found by id or kind, a coroutine, not used up, not
 usable), the bag through JSON; `[give]` narrating, refused, revealed while
 written and closing with its dialogue, `[take]`, the tags keeping no service

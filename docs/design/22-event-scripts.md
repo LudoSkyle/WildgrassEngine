@@ -74,7 +74,7 @@ The first set:
 | `value(name)`, `set_value(name, v)` | a story value |
 | `local(letter)`, `set_local(letter, on, event := 0, map := &"")` | a local switch |
 | `say(text)`, `ask(question, choices) -> int` | a message, a choice (awaited) |
-| `give_item(id, count := 1)`, `take_item(…)`, `has_item(id)`, `item_count(id)` | the bag (feature 8) |
+| `give_item(id, count := 1)`, `take_item(…)`, `has_item(id)`, `item_count(id)` | the bag (feature 8); `give_item` receives it as any gift (`bag.receive`, its `given`) |
 | `sees_player(reach, side := 0)`, `player_in_line(reach, direction)`, `player_in_rect(size)` | as feature 21's conditions |
 | `wait(seconds)`, `transfer(map, cell, facing := Vector2i.ZERO)` | as the commands |
 | `start_common(n)`, `play_effect(name, volume, pitch)` | as the engine's |
