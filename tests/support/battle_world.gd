@@ -564,3 +564,5 @@ func _ability_moves() -> void:
 	_move(&"charm_hit", &"normal", physical, 40, charming)
 	var self_burning := {"effect": &"self_status", "statuses": [{"status": &"burn", "chance": 100}]}
 	_move(&"flare_strike", &"fire", physical, 40, self_burning)
+	# Step 6e'''b: Liquid Voice.
+	_move(&"hyper_voice", &"normal", WgMove.Category.SPECIAL, 90, {"flags": [&"sound"]})
