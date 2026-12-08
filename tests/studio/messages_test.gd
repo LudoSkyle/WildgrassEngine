@@ -180,6 +180,20 @@ func test_a_face_becomes_a_portrait_its_picture_kept_to_copy() -> void:
 	assert_dict(_messages.counts).is_equal({"message: a face without a picture": 1})
 
 
+func test_a_city_becomes_an_inset_its_picture_kept_to_copy() -> void:
+	_sandbox.write(
+		"Data/Text/Dialogs/4.csv",
+		'en\n":[city=city/library]:\\c[18]Library"\n":[city=]:No."\n"Mine: [city=]."\n'
+	)
+	var said: Array[String] = []
+	for at in 3:
+		said.append(_messages.translations[_messages.text_of("4, %d" % at)]["en"])
+	assert_str(said[0]).starts_with("[inset=pictures/city/library]")
+	assert_array(said.slice(1)).is_equal(["No.", "Mine: [lb]city=]."])
+	assert_array(_messages.pictures.keys()).is_equal(["pictures/city/library"])
+	assert_dict(_messages.counts).is_equal({"message: a city without a picture": 1})
+
+
 func test_the_money_window_s_code_shows_the_money_beside_the_box() -> void:
 	_sandbox.write("Data/Text/Dialogs/4.csv", 'en,fr\n"Hi\\g there, \\\\g","\\GSalut"\n')
 	var key := _messages.text_of("4, 0")
@@ -191,13 +205,13 @@ func test_the_money_window_s_code_shows_the_money_beside_the_box() -> void:
 func test_what_the_engine_cannot_show_yet_is_counted_once_never_kept_as_code() -> void:
 	_sandbox.write(
 		"Data/Text/Dialogs/4.csv",
-		'en,fr\n"\\G:[city=y]:Cash\\^ \\spd[2]\\img[a,b,0,0]","\\GSous"\n'
+		'en,fr\n"\\G:[can_skip]:Cash\\^ \\spd[2]\\img[a,b,0,0]","\\GSous"\n'
 	)
 	var key := _messages.text_of("4, 0")
 	assert_str(_messages.translations[key]["en"]).is_equal("[money]Cash ")
 	assert_dict(_messages.counts).is_equal(
 		{
-			"message: city": 1,
+			"message: can_skip": 1,
 			"message: big text": 1,
 			"message: writing speed": 1,
 			"message: picture": 1

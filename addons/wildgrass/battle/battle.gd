@@ -213,19 +213,26 @@ func foes_of(battler: WgBattler) -> Array[WgBattler]:
 	return fighting().filter(func(other: WgBattler) -> bool: return other.side != battler.side)
 
 
-## The moves `battler` can choose: those with PP left.
+## The moves `battler` can choose: those with PP left that no effect
+## refuses (`move_refusal()` of `battle_field.gd`: a Choice item, Disable).
 func usable_moves(battler: WgBattler) -> Array[int]:
 	var usable: Array[int] = []
 	for index in battler.moves.size():
-		if battler.moves[index].pp > 0:
+		if battler.moves[index].pp > 0 and _refusal(battler, index).is_empty():
 			usable.append(index)
 	return usable
+
+
+func _refusal(battler: WgBattler, index: int) -> Array[WgBattleEvent]:
+	var move: WgMove = moves.find(battler.moves[index].move) if moves != null else null
+	return _BattleField.move_refusal(self, battler, move) if move != null else []
 
 
 ## The player's choice for this turn. Running away is tried at once, as the
 ## reference's: refused, the player chooses again; failed, the turn is the
 ## foe's only. A switch is refused while an effect holds the Pokémon in
-## (Wrap). A move without PP is refused; with none at all, Struggle.
+## (Wrap). A move without PP is refused, or one an effect refuses (its
+## words said); with none left, Struggle.
 func choose(choice: WgBattleChoice) -> Array[WgBattleEvent]:
 	var own := active(0)
 	if is_over() or _leaving != null or own == null or not own.is_alive():
@@ -251,6 +258,8 @@ func choose(choice: WgBattleChoice) -> Array[WgBattleEvent]:
 				choice.move < 0 or choice.move >= own.moves.size() or own.moves[choice.move].pp <= 0
 			):
 				say("wg.battle.no_pp")
+			elif not _refusal(own, choice.move).is_empty():
+				events.append_array(_refusal(own, choice.move))
 			else:
 				_choice = choice
 	return _take_events()
@@ -530,6 +539,8 @@ func damage(
 		# Sniper: × 1.5 more, as the reference's.
 		if user.ability == &"sniper":
 			dealt = floori(dealt * 1.5)
+	for effect in both:
+		dealt = floori(dealt * effect.mod2_multiplier(user, target, move))
 	dealt *= damage_random.randi_range(config.random_min, config.random_max)
 	@warning_ignore("integer_division")
 	dealt /= 100

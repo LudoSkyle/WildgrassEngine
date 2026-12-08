@@ -2610,6 +2610,60 @@ msgstr "The wild {pokemon} transformed into the {type} type!"
 msgid "wg.battle.protean.foe"
 msgstr "The opposing {pokemon} transformed into the {type} type!"
 
+msgid "wg.battle.hurt_by_item"
+msgstr "{pokemon} is hurt by its {item}!"
+
+msgid "wg.battle.hurt_by_item.wild"
+msgstr "The wild {pokemon} is hurt by its {item}!"
+
+msgid "wg.battle.hurt_by_item.foe"
+msgstr "The opposing {pokemon} is hurt by its {item}!"
+
+msgid "wg.battle.rocky_helmet"
+msgstr "{pokemon} was hurt by the Rocky Helmet!"
+
+msgid "wg.battle.rocky_helmet.wild"
+msgstr "The wild {pokemon} was hurt by the Rocky Helmet!"
+
+msgid "wg.battle.rocky_helmet.foe"
+msgstr "The opposing {pokemon} was hurt by the Rocky Helmet!"
+
+msgid "wg.battle.cannot_use"
+msgstr "{pokemon} cannot use {move}!"
+
+msgid "wg.battle.cannot_use.wild"
+msgstr "The wild {pokemon} cannot use {move}!"
+
+msgid "wg.battle.cannot_use.foe"
+msgstr "The opposing {pokemon} cannot use {move}!"
+
+msgid "wg.battle.disabled"
+msgstr "{pokemon}’s {move} was disabled!"
+
+msgid "wg.battle.disabled.wild"
+msgstr "The wild {pokemon}’s {move} was disabled!"
+
+msgid "wg.battle.disabled.foe"
+msgstr "The opposing {pokemon}’s {move} was disabled!"
+
+msgid "wg.battle.is_disabled"
+msgstr "{pokemon}’s {move} is disabled!"
+
+msgid "wg.battle.is_disabled.wild"
+msgstr "The wild {pokemon}’s {move} is disabled!"
+
+msgid "wg.battle.is_disabled.foe"
+msgstr "The opposing {pokemon}’s {move} is disabled!"
+
+msgid "wg.battle.disable_ended"
+msgstr "{pokemon}’s move is no longer disabled!"
+
+msgid "wg.battle.disable_ended.wild"
+msgstr "The wild {pokemon}’s move is no longer disabled!"
+
+msgid "wg.battle.disable_ended.foe"
+msgstr "The opposing {pokemon}’s move is no longer disabled!"
+
 msgid "wg.battle.fled"
 msgstr "{pokemon} fled from battle!"
 

@@ -327,9 +327,21 @@ func _properties(properties: String) -> String:
 				tags += "[look_to=%s]" % value
 			"face":
 				tags += _portrait(value)
+			"city":
+				tags += _inset(value)
 			_:
 				_count("message: %s" % key, "")
 	return tags
+
+
+## The reference's city picture, a name in its `pictures` folder, as the
+## engine's inset: `[inset=pictures/name]`, the picture kept in `pictures`.
+func _inset(city: String) -> String:
+	var named := city.strip_edges()
+	if named.is_empty():
+		return _count("message: a city without a picture", "")
+	pictures["pictures/" + named] = true
+	return "[inset=pictures/%s]" % _escaped(named)
 
 
 ## The reference's face, `x,name,opacity,mirror`, as the engine's portrait,

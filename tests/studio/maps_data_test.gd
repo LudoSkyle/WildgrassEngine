@@ -509,10 +509,23 @@ func test_a_map_s_events_are_written_in_its_scene_their_sheets_and_common_events
 
 func test_the_pictures_messages_show_are_copied_once_where_the_box_finds_them() -> void:
 	_world.sandbox.write("graphics/battlers/Steven_SMA.png", "x")
+	# A message's picture is its PNG, even beside a GIF a picture shown takes.
+	_world.sandbox.write("graphics/pictures/face.gif", "gif")
+	_world.sandbox.write("graphics/pictures/face.png", "png")
 	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "game/")
-	var shown := ["battlers/steven_sma", "battlers/lost"]
-	assert_array(_importer.media.write_message_pictures(shown)).is_equal(
-		[_world.sandbox.root + "game/battlers/steven_sma.png"]
+	var shown := ["battlers/steven_sma", "pictures/face", "battlers/lost"]
+	(
+		assert_array(_importer.media.write_message_pictures(shown))
+		. is_equal(
+			[
+				_world.sandbox.root + "game/battlers/steven_sma.png",
+				_world.sandbox.root + "game/pictures/face.png",
+			]
+		)
+	)
+	(
+		assert_str(FileAccess.get_file_as_string(_world.sandbox.root + "game/pictures/face.png"))
+		. is_equal("png")
 	)
 	assert_bool(_importer.problems.has("no picture graphics/battlers/lost.png")).is_true()
 	assert_array(_importer.media.write_message_pictures(shown)).is_empty()
@@ -523,7 +536,10 @@ func test_the_pictures_messages_show_are_copied_once_where_the_box_finds_them() 
 func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 	for file: String in [
 		"graphics/pictures/Intro.png",
+		"graphics/pictures/Spin.GIF",
+		"graphics/pictures/spin.png",
 		"graphics/transitions/swirl.png",
+		"graphics/transitions/swirl.gif",
 		"audio/se/door.ogg",
 		"audio/bgm/Town.ogg",
 		"audio/me/Old.mid"
@@ -540,6 +556,7 @@ func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 							Events.command(231, [1, "intro", 0, 0, 0, 0, 100, 100, 255, 0]),
 							Events.command(222, ["swirl"]),
 							Events.command(231, [2, "lost", 0, 0, 0, 0, 100, 100, 255, 0]),
+							Events.command(231, [3, "spin", 0, 0, 0, 0, 100, 100, 255, 0]),
 							Events.command(250, [{"name": "door"}]),
 							Events.command(241, [{"name": "Town"}]),
 							Events.command(249, [{"name": "Old"}]),
@@ -564,6 +581,7 @@ func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 				_world.sandbox.root + "game_audio/effects/door.ogg",
 				_world.sandbox.root + "game_audio/music/Town.ogg",
 				_world.sandbox.root + "game_pictures/intro.png",
+				_world.sandbox.root + "game_pictures/spin.gif",
 				_world.sandbox.root + "game_transitions/swirl.png",
 			]
 		)
