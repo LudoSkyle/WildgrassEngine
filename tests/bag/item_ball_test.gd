@@ -112,6 +112,8 @@ func test_one_says_its_singular_name_and_a_full_bag_leaves_it_there() -> void:
 	var ball := _ball(Vector2i(5, 4))
 	_interact()
 	assert_str(_world.dialogue.box.shown_text()).is_equal("No room for Potion.")
+	# Said to the player: nothing to log.
+	assert_array(_world.logged).is_empty()
 	await _close()
 	assert_bool(is_instance_valid(ball)).is_true()
 	assert_bool(_world.story.has(_world.story.local(ball, &"taken"))).is_false()

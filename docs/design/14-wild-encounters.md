@@ -58,8 +58,13 @@ Wildgrass.encounters.forced = 1     # always (tests, debug); 0 never; -1 the cou
 
 - A step draws among the entries of every table of the map that fits the
   cell (terrain, area, no tool, condition holding), by `weight`; the level is
-  drawn between `min_level` and `max_level`; shiny once in `shiny_rate` (0:
-  the config's, 4096; -1: never).
+  drawn between `min_level` and `max_level`. Its shininess is drawn when it
+  is made, by the maker (feature 23), at its `shiny_rate` (0: the config's,
+  4096; -1: never): one draw for every Pokémon, so the shiny charm's tries
+  count for wild ones too. They count at an entry's own rate as well (a
+  Studio group of one chance in 2 comes out shiny 7 times in 8 with the
+  charm); the reference rolls a group's own rate once and gives the
+  charm's tries only to its plain draw.
 - Tables are a map's own resources, or found by id: registered, else
   `res://encounters/<id>.tres` (paths, `encounters`), else a source, as
   species are.
@@ -73,7 +78,7 @@ Wildgrass.encounters.forced = 1     # always (tests, debug); 0 never; -1 the cou
 
 ## A wild Pokémon
 
-A Dictionary: `{species, form, level, shiny, gender, table}`, `nature`
+A Dictionary: `{species, form, level, shiny_rate, gender, table}`, `nature`
 when the lead's Synchronize gave it, and `held_item` when the lead's
 Compound Eyes or Super Luck drew one (feature 31: the lead's effects;
 `""` for none). The wild battle gives the Pokémon that item. A table of
@@ -150,7 +155,8 @@ are advanced by hand, the chance seeded.
 Covered: a draw by weight and a level between the two, the seed repeating
 it, only the tables fitting the terrain, area, tool and condition, every
 table that fits drawn from, tables found by id and an unknown one logged,
-wrong entries left out and logged once, shiny by its rate or the config's,
+wrong entries left out and logged once, the shiny rate its entry's or the
+config's and the wild battle making the Pokémon at it,
 a map without encounters, a bad config. A step in grass bringing one out,
 counted, seen in the Pokédex, said, the player held until the box closes;
 off the grass, turning, another walker bring no one; the countdown drawn as

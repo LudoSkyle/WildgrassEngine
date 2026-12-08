@@ -6,7 +6,8 @@
 class_name WgEncountersService
 extends RefCounted
 
-## A wild Pokémon came out: `{species, form, level, shiny, table}`.
+## A wild Pokémon came out: `{species, form, level, shiny_rate, gender,
+## table}`.
 signal encountered(pokemon: Dictionary)
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
@@ -149,7 +150,7 @@ func tables_for(terrain: StringName, tool := &"", area := 0) -> Array[WgEncounte
 
 
 ## A wild Pokémon of the current map's tables, `{species, form, level,
-## shiny, gender, table}` (and the `nature` and `held_item` the lead gave
+## shiny_rate, gender, table}` (and the `nature` and `held_item` the lead gave
 ## it), or {} if none fits or the lead scared it off. Each entry is drawn
 ## first (its level, its gender), then weighed by what the lead favours
 ## (feature 31). A table of a `count` above 1 brings `others` with it, the
@@ -410,7 +411,8 @@ func _others(
 	return others
 
 
-## An entry drawn: its level (its highest if `highest`), shininess, gender.
+## An entry drawn: its level (its highest if `highest`), its gender, and
+## the rate its shininess is drawn at when it is made (feature 23).
 func _candidate(entry: Dictionary, table: StringName, highest: bool) -> Dictionary:
 	var low := int(entry.get("min_level", 1))
 	var high := int(entry.get("max_level", low))
@@ -431,7 +433,7 @@ func _candidate(entry: Dictionary, table: StringName, highest: bool) -> Dictiona
 		"species": species,
 		"form": form,
 		"level": high if highest else _rng.randi_range(low, high),
-		"shiny": shiny_rate > 0 and _rng.randi_range(1, shiny_rate) == 1,
+		"shiny_rate": shiny_rate,
 		"gender": gender,
 		"table": table,
 	}

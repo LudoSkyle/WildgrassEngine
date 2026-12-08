@@ -16,6 +16,20 @@ if await Wildgrass.dialogue.confirm("Save the game?"):   # Yes / No, cancel = No
 	pass
 ```
 
+**Portraits**, one picture or several:
+
+```gdscript
+# One, beside the frame: a picture's name in the graphics folder…
+await Wildgrass.dialogue.say("Hello!", {"portrait": "faces/ann"})
+# …or a texture of the game's own.
+await Wildgrass.dialogue.say("Hello!", {"portrait": preload("res://ann_smiling.png")})
+# Several, each a dictionary: where (x), how clear (opacity), turned (mirror).
+await Wildgrass.dialogue.say("Look!", {"portrait": [
+	{"picture": "faces/ann", "x": 80},
+	{"picture": "faces/bob", "x": -80, "opacity": 128, "mirror": true},
+]})
+```
+
 - `say()` returns once the player has read the last page. `ask()` returns the
   index of the choice taken.
 - **The box stays open between messages**: it closes at the end of the frame
@@ -42,8 +56,9 @@ if await Wildgrass.dialogue.confirm("Save the game?"):   # Yes / No, cancel = No
 |---|---|---|
 | `speaker` | none | name shown beside the box, through `tr()` |
 | `speaker_color` | the label's | |
-| `portrait` | none | a `Texture2D` shown beside the box |
+| `portrait` | none | one picture shown beside the box: a `Texture2D`, or a file's name in the graphics folder (`faces/ann`, `.png` if none); or several, an array of dictionaries `{"picture", "x", "opacity", "mirror"}` (all but the picture optional: its middle `x` game pixels from the left, or from the right if negative; 0 to 255; turned). See *Portraits* |
 | `style` | `Wildgrass.dialogue.style` | see the box |
+| `speaker_style` | the scene's | the speaker's frame: its `theme_type_variation` `MessageSpeaker_<style>` |
 | `place` | `bottom` | `top`, `middle` |
 | `auto` | `0` | seconds after the last page before going on without the key (battles) |
 | `hold` | `false` | returns once written; the box stays until the next message or `close()` (“Saving…”) |
@@ -52,11 +67,22 @@ if await Wildgrass.dialogue.confirm("Save the game?"):   # Yes / No, cancel = No
 | `walk_away` | `false` | a direction other than the one faced ends the message, and the player walks on that way (signs) |
 | `screen` | `message_box` | another screen extending `WgMessageBox` (a battle's box) |
 | `align` | `left` | `center`, `right`: the text's alignment |
+| `money` | `false` | the player's money shown beside the box, at the top right of the screen (a shop's prices) |
+| `skip` | `false` | once written, goes on at once without the key or the arrow, a hold asked on the way (a jingle) going with it; a pause at its end is served first, its pages still wait for the key, a question or a number still waits for its answer. Not `auto`: 0 there means never |
 
 **In the message's own words**, each language its own, a message may set
-`[speaker=Name]`, `[speaker_color=#ff8000]` and `[align=center]`: taken out
-of the text once its placeholders are filled, the last of each winning, before
-the `message_text` hook. A colour or an alignment that is none is logged.
+`[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]`, `[money]` and
+`[portrait=name,x,opacity,mirror]` (all but the name optional, `mirror` the
+word): taken out of the text once its placeholders are filled, the last of
+each winning, before the `message_text` hook, but each portrait added to
+the others (the option's first). A colour, an alignment or a portrait's part
+that is none is logged.
+
+**The next message alone**: `next_message(options)` gives options to the
+next message said or asked, over its own (a script's frame for the message
+after it, `skip` for a gift's line). Given again before it, they add up;
+kept until a message takes them, a map changed or a battle on the way
+included, as the reference keeps its window's.
 
 `is_busy()`: true while a message or a question is under way or waits its
 turn (`is_open()`: while the box shows).
@@ -85,8 +111,12 @@ MessageBox (WgMessageBox)
 │       └── Text (RichTextLabel)  BBCode on, no scrollbar
 ├── Speaker (PanelContainer)      optional
 │   └── Name (Label)
-├── Portrait (TextureRect)        optional
+├── Portrait (TextureRect)        optional; copied after it for more portraits
 ├── Waiting (CanvasItem)          optional: shown while a written page waits
+├── Money (PanelContainer)        optional: the player's money (`money`)
+│   └── Lines (VBoxContainer)
+│       ├── Title (Label)         `wg.money.title`
+│       └── Amount (Label)        `wg.money.amount`, `{money}`
 └── Choices (VBoxContainer)       optional, with one Button as a model
 ```
 
@@ -115,6 +145,29 @@ nodes stay hidden when unused.
 
   Never a scrollbar. Each language breaks where it must, since layout follows
   `tr()`. How many lines: as many as `Text` is tall.
+- **Fades** (`fade_in`, `fade_out` on the box, in seconds; 0 by default,
+  at once): as a conversation opens the box, its text and the windows
+  beside the frame (the speaker's, the portrait) go from clear to drawn,
+  the frame drawn at once; the next messages of the conversation show at
+  once. As a conversation ends, the whole box goes, then closes: the screen
+  stays open meanwhile, so the player waits, but `say()` has returned; a
+  message said meanwhile brings it back at once, and `close()` closes it
+  at once. A `hold_until()` asked meanwhile holds nothing, as with a
+  closed box: the conversation is over. A game's box adds what else fades
+  in (`_faded_in()`).
+- **Portraits** (`portrait`, `[portrait=…]`): each in the `Portrait` node or
+  a copy of it made after it (`Portrait2`, `Portrait3`…), made once and kept;
+  the ones a message does not ask hidden. Without `x`, side by side above
+  the frame from its left (below it when the box is at the top); with it,
+  their middle at `x`, on the same line. Opacity is the node's
+  `self_modulate`, so the fade multiplies it; mirror its `flip_h`. A picture
+  not found is left out and reported as a missing asset. A game's box
+  places them its own way (Studio's, step 13 of feature 27).
+- **The money** (`money`, `[money]`): its window at the top right of the
+  screen, `margin` from its edges, wherever the box stands, its words
+  written as the message opens (`wg.money.title`, `wg.money.amount` with
+  `{money}`); the next message without it hides it. It fades in with the
+  text.
 - **`place`** moves the box; the speaker's name sits above it, below when the
   box is at the top.
 - **`style`** sets `theme_type_variation` on `Frame`: a game draws a sign's
@@ -180,6 +233,17 @@ right by ten, wrapping round the range; confirm returns it. Cancel, `close()`,
 a warp or a reload return `null`. A `max` below `min` is logged and becomes
 `min`. `can_cancel` false: the cancel action does nothing.
 
+**A digit at a time** (`number_by_digit` on the box, Studio's way): the number
+has as many places as its highest (or its lowest) has figures, the units
+chosen first; left and right choose another place, held within the number
+and never repeating while held; up and down add or take away one of the chosen
+place (10 on the tens), repeating, the number held within its range, never
+wrapping. `can_cancel` false: the cancel action puts the default back. The
+engine's box writes each place in a `Label` of the `Number/Digits` row (its
+one `Label` the model), 0 before the first figure, the chosen one in
+`chosen_digit_color`; a game's box draws it its own way (`_show_number()`,
+`_place_number()`). A range going below 0 is entered whole, logged.
+
 ## Talking to what you face
 
 The player's input reads one more action, `interact` (`ui_accept` by
@@ -201,6 +265,10 @@ the engine looks at the cell faced, on the player's level:
 
 Tile data is read as `Wildgrass.tiles.data()` reads it: the top tile that
 sets it, whatever the level; `covers` hides what a deck covers.
+
+The cells faced are `Wildgrass.walkers.faced_cells(walker)`: the one in
+front, then the one past it when that one is a counter. Events read the
+action key through it too (feature 21): one rule for what the player faces.
 
 `Wildgrass.walkers.interact(walker)` does the same for any walker;
 `Wildgrass.walkers.is_busy(walker)` is true while an interaction holds it.
@@ -285,14 +353,27 @@ options, escaping, speaker, portrait, style and its default, places, a game's
 own box, `auto`, `hold`, `walk_away`, another box screen, messages cut by
 `close()`, a freed box or a warp, a seam that keeps the box, the box kept
 between conversations (hidden, stopped, no node out of the tree) and opened
-again, another box scene replacing it, a click, option
+again, the fades (what fades in and what shows at once, the box going while
+the player waits, a message bringing it back, `close()` at once), another box scene replacing it, a click, option
 and config errors, missing actions; choices shown once written, the default,
 moving round, cancel and its values, `confirm()`, disabled choices, the mouse,
 only the config's actions, scrolling and fitting the screen, placing,
 questions cut short or whose box cannot open, wrong questions; tags that
-narrate and the speaker shown again after, `locked`, a message's own values
+narrate and the speaker shown again after, `locked`, the next message's
+options (adding up, winning, gone after it, a question's), `skip` (once
+written, no arrow, a pause first, held or not and no hold left, its pages
+waiting), a message's own values
 and the placeholders they hold; numbers shown once written, moving round their
-range, cancelled or cut short, placed against the frame, a bad range; reading a sign,
+range, cancelled or cut short, placed against the frame, a bad range; a number
+a digit at a time: its places, the chosen one moved and held, the number held in
+its range, cancel giving null or the default back, left and right not
+repeating, its places made again for another number, a range below 0 entered
+whole; the money beside the box, at the top right, its words and amount, `[money]`,
+hidden by the next message, fading in; portraits named in the words, several,
+each at its x (from the right if negative), opacity and mirror, the next
+message's own only, as options (one picture by its name, a list of several, a copy made
+once), each fading in its opacity kept, wrong ones logged and left out;
+reading a sign,
 the player held, the key that ends a sign, walking away, sides, size and
 level, an interactable in a walker, counters, tile messages, the interact
 hook, an interaction ended by its end, a freed target or a warp, a seam that

@@ -153,8 +153,300 @@ func test_a_number_that_cannot_be_cancelled_waits_for_confirm() -> void:
 		)
 	ask.call()
 	_box().advance(10.0)
+	_press("ui_up")
 	_press("ui_cancel")
 	assert_array(answers).is_empty()
+	assert_str(_number()).is_equal("1")
+	_press("ui_accept")
+	assert_array(answers).is_equal([1])
+
+
+func _places() -> Array[String]:
+	var shown: Array[String] = []
+	for cell: Node in _box().get_node("Number/Digits").get_children():
+		shown.append((cell as Label).text)
+	return shown
+
+
+## The place chosen, by the colour it is written in.
+func _chosen() -> int:
+	var cells := _box().get_node("Number/Digits").get_children()
+	for index in cells.size():
+		if (cells[index] as Label).has_theme_color_override(&"font_color"):
+			return index
+	return -1
+
+
+func test_a_number_by_digit_moves_its_chosen_place_and_holds_within_its_range() -> void:
+	var answers: Array = []
+	var ask := func() -> void:
+		answers.append(await _world.dialogue.ask_number("How many?", {"max": 250, "default": 7}))
+	ask.call()
+	_box().number_by_digit = true
+	_box().advance(10.0)
+	assert_bool((_box().get_node("Number/Value") as Control).visible).is_false()
+	assert_bool((_box().get_node("Number/Digits") as Control).visible).is_true()
+	assert_array(_places()).is_equal(["0", "0", "7"])
+	assert_int(_chosen()).is_equal(2)
+	_press("ui_up")
+	assert_array(_places()).is_equal(["0", "0", "8"])
+	_press("ui_left")
+	assert_int(_chosen()).is_equal(1)
+	_press("ui_up")
+	assert_array(_places()).is_equal(["0", "1", "8"])
+	_press("ui_left")
+	_press("ui_left")
+	assert_int(_chosen()).is_equal(0)
+	_press("ui_up")
+	_press("ui_up")
+	assert_array(_places()).is_equal(["2", "1", "8"])
+	_press("ui_up")
+	assert_array(_places()).is_equal(["2", "5", "0"])
+	_press("ui_down")
+	_press("ui_down")
+	_press("ui_down")
+	assert_array(_places()).is_equal(["0", "0", "0"])
+	_press("ui_right")
+	_press("ui_right")
+	_press("ui_right")
+	assert_int(_chosen()).is_equal(2)
 	_press("ui_up")
 	_press("ui_accept")
 	assert_array(answers).is_equal([1])
+
+
+func test_a_number_by_digit_cancelled_gives_null_or_goes_back_to_its_default() -> void:
+	var answers: Array = []
+	var ask := func(can_cancel: bool) -> void:
+		answers.append(
+			await _world.dialogue.ask_number(
+				"How many?", {"max": 99, "default": 4, "can_cancel": can_cancel}
+			)
+		)
+	ask.call(false)
+	_box().number_by_digit = true
+	_box().advance(10.0)
+	_press("ui_left")
+	_press("ui_up")
+	assert_array(_places()).is_equal(["1", "4"])
+	_press("ui_cancel")
+	assert_array(answers).is_empty()
+	assert_array(_places()).is_equal(["0", "4"])
+	_press("ui_accept")
+	ask.call(true)
+	_box().advance(10.0)
+	_press("ui_cancel")
+	assert_array(answers).is_equal([4, null])
+
+
+func test_a_number_by_digit_has_its_highest_s_places_its_cells_kept_in_the_box() -> void:
+	var ask := func(top: int) -> void: await _world.dialogue.ask_number("How many?", {"max": top})
+	ask.call(1234)
+	_box().number_by_digit = true
+	_box().advance(10.0)
+	assert_array(_places()).is_equal(["0", "0", "0", "0"])
+	_press("ui_left")
+	_press("ui_accept")
+	ask.call(99)
+	_box().advance(10.0)
+	# The units chosen again.
+	assert_array(_places()).is_equal(["0", "0"])
+	assert_int(_chosen()).is_equal(1)
+	var row := _box().get_node("Number/Digits")
+	await get_tree().process_frame
+	assert_int(row.get_child_count()).is_equal(2)
+	_press("ui_accept")
+
+
+func test_a_number_by_digit_below_0_is_entered_whole_and_logged() -> void:
+	_world.dialogue.ask_number("How many?", {"min": -5, "max": 5})
+	_box().number_by_digit = true
+	_box().advance(10.0)
+	assert_bool((_box().get_node("Number/Value") as Control).visible).is_true()
+	assert_bool((_box().get_node("Number/Digits") as Control).visible).is_false()
+	assert_str(_number()).is_equal("-5")
+	_press("ui_up")
+	assert_str(_number()).is_equal("-4")
+	assert_array(_world.logged).is_equal(
+		["WARN a number below 0 is entered whole, not a digit at a time"]
+	)
+
+
+func test_a_number_by_digit_repeats_up_and_down_held_not_left_and_right() -> void:
+	_world.dialogue.ask_number("How many?", {"max": 999})
+	_box().number_by_digit = true
+	_box().advance(10.0)
+	for action: String in ["ui_left", "ui_up"]:
+		Input.action_press(action)
+		_press(action)
+		_world.dialogue.repeat_keys(1.0)
+		Input.action_release(action)
+	assert_int(_chosen()).is_equal(1)
+	assert_array(_places()).is_equal(["0", "2", "0"])
+
+
+func _money_words() -> Array:
+	var money := _box().get_node("Money") as Control
+	return [
+		money.visible,
+		(_box().get_node("Money/Lines/Title") as Label).text,
+		(_box().get_node("Money/Lines/Amount") as Label).text
+	]
+
+
+func test_a_message_asking_the_money_shows_it_beside_the_box_written_as_it_opens() -> void:
+	var words := Translation.new()
+	words.locale = "en"
+	words.add_message("wg.money.title", "Money")
+	words.add_message("wg.money.amount", "${money}")
+	TranslationServer.add_translation(words)
+	_world.bag.add_money(1250)
+	_world.dialogue.say("Here.[money]")
+	assert_str(_box().shown_text()).is_empty()
+	_box().advance(10.0)
+	assert_str(_box().shown_text()).is_equal("Here.")
+	assert_array(_money_words()).is_equal([true, "Money", "$1250"])
+	# In its corner: the top right, the box's margin away.
+	await get_tree().process_frame
+	var shown := (_box().get_node("Money") as Control).get_rect()
+	var margin := _box().margin
+	assert_that(Vector2(shown.end.x, shown.position.y)).is_equal(
+		Vector2(_box().size.x - margin, margin)
+	)
+	# The next message does not ask it; one asking it by its option does,
+	# its amount written again.
+	_press("ui_accept")
+	_world.dialogue.say("Bye.")
+	assert_bool((_box().get_node("Money") as Control).visible).is_false()
+	_box().advance(10.0)
+	_press("ui_accept")
+	_world.bag.add_money(5)
+	_world.dialogue.say("Again.", {"money": true})
+	assert_array(_money_words()).is_equal([true, "Money", "$1255"])
+	# An option of the box's: nothing logged.
+	assert_array(_world.logged).is_empty()
+	TranslationServer.remove_translation(words)
+
+
+func test_the_money_fades_in_with_the_text() -> void:
+	_world.dialogue.say("One.")
+	var box := _box()
+	_world.dialogue.close()
+	box.fade_in = 0.2
+	_world.dialogue.say("Two.[money]")
+	box.set_process(false)
+	assert_float((box.get_node("Money") as CanvasItem).modulate.a).is_equal(0.0)
+	box.advance(0.1)
+	assert_float((box.get_node("Money") as CanvasItem).modulate.a).is_equal(0.5)
+
+
+## A picture `width` wide saved in the sandbox's graphics folder at `relative`.
+func _graphic(relative: String, width: int) -> Texture2D:
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "graphics/")
+	var path := _world.sandbox.root + "graphics/" + relative
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var made := ImageTexture.create_from_image(Image.create(width, 10, false, Image.FORMAT_RGBA8))
+	ResourceSaver.save(made, path)
+	return load(path) as Texture2D
+
+
+func _portrait(at: int) -> TextureRect:
+	return _box().get_node("Portrait" if at == 1 else "Portrait%d" % at) as TextureRect
+
+
+func test_portraits_named_in_the_words_add_up_each_at_its_x_opacity_and_mirror() -> void:
+	var ann := _graphic("faces/ann.tres", 10)
+	var bob := _graphic("faces/bob.tres", 7)
+	_world.dialogue.say("Hi.[portrait=faces/ann.tres,100,51,mirror][portrait=faces/bob.tres, -20]")
+	assert_str(_box().shown_text()).is_empty()
+	_box().advance(10.0)
+	assert_str(_box().shown_text()).is_equal("Hi.")
+	var frame_top := (_box().get_node("Frame") as Control).get_rect().position.y
+	var first := _portrait(1)
+	var second := _portrait(2)
+	assert_array([first.visible, first.texture, first.flip_h]).is_equal([true, ann, true])
+	assert_float(first.self_modulate.a).is_equal_approx(0.2, 0.0001)
+	assert_array([second.visible, second.texture, second.flip_h, second.self_modulate.a]).is_equal(
+		[true, bob, false, 1.0]
+	)
+	# Their middles at x, the second from the right; on the frame, as one
+	# without x. The box's portraits are 48 wide.
+	assert_that(first.get_rect().end).is_equal(Vector2(100 - 24 + 48, frame_top))
+	assert_that(second.get_rect().end).is_equal(Vector2(_box().size.x - 20 - 24 + 48, frame_top))
+	# The next message shows its own only, beside the frame.
+	_press("ui_accept")
+	_world.dialogue.say("Bye.[portrait=faces/bob]", {"portrait": ann})
+	assert_array([_portrait(1).texture, _portrait(1).has_meta(&"x")]).is_equal([ann, false])
+	assert_bool(_portrait(2).visible).is_false()
+	assert_that(_portrait(1).position.x).is_equal(_box().margin * 2)
+	# `bob` with no extension: `bob.png`, which there is not; reported.
+	var missing := _world.sandbox.root + "graphics/faces/bob.png"
+	assert_bool(_world.paths.report_missing(missing, "test")).is_false()
+	assert_array(_world.logged).is_empty()
+
+
+func test_portraits_given_as_options_one_picture_or_a_list_of_several() -> void:
+	var ann := _graphic("faces/ann.tres", 10)
+	var bob := _graphic("faces/bob.tres", 7)
+	_world.dialogue.say("Hi.", {"portrait": "faces/bob.tres"})
+	assert_object(_portrait(1).texture).is_same(bob)
+	_press("ui_accept")
+	_press("ui_accept")
+	_world.dialogue.say(
+		"Hi.", {"portrait": [{"picture": "faces/bob.tres"}, {"picture": ann, "x": 50}]}
+	)
+	assert_array([_portrait(1).texture, _portrait(2).texture]).is_equal([bob, ann])
+	assert_float(_portrait(2).get_meta(&"x")).is_equal(50.0)
+	# A third, once: a copy of the portrait after the others.
+	_press("ui_accept")
+	_press("ui_accept")
+	_world.dialogue.say(
+		"Three.", {"portrait": [{"picture": ann}, {"picture": bob}, {"picture": &"faces/ann.tres"}]}
+	)
+	assert_array([_portrait(1).texture, _portrait(2).texture, _portrait(3).texture]).is_equal(
+		[ann, bob, ann]
+	)
+	assert_int(_portrait(3).get_index()).is_equal(_portrait(2).get_index() + 1)
+	# Side by side beside the frame, each 48 wide, `margin` apart.
+	var step := 48 + _box().margin
+	assert_array([_portrait(2).position.x, _portrait(3).position.x]).is_equal(
+		[_portrait(1).position.x + step, _portrait(1).position.x + 2 * step]
+	)
+	assert_array(_world.logged).is_empty()
+
+
+func test_a_portrait_wrongly_asked_is_logged_and_left_out() -> void:
+	var ann := _graphic("faces/ann.tres", 10)
+	_world.dialogue.say(
+		(
+			"Hi.[portrait=,left][portrait=faces/ann.tres,left][portrait=faces/ann.tres,1,256]"
+			+ "[portrait=faces/ann.tres,1,-1][portrait=faces/ann.tres,1,2,flip]"
+		),
+		{"portrait": [{"picture": 3}, ann]}
+	)
+	assert_str(_box().shown_text()).is_empty()
+	_box().advance(10.0)
+	assert_str(_box().shown_text()).is_equal("Hi.")
+	var warned := [
+		"WARN portrait %s in a list is not a dictionary" % [ann],
+		"WARN portrait 3 is not a picture",
+		"WARN portrait ,left has no picture",
+		"WARN portrait faces/ann.tres,left: x left is not a number",
+		"WARN portrait faces/ann.tres,1,256: opacity 256 is not 0 to 255",
+		"WARN portrait faces/ann.tres,1,-1: opacity -1 is not 0 to 255",
+		"WARN portrait faces/ann.tres,1,2,flip: flip is not mirror",
+	]
+	assert_array(_world.logged).is_equal(warned)
+	# What is right of each kept: the picture, then x and opacity; the
+	# option's 3 shows nothing.
+	var kept := [
+		_portrait(1).texture,
+		_portrait(1).has_meta(&"x"),
+		_portrait(2).get_meta(&"x"),
+		_portrait(2).self_modulate.a,
+		_portrait(4).get_meta(&"x"),
+		_portrait(4).flip_h,
+		_box().has_node("Portrait5"),
+	]
+	assert_array(kept).is_equal([ann, false, 1.0, 1.0, 1.0, false, false])
+	assert_float(_portrait(4).self_modulate.a).is_equal_approx(2.0 / 255.0, 0.0001)

@@ -26,6 +26,8 @@ const STEPS: Dictionary[int, Vector2i] = {
 	WgMoveStep.Kind.MOVE_UPPER_LEFT: Vector2i(-1, -1),
 	WgMoveStep.Kind.MOVE_UPPER_RIGHT: Vector2i(1, -1),
 }
+## The steps at random within a zone or onto a kind of tile: moves too.
+const ZONED: Array[int] = [WgMoveStep.Kind.MOVE_RANDOM_WITHIN, WgMoveStep.Kind.MOVE_RANDOM_ON_TILE]
 const TURNS: Dictionary[int, Vector2i] = {
 	WgMoveStep.Kind.TURN_DOWN: Vector2i.DOWN,
 	WgMoveStep.Kind.TURN_LEFT: Vector2i.LEFT,
@@ -220,7 +222,7 @@ func _custom(imposed: bool) -> void:
 		var command := route.steps[index]
 		var advance := true
 		var takes_tick := true
-		if STEPS.has(command.kind) or command.kind <= WgMoveStep.Kind.JUMP:
+		if STEPS.has(command.kind) or command.kind <= WgMoveStep.Kind.JUMP or command.kind in ZONED:
 			_move(command)
 			advance = route.skippable or walker.is_moving
 		elif command.kind == WgMoveStep.Kind.WAIT:
@@ -269,6 +271,10 @@ func _move(command: WgMoveStep) -> void:
 				_toward(player.cell, -1)
 		WgMoveStep.Kind.MOVE_FORWARD:
 			_forward()
+		WgMoveStep.Kind.MOVE_RANDOM_WITHIN:
+			step_random_within(command.rect)
+		WgMoveStep.Kind.MOVE_RANDOM_ON_TILE:
+			step_random_on_tile(command.tile_data, command.tile_value)
 		WgMoveStep.Kind.MOVE_BACKWARD:
 			var kept := walker.fixed_direction
 			walker.fixed_direction = true
@@ -281,6 +287,51 @@ func _move(command: WgMoveStep) -> void:
 				_stop_ticks = 0
 		_:
 			_step(STEPS[command.kind], true)
+
+
+## A step at random within `rect`, its cells counted from the walker's map's
+## origin, as the reference's: outside it, a step toward its centre (a
+## blocked way turns it); inside, one of the four ways, none if that way
+## leaves it, no turn if blocked.
+func step_random_within(rect: Rect2i) -> void:
+	var area := rect.abs()
+	var origin := _origin()
+	var at := walker.cell - origin
+	if not area.has_point(at):
+		_toward(origin + centre_of(area), 1)
+		return
+	var direction := DIRECTIONS[randi() % 4]
+	if area.has_point(at + direction):
+		_step(direction, false)
+
+
+## The centre cell of `area`, as the reference rounds it: down.
+static func centre_of(area: Rect2i) -> Vector2i:
+	var last := area.end - Vector2i.ONE
+	return Vector2i(
+		floori((area.position.x + last.x) / 2.0), floori((area.position.y + last.y) / 2.0)
+	)
+
+
+## A step at random onto a cell whose tile data `data_name` is `value`, as
+## the reference's: none unless the walker stands on one, none if that way
+## is another, no turn if blocked.
+func step_random_on_tile(data_name: StringName, value: Variant) -> void:
+	if not _tile_is(walker.cell, data_name, value):
+		return
+	var direction := DIRECTIONS[randi() % 4]
+	if _tile_is(walker.cell + direction, data_name, value):
+		_step(direction, false)
+
+
+func _tile_is(cell: Vector2i, data_name: StringName, value: Variant) -> bool:
+	var found: Variant = walker.walkers.tiles.data(cell, data_name)
+	return found != null and str(found) == str(value)
+
+
+func _origin() -> Vector2i:
+	var events: WgEventsService = _events.get_ref()
+	return events.map_origin_of(walker) if events != null else Vector2i.ZERO
 
 
 ## A step `direction`; `turn`: facing it even if it does not go.

@@ -74,7 +74,7 @@ func test_a_step_in_grass_brings_one_out_says_so_and_holds_the_player() -> void:
 			"species": &"rattata",
 			"form": 0,
 			"level": 3,
-			"shiny": false,
+			"shiny_rate": 4096,
 			"gender": WgPokemon.Gender.NONE,
 			"table": &"route",
 			"terrain": &"grass",
@@ -125,7 +125,7 @@ func test_a_double_comes_out_whole_its_second_unseen_until_a_battle_shows_it() -
 				"species": &"pidgey",
 				"form": 0,
 				"level": 3,
-				"shiny": false,
+				"shiny_rate": 4096,
 				"gender": WgPokemon.Gender.NONE,
 				"table": &"route"
 			}

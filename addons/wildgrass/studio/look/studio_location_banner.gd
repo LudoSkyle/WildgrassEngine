@@ -73,9 +73,10 @@ func _show_style(banner_style: StringName) -> void:
 	var used := _Look.font(look, "0")
 	var font_size := _Look.font_size(look, "0")
 	var ascent := roundi(used.get_ascent(font_size)) if used != null else font_size
-	# Centred as the reference centres a text: a pixel further right.
-	written.position = Vector2(1, _Frame.text_top(0, int(size.y), font_size, ascent))
+	written.position.y = _Frame.text_top(0, int(size.y), font_size, ascent)
 	written.size.x = size.x
+	written.set_meta(&"centred_in", Vector2(0, size.x))
+	_Look.follow_shadow(written)
 
 
 ## The panel `amount` of the way down, a pixel at a time.

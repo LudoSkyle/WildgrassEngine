@@ -90,15 +90,19 @@ func _initialize() -> void:
 	var colors := importer.write_text_colors()
 	if not colors.is_empty():
 		print("Studio's text colors: %s" % colors)
+	var pictures := importer.media.write_message_pictures(importer.messages.pictures.keys())
+	if not pictures.is_empty():
+		print("%d pictures of messages written" % pictures.size())
 	var look := importer.write_look()
-	if not look.is_empty():
-		# The pictures it copied, imported by Godot as the others.
+	if not look.is_empty() or not pictures.is_empty():
+		# The pictures they copied, imported by Godot as the others.
 		OS.execute(
 			OS.get_executable_path(),
 			["--headless", "--path", ProjectSettings.globalize_path("res://"), "--import"],
 			[],
 			true
 		)
+	if not look.is_empty():
 		print(
 			(
 				(

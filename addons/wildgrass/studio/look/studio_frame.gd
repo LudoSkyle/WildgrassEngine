@@ -310,7 +310,8 @@ func sprite(parent: Node, picture_name: String, at: Vector2) -> TextureRect:
 ## A text as Studio writes it: in its box at `at`, `height` high (0: a
 ## line of its font), `width` wide (0: as long as it is), in color `color`
 ## and its shadow, font `font`, wrapped if asked; its words placed in the
-## box as the reference places them (`text_top`).
+## box as the reference places them (`text_top`). Centred: by its ink, again
+## whenever its shadow follows new words (`_Look.follow_shadow()`).
 func label(
 	parent: Node,
 	at: Vector2,
@@ -326,7 +327,8 @@ func label(
 		made.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	made.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	made.horizontal_alignment = align
+	var centred := align == HORIZONTAL_ALIGNMENT_CENTER
+	made.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if centred else align
 	if width > 0:
 		made.size.x = width
 	var used := _Look.font(look, font)
@@ -341,14 +343,11 @@ func label(
 		made.add_theme_constant_override(
 			&"line_spacing", line_gap(box, used.get_ascent(font_size), used.get_descent(font_size))
 		)
-	# The reference centres a text by its width less its last letter's
-	# spacing: a pixel further right than Godot.
-	made.position = Vector2(
-		at.x + (1 if align == HORIZONTAL_ALIGNMENT_CENTER else 0),
-		text_top(at.y, box, font_size, ascent)
-	)
+	made.position = Vector2(at.x, text_top(at.y, box, font_size, ascent))
 	parent.add_child(made)
 	_Look.add_shadow(made, look)
+	if centred:
+		made.set_meta(&"centred_in", Vector2(at.x, width))
 	set_color(made, color)
 	return made
 

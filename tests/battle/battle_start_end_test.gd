@@ -23,13 +23,13 @@ func after_test() -> void:
 	_world.cleanup()
 
 
-func test_a_foe_knocked_out_counts_as_defeated_and_beaten() -> void:
+func test_a_foe_knocked_out_counts_as_seen_defeated_and_beaten() -> void:
 	var quests := CatchTest.FakeQuests.new(_world.logger, _world.hooks, _world.paths)
 	_world.battles.quests = quests
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_world.inputs.assign(["ui_accept", "ui_accept"])
 	await _world.play(_world.wild(_world.make(&"flamon", [&"tackle"], 5)))
-	assert_array(quests.recorded).is_equal(["beat_pokemon flamon"])
+	assert_array(quests.recorded).is_equal(["see_pokemon flamon", "beat_pokemon flamon"])
 	assert_int(_world.pokedex.defeated(&"flamon")).is_equal(1)
 
 
@@ -348,14 +348,14 @@ func test_a_battle_that_may_be_lost_leaves_the_party_as_it_is() -> void:
 	assert_int(_world.party.at(0).hp).is_equal(0)
 
 
-func test_a_step_in_the_grass_starts_a_wild_battle_with_the_event_s_rules() -> void:
+func test_a_step_in_the_grass_starts_a_wild_battle_with_the_event_s_rules_and_rate() -> void:
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_world.battles.seed(1)
 	var found := {
 		"species": &"flamon",
 		"form": 0,
 		"level": 5,
-		"shiny": false,
+		"shiny_rate": 1,
 		"gender": WgPokemon.Gender.NONE,
 		"nature": &"hardy",
 		"can_flee": false,
@@ -381,7 +381,8 @@ func test_a_step_in_the_grass_starts_a_wild_battle_with_the_event_s_rules() -> v
 			)
 			connected = true
 			var setup := (top as WgBattleScreen).battle.setup
-			rules = [setup.can_flee, setup.can_lose]
+			var foe: WgBattler = (top as WgBattleScreen).battle.sides[1][0]
+			rules = [setup.can_flee, setup.can_lose, foe.pokemon.is_shiny()]
 		if (
 			top is WgBattleScreen
 			and (top as WgBattleScreen).phase in [&"menu", &"moves"]
@@ -394,7 +395,7 @@ func test_a_step_in_the_grass_starts_a_wild_battle_with_the_event_s_rules() -> v
 		else:
 			break
 	assert_str(ended[1]).is_equal("won")
-	assert_array(rules).is_equal([false, true])
+	assert_array(rules).is_equal([false, true, true])
 	assert_array(_world.heard).contains(["You can't escape!"])
 
 

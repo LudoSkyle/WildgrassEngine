@@ -100,7 +100,8 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 ## (`Wildgrass.trainer`), the maps (their battle background, the return
 ## point), the story (its flags and values), the bag (the Exp. Share, the
 ## money), the Pokédex, the events (the defeat's common event), the
-## encounters and the quests (a Pokémon caught or beaten).
+## encounters and the quests (a Pokémon caught or beaten), the abilities
+## (their names in the words: Trace).
 var party: WgPartyService
 var audio: WgAudioService
 var screens: WgScreensService
@@ -113,6 +114,7 @@ var pokedex: WgPokedexService
 var events: WgEventsService
 var encounters: WgEncountersService
 var quests: WgQuestsService
+var abilities: WgAbilitiesService
 ## The weather shown on the map, which a battle starts with (step 6b).
 var weather: WgWeatherService
 
@@ -188,23 +190,22 @@ func seed(value: int) -> void:
 
 
 ## A wild battle against `found`, an encounter's Pokémon (`{species, form,
-## level, shiny, gender, nature, held_item}`; `can_flee`, true, and `can_lose`, false,
-## from the event that starts it), played on the battle screen; its result
-## (`won`, `lost`, `fled`), or &"" if it could not be played. The engine's
-## `Wildgrass.encounters.start`. The `battle` config's `no_escape_flag`
-## keeps the player from running away; the battle clears it.
+## level, shiny_rate, gender, nature, held_item}`, `shiny` forcing it;
+## `can_flee`, true, and `can_lose`, false, from the event that starts it),
+## played on the battle screen; its result (`won`, `lost`, `fled`), or &""
+## if it could not be played. The engine's `Wildgrass.encounters.start`.
+## The `battle` config's `no_escape_flag` keeps the player from running
+## away; the battle clears it.
 func start_wild(found: Dictionary) -> StringName:
 	var made: WgPokemon = null
 	if maker != null and found.has("species"):
 		var options := {
 			"form": int(found.get("form", 0)),
-			"shiny": bool(found.get("shiny", false)),
 			"gender": int(found.get("gender", WgPokemon.Gender.NONE))
 		}
-		if found.has("nature"):
-			options["nature"] = found["nature"]
-		if found.has("held_item"):
-			options["held_item"] = found["held_item"]
+		for key: String in ["shiny_rate", "shiny", "nature", "held_item"]:
+			if found.has(key):
+				options[key] = found[key]
 		made = maker.make(StringName(str(found["species"])), int(found.get("level", 1)), options)
 	if made == null or party == null:
 		log.warn(
@@ -393,8 +394,6 @@ func play(battle: WgBattle) -> StringName:
 	return battle.result
 
 
-## Each foe knocked out counts as defeated in the Pokédex and beaten for
-## the quests; a foe caught, as beaten (step 4).
 ## The battle's name of the weather shown on the current map, if it is
 ## outside (none is shown inside): `rain`, `sunny`, `sandstorm`, `hail`;
 ## empty for none or fog.
@@ -405,8 +404,14 @@ func _map_weather() -> StringName:
 	return BATTLE_WEATHERS.get(weather.weather().category, &"")
 
 
+## Each foe knocked out counts as defeated in the Pokédex and beaten for
+## the quests; a foe caught, as beaten (step 4); each foe that fought, as
+## seen.
 func _count_defeated(battle: WgBattle) -> void:
 	for foe: WgBattler in battle.sides[1]:
+		# Seen once it fought, as the reference counts it for the quests.
+		if foe == battle.caught or foe.last_battle_turn >= 0:
+			_record(&"see_pokemon", foe.pokemon.species)
 		if foe == battle.caught:
 			_record(&"beat_pokemon", foe.pokemon.species)
 		elif not foe.is_alive() and foe.last_battle_turn >= 0:
@@ -415,9 +420,10 @@ func _count_defeated(battle: WgBattle) -> void:
 			_record(&"beat_pokemon", foe.pokemon.species)
 
 
-func _record(kind: StringName, species: StringName) -> void:
+## Counts `target` (a species, or the Pokémon) toward the quests.
+func _record(kind: StringName, target: Variant) -> void:
 	if quests != null:
-		quests.record(kind, species)
+		quests.record(kind, target)
 
 
 ## The Pokédex is open: its config's `condition` holds (feature 13). A
@@ -449,7 +455,8 @@ func keep_caught(battle: WgBattle) -> Dictionary:
 	)
 	pokemon.caught_level = pokemon.level
 	var kept := party.receive(pokemon)
-	_record(&"catch_pokemon", pokemon.species)
+	# The Pokémon itself: a quest may ask for its level, its nature, its types.
+	_record(&"catch_pokemon", pokemon)
 	return kept
 
 

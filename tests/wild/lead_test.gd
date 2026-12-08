@@ -158,10 +158,12 @@ func test_its_ability_favours_a_type_or_the_other_gender() -> void:
 	assert_int(steel["magnemite"]).is_between(1100, 1300)
 	_lead.ability = &"cute_charm"
 	_lead.gender = WgPokemon.Gender.MALE
-	var charmed := _draws(2000)
-	# Rattata of the other gender: a half of rattata, then 1.5 to 1.
-	assert_float(float(plain["other gender"]) / plain["rattata"]).is_between(0.45, 0.55)
-	assert_float(float(charmed["other gender"]) / charmed["rattata"]).is_between(0.55, 0.65)
+	var charmed := _draws(4000)
+	# Rattata of the other gender: a half of rattata; charmed, it weighs 1.5
+	# against magnemite's 1 (picked 3 in 5) where the same gender weighs 1
+	# (1 in 2), so 0.3 against 0.25: 6 in 11 of the rattata.
+	assert_float(float(plain["other gender"]) / plain["rattata"]).is_between(0.45, 0.53)
+	assert_float(float(charmed["other gender"]) / charmed["rattata"]).is_between(0.52, 0.58)
 
 
 func test_hustle_its_highest_level_synchronize_its_nature_keen_eye_scares_the_weak() -> void:
@@ -247,7 +249,7 @@ func test_compound_eyes_and_super_luck_raise_the_held_items_chances_in_one_draw(
 		assert_int(seen.get("magnemite ", 0)).is_equal(0)
 
 
-func test_the_held_item_drawn_reaches_the_wild_battle_s_pokemon() -> void:
+func test_what_was_drawn_reaches_the_wild_battle_s_pokemon() -> void:
 	var recorder := Recorder.new(
 		_world.logger,
 		_world.config,
@@ -264,14 +266,22 @@ func test_the_held_item_drawn_reaches_the_wild_battle_s_pokemon() -> void:
 	# without that ability, the maker's (Magnemite always holds one).
 	await _world.battles.start_wild({"species": &"magnemite", "level": 5, "held_item": &""})
 	await _world.battles.start_wild({"species": &"magnemite", "level": 5})
-	assert_array(recorder.held.slice(0, 2)).is_equal([&"magnet", &""])
-	assert_array([&"metal_coat", &"magnet"]).contains([recorder.held[2]])
+	# Its nature and its shininess's rate, made by the maker.
+	await _world.battles.start_wild(
+		{"species": &"rattata", "level": 5, "nature": &"modest", "shiny_rate": 1}
+	)
+	var held: Array = recorder.made.map(func(made: Array) -> StringName: return made[0])
+	assert_array(held.slice(0, 2)).is_equal([&"magnet", &""])
+	assert_array([&"metal_coat", &"magnet"]).contains([held[2]])
+	assert_array(recorder.made[3].slice(1)).is_equal([1, true])
 
 
 class Recorder:
 	extends WgPokemonService
-	var held: Array = []
+	## Each made: its item, its nature, shiny or not.
+	var made: Array[Array] = []
 
 	func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
-		held.append(super.make(species_id, level, options).held_item)
+		var pokemon := super.make(species_id, level, options)
+		made.append([pokemon.held_item, pokemon.nature, pokemon.is_shiny()])
 		return null

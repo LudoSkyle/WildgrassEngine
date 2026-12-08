@@ -5,10 +5,11 @@ const AUTOLOAD_NAME := "Wildgrass"
 const AUTOLOAD_PATH := "res://addons/wildgrass/wildgrass.gd"
 const SHADER_GLOBAL := "shader_globals/game_time"
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
-const _StudioTexts := preload("res://addons/wildgrass/studio/studio_texts.gd")
-const _StudioImport := preload("res://addons/wildgrass/studio/studio_import.gd")
+const _Modules := preload("res://addons/wildgrass/core/modules/modules.gd")
 const _GifImport := preload("res://addons/wildgrass/screen/gif_import.gd")
 
+## The editor's side of each import module found.
+var _editors: Array[WgModuleEditor] = []
 var _gif_import: EditorImportPlugin
 
 
@@ -23,38 +24,37 @@ func _disable_plugin() -> void:
 	remove_autoload_singleton(AUTOLOAD_NAME)
 
 
-## Shows the path settings in Project Settings, with their defaults. They are
-## saved only once changed. A GIF is imported as an animated picture.
+## Shows the path settings in Project Settings, with their defaults, the
+## import modules' too; they are saved only once changed. A GIF is imported
+## as an animated picture. Then each module's editor side enters.
 func _enter_tree() -> void:
 	_gif_import = _GifImport.new()
 	add_import_plugin(_gif_import)
-	for kind: StringName in _Paths.DEFAULTS:
+	_Modules.find()
+	var defaults := _Paths.defaults()
+	for kind: StringName in defaults:
 		var key := _Paths.SETTING_PREFIX + kind
 		if not ProjectSettings.has_setting(key):
-			ProjectSettings.set_setting(key, _Paths.DEFAULTS[kind])
-		ProjectSettings.set_initial_value(key, _Paths.DEFAULTS[kind])
+			ProjectSettings.set_setting(key, defaults[kind])
+		ProjectSettings.set_initial_value(key, defaults[kind])
 		ProjectSettings.add_property_info(
 			{"name": key, "type": TYPE_STRING, "hint": PROPERTY_HINT_DIR}
 		)
 		ProjectSettings.set_as_basic(key, true)
-	EditorInterface.get_resource_filesystem().filesystem_changed.connect(_keep_studio_texts)
+	for folder in _Modules.folders():
+		var path := folder + _Modules.EDITOR_FILE
+		var script := load(path) as GDScript if ResourceLoader.exists(path) else null
+		var made: Variant = script.new() if script != null and script.can_instantiate() else null
+		if made is WgModuleEditor:
+			_editors.append(made)
+			(made as WgModuleEditor).enter(self)
+		elif script != null:
+			push_error("Wildgrass: %s does not extend WgModuleEditor" % path)
 
 
 func _exit_tree() -> void:
 	remove_import_plugin(_gif_import)
 	_gif_import = null
-	EditorInterface.get_resource_filesystem().filesystem_changed.disconnect(_keep_studio_texts)
-
-
-## Studio's text files stay as they are, not turned into translations.
-func _keep_studio_texts() -> void:
-	var made: Array[String] = []
-	var changed := _StudioImport.keep_files(
-		_Paths.new(false).resolve(&"data", _StudioTexts.FOLDER), made
-	)
-	if changed.is_empty():
-		return
-	EditorInterface.get_resource_filesystem().reimport_files(changed)
-	for path in made:
-		DirAccess.remove_absolute(path)
-	EditorInterface.get_resource_filesystem().scan()
+	for editor in _editors:
+		editor.leave(self)
+	_editors.clear()

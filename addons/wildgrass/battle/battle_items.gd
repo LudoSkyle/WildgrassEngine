@@ -3,32 +3,98 @@
 ## can be used on that battler) and `use` (true if it did something). They
 ## act on the battler; `write_back()` takes them to its Pokémon at the end.
 ## `Wildgrass.battles.add_item_use()` registers them; a game adds its own
-## kinds, or replaces these.
+## kinds, or replaces these. A held item changes hands by `change_item()`
+## (step 6e'''a).
 extends RefCounted
 
 const _FocusEnergy := preload("res://addons/wildgrass/battle/effects/focus_energy.gd")
 const _Mist := preload("res://addons/wildgrass/battle/effects/mist.gd")
+const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
-const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
+const _ItemRules := preload("res://addons/wildgrass/party/item_rules.gd")
 
 ## The refusal of an item that cannot be used on that Pokémon.
 const NO_EFFECT := "wg.bag.no_effect"
 
 
-## True if `holder`'s item can change hands (Thief, Trick, Pluck): able
-## to fight, holding one, not one the `battle` config's `held_for_good`
-## or `held_by_species` keeps on it. Later (step 6): Sticky Hold, a
-## Substitute, a Mega Stone.
-static func can_lose(battle: WgBattle, holder: WgBattler) -> bool:
+## True if `holder`'s item can change hands by `launcher` (Thief, Trick,
+## Pluck, Pickpocket; the holder itself giving its own): able to fight,
+## holding one, not one the `battle` config's `held_for_good` or
+## `held_by_species` keeps on it; a Sticky Hold keeps it from any other
+## launcher not breaking the mold (step 6e'''a). Later: a Substitute, a
+## Mega Stone.
+static func can_lose(battle: WgBattle, holder: WgBattler, launcher: WgBattler) -> bool:
 	if not holder.is_alive() or holder.held_item.is_empty():
 		return false
 	var item := String(holder.held_item)
+	if (
+		item in battle.config.held_for_good
+		or item in battle.config.held_by_species.get(String(holder.pokemon.species), [])
+	):
+		return false
 	return (
-		item not in battle.config.held_for_good
-		and item not in battle.config.held_by_species.get(String(holder.pokemon.species), [])
+		holder.ability != &"sticky_hold"
+		or launcher == holder
+		or _BattleAbilities.breaks_the_mold(battle, launcher)
 	)
+
+
+## `battler` now holds `item` (&"": none), changed by `launcher`'s `move`
+## or by no one, as the reference's `change_item`; the effects of both
+## told after (`on_post_item_change`: Unburden). The one way a battle
+## changes a held item (step 6e'''a); what its Pokémon keeps after the
+## battle (`kept_item`) is the caller's.
+static func change_item(
+	battle: WgBattle, battler: WgBattler, item: StringName, launcher: WgBattler, move: WgMove
+) -> void:
+	battler.held_item = item
+	var told: Array[WgBattler] = [battler]
+	if launcher != null:
+		told.append(launcher)
+	for effect in battle.each_effects(told):
+		effect.on_post_item_change(battle, battler, item, launcher, move)
+
+
+## `taker` takes `victim`'s item, by `launcher`'s `move` (Thief, Pickpocket,
+## Magician), each change by `change_item()`, as the reference's: the
+## player's Pokémon keeps one taken from a wild one after the battle; any
+## other goes back to its owner.
+static func steal(
+	battle: WgBattle, taker: WgBattler, victim: WgBattler, launcher: WgBattler, move: WgMove
+) -> void:
+	var item := victim.held_item
+	change_item(battle, taker, item, launcher, move)
+	change_item(battle, victim, &"", launcher, move)
+	if battle.setup.kind != &"trainer" and taker.side == 0:
+		taker.kept_item = item
+		victim.kept_item = &""
+
+
+## "{pokemon} stole {target}'s {item}!", `user` about to take `target`'s
+## item (Thief, Magician), by the two Pokémon's sides as Bind's words.
+static func say_stolen(battle: WgBattle, user: WgBattler, target: WgBattler) -> void:
+	battle.events.append(
+		WgBattleEvent.message(
+			stolen_words(user, target),
+			{
+				"pokemon": user.name(),
+				"target": target.name(),
+				"item": item_name(battle, target.held_item)
+			},
+			user
+		)
+	)
+
+
+## `say_stolen()`'s key: by the user's side; the player's Pokémon stealing
+## a trainer's, `.from_foe`.
+static func stolen_words(user: WgBattler, target: WgBattler) -> String:
+	var base := "wg.battle.stole"
+	if user.side == 0:
+		return base + (".from_foe" if target.key(base).ends_with(".foe") else "")
+	return user.key(base)
 
 
 ## The name of `id`, for messages: its item's, else the id.
@@ -47,40 +113,20 @@ static func register(battles: WgBattlesService) -> void:
 	battles.add_item_use(&"mist", {"refusal": _mist_refusal, "use": _mist, "active": true})
 
 
-static func _statuses(item: WgItem) -> Array[StringName]:
-	var found: Array[StringName] = []
-	for status: Variant in item.data.get("statuses", []):
-		found.append(StringName(str(status)))
-	return found
-
-
-## Fainted only for an item that revives, and only then; HP below its most,
-## or a status it cures, or confusion: an item that does several (Full
-## Restore) is refused only when it does none.
+## The item's rule (`item_rules.gd`), or confusion it cures: an item that
+## does several (Full Restore) is refused only when it does none.
 static func _heal_refusal(_battle: WgBattle, battler: WgBattler, item: WgItem) -> String:
-	var statuses := _statuses(item)
-	if battler.is_alive() == (&"fainted" in statuses):
-		return NO_EFFECT
-	if not battler.is_alive():
+	if _ItemRules.helps(item.data, battler.is_alive(), battler.hp, battler.max_hp, battler.status):
 		return ""
-	var heals_hp := int(item.data.get("hp", 0)) > 0 or float(item.data.get("hp_rate", 0.0)) > 0.0
-	if heals_hp and battler.hp < battler.max_hp:
-		return ""
-	if not battler.status.is_empty() and battler.status in statuses:
-		return ""
-	if &"confusion" in statuses and battler.effect(&"confusion") != null:
-		return ""
-	return NO_EFFECT
+	var confused := battler.is_alive() and battler.effect(&"confusion") != null
+	return "" if confused and &"confusion" in _ItemRules.statuses(item.data) else NO_EFFECT
 
 
 ## Its HP (`hp`, plus `hp_rate` of its most), its statuses and confusion, as
 ## feature 23's on a Pokémon.
 static func _heal(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
-	var rate := float(item.data.get("hp_rate", 0.0))
-	var amount := (
-		int(item.data.get("hp", 0)) + (maxi(int(battler.max_hp * rate), 1) if rate > 0.0 else 0)
-	)
-	var statuses := _statuses(item)
+	var amount := _ItemRules.hp_healed(item.data, battler.max_hp)
+	var statuses := _ItemRules.statuses(item.data)
 	if amount > 0:
 		_BattleHealth.heal(battle, battler, amount)
 	if not battler.status.is_empty() and battler.status in statuses:
@@ -89,7 +135,7 @@ static func _heal(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int
 	if &"confusion" in statuses and confused != null:
 		confused.kill()
 		battle.say("wg.battle.snapped_out", {"pokemon": battler.name()}, battler)
-	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+	_ItemRules.change_friendship(battler.pokemon, item.data)
 	return true
 
 
@@ -110,8 +156,8 @@ static func _pp(battle: WgBattle, battler: WgBattler, item: WgItem, move: int) -
 	):
 		return false
 	var slot := battler.moves[move]
-	slot.pp = mini(slot.pp + int(item.data.get("pp", 0)), slot.max_pp)
-	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+	slot.pp = _ItemRules.pp_restored(item.data, slot)
+	_ItemRules.change_friendship(battler.pokemon, item.data)
 	battle.say(
 		"wg.use.pp", {"pokemon": battler.name(), "move": _BattleBag.move_name(battle, slot.move)}
 	)
@@ -120,8 +166,8 @@ static func _pp(battle: WgBattle, battler: WgBattler, item: WgItem, move: int) -
 
 static func _all_pp(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
 	for slot in battler.moves:
-		slot.pp = mini(slot.pp + int(item.data.get("pp", 0)), slot.max_pp)
-	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+		slot.pp = _ItemRules.pp_restored(item.data, slot)
+	_ItemRules.change_friendship(battler.pokemon, item.data)
 	battle.say("wg.use.pp", {"pokemon": battler.name()})
 	return true
 
@@ -139,7 +185,7 @@ static func _boost(battle: WgBattle, battler: WgBattler, item: WgItem, _move: in
 		battle, battler, StringName(str(item.data.get("stat", ""))), int(item.data.get("count", 1))
 	)
 	if changed:
-		_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+		_ItemRules.change_friendship(battler.pokemon, item.data)
 	return changed
 
 
@@ -159,7 +205,7 @@ static func _focus_refusal(_battle: WgBattle, battler: WgBattler, _item: WgItem)
 static func _focus(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
 	battler.add_effect(_FocusEnergy.new(battle, battler))
 	battle.say("wg.battle.pumped", {"pokemon": battler.name(), "item": item.name}, battler)
-	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+	_ItemRules.change_friendship(battler.pokemon, item.data)
 	return true
 
 
@@ -179,5 +225,5 @@ static func _mist_refusal(battle: WgBattle, battler: WgBattler, _item: WgItem) -
 static func _mist(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int) -> bool:
 	_BattleStatuses.add_side_effect(battle, battler.side, _Mist.new(battle, battler.side))
 	battle.say("wg.battle.mist" + ("" if battler.side == 0 else ".foe"))
-	_BattleExperience.change_friendship(battler.pokemon, int(item.data.get("friendship", 0)))
+	_ItemRules.change_friendship(battler.pokemon, item.data)
 	return true

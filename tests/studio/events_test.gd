@@ -230,19 +230,21 @@ func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> voi
 	var built := _events.build_commands(list)
 	(
 		assert_array(
-			built.slice(0, 4).map(
+			built.slice(0, 3).map(
 				func(made: WgEventCommand) -> int: return (made as WgEventRaw).code
 			)
 		)
-		. is_equal([207, 355, 655, 204])
+		. is_equal([207, 355, 204])
 	)
-	assert_array((built[3] as WgEventRaw).parameters).is_equal([0, "panorama", 0])
+	# A script kept raw holds its lines: they are no commands of their own.
+	assert_array((built[1] as WgEventRaw).parameters).is_equal(["Mod::Follow.smart_disable\nmore"])
+	assert_array((built[2] as WgEventRaw).parameters).is_equal([0, "panorama", 0])
 	(
 		assert_array(
 			[
-				(built[4] as WgEventIf).kind,
-				(built[4] as WgEventIf).about,
-				(built[5] as WgEventIf).about
+				(built[3] as WgEventIf).kind,
+				(built[3] as WgEventIf).about,
+				(built[4] as WgEventIf).about
 			]
 		)
 		. is_equal(
@@ -257,6 +259,9 @@ func test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is() -> voi
 		"a script to write: %s.gd" % StudioEvents.hash_of("Mod::Follow.smart_disable\nmore")
 	)
 	assert_str((built[0] as WgEventRaw).about).is_empty()
+	# A line with no script before it stays a raw command, not counted.
+	var lone := _built(655, ["alone"]) as WgEventRaw
+	assert_array([lone.code, lone.parameters]).is_equal([655, ["alone"]])
 	var counts := {}
 	counts.merge(_events.raw_counts)
 	assert_dict(counts).is_equal(

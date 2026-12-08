@@ -34,6 +34,7 @@ const OPTIONS: Array[String] = [
 	"speaker_color",
 	"portrait",
 	"style",
+	"speaker_style",
 	"place",
 	"auto",
 	"hold",
@@ -47,10 +48,15 @@ const OPTIONS: Array[String] = [
 	"max",
 	"can_cancel",
 	"align",
+	"money",
+	"skip",
 ]
 ## Properties a message may set in its own words, each language its own:
-## `[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]`.
-const PROPERTIES: Array[String] = ["speaker", "speaker_color", "align"]
+## `[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]`,
+## `[portrait=name,x,opacity,mirror]` (all but the name optional; again for
+## more); and `[money]`, the player's money shown beside the box.
+const PROPERTIES: Array[String] = ["speaker", "speaker_color", "align", "portrait"]
+const FLAGS: Array[String] = ["money"]
 const ALIGNS: Array[String] = ["left", "center", "right"]
 const PLACES: Array[String] = ["bottom", "top", "middle"]
 const DIRECTIONS: Dictionary[String, Vector2i] = {
@@ -90,6 +96,8 @@ var _letters_per_second := -1.0
 var _tags: Dictionary[String, Callable] = {}
 var _narrating: Dictionary[String, bool] = {}
 var _queue: Array[Request] = []
+## Options for the next message only (`next_message()`).
+var _next_options := {}
 var _current: Request
 var _held_open := false
 var _missing_actions: Array[String] = []
@@ -189,6 +197,14 @@ func confirm(text: String, options := {}) -> bool:
 	var checked := options.duplicate()
 	checked["cancel"] = 1
 	return await ask(text, ["wg.yes", "wg.no"], checked) == 0
+
+
+## Options for the next message only, over its own: a script's frame for
+## the message after it (`style`), its speaker's (`speaker_style`), or
+## `skip`. Given again before that message, they add up; kept until a
+## message takes them, whichever comes next, a question included.
+func next_message(options: Dictionary) -> void:
+	_next_options.merge(options, true)
 
 
 ## Keeps the message shown from going on until `done` comes (a jingle).
@@ -365,7 +381,8 @@ func _message_done(result: Variant) -> void:
 func _enqueue(text: String, options: Dictionary, choices := [], asked := {}) -> Request:
 	var request := Request.new()
 	request.text = text
-	request.options = _checked(options)
+	request.options = _checked(options.merged(_next_options, true))
+	_next_options = {}
 	request.number = asked
 	if not choices.is_empty():
 		request.answers = _answers(choices, request.options)
@@ -473,9 +490,13 @@ func _translated(text: String) -> String:
 	return _texts.translate(text)
 
 
+## The conversation over: the box fades away (its `fade_out`), then closes.
 func _close_if_idle() -> void:
 	if _current == null and _queue.is_empty() and not _held_open:
-		close()
+		if is_open():
+			box.fade_away()
+		else:
+			close()
 
 
 func _on_box_closed(which: WgMessageBox) -> void:
@@ -515,6 +536,9 @@ func _take_properties(text: String, options: Dictionary) -> String:
 		from = found.get_end()
 		var value := found.get_string(2)
 		match found.get_string(1):
+			"":
+				# A flag: `[money]`.
+				options[found.get_string(3)] = true
 			"speaker":
 				options["speaker"] = value
 			"speaker_color":
@@ -527,12 +551,46 @@ func _take_properties(text: String, options: Dictionary) -> String:
 					options["align"] = value
 				else:
 					log.warn(&"dialogue", "align %s is not left, center or right" % value)
+			"portrait":
+				var asked := _portrait_of(value)
+				if not asked.is_empty():
+					var listed: Array = WgMessageBox.portraits_of(options.get("portrait"))
+					listed.append(asked)
+					options["portrait"] = listed
 	return result + text.substr(from)
+
+
+## `[portrait=name,x,opacity,mirror]` as the `portrait` option; empty, logged,
+## without a name.
+func _portrait_of(value: String) -> Dictionary:
+	var parts := value.split(",")
+	var asked := {"picture": parts[0].strip_edges()}
+	if str(asked["picture"]).is_empty():
+		log.warn(&"dialogue", "portrait %s has no picture" % value)
+		return {}
+	var x := parts[1].strip_edges() if parts.size() > 1 else ""
+	if x.is_valid_int():
+		asked["x"] = x.to_int()
+	elif not x.is_empty():
+		log.warn(&"dialogue", "portrait %s: x %s is not a number" % [value, x])
+	var opacity := parts[2].strip_edges() if parts.size() > 2 else ""
+	if opacity.is_valid_int() and opacity.to_int() >= 0 and opacity.to_int() <= 255:
+		asked["opacity"] = opacity.to_int()
+	elif not opacity.is_empty():
+		log.warn(&"dialogue", "portrait %s: opacity %s is not 0 to 255" % [value, opacity])
+	var mirror := parts[3].strip_edges() if parts.size() > 3 else ""
+	if mirror == "mirror":
+		asked["mirror"] = true
+	elif not mirror.is_empty():
+		log.warn(&"dialogue", "portrait %s: %s is not mirror" % [value, mirror])
+	return asked
 
 
 static func _property_pattern() -> RegEx:
 	if _properties == null:
-		_properties = RegEx.create_from_string("\\[(%s)=([^\\]]*)\\]" % "|".join(PROPERTIES))
+		_properties = RegEx.create_from_string(
+			"\\[(?:(%s)=([^\\]]*)|(%s))\\]" % ["|".join(PROPERTIES), "|".join(FLAGS)]
+		)
 	return _properties
 
 
@@ -569,6 +627,15 @@ func _checked(options: Dictionary) -> Dictionary:
 	if checked.has("place") and str(checked["place"]) not in PLACES:
 		log.warn(&"dialogue", "unknown place '%s'; using bottom" % checked["place"])
 		checked["place"] = "bottom"
+	var portrait: Variant = checked.get("portrait")
+	if portrait is Array:
+		for each: Variant in portrait:
+			if not each is Dictionary:
+				log.warn(&"dialogue", "portrait %s in a list is not a dictionary" % [each])
+	for asked: Dictionary in WgMessageBox.portraits_of(portrait):
+		var picture: Variant = asked.get("picture")
+		if not (picture is Texture2D or picture is String or picture is StringName):
+			log.warn(&"dialogue", "portrait %s is not a picture" % [picture])
 	if not checked.has("style") and not style.is_empty():
 		checked["style"] = style
 	return checked

@@ -4,6 +4,7 @@ const _Engine := preload("res://addons/wildgrass/wildgrass.gd")
 const Sandbox := preload("res://tests/support/sandbox.gd")
 const GameHooks := preload("res://tests/support/game_hooks.gd")
 const RecordingDisplay := preload("res://tests/support/recording_display.gd")
+const _Modules := preload("res://addons/wildgrass/core/modules/modules.gd")
 
 var _sandbox: Sandbox
 
@@ -217,6 +218,15 @@ func test_game_time_advances_with_frames() -> void:
 	assert_float(engine.clock.seconds).is_greater(0.0)
 
 
+func test_the_screen_draws_the_day_s_tone_each_frame() -> void:
+	var engine := _start_engine()
+	add_child(engine)
+	engine.screen.day_tone = Vector4(9, 9, 9, 9)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_that(engine.screen.day_tone).is_equal(engine.daytime.map_tone())
+
+
 func test_berry_trees_follow_the_maps_the_events_and_the_frames_and_water_from_the_bag() -> void:
 	var engine := _start_engine()
 	add_child(engine)
@@ -255,8 +265,10 @@ func test_game_time_stops_while_the_tree_is_paused() -> void:
 
 func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones() -> void:
 	var names: Array[String] = []
+	var modules := _Modules.folders()
 	for entry: Dictionary in ProjectSettings.get_global_class_list():
-		if str(entry["path"]).begins_with("res://addons/wildgrass/"):
+		var path := str(entry["path"])
+		if path.begins_with("res://addons/wildgrass/") and not _in_module(path, modules):
 			names.append(str(entry["class"]))
 	names.sort()
 	assert_array(names).is_equal(
@@ -328,6 +340,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgEventLabel",
 			"WgEventLoop",
 			"WgEventMemorizeSound",
+			"WgEventMessageWindow",
 			"WgEventMoveRoute",
 			"WgEventNameInput",
 			"WgEventPage",
@@ -367,6 +380,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgFootprintsService",
 			"WgGrassService",
 			"WgHooksService",
+			"WgImportModule",
 			"WgInteractable",
 			"WgItem",
 			"WgItemBall",
@@ -388,6 +402,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgMenuScreen",
 			"WgMenuService",
 			"WgMessageBox",
+			"WgModuleEditor",
 			"WgMove",
 			"WgMoveProcedure",
 			"WgMoveRoute",
@@ -423,6 +438,8 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgPokemonConfig",
 			"WgPokemonService",
 			"WgQuest",
+			"WgQuestBanner",
+			"WgQuestBannerConfig",
 			"WgQuestEarning",
 			"WgQuestObjective",
 			"WgQuestsService",
@@ -450,25 +467,6 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgSpeciesViewScreen",
 			"WgSplashScreen",
 			"WgStoryService",
-			"WgStudioBagScreen",
-			"WgStudioConfig",
-			"WgStudioEvolutionScreen",
-			"WgStudioLevelUpScreen",
-			"WgStudioLocationBanner",
-			"WgStudioLookConfig",
-			"WgStudioMenuScreen",
-			"WgStudioMessageBox",
-			"WgStudioMoveTeachingScreen",
-			"WgStudioNamingScreen",
-			"WgStudioOptionsScreen",
-			"WgStudioPartyPlace",
-			"WgStudioPartyScreen",
-			"WgStudioPokedexEntryScreen",
-			"WgStudioPokedexScreen",
-			"WgStudioSaveScreen",
-			"WgStudioSaveSlotsScreen",
-			"WgStudioService",
-			"WgStudioSummaryScreen",
 			"WgSummaryConfig",
 			"WgSummaryScreen",
 			"WgTalk",
@@ -564,21 +562,19 @@ func test_the_engine_reads_every_screen_as_it_starts_and_ends_leaving_none_in_go
 	var paths: Array[String] = []
 	for screen_name: StringName in [&"bag", &"menu", &"message_box", &"title"]:
 		paths.append(engine.screens.scene_path(screen_name))
+	# Asked as it starts: still to read by the engine's thread, or read.
 	var asked := paths.filter(
 		func(path: String) -> bool:
 			return (
-				(
-					ResourceLoader.load_threaded_get_status(path)
-					!= ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
-				)
+				(engine.screens.get(&"_requested") as Dictionary).has(path)
 				or (engine.screens.get(&"_kept") as Dictionary).has(path)
 			)
 	)
 	assert_array(asked).is_equal(paths)
-	# Each frame takes what is read and prepares a screen.
-	for _frame in 600:
-		if engine.screens.is_prepared():
-			break
+	# Each frame takes what is read and prepares a screen. Waited for by
+	# the clock, not a count of frames: a busy machine reads slower.
+	var deadline := Time.get_ticks_msec() + 30_000
+	while not engine.screens.is_prepared() and Time.get_ticks_msec() < deadline:
 		await await_idle_frame()
 	assert_bool(engine.screens.is_prepared()).is_true()
 	assert_dict(engine.screens.get(&"_kept") as Dictionary).contains_keys(paths)
@@ -611,22 +607,6 @@ func test_the_title_shows_once_ready_only_when_the_config_says_so() -> void:
 	await await_idle_frame()
 	assert_object(engine.screens.top()).is_instanceof(WgTitleScreen)
 	assert_object(engine.title.screen).is_same(engine.screens.top())
-
-
-func test_a_studio_project_is_read_through_the_layer_from_the_start() -> void:
-	_sandbox.set_setting("wildgrass/services/display", "res://tests/support/recording_display.gd")
-	_sandbox.set_setting("wildgrass/paths/studio", _sandbox.root)
-	_sandbox.write("project.studio", "{}")
-	_sandbox.write_json(
-		"Data/configs/display_config.json", {"klass": "Configs::Project::Display", "windowScale": 4}
-	)
-	var engine := _start_engine()
-	add_child(engine)
-	assert_bool(engine.studio.installed).is_true()
-	var display := engine.display as RecordingDisplay
-	assert_array(display.applied).has_size(1)
-	assert_int(display.applied[0].window_scale).is_equal(4)
-	engine.studio.uninstall()
 
 
 func test_the_default_language_is_set_at_start() -> void:
@@ -667,7 +647,7 @@ func test_a_service_assigned_after_the_build_is_refused_and_said() -> void:
 		if (
 			property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE
 			and str(property["class_name"]).ends_with("Service")
-			and not property["name"] in ["data", "studio"]
+			and property["name"] != "data"
 		):
 			names.append(property["name"])
 	assert_int(names.size()).is_equal(49)
@@ -689,3 +669,10 @@ func test_a_missing_asset_is_logged_once() -> void:
 	engine.paths.report_missing("res://graphics/a.png", "WgMessageBox")
 	engine.paths.report_missing("res://graphics/a.png", "WgMessageBox")
 	assert_array(warnings).is_equal(["paths res://graphics/a.png, requested by WgMessageBox"])
+
+
+static func _in_module(path: String, modules: Array[String]) -> bool:
+	for folder in modules:
+		if path.begins_with(folder):
+			return true
+	return false

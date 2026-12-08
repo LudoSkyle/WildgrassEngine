@@ -475,11 +475,13 @@ func test_dry_skin_heals_from_water_and_takes_more_from_fire() -> void:
 	assert_array(told).contains(["ability plainmon", "wg.battle.hp_restored.wild"])
 	var skin := _ability(battle, foe)
 	var ember := _move(battle, &"ember")
-	assert_float(skin.base_power_multiplier(own, foe, ember)).is_equal(1.25)
-	assert_float(skin.base_power_multiplier(own, foe, _move(battle, &"water_gun"))).is_equal(1.0)
-	assert_float(skin.base_power_multiplier(foe, own, ember)).is_equal(1.0)
+	assert_float(skin.base_power_multiplier(own, foe, ember, 40)).is_equal(1.25)
+	assert_float(skin.base_power_multiplier(own, foe, _move(battle, &"water_gun"), 40)).is_equal(
+		1.0
+	)
+	assert_float(skin.base_power_multiplier(foe, own, ember, 40)).is_equal(1.0)
 	own.ability = &"mold_breaker"
-	assert_float(skin.base_power_multiplier(own, foe, ember)).is_equal(1.0)
+	assert_float(skin.base_power_multiplier(own, foe, ember, 40)).is_equal(1.0)
 
 
 func test_dry_skin_heals_in_the_rain_and_hurts_in_the_sun_at_the_end_of_turn() -> void:

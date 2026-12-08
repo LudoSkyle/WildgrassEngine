@@ -34,7 +34,7 @@ The sample's own start (the Hub's boat) goes: its new game starts on
 |---|---|
 | command 322 on actor 1 | `WgEventPlayerGraphic`, the sheet from `graphics/characters/` (copied with the maps' sheets, one missing reported: the sample's `hero_01_ethan` and `hero_01_lyra` are); another actor reported |
 | `$game_player.set_appearance_set(base)` | a `WgPlayerLook` of `<base>_m_walk`, `<base>_m_run`, `<base>_f_walk`, `<base>_f_run` (the reference's names; the other states' sheets, cycling, surfing, fishing…, wait for their features) |
-| `$trainer.define_gender(girl)`, `set_gender` | `Wildgrass.trainer.girl`; Studio's gender switch too (its number in Studio's switches) |
+| `$trainer.define_gender(girl)`, `set_gender` | `Wildgrass.trainer.girl`, through Studio's gender switch (switch 1), which the Studio layer makes a held flag of the trainer's gender (feature 7): setting the switch any other way changes the gender too |
 | `$trainer.name = …` | the name of the one played (`game_trainer` in Studio's words) |
 
 ## Money and the battles' music
@@ -72,9 +72,9 @@ step 9).
 ## Left for later, reported
 
 The introduction also sets the sample's shops (`add_limited_shop`, the
-farmer's Pokémon shop), its berries (`init_berry`) and the day's tints (`tint_time_set`): they wait for the
-shops, the berries and Studio's day and night; the importer reports them
-as today.
+farmer's Pokémon shop) and its berries (`init_berry`): they wait for the
+shops and the berries; the importer reports them as today. Its day's tones
+(`tint_time_set`) are Studio's sets (feature 16).
 
 ## In steps
 

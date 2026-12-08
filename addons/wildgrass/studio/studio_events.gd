@@ -457,12 +457,14 @@ func build_commands(list: Array) -> Array[WgEventCommand]:
 			if source.is_empty():
 				made = _commands.build_command(command)
 				if made is WgEventRaw:
+					# Its lines (655) with it: they are the script, not commands.
+					(made as WgEventRaw).parameters = [ruby]
 					(made as WgEventRaw).about = "a script to write: %s" % to_write(ruby)
 			else:
 				var script := WgEventScript.new()
 				script.source = source
 				made = script
-				at = next
+			at = next
 		else:
 			made = _commands.build_command(command)
 		made.indent = int((command as Dictionary).get("indent", 0))

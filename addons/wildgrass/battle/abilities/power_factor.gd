@@ -5,14 +5,16 @@
 ##   turn (the reference: only by a switch chosen);
 ## - Heatproof: Fire moves on the holder × 0.5, its burn halved
 ##   (`burn.gd`);
-## - Multiscale: moves on the holder at full HP × 0.5.
+## - Multiscale: moves on the holder at full HP × 0.5;
+## - Technician (step 6e''a): its moves of 60 power or less × 1.5, their
+##   own power on that target (the reference: their data's).
 ## Heatproof and Multiscale unless the move's user breaks the mold.
 extends WgAbilityEffect
 
 const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 
 
-func base_power_multiplier(user: WgBattler, target: WgBattler, move: WgMove) -> float:
+func base_power_multiplier(user: WgBattler, target: WgBattler, move: WgMove, power: int) -> float:
 	match name:
 		&"tough_claws":
 			if user == holder and move.has_flag(&"contact"):
@@ -26,6 +28,9 @@ func base_power_multiplier(user: WgBattler, target: WgBattler, move: WgMove) -> 
 		&"multiscale":
 			if target == holder and holder.hp >= holder.max_hp and not _broken(user):
 				return 0.5
+		&"technician":
+			if user == holder and power <= 60:
+				return 1.5
 	return 1.0
 
 

@@ -47,7 +47,8 @@ stand):
 Settings → wildgrass/paths*.
 
 **Studio projects**: a project with a `project.studio` file runs as it is.
-The Studio layer (`Wildgrass.studio`) reads its configs, texts, items, pockets
+The Studio layer (an import module, `Wildgrass.module(&"studio")`; delete
+`addons/wildgrass/studio/` and the engine runs without it) reads its configs, texts, items, pockets
 and quests from `Data/` and gives them to the engine; a file of your own in
 `res://config/` wins field by field. Setting *wildgrass/studio/enabled*:
 `auto`, `on`, `off`. Its maps are imported once into Godot scenes, tiles,

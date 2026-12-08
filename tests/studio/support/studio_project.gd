@@ -10,7 +10,6 @@ const World := preload("res://tests/support/walking_world.gd")
 static func install(world: World) -> Studio:
 	world.sandbox.set_setting("wildgrass/paths/studio", world.sandbox.root)
 	world.sandbox.write("project.studio", "{}")
-	world.config.register(&"studio", WgStudioConfig, "studio")
 	var studio := Studio.new(world.paths, world.logger, world.config, world.hooks)
 	studio.install(world.services)
 	return studio

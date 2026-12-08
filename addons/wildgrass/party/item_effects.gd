@@ -8,6 +8,8 @@
 class_name WgItemEffectsService
 extends RefCounted
 
+const _ItemRules := preload("res://addons/wildgrass/party/item_rules.gd")
+
 ## A stat's word, as the summary says it.
 const STAT_WORDS: Dictionary[StringName, String] = {
 	&"hp": "wg.summary.hp",
@@ -26,7 +28,8 @@ const CURED: Dictionary[StringName, String] = {
 	&"freeze": "wg.use.cured_freeze",
 	&"sleep": "wg.use.woke_up",
 }
-const MOST_FRIENDSHIP := 255
+## The most friendship a Pokémon has.
+const MOST_FRIENDSHIP := _ItemRules.MOST_FRIENDSHIP
 ## Kinds that work on a Pokémon not made yet (experience, with battles):
 ## used, they say they would have no effect.
 const NOT_YET: Array[StringName] = [&"exp_give"]
@@ -175,7 +178,7 @@ func _level_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 			return 0
 		taken = int(asked)
 	for _time in taken:
-		_change_friendship(pokemon, fields)
+		_ItemRules.change_friendship(pokemon, fields)
 	await party.grow(pokemon, taken * per)
 	return taken
 
@@ -221,41 +224,27 @@ static func _fields(item: WgItem, read: Callable) -> Dictionary:
 	return read.call(item) if read.is_valid() else item.data
 
 
-static func _statuses(fields: Dictionary) -> Array[StringName]:
-	var found: Array[StringName] = []
-	for status: Variant in fields.get("statuses", []):
-		found.append(StringName(str(status)))
-	return found
-
-
-## Not an egg; a fainted one only by an item that revives, and only it;
-## HP below its most, or a status it cures.
+## Not an egg; then the item's rule (`item_rules.gd`).
 func _heal_can(item: WgItem, pokemon: WgPokemon, read: Callable) -> bool:
-	var fields := _fields(item, read)
-	var statuses := _statuses(fields)
-	if pokemon.is_egg() or pokemon.is_alive() == (&"fainted" in statuses):
-		return false
-	var heals_hp := int(fields.get("hp", 0)) > 0 or float(fields.get("hp_rate", 0.0)) > 0.0
 	return (
-		heals_hp and pokemon.hp < pokemon.max_hp()
-		or (not pokemon.status.is_empty() and pokemon.status in statuses)
+		not pokemon.is_egg()
+		and _ItemRules.helps(
+			_fields(item, read), pokemon.is_alive(), pokemon.hp, pokemon.max_hp(), pokemon.status
+		)
 	)
 
 
 func _heal_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 	var fields := _fields(item, read)
 	var before := pokemon.hp
-	var rate := float(fields.get("hp_rate", 0.0))
-	var amount := (
-		int(fields.get("hp", 0)) + (maxi(int(pokemon.max_hp() * rate), 1) if rate > 0.0 else 0)
-	)
+	var amount := _ItemRules.hp_healed(fields, pokemon.max_hp())
 	if amount > 0:
 		pokemon.set_hp(pokemon.hp + amount)
-	_change_friendship(pokemon, fields)
+	_ItemRules.change_friendship(pokemon, fields)
 	if pokemon.hp > before:
 		await _say(hp_text, {"pokemon": pokemon.display_name(), "count": pokemon.hp - before})
 	var status := pokemon.status
-	if not status.is_empty() and status in _statuses(fields):
+	if not status.is_empty() and status in _ItemRules.statuses(fields):
 		pokemon.status = &""
 		pokemon.status_count = 0
 		await _say(CURED.get(status, hp_text), {"pokemon": pokemon.display_name()})
@@ -277,8 +266,8 @@ func _pp_move_can(_item: WgItem, _pokemon: WgPokemon, slot: WgMoveSlot, _read: C
 
 func _pp_move_use(item: WgItem, pokemon: WgPokemon, slot: WgMoveSlot, read: Callable) -> int:
 	var fields := _fields(item, read)
-	slot.pp = mini(slot.pp + int(fields.get("pp", 0)), slot.max_pp)
-	_change_friendship(pokemon, fields)
+	slot.pp = _ItemRules.pp_restored(fields, slot)
+	_ItemRules.change_friendship(pokemon, fields)
 	await _say(pp_text, {"pokemon": pokemon.display_name(), "move": _move_name(slot)})
 	return 1
 
@@ -287,8 +276,8 @@ func _all_pp_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 	var fields := _fields(item, read)
 	for slot: WgMoveSlot in pokemon.moves:
 		if slot != null:
-			slot.pp = mini(slot.pp + int(fields.get("pp", 0)), slot.max_pp)
-	_change_friendship(pokemon, fields)
+			slot.pp = _ItemRules.pp_restored(fields, slot)
+	_ItemRules.change_friendship(pokemon, fields)
 	await _say(pp_text, {"pokemon": pokemon.display_name()})
 	return 1
 
@@ -316,7 +305,7 @@ func _pp_up_move_use(item: WgItem, pokemon: WgPokemon, slot: WgMoveSlot, read: C
 	var top := _top_pp(slot)
 	slot.max_pp = top if bool(fields.get("max", false)) else mini(slot.max_pp + move.pp / 5, top)
 	slot.pp = slot.max_pp
-	_change_friendship(pokemon, fields)
+	_ItemRules.change_friendship(pokemon, fields)
 	await _say(pp_up_text, {"pokemon": pokemon.display_name(), "move": _move_name(slot)})
 	return 1
 
@@ -373,7 +362,7 @@ func _ev_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 		taken = int(asked)
 	pokemon.evs[stat] = clampi(now + count * taken, 0, now + room if count > 0 else now)
 	for _time in taken:
-		_change_friendship(pokemon, fields)
+		_ItemRules.change_friendship(pokemon, fields)
 	await _say(
 		ev_up_text if count > 0 else ev_down_text,
 		{"pokemon": pokemon.display_name(), "stat": STAT_WORDS[stat]}
@@ -394,15 +383,9 @@ func _nature_can(item: WgItem, pokemon: WgPokemon, read: Callable) -> bool:
 func _nature_use(item: WgItem, pokemon: WgPokemon, read: Callable) -> int:
 	var fields := _fields(item, read)
 	pokemon.nature = _nature_of(fields).number
-	_change_friendship(pokemon, fields)
+	_ItemRules.change_friendship(pokemon, fields)
 	await _say(nature_text, {"pokemon": pokemon.display_name(), "item": item.name})
 	return 1
-
-
-static func _change_friendship(pokemon: WgPokemon, fields: Dictionary) -> void:
-	pokemon.friendship = clampi(
-		pokemon.friendship + int(fields.get("friendship", 0)), 0, MOST_FRIENDSHIP
-	)
 
 
 func _move_name(slot: WgMoveSlot) -> String:
