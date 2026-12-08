@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 # Studio's words for events' scripts on what they keep for the game
 # (`$user_data`, feature 22): flags, numbers, texts and Pokémon, in the story.
 
-const World := preload("res://tests/support/studio_script_world.gd")
+const World := preload("res://tests/studio/support/studio_script_world.gd")
 const StudioUserData := preload("res://addons/wildgrass/studio/studio_user_data.gd")
 const StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
 
