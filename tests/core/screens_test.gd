@@ -196,11 +196,13 @@ func test_a_screen_closing_itself_on_open_comes_back_closed_and_unannounced() ->
 	assert_array(_screens.stack()).is_empty()
 
 
-## Advances the registry a frame at a time until every screen is prepared;
-## the number of preparations after each frame.
+## Advances the registry a frame at a time until every screen is prepared,
+## for 30 seconds by the clock at most: a busy machine reads slower. The
+## number of preparations after each frame.
 func _advance_until_prepared() -> Array[int]:
 	var counts: Array[int] = []
-	while not _screens.is_prepared() and counts.size() < 600:
+	var deadline := Time.get_ticks_msec() + 30_000
+	while not _screens.is_prepared() and Time.get_ticks_msec() < deadline:
 		_screens.advance()
 		counts.append(PreparedScreen.prepared.size())
 		await get_tree().process_frame
@@ -298,12 +300,11 @@ func test_a_registry_made_alone_gives_no_services_and_keeps_none_alive() -> void
 
 
 ## Waits, without advancing the registry, until the engine's thread has
-## read every scene asked.
+## read every scene asked, for 30 seconds by the clock at most.
 func _wait_for_the_reader() -> void:
 	var reader := _screens.get(&"_reader") as Thread
-	var frames := 0
-	while reader != null and reader.is_alive() and frames < 600:
-		frames += 1
+	var deadline := Time.get_ticks_msec() + 30_000
+	while reader != null and reader.is_alive() and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
 
 

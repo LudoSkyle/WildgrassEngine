@@ -14,6 +14,7 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioMessages := preload("res://addons/wildgrass/studio/studio_messages.gd")
+const _StudioDaytime := preload("res://addons/wildgrass/studio/studio_daytime.gd")
 const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
@@ -52,18 +53,6 @@ const CRIES := "cries/"
 ## Each kind of sound's folder in the `audio` config.
 const SOUND_FOLDERS: Dictionary[String, String] = {
 	"effect": "effects", "jingle": "jingles", "music": "music", "ambience": "ambience"
-}
-
-## The reference's switches of the moments of the day (feature 31): 10 the
-## day and night on, 11 day, 12 night, 13 morning, 14 evening.
-const DAYTIME_CONFIG := {
-	"moment_flags":
-	{
-		"day": ["switch_10", "switch_11"],
-		"night": ["switch_10", "switch_12"],
-		"dawn": ["switch_10", "switch_13"],
-		"dusk": ["switch_10", "switch_14"],
-	}
 }
 
 ## The boxes' names, Studio's fifteen lines (feature 33), and the current
@@ -392,13 +381,14 @@ func write_party_config() -> String:
 	return path
 
 
-## Writes the `daytime` config with the reference's switches of the
-## moments, unless the game has one. Returns its path, or "".
+## Writes the `daytime` config as the reference's day and night
+## (`_StudioDaytime.config()`), unless the game has one. Returns its path,
+## or "".
 func write_daytime_config() -> String:
 	var path := _paths.resolve(&"config", "daytime.json")
 	if FileAccess.file_exists(path):
 		return ""
-	return _write_config(path, DAYTIME_CONFIG.duplicate(true))
+	return _write_config(path, _StudioDaytime.config())
 
 
 ## Writes the `summary` config's contest and ribbons pages and its

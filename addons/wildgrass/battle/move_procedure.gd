@@ -55,6 +55,13 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 	return true
 
 
+## The move played when `user` uses `move`: `move` itself, or a copy of it
+## changed (Weather Ball's type and power), never `move` changed. Its
+## user's effects may still change its type (`use_move()` of `WgBattle`).
+func played_move(_battle: WgBattle, _user: WgBattler, move: WgMove) -> WgMove:
+	return move
+
+
 ## True if `move` of `user` has an added effect Sheer Force takes off, as
 ## the reference's `can_be_boosted?`: a damaging move whose statuses go to
 ## its target, all in `ADDED_STATUSES`; or whose stages all lower its

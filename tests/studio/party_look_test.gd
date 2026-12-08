@@ -461,8 +461,9 @@ func test_each_place_s_text_stands_in_its_box_and_pictures_are_found_once() -> v
 	var place := _place(screen, 0)
 	place.show_item(true)
 	# No font here: a text's top 2 above its box, and half what its box has
-	# more than the font's 13; the HP centred a pixel right.
-	var places := {"Level": Vector2(23, 30), "Hp": Vector2(48, 30), "Item": Vector2(12, 32)}
+	# more than the font's 13; the HP centred by its ink in 56 from 47 (no
+	# ink without its font: half the box).
+	var places := {"Level": Vector2(23, 30), "Hp": Vector2(75, 30), "Item": Vector2(12, 32)}
 	for path: String in places:
 		(
 			assert_that((place.get_node(path) as Control).position)

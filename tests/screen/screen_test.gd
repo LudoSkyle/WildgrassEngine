@@ -334,3 +334,20 @@ func test_the_view_holds_a_scroll_within_the_camera_s_limits() -> void:
 	assert_that(_screen.clamp_scroll.call(Vector2.ZERO)).is_equal(
 		Vector2.ZERO.clamp(half - centre, allowed)
 	)
+
+
+func test_the_view_draws_the_day_s_tone_under_a_scene_s() -> void:
+	var view := ScreenView.new(_screen)
+	_world.root.add_child(view)
+	var tone := view.get_node("Tone").get_child(0) as ColorRect
+	_screen.day_tone = Vector4(-48, -46, -12, 90)
+	view.draw()
+	assert_bool(tone.visible).is_true()
+	assert_that((tone.material as ShaderMaterial).get_shader_parameter(&"tone")).is_equal(
+		Vector4(-48, -46, -12, 90)
+	)
+	_screen.tone_to(Vector4(10, 0, 0, 200))
+	view.draw()
+	assert_that((tone.material as ShaderMaterial).get_shader_parameter(&"tone")).is_equal(
+		Vector4(-38, -46, -12, 255)
+	)

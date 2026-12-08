@@ -167,6 +167,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.species = species
 	events.screen = screen
 	events.weather = weather
+	events.daytime = daytime
 	berries = make(&"berries", WgBerriesService, [log, config, items, bag, daytime])
 	berries.follow(maps, events, dialogue)
 	events.berries = berries
@@ -226,6 +227,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	battles.events = events
 	battles.encounters = encounters
 	battles.quests = quests
+	battles.abilities = abilities
 	party.quests = quests
 	quests.add_earning(&"pokemon", party.give_pokemon, party.can_give)
 	quests.add_earning(&"egg", party.give_egg, party.can_give)
