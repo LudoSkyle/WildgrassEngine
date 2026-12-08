@@ -1072,6 +1072,10 @@ game's graphics folder.
 - A portrait without x (a game's own, `{"portrait": texture}`): beside
   the frame, as the engine's.
 
+Against Studio's picture (`visage-1-a`, `[face=160,steven_sma]`): the
+picture's 169 × 231 at (76, 9), standing on the screen's bottom behind
+the box and the name's window, as here.
+
 ### What we do better
 
 - **The mirror**: the reference compares the word it reads with `true`,
