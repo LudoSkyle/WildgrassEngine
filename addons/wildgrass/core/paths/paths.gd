@@ -6,10 +6,9 @@ extends RefCounted
 signal asset_missing(path: String, requester: String)
 
 const SETTING_PREFIX := "wildgrass/paths/"
-## `data` and `studio` are the Studio layer's: a Studio project's data
-## folder and its root.
+## The engine's kinds of folder; an import module adds its own
+## (`add_default()`).
 const DEFAULTS: Dictionary[StringName, String] = {
-	&"data": "res://Data/",
 	&"graphics": "res://graphics/",
 	&"audio": "res://audio/",
 	&"maps": "res://maps/",
@@ -29,13 +28,28 @@ const DEFAULTS: Dictionary[StringName, String] = {
 	&"zones": "res://zones/",
 	&"common_events": "res://common_events/",
 	&"particles": "res://particles/",
-	&"studio": "res://",
 }
+
+## The kinds of folder import modules added, with their defaults.
+static var _added: Dictionary[StringName, String] = {}
 
 ## True when the game was launched with `-- --test`: player files are redirected.
 var testing: bool
 
 var _reported: Dictionary[String, bool] = {}
+
+
+## Every kind of folder with its default: the engine's, then the modules'.
+static func defaults() -> Dictionary[StringName, String]:
+	var all := DEFAULTS.duplicate()
+	all.merge(_added)
+	return all
+
+
+## Adds kind `kind` of folder, `folder` by default: an import module's
+## (`WgImportModule.path_defaults()`). The engine's own kinds keep theirs.
+static func add_default(kind: StringName, folder: String) -> void:
+	_added[kind] = folder
 
 
 func _init(testing_mode: Variant = null) -> void:
@@ -44,10 +58,11 @@ func _init(testing_mode: Variant = null) -> void:
 	)
 
 
-## Folder of a kind of file (`data`, `graphics`, `audio`, or any kind set in the
-## project settings), ending with "/". Empty for an unknown kind.
+## Folder of a kind of file (`graphics`, `audio`, a module's, or any kind set
+## in the project settings), ending with "/". Empty for an unknown kind.
 func root(kind: StringName) -> String:
-	var folder := str(ProjectSettings.get_setting(SETTING_PREFIX + kind, DEFAULTS.get(kind, "")))
+	var default: String = DEFAULTS.get(kind, _added.get(kind, ""))
+	var folder := str(ProjectSettings.get_setting(SETTING_PREFIX + kind, default))
 	if folder.is_empty():
 		return ""
 	return folder if folder.ends_with("/") else folder + "/"

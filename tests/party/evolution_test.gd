@@ -1,14 +1,12 @@
 extends GdUnitTestSuite
 
 # Evolving (feature 29): what a Pokémon evolves into, each condition and
-# reason, the Everstone, form 0's evolutions, Studio's names and checks.
+# reason, the Everstone, form 0's evolutions. Studio's names and checks:
+# tests/studio/evolution_test.gd.
 
 const World := preload("res://tests/support/walking_world.gd")
-const StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
-const StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 
-const STUDIO_CHECKS := "res://addons/wildgrass/studio/studio_evolution_checks.gd"
-const StudioChecks := preload(STUDIO_CHECKS)
+const GAME_CHECKS := "res://tests/support/game_evolution_checks.gd"
 
 var _world: World
 var _made := 0
@@ -304,7 +302,7 @@ func test_a_form_without_evolutions_follows_form_zero_s_as_the_config_says() -> 
 
 func test_a_check_asks_the_config_s_script_then_the_hook_and_an_unknown_condition_is_false(
 ) -> void:
-	var lee := _pokemon([{"type": &"check", "value": "elv_kicklee"}])
+	var lee := _pokemon([{"type": &"check", "value": "stronger"}])
 	var own := _pokemon([{"type": &"check", "value": "mine"}])
 	var odd := _pokemon([{"type": &"swims", "value": 3}])
 	assert_array([_evolves(lee), _evolves(own), _evolves(odd)]).is_equal([false, false, false])
@@ -314,7 +312,7 @@ func test_a_check_asks_the_config_s_script_then_the_hook_and_an_unknown_conditio
 		[
 			(
 				"WARN an evolution's condition "
-				+ '{"type":"check","value":"elv_kicklee"} is not known: false'
+				+ '{"type":"check","value":"stronger"} is not known: false'
 			),
 			(
 				"WARN an evolution's condition "
@@ -323,7 +321,7 @@ func test_a_check_asks_the_config_s_script_then_the_hook_and_an_unknown_conditio
 			'WARN an evolution\'s condition {"type":"swims","value":3} is not known: false'
 		]
 	)
-	_world.party.config().evolution_checks = STUDIO_CHECKS
+	_world.party.config().evolution_checks = GAME_CHECKS
 	lee.ivs[&"attack"] = 31
 	lee.ivs[&"defense"] = 0
 	assert_bool(_evolves(lee)).is_true()
@@ -344,140 +342,6 @@ func test_a_check_asks_the_config_s_script_then_the_hook_and_an_unknown_conditio
 		[false]
 	)
 	assert_array(_world.logged).is_empty()
-
-
-func test_studio_s_conditions_are_named_as_the_engine_s() -> void:
-	var rows := {
-		["minLevel", 16.0]: {"type": &"min_level", "value": 16},
-		["minLoyalty", 220.0]: {"type": &"min_friendship", "value": 220},
-		["skill3", "rollout"]: {"type": &"knows", "value": "rollout"},
-		["itemHold", "metal_coat"]: {"type": &"held_item", "value": "metal_coat"},
-		["gender", 2.0]: {"type": &"gender", "value": "female"},
-		["dayNight", 0.0]: {"type": &"moment", "value": "night"},
-		["dayNight", 1.0]: {"type": &"moment", "value": "dusk"},
-		["dayNight", 2.0]: {"type": &"moment", "value": "dawn"},
-		["dayNight", 3.0]: {"type": &"moment", "value": ["dawn", "day"]},
-		["switch", 7.0]: {"type": &"flag", "value": "switch_7"},
-		["maps", [-1.0]]: {"type": &"maps", "value": [-1]},
-		["func", "elv_nymphali"]: {"type": &"check", "value": "elv_nymphali"},
-		["gemme", "venusaurite"]: {"type": &"mega", "value": "venusaurite"},
-		["tradeWith", "shelmet"]: {"type": &"trade_with", "value": "shelmet"},
-		["env", 3.0]: {"type": &"env", "value": 3.0},
-	}
-	for row: Array in rows:
-		(
-			assert_dict(StudioSpecies.evolution_condition(row[0], row[1]))
-			. override_failure_message(str(row))
-			. is_equal(rows[row])
-		)
-	assert_str(StudioData.party_config({})["evolution_checks"]).is_equal(STUDIO_CHECKS)
-	(
-		assert_array(
-			[
-				StudioData.party_config({}).has("evolutions_of"),
-				StudioData.party_config({"isUseForm0WhenNoEvolutionData": false})["evolutions_of"],
-				StudioData.party_config({"isAlwaysUseForm0ForEvolution": true})["evolutions_of"]
-			]
-		)
-		. is_equal([false, "own", "zero"])
-	)
-
-
-func test_studio_s_checks_as_the_reference_s() -> void:
-	var checks := StudioChecks.new()
-	var pokemon := _pokemon([])
-	pokemon.ivs[&"attack"] = 31
-	pokemon.ivs[&"defense"] = 31
-	(
-		assert_array(
-			[
-				checks.elv_kicklee(pokemon, null),
-				checks.elv_tygnon(pokemon, null),
-				checks.elv_kapoera(pokemon, null)
-			]
-		)
-		. is_equal([false, false, true])
-	)
-	pokemon.ivs[&"defense"] = 0
-	(
-		assert_array(
-			[
-				checks.elv_kicklee(pokemon, null),
-				checks.elv_tygnon(pokemon, null),
-				checks.elv_kapoera(pokemon, null)
-			]
-		)
-		. is_equal([true, false, false])
-	)
-	pokemon.code = 0x12340004
-	assert_array([checks.elv_armulys(pokemon, null), checks.elv_blindalys(pokemon, null)]).is_equal(
-		[true, false]
-	)
-	pokemon.code = 0x00010005
-	assert_array([checks.elv_armulys(pokemon, null), checks.elv_blindalys(pokemon, null)]).is_equal(
-		[false, true]
-	)
-	pokemon.code = 98
-	(
-		assert_array([checks.elv_99percent(pokemon, null), checks.elv_1percent(pokemon, null)])
-		. is_equal([true, false])
-	)
-	pokemon.code = 0x10063
-	(
-		assert_array([checks.elv_99percent(pokemon, null), checks.elv_1percent(pokemon, null)])
-		. is_equal([false, true])
-	)
-	var party := _world.party
-	(
-		assert_array(
-			[
-				checks.elv_demanta(pokemon, party),
-				checks.elv_pandarbare(pokemon, party),
-				checks.elv_nymphali(pokemon, party)
-			]
-		)
-		. is_equal([false, false, false])
-	)
-	party.add(_world.pokemon.make(&"remoraid", 5))
-	# An egg is no Dark Pokémon yet.
-	var egg := _world.pokemon.make(&"dark_one", 5)
-	egg.steps_left = 10
-	party.add(egg)
-	assert_bool(checks.elv_pandarbare(pokemon, party)).is_false()
-	party.add(_world.pokemon.make(&"dark_one", 5))
-	pokemon.learn(&"charm")
-	(
-		assert_array(
-			[
-				checks.elv_demanta(pokemon, party),
-				checks.elv_pandarbare(pokemon, party),
-				checks.elv_nymphali(pokemon, party)
-			]
-		)
-		. is_equal([true, true, true])
-	)
-	assert_bool(checks.elv_sepiatroce(pokemon, party)).is_false()
-	Input.action_press(&"ui_down")
-	assert_bool(checks.elv_sepiatroce(pokemon, party)).is_true()
-	(
-		assert_array(
-			[
-				checks.elv_toxtricity_amped(pokemon, party),
-				checks.elv_toxtricity_low_key(pokemon, party)
-			]
-		)
-		. is_equal([true, false])
-	)
-	pokemon.nature = 1
-	(
-		assert_array(
-			[
-				checks.elv_toxtricity_amped(pokemon, party),
-				checks.elv_toxtricity_low_key(pokemon, party)
-			]
-		)
-		. is_equal([false, true])
-	)
 
 
 ## Nincada, Ninjask, Shedinja: their abilities, Ninjask's moves at 20 and

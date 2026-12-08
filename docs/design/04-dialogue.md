@@ -180,6 +180,17 @@ right by ten, wrapping round the range; confirm returns it. Cancel, `close()`,
 a warp or a reload return `null`. A `max` below `min` is logged and becomes
 `min`. `can_cancel` false: the cancel action does nothing.
 
+**A digit at a time** (`number_by_digit` on the box, Studio's way): the number
+has as many places as its highest (or its lowest) has figures, the units
+chosen first; left and right choose another place, held within the number
+and never repeating while held; up and down add or take away one of the chosen
+place (10 on the tens), repeating, the number held within its range, never
+wrapping. `can_cancel` false: the cancel action puts the default back. The
+engine's box writes each place in a `Label` of the `Number/Digits` row (its
+one `Label` the model), 0 before the first figure, the chosen one in
+`chosen_digit_color`; a game's box draws it its own way (`_show_number()`,
+`_place_number()`). A range going below 0 is entered whole, logged.
+
 ## Talking to what you face
 
 The player's input reads one more action, `interact` (`ui_accept` by
@@ -201,6 +212,10 @@ the engine looks at the cell faced, on the player's level:
 
 Tile data is read as `Wildgrass.tiles.data()` reads it: the top tile that
 sets it, whatever the level; `covers` hides what a deck covers.
+
+The cells faced are `Wildgrass.walkers.faced_cells(walker)`: the one in
+front, then the one past it when that one is a counter. Events read the
+action key through it too (feature 21): one rule for what the player faces.
 
 `Wildgrass.walkers.interact(walker)` does the same for any walker;
 `Wildgrass.walkers.is_busy(walker)` is true while an interaction holds it.
@@ -292,7 +307,11 @@ only the config's actions, scrolling and fitting the screen, placing,
 questions cut short or whose box cannot open, wrong questions; tags that
 narrate and the speaker shown again after, `locked`, a message's own values
 and the placeholders they hold; numbers shown once written, moving round their
-range, cancelled or cut short, placed against the frame, a bad range; reading a sign,
+range, cancelled or cut short, placed against the frame, a bad range; a number
+a digit at a time: its places, the chosen one moved and held, the number held in
+its range, cancel giving null or the default back, left and right not
+repeating, its places made again for another number, a range below 0 entered
+whole; reading a sign,
 the player held, the key that ends a sign, walking away, sides, size and
 level, an interactable in a walker, counters, tile messages, the interact
 hook, an interaction ended by its end, a freed target or a warp, a seam that

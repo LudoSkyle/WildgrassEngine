@@ -12,6 +12,9 @@ signal finished(id: StringName)
 signal failed(id: StringName)
 ## A quest was forgotten: as never started.
 signal forgotten(id: StringName)
+## What waits to be told should be shown now (`check_up()`): the banner
+## listens.
+signal checked_up
 
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
@@ -113,7 +116,8 @@ func add(id: StringName, index: int, amount := 1) -> void:
 
 
 ## Counts `amount` of `kind` toward `target` for every active quest's
-## revealed objectives that match.
+## revealed objectives that match: `target` a name, or a Pokémon
+## (`WgPokemon`) whose species is the name.
 func record(kind: StringName, target: Variant, amount := 1) -> void:
 	for id: StringName in _progress.keys():
 		if not is_active(id):
@@ -186,6 +190,17 @@ func claim(id: StringName) -> bool:
 		else:
 			log.error(&"quests", "%s: nobody gives the earning '%s'" % [id, earning.kind])
 	return true
+
+
+## Asks for what waits to be told to be shown now, if the map shows: the
+## banner shows each quest's news as soon as it can anyway.
+func check_up() -> void:
+	checked_up.emit()
+
+
+## True once a finished quest's earnings were given.
+func is_claimed(id: StringName) -> bool:
+	return is_finished(id) and bool(_progress[id]["claimed"])
 
 
 ## `giver` is called with an earning's arguments when a quest of that kind of
@@ -286,9 +301,36 @@ func _check_finished(id: StringName) -> void:
 	finished.emit(id)
 
 
+## A Pokémon's species is the name matched, its objective's conditions
+## asked of it; the filter sees the Pokémon.
 func _matches(objective: WgQuestObjective, target: Variant) -> bool:
-	var matches := objective.target.is_empty() or objective.target == str(target)
+	var named: Variant = (target as WgPokemon).species if target is WgPokemon else target
+	var matches := objective.target.is_empty() or objective.target == str(named)
+	if matches and target is WgPokemon and not objective.conditions.is_empty():
+		matches = pokemon_meets(target, objective.conditions)
 	return bool(_hooks.filter(&"quest_match", matches, [objective, target]))
+
+
+## True if `pokemon` meets `conditions` (`WgQuestObjective.conditions`).
+static func pokemon_meets(pokemon: WgPokemon, conditions: Dictionary) -> bool:
+	var species := pokemon.species_data()
+	if (
+		conditions.has("number")
+		and (species == null or species.number != int(conditions["number"]))
+	):
+		return false
+	var form := pokemon.form_data()
+	for type: Variant in conditions.get("types", []):
+		if form == null or not StringName(str(type)) in form.types:
+			return false
+	var nature := pokemon.nature_data()
+	if conditions.has("nature") and (nature == null or str(nature.id) != str(conditions["nature"])):
+		return false
+	if conditions.has("min_level") and pokemon.level < int(conditions["min_level"]):
+		return false
+	if conditions.has("max_level") and pokemon.level > int(conditions["max_level"]):
+		return false
+	return not conditions.has("level") or pokemon.level == int(conditions["level"])
 
 
 func _known(id: StringName) -> WgQuest:

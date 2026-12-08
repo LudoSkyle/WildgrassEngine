@@ -138,7 +138,7 @@ func test_a_double_or_a_horde_brings_its_table_s_count_each_drawn_on_its_own() -
 		assert_array(pokemon["others"]).has_size(1)
 		var other: Dictionary = pokemon["others"][0]
 		assert_array(other.keys()).contains_exactly_in_any_order(
-			["species", "form", "level", "shiny", "gender", "table"]
+			["species", "form", "level", "shiny_rate", "gender", "table"]
 		)
 		assert_str(other["table"]).is_equal("double")
 		var key := "%s %s" % [pokemon["species"], other["species"]]
@@ -203,18 +203,16 @@ func test_a_wrong_entry_is_left_out_logged_once() -> void:
 	)
 
 
-func test_shiny_once_in_its_rate_else_the_config_s() -> void:
+func test_the_shiny_rate_made_with_is_its_entry_s_else_the_config_s() -> void:
 	_node.tables.append(
-		_table(&"route", [{"species": &"rattata", "min_level": 2, "shiny_rate": 1}])
+		_table(&"route", [{"species": &"rattata", "min_level": 2, "shiny_rate": 3}])
 	)
-	assert_bool(_world.encounters.draw(&"grass")["shiny"]).is_true()
+	assert_int(_world.encounters.draw(&"grass")["shiny_rate"]).is_equal(3)
+	_node.tables[0].pokemon[0]["shiny_rate"] = -1
+	assert_int(_world.encounters.draw(&"grass")["shiny_rate"]).is_equal(-1)
 	_node.tables[0].pokemon[0]["shiny_rate"] = 0
 	_world.config.get_config(&"encounters").load_data({"shiny_rate": 2}, "test")
-	var shiny := 0
-	for draw in 2000:
-		if _world.encounters.draw(&"grass")["shiny"]:
-			shiny += 1
-	assert_int(shiny).is_between(900, 1100)
+	assert_int(_world.encounters.draw(&"grass")["shiny_rate"]).is_equal(2)
 
 
 func test_a_map_without_encounters_draws_no_one() -> void:

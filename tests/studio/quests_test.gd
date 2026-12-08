@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
-const StudioProject := preload("res://tests/support/studio_project.gd")
+const StudioProject := preload("res://tests/studio/support/studio_project.gd")
+const StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 
 var _world: World
 var _studio: StudioProject.Studio
@@ -115,6 +116,9 @@ func test_studio_quests_are_read_as_they_are() -> void:
 	assert_array(first.earnings[1].args).is_equal(["poke_ball", 10.0])
 	var second := _world.quests.quest(&"quest_2")
 	assert_bool(second.primary).is_false()
+	assert_array([StudioQuests.number_of(first), StudioQuests.number_of(second)]).is_equal([0, 2])
+	assert_int(StudioQuests.number_of(WgQuest.new())).is_equal(-1)
+	assert_dict(second.objectives[1].conditions).is_empty()
 	var read: Array[String] = []
 	for objective in second.objectives:
 		read.append(
@@ -129,7 +133,12 @@ func test_studio_quests_are_read_as_they_are() -> void:
 			)
 		)
 	assert_array(read).is_equal(
-		["beat_npc 1 x2", "catch_pokemon  x1 hidden", "obtain_item potion x3", "hatch_egg  x2"]
+		[
+			"beat_npc 1 x2",
+			"catch_pokemon froslass x1 hidden",
+			"obtain_item potion x3",
+			"hatch_egg  x2"
+		]
 	)
 
 
@@ -182,3 +191,109 @@ func test_a_quest_the_game_registers_wins_and_bad_files_are_logged() -> void:
 			]
 		)
 	)
+
+
+func test_a_pokemon_to_catch_is_asked_as_the_reference_reads_it() -> void:
+	var asked := [
+		[{"type": "pokemon", "value": 478}, {"type": "type", "value": "ice"}],
+		[
+			{"type": "type", "value": "ice"},
+			{"type": "type", "value": "ghost"},
+			{"type": "nature", "value": "bold"},
+			{"type": "minLevel", "value": 10},
+			{"type": "maxLevel", "value": 20},
+			{"type": "level", "value": 15},
+			{"type": "odd", "value": 1},
+			"not a condition",
+		],
+		{"id": "snorunt", "min_level": 3},
+		"glalie",
+		null,
+	]
+	var read: Array = []
+	for one: Variant in asked:
+		var objective := WgQuestObjective.new()
+		objective.args = [one, 1]
+		StudioQuests._ask_catch(objective)
+		read.append([objective.target, objective.conditions])
+	(
+		assert_array(read)
+		. is_equal(
+			[
+				["", {"number": 478, "types": ["ice"]}],
+				[
+					"",
+					{
+						"types": ["ice", "ghost"],
+						"nature": "bold",
+						"min_level": 10,
+						"max_level": 20,
+						"level": 15
+					}
+				],
+				["snorunt", {"min_level": 3}],
+				["glalie", {}],
+				["", {}],
+			]
+		)
+	)
+	var empty := WgQuestObjective.new()
+	StudioQuests._ask_catch(empty)
+	assert_array([empty.target, empty.conditions]).is_equal(["", {}])
+
+
+func test_the_banner_looks_as_the_reference_draws_it() -> void:
+	var skins := _world.sandbox.root + "skins/"
+	DirAccess.make_dir_recursive_absolute(skins)
+	var colors := Image.create(16, 3, false, Image.FORMAT_RGBA8)
+	colors.set_pixel(0, 1, Color("#f8f8f8"))
+	colors.set_pixel(0, 2, Color("#606060"))
+	colors.set_pixel(12, 1, Color("#e0a000"))
+	colors.set_pixel(12, 2, Color("#704000"))
+	colors.set_pixel(13, 1, Color("#40c040"))
+	colors.set_pixel(13, 2, Color("#206020"))
+	colors.save_png(skins + "_colors.png")
+	var look := {
+		"fonts": {"0": {"file": "PokemonDS.ttf", "size": 13}},
+		"fonts_folder": "res://fonts",
+		"skins_folder": skins,
+		"interface_folder": "res://interface",
+	}
+	(
+		assert_dict(StudioQuests.banner_config(look))
+		. is_equal(
+			{
+				"background": "res://interface/quest/quest_bg.png",
+				"font": "res://fonts/PokemonDS.ttf",
+				"font_size": 13,
+				"pixel_font": true,
+				"colors": {"started": "#40c040", "finished": "#e0a000", "failed": "#e0a000"},
+				"shadows": {"started": "#206020", "finished": "#704000", "failed": "#704000"},
+				"name_color": "#f8f8f8",
+				"name_shadow": "#606060",
+			}
+		)
+	)
+	# No palette, or one too small: no colours; no font: none.
+	look["skins_folder"] = _world.sandbox.root + "none/"
+	look["fonts"] = {}
+	assert_dict(StudioQuests.banner_config(look)).is_equal(
+		{
+			"background": "res://interface/quest/quest_bg.png",
+			"font": "",
+			"font_size": 0,
+			"pixel_font": true
+		}
+	)
+	Image.create(13, 3, false, Image.FORMAT_RGBA8).save_png(skins + "_colors.png")
+	look["skins_folder"] = skins
+	assert_bool(StudioQuests.banner_config(look).has("colors")).is_false()
+	var short := Image.create(16, 2, false, Image.FORMAT_RGBA8)
+	short.save_png(skins + "_colors.png")
+	assert_bool(StudioQuests.banner_config(look).has("colors")).is_false()
+
+
+func test_a_studio_project_gives_the_banner_its_look() -> void:
+	var banner := _world.config.get_config(&"quest_banner") as WgQuestBannerConfig
+	assert_str(banner.background).ends_with("quest/quest_bg.png")
+	assert_bool(banner.pixel_font).is_true()

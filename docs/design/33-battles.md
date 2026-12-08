@@ -757,7 +757,11 @@ used {item}." (`wg.battle.item.used`, Studio's `18:34`), then:
 - Each refusal is checked when choosing, and again at the item's turn.
   Then "But it had no effect!" (`18:70`), and the item goes back to the
   bag, as the reference's Dire Hit and Guard Spec.
-- The `heal` friendship (`loyalty_malus`) is applied as feature 23's.
+- Whether `heal` does something, the HP it gives, the PP of `pp` and
+  `all_pp` and the friendship of every kind are the bag's rule
+  (`party/item_rules.gd`, feature 8), read on the battler: one rule, in a
+  battle and out of it. A revive giving no HP is refused in both. Only
+  confusion is the battle's own.
 - `heal`, `pp` and `stat_boost` act on the battler; `write_back()` takes
   them to the Pokémon at the end, as for damage.
 - Healing a wild Pokémon or a trainer's (step 7's AI) uses the same uses:
@@ -2071,25 +2075,147 @@ rule; no Pokémon of the sample has them.
 
 ### Batch 6e: the abilities read by the second half
 
-As 6c and 6d (the reading: `lot-talents-2.md`). It brings:
-- an ability changed (`change_ability`, with the new one entering:
-  Trace);
-- an item changed (`change_item(battler, item, launcher, move)`, with
-  its hooks before and after: Pickpocket, Magician, Unburden, Sticky
-  Hold);
-- a move's final type (`on_move_type_change`: Protean, Liquid Voice).
+As 6c and 6d (the reading: `lot-talents-2.md`). Five pull requests,
+stacked, by what the engine needs:
+- 6e: the abilities the hooks of 6a to 6d' already carry;
+- 6e': those after a blow or a status (Static, Flame Body, Poison Touch,
+  Gooey, Water Compaction, Synchronize, Anger Point; the critical hit
+  known after the blow);
+- 6e'', in two pull requests:
+  - 6e''a, the damage: `mod3_multiplier` (Strong Jaw, Tinted Lens), an
+    attack multiplier by move (Water Bubble, which also keeps burns
+    off), Technician on the move's real power, Sheer Force, Flash Fire;
+  - 6e''b, the stages and leaving: a change turned or answered
+    (Contrary, Defiant), Magic Guard, Arena Trap;
+- 6e''': an ability changed (`change_ability`, with the new one
+  entering: Trace); an item changed (`change_item(battler, item,
+  launcher, move)`, with its hooks before and after: Pickpocket,
+  Magician, Unburden, Sticky Hold); a move's final type
+  (`on_move_type_change`: Protean, Liquid Voice); Battle Bond if the
+  sample has its form.
+
+Plus and Minus do nothing in a single battle; what abilities do outside
+a battle (the party's first Pokémon) is not this step.
+
+**Batch 6e, as built.** Twenty-five abilities, as the reference's, each
+with its banner unless said:
+- Immunity, Insomnia and Vital Spirit (`status_immunity.gd`): their
+  statuses kept off ("{pokemon} cannot be poisoned!", "{pokemon} stays
+  awake!"), with no launcher too; one given anyway (a mold breaker's)
+  cured on entering and after each action, with its cure's words;
+- Hyper Cutter (`keen_eye.gd`'s table): another's move can't lower its
+  Attack, "{pokemon}'s Attack was not lowered!" (19:201);
+- with no banner: Huge Power (Attack × 2), Toxic Boost (Attack × 1.5
+  while poisoned), Grass Pelt (the Defense a move hits × 1.5 on Grassy
+  Terrain, `defense_multiplier`), Sand Rush (Speed × 2 in a sandstorm,
+  which spares it);
+- with no banner, a move's power: Tough Claws (contact × 1.3), Stakeout
+  (× 2 on a target that came out this turn), Heatproof (Fire × 0.5 on
+  it, its burn halved), Multiscale (× 0.5 at full HP); Adaptability
+  (same type × 2, in `damage()`);
+- with no banner: Heavy Metal (`weight()` × 2, not for a mold breaker's
+  Low Kick or Heavy Slam), Compound Eyes (accuracy × 1.3), Snow Cloak
+  (× 0.8 in hail, which spares it), Prankster (status moves +1 priority;
+  "It doesn't affect {pokemon}..." on a Dark type of the other side);
+- Bulletproof and Soundproof (`flag_guard.gd`): the `ballistic` or
+  `sound` moves of another, status ones too, don't affect it;
+- Ice Body (`rain_dish.gd`'s table): 1/16 of its max HP at the end of
+  turn in hail;
+- Moody: at the end of turn, +2 to a stat drawn among those under +6,
+  accuracy and evasion too, then -1 to another drawn among those above
+  -6;
+- with no banner: Early Bird (its sleep drawn, then halved), Corrosion
+  (its launcher poisons Poison and Steel types), Damp (Explosion and
+  Self-Destruct fail while a Pokémon with Damp is on the field, "But it
+  failed!"), Long Reach (`makes_contact()`: its moves touch nothing,
+  for Effect Spore, Poison Point, Spiky Shield…).
+Mold Breaker ignores Immunity, Insomnia, Vital Spirit, Hyper Cutter,
+Grass Pelt, Heatproof, Multiscale, Heavy Metal, Snow Cloak, Bulletproof,
+Soundproof and Damp.
+
+**Batch 6e', as built.** After a blow or a status, as the reference's,
+each with its banner:
+- Static and Flame Body (`poison_point.gd`'s table): a contact move of
+  another, the holder standing, paralyzes or burns its user 3 times in
+  10, drawn only when it could have that status;
+- Poison Touch: the holder's contact move, both standing, poisons its
+  target 3 times in 10, then "It poisoned {pokemon}!" (19:472) once given (the
+  reference says it after a refusal too);
+- Gooey, Water Compaction and Anger Point (`blow_stage.gd`): a contact
+  move's user -1 Speed (no launcher: Clear Body keeps it); +2 Defense
+  after a Water move; Attack to +6 after a critical hit, which
+  `after_blow()` keeps in the target's `critical_taken`. Nothing, unsaid,
+  when that stage can't move;
+- Synchronize: poison, bad poison, paralysis or a burn given by another
+  is given back, "It is completely synchronized with {pokemon}!"
+  (19:1159), then the status or its refusal's words.
+Cursed Body needs a move disabled (Disable's effect, the choice refused):
+it comes with 6f's Choice items, which refuse a move too.
+
+**Batch 6e''a, as built.** Three hooks of the damage, as the reference's:
+- `attack_multiplier(user, target, move, stat)`, the attack a move hits
+  with, beside `defense_multiplier()` (the reference's
+  `sp_atk_multiplier`); `stat_modifier()` stays for a stat alone;
+- `base_power_multiplier()` is also given the move's own power on that
+  target (`power_of()`), before any effect: the order of the effects
+  (by speed) changes nothing;
+- `mod3_multiplier(user, target, move, effectiveness)`, after the
+  types' factors, each rounded down (`mod3()` of the formulas).
+
+Abilities, no banner unless said:
+- Strong Jaw: biting moves (`bite` flag) × 1.5 in mod3;
+- Tinted Lens: moves not very effective × 2 in mod3;
+- Technician (`power_factor.gd`): moves of 60 power or less × 1.5, their
+  own power (Low Kick's on that target; the reference reads the data's);
+- Water Bubble (`water_bubble.gd`, on `status_immunity.gd`): Water moves
+  hit with twice the attack; Fire moves on it × 0.5 unless a mold
+  breaker's (the reference halves its defense, which doubles them);
+  burns kept off and cured, with "{pokemon} cannot be burned!" (19:270);
+- Sheer Force: `has_added_effect()` of the move's procedure (the
+  reference's `can_be_boosted?`: statuses on the target, poison, bad
+  poison, sleep, freezing, paralysis, a burn, a flinch or confusion; or
+  stages all lowering the target's, or all raising the user's) gives
+  × 1.3 to the holder's move, which then gives none of its statuses or
+  stages; its draw still made, its own effect (Wrap, U-turn) kept;
+- Flash Fire: a Fire move of another, before its accuracy, doesn't
+  reach the holder: its banner, the holder thawed, "The power of
+  {pokemon}'s Fire-type moves rose!" (19:427), then "But it failed to
+  affect {pokemon}!" (19:24) once fed; its Fire moves × 1.5 (mod1) until
+  it leaves the field.
+
+**Batch 6e''b, as built.** Two hooks of `change_stage()`, as the
+reference's: `on_stat_change()` turns the stages first, before the
+bounds and the preventions; `on_stat_change_post()` is told once a stage
+changed, by how much. `_held()` also asks the foes' effects on the field;
+Wrap's and Mean Look's `escape_refusal()` answer only for their holder.
+- Contrary: every change of the holder's stages turned, its own moves'
+  too, its banner each time; unless the launcher breaks the mold.
+- Defiant: a stage of the holder lowered by a foe or by no one (Gooey):
+  its banner, Attack +2; not its own drops, nor an ally's, nor one kept
+  off.
+- Magic Guard (`hurt_indirectly()` of `battle_abilities.gd`, no
+  script): no HP lost to poison (bad poison's count still grows), a
+  burn (its halving stays), Wrap, recoil, Jump Kick's crash, Spiky
+  Shield, a sandstorm or hail (already spared). Not kept off: confusion,
+  Explosion, its own Solar Power. Life Orb and the other items: 6f.
+- Arena Trap: a foe on the ground (not Flying, Levitate, a Ghost) can
+  neither switch out nor run away while the holder is on the field: its
+  banner, "{pokemon} can't escape!" (19:878); Run Away still gets away.
 
 ### Batch 6f: held items
 
 Each item ported from its class (the reading: `lot-objets.md`). It
 brings:
 - `mod2_multiplier` (Life Orb);
-- `mod3_multiplier` and `on_pre_accuracy_check` (the gems);
+- the gems: `on_pre_accuracy_check`, and `mod3_multiplier` (from 6e''a)
+  for their factor;
 - `on_move_disabled_check`: the player's choice, the AI's filter, and
   Struggle when nothing is left (Choice items, Assault Vest);
 - the turn's order with Quick Claw: "{pokemon} moved first thanks to its
   Quick Claw!" before its action;
 - `on_pre_drain` (Big Root);
+- Cursed Body (step 6e'): a move of another that hit the holder
+  disabled 3 times in 10, with Disable's effect;
 - an item used up: `held_item` emptied, `kept_item` too, as the
   reference's;
 - a Mega Stone never changes hands from its own species.
@@ -2120,6 +2246,32 @@ reference is wrong*). Numbers follow the reference (decision 1).
 - Clear Body and Leaf Guard guard against an effect with no launcher
   (Sticky Web, Toxic Spikes).
 - Mold Breaker ignores Damp and Grass Pelt too.
+- Immunity, Insomnia and Vital Spirit keep their statuses off with no
+  launcher too (Toxic Spikes); the reference lets one through, then
+  cures it as the holder enters.
+- Corrosion doesn't poison a Pokémon that has another status. The
+  reference replaces that status.
+- Stakeout doubles on any target that came out this turn. The reference:
+  only one switched in by choice.
+- Technician reads the move's own power on its target; the reference, its
+  data's (0 for Low Kick, always boosted).
+- Water Bubble halves the Fire moves on its holder; the reference halves
+  its defense, doubling them.
+- Sheer Force boosts only the holder's moves, and takes off only that
+  move's effect; confusion is an added effect too. The reference boosts
+  the moves on the holder too, and keeps every added effect off for the
+  whole battle once one move was boosted.
+- Flash Fire keeps off only Fire moves, before their accuracy; the
+  reference, after it, and keeps off every burn.
+- Contrary turns a change before its bounds and preventions: lowered at
+  -6, it rises; Mist and Clear Body don't keep a turned drop off. The
+  reference tests them on the change as asked.
+- Magic Guard also keeps off recoil, Jump Kick's crash and Spiky Shield,
+  as the main games; the reference doesn't.
+- Arena Trap keeps the player from running away, with Wrap's words. The
+  reference lets them run, and never says its line (19:881).
+- Bulletproof and Soundproof, as every immunity, come before the
+  accuracy's draw. The reference draws it first.
 - Sheer Force is cleared after each move. The reference never clears it.
 - A gem shows nothing and stays on a miss or a status move. The
   reference shows its banner.

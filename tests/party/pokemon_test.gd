@@ -207,6 +207,35 @@ func test_the_shiny_charm_gives_two_more_tries() -> void:
 	assert_int(_maker.make(&"pichu", 5).code).is_equal(0x0005)
 
 
+func test_a_shiny_rate_decides_from_the_code_rewritten_only_when_it_disagrees() -> void:
+	# [rate, code drawn, shiny, code kept]
+	var cases := [
+		[2, 0x12347FFF, true, 0x12340000],
+		[2, 0x12348000, false, 0x12348000],
+		[4096, 0xABCD000F, true, 0xABCD000F],
+		[4096, 0xABCD0010, false, 0xABCD0010],
+		[8192, 0xABCD000F, false, 0xABCDFFFF],
+		[8192, 0xABCD0007, true, 0xABCD0007],
+		[1, 0xABCDFFFF, true, 0xABCD0000],
+		[-1, 0xABCD0000, false, 0xABCDFFFF],
+		[1 << 20, 0xABCD0000, true, 0xABCD0000],
+		[1 << 20, 0xABCD0001, false, 0xABCDFFFF],
+	]
+	for case: Array in cases:
+		_maker.rolls = _rolls(case[1])
+		var made := _maker.make(&"pichu", 5, {"shiny_rate": case[0]})
+		assert_array([case[0], made.is_shiny(), made.code]).is_equal([case[0], case[2], case[3]])
+
+
+func test_the_shiny_charm_gives_its_tries_at_any_rate() -> void:
+	_world.bag._counts[&"shiny_charm"] = 1
+	_maker.rolls = [0x9000, 0x9000, 0x7000, 0]
+	var made := _maker.make(&"pichu", 5, {"shiny_rate": 2})
+	assert_array([made.is_shiny(), made.code]).is_equal([true, 0])
+	_maker.rolls = [0x9000, 0x9000, 0x9000, 0]
+	assert_bool(_maker.make(&"pichu", 5, {"shiny_rate": 2}).is_shiny()).is_false()
+
+
 func test_shiny_forced_either_way() -> void:
 	_maker.rolls = _rolls(0x12345678)
 	var shiny := _maker.make(&"pichu", 5, {"shiny": true})

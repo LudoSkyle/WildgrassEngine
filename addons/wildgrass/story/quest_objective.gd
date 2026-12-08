@@ -7,6 +7,10 @@ extends Resource
 @export var kind: StringName = &""
 ## What it is counted toward: an item, a character's index…; empty: anything.
 @export var target := ""
+## What a Pokémon counted toward it must be, besides its species
+## (`target`): `number` (its species' national number), `types` (each of
+## them), `nature`, `min_level`, `max_level` (both counted), `level`.
+@export var conditions: Dictionary = {}
 ## How many make it done.
 @export var amount := 1
 ## Counts for nothing until revealed.

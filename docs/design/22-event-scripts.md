@@ -118,6 +118,7 @@ following Pokémon, the sheets' animations, emotions…
 |---|---|
 | `gv[26]`, `$game_variables[26]` | `gv(26)`; `gv[26] = 3` is `set_gv(26, 3)` (GDScript cannot index an object by a number) |
 | `gs[12]`, `$game_switches[12]` | `gs(12)`; `set_gs(12, true)` |
+| `$user_data[:wins]`, `$user_data[:wins][3] = true` | `user_data.value("wins")`; `user_data.set_value("wins.3", true)`, a list item by item (feature 23) |
 | `gp`, `$game_player` | `gp`: the player as Studio sees it (`x`, `y` from its map's origin, `direction` 2, 4, 6 or 8) |
 | `ge`, `ge(3)`, `get_character(3)` | `ge()`, `ge(3)`, `get_character(3)` |
 | a method ending in `?` | the same without it: `player_spotted(3)`, `bag.contain_item(&"potion")` |
@@ -341,6 +342,30 @@ load, its message in French with the name in color; a gift (`give_item`)
 twice in a row; the bag full (a config of 1) saying Studio's text 7 and
 the ball staying.
 
+## Quests (step 8)
+
+Studio's scripts call `$quests` by Studio's numbers (each quest's metadata `studio_number`); the
+word `quests` (`studio_quest_words.gd`) finds the quest of that number,
+logged if none, and calls the engine's quests (feature 7). An objective is
+named by its kind and its first argument (the NPC, Studio's number of a
+custom objective), and counts only while shown and its quest active.
+
+| Studio | Words |
+|---|---|
+| `$quests.start(n)` | `quests.start(n)`: false if unknown, active or finished |
+| `$quests.speak_to_npc(n, npc)`, `beat_npc(n, npc)` | the same: the objective done, one more beaten |
+| `$quests.complete_custom_objective(n, i)` | the same: false if done already |
+| `$quests.show_goal(n, i)`, `goal_shown?(n, i)` | `quests.show_goal()`, `quests.goal_shown()` |
+| `$quests.fail_quest(n)`, `finished?(n)`, `failed?(n)` | `quests.fail_quest()`, `quests.finished()`, `quests.failed()` |
+| `$quests.get_earnings(n)`, `earnings_got?(n)` | `quests.get_earnings()`, `quests.earnings_got()`: once |
+| `$quests.check_up_signal` | `quests.check_up_signal()`: the banners waiting shown, if the map shows |
+
+**The reference** finishes its quests and shows their banners only when a
+script calls `check_up_signal`; the engine finishes a quest the moment its
+last objective is done and shows its banner as soon as the map shows, so
+that word only shows now what still waits (`Wildgrass.quests.check_up()`). A Pokémon to catch asked with a minimum or maximum
+level counts both bounds, where the reference leaves them out.
+
 ## The Studio importer
 
 A script command (355 and its 655 lines), a script condition, a route's
@@ -398,6 +423,7 @@ function. The Studio importer writes scripts in their place.
 6. Emotions over characters: Studio's particles (`Particles.dat`).
 7. Items found and given: Studio's `pick_item`, `give_item`, `add_item`
    and its bag's words; numbered text colors.
+8. Quests: Studio's `$quests` by number.
 
 ## Tests
 
@@ -421,4 +447,7 @@ into the cell its leader left, late, put with its leader, let go; a path
 round a wall waited for, the reference's way, its radius, searched again
 then given up, searched again when blocked, toward a walker moving,
 running, steered by the hook; waiting for one character's moves; Studio's
-words for all of these and their translation.
+words for all of these and their translation. Step 8: a quest started, its
+objectives done by number, its earnings got once; one failed, an objective
+of another quest, hidden or of a quest not active refused; a number no
+quest has logged.

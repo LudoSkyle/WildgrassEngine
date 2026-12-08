@@ -74,6 +74,75 @@ Wildgrass.config.add_source(&"display", func() -> Dictionary: return {"window_sc
 - A game extends an engine config by registering a subclass under the same
   name. A script that does not extend the registered one is refused.
 
+## Import modules
+
+A module reads another tool's projects and plugs them into the engine: the
+Studio layer (feature 10 bis) is one. The engine never names one; removing
+a module's folder leaves an engine that builds and runs.
+
+- A module declares itself by its file: `wildgrass_module.gd`, a script
+  extending `WgImportModule`, in a folder of `res://addons/wildgrass/` or
+  of `res://addons/`, one folder deep. Another script there is left out,
+  with an error.
+- The engine finds them as it starts (`core/modules/modules.gd`), adds
+  their kinds of folder to the paths (`path_defaults()`), and calls
+  `start(services)` once the services are built, before the data is read:
+  the module plugs the project in if it is its own, through the services'
+  public API (config sources, data sources, hooks, translations).
+  `is_installed()` says it did; `stop()` takes it back (tests).
+- `Wildgrass.modules` lists them; `Wildgrass.module(&"studio")` finds one by
+  its `id`.
+- Its editor side is `wildgrass_editor.gd`, next to it, extending
+  `WgModuleEditor` (`enter(plugin)`, `leave(plugin)`): only the engine's
+  editor plugin loads it, so the game never does.
+- A module's tests live in their own folder (`tests/studio/`): the engine's
+  tests pass without any module.
+
+**Writing one.** Drop a folder in `res://addons/` (say `res://addons/maker/`)
+with its `wildgrass_module.gd`; nothing else registers it:
+
+```gdscript
+@tool
+extends WgImportModule
+
+var _installed := false
+
+
+func _init() -> void:
+	id = &"maker"
+
+
+## Its own kind of folder, moved by the setting `wildgrass/paths/maker`.
+func path_defaults() -> Dictionary[StringName, String]:
+	return {&"maker": "res://maker_project/"}
+
+
+## Plugs a Maker project in through the services' public API.
+func start(services: WgServices) -> void:
+	if not FileAccess.file_exists(services.paths.resolve(&"maker", "game.json")):
+		return
+	services.items.add_source(_read_item, _item_ids)
+	_installed = true
+
+
+func is_installed() -> bool:
+	return _installed
+
+
+## An item of its files, made as the engine's (`WgItem`); null if none.
+func _read_item(id: StringName) -> WgItem:
+	return null
+
+
+## The ids of its items.
+func _item_ids() -> Array[StringName]:
+	return []
+```
+
+The game then finds it as `Wildgrass.module(&"maker")`. Its editor side,
+if it needs one, is a `wildgrass_editor.gd` beside it, extending
+`WgModuleEditor`.
+
 ## Display
 
 The `display` config is applied at start: the one given (a file or a
@@ -214,9 +283,10 @@ var rate := Wildgrass.hooks.filter(&"encounter_rate", 10, [map])
 | `encounters` | `res://encounters/` (feature 14) |
 | `weather` | `res://weather/` (feature 17) |
 | `zones` | `res://zones/` (feature 18) |
-| `data`, `studio` | `res://Data/`, `res://`: the Studio layer's (feature 10 bis) |
 
-- Settings `wildgrass/paths/<key>`; a game can add keys.
+- Settings `wildgrass/paths/<key>`; a game can add keys. An import module
+  adds its own with their defaults (`WgPathsService.add_default()`): the
+  Studio layer's `data` (`res://Data/`) and `studio` (`res://`).
 - `resolve(key, relative)`, `exists(path)`.
 - `report_missing(path, requester)`: logged once per path. A missing asset is
   never an error.

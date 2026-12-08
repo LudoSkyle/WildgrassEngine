@@ -544,3 +544,19 @@ func _ability_moves() -> void:
 	_move(&"swift", &"normal", WgMove.Category.SPECIAL, 60)
 	var flinching := {"effect_chance": 100, "statuses": [{"status": &"flinch", "chance": 100}]}
 	_move(&"astonish", &"ghost", physical, 30, flinching)
+	# Step 6e''a.
+	_move(&"hyper_fang", &"normal", physical, 80, {"flags": [&"contact", &"bite"]})
+	var confusing := {"effect_chance": 10, "statuses": [{"status": &"confusion", "chance": 100}]}
+	_move(&"psybeam", &"psychic", WgMove.Category.SPECIAL, 65, confusing)
+	var dropping := [{"stat": &"defense", "stages": -1}]
+	_move(
+		&"close_combat",
+		&"fighting",
+		physical,
+		120,
+		{"effect": &"self_stat", "effect_chance": 100, "stat_changes": dropping}
+	)
+	var charming := {"effect_chance": 100, "statuses": [{"status": &"attract", "chance": 100}]}
+	_move(&"charm_hit", &"normal", physical, 40, charming)
+	var self_burning := {"effect": &"self_status", "statuses": [{"status": &"burn", "chance": 100}]}
+	_move(&"flare_strike", &"fire", physical, 40, self_burning)

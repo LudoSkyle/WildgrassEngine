@@ -6,12 +6,14 @@ extends GdUnitTestSuite
 # Their characters: script_context_characters_test.gd; the bag and the
 # party: script_context_party_test.gd.
 
-const World := preload("res://tests/support/studio_script_world.gd")
+const World := preload("res://tests/studio/support/studio_script_world.gd")
 const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
+const StudioProject := preload("res://tests/studio/support/studio_project.gd")
 
 var _world: World
 var _sheet: Texture2D
+var _studio: _Studio
 
 
 func before_test() -> void:
@@ -20,6 +22,8 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	if _studio != null:
+		_studio.uninstall()
 	_world.root.free()
 	_world.cleanup()
 
@@ -367,3 +371,22 @@ func test_the_studio_layer_names_its_context_unless_the_game_names_one() -> void
 		"res://game_context.gd"
 	)
 	other.call(&"uninstall")
+
+
+func test_studio_s_gender_switch_is_the_trainer_s_gender() -> void:
+	_studio = StudioProject.install(_world)
+	var changes: Array[StringName] = []
+	_world.story.changed.connect(func(flag: StringName) -> void: changes.append(flag))
+	await _world.run_script("set_gs(Sw.Gender, true)")
+	assert_bool(_world.trainer.girl).is_true()
+	_world.trainer.girl = false
+	assert_array([_world.holds("gs(1)", null), _world.story.has(&"switch_1")]).is_equal(
+		[false, false]
+	)
+	await _world.run_script("game_trainer.define_gender(true)")
+	assert_array([_world.trainer.girl, _world.story.has(&"switch_1")]).is_equal([true, true])
+	assert_array(changes).is_equal([&"switch_1", &"switch_1"])
+	assert_array(_world.story.state()["flags"]).is_empty()
+	_studio.uninstall()
+	_studio = null
+	assert_bool(_world.story.has(&"switch_1")).is_false()
