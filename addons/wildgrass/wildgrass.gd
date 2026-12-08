@@ -467,6 +467,7 @@ func _process(delta: float) -> void:
 	screen.advance(delta)
 	daytime.tint_share = screen.day_share
 	daytime.advance(delta)
+	screen.day_tone = daytime.map_tone()
 	berries.advance(delta)
 	grass.advance(delta)
 	footprints.advance(delta)
