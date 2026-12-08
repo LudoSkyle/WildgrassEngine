@@ -188,23 +188,22 @@ func seed(value: int) -> void:
 
 
 ## A wild battle against `found`, an encounter's Pokémon (`{species, form,
-## level, shiny, gender, nature, held_item}`; `can_flee`, true, and `can_lose`, false,
-## from the event that starts it), played on the battle screen; its result
-## (`won`, `lost`, `fled`), or &"" if it could not be played. The engine's
-## `Wildgrass.encounters.start`. The `battle` config's `no_escape_flag`
-## keeps the player from running away; the battle clears it.
+## level, shiny_rate, gender, nature, held_item}`, `shiny` forcing it;
+## `can_flee`, true, and `can_lose`, false, from the event that starts it),
+## played on the battle screen; its result (`won`, `lost`, `fled`), or &""
+## if it could not be played. The engine's `Wildgrass.encounters.start`.
+## The `battle` config's `no_escape_flag` keeps the player from running
+## away; the battle clears it.
 func start_wild(found: Dictionary) -> StringName:
 	var made: WgPokemon = null
 	if maker != null and found.has("species"):
 		var options := {
 			"form": int(found.get("form", 0)),
-			"shiny": bool(found.get("shiny", false)),
 			"gender": int(found.get("gender", WgPokemon.Gender.NONE))
 		}
-		if found.has("nature"):
-			options["nature"] = found["nature"]
-		if found.has("held_item"):
-			options["held_item"] = found["held_item"]
+		for key: String in ["shiny_rate", "shiny", "nature", "held_item"]:
+			if found.has(key):
+				options[key] = found[key]
 		made = maker.make(StringName(str(found["species"])), int(found.get("level", 1)), options)
 	if made == null or party == null:
 		log.warn(

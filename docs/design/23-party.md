@@ -93,7 +93,10 @@ reference does, in its order:
 
 1. A 32-bit `code`, drawn below `0xFFFFFFFF`, again up to 3 times with
    the shiny charm in the bag, until shiny: shiny when its low 16 bits are
-   below 16 (1 in 4096). `shiny: true` or `false` forces it, by setting
+   below 16 (1 in 4096). `shiny_rate: n` draws at one chance in `n`
+   instead (its low 16 bits times `n` below 65536; -1: never), the code
+   rewritten only when it says otherwise: a wild Pokémon's rate (feature
+   14). `shiny: true` or `false` forces it, by setting
    those bits to 0 or `0xFFFF`.
 2. Level: at least 1.
 3. Form: given, else the species' own rule (Unown: `code % 28`; Meowstic:
