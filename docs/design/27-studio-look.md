@@ -354,8 +354,13 @@ For every Studio screen (the bag's too), measured on Studio's pictures:
   size) / 2⌋ + size − ascent`, the ascent Godot's (font 0: 13 and 10,
   font 20: 11 and 9). The menu's texts (boxes 23 high) stand 8 below
   their box, the places' names 4, the HP and the keys' words 3.
-- **Centred**, a text stands a pixel further right than Godot centres it:
-  the reference measures it without its last letter's spacing.
+- **Centred**, a text stands where the reference centres it: by its ink,
+  from its first letter's to its last's, half the room left rounded down
+  (`ink_width()` of `studio_text.gd`), again at each new word. Godot's
+  centre a pixel right was right for most words, not all: "Objets",
+  "Médicaments", "Poké Balls", "Route Bordemer", "Seaside Route", "Tour"
+  stood a pixel too far right. These follow the reference's rule (no Studio picture
+  shows them); the party's HP, which a picture shows, do not move.
 - **A long text** wraps a line every box's height (16 for the bag's
   description), not every font's line (13).
 
@@ -954,7 +959,7 @@ picture is copied at import with the others (`numin_bg`).
   apart, when the box is at the top.
 - **A place's figure**: centred in its place by its ink, from its first
   letter's to its last's, half the room left rounded down, as the
-  reference centres a text (`centred_x()` of `studio_text.gd`), its line in a box
+  reference centres a text (step 4), its line in a box
   24 × 44 as step 4 places a text; font 0, Studio's shadow; color 1 for the place chosen,
   color 0 the others; nothing before the number's first figure, as the
   reference writes it (a place chosen there shows no colour).
