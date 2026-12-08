@@ -91,6 +91,8 @@ const PATH_COSTS: Dictionary[String, int] = {
 ## The others (a line with Studio's own variables, or none) are the game's.
 const LABELS: Dictionary[String, String] = {
 	"wg.yes": "100011:27",
+	"wg.money.title": "100011:6",
+	"wg.money.amount": "100011:9",
 	"wg.naming.hint": "9000:162",
 	"wg.naming.phrase": "9000:163",
 	"wg.naming.player": "100043:0",
@@ -323,6 +325,7 @@ const LABELS: Dictionary[String, String] = {
 ## leaves it out.
 const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.pokedex.number": {"NUM3(0000)": "number"},
+	"wg.money.amount": {"NUM7(0000)": "money"},
 	"wg.party.selected": {"PKNICK(0000)": "pokemon"},
 	"wg.party.in_battle": {"PKNICK(0001)": "pokemon"},
 	"wg.party.no_energy": {"PKNICK(0001)": "pokemon"},

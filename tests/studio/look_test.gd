@@ -646,6 +646,8 @@ func _studio_number(top: int, place: String) -> WgStudioMessageBox:
 	_world.screens.set_scene(
 		&"message_box", "res://addons/wildgrass/studio/look/studio_message_box.tscn"
 	)
+	if top < 0:
+		return null
 	_world.dialogue.ask_number("How many?", {"max": top, "place": place})
 	var box := _world.dialogue.box as WgStudioMessageBox
 	box.advance(10.0)
@@ -730,3 +732,47 @@ func test_the_box_fades_as_the_reference_s() -> void:
 	assert_float(box.fade_in).is_equal_approx(255.0 / 1440.0, 0.000001)
 	assert_float(box.fade_out).is_equal_approx(255.0 / 2880.0, 0.000001)
 	box.free()
+
+
+# The reference's money window: the `message` skin's window at the top
+# right, 2 pixels from the edges, around 48 × 32; its title, then the
+# amount right-aligned, each 44 wide, a line every 16.
+func test_the_money_window_stands_at_the_top_right_its_two_lines_as_the_reference_s() -> void:
+	_studio_number(-1, "")
+	var words := Translation.new()
+	words.locale = "en"
+	words.add_message("wg.money.title", "Money")
+	words.add_message("wg.money.amount", "${money}")
+	TranslationServer.add_translation(words)
+	_world.bag.add_money(300)
+	_world.dialogue.say("Here.[money]")
+	var box := _world.dialogue.box as WgStudioMessageBox
+	box.advance(10.0)
+	await get_tree().process_frame
+	var money := box.get_node("Money") as PanelContainer
+	assert_str(String(money.theme_type_variation)).is_equal("StudioName")
+	var lines := box.get_node("Money/Lines") as Control
+	assert_that(lines.size).is_equal(Vector2(48, 32))
+	var shown := money.get_global_rect()
+	assert_that(Vector2(shown.end.x, shown.position.y)).is_equal(
+		Vector2(box.get_global_rect().end.x - 2, 2)
+	)
+	var written: Array = []
+	for line: Node in lines.get_children():
+		var label := line as Label
+		written.append([label.text, label.position, label.size.x, label.horizontal_alignment])
+		assert_str((label.get_node("Shadow10") as Label).text).is_equal(label.text)
+	(
+		assert_array(written)
+		. is_equal(
+			[
+				["Money", Vector2(0, 2), 44.0, HORIZONTAL_ALIGNMENT_LEFT],
+				["$300", Vector2(0, 18), 44.0, HORIZONTAL_ALIGNMENT_RIGHT],
+			]
+		)
+	)
+	# The box kept and opened again: its lines made once.
+	_world.dialogue.close()
+	_world.dialogue.say("Again.[money]")
+	assert_int(lines.get_child_count()).is_equal(2)
+	TranslationServer.remove_translation(words)

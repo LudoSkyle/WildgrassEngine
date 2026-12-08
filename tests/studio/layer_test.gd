@@ -673,6 +673,32 @@ func test_the_pokedex_s_look_says_studio_s_words() -> void:
 	assert_str(_world.texts.label("wg.pokedex.number", {"number": "007"})).is_equal("No. 007")
 
 
+func test_the_money_beside_the_box_says_studio_s_words_each_language_its_own() -> void:
+	var rows := PackedStringArray(["en,fr"])
+	for line in 10:
+		rows.append("x,x")
+	rows[7] = "Money,Argent"
+	rows[10] = '"$[VAR NUM7(0000,002C)]","[VAR NUM7(0000,E07F)] $"'
+	_world.sandbox.write("Data/Text/Dialogs/100011.csv", "\n".join(rows) + "\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var said := [
+		_world.texts.label("wg.money.title"),
+		_world.texts.label("wg.money.amount", {"money": 300}),
+	]
+	_world.texts.language = "fr"
+	(
+		said
+		. append_array(
+			[
+				_world.texts.label("wg.money.title"),
+				_world.texts.label("wg.money.amount", {"money": 300}),
+			]
+		)
+	)
+	assert_array(said).is_equal(["Money", "$300", "Argent", "300 $"])
+
+
 func test_a_word_s_pauses_wait_as_studio_s() -> void:
 	var rows := PackedStringArray(["en,fr"])
 	for line in 102:

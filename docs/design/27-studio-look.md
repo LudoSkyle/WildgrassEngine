@@ -1,9 +1,9 @@
 # Feature 27 — Studio's look
 
-Status: steps 1 to 10 (fonts and the message box, the pause menu, the
+Status: steps 1 to 12 (fonts and the message box, the pause menu, the
 bag, the party, the summary, the options, the Pokédex, saving and
-loading, the naming screen, the number asked, the box's fades)
-implemented.
+loading, the naming screen, the number asked, the box's fades, the
+money beside the box) implemented.
 
 A Studio project's screens drawn as Studio draws them: its fonts, its
 windowskins, its interface pictures, its layouts. The engine's own screens
@@ -1004,11 +1004,30 @@ time-based animations give them, Studio's box scene setting both:
   reference's waits the 5 frames: a character the next command moves
   starts 5 frames sooner. Waiting there is the events' to do.
 
+## Step 12: the money beside the box
+
+A message's `\g` or `\G` shows the player's money beside the box, as the
+reference's gold window (a shop's greeting, a gift's price). The engine
+gives it to every game (feature 4's `money` option, `[money]` in a
+message's own words); the importer turns Studio's code into `[money]`
+instead of counting it.
+
+- **Its window**: the `message` skin's, as the speaker's (`StudioName`),
+  its contents 48 × 32, against the screen's top right 2 px from its
+  edges, wherever the box stands, as the reference's.
+- **Its two lines**, 44 wide, font 0 with Studio's shadow, color 0: the
+  title (`100011:6`, "Money") at the top, the amount (`100011:9`,
+  "$300") right-aligned 16 px below. Each language its own line: the
+  French writes "300 $".
+- **Shown with the message** that asks it, fading in with its text;
+  the next message without it hides it, as the reference's, which
+  clears its codes after each message.
+
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
   with the shops.
-- The gold window, faces, city images: later steps.
+- Faces, city images: later steps.
 - The menu's trainer card entry: with the trainer card.
 - The crossfades between screens (Studio's 16 frames into a screen, 8
   back to the menu): a step of their own, for every screen.
@@ -1069,6 +1088,8 @@ pictures taken during the slides.
 
 ## Tests
 
+The money: its window's skin, size and place at the top right, its two
+lines' words, places, widths, alignments and shadows.
 The box's fades: Studio's scene's durations.
 The number: `numin_bg`'s parts and places for two and three figures, its
 place against the screen's edge, above the frame or below it at the top,

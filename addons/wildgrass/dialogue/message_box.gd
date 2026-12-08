@@ -35,6 +35,16 @@ const _NumberEntry := preload("res://addons/wildgrass/dialogue/number_entry.gd")
 ## A row holding one `Label`, the model of a place, for a number entered a
 ## digit at a time; optional.
 @export var number_digits: NodePath = ^"Number/Digits"
+## The player's money, shown beside the box when a message asks it
+## (`money`, `[money]`); optional.
+@export var money: NodePath = ^"Money"
+## Its words: the `Label` of its title and of the amount; optional.
+@export var money_title: NodePath = ^"Money/Lines/Title"
+@export var money_amount: NodePath = ^"Money/Lines/Amount"
+@export_group("Words")
+## The money's title, and its amount (`{money}`).
+@export var money_title_text := "wg.money.title"
+@export var money_amount_text := "wg.money.amount"
 @export_group("")
 ## Places the frame by `place`, and the speaker, portrait and marker around
 ## it. Off: the scene's own layout is kept.
@@ -69,6 +79,9 @@ var _speaker: Control
 var _number: Control
 var _number_value: Label
 var _number_digits: Container
+var _money: Control
+var _money_title: Label
+var _money_amount: Label
 ## `{"min", "max", "default"}` while a number is asked.
 var _range: Dictionary = {}
 ## The number asked, as the keys move it.
@@ -130,6 +143,9 @@ func _ready() -> void:
 	_number = get_node_or_null(number) as Control
 	_number_value = get_node_or_null(number_value) as Label
 	_number_digits = get_node_or_null(number_digits) as Container
+	_money = get_node_or_null(money) as Control
+	_money_title = get_node_or_null(money_title) as Label
+	_money_amount = get_node_or_null(money_amount) as Label
 	if _number != null:
 		_number.hide()
 	if _choices != null:
@@ -766,6 +782,7 @@ func _dress() -> void:
 			{"center": HORIZONTAL_ALIGNMENT_CENTER, "right": HORIZONTAL_ALIGNMENT_RIGHT}
 			. get(str(_options.get("align", "left")), HORIZONTAL_ALIGNMENT_LEFT)
 		)
+	_show_money(bool(_options.get("money", false)))
 	var style := str(_options.get("style", ""))
 	_frame.theme_type_variation = (
 		StringName("MessageFrame_" + style) if not style.is_empty() else &""
@@ -815,13 +832,34 @@ func _arrange(place: String) -> void:
 	if _waiting is Control:
 		var marker := _waiting as Control
 		marker.position = area.end - marker.size - Vector2(margin, margin)
+	if _money != null and _money.visible:
+		_money.reset_size()
+		_money.position = Vector2(size.x - margin - _money.size.x, margin)
+
+
+## The player's money beside the box, its words written as the message
+## opens; hidden when the message does not ask it.
+func _show_money(shown: bool) -> void:
+	if _money == null:
+		return
+	_money.visible = shown
+	if not shown:
+		return
+	var texts := services.texts if services != null else null
+	if texts == null:
+		return
+	if _money_title != null:
+		_money_title.text = texts.label(money_title_text)
+	if _money_amount != null:
+		var amount := services.bag.money if services.bag != null else 0
+		_money_amount.text = texts.label(money_amount_text, {"money": amount})
 
 
 ## What fades in as a conversation opens the box: its text and the
 ## windows beside the frame. A game's box may add its own.
 func _faded_in() -> Array[CanvasItem]:
 	var faded: Array[CanvasItem] = []
-	for node: CanvasItem in [_text, _speaker, _portrait]:
+	for node: CanvasItem in [_text, _speaker, _portrait, _money]:
 		if node != null:
 			faded.append(node)
 	return faded
