@@ -530,6 +530,8 @@ func damage(
 		# Sniper: × 1.5 more, as the reference's.
 		if user.ability == &"sniper":
 			dealt = floori(dealt * 1.5)
+	for effect in both:
+		dealt = floori(dealt * effect.mod2_multiplier(user, target, move))
 	dealt *= damage_random.randi_range(config.random_min, config.random_max)
 	@warning_ignore("integer_division")
 	dealt /= 100
