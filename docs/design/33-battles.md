@@ -757,7 +757,11 @@ used {item}." (`wg.battle.item.used`, Studio's `18:34`), then:
 - Each refusal is checked when choosing, and again at the item's turn.
   Then "But it had no effect!" (`18:70`), and the item goes back to the
   bag, as the reference's Dire Hit and Guard Spec.
-- The `heal` friendship (`loyalty_malus`) is applied as feature 23's.
+- Whether `heal` does something, the HP it gives, the PP of `pp` and
+  `all_pp` and the friendship of every kind are the bag's rule
+  (`party/item_rules.gd`, feature 8), read on the battler: one rule, in a
+  battle and out of it. A revive giving no HP is refused in both. Only
+  confusion is the battle's own.
 - `heal`, `pp` and `stat_boost` act on the battler; `write_back()` takes
   them to the Pokémon at the end, as for damage.
 - Healing a wild Pokémon or a trainer's (step 7's AI) uses the same uses:
