@@ -339,6 +339,35 @@ func test_the_party_s_words_give_a_pokemon_and_name_the_trainer() -> void:
 	assert_bool(_world.pokedex.is_caught(&"pichu")).is_true()
 
 
+func test_the_bag_s_words_give_an_item_as_any_gift_its_jingle_with_it() -> void:
+	var bell := WgItem.new()
+	bell.id = &"bell"
+	bell.consumed = false
+	_world.items.register(bell)
+	var gifts: Array[String] = []
+	_world.bag.given.connect(
+		func(id: StringName, count: int) -> void: gifts.append("%s %d" % [id, count])
+	)
+	_autorun(
+		(
+			[
+				_script(
+					(
+						'set_flag(&"switch_1", give_item(&"bell"))\n'
+						+ 'set_flag(&"switch_2", give_item(&"bell"))'
+					)
+				)
+			]
+			as Array[WgEventCommand]
+		)
+	)
+	await _run(3)
+	# One Bell only: the second does not fit, and is not announced.
+	assert_array([_world.story.has(&"switch_1"), _world.story.has(&"switch_2"), gifts]).is_equal(
+		[true, false, ["bell 1"]]
+	)
+
+
 func test_a_pokemon_given_to_a_full_party_goes_to_a_box() -> void:
 	var pichu := WgSpecies.new()
 	pichu.id = &"pichu"

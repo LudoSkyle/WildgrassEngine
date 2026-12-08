@@ -2202,6 +2202,41 @@ Wrap's and Mean Look's `escape_refusal()` answer only for their holder.
   neither switch out nor run away while the holder is on the field: its
   banner, "{pokemon} can't escape!" (19:878); Run Away still gets away.
 
+**Batch 6e''', in two pull requests.** 6e'''a, an item changed; 6e'''b,
+stacked on it, an ability or a move's type changed (Trace, Protean,
+Liquid Voice, Battle Bond).
+
+**Batch 6e'''a, as built.** One way for a battle to change a held item,
+as the reference's `change_item`:
+- `change_item(battle, battler, item, launcher, move)` in
+  `battle_items.gd` sets `held_item` (&"": none), then asks the effects
+  of the battler and of the launcher `on_post_item_change(battle, target,
+  item, launcher, move)`. Thief, Trick and Pluck go through it, and so
+  will an item used up (6f): nothing else writes `held_item` in a battle.
+- `steal(battle, taker, victim, launcher, move)`: the victim's item to the
+  taker, then none to the victim, each by `change_item()`; the player's
+  Pokémon keeps one taken from a wild one (`kept_item`), any other goes
+  back after the battle. Thief, Pickpocket and Magician share it.
+- `can_lose(battle, holder, launcher)`: `launcher` always given (the
+  holder itself when it gives its own item, as Trick's user). Sticky
+  Hold keeps the item from any other launcher, unless it breaks the
+  mold; no banner, the move's own failure said.
+- Pickpocket: a contact move of another hit the holder, holding
+  nothing; the user, standing, can lose its item, and its Sheer Force did
+  not take the move's added effects off: the holder's banner, "It stole
+  {pokemon}'s {item}!" by the user's side (19:460-462), the item taken.
+- Magician: the holder's move hit another, the holder holding nothing
+  and standing, the target can lose its item; not when the move's
+  recoil would knock the holder out, nor when a contact move meets a
+  Rocky Helmet that would. Its banner, Thief's words (19:1063-1068).
+- Unburden: once the holder's own item is taken or used up, its Speed ×2
+  (`stat_modifier`, read by the turn's order), with its banner; given an
+  item again, or leaving the field, no more.
+
+The effects of a blow are asked in the battlers' order (by raw Speed): a
+faster Magician takes the item, then a Pickpocket target takes it back;
+a faster Pickpocket target, holding an item, does nothing.
+
 ### Batch 6f: held items
 
 Each item ported from its class (the reading: `lot-objets.md`). It
@@ -2216,8 +2251,8 @@ brings:
 - `on_pre_drain` (Big Root);
 - Cursed Body (step 6e'): a move of another that hit the holder
   disabled 3 times in 10, with Disable's effect;
-- an item used up: `held_item` emptied, `kept_item` too, as the
-  reference's;
+- an item used up: `held_item` emptied by `change_item()` (6e'''a, so
+  Unburden sees it), `kept_item` too, as the reference's;
 - a Mega Stone never changes hands from its own species.
 
 ### Step 6's choices

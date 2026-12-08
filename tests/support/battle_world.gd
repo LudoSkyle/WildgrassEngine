@@ -546,6 +546,10 @@ func _ability_moves() -> void:
 	_move(&"astonish", &"ghost", physical, 30, flinching)
 	# Step 6e''a.
 	_move(&"hyper_fang", &"normal", physical, 80, {"flags": [&"contact", &"bite"]})
+	# Step 6e'''a: Pickpocket and Magician.
+	var at_times := {"effect_chance": 30, "statuses": [{"status": &"flinch", "chance": 100}]}
+	_move(&"rough_bite", &"normal", physical, 60, at_times.merged({"flags": [&"contact"]}))
+	_move(&"fury_jab", &"normal", physical, 15, {"flags": [&"contact"], "effect": &"multi_hit"})
 	var confusing := {"effect_chance": 10, "statuses": [{"status": &"confusion", "chance": 100}]}
 	_move(&"psybeam", &"psychic", WgMove.Category.SPECIAL, 65, confusing)
 	var dropping := [{"stat": &"defense", "stages": -1}]
