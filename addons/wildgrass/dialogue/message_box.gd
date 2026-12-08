@@ -327,7 +327,7 @@ func shown_text() -> String:
 ## `value` is one picture (a `Texture2D`, or a file's name in the graphics
 ## folder), one such dictionary, or an array of them.
 static func portraits_of(value: Variant) -> Array[Dictionary]:
-	var listed: Array = value if value is Array else ([] if value == null else [value])
+	var listed: Array = value if value is Array else [value]
 	var found: Array[Dictionary] = []
 	for each: Variant in listed:
 		if each is Dictionary:

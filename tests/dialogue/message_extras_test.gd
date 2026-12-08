@@ -402,6 +402,11 @@ func test_portraits_given_as_options_one_picture_a_path_or_several() -> void:
 		[ann, bob, ann]
 	)
 	assert_int(_portrait(3).get_index()).is_equal(_portrait(2).get_index() + 1)
+	# Side by side beside the frame, each 48 wide, `margin` apart.
+	var step := 48 + _box().margin
+	assert_array([_portrait(2).position.x, _portrait(3).position.x]).is_equal(
+		[_portrait(1).position.x + step, _portrait(1).position.x + 2 * step]
+	)
 	assert_array(_world.logged).is_empty()
 
 
@@ -409,7 +414,7 @@ func test_a_portrait_wrongly_asked_is_logged_and_left_out() -> void:
 	var ann := _graphic("faces/ann.tres", 10)
 	_world.dialogue.say(
 		(
-			"Hi.[portrait=][portrait=faces/ann.tres,left][portrait=faces/ann.tres,1,256]"
+			"Hi.[portrait=,left][portrait=faces/ann.tres,left][portrait=faces/ann.tres,1,256]"
 			+ "[portrait=faces/ann.tres,1,-1][portrait=faces/ann.tres,1,2,flip]"
 		),
 		{"portrait": 3}
@@ -419,7 +424,7 @@ func test_a_portrait_wrongly_asked_is_logged_and_left_out() -> void:
 	assert_str(_box().shown_text()).is_equal("Hi.")
 	var warned := [
 		"WARN portrait 3 is not a picture",
-		"WARN portrait  has no picture",
+		"WARN portrait ,left has no picture",
 		"WARN portrait faces/ann.tres,left: x left is not a number",
 		"WARN portrait faces/ann.tres,1,256: opacity 256 is not 0 to 255",
 		"WARN portrait faces/ann.tres,1,-1: opacity -1 is not 0 to 255",
