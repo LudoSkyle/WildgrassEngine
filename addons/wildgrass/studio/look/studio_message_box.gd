@@ -57,6 +57,7 @@ func _on_open(args: Dictionary) -> void:
 	theme = _Look.message_theme(look)
 	margin = look.border
 	beside_gap = look.border
+	inset_gap = look.border
 	var first := _first_skin()
 	var builder := _Look.builder_of(first, look.builders)
 	if _frame != null:
@@ -118,11 +119,14 @@ static func cursor_alpha(frames: float) -> float:
 ## As the engine's, then the speaker's window against the frame's left
 ## corner, the arrow where Studio draws it, and the portraits given an `x`
 ## standing on the screen's bottom, their middle at `x`, as the reference's
-## faces (behind the box: the portrait node comes first).
+## faces (behind the box: the portrait node comes first). A skin no frame
+## names (a script's `m_21`) is cut for its windows as the frames' are.
 func _arrange(place: String) -> void:
 	# No frame picked: Studio's first, its default.
 	if _frame.theme_type_variation == &"" and not look.frames.is_empty():
 		_frame.theme_type_variation = StringName("MessageFrame_" + _first_skin())
+	_dress_window(_frame, "MessageFrame_")
+	_dress_window(_speaker, "MessageSpeaker_")
 	super._arrange(place)
 	var area := _frame.get_rect()
 	var below := place == "top"
@@ -143,6 +147,46 @@ func _arrange(place: String) -> void:
 		_choices.theme_type_variation = StringName(
 			"StudioChoices_" + String(_frame.theme_type_variation).trim_prefix("MessageFrame_")
 		)
+		_dress_window(_choices, "StudioChoices_")
+
+
+## `node`'s window in the skin its variation names after `prefix`, when the
+## theme has none: cut as the theme's are; the theme's own otherwise.
+func _dress_window(node: Control, prefix: String) -> void:
+	if node == null:
+		return
+	node.remove_theme_stylebox_override(&"panel")
+	var variation := String(node.theme_type_variation)
+	if not variation.begins_with(prefix) or theme.has_stylebox(&"panel", variation):
+		return
+	var made := _Look.window(look, variation.trim_prefix(prefix), prefix == "StudioChoices_")
+	if made != null:
+		node.add_theme_stylebox_override(&"panel", made)
+
+
+## As the engine's, the text's shadows beside the picture too.
+func _show_inset(picture: Texture2D) -> void:
+	super._show_inset(picture)
+	if _text == null:
+		return
+	for copy: Node in _text.get_children():
+		if not copy is RichTextLabel:
+			continue
+		if _text.has_theme_stylebox_override(&"normal"):
+			(copy as Control).add_theme_stylebox_override(
+				&"normal", _text.get_theme_stylebox(&"normal")
+			)
+		else:
+			(copy as Control).remove_theme_stylebox_override(&"normal")
+
+
+## At the frame's top left, inside its builder's margins, as the reference
+## draws a city's picture: the text, raised to Studio's line, does not move it.
+func _place_inset() -> void:
+	var panel := _frame.get_theme_stylebox(&"panel")
+	_inset.position = (
+		_frame.position + Vector2(panel.get_margin(SIDE_LEFT), panel.get_margin(SIDE_TOP))
+	)
 
 
 ## As the engine's, up and down resting `_Pace.REST` after each move, as

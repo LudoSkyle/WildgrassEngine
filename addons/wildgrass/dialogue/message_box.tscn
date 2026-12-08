@@ -59,6 +59,11 @@ offset_bottom = 48.0
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Inset" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+
 [node name="Waiting" type="Control" parent="."]
 visible = false
 layout_mode = 0

@@ -307,8 +307,7 @@ them; an `RPG::AudioFile`: its name, volume and pitch), and copies the
 pictures, transition pictures, music, jingles and effects the events name
 into the game (`graphics/pictures/`, `graphics/transitions/`, `audio/…`),
 as it does sheets and sounds already. A sound with no file Godot plays
-stays raw, counted by what it lacks; a picture that is no PNG (a GIF)
-shows nothing, reported.
+stays raw, counted by what it lacks; a GIF picture plays (step 4).
 
 ## Scripts compiled ahead
 
@@ -322,6 +321,125 @@ not compile is told with its place when it runs, once.
 A game loaded stops every list and every route a list imposed; the
 events' own ways of moving stay (they had been wiped: nobody walked after
 a load).
+
+## Animated pictures (step 4)
+
+Studio shows a GIF as a picture: a picture command names `Starter
+selection open`, Studio finds `starter selection open.gif`, before any
+PNG and whatever its case, and plays it. The sample has eight, all on its
+introduction's map (`map013`):
+
+| Scene | GIFs | Played |
+|---|---|---|
+| The starter choice | six of the whole screen (320×240): `open`, `wiggle`, `left`, `right`, `zoom`, `unzoom`; 7 to 37 frames of 2 or 3 hundredths, the last of 30 | one after another on picture 2, over a PNG on picture 1; each waited for by a loop on the script condition `$scene.spriteset.sprite_picture(2).gif_done?`, then erased; looping turned off once, before the first (`….gif_loop_disabled = true`), on again at the end |
+| The professor's welcome | `Ball-open-fx`, the whole screen, 11 frames of 3 hundredths, no loop block | at 50 %, added, looping until erased, about a second later |
+| The player's look | `CursorGif`, 32×36, 2 frames of 30 hundredths | looping while the player chooses |
+
+Today they show nothing, and the scripts waiting for them are still to
+write: the starter choice's first loop never ends.
+
+### What the reference does
+
+- **Fifty sprites**, one per picture number, made with the map's view and
+  kept. A sprite reads its picture again only when the picture's name
+  changes: a GIF is found first (`name.gif`), its whole file read from disk
+  (no cache: read again at each show), a texture of its size made, and a
+  native reader keeps the file's bytes and one buffer of its size, into
+  which it decodes the frame due, sent to the texture.
+- **Its clock**, moved by the sprite once a map frame (60 a second), after
+  the events have run: the first frame is drawn at once; then a frame is
+  left once its delay (hundredths × 10 ms) is reached by the time counted,
+  16.67 ms a tick, the rest kept; one frame a tick at most; after the last,
+  the first. It always loops, whatever the file's loop count. A frame with
+  no delay given lasts 1 s; a delay of 0, one tick.
+- `gif_done?`: true on the last frame, and true for a sprite with no GIF.
+- `gif_loop_disabled = true`: once on its last frame, the clock stops
+  there. The flag is the sprite's: it stays as other pictures are shown on
+  that number, is not saved, and is lost when the map's view is made again.
+- `sprite_picture(n).update`: the sprite reads its new name at once and
+  moves its clock one tick. The sample calls it right after each show, so
+  that its loop sees the new GIF rather than none; the GIF then counts two
+  ticks in that frame.
+- A list waiting on `gif_done?` sees the last frame one frame after it is
+  drawn, at its next check: in the sample, the last frame (30 hundredths)
+  shows 1 to 3 ticks, then is erased.
+
+### Where the reference is wrong, and what we do
+
+| The reference | We do |
+|---|---|
+| A GIF shown again under the same name, with no frame of the map between (erased and shown at once, or shown over itself), goes on where it was. | Each show starts it from its first frame. |
+| `gif_done?` is true while the sprite has not read the new name yet: a loop that does not call `update` first ends at once. | The state is the screen's: a picture shown is known at once. |
+| The loop flag lives on the sprite: not saved, lost when the map's view is made again. | Kept per number by the screen, through erase and show as the reference, saved, back to looping in a new game. |
+| A save keeps the picture's name only: loaded, the GIF starts again from its first frame. | Saved with its frame and the time counted in it. |
+| The file is read from disk at each show; one GIF replacing another leaves the old texture to the garbage collector. | Read once with the map (see below); one texture per animated picture shown, freed when it is erased. |
+| A PNG shown on a number that showed a GIF, with no erase between, keeps the GIF's reader: the GIF's frames go on being drawn into it. | What is shown replaces all, its animation too. |
+| A frame that asks its part cleared, with no clear colour, fills it with the low byte of the background colour repeated. | The background colour of its table. |
+| A frame that asks the picture put back draws the last frame kept over what shows, not over what showed before it. | What showed before it, kept and put back. |
+
+What Studio shows stays exact: the clock, the loop, `gif_done?` on the
+last frame's first tick, the extra tick of `update`.
+
+### What we do
+
+**The engine's**, for any game:
+
+| Word | Does |
+|---|---|
+| `WgAnimatedPicture` (a resource) | `size`; its frames: for each, the part that changed since the frame before (a rectangle and its pixels, lossless; its unchanged pixels left clear when the changed ones are opaque, laid over the frame before), the first whole; and how long each shows (`seconds`) |
+| `WgEventPicture.picture` | what a picture shows: a `Texture2D` or a `WgAnimatedPicture`, one field for both |
+| `Wildgrass.screen.show_picture(number, picture, options)` | `picture` a `Texture2D` or a `WgAnimatedPicture`, played from its first frame |
+| `Wildgrass.screen.picture_done(number)` | true on its animation's last frame; true for a still picture or none, as the reference |
+| `Wildgrass.screen.set_picture_looping(number, looping)` | false: once on its last frame, it stays there; kept for that number until changed |
+| `Wildgrass.screen.step_picture(number)` | its clock moved one tick at once |
+
+The clock is the reference's, counted in the screen's ticks: it runs
+headless, follows the game's speed (feature 20), stops when the game
+pauses, and is saved. A picture moved, turned, toned keeps playing;
+erased, its animation goes.
+
+**Drawn**: the screen's view keeps one texture per animated picture
+shown, of its size, and an image of the frame shown. At a frame change it
+decodes the frame's part and lays it on that image, then sends it to the
+texture: what the reference does, with the changed part only. Back to the
+first frame, the first is whole. A game loaded at frame `n` lays the
+frames from the first to `n` once.
+
+**A GIF in a game**: the engine imports `.gif` files as `WgAnimatedPicture`
+(an import plugin, decoding each frame whole by its disposal, its palette
+and transparency, then keeping the changed part), so any Godot game drops
+a GIF in and shows it.
+
+**Studio's**:
+
+| Studio | Words |
+|---|---|
+| a picture command naming a GIF | the importer copies `name.gif`, found before a PNG and in any case, into `graphics/pictures/`; the command shows it (its `picture`) |
+| `$scene.spriteset.sprite_picture(n).gif_done?` | `scene.spriteset.sprite_picture(n).gif_done()`: `picture_done(n)` |
+| `….gif_loop_disabled = b` | `….gif_loop_disabled = b`: `set_picture_looping(n, not b)` |
+| `….update` | `….update()`: `step_picture(n)` |
+
+### Loading, memory, cost
+
+Measured on the sample's GIFs (Godot 4.7, headless), a frame being
+320×240×4 = 300 KB. Godot reads no GIF: a game's GIF is decoded once, at
+import: 150 to 560 ms a GIF, once. The parts are kept as lossless WebP,
+their unchanged pixels clear: 180 KB for `left`, 528 for `open`, 54 for
+`wiggle`, about 1.1 MB for the eight, against 2.1 MB of GIF files. Each
+frame drawn is the same, pixel for pixel, as another GIF reader's.
+
+| | The reference | Every frame in a texture | Changed parts, one texture (ours) |
+|---|---|---|---|
+| Read | the whole file at each show (60 to 600 KB; nine shows in the starter choice) | with the map: 147 frames decoded, about 85 ms added to its load | with the map: 1.1 MB of bytes, nothing decoded |
+| Held while the map is only kept (the 12 maps kept, a warp's destination prepared) | nothing | 45 MB of video memory | 1.1 MB |
+| Held while one plays | its file, one buffer, one texture: 1.2 MB at most | 2 to 11 MB of video memory for that one (45 MB for the eight) | the map's 1.1 MB, one image and one texture: 0.6 MB |
+| At show | the file read and its header parsed | nothing | the first frame decoded: 1 ms at most |
+| A frame change | a frame decoded natively, 300 KB sent | nothing | a part decoded and laid on the image (0.1 to 0.7 ms, 1 ms at worst), 300 KB sent |
+
+A frame change decodes one part at most, as the reference's clock moves
+one frame a tick at most. Sending to the video card is not measured
+headless; 300 KB is a fraction of a millisecond. A game loaded at frame
+`n` decodes `n` parts once: 15 ms at most (`open`, 20 frames).
 
 ## Script calls
 
@@ -353,6 +471,12 @@ variables are named `switch_N`, `variable_N` (feature 7).
 3. Script calls, by count in the report: the sheet animations, followers,
    items given and found first; each feature's calls with the feature
    (battles, shops, the PC…).
+4. Animated pictures: `WgAnimatedPicture`, the screen's clock and view,
+   the GIF import; then Studio's GIFs and words. No new setting; Mirage
+   shows no pictures. Checked on the sample: each GIF's frames and
+   delays against the file read apart (a judge), and the three scenes
+   played: each starter animation to its end then the next, the choice
+   made; the welcome's ball looping until erased; the cursor looping.
 
 Each step is checked on the sample project against Studio's own data and,
 headless, by playing its events.
