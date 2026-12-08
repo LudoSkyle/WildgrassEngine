@@ -1,8 +1,8 @@
 ## A trainer's battle in the logic (feature 33, step 7), as the
 ## reference's: the trainer's words as it starts, as it sends a Pokémon
-## out, as it ends, and the money won. A battle with no trainer in its
-## setup (a wild one, or one a test makes) says a wild Pokémon's words.
-## Each takes the battle.
+## out or withdraws one, as it uses an item, as it ends, and the money
+## won. A battle with no trainer in its setup (a wild one, or one a test
+## makes) says a wild Pokémon's words. Each takes the battle.
 extends RefCounted
 
 
@@ -32,6 +32,24 @@ static func came(battle: WgBattle, battler: WgBattler, first := false) -> void:
 			"wg.wild.appeared",
 			{"name": species.name if species != null else String(battler.pokemon.species)}
 		)
+
+
+## The trainer withdrew the foe `battler` to send another: "{title} {name}
+## withdrew {pokemon}!". Without a trainer, nothing is said.
+static func withdrew(battle: WgBattle, battler: WgBattler) -> void:
+	var trainer := trainer_of(battle)
+	if trainer != null:
+		var values := _who(trainer)
+		values["pokemon"] = battler.name()
+		battle.say("wg.battle.trainer.withdrew", values)
+
+
+## `user`'s side used the item named `item`: "{player} used {item}.", the
+## player's name, or the trainer's (its name alone, as the reference).
+static func used_item(battle: WgBattle, user: WgBattler, item: String) -> void:
+	var trainer := trainer_of(battle)
+	var player := trainer.name if user.side == 1 and trainer != null else battle.setup.player
+	battle.say("wg.battle.item.used", {"player": player, "item": item})
 
 
 ## The battle ended `how`. Won: "You defeated {title} {name}!", its

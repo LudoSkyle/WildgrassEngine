@@ -388,6 +388,7 @@ const LABEL_SINGULAR: Array[String] = [
 	"wg.battle.white_herb",
 	"wg.battle.trainer.challenge",
 	"wg.battle.trainer.sent_out",
+	"wg.battle.trainer.withdrew",
 ]
 ## The labels whose line's last number is the placeholder given: a box's
 ## name, Studio's second box ("Box 2", "ボックス２") said for any number.

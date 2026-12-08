@@ -23,6 +23,7 @@ const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleItems := preload("res://addons/wildgrass/battle/battle_items.gd")
 const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
+const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
 
 ## The statuses a Pokémon keeps, and their effects.
 const STATUS_EFFECTS: Dictionary[StringName, GDScript] = {
@@ -290,7 +291,8 @@ func play_turn() -> Array[WgBattleEvent]:
 		actions.append(_action(active(0), own_choice))
 	for foe: WgBattler in sides[1]:
 		if foe.on_field() and foe.is_alive():
-			actions.append(_action(foe, _wild_choice(foe)))
+			var forced := _forced(foe)
+			actions.append(_action(foe, forced if forced != null else _BattleAi.choose(self, foe)))
 	actions.sort_custom(_before)
 	var order := 0
 	for action in actions:
@@ -385,10 +387,7 @@ func _use_item(user: WgBattler, choice: WgBattleChoice) -> void:
 		if choice.party_index >= 0 and choice.party_index < sides[user.side].size()
 		else null
 	)
-	say(
-		"wg.battle.item.used",
-		{"player": setup.player, "item": item.name if item != null else String(choice.item)}
-	)
+	_BattleTrainer.used_item(self, user, item.name if item != null else String(choice.item))
 	var use := procedures.item_use_of(item.kind) if item != null else {}
 	var worked := false
 	if target != null and not use.is_empty():
@@ -400,7 +399,7 @@ func _use_item(user: WgBattler, choice: WgBattleChoice) -> void:
 		)
 	if not worked:
 		say("wg.battle.item.no_effect")
-		if item != null and item.consumed and procedures.bag != null:
+		if item != null and item.consumed and procedures.bag != null and user.side == 0:
 			procedures.bag.add(item.id)
 
 
@@ -719,17 +718,6 @@ func _targets(user: WgBattler, move: WgMove, side: int, position: int) -> Array[
 	return found
 
 
-## The wild AI (the reference's level 0): a usable move at random; with none,
-## Struggle.
-func _wild_choice(battler: WgBattler) -> WgBattleChoice:
-	var forced := _forced(battler)
-	if forced != null:
-		return forced
-	var usable := usable_moves(battler)
-	var index := usable[random.randi_range(0, usable.size() - 1)] if not usable.is_empty() else -1
-	return WgBattleChoice.use(index, 0, 0)
-
-
 func _switch(gone: WgBattler, next: WgBattler) -> void:
 	if not next.is_alive() or next.on_field():
 		return
@@ -741,10 +729,16 @@ func _switch(gone: WgBattler, next: WgBattler) -> void:
 			if taken < words[0]:
 				word = words[1]
 				break
-	say("wg.battle.come_back" + word, {"pokemon": gone.name()}, gone)
+	if gone.side == 0:
+		say("wg.battle.come_back" + word, {"pokemon": gone.name()}, gone)
+	else:
+		_BattleTrainer.withdrew(self, gone)
 	_recall(gone)
 	_send_out(next, position)
-	_say_go(next)
+	if next.side == 0:
+		_say_go(next)
+	else:
+		_BattleTrainer.came(self, next)
 	_BattleField.enter(self, gone, next)
 
 
@@ -844,7 +838,7 @@ func _end_turn() -> void:
 	_BattleField.count_down(self)
 	var foe := active(1)
 	if foe != null and not foe.is_alive():
-		var next := _first_able(1)
+		var next := _BattleAi.replacement(self, foe)
 		if next != null:
 			foe.position = -1
 			_send_out(next, 0)
@@ -872,7 +866,11 @@ func _switch_as_asked() -> bool:
 			_leaving = who
 			switch_requests.clear()
 			return true
-		var next: WgBattler = bench[random.randi_range(0, bench.size() - 1)]
+		var next: WgBattler = (
+			_BattleAi.replacement(self, who)
+			if who.side == 1 and not request.get("dragged", false) and not setup.trainers.is_empty()
+			else bench[random.randi_range(0, bench.size() - 1)]
+		)
 		var position := who.position
 		_recall(who)
 		_send_out(next, position)

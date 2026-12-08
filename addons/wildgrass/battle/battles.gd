@@ -19,6 +19,7 @@ const _Items := preload("res://addons/wildgrass/battle/battle_items.gd")
 const _Catch := preload("res://addons/wildgrass/battle/battle_catch.gd")
 const _OwnEffects := preload("res://addons/wildgrass/battle/own_effects.gd")
 const _Trainers := preload("res://addons/wildgrass/battle/trainers.gd")
+const _AiWeighing := preload("res://addons/wildgrass/battle/ai_weighing.gd")
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 
 ## The engine's procedures, by name.
@@ -133,6 +134,9 @@ var _made: Dictionary[StringName, WgMoveProcedure] = {}
 var _warned: Dictionary[StringName, bool] = {}
 var _item_uses: Dictionary[StringName, Dictionary] = {}
 var _catch_rules: Dictionary[StringName, Callable] = {}
+## The AI's weighings by procedure: `[{level, weighing}]`, the highest
+## level first (step 7b).
+var _ai_weighings: Dictionary[StringName, Array] = {}
 ## The effects of abilities and held items, by kind (`ability`, `item`)
 ## then symbol.
 var _effects: Dictionary[StringName, Dictionary] = {&"ability": {}, &"item": {}}
@@ -153,6 +157,7 @@ func _init(
 	_Items.register(self)
 	_Catch.register(self)
 	_OwnEffects.register(self)
+	_AiWeighing.register(self)
 
 
 func config() -> WgBattleConfig:
@@ -266,6 +271,7 @@ func start_trainer(id: StringName, options := {}) -> StringName:
 	var setup := WgBattleSetup.wild(party.all(), made)
 	setup.kind = &"trainer"
 	setup.trainers = [trainer]
+	setup.trainer_bag = trainer.bag.duplicate()
 	setup.can_flee = false
 	setup.can_lose = bool(options.get("can_lose", false))
 	experience_rules(setup)
@@ -556,6 +562,35 @@ func _value(name: String) -> Variant:
 func register_procedure(name: StringName, script: GDScript) -> void:
 	_scripts[name] = script
 	_made.erase(name)
+
+
+## True if the engine has the procedure `name` (empty: `basic`): the AI
+## never picks a move without its own (step 7b).
+func has_procedure(name: StringName) -> bool:
+	return name.is_empty() or _scripts.has(name)
+
+
+## Makes `weighing` how the AI weighs a move of procedure `procedure` from
+## AI level `level` (step 7b, `ai_weighing.gd`): `{weigh, effectiveness,
+## power, always}`, `weigh` being `func(battle, move, user, target) ->
+## float`. Another of the same level is replaced; an empty one takes it
+## away.
+func register_ai_weighing(procedure: StringName, weighing: Dictionary, level: int) -> void:
+	var known: Array = _ai_weighings.get(procedure, [])
+	var entries := known.filter(func(entry: Dictionary) -> bool: return entry["level"] != level)
+	if not weighing.is_empty():
+		entries.append({"level": level, "weighing": weighing})
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["level"] > b["level"])
+	_ai_weighings[procedure] = entries
+
+
+## The weighing of procedure `procedure` at AI level `level`: the one of
+## the highest level not above it; empty, the default.
+func ai_weighing_of(procedure: StringName, level: int) -> Dictionary:
+	for entry: Dictionary in _ai_weighings.get(procedure, []):
+		if entry["level"] <= level:
+			return entry["weighing"]
+	return {}
 
 
 ## Makes `script` the effect of an ability (`kind` `ability`, a

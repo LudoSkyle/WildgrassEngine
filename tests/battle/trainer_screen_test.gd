@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 
 # A trainer's battle started and played on the battle screen (feature 33,
-# step 7a): `Wildgrass.battles.start_trainer`, what it refuses, its words
+# steps 7a, 7b): `Wildgrass.battles.start_trainer`, what it refuses, its words
 # heard, the money won and lost, a battle that may be lost.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
@@ -56,6 +56,24 @@ func test_won_its_words_heard_and_its_money_in_the_bag() -> void:
 		]
 	)
 	assert_int(_world.bag.money).is_equal(1050)
+
+
+func test_its_trainer_uses_an_item_of_a_copy_of_its_bag_each_battle() -> void:
+	var joey := _joey(5, 10)
+	joey.ai = 4
+	joey.bag[&"x_attack"] = 1
+	var item := WgItem.new()
+	item.id = &"x_attack"
+	item.kind = &"stat_boost"
+	item.name = "X Attack"
+	item.battle_usable = true
+	item.data = {"stat": &"attack", "count": 2}
+	_world.items.register(item)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _start()).is_equal("won")
+	assert_array(_world.heard).contains(["Joey used X Attack."])
+	assert_dict(joey.bag).is_equal({&"x_attack": 1})
 
 
 func test_the_money_won_stops_at_the_bag_s_most() -> void:

@@ -2609,7 +2609,8 @@ changes them.
   item), the forced one if any; a move whose procedure the engine lacks
   is not one (the reference never picks a move without its own class).
   None: Struggle.
-- **Each move weighed** on its target, a product, 1 to start:
+- **Each move weighed** on its target (its user for a move on its own
+  side: Recover, Reflect, Heal Bell), a product, 1 to start:
   - the power (level 1+): `0.75 + 0.125 × (1 + erf((power ×
     effectiveness − mean) / std))`, the reference's curve fitted once on
     the game's damaging moves (mean: their median × 1.5; std: √2 × the
@@ -2626,7 +2627,9 @@ changes them.
     already, is confused already): drawn from 0.15 to 0.5.
 - **The best is chosen**, a tie drawn. When every weight is equal (the
   wild AI), the draw is the one the wild AI makes now, one `randi_range`
-  over the usable moves: the seeded battles keep their draws.
+  over the usable moves: the seeded battles keep their draws (one move
+  alone takes no draw, as before). A wild Pokémon's status move
+  that can no longer work weighs less too (every level does so).
 - **The procedures' own weighing**, the reference's, for those the
   engine has (`battle/ai_weighing.gd`), each from a level: `heal` and
   `heal_weather` (1: `(1 − HP share) × 2`), `heal_bell` (1: 0.75 to 1
@@ -2635,7 +2638,11 @@ changes them.
   lengthens it, level 3), `multi_hit` and `2hits` (3: the power of every
   blow), `cantflee` and `foresight` (1: low if already on). A game adds
   its own: `Wildgrass.battles.register_ai_weighing(procedure, weighing,
-  level)`.
+  level)`, `weighing` a dictionary: `weigh` (`func(battle, move, user,
+  target) -> float`, in place of the kind's), `effectiveness` and
+  `power` (false when `weigh` counts them itself), `always` (true when
+  it counts below level 3). The highest level not above the AI's is
+  used; another of the same level is replaced, an empty one removes it.
 
 **Switching** (level 4+, `103 Switch.rb`):
 - the danger: the best weight of the player's moves seen used on it
@@ -2643,8 +2650,8 @@ changes them.
 - if its own best move weighs more than the danger, it stays; else each
   bench Pokémon is a choice weighing its best damaging move on the
   player's, among its moves;
-- not just after coming out: at once after 5 turns, else with a chance
-  `1 / floor(10 / turns^1.2)`; always allowed when every move weighs 0;
+- not just after coming out: with a chance `1 / floor(10 / turns^1.2)`
+  (one in 10, 4, 2 the first three turns, then always, with no draw); always allowed when every move weighs 0;
 - not when held (Wrap, Mean Look), as the player.
 - Words: "{title} {name} withdrew {pokemon}!" (18:31), then "sent out"
   (7a).
@@ -2658,8 +2665,9 @@ changes them.
   sleep, `1 − HP share / 4` poison and burn);
 - among its moves' weights; used in the items' place of the turn, with
   step 4's uses on its battler (`item_use_of`), after "{name} used
-  {item}." (18:34: the reference's line with the class, 18:36, lacks a
-  space in English).
+  {item}." (the player's `wg.battle.item.used`, 18:34, with the
+  trainer's name: the reference's line with the class, 18:36, lacks a
+  space in English). One that does nothing is not given back.
 - The item leaves its bag once chosen, as the reference's.
 - The `battle` config's `ai_boost_items`, `ai_heal_items` and
   `ai_cure_items` hold the reference's lists.
@@ -2948,6 +2956,7 @@ Chosen (Ludovic, 08/12): every proposal above.
 | Thief's line is read by the user's side alone ("Rattata stole the wild Pikachu's…" for a wild Rattata stealing the player's), and a Rough Skin or Iron Barbs target keeps its item even when the user survives. | The line by the two Pokémon's sides; Rough Skin and Iron Barbs only when the user falls, with step 6 (step 5f). |
 | Trick swaps when only one side's item can change hands (a Choice Scarf for Giratina's Griseous Orb). | It fails when either can't (step 5f). |
 | U-turn reads the Red Card on its user, not its target. | The target's, with step 6's items. |
+| The AI weighs Reflect (Light Screen) low when every foe has a physical (special) move, the test turned around. | Low when no foe has one (step 7b). |
 
 ## Not here
 
