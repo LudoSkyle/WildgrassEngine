@@ -32,6 +32,16 @@ static func use_up(
 		holder.kept_item = &""
 
 
+## `battler` eats `berry`: its use (as the bag's in a battle), no move
+## chosen (Pluck, Persim Berry).
+static func eat(battle: WgBattle, battler: WgBattler, berry: WgItem) -> void:
+	var use := battle.procedures.item_use_of(berry.kind)
+	if use.is_empty():
+		return
+	var used: Callable = use["use"]
+	used.call(battle, battler, berry, -1)
+
+
 ## The HP a Rocky Helmet takes from `battler` touching its holder: 1/6 of
 ## its max HP, at least 1 (step 6f; Magician reads it).
 static func helmet_damage(battler: WgBattler) -> int:
@@ -42,8 +52,10 @@ static func helmet_damage(battler: WgBattler) -> int:
 ## True if `holder`'s item can change hands by `launcher` (Thief, Trick,
 ## Pluck, Pickpocket; the holder itself giving its own): able to fight,
 ## holding one, not one the `battle` config's `held_for_good` or
-## `held_by_species` keeps on it; a Sticky Hold keeps it from any other
-## launcher not breaking the mold (step 6e'''a). Later: a Substitute.
+## `held_by_species` keeps on it, nor its own Mega Stone (its form's
+## evolution by that `mega` item, step 6fc); a Sticky Hold keeps it from
+## any other launcher not breaking the mold (step 6e'''a). Later: a
+## Substitute.
 static func can_lose(battle: WgBattle, holder: WgBattler, launcher: WgBattler) -> bool:
 	if not holder.is_alive() or holder.held_item.is_empty():
 		return false
@@ -51,6 +63,7 @@ static func can_lose(battle: WgBattle, holder: WgBattler, launcher: WgBattler) -
 	if (
 		item in battle.config.held_for_good
 		or item in battle.config.held_by_species.get(String(holder.pokemon.species), [])
+		or _own_mega_stone(holder)
 	):
 		return false
 	return (
@@ -246,3 +259,14 @@ static func _mist(battle: WgBattle, battler: WgBattler, item: WgItem, _move: int
 	battle.say("wg.battle.mist" + ("" if battler.side == 0 else ".foe"))
 	_ItemRules.change_friendship(battler.pokemon, item.data)
 	return true
+
+
+static func _own_mega_stone(holder: WgBattler) -> bool:
+	var form := holder.form_data()
+	if form == null:
+		return false
+	for evolution: Dictionary in form.evolutions:
+		for condition: Dictionary in evolution.get("conditions", []):
+			if condition.get("type") == "mega" and str(condition.get("value")) == holder.held_item:
+				return true
+	return false

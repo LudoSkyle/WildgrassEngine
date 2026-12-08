@@ -2664,6 +2664,24 @@ msgstr "The wild {pokemon}’s move is no longer disabled!"
 msgid "wg.battle.disable_ended.foe"
 msgstr "The opposing {pokemon}’s move is no longer disabled!"
 
+msgid "wg.battle.quick_claw"
+msgstr "{pokemon}’s {item} let it move first!"
+
+msgid "wg.battle.quick_claw.wild"
+msgstr "The wild {pokemon}’s {item} let it move first!"
+
+msgid "wg.battle.quick_claw.foe"
+msgstr "The opposing {pokemon}’s {item} let it move first!"
+
+msgid "wg.battle.white_herb"
+msgstr "{pokemon} returned its status to normal using its {item}!"
+
+msgid "wg.battle.white_herb.wild"
+msgstr "The wild {pokemon} returned its status to normal using its {item}!"
+
+msgid "wg.battle.white_herb.foe"
+msgstr "The opposing {pokemon} returned its status to normal using its {item}!"
+
 msgid "wg.battle.fled"
 msgstr "{pokemon} fled from battle!"
 

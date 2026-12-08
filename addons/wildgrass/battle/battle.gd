@@ -605,11 +605,12 @@ func _action(battler: WgBattler, choice: WgBattleChoice) -> Dictionary:
 		"priority": _BattleField.priority_of(self, battler, move) if move != null else 0,
 		"speed": _BattleFormulas.stat_of(self, battler, &"speed"),
 		"tie": random.randf(),
+		"first": _BattleField.first_in_priority(self, battler, move) if move != null else [],
 	}
 
 
-## Switches first, then items, then moves by priority, then speed; a tie
-## drawn.
+## Switches first, then items, then moves by priority, then the ones an
+## effect lets go first (Quick Claw), then speed; a tie drawn.
 static func _before(a: Dictionary, b: Dictionary) -> bool:
 	var bracket_a: int = BRACKETS.get(a["choice"].kind, 2)
 	var bracket_b: int = BRACKETS.get(b["choice"].kind, 2)
@@ -617,6 +618,10 @@ static func _before(a: Dictionary, b: Dictionary) -> bool:
 		return bracket_a < bracket_b
 	if a["priority"] != b["priority"]:
 		return a["priority"] > b["priority"]
+	var first_a: Array = a["first"]
+	var first_b: Array = b["first"]
+	if first_a.is_empty() != first_b.is_empty():
+		return not first_a.is_empty()
 	if a["speed"] != b["speed"]:
 		return a["speed"] > b["speed"]
 	return a["tie"] < b["tie"]
@@ -652,6 +657,8 @@ func _act(action: Dictionary) -> void:
 		return
 	if battler.side == 0:
 		flee_tries = 0
+	var first: Array = action["first"]
+	events.append_array(first)
 	_acting = battler
 	use_move(battler, move, choice.move, choice.target_side, choice.target_position)
 	_acting = null
