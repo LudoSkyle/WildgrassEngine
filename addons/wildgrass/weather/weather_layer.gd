@@ -25,6 +25,8 @@ var power := 9
 var sprites: Array[Sprite2D] = []
 var tiles: Array[Sprite2D] = []
 var tone_rect: ColorRect
+## The weather's own particle scene, drawn; null without one.
+var scene: Node2D
 
 var _places: PackedVector2Array = []
 var _lives: PackedFloat64Array = []
@@ -35,6 +37,7 @@ var _tile_origin := Vector2.ZERO
 var _pulse := 0.0
 var _pulse_way := 1.0
 var _rng := RandomNumberGenerator.new()
+var _scene_from: PackedScene
 
 
 func _init() -> void:
@@ -95,6 +98,7 @@ func show_weather(next: WgWeather) -> void:
 	for tile in tiles:
 		tile.texture = picture
 		tile.modulate.a = share() if next.layer_by_power else 1.0
+	_show_scene(next.particles_scene if next != null else null)
 	_pulse = 0.0
 	_pulse_way = 1.0
 
@@ -125,7 +129,33 @@ func advance(delta: float) -> void:
 		sprites[rank].modulate.a = _shown[rank]
 	if not tiles.is_empty():
 		_drift(delta)
+	if scene != null:
+		scene.position = view.position
 	_tone(delta)
+
+
+## The weather's own scene drawn, kept if it is the one already drawn, so a
+## rain goes on falling from map to map; its emitters given the power's share.
+func _show_scene(packed: PackedScene) -> void:
+	if scene != null and packed != _scene_from:
+		scene.queue_free()
+		scene = null
+	_scene_from = packed
+	if packed != null and scene == null:
+		var made := packed.instantiate()
+		scene = made as Node2D
+		if scene == null:
+			made.free()
+			return
+		scene.position = view.position
+		add_child(scene)
+	if scene == null:
+		return
+	var nodes: Array[Node] = scene.find_children("*", "", true, false)
+	nodes.append(scene)
+	for node in nodes:
+		if &"amount_ratio" in node:
+			node.set(&"amount_ratio", share())
 
 
 ## Particle `rank` born again: a splash anywhere in the view, a drop where it
