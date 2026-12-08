@@ -137,7 +137,8 @@ Wildgrass.bag.find(["p", "o", "t"])   # held, named with "pot": [&"potion", &"su
 - `add()` refuses what would go past `max_count`, or past 1 for an item not
   consumed, rather than adding part of it. Money stops at `max_money` and 0.
 - `receive()` is how the player gets an item, whatever gives it: `[give]`, a
-  ball on a map, a script's `add_item`, a quest's earning. Added, it emits
+  ball on a map, a script's `give_item` or Studio's `add_item`, a quest's
+  earning. Added, it emits
   `given`; refused (unknown, full), it adds nothing, logs nothing and returns
   false, and the caller says so its own way (`[give]` logs it, a ball says
   `full_text`, a script its text). `add()` is the bag's own change, silent.
