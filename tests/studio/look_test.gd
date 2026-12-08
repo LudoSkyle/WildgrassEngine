@@ -432,6 +432,89 @@ func test_the_speaker_s_window_takes_a_frame_s_skin_for_one_message_then_studio_
 	assert_array(window.call()).is_equal(["StudioName", 16.0])
 
 
+func _studio_box_with_frames() -> void:
+	_world.config.register(&"look", WgStudioLookConfig, "look")
+	_world.sandbox.write_json(
+		"config/look.json",
+		{
+			"skins_folder": _skins,
+			"fonts_folder": _world.sandbox.root + "Fonts/",
+			"frames": [{"skin": "message", "name": "X/Y"}, {"skin": "m_1", "name": "Gold"}]
+		}
+	)
+	_world.screens.set_scene(
+		&"message_box", "res://addons/wildgrass/studio/look/studio_message_box.tscn"
+	)
+
+
+# As the reference's city picture: at the frame's top left inside its
+# builder's margins (16, 8), the text 60 + 2 pixels right of it, its shadows
+# too; gone with the next message.
+func test_an_inset_stands_at_the_frame_s_corner_as_a_city_s_picture() -> void:
+	_studio_box_with_frames()
+	var city := ImageTexture.create_from_image(Image.create(60, 32, false, Image.FORMAT_RGBA8))
+	for place: String in ["bottom", "top"]:
+		_world.dialogue.say("Library.", {"inset": city, "style": "m_1", "place": place})
+		await get_tree().process_frame
+		var box := _world.dialogue.box as WgStudioMessageBox
+		var frame := (box.get_node("Frame") as Control).get_global_rect()
+		var inset := (box.get_node("Inset") as Control).get_global_rect()
+		assert_that(inset).is_equal(Rect2(frame.position + Vector2(16, 8), Vector2(60, 32)))
+		assert_float(frame.position.y).is_equal(190.0 if place == "bottom" else 2.0)
+		var text := box.get_node("Frame/Margin/Text") as Control
+		var shadow := text.get_node("Shadow10") as Control
+		for written: Control in [text, shadow]:
+			assert_float(written.get_theme_stylebox(&"normal").get_margin(SIDE_LEFT)).is_equal(62.0)
+		box.advance(10.0)
+		_press("ui_accept")
+		_world.dialogue.say("Plain.")
+		assert_bool((box.get_node("Inset") as CanvasItem).visible).is_false()
+		assert_bool(shadow.has_theme_stylebox_override(&"normal")).is_false()
+		box.advance(10.0)
+		_press("ui_accept")
+		_world.dialogue.close()
+		await get_tree().process_frame
+
+
+# A script's skin no frame names (`m_21`): its frame, its speaker's window
+# and its choices cut as the frames' are; the theme's again after.
+func test_a_skin_no_frame_names_dresses_the_box_s_windows_for_its_message() -> void:
+	Image.create(44, 22, false, Image.FORMAT_RGBA8).save_png(_skins + "m_21.png")
+	_studio_box_with_frames()
+	_world.dialogue.ask(
+		"Which?", ["One", "Two"], {"style": "m_21", "speaker_style": "m_21", "speaker": "Malo"}
+	)
+	await get_tree().process_frame
+	var box := _world.dialogue.box as WgStudioMessageBox
+	box.advance(10.0)
+	await get_tree().process_frame
+	var look := Look.config_of(_world.config)
+	var windows: Array[Control] = []
+	for path: String in ["Frame", "Speaker", "Choices"]:
+		windows.append(box.get_node(path) as Control)
+	var skinned := func() -> Array:
+		var found := []
+		for window in windows:
+			var panel := window.get_theme_stylebox(&"panel") as StyleBoxTexture
+			found.append(panel.texture if panel != null else null)
+		return found
+	var m_21 := Look.skin(look, "m_21")
+	# Made once for the look.
+	assert_object(Look.window(look, "m_21")).is_same(Look.window(look, "m_21"))
+	assert_array(skinned.call()).is_equal([m_21, m_21, m_21])
+	(
+		assert_float(
+			(windows[2].get_theme_stylebox(&"panel") as StyleBoxTexture).content_margin_right
+		)
+		. is_equal(26.0)
+	)
+	_press("ui_accept")
+	_world.dialogue.say("Plain.", {"speaker": "Malo"})
+	for window in windows:
+		assert_bool(window.has_theme_stylebox_override(&"panel")).is_false()
+	assert_object(skinned.call()[0]).is_same(Look.skin(look, "message"))
+
+
 func _ask_studio(choices: Array, answer: Array) -> void:
 	answer[0] = await _world.dialogue.ask("Which?", choices)
 
