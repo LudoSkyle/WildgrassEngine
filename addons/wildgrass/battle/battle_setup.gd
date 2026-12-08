@@ -6,6 +6,9 @@ extends RefCounted
 var kind: StringName = &"wild"
 ## The player's Pokémon (side 0), then the foe's (side 1), in party order.
 var sides: Array[Array] = [[], []]
+## The foe's trainer (step 7; two at step 8): its words, its money; none,
+## a wild battle's words.
+var trainers: Array[WgTrainer] = []
 ## The player may run away.
 var can_flee := true
 ## Losing does not send the player back (step 3).

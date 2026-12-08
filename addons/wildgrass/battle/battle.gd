@@ -22,6 +22,7 @@ const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experie
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleItems := preload("res://addons/wildgrass/battle/battle_items.gd")
+const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
 
 ## The statuses a Pokémon keeps, and their effects.
 const STATUS_EFFECTS: Dictionary[StringName, GDScript] = {
@@ -77,6 +78,8 @@ var turn := 0
 ## &"" while it goes on; then `won`, `lost`, `fled`, `caught` (step 4),
 ## `blown_away` (a wild Pokémon roared away, step 5f).
 var result: StringName = &""
+## The money won from the trainer once won (step 7).
+var prize := 0
 ## The player's tries to run away since its Pokémon last attacked.
 var flee_tries := 0
 ## Each side's battlers, in party order.
@@ -160,12 +163,9 @@ func seed_all(value: int) -> void:
 func start() -> Array[WgBattleEvent]:
 	var foe := _first_able(1)
 	if foe != null:
+		_BattleTrainer.challenge(self)
 		_send_out(foe, 0)
-		var species := foe.pokemon.species_data()
-		say(
-			"wg.wild.appeared",
-			{"name": species.name if species != null else String(foe.pokemon.species)}
-		)
+		_BattleTrainer.came(self, foe, true)
 	var own := _first_able(0)
 	if own != null:
 		_send_out(own, 0)
@@ -848,6 +848,7 @@ func _end_turn() -> void:
 		if next != null:
 			foe.position = -1
 			_send_out(next, 0)
+			_BattleTrainer.came(self, next)
 			_BattleField.enter(self, foe, next)
 	_check_over()
 
@@ -908,6 +909,7 @@ func _able(side: int) -> bool:
 
 func _finish(how: StringName) -> void:
 	result = how
+	_BattleTrainer.finish(self, how)
 	if how != &"lost":
 		_BattleItems.gather_honey(self)
 	write_back_party()

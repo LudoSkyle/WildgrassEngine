@@ -99,7 +99,7 @@ The reference's behaviour is in three reports outside the repository:
 | 4 | **The bag in battle, catching** (after the event items' merge, which changes the bag): the bag's battle mode, healing items, X items, balls and the catch, the nickname, the boxes (a full party sends the Pokémon to a box; the PC's screen is its own feature) | the player catches a wild Pokémon |
 | 5 | **The common procedures**: the 58 the sample uses for 2 moves or more (528 of its 728 moves): multi-hit, recoil, drain, two-turn moves, recharging, protection, binding, healing, one-hit KOs, weather and terrain moves… | most moves do what they say |
 | 6 | **Weather, abilities and held items in battle**: those of the sample's wild and trainers' Pokémon first, then the rest by batches | Intimidate, Leftovers, rain… |
-| 7 | **Trainers**: their data, sight and walking up, the trainer AI (its seven levels), switching, their words, money won, a battle that may be lost | the route's trainers |
+| 7 | **Trainers**: their data, sight and walking up, the trainer AI (its seven levels), switching, their words, money won, a battle that may be lost | the `play` judge fights a trainer it declares; the route's trainers come with their data at step 10 |
 | 8 | **Doubles**: two against two, targets, an ally, two trainers, two wild Pokémon (it reads `others` from the encounter, feature 31; seen in the Pokédex when shown) | the arena's double battles, the two wild double groups |
 | 9 | **Studio's battle look**: the sample's pictures and positions, its transitions, its experience screen | the battle looks as in Studio |
 | 10 | **Studio's trainers and the battle words**: the trainers imported; the engine's battle words in GDScript for a developer's scripts (`start_trainer_battle` and its variants, `trainer_eye_sequence`, `call_battle_wild`, the result switches); the sample's battle scripts written by hand (feature 22b); common event 3's Nuzlocke branch | every battle of the sample starts as in Studio |
@@ -1583,7 +1583,8 @@ Words: `dragged_out`, `stole` (`.from_foe`, `.wild`, `.foe`),
   `blown_away` (the reference: the player's fleeing code). The screen
   fades out as after a win, with no words, as the reference's.
 - A trainer's Pokémon leaving or coming says nothing yet: a trainer's
-  words come with step 7.
+  words come with step 7 (7a: "sent out"; 7b: "withdrew", and who comes
+  chosen by the AI).
 - Trick fails when either item can't change hands (the remontée); the
   reference fails only when neither can.
 - Thief's line names the two Pokémon by their sides (the remontée); the
@@ -2486,6 +2487,312 @@ reference is wrong*). Numbers follow the reference (decision 1).
   reference can crash on a Struggle-only history.
 - Quick Claw can act for every battler (step 1's choice).
 
+## Step 7 — trainers
+
+A trainer sees the player, walks up, speaks, and fights with its own
+Pokémon, its own bag and its own mind; the player wins money, or loses
+it. Step 7 is the engine's: a game made in Godot alone gets its
+trainers. Studio's trainers are imported at step 10, with the words of
+its scripts (`start_trainer_battle`, `trainer_eye_sequence`); until then
+the sample gets the battle's words, and its `play` judge fights a
+trainer it declares itself.
+
+Doubles (two trainers, an ally, a lone trainer fighting double) are step
+8; Mega Evolution by the AI and battle scripts, step 11.
+
+Four batches, one PR each, in this order:
+
+| # | Batch | What |
+|---|---|---|
+| 7a | **The trainer and its battle** | `WgTrainer`, read at start; `start_trainer()`; its words as it starts, sends a Pokémon out, ends; the money won and lost |
+| 7b | **The AI** | the seven levels as the reference's: the moves weighed, a switch, an item from the trainer's bag, who comes after a faint; the wild AI is level 0 |
+| 7c | **The screen and the event** | the trainer on the screen (in, out, back at the end), its musics, the "switch?" question and the `battle_style` option; the `trainer_battle` event command |
+| 7d | **Sight and walking up** | the sight's walls (two remontées), the `trainer_sight` command: the "!", the eye music, the walk that stops when blocked, the line |
+
+### Batch 7a: the trainer and its battle
+
+**`WgTrainer`, a resource a game declares** (`battle/trainer.gd`), in the
+paths' `trainers` folder (`<id>.tres`), read at start with the other
+data (`Wildgrass.data`): fourteen small files in the sample, so a battle
+reads nothing as it starts.
+
+| Field | What | The reference's (Studio's) |
+|---|---|---|
+| `id` | its id | `dbSymbol` |
+| `title` | its class, a key or words (`"Youngster"`) | `classSymbol`'s class, file 78 |
+| `name` | its name, a key or words | file 62 |
+| `party` | its Pokémon, rows of the maker's options: `species`, `level` (or `min_level` and `max_level`, drawn), `form`, `shiny` or `shiny_rate`, `gender`, `nature`, `ability`, `held_item`, `moves`, `ivs`, `evs`, `friendship`, `nickname`, `ball` | `party` |
+| `bag` | the items its AI may use, `{item: amount}` (7b) | `bagEntries` |
+| `ai` | its AI's level, 0 to 7 (7b) | `ai` |
+| `money` | the base of the money won: × the level | `baseMoney` |
+| `won_text`, `lost_text` | what it says once the player won, once the player lost; a key or words; empty: nothing | files 48 and 47 |
+| `picture` | its picture in battle (7c) | `resources.sprite` |
+| `music`, `won_music`, `lost_music`, `eye_music` | its battle's music, once the player won, once the player lost, as it spots the player (7c, 7d); empty: the `audio` config's | `resources.musics` |
+
+- The texts are from the player's side, as `battle.result`: `won_text` is
+  the reference's `defeat_text`.
+- The catalog: `Wildgrass.battles.trainers` (`find(id)`, `register()`,
+  `add_source()`, `ids()`), as the species'. A source is how step 10
+  gives Studio's.
+- `battles.gd` is the service's face: `start_trainer()` is its 21st
+  public method (the lint's limit lifted with its reason, as the
+  party's). The trainers' catalog is its own small object, and the
+  service's player (`battles.trainer`, the `WgTrainerService`) is
+  renamed `battles.player`, so `trainer` and `trainers` are not side by
+  side.
+- `double` (a lone trainer fighting two at a time) comes with step 8.
+
+**Starting.** `await Wildgrass.battles.start_trainer(id, options)`, its
+result (`won`, `lost`; `&""` if it could not be played):
+- `options`: `can_lose` (false); 7c adds `music`.
+- The trainer's Pokémon are made fresh each battle by the maker, as the
+  reference's (`to_creature` at each battle): a level range draws again,
+  a shiny rate draws again. Its bag is copied (7b): what it uses comes
+  back next time.
+- No battle against an unknown trainer, one with no Pokémon, or with no
+  Pokémon able to fight in the party: logged, `&""`, the event goes on.
+- Running away is refused (step 1), a ball is blocked (step 4), the
+  experience is × 1.5 (step 3).
+- `WgBattleSetup.trainers` holds the foe's trainer (one until step 8);
+  `kind` is `trainer`. A setup with no trainer (a test, a script's own
+  battle) says a wild Pokémon's words and uses the AI of level 0.
+
+**The start, in the logic** (the screen plays them, 7c):
+1. "You are challenged by {title} {name}!" (18:8,
+   `wg.battle.trainer.challenge`).
+2. "{title} {name} sent out {pokemon}!" (18:15,
+   `wg.battle.trainer.sent_out`).
+3. The player's "Go! {pokemon}!" as now.
+
+**A fainted foe's replacement**, at the end of the turn as now, says
+"{title} {name} sent out {pokemon}!" too: the class is kept, as the main
+games' (the reference says the name alone after the start, 18:18).
+
+**The end.**
+- **Won**: "You defeated {title} {name}!" (18:46), the trainer's
+  `won_text`, then "{player} received ${money} for winning!" (18:60),
+  unless the money is 0.
+- **The money won**, as the reference's: the trainer's `money` × the
+  level of its Pokémon last on the field, × 2 if one of the player's
+  Pokémon that met a foe holds one of the `battle` config's
+  `prize_items` (`amulet_coin`, `luck_incense`). It goes to the bag (at
+  most the `bag` config's `max_money`; the reference has no limit).
+  Happy Hour and Pay Day add theirs when their procedures come.
+- **Lost**: the trainer's `lost_text`, then step 3's lines, "{player}
+  gave ${money} to the winner..." (18:58) in place of "panicked and
+  dropped" (18:57); the money lost as step 3's.
+- **Lost, `can_lose`**: the trainer's `lost_text`; no money lost, no
+  lines, nobody sent back, as the reference's.
+- A trainer beaten is no quest's objective by itself: the reference's
+  `beat_npc` is written by a script, the engine's
+  `Wildgrass.quests.record(&"beat_npc", …)`.
+
+### Batch 7b: the AI
+
+**The levels, as the reference's** (`200 GenericAI.rb`): what each sees
+and may do. The `battle` config's `ai_levels` holds them, so a game
+changes them.
+
+| Level | Sees or may | The reference's trainers |
+|---|---|---|
+| 0 | nothing: a move at random | wild |
+| 1 | the power | youngster |
+| 2 | + the effectiveness | bird keeper |
+| 3 | + the move's kind (its own weighing) | sailor |
+| 4 | + Mega Evolution (step 11), switching, items (boosts) | gambler |
+| 5 | + choosing the target (doubles, step 8) | boss |
+| 6 | + healing (an item at `ai_heal_threshold` of its HP or less, 10 %) | gym leader |
+| 7 | + reading the moves the player's Pokémon used (to switch) | champion |
+
+**A choice, as the reference's** (`100 Base.rb`, `101 MoveActionFor.rb`):
+- **The moves it can use**: PP left, not refused (Disable, a Choice
+  item), the forced one if any; a move whose procedure the engine lacks
+  is not one (the reference never picks a move without its own class).
+  None: Struggle.
+- **Each move weighed** on its target, a product, 1 to start:
+  - the power (level 1+): `0.75 + 0.125 × (1 + erf((power ×
+    effectiveness − mean) / std))`, the reference's curve fitted once on
+    the game's damaging moves (mean: their median × 1.5; std: √2 × the
+    larger of 20 and 1.5 × their 10th to 90th percentiles' gap ÷
+    2.5631), 0 if immune. A status move: `exp((sent − turn + 1) / 10) ×
+    effectiveness × 0.85`, less each turn since it came out; at level 3+
+    a procedure with its own weighing gives the effectiveness alone;
+  - the effectiveness (level 2+, inside the power): STAB × the type
+    factor; a status move 1, or 0 if immune; below level 2, 1;
+  - its kind (level 3+, or a weighing that asks): `sqrt(attack /
+    defense)` by default (Sp. Atk / Sp. Def for a special move), the raw
+    stats; a status move 1; a procedure's own weighing (below);
+  - a status move whose statuses can no longer work (the target has one
+    already, is confused already): drawn from 0.15 to 0.5.
+- **The best is chosen**, a tie drawn. When every weight is equal (the
+  wild AI), the draw is the one the wild AI makes now, one `randi_range`
+  over the usable moves: the seeded battles keep their draws.
+- **The procedures' own weighing**, the reference's, for those the
+  engine has (`battle/ai_weighing.gd`), each from a level: `heal` and
+  `heal_weather` (1: `(1 − HP share) × 2`), `heal_bell` (1: 0.75 to 1
+  when one is cured), `reflect` (1: low if its wall is up), `weather`
+  and `terrain` (1: low if already on; × 1.1 with the item that
+  lengthens it, level 3), `multi_hit` and `2hits` (3: the power of every
+  blow), `cantflee` and `foresight` (1: low if already on). A game adds
+  its own: `Wildgrass.battles.register_ai_weighing(procedure, weighing,
+  level)`.
+
+**Switching** (level 4+, `103 Switch.rb`):
+- the danger: the best weight of the player's moves seen used on it
+  (level 7; else a draw from 0 to 1);
+- if its own best move weighs more than the danger, it stays; else each
+  bench Pokémon is a choice weighing its best damaging move on the
+  player's, among its moves;
+- not just after coming out: at once after 5 turns, else with a chance
+  `1 / floor(10 / turns^1.2)`; always allowed when every move weighs 0;
+- not when held (Wrap, Mean Look), as the player.
+- Words: "{title} {name} withdrew {pokemon}!" (18:31), then "sent out"
+  (7a).
+
+**Items** (level 4+, `104 Item.rb`), from the trainer's bag (a copy):
+- a boost (X Attack…, Dire Hit, Guard Spec.) that can work, weighed
+  `exp((sent − turn + 1) / 10) × 0.85`;
+- level 6+: a heal at `ai_heal_threshold` of its HP or less (the
+  reference's list), weighed `HP given / max HP × 2` (a share item: its
+  share × 2); a cure for its status (0.78 paralysis, 0.85 freeze, 0.76
+  sleep, `1 − HP share / 4` poison and burn);
+- among its moves' weights; used in the items' place of the turn, with
+  step 4's uses on its battler (`item_use_of`), after "{name} used
+  {item}." (18:34: the reference's line with the class, 18:36, lacks a
+  space in English).
+- The item leaves its bag once chosen, as the reference's.
+- The `battle` config's `ai_boost_items`, `ai_heal_items` and
+  `ai_cure_items` hold the reference's lists.
+
+**Who comes after a faint** (`request_switch`): the bench Pokémon whose
+best damaging move weighs most on the player's Pokémon, a tie drawn;
+every level does so, as the reference's. A trainer's Pokémon leaving in
+the middle of a turn (U-turn, Baton Pass) is replaced the same way, with
+its words: step 5f's "says nothing yet" is done.
+
+### Batch 7c: the screen and the event
+
+**The screen** (the engine's look; Studio's, step 9):
+- The trainer's `picture` stands where its Pokémon will; "You are
+  challenged by…" said, it leaves and its Pokémon comes out with "sent
+  out", as the reference's (its transition's slide is step 9's).
+- The party balls of both sides (each Pokémon: none, fainted, a status,
+  fine), shown while the player chooses, as the reference's.
+- Won: the trainer comes back, then its words and the money line.
+  Lost: it comes back, then its `lost_text`.
+
+**Musics** (the `audio` config's new roles, Studio's sound design by the
+Studio layer):
+- the battle: `start_trainer`'s `music`, else the trainer's, else
+  `trainer_battle` (`baseTrainerBattle`);
+- won: the trainer's `won_music`, else `trainer_victory`
+  (`baseTrainerDefeatBattle`); the reference plays the wild one there
+  (remontée);
+- lost: the trainer's `lost_music`; none: the battle's goes on, as the
+  reference's.
+
+**"Switch?"** (18:21): when the trainer's Pokémon fainted at the end of
+a turn, the battle single, the player's Pokémon alive with another able
+one, "{title} {name} is about to send in {pokemon}. Will you switch
+your Pokémon?", yes or no (yes first); yes opens the party, which may be
+cancelled. The player's switch comes first. The `battle_style` option
+(feature 10: "Switch", "Set"; Studio's words 42:12 to 15) turns it off;
+on by default, as the reference's.
+
+**`WgEventTrainerBattle`** (`trainer_battle`), the reference's
+`start_trainer_battle`: `trainer` (an id), `can_lose` (false), `music`
+(none), `disable` (the local switch turned off as it starts, `A`),
+`enable` (the one turned on when won, `B`); empty: none; neither
+changes when no battle was played. The event waits
+for the battle and stops after a defeat that sends the player back
+(step 3), as a wild battle's (one `meet()` of the run for both).
+- So a trainer beaten for good shows its page `B`; a trainer that won
+  is back at its first page, sees the player again, and fights again,
+  as the reference's.
+
+### Batch 7d: sight and walking up
+
+**The sight** (`event_sight.gd`, feature 21's `sees_player`), the
+reference's rule kept where it is right:
+- the player within `reach` cells ahead, on the watcher's level; the
+  action key pressed facing it, as now;
+- **on a line**: going ahead, nothing stops the sight before the player;
+- **in a band** (`side` > 0): the same on the player's own line, and the
+  way across to that line clear. The reference sees through walls in a
+  band (`player_spotted_rect?` replaces the cell blocked by the
+  player's): a wall in the way now stops it.
+- **The watcher's "through" flag does not count**: walls and characters
+  stop the sight. The reference's through event never sees on a line
+  (its way is never blocked), and always sees in a band.
+- **No Pokémon able to fight**: nothing is seen. The reference sees the
+  player, starts no battle, and its trainer sees the player again and
+  again.
+
+**`WgEventTrainerSight`** (`trainer_sight`), the reference's
+`trainer_eye_sequence`:
+1. The event turns to the player.
+2. Unless it already stands next to the player (the player spoke to it):
+   the `exclamation` sound (Studio's `defaultExclamation`) and the
+   `exclamation` emotion over it (feature 18's particles), 54 frames, as
+   the reference's.
+3. The eye music: the command's `music`, else its `trainer`'s
+   `eye_music`, else the `audio` config's `trainer_eye` (Studio's
+   `defaultEye`); it plays over the map's, which comes back after the
+   battle. None: the map's goes on.
+4. It walks toward the player, a step at a time, the longer way first,
+   the other when blocked, until next to the player. **Blocked both
+   ways, it stops where it is** and the sequence goes on; the
+   reference's loop never ends and the game freezes.
+5. Both face each other; its `text` is said (a key or words).
+
+The player can't move meanwhile (an autorun page, as the reference's).
+
+### Step 7's choices
+
+Seen by the player, sent to Ludovic (08/12):
+1. A wall stops a trainer's sight in a band, as on a line (the reference
+   sees through it); a "through" trainer sees as any other (the
+   reference's never sees ahead and always sees in a band).
+2. A trainer blocked as it walks up stops and speaks there; the
+   reference's game freezes.
+3. The trainer's class is said each time ("Youngster Joey sent out…",
+   "withdrew…"), as the main games; the reference says it at the start
+   only. Its item's line names it alone (Studio's line with the class is
+   broken in English).
+4. The victory music against a trainer is the trainer's
+   (`baseTrainerDefeatBattle`); the reference plays the wild one.
+5. The AI levels as the reference's: level 1 trainers (most of the
+   route's) use no item and never switch; their bags (Lucie's Super
+   Potion, Robin's Full Heal) stay full.
+6. The wild AI is level 0 as before; it never picks a move the engine
+   can't do.
+7. The money won is limited by the bag's `max_money`, as the main games.
+8. "Switch?" on by default, with its `battle_style` option.
+
+Chosen (Ludovic, 08/12): every proposal above.
+
+### Tests
+
+- 7a: a trainer found, registered, read from its folder and from a
+  source; its party made fresh (a range drawn again); no battle with an
+  unknown trainer, no Pokémon, no able Pokémon; the words in order (start,
+  replacement, won, lost, `can_lose`); the money (× level, × 2 by each
+  prize item, only when its holder met a foe, 0 says nothing, the bag's
+  limit); a setup of kind `trainer` with no trainer says a wild one's
+  words; the Studio layer's lines (French in the singular); mutations.
+- 7b: each level's weighing against hand-computed values (the curve on a
+  small move list, each factor alone), the tie drawn and the wild AI's
+  draw kept, each procedure's weighing, switching (danger, the chance by
+  turns, held), items (boost, heal under the threshold, cure, the bag's
+  copy), `request_switch`; mutations.
+- 7c: the screen's order of words and pictures, the musics, the question
+  (yes, no, cancelled, its conditions), the option; the event command
+  (switches A and B, `can_lose`, stopping after a defeat).
+- 7d: sight on a line and in a band with walls and characters, through,
+  the walk (straight, around, blocked), the sound, the emotion, the
+  music, the line.
+- The sample: the `play` judge fights a trainer it registers.
+
 ## Decisions for Ludovic
 
 1. **Which numbers by default?** The reference mixes older games' numbers.
@@ -2613,6 +2920,9 @@ reference is wrong*). Numbers follow the reference (decision 1).
 | An unknown move procedure does nothing, silently, and the AI never picks it. | Logged once; it hits as `basic`, or fails. |
 | A trainer walking up to the player, blocked, freezes the game. | It stops where it is blocked (step 7). |
 | A trainer's sight band (`player_spotted_rect?`) sees through walls. | Walls block it (step 7). |
+| A trainer whose event goes through never sees the player ahead, and always sees in a band. | Its "through" flag does not count for its sight (step 7). |
+| The victory music against a trainer is the wild one's: the system's battle end music falls back to it before the trainers' is read. | The trainer's, else `trainer_victory` (step 7). |
+| A trainer's class is said at the start only; its replacement, its recall and its item name it alone, though Studio has the lines with the class. | The class each time, as the main games; its item's line alone, Studio's with the class lacking a space in English (step 7). |
 | A multi-hit move says its effectiveness only at the planned last blow: a target fainted before it hears none. | Said at the last blow landed (step 5). |
 | "Hit 3 time!": the English plural of the hits' count is read from a value left by the battle's start. | The plural from the count (step 5). |
 | A fainted target's words come before "A critical hit!" and the effectiveness. | The blow's words, then the faint (step 5). |

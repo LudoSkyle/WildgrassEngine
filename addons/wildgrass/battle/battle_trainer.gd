@@ -1,0 +1,74 @@
+## A trainer's battle in the logic (feature 33, step 7), as the
+## reference's: the trainer's words as it starts, as it sends a Pokémon
+## out, as it ends, and the money won. A battle with no trainer in its
+## setup (a wild one, or one a test makes) says a wild Pokémon's words.
+## Each takes the battle.
+extends RefCounted
+
+
+## The trainer the player fights; null if none.
+static func trainer_of(battle: WgBattle) -> WgTrainer:
+	return battle.setup.trainers[0] if not battle.setup.trainers.is_empty() else null
+
+
+## Before its first Pokémon comes: "{title} {name} would like to battle!".
+static func challenge(battle: WgBattle) -> void:
+	var trainer := trainer_of(battle)
+	if trainer != null:
+		battle.say("wg.battle.trainer.challenge", _who(trainer))
+
+
+## The foe `battler` came: the trainer sent it out, else a wild Pokémon
+## appeared (`first`, the battle's start, only).
+static func came(battle: WgBattle, battler: WgBattler, first := false) -> void:
+	var trainer := trainer_of(battle)
+	if trainer != null:
+		var values := _who(trainer)
+		values["pokemon"] = battler.name()
+		battle.say("wg.battle.trainer.sent_out", values)
+	elif first:
+		var species := battler.pokemon.species_data()
+		battle.say(
+			"wg.wild.appeared",
+			{"name": species.name if species != null else String(battler.pokemon.species)}
+		)
+
+
+## The battle ended `how`. Won: "You defeated {title} {name}!", its
+## `won_text`, the money won (`battle.prize`) and its words. Lost: its
+## `lost_text` (the screen then says what the player loses).
+static func finish(battle: WgBattle, how: StringName) -> void:
+	var trainer := trainer_of(battle)
+	if trainer == null:
+		return
+	var values := _who(trainer)
+	values["player"] = battle.setup.player
+	if how == &"won":
+		battle.say("wg.battle.trainer.defeated", values)
+		if not trainer.won_text.is_empty():
+			battle.say(trainer.won_text, values)
+		battle.prize = prize(battle, trainer)
+		if battle.prize > 0:
+			values["money"] = battle.prize
+			battle.say("wg.battle.trainer.prize", values)
+	elif how == &"lost" and not trainer.lost_text.is_empty():
+		battle.say(trainer.lost_text, values)
+
+
+## The money won, as the reference's: the trainer's `money` times the level
+## of its Pokémon last on the field, twice if one of the player's Pokémon
+## that met a foe holds one of the `battle` config's `prize_items` (the
+## Amulet Coin).
+static func prize(battle: WgBattle, trainer: WgTrainer) -> int:
+	var last := battle.active(1)
+	if last == null:
+		return 0
+	var money := trainer.money * last.level
+	for own: WgBattler in battle.sides[0]:
+		if not own.met.is_empty() and String(own.held_item) in battle.config.prize_items:
+			return money * 2
+	return money
+
+
+static func _who(trainer: WgTrainer) -> Dictionary:
+	return {"title": trainer.title, "name": trainer.name}
