@@ -54,7 +54,11 @@ one that is not `true` or `false`, or that waits, is logged and is false.
 Compiling takes about 0.15 ms; a script that does not compile is logged
 once, with its map, event, page and command (its line n is the compiled
 class's line n + 3, as Godot's error says), and is skipped (a condition is
-false). Typing warnings (untyped declarations, unsafe access…) do not stop
+false). A map's scripts are compiled together, each an inner class of one
+script (see 21, *Scripts compiled ahead*): Godot's errors while they run
+give that script's lines, not the script's own; and one that does not
+compile has its error shown by each half holding it, before it is compiled
+alone and logged with its place as above. Typing warnings (untyped declarations, unsafe access…) do not stop
 a script, whatever the project's settings. A route step's script runs at
 once, its route not waiting for it; `this` is the moving event.
 
