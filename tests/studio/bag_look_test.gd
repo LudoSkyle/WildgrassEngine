@@ -135,9 +135,9 @@ func test_the_pictures_stand_where_the_reference_draws_them() -> void:
 	var screen := _open()
 	assert_that(_node(screen, "Pocket").position).is_equal(Vector2(15, 4))
 	assert_str((_node(screen, "Pocket/Name") as Label).text).is_equal("Medicine")
-	# Its box at (5, 6), 13 high; centred a pixel right (no font here: its
-	# ascent taken as its size).
-	assert_that(_node(screen, "Pocket/Name").position).is_equal(Vector2(6, 4))
+	# Its box at (5, 6), 87 wide, 13 high; centred by its ink (no font here:
+	# no ink, half the box; its ascent taken as its size).
+	assert_that(_node(screen, "Pocket/Name").position).is_equal(Vector2(48, 4))
 	assert_that(_node(screen, "Arrow").position).is_equal(Vector2(166, 72))
 	assert_that(_node(screen, "Scroll").position).is_equal(Vector2(309, 36))
 	assert_that(_node(screen, "Compact").position).is_equal(Vector2(9, 145))
