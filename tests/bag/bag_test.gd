@@ -96,15 +96,21 @@ func test_money_stays_between_zero_and_its_maximum() -> void:
 	assert_array(shown).is_equal([500, 300, 999999, 0])
 
 
-func test_a_gift_is_announced_and_a_refused_one_logged() -> void:
+func test_what_the_player_receives_is_announced_and_a_refusal_left_to_the_caller() -> void:
 	var gifts: Array[String] = []
 	_world.bag.given.connect(
 		func(id: StringName, count: int) -> void: gifts.append("%s %d" % [id, count])
 	)
-	assert_bool(_world.bag.give(&"bell")).is_true()
-	assert_bool(_world.bag.give(&"bell")).is_false()
+	assert_bool(_world.bag.receive(&"bell")).is_true()
+	# A second Bell does not fit; none, nor an unknown item, is received.
+	var refused := [
+		_world.bag.receive(&"bell"), _world.bag.receive(&"potion", 0), _world.bag.receive(&"none")
+	]
+	assert_array(refused).is_equal([false, false, false])
+	assert_array([_world.bag.count(&"bell"), _world.bag.count(&"potion")]).is_equal([1, 0])
 	assert_array(gifts).is_equal(["bell 1"])
-	assert_array(_world.logged).is_equal(["WARN bell x1 does not fit in the bag"])
+	var bag_lines := _world.logged.filter(func(line: String) -> bool: return line.contains("bag"))
+	assert_array(bag_lines).is_empty()
 
 
 func test_items_count_for_quests_and_quest_earnings_come_through_the_bag() -> void:
