@@ -61,7 +61,20 @@ func on_switch_event(_battle: WgBattle, _who: WgBattler, _with: WgBattler) -> vo
 	pass
 
 
+## Why `user` cannot use `move` (Choice items, Assault Vest, Disable):
+## the events to say when the player chooses it (a banner, words), never
+## said here; empty when it can. Asked of every battler on the field's
+## effects, as the menu, the AI and the choice ask (`move_refusal()` of
+## `battle_field.gd`, step 6f); refused, the move is left out, and with
+## none left, Struggle.
+func on_move_disabled_check(
+	_battle: WgBattle, _user: WgBattler, _move: WgMove
+) -> Array[WgBattleEvent]:
+	return []
+
+
 ## `user` tries to use `move`: `PREVENT` stops it (its message given).
+## Asked of the user's own effects only.
 func on_move_prevention_user(
 	_battle: WgBattle, _user: WgBattler, _targets: Array[WgBattler], _move: WgMove
 ) -> StringName:
