@@ -1,11 +1,10 @@
 extends GdUnitTestSuite
 
 # Growing a level (feature 29): a Pokémon's level and stats, the party's
-# `grow` (sound, message, the stats screen), the engine's screen and
-# Studio's look of it.
+# `grow` (sound, message, the stats screen), the engine's screen. Studio's
+# look of it: tests/studio/growing_look_test.gd.
 
 const World := preload("res://tests/support/walking_world.gd")
-const StudioLevelUp := preload("res://addons/wildgrass/studio/look/studio_level_up_screen.gd")
 
 var _world: World
 var _sheet: Texture2D
@@ -237,44 +236,6 @@ func test_the_screen_shows_each_stat_s_words_and_new_value_with_its_gain() -> vo
 		)
 		. is_true()
 	)
-
-
-func test_studio_s_window_where_the_reference_places_it_its_icon_moving() -> void:
-	var pichu := _pichu(10)
-	_world.screens.register(
-		&"level_up", "res://addons/wildgrass/studio/look/studio_level_up_screen.tscn"
-	)
-	var screen := (
-		_world.screens.open(
-			&"level_up",
-			{
-				"pokemon": pichu,
-				"before": [30, 20, 15, 18, 18, 25],
-				"after": [32, 21, 15, 19, 19, 27]
-			}
-		)
-		as WgLevelUpScreen
-	)
-	assert_object(screen).is_instanceof(StudioLevelUp)
-	var window := screen.get_node("Panel") as Panel
-	assert_array([window.position, window.size]).is_equal([Vector2(178, 60), Vector2(140, 180)])
-	var name_label := screen.get_node(screen.pokemon_name) as Label
-	var rows := screen.get_node(screen.stats).get_children()
-	assert_array([(screen.get_node(screen.icon) as Control).position, rows.size()]).is_equal(
-		[Vector2(16, 8), 6]
-	)
-	assert_float(name_label.position.x).is_equal(16 + 34 + 0.0)
-	var first := rows[0].get_node("Value") as Label
-	var last := rows[5].get_node("Value") as Label
-	assert_array([first.horizontal_alignment, last.position.y - first.position.y]).is_equal(
-		[HORIZONTAL_ALIGNMENT_RIGHT, 80.0]
-	)
-	var cut := (screen.get_node(screen.icon) as TextureRect).texture as AtlasTexture
-	var drawn := cut.region
-	# A drawing every 10 frames of 60, well: the second one after 0.2 s.
-	screen._process(0.2)
-	assert_array([drawn, cut.region]).is_equal([Rect2(0, 0, 16, 16), Rect2(16, 0, 16, 16)])
-	screen.close()
 
 
 ## Pichu evolves into Pikachu from level `level`.

@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 # stand, what they see, how they are drawn, follow, animate, wait and move,
 # the view, the trainer and the player's look.
 
-const World := preload("res://tests/support/studio_script_world.gd")
+const World := preload("res://tests/studio/support/studio_script_world.gd")
 const Moves := preload("res://tests/events/moves_test.gd")
 const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 
@@ -451,3 +451,75 @@ func _shadow_of() -> Sprite2D:
 	var shadow := Sprite2D.new()
 	shadow.name = "Shadow"
 	return shadow
+
+
+func test_a_route_s_step_wanders_and_is_put_as_studio_s_words_say() -> void:
+	var event := _world.event_at(Vector2i(5, 9), 3)
+	# The zone's ends either way round: columns 4 to 6, row 2; its centre
+	# (5, 2) is up.
+	_world.events.routes.run_step_script(event, "move_random_within_zone(6, 4, 2, 2)")
+	assert_bool(event.is_moving).is_true()
+	assert_that(event.facing).is_equal(Vector2i.UP)
+	# On the zone's right end: only a step left keeps it in.
+	var inside := _world.event_at(Vector2i(6, 2), 5)
+	for draw in 40:
+		if not inside.is_moving:
+			_world.events.routes.run_step_script(inside, "move_random_within_zone(6, 4, 2, 2)")
+	assert_bool(inside.is_moving).is_true()
+	assert_that(inside.facing).is_equal(Vector2i.LEFT)
+	var put := _world.event_at(Vector2i(2, 2), 4)
+	_world.events.routes.run_step_script(put, "moveto(7, 1)")
+	assert_that(put.cell).is_equal(Vector2i(7, 1))
+
+
+func test_a_route_s_step_wanders_on_its_system_tag_as_studio_s_words_say() -> void:
+	var tiles: TileSet = _world.tile_set
+	tiles.add_custom_data_layer()
+	tiles.set_custom_data_layer_name(tiles.get_custom_data_layers_count() - 1, "system_tag")
+	tiles.set_custom_data_layer_type(tiles.get_custom_data_layers_count() - 1, TYPE_STRING)
+	var source := tiles.get_source(0) as TileSetAtlasSource
+	source.get_tile_data(Moves.T.GRASS, 0).set_custom_data("system_tag", "grass")
+	Moves.T.layer(
+		_world.maps.current, tiles, {Vector2i(2, 4): Moves.T.GRASS, Vector2i(3, 4): Moves.T.GRASS}
+	)
+	var grazing := _world.event_at(Vector2i(2, 4), 3)
+	var off := _world.event_at(Vector2i(2, 7), 4)
+	var wander := "move_random_within_systemtag(SystemTags.TGrass)"
+	for draw in 40:
+		_world.events.routes.run_step_script(off, wander)
+		if not grazing.is_moving:
+			_world.events.routes.run_step_script(grazing, wander)
+	assert_bool(grazing.is_moving).is_true()
+	assert_that(grazing.facing).is_equal(Vector2i.RIGHT)
+	assert_bool(off.is_moving).is_false()
+	(
+		assert_bool(_world.holds("SystemTags.TGrass == 389 and SystemTags.Puddle == 403", off))
+		. is_true()
+	)
+
+
+func test_a_page_route_s_step_wandering_stands_its_frequency_between_steps() -> void:
+	var event := _world.event_at(Vector2i(2, 2), 3)
+	var page := World.EventTests.page()
+	page.sheet = _sheet
+	page.move_type = WgEventPage.MoveType.ROUTE
+	page.move_frequency = 3
+	page.move_route = WgMoveRoute.new()
+	page.move_route.repeat = true
+	var step := WgMoveStep.new()
+	step.kind = WgMoveStep.Kind.CALL
+	step.call = "move_random_within_zone(1, 3, 1, 3)"
+	page.move_route.steps.append(step)
+	event.pages = [page]
+	_world.events.refresh(event)
+	var moves := 0
+	var last := event.cell
+	# Frequency 3: 102 ticks standing, a step at speed 3 taking 16: two in 5 s.
+	for frame in 300:
+		_world.events.advance(1.0 / 60.0)
+		for walker in _world.walkers.all():
+			walker.advance(1.0 / 60.0)
+		if event.cell != last:
+			moves += 1
+			last = event.cell
+	assert_int(moves).is_equal(2)

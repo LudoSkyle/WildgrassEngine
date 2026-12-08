@@ -6,9 +6,10 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/walking_world.gd")
 const EngineWords := preload("res://tests/support/engine_words.gd")
 const Texts := preload("res://addons/wildgrass/texts/texts.gd")
+const WrittenKeys := preload("res://tests/support/written_keys.gd")
+const _Modules := preload("res://addons/wildgrass/core/modules/modules.gd")
 
 const ENGLISH := "res://tests/support/engine_words.en.po"
-const LIST := "res://docs/design/05b-text-keys.md"
 
 var _world: World
 
@@ -25,31 +26,6 @@ func after_test() -> void:
 	TranslationServer.set_locale("en")
 	_world.root.free()
 	_world.cleanup()
-
-
-## The keys written in the engine's scripts and scenes, sorted, once each;
-## a key built from a written start and an id (`"wg.debug.moment." + id`)
-## shows as that start.
-static func _keys_in(folder: String) -> Array[String]:
-	var found: Dictionary[String, bool] = {}
-	var pattern := RegEx.create_from_string('"(wg(?:\\.[a-z_]+)+\\.?)"')
-	for path in _files_in(folder):
-		for hit in pattern.search_all(FileAccess.get_file_as_string(path)):
-			found[hit.get_string(1)] = true
-	var keys: Array[String] = []
-	keys.assign(found.keys())
-	keys.sort()
-	return keys
-
-
-static func _files_in(folder: String) -> Array[String]:
-	var paths: Array[String] = []
-	for file in DirAccess.get_files_at(folder):
-		if file.ends_with(".gd") or file.ends_with(".tscn"):
-			paths.append(folder.path_join(file))
-	for sub in DirAccess.get_directories_at(folder):
-		paths.append_array(_files_in(folder.path_join(sub)))
-	return paths
 
 
 ## Every text a screen shows: labels, buttons, rich texts, tree cells.
@@ -130,25 +106,10 @@ func test_a_message_and_its_choices_say_a_key_s_text() -> void:
 
 
 func test_every_key_the_engine_writes_has_its_english_and_its_line_in_the_list() -> void:
-	var keys := _keys_in("res://addons/wildgrass")
+	# An import module's keys are its own (tests/studio/words_test.gd).
+	var keys := WrittenKeys.keys_in("res://addons/wildgrass", _Modules.folders())
 	assert_array(keys).contains(["wg.yes", "wg.menu.bag", "wg.save.question"])
-	var english := load(ENGLISH) as Translation
-	var listed := FileAccess.get_file_as_string(LIST)
-	var missing: Array[String] = []
-	for key: String in keys.filter(
-		func(written: String) -> bool: return not written.ends_with(".")
-	):
-		if String(english.get_message(key)).is_empty():
-			missing.append("no English: " + key)
-		if not listed.contains("`%s`" % key):
-			missing.append("not in the list: " + key)
-	for key: String in english.get_message_list():
-		var built := keys.any(
-			func(start: String) -> bool: return start.ends_with(".") and key.begins_with(start)
-		)
-		if not key.is_empty() and key not in keys and not built:
-			missing.append("written nowhere: " + key)
-	assert_array(missing).is_empty()
+	assert_array(WrittenKeys.missing(keys, load(ENGLISH) as Translation)).is_empty()
 
 
 func test_with_no_words_given_the_engine_s_screens_show_keys_and_no_english() -> void:

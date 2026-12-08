@@ -26,10 +26,13 @@ var _files: Dictionary[int, Dictionary] = {}
 var _warned: Dictionary[String, bool] = {}
 
 
+## Declares the `studio` config in `config_registry` if it was not.
 func _init(paths: _Paths, logger: _Log, config_registry: _ConfigRegistry) -> void:
 	_paths = paths
 	log = logger
 	_config = config_registry
+	if not _config.is_registered(&"studio"):
+		_config.register(&"studio", WgStudioConfig, "studio")
 
 
 ## Line `line` of file `file`, in the current language, else the fallback

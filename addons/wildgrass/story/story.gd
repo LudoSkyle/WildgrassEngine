@@ -21,6 +21,8 @@ static var _identifier := RegEx.create_from_string("^\\w+$")
 var _hooks: _Hooks
 var _maps: _Maps
 var _flags: Dictionary[StringName, bool] = {}
+## Flags another service keeps: `{flag: [read, write]}` (`hold_flag()`).
+var _held: Dictionary[StringName, Array] = {}
 var _values: Dictionary[StringName, Variant] = {}
 var _warned: Dictionary[String, bool] = {}
 ## True once a [reload] tag was reached, until the dialogue closes or a warp.
@@ -38,18 +40,37 @@ func _init(logger: _Log, hook_registry: _Hooks, maps_service: _Maps) -> void:
 
 
 func set_flag(flag: StringName) -> void:
-	if not _flags.has(flag):
+	if _held.has(flag):
+		_write_held(flag, true)
+	elif not _flags.has(flag):
 		_flags[flag] = true
 		changed.emit(flag)
 
 
 func clear_flag(flag: StringName) -> void:
-	if _flags.erase(flag):
+	if _held.has(flag):
+		_write_held(flag, false)
+	elif _flags.erase(flag):
 		changed.emit(flag)
 
 
 func has(flag: StringName) -> bool:
+	if _held.has(flag):
+		return bool((_held[flag][0] as Callable).call())
 	return _flags.has(flag)
+
+
+## Makes `flag` a view of what another service keeps: `read()` says whether
+## it is on, `write(on)` turns it; setting or clearing the flag writes it
+## there. The story keeps none of it, and saves none of it.
+func hold_flag(flag: StringName, read: Callable, write: Callable) -> void:
+	_held[flag] = [read, write]
+	_flags.erase(flag)
+
+
+## Gives `flag` back to the story, off.
+func release_flag(flag: StringName) -> void:
+	_held.erase(flag)
 
 
 ## Sets a value: a number or a text. `null` removes it.
@@ -135,6 +156,12 @@ func add_tags(dialogue: _Dialogue) -> void:
 	dialogue.closed.connect(_on_dialogue_closed)
 
 
+func _write_held(flag: StringName, on: bool) -> void:
+	if has(flag) != on:
+		(_held[flag][1] as Callable).call(on)
+		changed.emit(flag)
+
+
 func _flag_tag(flag: String) -> void:
 	set_flag(StringName(flag))
 
@@ -175,7 +202,8 @@ func restore(saved: Dictionary) -> void:
 	_flags.clear()
 	_values.clear()
 	for flag: Variant in saved.get("flags", []):
-		_flags[StringName(str(flag))] = true
+		if not _held.has(StringName(str(flag))):
+			_flags[StringName(str(flag))] = true
 	var values: Variant = saved.get("values", {})
 	if values is Dictionary:
 		for value_name: Variant in values:

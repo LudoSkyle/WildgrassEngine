@@ -281,7 +281,6 @@ func _register_configs() -> void:
 	config.register(&"map", WgMapConfig, "map")
 	config.register(&"movement", WgMovementConfig, "movement")
 	config.register(&"dialogue", WgDialogueConfig, "dialogue")
-	config.register(&"studio", WgStudioConfig, "studio")
 	config.register(&"title", WgTitleConfig, "title")
 	config.register(&"pokemon", WgPokemonConfig, "pokemon")
 	config.register(&"party", WgPartyConfig, "party")

@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 # items picked up and given, the bag, the party's Pokémon, adding one, the
 # party menu.
 
-const World := preload("res://tests/support/studio_script_world.gd")
+const World := preload("res://tests/studio/support/studio_script_world.gd")
 const Events := preload("res://tests/events/events_test.gd")
 const _PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
 

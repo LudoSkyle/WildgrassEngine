@@ -22,11 +22,10 @@ func _init(events: WgEventsService) -> void:
 	_events = weakref(events)
 
 
-## A girl played (true) or a boy; Studio's gender switch follows.
+## A girl played (true) or a boy. Written through Studio's gender switch,
+## which the trainer holds once Studio is installed, so that what reads the
+## switch hears of it.
 func define_gender(playing_girl: bool) -> void:
-	var trainer := _trainer()
-	if trainer != null:
-		trainer.girl = playing_girl
 	var events: WgEventsService = _events.get_ref()
 	var story: WgStoryService = events.story if events != null else null
 	if story != null:
@@ -34,6 +33,9 @@ func define_gender(playing_girl: bool) -> void:
 			story.set_flag(GENDER_SWITCH)
 		else:
 			story.clear_flag(GENDER_SWITCH)
+	var trainer := _trainer()
+	if trainer != null:
+		trainer.girl = playing_girl
 
 
 func set_gender(playing_girl: bool) -> void:

@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 # Here: the scene, its layers and tiles, animated tiles, bridges, links. The
 # sounds, configs, events and media written beside: maps_data_test.gd.
 
-const World := preload("res://tests/support/studio_maps_world.gd")
+const World := preload("res://tests/studio/support/studio_maps_world.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const StudioTiled := preload("res://addons/wildgrass/studio/studio_tiled.gd")
 
