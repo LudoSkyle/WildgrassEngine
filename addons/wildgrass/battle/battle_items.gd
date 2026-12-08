@@ -3,11 +3,13 @@
 ## can be used on that battler) and `use` (true if it did something). They
 ## act on the battler; `write_back()` takes them to its Pokémon at the end.
 ## `Wildgrass.battles.add_item_use()` registers them; a game adds its own
-## kinds, or replaces these.
+## kinds, or replaces these. A held item changes hands by `change_item()`
+## (step 6e'''a).
 extends RefCounted
 
 const _FocusEnergy := preload("res://addons/wildgrass/battle/effects/focus_energy.gd")
 const _Mist := preload("res://addons/wildgrass/battle/effects/mist.gd")
+const _BattleAbilities := preload("res://addons/wildgrass/battle/battle_abilities.gd")
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _BattleHealth := preload("res://addons/wildgrass/battle/battle_health.gd")
 const _BattleStatuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
@@ -17,18 +19,82 @@ const _ItemRules := preload("res://addons/wildgrass/party/item_rules.gd")
 const NO_EFFECT := "wg.bag.no_effect"
 
 
-## True if `holder`'s item can change hands (Thief, Trick, Pluck): able
-## to fight, holding one, not one the `battle` config's `held_for_good`
-## or `held_by_species` keeps on it. Later (step 6): Sticky Hold, a
-## Substitute, a Mega Stone.
-static func can_lose(battle: WgBattle, holder: WgBattler) -> bool:
+## True if `holder`'s item can change hands by `launcher` (Thief, Trick,
+## Pluck, Pickpocket; the holder itself giving its own): able to fight,
+## holding one, not one the `battle` config's `held_for_good` or
+## `held_by_species` keeps on it; a Sticky Hold keeps it from any other
+## launcher not breaking the mold (step 6e'''a). Later: a Substitute, a
+## Mega Stone.
+static func can_lose(battle: WgBattle, holder: WgBattler, launcher: WgBattler) -> bool:
 	if not holder.is_alive() or holder.held_item.is_empty():
 		return false
 	var item := String(holder.held_item)
+	if (
+		item in battle.config.held_for_good
+		or item in battle.config.held_by_species.get(String(holder.pokemon.species), [])
+	):
+		return false
 	return (
-		item not in battle.config.held_for_good
-		and item not in battle.config.held_by_species.get(String(holder.pokemon.species), [])
+		holder.ability != &"sticky_hold"
+		or launcher == holder
+		or _BattleAbilities.breaks_the_mold(battle, launcher)
 	)
+
+
+## `battler` now holds `item` (&"": none), changed by `launcher`'s `move`
+## or by no one, as the reference's `change_item`; the effects of both
+## told after (`on_post_item_change`: Unburden). The one way a battle
+## changes a held item (step 6e'''a); what its Pokémon keeps after the
+## battle (`kept_item`) is the caller's.
+static func change_item(
+	battle: WgBattle, battler: WgBattler, item: StringName, launcher: WgBattler, move: WgMove
+) -> void:
+	battler.held_item = item
+	var told: Array[WgBattler] = [battler]
+	if launcher != null:
+		told.append(launcher)
+	for effect in battle.each_effects(told):
+		effect.on_post_item_change(battle, battler, item, launcher, move)
+
+
+## `taker` takes `victim`'s item, by `launcher`'s `move` (Thief, Pickpocket,
+## Magician), each change by `change_item()`, as the reference's: the
+## player's Pokémon keeps one taken from a wild one after the battle; any
+## other goes back to its owner.
+static func steal(
+	battle: WgBattle, taker: WgBattler, victim: WgBattler, launcher: WgBattler, move: WgMove
+) -> void:
+	var item := victim.held_item
+	change_item(battle, taker, item, launcher, move)
+	change_item(battle, victim, &"", launcher, move)
+	if battle.setup.kind != &"trainer" and taker.side == 0:
+		taker.kept_item = item
+		victim.kept_item = &""
+
+
+## "{pokemon} stole {target}'s {item}!", `user` about to take `target`'s
+## item (Thief, Magician), by the two Pokémon's sides as Bind's words.
+static func say_stolen(battle: WgBattle, user: WgBattler, target: WgBattler) -> void:
+	battle.events.append(
+		WgBattleEvent.message(
+			stolen_words(user, target),
+			{
+				"pokemon": user.name(),
+				"target": target.name(),
+				"item": item_name(battle, target.held_item)
+			},
+			user
+		)
+	)
+
+
+## `say_stolen()`'s key: by the user's side; the player's Pokémon stealing
+## a trainer's, `.from_foe`.
+static func stolen_words(user: WgBattler, target: WgBattler) -> String:
+	var base := "wg.battle.stole"
+	if user.side == 0:
+		return base + (".from_foe" if target.key(base).ends_with(".foe") else "")
+	return user.key(base)
 
 
 ## The name of `id`, for messages: its item's, else the id.

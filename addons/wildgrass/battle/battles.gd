@@ -100,7 +100,8 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 ## (`Wildgrass.trainer`), the maps (their battle background, the return
 ## point), the story (its flags and values), the bag (the Exp. Share, the
 ## money), the Pokédex, the events (the defeat's common event), the
-## encounters and the quests (a Pokémon caught or beaten).
+## encounters and the quests (a Pokémon caught or beaten), the abilities
+## (their names in the words: Trace).
 var party: WgPartyService
 var audio: WgAudioService
 var screens: WgScreensService
@@ -113,6 +114,7 @@ var pokedex: WgPokedexService
 var events: WgEventsService
 var encounters: WgEncountersService
 var quests: WgQuestsService
+var abilities: WgAbilitiesService
 ## The weather shown on the map, which a battle starts with (step 6b).
 var weather: WgWeatherService
 

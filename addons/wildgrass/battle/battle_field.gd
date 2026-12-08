@@ -142,6 +142,35 @@ static func weather_felt(battle: WgBattle) -> StringName:
 	return felt.name if felt != null else &""
 
 
+## The move `user` plays as it uses `move` (`procedure`'s) on `targets`,
+## as the reference's: the procedure's (`played_move()`: Weather Ball), its
+## type then changed by the effects of the user and its targets
+## (`on_move_type_change()`: Liquid Voice), in a copy, never `move`; then
+## those effects are told before its accuracy (`on_pre_accuracy_check()`:
+## Protean).
+static func played(
+	battle: WgBattle,
+	procedure: WgMoveProcedure,
+	user: WgBattler,
+	move: WgMove,
+	targets: Array[WgBattler]
+) -> WgMove:
+	var found := procedure.played_move(battle, user, move)
+	var asked: Array[WgBattler] = [user]
+	asked.append_array(targets)
+	var effects := each_effects(battle, asked)
+	var type := found.type
+	for effect in effects:
+		type = effect.on_move_type_change(battle, user, targets, found, type)
+	if type != found.type:
+		if found == move:
+			found = move.duplicate() as WgMove
+		found.type = type
+	for effect in effects:
+		effect.on_pre_accuracy_check(battle, user, targets, found)
+	return found
+
+
 ## True if `battler` is on the ground, as the reference's: Gravity (on
 ## `battle`'s field, if given), Ingrain, Smack Down or an Iron Ball hold it
 ## there; else a Flying type, Levitate, an Air Balloon, Magnet Rise or
@@ -220,7 +249,10 @@ static func start(battle: WgBattle) -> void:
 
 ## `with` comes onto the field in place of `who` (the same at the start):
 ## the `on_switch_event` of both's effects, but a fainted `with`'s ability
-## and item.
+## and item. Then `who`, gone, has its Pokémon's ability and its form's
+## types back (a traced ability, Protean's type: step 6e'''b), once its
+## own effects acted (a traced Regenerator heals it); not once the battle
+## is over.
 static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 	var both: Array[WgBattler] = [with]
 	if who != null and who != with:
@@ -231,6 +263,11 @@ static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 		if not with.is_alive() and (effect == with.ability_effect or effect == with.item_effect):
 			continue
 		effect.on_switch_event(battle, who, with)
+	if who != null and who != with:
+		who.ability = who.pokemon.ability
+		var form := who.form_data()
+		if form != null:
+			who.types.assign(form.types)
 
 
 ## Every counter goes down, as the reference's: the field's, the sides',

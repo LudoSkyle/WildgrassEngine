@@ -1,7 +1,8 @@
 ## Draws `Wildgrass.screen` each frame (feature 21, step 2): the map's tone
-## over the map, the pictures above it, the flash over both, the still of a
-## frozen screen over all but the screens; the shake and the scroll as the
-## camera's. Made by the engine; a game does not place it.
+## (a scene's added to the day's) over the map, the pictures above it, the
+## flash over both, the still of a frozen screen over all but the screens;
+## the shake and the scroll as the camera's. Made by the engine; a game
+## does not place it.
 extends Node
 
 const _Screen := preload("res://addons/wildgrass/screen/screen.gd")
@@ -59,9 +60,11 @@ func _process(_delta: float) -> void:
 
 ## Shows the screen's state now.
 func draw() -> void:
-	_tone.visible = screen.tone != Vector4.ZERO
+	var tone := screen.tone + screen.day_tone
+	tone.w = clampf(tone.w, 0.0, 255.0)
+	_tone.visible = tone != Vector4.ZERO
 	if _tone.visible:
-		(_tone.material as ShaderMaterial).set_shader_parameter(&"tone", screen.tone)
+		(_tone.material as ShaderMaterial).set_shader_parameter(&"tone", tone)
 	_flash.visible = screen.flash_color.a > 0.0
 	_flash.color = Color(
 		screen.flash_color.r, screen.flash_color.g, screen.flash_color.b, screen.flash_color.a

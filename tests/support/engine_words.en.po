@@ -2577,6 +2577,33 @@ msgstr "The power of the wild {pokemon}'s Fire-type moves rose!"
 msgid "wg.battle.flash_fire.foe"
 msgstr "The power of the opposing {pokemon}'s Fire-type moves rose!"
 
+msgid "wg.battle.pickpocketed"
+msgstr "It stole {pokemon}'s {item}!"
+
+msgid "wg.battle.pickpocketed.wild"
+msgstr "It stole the wild {pokemon}'s {item}!"
+
+msgid "wg.battle.pickpocketed.foe"
+msgstr "It stole the opposing {pokemon}'s {item}!"
+
+msgid "wg.battle.traced"
+msgstr "It traced {pokemon}'s {ability}!"
+
+msgid "wg.battle.traced.wild"
+msgstr "It traced the wild {pokemon}'s {ability}!"
+
+msgid "wg.battle.traced.foe"
+msgstr "It traced the opposing {pokemon}'s {ability}!"
+
+msgid "wg.battle.protean"
+msgstr "{pokemon} transformed into the {type} type!"
+
+msgid "wg.battle.protean.wild"
+msgstr "The wild {pokemon} transformed into the {type} type!"
+
+msgid "wg.battle.protean.foe"
+msgstr "The opposing {pokemon} transformed into the {type} type!"
+
 msgid "wg.battle.fled"
 msgstr "{pokemon} fled from battle!"
 

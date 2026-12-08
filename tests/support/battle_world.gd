@@ -546,6 +546,10 @@ func _ability_moves() -> void:
 	_move(&"astonish", &"ghost", physical, 30, flinching)
 	# Step 6e''a.
 	_move(&"hyper_fang", &"normal", physical, 80, {"flags": [&"contact", &"bite"]})
+	# Step 6e'''a: Pickpocket and Magician.
+	var at_times := {"effect_chance": 30, "statuses": [{"status": &"flinch", "chance": 100}]}
+	_move(&"rough_bite", &"normal", physical, 60, at_times.merged({"flags": [&"contact"]}))
+	_move(&"fury_jab", &"normal", physical, 15, {"flags": [&"contact"], "effect": &"multi_hit"})
 	var confusing := {"effect_chance": 10, "statuses": [{"status": &"confusion", "chance": 100}]}
 	_move(&"psybeam", &"psychic", WgMove.Category.SPECIAL, 65, confusing)
 	var dropping := [{"stat": &"defense", "stages": -1}]
@@ -560,3 +564,5 @@ func _ability_moves() -> void:
 	_move(&"charm_hit", &"normal", physical, 40, charming)
 	var self_burning := {"effect": &"self_status", "statuses": [{"status": &"burn", "chance": 100}]}
 	_move(&"flare_strike", &"fire", physical, 40, self_burning)
+	# Step 6e'''b: Liquid Voice.
+	_move(&"hyper_voice", &"normal", WgMove.Category.SPECIAL, 90, {"flags": [&"sound"]})
