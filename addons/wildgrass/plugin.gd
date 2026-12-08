@@ -6,9 +6,11 @@ const AUTOLOAD_PATH := "res://addons/wildgrass/wildgrass.gd"
 const SHADER_GLOBAL := "shader_globals/game_time"
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Modules := preload("res://addons/wildgrass/core/modules/modules.gd")
+const _GifImport := preload("res://addons/wildgrass/screen/gif_import.gd")
 
 ## The editor's side of each import module found.
 var _editors: Array[WgModuleEditor] = []
+var _gif_import: EditorImportPlugin
 
 
 func _enable_plugin() -> void:
@@ -23,9 +25,11 @@ func _disable_plugin() -> void:
 
 
 ## Shows the path settings in Project Settings, with their defaults, the
-## import modules' too; they are saved only once changed. Then each module's
-## editor side enters.
+## import modules' too; they are saved only once changed. A GIF is imported
+## as an animated picture. Then each module's editor side enters.
 func _enter_tree() -> void:
+	_gif_import = _GifImport.new()
+	add_import_plugin(_gif_import)
 	_Modules.find()
 	var defaults := _Paths.defaults()
 	for kind: StringName in defaults:
@@ -49,6 +53,8 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	remove_import_plugin(_gif_import)
+	_gif_import = null
 	for editor in _editors:
 		editor.leave(self)
 	_editors.clear()

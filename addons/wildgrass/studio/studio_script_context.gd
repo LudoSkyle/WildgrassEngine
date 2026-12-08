@@ -145,6 +145,7 @@ const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
 const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
 const _StudioQuestWords := preload("res://addons/wildgrass/studio/studio_quest_words.gd")
 const _StudioUserData := preload("res://addons/wildgrass/studio/studio_user_data.gd")
+const _StudioScene := preload("res://addons/wildgrass/studio/studio_scene.gd")
 ## Studio's system tags by name, as its scripts write them
 ## (`<module>::SystemTags::TGrass` is `SystemTags.TGrass`).
 const SystemTags := _StudioSystemTags.SystemTags  # gdlint: ignore=constant-name
@@ -231,6 +232,11 @@ var quests: _StudioQuestWords:
 var follow_me: _StudioFollowMe:
 	get:
 		return _StudioFollowMe.new(_events())
+## The map's scene, as Studio's scripts reach into it (`$scene`):
+## `scene.spriteset.sprite_picture(2).gif_done()`.
+var scene: _StudioScene:
+	get:
+		return _StudioScene.new(_events())
 ## The party, as Studio's scripts see it (`$actors`).
 var actors: _StudioActors:
 	get:

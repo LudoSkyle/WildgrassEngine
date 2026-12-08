@@ -6,13 +6,11 @@ extends RefCounted
 const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
+const _DialogFiles := preload("res://addons/wildgrass/studio/studio_dialog_files.gd")
+const _Codes := preload("res://addons/wildgrass/studio/studio_codes.gd")
 
 ## The text files, inside the data folder.
-const FOLDER := "Text/Dialogs/"
-
-## What Studio writes in a cell not translated: `[~ 0]`, `[~ 1]`…
-static var _untranslated := RegEx.create_from_string("^\\[~ ?\\d+\\]$")
-static var _token := RegEx.create_from_string("\\[VAR (\\w+)(?:\\(([^)]*)\\))?\\]")
+const FOLDER := _DialogFiles.FOLDER
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## Gives the language read now; set by the Studio layer to the engine
@@ -21,8 +19,7 @@ var language_of := Callable()
 
 var _paths: _Paths
 var _config: _ConfigRegistry
-## File -> `{"header": its language codes, "rows": its lines}`; empty if missing.
-var _files: Dictionary[int, Dictionary] = {}
+var _dialogs := _DialogFiles.new()
 var _warned: Dictionary[String, bool] = {}
 
 
@@ -48,21 +45,21 @@ func file_lines(file: int) -> PackedStringArray:
 	var lines := PackedStringArray()
 	if data.is_empty():
 		return lines
-	for row: PackedStringArray in data["rows"]:
-		lines.append(_pick(data["header"], row, _language()))
+	for at in (data["rows"] as Array).size():
+		lines.append(_DialogFiles.pick(data, at, _language(), _columns()))
 	return lines
 
 
 ## Every cell of a line, by its column's language code; {} if missing.
 func cells(file: int, at: int) -> Dictionary:
 	var data := _file(file, false)
-	if data.is_empty() or at < 0 or at >= (data["rows"] as Array).size():
+	if not _DialogFiles.has_line(data, at):
 		return {}
 	var found := {}
 	var row: PackedStringArray = data["rows"][at]
 	var header: PackedStringArray = data["header"]
 	for index in mini(header.size(), row.size()):
-		if not is_empty(row[index]):
+		if not _DialogFiles.is_empty(row[index]):
 			found[header[index]] = row[index].replace("\\nl", "\n")
 	return found
 
@@ -80,11 +77,11 @@ func text_given(argument: String, code: String) -> bool:
 		return false
 	var data := _file(parts[0].to_int(), false)
 	var at := parts[1].to_int()
-	if data.is_empty() or at < 0 or at >= (data["rows"] as Array).size():
+	if not _DialogFiles.has_line(data, at):
 		return false
 	var row: PackedStringArray = data["rows"][at]
-	var index := column(data["header"], code)
-	return index >= 0 and index < row.size() and not is_empty(row[index])
+	var index := _DialogFiles.column(data["header"], code, _columns())
+	return index >= 0 and index < row.size() and not _DialogFiles.is_empty(row[index])
 
 
 ## `{text:file:line}`: the placeholder texts gain.
@@ -96,94 +93,37 @@ func text_reference(argument: String) -> Variant:
 	return line(parts[0].to_int(), parts[1].to_int())
 
 
-## Studio's `[VAR NAME(000n, …)]` reads the value `name_n`, `[VAR NAME]`
-## the value `name`, as placeholders; a token of digits alone (a format code)
-## shows nothing.
+## Studio's codes in any text, as the import of Studio's events converts
+## them (`studio_codes.gd`): `[VAR NAME(000n, …)]` reads the value `name_n`,
+## `[VAR NAME]` the value `name`, as placeholders, a format code shows
+## nothing; a plural or gender branch is the engine's choice; `[WAIT n]` a
+## pause.
 func tokens(text: String) -> String:
-	var result := ""
-	var from := 0
-	for found: RegExMatch in _token.search_all(text):
-		var value_name := found.get_string(1).to_lower()
-		var index := found.get_string(2).get_slice(",", 0).strip_edges()
-		var format_code := value_name.is_valid_int()
-		if index.is_valid_hex_number():
-			value_name += "_%d" % index.hex_to_int()
-		result += (
-			text.substr(from, found.get_start() - from)
-			+ ("" if format_code else "{%s}" % value_name)
-		)
-		from = found.get_end()
-	return result + text.substr(from)
-
-
-## An empty cell, or one Studio left untranslated.
-static func is_empty(cell: String) -> bool:
-	return cell.is_empty() or _untranslated.search(cell) != null
+	return _Codes.convert(text)
 
 
 func _line(file: int, at: int, report: bool) -> String:
 	var data := _file(file, report)
 	if data.is_empty():
 		return ""
-	var rows: Array = data["rows"]
-	if at < 0 or at >= rows.size():
+	if not _DialogFiles.has_line(data, at):
 		if report:
 			_warn_once("no line %d in Studio text file %d" % [at, file])
 		return ""
-	return _pick(data["header"], rows[at], _language())
+	return _DialogFiles.pick(data, at, _language(), _columns())
 
 
 func _file(file: int, report: bool) -> Dictionary:
 	var path := _paths.resolve(&"data", FOLDER + "%d.csv" % file)
-	if not _files.has(file):
-		var data := {}
-		var csv := FileAccess.open(path, FileAccess.READ) if FileAccess.file_exists(path) else null
-		if csv != null:
-			var header := PackedStringArray()
-			for code: String in csv.get_csv_line():
-				header.append(code.strip_edges().to_lower())
-			# Some files start with each line's index (8999): not a language.
-			var indexed := not header.is_empty() and header[0] == "index"
-			if indexed:
-				header.remove_at(0)
-			var rows: Array[PackedStringArray] = []
-			while not csv.eof_reached():
-				var row := csv.get_csv_line()
-				if csv.eof_reached() and row.size() <= 1 and (row.is_empty() or row[0].is_empty()):
-					break
-				if indexed and not row.is_empty():
-					row.remove_at(0)
-				rows.append(row)
-			data = {"header": header, "rows": rows}
-		_files[file] = data
-	if report and _files[file].is_empty():
+	var data := _dialogs.read(path)
+	if report and data.is_empty():
 		_warn_once("no Studio text file %s" % path)
-	return _files[file]
+	return data
 
 
-## The cell of `locale`, else of the fallback locale, else the first one with
-## a text.
-func _pick(header: PackedStringArray, row: PackedStringArray, locale: String) -> String:
-	var fallback := str(ProjectSettings.get_setting("internationalization/locale/fallback", "en"))
-	for code: String in [locale, fallback]:
-		var index := column(header, code)
-		if index >= 0 and index < row.size() and not is_empty(row[index]):
-			return row[index].replace("\\nl", "\n")
-	for cell in row:
-		if not is_empty(cell):
-			return cell.replace("\\nl", "\n")
-	return ""
-
-
-## The column of a Godot locale: mapped by the `studio` config's `columns`,
-## or its own code, or its language alone (`fr_FR` -> `fr`).
-func column(header: PackedStringArray, locale: String) -> int:
-	var columns := (_config.get_config(&"studio") as WgStudioConfig).columns
-	for code: String in [locale, locale.get_slice("_", 0)]:
-		var index := header.find(str(columns.get(code, code)).to_lower())
-		if index >= 0:
-			return index
-	return -1
+## The `studio` config's `columns`: a Godot locale's column in the files.
+func _columns() -> Dictionary:
+	return (_config.get_config(&"studio") as WgStudioConfig).columns
 
 
 ## The language read: the engine texts' (`label_in()` reading another), else

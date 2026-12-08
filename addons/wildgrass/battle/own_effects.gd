@@ -84,6 +84,7 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"dry_skin": preload("res://addons/wildgrass/battle/abilities/dry_skin.gd"),
 	&"effect_spore": preload("res://addons/wildgrass/battle/abilities/effect_spore.gd"),
 	&"poison_point": _PoisonPoint,
+	&"cursed_body": preload("res://addons/wildgrass/battle/abilities/cursed_body.gd"),
 	&"rattled": preload("res://addons/wildgrass/battle/abilities/rattled.gd"),
 	&"weak_armor": preload("res://addons/wildgrass/battle/abilities/weak_armor.gd"),
 	&"stamina": preload("res://addons/wildgrass/battle/abilities/stamina.gd"),

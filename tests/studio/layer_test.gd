@@ -702,13 +702,14 @@ func test_the_money_beside_the_box_says_studio_s_words_each_language_its_own() -
 	assert_array(said).is_equal(["Money", "$300", "Argent", "300 $"])
 
 
-func test_a_word_s_pauses_wait_as_studio_s() -> void:
+func test_a_word_s_pauses_wait_as_studio_s_a_branch_it_does_not_name_keeps_its_forms() -> void:
 	var rows := PackedStringArray(["en,fr"])
 	for line in 102:
 		rows.append(
 			(
 				(
-					'"1, [WAIT 20]2, and[WAIT 30]... Ta-da! [VAR PKNICK(0000)] '
+					'"1, [WAIT 20]2, and[WAIT 30]... Ta-da! Point[VAR NUMBRNCH(0003,0100)]s '
+					+ "[VAR PKNICK(0000)] "
 					+ "forgot how to use [VAR MOVE(0001)]. And... [VAR "
 					+ 'PKNICK(0000)] learned [VAR MOVE(0002)]!",x'
 				)
@@ -727,7 +728,7 @@ func test_a_word_s_pauses_wait_as_studio_s() -> void:
 		)
 		. is_equal(
 			(
-				"1, [pause=0.333]2, and[pause=0.5]... Ta-da! Pichu forgot "
+				"1, [pause=0.333]2, and[pause=0.5]... Ta-da! Points Pichu forgot "
 				+ "how to use Tackle. And... Pichu learned Zap!"
 			)
 		)

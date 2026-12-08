@@ -588,6 +588,10 @@ func test_the_screen_and_sound_commands_are_written_as_the_engine_s() -> void:
 			)
 			else null
 		)
+	var frames: Array[Image] = [Image.create(2, 2, false, Image.FORMAT_RGBA8)]
+	var played := WgAnimatedPicture.from_frames(frames, PackedFloat64Array([1]))
+	_events.animation_of = func(path: String) -> WgAnimatedPicture:
+		return played if path == "res://graphics/pictures/spin.gif" else null
 	var scrolled := _built(203, [6, 3, 5]) as WgEventScrollMap
 	assert_array([scrolled.direction, scrolled.cells, scrolled.speed]).is_equal(
 		[Vector2i.RIGHT, 3, 5]
@@ -607,7 +611,7 @@ func test_the_screen_and_sound_commands_are_written_as_the_engine_s() -> void:
 			[
 				shown.action,
 				shown.number,
-				shown.texture,
+				shown.picture,
 				shown.origin,
 				shown.by_variables,
 				shown.position,
@@ -646,11 +650,16 @@ func test_the_screen_and_sound_commands_are_written_as_the_engine_s() -> void:
 	assert_int((_built(235, [2]) as WgEventPicture).action).is_equal(WgEventPicture.Action.ERASE)
 	(
 		assert_object(
-			(_built(231, [3, "lost", 0, 0, 0, 0, 100, 100, 255, 0]) as WgEventPicture).texture
+			(_built(231, [3, "lost", 0, 0, 0, 0, 100, 100, 255, 0]) as WgEventPicture).picture
 		)
 		. is_null()
 	)
 	assert_bool(_events.problems.has("no picture res://graphics/pictures/lost.png")).is_true()
+	var spun := _built(231, [4, "spin", 0, 0, 0, 0, 100, 100, 255, 0]) as WgEventPicture
+	assert_object(spun.picture).is_same(played)
+	var none := _built(231, [5, "", 0, 0, 0, 0, 100, 100, 255, 0]) as WgEventPicture
+	assert_object(none.picture).is_null()
+	assert_int(_events.problems.size()).is_equal(1)
 	var weather := _built(236, [3, 5, 40]) as WgEventWeather
 	assert_array([weather.weather, weather.power, weather.seconds]).is_equal(
 		[&"snow", 5, 40 / 30.0]
