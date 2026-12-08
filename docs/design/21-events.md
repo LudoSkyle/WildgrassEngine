@@ -342,6 +342,9 @@ write: the starter choice's first loop never ends.
 | The loop flag lives on the sprite: not saved, lost when the map's view is made again. | Kept per number by the screen, through erase and show as the reference, saved, back to looping in a new game. |
 | A save keeps the picture's name only: loaded, the GIF starts again from its first frame. | Saved with its frame and the time counted in it. |
 | The file is read from disk at each show; one GIF replacing another leaves the old texture to the garbage collector. | Read once with the map (see below); one texture per animated picture shown, freed when it is erased. |
+| A PNG shown on a number that showed a GIF, with no erase between, keeps the GIF's reader: the GIF's frames go on being drawn into it. | What is shown replaces all, its animation too. |
+| A frame that asks its part cleared, with no clear colour, fills it with the low byte of the background colour repeated. | The background colour of its table. |
+| A frame that asks the picture put back draws the last frame kept over what shows, not over what showed before it. | What showed before it, kept and put back. |
 
 What Studio shows stays exact: the clock, the loop, `gif_done?` on the
 last frame's first tick, the extra tick of `update`.
@@ -352,8 +355,8 @@ last frame's first tick, the extra tick of `update`.
 
 | Word | Does |
 |---|---|
-| `WgAnimatedPicture` (a resource) | `size`; its frames: for each, the part that changed since the frame before (a rectangle and its pixels, lossless), the first whole; and how long each shows (`seconds`) |
-| `WgEventPicture.animation` | shown in place of `texture` |
+| `WgAnimatedPicture` (a resource) | `size`; its frames: for each, the part that changed since the frame before (a rectangle and its pixels, lossless; its unchanged pixels left clear when the changed ones are opaque, laid over the frame before), the first whole; and how long each shows (`seconds`) |
+| `WgEventPicture.picture` | what a picture shows: a `Texture2D` or a `WgAnimatedPicture`, one field for both |
 | `Wildgrass.screen.show_picture(number, picture, options)` | `picture` a `Texture2D` or a `WgAnimatedPicture`, played from its first frame |
 | `Wildgrass.screen.picture_done(number)` | true on its animation's last frame; true for a still picture or none, as the reference |
 | `Wildgrass.screen.set_picture_looping(number, looping)` | false: once on its last frame, it stays there; kept for that number until changed |
@@ -380,7 +383,7 @@ a GIF in and shows it.
 
 | Studio | Words |
 |---|---|
-| a picture command naming a GIF | the importer copies `name.gif`, found before a PNG and in any case, into `graphics/pictures/`; the command takes it as `animation` |
+| a picture command naming a GIF | the importer copies `name.gif`, found before a PNG and in any case, into `graphics/pictures/`; the command shows it (its `picture`) |
 | `$scene.spriteset.sprite_picture(n).gif_done?` | `scene.spriteset.sprite_picture(n).gif_done()`: `picture_done(n)` |
 | `….gif_loop_disabled = b` | `….gif_loop_disabled = b`: `set_picture_looping(n, not b)` |
 | `….update` | `….update()`: `step_picture(n)` |
@@ -389,22 +392,23 @@ a GIF in and shows it.
 
 Measured on the sample's GIFs (Godot 4.7, headless), a frame being
 320×240×4 = 300 KB. Godot reads no GIF: a game's GIF is decoded once, at
-import. The parts are kept as lossless WebP: 195 KB for `left`, 190 for
-`open`, 82 for `wiggle`, about 0.8 MB for the eight, against 2.1 MB of
-GIF files.
+import: 150 to 560 ms a GIF, once. The parts are kept as lossless WebP,
+their unchanged pixels clear: 180 KB for `left`, 528 for `open`, 54 for
+`wiggle`, about 1.1 MB for the eight, against 2.1 MB of GIF files. Each
+frame drawn is the same, pixel for pixel, as another GIF reader's.
 
 | | The reference | Every frame in a texture | Changed parts, one texture (ours) |
 |---|---|---|---|
-| Read | the whole file at each show (60 to 600 KB; nine shows in the starter choice) | with the map: 147 frames decoded, about 85 ms added to its load | with the map: 0.8 MB of bytes, nothing decoded |
-| Held while the map is only kept (the 12 maps kept, a warp's destination prepared) | nothing | 45 MB of video memory | 0.8 MB |
-| Held while one plays | its file, one buffer, one texture: 1.2 MB at most | 2 to 11 MB of video memory for that one (45 MB for the eight) | the map's 0.8 MB, one image and one texture: 0.6 MB |
-| At show | the file read and its header parsed | nothing | the first frame decoded: 0.6 ms |
-| A frame change | a frame decoded natively, 300 KB sent | nothing | a part decoded (0.15 to 0.55 ms, 0.8 ms at worst), laid on the image (4 µs), 300 KB sent |
+| Read | the whole file at each show (60 to 600 KB; nine shows in the starter choice) | with the map: 147 frames decoded, about 85 ms added to its load | with the map: 1.1 MB of bytes, nothing decoded |
+| Held while the map is only kept (the 12 maps kept, a warp's destination prepared) | nothing | 45 MB of video memory | 1.1 MB |
+| Held while one plays | its file, one buffer, one texture: 1.2 MB at most | 2 to 11 MB of video memory for that one (45 MB for the eight) | the map's 1.1 MB, one image and one texture: 0.6 MB |
+| At show | the file read and its header parsed | nothing | the first frame decoded: 1 ms at most |
+| A frame change | a frame decoded natively, 300 KB sent | nothing | a part decoded and laid on the image (0.1 to 0.7 ms, 1 ms at worst), 300 KB sent |
 
 A frame change decodes one part at most, as the reference's clock moves
 one frame a tick at most. Sending to the video card is not measured
 headless; 300 KB is a fraction of a millisecond. A game loaded at frame
-`n` decodes `n` parts once: 10 ms at most (`left`, 37 frames).
+`n` decodes `n` parts once: 15 ms at most (`open`, 20 frames).
 
 ## Script calls
 

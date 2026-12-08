@@ -602,7 +602,7 @@ func test_the_screen_and_sound_commands_are_written_as_the_engine_s() -> void:
 			[
 				shown.action,
 				shown.number,
-				shown.texture,
+				shown.picture,
 				shown.origin,
 				shown.by_variables,
 				shown.position,
@@ -641,7 +641,7 @@ func test_the_screen_and_sound_commands_are_written_as_the_engine_s() -> void:
 	assert_int((_built(235, [2]) as WgEventPicture).action).is_equal(WgEventPicture.Action.ERASE)
 	(
 		assert_object(
-			(_built(231, [3, "lost", 0, 0, 0, 0, 100, 100, 255, 0]) as WgEventPicture).texture
+			(_built(231, [3, "lost", 0, 0, 0, 0, 100, 100, 255, 0]) as WgEventPicture).picture
 		)
 		. is_null()
 	)

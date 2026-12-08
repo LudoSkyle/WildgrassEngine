@@ -338,7 +338,7 @@ func _picture_command(code: int, p: Array) -> WgEventPicture:
 		231, 232:
 			made.action = WgEventPicture.Action.SHOW if code == 231 else WgEventPicture.Action.MOVE
 			if code == 231:
-				made.texture = _picture("pictures", str(p[1])) if not str(p[1]).is_empty() else null
+				made.picture = _picture("pictures", str(p[1])) if not str(p[1]).is_empty() else null
 			else:
 				made.seconds = int(p[1]) / 30.0
 			made.origin = clampi(int(p[2]), 0, 1) as WgEventPicture._Screen.Origin

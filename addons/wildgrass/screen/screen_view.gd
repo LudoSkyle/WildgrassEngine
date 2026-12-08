@@ -1,7 +1,9 @@
 ## Draws `Wildgrass.screen` each frame (feature 21, step 2): the map's tone
 ## over the map, the pictures above it, the flash over both, the still of a
 ## frozen screen over all but the screens; the shake and the scroll as the
-## camera's. Made by the engine; a game does not place it.
+## camera's. An animated picture (step 4) is drawn on one texture of its
+## own, its frame's changed part laid on it as the frame changes. Made by
+## the engine; a game does not place it.
 extends Node
 
 const _Screen := preload("res://addons/wildgrass/screen/screen.gd")
@@ -21,6 +23,7 @@ var capture := Callable()
 var _tone: ColorRect
 var _pictures: Node2D
 var _sprites: Dictionary[int, Sprite2D] = {}
+var _playing: Dictionary[int, _Playing] = {}
 var _flash: ColorRect
 var _still: TextureRect
 var _was_frozen := false
@@ -77,6 +80,7 @@ func _draw_pictures() -> void:
 		if number not in numbers:
 			_sprites[number].queue_free()
 			_sprites.erase(number)
+			_playing.erase(number)
 	for number in numbers:
 		var shown := screen.picture(number)
 		var sprite: Sprite2D = _sprites.get(number)
@@ -88,7 +92,7 @@ func _draw_pictures() -> void:
 			_pictures.add_child(sprite)
 			_sprites[number] = sprite
 		sprite.z_index = number
-		sprite.texture = shown["texture"]
+		sprite.texture = _texture(number, shown)
 		sprite.centered = shown["origin"] == _Screen.Origin.CENTER
 		sprite.position = shown["position"]
 		sprite.scale = shown["zoom"] / 100.0
@@ -97,6 +101,20 @@ func _draw_pictures() -> void:
 		var material := sprite.material as ShaderMaterial
 		material.shader = _blend_shader(shown["blend"])
 		material.set_shader_parameter(&"tone", shown["tone"])
+
+
+## What picture `number` shows: its texture, or its animation's frame.
+func _texture(number: int, shown: Dictionary) -> Texture2D:
+	var animation: WgAnimatedPicture = shown.get("animation")
+	if animation == null:
+		_playing.erase(number)
+		return shown["texture"]
+	var playing: _Playing = _playing.get(number)
+	if playing == null or playing.animation != animation:
+		playing = _Playing.new(animation)
+		_playing[number] = playing
+	playing.show(shown["frame"])
+	return playing.texture
 
 
 ## The tone shader drawn as `blend` blends.
@@ -183,3 +201,28 @@ static func _full_rect(control: Control) -> Control:
 	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	control.visible = false
 	return control
+
+
+## An animated picture drawn: the image of the frame shown and its texture.
+class _Playing:
+	extends RefCounted
+
+	var animation: WgAnimatedPicture
+	var canvas: Image
+	var texture: ImageTexture
+	var frame := -1
+
+	func _init(played: WgAnimatedPicture) -> void:
+		animation = played
+		canvas = Image.create_empty(played.size.x, played.size.y, false, Image.FORMAT_RGBA8)
+		texture = ImageTexture.create_from_image(canvas)
+
+	## Shows frame `index`: the parts from the frame shown to it laid, or
+	## from the first, which is whole, when it goes back.
+	func show(index: int) -> void:
+		if index == frame:
+			return
+		for laid in range(frame + 1 if index > frame else 0, index + 1):
+			animation.lay(canvas, laid)
+		frame = index
+		texture.update(canvas)

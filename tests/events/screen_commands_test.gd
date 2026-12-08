@@ -126,7 +126,7 @@ func test_pictures_shown_from_variables_moved_turned_toned_and_erased() -> void:
 	_world.story.set_value(&"variable_3", 40)
 	_world.story.set_value(&"variable_4", 50)
 	var shown := _picture(WgEventPicture.Action.SHOW, 7)
-	shown.texture = _texture
+	shown.picture = _texture
 	shown.by_variables = true
 	shown.x_variable = 3
 	shown.y_variable = 4
@@ -178,6 +178,17 @@ func test_pictures_shown_from_variables_moved_turned_toned_and_erased() -> void:
 	_autorun([_picture(WgEventPicture.Action.ERASE, 7)] as Array[WgEventCommand])
 	_advance(2)
 	assert_dict(_world.screen.picture(7)).is_empty()
+
+
+func test_a_picture_shown_can_be_an_animation_that_plays() -> void:
+	var frames: Array[Image] = [Image.create(2, 2, false, Image.FORMAT_RGBA8)]
+	var played := WgAnimatedPicture.from_frames(frames, PackedFloat64Array([0.1]))
+	var shown := _picture(WgEventPicture.Action.SHOW, 2)
+	shown.picture = played
+	_autorun([shown] as Array[WgEventCommand])
+	_advance(1)
+	var picture := _world.screen.picture(2)
+	assert_array([picture["animation"], picture["texture"]]).is_equal([played, null])
 
 
 func test_a_freeze_waits_for_the_message_and_the_transition_holds_the_list_until_it_ends() -> void:

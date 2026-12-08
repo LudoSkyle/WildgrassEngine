@@ -1,5 +1,6 @@
 ## Shows, moves, turns, tones or erases picture `number` (1 to 50) over the
-## map (feature 21, step 2). The list goes on.
+## map (feature 21, step 2); a picture shown can play (step 4). The list
+## goes on.
 class_name WgEventPicture
 extends WgEventCommand
 
@@ -8,8 +9,9 @@ const _Screen := preload("res://addons/wildgrass/screen/screen.gd")
 
 @export var action := Action.SHOW
 @export_range(1, 50) var number := 1
-## `SHOW`: what it shows.
-@export var texture: Texture2D
+## `SHOW`: what it shows: a `Texture2D`, or a `WgAnimatedPicture` (a GIF
+## imported) played from its first frame.
+@export_custom(PROPERTY_HINT_RESOURCE_TYPE, "Texture2D,WgAnimatedPicture") var picture: Resource
 ## `SHOW`, `MOVE`: how it stands and where it goes.
 @export var origin := _Screen.Origin.TOP_LEFT
 ## Game pixels from the screen's top-left.
@@ -45,7 +47,7 @@ func run(running: _Run) -> bool:
 	}
 	match action:
 		Action.SHOW:
-			screen.show_picture(number, texture, options)
+			screen.show_picture(number, picture, options)
 		Action.MOVE:
 			screen.move_picture(number, seconds, options)
 		Action.ROTATE:
