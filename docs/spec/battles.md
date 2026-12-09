@@ -1,0 +1,805 @@
+# Battles
+
+This page states what the engine does in a battle today, one against one,
+and why where it differs from the reference: starting it, the turn, the
+moves and statuses, running away, the screen, the experience and the end.
+How to use them: the wiki's [Start a wild battle](../wiki/Start-a-wild-battle.md),
+[Drive a battle in code](../wiki/Drive-a-battle-in-code.md) and
+[Tune battles](../wiki/Tune-battles.md). How they are built:
+[the design, steps 1 to 3](../design/33-battles.md#step-1--the-logic-one-against-one).
+Trainers have [their own page](trainers.md).
+
+## Starting
+
+### BTL-001 A wild encounter starts a battle
+
+A step in the grass, a tool or an event's wild battle all go through the
+battles service's `start_wild`, which gives the result once it is over.
+
+- **Given** the engine built, **when** a wild Pokémon is found, **then**
+  `start_wild` plays its battle and answers `won`, `fled`, `lost` or
+  `caught`.
+
+Tests: `tests/core/services_test.gd::test_a_wild_encounter_starts_a_battle`,
+`tests/battle/battle_start_end_test.gd::test_a_step_in_the_grass_starts_a_wild_battle_with_the_event_s_rules_and_rate`
+
+### BTL-002 The encounter's rules come with it: whether the player may run, may lose, and its shiny rate
+
+- **Given** an encounter with `can_flee` false, `can_lose` true and a
+  shiny rate of 1, **when** its battle starts, **then** the foe is shiny
+  and Run says "You can't escape!".
+
+Tests: `tests/battle/battle_start_end_test.gd::test_a_step_in_the_grass_starts_a_wild_battle_with_the_event_s_rules_and_rate`
+
+### BTL-003 The no-escape flag keeps the player from running, and the battle clears it
+
+The `battle` config's `no_escape_flag` (Studio's switch 41).
+
+- **Given** the flag on, **when** the player chooses Run, **then** "You
+  can't escape!", and once the battle is over the flag is off.
+
+Tests: `tests/battle/battle_start_end_test.gd::test_the_no_escape_flag_keeps_the_player_from_running_and_is_cleared`
+
+Why: the reference reads this switch and leaves out the event's own "can
+escape"; the engine keeps both.
+
+### BTL-004 A battle opens with the start sound, then the event's music, else `wild_battle`
+
+The map's music is kept and comes back after the battle.
+
+- **Given** a wild battle, **when** it starts, **then** `battle_start`
+  plays, the map's music is kept, then `wild_battle`.
+- **Given** an event that changed the battle music to `gym`, **when** a
+  battle starts, **then** `gym` plays instead.
+
+Tests: `tests/battle/battle_screen_test.gd::test_a_battle_won_from_the_transition_to_the_map`,
+`tests/battle/battle_start_end_test.gd::test_the_music_an_event_chose_plays_instead`
+
+### BTL-005 The engine's transition flashes three times white and black, then fades to black
+
+Two seconds in all; a game gives its own screen instead.
+
+- **Given** the transition, **when** it runs, **then** white, black,
+  white, black, white, black, then black, done after two seconds.
+
+Tests: `tests/battle/battle_screen_test.gd::test_the_transition_flashes_then_fades_to_black_in_two_seconds`
+
+### BTL-006 The foe comes first, then the player's first Pokémon able to fight
+
+- **Given** a party whose first Pokémon fainted, **when** the battle
+  starts, **then** "A wild Flamon appeared!", then the second Pokémon is
+  sent out with "Go! Plainmon!", and the player chooses for it.
+
+Tests: `tests/battle/battle_test.gd::test_a_battle_starts_with_the_foe_then_the_player_s_first_able_pokemon`,
+`tests/battle/battle_screen_test.gd::test_a_battle_won_from_the_transition_to_the_map`
+
+### BTL-007 The words sending a Pokémon out go by the foe's HP left
+
+"Go!" at 70 % and more, then "You're in charge", "Go for it", "Just a
+little more", and under 10 % "Your opponent's weak!".
+
+- **Given** a foe at 39 % of its HP, **when** the player's Pokémon is
+  sent out, **then** the "Go for it" line.
+
+Tests: `tests/battle/battle_test.gd::test_go_s_words_by_the_foe_s_hp_share`,
+`tests/battle/battle_screen_test.gd::test_u_turn_waits_for_the_party_screen_then_the_turn_goes_on`
+
+Why: the reference picks the line by the HP modulo 2, so two of them are
+never said; the engine picks it by the foe's HP, as the main games.
+
+### BTL-008 The words calling a Pokémon back go by the foe's HP it took since it came out
+
+None "switch out!", then "come back!", "that's enough!", "OK!", and "Good
+job!" past 70 %.
+
+- **Given** a foe of 100 HP that lost 50 since the player's Pokémon came
+  out, **when** it is called back, **then** the "OK!" line.
+
+Tests: `tests/battle/battle_test.gd::test_come_back_s_words_by_the_foe_s_hp_taken_since_it_came_out`
+
+Why: the reference picks the line by the HP modulo 5; the engine by the
+share of the foe's HP taken, as the main games.
+
+## Choosing
+
+### BTL-009 FIGHT shows the moves; Cancel goes back to the menu
+
+- **Given** the menu, **when** the player opens FIGHT then cancels,
+  **then** the menu is back and nothing is played.
+
+Tests: `tests/battle/battle_screen_test.gd::test_fight_s_moves_cancel_back_to_the_menu_and_a_move_without_pp_says_so`
+
+### BTL-010 A move with no PP left is refused, said, and the moves stay shown
+
+- **Given** Growl with no PP, **when** the player picks it, **then** "But
+  there was no PP left for the move!", and the player picks again.
+
+Tests: `tests/battle/turn_test.gd::test_a_move_spends_a_pp_and_one_without_is_refused`,
+`tests/battle/battle_screen_test.gd::test_fight_s_moves_cancel_back_to_the_menu_and_a_move_without_pp_says_so`
+
+Why: the reference only buzzes; its line for it is never shown.
+
+### BTL-011 With no PP left on any move, the Pokémon struggles and is hurt by a quarter of its HP
+
+- **Given** a Pokémon whose only move has no PP, **when** it attacks,
+  **then** it uses Struggle and loses a quarter of its max HP.
+
+Tests: `tests/battle/turn_test.gd::test_with_no_pp_left_it_struggles_and_is_hurt_by_a_quarter`
+
+### BTL-012 POKÉMON switches through the party screen, which refuses the one out, a fainted one and an egg
+
+The party screen's `battle` mode: no cancel among its keys, never
+reordered.
+
+- **Given** the party screen in a battle, **when** the player picks the
+  Pokémon out, **then** "Pichu is already in battle!" and the screen stays.
+- **Given** the second Pokémon picked, **when** Switch is chosen, **then**
+  "Plainmon, switch out! Come back!", "Go! Aquamon!".
+
+Tests: `tests/party/party_screen_test.gd::test_the_battle_mode_sends_one_refusing_an_egg_one_fainted_and_the_one_out`,
+`tests/battle/battle_screen_test.gd::test_pokemon_switches_through_the_party_screen_refusing_the_one_out`,
+`tests/battle/turn_test.gd::test_a_switch_to_one_fainted_or_on_the_field_is_refused`
+
+### BTL-013 The player's fainted Pokémon is replaced through the party screen, which cannot be left
+
+Nothing else is played meanwhile.
+
+- **Given** the player's Pokémon fainted with another able, **when** the
+  party screen opens, **then** Cancel buzzes, and the one picked is sent
+  out.
+
+Tests: `tests/battle/battle_screen_test.gd::test_a_fainted_pokemon_is_replaced_cancel_refused`,
+`tests/battle/battle_test.gd::test_the_party_keeps_its_hp_status_and_pp_and_a_fainted_one_none`
+
+## The turn
+
+### BTL-014 A switch comes before any move; the one called back loses its stages and effects
+
+- **Given** the player switching and a foe using Quick Attack at +6
+  speed, **when** the turn is played, **then** the player's Pokémon is
+  called back first, and the foe's move hits the one sent out.
+
+Tests: `tests/battle/turn_test.gd::test_a_switch_comes_before_any_move`,
+`tests/battle/turn_test.gd::test_a_switch_resets_the_stages_and_effects_of_the_one_called_back`
+
+### BTL-015 Moves go by priority, then by speed with its stages
+
+- **Given** Quick Attack against a foe at +6 speed, **when** the turn is
+  played, **then** Quick Attack comes first.
+
+Tests: `tests/battle/turn_test.gd::test_the_faster_acts_first_its_stages_counted`,
+`tests/battle/turn_test.gd::test_a_higher_priority_acts_first_whatever_the_speed`
+
+### BTL-016 A speed tie is drawn
+
+- **Given** two Pokémon of the same speed, **when** thirty battles are
+  seeded apart, **then** each acts first in some of them.
+
+Tests: `tests/battle/turn_test.gd::test_a_speed_tie_is_drawn`
+
+Why: the reference leaves a tie to its sort, which has no defined order;
+the engine draws it, as the main games.
+
+### BTL-017 Paralysis slows its holder to a quarter of its speed
+
+- **Given** a paralysed Pokémon of speed 180 with its stage, **when** the
+  order is made, **then** its speed is 45 and the foe acts first.
+
+Tests: `tests/battle/turn_test.gd::test_paralysis_slows_down_but_with_quick_feet`
+
+Why: the reference's numbers, all in the `battle` config, so a game may
+take the main games' (half the speed). Chosen by Ludovic, 2026-12-04.
+
+### BTL-018 A wild Pokémon never picks a move with no PP left
+
+- **Given** a wild foe whose second move has no PP, **when** it chooses
+  five times, **then** it always uses the first.
+
+Tests: `tests/battle/turn_test.gd::test_a_wild_foe_picks_among_its_moves_with_pp`
+
+### BTL-019 A foe's fainted Pokémon is replaced by its next at the end of the turn
+
+- **Given** a wild foe with a second Pokémon, **when** its first faints,
+  **then** the second is sent out at the end of the turn, and the battle
+  goes on.
+
+Tests: `tests/battle/battle_test.gd::test_a_fainted_foe_is_replaced_by_its_next_at_the_end_of_turn`
+
+### BTL-020 The same seed plays the same battle
+
+Its draws come from seeded generators.
+
+- **Given** the same two parties and seed, **when** the battle is played
+  twice, **then** the same events, in the same order.
+
+Tests: `tests/battle/battle_test.gd::test_the_same_seed_plays_the_same_battle`
+
+## A move
+
+### BTL-021 Each message about a Pokémon has the player's, a wild one's and a trainer's words
+
+- **Given** a trainer's Pokémon, **when** it is knocked out, **then** "The
+  opposing … fainted!"; a wild one, "The wild … fainted!".
+- **Given** Studio's lines, **when** the battle's words are read, **then**
+  the player's, the wild one's and the trainer's are Studio's three
+  lines.
+
+Tests: `tests/battle/battle_test.gd::test_a_trainer_s_pokemon_has_its_own_words`,
+`tests/battle/battle_test.gd::test_won_once_the_foe_faints_what_the_battle_did_kept`,
+`tests/studio/layer_test.gd::test_the_battles_words_are_studio_s_lines_the_player_s_a_wild_one_s_and_a_trainer_s`
+
+### BTL-022 A move that cannot touch its target has no effect, and says so
+
+- **Given** Tackle on a Ghost, **when** it is used, **then** "It doesn't
+  affect…" and the target keeps its HP.
+
+Tests: `tests/battle/battle_test.gd::test_a_move_that_cannot_touch_its_target_has_no_effect`
+
+### BTL-023 A move that misses is avoided
+
+- **Given** a move of 1 % accuracy, **when** it misses, **then** "The wild
+  … avoided the attack!".
+
+Tests: `tests/battle/battle_test.gd::test_a_missed_move_is_avoided`
+
+### BTL-024 A hit says its critical blow and its effectiveness, and sounds by its kind
+
+- **Given** Water Gun on a Fire Pokémon, critical, **when** it hits,
+  **then** "A critical hit!", "It's super effective on the wild Flamon!",
+  and the very effective sound.
+
+Tests: `tests/battle/battle_test.gd::test_the_words_of_a_hit`,
+`tests/battle/battle_screen_test.gd::test_a_battle_won_from_the_transition_to_the_map`
+
+### BTL-025 Damage is the reference's, with its rounding at each type
+
+The random factor drawn from 85 to 100 %, the same type's bonus × 1.5,
+each of the target's types one after the other; at most the target's HP.
+
+- **Given** a Fire move on a Water and Grass Pokémon, **when** it hits,
+  **then** 19 × 0.5 = 9, then × 2 = 18, not 19.
+
+Tests: `tests/battle/damage_test.gd::test_a_plain_hit_follows_the_formula_and_the_random_factor`,
+`tests/battle/damage_test.gd::test_damage_is_at_most_the_target_s_hp`,
+`tests/battle/damage_test.gd::test_the_random_factor_is_drawn_from_85_to_100`,
+`tests/battle/damage_test.gd::test_same_type_hits_half_again_and_types_multiply_one_at_a_time`
+
+### BTL-026 A critical hit deals half again, and ignores its user's lowered attack and the target's raised defense
+
+- **Given** a user at attack −1, **when** it lands a critical hit, **then**
+  the damage of a critical hit with no stages; its own raised attack
+  still counts.
+
+Tests: `tests/battle/damage_test.gd::test_a_critical_hit_is_half_again_and_ignores_the_stages_against_its_user`
+
+### BTL-027 Critical hits by stage: never, 1 in 16, 1 in 8, 1 in 2, then always
+
+- **Given** Tackle and Slash, **when** each is tried 16,000 times, **then**
+  about 1,000 and 2,000 critical hits.
+
+Tests: `tests/battle/damage_test.gd::test_critical_hits_by_stage`
+
+Why: the reference's numbers, in the `battle` config, so a game may take
+the main games' (1 in 24 at the first stage). Chosen by Ludovic,
+2026-12-04.
+
+### BTL-028 A burn halves physical damage
+
+Not a special move's, nor Facade's.
+
+- **Given** a burnt Pokémon, **when** it uses Tackle, **then** half the
+  damage; with Thunder Shock or Facade, the whole.
+
+Tests: `tests/battle/damage_test.gd::test_a_burn_halves_physical_damage_but_with_guts_or_facade`
+
+### BTL-029 Stages go from −6 to +6: a quarter to four times a stat, a third to three times the accuracy
+
+- **Given** a stat at −6, **when** it is counted, **then** × 0.25; at +6,
+  × 4.
+
+Tests: `tests/battle/damage_test.gd::test_the_stages_as_the_reference_counts_them`
+
+### BTL-030 Accuracy and evasion make one stage, bounded; a move of no accuracy never misses
+
+Nor does a move on its own user.
+
+- **Given** accuracy +6 against evasion −6, **when** a 30 % move is used,
+  **then** it hits 90 % of the time.
+
+Tests: `tests/battle/damage_test.gd::test_accuracy_and_evasion_are_one_stage_bounded`
+
+Why: the reference multiplies the two stages apart (+1 and +2 give 0.8,
+here 0.75): the engine counts one stage, bounded, as the main games.
+
+### BTL-031 A stat move says the stat's change: fell, rose, rose sharply, or won't go further
+
+- **Given** Swords Dance at attack +6, **when** it is used, **then**
+  "won't go any higher".
+
+Tests: `tests/battle/battle_test.gd::test_stat_moves_on_the_target_or_the_user_with_their_words`,
+`tests/studio/battle_moves_test.gd::test_studio_s_statuses_and_stages_work_in_a_battle`
+
+### BTL-032 A move whose procedure the engine lacks hits as a plain blow with power, else fails; logged once
+
+- **Given** a move with no procedure and no power, **when** it is used,
+  **then** "But it failed!", and the log names its procedure once.
+- **Given** one with power, **when** it is used, **then** it hits.
+
+Tests: `tests/battle/battle_test.gd::test_a_procedure_the_engine_has_not_yet_hits_or_fails_logged_once`,
+`tests/studio/battle_moves_test.gd::test_a_studio_procedure_the_engine_lacks_still_hits`
+
+Why: the reference does nothing, silently.
+
+### BTL-033 A game's procedure wins over the engine's
+
+- **Given** a game registering its own procedure for Splash, **when**
+  Splash is used, **then** the game's plays.
+
+Tests: `tests/battle/battle_test.gd::test_a_game_s_procedure_wins_over_the_engine_s`
+
+### BTL-034 In a Studio project, a move's procedure is its Studio name without its prefix
+
+- **Given** Studio's `s_self_stat`, **when** Power-Up Punch's procedure is
+  asked, **then** `self_stat`.
+
+Tests: `tests/battle/battle_test.gd::test_the_studio_names_of_the_procedures_lose_their_prefix`,
+`tests/studio/battle_moves_test.gd::test_studio_s_flags_work_in_a_battle`
+
+## Statuses
+
+### BTL-035 Poison and burn take an eighth of the HP at the end of each turn
+
+After every move; the faster first.
+
+- **Given** a burnt Pokémon and a poisoned foe, **when** the turn ends,
+  **then** each loses an eighth of its max HP, the faster first.
+
+Tests: `tests/battle/status_test.gd::test_poison_and_burn_take_an_eighth_at_the_end_of_each_turn`
+
+Why: the reference's numbers, in the `battle` config (the main games
+take a sixteenth for a burn). Chosen by Ludovic, 2026-12-04.
+
+### BTL-036 Toxic takes a sixteenth more each turn, and starts again once its holder is called back
+
+- **Given** a badly poisoned Pokémon, **when** three turns end, **then** it
+  loses 1, 2, then 3 sixteenths; called back and sent again, 1 sixteenth.
+
+Tests: `tests/battle/status_test.gd::test_toxic_takes_one_more_sixteenth_each_turn_and_starts_again_once_called_back`
+
+### BTL-037 A status can make its holder faint, and end the battle
+
+- **Given** a poisoned foe with 3 HP, **when** the turn ends, **then** it
+  faints and the battle is won.
+
+Tests: `tests/battle/status_test.gd::test_a_status_can_make_its_holder_faint_and_ends_the_battle`
+
+### BTL-038 A paralysed Pokémon is fully paralysed one time in four
+
+- **Given** a paralysed Pokémon, **when** it is fully paralysed, **then**
+  "is paralyzed! It can't move!" and it does not act.
+
+Tests: `tests/battle/status_test.gd::test_a_fully_paralysed_pokemon_does_not_act`
+
+### BTL-039 Sleep lasts 1 to 4 tries to act, counted down at each; Snore works asleep
+
+- **Given** a Pokémon asleep for three tries, **when** it tries to act,
+  **then** "fast asleep" twice, then it wakes up and acts.
+
+Tests: `tests/battle/status_test.gd::test_sleep_counts_down_at_each_try_and_snore_is_still_used`,
+`tests/battle/status_test.gd::test_sleep_lasts_one_to_four_tries`
+
+Why: the reference's numbers (the main games: 1 to 3), in the `battle`
+config. Chosen by Ludovic, 2026-12-04.
+
+### BTL-040 A frozen Pokémon thaws one time in five, or by using a thawing move
+
+- **Given** a frozen Pokémon knowing Flame Wheel, **when** it uses it,
+  **then** it melts the ice and acts.
+
+Tests: `tests/battle/status_test.gd::test_freeze_stops_until_it_thaws_or_a_thawing_move_is_used`,
+`tests/studio/battle_moves_test.gd::test_studio_s_flags_work_in_a_battle`
+
+### BTL-041 Types keep statuses out: Electric paralysis, Fire burn, Poison and Steel poison, Ice freeze
+
+A Grass Pokémon is unaffected by a powder.
+
+- **Given** a Fire Pokémon, **when** Will-O-Wisp is used on it, **then**
+  "… cannot be burned" and no status.
+- **Given** an Ice Pokémon, **when** a status move would freeze it,
+  **then** it is never frozen.
+
+Tests: `tests/battle/status_test.gd::test_who_cannot_have_a_status_and_the_words_of_a_status_move`,
+`tests/battle/status_test.gd::test_a_damaging_move_s_status_kept_out_says_nothing_but_for_sleep`,
+`tests/studio/battle_moves_test.gd::test_studio_s_flags_work_in_a_battle`
+
+Why: the reference can freeze an Ice type with a move not of Ice type
+(Tri Attack); the engine never does, as the main games.
+
+### BTL-042 One status at a time
+
+- **Given** a burnt foe, **when** Will-O-Wisp is used again, **then** "already
+  has a burn"; Thunder Wave, "cannot be paralyzed".
+
+Tests: `tests/battle/status_test.gd::test_one_status_at_a_time`
+
+### BTL-043 A damaging move's added status kept out is unsaid, but for sleep
+
+- **Given** a burnt foe, **when** Ember's burn is kept out, **then**
+  nothing is said; a sleep kept out says "stays awake".
+
+Tests: `tests/battle/status_test.gd::test_a_damaging_move_s_status_kept_out_says_nothing_but_for_sleep`
+
+### BTL-044 A confused Pokémon hurts itself one time in two, by a 40-power typeless physical blow
+
+2 to 5 turns, then it snaps out and acts.
+
+- **Given** a Pokémon confused for three turns, **when** it hurts itself,
+  **then** "It hurt itself in its confusion!" and it loses 19 HP, as a
+  40-power blow with the formula's `+ 2`.
+
+Tests: `tests/battle/status_test.gd::test_confusion_hurts_its_holder_then_ends`
+
+Why: the reference's self-hit has no `+ 2` and no random factor; the
+engine gives it any move's formula. Its chance stays the reference's
+(the main games: 1 in 3), in the `battle` config. Chosen by Ludovic,
+2026-12-04.
+
+### BTL-045 Confusion is given once, and not tried while its holder sleeps
+
+- **Given** a confused foe, **when** Confuse Ray is used again, **then**
+  "is already confused!".
+
+Tests: `tests/battle/status_test.gd::test_confusion_once_and_not_while_asleep`
+
+### BTL-046 A flinch stops only a Pokémon that has not acted yet this turn
+
+- **Given** Bite landing first, **when** the foe would act, **then** it
+  flinches; next turn it acts.
+
+Tests: `tests/battle/status_test.gd::test_a_flinch_stops_only_one_who_has_not_acted`
+
+### BTL-047 A move's added effect happens by its chance; of several statuses, one is drawn by theirs
+
+- **Given** Ember's 10 %, **when** it is tried 3,000 times, **then** about
+  300 burns.
+- **Given** Tri Attack, **when** its status is drawn, **then** burn,
+  freeze and paralysis a third each.
+
+Tests: `tests/battle/status_test.gd::test_an_added_effect_happens_by_its_chance`,
+`tests/battle/status_test.gd::test_one_status_among_several_picked_by_their_chances`
+
+## Running away
+
+### BTL-048 The faster always gets away; its stages do not count
+
+- **Given** the player's Pokémon faster than the foe, its speed at −6,
+  **when** it runs, **then** "You got away safely!" and the battle is
+  over.
+
+Tests: `tests/battle/flee_test.gd::test_the_faster_always_gets_away_and_its_stages_do_not_count`
+
+### BTL-049 The slower gets away by a chance that grows with each try
+
+One in two at the same speed, then more; at last always.
+
+- **Given** two Pokémon of the same speed, **when** the player runs,
+  **then** about half get away, and more of the rest at the second try.
+
+Tests: `tests/battle/flee_test.gd::test_at_the_same_speed_one_in_two_then_more_each_try`,
+`tests/battle/flee_test.gd::test_after_enough_tries_the_slower_always_gets_away`
+
+### BTL-050 A Ghost always gets away
+
+- **Given** a slow Ghost, **when** it runs, **then** it gets away.
+
+Tests: `tests/battle/flee_test.gd::test_a_ghost_always_gets_away`
+
+### BTL-051 A failed escape gives the turn to the foe
+
+- **Given** a slow Pokémon, **when** its escape fails, **then** "You
+  couldn't get away!", and the foe acts alone.
+
+Tests: `tests/battle/flee_test.gd::test_a_failed_escape_leaves_the_turn_to_the_foe`
+
+### BTL-052 The tries count from zero again once the player attacks
+
+- **Given** two failed escapes, **when** the player uses a move, **then**
+  the next escape is a first try.
+
+Tests: `tests/battle/flee_test.gd::test_the_tries_count_again_once_the_player_attacks`
+
+### BTL-053 A battle that may not be fled refuses Run, and the player chooses again
+
+From a trainer, see [TRN-004](trainers.md).
+
+- **Given** a battle with `can_flee` false, **when** the player chooses
+  Run, **then** "You can't escape!" and nothing is played.
+
+Tests: `tests/battle/flee_test.gd::test_no_running_from_a_trainer_nor_when_not_allowed`
+
+### BTL-054 Got away, the escape sound plays and the map is back at once
+
+- **Given** a wild battle, **when** the player gets away, **then** "You
+  got away safely!", the `escape` sound, and no victory music.
+
+Tests: `tests/battle/battle_screen_test.gd::test_run_away_back_at_once`
+
+## The screen
+
+### BTL-055 The HP gauge goes down a point a frame, in 12 to 60 frames, the target blinking
+
+- **Given** a blow of 100 HP, **when** it plays, **then** the target
+  blinks three times in 0.6 s and the gauge takes 60 frames; a blow of 5,
+  12.
+
+Tests: `tests/battle/battle_screen_test.gd::test_the_gauge_goes_1_hp_a_frame_in_12_to_60_frames_the_target_blinking`
+
+### BTL-056 The gauge is green from half the HP, yellow from a sixth, red below, and never empty while alive
+
+- **Given** 1 HP of 175, **when** the gauge is drawn, **then** 1 pixel,
+  red.
+
+Tests: `tests/battle/battle_screen_test.gd::test_the_gauge_s_colours_and_width`
+
+### BTL-057 Holding the fast key plays the screen four times faster
+
+The `battle` config's `fast_action` and `fast_factor`.
+
+- **Given** the fast key held, **when** half a second passes, **then** the
+  screen plays two seconds.
+
+Tests: `tests/battle/battle_screen_test.gd::test_the_fast_key_plays_it_four_times_faster`
+
+### BTL-058 A message goes on by itself after two seconds, or at Confirm
+
+- **Given** a message written, **when** 1.9 s pass, **then** it stays;
+  past 2 s, it goes on.
+
+Tests: `tests/battle/battle_screen_test.gd::test_a_message_goes_on_by_itself_after_two_seconds_or_at_confirm`
+
+### BTL-059 A message's pause holds its writing, and its tag is never shown
+
+- **Given** "Go 1.[pause=0.5]2.", **when** it is written, **then** "Go
+  1.2." is shown, held half a second after "Go 1.".
+
+Tests: `tests/battle/battle_screen_test.gd::test_a_message_s_pause_holds_its_writing_and_is_never_shown`
+
+### BTL-060 A Pokémon whose form changes in battle shows its new form's picture
+
+- **Given** a foe that changes form, **when** the change plays, **then**
+  its picture is the form's.
+
+Tests: `tests/battle/battle_screen_test.gd::test_a_form_changed_shows_its_picture_on_the_field`
+
+### BTL-061 In a Studio project, the battle's sounds and switches are Studio's
+
+Its sound design for the battle's sounds and musics, the project's `Down`
+for a faint, switches 40, 41, 42 and 50 for the battle's flags; the
+importer writes them, with the return point, into the game's `battle`
+config, its other fields kept.
+
+- **Given** Studio's `sendingBall` and `baseWildBattle`, **when** the
+  project is read, **then** they are `send_out` and `wild_battle`, and
+  `faint` is the project's `Down`.
+
+Tests: `tests/studio/layer_test.gd::test_the_battles_sounds_switches_and_variables_are_the_reference_s`,
+`tests/studio/maps_data_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
+
+## Experience
+
+### BTL-062 A foe knocked out gives its experience to the whole able party: whole shares to who fought, halves to the others
+
+Who fought this turn share theirs. Given at once, and at the end of the
+turn for a foe not counted yet; once each.
+
+- **Given** a wild foe giving 1,000 and a party of two, **when** it is
+  knocked out, **then** 142 to the one that fought, 71 to the other.
+
+Tests: `tests/battle/experience_test.gd::test_a_wild_foe_gives_base_times_level_over_7_to_who_fought_over_14_to_the_others`,
+`tests/battle/experience_test.gd::test_those_that_fought_this_turn_share_their_part`,
+`tests/battle/experience_test.gd::test_a_foe_gives_once_while_the_battle_goes_on`
+
+Why: the reference's rule (the whole party gains each time), kept by
+default; the hard rule below is the other way.
+
+### BTL-063 A Lucky Egg, a Pokémon not caught by the player, a fond one and one past its evolving level gain more
+
+× 1.5, × 1.5, × 1.2 and × 1.2, multiplied; the first two say "a boosted"
+amount.
+
+- **Given** a traded Pokémon, **when** it gains, **then** half again, said
+  boosted.
+
+Tests: `tests/battle/experience_test.gd::test_each_multiplier_the_lucky_egg_and_not_caught_boosted`,
+`tests/battle/experience_test.gd::test_the_multipliers_add_up`
+
+### BTL-064 The Exp. Share held halves the others' shares; in the bag, it gives whole to who fought and half to the others
+
+In the bag, one line for those that did not fight.
+
+- **Given** the Exp. Share in the bag, **when** a foe is knocked out,
+  **then** the one that fought says its gain, and "The rest of your team
+  gained Exp. Points thanks to the Exp. Share!".
+
+Tests: `tests/battle/experience_test.gd::test_without_the_exp_share_in_the_bag_its_holders_halve_the_others_shares`,
+`tests/battle/experience_test.gd::test_with_the_exp_share_in_the_bag_whole_to_who_fought_half_to_the_others`,
+`tests/battle/experience_test.gd::test_with_the_exp_share_in_the_bag_one_shared_line_for_those_that_did_not_fight`
+
+### BTL-065 Three flags change it: no experience, scaled by the levels, or only those that met the foe
+
+The `battle` config's `no_experience_flag`, `scaled_experience_flag` and
+`hard_experience_flag` (Studio's switches 42, 50 and 40). The hard rule
+still gives to an Exp. Share's holder, and to all with it in the bag.
+
+- **Given** the hard flag on, **when** a foe is knocked out, **then** only
+  those that met it, and the Exp. Share's holder, gain.
+
+Tests: `tests/battle/battle_start_end_test.gd::test_the_experience_rules_from_the_flags_the_bag_and_the_pokemon_config`,
+`tests/battle/experience_test.gd::test_nothing_gained_without_experience`,
+`tests/battle/experience_test.gd::test_scaled_by_the_levels_over_5_and_10`,
+`tests/battle/experience_test.gd::test_hard_only_those_that_met_the_foe_or_hold_the_exp_share`
+
+### BTL-066 Nothing to a fainted Pokémon, an egg, or one at the level limit
+
+One at the level limit still gets its EVs.
+
+- **Given** a level 100 Pokémon in the party, **when** a foe is knocked
+  out, **then** no experience, but its EVs.
+
+Tests: `tests/battle/experience_test.gd::test_none_to_the_fainted_eggs_and_those_at_the_level_limit`
+
+### BTL-067 A line for each Pokémon that gained, then each level it reached and its moves
+
+"1 Exp. Point" for one. The experience past a level is kept. The
+Pokémon on the field grows with its battler: its new level and stats,
+its stages, effects and moves kept.
+
+- **Given** two Pokémon gaining, the first reaching level 6 where it
+  learns Growl, **when** the foe is knocked out, **then** its gain, its
+  level, Growl learnt, then the second's gain.
+
+Tests: `tests/battle/experience_test.gd::test_one_line_each_its_experience_then_each_level_reached_its_moves_to_learn`,
+`tests/battle/experience_test.gd::test_one_point_said_as_one`,
+`tests/battle/experience_test.gd::test_the_level_events_hold_the_stats_before_and_after`
+
+Why: a line each, as the main games before their sixth generation; the
+newer one line for the rest only comes with the Exp. Share in the bag.
+Chosen by Ludovic, 2026-12-04.
+
+### BTL-068 The EXP gauge fills a point a frame, a whole level in two seconds at most
+
+The foe's bar has none.
+
+- **Given** 72 points to gain at a level of 72, **when** the gauge fills,
+  **then** 72 frames; 60 of 6,120 at level 50, 60 frames.
+
+Tests: `tests/battle/battle_screen_test.gd::test_the_experience_gauge_goes_1_point_a_frame_a_whole_gauge_in_2_seconds_at_most`
+
+### BTL-069 A level gained shows its screen over the battle; a fifth move to learn asks which to forget
+
+- **Given** a Pokémon reaching level 6, **when** the level plays, **then**
+  "Plainmon grew to Lv. 6!", the level-up screen, then "Plainmon learned
+  Growl!".
+- **Given** four moves known, **when** a fifth is offered and given up,
+  **then** "Plainmon did not learn Bite." and its moves are unchanged.
+
+Tests: `tests/battle/battle_screen_test.gd::test_won_its_experience_said_the_level_shown_its_move_learnt_over_the_battle`,
+`tests/battle/battle_screen_test.gd::test_a_move_to_learn_with_four_known_given_up_over_the_battle`
+
+### BTL-070 EVs: the foe's, doubled by a Macho Brace and Pokérus, plus a power item's bonus
+
+Capped at 252 a stat and 510 in all, stat after stat.
+
+- **Given** a Pokémon at 509 EVs, **when** a foe giving 2 attack and 1
+  speed is knocked out, **then** 1 attack and no speed.
+
+Tests: `tests/battle/experience_test.gd::test_evs_doubled_by_the_macho_brace_and_the_pokerus_a_power_item_s_bonus_added`,
+`tests/battle/experience_test.gd::test_evs_capped_each_stat_and_the_total_stat_after_stat`
+
+### BTL-071 Friendship: 5, 4 or 3 a level, more in a Luxury Ball or with a Soothe Bell; 1 lost on fainting, 5 or 10 against a foe 30 levels higher
+
+A foe that faints loses none.
+
+- **Given** a Pokémon at 150 friendship in a Luxury Ball with a Soothe
+  Bell, **when** it gains a level, **then** 162.
+- **Given** a level 5 Pokémon at 100, **when** a level 35 foe knocks it
+  out, **then** 95.
+
+Tests: `tests/battle/experience_test.gd::test_friendship_per_level_5_4_3_doubled_in_a_luxury_ball_half_more_with_a_soothe_bell`,
+`tests/battle/experience_test.gd::test_fainting_takes_1_friendship_5_or_10_against_a_foe_30_levels_higher`,
+`tests/battle/experience_test.gd::test_a_foe_fainting_loses_no_friendship`
+
+## The end
+
+### BTL-072 Won once the foe has no Pokémon able to fight, lost once the player has none
+
+- **Given** a foe knocked out with no other, **when** the turn ends,
+  **then** `won`, and no turn is played after.
+
+Tests: `tests/battle/battle_test.gd::test_won_once_the_foe_faints_what_the_battle_did_kept`,
+`tests/battle/battle_test.gd::test_lost_once_none_can_fight`
+
+### BTL-073 The party's HP, status and PP change at the battle's end only
+
+- **Given** a Pokémon burnt and hurt in battle, **when** the battle ends,
+  **then** its party Pokémon is burnt and hurt; until then, unchanged.
+
+Tests: `tests/battle/battle_test.gd::test_the_party_keeps_its_hp_status_and_pp_and_a_fainted_one_none`
+
+### BTL-074 Won by the player, the wild victory music plays and the map comes back
+
+- **Given** a wild battle won, **when** its last message is said, **then**
+  `wild_victory`, then the map's music again, no screen left open.
+
+Tests: `tests/battle/battle_screen_test.gd::test_a_battle_won_from_the_transition_to_the_map`
+
+### BTL-075 After a battle won or fled, a Pokémon that gained a level evolves; never after one lost
+
+- **Given** a Pokémon that reached its evolving level, **when** the
+  battle is fled, **then** it evolves; lost, it does not.
+
+Tests: `tests/battle/battle_start_end_test.gd::test_after_a_battle_won_or_fled_who_gained_a_level_evolves_not_after_one_lost`
+
+### BTL-076 A foe knocked out counts as defeated in the Pokédex, and as beaten for the quests
+
+The Pokédex keeps a count per species, saved; an older save counts none.
+
+- **Given** a wild Flamon knocked out, **when** the battle ends, **then**
+  the Pokédex counts one Flamon defeated, and the quests a Flamon seen and
+  beaten.
+
+Tests: `tests/battle/battle_start_end_test.gd::test_a_foe_knocked_out_counts_as_seen_defeated_and_beaten`,
+`tests/pokedex/pokedex_test.gd::test_saved_and_restored_whole_a_new_game_seeing_nothing`
+
+### BTL-077 Lost, the player has no more Pokémon, drops money, and blacks out
+
+The money: the `battle` config's payout for the badges, × the highest
+level in the party, at most what is held. The badges are a story value
+named by `badges_variable`, none by default.
+
+- **Given** a party whose highest level is 12, no badges and 1,000
+  money, **when** the battle is lost, **then** 96 are dropped.
+
+Tests: `tests/battle/battle_start_end_test.gd::test_lost_its_words_then_the_party_healed_where_it_stands`,
+`tests/battle/battle_start_end_test.gd::test_lost_money_by_the_badges_payout_and_the_highest_level_at_most_what_is_held`
+
+Why: the reference takes the level of the Pokémon last on the field; the
+engine the highest, as the main games. The engine has no badges yet: the
+variable stands for them. Chosen by Ludovic, 2026-12-04.
+
+### BTL-078 Lost, the player is sent to the return point facing up, the list that started the battle stops, and the defeat's common event runs
+
+The return point is three story values of the `battle` config; the
+common event heals, the engine does not. A parallel list stops too.
+
+- **Given** a return point in town and an event's wild battle lost,
+  **when** the battle ends, **then** the player stands there facing up,
+  the event's next command never runs, and the common event runs.
+
+Tests: `tests/battle/battle_start_end_test.gd::test_a_defeat_sends_the_player_to_the_return_point_list_stopped_common_event_wanted`,
+`tests/battle/battle_start_end_test.gd::test_a_list_s_battle_lost_ends_the_list_then_the_common_event_runs_at_the_return_point`,
+`tests/battle/battle_start_end_test.gd::test_a_parallel_list_s_battle_lost_ends_that_list_too`
+
+Why: the reference lets the list go on, its event forgotten, on the map
+the player was sent to.
+
+### BTL-079 Without a return point, the party is healed where the player stands
+
+A map number with no map is reported in the log.
+
+- **Given** no return point, **when** the battle is lost, **then** the
+  three lines, and the party at full HP where it stood.
+
+Tests: `tests/battle/battle_start_end_test.gd::test_lost_its_words_then_the_party_healed_where_it_stands`,
+`tests/battle/battle_start_end_test.gd::test_no_return_point_without_a_map_numbered`
+
+Why: a game with no centre is never stuck. Chosen by Ludovic, 2026-12-04.
+
+### BTL-080 A battle that may be lost ends with no words, the party as it is, and the list goes on
+
+- **Given** an event's battle with `can_lose`, **when** it is lost,
+  **then** no "blacked out", the party fainted, and the event's next
+  command runs.
+
+Tests: `tests/battle/battle_start_end_test.gd::test_a_battle_that_may_be_lost_leaves_the_party_as_it_is`,
+`tests/battle/battle_start_end_test.gd::test_a_list_s_battle_that_may_be_lost_lets_it_go_on`
