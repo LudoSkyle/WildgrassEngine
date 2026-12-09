@@ -41,6 +41,17 @@ func test_a_trainer_s_words_name_its_class_and_name_said_for_one_in_french() -> 
 			"[VAR 010E(0000)] [VAR TRNAME(0001)] sent out [VAR PKNICK(0002)]!",
 			"[VAR 019E(0000)] envoie[VAR NUMBRNCH(0000,0200)]nt un [VAR PKNICK(0002)] !"
 		],
+		21:
+		[
+			(
+				"[VAR 010E(0000)] [VAR TRNAME(0001)] is about to send in [VAR PKNICK(0002)]."
+				+ " Will you switch your Pokémon?"
+			),
+			(
+				"[VAR 019E(0000)] envoie[VAR NUMBRNCH(0000,0200)]nt un [VAR PKNICK(0002)]."
+				+ " Voulez-vous changer de Pokémon ?"
+			)
+		],
 		31:
 		[
 			"[VAR 010E(0000)] [VAR TRNAME(0001)] withdrew [VAR PKNICK(0002)]!",
@@ -71,6 +82,11 @@ func test_a_trainer_s_words_name_its_class_and_name_said_for_one_in_french() -> 
 		["You are challenged by Gamin Farouk!", "Gamin Farouk veut se battre !"],
 		"wg.battle.trainer.sent_out":
 		["Gamin Farouk sent out Rattata!", "Gamin Farouk envoie un Rattata !"],
+		"wg.battle.trainer.switch_offer":
+		[
+			"Gamin Farouk is about to send in Rattata. Will you switch your Pokémon?",
+			"Gamin Farouk envoie un Rattata. Voulez-vous changer de Pokémon ?"
+		],
 		"wg.battle.trainer.withdrew":
 		["Gamin Farouk withdrew Rattata!", "Gamin Farouk retire le Rattata\u00a0!"],
 		"wg.battle.trainer.defeated":
@@ -105,3 +121,26 @@ func test_a_trainer_s_battle_and_victory_musics_are_studio_s_sound_design_s() ->
 	)
 	assert_str(sounds["trainer_victory"]["name"]).is_equal(root + "audio/bgm/beaten.ogg")
 	assert_str(sounds["trainer_victory"]["kind"]).is_equal("music")
+
+
+func test_the_battle_style_option_s_words_are_studio_s() -> void:
+	var rows := PackedStringArray(["en,fr"])
+	for line in 20:
+		rows.append('"x%d","y%d"' % [line, line])
+	rows[13] = '"BATTLE STYLE","Style de combat"'
+	rows[14] = '"SWITCH","Choix"'
+	rows[15] = '"SET","Défini"'
+	rows[16] = '"You can choose.","Permet de choisir."'
+	_world.sandbox.write("Data/Text/Dialogs/100042.csv", "\n".join(rows) + "\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	_world.texts.language = "fr"
+	var said := []
+	for key: String in [
+		"wg.options.battle_style",
+		"wg.options.switch",
+		"wg.options.set",
+		"wg.options.battle_style_help"
+	]:
+		said.append(_world.texts.label(key))
+	assert_array(said).is_equal(["Style de combat", "Choix", "Défini", "Permet de choisir."])

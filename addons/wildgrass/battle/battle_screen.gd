@@ -121,6 +121,9 @@ const SPARKLE_DOTS := 6
 @export var trainer_lost_texts: Array[String] = [
 	"wg.battle.lost.no_more", "wg.battle.trainer.paid", "wg.battle.lost.blacked_out"
 ]
+## "{title} {name} is about to send in {pokemon}. Will you switch your
+## Pokémon?", yes or no (step 7c).
+@export var switch_offer_text := "wg.battle.trainer.switch_offer"
 ## A level gained (feature 29's words): `{pokemon}`, `{level}`.
 @export var grew_text := "wg.party.grew"
 ## The welcome of a caught Pokémon (step 4): `{pokemon}`; the box,
@@ -244,8 +247,11 @@ func run() -> StringName:
 	_ran = true
 	await _play(battle.start())
 	while not battle.is_over():
-		if battle.needs()["kind"] == &"replace":
+		var kind: StringName = battle.needs()["kind"]
+		if kind == &"replace":
 			await _ScreenParty.replace(self)
+		elif kind == &"offer":
+			await _ScreenTrainer.offer(self)
 		else:
 			await _choose()
 			if not battle.is_over() and battle.has_chosen():

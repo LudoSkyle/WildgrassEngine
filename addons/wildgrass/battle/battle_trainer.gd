@@ -5,6 +5,8 @@
 ## makes) says a wild Pokémon's words. Each takes the battle.
 extends RefCounted
 
+const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
+
 
 ## The trainer the player fights; null if none.
 static func trainer_of(battle: WgBattle) -> WgTrainer:
@@ -35,6 +37,53 @@ static func came(battle: WgBattle, battler: WgBattler, first := false) -> void:
 			"wg.wild.appeared",
 			{"name": species.name if species != null else String(battler.pokemon.species)}
 		)
+
+
+## Whether the player is asked "Switch?" before the trainer sends its next
+## Pokémon, as the reference's: a trainer's battle, the setup's
+## `offers_switch` (the `battle_style` option), the player's Pokémon alive
+## and another able to come.
+static func asks_switch(battle: WgBattle) -> bool:
+	var own := battle.active(0)
+	if (
+		trainer_of(battle) == null
+		or not battle.setup.offers_switch
+		or own == null
+		or not own.is_alive()
+	):
+		return false
+	return battle.sides[0].any(
+		func(other: WgBattler) -> bool:
+			return other.is_alive() and not other.on_field() and not other.pokemon.is_egg()
+	)
+
+
+## The trainer sends `next` in place of its fainted `foe`, saying so.
+static func send_next(battle: WgBattle, foe: WgBattler, next: WgBattler) -> void:
+	foe.position = -1
+	battle._send_out(next, 0)
+	came(battle, next)
+	_BattleField.enter(battle, foe, next)
+
+
+## The player's answer to "Switch?": the party's Pokémon at `index` comes
+## in place of theirs first, -1 none; then the trainer's. A Pokémon that
+## cannot come: nothing, the question still asked.
+static func answer(battle: WgBattle, index: int) -> Array[WgBattleEvent]:
+	var own: Array = battle.sides[0]
+	var next: WgBattler = own[index] if index >= 0 and index < own.size() else null
+	if (
+		index != -1
+		and (next == null or not next.is_alive() or next.on_field() or next.pokemon.is_egg())
+	):
+		return []
+	var coming := battle.offered
+	battle.offered = null
+	if next != null:
+		battle._switch(battle.active(0), next)
+	send_next(battle, battle.active(1), coming)
+	battle._check_over()
+	return battle._take_events()
 
 
 ## The trainer withdrew the foe `battler` to send another: "{title} {name}

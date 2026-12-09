@@ -273,6 +273,23 @@ func add_run_option(walkers: WgWalkersService) -> void:
 	)
 
 
+## The battle style, as Studio's option (feature 33, step 7c): "Switch",
+## the player asked to switch when the trainer's Pokémon fainted, or "Set";
+## `battles.offers_switch`.
+func add_battle_style_option(battles: WgBattlesService) -> void:
+	add_option(
+		&"battle_style",
+		{
+			"name": "wg.options.battle_style",
+			"description": "wg.options.battle_style_help",
+			"values": [true, false],
+			"texts": ["wg.options.switch", "wg.options.set"],
+			"default": true,
+			"apply": _apply_battle_style.bind(battles),
+		}
+	)
+
+
 func _apply(id: StringName) -> void:
 	var apply: Variant = _options[id].get("apply")
 	if apply is Callable and (apply as Callable).is_valid():
@@ -301,6 +318,10 @@ func _apply_speed(speed: Variant) -> void:
 
 func _apply_run(value: Variant, walkers: WgWalkersService) -> void:
 	walkers.auto_run = bool(value)
+
+
+func _apply_battle_style(value: Variant, battles: WgBattlesService) -> void:
+	battles.offers_switch = bool(value)
 
 
 func _frame_styles() -> Array:

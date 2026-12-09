@@ -7,7 +7,13 @@ const DEFAULT_SPEEDS: Array[float] = [0.5, 1.0, 2.0]
 
 ## Option ids; one no option has is skipped.
 @export var order: Array[String] = [
-	"message_speed", "message_frame", "music_volume", "effects_volume", "cries_volume", "language"
+	"message_speed",
+	"message_frame",
+	"battle_style",
+	"music_volume",
+	"effects_volume",
+	"cries_volume",
+	"language"
 ]
 ## How fast each value of `message_speed` writes, times the `dialogue`
 ## config's letters per second, the slowest first: its values are 1 to

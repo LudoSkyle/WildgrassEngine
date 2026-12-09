@@ -6,6 +6,7 @@
 extends RefCounted
 
 const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
+const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
 
 ## The picture's slides, in seconds: in as the wild Pokémon's, out and back.
 const SLIDE_IN := 0.8
@@ -66,6 +67,24 @@ static func move(screen: WgBattleScreen, what: StringName) -> void:
 				SLIDE,
 				func(t: float) -> void: sprite.position = anchor + Vector2(OFF * (1.0 - t), 0.0)
 			)
+
+
+## "{title} {name} is about to send in {pokemon}. Will you switch your
+## Pokémon?": yes opens the party, which may be cancelled; the answer goes
+## to the logic, the question asked again while it refuses it.
+static func offer(screen: WgBattleScreen) -> void:
+	var battle := screen.battle
+	var trainer := _BattleTrainer.trainer_of(battle)
+	var values := {"title": trainer.title, "name": trainer.name, "pokemon": battle.offered.name()}
+	var index := -1
+	if (
+		screen.dialogue != null
+		and await screen.dialogue.confirm(
+			screen.switch_offer_text, {"values": screen._labels(values)}
+		)
+	):
+		index = await _ScreenParty.party(screen, false)
+	await screen._play(battle.replace(index))
 
 
 ## The music once the player won: the trainer's `won_music`, else the

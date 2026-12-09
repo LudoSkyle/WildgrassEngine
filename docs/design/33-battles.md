@@ -2715,6 +2715,14 @@ your Pokémon?", yes or no (yes first); yes opens the party, which may be
 cancelled. The player's switch comes first. The `battle_style` option
 (feature 10: "Switch", "Set"; Studio's words 42:12 to 15) turns it off;
 on by default, as the reference's.
+- In the logic: the trainer's next Pokémon is chosen once (its AI) and
+  kept in `battle.offered`; `needs()` says `{kind: offer, battler}`, no
+  turn is played meanwhile, and `replace(index)` answers (-1: no). A
+  Pokémon that cannot come answers nothing, the question asked again.
+  The player's Pokémon knocked out in the same turn: no question, the
+  trainer's comes, then the player's replacement.
+- `battles.offers_switch` (the option) goes to the setup's
+  `offers_switch`; a setup made by hand asks by default.
 
 **`WgEventTrainerBattle`** (`trainer_battle`), the reference's
 `start_trainer_battle`: `trainer` (an id), `can_lose` (false), `music`

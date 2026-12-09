@@ -174,7 +174,10 @@ and for the screen `name`, `description`, `texts` (one per value),
 
   Studio's `screen_scale` has no engine option: the window is resized by
   hand, the game keeping its proportions with bars (the `display` config,
-  feature 0). `battle_animation` and `battle_style` come with battles.
+  feature 0). `battle_animation` comes with battles' animations.
+  `battle_style` (feature 33, step 7c): "Switch" or "Set", "Switch" first
+  and at first, shown after the message frame; "Switch" asks the player
+  to switch when the trainer's Pokémon fainted (`Wildgrass.battles.offers_switch`).
 
 ## The options screen
 
@@ -210,7 +213,7 @@ beneath.
 
 ## Later
 
-- `battle_animation`, `battle_style`: with battles.
+- `battle_animation`: with battles' animations.
 - The trainer card entry, Pokémon and Pokédex entries: with their features.
 - Keys held to scroll a list: with the screens that need it.
 - Back to the title from the menu: a game adds the entry (feature 11).

@@ -176,6 +176,10 @@ const LABELS: Dictionary[String, String] = {
 	"wg.options.auto_run_help": "100042:67",
 	"wg.options.on": "100042:9",
 	"wg.options.off": "100042:10",
+	"wg.options.battle_style": "100042:12",
+	"wg.options.switch": "100042:13",
+	"wg.options.set": "100042:14",
+	"wg.options.battle_style_help": "100042:15",
 	"wg.menu.pokemon": "100014:0",
 	"wg.party.selected": "100023:30",
 	"wg.party.summary": "100023:4",
@@ -389,6 +393,7 @@ const LABEL_SINGULAR: Array[String] = [
 	"wg.battle.trainer.challenge",
 	"wg.battle.trainer.sent_out",
 	"wg.battle.trainer.withdrew",
+	"wg.battle.trainer.switch_offer",
 ]
 ## The labels whose line's last number is the placeholder given: a box's
 ## name, Studio's second box ("Box 2", "ボックス２") said for any number.

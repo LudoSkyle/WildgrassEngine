@@ -174,6 +174,10 @@ A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 | `wg.options.auto_run_help` | You can activate the automatic run without having to press the Back key. | `100042:67` |
 | `wg.options.on` | ON | `100042:9` |
 | `wg.options.off` | OFF | `100042:10` |
+| `wg.options.battle_style` | BATTLE STYLE | `100042:12` |
+| `wg.options.switch` | SWITCH | `100042:13` |
+| `wg.options.set` | SET | `100042:14` |
+| `wg.options.battle_style_help` | You can choose whether to be asked about switching Pokémon when an opposing Pokémon faints. | `100042:15` |
 
 ## Saving
 
@@ -366,6 +370,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.trainer.challenge` | You are challenged by {title} {name}! | `100018:8` |
 | `wg.battle.trainer.sent_out` | {title} {name} sent out {pokemon}! | `100018:15` |
 | `wg.battle.trainer.withdrew` | {title} {name} withdrew {pokemon}! | `100018:31` |
+| `wg.battle.trainer.switch_offer` | {title} {name} is about to send in {pokemon}. Will you switch your Pokémon? | `100018:21` |
 | `wg.battle.trainer.defeated` | You defeated {title} {name}! | `100018:46` |
 | `wg.battle.trainer.prize` | {player} received ${money} for winning! | `100018:60` |
 | `wg.battle.trainer.paid` | {player} gave ${money} to the winner... | `100018:58` |

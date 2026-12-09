@@ -266,6 +266,7 @@ func test_three_volumes_each_their_bus_s_and_the_default_order() -> void:
 		[
 			"message_speed",
 			"message_frame",
+			"battle_style",
 			"music_volume",
 			"effects_volume",
 			"cries_volume",
