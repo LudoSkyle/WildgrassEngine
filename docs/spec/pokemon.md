@@ -268,9 +268,10 @@ otherwise than the rate.
 Tests: `tests/party/pokemon_test.gd::test_a_shiny_rate_decides_from_the_code_rewritten_only_when_it_disagrees`,
 `tests/studio/script_context_party_test.gd::test_add_pokemon_s_shiny_chances_drawn_once_by_the_maker`
 
-Why: the reference draws the chance, then a code again, and its Shiny
-Charm never counts for those chances; one draw, in the maker alone, made
-the charm count everywhere. Changed 2026-12-08, one tool for one subject.
+Why: the chance was drawn twice, by the wild encounter or Studio's
+`add_pokemon`, then by the maker, and the Shiny Charm never counted there;
+one draw, in the maker alone, makes it count everywhere. Changed
+2026-12-08, one tool for one subject.
 
 ### PKM-025 Shininess may be forced either way
 
@@ -630,7 +631,7 @@ Tests: `tests/party/teach_test.gd::test_with_a_place_left_it_learns_at_once_and_
 
 Tests: `tests/party/teach_test.gd::test_a_move_it_knows_or_unknown_is_not_taught_nothing_said`
 
-Why: the reference says a script taught it, and uses up the item.
+Why: the reference says such a move is learnt, and uses up the item.
 
 ### PKM-062 With four moves, the player is asked which to forget, or gives up
 
@@ -667,8 +668,8 @@ Chosen, it is refused, and the player chooses again.
 
 Tests: `tests/party/teach_test.gd::test_a_move_kept_by_the_config_is_refused_with_the_buzzer`
 
-Why: HMs may be forgotten, as in the reference; a game that wants to keep
-some lists them. Chosen by Ludovic, 2026-12-03.
+Why: the reference lets any move be forgotten, HMs too; a game that wants
+to keep some lists them. Chosen by Ludovic, 2026-12-03.
 
 ### PKM-066 The move teaching screen shows the moves, the one under the cursor, and moves as the reference's
 
