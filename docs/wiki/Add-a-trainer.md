@@ -52,7 +52,7 @@ The folder is the project setting *wildgrass/paths/trainers*. A Studio project's
    | `level` | `4` |
    | `moves` | `["tackle", "tail_whip"]` |
 
-3. **Start the battle** from the trainer's event script, or your code:
+3. **Start the battle** from the trainer's event: a **Trainer Battle** command (`WgEventTrainerBattle`, its `trainer` set to `joey`). Once fought, it turns the event's local switch `A` off and, won, `B` on: give the event a page with the condition local switch `B` for the trainer beaten for good; a trainer that won is back at its first page and fights again. `can_lose` and `music` are `start_trainer`'s options below; `disable` and `enable` name other switches, or none. Or from a script, or your code:
 
    ```gdscript
    var result := await Wildgrass.battles.start_trainer(&"joey")
@@ -61,7 +61,7 @@ The folder is the project setting *wildgrass/paths/trainers*. A Studio project's
    ```
 
    For a rival the player may lose to, `start_trainer(&"rival_1", {"can_lose": true})`: losing sends no one back, and the story goes on either way. `{"music": &"rival_theme"}` gives this battle its own music.
-4. **Hide the battle once won.** Give the trainer's talk a state with the condition `joey_beaten` (see [Add an NPC](Add-an-NPC) and [Set story flags](Set-story-flags)).
+4. **Hide the battle once won** from a script: give the trainer's talk a state with the condition `joey_beaten` (see [Add an NPC](Add-an-NPC) and [Set story flags](Set-story-flags)).
 
 `start_trainer` returns empty, logged, when the trainer is unknown, has no Pokémon, or the party has none able to fight.
 

@@ -265,31 +265,44 @@ func say(text: String) -> void:
 	_end_wait(mine)
 
 
+## A battle the list waits for (feature 33): against the trainer `rules`
+## names (`trainer`, an id; `can_lose`, `music`: step 7), else the wild
+## Pokémon a tool brought out (feature 31; `can_flee`, `can_lose`), nothing
+## if none waits. A trainer's battle's result (`won`, `lost`); &"" if none
+## was played, and for a wild one. A battle lost that sent the player back
+## ends the list, the main one or a parallel one.
+func meet(rules := {}) -> StringName:
+	var defeats := events.sent_back
+	var result := &""
+	if rules.has("trainer"):
+		var battles: WgBattlesService = events.battles
+		if battles == null:
+			_unsupported("a trainer battle (no battles)")
+			return &""
+		var mine := _start_wait()
+		result = await battles.start_trainer(StringName(str(rules["trainer"])), rules)
+		_end_wait(mine)
+	else:
+		var wild := events.encounters
+		if wild == null:
+			_unsupported("a wild battle (no encounters)")
+			return &""
+		var pokemon := wild.take_pending()
+		if pokemon.is_empty():
+			return &""
+		pokemon.merge(rules, true)
+		var mine := _start_wait()
+		await wild.meet(pokemon)
+		_end_wait(mine)
+	if events.sent_back != defeats and is_running():
+		finish()
+	return result
+
+
 ## RPG Maker's name input for the player (feature 24): the naming screen,
 ## starting with the trainer's name, at most `letters` letters, the
 ## player's sheet beside it; the name confirmed is the trainer's. The list
 ## waits until it closes.
-## The wild Pokémon a tool brought out comes out (feature 31), the list
-## waiting until it is over; nothing if none waits. `rules` go with it to
-## the battle (`can_flee`, `can_lose`). A battle lost that sent the player
-## back ends the list, the main one or a parallel one (feature 33).
-func meet_wild(rules := {}) -> void:
-	var wild := events.encounters
-	if wild == null:
-		_unsupported("a wild battle (no encounters)")
-		return
-	var pokemon := wild.take_pending()
-	if pokemon.is_empty():
-		return
-	pokemon.merge(rules, true)
-	var defeats := events.sent_back
-	var mine := _start_wait()
-	await wild.meet(pokemon)
-	_end_wait(mine)
-	if events.sent_back != defeats and is_running():
-		finish()
-
-
 func name_player(letters: int) -> void:
 	var walkers: WgWalkersService = events.walkers
 	var screens: WgScreensService = walkers.screens if walkers != null else null
