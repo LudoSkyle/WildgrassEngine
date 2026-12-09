@@ -6,7 +6,7 @@ This page covers the Pokédex: what the player has seen and caught, regional Pok
 
 `Wildgrass.pokedex` (a `WgPokedexService`) records every species seen and caught, **form by form**, whatever Pokédex the player has. A Pokédex (`WgDex`) is only a list: the species of a region in its order, numbered from its `start`.
 
-- **Recorded by the engine:** a wild Pokémon met is seen; a Pokémon received, caught or evolved is caught (so seen too), unless it is an egg; each foe knocked out in battle is counted defeated.
+- **Recorded by the engine:** a wild Pokémon met is seen, and each foe as it comes on the battle field (each of a trainer's Pokémon); a Pokémon received, caught or evolved is caught (so seen too), unless it is an egg; each foe knocked out in battle is counted defeated.
 - `national` is the engine's own Pokédex, every species by national number, unless you make one with that id.
 - The player's Pokédexes are a list (`dexes`), from the config at a new game; the screen shows one at a time (`dex`). Both are saved with what was seen (part `pokedex`).
 - A species out of the Pokédex shown counts nowhere in it, until a Pokédex that lists it is shown.
