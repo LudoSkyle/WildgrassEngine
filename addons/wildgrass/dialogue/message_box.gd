@@ -6,6 +6,7 @@ extends WgScreen
 
 enum State { IDLE, WRITING, WAITING_KEY, PAGE_WRITTEN, SCROLLING, WRITTEN, HELD, CHOOSING, NUMBER }
 
+const _Dress := preload("res://addons/wildgrass/dialogue/message_dress.gd")
 const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
 const _NumberEntry := preload("res://addons/wildgrass/dialogue/number_entry.gd")
 const _Pictures := preload("res://addons/wildgrass/dialogue/message_pictures.gd")
@@ -89,6 +90,7 @@ var _inset: TextureRect
 var _text_style: StyleBox
 ## The speaker's variation in the scene: its frame when no style is given.
 var _speaker_variation := &""
+var _text_variation := &""
 var _number: Control
 var _number_value: Label
 var _number_digits: Container
@@ -190,6 +192,7 @@ func _ready() -> void:
 		return
 	_frame_height = _frame.size.y
 	_frame.gui_input.connect(_on_frame_input)
+	_text_variation = _text.theme_type_variation
 	_text.bbcode_enabled = true
 	_text.scroll_active = false
 	_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
@@ -244,13 +247,14 @@ func show_message(
 		_number.hide()
 	_dress()
 	message = _Pictures.hang(message, services.paths if services != null else null, _hung)
-	var split := _MessageTags.split(message, dialogue.tag_names(), _effect_tags())
+	var split := _MessageTags.split(message, dialogue.tag_names(), _MessageTags.effect_tags(_text))
 	for tag_name: String in split["unknown"]:
 		dialogue.log.warn(&"dialogue", 'unknown tag [%s] in "%s"' % [tag_name, message])
 	_tags.clear()
 	_breaks.clear()
 	var counter := RichTextLabel.new()
 	counter.bbcode_enabled = true
+	counter.custom_effects = _text.custom_effects
 	for tag: Dictionary in split["tags"]:
 		counter.text = (split["text"] as String).left(tag["index"])
 		var at := counter.get_total_character_count()
@@ -823,31 +827,12 @@ func _padding() -> int:
 ## Speaker and its style, portrait, style and place, then the layout, so that lines are
 ## counted at the box's real size.
 func _dress() -> void:
-	var speaker_text := str(_options.get("speaker", ""))
-	if _speaker != null:
-		_speaker.visible = not speaker_text.is_empty()
-		var speaker_style := str(_options.get("speaker_style", ""))
-		_speaker.theme_type_variation = (
-			StringName("MessageSpeaker_" + speaker_style)
-			if not speaker_style.is_empty()
-			else _speaker_variation
-		)
-	if _speaker_name != null:
-		_speaker_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		_speaker_name.text = speaker_text
-		if _options.has("speaker_color"):
-			_speaker_name.add_theme_color_override(&"font_color", _options["speaker_color"])
-		else:
-			_speaker_name.remove_theme_color_override(&"font_color")
+	_Dress.speaker(_speaker, _speaker_name, _options, _speaker_variation)
 	var paths := services.paths if services != null else null
 	if _portrait != null:
 		_Pictures.show_portraits(_portraits, portraits_of(_options.get("portrait")), paths)
 	_show_inset(_Pictures.picture(_options.get("inset"), paths))
-	if _text != null:
-		_text.horizontal_alignment = (
-			{"center": HORIZONTAL_ALIGNMENT_CENTER, "right": HORIZONTAL_ALIGNMENT_RIGHT}
-			. get(str(_options.get("align", "left")), HORIZONTAL_ALIGNMENT_LEFT)
-		)
+	_Dress.text(_text, _options, _text_variation)
 	_show_money(bool(_options.get("money", false)))
 	var style := str(_options.get("style", ""))
 	_frame.theme_type_variation = (
@@ -981,13 +966,3 @@ func _fade(delta: float) -> void:
 func _show_waiting(shown: bool) -> void:
 	if _waiting != null:
 		_waiting.visible = shown
-
-
-func _effect_tags() -> Array:
-	var names := []
-	for effect: Variant in _text.custom_effects:
-		# A game's effect names its tag in its own `bbcode` field.
-		var made: Object = effect if effect is RichTextEffect else null
-		if made != null and made.get(&"bbcode") != null:
-			names.append(str(made.get(&"bbcode")))
-	return names

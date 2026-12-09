@@ -107,6 +107,7 @@ The rest is `WgWalker`'s (see [Make the player walk](Make-the-player-walk)).
 | `shown()`, `events_of(map)` | every event of the maps shown; of one map, by number |
 | `character(number, event)` | a character as commands name them |
 | `message_place`, `message_frame` | where list messages show (`top`, `middle`, `bottom`), and with their frame |
+| `message_style`, `message_font` | the frame and the font of list messages until changed (`MessageFrame_<style>`, `MessageText_<font>`); empty: the player's frame, the text's own font. Not saved |
 | `stop_all()` | stops every list and imposed route (a game loaded) |
 
 ```gdscript

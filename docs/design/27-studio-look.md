@@ -1255,13 +1255,42 @@ BBCode says it: the importer writes `[font_size=26]` there, closed at the
 end, around the colour and styles already open; the engine adds nothing.
 Its line is the big font's (23 pixels), within the box's two lines.
 
-- **Not followed: its 4 pixels lower.** The reference draws big text 4
-  pixels below a line's top; here it stands at the line's top as the rest.
-  No picture of it to measure against yet.
+- **Its 4 pixels lower**, from the reference's code: it writes big text in
+  a box a line high (16), 4 pixels down, at its size (26). Placed as any
+  text in its box (step 4's rule, here for a text taller than its box), its
+  baseline is 23 below the line's top; Godot's line puts it at the box's
+  rise and the big font's ascent, 2 + 20. The Studio box marks the text in
+  font 1's size (`[studio_big]`, an effect of its own, the importer's
+  `[font_size=26]` left as it is for any box) and draws its letters the
+  difference lower, 1 pixel, worked out for the text's font each message.
+- **Not followed: a big line's height.** After a big line the next one is
+  23 pixels down, the reference's 16; a small text on a big line's line
+  stands on its baseline, about 10 pixels lower than the reference's.
 - **Another font file** for font 1 than the text's would not be taken:
   the size only. The Sample's are the same file.
 
 From the reference's code and the Sample's dialogs; seen in a window.
+
+## Step 21: a message's font
+
+Studio's scripts write the next messages in another font,
+`apply_message_font(5)`, until `reset_message_font`: the reference's
+message window then writes its text in font 5's file (Unown in the
+Sample) at its text's size, font 0's 13, its lines 16 apart as before.
+The engine gives every game a message's `font` (feature 4), its text's
+variation `MessageText_<font>`, and the events' `message_font` (feature
+21), the lists' messages' font until changed, as `message_style`; not
+saved, none on a new game or a game loaded. Studio's look gives a
+variation for each of its fonts: the font's file at font 0's size, bold
+and italics too, the line separation making up for the font's own height
+so that the lines stay 16 apart; the box places its lines for the text's
+font each message (step 4) and its shadow takes the same font. The words:
+`apply_message_font(id)`, `reset_message_font()` and the window's
+`scene.message_window.apply_font(id)`, `.reset_font()`. A font the look
+has not: the text's own.
+
+The Sample: map014's girl explaining it, 14.135 in Unown, 14.136 back.
+From the reference's code; seen in a window.
 
 ## Not yet
 
@@ -1351,7 +1380,17 @@ at the bottom, the right and a point said; the frame dropped where
 messages show without theirs; nothing kept with no dialogue.
 Big text: font 1's size to the end of the message, the colour and styles
 open closed and opened again inside it, a second `\^` nothing more,
-counted without the font.
+counted without the font; drawn a pixel lower than Godot's line puts it
+(PokemonDS's ascents 10 and 20), a pixel higher in a font standing higher,
+a tag after it in place, nothing marked without font 1.
+A message's font: each font of the look a text variation, its file at
+font 0's size, bold and italics too, its lines as far apart as font 0's,
+none for a font without its file; a message in it placed for its ascent,
+its shadow in it and aligned as it, the next message in the text's own;
+`apply_message_font(5)` for the next messages and questions until
+`reset_message_font()`, the window's `apply_font()` given again the last,
+nothing kept with no events, none after a new game or a load; the engine's
+`font` option its text's variation, the scene's own given back.
 The writing speed: letters a second whatever the player's pace, the
 player's again after `[speed]`, none a second the player's; Studio's
 `\spd[n]` as n × 60 a second, `\spd[0]` the player's.

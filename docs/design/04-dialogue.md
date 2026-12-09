@@ -67,6 +67,7 @@ await Wildgrass.dialogue.say("Look!", {"portrait": [
 | `walk_away` | `false` | a direction other than the one faced ends the message, and the player walks on that way (signs) |
 | `screen` | `message_box` | another screen extending `WgMessageBox` (a battle's box) |
 | `align` | `left` | `center`, `right`: the text's alignment |
+| `font` | the scene's | the text's font: its `theme_type_variation` `MessageText_<font>` (a `RichTextLabel` variation of the box's Theme); none defined, the text's own. A game's lasting font is the events' `message_font` |
 | `inset` | none | a picture inside the frame, at the text's top left, the text beside it (a place's sign): a `Texture2D` or a file's name in the graphics folder. See the box |
 | `money` | `false` | the player's money shown beside the box, at the top right of the screen (a shop's prices) |
 | `skip` | `false` | once written, goes on at once without the key or the arrow, a hold asked on the way (a jingle) going with it; a pause at its end is served first, its pages still wait for the key, a question or a number still waits for its answer. Not `auto`: 0 there means never |
@@ -188,6 +189,11 @@ nodes stay hidden when unused.
   frame as a variation of its Theme, `"sign"` → `MessageFrame_sign`. None
   defined: the default frame. `Wildgrass.dialogue.style` is the default, for
   a frame the player picks in the options.
+- **`font`** sets `theme_type_variation` on `Text`, as `style` on `Frame`:
+  `"5"` → `MessageText_5`, its fonts (`normal_font`, `bold_font`…) and
+  line separation the Theme's. The next message without it gives the text
+  the scene's own variation back. Not a tag: Godot's BBCode `[font=…]`
+  already names a font file inside the text.
 
 ## Tags
 

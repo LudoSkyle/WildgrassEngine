@@ -5,6 +5,7 @@ signal jingle_done
 const World := preload("res://tests/support/walking_world.gd")
 const EngineWords := preload("res://tests/support/engine_words.gd")
 const MapBuilder := preload("res://tests/support/map_builder.gd")
+const BoxScene := preload("res://addons/wildgrass/dialogue/message_box.tscn")
 
 var _world: World
 var _calls: Array[String] = []
@@ -533,9 +534,7 @@ func test_the_box_is_kept_between_conversations_and_opened_again() -> void:
 ## A message box scene of its own: the engine's, saved again elsewhere.
 func _other_box() -> String:
 	var path := _world.sandbox.root + "other_box.tscn"
-	var copy := (
-		(load("res://addons/wildgrass/dialogue/message_box.tscn") as PackedScene).instantiate()
-	)
+	var copy := BoxScene.instantiate()
 	var packed := PackedScene.new()
 	packed.pack(copy)
 	copy.free()
@@ -653,3 +652,27 @@ func test_a_screen_opened_over_the_box_between_two_messages_the_next_one_is_on_t
 	assert_bool(second[0]).is_true()
 	if is_instance_valid(cover) and not cover.is_closed():
 		cover.close()
+
+
+func test_a_message_s_font_is_its_text_s_variation_the_next_without_it_the_scene_s() -> void:
+	var both := func() -> void:
+		await _world.dialogue.say("In a font.", {"font": "5"})
+		await _world.dialogue.say("Back.")
+	both.call()
+	_box().set_process(false)
+	var text := _box().get_node("Frame/Margin/Text") as RichTextLabel
+	assert_str(text.theme_type_variation).is_equal("MessageText_5")
+	# A scene's own variation for its text, given back to it.
+	_box().set(&"_text_variation", &"PlainText")
+	_box().advance(10.0)
+	_press("ui_accept")
+	assert_str(text.theme_type_variation).is_equal("PlainText")
+	assert_array(_world.logged).is_empty()
+
+
+func test_a_scene_s_own_text_variation_is_the_one_given_back() -> void:
+	var box := BoxScene.instantiate()
+	(box.get_node("Frame/Margin/Text") as RichTextLabel).theme_type_variation = &"PlainText"
+	add_child(box)
+	assert_str(String(box.get(&"_text_variation"))).is_equal("PlainText")
+	box.free()

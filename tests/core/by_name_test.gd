@@ -91,12 +91,12 @@ const KEPT: Array[Array] = [
 		'any stream with a loop (Ogg, MP3), after `"loop" in stream`'
 	],
 	[
-		"dialogue/message_box.gd",
+		"dialogue/message_tags.gd",
 		'if made != null and made.get(&"bbcode") != null:',
 		"a game's text effect names its tag in its own field"
 	],
 	[
-		"dialogue/message_box.gd",
+		"dialogue/message_tags.gd",
 		'names.append(str(made.get(&"bbcode")))',
 		"a game's text effect names its tag in its own field"
 	],
