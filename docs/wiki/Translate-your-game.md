@@ -16,7 +16,7 @@ The engine translates through **Godot's translations**: `.po` files listed in *P
 | What | Where | Format |
 |---|---|---|
 | Your translations | `res://locale/` (any path) | a `.po` per language, added in *Project Settings → Localization → Translations* |
-| The engine's words | the same files | keys `wg.*`, every one in English in [`engine_words.en.po`](https://github.com/LudoSkyle/WildgrassEngine/blob/develop/tests/support/engine_words.en.po) |
+| The engine's words | the same files | keys `wg.*`: the [list of keys](https://github.com/LudoSkyle/WildgrassEngine/blob/develop/docs/spec/texts.md#every-key-the-engine-writes); every one in English in [`engine_words.en.po`](https://github.com/LudoSkyle/WildgrassEngine/blob/develop/tests/support/engine_words.en.po) |
 | The languages offered | `res://config/language.json` or `.tres` | `WgLanguageConfig` |
 | The language the texts are written in | *Project Settings → Internationalization → Locale → Fallback* | a code (`en`) |
 

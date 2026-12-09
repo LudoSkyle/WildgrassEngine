@@ -3,32 +3,53 @@
 ## Principles
 
 - **English only**: code, comments, docs, commits.
-- **No assets**: code and texture-free scenes only. No images, sounds, fonts
-  or tilesets.
-- **Godot first**: maps, TileSets and scenes are made in Godot's own editor
-  and work as they are. Pokémon Studio support is added on top, never instead.
-- **Pokémon Studio formats** for game data.
+- **Godot first**: everything works with Godot's own tools alone: maps,
+  TileSets and scenes are made in Godot's editor and work as they are. The
+  core has its own configs, names and resources. Pokémon Studio is a layer
+  on top, never a dependency: everything that reads Studio lives in
+  `addons/wildgrass/studio/`, and removing that folder leaves an engine
+  that works.
+- **No assets and no words in the engine**: no images, sounds, fonts or
+  tilesets, and no text shown to the player. The engine names its words
+  with `wg.*` keys; the game gives the words.
+- **Everything the reference handles, the engine handles.** A feature of a
+  Studio project lost on import is a change to the engine, never a
+  workaround in the game.
+- **Better than the reference where it is wrong**, but what it shows
+  (places, durations, data, texts) stays exact. The spec's "Why" says where
+  the engine chose otherwise.
+- **Performance**: never slower than the reference, faster where it can
+  be. Nothing heavy is read again at each use (fonts, textures, themes,
+  screens' scenes are built once and kept). A screen opens at once,
+  reading no list: data is read as the game starts. Measure the first use
+  in a fresh process.
+- **Every look can be changed**: a game changes how each feature looks
+  through its configs or by replacing its scenes.
+- **One tool per subject**: before adding a service, a key or a save part,
+  look for the one that exists (`story` for state, `bag` for items…) and
+  use it.
 - **Extensible**: configs, replaceable screens, hooks, conventional paths
-  (see `docs/design/00-foundation.md`).
+  ([Foundation](docs/spec/foundation.md)).
 
 ## Features
 
 One feature at a time:
 
-1. Write its design in `docs/design/`, get it approved. Read how the
-   reference handles the feature, not only what it shows: when it reads
-   each resource, how many objects it makes, what it does again at each
-   use. The design says it, and the engine does at least as well
-   (`docs/design/00-foundation.md`, Performance).
-2. Implement it in `addons/wildgrass/`.
-3. Test it.
-4. Update the wiki's pages (`docs/wiki/`) in the same pull request: each
-   class, service, config, hook, screen or setting it adds or changes, on
-   the task page a game developer would open (see Docs).
-5. If its domain has a spec page (`docs/spec/`), update it in the same pull
-   request: a requirement for each behaviour it adds or changes, its
-   scenario, the tests that prove it, and why when it differs from the
-   reference (see Docs).
+1. **Propose it** in `docs/design/` (see [its README](docs/design/README.md))
+   and get it approved by Ludovic. Read how the reference handles the
+   feature, not only what it shows: when it reads each resource, how many
+   objects it makes, what it does again at each use. The proposal says it,
+   and the engine does at least as well.
+2. **Build it** in `addons/wildgrass/` (what reads Studio in `studio/`),
+   with its tests.
+3. **In the same pull request**:
+   - its spec page (`docs/spec/`): a requirement for each behaviour it adds
+     or changes, its scenario, the tests that prove it, and why when it
+     differs from the reference (see Docs);
+   - its wiki pages (`docs/wiki/`): each class, service, config, hook,
+     screen or setting it adds or changes, on the task page a game maker
+     would open (see Docs);
+   - its proposal moved to `docs/design/archive/`.
 
 ## Code
 
@@ -59,13 +80,22 @@ One feature at a time:
 
 ## Tests
 
+- **Every test passes, all the time.** The whole suite runs before a push
+  or a merge; something already broken is fixed too.
 - One test, one behaviour, named after what it guarantees.
 - No duplicates: check that no other test already covers it.
 - No obsolete tests: when behaviour changes, fix or delete them.
 - Cover edge cases: empty, missing, wrong type, duplicates, order, limits,
   replacement by a game.
 - Only useful tests: each one must be able to fail on a real regression.
-- Every claim in a design doc has a test, or leaves the doc.
+  Each feature is checked by mutation: every change made to its code is
+  caught by a test.
+- **Every requirement in the spec has a test**, or leaves the spec.
+- **Both paths**: a plain Godot project and a Studio project.
+- Everything runs `--headless`: no window. To reproduce what a 60 Hz
+  screen shows, add `--fixed-fps 60`.
+- Measure cold: a load or a first opening is measured in a fresh process,
+  or a slow read goes unseen.
 
 Run them:
 
@@ -100,15 +130,44 @@ for every pull request to `develop` and every push to it.
 - The README says what the engine is, its status and how to install it,
   and sends to the wiki. It teaches nothing the wiki does not: a feature
   updates its wiki pages, and the README's status once it is done.
-- `docs/design/` holds each feature's design: why and how it works inside.
-- **The spec states what the engine does today.** `docs/spec/` has a page
-  by domain (trainers only, for now): short requirements, each with an ID,
+- `docs/design/` holds the proposals not built yet; a proposal goes to
+  `docs/design/archive/` once its feature is merged.
+- **The spec states what the engine does today**, and is its truth.
+  `docs/spec/` has a page by domain: short requirements, each with an ID,
   a "Given … when … then …" scenario, the tests that prove it, and a "Why"
   where the engine differs from the reference or a choice was made. A
-  feature pull request in a domain that has a page updates it; one whose
-  domain has none does not add one yet. Its form: `docs/spec/README.md`.
-  `python3 tools/check_spec.py` checks that each requirement cites a test
-  and that each test cited exists; the CI runs it.
+  page stands on its own: it links to the wiki, never to a design. A
+  feature pull request updates the page of its domain. Its form:
+  `docs/spec/README.md`. `python3 tools/check_spec.py` checks the pages;
+  the CI runs it.
+
+## Godot pitfalls
+
+- A lambda that captures `self` in a `RefCounted` makes a cycle, so a
+  leak: use a method instead.
+- A `load_threaded_request` must be collected by `load_threaded_get`, even
+  when it failed, or it leaks; Godot does not end cleanly with a request
+  still running (read errors, leaks, a crash or a hang). The maps collect
+  every request they made before they go (`maps/maps.gd`).
+- Godot 4.7.2 can leak a load record (`ResourceLoader::LoadToken`, a
+  `RefCounted` at count 0 at exit) when a resource is collected between
+  "loaded" and the loader thread's `unreference()`; scenes whose scripts
+  compile in Godot's threads almost always do. The engine reads its
+  screens with `load()` in a thread of its own
+  (`core/screens/screen_registry.gd`).
+- `JSON.stringify` sorts the keys unless told not to; the order of a
+  Studio file matters (`save/save.gd` keeps it).
+- A `Button` draws no text shadow: choices with a shadow write their text
+  in a child `Label` (`studio/look/studio_message_box.gd`).
+- `FontFile.load_dynamic_font` accepts a path that does not exist: check
+  the file first (`studio/look/studio_look.gd`).
+- A method named `_set` replaces `Object._set`; a service's `get()` clashes
+  with `Object.get`: name them otherwise.
+- `Input.action_press` sends no input event, so nothing listening for one
+  (a message box waiting for a key) hears it: use
+  `Input.parse_input_event` with an `InputEventAction`.
+- A `--headless` probe runs faster than real time: count frames or ticks,
+  not seconds, or add `--fixed-fps 60`.
 
 ## Git
 

@@ -20,12 +20,13 @@ sound or font); each word is a `wg.` key the game gives in its own
 translations, in each of its languages. Chosen by Ludovic; the engine's
 words are keys since 2026-11-23.
 
-### TXT-002 Every key the engine writes has an English text beside the engine's tests
+### TXT-002 Every key the engine writes has an English text beside the engine's tests, and its row in the list below
 
 An import module's keys are its own.
 
 - **Given** every `wg.` key written in the engine's code, **when** they
-  are checked, **then** each has its English in the tests' words.
+  are checked, **then** each has its English in the tests' words and its
+  row in [the list](#every-key-the-engine-writes).
 
 Tests: `tests/texts/engine_words_test.gd::test_every_key_the_engine_writes_has_its_english_and_its_line_in_the_list`
 
@@ -161,3 +162,711 @@ Tests: `tests/texts/placeholder_test.gd::test_escaping_applies_to_what_values_pu
   "LOUD".
 
 Tests: `tests/texts/placeholder_test.gd::test_a_plugin_adds_placeholders_and_rewrites_texts_first`
+
+## Every key the engine writes
+
+Each word is a key; the game gives its text in each language, in its
+translations (`.po` or `.csv`). Below, every key, with the English the
+engine's tests use (TXT-002 checks each key written is here) and, in a
+Studio project, the line of `Data/Text/Dialogs/` that gives it. A key with
+no Studio line is the game's to give, in a Studio project too.
+
+A text may hold placeholders, filled when shown: `{item}`, `{count}`,
+`{slot}`, `{place}`, `{time}`, `{name}`, `{dex}`, `{seen}`, `{caught}`,
+`{height}`, `{weight}`, `{key:action}`, `{player}` (the trainer's name);
+the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
+`{missing}`.
+
+**Choices**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.yes` | Yes | `100011:27` |
+| `wg.no` | No | `100011:28` |
+| `wg.cancel` | Cancel | `100022:7` |
+| `wg.back` | Back | — |
+
+**The message box**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.money.title` | Money (the money beside the box, `money`) | `100011:6` |
+| `wg.money.amount` | ${money} (Studio's `[VAR NUM7(0000,…)]` read as `{money}`) | `100011:9` |
+
+**The trainer**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.trainer.boy` | the boy's name at a new game | `9000:2` |
+| `wg.trainer.girl` | the girl's name at a new game | `9000:3` |
+| `wg.naming.phrase` | How would you name {name}? (the naming screen; Studio's `%<name>s` read as `{name}`) | `9000:163` |
+| `wg.naming.hint` | Use your keyboard and press ENTER | `9000:162` |
+| `wg.naming.player` | What is your name? (the naming screen's phrase for the player) | `100043:0` |
+
+**Pause menu**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.menu.pokedex` | Pokédex | `100014:1` |
+| `wg.menu.bag` | Bag | `100014:2` |
+| `wg.menu.save` | Save | `100014:4` |
+| `wg.menu.options` | Options | `100014:5` |
+| `wg.menu.debug` | Debug | — |
+| `wg.menu.exit` | Exit | `9000:26` |
+| `wg.menu.pokemon` | Pokémon | `100014:0` |
+
+**Party screen**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.party.selected` | Do what with {pokemon}? | `100023:30` (`[VAR PKNICK(0000)]` read as `{pokemon}`) |
+| `wg.party.summary` | Summary | `100023:4` |
+| `wg.party.switch` | Switch | `100020:25` |
+| `wg.party.in_battle` | {pokemon} is already in battle! | `100020:32` |
+| `wg.party.no_energy` | {pokemon} has no energy left to battle! | `100020:33` |
+| `wg.party.egg_cannot_battle` | An Egg can't battle! | `100020:34` |
+| `wg.party.move` | Move | `100023:8` |
+| `wg.party.give` | Give | `100023:146` |
+| `wg.party.take` | Take | `100023:147` |
+| `wg.party.move_which` | Move which Pokémon? | `100023:19` |
+| `wg.party.move_where` | Move to where? | `100023:21` |
+| `wg.party.move_item_which` | Move which item? | `100023:20` |
+| `wg.party.move_item_where` | Move to where? | `100023:22` |
+| `wg.party.given` | {pokemon} is now holding the {item}. | `100022:90` (`[VAR ITEM2(0000)]` read as `{item}`) |
+| `wg.party.swapped_item` | Took the Pokémon's {item} and gave it the {item2}. | `100022:91` (`ITEM2(0000)`, `ITEM2(0001)`) |
+| `wg.party.taken` | Received the {item} from {pokemon}. | `100023:78` (`PKNICK(0000)`, `ITEM2(0001)`) |
+| `wg.party.egg_holds_nothing` | An Egg cannot hold an item. | `100033:99` |
+| `wg.party.keys` | Confirm: choose  Cancel: back | — |
+| `wg.party.keys_forced` | Confirm: choose | — |
+| `wg.party.level` | Lv. {level} | — |
+| `wg.party.hp` | {hp}/{max} | — |
+| `wg.party.male` | ♂ | — |
+| `wg.party.female` | ♀ | — |
+| `wg.status.poison` | PSN | — |
+| `wg.status.toxic` | PSN | — |
+| `wg.status.paralysis` | PAR | — |
+| `wg.status.burn` | BRN | — |
+| `wg.status.sleep` | SLP | — |
+| `wg.status.freeze` | FRZ | — |
+| `wg.party.choose` | Choose a Pokémon. | `100023:17` |
+| `wg.party.key_info` | : infos | `9000:14` |
+| `wg.party.key_move` | : sw. Pkmn | `9000:15` |
+| `wg.party.key_move_item` | : sw. item | `9000:16` |
+| `wg.party.key_cancel` | : cancel | `9000:17` |
+| `wg.party.key_confirm` | : confirm | `9000:25` |
+| `wg.bag.no_effect` | It won't have any effect. | `100022:108` |
+| `wg.bag.used` | {player} used the {item}. | `100022:46` |
+| `wg.bag.not_now` | {player}! This isn't the time for that! | `100022:43` |
+| `wg.bag.no_pokemon` | There's no Pokémon. | `100022:119` |
+| `wg.party.use_on` | Use on which Pokémon? | `100023:24` |
+| `wg.party.able` | ABLE! | `100022:140` |
+| `wg.party.unable` | UNABLE! | `100022:141` |
+| `wg.party.apt` | ABLE! (a TM, a stone) | `100022:143` |
+| `wg.party.not_apt` | UNABLE! (a TM, a stone) | `100022:144` |
+| `wg.party.learned` | LEARNED (a TM's move known) | `100022:142` |
+| `wg.party.use` | Use | `100023:209` |
+| `wg.party.which_move_pp` | Restore PP to which move? | `100023:34` |
+| `wg.party.which_move_pp_up` | Boost the PP of which move? | `100023:35` |
+| `wg.use.hp` | {pokemon} recovered {count} HP. | `100022:109` |
+| `wg.use.cured_poison` | {pokemon} was cured of poisoning. | `100022:110` |
+| `wg.use.cured_paralysis` | {pokemon} was cured of paralysis. | `100022:111` |
+| `wg.use.cured_burn` | {pokemon}'s burn was healed. | `100022:112` |
+| `wg.use.cured_freeze` | {pokemon} was thawed out. | `100022:113` |
+| `wg.use.woke_up` | {pokemon} woke up! | `100022:120` |
+| `wg.use.pp` | PP was restored. | `100022:114` |
+| `wg.use.pp_up` | {move}'s PP increased. | `100022:117` |
+| `wg.use.how_many` | How many {item} would you like to use? | `100022:198` |
+| `wg.use.ev_up` | {pokemon}'s base {stat} rose! | `100022:118` |
+| `wg.use.ev_down` | {pokemon}'s base {stat} fell! | `100022:136` |
+| `wg.use.nature` | {pokemon}'s stats may have changed due to the effects of the {item}! | `100053:168` |
+| `wg.party.give_to` | Give to which Pokémon? | `100023:23` |
+| `wg.party.select` | Select | `100023:0` |
+| `wg.party.enter` | Enter | `100023:140` |
+| `wg.party.withdraw` | Withdraw | `100023:141` |
+| `wg.party.validate` | Confirm | `9000:25` |
+| `wg.party.not_entered` | Not entered | `100023:153` |
+| `wg.party.banned` | Banned | `100023:154` |
+| `wg.party.rank_first` | First | `100023:155` (its colors left out) |
+| `wg.party.rank_second` | Second | `100023:156` (its colors left out) |
+| `wg.party.rank_third` | Third | `100023:157` (its colors left out) |
+| `wg.party.rank_fourth` | Fourth | `100023:158` (its colors left out) |
+| `wg.party.rank_fifth` | Fifth | `100023:159` (its colors left out) |
+| `wg.party.rank_sixth` | Sixth | `100023:160` (its colors left out) |
+| `wg.party.needs_one` | Choose a Pokémon. | `100023:110` |
+| `wg.party.needs_two` | Two Pokémon are needed. | `100023:111` |
+| `wg.party.needs_three` | Three Pokémon are needed. | `100023:112` |
+| `wg.party.needs_four` | Four Pokémon are needed. | `100023:113` |
+| `wg.party.needs_five` | Five Pokémon are needed. | `100023:114` |
+| `wg.party.needs_six` | Six Pokémon are needed. | `100023:115` |
+| `wg.party.no_more_one` | No more than one Pokémon may enter. | `100023:116` |
+| `wg.party.no_more_two` | No more than two Pokémon may enter. | `100023:117` |
+| `wg.party.no_more_three` | No more than three Pokémon may enter. | `100023:118` |
+| `wg.party.no_more_four` | No more than four Pokémon may enter. | `100023:119` |
+| `wg.party.no_more_five` | No more than five Pokémon may enter. | `100023:120` |
+
+**Title**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.title.play` | Play | `100032:77` |
+| `wg.title.options` | Options | `100014:5` |
+| `wg.title.quit` | Quit | `9000:26` |
+| `wg.title.prompt` | Press {key:ui_accept} | `100032:113` |
+
+**Options**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.options.text_speed` | Text speed | `100042:3` |
+| `wg.options.text_speed_help` | Choose how fast messages are written. | `100042:7` |
+| `wg.options.slow` | Slow | `100042:4` |
+| `wg.options.normal` | Normal | `100042:5` |
+| `wg.options.fast` | Fast | `100042:6` |
+| `wg.options.message_frame` | Message frame | `9000:165` |
+| `wg.options.message_frame_help` | Choose the frame of the message box. | `9000:166` |
+| `wg.options.frame_sample` | This is how messages look. | — |
+| `wg.options.volume` | Volume | `9000:29` |
+| `wg.options.volume_help` | Set the volume of the music and sound effects. | `9000:30` |
+| `wg.options.music` | Music | — |
+| `wg.options.music_help` | Set the volume of the music. | — |
+| `wg.options.effects` | Sound effects | — |
+| `wg.options.effects_help` | Set the volume of the sound effects and jingles. | — |
+| `wg.options.cries` | Cries | — |
+| `wg.options.cries_help` | Set the volume of the Pokémon's cries. | — |
+| `wg.options.language` | Language | `9000:167` |
+| `wg.options.language_help` | Choose the language of the game. | `9000:168` |
+| `wg.options.key_quit` | : quit | `9000:115` |
+| `wg.options.auto_run` | Auto Run | `100042:66` |
+| `wg.options.auto_run_help` | You can activate the automatic run without having to press the Back key. | `100042:67` |
+| `wg.options.on` | ON | `100042:9` |
+| `wg.options.off` | OFF | `100042:10` |
+| `wg.options.battle_style` | BATTLE STYLE | `100042:12` |
+| `wg.options.switch` | SWITCH | `100042:13` |
+| `wg.options.set` | SET | `100042:14` |
+| `wg.options.battle_style_help` | You can choose whether to be asked about switching Pokémon when an opposing Pokémon faints. | `100042:15` |
+
+**Saving**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.save.question` | Would you like to save the game? | `100026:15` |
+| `wg.save.overwrite` | There is already a saved file. Is it OK to overwrite it? | — |
+| `wg.save.saved` | The game was saved. | — |
+| `wg.save.failed` | The game could not be saved. | `100026:19` |
+| `wg.save.which_file` | Save in which file? | — |
+| `wg.save.file_choice` | File {slot}: {place}, {time} | — |
+| `wg.save.new_file_choice` | File {slot}: new | — |
+| `wg.save.key_save` | SAVE | `100014:4` |
+
+**Quests**
+
+The words before a quest's name on the banner over the map.
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.quests.started` | New | `9000:147` |
+| `wg.quests.finished` | Completed | `9000:148` |
+| `wg.quests.failed` | Failed | `9000:149` |
+
+**Choosing a game**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.slots.card` | File {slot}<br>{place}   {time} | — |
+| `wg.slots.empty_card` | File {slot}<br>New game | — |
+| `wg.slots.damaged_card` | File {slot}<br>This file is damaged. | — |
+| `wg.slots.options` | Options | `100014:5` |
+| `wg.slots.continue` | Continue | `100025:0` |
+| `wg.slots.new_game` | New game | `9000:0` |
+| `wg.slots.erase` | Erase | `9000:22` |
+| `wg.slots.erase_question` | Erase file {slot}? | — |
+| `wg.slots.load_failed` | This file could not be loaded. | — |
+| `wg.slots.card_title` | Save {slot} | — (Studio's load screen writes "Save %d" in every language) |
+| `wg.slots.damaged_title` | Corrupted Save File | — (written in English in every language) |
+| `wg.slots.badges` | Badges: | `100025:1` |
+| `wg.slots.pokedex` | Pokédex: | `100025:3` |
+| `wg.slots.time` | Time: | `100025:5` |
+| `wg.slots.key_quit` | : quit | `9000:115` |
+
+**Bag**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.bag.selected` | {item} is selected. | — |
+| `wg.bag.use` | Use | `100022:0` |
+| `wg.bag.give` | Give | `100022:3` |
+| `wg.bag.toss` | Toss | `100022:1` |
+| `wg.bag.toss_count` | Toss how many {item}? | — |
+| `wg.bag.toss_confirm` | Throw away {count} {item}? | — |
+| `wg.bag.sort` | How do you want to sort your items? | `100022:79` |
+| `wg.bag.by_name` | By Name | `100022:81` |
+| `wg.bag.by_number` | By Number | `100022:84` |
+| `wg.bag.sorted_by_name` | Sorted items by name! | `100022:69` |
+| `wg.bag.sorted_by_number` | Sorted items by number! | `100022:86` |
+| `wg.bag.register` | Register | `100022:2` |
+| `wg.bag.unregister` | Deselect | `100022:14` |
+| `wg.bag.register_where` | Register {item} where? | — |
+| `wg.bag.on_up` | ↑ | — |
+| `wg.bag.on_left` | ← | — |
+| `wg.bag.on_down` | ↓ | — |
+| `wg.bag.on_right` | → | — |
+| `wg.bag.favourite` | Favourite | `9000:151` |
+| `wg.bag.favourites_first` | Favourites first | `9000:151` |
+| `wg.bag.no_item` | None | `100012:0` |
+| `wg.bag.search` | Search | `100033:130` |
+| `wg.bag.searching` | Searching... | `9000:160` |
+| `wg.bag.key_action` | : action | `9000:152` |
+| `wg.bag.key_give` | : give | `9000:157` |
+| `wg.bag.key_plant` | : plant | `9000:156` |
+| `wg.bag.key_info` | : info | `9000:153` |
+| `wg.bag.key_sort` | : sort | `9000:154` |
+| `wg.bag.key_quit` | : quit | `9000:115` |
+| `wg.bag.key_cancel` | : cancel | `9000:17` |
+
+**Growing**
+
+| Key | English | Studio |
+|---|---|---|
+| `wg.party.grew` | {pokemon} grew to Lv. {level}! | `100022:128` |
+| `wg.level_up.hp` | MAX HP | `100022:121` |
+| `wg.level_up.attack` | ATTACK | `100022:122` |
+| `wg.level_up.defense` | DEFENSE | `100022:123` |
+| `wg.level_up.special_attack` | SP. ATK | `100022:124` |
+| `wg.level_up.special_defense` | SP. DEF | `100022:125` |
+| `wg.level_up.speed` | SPEED | `100022:126` |
+| `wg.teach.learned` | {pokemon} learned {move}! | `100022:106` |
+| `wg.teach.wants` | {pokemon} wants to learn the move {move}. However, {pokemon} already knows four moves. Should a move be deleted and replaced with {move}? | `100022:99` |
+| `wg.teach.which` | Which move should be forgotten? | `100022:100` |
+| `wg.teach.forget` | You're good with having it forget {move}? | `100011:313` |
+| `wg.teach.forgot` | 1, 2, and... ... ... Ta-da! {pokemon} forgot how to use {old}. And... {pokemon} learned {move}! | `100022:101` |
+| `wg.teach.give_up` | Give up on learning the move {move}? | `100022:102` |
+| `wg.teach.did_not` | {pokemon} did not learn {move}. | `100022:103` |
+| `wg.teach.new` | New Move! | `9004:1` |
+| `wg.evolution.evolving` | What? {pokemon} is evolving! | `100031:0` |
+| `wg.evolution.stopped` | Huh? {pokemon} stopped evolving! | `100031:1` |
+| `wg.evolution.evolved` | Congratulations! Your {pokemon} evolved into {species}! | `100031:2` |
+
+**Berry trees**
+
+| Key | English | Studio |
+|---|---|---|
+| `wg.berries.damp` | The soil is damp. You don't have to water it. | `100038:7` |
+| `wg.berries.dry` | The soil is dry... Would you like to water it? | `100038:8` |
+| `wg.berries.watered` | You watered the soil, and now it's nice and damp. | `100038:9` |
+
+**Pockets**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.pocket.items` | Items | `100015:4` |
+| `wg.pocket.medicine` | Medicine | `100015:0` |
+| `wg.pocket.balls` | Poké Balls | `100015:1` |
+| `wg.pocket.tms` | TMs | `100015:5` |
+| `wg.pocket.berries` | Berries | `100015:3` |
+| `wg.pocket.key_items` | Key Items | `100015:8` |
+| `wg.pocket.favourites` | Favourites | `9000:151` |
+
+**Items on the map**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.item.found` | Found {item}! | — |
+| `wg.item.no_room` | No room for {item}. | — |
+
+**Pokédex**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.pokedex.national` | National Pokédex | `100063:0` |
+| `wg.pokedex.header` | {dex}   Seen {seen}   Caught {caught} | — |
+| `wg.pokedex.weight` | Weight: {weight} kg | `9000:70` |
+| `wg.pokedex.height` | Height: {height} m | `9000:71` |
+| `wg.decimal_point` | . (between a number's units and its decimals; `,` in French) | — |
+| `wg.pokedex.button_infos` | : infos (Studio's list: the entry) | `9000:6` |
+| `wg.pokedex.button_list` | : alt. list (Studio's list: the other half) | `9000:8` |
+| `wg.pokedex.button_quit` | : cancel (Studio's list) | `9000:9` |
+| `wg.pokedex.button_habitat` | : habitat (Studio's entry, greyed while there is no world map) | `9000:10` |
+| `wg.pokedex.button_forms` | : forms (Studio's entry) | `9000:11` |
+| `wg.pokedex.button_cry` | : cry (Studio's entry) | `9000:12` |
+| `wg.pokedex.button_back` | : cancel (Studio's entry) | `9000:13` |
+| `wg.pokedex.number` | No. {number} (Studio's entry, before the form's name) | `100050:6` |
+| `wg.pokedex.seen` | SEEN: (Studio's list) | `9000:20` |
+| `wg.pokedex.caught` | OBTAINED: (Studio's list) | `9000:21` |
+
+**Wild Pokémon**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.wild.appeared` | A wild {name} appeared! | `100018:1` |
+| `wg.repel.linger` | Since a repellent's effects still linger, you can't use this now. | `100022:47` |
+| `wg.repel.off` | The repellent's effect wore off! | `100039:0` |
+| `wg.repel.again` | The repellent's effect wore off! Use another? | `100039:1` |
+
+**Battles**
+
+A message about a Pokémon of the foe's side ends in `.wild` (a wild one's)
+or `.foe` (a trainer's): Studio's next two lines. A stat's change is
+`wg.battle.stat.<stat>.<change>` (`attack`, `defense`, `special_attack`,
+`special_defense`, `speed`, `accuracy`, `evasion`; `rose`, `rose_sharply`,
+`rose_drastically`, `fell`, `fell_harshly`, `fell_severely`, `max`, `min`):
+`100019:27` and after (`studio_battle_texts.gd`). Placeholders: `{pokemon}`,
+`{move}`.
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.battle.go` | Go! {pokemon}! | `100018:12` |
+| `wg.battle.go.in_charge` | You're in charge, {pokemon}! | `100018:22` |
+| `wg.battle.go.for_it` | Go for it, {pokemon}! | `100018:23` |
+| `wg.battle.go.little_more` | Just a little more! Hang in there, {pokemon}! | `100018:24` |
+| `wg.battle.go.weak` | Your opponent's weak! Get 'em, {pokemon}! | `100018:25` |
+| `wg.battle.come_back.switch` | {pokemon}, switch out! Come back! | `100018:26` |
+| `wg.battle.come_back` | {pokemon}, come back! | `100018:27` |
+| `wg.battle.come_back.enough` | {pokemon}, that's enough! Come back! | `100018:28` |
+| `wg.battle.come_back.ok` | OK, {pokemon}! Come back! | `100018:29` |
+| `wg.battle.come_back.good_job` | Good job, {pokemon}! Come back! | `100018:30` |
+| `wg.battle.what_will` | What will {pokemon} do? | `100018:71` |
+| `wg.battle.menu.fight` | FIGHT | `100032:0` |
+| `wg.battle.menu.bag` | BAG | `100032:1` |
+| `wg.battle.menu.pokemon` | POKÉMON | `100032:2` |
+| `wg.battle.menu.run` | RUN | `100032:3` |
+| `wg.battle.pp` | PP {pp}/{max} | — |
+| `wg.battle.lost.no_more` | {player} has no more Pokémon that can fight! | `100018:56` |
+| `wg.battle.lost.dropped` | {player} panicked and dropped ${money}... | `100018:57` |
+| `wg.battle.lost.blacked_out` | {player} blacked out! | `100018:59` |
+| `wg.battle.trainer.challenge` | You are challenged by {title} {name}! | `100018:8` |
+| `wg.battle.trainer.sent_out` | {title} {name} sent out {pokemon}! | `100018:15` |
+| `wg.battle.trainer.withdrew` | {title} {name} withdrew {pokemon}! | `100018:31` |
+| `wg.battle.trainer.switch_offer` | {title} {name} is about to send in {pokemon}. Will you switch your Pokémon? | `100018:21` |
+| `wg.battle.trainer.defeated` | You defeated {title} {name}! | `100018:46` |
+| `wg.battle.trainer.prize` | {player} received ${money} for winning! | `100018:60` |
+| `wg.battle.trainer.paid` | {player} gave ${money} to the winner... | `100018:58` |
+| `wg.battle.gained` | {pokemon} gained {exp} Exp. Points! | `100018:43` |
+| `wg.battle.gained.boosted` | {pokemon} gained a boosted {exp} Exp. Points! | `100018:44` |
+| `wg.battle.gained.shared` | The rest of your team gained Exp. Points thanks to the Exp. Share! | `100018:45` |
+| `wg.battle.failed` | But it failed! | `100018:74` |
+| `wg.battle.got_away` | You got away safely! | `100018:75` |
+| `wg.battle.no_escape` | You couldn't get away! | `100018:76` |
+| `wg.battle.cannot_escape` | You can't escape! | `100018:77` |
+| `wg.battle.no_running` | No! There's no running from a Trainer battle! | `100018:79` |
+| `wg.battle.hurt_itself` | It hurt itself in its confusion! | `100018:83` |
+| `wg.battle.critical` | A critical hit! | `100018:84` |
+| `wg.battle.no_pp` | But there was no PP left for the move! | `100018:85` |
+| `wg.battle.hit_times` | Hit {count} times! | `100018:33` |
+| `wg.battle.nothing` | But nothing happened! | `100018:106` |
+| `wg.battle.struggle` | Struggle (the move's name when the game has none) | `100006:165` |
+| `wg.battle.one_hit_ko` | It's a one-hit KO! | `100018:100` |
+| `wg.battle.no_effect_at_all` | But it had no effect! | `100018:70` |
+| `wg.battle.reflect` | Reflect raised your team's Defense! | `100018:130` |
+| `wg.battle.reflect.foe` | Reflect raised the opposing team's Defense! | `100018:131` |
+| `wg.battle.reflect.ended` | Your team's Reflect wore off! | `100018:132` |
+| `wg.battle.reflect.ended.foe` | The opposing team's Reflect wore off! | `100018:133` |
+| `wg.battle.light_screen` | Light Screen raised your team's Special Defense! | `100018:134` |
+| `wg.battle.light_screen.foe` | Light Screen raised the opposing team's Special Defense! | `100018:135` |
+| `wg.battle.light_screen.ended` | Your team's Light Screen wore off! | `100018:136` |
+| `wg.battle.light_screen.ended.foe` | The opposing team's Light Screen wore off! | `100018:137` |
+| `wg.battle.aurora_veil` | Aurora Veil made your team stronger against physical and special moves! | — |
+| `wg.battle.aurora_veil.foe` | Aurora Veil made the opposing team stronger against physical and special moves! | — |
+| `wg.battle.aurora_veil.ended` | Your team's Aurora Veil wore off! | — |
+| `wg.battle.aurora_veil.ended.foe` | The opposing team's Aurora Veil wore off! | — |
+| `wg.battle.water_sport` | Fire's power was weakened! | `100018:118` |
+| `wg.battle.water_sport.ended` | The effects of Water Sport have faded. | `100018:119` |
+| `wg.battle.mud_sport` | Electricity's power was weakened! | `100018:120` |
+| `wg.battle.mud_sport.ended` | The effects of Mud Sport have faded. | `100018:121` |
+| `wg.battle.rain` | It started to rain! | `100018:88` |
+| `wg.battle.rain.ended` | The rain stopped. | `100018:93` |
+| `wg.battle.sunny` | The sunlight turned harsh! | `100018:87` |
+| `wg.battle.sunny.ended` | The sunlight faded. | `100018:92` |
+| `wg.battle.sandstorm` | A sandstorm kicked up! | `100018:89` |
+| `wg.battle.sandstorm.raging` | The sandstorm is raging. | `100018:98` |
+| `wg.battle.sandstorm.ended` | The sandstorm subsided. | `100018:94` |
+| `wg.battle.hail` | It started to hail! | `100018:90` |
+| `wg.battle.hail.raging` | The hail is crashing down. | `100018:99` |
+| `wg.battle.hail.ended` | The hail stopped. | `100018:95` |
+| `wg.battle.sandstorm.buffeted` | {pokemon} is buffeted by the sandstorm! | `100019:396` |
+| `wg.battle.hail.buffeted` | {pokemon} is buffeted by the hail! | `100019:399` |
+| `wg.battle.electric_terrain.protected` | {pokemon} surrounds itself with electrified terrain! | `100019:1207` |
+| `wg.battle.psychic_terrain.protected` | {pokemon} is protected by the Psychic Terrain! | `100059:1872` |
+| `wg.battle.weather_gone` | The effects of the weather disappeared. (Air Lock, Cloud Nine) | `100018:97` |
+| `wg.battle.mold_breaker` | {pokemon} breaks the mold! | `100019:442` |
+| `wg.battle.shuddered` | {pokemon} shuddered! (Anticipation) | `100019:436` |
+| `wg.battle.frisked` | {pokemon} frisked {target} and found its {item}! | `100019:439` |
+| `wg.battle.stats_not_lowered` | {pokemon}'s stats were not lowered! (Clear Body) | `100019:198` |
+| `wg.battle.cannot_be_confused` | {pokemon} doesn't become confused! (Own Tempo) | `100019:357` |
+| `wg.battle.sweet_veil` | {pokemon} surrounded itself with a veil of sweetness! | `100019:1186` |
+| `wg.battle.accuracy_not_lowered` | {pokemon}'s accuracy was not lowered! (Keen Eye) | `100019:207` |
+| `wg.battle.attack_not_lowered` | {pokemon}'s Attack was not lowered! (Hyper Cutter) | `100019:201` |
+| `wg.battle.poison_touch` | It poisoned {pokemon}! (Poison Touch) | `100019:472` |
+| `wg.battle.synchronized` | It is completely synchronized with {pokemon}! (Synchronize) | `100019:1159` |
+| `wg.battle.flash_fire` | The power of {pokemon}'s Fire-type moves rose! (Flash Fire) | `100019:427` |
+| `wg.battle.pickpocketed` | It stole {pokemon}'s {item}! (Pickpocket, the user named) | `100019:460` |
+| `wg.battle.traced` | It traced {pokemon}'s {ability}! (Trace, the foe named) | `100019:381` |
+| `wg.battle.protean` | {pokemon} transformed into the {type} type! (Protean) | `100019:899` |
+| `wg.battle.hurt_by_item` | {pokemon} is hurt by its {item}! (Life Orb) | `100019:1044` |
+| `wg.battle.rocky_helmet` | {pokemon} was hurt by the Rocky Helmet! | `100019:424` |
+| `wg.battle.cannot_use` | {pokemon} cannot use {move}! (Choice items) | `100019:911` |
+| `wg.battle.disabled` | {pokemon}’s {move} was disabled! (Cursed Body) | `100019:592` |
+| `wg.battle.is_disabled` | {pokemon}’s {move} is disabled! | `100019:595` |
+| `wg.battle.disable_ended` | {pokemon}’s move is no longer disabled! | `100019:598` |
+| `wg.battle.quick_claw` | {pokemon}’s {item} let it move first! (Quick Claw) | `100019:1031` |
+| `wg.battle.white_herb` | {pokemon} returned its status to normal using its {item}! (White Herb) | `100019:1016` |
+| `wg.battle.fled` | {pokemon} fled from battle! (Run Away) | `100019:767` |
+| `wg.battle.schooling` | {pokemon} formed a school! (Schooling) | `100059:1864` |
+| `wg.battle.schooling.ended` | {pokemon} stopped schooling! | `100059:1868` |
+| `wg.battle.electric_terrain` | An electric current ran across the battlefield! | `100060:226` |
+| `wg.battle.electric_terrain.ended` | The electricity disappeared from the battlefield. | `100060:227` |
+| `wg.battle.grassy_terrain` | Grass grew to cover the battlefield! | `100060:222` |
+| `wg.battle.grassy_terrain.ended` | The grass disappeared from the battlefield. | `100060:223` |
+| `wg.battle.misty_terrain` | Mist swirled around the battlefield! | `100060:224` |
+| `wg.battle.misty_terrain.ended` | The mist disappeared from the battlefield. | `100060:225` |
+| `wg.battle.psychic_terrain` | The battlefield got weird! | `100060:346` |
+| `wg.battle.psychic_terrain.ended` | The weirdness disappeared from the battlefield! | `100060:347` |
+| `wg.battle.used` | {pokemon} used {move}! | `8999:12` |
+| `wg.battle.fainted` | {pokemon} fainted! | `100019:0` |
+| `wg.battle.super_effective` | It's super effective on {pokemon}! | `100019:6` |
+| `wg.battle.not_very_effective` | It's not very effective on {pokemon}. | `100019:15` |
+| `wg.battle.no_effect` | It doesn't affect {pokemon}... | `100019:210` |
+| `wg.battle.avoided` | {pokemon} avoided the attack! | `100019:213` |
+| `wg.battle.unaffected` | {pokemon} is unaffected! | `100019:216` |
+| `wg.battle.failed_to_affect` | But it failed to affect {pokemon}! | `100019:24` |
+| `wg.battle.status.poison` | {pokemon} was poisoned! | `100019:234` |
+| `wg.battle.status.toxic` | {pokemon} was badly poisoned! | `100019:237` |
+| `wg.battle.hurt_by_poison` | {pokemon} was hurt by poison! | `100019:243` |
+| `wg.battle.already.poison` | {pokemon} is already poisoned. | `100019:249` |
+| `wg.battle.cannot.poison` | {pokemon} cannot be poisoned! | `100019:252` |
+| `wg.battle.status.burn` | {pokemon} was burned! | `100019:255` |
+| `wg.battle.hurt_by_burn` | {pokemon} was hurt by its burn! | `100019:261` |
+| `wg.battle.already.burn` | {pokemon} already has a burn. | `100019:267` |
+| `wg.battle.cannot.burn` | {pokemon} cannot be burned! | `100019:270` |
+| `wg.battle.status.paralysis` | {pokemon} is paralyzed! It may be unable to move! | `100019:273` |
+| `wg.battle.fully_paralyzed` | {pokemon} is paralyzed! It can't move! | `100019:276` |
+| `wg.battle.already.paralysis` | {pokemon} is already paralyzed! | `100019:282` |
+| `wg.battle.cannot.paralysis` | {pokemon} cannot be paralyzed! | `100019:285` |
+| `wg.battle.status.freeze` | {pokemon} was frozen solid! | `100019:288` |
+| `wg.battle.frozen` | {pokemon} was frozen solid! | `100019:288` |
+| `wg.battle.thawed` | {pokemon} thawed out! | `100019:294` |
+| `wg.battle.already.freeze` | {pokemon} is already frozen solid! | `100019:297` |
+| `wg.battle.cannot.freeze` | {pokemon} cannot be frozen solid! | `100019:300` |
+| `wg.battle.melted` | {pokemon}'s {move} melted the ice! | `100019:303` |
+| `wg.battle.status.sleep` | {pokemon} fell asleep! | `100019:306` |
+| `wg.battle.fast_asleep` | {pokemon} is fast asleep. | `100019:309` |
+| `wg.battle.woke_up` | {pokemon} woke up! | `100019:312` |
+| `wg.battle.already.sleep` | {pokemon} is already asleep! | `100019:315` |
+| `wg.battle.stays_awake` | {pokemon} stays awake! | `100019:318` |
+| `wg.battle.confused` | {pokemon} became confused! | `100019:345` |
+| `wg.battle.is_confused` | {pokemon} is confused! | `100019:348` |
+| `wg.battle.snapped_out` | {pokemon} snapped out of its confusion. | `100019:351` |
+| `wg.battle.already.confusion` | {pokemon} is already confused! | `100019:354` |
+| `wg.battle.flinched` | {pokemon} flinched and couldn't move! | `100019:363` |
+| `wg.battle.recoil` | {pokemon} is damaged by the recoil! | `100019:378` |
+| `wg.battle.hp_restored` | {pokemon}'s HP was restored. | `100019:387` |
+| `wg.battle.drained` | {pokemon} had its energy drained! | `100019:905` |
+| `wg.battle.crashed` | {pokemon} kept going and crashed! | `100019:908` |
+| `wg.battle.charge.fly` | {pokemon} flew up high! | `100019:529` |
+| `wg.battle.charge.bounce` | {pokemon} sprang up! | `100019:544` |
+| `wg.battle.charge.dig` | {pokemon} burrowed its way under the ground! | `100019:538` |
+| `wg.battle.charge.dive` | {pokemon} hid underwater! | `100019:535` |
+| `wg.battle.charge.phantom_force` | {pokemon} vanished instantly! | `100019:541` |
+| `wg.battle.charge.shadow_force` | {pokemon} vanished instantly! | `100019:541` |
+| `wg.battle.charge.razor_wind` | {pokemon} whipped up a whirlwind! | `100019:547` |
+| `wg.battle.charge.sky_attack` | {pokemon} became cloaked in a harsh light! | `100019:550` |
+| `wg.battle.charge.skull_bash` | {pokemon} tucked in its head! | `100019:556` |
+| `wg.battle.charge.solar_beam` | {pokemon} absorbed light! | `100019:553` |
+| `wg.battle.charge.solar_blade` | {pokemon} absorbed light! | `100019:553` |
+| `wg.battle.charge.geomancy` | {pokemon} is absorbing power! | `100019:1213` |
+| `wg.battle.charge.ice_burn` | {pokemon} became cloaked in freezing air! | `100019:869` |
+| `wg.battle.charge.freeze_shock` | {pokemon} became cloaked in a freezing light! | `100019:866` |
+| `wg.battle.must_recharge` | {pokemon} must recharge! | `100019:851` |
+| `wg.battle.foresaw` | {pokemon} foresaw an attack! | `100019:1080` |
+| `wg.battle.took_attack` | {pokemon} took the {move} attack! | `100019:1086` |
+| `wg.battle.protect` | {pokemon} protected itself! (set) | `100019:517` |
+| `wg.battle.protected` | {pokemon} protected itself! (a move kept off) | `100019:523` |
+| `wg.battle.braced` | {pokemon} braced itself! | `100019:511` |
+| `wg.battle.endured` | {pokemon} endured the hit! | `100019:514` |
+| `wg.battle.quick_guard` | Quick Guard protected {pokemon}! | `100019:800` |
+| `wg.battle.wide_guard` | Wide Guard protected {pokemon}! | `100019:797` |
+| `wg.battle.hurt_by` | {pokemon} is hurt by {move}! | `100019:372` |
+| `wg.battle.freed` | {pokemon} was freed from {move}! | `100019:375` |
+| `wg.battle.cant_escape_now` | {pokemon} can no longer escape! | `100019:875` |
+| `wg.battle.cant_escape` | {pokemon} can't escape! | `100019:878` |
+| `wg.battle.fell_down` | {pokemon} fell straight down! | `100019:1134` |
+| `wg.battle.identified` | {pokemon} was identified! | `100019:369` |
+| `wg.battle.bind.<move>` | {pokemon} was squeezed by {user}! (Bind and its kind; `.by_foe`: the player's Pokémon bound by a trainer's) | `100019:806`… |
+| `wg.battle.cured.poison` | {pokemon} was cured of its poisoning. | `100019:246` |
+| `wg.battle.cured.burn` | {pokemon}'s burn was healed. | `100019:264` |
+| `wg.battle.cured.paralysis` | {pokemon} was cured of paralysis. | `100019:279` |
+| `wg.battle.pumped` | {pokemon} used the {item} to get pumped! | `100019:1007` |
+| `wg.battle.mist.protected` | {pokemon} is protected by the mist! | `100019:845` |
+| `wg.battle.hp_full` | {pokemon}'s HP is full! | `100019:896` |
+| `wg.battle.dragged_out` | {pokemon} was dragged out! | `100019:848` |
+| `wg.battle.stole` | {pokemon} stole the wild {target}'s {item}! (Thief: the player's Pokémon from a wild one) | `100019:1064` |
+| `wg.battle.stole.from_foe` | {pokemon} stole the opposing {target}'s {item}! (from a trainer's) | `100019:1065` |
+| `wg.battle.stole.wild` | The wild {pokemon} stole {target}'s {item}! (a wild one from the player's) | `100019:1066` |
+| `wg.battle.stole.foe` | The opposing {pokemon} stole {target}'s {item}! (a trainer's from the player's) | `100019:1068` |
+| `wg.battle.switched_items` | {pokemon} switched items with its target! | `100019:682` |
+| `wg.battle.obtained` | {pokemon} obtained {item}. | `100019:685` |
+| `wg.battle.ate_berry` | {pokemon} stole and ate its target's {item}! | `100019:776` |
+| `wg.battle.restored_with_item` | {pokemon} restored its health using its {item}! (Leftovers) | `100019:914` |
+| `wg.battle.stats_reset` | {pokemon}'s stat changes were removed! | `100019:195` |
+| `wg.battle.type_added` | {type} type was added to {pokemon}! | `100019:902` |
+
+**The bag and catching**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.battle.item.used` | {player} used {item}. (French's plural branch read singular) | `100018:34` |
+| `wg.battle.item.no_effect` | But it had no effect! | `100018:70` |
+| `wg.battle.item.fled` | You used {item}. (a fleeing item) | `100053:110` |
+| `wg.battle.mist` | Your team became shrouded in mist! | `100018:142` |
+| `wg.battle.mist.foe` | The opposing team became shrouded in mist! | `100018:143` |
+| `wg.battle.mist.ended` | Your team is no longer protected by mist! | `100018:144` |
+| `wg.battle.mist.ended.foe` | The opposing team is no longer protected by mist! | `100018:145` |
+| `wg.battle.ball.shake_0` | Oh no! The Pokémon broke free! | `100018:63` |
+| `wg.battle.ball.shake_1` | Aww! It appeared to be caught! | `100018:64` |
+| `wg.battle.ball.shake_2` | Aargh! Almost had it! | `100018:65` |
+| `wg.battle.ball.shake_3` | Gah! It was so close, too! | `100018:66` |
+| `wg.battle.ball.blocked` | The Trainer blocked your Poké Ball! Don't be a thief! | `100018:69` |
+| `wg.battle.caught` | Gotcha! {pokemon} was caught! | `100018:67` |
+| `wg.battle.dex_added` | {pokemon}'s data was added to the Pokédex. | `100018:68` |
+| `wg.battle.nickname` | Give a nickname to the {pokemon} you caught? | `100030:0` |
+| `wg.naming.nickname` | What is {pokemon}'s nickname? (the naming screen's phrase) | `100043:5` |
+| `wg.box.sent` | {pokemon} has been transferred to {box}! | `100030:1` |
+| `wg.box.name` | Box {number} (a box without a name; Studio's line's last number, ASCII or fullwidth, read as `{number}`) | `100016:1` |
+| `wg.bag.out_of_sight` | It's no good! It's impossible to aim at a Pokémon that's not in sight! | `100020:52` |
+| `wg.bag.no_room` | There's no room left for another Pokémon! (a ball, the party and the boxes full) | — |
+
+**Weather**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.weather.clear` | Clear | — |
+
+**Debug tools**
+
+Shown only in debug builds, as the rest: the game gives them (the sample
+project does).
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.debug.title` | Debug | — |
+| `wg.debug.engine` | Engine | — |
+| `wg.debug.game` | Game | — |
+| `wg.debug.fill_bag` | Fill the bag | — |
+| `wg.debug.bag_filled` | Test items were added to the bag. | — |
+| `wg.debug.empty_bag` | Empty the bag | — |
+| `wg.debug.bag_emptied` | The bag was emptied. | — |
+| `wg.debug.quests` | Quests | — |
+| `wg.debug.quest_start_over` | Start over | — |
+| `wg.debug.quest_next` | Next objective | — |
+| `wg.debug.quest_finish` | Finish | — |
+| `wg.debug.quest_started_over` | {quest}: started over. | — |
+| `wg.debug.quest_not_started` | {quest} has not started. | — |
+| `wg.debug.quest_already_done` | {quest} is already done. | — |
+| `wg.debug.quest_finished` | {quest} is finished. | — |
+| `wg.debug.quest_advanced` | {quest}: one objective more. | — |
+| `wg.debug.hour_real` | Hour: real | — |
+| `wg.debug.hour` | Hour: {moment} | — |
+| `wg.debug.moment.dawn` | dawn | — |
+| `wg.debug.moment.day` | day | — |
+| `wg.debug.moment.dusk` | dusk | — |
+| `wg.debug.moment.night` | night | — |
+| `wg.debug.weather` | Weather: {name} | — |
+| `wg.debug.weather_here` | (this map: {name}) | — |
+| `wg.debug.species` | Species | — |
+| `wg.debug.fill_pokedex` | Fill the Pokédex | — |
+| `wg.debug.pokedex_filled` | The Pokédex was filled. | — |
+| `wg.debug.empty_pokedex` | Empty the Pokédex | — |
+| `wg.debug.pokedex_emptied` | The Pokédex was emptied. | — |
+| `wg.debug.speed` | Speed: x{speed} | — |
+| `wg.debug.warp` | Warp | — |
+| `wg.debug.reload` | Reload the map | — |
+| `wg.debug.walls_on` | Through walls: on | — |
+| `wg.debug.walls_off` | Through walls: off | — |
+| `wg.debug.encounters_always` | Encounters: always | — |
+| `wg.debug.encounters_never` | Encounters: never | — |
+| `wg.debug.encounters_chance` | Encounters: chance | — |
+| `wg.debug.followers_on` | Followers: on | — |
+| `wg.debug.followers_off` | Followers: off | — |
+| `wg.debug.save_here` | Save here | — |
+| `wg.debug.species_heading` | Species: {count}, {missing} incomplete | — |
+| `wg.debug.no_species` | No species. | — |
+| `wg.debug.generation` | Generation | — |
+| `wg.debug.no_name` | no name | — |
+| `wg.debug.no_description` | no description | — |
+| `wg.debug.no_picture` | No picture: | — |
+
+**Summary**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.pokemon.egg` | Egg | `100000:0` |
+| `wg.summary.name` | Name | `100027:2` |
+| `wg.summary.dex_number` | Dex No. | `100027:0` |
+| `wg.summary.level` | Lv. | `100027:29` |
+| `wg.summary.type` | Type | `100027:3` |
+| `wg.summary.trainer` | OT | `100027:8` |
+| `wg.summary.trainer_id` | ID No. | `100027:9` |
+| `wg.summary.experience` | Exp. Points | `100027:10` |
+| `wg.summary.to_next` | To Next Lv. | `100027:12` |
+| `wg.summary.item` | Item | `100023:7` |
+| `wg.summary.no_item` | None | `100012:0` |
+| `wg.summary.met` | We first met one another on {month}/{day}/{year}, and it was {zone}! At the time, this Pokémon was Lv. {level}. | `100028:25` |
+| `wg.summary.nature` | This Pokémon is pretty {nature} by nature. | `100028:0` |
+| `wg.summary.hp` | HP | `100027:15` |
+| `wg.summary.attack` | Attack | `100027:18` |
+| `wg.summary.defense` | Defense | `100027:20` |
+| `wg.summary.special_attack` | Sp. Atk | `100027:22` |
+| `wg.summary.special_defense` | Sp. Def | `100027:24` |
+| `wg.summary.speed` | Speed | `100027:26` |
+| `wg.summary.evs` | EV: {value} | — |
+| `wg.summary.ivs` | IV: {value} | — |
+| `wg.summary.ability` | Ability | `100033:142` |
+| `wg.summary.pp` | PP | `100027:32` |
+| `wg.summary.category` | Category | `100027:36` |
+| `wg.summary.power` | Power | `100027:37` |
+| `wg.summary.accuracy` | Accuracy | `100027:39` |
+| `wg.summary.none` | --- | `100011:12` |
+| `wg.summary.physical` | Physical | — |
+| `wg.summary.special` | Special | — |
+| `wg.summary.status` | Status | — |
+| `wg.summary.shiny` | ★ | — |
+| `wg.summary.pokerus` | PKRS | — |
+| `wg.summary.cured` | PKRS ✓ | — |
+| `wg.summary.egg_long` | It looks like this Egg will take a long time yet to hatch. | `100028:87` |
+| `wg.summary.egg_far` | What will hatch from this? It doesn't seem close to hatching. | `100028:86` |
+| `wg.summary.egg_close` | It appears to move occasionally. It may be close to hatching. | `100028:85` |
+| `wg.summary.egg_soon` | Sounds can be heard coming from inside! It will hatch soon! | `100028:84` |
+| `wg.summary.key_next` | Up/Down: next | — |
+| `wg.summary.key_quit` | Cancel: quit | — |
+| `wg.summary.key_switch` | Confirm: switch | — |
+| `wg.summary.key_cancel` | Cancel: cancel | — |
+| `wg.summary.key_select` | Confirm: select | — |
+| `wg.summary.page_memo` | Memo | — |
+| `wg.summary.page_stats` | Stats | — |
+| `wg.summary.page_moves` | Moves | — |
+| `wg.summary.page_contest` | Contest | — |
+| `wg.summary.page_ribbons` | Ribbons | — |
+| `wg.summary.key_title` | Confirm: title | — |
+| `wg.summary.cool` | COOL | `100032:129` |
+| `wg.summary.beautiful` | BEAUTIFUL | `100032:130` |
+| `wg.summary.cute` | CUTE | `100032:131` |
+| `wg.summary.clever` | CLEVER | `100032:132` |
+| `wg.summary.tough` | TOUGH | `100032:133` |
+| `wg.summary.sheen` | Sheen | `100027:66` |
+| `wg.summary.condition` | Condition | `100027:65` |
+| `wg.summary.appeal` | Appeal | `100027:61` |
+| `wg.summary.jam` | Jamming | `100027:62` |
+| `wg.summary.no_ribbons` | No ribbons to display. | `100074:52` |
+| `wg.summary.title` | Title: | `100074:53` |
+| `wg.summary.no_title` | No associated title | `100074:54` |
+| `wg.summary.button_next` | : next | `9000:112` |
+| `wg.summary.button_moves` | : moves | `9000:113` |
+| `wg.summary.button_stats` | : stats | `9000:114` |
+| `wg.summary.button_quit` | : quit | `9000:115` |
+| `wg.summary.button_memo` | : memo | `9000:116` |
+| `wg.summary.button_select` | : select | `9000:117` |
+| `wg.summary.button_switch` | : switch | `9000:118` |
+| `wg.summary.button_confirm` | : confirm | `9000:119` |
+| `wg.summary.button_cancel` | : cancel | `9000:13` |
+| `wg.summary.button_contest` | : contest | `9000:169` |
+| `wg.summary.button_ribbons` | : ribbons | `9000:170` |
+| `wg.summary.button_title` | : title | `9000:171` |
