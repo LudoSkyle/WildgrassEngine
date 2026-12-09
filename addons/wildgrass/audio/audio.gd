@@ -43,6 +43,8 @@ var _warned: Dictionary[String, bool] = {}
 var _memorized := {}
 ## The music asked for during a jingle, and the jingle playing.
 var _pending_music := {}
+## The music `play_over()` played over, which `memorize()` keeps.
+var _under := {}
 var _jingle: StringName = &""
 var _jingles := 0
 var _maps: WgMapsService
@@ -228,6 +230,7 @@ func advance(delta: float) -> void:
 ## Empty: the music fades out.
 func play_music(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
 	setup()
+	_under = {}
 	if not _jingle.is_empty():
 		_pending_music = {"name": sound_name, "volume": volume, "pitch": pitch}
 		return
@@ -236,6 +239,25 @@ func play_music(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
 
 func stop_music() -> void:
 	play_music(&"")
+
+
+## Plays music `sound_name`, else the sound of `role`, over the music
+## playing (a trainer's eye music over the map's): `memorize()` keeps the
+## one under, until another music is asked. Neither: nothing changes.
+func play_over(role: StringName, sound_name := &"") -> void:
+	var volume := 1.0
+	var pitch := 1.0
+	if sound_name.is_empty():
+		var sound: Dictionary = config().sounds.get(str(role), {})
+		sound_name = StringName(str(sound.get("name", "")))
+		volume = float(sound.get("volume", 100)) / 100.0
+		pitch = float(sound.get("pitch", 100)) / 100.0
+	if sound_name.is_empty():
+		return
+	setup()
+	var kept := _under if not _under.is_empty() else music.playing()
+	play_music(sound_name, volume, pitch)
+	_under = kept
 
 
 ## The music asked for.
@@ -252,6 +274,7 @@ func music_name() -> StringName:
 func fade_music(seconds: float) -> void:
 	setup()
 	_pending_music = {}
+	_under = {}
 	music.fade_out(seconds)
 
 
@@ -273,6 +296,8 @@ func memorize() -> void:
 	_memorized = {"music": music.playing(), "ambience": ambience.playing()}
 	if not _jingle.is_empty() and not _pending_music.is_empty():
 		_memorized["music"] = _pending_music.duplicate()
+	if not _under.is_empty():
+		_memorized["music"] = _under.duplicate()
 
 
 ## Plays again the music and ambience `memorize()` kept; nothing kept:

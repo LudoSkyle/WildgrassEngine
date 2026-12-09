@@ -123,6 +123,26 @@ func test_a_trainer_s_battle_and_victory_musics_are_studio_s_sound_design_s() ->
 	assert_str(sounds["trainer_victory"]["kind"]).is_equal("music")
 
 
+func test_a_trainer_s_eye_music_and_its_exclamation_are_studio_s_sound_design_s() -> void:
+	_world.sandbox.write_json(
+		"Data/configs/sound_design_config.json",
+		{
+			"klass": "Configs::Project::SoundDesign",
+			"backgroundMusic": {"defaultEye": {"name": "audio/bgm/eye.ogg"}},
+			"soundEffects": {"defaultExclamation": {"name": "audio/se/jump.ogg"}}
+		}
+	)
+	_studio = StudioProject.install(_world)
+	var sounds := _world.audio.config().sounds
+	var root := _world.sandbox.root
+	assert_array([sounds["trainer_eye"]["name"], sounds["trainer_eye"]["kind"]]).is_equal(
+		[root + "audio/bgm/eye.ogg", "music"]
+	)
+	assert_array([sounds["exclamation"]["name"], sounds["exclamation"]["kind"]]).is_equal(
+		[root + "audio/se/jump.ogg", "effect"]
+	)
+
+
 func test_the_battle_style_option_s_words_are_studio_s() -> void:
 	var rows := PackedStringArray(["en,fr"])
 	for line in 20:

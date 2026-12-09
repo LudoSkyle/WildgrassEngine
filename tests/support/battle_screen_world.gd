@@ -173,6 +173,9 @@ class FakeAudio:
 	func play_music(sound_name: StringName, volume := 1.0, _pitch := 1.0) -> void:
 		played.append("music %s %s" % [sound_name, volume])
 
+	func play_over(role: StringName, sound_name := &"") -> void:
+		played.append("over %s %s" % [role, sound_name])
+
 	func cry(species: StringName, _form := 0, _volume := 1.0, _force := false) -> bool:
 		played.append("cry %s" % species)
 		return true
