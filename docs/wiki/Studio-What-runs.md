@@ -101,6 +101,7 @@ Conditions read: a switch, a variable, a local switch, the timer, a character's 
 | `:[face=x,name,opacity,mirror]:` | `[portrait=battlers/name,x,opacity]`, `mirror` added when true; the picture copied |
 | `:[city=name]:` | `[inset=pictures/name]`; the picture copied |
 | `\img[name,cache,dx,dy]` | `[picture=folder/name,dx,dy]`, the cache's folder of the graphics (`picture`, the default, `pictures/`; `icon` `icons/`…); the picture copied: `\img[713,icon]` is `[picture=icons/713]` |
+| `\^` | `[font_size=26]` to the end of the message: Studio's big text, its font 1's size |
 | `\spd[n]` | `[speed=n×60/s]`, Studio's speed whatever the player's: `\spd[1]` is `[speed=60/s]`; `\spd[0]` is `[speed]` |
 | `[VAR PKNICK(0001)]`, `[VAR NAME(0001)]` and the other `[VAR …]` codes | `{pknick_1}`, `{name_1}`: values the scripts give |
 | `[VAR NUMBRNCH(…)]`, `[VAR GENDBR(…)]` | `{plural_n?more\|one}`, `{flag:switch_1?girl\|boy}` |
@@ -124,7 +125,7 @@ Conditions read: a switch, a variable, a local switch, the timer, a character's 
 | A script not written | `script <method>` | nothing, warns with its file |
 | A condition on an actor, an enemy, a weapon, an armor, or a script not written | `condition: …` | false |
 | A value of an actor or an enemy | `operand: actor`, `operand: enemy` | 0 |
-| In a message: big text, a picture from a cache with no folder, a day-care Pokémon's name, a city or a face whose picture is missing, a line missing from Studio's file, another `:[key=…]:` | `message: …` | taken out of the words |
+| In a message: big text without Studio's font 1, a picture from a cache with no folder, a day-care Pokémon's name, a city or a face whose picture is missing, a line missing from Studio's file, another `:[key=…]:` | `message: …` | taken out of the words |
 | In a message: an actor's or a party Pokémon's name | `message: an actor's name`, `message: a party Pokémon's name` | written as `{actor_n}`, `{party_n}`: a value the game gives ([Translate your game](Translate-your-game)) |
 | A route's script step not written | `route script <method>` | nothing; warns `a route's script to write:` and its Ruby |
 | A Studio word in a script the engine cannot do yet (the party screen's other modes, the fishing pose, a bike) | — | warns `not handled yet: …` |

@@ -100,7 +100,8 @@ words use too:
 | `\s[b]`, `\s[i]`, `\s[r]` | `[b]`, `[i]`, back to plain |
 | `\img[name,cache,dx,dy]` | `[picture=folder/name,dx,dy]`: the cache's folder of the graphics (`picture` → `pictures/`, the default, `icon` → `icons/`…), the picture copied as a face's; an unknown cache counted (feature 27, step 18) |
 | `\spd[n]` | `[speed=n×60/s]`, the reference's letters a second whatever the player's speed; `\spd[0]`: `[speed]`, the player's again (feature 27, step 19) |
-| `\^` (big text), `\d` | not shown yet: counted in the report, taken out |
+| `\^` | `[font_size=n]` to the end of the message, `n` Studio's font 1's size (`configs/texts_config.json`, 26): Studio's big text; without that font counted (feature 27, step 20) |
+| `\d` | not shown yet: counted in the report, taken out |
 | any other `[` | written as text (`[lb]`) |
 
 ## Scripts
