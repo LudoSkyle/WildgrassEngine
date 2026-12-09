@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/walking_world.gd")
 const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
+const BitmapFont := preload("res://tests/support/studio_bitmap_font.gd")
 
 var _world: World
 var _skins := ""
@@ -281,3 +282,41 @@ func test_without_studio_s_font_1_no_text_is_big() -> void:
 	await get_tree().process_frame
 	var text := _world.dialogue.box.get_node("Frame/Margin/Text") as RichTextLabel
 	assert_str(text.text.strip_edges()).is_equal("[font_size=13]AAAAH!!![/font_size]")
+
+
+## The Studio box's text of `message` said with `options`, then the
+## message read to its end.
+func _said_text(message: String, options := {}) -> String:
+	var said := func() -> void: await _world.dialogue.say(message, options)
+	said.call()
+	await get_tree().process_frame
+	var box := _world.dialogue.box as WgStudioMessageBox
+	var text := (box.get_node("Frame/Margin/Text") as RichTextLabel).text.strip_edges()
+	for _page in 4:
+		box.advance(10.0)
+		if not _world.dialogue.is_busy():
+			break
+		_press("ui_accept")
+		await get_tree().process_frame
+	assert_bool(_world.dialogue.is_busy()).is_false()
+	return text
+
+
+# Each text of a message between two tags as wide as the reference makes it
+# (step 26), measured in the message's font: font 5's "1" inked to its 4th
+# pixel of 6, its next text a pixel back; a pause stands for a marker too.
+# Font 0's letters unknown, only its spaces are a pixel wider.
+func test_a_message_s_texts_are_spaced_as_the_reference_s_in_the_message_s_font() -> void:
+	_big_box()
+	var look := _world.config.get_config(&"look") as WgStudioLookConfig
+	look.built["font %s %d" % [look.fonts_folder.path_join("Unown.ttf"), 13]] = BitmapFont.make()
+	assert_str(await _said_text("a1[color=#ff0000]b[/color]", {"font": "5"})).is_equal(
+		"a[font glyph_spacing=-1]1[/font][color=#ff0000]b[/color]"
+	)
+	assert_str(await _said_text("a [pause=0.5]b", {"font": "5"})).is_equal(
+		"a[font glyph_spacing=1] [/font]b"
+	)
+	assert_str(await _said_text("a1[color=#ff0000]b [/color][b]c[/b]")).is_equal(
+		"a1[color=#ff0000]b[font glyph_spacing=1] [/font][/color][b]c[/b]"
+	)
+	assert_array(_world.logged).is_empty()

@@ -1,13 +1,13 @@
 extends GdUnitTestSuite
 
-# How the reference measures and breaks a text (feature 27, steps 5 to 7), with a
-# bitmap font whose letters' advances and ink the test knows: each 6 wide,
-# its ink 5 from its start; a "1" inked from its second pixel, 3 wide; a
-# space 3, its cache far off as a real font's.
+# How the reference measures and breaks a text (feature 27, steps 5 to 7 and
+# 26), with a bitmap font whose letters' advances and ink the test knows
+# (`studio_bitmap_font.gd`).
 
 const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 const Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
+const BitmapFont := preload("res://tests/support/studio_bitmap_font.gd")
 
 var _look: WgStudioLookConfig
 
@@ -15,24 +15,7 @@ var _look: WgStudioLookConfig
 func before_test() -> void:
 	_look = WgStudioLookConfig.new()
 	var path := _look.fonts_folder.path_join(str(_look.fonts["0"]["file"]))
-	_look.built["font %s 13" % path] = _bitmap_font()
-
-
-func _bitmap_font() -> FontFile:
-	var font := FontFile.new()
-	font.fixed_size = 13
-	var size := Vector2i(13, 0)
-	font.set_cache_ascent(0, 13, 10.0)
-	font.set_cache_descent(0, 13, 3.0)
-	font.set_texture_image(0, size, 0, Image.create(8, 16, false, Image.FORMAT_RGBA8))
-	for code in range(32, 127):
-		var glyph: Array = [3, 21, 0] if code == 32 else ([6, 1, 3] if code == 49 else [6, 0, 5])
-		font.set_glyph_advance(0, 13, code, Vector2(glyph[0], 0))
-		font.set_glyph_offset(0, size, code, Vector2(glyph[1] - 1, -10))
-		font.set_glyph_size(0, size, code, Vector2(glyph[2] + 2, 12))
-		font.set_glyph_uv_rect(0, size, code, Rect2(0, 0, glyph[2] + 2, 12))
-		font.set_glyph_texture_idx(0, size, code, 0)
-	return font
+	_look.built["font %s 13" % path] = BitmapFont.make()
 
 
 func test_a_width_runs_from_the_first_letter_s_ink_to_the_last_s() -> void:
@@ -99,3 +82,75 @@ func test_a_centred_label_stands_by_its_ink_again_at_each_new_word() -> void:
 	assert_array(lefts).is_equal([20.0, 17.0, 19.0, 16.0, 22.0])
 	# Its shadow follows it.
 	assert_str((written.get_node("Shadow10") as Label).text).is_empty()
+
+
+## How wide `message` is written in a rich text in the test's font, as is
+## or spaced as the reference spaces its texts (`spaced_as_marked()`).
+func _written_width(message: String, spaced: bool) -> int:
+	var font := Look.font(_look, "0")
+	var written := auto_free(RichTextLabel.new()) as RichTextLabel
+	written.bbcode_enabled = true
+	written.fit_content = true
+	written.autowrap_mode = TextServer.AUTOWRAP_OFF
+	written.add_theme_font_override(&"normal_font", font)
+	written.add_theme_font_size_override(&"normal_font_size", 13)
+	add_child(written)
+	written.text = Text.spaced_as_marked(message, font, 13) if spaced else message
+	await get_tree().process_frame
+	return written.get_content_width()
+
+
+# The reference writes a message's text between two tags as one text, the
+# next a whole text width further (step 26): a text ending in a space a
+# pixel further than Godot, its shadow's; in a letter, to its ink and that
+# pixel ("b", inked to its advance's last pixel: as Godot; "1", inked to its
+# 4th of 6: a pixel back). Tags side by side: one break. The message's last
+# text, tags after it or not, and a letter written `[lb]`: no break.
+func test_a_message_s_text_ends_a_whole_text_width_before_its_next_text() -> void:
+	var red := "[color=#ff0000]%s[/color]"
+	var cases := {
+		"ab " + red % "cd": 1,
+		"ab" + red % "cd": 0,
+		"a1" + red % "cd": -1,
+		"ab [/color][color=#00ff00]cd": 1,
+		"[i]ab [/i][b] [/b]" + red % "cd": 2,
+		"ab " + red % "cd ": 1,
+		"ab " + red % "cd" + " [b][/b]": 1,
+		"a [lb]1" + red % "b": -1,
+		"a[lb] [rb]" + red % "b": 0,
+		"ab\u00a0" + red % "c": 1,
+	}
+	for message: String in cases:
+		var plain := await _written_width(message, false)
+		var spaced := await _written_width(message, true)
+		assert_int(spaced - plain).override_failure_message(message).is_equal(cases[message])
+
+
+# A line break ends a line, not a text; an image's path is no text; in big
+# text (`[font_size]`), Studio's font is drawn twice its size, its letters
+# their advance and ink twice as wide ("a" a pixel back there), its spacing
+# above and below kept.
+func test_a_break_an_image_and_big_text_as_the_reference_measures_them() -> void:
+	var font := Look.font(_look, "0")
+	for message: String in ["ab\n[b]c[/b]", "[img]a1[/img]b", "[img=8x8]a1[/img]b", "abc"]:
+		assert_str(Text.spaced_as_marked(message, font, 13)).is_equal(message)
+	assert_str(Text.spaced_as_marked("[font_size=26]a1[/font_size]b", font, 13)).is_equal(
+		"[font_size=26]a[font glyph_spacing=-3]1[/font][/font_size]b"
+	)
+	var after := Text.spaced_as_marked("[font_size=26]a[/font_size]1[b]b", font, 13)
+	assert_str(after).is_equal(
+		(
+			"[font_size=26][font glyph_spacing=-1]a[/font][/font_size]"
+			+ "[font glyph_spacing=-1]1[/font][b]b"
+		)
+	)
+	var big := Text.spaced_as_marked(
+		"a1[i]b[/i][font_size=26]c1[/font_size]d", font, 13, Vector2i(-9, 1)
+	)
+	assert_str(big).is_equal(
+		(
+			"a[font glyph_spacing=-1]1[/font][i]b[/i][font_size=26]c"
+			+ "[font glyph_spacing=-3 top_spacing=-9 bottom_spacing=1]1[/font][/font_size]d"
+		)
+	)
+	assert_str(Text.spaced_as_marked("a [b]b", null, 13)).is_equal("a [b]b")
