@@ -1,0 +1,845 @@
+# Events
+
+This page states what the engine does for events today, and why where it
+differs from the reference: an event's pages and what starts them, the
+lists of commands, common events and the items that start them, the
+messages, moves, transfers and conditions a list uses, and the screen and
+sound around it. How to use them: the wiki's
+[Add an event](../wiki/Add-an-event.md),
+[Event commands](../wiki/Event-commands.md),
+[Add a common event](../wiki/Add-a-common-event.md),
+[Make an NPC move](../wiki/Make-an-NPC-move.md),
+[Control the screen](../wiki/Control-the-screen.md) and
+[Show a picture](../wiki/Show-a-picture.md).
+How they are built: the designs [21, events](../design/21-events.md) and
+[32, items that start a common event](../design/32-event-items.md).
+A list's scripts, the characters' emotions, sheets, leaders and paths,
+quests, and what a Studio project's events and scripts become are on the
+event scripts page (`event-scripts.md`). A trainer's sight and its battle
+are on the [trainers](trainers.md) page; the day's tones and the weather
+themselves on the time and weather page (`time-and-weather.md`).
+
+## An event and its pages
+
+### EVT-001 An event shows the last of its pages whose condition holds, chosen again as the story changes
+
+The page is chosen again at the next frame, not at once; the same page
+chosen again changes nothing.
+
+- **Given** three pages, the second on `switch_2`, the third on
+  `switch_3`, **when** `switch_3` is set, **then** the first still shows
+  until the next frame, then the third; setting `switch_2` keeps the
+  third.
+
+Tests: `tests/events/events_test.gd::test_an_event_shows_its_last_page_whose_condition_holds_chosen_again_as_the_story_changes`
+
+### EVT-002 With no page, an event is not there, but stays in the tree
+
+- **Given** an event whose only page's condition fails, **when** the
+  player faces it and presses the action key, **then** nothing shows,
+  nothing blocks, nothing starts, and the node is still there.
+
+Tests: `tests/events/events_test.gd::test_no_page_hides_it_it_neither_blocks_nor_starts_but_stays`
+
+### EVT-003 An event blocks its cell when it shows something and is not through
+
+`invisible_blocker` blocks with nothing shown.
+
+- **Given** three events, one showing, one `through`, one showing
+  nothing, **when** the cells are asked, **then** only the first blocks.
+
+Tests: `tests/events/events_test.gd::test_it_blocks_when_it_shows_and_is_not_through`
+
+## Starting
+
+### EVT-004 The action key starts the event faced, which faces the player while its list runs, then turns back
+
+The player is held until the list ends.
+
+- **Given** an event facing left, **when** the player talks to it and its
+  list waits half a second, **then** it faces the player and the player
+  is held; at the end it faces left again and the player is free.
+
+Tests: `tests/events/events_test.gd::test_the_action_key_starts_the_event_faced_which_turns_to_the_player_then_back`,
+`tests/events/events_test.gd::test_while_a_list_runs_the_event_faces_the_player_and_the_player_is_held`
+
+### EVT-005 A touch event starts when the player steps onto it, or bumps into it
+
+- **Given** a `TOUCH` event that can be stepped on, **when** the
+  player's step ends on it, **then** it starts.
+- **Given** a `TOUCH` event that blocks, **when** the player walks into
+  it, **then** the step fails and it starts.
+
+Tests: `tests/events/events_test.gd::test_a_touch_event_starts_stepped_on_or_bumped_into`
+
+### EVT-006 The action key starts a touch event faced that blocks, as bumping into it would
+
+Not one that can be stepped on, nor one under the player, nor a
+parallel one.
+
+- **Given** a `TOUCH` or `EVENT_TOUCH` event that blocks, **when** the
+  player faces it and presses the action key, **then** it starts.
+- **Given** a `TOUCH` event that is `through`, **when** the player faces
+  it and presses the action key, **then** nothing starts.
+
+Tests: `tests/events/events_test.gd::test_the_action_key_starts_a_touch_event_faced_that_blocks_as_bumping_into_it`,
+`tests/events/events_test.gd::test_the_action_key_starts_an_event_touch_event_faced_that_blocks`,
+`tests/events/events_test.gd::test_the_action_key_never_starts_a_touch_event_faced_that_is_stepped_on`,
+`tests/events/events_test.gd::test_the_action_key_never_starts_a_touch_event_under_the_player`,
+`tests/events/events_test.gd::test_the_action_key_never_starts_a_parallel_event_faced`
+
+### EVT-007 The action key starts an action event under the player
+
+- **Given** an `ACTION` event the player stands on, facing nothing,
+  **when** the action key is pressed, **then** it starts.
+
+Tests: `tests/events/events_test.gd::test_an_action_event_under_the_player_starts_only_from_its_cell`
+
+### EVT-008 The action key reaches across a counter, unless an event stands on it
+
+- **Given** a counter between the player and an event, **when** the
+  action key is pressed, **then** the event behind it starts; with an
+  event on the counter, that one starts instead.
+
+Tests: `tests/events/events_test.gd::test_the_action_key_reaches_an_event_past_a_counter_unless_one_is_on_it`
+
+### EVT-009 Only an event on the player's level starts
+
+- **Given** events on level 1 faced, under, bumped into and stepped on
+  by a player on level 0, **when** each is tried, **then** none starts;
+  back on level 0, the one faced starts.
+
+Tests: `tests/events/events_test.gd::test_an_event_on_another_level_starts_neither_by_the_action_key_nor_by_touch`
+
+Why: the reference also starts an event of a close height; the engine
+starts only one of the player's level, where it blocks.
+
+### EVT-010 A moving event is on the cell its step goes to, from the step's first frame
+
+One walking away from the cell faced is not talked to; one walking into
+it is; one walking into the cell the player bumps into is touched.
+
+- **Given** an event stepping away from the cell the player faces,
+  **when** the action key is pressed mid-step, **then** nothing starts.
+- **Given** a `TOUCH` event stepping into the cell the player walks
+  toward, **when** the player's step fails against it, **then** it
+  starts.
+
+Tests: `tests/events/events_test.gd::test_the_action_key_never_starts_an_event_stepping_away_from_the_cell_faced`,
+`tests/events/events_test.gd::test_the_action_key_never_starts_an_event_under_the_player_stepping_away`,
+`tests/events/events_test.gd::test_the_action_key_starts_an_event_stepping_into_the_cell_faced_facing_the_player_once_in`,
+`tests/events/events_test.gd::test_a_touch_event_stepping_into_the_cell_the_player_bumps_into_starts`
+
+### EVT-011 An event in the air is on no cell until it lands
+
+- **Given** an event jumping into the cell the player faces, **when** the
+  action key is pressed mid-jump, **then** nothing starts; once it has
+  landed, it starts.
+
+Tests: `tests/events/events_test.gd::test_an_event_jumping_into_the_cell_faced_is_talked_to_only_once_landed`,
+`tests/events/events_test.gd::test_a_touch_event_jumping_into_the_cell_bumped_into_starts_only_once_landed`
+
+### EVT-012 An event started mid-step ends its step, then faces the player
+
+If its list is over by then, it does not turn.
+
+- **Given** an event stepping into the cell faced, **when** the player
+  talks to it, **then** it keeps its way until its step ends, then faces
+  the player.
+
+Tests: `tests/events/events_test.gd::test_the_action_key_starts_an_event_stepping_into_the_cell_faced_facing_the_player_once_in`,
+`tests/events/events_test.gd::test_an_event_started_mid_step_and_done_before_it_ends_does_not_turn_to_the_player`
+
+Why: the reference turns it at once, so that it slides sideways into its
+cell.
+
+### EVT-013 An autorun holds the player until its page changes
+
+- **Given** an `AUTORUN` page whose list sets its local switch, **when**
+  it runs, **then** the player is held, then the next page shows and the
+  player is free.
+
+Tests: `tests/events/events_test.gd::test_an_autorun_runs_again_until_its_page_changes_holding_the_player`
+
+### EVT-014 A parallel list runs beside the player, again and again, until its page changes
+
+A new parallel page drops the list of the page before.
+
+- **Given** a `PARALLEL` page adding 1 to a variable, **when** a third of
+  a second passes, **then** the variable grew several times and the player
+  was never held; once its page changes, it stops.
+
+Tests: `tests/events/events_test.gd::test_a_parallel_list_runs_beside_and_again_and_stops_with_its_page`,
+`tests/events/events_test.gd::test_a_new_parallel_page_drops_the_list_of_the_page_before`
+
+### EVT-015 A list holding the player goes on to its end whatever its event becomes
+
+Its page changing, or its map freed by a warp.
+
+- **Given** a list that changes its own event's page, then waits,
+  **when** it runs, **then** its last command still runs.
+- **Given** a list waiting, **when** a warp frees its map, **then** it
+  ends and the player is free.
+
+Tests: `tests/events/events_test.gd::test_a_list_goes_on_after_its_event_changes_page`,
+`tests/events/events_test.gd::test_a_list_goes_on_after_a_warp_frees_its_map`
+
+### EVT-016 An event freed by another list before its turn runs nothing
+
+- **Given** two parallel events, the first freeing the second, **when** a
+  frame runs, **then** the second's list does not run.
+
+Tests: `tests/events/scripts_test.gd::test_an_event_freed_by_a_list_before_its_turn_runs_nothing`
+
+### EVT-017 A game started or loaded keeps no list nor route imposed of the one before
+
+The events' own ways of moving go on.
+
+- **Given** a list looping and a route imposed, **when** every list is
+  stopped (a new game, a game loaded), **then** no list runs, no route is
+  imposed, the player is free.
+- **Given** an event wandering by itself, **when** every list is stopped,
+  **then** it still wanders.
+
+Tests: `tests/events/events_test.gd::test_a_game_started_or_loaded_keeps_no_list_nor_route_of_the_one_before`,
+`tests/events/events_test.gd::test_a_game_loaded_ends_every_route_though_a_walker_with_one_was_freed`,
+`tests/events/events_test.gd::test_an_event_moving_by_itself_goes_on_after_a_game_is_loaded`
+
+## The lists' flow
+
+### EVT-018 A branch runs its block or its else
+
+A switch on or off, a variable against a number or another variable.
+
+- **Given** switch 7 off and two variables at 5, **when** a list branches
+  on them, **then** the else of "switch 7 on", the block of "switch 7
+  off" and the block of "variable 1 at least variable 2" run.
+
+Tests: `tests/events/events_test.gd::test_conditions_branch_and_else`
+
+### EVT-019 A loop repeats until a break, which leaves only the loop it is in
+
+A jump goes to its label.
+
+- **Given** a loop adding 1 until 3 then breaking, then a jump over a
+  command to a label, **when** it runs, **then** the variable is 3 and
+  the command jumped over never ran.
+- **Given** a loop inside a loop, **when** the inner one breaks, **then**
+  the outer one goes on.
+
+Tests: `tests/events/events_test.gd::test_a_loop_repeats_until_a_break_and_a_jump_goes_to_its_label`,
+`tests/events/events_test.gd::test_a_break_leaves_only_the_loop_it_is_in`,
+`tests/events/events_test.gd::test_a_break_skips_a_loop_that_follows_it_in_the_same_body`
+
+### EVT-020 A loop that never waits gives the frame back
+
+- **Given** a loop with no wait, **when** a frame runs, **then** it runs
+  a bounded number of commands and the game goes on.
+
+Tests: `tests/events/events_test.gd::test_a_loop_that_never_waits_gives_the_frame_back`
+
+### EVT-021 Variables are floored and kept within ±99 999 999; a division by zero changes nothing
+
+- **Given** -7, **when** it is divided by 2, **then** it is -4; -7 modulo
+  3 is 2; 99 999 998 + 5 is 99 999 999; 4 divided by 0 stays 4.
+
+Tests: `tests/events/events_test.gd::test_variables_take_each_operation_floored_and_kept_within_bounds`
+
+### EVT-022 A local switch belongs to its event; erasing an event hides it
+
+The list that erases it goes on to its end.
+
+- **Given** a list that sets local switch A, erases its event, then sets a
+  switch, **when** it runs, **then** A is set for that event, the event
+  shows no page, and the switch is set.
+
+Tests: `tests/events/events_test.gd::test_a_local_switch_belongs_to_its_event_and_erasing_hides_it`
+
+### EVT-023 A command the engine has no class for is told once and the list goes on
+
+One that says what it is (a script to write) is told by that, not by
+its code.
+
+- **Given** a list with command 999 twice, then a raw script, **when** it
+  runs, **then** "command 999" is logged once, the script's file to write
+  once, and the list ends.
+
+Tests: `tests/events/events_test.gd::test_a_command_with_no_class_yet_is_told_once_and_the_list_goes_on`
+
+## Common events
+
+### EVT-024 A common event is called by number, and runs by itself while its switch is on
+
+A common event that does not exist is logged once, and the list goes on.
+
+- **Given** common event 4 and an autorun common event 9 on `switch_8`,
+  **when** a list calls 4 then 77, **then** 4's commands run, "common
+  event 77" is logged once and the list ends; setting `switch_8` runs 9.
+
+Tests: `tests/events/events_test.gd::test_a_common_event_is_called_and_runs_by_itself_while_its_switch_is_on`
+
+### EVT-025 A common event wanted waits while a screen is open, and goes first
+
+- **Given** a common event wanted while the bag is open, and an autorun
+  common event ready, **when** frames pass, **then** neither runs; once
+  the bag closes, the wanted one runs first.
+
+Tests: `tests/bag/event_items_test.gd::test_a_common_event_wanted_waits_while_a_screen_is_open_and_goes_first`
+
+## Items that start a common event
+
+### EVT-026 An event item used says so, closes the bag and the menu, then its common event runs on the map
+
+- **Given** the Old Rod (kind `event`) used from the bag of the menu,
+  its condition holding, **when** "Ash used the Old Rod." is read,
+  **then** the bag and the menu are closed, and its common event runs.
+
+Tests: `tests/bag/event_items_test.gd::test_used_from_the_bag_of_the_menu_it_says_so_then_closes_both_and_its_event_runs_on_the_map`,
+`tests/bag/event_items_test.gd::test_from_the_bag_opened_by_its_key_the_bag_closes`,
+`tests/bag/event_items_test.gd::test_from_the_shortcuts_the_screen_closes_and_the_event_runs_refused_it_stays`
+
+### EVT-027 An event item whose condition fails says "not now", and nothing is used or closed
+
+- **Given** the Old Rod's condition false, **when** it is used, **then**
+  "Ash! This isn't the time for that!" is said, the bag stays open and no
+  common event runs.
+
+Tests: `tests/bag/event_items_test.gd::test_its_condition_failing_it_says_not_now_and_nothing_is_used_or_closed`,
+`tests/bag/event_items_test.gd::test_from_the_shortcuts_the_screen_closes_and_the_event_runs_refused_it_stays`
+
+Why: the reference ties the condition to the common event's number, in
+code; the engine puts it on the item (`data.condition`), where a game
+sees and changes it.
+
+### EVT-028 An event item used up leaves the bag before its common event runs
+
+- **Given** an Escape Rope, consumed, **when** it is used, **then** it is
+  out of the bag before its common event runs.
+
+Tests: `tests/bag/event_items_test.gd::test_one_used_up_leaves_the_bag_before_its_event_one_kept_stays`
+
+### EVT-029 An event item naming no common event is logged, and nothing is used, said or closed
+
+- **Given** an item naming common event 77, which does not exist, **when**
+  it is used, **then** "no common event 77 to start" is logged, it stays
+  in the bag, nothing is said, the bag stays open.
+
+Tests: `tests/bag/event_items_test.gd::test_a_common_event_that_does_not_exist_is_logged_and_nothing_is_used_said_or_closed`
+
+Why: the reference takes the item, then stops the game with an error.
+
+### EVT-030 In a Studio project, an event item gets its common event and the reference's condition
+
+- **Given** Studio's Old Rod, bike and Escape Rope, **when** they are
+  read, **then** they start common events 22, 11 and 13, on facing water,
+  on `switch_23|switch_20|switch_21`, and on `switch_21`.
+
+Tests: `tests/studio/items_test.gd::test_studio_s_event_items_start_their_common_event_on_the_reference_s_condition`
+
+## Messages
+
+### EVT-031 A message holds its list until it is read
+
+- **Given** a list saying "Hello." then setting a switch, **when** it
+  runs, **then** the switch waits until the message is read.
+
+Tests: `tests/events/messages_test.gd::test_a_message_holds_the_list_until_it_is_read`
+
+### EVT-032 A choice runs the block of the answer taken; cancel answers as RPG Maker says
+
+A choice follows its message as its question, or asks alone. Cancel 0
+does nothing; `n` takes the answer `n - 1`, or the cancel's own block.
+
+- **Given** "Pick?" then a choice, **when** the second answer is taken,
+  **then** only its block runs.
+- **Given** cancel set to the second answer, **when** the player
+  cancels, **then** the second answer's block runs.
+
+Tests: `tests/events/messages_test.gd::test_a_message_then_a_choice_asks_and_its_when_runs`,
+`tests/events/messages_test.gd::test_cancel_answers_as_rpg_maker_says`,
+`tests/events/messages_test.gd::test_a_choice_alone_asks_with_no_message`
+
+### EVT-033 A number asked goes into its variable; cancel does nothing
+
+- **Given** a number of two digits into variable 4, **when** the player
+  cancels, then raises it to 3 and confirms, **then** variable 4 is 3.
+
+Tests: `tests/events/messages_test.gd::test_a_number_goes_into_its_variable_and_cancel_does_nothing`
+
+### EVT-034 One message at a time: another list's waits its turn, and is dropped with its list
+
+- **Given** a parallel list and the player's list each saying a message,
+  **when** both run, **then** one is said, then the other once it is
+  read.
+- **Given** a parallel list waiting its turn, **when** its page goes
+  before its turn, **then** its message is never said.
+
+Tests: `tests/events/messages_test.gd::test_one_message_at_a_time_another_list_waits_its_turn`,
+`tests/events/messages_test.gd::test_a_message_waiting_its_turn_is_not_kept_when_its_list_is_dropped`,
+`tests/events/messages_test.gd::test_a_list_set_up_again_drops_what_the_one_before_waited_for`
+
+### EVT-035 Text options move the next messages; `[look_to=n]` turns the player toward event n
+
+- **Given** text options at the top and "[look_to=2]Look.", **when** it
+  is said, **then** it shows at the top and the player faces event 2.
+
+Tests: `tests/events/messages_test.gd::test_text_options_move_the_messages_and_look_to_turns_the_player`
+
+### EVT-036 A message style dresses every next message until emptied, the player's back then
+
+A message without its frame stays bare.
+
+- **Given** style `m_22`, two messages, one without its frame, then the
+  style emptied, **when** they are said, **then** `m_22`, `m_22`, bare,
+  then the player's frame.
+
+Tests: `tests/events/messages_test.gd::test_a_message_style_dresses_every_next_message_until_emptied`
+
+### EVT-037 A message window dresses the next message alone, and may go on once written
+
+It waits while another message is under way.
+
+- **Given** a window `m_18`, speaker `m_2`, `skip`, **when** two messages
+  follow, **then** the first has them and goes on once written, the
+  second has none.
+
+Tests: `tests/events/messages_test.gd::test_a_message_window_dresses_the_next_message_alone_none_without_its_frame`,
+`tests/events/messages_test.gd::test_a_message_window_waits_while_another_message_is_under_way`
+
+## Moving
+
+### EVT-038 A route imposed moves its character, then lets go
+
+A list can wait for the routes it imposed; one that only changes looks
+ends at once.
+
+- **Given** a route of two steps right and a turn up imposed on an event,
+  **when** it ends, **then** the event is two cells right facing up and
+  moves by its page again.
+- **Given** a list imposing three steps then waiting for moves, **when**
+  it runs, **then** what follows waits until the third step.
+
+Tests: `tests/events/moves_test.gd::test_a_route_imposed_moves_its_character_then_lets_go`,
+`tests/events/moves_test.gd::test_a_list_waits_for_the_routes_it_imposed`,
+`tests/events/moves_test.gd::test_an_imposed_route_s_first_commands_run_at_once_one_that_only_changes_looks_ends_there`,
+`tests/events/moves_test.gd::test_a_parallel_list_imposing_looks_every_frame_does_not_hold_a_wait_for_moves`
+
+### EVT-039 Waiting for one character's moves lets another's go on
+
+- **Given** a slow route and a quick one, **when** a list waits for the
+  quick one's character, **then** it goes on while the slow one still
+  moves.
+
+Tests: `tests/events/led_and_animated_test.gd::test_waiting_for_one_character_s_moves_lets_another_s_go_on`
+
+### EVT-040 A blocked step is tried again, unless the route is skippable
+
+- **Given** two routes blocked on their first step, one skippable,
+  **when** they run, **then** the first stands there, the second takes
+  its next step.
+
+Tests: `tests/events/moves_test.gd::test_a_blocked_step_is_tried_again_unless_the_route_is_skippable`
+
+### EVT-041 Moves keep RPG Maker's 60 ticks a second, whatever the frame rate
+
+A jump of `d` cells lasts `(10 + d − speed) × 2` ticks.
+
+- **Given** a wait of 15 ticks then a step, **when** it runs at 60 or 120
+  frames a second, **then** the step starts after a quarter of a second.
+- **Given** a jump of two cells at speed 3, **when** it runs, **then** it
+  is in the air 18 ticks.
+
+Tests: `tests/events/moves_test.gd::test_a_route_keeps_rpg_maker_s_time_at_any_frame_rate`,
+`tests/events/moves_test.gd::test_a_route_jump_takes_rpg_maker_s_ticks`
+
+### EVT-042 A route changes the pace, a switch, through, the facing, the depth, the opacity and the look
+
+- **Given** a route setting speed 4, switch 7, through, a step, fixed
+  direction, on top, opacity 51 and no graphic, **when** it runs,
+  **then** each holds after it.
+
+Tests: `tests/events/moves_test.gd::test_a_route_changes_pace_look_through_and_more`
+
+### EVT-043 A page's route repeats, or runs once
+
+- **Given** a page's route right then left repeated, and another of one
+  step down, **when** time passes, **then** the first paces between two
+  cells, the second took its step once.
+
+Tests: `tests/events/moves_test.gd::test_a_page_route_repeats_or_runs_once`
+
+### EVT-044 An event moving by itself stands its frequency between moves, and never while its list runs
+
+A route that only turns stands it between turns too.
+
+- **Given** frequency 3, **when** a page route only turns, **then** it
+  turns twice in 3.5 seconds (102 ticks between).
+- **Given** an event wandering, **when** its list starts, **then** it
+  stands still until the list ends.
+
+Tests: `tests/events/moves_test.gd::test_moving_by_itself_waits_its_frequency_and_stops_while_its_list_runs`,
+`tests/events/moves_test.gd::test_a_page_route_that_only_turns_stands_its_frequency_between_turns`,
+`tests/events/moves_test.gd::test_an_event_of_a_map_just_built_moves_by_itself`
+
+### EVT-045 A route imposed on the player moves it while a list holds it
+
+- **Given** a list imposing two steps up on the player, then waiting,
+  **when** it runs, **then** the player is held and walks two cells up.
+
+Tests: `tests/events/moves_test.gd::test_a_route_imposed_on_the_player_moves_it_while_a_list_holds_it`
+
+### EVT-046 A new page ends the route imposed on its event
+
+- **Given** a route imposed on an event, **when** a new page shows,
+  **then** the route ends before its step.
+
+Tests: `tests/events/moves_test.gd::test_a_new_page_ends_the_route_imposed_on_its_event`
+
+### EVT-047 An event-touch event walking into the player starts
+
+- **Given** an `EVENT_TOUCH` event coming toward the player, **when** its
+  step into the player fails, **then** it starts.
+
+Tests: `tests/events/moves_test.gd::test_an_event_touch_event_walking_into_the_player_starts`
+
+### EVT-048 A step at random within a zone never leaves it; outside it, the walker steps toward its centre
+
+The zone is counted from the map's origin; a way out of the zone, or
+blocked inside it, is no step and no turn; it stands its frequency
+between steps.
+
+- **Given** a zone of 3 × 2 cells, **when** an event wanders in it ten
+  seconds, **then** every cell it stood on is in the zone.
+- **Given** an event outside its zone, **when** it wanders, **then** each
+  step brings it nearer the centre, then it stays in.
+
+Tests: `tests/events/zoned_moves_test.gd::test_a_step_at_random_within_a_zone_never_leaves_it_counted_from_the_map_s_origin`,
+`tests/events/zoned_moves_test.gd::test_outside_its_zone_it_steps_toward_its_centre_then_stays_in`,
+`tests/events/zoned_moves_test.gd::test_a_way_out_of_its_zone_is_no_step_and_no_turn`,
+`tests/events/zoned_moves_test.gd::test_a_blocked_way_inside_its_zone_is_no_step_and_no_turn`,
+`tests/events/zoned_moves_test.gd::test_it_stands_its_frequency_between_steps_within_its_zone`,
+`tests/events/zoned_moves_test.gd::test_the_routes_service_steps_a_walker_that_moves_by_no_route`
+
+### EVT-049 A step at random onto a kind of tile stays on it; off such a tile, no step
+
+- **Given** a patch of grass, **when** an event wanders on grass ten
+  seconds, **then** it never leaves the patch.
+- **Given** an event off the grass, **when** it wanders, **then** it does
+  not move.
+
+Tests: `tests/events/zoned_moves_test.gd::test_a_step_at_random_onto_a_kind_of_tile_stays_on_it`,
+`tests/events/zoned_moves_test.gd::test_off_such_a_tile_it_does_not_move`
+
+## Transfers and places
+
+### EVT-050 A transfer on the map shown moves the player and keeps the map's events
+
+- **Given** a transfer to a cell of the map shown, **when** it runs,
+  **then** the player is there facing its direction, the map is not
+  built again, and the list goes on.
+
+Tests: `tests/events/transfers_test.gd::test_a_transfer_on_the_map_shown_moves_the_player_and_keeps_its_events`
+
+### EVT-051 After a transfer to another map, the list goes on there, its event forgotten
+
+A local switch it names by number is still one of the map it started on.
+
+- **Given** a list that transfers to `town`, then sets its own local
+  switch A and event 1's B, **when** it runs, **then** the player is in
+  `town`, no A is set, and B is `field/event_1:B`.
+
+Tests: `tests/events/transfers_test.gd::test_a_transfer_to_another_map_goes_on_there_its_event_forgotten`
+
+### EVT-052 A transfer by variables reads the map from its number
+
+A number no map has is logged once and the list goes on.
+
+- **Given** variable 1 at 9 (no map), then at 7 (`town`), **when** the
+  transfer runs each time, **then** the first is logged and the second
+  takes the player to `town` at the variables' cell.
+
+Tests: `tests/events/transfers_test.gd::test_a_transfer_by_variables_reads_the_map_from_its_number`
+
+### EVT-053 A transfer to no map is logged, and the list goes on
+
+- **Given** a transfer to `nowhere`, **when** it runs, **then** the
+  player stays, the map is logged, the next command runs.
+
+Tests: `tests/events/transfers_test.gd::test_a_transfer_to_no_map_is_logged_and_the_list_goes_on`
+
+### EVT-054 A transfer waits for a warp under way
+
+- **Given** a warp under way, **when** a transfer is asked, **then** it
+  waits for the warp's end, then moves the player.
+
+Tests: `tests/events/transfers_test.gd::test_a_transfer_waits_for_a_warp_under_way`
+
+### EVT-055 A transfer's dissolve lasts RPG Maker's 20 ticks
+
+With no renderer, it keeps no picture and never waits for one.
+
+- **Given** a transfer with `dissolve`, **when** it runs, **then** the
+  screen is covered over 20 ticks, then uncovered.
+
+Tests: `tests/events/transfers_test.gd::test_a_transfer_dissolves_in_rpg_maker_s_twenty_ticks`,
+`tests/events/transfers_test.gd::test_the_dissolve_keeps_no_picture_without_a_renderer_and_never_waits_for_one`
+
+### EVT-056 Arriving starts no touch event, but an event-touch one
+
+- **Given** a `TOUCH` and an `EVENT_TOUCH` event on the cell arrived at,
+  **when** the transfer ends, **then** only the `EVENT_TOUCH` one starts.
+
+Tests: `tests/events/transfers_test.gd::test_arriving_starts_no_touch_event_but_an_event_touch_one`
+
+### EVT-057 The maps a map's events transfer to are read ahead once it shows, not those by variables
+
+- **Given** a map whose events transfer to `house`, and to `cave` by
+  variables, **when** it shows, **then** `house` is read ahead, `cave`
+  is not.
+
+Tests: `tests/events/transfers_test.gd::test_the_maps_events_transfer_to_are_read_ahead`
+
+### EVT-058 An event is placed on a cell, the cell of two variables, or swapped with another
+
+- **Given** three commands, **when** they run, **then** event 2 is on its
+  cell facing right, event 3 on the variables' cell, and the player and
+  event 2 swapped.
+
+Tests: `tests/events/transfers_test.gd::test_set_event_location_places_by_cell_and_variables_swaps_and_turns`
+
+### EVT-059 A local switch of another event, or of another map, shows its page there
+
+- **Given** a list setting event 2's B and `town`'s event 3's A, **when**
+  it runs, **then** event 2 shows its page at once, and event 3 its page
+  once the player arrives in `town`.
+
+Tests: `tests/events/transfers_test.gd::test_a_local_switch_of_another_event_or_map_shows_its_page`
+
+## Conditions
+
+### EVT-060 A watcher sees the player ahead within its reach, with nothing between them
+
+Not beyond, not aside, not past someone or a wall; a watcher `through`
+sees as any other; a reach may differ by facing.
+
+- **Given** a watcher of reach 4 facing down, **when** the player stands
+  3 cells below it, then 5, then aside, then behind someone, **then** it
+  sees the player only the first time.
+
+Tests: `tests/events/conditions_test.gd::test_a_watcher_sees_the_player_ahead_within_its_reach_nothing_between`,
+`tests/events/conditions_test.gd::test_a_watcher_through_sees_as_any_other_walls_stopping_it`,
+`tests/events/conditions_test.gd::test_a_watcher_s_reach_follows_its_facing`
+
+### EVT-061 A band sees the player aside, the way across clear, and may start a common event
+
+Never further aside than its reach.
+
+- **Given** a band 1 cell wide on each side and `then_common` 7, **when**
+  the player stands one cell aside within the reach, **then** it is seen
+  and common event 7 is wanted.
+
+Tests: `tests/events/conditions_test.gd::test_a_band_sees_on_the_player_s_line_the_way_across_clear`,
+`tests/events/conditions_test.gd::test_a_band_sees_the_player_aside_and_starts_its_common_event`
+
+### EVT-062 The action key, pressed facing the watcher, is seen from any side
+
+On the watcher's level only.
+
+- **Given** the player behind a watcher, facing it, **when** the action
+  key is held, **then** the player is seen.
+
+Tests: `tests/events/conditions_test.gd::test_the_action_key_facing_the_watcher_is_seen_from_any_side`
+
+### EVT-063 A line, a rectangle and a circle see the player whatever stands between
+
+- **Given** the player 4 cells below, **when** asked, **then** a line of 4
+  down sees it, of 3 not; a circle of 16 sees it, of 15 not.
+
+Tests: `tests/events/conditions_test.gd::test_the_player_in_a_line_a_rectangle_or_a_circle_whatever_stands_between`
+
+### EVT-064 Conditions hold together, one of them, or turned over; a part not read makes the whole false
+
+`ALL` stops at its first false term: what follows is not read.
+
+- **Given** an unreadable part, **when** it is in `ANY` with a true term,
+  or in a turned-over `ALL`, **then** the whole is false and the part is
+  logged once.
+
+Tests: `tests/events/conditions_test.gd::test_conditions_held_together_turned_over_and_a_part_not_read_making_all_false`,
+`tests/events/conditions_test.gd::test_all_stops_at_its_first_false_term`
+
+### EVT-065 A condition reads a character's cell, or another event's local switch
+
+- **Given** the player on row 6, **when** a cell condition asks row 6,
+  **then** it holds; `town`'s event 4's B holds, `field`'s does not.
+
+Tests: `tests/events/conditions_test.gd::test_a_cell_and_another_event_s_local_switch`
+
+## The screen and the sound
+
+### EVT-066 Tone, flash and shake start, and the list goes on
+
+A tone goes a share of the way left each tick; ticks are counted from
+the time that passes.
+
+- **Given** a tone over 10 ticks, a flash over 4, a shake over 2, **when**
+  the list runs one tick, **then** each has started and the list is over.
+
+Tests: `tests/events/screen_commands_test.gd::test_tone_flash_and_shake_start_and_the_list_goes_on`,
+`tests/screen/screen_test.gd::test_a_tone_goes_a_share_of_the_way_left_each_tick_the_day_s_tint_giving_way`,
+`tests/screen/screen_test.gd::test_ticks_are_counted_from_the_time_that_passes`,
+`tests/screen/screen_test.gd::test_a_flash_fades_and_a_shake_swings_back_to_rest`
+
+### EVT-067 An event's tone takes the day's tint's place as it comes, and gives it back as it fades out
+
+- **Given** a tone set over 4 ticks, **when** one tick passes, **then**
+  the day's tint shows at three quarters; at a neutral tone again, whole.
+
+Tests: `tests/screen/screen_test.gd::test_a_tone_goes_a_share_of_the_way_left_each_tick_the_day_s_tint_giving_way`,
+`tests/daytime/outside_test.gd::test_a_screen_tone_takes_the_tint_s_place_by_its_share`
+
+Why: in the reference, the day's clock writes the same tone, and an
+event's tone outside is lost at its next change.
+
+### EVT-068 In a Studio project, a map is outside when its zone lets the player fly and does not forbid warping out
+
+A map in no zone is inside.
+
+- **Given** a route's zone allowing flying, and a snowfield's allowing it
+  but forbidding warps, **when** their maps are imported, **then** the
+  route is outside, the snowfield is not.
+
+Tests: `tests/studio/maps_test.gd::test_a_map_is_outside_as_its_zone_lets_the_player_fly_and_warp_out`
+
+### EVT-069 A scroll slides at RPG Maker's speed within the map, and a scroll waits for the one under way
+
+- **Given** a scroll down then a scroll back up, **when** the list runs,
+  **then** the second starts once the first has slid its cell.
+
+Tests: `tests/events/screen_commands_test.gd::test_a_scroll_waits_for_the_one_under_way`,
+`tests/screen/screen_test.gd::test_a_scroll_slides_at_rpg_maker_s_speed_within_what_the_view_allows`
+
+### EVT-070 Pictures are shown, moved, turned, toned and erased
+
+Placed by a cell or by two variables.
+
+- **Given** picture 7 shown at variables 3 and 4, moved, turned, toned,
+  **when** the list runs, **then** it holds each, and once erased it is
+  gone.
+
+Tests: `tests/events/screen_commands_test.gd::test_pictures_shown_from_variables_moved_turned_toned_and_erased`,
+`tests/screen/screen_test.gd::test_pictures_show_move_turn_tone_and_go`
+
+### EVT-071 A freeze waits for any message under way; the transition holds the list until it ends
+
+A screen frozen too long comes back by itself; a transition lasts 20
+ticks, or 60 through a picture; with nothing frozen it goes on.
+
+- **Given** a message, a freeze and a transition of 5 ticks, **when**
+  the list runs, **then** the screen freezes once the message is read,
+  and the list waits for the transition's end.
+
+Tests: `tests/events/screen_commands_test.gd::test_a_freeze_waits_for_the_message_and_the_transition_holds_the_list_until_it_ends`,
+`tests/events/screen_commands_test.gd::test_a_freeze_waits_for_another_list_s_message`,
+`tests/events/screen_commands_test.gd::test_a_transition_with_nothing_frozen_goes_on`,
+`tests/screen/screen_test.gd::test_a_frozen_screen_comes_back_in_20_ticks_or_60_through_a_picture`
+
+### EVT-072 The weather is set by a command
+
+- **Given** rain of power 7, **when** the command runs, **then** the
+  weather is rain at 7.
+
+Tests: `tests/events/screen_commands_test.gd::test_the_weather_is_set`
+
+### EVT-073 Sounds play, fade, stop, are memorized and come back
+
+A fade fades its own kind only; a jingle does not hold the list.
+
+- **Given** music and ambience playing, memorized, then the ambience
+  faded and the music silenced, **when** they are restored, **then** both
+  play again with their volume and pitch.
+
+Tests: `tests/events/screen_commands_test.gd::test_a_fade_fades_its_own_sound_only`,
+`tests/events/screen_commands_test.gd::test_sounds_play_fade_stop_and_come_back`
+
+### EVT-074 The screen is kept by the save
+
+Its tone, the day's share, the scroll, the pictures under way.
+
+- **Given** a tone under way, a scroll and a picture moving, **when** it
+  is saved through JSON and read back, **then** each goes on from where
+  it was.
+
+Tests: `tests/screen/screen_test.gd::test_kept_by_the_save_through_json`
+
+## Animated pictures
+
+### EVT-075 A picture may be an animation, which plays by the reference's clock
+
+Frame by frame, tick by tick, its delay in thousandths; it loops.
+
+- **Given** an animated picture shown by a command, **when** the list
+  runs, **then** the picture holds the animation.
+- **Given** a picture's frames and delays, **when** it plays, **then**
+  each frame shows the ticks the reference shows it.
+
+Tests: `tests/events/screen_commands_test.gd::test_a_picture_shown_can_be_an_animation_that_plays`,
+`tests/screen/animated_picture_test.gd::test_frames_follow_the_reference_s_clock_tick_by_tick`,
+`tests/screen/animated_picture_test.gd::test_a_frame_s_time_is_counted_in_thousandths_as_the_reference`
+
+### EVT-076 An animation shown again starts from its first frame
+
+- **Given** an animation played 10 ticks, **when** it is shown again,
+  **then** it plays from its first frame.
+
+Tests: `tests/screen/animated_picture_test.gd::test_shown_again_it_starts_from_its_first_frame`
+
+Why: the reference, shown the same name with no frame between, goes on
+where it was.
+
+### EVT-077 A picture is done on its animation's last frame, and at once for a still one or none
+
+- **Given** an animation of several frames, **when** it is shown, **then**
+  it is not done until its last frame; a still picture is done at once.
+
+Tests: `tests/screen/animated_picture_test.gd::test_done_on_the_last_frame_and_for_a_still_picture_or_none`
+
+Why: the reference is done before its sprite has read a new picture, so
+a loop waiting for it ends at once.
+
+### EVT-078 A loop held stays on the last frame, kept for its number until let go
+
+- **Given** picture 2's loop held, **when** an animation plays, **then**
+  it stops on its last frame; erased and shown again, it is still held.
+
+Tests: `tests/screen/animated_picture_test.gd::test_a_loop_held_stays_on_the_last_frame_for_its_number_until_let_go`,
+`tests/screen/animated_picture_test.gd::test_a_step_moves_the_clock_one_tick_at_once`
+
+### EVT-079 An animation is kept by the save with its frame, its time and the loops held
+
+- **Given** an animation at its third tick and picture 5's loop held,
+  **when** it is saved and read back, **then** it goes on from that tick
+  and 5 is still held.
+
+Tests: `tests/screen/animated_picture_test.gd::test_kept_by_the_save_with_its_frame_its_time_and_the_loops_held`,
+`tests/screen/animated_picture_test.gd::test_a_picture_saved_before_or_beyond_its_frames_starts_from_the_first`
+
+Why: the reference keeps only the picture's name, and its loop flag is
+lost when the map's view is made again.
+
+### EVT-080 A GIF is imported as an animated picture
+
+A frame cleared with no clear colour shows the background colour; a
+frame put back leaves the picture as it was before it.
+
+- **Given** a GIF file, **when** it is imported, **then** it is an
+  animated picture of its size and frames.
+- **Given** a frame put back, **when** the next frame shows, **then** the
+  picture is as before that frame.
+
+Tests: `tests/screen/gif_reader_test.gd::test_imported_a_gif_is_an_animated_picture`,
+`tests/screen/gif_reader_test.gd::test_a_frame_cleared_gives_its_part_back_clear_or_in_the_background_colour`,
+`tests/screen/gif_reader_test.gd::test_a_frame_put_back_leaves_the_picture_as_it_was_before_it`
+
+Why: the reference's reader fills a cleared part with a wrong colour, and
+puts back over the current frame.
