@@ -1,0 +1,307 @@
+# Studio maps
+
+This page states what the engine does with a Pokémon Studio project's
+maps today: the Tiled maps made Godot scenes, what the import writes
+beside them, the events' commands no other page states, and how Ruby's
+data is read; and why where it chose. How to use it: the wiki's
+[Studio: import a project](../wiki/Studio-Import-a-project.md). How it is
+built: the designs of [Studio's maps](../design/10c-studio-maps.md) and
+[its events](../design/10d-studio-events.md). The layer itself, Studio's
+messages and texts are on the Studio layer's page; a map's sounds and wild
+groups, its outside and its system tags on the sound's, the encounters',
+the time's and the maps' pages; the events' other commands on the events'
+page.
+
+## Studio's maps
+
+### SMP-001 A Tiled layer's level is one less than its name's last digit from 1 to 6, else its group's
+
+The special layers are read even when hidden; a hidden art layer is left
+out.
+
+- **Given** "Tree2", "Wall_6", "Fence_7" in a group of level 3, "Roof" in
+  one of 2, **when** their level is asked, **then** 1, 5, 3 and 2.
+
+Tests: `tests/studio/maps_test.gd::test_a_layer_s_level_is_its_last_digit_from_1_to_6_else_its_group_s`
+
+### SMP-002 A tileset's texture is its picture halved, its key colour clear, a faint shadow kept
+
+Written once; a second import writes nothing.
+
+- **Given** a tileset of two 32-pixel tiles, **when** its texture is
+  written, **then** it is 32 by 16, the key colour is clear and a pixel of
+  alpha 15 keeps it; written again, nothing.
+
+Tests: `tests/studio/maps_test.gd::test_a_texture_is_its_picture_halved_the_key_colour_clear_a_faint_shadow_kept`
+
+### SMP-003 A map's scene puts the ground under the characters and the rest among them, the passages hidden
+
+An empty cell is left out and a flipped tile kept flipped.
+
+- **Given** a 4 by 4 map in the snowfield, **when** it is imported, **then**
+  its ground is drawn under `Entities`, which sorts by y, the passages are
+  hidden, the ground has its 15 cells and a flipped cell is flipped.
+
+Tests: `tests/studio/maps_test.gd::test_the_scene_ground_under_the_entities_the_rest_among_them_the_special_layers_hidden`
+
+### SMP-004 Each tile hides walkers by its priority, the cells Studio decides apart moved to their own layer
+
+- **Given** a roof cell of level 2 under a tile of level 4 and a level-1
+  cell on a bridge, **when** imported, **then** the roof keeps one cell, the
+  other goes to "Roof p4", and the bridge's to "Bridge_2 p3".
+
+Tests: `tests/studio/maps_test.gd::test_each_tile_hides_walkers_by_its_priority_cells_studio_decides_apart_moved`
+
+### SMP-005 Passages block whole cells or sides both ways; a counter is data
+
+A passage painted on a cell with no tile is dropped.
+
+- **Given** a blocked cell and a cell blocked at its bottom, **when** a
+  walker steps, **then** it cannot enter the first, nor cross the side
+  either way; the counter cell says `counter`; the tileless cell is free.
+
+Tests: `tests/studio/maps_test.gd::test_passages_block_whole_cells_or_sides_both_ways_and_a_counter_is_data`
+
+### SMP-006 Maps share the tile set; what is missing is reported
+
+- **Given** map001 imported, **when** map002 is, **then** it uses the same
+  tile set and no source is added.
+- **Given** a map with no record and one whose Tiled file is missing,
+  **when** each is imported, **then** neither is, and the problems are
+  "map404: no Studio map record" and "005 Nowhere.tmx: no such map".
+
+Tests: `tests/studio/maps_test.gd::test_maps_share_the_tile_set_and_what_is_missing_is_told`
+
+### SMP-007 An animated tileset's frames are a row each in a texture of their own
+
+A frame outside the picture leaves its tile still, reported.
+
+- **Given** a tile showing frames 0 to 3 and one showing 3 and 2, **when**
+  written, **then** a strip with a row for each, in that order, and
+  "water.tsx: tile 2's animation shows a tile outside the picture, left
+  still".
+
+Tests: `tests/studio/maps_test.gd::test_an_animated_tileset_s_frames_are_a_row_each_in_a_texture_of_their_own`
+
+### SMP-008 An animated tile plays its frames in Studio's steps, flipped or not
+
+A step is the display config's idle frames, 6 by default, a tenth of a
+second: a frame lasts its whole steps, at least one.
+
+- **Given** frames of 100, 300, 150 and 50 ms, **when** the tile plays,
+  **then** 0.1, 0.3, 0.1 and 0.1 s; a flipped one plays flipped.
+- **Given** 12 idle frames, **then** 450 ms lasts 0.4 s.
+
+Tests: `tests/studio/maps_test.gd::test_an_animated_tile_plays_its_frames_for_studio_s_steps_flipped_or_not`,
+`tests/studio/maps_test.gd::test_a_step_is_the_display_config_s_idle_frames`
+
+### SMP-009 Maps share the animated source, and importing again adds none
+
+- **Given** two maps with the same water, **when** both are imported, then
+  imported again after the tile set is saved, **then** no source is added.
+
+Tests: `tests/studio/maps_test.gd::test_maps_share_the_animated_source_and_importing_again_adds_none`
+
+### SMP-010 A bridge's deck is a floor, its ends ramps up to it; walkers cross on it or go under
+
+- **Given** a bridge over water, **when** read, **then** its deck is floor
+  1, its ends ramps.
+- **Given** a walker on the ground, **when** it climbs the ramp, **then** it
+  is on floor 1, crosses the deck, cannot step off its side, and comes down
+  at the far end on floor 0.
+- **Given** a walker staying on the ground, **then** it goes under the deck
+  where the ground lets it, and the water under it still blocks.
+
+Tests: `tests/studio/maps_test.gd::test_a_bridge_s_deck_is_a_floor_its_ends_ramps_up_to_it`,
+`tests/studio/maps_test.gd::test_a_walker_climbs_the_ramp_crosses_the_deck_over_the_water_and_comes_down`,
+`tests/studio/maps_test.gd::test_on_the_ground_a_walker_goes_under_the_deck_where_the_ground_lets_it`
+
+### SMP-011 A tile set from an older import gets the new data layers and tags
+
+- **Given** a tile set saved with no `floor` and `ramp`, **when** read
+  again, **then** it has `floor`, and the ramp's tag says `ramp`.
+
+Tests: `tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`
+
+### SMP-012 A map's links are the first Studio map link naming it, its neighbours side by side
+
+- **Given** links 2 and 10 both for map 1, **when** imported, **then** link
+  2's east and two west neighbours; imported again, still three.
+
+Tests: `tests/studio/maps_test.gd::test_a_map_s_links_are_the_first_studio_map_link_naming_it_side_by_side`
+
+### SMP-013 A link to no map, to the map itself or to a map linked already is reported and left out
+
+- **Given** links north to maps 0 and 9, east to itself, south and west to
+  map002, **when** imported, **then** only the south one is kept and the
+  four others are reported.
+
+Tests: `tests/studio/maps_test.gd::test_a_link_to_no_map_to_the_map_itself_or_to_a_map_linked_already_is_told_and_left_out`
+
+### SMP-014 Linked maps are shown against the map and walked into across the seam
+
+- **Given** map002 east of map001 and map003 south, **when** map001 is
+  entered, **then** both show at their place, a walker crosses the seam
+  where the other map lets it, not where there is no link, and crossing
+  makes map002 the current map.
+
+Tests: `tests/studio/maps_test.gd::test_linked_maps_are_shown_against_the_map_and_walked_into_across_the_seam`
+
+## What the maps' import writes beside them
+
+### SMP-015 The map numbers, paces and cadence go into the game's configs, their other fields kept
+
+- **Given** the game's map config with a tile size, **when** written,
+  **then** it keeps it and gets each Studio map's number.
+- **Given** the game's movement config, **then** the walk pace is 3.75, the
+  run pace 7.5, its patience kept.
+
+Tests: `tests/studio/maps_data_test.gd::test_the_map_numbers_go_into_the_game_s_map_config_its_other_fields_kept`,
+`tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`
+
+### SMP-016 Studio's options and message speeds go into the options and dialogue configs
+
+Studio's order, its one volume shown as three, the screen's scale not
+shown, the language last; 60 letters a second, times 1 to 3, the third at
+first. Without Studio's order the game's stays; a broken one is reported.
+
+- **Given** Studio's six options, **when** written, **then** message speed,
+  frame, the three volumes, battle animation, battle style and language; the
+  speeds 1, 2 and 3, the third chosen; the dialogue at 60 letters a second,
+  its other fields kept.
+- **Given** an options config that is no JSON object, **then** the game's
+  order stays, reported.
+
+Tests: `tests/studio/maps_data_test.gd::test_studio_s_options_and_message_speeds_go_into_the_options_and_dialogue_configs`,
+`tests/studio/maps_data_test.gd::test_without_studio_s_order_the_game_s_is_kept_and_a_broken_one_is_said`
+
+### SMP-017 An event calling a berry tree's common event is solid
+
+- **Given** common events asking whether a berry is here or planting one,
+  **when** read, **then** they are the berry trees' commons, and an event
+  calling one is an invisible blocker; a healer is not.
+
+Tests: `tests/studio/maps_data_test.gd::test_a_berry_tree_s_place_is_solid_and_faced_planted_or_not`
+
+### SMP-018 Studio's berry trees' sheets are copied and named in the berries config
+
+- **Given** no sheets, **when** written, **then** nothing; **given** `Z_BP`,
+  two berries' sheets and others, **then** the three are copied and the
+  config names the planted one and `z_b{number}.png`.
+
+Tests: `tests/studio/maps_data_test.gd::test_studio_s_berry_trees_sheets_are_copied_and_named_in_the_berries_config`
+
+### SMP-019 Studio's text colours go into the dialogue config, its other fields kept
+
+- **Given** a palette whose second colour is red, **when** written, **then**
+  the dialogue config has white and red and keeps its letters a second; with
+  no palette, nothing.
+
+Tests: `tests/studio/maps_data_test.gd::test_studio_s_text_colors_go_into_the_dialogue_config_its_other_fields_kept`
+
+### SMP-020 A new game starts where Studio's does
+
+The title config keeps its name and gets Studio's start map, cell and
+direction; a start point it had is dropped. A start on no map is reported
+and not written.
+
+- **Given** Studio's start on map 2 at (16, 17), **when** written, **then**
+  the title starts on map002 at that cell facing down.
+
+Tests: `tests/studio/maps_data_test.gd::test_a_new_game_starts_where_studio_s_does_the_title_config_s_other_fields_kept`
+
+### SMP-021 A map's events are written in its scene, their sheets and common events too, with a report
+
+- **Given** a talker, a door and a common event, **when** written, **then**
+  the talker says "Hi\nthere" at its place, the door goes to map002, the
+  common event runs in parallel on switch 9, the sheet is copied, and
+  `maps/events.txt` counts 2 events, 6 commands and the one not run yet.
+- **Given** a problem the events' reader meets, **then** it is the import's
+  problem.
+
+Tests: `tests/studio/maps_data_test.gd::test_a_map_s_events_are_written_in_its_scene_their_sheets_and_common_events_too`,
+`tests/studio/maps_data_test.gd::test_what_the_events_reader_meets_is_the_importer_s_problem`
+
+### SMP-022 A map and its common events imported twice are the same files
+
+Their built-in resources are named by their place (the Studio layer's STU-072).
+
+- **Given** map001 and common event 3, **when** imported twice, **then** the
+  same text, each sub-resource `Resource_` and eight hex digits.
+
+Tests: `tests/studio/maps_data_test.gd::test_a_map_and_its_common_events_imported_twice_are_the_same_files`
+
+### SMP-023 The pictures messages show are copied once where the box finds them
+
+A PNG is taken over a GIF; a missing one is reported.
+
+- **Given** a portrait, a face in PNG and GIF and a lost picture, **when**
+  written, **then** the two are copied, the PNG, and "no picture
+  graphics/battlers/lost.png"; again, nothing.
+
+Tests: `tests/studio/maps_data_test.gd::test_the_pictures_messages_show_are_copied_once_where_the_box_finds_them`
+
+## Studio's events
+
+### SMP-024 A wild troop's battle is a wild battle; another troop is kept raw
+
+Studio's "can escape" flag is left out.
+
+- **Given** battles with troops 1, 30 and 5, **when** written, **then** two
+  wild battles, the second one that can be lost, and a raw command.
+
+Tests: `tests/studio/events_test.gd::test_a_wild_troop_s_battle_is_a_wild_battle_another_kept`
+
+### SMP-025 Money, the battles' music, the player's graphic and naming are the engine's commands
+
+The player's sheets a script's appearance set names are listed to be
+copied.
+
+- **Given** money given and taken by a variable, the music "Wild Battle" at
+  90 and 110, the hero's sheet and naming in 12 letters, **when** written,
+  **then** the engine's commands; music with no file, another actor's
+  graphic or name stay raw.
+
+Tests: `tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`
+
+### SMP-026 A script's method is named without its modules and receivers
+
+- **Given** `Mod::Follow.smart_disable` and `$game_player.moveto(3, 4)`,
+  **when** named, **then** `smart_disable` and `moveto`.
+
+Tests: `tests/studio/events_test.gd::test_a_script_s_method_drops_its_modules_and_receivers`
+
+### SMP-027 An event's sound in a codec Godot does not play is left raw, counted
+
+- **Given** an IMA ADPCM sound played and in a route, **when** written,
+  **then** the commands stay raw, the route's step plays none, and each is
+  counted.
+
+Tests: `tests/studio/sounds_test.gd::test_an_event_s_sound_in_a_codec_godot_does_not_play_is_left_raw`
+
+## Ruby's data
+
+### SMP-028 Ruby's Marshal data is read into plain values
+
+Integers small, large and negative; UTF-8 text; symbols as names; `nil`
+and booleans; an object as a dictionary of its class and fields; a hash
+with its keys; an object met twice as the same dictionary; an object that
+dumps itself as its bytes.
+
+- **Given** an event with its pages written as Marshal data, **when** read,
+  **then** a dictionary of class "RPG::Event" with its id, name and pages; a
+  move command shared by a route and a list is one dictionary.
+
+Tests: `tests/studio/marshal_reader_test.gd::test_integers_small_large_and_negative_read_back`,
+`tests/studio/marshal_reader_test.gd::test_text_is_utf8_symbols_are_names_and_nil_and_bools_stay`,
+`tests/studio/marshal_reader_test.gd::test_an_object_is_a_dictionary_of_its_class_and_fields_a_hash_keeps_its_keys`,
+`tests/studio/marshal_reader_test.gd::test_an_object_met_twice_is_the_same_dictionary`,
+`tests/studio/marshal_reader_test.gd::test_an_object_that_dumps_itself_keeps_its_bytes`
+
+### SMP-029 What is not Marshal data, or ends too soon, is an error and nothing
+
+- **Given** three bytes, **when** read, **then** nothing and "not Marshal
+  data 4.8"; data cut short, "data ends too soon"; an unknown kind and a
+  missing file each their error.
+
+Tests: `tests/studio/marshal_reader_test.gd::test_what_is_not_marshal_data_or_ends_too_soon_is_an_error_and_null`
