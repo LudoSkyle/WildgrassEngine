@@ -1481,5 +1481,5 @@ The value before stays.
 Tests: `tests/studio/script_context_user_data_test.gd::test_what_cannot_be_kept_is_refused_with_its_key_and_type_the_old_one_kept`
 
 Why: a value the save cannot hold is refused with a clear error, rather
-than a new part of the save made for it. Chosen by the coordinator,
+than a new part of the save made for it. Chosen
 2026-12-08.
