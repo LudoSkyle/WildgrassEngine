@@ -108,6 +108,17 @@ layout_mode = 2
 auto_translate_mode = 2
 horizontal_alignment = 1
 
+[node name="Cost" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 24.0
+
+[node name="Amount" type="Label" parent="Cost"]
+layout_mode = 2
+auto_translate_mode = 2
+horizontal_alignment = 2
+
 [node name="Money" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 0

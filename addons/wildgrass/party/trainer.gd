@@ -1,11 +1,17 @@
 ## The player as a trainer, as the reference keeps them: a boy's and a
-## girl's identity, the one played giving the name and the id. Drawn at a
-## new game, kept by the save. `{player}` in a text says the name.
+## girl's identity, the one played giving the name and the id, and the
+## badges won (the `trainer` config lists them). Drawn at a new game, kept
+## by the save. `{player}` in a text says the name.
 class_name WgTrainerService
 extends RefCounted
 
+## A badge was given or taken.
+signal badges_changed
+
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
+const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
+const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 
 ## The boy's id is drawn below this.
 const ID_RANGE := 0x3FFFFFFF
@@ -38,11 +44,54 @@ var id: int:
 		return (boy_id ^ GIRL_ID_MASK) if girl else boy_id
 
 var _texts: _Texts
+var _log: _Log
+var _config: _ConfigRegistry
+## The badges won, by id.
+var _badges: Dictionary[StringName, bool] = {}
+## The ids not in the config already logged.
+var _unknown_logged: Dictionary[StringName, bool] = {}
 
 
-func _init(_logger: _Log, texts: _Texts) -> void:
+func _init(logger: _Log, texts: _Texts, config_registry: _ConfigRegistry, hooks: _Hooks) -> void:
+	_log = logger
 	_texts = texts
+	_config = config_registry
 	texts.set_value(&"player", _player_text)
+	hooks.add(&"story_term", &"wildgrass_trainer", _read_term)
+
+
+func config() -> WgTrainerConfig:
+	return _config.get_config(&"trainer") as WgTrainerConfig
+
+
+## Gives the badge `id`; false, logged once, if the config does not list
+## it. Given again, nothing changes.
+func give_badge(id: StringName) -> bool:
+	if not _is_listed(id):
+		return false
+	if not _badges.has(id):
+		_badges[id] = true
+		badges_changed.emit()
+	return true
+
+
+## Takes the badge `id` back; false, logged once, if the config does not
+## list it.
+func take_badge(id: StringName) -> bool:
+	if not _is_listed(id):
+		return false
+	if _badges.erase(id):
+		badges_changed.emit()
+	return true
+
+
+func has_badge(id: StringName) -> bool:
+	return _badges.has(id)
+
+
+## The badges won.
+func badge_count() -> int:
+	return _badges.size()
 
 
 ## The id as a trainer card shows it.
@@ -51,21 +100,36 @@ func shown_id() -> int:
 
 
 func state() -> Dictionary:
-	return {"girl": girl, "boy_name": boy_name, "girl_name": girl_name, "boy_id": boy_id}
+	var won: Array[String] = []
+	for id: String in config().badges:
+		if _badges.has(StringName(id)):
+			won.append(id)
+	return {
+		"girl": girl, "boy_name": boy_name, "girl_name": girl_name, "boy_id": boy_id, "badges": won
+	}
 
 
+## A saved game; one saved with no badges has none. A badge the config no
+## longer lists is left out.
 func restore(saved: Dictionary) -> void:
 	girl = bool(saved.get("girl", false))
 	boy_name = str(saved.get("boy_name", ""))
 	girl_name = str(saved.get("girl_name", ""))
 	boy_id = int(saved.get("boy_id", 0))
+	_badges.clear()
+	var won: Variant = saved.get("badges", [])
+	for id: Variant in won if won is Array else []:
+		if _is_listed(StringName(str(id))):
+			_badges[StringName(str(id))] = true
+	badges_changed.emit()
 
 
-## The `save_summary` hook: a game's card shows the player's name, and
-## whether the girl is played.
+## The `save_summary` hook: a game's card shows the player's name, whether
+## the girl is played, and the badges won.
 func save_summary(summary: Dictionary, _slot: int) -> Dictionary:
 	summary["name"] = name
 	summary["girl"] = girl
+	summary["badges"] = badge_count()
 	return summary
 
 
@@ -73,9 +137,29 @@ func _player_text() -> String:
 	return name
 
 
+## `badge:<id>`: that badge won; `badges:<n>`: at least `n` badges.
+func _read_term(read: Variant, term: String, _node: Node) -> Variant:
+	if term.begins_with("badge:"):
+		return has_badge(StringName(term.substr(6)))
+	if term.begins_with("badges:") and term.substr(7).is_valid_int():
+		return badge_count() >= term.substr(7).to_int()
+	return read
+
+
+func _is_listed(id: StringName) -> bool:
+	if String(id) in config().badges:
+		return true
+	if not _unknown_logged.has(id):
+		_unknown_logged[id] = true
+		_log.warn(&"trainer", "no badge '%s' in the trainer config's badges" % id)
+	return false
+
+
 ## A new trainer: a boy, the default names in the language shown, an id
-## drawn.
+## drawn, no badge.
 func reset() -> void:
+	_badges.clear()
+	badges_changed.emit()
 	girl = false
 	boy_name = _texts.label("wg.trainer.boy")
 	girl_name = _texts.label("wg.trainer.girl")

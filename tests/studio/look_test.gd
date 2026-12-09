@@ -876,6 +876,44 @@ func test_the_number_stands_below_a_box_at_the_top_its_parts_made_again_for_anot
 	assert_float((box.get_node("Number") as Control).size.x).is_equal(127.0)
 
 
+# With a cost, `numin_bg`'s money part after its right end, the money's
+# words of the number × the cost in it 2 pixels in, on the places' line;
+# the whole number against the screen's edge. A number without: none.
+func test_a_number_s_cost_is_numin_bg_s_money_part_its_amount_2_pixels_in() -> void:
+	var box := _studio_number(-1, "")
+	var words := Translation.new()
+	words.locale = "en"
+	words.add_message("wg.money.amount", "${money}")
+	TranslationServer.add_translation(words)
+	_world.dialogue.ask_number("How many?", {"max": 15, "cost": 300})
+	box = _world.dialogue.box as WgStudioMessageBox
+	box.advance(10.0)
+	await get_tree().process_frame
+	var number := box.get_node("Number") as Control
+	var parts := _number_parts(box)
+	assert_array(parts.slice(6, 8)).is_equal(
+		[[Rect2(83, 0, 10, 44), 87.0], [Rect2(94, 0, 68, 44), 97.0]]
+	)
+	var cost := number.get_child(8) as Label
+	(
+		assert_array([cost.text, cost.position, cost.get_theme_color(&"font_color").to_html(false)])
+		. is_equal(["$0", Vector2(99, (number.get_child(2) as Label).position.y), "101821"])
+	)
+	_press("ui_up")
+	_press("ui_left")
+	_press("ui_up")
+	assert_str(cost.text).is_equal("$3,300")
+	assert_str((cost.get_node("Shadow10") as Label).text).is_equal("$3,300")
+	assert_that(number.get_global_rect()).is_equal(
+		Rect2(box.get_global_rect().end.x - 165, number.get_global_rect().position.y, 165, 44)
+	)
+	_press("ui_accept")
+	_world.dialogue.ask_number("How many?", {"max": 15})
+	box.advance(10.0)
+	assert_int(number.get_child_count()).is_equal(7)
+	assert_float(number.size.x).is_equal(97.0)
+
+
 # The reference's fades: the text and the windows beside it from clear
 # at 1440 levels of 255 a second, the whole box away at 2880.
 func test_the_box_fades_as_the_reference_s() -> void:

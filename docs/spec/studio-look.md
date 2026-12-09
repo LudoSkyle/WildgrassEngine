@@ -275,6 +275,19 @@ ink, the chosen place in colour 1.
 Tests: `tests/studio/look_test.gd::test_the_number_is_studio_s_numin_bg_a_place_a_digit_against_the_screen_s_edge`,
 `tests/studio/look_test.gd::test_the_number_stands_below_a_box_at_the_top_its_parts_made_again_for_another`
 
+### SLK-030 A number's cost is `numin_bg`'s money part after its right end, its amount 2 pixels in
+
+Its part (94, 0, 68, 44), the money's words of the number × the cost
+written in it in colour 0, on the places' line; the whole number against
+the screen's edge. A number without a cost has no such part.
+
+- **Given** a number up to 15 costing 300, **when** it is asked, **then**
+  the part stands at 97 and "$0" at 99; left, up and up give "$3,300";
+  the number is 165 wide against the edge. Asked again without a cost, it
+  has seven parts, 97 wide.
+
+Tests: `tests/studio/look_test.gd::test_a_number_s_cost_is_numin_bg_s_money_part_its_amount_2_pixels_in`
+
 ## Fonts in a message
 
 ### SLK-025 A message in another font stands for its ascent, its shadow written in it

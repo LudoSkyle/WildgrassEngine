@@ -105,7 +105,7 @@ The foe picks a usable move at random, leaving aside a status move that can no l
 - **Won, fled or caught.** Each Pokémon that gained a level and can evolve evolves now, over the map.
 - **Lost** (unless `can_lose`):
   1. "… has no more Pokémon that can fight!", "… panicked and dropped $…", "… blacked out!".
-  2. The money lost is `payout[badges] × the party's highest level`, at most what the player holds. `payout` is `[8, 16, 24, 36, 48, 64, 80, 100, 120]`; the badges are the story value named by `badges_variable` (none: 0).
+  2. The money lost is `payout[badges] × the party's highest level`, at most what the player holds. `payout` is `[8, 16, 24, 36, 48, 64, 80, 100, 120]`; the badges are the trainer's (see [Give badges](Give-badges)).
   3. With a return point: the player is sent there, facing up; the wild countdowns are drawn again; `defeat_common_event` starts. The event that started the battle stops.
   4. Without one: the party is healed where the player stands.
 - **Lost with `can_lose`**: nothing is said, nothing is taken, the party stays as it is, the event goes on.

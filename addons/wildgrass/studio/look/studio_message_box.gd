@@ -22,6 +22,10 @@ const NUMBER_LEFT := Rect2(0, 0, 33, 44)
 const NUMBER_PLACE := Rect2(33, 0, 24, 44)
 const NUMBER_SEPARATOR := Rect2(57, 0, 6, 44)
 const NUMBER_RIGHT := Rect2(83, 0, 10, 44)
+## The number's cost, when it has one: its part after the right end, the
+## amount 2 pixels in.
+const NUMBER_COST := Rect2(94, 0, 68, 44)
+const COST_PADDING := 2
 ## The money's window: its contents' size, as the reference's, and its
 ## two lines' width.
 const MONEY_LINES := Vector2(48, 32)
@@ -324,7 +328,7 @@ func _first_skin() -> String:
 ## centred in its place, the chosen one in color 1, no figure before the
 ## number's first.
 func _show_number() -> void:
-	if _places.size() != _entry.digits:
+	if _places.size() != _entry.digits or _options.has("cost") != (_cost_amount != null):
 		_build_number(_entry.digits)
 	var shown := _entry.places(" ")
 	for index in _places.size():
@@ -379,7 +383,32 @@ func _build_number(digits: int) -> void:
 			)
 		)
 	x = _number_part(sheet, NUMBER_RIGHT, x)
+	_cost_amount = null
+	if _options.has("cost"):
+		var cost := x
+		x = _number_part(sheet, NUMBER_COST, x)
+		_cost_amount = _parts.label(
+			_number,
+			Vector2(cost + COST_PADDING, 0),
+			int(NUMBER_COST.size.x),
+			HORIZONTAL_ALIGNMENT_LEFT,
+			PLACE_COLOR,
+			"0",
+			false,
+			int(NUMBER_COST.size.y)
+		)
 	_number.size = Vector2(x, NUMBER_PLACE.size.y)
+
+
+## The cost in its part of the number, as the reference writes it: the
+## money's words (11:9) of the number × the cost.
+func _show_cost() -> void:
+	if _cost_amount != null:
+		var amount: int = _entry.value * int(_options["cost"])
+		_cost_amount.text = services.texts.label(money_amount_text, {"money": amount})
+		_Look.follow_shadow(_cost_amount)
+	if arrange:
+		_place_number()
 
 
 ## Part `part` of `sheet` at `x` in the number; returns where the next goes.

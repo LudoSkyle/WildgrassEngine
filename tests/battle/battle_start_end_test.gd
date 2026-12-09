@@ -90,13 +90,17 @@ func test_lost_money_by_the_badges_payout_and_the_highest_level_at_most_what_is_
 	egg.steps_left = 100
 	_world.party.add(egg)
 	_world.bag.add_money(1000)
-	# No badges variable: the first payout.
+	# No badges: the first payout.
 	assert_int(_world.battles.lose_money()).is_equal(8 * 12)
 	assert_int(_world.bag.money).is_equal(1000 - 96)
-	_world.battles.config().badges_variable = "variable_5"
-	_world.story.set_value(&"variable_5", 2)
+	var trainer := _world.battles.player
+	trainer.give_badge(&"badge_1")
+	trainer.give_badge(&"badge_2")
 	assert_int(_world.battles.lose_money()).is_equal(24 * 12)
-	_world.story.set_value(&"variable_5", 40)
+	# Past the table: its last.
+	trainer.config().badges.assign(range(1, 13).map(func(n: int) -> String: return "b%d" % n))
+	for n in range(3, 13):
+		trainer.give_badge(StringName("b%d" % n))
 	assert_int(_world.battles.lose_money()).is_equal(616)
 	assert_int(_world.bag.money).is_equal(0)
 	assert_int(_world.battles.lose_money()).is_equal(0)

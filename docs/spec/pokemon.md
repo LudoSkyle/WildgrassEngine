@@ -192,6 +192,66 @@ Tests: `tests/party/trainer_test.gd::test_the_id_shown_keeps_five_digits`
 Tests: `tests/party/trainer_test.gd::test_kept_by_the_save_through_json`,
 `tests/party/trainer_test.gd::test_player_in_a_text_says_the_name`
 
+### PKM-086 The player wins the badges the `trainer` config lists, each once
+
+`badge_1` to `badge_8` by default, in a trainer card's order. A badge
+given again counts once; `badges_changed` is told of each change; a new
+game has none.
+
+- **Given** the default list, **when** `badge_3` is given twice and
+  `badge_8` once, **then** 2 badges; `badge_3` taken back, 1.
+
+Tests: `tests/party/trainer_test.gd::test_badges_are_given_taken_and_counted_once_each`,
+`tests/party/trainer_test.gd::test_the_config_lists_eight_badges_and_drops_empty_and_repeated_ids`
+
+Why: the reference numbers its badges, 8 for each of 6 regions, and a
+wrong number is only logged as an event runs; a game names its own here.
+Chosen by Ludovic, 10/12/2026.
+
+### PKM-087 A badge the config does not list is refused, logged once
+
+- **Given** the badges `boulder` and `cascade`, **when** `badge_1` is
+  given twice, **then** refused, one warning.
+
+Tests: `tests/party/trainer_test.gd::test_a_badge_the_config_does_not_list_is_refused_and_logged_once`
+
+### PKM-088 The save keeps the badges won; an older save has none
+
+A badge the config no longer lists is left out.
+
+- **Given** `badge_5` and `badge_2` won, **when** the game is saved and
+  loaded, **then** both, saved in the config's order.
+
+Tests: `tests/party/trainer_test.gd::test_badges_are_saved_in_the_config_s_order_and_an_old_save_has_none`
+
+### PKM-089 `badge:<id>` holds once that badge is won, `badges:<n>` from `n` badges
+
+A story value named `badges` stays the game's own.
+
+- **Given** 2 badges, **when** `badges:2` and `badges:3` are checked,
+  **then** the first holds, not the second; `badges >= 1` reads the story
+  value, unset: it does not hold.
+
+Tests: `tests/party/trainer_test.gd::test_conditions_read_a_badge_won_and_at_least_a_count`
+
+Why: one count of badges, the trainer's: the battles' money lost and the
+save cards read it too. Chosen by Ludovic, 10/12/2026.
+
+### PKM-090 In a Studio project, the badges are 6 regions of 8, as its scripts number them
+
+`$trainer.set_badge(n, region = 1, value = true)`, `has_badge?`,
+`badge_obtained?`, `badge_counter`: region `r`'s badge `n` is
+`badge_<(r − 1) × 8 + n>`. Out of range, logged and nothing changes.
+
+- **Given** a Studio project, **when** a script sets badge 1 and badge 2
+  of region 2, **then** `badge_1` and `badge_10`; `set_badge(9)` and
+  `set_badge(8, 7)` are logged and change nothing.
+
+Tests: `tests/studio/script_context_test.gd::test_studio_s_badges_are_six_regions_of_eight_given_taken_and_counted`
+
+Why: the reference takes a region below 1 as an index from the end of
+its list; here it is logged, as a region past 6.
+
 ## Making a Pokémon
 
 ### PKM-018 A Pokémon is made in the reference's order, each draw from one generator

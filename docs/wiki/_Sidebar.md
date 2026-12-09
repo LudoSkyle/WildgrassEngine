@@ -42,6 +42,7 @@
 - [Add a common event](Add-a-common-event)
 - [Set story flags](Set-story-flags)
 - [Set up a quest](Set-up-a-quest)
+- [Give badges](Give-badges)
 
 **Items and money**
 - [Add an item](Add-an-item)

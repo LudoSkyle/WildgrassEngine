@@ -306,8 +306,8 @@ func test_a_summary_shows_the_play_time_and_what_the_game_adds() -> void:
 func test_a_summary_names_the_player_the_zone_the_badges_and_the_sheet_shown() -> void:
 	_world.trainer.girl = true
 	_world.trainer.girl_name = "Lyra"
-	_world.sandbox.write_json("config/battle.json", {"badges_variable": "badges"})
-	_world.story.set_value(&"badges", 3)
+	for id: StringName in [&"badge_1", &"badge_4", &"badge_8"]:
+		_world.trainer.give_badge(id)
 	var zone := WgZone.new()
 	zone.id = &"harbour"
 	zone.name = "zone.harbour"
@@ -340,11 +340,9 @@ func test_a_summary_names_the_player_the_zone_the_badges_and_the_sheet_shown() -
 	assert_str(_world.save.summary_now()["character"]).is_equal("res://tests/walk.png")
 	_world.player_look.show_graphic(sheets[3])
 	assert_str(_world.save.summary_now()["character"]).is_equal("res://tests/set.png")
-	# A count below 0: none.
-	_world.story.set_value(&"badges", -2)
-	assert_int(_world.save.summary_now()["badges"]).is_equal(0)
-	# No badges' variable, a zone without a name: 0 badges, no place.
-	(_world.config.get_config(&"battle") as WgBattleConfig).badges_variable = ""
+	# The badges taken back, a zone without a name: 0 badges, no place.
+	for id: StringName in [&"badge_1", &"badge_4", &"badge_8"]:
+		_world.trainer.take_badge(id)
 	zone.name = ""
 	summary = _world.save.summary_now()
 	assert_bool(summary.has("place")).is_false()

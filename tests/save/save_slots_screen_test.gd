@@ -342,8 +342,8 @@ func test_a_game_s_scene_makes_its_cards_and_asks_its_own_questions() -> void:
 		[
 			"1 []",
 			(
-				'2 ["seconds", "map", "zone", "pokedex", "name", "girl", "party", "character", '
-				+ '"badges"]'
+				'2 ["seconds", "map", "zone", "pokedex", "name", "girl", "badges", "party", '
+				+ '"character"]'
 			),
 			'3 ["damaged"]'
 		]

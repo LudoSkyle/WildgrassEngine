@@ -92,7 +92,7 @@ Add yours under one of these names to replace the engine's.
 
 | Hook | Handlers |
 |---|---|
-| `save_summary` | `wildgrass_clock` (play time), `wildgrass_map`, `wildgrass_zone`, `wildgrass_trainer`, `wildgrass_party`, `wildgrass_pokedex`, `wildgrass_look`, `wildgrass_badges` |
+| `save_summary` | `wildgrass_clock` (play time), `wildgrass_map`, `wildgrass_zone`, `wildgrass_trainer`, `wildgrass_party`, `wildgrass_pokedex`, `wildgrass_look` |
 | `story_term` | `wildgrass_maps`, `wildgrass_walkers`, `wildgrass_daytime`, `wildgrass_bag`, `wildgrass_quests`, `wildgrass_party` |
 | `can_step` | `wildgrass_walkers` (walkers do not walk into each other), `wildgrass_debug_walls` (priority 1000) |
 | `step_pace` | `wildgrass_debug_speed` (priority 1000) |
