@@ -25,6 +25,10 @@ One feature at a time:
 4. Update the wiki's pages (`docs/wiki/`) in the same pull request: each
    class, service, config, hook, screen or setting it adds or changes, on
    the task page a game developer would open (see Docs).
+5. If its domain has a spec page (`docs/spec/`), update it in the same pull
+   request: a requirement for each behaviour it adds or changes, its
+   scenario, the tests that prove it, and why when it differs from the
+   reference (see Docs).
 
 ## Code
 
@@ -97,6 +101,14 @@ for every pull request to `develop` and every push to it.
   and sends to the wiki. It teaches nothing the wiki does not: a feature
   updates its wiki pages, and the README's status once it is done.
 - `docs/design/` holds each feature's design: why and how it works inside.
+- **The spec states what the engine does today.** `docs/spec/` has a page
+  by domain (trainers only, for now): short requirements, each with an ID,
+  a "Given … when … then …" scenario, the tests that prove it, and a "Why"
+  where the engine differs from the reference or a choice was made. A
+  feature pull request in a domain that has a page updates it; one whose
+  domain has none does not add one yet. Its form: `docs/spec/README.md`.
+  `python3 tools/check_spec.py` checks that each requirement cites a test
+  and that each test cited exists; the CI runs it.
 
 ## Git
 
