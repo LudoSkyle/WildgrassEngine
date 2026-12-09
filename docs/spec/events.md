@@ -20,7 +20,9 @@ How they are built: the designs [21, events](../design/21-events.md),
 [22b, scripts written by hand](../design/22b-scripts-by-hand.md),
 [32, items that start a common event](../design/32-event-items.md) and,
 for quests, [7, the story](../design/07-story.md#quests). A trainer's sight
-and its battle are on the [trainers](trainers.md) page.
+and its battle are on the [trainers](trainers.md) page; the day's tones
+and the weather themselves on the time and weather page
+(`time-and-weather.md`).
 
 ## An event and its pages
 
@@ -823,7 +825,17 @@ Tests: `tests/screen/screen_test.gd::test_a_tone_goes_a_share_of_the_way_left_ea
 Why: in the reference, the day's clock writes the same tone, and an
 event's tone outside is lost at its next change.
 
-### EVT-080 A scroll slides at RPG Maker's speed within the map, and a scroll waits for the one under way
+### EVT-080 In a Studio project, a map is outside when its zone lets the player fly and does not forbid warping out
+
+A map in no zone is inside.
+
+- **Given** a route's zone allowing flying, and a snowfield's allowing it
+  but forbidding warps, **when** their maps are imported, **then** the
+  route is outside, the snowfield is not.
+
+Tests: `tests/studio/maps_test.gd::test_a_map_is_outside_as_its_zone_lets_the_player_fly_and_warp_out`
+
+### EVT-081 A scroll slides at RPG Maker's speed within the map, and a scroll waits for the one under way
 
 - **Given** a scroll down then a scroll back up, **when** the list runs,
   **then** the second starts once the first has slid its cell.
@@ -831,7 +843,7 @@ event's tone outside is lost at its next change.
 Tests: `tests/events/screen_commands_test.gd::test_a_scroll_waits_for_the_one_under_way`,
 `tests/screen/screen_test.gd::test_a_scroll_slides_at_rpg_maker_s_speed_within_what_the_view_allows`
 
-### EVT-081 Pictures are shown, moved, turned, toned and erased
+### EVT-082 Pictures are shown, moved, turned, toned and erased
 
 Placed by a cell or by two variables.
 
@@ -842,7 +854,7 @@ Placed by a cell or by two variables.
 Tests: `tests/events/screen_commands_test.gd::test_pictures_shown_from_variables_moved_turned_toned_and_erased`,
 `tests/screen/screen_test.gd::test_pictures_show_move_turn_tone_and_go`
 
-### EVT-082 A freeze waits for any message under way; the transition holds the list until it ends
+### EVT-083 A freeze waits for any message under way; the transition holds the list until it ends
 
 A screen frozen too long comes back by itself; a transition lasts 20
 ticks, or 60 through a picture; with nothing frozen it goes on.
@@ -856,14 +868,14 @@ Tests: `tests/events/screen_commands_test.gd::test_a_freeze_waits_for_the_messag
 `tests/events/screen_commands_test.gd::test_a_transition_with_nothing_frozen_goes_on`,
 `tests/screen/screen_test.gd::test_a_frozen_screen_comes_back_in_20_ticks_or_60_through_a_picture`
 
-### EVT-083 The weather is set by a command
+### EVT-084 The weather is set by a command
 
 - **Given** rain of power 7, **when** the command runs, **then** the
   weather is rain at 7.
 
 Tests: `tests/events/screen_commands_test.gd::test_the_weather_is_set`
 
-### EVT-084 Sounds play, fade, stop, are memorized and come back
+### EVT-085 Sounds play, fade, stop, are memorized and come back
 
 A fade fades its own kind only; a jingle does not hold the list.
 
@@ -874,7 +886,7 @@ A fade fades its own kind only; a jingle does not hold the list.
 Tests: `tests/events/screen_commands_test.gd::test_a_fade_fades_its_own_sound_only`,
 `tests/events/screen_commands_test.gd::test_sounds_play_fade_stop_and_come_back`
 
-### EVT-085 The screen is kept by the save
+### EVT-086 The screen is kept by the save
 
 Its tone, the day's share, the scroll, the pictures under way.
 
@@ -886,7 +898,7 @@ Tests: `tests/screen/screen_test.gd::test_kept_by_the_save_through_json`
 
 ## Animated pictures
 
-### EVT-086 A picture may be an animation, which plays by the reference's clock
+### EVT-087 A picture may be an animation, which plays by the reference's clock
 
 Frame by frame, tick by tick, its delay in thousandths; it loops.
 
@@ -899,7 +911,7 @@ Tests: `tests/events/screen_commands_test.gd::test_a_picture_shown_can_be_an_ani
 `tests/screen/animated_picture_test.gd::test_frames_follow_the_reference_s_clock_tick_by_tick`,
 `tests/screen/animated_picture_test.gd::test_a_frame_s_time_is_counted_in_thousandths_as_the_reference`
 
-### EVT-087 An animation shown again starts from its first frame
+### EVT-088 An animation shown again starts from its first frame
 
 - **Given** an animation played 10 ticks, **when** it is shown again,
   **then** it plays from its first frame.
@@ -909,7 +921,7 @@ Tests: `tests/screen/animated_picture_test.gd::test_shown_again_it_starts_from_i
 Why: the reference, shown the same name with no frame between, goes on
 where it was.
 
-### EVT-088 A picture is done on its animation's last frame, and at once for a still one or none
+### EVT-089 A picture is done on its animation's last frame, and at once for a still one or none
 
 - **Given** an animation of several frames, **when** it is shown, **then**
   it is not done until its last frame; a still picture is done at once.
@@ -919,7 +931,7 @@ Tests: `tests/screen/animated_picture_test.gd::test_done_on_the_last_frame_and_f
 Why: the reference is done before its sprite has read a new picture, so
 a loop waiting for it ends at once.
 
-### EVT-089 A loop held stays on the last frame, kept for its number until let go
+### EVT-090 A loop held stays on the last frame, kept for its number until let go
 
 - **Given** picture 2's loop held, **when** an animation plays, **then**
   it stops on its last frame; erased and shown again, it is still held.
@@ -927,7 +939,7 @@ a loop waiting for it ends at once.
 Tests: `tests/screen/animated_picture_test.gd::test_a_loop_held_stays_on_the_last_frame_for_its_number_until_let_go`,
 `tests/screen/animated_picture_test.gd::test_a_step_moves_the_clock_one_tick_at_once`
 
-### EVT-090 An animation is kept by the save with its frame, its time and the loops held
+### EVT-091 An animation is kept by the save with its frame, its time and the loops held
 
 - **Given** an animation at its third tick and picture 5's loop held,
   **when** it is saved and read back, **then** it goes on from that tick
@@ -939,7 +951,7 @@ Tests: `tests/screen/animated_picture_test.gd::test_kept_by_the_save_with_its_fr
 Why: the reference keeps only the picture's name, and its loop flag is
 lost when the map's view is made again.
 
-### EVT-091 A GIF is imported as an animated picture
+### EVT-092 A GIF is imported as an animated picture
 
 A frame cleared with no clear colour shows the background colour; a
 frame put back leaves the picture as it was before it.
@@ -958,7 +970,7 @@ puts back over the current frame.
 
 ## Emotions, sheets, leaders and paths
 
-### EVT-092 A particle enters, stays while its character stays, and leaves once it moves
+### EVT-093 A particle enters, stays while its character stays, and leaves once it moves
 
 On the cell its character stands or steps into; none on a character
 showing nothing, nor for a particle missing.
@@ -971,7 +983,7 @@ Tests: `tests/events/emotions_test.gd::test_a_particle_enters_tick_by_tick_stays
 `tests/events/emotions_test.gd::test_a_particle_shown_during_a_step_is_on_the_cell_it_goes_to`,
 `tests/events/emotions_test.gd::test_nothing_shows_on_a_character_showing_nothing_or_for_a_particle_missing`
 
-### EVT-093 A particle may follow its character, and play a sound for the player only
+### EVT-094 A particle may follow its character, and play a sound for the player only
 
 - **Given** a particle placed on its character with a player's sound,
   **when** it is shown on an event and on the player, **then** only the
@@ -980,7 +992,7 @@ Tests: `tests/events/emotions_test.gd::test_a_particle_enters_tick_by_tick_stays
 Tests: `tests/events/emotions_test.gd::test_on_its_character_it_follows_it_and_a_sound_plays_for_the_player_only`,
 `tests/events/emotions_test.gd::test_a_particle_s_wait_holds_its_ticks`
 
-### EVT-094 A list shows a particle and waits after its script
+### EVT-095 A list shows a particle and waits after its script
 
 A route's step can make its character wait.
 
@@ -991,7 +1003,7 @@ A route's step can make its character wait.
 Tests: `tests/events/emotions_test.gd::test_a_list_shows_a_particle_and_waits_after_its_script`,
 `tests/events/emotions_test.gd::test_a_route_s_step_making_its_character_wait_takes_its_tick`
 
-### EVT-095 A character's sheet is animated cell by cell, then rests on its last
+### EVT-096 A character's sheet is animated cell by cell, then rests on its last
 
 Counted, it may hold its last cell once more and go back to the first;
 for ever, it runs until stopped and nothing waits for it.
@@ -1004,7 +1016,7 @@ Tests: `tests/events/led_and_animated_test.gd::test_a_sheet_animation_shows_each
 `tests/events/led_and_animated_test.gd::test_without_last_frame_delay_a_count_ends_on_its_last_cell`,
 `tests/events/led_and_animated_test.gd::test_an_animation_for_ever_runs_until_stopped_and_nothing_waits_for_it`
 
-### EVT-096 A route or a list waits for a sheet animation, unless it repeats for ever
+### EVT-097 A route or a list waits for a sheet animation, unless it repeats for ever
 
 - **Given** a list animating character 2 and waiting for it, **when** it
   runs, **then** it goes on once the animation ends; one for ever does
@@ -1013,7 +1025,7 @@ Tests: `tests/events/led_and_animated_test.gd::test_a_sheet_animation_shows_each
 Tests: `tests/events/led_and_animated_test.gd::test_a_route_waiting_for_its_sheet_steps_once_the_animation_ends`,
 `tests/events/led_and_animated_test.gd::test_a_list_waits_for_a_character_s_sheet_unless_it_repeats_for_ever`
 
-### EVT-097 A walker led steps into the cell its leader left, at its pace, until let go
+### EVT-098 A walker led steps into the cell its leader left, at its pace, until let go
 
 The other axis first; late once its own step ends; never into its
 leader's cell; put with its leader when it is placed.
@@ -1028,7 +1040,7 @@ Tests: `tests/events/led_and_animated_test.gd::test_a_led_walker_steps_into_the_
 `tests/events/led_and_animated_test.gd::test_a_walker_on_its_leader_s_cell_waits_for_a_cell_between_them`,
 `tests/events/led_and_animated_test.gd::test_a_walker_led_is_put_with_its_leader_until_let_go`
 
-### EVT-098 A path goes round what blocks it, the way the reference's search finds, and a list can wait for it
+### EVT-099 A path goes round what blocks it, the way the reference's search finds, and a list can wait for it
 
 It jumps a ledge open on its near side, goes round one with nowhere to
 land, and starts where a step under way ends.
@@ -1043,7 +1055,7 @@ Tests: `tests/events/led_and_animated_test.gd::test_a_path_goes_round_a_wall_and
 `tests/events/led_and_animated_test.gd::test_a_path_goes_round_a_ledge_with_nowhere_to_land`,
 `tests/events/led_and_animated_test.gd::test_a_path_asked_during_a_step_starts_where_the_step_ends`
 
-### EVT-099 A path searches a few cells a tick, never holding the frame
+### EVT-100 A path searches a few cells a tick, never holding the frame
 
 - **Given** a target no way reaches, **when** the search runs, **then**
   it looks at 150 cells a tick, and one cell a tick once its time is
@@ -1051,7 +1063,7 @@ Tests: `tests/events/led_and_animated_test.gd::test_a_path_goes_round_a_wall_and
 
 Tests: `tests/events/led_and_animated_test.gd::test_a_search_looks_at_150_cells_a_tick_and_stops_once_its_time_is_spent`
 
-### EVT-100 A path stops within its radius, follows a walker, and is searched again when blocked
+### EVT-101 A path stops within its radius, follows a walker, and is searched again when blocked
 
 No way: searched again a second later while its tries last, then given
 up; `infinity` searches until stopped.
@@ -1066,7 +1078,7 @@ Tests: `tests/events/led_and_animated_test.gd::test_a_path_stops_within_its_radi
 `tests/events/led_and_animated_test.gd::test_a_way_blocked_is_searched_again_round_what_blocks_it`,
 `tests/events/led_and_animated_test.gd::test_no_way_is_searched_again_after_a_second_then_given_up`
 
-### EVT-101 A path may run, and a game steers it by the `path_cost` hook
+### EVT-102 A path may run, and a game steers it by the `path_cost` hook
 
 The player runs; an event walks at speed 4, its own pace back after.
 
@@ -1078,7 +1090,7 @@ Tests: `tests/events/led_and_animated_test.gd::test_the_player_runs_a_path_and_a
 
 ## Quests
 
-### EVT-102 A quest finishes the moment its last objective is done
+### EVT-103 A quest finishes the moment its last objective is done
 
 An objective is done by hand, or recorded by what happens (an item
 obtained…), counted toward every active quest.
@@ -1091,7 +1103,7 @@ Tests: `tests/story/quests_test.gd::test_a_quest_finishes_the_moment_its_last_ob
 Why: the reference finishes a quest only when a script asks it to check
 (`check_up_signal`).
 
-### EVT-103 What happens before a quest starts, or while its objective is hidden, counts for nothing
+### EVT-104 What happens before a quest starts, or while its objective is hidden, counts for nothing
 
 - **Given** three potions obtained before `bell` starts, **when** it
   starts, **then** its potion objective is at 0; a hidden objective
@@ -1099,14 +1111,14 @@ Why: the reference finishes a quest only when a script asks it to check
 
 Tests: `tests/story/quests_test.gd::test_what_happens_before_start_or_while_hidden_counts_for_nothing`
 
-### EVT-104 A quest unknown, active or finished does not start; a failed one starts again
+### EVT-105 A quest unknown, active or finished does not start; a failed one starts again
 
 - **Given** `bell` failed, **when** it is started, **then** it starts
   anew, its objectives undone; `nope` is refused and logged.
 
 Tests: `tests/story/quests_test.gd::test_start_refuses_unknown_active_or_finished_quests_and_restarts_a_failed_one`
 
-### EVT-105 A quest's earnings are given once; a kind nobody gives is logged
+### EVT-106 A quest's earnings are given once; a kind nobody gives is logged
 
 Pokémon and eggs are given into the party; nothing while the party and
 the boxes are full.
@@ -1118,7 +1130,7 @@ Tests: `tests/story/quests_test.gd::test_earnings_are_given_once_and_a_kind_nobo
 `tests/story/quest_pokemon_test.gd::test_a_pokemon_and_an_egg_are_given_as_earnings`,
 `tests/story/quest_pokemon_test.gd::test_nothing_is_given_while_the_party_and_the_boxes_are_full`
 
-### EVT-106 A Pokémon to catch is matched by its species and its conditions, both level bounds counted
+### EVT-107 A Pokémon to catch is matched by its species and its conditions, both level bounds counted
 
 Number, types, nature, level; the `quest_match` hook sees it after them.
 
@@ -1134,14 +1146,14 @@ Tests: `tests/story/quest_pokemon_test.gd::test_the_levels_asked_count_their_bou
 Why: the reference leaves both bounds out, though the objective's words
 say "minimum".
 
-### EVT-107 An egg taken in counts, in the party or a box; a hatched Pokémon does not
+### EVT-108 An egg taken in counts, in the party or a box; a hatched Pokémon does not
 
 - **Given** an objective of eggs, **when** an egg joins the party and
   another goes to a box, **then** both count, and a Pokémon does not.
 
 Tests: `tests/story/quest_pokemon_test.gd::test_an_egg_taken_in_counts_in_the_party_or_a_box_a_hatched_pokemon_not`
 
-### EVT-108 Story conditions read quests; a forgotten quest is as never started
+### EVT-109 Story conditions read quests; a forgotten quest is as never started
 
 - **Given** `bell` started then failed, **when** conditions are asked,
   **then** `quest_active:bell` then `quest_failed:bell` hold.
@@ -1151,7 +1163,7 @@ Tests: `tests/story/quest_pokemon_test.gd::test_an_egg_taken_in_counts_in_the_pa
 Tests: `tests/story/quests_test.gd::test_conditions_read_quests`,
 `tests/story/quests_test.gd::test_a_forgotten_quest_is_as_never_started_and_says_so`
 
-### EVT-109 Quests are registered, else read from the quests folder, else given by a source
+### EVT-110 Quests are registered, else read from the quests folder, else given by a source
 
 The progress goes through the save and back.
 
@@ -1163,7 +1175,7 @@ Tests: `tests/story/quests_test.gd::test_quests_are_registered_else_resources_of
 `tests/story/quests_test.gd::test_progress_goes_through_json_and_back`,
 `tests/story/quests_test.gd::test_wrong_calls_are_logged`
 
-### EVT-110 A banner tells over the map each quest started, finished or failed
+### EVT-111 A banner tells over the map each quest started, finished or failed
 
 It fades in, slides until its name is centred, stays, fades out; a line
 shown meanwhile stands below and they go together; the sound plays for
@@ -1175,7 +1187,7 @@ the first of a burst.
 Tests: `tests/story/quest_banner_test.gd::test_a_line_fades_in_slides_until_the_name_is_centred_stays_then_fades_out`,
 `tests/story/quest_banner_test.gd::test_a_line_shown_while_another_shows_stands_below_and_they_go_together`
 
-### EVT-111 The banner waits for the map, shows under a message, and is forgotten back at the title
+### EVT-112 The banner waits for the map, shows under a message, and is forgotten back at the title
 
 - **Given** a quest started during a warp, or under a screen, **when** the
   map shows again, **then** its banner shows; a message does not make it
@@ -1188,7 +1200,7 @@ Tests: `tests/story/quest_banner_test.gd::test_nothing_shows_but_over_the_map_an
 `tests/story/quest_banner_test.gd::test_back_to_the_title_what_waited_is_forgotten`,
 `tests/story/quest_banner_test.gd::test_a_scene_that_is_no_banner_is_logged_and_nothing_waits`
 
-### EVT-112 In a Studio project, its quests are read as they are, and play like any other
+### EVT-113 In a Studio project, its quests are read as they are, and play like any other
 
 Their names follow the language; a quest the game registers wins; a
 broken file is logged.
@@ -1202,7 +1214,7 @@ Tests: `tests/studio/quests_test.gd::test_studio_quests_are_read_as_they_are`,
 `tests/studio/quests_test.gd::test_a_quest_the_game_registers_wins_and_bad_files_are_logged`,
 `tests/studio/quests_test.gd::test_a_pokemon_to_catch_is_asked_as_the_reference_reads_it`
 
-### EVT-113 In a Studio project, scripts call quests by Studio's numbers
+### EVT-114 In a Studio project, scripts call quests by Studio's numbers
 
 An objective of another quest, or of a quest not active, is refused; a
 number no quest has is logged.
@@ -1216,7 +1228,7 @@ Tests: `tests/studio/script_context_quests_test.gd::test_a_quest_is_started_its_
 
 ## Studio's events
 
-### EVT-114 In a Studio project, each event is written with every page, its condition, look and trigger
+### EVT-115 In a Studio project, each event is written with every page, its condition, look and trigger
 
 A `$` in its name shows the first page's sheet on every page.
 
@@ -1227,7 +1239,7 @@ A `$` in its name shows the first page's sheet on every page.
 Tests: `tests/studio/events_test.gd::test_an_event_is_written_with_every_page_its_condition_look_and_trigger`,
 `tests/studio/events_test.gd::test_a_dollar_in_its_name_shows_the_first_page_s_sheet_on_every_page`
 
-### EVT-115 In a Studio project, commands, moves and routes are the engine's, one to one
+### EVT-116 In a Studio project, commands, moves and routes are the engine's, one to one
 
 A transfer goes to the map of Studio's number; a route imposed drops its
 editor lines.
@@ -1244,7 +1256,7 @@ Tests: `tests/studio/events_test.gd::test_commands_are_the_engine_s_one_to_one_w
 `tests/studio/events_test.gd::test_a_page_s_way_of_moving_and_its_route_are_the_engine_s`,
 `tests/studio/events_test.gd::test_a_route_imposed_drops_its_editor_lines_and_a_wait_for_moves_follows`
 
-### EVT-116 In a Studio project, a command with no class is kept raw and counted; a script kept raw holds all its lines
+### EVT-117 In a Studio project, a command with no class is kept raw and counted; a script kept raw holds all its lines
 
 - **Given** a script of two lines (355 then 655), **when** it is
   imported, **then** it is one raw command holding both lines, counted by
@@ -1252,7 +1264,7 @@ Tests: `tests/studio/events_test.gd::test_commands_are_the_engine_s_one_to_one_w
 
 Tests: `tests/studio/events_test.gd::test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is`
 
-### EVT-117 In a Studio project, no Ruby is translated: a script runs only from the file a developer wrote
+### EVT-118 In a Studio project, no Ruby is translated: a script runs only from the file a developer wrote
 
 The project's file (`studio/scripts/<hash>.gd`) wins; a script without
 one stays raw and gets a file to write, its Ruby quoted, the modules'
@@ -1273,7 +1285,7 @@ Tests: `tests/studio/events_test.gd::test_no_ruby_is_translated_a_script_without
 Why: a Studio project brings its data, not its code; the developer
 writes each script in GDScript. Chosen by Ludovic, 2026-12-05.
 
-### EVT-118 In a Studio project, the pictures and sounds events use are copied once, a GIF found first
+### EVT-119 In a Studio project, the pictures and sounds events use are copied once, a GIF found first
 
 - **Given** `Spin.GIF` and `spin.png`, **when** an event shows `spin`,
   **then** `spin.gif` is copied; a picture missing is a problem.
@@ -1281,7 +1293,7 @@ writes each script in GDScript. Chosen by Ludovic, 2026-12-05.
 Tests: `tests/studio/maps_data_test.gd::test_the_pictures_and_sounds_events_use_are_copied_once`,
 `tests/studio/events_test.gd::test_the_sheets_and_sounds_routes_name_are_listed_to_be_copied`
 
-### EVT-119 In a Studio project, its particles are written with their pictures and sounds
+### EVT-120 In a Studio project, its particles are written with their pictures and sounds
 
 What the engine does not take is reported.
 
@@ -1294,14 +1306,14 @@ Tests: `tests/studio/particles_test.gd::test_the_particles_named_are_written_wit
 
 ## Studio's script words
 
-### EVT-120 In a Studio project, the script context is Studio's, unless the game names one
+### EVT-121 In a Studio project, the script context is Studio's, unless the game names one
 
 - **Given** no context named, **when** the Studio layer is installed,
   **then** it names Studio's; a game's own stays.
 
 Tests: `tests/studio/script_context_test.gd::test_the_studio_layer_names_its_context_unless_the_game_names_one`
 
-### EVT-121 Studio's words read and set variables and switches by number, or by Studio's names
+### EVT-122 Studio's words read and set variables and switches by number, or by Studio's names
 
 - **Given** `set_gv(Var.TMP5, 4)` and `set_gs(Sw.Gender, true)`, **when**
   they run, **then** variable 30 is 4 and switch 1 is on.
@@ -1309,21 +1321,21 @@ Tests: `tests/studio/script_context_test.gd::test_the_studio_layer_names_its_con
 Tests: `tests/studio/script_context_test.gd::test_variables_and_switches_by_number`,
 `tests/studio/script_context_test.gd::test_studio_s_names_of_variables_and_switches_give_their_numbers`
 
-### EVT-122 Studio's words set local switches of this event, another, or a map by its number
+### EVT-123 Studio's words set local switches of this event, another, or a map by its number
 
 - **Given** `set_self_switch(true, "C", 1, 19)`, **when** it runs,
   **then** event 1's C of map 19 is set; a map number unknown is logged.
 
 Tests: `tests/studio/script_context_test.gd::test_local_switches_of_this_event_another_one_and_a_map_by_its_number`
 
-### EVT-123 In a Studio project, an event deleted forever stays deleted when its map is built again
+### EVT-124 In a Studio project, an event deleted forever stays deleted when its map is built again
 
 - **Given** `delete_this_event_forever()`, **when** its map is built
   again, **then** the event is still erased.
 
 Tests: `tests/studio/script_context_test.gd::test_an_event_deleted_forever_stays_deleted_when_its_map_is_built_again`
 
-### EVT-124 Studio's words see characters as Studio does, from their map's origin
+### EVT-125 Studio's words see characters as Studio does, from their map's origin
 
 - **Given** the map placed away from the world's origin, **when**
   `gp.moveto(1, 1)` runs, **then** the player stands on the map's cell
@@ -1332,7 +1344,7 @@ Tests: `tests/studio/script_context_test.gd::test_an_event_deleted_forever_stays
 Tests: `tests/studio/script_context_characters_test.gd::test_characters_as_studio_sees_them_from_their_map_s_origin`,
 `tests/studio/script_context_characters_test.gd::test_characters_are_counted_from_their_map_s_origin_not_the_world_s`
 
-### EVT-125 Studio's words see the player as the engine's conditions do
+### EVT-126 Studio's words see the player as the engine's conditions do
 
 - **Given** a watcher, **when** `player_spotted`, `detect_player`,
   `detect_player_rect` and `detect_player_circle` are asked, **then**
@@ -1340,7 +1352,7 @@ Tests: `tests/studio/script_context_characters_test.gd::test_characters_as_studi
 
 Tests: `tests/studio/script_context_characters_test.gd::test_seeing_the_player_as_studio_s_words_say`
 
-### EVT-126 Studio's words lift a character, its shadow, set its depth and nudge the view, in Studio's units
+### EVT-127 Studio's words lift a character, its shadow, set its depth and nudge the view, in Studio's units
 
 - **Given** `gp.offset_screen_y -= 16`, **when** it runs, **then** the
   player is drawn 8 game pixels higher.
@@ -1351,7 +1363,7 @@ Tests: `tests/studio/script_context_characters_test.gd::test_a_character_lifted_
 `tests/studio/script_context_characters_test.gd::test_a_character_s_z_under_1_draws_it_below_from_1_up_puts_it_on_a_level`,
 `tests/studio/script_context_characters_test.gd::test_gm_nudges_the_view_in_studio_s_map_units`
 
-### EVT-127 Studio's words turn the followers' line off and back as it was
+### EVT-128 Studio's words turn the followers' line off and back as it was
 
 - **Given** the line on, **when** `follow_me.smart_disable()` then
   `smart_enable()` run, **then** it is on again.
@@ -1359,7 +1371,7 @@ Tests: `tests/studio/script_context_characters_test.gd::test_a_character_lifted_
 Tests: `tests/studio/script_context_characters_test.gd::test_follow_me_turns_the_line_off_and_back_as_it_was`,
 `tests/studio/script_context_characters_test.gd::test_reset_follower_puts_the_player_s_line_back`
 
-### EVT-128 Studio's words wait for a GIF, hold its loop and move it on
+### EVT-129 Studio's words wait for a GIF, hold its loop and move it on
 
 - **Given** an animation shown on picture 2, **when**
   `sprite_picture(2).gif_done()` is asked, **then** it is false until its
@@ -1367,7 +1379,7 @@ Tests: `tests/studio/script_context_characters_test.gd::test_follow_me_turns_the
 
 Tests: `tests/studio/script_context_characters_test.gd::test_a_picture_s_sprite_waits_for_its_gif_holds_its_loop_and_moves_it_on`
 
-### EVT-129 Studio's words animate sheets, lead characters, find paths and wait for them
+### EVT-130 Studio's words animate sheets, lead characters, find paths and wait for them
 
 - **Given** `animate_from_charset([0, 1], 20, {reverse = true})`,
   **when** it runs, **then** eight cells play backwards, 3 ticks each.
@@ -1380,7 +1392,7 @@ Tests: `tests/studio/script_context_characters_test.gd::test_a_sheet_animated_as
 `tests/studio/script_context_characters_test.gd::test_a_character_set_to_follow_and_the_line_let_go`,
 `tests/studio/script_context_characters_test.gd::test_a_route_s_step_animates_and_waits_for_the_character_moving`
 
-### EVT-130 Studio's emotions show over a character and wait Studio's ticks
+### EVT-131 Studio's emotions show over a character and wait Studio's ticks
 
 On a character, its route waits instead.
 
@@ -1390,7 +1402,7 @@ On a character, its route waits instead.
 
 Tests: `tests/studio/script_context_characters_test.gd::test_emotions_as_studio_shows_them_and_waits`
 
-### EVT-131 Studio's words wander within a zone or on a system tag, standing the page's frequency
+### EVT-132 Studio's words wander within a zone or on a system tag, standing the page's frequency
 
 A zone's ends are taken either way round, as the reference's.
 
@@ -1401,7 +1413,7 @@ Tests: `tests/studio/script_context_characters_test.gd::test_a_route_s_step_wand
 `tests/studio/script_context_characters_test.gd::test_a_route_s_step_wanders_on_its_system_tag_as_studio_s_words_say`,
 `tests/studio/script_context_characters_test.gd::test_a_page_route_s_step_wandering_stands_its_frequency_between_steps`
 
-### EVT-132 Studio's `pick_item` puts the item in the bag, deletes its event for good, then says so
+### EVT-133 Studio's `pick_item` puts the item in the bag, deletes its event for good, then says so
 
 The message comes once the script ends, the item's name in Studio's
 color, with no speaker; read, the list waits 2 ticks.
@@ -1412,14 +1424,14 @@ color, with no speaker; read, the list waits 2 ticks.
 
 Tests: `tests/studio/script_context_party_test.gd::test_an_item_picked_up_is_in_the_bag_its_event_gone_for_good_as_studio_s_words_show`
 
-### EVT-133 Studio's `give_item` keeps its event, with a key item's and a TM's own words
+### EVT-134 Studio's `give_item` keeps its event, with a key item's and a TM's own words
 
 - **Given** two Intriguing Stones and HM03 given, **when** they run,
   **then** each is said with its words, and the event stays.
 
 Tests: `tests/studio/script_context_party_test.gd::test_items_given_stay_their_event_a_key_item_and_a_tm_with_their_own_words`
 
-### EVT-134 With no room in the bag, Studio's words say so and give nothing, the ball staying
+### EVT-135 With no room in the bag, Studio's words say so and give nothing, the ball staying
 
 - **Given** a bag full of stardust, **when** `pick_item(90)` runs,
   **then** "Too bad, Lyra! There is no more room…" is said, the count and
@@ -1429,7 +1441,7 @@ Tests: `tests/studio/script_context_party_test.gd::test_no_room_says_so_and_give
 
 ## Studio's `$user_data`
 
-### EVT-135 In a Studio project, `$user_data` keeps flags, numbers and texts in the story
+### EVT-136 In a Studio project, `$user_data` keeps flags, numbers and texts in the story
 
 One kind at a time under a key; nothing kept erases every kind.
 
@@ -1444,7 +1456,7 @@ Tests: `tests/studio/script_context_user_data_test.gd::test_a_script_keeps_a_fla
 Why: the game's state has one tool, the story; `$user_data` is no new
 part of the save. Chosen by Ludovic, 2026-12-08.
 
-### EVT-136 In a Studio project, `$user_data` keeps a Pokémon, through the save
+### EVT-137 In a Studio project, `$user_data` keeps a Pokémon, through the save
 
 One out of the party is kept as its data, a change kept only when set
 again; one of the party reads as the party's, as it is now.
@@ -1458,7 +1470,7 @@ Tests: `tests/studio/script_context_user_data_test.gd::test_a_pokemon_out_of_the
 `tests/studio/script_context_user_data_test.gd::test_without_a_party_nor_a_maker_a_pokemon_reads_as_its_copy`,
 `tests/studio/script_context_user_data_test.gd::test_a_kept_text_not_a_pokemon_s_data_reads_nothing`
 
-### EVT-137 In a Studio project, what `$user_data` cannot keep is refused with its key and type
+### EVT-138 In a Studio project, what `$user_data` cannot keep is refused with its key and type
 
 The value before stays.
 
