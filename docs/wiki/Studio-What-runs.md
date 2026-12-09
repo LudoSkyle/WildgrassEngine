@@ -90,6 +90,7 @@ Conditions read: a switch, a variable, a local switch, the timer, a character's 
 |---|---|
 | `\v[n]` | `{value:variable_n}` |
 | `\N[1]`, `\n[1]` | `{player}` |
+| `\p[n]` | `{party:n}`: the name of the party's Pokémon n |
 | `\k[a]` | `{key:ui_accept}`: Studio's key names as Godot's actions |
 | `\E`, `\f[girl§boy]` | `{flag:switch_1?e\|}`, `{flag:switch_1?girl\|boy}` |
 | `\t[file, line]` | that line's words, in the same language |
@@ -126,7 +127,7 @@ Conditions read: a switch, a variable, a local switch, the timer, a character's 
 | A condition on an actor, an enemy, a weapon, an armor, or a script not written | `condition: …` | false |
 | A value of an actor or an enemy | `operand: actor`, `operand: enemy` | 0 |
 | In a message: big text without Studio's font 1, a picture from a cache with no folder, a day-care Pokémon's name, a city or a face whose picture is missing, a line missing from Studio's file, another `:[key=…]:` | `message: …` | taken out of the words |
-| In a message: an actor's or a party Pokémon's name | `message: an actor's name`, `message: a party Pokémon's name` | written as `{actor_n}`, `{party_n}`: a value the game gives ([Translate your game](Translate-your-game)) |
+| In a message: an actor's name | `message: an actor's name` | written as `{actor_n}`: a value the game gives ([Translate your game](Translate-your-game)) |
 | A route's script step not written | `route script <method>` | nothing; warns `a route's script to write:` and its Ruby |
 | A Studio word in a script the engine cannot do yet (the party screen's other modes, the fishing pose, a bike) | — | warns `not handled yet: …` |
 | A map's music at a volume or pitch other than 100 | an import problem | played at 100 |

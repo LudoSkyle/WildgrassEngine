@@ -81,7 +81,7 @@ words use too:
 | `\\` | a backslash |
 | `\v[n]` | `{value:variable_n}` |
 | `\N[1]`, `\n[1]` | `{player}`; another actor `{actor_n}`, counted |
-| `\p[n]` | `{party_n}`, counted |
+| `\p[n]` | `{party:n}`: the party's Pokémon n's name, empty without one (feature 27, step 22) |
 | `\k[a]` | `{key:ui_accept}` (Studio's key names as Godot's actions) |
 | `\E`, `\f[girl§boy]` | `{flag:switch_1?e|}`, `{flag:switch_1?girl|boy}` (switch 1: the player is a girl) |
 | `\t[f, l]` | that line's words, in the same language, their codes read after |

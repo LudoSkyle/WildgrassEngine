@@ -1292,6 +1292,17 @@ has not: the text's own.
 The Sample: map014's girl explaining it, 14.135 in Unown, 14.136 back.
 From the reference's code; seen in a window.
 
+## Step 22: a party Pokémon's name
+
+Studio's `\p[1]` writes the name of the party's first Pokémon, the
+reference's `$actors[0].name`: its nickname, else its species', nothing
+without one there. The engine gives every game `{party:n}` (feature 23,
+the party's placeholder, its name translated); the importer writes it for
+`\p[n]`, counted no more. The Sample: 14.9, the first Pokémon named in
+blue.
+
+From the reference's code.
+
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
@@ -1383,6 +1394,9 @@ open closed and opened again inside it, a second `\^` nothing more,
 counted without the font; drawn a pixel lower than Godot's line puts it
 (PokemonDS's ascents 10 and 20), a pixel higher in a font standing higher,
 a tag after it in place, nothing marked without font 1.
+A party Pokémon's name: `\p[1]` as `{party:1}`, nothing counted; the
+engine's `{party:n}` a nickname, else the species' name, empty past the
+party, at 0 or for a word.
 A message's font: each font of the look a text variation, its file at
 font 0's size, bold and italics too, its lines as far apart as font 0's,
 none for a font without its file; a message in it placed for its ascent,

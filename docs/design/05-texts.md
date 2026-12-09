@@ -77,6 +77,7 @@ Wildgrass.texts.format("Welcome, {player}! Ready{player_girl?e|}?")
 | `{name}` | the value, as text; a `Callable` is called each time |
 | `{name?yes\|no}` | `yes` if the value is true, a non-zero number or a non-empty text, else `no` (a value never set too): gendered words, plurals |
 | `{key:action}` | the key bound to an input action, else its first input, through the filter hook `key_name(name, action)` (button glyphs) |
+| `{party:n}` | the name of the party's Pokémon `n` (from 1): its nickname, else its species', translated; empty without one there (feature 23) |
 | `{name:argument}` | a placeholder a plugin adds: `add_placeholder(name, callable)`, the callable given the argument (`{text:file:line}`, the Studio layer's) |
 
 - `set_value(name, null)` removes a value. The filter hook

@@ -130,6 +130,7 @@ Growing, learning and evolving: see [Make Pokémon grow](Make-Pokemon-grow).
 | `has(species)`, `index_of(species)` | one of that species; its index, -1 if none |
 | `first_alive()`, `alive_count(among := -1)` | the first able to fight; how many alive among the first `among` |
 | `heal()` | every Pokémon's HP, status and PP |
+| `name_text("1")` | what `{party:1}` shows in a text: the first one's nickname, else its species' name; empty without one |
 | `give_pokemon(data, level := 5)`, `give_egg(data)`, `can_give()` | a quest's earnings: a species id, or `{"species", "level", …make's options}` |
 
 Signal `changed`: a Pokémon came, left or moved. The save screen's cards get each Pokémon's `{species, form, shiny, female, egg, status, hp_rate}` under `party` (the `save_summary` hook). On `Wildgrass.pokemon`: `bind(pokemon)`, `find_species(id)`, `species_of(pokemon)`, `form_of(pokemon)`, `nature_of(pokemon)`, `move_of(id)`, `draw(from, to)`, `egg_picture(kind)`, `config()`.

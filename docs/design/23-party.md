@@ -179,7 +179,9 @@ Up to six (`party` config's `size`, the reference's 6):
 past the end), `all()`, `size()`, `is_empty()`, `is_full()`,
 `alive_count(among := size())` (alive among the first `among`, as the
 reference counts), `heal()`, `has(species)`, `index_of(species)` (-1:
-none), `first_alive()` (null: none); the signal `changed`.
+none), `first_alive()` (null: none); the signal `changed`. In a text,
+`{party:1}` is the first one's name (`name_text()`: its nickname, else its
+species', translated; empty without one there).
 
 - **Added**: bound, then the Pokédex told (seen and caught, its form; not
   an egg), as the reference does; full, it is refused (false, logged): the

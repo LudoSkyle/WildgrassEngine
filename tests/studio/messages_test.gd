@@ -100,12 +100,14 @@ func test_a_dialog_file_is_read_as_the_game_reads_it_index_first_empty_lines_kep
 
 func test_studio_s_codes_become_the_engine_s_placeholders_and_tags() -> void:
 	_messages.text_variables.append("[POKE]")
-	assert_str(_converted("\\v[5] \\N[1] \\n[2] \\E \\f[she§he] \\k[a]")).is_equal(
+	assert_str(_converted("\\v[5] \\N[1] \\n[2] \\E \\f[she§he] \\k[a] \\P[1]")).is_equal(
 		(
 			"{value:variable_5} {player} {actor_2} {flag:switch_1?e|} "
-			+ "{flag:switch_1?she|he} {key:ui_accept}"
+			+ "{flag:switch_1?she|he} {key:ui_accept} {party:1}"
 		)
 	)
+	# Only the actor's name waits for the game; the party's is the engine's.
+	assert_dict(_messages.counts).is_equal({"message: an actor's name": 1})
 	assert_str(_converted("Got \\t[11, 0]! [POKE] [VAR PKNAME(0002)] [VAR 0000] 5 $")).is_equal(
 		"Got Yes! {poke} {pkname_2}  5\u00a0$"
 	)
