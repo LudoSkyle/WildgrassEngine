@@ -131,6 +131,8 @@ var _shown := 0
 var _carry := 0.0
 var _pause := 0.0
 var _speed := 1.0
+## Letters a second `[speed=60/s]` asks for, whatever the player's pace; 0: none.
+var _letters := 0.0
 var _blocked := false
 ## True until a signal given to `hold_until()` comes: the key finishes
 ## writing, nothing more.
@@ -266,6 +268,7 @@ func show_message(
 	_carry = 0.0
 	_pause = 0.0
 	_speed = 1.0
+	_letters = 0.0
 	_blocked = false
 	_top = 0
 	_show_waiting(false)
@@ -452,7 +455,7 @@ func _write(delta: float) -> void:
 				return
 			left -= _pause
 			_pause = 0.0
-		var rate: float = dialogue.letters_per_second * _speed
+		var rate: float = _letters if _letters > 0.0 else dialogue.letters_per_second * _speed
 		if rate <= 0.0:
 			_run(_total, true)
 			continue
@@ -504,6 +507,7 @@ func _act(tag: Dictionary, skipping: bool) -> bool:
 			_retimed = _pause > 0.0
 			return _retimed
 		"speed":
+			_letters = value.trim_suffix("/s").to_float() if value.ends_with("/s") else 0.0
 			_speed = value.to_float() if value.to_float() > 0.0 else 1.0
 			_retimed = not skipping
 			return _retimed

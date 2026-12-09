@@ -238,19 +238,24 @@ func test_the_money_window_s_code_shows_the_money_beside_the_box() -> void:
 
 func test_what_the_engine_cannot_show_yet_is_counted_once_never_kept_as_code() -> void:
 	_sandbox.write(
-		"Data/Text/Dialogs/4.csv",
-		'en,fr\n"\\G:[can_skip]:Cash\\^ \\spd[2]\\img[a,b,0,0]","\\GSous"\n'
+		"Data/Text/Dialogs/4.csv", 'en,fr\n"\\G:[can_skip]:Cash\\^ \\img[a,b,0,0]","\\GSous"\n'
 	)
 	var key := _messages.text_of("4, 0")
 	assert_str(_messages.translations[key]["en"]).is_equal("[money]Cash ")
 	assert_dict(_messages.counts).is_equal(
-		{
-			"message: can_skip": 1,
-			"message: big text": 1,
-			"message: writing speed": 1,
-			"message: a picture from b": 1
-		}
+		{"message: can_skip": 1, "message: big text": 1, "message: a picture from b": 1}
 	)
+
+
+func test_studio_s_speed_is_its_letters_a_second_none_the_player_s_again() -> void:
+	_sandbox.write(
+		"Data/Text/Dialogs/4.csv", 'en\n"So, \\spd[1]slowly\\spd[3] fast\\spd[0] mine."\n'
+	)
+	var key := _messages.text_of("4, 0")
+	assert_str(_messages.translations[key]["en"]).is_equal(
+		"So, [speed=60/s]slowly[speed=180/s] fast[speed] mine."
+	)
+	assert_dict(_messages.counts).is_empty()
 
 
 func test_the_translation_file_holds_every_key_and_takes_the_words_as_written() -> void:
