@@ -93,7 +93,9 @@ for every pull request to `develop` and every push to it.
   links, every `Wg…` class and `Wildgrass.…` call they name, and that each
   class, service, hook, screen and `wildgrass/…` setting of the engine is on
   a page. The CI runs it on every pull request.
-- The README is a short tour of the engine, and links to the wiki.
+- The README says what the engine is, its status and how to install it,
+  and sends to the wiki. It teaches nothing the wiki does not: a feature
+  updates its wiki pages, and the README's status once it is done.
 - `docs/design/` holds each feature's design: why and how it works inside.
 
 ## Git
