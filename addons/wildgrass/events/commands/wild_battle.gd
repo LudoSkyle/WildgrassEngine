@@ -13,5 +13,5 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
-	running.meet_wild({"can_flee": can_flee, "can_lose": can_lose})
+	running.meet({"can_flee": can_flee, "can_lose": can_lose})
 	return true

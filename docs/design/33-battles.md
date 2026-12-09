@@ -2726,11 +2726,16 @@ on by default, as the reference's.
 
 **`WgEventTrainerBattle`** (`trainer_battle`), the reference's
 `start_trainer_battle`: `trainer` (an id), `can_lose` (false), `music`
-(none), `disable` (the local switch turned off as it starts, `A`),
-`enable` (the one turned on when won, `B`); empty: none; neither
-changes when no battle was played. The event waits
+(none), `disable` (the local switch turned off once a battle was
+played, `A`: the reference turns it off as it starts, the same for the
+player), `enable` (the one turned on when won, `B`); empty: none;
+neither changes when no battle was played. The event waits
 for the battle and stops after a defeat that sends the player back
-(step 3), as a wild battle's (one `meet()` of the run for both).
+(step 3), as a wild battle's (one `meet()` of the run for both: a
+`trainer` in its rules, the trainer's; else the wild one pending). The
+command sets its switches from a static function, the flags named
+before the battle: the defeat that ends the list lets go of its
+commands and may free the event's map.
 - So a trainer beaten for good shows its page `B`; a trainer that won
   is back at its first page, sees the player again, and fights again,
   as the reference's.

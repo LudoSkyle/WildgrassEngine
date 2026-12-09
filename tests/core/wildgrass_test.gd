@@ -233,6 +233,8 @@ func test_berry_trees_follow_the_maps_the_events_and_the_frames_and_water_from_t
 	var engine := _start_engine()
 	add_child(engine)
 	assert_object(engine.events.berries).is_same(engine.berries)
+	# An event's trainer battle (feature 33).
+	assert_object(engine.events.battles).is_same(engine.battles)
 	assert_object(engine.berries._maps).is_same(engine.maps)
 	var can := WgItem.new()
 	can.id = &"test_can"
@@ -365,6 +367,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgEventSound",
 			"WgEventStopEffects",
 			"WgEventTextOptions",
+			"WgEventTrainerBattle",
 			"WgEventTransfer",
 			"WgEventWait",
 			"WgEventWaitForMoves",
