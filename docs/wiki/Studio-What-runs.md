@@ -110,6 +110,8 @@ Conditions read: a switch, a variable, a local switch, the timer, a character's 
 | a text variable a script sets (`[TEAM]`) | `{team}` |
 | `...`, ` $` | `…`, a space that does not break |
 
+The Studio box writes each text between two of these tags as wide as the reference does: a text ending in a space a pixel wider than Godot makes it, the next text after a color one pixel further right, as in Studio.
+
 **Routes**: every step, its waits, jumps, switches, speeds, sheets and sounds; a script step once written.
 
 **Scripts**: those written, with Studio's words.

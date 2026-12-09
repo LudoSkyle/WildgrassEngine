@@ -1352,6 +1352,34 @@ have none.
 
 From the reference's code.
 
+## Step 26: a message's texts between its markers
+
+The reference cuts a message at its markers (a color, a style, big text,
+a pause, a speed, a picture) and writes each text between two as one,
+moving on by that text's whole width, `text_width()`: to the end of its
+last letter's ink, or past its last space, and a pixel for its shadow.
+Godot runs on letter by letter, by each letter's advance. A text ending in
+a space ends a pixel further there: the next text, after a color, is
+written a pixel further right than ours was, a pixel more at each such
+change (the money's NPC, `"\g" ` in color: 1 then 2 pixels; the faces'
+NPC, `"[name=…]"` and `"[face]"`). A text ending in a letter inked to the
+last pixel of its advance, as most of the font's, ends where Godot's does.
+
+The Studio box writes each text but the last as wide as the reference
+makes it (`spaced_as_marked()` of `studio_text.gd`): its last letter
+spaced by the difference (`[font glyph_spacing]`), measured in the
+message's font, at its size in big text, where its spacing above and below
+is written again (a font in a font forgets the outer one's). Each tag
+stands for one of the reference's markers; `[lb]` and `[rb]` are letters,
+an image's path no text.
+
+Against Studio's pictures of the money's NPC and of the faces' NPC (both
+pages): the letters' ink identical, game pixel by game pixel. A letter
+inked short of its advance moves the next text back as much (in the
+Sample's font, `1` and `I`, a pixel): from the reference's code, no
+picture shows it. A non-breaking space, blank as a space, is taken as one;
+no message of the Sample ends a text with one.
+
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
@@ -1444,6 +1472,11 @@ counted without the font; drawn where the reference draws it, its line
 brought back to the text's (PokemonDS's ascents 10 and 20), in a font
 standing higher too, a tag after it in place, nothing marked without
 font 1.
+A message's texts: each between two tags as wide as the reference makes
+it, a space at its end a pixel wider, a letter to its ink and a pixel;
+two tags side by side one break, the last text, a line break, `[lb]` and an
+image's path none; in the message's font, twice as wide in big text, its
+spacing kept.
 A message's lines: each a line height below the last, big or not, in
 font 0 and in font 5, a line big from its middle too, bold or italic
 big text too.

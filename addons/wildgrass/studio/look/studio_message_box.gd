@@ -98,17 +98,23 @@ func _process(delta: float) -> void:
 ## `[font_size=26]` by the importer) marked as big text, drawn where the
 ## reference draws it, its lines as high as the others: the reference
 ## writes every line of a message a line apart, big or not. Bold and
-## italics change the font: the spacing taken again inside them.
+## italics change the font: the spacing taken again inside them. Each text
+## between two tags as wide as the reference makes it (step 26).
 func show_message(
 	message: String, options: Dictionary, answers: Array[Dictionary] = [], asked: Dictionary = {}
 ) -> void:
+	var id := str(options.get("font", ""))
 	var big := _big_size()
+	var spacing := _big_spacing(id, big) if big > 0 else Vector2i.ZERO
+	if look != null:
+		message = _Text.spaced_as_marked(
+			message, _message_font(id), _Look.font_size(look, "0"), spacing
+		)
 	if big > 0:
 		var opening := "[font_size=%d]" % big
 		var at := message.find(opening)
 		var closing := message.find("[/font_size]", at)
 		if at >= 0 and closing >= 0:
-			var spacing := _big_spacing(str(options.get("font", "")), big)
 			var low := "[font top_spacing=%d bottom_spacing=%d]" % [spacing.x, spacing.y]
 			var inside := message.substr(at + opening.length(), closing - at - opening.length())
 			for style: String in ["b", "i"]:
@@ -170,15 +176,20 @@ func _big_size() -> int:
 ## height: what it is taller by, taken off.
 func _big_spacing(id: String, big: int) -> Vector2i:
 	var size := _Look.font_size(look, "0")
-	var used := _Look.font_at(look, id, size) if not id.is_empty() else null
-	if used == null:
-		used = _Look.font(look, "0")
+	var used := _message_font(id)
 	if used == null:
 		return Vector2i.ZERO
 	return Vector2i(
 		roundi(used.get_ascent(size)) - roundi(used.get_ascent(big)),
 		roundi(used.get_descent(size)) - roundi(used.get_descent(big))
 	)
+
+
+## A message's font: font `id`'s file at font 0's size, font 0 if the look
+## has none; null without a font.
+func _message_font(id: String) -> FontFile:
+	var used := _Look.font_at(look, id, _Look.font_size(look, "0")) if not id.is_empty() else null
+	return used if used != null else _Look.font(look, "0")
 
 
 ## The cursor's alpha `frames` into its pulse: 255 to 127 and back.
