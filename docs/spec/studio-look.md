@@ -1,0 +1,323 @@
+# Studio look
+
+This page states what Studio's look does today: its fonts and
+windowskins, how it measures and spaces a text, the message box drawn as
+Studio's, and the place banner; and why where it differs from the
+reference. How to use it: the wiki's
+[Studio: draw screens as Studio](../wiki/Studio-Draw-screens-as-Studio.md).
+How it is built: [the Studio look's design](../design/27-studio-look.md).
+What the box does for every game is on the messages' page; Studio's
+screens are on the Studio screens' page; the codes Studio's messages
+write and the script words that dress the box are on the Studio layer's.
+
+## Fonts and windowskins
+
+### SLK-001 Studio's configs give the fonts, the box's lines, the builders and the frames in their order
+
+- **Given** `texts_config.json` and `window.json`, **when** read, **then**
+  font 0 is PokemonDS at 13, lines of 16, font 20 PowerGreenSmall at 11, the
+  box 3 lines with a border of 4, the generic builder, and the frames
+  `message` "X/Y" then `m_1` "Gold", which are the dialogue's frames.
+
+Tests: `tests/studio/look_test.gd::test_studio_s_configs_give_the_fonts_the_box_s_lines_the_builders_and_the_frames_in_order`
+
+### SLK-002 The import copies the fonts, skins and interface pictures used, and writes the look and the dialogue's frames
+
+Only the pictures the screens use are copied; battle backgrounds go beside
+the interface. The dialogue config keeps its colours and scrolls at 60
+pixels a second.
+
+- **Given** a Studio project, **when** the look is written, **then**
+  `config/look.json` names the frames and the interface folder, PokemonDS
+  and `m_1` are copied, an unused picture is not, and `dialogue.json` has
+  the frames, `scroll` and 60.
+
+Tests: `tests/studio/look_test.gd::test_the_importer_copies_the_fonts_and_skins_and_writes_the_look_and_the_dialogue_s_frames`
+
+### SLK-003 A skin named `m_` is cut by the message box's builder, any other by the generic one
+
+A builder given six numbers takes its left and top again for its right
+and bottom.
+
+- **Given** `m_12` and `M_3`, **when** their builder is asked, **then** the
+  message box's; given `message`, the generic one, right and bottom 16 and
+  8.
+
+Tests: `tests/studio/look_test.gd::test_a_skin_named_m_is_cut_by_the_message_box_builder_any_other_by_the_generic_one`
+
+### SLK-004 A skin keeps its corners, tiles its edges and holds its text in its builder's margins
+
+- **Given** a 44 by 22 skin and the message box's builder, **when** cut,
+  **then** margins 14, 7, 22 and 7, its text 16 and 8 inside, both axes
+  tiled.
+
+Tests: `tests/studio/look_test.gd::test_a_skin_keeps_its_corners_tiles_its_edges_and_holds_its_text_in_its_margins`
+
+### SLK-005 The theme has a frame and a choices' window for each frame, and the name's window
+
+An `m_` skin's choices are 10 pixels wider. The text is `#101821` at 13,
+its shadow `#D0D0C8`.
+
+- **Given** the frames `message` and `m_1`, **when** the theme is built,
+  **then** each has its frame and choices, `m_1`'s choices 26 in on the
+  right, `message`'s 16, and `StudioName` exists.
+
+Tests: `tests/studio/look_test.gd::test_the_theme_has_a_frame_and_a_choices_window_for_each_frame_and_the_name_s_window`
+
+### SLK-006 The look reads its fonts and skins once and builds its themes once for the game
+
+A field of the look changed builds the box's theme again; the box and the
+menu build it as the game starts.
+
+- **Given** a font, a skin and the themes asked twice, **then** the same
+  objects; given the frames changed, a new box theme.
+- **Given** the box and the menu prepared, **when** their pictures and
+  themes are asked, **then** nothing new is read.
+
+Tests: `tests/studio/look_test.gd::test_a_look_reads_its_fonts_and_skins_once_and_builds_its_themes_once_for_the_game`,
+`tests/studio/look_test.gd::test_the_box_and_the_menu_build_studio_s_look_as_the_game_starts`
+
+Why: before, each opening read the fonts and the 19 windowskins of the
+sample again, 14 ms and up to 127 ms on a busy machine.
+
+### SLK-007 Each font is a text variation: its file at font 0's size, its lines as font 0's
+
+The line separation makes up for the font's own height, so the lines stay
+16 apart; a font with no file is no variation.
+
+- **Given** font 7 at 26, **when** its variation is built, **then** its file
+  at 13 in every style, its separation 1 where font 0's is 6.
+- **Given** a screen's long text in a font ten high, **when** it is made,
+  **then** its line spacing is 6, the lines 16 apart.
+
+Tests: `tests/studio/message_font_look_test.gd::test_each_font_is_a_text_variation_its_file_at_font_0_s_size_its_lines_as_font_0_s`,
+`tests/studio/message_font_look_test.gd::test_a_screen_s_long_text_is_a_line_height_a_line_whatever_its_font_s_height`
+
+Why: the reference writes each line a line height below the last,
+whatever the font; Godot's lines were 13 apart with PokemonDS, the second
+line 3 pixels too high on Studio's own picture.
+
+## Shadows
+
+### SLK-008 A text's shadow is drawn right and down by two copies behind it, never grown
+
+- **Given** "Bag", **when** shadowed, **then** two copies behind it at (1,
+  0) and (0, 1) in the shadow's colour, the label's own shadow not grown;
+  resized or written again, they follow.
+
+Tests: `tests/studio/look_test.gd::test_a_text_s_shadow_is_drawn_right_down_and_both_as_studio_s_never_grown`
+
+### SLK-009 A rich text's shadow follows its words, its letters shown and its scroll, with no fade of its own
+
+- **Given** a half-faded text, **when** its shadow is added, **then** the
+  copies are not faded themselves; given five letters shown and a scroll of
+  16, the copy shows as much.
+
+Tests: `tests/studio/look_test.gd::test_a_rich_text_s_shadow_follows_its_words_its_letters_shown_and_its_scroll`
+
+## Measuring a text
+
+### SLK-010 A text's width runs from its first letter's ink to its last's, its spaces their advance
+
+A letter the font lacks keeps Godot's width; with no font, a text is no
+wide.
+
+- **Given** the bitmap font, **when** measured, **then** "a" 5, "ab" 11, "1"
+  3, "11" 9, "a " 9, " a" 8.
+
+Tests: `tests/studio/text_width_test.gd::test_a_width_runs_from_the_first_letter_s_ink_to_the_last_s`,
+`tests/studio/text_width_test.gd::test_a_letter_the_font_lacks_keeps_godot_s_width`,
+`tests/studio/text_width_test.gd::test_without_its_font_a_text_is_no_wide`
+
+### SLK-011 A centred text leaves half the room left, rounded down, and a centred label stands by its ink again at each word
+
+- **Given** 35 or 36 pixels of text in 96 from 14, **then** it starts at 44.
+- **Given** a centred label 24 wide, **when** "1", "11", "a", "ab" are
+  written, **then** it stands at 20, 17, 19, 16.
+
+Tests: `tests/studio/text_width_test.gd::test_a_centred_text_leaves_half_the_room_rounded_down`,
+`tests/studio/text_width_test.gd::test_a_centred_label_stands_by_its_ink_again_at_each_new_word`
+
+### SLK-012 A long text breaks where its next word would pass the width, each space a pixel wider
+
+With no font it stays whole.
+
+- **Given** "aa aa aa", **when** wrapped at 46, **then** whole; at 45, after
+  the second word.
+
+Tests: `tests/studio/text_width_test.gd::test_a_long_text_breaks_where_its_next_word_would_pass_the_width_each_space_a_pixel_wider`,
+`tests/studio/text_width_test.gd::test_without_its_font_a_long_text_stays_whole`
+
+### SLK-013 A message's text ends a whole text width before its next text, as the reference's
+
+Each text between two markers moves on by its whole width: past its last
+space and a pixel for its shadow, or back where its last letter's ink ends
+short; big text at its size, its spacing above and below written again.
+
+- **Given** "ab " then red "cd", **when** spaced, **then** a pixel wider;
+  "a1" then red "cd", a pixel narrower; "ab" then red "cd", as wide.
+- **Given** Unown and "a [pause=0.5]b", **then** the space a pixel wider.
+
+Tests: `tests/studio/text_width_test.gd::test_a_message_s_text_ends_a_whole_text_width_before_its_next_text`,
+`tests/studio/text_width_test.gd::test_a_break_an_image_and_big_text_as_the_reference_measures_them`,
+`tests/studio/message_font_look_test.gd::test_a_message_s_texts_are_spaced_as_the_reference_s_in_the_message_s_font`
+
+Why: Godot runs on letter by letter; the next text after a colour was a
+pixel left of Studio's picture at each such change.
+
+## The message box
+
+### SLK-014 The box, the name, the arrow and the choices stand where Studio puts them
+
+- **Given** the Studio box, **when** Malo says "Hello there.", **then** the
+  frame 48 high, 2 from the screen's left, right and bottom; the name's
+  window 2 above it; the arrow at 13 and 16 from the frame's bottom right.
+- **Given** two choices in `m_1`, **then** their window against the frame's
+  right, 2 above it, 16 a choice and 16 more; the cursor 12 in.
+
+Tests: `tests/studio/look_test.gd::test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_them`
+
+### SLK-015 A message's lines stand where the reference writes them, every line a line height below the last
+
+Big or not, in any font.
+
+- **Given** font 0, **when** a message shows, **then** the text two pixels
+  lower than Godot's line.
+- **Given** "Hey", a big "AAAAH" and "OH", **then** lines at 0, 16 and 32.
+
+Tests: `tests/studio/look_test.gd::test_the_message_s_lines_stand_where_the_reference_writes_them`,
+`tests/studio/message_font_look_test.gd::test_every_line_of_a_message_is_a_line_height_below_the_last_big_or_not`
+
+### SLK-016 The arrow shows its four drawings, 16 frames each, and the cursor pulses every 128 frames
+
+- **Given** the arrow, **when** frames pass, **then** drawing 1 after 16
+  frames, 3 after 48, back to 0 after 64; the cursor opaque, half at 64
+  frames, opaque again at 128.
+
+Tests: `tests/studio/look_test.gd::test_the_arrow_shows_its_four_drawings_each_16_frames_and_the_cursor_pulses`
+
+### SLK-017 The box's choices rest 0.15 s after each move, confirm and cancel taken meanwhile
+
+No first wait.
+
+- **Given** three choices, **when** down is pressed twice and up at 0.14 s,
+  **then** one move; at 0.16 s, another; accept while resting answers.
+
+Tests: `tests/studio/look_test.gd::test_the_box_s_choices_rest_after_each_move_and_take_confirm_meanwhile`
+
+### SLK-018 The box fades in at 255/1440 s and out at 255/2880 s, as the reference's
+
+- **Given** the Studio box, **when** it is made, **then** its fades are
+  255/1440 and 255/2880 of a second.
+
+Tests: `tests/studio/look_test.gd::test_the_box_fades_as_the_reference_s`
+
+### SLK-019 The speaker's window takes a frame's skin for one message, then Studio's name window
+
+- **Given** a message with the speaker in `m_1`, **when** it shows, **then**
+  its window is `m_1`'s; the next, `StudioName`.
+
+Tests: `tests/studio/look_test.gd::test_the_speaker_s_window_takes_a_frame_s_skin_for_one_message_then_studio_s_name`
+
+### SLK-020 A skin no frame names dresses the box's windows for its message
+
+Made once for the look; the next message takes the theme's again.
+
+- **Given** `m_21`, **when** a question is asked in it, **then** the frame,
+  the name and the choices are cut in it, the choices 10 wider; the next
+  plain message is in `message`.
+
+Tests: `tests/studio/look_test.gd::test_a_skin_no_frame_names_dresses_the_box_s_windows_for_its_message`
+
+### SLK-021 An inset stands at the frame's corner as a city's picture, the text beside it
+
+- **Given** a 60 by 32 picture, **when** a message shows it at the bottom or
+  the top, **then** it stands 16 and 8 inside the frame and the text starts
+  62 in; the next message hides it.
+
+Tests: `tests/studio/look_test.gd::test_an_inset_stands_at_the_frame_s_corner_as_a_city_s_picture`
+
+### SLK-022 A portrait given an x stands on the screen's bottom, behind the box
+
+Centred on its x; a negative x counts from the right.
+
+- **Given** a face 169 wide at 160, **when** it shows, **then** its left at
+  76, its bottom the screen's; given 30 wide at −50, its centre 50 from the
+  right.
+- **Given** no x, **then** it stands on the frame.
+
+Tests: `tests/studio/look_test.gd::test_a_portrait_given_an_x_stands_on_the_screen_s_bottom_behind_the_box`
+
+### SLK-023 The money window stands at the top right, its two lines as the reference's
+
+The amount is right-aligned by its last letter's ink.
+
+- **Given** 300 money, **when** "Here.[money]" shows, **then** a window in
+  `StudioName` 2 from the top and right, "Money" at the top, "$300" 16 below
+  ending at 44.
+
+Tests: `tests/studio/look_test.gd::test_the_money_window_stands_at_the_top_right_its_two_lines_as_the_reference_s`
+
+Why: Godot's own right alignment put "8000 ₽" a pixel left of Studio's
+picture.
+
+### SLK-024 The number asked is Studio's `numin_bg`, a place a digit, against the screen's edge
+
+Its left end, a place per figure with a separator between two, its right
+end: 97 wide for two places, 127 for three. A figure is centred by its
+ink, the chosen place in colour 1.
+
+- **Given** a number up to 15, **when** it is asked at the bottom, **then**
+  its window ends at the box's right, 2 above the frame; left then up gives
+  "1" chosen and "0".
+- **Given** a box at the top, **then** it stands 2 below; asked again up to
+  100, its parts are made again, 127 wide.
+
+Tests: `tests/studio/look_test.gd::test_the_number_is_studio_s_numin_bg_a_place_a_digit_against_the_screen_s_edge`,
+`tests/studio/look_test.gd::test_the_number_stands_below_a_box_at_the_top_its_parts_made_again_for_another`
+
+## Fonts in a message
+
+### SLK-025 A message in another font stands for its ascent, its shadow written in it
+
+- **Given** Unown, **when** a centred message shows in it, **then** its line
+  is raised for Unown's ascent and its shadow is in Unown, centred; the next
+  message is back in font 0.
+
+Tests: `tests/studio/message_font_look_test.gd::test_a_message_in_another_font_stands_for_its_ascent_its_shadow_written_in_it`
+
+### SLK-026 Big text is drawn where the reference draws it, its line the text's height
+
+The box marks it `[studio_big]` and draws its letters 11 pixels lower;
+without Studio's font 1, no text is big.
+
+- **Given** "AAAAH!!!" at 26, **when** it shows, **then** it is written in a
+  font taking 10 off its top and drawn 11 lower; in Unown, 12 off its top.
+
+Tests: `tests/studio/message_font_look_test.gd::test_big_text_is_drawn_where_the_reference_draws_it_a_tag_after_it_in_place`,
+`tests/studio/message_font_look_test.gd::test_without_studio_s_font_1_no_text_is_big`
+
+## The place banner
+
+### SLK-027 The place banner is the reference's panel, its name in colour 10, moving down a pixel at a time
+
+- **Given** "Seaside Route" on `pannel_4`, **when** the banner shows,
+  **then** a 160 by 28 panel comes down from −30 to 2, stays, and goes back
+  up; its name in colour 10.
+
+Tests: `tests/studio/banner_look_test.gd::test_its_background_and_name_in_colour_10_moving_down_a_pixel_at_a_time`
+
+### SLK-028 A banner takes `panel_` before `pannel_`, and a colour code in the name
+
+- **Given** a cave's `panel_7` and both pictures, **when** its banner shows,
+  **then** `panel_7`; given "\c[3]Rocky Cavern", the name in colour 3; given
+  `panel_9`, none.
+
+Tests: `tests/studio/banner_look_test.gd::test_panel_first_then_pannel_and_a_colour_code_in_the_name`
+
+### SLK-029 The banners' backgrounds are read as the game starts
+
+- **Given** the banner, **when** it is prepared, **then** its two
+  backgrounds are read and the palette is not.
+
+Tests: `tests/studio/banner_look_test.gd::test_its_backgrounds_are_read_as_the_game_starts`
