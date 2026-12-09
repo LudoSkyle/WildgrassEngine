@@ -175,6 +175,7 @@ See [Play music and sounds](Play-music-and-sounds).
 | Command | Fields | Does |
 |---|---|---|
 | `WgEventWildBattle` | `can_flee` (true), `can_lose` (false) | the wild Pokémon a tool brought out (a rod, Rock Smash) comes out; nothing if none waits. A battle lost that sends the player back ends the list (see [Start a wild battle](Start-a-wild-battle)) |
+| `WgEventTrainerBattle` | `trainer` (an id), `can_lose` (false), `music` (none), `disable` (`"A"`), `enable` (`"B"`) | the battle against that trainer; the list waits for it. Once a battle was played, the event's local switch `disable` is off and, won, `enable` is on; empty: none. Nothing changes when no battle could be played. A battle lost that sends the player back ends the list (see [Add a trainer](Add-a-trainer)) |
 
 ## A command of your own
 

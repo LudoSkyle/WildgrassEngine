@@ -84,8 +84,15 @@ var quests: WgQuestsService
 var party: WgPartyService
 ## The wild encounters an event's wild battle meets (feature 31).
 var encounters: WgEncountersService
-## Battles lost that sent the player back (feature 33): a list whose wild
-## battle ended so stops, a parallel one too (its run's `meet_wild()`).
+## The battles an event's trainer battle plays (feature 33, step 7), held
+## weakly: they hold the events.
+var battles: WgBattlesService:
+	get:
+		return _battles.get_ref() as WgBattlesService if _battles != null else null
+	set(value):
+		_battles = weakref(value) if value != null else null
+## Battles lost that sent the player back (feature 33): a list whose
+## battle ended so stops, a parallel one too (its run's `meet()`).
 var sent_back := 0
 var pokemon: WgPokemonService
 var trainer: WgTrainerService
@@ -112,6 +119,7 @@ var _refresh_wanted := false
 var _parallel: Dictionary[WgEvent, _Run] = {}
 var _common_parallel: Dictionary[int, _Run] = {}
 var _reported: Dictionary[String, bool] = {}
+var _battles: WeakRef
 ## [source, condition] of the maps' scripts not yet compiled.
 var _to_compile: Array[Array] = []
 ## Scripts compiled together that did not all compile: each half compiled

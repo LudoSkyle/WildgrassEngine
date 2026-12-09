@@ -359,7 +359,9 @@ another comes, the player is asked whether to switch first (the
 away, no ball; won, it comes back, says its words and
 pays its money times its last Pokémon's level (doubled by an Amulet Coin,
 the `battle` config's `prize_items`); lost, the player gives money to the
-winner, unless the battle may be lost (it comes back then too). Its AI (`ai`, 0 to 7: the `battle`
+winner, unless the battle may be lost (it comes back then too). An
+event fights one with `WgEventTrainerBattle`: once fought, its local
+switch `A` is off and, won, `B` on. Its AI (`ai`, 0 to 7: the `battle`
 config's `ai_levels`) weighs its moves (power, effectiveness, kind, a
 procedure's own weighing), switches and uses its bag's items; a wild
 Pokémon is level 0.
