@@ -1,0 +1,599 @@
+# Party screens
+
+This page states what the engine does for the party screen and the summary
+today, and why where it differs from the reference. How to use them: the
+wiki's [Show the party and summary](../wiki/Show-the-party-and-summary.md)
+and [Add a ribbon](../wiki/Add-a-ribbon.md). How they are built: the
+designs of [the party screen](../design/25-party-screen.md) and
+[the summary](../design/26-summary.md). How Studio's look draws them is on
+the Studio look's page; what an item does to a Pokémon, and ribbons as
+data, on the Pokémon's.
+
+## Opening the party screen
+
+### PTY-001 The pause menu's Pokémon entry shows while the party has a Pokémon
+
+It stands after the Pokédex and before the bag. An empty party opens no
+screen.
+
+- **Given** an empty party, **when** the menu opens, **then** it has no
+  Pokémon entry; **given** one Pokémon, **when** it opens, **then** the
+  entry shows, between the Pokédex and the bag.
+
+Tests: `tests/menu/menu_test.gd::test_the_pokemon_entry_follows_the_pokedex_shows_with_a_party_map_move_runs_common_event`,
+`tests/party/party_screen_test.gd::test_the_party_term_says_whether_it_has_a_pokemon_and_an_empty_party_shows_nothing`
+
+## The places
+
+### PTY-002 Each place shows its Pokémon's name, gender, level, HP, status and a held item's mark
+
+Two columns, the right one lower; a fainted Pokémon's place has its own
+look.
+
+- **Given** Pichu holding a Potion and burnt, **when** the screen opens,
+  **then** its place says "Pichu", "♂", "Lv. 10", its HP, "BRN", and marks
+  the item held.
+
+Tests: `tests/party/party_screen_test.gd::test_each_place_shows_its_pokemon_the_right_column_lower`
+
+### PTY-003 An egg's place shows the egg's icon and "Egg", no level, HP nor gender
+
+- **Given** an egg of Ralts, **when** the screen opens, **then** its place
+  says "Egg", shows the egg's icon, not Ralts', and no level, HP bar or
+  gender.
+
+Tests: `tests/party/party_screen_test.gd::test_each_place_shows_its_pokemon_the_right_column_lower`
+
+### PTY-004 The HP bar has three states; the icon moves faster the more HP is left, still asleep or fainted
+
+Under a third, under two thirds, above; a status slows the icon.
+
+- **Given** Pichu at full HP, **when** its icon plays, **then** it changes
+  drawing every 10/60 s; asleep or fainted, it does not move.
+
+Tests: `tests/party/party_screen_test.gd::test_the_bar_s_three_states_and_the_icon_s_pace_as_the_reference`,
+`tests/party/party_screen_test.gd::test_the_icon_plays_its_drawings_one_after_the_other`
+
+### PTY-005 Up and down go a column, left and right a place, round the party
+
+- **Given** six Pokémon and the cursor on the first, **when** up is
+  pressed, **then** the cursor goes to the fifth.
+
+Tests: `tests/party/party_screen_test.gd::test_the_cursor_goes_a_column_and_a_place_round_the_party_as_the_reference`
+
+### PTY-006 The screen follows the party while open
+
+A Pokémon added, moved, gone, an item taken: its place shows it at once.
+
+- **Given** the screen open on Pichu and an egg, **when** Pichu leaves the
+  party, **then** the first place is the egg's.
+
+Tests: `tests/party/party_screen_test.gd::test_without_a_cancel_choice_the_cancel_key_answers_and_nothing_to_offer_buzzes`,
+`tests/party/party_screen_test.gd::test_move_swaps_two_pokemon_cancel_lets_go_and_on_itself_nothing`,
+`tests/party/party_screen_test.gd::test_take_puts_the_item_back_in_the_bag`
+
+## From the pause menu
+
+### PTY-007 Confirm offers only the choices that can be taken
+
+"Do what with {pokemon}?": its moves with a map use, Summary (with a
+summary screen), Move (two Pokémon or more), Give, Take (holding an item).
+
+- **Given** Pichu alone, knowing Cut and holding a Potion, **when** it is
+  confirmed, **then** Cut, Give and Take are offered, not Move.
+- **Given** a summary screen, **when** a Pokémon holding nothing is
+  confirmed alone, **then** Summary and Give.
+
+Tests: `tests/party/party_screen_test.gd::test_confirm_asks_what_to_do_with_its_map_moves_and_hides_what_can_t_be_done`,
+`tests/party/party_screen_test.gd::test_the_summary_is_offered_once_a_summary_screen_is_there`
+
+Why: the reference shows a choice that can't be taken, greyed; the engine
+hides it, in every game. Chosen by Ludovic, 2026-12-02.
+
+### PTY-008 An egg is offered neither its moves, Give nor Take
+
+- **Given** an egg knowing Cut and another Pokémon, **when** the egg is
+  confirmed, **then** Move alone is offered.
+
+Tests: `tests/party/party_screen_test.gd::test_confirm_asks_what_to_do_with_its_map_moves_and_hides_what_can_t_be_done`
+
+### PTY-009 The menu's choices have no Cancel; with nothing to offer, the buzzer
+
+The cancel key answers: nothing done, no sound, the screen stays.
+
+- **Given** Pichu's choices shown, **when** cancel is pressed, **then**
+  they go, nothing changes and the party screen is still open.
+- **Given** an egg alone and no summary screen, **when** it is confirmed,
+  **then** the buzzer, nothing asked.
+
+Tests: `tests/party/party_screen_test.gd::test_without_a_cancel_choice_the_cancel_key_answers_and_nothing_to_offer_buzzes`
+
+Why: as the reference's menu, which has no Cancel there; where it would
+ask with no choice at all, the engine sounds the buzzer.
+
+### PTY-010 Summary opens the summary on that Pokémon, with the whole party to go through
+
+- **Given** Pichu and Ralts, **when** Summary is chosen on Ralts, **then**
+  the summary shows Ralts, its list the party, its place 1.
+
+Tests: `tests/party/party_screen_test.gd::test_the_summary_shows_the_pokemon_chosen_among_the_whole_party`,
+`tests/party/summary_screen_test.gd::test_the_party_screen_opens_it_on_the_pokemon_with_its_party`
+
+### PTY-011 A move with a map use closes the screen and the menu, then runs its common event
+
+The Pokémon's index goes into the party's chosen value first.
+
+- **Given** the first Pokémon knowing Cut, whose map use is common event
+  7, **when** Cut is chosen, **then** the menu closes, the chosen value is
+  0 and common event 7 runs.
+
+Tests: `tests/party/party_screen_test.gd::test_a_map_move_closes_the_screen_with_its_common_event_and_the_pokemon`,
+`tests/menu/menu_test.gd::test_the_pokemon_entry_follows_the_pokedex_shows_with_a_party_map_move_runs_common_event`
+
+### PTY-012 Move swaps two Pokémon; on itself, nothing; cancel lets go
+
+"Move to where?" once one is picked; the `move` key starts at "Move which
+Pokémon?".
+
+- **Given** Pichu picked by Move, **when** Eevee is confirmed, **then**
+  Eevee is first and Pichu second.
+- **Given** a Pokémon picked, **when** cancel is pressed, **then** it is
+  let go and the screen stays; cancel again closes it.
+
+Tests: `tests/party/party_screen_test.gd::test_move_swaps_two_pokemon_cancel_lets_go_and_on_itself_nothing`
+
+### PTY-013 The keys that move a Pokémon or an item wait for two Pokémon
+
+- **Given** one Pokémon, **when** the `move` or `move_item` key is
+  pressed, **then** nothing is asked.
+
+Tests: `tests/party/party_screen_test.gd::test_the_move_keys_wait_for_two_pokemon`
+
+### PTY-014 The `move_item` key swaps two Pokémon's held items; one holding none can't be picked
+
+Each place shows its item meanwhile; the other may hold none.
+
+- **Given** Pichu holding a Potion and Ralts an Oran Berry, **when** the
+  key picks Pichu's then Ralts is confirmed, **then** Pichu holds the Oran
+  Berry and Ralts the Potion.
+
+Tests: `tests/party/party_screen_test.gd::test_held_items_move_between_two_pokemon_one_holding_none_not_picked`
+
+### PTY-015 Give opens the bag on the pockets of items held; the one held goes back to the bag
+
+The `party` config's `hold_pockets`, in its order; only an item that can
+be held is taken.
+
+- **Given** Pichu holding an Oran Berry, **when** it is given a Potion,
+  **then** "Took the Pokémon's Oran Berry and gave it the Potion.", the
+  Oran Berry back in the bag.
+
+Tests: `tests/party/party_screen_test.gd::test_give_chooses_in_the_bag_s_hold_pockets_and_the_one_held_comes_back`
+
+### PTY-016 Giving the item it holds, or none, does nothing; an egg holds nothing
+
+- **Given** Pichu holding a Potion, **when** it is given a Potion, **then**
+  nothing is said and the bag keeps its Potion.
+- **Given** an egg, **when** it is asked to hold an item, **then** "An Egg
+  cannot hold an item."
+
+Tests: `tests/party/party_screen_test.gd::test_give_the_same_item_or_none_does_nothing_and_an_egg_holds_nothing`
+
+### PTY-017 Take puts the item back in the bag
+
+- **Given** Pichu holding a Potion, **when** Take is chosen, **then**
+  "Received the Potion from Pichu." and the Potion is in the bag.
+
+Tests: `tests/party/party_screen_test.gd::test_take_puts_the_item_back_in_the_bag`
+
+## From the bag
+
+### PTY-018 The bag's Give opens the party to choose who holds the item, then back to the bag
+
+Give is offered for an item that can be held, with a Pokémon not an egg,
+when the game has a party screen.
+
+- **Given** a Potion in the bag, **when** Give is chosen and Pichu
+  confirmed, **then** "Pichu is now holding the Potion.", and the bag
+  shows again.
+
+Tests: `tests/party/party_screen_test.gd::test_the_bag_s_give_opens_the_party_to_choose_who_holds_the_item`,
+`tests/party/party_screen_test.gd::test_give_is_offered_for_an_item_held_with_a_pokemon_not_an_egg_in_the_menu_mode_only`
+
+### PTY-019 There, an egg chosen says so and another may be chosen; cancel gives nothing
+
+- **Given** the bag's Give, **when** an egg is chosen, **then** "An Egg
+  cannot hold an item." and the party screen stays.
+
+Tests: `tests/party/party_screen_test.gd::test_the_bag_s_give_cancelled_gives_nothing_and_an_egg_lets_another_be_chosen`
+
+Why: the reference says it and closes, the item not given; the player
+then has to start again.
+
+### PTY-020 An item used from the bag: each place says Able or Unable; one it can't help is told so, the screen staying
+
+- **Given** a Potion, Pichu at full HP and Eevee hurt, **when** the Potion
+  is used, **then** Pichu's place says "UNABLE!", Eevee's "ABLE!"; on
+  Pichu, "It won't have any effect." and the screen stays; on Eevee, it
+  heals and the screen closes.
+
+Tests: `tests/party/item_use_test.gd::test_the_bag_s_use_opens_the_party_says_who_it_helps_and_uses_it_up`
+
+### PTY-021 With no Pokémon, the item is not used and nothing opens; cancelled, nothing is used
+
+- **Given** an empty party, **when** a Potion is used, **then** "There's
+  no Pokémon." and no screen.
+
+Tests: `tests/party/item_use_test.gd::test_cancelled_nothing_is_used_and_with_no_pokemon_it_says_so`
+
+### PTY-022 An item the party can't use opens no screen
+
+- **Given** an item without a use on a Pokémon, **when** the party screen
+  is opened to use it, **then** it closes at once, logged.
+
+Tests: `tests/party/item_use_test.gd::test_an_item_without_a_use_on_a_pokemon_is_refused_by_the_use_mode`
+
+### PTY-023 A TM's places say Able, Unable or Learned
+
+- **Given** TM01 Work Up, **when** it is used, **then** a Pokémon that can
+  learn it says "ABLE!", one that can't "UNABLE!", one that knows it
+  "LEARNED".
+
+Tests: `tests/party/item_use_test.gd::test_the_party_says_able_unable_learned_and_stays_open_after_a_tm`
+
+### PTY-024 After a TM or a stone worked, the screen stays while the bag holds one more
+
+Its places are told again.
+
+- **Given** two Thunder Stones, **when** one makes Pichu evolve, **then**
+  the screen stays, its notes told again; with the last one used, it
+  closes.
+
+Tests: `tests/party/item_use_test.gd::test_the_party_says_able_unable_learned_and_stays_open_after_a_tm`,
+`tests/party/item_use_test.gd::test_a_consumed_tm_stays_while_one_is_left_and_closes_with_the_last`,
+`tests/party/item_use_test.gd::test_the_party_says_who_a_stone_works_on_and_stays_while_one_is_left`
+
+Why: the reference always closes back to the bag, so a second Pokémon
+can't be chosen.
+
+### PTY-025 An item for a move asks the move on the summary; cancelled, back to the party
+
+Without a summary screen, no move can be chosen: nothing is used.
+
+- **Given** an Ether and a summary screen, **when** it is used on Pichu,
+  **then** Pichu's summary asks which move; a full one is refused; cancel
+  goes back to the party, nothing used.
+
+Tests: `tests/party/item_use_test.gd::test_a_move_is_chosen_on_the_summary_one_it_cannot_help_said_and_cancel_goes_back`,
+`tests/party/item_use_test.gd::test_without_a_summary_screen_no_move_is_chosen_and_nothing_used`
+
+## For scripts
+
+### PTY-026 `choose()` gives the index chosen, into the chosen value; -1 cancelled
+
+"Choose a Pokémon."; confirm offers Select and Cancel.
+
+- **Given** two Pokémon, **when** a script chooses and the player selects
+  the second, **then** it gets 1 and `party_chosen` is 1; cancelled, -1.
+
+Tests: `tests/party/party_screen_test.gd::test_choose_selects_a_pokemon_into_the_chosen_value_or_cancels_with_none`
+
+### PTY-027 With `leave` false, cancel does not close the screen
+
+- **Given** `choose({"leave": false})`, **when** cancel is pressed,
+  **then** the screen stays.
+
+Tests: `tests/party/party_screen_test.gd::test_choose_without_leave_keeps_cancel_from_closing`
+
+### PTY-028 A team is entered in order, banned species refused, validated at its count only
+
+Each place says Not entered, its rank, or Banned.
+
+- **Given** a team of 2, Eevee excluded, **when** the player validates
+  with one entered, **then** "Two Pokémon are needed." and the screen
+  stays; with two, it closes and `chosen_team()` gives them in the order
+  entered.
+
+Tests: `tests/party/party_screen_test.gd::test_a_team_is_entered_in_order_withdrawn_banned_and_validated_at_its_count`
+
+### PTY-029 A full team refuses one more; a team cancelled is none
+
+- **Given** a team of 1 entered, **when** another is entered, **then**
+  "No more than one Pokémon may enter."; cancelled, `chosen_team()` is
+  empty.
+
+Tests: `tests/party/party_screen_test.gd::test_a_full_team_refuses_one_more_and_a_team_cancelled_is_none`
+
+### PTY-030 A team of a count past 1 to 6 is refused, logged
+
+- **Given** a team of 7 asked, **when** the script chooses, **then** it
+  gets -1 and the log says so.
+
+Tests: `tests/party/party_screen_test.gd::test_a_team_of_no_pokemon_or_more_than_six_is_refused`
+
+### PTY-031 In a Studio project, `call_party_menu` chooses into its variable, or a team into `temp_team`
+
+The script waits for the screen. `:select` makes a team of variable 6's
+count, species excluded by Studio's numbers; the modes not handled yet are
+logged, the variable -1.
+
+- **Given** `call_party_menu(45)`, **when** the second Pokémon is
+  selected, **then** variable 45 is 1 and the script goes on.
+
+Tests: `tests/studio/script_context_party_test.gd::test_call_party_menu_chooses_into_its_variable_and_the_list_waits`,
+`tests/studio/script_context_party_test.gd::test_call_party_menu_s_select_makes_a_team_of_variable_6_s_count_in_game_temp`,
+`tests/studio/script_context_party_test.gd::test_call_party_menu_s_other_modes_are_told_not_handled`
+
+## In a battle
+
+### PTY-032 In a battle, Switch alone; the one out, a fainted one and an egg are refused, each said
+
+The party keeps its order.
+
+- **Given** the first Pokémon out, **when** Switch is chosen on it,
+  **then** "Pichu is already in battle!"; on a fainted one "Eevee has no
+  energy left to battle!"; on an egg "An Egg can't battle!".
+
+Tests: `tests/party/party_screen_test.gd::test_the_battle_mode_sends_one_refusing_an_egg_one_fainted_and_the_one_out`
+
+### PTY-033 A screen that can't be left names no cancel key
+
+- **Given** a fainted Pokémon to replace, **when** the party screen opens,
+  **then** its keys say "Confirm: choose", and cancel does nothing.
+
+Tests: `tests/party/party_screen_test.gd::test_the_battle_mode_sends_one_refusing_an_egg_one_fainted_and_the_one_out`
+
+Why: the reference still shows its cancel key there, which only buzzes.
+
+### PTY-034 An item in a battle: places noted, a refusal said, the move chosen among the battle's moves
+
+Nothing is used on the screen: the battle uses it.
+
+- **Given** an Ether in a battle, **when** Pichu is chosen, **then** its
+  summary shows the battle's moves, the cursor on the one it can help; the
+  move chosen is handed back, its PP untouched.
+
+Tests: `tests/party/party_screen_test.gd::test_the_battle_item_mode_notes_who_can_take_it_says_a_refusal_and_asks_the_move`
+
+## The summary
+
+### PTY-035 Its top shows the picture, name, gender, ball, and marks for shiny, Pokérus and status
+
+Pokérus infected or cured.
+
+- **Given** Pichu infected by Pokérus, burnt, **when** its summary opens,
+  **then** "Poké Ball  PKRS  BRN"; cured, "PKRS ✓"; shiny, "★".
+
+Tests: `tests/party/summary_screen_test.gd::test_memo_shows_where_it_comes_from_its_level_and_its_memo`,
+`tests/party/summary_screen_test.gd::test_the_level_limit_needs_nothing_more_and_a_cured_pokemon_says_so`,
+`tests/party/summary_screen_test.gd::test_a_shiny_one_is_marked_and_a_species_naming_its_gender_shows_no_sign`
+
+### PTY-036 A species whose name says its gender shows no gender sign
+
+The `summary` config's `gender_in_name`.
+
+- **Given** Pichu named in `gender_in_name`, **when** a male Pichu's
+  summary opens, **then** no sign.
+
+Tests: `tests/party/summary_screen_test.gd::test_a_shiny_one_is_marked_and_a_species_naming_its_gender_shows_no_sign`
+
+### PTY-037 Memo says where the Pokémon comes from, its level, experience and item, then its memo
+
+Its number is the one of the Pokédex shown, 000 if it is not in it; the
+memo says when, where and at what level it was met.
+
+- **Given** Pichu caught on Route 1 at level 5, **when** its Memo shows,
+  **then** "Dex No. 172", its trainer, id, experience, what the next level
+  needs, its item, and "We first met one another on …, and it was Route 1!
+  At the time, this Pokémon was Lv. 5."
+
+Tests: `tests/party/summary_screen_test.gd::test_memo_shows_where_it_comes_from_its_level_and_its_memo`,
+`tests/party/summary_screen_test.gd::test_its_number_is_the_shown_pokedex_s_and_000_when_not_in_it`
+
+### PTY-038 The memo's date is the day on the player's machine
+
+- **Given** a Pokémon caught at 23:30 in Greenwich, **when** its memo
+  shows, **then** its date is the machine's day there.
+
+Tests: `tests/party/summary_screen_test.gd::test_the_memo_s_date_is_the_machine_s_day`
+
+### PTY-039 At the level limit, nothing more is needed for the next level
+
+- **Given** a level 100 Pokémon, **when** its Memo shows, **then** To Next
+  Lv. is 0, the bar full.
+
+Tests: `tests/party/summary_screen_test.gd::test_the_level_limit_needs_nothing_more_and_a_cured_pokemon_says_so`
+
+### PTY-040 An egg shows its picture, name and ball, says how close it is to hatching, and stays on Memo
+
+- **Given** an egg 1280 steps from hatching, **when** its summary opens,
+  **then** "Egg" and "Sounds can be heard coming from inside! It will hatch
+  soon!", and left or right keep Memo.
+
+Tests: `tests/party/summary_screen_test.gd::test_an_egg_says_how_close_it_is_to_hatching_and_stays_on_memo`
+
+### PTY-041 Stats show its nature, the stat it raises and the one it lowers marked, EVs, IVs and its ability
+
+- **Given** a Lonely Pichu, **when** Stats shows, **then** "Attack ▲" in
+  the raised colour, "Defense ▼" in the lowered one, each stat's EV and IV,
+  "Ability : Static" and its description.
+
+Tests: `tests/party/summary_screen_test.gd::test_stats_mark_the_nature_s_stats_and_show_the_ability`
+
+### PTY-042 Moves show each move's type and PP, and the details of the one under the cursor
+
+Category, power, accuracy (`---` for 0) and description, picking or not.
+
+- **Given** Pichu knowing Cut and Growl, **when** Moves shows, **then**
+  Cut's category, power 50, accuracy 95 and description; on Growl, power
+  and accuracy "---".
+
+Tests: `tests/party/summary_screen_test.gd::test_moves_show_their_pp_and_the_one_under_the_cursor`
+
+Why: the reference shows the details only while moves are picked.
+
+### PTY-043 Confirm picks moves: one held, then another swaps them; cancel lets go, then stops picking
+
+The Pokémon and the page stay while picking.
+
+- **Given** Cut, Growl and Tackle, **when** Cut is held then Tackle
+  confirmed, **then** Tackle, Growl, Cut.
+
+Tests: `tests/party/summary_screen_test.gd::test_moves_are_picked_and_swapped_cancel_letting_go_then_stopping`
+
+### PTY-044 The move cursor wraps as the reference's
+
+- **Given** three moves, **when** left is pressed on the first, **then**
+  the cursor is on the third.
+
+Tests: `tests/party/summary_screen_test.gd::test_the_move_cursor_wraps_as_the_reference_s`
+
+### PTY-045 Up and down show the list's other Pokémon, round; each one's cry plays, never an egg's
+
+An egg shows Memo. Alone in its list, up and down do nothing.
+
+- **Given** Pichu and an egg, **when** down is pressed on Stats, **then**
+  the egg on Memo, no cry; down again, Pichu and its cry.
+
+Tests: `tests/party/summary_screen_test.gd::test_up_and_down_show_the_list_s_other_pokemon_an_egg_on_memo`,
+`tests/party/summary_screen_test.gd::test_its_cry_plays_on_opening_and_on_each_other_pokemon_never_an_egg_s`
+
+### PTY-046 Left and right turn the pages round; the keys' line names where they lead
+
+- **Given** Memo shown, **when** right is pressed three times, **then**
+  Stats, Moves, Memo; on Memo the keys say "< Moves  Stats >".
+
+Tests: `tests/party/summary_screen_test.gd::test_the_pages_turn_round_and_the_keys_name_where_they_lead`
+
+## Contest and ribbons
+
+### PTY-047 The Contest and Ribbons pages show only as the config says, never in a battle
+
+Off by default.
+
+- **Given** both pages on, **when** right is pressed from Memo, **then**
+  Stats, Moves, Contest, Ribbons, Memo; opened from a battle, Memo, Stats,
+  Moves only.
+
+Tests: `tests/party/summary_contest_test.gd::test_the_config_shows_the_contest_and_ribbons_pages_never_in_a_battle`,
+`tests/party/summary_contest_test.gd::test_the_pages_turn_through_contest_and_ribbons_and_a_battle_skips_them`,
+`tests/party/summary_contest_test.gd::test_the_party_screen_opens_it_as_in_a_battle_from_its_battle_modes`
+
+### PTY-048 In a Studio project, the pages follow Studio's settings
+
+- **Given** Studio's `showRibbonsSummaryPage` on and
+  `showContestSummaryPage` off, **when** the project is read, **then** the
+  summary shows Ribbons, not Contest.
+
+Tests: `tests/studio/layer_test.gd::test_studio_s_ribbons_and_summary_pages_are_the_engine_s`,
+`tests/studio/data_import_test.gd::test_the_summary_s_config_as_studio_s_settings_unless_the_game_has_its_own`
+
+### PTY-049 Contest shows each move's condition, and the Pokémon's five conditions and sheen
+
+A move of no condition shows none.
+
+- **Given** Pichu Cool 12, Cute 255, **when** Contest shows, **then** Cut
+  "COOL", Growl "CUTE", and its conditions and sheen.
+
+Tests: `tests/party/summary_contest_test.gd::test_the_contest_page_shows_the_conditions_and_the_moves_kinds`,
+`tests/party/summary_contest_test.gd::test_a_move_of_no_contest_condition_shows_no_word`
+
+### PTY-050 Picking on Contest shows a move's appeal, jamming and contest text, with the Moves page's cursor
+
+- **Given** Contest, **when** Growl is picked, **then** "Appeal 2",
+  "Jamming 3" and its contest text; back on Moves, the cursor is on Growl.
+
+Tests: `tests/party/summary_contest_test.gd::test_picking_on_contest_shows_the_move_s_appeal_jamming_and_contest_text`
+
+Why: the reference keeps a cursor a page.
+
+### PTY-051 Ribbons show twelve at a time; confirm picks the first; with none, it says so and confirm buzzes
+
+With no ribbon, the keys name no select.
+
+- **Given** no ribbon, **when** Ribbons shows, **then** "No ribbons to
+  display.", and confirm plays the buzzer alone.
+- **Given** 13 ribbons, **when** Ribbons shows, **then** twelve; confirm
+  picks the first, its name, description and title line shown.
+
+Tests: `tests/party/summary_contest_test.gd::test_no_ribbon_says_so_and_confirm_buzzes_without_the_key_s_sound`,
+`tests/party/summary_contest_test.gd::test_the_ribbons_show_twelve_at_a_time_and_confirm_picks_the_first`
+
+Why: the reference names its select key with no ribbon, which only
+sounds; keys that do nothing are hidden. Chosen by Ludovic, 2026-12-02.
+
+### PTY-052 The ribbon cursor moves by one and by a row, kept within the ribbons; silent when it can't move
+
+The rows shown follow it a row at a time.
+
+- **Given** 14 ribbons picked on the first, **when** left is pressed,
+  **then** it stays, silent; down to the third row, the rows shown go a row
+  on.
+
+Tests: `tests/party/summary_contest_test.gd::test_the_ribbon_cursor_moves_by_one_and_by_a_row_kept_within_the_ribbons`,
+`tests/party/summary_contest_test.gd::test_a_ribbon_cursor_that_cannot_move_is_silent`,
+`tests/party/summary_contest_test.gd::test_the_rows_shown_follow_the_cursor_a_row_at_a_time`
+
+Why: the reference sounds the cursor even when it does not move.
+
+### PTY-053 Confirm on a ribbon makes it the Pokémon's title, and takes it back
+
+A ribbon that gives no title buzzes, its title key hidden.
+
+- **Given** the Champion Ribbon picked, **when** confirm is pressed,
+  **then** "Pichu the Champion" is its title; pressed again, none.
+
+Tests: `tests/party/summary_contest_test.gd::test_confirm_gives_the_ribbon_s_title_and_takes_it_back`,
+`tests/party/summary_contest_test.gd::test_a_ribbon_without_a_title_says_so_hides_the_key_and_buzzes`
+
+### PTY-054 An unknown ribbon shows its id; cancel stops picking
+
+- **Given** a Pokémon wearing `lost`, unknown, **when** Ribbons shows,
+  **then** "lost".
+
+Tests: `tests/party/summary_contest_test.gd::test_cancel_stops_picking_and_an_unknown_ribbon_shows_its_id`
+
+## Choosing a move for an item
+
+### PTY-055 The summary shows Moves alone, the Pokémon alone, the question and cancel
+
+Left, right, up and down move the cursor, never a page or a Pokémon.
+Confirm closes with the move under the cursor, none swapped; cancel with
+none.
+
+- **Given** "Restore PP to which move?", **when** Growl is confirmed,
+  **then** the summary closes with move 1, the moves in their order.
+
+Tests: `tests/party/summary_move_choice_test.gd::test_it_shows_moves_alone_the_pokemon_alone_the_question_and_cancel`,
+`tests/party/summary_move_choice_test.gd::test_confirm_closes_with_the_move_under_the_cursor_none_swapped`,
+`tests/party/summary_move_choice_test.gd::test_cancel_closes_with_no_move`,
+`tests/party/summary_move_choice_test.gd::test_any_move_is_taken_unless_said`
+
+### PTY-056 The cursor opens on the first move the item helps
+
+- **Given** an Ether that can help the second move only, **when** the
+  summary opens, **then** the cursor is on the second.
+
+Tests: `tests/party/summary_move_choice_test.gd::test_the_cursor_opens_on_the_first_move_the_item_helps`
+
+Why: the reference opens on the first move.
+
+### PTY-057 A move the item can't help is refused, the summary staying
+
+With no move at all, confirm refuses.
+
+- **Given** the cursor on a move whose PP are full, **when** confirm is
+  pressed, **then** "It won't have any effect." and the summary stays.
+
+Tests: `tests/party/summary_move_choice_test.gd::test_a_move_the_item_cannot_help_is_said_and_the_summary_stays`,
+`tests/party/summary_move_choice_test.gd::test_without_a_move_confirm_refuses`
+
+Why: the moves it can't help can't be hidden on the page, unlike the
+party's choices; they are refused, as the reference does.
+
+### PTY-058 Moves given are shown in place of the Pokémon's, which stay untouched
+
+- **Given** a battle's Tackle at 4/35 PP, **when** the summary opens with
+  it, **then** it shows "PP 4/35", and the Pokémon still knows Cut.
+
+Tests: `tests/party/summary_move_choice_test.gd::test_the_moves_given_are_shown_the_pokemon_s_own_untouched`
