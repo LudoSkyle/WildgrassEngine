@@ -188,6 +188,10 @@ static func add_shadow(text: Control, look: WgStudioLookConfig) -> void:
 		copy.offset_top += offset.y
 		copy.offset_bottom += offset.y
 		copy.show_behind_parent = true
+		# Seen through the text's own fade, never a fade of its own: a box
+		# fading in gives its text a modulate that a copy made then keeps.
+		copy.modulate = Color.WHITE
+		copy.self_modulate = Color.WHITE
 		copy.material = colored
 		copy.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
 		text.add_child(copy)

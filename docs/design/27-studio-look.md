@@ -32,7 +32,10 @@ fonts by id: a file of `Fonts/`, a size, a line height. Id 0 (PokemonDS,
   the diagonal, and grows it by a pixel unless told not to; the Studio
   layer's texts keep it ungrown and put two copies behind, in the shadow's
   color whatever the text's own (`add_shadow()`): the message, the
-  speaker's name, the choices, the menu's buttons.
+  speaker's name, the choices, the menu's buttons. The copies take no fade
+  of their own, only their text's: made as the message box fades in, they
+  were kept unseen until 09/12 (measured on Studio's picture of the money
+  NPC's message: now the same, pixel by pixel).
 
 ### Windowskins
 
