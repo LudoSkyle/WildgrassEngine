@@ -17,6 +17,7 @@ const ROLES: Dictionary[String, String] = {
 	"decision": "confirm",
 	"receiveItem": "item",
 	"receiveKeyItem": "key_item",
+	"receiveBerry": "berry",
 	"baseWildBattle": "wild_battle",
 	"baseWildDefeat": "wild_victory",
 	"baseTrainerBattle": "trainer_battle",
@@ -33,6 +34,9 @@ const ROLES: Dictionary[String, String] = {
 ## The sound a Pokémon fainting makes: not in the sound design, the
 ## reference plays this one.
 const FAINT_SOUND := "audio/se/Down"
+## The jingle of a TM received: not in the sound design, the reference
+## plays this file.
+const TM_SOUND := "audio/me/rosa_tmobtained.ogg"
 ## The sounds of a ball thrown (feature 33): not in the sound design, the
 ## reference plays these files; a knocked away ball bounces.
 const BALL_SOUNDS: Dictionary[String, Dictionary] = {
@@ -152,6 +156,10 @@ static func named_sounds(design: Dictionary, played: Callable) -> Dictionary:
 		var faint: String = played.call("effect", FAINT_SOUND)
 		if not faint.is_empty():
 			sounds["faint"] = {"kind": "effect", "name": faint, "volume": 100.0, "pitch": 100.0}
+	if not sounds.has("tm"):
+		var tm: String = played.call("jingle", TM_SOUND)
+		if not tm.is_empty():
+			sounds["tm"] = {"kind": "jingle", "name": tm, "volume": 100.0, "pitch": 100.0}
 	for role: String in BALL_SOUNDS:
 		if sounds.has(role):
 			continue

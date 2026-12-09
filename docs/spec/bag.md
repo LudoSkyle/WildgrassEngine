@@ -128,13 +128,26 @@ Tests: `tests/bag/bag_test.gd::test_what_the_player_receives_is_announced_and_a_
 Why: one way to put an item in the bag (`bag.receive`); a script's
 `give_item` is no second one.
 
-### BAG-011 A gift plays its jingle, `key_item` for a pocket that reveals, and the message waits for it
+### BAG-011 A gift plays its jingle, `key_item`, `tm` or `berry` by the item, and the message waits for it
+
+As the reference picks it: `key_item` for a pocket that reveals, else
+`tm` for an item of kind `tech`, else `berry` for a berry (its `data`
+has a `berry`), else `item`. A role the game names no sound for
+plays `item`.
 
 - **Given** "Here.[give=potion]", **when** it is written, **then** `item`
   plays and the message stays open until it ends; a Bell of Key Items
   received plays `key_item`, not `item`.
+- **Given** a TM, an Oran Berry in Items, a Bell of Key Items of kind
+  `tech` with berry data, **when** each is received, **then** `tm`,
+  `berry`, `key_item` play; with no `tm` nor `berry` sound named, the TM
+  and the berry play `item`.
 
-Tests: `tests/audio/roles_test.gd::test_an_item_given_plays_its_jingle_and_the_message_waits_for_it`
+Tests: `tests/audio/roles_test.gd::test_an_item_given_plays_its_jingle_and_the_message_waits_for_it`,
+`tests/audio/roles_test.gd::test_a_tm_and_a_berry_given_play_their_own_jingle_else_the_item_s`
+
+Why: a game that names only `item` keeps a jingle for every gift, where
+the reference plays nothing for a role left empty.
 
 ### BAG-012 Items count for quests; a quest's earning that would not fit stays to claim
 
@@ -697,8 +710,13 @@ berry's most.
 
 ### BAG-052 A grown tree's berries go to the bag and the soil is left; a bag too full takes none
 
+Put in the bag silently (`bag.add`, no `given`, no jingle), as the
+reference: the script that harvests says it and plays its own jingle
+(Studio's tree plays `Obtained a Berry!` itself).
+
 - **Given** a grown Oran Berry never watered, **when** it is taken,
-  **then** 2 berries are in the bag and the soil is empty.
+  **then** 2 berries are in the bag, the soil is empty, and `given` is
+  not emitted.
 - **Given** 9 Oran Berries held of 10, **when** a grown tree is taken,
   **then** -1, none added, and the tree stays grown.
 

@@ -8,7 +8,7 @@ This page covers putting items in the bag and taking them out, items lying on a 
 
 - **All or nothing.** Giving three Potions to a full bag gives none and says false; taking five from three takes none.
 - An item fits up to the bag config's `max_count` (99; 0: no limit). An item not `consumed` that does not `stack` fits once.
-- **Receiving is giving with a voice.** `receive()` adds, then emits `given`: the jingle `item` plays (`key_item` for a pocket that `reveal`s), and a message shown waits for it. `add()` adds silently.
+- **Receiving is giving with a voice.** `receive()` adds, then emits `given`: the jingle `item` plays (`key_item` for a pocket that `reveal`s, `tm` for a TM, `berry` for a berry), and a message shown waits for it. `add()` adds silently.
 - Every item that enters the bag counts toward quests' `obtain_item` objectives (see [Set up a quest](Set-up-a-quest)).
 - Money stays between 0 and the bag config's `max_money` (999999).
 
@@ -17,7 +17,7 @@ This page covers putting items in the bag and taking them out, items lying on a 
 | What | Where | Format |
 |---|---|---|
 | The limits | `res://config/bag.json` | `max_count`, `max_money`, `reveal_seconds` (see [Set up the bag](Set-up-the-bag)) |
-| The jingles | `res://config/audio.json` | roles `item`, `key_item` (see [Play music and sounds](Play-music-and-sounds)) |
+| The jingles | `res://config/audio.json` | roles `item`, `key_item`, `tm`, `berry` (see [Play music and sounds](Play-music-and-sounds)) |
 | An item on a map | the map scene, under its `Entities` node | a `WgItemBall` node |
 | The words of an item ball | your translations | keys `wg.item.found`, `wg.item.no_room` |
 | The key item shown | screen `item_reveal` | `WgItemReveal`, `res://addons/wildgrass/bag/item_reveal.tscn` |

@@ -180,14 +180,25 @@ func _on_written(_slot: int) -> void:
 	play(&"save")
 
 
-## An item given plays `key_item` for a pocket that reveals, else `item`; the
-## message waits for it.
+## An item given plays its jingle (`_item_jingle()`); the message waits for it.
 func _on_given(id: StringName, _count: int) -> void:
+	_hold_for(_item_jingle(id))
+
+
+## The role an item given plays, as the reference picks it: `key_item` for a
+## pocket that reveals, `tm` for a TM, `berry` for a berry, else `item`;
+## `item` too for a role the game names no sound for.
+func _item_jingle(id: StringName) -> StringName:
 	var item: WgItem = _items.item(id)
-	var reveals: bool = (
-		item != null and _items.bag_config().pocket(item.pocket).get("reveal", false)
-	)
-	_hold_for(&"key_item" if reveals else &"item")
+	var role := &"item"
+	if _items.bag_config().pocket(item.pocket).get("reveal", false):
+		role = &"key_item"
+	elif item.kind == &"tech":
+		role = &"tm"
+	elif item.data.get("berry") is Dictionary:
+		role = &"berry"
+	var sound: Dictionary = config().sounds.get(str(role), {})
+	return role if not str(sound.get("name", "")).is_empty() else &"item"
 
 
 func _jingle_tag(value: String) -> void:

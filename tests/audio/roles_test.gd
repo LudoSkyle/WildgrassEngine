@@ -15,7 +15,7 @@ func before_test() -> void:
 	for role: String in ["cursor", "confirm", "cancel", "menu", "bump", "jump", "door", "bell"]:
 		_paths[_wav("audio/effects/%s.wav" % role, 0.5)] = role
 		sounds[role] = {"kind": "effect", "name": role}
-	for role: String in ["save", "item", "key_item", "fanfare"]:
+	for role: String in ["save", "item", "key_item", "tm", "berry", "fanfare"]:
 		_paths[_wav("audio/jingles/%s.wav" % role, 0.3)] = role
 		sounds[role] = {"kind": "jingle", "name": role}
 	sounds.erase("bell")
@@ -137,6 +137,42 @@ func test_an_item_given_plays_its_jingle_and_the_message_waits_for_it() -> void:
 	_world.bag.receive(&"bell")
 	assert_array(_played()).contains(["key_item"])
 	assert_array(_played()).not_contains(["item"])
+
+
+func test_a_tm_and_a_berry_given_play_their_own_jingle_else_the_item_s() -> void:
+	_world.sandbox.write_json(
+		"config/bag.json",
+		{
+			"pockets":
+			[{"id": "items"}, {"id": "tms"}, {"id": "berries"}, {"id": "keys", "reveal": true}]
+		}
+	)
+	# A pocket that reveals first; a berry is one by its data, in any pocket.
+	for spec: Array in [
+		[&"tm01", &"tech", &"tms", {}],
+		[&"oran_berry", &"heal", &"items", {"berry": {"growth_hours": 16.0}}],
+		[&"bell", &"tech", &"keys", {"berry": {}}],
+		[&"tonic", &"", &"berries", {"berry": "none"}],
+	]:
+		var item := WgItem.new()
+		item.id = spec[0]
+		item.kind = spec[1]
+		item.pocket = spec[2]
+		item.data = spec[3]
+		_world.items.register(item)
+	var roles: Array[String] = []
+	for id: StringName in [&"tm01", &"oran_berry", &"bell", &"tonic"]:
+		_world.bag.receive(id)
+		roles.append_array(_played())
+		_world.audio.jingle_player.stop()
+	assert_array(roles).is_equal(["tm", "berry", "key_item", "item"])
+	var sounds := _world.audio.config().sounds
+	sounds["tm"]["name"] = ""
+	sounds.erase("berry")
+	for id: StringName in [&"tm01", &"oran_berry"]:
+		_world.bag.receive(id)
+		assert_array(_played()).is_equal(["item"])
+		_world.audio.jingle_player.stop()
 
 
 func test_the_jingle_and_sound_tags_of_a_message() -> void:
