@@ -389,21 +389,18 @@ func player_spotted(reach: int) -> bool:
 ## to fight, whom no battle could start (the reference's sees it again and
 ## again).
 func trainer_spotted(reach: int) -> bool:
-	return sees_player(reach) and _can_fight()
+	return sees_player(reach, 0, null, true)
 
 
 ## True if this event sees the player within `reach` cells ahead, in a band
 ## `side` cells wide on each side; then Studio's appearance common event
 ## starts (`player_spotted_rect?`).
 func player_spotted_rect(reach: int, side: int) -> bool:
-	var seen := sees_player(reach, side)
-	if seen:
-		start_common(APPEARANCE)
-	return seen
+	return _spotted_rect(reach, side, false)
 
 
 func trainer_spotted_rect(reach: int, side: int) -> bool:
-	return _can_fight() and player_spotted_rect(reach, side)
+	return _spotted_rect(reach, side, true)
 
 
 ## `player_spotted_directional?(up: 3, down: 4…)`: the reach of this event's
@@ -749,9 +746,13 @@ func emotion_on_multiple_npc(
 
 
 ## This event, or in a route's step the character moving, as Studio's.
-## True if the party has a Pokémon able to fight, or there is no party.
-func _can_fight() -> bool:
-	return party == null or party.first_alive() != null
+## `player_spotted_rect`, `trainer_spotted_rect`: seen in the band, then
+## Studio's appearance common event.
+func _spotted_rect(reach: int, side: int, able_to_fight: bool) -> bool:
+	var seen := sees_player(reach, side, null, able_to_fight)
+	if seen:
+		start_common(APPEARANCE)
+	return seen
 
 
 func _self_character() -> _StudioCharacter:

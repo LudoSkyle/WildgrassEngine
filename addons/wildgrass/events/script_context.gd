@@ -159,9 +159,10 @@ func next_message_asks(choices: Array, answered: Callable, cancel := -1) -> void
 
 
 ## True if `watcher` (this event by default) sees the player within `reach`
-## cells ahead, nothing between them; `side`: in a band that wide.
-func sees_player(reach: int, side := 0, watcher: WgWalker = null) -> bool:
-	return bool(_events().sight.sees_player(_watcher(watcher), reach, side))
+## cells ahead, nothing between them; `side`: in a band that wide;
+## `able_to_fight`: only a player with a Pokémon able to fight.
+func sees_player(reach: int, side := 0, watcher: WgWalker = null, able_to_fight := false) -> bool:
+	return bool(_events().sight.sees_player(_watcher(watcher), reach, side, able_to_fight))
 
 
 ## True if the player is on the line `direction` from `watcher` (this event

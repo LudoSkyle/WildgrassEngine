@@ -16,15 +16,21 @@ func _init(service: WgEventsService) -> void:
 ## player's line clear, then nothing in the way ahead on it before the
 ## player. Walls and characters stop it, the watcher's going through or
 ## not (step 7d). The action key, pressed by the player facing it, is seen
-## too. A player with no Pokémon able to fight is seen, as the reference's:
-## an event may stop one that has none.
-func sees_player(watcher: WgWalker, reach: int, side := 0) -> bool:
+## too. A player with no Pokémon able to fight is seen, as the reference's
+## (an event may stop one that has none), unless `able_to_fight`: a
+## trainer's sight, no battle could start.
+func sees_player(watcher: WgWalker, reach: int, side := 0, able_to_fight := false) -> bool:
 	var events := _events()
 	var player := events.maps.traveller as WgWalker
 	if player == null or watcher == null or player == watcher:
 		return false
 	var off := player.cell - watcher.cell
-	if absi(off.x) > reach or absi(off.y) > reach or watcher.level != player.level:
+	if (
+		absi(off.x) > reach
+		or absi(off.y) > reach
+		or watcher.level != player.level
+		or (able_to_fight and not _able(events.party))
+	):
 		return false
 	if Input.is_action_just_pressed(&"ui_accept") and player.cell + player.facing == watcher.cell:
 		return true
@@ -72,6 +78,11 @@ func player_in_rect(watcher: WgWalker, size: Vector2i) -> bool:
 func player_in_circle(watcher: WgWalker, distance_squared: int) -> bool:
 	var off: Variant = _player_offset(watcher)
 	return off != null and off.x * off.x + off.y * off.y <= distance_squared
+
+
+## True if `party` has a Pokémon able to fight, or there is no party.
+static func _able(party: WgPartyService) -> bool:
+	return party == null or party.first_alive() != null
 
 
 ## The player's cell less `watcher`'s, or null if either is missing.

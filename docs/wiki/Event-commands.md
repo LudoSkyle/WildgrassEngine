@@ -89,7 +89,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `ITEM` | `item` | the bag holds the item |
 | `KEY` | `action` | the input action is held |
 | `STORY` | `condition` | a story condition holds (`bell_told, !bell_hung`) |
-| `PLAYER_SEEN` | `number`, `reach`, `reaches`, `side`, `then_common` | character `number` sees the player within `reach` cells ahead, nothing between them (`reaches`: one reach per facing, down, left, right, up; `side`: a band that wide on each side, the way across to the player's line clear too). Walls and characters stop the sight, the character going through them or not. Then common event `then_common` starts, if not 0 |
+| `PLAYER_SEEN` | `number`, `reach`, `reaches`, `side`, `able_to_fight`, `then_common` | character `number` (0: this event; 1 by default) sees the player within `reach` cells ahead and aside, nothing between them (`reaches`: one reach per facing, down, left, right, up; `side`: a band that wide on each side, the way across to the player's line clear too). Walls and characters stop the sight, the character going through them or not. `able_to_fight`: only a player with a Pokémon able to fight (a trainer's sight). Then common event `then_common` starts, if not 0 |
 | `PLAYER_IN_LINE` | `number`, `reach`, `direction` | the player is on the line `direction` from character `number`, at most `reach` cells, whatever stands between |
 | `PLAYER_IN_RECT` | `number`, `size` | the player is at most `size.x` cells across and `size.y` along from character `number` |
 | `PLAYER_IN_CIRCLE` | `number`, `value` | the player's distance to character `number`, squared, is at most `value` |

@@ -150,11 +150,32 @@ func test_a_band_sees_the_player_aside_and_starts_its_common_event() -> void:
 	assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4, "side": 1}), watcher)).is_false()
 
 
-func test_a_player_with_no_pokemon_able_to_fight_is_seen() -> void:
+func test_a_player_with_no_pokemon_able_to_fight_is_seen_but_not_by_a_trainer() -> void:
 	# An event may stop a player that has none, as the reference's.
 	var fainted := WgPokemon.new()
 	_world.party.add(fainted)
-	assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4}), _watcher(Vector2i(5, 2)))).is_true()
+	var watcher := _watcher(Vector2i(5, 2))
+	assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4}), watcher)).is_true()
+	# A trainer's sight: no battle could start, nothing seen, nothing started.
+	var trainer := _if(K.PLAYER_SEEN, {"reach": 4, "able_to_fight": true, "then_common": 7})
+	assert_bool(_holds(trainer, watcher)).is_false()
+	assert_int(_world.events.commons.wanted).is_equal(0)
+	_at(Vector2i(5, 3))
+	_player.turn(Vector2i.UP)
+	Input.action_press("ui_accept")
+	assert_bool(_holds(trainer, watcher)).override_failure_message("spoken to").is_false()
+	Input.action_release("ui_accept")
+	await get_tree().process_frame
+	# The player receives one: seen.
+	var able := WgPokemon.new()
+	able.hp = 10
+	_world.party.add(able)
+	_at(Vector2i(5, 6))
+	assert_bool(_holds(trainer, watcher)).is_true()
+	assert_int(_world.events.commons.wanted).is_equal(7)
+	# No party at all: seen.
+	_world.events.party = null
+	assert_bool(_holds(trainer, watcher)).is_true()
 
 
 func test_the_action_key_facing_the_watcher_is_seen_from_any_side() -> void:
@@ -228,6 +249,20 @@ func test_conditions_held_together_turned_over_and_a_part_not_read_making_all_fa
 		)
 		. has_size(1)
 	)
+
+
+func test_all_stops_at_its_first_false_term() -> void:
+	# What follows a false term is never read.
+	var watcher := _watcher(Vector2i(5, 2))
+	var off := _if(K.SWITCH, {"number": 2})
+	var seen := _if(K.PLAYER_SEEN, {"reach": 4, "then_common": 7})
+	(
+		assert_bool(_holds(_if(K.ALL, {"terms": [off, seen] as Array[WgEventCommand]}), watcher))
+		. is_false()
+	)
+	assert_int(_world.events.commons.wanted).is_equal(0)
+	assert_bool(_holds(seen, watcher)).is_true()
+	assert_int(_world.events.commons.wanted).is_equal(7)
 
 
 func test_a_cell_and_another_event_s_local_switch() -> void:

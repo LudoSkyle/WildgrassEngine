@@ -74,12 +74,7 @@ func _trainer_event(cell: Vector2i) -> WgEvent:
 	seen.kind = WgEventIf.Kind.PLAYER_SEEN
 	seen.number = 0
 	seen.reach = 4
-	var able := WgEventIf.new()
-	able.kind = WgEventIf.Kind.SCRIPT
-	able.source = "party.first_alive() != null"
-	var watch := WgEventIf.new()
-	watch.kind = WgEventIf.Kind.ALL
-	watch.terms.assign([seen, able])
+	seen.able_to_fight = true
 	var spotted := WgEventSetLocalSwitch.new()
 	spotted.indent = 1
 	var battle := WgEventTrainerBattle.new()
@@ -90,7 +85,7 @@ func _trainer_event(cell: Vector2i) -> WgEvent:
 	# Not event 1: `PLAYER_SEEN` watches this event (0), not the first one.
 	watcher.event_id = 7
 	watcher.pages = [
-		Events.page([watch, spotted], {"trigger": WgEventPage.Trigger.PARALLEL}),
+		Events.page([seen, spotted], {"trigger": WgEventPage.Trigger.PARALLEL}),
 		Events.page(
 			[_sight(), battle], {"condition": "local:A", "trigger": WgEventPage.Trigger.AUTORUN}
 		),
@@ -272,7 +267,7 @@ func test_a_trainer_s_event_sees_walks_up_fights_and_once_beaten_only_talks() ->
 	assert_bool(_world.story.has(_world.story.local(watcher, &"A"))).is_false()
 
 
-func test_a_trainer_s_event_does_not_see_a_player_with_no_pokemon_able_to_fight() -> void:
+func test_a_trainer_sees_a_player_only_once_it_has_a_pokemon_able_to_fight() -> void:
 	_map([], Vector2i(5, 6), Vector2i.LEFT)
 	var fainted := _world.make(&"plainmon", [&"tackle"], 100)
 	fainted.hp = 0
@@ -286,8 +281,8 @@ func test_a_trainer_s_event_does_not_see_a_player_with_no_pokemon_able_to_fight(
 	assert_bool(_world.story.has(spotted)).is_false()
 	assert_object(watcher.page).is_same(watcher.pages[0])
 	assert_array(_world.fake_audio.played).is_empty()
-	# A Pokémon able to fight: seen.
-	fainted.hp = 10
+	# The player receives a Pokémon able to fight: seen.
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	for _step in 3:
 		_world.events.advance(FRAME)
 		await get_tree().process_frame

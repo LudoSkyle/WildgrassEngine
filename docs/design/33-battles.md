@@ -402,7 +402,8 @@ The screen plays the logic's events one after the other:
 - The sample's `play` judge: its four wild scenarios (the grass by day and
   night, the rods, a tool's battle) wait for "appeared"; they play a
   battle instead.
-- The README's "the engine says it appeared until battles come".
+- The wiki page Start a wild battle (it said "the engine says it
+  appeared until battles come").
 
 ### Tests
 
@@ -1031,7 +1032,7 @@ New roles of the `audio` config:
 - The party screen's `battle_item` mode, the bag screen's `battle` mode.
 - `WgServices` gets `boxes`; the save its `boxes` part.
 - `05b-text-keys.md`: the keys above.
-- The README's battle paragraph: the bag and catching.
+- The wiki page Start a wild battle: the bag and catching.
 
 ### The sample
 
@@ -2783,16 +2784,21 @@ player's cell); the reach, the level and the action key as before.
 `PLAYER_SEEN` sees a player with no Pokémon able to fight, as the
 reference's: the same sight stops a player that has none (the sample's
 blocking girl, `player_spotted?(3) && $actors.empty?`). A trainer still
-does not see it, as planned above: its watching page holds a `SCRIPT`
-term too, `party.first_alive() != null`. A trainer's event is three
-pages (wiki: Add a trainer): parallel, `ALL` of `PLAYER_SEEN` and that
-term turning `A` on; `local:A` autorun, the sight and the battle;
-`local:B`, its talk. So `A` is never on without a battle to fight, and
-the reference's endless sight with no Pokémon (its `A` turned off, the
-player seen again) cannot happen. Studio's words do the same:
+does not see it, as planned above: its `PLAYER_SEEN` sets
+`able_to_fight` (the sight's `able_to_fight`, the scripts'
+`sees_player(reach, side, watcher, able_to_fight)`), one option rather
+than a hand-written script term on every trainer. A trainer's event is
+three pages (wiki: Add a trainer): parallel, `PLAYER_SEEN` with
+`able_to_fight` turning `A` on; `local:A` autorun, the sight and the
+battle; `local:B`, its talk. The reference does `A` off at the battle's
+start and sees the player again and again when no battle can start; we
+never turn `A` on then, because a page turning it off would only be
+seen again the next frame: so no endless sight, and the trainer sees
+the player once a Pokémon can fight. Studio's words do the same:
 `player_spotted` sees any player, `trainer_spotted` and
-`trainer_spotted_rect` (the reference's aliases) only one with a Pokémon
-able to fight. The command
+`trainer_spotted_rect` (the reference's aliases) pass `able_to_fight`.
+The party is read after the reach and the level, before the way is
+walked. The command
 runs its parts as a child list (turn, surprise, `WgEventWait`, eye
 music, walk, face, `WgEventSay`); the walk and the turns wait for the
 characters each frame. The eye music: `WgAudioService.play_over(role,
