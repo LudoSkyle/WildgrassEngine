@@ -1,0 +1,474 @@
+# Held items
+
+This page states what the items a Pokémon holds do in battle today, and
+why where they differ from the reference: how an item is found and used
+up, the items of a blow, the moves an item refuses, and the items of the
+turn. The moves that move an item (Thief, Trick, Pluck) and the weather's
+rocks are the moves page's; the abilities that read an item, the
+abilities page's. How to use them: the wiki's
+[Add an item](../wiki/Add-an-item.md),
+[Make an item work in battle](../wiki/Make-an-item-work-in-battle.md) and
+[Write an ability or item effect](../wiki/Write-an-ability-or-item-effect.md).
+How they are built:
+[the design, batch 6f](../design/33-battles.md#batch-6f-held-items).
+
+## An item in battle
+
+### HLD-001 A held item acts through its own effect, asked after the field's and its holder's ability
+
+Made once, and made again when the held item changes; holding nothing,
+none.
+
+- **Given** a Pokémon with Intimidate holding Leftovers, in the rain,
+  **when** its effects are asked, **then** the rain's, then Intimidate's,
+  then the Leftovers'.
+- **Given** the same Pokémon, **when** its item is taken, **then** only
+  its ability is asked.
+
+Tests: `tests/battle/abilities_items_test.gd::test_an_ability_and_an_item_are_their_battler_s_effects_after_the_field_s`,
+`tests/battle/abilities_items_test.gd::test_one_made_once_then_again_when_its_symbol_changes`
+
+### HLD-002 An item the engine has no effect for does nothing in battle; a game's own effect replaces the engine's
+
+- **Given** a Pokémon holding a Potion, **when** its effects are asked,
+  **then** none.
+- **Given** a game that gives Leftovers an effect of its own, **when** the
+  holder's item is asked, **then** the game's effect.
+
+Tests: `tests/battle/abilities_items_test.gd::test_one_the_engine_has_no_effect_for_does_nothing`,
+`tests/battle/abilities_items_test.gd::test_a_game_s_effect_wins_over_the_engine_s_an_unknown_kind_ignored`
+
+### HLD-003 An item's banner shows the item's name over its holder
+
+- **Given** Leftovers held by the player's Pokémon, **when** their banner
+  is shown, **then** an item event for that Pokémon, naming Leftovers.
+
+Tests: `tests/battle/abilities_items_test.gd::test_an_item_s_banner_is_an_item_event_with_its_name`
+
+### HLD-004 Leftovers give back a sixteenth of the max HP at the end of each turn, at least 1, and say so
+
+Not at full HP, nor to a holder fainted or off the field. A foe's are said
+with the wild line.
+
+- **Given** the player's Pokémon below full HP holding Leftovers, **when**
+  the turn ends, **then** it gets back a sixteenth of its max HP, then
+  "{pokemon} restored its health using its Leftovers!".
+- **Given** a holder of 15 max HP, **when** the turn ends, **then** 1 HP.
+
+Tests: `tests/battle/abilities_items_test.gd::test_leftovers_give_back_a_16th_at_the_end_of_turn_said`,
+`tests/battle/abilities_items_test.gd::test_leftovers_at_full_hp_do_nothing_and_give_at_least_1`,
+`tests/battle/abilities_items_test.gd::test_a_foe_s_leftovers_are_said_as_the_wild_one_s`,
+`tests/battle/abilities_items_test.gd::test_leftovers_of_a_fainted_holder_do_nothing`
+
+### HLD-005 An item used up is gone after the battle too; one given in the battle leaves the holder's own to come back
+
+- **Given** a Pokémon holding Leftovers, **when** they are used up,
+  **then** it holds nothing, now and after the battle.
+- **Given** a Pokémon of its own holding Leftovers, given a gem in the
+  battle, **when** the gem is used up, **then** it holds nothing, and
+  Leftovers after the battle.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_use_up_empties_the_item_and_its_own_kept_one`,
+`tests/battle/held_items_blow_test.gd::test_use_up_of_an_item_given_in_battle_keeps_its_own`
+
+### HLD-006 A change of held item is told once to its holder's effects and to those of the Pokémon that made it
+
+- **Given** the foe giving the player's Pokémon Leftovers, **when** the
+  item changes, **then** both Pokémon's effects are told once.
+
+Tests: `tests/battle/abilities_item_change_test.gd::test_change_item_tells_the_holder_s_effects_and_the_launcher_s_once`
+
+## The items of a blow
+
+### HLD-007 Life Orb strengthens its holder's moves by 1.3, a critical hit too
+
+The foe's moves on the holder are left as they are.
+
+- **Given** a Pokémon holding Life Orb, **when** its Tackle's damage is
+  counted, **then** 1.3 times the damage without it, critical or not.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_life_orb_strengthens_the_holder_s_moves_after_the_critical_hit`
+
+### HLD-008 After an action that dealt a blow, a Life Orb costs its holder a tenth of its max HP, once
+
+Said before the next action: "{pokemon} is hurt by its Life Orb!". A
+multi-hit move costs it once. Only a blow dealt to another by one of the
+holder's moves counts, standing or knocked out.
+
+- **Given** a faster holder of Life Orb using Tackle, **when** the turn is
+  played, **then** "used", the blow, a tenth of its max HP lost and its
+  line, then the foe's move.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_life_orb_hurts_its_holder_a_tenth_once_its_action_is_over`,
+`tests/battle/held_items_blow_test.gd::test_life_orb_hurts_once_for_a_multi_hit_move`,
+`tests/battle/held_items_blow_test.gd::test_life_orb_marks_only_another_s_blow_by_the_holder_s_move`
+
+### HLD-009 Life Orb costs nothing with no blow dealt, with Magic Guard, or for a move Sheer Force strengthened
+
+A plain move under Sheer Force, or a move with an added effect without
+it, still costs.
+
+- **Given** a holder using Tackle on a Ghost, **when** it is used,
+  **then** no HP lost.
+- **Given** a holder with Sheer Force using Ember, **when** it hits,
+  **then** no HP lost; Tackle, a tenth.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_life_orb_hurts_nothing_without_a_blow_dealt`,
+`tests/battle/held_items_blow_test.gd::test_life_orb_spares_magic_guard_and_a_sheer_force_boost`
+
+### HLD-010 Life Orb can knock its holder out, but says nothing once its blow won the battle
+
+- **Given** a holder at 1 HP, **when** its blow lands, **then** its Life
+  Orb line, then it faints.
+- **Given** a blow knocking out the last foe, **when** it lands, **then**
+  the holder loses nothing.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_life_orb_can_knock_its_holder_out`,
+`tests/battle/held_items_blow_test.gd::test_life_orb_says_nothing_once_its_blow_won_the_battle`
+
+### HLD-011 A Life Orb's blow is forgotten as its holder leaves the field; a holder off the field or fainted loses nothing
+
+- **Given** a holder that dealt a blow and is switched out, **when** the
+  action ends, **then** it loses nothing.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_life_orb_s_mark_ends_as_its_holder_leaves`
+
+### HLD-012 The Choice items raise one stat by half: Choice Band the Attack, Choice Specs the Special Attack, Choice Scarf the Speed; Assault Vest the Special Defense
+
+Only the holder's, and only that stat.
+
+- **Given** a Pokémon of Attack 120 holding Choice Band, **when** its
+  Attack is read in battle, **then** 180; its other stats as they are.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_the_choice_items_and_assault_vest_raise_one_stat_by_half`
+
+### HLD-013 Wide Lens raises its holder's chance to hit by a tenth
+
+- **Given** a holder of Wide Lens using Tackle, **when** its chance is
+  counted, **then** 110 %; the foe's Tackle, 100 %.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_wide_lens_raises_the_holder_s_chance_to_hit`
+
+### HLD-014 Sea Incense and Sharp Beak strengthen their holder's Water and Flying moves by 1.2, by the type the move is played with
+
+- **Given** a holder of Sea Incense, **when** it uses a move played as
+  Water, **then** its power × 1.2; Tackle, as it is.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_sea_incense_and_sharp_beak_strengthen_their_type_as_played`
+
+Why: the reference reads the move's type from its data, not the type it
+is played with. The engine follows the main games.
+
+### HLD-015 A gem strengthens its holder's first damaging move of its type by 1.3, shows its banner and is used up
+
+The next blow finds no gem.
+
+- **Given** a holder of Electric Gem, **when** its Thunder Shock's damage
+  is counted, **then** the gem's banner, 1.3 times the damage, the gem
+  gone; the next blow, the plain damage.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_the_gem_strengthens_its_first_move_of_its_type_and_is_used_up`
+
+### HLD-016 A gem is kept, and shows nothing, for a move of another type, another's move, or a target its type cannot touch
+
+- **Given** a holder of Electric Gem using Thunder Shock on a Ground type,
+  **when** it is used, **then** no banner, and the gem still held.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_the_gem_is_kept_on_another_type_another_s_move_or_an_immunity`
+
+Why: the reference shows the gem's banner on a miss or a status move,
+without using it up.
+
+### HLD-017 Focus Sash leaves its holder 1 HP against a move's blow that would knock it out from full HP, then is used up
+
+After the HP fall: the item's banner, then "{pokemon} endured the hit!".
+At 1 max HP too.
+
+- **Given** a foe at full HP holding Focus Sash, **when** a blow far
+  stronger than its HP lands, **then** 1 HP left, its banner, "The wild
+  {pokemon} endured the hit!", and the sash gone after the battle.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_focus_sash_leaves_its_holder_1_hp_then_its_banner_words_and_is_used_up`,
+`tests/battle/held_items_blow_test.gd::test_focus_sash_at_1_max_hp_is_used_up_as_it_holds`
+
+### HLD-018 Focus Sash does nothing below full HP, against a blow its holder survives, or against damage that is not a move's
+
+- **Given** a holder of Focus Sash 1 HP below its max, **when** a lethal
+  blow lands, **then** it faints, the sash still held.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_focus_sash_does_nothing_below_full_hp_or_for_a_blow_it_survives`
+
+### HLD-019 Sturdy holds a blow back before Focus Sash, which is kept
+
+- **Given** a holder of Focus Sash with Sturdy, **when** a lethal blow
+  lands, **then** Sturdy's banner, 1 HP, and the sash still held.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_focus_sash_is_kept_when_sturdy_held_the_blow_back`
+
+### HLD-020 Focus Sash holds back only the first lethal blow of a multi-hit move
+
+- **Given** a holder of Focus Sash, **when** a strong multi-hit move hits
+  it, **then** it holds the first blow, faints at the second, and the sash
+  is gone.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_focus_sash_holds_the_first_lethal_blow_of_many_only`
+
+### HLD-021 Focus Sash is used up as it holds: a Magician finds nothing to take, Unburden is told after its words
+
+- **Given** a Magician's lethal blow on a holder of Focus Sash, **when**
+  it lands, **then** 1 HP left, and the Magician takes nothing.
+- **Given** a holder with Unburden, **when** its sash holds, **then** the
+  sash's banner, its words, then Unburden's banner, once.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_a_magician_finds_no_sash_once_it_held_the_blow_back`,
+`tests/battle/held_items_blow_test.gd::test_unburden_tells_the_sash_used_up_after_its_words`
+
+### HLD-022 Rocky Helmet costs the user of a contact move a sixth of its max HP, at least 1, and says so
+
+Its banner, the HP lost, then "{pokemon} was hurt by the Rocky Helmet!".
+The helmet stays on its holder.
+
+- **Given** a foe holding Rocky Helmet, **when** the player's Scratch hits
+  it, **then** the helmet's banner, a sixth of the user's max HP lost, its
+  line.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_rocky_helmet_hurts_a_contact_move_s_user_its_banner_then_its_words`,
+`tests/battle/held_items_blow_test.gd::test_the_helmet_takes_a_sixth_of_the_max_hp_at_least_1`
+
+Why: the reference never says the helmet's line, and hurts a Magic Guard
+user too.
+
+### HLD-023 Rocky Helmet spares a move without contact, a Magic Guard user and a Long Reach user
+
+- **Given** a foe holding Rocky Helmet, **when** the player's Swift hits
+  it, **then** no banner, no HP lost.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_rocky_helmet_spares_a_move_without_contact_and_magic_guard`
+
+### HLD-024 Rocky Helmet hurts at each blow, until the user faints, and even as its holder faints
+
+- **Given** a user with a little more than a sixth of its HP, **when** its
+  multi-hit move hits the holder, **then** two helmet banners, and the
+  user faints.
+- **Given** a holder at 1 HP, **when** a contact blow knocks it out,
+  **then** the helmet still hurts the user.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_rocky_helmet_hurts_at_each_blow_and_stops_a_fainted_user`,
+`tests/battle/held_items_blow_test.gd::test_rocky_helmet_hurts_even_as_its_holder_faints`
+
+### HLD-025 Rocky Helmet never hurts its own holder, nor a user already fainted
+
+- **Given** a holder hurting itself, **when** the helmet is told, **then**
+  nothing.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_rocky_helmet_hurts_its_own_holder_nothing`
+
+### HLD-026 A Magician taking a Rocky Helmet is still hurt by it
+
+- **Given** a Magician's Scratch on a holder of Rocky Helmet, **when** it
+  hits, **then** Magician's banner, then the helmet's, a sixth of the
+  Magician's HP lost, and it holds the helmet.
+
+Tests: `tests/battle/held_items_blow_test.gd::test_a_magician_taking_the_helmet_is_still_hurt_by_it`
+
+## The moves an item refuses
+
+### HLD-027 Once its holder used a move, a Choice item refuses every other
+
+The menu leaves them out; choosing one shows the item's banner and
+"{pokemon} cannot use {move}!", and the choice is asked again.
+
+- **Given** a holder of Choice Scarf that used Tackle, **when** the
+  player chooses Scratch, **then** the scarf's banner, "… cannot use
+  Scratch!", and no choice taken; Tackle is taken.
+
+Tests: `tests/battle/held_items_choice_test.gd::test_a_choice_item_refuses_any_other_move_once_one_was_used`,
+`tests/battle/held_items_choice_test.gd::test_the_refusal_names_the_move`
+
+### HLD-028 A Choice item locks on its holder's last move but Struggle, a move tried counted
+
+- **Given** a holder that tried Scratch, then struggled, **when** its
+  usable moves are read, **then** Scratch alone.
+
+Tests: `tests/battle/held_items_choice_test.gd::test_the_lock_skips_struggle_and_counts_a_move_tried`
+
+Why: the reference reads the last move, Struggle too, and can fail on a
+history of Struggle alone.
+
+### HLD-029 The lock ends as its holder leaves the field; a move used on the turn it came does not lock it
+
+- **Given** a locked holder switched out and back, **when** its moves are
+  read, **then** all are usable.
+
+Tests: `tests/battle/held_items_choice_test.gd::test_the_lock_ends_as_the_holder_leaves_and_a_move_of_its_entry_turn_counts_not`
+
+### HLD-030 A holder with no move left to use struggles
+
+Its locked move out of PP, or every move refused.
+
+- **Given** a holder of Choice Band locked on Tackle with no PP left,
+  **when** the turn is played, **then** it uses Struggle, a success.
+- **Given** a holder of Assault Vest knowing only Growl, **when** the turn
+  is played, **then** it uses Struggle.
+
+Tests: `tests/battle/held_items_choice_test.gd::test_a_locked_holder_with_no_pp_left_struggles`,
+`tests/battle/held_items_choice_test.gd::test_with_every_move_refused_the_holder_struggles`
+
+### HLD-031 An item refuses moves to its holder only, and draws nothing
+
+- **Given** a foe holding Choice Band, **when** the player's moves are
+  read, **then** all are usable.
+
+Tests: `tests/battle/held_items_choice_test.gd::test_a_choice_item_refuses_only_its_holder`,
+`tests/battle/held_items_choice_test.gd::test_the_refusal_draws_nothing_on_a_speed_tie`
+
+### HLD-032 A wild Pokémon locked by its Choice item keeps to its move
+
+- **Given** a wild foe holding Choice Band that used Scratch, **when**
+  three turns are played, **then** it uses Scratch each time.
+
+Tests: `tests/battle/held_items_choice_test.gd::test_the_wild_ai_keeps_to_its_locked_move`
+
+### HLD-033 A move chosen before the item came, then refused, is said and fails, its PP kept
+
+- **Given** a wild foe that used Tackle, given a Choice Scarf by Trick
+  before its own Scratch, **when** it moves, **then** "used Scratch!",
+  "But it failed!", no PP spent.
+
+Tests: `tests/battle/held_items_choice_test.gd::test_a_move_used_anyway_fails_after_its_words`
+
+### HLD-034 Assault Vest refuses its holder's status moves
+
+- **Given** a holder of Assault Vest knowing Growl and Tackle, **when**
+  the player chooses Growl, **then** the vest's banner and "… cannot use
+  Growl!"; Tackle stays usable after.
+
+Tests: `tests/battle/held_items_choice_test.gd::test_assault_vest_refuses_its_holder_s_status_moves`
+
+### HLD-035 A disabled move is refused for 4 turns, then its end is said
+
+When chosen: "{pokemon}'s {move} is disabled!". As it ends:
+"{pokemon}'s move is no longer disabled!".
+
+- **Given** Tackle disabled, **when** the player chooses it, **then** "…'s
+  Tackle is disabled!" and no choice taken; four turns later, the end
+  said and Tackle usable.
+
+Tests: `tests/battle/held_items_choice_test.gd::test_disable_refuses_its_move_four_turns_then_says_it_ended`
+
+### HLD-036 A disabled move used anyway says so and fails, and a rampage stops
+
+- **Given** a Pokémon in Outrage's rampage whose Outrage is disabled,
+  **when** the turn is played, **then** "… is disabled!", a failure, and
+  a choice asked next turn.
+
+Tests: `tests/battle/held_items_choice_test.gd::test_a_disabled_move_used_anyway_says_so_and_fails`
+
+### HLD-037 A disable is its holder's alone, and ends as it leaves the field
+
+- **Given** the player's Tackle disabled, **when** the foe's moves are
+  read, **then** its Tackle is usable; the player's Pokémon switched out,
+  its disable is gone.
+
+Tests: `tests/battle/held_items_choice_test.gd::test_disable_refuses_only_its_holder`,
+`tests/battle/held_items_choice_test.gd::test_disable_ends_as_its_holder_leaves`
+
+## The items of the turn
+
+### HLD-038 Quick Claw lets its holder move first in its priority two times in ten, said just before its action
+
+Drawn for its holder only; "{pokemon}'s {item} let it move first!".
+
+- **Given** a slower holder of Quick Claw, **when** its claw works,
+  **then** its line, then its move, before the foe's; else, after.
+
+Tests: `tests/battle/held_items_turn_test.gd::test_quick_claw_lets_its_holder_go_first_two_times_in_ten`,
+`tests/battle/held_items_turn_test.gd::test_quick_claw_s_holder_acts_first_in_its_priority_its_words_just_before`
+
+Why: the reference draws for one battler at most, never the first in
+order, and says it as the turn starts. Every holder can get it here.
+
+### HLD-039 Quick Claw never goes above a move of higher priority
+
+- **Given** a holder of Quick Claw using Splash, **when** the foe uses
+  Quick Attack, **then** the foe moves first, every turn.
+
+Tests: `tests/battle/held_items_turn_test.gd::test_quick_claw_goes_not_above_a_higher_priority`
+
+### HLD-040 Big Root gives back 1.3 times as much of its holder's draining moves, the damage the same
+
+Only its holder's moves; nothing drawn.
+
+- **Given** a holder of Big Root at 1 HP using Giga Drain, **when** it
+  hits, **then** the same damage, and 1.3 times the HP drained without
+  it, rounded down.
+
+Tests: `tests/battle/held_items_turn_test.gd::test_big_root_gives_back_more_of_its_holder_s_drain`,
+`tests/battle/held_items_turn_test.gd::test_big_root_strengthens_only_its_holder_s_move`,
+`tests/battle/held_items_turn_test.gd::test_a_drain_draws_nothing_on_a_speed_tie`
+
+### HLD-041 White Herb brings its holder's lowered stages back to 0 after an action, then is used up
+
+Its banner, then "{pokemon} returned its status to normal using its
+White Herb!"; the raised stages are kept.
+
+- **Given** a holder of White Herb at defense +2, **when** the foe's
+  Growl lowers its Attack, **then** after that action the herb's banner,
+  its line, Attack at 0, Defense +2, the herb gone.
+
+Tests: `tests/battle/held_items_turn_test.gd::test_white_herb_restores_the_lowered_stages_after_the_action`
+
+### HLD-042 White Herb also brings back an Intimidate's drop as its holder enters
+
+Faster or slower than the foe.
+
+- **Given** a holder of White Herb facing an Intimidate, **when** the
+  battle starts, **then** Intimidate's banner, then the herb's, Attack at
+  0.
+
+Tests: `tests/battle/held_items_turn_test.gd::test_white_herb_restores_an_intimidate_s_drop_as_it_enters`
+
+Why: the reference waits for the end of an action, so a drop at the
+entry stays until then.
+
+### HLD-043 White Herb is kept until a stage is lowered with its holder standing on the field
+
+- **Given** a holder with only raised stages, or fainted, or off the
+  field, **when** an action ends, **then** nothing, the herb still held.
+
+Tests: `tests/battle/held_items_turn_test.gd::test_white_herb_waits_for_a_lowered_stage_and_its_holder_standing`
+
+### HLD-044 Persim Berry cures its holder's confusion as it comes, and is used up
+
+Right after the confusion: "{pokemon} snapped out of its confusion.", no
+banner.
+
+- **Given** a holder of Persim Berry, **when** the foe's Confuse Ray hits
+  it, **then** "became confused", then "snapped out of its confusion.",
+  the berry gone after the battle too.
+
+Tests: `tests/battle/held_items_turn_test.gd::test_persim_berry_cures_its_holder_s_confusion_as_it_comes`
+
+### HLD-045 Persim Berry is kept for another status, another Pokémon's confusion, or a holder fainted
+
+- **Given** a holder of Persim Berry, **when** it is poisoned, **then**
+  the berry stays.
+
+Tests: `tests/battle/held_items_turn_test.gd::test_persim_berry_keeps_for_another_status_or_another_battler`
+
+### HLD-046 A Mega Stone never leaves a Pokémon whose form Mega Evolves with it
+
+Another evolution held by an item does not keep it.
+
+- **Given** a foe holding the stone its form Mega Evolves with, **when**
+  Thief would take it, **then** it cannot.
+
+Tests: `tests/battle/held_items_turn_test.gd::test_a_mega_stone_never_leaves_its_own_species`
+
+### HLD-047 In a Studio project, a held item's lines are said for one item, its wild line too
+
+- **Given** Studio's French lines, **when** White Herb's or a wild
+  Pokémon's Quick Claw line is said, **then** the singular form of the
+  verb.
+
+Tests: `tests/studio/held_item_words_test.gd::test_a_held_item_s_words_take_studio_s_singular_its_wild_line_too`
