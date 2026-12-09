@@ -26,6 +26,9 @@ const _SKY_REACHING: Array[String] = [
 ## stage, the last (the main games': 4167, 12 500, 50 000, 100 000).
 @export var critical_rates: Array[int] = [0, 6250, 12500, 50000, 100000]
 @export var critical_factor := 1.5
+## A move reaching more than one Pokémon in a double battle deals this
+## much to each (step 8; the main games' 0.75).
+@export var spread_factor := 0.75
 
 @export_group("Statuses")
 ## A paralysed Pokémon's speed, times this (0.5).

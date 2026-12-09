@@ -4,7 +4,7 @@ This page covers wild battles: how one starts (a step, a tool, an event, code), 
 
 ## Principle
 
-`Wildgrass.battles.start_wild(found)` plays a wild battle against one Pokémon and returns how it ended. The engine sets it as `Wildgrass.encounters.start`, so every wild Pokémon that comes out fights (see [Add wild Pokémon](Add-wild-Pokemon)).
+`Wildgrass.battles.start_wild(found)` plays a wild battle against one Pokémon, or two when it brings another in its `others` (a double), and returns how it ended. The engine sets it as `Wildgrass.encounters.start`, so every wild Pokémon that comes out fights (see [Add wild Pokémon](Add-wild-Pokemon)).
 
 A battle, in order:
 
@@ -12,7 +12,7 @@ A battle, in order:
 2. The battle music starts: the one an event chose (the event command `WgEventBattleMusic`, kept in `Wildgrass.audio.battle_music` and saved), else the `wild_battle` sound.
 3. The screen `battle_transition` flashes three times white and three times black (1.5 s), then fades to black (0.5 s).
 4. The screen `battle` opens: the map's `battle_background` picture, or a sky and a ground drawn by the engine. A map marked `outside` gives the battle its weather: rain, harsh sunlight, a sandstorm or hail.
-5. "A wild … appeared!", the player's first able Pokémon is sent out. Each turn the player picks **FIGHT**, **BAG**, **POKÉMON** or **RUN**.
+5. "A wild … appeared!", the player's first able Pokémon is sent out. Each turn the player picks **FIGHT**, **BAG**, **POKÉMON** or **RUN**. In a double, both foes slide in together, the player's first two able come out, and each chooses in turn: a move that may hit more than one asks its target, Cancel on the menu goes back to the first one's choice; a ball is refused while two foes stand.
 6. The battle ends. The map's music comes back.
 
 The result:

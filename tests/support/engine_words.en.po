@@ -318,6 +318,9 @@ msgstr "."
 msgid "wg.wild.appeared"
 msgstr "A wild {name} appeared!"
 
+msgid "wg.wild.appeared.two"
+msgstr "A wild {name} and {other} appeared!"
+
 msgid "wg.weather.clear"
 msgstr "Clear"
 
@@ -945,6 +948,9 @@ msgstr "The repellent's effect wore off! Use another?"
 msgid "wg.battle.go"
 msgstr "Go! {pokemon}!"
 
+msgid "wg.battle.go.two"
+msgstr "Go! {pokemon} and {other}!"
+
 msgid "wg.battle.come_back"
 msgstr "{pokemon}, come back!"
 
@@ -974,6 +980,9 @@ msgstr "Good job, {pokemon}! Come back!"
 
 msgid "wg.battle.what_will"
 msgstr "What will {pokemon} do?"
+
+msgid "wg.battle.already_chosen"
+msgstr "{pokemon} has already been selected."
 
 msgid "wg.battle.menu.fight"
 msgstr "FIGHT"
@@ -1013,6 +1022,9 @@ msgstr "You are challenged by {title} {name}!"
 
 msgid "wg.battle.trainer.sent_out"
 msgstr "{title} {name} sent out {pokemon}!"
+
+msgid "wg.battle.trainer.sent_out.two"
+msgstr "{title} {name} sent out {pokemon} and {other}!"
 
 msgid "wg.battle.trainer.withdrew"
 msgstr "{title} {name} withdrew {pokemon}!"
@@ -2324,6 +2336,12 @@ msgstr "It's no good! It's impossible to aim at a Pokémon that's not in sight!"
 
 msgid "wg.bag.no_room"
 msgstr "There's no room left for another Pokémon!"
+
+msgid "wg.bag.two_foes"
+msgstr "It's no good! It's impossible to aim unless there is only one Pokémon!"
+
+msgid "wg.bag.not_focused"
+msgstr "It's impossible to aim without being focused!"
 
 msgid "wg.battle.dragged_out"
 msgstr "{pokemon} was dragged out!"

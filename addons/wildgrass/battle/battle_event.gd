@@ -3,7 +3,8 @@
 class_name WgBattleEvent
 extends RefCounted
 
-## `message`, `hp`, `faint`, `stat`, `status`, `send_out`, `recall`;
+## `message`, `hp`, `faint`, `stat`, `status`, `send_out` (`values` its
+## `position`, step 8), `recall`;
 ## `experience` (its experience `from` and `to`), `level` (`from` and `to`,
 ## `values` its stats `before` and `after`), `learn` (`what`, a move of the
 ## level gained it does not know); `throw` (`what` the ball, `values` its

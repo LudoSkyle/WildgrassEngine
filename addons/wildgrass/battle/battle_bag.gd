@@ -16,12 +16,7 @@ static func item_refusal(battle: WgBattle, id: StringName, party_index := -1) ->
 		return "wg.bag.not_now"
 	match item.kind:
 		&"ball":
-			if not battle.procedures.has_room():
-				return "wg.bag.no_room"
-			var foe := battle.active(1)
-			return (
-				"wg.bag.out_of_sight" if foe != null and foe.effect(&"out_of_reach") != null else ""
-			)
+			return _ball_refusal(battle)
 		&"fleeing":
 			return (
 				"wg.bag.not_now"
@@ -32,6 +27,21 @@ static func item_refusal(battle: WgBattle, id: StringName, party_index := -1) ->
 	if use.is_empty():
 		return "wg.bag.not_now"
 	return "" if party_index < 0 else _refusal_on(battle, use, item, party_index)
+
+
+## Why a ball cannot be thrown now: no room for the Pokémon; in a double
+## (step 8), two foes standing, or the player's other Pokémon already chose
+## this turn (Studio's 20:50 and 20:53); the foe out of sight (Fly, Dig).
+static func _ball_refusal(battle: WgBattle) -> String:
+	if not battle.procedures.has_room():
+		return "wg.bag.no_room"
+	var foes := battle.fighting().filter(func(foe: WgBattler) -> bool: return foe.side == 1)
+	if foes.size() > 1:
+		return "wg.bag.two_foes"
+	if not battle._choices.is_empty():
+		return "wg.bag.not_focused"
+	var foe: WgBattler = foes[0] if not foes.is_empty() else battle.active(1)
+	return "wg.bag.out_of_sight" if foe != null and foe.effect(&"out_of_reach") != null else ""
 
 
 ## What the item `id` is used on: `none` (a ball, a fleeing item: at once),

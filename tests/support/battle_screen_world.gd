@@ -107,7 +107,10 @@ func run(starting: Callable) -> StringName:
 			if opened.is_valid():
 				opened.call(top)
 			connected = true
-		if top is WgBattleScreen and (top as WgBattleScreen).phase in [&"menu", &"moves"]:
+		if (
+			top is WgBattleScreen
+			and (top as WgBattleScreen).phase in [&"menu", &"moves", &"targets"]
+		):
 			(
 				_suite
 				. assert_bool(inputs.is_empty())

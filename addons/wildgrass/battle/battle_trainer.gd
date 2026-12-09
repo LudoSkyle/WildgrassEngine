@@ -32,21 +32,41 @@ static func came(battle: WgBattle, battler: WgBattler, first := false) -> void:
 		values["pokemon"] = battler.name()
 		battle.say("wg.battle.trainer.sent_out", values)
 	elif first:
-		var species := battler.pokemon.species_data()
-		battle.say(
-			"wg.wild.appeared",
-			{"name": species.name if species != null else String(battler.pokemon.species)}
-		)
+		battle.say("wg.wild.appeared", {"name": _species(battler)})
+
+
+## The foes `sent` came as the battle starts: one alone as `came()`; two
+## (a double, step 8) in one line, "{title} {name} sent out {pokemon} and
+## {other}!", or "A wild {name} and {other} appeared!".
+static func came_all(battle: WgBattle, sent: Array[WgBattler]) -> void:
+	if sent.size() == 1:
+		came(battle, sent[0], true)
+		return
+	var trainer := trainer_of(battle)
+	if trainer != null:
+		var values := _who(trainer)
+		values["pokemon"] = sent[0].name()
+		values["other"] = sent[1].name()
+		battle.say("wg.battle.trainer.sent_out.two", values)
+	else:
+		battle.say("wg.wild.appeared.two", {"name": _species(sent[0]), "other": _species(sent[1])})
+
+
+## The name of `battler`'s species.
+static func _species(battler: WgBattler) -> String:
+	var species := battler.pokemon.species_data()
+	return species.name if species != null else String(battler.pokemon.species)
 
 
 ## Whether the player is asked "Switch?" before the trainer sends its next
 ## Pokémon, as the reference's: a trainer's battle, the setup's
 ## `offers_switch` (the `battle_style` option), the player's Pokémon alive
-## and another able to come.
+## and another able to come; never in a double (step 8).
 static func asks_switch(battle: WgBattle) -> bool:
 	var own := battle.active(0)
 	if (
 		trainer_of(battle) == null
+		or battle.setup.double
 		or not battle.setup.offers_switch
 		or own == null
 		or not own.is_alive()
@@ -60,8 +80,9 @@ static func asks_switch(battle: WgBattle) -> bool:
 
 ## The trainer sends `next` in place of its fainted `foe`, saying so.
 static func send_next(battle: WgBattle, foe: WgBattler, next: WgBattler) -> void:
+	var position := foe.position
 	foe.position = -1
-	battle._send_out(next, 0)
+	battle._send_out(next, position)
 	came(battle, next)
 	_BattleField.enter(battle, foe, next)
 

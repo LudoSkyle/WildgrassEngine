@@ -1,8 +1,9 @@
 # Battles
 
-This page states what the engine does in a battle today, one against one,
-and why where it differs from the reference: starting it, the turn, the
-moves and statuses, running away, the screen, the experience and the end.
+This page states what the engine does in a battle today, one against one
+or two against two (a double), and why where it differs from the
+reference: starting it, the turn, the moves and statuses, running away,
+the screen, the experience, the doubles and the end.
 How to use them: the wiki's
 [Start a wild battle](../wiki/Start-a-wild-battle.md),
 [Drive a battle in code](../wiki/Drive-a-battle-in-code.md) and
@@ -708,6 +709,136 @@ A foe that faints loses none.
 Tests: `tests/battle/experience_test.gd::test_friendship_per_level_5_4_3_doubled_in_a_luxury_ball_half_more_with_a_soothe_bell`,
 `tests/battle/experience_test.gd::test_fainting_takes_1_friendship_5_or_10_against_a_foe_30_levels_higher`,
 `tests/battle/experience_test.gd::test_a_foe_fainting_loses_no_friendship`
+
+## Doubles
+
+### BTL-081 A wild encounter that brings another starts a double: both foes slide in together, then the player's first two able
+
+One line for each pair: "A wild Rattata and Pidgey appeared!", "Go!
+Pikachu and Eevee!". With only one able, it fights both alone, its other
+place empty. A group of more than two brings its first two, logged.
+
+- **Given** an encounter of Flamon with Birdmon, **when** its battle
+  starts, **then** both foes slide in at once, then Plainmon and Aquamon
+  come out, each where the reference puts it.
+- **Given** a party with one Pokémon able, **when** a double starts,
+  **then** it comes alone.
+
+Tests: `tests/battle/double_screen_test.gd::test_a_wild_double_from_an_encounter_with_others_its_first_two_both_seen`,
+`tests/battle/double_screen_test.gd::test_both_wild_foes_slide_in_together_each_place_the_reference_s`,
+`tests/battle/double_battle_test.gd::test_a_wild_double_starts_with_both_foes_then_both_of_the_player_s_in_one_line_each`,
+`tests/battle/double_battle_test.gd::test_with_one_able_the_player_fights_both_alone_its_other_place_empty`
+
+### BTL-082 Each of the player's Pokémon chooses in turn; Cancel on the menu takes back the one before's
+
+The turn waits for both. An item taken back goes back to the bag.
+
+- **Given** a double, **when** Plainmon chose and Aquamon's menu is
+  cancelled, **then** Plainmon chooses again, then Aquamon, then the turn.
+- **Given** a Potion chosen by the first, **when** it is taken back,
+  **then** the bag has it again.
+- **Given** an X Attack from the bag for each, **when** the turn plays,
+  **then** each one's attack rose, the second's menu shown after the
+  first's item.
+
+Tests: `tests/battle/double_screen_test.gd::test_each_chooses_in_turn_cancel_takes_back_the_one_before_s`,
+`tests/battle/double_screen_test.gd::test_an_item_from_the_bag_is_the_choosing_one_s_then_the_other_s_menu`,
+`tests/battle/double_battle_test.gd::test_each_of_the_player_s_chooses_in_turn_and_the_turn_waits_for_both`,
+`tests/battle/double_battle_test.gd::test_the_last_choice_is_taken_back_an_item_back_in_the_bag`
+
+### BTL-083 A move that may hit more than one asks its target in the box; those out of its reach are dimmed
+
+The foes on top, the player's side below, each as it stands; the cursor
+starts on the first it may hit, and a place out of reach gives the
+buzzer; a place where none stands is empty. A move that reaches one only,
+or several at once, asks nothing.
+
+- **Given** Pound (any Pokémon next to its user), **when** Plainmon
+  chooses it, **then** both foes and its partner may be chosen, Plainmon
+  itself dimmed.
+- **Given** each kind of target, **when** asked who it may aim at,
+  **then** the foes for a move on a foe, the partner for a move on an
+  ally, the user or its partner for one on either, none for a move on
+  several.
+
+Tests: `tests/battle/double_screen_test.gd::test_the_targets_in_the_box_those_out_of_reach_dimmed_the_buzzer`,
+`tests/battle/double_screen_test.gd::test_a_fainted_foe_leaves_its_place_empty_in_the_targets`,
+`tests/battle/double_battle_test.gd::test_who_may_be_aimed_at_by_each_kind_of_move`,
+`tests/battle/double_battle_test.gd::test_each_kind_reaches_its_targets`,
+`tests/battle/double_battle_test.gd::test_a_random_foe_is_drawn_between_the_two`
+
+### BTL-084 A foe aimed at that fell leaves the move to the other foe; a partner that fell leaves it with none
+
+- **Given** a move on the first foe, **when** it fainted before the move,
+  **then** the second is hit.
+- **Given** a move on the partner, **when** the partner fainted, **then**
+  the move does nothing.
+
+Tests: `tests/battle/double_battle_test.gd::test_a_move_on_one_hits_the_foe_aimed_at_and_another_of_its_side_once_it_fell`,
+`tests/battle/double_battle_test.gd::test_an_ally_aimed_at_and_fallen_leaves_the_move_with_no_target`
+
+### BTL-085 A move that hits several deals three quarters to each
+
+The share is the `battle` config's `spread_factor`.
+
+- **Given** Surf against two foes, **when** it hits, **then** each takes
+  three quarters of what it would alone; against one left, the whole.
+
+Tests: `tests/battle/double_battle_test.gd::test_a_move_on_several_deals_three_quarters_to_each_whole_on_one`
+
+Why: the reference cuts the damage when the target's side has more than
+one standing, even if the move hits only one; here when it hits more than
+one.
+
+### BTL-086 A switch to the one the other already chose, or to one on the field, is refused
+
+"Eevee has already been selected."; the party screen refuses each of
+the player's on the field.
+
+- **Given** the first chose to switch to Aquamon, **when** the second
+  chooses Aquamon, **then** refused, said.
+- **Given** Aquamon on the field, **when** the first chooses it on the
+  party screen, **then** "Aquamon is already in battle!".
+
+Tests: `tests/battle/double_battle_test.gd::test_a_switch_to_the_one_the_other_chose_is_refused`,
+`tests/battle/double_screen_test.gd::test_the_party_refuses_each_one_on_the_field`
+
+### BTL-087 A Pokémon that fainted is replaced in its own place at the end of the turn; with none left, the place stays empty
+
+A trainer's next comes where its fallen one stood. No switch is offered
+before a trainer sends its next.
+
+- **Given** the player's second fainted, **when** the turn ends, **then**
+  the party screen asks for its place; with no other able, it stays
+  empty and the battle goes on.
+
+Tests: `tests/battle/double_battle_test.gd::test_a_fainted_one_is_replaced_in_its_place_none_left_the_place_stays_empty`,
+`tests/battle/double_battle_test.gd::test_a_trainer_s_next_comes_in_the_place_of_the_one_that_fell`
+
+### BTL-088 Running away in a double is tried at once, by speed against the foe in front; failed, the Pokémon not chosen yet do nothing
+
+- **Given** the first chose a move and the second fails to run, **when**
+  the turn plays, **then** the first's move is used and the second does
+  nothing.
+- **Given** the player's second, slow, before a fast foe, and a slow foe
+  before the first, **when** the second runs, **then** it fails.
+
+Tests: `tests/battle/double_battle_test.gd::test_a_failed_escape_keeps_the_first_s_choice_the_second_does_nothing`,
+`tests/battle/double_battle_test.gd::test_running_away_weighs_the_foe_in_front`
+
+### BTL-089 A wild foe aims at either of the player's Pokémon
+
+- **Given** a wild double played with twenty seeds, **when** its foes
+  choose, **then** each of the player's two is aimed at.
+
+Tests: `tests/battle/double_battle_test.gd::test_a_wild_foe_aims_at_either_of_the_player_s`
+
+### BTL-090 In a double, each of the player's Pokémon on the field gains from each foe that fell
+
+- **Given** Surf knocking out both foes, **when** the turn ends, **then**
+  each of the player's two gains twice, once for each foe.
+
+Tests: `tests/battle/double_battle_test.gd::test_both_of_the_player_s_gain_from_each_foe_that_fell`
 
 ## The end
 
