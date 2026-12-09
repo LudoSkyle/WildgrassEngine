@@ -81,6 +81,9 @@ const DIRECTIONS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGH
 @export var event := 0
 @export var map: StringName = &""
 @export var then_common := 0
+## PLAYER_SEEN: only a player with a Pokémon able to fight (a trainer's
+## sight: no battle could start otherwise).
+@export var able_to_fight := false
 ## SCRIPT: the expression.
 @export_multiline var source := ""
 
@@ -148,7 +151,8 @@ func _holds(running: _Run) -> bool:
 			var seen: bool = running.events.sight.sees_player(
 				watcher,
 				reaches[DIRECTIONS.find(watcher.facing)] if reaches.size() == 4 else reach,
-				side
+				side,
+				able_to_fight
 			)
 			if seen and then_common > 0:
 				running.events.start_common(then_common)

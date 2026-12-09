@@ -69,11 +69,11 @@ The folder is the project setting *wildgrass/paths/trainers*. A Studio project's
 
 A trainer that sees the player walks up to it and challenges it. Give its event three pages:
 
-1. **It watches.** No condition, trigger parallel. Its list: a `WgEventIf` of kind `ALL` whose `terms` are a `PLAYER_SEEN` (`number` `0`, this event; its `reach`, e.g. `4`; the player talking to it counts too) and a `SCRIPT` `party.first_alive() != null` (a Pokémon able to fight), and in its block a `WgEventSetLocalSwitch` turning `A` on.
+1. **It watches.** No condition, trigger parallel. Its list: a `WgEventIf` of kind `PLAYER_SEEN` (`number` `0`, this event; its `reach`, e.g. `4`; `able_to_fight` on; the player talking to it counts too), and in its block a `WgEventSetLocalSwitch` turning `A` on.
 2. **It walks up and fights.** Condition `local:A`, trigger autorun, so the player cannot move meanwhile. Its list: a **Trainer Sight** command (`WgEventTrainerSight`: `trainer` `joey`, `text` its challenge), then the **Trainer Battle** command (above), which turns `A` off and, won, `B` on.
 3. **Beaten, it talks.** Condition `local:B`, trigger action.
 
-A trainer that won is back at its first page and sees the player again. What it sees: the player on its level, at most `reach` cells ahead, nothing in the way (a wall, another character); with a band (`side`), also on the lines beside, the way across clear. A trainer that goes through walls sees as any other. `PLAYER_SEEN` alone sees a player with no Pokémon able to fight too (an event may stop a player that has none); the `SCRIPT` term keeps the trainer from seeing it, so `A` is never on without a battle to fight.
+A trainer that won is back at its first page and sees the player again. What it sees: the player on its level, at most `reach` cells ahead, nothing in the way (a wall, another character); with a band (`side`), also on the lines beside, the way across clear. A trainer that goes through walls sees as any other. Without `able_to_fight`, `PLAYER_SEEN` sees a player with no Pokémon able to fight too (an event may stop a player that has none); with it, the trainer does not, so `A` is never on without a battle to fight, and it sees the player once a Pokémon can fight.
 
 The sight command turns the trainer to the player; unless the player spoke to it, the `exclamation` sound and emotion (the particle `exclamation`) show over it; its eye music plays (the command's `music`, else its `eye_music`, else the `trainer_eye` sound), and the map's comes back after the battle. It walks up a step at a time, the longer way first; blocked both ways, it stops where it is and speaks there.
 

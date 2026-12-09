@@ -111,6 +111,8 @@ func test_a_trainer_does_not_see_a_player_with_no_pokemon_able_to_fight() -> voi
 	_player.place_at(Vector2i(6, 4))
 	assert_bool(_world.holds("trainer_spotted_rect(4, 1)", watcher)).is_false()
 	assert_int(_world.events.commons.wanted).is_equal(0)
+	assert_bool(_world.holds("player_spotted_rect(4, 1)", watcher)).is_true()
+	_world.events.commons.wanted = 0
 	fainted.hp = 10
 	assert_bool(_world.holds("trainer_spotted_rect(4, 1)", watcher)).is_true()
 	_player.place_at(Vector2i(5, 6))
