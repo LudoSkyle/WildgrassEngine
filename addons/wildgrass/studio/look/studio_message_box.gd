@@ -9,6 +9,7 @@ const _Arrow := preload("res://addons/wildgrass/studio/look/studio_pause_arrow.g
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Pace := preload("res://addons/wildgrass/studio/look/studio_choice_pace.gd")
 const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
+const _BigText := preload("res://addons/wildgrass/studio/look/studio_big_text.gd")
 ## Studio's arrow: its top left this far from the frame's bottom right.
 const ARROW_FROM_CORNER := Vector2(13, 16)
 ## The cursor's alpha pulses over this many frames of 60.
@@ -28,10 +29,13 @@ const MONEY_WIDTH := 44
 ## A place's figure: Studio's color 1 for the place chosen, 0 the others.
 const CHOSEN_COLOR := 1
 const PLACE_COLOR := 0
+## How much lower than a line's text the reference draws big text.
+const BIG_DROP := 4
 
 var look: WgStudioLookConfig
 var _pulse := 0.0
 var _pace := _Pace.new()
+var _big := _BigText.new()
 ## Writes the number's figures as Studio's screens write a text.
 var _parts: _Frame
 ## The number's places, the highest first.
@@ -69,6 +73,8 @@ func _on_open(args: Dictionary) -> void:
 	var cursor := get_node_or_null(choice_cursor) as TextureRect
 	if cursor != null:
 		cursor.texture = _Look.skin(look, "cursor")
+	if _text != null and _big not in _text.custom_effects:
+		_text.install_effect(_big)
 	_place_lines()
 	_make_money_lines()
 	# Studio's shadow on the message and the speaker's name.
@@ -88,6 +94,24 @@ func _process(delta: float) -> void:
 		cursor.modulate.a = cursor_alpha(_pulse) / 255.0
 
 
+## As the engine's, the text in Studio's font 1's size (`\^`, written
+## `[font_size=26]` by the importer) marked as big text, drawn where the
+## reference draws it.
+func show_message(
+	message: String, options: Dictionary, answers: Array[Dictionary] = [], asked: Dictionary = {}
+) -> void:
+	var big := _big_size()
+	if big > 0:
+		var opening := "[font_size=%d]" % big
+		var at := message.find(opening)
+		var closing := message.find("[/font_size]", at)
+		if at >= 0 and closing >= 0:
+			message = (message.left(closing) + "[/studio_big]" + message.substr(closing)).insert(
+				at + opening.length(), "[studio_big]"
+			)
+	super.show_message(message, options, answers, asked)
+
+
 ## As the engine's; the choices' rest goes by too.
 func advance(delta: float) -> void:
 	super.advance(delta)
@@ -99,15 +123,26 @@ func advance(delta: float) -> void:
 ## difference; the text keeps its height, so the lines that fit stay two.
 func _place_lines() -> void:
 	var margins := _text.get_parent() as MarginContainer if _text != null else null
-	var used := _Look.font(look, "0")
-	if margins == null or used == null:
+	if margins == null or _Look.font(look, "0") == null:
 		return
+	# The text's own font, its variation's (`font`) or font 0, at font 0's size.
+	var used := _text.get_theme_font(&"normal_font")
 	var size := _Look.font_size(look, "0")
 	var rise := int(
 		_Frame.text_top(0, _Look.line_height(look, "0"), size, roundi(used.get_ascent(size)))
 	)
 	margins.add_theme_constant_override(&"margin_top", rise)
 	margins.add_theme_constant_override(&"margin_bottom", -rise)
+	# Big text: its box a line high, its letters BIG_DROP lower (step 20).
+	var big := _big_size()
+	if big > 0:
+		var high := roundi(used.get_ascent(big))
+		_big.drop = _Frame.text_top(BIG_DROP, _Look.line_height(look, "0"), big, high) - rise
+
+
+## Studio's font 1's size, its big text's; 0 without that font.
+func _big_size() -> int:
+	return _Look.font_size(look, "1") if look != null and look.fonts.has("1") else 0
 
 
 ## The cursor's alpha `frames` into its pulse: 255 to 127 and back.
@@ -127,6 +162,7 @@ func _arrange(place: String) -> void:
 		_frame.theme_type_variation = StringName("MessageFrame_" + _first_skin())
 	_dress_window(_frame, "MessageFrame_")
 	_dress_window(_speaker, "MessageSpeaker_")
+	_place_lines()
 	super._arrange(place)
 	var area := _frame.get_rect()
 	var below := place == "top"

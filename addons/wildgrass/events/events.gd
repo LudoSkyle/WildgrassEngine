@@ -72,6 +72,11 @@ var message_frame := true
 ## `$game_system.windowskin_name`); a message without its frame stays bare,
 ## a message's own options win. None on a new game or a game loaded.
 var message_style := ""
+## The font the lists' messages are written in until changed, a font of the
+## box's theme (`MessageText_<font>`); empty: the box's own. A game's
+## lasting font (Studio's `apply_message_font(5)`); a message's own options
+## win. None on a new game or a game loaded.
+var message_font := ""
 var clock: _Clock
 ## The texts service, for scripts' words (feature 22); null without one.
 var texts: WgTextsService
@@ -302,6 +307,8 @@ func message_options() -> Dictionary:
 		options["style"] = "transparent"
 	elif not message_style.is_empty():
 		options["style"] = message_style
+	if not message_font.is_empty():
+		options["font"] = message_font
 	return options
 
 
@@ -435,6 +442,7 @@ func stop_all(_saved: Dictionary = {}) -> void:
 	commons.wanted = 0
 	lists.unlock()
 	message_style = ""
+	message_font = ""
 	# Routes imposed and paths end; the events' own ways of moving stay: a
 	# game loaded after its map is built keeps its characters walking.
 	routes.stop_all()

@@ -49,6 +49,7 @@ const OPTIONS: Array[String] = [
 	"max",
 	"can_cancel",
 	"align",
+	"font",
 	"money",
 	"skip",
 ]

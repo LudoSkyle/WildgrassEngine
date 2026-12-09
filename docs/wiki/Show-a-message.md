@@ -20,6 +20,7 @@ This page covers messages: saying, asking a question or a number, the options of
 | Your own box | a scene inheriting `res://addons/wildgrass/dialogue/message_box.tscn` | `WgMessageBox`; set *wildgrass/screens/message_box* to it |
 | A frame style | your Theme | type variation `MessageFrame_<style>` (a `PanelContainer`) |
 | A speaker's frame style | your Theme | type variation `MessageSpeaker_<style>` |
+| A text font | your Theme | type variation `MessageText_<font>` (a `RichTextLabel`) |
 | Portraits and insets | `res://graphics/` (*wildgrass/paths/graphics*) | `.png`, named without the extension: `faces/nurse` |
 | The engine's words | your translations | `wg.yes`, `wg.no`, `wg.money.title`, `wg.money.amount` (`{money}`) |
 
@@ -70,6 +71,7 @@ The last argument of `say()`, `ask()`, `confirm()` and `ask_number()`. An unknow
 | `speaker_style` | the scene's | the speaker's frame: `MessageSpeaker_<style>` |
 | `place` | `bottom` | `top`, `middle` |
 | `align` | `left` | `center`, `right` |
+| `font` | the scene's | the text's font: the theme type variation `MessageText_<font>` |
 | `money` | false | the player's money in a window at the top right of the screen |
 | `values` | none | placeholders for this message alone: `{"values": {"item": "potion_name"}}` fills `{item}` (each translated) |
 | `auto` | 0 | seconds after the last page before going on by itself |
@@ -139,6 +141,8 @@ A text a hook puts into a message goes through `WgDialogueService.escape()` firs
 A box of your own may override `_faded_in()` (what else fades in), `_place_inset()`, `_show_number()` and `_place_number()` to draw those its way.
 
 **Frames.** `style` sets `theme_type_variation` on the frame: define `MessageFrame_sign` in your Theme and every sign uses it. The player picks a frame in the options from the config's `frames`; `Wildgrass.dialogue.style` holds it.
+
+**Fonts.** `font` sets `theme_type_variation` on the text the same way: define `MessageText_runes` in your Theme (based on `RichTextLabel`, with its `normal_font`, `bold_font`, `italics_font` and their sizes) and `say("…", {"font": "runes"})` writes in it. For every message of the events until changed, set `Wildgrass.events.message_font = "runes"` (`""` gives the text's own back).
 
 ## The `dialogue` config
 

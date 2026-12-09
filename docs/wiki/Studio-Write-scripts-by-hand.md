@@ -149,6 +149,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `text.set_variable("[TEAM]", value)`, `text.unset_variable(token)`, `text.reset_variables()`, `text.set_plural(…)` | the values Studio's messages show |
 | `scene.message_window.windowskin_overwrite`, `nameskin_overwrite`, `auto_skip`, `position_overwrite` | the next message only: its frame's skin, its name's skin, going on once written, its place (`&"top"`, `&"middle"`, `&"bottom"`) |
 | `game_system.windowskin_name` | the frame of every message of the events from now on, until changed (`"m_22"`); `null` or `""` gives the player's frame back; read, that skin, else the player's frame. A message's own frame wins; not saved: a new game or a game loaded starts without it |
+| `apply_message_font(5)`, `reset_message_font()` | every message of the events from now on written in Studio's font 5 (its file at the text's size), until reset; also `scene.message_window.apply_font(5)`, `.reset_font()`. Not saved |
 | `scene.spriteset.sprite_picture(n).gif_done()`, `.gif_loop_disabled`, `.update()` | picture `n`'s GIF on its last frame; held there once ended; moved one tick |
 
 **The rest of the game.**

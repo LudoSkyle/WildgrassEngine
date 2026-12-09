@@ -865,6 +865,16 @@ func add_rename_pokemon(
 	return added
 
 
+## The next messages written in font `id`, until `reset_message_font()`
+## (`scene.message_window.apply_font()`).
+func apply_message_font(id: int) -> void:
+	scene.message_window.apply_font(id)
+
+
+func reset_message_font() -> void:
+	scene.message_window.reset_font()
+
+
 ## The next message asks `choices` (texts, one after another or as a list;
 ## `"19, 168 Morning"` is line 168 of Studio's file 19, as Studio reads it);
 ## the one taken, from 1, goes into variable `variable_id`. `cancel_type`:
