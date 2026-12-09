@@ -17,11 +17,6 @@ the look's own buttons and cards.
 - **A locked bag's counts**: the reference's locked bag reads every count
   as 0 (an engine part, feature 8).
 
-## The number asked: a shop's cost
-
-The money a shop's count costs, beside the number: `numin_bg`'s last part.
-With the shops.
-
 ## The pause menu: the trainer card
 
 The reference's menu has a trainer card entry; the engine gives none, and

@@ -84,6 +84,7 @@ The last argument of `say()`, `ask()`, `confirm()` and `ask_number()`. An unknow
 | `cancel` | the last choice | `ask()`: what cancel answers; `-1` cancel does nothing; the number of choices, an answer of its own |
 | `min`, `max` | 0, 99 | `ask_number()`: the range; up and down by one, left and right by ten, wrapping |
 | `can_cancel` | true | `ask_number()`: false, cancel does nothing |
+| `cost` | none | `ask_number()`: the price of one; the number × it shown at the number's right, as money (a shop's count) |
 
 `next_message(options)` gives options to the next message only, over its own (a frame for one message, `skip` for a gift's line).
 
@@ -130,8 +131,8 @@ A text a hook puts into a message goes through `WgDialogueService.escape()` firs
 
 | Field | Default | |
 |---|---|---|
-| `frame`, `text`, `speaker`, `speaker_name`, `portrait`, `waiting`, `inset`, `choices`, `choice_cursor`, `number`, `number_value`, `number_digits`, `money`, `money_title`, `money_amount` | the engine scene's nodes | paths to the nodes; the optional ones may be missing |
-| `money_title_text`, `money_amount_text` | `wg.money.title`, `wg.money.amount` | the money window's words |
+| `frame`, `text`, `speaker`, `speaker_name`, `portrait`, `waiting`, `inset`, `choices`, `choice_cursor`, `number`, `number_value`, `number_digits`, `number_cost`, `number_cost_amount`, `money`, `money_title`, `money_amount` | the engine scene's nodes | paths to the nodes; the optional ones may be missing |
+| `money_title_text`, `money_amount_text` | `wg.money.title`, `wg.money.amount` | the money window's words; the amount's also write a number's cost |
 | `arrange` | true | places the frame by `place`, and the rest around it; off: your scene's layout |
 | `margin` | 4 | game pixels between the frame and the screen's edge |
 | `beside_gap` | 0 | between the frame and the choices or the number |

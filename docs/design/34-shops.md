@@ -1,7 +1,7 @@
 # Feature 34 — Shops
 
 Status: approved by Ludovic, 2026-12-10; money as the language writes it
-is built (TXT-019).
+and a number's cost are built (TXT-019, MSG-080, SLK-030).
 
 Buying items and Pokémon in shops and selling items from the bag. As the
 reference's: its rules, its words, its look in a Studio project; better
@@ -203,14 +203,6 @@ registered one, which is Studio's five), each line's selling price shown,
 the action "Sell", the reference's words and steps. A game's event asks
 Buy or Sell itself, as the Sample's.
 
-### A number's cost
-
-`Wildgrass.dialogue.ask_number(text, {"max": n, "cost": price})`: the box
-shows the cost of the number beside it, `wg.money.amount` of number × cost,
-again as it changes. The engine's box gets a `Cost` label in its number;
-Studio's look draws `numin_bg`'s last part (94, 0, 68, 44) with the amount,
-2 pixels in, as the reference.
-
 ### Events
 
 - `WgEventShop` (`goods`: item ids, `prices`): opens the shop; the list
@@ -266,7 +258,6 @@ Studio's look draws `numin_bg`'s last part (94, 0, 68, 44) with the amount,
 | `bag` config `sell_pockets` | `[]`: all but those that reveal and the registered | Items, Balls, Medicine, TMs, Berries (by the rule) | none yet |
 | `audio` named sound `buy` | silent | Studio's `buy` | none yet |
 | screen `shop` | `shop_screen.tscn` | `WgStudioShopScreen` | none yet |
-| `ask_number` option `cost` | none | — | — |
 
 ## Ludovic's choices (2026-12-10)
 
@@ -279,7 +270,7 @@ Studio's look draws `numin_bg`'s last part (94, 0, 68, 44) with the amount,
 ## Pull requests
 
 1. Money as the language writes it (`texts`): built.
-2. A number's cost (`dialogue`, the box; Studio's `numin_bg` part).
+2. A number's cost (`dialogue`, the box; Studio's `numin_bg` part): built.
 3. The shops service, the `shop` screen for items, Shop Processing, the
    save part, the `buy` sound; spec page `shops.md` (prefix `SHP`).
 4. Selling: the bag's `sell` mode.

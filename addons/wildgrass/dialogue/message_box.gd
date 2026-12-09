@@ -42,6 +42,10 @@ const _Pictures := preload("res://addons/wildgrass/dialogue/message_pictures.gd"
 ## A row holding one `Label`, the model of a place, for a number entered a
 ## digit at a time; optional.
 @export var number_digits: NodePath = ^"Number/Digits"
+## The number's cost, shown at its right when `ask_number()` gives a
+## `cost`, and its `Label`, written as `money_amount_text`; optional.
+@export var number_cost: NodePath = ^"Cost"
+@export var number_cost_amount: NodePath = ^"Cost/Amount"
 ## The player's money, shown beside the box when a message asks it
 ## (`money`, `[money]`); optional.
 @export var money: NodePath = ^"Money"
@@ -94,6 +98,8 @@ var _text_variation := &""
 var _number: Control
 var _number_value: Label
 var _number_digits: Container
+var _cost: Control
+var _cost_amount: Label
 var _money: Control
 var _money_title: Label
 var _money_amount: Label
@@ -169,11 +175,15 @@ func _ready() -> void:
 	_number = get_node_or_null(number) as Control
 	_number_value = get_node_or_null(number_value) as Label
 	_number_digits = get_node_or_null(number_digits) as Container
+	_cost = get_node_or_null(number_cost) as Control
+	_cost_amount = get_node_or_null(number_cost_amount) as Label
 	_money = get_node_or_null(money) as Control
 	_money_title = get_node_or_null(money_title) as Label
 	_money_amount = get_node_or_null(money_amount) as Label
 	if _number != null:
 		_number.hide()
+	if _cost != null:
+		_cost.hide()
 	if _choices != null:
 		_model = _first_button(_choices)
 		if _model != null:
@@ -245,6 +255,8 @@ func show_message(
 	_close_choices()
 	if _number != null:
 		_number.hide()
+	if _cost != null:
+		_cost.hide()
 	_dress()
 	message = _Pictures.hang(message, services.paths if services != null else null, _hung)
 	var split := _MessageTags.split(message, dialogue.tag_names(), _MessageTags.effect_tags(_text))
@@ -408,6 +420,7 @@ func _on_number_input(event: InputEvent) -> bool:
 				_answer_number(null)
 			_NumberEntry.Outcome.MOVED:
 				_show_number()
+				_show_cost()
 		return true
 	return false
 
@@ -708,8 +721,7 @@ func _open_number() -> void:
 	_entry.start(_range, number_by_digit, _options.get("can_cancel", true))
 	_show_number()
 	_number.show()
-	if arrange:
-		_place_number()
+	_show_cost()
 
 
 ## Writes the number: whole in its `Label`, or a place a `Label` of
@@ -744,12 +756,29 @@ func _show_number() -> void:
 ## top.
 func _place_number() -> void:
 	_place_beside(_number)
+	if _cost != null and _cost.visible:
+		_place_beside(_cost)
+		_number.position.x = _cost.position.x - _number.size.x
+
+
+## The number × the question's `cost`, as money, when it gives one; the
+## number placed again, its cost's width changed.
+func _show_cost() -> void:
+	if _cost != null:
+		_cost.visible = _options.has("cost")
+		if _cost.visible and _cost_amount != null and services != null:
+			var amount: int = _entry.value * int(_options["cost"])
+			_cost_amount.text = services.texts.label(money_amount_text, {"money": amount})
+	if arrange:
+		_place_number()
 
 
 func _answer_number(value: Variant) -> void:
 	state = State.IDLE
 	if _number != null:
 		_number.hide()
+	if _cost != null:
+		_cost.hide()
 	dialogue._message_done(value)
 
 
