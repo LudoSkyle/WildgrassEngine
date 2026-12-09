@@ -51,11 +51,16 @@ static func skin_box(texture: Texture2D, builder: Array) -> StyleBoxTexture:
 ## antialiasing, scaled to the window by whole steps; null if none. Read
 ## once for the look, then kept.
 static func font(look: WgStudioLookConfig, id: String) -> FontFile:
+	return font_at(look, id, font_size(look, id))
+
+
+## Font `id`'s file at `size`, as `font()`: the reference writes a text in
+## a font's file at another's size (a message in font 5 at font 0's).
+static func font_at(look: WgStudioLookConfig, id: String, size: int) -> FontFile:
 	var given: Dictionary = look.fonts.get(id, {})
 	if given.is_empty():
 		return null
 	var path := look.fonts_folder.path_join(str(given.get("file", "")))
-	var size := int(given.get("size", 13))
 	var key := "font %s %d" % [path, size]
 	if not look.built.has(key):
 		look.built[key] = _read_font(path, size)
@@ -206,6 +211,8 @@ static func follow_shadow(text: Control) -> void:
 		elif text is RichTextLabel:
 			var rich := text as RichTextLabel
 			var rich_copy := copy as RichTextLabel
+			rich_copy.theme_type_variation = rich.theme_type_variation
+			rich_copy.horizontal_alignment = rich.horizontal_alignment
 			if rich_copy.text != rich.text:
 				rich_copy.text = rich.text
 			rich_copy.visible_characters = rich.visible_characters
@@ -244,6 +251,30 @@ static func _new_text_theme(look: WgStudioLookConfig) -> Theme:
 			&"line_separation" if type == &"RichTextLabel" else &"line_spacing", type, separation
 		)
 	return theme
+
+
+## A text variation `MessageText_<id>` for each font: its file at font 0's
+## size (the theme's own size), the lines as far apart as font 0's (the reference's message
+## window writes in a font's file at its text's size, `apply_font`).
+static func _add_message_fonts(theme: Theme, look: WgStudioLookConfig) -> void:
+	var size := font_size(look, "0")
+	var base := font(look, "0")
+	var base_height := (
+		roundi(base.get_ascent(size) + base.get_descent(size)) if base != null else size
+	)
+	var separation := maxi(line_height(look, "0") - size, 0)
+	for id: Variant in look.fonts:
+		var used := font_at(look, str(id), size)
+		if used == null:
+			continue
+		var type := StringName("MessageText_%s" % id)
+		theme.set_type_variation(type, &"RichTextLabel")
+		for kind: StringName in [
+			&"normal_font", &"bold_font", &"italics_font", &"bold_italics_font"
+		]:
+			theme.set_font(kind, type, used)
+		var height := roundi(used.get_ascent(size) + used.get_descent(size))
+		theme.set_constant(&"line_separation", type, separation + base_height - height)
 
 
 ## The message box's theme: font 0 in Studio's colors and shadow, a frame
@@ -301,6 +332,7 @@ static func _new_message_theme(look: WgStudioLookConfig) -> Theme:
 			if prefix == "StudioChoices_" and skin_name.to_lower().begins_with("m_"):
 				box.content_margin_right += 10
 			theme.set_stylebox(&"panel", type, box)
+	_add_message_fonts(theme, look)
 	var plain := skin(look, "message")
 	if plain != null:
 		theme.set_type_variation(&"StudioName", &"PanelContainer")

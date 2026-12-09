@@ -101,7 +101,7 @@ Conditions read: a switch, a variable, a local switch, the timer, a character's 
 | `:[face=x,name,opacity,mirror]:` | `[portrait=battlers/name,x,opacity]`, `mirror` added when true; the picture copied |
 | `:[city=name]:` | `[inset=pictures/name]`; the picture copied |
 | `\img[name,cache,dx,dy]` | `[picture=folder/name,dx,dy]`, the cache's folder of the graphics (`picture`, the default, `pictures/`; `icon` `icons/`…); the picture copied: `\img[713,icon]` is `[picture=icons/713]` |
-| `\^` | `[font_size=26]` to the end of the message: Studio's big text, its font 1's size |
+| `\^` | `[font_size=26]` to the end of the message: Studio's big text, its font 1's size; the Studio box draws it where the reference does, its letters a line's box 4 pixels down |
 | `\spd[n]` | `[speed=n×60/s]`, Studio's speed whatever the player's: `\spd[1]` is `[speed=60/s]`; `\spd[0]` is `[speed]` |
 | `[VAR PKNICK(0001)]`, `[VAR NAME(0001)]` and the other `[VAR …]` codes | `{pknick_1}`, `{name_1}`: values the scripts give |
 | `[VAR NUMBRNCH(…)]`, `[VAR GENDBR(…)]` | `{plural_n?more\|one}`, `{flag:switch_1?girl\|boy}` |

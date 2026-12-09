@@ -218,6 +218,12 @@ frame stays bare, a message's own options win, and a new game or a loaded
 one starts without it. Like the text options' place and frame, it is not
 saved.
 
+The events' `message_font` is, the same way, the font the lists' messages
+are written in until changed (the message's `font`, a variation
+`MessageText_<font>` of the box's Theme): Studio's `apply_message_font(5)`.
+A message's own options win; a new game or a loaded one starts without it;
+not saved.
+
 Characters are named as RPG Maker does: -1 the player, 0 the event running
 the list, a number an event of its map.
 
@@ -438,6 +444,7 @@ a GIF in and shows it.
 | `….auto_skip = true` | `….auto_skip = true`: it goes on once written (`skip`) |
 | `….position_overwrite = :top` | `….position_overwrite = &"top"`: its place (`place`); `:left` at the bottom, `:right` and `[x, y]` said, not followed |
 | `$game_system.windowskin_name = 'm_22'` / `= nil` | `game_system.windowskin_name = "m_22"` / `= null`: the lists' messages' frame until changed (`message_style`), the player's back |
+| `apply_message_font(5)` / `reset_message_font` | `apply_message_font(5)` / `reset_message_font()`: the lists' messages in Studio's font 5 until reset (`message_font`); also `scene.message_window.apply_font(5)` / `.reset_font()` |
 
 ### Loading, memory, cost
 

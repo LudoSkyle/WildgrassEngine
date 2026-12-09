@@ -73,7 +73,8 @@ class PictureSprite:
 ## Each is for that message alone (the dialogue's `next_message()`), dropped
 ## once it is shown, as the reference drops its overwrites; given again
 ## before it, they add up. Studio's scripts only write them: read back, each
-## is what this window was given, not the next message's.
+## is what this window was given, not the next message's. Its font, alone,
+## lasts (`apply_font()`, until `reset_font()`).
 class MessageWindow:
 	extends RefCounted
 
@@ -116,6 +117,20 @@ class MessageWindow:
 
 	func _init(events: WgEventsService) -> void:
 		_events = weakref(events)
+
+	## The lists' messages written in font `id` from now on, its file at the
+	## text's size (`apply_font(5)`): the events' `message_font`. A font the
+	## look has not: the text's own.
+	func apply_font(id: int) -> void:
+		var events: WgEventsService = _events.get_ref()
+		if events != null:
+			events.message_font = str(id)
+
+	## The text's own font back (`reset_font`).
+	func reset_font() -> void:
+		var events: WgEventsService = _events.get_ref()
+		if events != null:
+			events.message_font = ""
 
 	func _next(options: Dictionary) -> void:
 		var events: WgEventsService = _events.get_ref()

@@ -90,6 +90,7 @@ var _inset: TextureRect
 var _text_style: StyleBox
 ## The speaker's variation in the scene: its frame when no style is given.
 var _speaker_variation := &""
+var _text_variation := &""
 var _number: Control
 var _number_value: Label
 var _number_digits: Container
@@ -191,6 +192,7 @@ func _ready() -> void:
 		return
 	_frame_height = _frame.size.y
 	_frame.gui_input.connect(_on_frame_input)
+	_text_variation = _text.theme_type_variation
 	_text.bbcode_enabled = true
 	_text.scroll_active = false
 	_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
@@ -252,6 +254,7 @@ func show_message(
 	_breaks.clear()
 	var counter := RichTextLabel.new()
 	counter.bbcode_enabled = true
+	counter.custom_effects = _text.custom_effects
 	for tag: Dictionary in split["tags"]:
 		counter.text = (split["text"] as String).left(tag["index"])
 		var at := counter.get_total_character_count()
@@ -829,7 +832,7 @@ func _dress() -> void:
 	if _portrait != null:
 		_Pictures.show_portraits(_portraits, portraits_of(_options.get("portrait")), paths)
 	_show_inset(_Pictures.picture(_options.get("inset"), paths))
-	_Dress.text(_text, _options)
+	_Dress.text(_text, _options, _text_variation)
 	_show_money(bool(_options.get("money", false)))
 	var style := str(_options.get("style", ""))
 	_frame.theme_type_variation = (

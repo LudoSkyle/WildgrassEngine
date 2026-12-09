@@ -27,10 +27,15 @@ static func speaker(
 			name.remove_theme_color_override(&"font_color")
 
 
-## The text aligned as `align` says: `left`, `center` or `right`.
-static func text(label: RichTextLabel, options: Dictionary) -> void:
+## The text aligned as `align` says (`left`, `center` or `right`), in its
+## `font` (`MessageText_<font>`) or the scene's `variation`.
+static func text(label: RichTextLabel, options: Dictionary, variation: StringName) -> void:
 	if label == null:
 		return
+	var font := str(options.get("font", ""))
+	label.theme_type_variation = (
+		StringName("MessageText_" + font) if not font.is_empty() else variation
+	)
 	label.horizontal_alignment = (
 		{"center": HORIZONTAL_ALIGNMENT_CENTER, "right": HORIZONTAL_ALIGNMENT_RIGHT}
 		. get(str(options.get("align", "left")), HORIZONTAL_ALIGNMENT_LEFT)
