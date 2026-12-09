@@ -85,7 +85,7 @@ The quests' banner keeps the engine's screen: the import writes `config/quest_ba
 | `fonts_folder` | `res://fonts/` | where the fonts are |
 | `skins_folder` | `res://graphics/windowskins/` | where the windowskins are |
 | `interface_folder` | `res://graphics/interface/` | where the screens' pictures are; the evolution's backgrounds are in `../battlebacks/` beside it |
-| `fonts` | `{"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}}` | each font id: its file, its size and line height in game pixels; font 0 writes messages, choices and names |
+| `fonts` | `{"0": {"file": "PokemonDS.ttf", "size": 13, "line": 16}}` | each font id: its file, its size and line height in game pixels; font 0 writes messages, choices and names, a message's lines font 0's line height apart whatever the font's own height |
 | `builders` | `generic`: `[16, 16, 8, 8, 16, 8]`; `message_box`: `[14, 7, 8, 8, 16, 8]` | how a windowskin is cut in nine: `[x, y, width, height, left, top(, right, bottom)]`; `message_box` for a skin named `m_…`, `generic` for the others |
 | `frames` | `[{"skin": "message", "name": "X/Y"}]` | the message frames a player picks in the options; the first is the default |
 | `message_lines` | `2` | the message box's lines |

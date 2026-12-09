@@ -96,7 +96,9 @@ func _process(delta: float) -> void:
 
 ## As the engine's, the text in Studio's font 1's size (`\^`, written
 ## `[font_size=26]` by the importer) marked as big text, drawn where the
-## reference draws it.
+## reference draws it, its lines as high as the others: the reference
+## writes every line of a message a line apart, big or not. Bold and
+## italics change the font: the spacing taken again inside them.
 func show_message(
 	message: String, options: Dictionary, answers: Array[Dictionary] = [], asked: Dictionary = {}
 ) -> void:
@@ -106,8 +108,20 @@ func show_message(
 		var at := message.find(opening)
 		var closing := message.find("[/font_size]", at)
 		if at >= 0 and closing >= 0:
-			message = (message.left(closing) + "[/studio_big]" + message.substr(closing)).insert(
-				at + opening.length(), "[studio_big]"
+			var spacing := _big_spacing(str(options.get("font", "")), big)
+			var low := "[font top_spacing=%d bottom_spacing=%d]" % [spacing.x, spacing.y]
+			var inside := message.substr(at + opening.length(), closing - at - opening.length())
+			for style: String in ["b", "i"]:
+				inside = inside.replace("[%s]" % style, "[%s]%s" % [style, low])
+				inside = inside.replace("[/%s]" % style, "[/font][/%s]" % style)
+			message = (
+				message.left(at)
+				+ low
+				+ opening
+				+ "[studio_big]"
+				+ inside
+				+ "[/studio_big][/font_size][/font]"
+				+ message.substr(closing + "[/font_size]".length())
 			)
 	super.show_message(message, options, answers, asked)
 
@@ -133,16 +147,38 @@ func _place_lines() -> void:
 	)
 	margins.add_theme_constant_override(&"margin_top", rise)
 	margins.add_theme_constant_override(&"margin_bottom", -rise)
-	# Big text: its box a line high, its letters BIG_DROP lower (step 20).
+	# Big text: its box a line high, its letters BIG_DROP lower (step 20);
+	# its line as high as the text's, its baseline the text's (step 24).
 	var big := _big_size()
 	if big > 0:
 		var high := roundi(used.get_ascent(big))
-		_big.drop = _Frame.text_top(BIG_DROP, _Look.line_height(look, "0"), big, high) - rise
+		_big.drop = (
+			_Frame.text_top(BIG_DROP, _Look.line_height(look, "0"), big, high)
+			- rise
+			+ high
+			- roundi(used.get_ascent(size))
+		)
 
 
 ## Studio's font 1's size, its big text's; 0 without that font.
 func _big_size() -> int:
 	return _Look.font_size(look, "1") if look != null and look.fonts.has("1") else 0
+
+
+## The spacing above and below that brings big text's line, at `big` in a
+## message in font `id` (font 0 if the look has none), back to the text's
+## height: what it is taller by, taken off.
+func _big_spacing(id: String, big: int) -> Vector2i:
+	var size := _Look.font_size(look, "0")
+	var used := _Look.font_at(look, id, size) if not id.is_empty() else null
+	if used == null:
+		used = _Look.font(look, "0")
+	if used == null:
+		return Vector2i.ZERO
+	return Vector2i(
+		roundi(used.get_ascent(size)) - roundi(used.get_ascent(big)),
+		roundi(used.get_descent(size)) - roundi(used.get_descent(big))
+	)
 
 
 ## The cursor's alpha `frames` into its pulse: 255 to 127 and back.

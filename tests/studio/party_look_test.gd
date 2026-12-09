@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
+const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const StudioWords := preload("res://tests/studio/support/studio_words.gd")
 
 var _world: World
@@ -454,7 +455,7 @@ func test_a_text_stands_in_its_box_as_the_reference_writes_it() -> void:
 	assert_float(_Frame.text_top(39, 13, 11, 9)).is_equal(40.0)
 	assert_float(_Frame.text_top(4, 13, 13, 10)).is_equal(5.0)
 	# A long text: a line every 16 for font 0's 13.
-	assert_int(_Frame.line_gap(16, 10.0, 3.0)).is_equal(3)
+	assert_int(_Look.line_gap(16, 10.0, 3.0)).is_equal(3)
 
 
 func test_each_place_s_text_stands_in_its_box_and_pictures_are_found_once() -> void:

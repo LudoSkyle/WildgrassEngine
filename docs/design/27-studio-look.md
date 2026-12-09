@@ -1251,19 +1251,18 @@ Studio's `\^` writes the rest of a message big: the reference's font 1
 styles and colour going on in it (map014's "AAAAH!!!", centred). Godot's
 BBCode says it: the importer writes `[font_size=26]` there, closed at the
 end, around the colour and styles already open; the engine adds nothing.
-Its line is the big font's (23 pixels), within the box's two lines.
+Its line is as high as the text's (step 24), within the box's two lines.
 
 - **Its 4 pixels lower**, from the reference's code: it writes big text in
   a box a line high (16), 4 pixels down, at its size (26). Placed as any
   text in its box (step 4's rule, here for a text taller than its box), its
   baseline is 23 below the line's top; Godot's line puts it at the box's
-  rise and the big font's ascent, 2 + 20. The Studio box marks the text in
-  font 1's size (`[studio_big]`, an effect of its own, the importer's
-  `[font_size=26]` left as it is for any box) and draws its letters the
-  difference lower, 1 pixel, worked out for the text's font each message.
-- **Not followed: a big line's height.** After a big line the next one is
-  23 pixels down, the reference's 16; a small text on a big line's line
-  stands on its baseline, about 10 pixels lower than the reference's.
+  rise and the big font's ascent, 2 + 20 (2 + 10 since step 24). The
+  Studio box marks the text in font 1's size (`[studio_big]`, an effect of
+  its own, the importer's `[font_size=26]` left as it is for any box) and
+  draws its letters the difference lower (11 pixels since step 24), worked
+  out for the text's font each message.
+- **A big line's height**: followed since step 24.
 - **Another font file** for font 1 than the text's would not be taken:
   the size only. The Sample's are the same file.
 
@@ -1314,6 +1313,31 @@ bottom, the frame and the player's. The font until changed
 window, not in its save.
 
 From the reference's code.
+
+## Step 24: a message's lines a line apart
+
+The reference writes each line of a message a line height below the last
+(`@text_y += default_line_height`), font 0's, 16 in the Sample, whatever
+the font (`apply_font` changes the file only) and whatever the size (big
+text, `\^`, too). Godot puts a RichTextLabel's lines their font's height
+plus `line_separation` apart; PokemonDS's line at 13 is 10 high there (its
+file's descent is read as 0), so the 3 written for a 13-high line put
+them 13 apart: a message's second line 3 pixels too high, measured on
+Studio's own picture of the money's NPC (baselines 209 and 225) against
+ours (209 and 222). Studio's look now writes the RichTextLabel's
+separation from font 0's own height (`line_gap`, the one the screens' long
+texts already took): 6, the lines 16 apart. Each font's variation the
+same from its own height. Labels keep theirs.
+
+Big text's line is brought back to the text's height: the Studio box
+writes it in a `[font top_spacing bottom_spacing]` taking off what it is
+taller by, at the message's font, and draws its letters as much lower
+(`[studio_big]`), where step 20 puts them; the line after a big line 16
+lower, as the reference's. Bold and italics inside it change the font,
+so the spacing is written again inside each.
+
+From the reference's code; Studio's picture and ours, game pixel by game
+pixel.
 
 ## Not yet
 
@@ -1403,9 +1427,13 @@ at the bottom, the right and a point said; the frame dropped where
 messages show without theirs; nothing kept with no dialogue.
 Big text: font 1's size to the end of the message, the colour and styles
 open closed and opened again inside it, a second `\^` nothing more,
-counted without the font; drawn a pixel lower than Godot's line puts it
-(PokemonDS's ascents 10 and 20), a pixel higher in a font standing higher,
-a tag after it in place, nothing marked without font 1.
+counted without the font; drawn where the reference draws it, its line
+brought back to the text's (PokemonDS's ascents 10 and 20), in a font
+standing higher too, a tag after it in place, nothing marked without
+font 1.
+A message's lines: each a line height below the last, big or not, in
+font 0 and in font 5, a line big from its middle too, bold or italic
+big text too.
 The messages kept by the save: their place, frame and skin until changed
 back as saved, a place not known the bottom, an old save's and a new
 game's at the bottom with the frame and the player's, the font until

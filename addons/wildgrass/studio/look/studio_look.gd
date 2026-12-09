@@ -90,6 +90,13 @@ static func line_height(look: WgStudioLookConfig, id: String) -> int:
 	return int((look.fonts.get(id, {}) as Dictionary).get("line", 16))
 
 
+## The gap Godot leaves between a text's lines for one every `height`, its
+## font's lines `ascent` + `descent` high: the reference writes each line a
+## line height below the last, whatever its font's own height.
+static func line_gap(height: int, ascent: float, descent: float) -> int:
+	return height - roundi(ascent + descent)
+
+
 ## A window in the skin `skin_name`, cut by its builder (a choices' window
 ## of an `m_` skin 10 pixels wider), for a skin no frame of the look names:
 ## a script's (`m_21`). Built once for the look; null without the skin.
@@ -237,8 +244,15 @@ static func _new_text_theme(look: WgStudioLookConfig) -> Theme:
 	var text_font := font(look, "0")
 	if text_font != null:
 		theme.default_font = text_font
-	theme.default_font_size = font_size(look, "0")
-	var separation := maxi(line_height(look, "0") - font_size(look, "0"), 0)
+	var size := font_size(look, "0")
+	theme.default_font_size = size
+	var separation := maxi(line_height(look, "0") - size, 0)
+	# The message's lines a line height apart, as Godot draws font 0's.
+	var message_separation := (
+		line_gap(line_height(look, "0"), text_font.get_ascent(size), text_font.get_descent(size))
+		if text_font != null
+		else separation
+	)
 	for type: StringName in [&"RichTextLabel", &"Label"]:
 		theme.set_color(
 			&"default_color" if type == &"RichTextLabel" else &"font_color", type, look.text_color
@@ -247,9 +261,8 @@ static func _new_text_theme(look: WgStudioLookConfig) -> Theme:
 		theme.set_constant(&"shadow_offset_x", type, 1)
 		theme.set_constant(&"shadow_offset_y", type, 1)
 		theme.set_constant(&"shadow_outline_size", type, 0)
-		theme.set_constant(
-			&"line_separation" if type == &"RichTextLabel" else &"line_spacing", type, separation
-		)
+	theme.set_constant(&"line_separation", &"RichTextLabel", message_separation)
+	theme.set_constant(&"line_spacing", &"Label", separation)
 	return theme
 
 
@@ -258,11 +271,7 @@ static func _new_text_theme(look: WgStudioLookConfig) -> Theme:
 ## window writes in a font's file at its text's size, `apply_font`).
 static func _add_message_fonts(theme: Theme, look: WgStudioLookConfig) -> void:
 	var size := font_size(look, "0")
-	var base := font(look, "0")
-	var base_height := (
-		roundi(base.get_ascent(size) + base.get_descent(size)) if base != null else size
-	)
-	var separation := maxi(line_height(look, "0") - size, 0)
+	var line := line_height(look, "0")
 	for id: Variant in look.fonts:
 		var used := font_at(look, str(id), size)
 		if used == null:
@@ -273,8 +282,9 @@ static func _add_message_fonts(theme: Theme, look: WgStudioLookConfig) -> void:
 			&"normal_font", &"bold_font", &"italics_font", &"bold_italics_font"
 		]:
 			theme.set_font(kind, type, used)
-		var height := roundi(used.get_ascent(size) + used.get_descent(size))
-		theme.set_constant(&"line_separation", type, separation + base_height - height)
+		theme.set_constant(
+			&"line_separation", type, line_gap(line, used.get_ascent(size), used.get_descent(size))
+		)
 
 
 ## The message box's theme: font 0 in Studio's colors and shadow, a frame
