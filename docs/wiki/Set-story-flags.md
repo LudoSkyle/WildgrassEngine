@@ -1,15 +1,15 @@
 This page covers where the player is in the story: flags, values, local flags, the conditions written on them, and `WgShowIf`, which keeps something on a map only while a condition holds.
 
-> **Example:** once the player has told the mayor about the bell (`bell_told`), the guard on Route 2 is gone, the mayor says something new, and the gate opens when the player has at least 3 badges.
+> **Example:** once the player has told the mayor about the bell (`bell_told`), the guard on Route 2 is gone, the mayor says something new, and the gate opens when the player has rung it 3 times.
 
 ## Principle
 
 `Wildgrass.story` keeps two things, saved with the game:
 
 - **Flags**: names that are on or off (`bell_told`).
-- **Values**: names holding a number or a text (`badges` = 3). An unset value reads 0.
+- **Values**: names holding a number or a text (`rings` = 3). An unset value reads 0.
 
-A flag and a value may share a name. A **condition** is a text written in the Inspector (`bell_told, !bell_hung, badges >= 3`) that the engine checks wherever something depends on the story: a `WgShowIf`, a `WgTalk`'s or `WgSign`'s `states`, an event page, a menu entry.
+A flag and a value may share a name. A **condition** is a text written in the Inspector (`bell_told, !bell_hung, rings >= 3`) that the engine checks wherever something depends on the story: a `WgShowIf`, a `WgTalk`'s or `WgSign`'s `states`, an event page, a menu entry.
 
 - **Local flags** belong to one thing on one map (an item picked up, a trainer beaten). Events' local switches `A` to `D` are local flags.
 - **Switches and variables** of events are flags `switch_<n>` and values `variable_<n>`.
@@ -29,7 +29,7 @@ A flag and a value may share a name. A **condition** is a text written in the In
 
    ```gdscript
    Wildgrass.story.set_flag(&"bell_told")
-   Wildgrass.story.set_value(&"badges", 3)
+   Wildgrass.story.set_value(&"rings", 3)
    ```
 
    In a message: `"Thank you![flag=bell_told]"` sets it when writing reaches the tag.
@@ -42,7 +42,7 @@ A flag and a value may share a name. A **condition** is a text written in the In
 4. **Read the story in code.**
 
    ```gdscript
-   if Wildgrass.story.check("bell_told, badges >= 3"):
+   if Wildgrass.story.check("bell_told, rings >= 3"):
        Wildgrass.story.clear_flag(&"gate_closed")
    ```
 
@@ -56,11 +56,12 @@ A condition is terms joined by `,`: **all** must hold. A term joined by `|` hold
 |---|---|---|
 | `bell_told` | the flag is on | the story |
 | `!bell_told` | the flag is off | the story |
-| `badges >= 3` | the value compares so: `=`, `!=`, `<`, `<=`, `>`, `>=`. A number compares as a number, else as text (`=` and `!=` only) | the story |
+| `rings >= 3` | the value compares so: `=`, `!=`, `<`, `<=`, `>`, `>=`. A number compares as a number, else as text (`=` and `!=` only) | the story |
 | `local:taken` | the local flag `taken` of the node the condition is on (an event's `local:A`) | the story |
 | `quest:bell`, `quest_active:bell`, `quest_failed:bell` | the quest is finished, started and not finished, failed | [Set up a quest](Set-up-a-quest) |
 | `has:potion`, `has:potion*3` | the bag holds one, or three | [Give or take an item](Give-or-take-an-item) |
 | `money:500` | the money is at least 500 | [Give or take an item](Give-or-take-an-item) |
+| `badge:boulder`, `badges:3` | the badge was won; at least 3 were | [Give badges](Give-badges) |
 | `party:any` | the party has a Pokémon | [Give the player a Pokémon](Give-the-player-a-Pokemon) |
 | `time:night` | the moment of the day is `night` | [Set up day and night](Set-up-day-and-night) |
 | `map:route_1` | the map on screen is `route_1` | [Add a map](Add-a-map) |

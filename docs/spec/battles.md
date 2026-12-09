@@ -754,8 +754,8 @@ Tests: `tests/battle/battle_start_end_test.gd::test_a_foe_knocked_out_counts_as_
 ### BTL-077 Lost, the player has no more Pokémon, drops money, and blacks out
 
 The money: the `battle` config's payout for the badges, × the highest
-level in the party, at most what is held. The badges are a story value
-named by `badges_variable`, none by default.
+level in the party, at most what is held. The badges are the trainer's
+(see PKM-086).
 
 - **Given** a party whose highest level is 12, no badges and 1,000
   money, **when** the battle is lost, **then** 96 are dropped.
@@ -764,8 +764,7 @@ Tests: `tests/battle/battle_start_end_test.gd::test_lost_its_words_then_the_part
 `tests/battle/battle_start_end_test.gd::test_lost_money_by_the_badges_payout_and_the_highest_level_at_most_what_is_held`
 
 Why: the reference takes the level of the Pokémon last on the field; the
-engine the highest, as the main games. The engine has no badges yet: the
-variable stands for them. Chosen by Ludovic, 2026-12-04.
+engine the highest, as the main games. Chosen by Ludovic, 2026-12-04.
 
 ### BTL-078 Lost, the player is sent to the return point facing up, the list that started the battle stops, and the defeat's common event runs
 

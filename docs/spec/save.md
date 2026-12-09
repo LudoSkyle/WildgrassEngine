@@ -180,8 +180,7 @@ Tests: `tests/save/save_test.gd::test_a_summary_shows_the_play_time_and_what_the
 
 ### SAV-019 The summary names the player, the zone, the badges and the sheet shown
 
-The badges are the `battle` config's `badges_variable`, never below 0;
-the sheet is the one the player shows, a graphic set by a list included.
+The badges are the trainer's won (see PKM-086); the sheet is the one the player shows, a graphic set by a list included.
 
 - **Given** Lyra played, 3 badges, in the harbour zone, **when** the
   summary is made, **then** "Lyra", the girl, 3 and the zone's name's

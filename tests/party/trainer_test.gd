@@ -60,3 +60,87 @@ func test_kept_by_the_save_through_json() -> void:
 func test_player_in_a_text_says_the_name() -> void:
 	_world.trainer.reset()
 	assert_str(_world.texts.format("Hello {player}!")).is_equal("Hello Alex!")
+
+
+func test_badges_are_given_taken_and_counted_once_each() -> void:
+	var changes := [0]
+	_world.trainer.badges_changed.connect(func() -> void: changes[0] += 1)
+	assert_bool(_world.trainer.give_badge(&"badge_3")).is_true()
+	assert_bool(_world.trainer.give_badge(&"badge_3")).is_true()
+	assert_bool(_world.trainer.give_badge(&"badge_8")).is_true()
+	assert_bool(_world.trainer.has_badge(&"badge_3")).is_true()
+	assert_bool(_world.trainer.has_badge(&"badge_1")).is_false()
+	assert_int(_world.trainer.badge_count()).is_equal(2)
+	assert_int(changes[0]).is_equal(2)
+	assert_bool(_world.trainer.take_badge(&"badge_3")).is_true()
+	assert_bool(_world.trainer.take_badge(&"badge_3")).is_true()
+	assert_bool(_world.trainer.has_badge(&"badge_3")).is_false()
+	assert_int(_world.trainer.badge_count()).is_equal(1)
+	assert_int(changes[0]).is_equal(3)
+	_world.trainer.reset()
+	assert_int(_world.trainer.badge_count()).is_equal(0)
+	_world.trainer.restore({})
+	# A new game and a game loaded are told too.
+	assert_int(changes[0]).is_equal(5)
+
+
+func test_a_badge_the_config_does_not_list_is_refused_and_logged_once() -> void:
+	_world.trainer.config().badges.assign(["boulder", "cascade"])
+	assert_bool(_world.trainer.give_badge(&"badge_1")).is_false()
+	assert_bool(_world.trainer.give_badge(&"badge_1")).is_false()
+	assert_bool(_world.trainer.take_badge(&"thunder")).is_false()
+	assert_bool(_world.trainer.give_badge(&"cascade")).is_true()
+	assert_int(_world.trainer.badge_count()).is_equal(1)
+	assert_array(_world.logged).is_equal(
+		[
+			"WARN no badge 'badge_1' in the trainer config's badges",
+			"WARN no badge 'thunder' in the trainer config's badges"
+		]
+	)
+
+
+func test_the_config_lists_eight_badges_and_drops_empty_and_repeated_ids() -> void:
+	var made := WgTrainerConfig.new()
+	assert_array(made.badges).is_equal(
+		["badge_1", "badge_2", "badge_3", "badge_4", "badge_5", "badge_6", "badge_7", "badge_8"]
+	)
+	var problems := made.load_data({"badges": ["a", "", "b", "a"]}, "trainer")
+	assert_array(made.badges).is_equal(["a", "b"])
+	assert_array(problems).is_equal(
+		["trainer: badges: an empty id; left out", "trainer: badges: 'a' twice; kept once"]
+	)
+
+
+func test_badges_are_saved_in_the_config_s_order_and_an_old_save_has_none() -> void:
+	_world.trainer.give_badge(&"badge_5")
+	_world.trainer.give_badge(&"badge_2")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(_world.trainer.state()))
+	assert_array(saved["badges"]).is_equal(["badge_2", "badge_5"])
+	_world.trainer.reset()
+	_world.trainer.restore(saved)
+	assert_bool(_world.trainer.has_badge(&"badge_2")).is_true()
+	assert_bool(_world.trainer.has_badge(&"badge_5")).is_true()
+	assert_int(_world.trainer.badge_count()).is_equal(2)
+	# A badge no longer listed is left out; an old save has none.
+	saved["badges"] = ["badge_2", "gone"]
+	_world.trainer.restore(saved)
+	assert_int(_world.trainer.badge_count()).is_equal(1)
+	saved.erase("badges")
+	_world.trainer.restore(saved)
+	assert_int(_world.trainer.badge_count()).is_equal(0)
+
+
+func test_conditions_read_a_badge_won_and_at_least_a_count() -> void:
+	_world.trainer.give_badge(&"badge_2")
+	_world.trainer.give_badge(&"badge_6")
+	var story := _world.story
+	assert_bool(story.check("badge:badge_2")).is_true()
+	assert_bool(story.check("badge:badge_1")).is_false()
+	assert_bool(story.check("!badge:badge_1")).is_true()
+	assert_bool(story.check("badges:0")).is_true()
+	assert_bool(story.check("badges:2")).is_true()
+	assert_bool(story.check("badges:3")).is_false()
+	# A wrong number is read by nobody: false.
+	assert_bool(story.check("badges:two")).is_false()
+	# A game's own story value `badges` is not the count.
+	assert_bool(story.check("badges >= 1")).is_false()

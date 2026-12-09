@@ -390,3 +390,43 @@ func test_studio_s_gender_switch_is_the_trainer_s_gender() -> void:
 	_studio.uninstall()
 	_studio = null
 	assert_bool(_world.story.has(&"switch_1")).is_false()
+
+
+func test_studio_s_badges_are_six_regions_of_eight_given_taken_and_counted() -> void:
+	_studio = StudioProject.install(_world)
+	var ids := _world.trainer.config().badges
+	assert_array([ids.size(), ids[0], ids[9], ids[47]]).is_equal(
+		[48, "badge_1", "badge_10", "badge_48"]
+	)
+	await _world.run_script("game_trainer.set_badge(1)\ngame_trainer.set_badge(2, 2)")
+	(
+		assert_array([_world.trainer.has_badge(&"badge_1"), _world.trainer.has_badge(&"badge_10")])
+		. is_equal([true, true])
+	)
+	(
+		assert_bool(
+			_world.holds("game_trainer.has_badge(2, 2) and game_trainer.badge_obtained(1)", null)
+		)
+		. is_true()
+	)
+	assert_bool(_world.holds("game_trainer.has_badge(2)", null)).is_false()
+	assert_bool(_world.holds("game_trainer.badge_counter() == 2", null)).is_true()
+	await _world.run_script("game_trainer.set_badge(1, 1, false)")
+	assert_bool(_world.trainer.has_badge(&"badge_1")).is_false()
+	assert_bool(_world.holds("game_trainer.badge_obtained(1)", null)).is_false()
+	assert_bool(_world.holds("game_trainer.badge_counter() == 1", null)).is_true()
+	# Out of range: logged, nothing.
+	_world.logged.clear()
+	await _world.run_script(
+		"game_trainer.set_badge(0)\ngame_trainer.set_badge(9)\ngame_trainer.set_badge(8, 7)"
+	)
+	assert_bool(_world.holds("game_trainer.has_badge(1, 0)", null)).is_false()
+	assert_int(_world.trainer.badge_count()).is_equal(1)
+	assert_array(_world.logged).is_equal(
+		[
+			"WARN no badge 0 of region 1: a badge is 1 to 8, a region 1 to 6",
+			"WARN no badge 9 of region 1: a badge is 1 to 8, a region 1 to 6",
+			"WARN no badge 8 of region 7: a badge is 1 to 8, a region 1 to 6",
+			"WARN no badge 1 of region 0: a badge is 1 to 8, a region 1 to 6"
+		]
+	)

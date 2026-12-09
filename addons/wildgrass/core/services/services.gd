@@ -131,7 +131,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	battles = make(&"battles", WgBattlesService, [log, config, types, moves, paths])
 	pokedex = make(&"pokedex", WgPokedexService, [paths, log, config, species])
 	bag = make(&"bag", WgBagService, [log, hooks, items, quests])
-	trainer = make(&"trainer", WgTrainerService, [log, texts])
+	trainer = make(&"trainer", WgTrainerService, [log, texts, config, hooks])
 	pokemon = make(
 		&"pokemon", WgPokemonService, [log, config, species, natures, moves, bag, trainer, zones]
 	)
@@ -291,6 +291,7 @@ func _register_configs() -> void:
 	config.register(&"boxes", WgBoxesConfig, "boxes")
 	config.register(&"quest_banner", WgQuestBannerConfig, "quest_banner")
 	config.register(&"pokedex", WgPokedexConfig, "pokedex")
+	config.register(&"trainer", WgTrainerConfig, "trainer")
 	config.register(&"encounters", WgEncountersConfig, "encounters")
 	config.register(&"battle", WgBattleConfig, "battle")
 	config.register(&"audio", WgAudioConfig, "audio")
@@ -368,18 +369,6 @@ func _add_parts() -> void:
 	hooks.add(&"save_summary", &"wildgrass_trainer", trainer.save_summary)
 	hooks.add(&"save_summary", &"wildgrass_party", party.save_summary)
 	hooks.add(&"save_summary", &"wildgrass_look", player_look.save_summary)
-	hooks.add(&"save_summary", &"wildgrass_badges", _badges_summary)
-
-
-## The `save_summary` hook: a game's card shows its badges, the value of
-## the `battle` config's `badges_variable` (none: 0, until the engine has
-## badges).
-func _badges_summary(summary: Dictionary, _slot: int) -> Dictionary:
-	var battle_config := config.get_config(&"battle") as WgBattleConfig
-	var variable := battle_config.badges_variable if battle_config != null else ""
-	var value: Variant = story.value(StringName(variable)) if not variable.is_empty() else 0
-	summary["badges"] = maxi(int(value) if value is int or value is float else 0, 0)
-	return summary
 
 
 ## The engine's entries of the pause menu every game has, in order (the

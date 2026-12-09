@@ -335,12 +335,12 @@ func _holds(condition: String) -> bool:
 
 
 ## What the player loses on a defeat (step 3): the `battle` config's
-## `payout` for their badges times the party's highest level, at most the
+## `payout` for the trainer's badges times the party's highest level, at most the
 ## money they hold, taken from the bag. The reference takes the level of
 ## the Pokémon last on the field; the main games, the highest.
 func lose_money() -> int:
 	var rules := config()
-	var badges := maxi(int(_value(rules.badges_variable)), 0)
+	var badges := player.badge_count() if player != null else 0
 	var rate: int = rules.payout[mini(badges, rules.payout.size() - 1)]
 	var highest := 0
 	for pokemon: WgPokemon in party.all() if party != null else []:
