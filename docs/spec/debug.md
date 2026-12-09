@@ -1,0 +1,372 @@
+# Debug
+
+This page states what the engine does for its debug tools and its log
+today, and why where it differs from the reference. How to use them: the
+wiki's [Add a debug option](../wiki/Add-a-debug-option.md) and
+[Read the log](../wiki/Read-the-log.md). How they are built:
+[the design](../design/20-debug-tools.md).
+
+## The Debug entry
+
+### DBG-001 The pause menu has a Debug entry, before Exit, in a debug build
+
+- **Given** the engine started in a debug build, **when** the pause
+  menu's entries are read, **then** Debug comes just before Exit.
+
+Tests: `tests/core/wildgrass_test.gd::test_the_autoload_provides_every_service`
+
+### DBG-002 The `debug` config's `enabled` says when it shows: `auto` in a debug build only, `true`, `false`
+
+- **Given** no `debug` config, **when** the game is a release build,
+  **then** no Debug entry; in a debug build, one.
+- **Given** `enabled` `true`, **when** the game is a release build,
+  **then** the entry shows; `false` hides it in a debug build too.
+
+Tests: `tests/debug/debug_test.gd::test_the_entry_shows_as_enabled_says_auto_meaning_a_debug_build`
+
+### DBG-003 A wrong `debug` config is corrected and logged
+
+A wrong `enabled` is `auto`; an hour out of 0 to 24, not a pair, or given
+twice is left out; a speed not above 0 or above 4 is left out.
+
+- **Given** `enabled` `sometimes`, the hours dawn 6 and late 25, the
+  speeds 2, 0, -1, 4, 8, **when** the config is read, **then** `auto`,
+  dawn 6 alone, 2 and 4, and each fix is logged.
+
+Tests: `tests/debug/debug_test.gd::test_a_wrong_config_is_corrected`,
+`tests/debug/debug_test.gd::test_an_hour_given_twice_is_kept_once`
+
+## Pages and tools
+
+### DBG-004 The first page keeps the engine's tools and the game's apart, the game's hidden while it has none
+
+The first page, titled Debug, has two lines: Engine and Game. With no
+game tools, Debug opens the engine's page at once.
+
+- **Given** a game with no tools, **when** the tools open, **then** the
+  engine's page, Fill the bag first and Back last.
+- **Given** a game's tool added, **when** the tools open, **then**
+  Engine, Game, Back, under the title Debug.
+
+Tests: `tests/debug/debug_test.gd::test_the_first_page_keeps_the_engine_and_the_game_apart_the_game_hidden_while_empty`,
+`tests/debug/debug_test.gd::test_the_first_page_is_titled_debug_and_a_tool_s_lines_stay_its_own`
+
+### DBG-005 A game's tool goes to the Game page, at its end or before another, and may be hidden
+
+`shown`, a callable: false hides the line.
+
+- **Given** Give the rod and Heal, **when** Skip is added before Heal,
+  **then** Give the rod, Skip, Heal; Skip's `shown` false, it is gone.
+
+Tests: `tests/debug/debug_test.gd::test_a_game_s_tools_go_to_its_page_before_another_hidden_or_removed`
+
+### DBG-006 A tool added again under its id replaces it; a tool removed is gone
+
+- **Given** the rod tool, **when** a tool of the same id is added,
+  **then** one line, the new one; Heal removed, it is gone, and removing
+  it again answers false.
+
+Tests: `tests/debug/debug_test.gd::test_a_game_s_tools_go_to_its_page_before_another_hidden_or_removed`
+
+### DBG-007 A game may put a tool on the engine's page, but no page of its id
+
+- **Given** a game's tool for the engine's page before Hour, **when** the
+  page is shown, **then** it comes just before Hour.
+- **Given** a game's page named `engine`, **when** it is added, **then**
+  it is refused and an error logged.
+
+Tests: `tests/debug/debug_test.gd::test_a_game_s_tools_go_to_its_page_before_another_hidden_or_removed`,
+`tests/debug/debug_test.gd::test_the_first_page_keeps_the_engine_and_the_game_apart_the_game_hidden_while_empty`
+
+### DBG-008 A page's lines may be made by the game when it is shown
+
+- **Given** a page Bell quest whose lines give Ring, **when** the page is
+  read, **then** Ring.
+
+Tests: `tests/debug/debug_test.gd::test_the_first_page_keeps_the_engine_and_the_game_apart_the_game_hidden_while_empty`
+
+### DBG-009 A page lists its lines then Back; Back and cancel go up a page, then close the tools
+
+- **Given** the Game page, then the Bell quest page opened, **when** Back
+  then cancel twice are pressed, **then** the Game page, the first page,
+  then the tools close.
+
+Tests: `tests/debug/debug_test.gd::test_pages_open_and_back_and_cancel_go_up_then_close`
+
+### DBG-010 A tool that answers true keeps the page open, its label read again
+
+A setting cycled in place.
+
+- **Given** a tool labelled "Count: 0", **when** it is chosen, **then**
+  the page stays and reads "Count: 1".
+
+Tests: `tests/debug/debug_test.gd::test_a_tool_keeping_the_page_has_its_label_read_again_and_one_closing_runs_what_it_asked_after`
+
+### DBG-011 A tool that answers false closes the tools; what it asked with `then()` runs after
+
+- **Given** a tool asking for a call with `then()`, **when** it is chosen,
+  **then** the tools close, and the call runs on the next frame, not
+  before.
+
+Tests: `tests/debug/debug_test.gd::test_a_tool_keeping_the_page_has_its_label_read_again_and_one_closing_runs_what_it_asked_after`
+
+### DBG-012 From the pause menu, Back returns to it, and a tool that closes closes the menu too
+
+- **Given** Debug opened from the pause menu, **when** cancel is pressed,
+  **then** the menu shows again; a closing tool chosen, no screen is left.
+
+Tests: `tests/debug/debug_test.gd::test_from_the_pause_menu_a_tool_closing_closes_the_menu_and_back_returns_to_it`
+
+### DBG-013 A page taller than the screen scrolls with the cursor, which goes round
+
+- **Given** a page of thirty tools, **when** up is pressed on the first,
+  **then** the cursor is on Back and the page scrolled down.
+
+Tests: `tests/debug/debug_test.gd::test_a_page_taller_than_the_screen_scrolls_with_the_cursor`
+
+### DBG-014 The tools open once at a time
+
+- **Given** the tools open, **when** they are opened again, **then**
+  nothing opens; closed, they open again.
+
+Tests: `tests/debug/debug_test.gd::test_the_tools_open_once_at_a_time`
+
+### DBG-015 The tools' own words are keys the game translates
+
+- **Given** no translation at all, **when** the tools open, **then**
+  nothing they show is in English.
+
+Tests: `tests/texts/engine_words_test.gd::test_with_no_words_given_the_engine_s_screens_show_keys_and_no_english`
+
+## The engine's tools
+
+### DBG-016 The engine's page lists its tools in a set order; Quests and Species only when there are some
+
+Fill the bag, Quests, Hour, Weather, Species, Fill the Pokédex, Speed,
+Empty the bag, Empty the Pokédex, Warp, Reload the map, Through walls,
+Encounters, Followers, Save here.
+
+- **Given** a map shown and no quest nor species, **when** the page is
+  read, **then** the list without Quests and Species; a quest and a
+  species registered, both come in their places.
+
+Tests: `tests/debug/engine_tools_test.gd::test_the_engine_page_lists_mirage_s_tools_then_the_others`
+
+### DBG-017 Fill the bag gives every item but key items, more of each in turn, up to the bag's most
+
+3 of the first, 4 of the next, and so on; then it says so.
+
+- **Given** the bag's `max_count` 4 and a Potion, a bike (a key item),
+  an Antidote and a Repel, **when** the bag is filled, **then** 3, 0, 4
+  and 4, and "Test items were added to the bag.".
+
+Tests: `tests/debug/engine_tools_test.gd::test_fill_the_bag_gives_every_item_but_key_ones_more_each_time_up_to_the_limit`
+
+### DBG-018 Empty the bag takes everything out
+
+- **Given** a filled bag, **when** it is emptied, **then** it holds no
+  Potion nor Antidote.
+
+Tests: `tests/debug/engine_tools_test.gd::test_fill_the_bag_gives_every_item_but_key_ones_more_each_time_up_to_the_limit`
+
+### DBG-019 The Hour cycles the config's hours, then the real hour again, the page kept open
+
+The label names the moment forced; an hour of none of them reads real.
+
+- **Given** the default hours, **when** Hour is chosen five times,
+  **then** dawn 6.5, day 12, dusk 19, night 23, then real.
+
+Tests: `tests/debug/engine_tools_test.gd::test_the_hour_cycles_the_config_s_then_the_real_one_and_stays_open`
+
+### DBG-020 The Weather cycles the weathers, the page kept open, and names a map's own
+
+- **Given** Clear and a Rain known, **when** Weather is chosen twice,
+  **then** the page stays, reading "Weather: Rain" then "Weather: Clear".
+- **Given** a map whose own weather is rain, **when** the tool's line is
+  read with no weather forced, **then** "Weather: Clear (this map:
+  Rain)".
+
+Tests: `tests/debug/engine_tools_test.gd::test_the_weather_cycles_and_stays_open`
+
+### DBG-021 Fill the Pokédex catches one species in three, sees the next, leaves the next; Empty the Pokédex forgets them
+
+- **Given** four species, **when** the Pokédex is filled, **then** the
+  first caught, the second seen, the third not seen, the fourth caught,
+  and "The Pokédex was filled."; emptied, none is seen.
+
+Tests: `tests/debug/engine_tools_test.gd::test_fill_the_pokedex_catches_one_in_three_sees_the_next_and_empty_forgets_them`
+
+### DBG-022 The Speed cycles the config's speeds for the player's steps only, the page kept open
+
+Running too; not another walker's steps, nor the game's time. A speed off
+the list goes back to the first.
+
+- **Given** Speed x2, **when** the player steps, walking or running,
+  **then** twice as fast; another walker as before, the game's time
+  scale 1.
+
+Tests: `tests/debug/engine_tools_test.gd::test_the_speed_cycles_the_config_s_speeds_for_the_player_s_steps_only`
+
+### DBG-023 Quests lists a line per quest: Start over, Next objective, Finish, each said, then the map reloaded
+
+Next objective completes the next objective not done, a hidden one too;
+Finish completes the quest. Next objective closes the tools.
+
+- **Given** the Bell quest of three objectives, **when** Next objective
+  is chosen, **then** the first is done, the second not, "Bell quest:
+  one objective more." is said and the map reloads.
+- **Given** it finished, **when** Finish is chosen again, **then** "Bell
+  quest is already done.".
+
+Tests: `tests/debug/engine_tools_test.gd::test_a_quest_moves_on_finishes_and_starts_over_each_said_then_the_map_reloaded`
+
+### DBG-024 Start over forgets the quest; one not started says so
+
+- **Given** the Bell quest finished, **when** Start over is chosen,
+  **then** it is no longer finished, "Bell quest: started over." is said
+  and the map reloads; chosen again, "Bell quest has not started.".
+
+Tests: `tests/debug/engine_tools_test.gd::test_a_quest_moves_on_finishes_and_starts_over_each_said_then_the_map_reloaded`
+
+### DBG-025 Warp lists the maps of the maps folder and warps to the map's first spawn point
+
+A file that is no map is not listed.
+
+- **Given** the maps `cave` and `town` and a text file, **when** Warp is
+  opened, **then** cave and town; cave chosen, the player stands on its
+  spawn point.
+
+Tests: `tests/debug/engine_tools_test.gd::test_warp_lists_the_maps_and_goes_to_the_first_spawn_point`
+
+### DBG-026 Reload the map and Save here show on a map only; Reload builds the map again, the player where it stood
+
+- **Given** no map, **when** the page is read, **then** neither line; on
+  the town, both, and Reload the map builds it again with the player on
+  its cell.
+
+Tests: `tests/debug/engine_tools_test.gd::test_reload_and_save_here_show_on_a_map_only`
+
+### DBG-027 Through walls, the player alone walks through tiles and characters
+
+Past a game's own rule on steps too; another walker is still blocked.
+
+- **Given** a wall right of the player, **when** Through walls is on,
+  **then** the player may step there, and onto a character; off, not.
+
+Tests: `tests/debug/engine_tools_test.gd::test_through_walls_the_traveller_alone_walks_anywhere`
+
+### DBG-028 Through walls, doors still work
+
+- **Given** Through walls on, **when** the player walks into a door,
+  **then** it warps to the cave.
+
+Tests: `tests/debug/engine_tools_test.gd::test_through_walls_doors_still_work`
+
+### DBG-029 Encounters cycle chance, always, never; Followers turn on and off; the page kept open
+
+- **Given** Encounters on chance, **when** chosen three times, **then**
+  always, never, chance; Followers chosen, they are off.
+
+Tests: `tests/debug/engine_tools_test.gd::test_encounters_and_followers_cycle_in_place`
+
+### DBG-030 Save here writes the game even where saving is off, and nothing a tool forces is saved
+
+The hour, the weather, the speed, the walls, the encounters forced stay
+out of the saved game.
+
+- **Given** saving off and every setting forced, **when** Save here is
+  chosen, **then** "The game was saved.", the slot written, and none of
+  them in its file.
+
+Tests: `tests/debug/engine_tools_test.gd::test_save_here_writes_even_where_saving_is_off_and_nothing_forced_is_saved`
+
+## The species view
+
+### DBG-031 Species opens the species view, and the tools stay open behind it
+
+- **Given** the tools, **when** Species is chosen and the view closed,
+  **then** the tool answers true: its page stays open.
+
+Tests: `tests/debug/species_view_test.gd::test_the_engine_tool_opens_the_view_and_keeps_the_tools_open`
+
+### DBG-032 Every species by its number, a star by one with something missing, the title counting them
+
+- **Given** twelve species, Ivysaur lacking its English description,
+  French name and description, weight, icon and sheet, **when** the view
+  opens, **then** "0002 Ivysaur *" and "Species: 12, 1 incomplete".
+
+Tests: `tests/debug/species_view_test.gd::test_what_is_missing_is_found_without_loading_a_picture`,
+`tests/debug/species_view_test.gd::test_the_list_stars_the_incomplete_and_follows_the_cursor_by_one_and_ten_round`
+
+### DBG-033 A picture is checked by its path, not loaded; only the species shown are read at once
+
+The others are checked a little each frame, the count marked "…" until
+done; a species listed that cannot be read is starred.
+
+- **Given** twenty-one species, **when** the view opens, **then** none
+  past the twelve shown is read, and the title reads "Species: 21, 1…
+  incomplete" until all are checked.
+
+Tests: `tests/debug/species_view_test.gd::test_what_is_missing_is_found_without_loading_a_picture`,
+`tests/debug/species_view_test.gd::test_only_the_species_shown_are_read_at_once_the_others_checked_a_little_each_frame`
+
+### DBG-034 Up and down move one species, left and right ten, round; cancel closes
+
+- **Given** the first species, **when** down then right, **then** the
+  second then the twelfth; down from the last, the first.
+
+Tests: `tests/debug/species_view_test.gd::test_the_list_stars_the_incomplete_and_follows_the_cursor_by_one_and_ten_round`
+
+### DBG-035 The card shows the species' data and its name and description in each language offered, what is missing in red
+
+A name given only in another language counts as missing.
+
+- **Given** Ivysaur with no French name and a weight of 0, **when** its
+  card shows, **then** its French line reads "no name" in red and its
+  weight is red.
+
+Tests: `tests/debug/species_view_test.gd::test_the_card_shows_the_data_every_language_and_what_is_missing_in_red`
+
+### DBG-036 The sheet turns a quarter a second, at one scale for all, from down again on each species
+
+Two screen pixels a picture pixel.
+
+- **Given** a sheet of 32-pixel cells, **when** four seconds pass,
+  **then** down, left, up, right, drawn 64 pixels wide; the next species
+  starts down.
+
+Tests: `tests/debug/species_view_test.gd::test_the_sheet_turns_a_quarter_a_second_at_one_scale_from_down_again_on_a_new_species`
+
+## The log
+
+### DBG-037 A message below its level is dropped
+
+- **Given** the level `WARN`, **when** a debug, an info, a warning and an
+  error are logged, **then** only the warning and the error pass.
+
+Tests: `tests/core/log_test.gd::test_messages_below_the_level_are_dropped`
+
+### DBG-038 A channel's own level overrides the global one, both ways
+
+- **Given** the level `INFO`, `loud` at `DEBUG` and `quiet` at `ERROR`,
+  **when** a debug on `loud`, a warning on `quiet` and a debug on another
+  channel are logged, **then** only the first passes.
+
+Tests: `tests/core/log_test.gd::test_a_channel_level_overrides_the_global_level_both_ways`
+
+### DBG-039 The `log` config sets the levels, applied as the engine starts
+
+- **Given** `config/log.json` of level `error`, **when** the engine
+  starts, **then** its log's level is `ERROR`.
+- **Given** a config of level `warn` and `screens` at `debug`, **when** it
+  is applied, **then** an info is dropped and a debug on `screens` passes.
+
+Tests: `tests/core/wildgrass_test.gd::test_display_config_and_log_config_are_applied_at_start`,
+`tests/core/log_test.gd::test_configure_applies_the_levels_of_log_config`
+
+### DBG-040 An unknown level for a channel is dropped and reported
+
+- **Given** `screens` at `loud` and `map` at `info`, **when** the config
+  is read, **then** one problem, and `map` alone kept.
+
+Tests: `tests/core/log_test.gd::test_log_config_drops_an_unknown_channel_level`
