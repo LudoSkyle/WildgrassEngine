@@ -106,3 +106,15 @@ static func split(message: String, game_tags: Array, effect_tags: Array) -> Dict
 		)
 	text += message.substr(from)
 	return {"text": text, "tags": tags, "unknown": unknown}
+
+
+## The tags of the custom effects of `label`, as each names its own in its
+## `bbcode` field.
+static func effect_tags(label: RichTextLabel) -> Array:
+	var names := []
+	for effect: Variant in label.custom_effects:
+		# A game's effect names its tag in its own `bbcode` field.
+		var made: Object = effect if effect is RichTextEffect else null
+		if made != null and made.get(&"bbcode") != null:
+			names.append(str(made.get(&"bbcode")))
+	return names
