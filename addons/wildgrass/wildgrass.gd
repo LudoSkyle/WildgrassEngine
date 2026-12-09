@@ -370,6 +370,13 @@ func _init() -> void:
 		&"bag"
 	)
 	menu.add_entry(&"pokemon", "wg.menu.pokemon", _open_party, "party:any", &"bag")
+	menu.add_entry(
+		&"trainer_card",
+		"wg.menu.trainer_card",
+		_open_trainer_card,
+		trainer.config().card_condition,
+		&"options"
+	)
 
 
 ## The import module of id `id` (`&"studio"`…), null if there is none.
@@ -399,6 +406,12 @@ func _refuse_replace(service_name: StringName) -> void:
 ## The pause menu's Pokédex entry.
 func _open_pokedex() -> bool:
 	await menu.show_screen(&"pokedex")
+	return false
+
+
+## The pause menu's trainer card entry.
+func _open_trainer_card() -> bool:
+	await menu.show_screen(&"trainer_card")
 	return false
 
 

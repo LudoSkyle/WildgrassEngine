@@ -17,11 +17,6 @@ the look's own buttons and cards.
 - **A locked bag's counts**: the reference's locked bag reads every count
   as 0 (an engine part, feature 8).
 
-## The pause menu: the trainer card
-
-The reference's menu has a trainer card entry; the engine gives none, and
-there is no trainer card screen to open. With the trainer card.
-
 ## The options: `battle_animation`
 
 The reference's battle animation option, hidden while the engine's
@@ -65,6 +60,8 @@ events' to do, not the box's.
 Built from the reference's code, no picture of Studio's taken yet:
 
 - the 16 ticks into and out of a screen over the map (no burst taken);
+- the trainer card (feature 35): every place, cell and colour read from
+  the code, in English and French, empty and with badges;
 - the frame until changed (`m_22`, the stone's puzzle and the arena);
 - pictures in the text (`\img`);
 - big text (`\^`): its letters' place and the pixel its text width moves

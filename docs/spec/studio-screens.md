@@ -237,7 +237,8 @@ Tests: `tests/studio/bag_look_test.gd::test_opened_by_name_alone_it_is_the_engin
 Tests: `tests/studio/bag_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
 `tests/studio/party_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
 `tests/studio/summary_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
-`tests/studio/options_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`
+`tests/studio/options_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
+`tests/studio/trainer_card_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`
 
 Why: the reference reads its pictures at a screen's first opening; the
 bag opened first in 19 to 25 ms, now 6 to 10 ms, as the next ones.
@@ -789,3 +790,79 @@ Tests: `tests/studio/growing_look_test.gd::test_studio_s_screen_where_the_refere
   own; a picture missing from the battle backgrounds, none.
 
 Tests: `tests/studio/growing_look_test.gd::test_studio_s_background_by_the_tag_under_the_player_snow_and_ice_each_their_own`
+
+## The trainer card
+
+### SSC-077 The card's texts stand where the reference writes them, in its colour 9
+
+Each in a box 16 high: the start date at (4, 4) as `dd/mm/YYYY`, the
+money right in (225, 4, 88) as `<money>$`, the name centred in
+(217, 26, 96), the id at (217, 128) as `%05d`, the badges at (122, 156),
+the play time at (122, 190) as `hh : mm`. Their words are Studio's
+lines; an older save writes no date.
+
+- **Given** Alex, id 123456789, 950 of money, 65 minutes played, **when**
+  the card opens, **then** "950$" from x 290, "Alex" centred, "ID No.:
+  56789", "Time: 01 : 05"; in French, "Temps de jeu : 01 : 05".
+- **Given** 123456 of money, **then** "123456$", further left.
+
+Tests: `tests/studio/trainer_card_look_test.gd::test_the_texts_stand_where_the_reference_writes_them_in_its_colour_9`,
+`tests/studio/trainer_card_look_test.gd::test_in_french_the_card_says_studio_s_french_lines`,
+`tests/studio/trainer_card_look_test.gd::test_a_short_id_keeps_five_digits_and_more_money_moves_left`,
+`tests/studio/trainer_card_look_test.gd::test_a_game_saved_before_the_start_was_kept_writes_no_date`,
+`tests/studio/held_item_words_test.gd::test_the_trainer_card_s_words_are_studio_s`
+
+Why: `$` and the date's order are written in the reference's code; Studio's
+look keeps them, the engine's card takes them from its keys.
+
+### SSC-078 The panels over the drifting background, the quit key alone
+
+The import copies every picture of Studio's `graphics/interface/tcard/`.
+
+- **Given** the card, **when** it opens, **then** `tcard/background` at
+  (0, 0), the background drifting, only the fourth key, ": quit".
+
+Tests: `tests/studio/trainer_card_look_test.gd::test_the_pictures_stand_where_the_reference_puts_them_the_quit_key_alone`,
+`tests/studio/trainer_card_look_test.gd::test_the_importer_copies_every_trainer_card_picture`
+
+### SSC-079 Region 1's eight badges, each in its panel, shown once won
+
+Badge `i` at (14 + 48 × (i mod 2), 30 + 49 × (i div 2)), its cell of
+`tcard/badges` (2 × 4 cells of 32). The count is every region's.
+
+- **Given** badges 2 and 7 of region 1 and badge 1 of region 2, **when**
+  the card opens, **then** two badges shown, "Badges: 3".
+
+Tests: `tests/studio/trainer_card_look_test.gd::test_each_of_region_1_s_badges_stands_in_its_panel_shown_once_won`
+
+Why: the reference counts six regions and draws one; kept, its number
+stays exact.
+
+### SSC-080 The player's picture centred in its frame as the reference sets its origin
+
+Its origin `(size − (80, 73)) / 2`, rounded down, at (222, 49); none
+without a `card` picture. A Studio look's `card` picture is
+`interface/tcard/<base>_m` or `_f`, else `<base>` for both, in the
+`wildgrass/paths/graphics` folder, as `set_appearance_set` names it (the
+import copies them there with the look's default `interface_folder`).
+
+- **Given** an 80 × 80 picture, **when** the card opens, **then** at
+  (222, 46); 96 × 96, at (214, 38).
+- **Given** `set_appearance_set("player")`, **then** the boy's
+  `player_m`, the girl's `player_f`; `"hero"`, `hero` for both.
+
+Tests: `tests/studio/trainer_card_look_test.gd::test_the_player_s_picture_is_centred_in_its_frame_as_the_reference_sets_its_origin`,
+`tests/studio/trainer_card_look_test.gd::test_without_a_card_picture_none_shows`,
+`tests/studio/script_context_characters_test.gd::test_the_look_set_gives_the_trainer_card_s_picture_a_boy_s_a_girl_s_or_one_for_both`
+
+### SSC-081 Cancel closes the card without a sound; a click released on quit closes it
+
+- **Given** the card, **when** cancel is pressed, **then** it closes,
+  quiet.
+- **Given** the card, **when** a left click is released on the quit key,
+  **then** it closes; pressed, right, or released outside, not.
+
+Tests: `tests/studio/trainer_card_look_test.gd::test_cancel_closes_without_a_sound`,
+`tests/studio/trainer_card_look_test.gd::test_a_click_released_on_the_quit_key_closes_the_card`
+
+Why: as the reference. Chosen by Ludovic, 10/12/2026.

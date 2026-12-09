@@ -132,3 +132,15 @@ msgstr ": ribbons"
 
 msgid "wg.summary.button_title"
 msgstr ": title"
+
+msgid "wg.card.started_word"
+msgstr "Adventure started on:"
+
+msgid "wg.card.id_word"
+msgstr "ID No.:"
+
+msgid "wg.card.time_separator"
+msgstr ":"
+
+msgid "wg.card.key_quit"
+msgstr ": quit"
