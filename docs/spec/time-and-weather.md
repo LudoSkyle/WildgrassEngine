@@ -1,0 +1,486 @@
+# Time and weather
+
+This page states what the engine does for the hour, day and night, and the
+weather on the maps today, and why where it differs from the reference.
+How to use them: the wiki's [Set up day and night](../wiki/Set-up-day-and-night.md)
+and [Add weather](../wiki/Add-weather.md). How they are built: the designs
+[16, day and night](../design/16-day-and-night.md) and
+[17, weather](../design/17-weather.md). The weather in battles is the
+battles' page's.
+
+## The hour
+
+### TIM-001 By default, the hour is the player's clock
+
+It is night in the game when it is night at home; the day is the day of
+the year, the weekday 0 for Monday.
+
+- **Given** the `daytime` config's `source` left `real`, **when** the hour
+  is asked, **then** it is the system's hour, the weekday today's, the
+  day one of the year.
+
+Tests: `tests/daytime/daytime_test.gd::test_the_real_hour_is_the_player_s_clock`
+
+### TIM-002 A game may keep an hour of its own, moving with the game clock
+
+It starts at `start_hour`, moves `minutes_per_second` game minutes each
+second of the game clock, counts the days, and never goes back.
+
+- **Given** `source` `game`, `start_hour` 22 and one minute a second,
+  **when** 150 seconds pass, **then** it is 0:30 on day 1, a Tuesday; time
+  going back changes nothing.
+
+Tests: `tests/daytime/daytime_test.gd::test_the_game_s_own_hour_moves_with_the_game_clock_and_counts_days`
+
+### TIM-003 The game's own hour is saved, and a new game starts at its start hour
+
+- **Given** a game's own hour at 10:00, saved, **when** a new game starts
+  then the save is loaded, **then** the new game is at 8:00 and the loaded
+  one at 10:00.
+
+Tests: `tests/daytime/daytime_test.gd::test_the_game_s_own_hour_is_saved_and_a_new_game_starts_at_the_start_hour`
+
+### TIM-004 A forced hour wins over both
+
+- **Given** `forced_hour` 23, **when** the hour is asked, with either
+  source, **then** it is 23 and the moment `night`; set back to -1, the
+  hour is the source's again.
+
+Tests: `tests/daytime/daytime_test.gd::test_a_forced_hour_wins`
+
+## Moments
+
+### TIM-005 Between two marks the tint and the light glide; two marks of one moment hold
+
+- **Given** the default day, **when** the tint is asked at 3:00, 6:00 and
+  noon, **then** the night's dark blue, halfway to the dawn's rose, and
+  none; the light is 1 at 23:00, a half at 19:45, 0 at noon.
+
+Tests: `tests/daytime/daytime_test.gd::test_the_tint_glides_between_marks_and_holds_on_a_plateau`
+
+### TIM-006 The moment is that of the last mark reached, and the day goes round
+
+Before the first mark, it is still the last mark's moment; the light
+glides from the last mark to the first across midnight.
+
+- **Given** the marks day at 6:00 and night at 18:00, **when** the moment
+  is asked at 3:00 and 20:00, **then** night both times, and the light at
+  midnight is halfway.
+
+Tests: `tests/daytime/daytime_test.gd::test_the_tint_glides_between_marks_and_holds_on_a_plateau`,
+`tests/daytime/daytime_test.gd::test_the_day_goes_round_past_the_last_mark`
+
+### TIM-007 A change of moment is told once
+
+- **Given** noon, **when** the hour goes to 19:00, twice, then to 23:00,
+  **then** `moment_changed` is told `day>dusk` once, then `dusk>night`.
+
+Tests: `tests/daytime/daytime_test.gd::test_a_moment_change_is_told_once`
+
+### TIM-008 A story condition reads the moment
+
+- **Given** 23:00, **when** `time:night`, `!time:day` and `time:day` are
+  checked, **then** true, true, false, nothing logged.
+
+Tests: `tests/daytime/daytime_test.gd::test_a_story_condition_reads_the_moment`
+
+### TIM-009 Each moment turns its story flags on and the others' off, and sets its values
+
+A story restored, by a new game or a load, gets them again.
+
+- **Given** `moment_flags` day `switch_10`, `switch_11` and night
+  `switch_10`, `switch_12`, **when** it goes from noon to 23:00, **then**
+  `switch_11` goes off and `switch_12` on; at the dawn, which has none,
+  all three are off.
+- **Given** `moment_values` night `variable_17` 0 and day 3, **when** the
+  night then the day come, **then** the variable is 0, then 3.
+
+Tests: `tests/daytime/daytime_test.gd::test_each_moment_sets_its_story_flags_and_clears_the_others`,
+`tests/daytime/tone_sets_test.gd::test_a_set_s_own_marks_give_the_moments_and_each_moment_its_values`
+
+### TIM-010 A wrong daytime config is corrected, each fault named
+
+A tint may be written `"#rrggbb"` or as numbers. A mark out of order, or
+of a moment the config lacks, is left out; an hour out of the day or a
+negative pace is reset; a tone beyond ±255 is cut there.
+
+- **Given** `start_hour` 30 and a mark of `noon`, **when** the config is
+  read, **then** the start hour is 12, the mark left out, and each fault
+  reported with its field.
+
+Tests: `tests/daytime/daytime_test.gd::test_a_wrong_config_is_corrected`,
+`tests/daytime/daytime_test.gd::test_moments_tints_may_be_written_as_text_or_numbers`,
+`tests/daytime/tone_sets_test.gd::test_a_wrong_set_is_corrected`
+
+## The maps outside
+
+### TIM-011 Only a map outside is tinted, by the moment's tint times its shade
+
+A map inside, or no map, is never tinted.
+
+- **Given** a map outside at 23:00, **when** its shade is half gray,
+  **then** the maps are tinted half the night's blue; at noon, half gray.
+- **Given** a map inside at 23:00, **when** it is drawn, **then** no tint.
+
+Tests: `tests/daytime/outside_test.gd::test_a_map_outside_is_tinted_by_the_moment_and_its_shade`,
+`tests/daytime/outside_test.gd::test_a_map_inside_or_no_map_is_never_tinted`
+
+### TIM-012 The shader globals `day_tint` and `night_light` follow the map shown
+
+- **Given** them enabled, **when** a map outside at 23:00 becomes inside,
+  **then** they go from the night's blue and 1 to white and 0.
+
+Tests: `tests/daytime/outside_test.gd::test_the_shader_globals_follow_once_enabled`
+
+### TIM-013 A night light comes on as night falls, wavers, and goes out by day
+
+With no texture, it is given a soft round glow, made with no asset.
+
+- **Given** a `WgNightLight` of brightness 2 on a map outside at 23:00,
+  **when** it runs, **then** its energy wavers around 2; steady at 2 with
+  no flicker; 0 and off at noon; 1, half, at 19:45, between dusk and
+  night.
+
+Tests: `tests/daytime/outside_test.gd::test_a_night_light_comes_on_with_the_night_and_wavers`
+
+## Sets of tones
+
+### TIM-014 Without a set of tones, no tone: the tint alone
+
+- **Given** no set chosen, **when** a map outside is shown at 3:00,
+  **then** its tone is none and its tint the night's.
+
+Tests: `tests/daytime/tone_sets_test.gd::test_without_a_set_there_is_no_tone_and_the_tint_alone`
+
+### TIM-015 A gliding set glides minute by minute, and round the day
+
+- **Given** a gliding set, **when** its tone is asked at 7:30 and half a
+  minute later, **then** the same, halfway between the marks; past its
+  last mark, it glides towards the first.
+
+Tests: `tests/daytime/tone_sets_test.gd::test_a_gliding_set_glides_minute_by_minute_and_goes_round_the_day`
+
+### TIM-016 A set that does not glide holds each mark's tone until the next
+
+- **Given** marks at 0:00, 7:00 and 11:00, **when** the tone is asked at
+  6:59, 7:00 and 10:59, **then** the first mark's, then the second's twice.
+
+Tests: `tests/daytime/tone_sets_test.gd::test_a_set_that_does_not_glide_holds_each_mark_s_tone`
+
+### TIM-017 Outside, the set's tone changes over a third of a second; inside, there is none
+
+- **Given** a map outside at 6:00, **when** the hour reaches the 7:00
+  mark, **then** the tone is halfway after a sixth of a second, there
+  after a third.
+- **Given** a map inside, **when** it is shown, **then** no tone.
+
+Tests: `tests/daytime/tone_sets_test.gd::test_outside_the_tone_shows_at_once_then_changes_over_a_third_of_a_second`,
+`tests/daytime/tone_sets_test.gd::test_inside_there_is_no_tone_and_another_map_shows_its_own_at_once`
+
+### TIM-018 On another map, a new game or a game loaded, the tone shows at once
+
+- **Given** an inside map, **when** the player enters a map outside,
+  **then** its tone is the hour's at once, not glided to.
+- **Given** a tone shown at 6:00, **when** a new game starts at noon,
+  **then** none at once; a game loaded at 6:00 shows its tone at once.
+
+Tests: `tests/daytime/tone_sets_test.gd::test_inside_there_is_no_tone_and_another_map_shows_its_own_at_once`,
+`tests/daytime/tone_sets_test.gd::test_a_new_game_and_a_game_loaded_show_the_tone_at_once`
+
+### TIM-019 A set may give its own moments' marks
+
+Its moments' flags, values and `time:` then follow them.
+
+- **Given** a set whose night starts at 20:00, **when** it is chosen at
+  20:00, **then** the moment is `night`, not the config's `dusk`.
+
+Tests: `tests/daytime/tone_sets_test.gd::test_a_set_s_own_marks_give_the_moments_and_each_moment_its_values`
+
+### TIM-020 The set chosen is saved; a new game takes the config's; an unknown one is refused
+
+- **Given** the config's set `steps`, **when** `autumn`, unknown, is
+  chosen, **then** it is refused and logged; `glide` chosen is saved and
+  loaded back; a new game has `steps`.
+
+Tests: `tests/daytime/tone_sets_test.gd::test_the_set_is_chosen_saved_and_a_new_game_takes_the_config_s`
+
+### TIM-021 The screen draws the day's tone each frame, under a scene's
+
+- **Given** the day's tone `(-48, -46, -12, 90)`, **when** a scene's tone
+  `(10, 0, 0, 200)` comes, **then** the screen shows both added,
+  `(-38, -46, -12, 255)`.
+
+Tests: `tests/core/wildgrass_test.gd::test_the_screen_draws_the_day_s_tone_each_frame`,
+`tests/screen/screen_test.gd::test_the_view_draws_the_day_s_tone_under_a_scene_s`
+
+### TIM-022 A scene's tone takes the day's place as it comes, and gives it back as it goes
+
+The day's tint, light and tone go by the share the scene's tone leaves
+them (`screen.day_share`), and come back as it goes neutral.
+
+- **Given** a scene's tone a quarter of its way, **when** the screen is
+  drawn, **then** the day keeps three quarters; at a half, its tint, its
+  light and its tone are halved; at its end, none; neutral again, all.
+
+Tests: `tests/screen/screen_test.gd::test_a_tone_goes_a_share_of_the_way_left_each_tick_the_day_s_tint_giving_way`,
+`tests/daytime/outside_test.gd::test_a_screen_tone_takes_the_tint_s_place_by_its_share`,
+`tests/daytime/tone_sets_test.gd::test_outside_the_tone_shows_at_once_then_changes_over_a_third_of_a_second`
+
+Why: the reference writes the day's tone and a scene's into the same tone,
+so the clock wipes a scene's tone at its next change (each minute with a
+set of a tone each hour); here it lasts until the scene takes it back.
+
+## A Studio project's day
+
+### TIM-023 A Studio project's day is the reference's: its hours, its moments untinted, its default set
+
+The import writes them into the game's `daytime` config, unless the game
+has its own.
+
+- **Given** Studio's day, **when** a new game starts, **then** its set is
+  `default`, its five tones change at 7, 11, 19 and 22 o'clock and at
+  midnight, and its tint stays white; without a set, the moments keep
+  those hours.
+
+Tests: `tests/studio/daytime_test.gd::test_a_new_game_takes_the_default_set_its_five_tones_at_the_reference_s_hours`,
+`tests/studio/data_import_test.gd::test_the_moments_switches_as_the_reference_s_unless_the_game_has_its_own`
+
+### TIM-024 Its switches and its variable 17 follow the moment
+
+- **Given** Studio's day, **when** it is 3:00, 8:00, noon and 20:00,
+  **then** variable 17 is 0, 2, 3 and 1, switch 10 on each time, switch
+  14 on at dusk.
+
+Tests: `tests/studio/daytime_test.gd::test_the_switches_and_variable_17_follow_the_moment`
+
+### TIM-025 Its seasons' sets have their own hours; winter a tone each hour
+
+- **Given** the set `fall`, **when** the moment is asked at 9:00, 17:00
+  and 19:00, **then** dawn, dusk, night; `winter` changes at 10, 16 and
+  17, its tone gliding each hour.
+
+Tests: `tests/studio/daytime_test.gd::test_the_seasons_hours_and_the_winter_s_hourly_tones`
+
+### TIM-026 The platinum set, chosen by a script, has moments that follow its tones
+
+- **Given** a script setting `pokemon_party.tint_time_set` to
+  `platinum_daynight`, **when** the moment is asked at 5:00, 8:00, 17:00
+  and 20:00, **then** dawn, day, dusk, night, as its tones show them.
+
+Tests: `tests/studio/daytime_test.gd::test_the_platinum_set_glides_each_hour_its_night_falling_with_its_tones`
+
+Why: the reference gives this set no hours of its own: its moments keep
+the default ones, and its night switch comes two hours after its tones
+show the night. Ours follow its tones. Chosen by the coordinator,
+2026-12-08.
+
+### TIM-027 A Studio map is outside when its zone lets the player fly from it and does not keep warps out
+
+- **Given** a zone allowing flight and one also keeping warps out,
+  **when** their maps are imported, **then** the first's are outside, the
+  second's inside; a map in no zone is inside.
+
+Tests: `tests/studio/maps_test.gd::test_a_map_is_outside_as_its_zone_lets_the_player_fly_and_warp_out`
+
+## Which weather
+
+### TIM-028 `none` is the engine's own and the weather at the start
+
+Nothing falls, nothing tints; a game may register its own `none`.
+
+- **Given** a new engine, **when** the weather is asked, **then** it is
+  `none`, with no particle.
+
+Tests: `tests/weather/weather_test.gd::test_none_is_the_engine_s_and_the_weather_on_at_the_start`
+
+### TIM-029 A weather is found registered, else in the weather folder, else from a source
+
+- **Given** `snow` registered, `rain` in the folder, `fog` from a source,
+  **when** each and `hail` are asked, **then** the three are found, and
+  `hail`, unknown, is logged.
+
+Tests: `tests/weather/weather_test.gd::test_weathers_are_registered_else_in_the_folder_else_a_source_s`
+
+### TIM-030 The weather on changes and is told once; an unknown one shows none
+
+- **Given** `rain` set twice then `gone`, unknown, **when** they are set,
+  **then** `none>rain` and `rain>gone` are told, and `none` is shown.
+
+Tests: `tests/weather/weather_test.gd::test_the_weather_on_changes_and_says_so_an_unknown_one_shows_none`
+
+### TIM-031 A map's own weather wins while the player is on it
+
+- **Given** the rain on and a desert in a sandstorm, **when** the player
+  is in the desert, **then** the sandstorm shows, even once the weather on
+  is `none`; once the map has no weather of its own, the weather on
+  shows again.
+
+Tests: `tests/weather/weather_test.gd::test_a_map_s_own_weather_wins_while_it_is_current`
+
+### TIM-032 `cycle()` goes through every weather, then `none`
+
+- **Given** `rain` and `snow`, **when** `cycle()` runs three times,
+  **then** rain, snow, none.
+
+Tests: `tests/weather/weather_test.gd::test_cycle_goes_through_every_weather_then_none`
+
+### TIM-033 An event sets the weather and its power
+
+- **Given** an event's weather command of `rain` at power 7, **when** it
+  runs, **then** the weather on is the rain, at power 7.
+
+Tests: `tests/events/screen_commands_test.gd::test_the_weather_is_set`
+
+## The weather on the map
+
+### TIM-034 The weather shows on maps outside only, unless the config says every map
+
+- **Given** the rain on, **when** the player is on a map outside, then
+  inside, **then** sixty particles fall, then none.
+- **Given** the `weather` config's `outside_only` false, **when** the
+  player is inside, **then** the rain falls there too.
+
+Tests: `tests/weather/layer_test.gd::test_the_weather_shows_on_maps_outside_only`,
+`tests/weather/layer_test.gd::test_the_weather_shows_on_every_map_as_the_config_says`
+
+Why: the reference draws its weather on every map; the engine's default
+is outside only, and the Studio import asks for every map (TIM-035). Chosen by the coordinator,
+2026-12-08.
+
+### TIM-035 A Studio project's weather is drawn on every map, unless the game says otherwise
+
+- **Given** no `weather` config, **when** a Studio project is imported,
+  **then** it writes `outside_only` false; a game's own `true` is kept.
+
+Tests: `tests/studio/data_import_test.gd::test_the_weather_drawn_on_every_map_as_studio_s_unless_the_game_says_otherwise`
+
+### TIM-036 Sixty particles fall, a rain's half splashes, each picture by its rank
+
+- **Given** a rain with three drops and a splash, **when** it is shown,
+  **then** sixty particles, thirty of them drops, each drop's picture
+  chosen by its rank.
+
+Tests: `tests/weather/layer_test.gd::test_sixty_particles_half_of_them_splashes_by_rank`,
+`tests/weather/weather_test.gd::test_a_particle_s_picture_follows_its_rank_and_splashes_take_their_share`
+
+### TIM-037 Each particle lives on its own: it falls along its slope and is born again elsewhere
+
+Nothing scrolls as a block.
+
+- **Given** a rain falling a quarter sideways, **when** time passes,
+  **then** most drops move along that slope, and a drop jumps elsewhere
+  after a random distance.
+
+Tests: `tests/weather/layer_test.gd::test_a_drop_falls_along_its_slope_and_is_born_again_after_its_distance`
+
+### TIM-038 The weather is anchored to the map, born around the view
+
+Walking, the rain stays where it falls.
+
+- **Given** still drops, **when** the view moves, **then** they keep
+  their places on the map.
+- **Given** a view far from the origin, **when** drops are born, **then**
+  they are born around it.
+
+Tests: `tests/weather/layer_test.gd::test_particles_stay_anchored_to_the_map_when_the_view_moves`,
+`tests/weather/layer_test.gd::test_drops_are_born_around_the_view_and_splashes_show_only_their_last_moment`
+
+### TIM-039 A splash is hidden most of its life and shows at its end
+
+- **Given** a rain, **when** it falls a while, **then** splashes are seen,
+  but hidden more often than shown.
+
+Tests: `tests/weather/layer_test.gd::test_drops_are_born_around_the_view_and_splashes_show_only_their_last_moment`
+
+### TIM-040 Snow floats off its line
+
+- **Given** a snow, **when** it is made `floating`, **then** its flakes
+  leave the straight line they fell along.
+
+Tests: `tests/weather/layer_test.gd::test_snow_floats_off_its_line`
+
+### TIM-041 A fading particle is born in the view, at any moment of its fade, and again once a quarter shown
+
+- **Given** Studio's snow, fading 8 / 255 a tick, **when** it is shown,
+  **then** every flake is in the view, at many different stages; a flake
+  is shown 24 steps, the last at 71 / 255, then born again whole.
+
+Tests: `tests/weather/layer_test.gd::test_a_fading_particle_is_born_in_the_view_and_again_once_a_quarter_shown`
+
+### TIM-042 A layer tiles the view plus a row and a column, and drifts
+
+- **Given** a fog of 64-pixel tiles drifting left, **when** it is shown,
+  **then** 6 × 5 tiles; after a second, 16 pixels on; still covering the
+  view as it drifts.
+
+Tests: `tests/weather/layer_test.gd::test_the_layer_tiles_the_view_plus_one_and_drifts`
+
+### TIM-043 A layer held to the view follows it
+
+- **Given** a fog held to the view, **when** the view moves, **then** the
+  fog moves with it, drifting from there.
+
+Tests: `tests/weather/layer_test.gd::test_a_layer_held_to_the_view_follows_it`
+
+Why: the reference holds its fog to the screen, not to the map; a layer
+held to the view does the same. Chosen by the coordinator, 2026-12-08.
+
+### TIM-044 The power, 0 to 9, shows its tenths of the particles, and of a layer by power
+
+A layer not by power (a sandstorm) stays opaque; the power is kept
+between 0 and 9.
+
+- **Given** a snow of 61 particles, **when** its power is 7, then 0,
+  **then** 49 fall, then 7; a fog by power is 0.8, then 0.1 opaque.
+- **Given** power -2 set on the service, **when** it is shown, **then**
+  it is kept at 0.
+
+Tests: `tests/weather/layer_test.gd::test_the_power_shows_its_tenths_of_the_particles_and_of_the_layer`
+
+Why: the reference counts its power in sprites, so a sandstorm under power
+8 shows none of its grains and, under 7, leaves part of its picture still
+while the rest drifts; here the power sets how many particles fall and how
+opaque a layer by power is, the whole layer always drifting. Chosen by the
+coordinator, 2026-12-08.
+
+### TIM-045 A weather's own particle scene is drawn on the view's corner, given the power's share
+
+Shown again (a new map, a new power), the same scene goes on falling;
+another weather frees it; a root that is not drawn is left out.
+
+- **Given** a rain with its own scene of `GPUParticles2D`, **when** the
+  view moves and the power goes to 3, **then** the scene follows the
+  view's corner, is kept, and its emitters show 0.4 of their particles.
+
+Tests: `tests/weather/layer_test.gd::test_a_weather_s_own_particle_scene_follows_the_view_and_the_power`,
+`tests/weather/layer_test.gd::test_an_emitter_alone_is_a_scene_and_a_root_not_drawn_is_left_out`
+
+Why: a drop ending in its splash, as the reference's rain, is a
+sub-emitter of Godot's particles; the game's own scene gives it. Chosen by
+the coordinator, 2026-12-08.
+
+### TIM-046 A weather's tone is added to the screen; none without one
+
+- **Given** a rain of tone -30 / 255 and gray 10 / 255, **when** it is
+  shown, **then** its tone covers the view; a weather with none, or no
+  weather, shows no tone.
+
+Tests: `tests/weather/layer_test.gd::test_the_tone_is_set_shown_and_hidden_without_one`
+
+### TIM-047 The sun's tone beats, and fades as night falls
+
+- **Given** a sunny weather at noon on a map outside, **when** time
+  passes, **then** its tone rises and falls; at 23:00, it is gone.
+
+Tests: `tests/weather/layer_test.gd::test_the_sun_beats_and_fades_as_night_falls`
+
+Why: the reference's sun puts its tone in place of the day's at every
+hour, so a sunny map is as bright at midnight as at noon; ours fades with
+the night, the day's kept. Chosen by the coordinator, 2026-12-08.
+
+### TIM-048 The beat goes to each channel as the weather says
+
+- **Given** a sun beating on blue only, **when** it beats, **then** its
+  red and green stay, its blue rises.
+
+Tests: `tests/weather/layer_test.gd::test_the_beat_goes_to_each_channel_as_the_weather_says`
