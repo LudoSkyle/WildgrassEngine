@@ -1,0 +1,356 @@
+# Weather and terrain
+
+This page states what the weather and the terrains do in battle today,
+and why where they differ from the reference: the weather a battle
+starts in, rain and sun on damage, a sandstorm and hail, Air Lock, the
+abilities that bring a weather, the moves that read it, who is on the
+ground, the four terrains and Aurora Veil. The moves that start a
+weather or a terrain are the moves page's; the weather shown on the map
+is the time-and-weather page's. How to use them: the wiki's
+[Add weather](../wiki/Add-weather.md),
+[Write an ability or item effect](../wiki/Write-an-ability-or-item-effect.md)
+and [Tune battles](../wiki/Tune-battles.md). How they are built:
+[the design, step 6](../design/33-battles.md#step-6--weather-abilities-and-held-items).
+
+## The weather a battle starts in
+
+### WTR-001 A battle on a map outside starts in the weather shown there, unsaid, for the whole battle
+
+Rain, harsh sunlight, a sandstorm or hail, by the weather's category;
+fog or none, no weather; a map inside, none. A weather already set on
+the battle stays.
+
+- **Given** a map outside in the rain, **when** a wild battle is played,
+  **then** it starts in the rain, "It started to rain!" is never said,
+  and the rain never ends.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_play_takes_the_weather_shown_on_a_map_outside`,
+`tests/battle/weather_at_work_test.gd::test_the_setup_s_weather_is_on_for_the_whole_battle_unsaid`,
+`tests/battle/battle_banner_test.gd::test_a_battle_played_on_a_map_in_the_rain_starts_in_the_rain_unsaid`
+
+## Rain and sun
+
+### WTR-002 Rain strengthens Water moves by half and halves Fire ones; harsh sunlight the other way round
+
+Other moves keep their damage; hail changes none.
+
+- **Given** rain, **when** Water Gun, Ember and Tackle hit, **then** Water
+  Gun deals more, Ember less, Tackle the same.
+
+Tests: `tests/battle/abilities_items_test.gd::test_rain_strengthens_water_and_weakens_fire_the_sun_the_other_way_round`
+
+## Sandstorm and hail
+
+### WTR-003 A sandstorm or hail rages at the end of the turn, then hurts each Pokémon it can a sixteenth of its max HP, each said
+
+At least 1; a Pokémon it knocks out can end the battle.
+
+- **Given** a sandstorm, **when** the turn ends, **then** "The sandstorm
+  is raging.", then "… is buffeted by the sandstorm!" and its HP for each
+  side.
+- **Given** the foe at 1 HP in a sandstorm, **when** the turn ends,
+  **then** it faints and the battle is over.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_a_sandstorm_rages_then_hurts_each_it_can_a_16th_with_its_words`,
+`tests/battle/weather_at_work_test.gd::test_a_sandstorm_hurts_at_least_1_and_can_end_the_battle`,
+`tests/battle/weather_at_work_test.gd::test_hail_spares_ice_types_and_its_abilities_but_not_rock`
+
+Why: the reference has the "buffeted" lines and never says them.
+
+### WTR-004 A sandstorm spares Rock, Ground and Steel types, five abilities, the Safety Goggles and a Pokémon out of reach
+
+Magic Guard, Sand Veil, Sand Rush, Sand Force and Overcoat.
+
+- **Given** a Steel type, or a Pokémon holding the Safety Goggles, in a
+  sandstorm, **when** the turn ends, **then** its HP stays full.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_a_sandstorm_spares_rock_ground_steel_its_abilities_goggles_and_out_of_reach`
+
+### WTR-005 Hail spares Ice types, four abilities and the Safety Goggles, not a Rock type
+
+Magic Guard, Ice Body, Snow Cloak and Overcoat.
+
+- **Given** a Rock type in hail, **when** the turn ends, **then** it is
+  hurt; an Ice type, not.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_hail_spares_ice_types_and_its_abilities_but_not_rock`
+
+### WTR-006 Rain and sun hurt no one, and a weather's last turn says only its end
+
+- **Given** a sandstorm at its last turn, **when** the turn ends, **then**
+  "The sandstorm subsided.", no raging, no one hurt.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_rain_and_sun_hurt_no_one_and_the_last_turn_says_only_its_end`
+
+### WTR-007 In a sandstorm, a Rock type's Special Defense is raised by half against special moves
+
+A physical move deals as much; hail raises nothing.
+
+- **Given** a Rock foe, **when** a sandstorm starts, **then** Water Gun
+  deals less to it, Tackle as much.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_a_sandstorm_makes_a_rock_type_s_special_defense_1_5`
+
+## Air Lock and Cloud Nine
+
+### WTR-008 Air Lock and Cloud Nine say the weather is gone as they enter, even with no weather
+
+- **Given** a Pokémon with Air Lock, **when** the battle starts, **then**
+  its banner, then "The effects of the weather disappeared.".
+
+Tests: `tests/battle/weather_at_work_test.gd::test_air_lock_says_the_weather_is_gone_even_with_none`
+
+### WTR-009 While Air Lock or Cloud Nine is on the field, the weather counts its turns and does nothing else
+
+No raging, no damage, no factor on moves; Moonlight heals and Thunder
+aims as with no weather. Its holder fainted, the weather is felt again.
+
+- **Given** a sandstorm of 2 turns and a foe with Cloud Nine, **when** the
+  turns are played, **then** no one is hurt and the sandstorm's end is
+  said.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_under_air_lock_the_weather_counts_its_turns_and_does_nothing_else`,
+`tests/battle/weather_at_work_test.gd::test_moonlight_under_air_lock_heals_as_with_no_weather`,
+`tests/battle/weather_at_work_test.gd::test_thunder_and_hurricane_never_miss_in_rain_50_in_the_sun`
+
+## The abilities that bring a weather
+
+### WTR-010 Drizzle, Drought, Sand Stream and Snow Warning show their banner and bring their weather for 5 turns
+
+Snow Warning brings hail.
+
+- **Given** a foe with Drought, **when** the battle starts, **then** its
+  banner, "The sunlight turned harsh!", and 5 turns of sun.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_each_weather_ability_shows_its_banner_and_brings_its_weather_5_turns`
+
+### WTR-011 With its weather's rock, the ability's weather lasts 8 turns
+
+- **Given** Drought and a Heat Rock held, **when** the battle starts,
+  **then** 8 turns of sun.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_a_weather_ability_with_its_rock_8_turns_the_same_weather_nothing_said`
+
+### WTR-012 On its own weather, the ability says nothing; on another, it replaces it with only the new one's words
+
+- **Given** a battle starting in the map's rain, **when** a Pokémon with
+  Drizzle enters, **then** no banner, no words, and the rain never ends.
+- **Given** a battle starting in the sun, **when** it enters, **then** its
+  banner and "It started to rain!", no end of the sun said.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_a_weather_ability_with_its_rock_8_turns_the_same_weather_nothing_said`
+
+### WTR-013 Two weather abilities at the start: the slower one's weather stays
+
+- **Given** a slower Drizzle against a faster Drought, **when** the battle
+  starts, **then** it is raining.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_two_weather_abilities_the_slower_s_weather_stays`
+
+### WTR-014 A weather ability brings its weather as its holder is switched in, and leaves it as its holder leaves
+
+- **Given** a Pokémon with Sand Stream switched in, **when** it enters,
+  **then** "A sandstorm kicked up!".
+- **Given** Drizzle's holder switched out in the sun, **when** it leaves,
+  **then** nothing is said and the sun stays.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_a_weather_ability_entering_after_a_switch_brings_it_too`,
+`tests/battle/weather_at_work_test.gd::test_a_weather_ability_leaving_the_field_says_nothing`
+
+## The moves that read the weather
+
+### WTR-015 Solar Beam hits at once in harsh sunlight; in any other weather or none it charges first
+
+- **Given** harsh sunlight, **when** Solar Beam is used, **then** the foe
+  is hit the same turn.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_solar_beam_hits_at_once_in_the_sun_and_with_half_power_in_rain_sand_hail`
+
+### WTR-016 Solar Beam's power is halved in rain, a sandstorm or hail
+
+- **Given** hail, **when** Solar Beam's power is counted, **then** 60; with
+  no weather, 120.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_solar_beam_hits_at_once_in_the_sun_and_with_half_power_in_rain_sand_hail`
+
+### WTR-017 Thunder and Hurricane never miss in rain, and aim at 50 in harsh sunlight
+
+The target's evasion still counts in the sun.
+
+- **Given** rain, **when** Thunder is aimed, **then** it cannot miss; in
+  the sun, 50 %.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_thunder_and_hurricane_never_miss_in_rain_50_in_the_sun`
+
+### WTR-018 Blizzard never misses in hail
+
+Rain changes nothing; another move keeps its own accuracy.
+
+- **Given** hail, **when** Blizzard is aimed, **then** it cannot miss.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_blizzard_never_misses_in_hail`
+
+### WTR-019 Weather Ball takes the weather's type and power 100, and the weather's factors read that type
+
+With no weather, it is a Normal move of 50 that does nothing to a Ghost.
+The move itself is left as it is.
+
+- **Given** harsh sunlight, **when** Weather Ball hits a Grass foe,
+  **then** a Fire move of 100, strengthened by the sun.
+- **Given** rain, **when** Weather Ball is used, **then** it is played as
+  Water, and the move stays Normal of 50 after.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_weather_ball_takes_the_weather_s_type_and_power_100`,
+`tests/battle/abilities_traced_test.gd::test_weather_ball_is_played_with_the_weather_s_type_and_the_move_left_alone`
+
+### WTR-020 Growth raises the Attack and the Special Attack one stage, two in harsh sunlight
+
+- **Given** harsh sunlight, **when** Growth is used, **then** both stats
+  +2.
+
+Tests: `tests/battle/weather_at_work_test.gd::test_growth_raises_two_stages_in_the_sun_one_otherwise`
+
+## On the ground
+
+### WTR-021 A Pokémon is on the ground unless it flies, levitates or is lifted; an Iron Ball, Ingrain, Smack Down or Gravity bring it down again
+
+Lifted: a Flying type, Levitate, an Air Balloon, Magnet Rise,
+Telekinesis. Gravity ended holds nothing.
+
+- **Given** a Pokémon holding an Air Balloon, **when** Gravity is on the
+  field, **then** it is on the ground.
+
+Tests: `tests/battle/terrain_at_work_test.gd::test_grounded_unless_flying_levitating_or_lifted_held_down_by_what_holds_it`
+
+### WTR-022 A terrain reaches only a Pokémon on the ground and in reach
+
+- **Given** a Pokémon that used Dig, **when** a terrain is on, **then** it
+  does not reach it.
+
+Tests: `tests/battle/terrain_at_work_test.gd::test_a_terrain_reaches_the_grounded_not_those_out_of_reach`
+
+## The terrains
+
+### WTR-023 Electric, Grassy and Psychic Terrain strengthen their type's moves by half for a user on the ground
+
+The factor is the `battle` config's `terrain_boost`. Other moves, or a
+user off the ground, unchanged.
+
+- **Given** Electric Terrain, **when** Thunder Shock hits, **then** more
+  damage; Tackle, the same.
+
+Tests: `tests/battle/terrain_at_work_test.gd::test_each_terrain_strengthens_its_type_for_a_grounded_user_by_the_config`
+
+### WTR-024 Misty Terrain halves Dragon moves, and Grassy Terrain Earthquake, against a target on the ground
+
+- **Given** Grassy Terrain, **when** Earthquake hits a target on the
+  ground, **then** half the damage; one with Levitate is not halved.
+
+Tests: `tests/battle/terrain_at_work_test.gd::test_misty_halves_dragon_moves_and_grassy_earthquake_against_the_grounded`
+
+Why: the reference reads the user, not the target, and never halves
+Earthquake.
+
+### WTR-025 Grassy Terrain heals each Pokémon on the ground a sixteenth of its max HP at each end of turn but its last
+
+- **Given** Grassy Terrain, **when** the turn ends, **then** the
+  Pokémon on the ground gets back a sixteenth of its HP, said; a flying
+  one, nothing; on its last turn, only its end.
+
+Tests: `tests/battle/terrain_at_work_test.gd::test_grassy_heals_the_grounded_a_16th_at_each_end_of_turn_but_its_last`
+
+### WTR-026 Electric Terrain keeps a Pokémon on the ground from falling asleep, said for a status move only
+
+An added effect's sleep is kept off unsaid; other statuses are given.
+
+- **Given** Electric Terrain, **when** Hypnosis is aimed at a foe on the
+  ground, **then** "The wild … surrounds itself with electrified
+  terrain!", and it stays awake.
+
+Tests: `tests/battle/terrain_at_work_test.gd::test_electric_keeps_the_grounded_awake_with_its_words`
+
+### WTR-027 Misty Terrain keeps every status and confusion from a Pokémon on the ground, with the mist's words
+
+Not a flinch.
+
+- **Given** Misty Terrain, **when** Confuse Ray is aimed at a foe on the
+  ground, **then** "The wild … is protected by the mist!".
+
+Tests: `tests/battle/terrain_at_work_test.gd::test_misty_keeps_every_status_and_confusion_from_the_grounded`
+
+### WTR-028 Psychic Terrain keeps a raised-priority move off a Pokémon on the ground, said
+
+A Gale Wings move too, while it has its priority.
+
+- **Given** Psychic Terrain, **when** Aqua Jet is aimed at a foe on the
+  ground, **then** "The wild … is protected by the Psychic Terrain!" and no
+  damage; at a flying foe, it hits.
+
+Tests: `tests/battle/terrain_at_work_test.gd::test_psychic_keeps_priority_moves_off_the_grounded`,
+`tests/battle/abilities_hooks_test.gd::test_psychic_terrain_keeps_a_gale_wings_move_off_the_grounded`
+
+### WTR-029 A terrain guards only a target on the ground other than the move's user
+
+A Pokémon off the ground falls asleep or gets a status as with no
+terrain.
+
+- **Given** Misty Terrain and a flying foe, **when** a status is given to
+  it, **then** it takes it.
+
+Tests: `tests/battle/terrain_at_work_test.gd::test_each_terrain_keeps_its_moves_off_the_grounded_target_before_they_hit`,
+`tests/battle/terrain_at_work_test.gd::test_a_terrain_gives_its_statuses_to_those_off_the_ground`,
+`tests/battle/terrain_at_work_test.gd::test_electric_keeps_the_grounded_awake_with_its_words`
+
+## Aurora Veil
+
+### WTR-030 Aurora Veil, raised in hail, halves physical and special damage on its side for 5 turns, counting its own
+
+A critical hit goes through; raised already, it fails; its words when
+raised and when it wears off, by side.
+
+- **Given** hail, **when** Aurora Veil is used, **then** "Aurora Veil made
+  your team stronger against physical and special moves!"; Tackle and
+  Ember deal less to its side; on its fifth turn, "Your team's Aurora
+  Veil wore off!".
+
+Tests: `tests/battle/aurora_veil_test.gd::test_aurora_veil_halves_physical_and_special_moves_in_hail_for_5_turns`,
+`tests/battle/aurora_veil_test.gd::test_a_veil_outliving_its_battle_still_halves`
+
+Why: the game's lines have no words for Aurora Veil, and the reference
+shows an error in their place; the engine has its own keys, in the main
+games' words. Chosen by Ludovic, 2026-12-07.
+
+### WTR-031 Aurora Veil lasts 8 turns with a Light Clay, and the foe's has the foe's words
+
+- **Given** a foe holding a Light Clay, **when** it raises Aurora Veil,
+  **then** "Aurora Veil made the opposing team stronger…" and 8 turns.
+
+Tests: `tests/battle/aurora_veil_test.gd::test_aurora_veil_lasts_8_turns_with_a_light_clay_and_says_the_foe_s`
+
+### WTR-032 Aurora Veil fails out of hail, and in hail not felt
+
+- **Given** hail and a foe with Air Lock, **when** Aurora Veil is used,
+  **then** "But it failed!".
+
+Tests: `tests/battle/aurora_veil_test.gd::test_aurora_veil_fails_without_hail`,
+`tests/battle/aurora_veil_test.gd::test_aurora_veil_fails_in_hail_not_felt`
+
+### WTR-033 Aurora Veil does not add up with Reflect or Light Screen
+
+A physical move under Reflect and the veil deals as much as under
+Reflect alone; the other side's Reflect is not its own.
+
+- **Given** Reflect and Aurora Veil on the player's side, **when** Tackle
+  hits, **then** the damage under Reflect alone.
+
+Tests: `tests/battle/aurora_veil_test.gd::test_aurora_veil_doesn_t_add_up_with_reflect_nor_light_screen`
+
+Why: the reference adds them up, quartering a physical move under both.
+The engine follows the main games. Chosen by Ludovic, 2026-12-07.
+
+### WTR-034 Brick Break breaks an Aurora Veil
+
+- **Given** the foe's Aurora Veil, **when** Brick Break is used, **then**
+  "The opposing team's Aurora Veil wore off!".
+
+Tests: `tests/battle/aurora_veil_test.gd::test_brick_break_breaks_an_aurora_veil`
