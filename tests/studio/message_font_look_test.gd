@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
+const Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 
 var _world: World
 var _skins := ""
@@ -61,17 +62,34 @@ func test_each_font_is_a_text_variation_its_file_at_font_0_s_size_its_lines_as_f
 		"7": {"file": "B.ttf", "size": 26, "line": 32},
 		"9": {"file": "None.ttf", "size": 13, "line": 16},
 	}
-	_plant_font(look, "A.ttf", 13, 10.0, 3.0)
+	_plant_font(look, "A.ttf", 13, 10.0, 0.0)
 	var seven := _plant_font(look, "B.ttf", 13, 12.0, 3.0)
 	var theme := Look.message_theme(look)
 	assert_str(theme.get_type_variation_base(&"MessageText_7")).is_equal("RichTextLabel")
 	for kind: StringName in [&"normal_font", &"bold_font", &"italics_font", &"bold_italics_font"]:
 		assert_object(theme.get_font(kind, &"MessageText_7")).is_same(seven)
-	# 15 high: 1 between its lines, 16 apart; font 0's own 3.
+	# 15 high: 1 between its lines, 16 apart; font 0's, 10 high, 6, the
+	# message's own too (step 24); a Label's lines kept 16 - 13 apart.
 	assert_int(theme.get_constant(&"line_separation", &"MessageText_7")).is_equal(1)
-	assert_int(theme.get_constant(&"line_separation", &"MessageText_0")).is_equal(3)
+	assert_int(theme.get_constant(&"line_separation", &"MessageText_0")).is_equal(6)
+	assert_int(theme.get_constant(&"line_separation", &"RichTextLabel")).is_equal(6)
+	assert_int(theme.get_constant(&"line_spacing", &"Label")).is_equal(3)
 	# No file: no variation, the text's own font.
 	assert_bool(theme.is_type_variation(&"MessageText_9", &"RichTextLabel")).is_false()
+
+
+# A screen's long text (step 4) a line height a line too: its font 10
+# high, 6 between its lines, as a message's.
+func test_a_screen_s_long_text_is_a_line_height_a_line_whatever_its_font_s_height() -> void:
+	var look := _look()
+	look.fonts = {"0": {"file": "A.ttf", "size": 13, "line": 16}}
+	_plant_font(look, "A.ttf", 13, 10.0, 0.0)
+	var parent := Control.new()
+	var made := Frame.new(look, _world.texts).label(
+		parent, Vector2.ZERO, 100, HORIZONTAL_ALIGNMENT_LEFT, 0, "0", true
+	)
+	assert_int(made.get_theme_constant(&"line_spacing")).is_equal(6)
+	parent.free()
 
 
 # A message in another font (step 21): its lines placed for its ascent, its
@@ -152,9 +170,10 @@ func _big_box(big := true) -> void:
 
 
 # The reference draws big text (`\^`, step 20) in a line-high box 4 pixels
-# down: its baseline 23 below the line's top, Godot's at 2 + 20; a pixel
-# lower. In font 5, Godot's line put at its ascent of 12: 21 against 0 + 24,
-# a pixel higher.
+# down: its baseline 23 below the line's top. Its line brought back to the
+# text's height (step 24), Godot's baseline is the text's, 2 + 10: 11 pixels
+# lower. In font 5, Godot's line put at its ascent of 12, its baseline 0 + 12,
+# 11 higher too (the reference's 23 dropping its ascent of 24 by 1 + 24 - 12).
 func test_big_text_is_drawn_where_the_reference_draws_it_a_tag_after_it_in_place() -> void:
 	_big_box()
 	var both := func() -> void:
@@ -165,7 +184,10 @@ func test_big_text_is_drawn_where_the_reference_draws_it_a_tag_after_it_in_place
 	var box := _world.dialogue.box as WgStudioMessageBox
 	var text := box.get_node("Frame/Margin/Text") as RichTextLabel
 	assert_str(text.text.strip_edges()).is_equal(
-		"[font_size=26][studio_big]AAAAH!!![/studio_big][/font_size]"
+		(
+			"[font top_spacing=-10 bottom_spacing=0][font_size=26][studio_big]AAAAH!!!"
+			+ "[/studio_big][/font_size][/font]"
+		)
 	)
 	var tags: Array = box.get(&"_tags")
 	assert_int(tags[0]["at"]).is_equal(8)
@@ -174,13 +196,82 @@ func test_big_text_is_drawn_where_the_reference_draws_it_a_tag_after_it_in_place
 	assert_object(shadow.custom_effects[0]).is_same(big)
 	var letter := CharFXTransform.new()
 	big._process_custom_fx(letter)
-	assert_that(letter.offset).is_equal(Vector2(0, 1))
+	assert_that(letter.offset).is_equal(Vector2(0, 11))
 	box.advance(10.0)
 	_press("ui_accept")
 	box.advance(10.0)
+	# Font 5's line at 13 is Unown's: 12 taken off its 24.
+	assert_str(text.text.strip_edges()).is_equal(
+		(
+			"[font top_spacing=-12 bottom_spacing=0][font_size=26][studio_big]Big"
+			+ "[/studio_big][/font_size][/font]"
+		)
+	)
 	letter = CharFXTransform.new()
 	big._process_custom_fx(letter)
-	assert_that(letter.offset).is_equal(Vector2(0, -1))
+	assert_that(letter.offset).is_equal(Vector2(0, 11))
+	assert_array(_world.logged).is_empty()
+
+
+## The lines of the Studio box's message as drawn, its blank lines below
+## left out: each line's top and height.
+func _lines(text: RichTextLabel) -> Array[Vector2]:
+	var lines: Array[Vector2] = []
+	for line in text.text.strip_edges(false, true).count("\n") + 1:
+		lines.append(Vector2(text.get_line_offset(line), text.get_line_height(line)))
+	return lines
+
+
+## The lines of `message` said with `options` in the Studio box, then the
+## message read to its end.
+func _said_lines(message: String, options := {}) -> Array[Vector2]:
+	var said := func() -> void: await _world.dialogue.say(message, options)
+	said.call()
+	await get_tree().process_frame
+	var box := _world.dialogue.box as WgStudioMessageBox
+	box.advance(10.0)
+	var lines := _lines(box.get_node("Frame/Margin/Text") as RichTextLabel)
+	for _page in 4:
+		if not _world.dialogue.is_busy():
+			break
+		_press("ui_accept")
+		box.advance(10.0)
+		await get_tree().process_frame
+	assert_bool(_world.dialogue.is_busy()).is_false()
+	return lines
+
+
+# The reference writes every line of a message a line height below the
+# last (16 for Studio's font 0), whatever its font's own height (step 24):
+# Godot's line of PokemonDS at 13 is 10 high (ascent 10, descent 0): 6
+# between two. Big text's line (`\^`) as high as the text's, its baseline
+# the text's: the line after it 16 lower too, in font 0 and in font 5, a
+# line big from its middle too.
+func test_every_line_of_a_message_is_a_line_height_below_the_last_big_or_not() -> void:
+	_big_box()
+	# Fonts with letters, the lines measured as drawn: Godot's own.
+	var look := _world.config.get_config(&"look") as WgStudioLookConfig
+	for file: String in ["PokemonDS.ttf", "Unown.ttf"]:
+		look.built["font %s %d" % [look.fonts_folder.path_join(file), 13]] = (
+			ThemeDB.fallback_font.duplicate()
+		)
+	var line := Vector2(16, 16)
+	assert_array(await _said_lines("A\nB")).is_equal([Vector2(0, 16), Vector2(16, 16)])
+	assert_array(await _said_lines("Hey\n[font_size=26]AAAAH[/font_size]\nOH")).is_equal(
+		[Vector2(0, 16), line, line * Vector2(2, 1)]
+	)
+	assert_array(await _said_lines("[font_size=26]AAAAH\nOH[/font_size]\nAh")).is_equal(
+		[Vector2(0, 16), line, line * Vector2(2, 1)]
+	)
+	assert_array(await _said_lines("Ho [font_size=26]Big[/font_size]\nAh", {"font": "5"})).is_equal(
+		[Vector2(0, 16), line]
+	)
+	assert_array(await _said_lines("A\nB", {"font": "5"})).is_equal([Vector2(0, 16), line])
+	for style: String in ["b", "i"]:
+		var styled := "A\n[font_size=26][{0}]B[/{0}][/font_size]\nC".format([style])
+		assert_array(await _said_lines(styled)).is_equal(
+			[Vector2(0, 16), line, line * Vector2(2, 1)]
+		)
 	assert_array(_world.logged).is_empty()
 
 

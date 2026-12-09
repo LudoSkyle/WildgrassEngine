@@ -341,7 +341,8 @@ func label(
 	if wrap and used != null:
 		# A line every box's height, as the reference writes a long text.
 		made.add_theme_constant_override(
-			&"line_spacing", line_gap(box, used.get_ascent(font_size), used.get_descent(font_size))
+			&"line_spacing",
+			_Look.line_gap(box, used.get_ascent(font_size), used.get_descent(font_size))
 		)
 	made.position = Vector2(at.x, text_top(at.y, box, font_size, ascent))
 	parent.add_child(made)
@@ -377,12 +378,6 @@ func color_pair(id: int) -> Array[Color]:
 ## draws the baseline `ascent` below the top.
 static func text_top(y: float, height: int, size: int, ascent: int) -> float:
 	return y - TEXT_RISE + (height - size) / 2 + size - ascent
-
-
-## The gap Godot leaves between a long text's lines for one every
-## `height`, its font's lines `ascent` + `descent` high.
-static func line_gap(height: int, ascent: float, descent: float) -> int:
-	return height - roundi(ascent + descent)
 
 
 ## Keeps a text's shadow on its words, once written.
