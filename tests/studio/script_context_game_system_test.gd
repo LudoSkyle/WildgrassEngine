@@ -118,7 +118,7 @@ func test_a_question_in_between_takes_the_skin() -> void:
 	assert_int(answer[0]).is_equal(0)
 
 
-func test_a_new_game_or_a_game_loaded_drops_the_skin() -> void:
+func test_stopping_every_list_drops_the_skin() -> void:
 	await _world.run_script('game_system.windowskin_name = "m_22"')
 	_world.events.stop_all()
 	assert_str(_world.events.message_style).is_empty()

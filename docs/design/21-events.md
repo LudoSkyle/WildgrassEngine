@@ -214,15 +214,16 @@ each with its own services. Done:
 The events' `message_style` is the frame the lists' messages show in until
 changed, over the player's (`WgDialogueService.style`): a game's lasting
 frame (Studio's `$game_system.windowskin_name`). A message without its
-frame stays bare, a message's own options win, and a new game or a loaded
-one starts without it. Like the text options' place and frame, it is not
-saved.
+frame stays bare, a message's own options win, and a new game starts
+without it. The save keeps it with the text options' place and frame (the
+`messages` part, after `lists`: a game loaded shows its messages where and
+as they were), as the reference's system keeps its text options and skin.
 
 The events' `message_font` is, the same way, the font the lists' messages
 are written in until changed (the message's `font`, a variation
 `MessageText_<font>` of the box's Theme): Studio's `apply_message_font(5)`.
-A message's own options win; a new game or a loaded one starts without it;
-not saved.
+A message's own options win; a new game or a loaded one starts without it:
+not saved, as the reference's window does not keep its font.
 
 Characters are named as RPG Maker does: -1 the player, 0 the event running
 the list, a number an event of its map.

@@ -1194,7 +1194,8 @@ message gives its own (`windowskin_overwrite`, step 14). The engine gives
 every game the same: the events' `message_style` (feature 21), a lists'
 messages' frame over the player's, put in `message_options()`. A message
 without its frame (the text options) stays bare; a script's window for one
-message wins; a new game or a game loaded starts without it. The word:
+message wins; a new game starts without it, a game loaded with its own
+(the save's `messages` part, step 23). The word:
 `game_system.windowskin_name` (`studio_game_system.gd`), `null` or empty
 giving the player's frame back; read, that skin, else the player's.
 
@@ -1209,9 +1210,6 @@ from the reference's code and the Sample's events, not captured.
   that same skin: after a script's `nil`, the frame the player chose is
   lost until the options are set again. Here the player's frame stays its
   own (the dialogue's `style`), and `nil` drops only the script's.
-- **Not saved.** The reference keeps the skin in its saved system. Here,
-  as the text options' place and frame, it is not saved: every Sample's
-  script gives it back in the same list.
 
 ## Step 18: pictures in the text
 
@@ -1300,6 +1298,20 @@ without one there. The engine gives every game `{party:n}` (feature 23,
 the party's placeholder, its name translated); the importer writes it for
 `\p[n]`, counted no more. The Sample: 14.9, the first Pokémon named in
 blue.
+
+From the reference's code.
+
+## Step 23: the messages kept by the save
+
+The reference keeps its system in a saved game, and with it the text
+options' place and frame and the skin until changed
+(`$game_system.windowskin_name`). The engine gives every game the same:
+the save's `messages` part (feature 21, `events.messages`) keeps the
+events' `message_place`, `message_frame` and `message_style`, restored
+after the `lists` part; a save without it, and a new game, give the
+bottom, the frame and the player's. The font until changed
+(`apply_message_font`, step 21) is not kept: the reference keeps it on its
+window, not in its save.
 
 From the reference's code.
 
@@ -1394,6 +1406,10 @@ open closed and opened again inside it, a second `\^` nothing more,
 counted without the font; drawn a pixel lower than Godot's line puts it
 (PokemonDS's ascents 10 and 20), a pixel higher in a font standing higher,
 a tag after it in place, nothing marked without font 1.
+The messages kept by the save: their place, frame and skin until changed
+back as saved, a place not known the bottom, an old save's and a new
+game's at the bottom with the frame and the player's, the font until
+changed not kept.
 A party Pokémon's name: `\p[1]` as `{party:1}`, nothing counted; the
 engine's `{party:n}` a nickname, else the species' name, empty past the
 party, at 0 or for a word.
@@ -1417,7 +1433,7 @@ place; one not found left out, reported once; the tag no game's. Studio's
 its picture kept to copy, `\\img` left as text, an unknown cache counted.
 The frame until changed: the skin for every next message and question,
 the player's back with `null`, a script's window winning for one message,
-a message without its frame bare, none after a new game or a load.
+a message without its frame bare, none after a new game.
 The faces: a face and another from the right standing on the screen's
 bottom by the middle of their bottom, behind the frame; one without x
 beside the frame. Studio's face read as a portrait, its name first, the
