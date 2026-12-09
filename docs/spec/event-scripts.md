@@ -1,0 +1,652 @@
+# Event scripts
+
+This page states what the engine does for event scripts today, and why
+where it differs from the reference: a script and its words, how a map's
+scripts are compiled, the characters' emotions, sheets, leaders and paths
+a script reaches, quests, and what a Studio project's events and scripts
+become, its words and its `$user_data` among them. How to use them: the
+wiki's [Write an event script](../wiki/Write-an-event-script.md),
+[Show an emotion](../wiki/Show-an-emotion.md),
+[Set up a quest](../wiki/Set-up-a-quest.md) and
+[Write Studio's scripts by hand](../wiki/Studio-Write-scripts-by-hand.md).
+How they are built: the designs [22, event scripts](../design/22-event-scripts.md),
+[22b, scripts written by hand](../design/22b-scripts-by-hand.md),
+[21, events](../design/21-events.md#scripts-compiled-ahead) for the
+scripts compiled ahead and, for quests,
+[7, the story](../design/07-story.md#quests). An event, its list and its
+commands are on the events page (`events.md`).
+
+## Scripts
+
+### SCR-001 A script runs its lines with the engine's words, and its list waits for it
+
+Its list's scripts share one memory.
+
+- **Given** a script setting a flag, a value and its own local switch B,
+  **when** its list runs, **then** each is set.
+- **Given** a script that waits 0.3 s then sets a flag, followed by one
+  reading the first's memory, **when** they run, **then** the second
+  runs after the wait and reads it.
+
+Tests: `tests/events/scripts_test.gd::test_a_script_runs_its_lines_with_the_engine_s_words`,
+`tests/events/scripts_test.gd::test_the_list_waits_for_its_script_and_its_scripts_share_their_memory`
+
+### SCR-002 A script condition answers with the engine's words; an answer neither true nor false is false
+
+- **Given** `42` as a condition, **when** it is asked, **then** it is
+  false and "not true or false" is logged.
+
+Tests: `tests/events/scripts_test.gd::test_a_script_condition_answers_with_the_engine_s_words`
+
+### SCR-003 A script that does not compile is logged once with its place, and skipped
+
+A condition that does not compile is false.
+
+- **Given** a list whose first script does not compile, **when** it runs,
+  **then** "Event1 page 1, command 1: its script does not compile" is
+  logged once and the next command runs.
+
+Tests: `tests/events/scripts_test.gd::test_a_script_that_does_not_compile_is_logged_once_with_its_place_and_skipped`
+
+### SCR-004 A message asked for in a script is said once it ends, the list waiting until it is read
+
+- **Given** `say_after("Hi, {who}!", …)` then a flag, **when** the script
+  runs, **then** the flag is set at once, then "Hi, Ann!" is said and the
+  list waits for it.
+
+Tests: `tests/events/scripts_test.gd::test_a_message_asked_for_after_a_script_is_said_once_it_ends_the_list_waiting`
+
+### SCR-005 A script prepares the choices the next message asks
+
+- **Given** `next_message_asks(["A", "B", "C"], …)` then "Which?",
+  **when** the second is taken, **then** its index is given; with a
+  cancel answer, cancel takes it; the message after asks nothing.
+
+Tests: `tests/events/messages_test.gd::test_a_script_prepares_choices_the_next_message_asks`
+
+### SCR-006 A project names its script context; a wrong one is logged
+
+- **Given** the setting naming a context with `greet()`, **when** a
+  script calls it, **then** it runs; a script not extending
+  `WgScriptContext` is logged and the engine's words are used.
+
+Tests: `tests/events/scripts_test.gd::test_the_project_s_context_gives_its_own_words_a_wrong_one_is_logged`
+
+### SCR-007 A route's step runs its script, its event as `this`; one not written says its Ruby
+
+- **Given** a page route whose step sets a value to `this.event_id`, and
+  a step kept as Ruby, **when** it runs, **then** the value is the
+  event's number and "a route's script to write: …" is logged once.
+
+Tests: `tests/events/scripts_test.gd::test_a_route_step_runs_its_script_one_not_written_says_its_ruby`
+
+### SCR-008 A script gives a Pokémon, into the party or a box once the party is full
+
+- **Given** a script giving Pichu level 7 nicknamed Zap, and Mew unknown,
+  **when** it runs, **then** Pichu is in the party, caught in the
+  Pokédex, and Mew is refused.
+- **Given** a full party, **when** a Pokémon is given, **then** it goes
+  to a box.
+
+Tests: `tests/events/scripts_test.gd::test_the_party_s_words_give_a_pokemon_and_name_the_trainer`,
+`tests/events/scripts_test.gd::test_a_pokemon_given_to_a_full_party_goes_to_a_box`
+
+### SCR-009 A script gives an item as any gift, through the bag's one way in
+
+- **Given** a Bell, not consumed, given twice by a script, **when** it
+  runs, **then** the first is received with its jingle, the second does
+  not fit and is not announced.
+
+Tests: `tests/events/scripts_test.gd::test_the_bag_s_words_give_an_item_as_any_gift_its_jingle_with_it`
+
+Why: one way to put an item in the bag (`bag.receive`); a script's
+`give_item` is no second one.
+
+### SCR-010 A map's scripts are compiled together, the frame after it is built
+
+A script met twice is compiled once; one compiled before is not compiled
+again; one holding a string over several lines is compiled alone.
+
+- **Given** a map with three scripts, one met twice, **when** the frame
+  after its build runs, **then** one class holds the three, and they run.
+
+Tests: `tests/events/scripts_test.gd::test_a_map_s_scripts_are_compiled_together_on_the_frame_after_its_build`,
+`tests/events/scripts_test.gd::test_a_script_compiled_before_its_map_is_not_compiled_again`,
+`tests/events/scripts_test.gd::test_a_script_with_a_string_over_several_lines_is_compiled_alone`
+
+Why: compiled one at a time at their first run, a scene's scripts held a
+frame the player sees (a third of a second at a welcome).
+
+### SCR-011 While a map changes, its scripts wait for the screen covered
+
+- **Given** a map built during a warp, **when** the fade going out plays,
+  **then** nothing is compiled; once the screen is covered, its scripts
+  are.
+
+Tests: `tests/events/scripts_test.gd::test_while_a_map_changes_its_scripts_wait_for_the_screen_covered`
+
+### SCR-012 One script that does not compile leaves the others compiled, by halves
+
+It is told with its place when it runs, once.
+
+- **Given** a map with a good script, a broken one and a route step,
+  **when** they are compiled, **then** the good ones are compiled over a
+  few frames and the broken one is logged once when its list runs.
+
+Tests: `tests/events/scripts_test.gd::test_a_script_that_does_not_compile_leaves_the_others_compiled_by_halves`
+
+## Emotions, sheets, leaders and paths
+
+### SCR-013 A particle enters, stays while its character stays, and leaves once it moves
+
+On the cell its character stands or steps into; none on a character
+showing nothing, nor for a particle missing.
+
+- **Given** an emotion shown on an event, **when** the event steps away,
+  **then** the particle plays its leave where it was, then ends.
+
+Tests: `tests/events/emotions_test.gd::test_a_particle_enters_tick_by_tick_stays_then_ends`,
+`tests/events/emotions_test.gd::test_a_particle_stays_while_its_character_stays_and_leaves_once_it_moves`,
+`tests/events/emotions_test.gd::test_a_particle_shown_during_a_step_is_on_the_cell_it_goes_to`,
+`tests/events/emotions_test.gd::test_nothing_shows_on_a_character_showing_nothing_or_for_a_particle_missing`
+
+### SCR-014 A particle may follow its character, and play a sound for the player only
+
+- **Given** a particle placed on its character with a player's sound,
+  **when** it is shown on an event and on the player, **then** only the
+  player's plays the sound, and the event's follows it.
+
+Tests: `tests/events/emotions_test.gd::test_on_its_character_it_follows_it_and_a_sound_plays_for_the_player_only`,
+`tests/events/emotions_test.gd::test_a_particle_s_wait_holds_its_ticks`
+
+### SCR-015 A list shows a particle and waits after its script
+
+A route's step can make its character wait.
+
+- **Given** a script showing a particle on the player then waiting 10
+  ticks, **when** it runs, **then** the next command runs after the 10
+  ticks.
+
+Tests: `tests/events/emotions_test.gd::test_a_list_shows_a_particle_and_waits_after_its_script`,
+`tests/events/emotions_test.gd::test_a_route_s_step_making_its_character_wait_takes_its_tick`
+
+### SCR-016 A character's sheet is animated cell by cell, then rests on its last
+
+Counted, it may hold its last cell once more and go back to the first;
+for ever, it runs until stopped and nothing waits for it.
+
+- **Given** four cells of 3 ticks, **when** they play, **then** each
+  shows its ticks and the last stays as its column at rest.
+
+Tests: `tests/events/led_and_animated_test.gd::test_a_sheet_animation_shows_each_cell_its_ticks_then_rests_on_the_last`,
+`tests/events/led_and_animated_test.gd::test_a_counted_animation_holds_its_last_cell_and_goes_back_to_the_first`,
+`tests/events/led_and_animated_test.gd::test_without_last_frame_delay_a_count_ends_on_its_last_cell`,
+`tests/events/led_and_animated_test.gd::test_an_animation_for_ever_runs_until_stopped_and_nothing_waits_for_it`
+
+### SCR-017 A route or a list waits for a sheet animation, unless it repeats for ever
+
+- **Given** a list animating character 2 and waiting for it, **when** it
+  runs, **then** it goes on once the animation ends; one for ever does
+  not hold it.
+
+Tests: `tests/events/led_and_animated_test.gd::test_a_route_waiting_for_its_sheet_steps_once_the_animation_ends`,
+`tests/events/led_and_animated_test.gd::test_a_list_waits_for_a_character_s_sheet_unless_it_repeats_for_ever`
+
+### SCR-018 A walker led steps into the cell its leader left, at its pace, until let go
+
+The other axis first; late once its own step ends; never into its
+leader's cell; put with its leader when it is placed.
+
+- **Given** the player led by an event walking up, up, right, **when**
+  the route ends, **then** the player is on the cell the event left,
+  facing up.
+
+Tests: `tests/events/led_and_animated_test.gd::test_a_led_walker_steps_into_the_cell_its_leader_left`,
+`tests/events/led_and_animated_test.gd::test_a_walker_led_steps_late_once_its_own_step_ends`,
+`tests/events/led_and_animated_test.gd::test_a_walker_led_goes_along_the_other_axis_first`,
+`tests/events/led_and_animated_test.gd::test_a_walker_on_its_leader_s_cell_waits_for_a_cell_between_them`,
+`tests/events/led_and_animated_test.gd::test_a_walker_led_is_put_with_its_leader_until_let_go`
+
+### SCR-019 A path goes round what blocks it, the way the reference's search finds, and a list can wait for it
+
+It jumps a ledge open on its near side, goes round one with nowhere to
+land, and starts where a step under way ends.
+
+- **Given** a wall between an event and its target, **when** it walks a
+  path, **then** it goes round in 12 steps, and a list waiting for it
+  goes on once there.
+
+Tests: `tests/events/led_and_animated_test.gd::test_a_path_goes_round_a_wall_and_a_list_waits_for_it`,
+`tests/events/led_and_animated_test.gd::test_the_way_is_the_one_the_reference_s_search_finds`,
+`tests/events/led_and_animated_test.gd::test_a_path_jumps_a_ledge_open_on_its_near_side`,
+`tests/events/led_and_animated_test.gd::test_a_path_goes_round_a_ledge_with_nowhere_to_land`,
+`tests/events/led_and_animated_test.gd::test_a_path_asked_during_a_step_starts_where_the_step_ends`
+
+### SCR-020 A path searches a few cells a tick, never holding the frame
+
+- **Given** a target no way reaches, **when** the search runs, **then**
+  it looks at 150 cells a tick, and one cell a tick once its time is
+  spent.
+
+Tests: `tests/events/led_and_animated_test.gd::test_a_search_looks_at_150_cells_a_tick_and_stops_once_its_time_is_spent`
+
+### SCR-021 A path stops within its radius, follows a walker, and is searched again when blocked
+
+No way: searched again a second later while its tries last, then given
+up; `infinity` searches until stopped.
+
+- **Given** a path of radius 2, **when** it is walked, **then** it ends 2
+  cells from its target.
+- **Given** a walker stepping into the way, **when** the path meets it,
+  **then** the way is searched again round it.
+
+Tests: `tests/events/led_and_animated_test.gd::test_a_path_stops_within_its_radius`,
+`tests/events/led_and_animated_test.gd::test_a_path_to_a_walker_follows_it_where_it_goes`,
+`tests/events/led_and_animated_test.gd::test_a_way_blocked_is_searched_again_round_what_blocks_it`,
+`tests/events/led_and_animated_test.gd::test_no_way_is_searched_again_after_a_second_then_given_up`
+
+### SCR-022 A path may run, and a game steers it by the `path_cost` hook
+
+The player runs; an event walks at speed 4, its own pace back after.
+
+- **Given** a hook making some cells costly, **when** a path is searched,
+  **then** it goes round them.
+
+Tests: `tests/events/led_and_animated_test.gd::test_the_player_runs_a_path_and_an_event_goes_at_speed_four`,
+`tests/events/led_and_animated_test.gd::test_the_path_cost_hook_steers_the_way`
+
+## Quests
+
+### SCR-023 A quest finishes the moment its last objective is done
+
+An objective is done by hand, or recorded by what happens (an item
+obtained…), counted toward every active quest.
+
+- **Given** the quest `bell`, **when** its last objective is done,
+  **then** it is finished at once, each step told in order.
+
+Tests: `tests/story/quests_test.gd::test_a_quest_finishes_the_moment_its_last_objective_is_done`
+
+Why: the reference finishes a quest only when a script asks it to check
+(`check_up_signal`).
+
+### SCR-024 What happens before a quest starts, or while its objective is hidden, counts for nothing
+
+- **Given** three potions obtained before `bell` starts, **when** it
+  starts, **then** its potion objective is at 0; a hidden objective
+  completed is refused and logged.
+
+Tests: `tests/story/quests_test.gd::test_what_happens_before_start_or_while_hidden_counts_for_nothing`
+
+### SCR-025 A quest unknown, active or finished does not start; a failed one starts again
+
+- **Given** `bell` failed, **when** it is started, **then** it starts
+  anew, its objectives undone; `nope` is refused and logged.
+
+Tests: `tests/story/quests_test.gd::test_start_refuses_unknown_active_or_finished_quests_and_restarts_a_failed_one`
+
+### SCR-026 A quest's earnings are given once; a kind nobody gives is logged
+
+Pokémon and eggs are given into the party; nothing while the party and
+the boxes are full.
+
+- **Given** `bell` finished, **when** its earnings are claimed twice,
+  **then** they are given once.
+
+Tests: `tests/story/quests_test.gd::test_earnings_are_given_once_and_a_kind_nobody_gives_is_logged`,
+`tests/story/quest_pokemon_test.gd::test_a_pokemon_and_an_egg_are_given_as_earnings`,
+`tests/story/quest_pokemon_test.gd::test_nothing_is_given_while_the_party_and_the_boxes_are_full`
+
+### SCR-027 A Pokémon to catch is matched by its species and its conditions, both level bounds counted
+
+Number, types, nature, level; the `quest_match` hook sees it after them.
+
+- **Given** an objective of levels 10 to 20, **when** levels 9, 10 and 20
+  are caught, **then** the last two count.
+
+Tests: `tests/story/quest_pokemon_test.gd::test_the_levels_asked_count_their_bounds`,
+`tests/story/quest_pokemon_test.gd::test_a_level_asked_is_that_level_only`,
+`tests/story/quest_pokemon_test.gd::test_a_nature_types_and_a_number_asked_are_asked_of_the_pokemon`,
+`tests/story/quest_pokemon_test.gd::test_the_filter_sees_the_pokemon_after_its_conditions`,
+`tests/story/quests_test.gd::test_a_target_more_than_a_name_is_matched_by_the_hook_and_an_empty_one_takes_anything`
+
+Why: the reference leaves both bounds out, though the objective's words
+say "minimum".
+
+### SCR-028 An egg taken in counts, in the party or a box; a hatched Pokémon does not
+
+- **Given** an objective of eggs, **when** an egg joins the party and
+  another goes to a box, **then** both count, and a Pokémon does not.
+
+Tests: `tests/story/quest_pokemon_test.gd::test_an_egg_taken_in_counts_in_the_party_or_a_box_a_hatched_pokemon_not`
+
+### SCR-029 Story conditions read quests; a forgotten quest is as never started
+
+- **Given** `bell` started then failed, **when** conditions are asked,
+  **then** `quest_active:bell` then `quest_failed:bell` hold.
+- **Given** `bell` forgotten, **when** it is asked, **then** it is not
+  active and starts anew.
+
+Tests: `tests/story/quests_test.gd::test_conditions_read_quests`,
+`tests/story/quests_test.gd::test_a_forgotten_quest_is_as_never_started_and_says_so`
+
+### SCR-030 Quests are registered, else read from the quests folder, else given by a source
+
+The progress goes through the save and back.
+
+- **Given** `bell` in the folder and `race` from a source, **when** they
+  are asked, **then** both are found, and every quest known is listed.
+
+Tests: `tests/story/quests_test.gd::test_quests_are_registered_else_resources_of_the_quests_folder_else_a_source_s`,
+`tests/story/quests_test.gd::test_every_quest_known_is_listed`,
+`tests/story/quests_test.gd::test_progress_goes_through_json_and_back`,
+`tests/story/quests_test.gd::test_wrong_calls_are_logged`
+
+### SCR-031 A banner tells over the map each quest started, finished or failed
+
+It fades in, slides until its name is centred, stays, fades out; a line
+shown meanwhile stands below and they go together; the sound plays for
+the first of a burst.
+
+- **Given** `bell` started on the map, **when** 180 ticks pass, **then**
+  "started" and its name came, stayed and went, with one sound.
+
+Tests: `tests/story/quest_banner_test.gd::test_a_line_fades_in_slides_until_the_name_is_centred_stays_then_fades_out`,
+`tests/story/quest_banner_test.gd::test_a_line_shown_while_another_shows_stands_below_and_they_go_together`
+
+### SCR-032 The banner waits for the map, shows under a message, and is forgotten back at the title
+
+- **Given** a quest started during a warp, or under a screen, **when** the
+  map shows again, **then** its banner shows; a message does not make it
+  wait; back at the title, what waited is forgotten.
+
+Tests: `tests/story/quest_banner_test.gd::test_nothing_shows_but_over_the_map_and_what_waited_shows_once_it_does`,
+`tests/story/quest_banner_test.gd::test_what_waited_shows_as_the_map_shows`,
+`tests/story/quest_banner_test.gd::test_what_waits_shows_when_asked_once_the_map_shows`,
+`tests/story/quest_banner_test.gd::test_a_message_does_not_make_it_wait`,
+`tests/story/quest_banner_test.gd::test_back_to_the_title_what_waited_is_forgotten`,
+`tests/story/quest_banner_test.gd::test_a_scene_that_is_no_banner_is_logged_and_nothing_waits`
+
+### SCR-033 In a Studio project, its quests are read as they are, and play like any other
+
+Their names follow the language; a quest the game registers wins; a
+broken file is logged.
+
+- **Given** Studio's quest 0, **when** it is started, done and claimed,
+  **then** its money and its ten Poké Balls are given.
+
+Tests: `tests/studio/quests_test.gd::test_studio_quests_are_read_as_they_are`,
+`tests/studio/quests_test.gd::test_a_studio_quest_name_follows_the_language`,
+`tests/studio/quests_test.gd::test_a_studio_quest_plays_like_any_other`,
+`tests/studio/quests_test.gd::test_a_quest_the_game_registers_wins_and_bad_files_are_logged`,
+`tests/studio/quests_test.gd::test_a_pokemon_to_catch_is_asked_as_the_reference_reads_it`
+
+### SCR-034 In a Studio project, scripts call quests by Studio's numbers
+
+An objective of another quest, or of a quest not active, is refused; a
+number no quest has is logged.
+
+- **Given** `quests.start(2)` then its objectives by number, **when**
+  `get_earnings(2)` is asked twice, **then** the money is given once.
+
+Tests: `tests/studio/script_context_quests_test.gd::test_a_quest_is_started_its_objectives_done_by_number_then_its_earnings_got`,
+`tests/studio/script_context_quests_test.gd::test_a_quest_fails_and_an_objective_of_another_quest_or_none_is_refused`,
+`tests/studio/script_context_quests_test.gd::test_a_number_no_quest_has_is_logged`
+
+## Studio's events
+
+### SCR-035 In a Studio project, each event is written with every page, its condition, look and trigger
+
+A `$` in its name shows the first page's sheet on every page.
+
+- **Given** an event whose second page needs switches 3 and 5, variable 7
+  at 2 and local B, **when** it is imported, **then** its condition is
+  `switch_3, switch_5, variable_7 >= 2, local:B`.
+
+Tests: `tests/studio/events_test.gd::test_an_event_is_written_with_every_page_its_condition_look_and_trigger`,
+`tests/studio/events_test.gd::test_a_dollar_in_its_name_shows_the_first_page_s_sheet_on_every_page`
+
+### SCR-036 In a Studio project, commands, moves and routes are the engine's, one to one
+
+A transfer goes to the map of Studio's number; a route imposed drops its
+editor lines.
+
+- **Given** Studio's branch, variable, transfer, event location, screen
+  and sound commands, **when** they are imported, **then** each is the
+  engine's command with its indent.
+
+Tests: `tests/studio/events_test.gd::test_commands_are_the_engine_s_one_to_one_with_their_indent`,
+`tests/studio/events_test.gd::test_variables_take_their_operand_as_rpg_maker_says`,
+`tests/studio/events_test.gd::test_a_transfer_goes_to_the_map_of_studio_s_number_or_by_variables`,
+`tests/studio/events_test.gd::test_an_event_location_is_set_by_cell_by_variables_or_by_swapping`,
+`tests/studio/events_test.gd::test_the_screen_and_sound_commands_are_written_as_the_engine_s`,
+`tests/studio/events_test.gd::test_a_page_s_way_of_moving_and_its_route_are_the_engine_s`,
+`tests/studio/events_test.gd::test_a_route_imposed_drops_its_editor_lines_and_a_wait_for_moves_follows`
+
+### SCR-037 In a Studio project, a command with no class is kept raw and counted; a script kept raw holds all its lines
+
+- **Given** a script of two lines (355 then 655), **when** it is
+  imported, **then** it is one raw command holding both lines, counted by
+  the method it calls.
+
+Tests: `tests/studio/events_test.gd::test_a_command_with_no_class_is_kept_raw_and_counted_by_what_it_is`
+
+### SCR-038 In a Studio project, no Ruby is translated: a script runs only from the file a developer wrote
+
+The project's file (`studio/scripts/<hash>.gd`) wins; a script without
+one stays raw and gets a file to write, its Ruby quoted, the modules'
+names hidden; a file to write nobody started is written again, one
+started is never touched, those no longer waiting are removed.
+
+- **Given** a script with no file, **when** it is imported, **then** it
+  stays raw, and `to_translate/<hash>.gd` is written with its Ruby and
+  `pass`.
+- **Given** the project's file for a script, **when** it is imported,
+  **then** the script's body is that file's `run()`.
+
+Tests: `tests/studio/events_test.gd::test_no_ruby_is_translated_a_script_without_its_file_stays_raw`,
+`tests/studio/events_test.gd::test_the_project_s_file_wins_and_a_script_without_one_gets_its_file_to_write`,
+`tests/studio/events_test.gd::test_a_project_s_file_not_taken_is_a_problem_and_no_file_to_write_is_made`,
+`tests/studio/events_test.gd::test_files_to_write_no_longer_waiting_and_untouched_are_removed`
+
+Why: a Studio project brings its data, not its code; the developer
+writes each script in GDScript. Chosen by Ludovic, 2026-12-05.
+
+### SCR-039 In a Studio project, the pictures and sounds events use are copied once, a GIF found first
+
+- **Given** `Spin.GIF` and `spin.png`, **when** an event shows `spin`,
+  **then** `spin.gif` is copied; a picture missing is a problem.
+
+Tests: `tests/studio/maps_data_test.gd::test_the_pictures_and_sounds_events_use_are_copied_once`,
+`tests/studio/events_test.gd::test_the_sheets_and_sounds_routes_name_are_listed_to_be_copied`
+
+### SCR-040 In a Studio project, its particles are written with their pictures and sounds
+
+What the engine does not take is reported.
+
+- **Given** Studio's particles, **when** they are imported, **then** each
+  named one is the engine's, with its picture and sound.
+
+Tests: `tests/studio/particles_test.gd::test_the_particles_named_are_written_with_their_pictures_and_sounds`,
+`tests/studio/particles_test.gd::test_what_the_engine_does_not_take_is_reported`,
+`tests/studio/particles_test.gd::test_a_sound_named_in_another_case_is_found_and_copied_under_its_file_name`
+
+## Studio's script words
+
+### SCR-041 In a Studio project, the script context is Studio's, unless the game names one
+
+- **Given** no context named, **when** the Studio layer is installed,
+  **then** it names Studio's; a game's own stays.
+
+Tests: `tests/studio/script_context_test.gd::test_the_studio_layer_names_its_context_unless_the_game_names_one`
+
+### SCR-042 Studio's words read and set variables and switches by number, or by Studio's names
+
+- **Given** `set_gv(Var.TMP5, 4)` and `set_gs(Sw.Gender, true)`, **when**
+  they run, **then** variable 30 is 4 and switch 1 is on.
+
+Tests: `tests/studio/script_context_test.gd::test_variables_and_switches_by_number`,
+`tests/studio/script_context_test.gd::test_studio_s_names_of_variables_and_switches_give_their_numbers`
+
+### SCR-043 Studio's words set local switches of this event, another, or a map by its number
+
+- **Given** `set_self_switch(true, "C", 1, 19)`, **when** it runs,
+  **then** event 1's C of map 19 is set; a map number unknown is logged.
+
+Tests: `tests/studio/script_context_test.gd::test_local_switches_of_this_event_another_one_and_a_map_by_its_number`
+
+### SCR-044 In a Studio project, an event deleted forever stays deleted when its map is built again
+
+- **Given** `delete_this_event_forever()`, **when** its map is built
+  again, **then** the event is still erased.
+
+Tests: `tests/studio/script_context_test.gd::test_an_event_deleted_forever_stays_deleted_when_its_map_is_built_again`
+
+### SCR-045 Studio's words see characters as Studio does, from their map's origin
+
+- **Given** the map placed away from the world's origin, **when**
+  `gp.moveto(1, 1)` runs, **then** the player stands on the map's cell
+  (1, 1).
+
+Tests: `tests/studio/script_context_characters_test.gd::test_characters_as_studio_sees_them_from_their_map_s_origin`,
+`tests/studio/script_context_characters_test.gd::test_characters_are_counted_from_their_map_s_origin_not_the_world_s`
+
+### SCR-046 Studio's words see the player as the engine's conditions do
+
+- **Given** a watcher, **when** `player_spotted`, `detect_player`,
+  `detect_player_rect` and `detect_player_circle` are asked, **then**
+  they answer as the engine's sight, line, rectangle and circle.
+
+Tests: `tests/studio/script_context_characters_test.gd::test_seeing_the_player_as_studio_s_words_say`
+
+### SCR-047 Studio's words lift a character, its shadow, set its depth and nudge the view, in Studio's units
+
+- **Given** `gp.offset_screen_y -= 16`, **when** it runs, **then** the
+  player is drawn 8 game pixels higher.
+- **Given** `gm.scroll_up(16)`, **when** it runs, **then** the view moves
+  by Studio's map units.
+
+Tests: `tests/studio/script_context_characters_test.gd::test_a_character_lifted_and_its_shadow_in_studio_s_screen_units`,
+`tests/studio/script_context_characters_test.gd::test_a_character_s_z_under_1_draws_it_below_from_1_up_puts_it_on_a_level`,
+`tests/studio/script_context_characters_test.gd::test_gm_nudges_the_view_in_studio_s_map_units`
+
+### SCR-048 Studio's words turn the followers' line off and back as it was
+
+- **Given** the line on, **when** `follow_me.smart_disable()` then
+  `smart_enable()` run, **then** it is on again.
+
+Tests: `tests/studio/script_context_characters_test.gd::test_follow_me_turns_the_line_off_and_back_as_it_was`,
+`tests/studio/script_context_characters_test.gd::test_reset_follower_puts_the_player_s_line_back`
+
+### SCR-049 Studio's words wait for a GIF, hold its loop and move it on
+
+- **Given** an animation shown on picture 2, **when**
+  `sprite_picture(2).gif_done()` is asked, **then** it is false until its
+  last frame.
+
+Tests: `tests/studio/script_context_characters_test.gd::test_a_picture_s_sprite_waits_for_its_gif_holds_its_loop_and_moves_it_on`
+
+### SCR-050 Studio's words animate sheets, lead characters, find paths and wait for them
+
+- **Given** `animate_from_charset([0, 1], 20, {reverse = true})`,
+  **when** it runs, **then** eight cells play backwards, 3 ticks each.
+- **Given** `find_path({to = [7, 3]})`, **when** it runs, **then** the
+  target is the map's cell (7, 3).
+
+Tests: `tests/studio/script_context_characters_test.gd::test_a_sheet_animated_as_studio_shares_its_duration_out`,
+`tests/studio/script_context_characters_test.gd::test_waiting_for_a_character_by_studio_s_numbers`,
+`tests/studio/script_context_characters_test.gd::test_paths_as_studio_asks_for_them`,
+`tests/studio/script_context_characters_test.gd::test_a_character_set_to_follow_and_the_line_let_go`,
+`tests/studio/script_context_characters_test.gd::test_a_route_s_step_animates_and_waits_for_the_character_moving`
+
+### SCR-051 Studio's emotions show over a character and wait Studio's ticks
+
+On a character, its route waits instead.
+
+- **Given** `emotion(&"joy", -1, 20)`, **when** it runs, **then** the
+  particle shows on the player and the list waits 20 ticks; with no wait
+  given, 34.
+
+Tests: `tests/studio/script_context_characters_test.gd::test_emotions_as_studio_shows_them_and_waits`
+
+### SCR-052 Studio's words wander within a zone or on a system tag, standing the page's frequency
+
+A zone's ends are taken either way round, as the reference's.
+
+- **Given** `move_random_within_zone(6, 4, 2, 2)` on an event below the
+  zone, **when** it runs, **then** it steps up toward the zone.
+
+Tests: `tests/studio/script_context_characters_test.gd::test_a_route_s_step_wanders_and_is_put_as_studio_s_words_say`,
+`tests/studio/script_context_characters_test.gd::test_a_route_s_step_wanders_on_its_system_tag_as_studio_s_words_say`,
+`tests/studio/script_context_characters_test.gd::test_a_page_route_s_step_wandering_stands_its_frequency_between_steps`
+
+### SCR-053 Studio's `pick_item` puts the item in the bag, deletes its event for good, then says so
+
+The message comes once the script ends, the item's name in Studio's
+color, with no speaker; read, the list waits 2 ticks.
+
+- **Given** `pick_item(&"stardust")`, **when** it runs, **then** the
+  stardust is in the bag, the event is gone, and "Lyra found 1 Stardust!"
+  is said.
+
+Tests: `tests/studio/script_context_party_test.gd::test_an_item_picked_up_is_in_the_bag_its_event_gone_for_good_as_studio_s_words_show`
+
+### SCR-054 Studio's `give_item` keeps its event, with a key item's and a TM's own words
+
+- **Given** two Intriguing Stones and HM03 given, **when** they run,
+  **then** each is said with its words, and the event stays.
+
+Tests: `tests/studio/script_context_party_test.gd::test_items_given_stay_their_event_a_key_item_and_a_tm_with_their_own_words`
+
+### SCR-055 With no room in the bag, Studio's words say so and give nothing, the ball staying
+
+- **Given** a bag full of stardust, **when** `pick_item(90)` runs,
+  **then** "Too bad, Lyra! There is no more room…" is said, the count and
+  the event stay.
+
+Tests: `tests/studio/script_context_party_test.gd::test_no_room_says_so_and_gives_nothing_the_ball_staying`
+
+## Studio's `$user_data`
+
+### SCR-056 In a Studio project, `$user_data` keeps flags, numbers and texts in the story
+
+One kind at a time under a key; nothing kept erases every kind.
+
+- **Given** `user_data.set_value("battle_arena_win.3", true)`, **when** it
+  runs, **then** the story flag `user_data.battle_arena_win.3` is set;
+  set to false, it is cleared.
+
+Tests: `tests/studio/script_context_user_data_test.gd::test_a_script_keeps_a_flag_and_reads_it_back`,
+`tests/studio/script_context_user_data_test.gd::test_numbers_and_texts_are_the_story_s_values_one_kind_at_a_time`,
+`tests/studio/script_context_user_data_test.gd::test_nothing_kept_erases_every_kind`
+
+Why: the game's state has one tool, the story; `$user_data` is no new
+part of the save. Chosen by Ludovic, 2026-12-08.
+
+### SCR-057 In a Studio project, `$user_data` keeps a Pokémon, through the save
+
+One out of the party is kept as its data, a change kept only when set
+again; one of the party reads as the party's, as it is now.
+
+- **Given** a Rotom kept, **when** the story is saved and read back,
+  **then** it reads at its level with its code.
+
+Tests: `tests/studio/script_context_user_data_test.gd::test_a_pokemon_out_of_the_party_is_kept_as_its_data_a_change_kept_again`,
+`tests/studio/script_context_user_data_test.gd::test_a_pokemon_of_the_party_reads_as_the_party_s_one_as_it_is_now`,
+`tests/studio/script_context_user_data_test.gd::test_a_pokemon_survives_the_save`,
+`tests/studio/script_context_user_data_test.gd::test_without_a_party_nor_a_maker_a_pokemon_reads_as_its_copy`,
+`tests/studio/script_context_user_data_test.gd::test_a_kept_text_not_a_pokemon_s_data_reads_nothing`
+
+### SCR-058 In a Studio project, what `$user_data` cannot keep is refused with its key and type
+
+The value before stays.
+
+- **Given** `player_team` true, **when** a list, a dictionary and a node
+  are set, **then** each is refused and logged with `player_team` and its
+  type, and it is still true.
+
+Tests: `tests/studio/script_context_user_data_test.gd::test_what_cannot_be_kept_is_refused_with_its_key_and_type_the_old_one_kept`
+
+Why: a value the save cannot hold is refused with a clear error, rather
+than a new part of the save made for it. Chosen
+2026-12-08.
