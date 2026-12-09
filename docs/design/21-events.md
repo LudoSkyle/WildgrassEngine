@@ -202,6 +202,7 @@ each with its own services. Done:
 | `WgEventChoices`, `WgEventWhen`, `WgEventWhenCancel` | a choice and the block of each answer; `cancel` as RPG Maker's: 0 nothing, `n` the answer `n - 1` (a choice, or 4: the cancel's own block) |
 | `WgEventInputNumber` | a number of `digits` digits from 0 into a variable; cancel does nothing |
 | `WgEventTextOptions` | where the next messages show, with or without their frame (style `transparent`) |
+| `WgEventMessageStyle` | the frame of every next message, until changed (the events' `message_style`); empty for the player's |
 | `WgEventMessageWindow` | the next message alone: its frame (`style`, none when messages show without), its speaker's (`speaker_style`), and `skip`, going on once written (the dialogue's `next_message()`) |
 | `WgEventMoveRoute` | a `route` imposed on a `character`; the list goes on |
 | `WgEventWaitForMoves` | waits until every route imposed has ended |

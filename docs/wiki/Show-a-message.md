@@ -87,6 +87,8 @@ The last argument of `say()`, `ask()`, `confirm()` and `ask_number()`. An unknow
 
 `next_message(options)` gives options to the next message only, over its own (a frame for one message, `skip` for a gift's line).
 
+In an event's list, `WgEventMessageWindow` does the same for one message, and `WgEventMessageStyle` gives a frame to every message of the lists until changed (`Wildgrass.events.message_style`; empty for the player's).
+
 ## Tags
 
 Taken out of the text and run when writing reaches them, in order, once.

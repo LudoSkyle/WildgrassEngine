@@ -102,7 +102,7 @@ The quests' banner keeps the engine's screen: the import writes `config/quest_ba
 }
 ```
 
-**Frames from the events.** Studio's scripts change the frame without the player's choice ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)): `scene.message_window.windowskin_overwrite = "m_18"` for the next message only, `game_system.windowskin_name = "m_22"` for every message of the events until changed (`null` gives the player's frame back). A skin no frame lists (`m_21`, `m_22`) is cut as the frames are, once, from `skins_folder`.
+**Frames from the events.** Studio's scripts change the frame without the player's choice ([Studio: write scripts by hand](Studio-Write-scripts-by-hand)): `scene.message_window.windowskin_overwrite = "m_18"` for the next message only, `game_system.windowskin_name = "m_22"` for every message of the events until changed (`null` gives the player's frame back), as the event command Change Windowskin (`WgEventMessageStyle`). A skin no frame lists (`m_21`, `m_22`) is cut as the frames are, once, from `skins_folder`.
 
 ```gdscript
 extends "res://addons/wildgrass/studio/studio_script_context.gd"

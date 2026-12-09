@@ -68,6 +68,7 @@ Three places tell you what waits:
 | Erase Event (116), Call Common Event (117) | `WgEventErase`, `WgEventCallCommon` |
 | Control Switches (121), Control Variables (122), Control Self Switch (123) | `WgEventSetSwitches`, `WgEventSetVariables`, `WgEventSetLocalSwitch` |
 | Change Gold (125) | `WgEventChangeMoney` |
+| Change Windowskin (131) | `WgEventMessageStyle`, as the scripts' `game_system.windowskin_name` |
 | Change Battle BGM (132) | `WgEventBattleMusic` |
 | Transfer Player (201) | `WgEventTransfer`, to the map's dbSymbol or by variables |
 | Set Event Location (202), Scroll Map (203) | `WgEventSetEventLocation`, `WgEventScrollMap` |
