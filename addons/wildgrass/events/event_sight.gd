@@ -12,23 +12,42 @@ func _init(service: WgEventsService) -> void:
 
 ## True if `watcher` sees the player, as RPG Maker's trainers do: the
 ## player within `reach` cells ahead of it (its own cell counted) on its
-## level, and the first cell it could not step from, going ahead, next to
-## the player's. `side`: in a band that wide on each side, the way blocked
-## somewhere or the watcher through. The action key, pressed by the player
-## facing it, is seen too.
+## level, in a band `side` wide on each side; the way across to the
+## player's line clear, then nothing in the way ahead on it before the
+## player. Walls and characters stop it, the watcher's going through or
+## not (step 7d). The action key, pressed by the player facing it, is seen
+## too. A player with no Pokémon able to fight is seen, as the reference's:
+## an event may stop one that has none.
 func sees_player(watcher: WgWalker, reach: int, side := 0) -> bool:
-	var player := _events().maps.traveller as WgWalker
+	var events := _events()
+	var player := events.maps.traveller as WgWalker
 	if player == null or watcher == null or player == watcher:
 		return false
-	var off := watcher.cell - player.cell
+	var off := player.cell - watcher.cell
 	if absi(off.x) > reach or absi(off.y) > reach or watcher.level != player.level:
 		return false
 	if Input.is_action_just_pressed(&"ui_accept") and player.cell + player.facing == watcher.cell:
 		return true
-	var cells := _cells_ahead(watcher, reach, side)
-	if not player.cell in cells:
+	var ahead := watcher.facing
+	var across := Vector2i(ahead.y, ahead.x)
+	var along := off.x * ahead.x + off.y * ahead.y
+	var aside := off.x * across.x + off.y * across.y
+	if along < 0 or absi(aside) > side:
 		return false
-	return _sight_reaches(watcher, player, cells, side)
+	var at := watcher.cell
+	# Across to the player's line, then ahead on it: every step clear but
+	# the last, into the player's cell.
+	var path: Array[Vector2i] = []
+	for _step in absi(aside):
+		path.append(across * signi(aside))
+	for _step in along:
+		path.append(ahead)
+	var tiles := events.tiles
+	for index in path.size() - 1:
+		if not tiles.can_step(at, path[index], watcher.level, watcher):
+			return false
+		at += path[index]
+	return true
 
 
 ## True if the player is on the line `direction` from `watcher`, at most
@@ -53,38 +72,6 @@ func player_in_rect(watcher: WgWalker, size: Vector2i) -> bool:
 func player_in_circle(watcher: WgWalker, distance_squared: int) -> bool:
 	var off: Variant = _player_offset(watcher)
 	return off != null and off.x * off.x + off.y * off.y <= distance_squared
-
-
-## The cells `watcher` looks over: `reach` cells ahead of it, its own
-## counted, on each line of a band `side` wide on each side.
-func _cells_ahead(watcher: WgWalker, reach: int, side: int) -> Array[Vector2i]:
-	var ahead := watcher.facing
-	var across := Vector2i(ahead.y, ahead.x)
-	var cells: Array[Vector2i] = []
-	for line in range(-side, side + 1):
-		for step in reach + 1:
-			cells.append(watcher.cell + across * line + ahead * step)
-	return cells
-
-
-## True if the way ahead of `watcher`, `cells` in order, lets it see
-## `player` standing on one of them: on a line, the first cell it could not
-## step from next to the player's; in a band, the way blocked somewhere.
-## A watcher going through walls sees through all.
-func _sight_reaches(watcher: WgWalker, player: WgWalker, cells: Array[Vector2i], side: int) -> bool:
-	var tiles := _events().tiles
-	var through := watcher.through and watcher.passes_walls
-	var blocked := -1
-	for index in cells.size():
-		if not through and not tiles.can_step(cells[index], watcher.facing, watcher.level, watcher):
-			blocked = index
-			break
-	if side > 0:
-		return blocked >= 0 or through
-	if blocked < 0:
-		return false
-	var gap := cells[blocked] - player.cell
-	return absi(gap.x) <= 1 and absi(gap.y) <= 1
 
 
 ## The player's cell less `watcher`'s, or null if either is missing.

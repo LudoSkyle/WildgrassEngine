@@ -24,6 +24,8 @@ const ROLES: Dictionary[String, String] = {
 	"wild_victory": "music",
 	"trainer_battle": "music",
 	"trainer_victory": "music",
+	"trainer_eye": "music",
+	"exclamation": "effect",
 	"send_out": "effect",
 	"ball_open": "effect",
 	"recall": "effect",

@@ -385,8 +385,11 @@ func player_spotted(reach: int) -> bool:
 	return sees_player(reach)
 
 
+## As `player_spotted`, for a trainer: never a player with no Pokémon able
+## to fight, whom no battle could start (the reference's sees it again and
+## again).
 func trainer_spotted(reach: int) -> bool:
-	return sees_player(reach)
+	return sees_player(reach) and _can_fight()
 
 
 ## True if this event sees the player within `reach` cells ahead, in a band
@@ -400,7 +403,7 @@ func player_spotted_rect(reach: int, side: int) -> bool:
 
 
 func trainer_spotted_rect(reach: int, side: int) -> bool:
-	return player_spotted_rect(reach, side)
+	return _can_fight() and player_spotted_rect(reach, side)
 
 
 ## `player_spotted_directional?(up: 3, down: 4…)`: the reach of this event's
@@ -746,6 +749,11 @@ func emotion_on_multiple_npc(
 
 
 ## This event, or in a route's step the character moving, as Studio's.
+## True if the party has a Pokémon able to fight, or there is no party.
+func _can_fight() -> bool:
+	return party == null or party.first_alive() != null
+
+
 func _self_character() -> _StudioCharacter:
 	var found: WgWalker = moving if moving != null else this
 	return _StudioCharacter.new(found, _events()) if found != null else null

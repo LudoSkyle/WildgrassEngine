@@ -163,6 +163,7 @@ The `audio` config's roles a battle plays:
 | `wild_victory` | the music once the last foe faints, or once caught |
 | `trainer_battle` | a trainer's battle music, unless `start_trainer` or the trainer gives one |
 | `trainer_victory` | the music once a trainer is beaten, unless it has its `won_music` |
+| `trainer_eye`, `exclamation` | a trainer that saw the player: its eye music, unless it has its `eye_music`; the sound as it sees |
 | `send_out`, `ball_open`, `recall` | a ball thrown, opened, a Pokémon called back |
 | `faint` | a Pokémon faints (its cry plays too) |
 | `move_effective`, `move_very_effective`, `move_not_very_effective` | a move's hit |

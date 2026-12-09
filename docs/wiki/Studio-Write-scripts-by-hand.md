@@ -103,8 +103,8 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `wait_event(event_id := -1)`, `wait_character_move_completion(event_id := -1)`, `wait_charset_animation(event_id := -1)` | once the script ends, the list waits for that character's route or path, or its sheet animation (0 the player; none: this event) |
 | `emotion(type, char_id := 0, wait := 34, params := {})`, `emotion_on_multiple_npc(type, chars_id, wait, params)` | an emotion over a character (-1 the player, 0 this event), then the list waits `wait` ticks; `params`: `ox_offset`, `oy_offset` |
 | `delete_this_event_forever()`, `delete_event_forever(event_id)`, `delete_event(event_id)` | the event gone for good, even when its map is built again |
-| `player_spotted(reach)`, `trainer_spotted(reach)` | this event sees the player within `reach` cells ahead, nothing between them |
-| `player_spotted_rect(reach, side)`, `trainer_spotted_rect(reach, side)` | the same in a band `side` cells wide each side; then common event 2 starts |
+| `player_spotted(reach)`, `trainer_spotted(reach)` | this event sees the player within `reach` cells ahead, nothing between them; `trainer_spotted` never with no Pokémon able to fight in the party |
+| `player_spotted_rect(reach, side)`, `trainer_spotted_rect(reach, side)` | the same in a band `side` cells wide each side; then common event 2 starts (`trainer_spotted_rect` as `trainer_spotted`) |
 | `player_spotted_directional({"up": 3, "down": 4})` | the reach of this event's facing |
 | `detect_player(reach, direction)`, `detect_player_rect(across, along)`, `detect_player_circle(distance_squared)` | the player on a line, in a rectangle, in a circle around this event |
 | `event_calling(common, event_id)` | event `event_id` starts by calling common event `common` |

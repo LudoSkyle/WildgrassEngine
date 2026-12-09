@@ -61,6 +61,10 @@ func test_characters_are_counted_from_their_map_s_origin_not_the_world_s() -> vo
 
 func test_seeing_the_player_as_studio_s_words_say() -> void:
 	var watcher := _world.event_at(Vector2i(5, 2), 1)
+	# A Pokémon able to fight: a trainer sees the player (feature 33).
+	var able := WgPokemon.new()
+	able.hp = 10
+	_world.party.add(able)
 	(
 		assert_bool(
 			_world.holds(
@@ -95,6 +99,22 @@ func test_seeing_the_player_as_studio_s_words_say() -> void:
 	_player.place_at(Vector2i(6, 4))
 	assert_bool(_world.holds("player_spotted_rect(4, 1)", watcher)).is_true()
 	assert_int(_world.events.commons.wanted).is_equal(2)
+
+
+func test_a_trainer_does_not_see_a_player_with_no_pokemon_able_to_fight() -> void:
+	var watcher := _world.event_at(Vector2i(5, 2), 1)
+	var fainted := WgPokemon.new()
+	_world.party.add(fainted)
+	# Any watcher sees it: an event may stop a player that has none.
+	assert_bool(_world.holds("player_spotted(4)", watcher)).is_true()
+	assert_bool(_world.holds("trainer_spotted(4)", watcher)).is_false()
+	_player.place_at(Vector2i(6, 4))
+	assert_bool(_world.holds("trainer_spotted_rect(4, 1)", watcher)).is_false()
+	assert_int(_world.events.commons.wanted).is_equal(0)
+	fainted.hp = 10
+	assert_bool(_world.holds("trainer_spotted_rect(4, 1)", watcher)).is_true()
+	_player.place_at(Vector2i(5, 6))
+	assert_bool(_world.holds("trainer_spotted(4)", watcher)).is_true()
 
 
 func test_a_character_lifted_and_its_shadow_in_studio_s_screen_units() -> void:

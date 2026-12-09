@@ -2777,6 +2777,30 @@ reference's rule kept where it is right:
 
 The player can't move meanwhile (an autorun page, as the reference's).
 
+Done (7d): `event_sight.gd`'s `sees_player` walks the way across to the
+player's line, then ahead on it, every step clear but the last (into the
+player's cell); the reach, the level and the action key as before.
+`PLAYER_SEEN` sees a player with no Pokémon able to fight, as the
+reference's: the same sight stops a player that has none (the sample's
+blocking girl, `player_spotted?(3) && $actors.empty?`). A trainer still
+does not see it, as planned above: its watching page holds a `SCRIPT`
+term too, `party.first_alive() != null`. A trainer's event is three
+pages (wiki: Add a trainer): parallel, `ALL` of `PLAYER_SEEN` and that
+term turning `A` on; `local:A` autorun, the sight and the battle;
+`local:B`, its talk. So `A` is never on without a battle to fight, and
+the reference's endless sight with no Pokémon (its `A` turned off, the
+player seen again) cannot happen. Studio's words do the same:
+`player_spotted` sees any player, `trainer_spotted` and
+`trainer_spotted_rect` (the reference's aliases) only one with a Pokémon
+able to fight. The command
+runs its parts as a child list (turn, surprise, `WgEventWait`, eye
+music, walk, face, `WgEventSay`); the walk and the turns wait for the
+characters each frame. The eye music: `WgAudioService.play_over(role,
+name)`, the music under it kept by `memorize()` until another music is
+asked, so the battle's `restore()` brings the map's back. The `audio`
+config's `trainer_eye` (music) and `exclamation` (effect); Studio's
+`defaultEye` and `defaultExclamation`.
+
 ### Step 7's choices
 
 Seen by the player, sent to Ludovic (08/12):

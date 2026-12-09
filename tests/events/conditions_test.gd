@@ -85,14 +85,48 @@ func test_a_watcher_sees_the_player_ahead_within_its_reach_nothing_between() -> 
 	assert_bool(_holds(seen, behind_wall)).override_failure_message("a wall between").is_false()
 
 
-func test_a_watcher_through_sees_no_one_along_a_line() -> void:
-	# A wall right behind the player: a watcher that is not through sees it.
+func test_a_watcher_through_sees_as_any_other_walls_stopping_it() -> void:
+	# A wall right behind the player.
 	var watcher := _watcher(Vector2i(2, 2))
-	_at(Vector2i(2, 4))
-	assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4}), watcher)).is_true()
 	watcher.through = true
 	watcher.passes_walls = true
+	_at(Vector2i(2, 4))
+	assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4}), watcher)).is_true()
+	_at(Vector2i(2, 6))
 	assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4}), watcher)).is_false()
+	assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4, "side": 1}), watcher)).is_false()
+
+
+func test_a_band_sees_on_the_player_s_line_the_way_across_clear() -> void:
+	var watcher := _watcher(Vector2i(3, 5))
+	var band := _if(K.PLAYER_SEEN, {"reach": 4, "side": 1})
+	_at(Vector2i(4, 7))
+	assert_bool(_holds(band, watcher)).is_true()
+	_at(Vector2i(2, 7))
+	assert_bool(_holds(band, watcher)).override_failure_message("a wall across").is_false()
+	# Beside it, across only.
+	_at(Vector2i(4, 5))
+	assert_bool(_holds(band, watcher)).is_true()
+	# Someone on the player's line.
+	var blocker := _watcher(Vector2i(4, 6), Vector2i.DOWN, 2)
+	_at(Vector2i(4, 7))
+	assert_bool(_holds(band, watcher)).override_failure_message("someone between").is_false()
+	blocker.free()
+	# On its own line, the band sees as a line does.
+	_at(Vector2i(3, 8))
+	assert_bool(_holds(band, watcher)).is_true()
+	_at(Vector2i(3, 4))
+	assert_bool(_holds(band, watcher)).override_failure_message("behind it").is_false()
+	_at(Vector2i(3, 10))
+	assert_bool(_holds(band, watcher)).override_failure_message("beyond its reach").is_false()
+	_at(Vector2i(5, 7))
+	assert_bool(_holds(band, watcher)).override_failure_message("beyond its side").is_false()
+	# A band wider than its reach: seen no further aside than its reach.
+	var wide := _if(K.PLAYER_SEEN, {"reach": 1, "side": 3})
+	_at(Vector2i(4, 6))
+	assert_bool(_holds(wide, watcher)).is_true()
+	_at(Vector2i(5, 6))
+	assert_bool(_holds(wide, watcher)).override_failure_message("beyond its reach").is_false()
 
 
 func test_a_watcher_s_reach_follows_its_facing() -> void:
@@ -116,6 +150,13 @@ func test_a_band_sees_the_player_aside_and_starts_its_common_event() -> void:
 	assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4, "side": 1}), watcher)).is_false()
 
 
+func test_a_player_with_no_pokemon_able_to_fight_is_seen() -> void:
+	# An event may stop a player that has none, as the reference's.
+	var fainted := WgPokemon.new()
+	_world.party.add(fainted)
+	assert_bool(_holds(_if(K.PLAYER_SEEN, {"reach": 4}), _watcher(Vector2i(5, 2)))).is_true()
+
+
 func test_the_action_key_facing_the_watcher_is_seen_from_any_side() -> void:
 	var watcher := _watcher(Vector2i(5, 2))
 	_at(Vector2i(5, 1))
@@ -124,6 +165,8 @@ func test_the_action_key_facing_the_watcher_is_seen_from_any_side() -> void:
 	assert_bool(_holds(seen, watcher)).is_false()
 	Input.action_press("ui_accept")
 	assert_bool(_holds(seen, watcher)).is_true()
+	watcher.level = 1
+	assert_bool(_holds(seen, watcher)).override_failure_message("another level").is_false()
 
 
 func test_the_player_in_a_line_a_rectangle_or_a_circle_whatever_stands_between() -> void:
