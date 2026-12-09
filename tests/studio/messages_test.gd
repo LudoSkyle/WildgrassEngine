@@ -323,6 +323,8 @@ func test_messages_choices_numbers_and_text_options_are_the_engine_s_commands() 
 				Events.command(403, []),
 				Events.command(103, [7, 3]),
 				Events.command(104, [0, 1]),
+				Events.command(131, ["m_22"]),
+				Events.command(131, [""]),
 			]
 		)
 	)
@@ -335,6 +337,9 @@ func test_messages_choices_numbers_and_text_options_are_the_engine_s_commands() 
 	assert_array([number.variable, number.digits]).is_equal([7, 3])
 	var options := built[5] as WgEventTextOptions
 	assert_array([options.place, options.frame]).is_equal([WgEventTextOptions.Place.TOP, false])
+	# Change Windowskin: the frame until changed, empty the player's.
+	assert_str((built[6] as WgEventMessageStyle).style).is_equal("m_22")
+	assert_str((built[7] as WgEventMessageStyle).style).is_empty()
 
 
 func test_the_item_messages_are_keys_the_count_kept_and_the_palette_read() -> void:

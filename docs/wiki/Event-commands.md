@@ -110,6 +110,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `WgEventWhenCancel` | | its block runs when the choice was cancelled into its own answer (`cancel` 5) |
 | `WgEventInputNumber` | `variable` (1), `digits` (1, up to 9) | asks a number from 0 into the variable; the cancel key does nothing |
 | `WgEventTextOptions` | `place` (`TOP`, `MIDDLE`, `BOTTOM`), `frame` (true) | where the next messages of every list show, and whether with their frame (without: the style `transparent`) |
+| `WgEventMessageStyle` | `style` | the frame of every message of the lists from now on, until changed; empty gives the player's frame back (see [Show a message](Show-a-message)) |
 | `WgEventMessageWindow` | `style`, `speaker_style`, `skip` | the next message alone: its frame, its speaker's frame, and whether it goes on by itself once written (see [Show a message](Show-a-message)) |
 | `WgEventNameInput` | `letters` (8) | opens the `naming` screen on the player's name; the name confirmed is the trainer's (see [Set up the introduction](Set-up-the-introduction)) |
 

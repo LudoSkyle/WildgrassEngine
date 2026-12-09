@@ -221,6 +221,34 @@ func test_text_options_move_the_messages_and_look_to_turns_the_player() -> void:
 	assert_that(_player.facing).is_equal(Vector2i.LEFT)
 
 
+# A frame for every message from now on (Studio's Change Windowskin, doc
+# 27 step 25), none without the frame, the player's once emptied.
+func test_a_message_style_dresses_every_next_message_until_emptied() -> void:
+	_world.dialogue.style = "m_3"
+	var styled := WgEventMessageStyle.new()
+	styled.style = "m_22"
+	var mine := WgEventMessageStyle.new()
+	var hidden := WgEventTextOptions.new()
+	hidden.frame = false
+	var framed := WgEventTextOptions.new()
+	var listed: Array[WgEventCommand] = [styled, say("One."), say("Two."), hidden, say("Bare.")]
+	listed.append_array([framed, mine, say("Mine.")])
+	_event(listed)
+	_world.walkers.interact(_player)
+	_advance()
+	var shown: Array = []
+	for _message in 4:
+		_written()
+		var options: Dictionary = _world.dialogue.box.get(&"_options")
+		shown.append([_world.dialogue.box.shown_text(), options.get("style", "")])
+		_press("ui_accept")
+		_advance(2)
+	assert_array(shown).is_equal(
+		[["One.", "m_22"], ["Two.", "m_22"], ["Bare.", "transparent"], ["Mine.", "m_3"]]
+	)
+	assert_str(_world.events.message_style).is_empty()
+
+
 func test_a_message_window_dresses_the_next_message_alone_none_without_its_frame() -> void:
 	var window := WgEventMessageWindow.new()
 	window.style = "m_18"

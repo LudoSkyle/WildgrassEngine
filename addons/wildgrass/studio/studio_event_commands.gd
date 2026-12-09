@@ -116,6 +116,12 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			][clampi(int(p[0]), 0, 2)]
 			options.frame = int(p[1]) == 0
 			return options
+		131:
+			# The skin of every message until changed, as the scripts'
+			# `game_system.windowskin_name`.
+			var styled := WgEventMessageStyle.new()
+			styled.style = str(p[0]) if not p.is_empty() else ""
+			return styled
 		209:
 			var move := WgEventMoveRoute.new()
 			move.character = int(p[0])

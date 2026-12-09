@@ -1339,6 +1339,19 @@ so the spacing is written again inside each.
 From the reference's code; Studio's picture and ours, game pixel by game
 pixel.
 
+## Step 25: Change Windowskin
+
+RPG Maker's command 131 sets the skin of every message until changed: the
+reference's `$game_system.windowskin_name = name`, what Studio's scripts
+write by hand (step 17). The engine gives every game the command
+`WgEventMessageStyle` (feature 21): the events' `message_style`, the one
+step 17 sets, so both say the same; empty gives the player's frame back.
+Like the reference, it does not wait for a message under way: the next
+message takes it. The importer writes it for 131. The Sample's events
+have none.
+
+From the reference's code.
+
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
