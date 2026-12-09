@@ -1,0 +1,523 @@
+# Wild encounters
+
+This page states what the engine does for wild encounters today, and why
+where it differs from the reference. How to use them: the wiki's
+[Add wild Pokémon](../wiki/Add-wild-Pokemon.md). How they are built:
+[the design](../design/14-wild-encounters.md) and
+[a Studio project's](../design/31-studio-encounters.md). The battle that
+follows is the battles' page.
+
+## Where and how often
+
+### ENC-001 Wild Pokémon live on the tiles that name their terrain, in their area
+
+A tile's `encounter` names its terrain, its `encounter_area` (0 by
+default) tells apart two parts of a map of the same terrain.
+
+- **Given** a table of area 1 on the north grass, **when** the player steps
+  into the grass of area 0, **then** nothing of it comes out; into the
+  north grass, its Pokémon does.
+
+Tests: `tests/wild/step_test.gd::test_the_area_of_the_tile_chooses_its_tables`,
+`tests/wild/tables_test.gd::test_only_the_tables_that_fit_the_terrain_area_tool_and_condition`
+
+### ENC-002 A tile naming no terrain, or no tile, is regular ground
+
+Only a `regular_ground` table is drawn there, by a step or by a tool.
+
+- **Given** a `regular_ground` table, **when** the player steps into the
+  grass, **then** none comes out; on a tile naming none, or where no tile
+  is, one does.
+
+Tests: `tests/wild/step_test.gd::test_a_regular_ground_table_brings_one_out_where_no_tile_names_a_terrain`,
+`tests/wild/tools_test.gd::test_a_tile_naming_no_terrain_is_regular_ground_for_rock_smash`
+
+### ENC-003 Each terrain has one countdown, drawn around its steps on average
+
+From 1 to twice the average less one, most often near the average.
+
+- **Given** a map of 30 steps on average, **when** its countdown is drawn
+  400 times, **then** each is from 1 to 59, most from 20 to 40.
+
+Tests: `tests/wild/step_test.gd::test_the_countdown_is_drawn_as_the_reference_s_and_counts_every_step_down`
+
+Why: the reference has a countdown for each group: two groups of one
+terrain bring Pokémon twice as often. Agreed by Ludovic with the design,
+2026-12-03.
+
+### ENC-004 Every step counts every countdown down; one at zero off its terrain is lost
+
+On the step a countdown reaches zero, a Pokémon comes out if the player
+stands on its terrain; otherwise that chance is lost and the countdown
+drawn again.
+
+- **Given** a grass countdown at 1, **when** the player steps off the
+  grass, **then** none comes out and the countdown is drawn again; on the
+  grass, one comes out.
+
+Tests: `tests/wild/step_test.gd::test_the_countdown_is_drawn_as_the_reference_s_and_counts_every_step_down`,
+`tests/wild/step_test.gd::test_its_chance_lost_off_the_grass_and_drawn_again`,
+`tests/wild/step_test.gd::test_a_countdown_reaching_zero_elsewhere_brings_no_one_here_and_each_is_drawn_again_after_one`
+
+### ENC-005 Every countdown is drawn again on a new map and after an encounter
+
+- **Given** a Pokémon out of the north grass, **when** it is met, **then**
+  the other grass's countdown is drawn again too.
+
+Tests: `tests/wild/step_test.gd::test_its_chance_lost_off_the_grass_and_drawn_again`,
+`tests/wild/step_test.gd::test_a_countdown_reaching_zero_elsewhere_brings_no_one_here_and_each_is_drawn_again_after_one`
+
+### ENC-006 A terrain's tables share the first one's steps, else the map's; none brings no one
+
+- **Given** a map of 0 steps whose first grass table has none and its
+  second 1, **when** the player steps into the grass, **then** none comes
+  out; once the first has 1, one comes out of either.
+
+Tests: `tests/wild/step_test.gd::test_tables_of_one_terrain_share_the_first_s_steps_else_the_map_s`
+
+### ENC-007 Only the player's own step brings one out
+
+Not turning on the spot, not another walker's step, not a jump, which
+counts no step.
+
+- **Given** a grass map, **when** the player turns in the grass, or another
+  walker steps into it, **then** none comes out.
+- **Given** a ledge, **when** the player jumps it, **then** the countdown
+  stays as it was.
+
+Tests: `tests/wild/step_test.gd::test_off_the_grass_turning_or_another_walker_bring_no_one`,
+`tests/wild/step_test.gd::test_forced_always_or_never_and_a_jump_counts_no_step`
+
+### ENC-008 A trigger or an open screen comes first
+
+- **Given** a trigger on the grass cell, **when** the player steps on it,
+  **then** the trigger runs and no Pokémon comes out.
+
+Tests: `tests/wild/step_test.gd::test_a_trigger_or_a_screen_comes_first`
+
+### ENC-009 `forced` brings one out at every step that can, or never
+
+- **Given** a map of 0 steps, **when** `forced` is 1, **then** a step in
+  the grass brings one out; at 0, none ever.
+
+Tests: `tests/wild/step_test.gd::test_forced_always_or_never_and_a_jump_counts_no_step`
+
+### ENC-010 None comes out while the party has no Pokémon able to fight
+
+- **Given** a party whose only Pokémon fainted, **when** the player steps
+  into the grass, **then** none comes out and none is counted; with 1 HP,
+  one does.
+
+Tests: `tests/wild/step_test.gd::test_none_comes_out_while_the_party_has_none_able_to_fight`
+
+## Who comes out
+
+### ENC-011 Every table that fits the cell is drawn from, each Pokémon by its weight
+
+Its level is drawn between its lowest and highest.
+
+- **Given** Rattata levels 2 to 4 of weight 3 and Pidgey level 5 of weight
+  1, **when** 4000 are drawn, **then** about three in four are Rattata,
+  levels 2 to 5.
+- **Given** a map's own table, a registered one and a saved one, **when**
+  Pokémon are drawn, **then** each table's come.
+
+Tests: `tests/wild/tables_test.gd::test_a_draw_picks_by_weight_and_a_level_between_the_two`,
+`tests/wild/tables_test.gd::test_every_table_that_fits_is_drawn_from_and_tables_are_found_by_id`
+
+Why: the reference draws only from the first group of a terrain: the
+others are never seen. Chosen by Ludovic, 2026-12-03.
+
+### ENC-012 A table comes only while its condition holds, read at each step
+
+- **Given** a table on the condition `night`, **when** the flag is set,
+  **then** the next draw brings its Pokémon.
+
+Tests: `tests/wild/tables_test.gd::test_only_the_tables_that_fit_the_terrain_area_tool_and_condition`,
+`tests/studio/encounters_test.gd::test_a_map_joined_by_or_is_read_at_each_step_on_the_map_s_id`
+
+Why: the reference reads the conditions on arriving on a map and as the
+hour turns, drawing every countdown again then.
+
+### ENC-013 A tool's table is never drawn by a step
+
+It has no countdown; only its tool draws it.
+
+- **Given** an Old Rod table on the grass, **when** a step draws, **then**
+  none of it; the Old Rod draws it.
+
+Tests: `tests/wild/tables_test.gd::test_only_the_tables_that_fit_the_terrain_area_tool_and_condition`,
+`tests/wild/step_test.gd::test_a_countdown_reaching_zero_elsewhere_brings_no_one_here_and_each_is_drawn_again_after_one`
+
+### ENC-014 A table is the map's own, or found by id; an unknown one is logged
+
+By id: registered, else saved in the encounters folder, else from a
+source (a Studio project).
+
+- **Given** a map naming `shared`, `saved` and `gone`, **when** it is
+  read, **then** the first two are found and "unknown encounter table
+  'gone'" is logged.
+
+Tests: `tests/wild/tables_test.gd::test_every_table_that_fits_is_drawn_from_and_tables_are_found_by_id`,
+`tests/studio/encounters_test.gd::test_studio_s_groups_become_tables_found_by_id`
+
+### ENC-015 A wrong entry is logged once and left out; the table keeps the others
+
+An unknown species, levels the wrong way round or of 0, no weight.
+
+- **Given** a table with four wrong entries and Zubat, **when** it is
+  drawn, **then** always Zubat, and each wrong one logged once.
+
+Tests: `tests/wild/tables_test.gd::test_a_wrong_entry_is_left_out_logged_once`
+
+### ENC-016 A wild Pokémon's shiny rate is its entry's, else the config's
+
+-1: never. A config's rate of 0 is corrected to 4096.
+
+- **Given** an entry of shiny rate 0 and a config of 2, **when** it is
+  drawn, **then** its rate is 2.
+
+Tests: `tests/wild/tables_test.gd::test_the_shiny_rate_made_with_is_its_entry_s_else_the_config_s`,
+`tests/wild/tables_test.gd::test_a_bad_shiny_rate_is_corrected`
+
+### ENC-017 The same seed draws the same Pokémon
+
+- **Given** a seed, **when** twenty Pokémon are drawn twice from it,
+  **then** they are the same.
+
+Tests: `tests/wild/tables_test.gd::test_the_seed_makes_it_repeatable`
+
+### ENC-018 A map without encounters draws no one
+
+- **Given** a map with no `WgEncounters`, **when** a draw is asked,
+  **then** it is empty.
+
+Tests: `tests/wild/tables_test.gd::test_a_map_without_encounters_draws_no_one`
+
+## Several at once
+
+### ENC-019 A table of a count above 1 brings that many, none drawn twice
+
+The first is drawn, then the others from its table that many times over,
+the first's copy taken out; each has its own level. The first's table
+gives the count.
+
+- **Given** a double of Rattata (weight 3) and Pidgey (1), **when** 4000
+  are drawn, **then** Rattata and Rattata about 45 %, Pidgey and Pidgey
+  about 3.6 %.
+- **Given** a horde of five, **when** it is drawn, **then** five, each its
+  own level.
+
+Tests: `tests/wild/tables_test.gd::test_a_double_or_a_horde_brings_its_table_s_count_each_drawn_on_its_own`
+
+Why: the reference starts a horde of five as a triple, and an ally turns
+any group into a double or a triple; the table's count alone decides here.
+
+### ENC-020 Only the first is seen in the Pokédex until a battle shows the others
+
+- **Given** a double of Rattata and Pidgey, **when** it comes out,
+  **then** Rattata is seen, Pidgey is not.
+
+Tests: `tests/wild/step_test.gd::test_a_double_comes_out_whole_its_second_unseen_until_a_battle_shows_it`
+
+## Meeting one
+
+### ENC-021 A wild Pokémon met is counted, kept as the last, and seen in the Pokédex
+
+- **Given** a step in the grass, **when** a Rattata comes out, **then**
+  the count is 1, `last` is it, and Rattata is seen.
+
+Tests: `tests/wild/step_test.gd::test_a_step_in_grass_brings_one_out_says_so_and_holds_the_player`
+
+### ENC-022 The `wild_encounter` hook may change it or cancel it
+
+A cancelled one is not counted.
+
+- **Given** a hook returning `{}`, **when** a Pokémon comes out, **then**
+  nothing follows and the count stays.
+
+Tests: `tests/wild/step_test.gd::test_the_hook_may_change_or_cancel_and_start_may_be_replaced`
+
+### ENC-023 A wild Pokémon met starts its wild battle; a game may replace what follows
+
+- **Given** the engine's services, **when** a wild Pokémon is met,
+  **then** `start` is the battles' `start_wild`.
+- **Given** a game's own `start`, **when** one comes out, **then** the
+  game's is awaited.
+
+Tests: `tests/core/services_test.gd::test_a_wild_encounter_starts_a_battle`,
+`tests/wild/step_test.gd::test_the_hook_may_change_or_cancel_and_start_may_be_replaced`
+
+### ENC-024 Without a battle, the engine says "A wild {name} appeared!" and holds the player
+
+Its `announce`, until the box closes.
+
+- **Given** `start` set to `announce`, **when** Rattata comes out, **then**
+  "A wild Rattata appeared!", and the player cannot walk until it closes.
+
+Tests: `tests/wild/step_test.gd::test_a_step_in_grass_brings_one_out_says_so_and_holds_the_player`
+
+## The lead
+
+### ENC-025 The lead is the party's first Pokémon not fainted and not an egg
+
+None: no lead.
+
+- **Given** an egg first and a fainted Pokémon second, **when** the lead
+  is asked, **then** none; with a Rattata after, the Rattata.
+
+Tests: `tests/wild/lead_test.gd::test_the_lead_is_the_first_not_fainted_nor_an_egg`
+
+Why: the reference's lead is the party's first, even fainted or an egg.
+
+### ENC-026 Its ability and held item make Pokémon come more or less often; the ability wins when they pull apart
+
+Snow Cloak and Sand Veil only in their weather.
+
+- **Given** a lead with Stench and a Cleanse Tag, **when** the countdown
+  is drawn, **then** it is three times longer; with No Guard and a Cleanse
+  Tag, half.
+
+Tests: `tests/wild/lead_test.gd::test_its_ability_and_item_change_the_steps_the_ability_winning_when_opposite`
+
+### ENC-027 Its ability favours a type's Pokémon, or the other gender's
+
+A `favour` of 0 in the config keeps them away.
+
+- **Given** a lead with Magnet Pull, **when** Rattata and Magnemite are
+  drawn, **then** Magnemite comes 3 times in 5, not 1 in 2.
+
+Tests: `tests/wild/lead_test.gd::test_its_ability_favours_a_type_or_the_other_gender`,
+`tests/wild/lead_test.gd::test_a_favour_of_zero_keeps_the_favoured_away`
+
+### ENC-028 Hustle and its kind bring the highest level half the time; Synchronize its nature
+
+- **Given** a lead with Hustle, **when** 1000 are drawn, **then** about
+  half are at their highest level.
+
+Tests: `tests/wild/lead_test.gd::test_hustle_its_highest_level_synchronize_its_nature_keen_eye_scares_the_weak`
+
+### ENC-029 Keen Eye and Intimidate scare off half of those 5 levels or more below the lead
+
+One weak among several scares them all off.
+
+- **Given** a level 20 lead with Keen Eye, **when** levels 10 to 20 are
+  drawn, **then** half of those of 15 and less are scared off; a level 10
+  lead scares none.
+
+Tests: `tests/wild/lead_test.gd::test_hustle_its_highest_level_synchronize_its_nature_keen_eye_scares_the_weak`,
+`tests/wild/lead_test.gd::test_a_double_s_second_has_the_lead_s_effects_each_drawn_on_its_own`
+
+Why: the reference halves their weight, then cancels half of them, with
+two thresholds a level apart; the engine keeps the main games' one rule.
+Agreed by Ludovic with the design, 2026-12-03.
+
+### ENC-030 Each of several gets the lead's effects on its own
+
+- **Given** a double and a lead with Synchronize, **when** 1000 are
+  drawn, **then** each of the two has the lead's nature half the time.
+
+Tests: `tests/wild/lead_test.gd::test_a_double_s_second_has_the_lead_s_effects_each_drawn_on_its_own`
+
+### ENC-031 Compound Eyes and Super Luck raise a wild Pokémon's held items' chances, in one draw
+
+Four times up to 10 %, × 1.2 above.
+
+- **Given** a lead with Compound Eyes, **when** a Rattata whose items are
+  10 % and 11 % is drawn, **then** it holds the first 40 % of the time.
+- **Given** two items of 50 %, **when** Magnemite is drawn, **then** the
+  first 60 %, the second 40 %.
+
+Tests: `tests/wild/lead_test.gd::test_compound_eyes_and_super_luck_raise_the_held_items_chances_in_one_draw`
+
+Why: the reference draws twice, the usual chances then the raised ones (a
+5 % item comes 24 % of the time, not 20 %), and reads every item of its
+second draw against one number: of two 50 % items, the second never comes.
+
+### ENC-032 What the draw gave reaches the wild battle's Pokémon
+
+Its held item (none if the lead's draw gave none), its nature, its shiny
+rate.
+
+- **Given** a Magnemite drawn holding nothing under Compound Eyes, **when**
+  its battle starts, **then** it holds nothing, though it always does
+  otherwise.
+
+Tests: `tests/wild/lead_test.gd::test_what_was_drawn_reaches_the_wild_battle_s_pokemon`
+
+## The Repel
+
+### ENC-033 A Repel used from the bag sets its steps; one still on refuses another
+
+"Since a repellent's effects still linger, you can't use this now.",
+nothing used.
+
+- **Given** two Repels, **when** one is used, **then** 3 steps and one
+  left; used again, the words, and still one.
+
+Tests: `tests/wild/repel_test.gd::test_used_from_the_bag_and_not_again_while_it_lasts`
+
+### ENC-034 While it lasts, no Pokémon below the lead's level comes out by a step
+
+None left: no one. A tool still brings them.
+
+- **Given** a level 10 lead and Rattata of levels 5 and 15, **when** the
+  player walks under a Repel, **then** only level 15; an Old Rod still
+  brings a level 2.
+
+Tests: `tests/wild/repel_test.gd::test_while_it_lasts_none_below_the_lead_comes_out`
+
+Why: the reference first tests a group by its highest level, then draws:
+a common event may start and no battle come.
+
+### ENC-035 Under a Repel, a double with too few able to come brings no one
+
+- **Given** a double under a Repel with one Pokémon strong enough, **when**
+  it is drawn, **then** no one.
+
+Tests: `tests/wild/repel_test.gd::test_a_double_under_it_brings_two_or_no_one_when_too_few_can`
+
+Why: the reference's draw may never end then.
+
+### ENC-036 It wears off said; with another in the bag, Yes uses it, No ends it
+
+- **Given** a Repel's last step and another in the bag, **when** the
+  player walks, **then** "The repellent's effect wore off! Use another?";
+  No: none used.
+
+Tests: `tests/wild/repel_test.gd::test_it_wears_off_said_and_another_used_on_yes`
+
+### ENC-037 Its steps left are kept by the save
+
+- **Given** 42 steps left, **when** the game is saved and loaded, **then**
+  42.
+
+Tests: `tests/wild/repel_test.gd::test_kept_by_the_save`
+
+## Tools
+
+### ENC-038 A tool draws from the cell the player faces, kept for the wild battle
+
+A rod, Rock Smash, Headbutt; a cell no table of that tool fits draws no
+one.
+
+- **Given** the player facing a pond with an Old Rod table, **when** it
+  draws, **then** a Magikarp, kept pending; facing land, nothing.
+
+Tests: `tests/wild/tools_test.gd::test_a_tool_draws_from_the_cell_faced_kept_for_the_wild_battle`,
+`tests/wild/tools_test.gd::test_a_tile_naming_no_terrain_is_regular_ground_for_rock_smash`
+
+### ENC-039 An event's Wild Battle fights the one kept, with its rules, and nothing when none waits
+
+- **Given** a Magikarp kept, **when** an event runs two Wild Battles,
+  **then** one battle, with the event's `can_flee` and `can_lose`.
+
+Tests: `tests/wild/tools_test.gd::test_an_event_s_wild_battle_meets_the_one_kept_and_nothing_else`
+
+### ENC-040 A fish bites by the rod, the lead, and the cells around that are not water
+
+Always with three or more of them.
+
+- **Given** an Old Rod with one cell around not water, **when** it is cast
+  2000 times, **then** about a third bite; with Sticky Hold, about a half.
+
+Tests: `tests/wild/tools_test.gd::test_a_bite_by_the_rod_the_lead_and_the_cells_around`
+
+## A Studio project
+
+### ENC-041 Studio's groups become tables found by id, every field read
+
+Their terrain, area, tool, steps, count by battle kind, conditions, and
+each Pokémon's levels, chance and shininess; the import writes them.
+
+- **Given** a double group of tall grass, terrain tag 1, 20 steps,
+  **when** it is read, **then** a table `tall_grass`, area 1, 20 steps,
+  count 2.
+
+Tests: `tests/studio/encounters_test.gd::test_studio_s_groups_become_tables_found_by_id`,
+`tests/studio/data_import_test.gd::test_wild_groups_become_the_game_s_encounter_tables`
+
+### ENC-042 A Studio Pokémon never shiny stays never shiny
+
+- **Given** a group's Ditto of shiny rate 0, **when** it is drawn with a
+  config of 1, **then** its rate is -1.
+
+Tests: `tests/studio/encounters_test.gd::test_a_map_names_a_studio_group_and_never_shiny_holds`
+
+### ENC-043 A group's system tag is its terrain; Headbutt is a terrain and its tool
+
+- **Given** a `HeadButt` group and a `Cave` group of Rock Smash, **when**
+  they are read, **then** `headbutt` with the tool `headbutt`, and `cave`
+  with `rock_smash`.
+
+Tests: `tests/studio/encounters_test.gd::test_a_group_s_system_tag_is_its_terrain_as_the_reference_names_it`
+
+### ENC-044 A group's conditions are read left to right, the first whatever its relation
+
+AND and OR without precedence, as the reference reads them.
+
+- **Given** switches 1 AND 2 OR 3 AND 4, **when** each of the sixteen ways
+  is set, **then** the table holds as the reference's.
+- **Given** a group whose only condition is OR switch 5, **when** switch 5
+  is off, **then** it does not hold.
+
+Tests: `tests/studio/encounters_test.gd::test_conditions_joined_by_or_hold_as_the_reference_reads_them_left_to_right`
+
+Why: the reference never reads a first condition marked OR: such a group
+always holds.
+
+### ENC-045 A map joined by OR is read at each step
+
+- **Given** "map 1 OR switch 7", **when** the player is on map 2 with
+  switch 7 off, **then** nothing; switch 7 on, or on map 1, its Pokémon.
+
+Tests: `tests/studio/encounters_test.gd::test_a_map_joined_by_or_is_read_at_each_step_on_the_map_s_id`
+
+### ENC-046 An unknown kind of condition is logged once and ignored; a broken group too
+
+- **Given** a group with a `dayTime` condition, **when** it is read,
+  **then** it is logged once and the table has no condition.
+
+Tests: `tests/studio/encounters_test.gd::test_an_unknown_condition_is_logged_once_and_ignored_and_a_broken_file_too`
+
+### ENC-047 A map's tables are its zone's groups, but those that can never hold there
+
+Its steps are the map's average; a map in no zone has none.
+
+- **Given** a zone of maps 1 and 2 and a group of map 2 only, **when** map
+  1 is imported, **then** its tables leave that group out; map 7, in no
+  zone, gets none.
+
+Tests: `tests/studio/maps_data_test.gd::test_a_map_s_wild_groups_are_its_zone_s_but_those_of_another_map`
+
+Why: on a map in no zone, the reference keeps the zone before's groups.
+
+### ENC-048 A cell's topmost system tag names its terrain; its terrain tag is its area
+
+Tags no group names (a bridge, a jump, the empty tag) are regular
+ground.
+
+- **Given** a bridge, a jump and the empty tag, **when** the map is
+  imported, **then** each cell is `regular_ground`; ice is `ice`, and a
+  terrain tag of 3 an area of 3.
+
+Tests: `tests/studio/maps_test.gd::test_every_system_tag_names_the_terrain_the_reference_s_groups_read`,
+`tests/studio/maps_test.gd::test_system_tags_are_data_a_bridge_s_over_the_ground_s_and_terrain_tags_too`
+
+### ENC-049 Studio's Repel is a Repel of its count's steps
+
+- **Given** Studio's `RepelItem` of count 100, **when** it is read,
+  **then** an item of kind `repel`, 100 steps.
+
+Tests: `tests/studio/items_test.gd::test_a_studio_item_is_read_as_it_is_the_first_time_it_is_asked_for`
+
+### ENC-050 Studio's scripts fish and smash as the reference's; a rod only in the water faced
+
+The faced cell's system tag reads as the reference's number.
+
+- **Given** the player facing land with a `regular_ground` Old Rod table,
+  **when** a script asks `any_fish?`, **then** no; facing the pond, yes.
+
+Tests: `tests/studio/wild_battle_test.gd::test_the_reference_s_script_words_fish_and_smash`,
+`tests/studio/wild_battle_test.gd::test_rock_smash_on_regular_ground_and_rods_only_in_water_faced`,
+`tests/studio/wild_battle_test.gd::test_the_system_tag_faced_by_the_reference_s_number`
