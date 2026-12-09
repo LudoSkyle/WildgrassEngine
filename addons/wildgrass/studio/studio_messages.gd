@@ -68,6 +68,7 @@ var pictures: Dictionary[String, bool] = {}
 var _dialogs := _DialogFiles.new()
 var _counting := true
 var _colors: Image
+var _big := -1
 var _languages: Array[String] = []
 var _ref := RegEx.create_from_string("^([0-9]+),( |)([0-9]+)")
 var _whole_text := RegEx.create_from_string("^\\\\t\\[([0-9]+), *([0-9]+)\\]$")
@@ -368,6 +369,8 @@ func _markers(text: String) -> String:
 	var result := ""
 	var from := 0
 	var colored := false
+	var color_tag := ""
+	var big := false
 	var styles: Array[String] = []
 	for found: RegExMatch in _markers_pattern.search_all(text):
 		result += _escaped(text.substr(from, found.get_start() - from))
@@ -377,7 +380,8 @@ func _markers(text: String) -> String:
 				result += "[/color]"
 			colored = found.get_string(1).to_int() != 0
 			if colored:
-				result += "[color=#%s]" % _color(found.get_string(1).to_int()).to_html(false)
+				color_tag = "[color=#%s]" % _color(found.get_string(1).to_int()).to_html(false)
+				result += color_tag
 		elif not found.get_string(2).is_empty():
 			result += _Codes.pause(found.get_string(2).to_int())
 		elif not found.get_string(3).is_empty():
@@ -390,7 +394,19 @@ func _markers(text: String) -> String:
 						result += "[%s]" % tag
 						styles.append(tag)
 		elif found.get_string() == "\\^":
-			_count("message: big text", "")
+			if big:
+				continue
+			if _big_size() <= 0:
+				_count("message: big text", "")
+				continue
+			# Big to the end of the message: around the colour and styles open.
+			for at in range(styles.size() - 1, -1, -1):
+				result += "[/%s]" % styles[at]
+			result += ("[/color]" if colored else "") + "[font_size=%d]" % _big_size()
+			result += color_tag if colored else ""
+			for tag in styles:
+				result += "[%s]" % tag
+			big = true
 		elif not found.get_string(4).is_empty():
 			# The reference's speed, its letters a second whatever the player's.
 			var speed := found.get_string(4).to_int() * _Studio.LETTERS_PER_SECOND
@@ -404,7 +420,28 @@ func _markers(text: String) -> String:
 		result += "[/%s]" % styles.pop_back()
 	if colored:
 		result += "[/color]"
+	if big:
+		result += "[/font_size]"
 	return result
+
+
+## The size of the reference's big text (`\^`): its font 1's in
+## `configs/texts_config.json`, read once; 0 without one.
+func _big_size() -> int:
+	if _big < 0:
+		_big = 0
+		var path := data_folder.path_join("configs/texts_config.json")
+		var texts: Variant = (
+			JSON.parse_string(FileAccess.get_file_as_string(path))
+			if FileAccess.file_exists(path)
+			else null
+		)
+		var fonts: Variant = (texts as Dictionary).get("fonts") if texts is Dictionary else null
+		var files: Variant = (fonts as Dictionary).get("ttfFiles") if fonts is Dictionary else null
+		for font: Variant in files if files is Array else []:
+			if font is Dictionary and int((font as Dictionary).get("id", -1)) == 1:
+				_big = int((font as Dictionary).get("size", 0))
+	return _big
 
 
 ## Studio's text colour `index`: the fill row of its colour picture.

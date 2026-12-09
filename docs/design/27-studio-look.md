@@ -1245,6 +1245,23 @@ starts at it. The engine gives every game the same (feature 4,
 
 From the reference's code and the Sample's dialogs.
 
+## Step 20: big text
+
+Studio's `\^` writes the rest of a message big: the reference's font 1
+(`texts_config.json`, PokemonDS at 26, the text's own font at 13), the
+styles and colour going on in it (map014's "AAAAH!!!", centred). Godot's
+BBCode says it: the importer writes `[font_size=26]` there, closed at the
+end, around the colour and styles already open; the engine adds nothing.
+Its line is the big font's (23 pixels), within the box's two lines.
+
+- **Not followed: its 4 pixels lower.** The reference draws big text 4
+  pixels below a line's top; here it stands at the line's top as the rest.
+  No picture of it to measure against yet.
+- **Another font file** for font 1 than the text's would not be taken:
+  the size only. The Sample's are the same file.
+
+From the reference's code and the Sample's dialogs; seen in a window.
+
 ## Not yet
 
 - The money a shop's count costs, beside it (`numin_bg`'s last part):
@@ -1331,6 +1348,9 @@ frame, speaker's window and place for the next message alone, `auto_skip`
 going on without the key, a message under way keeping its own; the left
 at the bottom, the right and a point said; the frame dropped where
 messages show without theirs; nothing kept with no dialogue.
+Big text: font 1's size to the end of the message, the colour and styles
+open closed and opened again inside it, a second `\^` nothing more,
+counted without the font.
 The writing speed: letters a second whatever the player's pace, the
 player's again after `[speed]`, none a second the player's; Studio's
 `\spd[n]` as n × 60 a second, `\spd[0]` the player's.

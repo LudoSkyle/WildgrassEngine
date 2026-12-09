@@ -247,6 +247,28 @@ func test_what_the_engine_cannot_show_yet_is_counted_once_never_kept_as_code() -
 	)
 
 
+func test_big_text_is_its_font_1_s_size_to_the_end_around_the_colour_and_styles() -> void:
+	_sandbox.write(
+		"Data/configs/texts_config.json",
+		'{"fonts": {"ttfFiles": [{"id": 0, "size": 13}, {"id": 1, "size": 26}]}}'
+	)
+	_sandbox.write(
+		"Data/Text/Dialogs/4.csv",
+		'en\n":[align=center]:\\^AAAAH!!!"\n"\\c[2]Hi \\s[b]so\\^big\\^ \\s[r]end"\n'
+	)
+	var said: Array[String] = []
+	for at in 2:
+		said.append(_messages.translations[_messages.text_of("4, %d" % at)]["en"])
+	assert_str(said[0]).ends_with("[font_size=26]AAAAH!!![/font_size]")
+	assert_str(said[1]).is_equal(
+		(
+			"[color=#ff0000]Hi [b]so[/b][/color][font_size=26][color=#ff0000][b]big [/b]end"
+			+ "[/color][/font_size]"
+		)
+	)
+	assert_dict(_messages.counts).is_empty()
+
+
 func test_studio_s_speed_is_its_letters_a_second_none_the_player_s_again() -> void:
 	_sandbox.write(
 		"Data/Text/Dialogs/4.csv", 'en\n"So, \\spd[1]slowly\\spd[3] fast\\spd[0] mine."\n'
