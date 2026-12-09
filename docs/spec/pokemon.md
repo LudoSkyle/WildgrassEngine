@@ -1,0 +1,884 @@
+# Pokémon
+
+This page states what the engine does for Pokémon today: their species and
+types, natures, a Pokémon and the party, growing (levels, moves, TMs,
+evolution), the zones and the eggs; and why where it differs from the
+reference. How to use them: the wiki's [Add a Pokémon](../wiki/Add-a-Pokemon.md),
+[Give the player a Pokémon](../wiki/Give-the-player-a-Pokemon.md),
+[Make Pokémon grow](../wiki/Make-Pokemon-grow.md). How they are built:
+the designs [12, species and types](../design/12-species.md),
+[23, the party](../design/23-party.md),
+[29, growing](../design/29-growing.md) and
+[30, zones and eggs](../design/30-zones-and-eggs.md).
+
+## Species and types
+
+### PKM-001 A species is the game's own first, then its folder's, then a source's
+
+Each is read once, the first time it is asked for.
+
+- **Given** Pikachu registered by the game, Bulbasaur in `pokemon/` and Mew
+  from a source, **when** each is asked for twice, **then** each is found,
+  and the source is asked for Mew once.
+- **Given** a Squirtle of the game's and one from a source, **when** it is
+  asked for, **then** the game's.
+
+Tests: `tests/pokemon/species_test.gd::test_registered_then_the_folder_s_then_a_source_s_each_read_once`,
+`tests/pokemon/species_test.gd::test_a_game_s_species_wins_over_a_source_s_and_the_id_is_filled`,
+`tests/studio/species_test.gd::test_every_species_is_listed_unread_and_a_game_s_wins`
+
+### PKM-002 An unknown species is none, logged once
+
+- **Given** no `missingno`, **when** it is asked for twice, or made,
+  **then** none, and one line in the log.
+
+Tests: `tests/pokemon/species_test.gd::test_an_unknown_species_or_a_resource_of_another_class_is_logged_once`,
+`tests/party/pokemon_test.gd::test_an_unknown_species_is_logged_and_makes_none`
+
+### PKM-003 A form the species does not have is its form 0
+
+- **Given** Rattata with forms 0 and 1, **when** form 5 is asked for, or a
+  Rattata of form 5 is made, **then** form 0, and a warning once.
+
+Tests: `tests/pokemon/species_test.gd::test_a_form_it_does_not_have_is_its_form_0_logged_once`,
+`tests/party/pokemon_test.gd::test_a_form_the_species_has_not_is_form_0`
+
+### PKM-004 Every species is listed by national number, then by id
+
+- **Given** Ivysaur (2), Nidoran and Alpha (29), Mew (151), **when** every
+  species is asked for, **then** Ivysaur, Alpha, Nidoran… Mew; listing
+  their ids reads none.
+
+Tests: `tests/pokemon/species_test.gd::test_ids_read_nothing_and_all_reads_every_species_by_national_number`
+
+### PKM-005 A picture falls back from female, then from shiny, to the plain one
+
+- **Given** a form with a front, a shiny front and a female front, **when**
+  the shiny female front is asked for, **then** the shiny front; with no
+  shiny front, the female one.
+
+Tests: `tests/pokemon/species_test.gd::test_a_picture_falls_back_from_female_then_from_shiny_and_loads_once`,
+`tests/pokemon/species_test.gd::test_a_missing_picture_or_cry_is_reported_once_and_the_next_variant_shows`
+
+### PKM-006 A missing picture or cry is reported once and not tried again
+
+- **Given** Eevee's shiny front and cry naming files that are not there,
+  **when** each is asked for twice, **then** the plain front shows, no cry
+  plays, and each file is reported once.
+
+Tests: `tests/pokemon/species_test.gd::test_a_missing_picture_or_cry_is_reported_once_and_the_next_variant_shows`,
+`tests/pokemon/species_test.gd::test_a_missing_file_is_tried_once`,
+`tests/pokemon/species_test.gd::test_a_species_read_by_all_reports_its_missing_pictures_too`
+
+### PKM-007 Types are the game's own first, then its folder's, then a source's
+
+- **Given** Fire registered, Water in `types/`, Ice from a source, **when**
+  each is asked for, **then** each is found; `shadow` is not.
+
+Tests: `tests/pokemon/types_test.gd::test_registered_then_the_folder_s_then_a_source_s`
+
+### PKM-008 A move's factor against two types is both factors multiplied
+
+A type it does not name counts 1; an unknown type counts 1, logged once.
+
+- **Given** Fire ×2 against Grass and ×0.5 against Water and Rock, **when**
+  it hits Grass/Poison, then Water/Rock, **then** ×2, then ×0.25.
+
+Tests: `tests/pokemon/types_test.gd::test_factors_multiply_and_a_type_not_named_counts_1`,
+`tests/pokemon/types_test.gd::test_an_unknown_type_is_logged_once_and_counts_1`
+
+### PKM-009 In a Studio project, Studio's species and types are the game's, in Studio's words
+
+Every field, each form's own texts, types and pictures; the generation
+from the national number; a species or type of the game's own wins.
+
+- **Given** Studio's Rattata, **when** it is shown in French, **then** its
+  genus is "Pokémon Souris"; its generation is 1.
+
+Tests: `tests/studio/species_test.gd::test_studio_s_species_become_the_engine_s`,
+`tests/studio/species_test.gd::test_another_form_has_its_own_texts_types_and_pictures`,
+`tests/studio/species_test.gd::test_the_names_say_studio_s_words_in_the_language`,
+`tests/studio/species_test.gd::test_the_generation_follows_the_national_number`,
+`tests/studio/species_test.gd::test_studio_s_types_become_the_engine_s`
+
+### PKM-010 Imported, a Studio project's species and types become the game's own files
+
+Their texts become keys with their words in each language; their pictures
+and cries are copied, a file already there the same not copied again;
+imported twice, the files are the same.
+
+- **Given** Studio's Pichu, **when** it is imported, **then**
+  `pokemon/pichu.tres`, its name `species.pichu.name`, its front, shiny
+  front and cry copied into the game.
+
+Tests: `tests/studio/data_import_test.gd::test_species_become_the_game_s_their_pictures_and_cry_copied`,
+`tests/studio/data_import_test.gd::test_species_imported_twice_are_the_same_files_their_forms_named_by_place`,
+`tests/studio/data_import_test.gd::test_a_file_copied_already_the_same_is_not_copied_again`,
+`tests/studio/data_import_test.gd::test_types_and_their_names`
+
+## Natures and levels
+
+### PKM-011 A nature is found by its number among those the game has
+
+A number no nature has gives none, logged.
+
+- **Given** Hardy (0), Lonely (1) and Brave (2) from a source, **when**
+  number 2 is asked for, **then** Brave; the natures count 3.
+
+Tests: `tests/pokemon/moves_abilities_natures_test.gd::test_natures_are_counted_and_found_by_number`,
+`tests/pokemon/moves_abilities_natures_test.gd::test_a_nature_registered_later_is_counted`,
+`tests/pokemon/moves_abilities_natures_test.gd::test_a_number_no_nature_has_is_logged`
+
+### PKM-012 A nature raises a stat and lowers another; the others it leaves
+
+- **Given** Adamant (attack 110, special attack 90), **when** its factors
+  are read, **then** 110, 90, and 100 for speed.
+
+Tests: `tests/pokemon/moves_abilities_natures_test.gd::test_a_nature_s_factor_and_a_stat_it_does_not_name`,
+`tests/party/pokemon_test.gd::test_the_stats_follow_the_reference_s_formulas`
+
+### PKM-013 Experience follows the six curves of the reference
+
+An unknown curve counts as normal.
+
+- **Given** each curve, **when** the experience of level 100 is read,
+  **then** 800 000, 1 000 000, 1 250 000, 1 059 860, 600 000 and 1 640 000.
+
+Tests: `tests/pokemon/experience_test.gd::test_each_curve_at_level_100`,
+`tests/pokemon/experience_test.gd::test_the_parabolic_curve_starts_at_1_then_follows_its_formula`,
+`tests/pokemon/experience_test.gd::test_the_erratic_curve_changes_formula_at_50_68_98_and_100`,
+`tests/pokemon/experience_test.gd::test_the_fluctuating_curve_changes_formula_at_15_and_35`,
+`tests/pokemon/experience_test.gd::test_divisions_round_down_at_each_step`,
+`tests/pokemon/experience_test.gd::test_an_unknown_curve_counts_as_normal`
+
+### PKM-014 One level limit: the `pokemon` config's `max_level`
+
+100 by default; below 1 it is 100, logged. A game may change it during
+play; the save keeps it. A Studio project's import writes Studio's highest
+level, unless the game has its own config.
+
+- **Given** a `max_level` of 70, **when** the limit is raised to 80 and the
+  game saved and loaded, **then** 80.
+
+Tests: `tests/pokemon/moves_abilities_natures_test.gd::test_the_pokemon_config_s_max_level`,
+`tests/party/pokemon_test.gd::test_the_level_limit_is_the_config_s_and_kept_by_the_save`,
+`tests/studio/data_import_test.gd::test_the_highest_level_unless_the_game_has_its_own`
+
+Why: the reference has three level bounds, read differently by levels and
+by items; the engine has one.
+
+## The player
+
+### PKM-015 A new player is a boy, with an id drawn below 2^30
+
+The girl has her own name and an id made from the boy's.
+
+- **Given** a new game, **when** the player is read, **then** a boy named
+  by the engine's word, an id below `0x3FFFFFFF`; as a girl, her own name
+  and the boy's id `xor 0x28F4AB4C`.
+
+Tests: `tests/party/trainer_test.gd::test_a_new_trainer_is_a_boy_with_the_default_names_and_an_id_drawn`,
+`tests/party/trainer_test.gd::test_the_girl_has_her_own_name_and_id`
+
+### PKM-016 The id shown is the last five digits
+
+- **Given** an id of 123456789, **when** it is shown, **then** 56789.
+
+Tests: `tests/party/trainer_test.gd::test_the_id_shown_keeps_five_digits`
+
+### PKM-017 The save keeps the player; `{player}` says its name
+
+- **Given** Remi, as a girl, **when** the game is saved and loaded,
+  **then** the same id, names and gender; "Hello {player}!" says the name
+  played.
+
+Tests: `tests/party/trainer_test.gd::test_kept_by_the_save_through_json`,
+`tests/party/trainer_test.gd::test_player_in_a_text_says_the_name`
+
+## Making a Pokémon
+
+### PKM-018 A Pokémon is made in the reference's order, each draw from one generator
+
+Its code, its gender, its six IVs, its held item, its ability; seeded the
+same, the same Pokémon. Its EVs 0, its friendship the species' base, its
+HP full.
+
+- **Given** the engine's generator seeded with 3, **when** Pichu is made
+  twice, **then** the same code, IVs and gender.
+
+Tests: `tests/party/pokemon_test.gd::test_made_in_the_reference_s_order`,
+`tests/party/pokemon_test.gd::test_the_engine_s_maker_draws_by_its_generator`,
+`tests/party/pokemon_test.gd::test_codes_are_drawn_on_32_bits_below_0xffffffff`
+
+### PKM-019 Anything given is kept and not drawn
+
+- **Given** a gender, IVs, a held item and an ability, **when** Pichu is
+  made, **then** only its code is drawn; an IV past 31 is 31.
+
+Tests: `tests/party/pokemon_test.gd::test_options_given_are_not_drawn`
+
+### PKM-020 Caught by the player, now, at its level, in the current zone, in a Poké Ball
+
+Given another trainer's name, it is not the player's.
+
+- **Given** the player on a map of the zone `pallet`, **when** Pichu is
+  made at level 10, **then** a Poké Ball, the time now, level 10,
+  `pallet`, the player's name and id.
+
+Tests: `tests/party/pokemon_test.gd::test_made_in_the_reference_s_order`,
+`tests/party/pokemon_test.gd::test_the_zone_it_is_caught_in_is_the_current_one`,
+`tests/party/pokemon_test.gd::test_options_given_are_not_drawn`
+
+### PKM-021 Its level is at least 1, and not bound by the level limit
+
+- **Given** a level of 0, then of 120, **when** Pichu is made, **then**
+  level 1, then 120.
+
+Tests: `tests/party/pokemon_test.gd::test_the_level_is_at_least_1_and_not_bounded_by_the_limit`
+
+### PKM-022 Shiny when the low 16 bits of its code are below 16
+
+One chance in 4096.
+
+- **Given** a code ending in `000F`, then `0010`, **when** Pichu is made,
+  **then** shiny, then not.
+
+Tests: `tests/party/pokemon_test.gd::test_a_code_whose_low_16_bits_are_below_16_is_shiny`
+
+### PKM-023 The Shiny Charm gives two more tries, at any rate
+
+- **Given** the Shiny Charm in the bag, **when** Pichu is made and its
+  first two codes are not shiny, **then** a third is drawn; a shiny one
+  stops the draws.
+
+Tests: `tests/party/pokemon_test.gd::test_the_shiny_charm_gives_two_more_tries`,
+`tests/party/pokemon_test.gd::test_the_shiny_charm_gives_its_tries_at_any_rate`
+
+### PKM-024 A shiny rate is drawn once, by the code
+
+One chance in `n`; -1 never. The code is rewritten only when it says
+otherwise than the rate.
+
+- **Given** a rate of 2, **when** a code ending in `7FFF` is drawn,
+  **then** shiny, its low bits made 0; ending in `8000`, not, the code
+  kept.
+- **Given** a Studio script's `add_pokemon(&"eevee", 5, 3)`, **when** its
+  code is drawn, **then** that one draw decides, one chance in three.
+
+Tests: `tests/party/pokemon_test.gd::test_a_shiny_rate_decides_from_the_code_rewritten_only_when_it_disagrees`,
+`tests/studio/script_context_party_test.gd::test_add_pokemon_s_shiny_chances_drawn_once_by_the_maker`
+
+Why: the reference draws the chance, then a code again, and its Shiny
+Charm never counts for those chances; one draw, in the maker alone, made
+the charm count everywhere. Changed 2026-12-08, one tool for one subject.
+
+### PKM-025 Shininess may be forced either way
+
+- **Given** `shiny: false`, **when** a shiny code is drawn, **then** the
+  Pokémon is not shiny.
+
+Tests: `tests/party/pokemon_test.gd::test_shiny_forced_either_way`
+
+### PKM-026 Its gender follows the species' rate; genderless, all male or all female win over a gender given
+
+- **Given** Azurill, 75 % female, **when** the draw is 74, then 75,
+  **then** female, then male.
+- **Given** Magnemite (-1), **when** it is made female, **then** it has no
+  gender.
+
+Tests: `tests/party/pokemon_test.gd::test_female_below_the_rate_male_from_it`,
+`tests/party/pokemon_test.gd::test_the_rate_wins_over_a_gender_given_at_minus_1_0_and_100`
+
+### PKM-027 Its nature comes from its code, else the one given
+
+The code's high 16 bits modulo the natures' count; a nature given by its
+id or its number.
+
+- **Given** three natures and a code of `0x00070000`, **when** Pichu is
+  made, **then** nature 1; given Brave, Brave.
+
+Tests: `tests/party/pokemon_test.gd::test_the_nature_from_the_code_s_high_bits_modulo_the_count`
+
+### PKM-028 Unown's form follows its code, Meowstic's its gender
+
+- **Given** a code of 30, **when** Unown is made, **then** form 2; a
+  female Meowstic is form 1.
+
+Tests: `tests/party/pokemon_test.gd::test_unown_s_form_follows_its_code_meowstic_s_its_gender`
+
+### PKM-029 It knows the last four moves it learnt by level, in level order
+
+A move the game does not have is left out, logged.
+
+- **Given** Pichu learning two moves at 1, one at 5, one at 8, one at 10
+  and one at 13, **when** it is made at level 10, **then** the last four
+  by level, the oldest first, each with full PP.
+
+Tests: `tests/party/pokemon_test.gd::test_the_moves_learnt_by_level_the_last_four_in_level_order`,
+`tests/party/pokemon_test.gd::test_a_move_the_game_has_not_is_left_out`
+
+### PKM-030 A move given takes its place; one it knows already moves there
+
+The move there takes the old place; past its last move it stays where it
+is; given twice, it ends at its last place. It never knows a move twice.
+
+- **Given** Pichu knowing Thunder Shock, Tail Whip, Sweet Kiss, Charm,
+  **when** it is made with Charm first, **then** Charm, Tail Whip, Sweet
+  Kiss, Thunder Shock.
+
+Tests: `tests/party/pokemon_test.gd::test_moves_given_replace_from_the_first`,
+`tests/party/pokemon_test.gd::test_a_move_given_already_known_moves_there_and_the_one_there_takes_its_place`,
+`tests/party/pokemon_test.gd::test_a_move_given_already_known_past_the_last_stays_where_it_is`,
+`tests/party/pokemon_test.gd::test_a_move_given_twice_is_known_once_at_its_last_place`
+
+Why: the reference replaces by place alone, and the Pokémon may know a
+move twice.
+
+### PKM-031 Its held item and its ability are drawn by the species' chances
+
+The ability: 49 in 100 the first, 49 the second, 2 the hidden one.
+
+- **Given** Pichu holding an Oran Berry 50 % and a Sitrus Berry 5 %,
+  **when** the draw is 49, 50, 55, **then** an Oran Berry, a Sitrus Berry,
+  nothing.
+
+Tests: `tests/party/pokemon_test.gd::test_the_held_item_walks_down_the_chances`,
+`tests/party/pokemon_test.gd::test_the_ability_49_49_2`
+
+### PKM-032 Its stats are the reference's; Shedinja has 1 HP
+
+- **Given** a lonely Pichu at 50 with 252 HP EVs, **when** its stats are
+  read, **then** 127 HP and 66 attack; a Shedinja has 1 HP.
+
+Tests: `tests/party/pokemon_test.gd::test_the_stats_follow_the_reference_s_formulas`,
+`tests/party/pokemon_test.gd::test_shedinja_has_1_hp`
+
+## A Pokémon
+
+### PKM-033 Its friendship stays within 0 and 255, whoever sets it
+
+A save that says otherwise included.
+
+- **Given** a friendship of 253, **when** 10 are added, **then** 255; a
+  save saying 999 gives 255; a Studio script's `loyalty = 300` gives 255.
+
+Tests: `tests/party/pokemon_test.gd::test_a_pokemon_keeps_its_friendship_within_its_bounds_whoever_sets_it`,
+`tests/party/pokemon_test.gd::test_options_given_are_not_drawn`,
+`tests/studio/script_context_party_test.gd::test_actors_as_studio_s_scripts_see_the_party`
+
+Why: the bound was written six times (items, battles, the catch, the
+maker, Studio's words); the Pokémon now keeps it itself. Changed
+2026-12-09, one tool for one subject.
+
+### PKM-034 At 0 HP its status ends; healed, its HP, status and PP are full
+
+An egg is never alive.
+
+- **Given** a burnt Pichu, **when** its HP are set to 0, **then** it has
+  fainted and is not burnt; healed, its HP, PP and status are back.
+
+Tests: `tests/party/pokemon_test.gd::test_hp_at_0_ends_the_status_and_heal_restores_all`
+
+### PKM-035 Learning a fifth move forgets the oldest; a move it knows is not learnt again
+
+- **Given** Pichu with four moves, **when** it learns Thunderbolt,
+  **then** its first move is forgotten; learning Charm, which it knows,
+  does nothing.
+
+Tests: `tests/party/pokemon_test.gd::test_learn_as_when_growing_the_oldest_forgotten`
+
+### PKM-036 Its level set stays within 1 and the level limit, its experience that level's
+
+- **Given** a limit of 30, **when** Pichu's level is set to 50, **then**
+  level 30, its experience 27 000; set to -3, level 1.
+
+Tests: `tests/party/pokemon_test.gd::test_set_level_within_the_limit_its_experience_that_level_s`
+
+### PKM-037 Its form changes only to one its species has, its ability following by its place
+
+An ability given stays.
+
+- **Given** Rotom with its second ability, **when** its form is set to 2,
+  **then** form 2's second ability; form 7, refused.
+
+Tests: `tests/party/pokemon_test.gd::test_set_form_to_one_its_species_has_its_ability_following`
+
+### PKM-038 A Pokémon written by hand works once the engine binds it
+
+- **Given** a Pichu written in the inspector, **when** the party takes it,
+  **then** its stats and name are its species'.
+
+Tests: `tests/party/pokemon_test.gd::test_a_pokemon_written_by_hand_works_once_bound`,
+`tests/party/party_test.gd::test_added_bound_and_recorded_by_the_pokedex_an_egg_not`
+
+### PKM-039 An egg shows its form's egg, else the game's, else none: never its species
+
+Hatched, it shows its own pictures, shiny if it is.
+
+- **Given** a shiny Pichu egg, **when** its icon is shown, **then** its
+  form's egg icon; none there, the `pokemon` config's `egg_pictures`; none
+  at all, no picture.
+
+Tests: `tests/party/pokemon_test.gd::test_an_egg_shows_its_form_s_egg_else_the_game_s_never_its_species`,
+`tests/studio/species_test.gd::test_an_egg_s_pictures_as_its_species_names_them_else_as_the_reference_finds_them`
+
+### PKM-040 A ribbon is worn once; taken off, its title goes with it
+
+- **Given** Pichu wearing the Champion ribbon as its title, **when** it is
+  taken off, **then** Pichu has no ribbon and no title.
+
+Tests: `tests/party/pokemon_test.gd::test_a_ribbon_is_worn_once_and_taken_off_with_its_title`
+
+### PKM-041 Ribbons are the game's own first, then its folder's, then a source's
+
+One with a title gives it; its picture is read when it shows.
+
+- **Given** Effort registered and Champion in `ribbons/`, **when** each is
+  asked for, **then** found; `careless` is not, logged once.
+
+Tests: `tests/pokemon/moves_abilities_natures_test.gd::test_ribbons_registered_then_the_folder_s_then_a_source_s`,
+`tests/pokemon/moves_abilities_natures_test.gd::test_a_ribbon_s_picture_is_read_when_shown_and_its_file_s_name_saved`
+
+## The party
+
+### PKM-042 The party carries up to six, the `party` config's size
+
+Full, the next one is refused, logged.
+
+- **Given** a size of 2 and two Pokémon, **when** Ralts is added, **then**
+  it is refused and not seen in the Pokédex.
+
+Tests: `tests/party/party_test.gd::test_full_at_the_config_s_size_the_next_refused_and_logged`
+
+### PKM-043 Added, a Pokémon is seen and caught in the Pokédex, in its form; an egg is not
+
+The same Pokémon twice is refused.
+
+- **Given** an Eevee of form 1, **when** it is added, **then** Eevee form
+  1 is caught; a Ralts egg added is not seen.
+
+Tests: `tests/party/party_test.gd::test_added_bound_and_recorded_by_the_pokedex_an_egg_not`
+
+### PKM-044 The party is read in order, and tells each change
+
+- **Given** Pichu, Eevee, Ralts, **when** the first and third are swapped
+  and the second removed, **then** Ralts, Pichu, and five changes told.
+
+Tests: `tests/party/party_test.gd::test_removed_swapped_and_read_in_order_each_change_told`
+
+### PKM-045 Those alive are counted among the first ones, as the reference counts
+
+An egg is not alive; the party heals all.
+
+- **Given** a fainted Pichu, an egg, Ralts and Eevee, **when** those alive
+  among the first three are counted, **then** 1; the first alive is Ralts.
+
+Tests: `tests/party/party_test.gd::test_found_by_species_alive_counted_among_the_first_healed`
+
+### PKM-046 The save keeps the party, every field, without telling the Pokédex again
+
+A Pokémon of a species the game no longer has is kept, logged.
+
+- **Given** a nicknamed, burnt Pichu with a ribbon, **when** the game is
+  saved and loaded, **then** the same Pokémon, and the Pokédex not told.
+
+Tests: `tests/party/party_test.gd::test_kept_by_the_save_through_json_and_not_told_to_the_pokedex_again`,
+`tests/party/party_test.gd::test_a_saved_pokemon_of_a_species_gone_is_kept_and_logged`
+
+### PKM-047 `{party:N}` says the Nth Pokémon's name, empty without one
+
+- **Given** Zap and an Eevee, **when** "{party:1}, {party:2}; [{party:3}]"
+  is said, **then** "Zap, Eevee; []".
+
+Tests: `tests/party/party_test.gd::test_a_text_s_party_placeholder_is_a_pokemon_s_name_empty_without_one`
+
+## Studio's words for the party
+
+### PKM-048 `actors` is the party as Studio's scripts see it
+
+- **Given** Sparky the Pikachu and an Eevee egg, **when** a script reads
+  `actors`, **then** two, the first's name "Pikachu", given name
+  "Sparky", number 25; `actors.at(-1).egg()`.
+
+Tests: `tests/studio/script_context_party_test.gd::test_actors_as_studio_s_scripts_see_the_party`
+
+### PKM-049 `pokemon_party` counts, heals and looks for a species by name or number
+
+Its level, form and shininess only if given.
+
+- **Given** an Eevee egg of form 1, **when** a script asks
+  `has_pokemon(133)`, **then** yes; `has_pokemon(&"eevee", null, 0)`, no.
+
+Tests: `tests/studio/script_context_party_test.gd::test_the_party_s_words_as_studio_calls_them`,
+`tests/studio/script_context_party_test.gd::test_has_pokemon_looks_for_a_species_by_name_or_number_its_level_form_and_shininess`
+
+### PKM-050 A Pokémon is made from Studio's hash
+
+Each key Studio has; one not handled yet logged once.
+
+- **Given** a hash with a level, a nature, IVs, EVs and moves, **when**
+  the Pokémon is made, **then** it has them all.
+
+Tests: `tests/studio/script_context_party_test.gd::test_a_pokemon_from_studio_s_hash`
+
+### PKM-051 `add_pokemon` makes one and adds it; full, it goes to a box
+
+A level out of bounds is logged and nothing added; added, the "stored"
+switch is off; sent to a box, it is on.
+
+- **Given** a full party, **when** a script adds an Eevee, **then** it is
+  in the first box and the stored switch is on.
+
+Tests: `tests/studio/script_context_party_test.gd::test_add_pokemon_as_studio_adds_one`
+
+### PKM-052 `add_rename_pokemon` asks its nickname on the naming screen
+
+- **Given** a script adding a Pikachu to rename, six letters at most,
+  **when** "Volt" is written, **then** the party's Pikachu is Volt.
+
+Tests: `tests/studio/script_context_party_test.gd::test_add_rename_pokemon_asks_its_nickname_on_the_naming_screen`
+
+## Growing a level
+
+### PKM-053 A level more: the stats before and after, the HP lost still lost
+
+None past the level limit; a fainted one stays fainted.
+
+- **Given** Pichu at 10 missing 5 HP, **when** it gains a level, **then**
+  level 11, its experience that level's, still missing 5 HP.
+
+Tests: `tests/party/grow_test.gd::test_a_level_up_gives_its_stats_before_and_after_the_hp_lost_kept`,
+`tests/party/grow_test.gd::test_a_fainted_one_grows_still_fainted_and_none_past_the_limit`
+
+### PKM-054 Experience gained grows it level after level, up to the limit
+
+- **Given** Pichu at 10 with 1 000 experience, **when** it gains 800,
+  **then** level 12, each level's stats given.
+- **Given** a limit of 30, **when** a level 28 gains a million, **then**
+  level 30, its experience that level's, and no more.
+
+Tests: `tests/party/pokemon_test.gd::test_experience_gained_grows_level_after_level_the_hp_lost_kept`,
+`tests/party/pokemon_test.gd::test_experience_stops_at_the_level_limit_s`
+
+### PKM-055 Growing says it, then shows the stats until confirmed, a level at a time
+
+"{pokemon} grew to Lv. {level}!", then each stat "new (+gain)"; cancel
+does not close the window.
+
+- **Given** Pichu at 10, **when** it grows two levels, **then** "Pichu
+  grew to Lv. 11!", its stats until confirmed, then the same for 12.
+
+Tests: `tests/party/grow_test.gd::test_growing_says_it_shows_the_stats_until_confirmed_a_level_at_a_time`,
+`tests/party/grow_test.gd::test_the_screen_shows_each_stat_s_words_and_new_value_with_its_gain`
+
+Why: the main games show the gains, then the totals; the engine shows both
+in one window, as the reference. Chosen by Ludovic, 2026-12-03.
+
+### PKM-056 The level-up jingle plays, and the message waits for it
+
+- **Given** Pichu growing, **when** its message is written, **then**
+  confirm does nothing until the jingle ends.
+
+Tests: `tests/party/grow_test.gd::test_the_level_up_sound_plays_and_the_message_waits_for_it`
+
+### PKM-057 At the level limit nothing is said, and it may still evolve
+
+Growing stops at the limit; an evolution cancelled there is not asked
+again.
+
+- **Given** Pichu at the limit, evolving at that level, **when** it is
+  grown three levels, **then** no level, and it evolves.
+- **Given** the same, **when** its evolution is cancelled, **then** it is
+  not asked again.
+
+Tests: `tests/party/grow_test.gd::test_growing_stops_at_the_limit_and_says_nothing_there`,
+`tests/party/grow_test.gd::test_at_the_limit_it_gains_nothing_but_may_still_evolve`,
+`tests/party/grow_test.gd::test_at_the_limit_an_evolution_cancelled_is_not_asked_again`
+
+Why: the reference asks again for each Rare Candy left.
+
+### PKM-058 It evolves on the way, and grows on as its evolution
+
+- **Given** Pichu evolving at 11, **when** it grows from 10 to 12, **then**
+  a Pikachu at 12.
+
+Tests: `tests/party/grow_test.gd::test_it_evolves_on_the_way_and_grows_on_as_its_evolution`
+
+## Learning a move
+
+### PKM-059 Growing a level teaches that level's moves
+
+- **Given** Pichu learning Zap at 11, **when** it grows to 11, **then**
+  "Pichu learned Zap!".
+
+Tests: `tests/party/teach_test.gd::test_growing_a_level_teaches_that_level_s_moves`,
+`tests/party/teach_test.gd::test_a_form_s_moves_at_a_level_by_evolution_and_by_tm`
+
+### PKM-060 With fewer than four moves, it learns at once and says so
+
+The new move with full PP.
+
+- **Given** Pichu knowing Tackle, **when** it is taught Cut, **then**
+  "Pichu learned Cut!".
+
+Tests: `tests/party/teach_test.gd::test_with_a_place_left_it_learns_at_once_and_says_so`
+
+### PKM-061 A move it knows already is not taught, nothing said
+
+- **Given** Pichu knowing Tackle, **when** it is taught Tackle, **then**
+  nothing is said and nothing learnt.
+
+Tests: `tests/party/teach_test.gd::test_a_move_it_knows_or_unknown_is_not_taught_nothing_said`
+
+Why: the reference says a script taught it, and uses up the item.
+
+### PKM-062 With four moves, the player is asked which to forget, or gives up
+
+No, then giving up: "Pichu did not learn Surf.".
+
+- **Given** Pichu with four moves, **when** it is taught Surf and the
+  player answers no, then yes to giving up, **then** its moves are
+  unchanged.
+
+Tests: `tests/party/teach_test.gd::test_four_moves_not_replaced_then_given_up_it_does_not_learn`
+
+### PKM-063 A move chosen and confirmed is forgotten, the new one in its place
+
+- **Given** Pichu with Spark fourth, **when** Spark is chosen and
+  confirmed, **then** "1, 2, and... ... ... Ta-da! Pichu forgot how to use
+  Spark. And... Pichu learned Surf!", Surf fourth with full PP.
+
+Tests: `tests/party/teach_test.gd::test_a_move_chosen_and_forgotten_the_new_one_takes_its_place`
+
+### PKM-064 Not confirmed, the player chooses again; cancel or the new move asks to give up
+
+- **Given** a move chosen, **when** the player answers no, **then** back
+  to choosing; cancel asks "Give up on learning the move Surf?", and no
+  goes back to choosing.
+
+Tests: `tests/party/teach_test.gd::test_not_forgotten_back_to_choosing_cancel_asks_to_give_up_no_chooses_again`
+
+### PKM-065 A move the `party` config keeps cannot be forgotten
+
+Chosen, it is refused, and the player chooses again.
+
+- **Given** `kept_moves` naming Cut, **when** Cut is chosen, **then**
+  nothing is asked and the player chooses again.
+
+Tests: `tests/party/teach_test.gd::test_a_move_kept_by_the_config_is_refused_with_the_buzzer`
+
+Why: HMs may be forgotten, as in the reference; a game that wants to keep
+some lists them. Chosen by Ludovic, 2026-12-03.
+
+### PKM-066 The move teaching screen shows the moves, the one under the cursor, and moves as the reference's
+
+Up from the top row goes to the new move, down from it to the first;
+left and right within a row; keys do nothing until it waits for a choice.
+
+- **Given** Pichu with three moves, **when** the cursor goes right twice
+  from the first, **then** it stops on the second: rows are not round.
+
+Tests: `tests/party/teach_test.gd::test_the_screen_shows_the_moves_the_one_under_the_cursor_and_moves_as_the_reference`
+
+## Evolution
+
+### PKM-067 It evolves into the first evolution whose conditions all hold
+
+- **Given** an evolution at level 30 listed before one at 5, **when** it
+  is level 25, **then** the one at 5; at 30, the one at 30.
+
+Tests: `tests/party/evolution_test.gd::test_all_its_conditions_hold_and_the_first_that_does_wins`
+
+### PKM-068 Each condition holds only as it says
+
+Level, friendship, held item, a move known, gender, nature, weather, the
+moment of the day, a story flag, the map.
+
+- **Given** an evolution in the rain, **when** it rains, **then** it
+  evolves; when it does not, it does not.
+
+Tests: `tests/party/evolution_test.gd::test_each_condition_holds_only_as_it_says`
+
+### PKM-069 An evolution by stone or by trade is for that reason only
+
+- **Given** an evolution by Fire Stone, **when** it grows, or is given a
+  Water Stone, **then** it does not evolve; given a Fire Stone, it does.
+
+Tests: `tests/party/evolution_test.gd::test_a_stone_or_a_trade_evolves_only_for_its_reason`
+
+### PKM-070 Holding an Everstone, it never evolves, by stone neither; an egg never evolves
+
+- **Given** a Pokémon holding an Everstone, **when** it is given its
+  stone, **then** it does not evolve.
+
+Tests: `tests/party/evolution_test.gd::test_an_everstone_stops_every_evolution_and_an_egg_none`,
+`tests/party/item_use_test.gd::test_a_stone_works_on_one_it_makes_evolve_never_an_egg_nor_one_holding_an_everstone`
+
+Why: in the main games an Everstone lets a stone through; the engine stops
+it, as the reference and Studio. Chosen by Ludovic, 2026-12-03.
+
+### PKM-071 A form with no evolutions of its own follows form 0's, as the `party` config says
+
+- **Given** a form 1 with no evolutions, **when** it is checked, **then**
+  form 0's; with its own, its own, unless the config says form 0's always.
+
+Tests: `tests/party/evolution_test.gd::test_a_form_without_evolutions_follows_form_zero_s_as_the_config_says`
+
+### PKM-072 A condition the engine does not know asks the game, else is false
+
+The `party` config's checks script, then the `evolution_check` hook;
+unanswered, false, logged once. A Mega Evolution never happens outside a
+battle.
+
+- **Given** a condition `swims`, **when** nobody answers it, **then** no
+  evolution, logged once.
+
+Tests: `tests/party/evolution_test.gd::test_a_check_asks_the_config_s_script_then_the_hook_and_an_unknown_condition_is_false`
+
+### PKM-073 Evolved, it keeps its ability's place, the HP it lost, and learns its new moves
+
+Its species and form (form 0 if the new species has not its form); seen
+and caught in the Pokédex; its level's moves and its evolution moves
+taught.
+
+- **Given** Nincada at 20 with its second ability, missing 5 HP, **when**
+  it evolves into Ninjask, **then** Ninjask's second ability, still
+  missing 5 HP, "Ninjask learned Screech!", "Ninjask learned Fury
+  Cutter!".
+
+Tests: `tests/party/evolution_test.gd::test_evolving_changes_its_species_and_ability_by_index_keeps_the_hp_lost_and_teaches`
+
+### PKM-074 Only the held item that made it evolve is given up
+
+- **Given** a Pokémon holding a Metal Coat, evolving by level, **when** it
+  evolves, **then** it keeps the Metal Coat; one evolving by trade with
+  it gives it up.
+
+Tests: `tests/party/evolution_test.gd::test_only_the_held_item_that_made_it_evolve_is_given_up`
+
+Why: the reference gives the item up if any evolution of the species needs
+it.
+
+### PKM-075 Ninjask leaves a Shedinja behind, with a place and a Poké Ball
+
+A copy, but its name, held item and ribbons, healed, in a Poké
+Ball used up from the bag.
+
+- **Given** Buzz the Nincada and two Poké Balls, **when** it becomes
+  Ninjask, **then** a Shedinja with no nickname joins the party and one
+  Poké Ball is left; with no ball or no place, none.
+
+Tests: `tests/party/evolution_test.gd::test_ninjask_leaves_a_shedinja_behind_with_a_place_and_a_poke_ball`
+
+### PKM-076 The evolution screen evolves it once its animation ends
+
+"What? Nincada is evolving!", its music and cry, then "Congratulations!
+Your Nincada evolved into Ninjask!"; the moves are taught over the screen;
+the music before comes back.
+
+- **Given** Nincada evolving, **when** the animation is halfway, **then**
+  it is still a Nincada; once said, a Ninjask.
+
+Tests: `tests/party/evolution_screen_test.gd::test_it_says_plays_and_evolves_once_the_animation_ends_the_moves_taught_over_it`,
+`tests/party/evolution_screen_test.gd::test_the_animation_whitens_alternates_and_shows_the_new_one`
+
+Why: the reference evolves it as the screen opens; cancelled, its effects
+stay.
+
+### PKM-077 Cancel stops it before the white goes, unless forced
+
+- **Given** Nincada evolving, **when** the player cancels at 1.5 s,
+  **then** "Huh? Nincada stopped evolving!" and it stays a Nincada; at
+  3.6 s, or forced, it evolves.
+
+Tests: `tests/party/evolution_screen_test.gd::test_cancel_stops_it_before_the_white_goes_unless_forced`
+
+### PKM-078 In a Studio project, Studio's conditions are the engine's, its "day" the morning and the day
+
+- **Given** Studio's `dayNight` 3, **when** it is read, **then** the
+  moments dawn and day; at 7:00, it evolves.
+
+Tests: `tests/studio/evolution_test.gd::test_studio_s_conditions_are_named_as_the_engine_s`,
+`tests/party/evolution_test.gd::test_each_condition_holds_only_as_it_says`
+
+Why: Studio's "day" leaves the morning out: Espeon or Lucario could not
+evolve in the morning. As the main games.
+
+### PKM-079 Studio's own checks are the reference's, but an egg is no Dark Pokémon
+
+Tyrogue by attack and defense, Wurmple by its code, Mantyke by a
+Remoraid, Pancham by a Dark Pokémon, Inkay by down held, Eevee by a Fairy
+move, Toxtricity by its nature.
+
+- **Given** a Dark egg in the party, **when** Pancham is checked,
+  **then** it does not evolve.
+
+Tests: `tests/studio/evolution_test.gd::test_studio_s_checks_as_the_reference_s`
+
+Why: the reference counts a Dark egg for Pancham.
+
+## TMs, stones and Rare Candies
+
+### PKM-080 A TM teaches its move to one that learns it by TM, never to an egg
+
+One knowing the move already is neither able nor unable: "learned".
+
+- **Given** a TM of Work Up, **when** it is used on Pichu, which learns
+  it by TM, **then** "Pichu learned Work Up!"; Eevee, which does not, is
+  unable.
+
+Tests: `tests/party/item_use_test.gd::test_a_tm_teaches_its_move_to_one_that_learns_it_by_tm_never_an_egg`
+
+Why: the reference lets a TM teach any move the species learns but by
+breeding; the engine takes its list of TMs. Chosen by Ludovic,
+2026-12-03.
+
+### PKM-081 A stone works on one it makes evolve, and is used up once it evolved
+
+- **Given** a Thunder Stone, **when** it is used on Pichu, **then** it
+  evolves and one stone is used; on one it does not make evolve, none.
+
+Tests: `tests/party/item_use_test.gd::test_a_stone_works_on_one_it_makes_evolve_never_an_egg_nor_one_holding_an_everstone`
+
+### PKM-082 A stone's evolution cannot be cancelled
+
+- **Given** a Thunder Stone used on Pichu, **when** the player cancels the
+  evolution, **then** it evolves.
+
+Tests: `tests/party/item_use_test.gd::test_a_stone_s_evolution_may_not_be_cancelled`
+
+### PKM-083 A Rare Candy works below the level limit, or on one that would evolve
+
+At the limit, one candy: no level, the evolution.
+
+- **Given** Eevee at the limit, evolving at that level, **when** a Rare
+  Candy is used, **then** it evolves, one candy used.
+
+Tests: `tests/party/item_use_test.gd::test_a_rare_candy_works_below_the_limit_or_on_one_that_would_evolve`
+
+### PKM-084 Rare Candies ask how many, from 1, and grow as many levels
+
+No more than those held and those the levels left take (one: not asked);
+cancel uses none; each gives 5 friendship.
+
+- **Given** three Rare Candies, **when** the player takes two, **then**
+  "Pichu grew to Lv. 11!", "Pichu grew to Lv. 12!", two used.
+
+Tests: `tests/party/item_use_test.gd::test_rare_candies_ask_how_many_and_grow_as_many_levels`
+
+Why: the reference starts at 0 (one used, given back), and cancelling
+does not cancel.
+
+## Zones
+
+### PKM-085 A Studio zone is named by Studio's line, its panel its banner; panel 0 shows none
+
+Its name kept for the summary's memo. Imported, it is the game's own zone,
+its name a key.
+
+- **Given** Studio's zone 0 with panel 0, **when** it is read, **then** it
+  shows no banner and keeps its name.
+
+Tests: `tests/studio/zones_test.gd::test_a_studio_zone_is_named_by_its_line_with_its_panel_as_banner`,
+`tests/studio/zones_test.gd::test_a_broken_zone_file_is_logged_once`,
+`tests/studio/data_import_test.gd::test_zones_become_the_game_s_their_names_keyed`
