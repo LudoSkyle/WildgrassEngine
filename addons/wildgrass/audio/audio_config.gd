@@ -16,6 +16,8 @@ const ROLES: Dictionary[String, String] = {
 	"save": "jingle",
 	"item": "jingle",
 	"key_item": "jingle",
+	"tm": "jingle",
+	"berry": "jingle",
 	"level_up": "jingle",
 	"evolve": "music",
 	"evolved": "music",

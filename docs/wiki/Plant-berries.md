@@ -67,6 +67,7 @@ This page covers berry trees: making a berry plantable, placing soft soil on a m
    	if count < 0:
    		await say("The bag is full.")
    	else:
+   		Wildgrass.audio.play(&"berry")
    		await say("You picked %d berries!" % count)
    ```
 
@@ -100,7 +101,7 @@ This page covers berry trees: making a berry plantable, placing soft soil on a m
 | `berry(map_id, place)` | the berry growing, or `&""` |
 | `is_dry(map_id, place)`, `water(map_id, place)` | `water()` is false when nothing grows there or it is damp |
 | `yield_of(map_id, place)` | the berries it would give |
-| `take(map_id, place)` | puts them in the bag: how many; 0 if not grown; -1 if they do not fit (nothing taken) |
+| `take(map_id, place)` | puts them in the bag silently (no `given`, no jingle: the script says it): how many; 0 if not grown; -1 if they do not fit (nothing taken) |
 | `use_watering_can(id)` | the watering can's use from the bag |
 | `show_maps()` | shows every tree of the maps shown again |
 | `reset()` | no tree |

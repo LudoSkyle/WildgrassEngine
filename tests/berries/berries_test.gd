@@ -238,11 +238,15 @@ func test_a_grown_tree_s_berries_go_to_the_bag_and_the_soil_is_left() -> void:
 	_berries.changed.connect(
 		func(map_id: StringName, place: String) -> void: told.append([map_id, place])
 	)
+	var given := []
+	_world.bag.given.connect(func(id: StringName, count: int) -> void: given.append([id, count]))
 	_berries.plant(MAP, "Event1", &"oran_berry")
 	assert_int(_berries.take(MAP, "Event1")).is_equal(0)
 	_later(960.0)
 	assert_int(_berries.take(MAP, "Event1")).is_equal(2)
 	assert_int(_world.bag.count(&"oran_berry")).is_equal(2)
+	# Put in the bag silently: the script that harvests says it and plays its jingle.
+	assert_array(given).is_empty()
 	# The soil left: no tree, neither dry nor giving.
 	(
 		assert_array(

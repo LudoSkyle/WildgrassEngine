@@ -369,3 +369,26 @@ func test_a_particle_s_sound_in_ms_adpcm_is_written_decoded() -> void:
 	importer.pictures_folder = _root + "game/graphics/particles"
 	assert_array(importer.write_media()).is_equal([_root + "game/audio/effects/particles/beep.wav"])
 	assert_bool(_is_decoded(_root + "game/audio/effects/particles/beep.wav")).is_true()
+
+
+func test_a_berry_s_jingle_is_receive_berry_s_and_a_tm_s_the_reference_s_own_file() -> void:
+	var design := {
+		"musicEffects":
+		{"receiveBerry": {"name": "audio/me/Obtained a Berry!", "volume": 90, "pitch": 100}}
+	}
+	var asked: Array = []
+	var played := func(kind: String, design_name: String) -> String:
+		asked.append([kind, design_name])
+		return design_name
+	var sounds := StudioSounds.named_sounds(design, played)
+	assert_that(sounds["berry"]).is_equal(
+		{"kind": "jingle", "name": "audio/me/Obtained a Berry!", "volume": 90.0, "pitch": 100.0}
+	)
+	assert_that(sounds["tm"]).is_equal(
+		{"kind": "jingle", "name": "audio/me/rosa_tmobtained.ogg", "volume": 100.0, "pitch": 100.0}
+	)
+	assert_array(asked).contains([["jingle", "audio/me/rosa_tmobtained.ogg"]])
+	# Left out when the reader finds nothing to play.
+	var none := func(_kind: String, design_name: String) -> String:
+		return "" if design_name.ends_with("rosa_tmobtained.ogg") else design_name
+	assert_bool(StudioSounds.named_sounds(design, none).has("tm")).is_false()

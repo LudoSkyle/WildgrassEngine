@@ -253,7 +253,9 @@ Tests: `tests/audio/roles_test.gd::test_bumping_sounds_again_at_its_pace_while_i
 
 ### SND-025 An item given plays its jingle, and the message waits for it
 
-`key_item` for a pocket that reveals (the key items), else `item`.
+`key_item` for a pocket that reveals (the key items), else `tm` for an
+item of kind `tech`, else `berry` for a berry, else `item`; a role
+with no sound named plays `item`.
 
 - **Given** "Here.[give=potion]", **when** the message is written and
   confirm pressed, **then** `item` plays and the message stays until the
@@ -261,7 +263,8 @@ Tests: `tests/audio/roles_test.gd::test_bumping_sounds_again_at_its_pace_while_i
 - **Given** a bell of the key items, **when** it is received, **then**
   `key_item` plays.
 
-Tests: `tests/audio/roles_test.gd::test_an_item_given_plays_its_jingle_and_the_message_waits_for_it`
+Tests: `tests/audio/roles_test.gd::test_an_item_given_plays_its_jingle_and_the_message_waits_for_it`,
+`tests/audio/roles_test.gd::test_a_tm_and_a_berry_given_play_their_own_jingle_else_the_item_s`
 
 ## In messages
 
@@ -356,18 +359,23 @@ Tests: `tests/options/options_test.gd::test_the_engine_s_options_apply_to_the_di
 ### SND-035 Studio's sound design becomes the engine's named sounds
 
 Its folders `bgm`, `bgs`, `me`, `se`; `decision` → `confirm`, and `menu`
-unless the project names one; `receiveKeyItem` → `key_item`; every other
+unless the project names one; `receiveKeyItem` → `key_item`,
+`receiveBerry` → `berry`; `tm`, not in the sound design, the reference's
+own file `audio/me/rosa_tmobtained.ogg`; every other
 one under its own name in snake case, the background musics as music;
 one with no name left out.
 
-- **Given** Studio's `decision`, `receiveKeyItem`, `battleStart`,
-  `acroBike` and an empty `gameOver`, **when** the project is read,
+- **Given** Studio's `decision`, `receiveKeyItem`, `receiveBerry`,
+  `battleStart`, `acroBike` and an empty `gameOver`, **when** the project
+  is read,
   **then** `confirm` and `menu` are `decision`'s, `key_item` a jingle,
+  `berry` is `receiveBerry`'s, `tm` the reference's file,
   `battle_start` plays `battleStart`'s file, `acro_bike` is a music, and
   there is no `game_over`.
 
 Tests: `tests/studio/layer_test.gd::test_studio_s_sound_design_becomes_the_engine_s_named_sounds`,
-`tests/studio/layer_test.gd::test_a_menu_sound_the_project_names_is_kept`
+`tests/studio/layer_test.gd::test_a_menu_sound_the_project_names_is_kept`,
+`tests/studio/sounds_test.gd::test_a_berry_s_jingle_is_receive_berry_s_and_a_tm_s_the_reference_s_own_file`
 
 ### SND-036 A Studio sound is found whatever the case of its name
 
