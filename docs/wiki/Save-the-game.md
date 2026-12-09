@@ -87,7 +87,7 @@ The saves folder is the project setting *wildgrass/paths/saves* (`user://`). A g
    	return summary
    ```
 
-   The card's text then says `{stars}`. The engine's summary: `seconds` (play time), `map`, `zone`, `place` (the zone's name), `pokedex` (species seen), `name` and `girl` (the trainer), `character` (the walking sheet), `badges` (the `battle` config's `badges_variable`), `party` (each Pokémon's `species`, `form`, `shiny`, `female`, `egg`, `status`, `hp_rate`).
+   The card's text then says `{stars}`. The engine's summary: `seconds` (play time), `map`, `zone`, `place` (the zone's name), `pokedex` (species seen), `name` and `girl` (the trainer), `character` (the walking sheet), `badges` (the trainer's, see [Give badges](Give-badges)), `party` (each Pokémon's `species`, `form`, `shiny`, `female`, `egg`, `status`, `hp_rate`).
 6. **Load saves of an older version.** Each file keeps the project's *application/config/version*. The filter hook `save_upgrade` gets the parts and that version before anything is restored, and returns them:
 
    ```gdscript

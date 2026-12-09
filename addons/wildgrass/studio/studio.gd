@@ -518,6 +518,7 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"look", _look)
 	_config.add_source(&"quest_banner", _quest_banner)
 	_config.add_source(&"pokedex", _pokedex)
+	_config.add_source(&"trainer", _trainer_config)
 	_config.add_source(&"audio", _audio)
 	_config.add_source(&"berries", _berries)
 	_config.add_source(&"daytime", _daytime)
@@ -785,6 +786,11 @@ func _pokedex() -> Dictionary:
 	if _species.has_regional():
 		given["dexes"] = ["regional"]
 	return given
+
+
+## The reference's badges: 6 regions of 8.
+func _trainer_config() -> Dictionary:
+	return {"badges": _StudioTrainer.badge_ids()}
 
 
 ## A translation per language of Studio's texts, saying the engine's labels

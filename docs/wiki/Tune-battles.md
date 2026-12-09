@@ -88,8 +88,7 @@ This page covers the battles' settings: every field of the `battle` config, the 
 
 | Field | Default | Meaning |
 |---|---|---|
-| `payout` | `[8, 16, 24, 36, 48, 64, 80, 100, 120]` | money lost: `payout[badges] × the party's highest level` |
-| `badges_variable` | empty | the story value holding the badges (also on save cards) |
+| `payout` | `[8, 16, 24, 36, 48, 64, 80, 100, 120]` | money lost: `payout[badges] × the party's highest level`, the badges the trainer's (see [Give badges](Give-badges)) |
 | `return_map_variable`, `return_x_variable`, `return_y_variable` | empty | story values: the map's number and the cell a defeat sends to |
 | `defeat_common_event` | `0` | the common event started there; 0: none |
 

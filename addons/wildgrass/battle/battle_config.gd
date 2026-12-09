@@ -94,10 +94,8 @@ const _SKY_REACHING: Array[String] = [
 
 @export_group("Losing")
 ## The money lost: `payout[badges] × the party's highest level`, its last
-## one past the table (the reference's).
+## one past the table (the reference's); the badges are the trainer's.
 @export var payout: Array[int] = [8, 16, 24, 36, 48, 64, 80, 100, 120]
-## A story value holding the player's badges; empty: none yet, 0 badges.
-@export var badges_variable := ""
 ## Story values holding the return point: its map's number (the `map`
 ## config's `numbers`) and its cell. Empty, or map 0: the party is healed
 ## where the player stands.

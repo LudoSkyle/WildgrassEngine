@@ -81,7 +81,8 @@ Once `closed`, its `result` is the name confirmed. A Pokémon's nickname opens t
 | `boy_id` | the id drawn at a new game |
 | `shown_id()` | the id as a trainer card shows it: its last five digits |
 | `reset()` | a new trainer: a boy, the default names, a new id (a new game calls it) |
-| `state()`, `restore(state)`, `save_summary(summary, slot)` | what the save keeps and its card shows (`name`, `girl`) |
+| `state()`, `restore(state)`, `save_summary(summary, slot)` | what the save keeps and its card shows (`name`, `girl`, `badges`) |
+| `give_badge(id)`, `take_badge(id)`, `has_badge(id)`, `badge_count()` | the badges (see [Give badges](Give-badges)) |
 
 ```gdscript
 var card := "%s  ID %05d" % [Wildgrass.trainer.name, Wildgrass.trainer.shown_id()]

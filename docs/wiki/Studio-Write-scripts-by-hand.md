@@ -138,6 +138,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `pokemon_party.tint_time_set` | the day's set of tones |
 | `game_temp` | `{"temp_team": […]}`: the team the party screen last chose |
 | `game_trainer.name`, `game_trainer.define_gender(girl)`, `set_gender(girl)` | the player's name and gender |
+| `game_trainer.set_badge(n, region = 1, value = true)`, `has_badge(n, region = 1)`, `badge_obtained(…)`, `badge_counter()` | the badges, 8 a region (see [Give badges](Give-badges)) |
 
 **Texts and messages.**
 

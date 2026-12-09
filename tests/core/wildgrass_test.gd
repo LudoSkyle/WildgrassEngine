@@ -124,8 +124,7 @@ func test_the_autoload_provides_every_service() -> void:
 			&"wildgrass_zone",
 			&"wildgrass_trainer",
 			&"wildgrass_party",
-			&"wildgrass_look",
-			&"wildgrass_badges"
+			&"wildgrass_look"
 		]
 	)
 	# The tests run in a debug build: the Debug entry shows.
@@ -484,6 +483,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgTitleScreen",
 			"WgTitleService",
 			"WgTrainer",
+			"WgTrainerConfig",
 			"WgTrainerService",
 			"WgTransition",
 			"WgTrigger",
