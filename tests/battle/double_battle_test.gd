@@ -220,19 +220,22 @@ func test_a_switch_to_the_one_the_other_chose_is_refused() -> void:
 
 
 func test_a_fainted_one_is_replaced_in_its_place_none_left_the_place_stays_empty() -> void:
-	var own := _pair([&"plainmon", &"leafmon", &"aquamon"], [&"splash"], 5)
-	var battle := _double(own, _pair([&"flamon", &"icemon"], [&"pound"], 100))
+	var own := _pair([&"plainmon", &"leafmon", &"aquamon"], [&"splash"], 50)
+	var battle := _double(own, _pair([&"flamon", &"icemon"], [&"splash"], 50))
 	battle.start()
-	battle.choose(WgBattleChoice.use(0))
-	battle.choose(WgBattleChoice.use(0))
-	battle.play_turn()
-	var needs := battle.needs()
-	assert_str(needs["kind"]).is_equal("replace")
-	var position: int = needs["position"]
+	battle.active(0, 1).hp = 0
+	assert_dict(battle.needs()).is_equal({"kind": &"replace", "position": 1})
 	assert_array(World.said(battle.replace(2))).contains(["send_out aquamon"])
-	assert_object(battle.active(0, position).pokemon.species).is_equal(&"aquamon")
-	if not battle.is_over():
-		assert_str(battle.needs()["kind"]).is_equal("choice")
+	(
+		assert_array([battle.active(0, 0).pokemon.species, battle.active(0, 1).pokemon.species])
+		. is_equal([&"plainmon", &"aquamon"])
+	)
+	# None left: the place stays empty, the first chooses alone.
+	battle.active(0, 1).hp = 0
+	assert_str(battle.needs()["kind"]).is_equal("choice")
+	assert_object(battle.needs()["battler"]).is_same(battle.active(0, 0))
+	battle.choose(WgBattleChoice.use(0))
+	assert_bool(battle.has_chosen()).is_true()
 
 
 func test_a_failed_escape_keeps_the_first_s_choice_the_second_does_nothing() -> void:
@@ -333,15 +336,40 @@ func test_a_trainer_s_next_comes_in_the_place_of_the_one_that_fell() -> void:
 	var trainer := WgTrainer.new()
 	trainer.title = "Twins"
 	trainer.name = "Amy"
-	var battle := _double(
-		_pair([&"plainmon"], [&"pound"], 100),
-		_pair([&"flamon", &"aquamon", &"icemon"], [&"splash"], 5)
-	)
+	var own := [
+		_world.make(&"plainmon", [&"pound"], 100),
+		_world.make(&"leafmon", [&"splash"], 100),
+		_world.make(&"birdmon", [&"splash"], 100)
+	]
+	var battle := _double(own, _pair([&"flamon", &"aquamon", &"icemon"], [&"splash"], 5))
 	battle.setup.kind = &"trainer"
 	battle.setup.trainers.assign([trainer])
 	var events := battle.start()
 	assert_array(World.keys(events)).contains(["wg.battle.trainer.sent_out.two"])
 	battle.choose(WgBattleChoice.use(0, 1, 1))
+	battle.choose(WgBattleChoice.use(0))
 	battle.play_turn()
+	# A double offers no switch, the player's third able to come.
 	assert_object(battle.active(1, 1).pokemon.species).is_equal(&"icemon")
 	assert_object(battle.offered).is_null()
+
+
+func test_both_of_the_player_s_gain_from_each_foe_that_fell() -> void:
+	for id: StringName in [&"flamon", &"aquamon"]:
+		_world.species.find(id).forms[0].base_experience = 100
+	var own := _pair([&"plainmon", &"leafmon"], [&"surf"], 30)
+	var before: Array = own.map(func(pokemon: WgPokemon) -> int: return pokemon.experience)
+	var battle := _double(own, _pair([&"flamon", &"aquamon"], [&"splash"], 2))
+	battle.start()
+	battle.choose(WgBattleChoice.use(0))
+	battle.choose(WgBattleChoice.use(0))
+	var events := battle.play_turn()
+	assert_str(battle.result).is_equal("won")
+	var gains := {}
+	for event in events:
+		if event.kind == &"experience":
+			var id := event.battler.pokemon.species
+			gains[id] = int(gains.get(id, 0)) + 1
+	assert_dict(gains).is_equal({&"plainmon": 2, &"leafmon": 2})
+	for at in 2:
+		assert_int(own[at].experience).is_greater(before[at])

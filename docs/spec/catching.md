@@ -289,8 +289,11 @@ focused!".
   it is refused; **when** one foe has fainted and the player's first
   Pokémon chose a move, **then** the second's ball is refused too, the
   ball kept.
+- **Given** the foe left in the second place, **when** the first's ball
+  catches it, **then** the ball falls where it stood.
 
-Tests: `tests/battle/double_battle_test.gd::test_a_ball_is_refused_while_two_foes_stand_and_after_the_other_chose`
+Tests: `tests/battle/double_battle_test.gd::test_a_ball_is_refused_while_two_foes_stand_and_after_the_other_chose`,
+`tests/battle/double_screen_test.gd::test_a_ball_at_the_foe_left_in_the_second_place_goes_there`
 
 ## Caught
 

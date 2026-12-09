@@ -56,6 +56,9 @@ func _watch(screen: WgBattleScreen) -> void:
 			if not text.begins_with("Go!") and not text.begins_with("A wild"):
 				return
 			_places[text.left(4)] = screen.clock
+			for side in 2:
+				var banner := screen.get_node(screen.banners[side]) as Control
+				_places["banner %d" % side] = [banner.position, screen.double_banners[side]]
 			for slot in 4:
 				_places["%s %d" % [text.left(4), slot]] = [
 					screen._picture(slot).visible,
@@ -73,11 +76,11 @@ func _double(foes: Array) -> WgBattle:
 	return battle
 
 
-func _party(count := 2) -> void:
+func _party(count := 2, level := 100) -> void:
 	var members := [
-		_world.make(&"plainmon", [&"pound"], 100),
-		_world.make(&"aquamon", [&"pound"], 100),
-		_world.make(&"leafmon", [&"pound"], 100)
+		_world.make(&"plainmon", [&"pound"], level),
+		_world.make(&"aquamon", [&"pound"], level),
+		_world.make(&"leafmon", [&"pound"], level)
 	]
 	_world.add_party(members.slice(0, count))
 
@@ -87,7 +90,26 @@ func _foes() -> Array:
 
 
 func test_both_wild_foes_slide_in_together_each_place_the_reference_s() -> void:
-	_party()
+	_party(2, 50)
+	var experience := _world.party.at(1).experience
+	for id: StringName in [&"flamon", &"birdmon"]:
+		_world.species.find(id).forms[0].base_experience = 100
+	_world.species.find(&"birdmon").forms[0].front_offset_y = 7
+	var ended := []
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		_watch(screen)
+		screen.closed.connect(
+			func() -> void:
+				var label := screen._bar(3).get_node(screen._bar(3).hp_label) as CanvasItem
+				ended.append_array(
+					[
+						screen._bar(2).experience,
+						screen._shown.map(func(shown: WgBattler) -> bool: return shown != null),
+						label.visible,
+						screen._picture(3).offset.y
+					]
+				)
+		)
 	# Plainmon: FIGHT, Pound, the first foe; Aquamon: FIGHT, Pound, the
 	# second.
 	_world.inputs.assign(
@@ -116,10 +138,24 @@ func test_both_wild_foes_slide_in_together_each_place_the_reference_s() -> void:
 		assert_array(_places["Go!  %d" % slot]).is_equal(
 			[true, screen_places[slot], true, bars[slot]]
 		)
+	# The banners clear of the bars.
+	for side in 2:
+		assert_vector(_places["banner %d" % side][0]).is_equal(_places["banner %d" % side][1])
 	assert_array(_world.fake_audio.played.slice(0, 5)).is_equal(
 		["play battle_start", "memorize", "play wild_battle", "cry flamon", "cry birdmon"]
 	)
 	assert_array(_world.heard).contains(["The wild Flamon fainted!", "The wild Birdmon fainted!"])
+	# The second's experience on its own bar; the foes' places emptied as
+	# they fell; the second foe's HP as a gauge only, lifted by its form.
+	assert_int(_world.party.at(1).experience).is_greater(experience)
+	assert_array(ended).is_equal(
+		[
+			_world.party.at(1).experience,
+			[true, false, true, false],
+			false,
+			-_world.picture.get_size().y - 7
+		]
+	)
 
 
 func test_each_chooses_in_turn_cancel_takes_back_the_one_before_s() -> void:
@@ -178,7 +214,7 @@ func test_the_party_refuses_each_one_on_the_field() -> void:
 	assert_array(_world.boxed).contains(["Aquamon is already in battle!"])
 
 
-func test_a_wild_double_from_an_encounter_with_another_both_seen() -> void:
+func test_a_wild_double_from_an_encounter_with_others_its_first_two_both_seen() -> void:
 	_party()
 	_world.inputs.assign(
 		["ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_right", "ui_accept"]
@@ -187,13 +223,24 @@ func test_a_wild_double_from_an_encounter_with_another_both_seen() -> void:
 		"species": &"flamon",
 		"level": 2,
 		"nature": &"hardy",
-		"others": [{"species": &"birdmon", "level": 2, "nature": &"hardy"}]
+		"others":
+		[
+			{"species": &"birdmon", "level": 2, "nature": &"hardy"},
+			{"species": &"icemon", "level": 2, "nature": &"hardy"}
+		]
 	}
 	var result := await _world.run(
 		func() -> StringName: return await _world.battles.start_wild(found)
 	)
 	assert_str(result).is_equal("won")
 	assert_str(_world.heard[0]).is_equal("A wild Flamon and Birdmon appeared!")
+	# A third: not yet, said in the log.
+	(
+		assert_bool(
+			_world.logged.any(func(line: String) -> bool: return line.contains("no triple"))
+		)
+		. is_true()
+	)
 	assert_array([_world.pokedex.is_seen(&"flamon"), _world.pokedex.is_seen(&"birdmon")]).is_equal(
 		[true, true]
 	)
@@ -227,3 +274,60 @@ func test_an_item_from_the_bag_is_the_choosing_one_s_then_the_other_s_menu() -> 
 		. is_equal([2, 2])
 	)
 	assert_int(_world.bag.count(&"x_attack")).is_equal(0)
+
+
+func test_a_ball_at_the_foe_left_in_the_second_place_goes_there() -> void:
+	_world.add_party(
+		[_world.make(&"plainmon", [&"pound"], 100), _world.make(&"aquamon", [&"growl"], 100)]
+	)
+	var ball := WgItem.new()
+	ball.id = &"master_ball"
+	ball.kind = &"ball"
+	ball.name = "Master Ball"
+	ball.pocket = &"balls"
+	ball.battle_usable = true
+	ball.consumed = true
+	ball.data = {"always": true}
+	_world.items.register(ball)
+	_world.bag.add(&"master_ball")
+	_world.bag.config().battle_pockets.assign(["balls"])
+	for species: WgSpecies in _world.species.all():
+		species.forms[0].catch_rate = 45
+	var caught := []
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		screen.said.connect(
+			func(text: String) -> void:
+				if text.begins_with("Gotcha!"):
+					var thrown := screen.get_node(screen.ball) as Control
+					caught.append(
+						[
+							thrown.position + Vector2(thrown.size.x / 2.0, thrown.size.y),
+							screen.double_anchors[3],
+							screen._bar(3).visible,
+							screen._picture(3).visible
+						]
+					)
+		)
+	# Plainmon on the first foe, Aquamon growls at it; then the ball.
+	_world.inputs.assign(
+		["ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_accept"]
+	)
+	_world.inputs.append_array(["ui_right", "ui_accept", "ui_accept"])
+	assert_str(await _world.play(_double(_foes()))).is_equal("caught")
+	assert_array(_world.heard).contains(["Gotcha! Birdmon was caught!"])
+	assert_int(caught.size()).is_equal(1)
+	assert_array((caught[0] as Array).slice(2)).is_equal([false, false])
+	assert_vector(caught[0][0]).is_equal(caught[0][1])
+
+
+func test_a_fainted_foe_leaves_its_place_empty_in_the_targets() -> void:
+	_party()
+	# Each on the first foe: it falls; the second turn, the grid on the
+	# second, the first's place empty.
+	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept"])
+	_world.inputs.append_array(["ui_accept", "ui_accept", "ui_accept"])
+	for _turn in 8:
+		_world.inputs.append_array(["ui_accept", "ui_accept", "ui_accept"])
+	var foes := [_world.make(&"flamon", [&"tackle"], 2), _world.make(&"birdmon", [&"tackle"], 60)]
+	assert_str(await _world.play(_double(foes))).is_equal("won")
+	assert_array(_grid.slice(8, 10)).is_equal([["", true], ["Birdmon", false]])

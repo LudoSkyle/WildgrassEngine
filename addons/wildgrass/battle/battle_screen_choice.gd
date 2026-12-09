@@ -121,8 +121,8 @@ static func show_move(screen: WgBattleScreen, own: WgBattler) -> void:
 
 ## The target of `own`'s move `index`, `[side, position]`; [] if
 ## cancelled. Asked in a double when the move may hit more than one
-## (step 8): the box's grid, the Pokémon it cannot reach dimmed; else the
-## only one, or the foe in front.
+## (step 8): the box's grid, the Pokémon it cannot reach dimmed, a place
+## with none standing empty; else the only one, or the foe in front.
 static func _target(screen: WgBattleScreen, own: WgBattler, index: int) -> Array[int]:
 	var battle := screen.battle
 	var slot: WgMoveSlot = own.moves[index] if index < own.moves.size() else null
@@ -137,7 +137,10 @@ static func _target(screen: WgBattleScreen, own: WgBattler, index: int) -> Array
 	screen._targets = choosable
 	for at in 4:
 		var battler := battle.active(GRID_SIDES[at], GRID_POSITIONS[at])
-		screen._set_text(screen.target_labels[at], battler.name() if battler != null else "")
+		var standing := battler != null and battler.is_alive()
+		screen._set_text(
+			screen.target_labels[at], screen._label(battler.name()) if standing else ""
+		)
 		var label := screen._node(screen.target_labels[at])
 		label.modulate = Color.WHITE if battler in choosable else screen.unreachable
 	screen._target_at = grid_place(choosable[0])

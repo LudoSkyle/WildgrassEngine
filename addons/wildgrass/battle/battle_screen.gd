@@ -148,16 +148,16 @@ const SPARKLE_DOTS := 6
 
 @export_group("Look")
 ## Where each place's Pokémon stands in a double (step 8), by slot, the
-## reference's, and where its bar goes: the foes' at the top left, the
-## player's at the right, above the box.
+## reference's, and where its bar goes: the foes' side by side at the top,
+## the player's one above the other at the left, over its Pokémon, all
+## clear of the four.
 @export var double_anchors: Array[Vector2] = [
 	Vector2(58, 179), Vector2(202, 133), Vector2(118, 189), Vector2(262, 143)
 ]
-@export var double_bars: Array[Vector2] = [
-	Vector2(178, 96), Vector2(8, 4), Vector2(178, 142), Vector2(8, 38)
-]
+@export
+var double_bars: Array[Vector2] = [Vector2(4, 40), Vector2(4, 4), Vector2(4, 86), Vector2(162, 4)]
 ## Where each side's banner goes in a double, clear of the bars.
-@export var double_banners: Array[Vector2] = [Vector2(178, 62), Vector2(8, 74)]
+@export var double_banners: Array[Vector2] = [Vector2(162, 150), Vector2(162, 38)]
 ## A target the move cannot reach, dimmed.
 @export var unreachable := Color(1.0, 1.0, 1.0, 0.35)
 ## The sky and the ground drawn when no background is given, and the
@@ -584,6 +584,8 @@ func _faint(battler: WgBattler) -> void:
 	)
 	sprite.visible = false
 	_bar(slot if slot >= 0 else side).visible = false
+	if slot >= 0:
+		_shown[slot] = null
 
 
 ## The player's bar fills from `from` to `to` experience, as the
@@ -657,6 +659,8 @@ func _recall(battler: WgBattler) -> void:
 	await _animate(SHRINK, func(t: float) -> void: sprite.scale = Vector2(1.0 - t, 1.0 - t))
 	sprite.visible = false
 	_bar(slot).visible = false
+	if _shown[slot] == battler:
+		_shown[slot] = null
 
 
 func _refresh_bar(battler: WgBattler) -> void:

@@ -716,7 +716,7 @@ Tests: `tests/battle/experience_test.gd::test_friendship_per_level_5_4_3_doubled
 
 One line for each pair: "A wild Rattata and Pidgey appeared!", "Go!
 Pikachu and Eevee!". With only one able, it fights both alone, its other
-place empty.
+place empty. A group of more than two brings its first two, logged.
 
 - **Given** an encounter of Flamon with Birdmon, **when** its battle
   starts, **then** both foes slide in at once, then Plainmon and Aquamon
@@ -724,7 +724,7 @@ place empty.
 - **Given** a party with one Pokémon able, **when** a double starts,
   **then** it comes alone.
 
-Tests: `tests/battle/double_screen_test.gd::test_a_wild_double_from_an_encounter_with_another_both_seen`,
+Tests: `tests/battle/double_screen_test.gd::test_a_wild_double_from_an_encounter_with_others_its_first_two_both_seen`,
 `tests/battle/double_screen_test.gd::test_both_wild_foes_slide_in_together_each_place_the_reference_s`,
 `tests/battle/double_battle_test.gd::test_a_wild_double_starts_with_both_foes_then_both_of_the_player_s_in_one_line_each`,
 `tests/battle/double_battle_test.gd::test_with_one_able_the_player_fights_both_alone_its_other_place_empty`
@@ -750,7 +750,8 @@ Tests: `tests/battle/double_screen_test.gd::test_each_chooses_in_turn_cancel_tak
 
 The foes on top, the player's side below, each as it stands; the cursor
 starts on the first it may hit, and a place out of reach gives the
-buzzer. A move that reaches one only, or several at once, asks nothing.
+buzzer; a place where none stands is empty. A move that reaches one only,
+or several at once, asks nothing.
 
 - **Given** Pound (any Pokémon next to its user), **when** Plainmon
   chooses it, **then** both foes and its partner may be chosen, Plainmon
@@ -761,6 +762,7 @@ buzzer. A move that reaches one only, or several at once, asks nothing.
   several.
 
 Tests: `tests/battle/double_screen_test.gd::test_the_targets_in_the_box_those_out_of_reach_dimmed_the_buzzer`,
+`tests/battle/double_screen_test.gd::test_a_fainted_foe_leaves_its_place_empty_in_the_targets`,
 `tests/battle/double_battle_test.gd::test_who_may_be_aimed_at_by_each_kind_of_move`,
 `tests/battle/double_battle_test.gd::test_each_kind_reaches_its_targets`,
 `tests/battle/double_battle_test.gd::test_a_random_foe_is_drawn_between_the_two`
@@ -830,6 +832,13 @@ Tests: `tests/battle/double_battle_test.gd::test_a_failed_escape_keeps_the_first
   choose, **then** each of the player's two is aimed at.
 
 Tests: `tests/battle/double_battle_test.gd::test_a_wild_foe_aims_at_either_of_the_player_s`
+
+### BTL-090 In a double, each of the player's Pokémon on the field gains from each foe that fell
+
+- **Given** Surf knocking out both foes, **when** the turn ends, **then**
+  each of the player's two gains twice, once for each foe.
+
+Tests: `tests/battle/double_battle_test.gd::test_both_of_the_player_s_gain_from_each_foe_that_fell`
 
 ## The end
 
