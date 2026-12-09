@@ -237,6 +237,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	battles.weather = weather
 	encounters.start = battles.start_wild
 	events.encounters = encounters
+	events.battles = battles
 	encounters.items = items
 	encounters.bag = bag
 	items.add_use(&"repel", encounters.use_repel)
