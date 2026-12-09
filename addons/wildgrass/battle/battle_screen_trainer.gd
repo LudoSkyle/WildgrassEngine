@@ -26,46 +26,56 @@ const BALL_COLORS: Dictionary[StringName, Color] = {
 }
 
 
-## Shows the trainer's picture, hidden, where its Pokémon will stand.
+## Shows each trainer's picture, hidden, where its Pokémon will stand.
 static func setup(screen: WgBattleScreen) -> void:
-	var sprite := _sprite(screen)
-	if sprite == null:
-		return
-	sprite.visible = false
-	var trainer := _BattleTrainer.trainer_of(screen.battle)
-	var texture := trainer.picture if trainer != null else null
-	sprite.texture = texture
-	sprite.centered = false
-	var size := texture.get_size() if texture != null else Vector2.ZERO
-	sprite.offset = Vector2(-size.x / 2.0, -size.y)
+	var trainers := screen.battle.setup.trainers
+	for index in screen.trainer_pictures.size():
+		var sprite := _sprite(screen, index)
+		if sprite == null:
+			continue
+		sprite.visible = false
+		var texture := trainers[index].picture if index < trainers.size() else null
+		sprite.texture = texture
+		sprite.centered = false
+		var size := texture.get_size() if texture != null else Vector2.ZERO
+		sprite.offset = Vector2(-size.x / 2.0, -size.y)
 
 
-## Plays the picture's move `what`: `in`, from the left, black, then
-## shown; `out`, to the right; `back`, from the right.
+## Plays the pictures' move `what`, all together: `in`, from the left,
+## black, then shown; `out`, to the right; `back`, from the right. One
+## trainer stands where a single battle's foe does; two (step 8), each
+## where its Pokémon will (the screen's `double_anchors`).
 static func move(screen: WgBattleScreen, what: StringName) -> void:
-	var sprite := _sprite(screen)
-	if sprite == null or sprite.texture == null:
+	var sprites: Array[Sprite2D] = []
+	var anchors: Array[Vector2] = []
+	var two := screen.battle.setup.trainers.size() > 1
+	for index in screen.trainer_pictures.size():
+		var sprite := _sprite(screen, index)
+		if sprite != null and sprite.texture != null:
+			sprites.append(sprite)
+			anchors.append(screen._anchor(1 + 2 * index) if two else WgBattleScreen.ANCHORS[1])
+	if sprites.is_empty():
 		return
-	var anchor: Vector2 = WgBattleScreen.ANCHORS[1]
-	sprite.visible = true
+	var place := func(shift: Vector2) -> void:
+		for at in sprites.size():
+			sprites[at].position = anchors[at] + shift
+	for sprite in sprites:
+		sprite.visible = true
+		sprite.modulate = Color.BLACK if what == &"in" else Color.WHITE
 	match what:
 		&"in":
-			sprite.modulate = Color.BLACK
 			await screen._animate(
-				SLIDE_IN,
-				func(t: float) -> void: sprite.position = anchor + Vector2(-OFF * (1.0 - t), 0.0)
+				SLIDE_IN, func(t: float) -> void: place.call(Vector2(-OFF * (1.0 - t), 0.0))
 			)
-			sprite.modulate = Color.WHITE
+			for sprite in sprites:
+				sprite.modulate = Color.WHITE
 		&"out":
-			await screen._animate(
-				SLIDE, func(t: float) -> void: sprite.position = anchor + Vector2(OFF * t, 0.0)
-			)
-			sprite.visible = false
+			await screen._animate(SLIDE, func(t: float) -> void: place.call(Vector2(OFF * t, 0.0)))
+			for sprite in sprites:
+				sprite.visible = false
 		&"back":
-			sprite.modulate = Color.WHITE
 			await screen._animate(
-				SLIDE,
-				func(t: float) -> void: sprite.position = anchor + Vector2(OFF * (1.0 - t), 0.0)
+				SLIDE, func(t: float) -> void: place.call(Vector2(OFF * (1.0 - t), 0.0))
 			)
 
 
@@ -74,7 +84,7 @@ static func move(screen: WgBattleScreen, what: StringName) -> void:
 ## to the logic, the question asked again while it refuses it.
 static func offer(screen: WgBattleScreen) -> void:
 	var battle := screen.battle
-	var trainer := _BattleTrainer.trainer_of(battle)
+	var trainer := _BattleTrainer.trainer_of(battle, battle.offered)
 	var values := {"title": trainer.title, "name": trainer.name, "pokemon": battle.offered.name()}
 	var index := -1
 	if (
@@ -93,7 +103,7 @@ static func offer(screen: WgBattleScreen) -> void:
 static func victory_music(screen: WgBattleScreen) -> void:
 	if screen.audio == null:
 		return
-	var trainer := _BattleTrainer.trainer_of(screen.battle)
+	var trainer := _first(screen.battle)
 	if trainer == null:
 		screen.audio.play(&"wild_victory")
 	elif not trainer.won_music.is_empty():
@@ -105,7 +115,7 @@ static func victory_music(screen: WgBattleScreen) -> void:
 ## The music once the player lost: the trainer's `lost_music`; none, the
 ## battle's goes on, as the reference's.
 static func lost_music(screen: WgBattleScreen) -> void:
-	var trainer := _BattleTrainer.trainer_of(screen.battle)
+	var trainer := _first(screen.battle)
 	if screen.audio != null and trainer != null and not trainer.lost_music.is_empty():
 		screen.audio.play_music(trainer.lost_music)
 
@@ -113,7 +123,7 @@ static func lost_music(screen: WgBattleScreen) -> void:
 ## Shows the party balls of both sides (`shown`), in a trainer's battle
 ## only, or hides them.
 static func balls(screen: WgBattleScreen, shown: bool) -> void:
-	if _BattleTrainer.trainer_of(screen.battle) == null:
+	if not _BattleTrainer.has_trainer(screen.battle):
 		return
 	var drawn := screen.get_node_or_null(^"PartyBalls") as Control
 	if drawn == null:
@@ -154,5 +164,14 @@ static func _draw_balls(screen: WgBattleScreen, drawn: Control) -> void:
 			drawn.draw_circle(centre, BALL_RADIUS, BALL_COLORS[states[at]])
 
 
-static func _sprite(screen: WgBattleScreen) -> Sprite2D:
-	return screen.get_node_or_null(screen.trainer_picture) as Sprite2D
+static func _sprite(screen: WgBattleScreen, index: int) -> Sprite2D:
+	var path: NodePath = (
+		screen.trainer_pictures[index] if index < screen.trainer_pictures.size() else ^""
+	)
+	return screen.get_node_or_null(path) as Sprite2D if not path.is_empty() else null
+
+
+## The first trainer, its musics the battle's (step 8: two trainers, the
+## first's); null in a wild battle.
+static func _first(battle: WgBattle) -> WgTrainer:
+	return battle.setup.trainers[0] if _BattleTrainer.has_trainer(battle) else null

@@ -561,11 +561,13 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.lost.dropped` | {player} panicked and dropped ${money}... | `100018:57` |
 | `wg.battle.lost.blacked_out` | {player} blacked out! | `100018:59` |
 | `wg.battle.trainer.challenge` | You are challenged by {title} {name}! | `100018:8` |
+| `wg.battle.trainer.challenge.two` | You are challenged by {title} {name} and {other_title} {other_name}! (two trainers) | `100018:10` |
 | `wg.battle.trainer.sent_out` | {title} {name} sent out {pokemon}! | `100018:15` |
 | `wg.battle.trainer.sent_out.two` | {title} {name} sent out {pokemon} and {other}! (a double) | `100018:16` |
 | `wg.battle.trainer.withdrew` | {title} {name} withdrew {pokemon}! | `100018:31` |
 | `wg.battle.trainer.switch_offer` | {title} {name} is about to send in {pokemon}. Will you switch your Pokémon? | `100018:21` |
 | `wg.battle.trainer.defeated` | You defeated {title} {name}! | `100018:46` |
+| `wg.battle.trainer.defeated.two` | You beat {title} {name} and {other_title} {other_name}! (two trainers) | `100018:47` |
 | `wg.battle.trainer.prize` | {player} received ${money} for winning! | `100018:60` |
 | `wg.battle.trainer.paid` | {player} gave ${money} to the winner... | `100018:58` |
 | `wg.battle.gained` | {pokemon} gained {exp} Exp. Points! | `100018:43` |

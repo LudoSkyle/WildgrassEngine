@@ -87,8 +87,9 @@ const SPARKLE_DOTS := 6
 @export var banners: Array[NodePath] = [^"OwnBanner", ^"FoeBanner"]
 ## The ball thrown and opened: any `Control`.
 @export var ball: NodePath = ^"Ball"
-## The trainer's picture, where its Pokémon will stand (step 7c).
-@export var trainer_picture: NodePath = ^"Trainer"
+## Each trainer's picture, where its Pokémon will stand (step 7c): the
+## first's, the second's (two trainers, step 8).
+@export var trainer_pictures: Array[NodePath] = [^"Trainer", ^"Trainer2"]
 ## The `Label` of the box's messages.
 @export var message: NodePath = ^"Box/Message"
 ## The `Label` beside the menu: "What will {pokemon} do?".

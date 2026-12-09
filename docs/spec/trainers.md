@@ -607,3 +607,105 @@ Tests: `tests/studio/trainer_words_test.gd::test_a_trainer_s_eye_music_and_its_e
   up, said its line, fought, and shows its talking page.
 
 Tests: `tests/battle/trainer_sight_test.gd::test_a_trainer_s_event_sees_walks_up_fights_and_once_beaten_only_talks`
+
+## Fighting double
+
+A trainer whose `double` is on fights two at a time; `start_trainer`'s
+`with` brings a second trainer beside the first (the event command's
+`trainer_battle` passes it on), as the reference's double battles. The
+two-against-two battle itself: [Battles](battles.md#doubles).
+
+### TRN-053 Two trainers challenge together, then each sends its first to its own place
+
+The first trainer's Pokémon stand on the left, the second's on the
+right; each is said by its own trainer, one line each.
+
+- **Given** Amy (Flamon, Aquamon) with Lou (Icemon), **when** the battle
+  starts, **then** "You are challenged by Twins Amy and Ace Lou!", then
+  Flamon and Icemon come, each said by its trainer.
+
+- **Given** Lou withdrawing Icemon, **when** it is said, **then** Lou
+  says it.
+
+Tests: `tests/battle/double_trainers_test.gd::test_two_challenge_together_then_each_sends_its_first_to_its_place`,
+`tests/battle/double_trainers_test.gd::test_each_one_withdraws_its_own_by_its_name`
+
+### TRN-054 Each trainer's next comes to its own place; with none left, its place stays empty
+
+A Pokémon made to leave (Roar) is replaced by one of its trainer's, or
+the move fails.
+
+- **Given** Lou's only Pokémon fell, **when** the turn ends, **then**
+  Amy's Aquamon does not take its place; once Amy's Flamon fell, Aquamon
+  comes to Amy's place, said by Amy.
+- **Given** Amy with no other and Lou with another, **when** Roar hits
+  each one's, **then** it fails on Amy's and drags out Lou's next.
+
+Tests: `tests/battle/double_trainers_test.gd::test_each_one_s_next_comes_to_its_place_none_left_its_place_stays_empty`,
+`tests/battle/double_trainers_test.gd::test_roar_drags_out_one_of_its_trainer_s_only`
+
+### TRN-055 Each trainer's Pokémon think at its trainer's AI level and use its bag
+
+- **Given** Amy at level 0 and Lou at level 4 with an X Attack, **when**
+  they choose, **then** Lou's uses it from Lou's bag, said with Lou's
+  name; Amy's bag is not touched; the player's Pokémon have no trainer.
+
+Tests: `tests/battle/double_trainers_test.gd::test_each_one_s_ai_has_its_level_and_its_bag`
+
+### TRN-056 Beaten together, both are named, each says its text, and the money of both places is won
+
+The money is, for each place of the foe's side, its trainer's `money`
+times the level of the Pokémon last there; a lone trainer fighting double
+gives its money for each of its two places, as the reference's.
+
+- **Given** Amy (10) and Lou (30) whose last were levels 5 and 7, **when**
+  both fall, **then** "You beat Twins Amy and Ace Lou!", Amy's text, Lou's
+  text, and 260 is won.
+- **Given** a lone trainer (10) fighting double with levels 5 and 7,
+  **when** both fall, **then** "You defeated…" and 120 is won.
+
+Tests: `tests/battle/double_trainers_test.gd::test_beaten_together_both_named_each_one_s_words_then_the_money_of_both_places`,
+`tests/battle/double_trainers_test.gd::test_a_lone_trainer_s_double_wins_the_money_of_both_its_places`
+
+### TRN-057 Lost against two, each says its lost text
+
+- **Given** both trainers win, **when** the battle ends, **then** each
+  one's lost text is said, nothing won.
+
+Tests: `tests/battle/double_trainers_test.gd::test_lost_each_one_s_words`
+
+### TRN-058 On the screen, each trainer's picture stands where its Pokémon will
+
+A lone trainer, even fighting double, stands where a single battle's foe
+does.
+
+- **Given** Amy with Lou, **when** they challenge, **then** both pictures
+  stand at the places of the foe's two, the words heard, the money in the
+  bag.
+- **Given** Amy fighting double alone, **when** she challenges, **then**
+  one picture, at the single battle's place; "Twins Amy sent out Flamon
+  and Birdmon!".
+
+Tests: `tests/battle/double_trainers_screen_test.gd::test_two_trainers_come_together_each_picture_where_its_pokemon_will_stand`,
+`tests/battle/double_trainers_screen_test.gd::test_a_lone_trainer_fighting_double_sends_its_first_two_together`
+
+### TRN-059 No battle beside an unknown trainer, nor one with no Pokémon
+
+The event command's `with_trainer` is `start_trainer`'s `with`.
+
+- **Given** `with` naming nobody, or a trainer with no Pokémon, **when**
+  the battle is asked, **then** none is played and `start_trainer`
+  answers `&""`.
+- **Given** an event's `trainer_battle` beside `nobody`, A on, **when** it
+  runs, **then** no battle, A still on.
+
+Tests: `tests/battle/double_trainers_screen_test.gd::test_no_battle_beside_an_unknown_trainer_nor_one_with_no_pokemon`,
+`tests/battle/trainer_event_test.gd::test_beside_an_unknown_second_trainer_no_battle_is_played`
+
+### TRN-060 In a Studio project, two trainers' words are Studio's
+
+- **Given** Studio's lines, **when** two trainers challenge and are
+  beaten, **then** the challenge and the defeat are Studio's two-trainer
+  lines, in English and French.
+
+Tests: `tests/studio/double_words_test.gd::test_a_double_s_words_are_studio_s_lines_a_trainer_said_for_one`

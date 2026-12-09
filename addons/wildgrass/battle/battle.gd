@@ -155,6 +155,8 @@ func _init(
 		for index in setup.sides[side].size():
 			var pokemon: WgPokemon = setup.sides[side][index]
 			var battler := WgBattler.of(pokemon, side, index)
+			var owners: Array = setup.trainer_indexes[side]
+			battler.trainer_index = int(owners[index]) if index < owners.size() else 0
 			battler.wild = side == 1 and setup.kind == &"wild"
 			if not battler.status.is_empty() and STATUS_EFFECTS.has(battler.status):
 				battler.status_effect = STATUS_EFFECTS[battler.status].new(self, battler)
@@ -193,10 +195,11 @@ func places() -> int:
 
 
 ## Sends out the first of `side` able to fight in each place; those sent.
+## Two trainers (step 8): each its first in its place.
 func _send_first(side: int) -> Array[WgBattler]:
 	var sent: Array[WgBattler] = []
 	for position in places():
-		var next := _first_able(side)
+		var next := _BattleTrainer.first_able(self, side, position)
 		if next != null:
 			_send_out(next, position)
 			sent.append(next)
@@ -874,10 +877,7 @@ func _switch_as_asked() -> bool:
 		if request.get("away", false):
 			_finish(&"blown_away")
 			break
-		var bench := sides[who.side].filter(
-			func(other: WgBattler) -> bool:
-				return other.is_alive() and not other.on_field() and not other.pokemon.is_egg()
-		)
+		var bench := _BattleTrainer.bench(self, who)
 		if bench.is_empty():
 			continue
 		if who.side == 0 and not request.get("dragged", false):
@@ -886,7 +886,11 @@ func _switch_as_asked() -> bool:
 			return true
 		var next: WgBattler = (
 			_BattleAi.replacement(self, who)
-			if who.side == 1 and not request.get("dragged", false) and not setup.trainers.is_empty()
+			if (
+				who.side == 1
+				and not request.get("dragged", false)
+				and _BattleTrainer.has_trainer(self)
+			)
 			else bench[random.randi_range(0, bench.size() - 1)]
 		)
 		var position := who.position

@@ -9,12 +9,16 @@ var kind: StringName = &"wild"
 var double := false
 ## The player's Pokémon (side 0), then the foe's (side 1), in party order.
 var sides: Array[Array] = [[], []]
-## The foe's trainer (step 7; two at step 8): its words, its money; none,
-## a wild battle's words.
+## The foe's trainers (step 7; two at step 8): their words, their money;
+## none, a wild battle's words.
 var trainers: Array[WgTrainer] = []
-## The items its AI may use and how many (step 7b): a copy of its
-## trainer's bag, which the battle uses up.
-var trainer_bag: Dictionary[StringName, int] = {}
+## The trainer of each side's Pokémon, in party order (step 8): an index
+## into `trainers` on the foe's side (`WgBattler.trainer_index`); none
+## given, the first's. Two trainers each send their own to their place.
+var trainer_indexes: Array[Array] = [[], []]
+## The items each trainer's AI may use and how many (step 7b), by
+## `trainers`' order: a copy of its bag, which the battle uses up.
+var trainer_bags: Array[Dictionary] = []
 ## The player may run away.
 var can_flee := true
 ## Losing does not send the player back (step 3).

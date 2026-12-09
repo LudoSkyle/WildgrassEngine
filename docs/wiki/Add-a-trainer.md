@@ -36,7 +36,8 @@ The folder is the project setting *wildgrass/paths/trainers*. A Studio project's
    | `id` | the name `start_trainer` uses | `joey` |
    | `title`, `name` | its class and its name: "Youngster Joey" | `Youngster`, `Joey` |
    | `party` | its Pokémon, in order (below) | one row |
-   | `money` | the money won: this times its last Pokémon's level | `16` |
+   | `money` | the money won: this times its last Pokémon's level (fighting double, each place's last) | `16` |
+   | `double` | it fights two at a time: its first two come together (below) | off |
    | `ai` | its AI level, 0 to 7 (below) | `1` |
    | `bag` | the items it may use in battle and how many (below) | empty |
    | `won_text` | said once the player won; empty: nothing | `trainer.joey.won` |
@@ -61,9 +62,11 @@ The folder is the project setting *wildgrass/paths/trainers*. A Studio project's
    ```
 
    For a rival the player may lose to, `start_trainer(&"rival_1", {"can_lose": true})`: losing sends no one back, and the story goes on either way. `{"music": &"rival_theme"}` gives this battle its own music.
+
+   **Two trainers together**: `start_trainer(&"amy", {"with": &"lou"})`, or the command's `with_trainer`. They challenge together ("You are challenged by Twins Amy and Ace Lou!"), fight two at a time, each sending its own to its place (Amy's on the left), each with its AI level and its bag. Once one has no Pokémon left, its place stays empty. Beaten, both are named, each says its `won_text`, and the money is each place's trainer's `money` times its last Pokémon's level. The music is the first's. A trainer alone fighting two at a time: its `double` on.
 4. **Hide the battle once won** from a script: give the trainer's talk a state with the condition `joey_beaten` (see [Add an NPC](Add-an-NPC) and [Set story flags](Set-story-flags)).
 
-`start_trainer` returns empty, logged, when the trainer is unknown, has no Pokémon, or the party has none able to fight.
+`start_trainer` returns empty, logged, when the trainer (or the one `with` names) is unknown, has no Pokémon, or the party has none able to fight.
 
 ## Its sight
 
@@ -141,7 +144,7 @@ Wildgrass.battles.trainers.register(trainer)
 | `trainers.add_source(read, ids)` | trainers from another origin: `read(id)` returns a `WgTrainer` or null, `ids()` the ids it has |
 | `trainers.find(id)` | the trainer, or null (logged once) |
 | `trainers.ids()` | every trainer known |
-| `start_trainer(id, options)` | its battle; `options`: `can_lose` (`false`), `music` (none) |
+| `start_trainer(id, options)` | its battle; `options`: `can_lose` (`false`), `music` (none), `with` (none: a second trainer's id, fighting beside it) |
 | `trainer.make_party(Wildgrass.pokemon)` | its Pokémon, made as a battle makes them |
 
 ## See also
