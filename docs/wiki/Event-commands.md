@@ -89,7 +89,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `ITEM` | `item` | the bag holds the item |
 | `KEY` | `action` | the input action is held |
 | `STORY` | `condition` | a story condition holds (`bell_told, !bell_hung`) |
-| `PLAYER_SEEN` | `number`, `reach`, `reaches`, `side`, `then_common` | character `number` sees the player within `reach` cells ahead, nothing between them (`reaches`: one reach per facing, down, left, right, up; `side`: a band that wide on each side); then common event `then_common` starts, if not 0 |
+| `PLAYER_SEEN` | `number`, `reach`, `reaches`, `side`, `then_common` | character `number` sees the player within `reach` cells ahead, nothing between them (`reaches`: one reach per facing, down, left, right, up; `side`: a band that wide on each side, the way across to the player's line clear too). Walls and characters stop the sight, the character going through them or not. Then common event `then_common` starts, if not 0 |
 | `PLAYER_IN_LINE` | `number`, `reach`, `direction` | the player is on the line `direction` from character `number`, at most `reach` cells, whatever stands between |
 | `PLAYER_IN_RECT` | `number`, `size` | the player is at most `size.x` cells across and `size.y` along from character `number` |
 | `PLAYER_IN_CIRCLE` | `number`, `value` | the player's distance to character `number`, squared, is at most `value` |
@@ -175,6 +175,7 @@ See [Play music and sounds](Play-music-and-sounds).
 | Command | Fields | Does |
 |---|---|---|
 | `WgEventWildBattle` | `can_flee` (true), `can_lose` (false) | the wild Pokémon a tool brought out (a rod, Rock Smash) comes out; nothing if none waits. A battle lost that sends the player back ends the list (see [Start a wild battle](Start-a-wild-battle)) |
+| `WgEventTrainerSight` | `trainer` (an id), `music` (none), `text` | the event walks up to the player who was seen: it turns to it; unless already next to it, the `exclamation` sound and emotion, 54 frames; its eye music (`music`, else the trainer's `eye_music`, else the `trainer_eye` sound) over the map's, which comes back after the battle; it walks a step at a time, the longer way first, the other when blocked, and stops where it is when both are; both face each other and `text` is said (see [Add a trainer](Add-a-trainer)) |
 | `WgEventTrainerBattle` | `trainer` (an id), `can_lose` (false), `music` (none), `disable` (`"A"`), `enable` (`"B"`) | the battle against that trainer; the list waits for it. Once a battle was played, the event's local switch `disable` is off and, won, `enable` is on; empty: none. Nothing changes when no battle could be played. A battle lost that sends the player back ends the list (see [Add a trainer](Add-a-trainer)) |
 
 ## A command of your own

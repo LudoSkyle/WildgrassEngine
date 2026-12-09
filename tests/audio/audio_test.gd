@@ -363,3 +363,39 @@ func test_the_music_and_ambience_memorized_come_back_and_effects_stop() -> void:
 	fresh.play_music(&"a")
 	fresh.restore()
 	assert_str(String(fresh.music.name)).is_empty()
+
+
+func test_a_music_over_another_lets_it_come_back_after_until_another_is_asked() -> void:
+	var audio := _world.audio
+	audio.play_music(&"map", 0.5)
+	audio.play_over(&"trainer_eye", &"eye")
+	assert_str(audio.music.name).is_equal("eye")
+	audio.memorize()
+	audio.play_music(&"battle")
+	audio.restore()
+	assert_array([audio.music.name, audio.music.playing()["volume"]]).is_equal([&"map", 0.5])
+	# Over twice: the first one under stays.
+	audio.play_over(&"", &"eye")
+	audio.play_over(&"", &"eye_again")
+	audio.memorize()
+	audio.restore()
+	assert_str(audio.music.name).is_equal("map")
+	# Another music asked, or the music faded: none under any more.
+	audio.play_over(&"", &"eye")
+	audio.play_music(&"town")
+	audio.memorize()
+	audio.restore()
+	assert_str(audio.music.name).is_equal("town")
+	audio.play_over(&"", &"eye")
+	audio.fade_music(0.0)
+	audio.memorize()
+	audio.restore()
+	assert_str(audio.music.name).is_not_equal("town")
+	# The role's sound, its volume and pitch; neither: nothing changes.
+	audio.config().sounds["trainer_eye"] = {"name": "eye_role", "volume": 80, "pitch": 90}
+	audio.play_over(&"trainer_eye")
+	assert_array([audio.music.name, audio.music.playing()["volume"]]).is_equal([&"eye_role", 0.8])
+	assert_float(audio.music.playing()["pitch"]).is_equal_approx(0.9, 0.001)
+	audio.config().sounds.erase("trainer_eye")
+	audio.play_over(&"trainer_eye")
+	assert_str(audio.music.name).is_equal("eye_role")
