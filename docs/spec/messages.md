@@ -620,6 +620,21 @@ cancel; an event's number keeps that.
 
 Tests: `tests/dialogue/message_extras_test.gd::test_a_number_by_digit_below_0_is_entered_whole_and_logged`
 
+### MSG-080 A number's cost stands at its right, as money, written again as the number moves
+
+`ask_number()`'s option `cost`: the box's `Cost` shows the number × the
+cost in `money_amount_text`'s words, against the frame's right edge, the
+number at its left. A number without a cost shows none.
+
+- **Given** 1 to 20 with a cost of 200, **when** it is asked, **then**
+  "$200" shows; four ups later, "$1,000".
+- **Given** then a number without a cost, **then** no cost shows and the
+  number is against the frame again.
+
+Tests: `tests/dialogue/message_extras_test.gd::test_a_number_s_cost_stands_at_its_right_as_money_written_again_as_it_moves`
+
+Why: a shop asks how many with what they cost, as the reference's.
+
 ## Held keys
 
 ### MSG-061 A held key goes again after `repeat_delay`, then every `repeat_interval`, on any screen

@@ -132,6 +132,38 @@ func test_the_number_sits_against_the_frame_and_a_bad_range_is_logged() -> void:
 	assert_array(_world.logged).is_equal(["WARN max 2 is below min 4; using 4"])
 
 
+func test_a_number_s_cost_stands_at_its_right_as_money_written_again_as_it_moves() -> void:
+	var words := Translation.new()
+	words.locale = "en"
+	words.add_message("wg.money.amount", "${money}")
+	TranslationServer.add_translation(words)
+	_world.dialogue.ask_number("How many?", {"min": 1, "max": 20, "cost": 200})
+	var cost := _box().get_node("Cost") as Control
+	var amount := _box().get_node("Cost/Amount") as Label
+	var number := _box().get_node("Number") as Control
+	assert_bool(cost.visible).is_false()
+	_box().advance(10.0)
+	assert_bool(cost.visible).is_true()
+	assert_str(amount.text).is_equal("$200")
+	for press in 4:
+		_press("ui_up")
+	assert_str(amount.text).is_equal("$1,000")
+	# Against the frame's right edge, the number at its left.
+	var frame := (_box().get_node("Frame") as Control).get_rect()
+	assert_float(cost.get_rect().end.x).is_equal(frame.end.x)
+	assert_float(cost.get_rect().end.y).is_equal(frame.position.y)
+	assert_float(number.get_rect().end.x).is_equal(cost.position.x)
+	assert_float(number.get_rect().end.y).is_equal(frame.position.y)
+	_press("ui_accept")
+	assert_bool(cost.visible).is_false()
+	# A number with no cost: none shown, the number against the frame.
+	_world.dialogue.ask_number("How many?", {"max": 5})
+	_box().advance(10.0)
+	assert_bool(cost.visible).is_false()
+	assert_float(number.get_rect().end.x).is_equal(frame.end.x)
+	assert_array(_world.logged).is_empty()
+
+
 func test_a_message_s_values_are_translated_as_labels() -> void:
 	var french := Translation.new()
 	french.locale = "fr"
