@@ -2,8 +2,7 @@
 
 This page states what the engine does for sound and music today, and why
 where it differs from the reference. How to use them: the wiki's
-[Play music and sounds](../wiki/Play-music-and-sounds.md). How they are
-built: [the design, feature 15](../design/15-sound.md). A trainer's eye
+[Play music and sounds](../wiki/Play-music-and-sounds.md). A trainer's eye
 music, played over the map's: [trainers](trainers.md), TRN-049 and TRN-051.
 
 ## A sound and its file

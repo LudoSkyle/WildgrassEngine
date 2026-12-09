@@ -9,13 +9,10 @@ and why where it chose. How to use it: the wiki's
 [Studio: import a project](../wiki/Studio-Import-a-project.md),
 [Studio: what runs](../wiki/Studio-What-runs.md) and
 [Studio: write scripts by hand](../wiki/Studio-Write-scripts-by-hand.md).
-How it is built: the designs of [the Studio layer](../design/10b-studio-layer.md),
-[its maps](../design/10c-studio-maps.md) and
-[its events](../design/10d-studio-events.md). Studio's maps are on
-the Studio maps' page; its sounds are on the
-sound's page, its day and night on the time's, its species, party words
-and zones on the Pokémon's, its trainers' words on the trainers', its
-events' commands and most of its script words on the events' page.
+Studio's maps are on the Studio maps' page; its sounds are on the sound's
+page, its day and night on the time's, its species, party words and zones
+on the Pokémon's, its trainers' words on the trainers', its events'
+commands and most of its script words on the events' page.
 
 ## The layer as a module
 
@@ -230,7 +227,8 @@ Tests: `tests/studio/layer_test.gd::test_the_title_s_words_are_studio_s`,
   "CT", "Objets rares", "Baies", "Favoris"; the key items are revealed and
   the favourites registered.
 
-Tests: `tests/studio/layer_test.gd::test_studio_s_pockets_come_in_studio_s_order_with_its_names`
+Tests: `tests/studio/layer_test.gd::test_studio_s_pockets_come_in_studio_s_order_with_its_names`,
+`tests/studio/data_import_test.gd::test_the_bag_s_config_as_studio_s_bag_unless_the_game_has_its_own`
 
 ### STU-021 Running without the key says Studio's words
 
@@ -590,13 +588,19 @@ Tests: `tests/studio/items_test.gd::test_an_icon_loads_when_it_shows_and_a_missi
 
 ### STU-057 Every item in the project's files is listed; an item the game registers wins; an unknown one is reported once
 
+An item is read the first time it is asked for; a TM's name is its name
+then its move's, as the reference's.
+
+- **Given** Studio's Potion, **when** it is asked for, **then** it is of
+  kind `heal` (20 HP), in Medicine, consumed, usable and holdable.
 - **Given** the game's own Potion named "Bottle", **when** it is asked
   for, **then** the game's; **given** an unknown item asked twice, **then**
   none, reported once; a file whose name is not its item is
   "not a Studio item".
 
 Tests: `tests/studio/items_test.gd::test_a_game_item_wins_and_an_unknown_one_is_logged_once`,
-`tests/studio/items_test.gd::test_the_project_s_items_are_listed_by_their_files`
+`tests/studio/items_test.gd::test_the_project_s_items_are_listed_by_their_files`,
+`tests/studio/items_test.gd::test_a_studio_item_is_read_as_it_is_the_first_time_it_is_asked_for`
 
 ### STU-058 Studio's kinds that work on a Pokémon are read as the engine's
 
@@ -617,6 +621,9 @@ Tests: `tests/studio/items_test.gd::test_studio_s_kinds_that_work_on_a_pokemon_a
   friendship 200, a Heal Ball heals, a Rocket Ball steals.
 
 Tests: `tests/studio/items_test.gd::test_studio_s_balls_get_their_rule_their_rate_and_what_they_do`
+
+Why: the reference counts the Dive Ball's bonus twice on water, and its
+Dream Ball catches almost always. Chosen by Ludovic, 2026-12-06.
 
 ### STU-060 A berry's growth and yields and Studio's watering can are the engine's
 

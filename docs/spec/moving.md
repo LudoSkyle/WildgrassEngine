@@ -6,11 +6,7 @@ their feet, and why where it differs from the reference. How to use them:
 the wiki's [Make the player walk](../wiki/Make-the-player-walk.md),
 [Make an NPC move](../wiki/Make-an-NPC-move.md),
 [Add a follower](../wiki/Add-a-follower.md) and
-[Add life to a map](../wiki/Add-life-to-a-map.md). How they are built: the
-designs [walking](../design/03-walking.md),
-[characters](../design/06-characters.md),
-[life on the maps](../design/18-map-life.md) and
-[followers](../design/19-followers.md). A trainer's sight is on
+[Add life to a map](../wiki/Add-life-to-a-map.md). A trainer's sight is on
 [Trainers](trainers.md).
 
 ## A walker
@@ -335,6 +331,9 @@ Tests: `tests/walking/walker_test.gd::test_movement_config_resets_impossible_val
 `tests/walking/scripted_walk_test.gd::test_wrong_options_and_config_are_logged`
 
 ## Doors, warps and seams
+
+What a door, a warp or a seam does to the maps is on [Maps](maps.md);
+here, what the player does as it goes through.
 
 ### MVE-032 A contact door takes the player through; a held key walks on into the new map
 

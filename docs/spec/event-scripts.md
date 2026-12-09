@@ -2,19 +2,14 @@
 
 This page states what the engine does for event scripts today, and why
 where it differs from the reference: a script and its words, how a map's
-scripts are compiled, the characters' emotions, sheets, leaders and paths
-a script reaches, quests, and what a Studio project's events and scripts
+scripts are compiled, the characters' emotions, sheets, leaders and paths a
+script reaches, quests, and what a Studio project's events and scripts
 become, its words and its `$user_data` among them. How to use them: the
 wiki's [Write an event script](../wiki/Write-an-event-script.md),
 [Show an emotion](../wiki/Show-an-emotion.md),
 [Set up a quest](../wiki/Set-up-a-quest.md) and
 [Write Studio's scripts by hand](../wiki/Studio-Write-scripts-by-hand.md).
-How they are built: the designs [22, event scripts](../design/22-event-scripts.md),
-[22b, scripts written by hand](../design/22b-scripts-by-hand.md),
-[21, events](../design/21-events.md#scripts-compiled-ahead) for the
-scripts compiled ahead and, for quests,
-[7, the story](../design/07-story.md#quests). An event, its list and its
-commands are on the events page (`events.md`).
+An event, its list and its commands are on [Events](events.md).
 
 ## Scripts
 
@@ -93,14 +88,7 @@ Tests: `tests/events/scripts_test.gd::test_the_party_s_words_give_a_pokemon_and_
 
 ### SCR-009 A script gives an item as any gift, through the bag's one way in
 
-- **Given** a Bell, not consumed, given twice by a script, **when** it
-  runs, **then** the first is received with its jingle, the second does
-  not fit and is not announced.
-
-Tests: `tests/events/scripts_test.gd::test_the_bag_s_words_give_an_item_as_any_gift_its_jingle_with_it`
-
-Why: one way to put an item in the bag (`bag.receive`); a script's
-`give_item` is no second one.
+See BAG-010.
 
 ### SCR-010 A map's scripts are compiled together, the frame after it is built
 

@@ -1,11 +1,10 @@
 # Time and weather
 
 This page states what the engine does for the hour, day and night, and the
-weather on the maps today, and why where it differs from the reference.
-How to use them: the wiki's [Set up day and night](../wiki/Set-up-day-and-night.md)
-and [Add weather](../wiki/Add-weather.md). How they are built: the designs
-[16, day and night](../design/16-day-and-night.md) and
-[17, weather](../design/17-weather.md). The weather in battles is the
+weather on the maps today, and why where it differs from the reference. How
+to use them: the wiki's
+[Set up day and night](../wiki/Set-up-day-and-night.md) and
+[Add weather](../wiki/Add-weather.md). The weather in battles is the
 battles' page's.
 
 ## The hour
@@ -271,8 +270,7 @@ Tests: `tests/studio/daytime_test.gd::test_the_platinum_set_glides_each_hour_its
 
 Why: the reference gives this set no hours of its own: its moments keep
 the default ones, and its night switch comes two hours after its tones
-show the night. Ours follow its tones. Chosen by the coordinator,
-2026-12-08.
+show the night. Ours follow its tones. Chosen 2026-12-08.
 
 ### TIM-027 A Studio map is outside when its zone lets the player fly from it and does not keep warps out
 
@@ -344,8 +342,7 @@ Tests: `tests/weather/layer_test.gd::test_the_weather_shows_on_maps_outside_only
 `tests/weather/layer_test.gd::test_the_weather_shows_on_every_map_as_the_config_says`
 
 Why: the reference draws its weather on every map; the engine's default
-is outside only, and the Studio import asks for every map (TIM-035). Chosen by the coordinator,
-2026-12-08.
+is outside only, and the Studio import asks for every map (TIM-035). Chosen 2026-12-08.
 
 ### TIM-035 A Studio project's weather is drawn on every map, unless the game says otherwise
 
@@ -423,7 +420,7 @@ Tests: `tests/weather/layer_test.gd::test_the_layer_tiles_the_view_plus_one_and_
 Tests: `tests/weather/layer_test.gd::test_a_layer_held_to_the_view_follows_it`
 
 Why: the reference holds its fog to the screen, not to the map; a layer
-held to the view does the same. Chosen by the coordinator, 2026-12-08.
+held to the view does the same. Chosen 2026-12-08.
 
 ### TIM-044 The power, 0 to 9, shows its tenths of the particles, and of a layer by power
 
@@ -440,8 +437,7 @@ Tests: `tests/weather/layer_test.gd::test_the_power_shows_its_tenths_of_the_part
 Why: the reference counts its power in sprites, so a sandstorm under power
 8 shows none of its grains and, under 7, leaves part of its picture still
 while the rest drifts; here the power sets how many particles fall and how
-opaque a layer by power is, the whole layer always drifting. Chosen by the
-coordinator, 2026-12-08.
+opaque a layer by power is, the whole layer always drifting. Chosen 2026-12-08.
 
 ### TIM-045 A weather's own particle scene is drawn on the view's corner, given the power's share
 
@@ -456,8 +452,7 @@ Tests: `tests/weather/layer_test.gd::test_a_weather_s_own_particle_scene_follows
 `tests/weather/layer_test.gd::test_an_emitter_alone_is_a_scene_and_a_root_not_drawn_is_left_out`
 
 Why: a drop ending in its splash, as the reference's rain, is a
-sub-emitter of Godot's particles; the game's own scene gives it. Chosen by
-the coordinator, 2026-12-08.
+sub-emitter of Godot's particles; the game's own scene gives it. Chosen 2026-12-08.
 
 ### TIM-046 A weather's tone is added to the screen; none without one
 
@@ -476,7 +471,7 @@ Tests: `tests/weather/layer_test.gd::test_the_sun_beats_and_fades_as_night_falls
 
 Why: the reference's sun puts its tone in place of the day's at every
 hour, so a sunny map is as bright at midnight as at noon; ours fades with
-the night, the day's kept. Chosen by the coordinator, 2026-12-08.
+the night, the day's kept. Chosen 2026-12-08.
 
 ### TIM-048 The beat goes to each channel as the weather says
 

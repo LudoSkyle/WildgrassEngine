@@ -2,14 +2,13 @@
 
 This page states what the engine's abilities that keep something off, or
 answer a blow, a status or a contact, do in battle today, and why where
-they differ from the reference: the types and moves kept off, the
-statuses and stat drops kept off, the other guards, what answers a blow,
-and the abilities that take or keep a held item. The other abilities
-have their own page; held items themselves, the held-items page. How to
-use them: the wiki's [Add an ability](../wiki/Add-an-ability.md) and
+they differ from the reference: the types and moves kept off, the statuses
+and stat drops kept off, the other guards, what answers a blow, and the
+abilities that take or keep a held item. The other abilities are on
+[Abilities](abilities.md); held items themselves, on
+[Held items](held-items.md). How to use them: the wiki's
+[Add an ability](../wiki/Add-an-ability.md) and
 [Write an ability or item effect](../wiki/Write-an-ability-or-item-effect.md).
-How they are built:
-[the design, step 6](../design/33-battles.md#step-6--weather-abilities-and-held-items).
 
 ## When they are asked
 
@@ -383,10 +382,7 @@ Tests: `tests/battle/abilities_hooks_test.gd::test_run_away_always_gets_away_dra
 
 ### RCT-038 Run Away can't run from a trainer, nor from a battle with no running
 
-- **Given** a trainer's battle, **when** Run Away's Pokémon tries to run,
-  **then** "No! There's no running from a Trainer battle!".
-
-Tests: `tests/battle/abilities_hooks_test.gd::test_run_away_still_can_t_run_from_a_trainer`
+See TRN-004.
 
 ## After a blow
 

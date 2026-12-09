@@ -10,14 +10,12 @@ sound around it. How to use them: the wiki's
 [Add a common event](../wiki/Add-a-common-event.md),
 [Make an NPC move](../wiki/Make-an-NPC-move.md),
 [Control the screen](../wiki/Control-the-screen.md) and
-[Show a picture](../wiki/Show-a-picture.md).
-How they are built: the designs [21, events](../design/21-events.md) and
-[32, items that start a common event](../design/32-event-items.md).
-A list's scripts, the characters' emotions, sheets, leaders and paths,
-quests, and what a Studio project's events and scripts become are on the
-event scripts page (`event-scripts.md`). A trainer's sight and its battle
-are on the [trainers](trainers.md) page; the day's tones and the weather
-themselves on the time and weather page (`time-and-weather.md`).
+[Show a picture](../wiki/Show-a-picture.md). A list's scripts, the
+characters' emotions, sheets, leaders and paths, quests, and what a Studio
+project's events and scripts become are on
+[Event scripts](event-scripts.md). A trainer's sight and its battle are on
+the [trainers](trainers.md) page; the day's tones and the weather
+themselves on [Time and weather](time-and-weather.md).
 
 ## An event and its pages
 
@@ -387,24 +385,11 @@ Tests: `tests/events/messages_test.gd::test_text_options_move_the_messages_and_l
 
 ### EVT-036 A message style dresses every next message until emptied, the player's back then
 
-A message without its frame stays bare.
-
-- **Given** style `m_22`, two messages, one without its frame, then the
-  style emptied, **when** they are said, **then** `m_22`, `m_22`, bare,
-  then the player's frame.
-
-Tests: `tests/events/messages_test.gd::test_a_message_style_dresses_every_next_message_until_emptied`
+See MSG-074.
 
 ### EVT-037 A message window dresses the next message alone, and may go on once written
 
-It waits while another message is under way.
-
-- **Given** a window `m_18`, speaker `m_2`, `skip`, **when** two messages
-  follow, **then** the first has them and goes on once written, the
-  second has none.
-
-Tests: `tests/events/messages_test.gd::test_a_message_window_dresses_the_next_message_alone_none_without_its_frame`,
-`tests/events/messages_test.gd::test_a_message_window_waits_while_another_message_is_under_way`
+See MSG-075.
 
 ## Moving
 
@@ -692,24 +677,11 @@ Tests: `tests/events/screen_commands_test.gd::test_tone_flash_and_shake_start_an
 
 ### EVT-067 An event's tone takes the day's tint's place as it comes, and gives it back as it fades out
 
-- **Given** a tone set over 4 ticks, **when** one tick passes, **then**
-  the day's tint shows at three quarters; at a neutral tone again, whole.
-
-Tests: `tests/screen/screen_test.gd::test_a_tone_goes_a_share_of_the_way_left_each_tick_the_day_s_tint_giving_way`,
-`tests/daytime/outside_test.gd::test_a_screen_tone_takes_the_tint_s_place_by_its_share`
-
-Why: in the reference, the day's clock writes the same tone, and an
-event's tone outside is lost at its next change.
+See TIM-022.
 
 ### EVT-068 In a Studio project, a map is outside when its zone lets the player fly and does not forbid warping out
 
-A map in no zone is inside.
-
-- **Given** a route's zone allowing flying, and a snowfield's allowing it
-  but forbidding warps, **when** their maps are imported, **then** the
-  route is outside, the snowfield is not.
-
-Tests: `tests/studio/maps_test.gd::test_a_map_is_outside_as_its_zone_lets_the_player_fly_and_warp_out`
+See TIM-027.
 
 ### EVT-069 A scroll slides at RPG Maker's speed within the map, and a scroll waits for the one under way
 
@@ -746,10 +718,7 @@ Tests: `tests/events/screen_commands_test.gd::test_a_freeze_waits_for_the_messag
 
 ### EVT-072 The weather is set by a command
 
-- **Given** rain of power 7, **when** the command runs, **then** the
-  weather is rain at 7.
-
-Tests: `tests/events/screen_commands_test.gd::test_the_weather_is_set`
+See TIM-033.
 
 ### EVT-073 Sounds play, fade, stop, are memorized and come back
 

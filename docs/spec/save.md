@@ -2,8 +2,7 @@
 
 This page states what the engine does for saved games today, and why where
 it differs from the reference. How to use them: the wiki's
-[Save the game](../wiki/Save-the-game.md). How they are built:
-[the design](../design/09-save.md).
+[Save the game](../wiki/Save-the-game.md).
 
 ## Slots and files
 
@@ -211,70 +210,31 @@ Tests: `tests/save/save_test.gd::test_a_summary_is_read_once_until_its_file_is_w
 
 ### SAV-022 The story keeps its flags and values; a flag held by a service is not saved
 
-- **Given** a flag, a number and a text set, **when** the story goes
-  through JSON and back, **then** all three are back.
-- **Given** the player's gender held as a flag, **when** the story is
-  saved, **then** that flag is not in it, nor restored from it.
-
-Tests: `tests/story/story_test.gd::test_the_state_goes_through_json_and_back`,
-`tests/story/story_test.gd::test_a_held_flag_is_neither_saved_nor_restored_and_is_released_off`
+See STY-018 and STY-016.
 
 ### SAV-023 The quests keep their progress
 
-- **Given** a quest started, an objective half done and one revealed,
-  **when** they go through JSON and back, **then** all are back and the
-  objective completes as before.
-
-Tests: `tests/story/quests_test.gd::test_progress_goes_through_json_and_back`
+See SCR-030.
 
 ### SAV-024 The bag keeps its items, money, the places left in it and how it shows an item
 
-A game saved before the places were kept loads with none.
-
-- **Given** potions, a key item, 1200 and the bag left on the balls,
-  **when** it goes through JSON and back, **then** all are back.
-
-Tests: `tests/bag/bag_test.gd::test_the_bag_goes_through_json_and_back`,
-`tests/bag/bag_test.gd::test_the_places_left_go_through_json_each_mode_its_own`,
-`tests/bag/bag_test.gd::test_a_game_saved_before_places_were_kept_loads_with_none`,
-`tests/bag/bag_test.gd::test_how_the_screen_shows_an_item_is_kept_and_saved_the_config_s_until_turned`
+See BAG-009.
 
 ### SAV-025 Every berry tree is kept; a new game has none
 
-- **Given** a tree planted and watered, **when** the berries go through
-  JSON and back, **then** it is at its stage, watered.
-
-Tests: `tests/berries/berries_test.gd::test_every_tree_is_saved_restored_and_a_new_game_has_none`
+See BAG-053.
 
 ### SAV-026 The trainer keeps its gender, id and name
 
-- **Given** the girl played and an id, **when** the trainer goes through
-  JSON and back, **then** both are back.
-
-Tests: `tests/party/trainer_test.gd::test_kept_by_the_save_through_json`
+See PKM-017.
 
 ### SAV-027 The party and the boxes keep each Pokémon whole
 
-A boxed Pokémon is made only once asked for; one of a species the game no
-longer has is kept, logged.
-
-- **Given** a burnt Pichu with a nickname, an item, IVs, EVs, a move's PP
-  and a ribbon, **when** the party goes through JSON and back, **then** it
-  is the same, and the Pokédex is not told of it again.
-
-Tests: `tests/party/party_test.gd::test_kept_by_the_save_through_json_and_not_told_to_the_pokedex_again`,
-`tests/party/party_test.gd::test_a_saved_pokemon_of_a_species_gone_is_kept_and_logged`,
-`tests/party/boxes_test.gd::test_saved_and_restored_each_pokemon_made_when_asked_for`
+See PKM-046 and BOX-011.
 
 ### SAV-028 The level limit and the repel's steps are kept
 
-- **Given** the level limit raised to 80, **when** it goes through JSON
-  and back, **then** 80.
-- **Given** a Repel with 42 steps left, **when** it is saved and restored,
-  **then** 42 steps of Repel.
-
-Tests: `tests/party/pokemon_test.gd::test_the_level_limit_is_the_config_s_and_kept_by_the_save`,
-`tests/wild/repel_test.gd::test_kept_by_the_save`
+See PKM-014 and ENC-037.
 
 ### SAV-029 The play time, the game's own hour and its set of tones are kept
 
@@ -290,24 +250,11 @@ Tests: `tests/core/clock_test.gd::test_play_time_is_kept_with_a_game_never_below
 
 ### SAV-030 The Pokédex keeps what was seen, caught, defeated, and its dexes
 
-- **Given** Rattata seen in two forms, caught, defeated twice, **when**
-  the game is saved, a new one started, then loaded, **then** the new one
-  sees nothing, and the loaded one all of it.
-
-Tests: `tests/pokedex/pokedex_test.gd::test_saved_and_restored_whole_a_new_game_seeing_nothing`
+See DEX-021.
 
 ### SAV-031 The followers' line is kept, put back hidden on the player's cell
 
-A follower made in code is not saved, logged; a new game empties the line
-and turns following on.
-
-- **Given** a follower of a scene and a Vulpix following, **when** the
-  line is saved and restored, **then** both follow again, hidden on the
-  player's cell.
-
-Tests: `tests/walking/followers_pokemon_test.gd::test_the_part_saves_the_line_and_puts_it_back_hidden`,
-`tests/walking/followers_pokemon_test.gd::test_a_new_game_empties_the_line_and_turns_following_on`,
-`tests/walking/followers_pokemon_test.gd::test_following_the_party_s_first_alive_off_by_default_and_saved`
+See MVE-075 and MVE-074.
 
 ### SAV-032 The map part puts the player and the map's walkers back where they stood
 
@@ -340,45 +287,19 @@ Tests: `tests/save/map_part_test.gd::test_a_lost_map_refuses_the_load_unless_the
 
 ### SAV-034 The screen keeps its tone, scroll and pictures, each where it was going
 
-A picture playing keeps its frame and time.
-
-- **Given** a tone halfway through and a picture moving, **when** the
-  screen goes through JSON and back, **then** both go on from where they
-  were.
-
-Tests: `tests/screen/screen_test.gd::test_kept_by_the_save_through_json`,
-`tests/screen/animated_picture_test.gd::test_kept_by_the_save_with_its_frame_its_time_and_the_loops_held`
+See EVT-074 and EVT-079.
 
 ### SAV-035 The player's look and the battles' music chosen by an event are kept
 
-- **Given** a graphic shown for the player, **when** the look is saved,
-  reset and restored, **then** that graphic shows again.
-- **Given** an event choosing the wild battle music, **when** it goes
-  through JSON and back, **then** the same music.
-
-Tests: `tests/events/introduction_test.gd::test_the_look_is_saved_and_a_new_game_shows_the_player_s_own_sheet`,
-`tests/events/introduction_test.gd::test_the_battles_music_is_kept_and_saved`
+See MNU-053 and MNU-055.
 
 ### SAV-036 The messages keep where and how they show, not their font
 
-A new game or a reset puts them back at the bottom with the player's
-frame.
-
-- **Given** messages at the top, with no frame, a style and a font,
-  **when** the game is saved and loaded, **then** at the top, no frame,
-  that style, and no font.
-
-Tests: `tests/save/saved_messages_test.gd::test_a_game_loaded_shows_its_messages_where_and_as_saved_but_not_its_font`,
-`tests/save/saved_messages_test.gd::test_a_save_without_them_or_with_a_place_not_known_gives_the_bottom`,
-`tests/save/saved_messages_test.gd::test_a_new_game_or_a_reset_puts_them_back_at_the_bottom_with_the_player_s_frame`
+See MSG-077 and MSG-078.
 
 ### SAV-037 What the debug tools force is never saved
 
-- **Given** an hour, a weather, a speed and walls forced, **when** the
-  debug tools save where saving is off, **then** the game is written and
-  none of them is in it.
-
-Tests: `tests/debug/engine_tools_test.gd::test_save_here_writes_even_where_saving_is_off_and_nothing_forced_is_saved`
+See DBG-030.
 
 ## The save screen
 
@@ -449,15 +370,7 @@ Tests: `tests/save/save_screen_test.gd::test_a_game_s_screen_may_save_with_no_qu
 
 ### SAV-045 The pause menu's Save is hidden where saving is off, and closes the menu once saved
 
-The story flag `save_disabled`. Cancelled, the menu comes back.
-
-- **Given** `save_disabled` set, **when** the menu opens, **then** no
-  Save.
-- **Given** the save screen opened from the menu, **when** the game is
-  saved, **then** the menu is closed too.
-
-Tests: `tests/menu/menu_test.gd::test_the_menu_key_opens_it_with_the_entries_whose_condition_holds`,
-`tests/menu/menu_test.gd::test_save_closes_the_menu_once_saved_only`
+See MNU-003 and MNU-008.
 
 ## The choice of a game
 
@@ -570,58 +483,20 @@ Tests: `tests/studio/layer_test.gd::test_studio_s_configs_become_the_engine_s`,
 
 ### SAV-057 In a Studio project, a card draws the game as Studio's
 
-The player's name, the zone's name, badges, Pokédex, time, the walking
-sheet and the party's icons; an icon moves as its HP says, a fainted one
-stays still. An old summary or a lost species draws what it
-can.
-
-- **Given** Ethan, 13 minutes, a Pichu at half its HP, **when** the load
-  screen opens, **then** "Save 1", "Ethan", "Harbour", "0", "1", "00:13",
-  and the Pichu's icon.
-
-Tests: `tests/studio/save_look_test.gd::test_a_game_s_card_stands_in_the_middle_as_the_reference_draws_it`,
-`tests/studio/save_look_test.gd::test_the_cursor_blinks_and_the_icon_moves_as_its_hp_says`,
-`tests/studio/save_look_test.gd::test_a_card_s_colors_its_party_s_icons_and_hours_played`,
-`tests/studio/save_look_test.gd::test_a_card_draws_from_an_old_summary_a_lost_species_and_a_lost_sheet`
+See SSC-064, SSC-065, SSC-069 and SSC-071.
 
 ### SAV-058 In a Studio project, left and right slide the cards round, keys waiting meanwhile
 
-- **Given** two games, **when** right is pressed twice at once, **then**
-  the cards slide one card along; from the New game card, right goes to
-  the first.
-
-Tests: `tests/studio/save_look_test.gd::test_left_and_right_slide_the_cards_round_keys_waiting_meanwhile`
+See SSC-066.
 
 ### SAV-059 In a Studio project, the cards go up to the last game, then one free slot
 
-A slot with no file between two games is free.
-
-- **Given** games in slots 1 and 3, **when** the cards are made, **then**
-  1, 2 (free), 3 and 4.
-
-Tests: `tests/studio/save_look_test.gd::test_cards_show_each_game_up_to_the_last_then_a_free_one_within_the_maximum`,
-`tests/studio/save_look_test.gd::test_a_lone_card_stays_and_the_load_screen_shows_no_slot_past_a_free_one`
-
-Why: the reference shows a missing file between two games as a damaged
-one.
+See SSC-068.
 
 ### SAV-060 In a Studio project, confirm plays a game at once, and a free or damaged card starts a new one
 
-As the reference: nothing asked.
-
-- **Given** a damaged file in slot 2, **when** its card is confirmed,
-  **then** a new game in slot 2.
-
-Tests: `tests/studio/save_look_test.gd::test_confirm_plays_a_game_at_once_and_starts_one_on_a_free_or_damaged_card`
+See SSC-067.
 
 ### SAV-061 In a Studio project, saving writes the game's file at once; cancel writes none
 
-The card shows the file as written, not the game now. With any file
-allowed, left and right move along the files, starting on the game's.
-
-- **Given** slot 1's game, **when** the save screen is confirmed, **then**
-  slot 1 is written, nothing asked; cancelled, it is not.
-
-Tests: `tests/studio/save_look_test.gd::test_save_writes_the_middle_file_asking_nothing_cancel_writes_none`,
-`tests/studio/save_look_test.gd::test_save_moves_along_the_files_when_any_may_be_written`,
-`tests/studio/save_look_test.gd::test_save_starts_on_the_game_s_file_keys_waiting_while_the_cards_slide`
+See SSC-070.

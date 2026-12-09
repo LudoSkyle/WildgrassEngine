@@ -2,8 +2,7 @@
 
 This page states what the engine does for the Pokédex today, and why where
 it differs from the reference. How to use it: the wiki's
-[Set up the Pokédex](../wiki/Set-up-the-Pokedex.md). How it is built:
-[the design](../design/13-pokedex.md).
+[Set up the Pokédex](../wiki/Set-up-the-Pokedex.md).
 
 ## Seen and caught
 
@@ -43,13 +42,7 @@ Tests: `tests/pokedex/pokedex_test.gd::test_seeing_and_catching_keep_each_form_a
 
 ### DEX-005 The debug tools fill the Pokédex shown and empty it
 
-Filling catches one species in three, sees the next, leaves the third.
-
-- **Given** four species, **when** Fill the Pokédex is chosen, **then** the
-  first and fourth are caught, the second seen, the third not; Empty the
-  Pokédex leaves none seen.
-
-Tests: `tests/debug/engine_tools_test.gd::test_fill_the_pokedex_catches_one_in_three_sees_the_next_and_empty_forgets_them`
+See DBG-021.
 
 ## What marks seen and caught
 

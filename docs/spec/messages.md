@@ -1,11 +1,11 @@
 # Messages
 
-This page states what the engine does for its messages today: the box,
-its questions and numbers, talking to what the player faces, and the
-events' messages; and why where it chose. How to use them: the wiki's
+This page states what the engine does for its messages today: the box, its
+questions and numbers, talking to what the player faces, and the events'
+messages; and why where it chose. How to use them: the wiki's
 [Show a message](../wiki/Show-a-message.md) and
-[Add a sign](../wiki/Add-a-sign.md). How they are built:
-[the dialogue's design](../design/04-dialogue.md).
+[Add a sign](../wiki/Add-a-sign.md). A character talked to, turning and
+speaking (`WgTalk`), is on [Moving](moving.md).
 
 ## Saying a message
 
@@ -729,10 +729,7 @@ Tests: `tests/dialogue/interaction_test.gd::test_the_player_waits_until_the_inte
 
 ### MSG-073 The text options move the events' messages
 
-- **Given** text options at the top, **when** the event's next message
-  shows, **then** the box is at the top.
-
-Tests: `tests/events/messages_test.gd::test_text_options_move_the_messages_and_look_to_turns_the_player`
+See EVT-035.
 
 ### MSG-074 A message style dresses every next event's message until emptied
 

@@ -3,8 +3,7 @@
 This page states what the engine does for its debug tools and its log
 today, and why where it differs from the reference. How to use them: the
 wiki's [Add a debug option](../wiki/Add-a-debug-option.md) and
-[Read the log](../wiki/Read-the-log.md). How they are built:
-[the design](../design/20-debug-tools.md).
+[Read the log](../wiki/Read-the-log.md).
 
 ## The Debug entry
 
@@ -133,10 +132,7 @@ Tests: `tests/debug/debug_test.gd::test_the_tools_open_once_at_a_time`
 
 ### DBG-015 The tools' own words are keys the game translates
 
-- **Given** no translation at all, **when** the tools open, **then**
-  nothing they show is in English.
-
-Tests: `tests/texts/engine_words_test.gd::test_with_no_words_given_the_engine_s_screens_show_keys_and_no_english`
+See TXT-001.
 
 ## The engine's tools
 
