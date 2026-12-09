@@ -316,7 +316,7 @@ Its words are written as the message opens; the next message without it
 hides it.
 
 - **Given** 1250 in the bag, **when** "Here.[money]" is said, **then** the
-  money window shows "Money" and "$1250", `margin` from the top right.
+  money window shows "Money" and "$1,250" (TXT-019), `margin` from the top right.
 
 Tests: `tests/dialogue/message_extras_test.gd::test_a_message_asking_the_money_shows_it_beside_the_box_written_as_it_opens`
 

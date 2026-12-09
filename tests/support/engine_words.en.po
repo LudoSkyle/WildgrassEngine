@@ -18,6 +18,9 @@ msgstr "Cancel"
 msgid "wg.money.title"
 msgstr "Money"
 
+msgid "wg.number.group"
+msgstr ","
+
 msgid "wg.money.amount"
 msgstr "${money}"
 

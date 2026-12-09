@@ -67,6 +67,7 @@ The engine translates through **Godot's translations**: `.po` files listed in *P
 | `{value:name}` | a story value, 0 when unset |
 | `{party:1}` | the name of the party's first Pokémon (its nickname, else its species'); empty without one there |
 | `{name:argument}` | a placeholder of yours: `add_placeholder(name, callable)` |
+| `{money}` | an amount of money (a whole number), its digits grouped as the language writes it: `wg.number.group` in your translations ("," in English, a narrow no-break space in French); none given, digits only |
 
 A name with no value shows as written, logged once. What a value puts into a message is escaped: a name never reads as a message tag. Screens give their own values too (`{item}`, `{count}`, `{slot}`…): each page says which.
 
@@ -82,6 +83,7 @@ A name with no value shows as written, logged once. What a value puts into a mes
 | `label_in(code, text, values = {})` | a text in another language than the one shown |
 | `is_given_in(code, text)` | true if a text has words of its own in that language |
 | `set_value(name, value)`, `value(name)` | a value for `{name}` |
+| `money(amount)` | an amount of money as the language writes it ("12,000") |
 | `add_placeholder(name, callable, given = Callable())` | adds `{name:argument}`: `callable` gets the argument and returns what shows, or null |
 | `is_key(text)` | true for a key of the engine's words (`KEY_PREFIX`, `wg.`) |
 | `reading_language()` | the language a text is read in now (for a placeholder that picks one) |
