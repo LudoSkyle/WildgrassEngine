@@ -1,0 +1,1011 @@
+# Moving
+
+This page states what the engine does for whoever moves on the maps today:
+the walkers, the player, the characters, the followers and the life under
+their feet, and why where it differs from the reference. How to use them:
+the wiki's [Make the player walk](../wiki/Make-the-player-walk.md),
+[Make an NPC move](../wiki/Make-an-NPC-move.md),
+[Add a follower](../wiki/Add-a-follower.md) and
+[Add life to a map](../wiki/Add-life-to-a-map.md). How they are built: the
+designs [walking](../design/03-walking.md),
+[characters](../design/06-characters.md),
+[life on the maps](../design/18-map-life.md) and
+[followers](../design/19-followers.md). A trainer's sight is on
+[Trainers](trainers.md).
+
+## A walker
+
+### MVE-001 A walker stands on the centre of its cell
+
+Wherever it is put, it moves to its cell's centre and holds that cell.
+
+- **Given** a walker put on cell (2, 3), **when** it enters the game,
+  **then** it stands at that cell's centre and the walkers find it there.
+
+Tests: `tests/walking/walker_test.gd::test_a_walker_settles_on_the_centre_of_its_cell_and_holds_it`
+
+### MVE-002 A step always goes to its end; another is refused meanwhile
+
+- **Given** a walker stepping right, **when** it is told to step down
+  before the step ends, **then** that is refused and it reaches the next
+  cell's centre at its pace.
+
+Tests: `tests/walking/walker_test.gd::test_a_step_goes_at_its_pace_to_the_next_centre_and_cannot_be_doubled`
+
+### MVE-003 A held direction never stops between cells
+
+After any time, the walker has gone its pace × that time, however the
+frames fall: a step ending inside a frame is followed in that frame.
+
+- **Given** a walker asked to go right every step, **when** 1.263 s pass in
+  frames of uneven length, **then** it has gone 4 × 1.263 cells.
+
+Tests: `tests/walking/walker_test.gd::test_a_held_direction_covers_pace_times_time_however_the_frames_fall`
+
+### MVE-004 The pace is chosen as each step starts: walking, running, then the `step_pace` hook
+
+A walker's own `pace` changes its walking only; running stays the
+config's.
+
+- **Given** a walker of pace 2, **when** it walks then runs a step,
+  **then** the first takes half a second and the second an eighth.
+- **Given** a `step_pace` hook giving 16, **when** a step starts, **then**
+  the hook is asked once and the step takes a sixteenth of a second.
+
+Tests: `tests/walking/walker_test.gd::test_running_and_the_pace_hook_set_the_pace_of_each_step`,
+`tests/walking/characters_test.gd::test_a_pace_sets_the_walking_pace_but_not_running`
+
+### MVE-005 A step refused turns the walker toward the obstacle and bumps once a push
+
+- **Given** a wall on the right, **when** the walker is pushed right three
+  frames, then again, **then** it turns once, bumps once for each push and
+  stays.
+
+Tests: `tests/walking/walker_test.gd::test_a_refused_step_faces_the_obstacle_and_bumps_once_per_push`
+
+### MVE-006 A walker may back away, keeping its facing
+
+- **Given** a walker facing down, **when** it steps up without facing,
+  **then** it moves and still faces down.
+
+Tests: `tests/walking/walker_test.gd::test_backing_away_keeps_the_facing`,
+`tests/walking/scripted_walk_test.gd::test_a_walk_may_back_away_or_run`
+
+### MVE-007 Two walkers never head for the same cell
+
+A step reserves the cell it goes to; a walker `through` reserves none; a
+walker freed gives its cells back.
+
+- **Given** two walkers two cells apart, **when** both step toward the cell
+  between them, **then** the second is refused.
+- **Given** a walker freed mid-step, **when** its cells are asked for,
+  **then** nobody is on either.
+
+Tests: `tests/walking/walker_test.gd::test_walkers_never_head_for_the_same_cell_unless_going_through`,
+`tests/walking/walker_test.gd::test_a_freed_walker_gives_its_cells_back`
+
+### MVE-008 A walker may step into a cell another is leaving
+
+- **Given** a walker behind another, **when** the one ahead starts a step
+  away, **then** the one behind may step into the cell it leaves.
+
+Tests: `tests/walking/scripted_walk_test.gd::test_a_walker_may_step_into_a_cell_another_is_leaving`
+
+### MVE-009 A diagonal goes if one way round its corner is free
+
+It turns the walker only if it faced the side opposite one of its two
+ways.
+
+- **Given** a wall below the walker, **when** it steps down-right, **then**
+  it goes round by the right; with both ways walled it is refused.
+- **Given** a walker facing right, **when** it steps down-left, **then** it
+  faces left; facing down, it keeps facing down.
+
+Tests: `tests/walking/walker_test.gd::test_a_diagonal_step_goes_round_either_side_of_the_corner`,
+`tests/walking/walker_test.gd::test_a_diagonal_step_faces_aside_only_from_the_other_side`
+
+### MVE-010 A jump by any offset lands where the walker may stand, or does not start
+
+It faces the way it goes furthest; an offset of nothing is a hop in place.
+
+- **Given** a walker on (2, 2), **when** it jumps by (2, 1), **then** it
+  faces right and lands on (4, 3); a jump onto a wall or a walker does not
+  start.
+
+Tests: `tests/walking/walker_test.gd::test_a_jump_lands_where_it_may_stand_faces_its_longer_way_or_does_not_jump`
+
+### MVE-011 A walker passing walls goes through any tile of its map, never off it
+
+- **Given** a walker that passes walls, **when** it steps into a wall, then
+  off the map's edge, **then** the first goes and the second is refused.
+
+Tests: `tests/walking/walker_test.gd::test_passing_walls_goes_through_any_tile_on_the_map_not_off_it`
+
+### MVE-012 A ramp lifts a walker to a deck; walkers of two levels do not meet
+
+The walker is drawn at twice its level.
+
+- **Given** a ramp leading onto a deck, **when** a walker climbs it,
+  **then** it is on level 1, drawn at 2, and a walker below steps under it.
+
+Tests: `tests/walking/walker_test.gd::test_a_ramp_lifts_the_walker_and_its_z_index_and_levels_do_not_meet`
+
+### MVE-013 A walker `below` is drawn under its level's walkers; `on_top` over everything
+
+- **Given** a walker `below`, **when** it moves and changes level, **then**
+  it stays under that level's walkers; `on_top` puts it over all, whatever
+  `below` says.
+
+Tests: `tests/walking/walker_test.gd::test_a_walker_below_is_drawn_under_its_level_s_walkers_on_any_level_on_top_winning`
+
+### MVE-014 A walker's picture and shadow can be drawn away from its cell, its shadow hidden
+
+- **Given** a walker drawn 40 px up, **when** it jumps a ledge, **then** its
+  cell is unchanged and the arc rises from where it is drawn; its shadow
+  hidden mid-jump, it hides at once.
+
+Tests: `tests/walking/walker_test.gd::test_its_looks_and_shadow_move_apart_from_its_cell_and_its_shadow_may_hide`
+
+## Ledges and ice
+
+### MVE-015 A ledge is jumped its way in one step of two cells
+
+The picture rises in an arc and the shadow shows while the walker's node
+stays on the ground; it cannot be climbed back.
+
+- **Given** a ledge below a walker, **when** it steps down, **then** it
+  jumps, lands two cells on, and stepping back up is refused.
+
+Tests: `tests/walking/walker_test.gd::test_a_ledge_is_jumped_its_way_in_one_step_of_two_cells`
+
+### MVE-016 No landing, an edge before it, or a walker that does not jump: a ledge is a bump
+
+- **Given** a ledge with a wall beyond it, **when** a walker steps onto it,
+  **then** it bumps and stays; so does a walker whose `jumps` is off, and a
+  walker before a ledge behind an edge.
+
+Tests: `tests/walking/walker_test.gd::test_a_ledge_with_nowhere_to_land_or_a_walker_that_does_not_jump_bumps`,
+`tests/walking/walker_test.gd::test_a_ledge_behind_an_edge_is_not_jumped`
+
+### MVE-017 An open ledge is jumped its way, walked onto from its sides
+
+One with nowhere to land, off the map or onto someone is not walked onto;
+a walker that does not jump, or one on a deck above it, walks over it.
+
+- **Given** an open ledge, **when** a walker comes its way, **then** it
+  jumps; from the side, it walks onto it and cannot go down from there.
+- **Given** a deck over an open ledge, **when** a walker on the deck walks
+  over it, **then** it does not jump and stays on level 1.
+
+Tests: `tests/walking/walker_test.gd::test_a_ledge_open_on_its_near_side_is_jumped_its_way_and_walked_onto_from_the_sides`,
+`tests/walking/walker_test.gd::test_an_open_ledge_with_nowhere_to_land_or_someone_on_it_is_not_walked_onto`,
+`tests/walking/walker_test.gd::test_a_deck_over_an_open_ledge_is_walked_over`
+
+### MVE-018 Ice slides the walker straight, legs still, until it is stopped or off the ice
+
+Nothing is asked of its controller meanwhile; a walker whose `slides` is
+off walks on ice as anywhere.
+
+- **Given** three cells of ice before a wall, **when** a walker steps onto
+  the first, **then** it slides to the last, its legs still, asked nothing.
+- **Given** a single cell of ice, **when** a walker steps onto it, **then**
+  it slides off onto the cell beyond.
+
+Tests: `tests/walking/walker_test.gd::test_ice_slides_the_walker_straight_until_stopped_or_off_the_ice`,
+`tests/walking/walker_test.gd::test_a_walker_that_does_not_slide_walks_on_ice`,
+`tests/walking/walker_test.gd::test_feet_go_on_from_step_to_step_and_freeze_on_ice`
+
+## Animation
+
+### MVE-019 Each state plays its animation facing its way, or falls back on the walk
+
+`idle`, `walk`, `run`, `turn`, `jump`; a missing `idle` is the walk's first
+drawing, paused; a missing `run` is the walk, sped up with the pace. The
+`walker_animation` hook may name another state (a bike).
+
+- **Given** a walker with only `walk` animations, **when** it stands, then
+  runs, **then** it shows the walk's first drawing paused, then the walk at
+  double speed.
+
+Tests: `tests/walking/walker_test.gd::test_each_state_plays_its_animation_facing_the_right_way`,
+`tests/walking/walker_test.gd::test_missing_animations_fall_back_on_the_walk`,
+`tests/walking/walker_test.gd::test_the_animation_hook_names_another_state`
+
+### MVE-020 The feet carry on from step to step
+
+A turn or a run while stepping goes on with the same drawing.
+
+- **Given** a walker walking on, **when** a step ends and the next starts,
+  **then** its walk goes on with the drawing it showed.
+
+Tests: `tests/walking/walker_test.gd::test_feet_go_on_from_step_to_step_and_freeze_on_ice`,
+`tests/walking/walker_test.gd::test_a_turn_or_a_run_while_stepping_goes_on_with_the_same_foot`
+
+### MVE-021 A walk started from rest starts on a foot, the other one each time
+
+- **Given** a walker drawn from a character sheet, at rest, **when** it
+  steps, stops, then steps again, **then** the first step shows its second
+  drawing, the next its fourth.
+
+Tests: `tests/walking/walker_test.gd::test_a_step_from_rest_starts_on_a_foot_the_other_one_each_time`
+
+Why: the reference starts a walk on the standing drawing, so a character
+stopping between steps seemed to slide, frozen, at each step's start.
+
+### MVE-022 The `cadence` sets how fast the drawings go at each pace
+
+- **Given** a cadence of 6 drawings a second at pace 4 and 12 at pace 8,
+  **when** a walker runs at 8, **then** its sheet's 8 drawings a second
+  play at 12.
+
+Tests: `tests/walking/walker_test.gd::test_a_cadence_sets_how_fast_the_drawings_go_at_each_pace`
+
+Why: drawings twice as fast at twice the pace made a runner's legs flail;
+Studio's characters grow slower than their pace.
+
+### MVE-023 A new sheet goes on with the drawing shown, playing or not
+
+The player's look going from its walk's sheet to its run's keeps its
+animation, drawing and progress.
+
+- **Given** a sprite walking left on its fourth drawing, half through,
+  **when** it is given another sheet, **then** it still walks left on that
+  drawing, half through, playing.
+
+Tests: `tests/walking/character_sprite_test.gd::test_a_new_sheet_goes_on_with_the_drawing_shown_playing_or_not`
+
+### MVE-024 A walker `always_stepping` plays its walk standing too, at one cadence
+
+Still while it slides; it keeps its jump.
+
+- **Given** a walker always stepping, **when** it stands, runs, then
+  slides, **then** its walk plays at one speed, then stops on the ice.
+
+Tests: `tests/walking/walker_test.gd::test_a_walker_always_stepping_plays_its_walk_at_one_cadence_and_stills_it_on_ice`,
+`tests/walking/walker_test.gd::test_a_walker_always_stepping_keeps_its_jump`
+
+### MVE-025 A fixed direction keeps the facing; no walk animation glides
+
+- **Given** a walker of fixed direction facing down, **when** it turns and
+  steps left, **then** it still faces down.
+- **Given** a walker whose `walk_animation` is off, **when** it steps,
+  **then** it shows its standing drawing.
+
+Tests: `tests/walking/walker_test.gd::test_a_fixed_direction_keeps_its_facing_and_no_walk_animation_glides`
+
+### MVE-026 A character sheet gives a standing and a walking animation for each direction
+
+Four columns, rows down, left, right, up, at 8 drawings a second by
+default; the layout can change. Its feet stay on the foot line at any
+scale.
+
+- **Given** a 4 × 4 sheet, **when** it is given to a character sprite,
+  **then** it has `idle_<dir>` of one drawing and `walk_<dir>` of four, its
+  feet at the bottom of the cell.
+- **Given** a sprite with its sheet, **when** it is scaled 2, **then** its
+  feet are still 8 px below its origin.
+
+Tests: `tests/walking/character_sprite_test.gd::test_a_sheet_gives_idle_and_walk_for_each_row_feet_at_the_bottom_of_the_cell`,
+`tests/walking/character_sprite_test.gd::test_the_layout_can_change`,
+`tests/walking/character_sprite_test.gd::test_the_feet_stay_on_the_foot_line_at_any_scale`
+
+## The player
+
+### MVE-027 A tap turns the player; a hold walks
+
+- **Given** the player at rest, **when** Left is tapped, **then** the
+  player faces left without moving; **when** Down is held past
+  `hold_seconds`, **then** the player walks.
+
+Tests: `tests/walking/player_test.gd::test_a_tap_turns_and_a_hold_walks`
+
+### MVE-028 The last direction pressed wins; released, the one still held takes over
+
+- **Given** the player walking right, **when** Up is pressed too, **then**
+  the next step goes up; Up released, the player walks right again.
+
+Tests: `tests/walking/player_test.gd::test_held_directions_walk_on_and_the_last_pressed_wins_until_released`
+
+### MVE-029 The player runs while the run action is held, or always with `auto_run`
+
+Decided at each step.
+
+- **Given** `auto_run` on, **when** the player walks with Right alone,
+  **then** each step runs; off again, the next step walks.
+
+Tests: `tests/walking/player_test.gd::test_the_run_action_runs`,
+`tests/walking/player_test.gd::test_with_auto_run_walking_runs_the_run_action_not_held`
+
+### MVE-030 Nothing is read while a screen is open or a warp runs
+
+- **Given** a menu open, **when** Right is held, **then** the player neither
+  turns nor moves; the menu closed and no warp running, it walks.
+
+Tests: `tests/walking/player_test.gd::test_nothing_is_read_while_a_screen_is_open_or_a_warp_runs`
+
+### MVE-031 The `movement` config resets impossible values; an action missing from the input map is logged once
+
+- **Given** a walk pace of 0, **when** the config is read, **then** it is
+  reported and the pace is 4.
+- **Given** run bound to `dash`, an action Godot lacks, **when** the player
+  walks, **then** one warning is logged and the player only walks.
+
+Tests: `tests/walking/walker_test.gd::test_movement_config_resets_impossible_values_and_keeps_unset_actions`,
+`tests/walking/player_test.gd::test_an_action_missing_from_the_input_map_is_logged_once`,
+`tests/walking/scripted_walk_test.gd::test_wrong_options_and_config_are_logged`
+
+## Doors, warps and seams
+
+### MVE-032 A contact door takes the player through; a held key walks on into the new map
+
+- **Given** the player walking up onto a house's door, **when** the step
+  ends, **then** the player is on the house's mat, facing up, and still
+  walking.
+
+Tests: `tests/walking/player_test.gd::test_a_contact_door_warps_and_a_held_key_walks_on_into_the_new_map`
+
+### MVE-033 After a door, the way back is ignored while its key stays held
+
+- **Given** two stairs both taken by walking left, **when** the player
+  arrives on the second with Left held, **then** it does not go back until
+  Left is released and pressed again.
+
+Tests: `tests/walking/player_test.gd::test_the_way_back_is_ignored_while_its_key_stays_held`
+
+### MVE-034 An exit door is used by stepping off it its way, even toward a wall
+
+- **Given** the player on a mat whose way out is down, into a wall,
+  **when** it steps down, **then** it leaves for the town, facing down;
+  other ways are plain steps.
+
+Tests: `tests/walking/player_test.gd::test_an_exit_door_is_used_by_stepping_its_way_even_toward_a_wall`
+
+### MVE-035 A warp or a reload during a step ends it
+
+A warp puts the walker on its new cell and gives the old one back; a
+reload settles it on the cell it stands over.
+
+- **Given** the player mid-step, **when** a warp takes it to the town,
+  **then** it stands still on its arrival cell, the cell it went to free.
+
+Tests: `tests/walking/player_test.gd::test_a_warp_during_a_step_drops_it_and_gives_its_cell_back`,
+`tests/walking/player_test.gd::test_a_reload_during_a_step_settles_the_walker_where_it_was`
+
+### MVE-036 Crossing a seam keeps the player's facing, cell and drawing
+
+- **Given** the player walking down from a route into a linked island,
+  **when** it crosses, **then** it is in the island's entities, on its cell
+  there, facing down, on the same drawing.
+
+Tests: `tests/walking/player_test.gd::test_crossing_a_seam_keeps_facing_cell_and_animation`
+
+## The camera
+
+### MVE-037 In a map without links the camera stays in the map, centring it where it is narrow
+
+Its limits change on arrival, under the transition.
+
+- **Given** a room half as wide as the view, **when** the player arrives,
+  **then** the camera stops at its top and bottom and centres it across.
+
+Tests: `tests/walking/camera_test.gd::test_the_camera_stays_in_a_room_and_centres_it_where_it_is_narrow`,
+`tests/walking/camera_test.gd::test_the_limits_change_on_arrival_under_the_transition`
+
+### MVE-038 On linked maps, or a map without a size, the camera has no limits
+
+- **Given** a map linked to another, **when** the player is on it, **then**
+  the camera follows anywhere.
+
+Tests: `tests/walking/camera_test.gd::test_the_camera_is_free_on_linked_maps_and_maps_without_a_size`
+
+## Characters moving by themselves
+
+### MVE-039 A wanderer keeps to its area, its tiles or the cells a layer draws
+
+Always within its own map, wherever that map is shown, never into a
+neighbour.
+
+- **Given** a wanderer keeping to grass, **when** it wanders a minute,
+  **then** every cell it stood on is grass.
+- **Given** a wanderer on a map shown beside a neighbour, **when** it
+  wanders, **then** it never steps into the neighbour.
+
+Tests: `tests/walking/characters_test.gd::test_a_wanderer_keeps_to_its_area`,
+`tests/walking/characters_test.gd::test_a_wanderer_keeps_to_its_tiles`,
+`tests/walking/characters_test.gd::test_a_wanderer_keeps_to_the_cells_a_layer_draws`,
+`tests/walking/characters_test.gd::test_a_wanderer_keeps_to_its_map_and_area_wherever_the_map_is_shown`,
+`tests/walking/characters_test.gd::test_a_wanderer_never_walks_into_a_neighbour_shown_beside_its_map`
+
+### MVE-040 A wanderer never steps onto a ledge or onto ice
+
+It would leave its area with no way back.
+
+- **Given** a wanderer boxed by walls, a ledge and ice, **when** it wanders,
+  **then** it never leaves its cell.
+
+Tests: `tests/walking/characters_test.gd::test_a_wanderer_never_steps_onto_a_ledge_or_ice`
+
+### MVE-041 A wanderer waits its pause, and may only turn
+
+- **Given** a wanderer of pause 1 s that never steps, **when** 0.9 s pass,
+  **then** it has not turned; later it turns and stays on its cell.
+
+Tests: `tests/walking/characters_test.gd::test_a_wanderer_waits_its_pause_and_may_only_turn`
+
+### MVE-042 A patrol walks its route in straight lines and loops
+
+Its route is in cells of its own map; a point off the map is skipped and
+logged once.
+
+- **Given** a route (5, 5), (8, 5), (8, 7), **when** the patrol walks,
+  **then** it goes right, down, back left along row 7, up to (5, 5), and
+  again.
+
+Tests: `tests/walking/characters_test.gd::test_a_patrol_walks_its_route_in_straight_lines_and_loops`,
+`tests/walking/characters_test.gd::test_a_route_is_in_cells_of_the_map_wherever_it_is_shown`,
+`tests/walking/characters_test.gd::test_a_route_point_off_the_map_is_skipped_and_logged_once`
+
+### MVE-043 A patrol waits while someone is in its way, without bumping
+
+- **Given** a walker on its route, **when** the patrol reaches it, **then**
+  it waits facing it, never bumping, and goes on once the way is clear.
+
+Tests: `tests/walking/characters_test.gd::test_a_patrol_waits_while_someone_is_in_the_way`
+
+### MVE-044 Nobody moves by themselves while a screen is open, a warp runs or the player is held
+
+The `movement` config's `still_during_dialogue` off lets them move; the
+traveller's controller is always asked.
+
+- **Given** a wanderer, **when** a menu is open, a warp runs, or the player
+  reads a sign, **then** it stays; the sign done, it wanders again.
+
+Tests: `tests/walking/characters_test.gd::test_nobody_moves_by_themselves_during_a_screen_a_warp_or_an_interaction`,
+`tests/walking/characters_test.gd::test_characters_may_move_during_dialogue_if_the_config_says_so`,
+`tests/walking/characters_test.gd::test_the_traveller_is_always_asked_its_moves`
+
+## Moving by script
+
+### MVE-045 A scripted walk takes each step in turn and answers true once done
+
+It may back away or run; the walker's controller waits meanwhile, and a
+screen open does not stop it.
+
+- **Given** a walk right, right, up, **when** it runs, **then** the walker
+  ends on (7, 4) facing up, and the walk answers true.
+
+Tests: `tests/walking/scripted_walk_test.gd::test_a_walk_takes_each_step_in_turn_and_returns_true`,
+`tests/walking/scripted_walk_test.gd::test_a_walk_may_back_away_or_run`,
+`tests/walking/scripted_walk_test.gd::test_the_controller_waits_during_a_walk_and_dialogue_does_not_stop_it`
+
+### MVE-046 A taken cell is waited for, then given up after `patience`; `skip_blocked` skips it
+
+No bump meanwhile.
+
+- **Given** a walker in the way for good, **when** a walk heads there,
+  **then** it waits 2 s and answers false.
+- **Given** `skip_blocked`, **when** the first step is taken, **then** it
+  is skipped and the walk goes on.
+
+Tests: `tests/walking/scripted_walk_test.gd::test_a_taken_cell_is_waited_for_then_given_up`,
+`tests/walking/scripted_walk_test.gd::test_skip_blocked_skips_a_taken_cell`
+
+### MVE-047 A scripted walk is cut short by another walk, by freeing or by a warp
+
+The caller always resumes, with false.
+
+- **Given** a walk under way, **when** another walk is given to the same
+  walker, **then** the first answers false.
+
+Tests: `tests/walking/scripted_walk_test.gd::test_a_walk_is_cut_short_by_another_walk_by_freeing_or_by_a_warp`
+
+### MVE-048 `walk_to` finds its way round walls and over ledges
+
+Characters do not block the search; a ledge with nowhere to land is gone
+round.
+
+- **Given** a wall between a walker and its target, **when** it walks to
+  the target, **then** it goes round and arrives.
+- **Given** a ledge in a fence, **when** a walker walks to a cell below,
+  **then** it jumps the ledge.
+
+Tests: `tests/walking/scripted_walk_test.gd::test_walk_to_finds_its_way_around_walls_and_over_ledges`,
+`tests/walking/scripted_walk_test.gd::test_walk_to_jumps_a_ledge_open_on_its_near_side`,
+`tests/walking/scripted_walk_test.gd::test_walk_to_goes_round_a_ledge_with_nowhere_to_land`,
+`tests/walking/scripted_walk_test.gd::test_characters_do_not_block_a_path_search`
+
+### MVE-049 `walk_to` gives up without a path within `path_cells`
+
+- **Given** a target walled in, or one beyond 30 cells searched, **when** a
+  walker walks to it, **then** it answers false and has not moved.
+
+Tests: `tests/walking/scripted_walk_test.gd::test_walk_to_gives_up_without_a_path_within_path_cells`
+
+### MVE-050 `turn_toward` faces along the axis the other is furthest on
+
+- **Given** someone three cells right and one up, **when** a walker turns
+  toward them, **then** it faces right.
+
+Tests: `tests/walking/scripted_walk_test.gd::test_turn_toward_faces_along_the_longer_axis`
+
+## Talking
+
+### MVE-051 A character turns toward the player, speaks, then turns back
+
+Its speaker's name and colour show beside the box; one whose `turns` is
+off keeps its facing.
+
+- **Given** Alix facing left, **when** the player talks to it, **then** it
+  faces the player, says its text with its name, and faces left again once
+  closed.
+
+Tests: `tests/dialogue/talk_test.gd::test_a_character_turns_toward_the_player_speaks_then_turns_back`,
+`tests/dialogue/talk_test.gd::test_a_character_that_does_not_turn_keeps_its_facing`
+
+### MVE-052 A character walking is talked to on the cell it walks into, after its step
+
+The cell it leaves does not talk.
+
+- **Given** a character stepping in front of the player, **when** the
+  player talks mid-step, **then** it ends its step, then turns and speaks.
+
+Tests: `tests/dialogue/talk_test.gd::test_a_walking_character_is_talked_to_on_the_cell_it_walks_into_after_its_step`,
+`tests/dialogue/talk_test.gd::test_the_cell_a_character_leaves_does_not_talk`
+
+### MVE-053 A character talking does not move by itself, and does not turn back if a script turned it
+
+- **Given** a character turned by a script while it speaks, **when** the
+  box closes, **then** it keeps the script's facing.
+
+Tests: `tests/dialogue/talk_test.gd::test_a_character_moved_or_turned_meanwhile_does_not_turn_back`,
+`tests/dialogue/talk_test.gd::test_its_controller_waits_while_it_talks`
+
+## Cells that react
+
+### MVE-054 A trigger runs where a step of the traveller ends, and holds the player at once
+
+A held key starts no other step until it returns.
+
+- **Given** a trigger two cells ahead, **when** the player walks on with Up
+  held, **then** it stops on the trigger, which runs once; once the trigger
+  returns, the player walks on.
+
+Tests: `tests/walking/trigger_test.gd::test_a_trigger_runs_where_a_step_ends_and_holds_the_player_at_once`
+
+### MVE-055 A turn, a scripted walk, a trigger switched off, or a warp's arrival trigger nothing
+
+- **Given** a trigger on the arrival point of a warp, **when** the player
+  arrives, **then** it does not run and the player is free.
+
+Tests: `tests/walking/trigger_test.gd::test_turning_a_scripted_walk_or_a_disabled_trigger_do_nothing`,
+`tests/walking/trigger_test.gd::test_arriving_by_a_warp_does_nothing`
+
+### MVE-056 A slide ends on a trigger; a jump triggers where it lands
+
+- **Given** a trigger in the middle of an icy run, **when** the player
+  slides onto it, **then** the slide ends there and it runs.
+
+Tests: `tests/walking/trigger_test.gd::test_a_slide_ends_on_a_trigger`,
+`tests/walking/trigger_test.gd::test_a_jump_triggers_where_it_lands`
+
+### MVE-057 A guard steps in as the player backs away, speaks, then goes back to its post
+
+Both move in the same frame; the way into the passage is ignored while
+its key stays held.
+
+- **Given** a guarded passage, **when** the player walks onto it, **then**
+  the player backs off facing it, the guard steps in, says its text facing
+  the player, then returns to its post facing as before.
+
+Tests: `tests/walking/trigger_test.gd::test_a_guard_steps_in_as_the_player_backs_away_speaks_and_goes_back`
+
+### MVE-058 The player always gets control back from a guarded passage
+
+No room to back away: the guard speaks from its post. No guard, or one
+freed on the way: the text is said all the same.
+
+- **Given** a passage with no guard, **when** the player steps on it,
+  **then** its text is said and the player is free once it closes.
+
+Tests: `tests/walking/trigger_test.gd::test_a_player_that_cannot_back_away_hears_the_guard_from_its_post`,
+`tests/walking/trigger_test.gd::test_without_a_guard_or_with_one_freed_the_text_is_said_and_the_player_freed`
+
+## Followers
+
+### MVE-059 A follower joins hidden on the traveller's cell and shows on the first step
+
+It is `through`: it blocks no one.
+
+- **Given** a follower added, **when** the player starts a step, **then**
+  it shows, still on the player's old cell.
+
+Tests: `tests/walking/followers_test.gd::test_it_waits_hidden_on_the_travellers_cell_and_shows_on_the_first_step`
+
+### MVE-060 A follower replays its leader's last step, in the same frame and as long
+
+The same kind of step: running, a change of level; at rest it faces its
+leader.
+
+- **Given** the player having stepped right, **when** it steps down,
+  **then** the follower steps right into the cell the player left, at the
+  same progress, and faces down once still.
+
+Tests: `tests/walking/followers_test.gd::test_it_replays_the_leaders_last_step_in_the_same_frame_and_as_long`,
+`tests/walking/followers_test.gd::test_processed_by_the_tree_it_keeps_to_its_leaders_step`,
+`tests/walking/followers_test.gd::test_running_is_replayed_running`,
+`tests/walking/followers_test.gd::test_a_change_of_level_is_replayed`
+
+### MVE-061 Behind a ledge a follower waits, then jumps it in an arc in its leader's step time
+
+- **Given** the player jumping a ledge, **when** it takes its next step,
+  **then** the follower jumps the two cells in an arc, its shadow shown, as
+  long as that step.
+
+Tests: `tests/walking/followers_test.gd::test_a_ledge_is_waited_behind_then_jumped_in_an_arc_in_the_leaders_step_time`
+
+### MVE-062 A slide is replayed with legs still, all down the line
+
+- **Given** a line of two behind a player sliding on ice, **when** the
+  second replays that step, **then** its walk is still.
+
+Tests: `tests/walking/followers_test.gd::test_a_slide_is_replayed_legs_still`,
+`tests/walking/followers_test.gd::test_a_slide_is_replayed_legs_still_all_down_the_line`
+
+### MVE-063 Nothing stops a follower; its leader walks back through it
+
+- **Given** tiles refusing followers and a character stepping into the
+  follower's way, **when** the player walks on, **then** the follower still
+  replays each step; the player turning back walks through it.
+
+Tests: `tests/walking/followers_test.gd::test_nothing_stops_it_and_the_leader_walks_back_through_it`,
+`tests/walking/followers_test.gd::test_a_character_in_the_way_does_not_stop_it`
+
+### MVE-064 A turn, a bump or an exit door does not move a follower
+
+- **Given** the player bumping a wall, **when** frames pass, **then** the
+  follower stays where it is, facing as it was.
+
+Tests: `tests/walking/followers_test.gd::test_a_turn_or_a_bump_does_not_move_it`,
+`tests/walking/followers_test.gd::test_an_exit_door_does_not_move_it_and_a_map_leaving_does_not_take_it`
+
+### MVE-065 A line unfolds one by one, each drawn over the next; people first, the Pokémon last
+
+One joining waits hidden while the others walk on.
+
+- **Given** a line of three, **when** the player takes four steps,
+  **then** the first shows on the first step, the second on the next, and
+  they end one cell apart.
+
+Tests: `tests/walking/followers_test.gd::test_a_line_of_three_unfolds_step_by_step_the_first_drawn_over_the_next`,
+`tests/walking/followers_test.gd::test_one_joining_leaves_the_others_walking`,
+`tests/walking/followers_pokemon_test.gd::test_the_engines_pokemon_shows_its_sheet_stepping_at_the_end_of_the_line`
+
+### MVE-066 Removed, a follower ends its step and leaves the line and the map, not freed; freed, the line closes up
+
+- **Given** a line of two, **when** the first is freed, **then** the second
+  follows the player and `line_changed` is emitted once.
+
+Tests: `tests/walking/followers_test.gd::test_removed_it_leaves_the_line_and_the_map_unfreed`,
+`tests/walking/followers_test.gd::test_removed_mid_step_it_ends_its_step_and_shows`,
+`tests/walking/followers_test.gd::test_a_follower_freed_leaves_the_line_which_closes_up`
+
+### MVE-067 Out of place, a follower waits hidden on its leader's cell and level
+
+Put elsewhere as its leader steps, it shows on the cell its leader
+leaves; while a script walks it, it replays nothing, and is out of place
+after.
+
+- **Given** the player put elsewhere by a scene, **when** both stand still,
+  **then** the follower is hidden on the player's cell, and shows on the
+  next step.
+
+Tests: `tests/walking/followers_test.gd::test_out_of_place_it_waits_on_its_leaders_cell`,
+`tests/walking/followers_test.gd::test_waiting_on_its_leaders_cell_it_takes_its_level`,
+`tests/walking/followers_test.gd::test_put_elsewhere_as_its_leader_steps_it_shows_on_the_cell_its_leader_leaves`,
+`tests/walking/followers_test.gd::test_while_a_script_walks_it_it_replays_nothing_then_waits_on_its_leaders_cell`,
+`tests/walking/followers_test.gd::test_a_script_taking_over_mid_replay_walks_it_at_its_own_pace`
+
+### MVE-068 The line goes with the traveller, never with a map
+
+A warp puts it hidden on the traveller's cell; a seam carries it on in
+step; a reload, back to the title, or a neighbour dropped does not take
+it.
+
+- **Given** a follower behind the player, **when** the player goes through
+  a house's door, **then** the follower is in the house, hidden on the
+  player's cell.
+
+Tests: `tests/walking/followers_test.gd::test_a_warp_puts_the_line_on_the_new_map_hidden_on_the_travellers_cell`,
+`tests/walking/followers_test.gd::test_crossing_a_seam_carries_the_line_on_in_step`,
+`tests/walking/followers_test.gd::test_the_line_survives_a_reload_and_the_title`,
+`tests/walking/followers_test.gd::test_a_neighbour_dropped_on_a_crossing_does_not_take_the_line`,
+`tests/walking/followers_test.gd::test_an_exit_door_does_not_move_it_and_a_map_leaving_does_not_take_it`
+
+### MVE-069 `enabled` and the `followers_shown` hook keep the line off a map
+
+- **Given** a hook saying no for the map, **when** a follower is added,
+  **then** it is not on the map.
+
+Tests: `tests/walking/followers_test.gd::test_the_hook_and_enabled_keep_the_line_off_the_map`
+
+### MVE-070 A follower is talked to like any character
+
+- **Given** a follower with a `WgTalk`, **when** the player faces it,
+  **then** its talk is what is found there.
+
+Tests: `tests/walking/followers_test.gd::test_it_is_talked_to_like_any_character`
+
+### MVE-071 The line's Pokémon shows its form's walking picture, always stepping, leaving no prints
+
+Form, shiny and female pick the picture; a form the species lacks is
+form 0. A new Pokémon takes the place of the one following.
+
+- **Given** Vulpix followed shiny and female, **when** it is made,
+  **then** its sheet is the shiny female picture, at 6 drawings a second.
+
+Tests: `tests/walking/followers_pokemon_test.gd::test_the_engines_pokemon_shows_its_sheet_stepping_at_the_end_of_the_line`,
+`tests/walking/followers_pokemon_test.gd::test_the_form_shiny_and_female_pick_their_pictures`,
+`tests/walking/followers_pokemon_test.gd::test_a_new_pokemon_takes_the_place_of_the_one_following_which_is_freed`
+
+### MVE-072 An unknown species, or one with no walking picture, is logged and nobody follows
+
+- **Given** a Pokémon following, **when** `missingno` is asked to follow,
+  **then** an error is logged and the line is empty.
+
+Tests: `tests/walking/followers_pokemon_test.gd::test_an_unknown_species_or_one_without_a_sheet_is_logged_and_nobody_follows`
+
+### MVE-073 A game's scene makes the Pokémon; one whose root is no follower is logged
+
+- **Given** a game's scene scaled 0.9, **when** a Pokémon follows, **then**
+  it is that scene, dressed with the species' sheet.
+
+Tests: `tests/walking/followers_pokemon_test.gd::test_a_games_scene_and_its_own_dressing`
+
+### MVE-074 With `follow_party`, the party's first able to fight follows, as the party changes
+
+Off by default; an egg or a fainted Pokémon is passed over; saved.
+
+- **Given** `follow_party` on, **when** the first two fall out (an egg, a
+  fainted one), **then** the third follows; all out, nobody follows.
+
+Tests: `tests/walking/followers_pokemon_test.gd::test_following_the_party_s_first_alive_off_by_default_and_saved`
+
+### MVE-075 The line is saved, and put back hidden on the player's cell
+
+`enabled`, the Pokémon and the people's scenes, restored before the map;
+where they stand is not saved. One made in code is not saved, and logged.
+A new game empties the line and turns following on.
+
+- **Given** a friend's scene and a Pokémon following, **when** the game is
+  saved and loaded, **then** both follow again, the Pokémon hidden on the
+  player's cell.
+
+Tests: `tests/walking/followers_pokemon_test.gd::test_the_part_saves_the_line_and_puts_it_back_hidden`,
+`tests/walking/followers_pokemon_test.gd::test_a_new_game_empties_the_line_and_turns_following_on`,
+`tests/walking/followers_pokemon_test.gd::test_the_line_is_put_back_on_the_player_s_cell_hidden`,
+`tests/walking/followers_test.gd::test_followers_are_left_out_of_the_map_part`,
+`tests/save/save_test.gd::test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_told`
+
+## Tall grass
+
+### MVE-076 Tall grass is drawn over the legs of whoever stands in it
+
+The front strips are built once, among the map's entities, on the tufts'
+cells.
+
+- **Given** a map with two tufts, **when** it loads, twice, **then** one
+  front layer is among its entities, y-sorted, on those two cells.
+
+Tests: `tests/life/tall_grass_test.gd::test_the_front_strips_are_built_among_the_entities_on_the_tufts_cells`,
+`tests/life/tall_grass_test.gd::test_a_new_map_gets_its_own_front_strips_once_the_old_map_is_gone`
+
+### MVE-077 A tuft rustles as a walker comes halfway into it, once while rustling
+
+Off the grass nothing rustles; a walker whose `rustles` is off, or
+hidden, leaves it alone; a rustle whose map is gone is dropped.
+
+- **Given** a walker stepping into a tuft, **when** it is halfway, **then**
+  the tuft goes through its rustle, its front strip too, and stands again.
+
+Tests: `tests/life/tall_grass_test.gd::test_a_walker_entering_makes_the_tuft_rustle_then_stand_again`,
+`tests/life/tall_grass_test.gd::test_it_rustles_halfway_into_the_cell_and_once_while_rustling`,
+`tests/life/tall_grass_test.gd::test_a_cell_without_grass_never_rustles`,
+`tests/life/tall_grass_test.gd::test_a_walker_that_rustles_nothing_or_is_hidden_leaves_the_tuft_alone`,
+`tests/life/tall_grass_test.gd::test_a_rustle_whose_map_is_gone_is_dropped`
+
+## Footprints
+
+### MVE-078 Leaving sand leaves a pair of prints, one foot each side, the leading foot changing each step
+
+Halfway through the step, above the ground layer; each walker has its own
+leading foot.
+
+- **Given** a walker on sand, **when** it steps twice, **then** two pairs
+  lie on the cells it left, zigzagging.
+
+Tests: `tests/life/footprints_test.gd::test_leaving_sand_leaves_a_pair_each_side_of_the_way_above_the_ground`,
+`tests/life/footprints_test.gd::test_the_leading_foot_changes_each_step_for_each_walker`
+
+### MVE-079 A print holds for half its life, then fades, even once its walker is gone
+
+- **Given** a print of 1 s life, **when** its walker is freed and 0.75 s
+  pass, **then** it is half as dark; at 1 s it is gone.
+
+Tests: `tests/life/footprints_test.gd::test_a_print_holds_for_half_its_life_then_fades_even_without_its_walker`,
+`tests/life/footprints_test.gd::test_prints_gone_with_their_map_leave_at_the_next_advance`
+
+### MVE-080 No prints off sand, under a jetty, after a jump, or from a walker hidden or leaving none
+
+The tile drawn on top decides.
+
+- **Given** a jetty over sand, **when** a walker steps off it, **then** no
+  print is left.
+
+Tests: `tests/life/footprints_test.gd::test_no_prints_off_sand_under_a_jetty_after_a_jump_or_without_the_data`,
+`tests/life/footprints_test.gd::test_no_prints_from_a_walker_that_leaves_none_or_is_hidden`
+
+### MVE-081 The `footprints` config's picture gives each print its direction and foot
+
+A missing picture is reported once and an oval drawn; impossible values
+are reset.
+
+- **Given** a picture of eight prints, **when** a walker steps down, up,
+  left and right, **then** each pair takes its direction's two cells.
+
+Tests: `tests/life/footprints_test.gd::test_the_configs_picture_gives_each_print_its_direction_and_foot`,
+`tests/life/footprints_test.gd::test_a_missing_picture_is_reported_once_and_the_oval_drawn`,
+`tests/life/footprints_test.gd::test_a_wrong_config_is_corrected`
+
+## Reflections
+
+### MVE-082 Over water, a walker shows its picture flipped and tinted, above the water layer
+
+It follows the drawing shown, a sprite's region too, and sways a pixel
+four times a second.
+
+- **Given** a walker standing above water, **when** frames pass, **then**
+  its reflection is its current drawing upside down, pale blue, swaying.
+
+Tests: `tests/life/reflections_test.gd::test_the_reflection_is_the_picture_flipped_and_tinted_above_the_water_layer`,
+`tests/life/reflections_test.gd::test_it_sways_a_pixel_four_times_a_second`,
+`tests/life/reflections_test.gd::test_a_sprite_with_a_region_and_a_walker_gone`
+
+### MVE-083 A reflection shows only on water: cut at a bank, rising into view through a step
+
+Only the columns over water show, the widest run winning; a column whose
+water meets neither side's starts a run of its own.
+
+- **Given** one cell of water below a walker, then a bank, **when** it is
+  drawn, **then** the reflection is cut at the bank.
+
+Tests: `tests/life/reflections_test.gd::test_a_bank_cuts_the_reflection_and_it_rises_into_view_through_a_step`,
+`tests/life/reflections_test.gd::test_a_reflection_starting_in_the_water_shows_whole`,
+`tests/life/reflections_test.gd::test_only_the_columns_over_water_show_and_a_flipped_picture_is_cut_its_way`,
+`tests/life/reflections_test.gd::test_the_widest_run_of_columns_over_water_wins`
+
+### MVE-084 No reflection under a jetty, off water, or for a walker hidden or that does not reflect
+
+A walker on another map gets a new one there.
+
+- **Given** a jetty over the water, **when** the walker stands above it,
+  **then** it shows no reflection.
+
+Tests: `tests/life/reflections_test.gd::test_no_reflection_under_a_jetty_off_water_or_for_a_walker_hidden_or_that_does_not_reflect`,
+`tests/life/reflections_test.gd::test_a_walker_on_another_map_gets_a_new_reflection_there`
+
+## Pokémon flying
+
+### MVE-085 A flying Pokémon beats its wings in the row of its way, above its shadow
+
+- **Given** a flyer heading left, **when** time passes, **then** it shows
+  the left row, its two wing drawings by turns, 14 px up, its shadow
+  under it.
+
+Tests: `tests/life/flyer_test.gd::test_its_picture_beats_its_wings_in_the_row_of_its_way_above_its_shadow`
+
+### MVE-086 It flies straight legs within its zone, never turning back unless cornered, hovering between
+
+A zone of one cell keeps it hovering.
+
+- **Given** a zone of 5 × 5, **when** it flies a while, **then** each leg
+  is one to three cells, straight, inside the zone, never back the way it
+  came.
+
+Tests: `tests/life/flyer_test.gd::test_it_flies_straight_legs_within_its_zone_never_turning_back_and_hovers_between`,
+`tests/life/flyer_test.gd::test_cornered_in_a_corridor_it_turns_back_and_a_single_cell_keeps_it_hovering`
+
+### MVE-087 Carried by the wind, it crosses its zone and comes back from the other side
+
+Never stopping, its pace and its row waving; a flock of one seed keeps
+its gap, each bobbing its own way.
+
+- **Given** a flyer drifting east, **when** it passes a cell and a half
+  beyond the zone, **then** it comes back a cell and a half before the
+  west edge.
+
+Tests: `tests/life/flyer_test.gd::test_carried_by_the_wind_it_crosses_its_zone_and_comes_back_from_the_other_side`,
+`tests/life/flyer_test.gd::test_a_flock_of_one_seed_keeps_its_gap_each_bobbing_its_own_way`
+
+### MVE-088 It cries near the player, never during a message, trying again soon after
+
+- **Given** a message open as the flyer's cry comes, **when** it closes,
+  **then** the cry plays a second after, at its volume.
+
+Tests: `tests/life/flyer_test.gd::test_it_cries_over_the_player_never_during_a_message_and_tries_again_soon`
+
+### MVE-089 Its shadow turns turquoise over water
+
+Not over a jetty.
+
+- **Given** a flyer over a water cell, **when** it is drawn, **then** its
+  shadow is dark turquoise; over land or a jetty, translucent black.
+
+Tests: `tests/life/flyer_test.gd::test_its_shadow_turns_turquoise_over_water`
+
+### MVE-090 A twinkle swells and pales by turns around its scene's size and opacity
+
+- **Given** a twinkle of size 2, **when** it beats a minute, **then** it
+  goes from about 0.65 to about 1.35 of that size, and down to about 0.35
+  of its opacity.
+
+Tests: `tests/life/twinkle_test.gd::test_it_swells_and_pales_around_the_scenes_size_and_opacity`,
+`tests/life/twinkle_test.gd::test_its_beat_follows_its_period`
+
+## The place's banner
+
+### MVE-091 A zone is found registered, else in its folder, else from a source
+
+An unknown one is logged and null.
+
+- **Given** Town registered, Lake in `zones/`, Sea from a source, **when**
+  each is asked for, **then** each is found; `moon` is null and logged.
+
+Tests: `tests/maps/zones_test.gd::test_zones_registered_then_the_folder_s_then_a_source_s`
+
+### MVE-092 Arriving in a zone shows its name once the map is uncovered
+
+The banner is off the screens' stack, under every screen, and takes no
+mouse; under the title's fade, it waits for the fade to close.
+
+- **Given** the title's fade still open, **when** the player arrives in
+  Town, **then** nothing shows until the fade closes, then "Town".
+
+Tests: `tests/maps/zones_test.gd::test_arriving_in_a_zone_shows_its_banner_once_the_map_is_uncovered`,
+`tests/maps/zones_test.gd::test_under_the_titles_fade_it_waits_for_the_fade_to_close`
+
+### MVE-093 The banner slides down, stays, then slides up
+
+- **Given** a banner shown, **when** 0.3 s, then 2.2 s, then 0.3 s pass,
+  **then** it is down, then starts up, then hidden.
+
+Tests: `tests/maps/zones_test.gd::test_the_banner_slides_down_stays_and_slides_up`
+
+### MVE-094 Only a new name shows; a zone without a name or data shows nothing
+
+A new name while one shows slides it in again; a zone that shows no
+banner is still the place's name.
+
+- **Given** the player going from Town to its house, upstairs, a cave
+  with no name, then back to Town, **when** each map is reached, **then**
+  "Town" was shown once.
+
+Tests: `tests/maps/zones_test.gd::test_only_a_new_name_shows_and_a_zone_without_one_shows_nothing`,
+`tests/maps/zones_test.gd::test_a_zone_that_shows_no_banner_keeps_its_name_for_the_place`
+
+Why: the reference shows the banner on each change of zone, again for
+two zones of one name; the main games show it when the name changes.
+
+### MVE-095 Crossing into a linked map of another zone shows it at once; back at the title, the next map shows it again
+
+- **Given** Town linked to Wood, **when** the player crosses, **then**
+  "Wood" shows at once.
+
+Tests: `tests/maps/zones_test.gd::test_crossing_into_a_linked_map_of_another_zone_shows_it_at_once`,
+`tests/maps/zones_test.gd::test_back_at_the_title_the_first_map_shows_it_again`
+
+### MVE-096 A game's banner draws its own styles; a wrong scene is logged
+
+- **Given** a game's banner, **when** the player arrives in Wood, **then**
+  it is asked to draw the style `forest` with the name "Wood".
+
+Tests: `tests/maps/zones_test.gd::test_a_games_banner_draws_its_styles_and_a_wrong_scene_is_logged`
