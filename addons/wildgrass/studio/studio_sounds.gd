@@ -19,6 +19,8 @@ const ROLES: Dictionary[String, String] = {
 	"receiveKeyItem": "key_item",
 	"baseWildBattle": "wild_battle",
 	"baseWildDefeat": "wild_victory",
+	"baseTrainerBattle": "trainer_battle",
+	"baseTrainerDefeatBattle": "trainer_victory",
 	"sendingBall": "send_out",
 	"openingBall": "ball_open",
 	"backBall": "recall",

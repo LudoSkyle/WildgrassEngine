@@ -137,6 +137,7 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | `stat`, `status` | a stage changes; a status is given, or cured (`what` empty) |
 | `experience`, `level`, `learn` | experience gained; a level (`values`: stats `before` and `after`); a move to learn with four known |
 | `throw`, `caught` | a ball (`values`: `shakes`, `caught`, `critical`, `blocked`); the foe caught |
+| `trainer` | the trainer's picture (`what`: `in` as the battle starts, `out` before its first Pokémon, `back` at the end); no `battler` |
 | `ability`, `item` | an ability's or a held item's banner |
 | `form` | a Pokémon changes form (Schooling) |
 

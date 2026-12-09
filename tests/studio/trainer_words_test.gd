@@ -1,8 +1,9 @@
 extends GdUnitTestSuite
 
-# A trainer's battle words in Studio's lines (feature 33, steps 7a and 7b): its
-# class and its name, one code in French, its plural branches said for one
-# trainer; the money's lines.
+# A trainer's battle in a Studio project (feature 33, steps 7a to 7c): its
+# words in Studio's lines, its class and its name, one code in French, its
+# plural branches said for one trainer, the money's lines; its musics from
+# Studio's sound design.
 
 const EngineWords := preload("res://tests/support/engine_words.gd")
 const World := preload("res://tests/support/walking_world.gd")
@@ -82,3 +83,25 @@ func test_a_trainer_s_words_name_its_class_and_name_said_for_one_in_french() -> 
 		_world.texts.language = ["en", "fr"][language]
 		for key: String in expected:
 			assert_str(_world.texts.label(key, values)).is_equal(expected[key][language])
+
+
+func test_a_trainer_s_battle_and_victory_musics_are_studio_s_sound_design_s() -> void:
+	_world.sandbox.write_json(
+		"Data/configs/sound_design_config.json",
+		{
+			"klass": "Configs::Project::SoundDesign",
+			"backgroundMusic":
+			{
+				"baseTrainerBattle": {"name": "audio/bgm/trainer.ogg", "volume": 90, "pitch": 100},
+				"baseTrainerDefeatBattle": {"name": "audio/bgm/beaten.ogg"}
+			}
+		}
+	)
+	_studio = StudioProject.install(_world)
+	var sounds := _world.audio.config().sounds
+	var root := _world.sandbox.root
+	assert_that(sounds["trainer_battle"]).is_equal(
+		{"kind": "music", "name": root + "audio/bgm/trainer.ogg", "volume": 90.0, "pitch": 100.0}
+	)
+	assert_str(sounds["trainer_victory"]["name"]).is_equal(root + "audio/bgm/beaten.ogg")
+	assert_str(sounds["trainer_victory"]["kind"]).is_equal("music")

@@ -74,6 +74,10 @@ stretch_mode = 6
 position = Vector2(242, 138)
 centered = false
 
+[node name="Trainer" type="Sprite2D" parent="."]
+position = Vector2(242, 138)
+centered = false
+
 [node name="Own" type="Sprite2D" parent="."]
 position = Vector2(78, 184)
 centered = false

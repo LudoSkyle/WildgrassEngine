@@ -9,7 +9,8 @@ extends RefCounted
 ## level gained it does not know); `throw` (`what` the ball, `values` its
 ## `shakes`, and `caught`, `critical`, `blocked`), `caught` (the foe caught,
 ## step 4); `ability` and `item` (`what` the ability or item: its banner,
-## step 6).
+## step 6); `trainer` (`what`: `in` as the battle starts, `out` before its
+## first Pokémon, `back` at the end: its picture, step 7c).
 var kind: StringName = &"message"
 ## The battler concerned; null for a message about none.
 var battler: WgBattler

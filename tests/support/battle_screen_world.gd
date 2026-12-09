@@ -22,6 +22,8 @@ var picture: Texture2D
 var nickname := ""
 ## How many Pokédex entries showed.
 var entries := 0
+## Called with the battle screen as it opens, before it says anything.
+var opened := Callable()
 ## The suite the world is built for: `play` asserts and waits through it.
 var _suite: GdUnitTestSuite
 
@@ -102,6 +104,8 @@ func run(starting: Callable) -> StringName:
 		var top := screens.top()
 		if top is WgBattleScreen and not connected:
 			(top as WgBattleScreen).said.connect(func(text: String) -> void: heard.append(text))
+			if opened.is_valid():
+				opened.call(top)
 			connected = true
 		if top is WgBattleScreen and (top as WgBattleScreen).phase in [&"menu", &"moves"]:
 			(

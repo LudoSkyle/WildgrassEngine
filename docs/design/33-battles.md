@@ -379,7 +379,7 @@ The screen plays the logic's events one after the other:
   `not_very_effective`): the screen plays its sound without reading the
   messages after it.
 - The sounds are the `audio` config's roles: `battle_start`, `wild_battle`,
-  `wild_victory`, `send_out`, `ball_open`, `recall`, `faint`, `stat_rise`, `stat_fall`,
+  `wild_victory`, `trainer_battle` and `trainer_victory` (step 7c), `send_out`, `ball_open`, `recall`, `faint`, `stat_rise`, `stat_fall`,
   `move_effective`, `move_very_effective`, `move_not_very_effective`,
   `escape`. Studio's sound design names most (`sendingBall`,
   `openingBall`, `backBall`, `statRiseUp`…); the Studio layer maps them,
@@ -2691,6 +2691,12 @@ its words: step 5f's "says nothing yet" is done.
   fine), shown while the player chooses, as the reference's.
 - Won: the trainer comes back, then its words and the money line.
   Lost: it comes back, then its `lost_text`.
+- The logic says when the picture moves: a `trainer` event (`what`:
+  `in` before the challenge, `out` after it, `back` before the last
+  words, won or lost); the screen slides it (`battle_screen_trainer.gd`,
+  the `trainer_picture` node). A trainer with no `picture`: nothing moves.
+  The balls: red fine, orange with a status, grey fainted, dim none (an
+  empty place, an egg), six a side, the engine's look.
 
 **Musics** (the `audio` config's new roles, Studio's sound design by the
 Studio layer):

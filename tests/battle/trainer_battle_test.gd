@@ -103,15 +103,17 @@ func test_it_challenges_then_sends_out_its_first_pokemon_then_the_player_s_comes
 	var events := battle.start()
 	assert_array(World.said(events)).is_equal(
 		[
+			"trainer in",
 			"wg.battle.trainer.challenge",
+			"trainer out",
 			"send_out flamon",
 			"wg.battle.trainer.sent_out",
 			"send_out plainmon",
 			"wg.battle.go"
 		]
 	)
-	assert_dict(events[0].values).is_equal({"title": "Youngster", "name": "Joey"})
-	assert_dict(events[2].values).is_equal(
+	assert_dict(events[1].values).is_equal({"title": "Youngster", "name": "Joey"})
+	assert_dict(events[4].values).is_equal(
 		{"title": "Youngster", "name": "Joey", "pokemon": "Flamon"}
 	)
 
@@ -251,3 +253,43 @@ func test_lost_it_says_its_text_and_gives_no_money() -> void:
 	battle.start()
 	battle.sides[0][0].hp = 1
 	assert_str(World.keys(_turn(battle)).back()).is_equal("wg.battle.fainted")
+
+
+func test_its_picture_comes_back_before_its_last_words_won_or_lost_none_without_a_trainer() -> void:
+	for case: Array in [[100, 5, "", "wg.battle.trainer.defeated"], [5, 100, "", ""]]:
+		var trainer := _trainer([], 0)
+		trainer.lost_text = case[2]
+		var battle := _battle(
+			[_world.make(&"plainmon", [&"tackle"], case[0])],
+			[_world.make(&"flamon", [&"tackle"], case[1])],
+			trainer
+		)
+		battle.start()
+		battle.sides[1 if case[0] == 100 else 0][0].hp = 1
+		var said := World.said(_turn(battle))
+		var back := said.find("trainer back")
+		assert_int(back).override_failure_message(str(case)).is_greater(0)
+		assert_array(said.slice(back + 1)).is_equal([case[3]] if case[3] != "" else [])
+		assert_int(said.count("trainer back")).is_equal(1)
+	# Lost with its text: it comes back, then says it.
+	var trainer := _trainer()
+	trainer.lost_text = "I won!"
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"tackle"], 5)],
+		[_world.make(&"flamon", [&"tackle"], 100)],
+		trainer
+	)
+	battle.start()
+	battle.sides[0][0].hp = 1
+	assert_array(World.said(_turn(battle)).slice(-2)).is_equal(["trainer back", "I won!"])
+	# No trainer: no picture.
+	battle = _battle(
+		[_world.make(&"plainmon", [&"tackle"], 100)], [_world.make(&"flamon", [&"tackle"], 5)], null
+	)
+	var said := World.said(battle.start())
+	battle.sides[1][0].hp = 1
+	said.append_array(World.said(_turn(battle)))
+	(
+		assert_array(said.filter(func(text: String) -> bool: return text.begins_with("trainer")))
+		. is_empty()
+	)
