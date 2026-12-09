@@ -1,0 +1,874 @@
+# Studio layer
+
+This page states what the engine does with a Pokémon Studio project today:
+the layer as an import module, the configs and words it gives the engine,
+Studio's texts and the codes of its messages, the script words that dress
+the box, items, moves and natures read as the engine's, the data it writes
+into a game, and the words of Studio's scripts that no other page states;
+and why where it chose. How to use it: the wiki's
+[Studio: import a project](../wiki/Studio-Import-a-project.md),
+[Studio: what runs](../wiki/Studio-What-runs.md) and
+[Studio: write scripts by hand](../wiki/Studio-Write-scripts-by-hand.md).
+How it is built: the designs of [the Studio layer](../design/10b-studio-layer.md),
+[its maps](../design/10c-studio-maps.md) and
+[its events](../design/10d-studio-events.md). Studio's maps are on
+the Studio maps' page; its sounds are on the
+sound's page, its day and night on the time's, its species, party words
+and zones on the Pokémon's, its trainers' words on the trainers', its
+events' commands and most of its script words on the events' page.
+
+## The layer as a module
+
+### STU-001 A Studio project is recognised by its `project.studio` file unless the setting says otherwise
+
+- **Given** a project with no `project.studio`, **when** it is asked
+  about, **then** it is not Studio's; **given** the file, **then** it is;
+  **given** the file and the setting `off`, **then** it is not; **given**
+  no file and the setting `on`, **then** it is.
+
+Tests: `tests/studio/layer_test.gd::test_a_studio_project_is_recognised_by_its_file_unless_the_setting_says_otherwise`
+
+### STU-002 The engine finds the layer as an import module, with its folders' kinds
+
+The layer is `addons/wildgrass/studio/`; the paths know its folders'
+kinds, `data` (`res://Data/`) and `studio` (`res://`).
+
+- **Given** the engine, **when** it lists its modules' folders, **then**
+  the layer's folder is among them, and the paths know `data` and
+  `studio`.
+
+Tests: `tests/studio/module_test.gd::test_the_engine_finds_the_layer_with_its_folders`
+
+### STU-003 A Studio project is read through the layer from the start; any other project never meets it
+
+- **Given** a project with `project.studio` and a window scale of 4 in
+  Studio's display config, **when** the engine starts, **then** the layer
+  is installed and the display was set once, at scale 4.
+- **Given** a project with no `project.studio`, **then** the layer is not
+  installed, and the bag's label is the engine's own "Bag".
+
+Tests: `tests/studio/module_test.gd::test_a_studio_project_is_read_through_the_layer_from_the_start`,
+`tests/studio/module_test.gd::test_another_project_leaves_the_layer_uninstalled`,
+`tests/studio/layer_test.gd::test_a_godot_project_never_meets_the_layer`
+
+### STU-004 The layer is installed once only
+
+- **Given** a project with a save key, **when** the layer is installed
+  twice and the save config read, **then** it is installed and the save
+  key's warning was reported once.
+
+Tests: `tests/studio/layer_test.gd::test_installed_once_only`
+
+### STU-005 The layer's public classes are all in its own folder
+
+Nineteen classes, from `WgStudioBagScreen` to `WgStudioSummaryScreen`, and
+no other global class has its file there.
+
+- **Given** the project's global classes, **when** those whose file is in
+  the layer's folder are listed, **then** they are exactly the nineteen.
+
+Tests: `tests/studio/module_test.gd::test_the_layer_declares_exactly_its_public_classes_in_its_folder`
+
+Why: Studio is a module added to the engine, and deleting its folder
+must leave an engine that works. Chosen by Ludovic, 2026-12-08.
+
+### STU-006 Nothing in the layer is called by name but the places kept, each with its reason
+
+- **Given** the layer's scripts, **when** their calls and properties by
+  name are listed, **then** each is one of the kept places, and each kept
+  place is still there.
+
+Tests: `tests/studio/by_name_test.gd::test_nothing_in_the_layer_is_called_by_name_but_the_kept_places`,
+`tests/studio/by_name_test.gd::test_every_kept_place_is_still_in_the_layer`
+
+### STU-007 The layer writes text keys only, each with its English and its line in the keys' list
+
+- **Given** the keys the layer's scripts write, **when** they are checked,
+  **then** each has English in the engine's or the layer's words and is in
+  the list of keys, and no key of the layer's words has engine words too.
+
+Tests: `tests/studio/words_test.gd::test_every_key_the_layer_writes_has_its_english_and_its_line_in_the_list`
+
+## Configs
+
+### STU-008 The project's own config wins over Studio's field by field
+
+- **Given** Studio's save config with 3 slots and the project's
+  `config/save.json` with 1, **when** the save config is read, **then** it
+  has 1 slot and Studio's file name.
+
+Tests: `tests/studio/layer_test.gd::test_the_project_s_own_config_wins_field_by_field`
+
+### STU-009 A save key is reported, as a broken config is
+
+Games are written as JSON, not encrypted.
+
+- **Given** a save key and a display config that is no JSON object, **when**
+  the configs are read, **then** the report says
+  "WARN save_config.json: saveKey is for Studio's binary saves; games are
+  written as JSON, not encrypted" and
+  "ERROR display_config.json: not a JSON object".
+
+Tests: `tests/studio/layer_test.gd::test_a_save_key_is_logged_and_a_broken_config_too`
+
+### STU-010 Studio's title config becomes the engine's, the project's own fields winning
+
+Its splashes, its language choice, its controls' delay, the game's title
+as its name with no prompt, and `title.png` as its logo.
+
+- **Given** two extra splashes, the language choice on, a delay of 0.5,
+  the game title "Mirage" and the project's own delay of 1.0, **when** the
+  title config is read, **then** it has the two splashes, the language
+  choice, a delay of 1.0, the name "Mirage", no prompt and the logo.
+
+Tests: `tests/studio/layer_test.gd::test_studio_s_title_becomes_the_engine_s_the_project_s_own_winning`
+
+### STU-011 Studio's highest level and effort limits are the Pokémon config's
+
+- **Given** a highest level of 100 and effort limits of 100 a stat and 300
+  in all, **when** the Pokémon config is read, **then** it has them;
+  **given** a highest level of 120, **then** it has 120.
+
+Tests: `tests/studio/layer_test.gd::test_studio_s_effort_limits_are_the_pokemon_config_s`,
+`tests/studio/moves_abilities_natures_test.gd::test_the_max_level_is_studio_s`
+
+### STU-012 Studio's berry trees' sheets are its characters' pictures
+
+- **Given** a Studio project, **when** the berries config is read, **then**
+  the planted sheet is `graphics/characters/z_bp.png` and a berry's is
+  `z_b{number}.png`.
+
+Tests: `tests/studio/layer_test.gd::test_studio_s_berry_trees_sheets_are_its_characters`
+
+## Keys
+
+### STU-013 Studio's keys are added to the engine's buttons, Godot's own kept once
+
+C and the keypad's Enter accept; X, Backspace, Escape and left Shift
+cancel; V, the menu key and the keypad's 3 are `ui_focus_next`; Tab, B,
+the keypad's 1 and right Shift are `ui_focus_prev`; WASD and the keypad's
+arrows move; the `menu` action is V and Escape. C is placed by its
+physical place.
+
+- **Given** accept with Enter and Space, **when** Studio's keys are added,
+  **then** accept is Enter, Space, C by its place and the keypad's Enter;
+  cancel is X, Backspace, Escape and left Shift.
+
+Tests: `tests/studio/keys_test.gd::test_each_button_gets_studio_s_keys_by_their_place_godot_s_kept_once`
+
+### STU-014 A key already there is the same key on the same side, alone
+
+- **Given** physical C, **when** asked whether C by place or by code is
+  already there, **then** yes; **given** left Shift against right Shift,
+  or C against Ctrl+C, **then** no.
+
+Tests: `tests/studio/keys_test.gd::test_a_key_already_there_is_one_on_the_same_side_alone`
+
+### STU-015 Studio's keys are added to Godot's input map once and taken back as they were
+
+- **Given** the input map, **when** Studio's keys are added, **then** the
+  `menu` action exists with V and Escape and C accepts; added again,
+  nothing more; taken back, `menu` is gone and accept is as it was.
+- **Given** a Studio project, **then** the movement's menu, run, shortcut
+  and interact actions are `menu`, `ui_cancel`, `ui_focus_prev` and
+  `ui_accept`; after the layer is uninstalled, `menu` is gone and V no
+  longer is `ui_focus_next`.
+
+Tests: `tests/studio/keys_test.gd::test_added_to_godot_s_input_map_then_taken_back_as_it_was`,
+`tests/studio/layer_test.gd::test_studio_s_keys_and_its_map_s_menu_and_run_then_taken_back`
+
+### STU-016 Studio's keys are written into a project's input settings once, its dead zones kept
+
+- **Given** a project whose accept already has every key and whose cancel
+  has a dead zone of 0.5, **when** the settings are made, **then** accept
+  is not written, cancel keeps 0.5 with Studio's keys after its own, and
+  `menu` has 0.2; merged in, the next settings are empty.
+
+Tests: `tests/studio/keys_test.gd::test_written_into_a_project_s_input_settings_its_dead_zones_kept_once`
+
+## Studio's words in the engine's labels
+
+### STU-017 The engine's labels say Studio's words until the layer is uninstalled
+
+A label in another language reads Studio's texts in that language; a
+language Studio names another way is mapped in `config/studio.json`; a
+key Studio has no line for reads as its key.
+
+- **Given** the bag's line "BAG/Sac/バッグ", **when** the menu's bag is
+  labelled in English, French and Japanese, **then** it says "BAG", "Sac",
+  "バッグ"; uninstalled, it says its key.
+- **Given** English, **when** Bulbasaur's text is labelled in French,
+  **then** it says "Bulbizarre".
+
+Tests: `tests/studio/layer_test.gd::test_the_engine_s_labels_say_studio_s_words_until_uninstalled`,
+`tests/studio/layer_test.gd::test_a_label_in_another_language_reads_studio_s_texts_in_it`
+
+### STU-018 A Studio text is given in a language when its cell there is not empty
+
+- **Given** "Egg,Œuf" and "Bulbasaur," **when** asked, **then** line 0 is
+  given in French, line 1 is not, line 1 is in English, and a line past the
+  file is not.
+
+Tests: `tests/studio/layer_test.gd::test_a_studio_text_is_given_in_a_language_when_its_cell_is_not_empty`
+
+### STU-019 The title's, the save files' and the naming screen's words are Studio's
+
+Ruby's `%<name>s` is filled as the engine's placeholder.
+
+- **Given** Studio's French, **when** the title and save files are
+  labelled, **then** they say "JOUER", "APPUYEZ SUR START", "Quitter",
+  "Nouvelle partie", "Continuer", "Effacer"; the naming screen says
+  "Utilisez le clavier" and, for Max, "Comment renommer Max ?".
+
+Tests: `tests/studio/layer_test.gd::test_the_title_s_words_are_studio_s`,
+`tests/studio/layer_test.gd::test_the_naming_screen_s_words_are_studio_s_its_name_in_the_engine_s_way`
+
+### STU-020 The bag's pockets come in Studio's order with Studio's names
+
+- **Given** Studio's French pockets and "Favoris", **when** the bag's
+  pockets are labelled, **then** they are "Objets", "Poké Balls", "Soins",
+  "CT", "Objets rares", "Baies", "Favoris"; the key items are revealed and
+  the favourites registered.
+
+Tests: `tests/studio/layer_test.gd::test_studio_s_pockets_come_in_studio_s_order_with_its_names`
+
+### STU-021 Running without the key says Studio's words
+
+- **Given** Studio's French options, **when** the auto run option is
+  labelled, **then** it says "Course Auto", "Courir sans la touche.",
+  "Avec", "Sans".
+
+Tests: `tests/studio/layer_test.gd::test_running_without_the_key_says_studio_s_words`
+
+### STU-022 The party screen's and the summary's lines say Studio's codes as the engine's placeholders
+
+A Studio code the engine does not take is dropped; the party config
+takes Studio's chosen variable 43 and its four holding pockets.
+
+- **Given** Pichu and a Potion, **when** the party's lines are labelled,
+  **then** English says "Received the Potion from Pichu.", French
+  "Pichu vous a remis Potion !" and "Pichu sélectionné.".
+- **Given** a Lonely Pokémon met on 14/11/2023 on Route 1 at level 5,
+  **then** English says "This Pokémon is pretty Lonely by nature." and
+  "On 11/14/2023, Route 1! Lv. 5."; French "Solo de nature." and
+  "Rencontré au N. 5 le 14/11/2023." then, on its own line,
+  "Provenance : Route 1".
+
+Tests: `tests/studio/layer_test.gd::test_the_party_screen_s_lines_say_studio_s_codes_as_the_engine_s_placeholders`,
+`tests/studio/layer_test.gd::test_the_summary_s_nature_and_memo_lines_say_their_words_as_studio_s`
+
+### STU-023 The Pokédex's words are Studio's, its weight and height taking the number Studio writes with printf
+
+`%.2f` and `%d` are given the number already written in the language.
+
+- **Given** "Weight: %.2f kg" and "Taille : %d m", **when** 6.90 and 0,70
+  are given, **then** "Weight: 6.90 kg", "Poids : 6,90 kg" and
+  "Taille : 0,70 m".
+- **Given** Studio's Pokédex lines, **then** its buttons, seen and caught
+  are lines 6 to 21 of file 9000, and its number says "No. 007".
+
+Tests: `tests/studio/layer_test.gd::test_the_pokedex_weight_and_height_take_the_number_studio_writes_with_printf`,
+`tests/studio/layer_test.gd::test_the_pokedex_s_look_says_studio_s_words`
+
+### STU-024 The money beside the box says Studio's words, each language its own
+
+- **Given** "Money/Argent" and the amount line, **when** 300 is shown,
+  **then** English says "Money" and "$300", French "Argent" and "300 $".
+
+Tests: `tests/studio/layer_test.gd::test_the_money_beside_the_box_says_studio_s_words_each_language_its_own`
+
+### STU-025 A word's `[WAIT n]` pauses n sixtieths of a second; a branch on a value not given keeps its forms
+
+- **Given** a line with `[WAIT 20]`, `[WAIT 30]` and a plural branch on
+  value 3, **when** it is labelled, **then** it pauses 0.333 s and 0.5 s,
+  and "Points" stays as written.
+
+Tests: `tests/studio/layer_test.gd::test_a_word_s_pauses_wait_as_studio_s_a_branch_it_does_not_name_keeps_its_forms`
+
+### STU-026 A held item's battle words take Studio's singular, its wild line too
+
+- **Given** Studio's French line with a plural branch, **when** a White
+  Herb is named, **then** "Herbe Blanche de Pichu le fait revenir à la
+  normale."; for a wild Pichu's Quick Claw, "Vive Griffe du Pichu sauvage
+  lui permet d’agir en premier !".
+
+Tests: `tests/studio/held_item_words_test.gd::test_a_held_item_s_words_take_studio_s_singular_its_wild_line_too`
+
+## Studio's texts
+
+### STU-027 A Studio text line is read in the current language, a regional locale in its language
+
+A language Studio writes under another column is mapped in
+`config/studio.json`.
+
+- **Given** "Egg/Œuf/タマゴ", **when** line 0 is read in `fr_FR`, **then**
+  "Œuf"; with Japanese mapped to the `kana` column, "タマゴ".
+
+Tests: `tests/studio/texts_test.gd::test_a_line_is_read_in_the_current_language`,
+`tests/studio/texts_test.gd::test_a_regional_locale_reads_its_language_and_a_mapped_one_its_column`
+
+### STU-028 An empty cell falls back to the fallback language, then the first column; Studio's untranslated mark counts as empty
+
+`\nl` in a cell is a new line; `[~ n]` is a cell Studio left
+untranslated.
+
+- **Given** an empty French cell, **when** it is read, **then** the
+  English one; **given** an empty English one too, **then** the first
+  column's.
+- **Given** Italian `[~ 1]` and French "Les étages", **when** read in
+  Italian, **then** "Les étages"; **given** `[~ 2]` everywhere, **then**
+  nothing.
+
+Tests: `tests/studio/texts_test.gd::test_an_empty_cell_falls_back_to_the_fallback_locale_then_the_first_column`,
+`tests/studio/texts_test.gd::test_a_cell_studio_left_untranslated_falls_back_as_an_empty_one`
+
+### STU-029 A Studio text file is read once, whole or by line, and serves every language
+
+- **Given** a file read in French, **when** it is changed on disk and read
+  in English, **then** the English of the first reading; **given** French,
+  **then** a whole file is its three lines.
+
+Tests: `tests/studio/texts_test.gd::test_a_whole_file_is_given_in_the_current_language`,
+`tests/studio/texts_test.gd::test_a_file_is_read_once_and_serves_every_language`
+
+### STU-030 A missing file or line gives nothing, reported once
+
+- **Given** a missing file and a line past the end, **when** each is read
+  twice, **then** nothing is given and each is reported once:
+  "WARN no Studio text file …Data/Text/Dialogs/100099.csv" and "WARN no
+  line 3 in Studio text file 100000".
+
+Tests: `tests/studio/texts_test.gd::test_a_missing_file_or_line_gives_nothing_logged_once`
+
+### STU-031 Studio's text files are kept as files, not imported as Godot translations
+
+- **Given** a folder with a CSV Godot imported as a translation and one
+  with no import file, **when** they are set to keep, **then** both are
+  kept as files and the translation made is listed to be removed; a
+  second time, nothing to do.
+
+Tests: `tests/studio/texts_test.gd::test_studio_text_files_are_set_to_keep_file`
+
+### STU-032 `{text:file:line}` and Studio's codes show in any text
+
+A value is escaped; a code the engine does not know is dropped; a bad
+reference is left and reported.
+
+- **Given** French, **when** "A wild {text:100000:1}!" is formatted,
+  **then** "A wild Bulbizarre!".
+- **Given** the wild Pokémon "[wait]Pikachu" and the trainer "Ludo",
+  **when** Studio's codes for them are formatted, **then** the name's `[`
+  is escaped, "Ludo" shows and an unknown code is dropped;
+  "{text:abc:1}" stays and is reported.
+
+Tests: `tests/studio/texts_test.gd::test_a_studio_text_and_studio_s_tokens_show_in_any_text`
+
+## Studio's messages
+
+### STU-033 A message naming a dialog line is a key, its words in each language
+
+A cell Studio left untranslated takes the fallback language's words;
+"..." becomes "…", `[WAIT 30]` half a second, `\nl` a new line; other
+words are converted, not keyed.
+
+- **Given** "3, 0 :[name=Ann]:Hi there.", **when** written, **then** the
+  key `dialogs.3.0`, its speaker and colours in English and French.
+- **Given** `\t[11, 1]`, **then** `dialogs.100011.1`.
+
+Tests: `tests/studio/messages_test.gd::test_a_message_naming_a_dialog_line_is_a_key_its_words_in_each_language`
+
+### STU-034 A dialog file is read as the game reads it, its index first and empty lines kept
+
+- **Given** "Index,EN,fr" with an empty English cell, **when** read in
+  English, **then** the French; **given** an empty line, **then** it is
+  kept, and a line past the end counted.
+
+Tests: `tests/studio/messages_test.gd::test_a_dialog_file_is_read_as_the_game_reads_it_index_first_empty_lines_kept`
+
+### STU-035 Studio's codes become the engine's placeholders and tags
+
+`\v`, `\N`, `\n`, `\E`, `\f`, `\k`, `\P`, `\t`, `\s`, `\c`, and the
+options before a line; a `[VAR]` with no value shows nothing; a space
+before `$` does not break.
+
+- **Given** `\v[5] \N[1] \n[2] \E \f[she§he] \k[a] \P[1]`, **when**
+  converted, **then** `{value:variable_5} {player} {actor_2}
+  {flag:switch_1?e|} {flag:switch_1?she|he} {key:ui_accept} {party:1}`,
+  and the actor's name is counted.
+- **Given** `\s[b]bold\s[r]`, **then** `[b]bold[/b]`.
+
+Tests: `tests/studio/messages_test.gd::test_studio_s_codes_become_the_engine_s_placeholders_and_tags`
+
+### STU-036 A message of Studio's lines, one a row, is one key, their words joined
+
+- **Given** `\t[11, 0]` and `\t[11, 1]` on two rows, **when** written,
+  **then** `dialogs.100011.0+1`, "Yes" then "No" in red; with other words,
+  no key.
+
+Tests: `tests/studio/messages_test.gd::test_a_message_of_studio_s_lines_one_a_row_is_one_key_their_words_joined`
+
+### STU-037 Studio's plural and gender branches and item marks are read as the reference reads them
+
+- **Given** "Berr[VAR NUMBRNCH(0003,0301)]yies", **when** converted,
+  **then** `Berr{plural_3?ies|y}`; given Studio's gender branch,
+  `{flag:switch_1?ma fille|fiston}`; an item's plural or colour mark
+  shows nothing.
+
+Tests: `tests/studio/messages_test.gd::test_studio_s_plural_branches_and_item_plural_marks_as_the_reference_reads_them`
+
+### STU-038 A face becomes a portrait, its picture kept to copy
+
+An opacity past 255 is held to 255; a face with no picture is counted.
+
+- **Given** `face=-40, ann,300,true`, **when** converted, **then**
+  `[portrait=battlers/ann,-40,255,mirror]`.
+
+Tests: `tests/studio/messages_test.gd::test_a_face_becomes_a_portrait_its_picture_kept_to_copy`
+
+Why: the reference compares the word it reads with `true`, never equal,
+so it never turns a face; a face marked `true` is turned here.
+
+### STU-039 A picture in the text becomes the engine's, its folder from Studio's cache
+
+- **Given** `\img[713,icon]` and `\img[y,icon,4,-2]`, **when** converted,
+  **then** `[picture=icons/713]` and `[picture=icons/y,4,-2]`; an escaped
+  `\\img` stays words.
+
+Tests: `tests/studio/messages_test.gd::test_a_picture_in_the_text_becomes_the_engine_s_its_folder_from_its_cache`
+
+### STU-040 A city becomes an inset, its picture kept to copy
+
+- **Given** `:[city=city/library]:`, **when** converted, **then**
+  `[inset=pictures/city/library]`; an empty city is counted.
+
+Tests: `tests/studio/messages_test.gd::test_a_city_becomes_an_inset_its_picture_kept_to_copy`
+
+### STU-041 The money window's code shows the money beside the box
+
+- **Given** `Hi\g there` and `\GSalut`, **when** converted, **then**
+  `[money]Hi there` and `[money]Salut`.
+
+Tests: `tests/studio/messages_test.gd::test_the_money_window_s_code_shows_the_money_beside_the_box`
+
+### STU-042 What the engine cannot show yet is counted, never kept as code
+
+- **Given** `can_skip`, big text with no fonts and a picture from an
+  unknown cache, **when** converted, **then** none shows and each is
+  counted once.
+
+Tests: `tests/studio/messages_test.gd::test_what_the_engine_cannot_show_yet_is_counted_once_never_kept_as_code`
+
+### STU-043 Big text is font 1's size to the end, around the colour and styles
+
+- **Given** fonts of 13 and 26 and `\c[2]Hi \s[b]so\^big\^ \s[r]end`,
+  **when** converted, **then** the colour and bold close, the size 26 opens
+  and they open again inside it to the end; the second `\^` adds nothing.
+
+Tests: `tests/studio/messages_test.gd::test_big_text_is_its_font_1_s_size_to_the_end_around_the_colour_and_styles`
+
+### STU-044 Studio's speed is its letters a second; none gives the player's again
+
+- **Given** `\spd[1]`, `\spd[3]` and `\spd[0]`, **when** converted,
+  **then** `[speed=60/s]`, `[speed=180/s]` and `[speed]`.
+
+Tests: `tests/studio/messages_test.gd::test_studio_s_speed_is_its_letters_a_second_none_the_player_s_again`
+
+### STU-045 The translation file holds the keys and takes the words as written
+
+- **Given** two keys written, **when** the file is made, **then** its
+  header is keys, en, fr, its rows begin with the keys, and Godot imports
+  it with no unescaping.
+
+Tests: `tests/studio/messages_test.gd::test_the_translation_file_holds_every_key_and_takes_the_words_as_written`
+
+### STU-046 Messages, choices, numbers, text options and the window's style are the engine's commands
+
+A script's text variables are gathered first.
+
+- **Given** "Hello [POKE]," and "there.", **when** written, **then** one
+  message "Hello {poke},\nthere."; a choice with cancel 5, a number of 3
+  digits, the text at the top with no frame, and command 131 a message
+  style.
+
+Tests: `tests/studio/messages_test.gd::test_messages_choices_numbers_and_text_options_are_the_engine_s_commands`
+
+### STU-047 The item messages are keys, their count kept, and the palette read
+
+- **Given** Studio's item lines, **when** keyed, **then** the count stays
+  a placeholder and codes of digits show nothing; the palette's colours
+  are read, none for no project.
+
+Tests: `tests/studio/messages_test.gd::test_the_item_messages_are_keys_the_count_kept_and_the_palette_read`
+
+## Studio's script words for the box
+
+### STU-048 `game_system.windowskin_name` dresses the next messages until `nil` gives the player's frame back
+
+It reads the player's frame until a script sets one; `""` empties it.
+
+- **Given** "m_22" set, then `nil`, **when** three messages show, **then**
+  the first two are in "m_22", the third in the player's "m_3", which the
+  dialogue kept.
+
+Tests: `tests/studio/script_context_game_system_test.gd::test_the_skin_holds_for_the_next_messages_until_nil_gives_the_player_s_back`,
+`tests/studio/script_context_game_system_test.gd::test_read_back_the_skin_else_the_player_s_frame`
+
+Why: the reference answers `'message'` for `nil` and writes the player's
+frame into that same skin, so a script's `nil` loses the frame the player
+chose; here the player's stays its own.
+
+### STU-049 A script's window wins for one message, then the skin again; a question in between takes the skin
+
+- **Given** "m_22" and a script's window "m_21", **when** two messages
+  show, **then** "m_21" then "m_22"; the events' options give a question
+  "m_22".
+
+Tests: `tests/studio/script_context_game_system_test.gd::test_a_script_s_window_wins_for_one_message_then_the_skin_again`,
+`tests/studio/script_context_game_system_test.gd::test_a_question_in_between_takes_the_skin`
+
+### STU-050 Without its frame, a message's style is bare; stopping every list drops the skin
+
+- **Given** "m_22" and the frame off, **when** the options are asked,
+  **then** "transparent"; on, "m_22".
+- **Given** every list stopped, **then** no style.
+
+Tests: `tests/studio/script_context_game_system_test.gd::test_a_message_without_its_frame_stays_bare`,
+`tests/studio/script_context_game_system_test.gd::test_stopping_every_list_drops_the_skin`
+
+### STU-051 `scene.message_window` dresses the next message alone; one under way keeps its own
+
+- **Given** the window "m_18", the name "m_2" and the top, **when** Alix
+  says "Got it!", **then** it shows so, and the next is plain.
+- **Given** "m_21" set while "Mine." shows, **then** "Mine." keeps its
+  own and the next takes "m_21".
+- **Given** the frame off, **then** the window's skin is dropped and the
+  name's kept.
+
+Tests: `tests/studio/script_context_message_window_test.gd::test_a_script_s_window_dresses_the_next_message_alone`,
+`tests/studio/script_context_message_window_test.gd::test_a_message_under_way_keeps_its_own_the_next_takes_the_script_s`,
+`tests/studio/script_context_message_window_test.gd::test_without_its_frame_the_window_s_skin_is_dropped_the_speaker_s_kept`
+
+### STU-052 `auto_skip` goes on once a message is written; the next waits again
+
+- **Given** `auto_skip` on, **when** the message is written, **then** it
+  ends with no press; the next one still waits.
+
+Tests: `tests/studio/script_context_message_window_test.gd::test_auto_skip_goes_on_once_written_the_next_message_waits_again`
+
+### STU-053 A window on the left is at the bottom; the right and a point are reported, not followed
+
+- **Given** the place `left`, **when** the next message shows, **then** it
+  is at the bottom; **given** `right` or `[4, 8]`, **then** it has no place
+  of its own, and each is reported.
+
+Tests: `tests/studio/script_context_message_window_test.gd::test_left_is_the_bottom_the_right_and_a_point_are_said_not_followed`
+
+### STU-054 With no dialogue, nothing is kept for a later message
+
+- **Given** a script setting the window with no dialogue, **when** a
+  message shows later, **then** it is plain.
+
+Tests: `tests/studio/script_context_message_window_test.gd::test_with_no_dialogue_nothing_is_kept_for_a_later_message`
+
+### STU-055 The window's font given again is the last; reset alone changes nothing
+
+- **Given** the window's fonts 5 then 20, **when** the events' font is
+  read, **then** 20; **given** `reset_font`, **then** none, and
+  `reset_message_font` after it changes nothing and reports nothing.
+
+Tests: `tests/studio/script_context_message_font_test.gd::test_the_window_s_font_given_again_is_the_last_reset_alone_changes_nothing`
+
+## Items
+
+### STU-056 A Studio item's icon loads when it shows; a missing one is reported once
+
+- **Given** a Potion with its icon and a TM without one, **when** each
+  icon is asked twice, **then** the Potion's is loaded once and the TM's
+  is none, reported once as "383.png item tm56".
+
+Tests: `tests/studio/items_test.gd::test_an_icon_loads_when_it_shows_and_a_missing_one_is_reported_once`
+
+### STU-057 Every item in the project's files is listed; an item the game registers wins; an unknown one is reported once
+
+- **Given** the game's own Potion named "Bottle", **when** it is asked
+  for, **then** the game's; **given** an unknown item asked twice, **then**
+  none, reported once; a file whose name is not its item is
+  "not a Studio item".
+
+Tests: `tests/studio/items_test.gd::test_a_game_item_wins_and_an_unknown_one_is_logged_once`,
+`tests/studio/items_test.gd::test_the_project_s_items_are_listed_by_their_files`
+
+### STU-058 Studio's kinds that work on a Pokémon are read as the engine's
+
+Heals, revives, PP and PP Up, effort, mints, stat boosts, Poké Doll,
+Dire Hit and Guard Spec; Studio's loyalty malus is the friendship given.
+
+- **Given** a Potion, **when** read, **then** it heals 20 and works in
+  battle; **given** a Revive's loyalty malus of 5, **then** it lowers
+  friendship by 5; **given** a Timid Mint, **then** it sets a timid
+  nature.
+
+Tests: `tests/studio/items_test.gd::test_studio_s_kinds_that_work_on_a_pokemon_are_read_as_the_engine_s`
+
+### STU-059 Studio's balls get their catch rule, rate and what they do
+
+- **Given** a Master Ball, **when** read, **then** it always catches;
+  Dive, Dream, Net and Beast Balls get their rule; a Friend Ball gives
+  friendship 200, a Heal Ball heals, a Rocket Ball steals.
+
+Tests: `tests/studio/items_test.gd::test_studio_s_balls_get_their_rule_their_rate_and_what_they_do`
+
+### STU-060 A berry's growth and yields and Studio's watering can are the engine's
+
+- **Given** an Oran Berry, **when** read, **then** it grows in 16 hours,
+  dries in 7, yields 2 to 5 and its short name says "Oran"; Studio's
+  watering can is used and not consumed.
+
+Tests: `tests/studio/items_test.gd::test_a_berry_s_growth_and_yields_and_studio_s_watering_can_are_the_engine_s`
+
+### STU-061 An item of a kind not made yet says it would have no effect and is not used
+
+- **Given** an Exp. Candy in the bag, **when** it is used, **then** the
+  box says "It won't have any effect." and the bag still has it.
+
+Tests: `tests/studio/items_test.gd::test_a_kind_not_made_yet_says_it_would_have_no_effect_and_is_not_used`
+
+## Moves, abilities and natures
+
+### STU-062 A Studio move becomes the engine's, each of its flags read
+
+Its texts are Studio's lines by its number; its stat changes and statuses
+by their engine names.
+
+- **Given** Thunder Punch, **when** read, **then** number 9, power 75,
+  accuracy 100, 15 PP, physical, contact, punch, flinch item, speed −1,
+  evasion +2, 10 % paralysis, 20 % flinch, cool, appeal 4.
+- **Given** every Studio flag on, **then** the move has every engine flag;
+  Growl, a status move whose file names no flag, has none.
+
+Tests: `tests/studio/moves_abilities_natures_test.gd::test_a_studio_move_becomes_the_engine_s`,
+`tests/studio/moves_abilities_natures_test.gd::test_each_studio_flag_is_read`,
+`tests/studio/moves_abilities_natures_test.gd::test_a_special_and_a_status_move`
+
+### STU-063 An ability's texts follow its text id; a nature has its stats and flavours
+
+- **Given** Levitate, number 26 with text id 30, **when** read, **then**
+  its name and description are line 30's.
+- **Given** Adamant, **then** attack 110 and special attack 90, liking
+  spicy and disliking dry; Hardy likes and dislikes nothing.
+
+Tests: `tests/studio/moves_abilities_natures_test.gd::test_an_ability_s_texts_follow_its_text_id`,
+`tests/studio/moves_abilities_natures_test.gd::test_a_nature_s_stats_and_flavors`
+
+### STU-064 Every move, ability and nature is listed; a game's own wins; a file not its own is refused
+
+- **Given** the game's own Thunder Punch of power 90, **when** asked for,
+  **then** 90.
+- **Given** `tackle.json` naming pound, **then** no tackle, reported as
+  "ERROR tackle.json: not a Studio move".
+
+Tests: `tests/studio/moves_abilities_natures_test.gd::test_every_one_is_listed_and_a_game_s_wins`,
+`tests/studio/moves_abilities_natures_test.gd::test_a_file_that_is_not_its_own_is_refused`
+
+## Quests' banner
+
+### STU-065 The quests' banner looks as the reference draws it
+
+Its colours and shadows are the palette's; with no palette or a palette too
+small, none are given.
+
+- **Given** the palette and font 0, **when** the banner is made, **then**
+  `quest_bg.png`, PokemonDS at 13, a started quest green, a finished or
+  failed one orange, the name white.
+
+Tests: `tests/studio/quests_test.gd::test_the_banner_looks_as_the_reference_draws_it`,
+`tests/studio/quests_test.gd::test_a_studio_project_gives_the_banner_its_look`
+
+## What the import writes into the game
+
+### STU-066 Moves, abilities and natures become the game's resources, their texts keys in a translation file
+
+- **Given** Pound, **when** imported, **then** its resource has its
+  number, power, type and contact flag, its name and description are
+  `move.pound.name` and `move.pound.description`, and the translation file
+  gives them in English and French.
+- **Given** Levitate and Adamant, **then** their names are keys too.
+
+Tests: `tests/studio/data_import_test.gd::test_moves_become_the_game_s_resources_their_texts_keys`,
+`tests/studio/data_import_test.gd::test_abilities_and_natures_and_their_texts`
+
+### STU-067 The game reads what was imported with no Studio file
+
+- **Given** Pound imported, **when** its Studio file is deleted, **then**
+  the game still finds it, power 40.
+
+Tests: `tests/studio/data_import_test.gd::test_the_game_reads_them_with_no_studio_file`
+
+### STU-068 Quests, items and ribbons become the game's, their texts keyed
+
+An item keeps Studio's number and its icon is copied; a berry's short name
+is keyed as its other texts; a ribbon with no title has none.
+
+- **Given** a quest, **when** imported, **then** its name and description
+  are keys and the Pokémon it asks for is kept.
+- **Given** Stardust, **then** its name, plural, pocket, price, number 90
+  and copied icon; given HM03, a tech item teaching Surf.
+- **Given** Studio's 107 ribbons, **then** each is written, the Kalos
+  Champion's with its picture, Champion's with no title.
+
+Tests: `tests/studio/data_import_test.gd::test_quests_become_the_game_s_their_texts_keyed_the_pokemon_asked_kept`,
+`tests/studio/data_import_test.gd::test_items_become_the_game_s_their_icons_copied_studio_s_number_kept`,
+`tests/studio/data_import_test.gd::test_a_berry_s_short_name_is_keyed_as_the_item_s_other_texts`,
+`tests/studio/data_import_test.gd::test_ribbons_become_the_game_s_their_texts_keyed_an_empty_title_none`
+
+### STU-069 The party's, bag's and Pokémon's configs are written as Studio's unless the game has its own
+
+A game's own config is kept as it is, and gets only the party's stored
+switch or the bag's battle pockets when it lacks them; then nothing is
+written.
+
+- **Given** no party config, **when** imported, **then** the chosen
+  variable 43, four holding pockets, Studio's evolution checks and the
+  stored switch 9; **given** the game's own with a size of 3, **then** the
+  size and the stored switch 9 only.
+- **Given** a bag of 999, **then** seven pockets, the key items revealed,
+  the favourites registered; **given** the game's own count of 5, **then**
+  that count and Studio's four battle pockets only.
+- **Given** level 100 and limits 100 and 300, **then** the Pokémon config
+  has all three.
+
+Tests: `tests/studio/data_import_test.gd::test_the_party_screen_s_config_unless_the_game_has_its_own`,
+`tests/studio/data_import_test.gd::test_the_bag_s_config_as_studio_s_bag_unless_the_game_has_its_own`,
+`tests/studio/data_import_test.gd::test_the_effort_limits_go_with_the_highest_level`
+
+### STU-070 A file that is not its own, or a species file that cannot be read, is a problem
+
+- **Given** `pound.json` naming tackle, **when** imported, **then**
+  nothing is written and the problem is "pound.json: not a Studio move".
+- **Given** a broken species file, **then** it is left out of the index,
+  "cannot be read, not in the index".
+
+Tests: `tests/studio/data_import_test.gd::test_a_broken_file_is_a_problem`,
+`tests/studio/data_import_test.gd::test_a_species_file_that_cannot_be_read_is_a_problem_left_out_of_the_index`
+
+### STU-071 The species' index reads a species as written, not as read before
+
+- **Given** Pichu written and held loaded, **when** its number changes to
+  999 and it is imported again, **then** the index says 999.
+
+Tests: `tests/studio/data_import_test.gd::test_the_index_reads_the_species_as_written_not_as_read_before`
+
+### STU-072 A file the import saves names its built-in resources after where they sit
+
+So writing it again gives the same bytes; a resource of a file of its own
+keeps its names.
+
+- **Given** a species whose form refers to another file's resource,
+  **when** it is saved, **then** that resource's id is unchanged and the
+  form's is `Resource_` and eight hex digits of "forms/0".
+- **Given** Pichu imported, read, and imported again, **then** its file is
+  the same text, its forms named by their place.
+
+Tests: `tests/studio/studio_save_test.gd::test_a_resource_of_a_file_of_its_own_keeps_its_names`,
+`tests/studio/data_import_test.gd::test_species_imported_twice_are_the_same_files_their_forms_named_by_place`
+
+Why: Godot names built-in resources after what the run has read, so two
+saves of one file in one run gave two names; named by their place, an
+import run again changes no file. Chosen 2026-12-08.
+
+## Studio's script words
+
+The words below run in events' scripts with the layer installed; the
+others are on the events', the Pokémon's and the trainers' pages.
+
+### STU-073 `event_calling` tells whether an event starts by calling a common event
+
+Comments and switches before the call do not count; a message does.
+
+- **Given** event 4 calling common event 4 after a comment and switches,
+  **when** asked, **then** yes; for common event 3, an event that says
+  something first, one with no call or no event, no.
+
+Tests: `tests/studio/script_context_test.gd::test_event_calling_tells_whether_an_event_starts_by_calling_a_common_event`
+
+### STU-074 Text variables and plural branches fill messages until reset
+
+- **Given** `[TEAM]` set to "Fire" and `[PKM1]` to 7, **when** "{team}
+  {pkm1}" is formatted, **then** "Fire 7"; with `[PKM1]` unset, "Fire
+  {pkm1}".
+- **Given** plurals set on for value 7 only, **then** only its branch
+  takes its plural; reset, variables and plurals are cleared.
+
+Tests: `tests/studio/script_context_test.gd::test_text_variables_fill_messages_until_reset`,
+`tests/studio/script_context_test.gd::test_coded_variables_and_plural_branches_as_messages_name_them`
+
+### STU-075 `choice` asks with the next message into its variable; `ext_text` reads a dialog line by its key
+
+A choice's value is its place from 1; Studio's colour codes are stripped
+and reported; a line with no key stays `{text:file:line}`.
+
+- **Given** `choice(26, -1, …)` then "Where?", **when** cancel, down and
+  accept are pressed, **then** the choices showed with "Where?" and
+  variable 26 is 2.
+- **Given** `ext_text(3, 147)` with the key `dialogs.3.147`, **then**
+  "South"; `ext_text(3, 148)` with none, `{text:3:148}`.
+
+Tests: `tests/studio/script_context_test.gd::test_a_choice_asked_by_the_next_message_into_its_variable`,
+`tests/studio/script_context_test.gd::test_ext_text_reads_studio_s_own_text_when_the_game_has_no_key`
+
+### STU-076 Studio's berry tree words are the engine's on this event
+
+- **Given** `init_berry(19, 12, &"oran_berry", 3)`, **when** the tree is
+  read, **then** stage 3, number 155, tag "Oran"; after 240 minutes,
+  `take_berries` gives 2 to the bag and the tree is empty; a bag too full
+  takes none and the tree keeps them; `plant_berry(0, 155)` plants an Oran
+  Berry.
+- **Given** `choose_berry`, **then** the bag opens on its berries to
+  plant; accept gives Studio's number 155, cancel −1.
+
+Tests: `tests/studio/script_context_test.gd::test_studio_s_berry_trees_are_the_engine_s_on_this_event`,
+`tests/studio/script_context_test.gd::test_choosing_a_berry_opens_the_bag_on_its_berries_studio_s_number_or_none`
+
+### STU-077 Studio's bag words change and count it silently; past its limit they refuse and report it
+
+- **Given** `bag.add_item` by symbol and by number, **when** run, **then**
+  the counts are right, `remove_item` with no count removes all, and no
+  box shows.
+- **Given** 100 Stardust past the limit, **then** none is added and the
+  report says "WARN stardust x100 does not fit in the bag".
+
+Tests: `tests/studio/script_context_party_test.gd::test_studio_s_bag_is_changed_and_counted_silently_by_symbol_or_number`,
+`tests/studio/script_context_party_test.gd::test_studio_s_bag_refuses_past_its_limit_and_says_so_in_the_log`
+
+### STU-078 A bag locked by Studio's scripts hides the menu's bag
+
+- **Given** `bag.locked = true`, **when** the menu is shown, **then** it
+  has no bag and the story's `bag_locked` flag is set; `false` clears it.
+
+Tests: `tests/studio/script_context_party_test.gd::test_a_bag_locked_by_studio_s_scripts_hides_the_menu_s_bag_until_unlocked`
+
+### STU-079 The player hands its Pokémon over and takes them back on its Pokémon centre sheet
+
+With no such sheet, the player does not pose and it is reported.
+
+- **Given** the player giving its Pokémon, **when** ticks pass, **then**
+  it plays the pose sheet's frames facing down, turns left, then stands
+  facing up, off the pose sheet.
+- **Given** no Pokémon centre sheet, **then** "WARN not handled yet: the
+  player's Pokémon centre pose (no pokecenter sheet)".
+
+Tests: `tests/studio/script_context_characters_test.gd::test_the_player_hands_its_pokemon_over_and_takes_them_back_on_its_pokecenter_sheet`
+
+### STU-080 The trainer's gender, name and the player's look are set as Studio's scripts set them
+
+The gender is switch 1; `set_appearance_set` on the player gives the
+sheets found for each gender.
+
+- **Given** `game_trainer.define_gender(true)` and the name "Lyra",
+  **when** read, **then** a girl named Lyra and switch 1 on;
+  `set_gender(false)` turns it off.
+- **Given** walking sheets for both and a running one for the girl,
+  **when** the player's look is set to "player", **then** the boy walks
+  and the girl walks and runs; on an event, nothing.
+
+Tests: `tests/studio/script_context_characters_test.gd::test_the_trainer_and_the_player_s_look_as_studio_s_scripts_set_them`
