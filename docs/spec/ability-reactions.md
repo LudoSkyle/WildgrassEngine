@@ -1,0 +1,638 @@
+# Abilities that react
+
+This page states what the engine's abilities that keep something off, or
+answer a blow, a status or a contact, do in battle today, and why where
+they differ from the reference: the types and moves kept off, the
+statuses and stat drops kept off, the other guards, what answers a blow,
+and the abilities that take or keep a held item. The other abilities
+have their own page; held items themselves, the held-items page. How to
+use them: the wiki's [Add an ability](../wiki/Add-an-ability.md) and
+[Write an ability or item effect](../wiki/Write-an-ability-or-item-effect.md).
+How they are built:
+[the design, step 6](../design/33-battles.md#step-6--weather-abilities-and-held-items).
+
+## When they are asked
+
+### RCT-001 After each blow of a move, the effects of its user and its target are asked, after the HP
+
+A one-hit KO too; the target standing or fainted.
+
+- **Given** Scratch on a Poison Point foe, **when** it poisons its user,
+  **then** the HP bar first, then Poison Point's banner.
+
+Tests: `tests/battle/abilities_after_blow_test.gd::test_a_blow_in_a_turn_asks_the_target_s_effects_after_it`,
+`tests/battle/abilities_after_blow_test.gd::test_a_one_hit_ko_asks_the_effects_after_it`
+
+### RCT-002 Each status, confusion or flinch given asks the target's effects after it; one refused asks nothing
+
+- **Given** a poisoned Pokémon, **when** a burn, confusion and a flinch
+  are given, **then** it is asked of confusion and the flinch, not the
+  burn.
+
+Tests: `tests/battle/abilities_after_blow_test.gd::test_a_status_given_asks_the_target_s_effects_after_it`,
+`tests/battle/abilities_after_blow_test.gd::test_each_status_given_asks_after_it_none_refused`,
+`tests/battle/abilities_after_blow_test.gd::test_can_have_says_whether_a_status_could_be_given`
+
+### RCT-003 A change of stages is told to the effects by how much it changed; one at its bound is not
+
+- **Given** Defense at −5, **when** it is lowered by 2, **then** told −1;
+  lowered again, nothing told.
+
+Tests: `tests/battle/abilities_stages_test.gd::test_a_change_of_stages_is_told_by_how_much_it_changed`
+
+## Types and moves kept off
+
+### RCT-004 Water Absorb and Volt Absorb take their type's moves, status ones too, and heal a quarter of the max HP
+
+At full HP: "…'s HP is full!". Not its own move, nor a mold breaker's.
+
+- **Given** Volt Absorb at 10 HP, **when** Thunder Wave is aimed at it,
+  **then** its banner, a quarter healed, and no paralysis.
+
+Tests: `tests/battle/abilities_first_test.gd::test_water_and_volt_absorb_take_their_type_and_heal_a_quarter`
+
+### RCT-005 Sap Sipper takes Grass moves, but Aromatherapy, for a stage of Attack
+
+- **Given** Sap Sipper, **when** Vine Whip is aimed at it, **then** no
+  damage, its banner and "The wild …'s Attack rose!".
+
+Tests: `tests/battle/abilities_first_test.gd::test_sap_sipper_takes_grass_moves_but_aromatherapy_for_a_stage_of_attack`
+
+### RCT-006 Storm Drain takes Water moves, status ones too, for a stage of Special Attack
+
+- **Given** Storm Drain, **when** Water Gun then Soak are aimed at it,
+  **then** no damage, and Special Attack +2.
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_storm_drain_takes_water_moves_status_ones_too`
+
+Why: the reference takes only damaging moves.
+
+### RCT-007 Dry Skin heals a quarter from a Water move, and takes Fire moves a quarter harder
+
+Not against a mold breaker.
+
+- **Given** Dry Skin at 1 HP, **when** Water Gun is aimed at it, **then**
+  its banner and a quarter of its max HP back.
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_dry_skin_heals_from_water_and_takes_more_from_fire`
+
+Why: the reference lets a mold breaker pass only Sturdy's survival; the
+engine lets it pass all of Dry Skin, as the main games.
+
+### RCT-008 Dry Skin gives back an eighth of the max HP at the end of turn in the rain, and costs an eighth in the sun
+
+Said in the rain, silent at full HP.
+
+- **Given** Dry Skin at 10 HP in the rain, **when** the turn ends,
+  **then** its banner, the HP and "…'s HP was restored.".
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_dry_skin_heals_in_the_rain_and_hurts_in_the_sun_at_the_end_of_turn`
+
+### RCT-009 Flash Fire takes another's Fire moves in and strengthens its own by half until it leaves
+
+The first: its banner, its Pokémon thawed, "The power of …'s Fire-type
+moves rose!"; then "But it failed to affect …!". Not a mold breaker's.
+
+- **Given** Flash Fire, **when** Ember is aimed at it twice, **then** no
+  damage; its own Ember then ×1.5.
+
+Tests: `tests/battle/abilities_damage_test.gd::test_flash_fire_takes_a_fire_move_in_and_strengthens_its_own`,
+`tests/battle/abilities_damage_test.gd::test_flash_fire_thaws_its_holder_and_ends_as_it_leaves`
+
+Why: the reference keeps the Fire move off after its accuracy, and keeps
+every burn off too.
+
+### RCT-010 Levitate keeps Ground moves off, but not status ones, with no banner
+
+Not against a mold breaker.
+
+- **Given** Levitate, **when** Earthquake is used, **then** "It doesn't
+  affect the wild …"; Sand Attack lowers its accuracy.
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_levitate_keeps_ground_moves_off_but_status_ones`
+
+### RCT-011 Bulletproof keeps another's ballistic moves off, Soundproof its sound moves, status ones too
+
+Its banner and "It doesn't affect …"; not against a mold breaker.
+
+- **Given** Soundproof, **when** a sound status move is aimed at it,
+  **then** its banner and "It doesn't affect the wild …".
+
+Tests: `tests/battle/abilities_guards_test.gd::test_bulletproof_and_soundproof_keep_their_moves_off`
+
+Why: the reference draws the accuracy before it.
+
+### RCT-012 An ability's immunity is not asked of a move its user aims at itself
+
+- **Given** Oblivious, **when** it uses Taunt on itself, **then** it is
+  not kept off; the foe's Taunt is.
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_an_ability_s_immunity_isn_t_asked_of_a_move_on_its_user`
+
+## Statuses kept off
+
+### RCT-013 Immunity keeps poison off, Insomnia and Vital Spirit sleep, with no launcher too
+
+"… cannot be poisoned!", "… stays awake!".
+
+- **Given** Immunity, **when** a poison with no launcher is given,
+  **then** its banner and "The wild … cannot be poisoned!".
+
+Tests: `tests/battle/abilities_guards_test.gd::test_immunity_keeps_poison_off_and_insomnia_sleep`
+
+Why: the reference lets one with no launcher (Toxic Spikes) through,
+then cures it as its Pokémon comes in.
+
+### RCT-014 A status kept off but given by a mold breaker is cured after the action, and as its Pokémon comes in
+
+- **Given** a mold breaker's Hypnosis on Insomnia, **when** it lands,
+  **then** "fell asleep!", then Insomnia's banner and "woke up!".
+
+Tests: `tests/battle/abilities_guards_test.gd::test_a_mold_breaker_gives_the_status_then_it_is_cured_after_the_action`,
+`tests/battle/abilities_guards_test.gd::test_immunity_cures_its_poison_on_entering`
+
+### RCT-015 Water Veil keeps burns off with or without a launcher; burnt all the same, cured after the action and on coming in
+
+- **Given** Water Veil, **when** Will-O-Wisp is aimed at it, **then** its
+  banner and "The wild … cannot be burned!".
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_water_veil_keeps_burns_off_with_or_without_a_launcher`,
+`tests/battle/abilities_hooks_test.gd::test_water_veil_burnt_all_the_same_is_cured_after_the_action_and_on_entering`
+
+### RCT-016 Leaf Guard keeps every major status off in the sun, its own Rest and no launcher too
+
+Each with its words; not under Cloud Nine, not against a mold breaker;
+confusion is let through.
+
+- **Given** Leaf Guard in the sun, **when** sleep is given, **then** its
+  banner and "The wild … stays awake!".
+
+Tests: `tests/battle/abilities_first_test.gd::test_leaf_guard_keeps_every_major_status_off_in_the_sun_felt`
+
+Why: the reference lets an effect with no launcher through.
+
+### RCT-017 Sweet Veil keeps sleep off its side, given by a launcher
+
+- **Given** Sweet Veil, **when** a foe puts it to sleep, **then** its
+  banner and "… surrounded itself with a veil of sweetness!".
+
+Tests: `tests/battle/abilities_first_test.gd::test_sweet_veil_keeps_its_side_awake_with_a_launcher`
+
+### RCT-018 Own Tempo keeps confusion off, even with no launcher; Inner Focus keeps flinching off, given by another
+
+Own Tempo: "… doesn't become confused!"; Inner Focus: its banner only.
+
+- **Given** Inner Focus, **when** Bite makes it flinch, **then** its
+  banner, and no flinch.
+
+Tests: `tests/battle/abilities_first_test.gd::test_own_tempo_keeps_confusion_off_even_with_no_launcher`,
+`tests/battle/abilities_first_test.gd::test_inner_focus_keeps_flinching_off_with_a_launcher`
+
+### RCT-019 Oblivious keeps Attract, Captivate and Taunt off, not Encore
+
+Its banner and "It doesn't affect …"; not against a mold breaker.
+
+- **Given** Oblivious, **when** Encore is aimed at it, **then** it is not
+  kept off.
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_oblivious_keeps_attract_captivate_and_taunt_off_not_encore`
+
+Why: the reference gives Oblivious another ability's list (Encore,
+Torment, Heal Block and Disable, not Captivate).
+
+### RCT-020 Shield Dust keeps off a damaging move's added effects, a status or a stage, but confusion
+
+Its banner only; not against a mold breaker.
+
+- **Given** Shield Dust, **when** Bite would make it flinch, **then** its
+  banner, and no flinch; Thunder Wave paralyses it.
+
+Tests: `tests/battle/abilities_first_test.gd::test_shield_dust_keeps_off_a_damaging_move_s_added_effects_but_confusion`
+
+### RCT-021 Corrosion poisons Poison and Steel types, but not one with a status already
+
+- **Given** Corrosion, **when** it poisons a Steel type, **then** it is
+  poisoned; a burnt one, not.
+
+Tests: `tests/battle/abilities_guards_test.gd::test_corrosion_poisons_poison_and_steel_types_but_not_one_with_a_status`
+
+Why: the reference replaces the status it has.
+
+### RCT-022 Early Bird sleeps half as long
+
+- **Given** a sleep drawn to 5 turns, **when** Early Bird falls asleep,
+  **then** 2 turns.
+
+Tests: `tests/battle/abilities_guards_test.gd::test_early_bird_sleeps_half_as_long`
+
+## Stat drops kept off or turned
+
+### RCT-023 Clear Body keeps its stats from being lowered by another, or by no one
+
+Intimidate too; not its own drops, nor a mold breaker's. "… stats were
+not lowered!".
+
+- **Given** Clear Body, **when** the foe's Growl is used, **then** its
+  banner and "The wild …'s stats were not lowered!".
+
+Tests: `tests/battle/abilities_first_test.gd::test_clear_body_keeps_stats_from_being_lowered_by_another`
+
+Why: the reference lets an effect with no launcher (Sticky Web) through.
+
+### RCT-024 Hyper Cutter keeps its Attack, Keen Eye its accuracy, from another's drops
+
+"…'s Attack was not lowered!", "…'s accuracy was not lowered!"; not with
+no launcher, its own, nor a mold breaker's.
+
+- **Given** Keen Eye, **when** Sand Attack is used on it, **then** its
+  banner and "The wild …'s accuracy was not lowered!".
+
+Tests: `tests/battle/abilities_guards_test.gd::test_hyper_cutter_keeps_its_attack`,
+`tests/battle/abilities_hooks_test.gd::test_keen_eye_keeps_its_accuracy_and_ignores_the_target_s_evasion`
+
+### RCT-025 Contrary turns every change of its Pokémon's stages, its own moves' too, its banner each time
+
+Not a mold breaker's.
+
+- **Given** Contrary, **when** its Attack is lowered by one, **then** its
+  banner and "…'s Attack rose!".
+
+Tests: `tests/battle/abilities_stages_test.gd::test_contrary_turns_every_change_of_its_stages`
+
+### RCT-026 Contrary turns a change before its bounds and the guards
+
+- **Given** Contrary at Attack −6, **when** it is lowered, **then** −5.
+- **Given** Contrary under Mist, **when** its Speed is lowered, **then**
+  +1.
+
+Tests: `tests/battle/abilities_stages_test.gd::test_contrary_turns_before_the_bounds_and_the_preventions`
+
+Why: the reference tests the bounds and the guards on the change as
+asked, before turning it.
+
+### RCT-027 Defiant raises the Attack by two each time a foe or no one lowers a stage
+
+Not its own drop, an ally's, nor one kept off; at +6, its banner and
+"won't go any higher!".
+
+- **Given** Defiant, **when** a foe lowers its Defense, **then** the fall,
+  its banner and "The wild …'s Attack rose sharply!".
+
+Tests: `tests/battle/abilities_stages_test.gd::test_defiant_raises_its_attack_when_a_foe_lowers_a_stage`
+
+## Other guards
+
+### RCT-028 Sturdy keeps one-hit KO moves off
+
+Its banner and "It doesn't affect …"; not against a mold breaker.
+
+- **Given** Sturdy, **when** Guillotine is used, **then** it stands.
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_sturdy_keeps_one_hit_ko_moves_off`
+
+### RCT-029 Sturdy leaves 1 HP to a blow that would knock it out from full HP
+
+After the HP: its banner and "… endured the hit!". Not from below full,
+nor against a mold breaker.
+
+- **Given** a Sturdy at full HP, **when** a blow would knock it out,
+  **then** 1 HP, its banner, "The wild … endured the hit!".
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_sturdy_leaves_1_hp_from_full_its_words_after_the_hp`
+
+### RCT-030 Shell Armor and Battle Armor keep critical hits off, none drawn, the always-critical moves' too
+
+Not against a mold breaker.
+
+- **Given** every hit critical, **when** Tackle hits Shell Armor, **then**
+  no critical hit, and nothing drawn.
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_shell_armor_keeps_critical_hits_off_and_draws_none`
+
+### RCT-031 Damp keeps Explosion from going off while a Pokémon with it is on the field
+
+"But it failed!", no banner; the user's own Damp too. Not a fainted one
+or one off the field; a mold breaker's goes off.
+
+- **Given** a foe with Damp, **when** Explosion is used, **then** "But it
+  failed!", and no one is hurt.
+
+Tests: `tests/battle/abilities_guards_test.gd::test_damp_keeps_explosion_from_going_off`,
+`tests/battle/abilities_guards_test.gd::test_damp_of_one_off_the_field_does_nothing`
+
+### RCT-032 Magic Guard takes no damage from poison, a burn or Wrap
+
+Bad poison still counts on; a burn still halves its blows.
+
+- **Given** a poisoned Magic Guard, **when** the turn ends, **then** no HP
+  lost, nothing said.
+
+Tests: `tests/battle/abilities_stages_test.gd::test_magic_guard_takes_no_damage_from_statuses_or_wrap`
+
+### RCT-033 Magic Guard takes no recoil, no crash and no Spiky Shield
+
+- **Given** Magic Guard's Jump Kick on a Ghost, **when** it is used,
+  **then** no crash; without it, "kept going and crashed!".
+
+Tests: `tests/battle/abilities_stages_test.gd::test_magic_guard_takes_no_recoil_crash_nor_spikes`,
+`tests/battle/abilities_stages_test.gd::test_magic_guard_crashes_without_it`
+
+Why: the reference lets the recoil, the crash and Spiky Shield through;
+the engine keeps them off, as the main games.
+
+### RCT-034 Long Reach's moves make no contact
+
+Poison Point, Effect Spore, Gooey and Spiky Shield don't answer them.
+
+- **Given** Long Reach's Scratch on Poison Point, **when** it hits twenty
+  times, **then** never poisoned.
+
+Tests: `tests/battle/abilities_power_test.gd::test_long_reach_makes_no_contact`,
+`tests/battle/abilities_power_test.gd::test_long_reach_is_not_hurt_by_spiky_shield`,
+`tests/battle/abilities_blows_test.gd::test_gooey_slows_a_contact_move_s_user`
+
+### RCT-035 Arena Trap keeps a foe on the ground from running away or switching out, and the player chooses again
+
+Its banner and "… can't escape!". A Flying type, a Ghost or Run Away
+gets away; it holds only while its Pokémon is on the field and standing.
+
+- **Given** a wild foe with Arena Trap, **when** the player chooses Run,
+  **then** its banner and "… can't escape!", and the battle goes on.
+
+Tests: `tests/battle/abilities_stages_test.gd::test_arena_trap_keeps_a_foe_on_the_ground_from_leaving`,
+`tests/battle/abilities_stages_test.gd::test_arena_trap_lets_one_in_the_air_or_a_ghost_go`,
+`tests/battle/abilities_stages_test.gd::test_arena_trap_holds_only_a_foe_while_on_the_field`
+
+Why: the reference lets the player run away, and never says its line.
+
+### RCT-036 A foe bound or held keeps the player free
+
+- **Given** the foe bound by the player's Wrap, **when** the player
+  chooses Run, **then** no "can't escape!".
+
+Tests: `tests/battle/abilities_stages_test.gd::test_a_foe_bound_or_held_doesn_t_hold_the_player`
+
+### RCT-037 Run Away always gets away from a wild battle, even held, drawing nothing
+
+Its banner and "… fled from battle!"; the tries untouched.
+
+- **Given** Run Away held by Mean Look, **when** the player chooses Run,
+  **then** "… fled from battle!" and the battle ends `fled`.
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_run_away_always_gets_away_drawing_nothing`
+
+### RCT-038 Run Away can't run from a trainer, nor from a battle with no running
+
+- **Given** a trainer's battle, **when** Run Away's Pokémon tries to run,
+  **then** "No! There's no running from a Trainer battle!".
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_run_away_still_can_t_run_from_a_trainer`
+
+## After a blow
+
+### RCT-039 Stamina raises the Defense by one after each damaging move of another
+
+After the HP; not a status move; nothing at +6.
+
+- **Given** Stamina, **when** Tackle hits it, **then** the HP, its banner
+  and "The wild …'s Defense rose!".
+
+Tests: `tests/battle/abilities_after_blow_test.gd::test_stamina_gains_defense_after_each_blow`
+
+### RCT-040 Weak Armor trades a stage of Defense for one of Speed after another's physical move
+
+- **Given** Weak Armor, **when** Tackle hits it, **then** Defense −1, then
+  Speed +1; Swift, nothing.
+
+Tests: `tests/battle/abilities_after_blow_test.gd::test_weak_armor_trades_defense_for_speed_after_a_physical_blow`
+
+### RCT-041 Rattled raises the Speed by one after a Ghost, Dark or Bug move, and when Intimidate lowers its Attack
+
+Not when its Attack doesn't fall.
+
+- **Given** Rattled against Intimidate, **when** the battle starts,
+  **then** its Attack fell, its banner, its Speed rose.
+
+Tests: `tests/battle/abilities_after_blow_test.gd::test_rattled_gains_speed_from_ghost_dark_and_bug_blows`,
+`tests/battle/abilities_after_blow_test.gd::test_rattled_gains_speed_when_intimidate_lowers_its_attack`
+
+### RCT-042 Static paralyses and Flame Body burns a contact move's user three times in ten
+
+Drawn only when it could have that status.
+
+- **Given** Static, **when** Scratch hits it on a draw of 29 of 100,
+  **then** its user is paralysed; a Fire type is never drawn for a burn.
+
+Tests: `tests/battle/abilities_blows_test.gd::test_static_and_flame_body_give_their_status_three_times_in_ten`
+
+### RCT-043 Poison Point poisons a contact move's user three times in ten, drawn only when it could be poisoned
+
+- **Given** Poison Point, **when** Scratch hits it on a draw under 30,
+  **then** its banner and "… was poisoned!"; Tackle, nothing drawn.
+
+Tests: `tests/battle/abilities_after_blow_test.gd::test_poison_point_poisons_a_contact_blow_s_user_three_times_in_ten`
+
+### RCT-044 Effect Spore gives a contact move's user poison, sleep or paralysis, on 0, 1 or 2 of ten
+
+Not drawn against a Grass type, Overcoat or Safety Goggles; drawn but
+not had, nothing said.
+
+- **Given** Effect Spore, **when** Scratch hits it on a 1, **then** its
+  user falls asleep.
+
+Tests: `tests/battle/abilities_after_blow_test.gd::test_effect_spore_gives_a_contact_blow_s_user_a_status_three_times_in_ten`,
+`tests/battle/abilities_after_blow_test.gd::test_effect_spore_spares_some_and_draws_nothing_then`
+
+### RCT-045 Poison Touch poisons its contact move's target three times in ten, and says so only when it did
+
+Its banner, the poison, then "It poisoned the wild …!"; refused by the
+target's Immunity, the refusal only.
+
+- **Given** Poison Touch's Scratch against Immunity, **when** the draw
+  works, **then** both banners and "… cannot be poisoned!".
+
+Tests: `tests/battle/abilities_blows_test.gd::test_poison_touch_poisons_the_target_of_its_contact_moves`
+
+Why: the reference says "It poisoned …!" after a refusal too.
+
+### RCT-046 Synchronize gives poison, bad poison, paralysis or a burn back to the one that gave it
+
+"It is completely synchronized with …!", then the status or its refusal.
+Not sleep, nor one given by no one or by itself.
+
+- **Given** a foe badly poisoned by the player's Pokémon, **when** it
+  has Synchronize, **then** the player's Pokémon is badly poisoned.
+
+Tests: `tests/battle/abilities_blows_test.gd::test_synchronize_gives_its_status_back`
+
+### RCT-047 Gooey lowers a contact move's user's Speed by one
+
+- **Given** Gooey, **when** Scratch hits it, **then** its banner and
+  "…'s Speed fell!".
+
+Tests: `tests/battle/abilities_blows_test.gd::test_gooey_slows_a_contact_move_s_user`
+
+### RCT-048 Water Compaction raises the Defense by two after a Water move
+
+- **Given** Water Compaction, **when** Water Gun hits it, **then** its
+  banner and "The wild …'s Defense rose sharply!".
+
+Tests: `tests/battle/abilities_blows_test.gd::test_water_compaction_hardens_after_a_water_move`
+
+### RCT-049 Anger Point raises the Attack to +6 after a critical hit
+
+From −6 too; nothing at +6.
+
+- **Given** Anger Point, **when** a critical hit lands on it, **then** its
+  banner and "The wild …'s Attack rose drastically!".
+
+Tests: `tests/battle/abilities_blows_test.gd::test_anger_point_maxes_its_attack_on_a_critical_hit`,
+`tests/battle/abilities_blows_test.gd::test_a_critical_hit_in_a_turn_angers_it`
+
+### RCT-050 Steadfast raises the Speed by one as its Pokémon flinches
+
+- **Given** Steadfast, **when** Astonish makes it flinch, **then** its
+  banner and its Speed rose, then "flinched and couldn't move!".
+
+Tests: `tests/battle/abilities_after_blow_test.gd::test_steadfast_gains_speed_as_it_flinches`
+
+### RCT-051 Moxie raises the Attack, Grim Neigh the Special Attack, when its move knocks a foe out and the battle goes on
+
+After the faint; not on the last blow, at +6, or for another's. An egg
+left is no reason to go on.
+
+- **Given** Moxie against a trainer's two Pokémon, **when** it knocks the
+  first out, **then** its banner and Attack +1.
+
+Tests: `tests/battle/abilities_after_blow_test.gd::test_moxie_gains_attack_making_a_foe_faint_while_the_battle_goes_on`,
+`tests/battle/abilities_after_blow_test.gd::test_moxie_gains_nothing_on_the_last_blow_at_6_or_for_another`,
+`tests/battle/abilities_after_blow_test.gd::test_an_egg_doesn_t_let_a_battle_go_on`
+
+### RCT-052 Cursed Body disables the move that hit its Pokémon three times in ten
+
+Its banner and "…'s Tackle was disabled!". Nothing drawn when it can't
+disable: its own move, Struggle, a move already disabled, a user
+knocked out.
+
+- **Given** Cursed Body, **when** Tackle hits it on a draw under 30,
+  **then** Tackle is disabled.
+
+Tests: `tests/battle/held_items_choice_test.gd::test_cursed_body_disables_the_move_that_hit_three_times_in_ten`,
+`tests/battle/held_items_choice_test.gd::test_cursed_body_draws_nothing_when_it_cannot_disable`
+
+## Items taken or kept
+
+### RCT-053 An item changed in battle is told to its holder's effects and to its launcher's once
+
+- **Given** a foe giving the player's Pokémon Leftovers, **when** it
+  changes, **then** both are told once.
+
+Tests: `tests/battle/abilities_item_change_test.gd::test_change_item_tells_the_holder_s_effects_and_the_launcher_s_once`
+
+### RCT-054 An item the player's Pokémon takes from a wild one is kept; any other goes back after the battle
+
+- **Given** the player's Pokémon taking a trainer's Leftovers, **when**
+  the battle ends, **then** they go back.
+
+Tests: `tests/battle/abilities_item_change_test.gd::test_steal_keeps_the_player_s_take_from_a_wild_one_only`
+
+### RCT-055 Sticky Hold keeps its item from any other, unless a mold breaker's
+
+Thief and Pluck take nothing; another's Trick fails; its own Trick gives
+it away.
+
+- **Given** Sticky Hold holding Leftovers, **when** Thief hits it,
+  **then** nothing stolen; a mold breaker's Thief steals it.
+
+Tests: `tests/battle/abilities_item_change_test.gd::test_sticky_hold_keeps_its_item_from_another_unless_it_breaks_the_mold`,
+`tests/battle/abilities_item_change_test.gd::test_thief_and_pluck_take_nothing_from_sticky_hold`,
+`tests/battle/abilities_item_change_test.gd::test_a_sticky_hold_user_tricks_its_own_item_away_not_a_holder_s`
+
+### RCT-056 Pickpocket takes the item of a contact move's user, holding nothing
+
+Its banner and "It stole the wild …'s Leftovers!" by the user's side; a
+foe's Pickpocket gives the player's item back after the battle.
+
+- **Given** the player's Pickpocket hit by a wild foe's Jab, **when** the
+  foe holds Leftovers, **then** the player's Pokémon keeps them.
+
+Tests: `tests/battle/abilities_item_change_test.gd::test_pickpocket_takes_the_item_of_a_contact_move_s_user`,
+`tests/battle/abilities_item_change_test.gd::test_a_foe_s_pickpocket_takes_the_player_s_item_back_after`
+
+### RCT-057 Pickpocket takes nothing but after contact, from a user standing, once a move
+
+Not holding an item, nor from Sticky Hold, nor when the user's Sheer
+Force took the move's added effect off; a multi-hit move once.
+
+- **Given** Pickpocket, **when** Tackle hits it, **then** nothing taken.
+
+Tests: `tests/battle/abilities_item_change_test.gd::test_pickpocket_takes_nothing_but_after_contact_and_holding_nothing`,
+`tests/battle/abilities_item_change_test.gd::test_pickpocket_takes_nothing_from_a_user_knocked_out`,
+`tests/battle/abilities_item_change_test.gd::test_pickpocket_takes_once_from_a_move_hitting_many_times`,
+`tests/battle/abilities_item_change_test.gd::test_only_the_holder_s_own_blows_count`
+
+### RCT-058 Magician takes the item of the one its move hit, holding nothing, once a move
+
+Its banner and Thief's words.
+
+- **Given** Magician's Tackle on a foe holding Leftovers, **when** it
+  hits, **then** its banner and "… stole the wild …'s Leftovers!".
+
+Tests: `tests/battle/abilities_item_change_test.gd::test_magician_takes_the_item_of_the_one_its_move_hit`,
+`tests/battle/abilities_item_change_test.gd::test_magician_takes_once_from_a_move_hitting_many_times`
+
+### RCT-059 Magician takes nothing holding an item, from Sticky Hold, knocked out, or from a blow not its own
+
+- **Given** Magician holding a Rocky Helmet, **when** its Tackle hits a
+  Leftovers holder, **then** nothing taken.
+
+Tests: `tests/battle/abilities_item_change_test.gd::test_magician_takes_nothing_holding_one_or_from_sticky_hold`,
+`tests/battle/abilities_item_change_test.gd::test_magician_takes_nothing_knocked_out`,
+`tests/battle/abilities_item_change_test.gd::test_only_the_holder_s_own_blows_count`
+
+### RCT-060 Magician takes nothing its recoil would knock it out for, nor a Sticky Barb by contact, nor a Rocky Helmet that would knock it out
+
+- **Given** Magician at 13 HP, **when** its Double-Edge deals 39, **then**
+  nothing taken; at 14, taken.
+
+Tests: `tests/battle/abilities_item_change_test.gd::test_magician_takes_nothing_its_recoil_would_cost_it_everything_for`,
+`tests/battle/abilities_item_change_test.gd::test_magician_s_contact_spares_a_sticky_barb_and_a_rocky_helmet_that_would_knock_it_out`
+
+### RCT-061 A faster Magician takes the item, then the Pickpocket it hit takes it back
+
+The effects by raw Speed; a faster Pickpocket, still holding its item,
+does nothing.
+
+- **Given** a faster Magician's Jab on a Pickpocket holding Leftovers,
+  **when** it hits, **then** taken, then "It stole …!" back.
+
+Tests: `tests/battle/abilities_item_change_test.gd::test_magician_then_pickpocket_take_the_item_back_and_forth_by_speed`
+
+### RCT-062 Unburden doubles the Speed once its own item is taken or used up
+
+Its banner after the theft, or after a Focus Sash's words; the turn's
+order reads it.
+
+- **Given** Unburden's Leftovers stolen by Thief, **when** the next turn
+  is played, **then** it acts first.
+
+Tests: `tests/battle/abilities_item_change_test.gd::test_unburden_doubles_speed_once_its_item_is_taken`,
+`tests/battle/held_items_blow_test.gd::test_unburden_tells_the_sash_used_up_after_its_words`
+
+### RCT-063 Unburden acts after Trick, or Pluck, and no more once given an item
+
+A swap leaves it holding one: nothing. Taking another's item is no
+reason.
+
+- **Given** Unburden tricking its Leftovers away, **when** it gets them
+  back, **then** its Speed as before.
+
+Tests: `tests/battle/abilities_item_change_test.gd::test_unburden_after_trick_or_pluck_and_no_more_given_an_item`,
+`tests/battle/abilities_item_change_test.gd::test_unburden_holder_taking_another_s_item_is_not_boosted`
+
+### RCT-064 Unburden ends as its Pokémon leaves the field
+
+- **Given** Unburden boosted, **when** its Pokémon is switched out,
+  **then** no more.
+
+Tests: `tests/battle/abilities_item_change_test.gd::test_unburden_ends_as_its_holder_leaves_the_field`
