@@ -13,7 +13,7 @@ A battle's logic is a `WgBattle`: no node, no screen. The battle screen only pla
 - The battle works on `WgBattler`s, copies of the Pokémon. At its end, it writes back on each Pokémon its HP, status, PP and held item; experience and levels are written as they come.
 - Its four draws (damage, critical hits, accuracy, the rest) are seeded by `seed_all(value)`: the same seed plays the same battle.
 
-A battle made in code does nothing around it: no transition, no music, no money, no evolution, no return point. `await Wildgrass.battles.play(battle)` plays it on the screens with all of that (see [Start a wild battle](Start-a-wild-battle)).
+A battle made in code does nothing around it: no transition, no music, no money, no evolution, no return point. It only uses the bag's items the player chooses, and sees each foe in the Pokédex as it comes out. `await Wildgrass.battles.play(battle)` plays it on the screens with all of that (see [Start a wild battle](Start-a-wild-battle)).
 
 ## Where things go
 

@@ -156,6 +156,23 @@ func test_its_next_pokemon_comes_at_the_end_of_the_turn_sent_out_with_its_words(
 	assert_str(battle.result).is_empty()
 
 
+func test_each_of_its_pokemon_is_seen_in_the_pokedex_as_it_comes_out_its_form_with_it() -> void:
+	var dex := _world.pokedex
+	var second := _world.make(&"aquamon", [&"tackle"], 5)
+	second.form = 1
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"tackle"], 100)],
+		[_world.make(&"flamon", [&"tackle"], 5), second]
+	)
+	battle.start()
+	assert_bool(dex.is_seen(&"flamon", 0)).is_true()
+	assert_bool(dex.is_seen(&"aquamon")).is_false()
+	_turn(battle)
+	assert_array(dex.forms_seen(&"aquamon")).is_equal([1])
+	# The player's own are not the battle's to see.
+	assert_bool(dex.is_seen(&"plainmon")).is_false()
+
+
 func test_won_it_is_defeated_says_its_words_and_gives_its_money_by_its_last_level() -> void:
 	var trainer := _trainer([], 20)
 	trainer.won_text = "I lost!"

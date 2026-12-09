@@ -54,6 +54,21 @@ See DBG-021.
 Tests: `tests/wild/step_test.gd::test_a_step_in_grass_brings_one_out_says_so_and_holds_the_player`,
 `tests/wild/step_test.gd::test_a_double_comes_out_whole_its_second_unseen_until_a_battle_shows_it`
 
+### DEX-041 A foe is seen as it comes on the battle field, its form with it
+
+A trainer's Pokémon each as it is sent out; the player's own are not the
+battle's to see.
+
+- **Given** a trainer with Flamon then an Aquamon of form 1, **when** the
+  battle starts, **then** Flamon is seen and Aquamon is not; **when**
+  Flamon faints and Aquamon comes, **then** Aquamon's form 1 is seen.
+
+Tests: `tests/battle/trainer_battle_test.gd::test_each_of_its_pokemon_is_seen_in_the_pokedex_as_it_comes_out_its_form_with_it`
+
+Why: the reference marks them seen at the battle's end, every Pokémon sent
+out; here as each appears, so the Pokédex is right during the battle and
+whatever ends it.
+
 ### DEX-007 A Pokémon received is caught, its form with it; an egg is not even seen
 
 In the party or, the party full, in a box.

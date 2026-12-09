@@ -770,10 +770,14 @@ func _foe_share() -> float:
 	return float(foe.hp) / foe.max_hp if foe != null and foe.max_hp > 0 else 1.0
 
 
+## `battler` comes on the field at `position`. A foe is seen in the
+## Pokédex as it comes: a trainer's each one.
 func _send_out(battler: WgBattler, position: int) -> void:
 	battler.position = position
 	battler.last_battle_turn = turn
 	battler.came_out = turn
+	if battler.side == 1 and procedures != null and procedures.pokedex != null:
+		procedures.pokedex.see(battler.pokemon.species, battler.pokemon.form)
 	events.append(WgBattleEvent.of(&"send_out", battler))
 	_meet()
 
