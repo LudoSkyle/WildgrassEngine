@@ -15,13 +15,11 @@ battle:
 The battle replaces "A wild {name} appeared!", the engine's `start` since
 feature 14.
 
-The reference's behaviour is in three reports outside the repository:
-- `~/.wg_work/rapport-combat-logique.md`: turns, formulas, effects,
-  experience, catching, the battle's end;
-- `~/.wg_work/rapport-combat-ecrans.md`: the scene, positions, durations,
-  pictures, words;
-- `~/.wg_work/rapport-combat-dresseurs.md`: trainers' data, the sample's
-  fourteen trainers, how events start their battles.
+The reference's behaviour was read in three reports kept outside the
+repository: the logic (turns, formulas, effects, experience, catching, the
+battle's end), the screens (the scene, positions, durations, pictures,
+words) and the trainers (their data, the sample's fourteen trainers, how
+events start their battles).
 
 ## What the sample fights
 
@@ -1855,7 +1853,7 @@ terrains and, later, the spikes read it.
 ### Batch 6c and 6d: the abilities read by the first half
 
 Each ability is ported method by method from the reference's class, with
-its banner and words (the reading: `~/.wg_work/step6/lot-talents-1.md`).
+its banner and words.
 
 Hooks added, with the first ability needing each:
 - `on_post_action_event` (Water Veil, Oblivious);
