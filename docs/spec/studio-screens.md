@@ -1,0 +1,788 @@
+# Studio screens
+
+This page states how Studio's look draws the engine's screens today: the
+pause menu, the bag, the party, the summary, the Pokédex, the options,
+saving and loading, naming, the growing screens, and how long Studio's
+screens take to come and go; and why where it differs from the reference.
+How to use it: the wiki's
+[Studio: draw screens as Studio](../wiki/Studio-Draw-screens-as-Studio.md).
+How it is built: [the Studio look's design](../design/27-studio-look.md).
+What the screens do for every game is on their own pages: the party and
+summary on [the party screens'](party-screens.md), the Pokédex on
+[the Pokédex's](pokedex.md); how screens crossfade, on the menus' page.
+The fonts, windowskins and the message box are on the Studio look's page.
+
+## Crossfades
+
+### SSC-001 Studio's screens crossfade in 16 ticks; its menu takes them back in 8
+
+The bag, the move to forget, naming, the options, the party, the
+Pokédex's list, saving, loading and the summary: 16. Not the level-up
+window, the Pokédex's entry, the evolution, nor the menu, which slides.
+
+- **Given** each of Studio's screens, **then** its crossfade is 16 ticks, or
+  none for those four; the menu's way back is 8.
+- **Given** the bag crossfading opened from the menu, **when** it is
+  cancelled, **then** after 7 ticks it still shows, and on the 8th the menu
+  shows, sliding in.
+
+Tests: `tests/studio/menu_look_test.gd::test_studio_s_screens_crossfade_in_16_ticks_its_menu_takes_them_back_in_8`,
+`tests/studio/menu_look_test.gd::test_an_entry_s_screen_crossfading_goes_back_in_8_ticks_then_the_menu_slides_in`
+
+Why: the reference mixes a screen in over 16 ticks, its screens'
+default; its menu slides instead and holds nothing, and an entry's screen
+goes back to it in 8, measured on Studio's pictures.
+
+## The pause menu
+
+### SSC-002 A button per entry down the right edge, its icon's row and its text; the chosen one 6 pixels left
+
+A girl's bag has its own icon; the trainer card's button says the
+trainer's name, written again when it changes; an entry with no icon has
+none.
+
+- **Given** Bag, Options, Save and Exit, **when** the menu opens, **then**
+  buttons at y 16, 40, 64 and 88, the first at x 186, the others at 192,
+  their icons' rows 2, 4, 5, 6.
+- **Given** a girl, **then** the bag's row is 7; a trainer card says "Lyra",
+  then "Kris" on the same button.
+
+Tests: `tests/studio/menu_look_test.gd::test_a_button_per_entry_down_the_right_edge_its_icon_s_row_and_its_text`,
+`tests/studio/menu_look_test.gd::test_a_girl_s_bag_the_trainer_card_s_name_and_an_entry_without_an_icon`
+
+### SSC-003 Opening slides the buttons in on whole pixels with the blur, then marks the chosen one
+
+A slide starts on the first frame that shows it; a key meanwhile is
+quiet.
+
+- **Given** the menu, **when** it opens, **then** offset 150 and no blur;
+  after 0.1 s, 90 and 0.4; after 0.3 s, 0 and the blur whole, the bag
+  chosen.
+- **Given** a third of the way from 150, **then** 100, truncated.
+
+Tests: `tests/studio/menu_look_test.gd::test_opening_slides_the_buttons_in_on_whole_pixels_with_the_blur_then_marks_the_chosen`,
+`tests/studio/menu_look_test.gd::test_a_slide_starts_on_the_first_frame_that_shows_it_the_opening_s_time_not_counted`,
+`tests/studio/menu_look_test.gd::test_a_slide_truncates_to_whole_pixels_as_studio_does`
+
+### SSC-004 The chosen icon swings from 15 degrees to −15 and back each second; moving marks the next
+
+The one left goes grey and upright; the next swings anew, in colour.
+
+- **Given** the chosen icon, **when** 0, 0.25, 0.5, 0.75 and 1 s pass,
+  **then** 15, 0, −15, 0, 15 degrees.
+- **Given** down, **then** the bag's icon is grey at 0 degrees and the
+  options' in colour at 15.
+
+Tests: `tests/studio/menu_look_test.gd::test_the_chosen_icon_swings_from_15_degrees_to_minus_15_and_back_each_second`,
+`tests/studio/menu_look_test.gd::test_moving_marks_the_next_its_icon_in_colour_swinging_anew_the_left_one_grey_and_upright`
+
+Why: the reference restarts each loop late by the last frame's overshoot,
+so its swing drifts; this one keeps a 1-second period.
+
+### SSC-005 Cancel slides the menu out with the blur, without a sound, then closes it
+
+- **Given** the menu open, **when** cancel is pressed, **then** no sound;
+  after 0.125 s, offset 75 and half the blur; after 0.25 s, closed.
+
+Tests: `tests/studio/menu_look_test.gd::test_cancel_slides_out_with_the_blur_without_a_sound_then_closes`
+
+### SSC-006 An entry's screen opens once the menu has left, and the menu slides back after it
+
+An entry opening two screens leaves once, the second at once; an entry
+that ends the menu closes it at once, Exit leaving first.
+
+- **Given** the bag's entry, **when** it is chosen, **then** it opens after
+  0.25 s; cancelled, the menu slides back in from 150 on the same buttons.
+
+Tests: `tests/studio/menu_look_test.gd::test_an_entry_s_screen_opens_once_the_menu_has_left_and_the_menu_slides_back_after_it`,
+`tests/studio/menu_look_test.gd::test_an_entry_opening_two_screens_leaves_once_the_second_opening_at_once`,
+`tests/studio/menu_look_test.gd::test_an_entry_that_ends_the_menu_closes_it_at_once_exit_leaves_first`
+
+### SSC-007 The pointer chooses, and a click runs once the slide is over and no key was taken that frame
+
+- **Given** the menu sliding in, **when** the pointer is on Options,
+  **then** the bag stays chosen; after it, Options, with one cursor sound.
+
+Tests: `tests/studio/menu_look_test.gd::test_the_pointer_chooses_and_a_click_runs_once_the_slide_is_over_and_no_key_was_taken`
+
+### SSC-008 The menu's blur grows in whole steps of opacity
+
+- **Given** a game of 256 by 192, **when** the menu has opened for 0.03 s,
+  **then** the blur's opacity is 30 of 255, 30.6 rounded down.
+
+Tests: `tests/studio/menu_look_test.gd::test_its_blur_covers_the_game_its_opacity_in_whole_steps`
+
+## The bag
+
+### SSC-009 The bag's pictures stand where the reference draws them
+
+- **Given** the bag on Medicine, **when** it opens, **then** the pocket at
+  (15, 4), its name at (48, 4), the arrow at (166, 72), the scroll bar at
+  (309, 36), the keys at (0, 214), each text at its place in its box.
+
+Tests: `tests/studio/bag_look_test.gd::test_the_pictures_stand_where_the_reference_draws_them`,
+`tests/studio/bag_look_test.gd::test_each_text_stands_in_its_box_as_the_reference_gives_it`
+
+### SSC-010 The pockets' bar raises the one shown; the bag's drawing is its own, a girl's hers
+
+- **Given** four pockets, **when** the second shows, **then** it is raised 6
+  pixels; the bag centred at (71, 103); a girl's bag is 64 wide.
+
+Tests: `tests/studio/bag_look_test.gd::test_the_pockets_bar_the_shown_one_raised_and_the_bag_s_drawing_its_own`,
+`tests/studio/bag_look_test.gd::test_a_girl_has_her_bag`
+
+### SSC-011 The list shows nine buttons about the cursor's line, the third
+
+- **Given** five Potions, **when** the bag opens on them, **then** the first
+  on the cursor's line at (183, 68), 8 left of the others, then each 25
+  lower, then Cancel; up goes round to Cancel.
+
+Tests: `tests/studio/bag_look_test.gd::test_the_list_s_nine_buttons_about_the_cursor_s_line_the_third`
+
+### SSC-012 A line at a time slides in three frames; going round jumps
+
+- **Given** the bag, **when** down is pressed, **then** the list is 25
+  lower, 8.33 after two frames, in place after the third; going round, no
+  slide.
+
+Tests: `tests/studio/bag_look_test.gd::test_a_line_at_a_time_slides_in_three_frames_and_going_round_jumps`
+
+Why: the reference slides 18 up and 16 down, then jumps, and moves the
+chosen button one way only.
+
+### SSC-013 Turning a pocket shakes the bag, and it rests where it was
+
+The pocket's name and the bag's drawing change on the same frame.
+
+- **Given** the bag, **when** right is pressed, **then** the bag's centre
+  goes 71, 70, 69, 70, 70, 72, 73, 71 and rests at 71.
+
+Tests: `tests/studio/bag_look_test.gd::test_turning_a_pocket_shakes_the_bag_and_it_rests_where_it_was`
+
+Why: the reference's bag drifts to 72 after a shake.
+
+### SSC-014 The arrow steps aside every other half second
+
+- **Given** the bag, **when** 0.25 s pass, **then** the arrow at 166; at
+  0.75 s, 165.
+
+Tests: `tests/studio/bag_look_test.gd::test_the_background_drifts_and_the_arrow_steps_aside_every_other_half_second`
+
+### SSC-015 The compact info or the wide one, as the bag shows items
+
+The Cancel line shows an icon and nothing else; an item not
+consumed shows no count; a favourite is marked.
+
+- **Given** Potion 1, **when** it is on the cursor's line, **then** the
+  compact info with its name and count; switched, the wide one with "Heals."
+  and no bag drawn.
+- **Given** the Bell, **then** no count.
+
+Tests: `tests/studio/bag_look_test.gd::test_the_compact_info_or_the_wide_one_as_the_bag_shows_items`,
+`tests/studio/bag_look_test.gd::test_the_cancel_line_shows_the_return_icon_and_nothing_else`,
+`tests/studio/bag_look_test.gd::test_an_item_not_consumed_shows_no_count`
+
+### SSC-016 The scroll bar's thumb follows the line
+
+- **Given** five items, **when** the bag opens, **then** the thumb at y 36,
+  at 100 after two downs, at 196 on Cancel.
+
+Tests: `tests/studio/bag_look_test.gd::test_the_scroll_bar_s_thumb_follows_the_line`
+
+### SSC-017 While asking, the screen is shaded as its info is; the search bar shows while searching
+
+- **Given** an item, **when** it is accepted, **then** the compact info's
+  shade; in the wide info, the wide's.
+- **Given** a search, **then** the bar and "Searching..."; "b" finds the
+  Bell.
+
+Tests: `tests/studio/bag_look_test.gd::test_while_asking_the_screen_is_shaded_as_its_info_is`,
+`tests/studio/bag_look_test.gd::test_the_search_bar_shows_while_searching`
+
+### SSC-018 The key buttons say what each key does in the mode
+
+- **Given** the bag, **when** it is opened plainly, **then** action, info,
+  sort, quit; to hold, give, info, sort, cancel; to plant, plant; in a
+  battle, action and cancel.
+
+Tests: `tests/studio/bag_look_test.gd::test_the_key_buttons_say_what_each_key_does_in_the_mode`
+
+### SSC-019 An item's choices are in button windows, its question on the bottom line
+
+Cancel answers as the question says and the keys come back.
+
+- **Given** an item named by the key `wg.bag.toss`, **when** it is accepted,
+  **then** "Toss is selected." on the bottom line, Register, Toss and Cancel
+  ending at x 306; up goes round.
+- **Given** cancel on where to register, **then** nothing is registered and
+  the four keys show.
+
+Tests: `tests/studio/bag_look_test.gd::test_an_item_s_choices_in_button_windows_its_question_on_the_bottom_line`,
+`tests/studio/bag_look_test.gd::test_cancel_answers_as_the_question_says_and_the_keys_come_back`
+
+### SSC-020 The bag opened by name is the engine's bag; a game that never declared the look gets it declared
+
+- **Given** the bag, **when** it is opened by name, **then** the engine's
+  bag; given a game with no `look` config, it is declared, unreported.
+
+Tests: `tests/studio/bag_look_test.gd::test_opened_by_name_alone_it_is_the_engine_s_bag_drawn_as_studio_s`,
+`tests/studio/bag_look_test.gd::test_a_game_that_never_declared_the_look_gets_it_declared`
+
+## Built as the game starts
+
+### SSC-021 Each screen's look is built as the game starts, its first opening reading nothing
+
+- **Given** the bag, the party, the summary and the options prepared,
+  **when** each is opened and used, **then** nothing new is read.
+
+Tests: `tests/studio/bag_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
+`tests/studio/party_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
+`tests/studio/summary_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
+`tests/studio/options_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`
+
+Why: the reference reads its pictures at a screen's first opening; the
+bag opened first in 19 to 25 ms, now 6 to 10 ms, as the next ones.
+
+## The party
+
+### SSC-022 Six places in two columns, the right one lower
+
+- **Given** six Pokémon, **when** the party opens, **then** places at (15,
+  7), (175, 31), (15, 71), (175, 95), (15, 135), (175, 159), each 131 by 52.
+
+Tests: `tests/studio/party_look_test.gd::test_six_places_in_two_columns_the_right_one_lower`
+
+### SSC-023 A place shows its Pokémon as the reference does; a fainted one and an egg have their own backgrounds
+
+- **Given** Pichu, female, burnt, holding a Potion, at half HP, **when** the
+  party opens, **then** its name, held mark, gender, level, status, and its
+  HP bar cut to half in yellow.
+- **Given** an egg, **then** its own background, no gender, level, status
+  nor HP.
+
+Tests: `tests/studio/party_look_test.gd::test_a_place_shows_its_pokemon_as_the_reference`,
+`tests/studio/party_look_test.gd::test_a_fainted_one_and_an_egg_have_their_own_backgrounds`,
+`tests/studio/party_look_test.gd::test_each_place_s_text_stands_in_its_box_and_pictures_are_found_once`
+
+### SSC-024 The cursor marks the place, its two drawings a second each
+
+- **Given** the party, **when** right is pressed, **then** the mark on the
+  second place; after a second, its other drawing.
+
+Tests: `tests/studio/party_look_test.gd::test_the_cursor_marks_the_place_its_two_drawings_a_second_each`
+
+### SSC-025 Asking darkens all but the place, its choices by the place, kept on the screen
+
+The right column's choices move left rather than past the screen's edge,
+nor go above its top.
+
+- **Given** Pichu, **when** its place is accepted, **then** "Do what with
+  Pichu?", the rest darkened over 8 frames, the choices 53 right and 32 down
+  of the place.
+- **Given** the last place, **then** the choices end within 320 and above
+  the key bar.
+
+Tests: `tests/studio/party_look_test.gd::test_asking_darkens_all_but_the_place_its_choices_by_the_place`,
+`tests/studio/party_look_test.gd::test_the_right_column_s_choices_stay_on_the_screen_and_above_the_bar`
+
+Why: the reference lets a wide window go past the screen's right edge.
+
+### SSC-026 A mode's question is on the bottom line, and the keys say their words
+
+- **Given** the menu's party, **when** it opens, **then** no line and info,
+  switch, item, cancel; choosing a team, "Choose a Pokémon." and confirm.
+
+Tests: `tests/studio/party_look_test.gd::test_a_mode_s_question_on_the_bottom_line_and_the_key_words`
+
+### SSC-027 Notes show in the item frame, each kind its colour
+
+- **Given** "ABLE!", **when** it is noted, **then** the item frame with it,
+  in colour 1; unable 2, learned 3, an item's name 0.
+
+Tests: `tests/studio/party_look_test.gd::test_notes_in_the_item_frame_in_their_colors`,
+`tests/studio/party_look_test.gd::test_a_note_s_color_by_its_kind_and_the_item_s_after_it`
+
+### SSC-028 Pictures are found as the reference finds them, in the game's language
+
+- **Given** French and no French picture, **when** the party opens, **then**
+  the English one; given a French one, it.
+
+Tests: `tests/studio/party_look_test.gd::test_pictures_are_found_as_the_reference_finds_them_in_the_game_s_language`
+
+### SSC-029 The party's choices wait a quarter second, then rest 0.15 s after each move
+
+Confirm is taken while resting.
+
+- **Given** choices just asked, **when** keys are pressed, **then** a key at
+  0.24 s is ignored, at 0.26 s taken; after a move, one at 0.14 s ignored,
+  at 0.16 s taken.
+
+Tests: `tests/studio/party_look_test.gd::test_the_choices_wait_a_quarter_second_then_rest_after_each_move`
+
+### SSC-030 Cancel answers the last choice; on the menu and in a battle there is no cancel choice
+
+When the screen can't be left, cancel's key is hidden.
+
+- **Given** a team being chosen, **when** cancel is pressed, **then** cancel
+  answers the last choice and the question comes back.
+- **Given** the menu or a battle, **then** no "Cancel" and cancel answers
+  none; a Pokémon replaced in a battle shows no cancel key.
+
+Tests: `tests/studio/party_look_test.gd::test_cancel_answers_the_last_choice_and_the_mode_s_question_comes_back`,
+`tests/studio/party_look_test.gd::test_on_the_menu_and_in_a_battle_no_cancel_choice_the_key_answers_none`,
+`tests/studio/party_look_test.gd::test_cancel_s_key_is_hidden_when_the_screen_can_t_be_left`
+
+Why: the reference still shows `: cancel`, which does nothing.
+
+### SSC-031 A text stands in its box as the reference writes it
+
+- **Given** a box at 17, 16 high, a font 13 with ascent 10, **when** a text
+  is placed, **then** the text's top at 19.
+
+Tests: `tests/studio/party_look_test.gd::test_a_text_stands_in_its_box_as_the_reference_writes_it`
+
+## The summary
+
+### SSC-032 The page's picture lies over the background, under the top and the keys
+
+- **Given** the summary, **when** it opens, **then** Memo alone shows;
+  right, Stats.
+
+Tests: `tests/studio/summary_look_test.gd::test_the_page_s_picture_lies_over_the_background_under_the_top_and_the_keys`
+
+### SSC-033 The top shows the name, gender, ball, held item, front picture, and marks a shiny, Pokérus and a status
+
+A species whose name says its gender shows no mark.
+
+- **Given** Pichu, **when** its summary opens, **then** its name in colour
+  9, its ball, its Potion and its picture; shiny, the star; Pokérus,
+  affected or cured.
+- **Given** Nidoran♂, **then** no gender mark.
+
+Tests: `tests/studio/summary_look_test.gd::test_the_top_shows_its_name_gender_ball_held_item_and_front_picture_as_the_reference`,
+`tests/studio/summary_look_test.gd::test_the_top_marks_a_shiny_pokerus_and_a_status`,
+`tests/studio/summary_look_test.gd::test_a_species_whose_name_says_its_gender_shows_no_mark`
+
+### SSC-034 An egg shows its name, ball and memo only, its picture lower
+
+- **Given** an egg, **when** its summary opens, **then** no gender, item,
+  status nor numbers, right stays on Memo, and the keys say quit alone.
+
+Tests: `tests/studio/summary_look_test.gd::test_an_egg_shows_its_name_ball_and_memo_only_its_picture_lower`
+
+### SSC-035 Memo writes its values on the reference's grid, a shiny's number in colour 2
+
+- **Given** Pichu, **when** its memo shows, **then** its values end at 306,
+  its number at 209, its trainer at 206; "34567", "Potion"; a shiny's number
+  in colour 2.
+
+Tests: `tests/studio/summary_look_test.gd::test_memo_writes_its_values_on_the_reference_s_grid`,
+`tests/studio/summary_look_test.gd::test_a_shiny_s_dex_number_is_in_color_2`
+
+### SSC-036 Each type is its row of the language's types sheet, a missing second one hidden
+
+- **Given** electric and fairy, **when** the types show, **then** their
+  rows; poison alone, no second; in French, `types_fr`, else the first
+  sheet.
+
+Tests: `tests/studio/summary_look_test.gd::test_each_type_is_its_row_of_the_types_sheet_a_missing_second_one_hidden`,
+`tests/studio/summary_look_test.gd::test_the_types_sheet_is_the_language_s_first`
+
+### SSC-037 The experience and HP bars are cut to what is left, a pixel at least
+
+- **Given** one point into the level, **when** the bar shows, **then** a
+  pixel of experience; at its start, none.
+- **Given** 1 HP, **then** the bar's fill is 52 over the maximum, rounded
+  up.
+
+Tests: `tests/studio/summary_look_test.gd::test_the_experience_bar_is_cut_to_the_level_s_progress_a_pixel_at_least`,
+`tests/studio/summary_look_test.gd::test_the_hp_bar_is_cut_to_the_hp_left_in_its_third_s_row`
+
+### SSC-038 Stats colour the raised and lowered stats, arrows pointing at them a pixel off from 0.55 to 0.95 of each second
+
+- **Given** a Lonely Pokémon, **when** its stats show, **then** attack in
+  colour 3 with the up arrow, defense in 2 with the down; a Hardy one, none.
+- **Given** 0.56 s, **then** the arrows a pixel off; at 0.96, back.
+
+Tests: `tests/studio/summary_look_test.gd::test_stats_colour_the_raised_and_lowered_stats_and_point_arrows_at_them`,
+`tests/studio/summary_look_test.gd::test_the_arrows_stand_a_pixel_off_from_0_55_to_0_95_of_each_second`
+
+Why: the reference restarts its loop late by a frame's overshoot; these
+keep a 1-second period.
+
+### SSC-039 Stats write values, EVs, IVs and the ability as the reference
+
+- **Given** Pichu, **when** its stats show, **then** its HP "hp / max", its
+  values ending at 209, "EV: 12", "IV: 7", "Static" in colour 1 and its
+  text.
+
+Tests: `tests/studio/summary_look_test.gd::test_stats_write_values_evs_ivs_and_the_ability_as_the_reference`
+
+### SSC-040 Moves stand at their corners, the cursor's selected, the held one green
+
+- **Given** three moves, **when** the moves page shows, **then** at (28,
+  138), (174, 138), (28, 170); a move held shows a green selector.
+- **Given** Cut, **then** its type, "Cut", "PP" and "30 / 30" centred by
+  their ink.
+
+Tests: `tests/studio/summary_look_test.gd::test_moves_stand_at_their_corners_the_cursor_s_selected_the_held_one_green`,
+`tests/studio/summary_look_test.gd::test_a_move_shows_its_type_name_and_pp_centred_by_its_ink`
+
+### SSC-041 The move under the cursor shows its type, category, power, accuracy and text
+
+- **Given** Cut, **when** it is under the cursor, **then** "50", "95",
+  "Cuts."; Growl, "---" twice and the status category.
+
+Tests: `tests/studio/summary_look_test.gd::test_the_move_under_the_cursor_shows_its_type_category_power_accuracy_and_text`
+
+### SSC-042 Long texts break at their box's width
+
+The memo at 320, the ability at 294, a move's or a contest's text at 195,
+a ribbon's at 294.
+
+- **Given** long texts, **when** they are written, **then** each breaks
+  before passing its box.
+
+Tests: `tests/studio/summary_look_test.gd::test_long_texts_break_at_their_box_s_width_memo_320_ability_294_move_195`,
+`tests/studio/summary_contest_look_test.gd::test_long_texts_break_at_their_box_s_width_the_move_s_195_the_ribbon_s_294`
+
+### SSC-043 The keys say what each does on each page and while picking
+
+A lone Pokémon has no next key, one without moves no select key; a key
+hidden stays hidden when the bottom line goes.
+
+- **Given** Memo, **when** it shows, **then** next, moves, stats, quit;
+  Moves, select, stats, memo, quit; picking, switch and cancel.
+- **Given** a move to choose, **then** "Restore PP to which move?" on the
+  bottom line over the keys, cancel alone.
+
+Tests: `tests/studio/summary_look_test.gd::test_the_keys_say_what_each_does_on_each_page_and_while_picking`,
+`tests/studio/summary_look_test.gd::test_a_lone_pokemon_has_no_next_key_and_one_without_moves_no_select_key`,
+`tests/studio/summary_look_test.gd::test_a_hidden_key_stays_hidden_when_the_bottom_line_goes_and_keys_change_under_it`,
+`tests/studio/summary_look_test.gd::test_choosing_a_move_asks_on_the_bottom_line_over_the_keys_cancel_alone`
+
+Why: the reference shows `next` with a single Pokémon and the pages'
+words on an egg, keys that do nothing.
+
+### SSC-044 A page's nodes are made when it first shows, then only filled
+
+- **Given** three Pokémon and an egg, **when** the summary is used over
+  them, **then** the number of nodes stays the same once each page has
+  shown.
+
+Tests: `tests/studio/summary_look_test.gd::test_a_page_s_nodes_are_made_when_it_first_shows_then_only_filled`,
+`tests/studio/summary_contest_look_test.gd::test_contest_and_ribbons_nodes_are_made_once_then_only_filled`
+
+## The summary's contest and ribbons
+
+### SSC-045 Contest shows the conditions, half their labels, and the sheen's stars
+
+- **Given** a sheen of 17, **when** contest shows, **then** 2 of 16 stars;
+  255, all; none, none.
+- **Given** five conditions, **then** the shape reaches each as far as its
+  value goes towards the config's most; its outline runs a pixel outside.
+
+Tests: `tests/studio/summary_contest_look_test.gd::test_contest_shows_the_conditions_half_its_labels_and_the_sheen_s_stars`,
+`tests/studio/summary_contest_look_test.gd::test_the_shape_reaches_each_condition_as_far_as_its_value_goes_to_the_config_s_most`,
+`tests/studio/summary_contest_look_test.gd::test_the_shape_s_outline_runs_a_pixel_outside_its_edges`
+
+### SSC-046 Contest lists the moves with their condition; picking shows a move's condition, hearts and text
+
+The conditions' sheet is the language's.
+
+- **Given** Cut, cute, appeal 4, jam 1, **when** it is picked on contest,
+  **then** its condition, four appeal hearts, one jam heart, "Shows off.".
+
+Tests: `tests/studio/summary_contest_look_test.gd::test_contest_lists_the_moves_with_their_condition_and_the_cursor_s_selector`,
+`tests/studio/summary_contest_look_test.gd::test_picking_on_contest_shows_the_move_s_half_condition_hearts_and_text`,
+`tests/studio/summary_contest_look_test.gd::test_the_conditions_sheet_is_the_language_s_first`
+
+### SSC-047 No ribbon says so, centred, and names no select key
+
+- **Given** no ribbon, **when** the ribbons show, **then** "No ribbons to
+  display." centred and no select key.
+
+Tests: `tests/studio/summary_contest_look_test.gd::test_no_ribbon_says_so_centred_and_names_no_select_key`
+
+Why: the reference shows `select` with no ribbon, and buzzes.
+
+### SSC-048 The ribbons stand four a row, the picked one and its title framed
+
+A ribbon with no title shows "No associated title".
+
+- **Given** 13 ribbons, **when** the ribbons show, **then** 12 shown four a
+  row; picked and moved right, the Champion Ribbon's name, text and "Title:
+  Pichu the Champion"; two downs scroll a row.
+
+Tests: `tests/studio/summary_contest_look_test.gd::test_the_ribbons_stand_four_a_row_the_picked_one_and_the_title_s_framed`
+
+## The Pokédex
+
+### SSC-049 The list's parts lie in the reference's order; a short list starts on the second button, the others shaded
+
+- **Given** four seen, **when** the list opens, **then** the first chosen at
+  x 147, the others at 163 shaded, the arrow at (127, 73); a species seen
+  only has no catch mark.
+
+Tests: `tests/studio/pokedex_look_test.gd::test_the_parts_lie_in_the_reference_s_order`,
+`tests/studio/pokedex_look_test.gd::test_a_short_list_starts_on_the_second_button_the_others_shaded`
+
+### SSC-050 A long list, from five, keeps the cursor on the third button
+
+- **Given** eight seen, **when** down three times, **then** 102 to 107 show,
+  the cursor on the third; the scroll bar follows.
+
+Tests: `tests/studio/pokedex_look_test.gd::test_a_long_list_keeps_the_cursor_on_the_third_button`,
+`tests/studio/pokedex_look_test.gd::test_a_list_of_five_is_long_already`
+
+### SSC-051 Every species shows the numbers of those not seen alone
+
+- **Given** one seen, **when** every species is asked, **then** the others
+  show their number only, shaded.
+
+Tests: `tests/studio/pokedex_look_test.gd::test_every_species_shows_the_numbers_of_those_not_seen_alone`
+
+### SSC-052 The counts follow their bold words; a bold word is drawn in eleven copies
+
+- **Given** 4 seen and 3 caught, **when** the list opens, **then** "4" after
+  "SEEN:", "3" after its word; the word drawn in eleven copies, centred by
+  its ink.
+
+Tests: `tests/studio/pokedex_look_test.gd::test_the_counts_follow_their_bold_words`,
+`tests/studio/pokedex_look_test.gd::test_the_bold_text_is_four_inks_over_seven_shadows_centred_by_its_ink`
+
+### SSC-053 The face shows the species under the cursor
+
+- **Given** Mon 0 under the cursor, **when** the list shows, **then** its
+  front and "MON 0"; none seen, nothing.
+
+Tests: `tests/studio/pokedex_look_test.gd::test_the_face_shows_the_species_under_the_cursor`
+
+### SSC-054 A key that does nothing is greyed or hidden
+
+- **Given** a species not seen, **when** it is under the cursor, **then**
+  "(: infos)" greyed; with no other list, no key for it.
+- **Given** an entry, **then** the habitat greyed, the forms with one form
+  greyed, the cry of a form without one greyed.
+
+Tests: `tests/studio/pokedex_look_test.gd::test_the_keys_hide_what_does_nothing`,
+`tests/studio/pokedex_look_test.gd::test_the_entry_of_a_species_caught_its_details_in_the_info_panel`,
+`tests/studio/pokedex_look_test.gd::test_the_entry_goes_round_silent_cries_at_its_key_and_shows_the_forms_key`
+
+Why: the reference shows them as the others and buzzes or does nothing.
+Chosen by Ludovic, 2026-12-07.
+
+### SSC-055 The list's arrow steps two pixels right and back each half second
+
+- **Given** the list's arrow, **when** twelve sixteenths of a second pass,
+  **then** 0, 0, 1, 1, 2, 1, 1, 0, 0, 0, 1, 1.
+
+Tests: `tests/studio/pokedex_look_test.gd::test_the_arrow_steps_two_pixels_right_and_back_each_half_second`
+
+### SSC-056 The entry of a species caught shows its details in the info panel
+
+Its description breaks in 298; a female form shows; the entry goes round
+and makes no cry as it opens; it drifts on from the list's background.
+
+- **Given** Mon 0 caught, **when** its entry opens, **then** "No. 101", "MON
+  0", "Genus 0", "Weight: 310.00 kg", "Height: 2.20 m" and its two types.
+
+Tests: `tests/studio/pokedex_look_test.gd::test_the_entry_of_a_species_caught_its_details_in_the_info_panel`,
+`tests/studio/pokedex_look_test.gd::test_the_entry_breaks_its_description_in_298_pixels`,
+`tests/studio/pokedex_look_test.gd::test_the_entry_shows_a_female_form_on_both_panels`,
+`tests/studio/pokedex_look_test.gd::test_the_entry_drifts_on_from_the_list_s_background`,
+`tests/studio/pokedex_look_test.gd::test_the_entry_goes_round_silent_cries_at_its_key_and_shows_the_forms_key`
+
+### SSC-057 The entry of a species seen only shows its number, name and genus
+
+- **Given** Mon 5 seen only, **when** its entry opens, **then** "No. 106",
+  "MON 5", "Genus 5", and no catch mark, weight, height, types nor
+  description.
+
+Tests: `tests/studio/pokedex_look_test.gd::test_the_entry_of_a_species_seen_only_shows_its_face`
+
+Why: the reference's panel stays empty. Chosen by Ludovic, 2026-12-07.
+
+### SSC-058 In French, the form's name in upper case and the decimal comma
+
+- **Given** French, **when** Mon 0's entry opens, **then** "MON 0", the
+  French types sheet and "Poids : 310,00 kg".
+
+Tests: `tests/studio/pokedex_look_test.gd::test_the_entry_in_french_its_form_name_in_upper_case_its_decimal_comma`
+
+Why: the reference writes "310.00 kg" in every language. It keeps a
+form's letters as they are in French only; the upper case in every
+language was chosen by Ludovic, 2026-12-07.
+
+## The options
+
+### SSC-059 The options' pictures stand where the reference puts them, a button an option
+
+- **Given** four options, **when** the options open, **then** the
+  description at (0, 45), the buttons from (160, 45), each 135 by 38, 40
+  apart; quit alone.
+- **Given** Text speed, **then** its name in colour 10, "Normal" centred by
+  its ink in colour 0; the description's title in 25, its words broken as
+  the reference.
+
+Tests: `tests/studio/options_look_test.gd::test_the_pictures_stand_where_the_reference_puts_them`,
+`tests/studio/options_look_test.gd::test_a_button_shows_its_option_s_name_and_its_value_centred_by_its_ink`,
+`tests/studio/options_look_test.gd::test_the_description_shows_the_option_s_name_and_its_words_broken_as_the_reference`
+
+### SSC-060 The arrow stands before the chosen button and steps right every other half second
+
+- **Given** the arrow, **when** 0.51 s pass, **then** a pixel right; at 1.01
+  s, back.
+
+Tests: `tests/studio/options_look_test.gd::test_the_arrow_stands_before_the_chosen_button_and_steps_right_every_other_half_second`
+
+Why: the reference counts frames; this keeps a 1-second period.
+
+### SSC-061 Past four options the list scrolls with the cursor; four or fewer never scroll
+
+- **Given** six options, **when** down six times, **then** the list at 0, 0,
+  −40, −80, −80, −80; given four, never.
+
+Tests: `tests/studio/options_look_test.gd::test_past_four_options_the_list_scrolls_with_the_cursor_as_the_reference`,
+`tests/studio/options_look_test.gd::test_four_options_or_fewer_never_scroll`
+
+### SSC-062 A value or the language changed writes the buttons again, every node kept
+
+- **Given** Text speed, **when** right is pressed, **then** "Fast"; given
+  French, "Vitesse"; the same nodes.
+
+Tests: `tests/studio/options_look_test.gd::test_a_value_changed_writes_its_button_again_and_keeps_every_node`,
+`tests/studio/options_look_test.gd::test_a_language_changed_writes_the_buttons_again_in_it`
+
+### SSC-063 Cancel closes without a sound; confirm on the frame says its name
+
+- **Given** the frame set to Gold, **when** confirmed, **then** the box says
+  "Gold"; cancel closes, quiet.
+
+Tests: `tests/studio/options_look_test.gd::test_cancel_closes_without_a_sound_and_confirm_on_the_frame_says_its_name`
+
+## Saving and loading
+
+### SSC-064 A game's card stands in the middle as the reference draws it
+
+A free file is a "New game" card.
+
+- **Given** Ethan's game, **when** the load screen opens, **then** "Save 1",
+  "Ethan", "Harbour", badges, Pokédex and time ending at 216, the player's
+  sheet and Pichu's icon; the next card "New game".
+
+Tests: `tests/studio/save_look_test.gd::test_a_game_s_card_stands_in_the_middle_as_the_reference_draws_it`
+
+Why: the reference writes "Save 1" and "Corrupted Save File" in English
+in every language, and shows a free file between two games damaged.
+
+### SSC-065 The cursor blinks, and an icon moves as its HP says
+
+- **Given** a half-HP Pichu, **when** its card shows, **then** its icon
+  changes between 0.66 and 0.7 s; the cursor blinks every half second.
+
+Tests: `tests/studio/save_look_test.gd::test_the_cursor_blinks_and_the_icon_moves_as_its_hp_says`
+
+### SSC-066 Left and right slide the cards round, keys waiting meanwhile
+
+- **Given** the cards, **when** right is pressed, **then** the cards slide
+  in 0.1 s, a second right ignored; right on the last goes to the first.
+
+Tests: `tests/studio/save_look_test.gd::test_left_and_right_slide_the_cards_round_keys_waiting_meanwhile`
+
+Why: with a maximum reached, the reference's left from the first card
+lands on a hidden one.
+
+### SSC-067 Confirm plays a game at once, and starts one on a free or damaged card
+
+- **Given** game 1, **when** it is accepted, **then** it is played; on the
+  damaged card, "Corrupted Save File" and a new game in slot 2; on the free
+  card, slot 3.
+
+Tests: `tests/studio/save_look_test.gd::test_confirm_plays_a_game_at_once_and_starts_one_on_a_free_or_damaged_card`
+
+Why: as the reference, and Ludovic's to say otherwise: loading has no
+erase and a damaged file starts a new game.
+
+### SSC-068 Cards show each game up to the last, then a free one within the maximum
+
+- **Given** games 1 to 3, **when** the cards show, **then** cards 1 to 4;
+  with 3 slots, 1 to 3; a lone card stays; loading shows no slot past a free
+  one.
+
+Tests: `tests/studio/save_look_test.gd::test_cards_show_each_game_up_to_the_last_then_a_free_one_within_the_maximum`,
+`tests/studio/save_look_test.gd::test_a_lone_card_stays_and_the_load_screen_shows_no_slot_past_a_free_one`
+
+### SSC-069 A card draws from an old summary, a lost species and a lost sheet
+
+- **Given** a summary with nothing known, **when** its card shows, **then**
+  "Save 1", zeros and "00:00", no sheet nor icons.
+
+Tests: `tests/studio/save_look_test.gd::test_a_card_draws_from_an_old_summary_a_lost_species_and_a_lost_sheet`
+
+### SSC-070 Saving writes the middle file asking nothing; cancel writes none
+
+When any file may be written, saving moves along them.
+
+- **Given** saving, **when** the screen opens, **then** "SAVE", the time as
+  written, right does not move; accept writes.
+- **Given** saving anywhere, **then** right shows "New game" and accept
+  writes slot 2.
+
+Tests: `tests/studio/save_look_test.gd::test_save_writes_the_middle_file_asking_nothing_cancel_writes_none`,
+`tests/studio/save_look_test.gd::test_save_moves_along_the_files_when_any_may_be_written`
+
+Why: as the reference, and Ludovic's to say otherwise: saving asks
+nothing and writes over a game without a question.
+
+### SSC-071 A card's colours, its party's icons and the hours played
+
+- **Given** 62 minutes played, **when** the card shows, **then** "01:02";
+  the name in colour 9, the words and time in 26; a fainted Pokémon's icon
+  still.
+
+Tests: `tests/studio/save_look_test.gd::test_a_card_s_colors_its_party_s_icons_and_hours_played`
+
+## Naming
+
+### SSC-072 Two windows in the message skin, the map blurred behind
+
+- **Given** naming, **when** it opens, **then** a window at (2, 2) 316 by 64
+  and the hint at (2, 190) 316 by 48, Studio's blur behind.
+
+Tests: `tests/studio/naming_look_test.gd::test_two_windows_in_the_message_skin_the_map_blurred_behind`
+
+### SSC-073 The sheet, the phrase and each letter stand where the reference writes them; the hint breaks in 284
+
+- **Given** "Ed", **when** it is named, **then** the sheet at (24, 32), the
+  phrase at (56, 18), a slot each 8 pixels; a long hint breaks before
+  "ENTER".
+
+Tests: `tests/studio/naming_look_test.gd::test_the_sheet_the_phrase_and_each_letter_where_the_reference_writes_them`,
+`tests/studio/naming_look_test.gd::test_the_hint_breaks_in_284_as_studio_breaks_a_long_text`
+
+## Growing
+
+### SSC-074 The level-up window stands where the reference places it, its icon moving
+
+- **Given** a level gained, **when** the window shows, **then** a 140 by 180
+  panel at (178, 60), six stats, the icon's second drawing after 0.2 s.
+
+Tests: `tests/studio/growing_look_test.gd::test_studio_s_window_where_the_reference_places_it_its_icon_moving`
+
+### SSC-075 Choosing the move to forget places each part where the reference does, the marked one green
+
+- **Given** a new move, **when** the screen opens, **then** "New Move!", its
+  PP and power; the selector moves to the known moves; a marked move's
+  selector is green.
+
+Tests: `tests/studio/growing_look_test.gd::test_studio_s_screen_where_the_reference_places_each_part_the_marked_one_green`
+
+### SSC-076 The evolution's background is chosen by the tag under the player, snow and ice each their own
+
+- **Given** no tag outside, **when** the evolution's background is chosen,
+  **then** `back_grass`; inside, `back_building`; the grass tag,
+  `back_tall_grass`; tall grass, `back_taller_grass`; snow and ice, their
+  own; a picture missing from the battle backgrounds, none.
+
+Tests: `tests/studio/growing_look_test.gd::test_studio_s_background_by_the_tag_under_the_player_snow_and_ice_each_their_own`
