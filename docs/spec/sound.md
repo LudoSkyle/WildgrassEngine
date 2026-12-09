@@ -1,0 +1,458 @@
+# Sound
+
+This page states what the engine does for sound and music today, and why
+where it differs from the reference. How to use them: the wiki's
+[Play music and sounds](../wiki/Play-music-and-sounds.md). How they are
+built: [the design, feature 15](../design/15-sound.md). A trainer's eye
+music, played over the map's: [trainers](trainers.md), TRN-049 and TRN-051.
+
+## A sound and its file
+
+### SND-001 A sound is its file's name in its kind's folder, a path inside it, or a full path
+
+The folders are the `audio` config's, inside paths `audio`.
+
+- **Given** the effect `a`, `sub/b.wav` and `res://sounds/x.ogg`, **when**
+  each is looked for, **then** it is `audio/effects/a.wav`,
+  `audio/effects/sub/b.wav` and `res://sounds/x.ogg`; the effects' folder
+  set to `se`, `a` is looked for in `audio/se/`.
+
+Tests: `tests/audio/audio_test.gd::test_a_sound_is_its_file_s_name_a_path_inside_its_folder_or_a_full_path`
+
+### SND-002 A missing sound is silence, reported once; a MIDI file is never played
+
+- **Given** no effect `gone`, **when** it is played twice, **then**
+  nothing sounds and it is reported once.
+- **Given** a music `old.mid`, **when** it is asked twice, **then** it is
+  not played, and "Godot does not play MIDI" is logged once.
+
+Tests: `tests/audio/audio_test.gd::test_a_missing_sound_is_reported_once_and_midi_is_not_played`
+
+### SND-003 A WAV in Microsoft ADPCM plays, decoded as it is loaded
+
+Mono or stereo, up to the length its `fact` chunk gives, a last block cut
+short included; a cry's too. A WAV Godot reads loads as it is; a broken
+one is not decoded.
+
+- **Given** an effect in MS ADPCM, stereo, **when** it is loaded, **then**
+  it is 16-bit PCM, sample for sample what another decoder gives.
+- **Given** a cry in MS ADPCM, **when** it is loaded, **then** it is its
+  16-bit PCM.
+
+Tests: `tests/audio/wav_decoder_test.gd::test_a_stream_loaded_from_an_ms_adpcm_file_plays_its_pcm`,
+`tests/audio/wav_decoder_test.gd::test_a_cry_in_ms_adpcm_plays_its_pcm`,
+`tests/audio/wav_decoder_test.gd::test_a_mono_wav_decodes_to_the_pcm_another_decoder_gives_up_to_its_fact_length`,
+`tests/audio/wav_decoder_test.gd::test_a_stereo_wav_cut_short_padded_and_followed_by_a_chunk_decodes_its_last_block_too`,
+`tests/audio/wav_decoder_test.gd::test_a_wav_godot_reads_or_a_broken_one_is_not_decoded`,
+`tests/audio/wav_decoder_test.gd::test_a_wav_godot_reads_loads_as_it_is`
+
+Why: Godot reads PCM and float WAVs only; the reference plays MS ADPCM
+through its sound library, and a Studio project has such files, played
+where they are.
+
+### SND-004 Each kind of sound plays on its own bus, added when the game lacks it
+
+- **Given** a game whose bus layout has `Master` only, **when** the sound
+  starts, **then** `Music`, `Effects` and `Cries` exist, sending to
+  `Master`; the music plays on `Music`, the jingles on `Effects`, the
+  cries on `Cries`.
+
+Tests: `tests/audio/audio_test.gd::test_it_adds_the_buses_a_game_lacks_and_plays_on_them`
+
+## Music and ambience
+
+### SND-005 A new music crossfades with the one playing; the same one asked again goes on
+
+- **Given** music `a` half faded in, **when** `a` is asked again, **then**
+  it goes on, not restarted; **when** `b` is asked, **then** `b` fades in
+  as `a` fades out.
+
+Tests: `tests/audio/audio_test.gd::test_music_crossfades_comes_back_where_it_was_and_a_third_cuts_the_leaving`
+
+### SND-006 The music leaving, asked again, comes back up from where it was; a third one cuts it
+
+- **Given** `b` crossfading over `a`, **when** `a` is asked, **then** `a`
+  comes back up from its level and `b` leaves; **when** `c` is then
+  asked, **then** `c` fades in over `a`, and `b` stops.
+
+Tests: `tests/audio/audio_test.gd::test_music_crossfades_comes_back_where_it_was_and_a_third_cuts_the_leaving`
+
+### SND-007 Music loops
+
+- **Given** a music file with no loop of its own, **when** it plays,
+  **then** it loops.
+
+Tests: `tests/audio/audio_test.gd::test_music_crossfades_comes_back_where_it_was_and_a_third_cuts_the_leaving`
+
+### SND-008 The music and the ambience fade out over the time asked, or at once
+
+`stop_music()` fades the music out over the config's `fade_seconds`.
+
+- **Given** a music playing, **when** it is faded over 4 seconds, **then**
+  one second in it is at three quarters, and at 4 seconds it stops.
+- **Given** a music and an ambience, **when** each is faded over 0
+  seconds, **then** both stop at once.
+
+Tests: `tests/audio/audio_test.gd::test_music_and_ambience_fade_out_over_their_own_time_or_at_once`,
+`tests/audio/audio_test.gd::test_music_crossfades_comes_back_where_it_was_and_a_third_cuts_the_leaving`
+
+### SND-009 The ambience plays under the music, crossfaded apart from it
+
+- **Given** music `a`, **when** ambience `b` is asked, **then** `b` fades
+  in and `a` goes on.
+
+Tests: `tests/audio/audio_test.gd::test_ambience_crossfades_apart_from_the_music`
+
+### SND-010 The music and ambience memorized come back with their volume and pitch
+
+- **Given** music `a` at volume 0.5 and pitch 1.5, ambience `b`,
+  memorized, **when** another music plays, the ambience stops, then they
+  are restored, **then** `a` plays at 0.5 and 1.5, and `b`.
+
+Tests: `tests/audio/audio_test.gd::test_the_music_and_ambience_memorized_come_back_and_effects_stop`
+
+### SND-011 A music played over another lets it come back after, until another music is asked
+
+Played over twice, the first one under stays; another music asked, or
+the music faded, leaves none under. Played over by a role, its sound's
+volume and pitch; a role with no sound changes nothing.
+
+- **Given** the map's music at 0.5, **when** a trainer's eye music plays
+  over it, then the music is memorized, a battle's plays, and it is
+  restored, **then** the map's comes back at 0.5.
+- **Given** an eye music over the map's, **when** a town's music is asked,
+  **then** restoring brings the town's.
+
+Tests: `tests/audio/audio_test.gd::test_a_music_over_another_lets_it_come_back_after_until_another_is_asked`
+
+## Jingles
+
+### SND-012 A jingle pauses the music, which goes on where it was once the jingle ends
+
+`jingle()` returns when it ends, and `jingle_finished` says it.
+
+- **Given** music `a` playing, **when** a jingle plays, **then** `a` is
+  paused; the jingle over, the music plays again.
+
+Tests: `tests/audio/audio_test.gd::test_a_jingle_pauses_the_music_which_goes_on_after_it_and_the_music_asked_meanwhile_starts`
+
+### SND-013 A music asked during a jingle starts once it ends
+
+- **Given** a jingle over music `a`, **when** `b` is asked, **then**
+  `music_name()` is `b` at once, `a` stays until the jingle ends, then
+  `b` plays.
+
+Tests: `tests/audio/audio_test.gd::test_a_jingle_pauses_the_music_which_goes_on_after_it_and_the_music_asked_meanwhile_starts`
+
+### SND-014 A jingle cuts a crossfade short: the music leaving stops
+
+- **Given** `b` crossfading over `a`, **when** a jingle plays, **then** `a`
+  stops, and `b` waits, paused, at its level.
+
+Tests: `tests/audio/audio_test.gd::test_a_jingle_cuts_a_crossfade_short_the_music_leaving_stops`
+
+### SND-015 A jingle cut by another is said to have ended
+
+- **Given** jingle `a` playing, **when** jingle `b` plays, **then**
+  `jingle_finished` says `a`, and `b` plays.
+
+Tests: `tests/audio/audio_test.gd::test_a_jingle_cut_by_another_says_so`
+
+## Effects and cries
+
+### SND-016 Four effects play at once; a fifth takes the first voice
+
+`stop_effects()` stops them all.
+
+- **Given** four effects playing, **when** a fifth plays, at volume 0.5
+  and pitch 1.5, **then** it replaces the first.
+
+Tests: `tests/audio/audio_test.gd::test_effects_take_a_free_voice_else_the_first`,
+`tests/audio/audio_test.gd::test_the_music_and_ambience_memorized_come_back_and_effects_stop`
+
+### SND-017 A cry is its form's, one at a time unless forced; a species with none is silent
+
+- **Given** Pikachu's cry playing, **when** it is asked again, **then** it
+  is refused; forced, it plays.
+- **Given** a species with no cry, **when** its cry is asked, **then**
+  nothing plays.
+
+Tests: `tests/audio/audio_test.gd::test_a_cry_is_its_form_s_one_at_a_time_unless_forced`
+
+## Named sounds
+
+### SND-018 A role plays its sound as its kind, with its volume and pitch
+
+An empty name is silence; so is a role the config lacks, unreported.
+
+- **Given** `bump`, an effect at volume 50 and pitch 120, and `theme`, a
+  music, **when** each is played, **then** the effect sounds at pitch 1.2
+  and `theme`'s music plays.
+- **Given** `confirm` silent and no role `nothing`, **when** both are
+  played, **then** nothing sounds and nothing is reported.
+
+Tests: `tests/audio/audio_test.gd::test_a_named_sound_plays_as_its_kind_with_its_volume_and_pitch`
+
+### SND-019 The engine's roles are always in the config, silent until given
+
+A role of a kind other than music, ambience, jingle or effect is left
+out, and said.
+
+- **Given** an `audio.json` giving only `door` and a role of kind `noise`,
+  **when** it is read, **then** `door` is given, `save` is there as a
+  silent jingle, and the `noise` one is left out with a message.
+
+Tests: `tests/audio/audio_test.gd::test_the_config_keeps_the_engine_s_roles_and_refuses_a_wrong_kind`
+
+### SND-020 A screen's keys sound confirm, cancel and cursor; the pause menu sounds as it opens
+
+- **Given** a screen open, **when** confirm, cancel, down and left are
+  pressed, **then** `confirm`, `cancel`, `cursor` and `cursor` sound.
+- **Given** the map, **when** the pause menu opens, **then** `menu`
+  sounds.
+
+Tests: `tests/audio/roles_test.gd::test_a_screen_s_keys_and_the_menu_opening_sound`
+
+### SND-021 A key a screen takes quietly makes no sound
+
+- **Given** a screen taking cancel quietly, **when** cancel is pressed,
+  **then** the screen gets it and nothing sounds; the next one, taken as
+  any other, sounds.
+
+Tests: `tests/audio/roles_test.gd::test_a_key_a_screen_takes_quietly_makes_no_sound`
+
+### SND-022 A screen refusing what was asked plays the buzzer
+
+- **Given** the party screen with an egg alone, **when** confirm is
+  pressed, **then** `buzzer` sounds and nothing is asked.
+- **Given** the bag with no item, **when** sorting is asked, **then**
+  `buzzer` sounds.
+
+Tests: `tests/party/party_screen_test.gd::test_without_a_cancel_choice_the_cancel_key_answers_and_nothing_to_offer_buzzes`,
+`tests/bag/bag_screen_sort_test.gd::test_one_item_offers_the_search_only_and_nothing_at_all_the_buzzer`,
+`tests/options/options_screen_test.gd::test_a_key_that_changes_nothing_makes_no_sound_and_a_value_at_its_end_buzzes`
+
+### SND-023 A door used and a game saved each sound
+
+- **Given** a door, **when** it is used, **then** `door` sounds.
+- **Given** a game, **when** it is written, **then** the `save` jingle
+  plays.
+
+Tests: `tests/audio/roles_test.gd::test_a_door_and_a_save_sound`
+
+### SND-024 Walking into something sounds, again at its pace while it goes on; a jump sounds
+
+The pace is the config's `bump_seconds`.
+
+- **Given** the player held against a wall, **when** it bumps, **then**
+  `bump` sounds, again `bump_seconds` (0.3 s) later and not before; let
+  go, no more.
+- **Given** a ledge below the player, **when** it steps down, **then**
+  `jump` sounds.
+
+Tests: `tests/audio/roles_test.gd::test_bumping_sounds_again_at_its_pace_while_it_goes_on_and_a_jump_sounds`
+
+### SND-025 An item given plays its jingle, and the message waits for it
+
+`key_item` for a pocket that reveals (the key items), else `item`.
+
+- **Given** "Here.[give=potion]", **when** the message is written and
+  confirm pressed, **then** `item` plays and the message stays until the
+  jingle ends.
+- **Given** a bell of the key items, **when** it is received, **then**
+  `key_item` plays.
+
+Tests: `tests/audio/roles_test.gd::test_an_item_given_plays_its_jingle_and_the_message_waits_for_it`
+
+## In messages
+
+### SND-026 A message's jingle and sound tags play, and the message waits for the jingle
+
+- **Given** "Ding![sound=bell] Fanfare![jingle=fanfare]", **when** it is
+  written, **then** `bell` and `fanfare` play; confirm does not close it
+  before the jingle ends.
+
+Tests: `tests/audio/roles_test.gd::test_the_jingle_and_sound_tags_of_a_message`
+
+### SND-027 A message's cry tag plays the cry
+
+- **Given** "Goélise ![cry=wingull]", **when** it is written, **then**
+  Wingull's cry plays.
+
+Tests: `tests/audio/audio_test.gd::test_a_message_s_cry_tag_plays_the_cry`
+
+## Places
+
+### SND-028 Each map plays its music and ambience; two maps with the same music keep it going
+
+A map with no music, and nothing to keep, is silent.
+
+- **Given** the town (music `town`, ambience `wind`) half faded in, **when**
+  the player goes to the square (music `town`, no ambience), **then** the
+  same music goes on at its level, and no ambience is asked.
+- **Given** the house (music `house`), **when** the player goes to a quiet
+  map, **then** no music.
+
+Tests: `tests/audio/places_test.gd::test_each_map_plays_its_music_and_ambience_and_two_maps_keep_the_same_one`
+
+### SND-029 A map with no music of its own may keep the one playing
+
+`keep_music`: the music goes on, not restarted; `keep_ambience` the same
+for the ambience, apart.
+
+- **Given** the town's music half faded in, **when** the player goes to a
+  porch with no music and `keep_music`, **then** the town's goes on at its
+  level, and its ambience, not kept, is no longer asked.
+- **Given** the town's wind, **when** the player goes to a hall with
+  music `house` and `keep_ambience`, **then** `house` plays over the wind.
+
+Tests: `tests/audio/places_test.gd::test_a_map_without_music_of_its_own_may_keep_the_one_playing`,
+`tests/audio/places_test.gd::test_the_ambience_is_kept_apart_from_the_music`
+
+### SND-030 A map's own music wins over keeping; the first map keeping nothing is silent
+
+- **Given** a game just started, **when** the player arrives on a porch
+  keeping the music, **then** nothing plays; on a map with music `house`
+  and `keep_music`, `house` plays.
+
+Tests: `tests/audio/places_test.gd::test_a_map_s_own_music_wins_over_keeping_and_keeping_nothing_plays_nothing`
+
+### SND-031 The title's music crossfades into the first map's
+
+- **Given** the title playing the `title` config's music, **when** the
+  first map shows, **then** its music fades in as the title's leaves.
+
+Tests: `tests/audio/places_test.gd::test_the_title_plays_its_music_crossfaded_into_the_first_map_s`
+
+### SND-032 Crossing into a linked map plays its music
+
+- **Given** the west map (music `town`) linked to the east (music `house`),
+  **when** the player crosses, **then** `house` plays.
+
+Tests: `tests/audio/places_test.gd::test_crossing_into_a_linked_map_plays_its_music`
+
+## Volumes
+
+### SND-033 The music, effects and cries volumes are each their bus's, 0 muting it
+
+The options' default order: `message_speed`, `message_frame`,
+`battle_style`, `music_volume`, `effects_volume`, `cries_volume`,
+`language`.
+
+- **Given** the three volumes, **when** the music is set to 50 and the
+  cries to 0, **then** the `Music` bus is at half, `Cries` is muted, and
+  `Effects` is untouched.
+
+Tests: `tests/audio/audio_test.gd::test_three_volumes_each_their_bus_s_and_the_default_order`
+
+### SND-034 The single volume is the `Master` bus's
+
+- **Given** the `volume` option, **when** it is set to 50, then 0,
+  **then** `Master` is at half, then muted.
+
+Tests: `tests/options/options_test.gd::test_the_engine_s_options_apply_to_the_dialogue_the_sound_and_the_language`
+
+## A Studio project
+
+### SND-035 Studio's sound design becomes the engine's named sounds
+
+Its folders `bgm`, `bgs`, `me`, `se`; `decision` → `confirm`, and `menu`
+unless the project names one; `receiveKeyItem` → `key_item`; every other
+one under its own name in snake case, the background musics as music;
+one with no name left out.
+
+- **Given** Studio's `decision`, `receiveKeyItem`, `battleStart`,
+  `acroBike` and an empty `gameOver`, **when** the project is read,
+  **then** `confirm` and `menu` are `decision`'s, `key_item` a jingle,
+  `battle_start` plays `battleStart`'s file, `acro_bike` is a music, and
+  there is no `game_over`.
+
+Tests: `tests/studio/layer_test.gd::test_studio_s_sound_design_becomes_the_engine_s_named_sounds`,
+`tests/studio/layer_test.gd::test_a_menu_sound_the_project_names_is_kept`
+
+### SND-036 A Studio sound is found whatever the case of its name
+
+- **Given** Studio's cursor named `audio/se/Choose.wav` and the file
+  `choose.wav`, **when** the project is read, **then** the cursor plays
+  `choose.wav`.
+
+Tests: `tests/studio/layer_test.gd::test_studio_s_sound_design_becomes_the_engine_s_named_sounds`,
+`tests/studio/data_import_test.gd::test_the_sound_design_s_files_copied_into_the_game_unless_it_has_its_own`,
+`tests/studio/particles_test.gd::test_a_sound_named_in_another_case_is_found_and_copied_under_its_file_name`
+
+Why: Studio's sample names files in another case than theirs, which works
+only where the case does not matter; a game exported tells case apart.
+
+### SND-037 Studio's title music is the title's
+
+- **Given** Studio's title scene with `bgmName` `audio/bgm/title.ogg`,
+  **when** the project is read, **then** the title plays it.
+
+Tests: `tests/studio/layer_test.gd::test_studio_s_sound_design_becomes_the_engine_s_named_sounds`
+
+### SND-038 Studio's one volume option is shown as the three
+
+- **Given** Studio's options in the order message speed, volume, battle
+  style, **when** the project is read, **then** the order is
+  `message_speed`, `music_volume`, `effects_volume`, `cries_volume`,
+  `battle_style`, `language`.
+
+Tests: `tests/studio/layer_test.gd::test_studio_s_configs_become_the_engine_s`,
+`tests/studio/layer_test.gd::test_studio_s_order_keeps_a_language_it_names_once_and_none_given_leaves_the_engine_s`
+
+Why: Studio has one volume; the three volumes apart were kept, in
+Studio's order. Chosen by Ludovic, 2026-12-07.
+
+### SND-039 The import copies the sound design's files into the game, unless the game has its own config
+
+A sound with no file, or one Godot does not play, is left out and said. A
+game with its own `audio` config keeps it; only the roles it lacks are
+added. No sound design writes no config.
+
+- **Given** Studio's cursor, decision, key item, a missing buzzer and a
+  MIDI shop sound, **when** the sound design is imported, **then** the
+  game's `audio.json` holds `cursor`, `confirm`, `menu` and `key_item`,
+  their files copied, and the other two are said, left out.
+- **Given** a game whose `audio.json` sets `cursor`, **when** it is
+  imported again, **then** its cursor and `fade_seconds` stay, and a role
+  it lacks is added.
+
+Tests: `tests/studio/data_import_test.gd::test_the_sound_design_s_files_copied_into_the_game_unless_it_has_its_own`,
+`tests/studio/data_import_test.gd::test_no_sound_design_writes_no_audio_config`
+
+### SND-040 Each sound the import copies is written decoded when it is in MS ADPCM
+
+Copied once; written again when an older import left it undecoded. A
+broken one is not written; another codec Godot does not read (IMA ADPCM)
+is left out and said. The sound design's, the cries, the maps', their
+events' and routes', and the particles' sounds alike.
+
+- **Given** a Studio effect in MS ADPCM, **when** it is imported, **then**
+  the game's copy is 16-bit PCM; imported again, it is not written again;
+  an undecoded copy left by an older import, it is written decoded.
+- **Given** Studio's buzzer in IMA ADPCM, **when** the sound design is
+  imported, **then** it is not copied, and said once.
+
+Tests: `tests/studio/sounds_test.gd::test_a_wav_in_ms_adpcm_is_written_decoded_once_and_a_copy_left_undecoded_written_again`,
+`tests/studio/sounds_test.gd::test_godot_plays_oggs_mp3s_and_the_wavs_it_reads_or_the_import_decodes`,
+`tests/studio/sounds_test.gd::test_another_sound_is_copied_as_it_is_once`,
+`tests/studio/sounds_test.gd::test_a_broken_wav_in_ms_adpcm_is_not_written`,
+`tests/studio/sounds_test.gd::test_the_sound_design_and_cries_are_written_decoded_and_decoded_again_on_a_new_import`,
+`tests/studio/sounds_test.gd::test_a_cry_in_ms_adpcm_is_written_decoded`,
+`tests/studio/sounds_test.gd::test_the_maps_music_and_their_events_sounds_are_written_decoded`,
+`tests/studio/sounds_test.gd::test_a_particle_s_sound_in_ms_adpcm_is_written_decoded`
+
+### SND-041 A Studio map's music and ambience are the files Studio finds, copied into the game
+
+A map naming no music keeps the one playing; one missing, or a MIDI, is
+silent and said; a volume or pitch other than 100 is played at 100, and
+said.
+
+- **Given** a map with music `Town Theme.ogg` and ambience `Wind`, **when**
+  it is imported, **then** both files are copied, and the map plays
+  `Town Theme.ogg` and `wind.ogg`.
+- **Given** a map with no music and a missing ambience, **when** it is
+  imported, **then** it keeps the music playing, and has no ambience.
+
+Tests: `tests/studio/maps_data_test.gd::test_a_map_s_music_and_ambience_are_the_files_studio_finds_copied_into_the_game`,
+`tests/studio/maps_data_test.gd::test_a_map_naming_no_sound_keeps_the_one_playing_one_missing_or_unplayed_is_silent`
