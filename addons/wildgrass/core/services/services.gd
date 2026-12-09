@@ -357,6 +357,10 @@ func _add_parts() -> void:
 	save.add_part(&"look", player_look.state, player_look.restore, player_look.reset)
 	save.add_part(&"audio", audio.battle_state, audio.restore_battle, audio.reset_battle)
 	save.add_part(&"lists", events.lists.state, events.stop_all, events.stop_all)
+	# After the lists: stopping them all drops the frame until changed.
+	save.add_part(
+		&"messages", events.messages.state, events.messages.restore, events.messages.reset
+	)
 	hooks.add(&"save_summary", &"wildgrass_clock", clock.save_summary)
 	hooks.add(&"save_summary", &"wildgrass_map", walkers.map_summary)
 	hooks.add(&"save_summary", &"wildgrass_pokedex", pokedex.save_summary)

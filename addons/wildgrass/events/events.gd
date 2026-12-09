@@ -21,6 +21,7 @@ const _Commons := preload("res://addons/wildgrass/events/event_commons.gd")
 const _Triggers := preload("res://addons/wildgrass/events/event_triggers.gd")
 const _Values := preload("res://addons/wildgrass/events/event_values.gd")
 const _Lists := preload("res://addons/wildgrass/events/event_lists.gd")
+const _Messages := preload("res://addons/wildgrass/events/event_messages.gd")
 ## The local flag of an event erased for good.
 const DELETED := &"deleted"
 
@@ -43,6 +44,8 @@ var triggers: _Triggers
 var values: _Values
 ## The player's hold while the list holding it runs.
 var lists: _Lists
+## The lists' messages' place, frame and style as a saved game keeps them.
+var messages: _Messages
 var log: _Log
 var maps: _Maps
 var story: _Story
@@ -63,19 +66,21 @@ var dialogue: WgDialogueService:
 		if value != null:
 			value.add_tag(&"look_to", _look_to_tag)
 ## Where messages show (`top`, `middle`, `bottom`) and whether with their
-## frame, as a list's text options set them.
+## frame, as a list's text options set them. Kept by the save (`messages`).
 var message_place := "bottom"
 var message_frame := true
 ## The frame the lists' messages show in until changed, a style of the box
 ## (`MessageFrame_<style>`), over the player's (`WgDialogueService.style`);
 ## empty: the player's. A game's lasting frame (Studio's
 ## `$game_system.windowskin_name`); a message without its frame stays bare,
-## a message's own options win. None on a new game or a game loaded.
+## a message's own options win. Kept by the save (`messages`); none on a
+## new game.
 var message_style := ""
 ## The font the lists' messages are written in until changed, a font of the
 ## box's theme (`MessageText_<font>`); empty: the box's own. A game's
 ## lasting font (Studio's `apply_message_font(5)`); a message's own options
-## win. None on a new game or a game loaded.
+## win. Not kept by the save, as the reference's window: none on a new game
+## or a game loaded.
 var message_font := ""
 var clock: _Clock
 ## The texts service, for scripts' words (feature 22); null without one.
@@ -155,6 +160,7 @@ func _init(
 	triggers = _Triggers.new(self)
 	values = _Values.new(self)
 	lists = _Lists.new(self)
+	messages = _Messages.new(self)
 	main = _Run.new(self)
 	walkers.events = self
 	_hooks.add(&"map_built", &"wildgrass_events", _on_map_built)

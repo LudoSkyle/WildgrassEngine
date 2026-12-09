@@ -81,7 +81,8 @@ func test_a_game_written_comes_back_whole() -> void:
 			"screen",
 			"look",
 			"audio",
-			"lists"
+			"lists",
+			"messages"
 		]
 	)
 	assert_bool(FileAccess.file_exists(_world.save.path_of(1) + ".tmp")).is_false()
@@ -211,6 +212,7 @@ func test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_tol
 			&"look",
 			&"audio",
 			&"lists",
+			&"messages",
 			&"late"
 		]
 	)

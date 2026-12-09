@@ -112,7 +112,8 @@ func test_the_autoload_provides_every_service() -> void:
 			&"screen",
 			&"look",
 			&"audio",
-			&"lists"
+			&"lists",
+			&"messages"
 		]
 	)
 	assert_array(engine.hooks.names(&"save_summary")).is_equal(
