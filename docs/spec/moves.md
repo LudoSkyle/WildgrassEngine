@@ -1,0 +1,881 @@
+# Moves
+
+This page states what the engine's common move procedures do today, and
+why where they differ from the reference: damage of their own, moves
+over several turns, hindrances, healing and the side, weather and
+terrain moves, switches and items. The plain blow, stat and status moves
+are the battles page's. How to use them: the wiki's
+[Add a move](../wiki/Add-a-move.md),
+[Write a move effect](../wiki/Write-a-move-effect.md) and
+[Tune battles](../wiki/Tune-battles.md). How they are built:
+[the design, step 5](../design/33-battles.md#step-5--the-common-procedures).
+
+## Every procedure
+
+### MOV-001 A target is checked for immunity, then for what keeps it off, then for accuracy
+
+A move that reaches no target fails with its reason: `immunity`,
+`blocked`, `accuracy` or `no_target`.
+
+- **Given** Tackle on a Ghost, **when** it is used, **then** it fails for
+  `immunity`; on a target behind a shield, for `blocked`; missed, for
+  `accuracy`.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_a_failure_is_given_its_reason`
+
+Why: the reference checks accuracy first, then immunity, then Protect: an
+immune target or a Protect user is "missed". The engine takes the main
+games' order.
+
+### MOV-002 Each move used is remembered, with whether it reached its target
+
+A move its user was kept from using (asleep, paralysed) is remembered as
+a failure.
+
+- **Given** Tackle that hit, then Guillotine that failed, **when** the
+  user's history is read, **then** Guillotine last, a failure; its last
+  success Tackle, a turn before.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_a_move_s_use_is_remembered_with_whether_it_reached_its_target`,
+`tests/battle/procedure_damage_test.gd::test_a_jump_kick_kept_from_its_user_does_not_crash`
+
+### MOV-003 A blow's words come before the faint
+
+The critical hit, the effectiveness, the recoil, the crash: said after
+the HP bar, before "fainted".
+
+- **Given** a critical hit knocking its target out, **when** it lands,
+  **then** "A critical hit!" before "The wild … fainted!".
+- **Given** Struggle's user at 1 HP, **when** it is hurt by the recoil,
+  **then** the recoil's line before its faint.
+
+Tests: `tests/battle/procedure_hits_test.gd::test_a_critical_hit_is_said_before_the_target_faints`,
+`tests/battle/procedure_hits_test.gd::test_struggle_s_recoil_is_said_before_its_user_faints`,
+`tests/battle/procedure_hits_test.gd::test_a_recoil_is_at_least_1_and_said_before_its_user_faints`,
+`tests/battle/procedure_damage_test.gd::test_a_jump_kick_that_misses_crashes_its_user_before_it_faints`
+
+Why: the reference says a fainted target's words before its critical hit
+and effectiveness.
+
+### MOV-004 A move's added effect is drawn for each target, and stops on the targets it missed
+
+Its chance, the status picked among several (Tri Attack), a fang's status
+or flinch: each target its own draws; the rest of the move goes on with
+the targets it worked on.
+
+- **Given** Ember on two foes, **when** it is used a thousand times,
+  **then** one alone is burnt about one time in five.
+
+Tests: `tests/battle/status_test.gd::test_an_added_effect_is_drawn_for_each_target`,
+`tests/battle/status_test.gd::test_the_status_picked_is_drawn_for_each_target`,
+`tests/battle/status_test.gd::test_a_fang_draws_for_each_target_apart_or_not`,
+`tests/battle/procedure_damage_test.gd::test_the_chain_stops_at_a_false_link_its_added_effect_drawn_for_each_target`
+
+Why: the reference draws once for all its targets: both foes burnt, or
+neither. The engine draws for each, as the main games.
+
+### MOV-005 A wrong number in the `battle` config's moves is reported and replaced by its default
+
+- **Given** a game's config with `recoil_factor` 0 and empty
+  `multi_hit_counts`, **when** it is read, **then** each is reported and
+  the defaults, 4 and the reference's counts, are used.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_wrong_move_numbers_are_reset`,
+`tests/battle/procedure_turns_test.gd::test_wrong_turn_numbers_are_reset`,
+`tests/battle/procedure_hindrances_test.gd::test_the_config_s_hindrance_numbers_are_checked`,
+`tests/battle/procedure_sides_test.gd::test_the_config_s_side_numbers_are_checked`,
+`tests/battle/procedure_weather_test.gd::test_the_config_s_weather_numbers_are_checked`
+
+## Damage of their own
+
+### MOV-006 A multi-hit move hits as many times as drawn, and says how many
+
+Drawn among the `battle` config's `multi_hit_counts` (the reference's);
+a two-hit move always twice. "Hit 1 time!", "Hit 4 times!".
+
+- **Given** Double Slap drawn to 4, **when** it is used, **then** four
+  blows and "Hit 4 times!".
+
+Tests: `tests/battle/procedure_hits_test.gd::test_a_multi_hit_move_hits_as_many_times_as_drawn_and_says_how_many`,
+`tests/battle/procedure_hits_test.gd::test_the_blows_are_drawn_from_the_config_s_counts`,
+`tests/battle/procedure_hits_test.gd::test_a_two_hits_move_always_hits_twice`
+
+Why: the reference reads the English plural from a value its battle's
+start left; the engine reads it from the count.
+
+### MOV-007 The blows stop once the target faints; the effectiveness is said once, at the last blow landed
+
+- **Given** Bullet Seed drawn to 5 on a foe that faints at the first,
+  **when** it is used, **then** one blow, "It's super effective", the
+  faint, then "Hit 1 time!".
+
+Tests: `tests/battle/procedure_hits_test.gd::test_the_blows_stop_once_the_target_faints_its_effectiveness_said_then`,
+`tests/battle/procedure_hits_test.gd::test_the_effectiveness_is_said_once_at_the_last_blow`
+
+Why: the reference says the effectiveness only at the planned last blow,
+so a target fainted before it hears none.
+
+### MOV-008 A recoil move costs its user the damage over its factor, at least 1
+
+The `battle` config's `recoil_factors`, else a quarter.
+
+- **Given** Double-Edge, **when** it hits, **then** its user loses a third
+  of the damage dealt, and "is damaged by the recoil!".
+
+Tests: `tests/battle/procedure_hits_test.gd::test_a_recoil_move_costs_its_user_the_damage_over_its_factor`,
+`tests/battle/procedure_hits_test.gd::test_a_recoil_is_at_least_1_and_said_before_its_user_faints`
+
+### MOV-009 The player's last Pokémon and the foe's falling in one action lose the battle
+
+- **Given** both last Pokémon at 1 HP, **when** a recoil move knocks the
+  foe out and its user faints by the recoil, **then** the battle is lost.
+
+Tests: `tests/battle/procedure_hits_test.gd::test_a_recoil_is_at_least_1_and_said_before_its_user_faints`
+
+### MOV-010 A draining move gives back half the damage, or its own share; nothing at full HP
+
+- **Given** Giga Drain, **when** it hits, **then** its user gets back half
+  the damage, and "The wild … had its energy drained!" about the target.
+- **Given** its user at full HP, **when** it hits, **then** nothing is
+  given or said.
+
+Tests: `tests/battle/procedure_hits_test.gd::test_a_draining_move_gives_back_half_the_damage_and_says_so`,
+`tests/battle/procedure_hits_test.gd::test_a_move_of_its_own_factor_drains_three_quarters`,
+`tests/battle/procedure_hits_test.gd::test_nothing_drained_at_full_hp`,
+`tests/battle/procedure_damage_test.gd::test_healing_a_full_battler_gives_nothing`
+
+### MOV-011 Explosion's user faints after its blow, and when it misses or cannot touch
+
+Not when no target is left, nor when it was kept from moving.
+
+- **Given** Explosion on a Ghost, **when** it is used, **then** its user
+  faints.
+- **Given** a fully paralysed user, **when** it would use Explosion,
+  **then** it lives.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_explosion_faints_its_user_after_its_blow`,
+`tests/battle/procedure_damage_test.gd::test_explosion_faints_its_user_even_when_it_misses_or_cannot_touch`,
+`tests/battle/procedure_damage_test.gd::test_explosion_with_no_target_left_spares_its_user`,
+`tests/battle/procedure_turns_test.gd::test_explosion_kept_from_its_user_spares_it`
+
+Why: the reference's user survives a miss, and any failure but immunity.
+
+### MOV-012 A Jump Kick that reaches nothing crashes its user for half its max HP
+
+Missed, against an immune target or one kept off; not when its user was
+kept from moving.
+
+- **Given** Jump Kick on a Ghost, **when** it is used, **then** "It
+  doesn't affect…", then "kept going and crashed!", and half the user's
+  max HP lost.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_a_jump_kick_that_reaches_nothing_crashes_its_user`,
+`tests/battle/procedure_damage_test.gd::test_a_jump_kick_that_misses_crashes_its_user_before_it_faints`,
+`tests/battle/procedure_damage_test.gd::test_a_move_kept_off_its_target_does_nothing_and_a_jump_kick_crashes`,
+`tests/battle/procedure_damage_test.gd::test_a_jump_kick_kept_from_its_user_does_not_crash`
+
+### MOV-013 Stomp and Heavy Slam hit a minimized target twice as hard, and never miss it
+
+- **Given** a target that used Minimize, **when** Stomp is used, **then**
+  power 130, and it hits even at evasion +6.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_stomp_hits_a_minimized_target_twice_as_hard_and_surely`,
+`tests/battle/procedure_damage_test.gd::test_heavy_slam_s_power_grows_as_its_target_is_lighter`
+
+### MOV-014 A fang burns or makes flinch, never both; drawn apart, it may do both
+
+The `battle` config's `fang_apart` draws each on its own chance (the
+main games'); by default one draw, then even odds (the reference's).
+
+- **Given** Fire Fang, **when** its effect works, **then** a burn or a
+  flinch, never both.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_a_fang_burns_or_makes_flinch_never_both`,
+`tests/battle/procedure_damage_test.gd::test_a_fang_drawn_apart_may_do_both`,
+`tests/battle/procedure_damage_test.gd::test_a_fang_drawn_apart_draws_each_on_its_own_chance_only`
+
+### MOV-015 A move that always lands a critical hit does
+
+- **Given** a `full_crit` move, **when** it hits, **then** "A critical
+  hit!".
+
+Tests: `tests/battle/procedure_damage_test.gd::test_a_full_crit_move_always_lands_a_critical_hit`
+
+### MOV-016 Sacred Sword leaves out the target's raised defense and evasion
+
+Its user's accuracy still counts.
+
+- **Given** a target at defense and evasion +6, **when** Sacred Sword
+  hits, **then** the damage on a target with no stages.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_sacred_sword_ignores_the_target_s_defense_and_evasion_stages`,
+`tests/battle/procedure_damage_test.gd::test_psyshock_and_sacred_sword_count_the_target_s_types_as_its_effects_say`
+
+### MOV-017 Psyshock is a special move that hits the Defense
+
+- **Given** a target at special defense +6, **when** Psyshock hits,
+  **then** the same damage; its Defense raised, less.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_psyshock_hits_the_defense_with_the_special_attack`,
+`tests/battle/procedure_damage_test.gd::test_psyshock_and_sacred_sword_count_the_target_s_types_as_its_effects_say`
+
+Why: the reference makes Psyshock physical for the whole engine: a burn
+halves it, Reflect reduces it.
+
+### MOV-018 A fixed damage, a level's or half the HP: no critical hit, no effectiveness, and nothing where its type does nothing
+
+Sonic Boom 20, a move not in the `battle` config's `fixed_damages` 1; Seismic Toss its user's level; Super Fang half the
+target's HP, at least 1.
+
+- **Given** Sonic Boom, **when** it hits, **then** 20, never critical.
+- **Given** Sonic Boom on a Ghost, **when** it is used, **then** "It
+  doesn't affect…".
+
+Tests: `tests/battle/procedure_damage_test.gd::test_a_fixed_damage_is_its_own_with_no_critical_hit`,
+`tests/battle/procedure_damage_test.gd::test_a_fixed_damage_does_nothing_where_its_type_does_nothing`,
+`tests/battle/procedure_damage_test.gd::test_a_level_damage_is_its_user_s_level`,
+`tests/battle/procedure_damage_test.gd::test_super_fang_takes_half_the_hp_at_least_1`
+
+### MOV-019 A one-hit KO cannot touch a higher level, and its chance grows with the level gap
+
+30 % at the same level, one more by level above (the `battle` config's
+`ohko_chance`). Against a higher level: "But it failed to affect…", not
+"avoided".
+
+- **Given** Guillotine from level 60 on level 50, **when** its chance is
+  counted, **then** 40 %.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_a_one_hit_ko_move_cannot_touch_a_higher_level`,
+`tests/battle/procedure_damage_test.gd::test_a_one_hit_ko_move_s_chance_grows_with_the_level_gap`
+
+### MOV-020 A one-hit KO takes all the HP and says so before the faint; Sheer Cold does nothing to an Ice type
+
+- **Given** Guillotine landing, **when** it hits, **then** all the
+  target's HP, "It's a one-hit KO!", then the faint.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_a_one_hit_ko_takes_all_the_hp_and_says_so_before_the_faint`,
+`tests/battle/procedure_damage_test.gd::test_sheer_cold_does_nothing_to_an_ice_type_only`
+
+Why: the reference says "It's a one-hit KO!" after the faint.
+
+### MOV-021 False Swipe leaves its target 1 HP, even at 1
+
+- **Given** a target at 2 HP, **when** False Swipe hits twice, **then** 1
+  HP lost, then none.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_false_swipe_leaves_1_hp_even_at_1`
+
+### MOV-022 Some moves' power follows the HP: Flail grows as its user's falls, Eruption and Wring Out follow theirs
+
+At least 1.
+
+- **Given** Flail's user at 4 % of its HP, **when** its power is counted,
+  **then** 200; Eruption at 1 HP, 1.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_flail_s_power_grows_as_its_user_s_hp_falls`,
+`tests/battle/procedure_damage_test.gd::test_eruption_s_power_follows_its_user_s_hp_at_least_1`,
+`tests/battle/procedure_damage_test.gd::test_wring_out_s_power_follows_its_target_s_hp_at_least_1`
+
+### MOV-023 Low Kick's power grows with its target's weight; Heavy Slam's as its target is lighter than its user
+
+- **Given** a target of 200 kg, **when** Low Kick is used, **then** power
+  120; Heavy Slam on a target a fifth of its user's weight, 120.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_low_kick_s_power_grows_with_its_target_s_weight`,
+`tests/battle/procedure_damage_test.gd::test_heavy_slam_s_power_grows_as_its_target_is_lighter`
+
+### MOV-024 Stored Power counts its user's raised stages; Punishment its target's, up to 7
+
+- **Given** a user at attack +2 and speed +1, **when** Stored Power is
+  used, **then** power 80.
+
+Tests: `tests/battle/procedure_damage_test.gd::test_stored_power_counts_its_user_s_raised_stages`,
+`tests/battle/procedure_damage_test.gd::test_punishment_counts_its_target_s_raised_stages_up_to_7`
+
+## Over several turns
+
+### MOV-025 A two-turn move charges with its words, then hits the next turn, chosen by no one
+
+One PP for both turns; a wild Pokémon's too. Nothing is forced before
+the battle starts.
+
+- **Given** Fly, **when** it is used, **then** "flew up high!" and no
+  damage; the next turn it hits with no choice asked.
+
+Tests: `tests/battle/procedure_turns_test.gd::test_a_two_turn_move_charges_then_hits_chosen_by_no_one`,
+`tests/battle/procedure_turns_test.gd::test_a_wild_pokemon_s_two_turn_move_is_forced_too`,
+`tests/battle/procedure_turns_test.gd::test_nothing_is_forced_before_the_battle_starts`
+
+### MOV-026 A Pokémon flying or underground is out of reach of most moves aimed at it
+
+Earthquake reaches one underground; a weather move is never kept off.
+Skull Bash charges in sight, its Defense raised.
+
+- **Given** a Pokémon that used Fly, **when** Tackle is aimed at it,
+  **then** it avoids it.
+- **Given** one that used Dig, **when** Earthquake is used, **then** it is
+  hit.
+
+Tests: `tests/battle/procedure_turns_test.gd::test_a_two_turn_move_s_user_is_out_of_reach_of_most_moves`,
+`tests/battle/procedure_turns_test.gd::test_some_moves_reach_a_pokemon_out_of_reach`,
+`tests/battle/procedure_turns_test.gd::test_a_pokemon_out_of_reach_keeps_off_only_what_aims_at_it`,
+`tests/battle/procedure_weather_test.gd::test_a_weather_move_is_not_kept_off_by_a_foe_out_of_reach`
+
+### MOV-027 A ball cannot be thrown at a Pokémon out of reach
+
+- **Given** a wild Pokémon that used Fly, **when** the player chooses a
+  ball, **then** "It's no good! It's impossible to aim at a Pokémon that's
+  not in sight!"; after its blow, the ball can be thrown.
+
+Tests: `tests/battle/catch_test.gd::test_a_ball_refused_at_a_pokemon_out_of_reach`
+
+### MOV-028 A charge kept from its blow is lost
+
+- **Given** Fly charged, **when** its user falls asleep before its blow,
+  **then** no blow, and the next turn asks a choice again.
+
+Tests: `tests/battle/procedure_turns_test.gd::test_a_charge_kept_from_its_blow_is_lost`
+
+Why: the reference counts a charge, a recharge or a rampage on through
+sleep and flinching, by a rule that does the opposite of its name: Hyper
+Beam can recharge for several turns.
+
+### MOV-029 A recharging move that hit costs the next turn; one that missed, none
+
+- **Given** Hyper Beam that hit, **when** the next turn is played,
+  **then** "must recharge!", no "used", no PP spent.
+
+Tests: `tests/battle/procedure_turns_test.gd::test_a_recharging_move_costs_the_next_turn`,
+`tests/battle/procedure_turns_test.gd::test_a_recharging_move_that_missed_needs_no_recharge`
+
+### MOV-030 A rampage lasts 2 or 3 turns drawn, then confuses its user
+
+Stopped before its last turn, no confusion; at its last, confused; one
+already confused is left as it is.
+
+- **Given** Outrage for three turns, **when** they are played, **then**
+  three blows, one PP, then its user is confused.
+
+Tests: `tests/battle/procedure_turns_test.gd::test_a_rampage_lasts_its_turns_then_confuses`,
+`tests/battle/procedure_turns_test.gd::test_a_rampage_drawn_short_confuses_at_once`,
+`tests/battle/procedure_turns_test.gd::test_a_rampage_s_turns_are_drawn`,
+`tests/battle/procedure_turns_test.gd::test_a_rampage_leaves_one_already_confused_as_it_is`,
+`tests/battle/procedure_turns_test.gd::test_a_rampage_stopped_before_its_last_turn_does_not_confuse`,
+`tests/battle/procedure_turns_test.gd::test_a_rampage_stopped_at_its_last_turn_confuses`
+
+### MOV-031 A foreseen attack falls two turns later, its accuracy counted then
+
+Used again on a position already foreseen, it fails.
+
+- **Given** Future Sight, **when** it is used, **then** "foresaw an
+  attack!" and no damage; two turns later, "took the Future Sight
+  attack!" and the blow.
+
+Tests: `tests/battle/procedure_turns_test.gd::test_a_foreseen_attack_falls_two_turns_later`,
+`tests/battle/procedure_turns_test.gd::test_a_foreseen_attack_counts_its_accuracy_when_it_falls`
+
+## Hindrances
+
+### MOV-032 Protect keeps off a protectable move aimed at its user, and says so
+
+A move not protectable goes through.
+
+- **Given** Protect, **when** the foe's Jab follows, **then** "protected
+  itself!" twice, and no damage.
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_protect_keeps_off_a_protectable_move_and_says_so`,
+`tests/battle/procedure_hindrances_test.gd::test_protect_lets_through_a_move_not_protectable`,
+`tests/battle/procedure_hindrances_test.gd::test_a_protection_and_endure_care_for_their_holder_only`
+
+### MOV-033 Protect fails when no one acts after its user
+
+- **Given** the slower Pokémon using Protect, **when** the turn is played,
+  **then** "But it failed!".
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_protect_fails_when_no_one_acts_after_its_user`
+
+### MOV-034 Protecting again in a row may fail, a third of the chance each time
+
+Up to the `battle` config's most; Endure counts in the row, no other
+move; only the row since its user came out. Quick Guard and Wide Guard
+are never drawn.
+
+- **Given** Protect twice in a row, **when** the second is drawn to fail,
+  **then** "But it failed!", and the third works again.
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_a_row_of_protects_is_drawn_against_a_failure_ending_the_row`,
+`tests/battle/procedure_hindrances_test.gd::test_a_row_of_protects_drawn_counts_up_to_its_most`,
+`tests/battle/procedure_hindrances_test.gd::test_a_row_of_protects_counts_endure_and_no_other_move`,
+`tests/battle/procedure_hindrances_test.gd::test_a_row_of_protects_counts_only_since_its_user_came_out`,
+`tests/battle/procedure_hindrances_test.gd::test_quick_guard_and_wide_guard_are_never_drawn`
+
+### MOV-035 Mat Block works only on its user's first turn out; it and King's Shield let status moves through
+
+- **Given** Mat Block on its user's second turn, **when** it is used,
+  **then** "But it failed!".
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_mat_block_works_on_its_user_s_first_turn_only_and_lets_status_moves_through`,
+`tests/battle/procedure_hindrances_test.gd::test_king_s_shield_lowers_the_attack_of_a_user_with_contact_and_lets_status_through`
+
+### MOV-036 A protection hits back a move with contact: King's Shield lowers the Attack, Spiky Shield costs an eighth of the max HP, Baneful Bunker poisons
+
+- **Given** Spiky Shield, **when** the foe's Jab is kept off, **then** the
+  foe loses an eighth of its max HP, at least 1.
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_king_s_shield_lowers_the_attack_of_a_user_with_contact_and_lets_status_through`,
+`tests/battle/procedure_hindrances_test.gd::test_spiky_shield_costs_a_user_with_contact_an_eighth_of_its_max_hp`,
+`tests/battle/procedure_hindrances_test.gd::test_baneful_bunker_poisons_a_user_with_contact`
+
+Why: the reference's Spiky Shield takes an eighth of the attacker's HP
+left; the engine its max HP, as the main games.
+
+### MOV-037 Quick Guard keeps off a move of raised priority; Wide Guard one aimed at more than one Pokémon
+
+- **Given** Quick Guard, **when** a raised-priority move follows, **then**
+  it is kept off; a plain Jab hits.
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_quick_guard_keeps_off_a_raised_priority_only`,
+`tests/battle/procedure_hindrances_test.gd::test_wide_guard_keeps_off_a_move_aimed_at_more_than_one_pokemon_only`
+
+### MOV-038 Endure leaves 1 HP against a move, not against the end of the turn
+
+Against a one-hit KO too, which then says nothing of it.
+
+- **Given** Endure at 5 HP, **when** a strong Jab hits, **then** "braced
+  itself!", "endured the hit!", 1 HP; poisoned, it faints at the end of
+  the turn.
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_endure_leaves_1_hp_against_a_move_but_not_the_end_of_turn`,
+`tests/battle/procedure_hindrances_test.gd::test_endure_holds_against_a_one_hit_ko_which_then_says_nothing_of_it`,
+`tests/battle/procedure_hindrances_test.gd::test_a_protection_and_endure_care_for_their_holder_only`
+
+### MOV-039 Wrap binds for 4 or 5 turns: hurt an eighth each end of turn, then freed
+
+Its binding words once; "is hurt by Wrap!" each turn; "was freed from
+Wrap!" at the end; at least 1 HP.
+
+- **Given** Wrap for two turns, **when** they are played, **then** bound,
+  hurt, hurt, then freed.
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_wrap_binds_hurts_each_end_of_turn_then_frees`,
+`tests/battle/procedure_hindrances_test.gd::test_a_binding_s_turns_are_drawn_and_its_damage_is_at_least_1`
+
+Why: the reference says the binding words again each turn, and never its
+"is hurt by" line.
+
+### MOV-040 Wrap's words name the bound Pokémon's side and its binder's
+
+The player's Pokémon bound by a trainer's has its own line.
+
+- **Given** a trainer's Pokémon binding the player's, **when** it binds,
+  **then** the `by_foe` line.
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_wrap_s_words_name_the_bound_pokemon_s_side_and_its_binder_s`
+
+### MOV-041 A Pokémon bound or held can neither run away nor switch out, and the player chooses again
+
+- **Given** the player's Pokémon bound, **when** the player chooses Run or
+  a switch, **then** "can't escape!" and nothing is played.
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_a_pokemon_bound_can_neither_run_away_nor_switch_the_player_choosing_again`,
+`tests/battle/procedure_hindrances_test.gd::test_a_held_pokemon_can_t_run_away`
+
+Why: the reference loses the turn, with no word that it failed.
+
+### MOV-042 A Ghost is never held
+
+Mean Look does nothing to it.
+
+- **Given** a Ghost held, **when** the player switches it, **then** the
+  switch is chosen.
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_a_ghost_is_never_held`,
+`tests/battle/procedure_hindrances_test.gd::test_mean_look_does_nothing_to_a_ghost_but_anchor_shot_holds_a_foe`
+
+Why: the reference lets a Ghost held by Mean Look run away, but not
+switch out; the engine never holds one, as the main games.
+
+### MOV-043 A hold lasts while its user stays out; a binding then ends silently
+
+Mean Look again on a held target fails; Anchor Shot holds and hits.
+
+- **Given** Mean Look on a foe, **when** its user leaves the field,
+  **then** the foe is free.
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_mean_look_holds_its_target_while_its_user_stays_out`,
+`tests/battle/procedure_hindrances_test.gd::test_a_binding_ends_silently_once_its_user_leaves_the_field`,
+`tests/battle/procedure_hindrances_test.gd::test_mean_look_does_nothing_to_a_ghost_but_anchor_shot_holds_a_foe`
+
+### MOV-044 Smack Down grounds a Flying type for Ground moves, and brings a flying one down
+
+Its charge lost; nothing said on a Pokémon on the ground. Thousand
+Arrows hits a Flying type.
+
+- **Given** a Flying foe hit by Smack Down, **when** Earthquake is used,
+  **then** it is hit.
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_smack_down_grounds_a_flying_type_for_ground_moves`,
+`tests/battle/procedure_hindrances_test.gd::test_smack_down_says_nothing_on_a_pokemon_on_the_ground`,
+`tests/battle/procedure_hindrances_test.gd::test_smack_down_brings_down_a_pokemon_flying_its_charge_lost`,
+`tests/battle/procedure_hindrances_test.gd::test_thousand_arrows_hits_a_flying_type_not_grounded`
+
+### MOV-045 Foresight lets Normal and Fighting moves hit a Ghost, and leaves its raised evasion out
+
+Said again on a target already identified.
+
+- **Given** a Ghost at evasion +3 identified, **when** Jab is aimed at it,
+  **then** it hits, its chance 100 %.
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_foresight_lets_normal_moves_hit_a_ghost_and_leaves_its_evasion_raised_out`,
+`tests/battle/procedure_hindrances_test.gd::test_foresight_changes_only_normal_and_fighting_on_a_ghost_type`
+
+Why: the reference keeps the target's raised evasion; the engine leaves
+it out, as the main games.
+
+### MOV-046 Follow Me fails in a single battle
+
+- **Given** a single battle, **when** Follow Me is used, **then** "But it
+  failed!".
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_follow_me_fails_in_a_single_battle`
+
+### MOV-047 Mirror Move uses its target's last move, this turn or the last, if mirrorable
+
+No PP spent, nothing stops it again; the move comes first in its user's
+history. Else: "But it failed!".
+
+- **Given** a slower user of Mirror Move, **when** the foe used Jab,
+  **then** "used" twice, and the foe is hit.
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_mirror_move_uses_its_target_s_last_move_without_its_pp_nor_being_stopped`,
+`tests/battle/procedure_hindrances_test.gd::test_mirror_move_fails_on_a_move_not_mirrorable_or_too_old`
+
+### MOV-048 Copycat uses the last move tried by another, unless excluded
+
+The `battle` config's `copycat_excluded`.
+
+- **Given** the foe's Jab excluded, **when** Copycat follows it, **then**
+  "But it failed!".
+
+Tests: `tests/battle/procedure_hindrances_test.gd::test_copycat_uses_the_last_move_tried_unless_excluded`
+
+## Healing and the side
+
+### MOV-049 Recover gives back half the max HP; at full HP it says so and fails
+
+Heal Pulse heals its target: the foe, in a single battle.
+
+- **Given** Recover at full HP, **when** it is used, **then** "'s HP is
+  full!", a failure in its user's history.
+
+Tests: `tests/battle/procedure_sides_test.gd::test_recover_gives_back_half_the_max_hp`,
+`tests/battle/procedure_sides_test.gd::test_recover_at_full_hp_says_so_and_fails_in_its_user_s_history`,
+`tests/battle/procedure_sides_test.gd::test_heal_pulse_heals_its_target_the_foe_in_a_single_battle`
+
+Why: the reference counts Recover at full HP a success.
+
+### MOV-050 Heal Bell cures its user's whole party, on the field or not, each said
+
+Not a fainted Pokémon; no one to cure: "But it had no effect!".
+
+- **Given** the user burnt and a benched Pokémon asleep, **when** Heal
+  Bell is used, **then** "cured of its burn", "woke up", both fine.
+
+Tests: `tests/battle/procedure_sides_test.gd::test_heal_bell_cures_the_whole_party_on_the_field_or_not_each_said`,
+`tests/battle/procedure_sides_test.gd::test_heal_bell_cures_the_foe_s_party_for_the_foe`
+
+### MOV-051 Refresh cures its user's poison, burn or paralysis only
+
+- **Given** its user asleep, **when** Refresh is used, **then** "But it
+  had no effect!", still asleep.
+
+Tests: `tests/battle/procedure_sides_test.gd::test_refresh_cures_its_user_s_poison_burn_or_paralysis_only`
+
+Why: the reference cures any status, sleep and freeze too.
+
+### MOV-052 Haze takes every stage away, its user's first, said for each that had any
+
+None has any: "But it failed!".
+
+- **Given** the foe alone with a stage, **when** Haze is used, **then**
+  only the foe's "stat changes were removed!".
+
+Tests: `tests/battle/procedure_sides_test.gd::test_haze_takes_every_stage_away_its_user_s_first`,
+`tests/battle/procedure_sides_test.gd::test_haze_speaks_only_of_those_with_stages_and_fails_when_none_has_any`
+
+### MOV-053 Clear Smog hits, then takes its target's stages, never failing
+
+- **Given** a target at defense +2, **when** Clear Smog hits, **then** the
+  damage, then its stages removed; its user's stay.
+
+Tests: `tests/battle/procedure_sides_test.gd::test_clear_smog_hits_then_takes_its_target_s_stages_never_failing`
+
+Why: the data gives Clear Smog Haze's procedure, which in the reference
+deals no damage.
+
+### MOV-054 Splash and Celebrate do nothing, and say so
+
+- **Given** Splash, **when** it is used, **then** "But nothing
+  happened!", not a failure.
+
+Tests: `tests/battle/procedure_sides_test.gd::test_splash_and_celebrate_do_nothing_and_say_so`
+
+### MOV-055 Trick-or-Treat adds the Ghost type, Forest's Curse the Grass, one replacing the other
+
+Nothing on a Pokémon of that type; the type goes as its Pokémon leaves
+the field or faints.
+
+- **Given** a Normal foe, **when** Trick-or-Treat is used, **then** "Ghost
+  type was added", Normal moves no longer touch it.
+
+Tests: `tests/battle/procedure_sides_test.gd::test_trick_or_treat_adds_the_ghost_type_forest_s_curse_replaces_it`,
+`tests/battle/procedure_sides_test.gd::test_a_type_added_does_nothing_to_a_pokemon_of_that_type`,
+`tests/battle/procedure_sides_test.gd::test_a_type_added_goes_as_its_pokemon_leaves_the_field`,
+`tests/battle/procedure_sides_test.gd::test_a_type_added_goes_as_its_pokemon_faints`
+
+### MOV-056 Reflect and Light Screen halve physical or special damage on their side for 5 turns, 8 with a Light Clay
+
+A critical hit and an Infiltrator go through; raised already, it fails;
+its words when raised and when it ends, by side. The factor is the
+`battle` config's.
+
+- **Given** Reflect on the player's side, **when** the foe's Tackle hits,
+  **then** less damage; its Ember, the same; its fifth turn, it ends.
+
+Tests: `tests/battle/procedure_sides_test.gd::test_reflect_weakens_physical_moves_on_its_side_only_for_5_turns`,
+`tests/battle/procedure_sides_test.gd::test_light_screen_weakens_special_moves_8_turns_with_a_light_clay`,
+`tests/battle/procedure_sides_test.gd::test_a_wall_s_damage_by_the_config_s_factor`,
+`tests/battle/procedure_sides_test.gd::test_the_foe_s_wall_has_the_foe_s_words`
+
+### MOV-057 Brick Break breaks the walls on its target's side before its blow, each end said once
+
+Kept off (a Ghost), it breaks nothing.
+
+- **Given** the foe's Reflect and Light Screen, **when** Brick Break is
+  used, **then** each end said once, then the full damage.
+
+Tests: `tests/battle/procedure_sides_test.gd::test_brick_break_breaks_the_walls_before_its_blow_each_end_said_once`,
+`tests/battle/procedure_sides_test.gd::test_brick_break_kept_off_breaks_nothing`
+
+Why: the reference breaks them after its blow, and says each end twice.
+
+### MOV-058 Mud Sport and Water Sport weaken Electric or Fire moves for 5 turns, whoever uses them
+
+On the field already, it fails. The turns and factor are the `battle`
+config's.
+
+- **Given** Mud Sport, **when** either side uses Thunder Shock, **then**
+  less damage; Ember, the same.
+
+Tests: `tests/battle/procedure_sides_test.gd::test_mud_sport_weakens_every_electric_move_for_5_turns`,
+`tests/battle/procedure_sides_test.gd::test_water_sport_weakens_fire_by_the_config_s_factor`
+
+### MOV-059 At the end of the turn, the weather ends, then the terrain, the field's effects, the sides', the battlers'
+
+- **Given** each of them at its last turn, **when** the turn ends,
+  **then** their ends are said in that order.
+
+Tests: `tests/battle/procedure_weather_test.gd::test_the_weather_ends_then_the_terrain_the_field_s_the_sides_the_battlers_as_the_reference`,
+`tests/battle/procedure_sides_test.gd::test_the_field_s_effects_end_before_the_sides_as_the_reference_s`
+
+## Weather and terrain moves
+
+### MOV-060 A weather move starts its weather for 5 turns, counting its own, and its end is said once
+
+- **Given** Rain Dance, **when** it is used, **then** "It started to
+  rain!"; four turns later, its end.
+
+Tests: `tests/battle/procedure_weather_test.gd::test_rain_dance_starts_the_rain_for_5_turns_counting_its_own`
+
+### MOV-061 A sandstorm or hail rages at each end of turn but its last; rain and sun never do
+
+Nothing rages once the battle is over.
+
+- **Given** Sandstorm, **when** its turns end, **then** "rages" each turn,
+  and on its last only its end.
+
+Tests: `tests/battle/procedure_weather_test.gd::test_a_sandstorm_or_hail_rages_at_each_end_of_turn_but_its_last`,
+`tests/battle/procedure_weather_test.gd::test_the_rain_or_the_sun_never_rages`,
+`tests/battle/procedure_weather_test.gd::test_nothing_rages_once_the_battle_is_over`
+
+### MOV-062 The same weather again fails, its turns kept; another takes its place with its own words only
+
+- **Given** rain, **when** Hail is used, **then** "It started to hail!",
+  no end of the rain said.
+
+Tests: `tests/battle/procedure_weather_test.gd::test_the_same_weather_again_fails_its_turns_kept`,
+`tests/battle/procedure_weather_test.gd::test_another_weather_takes_its_place_with_its_own_words_only`
+
+### MOV-063 A weather's rock makes it last 8 turns
+
+Another weather's rock does nothing.
+
+- **Given** a Damp Rock held, **when** Rain Dance is used, **then** 8
+  turns; a Heat Rock, 5.
+
+Tests: `tests/battle/procedure_weather_test.gd::test_its_rock_makes_a_weather_last_8_turns`
+
+### MOV-064 A terrain lasts 5 turns, 8 with a Terrain Extender, each with its words
+
+Another terrain ends the one before, said, then starts.
+
+- **Given** Grassy Terrain, **when** Misty Terrain is used, **then** the
+  grass's end, then the mist's start.
+
+Tests: `tests/battle/procedure_weather_test.gd::test_electric_terrain_lasts_5_turns_even_on_a_foe_it_cannot_hurt`,
+`tests/battle/procedure_weather_test.gd::test_each_terrain_has_its_words`,
+`tests/battle/procedure_weather_test.gd::test_another_terrain_ends_the_one_before_then_starts`,
+`tests/battle/procedure_weather_test.gd::test_a_terrain_extender_makes_a_terrain_last_8_turns`
+
+### MOV-065 The same terrain again fails, said
+
+- **Given** Psychic Terrain, **when** it is used again, **then** "But it
+  failed!", its turns kept.
+
+Tests: `tests/battle/procedure_weather_test.gd::test_the_same_terrain_again_fails_said`
+
+Why: the reference says nothing and counts the move a success.
+
+### MOV-066 Moonlight gives back by the weather: a half, two thirds in the sun, a quarter in another
+
+At full HP it fails as Recover does. The shares are the `battle`
+config's.
+
+- **Given** harsh sunlight, **when** Moonlight is used, **then** two
+  thirds of the max HP.
+
+Tests: `tests/battle/procedure_weather_test.gd::test_moonlight_gives_back_by_the_weather`,
+`tests/battle/procedure_weather_test.gd::test_moonlight_s_parts_from_the_config`,
+`tests/battle/procedure_weather_test.gd::test_morning_sun_at_full_hp_fails_as_recover`
+
+### MOV-067 A Pledge alone is a plain special move of 80
+
+- **Given** Fire Pledge in a single battle, **when** it is used, **then**
+  the damage of a plain move.
+
+Tests: `tests/battle/procedure_weather_test.gd::test_a_pledge_alone_is_a_plain_special_move_of_80`
+
+## Switches and items
+
+### MOV-068 After U-turn, the player chooses who comes, then the turn goes on
+
+The turn waits; the foe's move falls on the one that came; the end of
+the turn comes once, after. A fainted Pokémon or an egg cannot come.
+
+- **Given** U-turn hitting first, **when** the player sends the second
+  Pokémon, **then** the first is called back, the foe's Growl hits the
+  second.
+
+Tests: `tests/battle/procedure_switches_test.gd::test_u_turn_first_the_player_chooses_who_comes_then_the_foe_acts`,
+`tests/battle/procedure_switches_test.gd::test_u_turn_second_the_end_of_turn_comes_once_after_the_choice`,
+`tests/battle/battle_screen_test.gd::test_u_turn_waits_for_the_party_screen_then_the_turn_goes_on`
+
+### MOV-069 U-turn leaves even when held; not with no one to come, after the last foe, or kept off
+
+- **Given** the user held by Mean Look, **when** U-turn hits, **then** it
+  leaves.
+- **Given** Volt Switch on a Ground type, **when** it is used, **then** it
+  stays.
+
+Tests: `tests/battle/procedure_switches_test.gd::test_u_turn_leaves_even_held_by_mean_look`,
+`tests/battle/procedure_switches_test.gd::test_u_turn_with_no_one_to_come_stays`,
+`tests/battle/procedure_switches_test.gd::test_u_turn_knocking_out_the_last_foe_switches_nothing`,
+`tests/battle/procedure_switches_test.gd::test_volt_switch_kept_off_leaves_not`
+
+### MOV-070 A trainer's U-turn brings the next at once
+
+- **Given** a trainer's Pokémon using U-turn, **when** it hits, **then**
+  another of its party comes, and the player's move falls on it.
+
+Tests: `tests/battle/procedure_switches_test.gd::test_a_trainer_s_u_turn_draws_who_comes_at_once`
+
+### MOV-071 Roar blows a wild foe of a level not above its user's away, and ends the battle
+
+A higher level: "But it failed!".
+
+- **Given** a wild foe of the same level, **when** Roar is used, **then**
+  the battle ends `blown_away`.
+
+Tests: `tests/battle/procedure_switches_test.gd::test_roar_blows_a_wild_foe_of_a_level_not_above_away`,
+`tests/battle/procedure_switches_test.gd::test_roar_fails_on_a_wild_foe_of_a_higher_level`
+
+Why: the reference ends it as the player's fleeing; the engine gives it
+its own result.
+
+### MOV-072 Roar drags another of its target's party out, drawn, even when held
+
+"… was dragged out!"; with no one to come, it fails. A wild foe's Roar
+drags the player's out too.
+
+- **Given** a trainer's Pokémon held by Mean Look, **when** Roar is used,
+  **then** "The opposing … was dragged out!" and the other comes.
+
+Tests: `tests/battle/procedure_switches_test.gd::test_roar_drags_a_trainer_s_pokemon_out_held_or_not`,
+`tests/battle/procedure_switches_test.gd::test_a_wild_foe_s_roar_drags_one_of_the_player_s_out`,
+`tests/battle/procedure_switches_test.gd::test_the_one_dragged_out_is_drawn_by_the_battle_s_seed`
+
+Why: the reference's Roar fails silently on a held Pokémon, and never
+says "dragged out".
+
+### MOV-073 Dragon Tail hits, then blows away or drags out as Roar; against a higher level it only hits
+
+Knocking its target out, it drags no one.
+
+- **Given** a wild foe of a higher level, **when** Circle Throw is used,
+  **then** it hits, and nothing more is said.
+
+Tests: `tests/battle/procedure_switches_test.gd::test_dragon_tail_hits_then_blows_a_wild_foe_away`,
+`tests/battle/procedure_switches_test.gd::test_dragon_tail_on_a_higher_level_only_hits_said_nothing_more`,
+`tests/battle/procedure_switches_test.gd::test_dragon_tail_knocking_out_drags_no_one`
+
+### MOV-074 Thief takes its target's item when its user holds none, said by both Pokémon's sides
+
+Not from one knocked out, nor an item held for good (the `battle`
+config's `held_for_good` and `held_by_species`).
+
+- **Given** a wild foe holding Leftovers, **when** Thief hits, **then**
+  "… stole the wild …'s Leftovers!" and the user holds it.
+
+Tests: `tests/battle/procedure_held_items_test.gd::test_thief_on_a_wild_pokemon_keeps_its_item_for_good`,
+`tests/battle/procedure_held_items_test.gd::test_thief_takes_nothing_held_already_or_from_nothing`,
+`tests/battle/procedure_held_items_test.gd::test_thief_takes_nothing_from_one_knocked_out`,
+`tests/battle/procedure_held_items_test.gd::test_thief_takes_nothing_held_for_good`
+
+Why: the reference reads the line by its user's side alone.
+
+### MOV-075 An item stolen goes back after the battle, but one taken from a wild Pokémon is the player's
+
+The wild one, caught after, holds nothing.
+
+- **Given** a trainer's item stolen, **when** the battle ends, **then** it
+  goes back; a wild foe's Thief gives the player's back too.
+
+Tests: `tests/battle/procedure_held_items_test.gd::test_thief_on_a_trainer_s_pokemon_gives_it_back_after`,
+`tests/battle/procedure_held_items_test.gd::test_a_foe_s_thief_gives_the_player_s_item_back_after`,
+`tests/battle/procedure_held_items_test.gd::test_thief_on_a_wild_pokemon_keeps_its_item_for_good`
+
+### MOV-076 Trick swaps the two items, both back after the battle; it fails with none or one held for good
+
+- **Given** an Oran Berry against Leftovers, **when** Trick is used,
+  **then** "switched items with its target!", "obtained Leftovers.", and
+  each its own after.
+
+Tests: `tests/battle/procedure_held_items_test.gd::test_trick_swaps_the_items_both_back_after`,
+`tests/battle/procedure_held_items_test.gd::test_trick_with_one_item_gives_or_takes_it`,
+`tests/battle/procedure_held_items_test.gd::test_trick_fails_with_no_item_or_one_held_for_good`
+
+Why: the reference swaps when only one side's item can change hands.
+
+### MOV-077 Pluck eats its target's berry for good, its effect on its user
+
+Not another item, nor one held for good; a berry asking for a move is
+only eaten.
+
+- **Given** an Oran Berry held by a trainer's Pokémon, **when** Pluck
+  hits, **then** "stole and ate its target's Oran Berry!", its user healed,
+  the berry gone after the battle.
+
+Tests: `tests/battle/procedure_held_items_test.gd::test_pluck_eats_the_target_s_berry_for_good`,
+`tests/battle/procedure_held_items_test.gd::test_a_foe_s_pluck_takes_the_player_s_berry_for_good`,
+`tests/battle/procedure_held_items_test.gd::test_pluck_eats_no_other_item_nor_one_held_for_good`,
+`tests/battle/procedure_held_items_test.gd::test_a_berry_asking_for_a_move_is_only_eaten`
