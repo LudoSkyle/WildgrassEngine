@@ -1,0 +1,674 @@
+# Abilities
+
+This page states what the engine's abilities do in battle today, and why
+where they differ from the reference: how an ability acts, what acts as
+its Pokémon comes in, leaves or ends a turn, and what changes a move's
+power, a stat, the order, the accuracy, a move's type or a form. The
+abilities that keep something off or answer a blow or a contact have
+their own page. How to use them: the wiki's
+[Add an ability](../wiki/Add-an-ability.md) and
+[Write an ability or item effect](../wiki/Write-an-ability-or-item-effect.md).
+How they are built:
+[the design, step 6](../design/33-battles.md#step-6--weather-abilities-and-held-items).
+
+## How an ability acts
+
+### ABL-001 An ability is an effect of its battler, made once, made again when it changes
+
+- **Given** a battler with Intimidate, **when** its effects are asked
+  twice, **then** the same Intimidate both times; given Pressure instead,
+  a new one.
+
+Tests: `tests/battle/abilities_items_test.gd::test_an_ability_and_an_item_are_their_battler_s_effects_after_the_field_s`,
+`tests/battle/abilities_items_test.gd::test_one_made_once_then_again_when_its_symbol_changes`
+
+### ABL-002 An ability the engine has no effect for does nothing, silently
+
+- **Given** a battler with Illuminate, **when** its effects are asked,
+  **then** there are none, and nothing is said.
+
+Tests: `tests/battle/abilities_items_test.gd::test_one_the_engine_has_no_effect_for_does_nothing`,
+`tests/battle/abilities_traced_test.gd::test_change_ability_to_one_without_an_effect_only_sets_it`
+
+### ABL-003 A game's own effect for an ability wins over the engine's
+
+- **Given** a game registering its own effect under an engine's symbol,
+  **when** a battler's effect is made, **then** it is the game's; a kind
+  the battle doesn't know is ignored.
+
+Tests: `tests/battle/abilities_items_test.gd::test_a_game_s_effect_wins_over_the_engine_s_an_unknown_kind_ignored`
+
+### ABL-004 The effects are asked in order: each battler's own, the weather, the field's, the abilities, the items
+
+The battlers by their raw Speed, its stages left out, the fastest first;
+a tie drawn, and only a tie.
+
+- **Given** a battler with Intimidate and Leftovers in the rain, **when**
+  its effects are asked, **then** the rain, Intimidate, Leftovers.
+- **Given** two battlers of the same Speed, **when** they are ordered
+  twenty times, **then** either comes first.
+
+Tests: `tests/battle/abilities_items_test.gd::test_an_ability_and_an_item_are_their_battler_s_effects_after_the_field_s`,
+`tests/battle/abilities_items_test.gd::test_the_effects_go_by_raw_speed_the_fastest_first_a_tie_drawn`,
+`tests/battle/abilities_items_test.gd::test_the_field_s_effects_come_after_the_weather_before_the_abilities`
+
+Why: the reference leaves a tie to its sort, in no set order; the engine
+draws it, as for the actions.
+
+### ABL-005 At the battle's start, each Pokémon's ability acts fastest first, by its Speed in battle
+
+A tie is drawn; a paralysed Pokémon is slower.
+
+- **Given** two Pokémon with Intimidate, the foe faster, **when** the
+  battle starts, **then** the foe's Intimidate first.
+
+Tests: `tests/battle/abilities_items_test.gd::test_at_the_start_each_enters_fastest_first_by_its_speed_in_battle`,
+`tests/battle/abilities_items_test.gd::test_at_the_start_the_faster_intimidates_first_a_tie_drawn`
+
+Why: the reference's sort sets no order on a tie.
+
+### ABL-006 A Pokémon coming in has its ability asked after its send-out words, the one leaving too
+
+By a switch, a fainted one replaced on either side, or dragged in by
+Roar. A fainted Pokémon coming in has none asked.
+
+- **Given** the player switching to a Pokémon with Intimidate, **when**
+  the turn is played, **then** "Go! …", then its banner and the foe's
+  Attack fell.
+
+Tests: `tests/battle/abilities_items_test.gd::test_intimidate_after_the_words_sending_it_out`,
+`tests/battle/abilities_items_test.gd::test_intimidate_on_a_switch_the_one_leaving_asked_too`,
+`tests/battle/abilities_items_test.gd::test_intimidate_on_a_foe_replacing_a_fainted_one`,
+`tests/battle/abilities_items_test.gd::test_intimidate_on_the_player_s_pokemon_replacing_a_fainted_one`,
+`tests/battle/abilities_items_test.gd::test_intimidate_on_one_dragged_in_by_roar`,
+`tests/battle/abilities_items_test.gd::test_a_fainted_one_entering_has_no_ability_nor_item_asked`
+
+### ABL-007 An ability's banner slides in by its Pokémon's bar with the `ability` sound, and the battle goes on
+
+Its Pokémon's name and the ability's; the player's from the right, the
+foe's from the left; 0.1 s in, 1.2 s shown, 0.1 s out; shown again while
+up, it stays its full time again. An ability the game doesn't name shows
+its symbol.
+
+- **Given** the player's Plainmon with Intimidate, **when** the banner
+  shows, **then** "Plainmon" and "Intimidate" and the `ability` sound; in a
+  battle played, the foe's Attack falls after it and the battle goes on.
+
+Tests: `tests/battle/battle_banner_test.gd::test_hidden_until_shown`,
+`tests/battle/battle_banner_test.gd::test_an_ability_slides_in_stays_and_slides_out_with_its_sound`,
+`tests/battle/battle_banner_test.gd::test_a_foe_s_slides_in_from_the_left`,
+`tests/battle/battle_banner_test.gd::test_an_item_s_names_the_item_an_unknown_ability_its_symbol`,
+`tests/battle/battle_banner_test.gd::test_shown_again_while_up_it_stays_its_full_time_again`,
+`tests/battle/battle_banner_test.gd::test_intimidate_in_a_battle_played_shows_its_banner_and_the_battle_goes_on`
+
+### ABL-008 An ability is named in the words by the game's name, else by its id
+
+- **Given** a game naming Intimidate but not Run Away, **when** each is
+  named, **then** "Intimidate" and `run_away`.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_an_ability_is_named_by_the_game_s_name_else_its_id`
+
+### ABL-009 An ability changed in battle comes in as on entering; its Pokémon keeps its own
+
+Changed to the one it has, nothing happens.
+
+- **Given** a battler given Intimidate, **when** it changes, **then** the
+  foe's Attack falls, and the Pokémon's own ability is unchanged.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_change_ability_makes_a_new_one_come_in_as_on_entering`,
+`tests/battle/abilities_traced_test.gd::test_change_ability_to_the_one_it_has_does_nothing`,
+`tests/battle/abilities_traced_test.gd::test_change_ability_to_one_without_an_effect_only_sets_it`
+
+## Mold Breaker
+
+### ABL-010 Mold Breaker, Teravolt and Turboblaze say so as their Pokémon comes in
+
+- **Given** a wild foe with Teravolt, **when** the battle starts, **then**
+  its banner and "The wild … breaks the mold!".
+
+Tests: `tests/battle/abilities_first_test.gd::test_mold_breaker_and_its_kind_break_the_mold_on_entering`
+
+### ABL-011 A mold breaker's own moves pass the abilities that can be broken, its banner once a move
+
+Shown the first time an ability asks in a move, again in its next move;
+another's move changes nothing. With no launcher, no mold is broken.
+
+- **Given** a mold breaker's Ember on a Thick Fat foe, **when** two turns
+  are played, **then** the mold breaker's banner once each turn.
+
+Tests: `tests/battle/abilities_first_test.gd::test_mold_breaker_s_banner_shows_once_a_move_when_an_ability_asks`,
+`tests/battle/abilities_first_test.gd::test_a_move_of_one_breaking_the_mold_shows_its_banner_once`
+
+## Intimidate
+
+### ABL-012 Intimidate lowers each foe's Attack by one as its Pokémon comes in
+
+Said as any drop; another's coming in asks nothing of it.
+
+- **Given** the player's Pokémon with Intimidate, **when** the battle
+  starts, **then** its banner and "The wild …'s Attack fell!".
+
+Tests: `tests/battle/abilities_items_test.gd::test_intimidate_after_the_words_sending_it_out`,
+`tests/battle/abilities_items_test.gd::test_intimidate_of_another_entering_says_nothing`
+
+### ABL-013 A foe with Own Tempo, Oblivious, Inner Focus or Scrappy shows its banner and keeps its Attack
+
+- **Given** a foe with Scrappy, **when** Intimidate acts, **then** both
+  banners and no other words, the Attack kept.
+
+Tests: `tests/battle/abilities_items_test.gd::test_intimidate_against_an_immune_foe_shows_its_banner_and_keeps_its_attack`
+
+### ABL-014 Intimidate lowers nothing under the foe's Mist, at −6, or with no foe on the field
+
+- **Given** the foe's side under Mist, **when** Intimidate acts, **then**
+  "The wild … is protected by the mist!".
+- **Given** a foe at −6, **when** it acts, **then** "…'s Attack won't go
+  any lower!".
+
+Tests: `tests/battle/abilities_items_test.gd::test_intimidate_under_the_foe_s_mist_lowers_nothing`,
+`tests/battle/abilities_items_test.gd::test_intimidate_at_the_lowest_says_so`,
+`tests/battle/abilities_items_test.gd::test_intimidate_with_no_foe_on_the_field_does_nothing`
+
+## Coming in and leaving
+
+### ABL-015 Anticipation shudders at a foe's super effective or one-hit KO move, as its Pokémon comes in
+
+Once; a move the battle doesn't know is passed over.
+
+- **Given** a Fire Pokémon with Anticipation and a foe knowing Water Gun,
+  **when** it comes in, **then** its banner and "… shuddered!"; against
+  Tackle or Ember, nothing.
+
+Tests: `tests/battle/abilities_first_test.gd::test_anticipation_shudders_at_a_super_effective_or_one_hit_ko_move`
+
+### ABL-016 Frisk finds the first foe's held item as its Pokémon comes in
+
+- **Given** a wild foe with Frisk and the player's Pokémon holding
+  Leftovers, **when** the battle starts, **then** "The wild … frisked …
+  and found its Leftovers!"; no item held, nothing.
+
+Tests: `tests/battle/abilities_first_test.gd::test_frisk_finds_the_first_foe_s_held_item`
+
+### ABL-017 Trace copies a foe's ability as its Pokémon comes in, and the copy comes in too
+
+Trace's banner, the copy's banner, "It traced …'s …!", then the copy acts
+as on entering.
+
+- **Given** Trace against an Intimidate foe, **when** the battle starts,
+  **then** the holder has Intimidate and the foe's Attack falls; its
+  Pokémon keeps Trace.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_trace_copies_the_foe_s_ability_its_banners_then_its_words_then_its_entry`
+
+### ABL-018 Trace's words name the foe and the ability by the foe's side
+
+- **Given** a trainer's Pokémon tracing the player's Intimidate, **when**
+  it comes in, **then** "It traced …'s Intimidate!" naming the player's
+  Pokémon; the player's tracing a trainer's, the `foe` line.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_trace_names_the_foe_and_the_ability_by_the_foe_s_side`
+
+### ABL-019 Trace copies nothing from a foe with no ability, Trace, Battle Bond or Wonder Guard, and never tries again
+
+Only as its own Pokémon comes in.
+
+- **Given** Trace against a foe with no ability, **when** the foe later
+  has Intimidate, **then** Trace stays.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_trace_copies_nothing_from_a_foe_without_an_ability_or_with_one_it_can_t`,
+`tests/battle/abilities_traced_test.gd::test_trace_with_nothing_to_copy_does_not_try_again`,
+`tests/battle/abilities_traced_test.gd::test_trace_acts_only_as_its_holder_comes_in`
+
+### ABL-020 Trace draws one foe among several on the field; with one, it draws nothing
+
+- **Given** two foes on the field, with Intimidate and Run Away, **when**
+  Trace acts twenty times, **then** each is copied some time.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_trace_draws_one_foe_among_several_and_none_with_one`
+
+### ABL-021 A traced ability goes back to Trace as its Pokémon leaves, and never reaches the Pokémon
+
+A traced Regenerator heals it as it leaves.
+
+- **Given** Trace holding a copied Run Away, **when** the player switches
+  it out, **then** Trace again, and its Pokémon written back with Trace.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_a_traced_ability_is_given_back_as_it_leaves_and_never_reaches_its_pokemon`,
+`tests/battle/abilities_traced_test.gd::test_a_traced_regenerator_heals_as_it_leaves`
+
+### ABL-022 Regenerator gives back a third of the max HP as its Pokémon leaves standing, unsaid
+
+Up to its max HP; nothing fainted.
+
+- **Given** a Regenerator at 10 HP, **when** it is switched out, **then**
+  10 plus a third of its max HP, and no banner.
+
+Tests: `tests/battle/abilities_first_test.gd::test_regenerator_gives_a_third_back_on_leaving_not_fainted`
+
+## At the end of the turn
+
+### ABL-023 Shed Skin cures its Pokémon's status on a draw of 0.66 or more, drawn only with a status
+
+Its banner and the cure's words.
+
+- **Given** a burnt Shed Skin, **when** the turn ends on a draw of 0.66,
+  **then** its banner and "…'s burn was healed."; with no status, nothing
+  drawn.
+
+Tests: `tests/battle/abilities_first_test.gd::test_shed_skin_cures_when_the_draw_is_0_66_or_more_drawing_only_with_a_status`
+
+### ABL-024 Hydration cures its Pokémon's status in the rain, unless Cloud Nine or Air Lock is out
+
+- **Given** a paralysed Hydration in the rain, **when** the turn ends,
+  **then** its banner and the cure; in the sun, nothing.
+
+Tests: `tests/battle/abilities_first_test.gd::test_hydration_cures_in_the_rain_felt`
+
+### ABL-025 Rain Dish in the rain, Ice Body in hail, give back a sixteenth of the max HP, not at full HP
+
+- **Given** Rain Dish at 10 HP in the rain, **when** the turn ends,
+  **then** its banner, "…'s HP was restored.", and a sixteenth more.
+
+Tests: `tests/battle/abilities_first_test.gd::test_rain_dish_gives_a_16th_back_in_the_rain_felt_not_at_full_hp`,
+`tests/battle/abilities_power_test.gd::test_ice_body_heals_in_hail`
+
+### ABL-026 Speed Boost raises Speed by one each end of turn, but not on the turn its Pokémon was switched in
+
+Nothing at +6.
+
+- **Given** a Speed Boost switched in, **when** that turn ends, **then**
+  Speed 0; at the next, +1.
+
+Tests: `tests/battle/abilities_first_test.gd::test_speed_boost_raises_speed_at_each_end_of_turn_but_its_coming_out_s`
+
+### ABL-027 Solar Power raises Special Attack by half in the sun, and costs an eighth of the max HP each end of turn there
+
+Its banner only; at least 1.
+
+- **Given** Solar Power in the sun, **when** the turn ends, **then** its
+  banner and an eighth of its max HP lost; in the rain, nothing.
+
+Tests: `tests/battle/abilities_first_test.gd::test_solar_power_strengthens_special_attack_and_costs_an_8th_in_the_sun`
+
+### ABL-028 Moody raises one stat by two and lowers another by one, each drawn, at each end of turn
+
+Among the stats that can still move, accuracy and evasion too; one
+change only where the other can't.
+
+- **Given** Moody with every stage at 0, **when** the turn ends, **then**
+  one stage at +2, another at −1.
+
+Tests: `tests/battle/abilities_power_test.gd::test_moody_raises_one_stat_by_two_and_lowers_another`
+
+## A move's power
+
+### ABL-029 Blaze, Overgrow, Torrent and Swarm strengthen their type's moves by half at a third of the max HP or less
+
+- **Given** Blaze at 50 of 150 HP, **when** it uses Ember, **then** ×1.5;
+  at 51, ×1.
+
+Tests: `tests/battle/abilities_first_test.gd::test_blaze_and_its_kind_strengthen_their_type_at_a_third_of_hp_or_less`
+
+Why: the reference compares the HP's share with 0.333, so 50 of 150 is
+not low enough.
+
+### ABL-030 Steelworker strengthens Steel moves by half; Iron Fist, punches by a fifth
+
+- **Given** Iron Fist, **when** it uses Mega Punch, **then** ×1.2; Tackle,
+  ×1.
+
+Tests: `tests/battle/abilities_first_test.gd::test_steelworker_strengthens_steel_always`,
+`tests/battle/abilities_first_test.gd::test_iron_fist_strengthens_punches`
+
+### ABL-031 Sand Force strengthens Steel, Rock and Ground moves by 30 % in a sandstorm, unless Air Lock is out
+
+- **Given** Sand Force in a sandstorm, **when** it uses Rock Throw,
+  **then** ×1.3; in hail, ×1.
+
+Tests: `tests/battle/abilities_first_test.gd::test_sand_force_strengthens_steel_rock_ground_in_a_sandstorm_felt`
+
+### ABL-032 Tough Claws strengthens its contact moves by 30 %
+
+- **Given** Tough Claws, **when** it uses Scratch, **then** ×1.3, and more
+  damage.
+
+Tests: `tests/battle/abilities_power_test.gd::test_tough_claws_strengthens_its_contact_moves`
+
+### ABL-033 Stakeout doubles its moves on a target that came out this turn
+
+- **Given** a foe that came out this turn, **when** Stakeout's Tackle
+  hits it, **then** ×2; a turn later, ×1.
+
+Tests: `tests/battle/abilities_power_test.gd::test_stakeout_doubles_on_one_that_came_out_this_turn`
+
+Why: the reference doubles only on a target switched in by choice.
+
+### ABL-034 Technician strengthens by half its moves of 60 power or less, by their own power on that target
+
+Before another effect changes the power.
+
+- **Given** Technician's Low Kick of power 60 on that target, **when** it
+  hits, **then** strengthened; of 80, not.
+
+Tests: `tests/battle/abilities_damage_test.gd::test_technician_strengthens_its_moves_of_60_power_or_less`
+
+Why: the reference reads the data's power: 0 for Low Kick, so always
+strengthened.
+
+### ABL-035 Strong Jaw strengthens biting moves by half, Tinted Lens doubles what is not very effective, both last
+
+After the types' factors, each rounded down.
+
+- **Given** Tinted Lens's Ember on a Water type, **when** it hits,
+  **then** twice the damage it does without it.
+
+Tests: `tests/battle/abilities_damage_test.gd::test_strong_jaw_strengthens_its_biting_moves_last`,
+`tests/battle/abilities_damage_test.gd::test_tinted_lens_doubles_what_is_not_very_effective`
+
+### ABL-036 Adaptability makes its own type's moves twice as strong, instead of half again
+
+- **Given** a Normal type with Adaptability, **when** it uses Tackle,
+  **then** the damage ×2 ÷ 1.5 of what it does without it.
+
+Tests: `tests/battle/abilities_power_test.gd::test_adaptability_doubles_its_own_type`
+
+### ABL-037 Sheer Force strengthens by 30 % its moves with an added effect, which then gives none
+
+A status, a flinch, confusion, a stage lowered on the target or raised
+on the user. Its damage is still dealt; a move with none (Close Combat)
+keeps its effect; another's moves on the holder keep theirs.
+
+- **Given** Sheer Force, **when** it uses Mud Slap, **then** more damage
+  and no accuracy lowered.
+
+Tests: `tests/battle/abilities_damage_test.gd::test_a_move_has_an_added_effect_sheer_force_takes_off`,
+`tests/battle/abilities_damage_test.gd::test_sheer_force_strengthens_its_moves_and_takes_their_effect_off`
+
+Why: the reference also strengthens the moves aimed at the holder, and
+once one move is strengthened it keeps every added effect off for the
+rest of the battle.
+
+### ABL-038 Water Bubble doubles the attack of its Water moves, halves the Fire moves on it and keeps burns off
+
+Not against a mold breaker; burnt all the same, it is cured after the
+action.
+
+- **Given** Water Bubble, **when** a foe's Ember hits it, **then** less
+  damage; Will-O-Wisp, its banner and "… cannot be burned!".
+
+Tests: `tests/battle/abilities_damage_test.gd::test_water_bubble_doubles_its_water_and_halves_fire_on_it`,
+`tests/battle/abilities_damage_test.gd::test_water_bubble_keeps_burns_off`
+
+Why: the reference halves the holder's defense against Fire, which
+doubles the damage instead.
+
+## Stats
+
+### ABL-039 Huge Power doubles the Attack; Toxic Boost raises it by half while poisoned; Guts, with a status
+
+- **Given** Toxic Boost badly poisoned, **when** its Attack is read,
+  **then** ×1.5; burnt, ×1.
+
+Tests: `tests/battle/abilities_power_test.gd::test_huge_power_and_toxic_boost_raise_the_attack`,
+`tests/battle/abilities_first_test.gd::test_guts_strengthens_attack_with_a_status`
+
+### ABL-040 Hustle raises the Attack by half, and its physical moves miss one time in five more
+
+- **Given** Hustle, **when** it uses Tackle, **then** a chance of 80 % and
+  more damage; Water Gun, 100 %.
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_hustle_strengthens_attack_and_its_physical_moves_miss_more`
+
+### ABL-041 Sniper's critical hits hit half as hard again
+
+- **Given** Sniper landing a critical hit, **when** the damage is
+  counted, **then** the critical damage ×1.5.
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_sniper_s_critical_hits_hit_harder_once_more`
+
+### ABL-042 Thick Fat halves the Fire and Ice moves on it, unless a mold breaker's
+
+- **Given** Thick Fat, **when** Ember is aimed at it, **then** ×0.5; by a
+  mold breaker, ×1 and the mold breaker's banner.
+
+Tests: `tests/battle/abilities_first_test.gd::test_thick_fat_halves_fire_and_ice_unless_the_mold_is_broken`
+
+### ABL-043 Marvel Scale raises the Defense by half with a status, unless the attacker breaks the mold
+
+Psyshock, which hits the Defense, meets it.
+
+- **Given** a poisoned Marvel Scale, **when** Tackle hits it, **then**
+  less damage; Water Gun, the same.
+
+Tests: `tests/battle/abilities_first_test.gd::test_marvel_scale_strengthens_defense_with_a_status_unless_the_mold_is_broken`
+
+### ABL-044 Heatproof halves the Fire moves on it, and its burn costs a sixteenth
+
+Not against a mold breaker; at least 1.
+
+- **Given** a burnt Heatproof, **when** the turn ends, **then** a
+  sixteenth of its max HP lost.
+
+Tests: `tests/battle/abilities_power_test.gd::test_heatproof_halves_fire_and_its_burn`
+
+### ABL-045 Multiscale halves a move on it at full HP, unless a mold breaker's
+
+- **Given** Multiscale at full HP, **when** Tackle is aimed at it,
+  **then** ×0.5; 1 HP below, ×1.
+
+Tests: `tests/battle/abilities_power_test.gd::test_multiscale_halves_a_move_at_full_hp`
+
+### ABL-046 Grass Pelt raises the Defense by half on Grassy Terrain, even off the ground, unless a mold breaker's
+
+- **Given** a Flying Grass Pelt on Grassy Terrain, **when** Tackle hits
+  it, **then** less damage; on Misty Terrain, the same.
+
+Tests: `tests/battle/abilities_power_test.gd::test_grass_pelt_hardens_its_defense_on_grassy_terrain`
+
+### ABL-047 Heavy Metal doubles its weight, but not for a mold breaker's Low Kick or Heavy Slam
+
+Its own Heavy Slam counts it.
+
+- **Given** a 30 kg foe with Heavy Metal, **when** Low Kick is aimed at
+  it, **then** power 80; a mold breaker's, 60.
+
+Tests: `tests/battle/abilities_power_test.gd::test_heavy_metal_doubles_its_weight_but_for_a_mold_breaker`
+
+## The order and the accuracy
+
+### ABL-048 Swift Swim in the rain, Chlorophyll in the sun and Sand Rush in a sandstorm double the Speed
+
+The turn's order reads it; not under Air Lock.
+
+- **Given** a slower Swift Swim in the rain, **when** the turn is played,
+  **then** it acts first.
+
+Tests: `tests/battle/abilities_first_test.gd::test_swift_swim_and_chlorophyll_double_speed_in_their_weather_felt`,
+`tests/battle/abilities_power_test.gd::test_sand_rush_doubles_its_speed_in_a_sandstorm`
+
+### ABL-049 Gale Wings gives its Flying moves priority +1 at full HP
+
+The turn's order, Quick Guard and Psychic Terrain read it: a grounded
+target on Psychic Terrain is kept from it.
+
+- **Given** a slower Gale Wings at full HP, **when** it uses Wing Attack,
+  **then** it acts first; 1 HP below, in its turn.
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_gale_wings_gives_flying_moves_priority_at_full_hp`,
+`tests/battle/abilities_hooks_test.gd::test_a_gale_wings_move_first_in_the_turn_and_stopped_by_quick_guard`,
+`tests/battle/abilities_hooks_test.gd::test_psychic_terrain_keeps_a_gale_wings_move_off_the_grounded`
+
+### ABL-050 Prankster gives its status moves priority +1, and they don't affect a Dark foe
+
+Not its damaging moves; a Dark Pokémon on its own side is affected.
+
+- **Given** Prankster's Growl on a Dark foe, **when** it is used,
+  **then** "It doesn't affect the wild …".
+
+Tests: `tests/battle/abilities_guards_test.gd::test_prankster_hastens_status_moves_that_don_t_affect_a_dark_foe`
+
+### ABL-051 Compound Eyes raises its moves' chance to hit by 30 %; Sand Veil and Snow Cloak lower the chance on them by a fifth in their weather
+
+Sand Veil not against a mold breaker. A move that can't miss stays sure.
+
+- **Given** Compound Eyes's Thunder, **when** its chance is counted,
+  **then** 91 %; on Snow Cloak in hail, 56 %.
+
+Tests: `tests/battle/abilities_power_test.gd::test_compound_eyes_and_snow_cloak_change_the_chance_to_hit`,
+`tests/battle/abilities_hooks_test.gd::test_sand_veil_makes_moves_miss_it_more_in_a_sandstorm`,
+`tests/battle/abilities_hooks_test.gd::test_a_move_that_can_t_miss_isn_t_made_to_miss`
+
+### ABL-052 Keen Eye's moves leave the target's evasion out, raised or lowered
+
+- **Given** a target at evasion +6, **when** Keen Eye's Tackle is aimed,
+  **then** 100 %.
+
+Tests: `tests/battle/abilities_hooks_test.gd::test_keen_eye_keeps_its_accuracy_and_ignores_the_target_s_evasion`
+
+## A move's type
+
+### ABL-053 A move is played as a copy whose type its user's and targets' effects may change
+
+The game's move and the one the user's history keeps stay as they were.
+Weather Ball takes the weather's type the same way. A move that finds no
+target is not played.
+
+- **Given** an effect turning Tackle to Fire, **when** it is used on a
+  Ghost, **then** it hits, and Tackle is still Normal.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_the_effects_of_the_user_and_its_target_change_the_type_of_a_copy`,
+`tests/battle/abilities_traced_test.gd::test_weather_ball_is_played_with_the_weather_s_type_and_the_move_left_alone`,
+`tests/battle/abilities_traced_test.gd::test_a_move_that_finds_no_target_is_not_played`
+
+### ABL-054 Liquid Voice makes its Pokémon's sound moves Water
+
+Its other moves keep their type; the foe's sound moves too.
+
+- **Given** two Ghosts using Hyper Voice, one with Liquid Voice, **when**
+  the turn is played, **then** its foe is hit, and it is not.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_liquid_voice_makes_its_holder_s_sound_moves_water`,
+`tests/battle/abilities_traced_test.gd::test_liquid_voice_leaves_other_moves_alone`
+
+### ABL-055 Protean gives its Pokémon the type of the move it uses, alone, before the move's accuracy
+
+Its banner, then "… transformed into the Water type!"; nothing when it
+already has that type alone.
+
+- **Given** a Grass and Water Pokémon with Protean, **when** it uses Water
+  Gun, **then** Water alone, said once; the next time, nothing.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_protean_takes_the_move_s_type_alone_its_banner_then_its_words`,
+`tests/battle/abilities_traced_test.gd::test_protean_takes_the_move_s_type_alone_from_two_the_first_of_them`
+
+### ABL-056 Protean takes the type as played, drops a type added, and follows the move Mirror Move calls
+
+- **Given** Protean's Weather Ball in the rain, its Pokémon given the
+  Ghost type, **when** it is used, **then** Water alone.
+- **Given** Protean's Mirror Move copying Lick, **when** it is used,
+  **then** Ghost, said once.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_protean_takes_the_type_played_and_drops_a_type_added`,
+`tests/battle/abilities_traced_test.gd::test_protean_takes_the_called_move_s_type_not_mirror_move_s`
+
+### ABL-057 Protean leaves Struggle alone, and its Pokémon has its form's types back once it leaves
+
+- **Given** Protean with no PP left, **when** it struggles, **then** its
+  type unchanged.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_protean_leaves_a_typeless_move_and_others_moves`,
+`tests/battle/abilities_traced_test.gd::test_protean_s_type_is_its_form_s_again_once_it_left`
+
+## Forms
+
+### ABL-058 A battler can change form in battle; its Pokémon keeps its own
+
+The form's types, stats but HP, and weight; a level's refresh keeps
+them. A Pokémon already in another form comes in with it.
+
+- **Given** a wild Schoolmon turned to form 1, **when** the battle's party
+  is written back, **then** its Pokémon is still in form 0.
+
+Tests: `tests/battle/schooling_test.gd::test_a_battler_changes_form_its_pokemon_keeping_its_own`
+
+### ABL-059 Schooling forms a school as its Pokémon comes in, from level 20
+
+Its banner, the new form, "… formed a school!"; below level 20, nothing.
+
+- **Given** a wild level-20 Schoolmon, **when** the battle starts,
+  **then** "The wild Schoolmon formed a school!".
+
+Tests: `tests/battle/schooling_test.gd::test_schooling_forms_a_school_on_entering_from_level_20`
+
+Why: the reference asks for two lines that Studio's texts don't have;
+the engine says Studio's own schooling lines.
+
+### ABL-060 Schooling stops below a quarter of the max HP at the end of the turn, and forms again above
+
+"… stopped schooling!"; a quarter exactly keeps the school.
+
+- **Given** a school at 24 of 100 HP, **when** the turn ends, **then** form
+  0 and "stopped schooling!".
+
+Tests: `tests/battle/schooling_test.gd::test_schooling_stops_under_a_quarter_of_its_hp_at_the_end_of_turn`
+
+### ABL-061 A school ends silently as its Pokémon leaves, and forms again as it comes back
+
+- **Given** a school switched out, **when** the turn is played, **then**
+  form 0 with no words; switched back in, formed again.
+
+Tests: `tests/battle/schooling_test.gd::test_schooling_ends_silently_leaving_the_field`,
+`tests/battle/schooling_test.gd::test_a_switch_in_battle_ends_the_school_and_brings_it_back`
+
+### ABL-062 Battle Bond takes form 1 once its Pokémon's move knocks a foe out and the battle goes on
+
+Its banner and the form, no words; nothing when its species has no form
+1, on the blow that ends the battle, or in form 1 already.
+
+- **Given** a trainer's two Pokémon, **when** Battle Bond's Tackle knocks
+  the first out, **then** after the faint, its banner and form 1.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_battle_bond_takes_form_1_once_its_move_knocked_a_foe_out`,
+`tests/battle/abilities_traced_test.gd::test_battle_bond_needs_its_species_to_have_a_form_1`,
+`tests/battle/abilities_traced_test.gd::test_battle_bond_does_nothing_on_the_blow_that_ends_the_battle`,
+`tests/battle/abilities_traced_test.gd::test_battle_bond_in_form_1_shows_nothing_on_another_knock_out`
+
+### ABL-063 Battle Bond does nothing when its Pokémon falls by its own blow, or for another's knock-out
+
+- **Given** a blow knocking out both Battle Bond's Pokémon and the foe,
+  **when** it lands, **then** form 0.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_battle_bond_does_nothing_knocked_out_itself_by_its_blow`,
+`tests/battle/abilities_traced_test.gd::test_battle_bond_does_nothing_for_another_s_knock_out`
+
+### ABL-064 Battle Bond's form stays as its Pokémon leaves standing; knocked out, form 0 for the rest of the battle
+
+Knocked out by a blow, at once; otherwise once it is replaced.
+
+- **Given** Battle Bond in form 1, **when** it is switched out, **then**
+  form 1 kept; knocked out, form 0, and no form 1 again.
+
+Tests: `tests/battle/abilities_traced_test.gd::test_battle_bond_keeps_its_form_as_it_leaves_standing`,
+`tests/battle/abilities_traced_test.gd::test_battle_bond_knocked_out_in_form_1_is_back_in_form_0_for_good`,
+`tests/battle/abilities_traced_test.gd::test_battle_bond_knocked_out_otherwise_is_back_in_form_0_once_replaced`
+
+## Honey Gather
+
+### ABL-065 After a battle won, a Pokémon with Honey Gather holding nothing may find Honey: half its level in a hundred
+
+Not after a battle lost.
+
+- **Given** a level-50 Pokémon with Honey Gather, **when** the battle is
+  won, **then** Honey on a draw under 25 of 100.
+
+Tests: `tests/battle/honey_gather_test.gd::test_honey_gather_keeps_honey_below_half_its_level_in_a_hundred`,
+`tests/battle/honey_gather_test.gd::test_honey_comes_with_a_won_battle_not_a_lost_one`
+
+### ABL-066 Honey Gather reads the Pokémon's own ability; holding an item, nothing is drawn; an egg draws and finds none
+
+- **Given** a battler whose ability became Honey Gather in battle, **when**
+  the Honey is drawn, **then** none for it.
+
+Tests: `tests/battle/honey_gather_test.gd::test_honey_gather_draws_nothing_holding_an_item_or_without_the_ability`,
+`tests/battle/honey_gather_test.gd::test_honey_gather_reads_the_pokemon_s_own_ability`,
+`tests/battle/honey_gather_test.gd::test_an_egg_draws_but_finds_no_honey`
