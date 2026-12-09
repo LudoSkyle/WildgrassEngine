@@ -283,7 +283,13 @@ func test_a_rich_text_s_shadow_follows_its_words_its_letters_shown_and_its_scrol
 	rich.size = Vector2(80, 16)
 	rich.text = "[color=red]One[/color] two three four five six"
 	add_child(rich)
+	# Shadowed while fading in: the copies seen through the text's fade.
+	rich.modulate.a = 0.0
+	rich.self_modulate.a = 0.5
 	Look.add_shadow(rich, _look())
+	for copy: CanvasItem in [rich.get_node("Shadow10"), rich.get_node("Shadow01")]:
+		assert_array([copy.modulate, copy.self_modulate]).is_equal([Color.WHITE, Color.WHITE])
+	rich.modulate.a = 1.0
 	rich.text = "Hello there, again and again and again."
 	rich.visible_characters = 5
 	rich.get_v_scroll_bar().max_value = 100
@@ -400,6 +406,9 @@ func test_the_box_the_name_the_arrow_and_the_choices_stand_where_studio_puts_the
 	# Studio's shadow on the message and the name too.
 	assert_object(box.get_node("Frame/Margin/Text").get_node_or_null("Shadow01")).is_not_null()
 	assert_object(box.get_node("Speaker/Name").get_node_or_null("Shadow10")).is_not_null()
+	# Made as the box faded in, drawn once it has.
+	for shadow: String in ["Frame/Margin/Text/Shadow10", "Frame/Margin/Text/Shadow01"]:
+		assert_float((box.get_node(shadow) as CanvasItem).modulate.a).is_equal(1.0)
 
 
 func test_the_speaker_s_window_takes_a_frame_s_skin_for_one_message_then_studio_s_name() -> void:
