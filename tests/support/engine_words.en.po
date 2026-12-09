@@ -123,6 +123,18 @@ msgstr "ON"
 msgid "wg.options.off"
 msgstr "OFF"
 
+msgid "wg.options.battle_style"
+msgstr "BATTLE STYLE"
+
+msgid "wg.options.switch"
+msgstr "SWITCH"
+
+msgid "wg.options.set"
+msgstr "SET"
+
+msgid "wg.options.battle_style_help"
+msgstr "You can choose whether to be asked about switching Pokémon when an opposing Pokémon faints."
+
 msgid "wg.save.question"
 msgstr "Would you like to save the game?"
 
@@ -1001,6 +1013,9 @@ msgstr "{title} {name} sent out {pokemon}!"
 
 msgid "wg.battle.trainer.withdrew"
 msgstr "{title} {name} withdrew {pokemon}!"
+
+msgid "wg.battle.trainer.switch_offer"
+msgstr "{title} {name} is about to send in {pokemon}. Will you switch your Pokémon?"
 
 msgid "wg.battle.trainer.defeated"
 msgstr "You defeated {title} {name}!"

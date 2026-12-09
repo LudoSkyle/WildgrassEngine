@@ -293,3 +293,118 @@ func test_its_picture_comes_back_before_its_last_words_won_or_lost_none_without_
 		assert_array(said.filter(func(text: String) -> bool: return text.begins_with("trainer")))
 		. is_empty()
 	)
+
+
+## A trainer's battle, the player with two Pokémon against two, its first
+## one about to be knocked out.
+func _two_on_two() -> WgBattle:
+	var battle := _battle(
+		[_world.make(&"plainmon", [&"tackle"], 100), _world.make(&"aquamon", [&"tackle"], 100)],
+		[_world.make(&"flamon", [&"tackle"], 5), _world.make(&"aquamon", [&"tackle"], 5)]
+	)
+	battle.start()
+	battle.sides[1][0].hp = 1
+	return battle
+
+
+func test_its_pokemon_knocked_out_the_player_is_asked_to_switch_before_its_next_comes() -> void:
+	var battle := _two_on_two()
+	var said := World.said(_turn(battle))
+	assert_array(said).contains(["faint flamon"])
+	assert_array(said).not_contains(["send_out aquamon", "wg.battle.trainer.sent_out"])
+	var next: WgBattler = battle.sides[1][1]
+	assert_object(battle.offered).is_same(next)
+	assert_dict(battle.needs()).is_equal({"kind": &"offer", "battler": next})
+	assert_bool(battle.has_chosen()).is_false()
+	# No turn meanwhile.
+	battle.choose(WgBattleChoice.use(0))
+	var turn := battle.turn
+	assert_array(World.said(battle.play_turn())).is_empty()
+	assert_int(battle.turn).is_equal(turn)
+	# No: its Pokémon comes, the player's stays.
+	assert_array(World.said(battle.replace(-1))).is_equal(
+		["send_out aquamon", "wg.battle.trainer.sent_out"]
+	)
+	assert_object(battle.offered).is_null()
+	assert_object(battle.active(1)).is_same(next)
+	assert_object(battle.active(0)).is_same(battle.sides[0][0])
+	assert_str(battle.needs()["kind"]).is_equal("choice")
+
+
+func test_switching_the_player_s_pokemon_comes_first_then_the_trainer_s() -> void:
+	var battle := _two_on_two()
+	_turn(battle)
+	var said := World.said(battle.replace(1))
+	assert_array(said).is_equal(
+		[
+			said[0],
+			"recall plainmon",
+			"send_out aquamon",
+			said[3],
+			"send_out aquamon",
+			"wg.battle.trainer.sent_out"
+		]
+	)
+	assert_str(said[0]).starts_with("wg.battle.come_back")
+	assert_str(said[3]).starts_with("wg.battle.go")
+	assert_object(battle.active(0)).is_same(battle.sides[0][1])
+	assert_object(battle.active(1)).is_same(battle.sides[1][1])
+	assert_object(battle.offered).is_null()
+
+
+func test_a_pokemon_that_cannot_come_answers_nothing_the_question_still_asked() -> void:
+	var battle := _two_on_two()
+	_turn(battle)
+	var egg: WgBattler = battle.sides[0][1]
+	egg.pokemon.steps_left = 100
+	for index: int in [0, 1, 2, -2, 99]:
+		assert_array(battle.replace(index)).override_failure_message(str(index)).is_empty()
+		assert_object(battle.offered).is_same(battle.sides[1][1])
+	# Fainted: no more.
+	egg.pokemon.steps_left = 0
+	egg.hp = 0
+	assert_array(battle.replace(1)).is_empty()
+	assert_str(battle.needs()["kind"]).is_equal("offer")
+
+
+func test_no_switch_asked_with_the_style_set_no_trainer_no_other_able_or_its_own_down() -> void:
+	# The `battle_style` option set.
+	var battle := _two_on_two()
+	battle.setup.offers_switch = false
+	assert_array(World.said(_turn(battle))).contains(["send_out aquamon"])
+	assert_object(battle.offered).is_null()
+	# No trainer.
+	battle = _battle(
+		[_world.make(&"plainmon", [&"tackle"], 100), _world.make(&"aquamon", [&"tackle"], 100)],
+		[_world.make(&"flamon", [&"tackle"], 5), _world.make(&"aquamon", [&"tackle"], 5)],
+		null
+	)
+	battle.start()
+	battle.sides[1][0].hp = 1
+	_turn(battle)
+	assert_object(battle.offered).is_null()
+	assert_object(battle.active(1)).is_same(battle.sides[1][1])
+	# Its other Pokémon fainted, or an egg.
+	for case: String in ["fainted", "egg"]:
+		battle = _two_on_two()
+		if case == "egg":
+			battle.sides[0][1].pokemon.steps_left = 100
+		else:
+			battle.sides[0][1].hp = 0
+		_turn(battle)
+		assert_object(battle.offered).override_failure_message(case).is_null()
+		assert_object(battle.active(1)).is_same(battle.sides[1][1])
+	# The player's Pokémon knocked out too (Double-Edge's recoil): its
+	# trainer's comes, then the player's replacement is asked.
+	battle = _battle(
+		[_world.make(&"plainmon", [&"double_edge"], 50), _world.make(&"aquamon", [&"tackle"], 100)],
+		[_world.make(&"flamon", [&"tackle"], 5), _world.make(&"aquamon", [&"tackle"], 5)]
+	)
+	battle.start()
+	battle.sides[0][0].hp = 1
+	battle.sides[1][0].hp = 1
+	_turn(battle)
+	assert_bool((battle.sides[0][0] as WgBattler).is_alive()).is_false()
+	assert_object(battle.offered).is_null()
+	assert_object(battle.active(1)).is_same(battle.sides[1][1])
+	assert_str(battle.needs()["kind"]).is_equal("replace")

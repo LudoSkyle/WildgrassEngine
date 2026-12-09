@@ -126,6 +126,10 @@ var abilities: WgAbilitiesService
 ## The weather shown on the map, which a battle starts with (step 6b).
 var weather: WgWeatherService
 
+## Whether the player is asked to switch when a trainer's Pokémon fainted
+## (step 7c): the `battle_style` option sets it.
+var offers_switch := true
+
 var _config: _ConfigRegistry
 var _types: _Types
 var _moves: _Moves
@@ -273,6 +277,7 @@ func start_trainer(id: StringName, options := {}) -> StringName:
 	setup.kind = &"trainer"
 	setup.trainers = [trainer]
 	setup.trainer_bag = trainer.bag.duplicate()
+	setup.offers_switch = offers_switch
 	setup.can_flee = false
 	setup.can_lose = bool(options.get("can_lose", false))
 	experience_rules(setup)

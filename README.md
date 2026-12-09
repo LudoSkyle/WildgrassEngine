@@ -230,8 +230,8 @@ Wildgrass.screens.open(&"save_slots")
 
 **Menu and options**: the `menu` action (Escape by default) opens the pause
 menu: Bag, Options, Save, Exit; add your entries, each shown while its story
-condition holds. Options (text speed, message frame, volume, language, and
-yours) are kept on the player's machine, shown in the order of
+condition holds. Options (text speed, message frame, battle style, volume,
+language, and yours) are kept on the player's machine, shown in the order of
 `config/options.json`.
 
 ```gdscript
@@ -351,7 +351,9 @@ A trainer (`WgTrainer`, `res://trainers/<id>.tres`: its class, name,
 party, bag, AI level, money, words, picture and musics) is fought with
 `start_trainer`: its Pokémon made fresh each battle; its picture slides in,
 its challenge said, it slides out and its Pokémon comes out of its ball;
-its party balls show while the player chooses; its music (`start_trainer`'s
+its party balls show while the player chooses; when its Pokémon faints and
+another comes, the player is asked whether to switch first (the
+`battle_style` option, "Switch" by default); its music (`start_trainer`'s
 `music`, its own, else the `trainer_battle` sound), its victory's
 (`won_music`, else `trainer_victory`) and its `lost_music`; no running
 away, no ball; won, it comes back, says its words and

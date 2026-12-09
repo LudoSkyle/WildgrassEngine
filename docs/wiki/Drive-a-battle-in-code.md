@@ -8,7 +8,7 @@ A battle's logic is a `WgBattle`: no node, no screen. The battle screen only pla
 
 - `WgBattleSetup` says who fights and the rules; `Wildgrass.battles.create(setup)` makes the battle.
 - Each call returns what happened as a list of `WgBattleEvent`s, in order: a message, HP going down, a faint…
-- `needs()` says what the battle waits for: the player's **choice** for its Pokémon on the field, a **replacement** for one that fainted, or **none** once over.
+- `needs()` says what the battle waits for: the player's **choice** for its Pokémon on the field, a **replacement** for one that fainted, an **offer** to switch before a trainer sends its next Pokémon, or **none** once over.
 - The foe chooses by itself, by its trainer's AI level; a wild one, a usable move at random (see [Add a trainer](Add-a-trainer)).
 - The battle works on `WgBattler`s, copies of the Pokémon. At its end, it writes back on each Pokémon its HP, status, PP and held item; experience and levels are written as they come.
 - Its four draws (damage, critical hits, accuracy, the rest) are seeded by `seed_all(value)`: the same seed plays the same battle.
@@ -40,7 +40,9 @@ A battle made in code does nothing around it: no transition, no music, no money,
    ```gdscript
    var events := battle.start()
    while not battle.is_over():
-   	if battle.needs()["kind"] == &"replace":
+   	if battle.needs()["kind"] == &"offer":
+   		events.append_array(battle.replace(-1))  # no switch
+   	elif battle.needs()["kind"] == &"replace":
    		var next := battle.sides[0].find_custom(
    			func(other: WgBattler) -> bool:
    				return other.is_alive() and not other.on_field() and not other.pokemon.is_egg()
@@ -75,6 +77,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `trainers` | the foe's `WgTrainer`s | none |
 | `trainer_bag` | the items its AI may use and how many, used up by the battle (`start_trainer` puts a copy of the trainer's `bag`) | empty |
 | `can_flee`, `can_lose` | the player may run; losing sends nobody back | `true`, `false` |
+| `offers_switch` | in a trainer's battle, the player is asked to switch before its next Pokémon comes (`start_trainer` puts the `battle_style` option's) | `true` |
 | `experience`, `scaled_experience`, `hard_experience`, `exp_share` | the experience rules | `true`, `false`, `false`, `false` |
 | `evolves` | `func(pokemon) -> bool`: it would evolve now (the experience bonus) | none |
 | `ev_limits` | each stat's most EVs, and the total's | `[252, 510]` |
@@ -103,11 +106,11 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 |---|---|
 | `seed_all(value)` | seeds the four draws: `damage_random`, `critical_random`, `accuracy_random`, `random` |
 | `start()` | the foe appears, the player's first able Pokémon comes out |
-| `needs()` | `{kind: choice, battler}`, `{kind: replace}` or `{kind: none}` |
+| `needs()` | `{kind: choice, battler}`, `{kind: replace}`, `{kind: offer, battler}` (the trainer's next Pokémon, kept in `offered`) or `{kind: none}` |
 | `choose(choice)` | the player's choice; running and balls act at once |
 | `has_chosen()` | a choice is made, or forced |
 | `play_turn()` | the foe chooses, every action in order, the end of the turn |
-| `replace(party_index)` | sends out a Pokémon in place of a fainted one, or one leaving (U-turn) |
+| `replace(party_index)` | sends out a Pokémon in place of a fainted one, or one leaving (U-turn); for an offer, the player's switch (-1: none), then the trainer's Pokémon |
 | `is_over()`, `result` | `won`, `lost`, `fled`, `caught`, `blown_away`; empty while it goes on |
 | `active(side, position)`, `fighting()`, `foes_of(battler)` | who is on the field |
 | `usable_moves(battler)` | the moves it may choose |

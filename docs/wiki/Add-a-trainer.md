@@ -13,6 +13,7 @@ A trainer is a `WgTrainer` resource. `Wildgrass.battles.start_trainer(id)` fight
 - Lost: the trainer's `lost_text`, then the player gives money to the winner and is sent back, as after a wild battle (see [Start a wild battle](Start-a-wild-battle)). With `can_lose`, only the `lost_text`: nothing is taken, the player stays.
 - Its **AI level** (`ai`, 0 to 7, default 1) decides how its Pokémon choose: from level 1 they weigh their moves, from level 4 they may switch and use the items of its `bag` (below).
 - On the battle screen its picture slides in, it challenges the player, slides out, and its first Pokémon comes out of its ball. It comes back once the battle is over, won or lost, before its last words. While the player chooses, the party balls of both sides show (fine, a status, fainted, or none).
+- When one of its Pokémon faints and another comes, the player is asked "Youngster Joey is about to send in Rattata. Will you switch your Pokémon?" first: yes opens the party (which may be cancelled) and the player's switch comes first. Not when the player's Pokémon fainted too or has no other able to fight, nor with the `battle_style` option set to "Set" (see [Add an option](Add-an-option)).
 - Its musics: the battle's, `start_trainer`'s `music`, else its `music`, else the `trainer_battle` sound; won, its `won_music`, else `trainer_victory`; lost, its `lost_music`, played as the player's last Pokémon faints (none: the battle's goes on). The music an event chose for wild battles (`WgEventBattleMusic`) is not used.
 
 ## Where things go
@@ -21,7 +22,7 @@ A trainer is a `WgTrainer` resource. `Wildgrass.battles.start_trainer(id)` fight
 |---|---|---|
 | A trainer | `res://trainers/<id>.tres` | `WgTrainer` resource |
 | Its words | its `won_text`, `lost_text`: a text key or the words | text |
-| The battle's words | your translations | keys `wg.battle.trainer.challenge`, `.sent_out`, `.withdrew`, `.defeated`, `.prize`, `.paid`, `wg.battle.item.used`, `wg.battle.no_running` |
+| The battle's words | your translations | keys `wg.battle.trainer.challenge`, `.sent_out`, `.withdrew`, `.switch_offer`, `.defeated`, `.prize`, `.paid`, `wg.battle.item.used`, `wg.battle.no_running` |
 | What each AI level does | `res://config/battle.json`, `ai_levels` | lists of words (below) |
 
 The folder is the project setting *wildgrass/paths/trainers*. A Studio project's trainers are not imported yet: make them here.

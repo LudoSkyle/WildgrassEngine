@@ -46,6 +46,9 @@ var weather: StringName = &""
 ## bool`; none: never.
 var caught_count := 0
 var caught := Callable()
+## Whether the player is asked to switch when the trainer's Pokémon fainted
+## (step 7c): the `battle_style` option.
+var offers_switch := true
 
 
 ## A wild battle against `foe`, the party's Pokémon on the player's side.

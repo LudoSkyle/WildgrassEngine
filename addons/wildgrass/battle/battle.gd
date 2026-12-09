@@ -81,6 +81,9 @@ var turn := 0
 var result: StringName = &""
 ## The money won from the trainer once won (step 7).
 var prize := 0
+## The trainer's Pokémon coming next while the player is asked to switch
+## (step 7c); null otherwise.
+var offered: WgBattler
 ## The player's tries to run away since its Pokémon last attacked.
 var flee_tries := 0
 ## Each side's battlers, in party order.
@@ -180,12 +183,16 @@ func is_over() -> bool:
 	return not result.is_empty()
 
 
-## What the logic waits for: `{kind: none}` once over; `{kind: replace}`
-## when the player's Pokémon fainted or leaves in the middle of a turn
-## (U-turn) and another can come; else `{kind: choice, battler}`.
+## What the logic waits for: `{kind: none}` once over; `{kind: offer,
+## battler}` while the player is asked to switch before the trainer sends
+## `battler` (`replace()` answers); `{kind: replace}` when the player's
+## Pokémon fainted or leaves in the middle of a turn (U-turn) and another
+## can come; else `{kind: choice, battler}`.
 func needs() -> Dictionary:
 	if is_over():
 		return {"kind": &"none"}
+	if offered != null:
+		return {"kind": &"offer", "battler": offered}
 	var own := active(0)
 	if _leaving != null or own == null or not own.is_alive():
 		return {"kind": &"replace"}
@@ -275,7 +282,7 @@ func has_chosen() -> bool:
 
 ## Plays a turn: the foe chooses, every action in order, the end of turn.
 func play_turn() -> Array[WgBattleEvent]:
-	if is_over() or _leaving != null or not has_chosen():
+	if is_over() or _leaving != null or offered != null or not has_chosen():
 		return _take_events()
 	turn += 1
 	for battler in fighting():
@@ -323,7 +330,10 @@ func _play_actions(actions: Array[Dictionary]) -> void:
 
 ## The player sends `party_index` out in place of its fainted Pokémon, or
 ## of the one leaving in the middle of a turn (U-turn): the turn goes on.
+## Asked to switch (`needs()`'s `offer`), -1 answers no.
 func replace(party_index: int) -> Array[WgBattleEvent]:
+	if offered != null:
+		return _BattleTrainer.answer(self, party_index)
 	var next: WgBattler = (
 		sides[0][party_index] if party_index >= 0 and party_index < sides[0].size() else null
 	)
@@ -839,11 +849,10 @@ func _end_turn() -> void:
 	var foe := active(1)
 	if foe != null and not foe.is_alive():
 		var next := _BattleAi.replacement(self, foe)
-		if next != null:
-			foe.position = -1
-			_send_out(next, 0)
-			_BattleTrainer.came(self, next)
-			_BattleField.enter(self, foe, next)
+		if next != null and _BattleTrainer.asks_switch(self):
+			offered = next
+		elif next != null:
+			_BattleTrainer.send_next(self, foe, next)
 	_check_over()
 
 

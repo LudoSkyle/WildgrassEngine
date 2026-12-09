@@ -342,3 +342,73 @@ func test_its_lost_music_plays_once_as_the_player_s_last_pokemon_faints_after_th
 	assert_int(played.count("play faint")).is_equal(2)
 	assert_int(played.count("music joey_won 1.0")).is_equal(1)
 	assert_int(played.find("music joey_won 1.0")).is_greater(played.rfind("play faint"))
+
+
+## How many times "Switch?" was asked.
+func _asked() -> int:
+	return (
+		_world.boxed.filter(func(text: String) -> bool: return text.begins_with("Youngster")).size()
+	)
+
+
+## Joey with two Flamon of level 5; the player with Plainmon and Aquamon.
+func _two_on_two() -> void:
+	_joey(5).party.append({"species": &"flamon", "level": 5, "moves": [&"tackle"]})
+	_world.add_party(
+		[_world.make(&"plainmon", [&"tackle"], 100), _world.make(&"aquamon", [&"tackle"], 100)]
+	)
+
+
+func test_its_first_pokemon_down_the_player_is_asked_to_switch_yes_then_the_party() -> void:
+	_two_on_two()
+	# FIGHT, Tackle; "Switch?", on two pages: on, yes; the party: the
+	# second, Switch; FIGHT, Tackle.
+	_world.inputs.assign(
+		[
+			"ui_accept",
+			"ui_accept",
+			"ui_accept",
+			"ui_accept",
+			"ui_right",
+			"ui_accept",
+			"ui_accept",
+			"ui_accept",
+			"ui_accept"
+		]
+	)
+	assert_str(await _start()).is_equal("won")
+	assert_int(_asked()).is_equal(1)
+	assert_str(" ".join(_world.boxed.slice(0, 2))).is_equal(
+		"Youngster Joey is about to send in Flamon. Will you switch your Pokémon?"
+	)
+	var come_back := _world.heard.find_custom(
+		func(text: String) -> bool: return text.contains("Plainmon") and text.ends_with("back!")
+	)
+	assert_int(come_back).is_greater(0)
+	assert_str(_world.heard[come_back + 1]).ends_with("Aquamon!")
+	assert_int(_world.heard.rfind("Youngster Joey sent out Flamon!")).is_greater(come_back)
+	assert_array(_world.heard).contains(["Aquamon used Tackle!"])
+
+
+func test_no_or_the_party_cancelled_its_pokemon_comes_the_player_s_stays() -> void:
+	for answer: Array in [["ui_accept", "ui_cancel"], ["ui_accept", "ui_accept", "ui_cancel"]]:
+		_world.heard.clear()
+		_world.boxed.clear()
+		while not _world.party.is_empty():
+			_world.party.remove(0)
+		_two_on_two()
+		_world.inputs.assign(["ui_accept", "ui_accept"] + answer + ["ui_accept", "ui_accept"])
+		assert_str(await _start()).override_failure_message(str(answer)).is_equal("won")
+		assert_int(_asked()).is_equal(1)
+		var back := func(text: String) -> bool: return text.ends_with("back!")
+		assert_bool(_world.heard.any(back)).is_false()
+		assert_int(_world.heard.count("Plainmon used Tackle!")).is_equal(2)
+
+
+func test_the_battle_style_set_asks_nothing() -> void:
+	_two_on_two()
+	_world.battles.offers_switch = false
+	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept", "ui_accept"])
+	assert_str(await _start()).is_equal("won")
+	assert_array(_world.boxed).is_empty()
+	assert_int(_world.heard.count("Plainmon used Tackle!")).is_equal(2)

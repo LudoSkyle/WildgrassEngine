@@ -431,6 +431,7 @@ func _ready() -> void:
 	audio.setup()
 	options.add_volume_options(audio.config().buses)
 	options.add_run_option(walkers)
+	options.add_battle_style_option(battles)
 	_Clock.declare_shader_global()
 	clock.updates_shader_global = true
 	_Daytime.declare_shader_globals()

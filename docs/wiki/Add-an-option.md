@@ -21,6 +21,7 @@ The engine's options:
 | `volume` | 0 to 100, a slider | 100 | the `Master` bus; shown only if `order` names it |
 | `language` | the languages that can be chosen | the language shown | `Wildgrass.texts.language` (see [Translate your game](Translate-your-game)) |
 | `auto_run` | on, off | off | the player runs without holding the run key; shown only if `order` names it |
+| `battle_style` | switch, set | switch | whether the player is asked to switch when a trainer's Pokémon faints (`Wildgrass.battles.offers_switch`, see [Add a trainer](Add-a-trainer)) |
 
 ## Where things go
 

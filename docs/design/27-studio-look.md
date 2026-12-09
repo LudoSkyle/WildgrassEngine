@@ -666,8 +666,9 @@ order; Studio's order does not.
 ### Not yet (the options)
 
 - The mouse: the reference's quit key takes a click.
-- The battles' options, `battle_animation` and `battle_style`: hidden while
-  the engine has nothing they set (feature 10).
+- The battles' option `battle_animation`: hidden while the engine has
+  nothing it sets (feature 10). `battle_style` is shown since feature 33's
+  step 7c (Studio's words 42:12 to 15).
 
 ## Step 7: the Pokédex
 

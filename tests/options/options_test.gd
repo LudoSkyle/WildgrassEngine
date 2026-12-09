@@ -197,6 +197,28 @@ func test_running_without_the_key_is_an_option_on_first_off_at_first_and_not_sho
 	assert_bool(_world.walkers.auto_run).is_false()
 
 
+func test_the_battle_style_switch_first_and_at_first_asks_to_switch_set_does_not() -> void:
+	var options := _world.options
+	options.add_engine_options(_world.dialogue, _world.texts)
+	options.add_battle_style_option(_world.battles)
+	assert_array(options.values_of(&"battle_style")).is_equal([true, false])
+	assert_bool(_world.battles.offers_switch).is_true()
+	assert_str(_world.texts.label(options.text_of(&"battle_style"))).is_equal("SWITCH")
+	assert_str(_world.texts.label(options.option(&"battle_style")["name"])).is_equal("BATTLE STYLE")
+	assert_str(_world.texts.label(options.option(&"battle_style")["description"])).starts_with(
+		"You can choose whether to be asked"
+	)
+	# Shown by default, after the frame.
+	assert_bool(options.shown().has(&"battle_style")).is_true()
+	var order := WgOptionsConfig.new().order
+	assert_int(order.find("battle_style")).is_equal(order.find("message_frame") + 1)
+	options.set_value(&"battle_style", false)
+	assert_bool(_world.battles.offers_switch).is_false()
+	assert_str(_world.texts.label(options.text_of(&"battle_style"))).is_equal("SET")
+	options.set_value(&"battle_style", true)
+	assert_bool(_world.battles.offers_switch).is_true()
+
+
 func test_a_value_shows_its_text_else_its_format_else_itself() -> void:
 	_world.options.add_engine_options(_world.dialogue, _world.texts)
 	_auto_run(_world.options)
