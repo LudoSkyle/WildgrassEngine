@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 
 # The engine writes none of its words: each is a key the game gives in its
-# translations (feature 5, docs/design/05b-text-keys.md).
+# translations (the list in docs/spec/texts.md).
 
 const World := preload("res://tests/support/walking_world.gd")
 const EngineWords := preload("res://tests/support/engine_words.gd")

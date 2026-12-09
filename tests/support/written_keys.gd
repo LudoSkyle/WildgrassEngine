@@ -3,8 +3,8 @@
 ## its own.
 extends RefCounted
 
-## Every key the engine writes, with its line (feature 5).
-const LIST := "res://docs/design/05b-text-keys.md"
+## Every key the engine writes, with its line: the texts' spec page.
+const LIST := "res://docs/spec/texts.md"
 
 
 ## The keys written in `folder`'s scripts and scenes, not in a folder of
