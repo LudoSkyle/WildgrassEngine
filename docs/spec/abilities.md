@@ -1,15 +1,12 @@
 # Abilities
 
 This page states what the engine's abilities do in battle today, and why
-where they differ from the reference: how an ability acts, what acts as
-its Pokémon comes in, leaves or ends a turn, and what changes a move's
-power, a stat, the order, the accuracy, a move's type or a form. The
-abilities that keep something off or answer a blow or a contact have
-their own page. How to use them: the wiki's
-[Add an ability](../wiki/Add-an-ability.md) and
+where they differ from the reference: how an ability acts, what acts as its
+Pokémon comes in, leaves or ends a turn, and what changes a move's power, a
+stat, the order, the accuracy, a move's type or a form. The abilities that
+keep something off or answer a blow or a contact have their own page. How
+to use them: the wiki's [Add an ability](../wiki/Add-an-ability.md) and
 [Write an ability or item effect](../wiki/Write-an-ability-or-item-effect.md).
-How they are built:
-[the design, step 6](../design/33-battles.md#step-6--weather-abilities-and-held-items).
 
 ## How an ability acts
 

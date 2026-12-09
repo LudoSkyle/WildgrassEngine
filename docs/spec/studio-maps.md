@@ -1,16 +1,14 @@
 # Studio maps
 
-This page states what the engine does with a Pokémon Studio project's
-maps today: the Tiled maps made Godot scenes, what the import writes
-beside them, the events' commands no other page states, and how Ruby's
-data is read; and why where it chose. How to use it: the wiki's
-[Studio: import a project](../wiki/Studio-Import-a-project.md). How it is
-built: the designs of [Studio's maps](../design/10c-studio-maps.md) and
-[its events](../design/10d-studio-events.md). The layer itself, Studio's
-messages and texts are on the Studio layer's page; a map's sounds and wild
-groups, its outside and its system tags on the sound's, the encounters',
-the time's and the maps' pages; the events' other commands on the events'
-page.
+This page states what the engine does with a Pokémon Studio project's maps
+today: the Tiled maps made Godot scenes, what the import writes beside
+them, the events' commands no other page states, and how Ruby's data is
+read; and why where it chose. How to use it: the wiki's
+[Studio: import a project](../wiki/Studio-Import-a-project.md). The layer
+itself, Studio's messages and texts are on the Studio layer's page; a map's
+sounds and wild groups, its outside and its system tags on the sound's, the
+encounters', the time's and the maps' pages; the events' other commands on
+the events' page.
 
 ## Studio's maps
 

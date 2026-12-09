@@ -6,9 +6,7 @@ the wiki's [Set up the bag](../wiki/Set-up-the-bag.md),
 [Add an item](../wiki/Add-an-item.md),
 [Give or take an item](../wiki/Give-or-take-an-item.md),
 [Make an item usable](../wiki/Make-an-item-usable.md) and
-[Plant berries](../wiki/Plant-berries.md). How they are built:
-[the bag's design](../design/08-bag.md) and
-[the berry trees' design](../design/28-berries.md).
+[Plant berries](../wiki/Plant-berries.md).
 
 ## Items
 
@@ -31,23 +29,7 @@ Tests: `tests/bag/items_test.gd::test_an_item_is_registered_else_a_resource_of_t
 
 ### BAG-002 In a Studio project, Studio's items are the game's, read from its files or imported
 
-Its kinds that work on a Pokémon become the engine's (`ConstantHealItem` as
-`heal`); a TM's name is its name then its move's, as the reference's; an
-icon loads when it first shows, a missing one reported once. The importer
-writes them as the game's own resources, icons copied, texts keyed.
-
-- **Given** Studio's Potion, **when** it is asked for, **then** it is of
-  kind `heal` (20 HP), in Medicine, consumed, usable and holdable; a Potion
-  the game registers wins over it.
-- **Given** Studio's Stardust, **when** the items are imported, **then**
-  `items/stardust.tres` names `item.stardust.name`, stacks, keeps Studio's
-  number 90 and its icon is copied into the game.
-
-Tests: `tests/studio/items_test.gd::test_a_studio_item_is_read_as_it_is_the_first_time_it_is_asked_for`,
-`tests/studio/items_test.gd::test_a_game_item_wins_and_an_unknown_one_is_logged_once`,
-`tests/studio/items_test.gd::test_an_icon_loads_when_it_shows_and_a_missing_one_is_reported_once`,
-`tests/studio/items_test.gd::test_studio_s_kinds_that_work_on_a_pokemon_are_read_as_the_engine_s`,
-`tests/studio/data_import_test.gd::test_items_become_the_game_s_their_icons_copied_studio_s_number_kept`
+See STU-057, STU-056, STU-058 and STU-068.
 
 ## Pockets and limits
 
@@ -64,19 +46,7 @@ Tests: `tests/bag/items_test.gd::test_the_engine_s_pockets_by_default`,
 
 ### BAG-004 In a Studio project, the pockets are Studio's, in its order with its names
 
-The importer writes the `bag` config as Studio's bag (its pockets, the
-`compact` info, Studio's `maxBagItemCount` as `max_count`); a game that has
-its own keeps its values.
-
-- **Given** Studio's pocket names, **when** they are shown in French,
-  **then** Objets, Poké Balls, Soins, CT, Objets rares, Baies, Favoris;
-  Key Items reveals, Favourites lists the registered.
-- **Given** Studio's `maxBagItemCount` of 999 and no `bag` config, **when**
-  the bag's config is imported, **then** it holds Studio's pockets, `info`
-  `compact` and `max_count` 999.
-
-Tests: `tests/studio/layer_test.gd::test_studio_s_pockets_come_in_studio_s_order_with_its_names`,
-`tests/studio/data_import_test.gd::test_the_bag_s_config_as_studio_s_bag_unless_the_game_has_its_own`
+See STU-020.
 
 ## Holding items
 
@@ -115,11 +85,7 @@ Tests: `tests/bag/bag_test.gd::test_money_stays_between_zero_and_its_maximum`
 
 ### BAG-008 Conditions read the bag: `has:` an item, `money:` at least
 
-- **Given** 2 Potions and 300 money, **when** conditions are checked,
-  **then** `has:potion*2` and `money:300` hold, `has:potion*3` and
-  `money:301` do not.
-
-Tests: `tests/bag/bag_test.gd::test_conditions_read_the_bag`
+See STY-014.
 
 ### BAG-009 The bag is saved whole: items in their order, money, places, registered items, info
 
@@ -158,6 +124,9 @@ Tests: `tests/bag/bag_test.gd::test_what_the_player_receives_is_announced_and_a_
 `tests/bag/give_take_test.gd::test_give_puts_items_in_the_bag_where_writing_reaches_it_in_the_game_s_voice`,
 `tests/bag/item_ball_test.gd::test_taken_it_goes_in_the_bag_says_its_name_and_is_gone`,
 `tests/bag/bag_test.gd::test_items_count_for_quests_and_quest_earnings_come_through_the_bag`
+
+Why: one way to put an item in the bag (`bag.receive`); a script's
+`give_item` is no second one.
 
 ### BAG-011 A gift plays its jingle, `key_item` for a pocket that reveals, and the message waits for it
 
@@ -341,10 +310,7 @@ Tests: `tests/party/item_use_test.gd::test_a_tm_teaches_its_move_to_one_that_lea
 
 ### BAG-025 In a Studio project, an item of a kind the engine lacks says it would have no effect
 
-- **Given** Studio's Exp. Candy XS held, **when** it is used, **then** "It
-  won't have any effect." and it stays in the bag.
-
-Tests: `tests/studio/items_test.gd::test_a_kind_not_made_yet_says_it_would_have_no_effect_and_is_not_used`
+See STU-061.
 
 ## The bag screen
 
@@ -667,50 +633,17 @@ Tests: `tests/bag/shortcuts_screen_test.gd::test_it_does_not_open_while_the_menu
 
 ### BAG-046 A locked bag hides the pause menu's Bag entry
 
-- **Given** the story flag `bag_locked`, **when** the menu opens, **then**
-  Options, Save, Exit, no Bag.
-- **Given** a Studio script's `bag.locked = true`, **when** it runs,
-  **then** `bag_locked` is set and Bag hidden until unlocked.
-
-Tests: `tests/menu/menu_test.gd::test_a_locked_bag_hides_the_bag_entry`,
-`tests/menu/menu_test.gd::test_the_engine_s_bag_entry_hides_while_the_bag_is_locked`,
-`tests/studio/script_context_party_test.gd::test_a_bag_locked_by_studio_s_scripts_hides_the_menu_s_bag_until_unlocked`
+See MNU-003.
 
 ### BAG-047 In a Studio project, a script's `$bag` changes and counts the bag silently
 
-By symbol or Studio's number; nothing said, no jingle. Past the bag's
-limit, nothing is added and it is logged.
-
-- **Given** a script adding 2 Stardusts and item 697, **when** it runs,
-  **then** they are held, counted, and no message opens.
-- **Given** a script adding 100 Stardusts, **when** it runs, **then** none
-  is added and "stardust x100 does not fit in the bag" is logged once.
-
-Tests: `tests/studio/script_context_party_test.gd::test_studio_s_bag_is_changed_and_counted_silently_by_symbol_or_number`,
-`tests/studio/script_context_party_test.gd::test_studio_s_bag_refuses_past_its_limit_and_says_so_in_the_log`
+See STU-077.
 
 ## Studio's look
 
 ### BAG-048 In a Studio project, the bag is drawn as Studio's, its moves even
 
-Nine buttons about the cursor's line, the third; the key bar says what
-each key does in the mode (Plant in the `plant` mode). Turning a pocket
-shakes the bag, which rests where it was; a line slides 25 px either way
-in three frames.
-
-- **Given** five Potions, **when** the bag opens, **then** nine buttons,
-  the cursor's the third, the Cancel line after the last Potion.
-- **Given** the bag at x 71, **when** a pocket turns, **then** 71, 70, 69,
-  70, 70, 72, 73, 71.
-
-Tests: `tests/studio/bag_look_test.gd::test_the_list_s_nine_buttons_about_the_cursor_s_line_the_third`,
-`tests/studio/bag_look_test.gd::test_turning_a_pocket_shakes_the_bag_and_it_rests_where_it_was`,
-`tests/studio/bag_look_test.gd::test_a_line_at_a_time_slides_in_three_frames_and_going_round_jumps`,
-`tests/studio/bag_look_test.gd::test_the_key_buttons_say_what_each_key_does_in_the_mode`,
-`tests/studio/bag_look_test.gd::test_opened_by_name_alone_it_is_the_engine_s_bag_drawn_as_studio_s`
-
-Why: the reference's bag drifts: its shake ends at 72, and a line slides
-18 px up but 16 down.
+See SSC-013, SSC-011, SSC-012, SSC-018 and SSC-020.
 
 ## Berry trees
 
@@ -820,34 +753,11 @@ nothing. Chosen by Ludovic, 2026-12-02.
 
 ### BAG-056 In a Studio project, Studio's berries, watering cans and tree sheets are the engine's
 
-A berry's growth, drain and yields come from its data, its short name from
-Studio's texts; its sheets are Studio's characters `z_bp` and
-`z_b{number}`, which the importer copies into the game. It keys the
-short name as the item's texts.
-
-- **Given** Studio's Oran Berry (16, 7, 2 to 5), **when** it is read,
-  **then** its berry data is those, its short name "Oran"; the Sprayduck
-  is a watering can, usable, not consumed.
-
-Tests: `tests/studio/items_test.gd::test_a_berry_s_growth_and_yields_and_studio_s_watering_can_are_the_engine_s`,
-`tests/studio/layer_test.gd::test_studio_s_berry_trees_sheets_are_its_characters`,
-`tests/studio/maps_data_test.gd::test_studio_s_berry_trees_sheets_are_copied_and_named_in_the_berries_config`,
-`tests/studio/data_import_test.gd::test_a_berry_s_short_name_is_keyed_as_the_item_s_other_texts`
+See STU-060, STU-012, SMP-018 and STU-068.
 
 ### BAG-057 In a Studio project, Studio's berry tree words run on the engine's trees
 
-`init_berry`, `berry_stage`, `berry_number`, `berry_tag`, `take_berries`,
-`plant_berry`; `choose_berry` opens the bag in its `plant` mode on the
-berries, giving Studio's number of the berry chosen, or -1.
-
-- **Given** a script's `init_berry(19, 12, &"oran_berry", 3)`, **when** it
-  runs, **then** that event's tree is at stage 3; grown, `take_berries`
-  puts 2 in the bag.
-- **Given** `choose_berry()`, **when** an Oran Berry is confirmed, **then**
-  155; cancelled, -1.
-
-Tests: `tests/studio/script_context_test.gd::test_studio_s_berry_trees_are_the_engine_s_on_this_event`,
-`tests/studio/script_context_test.gd::test_choosing_a_berry_opens_the_bag_on_its_berries_studio_s_number_or_none`
+See STU-076.
 
 ### BAG-058 In a Studio project, a berry tree's place is solid and faced, planted or not
 

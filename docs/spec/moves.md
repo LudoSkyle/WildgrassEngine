@@ -1,14 +1,12 @@
 # Moves
 
-This page states what the engine's common move procedures do today, and
-why where they differ from the reference: damage of their own, moves
-over several turns, hindrances, healing and the side, weather and
-terrain moves, switches and items. The plain blow, stat and status moves
-are the battles page's. How to use them: the wiki's
-[Add a move](../wiki/Add-a-move.md),
+This page states what the engine's common move procedures do today, and why
+where they differ from the reference: damage of their own, moves over
+several turns, hindrances, healing and the side, weather and terrain moves,
+switches and items. The plain blow, stat and status moves are the battles
+page's. How to use them: the wiki's [Add a move](../wiki/Add-a-move.md),
 [Write a move effect](../wiki/Write-a-move-effect.md) and
-[Tune battles](../wiki/Tune-battles.md). How they are built:
-[the design, step 5](../design/33-battles.md#step-5--the-common-procedures).
+[Tune battles](../wiki/Tune-battles.md).
 
 ## Every procedure
 
@@ -323,11 +321,7 @@ Tests: `tests/battle/procedure_turns_test.gd::test_a_two_turn_move_s_user_is_out
 
 ### MOV-027 A ball cannot be thrown at a Pokémon out of reach
 
-- **Given** a wild Pokémon that used Fly, **when** the player chooses a
-  ball, **then** "It's no good! It's impossible to aim at a Pokémon that's
-  not in sight!"; after its blow, the ball can be thrown.
-
-Tests: `tests/battle/catch_test.gd::test_a_ball_refused_at_a_pokemon_out_of_reach`
+See CAT-025.
 
 ### MOV-028 A charge kept from its blow is lost
 
@@ -689,14 +683,7 @@ Tests: `tests/battle/procedure_weather_test.gd::test_rain_dance_starts_the_rain_
 
 ### MOV-061 A sandstorm or hail rages at each end of turn but its last; rain and sun never do
 
-Nothing rages once the battle is over.
-
-- **Given** Sandstorm, **when** its turns end, **then** "rages" each turn,
-  and on its last only its end.
-
-Tests: `tests/battle/procedure_weather_test.gd::test_a_sandstorm_or_hail_rages_at_each_end_of_turn_but_its_last`,
-`tests/battle/procedure_weather_test.gd::test_the_rain_or_the_sun_never_rages`,
-`tests/battle/procedure_weather_test.gd::test_nothing_rages_once_the_battle_is_over`
+See WTR-006.
 
 ### MOV-062 The same weather again fails, its turns kept; another takes its place with its own words only
 

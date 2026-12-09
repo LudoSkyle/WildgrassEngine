@@ -8,10 +8,7 @@ where it differs from the reference. How to use them: the wiki's
 [Set up the title screen](../wiki/Set-up-the-title-screen.md),
 [Set up the introduction](../wiki/Set-up-the-introduction.md),
 [Replace a screen](../wiki/Replace-a-screen.md) and
-[Change the controls](../wiki/Change-the-controls.md). How they are built:
-[the pause menu and options](../design/10-menu.md),
-[the title screen](../design/11-title.md) and
-[the introduction](../design/24-introduction.md).
+[Change the controls](../wiki/Change-the-controls.md).
 
 ## The pause menu
 
@@ -55,7 +52,8 @@ Tests: `tests/menu/menu_test.gd::test_entries_go_before_exit_or_another_and_an_i
 `tests/menu/menu_test.gd::test_the_pokemon_entry_follows_the_pokedex_shows_with_a_party_map_move_runs_common_event`,
 `tests/menu/menu_test.gd::test_a_locked_bag_hides_the_bag_entry`,
 `tests/menu/menu_test.gd::test_the_engine_s_bag_entry_hides_while_the_bag_is_locked`,
-`tests/studio/script_context_party_test.gd::test_a_bag_locked_by_studio_s_scripts_hides_the_menu_s_bag_until_unlocked`
+`tests/studio/script_context_party_test.gd::test_a_bag_locked_by_studio_s_scripts_hides_the_menu_s_bag_until_unlocked`,
+`tests/menu/menu_test.gd::test_the_menu_key_opens_it_with_the_entries_whose_condition_holds`
 
 ### MNU-004 A game's entry goes before Exit, or before the entry it names; an id added again stays in its place
 
@@ -171,48 +169,15 @@ Tests: `tests/studio/layer_test.gd::test_studio_s_keys_and_its_map_s_menu_and_ru
 
 ### MNU-013 In a Studio project, the menu slides in and out, keys waiting
 
-Studio's buttons down the right edge, an icon and a word each (a girl's
-bag, the trainer card with the player's name). Opening, they slide in with
-the blur, from the first frame that shows them; keys are taken without a
-sound and the pointer waits until the slide is over. Cancel slides them
-out, quietly, then closes.
-
-- **Given** Studio's menu, **when** it opens, **then** no entry is chosen
-  and a key is taken quietly; the slide over, the Bag is chosen.
-
-Tests: `tests/studio/menu_look_test.gd::test_opening_slides_the_buttons_in_on_whole_pixels_with_the_blur_then_marks_the_chosen`,
-`tests/studio/menu_look_test.gd::test_a_slide_starts_on_the_first_frame_that_shows_it_the_opening_s_time_not_counted`,
-`tests/studio/menu_look_test.gd::test_cancel_slides_out_with_the_blur_without_a_sound_then_closes`,
-`tests/studio/menu_look_test.gd::test_a_button_per_entry_down_the_right_edge_its_icon_s_row_and_its_text`,
-`tests/studio/menu_look_test.gd::test_a_girl_s_bag_the_trainer_card_s_name_and_an_entry_without_an_icon`,
-`tests/studio/menu_look_test.gd::test_the_pointer_chooses_and_a_click_runs_once_the_slide_is_over_and_no_key_was_taken`
+See SSC-002, SSC-003, SSC-005 and SSC-007.
 
 ### MNU-014 In a Studio project, an entry's screen opens once the menu has left, and the menu slides back after it
 
-An entry that ends the menu closes it at once; Exit slides out first. An
-entry opening two screens in a row: the second opens at once.
-
-- **Given** Studio's menu, **when** the Bag is chosen, **then** the menu
-  slides out, then the bag opens; closed, the menu slides back in, its
-  Bag still chosen.
-
-Tests: `tests/studio/menu_look_test.gd::test_an_entry_s_screen_opens_once_the_menu_has_left_and_the_menu_slides_back_after_it`,
-`tests/studio/menu_look_test.gd::test_an_entry_that_ends_the_menu_closes_it_at_once_exit_leaves_first`,
-`tests/studio/menu_look_test.gd::test_an_entry_opening_two_screens_leaves_once_the_second_opening_at_once`
+See SSC-006.
 
 ### MNU-015 In a Studio project, the chosen entry's icon swings with a period of one second
 
-From 15° to −15° and back; moving starts the next one's swing anew, the
-one left grey and upright.
-
-- **Given** the chosen icon, **when** 0, 0.5, then 1 second has gone,
-  **then** 15°, −15°, then 15° again.
-
-Tests: `tests/studio/menu_look_test.gd::test_the_chosen_icon_swings_from_15_degrees_to_minus_15_and_back_each_second`,
-`tests/studio/menu_look_test.gd::test_moving_marks_the_next_its_icon_in_colour_swinging_anew_the_left_one_grey_and_upright`
-
-Why: the reference starts each swing again late by what its last frame
-overran, so its swing drifts; the engine reckons it from the time gone.
+See SSC-004.
 
 ## The options
 
@@ -403,32 +368,11 @@ Tests: `tests/options/options_screen_test.gd::test_confirm_on_the_frame_shows_a_
 
 ### MNU-031 In a Studio project, the options screen is Studio's, its list scrolling past four options
 
-Each button its option's name and value, the description its name and
-words broken as Studio's; a value or language changed writes the buttons
-again; cancel closes quietly; confirm on the frame says its name. Four
-options or fewer never scroll.
-
-- **Given** six options, **when** the cursor goes down, **then** the list
-  scrolls once the cursor is past the second row, a row at a time, the
-  last four rows stopping it.
-
-Tests: `tests/studio/options_look_test.gd::test_past_four_options_the_list_scrolls_with_the_cursor_as_the_reference`,
-`tests/studio/options_look_test.gd::test_four_options_or_fewer_never_scroll`,
-`tests/studio/options_look_test.gd::test_a_button_shows_its_option_s_name_and_its_value_centred_by_its_ink`,
-`tests/studio/options_look_test.gd::test_the_description_shows_the_option_s_name_and_its_words_broken_as_the_reference`,
-`tests/studio/options_look_test.gd::test_a_value_changed_writes_its_button_again_and_keeps_every_node`,
-`tests/studio/options_look_test.gd::test_a_language_changed_writes_the_buttons_again_in_it`,
-`tests/studio/options_look_test.gd::test_cancel_closes_without_a_sound_and_confirm_on_the_frame_says_its_name`
+See SSC-059, SSC-061, SSC-062 and SSC-063.
 
 ### MNU-032 In a Studio project, the options arrow steps right and back every half second, in time
 
-- **Given** the arrow before the chosen button, **when** half a second
-  goes, **then** it steps a pixel right; another half second, back.
-
-Tests: `tests/studio/options_look_test.gd::test_the_arrow_stands_before_the_chosen_button_and_steps_right_every_other_half_second`
-
-Why: the reference counts frames, so its arrow slows with the game; the
-engine counts time.
+See SSC-060.
 
 ## Splashes and the language
 
@@ -503,10 +447,7 @@ Tests: `tests/title/title_screen_test.gd::test_the_engine_s_scene_shows_the_conf
 
 ### MNU-038 The title plays its music, crossfaded into the first map's
 
-- **Given** the title's music `title`, **when** the first map loads,
-  **then** its music plays as `title` leaves.
-
-Tests: `tests/audio/places_test.gd::test_the_title_plays_its_music_crossfaded_into_the_first_map_s`
+See SND-031.
 
 ### MNU-039 Past the prompt come the choices Play, Options and Quit; cancel goes back to the prompt
 
@@ -567,22 +508,11 @@ Tests: `tests/title/title_test.gd::test_options_opens_its_screen_over_the_title_
 
 ### MNU-044 In a Studio project, the title is set from Studio's title config, the project's own winning field by field
 
-Its splashes from `graphics/titles/`, its language choice, its controls'
-delay, its game's name, no prompt, its title picture as the logo.
-
-- **Given** Studio's splashes `workshop` and `studio` and a project's
-  `controls_delay` of 1, **when** the project is read, **then** those two
-  splashes, a delay of 1, and no prompt.
-
-Tests: `tests/studio/layer_test.gd::test_studio_s_title_becomes_the_engine_s_the_project_s_own_winning`
+See STU-010.
 
 ### MNU-045 In a Studio project, the title's and the choice of a game's words are Studio's
 
-- **Given** Studio's lines, **when** they are read in French, **then**
-  "JOUER", "APPUYEZ SUR START", "Quitter", "Nouvelle partie", "Continuer",
-  "Effacer".
-
-Tests: `tests/studio/layer_test.gd::test_the_title_s_words_are_studio_s`
+See STU-019.
 
 ## A new game, a game continued
 
@@ -653,15 +583,7 @@ Tests: `tests/title/title_test.gd::test_back_to_the_title_closes_everything_drop
 
 ### MNU-051 In a Studio project, a new game starts where Studio's does
 
-The map importer writes Studio's start map and cell into the `title`
-config, the player facing down, its other fields kept and a start point
-dropped. A start map that is none of its maps is said, not written.
-
-- **Given** Studio's start on map 2 at 16, 17, **when** the start is
-  written, **then** `map002`, the cell 16, 17, facing down, the config's
-  name kept.
-
-Tests: `tests/studio/maps_data_test.gd::test_a_new_game_starts_where_studio_s_does_the_title_config_s_other_fields_kept`
+See SMP-020.
 
 ### MNU-052 The player shows its look's sheet for its state and its gender
 
@@ -767,83 +689,33 @@ Tests: `tests/naming/naming_screen_test.gd::test_a_list_names_the_player_and_wai
 
 ### MNU-061 In a Studio project, the naming screen's words are Studio's
 
-- **Given** Studio's lines, **when** the screen asks to rename Max in
-  French, **then** "Comment renommer Max ?".
-
-Tests: `tests/studio/layer_test.gd::test_the_naming_screen_s_words_are_studio_s_its_name_in_the_engine_s_way`
+See STU-019.
 
 ## Screens
 
 ### MNU-062 A screen opens the scene set during play, else the project setting's, else the engine's
 
-- **Given** the bag's own scene, a `wildgrass/screens/bag` setting and a
-  scene set with `set_scene()`, **when** the bag's scene is asked,
-  **then** the one set during play; set back to `""`, the setting's.
-
-Tests: `tests/core/screens_test.gd::test_the_scene_set_during_play_wins_then_the_setting_then_the_default`
+See FND-023.
 
 ### MNU-063 A screen opens on top with the arguments given; one that cannot open answers null, logged
 
-An unknown id, a missing scene, a root that is no `WgScreen`. A screen
-opened is announced (`screen_opened`).
-
-- **Given** a bag opened with a pocket, **when** it opens, **then** it is
-  given the pocket and announced.
-- **Given** a screen whose scene is missing, **when** it is opened,
-  **then** null, an error logged, nothing added.
-
-Tests: `tests/core/screens_test.gd::test_open_passes_its_arguments_and_announces_the_screen`,
-`tests/core/screens_test.gd::test_open_returns_null_when_the_screen_cannot_be_opened`
+See FND-024.
 
 ### MNU-064 Screens stack: only the top one takes the keys, the mouse and the focus
 
-A key it lets through reaches the one below. Closing the top gives them
-back to the one below; closing one below keeps the top.
-
-- **Given** two screens open, **when** a key is pressed, **then** the top
-  one takes it, the one below gets nothing.
-
-Tests: `tests/core/screens_test.gd::test_only_the_top_screen_gets_input`,
-`tests/core/screens_test.gd::test_a_key_the_top_screen_lets_through_goes_to_the_one_below`,
-`tests/core/screens_test.gd::test_closing_the_top_screen_gives_input_back_to_the_one_below`,
-`tests/core/screens_test.gd::test_closing_a_screen_below_keeps_the_top_one_active`
+See FND-030.
 
 ### MNU-065 A screen closes once, announced, even freed without being closed
 
-One that closes itself as it opens comes back closed, unannounced.
-
-- **Given** a bag open, **when** it is closed twice, **then** `closed` is
-  emitted once and `screen_closed` says `bag` once.
-
-Tests: `tests/core/screens_test.gd::test_close_runs_once_and_announces_it`,
-`tests/core/screens_test.gd::test_a_screen_freed_without_close_still_closes`,
-`tests/core/screens_test.gd::test_a_screen_closing_itself_on_open_comes_back_closed_and_unannounced`
+See FND-032.
 
 ### MNU-066 Every screen's scene is read as the game starts, and kept
 
-Each screen's `_prepare(services)` is called once. Opened and closed, a
-scene is not read again; a screen opened before its scene is read waits
-for it.
-
-- **Given** the engine starting, **when** it is ready, **then** the
-  bag's, the menu's, the message box's and the title's scenes are read and
-  kept.
-
-Tests: `tests/core/wildgrass_test.gd::test_the_engine_reads_every_screen_as_it_starts_and_ends_leaving_none_in_godot_s_threads`,
-`tests/core/screens_test.gd::test_every_screen_known_is_read_at_start_once_a_scene_and_kept_after_it_closes`,
-`tests/core/screens_test.gd::test_each_screen_read_is_prepared_once_with_the_services_one_a_frame`,
-`tests/core/screens_test.gd::test_a_screen_opened_before_its_scene_is_read_waits_for_it_once`
+See FND-026 and FND-027.
 
 ### MNU-067 A screen kept on close hides, and opens again on top
 
-`keep_on_close`, then `reopen()`; it has the engine's services again.
-
-- **Given** a bag kept on close, **when** it is closed, then reopened
-  over the party, **then** the same bag shows on top with its new
-  arguments, and takes the keys.
-
-Tests: `tests/core/screens_test.gd::test_a_screen_kept_on_close_hides_and_stops_then_opens_again_on_top`,
-`tests/core/screens_test.gd::test_a_screen_has_the_registry_s_services_as_it_enters_the_tree_and_when_opened_again`
+See FND-033 and FND-025.
 
 ## Fades between screens
 
@@ -852,7 +724,7 @@ Tests: `tests/core/screens_test.gd::test_a_screen_kept_on_close_hides_and_stops_
 Its `crossfade`, in whole ticks of 1/60 s, even with no picture to read.
 Started once its frame has moved, its first step comes at once, as the
 reference's first frame after its freeze. Studio's screens' own lengths:
-`studio-screens.md`.
+[Studio screens](studio-screens.md).
 
 - **Given** a bag of 4 ticks, **when** it opens, **then** it is announced
   at once, and the picture before it fades 0.75, 0.5, 0.25, 0 over the
@@ -862,6 +734,10 @@ Tests: `tests/core/screen_crossfades_test.gd::test_a_screen_shows_over_the_pictu
 `tests/core/screen_crossfades_test.gd::test_a_crossfade_lasts_its_whole_ticks_a_frame_a_hair_short_still_one`,
 `tests/core/screen_crossfades_test.gd::test_a_crossfade_started_once_its_frame_has_moved_takes_its_first_step_at_once`,
 `tests/core/screen_crossfades_test.gd::test_with_no_picture_to_read_a_crossfade_still_takes_its_time`
+
+Why: the reference freezes the screen and mixes it into the new one; the
+engine does the same, rather than fading the screen's own opacity, which
+would show its background through its texts.
 
 ### MNU-069 Nothing reaches the screens while a crossfade runs
 

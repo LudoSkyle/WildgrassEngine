@@ -3,13 +3,10 @@
 This page states what the engine does for Pokémon today: their species and
 types, natures, a Pokémon and the party, growing (levels, moves, TMs,
 evolution), the zones and the eggs; and why where it differs from the
-reference. How to use them: the wiki's [Add a Pokémon](../wiki/Add-a-Pokemon.md),
+reference. How to use them: the wiki's
+[Add a Pokémon](../wiki/Add-a-Pokemon.md),
 [Give the player a Pokémon](../wiki/Give-the-player-a-Pokemon.md),
-[Make Pokémon grow](../wiki/Make-Pokemon-grow.md). How they are built:
-the designs [12, species and types](../design/12-species.md),
-[23, the party](../design/23-party.md),
-[29, growing](../design/29-growing.md) and
-[30, zones and eggs](../design/30-zones-and-eggs.md).
+[Make Pokémon grow](../wiki/Make-Pokemon-grow.md).
 
 ## Species and types
 

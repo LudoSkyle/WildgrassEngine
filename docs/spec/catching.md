@@ -1,14 +1,13 @@
 # Catching
 
-This page states what the engine does today when the player opens the
-bag in a battle and throws a ball, and why where it differs from the
-reference. Where a Pokémon caught goes once the party is full is the
-boxes' business, stated on the Pokémon page. How to use it: the wiki's
+This page states what the engine does today when the player opens the bag
+in a battle and throws a ball, and why where it differs from the reference.
+Where a Pokémon caught goes once the party is full is the boxes' business,
+on [Boxes](boxes.md); the party itself is on [Pokémon](pokemon.md). How to
+use it: the wiki's
 [Make an item work in battle](../wiki/Make-an-item-work-in-battle.md),
 [Start a wild battle](../wiki/Start-a-wild-battle.md) and
-[Store Pokémon in boxes](../wiki/Store-Pokemon-in-boxes.md). How it is
-built:
-[the design, step 4](../design/33-battles.md#step-4--the-bag-in-battle-and-catching).
+[Store Pokémon in boxes](../wiki/Store-Pokemon-in-boxes.md).
 
 ## The bag in battle
 
@@ -268,10 +267,13 @@ with a setting. Chosen by Ludovic, 2026-12-06.
 ### CAT-025 A ball is refused when there is no room left anywhere, or at a Pokémon out of reach
 
 With a full party and full boxes that do not grow: "There's no room left
-for another Pokémon!". The Pokémon out of reach: on the moves page.
+for another Pokémon!".
 
 - **Given** a full party and one full box that does not grow, **when** a
   ball is chosen, **then** it is refused.
+- **Given** a wild Pokémon that used Fly, **when** the player chooses a
+  ball, **then** "It's no good! It's impossible to aim at a Pokémon that's
+  not in sight!"; after its blow, the ball can be thrown.
 
 Tests: `tests/battle/catch_test.gd::test_a_ball_refused_with_no_room_anywhere`,
 `tests/battle/catch_test.gd::test_a_ball_refused_at_a_pokemon_out_of_reach`
@@ -343,13 +345,4 @@ Tests: `tests/battle/battle_screen_test.gd::test_a_ball_from_the_bag_catches_the
 
 ### CAT-031 In a Studio project, each ball gets its rule, its rate and what it does
 
-A ball whose rule carries its bonus gets a rate of 1, so the bonus counts
-once: the Dive Ball, the Dream Ball. The Master Ball always catches.
-
-- **Given** Studio's Dive Ball of rate 3.5, **when** it is imported,
-  **then** a rate of 1 and the `dive` rule.
-
-Tests: `tests/studio/items_test.gd::test_studio_s_balls_get_their_rule_their_rate_and_what_they_do`
-
-Why: the reference counts the Dive Ball's bonus twice on water, and its
-Dream Ball catches almost always. Chosen by Ludovic, 2026-12-06.
+See STU-059.

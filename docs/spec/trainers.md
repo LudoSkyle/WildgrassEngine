@@ -2,8 +2,7 @@
 
 This page states what the engine does for trainers today, and why where it
 differs from the reference. How to use them: the wiki's
-[Add a trainer](../wiki/Add-a-trainer.md). How they are built:
-[the design, step 7](../design/33-battles.md#step-7--trainers).
+[Add a trainer](../wiki/Add-a-trainer.md).
 
 ## The trainer
 

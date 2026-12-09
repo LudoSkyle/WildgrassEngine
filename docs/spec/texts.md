@@ -3,9 +3,7 @@
 This page states what the engine does for its texts and languages today:
 the engine's words as keys, the language, and the placeholders filled when
 a text is shown; and why where it chose. How to use them: the wiki's
-[Translate your game](../wiki/Translate-your-game.md). How they are built:
-[the texts' design](../design/05-texts.md) and
-[the list of keys](../design/05b-text-keys.md).
+[Translate your game](../wiki/Translate-your-game.md).
 
 ## The engine's words
 

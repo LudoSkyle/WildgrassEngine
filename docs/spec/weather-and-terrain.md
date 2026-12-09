@@ -1,16 +1,15 @@
 # Weather and terrain
 
-This page states what the weather and the terrains do in battle today,
-and why where they differ from the reference: the weather a battle
-starts in, rain and sun on damage, a sandstorm and hail, Air Lock, the
-abilities that bring a weather, the moves that read it, who is on the
-ground, the four terrains and Aurora Veil. The moves that start a
-weather or a terrain are the moves page's; the weather shown on the map
-is the time-and-weather page's. How to use them: the wiki's
+This page states what the weather and the terrains do in battle today, and
+why where they differ from the reference: the weather a battle starts in,
+rain and sun on damage, a sandstorm and hail, Air Lock, the abilities that
+bring a weather, the moves that read it, who is on the ground, the four
+terrains and Aurora Veil. The moves that start a weather or a terrain are
+on [Moves](moves.md); the weather shown on the map is on
+[Time and weather](time-and-weather.md). How to use them: the wiki's
 [Add weather](../wiki/Add-weather.md),
 [Write an ability or item effect](../wiki/Write-an-ability-or-item-effect.md)
-and [Tune battles](../wiki/Tune-battles.md). How they are built:
-[the design, step 6](../design/33-battles.md#step-6--weather-abilities-and-held-items).
+and [Tune battles](../wiki/Tune-battles.md).
 
 ## The weather a battle starts in
 
@@ -75,12 +74,17 @@ Magic Guard, Ice Body, Snow Cloak and Overcoat.
 
 Tests: `tests/battle/weather_at_work_test.gd::test_hail_spares_ice_types_and_its_abilities_but_not_rock`
 
-### WTR-006 Rain and sun hurt no one, and a weather's last turn says only its end
+### WTR-006 A sandstorm or hail rages at each end of turn but its last, which says only its end; rain and sun never do
+
+Nothing rages once the battle is over.
 
 - **Given** a sandstorm at its last turn, **when** the turn ends, **then**
   "The sandstorm subsided.", no raging, no one hurt.
 
-Tests: `tests/battle/weather_at_work_test.gd::test_rain_and_sun_hurt_no_one_and_the_last_turn_says_only_its_end`
+Tests: `tests/battle/weather_at_work_test.gd::test_rain_and_sun_hurt_no_one_and_the_last_turn_says_only_its_end`,
+`tests/battle/procedure_weather_test.gd::test_a_sandstorm_or_hail_rages_at_each_end_of_turn_but_its_last`,
+`tests/battle/procedure_weather_test.gd::test_the_rain_or_the_sun_never_rages`,
+`tests/battle/procedure_weather_test.gd::test_nothing_rages_once_the_battle_is_over`
 
 ### WTR-007 In a sandstorm, a Rock type's Special Defense is raised by half against special moves
 

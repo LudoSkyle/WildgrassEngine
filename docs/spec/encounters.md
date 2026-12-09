@@ -2,10 +2,8 @@
 
 This page states what the engine does for wild encounters today, and why
 where it differs from the reference. How to use them: the wiki's
-[Add wild Pokémon](../wiki/Add-wild-Pokemon.md). How they are built:
-[the design](../design/14-wild-encounters.md) and
-[a Studio project's](../design/31-studio-encounters.md). The battle that
-follows is the battles' page.
+[Add wild Pokémon](../wiki/Add-wild-Pokemon.md). The battle that follows is
+on [Battles](battles.md).
 
 ## Where and how often
 
@@ -42,7 +40,7 @@ From 1 to twice the average less one, most often near the average.
 Tests: `tests/wild/step_test.gd::test_the_countdown_is_drawn_as_the_reference_s_and_counts_every_step_down`
 
 Why: the reference has a countdown for each group: two groups of one
-terrain bring Pokémon twice as often. Agreed by Ludovic with the design,
+terrain bring Pokémon twice as often. Agreed by Ludovic,
 2026-12-03.
 
 ### ENC-004 Every step counts every countdown down; one at zero off its terrain is lost
@@ -310,7 +308,7 @@ Tests: `tests/wild/lead_test.gd::test_hustle_its_highest_level_synchronize_its_n
 
 Why: the reference halves their weight, then cancels half of them, with
 two thresholds a level apart; the engine keeps the main games' one rule.
-Agreed by Ludovic with the design, 2026-12-03.
+Agreed by Ludovic, 2026-12-03.
 
 ### ENC-030 Each of several gets the lead's effects on its own
 

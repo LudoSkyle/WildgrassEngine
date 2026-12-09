@@ -7,9 +7,7 @@ the wiki's [Configure the engine](../wiki/Configure-the-engine.md),
 [Replace a screen](../wiki/Replace-a-screen.md),
 [Hook into the engine](../wiki/Hook-into-the-engine.md),
 [Read the log](../wiki/Read-the-log.md) and
-[Write an import module](../wiki/Write-an-import-module.md). How it is
-built: [the design](../design/00-foundation.md) and
-[its typed services](../design/00b-typed-services.md).
+[Write an import module](../wiki/Write-an-import-module.md).
 
 ## The services
 
@@ -242,17 +240,7 @@ window look the same size on every screen.
 
 ### FND-018 The log drops what is below its level, globally and per channel
 
-The levels come from the `log` config at start.
-
-- **Given** the level `warn` and the channel `screens` at `debug`, **when**
-  an `info` of `config` and a `debug` of `screens` are logged, **then**
-  only the second is kept.
-
-Tests: `tests/core/log_test.gd::test_messages_below_the_level_are_dropped`,
-`tests/core/log_test.gd::test_a_channel_level_overrides_the_global_level_both_ways`,
-`tests/core/log_test.gd::test_configure_applies_the_levels_of_log_config`,
-`tests/core/log_test.gd::test_log_config_drops_an_unknown_channel_level`,
-`tests/core/wildgrass_test.gd::test_display_config_and_log_config_are_applied_at_start`
+See DBG-037, DBG-038, DBG-039 and DBG-040.
 
 ## Data read at start
 
@@ -435,74 +423,27 @@ Tests: `tests/core/screens_test.gd::test_a_screen_kept_on_close_hides_and_stops_
 
 ### FND-034 A screen with a crossfade opens over the picture before it, faded away a tick at a time
 
-A tick is 1/60 s; with none (0, the default), it opens and closes at
-once.
-
-- **Given** the bag with a crossfade of 4 ticks, **when** it opens,
-  **then** it is announced at once, the picture before it shown whole
-  over it, and at each tick less: 0.75, 0.5, 0.25, then gone.
-
-Tests: `tests/core/screen_crossfades_test.gd::test_a_screen_shows_over_the_picture_before_it_a_tick_at_a_time`,
-`tests/core/screen_crossfades_test.gd::test_without_a_crossfade_a_screen_opens_and_closes_at_once`,
-`tests/core/screen_crossfades_test.gd::test_a_crossfade_lasts_its_whole_ticks_a_frame_a_hair_short_still_one`,
-`tests/core/screen_crossfades_test.gd::test_with_no_picture_to_read_a_crossfade_still_takes_its_time`
-
-Why: the reference freezes the screen and mixes it into the new one; the
-engine does the same, rather than fading the screen's own opacity, which
-would show its background through its texts.
+See MNU-068 and MNU-071.
 
 ### FND-035 Its first frame is already a step on, as the reference's
 
-- **Given** a crossfade started once its frame has moved, **when** it is
-  drawn, **then** its first step is taken at once.
-
-Tests: `tests/core/screen_crossfades_test.gd::test_a_crossfade_started_once_its_frame_has_moved_takes_its_first_step_at_once`
+See MNU-068.
 
 ### FND-036 Closing, a screen goes through its crossfade, then closes
 
-Until then it is the top screen, hidden, not closed, and the player
-waits. The screen beneath may give its own length back (`crossfade_back`).
-
-- **Given** the bag of 4 ticks open, **when** it closes, **then** it is
-  hidden behind its picture, still open, and `closed` comes after the
-  fourth tick.
-- **Given** a menu whose crossfade back is 2 ticks under it, **when** the
-  bag closes, **then** it is closed after 2 ticks.
-
-Tests: `tests/core/screen_crossfades_test.gd::test_a_screen_closing_goes_through_its_crossfade_then_closes`,
-`tests/core/screen_crossfades_test.gd::test_the_screen_beneath_says_how_long_one_takes_back_to_it`
+See MNU-070.
 
 ### FND-037 Nothing reaches the screens while a crossfade runs
 
-- **Given** a crossfade running, **when** a key is pressed, **then** it is
-  taken by none, without a sound, and the screen gets no mouse or focus
-  until the crossfade ends.
-
-Tests: `tests/core/screen_crossfades_test.gd::test_nothing_reaches_the_screens_while_a_crossfade_runs`
+See MNU-069.
 
 ### FND-038 No crossfade over a screen hidden for it, nor for one closing hidden, under another or as it opens
 
-- **Given** a menu hidden, **when** the bag opens over it, **then** the
-  bag shows at once.
-
-Tests: `tests/core/screen_crossfades_test.gd::test_a_screen_over_one_hidden_for_it_shows_at_once`,
-`tests/core/screen_crossfades_test.gd::test_a_screen_closing_on_open_hidden_or_under_another_closes_at_once`
+See MNU-071.
 
 ### FND-039 A crossfade starting ends the one under way
 
-A screen closing while another goes ends that one first, closed at once;
-a screen freed while it goes ends it, closed; a screen opened while one
-goes shows at once beneath its picture.
-
-- **Given** the bag fading in, **when** the party opens over it, **then**
-  the bag's crossfade ends and the party's runs from its start, the
-  picture whole.
-
-Tests: `tests/core/screen_crossfades_test.gd::test_a_crossfade_starting_ends_the_one_under_way`,
-`tests/core/screen_crossfades_test.gd::test_a_screen_closing_while_one_goes_ends_that_one_first`,
-`tests/core/screen_crossfades_test.gd::test_a_screen_freed_while_it_goes_ends_the_crossfade`,
-`tests/core/screen_crossfades_test.gd::test_a_screen_opened_while_one_goes_shows_at_once_beneath_its_picture`,
-`tests/core/screen_crossfades_test.gd::test_a_screen_opened_during_a_crossfade_stays_beneath_the_picture`
+See MNU-072 and MNU-070.
 
 ## Hooks
 
@@ -617,18 +558,7 @@ Tests: `tests/core/modules_test.gd::test_an_import_module_does_nothing_of_itself
 
 ### FND-050 The engine shows no word of its own: each text is a key the game gives
 
-A key with no text stays as written and is logged once.
-
-- **Given** no translation, **when** the menu, the options, the save
-  slots, the bag, the Pokédex, the debug screen and the title are shown,
-  **then** none shows an English word, only keys.
-
-Tests: `tests/texts/engine_words_test.gd::test_with_no_words_given_the_engine_s_screens_show_keys_and_no_english`,
-`tests/texts/engine_words_test.gd::test_a_key_with_no_text_stays_as_written_and_is_logged_once_a_game_s_label_is_not`,
-`tests/texts/engine_words_test.gd::test_every_key_the_engine_writes_has_its_english_and_its_line_in_the_list`
-
-Why: a game, in any language, gives its own words; the engine carries
-none it would have to replace.
+See TXT-001, TXT-002 and TXT-003.
 
 ## The clock
 

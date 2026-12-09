@@ -1,14 +1,13 @@
 # Studio look
 
-This page states what Studio's look does today: its fonts and
-windowskins, how it measures and spaces a text, the message box drawn as
-Studio's, and the place banner; and why where it differs from the
-reference. How to use it: the wiki's
+This page states what Studio's look does today: its fonts and windowskins,
+how it measures and spaces a text, the message box drawn as Studio's, and
+the place banner; and why where it differs from the reference. How to use
+it: the wiki's
 [Studio: draw screens as Studio](../wiki/Studio-Draw-screens-as-Studio.md).
-How it is built: [the Studio look's design](../design/27-studio-look.md).
-What the box does for every game is on the messages' page; Studio's
-screens are on the Studio screens' page; the codes Studio's messages
-write and the script words that dress the box are on the Studio layer's.
+What the box does for every game is on the messages' page; Studio's screens
+are on the Studio screens' page; the codes Studio's messages write and the
+script words that dress the box are on the Studio layer's.
 
 ## Fonts and windowskins
 

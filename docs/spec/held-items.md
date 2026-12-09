@@ -1,16 +1,13 @@
 # Held items
 
-This page states what the items a Pokémon holds do in battle today, and
-why where they differ from the reference: how an item is found and used
-up, the items of a blow, the moves an item refuses, and the items of the
-turn. The moves that move an item (Thief, Trick, Pluck) and the weather's
-rocks are the moves page's; the abilities that read an item, the
-abilities page's. How to use them: the wiki's
-[Add an item](../wiki/Add-an-item.md),
+This page states what the items a Pokémon holds do in battle today, and why
+where they differ from the reference: how an item is found and used up, the
+items of a blow, the moves an item refuses, and the items of the turn. The
+moves that move an item (Thief, Trick, Pluck) and the weather's rocks are
+the moves page's; the abilities that read an item, the abilities page's.
+How to use them: the wiki's [Add an item](../wiki/Add-an-item.md),
 [Make an item work in battle](../wiki/Make-an-item-work-in-battle.md) and
 [Write an ability or item effect](../wiki/Write-an-ability-or-item-effect.md).
-How they are built:
-[the design, batch 6f](../design/33-battles.md#batch-6f-held-items).
 
 ## An item in battle
 
@@ -467,8 +464,4 @@ Tests: `tests/battle/held_items_turn_test.gd::test_a_mega_stone_never_leaves_its
 
 ### HLD-047 In a Studio project, a held item's lines are said for one item, its wild line too
 
-- **Given** Studio's French lines, **when** White Herb's or a wild
-  Pokémon's Quick Claw line is said, **then** the singular form of the
-  verb.
-
-Tests: `tests/studio/held_item_words_test.gd::test_a_held_item_s_words_take_studio_s_singular_its_wild_line_too`
+See STU-026.

@@ -1,9 +1,8 @@
 # Story
 
 This page states what the engine does for the story's flags, values and
-conditions today, and why where it differs from the reference. How to
-use it: the wiki's [Set story flags](../wiki/Set-story-flags.md). How it is built:
-[the design](../design/07-story.md).
+conditions today, and why where it differs from the reference. How to use
+it: the wiki's [Set story flags](../wiki/Set-story-flags.md).
 
 ## Flags and values
 
@@ -343,11 +342,4 @@ Tests: `tests/studio/layer_test.gd::test_an_item_s_words_name_the_player_and_its
 
 ### STY-035 In a Studio project, a script's switches and variables are the story's `switch_N` and `variable_N`
 
-Studio's names for them (`Sw.Gender`, `Var.TMP5`) give their numbers.
-
-- **Given** a Studio script `set_gv(26, 3)`, `set_gv(26, gv(26) + 2)`,
-  `set_gs(4, gv(26) == 5)`, **when** it runs, **then** `variable_26` is 5
-  and `switch_4` is on.
-
-Tests: `tests/studio/script_context_test.gd::test_variables_and_switches_by_number`,
-`tests/studio/script_context_test.gd::test_studio_s_names_of_variables_and_switches_give_their_numbers`
+See SCR-042.

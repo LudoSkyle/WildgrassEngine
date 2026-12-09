@@ -5,10 +5,7 @@ tiles today, and why where it chose. How to use them: the wiki's
 [Add a map](../wiki/Add-a-map.md),
 [Connect maps with doors](../wiki/Connect-maps-with-doors.md),
 [Link two maps](../wiki/Link-two-maps.md) and
-[Set up tiles](../wiki/Set-up-tiles.md). How they are built: the designs
-[maps and doors](../design/01-maps-and-doors.md),
-[linked maps](../design/01b-linked-maps.md) and
-[tiles](../design/02-tiles.md).
+[Set up tiles](../wiki/Set-up-tiles.md).
 
 ## The map
 
@@ -214,10 +211,7 @@ Tests: `tests/maps/fade_transition_test.gd::test_cover_and_uncover_fade_over_tim
 
 ### MAP-022 The dissolve, with no picture to read, never waits for one
 
-- **Given** no renderer, **when** the dissolve covers and uncovers,
-  **then** both end and it is clear.
-
-Tests: `tests/events/transfers_test.gd::test_the_dissolve_keeps_no_picture_without_a_renderer_and_never_waits_for_one`
+See EVT-055.
 
 ## Maps kept read
 

@@ -2,10 +2,9 @@
 
 This page states what the engine does for the PC's boxes today, and why
 where it differs from the reference. How to use them: the wiki's
-[Store Pokémon in boxes](../wiki/Store-Pokemon-in-boxes.md). How they are
-built: [the design, step 4](../design/33-battles.md#step-4--the-bag-in-battle-and-catching).
-The party is on the Pokémon page; a Pokémon caught with a full party, on
-the battles' page.
+[Store Pokémon in boxes](../wiki/Store-Pokemon-in-boxes.md). The party is
+on [Pokémon](pokemon.md); a Pokémon caught with a full party, on
+[Catching](catching.md).
 
 ## Storing
 

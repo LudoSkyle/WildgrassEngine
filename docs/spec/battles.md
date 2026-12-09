@@ -3,11 +3,11 @@
 This page states what the engine does in a battle today, one against one,
 and why where it differs from the reference: starting it, the turn, the
 moves and statuses, running away, the screen, the experience and the end.
-How to use them: the wiki's [Start a wild battle](../wiki/Start-a-wild-battle.md),
+How to use them: the wiki's
+[Start a wild battle](../wiki/Start-a-wild-battle.md),
 [Drive a battle in code](../wiki/Drive-a-battle-in-code.md) and
-[Tune battles](../wiki/Tune-battles.md). How they are built:
-[the design, steps 1 to 3](../design/33-battles.md#step-1--the-logic-one-against-one).
-Trainers have [their own page](trainers.md).
+[Tune battles](../wiki/Tune-battles.md). Trainers have
+[their own page](trainers.md).
 
 ## Starting
 

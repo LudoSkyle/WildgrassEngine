@@ -3,11 +3,9 @@
 This page states what the engine does for the party screen and the summary
 today, and why where it differs from the reference. How to use them: the
 wiki's [Show the party and summary](../wiki/Show-the-party-and-summary.md)
-and [Add a ribbon](../wiki/Add-a-ribbon.md). How they are built: the
-designs of [the party screen](../design/25-party-screen.md) and
-[the summary](../design/26-summary.md). How Studio's look draws them is on
-the Studio look's page; what an item does to a Pokémon, and ribbons as
-data, on the Pokémon's.
+and [Add a ribbon](../wiki/Add-a-ribbon.md). How Studio's look draws them
+is on the Studio look's page; what an item does to a Pokémon, and ribbons
+as data, on the Pokémon's.
 
 ## Opening the party screen
 

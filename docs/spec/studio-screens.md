@@ -6,11 +6,10 @@ saving and loading, naming, the growing screens, and how long Studio's
 screens take to come and go; and why where it differs from the reference.
 How to use it: the wiki's
 [Studio: draw screens as Studio](../wiki/Studio-Draw-screens-as-Studio.md).
-How it is built: [the Studio look's design](../design/27-studio-look.md).
 What the screens do for every game is on their own pages: the party and
 summary on [the party screens'](party-screens.md), the Pokédex on
-[the Pokédex's](pokedex.md); how screens crossfade, on the menus' page.
-The fonts, windowskins and the message box are on the Studio look's page.
+[the Pokédex's](pokedex.md); how screens crossfade, on the menus' page. The
+fonts, windowskins and the message box are on the Studio look's page.
 
 ## Crossfades
 
@@ -713,6 +712,9 @@ erase and a damaged file starts a new game.
 Tests: `tests/studio/save_look_test.gd::test_cards_show_each_game_up_to_the_last_then_a_free_one_within_the_maximum`,
 `tests/studio/save_look_test.gd::test_a_lone_card_stays_and_the_load_screen_shows_no_slot_past_a_free_one`
 
+Why: the reference shows a missing file between two games as a damaged
+one.
+
 ### SSC-069 A card draws from an old summary, a lost species and a lost sheet
 
 - **Given** a summary with nothing known, **when** its card shows, **then**
@@ -730,7 +732,8 @@ When any file may be written, saving moves along them.
   writes slot 2.
 
 Tests: `tests/studio/save_look_test.gd::test_save_writes_the_middle_file_asking_nothing_cancel_writes_none`,
-`tests/studio/save_look_test.gd::test_save_moves_along_the_files_when_any_may_be_written`
+`tests/studio/save_look_test.gd::test_save_moves_along_the_files_when_any_may_be_written`,
+`tests/studio/save_look_test.gd::test_save_starts_on_the_game_s_file_keys_waiting_while_the_cards_slide`
 
 Why: as the reference, and Ludovic's to say otherwise: saving asks
 nothing and writes over a game without a question.
