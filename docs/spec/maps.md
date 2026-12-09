@@ -1,0 +1,590 @@
+# Maps
+
+This page states what the engine does for maps, doors, linked maps and
+tiles today, and why where it chose. How to use them: the wiki's
+[Add a map](../wiki/Add-a-map.md),
+[Connect maps with doors](../wiki/Connect-maps-with-doors.md),
+[Link two maps](../wiki/Link-two-maps.md) and
+[Set up tiles](../wiki/Set-up-tiles.md). How they are built: the designs
+[maps and doors](../design/01-maps-and-doors.md),
+[linked maps](../design/01b-linked-maps.md) and
+[tiles](../design/02-tiles.md).
+
+## The map
+
+### MAP-001 A map is found by its id in the maps folder, or by its scene path
+
+- **Given** `town.tscn` in the maps folder, **when** the player goes to
+  `town`, **then** the town is the current map, `current_id` `town`.
+- **Given** a map scene kept outside the maps folder, **when** it is asked
+  for by its path, **then** it is found and shown; its file name alone
+  finds nothing.
+
+Tests: `tests/maps/maps_test.gd::test_go_to_shows_the_map_and_puts_the_traveller_at_the_spawn_point`,
+`tests/maps/maps_test.gd::test_a_map_outside_the_maps_folder_is_reached_by_its_scene_path`
+
+### MAP-002 Only doors and spawn points are arrival points, found by name
+
+- **Given** a map with a spawn point, a door inside a house node and a
+  plain node, **when** each is looked for by name, **then** the spawn
+  point and the door are found, the plain node is not.
+
+Tests: `tests/maps/map_test.gd::test_find_point_returns_doors_and_spawn_points_by_name_only`,
+`tests/maps/map_test.gd::test_first_spawn_point_skips_doors`
+
+### MAP-003 The traveller is put in the map's `Entities` node, else in the map itself
+
+- **Given** a map with no `Entities` node, **when** its entities are
+  asked for, **then** they are the map; once an `Entities` node is added,
+  that node.
+
+Tests: `tests/maps/map_test.gd::test_entities_falls_back_to_the_map_itself`,
+`tests/maps/maps_test.gd::test_go_to_shows_the_map_and_puts_the_traveller_at_the_spawn_point`
+
+### MAP-004 What a map carries beyond its zone is a node of its own, found by its type
+
+- **Given** a timer nested anywhere in a map, **when** the map's part of
+  that type is asked for, **then** it is found; a type the map lacks gives
+  null.
+
+Tests: `tests/maps/map_test.gd::test_find_part_finds_a_node_by_type_anywhere`
+
+## Arriving
+
+### MAP-005 At a spawn point, the traveller stands on it and faces its direction
+
+- **Given** a spawn point at (32, 32) facing up, **when** the player goes
+  to it, **then** the traveller stands at (32, 32), arrives facing up, the
+  zone is announced, then the map change.
+
+Tests: `tests/maps/maps_test.gd::test_go_to_shows_the_map_and_puts_the_traveller_at_the_spawn_point`
+
+### MAP-006 At a contact door, the traveller arrives one tile away along its direction, facing it
+
+The tile is the `map` config's `tile_size`.
+
+- **Given** a house door facing down, **when** the player arrives at it,
+  **then** the traveller stands one tile below it, facing down.
+- **Given** a `tile_size` of 32, **when** the player arrives at that
+  door, **then** the traveller stands 32 pixels below it.
+
+Tests: `tests/maps/maps_test.gd::test_arriving_at_a_contact_door_puts_you_one_tile_away_facing_its_direction`,
+`tests/maps/maps_test.gd::test_the_tile_size_comes_from_map_config`
+
+### MAP-007 At an exit door, the traveller arrives on it, facing back the way it leads out
+
+- **Given** a doormat that leads out downward, **when** the player
+  arrives at it, **then** the traveller stands on it, facing up.
+
+Tests: `tests/maps/maps_test.gd::test_arriving_at_an_exit_puts_you_on_it_facing_back`
+
+### MAP-008 A contact door with no direction is logged and sends the traveller below it
+
+Arriving on the door itself would send the traveller straight back.
+
+- **Given** a contact door with no direction, **when** the player arrives
+  at it, **then** the traveller stands one tile below it and a warning
+  names the door.
+
+Tests: `tests/maps/maps_test.gd::test_a_contact_door_without_direction_sends_you_down_and_is_logged`
+
+### MAP-009 A warp's offset counts in tiles, and it may set the facing
+
+- **Given** a spawn point at (32, 32), **when** the player warps to it
+  with an offset (2, -1) and the facing left, **then** the traveller
+  stands at (64, 16), facing left.
+
+Tests: `tests/maps/maps_test.gd::test_warp_adds_its_offset_in_tiles_and_may_force_the_direction`
+
+### MAP-010 An unknown point is logged and the map's first spawn point is used, else its origin
+
+- **Given** a town with a spawn point, **when** the player goes to its
+  point `Nope`, **then** a warning names it and the traveller stands on
+  the spawn point; on a map with no spawn point, at its origin.
+
+Tests: `tests/maps/maps_test.gd::test_an_unknown_point_falls_back_to_the_first_spawn_point_then_the_origin`
+
+## Warps
+
+### MAP-011 A warp frees the old map, sets up the new one, places the traveller, then shows it
+
+The order a game's code sees: `map_leaving` on the old map, `map_loaded`
+on the new one, the traveller's arrival, then `map_changed`.
+
+- **Given** the player in the town, **when** they go to the house,
+  **then** the town is left while in the tree, the house loaded in the
+  tree, the traveller arrives, the map change is said, and the town is
+  freed.
+
+Tests: `tests/maps/maps_test.gd::test_hooks_and_signals_run_in_order_and_the_old_map_is_freed`
+
+### MAP-012 A warp within the current map only moves the traveller
+
+- **Given** a door to another point of the same map, **when** it is
+  used, **then** the map stays the same instance, is not loaded again,
+  and the traveller arrives at the point.
+
+Tests: `tests/maps/maps_test.gd::test_a_warp_within_the_map_only_moves_the_traveller`
+
+### MAP-013 A warp asked for while one runs is refused
+
+- **Given** a warp to the town under way, **when** a warp to the house is
+  asked, **then** it answers false and the town is shown.
+
+Tests: `tests/maps/maps_test.gd::test_a_warp_during_a_warp_is_ignored`
+
+### MAP-014 A warp to an unknown map, or to a scene that is no map, changes nothing
+
+- **Given** the player in the town, **when** they go to `nowhere`, then
+  to a plain scene, **then** both answer false, each is logged, and the
+  town is still shown.
+
+Tests: `tests/maps/maps_test.gd::test_an_unknown_map_or_a_scene_that_is_not_a_map_changes_nothing`
+
+### MAP-015 The zone is announced only when it changes
+
+- **Given** the town and the house of zone `town`, and a cave, **when**
+  the player goes town, house, cave, **then** the zone is announced
+  twice: into `town`, then from `town` to `cave`.
+
+Tests: `tests/maps/maps_test.gd::test_the_zone_is_announced_only_when_it_changes`
+
+### MAP-016 Maps load with no traveller
+
+- **Given** no traveller, **when** a map is gone to, **then** it is shown
+  and the arrival is still said.
+
+Tests: `tests/maps/maps_test.gd::test_without_a_traveller_maps_still_load`
+
+### MAP-017 A reload builds the current map again, the traveller kept where it stands
+
+No arrival nor zone change is said; with no map shown, a reload is
+refused.
+
+- **Given** the traveller moved to (80, 80) in the town, **when** the map
+  is reloaded, **then** the town is a new instance, loaded once, the
+  traveller still at (80, 80) in it, and only the cover and the map change
+  are said.
+- **Given** the current map away from the origin, after a crossing,
+  **when** it is reloaded, **then** it and its neighbours keep their
+  places.
+
+Tests: `tests/maps/maps_test.gd::test_reload_gives_a_fresh_map_and_keeps_the_traveller_in_place`,
+`tests/maps/maps_test.gd::test_reload_without_a_map_is_refused`,
+`tests/maps/linked_maps_test.gd::test_reload_away_from_the_origin_keeps_every_map_in_place`
+
+### MAP-018 Clearing the maps frees them all and the next warp starts afresh
+
+- **Given** a crossing with neighbours loading, **when** the maps are
+  cleared, **then** each map is left then freed, the loading stops, the
+  traveller is out of the tree; the next warp announces its zone again.
+
+Tests: `tests/maps/linked_maps_test.gd::test_clear_drops_every_map_and_their_loading_and_the_next_warp_starts_afresh`
+
+## Transitions
+
+### MAP-019 A transition is a screen named `transition_<name>`, which a game adds or replaces
+
+It covers for the `map` config's `fade_seconds`; the next map is built
+before the cover is said, and shown only after.
+
+- **Given** a game's `transition_test` and `fade_seconds` 0.5, **when** a
+  warp uses `test`, **then** the next map is built, the transition covers
+  for 0.5 s, the cover is said, then it uncovers and leaves no screen.
+
+Tests: `tests/maps/maps_test.gd::test_the_named_transition_covers_then_uncovers_with_the_configured_length`
+
+### MAP-020 An unknown transition is logged and the warp happens without one
+
+- **Given** no `transition_spiral`, **when** a warp uses `spiral`,
+  **then** an error names it and the player is in the new map.
+
+Tests: `tests/maps/maps_test.gd::test_an_unknown_transition_is_logged_and_the_warp_still_happens`
+
+### MAP-021 The fade goes to black over its length, at once with none, and takes every key meanwhile
+
+- **Given** a fade of 0.1 s, **when** it covers, **then** it is partly
+  black, then wholly; uncovering, back to clear.
+- **Given** a fade of 0 s, **when** it covers, **then** it is black at
+  once.
+
+Tests: `tests/maps/fade_transition_test.gd::test_cover_and_uncover_fade_over_time`,
+`tests/maps/fade_transition_test.gd::test_with_no_length_the_fade_is_instant`,
+`tests/maps/fade_transition_test.gd::test_a_transition_swallows_input`
+
+### MAP-022 The dissolve, with no picture to read, never waits for one
+
+- **Given** no renderer, **when** the dissolve covers and uncovers,
+  **then** both end and it is clear.
+
+Tests: `tests/events/transfers_test.gd::test_the_dissolve_keeps_no_picture_without_a_renderer_and_never_waits_for_one`
+
+## Maps kept read
+
+### MAP-023 The maps read last stay read: going back to one reads no file, the map built fresh
+
+The `map` config's `kept_maps` says how many; 0 keeps none.
+
+- **Given** the town left for the house, **when** the player goes back,
+  **then** neither file is read again and the town is a new instance.
+- **Given** `kept_maps` 1, **when** the player goes town, house, town,
+  **then** only the map read last stays read.
+
+Tests: `tests/maps/maps_test.gd::test_a_map_left_stays_read_and_comes_back_fresh`,
+`tests/maps/maps_test.gd::test_kept_maps_says_how_many_maps_stay_read`,
+`tests/maps/maps_test.gd::test_no_map_stays_read_with_kept_maps_0`
+
+Why: the reference reads a map's file at each warp, reusing only the
+maps its links already show. A map of Studio's sample costs 55 to 90 ms
+to read against 10 to 20 to build: the engine keeps the scenes.
+
+### MAP-024 A map can be read ahead in the background, then the maps it links to, not theirs
+
+A warp to it reads no file; one that comes before the read is over
+takes it. Nothing is read for an unknown map, nor with `kept_maps` 0.
+
+- **Given** the player in the town, **when** the house is read ahead,
+  **then** it is read without being shown or said; the warp to it then
+  shows it.
+- **Given** the house being read ahead, **when** the player goes to it at
+  once, **then** the warp takes the read and nothing is logged.
+- **Given** an island linked to a route and a beach, the route linked to
+  a field, **when** the island is read ahead, **then** the island, the
+  route and the beach are read, the field is not.
+
+Tests: `tests/maps/maps_test.gd::test_prepare_reads_a_map_ahead_without_showing_it`,
+`tests/maps/maps_test.gd::test_a_warp_takes_a_map_still_being_read_ahead`,
+`tests/maps/linked_maps_test.gd::test_prepare_reads_the_maps_its_target_links_to_but_not_theirs`,
+`tests/maps/maps_test.gd::test_prepare_does_nothing_for_an_unknown_map`,
+`tests/maps/maps_test.gd::test_prepare_does_nothing_with_kept_maps_0`
+
+### MAP-025 No map read is left in Godot's threads once the maps service goes
+
+- **Given** a map being read ahead, or neighbours loading, **when** the
+  maps service is let go, **then** no read is left under way.
+
+Tests: `tests/maps/maps_test.gd::test_a_map_read_ahead_by_a_service_dropped_leaves_no_load_behind`,
+`tests/maps/linked_maps_test.gd::test_maps_dropped_during_background_loading_leave_no_load_behind`
+
+## The map config
+
+### MAP-026 An impossible value of the `map` config is reported and reset
+
+A tile size below 1, a negative length or `kept_maps`; layer lists of
+different lengths, empty, or with a layer outside 1–32. By default, two
+levels: the ground (layers 1 and 4) and a bridge's deck (2 and 5).
+
+- **Given** a `tile_size` 0, a `fade_seconds` −1 and a `kept_maps` −2,
+  **when** the config is read, **then** three problems are reported and
+  the values are 16, 0 and 0.
+- **Given** solid layers `[1, 2]` and edge layers `[4]`, **when** the
+  config is read, **then** a problem is reported and both lists keep their
+  defaults.
+
+Tests: `tests/maps/map_test.gd::test_map_config_resets_impossible_values`,
+`tests/maps/map_test.gd::test_map_config_needs_one_solid_and_one_edge_layer_from_1_to_32_per_level`
+
+## Linked maps
+
+### MAP-027 A map's neighbours are shown against its sides, shifted by their offsets
+
+Only one ring: the neighbours of a neighbour are not shown.
+
+- **Given** a 4×4 hub linked on each side to a map of another size, with
+  offsets, **when** the player goes to the hub, **then** the hub is at the
+  origin and each neighbour against its side, shifted by its offset.
+
+Tests: `tests/maps/linked_maps_test.gd::test_neighbours_are_placed_against_each_side_with_their_offset`
+
+### MAP-028 Neighbours are full maps: they run as the current map does
+
+- **Given** the hub and its four neighbours, **when** they are shown,
+  **then** each processes.
+
+Tests: `tests/maps/linked_maps_test.gd::test_neighbours_run_like_the_current_map`
+
+### MAP-029 The maps' host is y-sorted: between maps, the lower one draws on top
+
+- **Given** the engine started, **when** its map host is looked at,
+  **then** it is y-sorted.
+
+Tests: `tests/core/wildgrass_test.gd::test_the_map_host_is_y_sorted_so_the_lower_map_draws_on_top`
+
+### MAP-030 A position is in the map shown there, edges included; a map with no size covers everything
+
+- **Given** the hub, **when** the map at (63.9, 63.9), (64, 0) and
+  (15.9, −0.1) is asked, **then** the hub, its east neighbour, and none.
+- **Given** a room with no size, **when** the map at (−5000, 9000) is
+  asked, **then** the room; with no map shown, none.
+
+Tests: `tests/maps/linked_maps_test.gd::test_map_at_finds_the_map_under_a_position_edges_included`,
+`tests/maps/linked_maps_test.gd::test_a_map_without_size_covers_everything_and_nothing_without_a_map`
+
+### MAP-031 Walking across a seam makes the neighbour current, with no transition nor arrival
+
+The traveller keeps its place on screen; no map moves.
+
+- **Given** the player on a route linked south to an island, **when**
+  they end a step inside the island, **then** the island is current, the
+  traveller in its entities at the same place, the zone change and the
+  map change are said, and nothing arrives.
+
+Tests: `tests/maps/linked_maps_test.gd::test_crossing_makes_the_neighbour_current_with_no_warp`,
+`tests/maps/linked_maps_test.gd::test_is_crossing_tells_a_crossing_from_a_warp`
+
+### MAP-032 A camera on the traveller shows the right view right after a crossing
+
+- **Given** a camera under the traveller, **when** it crosses into the
+  island, **then** the camera is centred on it at once.
+
+Tests: `tests/maps/linked_maps_test.gd::test_a_camera_on_the_traveller_shows_the_right_view_right_after_crossing`,
+`tests/maps/linked_maps_test.gd::test_the_traveller_leaves_and_reenters_the_tree_when_crossing`
+
+### MAP-033 After a crossing, the maps shown that stay neighbours are kept, the others freed, the missing ones loaded in the background
+
+- **Given** the route with the island and a field as neighbours, **when**
+  the player crosses into the island, **then** the route stays, the field
+  is left and freed, and the beach loads in the background, then is shown
+  against the island.
+- **Given** a crossing done, **when** the player crosses back, **then**
+  the route on screen is current again.
+
+Tests: `tests/maps/linked_maps_test.gd::test_crossing_keeps_shared_neighbours_frees_the_others_and_loads_the_missing_in_the_background`,
+`tests/maps/linked_maps_test.gd::test_crossing_back_and_forth_reuses_the_maps_on_screen`
+
+### MAP-034 Nothing crosses inside the map, off every map, with no traveller, or during a warp
+
+- **Given** the player on the route, **when** a crossing is asked inside
+  the route, off every map, during a warp, and with no traveller,
+  **then** none happens and the route stays current.
+
+Tests: `tests/maps/linked_maps_test.gd::test_cross_does_nothing_inside_the_map_off_every_map_without_traveller_or_during_a_warp`
+
+### MAP-035 A warp to a neighbour shows it fresh at the origin, with fresh neighbours
+
+- **Given** the island shown as the route's neighbour, **when** the
+  player warps to the island, **then** every map shown is left, the island
+  is a new instance at the origin, and it, the route and the beach are
+  loaded.
+
+Tests: `tests/maps/linked_maps_test.gd::test_a_warp_shows_the_target_at_the_origin_with_fresh_neighbours_and_runs_their_hooks`
+
+### MAP-036 A warp, or the maps' host gone, ends the neighbours' loading quietly
+
+- **Given** neighbours loading after a crossing, **when** the player warps
+  elsewhere, **then** the loading ends, unsaid, and the beach is never
+  shown.
+- **Given** neighbours loading, **when** the host is freed, or leaves the
+  game before they are read, **then** the loading ends, unsaid, and no
+  read is left under way.
+
+Tests: `tests/maps/linked_maps_test.gd::test_a_warp_during_background_loading_drops_it`,
+`tests/maps/linked_maps_test.gd::test_a_host_freed_once_its_neighbours_are_read_ends_the_loading_quietly`,
+`tests/maps/linked_maps_test.gd::test_a_host_that_leaves_before_its_neighbours_are_read_ends_the_loading_at_once`
+
+## Links in error
+
+### MAP-037 A map with links but no size is shown alone
+
+- **Given** a town linked north with no size, **when** it is shown,
+  **then** it has no neighbour and an error says so.
+
+Tests: `tests/maps/linked_maps_test.gd::test_links_without_a_size_show_the_map_alone`
+
+### MAP-038 An empty link, a map linked to itself, or a map linked twice is logged; its first link is kept
+
+- **Given** a town with an empty link, a link to itself and two links to
+  `north`, **when** it is shown, **then** only the first `north` is, and
+  each fault is logged.
+
+Tests: `tests/maps/linked_maps_test.gd::test_empty_self_and_repeated_links_are_ignored`
+
+### MAP-039 A neighbour unknown or with no size leaves its side closed
+
+- **Given** a town linked to `nowhere` and to a map with no size,
+  **when** it is shown, **then** neither is shown and both are logged.
+- **Given** an unknown map met while loading after a crossing, **when**
+  the loading runs, **then** it is logged and the loading still ends.
+
+Tests: `tests/maps/linked_maps_test.gd::test_an_unknown_or_sizeless_neighbour_leaves_its_side_closed`,
+`tests/maps/linked_maps_test.gd::test_an_unknown_map_found_while_crossing_is_logged_and_loading_still_ends`
+
+### MAP-040 A link not given back, or with another offset, is shown with a warning
+
+Each map declares its own links: the link back is never guessed.
+
+- **Given** a town linked to a map that does not link back, and to one
+  whose offset disagrees, **when** it is shown, **then** both are shown
+  and each gets a warning.
+
+Tests: `tests/maps/linked_maps_test.gd::test_a_link_that_does_not_come_back_or_disagrees_is_shown_with_a_warning`
+
+### MAP-041 Overlapping neighbours are shown with a warning; the first one owns the overlap
+
+- **Given** a wide neighbour north and a tall one east that overlap,
+  **when** the town is shown, **then** a warning names them and a position
+  in both is the wide one's.
+
+Tests: `tests/maps/linked_maps_test.gd::test_overlapping_neighbours_are_shown_with_a_warning_and_the_first_wins`
+
+## Tiles: what blocks
+
+### MAP-042 Cells are world cells of the configured tile size
+
+Linked maps share them; each question goes to the map shown there.
+
+- **Given** 16-pixel tiles, **when** the cells of (15.9, 16) and
+  (−0.1, −16.1) are asked, **then** (0, 1) and (−1, −2).
+
+Tests: `tests/tiles/tiles_test.gd::test_cells_are_world_cells_of_the_configured_size`
+
+### MAP-043 A tile's collision polygon blocks its cell; outside every map is solid
+
+- **Given** a wall at (1, 1) and ground at (2, 1), **when** they are
+  asked, **then** the wall's cell is solid, the ground's is not, and a
+  cell outside every map is.
+
+Tests: `tests/tiles/tiles_test.gd::test_a_solid_polygon_blocks_its_cell_and_outside_every_map_is_solid`
+
+### MAP-044 A tile blocks exactly where Godot's physics would, however big, flipped or turned
+
+- **Given** a tree tile of several cells, **when** the cells around it
+  are asked, **then** exactly those its polygon covers are solid.
+- **Given** a half-blocking tile in every flip and turn, **when** each
+  quarter of it is asked, **then** the answer is Godot's physics' answer.
+
+Tests: `tests/tiles/tiles_test.gd::test_a_tile_of_several_cells_blocks_the_cells_its_polygon_covers`,
+`tests/tiles/tiles_test.gd::test_flipped_and_turned_tiles_block_exactly_where_godot_physics_does`
+
+Why: the engine reads the polygons from the TileSet, not the physics
+server, so the answer is right as soon as a map is built, neighbours
+loading in the background included.
+
+### MAP-045 Every tile layer blocks, whatever its z-index, unless disabled or its collisions off
+
+- **Given** walls on a layer at z-index 7, a disabled layer and one with
+  collisions off, **when** their cells are asked, **then** only the first
+  is solid.
+
+Tests: `tests/tiles/tiles_test.gd::test_every_enabled_colliding_layer_blocks_whatever_its_z_index`
+
+### MAP-046 An edge stands between two cells, seen from either side, and blocks neither cell
+
+- **Given** a tile with an edge along its top, **when** it is asked,
+  **then** there is an edge above it and below the cell above, none on its
+  other sides, and the cell is not solid.
+
+Tests: `tests/tiles/tiles_test.gd::test_an_edge_stands_between_two_cells_seen_from_either_side`
+
+### MAP-047 A step needs a cell in a map, not solid, with no edge on the way
+
+- **Given** a wall and an edge, **when** steps are asked into the wall,
+  across the edge, off the map, and onto free ground, **then** only the
+  last is allowed.
+
+Tests: `tests/tiles/tiles_test.gd::test_can_step_needs_a_map_no_solid_and_no_edge`
+
+### MAP-048 A game has the last word on each step
+
+The hook `can_step` gets the answer, the cell, the direction, the level
+and the walker.
+
+- **Given** a game's hook that turns the answer around, **when** a step
+  into water is asked, **then** it is allowed, and the hook was given the
+  walker.
+
+Tests: `tests/tiles/tiles_test.gd::test_the_can_step_hook_has_the_last_word`
+
+### MAP-049 A direction other than up, down, left or right, or an unknown level, is logged and refused
+
+- **Given** a diagonal direction, no direction, level 2 and level −1,
+  **when** each is asked, **then** each is refused (solid, no step) and
+  logged.
+
+Tests: `tests/tiles/tiles_test.gd::test_bad_directions_and_unknown_levels_are_logged_and_refused`
+
+### MAP-050 A neighbour answers for its own cells; a side with no map is a wall
+
+- **Given** a map with a neighbour east, **when** cells across the seam
+  and off every map are asked, **then** the neighbour's wall blocks, the
+  seam is crossed, and no step leaves the maps.
+
+Tests: `tests/tiles/tiles_test.gd::test_a_neighbour_answers_for_its_own_cells_and_a_missing_one_is_a_wall`
+
+### MAP-051 A layer of bigger tiles is read in its own grid
+
+- **Given** a layer of 32-pixel tiles over 16-pixel cells, **when** the
+  cells under one of its walls are asked, **then** each is solid, and its
+  data reaches each.
+
+Tests: `tests/tiles/tiles_test.gd::test_a_layer_with_bigger_tiles_is_read_in_its_own_grid`
+
+### MAP-052 A cell changed is seen at the next frame, or at once when the game says so
+
+- **Given** a wall erased and another drawn, **when** the next frame
+  comes, **then** the cells answer as drawn; a tile whose polygons are
+  removed no longer blocks.
+- **Given** a counter turned into a wall in code, **when** the game says
+  the layers changed, **then** the wall is seen in the same frame.
+
+Tests: `tests/tiles/tiles_test.gd::test_a_cell_changed_on_a_layer_is_seen_once_the_layer_says_so`,
+`tests/dialogue/interaction_test.gd::test_a_counter_reaches_the_cell_beyond_and_a_wall_does_not`
+
+## Tiles: levels and bridges
+
+### MAP-053 A bridge is walked up its ramp, over its deck, and down again
+
+- **Given** a deck with a ramp at each end, **when** the player walks
+  over it either way, **then** they are on level 1 from the first ramp to
+  the last, and back on the ground after.
+
+Tests: `tests/tiles/tiles_test.gd::test_a_bridge_is_crossed_up_the_ramp_over_the_deck_and_down_again`
+
+### MAP-054 On a deck, its railings block and there is no walking on air
+
+- **Given** the player on the deck, **when** they step off its side, or
+  anywhere a cell has no deck, **then** it is refused.
+
+Tests: `tests/tiles/tiles_test.gd::test_on_the_deck_the_railings_block_and_there_is_no_walking_on_air`
+
+### MAP-055 Under a bridge, only the ground counts
+
+- **Given** water under the deck and a path crossing under it, **when**
+  the player walks on the ground, **then** the water blocks and the path
+  goes under the deck.
+
+Tests: `tests/tiles/tiles_test.gd::test_under_the_bridge_only_the_ground_counts`
+
+### MAP-056 A ramp is entered from any open side and left the same way
+
+Its railings keep out who comes from a railed side.
+
+- **Given** an open ramp, **when** the player steps on it from the side
+  and back off, **then** they go up to level 1 and down to the ground.
+- **Given** a railed ramp, **when** the player comes from its side,
+  **then** it is refused; from its end, they go up.
+
+Tests: `tests/tiles/tiles_test.gd::test_a_ramp_entered_from_the_side_can_be_left_the_same_way`,
+`tests/tiles/tiles_test.gd::test_the_railings_of_a_ramp_keep_out_who_comes_from_its_side`
+
+## Tiles: data
+
+### MAP-057 A cell's tile data is the first tile's from the top that sets it
+
+A value other than the layer's default sets it; a tile that `covers`
+hides the data below; with no TileSet holding that data, it is null.
+
+- **Given** a flower over sand, **when** the cell's `sand` is asked,
+  **then** it is true.
+- **Given** a jetty that covers, over water, **when** the cell's `water`
+  is asked, **then** it is false.
+
+Tests: `tests/tiles/tiles_test.gd::test_data_comes_from_the_first_tile_from_the_top_that_sets_it`
+
+### MAP-058 The top is the highest effective z-index, then the last in the tree
+
+- **Given** a jetty under a node of z-index 3 and sand on a layer of
+  z-index 2, **when** the cell's `sand` is asked, **then** it is false:
+  the jetty is on top.
+
+Tests: `tests/tiles/tiles_test.gd::test_the_top_is_the_highest_effective_z_index_then_the_last_in_the_tree`
