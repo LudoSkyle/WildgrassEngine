@@ -45,6 +45,11 @@ jobs:
       - name: Check the wiki's pages
         run: python3 tools/check_wiki.py
 
+      # The spec's pages (docs/spec/) against the tests: each requirement
+      # cites a test, and each test cited exists (CONTRIBUTING.md, Docs).
+      - name: Check the spec's pages
+        run: python3 tools/check_spec.py
+
       - name: Cache Godot
         id: godot-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

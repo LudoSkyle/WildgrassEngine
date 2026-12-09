@@ -1,0 +1,610 @@
+# Trainers
+
+This page states what the engine does for trainers today, and why where it
+differs from the reference. How to use them: the wiki's
+[Add a trainer](../wiki/Add-a-trainer.md). How they are built:
+[the design, step 7](../design/33-battles.md#step-7--trainers).
+
+## The trainer
+
+### TRN-001 A trainer is found by its id
+
+- **Given** Joey registered by the game and Lucie given by a source,
+  **when** the catalog is asked for each and for `nobody`, **then** Joey
+  and Lucie are found and `nobody` is not.
+
+Tests: `tests/battle/trainer_battle_test.gd::test_a_trainer_registered_or_from_a_source_is_found_an_unknown_one_is_null`
+
+### TRN-002 Its party is made fresh for each battle
+
+A level range is drawn again each time; a range upside down gives its
+lowest level; a species the game lacks is left out.
+
+- **Given** a trainer with a Pokémon of levels 1 to 100, **when** its party
+  is made twenty times, **then** each time is a new Pokémon and the levels
+  differ.
+
+Tests: `tests/battle/trainer_battle_test.gd::test_its_party_is_made_fresh_each_battle_a_range_drawn_again_an_unknown_species_left_out`
+
+## Starting
+
+### TRN-003 No battle starts against a trainer that cannot fight, or with a party that cannot
+
+An unknown trainer, one with no Pokémon, or a player with no Pokémon able
+to fight: `start_trainer` answers `&""`, nothing is shown or played.
+
+- **Given** a player whose only Pokémon fainted, **when** Joey's battle is
+  started, **then** it answers `&""` and no battle screen opens.
+
+Tests: `tests/battle/trainer_screen_test.gd::test_no_battle_against_an_unknown_trainer_one_with_no_pokemon_nor_with_no_able_party`
+
+### TRN-004 The player cannot run from a trainer
+
+Neither by Run, Run Away, nor a Poké Doll.
+
+- **Given** a trainer's battle, **when** the player chooses Run, **then**
+  it is refused (`wg.battle.no_running`) and the turn is not played.
+
+Tests: `tests/battle/flee_test.gd::test_no_running_from_a_trainer_nor_when_not_allowed`,
+`tests/battle/abilities_hooks_test.gd::test_run_away_still_can_t_run_from_a_trainer`,
+`tests/battle/battle_items_test.gd::test_a_poke_doll_runs_away_at_once_never_from_a_trainer`
+
+### TRN-005 A ball thrown at a trainer's Pokémon is blocked and given back
+
+- **Given** a trainer's battle, **when** the player throws a Poké Ball,
+  **then** it is blocked and stays in the bag.
+
+Tests: `tests/battle/catch_test.gd::test_blocked_by_a_trainer_a_species_never_caught_or_the_flag_the_ball_back`
+
+### TRN-006 A trainer's Pokémon gives half more experience
+
+- **Given** a trainer's Pokémon knocked out, **when** the experience is
+  shared, **then** each share is × 1.5 a wild one's.
+
+Tests: `tests/battle/experience_test.gd::test_a_trainer_s_foe_gives_half_more`
+
+## Its words
+
+### TRN-007 It challenges, then sends out its first Pokémon, then the player's comes
+
+- **Given** Youngster Joey's battle, **when** it starts, **then** "You are
+  challenged by Youngster Joey!", "Youngster Joey sent out Flamon!", then
+  the player's "Go!".
+
+Tests: `tests/battle/trainer_battle_test.gd::test_it_challenges_then_sends_out_its_first_pokemon_then_the_player_s_comes`,
+`tests/battle/trainer_screen_test.gd::test_won_its_words_heard_and_its_money_in_the_bag`
+
+### TRN-008 Its next Pokémon comes at the end of the turn, with the same line as the first
+
+The line names its class and its name each time.
+
+- **Given** its first Pokémon knocked out, **when** the turn ends, **then**
+  its next comes with "Youngster Joey sent out Aquamon!".
+
+Tests: `tests/battle/trainer_battle_test.gd::test_its_next_pokemon_comes_at_the_end_of_the_turn_sent_out_with_its_words`,
+`tests/battle/trainer_screen_test.gd::test_its_first_pokemon_down_the_player_is_asked_to_switch_yes_then_the_party`,
+`tests/studio/trainer_words_test.gd::test_a_trainer_s_words_name_its_class_and_name_said_for_one_in_french`
+
+Why: the reference says the class at the start only, then the name alone;
+the main games say both each time. Chosen by Ludovic, 2026-12-08.
+
+### TRN-009 A trainer's battle with no trainer says a wild Pokémon's words
+
+A battle set up by hand as a trainer's, with no trainer: the wild
+Pokémon's appearance, its next foe unsaid, no money.
+
+- **Given** a setup of kind `trainer` with no trainer, **when** it starts,
+  **then** a wild Pokémon's appearance is said, and nothing of a
+  trainer at the end.
+
+Tests: `tests/battle/trainer_battle_test.gd::test_a_trainer_s_battle_with_no_trainer_says_a_wild_one_s_words`,
+`tests/battle/trainer_battle_test.gd::test_with_no_trainer_the_next_foe_comes_unsaid`
+
+### TRN-010 In a Studio project, its words are Studio's lines
+
+Each line names its class and its name; a French line written for
+several trainers is said for one.
+
+- **Given** Studio's lines, **when** Gamin Farouk sends out Rattata in
+  French, **then** "Gamin Farouk envoie un Rattata !".
+
+Tests: `tests/studio/trainer_words_test.gd::test_a_trainer_s_words_name_its_class_and_name_said_for_one_in_french`
+
+Why: the reference has other lines for a trainer with no class, which
+leave the Pokémon's name out; the engine has one line for each.
+
+## The end
+
+### TRN-011 Won, it is defeated, says its won text, then the money is given
+
+- **Given** Joey beaten, **when** the battle ends, **then** "You defeated
+  Youngster Joey!", its `won_text`, then "Red received $140 for winning!".
+
+Tests: `tests/battle/trainer_battle_test.gd::test_won_it_is_defeated_says_its_words_and_gives_its_money_by_its_last_level`,
+`tests/battle/trainer_screen_test.gd::test_won_its_words_heard_and_its_money_in_the_bag`
+
+### TRN-012 The money won is its money × the level of its Pokémon last on the field
+
+- **Given** a trainer of money 20 whose last Pokémon is level 7, **when**
+  it is beaten, **then** the player gets 140.
+
+Tests: `tests/battle/trainer_battle_test.gd::test_won_it_is_defeated_says_its_words_and_gives_its_money_by_its_last_level`
+
+### TRN-013 A prize item doubles the money when its holder met a foe
+
+The `battle` config's `prize_items` (Amulet Coin, Luck Incense); one held
+by a Pokémon that stayed on the bench counts for nothing.
+
+- **Given** the player's first Pokémon holding an Amulet Coin, **when** a
+  trainer of money 10 and level 5 is beaten, **then** the player gets 100.
+- **Given** the Amulet Coin held by a Pokémon on the bench, **when** the
+  same trainer is beaten, **then** the player gets 50.
+
+Tests: `tests/battle/trainer_battle_test.gd::test_a_prize_item_held_by_one_that_met_a_foe_doubles_the_money_not_one_on_the_bench`
+
+### TRN-014 The money won stops at the bag's most
+
+- **Given** a bag 20 below the `bag` config's `max_money`, **when** a
+  trainer giving 50 is beaten, **then** the bag holds `max_money`.
+
+Tests: `tests/battle/trainer_screen_test.gd::test_the_money_won_stops_at_the_bag_s_most`
+
+Why: the reference adds the money with no limit; the main games have one.
+Chosen by Ludovic, 2026-12-08.
+
+### TRN-015 No money says no money line; an empty text says nothing
+
+- **Given** a trainer of money 0 and no `won_text`, **when** it is beaten,
+  **then** "You defeated Youngster Joey!" is the last line.
+
+Tests: `tests/battle/trainer_battle_test.gd::test_no_money_no_words_of_it_nor_a_text_left_empty`,
+`tests/battle/trainer_battle_test.gd::test_lost_it_says_its_text_and_gives_no_money`
+
+### TRN-016 Lost, it says its lost text, then the player pays the winner and blacks out
+
+- **Given** the player's last Pokémon knocked out by Joey, **when** the
+  battle ends, **then** its `lost_text`, "Red has no more Pokémon that can
+  fight!", "Red gave $40 to the winner...", "Red blacked out!".
+
+Tests: `tests/battle/trainer_battle_test.gd::test_lost_it_says_its_text_and_gives_no_money`,
+`tests/battle/trainer_screen_test.gd::test_lost_its_text_then_the_player_gives_money_to_the_winner_and_blacks_out`
+
+### TRN-017 A battle that may be lost ends on its lost text alone
+
+`can_lose`: no money taken, the party left as the battle left it.
+
+- **Given** Joey's battle with `can_lose`, **when** the player loses,
+  **then** its `lost_text` is the last line and the money is untouched.
+
+Tests: `tests/battle/trainer_screen_test.gd::test_lost_when_it_may_be_its_text_alone_nothing_taken`
+
+## The screen and its musics
+
+### TRN-018 Its picture comes for the challenge, leaves for its Pokémon, and comes back at the end
+
+Back before its last words, won or lost. No picture, nothing shows.
+
+- **Given** Joey with a picture, **when** he is beaten, **then** his
+  picture shows for the challenge, is gone while his Pokémon fights, and
+  shows again for "You defeated Youngster Joey!".
+
+Tests: `tests/battle/trainer_screen_test.gd::test_its_picture_comes_says_its_challenge_leaves_and_comes_back_once_beaten`,
+`tests/battle/trainer_screen_test.gd::test_lost_its_picture_comes_back_before_its_text`,
+`tests/battle/trainer_screen_test.gd::test_a_trainer_with_no_picture_shows_none`,
+`tests/battle/trainer_battle_test.gd::test_its_picture_comes_back_before_its_last_words_won_or_lost_none_without_a_trainer`
+
+### TRN-019 The party balls show while the player chooses, in a trainer's battle only
+
+Six a side: fine, a status, fainted, or none (an empty place, an egg).
+
+- **Given** a trainer's battle, **when** the player chooses an action,
+  **then** the party balls show, and not otherwise nor in a wild battle.
+
+Tests: `tests/battle/trainer_screen_test.gd::test_the_party_balls_show_while_the_player_chooses_in_a_trainer_s_battle_only`,
+`tests/battle/trainer_screen_test.gd::test_each_party_ball_shows_none_fainted_a_status_or_fine`
+
+### TRN-020 Its battle's music is the one asked, else the trainer's, else `trainer_battle`
+
+- **Given** `start_trainer` asked for `duel`, **when** the battle plays,
+  **then** `duel`; asked for none, the trainer's `music`; none, the
+  `audio` config's `trainer_battle`.
+
+Tests: `tests/battle/trainer_screen_test.gd::test_its_musics_the_battle_s_own_else_the_trainer_s`,
+`tests/battle/trainer_screen_test.gd::test_its_battle_plays_the_trainer_battle_music_then_the_trainer_victory_one`,
+`tests/battle/trainer_event_test.gd::test_its_music_plays_for_its_battle`
+
+### TRN-021 Won, the trainer's victory music plays, else `trainer_victory`
+
+- **Given** a trainer with no `won_music`, **when** it is beaten, **then**
+  `trainer_victory` plays, not `wild_victory`.
+
+Tests: `tests/battle/trainer_screen_test.gd::test_its_battle_plays_the_trainer_battle_music_then_the_trainer_victory_one`,
+`tests/battle/trainer_screen_test.gd::test_its_musics_the_battle_s_own_else_the_trainer_s`
+
+Why: the reference plays the wild victory music there: its line for the
+trainer's is never reached. Chosen by Ludovic, 2026-12-08.
+
+### TRN-022 Lost, its lost music plays once as the player's last Pokémon faints
+
+With none, the battle's music goes on.
+
+- **Given** Joey with a `lost_music`, **when** the player's last Pokémon
+  faints after his, **then** his lost music plays once, after both.
+
+Tests: `tests/battle/trainer_screen_test.gd::test_lost_its_lost_music_plays_as_the_last_pokemon_faints_none_the_battle_s_goes_on`,
+`tests/battle/trainer_screen_test.gd::test_its_lost_music_plays_once_as_the_player_s_last_pokemon_faints_after_the_foe_s`
+
+### TRN-023 In a Studio project, the trainers' musics are Studio's sound design's
+
+- **Given** Studio's `baseTrainerBattle` and `baseTrainerDefeatBattle`,
+  **when** the project is read, **then** they are `trainer_battle` and
+  `trainer_victory`.
+
+Tests: `tests/studio/trainer_words_test.gd::test_a_trainer_s_battle_and_victory_musics_are_studio_s_sound_design_s`
+
+## "Will you switch your Pokémon?"
+
+### TRN-024 Its Pokémon knocked out, the player is asked to switch before its next comes
+
+Yes opens the party; no, or the party closed, keeps the player's Pokémon.
+The player's switch comes first, then the trainer's. No turn is played
+meanwhile.
+
+- **Given** Joey's first Pokémon knocked out at the end of a turn, **when**
+  the player says yes and picks Aquamon, **then** Plainmon comes back,
+  Aquamon comes out, then Joey's next Pokémon.
+
+Tests: `tests/battle/trainer_battle_test.gd::test_its_pokemon_knocked_out_the_player_is_asked_to_switch_before_its_next_comes`,
+`tests/battle/trainer_battle_test.gd::test_switching_the_player_s_pokemon_comes_first_then_the_trainer_s`,
+`tests/battle/trainer_screen_test.gd::test_its_first_pokemon_down_the_player_is_asked_to_switch_yes_then_the_party`,
+`tests/battle/trainer_screen_test.gd::test_no_or_the_party_cancelled_its_pokemon_comes_the_player_s_stays`
+
+### TRN-025 A Pokémon that cannot come answers nothing, and the question stays
+
+- **Given** the question asked, **when** the player picks an egg or a
+  fainted Pokémon, **then** nothing happens and the question is still
+  asked.
+
+Tests: `tests/battle/trainer_battle_test.gd::test_a_pokemon_that_cannot_come_answers_nothing_the_question_still_asked`
+
+### TRN-026 No question with the battle style Set, no trainer, no other able Pokémon, or the player's own down
+
+- **Given** the `battle_style` option on Set, **when** the trainer's
+  Pokémon is knocked out, **then** its next comes with no question.
+- **Given** the player's Pokémon knocked out in the same turn, **when** the
+  turn ends, **then** the trainer's comes, then the player is asked for
+  its replacement.
+
+Tests: `tests/battle/trainer_battle_test.gd::test_no_switch_asked_with_the_style_set_no_trainer_no_other_able_or_its_own_down`,
+`tests/battle/trainer_screen_test.gd::test_the_battle_style_set_asks_nothing`
+
+### TRN-027 In a Studio project, the battle style option's words are Studio's
+
+- **Given** Studio's option lines, **when** the options are shown in
+  French, **then** "Style de combat", "Choix", "Défini".
+
+Tests: `tests/studio/trainer_words_test.gd::test_the_battle_style_option_s_words_are_studio_s`
+
+## Its AI
+
+### TRN-028 A trainer's AI level is its trainer's, from 0 to 7; a battle with no trainer is level 0
+
+The `battle` config's `ai_levels` says what each level sees and may do; a
+game may change it.
+
+- **Given** a trainer of AI 12, **when** its level is read, **then** 7;
+  with no trainer, 0.
+
+Tests: `tests/battle/battle_ai_test.gd::test_its_level_is_its_trainer_s_from_0_to_7_and_0_without_one`
+
+### TRN-029 Level 0, the wild Pokémon's, draws one usable move as before the AI
+
+The same draw: a seeded battle plays as it did.
+
+- **Given** a wild Pokémon with four moves, **when** it chooses forty
+  times, **then** each move is the one a single draw over its usable moves
+  gives.
+
+Tests: `tests/battle/battle_ai_test.gd::test_the_wild_ai_draws_one_of_its_usable_moves_as_before_the_ai`
+
+### TRN-030 A trainer never chooses a move whose procedure the engine lacks
+
+None left: Struggle. A wild Pokémon keeps them.
+
+- **Given** a trainer's Pokémon knowing Tackle and a move with no
+  procedure, **when** it chooses, **then** always Tackle.
+
+Tests: `tests/battle/battle_ai_test.gd::test_a_trainer_never_chooses_a_move_without_its_procedure_none_left_struggle`
+
+Why: the reference never picks a move it cannot play; a wild Pokémon keeps
+its draw among all its moves while procedures are missing.
+
+### TRN-031 Each level weighs its moves as the reference's
+
+Level 1 the power, 2 the effectiveness and the same type's bonus (a move
+that cannot touch its target weighs nothing), 3 the kind of move (its
+user's raw attack over the target's defense); the power curve is fitted
+once on the game's own damaging moves.
+
+- **Given** Tackle and Earthquake, **when** a level 0 trainer chooses,
+  **then** either; at level 1, Earthquake.
+
+Tests: `tests/battle/battle_ai_test.gd::test_level_1_weighs_the_power_level_0_does_not`,
+`tests/battle/battle_ai_test.gd::test_level_2_weighs_the_effectiveness_and_same_type_bonus`,
+`tests/battle/battle_ai_test.gd::test_a_move_that_cannot_touch_its_target_weighs_nothing_from_level_2`,
+`tests/battle/battle_ai_test.gd::test_no_target_weighs_1_a_weighing_may_leave_the_effectiveness_out`,
+`tests/battle/battle_ai_test.gd::test_level_3_weighs_the_kind_its_raw_attack_over_the_target_s_defense`,
+`tests/battle/battle_ai_test.gd::test_the_power_curve_is_the_game_s_damaging_moves_median_and_spread`,
+`tests/battle/battle_ai_test.gd::test_the_power_curve_leaves_the_max_and_z_moves_out_and_is_fitted_once`,
+`tests/battle/battle_ai_test.gd::test_the_power_curve_s_spread_is_20_at_least`
+
+### TRN-032 The heaviest move is chosen; moves weighing the same are drawn
+
+One heaviest takes no draw.
+
+- **Given** two moves of the same weight, **when** a trainer chooses forty
+  times, **then** both come.
+
+Tests: `tests/battle/battle_ai_test.gd::test_moves_weighing_the_same_are_drawn_one_heaviest_takes_no_draw`
+
+### TRN-033 A status move whose status can no longer work weighs less, at every level
+
+- **Given** a player's Pokémon already paralysed, **when** a wild Pokémon
+  weighs Thunder Wave, **then** from 0.15 to 0.5, and Tackle is chosen.
+
+Tests: `tests/battle/battle_ai_test.gd::test_a_status_move_whose_status_cannot_work_weighs_a_quarter_drawn`,
+`tests/battle/battle_ai_test.gd::test_a_status_move_that_also_flinches_keeps_its_weight`
+
+### TRN-034 The procedures the engine has weigh their moves as the reference's
+
+Healing, Heal Bell, the walls, weather and terrain, multi-hit moves, Mean
+Look and Foresight.
+
+- **Given** a trainer's Pokémon at a quarter of its HP, **when** it weighs
+  Recover, **then** 1.5, and Recover is chosen.
+
+Tests: `tests/battle/battle_ai_test.gd::test_a_healing_move_weighs_the_hp_its_user_lacks_twice`,
+`tests/battle/battle_ai_test.gd::test_heal_bell_weighs_from_0_75_to_1_when_its_side_has_a_status`,
+`tests/battle/battle_ai_test.gd::test_a_wall_weighs_nothing_up_more_when_a_foe_has_a_move_it_weakens`,
+`tests/battle/battle_ai_test.gd::test_a_weather_or_terrain_move_weighs_0_8_low_when_on_more_with_its_item`,
+`tests/battle/battle_ai_test.gd::test_a_multi_hit_move_weighs_its_blows_from_level_3`,
+`tests/battle/battle_ai_test.gd::test_mean_look_and_foresight_weigh_low_on_a_target_that_has_them`
+
+Why: the reference weighs Reflect and Light Screen the wrong way round:
+low when every foe has a move they weaken. The engine weighs a wall low
+when no foe has one.
+
+### TRN-035 A game's weighing replaces the engine's from its level
+
+- **Given** a weighing registered at level 2 and another at 5, **when** a
+  level 4 trainer weighs the move, **then** the level 2 one counts.
+
+Tests: `tests/battle/battle_ai_test.gd::test_a_game_s_weighing_replaces_the_engine_s_from_its_level`
+
+### TRN-036 Below level 4, a trainer neither switches nor uses an item
+
+Its bag stays full.
+
+- **Given** a level 3 trainer with an X Attack, **when** it chooses,
+  **then** a move.
+
+Tests: `tests/battle/battle_ai_test.gd::test_its_level_is_its_trainer_s_from_0_to_7_and_0_without_one`,
+`tests/battle/battle_ai_test.gd::test_from_level_4_a_foe_whose_moves_do_nothing_switches_to_its_best_blow`,
+`tests/battle/battle_ai_test.gd::test_from_level_4_a_boost_from_its_trainer_s_bag_used_on_it_its_words_said`
+
+Why: as the reference: most of a route's trainers are level 1, and their
+bags stay full. Chosen by Ludovic, 2026-12-08.
+
+### TRN-037 From level 4, a trainer switches when its best move weighs no more than the danger
+
+The danger, at level 7: the best of the player's moves seen used on it.
+Not just out: one in 10, 4, then 2 by turns out, then always.
+Not when held, unless a Ghost. It withdraws its Pokémon with its class and
+name, then sends the other out.
+
+- **Given** a level 4 trainer whose moves do nothing to a Ghost, **when**
+  it chooses, **then** "Youngster Joey withdrew Plainmon!", then its
+  Pokémon with the best blow comes.
+
+Tests: `tests/battle/battle_ai_test.gd::test_from_level_4_a_foe_whose_moves_do_nothing_switches_to_its_best_blow`,
+`tests/battle/battle_ai_test.gd::test_a_foe_switches_only_when_its_best_move_weighs_no_more_than_the_danger`,
+`tests/battle/battle_ai_test.gd::test_a_foe_just_out_switches_one_in_10_4_2_by_turns_out_then_always`,
+`tests/battle/battle_ai_test.gd::test_a_held_foe_does_not_switch_a_ghost_does`
+
+Why: the reference's withdrawal says the name alone; the class is said
+each time (TRN-008).
+
+### TRN-038 From level 4, a trainer uses a boost from a copy of its bag
+
+Taken from the copy as it is chosen, so the trainer's bag is full again
+next battle. Said with the trainer's name alone. One that does nothing is
+lost, never given to the player's bag. The boost weighs less each turn
+since its Pokémon came out.
+
+- **Given** a level 4 trainer with one X Attack, **when** it uses it,
+  **then** "Joey used X Attack.", and next battle it has one again.
+
+Tests: `tests/battle/battle_ai_test.gd::test_from_level_4_a_boost_from_its_trainer_s_bag_used_on_it_its_words_said`,
+`tests/battle/battle_ai_test.gd::test_a_boost_weighs_less_each_turn_since_it_came_out_an_hp_item_twice_its_share`,
+`tests/battle/battle_ai_test.gd::test_an_item_its_trainer_lacks_or_that_would_do_nothing_is_not_used`,
+`tests/battle/trainer_screen_test.gd::test_its_trainer_uses_an_item_of_a_copy_of_its_bag_each_battle`
+
+Why: Studio's line with the class has no space between class and name in
+English; the line with the name alone is right.
+
+### TRN-039 From level 6, a trainer heals at a tenth of its HP, and cures its status
+
+The `battle` config's `ai_heal_threshold`; an HP item weighs twice the
+share it gives; a cure weighs by the status.
+
+- **Given** a level 6 trainer's Pokémon at a tenth of its HP and a Hyper
+  Potion, **when** it chooses, **then** the Hyper Potion; one HP more, a
+  move.
+
+Tests: `tests/battle/battle_ai_test.gd::test_from_level_6_an_hp_item_at_a_tenth_of_its_hp_twice_what_it_gives`,
+`tests/battle/battle_ai_test.gd::test_from_level_6_a_cure_for_its_status_weighs_by_the_status`
+
+### TRN-040 A trainer's fallen Pokémon is replaced by the one with the best blow
+
+At every level; a wild Pokémon's by the next in order. The same after
+U-turn.
+
+- **Given** a trainer's Normal and Water Pokémon on the bench against a
+  Fire one, **when** its Pokémon faints, **then** the Water one comes.
+
+Tests: `tests/battle/battle_ai_test.gd::test_a_fallen_trainer_s_pokemon_is_replaced_by_its_best_blow_a_wild_one_s_first`,
+`tests/battle/battle_ai_test.gd::test_a_trainer_s_pokemon_leaving_by_u_turn_is_replaced_by_its_best_blow`
+
+## The event command
+
+### TRN-041 `trainer_battle` turns its switch A off once a battle was played, and B on once won
+
+The list waits for the battle, then goes on.
+
+- **Given** an event's `trainer_battle`, A on, **when** the player wins,
+  **then** A is off and B on before the next command.
+
+Tests: `tests/battle/trainer_event_test.gd::test_won_its_switch_a_off_b_on_before_the_list_goes_on`
+
+### TRN-042 Lost in a battle that may be lost, A is off, B stays off, and the list goes on
+
+- **Given** `can_lose`, **when** the player loses, **then** A off, B off,
+  the next command runs.
+
+Tests: `tests/battle/trainer_event_test.gd::test_lost_when_it_may_be_a_off_b_still_off_the_list_goes_on`
+
+### TRN-043 Lost and sent back, the list stops
+
+- **Given** a defeat that sends the player to town, **when** the battle
+  ends, **then** the list stops, A and B off, and nothing more runs.
+
+Tests: `tests/battle/trainer_event_test.gd::test_lost_and_sent_back_the_list_stops_a_off_b_off_on_the_map_left`
+
+Why: the reference's list goes on after the player is sent back, on the
+map the player lands on.
+
+### TRN-044 No battle played, no switch changes and no wild battle comes instead
+
+A trainer that cannot fight, a party unable to fight, or no battles
+service (reported in the log): the list goes on.
+
+- **Given** a party with no Pokémon able to fight, A on, **when** the
+  command runs, **then** no battle, A still on.
+
+Tests: `tests/battle/trainer_event_test.gd::test_no_battle_played_no_switch_changes_and_no_wild_one_instead`,
+`tests/battle/trainer_event_test.gd::test_with_no_battles_it_is_reported_and_the_list_goes_on`
+
+Why: the reference turns A off before it knows a battle can start; with no
+Pokémon able to fight, its trainer's watch comes back and spots the player
+again and again.
+
+### TRN-045 A switch left empty changes nothing
+
+- **Given** `disable` empty, **when** the battle is won, **then** A stays
+  on.
+
+Tests: `tests/battle/trainer_event_test.gd::test_its_switches_left_empty_change_nothing`
+
+## Sight and walking up
+
+### TRN-046 A wall or a character in the way stops a trainer's sight, in a band as on a line
+
+In a band, the way across to the player's line and then ahead on it must
+be clear.
+
+- **Given** a trainer looking over a band one cell wide on each side, a
+  wall across the way to the player's line, **when** the player stands in
+  the band, **then** the player is not seen.
+
+Tests: `tests/events/conditions_test.gd::test_a_watcher_sees_the_player_ahead_within_its_reach_nothing_between`,
+`tests/events/conditions_test.gd::test_a_band_sees_on_the_player_s_line_the_way_across_clear`
+
+Why: the reference sees through walls in a band. Chosen by Ludovic,
+2026-12-08.
+
+### TRN-047 A trainer that goes through walls sees as any other
+
+- **Given** a "through" trainer, a wall between it and the player, **when**
+  it looks, on a line or in a band, **then** the player is not seen; with
+  nothing between, the player is.
+
+Tests: `tests/events/conditions_test.gd::test_a_watcher_through_sees_as_any_other_walls_stopping_it`
+
+Why: the reference's "through" trainer never sees ahead on a line and
+always sees in a band. Chosen by Ludovic, 2026-12-08.
+
+### TRN-048 A trainer does not spot a player with no Pokémon able to fight
+
+A trainer's sight is `PLAYER_SEEN` with `able_to_fight`, so its switch A
+never turns on with no battle to fight, not even when the player speaks to
+it; it sees the player once a Pokémon can fight. Studio's
+`trainer_spotted` and `trainer_spotted_rect` pass it. The sight without it
+(`PLAYER_SEEN`, Studio's `player_spotted`) sees any player.
+
+- **Given** a player whose Pokémon all fainted, in a trainer's sight,
+  **when** the trainer's event watches, **then** A stays off and nothing
+  plays; once the player receives a Pokémon able to fight, it is seen.
+- **Given** the same player, **when** an event checks `PLAYER_SEEN`
+  without `able_to_fight`, **then** the player is seen.
+
+Tests: `tests/battle/trainer_sight_test.gd::test_a_trainer_sees_a_player_only_once_it_has_a_pokemon_able_to_fight`,
+`tests/events/conditions_test.gd::test_a_player_with_no_pokemon_able_to_fight_is_seen_but_not_by_a_trainer`,
+`tests/studio/script_context_characters_test.gd::test_a_trainer_does_not_see_a_player_with_no_pokemon_able_to_fight`
+
+Why: the reference's trainer sees such a player, turns A off as its
+battle starts, starts none, and sees the player again and again. Its
+sight alone sees one too, and so does the engine's without
+`able_to_fight`: an event may stop a player with no Pokémon (a girl who
+blocks the way until the player has one).
+
+### TRN-049 Seeing the player, a trainer turns, shows its surprise and plays its eye music
+
+Unless next to the player: the `exclamation` sound and emotion, 54
+frames. The eye music: the command's, else the trainer's `eye_music`,
+else the `audio` config's `trainer_eye`, over the map's, which comes back
+after the battle.
+
+- **Given** Joey seeing the player from afar, **when** his sight runs,
+  **then** "!" shows with its sound, his eye music plays, he walks up
+  after 54 frames.
+- **Given** the player speaking to him next to him, **when** his sight
+  runs, **then** he turns, with no surprise and no step.
+
+Tests: `tests/battle/trainer_sight_test.gd::test_from_afar_it_is_surprised_plays_its_eye_music_walks_up_and_speaks`,
+`tests/battle/trainer_sight_test.gd::test_spoken_to_next_to_it_it_turns_with_no_surprise_its_own_music`,
+`tests/battle/trainer_sight_test.gd::test_an_unknown_trainer_s_eye_music_is_the_sound_s`,
+`tests/audio/audio_test.gd::test_a_music_over_another_lets_it_come_back_after_until_another_is_asked`
+
+### TRN-050 A trainer blocked as it walks up stops and speaks there
+
+It walks a step at a time, the longer way first, the other when blocked;
+next to the player, both face each other and its text is said.
+
+- **Given** a trainer blocked both ways, **when** it walks up, **then** it
+  stops where it is and its text is said.
+- **Given** a wall on the longer way, **when** it walks up, **then** it
+  goes round it the other way.
+
+Tests: `tests/battle/trainer_sight_test.gd::test_blocked_both_ways_it_stops_where_it_is_and_speaks_there`,
+`tests/battle/trainer_sight_test.gd::test_it_walks_the_longer_way_first_the_other_once_level`,
+`tests/battle/trainer_sight_test.gd::test_it_walks_the_longer_way_first_round_a_wall_the_other_way`,
+`tests/battle/trainer_sight_test.gd::test_next_to_a_player_it_could_walk_over_it_stays`,
+`tests/battle/trainer_sight_test.gd::test_spoken_to_as_the_player_arrives_both_face_each_other_once_it_has`
+
+Why: the reference's walk never ends when blocked, and the game freezes.
+Chosen by Ludovic, 2026-12-08.
+
+### TRN-051 In a Studio project, the eye music and the exclamation are Studio's sound design's
+
+- **Given** Studio's `defaultEye` and `defaultExclamation`, **when** the
+  project is read, **then** they are `trainer_eye` and `exclamation`.
+
+Tests: `tests/studio/trainer_words_test.gd::test_a_trainer_s_eye_music_and_its_exclamation_are_studio_s_sound_design_s`
+
+### TRN-052 A trainer's event sees the player, walks up, fights, and once beaten only talks
+
+- **Given** a trainer's three pages (watch, sight and battle, talk),
+  **when** the player walks into its sight and wins, **then** it walked
+  up, said its line, fought, and shows its talking page.
+
+Tests: `tests/battle/trainer_sight_test.gd::test_a_trainer_s_event_sees_walks_up_fights_and_once_beaten_only_talks`
