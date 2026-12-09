@@ -65,6 +65,7 @@ The engine translates through **Godot's translations**: `.po` files listed in *P
 | `{key:action}` | the key bound to an input action (`{key:ui_accept}`: *Enter*), through the `key_name` hook |
 | `{flag:name}` | whether a story flag is set: `{flag:met_oak?again\|for the first time}` |
 | `{value:name}` | a story value, 0 when unset |
+| `{party:1}` | the name of the party's first Pokémon (its nickname, else its species'); empty without one there |
 | `{name:argument}` | a placeholder of yours: `add_placeholder(name, callable)` |
 
 A name with no value shows as written, logged once. What a value puts into a message is escaped: a name never reads as a message tag. Screens give their own values too (`{item}`, `{count}`, `{slot}`…): each page says which.

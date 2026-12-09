@@ -231,3 +231,19 @@ func test_a_game_s_card_shows_each_pokemon_s_icon_from_the_summary() -> void:
 	_world.party.remove(0)
 	_world.party.remove(0)
 	assert_that(_world.save.summary_now()["party"]).is_equal([])
+
+
+func test_a_text_s_party_placeholder_is_a_pokemon_s_name_empty_without_one() -> void:
+	var named := _made(&"pichu")
+	named.nickname = "Zap"
+	var plain := _made(&"eevee")
+	plain.species_data().name = "Eevee"
+	_world.party.add(named)
+	_world.party.add(plain)
+	(
+		assert_str(
+			_world.texts.format("{party:1}, {party:2}; [{party:3}] [{party:0}] [{party:1x}]")
+		)
+		. is_equal("Zap, Eevee; [] [] []")
+	)
+	assert_array(_world.logged).is_empty()

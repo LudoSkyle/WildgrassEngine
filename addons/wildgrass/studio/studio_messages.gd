@@ -166,8 +166,7 @@ func convert_text(text: String, language: String) -> String:
 	text = _sub(
 		text,
 		"(?i)\\\\p\\[([0-9]+)\\]",
-		func(m: RegExMatch) -> String:
-			return _count("message: a party Pokémon's name", "{party_%s}" % m.get_string(1))
+		func(m: RegExMatch) -> String: return "{party:%s}" % m.get_string(1)
 	)
 	text = _sub(
 		text,

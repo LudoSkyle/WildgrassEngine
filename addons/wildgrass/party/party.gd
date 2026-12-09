@@ -334,6 +334,15 @@ func chosen_team() -> Array[WgPokemon]:
 	return _team.duplicate()
 
 
+## `{party:1}` in a text: the name of the party's first Pokémon (its
+## nickname, else its species', translated); empty without one there.
+func name_text(argument: String) -> String:
+	var position := argument.to_int() - 1
+	if not argument.is_valid_int() or position < 0 or position >= _pokemon.size():
+		return ""
+	return _label(_pokemon[position].display_name())
+
+
 ## Reads the story term `party:any`: true while the party has a Pokémon.
 ## Given to the `story_term` hook.
 func read_term(read: Variant, term: String, _node: Node) -> Variant:
