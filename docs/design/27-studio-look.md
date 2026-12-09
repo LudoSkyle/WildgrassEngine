@@ -1380,7 +1380,9 @@ Against Studio's pictures of the money's NPC and of the faces' NPC (both
 pages): the letters' ink identical, game pixel by game pixel. A letter
 inked short of its advance moves the next text back as much (in the
 Sample's font, `1` and `I`, a pixel): from the reference's code, no
-picture shows it. A non-breaking space, blank as a space, is taken as one;
+picture shows it. So does big text's: its letters' ink and advance twice
+as wide, the shadow's pixel once, a text ending in a letter there moves
+the next a pixel back; big text waits for Studio's picture of it. A non-breaking space, blank as a space, is taken as one;
 no message of the Sample ends a text with one.
 
 ## Not yet
