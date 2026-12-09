@@ -687,7 +687,7 @@ func test_the_money_beside_the_box_says_studio_s_words_each_language_its_own() -
 	_studio = StudioProject.install(_world)
 	var said := [
 		_world.texts.label("wg.money.title"),
-		_world.texts.label("wg.money.amount", {"money": 300}),
+		_world.texts.label("wg.money.amount", {"money": 12000}),
 	]
 	_world.texts.language = "fr"
 	(
@@ -695,11 +695,11 @@ func test_the_money_beside_the_box_says_studio_s_words_each_language_its_own() -
 		. append_array(
 			[
 				_world.texts.label("wg.money.title"),
-				_world.texts.label("wg.money.amount", {"money": 300}),
+				_world.texts.label("wg.money.amount", {"money": 12000}),
 			]
 		)
 	)
-	assert_array(said).is_equal(["Money", "$300", "Argent", "300 $"])
+	assert_array(said).is_equal(["Money", "$12,000", "Argent", "12\u202f000 $"])
 
 
 func test_a_word_s_pauses_wait_as_studio_s_a_branch_it_does_not_name_keeps_its_forms() -> void:

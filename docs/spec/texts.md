@@ -163,6 +163,29 @@ Tests: `tests/texts/placeholder_test.gd::test_escaping_applies_to_what_values_pu
 
 Tests: `tests/texts/placeholder_test.gd::test_a_plugin_adds_placeholders_and_rewrites_texts_first`
 
+### TXT-019 Money is written as the language writes it: its digits grouped by the game's `wg.number.group`
+
+`Wildgrass.texts.money(amount)`, and a value `{money}` that is a whole
+number. With no `wg.number.group` given, digits only. A Studio project's
+groups come from its money's code (`100011:9`): a comma in English, a
+narrow no-break space in French.
+
+- **Given** `wg.number.group` "," in English and a narrow no-break space
+  in French, **when** 12000 is written as money, **then** "12,000" and
+  "12 000"; -1234567, "-1,234,567"; 999, "999"; a `{count}` of 12000 or a
+  `{money}` given as text stays as it is.
+- **Given** no translation at all, **when** 12000 is written as money,
+  **then** "12000".
+- **Given** a Studio project, **when** the money beside the box shows
+  12000, **then** "$12,000" in English and "12 000 $" in French.
+
+Tests: `tests/texts/placeholder_test.gd::test_money_is_grouped_as_the_language_writes_it_and_digits_only_with_no_group`,
+`tests/studio/layer_test.gd::test_the_money_beside_the_box_says_studio_s_words_each_language_its_own`
+
+Why: the reference writes the digits alone ("$12000"), though Studio's
+texts carry the separator of each language. Chosen by Ludovic,
+2026-12-10.
+
 ## Every key the engine writes
 
 Each word is a key; the game gives its text in each language, in its
@@ -192,6 +215,7 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 |---|---|---|
 | `wg.money.title` | Money (the money beside the box, `money`) | `100011:6` |
 | `wg.money.amount` | ${money} (Studio's `[VAR NUM7(0000,…)]` read as `{money}`) | `100011:9` |
+| `wg.number.group` | , (between groups of three digits of money; none: digits only) | `100011:9`'s code: `002C` ",", `E07F` a narrow no-break space |
 
 **The trainer**
 

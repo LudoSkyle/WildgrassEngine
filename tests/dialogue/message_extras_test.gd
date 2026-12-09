@@ -305,7 +305,7 @@ func test_a_message_asking_the_money_shows_it_beside_the_box_written_as_it_opens
 	assert_str(_box().shown_text()).is_empty()
 	_box().advance(10.0)
 	assert_str(_box().shown_text()).is_equal("Here.")
-	assert_array(_money_words()).is_equal([true, "Money", "$1250"])
+	assert_array(_money_words()).is_equal([true, "Money", "$1,250"])
 	# In its corner: the top right, the box's margin away.
 	await get_tree().process_frame
 	var shown := (_box().get_node("Money") as Control).get_rect()
@@ -322,7 +322,7 @@ func test_a_message_asking_the_money_shows_it_beside_the_box_written_as_it_opens
 	_press("ui_accept")
 	_world.bag.add_money(5)
 	_world.dialogue.say("Again.", {"money": true})
-	assert_array(_money_words()).is_equal([true, "Money", "$1255"])
+	assert_array(_money_words()).is_equal([true, "Money", "$1,255"])
 	# An option of the box's: nothing logged.
 	assert_array(_world.logged).is_empty()
 	TranslationServer.remove_translation(words)

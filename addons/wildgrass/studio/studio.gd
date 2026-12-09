@@ -89,12 +89,16 @@ const OPTIONS_SHOWN_AS: Dictionary[String, Array] = {
 const PATH_COSTS: Dictionary[String, int] = {
 	"road": 2, "sand": 4, "swamp_border": 20, "deep_swamp": 30, "mach_bike": 1000, "grass": 20
 }
+## The line of Studio's money, whose code says how each language groups its
+## digits: `[VAR NUM7(0000,002C)]` a comma, `E07F` its fonts' narrow space.
+const MONEY_LINE := "100011:9"
+const GROUPS: Dictionary[String, String] = {"E07F": "\u202f"}
 ## The keys of the engine's words, and the Studio text line that says them.
 ## The others (a line with Studio's own variables, or none) are the game's.
 const LABELS: Dictionary[String, String] = {
 	"wg.yes": "100011:27",
 	"wg.money.title": "100011:6",
-	"wg.money.amount": "100011:9",
+	"wg.money.amount": MONEY_LINE,
 	"wg.naming.hint": "9000:162",
 	"wg.naming.phrase": "9000:163",
 	"wg.naming.player": "100043:0",
@@ -435,6 +439,8 @@ var _battle_values: Dictionary[String, Dictionary] = _StudioBattleTexts.values()
 var _placeholders := RegEx.create_from_string("%<(\\w+)>s")
 ## Studio's text codes: `[VAR PKNICK(0000)]`.
 var _codes := RegEx.create_from_string("\\[VAR ([^\\]]+)\\]")
+## The separator a number's code gives: `NUM7(0000,002C)`.
+var _group := RegEx.create_from_string("\\[VAR NUM\\d\\(\\d+,([0-9A-Fa-f]{4})\\)\\]")
 ## A code's name and first value: `NUM7(0001,002C)` read as `NUM7(0001)`.
 var _short_code := RegEx.create_from_string("^([^(]+\\([^,)]*)")
 ## A word between two color codes, whatever its letters.
@@ -798,6 +804,15 @@ func _add_translations() -> void:
 			# Studio's `%<name>s` is the engine's `{name}`.
 			by_column[column].add_message(
 				label, _label_codes(label, _placeholders.sub(cells[column], "{$1}", true))
+			)
+	# Each language groups its money's digits as its code says.
+	var money := texts.cells(int(MONEY_LINE.get_slice(":", 0)), int(MONEY_LINE.get_slice(":", 1)))
+	for column: String in money:
+		var found := _group.search(money[column])
+		if found != null and by_column.has(column):
+			var code := found.get_string(1).to_upper()
+			by_column[column].add_message(
+				_Texts.GROUP_KEY, GROUPS.get(code, char(code.hex_to_int()))
 			)
 	for column: String in by_column:
 		TranslationServer.add_translation(by_column[column])

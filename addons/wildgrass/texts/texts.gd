@@ -13,6 +13,9 @@ const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 ## What every key of the engine's own words begins with: the engine writes
 ## none of them, a game gives them in its translations.
 const KEY_PREFIX := "wg."
+## The key of what the language writes between groups of three digits of an
+## amount of money ("," in English): the game's words; none, digits only.
+const GROUP_KEY := "wg.number.group"
 
 static var _placeholder: RegEx
 
@@ -101,6 +104,18 @@ func value(value_name: StringName) -> Variant:
 func format(text: String, escape := false, values := {}) -> String:
 	text = str(_hooks.filter(&"text_tokens", text))
 	return _replace(_pattern(), text, _fill_placeholder.bind(escape, values))
+
+
+## `amount` of money as the language read writes it: its digits grouped by
+## three with the game's `wg.number.group` ("12,000"); none given, digits
+## only. A value `{money}` that is a whole number is written so.
+func money(amount: int) -> String:
+	var digits := str(absi(amount))
+	var group := String(TranslationServer.translate(GROUP_KEY))
+	if group != GROUP_KEY and not group.is_empty():
+		for at in range(digits.length() - 3, 0, -3):
+			digits = digits.insert(at, group)
+	return ("-" if amount < 0 else "") + digits
 
 
 ## A label of the game, or a key of the engine's words (`wg.menu.bag`):
@@ -234,6 +249,8 @@ func _fill_placeholder(found: RegExMatch, escape: bool, values: Dictionary) -> S
 		return found.get_string()
 	if found.get_start(3) >= 0:
 		return found.get_string(3) if _is_true(shown) else found.get_string(4)
+	if value_name == "money" and shown is int:
+		return _escaped(money(shown), escape)
 	return _escaped(str(shown), escape)
 
 

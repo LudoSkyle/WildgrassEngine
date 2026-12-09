@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const TextWorld := preload("res://tests/support/text_world.gd")
+const EngineWords := preload("res://tests/support/engine_words.gd")
 
 var _world: TextWorld
 var _added_actions: Array[String] = []
@@ -142,3 +143,27 @@ func test_a_label_is_translated_then_filled() -> void:
 	_world.texts.language = "fr"
 	assert_str(_world.texts.label("File {slot}", {"slot": 2})).is_equal("Partie 2")
 	TranslationServer.remove_translation(french)
+
+
+func test_money_is_grouped_as_the_language_writes_it_and_digits_only_with_no_group() -> void:
+	var french := Translation.new()
+	french.locale = "fr"
+	french.add_message("wg.number.group", "\u202f")
+	french.add_message("Cost", "{money} $")
+	TranslationServer.add_translation(french)
+	var texts := _world.texts
+	(
+		assert_array([texts.money(0), texts.money(999), texts.money(1000), texts.money(-1234567)])
+		. is_equal(["0", "999", "1,000", "-1,234,567"])
+	)
+	# `{money}` a whole number is money; any other value, or a text, as it is.
+	assert_str(texts.format("${money}, {count}", false, {"money": 12000, "count": 12000})).is_equal(
+		"$12,000, 12000"
+	)
+	assert_str(texts.format("{money}", false, {"money": "12000"})).is_equal("12000")
+	assert_str(texts.label_in("fr", "Cost", {"money": 12000})).is_equal("12\u202f000 $")
+	TranslationServer.remove_translation(french)
+	# No group given: digits only.
+	TranslationServer.clear()
+	assert_str(texts.money(12000)).is_equal("12000")
+	EngineWords.reset()
