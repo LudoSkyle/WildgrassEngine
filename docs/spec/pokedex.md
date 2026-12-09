@@ -56,14 +56,17 @@ Tests: `tests/wild/step_test.gd::test_a_step_in_grass_brings_one_out_says_so_and
 
 ### DEX-041 A foe is seen as it comes on the battle field, its form with it
 
-A trainer's Pokémon each as it is sent out; the player's own are not the
-battle's to see.
+A trainer's Pokémon each as it is sent out, a wild double's two as they
+appear; the player's own are not the battle's to see.
 
 - **Given** a trainer with Flamon then an Aquamon of form 1, **when** the
   battle starts, **then** Flamon is seen and Aquamon is not; **when**
   Flamon faints and Aquamon comes, **then** Aquamon's form 1 is seen.
+- **Given** a wild double of Flamon and Aquamon, **when** it starts,
+  **then** both are seen.
 
-Tests: `tests/battle/trainer_battle_test.gd::test_each_of_its_pokemon_is_seen_in_the_pokedex_as_it_comes_out_its_form_with_it`
+Tests: `tests/battle/trainer_battle_test.gd::test_each_of_its_pokemon_is_seen_in_the_pokedex_as_it_comes_out_its_form_with_it`,
+`tests/battle/double_battle_test.gd::test_both_foes_are_seen_in_the_pokedex_as_they_come`
 
 Why: the reference marks them seen at the battle's end, every Pokémon sent
 out; here as each appears, so the Pokédex is right during the battle and

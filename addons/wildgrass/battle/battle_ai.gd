@@ -65,6 +65,8 @@ static func choose(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
 	if can(battle, "items"):
 		weighed.append_array(_items(battle, battler))
 	var chosen: WgBattleChoice = _heaviest(battle, weighed)
+	if chosen.kind == &"move":
+		_aim_at_one(battle, battler, chosen)
 	if chosen.kind == &"item":
 		var bag := battle.setup.trainer_bag
 		bag[chosen.item] = bag.get(chosen.item, 1) - 1
@@ -299,9 +301,31 @@ static func aim(battle: WgBattle, move: WgMove, user: WgBattler) -> WgBattler:
 	return _target_of(battle, user)
 
 
-## The foe `battler` aims at: the other side's first on the field.
+## The foe `battler` aims at: the other side's first standing on the
+## field, else its first.
 static func _target_of(battle: WgBattle, battler: WgBattler) -> WgBattler:
-	return battle.active(1 - battler.side)
+	var foes := battle.foes_of(battler)
+	return foes[0] if not foes.is_empty() else battle.active(1 - battler.side)
+
+
+## In a double (step 8), a move on one target aims at a foe drawn among
+## those it may reach, as the reference's AI below the level that weighs
+## its targets; its own side only when no foe can be.
+static func _aim_at_one(battle: WgBattle, battler: WgBattler, chosen: WgBattleChoice) -> void:
+	var move: WgMove = (
+		battle.struggle() if chosen.move < 0 else battle.moves.find(battler.moves[chosen.move].move)
+	)
+	var aims := battle.choosable_targets(battler, move)
+	var foes := aims.filter(func(other: WgBattler) -> bool: return other.side != battler.side)
+	if not foes.is_empty():
+		aims = foes
+	if aims.is_empty():
+		return
+	var aimed: WgBattler = (
+		aims[battle.random.randi_range(0, aims.size() - 1)] if aims.size() > 1 else aims[0]
+	)
+	chosen.target_side = aimed.side
+	chosen.target_position = aimed.position
 
 
 ## The heaviest of `weighed` (`[weight, what]`), drawn among the ties in

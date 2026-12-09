@@ -210,29 +210,32 @@ func seed(value: int) -> void:
 
 ## A wild battle against `found`, an encounter's Pokémon (`{species, form,
 ## level, shiny_rate, gender, nature, held_item}`, `shiny` forcing it;
-## `can_flee`, true, and `can_lose`, false, from the event that starts it),
+## `can_flee`, true, and `can_lose`, false, from the event that starts it);
+## a double against it and the first of its `others` (step 8),
 ## played on the battle screen; its result (`won`, `lost`, `fled`), or &""
 ## if it could not be played. The engine's `Wildgrass.encounters.start`.
 ## The `battle` config's `no_escape_flag` keeps the player from running
 ## away; the battle clears it.
 func start_wild(found: Dictionary) -> StringName:
-	var made: WgPokemon = null
-	if maker != null and found.has("species"):
-		var options := {
-			"form": int(found.get("form", 0)),
-			"gender": int(found.get("gender", WgPokemon.Gender.NONE))
-		}
-		for key: String in ["shiny_rate", "shiny", "nature", "held_item"]:
-			if found.has(key):
-				options[key] = found[key]
-		made = maker.make(StringName(str(found["species"])), int(found.get("level", 1)), options)
+	var made := _wild_pokemon(found)
 	if made == null or party == null:
 		log.warn(
 			&"battle",
 			"no wild battle against %s: no Pokémon made or no party" % found.get("species", "?")
 		)
 		return &""
-	var setup := WgBattleSetup.wild(party.all(), [made])
+	var foes: Array[WgPokemon] = [made]
+	var others: Array = found.get("others", [])
+	if others.size() > 1:
+		log.warn(
+			&"battle", "no triple nor horde yet: the first two of %d fight" % (others.size() + 1)
+		)
+	if not others.is_empty() and others[0] is Dictionary:
+		var other := _wild_pokemon(others[0])
+		if other != null:
+			foes.append(other)
+	var setup := WgBattleSetup.wild(party.all(), foes)
+	setup.double = foes.size() > 1
 	var flag := StringName(config().no_escape_flag)
 	setup.can_flee = (
 		bool(found.get("can_flee", true))
@@ -285,6 +288,21 @@ func start_trainer(id: StringName, options := {}) -> StringName:
 	var battle := create(setup)
 	battle.seed_all(_rng.randi())
 	return await play(battle, StringName(str(options.get("music", ""))))
+
+
+## The wild Pokémon an encounter's entry says (`{species, form, level,
+## shiny_rate, gender, nature, held_item}`, `shiny` forcing it); null if
+## none can be made.
+func _wild_pokemon(found: Dictionary) -> WgPokemon:
+	if maker == null or not found.has("species"):
+		return null
+	var options := {
+		"form": int(found.get("form", 0)), "gender": int(found.get("gender", WgPokemon.Gender.NONE))
+	}
+	for key: String in ["shiny_rate", "shiny", "nature", "held_item"]:
+		if found.has(key):
+			options[key] = found[key]
+	return maker.make(StringName(str(found["species"])), int(found.get("level", 1)), options)
 
 
 ## Sets `setup`'s experience rules (step 3): the `battle` config's flags,

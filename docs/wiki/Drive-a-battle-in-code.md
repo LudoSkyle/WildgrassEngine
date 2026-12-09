@@ -8,7 +8,7 @@ A battle's logic is a `WgBattle`: no node, no screen. The battle screen only pla
 
 - `WgBattleSetup` says who fights and the rules; `Wildgrass.battles.create(setup)` makes the battle.
 - Each call returns what happened as a list of `WgBattleEvent`s, in order: a message, HP going down, a faint…
-- `needs()` says what the battle waits for: the player's **choice** for its Pokémon on the field, a **replacement** for one that fainted, an **offer** to switch before a trainer sends its next Pokémon, or **none** once over.
+- `needs()` says what the battle waits for: the player's **choice** for its Pokémon on the field (in a double, for each in turn), a **replacement** for one that fainted, an **offer** to switch before a trainer sends its next Pokémon, or **none** once over.
 - The foe chooses by itself, by its trainer's AI level; a wild one, a usable move at random (see [Add a trainer](Add-a-trainer)).
 - The battle works on `WgBattler`s, copies of the Pokémon. At its end, it writes back on each Pokémon its HP, status, PP and held item; experience and levels are written as they come.
 - Its four draws (damage, critical hits, accuracy, the rest) are seeded by `seed_all(value)`: the same seed plays the same battle.
@@ -49,9 +49,11 @@ A battle made in code does nothing around it: no transition, no music, no money,
    		)
    		events.append_array(battle.replace(next))
    	else:
-   		var usable := battle.usable_moves(battle.active(0))
+   		var own: WgBattler = battle.needs()["battler"]
+   		var usable := battle.usable_moves(own)
    		events.append_array(battle.choose(WgBattleChoice.use(usable[0] if not usable.is_empty() else 0)))
-   		events.append_array(battle.play_turn())
+   		if battle.has_chosen():
+   			events.append_array(battle.play_turn())
    ```
 
    With no usable move left, any move choice struggles.
@@ -65,6 +67,8 @@ A battle made in code does nothing around it: no transition, no music, no money,
    		print("%s: %d → %d HP" % [event.battler.name(), event.from, event.to])
    print(battle.result)   # won, lost, fled, caught, blown_away
    ```
+
+A double in code: `setup.double = true`, two foes or more in the setup's foe side. Each of the player's Pokémon on the field chooses in turn, `needs()["battler"]` the one choosing; `take_back()` undoes the last choice (an item goes back to the bag); `play_turn()` once `has_chosen()`. A move on one target asks its place, `WgBattleChoice.use(index, side, position)`; `choosable_targets(user, move)` lists who it may aim at (none: it needs no aim).
 
 A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign([trainer])`; its words, its AI level and its prize come with it; `setup.trainer_bag = trainer.bag.duplicate()` gives its AI its items (see [Add a trainer](Add-a-trainer)).
 
@@ -84,6 +88,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `player` | the player's name in messages | empty |
 | `no_catch`, `fishing`, `surfing`, `in_cave`, `night` | what the balls read | `false` |
 | `weather` | the weather at the start: `rain`, `sunny`, `sandstorm`, `hail` | none |
+| `double` | two against two: the first two able of each side come out (`start_wild` sets it for an encounter with another) | `false` |
 | `caught_count`, `caught` | species caught; `func(species) -> bool` | `0`, none |
 
 `WgBattleSetup.wild(party, foes)` fills `sides`. `Wildgrass.battles.experience_rules(setup)` and `catch_rules_of(setup, found)` fill the rest from the configs, the bag and the Pokédex, as `start_wild` does.
@@ -105,10 +110,13 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | Call or field | Does |
 |---|---|
 | `seed_all(value)` | seeds the four draws: `damage_random`, `critical_random`, `accuracy_random`, `random` |
-| `start()` | the foe appears, the player's first able Pokémon comes out |
-| `needs()` | `{kind: choice, battler}`, `{kind: replace}`, `{kind: offer, battler}` (the trainer's next Pokémon, kept in `offered`) or `{kind: none}` |
-| `choose(choice)` | the player's choice; running and balls act at once |
-| `has_chosen()` | a choice is made, or forced |
+| `start()` | the foe appears, the player's first able Pokémon comes out (two of each in a double) |
+| `needs()` | `{kind: choice, battler}` (the one choosing), `{kind: replace, position}` (the place to fill), `{kind: offer, battler}` (the trainer's next Pokémon, kept in `offered`) or `{kind: none}` |
+| `choose(choice)` | the choice of the Pokémon choosing; running and balls act at once |
+| `take_back()` | undoes the last choice this turn, an item back in the bag; false if none |
+| `has_chosen()` | every choice is made, or forced |
+| `places()` | the places of each side: 1, 2 in a double |
+| `allies_of(battler)`, `choosable_targets(user, move)` | its partner on the field; who a move may aim at (empty: it asks none) |
 | `play_turn()` | the foe chooses, every action in order, the end of the turn |
 | `replace(party_index)` | sends out a Pokémon in place of a fainted one, or one leaving (U-turn); for an offer, the player's switch (-1: none), then the trainer's Pokémon |
 | `is_over()`, `result` | `won`, `lost`, `fled`, `caught`, `blown_away`; empty while it goes on |
@@ -135,7 +143,7 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | `kind` | When |
 |---|---|
 | `message` | words to show |
-| `send_out`, `recall` | a Pokémon comes out, is called back |
+| `send_out`, `recall` | a Pokémon comes out (`values` its `position`), is called back |
 | `hp`, `faint` | HP changes, a Pokémon faints |
 | `stat`, `status` | a stage changes; a status is given, or cured (`what` empty) |
 | `experience`, `level`, `learn` | experience gained; a level (`values`: stats `before` and `after`); a move to learn with four known |

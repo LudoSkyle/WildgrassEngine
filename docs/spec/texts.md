@@ -522,6 +522,7 @@ The words before a quest's name on the banner over the map.
 | Key | English | Studio line |
 |---|---|---|
 | `wg.wild.appeared` | A wild {name} appeared! | `100018:1` |
+| `wg.wild.appeared.two` | A wild {name} and {other} appeared! (a double) | `100073:2` |
 | `wg.repel.linger` | Since a repellent's effects still linger, you can't use this now. | `100022:47` |
 | `wg.repel.off` | The repellent's effect wore off! | `100039:0` |
 | `wg.repel.again` | The repellent's effect wore off! Use another? | `100039:1` |
@@ -539,6 +540,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | Key | English | Studio line |
 |---|---|---|
 | `wg.battle.go` | Go! {pokemon}! | `100018:12` |
+| `wg.battle.go.two` | Go! {pokemon} and {other}! (a double) | `100018:13` |
 | `wg.battle.go.in_charge` | You're in charge, {pokemon}! | `100018:22` |
 | `wg.battle.go.for_it` | Go for it, {pokemon}! | `100018:23` |
 | `wg.battle.go.little_more` | Just a little more! Hang in there, {pokemon}! | `100018:24` |
@@ -549,6 +551,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.come_back.ok` | OK, {pokemon}! Come back! | `100018:29` |
 | `wg.battle.come_back.good_job` | Good job, {pokemon}! Come back! | `100018:30` |
 | `wg.battle.what_will` | What will {pokemon} do? | `100018:71` |
+| `wg.battle.already_chosen` | {pokemon} has already been selected. (a double's switch) | `100020:83` |
 | `wg.battle.menu.fight` | FIGHT | `100032:0` |
 | `wg.battle.menu.bag` | BAG | `100032:1` |
 | `wg.battle.menu.pokemon` | POKÉMON | `100032:2` |
@@ -559,6 +562,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.lost.blacked_out` | {player} blacked out! | `100018:59` |
 | `wg.battle.trainer.challenge` | You are challenged by {title} {name}! | `100018:8` |
 | `wg.battle.trainer.sent_out` | {title} {name} sent out {pokemon}! | `100018:15` |
+| `wg.battle.trainer.sent_out.two` | {title} {name} sent out {pokemon} and {other}! (a double) | `100018:16` |
 | `wg.battle.trainer.withdrew` | {title} {name} withdrew {pokemon}! | `100018:31` |
 | `wg.battle.trainer.switch_offer` | {title} {name} is about to send in {pokemon}. Will you switch your Pokémon? | `100018:21` |
 | `wg.battle.trainer.defeated` | You defeated {title} {name}! | `100018:46` |
@@ -757,6 +761,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.box.name` | Box {number} (a box without a name; Studio's line's last number, ASCII or fullwidth, read as `{number}`) | `100016:1` |
 | `wg.bag.out_of_sight` | It's no good! It's impossible to aim at a Pokémon that's not in sight! | `100020:52` |
 | `wg.bag.no_room` | There's no room left for another Pokémon! (a ball, the party and the boxes full) | — |
+| `wg.bag.two_foes` | It's no good! It's impossible to aim unless there is only one Pokémon! (a ball in a double) | `100020:50` |
+| `wg.bag.not_focused` | It's impossible to aim without being focused! (a ball after the other chose) | `100020:53` |
 
 **Weather**
 

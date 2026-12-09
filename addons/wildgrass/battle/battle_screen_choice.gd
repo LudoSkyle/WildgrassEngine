@@ -1,0 +1,231 @@
+## The battle screen's choice (feature 33): the menu beside "What will
+## {pokemon} do?", the moves, and in a double (step 8) the target, for each
+## of the player's Pokémon on the field in turn; Cancel on the menu takes
+## back the one before's. Each takes the screen; it holds nothing.
+extends RefCounted
+
+const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
+const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
+
+## The target places in the box's 2×2 grid, by place: the foes on top, the
+## player's side below, each left to right as they stand.
+const GRID_SIDES: Array[int] = [1, 1, 0, 0]
+const GRID_POSITIONS: Array[int] = [0, 1, 0, 1]
+
+
+## The player chooses until the logic has their actions (or the battle
+## ends); in a trainer's battle, the party balls show meanwhile.
+static func choose(screen: WgBattleScreen) -> void:
+	var battle := screen.battle
+	_ScreenTrainer.balls(screen, true)
+	while not battle.is_over() and not battle.has_chosen():
+		var own: WgBattler = battle.needs().get("battler")
+		screen._choosing = own
+		match await _menu(screen, own):
+			-1:
+				if battle.take_back():
+					screen._sound(&"cancel")
+			0:
+				await _fight(screen, own)
+			1:
+				await _ScreenParty.bag(screen)
+			2:
+				var index := await _ScreenParty.party(screen, false)
+				if index >= 0:
+					await screen._play(battle.choose(WgBattleChoice.switch_to(index)))
+			3:
+				await screen._play(battle.choose(WgBattleChoice.run()))
+	_ScreenTrainer.balls(screen, false)
+
+
+## The moves, then the target: Cancel on the target goes back to the
+## moves, on the moves to the menu. A move refused (no PP left) leaves the
+## moves shown.
+static func _fight(screen: WgBattleScreen, own: WgBattler) -> void:
+	while _ScreenParty.still(screen, own):
+		var move := await _move(screen, own)
+		if move < 0:
+			return
+		var target := await _target(screen, own, move)
+		if target.is_empty():
+			continue
+		await screen._play(screen.battle.choose(WgBattleChoice.use(move, target[0], target[1])))
+
+
+## The menu beside "What will {pokemon} do?"; the entry chosen, -1 if
+## cancelled.
+static func _menu(screen: WgBattleScreen, own: WgBattler) -> int:
+	screen._node(screen.moves_panel).visible = false
+	screen._node(screen.targets_panel).visible = false
+	screen._node(screen.message).visible = false
+	screen._set_text(screen.prompt, screen._label(screen.what_will_text, {"pokemon": own.name()}))
+	screen._node(screen.prompt).visible = true
+	screen._node(screen.menu).visible = true
+	screen._show_cursor(screen.menu_cursor, screen.menu_labels, screen._menu_at)
+	screen.phase = &"menu"
+	var chosen: int = await screen.picked
+	screen.phase = &"playing"
+	return chosen
+
+
+## The moves; the one chosen, -1 if cancelled. With no PP left at all, the
+## logic struggles: none is asked.
+static func _move(screen: WgBattleScreen, own: WgBattler) -> int:
+	if screen.battle.usable_moves(own).is_empty():
+		return 0
+	screen._move_at = mini(screen._move_at, own.moves.size() - 1)
+	for at in 4:
+		var slot: WgMoveSlot = own.moves[at] if at < own.moves.size() else null
+		var move: WgMove = screen._find_move(slot.move) if slot != null else null
+		screen._set_text(
+			screen.move_labels[at],
+			(
+				screen._label(move.name)
+				if move != null
+				else ("-" if slot == null else String(slot.move))
+			)
+		)
+	screen._node(screen.prompt).visible = false
+	screen._node(screen.menu).visible = false
+	screen._node(screen.message).visible = false
+	screen._node(screen.moves_panel).visible = true
+	show_move(screen, own)
+	screen.phase = &"moves"
+	var chosen: int = await screen.picked
+	screen.phase = &"playing"
+	screen._node(screen.moves_panel).visible = false
+	return chosen
+
+
+## The cursor on the move under it, its PP and type beside.
+static func show_move(screen: WgBattleScreen, own: WgBattler) -> void:
+	screen._show_cursor(screen.move_cursor, screen.move_labels, screen._move_at)
+	var slot: WgMoveSlot = (
+		own.moves[screen._move_at] if screen._move_at < own.moves.size() else null
+	)
+	var move: WgMove = screen._find_move(slot.move) if slot != null else null
+	var type := ""
+	if move != null and not move.type.is_empty():
+		var types := screen.types
+		var found: Variant = types.find(move.type) if types != null else null
+		type = screen._label(found.name) if found is WgType else String(move.type)
+	screen._set_text(
+		screen.move_info,
+		(
+			"%s\n%s" % [screen._label(screen.pp_text, {"pp": slot.pp, "max": slot.max_pp}), type]
+			if slot != null
+			else ""
+		)
+	)
+
+
+## The target of `own`'s move `index`, `[side, position]`; [] if
+## cancelled. Asked in a double when the move may hit more than one
+## (step 8): the box's grid, the Pokémon it cannot reach dimmed; else the
+## only one, or the foe in front.
+static func _target(screen: WgBattleScreen, own: WgBattler, index: int) -> Array[int]:
+	var battle := screen.battle
+	var slot: WgMoveSlot = own.moves[index] if index < own.moves.size() else null
+	var move: WgMove = screen._find_move(slot.move) if slot != null else null
+	var choosable := battle.choosable_targets(own, move) if move != null else [] as Array[WgBattler]
+	if choosable.size() <= 1:
+		var only: WgBattler = choosable[0] if not choosable.is_empty() else null
+		var place: Array[int] = [1, 0]
+		if only != null:
+			place = [only.side, only.position]
+		return place
+	screen._targets = choosable
+	for at in 4:
+		var battler := battle.active(GRID_SIDES[at], GRID_POSITIONS[at])
+		screen._set_text(screen.target_labels[at], battler.name() if battler != null else "")
+		var label := screen._node(screen.target_labels[at])
+		label.modulate = Color.WHITE if battler in choosable else screen.unreachable
+	screen._target_at = grid_place(choosable[0])
+	screen._node(screen.prompt).visible = false
+	screen._node(screen.menu).visible = false
+	screen._node(screen.message).visible = false
+	screen._node(screen.targets_panel).visible = true
+	screen._show_cursor(screen.target_cursor, screen.target_labels, screen._target_at)
+	screen.phase = &"targets"
+	var chosen: int = await screen.picked
+	screen.phase = &"playing"
+	screen._node(screen.targets_panel).visible = false
+	var place: Array[int] = []
+	if chosen >= 0:
+		place = [GRID_SIDES[chosen], GRID_POSITIONS[chosen]]
+	return place
+
+
+## The grid's place of `battler`.
+static func grid_place(battler: WgBattler) -> int:
+	return (2 if battler.side == 0 else 0) + battler.position
+
+
+## The player's keys on the menu, the moves or the targets.
+static func input(screen: WgBattleScreen, event: InputEvent) -> void:
+	var dialogue := screen.dialogue
+	var confirm := dialogue.is_action(event, "confirm")
+	var cancel := dialogue.is_action(event, "cancel")
+	match screen.phase:
+		&"menu":
+			if confirm:
+				screen._sound(&"confirm")
+				screen.picked.emit(screen._menu_at)
+			elif cancel:
+				screen.picked.emit(-1)
+			elif _moved(screen, event, &"menu"):
+				screen._show_cursor(screen.menu_cursor, screen.menu_labels, screen._menu_at)
+		&"moves":
+			var own := screen._choosing
+			if confirm:
+				screen._sound(&"confirm")
+				screen.picked.emit(screen._move_at)
+			elif cancel:
+				screen._sound(&"cancel")
+				screen.picked.emit(-1)
+			elif _moved(screen, event, &"moves"):
+				show_move(screen, own)
+		&"targets":
+			if confirm:
+				screen._sound(&"confirm")
+				screen.picked.emit(screen._target_at)
+			elif cancel:
+				screen._sound(&"cancel")
+				screen.picked.emit(-1)
+			elif _moved(screen, event, &"targets"):
+				screen._show_cursor(screen.target_cursor, screen.target_labels, screen._target_at)
+
+
+## Moves the cursor of the menu, the moves or the targets in its 2×2 grid;
+## true if it moved. A target it cannot reach: the buzzer.
+static func _moved(screen: WgBattleScreen, event: InputEvent, what: StringName) -> bool:
+	var dialogue := screen.dialogue
+	var at: int = (
+		screen._menu_at
+		if what == &"menu"
+		else (screen._move_at if what == &"moves" else screen._target_at)
+	)
+	var to := at
+	if dialogue.is_action(event, "left") or dialogue.is_action(event, "right"):
+		to = at ^ 1
+	elif dialogue.is_action(event, "up") or dialogue.is_action(event, "down"):
+		to = at ^ 2
+	else:
+		return false
+	match what:
+		&"menu":
+			if to >= 4:
+				return false
+			screen._menu_at = to
+		&"moves":
+			if to >= screen._choosing.moves.size():
+				return false
+			screen._move_at = to
+		_:
+			var there := screen.battle.active(GRID_SIDES[to], GRID_POSITIONS[to])
+			if there == null or there not in screen._targets:
+				screen._sound(&"buzzer")
+				return false
+			screen._target_at = to
+	screen._sound(&"cursor")
+	return true

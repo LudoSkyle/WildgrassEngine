@@ -28,6 +28,7 @@ const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party
 const _ScreenWelcome := preload("res://addons/wildgrass/battle/battle_screen_welcome.gd")
 const _ScreenBanner := preload("res://addons/wildgrass/battle/battle_screen_banner.gd")
 const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
+const _ScreenChoice := preload("res://addons/wildgrass/battle/battle_screen_choice.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const INTRO_SLIDE := 0.8
@@ -51,7 +52,8 @@ const EPSILON := 0.0001
 ## The experience gauge fills its whole width in this many seconds at most,
 ## 1 point a frame at least (the reference's).
 const EXPERIENCE_FILL := 2.0
-## Where each side's Pokémon stands: the middle of its picture's bottom.
+## Where each side's Pokémon stands: the middle of its picture's bottom
+## (a double's: `double_anchors`).
 const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
 ## A ball thrown at the foe (step 4), the reference's timings: its flight
 ## and arc, the foe going into it, its fall and bounces, then each shake and
@@ -74,10 +76,12 @@ const SPARKLE_DOTS := 6
 @export_group("Nodes")
 ## A `TextureRect` showing the background given; hidden when none.
 @export var background: NodePath = ^"Background"
-## Each side's `Sprite2D`: the player's, the foe's.
-@export var pictures: Array[NodePath] = [^"Own", ^"Foe"]
-## Each side's `WgBattleBar`.
-@export var bars: Array[NodePath] = [^"OwnBar", ^"FoeBar"]
+## Each place's `Sprite2D`, by slot (the side, and 2 more for the second
+## place, step 8): the player's, the foe's, the player's second, the
+## foe's second.
+@export var pictures: Array[NodePath] = [^"Own", ^"Foe", ^"Own2", ^"Foe2"]
+## Each place's `WgBattleBar`, by slot.
+@export var bars: Array[NodePath] = [^"OwnBar", ^"FoeBar", ^"OwnBar2", ^"FoeBar2"]
 ## Each side's banner of an ability or an item (step 6): a `Control`
 ## with a `Text` `Label`, hidden until shown.
 @export var banners: Array[NodePath] = [^"OwnBanner", ^"FoeBanner"]
@@ -103,6 +107,13 @@ const SPARKLE_DOTS := 6
 ]
 @export var move_cursor: NodePath = ^"Box/Moves/Cursor"
 @export var move_info: NodePath = ^"Box/Moves/Info"
+## A double's targets (step 8), their four `Label`s (the foes on top, the
+## player's side below) and their cursor.
+@export var targets_panel: NodePath = ^"Box/Targets"
+@export var target_labels: Array[NodePath] = [
+	^"Box/Targets/Foe1", ^"Box/Targets/Foe2", ^"Box/Targets/Own1", ^"Box/Targets/Own2"
+]
+@export var target_cursor: NodePath = ^"Box/Targets/Cursor"
 
 @export_group("Texts")
 @export var menu_texts: Array[String] = [
@@ -136,6 +147,19 @@ const SPARKLE_DOTS := 6
 @export var nickname_letters := 12
 
 @export_group("Look")
+## Where each place's Pokémon stands in a double (step 8), by slot, the
+## reference's, and where its bar goes: the foes' at the top left, the
+## player's at the right, above the box.
+@export var double_anchors: Array[Vector2] = [
+	Vector2(58, 179), Vector2(202, 133), Vector2(118, 189), Vector2(262, 143)
+]
+@export var double_bars: Array[Vector2] = [
+	Vector2(178, 96), Vector2(8, 4), Vector2(178, 142), Vector2(8, 38)
+]
+## Where each side's banner goes in a double, clear of the bars.
+@export var double_banners: Array[Vector2] = [Vector2(178, 62), Vector2(8, 74)]
+## A target the move cannot reach, dimmed.
+@export var unreachable := Color(1.0, 1.0, 1.0, 0.35)
 ## The sky and the ground drawn when no background is given, and the
 ## ground's two platforms.
 @export var sky := Color(0.62, 0.82, 0.95)
@@ -179,11 +203,15 @@ var clock := 0.0
 
 ## Each battler's picture, read as it opened.
 var _textures: Dictionary[WgBattler, Texture2D] = {}
-## The battler each side's picture shows.
-var _shown: Array[WgBattler] = [null, null]
-## The menu's cursor and the moves'.
+## The battler each slot's picture shows.
+var _shown: Array[WgBattler] = [null, null, null, null]
+## The player's Pokémon choosing, the targets it may choose.
+var _choosing: WgBattler
+var _targets: Array[WgBattler] = []
+## The menu's cursor, the moves', the targets'.
 var _menu_at := 0
 var _move_at := 0
+var _target_at := 0
 var _confirmed := false
 ## The pauses of the message written, `[letter, seconds]`, the next first.
 var _stops: Array[Array] = []
@@ -219,19 +247,30 @@ func _on_open(args: Dictionary) -> void:
 	for side in 2:
 		for battler: WgBattler in battle.sides[side]:
 			_textures[battler] = battler.picture(&"back" if side == 0 else &"front")
-		_picture(side).visible = false
-		_bar(side).visible = false
-		_bar(side).texts = texts
-	for path: NodePath in [_bar(1).hp_label, _bar(1).experience_gauge]:
-		var hidden := _bar(1).get_node_or_null(path) as CanvasItem
-		if hidden != null:
-			hidden.visible = false
+	for slot in pictures.size():
+		if _picture(slot) != null:
+			_picture(slot).visible = false
+		var bar := _bar(slot)
+		if bar == null:
+			continue
+		bar.visible = false
+		bar.texts = texts
+		if battle.setup.double and slot < double_bars.size():
+			bar.position = double_bars[slot]
+		for path: NodePath in [bar.hp_label, bar.experience_gauge] if slot % 2 == 1 else []:
+			var hidden := bar.get_node_or_null(path) as CanvasItem
+			if hidden != null:
+				hidden.visible = false
 	_node(ball).visible = false
 	_ScreenTrainer.setup(self)
-	for path in banners:
-		_node(path).visible = false
+	for side in banners.size():
+		var banner := _node(banners[side])
+		banner.visible = false
+		if battle.setup.double and banner is Control and side < double_banners.size():
+			(banner as Control).position = double_banners[side]
 	_node(menu).visible = false
 	_node(moves_panel).visible = false
+	_node(targets_panel).visible = false
 	_node(prompt).visible = false
 	_set_text(message, "")
 	for at in 4:
@@ -253,7 +292,7 @@ func run() -> StringName:
 		elif kind == &"offer":
 			await _ScreenTrainer.offer(self)
 		else:
-			await _choose()
+			await _ScreenChoice.choose(self)
 			if not battle.is_over() and battle.has_chosen():
 				await _play(battle.play_turn())
 	await _end()
@@ -309,14 +348,27 @@ func _animate(seconds: float, step: Callable) -> void:
 
 
 func _play(events: Array[WgBattleEvent]) -> void:
-	for event in events:
+	var at := 0
+	while at < events.size():
+		var event := events[at]
+		at += 1
 		match event.kind:
 			&"message":
 				if event.key == "wg.battle.got_away":
 					_sound(&"escape")
 				await say(_label(event.key, _labels(event.values)))
 			&"send_out":
-				await _send_out(event.battler)
+				var next: WgBattleEvent = events[at] if at < events.size() else null
+				if (
+					_slides_in(event)
+					and next != null
+					and next.kind == &"send_out"
+					and _slides_in(next)
+				):
+					# A wild double's two slide in together.
+					_send_out(event)
+				else:
+					await _send_out(event)
 			&"hp":
 				await _hp(event)
 			&"faint":
@@ -420,22 +472,44 @@ func _write(written: float, seconds: float, rate: float, total: int) -> float:
 ## `battler` changed its form (Schooling): its picture, shown at once if
 ## it is on the field.
 func _change_form(battler: WgBattler) -> void:
-	var side := battler.side
-	_textures[battler] = battler.picture(&"back" if side == 0 else &"front")
-	if _shown[side] == battler:
-		_set_picture(side, _textures[battler])
+	_textures[battler] = battler.picture(&"back" if battler.side == 0 else &"front")
+	var slot := _shown.find(battler)
+	if slot >= 0:
+		_set_picture(slot, _textures[battler])
 
 
-func _send_out(battler: WgBattler) -> void:
+## The slot of the place a `send_out` event's battler comes to.
+func _slot_out(event: WgBattleEvent) -> int:
+	return event.battler.side + 2 * clampi(int(event.values.get("position", 0)), 0, 1)
+
+
+## True if the `send_out` event is a wild foe's coming as the battle
+## starts: it slides in.
+func _slides_in(event: WgBattleEvent) -> bool:
+	var bar := _bar(_slot_out(event))
+	return (
+		event.battler.side == 1
+		and (bar == null or not bar.visible)
+		and battle.turn == 0
+		and battle.setup.trainers.is_empty()
+	)
+
+
+func _send_out(event: WgBattleEvent) -> void:
+	var battler := event.battler
 	var side := battler.side
-	var sprite := _picture(side)
-	_shown[side] = battler
-	_set_picture(side, _textures.get(battler))
-	var anchor := ANCHORS[side]
+	var slot := _slot_out(event)
+	var sprite := _picture(slot)
+	if sprite == null:
+		return
+	var sliding := _slides_in(event)
+	_shown[slot] = battler
+	_set_picture(slot, _textures.get(battler))
+	var anchor := _anchor(slot)
 	sprite.position = anchor
 	sprite.modulate = Color.WHITE
 	sprite.scale = Vector2.ONE
-	if side == 1 and not _bar(1).visible and battle.turn == 0 and battle.setup.trainers.is_empty():
+	if sliding:
 		# The intro: the wild foe slides in, black, then shows; a
 		# trainer's comes out of its ball.
 		sprite.visible = true
@@ -464,15 +538,16 @@ func _send_out(battler: WgBattler) -> void:
 		sprite.visible = true
 		await _animate(GROW, func(t: float) -> void: sprite.scale = Vector2(t, t))
 	_cry(battler)
-	_bar(side).show_battler(battler)
-	_bar(side).visible = true
+	if _bar(slot) != null:
+		_bar(slot).show_battler(battler)
+		_bar(slot).visible = true
 
 
 ## A move's hit sounds by its effectiveness; its target blinks; the gauge
 ## goes down 1 HP a frame, in 12 to 60 frames.
 func _hp(event: WgBattleEvent) -> void:
-	var side := event.battler.side
-	var sprite := _picture(side)
+	var slot := _shown.find(event.battler)
+	var sprite := _picture(slot if slot >= 0 else event.battler.side)
 	if not event.what.is_empty():
 		_sound(StringName("move_" + event.what))
 		for _blink in BLINKS:
@@ -480,9 +555,9 @@ func _hp(event: WgBattleEvent) -> void:
 			await _wait(BLINK / 2.0)
 			sprite.visible = true
 			await _wait(BLINK / 2.0)
-	var bar := _bar(side)
-	if _shown[side] != event.battler:
+	if slot < 0:
 		return
+	var bar := _bar(slot)
 	var frames := clampi(absi(event.from - event.to), HP_FRAMES_MIN, HP_FRAMES_MAX)
 	await _animate(
 		frames * FRAME, func(t: float) -> void: bar.show_hp(roundi(lerpf(event.from, event.to, t)))
@@ -492,7 +567,8 @@ func _hp(event: WgBattleEvent) -> void:
 ## It cries, sinks and fades; its bar goes.
 func _faint(battler: WgBattler) -> void:
 	var side := battler.side
-	var sprite := _picture(side)
+	var slot := _shown.find(battler)
+	var sprite := _picture(slot if slot >= 0 else side)
 	_sound(&"faint")
 	_cry(battler)
 	if side == 1 and battle.result == &"won":
@@ -507,15 +583,16 @@ func _faint(battler: WgBattler) -> void:
 			sprite.modulate.a = 1.0 - t
 	)
 	sprite.visible = false
-	_bar(side).visible = false
+	_bar(slot if slot >= 0 else side).visible = false
 
 
 ## The player's bar fills from `from` to `to` experience, as the
 ## reference's: in twice the gauge's share in seconds, 1 point a frame at
 ## least; with the `experience_gain` sound. A Pokémon not shown: nothing.
 func _experience(event: WgBattleEvent) -> void:
-	var bar := _bar(0)
-	if _shown[0] != event.battler or bar == null:
+	var slot := _shown.find(event.battler)
+	var bar := _bar(slot) if slot >= 0 and slot % 2 == 0 else null
+	if bar == null:
 		return
 	var low := bar.experience_share(event.from)
 	# Up to the next level's threshold: the gauge goes full.
@@ -535,8 +612,9 @@ func _experience(event: WgBattleEvent) -> void:
 ## A level gained: the bar shows it, the `level_up` sound, the words, then
 ## the `level_up` screen (feature 29) over the battle until confirmed.
 func _level(event: WgBattleEvent) -> void:
-	var bar := _bar(0)
-	if _shown[0] == event.battler and bar != null:
+	var slot := _shown.find(event.battler)
+	var bar := _bar(slot) if slot >= 0 and slot % 2 == 0 else null
+	if bar != null:
 		bar.level = event.to
 		bar.hp = event.battler.hp
 		bar.refresh()
@@ -572,23 +650,26 @@ func _curve(battler: WgBattler) -> int:
 
 
 func _recall(battler: WgBattler) -> void:
-	var sprite := _picture(battler.side)
+	var slot := _shown.find(battler)
+	slot = slot if slot >= 0 else battler.side
+	var sprite := _picture(slot)
 	_sound(&"recall")
 	await _animate(SHRINK, func(t: float) -> void: sprite.scale = Vector2(1.0 - t, 1.0 - t))
 	sprite.visible = false
-	_bar(battler.side).visible = false
+	_bar(slot).visible = false
 
 
 func _refresh_bar(battler: WgBattler) -> void:
-	if _shown[battler.side] == battler:
-		_bar(battler.side).refresh()
+	var slot := _shown.find(battler)
+	if slot >= 0 and _bar(slot) != null:
+		_bar(slot).refresh()
 
 
 ## The status tint of each Pokémon shown, going and coming back.
 func _tint() -> void:
-	for side in 2:
-		var battler := _shown[side]
-		var sprite := _picture(side)
+	for slot in _shown.size():
+		var battler := _shown[slot]
+		var sprite := _picture(slot)
 		if (
 			battler == null
 			or sprite == null
@@ -606,88 +687,6 @@ func _tint() -> void:
 
 
 # --- The player's choice -----------------------------------------------------
-
-
-## The player chooses until the logic has their action (or the battle ends);
-## in a trainer's battle, the party balls show meanwhile.
-func _choose() -> void:
-	_ScreenTrainer.balls(self, true)
-	while not battle.is_over() and not battle.has_chosen():
-		var own := battle.active(0)
-		match await _menu(own):
-			0:
-				# A move refused (no PP left) leaves the moves shown.
-				while not battle.has_chosen():
-					var move := await _move(own)
-					if move < 0:
-						break
-					await _play(battle.choose(WgBattleChoice.use(move)))
-			1:
-				await _ScreenParty.bag(self)
-			2:
-				var index := await _ScreenParty.party(self, false)
-				if index >= 0:
-					await _play(battle.choose(WgBattleChoice.switch_to(index)))
-			3:
-				await _play(battle.choose(WgBattleChoice.run()))
-	_ScreenTrainer.balls(self, false)
-
-
-## The menu beside "What will {pokemon} do?"; the entry chosen.
-func _menu(own: WgBattler) -> int:
-	_node(moves_panel).visible = false
-	_node(message).visible = false
-	_set_text(prompt, _label(what_will_text, {"pokemon": own.name()}))
-	_node(prompt).visible = true
-	_node(menu).visible = true
-	_show_cursor(menu_cursor, menu_labels, _menu_at)
-	phase = &"menu"
-	var chosen: int = await picked
-	phase = &"playing"
-	return chosen
-
-
-## The moves; the one chosen, -1 if cancelled. With no PP left at all, the
-## logic struggles: none is asked.
-func _move(own: WgBattler) -> int:
-	if battle.usable_moves(own).is_empty():
-		return 0
-	_move_at = mini(_move_at, own.moves.size() - 1)
-	for at in 4:
-		var slot: WgMoveSlot = own.moves[at] if at < own.moves.size() else null
-		var move: WgMove = _find_move(slot.move) if slot != null else null
-		_set_text(
-			move_labels[at],
-			_label(move.name) if move != null else ("-" if slot == null else String(slot.move))
-		)
-	_node(prompt).visible = false
-	_node(menu).visible = false
-	_node(message).visible = false
-	_node(moves_panel).visible = true
-	_show_move(own)
-	phase = &"moves"
-	var chosen: int = await picked
-	phase = &"playing"
-	_node(moves_panel).visible = false
-	return chosen
-
-
-func _show_move(own: WgBattler) -> void:
-	_show_cursor(move_cursor, move_labels, _move_at)
-	var slot: WgMoveSlot = own.moves[_move_at] if _move_at < own.moves.size() else null
-	var move: WgMove = _find_move(slot.move) if slot != null else null
-	var type := ""
-	if move != null and not move.type.is_empty():
-		var found: Variant = types.find(move.type) if types != null else null
-		type = _label(found.name) if found is WgType else String(move.type)
-	_set_text(
-		move_info,
-		(
-			"%s\n%s" % [_label(pp_text, {"pp": slot.pp, "max": slot.max_pp}), type]
-			if slot != null
-			else ""
-		)
-	)
 
 
 ## The moves of the player's Pokémon at `index` in the battle, for the party
@@ -729,43 +728,8 @@ func _on_input(event: InputEvent) -> bool:
 		&"message":
 			if dialogue.is_action(event, "confirm"):
 				_confirmed = true
-		&"menu":
-			if dialogue.is_action(event, "confirm"):
-				_sound(&"confirm")
-				picked.emit(_menu_at)
-			elif _moved(event, 4, true):
-				_show_cursor(menu_cursor, menu_labels, _menu_at)
-		&"moves":
-			var own := battle.active(0)
-			if dialogue.is_action(event, "confirm"):
-				_sound(&"confirm")
-				picked.emit(_move_at)
-			elif dialogue.is_action(event, "cancel"):
-				_sound(&"cancel")
-				picked.emit(-1)
-			elif _moved(event, own.moves.size(), false):
-				_show_move(own)
-	return true
-
-
-## Moves the menu's cursor (`in_menu`) or the moves' in their 2×2 grid,
-## among `count` places; true if it moved.
-func _moved(event: InputEvent, count: int, in_menu: bool) -> bool:
-	var at := _menu_at if in_menu else _move_at
-	var to := at
-	if dialogue.is_action(event, "left") or dialogue.is_action(event, "right"):
-		to = at ^ 1
-	elif dialogue.is_action(event, "up") or dialogue.is_action(event, "down"):
-		to = at ^ 2
-	else:
-		return false
-	if to == at or to >= count:
-		return false
-	if in_menu:
-		_menu_at = to
-	else:
-		_move_at = to
-	_sound(&"cursor")
+		&"menu", &"moves", &"targets":
+			_ScreenChoice.input(self, event)
 	return true
 
 
@@ -803,25 +767,40 @@ func _draw_ellipse(centre: Vector2, radius: Vector2) -> void:
 	draw_colored_polygon(points, platform)
 
 
-func _picture(side: int) -> Sprite2D:
-	return get_node_or_null(pictures[side]) as Sprite2D
+## The picture of `slot` (a side, 2 more for its second place); null if
+## the scene has none.
+func _picture(slot: int) -> Sprite2D:
+	return get_node_or_null(pictures[slot]) as Sprite2D if slot < pictures.size() else null
 
 
-func _bar(side: int) -> WgBattleBar:
-	return get_node_or_null(bars[side]) as WgBattleBar
+func _bar(slot: int) -> WgBattleBar:
+	return get_node_or_null(bars[slot]) as WgBattleBar if slot < bars.size() else null
 
 
-## Shows `texture` on a side, its bottom's middle on the side's anchor.
-func _set_picture(side: int, texture: Texture2D) -> void:
-	var sprite := _picture(side)
+## Where the Pokémon of `slot` stands: its side's place, a double's own.
+func _anchor(slot: int) -> Vector2:
+	if battle != null and battle.setup.double and slot < double_anchors.size():
+		return double_anchors[slot]
+	return ANCHORS[slot % 2]
+
+
+## The slot `battler` is shown in, else its side's first.
+func _slot_of(battler: WgBattler) -> int:
+	var slot := _shown.find(battler)
+	return slot if slot >= 0 else battler.side
+
+
+## Shows `texture` in a slot, its bottom's middle on the slot's anchor.
+func _set_picture(slot: int, texture: Texture2D) -> void:
+	var sprite := _picture(slot)
 	if sprite == null:
 		return
 	sprite.texture = texture
 	sprite.centered = false
 	var size := texture.get_size() if texture != null else Vector2.ZERO
 	var lift := 0
-	if side == 1 and _shown[1] != null:
-		var form := _shown[1].form_data()
+	if slot % 2 == 1 and _shown[slot] != null:
+		var form := _shown[slot].form_data()
 		lift = form.front_offset_y if form != null else 0
 	sprite.offset = Vector2(-size.x / 2.0, -size.y - lift)
 

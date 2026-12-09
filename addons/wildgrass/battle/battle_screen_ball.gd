@@ -10,8 +10,9 @@ extends RefCounted
 ## bounces, shakes, then holds it (a sparkle) or breaks, the foe back.
 static func throw(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	var thrown := screen._node(screen.ball) as Control
-	var sprite := screen._picture(1)
-	var anchor := WgBattleScreen.ANCHORS[1]
+	var slot := screen._slot_of(event.battler) if event.battler != null else 1
+	var sprite := screen._picture(slot)
+	var anchor := screen._anchor(slot)
 	var ground := anchor - Vector2(thrown.size.x / 2.0, thrown.size.y)
 	var hit := ground - Vector2(0.0, WgBattleScreen.CATCH_DROP)
 	var start := Vector2(-thrown.size.x, WgBattleScreen.ANCHORS[0].y - 80.0)
@@ -64,7 +65,7 @@ static func throw(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 		screen._sparkle = 0.0
 		screen.queue_redraw()
 		# Its bar goes; the ball stays, dimmed, until the battle ends.
-		screen._bar(1).visible = false
+		screen._bar(slot).visible = false
 		thrown.modulate = Color(0.7, 0.7, 0.7)
 		return
 	screen._sound(&"ball_break")

@@ -278,6 +278,20 @@ for another Pokémon!".
 Tests: `tests/battle/catch_test.gd::test_a_ball_refused_with_no_room_anywhere`,
 `tests/battle/catch_test.gd::test_a_ball_refused_at_a_pokemon_out_of_reach`
 
+### CAT-032 In a double, a ball is refused while two foes stand, and after the other Pokémon chose
+
+The ball is thrown at once, as in a single, so only by the first of the
+player's Pokémon to choose: "It's no good! It's impossible to aim unless
+there is only one Pokémon!", else "It's impossible to aim without being
+focused!".
+
+- **Given** a wild double, **when** the player chooses a ball, **then**
+  it is refused; **when** one foe has fainted and the player's first
+  Pokémon chose a move, **then** the second's ball is refused too, the
+  ball kept.
+
+Tests: `tests/battle/double_battle_test.gd::test_a_ball_is_refused_while_two_foes_stand_and_after_the_other_chose`
+
 ## Caught
 
 ### CAT-026 Caught: "Gotcha!", the experience, then the battle ends `caught`

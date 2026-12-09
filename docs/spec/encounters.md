@@ -214,9 +214,11 @@ any group into a double or a triple; the table's count alone decides here.
 ### ENC-020 Only the first is seen in the Pokédex until a battle shows the others
 
 - **Given** a double of Rattata and Pidgey, **when** it comes out,
-  **then** Rattata is seen, Pidgey is not.
+  **then** Rattata is seen, Pidgey is not; **when** its battle starts,
+  **then** Pidgey is seen too (DEX-041).
 
-Tests: `tests/wild/step_test.gd::test_a_double_comes_out_whole_its_second_unseen_until_a_battle_shows_it`
+Tests: `tests/wild/step_test.gd::test_a_double_comes_out_whole_its_second_unseen_until_a_battle_shows_it`,
+`tests/battle/double_screen_test.gd::test_a_wild_double_from_an_encounter_with_another_both_seen`
 
 ## Meeting one
 

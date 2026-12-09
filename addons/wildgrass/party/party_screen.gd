@@ -16,7 +16,7 @@
 ## withdrawn, none of the `excluded` species: validated with `count`, it
 ## closes with it as `team`) or `battle` (a Pokémon sent into the battle,
 ## feature 33: Switch closes with it as `chosen`, refused for an egg, one
-## fainted or the one already `out`, its index) or `battle_item` (the
+## fainted or the one already `out` (a double's `outs`), its index) or `battle_item` (the
 ## bag's item used in a battle, feature 33: each Pokémon's note from
 ## `refusal`, `func(index) -> String`, the battle's; Confirm on one it can
 ## take closes with it as `chosen`, and for an item that asks a move
@@ -172,8 +172,10 @@ var count := 0
 var excluded: Array[StringName] = []
 ## False: cancel does not close.
 var leave := true
-## In the `battle` mode: the index of the Pokémon in the battle, -1 if none.
+## In the `battle` mode: the index of the Pokémon in the battle, -1 if none;
+## in a double (feature 33, step 8) those of both, `outs`.
 var out := -1
+var outs: Array[int] = []
 
 var _places: Array[WgPartyPlace] = []
 ## The arguments it was opened with: the services it hands on.
@@ -198,6 +200,7 @@ func _on_open(args: Dictionary) -> void:
 	item = StringName(str(args.get("item", "")))
 	leave = bool(args.get("leave", true))
 	out = int(args.get("out", -1))
+	outs.assign(args.get("outs", [out]))
 	refusal = args.get("refusal", Callable())
 	battle_moves = args.get("battle_moves", Callable())
 	asks_move = bool(args.get("asks_move", false))
@@ -508,7 +511,7 @@ func _send() -> void:
 		await dialogue.say(egg_battle_text)
 	elif not pokemon.is_alive():
 		await dialogue.say(no_energy_text, values)
-	elif index == out:
+	elif index == out or index in outs:
 		await dialogue.say(in_battle_text, values)
 	else:
 		_select()

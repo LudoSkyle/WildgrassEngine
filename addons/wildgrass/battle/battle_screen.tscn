@@ -74,12 +74,22 @@ stretch_mode = 6
 position = Vector2(242, 138)
 centered = false
 
+[node name="Foe2" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(262, 143)
+centered = false
+
 [node name="Trainer" type="Sprite2D" parent="."]
 position = Vector2(242, 138)
 centered = false
 
 [node name="Own" type="Sprite2D" parent="."]
 position = Vector2(78, 184)
+centered = false
+
+[node name="Own2" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(118, 189)
 centered = false
 
 [node name="Ball" type="Panel" parent="."]
@@ -100,6 +110,20 @@ offset_left = 178.0
 offset_top = 140.0
 offset_right = 312.0
 offset_bottom = 184.0
+
+[node name="FoeBar2" parent="." instance=ExtResource("2")]
+visible = false
+offset_left = 8.0
+offset_top = 38.0
+offset_right = 142.0
+offset_bottom = 70.0
+
+[node name="OwnBar2" parent="." instance=ExtResource("2")]
+visible = false
+offset_left = 178.0
+offset_top = 142.0
+offset_right = 312.0
+offset_bottom = 186.0
 
 [node name="FoeBanner" type="Panel" parent="."]
 layout_mode = 0
@@ -288,3 +312,63 @@ offset_bottom = 44.0
 auto_translate_mode = 2
 label_settings = SubResource("Small")
 autowrap_mode = 3
+
+[node name="Targets" type="Panel" parent="Box"]
+visible = false
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 318.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Menu")
+
+[node name="Foe1" type="Label" parent="Box/Targets"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 4.0
+offset_right = 152.0
+offset_bottom = 22.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+clip_text = true
+
+[node name="Foe2" type="Label" parent="Box/Targets"]
+layout_mode = 0
+offset_left = 166.0
+offset_top = 4.0
+offset_right = 302.0
+offset_bottom = 22.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+clip_text = true
+
+[node name="Own1" type="Label" parent="Box/Targets"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 24.0
+offset_right = 152.0
+offset_bottom = 42.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+clip_text = true
+
+[node name="Own2" type="Label" parent="Box/Targets"]
+layout_mode = 0
+offset_left = 166.0
+offset_top = 24.0
+offset_right = 302.0
+offset_bottom = 42.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+clip_text = true
+
+[node name="Cursor" type="Label" parent="Box/Targets"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 4.0
+offset_right = 16.0
+offset_bottom = 22.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+text = "▶"

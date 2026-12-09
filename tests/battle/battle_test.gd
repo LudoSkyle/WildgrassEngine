@@ -67,7 +67,7 @@ func test_the_party_keeps_its_hp_status_and_pp_and_a_fainted_one_none() -> void:
 	BattleStatuses.give_status(battle, battle.sides[0][0], &"poison")
 	_turn(battle)
 	assert_int(battle.sides[0][0].hp).is_equal(0)
-	assert_dict(battle.needs()).is_equal({"kind": &"replace"})
+	assert_dict(battle.needs()).is_equal({"kind": &"replace", "position": 0})
 	# Its party's Pokémon changes at the end only.
 	assert_int(own.hp).is_equal(own.max_hp())
 	# The player chooses who replaces it: none else meanwhile.

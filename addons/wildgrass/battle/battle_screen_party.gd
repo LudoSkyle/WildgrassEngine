@@ -8,15 +8,17 @@ const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 
 
 ## The bag in its battle mode (step 4), then for an item used on a Pokémon
-## the party screen in its `battle_item` mode; the logic gets the choice.
-## Cancel on the party goes back to the bag, on the bag to the menu.
+## the party screen in its `battle_item` mode; the logic gets the choice
+## of the Pokémon choosing. Cancel on the party goes back to the bag, on
+## the bag to the menu.
 static func bag(screen: WgBattleScreen) -> void:
 	var screens := screen.screens
 	if screens == null or str(screens.scene_path(&"bag")).is_empty():
 		screen._sound(&"buzzer")
 		return
 	var battle := screen.battle
-	while not battle.is_over() and not battle.has_chosen():
+	var choosing := screen._choosing
+	while still(screen, choosing):
 		var refusal := func(id: StringName) -> String:
 			return _BattleBag.item_refusal(screen.battle, id)
 		var bag_screen := (
@@ -34,7 +36,7 @@ static func bag(screen: WgBattleScreen) -> void:
 			&"none":
 				choice = WgBattleChoice.use_item(id)
 			&"active":
-				var own := battle.active(0)
+				var own := choosing if choosing != null else battle.active(0)
 				choice = WgBattleChoice.use_item(id, own.party_index if own != null else 0)
 			_:
 				choice = await _item_on_party(screen, id)
@@ -43,7 +45,8 @@ static func bag(screen: WgBattleScreen) -> void:
 
 
 ## The party screen in its `battle` mode: the index of the Pokémon chosen,
-## -1 if none. `forced`: its Pokémon fainted, Cancel is refused.
+## -1 if none; those on the field refused. `forced`: its Pokémon fainted,
+## Cancel is refused.
 static func party(screen: WgBattleScreen, forced: bool) -> int:
 	var screens := screen.screens
 	if screens == null or str(screens.scene_path(&"party")).is_empty():
@@ -51,15 +54,23 @@ static func party(screen: WgBattleScreen, forced: bool) -> int:
 	var battle := screen.battle
 	# The party shows what the battle did so far.
 	battle.write_back_party()
-	var own := battle.active(0)
+	var out: Array[int] = []
+	for position in battle.places():
+		var own := battle.active(0, position)
+		if own != null and own.is_alive():
+			out.append(own.party_index)
 	var opened := (
-		screens.open(
-			&"party",
-			{
-				"mode": &"battle",
-				"leave": not forced,
-				"out": own.party_index if own != null and own.is_alive() else -1
-			}
+		(
+			screens
+			. open(
+				&"party",
+				{
+					"mode": &"battle",
+					"leave": not forced,
+					"out": out[0] if not out.is_empty() else -1,
+					"outs": out,
+				}
+			)
 		)
 		as WgPartyScreen
 	)
@@ -85,6 +96,12 @@ static func replace(screen: WgBattleScreen) -> void:
 				if battler.is_alive() and not battler.on_field():
 					await screen._play(battle.replace(battler.party_index))
 					break
+
+
+## True while `own` is still to choose.
+static func still(screen: WgBattleScreen, own: WgBattler) -> bool:
+	var battle := screen.battle
+	return not battle.is_over() and not battle.has_chosen() and battle.needs().get("battler") == own
 
 
 ## The party screen choosing the Pokémon the item `id` is used on, and its

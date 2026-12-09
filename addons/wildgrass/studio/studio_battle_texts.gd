@@ -153,6 +153,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.go.for_it": "100018:23",
 	"wg.battle.go.little_more": "100018:24",
 	"wg.battle.go.weak": "100018:25",
+	"wg.battle.go.two": "100018:13",
 	"wg.battle.come_back.switch": "100018:26",
 	"wg.battle.come_back": "100018:27",
 	"wg.battle.come_back.enough": "100018:28",
@@ -164,6 +165,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.lost.dropped": "100018:57",
 	"wg.battle.trainer.challenge": "100018:8",
 	"wg.battle.trainer.sent_out": "100018:15",
+	"wg.battle.trainer.sent_out.two": "100018:16",
 	"wg.battle.trainer.withdrew": "100018:31",
 	"wg.battle.trainer.switch_offer": "100018:21",
 	"wg.battle.trainer.defeated": "100018:46",
@@ -317,7 +319,8 @@ static func values() -> Dictionary[String, Dictionary]:
 				"010E(0000)": "title",
 				"TRNAME(0001)": "name",
 				"019E(0000)": "title name",
-				"PKNICK(0002)": "pokemon"
+				"PKNICK(0002)": "pokemon",
+				"PKNICK(0003)": "other"
 			}
 		elif key.begins_with("wg.battle.gained"):
 			all[key] = {"010C(0000)": "pokemon", "NUM7(0001)": "exp", "NUMBRNCH(0001)": "plural"}
@@ -340,6 +343,8 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"0109(0001)": "item", "ITEM2(0001)": "item"}
 		elif key in ["wg.battle.caught", "wg.battle.dex_added", "wg.battle.nickname"]:
 			all[key] = {"PKNAME(0000)": "pokemon"}
+		elif key == "wg.battle.go.two":
+			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "other"}
 		elif key == "wg.battle.hit_times":
 			all[key] = {"NUM1(0000)": "count", "NUMBRNCH(0000)": "plural"}
 		elif key == "wg.box.sent":

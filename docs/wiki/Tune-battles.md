@@ -46,6 +46,7 @@ This page covers the battles' settings: every field of the `battle` config, the 
 | `stab` | `1.5` | same-type attack bonus |
 | `critical_rates` | `[0, 6250, 12500, 50000, 100000]` | a critical hit's chance by stage, out of 100 000 (newer games: 4167, 12 500, 50 000, 100 000) |
 | `critical_factor` | `1.5` | a critical hit's damage factor |
+| `spread_factor` | `0.75` | in a double, a move that hits several deals this share to each |
 
 **Statuses**
 
@@ -183,7 +184,7 @@ Its fields, in the Inspector:
 
 | Group | Field | Default |
 |---|---|---|
-| Nodes | `background` (a `TextureRect`), `pictures` (two `Sprite2D`: the player's, the foe's), `bars` (two `WgBattleBar`), `banners`, `ball`, `message`, `prompt`, `menu`, `menu_labels`, `menu_cursor`, `moves_panel`, `move_labels`, `move_cursor`, `move_info` | the scene's nodes |
+| Nodes | `background` (a `TextureRect`), `pictures` (four `Sprite2D`: the player's, the foe's, then a double's second of each), `bars` (four `WgBattleBar`, in the same order), `banners`, `ball`, `message`, `prompt`, `menu`, `menu_labels`, `menu_cursor`, `moves_panel`, `move_labels`, `move_cursor`, `move_info`, `targets_panel`, `target_labels` (a double's targets: the foes on top, the player's side below), `target_cursor` | the scene's nodes |
 | Texts | `menu_texts` | `wg.battle.menu.fight`, `.bag`, `.pokemon`, `.run` |
 | | `what_will_text`, `pp_text` | `wg.battle.what_will`, `wg.battle.pp` |
 | | `lost_texts`, `trainer_lost_texts` | a defeat's three lines |
@@ -191,10 +192,12 @@ Its fields, in the Inspector:
 | | `nickname_letters` | `12` |
 | Look | `sky`, `ground`, `platform` | the colours drawn without a background |
 | | `tints` | each status's tint on the picture |
+| | `double_anchors`, `double_bars`, `double_banners` | in a double, where each Pokémon stands (the reference's places), its bar and each side's banner |
+| | `unreachable` | a target out of the move's reach, dimmed |
 
 Each side's bar is a `WgBattleBar` (`addons/wildgrass/battle/battle_bar.tscn`): name, gender, level, status, the HP gauge (92 pixels; green from half the HP, yellow from a sixth, red under), the player's HP as numbers and its experience gauge. Its fields: the nodes (`name_label`, `gender_label`, `level_label`, `status_label`, `fill`, `hp_label`, `experience_gauge`, `experience_fill`), `gauge_colors`, and the texts `level_text`, `hp_text`, `male_text`, `female_text`, `status_texts`.
 
-Its members a game or a test uses: `run()`; `advance(delta)` moves it on by hand (it does so itself each frame); `speed()` (`fast_factor` while the fast key is held, or `fast` is on); `say(text)` writes a line in its box, holding at each `[pause=seconds]` tag (other message tags are taken out), and waits; `phase` (`playing`, `message`, `menu`, `moves`: what it waits for); `clock`; the signals `ticked(seconds)`, `said(text)` and `picked(index)`.
+Its members a game or a test uses: `run()`; `advance(delta)` moves it on by hand (it does so itself each frame); `speed()` (`fast_factor` while the fast key is held, or `fast` is on); `say(text)` writes a line in its box, holding at each `[pause=seconds]` tag (other message tags are taken out), and waits; `phase` (`playing`, `message`, `menu`, `moves`, `targets`: what it waits for); `clock`; the signals `ticked(seconds)`, `said(text)` and `picked(index)`.
 
 ## The transition
 

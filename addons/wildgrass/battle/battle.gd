@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# The face games drive a battle through (its wiki page): it stays one class.
 ## A battle's logic (feature 33): turns, moves, damage, statuses, running
 ## away. No node, no screen: each call returns what happened as
 ## `WgBattleEvent`s, which a screen plays; the screen answers what the
@@ -16,7 +18,6 @@ const _Toxic := preload("res://addons/wildgrass/battle/effects/toxic.gd")
 const _Burn := preload("res://addons/wildgrass/battle/effects/burn.gd")
 const _Paralysis := preload("res://addons/wildgrass/battle/effects/paralysis.gd")
 const _Freeze := preload("res://addons/wildgrass/battle/effects/freeze.gd")
-const _Catch := preload("res://addons/wildgrass/battle/battle_catch.gd")
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experience.gd")
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
@@ -24,6 +25,8 @@ const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const _BattleItems := preload("res://addons/wildgrass/battle/battle_items.gd")
 const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
 const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
+const _BattleTargets := preload("res://addons/wildgrass/battle/battle_targets.gd")
+const _BattleChoosing := preload("res://addons/wildgrass/battle/battle_choosing.gd")
 
 ## The statuses a Pokémon keeps, and their effects.
 const STATUS_EFFECTS: Dictionary[StringName, GDScript] = {
@@ -118,8 +121,9 @@ var procedures: WgBattlesService
 ## battle and its helpers add to it.
 var events: Array[WgBattleEvent] = []
 
-## The player's choice this turn; `lost` after a failed escape.
-var _choice: WgBattleChoice
+## The choice of each of the player's Pokémon this turn, in the order
+## made; after a failed escape or a ball, those not chosen yet do nothing.
+var _choices: Dictionary[WgBattler, WgBattleChoice] = {}
 var _turn_lost := false
 var _struggle: WgMove
 ## The battler whose action is being played: the one that knocks a
@@ -129,6 +133,8 @@ var _acting: WgBattler
 ## actions left: the turn goes on once the player has chosen who comes.
 var _leaving: WgBattler
 var _rest: Array[Dictionary] = []
+## The move being played reaches more than one Pokémon (step 8).
+var _spread := false
 
 
 func _init(
@@ -163,16 +169,14 @@ func seed_all(value: int) -> void:
 	random.seed = value + 3
 
 
-## The battle starts: the foe appears, the player's first Pokémon is sent out.
+## The battle starts: the foe appears, the player's first Pokémon is sent
+## out; in a double (step 8), the first two of each side able to fight.
 func start() -> Array[WgBattleEvent]:
-	var foe := _first_able(1)
-	if foe != null:
+	if _first_able(1) != null:
 		_BattleTrainer.challenge(self)
-		_send_out(foe, 0)
-		_BattleTrainer.came(self, foe, true)
-	var own := _first_able(0)
-	if own != null:
-		_send_out(own, 0)
+		_BattleTrainer.came_all(self, _send_first(1))
+	var own := _send_first(0)
+	if not own.is_empty():
 		_say_go(own)
 	_BattleField.start(self)
 	_check_over()
@@ -183,20 +187,72 @@ func is_over() -> bool:
 	return not result.is_empty()
 
 
+## How many of each side stand on the field: 2 in a double, else 1.
+func places() -> int:
+	return 2 if setup.double else 1
+
+
+## Sends out the first of `side` able to fight in each place; those sent.
+func _send_first(side: int) -> Array[WgBattler]:
+	var sent: Array[WgBattler] = []
+	for position in places():
+		var next := _first_able(side)
+		if next != null:
+			_send_out(next, position)
+			sent.append(next)
+	return sent
+
+
 ## What the logic waits for: `{kind: none}` once over; `{kind: offer,
 ## battler}` while the player is asked to switch before the trainer sends
-## `battler` (`replace()` answers); `{kind: replace}` when the player's
-## Pokémon fainted or leaves in the middle of a turn (U-turn) and another
-## can come; else `{kind: choice, battler}`.
+## `battler` (`replace()` answers); `{kind: replace, position}` when the
+## player's Pokémon there fainted and another can come, or leaves in the
+## middle of a turn (U-turn); else `{kind: choice, battler}`, the player's
+## next Pokémon to choose (in a double, the first, then the second).
 func needs() -> Dictionary:
 	if is_over():
 		return {"kind": &"none"}
 	if offered != null:
 		return {"kind": &"offer", "battler": offered}
-	var own := active(0)
-	if _leaving != null or own == null or not own.is_alive():
-		return {"kind": &"replace"}
-	return {"kind": &"choice", "battler": own}
+	var gone := _leaving if _leaving != null else _fainted_own()
+	if gone != null:
+		return {"kind": &"replace", "position": gone.position}
+	var next := _next_to_choose()
+	if next == null:
+		var own := _own_on_field()
+		next = own.back() if not own.is_empty() else null
+	return {"kind": &"choice", "battler": next}
+
+
+## The player's Pokémon on the field, alive or not, by their place.
+func _own_on_field() -> Array[WgBattler]:
+	var found: Array[WgBattler] = []
+	for position in places():
+		var own := active(0, position)
+		if own != null:
+			found.append(own)
+	return found
+
+
+## The first of the player's Pokémon fainted on the field that another can
+## replace; null if none (in a double, a place stays empty with none left).
+func _fainted_own() -> WgBattler:
+	if _first_able(0) == null:
+		return null
+	for own in _own_on_field():
+		if not own.is_alive():
+			return own
+	return null
+
+
+## The player's next Pokémon to choose this turn; null once all have.
+func _next_to_choose() -> WgBattler:
+	if _turn_lost:
+		return null
+	for own in _own_on_field():
+		if own != null and own.is_alive() and not _choices.has(own) and _forced(own) == null:
+			return own
+	return null
 
 
 ## The battler at `position` of `side`, alive or not; null if none.
@@ -222,6 +278,19 @@ func foes_of(battler: WgBattler) -> Array[WgBattler]:
 	return fighting().filter(func(other: WgBattler) -> bool: return other.side != battler.side)
 
 
+## The allies of `battler` on the field, alive: its partner in a double.
+func allies_of(battler: WgBattler) -> Array[WgBattler]:
+	return _BattleTargets.allies_of(self, battler)
+
+
+## Whom the player is asked to aim `move` of `user` at (step 8): the foes,
+## the ally, the user itself, as the move's `target` allows; empty when it
+## asks nothing (a single battle, a move on every foe or on its own side).
+## `WgBattleChoice.use(index, side, position)` gives the one chosen.
+func choosable_targets(user: WgBattler, move: WgMove) -> Array[WgBattler]:
+	return _BattleTargets.choosable(self, user, move)
+
+
 ## The moves `battler` can choose: those with PP left that no effect
 ## refuses (`move_refusal()` of `battle_field.gd`: a Choice item, Disable).
 func usable_moves(battler: WgBattler) -> Array[int]:
@@ -237,47 +306,36 @@ func _refusal(battler: WgBattler, index: int) -> Array[WgBattleEvent]:
 	return _BattleField.move_refusal(self, battler, move) if move != null else []
 
 
-## The player's choice for this turn. Running away is tried at once, as the
-## reference's: refused, the player chooses again; failed, the turn is the
-## foe's only. A switch is refused while an effect holds the Pokémon in
-## (Wrap). A move without PP is refused, or one an effect refuses (its
-## words said); with none left, Struggle.
+## The choice of the player's next Pokémon to choose (`needs()`'s
+## `battler`), as `battle_choosing.gd` says: running away and a ball act
+## at once; a refused choice is said and asked again.
 func choose(choice: WgBattleChoice) -> Array[WgBattleEvent]:
-	var own := active(0)
-	if is_over() or _leaving != null or own == null or not own.is_alive():
+	var own := _next_to_choose()
+	if is_over() or _leaving != null or own == null:
 		return []
-	match choice.kind:
-		&"run":
-			_flee(own)
-		&"item":
-			_choose_item(choice)
-		&"switch":
-			var next: WgBattler = (
-				sides[0][choice.party_index]
-				if choice.party_index >= 0 and choice.party_index < sides[0].size()
-				else null
-			)
-			if next != null and next.is_alive() and not next.on_field() and not _held(own, false):
-				_choice = choice
-		_:
-			if usable_moves(own).is_empty():
-				choice.move = -1
-				_choice = choice
-			elif (
-				choice.move < 0 or choice.move >= own.moves.size() or own.moves[choice.move].pp <= 0
-			):
-				say("wg.battle.no_pp")
-			elif not _refusal(own, choice.move).is_empty():
-				events.append_array(_refusal(own, choice.move))
-			else:
-				_choice = choice
+	_BattleChoosing.choose(self, own, choice)
 	return _take_events()
 
 
-## True once the player has chosen this turn (or lost it running away),
-## or an effect chooses for it (a two-turn move's second turn).
+## Takes back the last choice the player made this turn (in a double, the
+## first Pokémon's, to choose it again); an item chosen goes back to the
+## bag. False if there was none.
+func take_back() -> bool:
+	return _BattleChoosing.take_back(self)
+
+
+## True once each of the player's Pokémon on the field has chosen this turn
+## (or lost it running away), or an effect chooses for it (a two-turn
+## move's second turn).
 func has_chosen() -> bool:
-	return _choice != null or _turn_lost or _forced(active(0)) != null
+	return (
+		_turn_lost
+		or (
+			_next_to_choose() == null
+			and _fainted_own() == null
+			and _own_on_field().any(func(own: WgBattler) -> bool: return own.is_alive())
+		)
+	)
 
 
 ## Plays a turn: the foe chooses, every action in order, the end of turn.
@@ -291,11 +349,12 @@ func play_turn() -> Array[WgBattleEvent]:
 		battler.attack_order = -1
 	_meet()
 	var actions: Array[Dictionary] = []
-	var own_choice := _forced(active(0))
-	if own_choice == null:
-		own_choice = _choice
-	if own_choice != null:
-		actions.append(_action(active(0), own_choice))
+	for own in _own_on_field():
+		var own_choice: WgBattleChoice = _forced(own) if own.is_alive() else null
+		if own_choice == null:
+			own_choice = _choices.get(own)
+		if own_choice != null:
+			actions.append(_action(own, own_choice))
 	for foe: WgBattler in sides[1]:
 		if foe.on_field() and foe.is_alive():
 			var forced := _forced(foe)
@@ -322,7 +381,7 @@ func _play_actions(actions: Array[Dictionary]) -> void:
 		if _switch_as_asked():
 			_rest = actions.slice(index + 1)
 			return
-	_choice = null
+	_choices.clear()
 	_turn_lost = false
 	if not is_over():
 		_end_turn()
@@ -337,13 +396,13 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 	var next: WgBattler = (
 		sides[0][party_index] if party_index >= 0 and party_index < sides[0].size() else null
 	)
-	var gone := active(0)
+	var gone := _leaving if _leaving != null else _fainted_own()
 	if (
-		next == null
+		gone == null
+		or next == null
 		or not next.is_alive()
 		or next.on_field()
 		or next.pokemon.is_egg()
-		or (gone != null and gone.is_alive() and gone != _leaving)
 	):
 		return []
 	if _leaving != null:
@@ -353,38 +412,15 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 		_rest = []
 		_play_actions(rest)
 		return _take_events()
-	var position := 0
-	if gone != null:
-		gone.position = -1
+	var position := gone.position
+	gone.position = -1
 	_send_out(next, position)
-	_say_go(next)
+	_say_go([next])
 	_BattleField.enter(self, gone, next)
 	return _take_events()
 
 
 # --- Items and catching (step 4) ------------------------------------------
-
-
-## The player chose an item: refused, said; else it leaves the bag if used
-## up. A ball or a fleeing item acts at once, as running away; another
-## waits for its turn, in the items' place.
-func _choose_item(choice: WgBattleChoice) -> void:
-	var refusal := _BattleBag.item_refusal(self, choice.item, choice.party_index)
-	if not refusal.is_empty():
-		say(refusal, {"player": setup.player})
-		return
-	var item := _BattleBag.item_of(self, choice.item)
-	if item.consumed:
-		procedures.bag.remove(item.id)
-	match item.kind:
-		&"ball":
-			_throw(item)
-		&"fleeing":
-			say("wg.battle.item.fled", {"item": item.name})
-			say("wg.battle.got_away")
-			_finish(&"fled")
-		_:
-			_choice = choice
 
 
 ## "{player} used {item}.", then its kind's use on the Pokémon chosen. One
@@ -411,47 +447,6 @@ func _use_item(user: WgBattler, choice: WgBattleChoice) -> void:
 		say("wg.battle.item.no_effect")
 		if item != null and item.consumed and procedures.bag != null and user.side == 0:
 			procedures.bag.add(item.id)
-
-
-## A ball thrown at the foe: blocked (a trainer's Pokémon, a species that
-## cannot be caught, the no-catch flag), its shakes, caught or not. Caught:
-## "Gotcha!", the experience, the battle over. Else the foe's turn.
-func _throw(ball: WgItem) -> void:
-	var target := active(1)
-	if target == null:
-		return
-	var event := WgBattleEvent.of(&"throw", target)
-	event.what = ball.id
-	var form := target.pokemon.form_data()
-	if (
-		(setup.kind == &"trainer" and not bool(ball.data.get("thief", false)))
-		or setup.no_catch
-		or (form != null and form.catch_rate <= 0)
-	):
-		event.values = {"shakes": 0, "caught": false, "critical": false, "blocked": true}
-		events.append(event)
-		say("wg.battle.ball.blocked")
-		if not config.blocked_ball_lost and ball.consumed:
-			procedures.bag.add(ball.id)
-		_turn_lost = true
-		return
-	var thrown := _Catch.throw(self, target, ball, procedures.catch_rules())
-	thrown["blocked"] = false
-	event.values = thrown
-	event.to = int(thrown["shakes"])
-	events.append(event)
-	if not bool(thrown["caught"]):
-		say("wg.battle.ball.shake_%d" % int(thrown["shakes"]))
-		_turn_lost = true
-		return
-	caught = target
-	caught_ball = ball
-	# What the battle did to it stays: its HP, its status, its PP.
-	target.write_back()
-	events.append(WgBattleEvent.of(&"caught", target))
-	say("wg.battle.caught", {"pokemon": target.name()})
-	_BattleExperience.give_experience(self)
-	_finish(&"caught")
 
 
 # --- What effects and procedures use -------------------------------------
@@ -497,7 +492,8 @@ func hurt(battler: WgBattler, amount: int, hit := &"", said: Array[WgBattleEvent
 ## (Psyshock's defense), else its category's; `defense_stages` false
 ## leaves that stat's stages out (Sacred Sword); `factors`: how hard it
 ## hits each of the target's types, else as its effects say
-## (`type_factors()` of the formulas).
+## (`type_factors()` of the formulas). A move reaching several deals the
+## `battle` config's `spread_factor` of it (a double, step 8).
 func damage(
 	user: WgBattler,
 	target: WgBattler,
@@ -532,6 +528,8 @@ func damage(
 	var mod1 := 1.0
 	var own_power := move.power if power < 0 else power
 	var base_power := own_power
+	if _spread:
+		mod1 *= config.spread_factor
 	for effect in both:
 		mod1 *= effect.mod1_multiplier(user, target, move, critical)
 		base_power = floori(
@@ -711,21 +709,14 @@ func use_move(
 		user.remember(move, turn, false)
 		return
 	var played := _BattleField.played(self, procedure, user, move, targets)
-	user.remember(move, turn, procedure.proceed(self, user, played, targets))
+	_spread = targets.size() > 1
+	var reached := procedure.proceed(self, user, played, targets)
+	_spread = false
+	user.remember(move, turn, reached)
 
 
 func _targets(user: WgBattler, move: WgMove, side: int, position: int) -> Array[WgBattler]:
-	var found: Array[WgBattler] = []
-	if move.target in [&"user", &"all_ally", &"user_or_adjacent_ally"]:
-		found.append(user)
-		return found
-	var aimed := active(side, position)
-	if aimed == null or not aimed.is_alive() or aimed == user:
-		var foes := foes_of(user)
-		aimed = foes[0] if not foes.is_empty() else null
-	if aimed != null:
-		found.append(aimed)
-	return found
+	return _BattleTargets.targets(self, user, move, side, position)
 
 
 func _switch(gone: WgBattler, next: WgBattler) -> void:
@@ -746,7 +737,7 @@ func _switch(gone: WgBattler, next: WgBattler) -> void:
 	_recall(gone)
 	_send_out(next, position)
 	if next.side == 0:
-		_say_go(next)
+		_say_go([next])
 	else:
 		_BattleTrainer.came(self, next)
 	_BattleField.enter(self, gone, next)
@@ -754,19 +745,30 @@ func _switch(gone: WgBattler, next: WgBattler) -> void:
 
 ## "Go! {pokemon}!" or another word by the foe's HP; that share is kept for
 ## its recall (the reference draws them by HP modulo 5 and 2: two never
-## show).
-func _say_go(battler: WgBattler) -> void:
+## show). Two sent together (a double's start): "Go! {pokemon} and
+## {other}!".
+func _say_go(sent: Array[WgBattler]) -> void:
 	var share := _foe_share()
-	battler.foe_share_seen = share
+	for battler in sent:
+		battler.foe_share_seen = share
+	if sent.size() > 1:
+		say("wg.battle.go.two", {"pokemon": sent[0].name(), "other": sent[1].name()})
+		return
 	for words: Array in GO_WORDS:
 		if share >= words[0]:
-			say("wg.battle.go" + words[1], {"pokemon": battler.name()}, battler)
+			say("wg.battle.go" + words[1], {"pokemon": sent[0].name()}, sent[0])
 			return
 
 
-## The foe's HP share now: its first on the field; 1 with none.
+## The foe's HP share now: its first standing on the field, else its
+## first; 1 with none.
 func _foe_share() -> float:
 	var foe := active(1)
+	for position in places():
+		var standing := active(1, position)
+		if standing != null and standing.is_alive():
+			foe = standing
+			break
 	return float(foe.hp) / foe.max_hp if foe != null and foe.max_hp > 0 else 1.0
 
 
@@ -778,7 +780,9 @@ func _send_out(battler: WgBattler, position: int) -> void:
 	battler.came_out = turn
 	if battler.side == 1 and procedures != null and procedures.pokedex != null:
 		procedures.pokedex.see(battler.pokemon.species, battler.pokemon.form)
-	events.append(WgBattleEvent.of(&"send_out", battler))
+	var event := WgBattleEvent.of(&"send_out", battler)
+	event.values = {"position": position}
+	events.append(event)
 	_meet()
 
 
@@ -825,9 +829,6 @@ func _faint(battler: WgBattler) -> void:
 		battler.pokemon.friendship -= lost
 
 
-## The end of turn: each effect's event, in the reference's order, those on
-## the field by speed (a tie drawn); then every counter goes down; then the
-## foe's fainted Pokémon are replaced.
 ## The action an effect forces on `battler` this turn; null if none.
 func _forced(battler: WgBattler) -> WgBattleChoice:
 	if battler == null:
@@ -839,6 +840,9 @@ func _forced(battler: WgBattler) -> WgBattleChoice:
 	return null
 
 
+## The end of turn: each effect's event, in the reference's order, those on
+## the field by speed (a tie drawn); then every counter goes down; then the
+## foe's fainted Pokémon are replaced, place by place.
 func _end_turn() -> void:
 	for effect in each_effects(fighting()):
 		if is_over():
@@ -850,13 +854,14 @@ func _end_turn() -> void:
 	if is_over():
 		return
 	_BattleField.count_down(self)
-	var foe := active(1)
-	if foe != null and not foe.is_alive():
-		var next := _BattleAi.replacement(self, foe)
-		if next != null and _BattleTrainer.asks_switch(self):
-			offered = next
-		elif next != null:
-			_BattleTrainer.send_next(self, foe, next)
+	for position in places():
+		var foe := active(1, position)
+		if foe != null and not foe.is_alive():
+			var next := _BattleAi.replacement(self, foe)
+			if next != null and _BattleTrainer.asks_switch(self):
+				offered = next
+			elif next != null:
+				_BattleTrainer.send_next(self, foe, next)
 	_check_over()
 
 
@@ -932,58 +937,6 @@ func _finish(how: StringName) -> void:
 func write_back_party() -> void:
 	for battler: WgBattler in sides[0]:
 		battler.write_back()
-
-
-## Running away, as the reference's: refused in a trainer's battle, when
-## not allowed; let through by an effect (Run Away), with no draw; held
-## by an effect (Wrap); always with a Ghost; else by speed (stages not
-## counted).
-func _flee(own: WgBattler) -> void:
-	if setup.kind == &"trainer":
-		say("wg.battle.no_running")
-		return
-	if not setup.can_flee:
-		say("wg.battle.cannot_escape")
-		return
-	for effect in each_effects([own]):
-		if effect.on_flee_passthrough(self, own):
-			_finish(&"fled")
-			return
-	if _held(own, true):
-		return
-	var foe := active(1)
-	var fled := own.has_type(&"ghost")
-	if not fled:
-		var speed := own.basis(&"speed")
-		var foe_speed := maxi(foe.basis(&"speed") if foe != null else 0, 4)
-		@warning_ignore("integer_division")
-		fled = (
-			speed > foe_speed
-			or (
-				random.randi_range(0, 255)
-				< speed * config.flee_speed / (foe_speed / 4) + config.flee_try * flee_tries
-			)
-		)
-		flee_tries += 1
-	if fled:
-		say("wg.battle.got_away")
-		_finish(&"fled")
-	else:
-		say("wg.battle.no_escape")
-		_turn_lost = true
-
-
-## True if an effect of a battler on the field keeps `battler` from
-## running away (`running`) or switching out (Wrap, Mean Look, a foe's
-## Arena Trap), its words said; the player then chooses again. A Ghost is never held, as the main
-## games'.
-func _held(battler: WgBattler, running: bool) -> bool:
-	if battler.has_type(&"ghost"):
-		return false
-	for effect in each_effects(fighting()):
-		if effect.escape_refusal(self, battler, running):
-			return true
-	return false
 
 
 func _take_events() -> Array[WgBattleEvent]:
