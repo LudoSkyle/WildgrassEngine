@@ -145,6 +145,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 |---|---|
 | `choice(variable_id, cancel_type, "12, 14 Tower", …)` | the next message asks these choices; the one taken, from 1, into `variable_id`; `"12, 14 …"` is line 14 of Studio's file 12 |
 | `ext_text(file, line)` | that line of Studio's texts, in the language shown |
+| `say(words)`, `ask(words, choices)` | the engine's: Studio's markers are read in its dialog files only, so a script's own words use the engine's tags, `\img[713,icon]` as `[picture=icons/713]`, `\spd[1]` as `[speed=60/s]`: `say("[picture=icons/713]It is perfect to store a\n             Bike.")` ([Show a message](Show-a-message)) |
 | `text.set_variable("[TEAM]", value)`, `text.unset_variable(token)`, `text.reset_variables()`, `text.set_plural(…)` | the values Studio's messages show |
 | `scene.message_window.windowskin_overwrite`, `nameskin_overwrite`, `auto_skip`, `position_overwrite` | the next message only: its frame's skin, its name's skin, going on once written, its place (`&"top"`, `&"middle"`, `&"bottom"`) |
 | `game_system.windowskin_name` | the frame of every message of the events from now on, until changed (`"m_22"`); `null` or `""` gives the player's frame back; read, that skin, else the player's frame. A message's own frame wins; not saved: a new game or a game loaded starts without it |

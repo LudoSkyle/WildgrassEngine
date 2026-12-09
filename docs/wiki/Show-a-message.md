@@ -94,16 +94,27 @@ Taken out of the text and run when writing reaches them, in order, once.
 | `[page]` | starts a new page | |
 | `[pause=0.5]` | stops writing that many seconds | |
 | `[speed=2]` | writes 2 times faster until the end; `[speed]` alone: back to normal | |
+| `[speed=60/s]` | writes 60 letters a second until the end, whatever the player's speed; `[speed]` alone: back to the player's | |
 | `[wait]` | stops writing until the confirm key | |
 | `[speaker=Name]`, `[speaker_color=#ff8000]`, `[align=center]` | the option, in the message's own words (each language its own) | |
 | `[portrait=name,x,opacity,mirror]` | adds a portrait; all but the name optional, `mirror` the word | |
 | `[inset=name]` | the inset picture | |
+| `[picture=icons/713]`, `[picture=name,dx,dy]` | a picture of the graphics folder written in the line, as wide as itself; the line keeps its height, the picture drawn from its top (moved `dx`, `dy`), over the next line if taller; one letter for writing | |
 | `[money]` | the money window | |
 | `[flag=name]`, `[unflag=name]`, `[reload]` | sets, clears a flag; reloads the map once the box closes | [Set story flags](Set-story-flags) |
 | `[give=potion]`, `[give=potion*3]` | gives the item and says it, as the game's voice (no speaker) | [Give or take an item](Give-or-take-an-item) |
 | `[take=potion]`, `[take=potion*3]` | takes the item | [Give or take an item](Give-or-take-an-item) |
 | `[jingle=name]`, `[sound=name]`, `[cry=species]`, `[cry=species:form]` | plays a jingle (the message does not go on before it ends), an effect, a cry | [Play music and sounds](Play-music-and-sounds) |
 | `[look_to=3]` | the player turns toward event 3 of the map | [Add an event](Add-an-event) |
+
+A picture in a line, and a line read slowly:
+
+```gdscript
+await Wildgrass.dialogue.say("Oh, your Bag has a [picture=pictures/pocket-keys]Key Items Pocket!")
+await Wildgrass.dialogue.say("[speed=60/s]How much lunch could a Munchlax munch?")
+```
+
+Godot's `[img]` works too, but makes its line as tall as the picture: `[picture]` leaves the lines where the text puts them, so a tall icon can hang over a line the text leaves room on.
 
 **Your own tag:** `Wildgrass.dialogue.add_tag(&"shake", _on_shake)`. The callable gets the value as a `String` (`[shake=2]` gives `"2"`); if it returns a signal, writing waits for it. `add_tag(name, callable, true)` makes it narrate: the message shows no speaker. A name of BBCode or one already taken is refused. An unknown tag is shown as text and logged.
 
