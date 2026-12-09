@@ -15,8 +15,8 @@ name their zone (feature 30), and its tiles say which terrain they are
 What follows an encounter stays the engine's until battles: "A wild
 {name} appeared!", the player held until the box closes.
 
-The reference's behaviour is in `~/.wg_work/rapport-rencontres.md`
-(outside the repository): the step counters, the selection, its 29
+The reference's behaviour was read in a report kept outside the
+repository: the step counters, the selection, its 29
 oddities.
 
 ## 1. Tables and maps, written by the import
