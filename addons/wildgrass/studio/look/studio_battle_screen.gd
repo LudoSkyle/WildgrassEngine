@@ -26,6 +26,8 @@ const _Banner := preload("res://addons/wildgrass/studio/look/studio_battle_banne
 const _PartyBalls := preload("res://addons/wildgrass/studio/look/studio_battle_party_balls.gd")
 const _Ball := preload("res://addons/wildgrass/studio/look/studio_battle_ball.gd")
 const _Experience := preload("res://addons/wildgrass/studio/look/studio_battle_experience.gd")
+const _Motion := preload("res://addons/wildgrass/studio/look/studio_battle_motion.gd")
+const _Fade := preload("res://addons/wildgrass/studio/look/studio_battle_fade.gd")
 
 ## The message window, the `message_box` skin cut by the reference's
 ## builder for it, across the bottom; its text 16 in and 10 down, two
@@ -54,10 +56,6 @@ const ARROW_SHIFT := Vector2(-10, 6)
 const ARROW_MOVE := 0.1
 const ARROW_SWAY := 5.0
 const ARROW_SWAY_SECONDS := 0.5
-## The buttons and the moves come in from the right edge in 0.1 s, a whole
-## pixel at a time.
-const SLIDE := 0.1
-
 ## The pictures the battle screen draws, read as the game starts.
 const PICTURES: Array[String] = [
 	"battle/actions_",
@@ -124,13 +122,17 @@ var _frame: _Frame
 var _buttons: Array[TextureRect] = []
 ## Each arrow, by its cursor's path: an `_Arrow`.
 var _arrows: Dictionary[NodePath, _Arrow] = {}
-## Each sliding panel's seconds since it began to come in (-1: not yet),
-## and whether it showed at the last tick.
-var _slides: Dictionary[NodePath, float] = {}
-var _shown_before: Dictionary[NodePath, bool] = {}
+## The buttons' and the moves' ways in and out.
+var _motion: _Motion
+## The message window's fade in and out.
+var _fade: _Fade
 ## The player's Pokémon in the battle's order as the events played begin.
 var _order: Array = []
 var _run_screen: _Experience
+## Whether the player's first Pokémon came out, the opening over; whether
+## the battle's end plays.
+var _opened := false
+var _ending := false
 
 
 ## Builds Studio's look as the game starts (foundation: Screens): its
@@ -160,40 +162,49 @@ func _on_open(args: Dictionary) -> void:
 	_build()
 	super._on_open(args)
 	# Nothing said yet: no window.
-	_show_box(false)
+	super._show_box(false)
 	if battle != null:
 		_order = battle.sides[0].filter(
 			func(battler: WgBattler) -> bool: return battler.trainer_index == 0
 		)
 
 
-## The screen's clock moves the arrows and the panels too; one starting
-## in this tick starts from its beginning.
+## The screen's clock moves the arrows, the panels and the bars too; one
+## starting in this tick starts from its beginning.
 func advance(delta: float) -> void:
 	var seconds := delta * speed()
-	for panel: NodePath in _slides:
-		if _slides[panel] >= 0.0:
-			_slides[panel] += seconds
-	for arrow: _Arrow in _arrows.values():
-		arrow.time += seconds
+	_motion.advance(seconds)
+	_fade.advance(seconds)
+	for cursor: NodePath in _arrows:
+		# A panel going out stops its arrow, as the reference's.
+		if not _motion.leaving(_panel_of(cursor)):
+			_arrows[cursor].time += seconds
 	if _run_screen != null:
 		_run_screen.advance(seconds)
+	for slot in bars.size():
+		var shown_bar := _bar(slot) as _Bar
+		if shown_bar != null:
+			shown_bar.slide(seconds)
 	super.advance(delta)
 	_Frame.follow_shadow_of(get_node_or_null(message))
-	for panel: NodePath in _shown_before:
-		var shown := _node(panel).visible
-		if shown and not _shown_before[panel] and _slides.has(panel):
-			_slides[panel] = 0.0
-		_shown_before[panel] = shown
-	_place_panels()
+	_motion.place()
+	_fade.place()
 	for arrow: _Arrow in _arrows.values():
 		arrow.place()
 
 
 ## Studio's box goes between every two messages, the player's bar under it
-## seen.
+## seen; as the reference's, it stays through the opening, until the
+## player's first Pokémon are out, and through the words of a battle lost.
 func _box_goes() -> bool:
-	return battle != null
+	_opened = _opened or _shown[0] != null
+	return battle != null and _opened and not (_ending and battle.result == &"lost")
+
+
+## The battle's end: a battle lost keeps its box between its words.
+func _end() -> void:
+	_ending = true
+	await super._end()
 
 
 ## The arrow goes to the chosen button, the menu's, a move's or a target's:
@@ -203,7 +214,7 @@ func _show_cursor(cursor: NodePath, _labels: Array[NodePath], at: int) -> void:
 	var arrow: _Arrow = _arrows[cursor]
 	var panel := _panel_of(cursor)
 	var lit := func() -> void: _light(cursor, at)
-	arrow.go(_Choices.arrow_place(self, cursor, at), not _shown_before[panel], lit)
+	arrow.go(_Choices.arrow_place(self, cursor, at), not _motion.shown_before(panel), lit)
 
 
 ## The moves go up and down their list, round at either end.
@@ -237,6 +248,20 @@ func _show_last_item(item: WgItem) -> void:
 
 func _show_menu() -> void:
 	_LastItem.show_button(self)
+
+
+## The box shown, or hidden: its message window fading out if it shows.
+func _show_box(shown: bool) -> void:
+	if shown:
+		_fade.box_shown()
+		super._show_box(true)
+	elif not _fade.box_goes():
+		super._show_box(false)
+
+
+## The buttons or the moves go out to the right edge, then hide.
+func _way_out(panel: NodePath) -> void:
+	await _motion.way_out(panel)
 
 
 ## Builds Studio's box, buttons and bars in place of the engine's, under
@@ -276,10 +301,8 @@ func _build() -> void:
 	_Choices.build_targets(self, shown_box)
 	_add_arrow(get_node(moves_panel), move_cursor, ARROW_MOVE)
 	_add_arrow(get_node(targets_panel), target_cursor, _Choices.TARGET_MOVE)
-	for panel: NodePath in [menu, moves_panel, targets_panel]:
-		_shown_before[panel] = false
-	for panel: NodePath in [menu, moves_panel]:
-		_slides[panel] = -1.0
+	_motion = _Motion.new(self, [menu, moves_panel], [targets_panel])
+	_fade = _Fade.new(self)
 	for slot in bars.size():
 		var at := get_node(bars[slot]).get_index()
 		_drop(bars[slot])
@@ -408,17 +431,6 @@ func _light(cursor: NodePath, at: int) -> void:
 			_buttons[index].modulate.a = 1.0 if index == at else DIMMED
 	elif cursor == move_cursor:
 		_Choices.light_moves(self, at)
-
-
-## The panels sliding in from the right edge, a pixel at a time.
-func _place_panels() -> void:
-	for panel: NodePath in _slides:
-		if _slides[panel] < 0.0:
-			continue
-		# As the reference's discreet move: the pixel cut down.
-		(get_node(panel) as Control).position.x = int(
-			size.x * (1.0 - minf(_slides[panel] / SLIDE, 1.0))
-		)
 
 
 ## An arrow: on its way to its button, then swaying; its button lit as it

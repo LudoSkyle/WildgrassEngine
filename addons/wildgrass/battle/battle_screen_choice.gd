@@ -25,10 +25,15 @@ static func choose(screen: WgBattleScreen) -> void:
 	while not screen._freed and not battle.is_over() and not battle.has_chosen():
 		var own: WgBattler = battle.needs().get("battler")
 		screen._choosing = own
-		match await _menu(screen, own):
-			-1:
-				if battle.take_back():
-					screen._sound(&"cancel")
+		var chosen: int = await _menu(screen, own)
+		if chosen == -1:
+			if battle.take_back():
+				screen._sound(&"cancel")
+				await screen._way_out(screen.menu)
+			continue
+		# The menu leaves first, as the reference's.
+		await screen._way_out(screen.menu)
+		match chosen:
 			0:
 				await _fight(screen, own)
 			1:
@@ -102,6 +107,7 @@ static func _move(screen: WgBattleScreen, own: WgBattler) -> int:
 	screen.phase = &"moves"
 	var chosen: int = await screen._await(screen.picked)
 	screen.phase = &"playing"
+	await screen._way_out(screen.moves_panel)
 	screen._node(screen.moves_panel).visible = false
 	return chosen
 

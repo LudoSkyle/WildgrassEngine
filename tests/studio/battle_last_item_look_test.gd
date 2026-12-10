@@ -99,6 +99,8 @@ func test_the_x_button_on_the_menu_says_the_last_item_s_name_none_without() -> v
 	# Read each time the menu shows.
 	_x_attack(1)
 	_world.press("ui_accept")
+	# The buttons out, then the moves.
+	screen.advance(0.1)
 	_world.press("ui_cancel")
 	screen.advance(0.1)
 	assert_str(screen.phase).is_equal(&"menu")
@@ -185,7 +187,7 @@ func test_confirm_or_x_again_uses_it_cancel_takes_it_away() -> void:
 	screen.advance(0.1)
 	_world.press("ui_cancel")
 	assert_str(screen.phase).is_equal(&"menu")
-	assert_bool(screen._bar(0).visible).is_false()
+	assert_bool(screen._bar(0).shown).is_false()
 	# Fading out: the menu waits for it.
 	_world.press("ui_accept")
 	assert_str(screen.phase).is_equal(&"menu")

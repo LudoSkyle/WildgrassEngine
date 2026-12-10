@@ -609,7 +609,7 @@ func _faint(battler: WgBattler) -> void:
 			sprite.modulate.a = 1.0 - t
 	)
 	sprite.visible = false
-	_bar(slot if slot >= 0 else side).visible = false
+	_bar(slot if slot >= 0 else side).shown = false
 	if slot >= 0:
 		_shown[slot] = null
 
@@ -846,6 +846,13 @@ func _show_last_item(item: WgItem) -> void:
 
 ## The menu shows for the Pokémon choosing.
 func _show_menu() -> void:
+	pass
+
+
+## The menu or the moves (`panel`) leave as the choice made on them is
+## done, before what it does; the engine's look at once, the panel staying
+## until the screen hides it.
+func _way_out(_panel: NodePath) -> void:
 	pass
 
 
