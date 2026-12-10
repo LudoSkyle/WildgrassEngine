@@ -56,9 +56,9 @@ func _watch(screen: WgBattleScreen) -> void:
 			if not text.begins_with("Go!") and not text.begins_with("A wild"):
 				return
 			_places[text.left(4)] = screen.clock
-			for side in 2:
-				var banner := screen.get_node(screen.banners[side]) as Control
-				_places["banner %d" % side] = [banner.position, screen.double_banners[side]]
+			for slot in 4:
+				var banner := screen.get_node(screen.banners[slot]) as Control
+				_places["banner %d" % slot] = [banner.position, screen.double_banners[slot]]
 			for slot in 4:
 				_places["%s %d" % [text.left(4), slot]] = [
 					screen._picture(slot).visible,
@@ -139,8 +139,8 @@ func test_both_wild_foes_slide_in_together_each_place_the_reference_s() -> void:
 			[true, screen_places[slot], true, bars[slot]]
 		)
 	# The banners clear of the bars.
-	for side in 2:
-		assert_vector(_places["banner %d" % side][0]).is_equal(_places["banner %d" % side][1])
+	for slot in 4:
+		assert_vector(_places["banner %d" % slot][0]).is_equal(_places["banner %d" % slot][1])
 	assert_array(_world.fake_audio.played.slice(0, 5)).is_equal(
 		["play battle_start", "memorize", "play wild_battle", "cry flamon", "cry birdmon"]
 	)
@@ -388,12 +388,14 @@ func test_the_player_s_bars_lie_under_the_box_seen_between_messages_and_at_y() -
 	assert_bool(seen["menu"]).is_true()
 	assert_array(seen["keys"]).is_equal([false, false, true, false, true, false, true])
 	# The reference's places: the foes' bars at the top, the player's at the
-	# bottom; each side's banner.
+	# bottom; each place's banner.
 	var screen := WgBattleScreen.new()
 	assert_array(screen.double_bars).is_equal(
 		[Vector2(2, 195), Vector2(48, 9), Vector2(138, 192), Vector2(184, 12)]
 	)
-	assert_array(screen.double_banners).is_equal([Vector2(2, 59), Vector2(177, 115)])
+	assert_array(screen.double_banners).is_equal(
+		[Vector2(2, 59), Vector2(177, 115), Vector2(2, 94), Vector2(177, 150)]
+	)
 	screen.free()
 
 

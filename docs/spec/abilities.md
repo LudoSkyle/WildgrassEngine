@@ -80,18 +80,32 @@ Tests: `tests/battle/abilities_items_test.gd::test_intimidate_after_the_words_se
 `tests/battle/abilities_items_test.gd::test_intimidate_on_one_dragged_in_by_roar`,
 `tests/battle/abilities_items_test.gd::test_a_fainted_one_entering_has_no_ability_nor_item_asked`
 
-### ABL-007 An ability's banner slides in by its Pokémon's bar with the `ability` sound, and the battle goes on
+### ABL-007 An ability's banner slides in by its Pokémon's place with the `ability` sound, and the battle goes on
 
-Its Pokémon's name and the ability's; the player's from the right, the
-foe's from the left; 0.1 s in, 1.2 s shown, 0.1 s out; shown again while
-up, it stays its full time again. An ability the game doesn't name shows
-its symbol.
+Its Pokémon's name and the ability's, on its place's banner (a
+`WgBattleBanner`), the side's first if it stands on none; from the edge
+of the screen nearer to it (in the engine's look, the player's from the
+right, the foe's from the left; in a double, the player's from the
+left); 0.1 s in, 1.2 s shown, 0.1 s out; shown again while up, it stays
+its full time again. In a double, each place shows its own, at once. An
+ability the game doesn't name shows its symbol; a place without its
+banner only sounds.
 
 - **Given** the player's Plainmon with Intimidate, **when** the banner
   shows, **then** "Plainmon" and "Intimidate" and the `ability` sound; in a
   battle played, the foe's Attack falls after it and the battle goes on.
+- **Given** a double, **when** the player's second Pokémon's ability and
+  the first foe's item show, **then** each on its place's banner, the
+  player's from the left, the foe's from the right, both seen at once;
+  the others hidden. Without the second place's banner, only the sound.
+- **Given** a banner whose middle is right of the screen's, its left edge
+  left of it, **then** it comes from the right edge, smoothly in the
+  engine's look.
 
 Tests: `tests/battle/battle_banner_test.gd::test_hidden_until_shown`,
+`tests/battle/battle_banner_test.gd::test_in_a_double_each_place_shows_its_own_the_player_s_from_the_left`,
+`tests/battle/battle_banner_test.gd::test_a_place_without_its_banner_only_sounds`,
+`tests/battle/battle_banner_test.gd::test_it_comes_from_the_edge_nearer_its_middle_the_engine_s_smoothly`,
 `tests/battle/battle_banner_test.gd::test_an_ability_slides_in_stays_and_slides_out_with_its_sound`,
 `tests/battle/battle_banner_test.gd::test_a_foe_s_slides_in_from_the_left`,
 `tests/battle/battle_banner_test.gd::test_an_item_s_names_the_item_an_unknown_ability_its_symbol`,
