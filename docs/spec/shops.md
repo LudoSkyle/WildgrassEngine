@@ -202,14 +202,15 @@ Tests: `tests/shops/sell_test.gd::test_an_item_sells_for_half_its_price_rounded_
 
 ### SHP-017 The bag's `sell` mode shows the `sell_pockets`, by default all but the key items and the Favourites, each item's selling price below
 
-The key items' pocket is the one that `reveal`s. With no shops service,
-it is logged and nothing opens.
+The key items' pocket is the one that `reveal`s; the `pockets` asked
+are shown, it too. With no shops service, it is logged and nothing opens.
 
 - **Given** Key Items that reveal, **when** the bag opens to sell,
   **then** Medicine and Berries, "$150" below the Potion; on the Cancel
   line, no price; in another mode, none.
 - **Given** `sell_pockets` Key Items, **then** only Key Items, "$250"
   below the Bell.
+- **Given** the pockets Key Items and Medicine asked, **then** both.
 
 Tests: `tests/shops/sell_test.gd::test_the_sell_mode_shows_the_pockets_but_the_key_items_and_each_price`,
 `tests/shops/sell_test.gd::test_selling_with_no_shops_service_opens_nothing`
@@ -247,3 +248,108 @@ Tests: `tests/shops/sell_test.gd::test_an_item_at_0_cannot_be_sold_the_money_ful
 
 Why: the reference adds the money past any most; the bag's money stops at
 its `max_money`, so selling would lose it.
+
+## Pokémon shops
+
+### SHP-020 A Pokémon shop shows its known species at their prices, or those given; not one at 0
+
+Its goods are entries `{species, price, level, form, …}` (`level` 5 if
+none; any option of the maker), or a limited Pokémon shop's id. A price
+given is by species. An unknown species is left out and logged.
+
+- **Given** Pikachu at 2,500 at level 50, Meowth's form 1 at 500 at level
+  15, an unknown species and Eevee with no price, **when** their lines
+  are read, **then** Pikachu and Meowth, the unknown one logged.
+- **Given** Pikachu priced 2,000, Meowth 0 and Eevee 9, **then** Pikachu
+  at 2,000 and Eevee at 9, at level 5.
+
+Tests: `tests/shops/pokemon_shop_test.gd::test_a_pokemon_shop_shows_its_known_species_at_their_prices_or_those_given`
+
+### SHP-021 A limited Pokémon shop keeps one entry per species and form, sorted by number then form; one stocked again adds its count only
+
+`count` is 1 when none is given; `replace` empties it first. Unstocking
+takes a count away, all of an entry given with none; one at 0 leaves.
+
+- **Given** Eevee, two of Meowth's form 1 and two Pikachu stocked, **when**
+  three Pikachu at 9 and a Meowth are stocked again, **then** Pikachu (5,
+  at 2,500), Meowth, Meowth's form 1 (2), Eevee.
+- **Given** that shop, **when** four Pikachu, Meowth's form 1 and an
+  Eevee are taken, **then** one Pikachu and Meowth.
+
+Tests: `tests/shops/pokemon_shop_test.gd::test_a_limited_pokemon_shop_adds_counts_one_per_species_and_form_sorted_by_number`
+
+### SHP-022 A price given at opening a limited Pokémon shop leaves its stock's own; its lines are copies
+
+- **Given** Pikachu stocked at 2,500, **when** its lines are read with
+  Pikachu at 10, then changed, **then** read again with no price, Pikachu
+  at 2,500, one left.
+
+Tests: `tests/shops/pokemon_shop_test.gd::test_a_price_given_leaves_a_limited_shop_s_own_and_its_entries_are_copies`
+
+Why: the reference writes the price given into the shop's saved entry,
+which keeps it for every visit after.
+
+### SHP-023 The Pokémon stocks are saved with the game; a save without them has none
+
+- **Given** Meowth's form 1 at level 15, shiny, stocked, **when** saved
+  through JSON, reset and restored, **then** the same entry, and the one
+  bought from it is that Meowth.
+- **Given** a save of item shops only, or broken, **then** no Pokémon shop.
+
+Tests: `tests/shops/pokemon_shop_test.gd::test_the_pokemon_stocks_are_saved_and_a_save_without_them_has_none`
+
+### SHP-024 The screen shows each Pokémon's name and price; below, its icon, name, level and genus, and in a limited shop how many are left
+
+- **Given** Pikachu at level 50 and Eevee, Eevee priced 700, **when** the
+  shop opens, **then** "Pikachu" "$2,500" and "Eevee" "$700"; below, Pikachu's icon,
+  "Pikachu", "Lv. 50", "Mouse Pokémon"; down, "Lv. 5" and no icon.
+
+Tests: `tests/shops/pokemon_shop_test.gd::test_the_pokemon_shop_shows_each_one_s_icon_name_price_level_and_genus`
+
+### SHP-025 A Pokémon is bought with Yes or No, its count said; "thank you", then the money taken, the Pokémon in the party, caught
+
+Made with its entry's options (a nickname, a form, shiny…). No sound, as
+the reference.
+
+- **Given** $3,000 and Pikachu at 2,500 named Sparky, **when** it is
+  chosen, **then** "1 Pikachu for $2,500?"; Yes, "Thank you.", then $500
+  left and Sparky, Pikachu at level 50, in the party, caught.
+- **Given** No, **then** nothing.
+
+Tests: `tests/shops/pokemon_shop_test.gd::test_a_pokemon_bought_says_its_count_and_price_then_joins_the_party_seen_and_caught`
+
+Why: the reference leaves its count empty; we fill it, as SHP-007's.
+Chosen by Ludovic, 2026-12-10.
+
+### SHP-026 The party full, it goes to a box; with no room there either, "no room" and nothing taken
+
+The money is checked first, then the room; the room again once "thank
+you" is read.
+
+- **Given** a full party, **when** Pikachu is bought, **then** it is in
+  the first box, caught.
+- **Given** the boxes full too, **then** "There's no room for another
+  Pokémon." and the money kept; the money short as well, "Not enough
+  money."
+
+Tests: `tests/shops/pokemon_shop_test.gd::test_the_party_full_it_goes_to_a_box_with_no_box_either_nothing_is_taken`,
+`tests/shops/pokemon_shop_test.gd::test_no_room_left_while_thanking_takes_nothing`
+
+Why: the reference takes the money and the Pokémon is lost.
+
+### SHP-027 A limited Pokémon shop counts down and closes sold out; `bought` holds each species once
+
+- **Given** two Pikachu and an Eevee, **when** both Pikachu then the Eevee
+  are bought, **then** "Left: 2" first, the shop closes itself, `bought`
+  [Pikachu, Eevee], `sold_out`, the shop still made and empty.
+
+Tests: `tests/shops/pokemon_shop_test.gd::test_a_limited_pokemon_shop_counts_down_and_closes_sold_out_each_species_bought_once`
+
+### SHP-028 A Pokémon shop unknown, or with nothing to show, opens nothing
+
+- **Given** no limited Pokémon shop `daycare`, **when** it is opened,
+  **then** nothing opens and it is logged; Eevee with no price, nothing.
+
+Tests: `tests/shops/pokemon_shop_test.gd::test_a_pokemon_shop_unknown_or_with_nothing_to_show_opens_nothing`
+
+Why: the reference stops the game on a limited Pokémon shop never made.

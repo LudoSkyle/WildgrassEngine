@@ -174,7 +174,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	berries.follow(maps, events, dialogue)
 	events.berries = berries
 	items.add_use(&"watering_can", berries.use_watering_can)
-	shops = make(&"shops", WgShopsService, [log, config, items, bag, screens])
+	shops = make(&"shops", WgShopsService, [log, config, items, bag, screens, species])
 	events.shops = shops
 	followers = make(&"followers", WgFollowersService, [log, hooks, maps, walkers, species])
 	followers.watch_party(party)

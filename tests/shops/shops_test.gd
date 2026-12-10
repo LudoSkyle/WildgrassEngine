@@ -115,7 +115,7 @@ func test_opening_a_shop_unknown_or_with_nothing_to_show_opens_nothing() -> void
 func test_the_stocks_are_saved_and_restored_an_old_save_has_none() -> void:
 	_world.shops.stock(&"collector", {&"potion": 3, &"bell": 1})
 	var saved := _world.shops.state()
-	assert_dict(saved).is_equal({"stocks": {"collector": {"potion": 3, "bell": 1}}})
+	assert_dict(saved).is_equal({"stocks": {"collector": {"potion": 3, "bell": 1}}, "pokemon": {}})
 	var written := JSON.parse_string(JSON.stringify(saved)) as Dictionary
 	_world.shops.reset()
 	assert_bool(_world.shops.has(&"collector")).is_false()
