@@ -1308,7 +1308,14 @@ at a time from the right, each through `transitions/black_out05` to
 vertical and horizontal, flash as the wild ones, then
 `transitions/ruby_saphir_trainer`, `battle_frontier_vertical` or
 `battle_frontier_horizontal` goes black as the third games' cave's
-picture, the map not zooming; then black 0.25 s. It stays black; the
+picture, the map not zooming; then black 0.25 s. Ids 1 and 4, the
+fourth games', flash twice in 0.7 s, white then black; then the first
+cell of `transitions/diamant_perle_trainer_01` or
+`heartgold_soulsilver_trainer_01` (3 × 4 cells), in the screen's middle,
+grows from a fifth to the screen's width in 0.4 s, then turns from 90°
+to −360° (counterclockwise) in 0.4 s; then its cells play in order in
+0.2 s, each the nearest to the time passed, then those of `_02` as long;
+then black 0.25 s. It stays black; the
 battle screen opens over it. Its pictures are
 read as the game starts; the import copies them from `graphics/transitions/`.
 
@@ -1317,7 +1324,8 @@ read as the game starts; the import copies them from `graphics/transitions/`.
   third and fourth games' 2.45 s, the fourth games' and their cave's
   3.25 s, the fourth and third games' caves' 2.75 s, the
   sea's 3.25 s, the fifth generation's 2.75 s, the first games'; a trainer's,
-  0, the sixth generation's 1.2 s; 2 or 99, the first games' 3 s; 5, 6
+  0, the sixth generation's 1.2 s; 1 and 4, the fourth games' 2.15 s;
+  2 or 99, the first games' 3 s; 5, 6
   and 7, the third games' and the Battle Frontier's 2.75 s.
 - **Given** id 2, its picture of 4 × 2 cells, **then** cells 80 wide
   from y 40, none black; at 0.503 of 2.75 s, the cells of times 0,
@@ -1325,6 +1333,14 @@ read as the game starts; the import copies them from `graphics/transitions/`.
 - **Given** ids 3 and 4, **then** the map's 240 lines by one or by six
   over the black picture, under the veil, over the screen; unseen 1.4 s
   in; half way out 0.35 s after the flashes, gone and black 0.7 s after.
+- **Given** a trainer's id 1, its cells 320 × 240, **then** its first
+  cell at (0, 0), turning about its middle, under the veil; white 0.175 s
+  in, black 0.525 s in, unseen; 0.2 s after the flashes, a 0.6th as big,
+  unturned; 0.6 s after, its whole size, turned 135° clockwise; 0.85 s
+  after, turned 360°, cell 3; 0.95 s after, cell 8; 1.15 s after, cell 8 of `_02`; 1.2 s
+  after, cell 11 of `_02`, then black. **Given** id 4, its cells 160 × 120,
+  **then** at (80, 60), twice as big 0.4 s after the flashes; its `_02`
+  missing, its `_01`'s cells kept.
 - **Given** a trainer's ids 5, 6 and 7, **then** their pictures at
   (0, 0) 320 × 240, (0, −120) 320 × 480 and (0, 24) 320 × 192, under
   the veil, no map zooming; white flashing 0.125 s in, unseen; their
@@ -1358,7 +1374,7 @@ read as the game starts; the import copies them from `graphics/transitions/`.
 - **Given** its pictures missing, **then** it still ends black, the
   split over plain black.
 - **Given** a Studio project, **when** the look is imported, **then**
-  its twenty-five transition pictures copied (the VS's four with them), and the `battle` config's
+  its twenty-nine transition pictures copied (the VS's four with them), and the `battle` config's
   `transition_variable` is `variable_31`.
 
 Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind_s_default`,
@@ -1367,6 +1383,7 @@ Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind
 `tests/studio/battle_transition_look_test.gd::test_the_sixth_generation_s_trainer_one_goes_black_in_tiles_from_the_right`,
 `tests/studio/battle_transition_look_test.gd::test_the_first_games_trainer_one_goes_black_a_cell_at_a_time`,
 `tests/studio/battle_transition_look_test.gd::test_the_third_and_fourth_games_wild_ones_split_the_map_in_lines`,
+`tests/studio/battle_transition_look_test.gd::test_the_fourth_games_trainer_ones_flash_twice_then_a_cell_grows_turns_and_plays`,
 `tests/studio/battle_transition_look_test.gd::test_the_third_games_and_the_frontier_s_trainer_ones_flash_then_go_black_as_a_cave`,
 `tests/studio/battle_transition_look_test.gd::test_the_third_and_fourth_games_cave_ones_go_black_as_their_picture_says`,
 `tests/studio/battle_transition_look_test.gd::test_the_fourth_games_sea_one_bubbles_rise_then_a_wave_and_black`,
@@ -1383,7 +1400,7 @@ Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind
 Why: As the reference's. Its fourth games' wild one sends its bands
 either way, as its third games' do their lines. Better than the
 reference: its shader ignores the line offset it is given, so half the
-bands go black at once. Its other 7 come with the rest of step 9; the screen's own opening is BTL-098's, a trainer's VS
+bands go black at once. Its other 5 come with the rest of step 9; the screen's own opening is BTL-098's, a trainer's VS
 BTL-100's and SSC-103's.
 
 ### SSC-102 The player's picture in battle is the reference's: actor 1's battler, else its appearance set

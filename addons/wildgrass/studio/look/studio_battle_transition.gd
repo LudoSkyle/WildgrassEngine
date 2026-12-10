@@ -15,7 +15,9 @@
 ## screen going black in tiles of `transitions/black_out00` to `05`, a
 ## column at a time from the right; its third games' and the Battle
 ## Frontier's flash as the wild ones, then a picture goes black as its
-## pixels say, as the caves'. It stays black: the battle screen
+## pixels say, as the caves'; its fourth games' flash twice, then a
+## sheet's cell grows and turns, then its cells play, then a second
+## sheet's. It stays black: the battle screen
 ## opens over it.
 class_name WgStudioBattleTransition
 extends WgBattleTransition
@@ -25,6 +27,7 @@ const _Split := preload("res://addons/wildgrass/studio/look/studio_transition_sp
 const _Cave := preload("res://addons/wildgrass/studio/look/studio_transition_cave.gd")
 const _Sea := preload("res://addons/wildgrass/studio/look/studio_transition_sea.gd")
 const _Pinch := preload("res://addons/wildgrass/studio/look/studio_transition_pinch.gd")
+const _Spin := preload("res://addons/wildgrass/studio/look/studio_transition_spin.gd")
 
 ## A wild battle's default, and a trainer's.
 const WILD := &"first_wild"
@@ -47,6 +50,8 @@ const WILD_IDS: Dictionary[int, StringName] = {
 }
 const TRAINER_IDS: Dictionary[int, StringName] = {
 	0: &"sixth_trainer",
+	1: &"diamond_trainer",
+	4: &"heartgold_trainer",
 	5: &"ruby_trainer",
 	6: &"frontier_vertical_trainer",
 	7: &"frontier_horizontal_trainer",
@@ -97,6 +102,16 @@ const SEAS: Dictionary[StringName, Array] = {
 	&"diamond_sea_wild": [true, ["transitions/diamant_perle_sea_wild"]],
 	&"black_white_sea_wild": [false, []],
 }
+## The fourth games' trainer ones: each one's two sheets; their flashes
+## and their count.
+const SPINS: Dictionary[StringName, Array] = {
+	&"diamond_trainer":
+	["transitions/diamant_perle_trainer_01", "transitions/diamant_perle_trainer_02"],
+	&"heartgold_trainer":
+	["transitions/heartgold_soulsilver_trainer_01", "transitions/heartgold_soulsilver_trainer_02"],
+}
+const SPIN_FLASH_SECONDS := 0.7
+const SPIN_FLASH_HALVES := 2
 ## The first games' trainer one: its picture, each cell's time to go
 ## black; how long they take; black after.
 const CELLS_PICTURE := "transitions/rby_trainer"
@@ -125,6 +140,7 @@ var _split: _Split
 var _cave: _Cave
 var _sea: _Sea
 var _pinch: _Pinch
+var _spin: _Spin
 
 
 ## Reads its pictures as the game starts (foundation: Screens).
@@ -138,6 +154,9 @@ static func _prepare(services: WgServices) -> void:
 		_Look.picture(look_config, look_config.interface_folder, cave[0])
 	for sea: Array in SEAS.values():
 		for picture_name: String in sea[1]:
+			_Look.picture(look_config, look_config.interface_folder, picture_name)
+	for spin: Array in SPINS.values():
+		for picture_name: String in spin:
 			_Look.picture(look_config, look_config.interface_folder, picture_name)
 	for step in TILE_STEPS:
 		_Look.picture(look_config, look_config.interface_folder, TILE_PICTURE % step)
@@ -196,6 +215,15 @@ func _on_open(args: Dictionary) -> void:
 		_pinch.setup()
 		add_child(_pinch)
 		move_child(_pinch, 0)
+	if SPINS.has(style()):
+		var sheets: Array[Texture2D] = []
+		for picture_name: String in SPINS[style()]:
+			sheets.append(_Look.picture(look, look.interface_folder, picture_name))
+		_spin = _Spin.new()
+		_spin.name = "Spin"
+		_spin.setup(sheets)
+		add_child(_spin)
+		move_child(_spin, 0)
 	for step in TILE_STEPS:
 		_tile_pictures.append(_Look.picture(look, look.interface_folder, TILE_PICTURE % step))
 	_tiles = Control.new()
@@ -255,7 +283,13 @@ func length() -> float:
 		return TILE_SECONDS
 	if style() == &"first_trainer":
 		return CELLS_SECONDS + BLACK_SECONDS
-	return FLASH_SECONDS + _cells_seconds() + BLACK_SECONDS
+	return _flash_seconds() + _cells_seconds() + BLACK_SECONDS
+
+
+## How long its flashes take: the fourth games' trainer ones', else the
+## wild ones'.
+func _flash_seconds() -> float:
+	return SPIN_FLASH_SECONDS if SPINS.has(style()) else FLASH_SECONDS
 
 
 ## How long its part after its flashes plays.
@@ -268,6 +302,8 @@ func _cells_seconds() -> float:
 		return _Sea.SECONDS
 	if style() == &"black_white_wild":
 		return _Pinch.PINCH + _Pinch.ZOOM
+	if SPINS.has(style()):
+		return _Spin.SECONDS
 	return SHEETS[style()][1]
 
 
@@ -288,26 +324,22 @@ func draw_at(seconds: float) -> void:
 		_draw_cells(seconds)
 		shown.color = Color(0, 0, 0, 1.0 if seconds >= CELLS_SECONDS else 0.0)
 		return
-	_sheet.visible = seconds >= FLASH_SECONDS
-	if _split != null:
-		_split.visible = seconds >= FLASH_SECONDS
-	if _cave != null:
-		_cave.visible = seconds >= FLASH_SECONDS
-	if _sea != null:
-		_sea.visible = seconds >= FLASH_SECONDS
-	if _pinch != null:
-		_pinch.visible = seconds >= FLASH_SECONDS
-	if seconds < FLASH_SECONDS:
-		var wave := sin(seconds / FLASH_SECONDS * FLASH_HALVES / 2.0 * TAU)
+	var flash := _flash_seconds()
+	for part: Control in [_sheet, _split, _cave, _sea, _pinch, _spin]:
+		if part != null:
+			part.visible = seconds >= flash
+	if seconds < flash:
+		var halves := SPIN_FLASH_HALVES if SPINS.has(style()) else FLASH_HALVES
+		var wave := sin(seconds / flash * halves / 2.0 * TAU)
 		var lit := 1.0 if wave > 0.0 else 0.0
 		shown.color = Color(lit, lit, lit, int(snappedf(wave * wave, 0.01) * FLASH_ALPHA) / 255.0)
 		return
-	shown.color = Color(0, 0, 0, 1.0 if seconds >= FLASH_SECONDS + _cells_seconds() else 0.0)
-	_draw_after_flashes(seconds - FLASH_SECONDS)
+	shown.color = Color(0, 0, 0, 1.0 if seconds >= flash + _cells_seconds() else 0.0)
+	_draw_after_flashes(seconds - flash)
 
 
-## Its sheet's cells, its split, its cave's, its sea's or its pinch, `passed` after
-## its flashes.
+## Its sheet's cells, its split, its cave's, its sea's, its pinch or its
+## spin, `passed` after its flashes.
 func _draw_after_flashes(passed: float) -> void:
 	if _split != null:
 		_split.show_at(minf(passed / SPLIT_SECONDS, 1.0))
@@ -317,6 +349,8 @@ func _draw_after_flashes(passed: float) -> void:
 		_sea.show_at(minf(passed, _Sea.SECONDS))
 	elif _pinch != null:
 		_pinch.show_at(passed)
+	elif _spin != null:
+		_spin.show_at(passed)
 	else:
 		var cells := SHEET_CELLS.x * SHEET_CELLS.y
 		var at := mini(int(passed / _cells_seconds() * cells), cells - 1)
