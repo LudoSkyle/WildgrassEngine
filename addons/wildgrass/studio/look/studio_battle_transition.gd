@@ -1,9 +1,10 @@
 ## Studio's transition into a battle (feature 33, step 9), drawn over the
 ## map as the reference's, chosen by the battle's id (Studio's variable 31)
-## among a wild battle's and a trainer's; until the reference's others come
-## (step 9), each kind has its default. A wild battle's default is the reference's first
-## games': six flashes, white then black, then its picture sheet
-## (`transitions/rby_wild`, 10 × 3 cells) over the whole screen, then black.
+## among a wild battle's and a trainer's; an id it does not know plays its
+## kind's default. A wild battle's default is the reference's first games':
+## six flashes, white then black, then its picture sheet
+## (`transitions/rby_wild`, 10 × 3 cells) over the whole screen, then
+## black; its second and fourth games' are the same with their own sheet.
 ## A trainer's is its sixth generation's: the screen going black in tiles
 ## of `transitions/black_out00` to `05`, a column at a time from the right.
 ## It stays black: the battle screen opens over it.
@@ -15,14 +16,28 @@ const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 ## A wild battle's default, and a trainer's.
 const WILD := &"first_wild"
 const TRAINER := &"sixth_trainer"
-## The first games' wild one: its flashes, their count and their strongest
-## alpha; its sheet, its cells and how long they play; black after it.
+## The reference's wild ones by their id.
+const WILD_IDS: Dictionary[int, StringName] = {
+	0: &"first_wild",
+	1: &"gold_wild",
+	2: &"crystal_wild",
+	5: &"heartgold_wild",
+	6: &"heartgold_cave_wild",
+}
+## The wild ones of a picture sheet, as the first games': their flashes,
+## their count and their strongest alpha; each one's sheet and how long
+## its cells play; its cells; black after it.
 const FLASH_SECONDS := 1.5
 const FLASH_HALVES := 6
 const FLASH_ALPHA := 180
-const SHEET := "transitions/rby_wild"
+const SHEETS: Dictionary[StringName, Array] = {
+	&"first_wild": ["transitions/rby_wild", 0.5],
+	&"gold_wild": ["transitions/gold_wild", 1.0],
+	&"crystal_wild": ["transitions/crystal_wild", 0.5],
+	&"heartgold_wild": ["transitions/heartgold_soulsilver_wild", 1.5],
+	&"heartgold_cave_wild": ["transitions/heartgold_soulsilver_cave_wild", 1.5],
+}
 const SHEET_CELLS := Vector2i(10, 3)
-const SHEET_SECONDS := 0.5
 const BLACK_SECONDS := 0.25
 ## The sixth generation's trainer one: its tiles, how long they take, and
 ## the pictures each tile goes through, the last black.
@@ -46,24 +61,32 @@ var _tile_pictures: Array[Texture2D] = []
 ## Reads its pictures as the game starts (foundation: Screens).
 static func _prepare(services: WgServices) -> void:
 	var look_config := _Look.config_of(services.config)
-	_Look.picture(look_config, look_config.interface_folder, SHEET)
+	for sheet: Array in SHEETS.values():
+		_Look.picture(look_config, look_config.interface_folder, sheet[0])
 	for step in TILE_STEPS:
 		_Look.picture(look_config, look_config.interface_folder, TILE_PICTURE % step)
 
 
 func _on_open(args: Dictionary) -> void:
 	look = _Look.config_of(services.config)
+	battle = args.get("battle") as WgBattle
 	_sheet = TextureRect.new()
 	_sheet.name = "Sheet"
 	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_sheet.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_sheet.visible = false
-	var sheet := _Look.picture(look, look.interface_folder, SHEET)
+	var sheet := (
+		_Look.picture(look, look.interface_folder, SHEETS[style()][0])
+		if SHEETS.has(style())
+		else null
+	)
 	if sheet != null:
 		_atlas.atlas = sheet
 		_cell = Vector2(sheet.get_size()) / Vector2(SHEET_CELLS)
 		_sheet.texture = _atlas
+		# The screen's width, in its middle.
 		_sheet.size = _cell * SCREEN.x / _cell.x
+		_sheet.position.y = (SCREEN.y - _sheet.size.y) / 2.0
 	add_child(_sheet)
 	move_child(_sheet, 0)
 	for step in TILE_STEPS:
@@ -85,16 +108,23 @@ func _on_open(args: Dictionary) -> void:
 	super._on_open(args)
 
 
-## The one it plays: its kind's default, whatever its id, until the
-## reference's others come.
+## The one it plays: a wild one's id's, else its kind's default (a
+## trainer's the sixth generation's whatever its id until the others come).
 func style() -> StringName:
-	return TRAINER if trainer() else WILD
+	if trainer():
+		return TRAINER
+	return WILD_IDS.get(id(), WILD)
 
 
 func length() -> float:
 	if style() == &"sixth_trainer":
 		return TILE_SECONDS
-	return FLASH_SECONDS + SHEET_SECONDS + BLACK_SECONDS
+	return FLASH_SECONDS + _cells_seconds() + BLACK_SECONDS
+
+
+## How long its sheet's cells play.
+func _cells_seconds() -> float:
+	return SHEETS[style()][1]
 
 
 func draw_at(seconds: float) -> void:
@@ -117,9 +147,9 @@ func draw_at(seconds: float) -> void:
 		shown.color = Color(lit, lit, lit, int(snappedf(wave * wave, 0.01) * FLASH_ALPHA) / 255.0)
 		return
 	var cells := SHEET_CELLS.x * SHEET_CELLS.y
-	var at := mini(int((seconds - FLASH_SECONDS) / SHEET_SECONDS * cells), cells - 1)
+	var at := mini(int((seconds - FLASH_SECONDS) / _cells_seconds() * cells), cells - 1)
 	_atlas.region = Rect2(Vector2(at % SHEET_CELLS.x, at / SHEET_CELLS.x) * _cell, _cell)
-	shown.color = Color(0, 0, 0, 1.0 if seconds >= FLASH_SECONDS + SHEET_SECONDS else 0.0)
+	shown.color = Color(0, 0, 0, 1.0 if seconds >= FLASH_SECONDS + _cells_seconds() else 0.0)
 
 
 ## The picture of the tile in `column` (from the left) `at` of the way, 0
