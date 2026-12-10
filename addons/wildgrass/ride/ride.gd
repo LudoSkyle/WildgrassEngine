@@ -35,6 +35,8 @@ var held := false
 var start_common: Callable
 ## Reads `surf_on_bump`.
 var story: WgStoryService
+## Plays the ride's music (its `map_role`): the audio holds no ride.
+var audio: WgAudioService
 
 ## The ride: `&""` on foot, `&"surf"`, `&"bike"` or `&"acro_bike"`. Changed
 ## through `surf()`, `land()`, `ride()` and `get_off()`.
@@ -59,6 +61,8 @@ var _way_open := false
 var _rule_off := false
 ## True when the engine lands the player at its next free frame.
 var _landing := false
+## Seconds counted for the bob.
+var _bob_time := 0.0
 
 
 func _init(
@@ -79,6 +83,10 @@ func _init(
 	hooks.add(&"interact", &"wildgrass_ride", _on_interact)
 	hooks.add(&"story_term", &"wildgrass_ride", _read_term)
 	hooks.add(&"map_move_usable", &"wildgrass_ride", _move_usable)
+	hooks.add(&"step_pace", &"wildgrass_ride", _pace)
+	hooks.add(&"hold_seconds", &"wildgrass_ride", _hold)
+	hooks.add(&"can_run", &"wildgrass_ride", _can_run)
+	hooks.add(&"followers_shown", &"wildgrass_ride", _followers_shown)
 	maps.traveller_arrived.connect(_on_traveller_arrived)
 
 
@@ -188,14 +196,18 @@ func get_off() -> bool:
 	return true
 
 
-## Lands the player at its first free frame when the engine lands it.
-func advance(_delta: float) -> void:
-	if not _landing:
-		return
+## Each frame: the surfing player's bob; the engine's landing at the
+## player's first free frame.
+func advance(delta: float) -> void:
 	var player := _player()
-	if player == null or player.is_moving or _walkers.is_busy(player):
+	if player == null:
 		return
-	land()
+	_bob_time += delta
+	var bob := Vector2(0.0, _bob())
+	if player.bob_offset != bob:
+		player.bob_offset = bob
+	if _landing and not player.is_moving and not _walkers.is_busy(player):
+		land()
 
 
 ## The `ride` part of a saved game: the ride, the one before surfing, held.
@@ -241,7 +253,17 @@ func _set_mode(wanted: StringName) -> void:
 	if wanted == _mode:
 		return
 	_mode = wanted
+	if audio != null:
+		audio.map_role = wanted
 	changed.emit(wanted)
+
+
+## The bob now, in game pixels: surfing, not stepping ashore.
+func _bob() -> float:
+	var bob := config().surf_bob
+	if not surfing() or _way_open or bob.is_empty():
+		return 0.0
+	return bob[int(_bob_time / config().bob_seconds) % bob.size()]
 
 
 func _leave_surf() -> void:
@@ -374,6 +396,30 @@ func _move_usable(usable: bool, _pokemon: WgPokemon, common_event: int) -> bool:
 	if not usable or surf_event <= 0 or common_event != surf_event:
 		return usable
 	return can_surf()
+
+
+## The `step_pace` filter: the player riding goes at its ride's pace.
+func _pace(pace: float, walker: WgWalker, _direction: Vector2i, _running: bool) -> float:
+	if walker != _player():
+		return pace
+	return config().paces.get(String(_mode), pace)
+
+
+## The `hold_seconds` filter: the player riding waits its ride's hold.
+func _hold(seconds: float, walker: WgWalker) -> float:
+	if walker != _player():
+		return seconds
+	return config().hold_seconds.get(String(_mode), seconds)
+
+
+## The `can_run` filter: no running while riding or surfing.
+func _can_run(can: bool, walker: WgWalker) -> bool:
+	return can and (_mode.is_empty() or walker != _player())
+
+
+## The `followers_shown` filter: the line hides while riding or surfing.
+func _followers_shown(shown: bool, _map: WgMap) -> bool:
+	return shown and _mode.is_empty()
 
 
 func _on_traveller_arrived(_direction: Vector2i, _point: Node2D) -> void:

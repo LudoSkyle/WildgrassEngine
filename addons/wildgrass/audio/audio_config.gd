@@ -46,6 +46,9 @@ const ROLES: Dictionary[String, String] = {
 	"ball_caught": "effect",
 	"ball_break": "effect",
 	"ball_deflect": "effect",
+	"surf": "music",
+	"bike": "music",
+	"acro_bike": "music",
 }
 
 ## A crossfade, in seconds.

@@ -1,8 +1,9 @@
 ## How the player looks (feature 24): its own sheet, a `WgPlayerLook` (the
-## sheet of its state, `walk` or `run`, and of the trainer played, again
-## whenever either changes), or a sheet a list set (RPG Maker's Change Actor
-## Graphic: shown until a look is set, or, with a look, until its state
-## changes, as the reference's). Kept by the save.
+## sheet of its state, `walk` or `run`, or its ride's, `surf`, `bike`,
+## `acro_bike`, standing `surf_stop`, `bike_stop`, `acro_bike_stop`, and of
+## the trainer played, again whenever either changes), or a sheet a list set
+## (RPG Maker's Change Actor Graphic: shown until a look is set, or, with a
+## look, until its state changes, as the reference's). Kept by the save.
 class_name WgPlayerLookService
 extends RefCounted
 
@@ -10,6 +11,8 @@ const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
 
 ## The look, or null: the player's own sheet.
 var look: WgPlayerLook
+## The player's ride: its state is the ride's while it rides (feature 36).
+var ride: WgRideService
 ## The sheet a list set, while `graphic_set`; null: nothing shown.
 var graphic: Texture2D
 var graphic_set := false
@@ -52,6 +55,9 @@ func advance() -> void:
 		return
 	# Running only while it runs: stopped, it stands as it walks.
 	var state: StringName = &"run" if player.is_running and player.is_moving else &"walk"
+	# Riding: the ride's state; standing, its `_stop` one.
+	if ride != null and not ride.mode.is_empty():
+		state = ride.mode if player.is_moving else StringName(ride.mode + "_stop")
 	if state != _state:
 		_state = state
 		if look != null:

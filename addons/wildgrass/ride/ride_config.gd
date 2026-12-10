@@ -17,6 +17,16 @@ extends WgConfig
 ## A story condition: while it holds, walking into water runs `surf_event`
 ## as the action key does. Empty: never (the reference's switch 4 off).
 @export var surf_on_bump := ""
+## Each ride's pace, in cells a second (the reference's speeds 4, 5, 4);
+## running does nothing while riding. A ride left out walks.
+@export var paces: Dictionary[String, float] = {"surf": 7.5, "bike": 15.0, "acro_bike": 7.5}
+## Each ride's hold before a step, in seconds: a shorter tap only turns (the
+## reference's 6, 5 and 6 frames). A ride left out keeps the movement's.
+@export var hold_seconds: Dictionary[String, float] = {"surf": 0.1, "bike": 0.083, "acro_bike": 0.1}
+## The surfing player's picture moves by these game pixels, one value every
+## `bob_seconds`, over and over; empty: still.
+@export var surf_bob: Array[int] = [1, 1, 0, 0, 0, -1, -1, 0, 0, 0]
+@export var bob_seconds := 0.1
 
 
 func _validate() -> PackedStringArray:
@@ -33,4 +43,17 @@ func _validate() -> PackedStringArray:
 				"water_events.%s must be 1 or more, got %d; left out" % [kind, water_events[kind]]
 			)
 			water_events.erase(kind)
+	for kind: String in paces.keys():
+		if paces[kind] <= 0.0:
+			problems.append("paces.%s must be above 0, got %s; left out" % [kind, paces[kind]])
+			paces.erase(kind)
+	for kind: String in hold_seconds.keys():
+		if hold_seconds[kind] < 0.0:
+			problems.append(
+				"hold_seconds.%s cannot be negative, got %s; left out" % [kind, hold_seconds[kind]]
+			)
+			hold_seconds.erase(kind)
+	if bob_seconds <= 0.0:
+		problems.append("bob_seconds must be above 0, got %s; using 0.1" % bob_seconds)
+		bob_seconds = 0.1
 	return problems

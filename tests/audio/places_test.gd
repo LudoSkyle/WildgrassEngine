@@ -9,7 +9,17 @@ var _world: World
 
 func before_test() -> void:
 	_world = World.new(self)
-	for sound: String in ["town", "house", "title", "wind"]:
+	_world.sandbox.write_json(
+		"config/audio.json",
+		{
+			"sounds":
+			{
+				"surf": {"kind": "music", "name": "surfing"},
+				"bike": {"kind": "music", "name": "gone"}
+			}
+		}
+	)
+	for sound: String in ["town", "house", "title", "wind", "surfing"]:
 		var stream := AudioStreamWAV.new()
 		stream.mix_rate = 8000
 		stream.format = AudioStreamWAV.FORMAT_8_BITS
@@ -55,6 +65,10 @@ func before_test() -> void:
 func after_test() -> void:
 	_world.root.free()
 	_world.cleanup()
+	# The audio server lets go of a freed player's stream a frame later: the
+	# last test's must be gone before the run ends.
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
 func test_each_map_plays_its_music_and_ambience_and_two_maps_keep_the_same_one() -> void:
@@ -123,3 +137,43 @@ func test_crossing_into_a_linked_map_plays_its_music() -> void:
 	assert_str(_world.audio.music.name).is_equal("house")
 	while _world.maps.is_loading_neighbours:
 		await _world.maps.neighbours_loaded
+
+
+func test_a_role_s_music_plays_instead_of_each_map_s_until_it_is_cleared() -> void:
+	var audio := _world.audio
+	await _world.maps.go_to(&"town", &"Spawn")
+	audio.map_role = &"surf"
+	assert_str(audio.music.name).is_equal("surfing")
+	await _world.maps.go_to(&"house", &"Spawn")
+	assert_str(audio.music.name).is_equal("surfing")
+	audio.map_role = &""
+	assert_str(audio.music.name).is_equal("house")
+
+
+func test_a_role_with_no_music_the_engine_plays_leaves_the_map_s() -> void:
+	var audio := _world.audio
+	await _world.maps.go_to(&"town", &"Spawn")
+	audio.map_role = &"bike"
+	assert_str(audio.music.name).is_equal("town")
+	await _world.maps.go_to(&"house", &"Spawn")
+	assert_str(audio.music.name).is_equal("house")
+
+
+func test_a_role_cleared_on_a_map_keeping_the_music_gives_back_the_one_under() -> void:
+	var audio := _world.audio
+	await _world.maps.go_to(&"town", &"Spawn")
+	audio.map_role = &"surf"
+	await _world.maps.go_to(&"porch", &"Spawn")
+	assert_str(audio.music.name).is_equal("surfing")
+	audio.map_role = &""
+	assert_str(audio.music.name).is_equal("town")
+	# Under the role, the last map's own music.
+	audio.map_role = &"surf"
+	await _world.maps.go_to(&"house", &"Spawn")
+	await _world.maps.go_to(&"porch", &"Spawn")
+	audio.map_role = &""
+	assert_str(audio.music.name).is_equal("house")
+	# Kept with no role cleared: the music playing goes on.
+	audio.play_music(&"title")
+	await _world.maps.go_to(&"porch", &"Spawn")
+	assert_str(audio.music.name).is_equal("title")

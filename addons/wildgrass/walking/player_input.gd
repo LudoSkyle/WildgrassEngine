@@ -1,6 +1,7 @@
 ## Drives its walker from the input actions of the `movement` config: tap to
 ## turn, hold to walk, the last direction pressed wins, run while held (or
-## always, with `auto_run`); the
+## always, with `auto_run`); the filter hooks `hold_seconds` and `can_run`
+## have their say (a ride's, feature 36); the
 ## interact action talks to what the walker faces, the menu action opens the
 ## pause menu, the shortcuts action the registered items' shortcuts.
 class_name WgPlayerInput
@@ -48,7 +49,9 @@ func _drive(walker: WgWalker, delta: float) -> void:
 		_active = Vector2i.ZERO
 		_held_for = 0.0
 		return
-	var hold := walkers.movement().hold_seconds
+	var hold := float(
+		walkers.hooks.filter(&"hold_seconds", walkers.movement().hold_seconds, [walker])
+	)
 	if wanted != _active:
 		if _active == Vector2i.ZERO or _held_for < hold:
 			walker.turn(wanted)
@@ -57,7 +60,8 @@ func _drive(walker: WgWalker, delta: float) -> void:
 		_active = wanted
 	_held_for += delta
 	if _held_for >= hold:
-		walker.step(_active, walkers.auto_run or walkers.is_held("run"))
+		var run := walkers.auto_run or walkers.is_held("run")
+		walker.step(_active, run and bool(walkers.hooks.filter(&"can_run", true, [walker])))
 
 
 ## Ignores `direction` until its key is released: the way back into a passage

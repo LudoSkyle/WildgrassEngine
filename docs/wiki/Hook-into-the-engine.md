@@ -78,6 +78,8 @@ A hook is a named point where the engine calls every handler added to it. `Wildg
 | `save_lost_map` | `map_id: StringName` (empty), `lost: String`, `state: Dictionary` | the id of a map to start on when the saved map `lost` no longer exists; empty refuses the load |
 | `can_step` | `allowed: bool`, `cell: Vector2i`, `direction: Vector2i`, `level: int`, `walker: Node` | whether a walker may step from `cell` toward `direction` (see [Set up tiles](Set-up-tiles)) |
 | `step_pace` | `pace: float`, `walker: WgWalker`, `direction: Vector2i`, `running: bool` | the step's pace, in cells per second |
+| `hold_seconds` | `seconds: float`, `walker: WgWalker` | how long the player holds a direction before it steps; a shorter tap only turns |
+| `can_run` | `can: bool`, `walker: WgWalker` | whether the player runs when the run key is held (or `auto_run`) |
 | `walker_animation` | `state: String`, `walker: WgWalker` | the animation a walker shows: `idle`, `walk`, `run`, `jump`, `turn`, or one of yours |
 | `path_cost` | `cost: int` (10), `cell: Vector2i`, `walker: Node` | what stepping on a cell costs a path search (see [Make an NPC move](Make-an-NPC-move)) |
 | `interact` | `handled: bool`, `cell: Vector2i`, `walker: WgWalker` | after the player interacted with what it faces: return true if you handled it, so that handlers after yours leave it (the ride starts surfing there) |
@@ -99,6 +101,7 @@ Add yours under one of these names to replace the engine's.
 | `story_term` | `wildgrass_maps`, `wildgrass_walkers`, `wildgrass_daytime`, `wildgrass_bag`, `wildgrass_quests`, `wildgrass_party`, `wildgrass_ride` |
 | `can_step` | `wildgrass_walkers` (walkers do not walk into each other), `wildgrass_ride` (the water), `wildgrass_debug_walls` (priority 1000) |
 | `interact`, `bump`, `map_move_usable` | `wildgrass_ride` (surfing and landing) |
+| `step_pace`, `hold_seconds`, `can_run`, `followers_shown` | `wildgrass_ride` (the ride's paces, no running, the line hidden) |
 | `step_pace` | `wildgrass_debug_speed` (priority 1000) |
 | `map_built` | `wildgrass_tiles`, `wildgrass_events`, `wildgrass_story` |
 | `map_loaded` | `wildgrass_tall_grass` |
