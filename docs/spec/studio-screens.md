@@ -1179,11 +1179,12 @@ Tests: `tests/studio/battle_look_test.gd::test_the_y_button_on_the_menu_and_the_
 
 ### SSC-098 An ability's or an item's banner is the reference's: its background, the name alone, its Pokémon's icon
 
-Each place's banner (ABL-007) is the reference's bar, 141 × 36: its
-background `battle/ability_bar_actor` (`_ally` for a partner trainer's
-Pokémon, `_enemy` for a foe's), the ability's or the item's name alone
-in colour 10 at (14, 10) (a foe's at (41, 10)), and its Pokémon's icon,
-its first drawing, at (107, 1) (a foe's at (2, 1)). In a single battle
+Each place's banners, the ability's and the item's (ABL-007), are the
+reference's bar, 141 × 36: its background `battle/ability_bar_actor`
+(`_ally` for a partner trainer's Pokémon, `_enemy` for a foe's), the
+ability's or the item's name alone in colour 10 at (14, 10) (a foe's at
+(41, 10)), and its Pokémon's icon, its first drawing, at (107, 1) (a
+foe's at (2, 1)). In a single battle
 the player's stands at (2, 59) and the foe's at (177, 145); in a double,
 at the engine's places (BTL-091). It slides a whole pixel at a time, the
 pixel cut down, as the reference's discreet move.
@@ -1192,7 +1193,8 @@ pixel cut down, as the reference's discreet move.
   shows, **then** the actor's background at (2, 59) from x -141, at
   x -69 0.05 s later; "Intimidate" in colour 10; the icon's first
   drawing at (107, 1).
-- **Given** the foe's Potion, **then** the enemy's background from x
+- **Given** the foe's Potion, **then** its item banner, the enemy's
+  background from x
   320, at 248 0.05 s later, at (177, 145); its text at (41, 10), its icon
   at (2, 1).
 - **Given** a double, a partner's Pokémon second on the player's side,
@@ -1202,11 +1204,6 @@ pixel cut down, as the reference's discreet move.
 Tests: `tests/studio/battle_look_test.gd::test_an_ability_s_banner_is_the_reference_s_its_name_alone_by_its_pokemon_s_icon`,
 `tests/studio/battle_look_test.gd::test_a_foe_s_banner_comes_from_the_right_its_icon_first`,
 `tests/studio/battle_look_test.gd::test_in_a_double_each_place_s_banner_a_partner_s_the_ally_s`
-
-Why: As the reference's, but one banner a place: the reference has an
-ability's bar and an item's bar at each place, the item's over the
-ability's if both show at once; here the second shown takes the place's
-banner, its full time again (ABL-007).
 
 ### SSC-099 The party balls are the reference's: the player's with the battle's first words and at each choice, a trainer's with them
 

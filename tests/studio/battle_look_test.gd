@@ -921,7 +921,9 @@ func test_an_ability_s_banner_is_the_reference_s_its_name_alone_by_its_pokemon_s
 
 func test_a_foe_s_banner_comes_from_the_right_its_icon_first() -> void:
 	var screen := _choosing()
-	var banner := screen.get_node(screen.banners[1]) as Control
+	var banner := screen.get_node(screen.item_banners[1]) as Control
+	assert_object(banner.get_script()).is_same(StudioBanner)
+	assert_int(banner.get_index()).is_less(screen._node(screen.box).get_index())
 	_show_banner(screen, screen.battle.active(1, 0), &"potion", &"item")
 	assert_float(banner.position.x).is_equal(320.0)
 	screen.advance(0.05)
@@ -944,8 +946,18 @@ func test_in_a_double_each_place_s_banner_a_partner_s_the_ally_s() -> void:
 	var places := []
 	for slot in 4:
 		places.append((screen.get_node(screen.banners[slot]) as Control).position)
+		places.append((screen.get_node(screen.item_banners[slot]) as Control).position)
 	assert_array(places).is_equal(
-		[Vector2(2, 59), Vector2(177, 115), Vector2(2, 94), Vector2(177, 150)]
+		[
+			Vector2(2, 59),
+			Vector2(2, 59),
+			Vector2(177, 115),
+			Vector2(177, 115),
+			Vector2(2, 94),
+			Vector2(2, 94),
+			Vector2(177, 150),
+			Vector2(177, 150)
+		]
 	)
 	var second := screen.get_node(screen.banners[2]) as Control
 	assert_object(_banner_seen(second)[1]).is_same(_picture("battle/ability_bar_ally"))
