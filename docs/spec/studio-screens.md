@@ -1272,7 +1272,8 @@ its own ids; an id it does not know plays its kind's default, as the
 reference's. A wild battle's default, id 0, is the first games':
 six flashes in 1.5 s, white then black, each at most 180 of 255; then
 the picture sheet `transitions/rby_wild` (10 × 3 cells) the screen's
-width, in its middle, its cells in reading order in 0.5 s; then black
+width, in its middle, its cells in reading order in 0.5 s, each the
+nearest to the time passed (cell round(t × 29) t of the way); then black
 0.25 s. Ids 1, 2, 5 and 6 are the same with their own sheet and time:
 `gold_wild` 1 s, `crystal_wild` 0.5 s, `heartgold_soulsilver_wild` and
 `heartgold_soulsilver_cave_wild` 1.5 s. Ids 3 and 4, the third and
@@ -1315,7 +1316,14 @@ cell of `transitions/diamant_perle_trainer_01` or
 grows from a fifth to the screen's width in 0.4 s, then turns from 90°
 to −360° (counterclockwise) in 0.4 s; then its cells play in order in
 0.2 s, each the nearest to the time passed, then those of `_02` as long;
-then black 0.25 s. It stays black; the
+then black 0.25 s. Id 8, Red's, flashes as the wild ones over
+`transitions/pokeball_gold`, three quarters as big, in the screen's
+middle, then over it Crystal's sheet plays as the wild ones' in 1 s;
+then black 0.25 s. Id 9, the fifth generation's, does not flash: the
+map under it zooms from once to 1.1 times about the middle in 0.1 s,
+then is pinched as the fifth generation's wild one, its radius 0 to 0.5
+in 1.4 s, its strength 1 and its fall 0.5; then black 0.25 s. It stays
+black; the
 battle screen opens over it. Its pictures are
 read as the game starts; the import copies them from `graphics/transitions/`.
 
@@ -1325,6 +1333,7 @@ read as the game starts; the import copies them from `graphics/transitions/`.
   3.25 s, the fourth and third games' caves' 2.75 s, the
   sea's 3.25 s, the fifth generation's 2.75 s, the first games'; a trainer's,
   0, the sixth generation's 1.2 s; 1 and 4, the fourth games' 2.15 s;
+  8, Red's 2.75 s; 9, the fifth generation's 1.75 s;
   2 or 99, the first games' 3 s; 5, 6
   and 7, the third games' and the Battle Frontier's 2.75 s.
 - **Given** id 2, its picture of 4 × 2 cells, **then** cells 80 wide
@@ -1341,6 +1350,15 @@ read as the game starts; the import copies them from `graphics/transitions/`.
   after, cell 11 of `_02`, then black. **Given** id 4, its cells 160 × 120,
   **then** at (80, 60), twice as big 0.4 s after the flashes; its `_02`
   missing, its `_01`'s cells kept.
+- **Given** a wild battle's id 0, **then** 0.01, 0.02, 0.5, 0.97 and
+  0.99 of the way through its cells, cells 0, 1, 15, 28 and 29.
+- **Given** a trainer's id 8, **then** the ball at (40, 0) 240 × 240
+  under the sheet, seen while it flashes white 0.125 s in, the sheet not;
+  0.5 s after the flashes cell 15 of Crystal's sheet, 1 s after its
+  last, then black.
+- **Given** a trainer's id 9, **then** no flash: 0.05 s in the map 1.05
+  times as big, unpinched; 0.8 s in, 1.1 times, its radius 0.25; 1.5 s
+  in, its radius 0.5, then black.
 - **Given** a trainer's ids 5, 6 and 7, **then** their pictures at
   (0, 0) 320 × 240, (0, −120) 320 × 480 and (0, 24) 320 × 192, under
   the veil, no map zooming; white flashing 0.125 s in, unseen; their
@@ -1374,12 +1392,15 @@ read as the game starts; the import copies them from `graphics/transitions/`.
 - **Given** its pictures missing, **then** it still ends black, the
   split over plain black.
 - **Given** a Studio project, **when** the look is imported, **then**
-  its twenty-nine transition pictures copied (the VS's four with them), and the `battle` config's
+  its thirty transition pictures copied (the VS's four with them), and the `battle` config's
   `transition_variable` is `variable_31`.
 
 Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind_s_default`,
 `tests/studio/battle_transition_look_test.gd::test_its_second_and_fourth_games_wild_ones_play_their_own_sheet`,
 `tests/studio/battle_transition_look_test.gd::test_the_first_games_wild_one_flashes_then_its_sheet_then_black`,
+`tests/studio/battle_transition_look_test.gd::test_a_sheet_s_cell_is_the_nearest_to_the_time_passed`,
+`tests/studio/battle_transition_look_test.gd::test_red_s_trainer_one_flashes_over_a_ball_then_crystal_s_sheet`,
+`tests/studio/battle_transition_look_test.gd::test_the_fifth_generation_s_trainer_one_zooms_the_map_a_little_then_pinches_it`,
 `tests/studio/battle_transition_look_test.gd::test_the_sixth_generation_s_trainer_one_goes_black_in_tiles_from_the_right`,
 `tests/studio/battle_transition_look_test.gd::test_the_first_games_trainer_one_goes_black_a_cell_at_a_time`,
 `tests/studio/battle_transition_look_test.gd::test_the_third_and_fourth_games_wild_ones_split_the_map_in_lines`,
@@ -1400,7 +1421,7 @@ Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind
 Why: As the reference's. Its fourth games' wild one sends its bands
 either way, as its third games' do their lines. Better than the
 reference: its shader ignores the line offset it is given, so half the
-bands go black at once. Its other 5 come with the rest of step 9; the screen's own opening is BTL-098's, a trainer's VS
+bands go black at once. Its other 3 come with the rest of step 9; the screen's own opening is BTL-098's, a trainer's VS
 BTL-100's and SSC-103's.
 
 ### SSC-102 The player's picture in battle is the reference's: actor 1's battler, else its appearance set
