@@ -4,101 +4,38 @@ extends GdUnitTestSuite
 # map as the reference's, by its id: the first games' wild one, its second
 # and fourth games' with their own sheet, its third and fourth games' map
 # split in lines, their caves' pictures going black, the sea's map
-# waving, the fifth generation's pinched then zoomed; the first games'
-# trainer one, its third games' and the Battle Frontier's going black as a cave,
-# its fourth games' a cell grown, turned, then its sheets played, Red's
-# a ball then Crystal's sheet, the fifth generation's zoomed then pinched,
-# the sixth generation's; an id it does not know, its kind's default.
+# waving, the fifth generation's pinched then zoomed; an id it does not
+# know, its kind's default; its pictures read and imported. Its trainer
+# ones: battle_transition_trainers_look_test.gd.
 
-const World := preload("res://tests/support/battle_screen_world.gd")
-const StudioBattleLook := preload("res://tests/support/studio_battle_look.gd")
-const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
+const Transitions := preload("res://tests/studio/support/studio_transition_world.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const Sea := preload("res://addons/wildgrass/studio/look/studio_transition_sea.gd")
 const Pinch := preload("res://addons/wildgrass/studio/look/studio_transition_pinch.gd")
-const Spin := preload("res://addons/wildgrass/studio/look/studio_transition_spin.gd")
-const SCENE := "res://addons/wildgrass/studio/look/studio_battle_transition.tscn"
 
-var _world: World
+var _transitions: Transitions
+var _world: Transitions.World
 
 
 func before_test() -> void:
-	_world = World.new(self)
-	StudioBattleLook.prepare(_world)
-	var folder := _world.sandbox.root + "graphics/interface/transitions/"
-	DirAccess.make_dir_recursive_absolute(folder)
-	Image.create(200, 45, false, Image.FORMAT_RGBA8).save_png(folder + "rby_wild.png")
-	# Each sheet its own cells: 20 × 20, 40 × 30, 64 × 48, 80 × 60.
-	for sheet: Array in [
-		["gold_wild", 200, 60],
-		["crystal_wild", 400, 90],
-		["heartgold_soulsilver_wild", 640, 144],
-		["heartgold_soulsilver_cave_wild", 800, 180],
-	]:
-		Image.create(sheet[1], sheet[2], false, Image.FORMAT_RGBA8).save_png(
-			folder + sheet[0] + ".png"
-		)
-	for step in 6:
-		Image.create(32, 32 + step, false, Image.FORMAT_RGBA8).save_png(
-			folder + "black_out%02d.png" % step
-		)
-	# The first games' trainer one: 4 × 2 cells, each its time to go black
-	# in its red, then its green.
-	var cells := Image.create(4, 2, false, Image.FORMAT_RGB8)
-	cells.fill(Color8(255, 0, 0))
-	cells.set_pixel(0, 0, Color8(0, 0, 0))
-	cells.set_pixel(1, 0, Color8(128, 0, 0))
-	cells.set_pixel(2, 0, Color8(128, 255, 0))
-	cells.set_pixel(3, 0, Color8(64, 0, 0))
-	cells.save_png(folder + "rby_trainer.png")
-	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(folder + "black_screen.png")
-	Image.create(320, 320, false, Image.FORMAT_RGBA8).save_png(folder + "pokeball_gold.png")
-	Image.create(512, 384, false, Image.FORMAT_RGBA8).save_png(folder + "ruby_saphir_wild.png")
-	Image.create(512, 512, false, Image.FORMAT_RGBA8).save_png(folder + "diamant_perle_wild.png")
-	# Diamond's cells 320 × 240, the fourth games' 160 × 120.
-	for sheet: String in ["diamant_perle_trainer_01", "diamant_perle_trainer_02"]:
-		Image.create(960, 960, false, Image.FORMAT_RGBA8).save_png(folder + sheet + ".png")
-	for sheet: String in ["heartgold_soulsilver_trainer_01", "heartgold_soulsilver_trainer_02"]:
-		Image.create(480, 480, false, Image.FORMAT_RGBA8).save_png(folder + sheet + ".png")
-	for shaded: Array in [
-		["ruby_saphir_trainer", 512, 384],
-		["battle_frontier_vertical", 384, 576],
-		["battle_frontier_horizontal", 640, 384],
-	]:
-		Image.create(shaded[1], shaded[2], false, Image.FORMAT_RGBA8).save_png(
-			folder + shaded[0] + ".png"
-		)
-	for sea: Array in [
-		["heartgold_soulsilver_sea_wild_01", 320, 240],
-		["heartgold_soulsilver_sea_wild_02", 160, 160],
-		["diamant_perle_sea_wild", 512, 512],
-	]:
-		Image.create(sea[1], sea[2], false, Image.FORMAT_RGBA8).save_png(folder + sea[0] + ".png")
-	_world.screens.set_scene(&"battle_transition", SCENE)
+	_transitions = Transitions.new(self)
+	_world = _transitions.world
 
 
 func after_test() -> void:
-	_world.root.free()
-	_world.cleanup()
+	_transitions.free_all()
 
 
 func _picture(picture_name: String) -> Texture2D:
-	var look := _world.config.get_config(&"look") as WgStudioLookConfig
-	return Look.picture(look, look.interface_folder, picture_name)
+	return _transitions.picture(picture_name)
 
 
-## The transition opened for a battle of `kind` whose id is `id`.
-func _opened(kind: StringName, id: int) -> WgStudioBattleTransition:
-	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
-	battle.setup.kind = kind
-	battle.setup.transition = id
-	return _world.screens.open(&"battle_transition", {"battle": battle}) as WgStudioBattleTransition
+func _opened(kind: StringName, id: int, trainer: WgTrainer = null) -> WgStudioBattleTransition:
+	return _transitions.opened(kind, id, trainer)
 
 
-## The transition's veil, its colour with its alpha.
 func _veil(transition: WgBattleTransition) -> Color:
-	var veil := transition.get_node(transition.veil) as ColorRect
-	return Color(veil.color, veil.color.a * veil.modulate.a)
+	return Transitions.veil(transition)
 
 
 func test_its_id_s_else_its_kind_s_default() -> void:
@@ -121,6 +58,7 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 		[&"trainer", 0],
 		[&"trainer", 1],
 		[&"trainer", 2],
+		[&"trainer", 3],
 		[&"trainer", 4],
 		[&"trainer", 5],
 		[&"trainer", 6],
@@ -151,6 +89,7 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 			[&"sixth_trainer", 1.2],
 			[&"diamond_trainer", 2.15],
 			[&"first_trainer", 3.0],
+			[&"diamond_gym_trainer", 4.25],
 			[&"heartgold_trainer", 2.15],
 			[&"ruby_trainer", 2.75],
 			[&"frontier_vertical_trainer", 2.75],
@@ -228,79 +167,6 @@ func test_a_sheet_s_cell_is_the_nearest_to_the_time_passed() -> void:
 	transition.close()
 
 
-func test_red_s_trainer_one_flashes_over_a_ball_then_crystal_s_sheet() -> void:
-	var transition := _opened(&"trainer", 8)
-	var ball := transition.get_node(^"Ball") as TextureRect
-	var sheet := transition.get_node(^"Sheet") as TextureRect
-	var atlas := sheet.texture as AtlasTexture
-	# Three quarters as big, in the screen's middle, under the sheet.
-	(
-		assert_array(
-			[
-				ball.texture,
-				ball.position,
-				ball.size,
-				ball.mouse_filter,
-				ball.get_index() < sheet.get_index(),
-				atlas.atlas,
-				sheet.size,
-			]
-		)
-		. is_equal(
-			[
-				_picture("transitions/pokeball_gold"),
-				Vector2(40, 0),
-				Vector2(240, 240),
-				Control.MOUSE_FILTER_IGNORE,
-				true,
-				_picture("transitions/crystal_wild"),
-				Vector2(320, 240),
-			]
-		)
-	)
-	transition.draw_at(0.125)
-	assert_array([ball.visible, sheet.visible, _veil(transition)]).is_equal(
-		[true, false, Color(1, 1, 1, 180 / 255.0)]
-	)
-	# Its 30 cells in 1 s, the nearest to the time passed.
-	transition.draw_at(1.5 + 0.5)
-	assert_array([sheet.visible, atlas.region, _veil(transition).a]).is_equal(
-		[true, Rect2(200, 30, 40, 30), 0.0]
-	)
-	transition.draw_at(1.5 + 1.0)
-	assert_array([atlas.region, _veil(transition)]).is_equal(
-		[Rect2(360, 60, 40, 30), Color(0, 0, 0, 1)]
-	)
-	transition.close()
-
-
-func test_the_fifth_generation_s_trainer_one_zooms_the_map_a_little_then_pinches_it() -> void:
-	var transition := _opened(&"trainer", 9)
-	var pinch := transition.get_node(^"Pinch") as ColorRect
-	var drawn := func() -> Array:
-		var shown := []
-		for parameter: StringName in [&"radius", &"strength", &"fall", &"zoom"]:
-			shown.append(
-				snappedf((pinch.material as ShaderMaterial).get_shader_parameter(parameter), 0.0001)
-			)
-		return shown
-	# No flash: zoomed in 0.1 s, then pinched in 1.4 s; then black.
-	transition.draw_at(0.05)
-	assert_array([pinch.visible, drawn.call(), _veil(transition).a]).is_equal(
-		[true, [0.0, 1.0, 0.5, 1.05], 0.0]
-	)
-	transition.draw_at(0.1 + 0.7)
-	assert_array([drawn.call(), _veil(transition).a]).is_equal([[0.25, 1.0, 0.5, 1.1], 0.0])
-	transition.draw_at(1.5)
-	assert_array([drawn.call(), _veil(transition)]).is_equal(
-		[[0.5, 1.0, 0.5, 1.1], Color(0, 0, 0, 1)]
-	)
-	transition.draw_at(transition.length())
-	assert_array(drawn.call()).is_equal([0.5, 1.0, 0.5, 1.1])
-	assert_array(Pinch.trainer_at(-0.1)).is_equal([0.0, 1.0, 0.5, 1.0])
-	transition.close()
-
-
 func test_the_first_games_wild_one_flashes_then_its_sheet_then_black() -> void:
 	var transition := _opened(&"wild", 0)
 	var sheet := transition.get_node(^"Sheet") as TextureRect
@@ -337,34 +203,6 @@ func test_the_first_games_wild_one_flashes_then_its_sheet_then_black() -> void:
 	assert_bool(done[0]).is_false()
 	transition.advance(0.25)
 	assert_bool(done[0]).is_true()
-	transition.close()
-
-
-func test_the_sixth_generation_s_trainer_one_goes_black_in_tiles_from_the_right() -> void:
-	var transition := _opened(&"trainer", 0)
-	var tiles := transition.get_node(^"Tiles") as Control
-	assert_int(tiles.get_index()).is_greater(transition.get_node(transition.veil).get_index())
-	var first := tiles.get_node(^"0_0") as TextureRect
-	var last := tiles.get_node(^"9_7") as TextureRect
-	assert_array([last.position, last.size]).is_equal([Vector2(288, 210), Vector2(32, 30)])
-	var run := func() -> void: await transition.run()
-	run.call()
-	# 1.2 s in 16 steps: the right column's first after one.
-	transition.advance(1.2 / 16 * 1.5)
-	assert_object(last.texture).is_same(_picture("transitions/black_out05"))
-	assert_object(first.texture).is_null()
-	assert_float(_veil(transition).a).is_equal(0.0)
-	transition.advance(1.2 / 16 * 2)
-	assert_object(last.texture).is_same(_picture("transitions/black_out03"))
-	assert_object((tiles.get_node(^"8_4") as TextureRect).texture).is_same(
-		_picture("transitions/black_out04")
-	)
-	# The left column's last at the end, then black.
-	transition.advance(1.2 / 16 * 12.5)
-	assert_array([first.texture, last.texture]).is_equal(
-		[_picture("transitions/black_out00"), _picture("transitions/black_out00")]
-	)
-	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 1))
 	transition.close()
 
 
@@ -405,155 +243,6 @@ func test_the_third_and_fourth_games_wild_ones_split_the_map_in_lines() -> void:
 	assert_array([shift.call(), _veil(transition)]).is_equal([1.0, Color(0, 0, 0, 1)])
 	transition.draw_at(2.45)
 	assert_float(shift.call()).is_equal(1.0)
-	transition.close()
-
-
-func test_the_fourth_games_trainer_ones_flash_twice_then_a_cell_grows_turns_and_plays() -> void:
-	var transition := _opened(&"trainer", 1)
-	var spin := transition.get_node(^"Spin") as Control
-	assert_int(spin.get_index()).is_less(transition.get_node(transition.veil).get_index())
-	var picture := spin.get_node(^"Picture") as TextureRect
-	var atlas := picture.texture as AtlasTexture
-	(
-		assert_array(
-			[
-				spin.size,
-				spin.mouse_filter,
-				picture.mouse_filter,
-				picture.position,
-				picture.size,
-				picture.pivot_offset,
-			]
-		)
-		. is_equal(
-			[
-				Vector2(320, 240),
-				Control.MOUSE_FILTER_IGNORE,
-				Control.MOUSE_FILTER_IGNORE,
-				Vector2(0, 0),
-				Vector2(320, 240),
-				Vector2(160, 120),
-			]
-		)
-	)
-	var drawn := func() -> Array:
-		return [
-			snappedf(picture.scale.x, 0.0001),
-			snappedf(picture.rotation_degrees, 0.0001),
-			atlas.atlas,
-			atlas.region.position,
-		]
-	var first := _picture("transitions/diamant_perle_trainer_01")
-	var second := _picture("transitions/diamant_perle_trainer_02")
-	# Flashed white, then black, in 0.7 s.
-	transition.draw_at(0.175)
-	assert_array([spin.visible, _veil(transition)]).is_equal([false, Color(1, 1, 1, 180 / 255.0)])
-	transition.draw_at(0.525)
-	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 180 / 255.0))
-	# Grown, turned (the reference's angle counterclockwise), then its cells.
-	transition.draw_at(0.7 + 0.2)
-	assert_array([spin.visible, drawn.call(), _veil(transition).a]).is_equal(
-		[true, [0.6, 0.0, first, Vector2(0, 0)], 0.0]
-	)
-	transition.draw_at(0.7 + 0.6)
-	assert_array(drawn.call()).is_equal([1.0, 135.0, first, Vector2(0, 0)])
-	transition.draw_at(0.7 + 0.85)
-	assert_array(drawn.call()).is_equal([1.0, 360.0, first, Vector2(0, 240)])
-	transition.draw_at(0.7 + 0.95)
-	assert_array(drawn.call()).is_equal([1.0, 360.0, first, Vector2(640, 480)])
-	transition.draw_at(0.7 + 1.15)
-	assert_array([drawn.call(), _veil(transition).a]).is_equal(
-		[[1.0, 360.0, second, Vector2(640, 480)], 0.0]
-	)
-	transition.draw_at(0.7 + 1.2)
-	assert_array([drawn.call(), _veil(transition)]).is_equal(
-		[[1.0, 360.0, second, Vector2(640, 720)], Color(0, 0, 0, 1)]
-	)
-	transition.draw_at(transition.length())
-	assert_array(drawn.call()).is_equal([1.0, 360.0, second, Vector2(640, 720)])
-	transition.close()
-	# The fourth games' own sheets, their cells grown to the screen's width;
-	# its second missing, its first's cells kept.
-	DirAccess.remove_absolute(
-		_world.sandbox.root + "graphics/interface/transitions/heartgold_soulsilver_trainer_02.png"
-	)
-	transition = _opened(&"trainer", 4)
-	picture = transition.get_node(^"Spin/Picture") as TextureRect
-	transition.draw_at(0.7 + 0.4)
-	(
-		assert_array(
-			[
-				(picture.texture as AtlasTexture).atlas,
-				picture.position,
-				picture.size,
-				picture.scale,
-			]
-		)
-		. is_equal(
-			[
-				_picture("transitions/heartgold_soulsilver_trainer_01"),
-				Vector2(80, 60),
-				Vector2(160, 120),
-				Vector2(2, 2),
-			]
-		)
-	)
-	transition.draw_at(0.7 + 1.15)
-	assert_object((picture.texture as AtlasTexture).atlas).is_same(
-		_picture("transitions/heartgold_soulsilver_trainer_01")
-	)
-	transition.close()
-
-
-func test_the_third_games_and_the_frontier_s_trainer_ones_flash_then_go_black_as_a_cave() -> void:
-	var faded := []
-	for id: int in [5, 6, 7]:
-		var transition := _opened(&"trainer", id)
-		var cave := transition.get_node(^"Cave") as Control
-		var fade := cave.get_node(^"Fade") as TextureRect
-		faded.append([fade.texture, fade.position, fade.size, cave.has_node(^"Zoom")])
-		transition.close()
-	# Each picture the screen's width, in its middle; no map zooming.
-	(
-		assert_array(faded)
-		. is_equal(
-			[
-				[
-					_picture("transitions/ruby_saphir_trainer"),
-					Vector2(0, 0),
-					Vector2(320, 240),
-					false
-				],
-				[
-					_picture("transitions/battle_frontier_vertical"),
-					Vector2(0, -120),
-					Vector2(320, 480),
-					false
-				],
-				[
-					_picture("transitions/battle_frontier_horizontal"),
-					Vector2(0, 24),
-					Vector2(320, 192),
-					false
-				],
-			]
-		)
-	)
-	# Flashed as the wild ones, then its picture going black in 1 s.
-	var transition := _opened(&"trainer", 5)
-	var cave := transition.get_node(^"Cave") as Control
-	assert_int(cave.get_index()).is_less(transition.get_node(transition.veil).get_index())
-	var fading := (cave.get_node(^"Fade") as TextureRect).material as ShaderMaterial
-	transition.draw_at(0.125)
-	assert_array([cave.visible, _veil(transition)]).is_equal([false, Color(1, 1, 1, 180 / 255.0)])
-	transition.draw_at(1.5 + 0.5)
-	assert_array([cave.visible, fading.get_shader_parameter(&"t"), _veil(transition).a]).is_equal(
-		[true, 0.5, 0.0]
-	)
-	transition.draw_at(1.5 + 1.0)
-	assert_array([fading.get_shader_parameter(&"t"), _veil(transition)]).is_equal(
-		[1.0, Color(0, 0, 0, 1)]
-	)
 	transition.close()
 
 
@@ -771,42 +460,6 @@ func test_the_fifth_generation_s_wild_one_pinches_the_map_then_zooms_it() -> voi
 	transition.close()
 
 
-func test_the_first_games_trainer_one_goes_black_a_cell_at_a_time() -> void:
-	var transition := _opened(&"trainer", 2)
-	var cells := transition.get_node(^"Cells") as TextureRect
-	# Each pixel of its picture a cell, the screen's width, in its middle.
-	assert_array([cells.position, cells.size, cells.texture_filter]).is_equal(
-		[Vector2(0, 40), Vector2(320, 160), CanvasItem.TEXTURE_FILTER_NEAREST]
-	)
-	var run := func() -> void: await transition.run()
-	run.call()
-	var image := cells.texture.get_image()
-	assert_array([image.get_pixel(0, 0).a, image.get_pixel(3, 0).a]).is_equal([0.0, 0.0])
-	# Each black once its time passed, 0 to 1 in 2.75 s.
-	transition.advance(2.75 * 0.503)
-	image = cells.texture.get_image()
-	var row := []
-	for x in 4:
-		row.append(image.get_pixel(x, 0))
-	assert_array(row).is_equal([Color.BLACK, Color.BLACK, Color(0, 0, 0, 0), Color.BLACK])
-	assert_float(_veil(transition).a).is_equal(0.0)
-	# Then black 0.25 s.
-	transition.advance(2.75 - 2.75 * 0.503)
-	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 1))
-	assert_float(WgStudioBattleTransition.cell_time(Color8(128, 255, 0))).is_equal_approx(
-		128.0 / 255.0 + 1.0 / 256.0, 0.00001
-	)
-	transition.close()
-
-
-func test_it_is_black_at_its_end_its_time_drifted_or_not() -> void:
-	var transition := _opened(&"trainer", 0)
-	# Its clock a hair short of the end, it ends all the same.
-	transition.draw_at(WgStudioBattleTransition.TILE_SECONDS - 0.00005)
-	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 1))
-	transition.close()
-
-
 func test_without_its_pictures_it_still_goes_black() -> void:
 	var folder := _world.sandbox.root + "graphics/interface/transitions/"
 	for file in DirAccess.get_files_at(folder):
@@ -820,6 +473,7 @@ func test_without_its_pictures_it_still_goes_black() -> void:
 		[&"trainer", 0],
 		[&"trainer", 1],
 		[&"trainer", 2],
+		[&"trainer", 3],
 		[&"trainer", 8],
 	]:
 		var kind: StringName = chosen[0]
@@ -840,15 +494,6 @@ func test_without_its_pictures_it_still_goes_black() -> void:
 		transition.close()
 
 
-func test_a_tile_s_steps_the_right_column_first() -> void:
-	var steps := []
-	for at: float in [0.0, 0.0625, 0.6, 0.625, 0.99]:
-		steps.append(
-			[WgStudioBattleTransition.tile_step(at, 9), WgStudioBattleTransition.tile_step(at, 0)]
-		)
-	assert_array(steps).is_equal([[-1, -1], [5, -1], [0, -1], [0, 5], [0, 0]])
-
-
 func test_its_pictures_are_read_as_the_game_starts() -> void:
 	var look := _world.config.get_config(&"look") as WgStudioLookConfig
 	WgStudioBattleTransition._prepare(_world.services)
@@ -861,6 +506,7 @@ func test_its_pictures_are_read_as_the_game_starts() -> void:
 		"heartgold_soulsilver_cave_wild",
 		"rby_trainer",
 		"pokeball_gold",
+		"vs_white",
 		"diamant_perle_trainer_01",
 		"diamant_perle_trainer_02",
 		"heartgold_soulsilver_trainer_01",
@@ -918,6 +564,10 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 		)
 	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(sample + "black_screen.png")
 	Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(sample + "pokeball_gold.png")
+	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "graphics/battlebacks/vs_bar")
+	Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(
+		_world.sandbox.root + "graphics/battlebacks/vs_bar/vs_white.png"
+	)
 	DirAccess.make_dir_recursive_absolute(sample + "shaders")
 	DirAccess.make_dir_recursive_absolute(sample + "assets")
 	for asset: String in ["heartgold_soulsilver_sea_wild_01", "heartgold_soulsilver_sea_wild_02"]:
@@ -953,6 +603,7 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 				"heartgold_soulsilver_cave_wild.png",
 				"rby_trainer.png",
 				"pokeball_gold.png",
+				"vs_white.png",
 				"diamant_perle_trainer_01.png",
 				"diamant_perle_trainer_02.png",
 				"heartgold_soulsilver_trainer_01.png",

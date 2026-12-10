@@ -1322,7 +1322,17 @@ middle, then over it Crystal's sheet plays as the wild ones' in 1 s;
 then black 0.25 s. Id 9, the fifth generation's, does not flash: the
 map under it zooms from once to 1.1 times about the middle in 0.1 s,
 then is pinched as the fifth generation's wild one, its radius 0 to 0.5
-in 1.4 s, its strength 1 and its fall 0.5; then black 0.25 s. It stays
+in 1.4 s, its strength 1 and its fall 0.5; then black 0.25 s. Id 3,
+Diamond's gym leaders', shows its first trainer's `vs_bar` at y 64,
+sliding in from the right in 0.25 s, then running 256 left each 0.25 s;
+from 0.75 s, `transitions/vs_white` about (64, 94), beating from twice
+its size to once three times in 0.15 s each; then the trainer's
+`mugshot` at y 64, darkened by 0.8, from x 320 to 200 in 0.4 s, back to
+220 in 0.15 s; at 1.75 s, the map darkened by half, the mugshot lit, a
+white flash gone in 20 frames, and the trainer's name in color 10, its
+right edge from 0 to 200 in 0.35 s, in whole pixels; from 3.5 s the
+screen goes white in 0.5 s; black at 4.25 s. A trainer without a
+`vs_bar` or a `mugshot` shows neither, the rest plays. It stays
 black; the
 battle screen opens over it. Its pictures are
 read as the game starts; the import copies them from `graphics/transitions/`.
@@ -1333,7 +1343,8 @@ read as the game starts; the import copies them from `graphics/transitions/`.
   3.25 s, the fourth and third games' caves' 2.75 s, the
   sea's 3.25 s, the fifth generation's 2.75 s, the first games'; a trainer's,
   0, the sixth generation's 1.2 s; 1 and 4, the fourth games' 2.15 s;
-  8, Red's 2.75 s; 9, the fifth generation's 1.75 s;
+  3, Diamond's gym leaders' 4.25 s; 8, Red's 2.75 s; 9, the fifth
+  generation's 1.75 s;
   2 or 99, the first games' 3 s; 5, 6
   and 7, the third games' and the Battle Frontier's 2.75 s.
 - **Given** id 2, its picture of 4 × 2 cells, **then** cells 80 wide
@@ -1356,6 +1367,15 @@ read as the game starts; the import copies them from `graphics/transitions/`.
   under the sheet, seen while it flashes white 0.125 s in, the sheet not;
   0.5 s after the flashes cell 15 of Crystal's sheet, 1 s after its
   last, then black.
+- **Given** Roark's id 3, his bar 576 × 64 and his mugshot, **then** under
+  the veil the half black, his bar, the VS at (24, 64), his mugshot and
+  name; 0.125 s in, the bar at x 160, the VS unseen, the mugshot at 320
+  darkened, the name off the screen; 0.375 s in, the bar at −128; 0.825
+  s in, the VS 1.5 times its size; 1.4 s in, once, the mugshot at 260;
+  1.675 s in, at 210; 1.85 s in, the map darkened, the mugshot lit at
+  220, the flash 0.7, the name's right edge at 57; 2.5 s in, at 200, no
+  flash; 3.75 s in, half white; black 4.25 s in. **Given** a trainer
+  without them, **then** no bar, no mugshot.
 - **Given** a trainer's id 9, **then** no flash: 0.05 s in the map 1.05
   times as big, unpinched; 0.8 s in, 1.1 times, its radius 0.25; 1.5 s
   in, its radius 0.5, then black.
@@ -1392,28 +1412,29 @@ read as the game starts; the import copies them from `graphics/transitions/`.
 - **Given** its pictures missing, **then** it still ends black, the
   split over plain black.
 - **Given** a Studio project, **when** the look is imported, **then**
-  its thirty transition pictures copied (the VS's four with them), and the `battle` config's
+  its thirty-one transition pictures copied (the VS's four with them), and the `battle` config's
   `transition_variable` is `variable_31`.
 
 Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind_s_default`,
 `tests/studio/battle_transition_look_test.gd::test_its_second_and_fourth_games_wild_ones_play_their_own_sheet`,
 `tests/studio/battle_transition_look_test.gd::test_the_first_games_wild_one_flashes_then_its_sheet_then_black`,
 `tests/studio/battle_transition_look_test.gd::test_a_sheet_s_cell_is_the_nearest_to_the_time_passed`,
-`tests/studio/battle_transition_look_test.gd::test_red_s_trainer_one_flashes_over_a_ball_then_crystal_s_sheet`,
-`tests/studio/battle_transition_look_test.gd::test_the_fifth_generation_s_trainer_one_zooms_the_map_a_little_then_pinches_it`,
-`tests/studio/battle_transition_look_test.gd::test_the_sixth_generation_s_trainer_one_goes_black_in_tiles_from_the_right`,
-`tests/studio/battle_transition_look_test.gd::test_the_first_games_trainer_one_goes_black_a_cell_at_a_time`,
+`tests/studio/battle_transition_trainers_look_test.gd::test_red_s_trainer_one_flashes_over_a_ball_then_crystal_s_sheet`,
+`tests/studio/battle_transition_trainers_look_test.gd::test_the_fifth_generation_s_trainer_one_zooms_the_map_a_little_then_pinches_it`,
+`tests/studio/battle_transition_trainers_look_test.gd::test_the_sixth_generation_s_trainer_one_goes_black_in_tiles_from_the_right`,
+`tests/studio/battle_transition_trainers_look_test.gd::test_the_first_games_trainer_one_goes_black_a_cell_at_a_time`,
 `tests/studio/battle_transition_look_test.gd::test_the_third_and_fourth_games_wild_ones_split_the_map_in_lines`,
-`tests/studio/battle_transition_look_test.gd::test_the_fourth_games_trainer_ones_flash_twice_then_a_cell_grows_turns_and_plays`,
-`tests/studio/battle_transition_look_test.gd::test_the_third_games_and_the_frontier_s_trainer_ones_flash_then_go_black_as_a_cave`,
+`tests/studio/battle_transition_trainers_look_test.gd::test_the_fourth_games_trainer_ones_flash_twice_then_a_cell_grows_turns_and_plays`,
+`tests/studio/battle_transition_trainers_look_test.gd::test_diamond_s_gym_leaders_one_shows_its_bar_the_vs_its_mugshot_and_name`,
+`tests/studio/battle_transition_trainers_look_test.gd::test_the_third_games_and_the_frontier_s_trainer_ones_flash_then_go_black_as_a_cave`,
 `tests/studio/battle_transition_look_test.gd::test_the_third_and_fourth_games_cave_ones_go_black_as_their_picture_says`,
 `tests/studio/battle_transition_look_test.gd::test_the_fourth_games_sea_one_bubbles_rise_then_a_wave_and_black`,
 `tests/studio/battle_transition_look_test.gd::test_the_fourth_games_bubbles_sway_eased_then_a_sine_s_turn_twice`,
 `tests/studio/battle_transition_look_test.gd::test_diamond_s_sea_one_sways_its_picture_going_black_and_the_fifth_s_ripples`,
 `tests/studio/battle_transition_look_test.gd::test_the_fifth_generation_s_wild_one_pinches_the_map_then_zooms_it`,
-`tests/studio/battle_transition_look_test.gd::test_it_is_black_at_its_end_its_time_drifted_or_not`,
+`tests/studio/battle_transition_trainers_look_test.gd::test_it_is_black_at_its_end_its_time_drifted_or_not`,
 `tests/studio/battle_transition_look_test.gd::test_without_its_pictures_it_still_goes_black`,
-`tests/studio/battle_transition_look_test.gd::test_a_tile_s_steps_the_right_column_first`,
+`tests/studio/battle_transition_trainers_look_test.gd::test_a_tile_s_steps_the_right_column_first`,
 `tests/studio/battle_transition_look_test.gd::test_its_pictures_are_read_as_the_game_starts`,
 `tests/studio/battle_transition_look_test.gd::test_the_importer_copies_the_transitions_pictures`,
 `tests/studio/maps_data_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
@@ -1421,7 +1442,7 @@ Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind
 Why: As the reference's. Its fourth games' wild one sends its bands
 either way, as its third games' do their lines. Better than the
 reference: its shader ignores the line offset it is given, so half the
-bands go black at once. Its other 3 come with the rest of step 9; the screen's own opening is BTL-098's, a trainer's VS
+bands go black at once. Its other 2 come with the rest of step 9; the screen's own opening is BTL-098's, a trainer's VS
 BTL-100's and SSC-103's.
 
 ### SSC-102 The player's picture in battle is the reference's: actor 1's battler, else its appearance set
