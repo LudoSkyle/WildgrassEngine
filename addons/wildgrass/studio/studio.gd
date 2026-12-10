@@ -170,6 +170,7 @@ const LABELS: Dictionary[String, String] = {
 	"wg.bag.searching": "9000:160",
 	"wg.bag.key_action": "9000:152",
 	"wg.bag.key_give": "9000:157",
+	"wg.bag.key_use": "9000:159",
 	"wg.bag.key_plant": "9000:156",
 	"wg.bag.key_sell": "9000:155",
 	"wg.berries.damp": "100038:7",

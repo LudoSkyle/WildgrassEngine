@@ -76,8 +76,8 @@ static func _switching_to(battle: WgBattle, next: WgBattler) -> bool:
 
 
 ## The player chose an item: refused, said; else it leaves the bag if used
-## up. A ball or a fleeing item acts at once, as running away; another
-## waits for its turn, in the items' place.
+## up. A ball or a fleeing item acts at once, as running away, the bag's
+## last battle item; another waits for its turn, in the items' place.
 static func _choose_item(battle: WgBattle, own: WgBattler, choice: WgBattleChoice) -> void:
 	var refusal := _BattleBag.item_refusal(battle, choice.item, choice.party_index)
 	if not refusal.is_empty():
@@ -88,8 +88,10 @@ static func _choose_item(battle: WgBattle, own: WgBattler, choice: WgBattleChoic
 		battle.procedures.bag.remove(item.id)
 	match item.kind:
 		&"ball":
+			battle.procedures.bag.set_last_battle_item(item.id)
 			_throw(battle, item)
 		&"fleeing":
+			battle.procedures.bag.set_last_battle_item(item.id)
 			battle.say("wg.battle.item.fled", {"item": item.name})
 			battle.say("wg.battle.got_away")
 			battle._finish(&"fled")

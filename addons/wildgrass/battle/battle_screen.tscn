@@ -590,6 +590,55 @@ auto_translate_mode = 2
 label_settings = SubResource("Small")
 autowrap_mode = 3
 
+[node name="LastItem" type="Panel" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_left = 2.0
+offset_top = 61.0
+offset_right = 318.0
+offset_bottom = 180.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Menu")
+
+[node name="Icon" type="TextureRect" parent="LastItem"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 2.0
+offset_right = 34.0
+offset_bottom = 26.0
+mouse_filter = 2
+stretch_mode = 2
+
+[node name="Name" type="Label" parent="LastItem"]
+layout_mode = 0
+offset_left = 38.0
+offset_top = 4.0
+offset_right = 250.0
+offset_bottom = 22.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+
+[node name="Count" type="Label" parent="LastItem"]
+layout_mode = 0
+offset_left = 254.0
+offset_top = 4.0
+offset_right = 306.0
+offset_bottom = 22.0
+auto_translate_mode = 2
+label_settings = SubResource("Choice")
+horizontal_alignment = 2
+
+[node name="Text" type="Label" parent="LastItem"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 30.0
+offset_right = 306.0
+offset_bottom = 114.0
+auto_translate_mode = 2
+label_settings = SubResource("Small")
+autowrap_mode = 3
+
 [node name="Fade" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15

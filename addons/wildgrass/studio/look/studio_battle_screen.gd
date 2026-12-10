@@ -21,6 +21,7 @@ const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Bar := preload("res://addons/wildgrass/studio/look/studio_battle_bar.gd")
 const _Choices := preload("res://addons/wildgrass/studio/look/studio_battle_choices.gd")
 const _Description := preload("res://addons/wildgrass/studio/look/studio_battle_description.gd")
+const _LastItem := preload("res://addons/wildgrass/studio/look/studio_battle_last_item.gd")
 const _Banner := preload("res://addons/wildgrass/studio/look/studio_battle_banner.gd")
 const _PartyBalls := preload("res://addons/wildgrass/studio/look/studio_battle_party_balls.gd")
 const _Ball := preload("res://addons/wildgrass/studio/look/studio_battle_ball.gd")
@@ -81,6 +82,7 @@ const PICTURES: Array[String] = [
 	"battle/button_x",
 	"battle/button_y",
 	"battle/description_box",
+	"battle/last_item_box",
 	"battle/ability_bar_actor",
 	"battle/ability_bar_ally",
 	"battle/ability_bar_enemy",
@@ -111,6 +113,10 @@ const PICTURES: Array[String] = [
 ## the moves (the move's description).
 @export
 var button_texts: Array[String] = ["wg.battle.button.information", "wg.battle.button.description"]
+## The X button's word on the menu with no last item; the last item's
+## "Use".
+@export var no_item_text := "wg.bag.no_item"
+@export var use_text := "wg.bag.use"
 
 var look: WgStudioLookConfig
 
@@ -225,6 +231,14 @@ func _show_description(move: WgMove) -> void:
 	_Description.show(self, move)
 
 
+func _show_last_item(item: WgItem) -> void:
+	_LastItem.show(self, item)
+
+
+func _show_menu() -> void:
+	_LastItem.show_button(self)
+
+
 ## Builds Studio's box, buttons and bars in place of the engine's, under
 ## the same names.
 func _build() -> void:
@@ -305,6 +319,7 @@ func _build() -> void:
 	add_child(balls)
 	move_child(balls, get_node(box).get_index())
 	_Description.build(self)
+	_LastItem.build(self)
 	_run_screen = _Experience.new()
 	_run_screen.setup(_frame)
 	add_child(_run_screen)

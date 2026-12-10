@@ -87,10 +87,11 @@ const PICTURES: Array[String] = [
 
 @export_group("Texts")
 ## The key buttons' words: the confirm key's in the `menu` mode and in the
-## `hold`, `plant` and `sell` modes, the info key's, the sort key's, the
-## cancel key's in each.
+## `hold`, `battle`, `plant` and `sell` modes, the info key's, the sort
+## key's, the cancel key's in each.
 @export var key_action_text := "wg.bag.key_action"
 @export var key_give_text := "wg.bag.key_give"
+@export var key_use_text := "wg.bag.key_use"
 @export var key_plant_text := "wg.bag.key_plant"
 @export var key_sell_text := "wg.bag.key_sell"
 @export var key_info_text := "wg.bag.key_info"
@@ -384,8 +385,14 @@ func _build(shown_mode: StringName) -> void:
 	_frame.add_keys(
 		self,
 		[
-			{&"hold": key_give_text, &"plant": key_plant_text, &"sell": key_sell_text}.get(
-				shown_mode, key_action_text
+			(
+				{
+					&"hold": key_give_text,
+					&"battle": key_use_text,
+					&"plant": key_plant_text,
+					&"sell": key_sell_text
+				}
+				. get(shown_mode, key_action_text)
 			),
 			key_info_text,
 			key_sort_text,

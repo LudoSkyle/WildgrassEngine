@@ -49,6 +49,8 @@ var _info: StringName = &""
 var _keys: Dictionary[StringName, StringName] = {}
 ## The favourites, on no key, in the order registered.
 var _favourites: Array[StringName] = []
+## The last item the player used in a battle; empty if none.
+var _last_battle_item: StringName = &""
 ## Each pocket's items, in the bag's order, kept until the bag's order
 ## changes: the reference keeps an order per pocket.
 var _by_pocket: Dictionary[StringName, Array] = {}
@@ -330,6 +332,18 @@ func set_place(mode: StringName, pocket: StringName, line: int) -> void:
 	_places[mode] = {"pocket": pocket, "line": maxi(line, 0)}
 
 
+## The last item the player used in a battle (feature 33), saved with the
+## game: the reference's X in the battle's choice uses it again. Empty if
+## none.
+func last_battle_item() -> StringName:
+	return _last_battle_item
+
+
+## Keeps `id` as the last item the player used in a battle.
+func set_last_battle_item(id: StringName) -> void:
+	_last_battle_item = id
+
+
 ## How the bag screen shows the item under the cursor: `compact` or
 ## `wide`; the config's `info` until turned.
 func info() -> StringName:
@@ -366,6 +380,8 @@ func state() -> Dictionary:
 	}
 	if not _info.is_empty():
 		saved["info"] = str(_info)
+	if not _last_battle_item.is_empty():
+		saved["last_battle_item"] = str(_last_battle_item)
 	return saved
 
 
@@ -380,6 +396,9 @@ func restore(saved: Dictionary) -> void:
 	_money = int(saved.get("money", 0))
 	if str(saved.get("info", "")) in WgBagConfig.INFOS:
 		_info = StringName(str(saved["info"]))
+	var last := StringName(str(saved.get("last_battle_item", "")))
+	if not last.is_empty() and _items.item(last) != null:
+		_last_battle_item = last
 	var found_places: Variant = saved.get("places", {})
 	var places: Dictionary = found_places if found_places is Dictionary else {}
 	for mode: Variant in places:
@@ -416,6 +435,7 @@ func reset() -> void:
 	_money = 0
 	_places.clear()
 	_info = &""
+	_last_battle_item = &""
 	_keys.clear()
 	_favourites.clear()
 
