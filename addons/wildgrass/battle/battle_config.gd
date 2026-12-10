@@ -279,6 +279,9 @@ const _SKY_REACHING: Array[String] = [
 ## A message in the battle's box goes on by itself after these seconds
 ## (the reference's 120 frames).
 @export var message_seconds := 2.0
+## The story value holding the id of the transition into a battle (step 9),
+## a wild one's or a trainer's. Empty: 0, the default.
+@export var transition_variable := ""
 
 @export_group("Struggle")
 ## A Pokémon struggling loses max HP / this.

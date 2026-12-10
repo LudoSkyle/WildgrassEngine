@@ -65,6 +65,27 @@ Two seconds in all; a game gives its own screen instead.
 
 Tests: `tests/battle/battle_screen_test.gd::test_the_transition_flashes_then_fades_to_black_in_two_seconds`
 
+### BTL-097 The transition into a battle is chosen by its id
+
+The `battle_transition` screen opens with its battle. Its id is the
+battle's (`setup.transition`, 0 by default), or the story value the
+`battle` config's `transition_variable` names; it says whether the
+battle is a trainer's. A look draws the id's transition of its kind,
+its kind's default for an id it does not know; the engine's has one,
+the same for each (BTL-005).
+
+- **Given** `transition_variable` `variable_31` at 5, **when** a wild
+  battle plays, **then** its transition opens with it, its id 5, a wild
+  one's, two seconds long.
+- **Given** no story value, **then** the id the battle's own.
+- **Given** a trainer's battle, **then** its transition says so; one
+  opened without a battle is a wild one's, its id 0, clear until it
+  runs.
+
+Tests: `tests/battle/transition_test.gd::test_a_wild_battle_s_transition_is_the_config_s_story_value_s`,
+`tests/battle/transition_test.gd::test_without_its_story_value_the_id_stays_the_battle_s`,
+`tests/battle/transition_test.gd::test_a_trainer_s_battle_says_so_and_none_is_a_wild_one_s_default`
+
 ### BTL-006 The foe comes first, then the player's first Pokémon able to fight
 
 - **Given** a party whose first Pokémon fainted, **when** the battle

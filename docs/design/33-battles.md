@@ -29,9 +29,10 @@ main games have). Studio's setting goes in the import's message and the
 wiki's table once nothing of the engine's look is left in it. Left:
 - **The buttons' and the moves' way out** (0.1 s to the right).
 - **The bars' slides** (0.2 s in and out) and **the box's fade**.
-- **The transitions**: Studio's sheets, the wild one's (three white and
-  three black flashes, with its picture sheet) and the trainer's slide;
-  a game's own through `wildgrass/screens/battle_transition`.
+- **The transitions** (chosen by id, BTL-097; Studio's two defaults over
+  the map, SSC-101): the battle screen's opening of the reference
+  (the trainers' slides, the sixth generation's VS, the Pokémon sent
+  out), then its other 23 transitions, in batches.
 - **The experience screen** (the engine's EXP gauge in the player's bar
   until then).
 - **A Pokémon sent out**: its ball's way out (it shows its own ball,

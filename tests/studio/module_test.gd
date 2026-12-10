@@ -67,6 +67,7 @@ func test_the_layer_declares_exactly_its_public_classes_in_its_folder() -> void:
 		[
 			"WgStudioBagScreen",
 			"WgStudioBattleScreen",
+			"WgStudioBattleTransition",
 			"WgStudioConfig",
 			"WgStudioEvolutionScreen",
 			"WgStudioLevelUpScreen",

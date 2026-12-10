@@ -123,6 +123,7 @@ This page covers the battles' settings: every field of the `battle` config, the 
 | `fast_action` | empty | an input action held to play the screen faster |
 | `bars_action` | `ui_focus_prev` | on the menu: hides the box to show the player's bars, and back |
 | `description_action` | `ui_focus_next` | on the moves: shows the chosen move's description over the player's bars, and back |
+| `transition_variable` | empty | a story value holding the id of the transition into a battle; empty: the battle's own (`setup.transition`, 0) |
 | `fast_factor` | `4.0` | how much faster |
 | `message_seconds` | `2.0` | a message goes on by itself after this |
 
@@ -207,7 +208,7 @@ Its members a game or a test uses: `run()`; `advance(delta)` moves it on by hand
 
 ## The transition
 
-`WgBattleTransition` (scene `addons/wildgrass/battle/battle_transition.tscn`): its `veil` (a `ColorRect`) flashes white and black three times in 1.5 s, then fades to black in 0.5 s, and stays black until the battle screen is on. Its members: `run()` (returns once black), `advance(delta)`, `draw_at(seconds)` (draws it that far in), `clock`, the signal `finished`. A transition of your own is a `WgScreen` whose `run()` returns once the screen is hidden; the battle closes it.
+`WgBattleTransition` (scene `addons/wildgrass/battle/battle_transition.tscn`): its `veil` (a `ColorRect`) flashes white and black three times in 1.5 s, then fades to black in 0.5 s, and stays black until the battle screen is on. Its members: `battle` (the battle it opens, given as `{"battle": …}`), `id()` (the transition's id: the battle's `setup.transition`, or the story value of the config's `transition_variable`), `trainer()` (a trainer's battle), `length()` (its seconds), `run()` (returns once black), `advance(delta)`, `draw_at(seconds)` (draws it that far in), `clock`, the signal `finished`. The engine's is the same for each id; a transition of your own may draw each id its own way, and its kind's default for an id it does not know. A transition of your own is a `WgScreen` whose `run()` returns once the screen is hidden; the battle closes it.
 
 ## See also
 

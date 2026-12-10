@@ -1263,3 +1263,43 @@ Tests: `tests/studio/battle_ball_look_test.gd::test_the_ball_thrown_is_its_item_
 
 Why: As the reference's sprite of a ball thrown. Its way out with a
 Pokémon sent out is the transitions' (step 9).
+
+### SSC-101 The transition into a battle is the reference's, chosen by variable 31
+
+Drawn over the map; its id is Studio's variable 31 (BTL-097). Until the
+reference's other ids come, each kind plays its default, whatever the
+id, as the reference does for an id it does not know. A wild battle's default is the first games': six flashes in
+1.5 s, white then black, each at most 180 of 255; then the picture sheet
+`transitions/rby_wild` (10 × 3 cells) over the whole screen, its cells
+in reading order in 0.5 s; then black 0.25 s. A trainer's is the sixth
+generation's: in 1.2 s, the screen goes black in 10 × 8 tiles, a column
+at a time from the right, each through `transitions/black_out05` to
+`00`. It stays black; the battle screen opens over it. Its pictures are
+read as the game starts; the import copies them from `graphics/transitions/`.
+
+- **Given** a wild battle or a trainer's, its id 0 or 4, **then** its
+  kind's default.
+- **Given** a wild battle, **when** its transition plays, **then** white
+  0.125 s in, black 0.375 s in, none between; the sheet's cells in
+  order, then black at 2 s, done at 2.25 s.
+- **Given** a trainer's battle, **then** the right column's first tile
+  after 1.2 s / 16, the left column's last at the end, then black, even
+  a hair short of its end.
+- **Given** its pictures missing, **then** it still ends black.
+- **Given** a Studio project, **when** the look is imported, **then**
+  its seven transition pictures copied, and the `battle` config's
+  `transition_variable` is `variable_31`.
+
+Tests: `tests/studio/battle_transition_look_test.gd::test_each_kind_s_default_whatever_its_id`,
+`tests/studio/battle_transition_look_test.gd::test_the_first_games_wild_one_flashes_then_its_sheet_then_black`,
+`tests/studio/battle_transition_look_test.gd::test_the_sixth_generation_s_trainer_one_goes_black_in_tiles_from_the_right`,
+`tests/studio/battle_transition_look_test.gd::test_it_is_black_at_its_end_its_time_drifted_or_not`,
+`tests/studio/battle_transition_look_test.gd::test_without_its_pictures_it_still_goes_black`,
+`tests/studio/battle_transition_look_test.gd::test_a_tile_s_steps_the_right_column_first`,
+`tests/studio/battle_transition_look_test.gd::test_its_pictures_are_read_as_the_game_starts`,
+`tests/studio/battle_transition_look_test.gd::test_the_importer_copies_the_transitions_pictures`,
+`tests/studio/maps_data_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
+
+Why: As the reference's two defaults. Its other 23, and the battle
+screen's own opening (the trainers' slides, the sixth generation's VS),
+come with the rest of step 9.
