@@ -258,7 +258,9 @@ func start_wild(found: Dictionary) -> StringName:
 ## a party with none able to fight. A trainer whose `double` is on fights
 ## two at a time (step 8). `options`: `with` (none), a second trainer's id,
 ## the two fighting together, two at a time, each its own in its place
-## (step 8); `can_lose` (false), losing then not sending the player back;
+## (step 8); `ally` (none), a trainer's id fighting beside the player, two
+## at a time, its Pokémon in the second place (step 8); `can_lose` (false),
+## losing then not sending the player back;
 ## `music` (none), its battle's music (`play`). No running away, no ball;
 ## the money won (`battle.prize`) goes to the bag.
 func start_trainer(id: StringName, options := {}) -> StringName:
@@ -283,6 +285,10 @@ func start_trainer(id: StringName, options := {}) -> StringName:
 	var able := setup.sides[0].any(
 		func(pokemon: WgPokemon) -> bool: return not pokemon.is_egg() and pokemon.hp > 0
 	)
+	var ally_id := StringName(str(options.get("ally", "")))
+	if not ally_id.is_empty():
+		ids.append(ally_id)
+		able = able and _add_ally(setup, ally_id)
 	if setup.trainers.is_empty() or not able:
 		log.warn(
 			&"battle",
@@ -301,6 +307,26 @@ func start_trainer(id: StringName, options := {}) -> StringName:
 	var battle := create(setup)
 	battle.seed_all(_rng.randi())
 	return await play(battle, StringName(str(options.get("music", ""))))
+
+
+## Puts the trainer `id` beside the player in `setup` (step 8): its Pokémon
+## made fresh after the party's, its bag a copy; false if it is unknown or
+## has none.
+func _add_ally(setup: WgBattleSetup, id: StringName) -> bool:
+	var ally := trainers.find(id)
+	var made: Array[WgPokemon] = []
+	if ally != null and maker != null:
+		made = ally.make_party(maker)
+	if made.is_empty():
+		return false
+	setup.ally = ally
+	setup.ally_bag = ally.bag.duplicate()
+	setup.trainer_indexes[0].resize(setup.sides[0].size())
+	setup.trainer_indexes[0].fill(0)
+	setup.sides[0].append_array(made)
+	for _at in made.size():
+		setup.trainer_indexes[0].append(1)
+	return true
 
 
 ## The wild Pokémon an encounter's entry says (`{species, form, level,

@@ -2,8 +2,9 @@ extends GdUnitTestSuite
 
 # A double battle's words in a Studio project (feature 33, step 8): two wild
 # Pokémon appearing, the player's two sent out, a lone trainer's two, two
-# trainers challenging and beaten, a ball refused, a switch already chosen;
-# Studio's lines, a trainer said for one in French.
+# trainers challenging and beaten, the player's beside an ally, a ball
+# refused, a switch already chosen; Studio's lines, a trainer said for one
+# in French.
 
 const EngineWords := preload("res://tests/support/engine_words.gd")
 const World := preload("res://tests/support/walking_world.gd")
@@ -76,6 +77,11 @@ func test_a_double_s_words_are_studio_s_lines_a_trainer_said_for_one() -> void:
 					+ " et un [VAR PKNICK(0003)] !"
 				)
 			],
+			18:
+			[
+				"[VAR TRNAME(0000)] sent out [VAR PKNICK(0001)]!",
+				"[VAR TRNAME(0000)] envoie [VAR PKNICK(0001)] !"
+			],
 			47:
 			[
 				(
@@ -116,7 +122,8 @@ func test_a_double_s_words_are_studio_s_lines_a_trainer_said_for_one() -> void:
 		"pokemon": "Pikachu",
 		"other": "Évoli",
 		"other_title": "Topdresseur",
-		"other_name": "Amy"
+		"other_name": "Amy",
+		"player": "Red"
 	}
 	var expected := {
 		"wg.wild.appeared.two":
@@ -127,6 +134,7 @@ func test_a_double_s_words_are_studio_s_lines_a_trainer_said_for_one() -> void:
 			"Jumelles Lou sent out Pikachu and Évoli!",
 			"Jumelles Lou envoie un Pikachu et un Évoli !"
 		],
+		"wg.battle.player.sent_out": ["Red sent out Pikachu!", "Red envoie Pikachu !"],
 		"wg.battle.trainer.challenge.two":
 		[
 			"You are challenged by Jumelles Lou and Topdresseur Amy!",

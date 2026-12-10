@@ -15,18 +15,29 @@ static func has_trainer(battle: WgBattle) -> bool:
 	return not battle.setup.trainers.is_empty()
 
 
-## The trainer of `battler`, a foe: the one its `trainer_index` says (two
-## trainers, step 8); null for the player's and in a wild battle.
+## The trainer of `battler`: a foe's, the one its `trainer_index` says
+## (two trainers, step 8); on the player's side, the ally's (step 8); null
+## for the player's own and in a wild battle.
 static func trainer_of(battle: WgBattle, battler: WgBattler) -> WgTrainer:
+	if battler != null and battler.side == 0:
+		return battle.setup.ally if battler.trainer_index > 0 else null
 	var trainers := battle.setup.trainers
-	if battler == null or battler.side != 1 or trainers.is_empty():
+	if battler == null or trainers.is_empty():
 		return null
 	return trainers[clampi(battler.trainer_index, 0, trainers.size() - 1)]
 
 
+## True if `battler` is one of the player's own Pokémon: not the ally's
+## (step 8), not a foe.
+static func is_player_s(battler: WgBattler) -> bool:
+	return battler.side == 0 and battler.trainer_index == 0
+
+
 ## The items `battler`'s trainer may still use (step 7b): its bag in the
-## setup's `trainer_bags`; none, an empty one.
+## setup's `trainer_bags`, the ally's `ally_bag`; none, an empty one.
 static func bag_of(battle: WgBattle, battler: WgBattler) -> Dictionary:
+	if battler != null and battler.side == 0:
+		return battle.setup.ally_bag if battler.trainer_index > 0 else {}
 	var bags := battle.setup.trainer_bags
 	var index := battler.trainer_index if battler != null else 0
 	return bags[index] if index < bags.size() else {}
@@ -112,6 +123,18 @@ static func came_all(battle: WgBattle, sent: Array[WgBattler]) -> void:
 static func _species(battler: WgBattler) -> String:
 	var species := battler.pokemon.species_data()
 	return species.name if species != null else String(battler.pokemon.species)
+
+
+## The player's side `sent` came as the battle starts beside an ally (step
+## 8): "{player} sent out {pokemon}!" for the player's own, the ally's
+## as `came()`.
+static func came_beside(battle: WgBattle, sent: Array[WgBattler]) -> void:
+	for each in sent:
+		if is_player_s(each):
+			var values := {"player": battle.setup.player, "pokemon": each.name()}
+			battle.say("wg.battle.player.sent_out", values)
+		else:
+			came(battle, each)
 
 
 ## Whether the player is asked "Switch?" before the trainer sends its next

@@ -691,21 +691,94 @@ Tests: `tests/battle/double_trainers_screen_test.gd::test_two_trainers_come_toge
 
 ### TRN-059 No battle beside an unknown trainer, nor one with no Pokémon
 
-The event command's `with_trainer` is `start_trainer`'s `with`.
+The event command's `with_trainer` is `start_trainer`'s `with`, its
+`ally_trainer` the `ally`.
 
 - **Given** `with` naming nobody, or a trainer with no Pokémon, **when**
   the battle is asked, **then** none is played and `start_trainer`
   answers `&""`.
-- **Given** an event's `trainer_battle` beside `nobody`, A on, **when** it
-  runs, **then** no battle, A still on.
+- **Given** an event's `trainer_battle` beside `nobody`, as a second
+  trainer or an ally, A on, **when** it runs, **then** no battle, A still
+  on; `start_trainer` with an unknown ally answers `&""`.
 
 Tests: `tests/battle/double_trainers_screen_test.gd::test_no_battle_beside_an_unknown_trainer_nor_one_with_no_pokemon`,
-`tests/battle/trainer_event_test.gd::test_beside_an_unknown_second_trainer_no_battle_is_played`
+`tests/battle/trainer_event_test.gd::test_beside_an_unknown_second_trainer_or_ally_no_battle_is_played`,
+`tests/battle/double_trainers_screen_test.gd::test_beside_an_ally_the_player_chooses_for_their_own_and_wins_with_it`
 
 ### TRN-060 In a Studio project, two trainers' words are Studio's
 
 - **Given** Studio's lines, **when** two trainers challenge and are
-  beaten, **then** the challenge and the defeat are Studio's two-trainer
-  lines, in English and French.
+  beaten, or the player's first comes beside an ally, **then** the
+  challenge, the defeat and the player's line are Studio's, in English
+  and French.
 
 Tests: `tests/studio/double_words_test.gd::test_a_double_s_words_are_studio_s_lines_a_trainer_said_for_one`
+
+## Beside an ally
+
+`start_trainer`'s `ally` (the command's `ally_trainer`) brings a trainer
+beside the player, two at a time, as the reference's battles with a
+friend: the player's first in the first place, the ally's first in the
+second. The ally is a trainer like any other: its mind at its AI level,
+its bag, its Pokémon replaced from its own. A wild battle beside an ally
+is not done yet.
+
+### TRN-061 Beside an ally, the player's first and the ally's come, each said by its own
+
+- **Given** Red's Plainmon and Leafmon beside Lou's Aquamon, **when** the
+  battle starts, **then** Plainmon and Aquamon come, "Red sent out
+  Plainmon!", "Ace Lou sent out Aquamon!"; Leafmon stays; Aquamon is seen
+  in the Pokédex.
+
+Tests: `tests/battle/double_ally_test.gd::test_the_player_s_first_and_the_ally_s_first_come_each_said_by_its_own`
+
+### TRN-062 The player chooses for their own alone; the ally's mind chooses its own
+
+- **Given** an ally, **when** the turn is chosen, **then** the player
+  chooses once, the ally's Pokémon acts by its trainer's AI, and the
+  player cannot switch in one of the ally's.
+- **Given** an ally on the screen, **when** the player chose once, **then**
+  the turn plays and the battle is won.
+
+Tests: `tests/battle/double_ally_test.gd::test_the_player_chooses_for_their_own_alone_the_ally_s_mind_chooses_its_own`,
+`tests/battle/double_trainers_screen_test.gd::test_beside_an_ally_the_player_chooses_for_their_own_and_wins_with_it`
+
+### TRN-063 The ally's fallen is replaced by its own; the player's by the player, from their party
+
+The ally's Pokémon fainting costs the player's Pokémon no friendship.
+
+- **Given** the ally's Aquamon fallen, **when** the turn ends, **then**
+  its Birdmon comes, said by Lou; the player's fallen asks for one of the
+  player's party, the ally's refused.
+
+Tests: `tests/battle/double_ally_test.gd::test_the_ally_s_fallen_is_replaced_by_its_own_the_player_s_by_the_player`
+
+### TRN-064 The battle is lost once the player's own are down, whatever the ally has
+
+- **Given** the ally's all down, **when** the battle checks, **then** it
+  goes on; **given** the player's own all down, **then** it is lost.
+
+Tests: `tests/battle/double_ally_test.gd::test_lost_once_the_player_s_own_are_down_whatever_the_ally_has`
+
+### TRN-065 Only the player's own gain experience and find Honey
+
+- **Given** both foes down beside an ally, **when** the battle ends,
+  **then** only the player's gain; Honey Gather never gives the ally's
+  any.
+
+Tests: `tests/battle/double_ally_test.gd::test_only_the_player_s_own_gain_and_find_honey`
+
+### TRN-066 The ally uses its own bag, by its name; the player's bag is not touched
+
+- **Given** Lou with an X Attack, **when** its AI uses it, **then** "Lou
+  used X Attack.", taken from Lou's bag; one with no effect goes back to
+  no one's bag.
+
+Tests: `tests/battle/double_ally_test.gd::test_the_ally_uses_its_own_bag_by_its_name_none_back_in_the_player_s`
+
+### TRN-067 The party balls show the player's own
+
+- **Given** one Pokémon of the player's beside an ally's two, **when** the
+  balls are drawn, **then** one ball.
+
+Tests: `tests/battle/double_ally_test.gd::test_the_party_balls_show_the_player_s_own`
