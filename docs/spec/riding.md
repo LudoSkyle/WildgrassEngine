@@ -402,3 +402,88 @@ config's `current_turns` condition holds (the reference's switch 54).
   faces the way; the switch off, the player does too.
 
 Tests: `tests/ride/rapids_test.gd::test_while_its_condition_holds_the_player_turns_a_quarter_left_each_cell`
+
+## The bikes
+
+### RID-030 No bike enters a `no_bike` cell; landing on one leaves the bike
+
+The player on a bike never steps onto a cell whose tile data `no_bike` is
+on (tall grass, swamps); on foot, it and every other walker do. Landing
+from the water onto one, the bike kept across the water is left: the
+player is on foot.
+
+- **Given** mud ahead, **when** the player on the Acro Bike walks into it,
+  **then** it is refused; another walker steps on it; off the bike, the
+  player does too.
+- **Given** the player surfing from its bike, **when** it lands on mud,
+  **then** it is on foot.
+
+Tests: `tests/ride/bikes_test.gd::test_a_bike_never_enters_mud_a_walker_does`,
+`tests/ride/bikes_test.gd::test_landing_from_the_water_onto_mud_leaves_the_bike`
+
+### RID-031 A warp where `bike_condition` fails gets the player off, unless held
+
+`can_ride()` is true when not surfing and the config's `bike_condition`
+holds (empty: anywhere). The player arriving by a warp where it fails gets
+off its bike, unless `held`.
+
+- **Given** `bike_condition` `outdoors`, **when** the player on the bike
+  arrives with it on, or held, **then** it stays on; with it off and not
+  held, **then** it is on foot.
+- **Given** no condition, **then** a bike may be ridden; surfing, never.
+
+Tests: `tests/ride/bikes_test.gd::test_a_warp_where_the_bike_condition_fails_gets_off_unless_held`
+
+Why: Better than the reference: on such a warp it replays the bike item's
+common event, a toggle that, held on the bike, says the item cannot be
+used there. Here the player gets off without a word, or stays held; and
+the condition is the place's alone (Studio's `switch_20|switch_21`, flying
+or digging allowed), the item's own counting the bike ridden.
+
+### RID-032 A slope pushes a walker down it, unless on the bike pressing up
+
+A cell's tile data `slope` (the way down) pushes a walker that slides down
+it, step by step until off it, facing down, at its pace: one ending a step
+on it, or standing on it (that one facing as it did for the first step).
+The `slope_holds` filter hook may hold a walker there: the ride holds the
+player on the bike (not the Acro Bike) pressing the way up, decided at each
+step and while it stands. A walker that does not slide stays; one pushed
+into what stops it stays and walks away as it likes. Rapids' turning is no
+slope's.
+
+- **Given** a slope, **when** a walker steps up onto it, **then** it slides
+  back down, facing up then down.
+- **Given** the player on the bike pressing up, **then** it climbs the
+  slope and stands on it; let go, it slides down.
+- **Given** the Acro Bike, or another way pressed, **then** it slides down.
+- **Given** a wall below a slope, **then** the player on it walks away.
+
+Tests: `tests/ride/bikes_test.gd::test_a_walker_stepping_onto_a_slope_slides_down_it_facing_down`,
+`tests/ride/bikes_test.gd::test_a_walker_that_does_not_slide_stands_on_a_slope`,
+`tests/ride/bikes_test.gd::test_on_the_bike_pressing_the_way_up_the_player_climbs_and_stays`,
+`tests/ride/bikes_test.gd::test_the_acro_bike_or_another_way_pressed_slides_down`,
+`tests/ride/bikes_test.gd::test_a_walker_pushed_into_a_wall_below_a_slope_still_walks_away`
+
+### RID-033 A cracked floor stepped on becomes a hole the slow player falls through
+
+The player walking by its own input onto a cell whose tile data
+`cracks_to` (an offset in its atlas) is set turns it into that tile at
+once (`WgTilesService.turn_tile()`). At the step's end it falls, running
+the config's `hole_event`: into a hole (tile data `hole`) there already,
+or one the floor became if its pace was under `hole_pace`. Standing on a
+hole with no way pressed, it falls, once until it steps or arrives again.
+Falling, it is held still that frame: no wild Pokémon comes out. A script
+walking it cracks nothing; with no `hole_event`, none falls.
+
+- **Given** a cracked floor, **when** the player walks onto it, **then** it
+  is a hole at once and the hole event runs at the step's end, once.
+- **Given** the bike, **then** it crosses the cracked floor, leaving
+  holes; back onto one, it falls.
+- **Given** the player stopped on a hole, no way pressed, **then** it
+  falls once; arrived again, again.
+
+Tests: `tests/ride/bikes_test.gd::test_walking_onto_a_cracked_floor_makes_a_hole_the_slow_player_falls_through`,
+`tests/ride/bikes_test.gd::test_the_bike_crosses_a_cracked_floor_but_falls_into_a_hole_already_one`,
+`tests/ride/bikes_test.gd::test_standing_on_a_hole_with_no_way_pressed_the_player_falls_once`,
+`tests/ride/bikes_test.gd::test_a_player_held_cracks_nothing_and_no_event_no_fall`,
+`tests/ride/bikes_test.gd::test_turn_tile_turns_the_top_tile_setting_the_data_only`

@@ -40,7 +40,7 @@ const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
 ## onto a ledge it jumps (feature 36). The player while surfing. No shadow
 ## shows under a swimmer.
 @export var swims := false
-## Slides on ice, and down the currents of rapids (feature 36).
+## Slides on ice, down the currents of rapids and down slopes (feature 36).
 @export var slides := true
 ## Blocks no one, and no character blocks it.
 @export var through := false
@@ -157,6 +157,8 @@ var _length := 1
 var _progress := 0.0
 var _pace := 0.0
 var _heading := Vector2i.ZERO
+## The way down of the slope it stands on (tile data `slope`); zero: none.
+var _slope := Vector2i.ZERO
 var _pushing := false
 var _pushed := false
 ## True once the step reached halfway into its last cell.
@@ -230,6 +232,9 @@ func advance(delta: float) -> void:
 			if is_sliding:
 				if not _slide():
 					is_sliding = false
+			elif _slides_down(_slope) and _start_step(_slope, _step_pace(_slope, false), false):
+				# Standing on a slope: pushed down it, facing as it did.
+				is_sliding = true
 			elif walkers.is_scripted(self):
 				walkers.drive_script(self, left)
 			elif controller != null and not waits_for_sheet() and walkers.may_act(self):
@@ -372,10 +377,7 @@ func step(direction: Vector2i, run := false, face := true) -> bool:
 		if door != null and door.kind == WgDoor.Kind.EXIT and door.direction == direction:
 			walkers.maps.use(door)
 			return true
-	var config := walkers.movement()
-	var base := config.run_pace if run else (pace if pace > 0.0 else config.walk_pace)
-	var step_pace := float(walkers.hooks.filter(&"step_pace", base, [self, direction, run]))
-	if _start_step(direction, step_pace, run):
+	if _start_step(direction, _step_pace(direction, run), run):
 		return true
 	if _is_traveller() and walkers.events != null:
 		walkers.events.triggers.touch_there(self, direction)
@@ -383,6 +385,14 @@ func step(direction: Vector2i, run := false, face := true) -> bool:
 		bumped.emit(direction)
 	_pushed = true
 	return false
+
+
+## The pace of a step `direction`: running, its own, else the config's, as
+## the `step_pace` filter hook says.
+func _step_pace(direction: Vector2i, run: bool) -> float:
+	var config := walkers.movement()
+	var base := config.run_pace if run else (pace if pace > 0.0 else config.walk_pace)
+	return float(walkers.hooks.filter(&"step_pace", base, [self, direction, run]))
 
 
 ## True if the `bump` filter hook takes the traveller's refused step: a
@@ -435,7 +445,14 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 	_to_cell = landing
 	_to_level = next_level
 	walkers.hold(self, landing, next_level)
-	if slides and (tiles.data(landing, &"ice") == true or current_at(landing) != Vector2i.ZERO):
+	if (
+		slides
+		and (
+			tiles.data(landing, &"ice") == true
+			or current_at(landing) != Vector2i.ZERO
+			or _slides_down(slope_at(landing))
+		)
+	):
 		is_sliding = true
 	if is_jumping and _shadow != null and shadow_shown and not swims:
 		_shadow.show()
@@ -469,10 +486,12 @@ func _finish_step() -> void:
 	is_jumping = false
 	_lift()
 	walkers.settle(self, _cell, level)
+	_slope = slope_at(_cell)
 	if (
 		is_sliding
 		and walkers.tiles.data(_cell, &"ice") != true
 		and current_at(_cell) == Vector2i.ZERO
+		and _slope == Vector2i.ZERO
 	):
 		is_sliding = false
 	step_finished.emit(_cell)
@@ -498,10 +517,32 @@ func current_at(at: Vector2i) -> Vector2i:
 	return found if found is Vector2i else Vector2i.ZERO
 
 
+## The way down a slope on `at` (its tile data `slope`, feature 36); zero:
+## none.
+func slope_at(at: Vector2i) -> Vector2i:
+	var found: Variant = walkers.tiles.data(at, &"slope")
+	return found if found is Vector2i else Vector2i.ZERO
+
+
+## True if a walker that slides is pushed down `slope` (not zero): unless
+## the `slope_holds` filter hook holds it there (the player on the bike
+## pressing the way up, feature 36).
+func _slides_down(slope: Vector2i) -> bool:
+	return (
+		slides
+		and slope != Vector2i.ZERO
+		and not bool(walkers.hooks.filter(&"slope_holds", false, [self, slope]))
+	)
+
+
 ## A slide's next step: a current's way, facing as the `slide_facing`
-## filter hook says (that way by default); off one, on the way it went.
+## filter hook says (that way by default); a slope's way down, facing it;
+## off both, on the way it went.
 func _slide() -> bool:
 	var push := current_at(_cell)
+	if push == Vector2i.ZERO and _slope != Vector2i.ZERO:
+		_face(_slope)
+		return _start_step(_slope, _pace, false)
 	if push == Vector2i.ZERO:
 		return _start_step(_heading, _pace, false)
 	var facing: Variant = walkers.hooks.filter(&"slide_facing", push, [self])
@@ -536,6 +577,7 @@ func _settle() -> void:
 	global_position = walkers.tiles.center_of(_cell)
 	_place_z()
 	walkers.settle(self, _cell, level)
+	_slope = slope_at(_cell)
 
 
 func _on_traveller_arrived(direction: Vector2i, _point: Node2D) -> void:

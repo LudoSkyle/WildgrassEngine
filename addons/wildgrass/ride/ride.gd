@@ -8,6 +8,12 @@
 ## off it, but onto a ledge it jumps or the land it was let onto. One rule,
 ## in the `can_step` filter hook, for every walker and every way of walking.
 ## The rule is the ground's: a walker ending its step on a deck walks over.
+##
+## The bikes: never onto the tile data `no_bike`; off by themselves on a
+## warp where `bike_condition` fails. The bike holds the player on a slope
+## while it presses the way up. A cracked floor (`cracks_to`) stepped on by
+## the player turns into its next tile; a hole (`hole`) it falls through
+## runs `hole_event`.
 class_name WgRideService
 extends RefCounted
 
@@ -63,6 +69,14 @@ var _rule_off := false
 var _landing := false
 ## Seconds counted for the bob.
 var _bob_time := 0.0
+## True when the step under way ends with the player falling.
+var _falling := false
+## The hole the player fell through, until it steps or arrives elsewhere:
+## a fall starts once.
+var _fell_at := Vector2i.ZERO
+var _fell := false
+## The hold that keeps the player still in the frame it falls; 0: none.
+var _fall_hold := 0
 
 
 func _init(
@@ -88,6 +102,7 @@ func _init(
 	hooks.add(&"can_run", &"wildgrass_ride", _can_run)
 	hooks.add(&"followers_shown", &"wildgrass_ride", _followers_shown)
 	hooks.add(&"slide_facing", &"wildgrass_ride", _slide_facing)
+	hooks.add(&"slope_holds", &"wildgrass_ride", _slope_holds)
 	maps.traveller_arrived.connect(_on_traveller_arrived)
 
 
@@ -171,6 +186,13 @@ func land() -> bool:
 	return true
 
 
+## True if a bike may be ridden here: not surfing, and `bike_condition`
+## holds (or is empty).
+func can_ride() -> bool:
+	var condition := config().bike_condition
+	return not surfing() and (condition.is_empty() or story == null or story.check(condition))
+
+
 ## Gets on bike `bike` (`&"bike"` or `&"acro_bike"`), from foot or the other
 ## bike. Refused, logged: not a bike, or surfing.
 func ride(bike: StringName) -> bool:
@@ -198,17 +220,29 @@ func get_off() -> bool:
 
 
 ## Each frame: the surfing player's bob; the engine's landing at the
-## player's first free frame.
+## player's first free frame; the player standing on a hole, no way
+## pressed, falls.
 func advance(delta: float) -> void:
 	var player := _player()
 	if player == null:
 		return
+	if _fall_hold != 0:
+		_walkers.release(player, _fall_hold)
+		_fall_hold = 0
 	_bob_time += delta
 	var bob := Vector2(0.0, _bob())
 	if player.bob_offset != bob:
 		player.bob_offset = bob
 	if _landing and not player.is_moving and not _walkers.is_busy(player):
 		land()
+	elif (
+		not player.is_moving
+		and not (_fell and _fell_at == player.cell)
+		and _is_hole(player.cell)
+		and _free(player)
+		and _way_pressed() == Vector2i.ZERO
+	):
+		_fall(player)
 
 
 ## The `ride` part of a saved game: the ride, the one before surfing, held.
@@ -235,6 +269,8 @@ func reset() -> void:
 	_before = &""
 	_way_open = false
 	_landing = false
+	_falling = false
+	_fell = false
 	_set_mode(&"")
 
 
@@ -272,6 +308,10 @@ func _leave_surf() -> void:
 	_landing = false
 	var back := _before
 	_before = &""
+	# Landing where no bike goes, on foot: the bike is left.
+	var player := _player()
+	if back in BIKES and player != null and _tiles.data(player.cell, &"no_bike") == true:
+		back = &""
 	_set_mode(back)
 
 
@@ -282,6 +322,31 @@ func _open_way(cell: Vector2i) -> void:
 
 func _is_water(cell: Vector2i) -> bool:
 	return _tiles.data(cell, &"water") == true
+
+
+func _is_hole(cell: Vector2i) -> bool:
+	return _tiles.data(cell, &"hole") == true
+
+
+## The way the player presses now (the movement's direction actions, the
+## first held); zero: none.
+func _way_pressed() -> Vector2i:
+	for action_key: String in WgPlayerInput.DIRECTIONS:
+		if _walkers.is_held(action_key):
+			return WgPlayerInput.DIRECTIONS[action_key]
+	return Vector2i.ZERO
+
+
+## The player falls through the hole it stands on: `hole_event` runs, the
+## player held still this frame (no wild Pokémon comes out).
+func _fall(player: WgWalker) -> void:
+	_fell = true
+	_fell_at = player.cell
+	var number := config().hole_event
+	if number <= 0:
+		return
+	_fall_hold = _walkers.occupy(player, self)
+	_start(number)
 
 
 ## The cell's `water_event` tile data, or "".
@@ -317,6 +382,8 @@ func _water_rule(
 	if not allowed or _rule_off or _tiles.level_after(cell, direction, level) != 0:
 		return allowed
 	var target := cell + direction
+	if walker == _maps.traveller and riding() and _tiles.data(target, &"no_bike") == true:
+		return false
 	var swimmer := walker is WgWalker and (walker as WgWalker).swims
 	if _is_water(target):
 		return swimmer and _water_event(target).is_empty()
@@ -422,6 +489,23 @@ func _slide_facing(facing: Vector2i, walker: WgWalker) -> Vector2i:
 	return Vector2i(walker.facing.y, -walker.facing.x)
 
 
+## The `slope_holds` filter: the player on the bike (not the Acro Bike)
+## pressing the way up `slope` stays on it.
+func _slope_holds(holds: bool, walker: WgWalker, slope: Vector2i) -> bool:
+	var action := _action_of(-slope)
+	if holds or walker != _player() or _mode != &"bike" or action.is_empty():
+		return holds
+	return _walkers.is_held(action)
+
+
+## The movement's direction action of `direction`; "" if none.
+static func _action_of(direction: Vector2i) -> String:
+	for action_key: String in WgPlayerInput.DIRECTIONS:
+		if WgPlayerInput.DIRECTIONS[action_key] == direction:
+			return action_key
+	return ""
+
+
 ## The `can_run` filter: no running while riding or surfing.
 func _can_run(can: bool, walker: WgWalker) -> bool:
 	return can and (_mode.is_empty() or walker != _player())
@@ -440,18 +524,43 @@ func _on_traveller_arrived(_direction: Vector2i, _point: Node2D) -> void:
 		var gone := _traveller
 		if is_instance_valid(gone) and gone.step_finished.is_connected(_on_step_finished):
 			gone.step_finished.disconnect(_on_step_finished)
+			gone.step_started.disconnect(_on_step_started)
 		_traveller = player
 		player.step_finished.connect(_on_step_finished)
+		player.step_started.connect(_on_step_started)
 	_way_open = false
 	_landing = false
+	_falling = false
+	_fell = false
 	player.swims = surfing()
 	if surfing() and (player.level != 0 or not _is_water(player.cell)):
 		_leave_surf()
+	elif riding() and not held and not can_ride():
+		_set_mode(&"")
+
+
+## A step of the player, walking by its own input, starts toward `to`: a
+## cracked floor there turns into its next tile. It falls at the step's end
+## into a hole there already, or one the floor became, if slower than
+## `hole_pace`. A script walking it does neither, as the reference's.
+func _on_step_started(_from: Vector2i, to: Vector2i) -> void:
+	_fell = false
+	_falling = false
+	if not _free(_traveller):
+		return
+	var was_hole := _is_hole(to)
+	var cracks: Variant = _tiles.data(to, &"cracks_to")
+	if cracks is Vector2i and cracks != Vector2i.ZERO:
+		_tiles.turn_tile(to, &"cracks_to")
+	_falling = was_hole or (_is_hole(to) and _traveller.step_pace < config().hole_pace)
 
 
 ## A step of the player ended on `cell`: the way out closes; surfing, on
-## land, it is back on foot (or its bike).
+## land, it is back on foot (or its bike). Over a hole, it falls.
 func _on_step_finished(cell: Vector2i) -> void:
+	if _falling:
+		_falling = false
+		_fall(_traveller)
 	_way_open = false
 	if surfing() and (_traveller.level != 0 or not _is_water(cell)):
 		_leave_surf()
