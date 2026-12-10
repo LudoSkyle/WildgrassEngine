@@ -343,6 +343,8 @@ func test_diamond_s_gym_leaders_one_shows_its_bar_the_vs_its_mugshot_and_name() 
 	)
 	transition.draw_at(2.5)
 	assert_array([written.position.x + written.size.x, _veil(transition).a]).is_equal([200.0, 0.0])
+	# Its VS still.
+	assert_that(vs.position).is_equal(Vector2(24, 64))
 	# White, then black.
 	transition.draw_at(3.75)
 	assert_that(_veil(transition)).is_equal(Color(1, 1, 1, 0.5))
@@ -464,3 +466,52 @@ func test_a_tile_s_steps_the_right_column_first() -> void:
 			[WgStudioBattleTransition.tile_step(at, 9), WgStudioBattleTransition.tile_step(at, 0)]
 		)
 	assert_array(steps).is_equal([[-1, -1], [5, -1], [0, -1], [0, 5], [0, 0]])
+
+
+func test_the_fourth_games_gym_leaders_one_runs_its_bar_faster_its_vs_half_and_shaking() -> void:
+	var trainer := WgTrainer.new()
+	trainer.name = "Morty"
+	trainer.vs_bar = ImageTexture.create_from_image(
+		Image.create(576, 64, false, Image.FORMAT_RGBA8)
+	)
+	var transition := _opened(&"trainer", 10, trainer)
+	var gym := transition.get_node(^"Gym") as Control
+	var bar := gym.get_node(^"Bar") as TextureRect
+	var vs := gym.get_node(^"Vs") as TextureRect
+	var written := gym.get_node(^"Name") as Label
+	var look := _world.config.get_config(&"look") as WgStudioLookConfig
+	var written_so := Frame.new(look, _world.services.texts).label(
+		gym, Vector2(0, 105), 0, HORIZONTAL_ALIGNMENT_LEFT, 10
+	)
+	(
+		assert_array([vs.texture, vs.pivot_offset, written.position.y, written.text])
+		. is_equal(
+			[
+				_picture("transitions/vs_red_crossed"),
+				Vector2(40, 30),
+				written_so.position.y,
+				"Morty",
+			]
+		)
+	)
+	var shown := func() -> Array:
+		return [
+			snappedf(bar.position.x, 0.01),
+			snappedf(vs.scale.x, 0.0001),
+			Vector2(snappedf(vs.position.x, 0.01), snappedf(vs.position.y, 0.01)),
+		]
+	# Its bar runs 256 left each 0.15 s; its VS beats from once to half,
+	# still about (64, 99).
+	transition.draw_at(0.325)
+	assert_float(snappedf(bar.position.x, 0.01)).is_equal(-128.0)
+	transition.draw_at(0.825)
+	assert_array(shown.call()).is_equal([-213.33, 0.75, Vector2(24, 69)])
+	# Half, shaking 2 each 0.05 s from 1 back.
+	transition.draw_at(1.2125)
+	assert_array(shown.call()).is_equal([-106.67, 0.5, Vector2(25, 70)])
+	transition.draw_at(1.2375)
+	assert_array((shown.call() as Array).slice(1)).is_equal([0.5, Vector2(21, 66)])
+	assert_that(_veil(transition)).is_equal(Color(1, 1, 1, 0))
+	transition.draw_at(4.25)
+	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 1))
+	transition.close()

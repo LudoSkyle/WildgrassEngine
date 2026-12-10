@@ -19,9 +19,9 @@
 ## sheet's cell grows and turns, then its cells play, then a second
 ## sheet's; Red's flash as the wild ones over a ball, then Crystal's
 ## sheet; the fifth generation's, the map zoomed a little, then pinched;
-## Diamond's gym leaders', the trainer's bar, the VS beating, its mugshot
-## and its name, then white. It stays black: the battle screen
-## opens over it.
+## the gym leaders', Diamond's and the fourth games', the trainer's bar,
+## the VS beating, its mugshot and its name, then white. It stays black:
+## the battle screen opens over it.
 class_name WgStudioBattleTransition
 extends WgBattleTransition
 
@@ -63,6 +63,7 @@ const TRAINER_IDS: Dictionary[int, StringName] = {
 	7: &"frontier_horizontal_trainer",
 	8: &"red_trainer",
 	9: &"black_white_trainer",
+	10: &"heartgold_gym_trainer",
 }
 ## The ones of a picture sheet, as the first games' wild one: their
 ## flashes, their count and their strongest alpha; each one's sheet and
@@ -83,8 +84,12 @@ const SHEETS: Dictionary[StringName, Array] = {
 ## in the screen's middle.
 const BALL_PICTURE := "transitions/pokeball_gold"
 const BALL_ZOOM := 0.75
-## Diamond's gym leaders': the VS; its name's color.
-const GYM_VS := "transitions/vs_white"
+## The gym leaders': each one's VS, Diamond's and the fourth games'; its
+## name's color.
+const GYMS: Dictionary[StringName, String] = {
+	&"diamond_gym_trainer": "transitions/vs_white",
+	&"heartgold_gym_trainer": "transitions/vs_red_crossed",
+}
 const GYM_NAME_COLOR := 10
 const SHEET_CELLS := Vector2i(10, 3)
 const BLACK_SECONDS := 0.25
@@ -169,7 +174,8 @@ static func _prepare(services: WgServices) -> void:
 		_Look.picture(look_config, look_config.interface_folder, sheet[0])
 	_Look.picture(look_config, look_config.interface_folder, CELLS_PICTURE)
 	_Look.picture(look_config, look_config.interface_folder, BALL_PICTURE)
-	_Look.picture(look_config, look_config.interface_folder, GYM_VS)
+	for vs: String in GYMS.values():
+		_Look.picture(look_config, look_config.interface_folder, vs)
 	_Look.picture(look_config, look_config.interface_folder, SPLIT_PICTURE)
 	for cave: Array in CAVES.values():
 		_Look.picture(look_config, look_config.interface_folder, cave[0])
@@ -232,7 +238,7 @@ func _on_open(args: Dictionary) -> void:
 		move_child(_sea, 0)
 	if style() == &"red_trainer":
 		_open_ball()
-	if style() == &"diamond_gym_trainer":
+	if GYMS.has(style()):
 		_open_gym()
 	if style() in [&"black_white_wild", &"black_white_trainer"]:
 		_pinch = _Pinch.new()
@@ -268,19 +274,24 @@ func _on_open(args: Dictionary) -> void:
 	super._on_open(args)
 
 
-## Diamond's gym leaders' bar, VS, mugshot and name, of its first
-## trainer.
+## The gym leaders' bar, VS, mugshot and name, of its first trainer.
 func _open_gym() -> void:
 	var trainers := battle.setup.trainers
 	var trainer: WgTrainer = trainers[0] if not trainers.is_empty() else WgTrainer.new()
 	_gym = _Gym.new()
 	_gym.name = "Gym"
-	_gym.setup(trainer.vs_bar, _Look.picture(look, look.interface_folder, GYM_VS), trainer.mugshot)
+	var hgss := style() == &"heartgold_gym_trainer"
+	_gym.setup(
+		trainer.vs_bar,
+		_Look.picture(look, look.interface_folder, GYMS[style()]),
+		trainer.mugshot,
+		hgss
+	)
 	add_child(_gym)
 	move_child(_gym, 0)
 	var frame := _Frame.new(look, services.texts)
 	_gym.written = frame.label(
-		_gym, Vector2(0, _Gym.NAME_Y), 0, HORIZONTAL_ALIGNMENT_LEFT, GYM_NAME_COLOR
+		_gym, Vector2(0, _Gym.name_y(hgss)), 0, HORIZONTAL_ALIGNMENT_LEFT, GYM_NAME_COLOR
 	)
 	_gym.written.name = "Name"
 	_gym.written.text = services.texts.label(trainer.name)
@@ -340,7 +351,7 @@ func length() -> float:
 		return TILE_SECONDS
 	if style() == &"first_trainer":
 		return CELLS_SECONDS + BLACK_SECONDS
-	if style() == &"diamond_gym_trainer":
+	if GYMS.has(style()):
 		return _Gym.SECONDS
 	return _flash_seconds() + _cells_seconds() + BLACK_SECONDS
 

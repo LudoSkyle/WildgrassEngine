@@ -1332,7 +1332,12 @@ its size to once three times in 0.15 s each; then the trainer's
 white flash gone in 20 frames, and the trainer's name in color 10, its
 right edge from 0 to 200 in 0.35 s, in whole pixels; from 3.5 s the
 screen goes white in 0.5 s; black at 4.25 s. A trainer without a
-`vs_bar` or a `mugshot` shows neither, the rest plays. It stays
+`vs_bar` or a `mugshot` shows neither, the rest plays. Id 10, the
+fourth games' gym leaders', is the same, but its bar runs 256 left each
+0.15 s, its VS is `transitions/vs_red_crossed` about (64, 99), beating
+from once its size to half and staying half, then shaking down and
+right from −1, a sine's turn 2 wide each 0.05 s, and the
+name stands on line 105. It stays
 black; the
 battle screen opens over it. Its pictures are
 read as the game starts; the import copies them from `graphics/transitions/`.
@@ -1343,7 +1348,7 @@ read as the game starts; the import copies them from `graphics/transitions/`.
   3.25 s, the fourth and third games' caves' 2.75 s, the
   sea's 3.25 s, the fifth generation's 2.75 s, the first games'; a trainer's,
   0, the sixth generation's 1.2 s; 1 and 4, the fourth games' 2.15 s;
-  3, Diamond's gym leaders' 4.25 s; 8, Red's 2.75 s; 9, the fifth
+  3 and 10, the gym leaders' 4.25 s; 8, Red's 2.75 s; 9, the fifth
   generation's 1.75 s;
   2 or 99, the first games' 3 s; 5, 6
   and 7, the third games' and the Battle Frontier's 2.75 s.
@@ -1376,6 +1381,10 @@ read as the game starts; the import copies them from `graphics/transitions/`.
   220, the flash 0.7, the name's right edge at 57; 2.5 s in, at 200, no
   flash; 3.75 s in, half white; black 4.25 s in. **Given** a trainer
   without them, **then** no bar, no mugshot.
+- **Given** Morty's id 10, **then** the red crossed VS at (24, 69), his
+  name on line 105; 0.325 s in, the bar at −128; 0.825 s in, at −213.33,
+  the VS 0.75 its size; 1.2125 s in, half, at (25, 70); 1.2375 s in, at
+  (21, 66); black 4.25 s in.
 - **Given** a trainer's id 9, **then** no flash: 0.05 s in the map 1.05
   times as big, unpinched; 0.8 s in, 1.1 times, its radius 0.25; 1.5 s
   in, its radius 0.5, then black.
@@ -1412,7 +1421,7 @@ read as the game starts; the import copies them from `graphics/transitions/`.
 - **Given** its pictures missing, **then** it still ends black, the
   split over plain black.
 - **Given** a Studio project, **when** the look is imported, **then**
-  its thirty-one transition pictures copied (the VS's four with them), and the `battle` config's
+  its thirty-two transition pictures copied (the VS's four with them), and the `battle` config's
   `transition_variable` is `variable_31`.
 
 Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind_s_default`,
@@ -1426,6 +1435,7 @@ Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind
 `tests/studio/battle_transition_look_test.gd::test_the_third_and_fourth_games_wild_ones_split_the_map_in_lines`,
 `tests/studio/battle_transition_trainers_look_test.gd::test_the_fourth_games_trainer_ones_flash_twice_then_a_cell_grows_turns_and_plays`,
 `tests/studio/battle_transition_trainers_look_test.gd::test_diamond_s_gym_leaders_one_shows_its_bar_the_vs_its_mugshot_and_name`,
+`tests/studio/battle_transition_trainers_look_test.gd::test_the_fourth_games_gym_leaders_one_runs_its_bar_faster_its_vs_half_and_shaking`,
 `tests/studio/battle_transition_trainers_look_test.gd::test_the_third_games_and_the_frontier_s_trainer_ones_flash_then_go_black_as_a_cave`,
 `tests/studio/battle_transition_look_test.gd::test_the_third_and_fourth_games_cave_ones_go_black_as_their_picture_says`,
 `tests/studio/battle_transition_look_test.gd::test_the_fourth_games_sea_one_bubbles_rise_then_a_wave_and_black`,
@@ -1442,7 +1452,7 @@ Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind
 Why: As the reference's. Its fourth games' wild one sends its bands
 either way, as its third games' do their lines. Better than the
 reference: its shader ignores the line offset it is given, so half the
-bands go black at once. Its other 2 come with the rest of step 9; the screen's own opening is BTL-098's, a trainer's VS
+bands go black at once. Its other one comes with the rest of step 9; the screen's own opening is BTL-098's, a trainer's VS
 BTL-100's and SSC-103's.
 
 ### SSC-102 The player's picture in battle is the reference's: actor 1's battler, else its appearance set

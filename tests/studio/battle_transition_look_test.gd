@@ -65,6 +65,7 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 		[&"trainer", 7],
 		[&"trainer", 8],
 		[&"trainer", 9],
+		[&"trainer", 10],
 		[&"trainer", 99],
 	]:
 		var transition := _opened(chosen[0], chosen[1])
@@ -96,6 +97,7 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 			[&"frontier_horizontal_trainer", 2.75],
 			[&"red_trainer", 2.75],
 			[&"black_white_trainer", 1.75],
+			[&"heartgold_gym_trainer", 4.25],
 			[&"first_trainer", 3.0]
 		]
 	)
@@ -475,6 +477,7 @@ func test_without_its_pictures_it_still_goes_black() -> void:
 		[&"trainer", 2],
 		[&"trainer", 3],
 		[&"trainer", 8],
+		[&"trainer", 10],
 	]:
 		var kind: StringName = chosen[0]
 		var transition := _opened(kind, chosen[1])
@@ -507,6 +510,7 @@ func test_its_pictures_are_read_as_the_game_starts() -> void:
 		"rby_trainer",
 		"pokeball_gold",
 		"vs_white",
+		"vs_red_crossed",
 		"diamant_perle_trainer_01",
 		"diamant_perle_trainer_02",
 		"heartgold_soulsilver_trainer_01",
@@ -565,9 +569,10 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(sample + "black_screen.png")
 	Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(sample + "pokeball_gold.png")
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "graphics/battlebacks/vs_bar")
-	Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(
-		_world.sandbox.root + "graphics/battlebacks/vs_bar/vs_white.png"
-	)
+	for vs: String in ["vs_white", "vs_red_crossed"]:
+		Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(
+			_world.sandbox.root + "graphics/battlebacks/vs_bar/%s.png" % vs
+		)
 	DirAccess.make_dir_recursive_absolute(sample + "shaders")
 	DirAccess.make_dir_recursive_absolute(sample + "assets")
 	for asset: String in ["heartgold_soulsilver_sea_wild_01", "heartgold_soulsilver_sea_wild_02"]:
@@ -604,6 +609,7 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 				"rby_trainer.png",
 				"pokeball_gold.png",
 				"vs_white.png",
+				"vs_red_crossed.png",
 				"diamant_perle_trainer_01.png",
 				"diamant_perle_trainer_02.png",
 				"heartgold_soulsilver_trainer_01.png",

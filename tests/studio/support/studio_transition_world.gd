@@ -43,6 +43,7 @@ func _init(suite: GdUnitTestSuite) -> void:
 	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(folder + "black_screen.png")
 	Image.create(320, 320, false, Image.FORMAT_RGBA8).save_png(folder + "pokeball_gold.png")
 	Image.create(80, 60, false, Image.FORMAT_RGBA8).save_png(folder + "vs_white.png")
+	Image.create(80, 60, false, Image.FORMAT_RGBA8).save_png(folder + "vs_red_crossed.png")
 	Image.create(512, 384, false, Image.FORMAT_RGBA8).save_png(folder + "ruby_saphir_wild.png")
 	Image.create(512, 512, false, Image.FORMAT_RGBA8).save_png(folder + "diamant_perle_wild.png")
 	# Diamond's cells 320 × 240, the fourth games' 160 × 120.
