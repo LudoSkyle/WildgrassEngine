@@ -148,6 +148,22 @@ func test_a_wanderer_never_steps_onto_a_ledge_or_ice() -> void:
 	assert_array(_run(walker, 30.0)).is_equal([Vector2i(5, 5)])
 
 
+func test_a_swimming_wanderer_never_steps_onto_a_current() -> void:
+	_world.map(
+		{
+			Vector2i(5, 5): T.LAKE,
+			Vector2i(5, 6): T.RAPIDS_DOWN,
+			Vector2i(6, 5): T.RAPIDS_LEFT,
+			Vector2i(4, 5): T.WALL,
+			Vector2i(5, 4): T.WALL
+		},
+		Vector2i(20, 20)
+	)
+	var walker := _world.walker(Vector2i(5, 5), _wander())
+	walker.swims = true
+	assert_array(_run(walker, 30.0)).is_equal([Vector2i(5, 5)])
+
+
 func test_a_wanderer_waits_its_pause_and_may_only_turn() -> void:
 	_world.map({}, Vector2i(20, 20))
 	var wander := _wander(Rect2i(), &"", 0.0)

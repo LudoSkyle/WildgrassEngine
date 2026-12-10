@@ -17,6 +17,10 @@ extends WgConfig
 ## A story condition: while it holds, walking into water runs `surf_event`
 ## as the action key does. Empty: never (the reference's switch 4 off).
 @export var surf_on_bump := ""
+## A story condition: while it holds, the player pushed by a current
+## (rapids) turns a quarter left at each cell. Empty: never (the
+## reference's switch 54 off).
+@export var current_turns := ""
 ## Each ride's pace, in cells a second (the reference's speeds 4, 5, 4);
 ## running does nothing while riding. A ride left out walks.
 @export var paces: Dictionary[String, float] = {"surf": 7.5, "bike": 15.0, "acro_bike": 7.5}

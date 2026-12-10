@@ -368,3 +368,37 @@ the bar for the one at `index`, or at the index a story value holds.
 Tests: `tests/party/field_move_screen_test.gd::test_the_command_shows_the_bar_for_the_party_pokemon_chosen_and_the_list_waits`,
 `tests/party/field_move_screen_test.gd::test_the_command_shows_the_bar_for_the_pokemon_at_its_index`,
 `tests/party/field_move_screen_test.gd::test_with_no_pokemon_at_the_index_the_command_logs_and_the_list_goes_on`
+
+## Rapids
+
+### RID-028 A current pushes a walker its way, facing it, until it is off it
+
+A cell's tile data `current` (a direction) pushes a walker that ends a step
+on it, as ice slides it: the next step goes the current's way, facing it,
+at the walker's pace; off every current and ice, it stops. A walker that
+does not slide stays; one pushed into what stops it stays on the current.
+A slide brings no wild Pokémon, as on ice; a wanderer never steps onto a
+current.
+
+- **Given** the player surfing above a current down then one left, **when**
+  it steps down, **then** it slides down, then left off them, facing down,
+  down, left: three steps.
+- **Given** a current pushing into the shore, **then** the player stays on
+  it, facing its way, and swims off as it likes.
+
+Tests: `tests/ride/rapids_test.gd::test_a_current_pushes_its_way_facing_it_until_off_it`,
+`tests/ride/rapids_test.gd::test_a_current_into_what_stops_a_walker_leaves_it_there`,
+`tests/ride/rapids_test.gd::test_a_walker_that_does_not_slide_stays_on_a_current`,
+`tests/walking/characters_test.gd::test_a_swimming_wanderer_never_steps_onto_a_current`
+
+### RID-029 While `current_turns` holds, the player pushed turns a quarter left each cell
+
+The `slide_facing` filter hook gives the facing of a walker pushed by a
+current; the ride's turns the player a quarter left at each cell while the
+config's `current_turns` condition holds (the reference's switch 54).
+
+- **Given** `current_turns` `switch_54` on, **when** the player slides
+  down then left, **then** it faces down, right, then up; another walker
+  faces the way; the switch off, the player does too.
+
+Tests: `tests/ride/rapids_test.gd::test_while_its_condition_holds_the_player_turns_a_quarter_left_each_cell`

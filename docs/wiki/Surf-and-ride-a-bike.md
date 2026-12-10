@@ -50,6 +50,7 @@ This page covers the player's ride: water on the map, surfing onto it and back t
 | `land_event` | 0 | the common event run when the surfing player walks into land; 0: the engine lands it |
 | `water_events` | `{}` | each `water_event` tile data → the common event a swimmer walking into it runs |
 | `surf_on_bump` | empty | a condition: while it holds, walking into water runs `surf_event`; empty: never |
+| `current_turns` | empty | a condition: while it holds, the player pushed by rapids turns a quarter left at each cell; empty: never |
 | `paces` | `{"surf": 7.5, "bike": 15.0, "acro_bike": 7.5}` | each ride's pace, in cells a second; a ride left out walks |
 | `hold_seconds` | `{"surf": 0.1, "bike": 0.083, "acro_bike": 0.1}` | each ride's hold before a step: a shorter tap only turns; left out: the movement's |
 | `surf_bob` | `[1, 1, 0, 0, 0, -1, -1, 0, 0, 0]` | the surfing player's picture moves by these game pixels, one every `bob_seconds`; empty: still |
@@ -62,6 +63,10 @@ This page covers the player's ride: water on the map, surfing onto it and back t
 - **Surfing**, the player bobs on the water (`surf_bob`) and casts no shadow.
 - **Followers** hide while the player rides and come back on foot ([Add a follower](Add-a-follower)).
 - **The music**: the `audio` config's `surf`, `bike` and `acro_bike` sounds play instead of each map's music while the player rides, warps included. A ride with no sound the engine can play changes nothing: the map's music, or the one an event played, goes on ([Play music and sounds](Play-music-and-sounds)).
+
+## Rapids
+
+Give a water tile the custom data `current` (Vector2i), the way it pushes. A walker ending a step on it slides that way, legs still, facing it, as on ice, until it is off every current; one pushed into what stops it stays there. A slide brings no wild Pokémon. While the `ride` config's `current_turns` holds, the player turns a quarter left at each cell instead; the `slide_facing` filter hook lets your game choose ([Hook into the engine](Hook-into-the-engine)).
 
 ## The field move bar
 

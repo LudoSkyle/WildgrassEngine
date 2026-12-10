@@ -87,6 +87,7 @@ func _init(
 	hooks.add(&"hold_seconds", &"wildgrass_ride", _hold)
 	hooks.add(&"can_run", &"wildgrass_ride", _can_run)
 	hooks.add(&"followers_shown", &"wildgrass_ride", _followers_shown)
+	hooks.add(&"slide_facing", &"wildgrass_ride", _slide_facing)
 	maps.traveller_arrived.connect(_on_traveller_arrived)
 
 
@@ -410,6 +411,15 @@ func _hold(seconds: float, walker: WgWalker) -> float:
 	if walker != _player():
 		return seconds
 	return config().hold_seconds.get(String(_mode), seconds)
+
+
+## The `slide_facing` filter: the player pushed by a current turns a
+## quarter left at each cell while `current_turns` holds.
+func _slide_facing(facing: Vector2i, walker: WgWalker) -> Vector2i:
+	var turns := config().current_turns
+	if walker != _player() or turns.is_empty() or story == null or not story.check(turns):
+		return facing
+	return Vector2i(walker.facing.y, -walker.facing.x)
 
 
 ## The `can_run` filter: no running while riding or surfing.

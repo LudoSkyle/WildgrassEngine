@@ -250,6 +250,13 @@ func test_the_water_tags_are_water_a_waterfall_and_a_whirlpool_their_own_event()
 	assert_array([events[387], events[445], events[399], events[389]]).is_equal(
 		["waterfall", "whirlpool", "", ""]
 	)
+	# The rapids push their way.
+	var currents: Array = [393, 394, 395, 396, 399].map(
+		func(tag: int) -> Vector2i: return _tag_data(tags, tag).get_custom_data("current")
+	)
+	assert_array(currents).is_equal(
+		[Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP, Vector2i.RIGHT, Vector2i.ZERO]
+	)
 
 
 ## The system tags' source of `tile_set`.
@@ -607,6 +614,7 @@ func test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags() ->
 	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("floor"))
 	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("water"))
 	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("water_event"))
+	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("current"))
 	_importer.save_tile_set()
 	var again := StudioMaps.new(_data, _world.sandbox.root + "maps")
 	var reloaded := again.tile_set()
@@ -627,10 +635,11 @@ func test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags() ->
 		assert_array(
 			[
 				_tag_data(tags, 405).get_custom_data("water"),
-				_tag_data(tags, 387).get_custom_data("water_event")
+				_tag_data(tags, 387).get_custom_data("water_event"),
+				_tag_data(tags, 396).get_custom_data("current")
 			]
 		)
-		. is_equal([true, "waterfall"])
+		. is_equal([true, "waterfall", Vector2i.RIGHT])
 	)
 
 

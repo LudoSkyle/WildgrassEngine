@@ -86,6 +86,7 @@ A hook is a named point where the engine calls every handler added to it. `Wildg
 | `bump` | `taken: bool`, `walker: WgWalker`, `direction: Vector2i` | the player's step was refused, once a push: return true to take it, a moment of yours instead of the bump (no sound, no `bumped`) (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `map_move_usable` | `usable: bool`, `pokemon: WgPokemon`, `common_event: int` | whether a move used from the party may run its common event; false: "It won't have any effect.", the party screen stays (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `followers_shown` | `shown: bool`, `map: WgMap` | whether the followers show on this map (see [Add a follower](Add-a-follower)) |
+| `slide_facing` | `facing: Vector2i`, `walker: WgWalker` | where a walker pushed by a current faces as it slides on (the current's way by default) |
 | `wild_encounter` | `pokemon: Dictionary` | the wild Pokémon about to appear, changed; `{}` cancels it (see [Add wild Pokémon](Add-wild-Pokemon)) |
 | `quest_match` | `matches: bool`, `objective: WgQuestObjective`, `target: Variant` | whether what was recorded counts toward the objective (see [Set up a quest](Set-up-a-quest)) |
 | `battle_player_picture` | `picture: Texture2D`, `battle: WgBattle` | the player's picture from behind as a battle plays, the `battle` config's `player_picture` or null; another for a hero whose look changed (see [Tune battles](Tune-battles)) |
@@ -101,7 +102,7 @@ Add yours under one of these names to replace the engine's.
 | `story_term` | `wildgrass_maps`, `wildgrass_walkers`, `wildgrass_daytime`, `wildgrass_bag`, `wildgrass_quests`, `wildgrass_party`, `wildgrass_ride` |
 | `can_step` | `wildgrass_walkers` (walkers do not walk into each other), `wildgrass_ride` (the water), `wildgrass_debug_walls` (priority 1000) |
 | `interact`, `bump`, `map_move_usable` | `wildgrass_ride` (surfing and landing) |
-| `step_pace`, `hold_seconds`, `can_run`, `followers_shown` | `wildgrass_ride` (the ride's paces, no running, the line hidden) |
+| `step_pace`, `hold_seconds`, `can_run`, `followers_shown`, `slide_facing` | `wildgrass_ride` (the ride's paces, no running, the line hidden, the player turning on rapids) |
 | `step_pace` | `wildgrass_debug_speed` (priority 1000) |
 | `map_built` | `wildgrass_tiles`, `wildgrass_events`, `wildgrass_story` |
 | `map_loaded` | `wildgrass_tall_grass` |

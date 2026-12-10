@@ -312,7 +312,8 @@ The reference's swimmer stays on the pond, the sea, the rapids, under
 water, a waterfall and a whirlpool (feature 36): each is `water`. A bridge
 or a ledge over the water keeps the water of the layer under it, as the
 engine reads a cell's data through its layers. The waterfall and the
-whirlpool also name their `water_event`.
+whirlpool also name their `water_event`; the rapids their `current`, left,
+down, up or right.
 
 **Why** under water is water from the bank too, where the reference starts
 surfing on the pond, the sea and the rapids only: the engine has one
@@ -321,7 +322,8 @@ water; a diving spot lies out at sea.
 - **Given** the tags, **when** imported, **then** the pond, the sea, under
   water, the four rapids, the waterfall and the whirlpool are `water`;
   grass, a puddle and the deep swamp are not. The waterfall's
-  `water_event` is `waterfall`, the whirlpool's `whirlpool`.
+  `water_event` is `waterfall`, the whirlpool's `whirlpool`; the four
+  rapids' `current` left, down, up and right.
 
 Tests: `tests/studio/maps_test.gd::test_the_water_tags_are_water_a_waterfall_and_a_whirlpool_their_own_event`,
 `tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`
@@ -330,12 +332,14 @@ Tests: `tests/studio/maps_test.gd::test_the_water_tags_are_water_a_waterfall_and
 
 The reference's common events start and end surfing (9, 10), climb a
 waterfall (26) and cross a whirlpool (28); walking into water starts it
-while switch 4 is on. The Studio layer gives them as the `ride` config;
+while switch 4 is on; the rapids turn the player while switch 54 is. The
+Studio layer gives them as the `ride` config;
 the import writes them into `ride.json`, its other fields kept. A ball
 reading whether the player surfs reads the ride (`ride:surf`).
 
 - **Given** the layer installed, **then** the `ride` config's events are
-  9, 10, {waterfall: 26, whirlpool: 28}, `surf_on_bump` `switch_4`; the
+  9, 10, {waterfall: 26, whirlpool: 28}, `surf_on_bump` `switch_4`,
+  `current_turns` `switch_54`; the
   battles' `surfing_condition` is `ride:surf`.
 - **Given** a game's `ride.json` with its paces and event 3, **when**
   imported, **then** its paces stay and the events are Studio's.

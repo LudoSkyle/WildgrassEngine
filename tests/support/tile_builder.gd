@@ -45,6 +45,9 @@ const TUFT_PARTED := Vector2i(7, 2)
 const LAKE := Vector2i(3, 3)
 ## A waterfall in the lake: a swimmer walking into it runs its event.
 const FALLS := Vector2i(4, 3)
+## Rapids in the lake, their current pushing left, or down (feature 36).
+const RAPIDS_LEFT := Vector2i(5, 3)
+const RAPIDS_DOWN := Vector2i(6, 3)
 ## 3×3, centred on its cell; blocks its two lower rows.
 const TREE := Vector2i(0, 1)
 
@@ -77,7 +80,8 @@ static func tile_set(size := 16) -> TileSet:
 		["rustle", TYPE_ARRAY],
 		["footprints", TYPE_BOOL],
 		["reflects", TYPE_BOOL],
-		["water_event", TYPE_STRING]
+		["water_event", TYPE_STRING],
+		["current", TYPE_VECTOR2I]
 	]:
 		tiles.add_custom_data_layer()
 		tiles.set_custom_data_layer_name(tiles.get_custom_data_layers_count() - 1, data[0])
@@ -112,7 +116,9 @@ static func tile_set(size := 16) -> TileSet:
 		TUFT_PARTING,
 		TUFT_PARTED,
 		LAKE,
-		FALLS
+		FALLS,
+		RAPIDS_LEFT,
+		RAPIDS_DOWN
 	]:
 		source.create_tile(coords)
 	source.create_tile(TREE, Vector2i(3, 3))
@@ -177,6 +183,9 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, LAKE, "encounter", "pond")
 	_data(source, FALLS, "water", true)
 	_data(source, FALLS, "water_event", "waterfall")
+	for rapids: Array in [[RAPIDS_LEFT, Vector2i.LEFT], [RAPIDS_DOWN, Vector2i.DOWN]]:
+		_data(source, rapids[0], "water", true)
+		_data(source, rapids[0], "current", rapids[1])
 	_data(source, TUFT, "front_source", 1)
 	_data(source, TUFT, "rustle", [TUFT_PARTING, TUFT_PARTED, TUFT_PARTED, TUFT_PARTING])
 	# A rustling state that says it rustles too: a tuft rustling is not started again.
