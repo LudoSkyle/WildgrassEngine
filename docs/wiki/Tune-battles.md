@@ -121,6 +121,7 @@ This page covers the battles' settings: every field of the `battle` config, the 
 | Field | Default | Meaning |
 |---|---|---|
 | `fast_action` | empty | an input action held to play the screen faster |
+| `bars_action` | `ui_focus_prev` | in a double, on the menu: hides the box to show the player's bars under it, and back |
 | `fast_factor` | `4.0` | how much faster |
 | `message_seconds` | `2.0` | a message goes on by itself after this |
 
@@ -191,7 +192,7 @@ Its fields, in the Inspector:
 | | `nickname_letters` | `12` |
 | Look | `sky`, `ground`, `platform` | the colours drawn without a background |
 | | `tints` | each status's tint on the picture |
-| | `double_anchors`, `double_bars`, `double_banners` | in a double, where each Pokémon stands (the reference's places), its bar and each side's banner |
+| | `double_anchors`, `double_bars`, `double_banners` | in a double, where each Pokémon stands, its bar and each side's banner, all the reference's places: the player's bars lie under the box, hidden between messages |
 | | `unreachable` | a target out of the move's reach, dimmed |
 
 Each side's bar is a `WgBattleBar` (`addons/wildgrass/battle/battle_bar.tscn`): name, gender, level, status, the HP gauge (92 pixels; green from half the HP, yellow from a sixth, red under), the player's HP as numbers and its experience gauge. Its fields: the nodes (`name_label`, `gender_label`, `level_label`, `status_label`, `fill`, `hp_label`, `experience_gauge`, `experience_fill`), `gauge_colors`, and the texts `level_text`, `hp_text`, `male_text`, `female_text`, `status_texts`.

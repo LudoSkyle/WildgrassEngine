@@ -61,6 +61,7 @@ static func _menu(screen: WgBattleScreen, own: WgBattler) -> int:
 	screen._set_text(screen.prompt, screen._label(screen.what_will_text, {"pokemon": own.name()}))
 	screen._node(screen.prompt).visible = true
 	screen._node(screen.menu).visible = true
+	screen._show_box(true)
 	screen._show_cursor(screen.menu_cursor, screen.menu_labels, screen._menu_at)
 	screen.phase = &"menu"
 	var chosen: int = await screen.picked
@@ -89,6 +90,7 @@ static func _move(screen: WgBattleScreen, own: WgBattler) -> int:
 	screen._node(screen.menu).visible = false
 	screen._node(screen.message).visible = false
 	screen._node(screen.moves_panel).visible = true
+	screen._show_box(true)
 	show_move(screen, own)
 	screen.phase = &"moves"
 	var chosen: int = await screen.picked
@@ -171,7 +173,14 @@ static func input(screen: WgBattleScreen, event: InputEvent) -> void:
 	var cancel := dialogue.is_action(event, "cancel")
 	match screen.phase:
 		&"menu":
-			if confirm:
+			var box := screen._node(screen.box)
+			if not box.visible:
+				# The player's bars shown: Y, Confirm or Cancel back to the menu,
+				# as the reference's.
+				box.visible = confirm or cancel or _bars_key(screen, event)
+			elif _bars_key(screen, event):
+				box.visible = false
+			elif confirm:
 				screen._sound(&"confirm")
 				screen.picked.emit(screen._menu_at)
 			elif cancel:
@@ -197,6 +206,18 @@ static func input(screen: WgBattleScreen, event: InputEvent) -> void:
 				screen.picked.emit(-1)
 			elif _moved(screen, event, &"targets"):
 				screen._show_cursor(screen.target_cursor, screen.target_labels, screen._target_at)
+
+
+## Whether `event` is the `battle` config's `bars_action`, in a double
+## (step 8): the box hidden, the player's bars under it are seen.
+static func _bars_key(screen: WgBattleScreen, event: InputEvent) -> bool:
+	var action := screen.battle.config.bars_action
+	return (
+		screen.battle.setup.double
+		and not action.is_empty()
+		and InputMap.has_action(action)
+		and event.is_action_pressed(action)
+	)
 
 
 ## Moves the cursor of the menu, the moves or the targets in its 2×2 grid;
