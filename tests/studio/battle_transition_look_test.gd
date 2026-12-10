@@ -3,7 +3,8 @@ extends GdUnitTestSuite
 # Studio's transition into a battle (feature 33, step 9), drawn over the
 # map as the reference's, by its id: the first games' wild one, its second
 # and fourth games' with their own sheet, its third and fourth games' map
-# split in lines, their caves' pictures going black; the first games'
+# split in lines, their caves' pictures going black, the sea's map
+# waving; the first games'
 # trainer one,
 # the sixth generation's; an id it does not know, its kind's default.
 
@@ -11,6 +12,7 @@ const World := preload("res://tests/support/battle_screen_world.gd")
 const StudioBattleLook := preload("res://tests/support/studio_battle_look.gd")
 const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
+const Sea := preload("res://addons/wildgrass/studio/look/studio_transition_sea.gd")
 const SCENE := "res://addons/wildgrass/studio/look/studio_battle_transition.tscn"
 
 var _world: World
@@ -48,6 +50,12 @@ func before_test() -> void:
 	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(folder + "black_screen.png")
 	Image.create(512, 384, false, Image.FORMAT_RGBA8).save_png(folder + "ruby_saphir_wild.png")
 	Image.create(512, 512, false, Image.FORMAT_RGBA8).save_png(folder + "diamant_perle_wild.png")
+	for sea: Array in [
+		["heartgold_soulsilver_sea_wild_01", 320, 240],
+		["heartgold_soulsilver_sea_wild_02", 160, 160],
+		["diamant_perle_sea_wild", 512, 512],
+	]:
+		Image.create(sea[1], sea[2], false, Image.FORMAT_RGBA8).save_png(folder + sea[0] + ".png")
 	_world.screens.set_scene(&"battle_transition", SCENE)
 
 
@@ -85,8 +93,11 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 		[&"wild", 4],
 		[&"wild", 5],
 		[&"wild", 6],
+		[&"wild", 7],
 		[&"wild", 9],
 		[&"wild", 10],
+		[&"wild", 11],
+		[&"wild", 12],
 		[&"wild", 99],
 		[&"trainer", 0],
 		[&"trainer", 2],
@@ -104,8 +115,11 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 			[&"diamond_wild", 2.45],
 			[&"heartgold_wild", 3.25],
 			[&"heartgold_cave_wild", 3.25],
+			[&"heartgold_sea_wild", 3.25],
 			[&"diamond_cave_wild", 2.75],
 			[&"ruby_cave_wild", 2.75],
+			[&"black_white_sea_wild", 3.25],
+			[&"diamond_sea_wild", 3.25],
 			[&"first_wild", 2.25],
 			[&"sixth_trainer", 1.2],
 			[&"first_trainer", 3.0],
@@ -312,6 +326,131 @@ func test_the_third_and_fourth_games_cave_ones_go_black_as_their_picture_says() 
 	transition.close()
 
 
+func test_the_fourth_games_sea_one_bubbles_rise_then_a_wave_and_black() -> void:
+	var transition := _opened(&"wild", 7)
+	var sea := transition.get_node(^"Sea") as Control
+	assert_int(sea.get_index()).is_less(transition.get_node(transition.veil).get_index())
+	# The map swaying, under the bubbles, the wave and black, each the
+	# screen's width.
+	var names := []
+	for child in sea.get_children():
+		names.append(child.name)
+	assert_array(names).is_equal([&"Map", &"Bubbles", &"Wave", &"Black"])
+	var map := sea.get_node(^"Map") as ColorRect
+	var bubbles := sea.get_node(^"Bubbles") as TextureRect
+	var wave := sea.get_node(^"Wave") as TextureRect
+	var black := sea.get_node(^"Black") as TextureRect
+	(
+		assert_array(
+			[
+				(map.material as ShaderMaterial).shader.code,
+				map.size,
+				bubbles.texture,
+				bubbles.size,
+				wave.texture,
+				wave.size,
+				black.texture,
+			]
+		)
+		. is_equal(
+			[
+				Sea.SWAY_SHADER,
+				Vector2(320, 240),
+				_picture("transitions/heartgold_soulsilver_sea_wild_01"),
+				Vector2(320, 240),
+				_picture("transitions/heartgold_soulsilver_sea_wild_02"),
+				Vector2(320, 320),
+				_picture("transitions/black_screen"),
+			]
+		)
+	)
+	var time := func() -> float:
+		return (map.material as ShaderMaterial).get_shader_parameter(&"time")
+	transition.draw_at(1.4)
+	assert_bool(sea.visible).is_false()
+	# The bubbles from under the screen; the wave and black from 0.5 s.
+	transition.draw_at(1.5 + 0.3)
+	(
+		assert_array([sea.visible, bubbles.position, wave.visible, black.visible, wave.position.y])
+		. is_equal([true, Vector2(-10, 240 - 96), false, false, 240.0])
+	)
+	transition.draw_at(1.5 + 0.75)
+	assert_float(time.call()).is_equal_approx(2.5, 0.0001)
+	assert_float(bubbles.position.y).is_equal_approx(0.0, 0.0001)
+	assert_array([wave.visible, black.visible]).is_equal([true, true])
+	assert_float(wave.position.y).is_equal_approx(120.0, 0.0001)
+	assert_float(black.position.y).is_equal_approx(440.0, 0.0001)
+	assert_float(_veil(transition).a).is_equal(0.0)
+	# Over the screen at the end, black under the wave; then black.
+	transition.draw_at(1.5 + 1.5)
+	assert_array([bubbles.position.y, wave.position.y, black.position.y]).is_equal(
+		[-240.0, -240.0, 80.0]
+	)
+	assert_float(time.call()).is_equal(5.0)
+	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 1))
+	transition.draw_at(3.25)
+	assert_float(time.call()).is_equal(5.0)
+	transition.close()
+
+
+func test_the_fourth_games_bubbles_sway_eased_then_a_sine_s_turn_twice() -> void:
+	var swaying := []
+	for seconds: float in [0.0, 0.15, 0.3, 0.45, 0.75, 1.05, 1.35]:
+		swaying.append(snappedf(Sea.bubbles_x(seconds), 0.001))
+	var eased := -10.0 * (1.0 - pow(cos(PI / 2.0 * pow(0.5, 1.5)), 5.0))
+	assert_array(swaying).is_equal([0.0, snappedf(eased, 0.001), -10.0, 10.0, -30.0, 10.0, -30.0])
+
+
+func test_diamond_s_sea_one_sways_its_picture_going_black_and_the_fifth_s_ripples() -> void:
+	var transition := _opened(&"wild", 12)
+	var sea := transition.get_node(^"Sea") as Control
+	var fade := sea.get_node(^"Fade") as TextureRect
+	var map := sea.get_node(^"Map") as ColorRect
+	(
+		assert_array(
+			[
+				sea.get_child_count(),
+				(map.material as ShaderMaterial).shader.code,
+				fade.texture,
+				fade.position,
+				fade.size,
+			]
+		)
+		. is_equal(
+			[
+				2,
+				Sea.SWAY_SHADER,
+				_picture("transitions/diamant_perle_sea_wild"),
+				Vector2(0, -40),
+				Vector2(320, 320),
+			]
+		)
+	)
+	# Its picture 0 to 2 in 1 s from 0.5 s.
+	var t := func() -> float: return (fade.material as ShaderMaterial).get_shader_parameter(&"t")
+	transition.draw_at(1.5 + 0.3)
+	assert_float(t.call()).is_equal(0.0)
+	transition.draw_at(1.5 + 0.5)
+	assert_float(t.call()).is_equal(0.0)
+	transition.draw_at(1.5 + 1.0)
+	assert_float(t.call()).is_equal_approx(1.0, 0.0001)
+	transition.draw_at(1.5 + 1.5)
+	assert_float(t.call()).is_equal(2.0)
+	transition.close()
+	var fifth := _opened(&"wild", 11)
+	var rippled := fifth.get_node(^"Sea") as Control
+	(
+		assert_array(
+			[
+				rippled.get_child_count(),
+				((rippled.get_node(^"Map") as ColorRect).material as ShaderMaterial).shader.code,
+			]
+		)
+		. is_equal([1, Sea.RIPPLE_SHADER])
+	)
+	fifth.close()
+
+
 func test_the_first_games_trainer_one_goes_black_a_cell_at_a_time() -> void:
 	var transition := _opened(&"trainer", 2)
 	var cells := transition.get_node(^"Cells") as TextureRect
@@ -353,7 +492,13 @@ func test_without_its_pictures_it_still_goes_black() -> void:
 	for file in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder + file)
 	for chosen: Array in [
-		[&"wild", 0], [&"wild", 3], [&"wild", 10], [&"trainer", 0], [&"trainer", 2]
+		[&"wild", 0],
+		[&"wild", 3],
+		[&"wild", 7],
+		[&"wild", 10],
+		[&"wild", 12],
+		[&"trainer", 0],
+		[&"trainer", 2],
 	]:
 		var kind: StringName = chosen[0]
 		var transition := _opened(kind, chosen[1])
@@ -392,6 +537,9 @@ func test_its_pictures_are_read_as_the_game_starts() -> void:
 		"black_screen",
 		"ruby_saphir_wild",
 		"diamant_perle_wild",
+		"diamant_perle_sea_wild",
+		"heartgold_soulsilver_sea_wild_01",
+		"heartgold_soulsilver_sea_wild_02",
 		"black_out00",
 		"black_out01",
 		"black_out02",
@@ -432,7 +580,12 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 		)
 	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(sample + "black_screen.png")
 	DirAccess.make_dir_recursive_absolute(sample + "shaders")
-	for shaded: String in ["rby_trainer", "ruby_saphir_wild", "diamant_perle_wild"]:
+	DirAccess.make_dir_recursive_absolute(sample + "assets")
+	for asset: String in ["heartgold_soulsilver_sea_wild_01", "heartgold_soulsilver_sea_wild_02"]:
+		Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(sample + "assets/%s.png" % asset)
+	for shaded: String in [
+		"rby_trainer", "ruby_saphir_wild", "diamant_perle_wild", "diamant_perle_sea_wild"
+	]:
 		Image.create(40, 30, false, Image.FORMAT_RGB8).save_png(sample + "shaders/%s.png" % shaded)
 	for vs_picture: String in ["battle_bg", "battle_deg", "battle_halo1", "battle_halo2"]:
 		Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(sample + vs_picture + ".png")
@@ -457,6 +610,9 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 				"black_screen.png",
 				"ruby_saphir_wild.png",
 				"diamant_perle_wild.png",
+				"diamant_perle_sea_wild.png",
+				"heartgold_soulsilver_sea_wild_01.png",
+				"heartgold_soulsilver_sea_wild_02.png",
 				"black_out00.png",
 				"black_out01.png",
 				"black_out02.png",

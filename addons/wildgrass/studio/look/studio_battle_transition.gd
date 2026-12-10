@@ -7,7 +7,8 @@
 ## black; its second and fourth games' are the same with their own sheet;
 ## its third and fourth games' flash the same, then the map splits in
 ## lines going either way, or, in a cave, a picture goes black as its
-## pixels say, the fourth games' map zooming meanwhile.
+## pixels say, the fourth games' map zooming meanwhile, or, on the sea,
+## the map waves.
 ## A trainer's default is the reference's first games': the screen going
 ## black a cell of `transitions/rby_trainer` at a time, as each cell's
 ## red and green say, then black; its id 0, the sixth generation's: the
@@ -20,6 +21,7 @@ extends WgBattleTransition
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Split := preload("res://addons/wildgrass/studio/look/studio_transition_split.gd")
 const _Cave := preload("res://addons/wildgrass/studio/look/studio_transition_cave.gd")
+const _Sea := preload("res://addons/wildgrass/studio/look/studio_transition_sea.gd")
 
 ## A wild battle's default, and a trainer's.
 const WILD := &"first_wild"
@@ -33,8 +35,11 @@ const WILD_IDS: Dictionary[int, StringName] = {
 	4: &"diamond_wild",
 	5: &"heartgold_wild",
 	6: &"heartgold_cave_wild",
+	7: &"heartgold_sea_wild",
 	9: &"diamond_cave_wild",
 	10: &"ruby_cave_wild",
+	11: &"black_white_sea_wild",
+	12: &"diamond_sea_wild",
 }
 const TRAINER_IDS: Dictionary[int, StringName] = {0: &"sixth_trainer"}
 ## The wild ones of a picture sheet, as the first games': their flashes,
@@ -64,6 +69,21 @@ const CAVES: Dictionary[StringName, Array] = {
 	&"diamond_cave_wild": ["transitions/diamant_perle_wild", true],
 }
 const CAVE_SECONDS := 1.0
+## The sea's after their flashes: whether each one's map sways (else it
+## ripples), and the pictures over it.
+const SEAS: Dictionary[StringName, Array] = {
+	&"heartgold_sea_wild":
+	[
+		true,
+		[
+			"transitions/heartgold_soulsilver_sea_wild_01",
+			"transitions/heartgold_soulsilver_sea_wild_02",
+			"transitions/black_screen",
+		],
+	],
+	&"diamond_sea_wild": [true, ["transitions/diamant_perle_sea_wild"]],
+	&"black_white_sea_wild": [false, []],
+}
 ## The first games' trainer one: its picture, each cell's time to go
 ## black; how long they take; black after.
 const CELLS_PICTURE := "transitions/rby_trainer"
@@ -90,6 +110,7 @@ var _times := PackedFloat32Array()
 var _cells_image: Image
 var _split: _Split
 var _cave: _Cave
+var _sea: _Sea
 
 
 ## Reads its pictures as the game starts (foundation: Screens).
@@ -101,6 +122,9 @@ static func _prepare(services: WgServices) -> void:
 	_Look.picture(look_config, look_config.interface_folder, SPLIT_PICTURE)
 	for cave: Array in CAVES.values():
 		_Look.picture(look_config, look_config.interface_folder, cave[0])
+	for sea: Array in SEAS.values():
+		for picture_name: String in sea[1]:
+			_Look.picture(look_config, look_config.interface_folder, picture_name)
 	for step in TILE_STEPS:
 		_Look.picture(look_config, look_config.interface_folder, TILE_PICTURE % step)
 
@@ -142,6 +166,16 @@ func _on_open(args: Dictionary) -> void:
 		_cave.setup(_Look.picture(look, look.interface_folder, cave[0]), cave[1])
 		add_child(_cave)
 		move_child(_cave, 0)
+	if SEAS.has(style()):
+		var sea: Array = SEAS[style()]
+		var pictures: Array[Texture2D] = []
+		for picture_name: String in sea[1]:
+			pictures.append(_Look.picture(look, look.interface_folder, picture_name))
+		_sea = _Sea.new()
+		_sea.name = "Sea"
+		_sea.setup(sea[0], pictures)
+		add_child(_sea)
+		move_child(_sea, 0)
 	for step in TILE_STEPS:
 		_tile_pictures.append(_Look.picture(look, look.interface_folder, TILE_PICTURE % step))
 	_tiles = Control.new()
@@ -210,6 +244,8 @@ func _cells_seconds() -> float:
 		return SPLIT_SECONDS
 	if CAVES.has(style()):
 		return CAVE_SECONDS
+	if SEAS.has(style()):
+		return _Sea.SECONDS
 	return SHEETS[style()][1]
 
 
@@ -235,21 +271,30 @@ func draw_at(seconds: float) -> void:
 		_split.visible = seconds >= FLASH_SECONDS
 	if _cave != null:
 		_cave.visible = seconds >= FLASH_SECONDS
+	if _sea != null:
+		_sea.visible = seconds >= FLASH_SECONDS
 	if seconds < FLASH_SECONDS:
 		var wave := sin(seconds / FLASH_SECONDS * FLASH_HALVES / 2.0 * TAU)
 		var lit := 1.0 if wave > 0.0 else 0.0
 		shown.color = Color(lit, lit, lit, int(snappedf(wave * wave, 0.01) * FLASH_ALPHA) / 255.0)
 		return
 	shown.color = Color(0, 0, 0, 1.0 if seconds >= FLASH_SECONDS + _cells_seconds() else 0.0)
+	_draw_after_flashes(seconds - FLASH_SECONDS)
+
+
+## Its sheet's cells, its split, its cave's or its sea's, `passed` after
+## its flashes.
+func _draw_after_flashes(passed: float) -> void:
 	if _split != null:
-		_split.show_at(minf((seconds - FLASH_SECONDS) / SPLIT_SECONDS, 1.0))
-		return
-	if _cave != null:
-		_cave.show_at(minf((seconds - FLASH_SECONDS) / CAVE_SECONDS, 1.0))
-		return
-	var cells := SHEET_CELLS.x * SHEET_CELLS.y
-	var at := mini(int((seconds - FLASH_SECONDS) / _cells_seconds() * cells), cells - 1)
-	_atlas.region = Rect2(Vector2(at % SHEET_CELLS.x, at / SHEET_CELLS.x) * _cell, _cell)
+		_split.show_at(minf(passed / SPLIT_SECONDS, 1.0))
+	elif _cave != null:
+		_cave.show_at(minf(passed / CAVE_SECONDS, 1.0))
+	elif _sea != null:
+		_sea.show_at(minf(passed, _Sea.SECONDS))
+	else:
+		var cells := SHEET_CELLS.x * SHEET_CELLS.y
+		var at := mini(int(passed / _cells_seconds() * cells), cells - 1)
+		_atlas.region = Rect2(Vector2(at % SHEET_CELLS.x, at / SHEET_CELLS.x) * _cell, _cell)
 
 
 func _draw_cells(seconds: float) -> void:
