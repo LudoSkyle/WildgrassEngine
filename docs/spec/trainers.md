@@ -195,12 +195,18 @@ Tests: `tests/battle/trainer_screen_test.gd::test_its_picture_comes_says_its_cha
 ### TRN-019 The party balls show while the player chooses, in a trainer's battle only
 
 Six a side: fine, a status, fainted, or none (an empty place, an egg).
+They are the screen's `PartyBalls`, a `WgBattlePartyBalls` (the engine's
+made if the scene has none), told as the battle begins and as the player
+chooses and has chosen; a look may show them otherwise (Studio's:
+SSC-099).
 
 - **Given** a trainer's battle, **when** the player chooses an action,
-  **then** the party balls show, and not otherwise nor in a wild battle.
+  **then** the party balls show, and not otherwise nor in a wild battle;
+  drawn again at each choice, as the Pokémon are then.
 
 Tests: `tests/battle/trainer_screen_test.gd::test_the_party_balls_show_while_the_player_chooses_in_a_trainer_s_battle_only`,
-`tests/battle/trainer_screen_test.gd::test_each_party_ball_shows_none_fainted_a_status_or_fine`
+`tests/battle/trainer_screen_test.gd::test_each_party_ball_shows_none_fainted_a_status_or_fine`,
+`tests/battle/trainer_screen_test.gd::test_the_party_balls_are_drawn_again_at_each_choice`
 
 ### TRN-020 Its battle's music is the one asked, else the trainer's, else `trainer_battle`
 

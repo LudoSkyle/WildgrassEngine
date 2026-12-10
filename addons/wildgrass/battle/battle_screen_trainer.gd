@@ -1,7 +1,7 @@
 ## A trainer on the battle screen (feature 33, step 7c), as the
 ## reference's: its picture where its Pokémon will stand, sliding in as the
 ## battle starts, out before its first Pokémon, back at the end; its
-## musics; the party balls of both sides while the player chooses. Each
+## musics; the party balls of both sides (`WgBattlePartyBalls`). Each
 ## takes the screen.
 extends RefCounted
 
@@ -13,21 +13,18 @@ const SLIDE_IN := 0.8
 const SLIDE := 0.4
 ## Out of the screen to the left (in) and to the right (out, back).
 const OFF := 320.0
-## The party balls: where each side's first is, the space between two, the
-## size of one.
-const BALLS: Array[Vector2] = [Vector2(190, 132), Vector2(20, 56)]
-const BALL_STEP := 12.0
-const BALL_RADIUS := 4.0
-const BALL_COLORS: Dictionary[StringName, Color] = {
-	&"none": Color(0.3, 0.3, 0.3, 0.5),
-	&"fainted": Color(0.45, 0.45, 0.45),
-	&"status": Color(0.95, 0.6, 0.2),
-	&"fine": Color(0.9, 0.2, 0.2),
-}
 
 
-## Shows each trainer's picture, hidden, where its Pokémon will stand.
+## Shows each trainer's picture, hidden, where its Pokémon will stand; the
+## party balls (`WgBattlePartyBalls`, the screen's `PartyBalls` or the
+## engine's) ready.
 static func setup(screen: WgBattleScreen) -> void:
+	var drawn := screen.get_node_or_null(^"PartyBalls") as WgBattlePartyBalls
+	if drawn == null:
+		drawn = WgBattlePartyBalls.new()
+		drawn.name = &"PartyBalls"
+		screen.add_child(drawn)
+	drawn.begin(screen)
 	var trainers := screen.battle.setup.trainers
 	for index in screen.trainer_pictures.size():
 		var sprite := _sprite(screen, index)
@@ -125,20 +122,9 @@ static func lost_music(screen: WgBattleScreen) -> void:
 		screen.audio.play_music(trainer.lost_music)
 
 
-## Shows the party balls of both sides (`shown`), in a trainer's battle
-## only, or hides them.
+## The party balls told the player chooses (`shown`) or has chosen.
 static func balls(screen: WgBattleScreen, shown: bool) -> void:
-	if not _BattleTrainer.has_trainer(screen.battle):
-		return
-	var drawn := screen.get_node_or_null(^"PartyBalls") as Control
-	if drawn == null:
-		drawn = Control.new()
-		drawn.name = &"PartyBalls"
-		drawn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		drawn.draw.connect(func() -> void: _draw_balls(screen, drawn))
-		screen.add_child(drawn)
-	drawn.visible = shown
-	drawn.queue_redraw()
+	(screen.get_node(^"PartyBalls") as WgBattlePartyBalls).choosing(shown)
 
 
 ## What each of the six balls of `side` shows: `none` (no Pokémon, or an
@@ -162,14 +148,6 @@ static func ball_states(battle: WgBattle, side: int) -> Array[StringName]:
 	while states.size() < 6:
 		states.append(&"none")
 	return states
-
-
-static func _draw_balls(screen: WgBattleScreen, drawn: Control) -> void:
-	for side in 2:
-		var states := ball_states(screen.battle, side)
-		for at in states.size():
-			var centre := BALLS[side] + Vector2(BALL_STEP * at, 0.0)
-			drawn.draw_circle(centre, BALL_RADIUS, BALL_COLORS[states[at]])
 
 
 static func _sprite(screen: WgBattleScreen, index: int) -> Sprite2D:
