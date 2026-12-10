@@ -35,6 +35,13 @@ const STILL := 0.3
 ## A Pokémon called back: still `BACK_WAIT`, its ball opening at its place
 ## in `OPEN`, then it shrinks into it in `GROW`.
 const BACK_WAIT := 0.2
+## The words sending a Pokémon out.
+const SENT_WORDS: Array[String] = [
+	"wg.battle.go",
+	"wg.battle.trainer.sent_out",
+	"wg.battle.player.sent_out",
+	"wg.battle.dragged_out",
+]
 ## The words calling a Pokémon back.
 const BACK_WORDS: Array[String] = ["wg.battle.come_back", "wg.battle.trainer.withdrew"]
 ## Where the player's picture's feet stand: alone, beside another Pokémon
@@ -133,24 +140,28 @@ static func slides_in(screen: WgBattleScreen, event: WgBattleEvent) -> bool:
 	)
 
 
-## True if the `send_out` event at `at` comes as the battle starts, with
-## its words after it: the player's own, before its picture left, or a
-## trainer's first, not sliding in. They play together.
-static func sent_with_words(screen: WgBattleScreen, events: Array[WgBattleEvent], at: int) -> bool:
-	var event := events[at]
-	if event.kind != &"send_out" or screen._player_left or slides_in(screen, event):
+## True if the `send_out` event at `at`, and those right after it, come
+## with the words sending them right after them, as the battle starts or
+## later (a wild foe's "appeared" is not: it slides in). They play
+## together.
+static func sent_with_words(events: Array[WgBattleEvent], at: int) -> bool:
+	if events[at].kind != &"send_out":
 		return false
 	var next := at + 1
 	while next < events.size() and events[next].kind == &"send_out":
 		next += 1
-	return next < events.size() and events[next].kind == &"message"
+	if next >= events.size():
+		return false
+	var key := events[next].key
+	return SENT_WORDS.any(func(sent: String) -> bool: return key.begins_with(sent))
 
 
 ## The `send_out` events from `at` on, and the words after them, played
-## together: the player's picture leaving with its own; each Pokémon out
-## of its ball, the player's `THROWN_AFTER` in, a trainer's once `before`
-## is done (its artworks leaving); still `AFTER` once all of the player's
-## is done. The index after the words.
+## together: the player's picture leaving with its first; each Pokémon out
+## of its ball, the player's first `THROWN_AFTER` in, a trainer's once
+## `before` is done (its artworks leaving), later ones at once; still
+## `AFTER` once all of the player's first is done. The index after the
+## words.
 static func send_with_words(
 	screen: WgBattleScreen, events: Array[WgBattleEvent], at: int, before := Callable()
 ) -> int:
@@ -159,20 +170,20 @@ static func send_with_words(
 		sent.append(events[at])
 		at += 1
 	var words: Array = screen._words_at(events, at)
-	var own := sent[0].battler.side == 0
+	var leaving := sent[0].battler.side == 0 and not screen._player_left
 	var jobs: Array[Callable] = [screen.say.bind(str(words[0]))]
-	if own:
+	if leaving:
 		screen._player_left = true
 		jobs.append(_leave.bind(screen))
 	var balls: Array[Callable] = []
 	for event in sent:
-		balls.append(_sent_after.bind(screen, event, THROWN_AFTER if own else 0.0))
+		balls.append(_sent_after.bind(screen, event, THROWN_AFTER if leaving else 0.0))
 	if before.is_valid():
 		jobs.append(_after.bind(screen, before, balls))
 	else:
 		jobs.append_array(balls)
 	await together(screen, jobs)
-	if own:
+	if leaving:
 		await screen._wait(AFTER)
 	return int(words[1])
 
@@ -238,16 +249,24 @@ static func send_out(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	var anchor := screen._anchor(slot)
 	sprite.position = anchor
 	sprite.modulate = Color.WHITE
+	# Its bar at once after the battle's start; once out in any case.
+	var later := screen.battle.turn > 0
+	if later:
+		_show_bar(screen, slot, battler)
 	if sliding:
 		await _slide(screen, sprite, anchor)
 	else:
 		await _out_of_ball(screen, event, sprite, anchor)
 	screen._cry(battler)
+	_show_bar(screen, slot, battler)
+	if not sliding:
+		await screen._wait(STILL)
+
+
+static func _show_bar(screen: WgBattleScreen, slot: int, battler: WgBattler) -> void:
 	if screen._bar(slot) != null:
 		screen._bar(slot).show_battler(battler)
 		screen._bar(slot).visible = true
-	if not sliding:
-		await screen._wait(STILL)
 
 
 static func _slide(screen: WgBattleScreen, sprite: Sprite2D, anchor: Vector2) -> void:

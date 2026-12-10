@@ -104,7 +104,8 @@ A Pokémon goes out of its ball: the player's thrown from the hand, 40
 above its feet and 8 left of the screen, with `send_out`, in 0.5 s to 8
 above its feet in an arc 64 high; a foe's lies there 0.2 s. Then
 `ball_open`, the ball opens in 0.1 s and is gone, the Pokémon grows out
-of it in 0.1 s, cries, its bar shows, and all stays 0.3 s. The screen's
+of it in 0.1 s, cries, its bar shows (at once later, BTL-102), and all
+stays 0.3 s. The screen's
 `player_sprite` and `fade` nodes are the picture and the black; a
 screen without them waits as long.
 
@@ -135,7 +136,7 @@ Tests: `tests/battle/intro_screen_test.gd::test_a_wild_battle_comes_from_black_t
 `tests/battle/intro_screen_test.gd::test_out_of_its_ball_the_player_s_thrown_a_foe_s_at_its_place`,
 `tests/battle/intro_screen_test.gd::test_a_frame_of_the_throw_each_tenth_of_a_second_from_the_second`,
 `tests/battle/intro_screen_test.gd::test_in_a_double_the_player_s_picture_stands_beside_its_two`,
-`tests/battle/intro_screen_test.gd::test_only_the_player_s_first_or_a_trainer_s_go_out_as_their_words_are_said`,
+`tests/battle/intro_screen_test.gd::test_sent_out_with_the_words_sending_it_at_the_start_or_later`,
 `tests/battle/intro_screen_test.gd::test_the_pokemon_going_out_together_end_once_the_screen_is_freed`,
 `tests/battle/intro_screen_test.gd::test_a_trainer_s_comes_from_black_in_8_frames_its_first_sent_as_its_words_are_said`,
 `tests/battle/double_screen_test.gd::test_both_wild_foes_slide_in_together_each_place_the_reference_s`
@@ -169,6 +170,32 @@ Tests: `tests/battle/recall_screen_test.gd::test_called_back_as_its_words_are_sa
 
 Why: Step 4 shrank it after its words, with no ball, its bar gone last;
 the main games call it back into its ball as its trainer speaks.
+
+### BTL-102 A Pokémon sent out mid-battle comes out of its ball as its words are said
+
+As the reference's, for both looks: after the battle's start, a Pokémon
+sent out (a switch, a fallen one replaced, one dragged out) goes out of
+its ball (BTL-098) as the words sending it are said ("Go!", a
+trainer's "sent out", "dragged out"), the player's thrown at once; its
+bar shows at once. Other words after it (a trap set on its side) wait
+until it is out.
+
+- **Given** the first turn played, **when** Plainmon is sent with "Go!
+  Plainmon!", **then** the words, its bar and `send_out` at once,
+  `ball_open` 0.5 s, the cry 0.7 s; the player's picture stays gone.
+- **Given** Joey's Flamon sent with its words, **when** it plays,
+  **then** the words and its bar at once, `ball_open` 0.2 s, the cry
+  0.4 s.
+- **Given** words that do not send it, **when** it is sent, **then**
+  `ball_open` 0.2 s, the cry 0.4 s, the words 0.7 s.
+
+Tests: `tests/battle/sent_screen_test.gd::test_the_player_s_thrown_as_its_words_are_said_its_bar_at_once`,
+`tests/battle/sent_screen_test.gd::test_a_trainer_s_out_of_its_ball_as_its_words_are_said`,
+`tests/battle/sent_screen_test.gd::test_other_words_after_it_once_it_is_out`,
+`tests/battle/intro_screen_test.gd::test_sent_out_with_the_words_sending_it_at_the_start_or_later`
+
+Why: Until now the words came once it was out, its bar after its cry;
+the reference and the main games send it as its trainer speaks.
 
 ### BTL-099 The player's picture in battle is the battle's, else the config's, through a hook
 

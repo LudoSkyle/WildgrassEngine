@@ -1,0 +1,111 @@
+extends GdUnitTestSuite
+
+# A Pokémon sent out mid-battle (feature 33, step 9), the reference's for
+# both looks: out of its ball as its words are said, its bar at once;
+# other words after it once it is out.
+
+const World := preload("res://tests/support/battle_screen_world.gd")
+
+## A tick of the screen's clock.
+const TICK := 0.05
+
+var _world: World
+
+
+func before_test() -> void:
+	_world = World.new(self)
+
+
+func after_test() -> void:
+	_world.root.free()
+	_world.cleanup()
+
+
+## The screen open on a wild battle, past its start: the player's picture
+## gone, the first turn played.
+func _later() -> WgBattleScreen:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 50)])
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	var screen := _world.screens.open(&"battle", {"battle": battle}) as WgBattleScreen
+	battle.turn = 1
+	screen._player_left = true
+	return screen
+
+
+## Plays the battler of `side` sent out, then the words `key`, for 30
+## ticks; what is seen at each, the first before any: the line said, the
+## sounds, its bar shown, the player's picture's x.
+func _run(screen: WgBattleScreen, side: int, key: String, values: Dictionary) -> Array:
+	var events: Array[WgBattleEvent] = [
+		WgBattleEvent.of(&"send_out", screen.battle.sides[side][0]),
+		WgBattleEvent.message(key, values),
+	]
+	var said := [""]
+	screen.said.connect(func(text: String) -> void: said[0] = text)
+	var own := screen.get_node(screen.player_sprite) as Sprite2D
+	var playing := func() -> void: await screen._play(events)
+	playing.call()
+	var seen := []
+	var heard := 0
+	for tick in 31:
+		if tick > 0:
+			screen.advance(TICK)
+		var played := _world.fake_audio.played
+		(
+			seen
+			. append(
+				{
+					"said": said[0],
+					"heard": played.slice(heard),
+					"bar": screen._bar(side).visible,
+					"player": own.position.x,
+				}
+			)
+		)
+		said[0] = ""
+		heard = played.size()
+	return seen
+
+
+## The tick of each sound heard, from the first.
+func _heard(seen: Array) -> Array:
+	var heard := []
+	for tick in seen.size():
+		for sound: String in seen[tick]["heard"]:
+			heard.append([tick, sound])
+	return heard
+
+
+func test_the_player_s_thrown_as_its_words_are_said_its_bar_at_once() -> void:
+	var screen := _later()
+	var at := (screen.get_node(screen.player_sprite) as Sprite2D).position.x
+	var seen := _run(screen, 0, "wg.battle.go", {"pokemon": "Plainmon"})
+	# Its words, its bar and its throw at once; the picture stays gone.
+	assert_array([seen[0]["said"], seen[0]["bar"]]).is_equal(["Go! Plainmon!", true])
+	assert_array(_heard(seen).slice(0, 3)).is_equal(
+		[[0, "play send_out"], [10, "play ball_open"], [14, "cry plainmon"]]
+	)
+	assert_float(seen[20]["player"]).is_equal(at)
+
+
+func test_a_trainer_s_out_of_its_ball_as_its_words_are_said() -> void:
+	var screen := _later()
+	var seen := _run(
+		screen,
+		1,
+		"wg.battle.trainer.sent_out",
+		{"title": "Youngster", "name": "Joey", "pokemon": "Flamon"}
+	)
+	assert_array([seen[0]["said"], seen[0]["bar"]]).is_equal(
+		["Youngster Joey sent out Flamon!", true]
+	)
+	assert_array(_heard(seen).slice(0, 2)).is_equal([[4, "play ball_open"], [8, "cry flamon"]])
+
+
+func test_other_words_after_it_once_it_is_out() -> void:
+	var screen := _later()
+	var seen := _run(screen, 1, "wg.battle.spikes", {})
+	# Out of its ball first: its words once it cried and stood 0.3 s.
+	assert_array(_heard(seen).slice(0, 2)).is_equal([[4, "play ball_open"], [8, "cry flamon"]])
+	assert_str(seen[13]["said"]).is_empty()
+	assert_str(seen[14]["said"]).is_not_empty()
