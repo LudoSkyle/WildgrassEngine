@@ -502,6 +502,19 @@ Tests: `tests/core/paths_test.gd::test_resolve_uses_the_engine_s_folders_by_defa
 `tests/core/paths_test.gd::test_an_unknown_kind_resolves_to_empty`,
 `tests/core/paths_test.gd::test_resolve_ignores_a_leading_slash`
 
+### FND-054 A picture is read as an imported resource, else from its file
+
+`Wildgrass.paths.texture(path)`: the texture of an imported resource,
+else a picture file read as it is (a game's own folders, a Studio
+project's); null for a file that is no picture, a missing one or none,
+with no error for a missing one.
+
+- **Given** a PNG file and a saved texture resource, **when** each is
+  read, **then** their pictures; **given** a text file, a missing file
+  or "", **then** null.
+
+Tests: `tests/core/paths_test.gd::test_a_texture_is_an_imported_resource_else_read_from_its_file`
+
 ### FND-045 A missing asset is never an error: it is logged once per path
 
 - **Given** `res://graphics/a.png` missing, **when** two screens ask for

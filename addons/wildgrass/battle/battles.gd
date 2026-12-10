@@ -107,7 +107,7 @@ var trainers: _Trainers
 ## point), the story (its flags and values), the bag (the Exp. Share, the
 ## money), the Pokédex, the events (the defeat's common event), the
 ## encounters and the quests (a Pokémon caught or beaten), the abilities
-## (their names in the words: Trace).
+## (their names in the words: Trace), the hooks (the player's picture).
 var party: WgPartyService
 var audio: WgAudioService
 var screens: WgScreensService
@@ -121,6 +121,7 @@ var events: WgEventsService
 var encounters: WgEncountersService
 var quests: WgQuestsService
 var abilities: WgAbilitiesService
+var hooks: WgHooksService
 ## The weather shown on the map, which a battle starts with (step 6b).
 var weather: WgWeatherService
 
@@ -144,6 +145,8 @@ var _ai_weighings: Dictionary[StringName, Array] = {}
 var _effects: Dictionary[StringName, Dictionary] = {&"ability": {}, &"item": {}}
 ## Draws each battle's seed.
 var _rng := RandomNumberGenerator.new()
+## Where the player's picture is read from.
+var _paths: _Paths
 
 
 func _init(
@@ -151,6 +154,7 @@ func _init(
 ) -> void:
 	log = logger
 	trainers = _Trainers.new(paths, logger)
+	_paths = paths
 	_config = config
 	_types = types
 	_moves = moves
@@ -447,7 +451,7 @@ func return_point() -> Dictionary:
 ## player stands; one that may be lost leaves it as it is, as the
 ## reference. After a battle won or fled, who gained a level evolves. Its
 ## transition is the `battle` config's `transition_variable`'s, if it has
-## one.
+## one; the player's picture its own, else `player_picture()`'s.
 func play(battle: WgBattle, music := &"") -> StringName:
 	if screens == null or str(screens.scene_path(&"battle")).is_empty():
 		log.warn(&"battle", "no battle screen: the battle is not played")
@@ -477,6 +481,8 @@ func play(battle: WgBattle, music := &"") -> StringName:
 	var chosen_transition := config().transition_variable
 	if not chosen_transition.is_empty():
 		battle.setup.transition = int(_value(chosen_transition))
+	if battle.setup.player_picture == null:
+		battle.setup.player_picture = player_picture(battle)
 	var transition: WgBattleTransition = null
 	if not str(screens.scene_path(&"battle_transition")).is_empty():
 		transition = screens.open(&"battle_transition", {"battle": battle}) as WgBattleTransition
@@ -628,6 +634,15 @@ func _evolve(battle: WgBattle) -> void:
 
 func _flag(name: String) -> bool:
 	return story != null and not name.is_empty() and bool(story.has(StringName(name)))
+
+
+## The player's picture from behind for `battle`, read as it starts: the
+## `battle` config's `player_picture`, passed through the
+## `battle_player_picture` hook (`(picture, battle) -> picture`), as the
+## player's look may have changed since. Null: none.
+func player_picture(battle: WgBattle) -> Texture2D:
+	var picture := _paths.texture(config().player_picture)
+	return hooks.filter(&"battle_player_picture", picture, [battle]) as Texture2D
 
 
 func _value(name: String) -> Variant:

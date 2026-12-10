@@ -282,6 +282,12 @@ const _SKY_REACHING: Array[String] = [
 ## The story value holding the id of the transition into a battle (step 9),
 ## a wild one's or a trainer's. Empty: 0, the default.
 @export var transition_variable := ""
+## The player's picture from behind on the battle screen (step 9), its
+## frames one under the other, each as wide as high: a texture's path, or
+## a picture's file. The
+## battle's own (`WgBattleSetup.player_picture`), then the
+## `battle_player_picture` hook, come first. Empty: none.
+@export var player_picture := ""
 
 @export_group("Struggle")
 ## A Pokémon struggling loses max HP / this.

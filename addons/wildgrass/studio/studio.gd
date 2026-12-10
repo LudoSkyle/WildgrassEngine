@@ -24,6 +24,7 @@ const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
 const _StudioCodes := preload("res://addons/wildgrass/studio/studio_codes.gd")
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
+const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
 
 ## Studio's words for events' scripts (feature 22).
 const SCRIPT_CONTEXT := "res://addons/wildgrass/studio/studio_script_context.gd"
@@ -481,6 +482,8 @@ var _named_context := false
 var _keys_done := {}
 ## The story whose gender switch the trainer holds, while installed.
 var _gender_story: WeakRef
+## The player's picture in battle, the `battle_player_picture` hook's.
+var _battle_player: _StudioBattlePlayer
 
 ## The battles' placeholders (feature 33).
 var _battle_values: Dictionary[String, Dictionary] = _StudioBattleTexts.values()
@@ -579,6 +582,8 @@ func install(services: WgServices) -> void:
 	texts.language_of = engine_texts.reading_language
 	_hooks.add(&"text_tokens", &"wildgrass_studio", texts.tokens)
 	_hooks.add(&"path_cost", &"wildgrass_studio", path_cost)
+	_battle_player = _StudioBattlePlayer.new(_paths, services.story)
+	_hooks.add(&"battle_player_picture", &"wildgrass_studio", _battle_player.picture)
 	services.items.add_source(_items.read, _items.ids)
 	services.quests.add_source(_quests.read_all)
 	services.species.add_source(_species.read_species, _species.species_ids)

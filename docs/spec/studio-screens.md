@@ -1238,9 +1238,10 @@ The ball thrown (BTL-096) is a cell of its item's sheet,
 read from the project the first time it shows: on its way, cells 0 to 3;
 opening, 4 and 5; closing, 6 to 14, then 3, closed; each shake 17, 16,
 15, 16, 17, 18, 19, 18, then 17; breaking, 20 to 26; caught, 27 to 31,
-then 17. It neither rocks, sparkles nor dims. A Pokémon sent out shows
-its own ball's sheet, closed. A ball without its sheet (a missing file
-is reported) shows nothing.
+then 17. It neither rocks, sparkles nor dims. A Pokémon sent out
+(BTL-098) comes out of its own ball's sheet: thrown on cells 0 to 3,
+opening on 4 and 5. A ball without its sheet (a missing file is
+reported) shows nothing.
 
 - **Given** a Poké Ball (`ball_1`) that catches after three shakes,
   **when** thrown, **then** cell 0 at once, 1 at 0.1 s, 4 as it opens, 6 as it closes, 3
@@ -1249,7 +1250,7 @@ is reported) shows nothing.
 - **Given** a ball broken free, **then** 20 as it breaks to 26.
 - **Given** a ball blocked, **then** 3, closed, on its way back.
 - **Given** a Pokémon in a Great Ball sent out, **then** the Great
-  Ball's sheet, cell 3.
+  Ball's sheet, cell 0 from the hand, 4 as it opens.
 - **Given** a Studio ball, **then** its `ball_sheet` is its
   `spriteFilename` in `graphics/ball/`; none without one, nor for a
   missing file, reported.
@@ -1257,12 +1258,12 @@ is reported) shows nothing.
 Tests: `tests/studio/battle_ball_look_test.gd::test_the_ball_thrown_is_its_item_s_sheet_each_step_on_the_reference_s_cells`,
 `tests/studio/battle_ball_look_test.gd::test_a_ball_broken_free_breaks_on_its_cells`,
 `tests/studio/battle_ball_look_test.gd::test_a_ball_blocked_goes_back_closed`,
-`tests/studio/battle_ball_look_test.gd::test_a_pokemon_comes_out_of_its_own_ball_closed`,
+`tests/studio/battle_ball_look_test.gd::test_a_pokemon_comes_out_of_its_own_ball_thrown_then_opening`,
 `tests/studio/battle_ball_look_test.gd::test_a_ball_without_its_sheet_shows_nothing`,
 `tests/studio/items_test.gd::test_a_ball_names_its_sheet_in_battle_a_missing_one_reported`
 
-Why: As the reference's sprite of a ball thrown. Its way out with a
-Pokémon sent out is the transitions' (step 9).
+Why: As the reference's sprite of a ball thrown, and of a Pokémon's
+going out.
 
 ### SSC-101 The transition into a battle is the reference's, chosen by variable 31
 
@@ -1300,6 +1301,32 @@ Tests: `tests/studio/battle_transition_look_test.gd::test_each_kind_s_default_wh
 `tests/studio/battle_transition_look_test.gd::test_the_importer_copies_the_transitions_pictures`,
 `tests/studio/maps_data_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
 
-Why: As the reference's two defaults. Its other 23, and the battle
-screen's own opening (the trainers' slides, the sixth generation's VS),
-come with the rest of step 9.
+Why: As the reference's two defaults. Its other 23, and the sixth
+generation's VS on the battle screen, come with the rest of step 9; the
+screen's own opening is BTL-098's.
+
+### SSC-102 The player's picture in battle is the reference's: actor 1's battler, else its appearance set
+
+The Studio layer's `battle_player_picture` handler (BTL-099), read as
+each battle plays: `graphics/battlers/<name>.png` for actor 1's
+`battler_name` in `Data/Actors.rxdata`; else for the appearance set a
+script last gave the player (`set_appearance_set`, kept in the story as
+`studio_appearance_set`); else the `battle` config's; else
+`dp_back_03`. A name without its picture is passed over.
+
+- **Given** none, **when** a battle plays, **then** `dp_back_03`;
+  **given** the config's, **then** it; **given** the appearance set `player`, **then** `player`; **given**
+  actor 1's battler `hero_01`, **then** `hero_01`.
+- **Given** names with no picture and actor 1 with no battler, **then**
+  `dp_back_03`; without it, none; no actor 1, or one that is no actor,
+  no battler; no appearance set given, none.
+- **Given** `gp.set_appearance_set("player")`, **then** `player` kept;
+  another event's, nothing.
+
+Tests: `tests/studio/battle_player_test.gd::test_actor_1_s_battler_else_the_look_set_else_the_config_s_else_the_reference_s`,
+`tests/studio/battle_player_test.gd::test_a_name_with_no_picture_is_passed_over`,
+`tests/studio/battle_player_test.gd::test_actor_1_s_battler_and_the_look_set_none_if_unread`,
+`tests/studio/script_context_characters_test.gd::test_the_trainer_and_the_player_s_look_as_studio_s_scripts_set_them`
+
+Why: As the reference, which reads them as the battle starts; the
+config's comes before its last, so a game can give its own.

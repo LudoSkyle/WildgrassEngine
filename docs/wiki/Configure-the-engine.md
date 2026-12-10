@@ -151,7 +151,7 @@ The last two exist only with the Studio module. A Studio project gets most confi
 | `particles` | `res://particles/` | [Show an emotion](Show-an-emotion) |
 | `trainers` | `res://trainers/` | [Add a trainer](Add-a-trainer) |
 
-An import module adds its own kinds: the Studio module adds `data` (`res://Data/`) and `studio` (`res://`). In code, `Wildgrass.paths.resolve(&"maps", "town.tscn")` gives a file's full path, `Wildgrass.paths.root(&"maps")` the folder.
+An import module adds its own kinds: the Studio module adds `data` (`res://Data/`) and `studio` (`res://`). In code, `Wildgrass.paths.resolve(&"maps", "town.tscn")` gives a file's full path, `Wildgrass.paths.root(&"maps")` the folder, and `Wildgrass.paths.texture(path)` a picture: the imported resource, else the PNG file read as it is (null if none, no error for a missing one).
 
 ## Every service
 

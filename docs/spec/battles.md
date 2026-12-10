@@ -86,6 +86,86 @@ Tests: `tests/battle/transition_test.gd::test_a_wild_battle_s_transition_is_the_
 `tests/battle/transition_test.gd::test_without_its_story_value_the_id_stays_the_battle_s`,
 `tests/battle/transition_test.gd::test_a_trainer_s_battle_says_so_and_none_is_a_wild_one_s_default`
 
+### BTL-098 The battle screen comes from black, the player's picture leaving as its first Pokémon is thrown
+
+The screen opens black and clears in 15 frames for a wild battle, 8 for
+a trainer's. The player's picture from behind (BTL-099) stands with its
+feet at (78, 188), (58, 188) in a double, its first frame. In a wild
+battle the foes slide in from 360 to the left, black, while the
+player's picture slides in from as far to the right, in 0.8 s; then the
+foes show and cry. In a trainer's, the player's picture is there from
+the start. As the player's first Pokémon go out, their words are said
+meanwhile: the picture leaves to the left in 1 s, its first frame, then
+the next each 0.1 s from 0.2 s, its last kept, and is gone; the
+Pokémon are thrown 0.3 s in; all done, 0.2 s still. A trainer's first
+go out as its words are said too.
+
+A Pokémon goes out of its ball: the player's thrown from the hand, 40
+above its feet and 8 left of the screen, with `send_out`, in 0.5 s to 8
+above its feet in an arc 64 high; a foe's lies there 0.2 s. Then
+`ball_open`, the ball opens in 0.1 s and is gone, the Pokémon grows out
+of it in 0.1 s, cries, its bar shows, and all stays 0.3 s. The screen's
+`player_sprite` and `fade` nodes are the picture and the black; a
+screen without them waits as long.
+
+- **Given** a wild battle, the player's picture of two frames, **when**
+  the screen opens, **then** black, 0.6 at 0.1 s, gone at 0.25 s; the
+  player's picture 360 right of its place; half way 0.4 s later, both at
+  their places 0.8 s in, the foe shown, its cry, "A wild Flamon
+  appeared!".
+- **Given** "Go! Plainmon!" said, **then** the picture's first frame
+  0.15 s later, its second 0.25 s, at x 23 0.5 s; `send_out` 0.3 s in,
+  `ball_open` 0.8 s, the cry 1 s, the picture gone.
+- **Given** no picture, **then** none shown, the same timings.
+- **Given** the player's Pokémon sent out mid-battle, **then** the ball
+  at the hand, 64 above the middle of its way 0.25 s in, `ball_open`
+  0.5 s in, the cry 0.7 s, done 1 s; a foe's ball at its place,
+  `ball_open` 0.2 s in, the cry 0.4 s, done 0.7 s.
+- **Given** a trainer's battle, **then** 0.25 from black 0.1 s in, gone
+  0.15 s; the picture at its place; "Youngster Joey sent out Flamon!"
+  said, `ball_open` 0.2 s later, the cry 0.4 s, the picture still
+  there; the player's words as soon as the trainer's end, no stillness
+  after.
+- **Given** the screen freed as the Pokémon go out, **then** their
+  going out ends.
+
+Tests: `tests/battle/intro_screen_test.gd::test_a_wild_battle_comes_from_black_the_foe_and_the_player_sliding_in`,
+`tests/battle/intro_screen_test.gd::test_the_player_s_picture_leaves_as_its_pokemon_is_thrown_its_words_said_meanwhile`,
+`tests/battle/intro_screen_test.gd::test_without_a_picture_none_shows_its_timings_the_same`,
+`tests/battle/intro_screen_test.gd::test_out_of_its_ball_the_player_s_thrown_a_foe_s_at_its_place`,
+`tests/battle/intro_screen_test.gd::test_a_frame_of_the_throw_each_tenth_of_a_second_from_the_second`,
+`tests/battle/intro_screen_test.gd::test_in_a_double_the_player_s_picture_stands_beside_its_two`,
+`tests/battle/intro_screen_test.gd::test_only_the_player_s_first_or_a_trainer_s_go_out_as_their_words_are_said`,
+`tests/battle/intro_screen_test.gd::test_the_pokemon_going_out_together_end_once_the_screen_is_freed`,
+`tests/battle/intro_screen_test.gd::test_a_trainer_s_comes_from_black_in_8_frames_its_first_sent_as_its_words_are_said`,
+`tests/battle/double_screen_test.gd::test_both_wild_foes_slide_in_together_each_place_the_reference_s`
+
+Why: Step 4 opened the screen at once, with no picture of the player,
+the foe sliding 320, the player's ball thrown its own way and the
+Pokémon out of it as it landed, each line said before the next Pokémon
+went out. Both looks now take the reference's opening and timings, as
+the main games do: from black, the player seen from behind throwing its
+first Pokémon as its words are said, the ball opening before the
+Pokémon grows out of it.
+
+### BTL-099 The player's picture in battle is the battle's, else the config's, through a hook
+
+Read as the battle plays (`WgBattles.player_picture`), so a hero whose
+look changed shows its new one: the battle's own
+(`WgBattleSetup.player_picture`) if given; else the `battle` config's
+`player_picture`, a texture's path or a picture's file
+(`Wildgrass.paths.texture`, FND-054), passed through
+the `battle_player_picture` hook (the picture, the battle), whose
+handler may give another. None: no picture.
+
+- **Given** none set, **then** none; **given** the config's file of 32
+  × 64, **then** it; **given** a handler, **then** the handler's, asked
+  with the battle.
+- **Given** a battle with its own picture, **when** it plays, **then**
+  its own; without, **then** the handler's.
+
+Tests: `tests/battle/intro_screen_test.gd::test_the_player_s_picture_is_the_battle_s_else_the_config_s_through_the_hook`
+
 ### BTL-006 The foe comes first, then the player's first Pokémon able to fight
 
 - **Given** a party whose first Pokémon fainted, **when** the battle

@@ -65,6 +65,10 @@ var offers_switch := true
 ## transition does not know is its default. `play()` sets the `battle`
 ## config's `transition_variable`.
 var transition := 0
+## The player's picture from behind (step 9), its frames one under the
+## other; null: `play()` takes the `battle` config's `player_picture`,
+## through the `battle_player_picture` hook.
+var player_picture: Texture2D
 
 
 ## A wild battle against `foe`, the party's Pokémon on the player's side.

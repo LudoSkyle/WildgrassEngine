@@ -10,6 +10,7 @@ const DIRECTIONS: Dictionary[int, Vector2i] = {
 }
 
 const _StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
+const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
 
 ## The engine's character.
 var walker: WgWalker
@@ -195,12 +196,15 @@ func emotion(type: Variant, wait: Variant = 34, params: Variant = {}) -> void:
 ## The player's look from now: the sheets `<base>_m_walk`, `<base>_m_run`,
 ## `<base>_f_walk`, `<base>_f_run` of the game's characters, as the
 ## reference's names them, and the trainer card's pictures, `<base>_m` and
-## `<base>_f` of `interface/tcard/`, else `<base>` for both (feature 35).
-## Nothing on another character.
+## `<base>_f` of `interface/tcard/`, else `<base>` for both (feature 35);
+## its picture in battle, `battlers/<base>`, read as a battle starts
+## (step 9: the base kept in the story). Nothing on another character.
 func set_appearance_set(base: Variant) -> void:
 	var events: WgEventsService = _events.get_ref()
 	if events == null or base == null or walker != events.maps.traveller:
 		return
+	if events.story != null:
+		events.story.set_value(_StudioBattlePlayer.APPEARANCE_SET, str(base))
 	var looks := events.player_look
 	if looks == null:
 		return

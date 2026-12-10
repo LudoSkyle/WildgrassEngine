@@ -82,6 +82,16 @@ func exists(path: String) -> bool:
 	return not path.is_empty() and (ResourceLoader.exists(path) or FileAccess.file_exists(path))
 
 
+## The picture at `path`: an imported resource, else read from its file;
+## null if none, or not a picture.
+func texture(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	if not FileAccess.file_exists(path):
+		return null
+	return ImageTexture.create_from_image(Image.load_from_file(path))
+
+
 ## Reports a missing asset once per path. Returns true the first time.
 func report_missing(path: String, requester: String) -> bool:
 	if _reported.has(path):

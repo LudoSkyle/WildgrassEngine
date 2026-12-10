@@ -84,6 +84,7 @@ A hook is a named point where the engine calls every handler added to it. `Wildg
 | `followers_shown` | `shown: bool`, `map: WgMap` | whether the followers show on this map (see [Add a follower](Add-a-follower)) |
 | `wild_encounter` | `pokemon: Dictionary` | the wild Pokémon about to appear, changed; `{}` cancels it (see [Add wild Pokémon](Add-wild-Pokemon)) |
 | `quest_match` | `matches: bool`, `objective: WgQuestObjective`, `target: Variant` | whether what was recorded counts toward the objective (see [Set up a quest](Set-up-a-quest)) |
+| `battle_player_picture` | `picture: Texture2D`, `battle: WgBattle` | the player's picture from behind as a battle plays, the `battle` config's `player_picture` or null; another for a hero whose look changed (see [Tune battles](Tune-battles)) |
 | `evolution_check` | `value: Variant` (null), `pokemon: WgPokemon`, `condition: Dictionary` | true or false for an evolution condition the engine does not know; the value unchanged otherwise (see [Make Pokémon grow](Make-Pokemon-grow)) |
 
 ## The engine's own handlers
@@ -101,7 +102,7 @@ Add yours under one of these names to replace the engine's.
 | `map_leaving` | `wildgrass_tiles`, `wildgrass_followers` |
 | `text_value` | `wildgrass_story` (story values as `{name}`) |
 
-A Studio project adds `wildgrass_studio` to `text_tokens` and `path_cost`.
+A Studio project adds `wildgrass_studio` to `text_tokens`, `path_cost` and `battle_player_picture`.
 
 ## The hooks in code
 

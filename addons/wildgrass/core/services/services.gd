@@ -232,6 +232,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	battles.encounters = encounters
 	battles.quests = quests
 	battles.abilities = abilities
+	battles.hooks = hooks
 	party.quests = quests
 	quests.add_earning(&"pokemon", party.give_pokemon, party.can_give)
 	quests.add_earning(&"egg", party.give_egg, party.can_give)

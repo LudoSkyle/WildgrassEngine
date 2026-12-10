@@ -25,18 +25,26 @@ and the PP (BTL-094. Why: the engine handles all the reference does, and
 the main games show a move's details in battle too). Both looks throw
 the ball the reference's way at its timings (BTL-096. Why: step 4's
 throw had no opening, closing nor breaking, which the reference and the
-main games have). Studio's setting goes in the import's message and the
+main games have). Both open from black, the player's picture from behind
+leaving as its first Pokémon is thrown, each Pokémon going out of its
+ball at the reference's timings (BTL-098. Why: step 4 opened at once,
+with no picture of the player, the Pokémon out of a ball of its own way;
+the main games open so too); the picture is read as each battle plays,
+the config's through a hook, Studio's actor 1's battler or the player's
+appearance set (BTL-099, SSC-102). Studio's setting goes in the import's message and the
 wiki's table once nothing of the engine's look is left in it. Left:
 - **The buttons' and the moves' way out** (0.1 s to the right).
 - **The bars' slides** (0.2 s in and out) and **the box's fade**.
 - **The transitions** (chosen by id, BTL-097; Studio's two defaults over
-  the map, SSC-101): the battle screen's opening of the reference
-  (the trainers' slides, the sixth generation's VS, the Pokémon sent
-  out), then its other 23 transitions, in batches.
+  the map, SSC-101; the screen's opening, BTL-098): the sixth
+  generation's VS (its layer, the trainer's artwork small then big, gone
+  as it sends out, back at the end; a trainer without artwork shows its
+  `picture`), then its other 23 transitions, in batches.
 - **The experience screen** (the engine's EXP gauge in the player's bar
   until then).
-- **A Pokémon sent out**: its ball's way out (it shows its own ball,
-  closed, until then), with the transitions.
+- **A Pokémon called back** (`go_out`): its ball's way in.
+- **The ally's picture** in a double with an ally trainer, leaving with
+  the player's.
 - **The trainer's picture**: its slide in Studio's look, with the
   transitions (each of the reference's has its own).
 - **The bag in battle**, and **the last item used**: the reference's X

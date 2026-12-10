@@ -137,6 +137,12 @@ func _watch_picture() -> Array:
 	_world.opened = func(screen: WgBattleScreen) -> void:
 		var sprite := screen.get_node(screen.trainer_pictures[0]) as Sprite2D
 		seen.append([sprite.visible, sprite.modulate == Color.BLACK])
+		# Once the screen came from black: sliding in, black.
+		screen.ticked.connect(
+			func(_seconds: float) -> void:
+				if seen.size() == 1 and sprite.visible:
+					seen.append(["in", sprite.modulate == Color.BLACK])
+		)
 		screen.said.connect(
 			func(text: String) -> void:
 				if text != "A critical hit!":
@@ -158,8 +164,10 @@ func test_its_picture_comes_says_its_challenge_leaves_and_comes_back_once_beaten
 		assert_array(seen)
 		. is_equal(
 			[
-				# Sliding in, black.
-				[true, true],
+				# Unseen as the screen comes from black, then sliding in,
+				# black.
+				[false, false],
+				["in", true],
 				["You are challenged by Youngster Joey!", true, true],
 				["Youngster Joey sent out Flamon!", false, false],
 				["Go! Plainmon!", false, false],

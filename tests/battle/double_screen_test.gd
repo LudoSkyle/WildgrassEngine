@@ -40,8 +40,20 @@ func after_test() -> void:
 	_world.cleanup()
 
 
-## Records what the screen shows as the player picks and as their two come.
+## Records what the screen shows as the player picks and as their two come;
+## once both of the player's are out, as `out`.
 func _watch(screen: WgBattleScreen) -> void:
+	screen.ticked.connect(
+		func(_seconds: float) -> void:
+			if not _places.has("out 0") and screen._bar(0).visible and screen._bar(2).visible:
+				for slot in 4:
+					_places["out %d" % slot] = [
+						screen._picture(slot).visible,
+						screen._picture(slot).position,
+						screen._bar(slot).visible,
+						screen._bar(slot).position
+					]
+	)
 	screen.picked.connect(
 		func(index: int) -> void:
 			var prompt := screen.get_node(screen.prompt) as Label
@@ -128,14 +140,14 @@ func test_both_wild_foes_slide_in_together_each_place_the_reference_s() -> void:
 	screen.free()
 	# The two foes came in together: both shown as the first words are
 	# said, in one slide's time.
-	assert_float(_places["A wi"]).is_less(WgBattleScreen.INTRO_SLIDE * 1.5)
+	assert_float(_places["A wi"]).is_less(WgBattleScreen._ScreenIntro.SLIDE * 1.5)
 	for slot: int in [1, 3]:
 		assert_array(_places["A wi %d" % slot]).is_equal(
 			[true, screen_places[slot], true, bars[slot]]
 		)
 	for slot: int in [0, 2]:
 		assert_bool(_places["A wi %d" % slot][0]).is_false()
-		assert_array(_places["Go!  %d" % slot]).is_equal(
+		assert_array(_places["out %d" % slot]).is_equal(
 			[true, screen_places[slot], true, bars[slot]]
 		)
 	# The banners clear of the bars.
@@ -338,11 +350,13 @@ func test_the_player_s_bars_lie_under_the_box_seen_between_messages_and_at_y() -
 	var seen := {}
 	_world.opened = func(screen: WgBattleScreen) -> void:
 		var box := screen.get_node(screen.box) as Control
-		screen.said.connect(
-			func(text: String) -> void:
-				if not text.begins_with("Go!"):
+		screen.ticked.connect(
+			func(_seconds: float) -> void:
+				if seen.has("between") or screen.phase != &"playing" or not screen._player_left:
 					return
-				# The box went once the words before were said: both of the
+				if not screen._bar(0).visible or not screen._bar(2).visible:
+					return
+				# The box went once the words were said: both of the
 				# player's bars seen, where the box stands.
 				seen["between"] = [box.visible, screen._bar(0).visible, screen._bar(2).visible]
 				seen["under"] = [
