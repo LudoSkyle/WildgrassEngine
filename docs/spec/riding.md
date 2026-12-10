@@ -284,25 +284,31 @@ again, they are back behind it.
 
 Tests: `tests/ride/ride_look_test.gd::test_the_followers_hide_while_riding_and_show_again_on_foot`
 
-### RID-024 The look shows the ride's sheet, standing its stop one
+### RID-024 The look shows the ride's sheet, a bike standing its stop one
 
-The player's look state is the ride's while it moves, `<ride>_stop` while
-it stands. A missing `_stop` sheet falls back to the ride's (the surf has
-none in the reference), a missing ride's to the walk's.
+The player's look state is the ride's while it surfs or moves on a bike,
+`<ride>_stop` while a bike stands. A missing `_stop` sheet falls back to
+the ride's, a missing ride's to the walk's. Surfing has one state, as
+walking has: a sheet a list set stays while the player swims.
 
 - **Given** a look with `surf`, `bike`, `acro_bike` and `acro_bike_stop`,
   **when** the player surfs, stands on the bike, stands on the Acro Bike,
   steps on it, then gets off, **then** the sheets shown are `surf`,
   `bike`, `acro_bike_stop`, `acro_bike`, `walk`.
 
-Tests: `tests/ride/ride_look_test.gd::test_the_look_shows_the_ride_s_sheet_a_bike_standing_its_stop_one`
+- **Given** a sheet set while surfing, **when** the player swims a step,
+  **then** it stays.
+
+Tests: `tests/ride/ride_look_test.gd::test_the_look_shows_the_ride_s_sheet_a_bike_standing_its_stop_one`,
+`tests/ride/ride_look_test.gd::test_a_sheet_set_while_surfing_stays_as_the_player_swims`
 
 ### RID-025 A ride's music plays instead of each map's until it ends
 
 The audio's `map_role` is the ride: the config's `surf`, `bike` or
 `acro_bike` sound plays instead of each map's music, on each arrival too
 (the reference keeps it across warps). A role with no music the engine
-can play leaves the map's.
+can play changes nothing: the map's, or the music an event played, goes
+on.
 
 **Why** the map's music then, where the reference plays nothing: a game
 with no ride music keeps its map's, as the owner chose.
@@ -310,7 +316,9 @@ with no ride music keeps its map's, as the owner chose.
 - **Given** the surf role set on a map, **when** the player warps, **then**
   the surf music goes on; cleared, the map's plays.
 - **Given** the bike role with a missing sound, **then** each map plays
-  its own.
+  its own; set or cleared over the music an event played, it leaves it.
+- **Given** the surf role, **when** the bike role with a missing sound
+  replaces it, **then** the map's music plays, as cleared.
 - **Given** the role cleared on a map that keeps the music playing,
   **then** the music under the role comes back: the last map's own.
 
@@ -320,4 +328,5 @@ with no ride music keeps its map's, as the owner chose.
 Tests: `tests/ride/ride_look_test.gd::test_the_ride_s_music_role_follows_the_ride`,
 `tests/audio/places_test.gd::test_a_role_s_music_plays_instead_of_each_map_s_until_it_is_cleared`,
 `tests/audio/places_test.gd::test_a_role_with_no_music_the_engine_plays_leaves_the_map_s`,
+`tests/audio/places_test.gd::test_a_role_with_no_music_leaves_the_music_an_event_played`,
 `tests/audio/places_test.gd::test_a_role_cleared_on_a_map_keeping_the_music_gives_back_the_one_under`
