@@ -727,6 +727,33 @@ func test_items_become_the_game_s_their_icons_copied_studio_s_number_kept() -> v
 		assert_str(words).contains(line)
 
 
+func test_a_ball_s_sheet_is_copied_into_the_game_its_path_the_game_s() -> void:
+	for named: Array in [["poke_ball", 4, "ball_1"], ["lost_ball", 6, "ball_9"]]:
+		_world.sandbox.write_json(
+			"Data/Studio/items/%s.json" % named[0],
+			{
+				"klass": "BallItem",
+				"id": named[1],
+				"dbSymbol": named[0],
+				"socket": 3,
+				"spriteFilename": named[2]
+			}
+		)
+	_world.sandbox.write("graphics/ball/ball_1.png", "sheet")
+	var game := _world.sandbox.root + "game/graphics/"
+	_world.sandbox.set_setting("wildgrass/paths/graphics", game)
+	assert_int(_importer.write_items()).is_equal(2)
+	var ball := load(_world.sandbox.root + "items/poke_ball.tres") as WgItem
+	# The game's path, never Studio's project's.
+	assert_str(str(ball.data["ball_sheet"])).is_equal(game + "ball/ball_1.png")
+	assert_str(FileAccess.get_file_as_string(game + "ball/ball_1.png")).is_equal("sheet")
+	var text := FileAccess.get_file_as_string(_world.sandbox.root + "items/poke_ball.tres")
+	assert_str(text).not_contains(_world.sandbox.root + "graphics/")
+	# A sheet Studio has not: none.
+	var lost := load(_world.sandbox.root + "items/lost_ball.tres") as WgItem
+	assert_bool(lost.data.has("ball_sheet")).is_false()
+
+
 func test_a_berry_s_short_name_is_keyed_as_the_item_s_other_texts() -> void:
 	_world.sandbox.write_json(
 		"Data/Studio/items/oran_berry.json",

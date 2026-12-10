@@ -713,18 +713,24 @@ Tests: `tests/studio/data_import_test.gd::test_the_game_reads_them_with_no_studi
 
 ### STU-068 Quests, items and ribbons become the game's, their texts keyed
 
-An item keeps Studio's number and its icon is copied; a berry's short name
-is keyed as its other texts; a ribbon with no title has none.
+An item keeps Studio's number and its icon is copied; a ball's sheet is
+copied into the game's `graphics/ball/`, the item naming the game's path,
+never Studio's project's; a berry's short name is keyed as its other
+texts; a ribbon with no title has none.
 
 - **Given** a quest, **when** imported, **then** its name and description
   are keys and the Pokémon it asks for is kept.
 - **Given** Stardust, **then** its name, plural, pocket, price, number 90
   and copied icon; given HM03, a tech item teaching Surf.
+- **Given** a Poké Ball whose sheet Studio has, **then** the sheet is
+  copied and its path is the game's; a ball whose sheet Studio has not,
+  none.
 - **Given** Studio's 107 ribbons, **then** each is written, the Kalos
   Champion's with its picture, Champion's with no title.
 
 Tests: `tests/studio/data_import_test.gd::test_quests_become_the_game_s_their_texts_keyed_the_pokemon_asked_kept`,
 `tests/studio/data_import_test.gd::test_items_become_the_game_s_their_icons_copied_studio_s_number_kept`,
+`tests/studio/data_import_test.gd::test_a_ball_s_sheet_is_copied_into_the_game_its_path_the_game_s`,
 `tests/studio/data_import_test.gd::test_a_berry_s_short_name_is_keyed_as_the_item_s_other_texts`,
 `tests/studio/data_import_test.gd::test_ribbons_become_the_game_s_their_texts_keyed_an_empty_title_none`
 

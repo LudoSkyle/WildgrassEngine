@@ -117,6 +117,13 @@ func test_a_wild_battle_comes_from_black_the_foe_and_the_player_sliding_in() -> 
 	)
 
 
+func test_the_battle_starts_as_the_screen_runs_its_pokemon_out_under_the_black() -> void:
+	var screen := _wild(null)
+	var seen := _run(screen, 0)
+	assert_float(seen[0]["black"]).is_equal(1.0)
+	assert_array([screen.battle.active(0), screen.battle.active(1)]).not_contains([null])
+
+
 func test_the_player_s_picture_leaves_as_its_pokemon_is_thrown_its_words_said_meanwhile() -> void:
 	var screen := _wild(_two_frames())
 	var seen := _run(screen, 140)

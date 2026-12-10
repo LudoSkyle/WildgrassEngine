@@ -1238,7 +1238,8 @@ first words and at each choice, and goes with the moves.
 
 The ball thrown (BTL-096) is a cell of its item's sheet,
 `graphics/ball/<spriteFilename>` (one column of 32, 64 × 64 each),
-read from the project the first time it shows: on its way, cells 0 to 3;
+copied into the game by the import (STU-068), read the first time it
+shows: on its way, cells 0 to 3;
 opening, 4 and 5; closing, 6 to 14, then 3, closed; each shake 17, 16,
 15, 16, 17, 18, 19, 18, then 17; breaking, 20 to 26; caught, 27 to 31,
 then 17. It neither rocks, sparkles nor dims. A Pokémon sent out
