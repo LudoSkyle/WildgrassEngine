@@ -4,6 +4,8 @@
 ## takes the battle.
 extends RefCounted
 
+const _CenterOfAttention := preload("res://addons/wildgrass/battle/effects/center_of_attention.gd")
+
 ## The kinds the player is asked a target for, when more than one can be.
 const ASKED: Array[StringName] = [
 	&"adjacent_pokemon",
@@ -50,7 +52,8 @@ static func choosable(battle: WgBattle, user: WgBattler, move: WgMove) -> Array[
 ## double), or the ally aimed at. One on every foe, or every Pokémon but the
 ## user: all of them. One target: the one aimed at; a foe fallen, the
 ## other foe standing; the partner fallen, none (never the other side, as
-## the reference). A random foe is drawn among two.
+## the reference). A random foe is drawn among two. A foe aimed at alone
+## may be the center of attention's instead (Follow Me).
 static func targets(
 	battle: WgBattle, user: WgBattler, move: WgMove, side: int, position: int
 ) -> Array[WgBattler]:
@@ -77,14 +80,30 @@ static func targets(
 		return found
 	if kind == &"random_foe" and foes.size() > 1:
 		found.append(foes[battle.random.randi_range(0, foes.size() - 1)])
-		return found
+		return _drawn(battle, user, move, found)
 	var aimed := _aimed(battle, user, side, position)
 	if aimed == null and side == user.side:
 		return found
 	if aimed == null and not foes.is_empty():
 		aimed = foes[0]
-	if aimed != null:
-		found.append(aimed)
+	if aimed == null:
+		return found
+	found.append(aimed)
+	return _drawn(battle, user, move, found)
+
+
+## `found`, one aimed at alone, or the foe drawing `move` to itself
+## (Follow Me, Rage Powder: `effects/center_of_attention.gd`).
+static func _drawn(
+	battle: WgBattle, user: WgBattler, move: WgMove, found: Array[WgBattler]
+) -> Array[WgBattler]:
+	if found[0].side == user.side:
+		return found
+	for foe in battle.foes_of(user):
+		var center := foe.effect(&"center_of_attention") as _CenterOfAttention
+		if center != null and center.draws(battle, user, move):
+			var drawn: Array[WgBattler] = [foe]
+			return drawn
 	return found
 
 

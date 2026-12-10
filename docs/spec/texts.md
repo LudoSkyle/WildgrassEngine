@@ -753,6 +753,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.protected` | {pokemon} protected itself! (a move kept off) | `100019:523` |
 | `wg.battle.braced` | {pokemon} braced itself! | `100019:511` |
 | `wg.battle.endured` | {pokemon} endured the hit! | `100019:514` |
+| `wg.battle.center_of_attention` | {pokemon} became the center of attention! | `100019:670` |
+| `wg.battle.helping_hand` | {pokemon} is ready to help {other}! | `100019:1050` |
 | `wg.battle.quick_guard` | Quick Guard protected {pokemon}! | `100019:800` |
 | `wg.battle.wide_guard` | Wide Guard protected {pokemon}! | `100019:797` |
 | `wg.battle.hurt_by` | {pokemon} is hurt by {move}! | `100019:372` |

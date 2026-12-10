@@ -38,12 +38,17 @@ func proceed(battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgB
 		return false
 	if not deal_damage(battle, user, move, reached):
 		return true
-	# Its added effect drawn for each target (the reference: once for all).
+	# Its added effect drawn for each target (the reference: once for all);
+	# on its user, once for all (step 8).
 	var affected: Array[WgBattler] = []
-	for target in reached:
-		var one: Array[WgBattler] = [target]
-		if effect_working(battle, user, move, one):
-			affected.append(target)
+	if _on_user(user):
+		if effect_working(battle, user, move, reached):
+			affected = reached
+	else:
+		for target in reached:
+			var one: Array[WgBattler] = [target]
+			if effect_working(battle, user, move, one):
+				affected.append(target)
 	# Sheer Force: its statuses and stages taken off (step 6e''a).
 	var taken_off := user.ability == &"sheer_force" and has_added_effect(user, move)
 	if (
@@ -189,7 +194,7 @@ func deal_damage(
 
 
 ## Whether its added effect happens on `targets` (`proceed()` asks for
-## each target alone).
+## each target alone, or once for all when it goes on its user).
 func effect_working(
 	_battle: WgBattle, _user: WgBattler, _move: WgMove, _targets: Array[WgBattler]
 ) -> bool:
@@ -261,6 +266,12 @@ func hit(battle: WgBattle, user: WgBattler, move: WgMove, target: WgBattler, tol
 ## Who gets its status.
 func status_targets(_user: WgBattler, targets: Array[WgBattler]) -> Array[WgBattler]:
 	return targets
+
+
+## True if its added effect goes on its user alone: its stages or its
+## status (`self_stat`, `self_status`).
+func _on_user(user: WgBattler) -> bool:
+	return user in stat_targets(user, []) or user in status_targets(user, [])
 
 
 ## Who gets its stages.

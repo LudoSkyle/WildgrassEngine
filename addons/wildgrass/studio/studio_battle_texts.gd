@@ -73,6 +73,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.protected": "100019:523",
 	"wg.battle.braced": "100019:511",
 	"wg.battle.endured": "100019:514",
+	"wg.battle.center_of_attention": "100019:670",
+	"wg.battle.helping_hand": "100019:1050",
 	"wg.battle.quick_guard": "100019:800",
 	"wg.battle.wide_guard": "100019:797",
 	"wg.battle.hurt_by": "100019:372",
@@ -352,7 +354,7 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"0109(0001)": "item", "ITEM2(0001)": "item"}
 		elif key in ["wg.battle.caught", "wg.battle.dex_added", "wg.battle.nickname"]:
 			all[key] = {"PKNAME(0000)": "pokemon"}
-		elif key == "wg.battle.go.two":
+		elif key == "wg.battle.go.two" or key.begins_with("wg.battle.helping_hand"):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "other"}
 		elif key == "wg.battle.hit_times":
 			all[key] = {"NUM1(0000)": "count", "NUMBRNCH(0000)": "plural"}

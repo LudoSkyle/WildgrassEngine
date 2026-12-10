@@ -145,7 +145,7 @@ This page covers the battles' settings: every field of the `battle` config, the 
 | `spiky_shield_part` | `8` | Spiky Shield: max HP / this |
 | `kings_shield_attack` | `-1` | King's Shield: Attack stages |
 | `bind_turns`, `bind_part` | `[4, 5]`, `8` | binding's turns, max HP / this each turn |
-| `wall_turns`, `light_clay_turns`, `wall_factor` | `5`, `8`, `0.5` | Reflect and Light Screen |
+| `wall_turns`, `light_clay_turns`, `wall_factor`, `double_wall_factor` | `5`, `8`, `0.5`, `2/3` | Reflect and Light Screen; their factor in a double battle |
 | `sport_turns`, `sport_factor` | `5`, `0.5` | Mud Sport and Water Sport |
 | `weather_turns`, `weather_rock_turns` | `5`, `8` | the weather's turns, with its rock held |
 | `terrain_turns`, `terrain_extender_turns`, `terrain_boost` | `5`, `8`, `1.5` | the terrain |
