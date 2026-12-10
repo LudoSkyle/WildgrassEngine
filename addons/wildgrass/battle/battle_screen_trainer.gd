@@ -2,11 +2,16 @@
 ## reference's sixth generation: the VS over the field from the screen's
 ## opening (`WgBattleVs`), each trainer's small artwork sliding in then its
 ## big one shown, which leaves as the trainers send their first out, the VS
-## fading; the big one back at the end; its musics; the party balls of both
-## sides (`WgBattlePartyBalls`). Each takes the screen.
+## fading; the big one back at the end. Its transition id other than 0, as
+## the reference's first games' instead: no VS, each trainer's picture
+## sliding in from the left with the player's from the right, then going
+## right as it sends its first out, and back from the right at the end. Its
+## musics; the party balls of both sides (`WgBattlePartyBalls`). Each takes
+## the screen.
 extends RefCounted
 
 const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
+const _ScreenIntro := preload("res://addons/wildgrass/battle/battle_screen_intro.gd")
 const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
 
 ## The screen, as the reference's.
@@ -32,12 +37,23 @@ const WAIT := 0.3
 const RETURN := 0.4
 ## A trainer's `picture` in place of its artworks stands on the box.
 const ON_BOX := 188.0
+## As the first games': where a trainer's picture's feet stand, alone or
+## the first of two, the second `NEXT` from it; it goes right in
+## `FIRST_LEAVE`, its width off the screen; it comes back at the end from
+## `FIRST_BACK` right of its place in `FIRST_RETURN`, a pixel at a time.
+const FIRST_AT := Vector2(242, 108)
+const FIRST_AT_TWO := Vector2(202, 103)
+const NEXT := Vector2(60, 10)
+const FIRST_LEAVE := 0.8
+const FIRST_BACK := 160.0
+const FIRST_RETURN := 0.5
 
 
-## In a trainer's battle, the VS shown and each trainer's artworks held:
-## the small ones left of the screen, the big ones at their places, unseen;
-## none in a wild battle. The party balls (`WgBattlePartyBalls`, the
-## screen's `PartyBalls` or the engine's) ready.
+## In a trainer's battle on the VS, the VS shown and each trainer's
+## artworks held: the small ones left of the screen, the big ones at their
+## places, unseen. As the first games', no VS, each trainer's picture
+## `SLIDE_X` left of its place. None in a wild battle. The party balls
+## (`WgBattlePartyBalls`, the screen's `PartyBalls` or the engine's) ready.
 static func setup(screen: WgBattleScreen) -> void:
 	var drawn := screen.get_node_or_null(^"PartyBalls") as WgBattlePartyBalls
 	if drawn == null:
@@ -46,6 +62,9 @@ static func setup(screen: WgBattleScreen) -> void:
 		screen.add_child(drawn)
 	drawn.begin(screen)
 	var trainers := screen.battle.setup.trainers
+	if not trainers.is_empty() and not _ScreenIntro.on_vs(screen.battle):
+		_first_games(screen)
+		return
 	var vs := screen.get_node_or_null(screen.vs) as WgBattleVs
 	if vs != null:
 		vs.visible = not trainers.is_empty()
@@ -73,6 +92,34 @@ static func setup(screen: WgBattleScreen) -> void:
 			sprite.position = Vector2(places[index], _ground(trainer))
 
 
+static func _first_games(screen: WgBattleScreen) -> void:
+	var vs := screen.get_node_or_null(screen.vs) as CanvasItem
+	if vs != null:
+		vs.visible = false
+	var trainers := screen.battle.setup.trainers
+	var places := first_places(trainers.size())
+	for index in places.size():
+		var sprite := _sprite(screen, index)
+		if sprite == null:
+			continue
+		var texture := trainers[index].picture
+		sprite.texture = texture
+		sprite.visible = texture != null
+		sprite.centered = false
+		sprite.modulate.a = 1.0
+		var size := texture.get_size() if texture != null else Vector2.ZERO
+		sprite.offset = Vector2(-size.x / 2.0, -size.y)
+		sprite.position = places[index] - Vector2(_ScreenIntro.SLIDE_X, 0.0)
+
+
+## Where the trainers' pictures stand as the first games': one, or two
+## side by side.
+static func first_places(count: int) -> Array[Vector2]:
+	if count < 2:
+		return [FIRST_AT]
+	return [FIRST_AT_TWO, FIRST_AT_TWO + NEXT]
+
+
 ## Draws the VS at the screen's clock while it shows.
 static func update(screen: WgBattleScreen) -> void:
 	var vs := screen.get_node_or_null(screen.vs) as WgBattleVs
@@ -93,6 +140,9 @@ static func positions(count: int) -> Array[float]:
 ## sliding in, then the big ones shown; `out`, the big ones aside then
 ## gone, the VS fading; `back`, the big ones coming back.
 static func move(screen: WgBattleScreen, what: StringName) -> void:
+	if not _ScreenIntro.on_vs(screen.battle):
+		await _move_first_games(screen, what)
+		return
 	var trainers := screen.battle.setup.trainers
 	var places := positions(trainers.size())
 	var bigs: Array[Sprite2D] = []
@@ -123,6 +173,41 @@ static func move(screen: WgBattleScreen, what: StringName) -> void:
 			await screen._wait(WAIT)
 			await _move(screen, bigs, places, RETURN, GONE, -BACK, 0.0, 1.0)
 			await _move(screen, bigs, places, RETURN, -BACK, 0.0, 1.0, 1.0)
+
+
+## `move` as the first games': `in`, the trainers' pictures and the
+## player's sliding in; `out`, the trainers' going right, each its width off
+## the screen; `back`, coming back from the right.
+static func _move_first_games(screen: WgBattleScreen, what: StringName) -> void:
+	var places := first_places(screen.battle.setup.trainers.size())
+	var shown: Array[Sprite2D] = []
+	var at: Array[Vector2] = []
+	for index in places.size():
+		var sprite := _sprite(screen, index)
+		if sprite != null:
+			shown.append(sprite)
+			at.append(places[index])
+	match what:
+		&"in":
+			await _ScreenIntro.slide_sides(screen, shown, at)
+		&"out":
+			var from: Array[float] = []
+			for sprite in shown:
+				from.append(sprite.position.x)
+			await screen._animate(
+				FIRST_LEAVE,
+				func(t: float) -> void:
+					for index in shown.size():
+						var width := -2.0 * shown[index].offset.x
+						shown[index].position.x = lerpf(from[index], SCREEN.x + width, t)
+			)
+		&"back":
+			await screen._animate(
+				FIRST_RETURN,
+				func(t: float) -> void:
+					for index in shown.size():
+						shown[index].position.x = floorf(at[index].x + FIRST_BACK * (1.0 - t))
+			)
 
 
 static func _slide_in(screen: WgBattleScreen, vs: WgBattleVs, places: Array[float]) -> void:

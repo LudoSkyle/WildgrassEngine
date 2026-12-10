@@ -688,7 +688,8 @@ Tests: `tests/battle/double_trainers_test.gd::test_lost_each_one_s_words`
 ### TRN-058 On the screen, two trainers stand at the screen's thirds
 
 As the reference's VS (BTL-100). A lone trainer, even fighting double,
-stands in the middle.
+stands in the middle. A battle opening as the first games' places them
+as the reference's (BTL-103).
 
 - **Given** Amy with Lou, **when** they challenge, **then** both pictures
   stand at x 106 and 212, the words heard, their two sent-out lines in
