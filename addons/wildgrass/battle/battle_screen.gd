@@ -33,6 +33,7 @@ const _ScreenBanner := preload("res://addons/wildgrass/battle/battle_screen_bann
 const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
 const _ScreenChoice := preload("res://addons/wildgrass/battle/battle_screen_choice.gd")
 const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
+const _ScreenDescription := preload("res://addons/wildgrass/battle/battle_screen_description.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const INTRO_SLIDE := 0.8
@@ -122,6 +123,10 @@ const SPARKLE_DOTS := 6
 	^"Box/Targets/Foe1", ^"Box/Targets/Foe2", ^"Box/Targets/Own1", ^"Box/Targets/Own2"
 ]
 @export var target_cursor: NodePath = ^"Box/Targets/Cursor"
+## The chosen move's description (step 9), over the screen: its `Name`,
+## `Type`, `Category`, `Power`, `Accuracy`, `Pp` and `Text` labels. None:
+## the buzzer.
+@export var description: NodePath = ^"Description"
 
 @export_group("Texts")
 @export var menu_texts: Array[String] = [
@@ -131,6 +136,19 @@ const SPARKLE_DOTS := 6
 @export var what_will_text := "wg.battle.what_will"
 ## `{pp}`, `{max}`: shown over the move's type.
 @export var pp_text := "wg.battle.pp"
+## The move's description (step 9): its type's, category's, power's and
+## accuracy's words, the word for none (its PP: `pp_text`); each
+## category's.
+@export var description_texts: Array[String] = [
+	"wg.summary.type",
+	"wg.summary.category",
+	"wg.summary.power",
+	"wg.summary.accuracy",
+	"wg.summary.none",
+]
+@export var category_texts: Array[String] = [
+	"wg.summary.physical", "wg.summary.special", "wg.summary.status"
+]
 ## Said once the player lost, unless the battle may be lost: `{player}`;
 ## `{money}` too, the money lost (step 3).
 @export var lost_texts: Array[String] = [
@@ -204,7 +222,8 @@ var lose_money := Callable()
 ## A defeat sends the player away: the screen stays black for it.
 var sent_away := false
 ## What it waits for: `playing` (nothing), `message` (Confirm, or time),
-## `menu` or `moves` (the player's choice).
+## `menu`, `moves` or `targets` (the player's choice), `description` (a
+## move's, over the moves).
 var phase: StringName = &"playing"
 ## True: plays `fast_factor` times faster, as the fast key held.
 var fast := false
@@ -326,6 +345,7 @@ func advance(delta: float) -> void:
 	clock += seconds
 	_tint()
 	_ScreenBanner.update(self)
+	_ScreenDescription.update(self, seconds)
 	ticked.emit(seconds)
 
 
@@ -768,7 +788,7 @@ func _on_input(event: InputEvent) -> bool:
 		&"message":
 			if dialogue.is_action(event, "confirm"):
 				_confirmed = true
-		&"menu", &"moves", &"targets":
+		&"menu", &"moves", &"targets", &"description":
 			_ScreenChoice.input(self, event)
 	return true
 
@@ -848,6 +868,12 @@ func _set_picture(slot: int, texture: Texture2D) -> void:
 ## The chosen move's cursor, PP and type.
 func _show_move(own: WgBattler) -> void:
 	_ScreenChoice.show_move(self, own)
+
+
+## `move`'s name, type, category, power, accuracy, PP and description on
+## the `description` panel.
+func _show_description(move: WgMove) -> void:
+	_ScreenDescription.write(self, move)
 
 
 ## The targets of `move` the player may choose (`_targets`), on the box's

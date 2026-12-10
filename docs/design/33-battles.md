@@ -16,13 +16,15 @@ The engine's look stays the main games' single screen (decision 5). Step
 9 brings Studio's, its pictures read from the sample. Built:
 `WgStudioBattleScreen` draws the box, the bars (the EXP gauge across its
 88 pixels), the four buttons, the moves and a double's targets as the
-reference's, "What will {pokemon} do?" unsaid (Studio screens' page,
-SSC-090 to 096); its
+reference's, "What will {pokemon} do?" unsaid, the Y and X buttons and
+X's move description (Studio screens' page, SSC-090 to 097; the
+engine's look has the description too, a plain panel at the reference's
+place with the type and the PP: BTL-094. Why: the engine handles all the
+reference does, and the main games show a move's details in battle too);
+its
 setting goes in the import's message and the wiki's table once nothing
 of the engine's look is left in it. Left:
-- **The buttons' and the moves' way out** (0.1 s to the right) and
-  **the Y and X buttons** (`battle/button_y`, `button_x`, with the last
-  item).
+- **The buttons' and the moves' way out** (0.1 s to the right).
 - **The bars' slides** (0.2 s in and out) and **the box's fade**.
 - **The transitions**: Studio's sheets, the wild one's (three white and
   three black flashes, with its picture sheet) and the trainer's slide;

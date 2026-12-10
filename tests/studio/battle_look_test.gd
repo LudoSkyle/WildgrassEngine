@@ -47,6 +47,11 @@ func before_test() -> void:
 		["battle/target_bar_enemy", 131, 53],
 		["battle/target_bar_ally", 131, 53],
 		["battle/target_bar_player", 131, 53],
+		["battle/button_x", 104, 24],
+		["battle/button_y", 104, 24],
+		["battle/description_box", 320, 119],
+		["pokedex/key_short", 160, 80],
+		["skill_categories", 32, 42],
 	]:
 		var path := folder + "%s.png" % picture[0]
 		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
@@ -423,6 +428,9 @@ func test_the_importer_copies_the_battle_screen_s_pictures() -> void:
 				"battlebar_enemy.png",
 				"battlebar_exp.png",
 				"battlebar_fr.png",
+				"button_x.png",
+				"button_y.png",
+				"description_box.png",
 				"pp_box.png",
 				"target_bar_ally.png",
 				"target_bar_enemy.png",
@@ -704,3 +712,171 @@ func test_a_single_move_stays_put_up_or_down() -> void:
 	_world.press("ui_up")
 	assert_int(_world.fake_audio.played.size()).is_equal(played)
 	assert_int(screen._move_at).is_equal(0)
+
+
+## The red of colour `id` of the palette.
+func _red(id: int) -> int:
+	return Image.load_from_file(_world.sandbox.root + "skins/_colors.png").get_pixel(id, 1).r8
+
+
+func _red_of(written: Label) -> int:
+	return written.get_theme_color(&"font_color").r8
+
+
+## A special button: its place, picture, key's cell, word, word's place and
+## colour.
+func _special(button: TextureRect) -> Array:
+	var word := button.get_node(^"Word") as Label
+	var key := button.get_node(^"Key") as TextureRect
+	assert_object((key.texture as AtlasTexture).atlas).is_same(_picture("pokedex/key_short"))
+	return [
+		button.global_position,
+		button.texture,
+		key.position,
+		_region(key),
+		word.text,
+		word.position.x,
+		_red_of(word),
+	]
+
+
+func test_the_y_button_on_the_menu_and_the_x_button_on_the_moves_say_their_keys() -> void:
+	_with_font()
+	var screen := _choosing()
+	screen.advance(0.0)
+	screen.advance(0.1)
+	var info := screen.get_node(String(screen.menu) + "/ButtonY") as TextureRect
+	assert_array(_special(info)).is_equal(
+		[
+			Vector2(2, 188),
+			_picture("battle/button_y"),
+			Vector2(3, 3),
+			Rect2(16, 0, 16, 16),
+			"Information",
+			23.0,
+			_red(10)
+		]
+	)
+	var name_y := (screen.get_node(screen.move_labels[0]).get_node(^"Name") as Label).position.y
+	assert_that((info.get_node(^"Word") as Label).position.y).is_equal(name_y - 2)
+	_world.press("ui_accept")
+	screen.advance(0.0)
+	screen.advance(0.1)
+	var description := screen.get_node(String(screen.moves_panel) + "/ButtonX") as TextureRect
+	assert_array(_special(description)).is_equal(
+		[
+			Vector2(12, 214),
+			_picture("battle/button_x"),
+			Vector2(3, 3),
+			Rect2(16, 32, 16, 16),
+			"Description",
+			23.0,
+			_red(10)
+		]
+	)
+
+
+func test_the_description_over_the_bars_the_move_s_words_where_the_reference_writes_them() -> void:
+	_with_font()
+	var screen := _choosing(false, [&"ember"])
+	var ember: WgMove = _world.moves.find(&"ember")
+	ember.description = "Small flames that may burn the target, and some more words to wrap."
+	ember.category = WgMove.Category.SPECIAL
+	_world.press("ui_accept")
+	_world.press("ui_focus_next")
+	assert_str(screen.phase).is_equal(&"description")
+	var panel := screen.get_node(screen.description) as Control
+	assert_int(panel.get_index()).is_equal(screen.get_child_count() - 1)
+	assert_bool(screen._bar(0).visible).is_true()
+	screen.advance(0.05)
+	assert_float(panel.modulate.a).is_equal_approx(0.5, 0.001)
+	screen.advance(0.05)
+	var background := panel.get_node(^"Background") as TextureRect
+	assert_object(background.texture).is_same(_picture("battle/background"))
+	assert_that(background.global_position).is_equal(Vector2.ZERO)
+	var box := panel.get_node(^"Box") as TextureRect
+	assert_object(box.texture).is_same(_picture("battle/description_box"))
+	assert_that(box.global_position).is_equal(Vector2(0, 61))
+	var labels := {}
+	for part: String in [
+		"Name", "PowerWord", "Power", "AccuracyWord", "Accuracy", "Text", "CategoryWord"
+	]:
+		labels[part] = panel.get_node(part) as Label
+	(
+		assert_array(labels.values().map(func(written: Label) -> String: return written.text))
+		. is_equal(
+			[
+				"Ember",
+				"Power",
+				"40",
+				"Accuracy",
+				"100",
+				Text.wrapped(_look(), ember.description, 284),
+				"Category"
+			]
+		)
+	)
+	assert_str((labels["Text"] as Label).text).contains("\n")
+	(
+		assert_array(labels.values().map(func(written: Label) -> int: return _red_of(written)))
+		. is_equal([_red(0), _red(10), _red(0), _red(10), _red(0), _red(0), _red(10)])
+	)
+	var name_y: float = (labels["Name"] as Label).position.y
+	(
+		assert_array(
+			labels.values().map(
+				func(written: Label) -> Vector2: return written.position - Vector2(0, name_y)
+			)
+		)
+		. is_equal(
+			[
+				Vector2(14, 0),
+				Vector2(133, 0),
+				Vector2(150, 0),
+				Vector2(229, 0),
+				Vector2(246, 0),
+				Vector2(14, 21),
+				Vector2(117, 75)
+			]
+		)
+	)
+	for value: String in ["Power", "Accuracy"]:
+		var written := labels[value] as Label
+		assert_int(written.horizontal_alignment).is_equal(HORIZONTAL_ALIGNMENT_RIGHT)
+		assert_that(written.size.x).is_equal(60.0)
+	assert_that((labels["Text"] as Label).size.x).is_equal(284.0)
+	var menu_name := screen.get_node(screen.move_labels[0]).get_node(^"Name") as Label
+	assert_that(name_y - 74).is_equal(menu_name.global_position.y - 211 - 6)
+	var category := panel.get_node(^"Category") as TextureRect
+	assert_that(category.position).is_equal(Vector2(175, 150))
+	assert_object((category.texture as AtlasTexture).atlas).is_same(_picture("skill_categories"))
+	assert_that(_region(category)).is_equal(Rect2(0, 14, 32, 14))
+	_world.press("ui_focus_next")
+	assert_str(screen.phase).is_equal(&"moves")
+	assert_bool(screen._node(screen.box).visible).is_true()
+	screen.advance(0.1)
+	assert_bool(panel.visible).is_false()
+
+
+func test_the_description_is_unseen_as_the_battle_begins() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 30)])
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	var screen := (
+		_world.screens.open(&"battle", {"battle": battle, "player": "Red"}) as WgStudioBattleScreen
+	)
+	screen.run()
+	screen.advance(0.05)
+	assert_bool((screen.get_node(screen.description) as Control).visible).is_false()
+
+
+func test_a_move_of_no_power_nor_accuracy_shows_none_on_studio_s_description() -> void:
+	var screen := _choosing()
+	var tackle: WgMove = _world.moves.find(&"tackle")
+	tackle.power = 0
+	tackle.accuracy = 0
+	tackle.category = WgMove.Category.STATUS
+	_world.press("ui_accept")
+	_world.press("ui_focus_next")
+	var panel := screen.get_node(screen.description)
+	assert_array([_text_of(panel, "Power"), _text_of(panel, "Accuracy")]).is_equal(["---", "---"])
+	assert_that(_region(panel.get_node(^"Category") as TextureRect)).is_equal(Rect2(0, 28, 32, 14))

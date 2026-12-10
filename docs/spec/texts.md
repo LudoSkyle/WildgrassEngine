@@ -602,6 +602,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.target.no_effect` | No effect (a target's line, by the move's efficiency on it) | `8999:24` |
 | `wg.battle.target.not_very_effective` | Not very effective (a target's line, by the move's efficiency on it) | `8999:25` |
 | `wg.battle.target.effective` | Effective (a target's line, by the move's efficiency on it) | `8999:22` |
+| `wg.battle.button.information` | Information (Studio's Y button on the menu: the player's bars) | — |
+| `wg.battle.button.description` | Description (Studio's X button on the moves: the move's description) | — |
 | `wg.battle.lost.no_more` | {player} has no more Pokémon that can fight! | `100018:56` |
 | `wg.battle.lost.dropped` | {player} panicked and dropped ${money}... | `100018:57` |
 | `wg.battle.lost.blacked_out` | {player} blacked out! | `100018:59` |

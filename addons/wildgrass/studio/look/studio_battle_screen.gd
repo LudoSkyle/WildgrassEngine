@@ -17,6 +17,7 @@ const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Bar := preload("res://addons/wildgrass/studio/look/studio_battle_bar.gd")
 const _Choices := preload("res://addons/wildgrass/studio/look/studio_battle_choices.gd")
+const _Description := preload("res://addons/wildgrass/studio/look/studio_battle_description.gd")
 
 ## The message window, the `message_box` skin cut by the reference's
 ## builder for it, across the bottom; its text 16 in and 10 down, two
@@ -67,6 +68,11 @@ const PICTURES: Array[String] = [
 	"battle/target_bar_enemy",
 	"battle/target_bar_ally",
 	"battle/target_bar_player",
+	"battle/button_x",
+	"battle/button_y",
+	"battle/description_box",
+	"pokedex/key_short",
+	"skill_categories",
 ]
 
 @export_group("Studio texts")
@@ -78,6 +84,10 @@ const PICTURES: Array[String] = [
 	"wg.battle.target.not_very_effective",
 	"wg.battle.target.effective",
 ]
+## The Y button's word on the menu (the player's bars), the X button's on
+## the moves (the move's description).
+@export
+var button_texts: Array[String] = ["wg.battle.button.information", "wg.battle.button.description"]
 
 var look: WgStudioLookConfig
 
@@ -178,6 +188,10 @@ func _show_targets(move: WgMove) -> void:
 	_Choices.show_targets(self, move)
 
 
+func _show_description(move: WgMove) -> void:
+	_Description.show(self, move)
+
+
 ## Builds Studio's box, buttons and bars in place of the engine's, under
 ## the same names.
 func _build() -> void:
@@ -228,6 +242,7 @@ func _build() -> void:
 		made.setup(_frame, services.pokedex)
 		add_child(made)
 		move_child(made, at)
+	_Description.build(self)
 
 
 ## The message window behind `written`, over the bottom of the screen.

@@ -7,6 +7,7 @@ extends RefCounted
 const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
 const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
 const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
+const _ScreenDescription := preload("res://addons/wildgrass/battle/battle_screen_description.gd")
 
 ## The target places in the box's 2×2 grid, by place: the foes on top, the
 ## player's side below, each left to right as they stand.
@@ -108,11 +109,7 @@ static func show_move(screen: WgBattleScreen, own: WgBattler) -> void:
 		own.moves[screen._move_at] if screen._move_at < own.moves.size() else null
 	)
 	var move: WgMove = screen._find_move(slot.move) if slot != null else null
-	var type := ""
-	if move != null and not move.type.is_empty():
-		var types := screen.types
-		var found: Variant = types.find(move.type) if types != null else null
-		type = screen._label(found.name) if found is WgType else String(move.type)
+	var type := type_name(screen, move) if move != null else ""
 	screen._set_text(
 		screen.move_info,
 		(
@@ -121,6 +118,13 @@ static func show_move(screen: WgBattleScreen, own: WgBattler) -> void:
 			else ""
 		)
 	)
+
+
+## The name of `move`'s type, its id if the game does not know it.
+static func type_name(screen: WgBattleScreen, move: WgMove) -> String:
+	var types := screen.types
+	var found: Variant = types.find(move.type) if types != null else null
+	return screen._label(found.name) if found is WgType else String(move.type)
 
 
 ## The target of `own`'s move `index`, `[side, position]`; [] if
@@ -205,7 +209,10 @@ static func input(screen: WgBattleScreen, event: InputEvent) -> void:
 				screen.picked.emit(-1)
 			elif _moved(screen, event, &"menu"):
 				screen._show_cursor(screen.menu_cursor, screen.menu_labels, screen._menu_at)
-		&"moves":
+		&"moves", &"description":
+			# The description's key, or the description shown: no more.
+			if _ScreenDescription.input(screen, event):
+				return
 			var own := screen._choosing
 			if confirm:
 				screen._sound(&"confirm")

@@ -1090,7 +1090,7 @@ import copies the pictures under `interface/battle/` it draws.
 - **Given** the look prepared, **when** a battle opens, **then** nothing
   more read.
 - **Given** a Studio project, **when** the look is imported, **then** its
-  eighteen battle pictures copied.
+  twenty-one battle pictures copied.
 
 Tests: `tests/studio/battle_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
 `tests/studio/battle_look_test.gd::test_the_importer_copies_the_battle_screen_s_pictures`
@@ -1147,3 +1147,32 @@ and 12 down goes to another in 0.2 s.
 Tests: `tests/studio/battle_look_test.gd::test_the_targets_bars_over_the_background_each_saying_the_move_s_efficiency`,
 `tests/studio/battle_look_test.gd::test_a_fainted_pokemon_s_bar_stands_alone_an_empty_place_shows_nothing`,
 `tests/studio/battle_look_test.gd::test_a_partner_trainer_s_pokemon_has_the_ally_s_target_bar`
+
+### SSC-097 The Y and X buttons say their keys; X's description lies over the bars as the reference writes it
+
+On the menu, `battle/button_y` at (2, 188), "Information"; on the moves,
+`battle/button_x` at (12, 214), "Description": each with its key's cell
+of `pokedex/key_short` at (3, 3) (Y's, X's) and its word at (23, 4) in
+colour 10, sliding in with its panel. The description (BTL-094) is drawn
+over everything, the bars too: `battle/background`, then
+`battle/description_box` at (0, 61); the move's name at (14, 74); "Power"
+at (133, 74), its value ending at x 210; "Accuracy" at (229, 74), its
+value ending at x 306; the description at (14, 95), wrapped on 284;
+"Category" at (117, 149) and the category's row of `skill_categories` at
+(175, 150). The words in colour 10, the rest in colour 0.
+
+- **Given** the menu, **then** the Y button at (2, 188) with Y's key and
+  "Information"; on the moves, the X button at (12, 214) with X's key and
+  "Description".
+- **Given** Ember, a special move, **when** X is pressed, **then** the
+  panel over the player's bar, half seen 0.05 s later; its words where
+  the reference writes them, its description on more than one line, the
+  special row of `skill_categories`; X takes it away.
+- **Given** a status move of no power nor accuracy, **then** "---" for
+  each, the status row.
+- **Given** a battle beginning, **then** the description unseen.
+
+Tests: `tests/studio/battle_look_test.gd::test_the_y_button_on_the_menu_and_the_x_button_on_the_moves_say_their_keys`,
+`tests/studio/battle_look_test.gd::test_the_description_over_the_bars_the_move_s_words_where_the_reference_writes_them`,
+`tests/studio/battle_look_test.gd::test_a_move_of_no_power_nor_accuracy_shows_none_on_studio_s_description`,
+`tests/studio/battle_look_test.gd::test_the_description_is_unseen_as_the_battle_begins`
