@@ -6,7 +6,8 @@
 ## (`transitions/rby_wild`, 10 × 3 cells) over the whole screen, then
 ## black; its second and fourth games' are the same with their own sheet;
 ## its third and fourth games' flash the same, then the map splits in
-## lines going either way.
+## lines going either way, or, in a cave, a picture goes black as its
+## pixels say, the fourth games' map zooming meanwhile.
 ## A trainer's default is the reference's first games': the screen going
 ## black a cell of `transitions/rby_trainer` at a time, as each cell's
 ## red and green say, then black; its id 0, the sixth generation's: the
@@ -18,6 +19,7 @@ extends WgBattleTransition
 
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Split := preload("res://addons/wildgrass/studio/look/studio_transition_split.gd")
+const _Cave := preload("res://addons/wildgrass/studio/look/studio_transition_cave.gd")
 
 ## A wild battle's default, and a trainer's.
 const WILD := &"first_wild"
@@ -31,6 +33,8 @@ const WILD_IDS: Dictionary[int, StringName] = {
 	4: &"diamond_wild",
 	5: &"heartgold_wild",
 	6: &"heartgold_cave_wild",
+	9: &"diamond_cave_wild",
+	10: &"ruby_cave_wild",
 }
 const TRAINER_IDS: Dictionary[int, StringName] = {0: &"sixth_trainer"}
 ## The wild ones of a picture sheet, as the first games': their flashes,
@@ -53,6 +57,13 @@ const BLACK_SECONDS := 0.25
 const SPLITS: Dictionary[StringName, int] = {&"ruby_wild": 1, &"diamond_wild": 6}
 const SPLIT_SECONDS := 0.7
 const SPLIT_PICTURE := "transitions/black_screen"
+## The caves' after their flashes: each one's picture and whether its map
+## zooms; how long they take.
+const CAVES: Dictionary[StringName, Array] = {
+	&"ruby_cave_wild": ["transitions/ruby_saphir_wild", false],
+	&"diamond_cave_wild": ["transitions/diamant_perle_wild", true],
+}
+const CAVE_SECONDS := 1.0
 ## The first games' trainer one: its picture, each cell's time to go
 ## black; how long they take; black after.
 const CELLS_PICTURE := "transitions/rby_trainer"
@@ -78,6 +89,7 @@ var _cells: TextureRect
 var _times := PackedFloat32Array()
 var _cells_image: Image
 var _split: _Split
+var _cave: _Cave
 
 
 ## Reads its pictures as the game starts (foundation: Screens).
@@ -87,6 +99,8 @@ static func _prepare(services: WgServices) -> void:
 		_Look.picture(look_config, look_config.interface_folder, sheet[0])
 	_Look.picture(look_config, look_config.interface_folder, CELLS_PICTURE)
 	_Look.picture(look_config, look_config.interface_folder, SPLIT_PICTURE)
+	for cave: Array in CAVES.values():
+		_Look.picture(look_config, look_config.interface_folder, cave[0])
 	for step in TILE_STEPS:
 		_Look.picture(look_config, look_config.interface_folder, TILE_PICTURE % step)
 
@@ -121,6 +135,13 @@ func _on_open(args: Dictionary) -> void:
 		_split.setup(SPLITS[style()], _Look.picture(look, look.interface_folder, SPLIT_PICTURE))
 		add_child(_split)
 		move_child(_split, 0)
+	if CAVES.has(style()):
+		var cave: Array = CAVES[style()]
+		_cave = _Cave.new()
+		_cave.name = "Cave"
+		_cave.setup(_Look.picture(look, look.interface_folder, cave[0]), cave[1])
+		add_child(_cave)
+		move_child(_cave, 0)
 	for step in TILE_STEPS:
 		_tile_pictures.append(_Look.picture(look, look.interface_folder, TILE_PICTURE % step))
 	_tiles = Control.new()
@@ -183,9 +204,13 @@ func length() -> float:
 	return FLASH_SECONDS + _cells_seconds() + BLACK_SECONDS
 
 
-## How long its sheet's cells, or its split, play.
+## How long its sheet's cells, its split or its cave's picture play.
 func _cells_seconds() -> float:
-	return SPLIT_SECONDS if SPLITS.has(style()) else SHEETS[style()][1]
+	if SPLITS.has(style()):
+		return SPLIT_SECONDS
+	if CAVES.has(style()):
+		return CAVE_SECONDS
+	return SHEETS[style()][1]
 
 
 func draw_at(seconds: float) -> void:
@@ -208,6 +233,8 @@ func draw_at(seconds: float) -> void:
 	_sheet.visible = seconds >= FLASH_SECONDS
 	if _split != null:
 		_split.visible = seconds >= FLASH_SECONDS
+	if _cave != null:
+		_cave.visible = seconds >= FLASH_SECONDS
 	if seconds < FLASH_SECONDS:
 		var wave := sin(seconds / FLASH_SECONDS * FLASH_HALVES / 2.0 * TAU)
 		var lit := 1.0 if wave > 0.0 else 0.0
@@ -216,6 +243,9 @@ func draw_at(seconds: float) -> void:
 	shown.color = Color(0, 0, 0, 1.0 if seconds >= FLASH_SECONDS + _cells_seconds() else 0.0)
 	if _split != null:
 		_split.show_at(minf((seconds - FLASH_SECONDS) / SPLIT_SECONDS, 1.0))
+		return
+	if _cave != null:
+		_cave.show_at(minf((seconds - FLASH_SECONDS) / CAVE_SECONDS, 1.0))
 		return
 	var cells := SHEET_CELLS.x * SHEET_CELLS.y
 	var at := mini(int((seconds - FLASH_SECONDS) / _cells_seconds() * cells), cells - 1)

@@ -49,8 +49,8 @@ nothing of the engine's look is left in it. Left:
 - **The bars' slides** (0.2 s in and out) and **the box's fade**.
 - **The transitions** (chosen by id, BTL-097; Studio's two defaults over
   the map, SSC-101; the screen's opening, BTL-098; the VS, BTL-100):
-  its other 16 transitions, in batches (wild ids 1 to 6 and trainer id
-  2, a trainer's default, done, SSC-101).
+  its other 14 transitions, in batches (wild ids 1 to 6, 9 and 10 and
+  trainer id 2, a trainer's default, done, SSC-101).
 - **The experience screen** (the engine's EXP gauge in the player's bar
   until then).
 - **The bag in battle**, and **the last item used**: the reference's X

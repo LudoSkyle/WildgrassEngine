@@ -3,7 +3,8 @@ extends GdUnitTestSuite
 # Studio's transition into a battle (feature 33, step 9), drawn over the
 # map as the reference's, by its id: the first games' wild one, its second
 # and fourth games' with their own sheet, its third and fourth games' map
-# split in lines; the first games' trainer one,
+# split in lines, their caves' pictures going black; the first games'
+# trainer one,
 # the sixth generation's; an id it does not know, its kind's default.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
@@ -45,6 +46,8 @@ func before_test() -> void:
 	cells.set_pixel(3, 0, Color8(64, 0, 0))
 	cells.save_png(folder + "rby_trainer.png")
 	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(folder + "black_screen.png")
+	Image.create(512, 384, false, Image.FORMAT_RGBA8).save_png(folder + "ruby_saphir_wild.png")
+	Image.create(512, 512, false, Image.FORMAT_RGBA8).save_png(folder + "diamant_perle_wild.png")
 	_world.screens.set_scene(&"battle_transition", SCENE)
 
 
@@ -82,6 +85,8 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 		[&"wild", 4],
 		[&"wild", 5],
 		[&"wild", 6],
+		[&"wild", 9],
+		[&"wild", 10],
 		[&"wild", 99],
 		[&"trainer", 0],
 		[&"trainer", 2],
@@ -99,6 +104,8 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 			[&"diamond_wild", 2.45],
 			[&"heartgold_wild", 3.25],
 			[&"heartgold_cave_wild", 3.25],
+			[&"diamond_cave_wild", 2.75],
+			[&"ruby_cave_wild", 2.75],
 			[&"first_wild", 2.25],
 			[&"sixth_trainer", 1.2],
 			[&"first_trainer", 3.0],
@@ -252,6 +259,59 @@ func test_the_third_and_fourth_games_wild_ones_split_the_map_in_lines() -> void:
 	transition.close()
 
 
+func test_the_third_and_fourth_games_cave_ones_go_black_as_their_picture_says() -> void:
+	var caves := []
+	for id: int in [10, 9]:
+		var transition := _opened(&"wild", id)
+		var cave := transition.get_node(^"Cave") as Control
+		var fade := cave.get_node(^"Fade") as TextureRect
+		caves.append([fade.texture, fade.position, fade.size, cave.has_node(^"Zoom")])
+		transition.close()
+	# Each picture the screen's width, in its middle; the fourth games' map
+	# zooming.
+	(
+		assert_array(caves)
+		. is_equal(
+			[
+				[_picture("transitions/ruby_saphir_wild"), Vector2(0, 0), Vector2(320, 240), false],
+				[
+					_picture("transitions/diamant_perle_wild"),
+					Vector2(0, -40),
+					Vector2(320, 320),
+					true
+				],
+			]
+		)
+	)
+	var transition := _opened(&"wild", 9)
+	var cave := transition.get_node(^"Cave") as Control
+	assert_int(cave.get_index()).is_less(transition.get_node(transition.veil).get_index())
+	var zoom := cave.get_node(^"Zoom") as ColorRect
+	assert_int(zoom.get_index()).is_less(cave.get_node(^"Fade").get_index())
+	assert_vector(zoom.size).is_equal(Vector2(320, 240))
+	var drawn := func() -> Array:
+		return [
+			(
+				((cave.get_node(^"Fade") as TextureRect).material as ShaderMaterial)
+				. get_shader_parameter(&"t")
+			),
+			(zoom.material as ShaderMaterial).get_shader_parameter(&"zoom"),
+		]
+	# Unseen while it flashes; then 0 to 1, the map once to three times, in
+	# 1 s; then black 0.25 s.
+	transition.draw_at(1.4)
+	assert_bool(cave.visible).is_false()
+	transition.draw_at(1.5 + 0.5)
+	assert_array([cave.visible, drawn.call(), _veil(transition).a]).is_equal(
+		[true, [0.5, 2.0], 0.0]
+	)
+	transition.draw_at(2.5)
+	assert_array([drawn.call(), _veil(transition)]).is_equal([[1.0, 3.0], Color(0, 0, 0, 1)])
+	transition.draw_at(2.75)
+	assert_array(drawn.call()).is_equal([1.0, 3.0])
+	transition.close()
+
+
 func test_the_first_games_trainer_one_goes_black_a_cell_at_a_time() -> void:
 	var transition := _opened(&"trainer", 2)
 	var cells := transition.get_node(^"Cells") as TextureRect
@@ -292,7 +352,9 @@ func test_without_its_pictures_it_still_goes_black() -> void:
 	var folder := _world.sandbox.root + "graphics/interface/transitions/"
 	for file in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder + file)
-	for chosen: Array in [[&"wild", 0], [&"wild", 3], [&"trainer", 0], [&"trainer", 2]]:
+	for chosen: Array in [
+		[&"wild", 0], [&"wild", 3], [&"wild", 10], [&"trainer", 0], [&"trainer", 2]
+	]:
 		var kind: StringName = chosen[0]
 		var transition := _opened(kind, chosen[1])
 		var run := func() -> void: await transition.run()
@@ -328,6 +390,8 @@ func test_its_pictures_are_read_as_the_game_starts() -> void:
 		"heartgold_soulsilver_cave_wild",
 		"rby_trainer",
 		"black_screen",
+		"ruby_saphir_wild",
+		"diamant_perle_wild",
 		"black_out00",
 		"black_out01",
 		"black_out02",
@@ -368,7 +432,8 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 		)
 	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(sample + "black_screen.png")
 	DirAccess.make_dir_recursive_absolute(sample + "shaders")
-	Image.create(40, 30, false, Image.FORMAT_RGB8).save_png(sample + "shaders/rby_trainer.png")
+	for shaded: String in ["rby_trainer", "ruby_saphir_wild", "diamant_perle_wild"]:
+		Image.create(40, 30, false, Image.FORMAT_RGB8).save_png(sample + "shaders/%s.png" % shaded)
 	for vs_picture: String in ["battle_bg", "battle_deg", "battle_halo1", "battle_halo2"]:
 		Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(sample + vs_picture + ".png")
 	var importer := StudioMaps.new(_world.sandbox.root + "Data", _world.sandbox.root + "maps")
@@ -390,6 +455,8 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 				"heartgold_soulsilver_cave_wild.png",
 				"rby_trainer.png",
 				"black_screen.png",
+				"ruby_saphir_wild.png",
+				"diamant_perle_wild.png",
 				"black_out00.png",
 				"black_out01.png",
 				"black_out02.png",
