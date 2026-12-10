@@ -169,6 +169,12 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"transitions/spritesheets/heartgold_soulsilver_cave_wild":
 	"transitions/heartgold_soulsilver_cave_wild",
 	"transitions/shaders/rby_trainer": "transitions/rby_trainer",
+	"transitions/spritesheets/diamant_perle_trainer_01": "transitions/diamant_perle_trainer_01",
+	"transitions/spritesheets/diamant_perle_trainer_02": "transitions/diamant_perle_trainer_02",
+	"transitions/spritesheets/heartgold_soulsilver_trainer_01":
+	"transitions/heartgold_soulsilver_trainer_01",
+	"transitions/spritesheets/heartgold_soulsilver_trainer_02":
+	"transitions/heartgold_soulsilver_trainer_02",
 	"transitions/black_screen": "transitions/black_screen",
 	"transitions/shaders/ruby_saphir_wild": "transitions/ruby_saphir_wild",
 	"transitions/shaders/diamant_perle_wild": "transitions/diamant_perle_wild",

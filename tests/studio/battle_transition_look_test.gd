@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 # split in lines, their caves' pictures going black, the sea's map
 # waving, the fifth generation's pinched then zoomed; the first games'
 # trainer one, its third games' and the Battle Frontier's going black as a cave,
+# its fourth games' a cell grown, turned, then its sheets played,
 # the sixth generation's; an id it does not know, its kind's default.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
@@ -14,6 +15,7 @@ const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const Sea := preload("res://addons/wildgrass/studio/look/studio_transition_sea.gd")
 const Pinch := preload("res://addons/wildgrass/studio/look/studio_transition_pinch.gd")
+const Spin := preload("res://addons/wildgrass/studio/look/studio_transition_spin.gd")
 const SCENE := "res://addons/wildgrass/studio/look/studio_battle_transition.tscn"
 
 var _world: World
@@ -51,6 +53,11 @@ func before_test() -> void:
 	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(folder + "black_screen.png")
 	Image.create(512, 384, false, Image.FORMAT_RGBA8).save_png(folder + "ruby_saphir_wild.png")
 	Image.create(512, 512, false, Image.FORMAT_RGBA8).save_png(folder + "diamant_perle_wild.png")
+	# Diamond's cells 320 × 240, the fourth games' 160 × 120.
+	for sheet: String in ["diamant_perle_trainer_01", "diamant_perle_trainer_02"]:
+		Image.create(960, 960, false, Image.FORMAT_RGBA8).save_png(folder + sheet + ".png")
+	for sheet: String in ["heartgold_soulsilver_trainer_01", "heartgold_soulsilver_trainer_02"]:
+		Image.create(480, 480, false, Image.FORMAT_RGBA8).save_png(folder + sheet + ".png")
 	for shaded: Array in [
 		["ruby_saphir_trainer", 512, 384],
 		["battle_frontier_vertical", 384, 576],
@@ -110,7 +117,9 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 		[&"wild", 12],
 		[&"wild", 99],
 		[&"trainer", 0],
+		[&"trainer", 1],
 		[&"trainer", 2],
+		[&"trainer", 4],
 		[&"trainer", 5],
 		[&"trainer", 6],
 		[&"trainer", 7],
@@ -136,7 +145,9 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 			[&"diamond_sea_wild", 3.25],
 			[&"first_wild", 2.25],
 			[&"sixth_trainer", 1.2],
+			[&"diamond_trainer", 2.15],
 			[&"first_trainer", 3.0],
+			[&"heartgold_trainer", 2.15],
 			[&"ruby_trainer", 2.75],
 			[&"frontier_vertical_trainer", 2.75],
 			[&"frontier_horizontal_trainer", 2.75],
@@ -287,6 +298,103 @@ func test_the_third_and_fourth_games_wild_ones_split_the_map_in_lines() -> void:
 	assert_array([shift.call(), _veil(transition)]).is_equal([1.0, Color(0, 0, 0, 1)])
 	transition.draw_at(2.45)
 	assert_float(shift.call()).is_equal(1.0)
+	transition.close()
+
+
+func test_the_fourth_games_trainer_ones_flash_twice_then_a_cell_grows_turns_and_plays() -> void:
+	var transition := _opened(&"trainer", 1)
+	var spin := transition.get_node(^"Spin") as Control
+	assert_int(spin.get_index()).is_less(transition.get_node(transition.veil).get_index())
+	var picture := spin.get_node(^"Picture") as TextureRect
+	var atlas := picture.texture as AtlasTexture
+	(
+		assert_array(
+			[
+				spin.size,
+				spin.mouse_filter,
+				picture.mouse_filter,
+				picture.position,
+				picture.size,
+				picture.pivot_offset,
+			]
+		)
+		. is_equal(
+			[
+				Vector2(320, 240),
+				Control.MOUSE_FILTER_IGNORE,
+				Control.MOUSE_FILTER_IGNORE,
+				Vector2(0, 0),
+				Vector2(320, 240),
+				Vector2(160, 120),
+			]
+		)
+	)
+	var drawn := func() -> Array:
+		return [
+			snappedf(picture.scale.x, 0.0001),
+			snappedf(picture.rotation_degrees, 0.0001),
+			atlas.atlas,
+			atlas.region.position,
+		]
+	var first := _picture("transitions/diamant_perle_trainer_01")
+	var second := _picture("transitions/diamant_perle_trainer_02")
+	# Flashed white, then black, in 0.7 s.
+	transition.draw_at(0.175)
+	assert_array([spin.visible, _veil(transition)]).is_equal([false, Color(1, 1, 1, 180 / 255.0)])
+	transition.draw_at(0.525)
+	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 180 / 255.0))
+	# Grown, turned (the reference's angle counterclockwise), then its cells.
+	transition.draw_at(0.7 + 0.2)
+	assert_array([spin.visible, drawn.call(), _veil(transition).a]).is_equal(
+		[true, [0.6, 0.0, first, Vector2(0, 0)], 0.0]
+	)
+	transition.draw_at(0.7 + 0.6)
+	assert_array(drawn.call()).is_equal([1.0, 135.0, first, Vector2(0, 0)])
+	transition.draw_at(0.7 + 0.85)
+	assert_array(drawn.call()).is_equal([1.0, 360.0, first, Vector2(0, 240)])
+	transition.draw_at(0.7 + 0.95)
+	assert_array(drawn.call()).is_equal([1.0, 360.0, first, Vector2(640, 480)])
+	transition.draw_at(0.7 + 1.15)
+	assert_array([drawn.call(), _veil(transition).a]).is_equal(
+		[[1.0, 360.0, second, Vector2(640, 480)], 0.0]
+	)
+	transition.draw_at(0.7 + 1.2)
+	assert_array([drawn.call(), _veil(transition)]).is_equal(
+		[[1.0, 360.0, second, Vector2(640, 720)], Color(0, 0, 0, 1)]
+	)
+	transition.draw_at(transition.length())
+	assert_array(drawn.call()).is_equal([1.0, 360.0, second, Vector2(640, 720)])
+	transition.close()
+	# The fourth games' own sheets, their cells grown to the screen's width;
+	# its second missing, its first's cells kept.
+	DirAccess.remove_absolute(
+		_world.sandbox.root + "graphics/interface/transitions/heartgold_soulsilver_trainer_02.png"
+	)
+	transition = _opened(&"trainer", 4)
+	picture = transition.get_node(^"Spin/Picture") as TextureRect
+	transition.draw_at(0.7 + 0.4)
+	(
+		assert_array(
+			[
+				(picture.texture as AtlasTexture).atlas,
+				picture.position,
+				picture.size,
+				picture.scale,
+			]
+		)
+		. is_equal(
+			[
+				_picture("transitions/heartgold_soulsilver_trainer_01"),
+				Vector2(80, 60),
+				Vector2(160, 120),
+				Vector2(2, 2),
+			]
+		)
+	)
+	transition.draw_at(0.7 + 1.15)
+	assert_object((picture.texture as AtlasTexture).atlas).is_same(
+		_picture("transitions/heartgold_soulsilver_trainer_01")
+	)
 	transition.close()
 
 
@@ -603,6 +711,7 @@ func test_without_its_pictures_it_still_goes_black() -> void:
 		[&"wild", 10],
 		[&"wild", 12],
 		[&"trainer", 0],
+		[&"trainer", 1],
 		[&"trainer", 2],
 	]:
 		var kind: StringName = chosen[0]
@@ -612,6 +721,10 @@ func test_without_its_pictures_it_still_goes_black() -> void:
 		transition.advance(transition.length())
 		assert_that(_veil(transition)).override_failure_message(kind).is_equal(Color(0, 0, 0, 1))
 		assert_object((transition.get_node(^"Sheet") as TextureRect).texture).is_null()
+		# No sheet to grow or turn.
+		var spun := transition.get_node_or_null(^"Spin/Picture") as TextureRect
+		if spun != null:
+			assert_that(spun.scale).is_equal(Vector2.ONE)
 		# The split over plain black.
 		var split := transition.get_node_or_null(^"Split") as TextureRect
 		if split != null:
@@ -639,6 +752,10 @@ func test_its_pictures_are_read_as_the_game_starts() -> void:
 		"heartgold_soulsilver_wild",
 		"heartgold_soulsilver_cave_wild",
 		"rby_trainer",
+		"diamant_perle_trainer_01",
+		"diamant_perle_trainer_02",
+		"heartgold_soulsilver_trainer_01",
+		"heartgold_soulsilver_trainer_02",
 		"black_screen",
 		"ruby_saphir_wild",
 		"diamant_perle_wild",
@@ -678,6 +795,10 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 		"crystal_wild",
 		"heartgold_soulsilver_wild",
 		"heartgold_soulsilver_cave_wild",
+		"diamant_perle_trainer_01",
+		"diamant_perle_trainer_02",
+		"heartgold_soulsilver_trainer_01",
+		"heartgold_soulsilver_trainer_02",
 	]:
 		Image.create(400, 90, false, Image.FORMAT_RGBA8).save_png(
 			sample + "spritesheets/" + sheet + ".png"
@@ -721,6 +842,10 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 				"heartgold_soulsilver_wild.png",
 				"heartgold_soulsilver_cave_wild.png",
 				"rby_trainer.png",
+				"diamant_perle_trainer_01.png",
+				"diamant_perle_trainer_02.png",
+				"heartgold_soulsilver_trainer_01.png",
+				"heartgold_soulsilver_trainer_02.png",
 				"black_screen.png",
 				"ruby_saphir_wild.png",
 				"diamant_perle_wild.png",
