@@ -141,7 +141,7 @@ static func slides_in(screen: WgBattleScreen, event: WgBattleEvent) -> bool:
 	var bar := screen._bar(screen._slot_out(event))
 	return (
 		event.battler.side == 1
-		and (bar == null or not bar.visible)
+		and (bar == null or not bar.shown)
 		and screen.battle.turn == 0
 		and screen.battle.setup.trainers.is_empty()
 	)
@@ -273,7 +273,7 @@ static func send_out(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 static func _show_bar(screen: WgBattleScreen, slot: int, battler: WgBattler) -> void:
 	if screen._bar(slot) != null:
 		screen._bar(slot).show_battler(battler)
-		screen._bar(slot).visible = true
+		screen._bar(slot).shown = true
 
 
 static func _slide(screen: WgBattleScreen, sprite: Sprite2D, anchor: Vector2) -> void:
@@ -344,7 +344,7 @@ static func called_back_with_words(
 ## the Pokémon shrinks into it in `GROW`, then is gone.
 static func recall(screen: WgBattleScreen, slot: int, battler: WgBattler) -> void:
 	var sprite := screen._picture(slot)
-	screen._bar(slot).visible = false
+	screen._bar(slot).shown = false
 	await screen._wait(BACK_WAIT)
 	screen._sound(&"recall")
 	var ball := screen._node(screen.ball) as WgBattleBall

@@ -14,6 +14,7 @@ const Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 const BitmapFont := preload("res://tests/support/studio_bitmap_font.gd")
 const StudioBattleLook := preload("res://tests/support/studio_battle_look.gd")
+const Motion := preload("res://addons/wildgrass/studio/look/studio_battle_motion.gd")
 
 var _world: World
 ## What the screen showed, by moment.
@@ -129,12 +130,23 @@ func test_nothing_is_said_while_the_player_chooses_the_box_gone_between_messages
 		assert_object(screen.get_node_or_null(screen.prompt)).is_null()
 		screen.ticked.connect(
 			func(_seconds: float) -> void:
-				if screen.phase == &"playing":
-					boxes.append(
-						[
-							screen._node(screen.box).visible,
-							screen._bar(0).visible or screen._bar(1).visible
-						]
+				# The buttons or the moves going out aside.
+				var leaving := [screen.menu, screen.moves_panel].any(
+					func(panel: NodePath) -> bool: return screen._node(panel).visible
+				)
+				if screen.phase == &"playing" and not leaving:
+					(
+						boxes
+						. append(
+							[
+								# Its window going aside.
+								(
+									screen._node(screen.box).visible
+									and (screen as WgStudioBattleScreen)._fade._going < 0.0
+								),
+								screen._bar(0).visible or screen._bar(1).visible
+							]
+						)
 					)
 		)
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 50)])
@@ -472,13 +484,14 @@ func test_the_moves_slide_in_on_their_types_rows_from_the_bottom_the_chosen_lit_
 	var own := screen._choosing
 	own.moves[1].pp = 0
 	own.moves[2].pp = own.moves[2].max_pp / 2
-	_world.press("ui_accept")
+	_fight(screen)
 	assert_str(screen.phase).is_equal(&"moves")
 	var arrow := screen.get_node(screen.move_cursor) as TextureRect
-	assert_that(arrow.global_position).is_equal(Vector2(178, 159))
+	var panel := screen.get_node(screen.moves_panel) as Control
+	# Its panel just in at the right edge.
+	assert_that(arrow.global_position - panel.position).is_equal(Vector2(178, 159))
 	var buttons := _buttons(screen, screen.move_labels)
 	assert_array(_alphas(buttons.slice(0, 3))).is_equal([255, 204, 204])
-	var panel := screen.get_node(screen.moves_panel) as Control
 	screen.advance(0.0)
 	assert_that(panel.position.x).is_equal(320.0)
 	screen.advance(0.05)
@@ -548,7 +561,7 @@ func test_four_moves_fill_the_buttons_a_half_used_one_s_pp_on_the_middle_row() -
 	var screen := _choosing(false, [&"tackle", &"ember", &"water_gun", &"thunder_shock"])
 	var own := screen._choosing
 	own.moves[0].pp = own.moves[0].max_pp / 2 + 1
-	_world.press("ui_accept")
+	_fight(screen)
 	screen.advance(0.0)
 	screen.advance(0.1)
 	var buttons := _buttons(screen, screen.move_labels)
@@ -579,8 +592,8 @@ func test_the_targets_bars_over_the_background_each_saying_the_move_s_efficiency
 	))
 	_world.species.find(&"mudmon").forms[0].pictures[&"icon"] = _icon
 	var screen := _choosing(true, [&"water_gun", &"thunder_shock"], &"mudmon")
-	_world.press("ui_accept")
-	_world.press("ui_accept")
+	_fight(screen)
+	_out(screen, "ui_accept")
 	assert_str(screen.phase).is_equal(&"targets")
 	screen.advance(0.0)
 	var background := screen.get_node(screen.targets_panel).get_node(^"Background") as TextureRect
@@ -637,7 +650,7 @@ func test_the_targets_bars_over_the_background_each_saying_the_move_s_efficiency
 	assert_that(arrow.global_position).is_equal(Vector2(160, 77))
 	_world.press("ui_cancel")
 	_world.press("ui_down")
-	_world.press("ui_accept")
+	_out(screen, "ui_accept")
 	assert_str(screen.phase).is_equal(&"targets")
 	(
 		assert_array(bars.map(func(bar: TextureRect) -> String: return _text_of(bar, "Efficiency")))
@@ -647,8 +660,8 @@ func test_the_targets_bars_over_the_background_each_saying_the_move_s_efficiency
 
 func test_a_fainted_pokemon_s_bar_stands_alone_an_empty_place_shows_nothing() -> void:
 	var screen := _choosing(true)
-	_world.press("ui_accept")
-	_world.press("ui_accept")
+	_fight(screen)
+	_out(screen, "ui_accept")
 	assert_str(screen.phase).is_equal(&"targets")
 	var foe := screen.battle.active(1, 1)
 	foe.hp = 0
@@ -728,7 +741,7 @@ func test_the_y_button_on_the_menu_and_the_x_button_on_the_moves_say_their_keys(
 	)
 	var name_y := (screen.get_node(screen.move_labels[0]).get_node(^"Name") as Label).position.y
 	assert_that((info.get_node(^"Word") as Label).position.y).is_equal(name_y - 2)
-	_world.press("ui_accept")
+	_fight(screen)
 	screen.advance(0.0)
 	screen.advance(0.1)
 	var description := screen.get_node(String(screen.moves_panel) + "/ButtonX") as TextureRect
@@ -751,7 +764,7 @@ func test_the_description_over_the_bars_the_move_s_words_where_the_reference_wri
 	var ember: WgMove = _world.moves.find(&"ember")
 	ember.description = "Small flames that may burn the target, and some more words to wrap."
 	ember.category = WgMove.Category.SPECIAL
-	_world.press("ui_accept")
+	_fight(screen)
 	_world.press("ui_focus_next")
 	assert_str(screen.phase).is_equal(&"description")
 	var panel := screen.get_node(screen.description) as Control
@@ -846,7 +859,7 @@ func test_a_move_of_no_power_nor_accuracy_shows_none_on_studio_s_description() -
 	tackle.power = 0
 	tackle.accuracy = 0
 	tackle.category = WgMove.Category.STATUS
-	_world.press("ui_accept")
+	_fight(screen)
 	_world.press("ui_focus_next")
 	var panel := screen.get_node(screen.description)
 	assert_array([_text_of(panel, "Power"), _text_of(panel, "Accuracy")]).is_equal(["---", "---"])
@@ -968,3 +981,15 @@ func test_in_a_double_each_place_s_banner_a_partner_s_the_ally_s() -> void:
 	)
 	var second := screen.get_node(screen.banners[2]) as Control
 	assert_object(_banner_seen(second)[1]).is_same(_picture("battle/ability_bar_ally"))
+
+
+## `key` pressed, then the time the buttons or the moves take to go out.
+func _out(screen: WgBattleScreen, key: String) -> void:
+	_world.press(key)
+	screen.advance(Motion.SLIDE)
+
+
+## FIGHT on the menu, the buttons gone out: the moves.
+func _fight(screen: WgBattleScreen) -> void:
+	_out(screen, "ui_accept")
+	assert_str(screen.phase).is_equal(&"moves")

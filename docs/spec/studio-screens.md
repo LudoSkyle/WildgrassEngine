@@ -1028,8 +1028,9 @@ The `message_box` windowskin cut by the reference's builder for it
 (`16, 10, 288, 30, 16, 10`), from (0, 188) to (320, 240), over the
 player's bar; its text at (16, 198), 288 wide, two lines of 16, in
 colour 10. The box shows only while a message is written: none as the
-battle opens, none between two messages, none while the player chooses
-(the buttons alone); without the skin, the text alone.
+battle opens, none between two messages once it faded out (SSC-109),
+none while the player chooses (the buttons alone); without the skin, the
+text alone.
 
 - **Given** a wild battle on Studio's screen, **when** "A wild Flamon
   appeared!" is written, **then** the window at (0, 188), 320 × 52,
@@ -1644,5 +1645,106 @@ Tests: `tests/studio/battle_last_item_look_test.gd::test_the_x_button_on_the_men
 `tests/studio/battle_last_item_look_test.gd::test_confirm_or_x_again_uses_it_cancel_takes_it_away`,
 `tests/studio/battle_last_item_look_test.gd::test_none_kept_none_left_or_the_bars_up_the_x_key_does_nothing`,
 `tests/studio/battle_look_test.gd::test_the_importer_copies_the_battle_screen_s_pictures`
+
+Why: As the reference's.
+
+### SSC-107 The buttons and the moves go out to the right edge before what the choice does
+
+Once the player chose on Studio's buttons (FIGHT, BAG, POKÉMON, RUN or
+the last item, SSC-105) or on the moves (a move or Cancel), the panel
+goes out to the right edge in 0.1 s, a whole pixel at a time (the pixel
+cut down), its arrow still; then it hides, and what the choice does
+follows: the moves come in, the bag opens, the move plays. Cancel on the
+buttons goes out only when it takes back the choice before; with none to
+take back, the buttons stay. Shown again, a panel comes in as SSC-093
+says.
+
+- **Given** the menu, **when** FIGHT, **then** the buttons at x 0, 39
+  0.0123 s later, 160 at 0.05 s, the arrow where it was; at 0.1 s
+  hidden, the moves at x 320, in place 0.1 s later.
+- **Given** the moves, **when** Cancel, **then** they go out in 0.1 s,
+  then the buttons come in; **when** Tackle, **then** "Plainmon used
+  Tackle!" once they are out.
+- **Given** RUN, **then** nothing said until the buttons are out.
+- **Given** a double's first Pokémon choosing, **when** Cancel, **then**
+  the buttons stay; the second choosing, **when** Cancel, **then** the
+  cancel sound, the buttons out, then the first chooses again.
+
+Tests: `tests/studio/battle_motion_look_test.gd::test_fight_the_buttons_go_out_their_arrow_still_then_the_moves_come_in`,
+`tests/studio/battle_motion_look_test.gd::test_the_moves_go_out_chosen_or_not_then_the_buttons_come_back_in`,
+`tests/studio/battle_motion_look_test.gd::test_run_waits_for_the_buttons_to_go_out`,
+`tests/studio/battle_motion_look_test.gd::test_cancel_goes_out_only_as_it_takes_back_the_one_before_s_choice`
+
+Why: As the reference's. The battle screen waits for its look's
+`_way_out` before acting on a choice; the engine's look returns at once,
+its panels hidden as before.
+
+### SSC-108 The bars slide in from their edge and back out in 0.2 s
+
+Studio's bars (SSC-091) slide as the reference's: a foe's from the top
+of the screen (its background's height above it), the player's side's
+from the bottom (as far below it), in 0.2 s, a whole pixel at a time
+(the pixel cut down); hidden, back out the same way, then hidden at
+their place. A bar hidden at once as the battle begins stays in: its
+first showing is at once. A bar hidden while unseen is out: shown, it
+slides in. Shown or hidden again on its way, it turns back from where it
+is. They slide whenever the battle shows or hides them (BTL-091): the
+player's choosing, Y, the description, the last item, a move going
+through, a Pokémon fainting, called back, sent out or caught.
+
+- **Given** the menu, **when** Y, **then** the player's bar at the
+  bottom edge, a quarter of its way 0.05 s later, half at 0.1; Y again,
+  back down from there; out, hidden at (2, 198).
+- **Given** the foe's bar hidden, **then** half its way up 0.1 s later,
+  hidden at 0.2 s; shown again, from the top edge to (184, 9) in 0.2 s.
+- **Given** a double's second bar in, **when** hidden at once then
+  shown, **then** at its place at once; hidden on its way while unseen
+  then shown, **then** at the bottom edge.
+
+Tests: `tests/studio/battle_motion_look_test.gd::test_y_the_player_s_bar_slides_up_from_the_bottom_and_back_from_where_it_is`,
+`tests/studio/battle_motion_look_test.gd::test_a_foe_s_bar_slides_up_out_of_the_top_then_back_down`,
+`tests/studio/battle_motion_look_test.gd::test_a_bar_hidden_at_once_shows_at_once_one_hidden_unseen_slides_in`,
+`tests/studio/battle_last_item_look_test.gd::test_confirm_or_x_again_uses_it_cancel_takes_it_away`
+
+Why: As the reference's. The battle shows a bar through
+`WgBattleBar.shown`, the engine's look at once (`visible`).
+
+Better than the reference: turned back on its way, the reference's bar
+starts again the move it was making and ends on the wrong side, hidden
+when shown; Studio's turns back from where it is. Why: the reference
+keeps its running move and restarts it, a slip its code means otherwise
+(it measures what is left to turn back from).
+
+### SSC-109 The message window's words fade in, the whole window fades out
+
+As the reference's message window in battle: as it shows, its frame is
+there at once and its words (their shadows with them) fade in in
+255/1440 s; as it goes after a message, all of it fades out in 255/2880
+s, then the box hides. Shown again as it goes, it is whole at once with
+the new words. The buttons or the moves shown as it goes, it goes on
+fading over them, then only it hides. The box hidden while no message
+shows (Y, the description, the last item) goes at once. As the
+reference's, the window stays between the opening's words, until the
+player's first Pokémon are out, and between the words of a battle lost.
+
+- **Given** the menu, **when** "Hello" is said, **then** its words at 0,
+  the frame whole; half at 255/2880 s, whole at 255/1440; Confirm, then
+  the window at half 255/5760 s later, the box hidden at 255/2880 s; said
+  again, its words from 0.
+- **Given** the window going, **when** "Again" is said, **then** whole.
+- **Given** the window going, **when** the menu shows, **then** a quarter
+  255/11520 s later, then the window hidden, the box shown.
+- **Given** the menu, **when** Y, **then** the box hidden at once.
+- **Given** a wild battle, **then** the box stays after "A wild Flamon
+  appeared!" and goes after "Go! Plainmon!".
+- **Given** a battle lost, **then** the box stays between its words.
+
+Tests: `tests/studio/battle_motion_look_test.gd::test_the_window_s_frame_comes_at_once_its_words_fade_in_then_all_fades_out`,
+`tests/studio/battle_motion_look_test.gd::test_the_window_stays_through_the_opening_then_goes_after_go`,
+`tests/studio/battle_motion_look_test.gd::test_the_window_stays_through_the_words_of_a_battle_lost`,
+`tests/studio/battle_motion_look_test.gd::test_shown_again_as_it_goes_it_is_whole_at_once`,
+`tests/studio/battle_motion_look_test.gd::test_the_buttons_shown_as_it_goes_it_goes_on_fading_over_them`,
+`tests/studio/battle_motion_look_test.gd::test_the_box_hidden_without_its_window_goes_at_once`,
+`tests/studio/battle_look_test.gd::test_nothing_is_said_while_the_player_chooses_the_box_gone_between_messages`
 
 Why: As the reference's.

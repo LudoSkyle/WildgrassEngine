@@ -15,6 +15,7 @@ static func setup(screen: WgBattleScreen) -> void:
 		var bar := screen._bar(slot)
 		if bar == null:
 			continue
+		# At once, unlike `shown`: in its place, as the reference's.
 		bar.visible = false
 		bar.texts = screen.texts
 		if screen.battle.setup.double and slot < screen.double_bars.size():
@@ -58,4 +59,4 @@ static func _show_bar(screen: WgBattleScreen, slot: int, shown: bool) -> void:
 	var bar := screen._bar(slot)
 	var battler := screen._shown[slot]
 	if bar != null:
-		bar.visible = shown and battler != null
+		bar.shown = shown and battler != null

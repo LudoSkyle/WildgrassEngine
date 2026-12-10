@@ -6,7 +6,10 @@
 ## `battle/bars_hp` (a row of six by the HP left) under `battle/battlebar_`
 ## in the game's language; the player's its HP in figures and its
 ## experience gauge (`battle/bars_exp`, filled across all its 88 pixels);
-## a foe's the ball of a species caught, a shiny one's star.
+## a foe's the ball of a species caught, a shiny one's star. Shown or
+## hidden, it slides in from its edge of the screen or out to it (a foe's
+## the top, the player's side's the bottom) in `SLIDE`, a whole pixel at a
+## time, as the screen's clock goes (`slide()`).
 extends WgBattleBar
 
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
@@ -39,6 +42,8 @@ const STATUS_AT := Vector2(8, 19)
 const CAUGHT_AT := Vector2(118, 10)
 const FOE_STAR_AT := Vector2(119, -4)
 const OWN_STAR_AT := Vector2(6, 10)
+## The reference's slide, in and out.
+const SLIDE := 0.2
 
 ## The Pokédex (`Wildgrass.pokedex`): a foe's species caught shows a ball.
 var pokedex: WgPokedexService
@@ -54,6 +59,12 @@ var _gender: TextureRect
 var _status: TextureRect
 var _caught: TextureRect
 var _star: TextureRect
+## How far in it stands: 1 at its place, 0 out of the screen. As the
+## reference's, a bar hidden at once (as the battle begins) stays in: shown,
+## it is there; hidden on its way, it is out: shown, it slides in.
+var _in := 1.0
+## Its place, kept while it slides.
+var _home := Vector2.ZERO
 
 
 ## Builds its pictures and texts with `frame`, the screen's.
@@ -95,6 +106,43 @@ func setup(frame: _Frame, dex: WgPokedexService) -> void:
 	status_label = ^"None"
 	fill = ^"None"
 	experience_fill = ^"None"
+
+
+## The time moves by `seconds`: it goes in or out by them; once out,
+## hidden at its place.
+func slide(seconds: float) -> void:
+	var wanted := 1.0 if shown else 0.0
+	if not visible or _in == wanted:
+		return
+	_in = move_toward(_in, wanted, seconds / SLIDE)
+	_place()
+	if _in == 0.0:
+		visible = false
+		position = _home
+
+
+## Shown, it comes from where it is, at once if in; hidden, it goes as
+## time goes, or is out at once if unseen.
+func _shown_changed() -> void:
+	if _in == 0.0 or _in == 1.0:
+		_home = position
+	if shown:
+		visible = true
+		_place()
+	elif not visible:
+		_in = 0.0
+
+
+## At its share `_in` of the way from its edge to its place: as the
+## reference's discreet move, the pixel cut down.
+func _place() -> void:
+	var height := 0.0
+	if _background.texture != null:
+		height = _background.texture.get_height()
+	var edge := get_parent_area_size().y + height
+	if battler != null and battler.side == 1:
+		edge = -height
+	position = Vector2(_home.x, int(lerpf(edge, _home.y, _in)))
 
 
 func refresh() -> void:

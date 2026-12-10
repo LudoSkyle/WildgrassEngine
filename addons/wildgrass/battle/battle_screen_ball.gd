@@ -75,7 +75,7 @@ static func throw(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 		screen._sound(&"ball_caught")
 		await screen._animate(CAUGHT, thrown.catching)
 		# Its bar goes; the ball stays until the battle ends.
-		screen._bar(slot).visible = false
+		screen._bar(slot).shown = false
 		return
 	screen._sound(&"ball_break")
 	await screen._animate(BREAK, thrown.breaking)

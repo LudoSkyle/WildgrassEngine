@@ -53,6 +53,12 @@ var hp := 0
 ## experience is played (step 3).
 var level := 1
 var experience := 0
+## Whether the battle shows the bar: the engine's look shows it at once
+## (`visible`); another may take its time (`_shown_changed()`).
+var shown := false:
+	set(value):
+		shown = value
+		_shown_changed()
 
 
 ## Shows `shown`, its HP as it is now.
@@ -62,6 +68,11 @@ func show_battler(shown: WgBattler) -> void:
 	level = shown.level
 	experience = shown.pokemon.experience
 	refresh()
+
+
+## The bar shown or hidden as `shown` says: at once.
+func _shown_changed() -> void:
+	visible = shown
 
 
 ## Writes its name, gender, level, status and HP shown.
