@@ -38,7 +38,6 @@ const _ScreenDescription := preload("res://addons/wildgrass/battle/battle_screen
 const _ScreenIntro := preload("res://addons/wildgrass/battle/battle_screen_intro.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
-const SHRINK := 0.1
 const BLINKS := 3
 const BLINK := 0.2
 const FAINT := 0.1
@@ -80,6 +79,8 @@ const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
 @export var ball: NodePath = ^"Ball"
 ## The player's picture from behind (step 9), a `Sprite2D`.
 @export var player_sprite: NodePath = ^"Player"
+## The ally's picture beside it (step 9), a `Sprite2D`.
+@export var ally_sprite: NodePath = ^"Ally"
 ## A `ColorRect` over all: the screen comes from black (step 9).
 @export var fade: NodePath = ^"Fade"
 ## Each trainer's big artwork (steps 7c and 9): the first's, the second's
@@ -373,7 +374,15 @@ func _play(events: Array[WgBattleEvent]) -> void:
 					_sound(&"escape")
 				var words := _words_at(events, at - 1)
 				at = int(words[1])
-				await say(str(words[0]))
+				# Called back as its words are said (step 9).
+				if _ScreenIntro.called_back_with_words(event, events, at):
+					var jobs: Array[Callable] = [
+						say.bind(str(words[0])), _recall.bind(events[at].battler)
+					]
+					at += 1
+					await _ScreenIntro.together(self, jobs)
+				else:
+					await say(str(words[0]))
 			&"send_out":
 				var next: WgBattleEvent = events[at] if at < events.size() else null
 				if _ScreenIntro.sent_with_words(self, events, at - 1):
@@ -650,11 +659,7 @@ func _curve(battler: WgBattler) -> int:
 func _recall(battler: WgBattler) -> void:
 	var slot := _shown.find(battler)
 	slot = slot if slot >= 0 else battler.side
-	var sprite := _picture(slot)
-	_sound(&"recall")
-	await _animate(SHRINK, func(t: float) -> void: sprite.scale = Vector2(1.0 - t, 1.0 - t))
-	sprite.visible = false
-	_bar(slot).visible = false
+	await _ScreenIntro.recall(self, slot, battler)
 	if _shown[slot] == battler:
 		_shown[slot] = null
 

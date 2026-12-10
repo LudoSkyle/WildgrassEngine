@@ -1,9 +1,10 @@
-## The battle screen's opening and its Pokémon sent out (feature 33, steps 4
-## and 9), as the reference's: the screen from black; a wild battle's foes
-## and the player's picture sliding in from either side; the player's
-## picture leaving as its first Pokémon is thrown, its words said
-## meanwhile; each Pokémon out of its ball. Each takes the screen; it holds
-## nothing.
+## The battle screen's opening and its Pokémon sent out and called back
+## (feature 33, steps 4 and 9), as the reference's: the screen from black;
+## a wild battle's foes and the player's picture sliding in from either
+## side; the player's picture, and its ally's, leaving as their first
+## Pokémon are thrown, their words said meanwhile; each Pokémon out of its
+## ball, and back into it as its words are said. Each takes the screen; it
+## holds nothing.
 extends RefCounted
 
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
@@ -31,25 +32,48 @@ const FOE_WAIT := 0.2
 const OPEN := 0.1
 const GROW := 0.1
 const STILL := 0.3
+## A Pokémon called back: still `BACK_WAIT`, its ball opening at its place
+## in `OPEN`, then it shrinks into it in `GROW`.
+const BACK_WAIT := 0.2
+## The words calling a Pokémon back.
+const BACK_WORDS: Array[String] = ["wg.battle.come_back", "wg.battle.trainer.withdrew"]
 ## Where the player's picture's feet stand: alone, beside another Pokémon
 ## (a double).
 const PLAYER_AT := Vector2(78, 188)
 const PLAYER_AT_DOUBLE := Vector2(58, 188)
+## The ally's picture's feet: a step right of the player's in a double.
+const ALLY_AT := Vector2(118, 188)
 ## Time sums drift: a frame counted this close to its time.
 const EPSILON := 0.0001
 
 
 ## The screen as it opens: black over all; the player's picture
-## (`WgBattleSetup.player_picture`) at its place, its first frame, a wild
-## battle's to the right, off the screen.
+## (`WgBattleSetup.player_picture`) at its place, and its ally's (its
+## trainer's `picture`, cut in frames as the player's) beside it, their
+## first frame, a wild battle's to the right, off the screen.
 static func setup(screen: WgBattleScreen) -> void:
 	var black := screen.get_node_or_null(screen.fade) as ColorRect
 	if black != null:
 		screen.move_child(black, -1)
-	var sprite := screen.get_node_or_null(screen.player_sprite) as Sprite2D
+	var shown := screen.battle.setup
+	var shift := Vector2(SLIDE_X if shown.trainers.is_empty() else 0.0, 0.0)
+	_stand(
+		screen.get_node_or_null(screen.player_sprite) as Sprite2D,
+		shown.player_picture,
+		(PLAYER_AT_DOUBLE if shown.double else PLAYER_AT) + shift
+	)
+	_stand(
+		screen.get_node_or_null(screen.ally_sprite) as Sprite2D,
+		shown.ally.picture if shown.ally != null else null,
+		ALLY_AT + shift
+	)
+
+
+## `sprite` showing `picture`, its first frame, its feet at `at`; hidden
+## for none.
+static func _stand(sprite: Sprite2D, picture: Texture2D, at: Vector2) -> void:
 	if sprite == null:
 		return
-	var picture := screen.battle.setup.player_picture
 	sprite.texture = picture
 	sprite.visible = picture != null
 	sprite.vframes = frames(picture)
@@ -59,10 +83,17 @@ static func setup(screen: WgBattleScreen) -> void:
 		else Vector2.ZERO
 	)
 	sprite.offset = Vector2(-size.x / 2.0, -size.y)
-	sprite.position = (
-		(PLAYER_AT_DOUBLE if screen.battle.setup.double else PLAYER_AT)
-		+ Vector2(SLIDE_X if screen.battle.setup.trainers.is_empty() else 0.0, 0.0)
-	)
+	sprite.position = at
+
+
+## The pictures of the player's side shown: the player's, its ally's.
+static func _pictures(screen: WgBattleScreen) -> Array[Sprite2D]:
+	var shown: Array[Sprite2D] = []
+	for path: NodePath in [screen.player_sprite, screen.ally_sprite]:
+		var sprite := screen.get_node_or_null(path) as Sprite2D
+		if sprite != null and sprite.texture != null:
+			shown.append(sprite)
+	return shown
 
 
 ## How many frames `picture` holds, one under the other, each as wide as
@@ -171,23 +202,24 @@ static func _sent_after(screen: WgBattleScreen, event: WgBattleEvent, seconds: f
 	await send_out(screen, event)
 
 
-## The player's picture leaving to the left in `LEAVE`, a frame of its
-## throw at each `FRAME`; gone after.
+## The player's picture and its ally's leaving to the left in `LEAVE`,
+## each its width off the screen, a frame of their throw at each `FRAME`;
+## gone after.
 static func _leave(screen: WgBattleScreen) -> void:
-	var sprite := screen.get_node_or_null(screen.player_sprite) as Sprite2D
-	if sprite == null or sprite.texture == null:
-		await screen._wait(LEAVE)
-		return
-	var from := sprite.position
-	var gone := -float(sprite.texture.get_width())
-	var count := sprite.vframes
+	var leaving := _pictures(screen)
+	var from: Array[float] = []
+	for sprite in leaving:
+		from.append(sprite.position.x)
 	await screen._animate(
 		LEAVE,
 		func(t: float) -> void:
-			sprite.position.x = lerpf(from.x, gone, t)
-			sprite.frame = frame_at(t * LEAVE, count)
+			for index in leaving.size():
+				var sprite := leaving[index]
+				sprite.position.x = lerpf(from[index], -float(sprite.texture.get_width()), t)
+				sprite.frame = frame_at(t * LEAVE, sprite.vframes)
 	)
-	sprite.visible = false
+	for sprite in leaving:
+		sprite.visible = false
 
 
 ## A Pokémon sent out: a wild foe as the battle starts slides in, black
@@ -219,16 +251,18 @@ static func send_out(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 
 
 static func _slide(screen: WgBattleScreen, sprite: Sprite2D, anchor: Vector2) -> void:
-	var own := screen.get_node_or_null(screen.player_sprite) as Sprite2D
-	var own_at := own.position - Vector2(SLIDE_X, 0.0) if own != null else Vector2.ZERO
+	var own := _pictures(screen)
+	var own_at: Array[Vector2] = []
+	for picture in own:
+		own_at.append(picture.position - Vector2(SLIDE_X, 0.0))
 	sprite.visible = true
 	sprite.modulate = Color.BLACK
 	await screen._animate(
 		SLIDE,
 		func(t: float) -> void:
 			sprite.position = anchor + Vector2(-SLIDE_X * (1.0 - t), 0.0)
-			if own != null:
-				own.position = own_at + Vector2(SLIDE_X * (1.0 - t), 0.0)
+			for index in own.size():
+				own[index].position = own_at[index] + Vector2(SLIDE_X * (1.0 - t), 0.0)
 	)
 	sprite.modulate = Color.WHITE
 
@@ -254,3 +288,32 @@ static func _out_of_ball(
 	thrown.visible = false
 	sprite.visible = true
 	await screen._animate(GROW, func(t: float) -> void: sprite.scale = Vector2(t, t))
+
+
+## True if the words starting with `first` call back the Pokémon of the
+## `recall` event at `after`, right after them: it goes back as they are
+## said.
+static func called_back_with_words(
+	first: WgBattleEvent, events: Array[WgBattleEvent], after: int
+) -> bool:
+	if after >= events.size() or events[after].kind != &"recall":
+		return false
+	return BACK_WORDS.any(func(key: String) -> bool: return first.key.begins_with(key))
+
+
+## The Pokémon at `slot` called back, as the reference's: its bar gone;
+## still `BACK_WAIT`, then its ball, at its place, opens in `OPEN` and goes;
+## the Pokémon shrinks into it in `GROW`, then is gone.
+static func recall(screen: WgBattleScreen, slot: int, battler: WgBattler) -> void:
+	var sprite := screen._picture(slot)
+	screen._bar(slot).visible = false
+	await screen._wait(BACK_WAIT)
+	screen._sound(&"recall")
+	var ball := screen._node(screen.ball) as WgBattleBall
+	ball.hold(_BattleBag.item_of(screen.battle, battler.pokemon.ball))
+	ball.centre_on(screen._anchor(slot) - Vector2(0.0, _ScreenBall.GROUND))
+	ball.visible = true
+	await screen._animate(OPEN, ball.opening)
+	ball.visible = false
+	await screen._animate(GROW, func(t: float) -> void: sprite.scale = Vector2.ONE * (1.0 - t))
+	sprite.visible = false
