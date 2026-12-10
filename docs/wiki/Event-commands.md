@@ -115,6 +115,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `WgEventNameInput` | `letters` (8) | opens the `naming` screen on the player's name; the name confirmed is the trainer's (see [Set up the introduction](Set-up-the-introduction)) |
 | `WgEventShop` | `goods` (item ids), `prices` (item id → price) | opens the shop; the list waits until it closes (see [Open a shop](Open-a-shop)) |
 | `WgEventRide` | `mode` (`surf`, `land`, `bike`, `acro_bike`, empty) | changes the player's ride: onto the water, ashore, on a bike, off it (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
+| `WgEventFieldMove` | `index` (0), `index_value` (empty) | shows the `field_move` screen, a party Pokémon crossing a band with its cry: the one at `index`, or at the index the story value `index_value` holds (`party_chosen`, set as a move is used from the party); the list waits until it closes. None there: logged, the list goes on (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
 
 A message may turn the player toward an event of the list's map: `[look_to=3]`.
 

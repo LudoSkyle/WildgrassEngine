@@ -38,7 +38,7 @@ This page covers the player's ride: water on the map, surfing onto it and back t
    }
    ```
 
-3. **Write common event 9**, "Entering surf": a `WgEventChoices` "Would you like to Surf?" Yes / No; under Yes, a `WgEventSay` "Lapras used Surf!" then a `WgEventRide` with `mode` `surf`. The player sits on its mount on the bank and steps onto the water.
+3. **Write common event 9**, "Entering surf": a `WgEventChoices` "Would you like to Surf?" Yes / No; under Yes, a `WgEventFieldMove` with `index_value` `party_chosen` (the bar, below), a `WgEventSay` "Lapras used Surf!" then a `WgEventRide` with `mode` `surf`. The player sits on its mount on the bank and steps onto the water.
 4. **Write common event 10**, "Exiting surf": a `WgEventRide` with `mode` `land`. Leave `land_event` at 0 and the engine lands the player by itself.
 5. **Give the player Surf**: a move with `map_use` 9 shows in the party screen and runs event 9 once the menu is shut ([Show the party and summary](Show-the-party-and-summary)).
 
@@ -62,6 +62,16 @@ This page covers the player's ride: water on the map, surfing onto it and back t
 - **Surfing**, the player bobs on the water (`surf_bob`) and casts no shadow.
 - **Followers** hide while the player rides and come back on foot ([Add a follower](Add-a-follower)).
 - **The music**: the `audio` config's `surf`, `bike` and `acro_bike` sounds play instead of each map's music while the player rides, warps included. A ride with no sound the engine can play changes nothing: the map's music, or the one an event played, goes on ([Play music and sounds](Play-music-and-sounds)).
+
+## The field move bar
+
+The screen `field_move` (`WgFieldMoveScreen`) shows a Pokémon using a move on the map: a band fades in, the Pokémon's front picture slides in from the right, cries as it stops, waits, slides out to the left, and the band fades out; about 2.7 s, every key held meanwhile. Show it with the `WgEventFieldMove` command, or in code:
+
+```gdscript
+Wildgrass.screens.open(&"field_move", {"pokemon": Wildgrass.party.at(0)})
+```
+
+Its steps are its exported times, `fade_in` (0.1), `slide_in` (1), `hold` (0.5), `slide_out` (1), `fade_out` (0.1); its nodes `Band` and `Picture`. To draw your own, point `wildgrass/screens/field_move` to your scene ([Replace a screen](Replace-a-screen)).
 
 ## The `WgEventRide` command
 
