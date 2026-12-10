@@ -109,6 +109,40 @@ func most(line: Dictionary) -> int:
 	return counted
 
 
+## What the bag is paid for one `id` sold: the shops config's `sell_rate`
+## of its price, rounded down; 0: it cannot be sold.
+func sell_price(id: StringName) -> int:
+	var item := _items.item(id)
+	if item == null:
+		return 0
+	# Snapped first: 100 × 0.29 is 28.999… in floats.
+	return maxi(floori(snappedf(item.price * config().sell_rate, 0.0001)), 0)
+
+
+## How many of `id` the player may sell now: what the bag holds, no more
+## than the money still takes; 0 if it cannot be sold.
+func most_sold(id: StringName) -> int:
+	var price := sell_price(id)
+	if price <= 0:
+		return 0
+	return mini(_bag.count(id), (_items.bag_config().max_money - _bag.money) / price)
+
+
+## Sells `count` of `id`: the items leave the bag, the money comes. False,
+## nothing done, if `count` is below 1 or above `most_sold()`.
+func sell(id: StringName, count: int) -> bool:
+	if count < 1 or count > most_sold(id):
+		return false
+	_bag.remove(id, count)
+	_bag.add_money(count * sell_price(id))
+	return true
+
+
+## As the reference's article: `text` begins with A, E, I, O, U or Y.
+static func begins_with_vowel(text: String) -> bool:
+	return not text.is_empty() and text[0] in ["A", "E", "I", "O", "U", "Y"]
+
+
 ## Makes a limited shop, or adds to it: `counts`, item id -> count (an
 ## array of ids: one each). An item not consumed is stocked once. `replace`
 ## empties it first.

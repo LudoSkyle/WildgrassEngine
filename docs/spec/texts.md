@@ -509,6 +509,10 @@ The words before a quest's name on the banner over the map.
 | `wg.shop.confirm` | {count} {item} for ${money}? | none yet |
 | `wg.shop.thanks` | Thank you. | none yet |
 | `wg.shop.bonus` | And {count} {item} as a gift. | none yet |
+| `wg.shop.sell_how_many` | How many {item} will you sell? (`{vowel}` as for buying) | none yet |
+| `wg.shop.sell_confirm` | I can pay ${money}. Would that be OK? | none yet |
+| `wg.shop.sold` | Turned over the {item} and received ${money}. | none yet |
+| `wg.shop.cannot_sell` | {item}? Oh no, I can't buy that. | none yet |
 
 **Pockets**
 

@@ -17,7 +17,9 @@
 ## `battle` (feature 33): the bag config's `battle_pockets`, only the items
 ## `battle_usable`; confirm closes with the item's id as `result` unless
 ## `refusal` (`func(id) -> String`, the battle's) gives a key, said in the
-## message box, the bag left open; `pockets`, the ids of the pockets shown,
+## message box, the bag left open; or `sell` (feature 34): the bag config's
+## `sell_pockets`, each item's selling price shown, confirm on one sells it
+## (`Wildgrass.shops`); `pockets`, the ids of the pockets shown,
 ## in order (all of them); `bag`, `dialogue`, `texts`, `audio`, `party`, `screens`,
 ## `events`, the services (the engine's), and what the party screen is given
 ## for Give. An item used that starts a common event (feature 32) closes it.
@@ -47,6 +49,8 @@ const SEARCH_LENGTH := 25
 @export var details: NodePath = ^"Box/Details"
 ## The `Label` of the letters typed, shown while searching.
 @export var search: NodePath = ^"Box/Search"
+## In the `sell` mode, the selling price of the item under the cursor.
+@export var price: NodePath = ^"Box/Details/Price"
 ## The least width of the counts' column; a longer count widens it.
 @export var count_width := 40
 ## The rows in view at once: the reference shows nine buttons; the
@@ -86,6 +90,17 @@ const SEARCH_LENGTH := 25
 @export var down_choice := "wg.bag.on_down"
 @export var right_choice := "wg.bag.on_right"
 @export var favourite_choice := "wg.bag.favourite"
+## The selling price shown; values `{money}`.
+@export var price_text := "wg.money.amount"
+## Selling: how many, the most what the bag holds; values `{item}` (its
+## plural), `{vowel}`.
+@export_multiline var sell_count_text := "wg.shop.sell_how_many"
+## Selling: Yes or No; values `{count}`, `{item}`, `{money}`.
+@export_multiline var sell_confirm_text := "wg.shop.sell_confirm"
+## Sold; values `{count}`, `{item}`, `{money}`.
+@export_multiline var sold_text := "wg.shop.sold"
+## An item at a selling price of 0; values `{item}`, `{count}` (1).
+@export_multiline var cannot_sell_text := "wg.shop.cannot_sell"
 
 var bag: _Bag
 var dialogue: _Dialogue
@@ -96,6 +111,8 @@ var screens: WgScreensService
 ## The events service: a use leaving a common event wanted closes the
 ## screen, back to the map (feature 32).
 var events: WgEventsService
+## In the `sell` mode, what pays for the items.
+var shops: WgShopsService
 ## `menu`, `hold` or `plant`.
 var mode: StringName = &"menu"
 ## True once closed after a use that starts a common event: back to the
@@ -142,15 +159,27 @@ func _on_open(args: Dictionary) -> void:
 	party = services.party
 	screens = services.screens
 	events = services.events
+	shops = services.shops
 	mode = StringName(args.get("mode", &"menu"))
+	if mode == &"sell" and shops == null:
+		bag.log.error(&"bag", "no shops service to sell to")
+		close()
+		return
 	refusal = args.get("refusal", Callable())
 	var registering := bag.config().register and mode == &"menu"
+	# Selling, by default: no pocket that reveals, the key items.
+	var hidden := mode == &"sell" and bag.config().sell_pockets.is_empty()
 	for entry: Dictionary in bag.config().pockets:
-		if registering or not entry.get("registered", false):
+		if (
+			(registering or not entry.get("registered", false))
+			and not (hidden and entry.get("reveal", false))
+		):
 			pockets.append(StringName(str(entry["id"])))
 	var wanted: Array = args.get("pockets", [])
 	if wanted.is_empty() and mode == &"battle":
 		wanted = bag.config().battle_pockets
+	if wanted.is_empty() and mode == &"sell":
+		wanted = bag.config().sell_pockets
 	if not wanted.is_empty():
 		var kept: Array[StringName] = []
 		for id: Variant in wanted:
@@ -433,6 +462,11 @@ func _show_selected() -> void:
 	var shown_description := get_node_or_null(description) as Label
 	if shown_description != null:
 		shown_description.text = texts.label(item.description) if item != null else ""
+	var shown_price := get_node_or_null(price) as Label
+	if shown_price != null:
+		shown_price.visible = mode == &"sell" and item != null
+		if shown_price.visible:
+			shown_price.text = texts.label(price_text, {"money": shops.sell_price(id)})
 	_show_info()
 
 
@@ -467,6 +501,13 @@ func _act() -> void:
 			close()
 		elif audio != null:
 			audio.play(&"buzzer")
+		return
+	if mode == &"sell":
+		_busy = true
+		_show_details(false)
+		await _sell(id, item)
+		_show_details(true)
+		_busy = false
 		return
 	var choices: Array = []
 	var answers: Array[StringName] = []
@@ -698,6 +739,41 @@ func _toss(id: StringName, item: WgItem) -> void:
 		toss_confirm_text, {"values": {"item": item.name_for(count), "count": count}}
 	):
 		bag.remove(id, count)
+
+
+## Sells `id`, as the reference: refused at a selling price of 0; else how
+## many, from 1, the money it brings beside the number, then Yes or No. The
+## money full, the `buzzer` sound.
+func _sell(id: StringName, item: WgItem) -> void:
+	var paid := shops.sell_price(id)
+	if paid <= 0:
+		await dialogue.say(cannot_sell_text, {"values": {"item": item.name, "count": 1}})
+		return
+	var most := shops.most_sold(id)
+	if most <= 0:
+		if audio != null:
+			audio.play(&"buzzer")
+		return
+	var vowel := WgShopsService.begins_with_vowel(texts.label(item.name))
+	var asked: Variant = await (
+		dialogue
+		. ask_number(
+			sell_count_text,
+			{
+				"min": 1,
+				"max": most,
+				"default": 1,
+				"cost": paid,
+				"values": {"item": item.name_for(2), "vowel": vowel},
+			}
+		)
+	)
+	if asked == null:
+		return
+	var count := int(asked)
+	var values := {"count": count, "item": item.name_for(count), "money": count * paid}
+	if await dialogue.confirm(sell_confirm_text, {"values": values}) and shops.sell(id, count):
+		await dialogue.say(sold_text, {"values": values})
 
 
 func _on_bag_changed(_id: StringName, _count: int) -> void:

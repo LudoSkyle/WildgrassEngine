@@ -459,6 +459,10 @@ Tests: `tests/bag/bag_screen_test.gd::test_the_info_key_shows_or_hides_the_descr
 `tests/bag/bag_test.gd::test_how_the_screen_shows_an_item_is_kept_and_saved_the_config_s_until_turned`,
 `tests/bag/bag_test.gd::test_the_config_s_info_is_compact_or_wide`
 
+### BAG-059 The `sell` mode sells the items to a shop
+
+See SHP-017.
+
 ## Sorting and searching
 
 ### BAG-035 Sorted by name, the names are read as shown, accents and case aside, numbers counted

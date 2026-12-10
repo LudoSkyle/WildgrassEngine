@@ -287,7 +287,8 @@ func _asked(line: Dictionary) -> Variant:
 				"max": most,
 				"default": 1,
 				"cost": price,
-				"values": {"item": plural, "vowel": _begins_with_vowel(texts.label(item.name))},
+				"values":
+				{"item": plural, "vowel": WgShopsService.begins_with_vowel(texts.label(item.name))},
 			}
 		)
 	)
@@ -360,8 +361,3 @@ static func _figures(text: String) -> String:
 		if letter >= "0" and letter <= "9":
 			kept += letter
 	return kept
-
-
-## As the reference's article: the name begins with A, E, I, O, U or Y.
-static func _begins_with_vowel(text: String) -> bool:
-	return not text.is_empty() and text[0] in ["A", "E", "I", "O", "U", "Y"]
