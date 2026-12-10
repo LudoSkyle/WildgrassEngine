@@ -2,7 +2,8 @@
 
 This page states how Studio's look draws the engine's screens today: the
 pause menu, the bag, the party, the summary, the Pokédex, the options,
-saving and loading, naming, the growing screens, the shop, and how long Studio's
+saving and loading, naming, the growing screens, the shop, the battle's
+box, bars and buttons, and how long Studio's
 screens take to come and go; and why where it differs from the reference.
 How to use it: the wiki's
 [Studio: draw screens as Studio](../wiki/Studio-Draw-screens-as-Studio.md).
@@ -991,3 +992,106 @@ In the `sell` mode, the selling price (`wg.money.amount`) ends at 140,
   "$150"; opened plainly, no price.
 
 Tests: `tests/studio/bag_look_test.gd::test_selling_its_price_ends_at_140_of_the_compact_info_and_its_key_says_sell`
+
+## The battle
+
+### SSC-090 The battle's message box is Studio's window across the bottom, its text 16 in and 10 down, gone between messages
+
+The `message_box` windowskin cut by the reference's builder for it
+(`16, 10, 288, 30, 16, 10`), from (0, 188) to (320, 240), over the
+player's bar; its text at (16, 198), 288 wide, two lines of 16, in
+colour 10. The box shows only while a message is written: none as the
+battle opens, none between two messages, none while the player chooses
+(the buttons alone); without the skin, the text alone.
+
+- **Given** a wild battle on Studio's screen, **when** "A wild Flamon
+  appeared!" is written, **then** the window at (0, 188), 320 × 52,
+  behind the text at x 16, in colour 10.
+- **Given** the same battle, **when** it plays between its messages,
+  **then** never a box, a bar seen.
+
+Tests: `tests/studio/battle_look_test.gd::test_the_message_window_is_studio_s_across_the_bottom_its_text_16_in_10_down`,
+`tests/studio/battle_look_test.gd::test_the_message_s_shadow_follows_its_letters`,
+`tests/studio/battle_look_test.gd::test_nothing_is_said_while_the_player_chooses_the_box_gone_between_messages`,
+`tests/studio/battle_look_test.gd::test_without_studio_s_message_box_skin_the_window_is_empty`
+
+Why: the reference's battle window fades out after each message; its
+player's bar lies under it, seen only between them.
+
+### SSC-091 The battle's bars stand where the reference's do, in Studio's pictures
+
+A single battle's: the player's at (2, 198), the foe's at (184, 9); a
+double's side by side (BTL-091). Each its background
+(`battle/battlebar_actor`, `_ally` for a partner's Pokémon, `_enemy` for
+a foe's), "HP" (`battle/battlebar_<language>`) and its gauge at
+(18, 12) and (33, 13) (a foe's at 8 and 23), the name in font 20 at
+(8, -4), the gender's cell at (81, -3), the level in the font's figures
+at (91, -6), the status's row at (8, 19); the player's its HP in figures
+at (66, 17) and its experience gauge at (36, 30); a foe's the ball of a
+species caught at (118, 10); a shiny one's star at (119, -4), the
+player's at (6, 10).
+
+- **Given** Plainmon level 30 against a wild Flamon, **when** the player
+  chooses, **then** each bar in its place, "Plainmon", "30" and the HP in
+  the font's figures; the foe's no HP nor experience.
+- **Given** a double, **then** the bars at (2, 195), (48, 9), (138, 192)
+  and (184, 12).
+- **Given** Flamon caught before, **then** its ball; a partner's Pokémon,
+  the ally's background; burnt, the burn's row; shiny, the star.
+
+Tests: `tests/studio/battle_look_test.gd::test_the_bars_stand_where_the_reference_puts_them_in_studio_s_pictures`,
+`tests/studio/battle_look_test.gd::test_a_double_s_bars_stand_where_the_reference_puts_them_side_by_side`,
+`tests/studio/battle_look_test.gd::test_a_partner_s_bar_is_the_ally_s_a_caught_foe_shows_its_ball_a_shiny_its_star`
+
+### SSC-092 The HP gauge takes a row of `bars_hp` for each sixth of the HP; the experience gauge fills all its 88 pixels
+
+The HP gauge, 92 wide, a row of 4 for each sixth of the HP left (the
+full gauge in the last), cut to `ceil(92 × share)`, a pixel at least
+while alive; the experience gauge, the second row of `battle/bars_exp`,
+cut to `ceil(88 × share)` of the level.
+
+- **Given** the player's bar, **when** it shows half the HP, **then**
+  the fourth row, the HP in figures; none left, no gauge.
+- **Given** half the level's experience, **when** shown, **then** 44
+  pixels.
+
+Tests: `tests/studio/battle_look_test.gd::test_the_hp_gauge_takes_a_row_a_sixth_and_the_experience_one_fills_its_88_pixels`
+
+Why: Better than the reference: it fills the 58 pixels of a triple
+battle's gauge in its 88, the experience gauge never full.
+
+### SSC-093 The player chooses on Studio's four buttons, nothing said; the arrow goes to the chosen one and sways
+
+FIGHT, BAG, POKÉMON and RUN, the cells of `battle/actions_<language>`, at
+(172, 172), (246, 182), (162, 201) and (236, 211), all but the chosen
+one at 179 of 255; they slide in from the right edge in 0.1 s, the arrow
+with them, a whole pixel at a time (the pixel cut down). The arrow
+(`battle/arrow`) 10 to the left of the chosen one and 6 down, going to a
+new one in 0.1 s, then 5 pixels to the left in 0.5 s and back, again and
+again. "What will {pokemon} do?" is not said. The moves and the
+targets keep the engine's cursor.
+
+- **Given** a wild battle, **when** the player chooses, **then** the
+  buttons at x 320, 280 0.0123 s later, 160 at 0.05 s, then in place,
+  the window gone; the arrow at (162, 178), at 159 0.3 s later; right,
+  at (198, 183) 0.05 s later, then (236, 188), BAG lit.
+- **Given** French, **when** the player chooses, **then** `actions_fr`.
+
+Tests: `tests/studio/battle_look_test.gd::test_the_four_buttons_slide_in_the_arrow_goes_to_the_chosen_and_sways`,
+`tests/studio/battle_look_test.gd::test_the_buttons_are_in_the_game_s_language`,
+`tests/studio/battle_look_test.gd::test_the_moves_keep_the_engine_s_cursor_beside_the_move`,
+`tests/studio/battle_look_test.gd::test_nothing_is_said_while_the_player_chooses_the_box_gone_between_messages`
+
+### SSC-094 The battle's look is built as the game starts; the import copies its pictures
+
+Its fonts, its pictures, the `message_box` skin and the colours' palette
+are read as the game starts; the battle's first opening reads none. The
+import copies the pictures under `interface/battle/` it draws.
+
+- **Given** the look prepared, **when** a battle opens, **then** nothing
+  more read.
+- **Given** a Studio project, **when** the look is imported, **then** its
+  twelve battle pictures copied.
+
+Tests: `tests/studio/battle_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
+`tests/studio/battle_look_test.gd::test_the_importer_copies_the_battle_screen_s_pictures`
