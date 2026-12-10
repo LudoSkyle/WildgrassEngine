@@ -192,3 +192,38 @@ func test_a_role_cleared_on_a_map_keeping_the_music_gives_back_the_one_under() -
 	audio.play_music(&"title")
 	await _world.maps.go_to(&"porch", &"Spawn")
 	assert_str(audio.music.name).is_equal("title")
+
+
+func test_the_map_s_sounds_play_again_its_role_s_music_and_a_map_naming_none_keeps_them() -> void:
+	var audio := _world.audio
+	await _world.maps.go_to(&"town", &"Spawn")
+	audio.play_music(&"title")
+	audio.play_ambience(&"")
+	audio.play_map_sounds()
+	assert_array([audio.music.name, audio.ambience.name]).is_equal([&"town", &"wind"])
+	audio.map_role = &"surf"
+	audio.play_music(&"title")
+	audio.play_map_sounds()
+	assert_str(audio.music.name).is_equal("surfing")
+	audio.map_role = &""
+	await _world.maps.go_to(&"porch", &"Spawn")
+	audio.play_music(&"title")
+	audio.play_ambience(&"wind")
+	audio.play_map_sounds()
+	assert_array([audio.music.name, audio.ambience.name]).is_equal([&"title", &"wind"])
+	audio.map_role = &"surf"
+	audio.play_music(&"title")
+	audio.play_map_sounds()
+	assert_str(audio.music.name).is_equal("surfing")
+	audio.map_role = &""
+	# Naming none and keeping none: the music playing goes on too.
+	await _world.maps.go_to(&"quiet", &"Spawn")
+	audio.play_music(&"title")
+	audio.play_map_sounds()
+	assert_str(audio.music.name).is_equal("title")
+	# A role with no music the engine plays: the map's.
+	await _world.maps.go_to(&"house", &"Spawn")
+	audio.map_role = &"bike"
+	audio.play_music(&"title")
+	audio.play_map_sounds()
+	assert_str(audio.music.name).is_equal("house")

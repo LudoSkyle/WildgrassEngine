@@ -5,7 +5,7 @@
 ## developer writes each Studio script in GDScript with them (the importer
 ## translates none). The Studio layer's: a project uses it through the setting
 ## `wildgrass/events/script_context`; nothing of the engine depends on it.
-extends WgScriptContext
+extends "res://addons/wildgrass/studio/studio_map_move_words.gd"
 
 # Studio's own spelling, which its scripts write: not CONSTANT_CASE.
 # gdlint: disable=enum-element-name

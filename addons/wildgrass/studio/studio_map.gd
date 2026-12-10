@@ -13,6 +13,14 @@ func _init(events: WgEventsService) -> void:
 	_events = weakref(events)
 
 
+## The reference's `autoplay`: the map's sounds again, as on arrival, the
+## ride's music while it rides (feature 36).
+func autoplay() -> void:
+	var events: WgEventsService = _events.get_ref()
+	if events != null and events.audio != null:
+		events.audio.play_map_sounds()
+
+
 func scroll_up(distance: float) -> void:
 	_scroll(Vector2.UP, distance)
 

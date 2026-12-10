@@ -333,6 +333,21 @@ Tests: `tests/audio/places_test.gd::test_the_title_plays_its_music_crossfaded_in
 
 Tests: `tests/audio/places_test.gd::test_crossing_into_a_linked_map_plays_its_music`
 
+### SND-042 The map's sounds play again as on arrival; a map naming none keeps them
+
+`play_map_sounds()`, the reference's `autoplay`: the music of the map's
+role if the engine plays it, else the map's own, and its ambience. A map
+naming no music, or no ambience, leaves the one playing.
+
+- **Given** an event's music and no ambience on a map with both, **when**
+  its sounds play again, **then** the map's music and ambience play; with
+  the surf role, the surf's music.
+- **Given** a map naming no music, **when** its sounds play again,
+  **then** the music playing goes on; a role with no music the engine
+  plays gives the map's own.
+
+Tests: `tests/audio/places_test.gd::test_the_map_s_sounds_play_again_its_role_s_music_and_a_map_naming_none_keeps_them`
+
 ## Volumes
 
 ### SND-033 The music, effects and cries volumes are each their bus's, 0 muting it
