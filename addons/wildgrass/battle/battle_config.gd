@@ -359,8 +359,10 @@ const _SKY_REACHING: Array[String] = [
 @export var wall_turns := 5
 @export var light_clay_turns := 8
 ## The damage on a side behind a wall, times this (the reference: 0.5 in
-## a single battle).
+## a single battle); in a double battle, times `double_wall_factor` (the
+## reference: 2/3).
 @export var wall_factor := 0.5
+@export var double_wall_factor := 2.0 / 3.0
 ## Mud Sport and Water Sport: their turns, counting the turn they are
 ## used, and the power of the moves they weaken, times this (the
 ## reference: 0.5; the main games: 1/3).
@@ -611,6 +613,11 @@ func _validate() -> PackedStringArray:
 	if wall_factor < 0.0 or wall_factor > 1.0:
 		problems.append("wall_factor must be from 0 to 1, got %s; using 0.5" % wall_factor)
 		wall_factor = 0.5
+	if double_wall_factor < 0.0 or double_wall_factor > 1.0:
+		problems.append(
+			"double_wall_factor must be from 0 to 1, got %s; using 2/3" % double_wall_factor
+		)
+		double_wall_factor = 2.0 / 3.0
 	if sport_turns < 1:
 		problems.append("sport_turns must be 1 or more, got %d; using 5" % sport_turns)
 		sport_turns = 5

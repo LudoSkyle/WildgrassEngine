@@ -436,12 +436,14 @@ func test_the_config_s_side_numbers_are_checked() -> void:
 	own.wall_turns = 0
 	own.light_clay_turns = 0
 	own.wall_factor = 1.5
+	own.double_wall_factor = -0.5
 	own.sport_turns = 0
 	own.sport_factor = -0.5
 	var config := WgBattleConfig.new()
-	assert_int(config.take_from(own, WgBattleConfig.new()).size()).is_equal(5)
+	assert_int(config.take_from(own, WgBattleConfig.new()).size()).is_equal(6)
 	assert_int(config.wall_turns).is_equal(5)
 	assert_int(config.light_clay_turns).is_equal(8)
 	assert_float(config.wall_factor).is_equal(0.5)
+	assert_float(config.double_wall_factor).is_equal_approx(2.0 / 3.0, 0.0001)
 	assert_int(config.sport_turns).is_equal(5)
 	assert_float(config.sport_factor).is_equal(0.5)

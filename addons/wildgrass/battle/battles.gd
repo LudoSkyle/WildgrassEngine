@@ -73,9 +73,8 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"cantflee": preload("res://addons/wildgrass/battle/procedures/cant_flee.gd"),
 	&"smack_down": preload("res://addons/wildgrass/battle/procedures/smack_down.gd"),
 	&"foresight": preload("res://addons/wildgrass/battle/procedures/foresight.gd"),
-	# It only redirects moves in a double battle: in a single one it fails,
-	# as the reference's.
-	&"follow_me": _Failing,
+	&"helping_hand": preload("res://addons/wildgrass/battle/procedures/helping_hand.gd"),
+	&"follow_me": preload("res://addons/wildgrass/battle/procedures/follow_me.gd"),
 	&"mirror_move": preload("res://addons/wildgrass/battle/procedures/mirror_move.gd"),
 	&"heal": preload("res://addons/wildgrass/battle/procedures/heal.gd"),
 	&"heal_bell": preload("res://addons/wildgrass/battle/procedures/heal_bell.gd"),

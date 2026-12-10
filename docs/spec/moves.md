@@ -3,8 +3,8 @@
 This page states what the engine's common move procedures do today, and why
 where they differ from the reference: damage of their own, moves over
 several turns, hindrances, healing and the side, weather and terrain moves,
-switches and items. The plain blow, stat and status moves are the battles
-page's. How to use them: the wiki's [Add a move](../wiki/Add-a-move.md),
+switches and items, the effects of a double battle. The plain blow, stat
+and status moves are the battles page's. How to use them: the wiki's [Add a move](../wiki/Add-a-move.md),
 [Write a move effect](../wiki/Write-a-move-effect.md) and
 [Tune battles](../wiki/Tune-battles.md).
 
@@ -59,7 +59,8 @@ and effectiveness.
 
 Its chance, the status picked among several (Tri Attack), a fang's status
 or flinch: each target its own draws; the rest of the move goes on with
-the targets it worked on.
+the targets it worked on. An added effect on its user alone (its stages,
+its status) is drawn once, however many targets.
 
 - **Given** Ember on two foes, **when** it is used a thousand times,
   **then** one alone is burnt about one time in five.
@@ -67,7 +68,8 @@ the targets it worked on.
 Tests: `tests/battle/status_test.gd::test_an_added_effect_is_drawn_for_each_target`,
 `tests/battle/status_test.gd::test_the_status_picked_is_drawn_for_each_target`,
 `tests/battle/status_test.gd::test_a_fang_draws_for_each_target_apart_or_not`,
-`tests/battle/procedure_damage_test.gd::test_the_chain_stops_at_a_false_link_its_added_effect_drawn_for_each_target`
+`tests/battle/procedure_damage_test.gd::test_the_chain_stops_at_a_false_link_its_added_effect_drawn_for_each_target`,
+`tests/battle/double_effects_test.gd::test_an_added_effect_on_its_user_is_drawn_once_on_several_targets`
 
 Why: the reference draws once for all its targets: both foes burnt, or
 neither. The engine draws for each, as the main games.
@@ -526,12 +528,16 @@ Tests: `tests/battle/procedure_hindrances_test.gd::test_foresight_lets_normal_mo
 Why: the reference keeps the target's raised evasion; the engine leaves
 it out, as the main games.
 
-### MOV-046 Follow Me fails in a single battle
+### MOV-046 Follow Me fails in a single battle, when its user acts last, or when its ally did it this turn
 
 - **Given** a single battle, **when** Follow Me is used, **then** "But it
   failed!".
+- **Given** a double battle, its user acting last, **when** it uses
+  Follow Me, **then** "But it failed!"; its ally the center of attention
+  already, the same.
 
-Tests: `tests/battle/procedure_hindrances_test.gd::test_follow_me_fails_in_a_single_battle`
+Tests: `tests/battle/procedure_hindrances_test.gd::test_follow_me_fails_in_a_single_battle`,
+`tests/battle/double_effects_test.gd::test_follow_me_fails_when_its_user_acts_last_or_its_ally_did_it`
 
 ### MOV-047 Mirror Move uses its target's last move, this turn or the last, if mirrorable
 
@@ -557,14 +563,16 @@ Tests: `tests/battle/procedure_hindrances_test.gd::test_copycat_uses_the_last_mo
 
 ### MOV-049 Recover gives back half the max HP; at full HP it says so and fails
 
-Heal Pulse heals its target: the foe, in a single battle.
+Heal Pulse heals its target: the foe, in a single battle; its ally or a
+foe, in a double.
 
 - **Given** Recover at full HP, **when** it is used, **then** "'s HP is
   full!", a failure in its user's history.
 
 Tests: `tests/battle/procedure_sides_test.gd::test_recover_gives_back_half_the_max_hp`,
 `tests/battle/procedure_sides_test.gd::test_recover_at_full_hp_says_so_and_fails_in_its_user_s_history`,
-`tests/battle/procedure_sides_test.gd::test_heal_pulse_heals_its_target_the_foe_in_a_single_battle`
+`tests/battle/procedure_sides_test.gd::test_heal_pulse_heals_its_target_the_foe_in_a_single_battle`,
+`tests/battle/double_effects_test.gd::test_heal_pulse_heals_an_ally`
 
 Why: the reference counts Recover at full HP a success.
 
@@ -631,7 +639,8 @@ Tests: `tests/battle/procedure_sides_test.gd::test_trick_or_treat_adds_the_ghost
 
 A critical hit and an Infiltrator go through; raised already, it fails;
 its words when raised and when it ends, by side. The factor is the
-`battle` config's.
+`battle` config's: a half, two thirds in a double battle, as the
+reference's.
 
 - **Given** Reflect on the player's side, **when** the foe's Tackle hits,
   **then** less damage; its Ember, the same; its fifth turn, it ends.
@@ -639,6 +648,7 @@ its words when raised and when it ends, by side. The factor is the
 Tests: `tests/battle/procedure_sides_test.gd::test_reflect_weakens_physical_moves_on_its_side_only_for_5_turns`,
 `tests/battle/procedure_sides_test.gd::test_light_screen_weakens_special_moves_8_turns_with_a_light_clay`,
 `tests/battle/procedure_sides_test.gd::test_a_wall_s_damage_by_the_config_s_factor`,
+`tests/battle/double_effects_test.gd::test_a_wall_s_damage_in_a_double_by_the_config_s_double_factor`,
 `tests/battle/procedure_sides_test.gd::test_the_foe_s_wall_has_the_foe_s_words`
 
 ### MOV-057 Brick Break breaks the walls on its target's side before its blow, each end said once
@@ -866,3 +876,44 @@ Tests: `tests/battle/procedure_held_items_test.gd::test_pluck_eats_the_target_s_
 `tests/battle/procedure_held_items_test.gd::test_a_foe_s_pluck_takes_the_player_s_berry_for_good`,
 `tests/battle/procedure_held_items_test.gd::test_pluck_eats_no_other_item_nor_one_held_for_good`,
 `tests/battle/procedure_held_items_test.gd::test_a_berry_asking_for_a_move_is_only_eaten`
+
+## In a double battle
+
+### MOV-078 Follow Me and Rage Powder draw to their user a foe's move aimed at one Pokémon of its side, until the end of the turn
+
+"{pokemon} became the center of attention!". Not a move on every foe, nor
+one aimed at the foe's own side; never Snipe Shot, a move of two turns,
+nor a Stalwart's or a Propeller Tail's. Rage Powder, a powder, draws no
+Grass type's move, no Overcoat's, nor one holding Safety Goggles'.
+
+- **Given** Follow Me used by the player's first, **when** both foes use
+  Tackle, **then** both hit it, its ally none.
+- **Given** Rage Powder, **when** a Grass type's Tackle is aimed at its
+  ally, **then** it hits the ally.
+
+Tests: `tests/battle/double_effects_test.gd::test_follow_me_draws_the_foes_moves_to_its_user`,
+`tests/battle/double_effects_test.gd::test_the_center_of_attention_draws_a_move_on_one_foe_of_its_side_only`,
+`tests/battle/double_effects_test.gd::test_snipe_shot_a_two_turn_move_and_a_stalwart_s_move_are_not_drawn`,
+`tests/battle/double_effects_test.gd::test_rage_powder_draws_no_grass_type_overcoat_or_safety_goggles_move`,
+`tests/battle/double_effects_test.gd::test_the_center_of_attention_lasts_until_the_end_of_the_turn`,
+`tests/studio/double_words_test.gd::test_follow_me_and_helping_hand_say_studio_s_lines`
+
+Why: better than the reference: it also drew moves aimed at the user's
+own side.
+
+### MOV-079 Helping Hand gives its ally's moves half again their power, until the end of the turn
+
+"{pokemon} is ready to help {other}!". "But it failed!" in a single
+battle, or when the ally used it itself this turn; an ally already helped
+is not helped twice ("It doesn't affect…").
+
+- **Given** Helping Hand used by the player's first, **when** its ally's
+  Tackle hits, **then** it hits as a move of 60.
+- **Given** both of the player's use it, **when** the turn is played,
+  **then** the first helps, the second fails.
+
+Tests: `tests/battle/double_effects_test.gd::test_helping_hand_gives_the_ally_s_move_half_again_its_power`,
+`tests/battle/double_effects_test.gd::test_the_mark_raises_its_holder_s_moves_only`,
+`tests/battle/double_effects_test.gd::test_helping_hand_fails_alone_or_when_the_ally_used_it_too`,
+`tests/battle/double_effects_test.gd::test_an_ally_already_helped_is_not_helped_twice`,
+`tests/studio/double_words_test.gd::test_follow_me_and_helping_hand_say_studio_s_lines`

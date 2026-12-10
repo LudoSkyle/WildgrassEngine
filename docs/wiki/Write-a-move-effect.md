@@ -163,7 +163,8 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `cantflee` | the target can neither run nor switch out |
 | `smack_down` | grounds the target |
 | `foresight` | Normal and Fighting moves hit the target's Ghost type |
-| `follow_me` | fails (one against one) |
+| `follow_me` | in a double, draws the foes' moves on one to the user this turn (Follow Me, Rage Powder); fails one against one |
+| `helping_hand` | in a double, the ally's moves have 1.5 times their power this turn; fails one against one |
 | `mirror_move` | uses the target's last move (Mirror Move) or the last one used (Copycat) |
 | `heal` | the target gets back half its max HP |
 | `heal_bell` | cures the party's statuses |

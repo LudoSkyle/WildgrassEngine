@@ -3,8 +3,8 @@ extends GdUnitTestSuite
 # A double battle's words in a Studio project (feature 33, step 8): two wild
 # Pokémon appearing, the player's two sent out, a lone trainer's two, two
 # trainers challenging and beaten, the player's beside an ally, a ball
-# refused, a switch already chosen; Studio's lines, a trainer said for one
-# in French.
+# refused, a switch already chosen, Follow Me and Helping Hand; Studio's
+# lines, a trainer said for one in French.
 
 const EngineWords := preload("res://tests/support/engine_words.gd")
 const World := preload("res://tests/support/walking_world.gd")
@@ -165,3 +165,32 @@ func test_a_double_s_words_are_studio_s_lines_a_trainer_said_for_one() -> void:
 			if key == "wg.wild.appeared.two":
 				given = {"name": "Rattata", "other": "Pidgey"}
 			assert_str(_world.texts.label(key, given)).is_equal(expected[key][language])
+
+
+func test_follow_me_and_helping_hand_say_studio_s_lines() -> void:
+	var lines := {
+		670:
+		[
+			"[VAR PKNICK(0000)] became the center of attention!",
+			"[VAR PKNICK(0000)] devient le centre d’attention !"
+		],
+		1050:
+		[
+			"[VAR PKNICK(0000)] is ready to help [VAR PKNICK(0001)]!",
+			"[VAR PKNICK(0000)] est prêt à aider [VAR PKNICK(0001)] !"
+		],
+	}
+	_write(100019, lines, 1060)
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var values := {"pokemon": "Pikachu", "other": "Évoli"}
+	var expected := {
+		"wg.battle.center_of_attention":
+		["Pikachu became the center of attention!", "Pikachu devient le centre d’attention !"],
+		"wg.battle.helping_hand":
+		["Pikachu is ready to help Évoli!", "Pikachu est prêt à aider Évoli !"],
+	}
+	for language: int in 2:
+		_world.texts.language = ["en", "fr"][language]
+		for key: String in expected:
+			assert_str(_world.texts.label(key, values)).is_equal(expected[key][language])

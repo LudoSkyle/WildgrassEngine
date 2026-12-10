@@ -1683,6 +1683,24 @@ msgstr "The wild {pokemon} braced itself!"
 msgid "wg.battle.braced.foe"
 msgstr "The opposing {pokemon} braced itself!"
 
+msgid "wg.battle.center_of_attention"
+msgstr "{pokemon} became the center of attention!"
+
+msgid "wg.battle.center_of_attention.wild"
+msgstr "The wild {pokemon} became the center of attention!"
+
+msgid "wg.battle.center_of_attention.foe"
+msgstr "The opposing {pokemon} became the center of attention!"
+
+msgid "wg.battle.helping_hand"
+msgstr "{pokemon} is ready to help {other}!"
+
+msgid "wg.battle.helping_hand.wild"
+msgstr "The wild {pokemon} is ready to help {other}!"
+
+msgid "wg.battle.helping_hand.foe"
+msgstr "The opposing {pokemon} is ready to help {other}!"
+
 msgid "wg.battle.endured"
 msgstr "{pokemon} endured the hit!"
 
