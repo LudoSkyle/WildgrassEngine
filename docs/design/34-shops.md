@@ -1,8 +1,8 @@
 # Feature 34 — Shops
 
 Status: approved by Ludovic, 2026-12-10; money as the language writes it,
-a number's cost and the shops for items are built (TXT-019, MSG-080,
-SLK-030, SHP).
+a number's cost, the shops for items and selling are built (TXT-019,
+MSG-080, SLK-030, SHP).
 
 Buying items and Pokémon in shops and selling items from the bag. As the
 reference's: its rules, its words, its look in a Studio project; better
@@ -40,16 +40,6 @@ value of it to keep.
 
 ### Selling
 
-- The bag opened in its `shop` mode (`GamePlay::Bag.new(:shop)`), from an
-  event: its pockets Items, Balls, Medicine, TMs, Berries (no key items,
-  no Favourites); the item's compact info shows its selling price; its
-  action is "Sell" (9000:155).
-- An item's selling price is half its price, rounded down. 0: "X? Oh no,
-  I can't buy that." (22:174). Else "How many Xs will you sell?" (22:170),
-  a number from 0 to what the bag holds, its earning beside it; 0 does
-  nothing; then "I can pay $N. Would that be OK?" (22:171), Yes and No;
-  Yes: the items leave the bag, the money comes, "Turned over the X and
-  received $N." (22:172).
 - The Sample's cashier asks Buy, Sell, Quit (11:0, 11:1, 11:2) and opens
   the shop or the bag; it checks first whether the player has money
   (RPG Maker's condition on gold) or anything to sell (a script).
@@ -79,8 +69,9 @@ value of it to keep.
 Built (SHP): `Wildgrass.shops.open()`, `lines()`, `most()`, `stock()`,
 `unstock()`, `stock_of()`, `has()`, the save part `shops`, the `shop`
 screen for items (`bought`, `sold_out`), `WgEventShop` and Studio's 302,
-the `buy` sound. `open()` returns the screen, or null; a script awaits its
-`closed`. Left:
+the `buy` sound; selling, the bag's `sell` mode (`sell_price()`,
+`most_sold()`, `sell()`, `sell_rate`, `sell_pockets`). `open()` returns the
+screen, or null; a script awaits its `closed`. Left:
 
 - `open_pokemon(goods, options)`: the same screen with Pokémon; `goods`:
   entries (`{species, price, level, form, …}`, any field of
@@ -90,18 +81,8 @@ the `buy` sound. `open()` returns the screen, or null; a script awaits its
 - `stock_pokemon(shop, entries, replace := false)`,
   `unstock_pokemon(shop, entries)`, `pokemon_stock_of(shop)`: one entry
   per species and form, counts added, sorted by number; in the save part.
-- `sell_price(id)`: what the bag pays for one (`sell_rate` × the price,
-  rounded down).
 - The screen's Pokémon lines: the Pokémon's icon, name and price; below,
   its name, level and category, and what is left.
-
-### Selling: the bag's `sell` mode
-
-`Wildgrass.screens.open(&"bag", {"mode": &"sell"})`: the pockets of the bag
-config's `sell_pockets` (empty: all but those that reveal and the
-registered one, which is Studio's five), each line's selling price shown,
-the action "Sell", the reference's words and steps. A game's event asks
-Buy or Sell itself, as the Sample's.
 
 ### The Studio layer
 
@@ -141,8 +122,8 @@ Buy or Sell itself, as the Sample's.
 
 | Setting | Default | Studio | Mirage |
 |---|---|---|---|
-| `shops` config `sell_rate` | 0.5 | 0.5 | none yet |
-| `bag` config `sell_pockets` | `[]`: all but those that reveal and the registered | Items, Balls, Medicine, TMs, Berries (by the rule) | none yet |
+| `shops` config `sell_rate` | 0.5 (built) | 0.5 | none yet |
+| `bag` config `sell_pockets` | `[]`: all but those that reveal and the registered (built) | Items, Balls, Medicine, TMs, Berries (by the rule) | none yet |
 | `audio` named sound `buy` | silent (built) | Studio's `buy` | none yet |
 | screen `shop` | `shop_screen.tscn` (built) | `WgStudioShopScreen` | none yet |
 
@@ -160,7 +141,7 @@ Buy or Sell itself, as the Sample's.
 2. A number's cost (`dialogue`, the box; Studio's `numin_bg` part): built.
 3. The shops service, the `shop` screen for items, Shop Processing, the
    save part, the `buy` sound; spec page `shops.md` (prefix `SHP`): built.
-4. Selling: the bag's `sell` mode.
+4. Selling: the bag's `sell` mode: built.
 5. The Pokémon shop.
 6. The Studio layer: words, texts, the look of the shop and of the bag's
    `sell` mode.

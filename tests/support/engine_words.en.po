@@ -303,6 +303,18 @@ msgstr "Thank you."
 msgid "wg.shop.bonus"
 msgstr "And {count} {item} as a gift."
 
+msgid "wg.shop.sell_how_many"
+msgstr "How many {item} will you sell?"
+
+msgid "wg.shop.sell_confirm"
+msgstr "I can pay ${money}. Would that be OK?"
+
+msgid "wg.shop.sold"
+msgstr "Turned over the {item} and received ${money}."
+
+msgid "wg.shop.cannot_sell"
+msgstr "{item}? Oh no, I can't buy that."
+
 msgid "wg.pocket.items"
 msgstr "Items"
 

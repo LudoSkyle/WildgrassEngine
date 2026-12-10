@@ -188,3 +188,62 @@ Tests: `tests/studio/events_test.gd::test_shop_processing_is_a_shop_of_its_items
 
 Why: the reference reads every good's number as an item's, a weapon's or
 an armor's too; a Studio project has none of those.
+
+## Selling
+
+### SHP-016 An item sells for the shops config's `sell_rate` of its price, rounded down: half
+
+- **Given** a Poké Ball at 200, a Potion at 300, an Antidote at 51 and a
+  Premier Ball with no price, **when** their selling prices are read,
+  **then** 100, 150, 25 and 0; the Antidote at 1, 0.
+- **Given** a `sell_rate` of 0.29, **then** an item at 100 sells for 29.
+
+Tests: `tests/shops/sell_test.gd::test_an_item_sells_for_half_its_price_rounded_down`
+
+### SHP-017 The bag's `sell` mode shows the `sell_pockets`, by default all but the key items and the Favourites, each item's selling price below
+
+The key items' pocket is the one that `reveal`s. With no shops service,
+it is logged and nothing opens.
+
+- **Given** Key Items that reveal, **when** the bag opens to sell,
+  **then** Medicine and Berries, "$150" below the Potion; on the Cancel
+  line, no price; in another mode, none.
+- **Given** `sell_pockets` Key Items, **then** only Key Items, "$250"
+  below the Bell.
+
+Tests: `tests/shops/sell_test.gd::test_the_sell_mode_shows_the_pockets_but_the_key_items_and_each_price`,
+`tests/shops/sell_test.gd::test_selling_with_no_shops_service_opens_nothing`
+
+### SHP-018 Selling asks how many from 1, the money beside it, then Yes or No; Yes: the items leave the bag, the money comes
+
+The most is what the bag holds, no more than the money still takes.
+Cancel or No sells nothing. The question is given `{vowel}`, as buying's.
+
+- **Given** three Potions, **when** one is chosen, **then** "How many
+  Potions will you sell?" with 1 and "$150"; up, 2 and "$300"; then "I
+  can pay $300. Would that be OK?"; Yes, "Turned over the Potions and
+  received $300.", one Potion left and $300.
+- **Given** one Potion left, **when** up is pressed on 1, **then** 1; No,
+  then cancel, sell nothing.
+- **Given** French words "Combien {vowel?d'|de }{item} ?", **when** the
+  Antidote is chosen, **then** "Combien d'Antidote ?".
+
+Tests: `tests/shops/sell_test.gd::test_selling_asks_how_many_from_1_with_the_money_then_yes_the_money_comes`,
+`tests/shops/sell_test.gd::test_how_many_says_whether_the_name_begins_with_a_vowel`,
+`tests/shops/sell_test.gd::test_the_most_sold_is_what_the_bag_holds_no_more_than_the_money_takes`
+
+Why: the reference's number starts at what the bag holds, and 0 does
+nothing; ours goes from 1, cancel leaving it, as buying's. Chosen by
+Ludovic, 2026-12-10.
+
+### SHP-019 An item at a selling price of 0 is refused; the money at its most, the buzzer
+
+- **Given** an Antidote with no price, **when** it is chosen, **then**
+  "Antidote? Oh no, I can't buy that."
+- **Given** the money at its most, **when** a Potion is chosen, **then**
+  the `buzzer` sounds and nothing is asked.
+
+Tests: `tests/shops/sell_test.gd::test_an_item_at_0_cannot_be_sold_the_money_full_buzzes`
+
+Why: the reference adds the money past any most; the bag's money stops at
+its `max_money`, so selling would lose it.

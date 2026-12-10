@@ -73,6 +73,7 @@ The `bag` config lists the pockets in the order shown. Each item names its pocke
 |---|---|---|
 | `pockets` | the seven above | `{"id", "name", "reveal", "registered"}` each, in the order shown |
 | `battle_pockets` | `[]` | the pockets shown in a battle, in order; empty: all but the `registered` one |
+| `sell_pockets` | `[]` | the pockets shown to sell in a shop, in order; empty: all but the `registered` one and those that `reveal` (the key items) |
 | `max_count` | `99` | the most of one item; `0`: no limit |
 | `max_money` | `999999` | the most money |
 | `reveal_seconds` | `1.0` | how long a revealed item stays once its message is written |
@@ -92,7 +93,7 @@ The arguments of `Wildgrass.screens.open(&"bag", args)`:
 
 | Argument | Meaning |
 |---|---|
-| `mode` | `menu` (the default): every choice above; `hold`: confirm on a `holdable` item closes with it; `plant`: confirm on a berry (`data.berry`) closes with it; `battle`: the `battle_pockets`, only `battle_usable` items |
+| `mode` | `menu` (the default): every choice above; `hold`: confirm on a `holdable` item closes with it; `plant`: confirm on a berry (`data.berry`) closes with it; `battle`: the `battle_pockets`, only `battle_usable` items; `sell`: the `sell_pockets`, each item's selling price shown, confirm sells it (see [Open a shop](Open-a-shop)) |
 | `pocket` | the pocket shown first; else where the mode was left, else the first |
 | `pockets` | the ids of the pockets shown, in order; empty: all |
 | `refusal` | in the `battle` mode, `func(id: StringName) -> String`: a text key saying why not, or `""` |

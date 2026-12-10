@@ -97,3 +97,9 @@ layout_mode = 2
 size_flags_horizontal = 3
 auto_translate_mode = 2
 autowrap_mode = 3
+
+[node name="Price" type="Label" parent="Box/Details"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 0
+auto_translate_mode = 2

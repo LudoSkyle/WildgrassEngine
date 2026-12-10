@@ -25,6 +25,10 @@ const INFOS: Array[String] = ["compact", "wide"]
 ## The pockets the bag shows in a battle (feature 33), in order; empty:
 ## all but the registered one.
 @export var battle_pockets: Array[String] = []
+## The pockets the bag shows to sell in a shop (feature 34), in order;
+## empty: all but those that `reveal` (the key items) and the registered
+## one.
+@export var sell_pockets: Array[String] = []
 ## The most of one item the bag holds; 0: no limit.
 @export var max_count := 99
 @export var max_money := 999999

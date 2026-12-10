@@ -1,4 +1,4 @@
-This page covers shops: opening one from an event or a script, the prices, limited shops and their stocks, what the screen asks, and what the player bought.
+This page covers shops: opening one from an event or a script, the prices, limited shops and their stocks, what the screen asks, what the player bought, and selling from the bag.
 
 > **Example:** the Viridian Mart's clerk sells Poké Balls, Potions and Antidotes at their prices. On the second floor of a department store, a collector sells one Choice Scarf and three Life Orbs: once sold, they are gone, even after a save.
 
@@ -13,6 +13,7 @@ This page covers shops: opening one from an event or a script, the prices, limit
 - **Bought:** "thank you", then the money taken, the `buy` sound, the items in the bag (silently: no jingle), and the bonus: one Premier Ball for every ten balls bought at once (the `shops` config's `bonus`).
 - **A limited shop** keeps a count of each item; buying counts down, an item at 0 leaves. Its stocks are saved with the game (part `shops`).
 - Cancel leaves. The screen closes itself once nothing is left to show (sold out).
+- **Selling** is the bag's `sell` mode: an item sells for half its price, rounded down (the `shops` config's `sell_rate`); at 0, it cannot be sold.
 
 ## Where things go
 
@@ -47,7 +48,15 @@ This page covers shops: opening one from an event or a script, the prices, limit
    var shop := Wildgrass.shops.open(&"collector", {"background": false})
    ```
 
-5. **Write the words** in your translations:
+5. **Let the player sell.** Your clerk's event asks Buy or Sell itself (a choice), then opens the bag to sell:
+
+   ```gdscript
+   var bag := Wildgrass.screens.open(&"bag", {"mode": &"sell"})
+   await bag.closed
+   ```
+
+   The bag shows the `bag` config's `sell_pockets` (by default all but the key items and the Favourites), each item's selling price below the list. Confirm on an item asks how many, from 1 to what the bag holds, the money beside the number; then Yes or No. Sold: the items leave the bag, the money comes. An item at a selling price of 0 is refused; with the money at its most (`max_money`), the `buzzer` sounds.
+6. **Write the words** in your translations:
 
    | Key | Said | Values |
    |---|---|---|
@@ -60,6 +69,10 @@ This page covers shops: opening one from an event or a script, the prices, limit
    | `wg.shop.thanks` | as the money is taken | |
    | `wg.shop.bonus` | with the bonus | `{count}`, `{item}` |
    | `wg.shop.held`, `wg.shop.in_stock` | below the list: held, left | `{count}` |
+   | `wg.shop.sell_how_many` | selling: how many, with the number | `{item}` (plural), `{vowel}` |
+   | `wg.shop.sell_confirm` | selling: once the number is chosen | `{count}`, `{item}`, `{money}` |
+   | `wg.shop.sold` | sold | `{count}`, `{item}`, `{money}` |
+   | `wg.shop.cannot_sell` | an item at a selling price of 0 | `{item}`, `{count}` (1) |
 
    A value `{money}` is written as your language writes money (see [Translate your game](Translate-your-game)).
 
@@ -68,6 +81,7 @@ This page covers shops: opening one from an event or a script, the prices, limit
 | Field | Default | Meaning |
 |---|---|---|
 | `bonus` | `{"kind": "ball", "every": 10, "item": "premier_ball"}` | one `item` for every `every` items of kind `kind` bought at once, if the bag takes it; `{}`: none |
+| `sell_rate` | `0.5` | the part of an item's price the bag is paid for one sold, rounded down |
 
 ## Shops in code
 
@@ -79,16 +93,20 @@ This page covers shops: opening one from an event or a script, the prices, limit
 | `stock(shop, counts, replace)` | makes a limited shop or adds to it: `{id: count}`, or `[ids]` for one each; one for an item not consumed |
 | `unstock(shop, counts)` | takes counts away; `[ids]`: all of each |
 | `stock_of(shop)`, `has(shop)` | its items and counts left; whether it was made |
+| `sell_price(id)` | what the bag is paid for one; 0: it cannot be sold |
+| `most_sold(id)` | how many the player may sell now: what the bag holds, no more than the money still takes |
+| `sell(id, count)` | sells them: the items leave the bag, the money comes; false, nothing done, above `most_sold()` |
 
 Signal `changed(shop)`: a limited shop's stock changed. Once closed, the screen's `bought` lists the items bought, each once, in order; `sold_out` says it closed itself.
 
 ## Check it
 
-Give the player money (`Wildgrass.bag.add_money(5000)` in a script), open the shop, and buy: the money shown follows. A limited shop's counts survive a save and a load.
+Give the player money (`Wildgrass.bag.add_money(5000)` in a script), open the shop, and buy: the money shown follows. A limited shop's counts survive a save and a load. Open the bag to sell: the money comes back, half the price.
 
 ## See also
 
 - [Add an item](Add-an-item): an item's `price`, `consumed`, `kind`.
+- [Set up the bag](Set-up-the-bag): the `sell_pockets` and the bag screen's modes.
 - [Show a message](Show-a-message): the number asked and its `cost`.
 - [Event commands](Event-commands): `WgEventShop`.
 - [Studio: what runs](Studio-What-runs): a Studio project's Shop Processing.
