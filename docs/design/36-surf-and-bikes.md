@@ -1,7 +1,6 @@
 # Feature 36 — Surfing and the bikes
 
-Status: proposed (10/12), waiting for Ludovic's answers to the questions at
-the end.
+Status: agreed (Ludovic, 10/12).
 
 The player's ride: on foot, surfing, on the bike, on the Acro Bike. The
 engine has none of it today:
@@ -345,7 +344,18 @@ Not in this feature (each later, its own): the swamp's sinking sheets,
 puddles splashing, fishing sheets (`_fish`, `_surf_fish`), diving (Studio's
 event 29 is an empty placeholder).
 
-## Questions
+## Decisions
 
-See the coordinator's message: the music while surfing in the Sample, the
-music after a warp, the jump onto the water, and one way to start a ride.
+- **One way to start a ride**: the engine gives the state, the moments and
+  the commands; a game writes its common events (Studio's are 9, 10, 11,
+  33), the wiki shows one. No flow built in beside them. Chosen
+  10/12/2026.
+- **Music while surfing**: a game's `surf` role plays; with none Godot
+  plays (the Sample's is a MIDI file), the map's music goes on. Chosen by
+  Ludovic, 10/12/2026.
+- **After a warp**, the ride's music stays, surfing as on a bike. *Better
+  than the reference*: it keeps the bike's music but forgets surfing's.
+  Chosen by Ludovic, 10/12/2026.
+- **Onto the water**: no jump, as the reference: the surf sheet on the
+  bank, then a step; off it, a step in the surf sheet without the bob.
+  Chosen by Ludovic, 10/12/2026.
