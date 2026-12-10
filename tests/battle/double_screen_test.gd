@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 # two wild foes sliding in together, each place where the reference puts
 # it, each of the player's Pokémon choosing in turn, Cancel taking back the
 # one before's, the targets in the box, the party refusing both on the
-# field. The logic: double_battle_test.gd.
+# field, the player's bars under the box. The logic: double_battle_test.gd.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
 
@@ -331,3 +331,123 @@ func test_a_fainted_foe_leaves_its_place_empty_in_the_targets() -> void:
 	var foes := [_world.make(&"flamon", [&"tackle"], 2), _world.make(&"birdmon", [&"tackle"], 60)]
 	assert_str(await _world.play(_double(foes))).is_equal("won")
 	assert_array(_grid.slice(8, 10)).is_equal([["", true], ["Birdmon", false]])
+
+
+func test_the_player_s_bars_lie_under_the_box_seen_between_messages_and_at_y() -> void:
+	_party()
+	var seen := {}
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		var box := screen.get_node(screen.box) as Control
+		screen.said.connect(
+			func(text: String) -> void:
+				if not text.begins_with("Go!"):
+					return
+				# The box went once the words before were said: both of the
+				# player's bars seen, where the box stands.
+				seen["between"] = [box.visible, screen._bar(0).visible, screen._bar(2).visible]
+				seen["under"] = [
+					box.get_rect().encloses(screen._bar(0).get_rect()),
+					box.get_rect().encloses(screen._bar(2).get_rect())
+				]
+		)
+		# While a message is written, its box shows.
+		screen.ticked.connect(
+			func(_seconds: float) -> void:
+				if screen.phase == &"message":
+					seen["messages"] = seen.get("messages", true) and box.is_visible_in_tree()
+		)
+		screen.picked.connect(
+			func(_index: int) -> void:
+				if seen.has("menu"):
+					return
+				var menu := screen.get_node(screen.menu) as CanvasItem
+				seen["menu"] = menu.is_visible_in_tree()
+				# Y hides the box, the menu with it; another key leaves it
+				# hidden; Cancel, Y or Confirm brings it back.
+				var states := []
+				for key: String in [
+					"ui_focus_prev",
+					"ui_left",
+					"ui_cancel",
+					"ui_focus_prev",
+					"ui_focus_prev",
+					"ui_focus_prev",
+					"ui_accept"
+				]:
+					_world.press(key)
+					states.append(box.visible)
+				seen["keys"] = states
+		)
+	_world.inputs.assign(
+		["ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_right", "ui_accept"]
+	)
+	assert_str(await _world.play(_double(_foes()))).is_equal("won")
+	assert_array(seen["between"]).is_equal([false, true, true])
+	assert_bool(seen["messages"]).is_true()
+	assert_array(seen["under"]).is_equal([true, true])
+	assert_bool(seen["menu"]).is_true()
+	assert_array(seen["keys"]).is_equal([false, false, true, false, true, false, true])
+	# The reference's places: the foes' bars at the top, the player's at the
+	# bottom; each side's banner.
+	var screen := WgBattleScreen.new()
+	assert_array(screen.double_bars).is_equal(
+		[Vector2(2, 195), Vector2(48, 9), Vector2(138, 192), Vector2(184, 12)]
+	)
+	assert_array(screen.double_banners).is_equal([Vector2(2, 59), Vector2(177, 115)])
+	screen.free()
+
+
+func test_a_single_battle_keeps_its_box_and_y_does_nothing() -> void:
+	_party(1)
+	var seen := []
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		var box := screen.get_node(screen.box) as Control
+		screen.said.connect(func(_text: String) -> void: seen.append(box.visible))
+		screen.picked.connect(
+			func(_index: int) -> void:
+				if screen.phase != &"menu":
+					return
+				_world.press("ui_focus_prev")
+				seen.append(box.visible)
+		)
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _world.play(_world.wild(_world.make(&"flamon", [&"tackle"], 2)))).is_equal(
+		"won"
+	)
+	assert_bool(seen.is_empty()).is_false()
+	assert_bool(seen.all(func(shown: bool) -> bool: return shown)).is_true()
+
+
+func test_a_move_refused_between_two_shows_the_moves_again_in_their_box() -> void:
+	_world.add_party(
+		[
+			_world.make(&"plainmon", [&"tackle", &"pound"], 100),
+			_world.make(&"aquamon", [&"pound"], 100)
+		]
+	)
+	_world.party.at(0).moves[0].pp = 0
+	var shown := []
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		screen.picked.connect(
+			func(_index: int) -> void:
+				if screen.phase == &"moves":
+					shown.append(screen._node(screen.moves_panel).is_visible_in_tree())
+		)
+	# Plainmon: FIGHT, Tackle at a foe refused (no PP), then Pound at a foe;
+	# Aquamon: FIGHT, Pound, a foe.
+	_world.inputs.assign(
+		[
+			"ui_accept",
+			"ui_accept",
+			"ui_accept",
+			"ui_right",
+			"ui_accept",
+			"ui_accept",
+			"ui_accept",
+			"ui_accept",
+			"ui_accept"
+		]
+	)
+	assert_str(await _world.play(_double(_foes()))).is_equal("won")
+	assert_array(_world.heard).contains(["But there was no PP left for the move!"])
+	assert_array(shown).is_equal([true, true, true])

@@ -90,6 +90,9 @@ const SPARKLE_DOTS := 6
 ## Each trainer's picture, where its Pokémon will stand (step 7c): the
 ## first's, the second's (two trainers, step 8).
 @export var trainer_pictures: Array[NodePath] = [^"Trainer", ^"Trainer2"]
+## The box of the messages and the choices; a double hides it between
+## messages (step 8).
+@export var box: NodePath = ^"Box"
 ## The `Label` of the box's messages.
 @export var message: NodePath = ^"Box/Message"
 ## The `Label` beside the menu: "What will {pokemon} do?".
@@ -149,16 +152,18 @@ const SPARKLE_DOTS := 6
 
 @export_group("Look")
 ## Where each place's Pokémon stands in a double (step 8), by slot, the
-## reference's, and where its bar goes: the foes' side by side at the top,
-## the player's one above the other at the left, over its Pokémon, all
-## clear of the four.
+## reference's, and where its bar goes, the reference's too: the foes' side
+## by side at the top, the player's side by side at the bottom, under the
+## box (hidden between messages; the `battle` config's `bars_action` shows
+## them while choosing).
 @export var double_anchors: Array[Vector2] = [
 	Vector2(58, 179), Vector2(202, 133), Vector2(118, 189), Vector2(262, 143)
 ]
-@export
-var double_bars: Array[Vector2] = [Vector2(4, 40), Vector2(4, 4), Vector2(4, 86), Vector2(162, 4)]
-## Where each side's banner goes in a double, clear of the bars.
-@export var double_banners: Array[Vector2] = [Vector2(162, 150), Vector2(162, 38)]
+@export var double_bars: Array[Vector2] = [
+	Vector2(2, 195), Vector2(48, 9), Vector2(138, 192), Vector2(184, 12)
+]
+## Where each side's banner goes in a double, the reference's.
+@export var double_banners: Array[Vector2] = [Vector2(2, 59), Vector2(177, 115)]
 ## A target the move cannot reach, dimmed.
 @export var unreachable := Color(1.0, 1.0, 1.0, 0.35)
 ## The sky and the ground drawn when no background is given, and the
@@ -418,6 +423,7 @@ func say(text: String) -> void:
 	text = split["text"]
 	said.emit(text)
 	_set_text(message, text)
+	_show_box(true)
 	var shown := get_node_or_null(message) as Label
 	_stops = _pauses(split["tags"])
 	_held = 0.0
@@ -445,6 +451,10 @@ func say(text: String) -> void:
 		else:
 			waited += seconds
 	phase = &"playing"
+	# A double's box goes between messages, the player's bars under it seen
+	# (step 8).
+	if battle != null and battle.setup.double:
+		_show_box(false)
 
 
 ## The pauses of `tags`, each `[letter, seconds]` (a label counts every
@@ -853,6 +863,11 @@ func _label(text: String, values := {}) -> String:
 
 
 ## The node at `path`; a spare one if the scene has none.
+## Shows or hides the box.
+func _show_box(shown: bool) -> void:
+	_node(box).visible = shown
+
+
 func _node(path: NodePath) -> CanvasItem:
 	var found := get_node_or_null(path) as CanvasItem
 	return found if found != null else _dummy()

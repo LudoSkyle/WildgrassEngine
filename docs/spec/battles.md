@@ -753,6 +753,8 @@ starts on the first it may hit, and a place out of reach gives the
 buzzer; a place where none stands is empty. A move that reaches one only,
 or several at once, asks nothing.
 
+Why: Chosen by Ludovic, 2026-12-10.
+
 - **Given** Pound (any Pokémon next to its user), **when** Plainmon
   chooses it, **then** both foes and its partner may be chosen, Plainmon
   itself dimmed.
@@ -839,6 +841,33 @@ Tests: `tests/battle/double_battle_test.gd::test_a_wild_foe_aims_at_either_of_th
   each of the player's two gains twice, once for each foe.
 
 Tests: `tests/battle/double_battle_test.gd::test_both_of_the_player_s_gain_from_each_foe_that_fell`
+
+### BTL-091 In a double, the bars stand where the reference's do; the player's lie under the box, seen between messages and at Y
+
+The foes' bars side by side at the top, the player's side by side at the
+bottom, where the box stands; each side's banner where the reference
+puts it. The box goes once a message is said and comes back for the next
+one or for the player's choice. On the menu, the `battle` config's
+`bars_action` (the reference's Y) hides the box to show the player's
+bars; Y, Confirm or Cancel brings it back. A single battle keeps its box,
+and Y does nothing there.
+
+Why: Chosen by Ludovic, 2026-12-10.
+
+- **Given** a double, **when** "Go! Plainmon and Aquamon!" is said,
+  **then** the box went after the words before, both of the player's bars
+  seen within its place; while a message is written, its box shows.
+- **Given** Tackle with no PP left, **when** it is chosen at a foe,
+  **then** the refusal is said and the moves come back in their box.
+- **Given** the menu, **when** Y, another key, Cancel, Y, Y, Y, Confirm
+  are pressed, **then** the box is hidden, hidden, shown, hidden, shown,
+  hidden, shown, and nothing is chosen.
+- **Given** a single battle, **when** it is played and Y pressed on the
+  menu, **then** its box is always shown.
+
+Tests: `tests/battle/double_screen_test.gd::test_the_player_s_bars_lie_under_the_box_seen_between_messages_and_at_y`,
+`tests/battle/double_screen_test.gd::test_a_single_battle_keeps_its_box_and_y_does_nothing`,
+`tests/battle/double_screen_test.gd::test_a_move_refused_between_two_shows_the_moves_again_in_their_box`
 
 ## The end
 
