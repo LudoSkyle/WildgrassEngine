@@ -397,19 +397,12 @@ func test_the_player_s_bars_lie_under_the_box_seen_between_messages_and_at_y() -
 	screen.free()
 
 
-func test_a_single_battle_keeps_its_box_and_y_does_nothing() -> void:
+func test_a_single_battle_keeps_its_box_between_messages() -> void:
 	_party(1)
 	var seen := []
 	_world.opened = func(screen: WgBattleScreen) -> void:
 		var box := screen.get_node(screen.box) as Control
 		screen.said.connect(func(_text: String) -> void: seen.append(box.visible))
-		screen.picked.connect(
-			func(_index: int) -> void:
-				if screen.phase != &"menu":
-					return
-				_world.press("ui_focus_prev")
-				seen.append(box.visible)
-		)
 	_world.inputs.assign(["ui_accept", "ui_accept"])
 	assert_str(await _world.play(_world.wild(_world.make(&"flamon", [&"tackle"], 2)))).is_equal(
 		"won"

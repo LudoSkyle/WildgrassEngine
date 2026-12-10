@@ -100,8 +100,12 @@ func test_a_fainted_foe_is_replaced_by_its_next_at_the_end_of_turn() -> void:
 	)
 	battle.start()
 	var said := World.said(_turn(battle))
-	assert_array(said.slice(said.find("faint flamon"))).is_equal(
-		["faint flamon", "wg.battle.fainted.wild", "send_out aquamon"]
+	(
+		assert_array(said.slice(said.find("faint flamon")))
+		. is_equal(
+			# The move went through once its foe fell: the screen's bars go.
+			["faint flamon", "wg.battle.fainted.wild", "moved plainmon", "send_out aquamon"]
+		)
 	)
 	assert_bool(battle.is_over()).is_false()
 	assert_object(battle.active(1)).is_same(battle.sides[1][1])
@@ -125,7 +129,11 @@ func test_a_missed_move_is_avoided() -> void:
 	)
 	battle.start()
 	_world.moves.find(&"tackle").accuracy = 1
-	assert_array(World.keys(_turn(battle))).contains(["wg.battle.avoided.wild"])
+	var said := World.said(_turn(battle))
+	assert_array(said).contains(["wg.battle.avoided.wild"])
+	# Only a move gone through takes the screen's bars away: Swords Dance's.
+	assert_array(said).contains(["moved flamon"])
+	assert_array(said).not_contains(["moved plainmon"])
 
 
 func test_the_words_of_a_hit() -> void:

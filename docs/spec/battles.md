@@ -849,8 +849,8 @@ bottom, where the box stands; each side's banner where the reference
 puts it. The box goes once a message is said and comes back for the next
 one or for the player's choice. On the menu, the `battle` config's
 `bars_action` (the reference's Y) hides the box to show the player's
-bars; Y, Confirm or Cancel brings it back. A single battle keeps its box,
-and Y does nothing there.
+bars; Y, Confirm or Cancel brings it back. A single battle keeps its box
+between messages.
 
 Why: Chosen by Ludovic, 2026-12-10.
 
@@ -862,12 +862,38 @@ Why: Chosen by Ludovic, 2026-12-10.
 - **Given** the menu, **when** Y, another key, Cancel, Y, Y, Y, Confirm
   are pressed, **then** the box is hidden, hidden, shown, hidden, shown,
   hidden, shown, and nothing is chosen.
-- **Given** a single battle, **when** it is played and Y pressed on the
-  menu, **then** its box is always shown.
+- **Given** a single battle, **when** it is played, **then** its box
+  shows at every message.
 
 Tests: `tests/battle/double_screen_test.gd::test_the_player_s_bars_lie_under_the_box_seen_between_messages_and_at_y`,
-`tests/battle/double_screen_test.gd::test_a_single_battle_keeps_its_box_and_y_does_nothing`,
+`tests/battle/double_screen_test.gd::test_a_single_battle_keeps_its_box_between_messages`,
 `tests/battle/double_screen_test.gd::test_a_move_refused_between_two_shows_the_moves_again_in_their_box`
+
+### BTL-092 The bars show as the reference's with its move animations off: the foes' while choosing, none after a move, one back with its HP
+
+In a single battle and a double. While the player chooses, the foes' bars
+show and the player's hide; on the menu, the `battle` config's
+`bars_action` (Y) hides the box and shows the player's, and back. Once a
+move went through (it reached a target), every bar goes; a bar comes back
+when its Pokémon's HP changes or when it comes in. Its experience growing
+shows it too, as the engine fills the gauge on the bar (the reference
+shows it on a screen of its own).
+
+Why: As the reference shows it, animations off.
+
+- **Given** a wild battle, **when** the player chooses, **then** the
+  foe's bar shows, the player's not; Y shows the player's and hides the
+  box, Y again the other way.
+- **Given** the foe's Splash gone through, **when** Plainmon's move
+  starts, **then** no bar; its Water Gun hitting, **then** the foe's bar.
+- **Given** the foe fallen, **when** the experience grows, **then** the
+  player's bar shows.
+- **Given** Tackle missing, **when** it ends, **then** the bars stay;
+  Swords Dance gone through takes them away.
+
+Tests: `tests/battle/battle_bars_test.gd::test_the_foe_s_bar_while_choosing_all_gone_after_a_move_one_back_with_its_hp`,
+`tests/battle/battle_test.gd::test_a_fainted_foe_is_replaced_by_its_next_at_the_end_of_turn`,
+`tests/battle/battle_test.gd::test_a_missed_move_is_avoided`
 
 ## The end
 

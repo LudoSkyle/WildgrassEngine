@@ -121,7 +121,7 @@ This page covers the battles' settings: every field of the `battle` config, the 
 | Field | Default | Meaning |
 |---|---|---|
 | `fast_action` | empty | an input action held to play the screen faster |
-| `bars_action` | `ui_focus_prev` | in a double, on the menu: hides the box to show the player's bars under it, and back |
+| `bars_action` | `ui_focus_prev` | on the menu: hides the box to show the player's bars, and back |
 | `fast_factor` | `4.0` | how much faster |
 | `message_seconds` | `2.0` | a message goes on by itself after this |
 
