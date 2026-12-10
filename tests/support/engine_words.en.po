@@ -1044,6 +1044,18 @@ msgstr "RUN"
 msgid "wg.battle.pp"
 msgstr "PP {pp}/{max}"
 
+msgid "wg.battle.target.super_effective"
+msgstr "Super effective"
+
+msgid "wg.battle.target.no_effect"
+msgstr "No effect"
+
+msgid "wg.battle.target.not_very_effective"
+msgstr "Not very effective"
+
+msgid "wg.battle.target.effective"
+msgstr "Effective"
+
 msgid "wg.battle.lost.no_more"
 msgstr "{player} has no more Pokémon that can fight!"
 
