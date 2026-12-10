@@ -456,10 +456,14 @@ func say(text: String) -> void:
 		else:
 			waited += seconds
 	phase = &"playing"
-	# A double's box goes between messages, the player's bars under it seen
-	# (step 8).
-	if battle != null and battle.setup.double:
+	if _box_goes():
 		_show_box(false)
+
+
+## True if the box goes between messages, the player's bars under it seen:
+## a double's (step 8).
+func _box_goes() -> bool:
+	return battle != null and battle.setup.double
 
 
 ## The pauses of `tags`, each `[letter, seconds]` (a label counts every

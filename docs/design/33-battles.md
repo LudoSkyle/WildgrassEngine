@@ -13,18 +13,23 @@ Three steps are left, one PR each, in this order:
 ## Step 9: Studio's look of the battle
 
 The engine's look stays the main games' single screen (decision 5). Step
-9 brings Studio's, its pictures read from the sample:
-- **The reference's places**: the message box (y 188–240) covers the
-  player's bar (y 198) and its menu, and "What will {pokemon} do?" is not
-  said. The bars hidden while the player chooses, shown with the Y key,
-  are built (step 8).
+9 brings Studio's, its pictures read from the sample. Built:
+`WgStudioBattleScreen` draws the box, the bars (the EXP gauge across its
+88 pixels) and the four buttons as the reference's, "What will
+{pokemon} do?" unsaid (Studio screens' page, SSC-090 to 094); its
+setting goes in the import's message and the wiki's table once nothing
+of the engine's look is left in it. Left:
+- **The moves and the targets**: Studio's skill and target choices
+  (`battle/attaque`, `types`, `pp_box`, `target_bar_*`); the engine's
+  labels until then.
+- **The buttons' way out** (0.1 s to the right) and **the Y and X
+  buttons** (`battle/button_y`, `button_x`, with the last item).
+- **The bars' slides** (0.2 s in and out) and **the box's fade**.
 - **The transitions**: Studio's sheets, the wild one's (three white and
   three black flashes, with its picture sheet) and the trainer's slide;
   a game's own through `wildgrass/screens/battle_transition`.
 - **The experience screen** (the engine's EXP gauge in the player's bar
   until then).
-- **The battle bar's EXP gauge** fills all its 88 pixels; the
-  reference's fills 58.
 - **The ball** (`graphics/ball/`, 32 cells) at the catch's timings
   (step 4).
 - **The ability and item banner**: Studio's pictures

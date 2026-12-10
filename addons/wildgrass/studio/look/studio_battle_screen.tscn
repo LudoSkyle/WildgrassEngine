@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://addons/wildgrass/battle/battle_screen.tscn" id="1"]
+[ext_resource type="Script" path="res://addons/wildgrass/studio/look/studio_battle_screen.gd" id="2"]
+
+[node name="StudioBattleScreen" instance=ExtResource("1")]
+script = ExtResource("2")

@@ -1,0 +1,171 @@
+## A Pokémon's bar on Studio's battle screen (feature 33, step 9): drawn as
+## the reference's info bar, every number read from its code. Its
+## background (`battle/battlebar_actor`, `_ally` for a partner's,
+## `_enemy` for a foe's), the name in font 20, the gender's mark, the level
+## in the font's own figures, the status's mark, the HP gauge of
+## `battle/bars_hp` (a row of six by the HP left) under `battle/battlebar_`
+## in the game's language; the player's its HP in figures and its
+## experience gauge (`battle/bars_exp`, filled across all its 88 pixels);
+## a foe's the ball of a species caught, a shiny one's star.
+extends WgBattleBar
+
+const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
+
+## The HP gauge: 92 wide, a 4-pixel row of background then six rows, one
+## for each sixth of the HP left; the player's 33 in, a foe's 23, 13 down;
+## the word "HP" 15 to its left.
+const HP_WIDTH := 92
+const HP_ROW := 4
+const HP_STATES := 6
+const OWN_HP_AT := Vector2(33, 13)
+const FOE_HP_AT := Vector2(23, 13)
+const HP_WORD_SHIFT := Vector2(-15, -1)
+## The experience gauge: its frame, then 88 wide, a 2-pixel row of
+## background then its fill.
+const EXPERIENCE_FRAME_AT := Vector2(36, 30)
+const EXPERIENCE_AT := Vector2(37, 31)
+const EXPERIENCE_WIDTH := 88
+const EXPERIENCE_ROW := 2
+## The texts' boxes: the name (font 20), the level, the player's HP.
+const NAME_AT := Vector2(8, -4)
+const LEVEL_AT := Vector2(91, -6)
+const HP_TEXT_AT := Vector2(66, 17)
+const HP_TEXT_HEIGHT := 10
+const TEXT_COLOR := 10
+const GENDER_AT := Vector2(81, -3)
+const STATUS_AT := Vector2(8, 19)
+## A foe's ball, its species caught; the star of a shiny one, a foe's or
+## the player's.
+const CAUGHT_AT := Vector2(118, 10)
+const FOE_STAR_AT := Vector2(119, -4)
+const OWN_STAR_AT := Vector2(6, 10)
+
+## The Pokédex (`Wildgrass.pokedex`): a foe's species caught shows a ball.
+var pokedex: WgPokedexService
+
+var _frame: _Frame
+var _background: TextureRect
+var _hp_word: TextureRect
+var _hp_back: TextureRect
+var _hp_fill: TextureRect
+var _experience_back: TextureRect
+var _experience_fill: TextureRect
+var _gender: TextureRect
+var _status: TextureRect
+var _caught: TextureRect
+var _star: TextureRect
+
+
+## Builds its pictures and texts with `frame`, the screen's.
+func setup(frame: _Frame, dex: WgPokedexService) -> void:
+	_frame = frame
+	pokedex = dex
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_background = frame.sprite(self, "", Vector2.ZERO)
+	_background.name = "Background"
+	_hp_word = frame.sprite(self, "battle/battlebar_", Vector2.ZERO)
+	_hp_word.name = "HpWord"
+	_hp_back = frame.sprite(self, "", Vector2.ZERO)
+	_hp_back.name = "Gauge"
+	_hp_fill = frame.sprite(_hp_back, "", Vector2.ZERO)
+	_hp_fill.name = "Fill"
+	var experience := Control.new()
+	experience.name = "Experience"
+	experience.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(experience)
+	frame.sprite(experience, "battle/battlebar_exp", EXPERIENCE_FRAME_AT).name = "Frame"
+	_experience_back = frame.sprite(experience, "", EXPERIENCE_AT)
+	_experience_back.name = "Gauge"
+	_experience_fill = frame.sprite(_experience_back, "", Vector2.ZERO)
+	_experience_fill.name = "Fill"
+	_text(NAME_AT, "20", 16).name = "Name"
+	_gender = frame.sprite(self, "", GENDER_AT)
+	_gender.name = "Gender"
+	_text(LEVEL_AT, "0", 16).name = "Level"
+	_text(HP_TEXT_AT, "0", HP_TEXT_HEIGHT).name = "Hp"
+	_status = frame.sprite(self, "", STATUS_AT)
+	_status.name = "Status"
+	_caught = frame.sprite(self, "battle/ball", CAUGHT_AT)
+	_caught.name = "Caught"
+	_star = frame.sprite(self, "shiny", Vector2.ZERO)
+	_star.name = "Star"
+	# The engine's nodes it draws its own way.
+	gender_label = ^"None"
+	level_label = ^"None"
+	status_label = ^"None"
+	fill = ^"None"
+	experience_fill = ^"None"
+
+
+func refresh() -> void:
+	super.refresh()
+	var pokemon := battler.pokemon
+	var foe := battler.side == 1
+	var kind := "enemy" if foe else ("ally" if battler.trainer_index > 0 else "actor")
+	_background.texture = _frame.picture("battle/battlebar_" + kind)
+	var gauge := FOE_HP_AT if foe else OWN_HP_AT
+	_hp_back.position = gauge
+	_hp_word.position = gauge + HP_WORD_SHIFT
+	# None, male, female: the sheet's cells in the gender's order.
+	_gender.texture = _Frame.cell(_frame.picture("battlebar_gender"), int(pokemon.gender), 3, 1)
+	_status.texture = _Frame.cell(
+		_frame.picture("statuts"), WgStudioPartyPlace.STATUS_ROWS.get(battler.status, 0), 1, 10
+	)
+	_status.visible = WgStudioPartyPlace.STATUS_ROWS.has(battler.status)
+	_caught.visible = foe and pokedex.is_caught(pokemon.species, pokemon.form)
+	_star.visible = pokemon.is_shiny()
+	_star.position = FOE_STAR_AT if foe else OWN_STAR_AT
+	var written_level := get_node(^"Level") as Label
+	written_level.text = _Frame.figures(level)
+	for written: NodePath in [^"Name", ^"Level"]:
+		_Frame.follow_shadow_of(get_node(written))
+
+
+## The gauge's row of the HP left (a sixth each), cut to it, a pixel at
+## least while alive; the player's HP in figures.
+func show_hp(value: int) -> void:
+	super.show_hp(value)
+	var most := maxi(battler.max_hp, 1)
+	var rate := clampf(float(value) / most, 0.0, 1.0)
+	var bars := _frame.picture("battle/bars_hp")
+	_hp_back.texture = _cut(bars, Rect2(0, 0, HP_WIDTH, HP_ROW))
+	var width := gauge_width(value, most)
+	_hp_fill.texture = _cut(bars, Rect2(0, HP_ROW * (1 + hp_state(rate)), width, HP_ROW))
+	var written := get_node(^"Hp") as Label
+	written.text = "%s ▓ %s" % [_Frame.figures(value), _Frame.figures(most)]
+	_Frame.follow_shadow_of(written)
+
+
+## The experience gauge filled across all its 88 pixels as the share
+## grows, a pixel at least once begun.
+func show_experience(value: int) -> void:
+	super.show_experience(value)
+	var bars := _frame.picture("battle/bars_exp")
+	_experience_back.texture = _cut(bars, Rect2(0, 0, EXPERIENCE_WIDTH, EXPERIENCE_ROW))
+	var width := experience_width(experience_share(value))
+	_experience_fill.texture = _cut(bars, Rect2(0, EXPERIENCE_ROW, width, EXPERIENCE_ROW))
+
+
+## The experience gauge's width for a share of the level: across all its
+## 88 pixels, a pixel at least once begun. Better than the reference: it
+## fills the 58 pixels of a triple battle's gauge in its 88.
+static func experience_width(share: float) -> int:
+	return ceili(EXPERIENCE_WIDTH * clampf(share, 0.0, 1.0))
+
+
+## The row of the HP gauge for an HP share: one for each sixth, the full
+## gauge in the last.
+static func hp_state(rate: float) -> int:
+	return mini(int(rate * HP_STATES), HP_STATES - 1)
+
+
+## A text of the bar in colour 10, font `font`, its box `height` high.
+func _text(at: Vector2, font: String, height: int) -> Label:
+	return _frame.label(self, at, 0, HORIZONTAL_ALIGNMENT_LEFT, TEXT_COLOR, font, false, height)
+
+
+static func _cut(sheet: Texture2D, region: Rect2) -> Texture2D:
+	var cut := AtlasTexture.new()
+	cut.atlas = sheet
+	cut.region = region
+	return cut
