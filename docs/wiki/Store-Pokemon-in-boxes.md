@@ -9,7 +9,8 @@ This page covers the boxes: where a Pokémon goes when the party is full, the `b
 - It goes to the **current box**, else the first box with room, which becomes the current box. With every box full, a new box is made, unless the config's `grows` is off: then the Pokémon has nowhere to go (and a ball is refused in battle).
 - A stored Pokémon is fully healed, unless the config's `heal_stored` is off.
 - The boxes are saved with the game (part `boxes`). A stored Pokémon is kept as its saved data and made the first time it is asked for: a save with hundreds stored loads as fast as one with none.
-- The engine has no PC screen yet: the boxes receive, and your game takes Pokémon out in code.
+- Each box has a name (the config's, until renamed) and a wallpaper: a new game's box *n* starts on wallpaper *n*, a box added on the first.
+- The engine has no PC screen yet: the boxes receive, and your game moves Pokémon in code.
 
 ## Where things go
 
@@ -43,7 +44,15 @@ This page covers the boxes: where a Pokémon goes when the party is full, the `b
    		Wildgrass.party.add(stored)
    ```
 
-4. **Show what a box holds** in your own screen: `name(box)`, `filled(box)`, `at(box, slot)` for each slot of `size()`.
+4. **Put one back**, from the party into an empty place:
+
+   ```gdscript
+   var leaving := Wildgrass.party.remove(2)   # the third of the party
+   if not Wildgrass.boxes.put(0, 5, leaving):   # box 1, its sixth place
+   	Wildgrass.party.add(leaving)   # taken: give it back
+   ```
+
+5. **Show what a box holds** in your own screen: `name(box)`, `wallpaper(box)`, `filled(box)`, `at(box, slot)` for each slot of `size()`.
 
 ## The `boxes` config
 
@@ -53,7 +62,8 @@ This page covers the boxes: where a Pokémon goes when the party is full, the `b
 | `size` | how many Pokémon a box holds | `30` |
 | `names` | each box's name, a label; past them, `wg.box.name` with its `number` | `[]` |
 | `grows` | a new box when all are full; off: the Pokémon has nowhere to go | `true` |
-| `heal_stored` | a stored Pokémon is fully healed | `true` |
+| `heal_stored` | a Pokémon stored or put in a box is fully healed | `true` |
+| `wallpapers` | how many wallpapers a box may take | `16` |
 | `current_value` | story value that gets the current box's index; empty: none | `""` |
 
 ## The boxes in code
@@ -63,10 +73,17 @@ This page covers the boxes: where a Pokémon goes when the party is full, the `b
 | `store(pokemon)` | stores it as above; its box, or -1 if none had room |
 | `can_store()` | a box has room, or a new one can be made |
 | `take(box, slot)` | takes it out; null if empty |
+| `put(box, slot, pokemon)` | into an empty place, healed as `store`; false if taken or no place |
+| `swap(box, slot, other_box, other_slot)` | the two places exchange what they hold, empty or not |
 | `at(box, slot)` | the Pokémon there, left in; null if empty |
 | `filled(box)` | how many it holds |
 | `count()`, `size()` | how many boxes now (the config's, or more once grown); places a box |
 | `name(box)` | its name as shown |
+| `rename(box, name)` | names it; `""`: the config's name again |
+| `wallpaper(box)`, `set_wallpaper(box, n)` | its wallpaper, 1 to `wallpapers` |
+| `add_box(name)` | a new box after the last (`""`: the config's name); its index |
+| `remove_box(box)` | removes it, if empty and not the last left; false otherwise |
+| `sort(box)`, `sort_all()` | packs the box (or every box) by the Pokédex shown, then species, then form |
 | `current` | the box stored to first; set it to choose |
 | `config()` | the `WgBoxesConfig` |
 
@@ -76,4 +93,4 @@ Signal `changed`: a Pokémon came or left.
 
 - [Give the player a Pokémon](Give-the-player-a-Pokemon): `receive()` and the party config's `stored_flag`.
 - [Make an item work in battle](Make-an-item-work-in-battle): a ball thrown with nowhere to put the Pokémon.
-- [Save the game](Save-the-game): the `boxes` part.
+- [Save the game](Save-the-game): the `boxes` part, with the names, wallpapers and how many boxes.

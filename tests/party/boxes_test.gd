@@ -116,3 +116,168 @@ func test_saved_and_restored_each_pokemon_made_when_asked_for() -> void:
 	assert_array([back.species, back.nickname]).is_equal([&"aquamon", "Bubbles"])
 	assert_object(_world.boxes.at(0, 0)).is_same(back)
 	assert_object(back.species_data()).is_not_null()
+
+
+func test_put_fills_an_empty_place_healed_and_refuses_a_taken_one_or_none() -> void:
+	var hurt := _world.make(&"aquamon")
+	hurt.hp = 1
+	assert_bool(_world.boxes.put(1, 1, hurt)).is_true()
+	assert_object(_world.boxes.at(1, 1)).is_same(hurt)
+	assert_int(hurt.hp).is_equal(hurt.max_hp())
+	var other := _world.make(&"leafmon")
+	assert_bool(_world.boxes.put(1, 1, other)).is_false()
+	assert_bool(_world.boxes.put(1, 2, other)).is_false()
+	assert_bool(_world.boxes.put(2, 0, other)).is_false()
+	assert_bool(_world.boxes.put(-1, 0, other)).is_false()
+	assert_bool(_world.boxes.put(0, 0, null)).is_false()
+	assert_int(_world.boxes.filled(0) + _world.boxes.filled(1)).is_equal(1)
+
+
+func test_swap_exchanges_two_places_empty_ones_too_and_refuses_none() -> void:
+	var first := _world.make(&"aquamon")
+	var second := _world.make(&"leafmon")
+	_world.boxes.put(0, 0, first)
+	_world.boxes.put(1, 1, second)
+	var signalled := [0]
+	_world.boxes.changed.connect(func() -> void: signalled[0] += 1)
+	assert_bool(_world.boxes.swap(0, 0, 1, 1)).is_true()
+	assert_array([_world.boxes.at(0, 0), _world.boxes.at(1, 1)]).is_equal([second, first])
+	assert_bool(_world.boxes.swap(0, 0, 0, 1)).is_true()
+	assert_array([_world.boxes.at(0, 0), _world.boxes.at(0, 1)]).is_equal([null, second])
+	assert_bool(_world.boxes.swap(0, 1, 0, 2)).is_false()
+	assert_bool(_world.boxes.swap(0, 1, 2, 0)).is_false()
+	assert_int(signalled[0]).is_equal(2)
+
+
+func test_a_box_renamed_shows_its_name_and_empty_gives_back_the_config_s() -> void:
+	_world.boxes.config().names.assign(["Fire"])
+	_world.boxes.rename(0, "Team")
+	_world.boxes.rename(1, "Spare")
+	_world.boxes.rename(2, "None")
+	assert_array([_world.boxes.name(0), _world.boxes.name(1)]).is_equal(["Team", "Spare"])
+	assert_int(_world.boxes.count()).is_equal(2)
+	_world.boxes.rename(0, "")
+	assert_str(_world.boxes.name(0)).is_equal("Fire")
+
+
+func test_a_new_game_s_box_starts_on_its_number_s_wallpaper_wrapping_an_added_one_on_the_first(
+) -> void:
+	_world.boxes.config().count = 3
+	_world.boxes.config().wallpapers = 2
+	(
+		assert_array(
+			[_world.boxes.wallpaper(0), _world.boxes.wallpaper(1), _world.boxes.wallpaper(2)]
+		)
+		. is_equal([1, 2, 1])
+	)
+	_world.boxes.store(_world.make(&"aquamon"))
+	assert_int(_world.boxes.wallpaper(1)).is_equal(2)
+	assert_int(_world.boxes.add_box()).is_equal(3)
+	assert_array([_world.boxes.wallpaper(3), _world.boxes.wallpaper(4)]).is_equal([1, 0])
+	assert_bool(_world.boxes.set_wallpaper(0, 2)).is_true()
+	assert_int(_world.boxes.wallpaper(0)).is_equal(2)
+	assert_bool(_world.boxes.set_wallpaper(0, 3)).is_false()
+	assert_bool(_world.boxes.set_wallpaper(0, 0)).is_false()
+	assert_bool(_world.boxes.set_wallpaper(4, 1)).is_false()
+
+
+func test_a_box_added_comes_last_named_as_given_and_one_grown_on_the_first_wallpaper() -> void:
+	assert_int(_world.boxes.add_box("Extra")).is_equal(2)
+	assert_array([_world.boxes.count(), _world.boxes.name(2)]).is_equal([3, "Extra"])
+	assert_int(_world.boxes.add_box()).is_equal(3)
+	assert_str(_world.boxes.name(3)).is_equal("Box 4")
+	for index in 9:
+		_world.boxes.store(_world.make(&"aquamon"))
+	assert_int(_world.boxes.count()).is_equal(5)
+	assert_int(_world.boxes.wallpaper(4)).is_equal(1)
+
+
+func test_only_an_empty_box_is_removed_never_the_last_the_current_one_kept() -> void:
+	_world.boxes.config().count = 4
+	_world.boxes.put(1, 0, _world.make(&"aquamon"))
+	_world.boxes.rename(3, "Last")
+	_world.boxes.current = 3
+	assert_bool(_world.boxes.remove_box(1)).is_false()
+	assert_bool(_world.boxes.remove_box(4)).is_false()
+	assert_bool(_world.boxes.remove_box(2)).is_true()
+	assert_array([_world.boxes.count(), _world.boxes.current]).is_equal([3, 2])
+	assert_str(_world.boxes.name(2)).is_equal("Last")
+	assert_bool(_world.boxes.remove_box(2)).is_true()
+	assert_int(_world.boxes.current).is_equal(1)
+	_world.boxes.current = 0
+	assert_bool(_world.boxes.remove_box(0)).is_true()
+	assert_array([_world.boxes.count(), _world.boxes.current]).is_equal([1, 0])
+	assert_object(_world.boxes.at(0, 0)).is_not_null()
+	_world.boxes.take(0, 0)
+	assert_bool(_world.boxes.remove_box(0)).is_false()
+
+
+func test_a_box_removed_before_the_current_one_or_never_used_keeps_the_others() -> void:
+	_world.boxes.config().count = 4
+	_world.boxes.current = 2
+	assert_bool(_world.boxes.remove_box(0)).is_true()
+	assert_array([_world.boxes.count(), _world.boxes.current]).is_equal([3, 1])
+	assert_bool(_world.boxes.remove_box(2)).is_true()
+	assert_int(_world.boxes.count()).is_equal(2)
+
+
+func test_sorted_by_the_pokedex_then_species_then_form_packed_from_the_first_place() -> void:
+	_world.species.find(&"leafmon").number = 1
+	_world.species.find(&"flamon").number = 2
+	var put: Array[WgPokemon] = [
+		_world.make(&"aquamon"), _world.make(&"flamon"), _world.make(&"leafmon")
+	]
+	_world.boxes.config().size = 4
+	_world.boxes.reset()
+	_world.boxes.put(0, 3, put[0])
+	_world.boxes.put(0, 1, put[1])
+	_world.boxes.put(0, 2, put[2])
+	_world.boxes.sort(0)
+	var order := func(box: int) -> Array:
+		return range(4).map(func(slot: int) -> WgPokemon: return _world.boxes.at(box, slot))
+	assert_array(order.call(0)).is_equal([put[2], put[1], put[0], null])
+	_world.boxes.sort(1)
+	assert_int(_world.boxes.filled(1)).is_equal(0)
+
+
+func test_sorting_every_box_packs_them_all_from_the_first_and_none_is_nothing() -> void:
+	_world.boxes.sort_all()
+	assert_int(_world.boxes.filled(0)).is_equal(0)
+	_world.species.find(&"leafmon").number = 1
+	var leaf := _world.make(&"leafmon")
+	var aqua := _world.make(&"aquamon")
+	var plain := _world.make(&"plainmon")
+	_world.boxes.put(1, 1, aqua)
+	_world.boxes.put(1, 0, plain)
+	_world.boxes.put(0, 1, leaf)
+	_world.boxes.sort_all()
+	assert_array([_world.boxes.at(0, 0), _world.boxes.at(0, 1), _world.boxes.at(1, 0)]).is_equal(
+		[leaf, aqua, plain]
+	)
+	assert_object(_world.boxes.at(1, 1)).is_null()
+
+
+func test_names_wallpapers_and_the_count_are_saved_an_older_save_reads_as_before() -> void:
+	_world.boxes.rename(1, "Spare")
+	_world.boxes.set_wallpaper(1, 5)
+	_world.boxes.add_box()
+	_world.boxes.add_box()
+	_world.boxes.remove_box(2)
+	var saved := _world.boxes.state()
+	_world.boxes.reset()
+	assert_int(_world.boxes.count()).is_equal(2)
+	_world.boxes.restore(saved)
+	assert_array([_world.boxes.count(), _world.boxes.name(1), _world.boxes.wallpaper(1)]).is_equal(
+		[3, "Spare", 5]
+	)
+	_world.boxes.remove_box(2)
+	_world.boxes.remove_box(1)
+	_world.boxes.restore(_world.boxes.state())
+	assert_int(_world.boxes.count()).is_equal(1)
+	var grown := {"name": "", "slots": []}
+	_world.boxes.restore({"boxes": [grown, grown, grown], "current": 0})
+	assert_int(_world.boxes.count()).is_equal(3)
+	_world.boxes.restore({"boxes": [{"name": "Old", "slots": []}], "current": 0})
+	assert_array([_world.boxes.count(), _world.boxes.name(0), _world.boxes.wallpaper(0)]).is_equal(
+		[2, "Old", 1]
+	)

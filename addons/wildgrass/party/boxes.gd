@@ -1,6 +1,9 @@
+# gdlint: disable=max-public-methods
+# A service's face: games call its methods, so it stays one service.
 ## The boxes (feature 33, step 4): where a Pokémon goes when the party has
-## no room, as the reference's storage. `Wildgrass.boxes`. A box only
-## receives here; the PC's screen is a feature of its own.
+## no room, as the reference's storage. `Wildgrass.boxes`. The PC's screen
+## (feature 37) moves Pokémon between the boxes and the party, names the
+## boxes, changes their wallpapers, adds, removes and sorts them.
 ##
 ## Saved with the game. A stored Pokémon is kept as its saved data and made
 ## the first time it is asked for: a save with hundreds stored loads as
@@ -20,6 +23,8 @@ const _PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
 var story: WgStoryService
 ## Shows the boxes' names.
 var texts: WgTextsService
+## Orders the boxes sorted: by the Pokédex shown.
+var pokedex: WgPokedexService
 ## The box stored to first; it follows where the last Pokémon went.
 var current := 0:
 	set(value):
@@ -28,9 +33,12 @@ var current := 0:
 
 var _config: _ConfigRegistry
 var _maker: _PokemonMaker
-## Each box: `{name, slots}`; a slot holds null, a Pokémon's saved data, or
-## the Pokémon made from it.
+## Each box: `{name, wallpaper, slots}`; a slot holds null, a Pokémon's
+## saved data, or the Pokémon made from it. Only the boxes used so far: the
+## others are empty, their wallpaper their number's.
 var _boxes: Array[Dictionary] = []
+## How many boxes, once grown, added or removed; -1: the config's count.
+var _count := -1
 
 
 func _init(logger: _Log, config_registry: _ConfigRegistry, maker: _PokemonMaker) -> void:
@@ -43,9 +51,10 @@ func config() -> WgBoxesConfig:
 	return _config.get_config(&"boxes") as WgBoxesConfig
 
 
-## How many boxes there are now: the config's, or more once grown.
+## How many boxes there are now: the config's, or another number once
+## grown, added or removed.
 func count() -> int:
-	return maxi(_boxes.size(), config().count)
+	return _count if _count >= 0 else config().count
 
 
 ## How many Pokémon a box holds.
@@ -67,6 +76,37 @@ func name(box: int) -> String:
 		label = "wg.box.name"
 		values = {"number": box + 1}
 	return texts.label(label, values) if texts != null else label
+
+
+## Names box `box` `given`; empty: its name from the config again.
+func rename(box: int, given: String) -> void:
+	if not _is_box(box):
+		return
+	_ensure(box)
+	_boxes[box]["name"] = given
+	changed.emit()
+
+
+## Box `box`'s wallpaper, 1 to the config's `wallpapers`: the one chosen,
+## else the box's number's for the boxes of a new game (wrapping past the
+## last), else the first. 0 for no box.
+func wallpaper(box: int) -> int:
+	if not _is_box(box):
+		return 0
+	if box < _boxes.size():
+		return int(_boxes[box]["wallpaper"])
+	return _first_wallpaper(box)
+
+
+## Gives box `box` wallpaper `chosen`, 1 to the config's `wallpapers`;
+## another is refused.
+func set_wallpaper(box: int, chosen: int) -> bool:
+	if not _is_box(box) or chosen < 1 or chosen > config().wallpapers:
+		return false
+	_ensure(box)
+	_boxes[box]["wallpaper"] = chosen
+	changed.emit()
+	return true
 
 
 ## The Pokémon in `box` at `slot`, made the first time; null if none.
@@ -95,6 +135,84 @@ func take(box: int, slot: int) -> WgPokemon:
 		_boxes[box]["slots"][slot] = null
 		changed.emit()
 	return found
+
+
+## Puts `pokemon` in `box` at `slot`, an empty place: bound, healed if the
+## config says so. False, nothing changed, for a place taken or none.
+func put(box: int, slot: int, pokemon: WgPokemon) -> bool:
+	if pokemon == null or not _is_box(box) or slot < 0 or slot >= size():
+		return false
+	_ensure(box)
+	var slots: Array = _boxes[box]["slots"]
+	if slots[slot] != null:
+		return false
+	_keep(pokemon)
+	slots[slot] = pokemon
+	changed.emit()
+	return true
+
+
+## Swaps what `box` holds at `slot` with what `other_box` holds at
+## `other_slot`, empty places included. False for a place that is none.
+func swap(box: int, slot: int, other_box: int, other_slot: int) -> bool:
+	if not (_is_place(box, slot) and _is_place(other_box, other_slot)):
+		return false
+	_ensure(maxi(box, other_box))
+	var slots: Array = _boxes[box]["slots"]
+	var others: Array = _boxes[other_box]["slots"]
+	var held: Variant = slots[slot]
+	slots[slot] = others[other_slot]
+	others[other_slot] = held
+	changed.emit()
+	return true
+
+
+## Adds a box after the last, named `given` (empty: its name from the
+## config), on the first wallpaper; its index.
+func add_box(given := "") -> int:
+	var box := count()
+	_ensure(box)
+	_boxes[box]["name"] = given
+	changed.emit()
+	return box
+
+
+## Removes box `box`, only if it is empty and not the last box left; the
+## current box stays the one it was, else the one before.
+## *Better than the reference*: it removes the last box left, or one past
+## the end, and keeps a current box that no longer is.
+func remove_box(box: int) -> bool:
+	if not _is_box(box) or count() <= 1 or filled(box) > 0:
+		return false
+	_ensure(count() - 1)
+	_boxes.remove_at(box)
+	_count = _boxes.size()
+	var shown := current - 1 if current > box else current
+	current = clampi(shown, 0, _count - 1)
+	changed.emit()
+	return true
+
+
+## Packs box `box` from its first place, sorted by the Pokédex shown (a
+## species not in it last), then species, then form.
+func sort(box: int) -> void:
+	if not _is_box(box) or box >= _boxes.size():
+		return
+	var held := _held(box)
+	held.sort_custom(_before)
+	_fill(box, held)
+	changed.emit()
+
+
+## Sorts every Pokémon of every box as `sort()`, packed from the first box.
+func sort_all() -> void:
+	var held: Array[WgPokemon] = []
+	for box in _boxes.size():
+		held.append_array(_held(box))
+	held.sort_custom(_before)
+	for box in _boxes.size():
+		_fill(box, held.slice(box * size(), (box + 1) * size()))
+	changed.emit()
 
 
 ## How many Pokémon `box` holds.
@@ -137,25 +255,23 @@ func store(pokemon: WgPokemon) -> int:
 		box = count()
 	_ensure(box)
 	var slots: Array = _boxes[box]["slots"]
-	if config().heal_stored:
-		pokemon.heal()
-	_maker.bind(pokemon)
+	_keep(pokemon)
 	slots[slots.find(null)] = pokemon
 	current = box
 	changed.emit()
 	return box
 
 
-## The `boxes` part of a saved game: each box's name given, its Pokémon as
-## data; the current box.
+## The `boxes` part of a saved game: each box's name given, wallpaper and
+## Pokémon as data; how many boxes; the current box.
 func state() -> Dictionary:
 	var saved := []
 	for box in _boxes:
 		var slots := []
 		for held: Variant in box["slots"]:
 			slots.append((held as WgPokemon).to_data() if held is WgPokemon else held)
-		saved.append({"name": box.get("name", ""), "slots": slots})
-	return {"boxes": saved, "current": current}
+		saved.append({"name": box["name"], "wallpaper": box["wallpaper"], "slots": slots})
+	return {"boxes": saved, "count": _count, "current": current}
 
 
 ## Puts back what `state()` saw; its Pokémon are made when asked for.
@@ -171,7 +287,13 @@ func restore(saved: Dictionary) -> void:
 		for held: Variant in held_list if held_list is Array else []:
 			slots.append(held if held is Dictionary else null)
 		slots.resize(maxi(slots.size(), size()))
-		_boxes.append({"name": str(box.get("name", "")), "slots": slots})
+		var shown := int(box.get("wallpaper", _first_wallpaper(_boxes.size())))
+		_boxes.append({"name": str(box.get("name", "")), "wallpaper": shown, "slots": slots})
+	_count = int(saved.get("count", -1))
+	if _count >= 0:
+		_count = maxi(_count, _boxes.size())
+	elif _boxes.size() > config().count:
+		_count = _boxes.size()
 	current = clampi(int(saved.get("current", 0)), 0, maxi(count() - 1, 0))
 	changed.emit()
 
@@ -179,6 +301,7 @@ func restore(saved: Dictionary) -> void:
 ## A new game: every box empty.
 func reset() -> void:
 	_boxes.clear()
+	_count = -1
 	current = 0
 	changed.emit()
 
@@ -187,11 +310,75 @@ func _has_room(box: int) -> bool:
 	return box >= 0 and box < count() and filled(box) < size()
 
 
+func _is_box(box: int) -> bool:
+	return box >= 0 and box < count()
+
+
+func _is_place(box: int, slot: int) -> bool:
+	return _is_box(box) and slot >= 0 and slot < size()
+
+
+## The boxes up to `box` made, those past the count grown on wallpaper 1.
 func _ensure(box: int) -> void:
 	while _boxes.size() <= box:
 		var slots := []
 		slots.resize(size())
-		_boxes.append({"name": "", "slots": slots})
+		var shown := _first_wallpaper(_boxes.size())
+		_boxes.append({"name": "", "wallpaper": shown, "slots": slots})
+	if box >= count():
+		_count = box + 1
+
+
+## A box's wallpaper before any is chosen: the box's number's for those of
+## a new game, the first for those grown or added, as the reference's.
+## *Better than the reference*: past the wallpapers, a new game's box
+## wraps to the first ones, where the reference draws one at random.
+func _first_wallpaper(box: int) -> int:
+	if box >= config().count:
+		return 1
+	return box % config().wallpapers + 1
+
+
+## Healed if the config says so, and bound.
+func _keep(pokemon: WgPokemon) -> void:
+	if config().heal_stored:
+		pokemon.heal()
+	_maker.bind(pokemon)
+
+
+## The Pokémon of `box`, made, in order of their places.
+func _held(box: int) -> Array[WgPokemon]:
+	var held: Array[WgPokemon] = []
+	for slot in size():
+		var found := at(box, slot)
+		if found != null:
+			held.append(found)
+	return held
+
+
+## Box `box` holding `held` from its first place, the rest empty.
+func _fill(box: int, held: Array) -> void:
+	var slots: Array = _boxes[box]["slots"]
+	slots.fill(null)
+	for index in held.size():
+		slots[index] = held[index]
+
+
+## The order of sorted boxes: the Pokédex's number (none: last), species,
+## form.
+func _before(a: WgPokemon, b: WgPokemon) -> bool:
+	var number_a := _number(a.species)
+	var number_b := _number(b.species)
+	if number_a != number_b:
+		return number_a < number_b
+	if a.species != b.species:
+		return String(a.species) < String(b.species)
+	return a.form < b.form
+
+
+func _number(species: StringName) -> int:
+	var number := pokedex.number_of(species) if pokedex != null else 0
+	return number if number > 0 else 1 << 30
 
 
 func _write_current() -> void:
