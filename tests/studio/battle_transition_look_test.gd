@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 
 # Studio's transition into a battle (feature 33, step 9), drawn over the
 # map as the reference's, by its id: the first games' wild one, its second
-# and fourth games' with their own sheet; the first games' trainer one,
+# and fourth games' with their own sheet, its third and fourth games' map
+# split in lines; the first games' trainer one,
 # the sixth generation's; an id it does not know, its kind's default.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
@@ -43,6 +44,7 @@ func before_test() -> void:
 	cells.set_pixel(2, 0, Color8(128, 255, 0))
 	cells.set_pixel(3, 0, Color8(64, 0, 0))
 	cells.save_png(folder + "rby_trainer.png")
+	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(folder + "black_screen.png")
 	_world.screens.set_scene(&"battle_transition", SCENE)
 
 
@@ -76,6 +78,8 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 		[&"wild", 0],
 		[&"wild", 1],
 		[&"wild", 2],
+		[&"wild", 3],
+		[&"wild", 4],
 		[&"wild", 5],
 		[&"wild", 6],
 		[&"wild", 99],
@@ -91,6 +95,8 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 			[&"first_wild", 2.25],
 			[&"gold_wild", 2.75],
 			[&"crystal_wild", 2.25],
+			[&"ruby_wild", 2.45],
+			[&"diamond_wild", 2.45],
 			[&"heartgold_wild", 3.25],
 			[&"heartgold_cave_wild", 3.25],
 			[&"first_wild", 2.25],
@@ -206,6 +212,46 @@ func test_the_sixth_generation_s_trainer_one_goes_black_in_tiles_from_the_right(
 	transition.close()
 
 
+func test_the_third_and_fourth_games_wild_ones_split_the_map_in_lines() -> void:
+	var splits := []
+	for id: int in [3, 4]:
+		var transition := _opened(&"wild", id)
+		var split := transition.get_node(^"Split") as TextureRect
+		var material := split.material as ShaderMaterial
+		(
+			splits
+			. append(
+				[
+					material.get_shader_parameter(&"lines"),
+					material.get_shader_parameter(&"band"),
+					split.texture,
+				]
+			)
+		)
+		transition.close()
+	# Lines one by one, or by six, over the black picture.
+	var black := _picture("transitions/black_screen")
+	assert_array(splits).is_equal([[240.0, 1, black], [240.0, 6, black]])
+	var transition := _opened(&"wild", 3)
+	var split := transition.get_node(^"Split") as TextureRect
+	assert_int(split.get_index()).is_less(transition.get_node(transition.veil).get_index())
+	assert_array([split.position, split.size]).is_equal([Vector2.ZERO, Vector2(320, 240)])
+	var shift := func() -> float:
+		return (split.material as ShaderMaterial).get_shader_parameter(&"shift")
+	# Unseen while it flashes as the first games'.
+	transition.draw_at(1.4)
+	assert_bool(split.visible).is_false()
+	# Then the lines go in 0.7 s, then black 0.25 s.
+	transition.draw_at(1.5 + 0.35)
+	assert_array([split.visible, _veil(transition).a]).is_equal([true, 0.0])
+	assert_float(shift.call()).is_equal_approx(0.5, 0.0001)
+	transition.draw_at(1.5 + 0.7)
+	assert_array([shift.call(), _veil(transition)]).is_equal([1.0, Color(0, 0, 0, 1)])
+	transition.draw_at(2.45)
+	assert_float(shift.call()).is_equal(1.0)
+	transition.close()
+
+
 func test_the_first_games_trainer_one_goes_black_a_cell_at_a_time() -> void:
 	var transition := _opened(&"trainer", 2)
 	var cells := transition.get_node(^"Cells") as TextureRect
@@ -246,7 +292,7 @@ func test_without_its_pictures_it_still_goes_black() -> void:
 	var folder := _world.sandbox.root + "graphics/interface/transitions/"
 	for file in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder + file)
-	for chosen: Array in [[&"wild", 0], [&"trainer", 0], [&"trainer", 2]]:
+	for chosen: Array in [[&"wild", 0], [&"wild", 3], [&"trainer", 0], [&"trainer", 2]]:
 		var kind: StringName = chosen[0]
 		var transition := _opened(kind, chosen[1])
 		var run := func() -> void: await transition.run()
@@ -254,6 +300,10 @@ func test_without_its_pictures_it_still_goes_black() -> void:
 		transition.advance(transition.length())
 		assert_that(_veil(transition)).override_failure_message(kind).is_equal(Color(0, 0, 0, 1))
 		assert_object((transition.get_node(^"Sheet") as TextureRect).texture).is_null()
+		# The split over plain black.
+		var split := transition.get_node_or_null(^"Split") as TextureRect
+		if split != null:
+			assert_that(split.texture.get_image().get_pixel(0, 0)).is_equal(Color.BLACK)
 		transition.close()
 
 
@@ -277,6 +327,7 @@ func test_its_pictures_are_read_as_the_game_starts() -> void:
 		"heartgold_soulsilver_wild",
 		"heartgold_soulsilver_cave_wild",
 		"rby_trainer",
+		"black_screen",
 		"black_out00",
 		"black_out01",
 		"black_out02",
@@ -315,6 +366,7 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 		Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(
 			sample + "black_out%02d.png" % step
 		)
+	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(sample + "black_screen.png")
 	DirAccess.make_dir_recursive_absolute(sample + "shaders")
 	Image.create(40, 30, false, Image.FORMAT_RGB8).save_png(sample + "shaders/rby_trainer.png")
 	for vs_picture: String in ["battle_bg", "battle_deg", "battle_halo1", "battle_halo2"]:
@@ -337,6 +389,7 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 				"heartgold_soulsilver_wild.png",
 				"heartgold_soulsilver_cave_wild.png",
 				"rby_trainer.png",
+				"black_screen.png",
 				"black_out00.png",
 				"black_out01.png",
 				"black_out02.png",
