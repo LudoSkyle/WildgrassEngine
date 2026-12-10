@@ -89,7 +89,9 @@ Tests: `tests/battle/transition_test.gd::test_a_wild_battle_s_transition_is_the_
 ### BTL-098 The battle screen comes from black, the player's picture leaving as its first Pokémon is thrown
 
 The screen opens black and clears in 15 frames, 8 for a trainer's on the
-VS (BTL-100). The player's picture from behind (BTL-099) stands with its
+VS (BTL-100). The battle starts as the screen runs, its words played once
+the black is gone: its Pokémon are out from the start for whatever
+watches it. The player's picture from behind (BTL-099) stands with its
 feet at (78, 188), (58, 188) in a double, its first frame. In a wild
 battle the foes slide in from 360 to the left, black, while the
 player's picture slides in from as far to the right, in 0.8 s; then the
@@ -119,6 +121,8 @@ screen without them waits as long.
   0.15 s later, its second 0.25 s, at x 23 0.5 s; `send_out` 0.3 s in,
   `ball_open` 0.8 s, the cry 1 s, the picture gone.
 - **Given** no picture, **then** none shown, the same timings.
+- **Given** a wild battle, **when** the screen runs, **then** still
+  black, the player's Pokémon and the foe are out.
 - **Given** the player's Pokémon sent out mid-battle, **then** the ball
   at the hand, 64 above the middle of its way 0.25 s in, `ball_open`
   0.5 s in, the cry 0.7 s, done 1 s; a foe's ball at its place,
@@ -132,6 +136,7 @@ screen without them waits as long.
   going out ends.
 
 Tests: `tests/battle/intro_screen_test.gd::test_a_wild_battle_comes_from_black_the_foe_and_the_player_sliding_in`,
+`tests/battle/intro_screen_test.gd::test_the_battle_starts_as_the_screen_runs_its_pokemon_out_under_the_black`,
 `tests/battle/intro_screen_test.gd::test_the_player_s_picture_leaves_as_its_pokemon_is_thrown_its_words_said_meanwhile`,
 `tests/battle/intro_screen_test.gd::test_without_a_picture_none_shows_its_timings_the_same`,
 `tests/battle/intro_screen_test.gd::test_out_of_its_ball_the_player_s_thrown_a_foe_s_at_its_place`,

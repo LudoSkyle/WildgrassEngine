@@ -301,8 +301,11 @@ func run() -> StringName:
 	if _ran or is_closed() or battle == null:
 		return &""
 	_ran = true
+	# Started as the screen runs, its words played once out of black: what
+	# watches the battle finds its Pokémon out from the start.
+	var started := battle.start()
 	await _ScreenIntro.fade(self)
-	await _play(battle.start())
+	await _play(started)
 	while not battle.is_over() and not _freed:
 		var kind: StringName = battle.needs()["kind"]
 		if kind == &"replace":

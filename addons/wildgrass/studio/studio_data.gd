@@ -491,22 +491,26 @@ func _species_with_files(id: StringName) -> WgSpecies:
 	return species
 
 
-## The item of `id`, its icon copied into the game's `graphics/icons/`; an
-## icon Studio names but has not is left out.
+## The item of `id`, its icon copied into the game's `graphics/icons/`
+## and a ball's sheet into its `graphics/ball/`; a picture Studio names
+## but has not is left out.
 func _item_with_icon(id: StringName) -> WgItem:
 	var item := _items.read(id)
 	if item == null:
 		return null
-	var source := item.icon_path
-	item.icon_path = ""
+	item.icon_path = _into_graphics(item.icon_path)
 	item.on_missing_icon = Callable()
-	if not source.is_empty():
-		var target := _Paths.new(false).resolve(
-			&"graphics", source.trim_prefix(_paths.root(&"graphics"))
-		)
-		if source.begins_with(_paths.root(&"graphics")) and _copy(source, target):
-			item.icon_path = target
+	if item.data.has("ball_sheet"):
+		item.data["ball_sheet"] = _into_graphics(str(item.data["ball_sheet"]))
 	return item
+
+
+## The game's path of Studio's picture `source`, copied there; empty if
+## Studio has none.
+func _into_graphics(source: String) -> String:
+	var relative := source.trim_prefix(_paths.root(&"graphics"))
+	var target := _Paths.new(false).resolve(&"graphics", relative)
+	return target if _copy(source, target) else ""
 
 
 ## The ribbon of `id`, its picture copied into the game's
@@ -515,13 +519,7 @@ func _ribbon_with_picture(id: StringName) -> WgRibbon:
 	var ribbon := _ribbons.read(id)
 	if ribbon == null:
 		return null
-	var source := ribbon.picture_path
-	ribbon.picture_path = ""
-	var target := _Paths.new(false).resolve(
-		&"graphics", source.trim_prefix(_paths.root(&"graphics"))
-	)
-	if source.begins_with(_paths.root(&"graphics")) and _copy(source, target):
-		ribbon.picture_path = target
+	ribbon.picture_path = _into_graphics(ribbon.picture_path)
 	return ribbon
 
 
