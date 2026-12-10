@@ -798,6 +798,33 @@ Tests: `tests/battle/double_ally_test.gd::test_the_ally_uses_its_own_bag_by_its_
 
 Tests: `tests/battle/double_ally_test.gd::test_the_party_balls_show_the_player_s_own`
 
+### TRN-069 The ally's picture stands beside the player's and leaves with it
+
+As the reference's, for both looks: the ally's `picture`, cut in frames
+as the player's (BTL-098), its feet at (118, 188), a step right of the
+player's; it slides in with the player's in a wild battle, and leaves
+with it, a frame of its throw at a time, each its width off the screen,
+as their first are thrown. No ally, or none with a picture: none.
+
+- **Given** Lou's picture of three frames 48 wide beside Red's of two 32
+  wide, **when** the battle starts, **then** it stands at (118, 188), the
+  player's at (58, 188); "Red sent out Plainmon!" said, its second frame
+  0.25 s in, both halfway out 0.5 s in (x 35 and 13), gone at 1 s, at
+  −48 and −32, its last frame.
+- **Given** a wild battle beside Lou, **then** its picture 360 to the
+  right, at its place once slid in.
+- **Given** an ally with no picture, or none, **then** no picture;
+  **given** a screen of its own with neither picture's node, **then** the
+  same battle.
+
+Tests: `tests/battle/recall_screen_test.gd::test_the_ally_s_picture_stands_a_step_right_of_the_player_s_and_leaves_with_it`,
+`tests/battle/recall_screen_test.gd::test_in_a_wild_battle_the_ally_s_picture_slides_in_with_the_player_s`,
+`tests/battle/recall_screen_test.gd::test_no_ally_or_one_with_no_picture_none_shows`,
+`tests/battle/recall_screen_test.gd::test_a_screen_of_its_own_with_neither_picture_opens_and_leaves_the_same`
+
+Why: Step 8 showed no ally on the screen; the reference shows the
+trainers of the player's side together.
+
 ## Its mind in a double
 
 ### TRN-068 From AI level 5, a move on one target aims at the foe it weighs most on

@@ -148,6 +148,28 @@ the main games do: from black, the player seen from behind throwing its
 first Pokémon as its words are said, the ball opening before the
 Pokémon grows out of it.
 
+### BTL-101 A Pokémon called back goes into its ball as its words are said
+
+As the reference's, for both looks: its bar goes at once; still 0.2 s,
+then `recall` sounds and its own ball, at its place (8 above its feet),
+opens in 0.1 s and goes; the Pokémon shrinks into it in 0.1 s and is
+gone. The words calling it back ("come back", a trainer's "withdrew")
+are said meanwhile; called back with no words (dragged out), the same.
+
+- **Given** "Plainmon, come back!" then Plainmon called back, **when**
+  they play, **then** the words and the bar gone at once; `recall` and its ball shown,
+  opening, 0.2 s in; the ball gone and Plainmon whole 0.3 s in, half
+  0.35 s, gone 0.4 s, the words still in the box; called back once.
+- **Given** words that do not call it back, or none, **when** it is
+  called back, **then** it goes back alone, the same way.
+
+Tests: `tests/battle/recall_screen_test.gd::test_called_back_as_its_words_are_said_its_ball_opening_at_its_place`,
+`tests/battle/recall_screen_test.gd::test_only_the_words_calling_it_back_go_with_it`,
+`tests/battle/recall_screen_test.gd::test_called_back_with_no_words_the_same_way`
+
+Why: Step 4 shrank it after its words, with no ball, its bar gone last;
+the main games call it back into its ball as its trainer speaks.
+
 ### BTL-099 The player's picture in battle is the battle's, else the config's, through a hook
 
 Read as the battle plays (`WgBattles.player_picture`), so a hero whose
