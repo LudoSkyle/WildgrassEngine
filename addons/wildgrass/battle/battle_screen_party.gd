@@ -42,6 +42,10 @@ static func bag(screen: WgBattleScreen) -> void:
 				choice = await _item_on_party(screen, id)
 		if choice != null:
 			await screen._play(battle.choose(choice))
+		else:
+			# The bag back a tick later: a party screen closed as the game
+			# quits brings no bag back.
+			await screen._await(screen.ticked)
 
 
 ## The party screen in its `battle` mode: the index of the Pokémon chosen,
@@ -101,7 +105,12 @@ static func replace(screen: WgBattleScreen) -> void:
 ## True while `own` is still to choose.
 static func still(screen: WgBattleScreen, own: WgBattler) -> bool:
 	var battle := screen.battle
-	return not battle.is_over() and not battle.has_chosen() and battle.needs().get("battler") == own
+	return (
+		not screen._freed
+		and not battle.is_over()
+		and not battle.has_chosen()
+		and battle.needs().get("battler") == own
+	)
 
 
 ## The party screen choosing the Pokémon the item `id` is used on, and its

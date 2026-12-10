@@ -20,7 +20,7 @@ static func choose(screen: WgBattleScreen) -> void:
 	var battle := screen.battle
 	_ScreenTrainer.balls(screen, true)
 	_ScreenBars.choosing(screen)
-	while not battle.is_over() and not battle.has_chosen():
+	while not screen._freed and not battle.is_over() and not battle.has_chosen():
 		var own: WgBattler = battle.needs().get("battler")
 		screen._choosing = own
 		match await _menu(screen, own):
@@ -66,7 +66,7 @@ static func _menu(screen: WgBattleScreen, own: WgBattler) -> int:
 	screen._show_box(true)
 	screen._show_cursor(screen.menu_cursor, screen.menu_labels, screen._menu_at)
 	screen.phase = &"menu"
-	var chosen: int = await screen.picked
+	var chosen: int = await screen._await(screen.picked)
 	screen.phase = &"playing"
 	return chosen
 
@@ -95,7 +95,7 @@ static func _move(screen: WgBattleScreen, own: WgBattler) -> int:
 	screen._show_box(true)
 	screen._show_move(own)
 	screen.phase = &"moves"
-	var chosen: int = await screen.picked
+	var chosen: int = await screen._await(screen.picked)
 	screen.phase = &"playing"
 	screen._node(screen.moves_panel).visible = false
 	return chosen
@@ -147,7 +147,7 @@ static func _target(screen: WgBattleScreen, own: WgBattler, index: int) -> Array
 	screen._node(screen.targets_panel).visible = true
 	screen._show_cursor(screen.target_cursor, screen.target_labels, screen._target_at)
 	screen.phase = &"targets"
-	var chosen: int = await screen.picked
+	var chosen: int = await screen._await(screen.picked)
 	screen.phase = &"playing"
 	screen._node(screen.targets_panel).visible = false
 	var place: Array[int] = []

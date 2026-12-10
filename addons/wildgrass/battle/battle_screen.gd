@@ -19,6 +19,9 @@ signal ticked(seconds: float)
 signal said(text: String)
 ## A choice made in a menu; -1: cancelled.
 signal picked(index: int)
+## Emitted as the screen is freed (the game quitting mid-battle): every
+## wait of its helpers ends, so that none keeps the battle.
+signal _freeing
 
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
@@ -225,6 +228,8 @@ var _stops: Array[Array] = []
 ## What is left of the pause holding the message.
 var _held := 0.0
 var _ran := false
+## Whether the screen is being freed: its helpers stop at once.
+var _freed := false
 ## The sparkle of a ball that caught, 0 to 1; 0: none.
 var _sparkle := 0.0
 ## Stands for a node the scene does not have.
@@ -292,7 +297,7 @@ func run() -> StringName:
 		return &""
 	_ran = true
 	await _play(battle.start())
-	while not battle.is_over():
+	while not battle.is_over() and not _freed:
 		var kind: StringName = battle.needs()["kind"]
 		if kind == &"replace":
 			await _ScreenParty.replace(self)
@@ -302,6 +307,8 @@ func run() -> StringName:
 			await _ScreenChoice.choose(self)
 			if not battle.is_over() and battle.has_chosen():
 				await _play(battle.play_turn())
+	if _freed:
+		return &""
 	await _end()
 	return battle.result
 
@@ -911,7 +918,46 @@ func _set_text(path: NodePath, text: String) -> void:
 		node.text = text
 
 
+## What `what` sends (null if nothing), waited for by the static helpers;
+## `gone` if the screen is freed first: the player's pick cancelled. A
+## wait left as the screen goes would keep its battle until the game ends.
+func _await(what: Signal, gone: Variant = -1) -> Variant:
+	var wait := _Wait.new(what, _freeing, gone)
+	return await wait.done
+
+
+## Whether the screen is being freed (the game quitting mid-battle): its
+## battle plays no further.
+func is_freed() -> bool:
+	return _freed
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_freed = true
+		_freeing.emit()
+
+
 func _on_close() -> void:
 	if _spare != null:
 		_spare.free()
 		_spare = null
+
+
+## A wait for a signal that also ends, with `gone`, as the screen is freed;
+## freed once it ends, its connections with it.
+class _Wait:
+	extends RefCounted
+	signal done(value: Variant)
+	var _gone: Variant
+
+	func _init(what: Signal, freeing: Signal, gone: Variant) -> void:
+		_gone = gone
+		what.connect(_end)
+		freeing.connect(_end_freed)
+
+	func _end(value: Variant = null) -> void:
+		done.emit(value)
+
+	func _end_freed() -> void:
+		done.emit(_gone)

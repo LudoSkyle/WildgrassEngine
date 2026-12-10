@@ -501,6 +501,9 @@ func play(battle: WgBattle, music := &"") -> StringName:
 		transition.close()
 	if screen != null and not screen.is_closed():
 		await screen.run()
+		# Freed as the game quits: nothing more, the battle let go.
+		if screen.is_freed():
+			return &""
 	_count_defeated(battle)
 	if battle.prize > 0 and bag != null:
 		bag.add_money(battle.prize)

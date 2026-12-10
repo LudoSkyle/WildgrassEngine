@@ -627,3 +627,96 @@ func test_a_message_s_pause_holds_its_writing_and_is_never_shown() -> void:
 	screen.advance(0.15)
 	assert_int(shown.visible_characters).is_equal(1)
 	screen.close()
+
+
+## The battle of a screen the player reached a choice on (`presses` from
+## the menu; `over`, a screen opened over it), the screen then freed with
+## the game's tree, held weakly; nothing heard, chosen, played or left
+## over as it goes.
+func _freed_at(presses: Array[String], double := false, over: Script = null) -> WeakRef:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 30)])
+	_world.party.at(0).hp -= 30
+	var foes := [_world.make(&"flamon", [&"tackle"], 5)]
+	if double:
+		_world.add_party([_world.make(&"aquamon", [&"tackle"], 30)])
+		foes.append(_world.make(&"birdmon", [&"tackle"], 5))
+	var battle := _world.battle(_world.party.all(), foes)
+	battle.setup.double = double
+	var screen: WgBattleScreen = _world.screens.open(&"battle", {"battle": battle})
+	screen.run()
+	for _step in 400:
+		if screen.phase == &"menu":
+			break
+		screen.advance(0.1)
+	assert_str(screen.phase).is_equal(&"menu")
+	for action in presses:
+		_world.press(action)
+	if over != null:
+		assert_object(_world.screens.stack().back()).is_instanceof(over)
+	var kept: WeakRef = weakref(battle)
+	var heard := _world.fake_audio.played.duplicate()
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	var turn := battle.turn
+	var choosing: WgBattler = battle.needs().get("battler")
+	_world.root.free()
+	assert_array(_world.fake_audio.played).is_equal(heard)
+	assert_bool(battle.has_chosen()).is_false()
+	assert_int(battle.turn).is_equal(turn)
+	assert_object(battle.needs().get("battler")).is_same(choosing)
+	assert_float(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)).is_equal(orphans)
+	# The next root, freed after the test.
+	_world.root = Node2D.new()
+	add_child(_world.root)
+	return kept
+
+
+func test_a_screen_freed_on_the_menu_lets_its_battle_go() -> void:
+	assert_object(_freed_at([]).get_ref()).is_null()
+
+
+func test_a_screen_freed_on_the_moves_lets_its_battle_go() -> void:
+	assert_object(_freed_at(["ui_accept"]).get_ref()).is_null()
+
+
+func test_a_screen_freed_on_a_double_s_targets_lets_its_battle_go() -> void:
+	assert_object(_freed_at(["ui_accept", "ui_accept"], true).get_ref()).is_null()
+
+
+func test_a_screen_freed_on_the_party_lets_its_battle_go() -> void:
+	assert_object(_freed_at(["ui_down", "ui_accept"], false, WgPartyScreen).get_ref()).is_null()
+
+
+func test_a_screen_freed_on_the_bag_lets_its_battle_go() -> void:
+	assert_object(_freed_at(["ui_right", "ui_accept"], false, WgBagScreen).get_ref()).is_null()
+
+
+func test_a_screen_freed_on_the_party_for_a_potion_lets_its_battle_go() -> void:
+	_bag_item(&"potion", &"heal", &"medicine", {"hp": 20})
+	_world.bag.config().battle_pockets.assign(["medicine"])
+	var presses: Array[String] = ["ui_right", "ui_accept", "ui_accept"]
+	assert_object(_freed_at(presses, false, WgPartyScreen).get_ref()).is_null()
+
+
+func test_a_screen_freed_as_the_battles_play_it_lets_its_battle_go() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 30)])
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	var kept: WeakRef = weakref(battle)
+	# Not waited for: it plays on as the test drives the screens.
+	_world.battles.play(battle)
+	for _step in 400:
+		var top := _world.screens.top()
+		if top is WgBattleScreen and (top as WgBattleScreen).phase == &"menu":
+			break
+		if top is WgBattleScreen:
+			(top as WgBattleScreen).advance(0.1)
+		elif top is WgBattleTransition:
+			(top as WgBattleTransition).advance(0.1)
+	assert_str((_world.screens.top() as WgBattleScreen).phase).is_equal(&"menu")
+	battle = null
+	var heard := _world.fake_audio.played.duplicate()
+	_world.root.free()
+	# The next root, freed after the test.
+	_world.root = Node2D.new()
+	add_child(_world.root)
+	assert_array(_world.fake_audio.played).is_equal(heard)
+	assert_object(kept.get_ref()).is_null()
