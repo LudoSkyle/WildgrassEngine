@@ -18,8 +18,9 @@
 ## pixels say, as the caves'; its fourth games' flash twice, then a
 ## sheet's cell grows and turns, then its cells play, then a second
 ## sheet's; Red's flash as the wild ones over a ball, then Crystal's
-## sheet; the fifth generation's, the map zoomed a little, then pinched.
-## It stays black: the battle screen
+## sheet; the fifth generation's, the map zoomed a little, then pinched;
+## Diamond's gym leaders', the trainer's bar, the VS beating, its mugshot
+## and its name, then white. It stays black: the battle screen
 ## opens over it.
 class_name WgStudioBattleTransition
 extends WgBattleTransition
@@ -30,6 +31,8 @@ const _Cave := preload("res://addons/wildgrass/studio/look/studio_transition_cav
 const _Sea := preload("res://addons/wildgrass/studio/look/studio_transition_sea.gd")
 const _Pinch := preload("res://addons/wildgrass/studio/look/studio_transition_pinch.gd")
 const _Spin := preload("res://addons/wildgrass/studio/look/studio_transition_spin.gd")
+const _Gym := preload("res://addons/wildgrass/studio/look/studio_transition_gym.gd")
+const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 
 ## A wild battle's default, and a trainer's.
 const WILD := &"first_wild"
@@ -53,6 +56,7 @@ const WILD_IDS: Dictionary[int, StringName] = {
 const TRAINER_IDS: Dictionary[int, StringName] = {
 	0: &"sixth_trainer",
 	1: &"diamond_trainer",
+	3: &"diamond_gym_trainer",
 	4: &"heartgold_trainer",
 	5: &"ruby_trainer",
 	6: &"frontier_vertical_trainer",
@@ -79,6 +83,9 @@ const SHEETS: Dictionary[StringName, Array] = {
 ## in the screen's middle.
 const BALL_PICTURE := "transitions/pokeball_gold"
 const BALL_ZOOM := 0.75
+## Diamond's gym leaders': the VS; its name's color.
+const GYM_VS := "transitions/vs_white"
+const GYM_NAME_COLOR := 10
 const SHEET_CELLS := Vector2i(10, 3)
 const BLACK_SECONDS := 0.25
 ## The ones splitting the map after their flashes: each one's lines to a
@@ -152,6 +159,7 @@ var _sea: _Sea
 var _pinch: _Pinch
 var _spin: _Spin
 var _ball: TextureRect
+var _gym: _Gym
 
 
 ## Reads its pictures as the game starts (foundation: Screens).
@@ -161,6 +169,7 @@ static func _prepare(services: WgServices) -> void:
 		_Look.picture(look_config, look_config.interface_folder, sheet[0])
 	_Look.picture(look_config, look_config.interface_folder, CELLS_PICTURE)
 	_Look.picture(look_config, look_config.interface_folder, BALL_PICTURE)
+	_Look.picture(look_config, look_config.interface_folder, GYM_VS)
 	_Look.picture(look_config, look_config.interface_folder, SPLIT_PICTURE)
 	for cave: Array in CAVES.values():
 		_Look.picture(look_config, look_config.interface_folder, cave[0])
@@ -223,6 +232,8 @@ func _on_open(args: Dictionary) -> void:
 		move_child(_sea, 0)
 	if style() == &"red_trainer":
 		_open_ball()
+	if style() == &"diamond_gym_trainer":
+		_open_gym()
 	if style() in [&"black_white_wild", &"black_white_trainer"]:
 		_pinch = _Pinch.new()
 		_pinch.name = "Pinch"
@@ -255,6 +266,24 @@ func _on_open(args: Dictionary) -> void:
 			_tiles.add_child(made)
 	add_child(_tiles)
 	super._on_open(args)
+
+
+## Diamond's gym leaders' bar, VS, mugshot and name, of its first
+## trainer.
+func _open_gym() -> void:
+	var trainers := battle.setup.trainers
+	var trainer: WgTrainer = trainers[0] if not trainers.is_empty() else WgTrainer.new()
+	_gym = _Gym.new()
+	_gym.name = "Gym"
+	_gym.setup(trainer.vs_bar, _Look.picture(look, look.interface_folder, GYM_VS), trainer.mugshot)
+	add_child(_gym)
+	move_child(_gym, 0)
+	var frame := _Frame.new(look, services.texts)
+	_gym.written = frame.label(
+		_gym, Vector2(0, _Gym.NAME_Y), 0, HORIZONTAL_ALIGNMENT_LEFT, GYM_NAME_COLOR
+	)
+	_gym.written.name = "Name"
+	_gym.written.text = services.texts.label(trainer.name)
 
 
 ## Red's ball, under its sheet.
@@ -311,6 +340,8 @@ func length() -> float:
 		return TILE_SECONDS
 	if style() == &"first_trainer":
 		return CELLS_SECONDS + BLACK_SECONDS
+	if style() == &"diamond_gym_trainer":
+		return _Gym.SECONDS
 	return _flash_seconds() + _cells_seconds() + BLACK_SECONDS
 
 
@@ -353,6 +384,10 @@ func draw_at(seconds: float) -> void:
 	if style() == &"first_trainer":
 		_draw_cells(seconds)
 		shown.color = Color(0, 0, 0, 1.0 if seconds >= CELLS_SECONDS else 0.0)
+		return
+	if _gym != null:
+		_gym.show_at(seconds)
+		shown.color = _Gym.veil_at(seconds)
 		return
 	var flash := _flash_seconds()
 	for part: Control in [_sheet, _split, _cave, _sea, _pinch, _spin]:

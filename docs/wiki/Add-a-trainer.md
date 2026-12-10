@@ -45,6 +45,7 @@ The folder is the project setting *wildgrass/paths/trainers*. A Studio project's
    | `picture` | its picture in battle, standing on the box when it has no artworks, and the one shown when its battle opens as the first games'; none: no picture | `joey.png` |
    | `artwork_big` | its big artwork as its battle starts, its foot at the screen's; none: its `picture` | `joey_big.png` |
    | `artwork_small` | its small artwork, sliding in first; none: its big one | `joey_small.png` |
+   | `vs_bar`, `mugshot` | its bar and its mugshot as a gym leader's or Team Rocket's battle starts (Studio's look, transitions 3, 10 and 11); none: not drawn, the rest plays | none |
    | `music`, `won_music`, `lost_music` | music names (see [Play music and sounds](Play-music-and-sounds)); empty: the `audio` config's | empty |
 
 2. **Give it its Pokémon.** Each row of `party` is a Dictionary: `species` and `level`, or a level drawn between `min_level` and `max_level`, plus any option of `Wildgrass.pokemon.make()`: `form`, `shiny`, `shiny_rate`, `gender`, `nature`, `ability`, `held_item`, `moves`, `ivs`, `evs`, `friendship`, `nickname`, `ball` (see [Give the player a Pokémon](Give-the-player-a-Pokemon)). A row of an unknown species is left out and logged.

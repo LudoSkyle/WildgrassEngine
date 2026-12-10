@@ -38,6 +38,11 @@ extends Resource
 ## big one.
 @export var artwork_big: Texture2D
 @export var artwork_small: Texture2D
+## Its bar and its mugshot as a gym leader's or Team Rocket's battle
+## starts (step 9: trainer transitions 3, 10 and 11); none: not drawn,
+## the rest plays.
+@export var vs_bar: Texture2D
+@export var mugshot: Texture2D
 ## Its musics (names in the music folder): its battle's, once the player
 ## won, once the player lost, as it spots the player. Empty: the `audio`
 ## config's (`trainer_battle`, `trainer_victory`, none, `trainer_eye`).

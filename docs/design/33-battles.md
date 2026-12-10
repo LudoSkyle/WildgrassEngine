@@ -50,7 +50,7 @@ nothing of the engine's look is left in it. Left:
 - **The transitions** (chosen by id, BTL-097; Studio's two defaults over
   the map, SSC-101; the screen's opening, BTL-098; the VS, BTL-100):
   its other 11 transitions, in batches (wild ids 1 to 12 and
-  trainer ids 1, 2, a trainer's default, 4 to 9, done, SSC-101).
+  trainer ids 1, 2, a trainer's default, 3 to 9, done, SSC-101).
 - **The experience screen** (the engine's EXP gauge in the player's bar
   until then).
 - **The bag in battle**, and **the last item used**: the reference's X
@@ -74,6 +74,7 @@ nothing of the engine's look is left in it. Left:
   | `won_text`, `lost_text` | files 48 and 47 (`won_text` is the reference's `defeat_text`) |
   | `picture` | `resources.sprite` |
   | `artwork_big`, `artwork_small` | `resources.artworkFull`, `resources.artworkSmall` |
+  | `vs_bar`, `mugshot` | `graphics/battlebacks/vs_bar/`: `bar_dpp_<battler>`, else `bar_hgss_<battler>`; `mugshot_<battler>` (`<battler>`: `resources.sprite`), as the reference finds them |
   | `music`, `won_music`, `lost_music`, `eye_music` | `resources.musics` |
 
 - **The battle words in GDScript**, for a developer's scripts:
