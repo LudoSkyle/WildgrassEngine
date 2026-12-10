@@ -8,6 +8,10 @@
 ## `Wildgrass.shops.open(goods, options)` opens it; arguments: `goods` (item
 ## ids, or a limited shop's id), `prices` (item id -> price), `background`
 ## (false hides the backdrop), and the services (the engine's).
+## `Wildgrass.shops.open_pokemon()` opens it on Pokémon (`pokemon` true):
+## each one's icon, name and price; below, its name, level and genus. One
+## is bought with Yes or No, refused with no room in the party nor the
+## boxes; it joins the party, or a box.
 class_name WgShopScreen
 extends WgScreen
 
@@ -61,6 +65,10 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 @export_multiline var thanks_text := "wg.shop.thanks"
 ## Said with the bonus: `{item}`, its name for `{count}`.
 @export_multiline var bonus_text := "wg.shop.bonus"
+## A Pokémon's level, below the list; values `{level}`.
+@export var level_text := "wg.party.level"
+## A Pokémon with no room for it in the party nor the boxes.
+@export_multiline var no_room_text := "wg.shop.no_room"
 
 var shops: WgShopsService
 var bag: WgBagService
@@ -68,8 +76,13 @@ var dialogue: _Dialogue
 var texts: _Texts
 var audio: WgAudioService
 var moves: WgMovesService
+var party: WgPartyService
+var maker: WgPokemonService
+var species: WgSpeciesService
 ## The items bought, each once, in the order first bought.
 var bought: Array[StringName] = []
+## True for Pokémon; `bought` then holds species.
+var pokemon := false
 ## True if the shop closed itself, nothing left to show.
 var sold_out := false
 
@@ -90,8 +103,18 @@ func _on_open(args: Dictionary) -> void:
 	texts = services.texts
 	audio = services.audio
 	moves = services.moves
-	if shops == null or bag == null or dialogue == null or texts == null:
-		push_error("shop screen: no shops, bag, dialogue or texts service")
+	party = services.party
+	maker = services.pokemon
+	species = services.species
+	pokemon = args.get("pokemon", false)
+	if (
+		shops == null
+		or bag == null
+		or dialogue == null
+		or texts == null
+		or pokemon and (party == null or maker == null or species == null)
+	):
+		push_error("shop screen: no shops, bag, dialogue, texts or Pokémon services")
 		close()
 		return
 	_goods = args.get("goods", [])
@@ -131,12 +154,13 @@ func _on_input(event: InputEvent) -> bool:
 	return true
 
 
-## The line under the cursor: `{id, price, count}`.
+## The line under the cursor: `{id, price, count}`; for a Pokémon,
+## `{species, form, level, price, count, …}`.
 func selected() -> Dictionary:
 	return _lines[_cursor] if _cursor < _lines.size() else {}
 
 
-## The lines shown, `{id, price, count}`, in order.
+## The lines shown, as `selected()`'s, in order.
 func lines() -> Array[Dictionary]:
 	return _lines.duplicate()
 
@@ -153,7 +177,7 @@ func shown_lines() -> Array[Array]:
 ## Works the lines out again (after a purchase), the cursor kept on its
 ## line, held in the list.
 func refresh() -> void:
-	_lines = shops.lines(_goods, _prices)
+	_lines = shops.pokemon_lines(_goods, _prices) if pokemon else shops.lines(_goods, _prices)
 	_cursor = clampi(_cursor, 0, maxi(_lines.size() - 1, 0))
 	var tree := get_node_or_null(list) as Tree
 	if tree != null:
@@ -214,6 +238,9 @@ func _show_selected(again: bool) -> void:
 ## bag holds, how many are left in a limited shop.
 func _show_good() -> void:
 	var line := selected()
+	if pokemon:
+		_show_pokemon(line)
+		return
 	var item := bag.item(line["id"]) if not line.is_empty() else null
 	var shown_icon := get_node_or_null(icon) as TextureRect
 	if shown_icon != null:
@@ -222,6 +249,29 @@ func _show_good() -> void:
 		good_name: texts.label(item.name) if item != null else "",
 		description: texts.label(item.description) if item != null else "",
 		held: texts.label(held_text, {"count": bag.count(line["id"])}) if item != null else "",
+		in_stock: texts.label(in_stock_text, {"count": line.get("count", 0)}),
+	}
+	for path: NodePath in written:
+		var label := get_node_or_null(path) as Label
+		if label != null:
+			label.text = written[path]
+	var stock := get_node_or_null(in_stock) as CanvasItem
+	if stock != null:
+		stock.visible = int(line.get("count", WgShopsService.UNLIMITED)) != WgShopsService.UNLIMITED
+
+
+## The Pokémon under the cursor: its icon, name, level and genus, how
+## many are left in a limited shop.
+func _show_pokemon(line: Dictionary) -> void:
+	var kind := species.find(line["species"]) if not line.is_empty() else null
+	var form := kind.find_form(line["form"]) if kind != null else null
+	var shown_icon := get_node_or_null(icon) as TextureRect
+	if shown_icon != null:
+		shown_icon.texture = form.picture(&"icon") if form != null else null
+	var written := {
+		good_name: texts.label(kind.name) if kind != null else "",
+		description: texts.label(level_text, {"level": line["level"]}) if kind != null else "",
+		held: texts.label(kind.genus) if kind != null else "",
 		in_stock: texts.label(in_stock_text, {"count": line.get("count", 0)}),
 	}
 	for path: NodePath in written:
@@ -250,9 +300,13 @@ func _buy() -> void:
 		return
 	_busy = true
 	_show_details(false)
-	var count: Variant = await _asked(line)
-	if count != null and not is_closed():
-		await _pay(line, int(count))
+	if pokemon:
+		if await _asked_pokemon(line) and not is_closed():
+			await _pay_pokemon(line)
+	else:
+		var count: Variant = await _asked(line)
+		if count != null and not is_closed():
+			await _pay(line, int(count))
 	_busy = false
 	if not is_closed():
 		_show_details(true)
@@ -287,8 +341,7 @@ func _asked(line: Dictionary) -> Variant:
 				"max": most,
 				"default": 1,
 				"cost": price,
-				"values":
-				{"item": plural, "vowel": WgShopsService.begins_with_vowel(texts.label(item.name))},
+				"values": {"item": plural, "vowel": begins_with_vowel(texts.label(item.name))},
 			}
 		)
 	)
@@ -320,6 +373,42 @@ func _pay(line: Dictionary, count: int) -> void:
 		close()
 
 
+## Whether the player buys the Pokémon: the money checked, then room for
+## it in the party or the boxes; Yes or No.
+func _asked_pokemon(line: Dictionary) -> bool:
+	if bag.money < int(line["price"]):
+		await dialogue.say(no_money_text)
+		return false
+	if not party.can_receive():
+		await dialogue.say(no_room_text)
+		return false
+	var one := {"count": 1, "item": species.find(line["species"]).name, "money": line["price"]}
+	return await dialogue.confirm(one_text, {"values": one})
+
+
+## The Pokémon made from its line, its options too; "thank you", then, if there is still
+## room and money, the money taken and the Pokémon received (the party,
+## else a box; the Pokédex told); a limited shop's count down.
+func _pay_pokemon(line: Dictionary) -> void:
+	var made := maker.make(line["species"], line["level"], line)
+	if made == null:
+		return
+	await dialogue.say(thanks_text)
+	if is_closed() or not party.can_receive() or not bag.spend(int(line["price"])):
+		return
+	party.receive(made)
+	if line["species"] not in bought:
+		bought.append(line["species"])
+	if int(line["count"]) != WgShopsService.UNLIMITED:
+		shops.unstock_pokemon(
+			StringName(_goods), [{"species": line["species"], "form": line["form"], "count": 1}]
+		)
+	refresh()
+	if _lines.is_empty():
+		sold_out = true
+		close()
+
+
 ## The shops config's bonus: one of its item for every `every` of its kind
 ## bought at once, if the bag takes them.
 func _bonus(id: StringName, count: int) -> void:
@@ -339,6 +428,8 @@ func _bonus(id: StringName, count: int) -> void:
 
 
 func _name_of(line: Dictionary) -> String:
+	if pokemon:
+		return texts.label(species.find(line["species"]).name)
 	var item := bag.item(line["id"])
 	return texts.label(item.name) if item != null else str(line["id"])
 
@@ -352,6 +443,11 @@ func _show_details(shown: bool) -> void:
 	var node := get_node_or_null(details) as CanvasItem
 	if node != null:
 		node.visible = shown
+
+
+## As the reference's article: `text` begins with A, E, I, O, U or Y.
+static func begins_with_vowel(text: String) -> bool:
+	return not text.is_empty() and text[0] in ["A", "E", "I", "O", "U", "Y"]
 
 
 ## The figures of `text`: a TM's number in its name.

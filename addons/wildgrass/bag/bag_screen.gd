@@ -167,15 +167,15 @@ func _on_open(args: Dictionary) -> void:
 		return
 	refusal = args.get("refusal", Callable())
 	var registering := bag.config().register and mode == &"menu"
-	# Selling, by default: no pocket that reveals, the key items.
-	var hidden := mode == &"sell" and bag.config().sell_pockets.is_empty()
+	var wanted: Array = args.get("pockets", [])
+	# Selling, unless pockets are given: no pocket that reveals, the key items.
+	var hidden := mode == &"sell" and wanted.is_empty() and bag.config().sell_pockets.is_empty()
 	for entry: Dictionary in bag.config().pockets:
 		if (
 			(registering or not entry.get("registered", false))
 			and not (hidden and entry.get("reveal", false))
 		):
 			pockets.append(StringName(str(entry["id"])))
-	var wanted: Array = args.get("pockets", [])
 	if wanted.is_empty() and mode == &"battle":
 		wanted = bag.config().battle_pockets
 	if wanted.is_empty() and mode == &"sell":
@@ -754,7 +754,7 @@ func _sell(id: StringName, item: WgItem) -> void:
 		if audio != null:
 			audio.play(&"buzzer")
 		return
-	var vowel := WgShopsService.begins_with_vowel(texts.label(item.name))
+	var vowel := WgShopScreen.begins_with_vowel(texts.label(item.name))
 	var asked: Variant = await (
 		dialogue
 		. ask_number(

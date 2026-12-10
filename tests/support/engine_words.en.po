@@ -315,6 +315,9 @@ msgstr "Turned over the {item} and received ${money}."
 msgid "wg.shop.cannot_sell"
 msgstr "{item}? Oh no, I can't buy that."
 
+msgid "wg.shop.no_room"
+msgstr "There's no room for another Pokémon."
+
 msgid "wg.pocket.items"
 msgstr "Items"
 

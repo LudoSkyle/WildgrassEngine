@@ -513,6 +513,7 @@ The words before a quest's name on the banner over the map.
 | `wg.shop.sell_confirm` | I can pay ${money}. Would that be OK? | none yet |
 | `wg.shop.sold` | Turned over the {item} and received ${money}. | none yet |
 | `wg.shop.cannot_sell` | {item}? Oh no, I can't buy that. | none yet |
+| `wg.shop.no_room` | There's no room for another Pokémon. | none yet |
 
 **Pockets**
 

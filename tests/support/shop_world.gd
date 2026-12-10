@@ -4,6 +4,8 @@
 ## used, 500) and TM06 (a TM teaching Toxic, 3000); the `buy` sound.
 extends "res://tests/support/bag_screen_world.gd"
 
+## Pikachu's icon, once `pokemon_species()` made it.
+var pikachu_icon: Texture2D
 var _buy_path := ""
 
 
@@ -37,6 +39,38 @@ func _init(suite: GdUnitTestSuite) -> void:
 	stream.save_to_wav(_buy_path)
 	sandbox.write_json("config/audio.json", {"sounds": {"buy": {"kind": "effect", "name": "buy"}}})
 	audio.setup()
+
+
+## Pikachu (25, a Mouse Pokémon, its icon `pikachu_icon`), Meowth (52, two
+## forms) and Eevee (133), for the Pokémon shops; a move and a nature for
+## the maker.
+func pokemon_species() -> void:
+	pokemon.reset()
+	var numbers := {&"pikachu": 25, &"meowth": 52, &"eevee": 133}
+	for id: StringName in numbers:
+		var kind := WgSpecies.new()
+		kind.id = id
+		kind.number = numbers[id]
+		kind.name = str(id).capitalize()
+		kind.genus = "%s Pokémon" % ("Mouse" if id == &"pikachu" else "Other")
+		for number in 2 if id == &"meowth" else 1:
+			var form := WgSpeciesForm.new()
+			form.form = number
+			for stat: StringName in [
+				&"hp", &"attack", &"defense", &"speed", &"special_attack", &"special_defense"
+			]:
+				form.base_stats[stat] = 40
+			form.abilities.assign([&"static"])
+			kind.forms.append(form)
+		species.register(kind)
+	pikachu_icon = ImageTexture.create_from_image(Image.create(8, 8, false, Image.FORMAT_RGBA8))
+	(species.find(&"pikachu").forms[0] as WgSpeciesForm).pictures[&"icon"] = pikachu_icon
+	var move := WgMove.new()
+	move.id = &"tackle"
+	moves.register(move)
+	var nature := WgNature.new()
+	nature.id = &"hardy"
+	natures.register(nature)
 
 
 ## Opens the shop of `goods`.

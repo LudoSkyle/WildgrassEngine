@@ -1,12 +1,12 @@
 # Feature 34 — Shops
 
 Status: approved by Ludovic, 2026-12-10; money as the language writes it,
-a number's cost, the shops for items and selling are built (TXT-019,
-MSG-080, SLK-030, SHP).
+a number's cost, the shops for items and for Pokémon and selling are
+built (TXT-019, MSG-080, SLK-030, SHP); the Studio layer is left.
 
 Buying items and Pokémon in shops and selling items from the bag. As the
 reference's: its rules, its words, its look in a Studio project; better
-where it is wrong (below). It takes what is left of the bag's design
+where it is wrong (the spec's Why lines, `shops.md`). It takes what is left of the bag's design
 ("Shops"), the introduction's ("The shops") and Studio's look (the bag's
 price, the number's cost).
 
@@ -24,17 +24,7 @@ value of it to keep.
   hash species → price over its own.
 - A limited Pokémon shop: `add_new_pokemon_shop` (or
   `PFM.game_state.shop.create_new_pokemon_shop`), `add_pokemon_to_shop`
-  (`refill_pokemon_shop`), `remove_pokemon_from_shop`. Its entries: species,
-  form, the Pokémon's fields, price and count; one per species and form
-  (adding one there adds to its count); sorted by species number, then
-  form. Saved with the game.
-- Each line: the Pokémon's icon, name and price; below, its name, its level
-  and its species' category, and what is left. Four lines shown.
-- Bought: the money checked, "So [N] Miltank... Your total comes to $P,
-  OK?" (11:94), "Here you go. Thank you.", the money taken, the Pokémon
-  made from its entry and put in the party, or a box when the party is
-  full, seen and caught in the Pokédex. A limited shop's count goes down
-  by one.
+  (`refill_pokemon_shop`), `remove_pokemon_from_shop`.
 - Leaving: `TMP1` 0 if nothing bought, 1 one species (or the same twice), 2
   if the first two differ.
 
@@ -55,34 +45,19 @@ value of it to keep.
   purchase, from the items' data in memory; the icons of the three
   buttons are set again at each move.
 
-### Where the reference is wrong, and what we do
-
-1. **A Pokémon bought with the party and the boxes full** costs the money
-   and is lost. We say there is no room (the reference's own
-   `pokemon_shop_unavailable`, 9003:1, which it never shows) and take
-   nothing.
-
 ## What we do
 
-### What is left of the service and the screen
+### The service and the screen
 
 Built (SHP): `Wildgrass.shops.open()`, `lines()`, `most()`, `stock()`,
 `unstock()`, `stock_of()`, `has()`, the save part `shops`, the `shop`
 screen for items (`bought`, `sold_out`), `WgEventShop` and Studio's 302,
 the `buy` sound; selling, the bag's `sell` mode (`sell_price()`,
-`most_sold()`, `sell()`, `sell_rate`, `sell_pockets`). `open()` returns the
-screen, or null; a script awaits its `closed`. Left:
-
-- `open_pokemon(goods, options)`: the same screen with Pokémon; `goods`:
-  entries (`{species, price, level, form, …}`, any field of
-  `Wildgrass.pokemon.make()`), or a limited Pokémon shop's id; `prices`
-  (species → price) over a shop's. Its `bought`: the species bought, each
-  once, in order (the reference's `TMP1` rule: 0, 1, else 2).
-- `stock_pokemon(shop, entries, replace := false)`,
-  `unstock_pokemon(shop, entries)`, `pokemon_stock_of(shop)`: one entry
-  per species and form, counts added, sorted by number; in the save part.
-- The screen's Pokémon lines: the Pokémon's icon, name and price; below,
-  its name, level and category, and what is left.
+`most_sold()`, `sell()`, `sell_rate`, `sell_pockets`); Pokémon shops
+(`open_pokemon()`, `pokemon_lines()`, `stock_pokemon()`,
+`unstock_pokemon()`, `pokemon_stock_of()`, `has_pokemon()`, refused with no
+room: `wg.shop.no_room`). `open()` and `open_pokemon()` return the screen,
+or null; a script awaits its `closed`.
 
 ### The Studio layer
 
@@ -99,7 +74,9 @@ screen, or null; a script awaits its `closed`. Left:
   .main`; `has_items_to_sell()` for the cashier's
   `each_data_item.none? { |item| item.price > 0 && $bag.contain_item?(…) }`.
 - Texts: the `wg.shop.*` keys on Studio's lines (11:9, 23–36, 94; 22:170–174;
-  9000:155; 9003:0–1).
+  9000:155; 9003:0; `no_room` on 55:16, "There's no room for another
+  Pokémon…": 9003:1 says the shop is unavailable, not that there is no
+  room).
 - The look: `WgStudioShopScreen`, the reference's pictures and places (the
   money window at 7, 4; the list's buttons at 128, 30 every 38, the chosen
   one 14 to the left; the arrow at 105, 79; the description at 7, 144; the
@@ -142,7 +119,7 @@ screen, or null; a script awaits its `closed`. Left:
 3. The shops service, the `shop` screen for items, Shop Processing, the
    save part, the `buy` sound; spec page `shops.md` (prefix `SHP`): built.
 4. Selling: the bag's `sell` mode: built.
-5. The Pokémon shop.
+5. The Pokémon shop: built.
 6. The Studio layer: words, texts, the look of the shop and of the bag's
    `sell` mode.
 

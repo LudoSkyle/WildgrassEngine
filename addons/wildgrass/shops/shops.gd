@@ -4,7 +4,9 @@
 ## (`Wildgrass.bag.money`, `spend()`).
 ##
 ## A shop's goods are item ids, or the id of a limited shop made by
-## `stock()`: its items and how many of each are left.
+## `stock()`: its items and how many of each are left. A Pokémon shop's
+## (`open_pokemon()`) are entries `{species, price, level, form, …}`, or
+## the id of a limited Pokémon shop made by `stock_pokemon()`.
 class_name WgShopsService
 extends RefCounted
 
@@ -23,8 +25,11 @@ var _config: _ConfigRegistry
 var _items: WgItemsService
 var _bag: WgBagService
 var _screens: WgScreensService
+var _species: WgSpeciesService
 ## shop id -> item id -> count left, in the order stocked.
 var _stocks: Dictionary[StringName, Dictionary] = {}
+## Pokémon shop id -> its entries, `count` what is left, sorted.
+var _pokemon_stocks: Dictionary[StringName, Array] = {}
 
 
 func _init(
@@ -32,13 +37,15 @@ func _init(
 	config_registry: _ConfigRegistry,
 	items: WgItemsService,
 	bag: WgBagService,
-	screens: WgScreensService
+	screens: WgScreensService,
+	species: WgSpeciesService
 ) -> void:
 	log = logger
 	_config = config_registry
 	_items = items
 	_bag = bag
 	_screens = screens
+	_species = species
 
 
 func config() -> WgShopsConfig:
@@ -138,11 +145,6 @@ func sell(id: StringName, count: int) -> bool:
 	return true
 
 
-## As the reference's article: `text` begins with A, E, I, O, U or Y.
-static func begins_with_vowel(text: String) -> bool:
-	return not text.is_empty() and text[0] in ["A", "E", "I", "O", "U", "Y"]
-
-
 ## Makes a limited shop, or adds to it: `counts`, item id -> count (an
 ## array of ids: one each). An item not consumed is stocked once. `replace`
 ## empties it first.
@@ -185,6 +187,98 @@ func has(shop: StringName) -> bool:
 	return _stocks.has(shop)
 
 
+## Opens the `shop` screen on Pokémon: `goods`, entries `{species, price,
+## level, form, …}` (`level` 5 if none; any option of
+## `Wildgrass.pokemon.make()`), or a limited Pokémon shop's id. Options as
+## `open()`'s, `prices` by species. Null, not opened, when it would show
+## nothing (an unknown shop logged). Its `bought`, once closed: the
+## species bought, each once, in order.
+func open_pokemon(goods: Variant, options := {}) -> WgShopScreen:
+	if goods is StringName or goods is String:
+		if not has_pokemon(StringName(goods)):
+			log.error(&"shops", "no Pokémon shop '%s' to open: stock_pokemon() makes it" % goods)
+			return null
+	if pokemon_lines(goods, options.get("prices", {})).is_empty():
+		return null
+	var args := options.duplicate()
+	args["goods"] = goods
+	args["pokemon"] = true
+	return _screens.open(&"shop", args) as WgShopScreen
+
+
+## The lines a Pokémon shop shows, in order: copies of its entries, each
+## `{species, form, level, price, count, …}`, `price` the one given for its
+## species if any (a limited shop's stock keeps its own), `count` what is
+## left (`UNLIMITED` outside a limited shop). An unknown species is left
+## out (the species service logs it), as is one at a price of 0 or less.
+func pokemon_lines(goods: Variant, prices := {}) -> Array[Dictionary]:
+	var limited := goods is StringName or goods is String
+	var entries: Variant = _pokemon_stocks.get(StringName(goods), []) if limited else goods
+	var shown: Array[Dictionary] = []
+	for found: Variant in entries if entries is Array else []:
+		var line := _entry(found)
+		if line.is_empty() or _species.find(line["species"]) == null:
+			continue
+		line["price"] = int(prices.get(line["species"], line["price"]))
+		if line["price"] <= 0:
+			continue
+		if not limited:
+			line["count"] = UNLIMITED
+		shown.append(line)
+	return shown
+
+
+## Makes a limited Pokémon shop, or adds to it: `entries`, each `{species,
+## price, level, form, count, …}` (`count` 1 if none); one per species and
+## form, one stocked again only adding its count; sorted by national
+## number, then form. An unknown species is left out. `replace` empties it
+## first.
+func stock_pokemon(shop: StringName, entries: Array, replace := false) -> void:
+	var stocked: Array = [] if replace else _pokemon_stocks.get(shop, [])
+	for found: Variant in entries:
+		var entry := _entry(found)
+		if entry.is_empty() or _species.find(entry["species"]) == null:
+			continue
+		var at := _pokemon_at(stocked, entry)
+		if at >= 0:
+			stocked[at]["count"] += entry["count"]
+		else:
+			stocked.append(entry)
+	stocked.sort_custom(_by_number)
+	_pokemon_stocks[shop] = stocked
+	changed.emit(shop)
+
+
+## Takes `entries` (`{species, form, count}`; no count: all of it) out of
+## a limited Pokémon shop; one at 0 leaves it.
+func unstock_pokemon(shop: StringName, entries: Array) -> void:
+	var stocked: Array = _pokemon_stocks.get(shop, [])
+	for found: Variant in entries:
+		var at := _pokemon_at(stocked, _entry(found))
+		if at < 0:
+			continue
+		var given := found as Dictionary
+		var left := int(stocked[at]["count"]) - int(given["count"]) if given.has("count") else 0
+		if left > 0:
+			stocked[at]["count"] = left
+		else:
+			stocked.remove_at(at)
+	changed.emit(shop)
+
+
+## A limited Pokémon shop's entries and counts left, sorted: copies.
+func pokemon_stock_of(shop: StringName) -> Array[Dictionary]:
+	var copies: Array[Dictionary] = []
+	for entry: Dictionary in _pokemon_stocks.get(shop, []):
+		copies.append(entry.duplicate(true))
+	return copies
+
+
+## True once `stock_pokemon()` made the limited Pokémon shop `shop`.
+func has_pokemon(shop: StringName) -> bool:
+	return _pokemon_stocks.has(shop)
+
+
 func state() -> Dictionary:
 	var saved := {}
 	for shop: StringName in _stocks:
@@ -192,11 +286,19 @@ func state() -> Dictionary:
 		for id: StringName in _stocks[shop]:
 			counts[str(id)] = _stocks[shop][id]
 		saved[str(shop)] = counts
-	return {"stocks": saved}
+	var pokemon := {}
+	for shop: StringName in _pokemon_stocks:
+		var entries := []
+		for entry: Dictionary in _pokemon_stocks[shop]:
+			var written := entry.duplicate(true)
+			written["species"] = str(entry["species"])
+			entries.append(written)
+		pokemon[str(shop)] = entries
+	return {"stocks": saved, "pokemon": pokemon}
 
 
 func restore(saved: Dictionary) -> void:
-	_stocks.clear()
+	reset()
 	var stocks: Variant = saved.get("stocks", {})
 	for shop: Variant in stocks if stocks is Dictionary else {}:
 		var counts: Variant = stocks[shop]
@@ -204,10 +306,57 @@ func restore(saved: Dictionary) -> void:
 		for id: Variant in counts if counts is Dictionary else {}:
 			stocked[StringName(str(id))] = int(counts[id])
 		_stocks[StringName(str(shop))] = stocked
+	var pokemon: Variant = saved.get("pokemon", {})
+	for shop: Variant in pokemon if pokemon is Dictionary else {}:
+		var entries: Variant = pokemon[shop]
+		var stocked := []
+		for found: Variant in entries if entries is Array else []:
+			var entry := _entry(found)
+			if not entry.is_empty():
+				stocked.append(entry)
+		_pokemon_stocks[StringName(str(shop))] = stocked
 
 
 func reset() -> void:
 	_stocks.clear()
+	_pokemon_stocks.clear()
+
+
+## `found` as a Pokémon shop's entry, a copy: its `species` (or `id`) a
+## StringName; `level` (5), `form`, `price` and `count` (1) whole numbers;
+## the rest kept. Empty if it names no species.
+static func _entry(found: Variant) -> Dictionary:
+	if not found is Dictionary:
+		return {}
+	var entry: Dictionary = (found as Dictionary).duplicate(true)
+	var species := str(entry.get("species", entry.get("id", "")))
+	if species.is_empty():
+		return {}
+	entry.erase("id")
+	entry["species"] = StringName(species)
+	entry["level"] = int(entry.get("level", 5))
+	entry["form"] = int(entry.get("form", 0))
+	entry["price"] = int(entry.get("price", 0))
+	entry["count"] = int(entry.get("count", 1))
+	return entry
+
+
+## Where `entry`'s species and form are in `stocked`; -1 if not.
+static func _pokemon_at(stocked: Array, entry: Dictionary) -> int:
+	if entry.is_empty():
+		return -1
+	for at in stocked.size():
+		if stocked[at]["species"] == entry["species"] and stocked[at]["form"] == entry["form"]:
+			return at
+	return -1
+
+
+## By national number, then form.
+func _by_number(first: Dictionary, second: Dictionary) -> bool:
+	var numbers := [_species.number_of(first["species"]), _species.number_of(second["species"])]
+	if numbers[0] != numbers[1]:
+		return numbers[0] < numbers[1]
+	return int(first["form"]) < int(second["form"])
 
 
 ## `counts` as item id -> count: an array, one of each.

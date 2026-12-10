@@ -74,6 +74,11 @@ func test_the_sell_mode_shows_the_pockets_but_the_key_items_and_each_price() -> 
 	assert_array(screen.pockets).is_equal([&"key_items"])
 	assert_str((screen.get_node("Box/Details/Price") as Label).text).is_equal("$250")
 	screen.close()
+	# The pockets asked, the key items' too.
+	(_world.items.bag_config() as WgBagConfig).sell_pockets = []
+	screen = _world.open_in(&"sell", {"pockets": [&"key_items", &"medicine"]})
+	assert_array(screen.pockets).is_equal([&"key_items", &"medicine"])
+	screen.close()
 	# Another mode shows no price.
 	screen = _world.open()
 	assert_bool((screen.get_node("Box/Details/Price") as Label).visible).is_false()
