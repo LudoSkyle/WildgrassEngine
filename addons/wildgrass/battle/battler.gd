@@ -21,6 +21,9 @@ var side := 0
 var party_index := 0
 ## Its place on the field; -1: not on it.
 var position := -1
+## Its trainer (step 8): on the foe's side, an index into the setup's
+## `trainers`; 0 on the player's side.
+var trainer_index := 0
 ## Its side is a wild Pokémon's (its words say "The wild…").
 var wild := false
 

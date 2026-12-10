@@ -44,6 +44,7 @@ func _battle(own: Array, foe: Array, level := 0, seed := 1) -> WgBattle:
 	battle.setup.player = "Red"
 	if level >= 0:
 		battle.setup.trainers.assign([_trainer(level)])
+		battle.setup.trainer_bags.assign([{}])
 	battle.start()
 	return battle
 
@@ -124,21 +125,21 @@ func _item(id: StringName, kind: StringName, data: Dictionary) -> void:
 
 func test_its_level_is_its_trainer_s_from_0_to_7_and_0_without_one() -> void:
 	var battle := _against([&"tackle"], -1)
-	assert_int(BattleAi.level_of(battle)).is_equal(0)
-	assert_bool(BattleAi.can(battle, "power")).is_false()
+	assert_int(BattleAi.level_of(battle, battle.active(1))).is_equal(0)
+	assert_bool(BattleAi.can(battle, "power", battle.active(1))).is_false()
 	for case: Array in [[3, 3], [12, 7], [-2, 0]]:
 		battle.setup.trainers.assign([_trainer(case[0])])
-		assert_int(BattleAi.level_of(battle)).is_equal(case[1])
+		assert_int(BattleAi.level_of(battle, battle.active(1))).is_equal(case[1])
 	battle.setup.trainers.assign([_trainer(3)])
-	assert_bool(BattleAi.can(battle, "kind")).is_true()
-	assert_bool(BattleAi.can(battle, "switch")).is_false()
+	assert_bool(BattleAi.can(battle, "kind", battle.active(1))).is_true()
+	assert_bool(BattleAi.can(battle, "switch", battle.active(1))).is_false()
 	battle.setup.trainers.assign([_trainer(4)])
-	assert_bool(BattleAi.can(battle, "switch")).is_true()
+	assert_bool(BattleAi.can(battle, "switch", battle.active(1))).is_true()
 	# A game's levels, fewer: one above them sees nothing.
 	battle.config.ai_levels.assign([[], ["power"]])
-	assert_bool(BattleAi.can(battle, "power")).is_false()
+	assert_bool(BattleAi.can(battle, "power", battle.active(1))).is_false()
 	battle.setup.trainers.assign([_trainer(1)])
-	assert_bool(BattleAi.can(battle, "power")).is_true()
+	assert_bool(BattleAi.can(battle, "power", battle.active(1))).is_true()
 
 
 # --- The wild AI --------------------------------------------------------------
@@ -655,16 +656,16 @@ func test_a_foe_just_out_switches_one_in_10_4_2_by_turns_out_then_always() -> vo
 func test_from_level_4_a_boost_from_its_trainer_s_bag_used_on_it_its_words_said() -> void:
 	_item(&"x_attack", &"stat_boost", {"stat": &"attack", "count": 2})
 	var battle := _against([&"tackle"], 3)
-	battle.setup.trainer_bag[&"x_attack"] = 1
+	battle.setup.trainer_bags[0][&"x_attack"] = 1
 	assert_dict(_chosen(battle, 5)).is_equal({&"tackle": 5})
 	battle.setup.trainers.assign([_trainer(4)])
 	var choice := BattleAi.choose(battle, battle.active(1))
 	assert_str(choice.item).is_equal("x_attack")
 	assert_int(choice.party_index).is_equal(0)
 	# Taken out of its bag as it is chosen.
-	assert_dict(battle.setup.trainer_bag).is_empty()
+	assert_dict(battle.setup.trainer_bags[0]).is_empty()
 	assert_dict(_chosen(battle, 5)).is_equal({&"tackle": 5})
-	battle.setup.trainer_bag[&"x_attack"] = 2
+	battle.setup.trainer_bags[0][&"x_attack"] = 2
 	var player_bag := _world.bag.count(&"x_attack")
 	battle.choose(WgBattleChoice.use(0))
 	var events := battle.play_turn()
@@ -673,7 +674,7 @@ func test_from_level_4_a_boost_from_its_trainer_s_bag_used_on_it_its_words_said(
 	)
 	assert_dict(used[0].values).is_equal({"player": "Joey", "item": "X Attack"})
 	assert_int(battle.active(1).stages[&"attack"]).is_equal(2)
-	assert_dict(battle.setup.trainer_bag).is_equal({&"x_attack": 1})
+	assert_dict(battle.setup.trainer_bags[0]).is_equal({&"x_attack": 1})
 	assert_int(_world.bag.count(&"x_attack")).is_equal(player_bag)
 	# One that did nothing is not given to the player's bag.
 	_world.battles.add_item_use(
@@ -685,7 +686,7 @@ func test_from_level_4_a_boost_from_its_trainer_s_bag_used_on_it_its_words_said(
 	)
 	_item(&"dud_flute", &"dud", {})
 	battle.config.ai_boost_items.assign(["dud_flute"])
-	battle.setup.trainer_bag[&"dud_flute"] = 1
+	battle.setup.trainer_bags[0][&"dud_flute"] = 1
 	battle.active(1).came_out = battle.turn + 5
 	battle.choose(WgBattleChoice.use(0))
 	assert_array(World.keys(battle.play_turn())).contains(["wg.battle.item.no_effect"])
@@ -699,7 +700,7 @@ func test_a_boost_weighs_less_each_turn_since_it_came_out_an_hp_item_twice_its_s
 	_steady()
 	var battle := _against([&"steady_dance"], 6)
 	var foe := battle.active(1)
-	battle.setup.trainer_bag[&"x_attack"] = 9
+	battle.setup.trainer_bags[0][&"x_attack"] = 9
 	for case: Array in [[0, 0], [2, 0], [3, 5]]:
 		battle.turn = case[0]
 		foe.came_out = case[1]
@@ -708,15 +709,15 @@ func test_a_boost_weighs_less_each_turn_since_it_came_out_an_hp_item_twice_its_s
 		assert_dict(_chosen(battle, 1)).is_equal({&"steady_dance": 1})
 		_steady(boost - 0.001)
 		assert_dict(_chosen(battle, 1)).is_equal({&"x_attack": 1})
-	battle.setup.trainer_bag.clear()
+	battle.setup.trainer_bags[0].clear()
 	foe.hp = foe.max_hp / 10
-	battle.setup.trainer_bag[&"potion"] = 1
+	battle.setup.trainer_bags[0][&"potion"] = 1
 	var potion := 20.0 / foe.max_hp * 2.0
 	_steady(potion + 0.001)
 	assert_dict(_chosen(battle, 1)).is_equal({&"steady_dance": 1})
 	_steady(potion - 0.001)
 	assert_dict(_chosen(battle, 1)).is_equal({&"potion": 1})
-	battle.setup.trainer_bag[&"super_potion"] = 1
+	battle.setup.trainer_bags[0][&"super_potion"] = 1
 	_steady(1.001)
 	assert_dict(_chosen(battle, 1)).is_equal({&"steady_dance": 1})
 	_steady(0.999)
@@ -739,15 +740,15 @@ func test_an_item_its_trainer_lacks_or_that_would_do_nothing_is_not_used() -> vo
 	_item(&"x_attack", &"stat_boost", {"stat": &"attack", "count": 2})
 	_item(&"x_speed", &"stat_boost", {"stat": &"speed", "count": 2})
 	var battle := _against([&"tackle"], 4)
-	battle.setup.trainer_bag[&"x_speed"] = 0
-	battle.setup.trainer_bag[&"x_attack"] = 1
+	battle.setup.trainer_bags[0][&"x_speed"] = 0
+	battle.setup.trainer_bags[0][&"x_attack"] = 1
 	battle.active(1).stages[&"attack"] = WgBattler.MOST_STAGE
 	assert_dict(_chosen(battle, 5)).is_equal({&"tackle": 5})
-	battle.setup.trainer_bag[&"potion"] = 3
+	battle.setup.trainer_bags[0][&"potion"] = 3
 	assert_dict(_chosen(battle, 5)).is_equal({&"tackle": 5})
 	# One the game does not have.
 	battle.config.ai_boost_items.append("x_nothing")
-	battle.setup.trainer_bag[&"x_nothing"] = 1
+	battle.setup.trainer_bags[0][&"x_nothing"] = 1
 	assert_dict(_chosen(battle, 5)).is_equal({&"tackle": 5})
 
 
@@ -757,7 +758,7 @@ func test_from_level_6_an_hp_item_at_a_tenth_of_its_hp_twice_what_it_gives() -> 
 	_item(&"super_potion", &"heal", {"hp_rate": 0.9})
 	var battle := _against([&"tackle"], 5)
 	var foe := battle.active(1)
-	battle.setup.trainer_bag[&"hyper_potion"] = 1
+	battle.setup.trainer_bags[0][&"hyper_potion"] = 1
 	foe.hp = foe.max_hp / 10
 	assert_dict(_chosen(battle, 5)).is_equal({&"tackle": 5})
 	battle.setup.trainers.assign([_trainer(6)])
@@ -766,12 +767,12 @@ func test_from_level_6_an_hp_item_at_a_tenth_of_its_hp_twice_what_it_gives() -> 
 	foe.hp = foe.max_hp / 10
 	assert_dict(_chosen(battle, 1)).is_equal({&"hyper_potion": 1})
 	# A Potion gives less than its weight in moves; a share of its HP twice.
-	battle.setup.trainer_bag[&"potion"] = 5
+	battle.setup.trainer_bags[0][&"potion"] = 5
 	assert_dict(_chosen(battle, 3)).is_equal({&"tackle": 3})
-	battle.setup.trainer_bag[&"super_potion"] = 1
+	battle.setup.trainer_bags[0][&"super_potion"] = 1
 	assert_dict(_chosen(battle, 1)).is_equal({&"super_potion": 1})
 	battle.config.ai_heal_threshold = 0.05
-	battle.setup.trainer_bag[&"super_potion"] = 1
+	battle.setup.trainer_bags[0][&"super_potion"] = 1
 	assert_dict(_chosen(battle, 1)).is_equal({&"tackle": 1})
 
 
@@ -796,14 +797,14 @@ func test_from_level_6_a_cure_for_its_status_weighs_by_the_status() -> void:
 	]:
 		foe.status = case[0]
 		var item: StringName = case[1]
-		battle.setup.trainer_bag[item] = 1
+		battle.setup.trainer_bags[0][item] = 1
 		_steady(case[2] + 0.001)
 		assert_dict(_chosen(battle, 1)).is_equal({&"steady_dance": 1})
 		_steady(case[2] - 0.001)
 		assert_dict(_chosen(battle, 1)).is_equal({item: 1})
 	# Below level 6, none.
 	battle.setup.trainers.assign([_trainer(5)])
-	battle.setup.trainer_bag[&"burn_heal"] = 1
+	battle.setup.trainer_bags[0][&"burn_heal"] = 1
 	_steady(0.0)
 	assert_dict(_chosen(battle, 1)).is_equal({&"steady_dance": 1})
 

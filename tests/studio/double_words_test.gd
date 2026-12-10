@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
 
 # A double battle's words in a Studio project (feature 33, step 8): two wild
-# Pokémon appearing, the player's two sent out, a lone trainer's two, a
-# ball refused, a switch already chosen; Studio's lines, a trainer said
-# for one in French.
+# Pokémon appearing, the player's two sent out, a lone trainer's two, two
+# trainers challenging and beaten, a ball refused, a switch already chosen;
+# Studio's lines, a trainer said for one in French.
 
 const EngineWords := preload("res://tests/support/engine_words.gd")
 const World := preload("res://tests/support/walking_world.gd")
@@ -52,6 +52,14 @@ func test_a_double_s_words_are_studio_s_lines_a_trainer_said_for_one() -> void:
 	_write(
 		100018,
 		{
+			10:
+			[
+				(
+					"You are challenged by [VAR 010E(0000)] [VAR TRNAME(0001)] and"
+					+ " [VAR 010E(0002)] [VAR TRNAME(0003)]!"
+				),
+				"[VAR 019E(0000)] et [VAR 019E(0002)] veulent se battre !"
+			],
 			13:
 			[
 				"Go! [VAR PKNICK(0000)] and [VAR PKNICK(0001)]!",
@@ -67,6 +75,14 @@ func test_a_double_s_words_are_studio_s_lines_a_trainer_said_for_one() -> void:
 					"[VAR 019E(0000)] envoie[VAR NUMBRNCH(0000,0200)]nt un [VAR PKNICK(0002)]"
 					+ " et un [VAR PKNICK(0003)] !"
 				)
+			],
+			47:
+			[
+				(
+					"You beat [VAR 010E(0000)] [VAR TRNAME(0001)] and [VAR 010E(0002)]"
+					+ " [VAR TRNAME(0003)]!"
+				),
+				"[VAR 019E(0000)] et [VAR 019E(0002)] ont perdu !"
 			],
 		},
 		80
@@ -94,7 +110,14 @@ func test_a_double_s_words_are_studio_s_lines_a_trainer_said_for_one() -> void:
 	)
 	TranslationServer.clear()
 	_studio = StudioProject.install(_world)
-	var values := {"title": "Jumelles", "name": "Lou", "pokemon": "Pikachu", "other": "Évoli"}
+	var values := {
+		"title": "Jumelles",
+		"name": "Lou",
+		"pokemon": "Pikachu",
+		"other": "Évoli",
+		"other_title": "Topdresseur",
+		"other_name": "Amy"
+	}
 	var expected := {
 		"wg.wild.appeared.two":
 		["A wild Rattata and Pidgey appeared!", "Un Rattata et un Pidgey sauvages apparaissent !"],
@@ -103,6 +126,16 @@ func test_a_double_s_words_are_studio_s_lines_a_trainer_said_for_one() -> void:
 		[
 			"Jumelles Lou sent out Pikachu and Évoli!",
 			"Jumelles Lou envoie un Pikachu et un Évoli !"
+		],
+		"wg.battle.trainer.challenge.two":
+		[
+			"You are challenged by Jumelles Lou and Topdresseur Amy!",
+			"Jumelles Lou et Topdresseur Amy veulent se battre !"
+		],
+		"wg.battle.trainer.defeated.two":
+		[
+			"You beat Jumelles Lou and Topdresseur Amy!",
+			"Jumelles Lou et Topdresseur Amy ont perdu !"
 		],
 		"wg.bag.two_foes":
 		[

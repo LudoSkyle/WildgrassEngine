@@ -70,7 +70,7 @@ A battle made in code does nothing around it: no transition, no music, no money,
 
 A double in code: `setup.double = true`, two foes or more in the setup's foe side. Each of the player's Pokémon on the field chooses in turn, `needs()["battler"]` the one choosing; `take_back()` undoes the last choice (an item goes back to the bag); `play_turn()` once `has_chosen()`. A move on one target asks its place, `WgBattleChoice.use(index, side, position)`; `choosable_targets(user, move)` lists who it may aim at (none: it needs no aim).
 
-A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign([trainer])`; its words, its AI level and its prize come with it; `setup.trainer_bag = trainer.bag.duplicate()` gives its AI its items (see [Add a trainer](Add-a-trainer)).
+A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign([trainer])`; its words, its AI level and its prize come with it; `setup.trainer_bags.assign([trainer.bag.duplicate()])` gives its AI its items (see [Add a trainer](Add-a-trainer)). Two trainers: both in `trainers`, a bag each in `trainer_bags`, the foe's side holding the first's Pokémon then the second's, and `setup.trainer_indexes[1]` saying whose each one is (`[0, 0, 1]`), before `create()`; with `double` on, each sends its own to its place.
 
 ## `WgBattleSetup`
 
@@ -79,7 +79,8 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `kind` | `wild` or `trainer` | `wild` |
 | `sides` | the player's Pokémon, then the foe's: `[[…], […]]` | empty |
 | `trainers` | the foe's `WgTrainer`s | none |
-| `trainer_bag` | the items its AI may use and how many, used up by the battle (`start_trainer` puts a copy of the trainer's `bag`) | empty |
+| `trainer_bags` | each trainer's items its AI may use and how many, used up by the battle (`start_trainer` puts a copy of each trainer's `bag`) | empty |
+| `trainer_indexes` | each side's Pokémon's trainer, by party order: on the foe's side, an index into `trainers` | none: the first's |
 | `can_flee`, `can_lose` | the player may run; losing sends nobody back | `true`, `false` |
 | `offers_switch` | in a trainer's battle, the player is asked to switch before its next Pokémon comes (`start_trainer` puts the `battle_style` option's) | `true` |
 | `experience`, `scaled_experience`, `hard_experience`, `exp_share` | the experience rules | `true`, `false`, `false`, `false` |

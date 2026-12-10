@@ -83,6 +83,11 @@ centered = false
 position = Vector2(242, 138)
 centered = false
 
+[node name="Trainer2" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(262, 143)
+centered = false
+
 [node name="Own" type="Sprite2D" parent="."]
 position = Vector2(78, 184)
 centered = false
