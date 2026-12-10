@@ -169,6 +169,10 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"transitions/black_out03": "transitions/black_out03",
 	"transitions/black_out04": "transitions/black_out04",
 	"transitions/black_out05": "transitions/black_out05",
+	"transitions/battle_bg": "transitions/battle_bg",
+	"transitions/battle_deg": "transitions/battle_deg",
+	"transitions/battle_halo1": "transitions/battle_halo1",
+	"transitions/battle_halo2": "transitions/battle_halo2",
 }
 
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")

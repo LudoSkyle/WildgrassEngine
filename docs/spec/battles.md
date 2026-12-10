@@ -123,8 +123,8 @@ screen without them waits as long.
   `ball_open` 0.2 s in, the cry 0.4 s, done 0.7 s.
 - **Given** a trainer's battle, **then** 0.25 from black 0.1 s in, gone
   0.15 s; the picture at its place; "Youngster Joey sent out Flamon!"
-  said, `ball_open` 0.2 s later, the cry 0.4 s, the picture still
-  there; the player's words as soon as the trainer's end, no stillness
+  said, `ball_open` 1.55 s later (once its trainer left, BTL-100), the
+  cry 1.75 s, the picture still there; the player's words as soon as the trainer's end, no stillness
   after.
 - **Given** the screen freed as the Pokémon go out, **then** their
   going out ends.
@@ -165,6 +165,64 @@ handler may give another. None: no picture.
   its own; without, **then** the handler's.
 
 Tests: `tests/battle/intro_screen_test.gd::test_the_player_s_picture_is_the_battle_s_else_the_config_s_through_the_hook`
+
+### BTL-100 A trainer's battle opens on the sixth generation's VS, its artwork leaving as it sends out
+
+As the reference's default trainer transition, for both looks. The VS
+(the screen's `vs`, a `WgBattleVs`) is over the field from the screen's
+opening, under the box and the trainers' artworks; its band grows from
+its row 90: 0.1 high and 0.1 seen, then after 0.1 s to 1.25 high in 0.4
+s, seen in 0.2 s, then to its height in 0.1 s. Each trainer's small
+artwork (`artwork_small`, else its big one) stands a quarter of its
+width left of the screen; its big one (`artwork_big`, else its
+`picture`) at its place, unseen: the middle of the screen, the two
+trainers' at its thirds (106 and 212), their feet at the screen's foot,
+a `picture` in their place on the box (188). Once the screen is clear,
+the small ones slide to their places in 0.6 s, stay 0.3 s, and fade in
+0.4 s as the big ones show; the challenge is said. As the trainers send
+their first out, their words said meanwhile, the big ones go 40 left in
+0.6 s, stay till 0.8 s, then go to x 480 in 0.4 s, fading; the VS fades
+in 8 frames; then their Pokémon come out of their balls. At the end,
+after 0.3 s, they come from where they went to 40 left of their places
+in 0.4 s, showing, then to their places in 0.4 s. The engine's VS is a
+plain backdrop and band; Studio's, the reference's pictures (SSC-103).
+
+- **Given** Joey's artworks of 200 × 100 and 120 × 60, **when** the
+  screen opens, **then** the VS, the small one at x −30, the big one at
+  (160, 240) unseen; from black, the small one at 65 0.45 s in, 160 0.75
+  s in; half faded 1.25 s in; the challenge said 1.45 s in.
+- **Given** "Youngster Joey sent out Flamon!" said, **then** the big one
+  at 140 0.3 s later, 120 0.8 s, 300 and half seen 1 s, at 480 unseen
+  1.2 s; the VS gone 1.35 s; `ball_open` 1.55 s.
+- **Given** the end, **then** still 0.3 s, at 300 half seen 0.5 s, 120
+  0.7 s, 160 1.1 s.
+- **Given** a trainer with no picture, **then** the VS, nothing on it,
+  the same timings; **given** a wild battle, **then** no VS.
+- **Given** the VS held again, **then** the small artworks held before
+  let go; **given** a screen of its own with no VS, **then** the same
+  timings, the big artwork shown then gone.
+- **Given** the screen freed as they come, leave or come back, **then**
+  their move ends.
+
+Tests: `tests/battle/vs_screen_test.gd::test_its_artworks_slide_in_over_the_vs_then_its_big_one_shows_for_its_challenge`,
+`tests/battle/vs_screen_test.gd::test_its_big_one_leaves_as_it_sends_its_first_out_the_vs_fading_then_its_ball`,
+`tests/battle/vs_screen_test.gd::test_it_comes_back_at_the_end_from_where_it_went`,
+`tests/battle/vs_screen_test.gd::test_two_trainers_at_the_screen_s_thirds_a_picture_in_place_of_an_artwork_on_the_box`,
+`tests/battle/vs_screen_test.gd::test_no_vs_in_a_wild_battle_and_nothing_drawn_for_a_trainer_with_no_picture`,
+`tests/battle/vs_screen_test.gd::test_the_band_grows_past_its_height_as_it_shows_then_settles`,
+`tests/battle/vs_screen_test.gd::test_holding_again_lets_go_of_the_ones_held_before`,
+`tests/battle/vs_screen_test.gd::test_a_screen_without_a_vs_keeps_its_timings`,
+`tests/battle/vs_screen_test.gd::test_coming_in_ends_once_the_screen_is_freed`,
+`tests/battle/vs_screen_test.gd::test_leaving_ends_once_the_screen_is_freed`,
+`tests/battle/vs_screen_test.gd::test_coming_back_ends_once_the_screen_is_freed`
+
+Why: Step 7c slid the trainer's picture in from the left, black, out to
+the right before its first came, and back from the right. Both looks now
+take the reference's sixth generation VS and timings, as the main games
+from the sixth on: the trainer shown big for its challenge, leaving as
+its first is sent out. A trainer without artworks shows its picture, on
+the box so the box hides none of it, rather than nothing, as the
+reference would.
 
 ### BTL-006 The foe comes first, then the player's first Pokémon able to fight
 

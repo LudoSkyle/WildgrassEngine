@@ -61,7 +61,7 @@ func _start(id: StringName, options := {}) -> StringName:
 	)
 
 
-func test_two_trainers_come_together_each_picture_where_its_pokemon_will_stand() -> void:
+func test_two_trainers_come_together_each_picture_at_a_third_of_the_screen() -> void:
 	_trainer("Twins", "Amy", [&"flamon"], 10)
 	_trainer("Ace", "Lou", [&"birdmon"], 30)
 	_party()
@@ -73,16 +73,18 @@ func test_two_trainers_come_together_each_picture_where_its_pokemon_will_stand()
 					for path in screen.trainer_pictures:
 						var sprite := screen.get_node(path) as Sprite2D
 						pictures.append([sprite.visible, sprite.position])
-					pictures.append([screen._anchor(1), screen._anchor(3)])
 		)
 	_world.bag.add_money(1000)
 	assert_str(await _start(&"amy", {"with": &"lou"})).is_equal("won")
-	assert_array(pictures).is_equal(
-		[
-			[true, Vector2(202, 133)],
-			[true, Vector2(262, 143)],
-			[Vector2(202, 133), Vector2(262, 143)]
-		]
+	(
+		assert_array(pictures)
+		. is_equal(
+			[
+				# At the screen's thirds, on the box.
+				[true, Vector2(106, 188)],
+				[true, Vector2(212, 188)]
+			]
+		)
 	)
 	(
 		assert_array(_world.heard)
@@ -113,7 +115,8 @@ func test_a_lone_trainer_fighting_double_sends_its_first_two_together() -> void:
 						pictures.append([sprite.visible, sprite.position])
 		)
 	assert_str(await _start(&"amy")).is_equal("won")
-	assert_array(pictures).is_equal([[true, WgBattleScreen.ANCHORS[1]], [false, Vector2(262, 143)]])
+	# One artwork, in the middle.
+	assert_array(pictures).is_equal([[true, Vector2(160, 188)], [false, Vector2.ZERO]])
 	assert_array(_world.heard).contains(
 		[
 			"You are challenged by Twins Amy!",

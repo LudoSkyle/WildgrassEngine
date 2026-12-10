@@ -33,6 +33,11 @@ extends Resource
 @export_multiline var lost_text := ""
 ## Its picture in battle.
 @export var picture: Texture2D
+## Its artworks as its battle starts (step 9: the sixth generation's VS):
+## the big one, else its `picture`; the small one coming first, else the
+## big one.
+@export var artwork_big: Texture2D
+@export var artwork_small: Texture2D
 ## Its musics (names in the music folder): its battle's, once the player
 ## won, once the player lost, as it spots the player. Empty: the `audio`
 ## config's (`trainer_battle`, `trainer_victory`, none, `trainer_eye`).

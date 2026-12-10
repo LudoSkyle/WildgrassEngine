@@ -31,22 +31,23 @@ ball at the reference's timings (BTL-098. Why: step 4 opened at once,
 with no picture of the player, the Pokémon out of a ball of its own way;
 the main games open so too); the picture is read as each battle plays,
 the config's through a hook, Studio's actor 1's battler or the player's
-appearance set (BTL-099, SSC-102). Studio's setting goes in the import's message and the
+appearance set (BTL-099, SSC-102). A trainer's battle opens on the
+sixth generation's VS in both looks, its artwork small then big, gone as
+it sends out, back at the end, a trainer without artworks showing its
+`picture` on the box (BTL-100, SSC-103, TRN-018, TRN-058. Why: step 7c
+slid the picture in and out, black; the main games show the VS from the
+sixth on). Studio's setting goes in the import's message and the
 wiki's table once nothing of the engine's look is left in it. Left:
 - **The buttons' and the moves' way out** (0.1 s to the right).
 - **The bars' slides** (0.2 s in and out) and **the box's fade**.
 - **The transitions** (chosen by id, BTL-097; Studio's two defaults over
-  the map, SSC-101; the screen's opening, BTL-098): the sixth
-  generation's VS (its layer, the trainer's artwork small then big, gone
-  as it sends out, back at the end; a trainer without artwork shows its
-  `picture`), then its other 23 transitions, in batches.
+  the map, SSC-101; the screen's opening, BTL-098; the VS, BTL-100):
+  its other 23 transitions, in batches.
 - **The experience screen** (the engine's EXP gauge in the player's bar
   until then).
 - **A Pokémon called back** (`go_out`): its ball's way in.
 - **The ally's picture** in a double with an ally trainer, leaving with
   the player's.
-- **The trainer's picture**: its slide in Studio's look, with the
-  transitions (each of the reference's has its own).
 - **The bag in battle**, and **the last item used**: the reference's X
   key in the choice uses the last ball or item again, with Studio's
   choice screen; the bag keeps nothing until then.
@@ -67,6 +68,7 @@ wiki's table once nothing of the engine's look is left in it. Left:
   | `money` | `baseMoney` |
   | `won_text`, `lost_text` | files 48 and 47 (`won_text` is the reference's `defeat_text`) |
   | `picture` | `resources.sprite` |
+  | `artwork_big`, `artwork_small` | `resources.artworkFull`, `resources.artworkSmall` |
   | `music`, `won_music`, `lost_music`, `eye_music` | `resources.musics` |
 
 - **The battle words in GDScript**, for a developer's scripts:

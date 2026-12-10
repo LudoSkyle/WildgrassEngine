@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://addons/wildgrass/battle/battle_bar.tscn" id="2"]
 [ext_resource type="Script" path="res://addons/wildgrass/battle/battle_banner.gd" id="3"]
 [ext_resource type="Script" path="res://addons/wildgrass/battle/battle_ball.gd" id="4"]
+[ext_resource type="Script" path="res://addons/wildgrass/battle/battle_vs.gd" id="5"]
 
 [sub_resource type="StyleBoxFlat" id="Box"]
 bg_color = Color(0.16, 0.22, 0.36, 1)
@@ -77,15 +78,6 @@ position = Vector2(242, 138)
 centered = false
 
 [node name="Foe2" type="Sprite2D" parent="."]
-visible = false
-position = Vector2(262, 143)
-centered = false
-
-[node name="Trainer" type="Sprite2D" parent="."]
-position = Vector2(242, 138)
-centered = false
-
-[node name="Trainer2" type="Sprite2D" parent="."]
 visible = false
 position = Vector2(262, 143)
 centered = false
@@ -289,6 +281,22 @@ offset_right = 128.0
 offset_bottom = 29.0
 auto_translate_mode = 2
 label_settings = SubResource("Choice")
+
+[node name="Vs" type="Control" parent="."]
+visible = false
+layout_mode = 0
+offset_right = 320.0
+offset_bottom = 240.0
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="Trainer" type="Sprite2D" parent="."]
+visible = false
+centered = false
+
+[node name="Trainer2" type="Sprite2D" parent="."]
+visible = false
+centered = false
 
 [node name="Box" type="Panel" parent="."]
 layout_mode = 0

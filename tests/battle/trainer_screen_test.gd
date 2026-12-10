@@ -136,19 +136,14 @@ func _watch_picture() -> Array:
 	var seen := []
 	_world.opened = func(screen: WgBattleScreen) -> void:
 		var sprite := screen.get_node(screen.trainer_pictures[0]) as Sprite2D
-		seen.append([sprite.visible, sprite.modulate == Color.BLACK])
-		# Once the screen came from black: sliding in, black.
-		screen.ticked.connect(
-			func(_seconds: float) -> void:
-				if seen.size() == 1 and sprite.visible:
-					seen.append(["in", sprite.modulate == Color.BLACK])
-		)
+		var vs := screen.get_node(screen.vs) as Control
+		var seen_now := func() -> bool: return sprite.visible and sprite.modulate.a > 0.0
+		# As the screen opens: the VS, its big artwork unseen.
+		seen.append([seen_now.call(), vs.visible])
 		screen.said.connect(
 			func(text: String) -> void:
 				if text != "A critical hit!":
-					seen.append(
-						[text, sprite.visible, sprite.position == WgBattleScreen.ANCHORS[1]]
-					)
+					seen.append([text, seen_now.call(), sprite.position == Vector2(160, 188)])
 		)
 	return seen
 
@@ -164,12 +159,12 @@ func test_its_picture_comes_says_its_challenge_leaves_and_comes_back_once_beaten
 		assert_array(seen)
 		. is_equal(
 			[
-				# Unseen as the screen comes from black, then sliding in,
-				# black.
-				[false, false],
-				["in", true],
+				# Unseen over the VS as the screen comes from black; in the
+				# middle, on the box, for its challenge; leaving as it
+				# sends its first out.
+				[false, true],
 				["You are challenged by Youngster Joey!", true, true],
-				["Youngster Joey sent out Flamon!", false, false],
+				["Youngster Joey sent out Flamon!", true, true],
 				["Go! Plainmon!", false, false],
 				["Plainmon used Tackle!", false, false],
 				["The opposing Flamon fainted!", false, false],
@@ -200,7 +195,7 @@ func test_a_trainer_with_no_picture_shows_none() -> void:
 	_world.inputs.assign(["ui_accept", "ui_accept"])
 	var seen := _watch_picture()
 	assert_str(await _start()).is_equal("won")
-	assert_array(seen[0]).is_equal([false, false])
+	assert_array(seen[0]).is_equal([false, true])
 	for row: Array in seen.slice(1):
 		assert_bool(row[1]).override_failure_message(str(row)).is_false()
 	assert_int(seen.size()).is_greater(4)

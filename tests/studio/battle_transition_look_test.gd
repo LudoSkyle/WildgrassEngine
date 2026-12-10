@@ -200,6 +200,8 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 		Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(
 			sample + "black_out%02d.png" % step
 		)
+	for vs_picture: String in ["battle_bg", "battle_deg", "battle_halo1", "battle_halo2"]:
+		Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(sample + vs_picture + ".png")
 	var importer := StudioMaps.new(_world.sandbox.root + "Data", _world.sandbox.root + "maps")
 	importer.config_folder = _world.sandbox.root + "config"
 	importer.fonts_folder = _world.sandbox.root + "game/fonts/"
@@ -218,7 +220,11 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 				"black_out02.png",
 				"black_out03.png",
 				"black_out04.png",
-				"black_out05.png"
+				"black_out05.png",
+				"battle_bg.png",
+				"battle_deg.png",
+				"battle_halo1.png",
+				"battle_halo2.png"
 			]
 		)
 	)

@@ -82,9 +82,12 @@ const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
 @export var player_sprite: NodePath = ^"Player"
 ## A `ColorRect` over all: the screen comes from black (step 9).
 @export var fade: NodePath = ^"Fade"
-## Each trainer's picture, where its Pokémon will stand (step 7c): the
-## first's, the second's (two trainers, step 8).
+## Each trainer's big artwork (steps 7c and 9): the first's, the second's
+## (two trainers, step 8).
 @export var trainer_pictures: Array[NodePath] = [^"Trainer", ^"Trainer2"]
+## The VS of a trainer's battle (step 9), a `WgBattleVs` under the trainers'
+## artworks.
+@export var vs: NodePath = ^"Vs"
 ## The box of the messages and the choices; a double hides it between
 ## messages (step 8).
 @export var box: NodePath = ^"Box"
@@ -323,6 +326,7 @@ func advance(delta: float) -> void:
 	_tint()
 	_ScreenBanner.update(self)
 	_ScreenDescription.update(self, seconds)
+	_ScreenTrainer.update(self)
 	ticked.emit(seconds)
 
 
@@ -412,7 +416,12 @@ func _play(events: Array[WgBattleEvent]) -> void:
 			&"form":
 				_change_form(event.battler)
 			&"trainer":
-				await _ScreenTrainer.move(self, event.what)
+				# Its first sent as it leaves (step 9).
+				if event.what == &"out" and _ScreenIntro.sent_with_words(self, events, at):
+					var leaving := _ScreenTrainer.move.bind(self, event.what)
+					at = await _ScreenIntro.send_with_words(self, events, at, leaving)
+				else:
+					await _ScreenTrainer.move(self, event.what)
 			&"moved":
 				_ScreenBars.moved(self)
 

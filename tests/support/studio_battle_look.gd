@@ -46,6 +46,10 @@ static func prepare(world: World) -> void:
 		["battle/ball_null", 13, 13],
 		["pokedex/key_short", 160, 80],
 		["skill_categories", 32, 42],
+		["transitions/battle_bg", 640, 480],
+		["transitions/battle_deg", 320, 240],
+		["transitions/battle_halo1", 320, 240],
+		["transitions/battle_halo2", 640, 240],
 	]:
 		var path := folder + "%s.png" % picture[0]
 		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
