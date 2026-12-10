@@ -1,4 +1,4 @@
-## The `ride` config (feature 36): what starts and ends surfing. The engine
+## The `ride` config (feature 36): surfing and the bikes. The engine
 ## gives the state, the moments and the commands; the game's common events
 ## say and show the rest (Studio's 9 and 10). The defaults start nothing:
 ## water is a wall until a game names its event.
@@ -21,6 +21,15 @@ extends WgConfig
 ## (rapids) turns a quarter left at each cell. Empty: never (the
 ## reference's switch 54 off).
 @export var current_turns := ""
+## A story condition: where a bike may be ridden. A warp onto a map where it
+## fails gets the player off its bike, unless `held`. Empty: anywhere.
+@export var bike_condition := ""
+## The common event run when the player falls through a hole (tile data
+## `hole`); 0: none falls.
+@export var hole_event := 0
+## A player stepping slower than this, in cells a second, onto a cracked
+## floor that becomes a hole falls; a hole already one, at any pace.
+@export var hole_pace := 15.0
 ## Each ride's pace, in cells a second (the reference's speeds 4, 5, 4);
 ## running does nothing while riding. A ride left out walks.
 @export var paces: Dictionary[String, float] = {"surf": 7.5, "bike": 15.0, "acro_bike": 7.5}
@@ -57,6 +66,9 @@ func _validate() -> PackedStringArray:
 				"hold_seconds.%s cannot be negative, got %s; left out" % [kind, hold_seconds[kind]]
 			)
 			hold_seconds.erase(kind)
+	if hole_event < 0:
+		problems.append("hole_event must be 0 or more, got %d; using 0" % hole_event)
+		hole_event = 0
 	if bob_seconds <= 0.0:
 		problems.append("bob_seconds must be above 0, got %s; using 0.1" % bob_seconds)
 		bob_seconds = 0.1

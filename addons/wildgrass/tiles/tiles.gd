@@ -197,6 +197,41 @@ func data(cell: Vector2i, data_name: StringName) -> Variant:
 	return found
 
 
+## Turns a tile of `cell` into another: the first from the top whose tile
+## data `data_name` (a Vector2i, an offset in its atlas) is set becomes the
+## tile that far from it, of the same source and alternative, as a cracked
+## floor its hole (feature 36); a tile that sets `covers` hides those below,
+## as for `data()`. Read again at once. False if none sets it.
+## Not kept: the map shown again has its tiles back.
+func turn_tile(cell: Vector2i, data_name: StringName) -> bool:
+	var point := center_of(cell)
+	var map := _maps.map_at(point)
+	if map == null:
+		return false
+	for layer: TileMapLayer in _layers_of(map):
+		var at := layer.local_to_map(layer.to_local(point))
+		var tile := layer.get_cell_tile_data(at)
+		if tile == null:
+			continue
+		var offset: Variant = (
+			tile.get_custom_data(data_name)
+			if _data_index_of(layer.tile_set, data_name) != -1
+			else null
+		)
+		if offset is Vector2i and offset != Vector2i.ZERO:
+			layer.set_cell(
+				at,
+				layer.get_cell_source_id(at),
+				layer.get_cell_atlas_coords(at) + (offset as Vector2i),
+				layer.get_cell_alternative_tile(at)
+			)
+			forget_layers()
+			return true
+		if _data_index_of(layer.tile_set, COVERS) != -1 and tile.get_custom_data(COVERS) == true:
+			break
+	return false
+
+
 func _read_data(cell: Vector2i, data_name: StringName) -> Variant:
 	var point := center_of(cell)
 	var map := _maps.map_at(point)

@@ -2,9 +2,10 @@
 ##
 ## Physics layers: 0 = level 0 solid (layer 1), 1 = level 0 edges (layer 4),
 ## 2 = level 1 solid (layer 2), 3 = level 1 edges (layer 5).
-## Data layers: sand, water, covers, ramp, ice, counter, grass (bool), floor
-## (int), jump (Vector2i), message (String), encounter (String),
-## encounter_area (int), water_event (String).
+## Data layers: sand, water, covers, ramp, ice, counter, grass, no_bike,
+## hole (bool), floor (int), jump, current, slope, cracks_to (Vector2i),
+## message (String), encounter (String), encounter_area (int), water_event
+## (String).
 extends RefCounted
 
 const GROUND := Vector2i(0, 0)
@@ -48,6 +49,14 @@ const FALLS := Vector2i(4, 3)
 ## Rapids in the lake, their current pushing left, or down (feature 36).
 const RAPIDS_LEFT := Vector2i(5, 3)
 const RAPIDS_DOWN := Vector2i(6, 3)
+## Mud no bike enters (feature 36).
+const MUD := Vector2i(3, 2)
+## A cracked floor, turning into the hole next to it once stepped on, and
+## the hole.
+const CRACKED := Vector2i(7, 3)
+const HOLE := Vector2i(8, 3)
+## A slope, its way down down.
+const SLOPE := Vector2i(9, 3)
 ## 3×3, centred on its cell; blocks its two lower rows.
 const TREE := Vector2i(0, 1)
 
@@ -81,7 +90,11 @@ static func tile_set(size := 16) -> TileSet:
 		["footprints", TYPE_BOOL],
 		["reflects", TYPE_BOOL],
 		["water_event", TYPE_STRING],
-		["current", TYPE_VECTOR2I]
+		["current", TYPE_VECTOR2I],
+		["no_bike", TYPE_BOOL],
+		["slope", TYPE_VECTOR2I],
+		["cracks_to", TYPE_VECTOR2I],
+		["hole", TYPE_BOOL]
 	]:
 		tiles.add_custom_data_layer()
 		tiles.set_custom_data_layer_name(tiles.get_custom_data_layers_count() - 1, data[0])
@@ -118,7 +131,11 @@ static func tile_set(size := 16) -> TileSet:
 		LAKE,
 		FALLS,
 		RAPIDS_LEFT,
-		RAPIDS_DOWN
+		RAPIDS_DOWN,
+		MUD,
+		CRACKED,
+		HOLE,
+		SLOPE
 	]:
 		source.create_tile(coords)
 	source.create_tile(TREE, Vector2i(3, 3))
@@ -186,6 +203,10 @@ static func tile_set(size := 16) -> TileSet:
 	for rapids: Array in [[RAPIDS_LEFT, Vector2i.LEFT], [RAPIDS_DOWN, Vector2i.DOWN]]:
 		_data(source, rapids[0], "water", true)
 		_data(source, rapids[0], "current", rapids[1])
+	_data(source, MUD, "no_bike", true)
+	_data(source, CRACKED, "cracks_to", HOLE - CRACKED)
+	_data(source, HOLE, "hole", true)
+	_data(source, SLOPE, "slope", Vector2i.DOWN)
 	_data(source, TUFT, "front_source", 1)
 	_data(source, TUFT, "rustle", [TUFT_PARTING, TUFT_PARTED, TUFT_PARTED, TUFT_PARTING])
 	# A rustling state that says it rustles too: a tuft rustling is not started again.

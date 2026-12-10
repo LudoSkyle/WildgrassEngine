@@ -51,6 +51,9 @@ This page covers the player's ride: water on the map, surfing onto it and back t
 | `water_events` | `{}` | each `water_event` tile data → the common event a swimmer walking into it runs |
 | `surf_on_bump` | empty | a condition: while it holds, walking into water runs `surf_event`; empty: never |
 | `current_turns` | empty | a condition: while it holds, the player pushed by rapids turns a quarter left at each cell; empty: never |
+| `bike_condition` | empty | a condition: where a bike may be ridden; a warp where it fails gets the player off, unless held; empty: anywhere |
+| `hole_event` | 0 | the common event run when the player falls through a hole; 0: none falls |
+| `hole_pace` | 15.0 | a player slower than this, in cells a second, falls through the hole a cracked floor becomes |
 | `paces` | `{"surf": 7.5, "bike": 15.0, "acro_bike": 7.5}` | each ride's pace, in cells a second; a ride left out walks |
 | `hold_seconds` | `{"surf": 0.1, "bike": 0.083, "acro_bike": 0.1}` | each ride's hold before a step: a shorter tap only turns; left out: the movement's |
 | `surf_bob` | `[1, 1, 0, 0, 0, -1, -1, 0, 0, 0]` | the surfing player's picture moves by these game pixels, one every `bob_seconds`; empty: still |
@@ -67,6 +70,13 @@ This page covers the player's ride: water on the map, surfing onto it and back t
 ## Rapids
 
 Give a water tile the custom data `current` (Vector2i), the way it pushes. A walker ending a step on it slides that way, legs still, facing it, as on ice, until it is off every current; one pushed into what stops it stays there. A slide brings no wild Pokémon. While the `ride` config's `current_turns` holds, the player turns a quarter left at each cell instead; the `slide_facing` filter hook lets your game choose ([Hook into the engine](Hook-into-the-engine)).
+
+## Bikes: where they go, slopes, cracked floors
+
+- **No bike**: give tall grass and swamps the custom data `no_bike` (bool). The player on a bike never steps on them; landing on one from the water, it leaves the bike it surfed from.
+- **Where a bike goes**: the `ride` config's `bike_condition`. A warp where it fails gets the player off its bike, unless `held`; `can_ride()` says whether one may be ridden here, for your bike item's condition.
+- **Slopes**: give a tile the custom data `slope` (Vector2i), its way down. A walker ending a step on it, or standing on it, slides down it until off it, facing down. The player on the bike (not the Acro Bike) pressing the way up climbs it and stands on it; the `slope_holds` filter hook lets your game hold others ([Hook into the engine](Hook-into-the-engine)).
+- **Cracked floors**: give a cracked floor's tile the custom data `cracks_to` (Vector2i), the offset in its atlas of the tile it becomes, and that tile the custom data `hole` (bool). The player walking onto the floor turns it at once; at the step's end it falls, running `hole_event`, if it was slower than `hole_pace`. Walking onto a hole, or standing on one with no way pressed, it falls whatever its pace. Your hole event warps it below. The floor comes back when the map is shown again.
 
 ## The field move bar
 
@@ -101,6 +111,7 @@ What cannot be is logged on the `ride` channel and the list goes on.
 | `can_surf()` | the player could start surfing now: on the ground, facing water it could step onto |
 | `surf()`, `land()` | starts or ends surfing, as the command; false if refused |
 | `ride(bike)`, `get_off()` | on a bike, off it; refused while surfing; `get_off()` refused while `held` |
+| `can_ride()` | a bike may be ridden here: not surfing, `bike_condition` holds |
 | `held` | keeps the player on its bike |
 | `changed(mode)` | signal: the ride changed |
 

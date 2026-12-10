@@ -55,6 +55,10 @@ A bridge's deck is level 1:
 | `water` | bool | water: only a swimmer steps onto it, and never off it | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `water_event` | String | what a swimmer walking into it runs (`waterfall`…) | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `current` | Vector2i | rapids: a walker ending a step on it slides that way, as on ice | [Surf and ride a bike](Surf-and-ride-a-bike) |
+| `no_bike` | bool | no bike steps on it (tall grass, swamps) | [Surf and ride a bike](Surf-and-ride-a-bike) |
+| `slope` | Vector2i | its way down: a walker on it slides down, but the player on the bike pressing up | [Surf and ride a bike](Surf-and-ride-a-bike) |
+| `cracks_to` | Vector2i | a cracked floor: the offset in its atlas of the tile it becomes once the player steps on it | [Surf and ride a bike](Surf-and-ride-a-bike) |
+| `hole` | bool | a hole the player falls through (the `ride` config's `hole_event`) | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `counter` | bool | the action key reaches across it, to the cell beyond | [Add a sign](Add-a-sign) |
 | `message` | String | what the tile says when the player faces it (a bookshelf) | [Add a sign](Add-a-sign) |
 | `encounter` | String | the terrain wild Pokémon come out of (`grass`…) | [Add wild Pokémon](Add-wild-Pokemon) |
@@ -78,6 +82,7 @@ Give each layer the type in the table: a `jump` of another type is no ledge. `fo
 | `is_ledge(cell, direction, level)`, `can_jump(cell, direction, level, walker)` | the next cell is a ledge jumped that way; it can be jumped, with a cell to land on |
 | `level_after(cell, direction, level)` | the walker's level after that step |
 | `data(cell, name)` | the tile data; unset: the type's empty value (`false`, `0`, `""`); null if no tile of the cell has that layer, or the cell is empty |
+| `turn_tile(cell, name)` | the top tile setting that Vector2i data becomes the tile that far in its atlas (a cracked floor's hole), seen at once; false if none |
 | `forget_layers()` | forget what was read: call it after changing a cell or a layer in code, to be seen in the same frame |
 
 `level` is 0 unless given. A direction other than up, down, left, right, or a level the `map` config lacks, is logged and refused.
