@@ -618,7 +618,8 @@ two-against-two battle itself: [Battles](battles.md#doubles).
 ### TRN-053 Two trainers challenge together, then each sends its first to its own place
 
 The first trainer's Pokémon stand on the left, the second's on the
-right; each is said by its own trainer, one line each.
+right; each is said by its own trainer, one line each, the two lines in
+one box, as the reference's.
 
 - **Given** Amy (Flamon, Aquamon) with Lou (Icemon), **when** the battle
   starts, **then** "You are challenged by Twins Amy and Ace Lou!", then
@@ -680,8 +681,8 @@ A lone trainer, even fighting double, stands where a single battle's foe
 does.
 
 - **Given** Amy with Lou, **when** they challenge, **then** both pictures
-  stand at the places of the foe's two, the words heard, the money in the
-  bag.
+  stand at the places of the foe's two, the words heard, their two
+  sent-out lines in one box, the money in the bag.
 - **Given** Amy fighting double alone, **when** she challenges, **then**
   one picture, at the single battle's place; "Twins Amy sent out Flamon
   and Birdmon!".
@@ -727,10 +728,11 @@ is not done yet.
 
 - **Given** Red's Plainmon and Leafmon beside Lou's Aquamon, **when** the
   battle starts, **then** Plainmon and Aquamon come, "Red sent out
-  Plainmon!", "Ace Lou sent out Aquamon!"; Leafmon stays; Aquamon is seen
-  in the Pokédex.
+  Plainmon!", "Ace Lou sent out Aquamon!", one under the other in one
+  box, as the reference's; Leafmon stays; Aquamon is seen in the Pokédex.
 
-Tests: `tests/battle/double_ally_test.gd::test_the_player_s_first_and_the_ally_s_first_come_each_said_by_its_own`
+Tests: `tests/battle/double_ally_test.gd::test_the_player_s_first_and_the_ally_s_first_come_each_said_by_its_own`,
+`tests/battle/double_trainers_screen_test.gd::test_beside_an_ally_the_player_chooses_for_their_own_and_wins_with_it`
 
 ### TRN-062 The player chooses for their own alone; the ally's mind chooses its own
 

@@ -84,14 +84,17 @@ func test_two_trainers_come_together_each_picture_where_its_pokemon_will_stand()
 			[Vector2(202, 133), Vector2(262, 143)]
 		]
 	)
-	assert_array(_world.heard).contains(
-		[
-			"You are challenged by Twins Amy and Ace Lou!",
-			"Twins Amy sent out Flamon!",
-			"Ace Lou sent out Birdmon!",
-			"You beat Twins Amy and Ace Lou!",
-			"Red received $80 for winning!"
-		]
+	(
+		assert_array(_world.heard)
+		. contains(
+			[
+				"You are challenged by Twins Amy and Ace Lou!",
+				# Sent together: one box, a line each, as the reference's.
+				"Twins Amy sent out Flamon!\nAce Lou sent out Birdmon!",
+				"You beat Twins Amy and Ace Lou!",
+				"Red received $80 for winning!"
+			]
+		)
 	)
 	assert_int(_world.bag.money).is_equal(1080)
 
@@ -147,7 +150,7 @@ func test_beside_an_ally_the_player_chooses_for_their_own_and_wins_with_it() -> 
 	# The ally's bag, a copy of Lou's.
 	assert_array(bags).is_equal([{&"x_attack": 1}])
 	assert_array(_world.heard).contains(
-		["Red sent out Plainmon!", "Ace Lou sent out Aquamon!", "You defeated Twins Amy!"]
+		["Red sent out Plainmon!\nAce Lou sent out Aquamon!", "You defeated Twins Amy!"]
 	)
 	assert_int(_world.party.size()).is_equal(1)
 	assert_str(await _start(&"amy", {"ally": &"nobody"})).is_empty()

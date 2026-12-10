@@ -90,6 +90,9 @@ func test_the_player_s_first_and_the_ally_s_first_come_each_said_by_its_own() ->
 	assert_dict(_message(events, "wg.battle.trainer.sent_out").values).is_equal(
 		{"title": "Ace", "name": "Lou", "pokemon": "Aquamon"}
 	)
+	# One box, the ally's line under the player's.
+	assert_str(_message(events, "wg.battle.player.sent_out").what).is_empty()
+	assert_str(_message(events, "wg.battle.trainer.sent_out").what).is_equal("joined")
 	assert_object(battle.active(0, 1).pokemon.species).is_equal(&"aquamon")
 	# The ally's is seen in the Pokédex as it comes.
 	assert_bool(_world.pokedex.is_seen(&"aquamon")).is_true()
