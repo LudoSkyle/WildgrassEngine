@@ -357,7 +357,16 @@ func _play(events: Array[WgBattleEvent]) -> void:
 			&"message":
 				if event.key == "wg.battle.got_away":
 					_sound(&"escape")
-				await say(_label(event.key, _labels(event.values)))
+				var text := _label(event.key, _labels(event.values))
+				# Lines said together (step 8), one under the other in a box.
+				while (
+					at < events.size()
+					and events[at].kind == &"message"
+					and events[at].what == &"joined"
+				):
+					text += "\n" + _label(events[at].key, _labels(events[at].values))
+					at += 1
+				await say(text)
 			&"send_out":
 				var next: WgBattleEvent = events[at] if at < events.size() else null
 				if (

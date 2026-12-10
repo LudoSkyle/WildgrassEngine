@@ -102,6 +102,8 @@ func test_two_challenge_together_then_each_sends_its_first_to_its_place() -> voi
 	)
 	assert_dict(events[5].values).is_equal({"title": "Twins", "name": "Amy", "pokemon": "Flamon"})
 	assert_dict(events[6].values).is_equal({"title": "Ace", "name": "Lou", "pokemon": "Icemon"})
+	# One box: Lou's line under Amy's.
+	assert_array([events[5].what, events[6].what]).is_equal([&"", &"joined"])
 	assert_object(battle.active(1, 1).pokemon.species).is_equal(&"icemon")
 
 

@@ -47,6 +47,9 @@ The battle:
     grows (1 − (1 − p)ⁿ): look at it again.
 - **Words**: the Studio layer's trainer lines take their singular (the
   trainer is one); two trainers take the plural.
+- **Later**: a wild battle beside an ally (the reference turns it on with
+  a game variable naming the ally); today an ally fights in a trainer's
+  battle only.
 
 ## Step 9: Studio's look of the battle
 

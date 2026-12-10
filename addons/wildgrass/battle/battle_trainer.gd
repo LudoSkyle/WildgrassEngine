@@ -103,11 +103,12 @@ static func came(battle: WgBattle, battler: WgBattler, first := false) -> void:
 ## The foes `sent` came as the battle starts: one alone as `came()`; two
 ## (a double, step 8) in one line, "{title} {name} sent out {pokemon} and
 ## {other}!", or "A wild {name} and {other} appeared!"; two trainers', each
-## its own as `came()`.
+## its own as `came()`, one under the other, as the reference's.
 static func came_all(battle: WgBattle, sent: Array[WgBattler]) -> void:
 	if sent.size() == 1 or battle.setup.trainers.size() > 1:
-		for each in sent:
-			came(battle, each, true)
+		for index in sent.size():
+			came(battle, sent[index], true)
+			_joined(battle, index)
 		return
 	var trainer := trainer_of(battle, sent[0])
 	if trainer != null:
@@ -127,14 +128,23 @@ static func _species(battler: WgBattler) -> String:
 
 ## The player's side `sent` came as the battle starts beside an ally (step
 ## 8): "{player} sent out {pokemon}!" for the player's own, the ally's
-## as `came()`.
+## as `came()`, one under the other, as the reference's.
 static func came_beside(battle: WgBattle, sent: Array[WgBattler]) -> void:
-	for each in sent:
+	for index in sent.size():
+		var each := sent[index]
 		if is_player_s(each):
 			var values := {"player": battle.setup.player, "pokemon": each.name()}
 			battle.say("wg.battle.player.sent_out", values)
 		else:
 			came(battle, each)
+		_joined(battle, index)
+
+
+## The message just said, the `index`-th of lines said together, shown
+## under the one before (step 8); the first opens its box.
+static func _joined(battle: WgBattle, index: int) -> void:
+	if index > 0:
+		battle.events[-1].what = &"joined"
 
 
 ## Whether the player is asked "Switch?" before the trainer sends its next
