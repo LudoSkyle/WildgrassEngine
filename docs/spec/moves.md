@@ -917,3 +917,48 @@ Tests: `tests/battle/double_effects_test.gd::test_helping_hand_gives_the_ally_s_
 `tests/battle/double_effects_test.gd::test_helping_hand_fails_alone_or_when_the_ally_used_it_too`,
 `tests/battle/double_effects_test.gd::test_an_ally_already_helped_is_not_helped_twice`,
 `tests/studio/double_words_test.gd::test_follow_me_and_helping_hand_say_studio_s_lines`
+
+### MOV-080 Two Pledges of different kinds used the same turn by a side's two join: the first waits, the second hits with a power of 160
+
+The first says "{pokemon} is waiting for {other}'s move...", a success
+in its history that did not go through (the bars stay); the second, "The two moves have become one! It's a combined move!", its
+type kept. Two of a kind, a Pledge beside another move, or a single
+battle: each a plain move.
+
+- **Given** Fire Pledge and Water Pledge chosen by the player's two,
+  **when** the turn is played, **then** the faster waits and the slower
+  hits as a move of 160.
+- **Given** two Fire Pledges, **when** the turn is played, **then** each
+  hits on its own.
+
+Tests: `tests/battle/double_pledges_test.gd::test_two_pledges_join_the_first_waits_the_second_hits_with_160`,
+`tests/battle/double_pledges_test.gd::test_two_pledges_of_a_kind_another_move_or_a_single_battle_do_not_join`,
+`tests/battle/double_pledges_test.gd::test_a_pledge_joins_no_ally_that_plans_none_or_came_out_since`,
+`tests/studio/double_words_test.gd::test_the_pledges_and_telepathy_say_studio_s_lines`
+
+Why: better than the reference: it also joined two identical Pledges,
+and a trainer's Pokémon waiting said a wild one's line.
+
+### MOV-081 Two Pledges joined leave a rainbow, a sea of fire or a swamp for 4 turns
+
+Water and Fire: a rainbow on the user's side, its added effects twice as
+likely but a flinch. Fire and Grass: a sea of fire on the target's side,
+each of its Pokémon but a Fire type losing 1/8 of its max HP at each end
+of turn, not a Magic Guard. Grass and Water: a swamp on the target's
+side, its Speed × 1/4. One already there is not laid again; each said as
+it comes and as it ends, by side.
+
+- **Given** Fire Pledge and Grass Pledge joined on two wild Pokémon, a
+  Fire type beside a Normal one, **when** four ends of turn pass,
+  **then** the Normal one loses 1/8 each, the Fire type nothing; the
+  fourth, "The sea of fire around the opposing team disappeared!".
+
+Tests: `tests/battle/double_pledges_test.gd::test_fire_and_grass_leave_a_sea_of_fire_on_the_target_s_side_for_4_turns`,
+`tests/battle/double_pledges_test.gd::test_a_sea_of_fire_spares_a_magic_guard`,
+`tests/battle/double_pledges_test.gd::test_grass_and_water_leave_a_swamp_its_side_s_speed_a_quarter`,
+`tests/battle/double_pledges_test.gd::test_a_rainbow_makes_added_effects_twice_as_likely_but_a_flinch`,
+`tests/battle/double_pledges_test.gd::test_a_field_already_there_is_not_laid_again`,
+`tests/studio/double_words_test.gd::test_the_pledges_and_telepathy_say_studio_s_lines`
+
+Why: better than the reference: its sea of fire hurt a Magic Guard too,
+which every other harm not from a move spares.

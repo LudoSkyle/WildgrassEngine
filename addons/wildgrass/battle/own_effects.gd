@@ -25,6 +25,7 @@ const _PoisonPoint := preload("res://addons/wildgrass/battle/abilities/poison_po
 const _BlowStage := preload("res://addons/wildgrass/battle/abilities/blow_stage.gd")
 const _ItemThief := preload("res://addons/wildgrass/battle/abilities/item_thief.gd")
 const _DamageFactor := preload("res://addons/wildgrass/battle/abilities/damage_factor.gd")
+const _PlusMinus := preload("res://addons/wildgrass/battle/abilities/plus_minus.gd")
 const _ChoiceItem := preload("res://addons/wildgrass/battle/items/choice_item.gd")
 const _TypePower := preload("res://addons/wildgrass/battle/items/type_power.gd")
 
@@ -135,6 +136,9 @@ const ABILITIES: Dictionary[StringName, GDScript] = {
 	&"liquid_voice": preload("res://addons/wildgrass/battle/abilities/liquid_voice.gd"),
 	&"protean": preload("res://addons/wildgrass/battle/abilities/protean.gd"),
 	&"battle_bond": preload("res://addons/wildgrass/battle/abilities/battle_bond.gd"),
+	&"telepathy": preload("res://addons/wildgrass/battle/abilities/telepathy.gd"),
+	&"plus": _PlusMinus,
+	&"minus": _PlusMinus,
 }
 ## The held items' effects (`WgItemEffect`), by item.
 const ITEMS: Dictionary[StringName, GDScript] = {

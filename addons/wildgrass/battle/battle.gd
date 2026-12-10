@@ -371,6 +371,7 @@ func play_turn() -> Array[WgBattleEvent]:
 	actions.sort_custom(_before)
 	var order := 0
 	for action in actions:
+		action["battler"].planned_move = action["move"]
 		if action["choice"].kind == &"move":
 			action["battler"].attack_order = order
 			order += 1
@@ -796,6 +797,7 @@ func _send_out(battler: WgBattler, position: int) -> void:
 	battler.position = position
 	battler.last_battle_turn = turn
 	battler.came_out = turn
+	battler.planned_move = null
 	if (
 		not _BattleTrainer.is_player_s(battler)
 		and procedures != null

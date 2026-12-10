@@ -384,6 +384,22 @@ Tests: `tests/battle/abilities_hooks_test.gd::test_run_away_always_gets_away_dra
 
 See TRN-004.
 
+### RCT-065 Telepathy keeps an ally's damaging move off, its banner said; not a status move, nor a mold breaker's
+
+"{pokemon} avoids attacks by its ally Pokémon!"; a foe's move still
+reaches it.
+
+- **Given** Telepathy beside an ally using a move on every other
+  Pokémon, **when** it is used, **then** the banner, the line, and no HP
+  lost; the foes are hit.
+
+Tests: `tests/battle/double_pledges_test.gd::test_telepathy_avoids_an_ally_s_damaging_move_not_a_foe_s`,
+`tests/battle/double_pledges_test.gd::test_telepathy_lets_a_status_move_and_a_mold_breaker_s_through`,
+`tests/studio/double_words_test.gd::test_the_pledges_and_telepathy_say_studio_s_lines`
+
+Why: better than the reference: it kept only the damage off, its added
+effect still coming.
+
 ## After a blow
 
 ### RCT-039 Stamina raises the Defense by one after each damaging move of another

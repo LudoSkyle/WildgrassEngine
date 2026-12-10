@@ -177,7 +177,7 @@ A trainer's AI never picks a move whose procedure the engine does not have (`Wil
 | `weather` | starts its weather (`weather_turns`) |
 | `heal_weather` | heals by the weather (`heal_weather_*_part`) |
 | `terrain` | starts its terrain (`terrain_turns`) |
-| `pledge` | a plain hit |
+| `pledge` | in a double, two Pledges of different kinds join: the first waits, the second hits at 160 and leaves a rainbow, a sea of fire or a swamp for 4 turns; alone, a plain hit |
 | `u_turn` | `basic`, then the user switches out |
 | `roar`, `dragon_tail` | the target is dragged out; a lone wild Pokémon is blown away |
 | `thief` | takes the target's item |

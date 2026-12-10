@@ -87,8 +87,7 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 	&"weather": preload("res://addons/wildgrass/battle/procedures/weather.gd"),
 	&"heal_weather": preload("res://addons/wildgrass/battle/procedures/heal_weather.gd"),
 	&"terrain": preload("res://addons/wildgrass/battle/procedures/terrain.gd"),
-	# In a single battle, a Pledge is a plain move, as the reference's.
-	&"pledge": _Basic,
+	&"pledge": preload("res://addons/wildgrass/battle/procedures/pledge.gd"),
 	&"u_turn": preload("res://addons/wildgrass/battle/procedures/u_turn.gd"),
 	&"roar": _Roar,
 	&"dragon_tail": _Roar,
