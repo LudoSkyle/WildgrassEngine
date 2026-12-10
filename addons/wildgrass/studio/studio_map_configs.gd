@@ -173,6 +173,9 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"transitions/shaders/ruby_saphir_wild": "transitions/ruby_saphir_wild",
 	"transitions/shaders/diamant_perle_wild": "transitions/diamant_perle_wild",
 	"transitions/shaders/diamant_perle_sea_wild": "transitions/diamant_perle_sea_wild",
+	"transitions/shaders/ruby_saphir_trainer": "transitions/ruby_saphir_trainer",
+	"transitions/shaders/battle_frontier_vertical": "transitions/battle_frontier_vertical",
+	"transitions/shaders/battle_frontier_horizontal": "transitions/battle_frontier_horizontal",
 	"transitions/assets/heartgold_soulsilver_sea_wild_01":
 	"transitions/heartgold_soulsilver_sea_wild_01",
 	"transitions/assets/heartgold_soulsilver_sea_wild_02":

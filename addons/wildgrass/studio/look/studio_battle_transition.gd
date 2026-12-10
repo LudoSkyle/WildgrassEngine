@@ -13,7 +13,9 @@
 ## black a cell of `transitions/rby_trainer` at a time, as each cell's
 ## red and green say, then black; its id 0, the sixth generation's: the
 ## screen going black in tiles of `transitions/black_out00` to `05`, a
-## column at a time from the right. It stays black: the battle screen
+## column at a time from the right; its third games' and the Battle
+## Frontier's flash as the wild ones, then a picture goes black as its
+## pixels say, as the caves'. It stays black: the battle screen
 ## opens over it.
 class_name WgStudioBattleTransition
 extends WgBattleTransition
@@ -43,7 +45,12 @@ const WILD_IDS: Dictionary[int, StringName] = {
 	11: &"black_white_sea_wild",
 	12: &"diamond_sea_wild",
 }
-const TRAINER_IDS: Dictionary[int, StringName] = {0: &"sixth_trainer"}
+const TRAINER_IDS: Dictionary[int, StringName] = {
+	0: &"sixth_trainer",
+	5: &"ruby_trainer",
+	6: &"frontier_vertical_trainer",
+	7: &"frontier_horizontal_trainer",
+}
 ## The wild ones of a picture sheet, as the first games': their flashes,
 ## their count and their strongest alpha; each one's sheet and how long
 ## its cells play; its cells; black after it.
@@ -64,11 +71,15 @@ const BLACK_SECONDS := 0.25
 const SPLITS: Dictionary[StringName, int] = {&"ruby_wild": 1, &"diamond_wild": 6}
 const SPLIT_SECONDS := 0.7
 const SPLIT_PICTURE := "transitions/black_screen"
-## The caves' after their flashes: each one's picture and whether its map
-## zooms; how long they take.
+## The caves' after their flashes, and the trainer ones going black as
+## theirs: each one's picture and whether its map zooms; how long they
+## take.
 const CAVES: Dictionary[StringName, Array] = {
 	&"ruby_cave_wild": ["transitions/ruby_saphir_wild", false],
 	&"diamond_cave_wild": ["transitions/diamant_perle_wild", true],
+	&"ruby_trainer": ["transitions/ruby_saphir_trainer", false],
+	&"frontier_vertical_trainer": ["transitions/battle_frontier_vertical", false],
+	&"frontier_horizontal_trainer": ["transitions/battle_frontier_horizontal", false],
 }
 const CAVE_SECONDS := 1.0
 ## The sea's after their flashes: whether each one's map sways (else it

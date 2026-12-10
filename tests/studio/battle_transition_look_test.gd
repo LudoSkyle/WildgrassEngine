@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 # and fourth games' with their own sheet, its third and fourth games' map
 # split in lines, their caves' pictures going black, the sea's map
 # waving, the fifth generation's pinched then zoomed; the first games'
-# trainer one,
+# trainer one, its third games' and the Battle Frontier's going black as a cave,
 # the sixth generation's; an id it does not know, its kind's default.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
@@ -51,6 +51,14 @@ func before_test() -> void:
 	Image.create(320, 240, false, Image.FORMAT_RGBA8).save_png(folder + "black_screen.png")
 	Image.create(512, 384, false, Image.FORMAT_RGBA8).save_png(folder + "ruby_saphir_wild.png")
 	Image.create(512, 512, false, Image.FORMAT_RGBA8).save_png(folder + "diamant_perle_wild.png")
+	for shaded: Array in [
+		["ruby_saphir_trainer", 512, 384],
+		["battle_frontier_vertical", 384, 576],
+		["battle_frontier_horizontal", 640, 384],
+	]:
+		Image.create(shaded[1], shaded[2], false, Image.FORMAT_RGBA8).save_png(
+			folder + shaded[0] + ".png"
+		)
 	for sea: Array in [
 		["heartgold_soulsilver_sea_wild_01", 320, 240],
 		["heartgold_soulsilver_sea_wild_02", 160, 160],
@@ -103,6 +111,9 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 		[&"wild", 99],
 		[&"trainer", 0],
 		[&"trainer", 2],
+		[&"trainer", 5],
+		[&"trainer", 6],
+		[&"trainer", 7],
 		[&"trainer", 99],
 	]:
 		var transition := _opened(chosen[0], chosen[1])
@@ -126,6 +137,9 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 			[&"first_wild", 2.25],
 			[&"sixth_trainer", 1.2],
 			[&"first_trainer", 3.0],
+			[&"ruby_trainer", 2.75],
+			[&"frontier_vertical_trainer", 2.75],
+			[&"frontier_horizontal_trainer", 2.75],
 			[&"first_trainer", 3.0]
 		]
 	)
@@ -273,6 +287,58 @@ func test_the_third_and_fourth_games_wild_ones_split_the_map_in_lines() -> void:
 	assert_array([shift.call(), _veil(transition)]).is_equal([1.0, Color(0, 0, 0, 1)])
 	transition.draw_at(2.45)
 	assert_float(shift.call()).is_equal(1.0)
+	transition.close()
+
+
+func test_the_third_games_and_the_frontier_s_trainer_ones_flash_then_go_black_as_a_cave() -> void:
+	var faded := []
+	for id: int in [5, 6, 7]:
+		var transition := _opened(&"trainer", id)
+		var cave := transition.get_node(^"Cave") as Control
+		var fade := cave.get_node(^"Fade") as TextureRect
+		faded.append([fade.texture, fade.position, fade.size, cave.has_node(^"Zoom")])
+		transition.close()
+	# Each picture the screen's width, in its middle; no map zooming.
+	(
+		assert_array(faded)
+		. is_equal(
+			[
+				[
+					_picture("transitions/ruby_saphir_trainer"),
+					Vector2(0, 0),
+					Vector2(320, 240),
+					false
+				],
+				[
+					_picture("transitions/battle_frontier_vertical"),
+					Vector2(0, -120),
+					Vector2(320, 480),
+					false
+				],
+				[
+					_picture("transitions/battle_frontier_horizontal"),
+					Vector2(0, 24),
+					Vector2(320, 192),
+					false
+				],
+			]
+		)
+	)
+	# Flashed as the wild ones, then its picture going black in 1 s.
+	var transition := _opened(&"trainer", 5)
+	var cave := transition.get_node(^"Cave") as Control
+	assert_int(cave.get_index()).is_less(transition.get_node(transition.veil).get_index())
+	var fading := (cave.get_node(^"Fade") as TextureRect).material as ShaderMaterial
+	transition.draw_at(0.125)
+	assert_array([cave.visible, _veil(transition)]).is_equal([false, Color(1, 1, 1, 180 / 255.0)])
+	transition.draw_at(1.5 + 0.5)
+	assert_array([cave.visible, fading.get_shader_parameter(&"t"), _veil(transition).a]).is_equal(
+		[true, 0.5, 0.0]
+	)
+	transition.draw_at(1.5 + 1.0)
+	assert_array([fading.get_shader_parameter(&"t"), _veil(transition)]).is_equal(
+		[1.0, Color(0, 0, 0, 1)]
+	)
 	transition.close()
 
 
@@ -577,6 +643,9 @@ func test_its_pictures_are_read_as_the_game_starts() -> void:
 		"ruby_saphir_wild",
 		"diamant_perle_wild",
 		"diamant_perle_sea_wild",
+		"ruby_saphir_trainer",
+		"battle_frontier_vertical",
+		"battle_frontier_horizontal",
 		"heartgold_soulsilver_sea_wild_01",
 		"heartgold_soulsilver_sea_wild_02",
 		"black_out00",
@@ -623,7 +692,13 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 	for asset: String in ["heartgold_soulsilver_sea_wild_01", "heartgold_soulsilver_sea_wild_02"]:
 		Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(sample + "assets/%s.png" % asset)
 	for shaded: String in [
-		"rby_trainer", "ruby_saphir_wild", "diamant_perle_wild", "diamant_perle_sea_wild"
+		"rby_trainer",
+		"ruby_saphir_wild",
+		"diamant_perle_wild",
+		"diamant_perle_sea_wild",
+		"ruby_saphir_trainer",
+		"battle_frontier_vertical",
+		"battle_frontier_horizontal",
 	]:
 		Image.create(40, 30, false, Image.FORMAT_RGB8).save_png(sample + "shaders/%s.png" % shaded)
 	for vs_picture: String in ["battle_bg", "battle_deg", "battle_halo1", "battle_halo2"]:
@@ -650,6 +725,9 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 				"ruby_saphir_wild.png",
 				"diamant_perle_wild.png",
 				"diamant_perle_sea_wild.png",
+				"ruby_saphir_trainer.png",
+				"battle_frontier_vertical.png",
+				"battle_frontier_horizontal.png",
 				"heartgold_soulsilver_sea_wild_01.png",
 				"heartgold_soulsilver_sea_wild_02.png",
 				"black_out00.png",
