@@ -130,6 +130,7 @@ static func _prepare(services: WgServices) -> void:
 		_Frame.find_picture(look_config, picture_name, language)
 	_Look.skin(look_config, "message_box")
 	_Look.image(look_config, look_config.skins_folder, "_colors")
+	WgStudioBattleVs.pictures_of(look_config)
 
 
 func _init() -> void:
@@ -274,6 +275,14 @@ func _build() -> void:
 	thrown.name = String(ball).get_file()
 	add_child(thrown)
 	move_child(thrown, at_ball)
+	var at_vs := get_node(vs).get_index()
+	_drop(vs)
+	var shown_vs := WgStudioBattleVs.new()
+	shown_vs.name = String(vs).get_file()
+	shown_vs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shown_vs.setup(look)
+	add_child(shown_vs)
+	move_child(shown_vs, at_vs)
 	var balls := _PartyBalls.new()
 	balls.name = "PartyBalls"
 	balls.setup(_frame)

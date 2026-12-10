@@ -1288,7 +1288,7 @@ read as the game starts; the import copies them from `graphics/transitions/`.
   a hair short of its end.
 - **Given** its pictures missing, **then** it still ends black.
 - **Given** a Studio project, **when** the look is imported, **then**
-  its seven transition pictures copied, and the `battle` config's
+  its eleven transition pictures copied (the VS's four with them), and the `battle` config's
   `transition_variable` is `variable_31`.
 
 Tests: `tests/studio/battle_transition_look_test.gd::test_each_kind_s_default_whatever_its_id`,
@@ -1301,9 +1301,9 @@ Tests: `tests/studio/battle_transition_look_test.gd::test_each_kind_s_default_wh
 `tests/studio/battle_transition_look_test.gd::test_the_importer_copies_the_transitions_pictures`,
 `tests/studio/maps_data_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
 
-Why: As the reference's two defaults. Its other 23, and the sixth
-generation's VS on the battle screen, come with the rest of step 9; the
-screen's own opening is BTL-098's.
+Why: As the reference's two defaults. Its other 23 come with the rest
+of step 9; the screen's own opening is BTL-098's, a trainer's VS
+BTL-100's and SSC-103's.
 
 ### SSC-102 The player's picture in battle is the reference's: actor 1's battler, else its appearance set
 
@@ -1330,3 +1330,35 @@ Tests: `tests/studio/battle_player_test.gd::test_actor_1_s_battler_else_the_look
 
 Why: As the reference, which reads them as the battle starts; the
 config's comes before its last, so a game can give its own.
+
+### SSC-103 A trainer's VS is the reference's pictures
+
+Studio's VS (BTL-100), `WgStudioBattleVs`, draws the interface folder's
+`transitions/battle_bg` turned 3° round its middle in the screen's
+middle, going along its own lines, up the left, back every 120 pixels
+(the reference's way: 1,200 pixels for each 10 s loop, slowed at its
+ends); over it `battle_deg`, the band grown from its row 90;
+`battle_halo1` still; `battle_halo2` twice, going left its width each
+0.5 s, one behind the other; under the trainers' artworks and the box.
+Its pictures are read as the game starts; one missing draws nothing.
+
+- **Given** a trainer's battle, **when** the screen opens, **then** the
+  backdrop, the band, the halo and the two moving ones, of their
+  pictures' sizes, under the small artwork; the backdrop at (160, 120)
+  turned 3°; the band's row 90 at y 90.
+- **Given** 0.2 s, **then** the band 0.3875 high, half seen; 0.125 s,
+  the halos at −160 and 480; 1 s, the backdrop at (137.11, 118.8); 10
+  s, back at its start.
+- **Given** the look prepared, **then** its four pictures read; **given**
+  none, **then** nothing drawn, the VS still there; drawn before its
+  setup, it holds nothing.
+
+Tests: `tests/studio/battle_vs_look_test.gd::test_its_pictures_under_the_artworks_the_box_over_it`,
+`tests/studio/battle_vs_look_test.gd::test_its_backdrop_band_and_halos_move_at_the_screen_s_clock`,
+`tests/studio/battle_vs_look_test.gd::test_its_pictures_are_read_as_the_game_starts`,
+`tests/studio/battle_vs_look_test.gd::test_without_its_pictures_it_draws_nothing`,
+`tests/studio/battle_vs_look_test.gd::test_drawn_before_its_setup_it_holds_nothing`,
+`tests/studio/battle_transition_look_test.gd::test_the_importer_copies_the_transitions_pictures`
+
+Why: As the reference's sixth generation trainer transition; its artworks
+come with the trainers' import (step 10).

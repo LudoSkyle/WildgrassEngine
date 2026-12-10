@@ -1,23 +1,43 @@
-## A trainer on the battle screen (feature 33, step 7c), as the
-## reference's: its picture where its Pokémon will stand, sliding in as the
-## battle starts, out before its first Pokémon, back at the end; its
-## musics; the party balls of both sides (`WgBattlePartyBalls`). Each
-## takes the screen.
+## A trainer on the battle screen (feature 33, steps 7c and 9), as the
+## reference's sixth generation: the VS over the field from the screen's
+## opening (`WgBattleVs`), each trainer's small artwork sliding in then its
+## big one shown, which leaves as the trainers send their first out, the VS
+## fading; the big one back at the end; its musics; the party balls of both
+## sides (`WgBattlePartyBalls`). Each takes the screen.
 extends RefCounted
 
 const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
 const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
 
-## The picture's slides, in seconds: in as the wild Pokémon's, out and back.
-const SLIDE_IN := 0.8
-const SLIDE := 0.4
-## Out of the screen to the left (in) and to the right (out, back).
-const OFF := 320.0
+## The screen, as the reference's.
+const SCREEN := Vector2(320, 240)
+## The small artworks slide in from a quarter of their width left of the
+## screen in `SLIDE`; still `HOLD`; then fade as the big ones show in
+## `SHOW`.
+const SLIDE := 0.6
+const HOLD := 0.3
+const SHOW := 0.4
+## Sending out: the big ones go `BACK` left in `ASIDE` (still till
+## `ASIDE_END`), then to `GONE` in `LEAVE`, fading; the VS fades in
+## `FADE`.
+const BACK := 40.0
+const ASIDE := 0.6
+const ASIDE_END := 0.8
+const LEAVE := 0.4
+const GONE := 480.0
+const FADE := 8.0 / 60.0
+## At the end: after `WAIT`, from where they went to `BACK` left of their
+## place in `RETURN`, showing, then to it in `RETURN`.
+const WAIT := 0.3
+const RETURN := 0.4
+## A trainer's `picture` in place of its artworks stands on the box.
+const ON_BOX := 188.0
 
 
-## Shows each trainer's picture, hidden, where its Pokémon will stand; the
-## party balls (`WgBattlePartyBalls`, the screen's `PartyBalls` or the
-## engine's) ready.
+## In a trainer's battle, the VS shown and each trainer's artworks held:
+## the small ones left of the screen, the big ones at their places, unseen;
+## none in a wild battle. The party balls (`WgBattlePartyBalls`, the
+## screen's `PartyBalls` or the engine's) ready.
 static func setup(screen: WgBattleScreen) -> void:
 	var drawn := screen.get_node_or_null(^"PartyBalls") as WgBattlePartyBalls
 	if drawn == null:
@@ -26,54 +46,123 @@ static func setup(screen: WgBattleScreen) -> void:
 		screen.add_child(drawn)
 	drawn.begin(screen)
 	var trainers := screen.battle.setup.trainers
+	var vs := screen.get_node_or_null(screen.vs) as WgBattleVs
+	if vs != null:
+		vs.visible = not trainers.is_empty()
+		var smalls: Array[Texture2D] = []
+		for trainer in trainers:
+			smalls.append(_small(trainer))
+		vs.hold(smalls)
+		for index in vs.smalls.size():
+			var small := vs.smalls[index]
+			small.position = Vector2(small.offset.x / 2.0, _ground(trainers[index]))
+	var places := positions(trainers.size())
 	for index in screen.trainer_pictures.size():
 		var sprite := _sprite(screen, index)
 		if sprite == null:
 			continue
-		sprite.visible = false
-		var texture := trainers[index].picture if index < trainers.size() else null
+		var trainer := trainers[index] if index < trainers.size() else null
+		var texture := _big(trainer)
 		sprite.texture = texture
+		sprite.visible = texture != null
 		sprite.centered = false
+		sprite.modulate.a = 0.0
 		var size := texture.get_size() if texture != null else Vector2.ZERO
 		sprite.offset = Vector2(-size.x / 2.0, -size.y)
+		if trainer != null:
+			sprite.position = Vector2(places[index], _ground(trainer))
 
 
-## Plays the pictures' move `what`, all together: `in`, from the left,
-## black, then shown; `out`, to the right; `back`, from the right. One
-## trainer stands where a single battle's foe does; two (step 8), each
-## where its Pokémon will (the screen's `double_anchors`).
+## Draws the VS at the screen's clock while it shows.
+static func update(screen: WgBattleScreen) -> void:
+	var vs := screen.get_node_or_null(screen.vs) as WgBattleVs
+	if vs != null and vs.visible:
+		vs.show_at(screen.clock)
+
+
+## Where the artworks stand across the screen: one trainer in the middle,
+## two at its thirds.
+static func positions(count: int) -> Array[float]:
+	var width := int(SCREEN.x)
+	if count < 2:
+		return [float(width / 2)]
+	return [float(width / 3), float(2 * (width / 3))]
+
+
+## Plays the trainers' move `what`, all together: `in`, the small artworks
+## sliding in, then the big ones shown; `out`, the big ones aside then
+## gone, the VS fading; `back`, the big ones coming back.
 static func move(screen: WgBattleScreen, what: StringName) -> void:
-	var sprites: Array[Sprite2D] = []
-	var anchors: Array[Vector2] = []
-	var two := screen.battle.setup.trainers.size() > 1
-	for index in screen.trainer_pictures.size():
-		var sprite := _sprite(screen, index)
-		if sprite != null and sprite.texture != null:
-			sprites.append(sprite)
-			anchors.append(screen._anchor(1 + 2 * index) if two else WgBattleScreen.ANCHORS[1])
-	if sprites.is_empty():
-		return
-	var place := func(shift: Vector2) -> void:
-		for at in sprites.size():
-			sprites[at].position = anchors[at] + shift
-	for sprite in sprites:
-		sprite.visible = true
-		sprite.modulate = Color.BLACK if what == &"in" else Color.WHITE
+	var trainers := screen.battle.setup.trainers
+	var places := positions(trainers.size())
+	var bigs: Array[Sprite2D] = []
+	for index in mini(trainers.size(), screen.trainer_pictures.size()):
+		bigs.append(_sprite(screen, index))
+	var vs := screen.get_node_or_null(screen.vs) as WgBattleVs
 	match what:
 		&"in":
+			await _slide_in(screen, vs, places)
 			await screen._animate(
-				SLIDE_IN, func(t: float) -> void: place.call(Vector2(-OFF * (1.0 - t), 0.0))
+				SHOW,
+				func(t: float) -> void:
+					for big in bigs:
+						if big != null:
+							big.modulate.a = t
+					if vs != null:
+						for small in vs.smalls:
+							small.modulate.a = 1.0 - t
 			)
-			for sprite in sprites:
-				sprite.modulate = Color.WHITE
 		&"out":
-			await screen._animate(SLIDE, func(t: float) -> void: place.call(Vector2(OFF * t, 0.0)))
-			for sprite in sprites:
-				sprite.visible = false
+			await _move(screen, bigs, places, ASIDE, 0.0, -BACK, 1.0, 1.0)
+			await screen._wait(ASIDE_END - ASIDE)
+			await _move(screen, bigs, places, LEAVE, -BACK, GONE, 1.0, 0.0)
+			if vs != null:
+				await screen._animate(FADE, func(t: float) -> void: vs.modulate.a = 1.0 - t)
+				vs.visible = false
 		&"back":
-			await screen._animate(
-				SLIDE, func(t: float) -> void: place.call(Vector2(OFF * (1.0 - t), 0.0))
-			)
+			await screen._wait(WAIT)
+			await _move(screen, bigs, places, RETURN, GONE, -BACK, 0.0, 1.0)
+			await _move(screen, bigs, places, RETURN, -BACK, 0.0, 1.0, 1.0)
+
+
+static func _slide_in(screen: WgBattleScreen, vs: WgBattleVs, places: Array[float]) -> void:
+	if vs == null:
+		await screen._wait(SLIDE + HOLD)
+		return
+	var from: Array[float] = []
+	for small in vs.smalls:
+		from.append(small.position.x)
+	await screen._animate(
+		SLIDE,
+		func(t: float) -> void:
+			for index in vs.smalls.size():
+				vs.smalls[index].position.x = lerpf(from[index], places[index], t)
+	)
+	await screen._wait(HOLD)
+
+
+## Moves the big artworks in `seconds`, from `from` to `to` (each its
+## place's shift, `GONE` itself), their alpha from `shown` to `showing`.
+static func _move(
+	screen: WgBattleScreen,
+	bigs: Array[Sprite2D],
+	places: Array[float],
+	seconds: float,
+	from: float,
+	to: float,
+	shown: float,
+	showing: float
+) -> void:
+	var at := func(index: int, shift: float) -> float:
+		return shift if shift == GONE else places[index] + shift
+	await screen._animate(
+		seconds,
+		func(t: float) -> void:
+			for index in bigs.size():
+				if bigs[index] != null:
+					bigs[index].position.x = lerpf(at.call(index, from), at.call(index, to), t)
+					bigs[index].modulate.a = lerpf(shown, showing, t)
+	)
 
 
 ## "{title} {name} is about to send in {pokemon}. Will you switch your
@@ -161,3 +250,21 @@ static func _sprite(screen: WgBattleScreen, index: int) -> Sprite2D:
 ## first's); null in a wild battle.
 static func _first(battle: WgBattle) -> WgTrainer:
 	return battle.setup.trainers[0] if _BattleTrainer.has_trainer(battle) else null
+
+
+## A trainer's big artwork: its own, else its picture.
+static func _big(trainer: WgTrainer) -> Texture2D:
+	if trainer == null:
+		return null
+	return trainer.artwork_big if trainer.artwork_big != null else trainer.picture
+
+
+## A trainer's small artwork: its own, else its big one.
+static func _small(trainer: WgTrainer) -> Texture2D:
+	return trainer.artwork_small if trainer.artwork_small != null else _big(trainer)
+
+
+## Where a trainer's artworks stand: the screen's foot, or on the box for
+## its picture in their place.
+static func _ground(trainer: WgTrainer) -> float:
+	return SCREEN.y if trainer.artwork_big != null or trainer.artwork_small != null else ON_BOX

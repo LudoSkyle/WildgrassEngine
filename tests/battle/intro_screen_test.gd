@@ -238,19 +238,20 @@ func test_a_trainer_s_comes_from_black_in_8_frames_its_first_sent_as_its_words_a
 	battle.setup.trainers.append(joey)
 	battle.setup.player_picture = _two_frames()
 	var screen := _world.screens.open(&"battle", {"battle": battle}) as WgBattleScreen
-	var seen := _run(screen, 160)
+	var seen := _run(screen, 200)
 	# At its place from the start; from black in 8 frames.
 	assert_vector(seen[0]["player"][1]).is_equal(Vector2(78, 188))
 	assert_float(seen[2]["black"]).is_equal_approx(0.25, 0.001)
 	assert_float(seen[3]["black"]).is_equal(0.0)
-	# Its first out of its ball 0.2 s after its words began, the player's
-	# picture still there.
+	# Its first out of its ball as its words are said, once the trainer
+	# left and the VS faded (1.33 s), lying 0.2 s; the player's picture
+	# still there.
 	var sent := _said_at(seen, "Youngster Joey sent out Flamon!")
 	assert_int(sent).is_greater(2)
 	assert_array(_heard_from(seen, sent).slice(0, 2)).is_equal(
-		[[4, "play ball_open"], [8, "cry flamon"]]
+		[[31, "play ball_open"], [35, "cry flamon"]]
 	)
-	assert_array(seen[sent + 8]["player"]).is_equal([true, Vector2(78, 188), 0])
+	assert_array(seen[sent + 35]["player"]).is_equal([true, Vector2(78, 188), 0])
 	# No stillness after a trainer's: the player's next once its words end.
 	assert_int(_said_at(seen, "Go! Plainmon!") - sent).is_equal(GAP)
 

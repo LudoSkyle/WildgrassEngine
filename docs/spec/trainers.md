@@ -181,11 +181,15 @@ Tests: `tests/battle/trainer_screen_test.gd::test_lost_when_it_may_be_its_text_a
 
 ### TRN-018 Its picture comes for the challenge, leaves for its Pokémon, and comes back at the end
 
-Back before its last words, won or lost. No picture, nothing shows.
+As the sixth generation's VS (BTL-100): in the middle of the screen,
+its artwork's foot at the screen's, its `picture` in its place standing
+on the box. Back before its last words, won or lost. No picture,
+nothing shows.
 
-- **Given** Joey with a picture, **when** he is beaten, **then** his
-  picture shows for the challenge, is gone while his Pokémon fights, and
-  shows again for "You defeated Youngster Joey!".
+- **Given** Joey with a picture, **when** he is beaten, **then** the VS
+  as the screen opens, his picture unseen; shown in the middle for the
+  challenge; there as his first is sent out, gone while his Pokémon
+  fights, and shown again for "You defeated Youngster Joey!".
 
 Tests: `tests/battle/trainer_screen_test.gd::test_its_picture_comes_says_its_challenge_leaves_and_comes_back_once_beaten`,
 `tests/battle/trainer_screen_test.gd::test_lost_its_picture_comes_back_before_its_text`,
@@ -681,19 +685,22 @@ Tests: `tests/battle/double_trainers_test.gd::test_beaten_together_both_named_ea
 
 Tests: `tests/battle/double_trainers_test.gd::test_lost_each_one_s_words`
 
-### TRN-058 On the screen, each trainer's picture stands where its Pokémon will
+### TRN-058 On the screen, two trainers stand at the screen's thirds
 
-A lone trainer, even fighting double, stands where a single battle's foe
-does.
+As the reference's VS (BTL-100). A lone trainer, even fighting double,
+stands in the middle.
 
 - **Given** Amy with Lou, **when** they challenge, **then** both pictures
-  stand at the places of the foe's two, the words heard, their two
-  sent-out lines in one box, the money in the bag.
+  stand at x 106 and 212, the words heard, their two sent-out lines in
+  one box, the money in the bag.
 - **Given** Amy fighting double alone, **when** she challenges, **then**
-  one picture, at the single battle's place; "Twins Amy sent out Flamon
-  and Birdmon!".
+  one picture, in the middle; "Twins Amy sent out Flamon and Birdmon!".
 
-Tests: `tests/battle/double_trainers_screen_test.gd::test_two_trainers_come_together_each_picture_where_its_pokemon_will_stand`,
+Why: The reference places them by the battle's kind, so a lone trainer
+fighting double would stand at a third with nobody at the other; the
+engine places them by the trainers there.
+
+Tests: `tests/battle/double_trainers_screen_test.gd::test_two_trainers_come_together_each_picture_at_a_third_of_the_screen`,
 `tests/battle/double_trainers_screen_test.gd::test_a_lone_trainer_fighting_double_sends_its_first_two_together`
 
 ### TRN-059 No battle beside an unknown trainer, nor one with no Pokémon

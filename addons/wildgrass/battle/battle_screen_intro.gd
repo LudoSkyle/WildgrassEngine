@@ -117,9 +117,12 @@ static func sent_with_words(screen: WgBattleScreen, events: Array[WgBattleEvent]
 
 ## The `send_out` events from `at` on, and the words after them, played
 ## together: the player's picture leaving with its own; each Pokémon out
-## of its ball, the player's `THROWN_AFTER` in; still `AFTER` once all is
-## done. The index after the words.
-static func send_with_words(screen: WgBattleScreen, events: Array[WgBattleEvent], at: int) -> int:
+## of its ball, the player's `THROWN_AFTER` in, a trainer's once `before`
+## is done (its artworks leaving); still `AFTER` once all of the player's
+## is done. The index after the words.
+static func send_with_words(
+	screen: WgBattleScreen, events: Array[WgBattleEvent], at: int, before := Callable()
+) -> int:
 	var sent: Array[WgBattleEvent] = []
 	while at < events.size() and events[at].kind == &"send_out":
 		sent.append(events[at])
@@ -130,8 +133,13 @@ static func send_with_words(screen: WgBattleScreen, events: Array[WgBattleEvent]
 	if own:
 		screen._player_left = true
 		jobs.append(_leave.bind(screen))
+	var balls: Array[Callable] = []
 	for event in sent:
-		jobs.append(_sent_after.bind(screen, event, THROWN_AFTER if own else 0.0))
+		balls.append(_sent_after.bind(screen, event, THROWN_AFTER if own else 0.0))
+	if before.is_valid():
+		jobs.append(_after.bind(screen, before, balls))
+	else:
+		jobs.append_array(balls)
 	await together(screen, jobs)
 	if own:
 		await screen._wait(AFTER)
@@ -151,6 +159,11 @@ static func together(screen: WgBattleScreen, jobs: Array[Callable]) -> void:
 static func _count_down(job: Callable, left: Array) -> void:
 	await job.call()
 	left[0] -= 1
+
+
+static func _after(screen: WgBattleScreen, before: Callable, jobs: Array[Callable]) -> void:
+	await before.call()
+	await together(screen, jobs)
 
 
 static func _sent_after(screen: WgBattleScreen, event: WgBattleEvent, seconds: float) -> void:
