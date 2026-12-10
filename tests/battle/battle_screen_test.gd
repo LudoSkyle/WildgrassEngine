@@ -714,9 +714,42 @@ func test_a_screen_freed_as_the_battles_play_it_lets_its_battle_go() -> void:
 	assert_str((_world.screens.top() as WgBattleScreen).phase).is_equal(&"menu")
 	battle = null
 	var heard := _world.fake_audio.played.duplicate()
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	_world.root.free()
+	assert_float(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)).is_equal(orphans)
 	# The next root, freed after the test.
 	_world.root = Node2D.new()
 	add_child(_world.root)
 	assert_array(_world.fake_audio.played).is_equal(heard)
+	assert_object(kept.get_ref()).is_null()
+
+
+func test_a_screen_freed_on_a_forced_party_lets_its_battle_go() -> void:
+	var weak := _world.make(&"plainmon", [&"tackle"], 5)
+	_world.add_party([weak, _world.make(&"aquamon", [&"water_gun"], 100)])
+	var battle := _world.battle(_world.party.all(), [_world.make(&"flamon", [&"tackle"], 60)])
+	var screen: WgBattleScreen = _world.screens.open(&"battle", {"battle": battle})
+	screen.run()
+	for _step in 400:
+		if screen.phase == &"menu":
+			break
+		screen.advance(0.1)
+	_world.press("ui_accept")
+	_world.press("ui_accept")
+	for _step in 800:
+		if _world.screens.top() is WgPartyScreen:
+			break
+		screen.advance(0.1)
+	assert_object(_world.screens.top()).is_instanceof(WgPartyScreen)
+	assert_str(battle.needs()["kind"]).is_equal(&"replace")
+	var kept: WeakRef = weakref(battle)
+	battle = null
+	var heard := _world.fake_audio.played.duplicate()
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	_world.root.free()
+	assert_array(_world.fake_audio.played).is_equal(heard)
+	assert_float(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)).is_equal(orphans)
+	# The next root, freed after the test.
+	_world.root = Node2D.new()
+	add_child(_world.root)
 	assert_object(kept.get_ref()).is_null()

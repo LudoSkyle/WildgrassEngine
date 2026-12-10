@@ -589,16 +589,20 @@ Tests: `tests/studio/layer_test.gd::test_the_battles_sounds_switches_and_variabl
 ### BTL-093 A battle screen freed while the player chooses lets its battle go
 
 The game quitting mid-battle frees the screen as the player chooses: on
-the menu, the moves, a double's targets, the party or the bag. Each of
-its waits then ends and the battle plays no further, nor does the
-battles' service after it (nothing restored, counted or evolved), so
-nothing keeps it: Godot ends cleanly.
+the menu, the moves, a double's targets, the party or the bag, or the
+party asked for a fainted Pokémon or for the switch a trainer offers.
+Each of its waits then ends and the battle plays no further, nor does
+the battles' service after it (nothing restored, counted or evolved), so
+nothing keeps it: Godot ends cleanly. A party screen closed with no
+Pokémon chosen gives the battle screen back a tick later, so one closed
+as the game quits opens nothing more.
 
 - **Given** a wild battle at the menu, **when** the screen is freed,
   **then** the battle is gone, nothing heard nor chosen, no node left
   over; the same on the moves, a
-  double's targets, the party screen, the bag and the party for a
-  potion over it.
+  double's targets, the party screen, the bag, the party for a
+  potion over it, the party for a fainted Pokémon and the party for a
+  trainer's switch offered.
 
 Tests: `tests/battle/battle_screen_test.gd::test_a_screen_freed_on_the_menu_lets_its_battle_go`,
 `tests/battle/battle_screen_test.gd::test_a_screen_freed_on_the_moves_lets_its_battle_go`,
@@ -606,7 +610,9 @@ Tests: `tests/battle/battle_screen_test.gd::test_a_screen_freed_on_the_menu_lets
 `tests/battle/battle_screen_test.gd::test_a_screen_freed_on_the_party_lets_its_battle_go`,
 `tests/battle/battle_screen_test.gd::test_a_screen_freed_on_the_bag_lets_its_battle_go`,
 `tests/battle/battle_screen_test.gd::test_a_screen_freed_on_the_party_for_a_potion_lets_its_battle_go`,
-`tests/battle/battle_screen_test.gd::test_a_screen_freed_as_the_battles_play_it_lets_its_battle_go`
+`tests/battle/battle_screen_test.gd::test_a_screen_freed_as_the_battles_play_it_lets_its_battle_go`,
+`tests/battle/battle_screen_test.gd::test_a_screen_freed_on_a_forced_party_lets_its_battle_go`,
+`tests/battle/trainer_screen_test.gd::test_a_screen_freed_on_the_party_offered_lets_its_battle_go`
 
 Why: a wait left as the screen goes kept the battle and its Pokémon to
 the game's end, where Godot crashed freeing them.

@@ -42,10 +42,6 @@ static func bag(screen: WgBattleScreen) -> void:
 				choice = await _item_on_party(screen, id)
 		if choice != null:
 			await screen._play(battle.choose(choice))
-		else:
-			# The bag back a tick later: a party screen closed as the game
-			# quits brings no bag back.
-			await screen._await(screen.ticked)
 
 
 ## The party screen in its `battle` mode: the index of the Pokémon chosen,
@@ -82,14 +78,19 @@ static func party(screen: WgBattleScreen, forced: bool) -> int:
 		return -1
 	if not opened.is_closed():
 		await opened.closed
-	return opened.chosen
+	var chosen := opened.chosen
+	if chosen < 0:
+		# A tick later: a party screen closed as the game quits leaves the
+		# battle screen freed, which then opens nothing more.
+		await screen._await(screen.ticked)
+	return chosen
 
 
 ## The player's Pokémon fainted: they send another, the party screen asked
 ## until one can come.
 static func replace(screen: WgBattleScreen) -> void:
 	var battle := screen.battle
-	while battle.needs()["kind"] == &"replace":
+	while not screen._freed and battle.needs()["kind"] == &"replace":
 		var index := await party(screen, true)
 		var events := battle.replace(index)
 		if not events.is_empty():
@@ -137,5 +138,7 @@ static func _item_on_party(screen: WgBattleScreen, id: StringName) -> WgBattleCh
 	if not opened.is_closed():
 		await opened.closed
 	if opened.chosen < 0:
+		# The bag back a tick later, as for `party`.
+		await screen._await(screen.ticked)
 		return null
 	return WgBattleChoice.use_item(id, opened.chosen, opened.chosen_move)
