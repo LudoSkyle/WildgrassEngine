@@ -114,6 +114,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `WgEventMessageWindow` | `style`, `speaker_style`, `skip` | the next message alone: its frame, its speaker's frame, and whether it goes on by itself once written (see [Show a message](Show-a-message)) |
 | `WgEventNameInput` | `letters` (8) | opens the `naming` screen on the player's name; the name confirmed is the trainer's (see [Set up the introduction](Set-up-the-introduction)) |
 | `WgEventShop` | `goods` (item ids), `prices` (item id → price) | opens the shop; the list waits until it closes (see [Open a shop](Open-a-shop)) |
+| `WgEventRide` | `mode` (`surf`, `land`, `bike`, `acro_bike`, empty) | changes the player's ride: onto the water, ashore, on a bike, off it (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
 
 A message may turn the player toward an event of the list's map: `[look_to=3]`.
 

@@ -120,6 +120,8 @@ var followers: WgFollowersService
 var particles: WgParticlesService
 ## How the player looks (feature 24).
 var player_look: WgPlayerLookService
+## The player's ride, for the `ride` command (feature 36).
+var ride: WgRideService
 ## Said as an item of kind `event` is used (feature 32): `{item}` is its
 ## name, `{player}` the player's.
 var item_used_text := "wg.bag.used"

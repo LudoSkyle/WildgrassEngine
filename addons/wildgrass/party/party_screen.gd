@@ -559,8 +559,16 @@ func _show_team() -> void:
 
 
 ## Closes on a move used on the map: its common event runs once the menu
-## is shut.
+## is shut. The `map_move_usable` filter hook may refuse it (Surf with no
+## water ahead, feature 36): "It won't have any effect.", the menu stays.
 func _use_move(common_event: int) -> void:
+	var hooks := services.hooks if services != null else null
+	if (
+		hooks != null
+		and not bool(hooks.filter(&"map_move_usable", true, [party.at(index), common_event]))
+	):
+		await dialogue.say(no_effect_text)
+		return
 	used_move = common_event
 	chosen = index
 	close()

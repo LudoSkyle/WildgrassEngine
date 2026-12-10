@@ -74,6 +74,7 @@ Domains with a page:
 | [Pokédex](pokedex.md) | DEX | seen and caught, the Pokédexes, the list and the entry |
 | [Party screens](party-screens.md) | PTY | the party screen and the summary |
 | [Boxes](boxes.md) | BOX | the PC's boxes |
+| [Riding](riding.md) | RID | the water, surfing, the bikes |
 | [Wild encounters](encounters.md) | ENC | where, how often and who comes out, the Repel, the tools |
 | [Battles](battles.md) | BTL | a battle one against one, its turn, screen and end |
 | [Moves](moves.md) | MOV | the moves' common procedures |

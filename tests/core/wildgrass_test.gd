@@ -66,6 +66,7 @@ func test_the_autoload_provides_every_service() -> void:
 		engine.grass,
 		engine.footprints,
 		engine.reflections,
+		engine.ride,
 		engine.zones,
 		engine.debug,
 		engine.particles,
@@ -109,6 +110,7 @@ func test_the_autoload_provides_every_service() -> void:
 			&"pokedex",
 			&"encounters",
 			&"followers",
+			&"ride",
 			&"map",
 			&"screen",
 			&"look",
@@ -393,6 +395,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgEventRaw",
 			"WgEventRepeat",
 			"WgEventRestoreSound",
+			"WgEventRide",
 			"WgEventSay",
 			"WgEventScreenFlash",
 			"WgEventScreenShake",
@@ -494,6 +497,8 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgReflectionsService",
 			"WgRibbon",
 			"WgRibbonsService",
+			"WgRideConfig",
+			"WgRideService",
 			"WgRoadblock",
 			"WgSaveConfig",
 			"WgSaveScreen",
@@ -704,12 +709,12 @@ func test_a_service_assigned_after_the_build_is_refused_and_said() -> void:
 			and property["name"] != "data"
 		):
 			names.append(property["name"])
-	assert_int(names.size()).is_equal(50)
+	assert_int(names.size()).is_equal(51)
 	for service_name in names:
 		var kept: Object = engine.get(service_name)
 		engine.set(service_name, null)
 		assert_object(engine.get(service_name)).is_same(kept)
-	assert_int(errors.size()).is_equal(51)
+	assert_int(errors.size()).is_equal(52)
 
 
 func test_a_missing_asset_is_logged_once() -> void:

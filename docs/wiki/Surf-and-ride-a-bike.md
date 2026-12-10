@@ -1,0 +1,93 @@
+This page covers the player's ride: water on the map, surfing onto it and back to land, the bikes, the `ride` config, the `WgEventRide` command and `Wildgrass.ride` in code.
+
+> **Example:** the player faces a lake and presses the action key. Your common event 9 asks "Would you like to Surf?"; on Yes the player steps onto the water and crosses it. Walking into the far bank, your common event 10 runs and the player steps ashore, back on the bike it rode before.
+
+## Principle
+
+`Wildgrass.ride` (a `WgRideService`) holds the player's ride: on foot, `surf`, `bike` or `acro_bike`. It gives the state, the moments and the commands; your common events say and show the rest. Nothing starts by itself: until the config names an event, water is a wall.
+
+- **Water** is a cell whose tile data `water` is on. A walker never steps onto it, unless it **swims** (`WgWalker.swims`: the player while surfing, or a character you make a swimmer). A swimmer never steps off it, but to jump a ledge in the water or onto the land it was let onto. The rule is the ground's: a walker on a bridge's deck walks over the water below. It holds for every walker, routes and path searches too.
+- **The moments**, for the player walking by its own input (not held, not walked by a script):
+  - the action key facing water, nothing else answering, from the ground: the config's `surf_event` runs;
+  - walking into water, while the `surf_on_bump` condition holds: the same, with no bump sound;
+  - surfing, walking into land it could stand on: the way onto that cell opens, for the player only, until its next step ends; then `land_event` runs, or with none the engine steps it ashore;
+  - surfing, walking into a cell whose tile data `water_event` names an entry of `water_events` (a waterfall): that common event runs.
+- **Surfing** keeps the bike ridden before it: landing, the player is back on it. A warp onto land ends surfing.
+- **Surf in the party**: a move whose map use is the `surf_event` is refused with "It won't have any effect." unless the player could start surfing; the screen stays open.
+- The ride is saved with the game (part `ride`) and read in conditions as `ride:surf`, `ride:bike`, `ride:acro_bike`, or `ride:` on foot ([Set story flags](Set-story-flags)).
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| The events that start and end surfing | `res://config/ride.json` or `.tres` | `WgRideConfig` |
+| Water, a waterfall | your TileSet's custom data | `water` (bool), `water_event` (String) ([Set up tiles](Set-up-tiles)) |
+| What is said and shown | your common events | `WgCommonEvent` ([Add a common event](Add-a-common-event)) |
+
+## Steps
+
+1. **Mark the water.** In your TileSet, add the custom data layers `water` (bool) and, for a waterfall, `water_event` (String). Tick `water` on the sea and pond tiles; give the waterfall `water_event` `waterfall`. Leave them walkable: no polygon.
+2. **Name the events** in `res://config/ride.json`:
+
+   ```json
+   {
+   	"surf_event": 9,
+   	"land_event": 10,
+   	"water_events": {"waterfall": 26},
+   	"surf_on_bump": ""
+   }
+   ```
+
+3. **Write common event 9**, "Entering surf": a `WgEventChoices` "Would you like to Surf?" Yes / No; under Yes, a `WgEventSay` "Lapras used Surf!" then a `WgEventRide` with `mode` `surf`. The player sits on its mount on the bank and steps onto the water.
+4. **Write common event 10**, "Exiting surf": a `WgEventRide` with `mode` `land`. Leave `land_event` at 0 and the engine lands the player by itself.
+5. **Give the player Surf**: a move with `map_use` 9 shows in the party screen and runs event 9 once the menu is shut ([Show the party and summary](Show-the-party-and-summary)).
+
+## The `ride` config
+
+| Setting | Default | |
+|---|---|---|
+| `surf_event` | 0 | the common event run when the player may start surfing; 0: none, water is a wall |
+| `land_event` | 0 | the common event run when the surfing player walks into land; 0: the engine lands it |
+| `water_events` | `{}` | each `water_event` tile data → the common event a swimmer walking into it runs |
+| `surf_on_bump` | empty | a condition: while it holds, walking into water runs `surf_event`; empty: never |
+
+## The `WgEventRide` command
+
+| `mode` | Does |
+|---|---|
+| `surf` | onto the water ahead (on water already: surfs where it stands) |
+| `land` | onto the land ahead, back on foot or its bike once there; on land already: at once |
+| `bike`, `acro_bike` | on that bike |
+| empty | off the bike |
+
+What cannot be is logged on the `ride` channel and the list goes on.
+
+## In code
+
+| Call | Does |
+|---|---|
+| `mode`, `surfing()`, `riding()` | the ride: `&""`, `&"surf"`, `&"bike"`, `&"acro_bike"`; surfing; on a bike |
+| `can_surf()` | the player could start surfing now: on the ground, facing water it could step onto |
+| `surf()`, `land()` | starts or ends surfing, as the command; false if refused |
+| `ride(bike)`, `get_off()` | on a bike, off it; refused while surfing; `get_off()` refused while `held` |
+| `held` | keeps the player on its bike |
+| `changed(mode)` | signal: the ride changed |
+
+```gdscript
+if Wildgrass.ride.can_surf():
+	Wildgrass.ride.surf()
+Wildgrass.ride.changed.connect(func(mode: StringName) -> void: print("now ", mode))
+```
+
+The `bump` filter hook lets your game take the player's refused step before it bumps, and `map_move_usable` refuse a move from the party ([Hook into the engine](Hook-into-the-engine)).
+
+## Check it
+
+Walk into the water: the player bumps. Face it and press the action key: event 9 runs. A refusal logs on the `ride` channel, as "surf: no water the player can reach ahead" ([Read the log](Read-the-log)).
+
+## See also
+
+- [Set up tiles](Set-up-tiles)
+- [Add a common event](Add-a-common-event)
+- [Make the player walk](Make-the-player-walk)
+- [Hook into the engine](Hook-into-the-engine)

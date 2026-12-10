@@ -406,6 +406,30 @@ func test_a_map_move_closes_the_screen_with_its_common_event_and_the_pokemon() -
 	assert_array(closed_with).is_equal([7, 1])
 
 
+func test_a_map_move_the_hook_refuses_has_no_effect_and_the_screen_stays() -> void:
+	_party([[&"pichu"], [&"eevee", {"moves": [&"cut"]}]])
+	var asked := []
+	_world.hooks.add(
+		&"map_move_usable",
+		&"test_refuse",
+		func(usable: bool, pokemon: WgPokemon, common_event: int) -> bool:
+			# Names only: a Pokémon kept here would hold the services.
+			asked.append_array([pokemon.species, common_event])
+			return usable and common_event != 7
+	)
+	var screen := _open()
+	_press("ui_right")
+	await _choose(0)
+	await _settle()
+	_write()
+	assert_str(_box_text()).is_equal("It won't have any effect.")
+	assert_array(asked).is_equal([&"eevee", 7])
+	_press("ui_accept")
+	await _settle()
+	assert_bool(screen.is_closed()).is_false()
+	assert_int(screen.used_move).is_equal(0)
+
+
 func test_move_swaps_two_pokemon_cancel_lets_go_and_on_itself_nothing() -> void:
 	_party([[&"pichu"], [&"eevee"], [&"ralts"]])
 	var screen := _open()

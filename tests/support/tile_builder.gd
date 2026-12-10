@@ -4,7 +4,7 @@
 ## 2 = level 1 solid (layer 2), 3 = level 1 edges (layer 5).
 ## Data layers: sand, water, covers, ramp, ice, counter, grass (bool), floor
 ## (int), jump (Vector2i), message (String), encounter (String),
-## encounter_area (int).
+## encounter_area (int), water_event (String).
 extends RefCounted
 
 const GROUND := Vector2i(0, 0)
@@ -41,6 +41,10 @@ const SEA := Vector2i(4, 2)
 const TUFT := Vector2i(5, 2)
 const TUFT_PARTING := Vector2i(6, 2)
 const TUFT_PARTED := Vector2i(7, 2)
+## Water a swimmer crosses: walked on only by one (feature 36).
+const LAKE := Vector2i(3, 3)
+## A waterfall in the lake: a swimmer walking into it runs its event.
+const FALLS := Vector2i(4, 3)
 ## 3×3, centred on its cell; blocks its two lower rows.
 const TREE := Vector2i(0, 1)
 
@@ -72,7 +76,8 @@ static func tile_set(size := 16) -> TileSet:
 		["front_source", TYPE_INT],
 		["rustle", TYPE_ARRAY],
 		["footprints", TYPE_BOOL],
-		["reflects", TYPE_BOOL]
+		["reflects", TYPE_BOOL],
+		["water_event", TYPE_STRING]
 	]:
 		tiles.add_custom_data_layer()
 		tiles.set_custom_data_layer_name(tiles.get_custom_data_layers_count() - 1, data[0])
@@ -105,7 +110,9 @@ static func tile_set(size := 16) -> TileSet:
 		SEA,
 		TUFT,
 		TUFT_PARTING,
-		TUFT_PARTED
+		TUFT_PARTED,
+		LAKE,
+		FALLS
 	]:
 		source.create_tile(coords)
 	source.create_tile(TREE, Vector2i(3, 3))
@@ -166,6 +173,10 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, NORTH_GRASS, "encounter_area", 1)
 	_data(source, POND, "encounter", "pond")
 	_data(source, SEA, "encounter", "ocean")
+	_data(source, LAKE, "water", true)
+	_data(source, LAKE, "encounter", "pond")
+	_data(source, FALLS, "water", true)
+	_data(source, FALLS, "water_event", "waterfall")
 	_data(source, TUFT, "front_source", 1)
 	_data(source, TUFT, "rustle", [TUFT_PARTING, TUFT_PARTED, TUFT_PARTED, TUFT_PARTING])
 	# A rustling state that says it rustles too: a tuft rustling is not started again.

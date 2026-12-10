@@ -640,3 +640,26 @@ func test_its_looks_and_shadow_move_apart_from_its_cell_and_its_shadow_may_hide(
 	assert_bool(walker.step(DOWN)).is_true()
 	walker.advance(0.1)
 	assert_bool(shadow.visible).is_false()
+
+
+func test_the_bump_hook_takes_the_traveller_s_bump_only_and_once_a_push() -> void:
+	_world.map({Vector2i(3, 2): T.WALL, Vector2i(3, 4): T.WALL})
+	var player := _world.walker(Vector2i(2, 2))
+	var other := _world.walker(Vector2i(2, 4))
+	_world.maps.traveller = player
+	var asked: Array[Vector2i] = []
+	_world.hooks.add(
+		&"bump",
+		&"test_take",
+		func(_taken: bool, _walker: WgWalker, direction: Vector2i) -> bool:
+			asked.append(direction)
+			return true
+	)
+	var events := _events(player)
+	var others := _events(other)
+	assert_bool(player.step(RIGHT)).is_false()
+	assert_bool(player.step(RIGHT)).is_false()
+	other.step(RIGHT)
+	assert_array(asked).is_equal([RIGHT])
+	assert_array(events).is_equal(["turned (1, 0)"])
+	assert_array(others).is_equal(["turned (1, 0)", "bumped (1, 0)"])

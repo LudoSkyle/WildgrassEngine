@@ -24,6 +24,7 @@
 - [Link two maps](Link-two-maps)
 - [Set up tiles](Set-up-tiles)
 - [Make the player walk](Make-the-player-walk)
+- [Surf and ride a bike](Surf-and-ride-a-bike)
 - [Change the player's look](Change-the-player-look)
 - [Add a follower](Add-a-follower)
 - [Set up day and night](Set-up-day-and-night)

@@ -301,6 +301,12 @@ var reflections: WgReflectionsService:
 	set(_value):
 		_refuse_replace(&"reflections")
 
+var ride: WgRideService:
+	get:
+		return services.ride
+	set(_value):
+		_refuse_replace(&"ride")
+
 var zones: WgZonesService:
 	get:
 		return services.zones
@@ -492,6 +498,7 @@ func _process(delta: float) -> void:
 	berries.advance(delta)
 	grass.advance(delta)
 	footprints.advance(delta)
+	ride.advance(delta)
 	reflections.advance(delta)
 	audio.advance(delta)
 	dialogue.repeat_keys(delta)
