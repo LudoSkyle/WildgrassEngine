@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/studio/support/studio_maps_world.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
+const StudioMapRecords := preload("res://addons/wildgrass/studio/studio_map_records.gd")
 const StudioTiled := preload("res://addons/wildgrass/studio/studio_tiled.gd")
 
 ## Tiled's first gid of the animated tileset in the water maps.
@@ -310,6 +311,7 @@ static func _tag_data(tags: TileSetAtlasSource, tag: int) -> TileData:
 
 func test_a_map_is_outside_as_its_zone_lets_the_player_fly_and_warp_out() -> void:
 	assert_bool(_world.import_map().outside).is_false()
+	assert_bool(_importer.records.no_warp_of(1)).is_false()
 	# A map in no zone: inside.
 	assert_bool(_importer.records.outside_of(2)).is_false()
 	var fresh := World.new(self)
@@ -330,12 +332,27 @@ func test_a_map_is_outside_as_its_zone_lets_the_player_fly_and_warp_out() -> voi
 	)
 	# Asked first, the zones read.
 	assert_bool(fresh.importer.records.outside_of(2)).is_true()
-	assert_bool(fresh.import_map().outside).is_false()
+	(
+		assert_bool(
+			(
+				StudioMapRecords
+				. new(fresh.importer.records.data_folder, [] as Array[String])
+				. no_warp_of(1)
+			)
+		)
+		. is_true()
+	)
+	# No warp out of the snowfield: the meta switches 20 and 21 read.
+	var snowfield := fresh.import_map()
+	assert_bool(snowfield.outside).is_false()
+	assert_bool(snowfield.get_meta(StudioMaps.NO_WARP, false)).is_true()
 	fresh.importer.import_map("map002")
 	var route := (
 		(load(fresh.sandbox.root + "maps/map002.tscn") as PackedScene).instantiate() as WgMap
 	)
 	assert_bool(route.outside).is_true()
+	assert_bool(route.has_meta(StudioMaps.NO_WARP)).is_false()
+	assert_bool(fresh.importer.records.no_warp_of(1)).is_true()
 	route.free()
 	fresh.root.free()
 	fresh.cleanup()

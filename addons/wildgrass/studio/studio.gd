@@ -80,7 +80,8 @@ const BATTLE := {
 ## The reference's surfing (feature 36): its common events 9 and 10 start
 ## and end it, 26 climbs a waterfall, 28 crosses a whirlpool; walking into
 ## water starts it too while switch 4 is on; rapids turn the player while
-## switch 54 is; a hole the player falls through runs 8.
+## switch 54 is; a hole the player falls through runs 8. A bike is ridden
+## where one may fly or dig out (switches 20 and 21).
 const RIDE := {
 	"surf_event": 9,
 	"land_event": 10,
@@ -88,6 +89,7 @@ const RIDE := {
 	"surf_on_bump": "switch_4",
 	"current_turns": "switch_54",
 	"hole_event": 8,
+	"bike_condition": "switch_20|switch_21",
 }
 ## The reference's messages write 60 letters a second times their speed, 1
 ## to 3, the third at first.
@@ -613,7 +615,7 @@ func install(services: WgServices) -> void:
 	services.zones.add_source(_zones.read, _zones.ids)
 	services.ribbons.add_source(_ribbons.read, _ribbons.ids)
 	_hold_gender(services.story, services.trainer)
-	_field_switches.hold(services.story, services.ride)
+	_field_switches.hold(services)
 	_add_translations()
 
 

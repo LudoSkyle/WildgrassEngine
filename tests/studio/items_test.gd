@@ -348,13 +348,14 @@ func test_studio_s_event_items_start_their_common_event_on_the_reference_s_condi
 			+ "faces:system_tag=rapids_up|faces:system_tag=rapids_down"
 		)
 	)
-	# On the bike, outdoors or in a cave, as the reference reads it.
+	# On the bike, outdoors or in a cave, as the reference reads it; 20 and
+	# 21 are the map's (`field_switches_test.gd`), off with none shown.
 	var bike: String = _world.items.item(&"bike").data["condition"]
 	assert_bool(_world.story.check(bike)).is_false()
-	for on: StringName in [&"switch_23", &"switch_20", &"switch_21"]:
-		_world.story.set_flag(on)
-		assert_bool(_world.story.check(bike)).override_failure_message(on).is_true()
-		_world.story.clear_flag(on)
+	_world.story.set_flag(&"switch_23")
+	assert_bool(_world.story.check(bike)).is_true()
+	_world.story.clear_flag(&"switch_23")
+	assert_bool(_world.story.check(bike)).is_false()
 
 
 func test_a_berry_s_growth_and_yields_and_studio_s_watering_can_are_the_engine_s() -> void:

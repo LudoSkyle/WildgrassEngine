@@ -25,6 +25,8 @@ var _zones: Dictionary[int, StringName] = {}
 var _zone_groups: Dictionary[int, Array] = {}
 ## The maps whose zone is outside.
 var _outside: Dictionary[int, bool] = {}
+## The maps whose zone no one warps out of (`isWarpDisallowed`).
+var _no_warp: Dictionary[int, bool] = {}
 ## The dbSymbol of each map id; the project's map links, by id.
 var _symbols: Dictionary[int, String] = {}
 var _map_links: Array[Dictionary] = []
@@ -120,6 +122,7 @@ func zone_of(map_id: int) -> StringName:
 					_outside[int(listed)] = (
 						zone.get("isFlyAllowed") == true and zone.get("isWarpDisallowed") != true
 					)
+					_no_warp[int(listed)] = zone.get("isWarpDisallowed") == true
 					_zone_groups[int(listed)] = (
 						(zone.get("wildGroups", []) as Array).map(
 							func(group: Variant) -> StringName: return StringName(str(group))
@@ -135,6 +138,13 @@ func zone_of(map_id: int) -> StringName:
 func outside_of(map_id: int) -> bool:
 	zone_of(map_id)
 	return _outside.get(map_id, false)
+
+
+## Whether no one warps out of map `map_id` (its zone's
+## `isWarpDisallowed`): no flying, digging or Escape Rope from it.
+func no_warp_of(map_id: int) -> bool:
+	zone_of(map_id)
+	return _no_warp.get(map_id, false)
 
 
 ## The wild encounters of map `map_id` (feature 31): its zone's groups, in

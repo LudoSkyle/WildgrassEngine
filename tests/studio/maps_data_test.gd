@@ -155,7 +155,9 @@ func test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept() -> 
 			"land_event": 10.0,
 			"water_events": {"waterfall": 26.0, "whirlpool": 28.0},
 			"surf_on_bump": "switch_4",
-			"current_turns": "switch_54"
+			"current_turns": "switch_54",
+			"hole_event": 8.0,
+			"bike_condition": "switch_20|switch_21"
 		}
 	)
 

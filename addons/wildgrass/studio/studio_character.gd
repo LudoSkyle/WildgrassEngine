@@ -445,6 +445,17 @@ func leave_acro_bike_state() -> void:
 	leave_cycling_state()
 
 
+## Before flying, an Escape Rope or Teleport: the player back on the
+## ground, no more held on its bike, which it keeps. Surfing ends where the
+## warp lands it.
+func fly_reset_attributes() -> void:
+	var ride := _player_ride()
+	if ride == null:
+		return
+	walker.level = 0
+	ride.held = false
+
+
 ## The ride, when this character is the player; else null.
 func _player_ride() -> WgRideService:
 	var events: WgEventsService = _events.get_ref()

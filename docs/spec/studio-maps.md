@@ -333,14 +333,16 @@ Tests: `tests/studio/maps_test.gd::test_the_water_tags_are_water_a_waterfall_and
 The reference's common events start and end surfing (9, 10), climb a
 waterfall (26) and cross a whirlpool (28); walking into water starts it
 while switch 4 is on; the rapids turn the player while switch 54 is; the
-player falls through a hole with 8. The
+player falls through a hole with 8; a bike is ridden where switch 20 or
+21 holds. The
 Studio layer gives them as the `ride` config;
 the import writes them into `ride.json`, its other fields kept. A ball
 reading whether the player surfs reads the ride (`ride:surf`).
 
 - **Given** the layer installed, **then** the `ride` config's events are
   9, 10, {waterfall: 26, whirlpool: 28}, `surf_on_bump` `switch_4`,
-  `current_turns` `switch_54`, `hole_event` 8; the
+  `current_turns` `switch_54`, `hole_event` 8, `bike_condition`
+  `switch_20|switch_21`; the
   battles' `surfing_condition` is `ride:surf`.
 - **Given** a game's `ride.json` with its paces and event 3, **when**
   imported, **then** its paces stay and the events are Studio's.
@@ -367,3 +369,16 @@ tags' atlas, `hole`.
 
 Tests: `tests/studio/maps_test.gd::test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_and_its_hole`,
 `tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`
+
+### SMP-033 A map no one warps out of carries it
+
+A Studio zone may forbid warping out of its maps (`isWarpDisallowed`):
+no flying, digging or Escape Rope from them, and switches 20 and 21 off.
+The import marks such a map's scene with the meta `studio_no_warp`; other
+maps carry none, so a map imported twice is the same file.
+
+- **Given** a zone the player may fly from but not warp out of, **when**
+  its map is imported, **then** it is inside and carries the meta; a map
+  of a zone with warps allowed carries none.
+
+Tests: `tests/studio/maps_test.gd::test_a_map_is_outside_as_its_zone_lets_the_player_fly_and_warp_out`
