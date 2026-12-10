@@ -2493,6 +2493,72 @@ msgstr "{type} type was added to the opposing {pokemon}!"
 msgid "wg.battle.no_effect_at_all"
 msgstr "But it had no effect!"
 
+msgid "wg.battle.rainbow"
+msgstr "A rainbow appeared in the sky on your team's side!"
+
+msgid "wg.battle.rainbow.foe"
+msgstr "A rainbow appeared in the sky on the opposing team's side!"
+
+msgid "wg.battle.rainbow.ended"
+msgstr "The rainbow on your team's side disappeared!"
+
+msgid "wg.battle.rainbow.ended.foe"
+msgstr "The rainbow on the opposing team's side disappeared!"
+
+msgid "wg.battle.sea_of_fire"
+msgstr "A sea of fire enveloped your team!"
+
+msgid "wg.battle.sea_of_fire.foe"
+msgstr "A sea of fire enveloped the opposing team!"
+
+msgid "wg.battle.sea_of_fire.ended"
+msgstr "The sea of fire around your team disappeared!"
+
+msgid "wg.battle.sea_of_fire.ended.foe"
+msgstr "The sea of fire around the opposing team disappeared!"
+
+msgid "wg.battle.swamp"
+msgstr "A swamp enveloped your team!"
+
+msgid "wg.battle.swamp.foe"
+msgstr "A swamp enveloped the opposing team!"
+
+msgid "wg.battle.swamp.ended"
+msgstr "The swamp around your team disappeared!"
+
+msgid "wg.battle.swamp.ended.foe"
+msgstr "The swamp around the opposing team disappeared!"
+
+msgid "wg.battle.pledge.joined"
+msgstr "The two moves have become one! It's a combined move!"
+
+msgid "wg.battle.pledge.waiting"
+msgstr "{pokemon} is waiting for {other}'s move..."
+
+msgid "wg.battle.pledge.waiting.wild"
+msgstr "The wild {pokemon} is waiting for the wild {other}'s move..."
+
+msgid "wg.battle.pledge.waiting.foe"
+msgstr "The opposing {pokemon} is waiting for the opposing {other}'s move..."
+
+msgid "wg.battle.telepathy"
+msgstr "{pokemon} avoids attacks by its ally Pokémon!"
+
+msgid "wg.battle.telepathy.wild"
+msgstr "The wild {pokemon} avoids attacks by its ally Pokémon!"
+
+msgid "wg.battle.telepathy.foe"
+msgstr "The opposing {pokemon} avoids attacks by its ally Pokémon!"
+
+msgid "wg.battle.sea_of_fire.hurt"
+msgstr "{pokemon} is hurt by the sea of fire!"
+
+msgid "wg.battle.sea_of_fire.hurt.wild"
+msgstr "The wild {pokemon} is hurt by the sea of fire!"
+
+msgid "wg.battle.sea_of_fire.hurt.foe"
+msgstr "The opposing {pokemon} is hurt by the sea of fire!"
+
 msgid "wg.battle.reflect"
 msgstr "Reflect raised your team's Defense!"
 

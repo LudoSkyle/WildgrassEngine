@@ -75,6 +75,8 @@ const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.endured": "100019:514",
 	"wg.battle.center_of_attention": "100019:670",
 	"wg.battle.helping_hand": "100019:1050",
+	"wg.battle.telepathy": "100019:469",
+	"wg.battle.sea_of_fire.hurt": "100019:1162",
 	"wg.battle.quick_guard": "100019:800",
 	"wg.battle.wide_guard": "100019:797",
 	"wg.battle.hurt_by": "100019:372",
@@ -147,8 +149,9 @@ const STOLE_LINES: Dictionary[String, String] = {
 	"wg.battle.stole.wild": "100019:1066",
 	"wg.battle.stole.foe": "100019:1068",
 }
-## The keys about no Pokémon or the player's only, Struggle's name, and
-## the screen's words.
+## The keys about no Pokémon or the player's only, Struggle's name, the
+## screen's words, and those whose three lines are not in a row (a Pledge
+## waiting: 1152, 1156, 1158).
 const OTHERS: Dictionary[String, String] = {
 	"wg.battle.go": "100018:12",
 	"wg.battle.go.in_charge": "100018:22",
@@ -216,6 +219,22 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.reflect.foe": "100018:131",
 	"wg.battle.reflect.ended": "100018:132",
 	"wg.battle.reflect.ended.foe": "100018:133",
+	"wg.battle.rainbow": "100018:170",
+	"wg.battle.rainbow.foe": "100018:171",
+	"wg.battle.rainbow.ended": "100018:172",
+	"wg.battle.rainbow.ended.foe": "100018:173",
+	"wg.battle.sea_of_fire": "100018:174",
+	"wg.battle.sea_of_fire.foe": "100018:175",
+	"wg.battle.sea_of_fire.ended": "100018:176",
+	"wg.battle.sea_of_fire.ended.foe": "100018:177",
+	"wg.battle.swamp": "100018:178",
+	"wg.battle.swamp.foe": "100018:179",
+	"wg.battle.swamp.ended": "100018:180",
+	"wg.battle.swamp.ended.foe": "100018:181",
+	"wg.battle.pledge.joined": "100018:193",
+	"wg.battle.pledge.waiting": "100019:1152",
+	"wg.battle.pledge.waiting.wild": "100019:1156",
+	"wg.battle.pledge.waiting.foe": "100019:1158",
 	"wg.battle.light_screen": "100018:134",
 	"wg.battle.light_screen.foe": "100018:135",
 	"wg.battle.light_screen.ended": "100018:136",
@@ -354,7 +373,11 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"0109(0001)": "item", "ITEM2(0001)": "item"}
 		elif key in ["wg.battle.caught", "wg.battle.dex_added", "wg.battle.nickname"]:
 			all[key] = {"PKNAME(0000)": "pokemon"}
-		elif key == "wg.battle.go.two" or key.begins_with("wg.battle.helping_hand"):
+		elif (
+			key == "wg.battle.go.two"
+			or key.begins_with("wg.battle.helping_hand")
+			or key.begins_with("wg.battle.pledge.waiting")
+		):
 			all[key] = {"PKNICK(0000)": "pokemon", "PKNICK(0001)": "other"}
 		elif key == "wg.battle.hit_times":
 			all[key] = {"NUM1(0000)": "count", "NUMBRNCH(0000)": "plural"}

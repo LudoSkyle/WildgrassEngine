@@ -1,64 +1,23 @@
 # Battles: what is left
 
-Steps 1 to 7 are built and stated in the spec ([Battles](../spec/battles.md) and the pages it links); the original design is [archived](archive/33-battles.md).
+Steps 1 to 8 are built and stated in the spec ([Battles](../spec/battles.md) and the pages it links); the original design is [archived](archive/33-battles.md).
 
-Four steps are left, one PR each, in this order:
+Three steps are left, one PR each, in this order:
 
 | # | Step | The sample after it |
 |---|---|---|
-| 8 | **Doubles**: two against two, targets, an ally, two trainers, two wild Pokémon | the arena's double battles, the two wild double groups |
 | 9 | **Studio's look of the battle**: the sample's pictures and positions, its transitions, its experience screen | the battle looks as in Studio |
 | 10 | **Studio's trainers and the battle words**: the trainers imported, the scripts' battle words, the sample's battle scripts, common event 3's Nuzlocke branch | every battle of the sample starts as in Studio |
 | 11 | **Mega Evolution and battle scripts**: the Mega Bracelet, Palbolsky's script, the arena's level cap | the arena's last battles |
-
-## Step 8: doubles
-
-What the sample fights two at a time:
-- 2 of the route's 26 wild groups;
-- an event's two bugs together;
-- the arena: a lone trainer fighting double, two trainers, an ally
-  against one or two.
-
-The battle:
-- Two battlers a side, each choosing; targets chosen among the foes and
-  the ally, as each move's `target` says.
-- One order for a turn, as today: switches, items, Mega Evolution (step
-  11), then moves by priority and speed, a tie drawn.
-- **Wild doubles**: `start_wild` reads `others` from the encounter
-  (feature 31); today it fights the first only. The others are seen in
-  the Pokédex once the battle shows them.
-- **Trainers**: `WgTrainer` gets `double` (a lone trainer fighting two at
-  a time); `WgBattleSetup.trainers` holds two; an allied trainer fights
-  beside the player.
-- **The AI**, level 5 and up, chooses the target (`target` in the
-  `battle` config's `ai_levels`, already listed, read by nothing yet).
-- **The bag**:
-  - a ball against two foes is refused (Studio's `20:50`);
-  - an item leaves the bag when chosen; it is given back when the
-    second battler's choice is cancelled, as the reference's.
-- **What waits for doubles today**:
-  - Follow Me redirects moves (a single battle: it fails, `failing`);
-  - the combined Pledges (a single battle: a special move of 80, as
-    `basic`);
-  - Heal Pulse heals an ally (a single battle: the foe);
-  - Telepathy guards against an ally's moves; Plus and Minus;
-  - a move's added effect on its user (`self_stat`, `self_status`) comes
-    once if one target's draw works, so on several targets its chance
-    grows (1 − (1 − p)ⁿ): look at it again.
-- **Words**: the Studio layer's trainer lines take their singular (the
-  trainer is one); two trainers take the plural.
-- **Later**: a wild battle beside an ally (the reference turns it on with
-  a game variable naming the ally); today an ally fights in a trainer's
-  battle only.
 
 ## Step 9: Studio's look of the battle
 
 The engine's look stays the main games' single screen (decision 5). Step
 9 brings Studio's, its pictures read from the sample:
 - **The reference's places**: the message box (y 188–240) covers the
-  player's bar (y 198) and its menu, so the bar is hidden while the
-  player chooses (its HP with the Y key), and "What will {pokemon} do?"
-  is not said.
+  player's bar (y 198) and its menu, and "What will {pokemon} do?" is not
+  said. The bars hidden while the player chooses, shown with the Y key,
+  are built (step 8).
 - **The transitions**: Studio's sheets, the wild one's (three white and
   three black flashes, with its picture sheet) and the trainer's slide;
   a game's own through `wildgrass/screens/battle_transition`.
@@ -122,8 +81,11 @@ The engine's look stays the main games' single screen (decision 5). Step
   nothing back to the party.
 - The sample: the arena's last battles.
 
-## Left from steps 1 to 7
+## Left from steps 1 to 8
 
+- **A wild battle beside an ally**: the reference turns it on with a game
+  variable naming the ally; today an ally fights in a trainer's battle
+  only.
 - **`foe_fled`**: a result for a wild Pokémon that runs away; and a
   `sound` event kind.
 - **A frozen Pokémon hit by a Fire move thaws**, as the main games (the
@@ -138,7 +100,7 @@ The engine's look stays the main games' single screen (decision 5). Step
 
 ## Waiting on moves and effects of other features
 
-What step 1 to 7's effects will do once these come:
+What step 1 to 8's effects will do once these come:
 - Substitute: Intimidate skips a foe behind one; Life Orb's recoil after
   hitting one.
 - Attract and Taunt: Oblivious's cures after an action.

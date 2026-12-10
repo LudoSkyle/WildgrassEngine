@@ -3,8 +3,8 @@ extends GdUnitTestSuite
 # A double battle's words in a Studio project (feature 33, step 8): two wild
 # Pokémon appearing, the player's two sent out, a lone trainer's two, two
 # trainers challenging and beaten, the player's beside an ally, a ball
-# refused, a switch already chosen, Follow Me and Helping Hand; Studio's
-# lines, a trainer said for one in French.
+# refused, a switch already chosen, Follow Me, Helping Hand, the Pledges
+# and Telepathy; Studio's lines, a trainer said for one in French.
 
 const EngineWords := preload("res://tests/support/engine_words.gd")
 const World := preload("res://tests/support/walking_world.gd")
@@ -194,3 +194,78 @@ func test_follow_me_and_helping_hand_say_studio_s_lines() -> void:
 		_world.texts.language = ["en", "fr"][language]
 		for key: String in expected:
 			assert_str(_world.texts.label(key, values)).is_equal(expected[key][language])
+
+
+func test_the_pledges_and_telepathy_say_studio_s_lines() -> void:
+	_write(
+		100018,
+		{
+			170:
+			[
+				"A rainbow appeared in the sky on your team’s side!",
+				"Un arc-en-ciel apparaît au-dessus de votre équipe !"
+			],
+			193:
+			[
+				"The two moves have become one! It’s a combined move!",
+				"Les deux capacités se sont combinées !"
+			],
+		},
+		200
+	)
+	var waiting := "is waiting for [VAR PKNICK(0001)]’s move..."
+	_write(
+		100019,
+		{
+			469:
+			[
+				"[VAR PKNICK(0000)] avoids attacks by its ally Pokémon!",
+				"[VAR PKNICK(0000)] ne peut pas être attaqué par ses alliés !"
+			],
+			1152:
+			["[VAR PKNICK(0000)] %s" % waiting, "[VAR PKNICK(0000)] attend [VAR PKNICK(0001)]…"],
+			1156: ["The wild [VAR PKNICK(0000)] %s" % waiting, "x"],
+			1158: ["The opposing [VAR PKNICK(0000)] %s" % waiting, "x"],
+			1162:
+			[
+				"[VAR PKNICK(0000)] is hurt by the sea of fire!",
+				"[VAR PKNICK(0000)] est plongé dans un océan de feu !"
+			],
+		},
+		1170
+	)
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var values := {"pokemon": "Pikachu", "other": "Évoli"}
+	var expected := {
+		"wg.battle.rainbow":
+		[
+			"A rainbow appeared in the sky on your team’s side!",
+			"Un arc-en-ciel apparaît au-dessus de votre équipe !"
+		],
+		"wg.battle.pledge.joined":
+		[
+			"The two moves have become one! It’s a combined move!",
+			"Les deux capacités se sont combinées !"
+		],
+		"wg.battle.telepathy":
+		[
+			"Pikachu avoids attacks by its ally Pokémon!",
+			"Pikachu ne peut pas être attaqué par ses alliés !"
+		],
+		"wg.battle.pledge.waiting":
+		["Pikachu is waiting for Évoli’s move...", "Pikachu attend Évoli…"],
+		"wg.battle.sea_of_fire.hurt":
+		["Pikachu is hurt by the sea of fire!", "Pikachu est plongé dans un océan de feu !"],
+	}
+	for language: int in 2:
+		_world.texts.language = ["en", "fr"][language]
+		for key: String in expected:
+			assert_str(_world.texts.label(key, values)).is_equal(expected[key][language])
+	_world.texts.language = "en"
+	assert_str(_world.texts.label("wg.battle.pledge.waiting.wild", values)).is_equal(
+		"The wild Pikachu is waiting for Évoli’s move..."
+	)
+	assert_str(_world.texts.label("wg.battle.pledge.waiting.foe", values)).is_equal(
+		"The opposing Pikachu is waiting for Évoli’s move..."
+	)

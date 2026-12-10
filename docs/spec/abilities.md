@@ -471,6 +471,15 @@ Its own Heavy Slam counts it.
 
 Tests: `tests/battle/abilities_power_test.gd::test_heavy_metal_doubles_its_weight_but_for_a_mold_breaker`
 
+### ABL-067 Plus and Minus raise the Sp. Atk by half while the ally on the field has Plus or Minus
+
+A foe's raises nothing.
+
+- **Given** Plus beside Minus, **when** its Sp. Atk is read, **then**
+  ×1.5; beside no Plus nor Minus, ×1.
+
+Tests: `tests/battle/double_pledges_test.gd::test_plus_and_minus_raise_each_other_s_special_attack`
+
 ## The order and the accuracy
 
 ### ABL-048 Swift Swim in the rain, Chlorophyll in the sun and Sand Rush in a sandstorm double the Speed

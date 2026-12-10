@@ -60,6 +60,9 @@ var last_battle_turn := -1
 var came_out := -1
 ## Its action this turn: 0 first; -1 none planned or done.
 var attack_order := -1
+## The move it plans to use this turn (a Pledge waits for its ally's);
+## null: none, or it came out since.
+var planned_move: WgMove
 ## It has acted this turn.
 var acted := false
 ## The foe's HP share when it came out: its recall's words.

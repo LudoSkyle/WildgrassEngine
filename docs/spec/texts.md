@@ -631,6 +631,22 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.reflect.foe` | Reflect raised the opposing team's Defense! | `100018:131` |
 | `wg.battle.reflect.ended` | Your team's Reflect wore off! | `100018:132` |
 | `wg.battle.reflect.ended.foe` | The opposing team's Reflect wore off! | `100018:133` |
+| `wg.battle.rainbow` | A rainbow appeared in the sky on your team's side! | `100018:170` |
+| `wg.battle.rainbow.foe` | A rainbow appeared in the sky on the opposing team's side! | `100018:171` |
+| `wg.battle.rainbow.ended` | The rainbow on your team's side disappeared! | `100018:172` |
+| `wg.battle.rainbow.ended.foe` | The rainbow on the opposing team's side disappeared! | `100018:173` |
+| `wg.battle.sea_of_fire` | A sea of fire enveloped your team! | `100018:174` |
+| `wg.battle.sea_of_fire.foe` | A sea of fire enveloped the opposing team! | `100018:175` |
+| `wg.battle.sea_of_fire.ended` | The sea of fire around your team disappeared! | `100018:176` |
+| `wg.battle.sea_of_fire.ended.foe` | The sea of fire around the opposing team disappeared! | `100018:177` |
+| `wg.battle.swamp` | A swamp enveloped your team! | `100018:178` |
+| `wg.battle.swamp.foe` | A swamp enveloped the opposing team! | `100018:179` |
+| `wg.battle.swamp.ended` | The swamp around your team disappeared! | `100018:180` |
+| `wg.battle.swamp.ended.foe` | The swamp around the opposing team disappeared! | `100018:181` |
+| `wg.battle.pledge.joined` | The two moves have become one! It's a combined move! | `100018:193` |
+| `wg.battle.pledge.waiting` | {pokemon} is waiting for {other}'s move... | `100019:1152` |
+| `wg.battle.pledge.waiting.wild` | The wild {pokemon} is waiting for the wild {other}'s move... | `100019:1156` |
+| `wg.battle.pledge.waiting.foe` | The opposing {pokemon} is waiting for the opposing {other}'s move... | `100019:1158` |
 | `wg.battle.light_screen` | Light Screen raised your team's Special Defense! | `100018:134` |
 | `wg.battle.light_screen.foe` | Light Screen raised the opposing team's Special Defense! | `100018:135` |
 | `wg.battle.light_screen.ended` | Your team's Light Screen wore off! | `100018:136` |
@@ -755,6 +771,8 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.endured` | {pokemon} endured the hit! | `100019:514` |
 | `wg.battle.center_of_attention` | {pokemon} became the center of attention! | `100019:670` |
 | `wg.battle.helping_hand` | {pokemon} is ready to help {other}! | `100019:1050` |
+| `wg.battle.telepathy` | {pokemon} avoids attacks by its ally Pokémon! | `100019:469` |
+| `wg.battle.sea_of_fire.hurt` | {pokemon} is hurt by the sea of fire! | `100019:1162` |
 | `wg.battle.quick_guard` | Quick Guard protected {pokemon}! | `100019:800` |
 | `wg.battle.wide_guard` | Wide Guard protected {pokemon}! | `100019:797` |
 | `wg.battle.hurt_by` | {pokemon} is hurt by {move}! | `100019:372` |
