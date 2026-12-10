@@ -15,15 +15,14 @@ Three steps are left, one PR each, in this order:
 The engine's look stays the main games' single screen (decision 5). Step
 9 brings Studio's, its pictures read from the sample. Built:
 `WgStudioBattleScreen` draws the box, the bars (the EXP gauge across its
-88 pixels) and the four buttons as the reference's, "What will
-{pokemon} do?" unsaid (Studio screens' page, SSC-090 to 094); its
+88 pixels), the four buttons, the moves and a double's targets as the
+reference's, "What will {pokemon} do?" unsaid (Studio screens' page,
+SSC-090 to 096); its
 setting goes in the import's message and the wiki's table once nothing
 of the engine's look is left in it. Left:
-- **The moves and the targets**: Studio's skill and target choices
-  (`battle/attaque`, `types`, `pp_box`, `target_bar_*`); the engine's
-  labels until then.
-- **The buttons' way out** (0.1 s to the right) and **the Y and X
-  buttons** (`battle/button_y`, `button_x`, with the last item).
+- **The buttons' and the moves' way out** (0.1 s to the right) and
+  **the Y and X buttons** (`battle/button_y`, `button_x`, with the last
+  item).
 - **The bars' slides** (0.2 s in and out) and **the box's fade**.
 - **The transitions**: Studio's sheets, the wild one's (three white and
   three black flashes, with its picture sheet) and the trainer's slide;

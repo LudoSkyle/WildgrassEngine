@@ -9,12 +9,16 @@ const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const Bar := preload("res://addons/wildgrass/studio/look/studio_battle_bar.gd")
 const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
+const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
+const BitmapFont := preload("res://tests/support/studio_bitmap_font.gd")
 
 const SCENE := "res://addons/wildgrass/studio/look/studio_battle_screen.tscn"
 
 var _world: World
 ## What the screen showed, by moment.
 var _seen := {}
+## An icon of a single drawing.
+var _icon: Texture2D
 
 
 func before_test() -> void:
@@ -37,6 +41,12 @@ func before_test() -> void:
 		["battlebar_gender", 21, 10],
 		["statutsen", 25, 100],
 		["shiny", 9, 9],
+		["battle/types", 120, 513],
+		["battle/pp_box", 49, 72],
+		["battle/background", 320, 240],
+		["battle/target_bar_enemy", 131, 53],
+		["battle/target_bar_ally", 131, 53],
+		["battle/target_bar_player", 131, 53],
 	]:
 		var path := folder + "%s.png" % picture[0]
 		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
@@ -86,14 +96,17 @@ func _picture(picture_name: String) -> Texture2D:
 	return Look.picture(_look(), _look().interface_folder, picture_name)
 
 
-## The screen opened on a wild battle against a level 5 Flamon, run until
+## The screen opened on a wild battle against a level 5 Flamon (and
+## `second` in a double), the player's first knowing `known`, run until
 ## the player chooses.
-func _choosing(double := false) -> WgStudioBattleScreen:
-	_world.add_party([_world.make(&"plainmon", [&"tackle"], 30)])
+func _choosing(
+	double := false, known: Array = [&"tackle"], second := &"birdmon"
+) -> WgStudioBattleScreen:
+	_world.add_party([_world.make(&"plainmon", known, 30)])
 	var foes := [_world.make(&"flamon", [&"tackle"], 5)]
 	if double:
 		_world.add_party([_world.make(&"aquamon", [&"tackle"], 30)])
-		foes.append(_world.make(&"birdmon", [&"tackle"], 5))
+		foes.append(_world.make(second, [&"tackle"], 5))
 	var battle := _world.battle(_world.party.all(), foes)
 	battle.setup.double = double
 	battle.config.critical_rates.assign([0])
@@ -414,6 +427,7 @@ func test_the_importer_copies_the_battle_screen_s_pictures() -> void:
 				"actions_en.png",
 				"actions_fr.png",
 				"arrow.png",
+				"background.png",
 				"ball.png",
 				"bars_exp.png",
 				"bars_hp.png",
@@ -423,6 +437,11 @@ func test_the_importer_copies_the_battle_screen_s_pictures() -> void:
 				"battlebar_enemy.png",
 				"battlebar_exp.png",
 				"battlebar_fr.png",
+				"pp_box.png",
+				"target_bar_ally.png",
+				"target_bar_enemy.png",
+				"target_bar_player.png",
+				"types.png",
 			]
 		)
 	)
@@ -433,19 +452,6 @@ func test_without_studio_s_message_box_skin_the_window_is_empty() -> void:
 	var screen := _choosing()
 	var window := screen.get_node(screen.message).get_node(^"Window") as Panel
 	assert_object(window.get_theme_stylebox(&"panel")).is_instanceof(StyleBoxEmpty)
-
-
-func test_the_moves_keep_the_engine_s_cursor_beside_the_move() -> void:
-	var screen := _choosing()
-	_world.press("ui_accept")
-	assert_str(screen.phase).is_equal(&"moves")
-	screen._show_cursor(screen.move_cursor, screen.move_labels, 3)
-	var cursor := screen.get_node(screen.move_cursor) as Control
-	var label := screen.get_node(screen.move_labels[3]) as Control
-	assert_that(cursor.position).is_equal(label.position - Vector2(cursor.size.x, 0))
-	assert_that((screen.get_node(screen.menu_cursor) as Control).position).is_equal(
-		Vector2(162, 178 - 188)
-	)
 
 
 func test_the_message_s_shadow_follows_its_letters() -> void:
@@ -467,3 +473,248 @@ func test_the_message_s_shadow_follows_its_letters() -> void:
 	assert_array(seen).is_not_empty()
 	for each: Array in seen:
 		assert_array(each).is_equal([true, each[2], each[2]])
+
+
+## Font 0 a bitmap font whose letters' widths are known: a text's width
+## seen, a centred one centred by its ink.
+func _with_font() -> void:
+	var look := _look()
+	var path := look.fonts_folder.path_join(str(look.fonts["0"]["file"]))
+	look.built["font %s %d" % [path, Look.font_size(look, "0")]] = BitmapFont.make()
+
+
+func _buttons(screen: WgStudioBattleScreen, paths: Array[NodePath]) -> Array:
+	return paths.map(func(path: NodePath) -> TextureRect: return screen.get_node(path))
+
+
+func _alphas(buttons: Array) -> Array:
+	return buttons.map(func(button: TextureRect) -> int: return roundi(button.modulate.a * 255))
+
+
+func _texts(buttons: Array) -> Array:
+	return buttons.map(func(button: TextureRect) -> String: return _text_of(button, "Name"))
+
+
+func _text_of(button: Node, part: String) -> String:
+	return (button.get_node(part) as Label).text
+
+
+func _region(rect: TextureRect) -> Rect2:
+	return (rect.texture as AtlasTexture).region
+
+
+func test_the_moves_slide_in_on_their_types_rows_from_the_bottom_the_chosen_lit_aside() -> void:
+	_with_font()
+	var screen := _choosing(false, [&"tackle", &"ember", &"water_gun"])
+	var own := screen._choosing
+	own.moves[1].pp = 0
+	own.moves[2].pp = own.moves[2].max_pp / 2
+	_world.press("ui_accept")
+	assert_str(screen.phase).is_equal(&"moves")
+	var arrow := screen.get_node(screen.move_cursor) as TextureRect
+	assert_that(arrow.global_position).is_equal(Vector2(178, 159))
+	var buttons := _buttons(screen, screen.move_labels)
+	assert_array(_alphas(buttons.slice(0, 3))).is_equal([255, 204, 204])
+	var panel := screen.get_node(screen.moves_panel) as Control
+	screen.advance(0.0)
+	assert_that(panel.position.x).is_equal(320.0)
+	screen.advance(0.05)
+	assert_that(panel.position.x).is_equal(160.0)
+	screen.advance(0.05)
+	assert_that(panel.position.x).is_equal(0.0)
+	(
+		assert_array(buttons.map(func(button: TextureRect) -> bool: return button.visible))
+		. is_equal([true, true, true, false])
+	)
+	(
+		assert_array(
+			buttons.slice(0, 3).map(
+				func(button: TextureRect) -> Vector2: return button.global_position
+			)
+		)
+		. is_equal([Vector2(188, 153), Vector2(198, 182), Vector2(198, 211)])
+	)
+	assert_array(_alphas(buttons.slice(0, 3))).is_equal([255, 204, 204])
+	assert_array(_texts(buttons.slice(0, 3))).is_equal(["Tackle", "Ember", "Water Gun"])
+	var written := (buttons[0] as Node).get_node(^"Name") as Label
+	assert_that(written.position.x).is_equal(28.0)
+	assert_str((written.get_node(^"Shadow10") as Label).text).is_equal("Tackle")
+	assert_int(written.get_theme_color(&"font_color").r8).is_equal(
+		Image.load_from_file(_world.sandbox.root + "skins/_colors.png").get_pixel(10, 1).r8
+	)
+	var types := _picture("battle/types")
+	for index in 3:
+		var cell := (buttons[index] as TextureRect).texture as AtlasTexture
+		assert_object(cell.atlas).is_same(types)
+		assert_that(cell.region).is_equal(Rect2(0, 27 * (index + 1), 120, 27))
+	var info := screen.get_node(screen.move_info) as TextureRect
+	assert_that(info.global_position).is_equal(Vector2(122, 214))
+	assert_that(_region(info)).is_equal(Rect2(0, 48, 49, 24))
+	var most := own.moves[0].max_pp
+	assert_str(_text_of(info, "Pp")).is_equal("%d / %d" % [most, most])
+	# Centred on x 146, 4 down: its font's line 2 above a name's, 6 down.
+	var pp := info.get_node(^"Pp") as Label
+	var ink := Text.width_of(_look(), pp.text)
+	assert_int(ink).is_greater(0)
+	assert_that(pp.global_position.x).is_equal(146.0 + floori(-ink / 2.0))
+	assert_that(pp.position.y).is_equal(written.position.y - 2)
+	assert_str((pp.get_node(^"Shadow10") as Label).text).is_equal(pp.text)
+	assert_that(arrow.global_position).is_equal(Vector2(178, 159))
+	_world.press("ui_down")
+	assert_that(_region(info)).is_equal(Rect2(0, 0, 49, 24))
+	assert_str(_text_of(info, "Pp")).is_equal("0 / %d" % own.moves[1].max_pp)
+	screen.advance(0.06)
+	assert_that(arrow.global_position).is_equal(Vector2(178, 176))
+	assert_array(_alphas(buttons.slice(0, 3))).is_equal([255, 204, 204])
+	screen.advance(0.04)
+	assert_that(arrow.global_position).is_equal(Vector2(178, 188))
+	assert_array(_alphas(buttons.slice(0, 3))).is_equal([204, 255, 204])
+	assert_that((buttons[1] as TextureRect).global_position).is_equal(Vector2(188, 182))
+	assert_that((buttons[0] as TextureRect).global_position).is_equal(Vector2(198, 153))
+	_world.press("ui_up")
+	_world.press("ui_up")
+	assert_that(_region(info)).is_equal(Rect2(0, 24, 49, 24))
+	screen.advance(0.1)
+	assert_that(arrow.global_position).is_equal(Vector2(178, 217))
+	assert_array(_alphas(buttons.slice(0, 3))).is_equal([204, 204, 255])
+	_world.press("ui_down")
+	assert_int(screen._move_at).is_equal(0)
+
+
+func test_four_moves_fill_the_buttons_a_half_used_one_s_pp_on_the_middle_row() -> void:
+	var screen := _choosing(false, [&"tackle", &"ember", &"water_gun", &"thunder_shock"])
+	var own := screen._choosing
+	own.moves[0].pp = own.moves[0].max_pp / 2 + 1
+	_world.press("ui_accept")
+	screen.advance(0.0)
+	screen.advance(0.1)
+	var buttons := _buttons(screen, screen.move_labels)
+	(
+		assert_array(
+			buttons.map(func(button: TextureRect) -> float: return button.global_position.y)
+		)
+		. is_equal([124.0, 153.0, 182.0, 211.0])
+	)
+	var info := screen.get_node(screen.move_info) as TextureRect
+	assert_that(_region(info)).is_equal(Rect2(0, 48, 49, 24))
+	own.moves[0].pp -= 1
+	own.moves[3].move = &"unknown"
+	screen._show_move(own)
+	assert_that(_region(info)).is_equal(Rect2(0, 24, 49, 24))
+	assert_str(_text_of(buttons[3], "Name")).is_equal("unknown")
+	assert_that(_region(buttons[3])).is_equal(Rect2(0, 0, 120, 27))
+	assert_that((screen.get_node(screen.move_cursor) as Control).global_position).is_equal(
+		Vector2(178, 130)
+	)
+
+
+func test_the_targets_bars_over_the_background_each_saying_the_move_s_efficiency() -> void:
+	_with_font()
+	_icon = ImageTexture.create_from_image(Image.create(32, 32, false, Image.FORMAT_RGBA8))
+	_world.species.find(&"flamon").forms[0].pictures[&"icon"] = (ImageTexture.create_from_image(
+		Image.create(64, 32, false, Image.FORMAT_RGBA8)
+	))
+	_world.species.find(&"mudmon").forms[0].pictures[&"icon"] = _icon
+	var screen := _choosing(true, [&"water_gun", &"thunder_shock"], &"mudmon")
+	_world.press("ui_accept")
+	_world.press("ui_accept")
+	assert_str(screen.phase).is_equal(&"targets")
+	screen.advance(0.0)
+	var background := screen.get_node(screen.targets_panel).get_node(^"Background") as TextureRect
+	assert_object(background.texture).is_same(_picture("battle/background"))
+	assert_that(background.global_position).is_equal(Vector2.ZERO)
+	var bars := _buttons(screen, screen.target_labels)
+	(
+		assert_array(bars.map(func(bar: TextureRect) -> Vector2: return bar.global_position))
+		. is_equal([Vector2(29, 65), Vector2(170, 65), Vector2(19, 123), Vector2(160, 123)])
+	)
+	for at in 4:
+		assert_object((bars[at] as TextureRect).texture).is_same(
+			_picture("battle/target_bar_" + ("enemy" if at < 2 else "player"))
+		)
+	assert_array(_texts(bars)).is_equal(["Flamon", "Mudmon", "Plainmon", "Aquamon"])
+	var reached: Array = bars.map(
+		func(bar: TextureRect) -> bool: return (bar.get_node(^"Efficiency") as Label).visible
+	)
+	assert_array(reached).is_equal([true, true, false, true])
+	var icons: Array = bars.map(func(bar: TextureRect) -> Node: return bar.get_node(^"Icon"))
+	assert_array(_alphas(icons)).is_equal([255, 255, 128, 255])
+	assert_that((icons[0] as TextureRect).position).is_equal(Vector2(1, 1))
+	# Flamon's two drawings side by side: the first; Mudmon's one, itself.
+	assert_that(_region(icons[0])).is_equal(Rect2(0, 0, 32, 32))
+	assert_object((icons[1] as TextureRect).texture).is_same(_icon)
+	var efficiency := (bars[0] as Node).get_node(^"Efficiency") as Label
+	var name_line := (bars[0] as Node).get_node(^"Name") as Label
+	var ink := Text.width_of(_look(), "Super effective")
+	assert_that(efficiency.position).is_equal(
+		Vector2(18 + floori((102 - ink) / 2.0), name_line.position.y + 19)
+	)
+	assert_that(name_line.position.x).is_equal(41.0)
+	assert_str((efficiency.get_node(^"Shadow10") as Label).text).is_equal(efficiency.text)
+	(
+		assert_array(bars.map(func(bar: TextureRect) -> String: return _text_of(bar, "Efficiency")))
+		. is_equal(["Super effective", "Effective", "Effective", "Not very effective"])
+	)
+	var gender := (bars[0] as Node).get_node(^"Gender") as TextureRect
+	var name_width := Text.width_of(_look(), "Flamon")
+	assert_int(name_width).is_greater(0)
+	assert_that(gender.position).is_equal(Vector2(41 + name_width + 5, 16))
+	var flamon := screen.battle.active(1, 0).pokemon
+	assert_that(_region(gender)).is_equal(Rect2(7 * int(flamon.gender), 0, 7, 10))
+	var arrow := screen.get_node(screen.target_cursor) as TextureRect
+	assert_that(arrow.global_position).is_equal(Vector2(19, 77))
+	# A key that is no way: nothing moves, nothing heard.
+	var played := _world.fake_audio.played.size()
+	_world.press("ui_home")
+	assert_int(_world.fake_audio.played.size()).is_equal(played)
+	_world.press("ui_right")
+	screen.advance(0.1)
+	assert_that(arrow.global_position).is_equal(Vector2(89.5, 77).round())
+	screen.advance(0.1)
+	assert_that(arrow.global_position).is_equal(Vector2(160, 77))
+	_world.press("ui_cancel")
+	_world.press("ui_down")
+	_world.press("ui_accept")
+	assert_str(screen.phase).is_equal(&"targets")
+	(
+		assert_array(bars.map(func(bar: TextureRect) -> String: return _text_of(bar, "Efficiency")))
+		. is_equal(["Effective", "No effect", "Effective", "Super effective"])
+	)
+
+
+func test_a_fainted_pokemon_s_bar_stands_alone_an_empty_place_shows_nothing() -> void:
+	var screen := _choosing(true)
+	_world.press("ui_accept")
+	_world.press("ui_accept")
+	assert_str(screen.phase).is_equal(&"targets")
+	var foe := screen.battle.active(1, 1)
+	foe.hp = 0
+	screen._show_targets(screen._find_move(&"tackle"))
+	var bar := screen.get_node(screen.target_labels[1]) as TextureRect
+	assert_object(bar.texture).is_same(_picture("battle/target_bar_enemy"))
+	for part: String in ["Icon", "Name", "Gender", "Efficiency"]:
+		assert_bool((bar.get_node(part) as CanvasItem).visible).is_false()
+	screen.battle.sides[1].erase(foe)
+	screen._show_targets(screen._find_move(&"tackle"))
+	assert_object(bar.texture).is_null()
+
+
+func test_a_partner_trainer_s_pokemon_has_the_ally_s_target_bar() -> void:
+	var screen := _choosing(true)
+	_world.press("ui_accept")
+	_world.press("ui_accept")
+	screen.battle.active(0, 1).trainer_index = 1
+	screen._show_targets(screen._find_move(&"tackle"))
+	assert_object((screen.get_node(screen.target_labels[3]) as TextureRect).texture).is_same(
+		_picture("battle/target_bar_ally")
+	)
+
+
+func test_a_single_move_stays_put_up_or_down() -> void:
+	var screen := _choosing()
+	_world.press("ui_accept")
+	var played := _world.fake_audio.played.size()
+	_world.press("ui_down")
+	_world.press("ui_up")
+	assert_int(_world.fake_audio.played.size()).is_equal(played)
+	assert_int(screen._move_at).is_equal(0)

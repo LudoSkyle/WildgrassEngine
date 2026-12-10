@@ -3,10 +3,11 @@
 ## the reference's code. The message box is Studio's `message_box` window
 ## across the bottom, over the player's bar, gone between messages; the
 ## bars are Studio's, where the reference puts them; the player chooses on
-## the four buttons of `battle/actions_` in the game's language, the others
-## dimmed, the arrow swaying beside the chosen one, nothing said meanwhile
-## ("What will {pokemon} do?" is not). Its pictures come from the look's
-## `interface_folder` (`WgStudioLookConfig`). The moves, the targets, the
+## the four buttons of `battle/actions_` in the game's language, then a
+## move on its type's button (`battle/types`) beside its PP, then a target
+## on Studio's target bars, the arrow swaying beside the chosen one,
+## nothing said meanwhile ("What will {pokemon} do?" is not). Its pictures
+## come from the look's `interface_folder` (`WgStudioLookConfig`). The
 ## ball, the banners and the trainers are still the engine's (step 9 goes
 ## on).
 class_name WgStudioBattleScreen
@@ -15,6 +16,7 @@ extends WgBattleScreen
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Bar := preload("res://addons/wildgrass/studio/look/studio_battle_bar.gd")
+const _Choices := preload("res://addons/wildgrass/studio/look/studio_battle_choices.gd")
 
 ## The message window, the `message_box` skin cut by the reference's
 ## builder for it, across the bottom; its text 16 in and 10 down, two
@@ -34,13 +36,14 @@ const BUTTONS: Array[Vector2] = [
 ]
 const DIMMED := 179.0 / 255.0
 ## The arrow, 10 to the left of the chosen button and 6 down: to a new one
-## in 0.1 s, then 5 pixels to the left in 0.5 s and back, again and again.
+## in 0.1 s (a target in 0.2 s), its button lit then; then 5 pixels to the
+## left in 0.5 s and back, again and again.
 const ARROW_SHIFT := Vector2(-10, 6)
 const ARROW_MOVE := 0.1
 const ARROW_SWAY := 5.0
 const ARROW_SWAY_SECONDS := 0.5
-## The buttons come in from the right edge in 0.1 s, a whole pixel at a
-## time.
+## The buttons and the moves come in from the right edge in 0.1 s, a whole
+## pixel at a time.
 const SLIDE := 0.1
 
 ## The pictures the battle screen draws, read as the game starts.
@@ -58,20 +61,34 @@ const PICTURES: Array[String] = [
 	"battlebar_gender",
 	"statuts",
 	"shiny",
+	"battle/types",
+	"battle/pp_box",
+	"battle/background",
+	"battle/target_bar_enemy",
+	"battle/target_bar_ally",
+	"battle/target_bar_player",
+]
+
+@export_group("Studio texts")
+## A target's line under its name, by the move's efficiency on it: twice
+## or more, none, less than once, else.
+@export var efficiency_texts: Array[String] = [
+	"wg.battle.target.super_effective",
+	"wg.battle.target.no_effect",
+	"wg.battle.target.not_very_effective",
+	"wg.battle.target.effective",
 ]
 
 var look: WgStudioLookConfig
 
 var _frame: _Frame
 var _buttons: Array[TextureRect] = []
-var _cursor: TextureRect
-var _cursor_from := Vector2.ZERO
-var _cursor_to := Vector2.ZERO
-## Seconds since the arrow went for its button.
-var _cursor_time := 0.0
-## Seconds since the buttons began to come in; -1: not yet.
-var _slide_time := -1.0
-var _menu_was_shown := false
+## Each arrow, by its cursor's path: an `_Arrow`.
+var _arrows: Dictionary[NodePath, _Arrow] = {}
+## Each sliding panel's seconds since it began to come in (-1: not yet),
+## and whether it showed at the last tick.
+var _slides: Dictionary[NodePath, float] = {}
+var _shown_before: Dictionary[NodePath, bool] = {}
 
 
 ## Builds Studio's look as the game starts (foundation: Screens): its
@@ -103,21 +120,25 @@ func _on_open(args: Dictionary) -> void:
 	_show_box(false)
 
 
-## The screen's clock moves the arrow and the buttons too; one starting
+## The screen's clock moves the arrows and the panels too; one starting
 ## in this tick starts from its beginning.
 func advance(delta: float) -> void:
 	var seconds := delta * speed()
-	if _slide_time >= 0.0:
-		_slide_time += seconds
-	_cursor_time += seconds
+	for panel: NodePath in _slides:
+		if _slides[panel] >= 0.0:
+			_slides[panel] += seconds
+	for arrow: _Arrow in _arrows.values():
+		arrow.time += seconds
 	super.advance(delta)
 	_Frame.follow_shadow_of(get_node_or_null(message))
-	var shown := _node(menu).visible
-	if shown and not _menu_was_shown:
-		_slide_time = 0.0
-	_menu_was_shown = shown
-	_place_menu()
-	_place_cursor()
+	for panel: NodePath in _shown_before:
+		var shown := _node(panel).visible
+		if shown and not _shown_before[panel] and _slides.has(panel):
+			_slides[panel] = 0.0
+		_shown_before[panel] = shown
+	_place_panels()
+	for arrow: _Arrow in _arrows.values():
+		arrow.place()
 
 
 ## Studio's box goes between every two messages, the player's bar under it
@@ -126,18 +147,35 @@ func _box_goes() -> bool:
 	return battle != null
 
 
-## The menu's arrow goes to the chosen button, the others dimmed.
-func _show_cursor(cursor: NodePath, labels: Array[NodePath], at: int) -> void:
-	if cursor != menu_cursor:
-		super._show_cursor(cursor, labels, at)
-		return
-	for index in _buttons.size():
-		_buttons[index].modulate.a = 1.0 if index == at else DIMMED
-	var target := BUTTONS[at] + ARROW_SHIFT - (get_node(box) as Control).position
-	_cursor_from = _cursor.position if _cursor_to != Vector2.ZERO else target
-	_cursor_to = target
-	_cursor_time = 0.0
-	_cursor.position = _cursor_from
+## The arrow goes to the chosen button, the menu's, a move's or a target's:
+## at once as its panel shows, else in its time; the button is lit as it
+## arrives.
+func _show_cursor(cursor: NodePath, _labels: Array[NodePath], at: int) -> void:
+	var arrow: _Arrow = _arrows[cursor]
+	var panel := _panel_of(cursor)
+	var lit := func() -> void: _light(cursor, at)
+	arrow.go(_Choices.arrow_place(self, cursor, at), not _shown_before[panel], lit)
+
+
+## The moves go up and down their list, round at either end.
+func _next_place(what: StringName, at: int, event: InputEvent) -> int:
+	if what != &"moves":
+		return super._next_place(what, at, event)
+	var count := _choosing.moves.size()
+	var to := at
+	if dialogue.is_action(event, "up"):
+		to = posmod(at - 1, count)
+	elif dialogue.is_action(event, "down"):
+		to = posmod(at + 1, count)
+	return to if to != at else -1
+
+
+func _show_move(own: WgBattler) -> void:
+	_Choices.show_moves(self, own)
+
+
+func _show_targets(move: WgMove) -> void:
+	_Choices.show_targets(self, move)
 
 
 ## Builds Studio's box, buttons and bars in place of the engine's, under
@@ -170,8 +208,17 @@ func _build() -> void:
 		button.texture = _Frame.cell(sheet, index, 4, 1)
 		button.name = String(menu_labels[index]).get_file()
 		_buttons.append(button)
-	_cursor = _frame.sprite(shown_menu, "battle/arrow", Vector2.ZERO)
-	_cursor.name = String(menu_cursor).get_file()
+	_add_arrow(shown_menu, menu_cursor, ARROW_MOVE)
+	_drop(moves_panel)
+	_drop(targets_panel)
+	_Choices.build_moves(self, shown_box)
+	_Choices.build_targets(self, shown_box)
+	_add_arrow(get_node(moves_panel), move_cursor, ARROW_MOVE)
+	_add_arrow(get_node(targets_panel), target_cursor, _Choices.TARGET_MOVE)
+	for panel: NodePath in [menu, moves_panel, targets_panel]:
+		_shown_before[panel] = false
+	for panel: NodePath in [menu, moves_panel]:
+		_slides[panel] = -1.0
 	for slot in bars.size():
 		var at := get_node(bars[slot]).get_index()
 		_drop(bars[slot])
@@ -210,22 +257,82 @@ func _drop(path: NodePath) -> void:
 		found.free()
 
 
-## The buttons slide in from the right edge, a pixel at a time.
-func _place_menu() -> void:
-	if _slide_time < 0.0:
-		return
-	var shown_menu := get_node(menu) as Control
-	# As the reference's discreet move: the pixel cut down.
-	shown_menu.position.x = int(size.x * (1.0 - minf(_slide_time / SLIDE, 1.0)))
+## The arrow of `cursor` on `parent`, its way to a new place `way` long.
+func _add_arrow(parent: Node, cursor: NodePath, way: float) -> void:
+	var made := _frame.sprite(parent, "battle/arrow", Vector2.ZERO)
+	made.name = String(cursor).get_file()
+	_arrows[cursor] = _Arrow.new(made, way)
 
 
-## The arrow on its way to its button, then swaying.
-func _place_cursor() -> void:
-	var at := _cursor_to
-	if _cursor_time < ARROW_MOVE:
-		at = _cursor_from.lerp(_cursor_to, _cursor_time / ARROW_MOVE)
-	else:
-		var swayed := fposmod(_cursor_time - ARROW_MOVE, ARROW_SWAY_SECONDS * 2.0)
-		var share := swayed / ARROW_SWAY_SECONDS
-		at.x -= ARROW_SWAY * (share if share <= 1.0 else 2.0 - share)
-	_cursor.position = at.round()
+## The panel of `cursor`'s arrow.
+func _panel_of(cursor: NodePath) -> NodePath:
+	if cursor == menu_cursor:
+		return menu
+	return moves_panel if cursor == move_cursor else targets_panel
+
+
+## The chosen button of `cursor`'s panel lit, the others dimmed.
+func _light(cursor: NodePath, at: int) -> void:
+	if cursor == menu_cursor:
+		for index in _buttons.size():
+			_buttons[index].modulate.a = 1.0 if index == at else DIMMED
+	elif cursor == move_cursor:
+		_Choices.light_moves(self, at)
+
+
+## The panels sliding in from the right edge, a pixel at a time.
+func _place_panels() -> void:
+	for panel: NodePath in _slides:
+		if _slides[panel] < 0.0:
+			continue
+		# As the reference's discreet move: the pixel cut down.
+		(get_node(panel) as Control).position.x = int(
+			size.x * (1.0 - minf(_slides[panel] / SLIDE, 1.0))
+		)
+
+
+## An arrow: on its way to its button, then swaying; its button lit as it
+## arrives.
+class _Arrow:
+	extends RefCounted
+	var node: Control
+	## Seconds its way to a new place takes.
+	var way := 0.0
+	var from := Vector2.ZERO
+	var to := Vector2.ZERO
+	## Seconds since it left.
+	var time := 0.0
+	## Lights its button as it arrives; called once.
+	var lit := Callable()
+
+	func _init(arrow: Control, seconds: float) -> void:
+		node = arrow
+		way = seconds
+
+	## Goes to `place`: at once if `silent`, `lit` called now; else in its
+	## way's time, `lit` called as it arrives.
+	func go(place: Vector2, silent: bool, then: Callable) -> void:
+		from = place if silent else node.position
+		to = place
+		time = 0.0
+		lit = then
+		if silent:
+			_arrive()
+		node.position = from
+
+	func place() -> void:
+		var at := to
+		if time < way:
+			at = from.lerp(to, time / way)
+		else:
+			_arrive()
+			var swayed := fposmod(time - way, ARROW_SWAY_SECONDS * 2.0)
+			var share := swayed / ARROW_SWAY_SECONDS
+			at.x -= ARROW_SWAY * (share if share <= 1.0 else 2.0 - share)
+		node.position = at.round()
+
+	func _arrive() -> void:
+		if lit.is_valid():
+			var calling := lit
+			lit = Callable()
+			calling.call()

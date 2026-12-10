@@ -838,6 +838,23 @@ func _set_picture(slot: int, texture: Texture2D) -> void:
 	sprite.offset = Vector2(-size.x / 2.0, -size.y - lift)
 
 
+## The chosen move's cursor, PP and type.
+func _show_move(own: WgBattler) -> void:
+	_ScreenChoice.show_move(self, own)
+
+
+## The targets of `move` the player may choose (`_targets`), on the box's
+## labels.
+func _show_targets(_move: WgMove) -> void:
+	_ScreenChoice.show_targets(self)
+
+
+## The place the cursor of `what` (`menu`, `moves`, `targets`) goes to
+## from `at` on `event`, in the box's 2×2 grid; -1: none.
+func _next_place(_what: StringName, at: int, event: InputEvent) -> int:
+	return _ScreenChoice.grid_step(self, at, event)
+
+
 func _show_cursor(cursor: NodePath, labels: Array[NodePath], at: int) -> void:
 	var shown := get_node_or_null(cursor) as Control
 	var label := get_node_or_null(labels[at]) as Control

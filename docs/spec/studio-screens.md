@@ -3,7 +3,7 @@
 This page states how Studio's look draws the engine's screens today: the
 pause menu, the bag, the party, the summary, the Pokédex, the options,
 saving and loading, naming, the growing screens, the shop, the battle's
-box, bars and buttons, and how long Studio's
+box, bars, buttons, moves and targets, and how long Studio's
 screens take to come and go; and why where it differs from the reference.
 How to use it: the wiki's
 [Studio: draw screens as Studio](../wiki/Studio-Draw-screens-as-Studio.md).
@@ -1068,8 +1068,8 @@ one at 179 of 255; they slide in from the right edge in 0.1 s, the arrow
 with them, a whole pixel at a time (the pixel cut down). The arrow
 (`battle/arrow`) 10 to the left of the chosen one and 6 down, going to a
 new one in 0.1 s, then 5 pixels to the left in 0.5 s and back, again and
-again. "What will {pokemon} do?" is not said. The moves and the
-targets keep the engine's cursor.
+again; the chosen button is lit as the arrow arrives. "What will
+{pokemon} do?" is not said.
 
 - **Given** a wild battle, **when** the player chooses, **then** the
   buttons at x 320, 280 0.0123 s later, 160 at 0.05 s, then in place,
@@ -1079,7 +1079,6 @@ targets keep the engine's cursor.
 
 Tests: `tests/studio/battle_look_test.gd::test_the_four_buttons_slide_in_the_arrow_goes_to_the_chosen_and_sways`,
 `tests/studio/battle_look_test.gd::test_the_buttons_are_in_the_game_s_language`,
-`tests/studio/battle_look_test.gd::test_the_moves_keep_the_engine_s_cursor_beside_the_move`,
 `tests/studio/battle_look_test.gd::test_nothing_is_said_while_the_player_chooses_the_box_gone_between_messages`
 
 ### SSC-094 The battle's look is built as the game starts; the import copies its pictures
@@ -1091,7 +1090,60 @@ import copies the pictures under `interface/battle/` it draws.
 - **Given** the look prepared, **when** a battle opens, **then** nothing
   more read.
 - **Given** a Studio project, **when** the look is imported, **then** its
-  twelve battle pictures copied.
+  eighteen battle pictures copied.
 
 Tests: `tests/studio/battle_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
 `tests/studio/battle_look_test.gd::test_the_importer_copies_the_battle_screen_s_pictures`
+
+### SSC-095 The moves stand on their types' rows from the bottom up, the chosen one 10 to the left with its PP
+
+A button for each move, a row of `battle/types` (27 high, the type's
+row), from (198, 211) up by 29, the last move lowest; its name at
+(28, 6) in colour 10; the chosen one 10 to the left and lit, the others
+at 204 of 255. The chosen move's PP in `battle/pp_box` at (122, 214), its
+row by the PP left (none, half or less, more), "PP / max" centred on
+x 146 in colour 10. The moves slide in from the right edge in 0.1 s, as
+the buttons; the arrow 20 to the left of the chosen button's place and
+6 down goes up and down in 0.1 s, round at either end, the button lit
+as it arrives.
+
+- **Given** Plainmon knowing Tackle, Ember and Water Gun, Ember without
+  PP, **when** the player picks FIGHT, **then** the moves at x 320, 160
+  0.05 s later, then in place: Tackle at (188, 153) on the Normal row,
+  Ember and Water Gun at (198, 182) and (198, 211) at 204; the full PP's
+  row; the arrow at (178, 159).
+- **Given** the same, **when** down, **then** the empty row and
+  "0 / 10" at once, the arrow at (178, 188) 0.1 s later, Ember lit; up
+  twice: Water Gun, its half row.
+- **Given** four moves, **then** the buttons at y 124, 153, 182, 211; a
+  move the game does not know, the first row and its id.
+- **Given** a single move, **when** up or down, **then** nothing moves.
+
+Tests: `tests/studio/battle_look_test.gd::test_the_moves_slide_in_on_their_types_rows_from_the_bottom_the_chosen_lit_aside`,
+`tests/studio/battle_look_test.gd::test_four_moves_fill_the_buttons_a_half_used_one_s_pp_on_the_middle_row`,
+`tests/studio/battle_look_test.gd::test_a_single_move_stays_put_up_or_down`
+
+### SSC-096 A double's targets are bars over the battle's background, each with its Pokémon and the move's efficiency
+
+Over `battle/background`, the foes' bars at (29, 65) and (170, 65), the
+player's side's at (19, 123) and (160, 123): `battle/target_bar_enemy`
+for a foe, `_ally` for a partner trainer's Pokémon, `_player` for the
+player's. In each, the icon at (1, 1), at 128 of 255 if the move cannot
+reach it; the name at (41, 16) in colour 10, the gender's cell 5 after
+it; for a Pokémon the move can reach, "Super effective" (twice or more),
+"No effect", "Not very effective" (less than once) or "Effective",
+centred at (18, 35) on 102. A fainted Pokémon's bar stands alone; an
+empty place shows nothing. The arrow 10 to the left of the chosen bar
+and 12 down goes to another in 0.2 s.
+
+- **Given** Plainmon's Water Gun against Flamon and Mudmon beside
+  Aquamon, **when** the player picks it, **then** "Super effective",
+  "Effective" and, on Aquamon, "Not very effective"; Plainmon's icon
+  dimmed, no line; the arrow at (19, 77), right: (160, 77) 0.2 s later.
+- **Given** Thunder Shock, **then** "Effective", "No effect" and "Super
+  effective".
+- **Given** a fainted foe, **then** its bar alone; gone, nothing.
+
+Tests: `tests/studio/battle_look_test.gd::test_the_targets_bars_over_the_background_each_saying_the_move_s_efficiency`,
+`tests/studio/battle_look_test.gd::test_a_fainted_pokemon_s_bar_stands_alone_an_empty_place_shows_nothing`,
+`tests/studio/battle_look_test.gd::test_a_partner_trainer_s_pokemon_has_the_ally_s_target_bar`

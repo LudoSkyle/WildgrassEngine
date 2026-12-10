@@ -93,7 +93,7 @@ static func _move(screen: WgBattleScreen, own: WgBattler) -> int:
 	screen._node(screen.message).visible = false
 	screen._node(screen.moves_panel).visible = true
 	screen._show_box(true)
-	show_move(screen, own)
+	screen._show_move(own)
 	screen.phase = &"moves"
 	var chosen: int = await screen.picked
 	screen.phase = &"playing"
@@ -139,15 +139,8 @@ static func _target(screen: WgBattleScreen, own: WgBattler, index: int) -> Array
 			place = [only.side, only.position]
 		return place
 	screen._targets = choosable
-	for at in 4:
-		var battler := battle.active(GRID_SIDES[at], GRID_POSITIONS[at])
-		var standing := battler != null and battler.is_alive()
-		screen._set_text(
-			screen.target_labels[at], screen._label(battler.name()) if standing else ""
-		)
-		var label := screen._node(screen.target_labels[at])
-		label.modulate = Color.WHITE if battler in choosable else screen.unreachable
 	screen._target_at = grid_place(choosable[0])
+	screen._show_targets(move)
 	screen._node(screen.prompt).visible = false
 	screen._node(screen.menu).visible = false
 	screen._node(screen.message).visible = false
@@ -161,6 +154,29 @@ static func _target(screen: WgBattleScreen, own: WgBattler, index: int) -> Array
 	if chosen >= 0:
 		place = [GRID_SIDES[chosen], GRID_POSITIONS[chosen]]
 	return place
+
+
+## The targets' labels: each place's Pokémon standing there, the ones the
+## move cannot reach dimmed.
+static func show_targets(screen: WgBattleScreen) -> void:
+	for at in 4:
+		var battler := screen.battle.active(GRID_SIDES[at], GRID_POSITIONS[at])
+		var standing := battler != null and battler.is_alive()
+		screen._set_text(
+			screen.target_labels[at], screen._label(battler.name()) if standing else ""
+		)
+		var label := screen._node(screen.target_labels[at])
+		label.modulate = Color.WHITE if battler in screen._targets else screen.unreachable
+
+
+## The place `at` of the menu's, the moves' or the targets' 2×2 grid the
+## cursor goes to on `event`; -1: none.
+static func grid_step(screen: WgBattleScreen, at: int, event: InputEvent) -> int:
+	if screen.dialogue.is_action(event, "left") or screen.dialogue.is_action(event, "right"):
+		return at ^ 1
+	if screen.dialogue.is_action(event, "up") or screen.dialogue.is_action(event, "down"):
+		return at ^ 2
+	return -1
 
 
 ## The grid's place of `battler`.
@@ -198,7 +214,7 @@ static func input(screen: WgBattleScreen, event: InputEvent) -> void:
 				screen._sound(&"cancel")
 				screen.picked.emit(-1)
 			elif _moved(screen, event, &"moves"):
-				show_move(screen, own)
+				screen._show_move(own)
 		&"targets":
 			if confirm:
 				screen._sound(&"confirm")
@@ -217,21 +233,16 @@ static func _bars_key(screen: WgBattleScreen, event: InputEvent) -> bool:
 	return not action.is_empty() and InputMap.has_action(action) and event.is_action_pressed(action)
 
 
-## Moves the cursor of the menu, the moves or the targets in its 2×2 grid;
-## true if it moved. A target it cannot reach: the buzzer.
+## Moves the cursor of the menu, the moves or the targets (the screen's
+## `_next_place()`); true if it moved. A target it cannot reach: the buzzer.
 static func _moved(screen: WgBattleScreen, event: InputEvent, what: StringName) -> bool:
-	var dialogue := screen.dialogue
 	var at: int = (
 		screen._menu_at
 		if what == &"menu"
 		else (screen._move_at if what == &"moves" else screen._target_at)
 	)
-	var to := at
-	if dialogue.is_action(event, "left") or dialogue.is_action(event, "right"):
-		to = at ^ 1
-	elif dialogue.is_action(event, "up") or dialogue.is_action(event, "down"):
-		to = at ^ 2
-	else:
+	var to := screen._next_place(what, at, event)
+	if to < 0:
 		return false
 	match what:
 		&"menu":
