@@ -69,6 +69,13 @@ func before_test() -> void:
 	_write(100022, "en,fr", selling)
 	_write(100055, "en", {16: ["There’s no room for another Pokémon."]})
 	_write(9003, "en,ko", {0: ["In stock : ", ""]})
+	var keys := {
+		152: [": use", ": utiliser"],
+		155: [": sell", ": vendre"],
+		156: [": plant", ": planter"],
+		157: [": give", ": donner"],
+	}
+	_write(9000, "en,fr", keys)
 	TranslationServer.clear()
 	_studio = StudioProject.install(_world)
 
@@ -186,3 +193,10 @@ func test_the_counts_follow_their_line_spaced_once() -> void:
 	assert_array(said).is_equal(
 		["In Bag: 3", "Dans le Sac : 3", "가지고 있는 개수 3", "In stock : 2", "In stock : 2"]
 	)
+
+
+func test_the_bag_s_first_key_says_sell_when_selling_studio_s_word() -> void:
+	var said: Array[String] = []
+	for key: String in ["action", "sell", "plant", "give"]:
+		said.append(_said("fr", "wg.bag.key_" + key))
+	assert_array(said).is_equal([": utiliser", ": vendre", ": planter", ": donner"])

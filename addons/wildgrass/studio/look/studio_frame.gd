@@ -353,6 +353,17 @@ func label(
 	return made
 
 
+## Takes `written`'s shadow away, as the reference's `draw_shadow = false`:
+## its two copies and Godot's own.
+static func unshadow(written: Label) -> void:
+	for offset: Vector2i in _Look.SHADOW_COPIES:
+		var copy := written.get_node_or_null(NodePath("Shadow%d%d" % [offset.x, offset.y]))
+		if copy != null:
+			written.remove_child(copy)
+			copy.free()
+	written.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
+
+
 ## Writes `written` in Studio's color `id`, its shadow too.
 func set_color(written: Label, id: int) -> void:
 	var pair := color_pair(id)

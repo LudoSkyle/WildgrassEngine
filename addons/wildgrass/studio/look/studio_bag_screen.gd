@@ -6,13 +6,16 @@
 ## `info`); the screen shaded but the line and the info while asking; the
 ## search bar; the top overlay and the key buttons at the bottom. It asks
 ## its questions as the reference: the question on the bottom line, the
-## choices in button windows against the right. Its pictures come from the
-## look's `interface_folder` (`WgStudioLookConfig`).
+## choices in button windows against the right. Opened to sell (feature
+## 34), the compact info shows the selling price, the first key "sell".
+## Its pictures come from the look's `interface_folder`
+## (`WgStudioLookConfig`).
 class_name WgStudioBagScreen
 extends WgBagScreen
 
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
+const _Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
 
 ## Each pocket's cell in `bag/pockets_*.png` and drawing in `bag/bag.png`.
 const POCKET_CELLS: Dictionary[StringName, int] = {
@@ -46,6 +49,9 @@ const ARROW_AT := Vector2(166, 72)
 const ARROW_SECONDS := 0.5
 const SCROLL_AT := Vector2(309, 36)
 const SCROLL_LENGTH := 160
+## In the `sell` mode, the selling price's right edge in the compact info,
+## and its top.
+const SELL_PRICE_AT := Vector2(140, 1)
 const FRAME := 1.0 / 60.0
 ## The choices' windows: their right edge and their rows' bottom.
 const CHOICES_RIGHT := 306
@@ -81,10 +87,12 @@ const PICTURES: Array[String] = [
 
 @export_group("Texts")
 ## The key buttons' words: the confirm key's in the `menu` mode and in the
-## `hold` mode, the info key's, the sort key's, the cancel key's in each.
+## `hold`, `plant` and `sell` modes, the info key's, the sort key's, the
+## cancel key's in each.
 @export var key_action_text := "wg.bag.key_action"
 @export var key_give_text := "wg.bag.key_give"
 @export var key_plant_text := "wg.bag.key_plant"
+@export var key_sell_text := "wg.bag.key_sell"
 @export var key_info_text := "wg.bag.key_info"
 @export var key_sort_text := "wg.bag.key_sort"
 @export var key_quit_text := "wg.bag.key_quit"
@@ -233,6 +241,10 @@ func _show_selected() -> void:
 		_Look.follow_shadow(window.get_node(^"Name"))
 	(_wide.get_node(^"Favourite") as CanvasItem).visible = item != null and bag.is_registered(id)
 	_Look.follow_shadow(_wide.get_node(^"Description"))
+	# The selling price against x 140 of the compact info, as the reference.
+	var shown_price := get_node(price) as Label
+	shown_price.position.x = SELL_PRICE_AT.x - _Text.width_of(look, shown_price.text)
+	_Look.follow_shadow(shown_price)
 	var lines := maxi(_shown.size(), 1)
 	_thumb.position = Vector2(SCROLL_AT.x - 1, SCROLL_AT.y + SCROLL_LENGTH * _line() / lines)
 
@@ -338,6 +350,11 @@ func _build(shown_mode: StringName) -> void:
 		Vector2(41, 1),
 		Vector2(36, 16)
 	)
+	var shown_price := _text(
+		_compact, SELL_PRICE_AT, 0, HORIZONTAL_ALIGNMENT_LEFT, 10, "0", false, 13
+	)
+	shown_price.name = "Price"
+	price = get_path_to(shown_price)
 	_compact_shadow = _sprite(self, "bag/selec_compact_shadow", Vector2.ZERO)
 	_compact_shadow.name = "CompactShade"
 	_compact_shadow.visible = false
@@ -367,7 +384,9 @@ func _build(shown_mode: StringName) -> void:
 	_frame.add_keys(
 		self,
 		[
-			{&"hold": key_give_text, &"plant": key_plant_text}.get(shown_mode, key_action_text),
+			{&"hold": key_give_text, &"plant": key_plant_text, &"sell": key_sell_text}.get(
+				shown_mode, key_action_text
+			),
 			key_info_text,
 			key_sort_text,
 			key_quit_text if shown_mode == &"menu" else key_cancel_text

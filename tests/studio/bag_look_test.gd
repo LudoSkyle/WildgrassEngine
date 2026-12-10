@@ -379,6 +379,46 @@ func test_the_key_buttons_say_what_each_key_does_in_the_mode() -> void:
 	assert_array(words.call(battle)).is_equal([": action", ": info", ": sort", ": cancel"])
 
 
+func test_selling_its_price_ends_at_140_of_the_compact_info_and_its_key_says_sell() -> void:
+	(_world.items.item(&"potion_0") as WgItem).price = 300
+	# Letters 6 apart, their ink 5: "$150" 23 wide.
+	var look := _world.config.get_config(&"look") as WgStudioLookConfig
+	var path := look.fonts_folder.path_join(str(look.fonts["0"]["file"]))
+	look.built["font %s 13" % path] = _bitmap_font()
+	var screen := _open({"mode": &"sell"})
+	var price := _node(screen, "Compact/Price") as Label
+	assert_bool(price.visible).is_true()
+	assert_str(price.text).is_equal("$150")
+	# Its right at 140; its top as the reference sets a text 13 high at y 1
+	# (2 above, the font's 3 between its size and its ascent below).
+	assert_that(price.position).is_equal(Vector2(140 - 23, 1 - 2 + 3))
+	var palette_color := (screen.get("_frame") as _Frame).color_pair(10)[0]
+	assert_that(price.get_theme_color(&"font_color")).is_equal(palette_color)
+	assert_object(price.get_node_or_null("Shadow10")).is_not_null()
+	assert_str((screen.get_node("Keys/Key0").get_child(1) as Label).text).is_equal(": sell")
+	assert_str((screen.get_node("Keys/Key3").get_child(1) as Label).text).is_equal(": cancel")
+	_press("ui_cancel")
+	# Not selling: no price.
+	var shown := _open()
+	assert_bool(_node(shown, "Compact/Price").visible).is_false()
+
+
+func _bitmap_font() -> FontFile:
+	var font := FontFile.new()
+	font.fixed_size = 13
+	var size := Vector2i(13, 0)
+	font.set_cache_ascent(0, 13, 10.0)
+	font.set_cache_descent(0, 13, 3.0)
+	font.set_texture_image(0, size, 0, Image.create(8, 16, false, Image.FORMAT_RGBA8))
+	for code in range(32, 127):
+		font.set_glyph_advance(0, 13, code, Vector2(6, 0))
+		font.set_glyph_offset(0, size, code, Vector2(-1, -10))
+		font.set_glyph_size(0, size, code, Vector2(7, 12))
+		font.set_glyph_uv_rect(0, size, code, Rect2(0, 0, 7, 12))
+		font.set_glyph_texture_idx(0, size, code, 0)
+	return font
+
+
 func test_opened_by_name_alone_it_is_the_engine_s_bag_drawn_as_studio_s() -> void:
 	var screen := _open()
 	assert_object(screen).is_instanceof(WgBagScreen)

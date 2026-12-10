@@ -40,6 +40,9 @@ msgstr ": give"
 msgid "wg.bag.key_plant"
 msgstr ": plant"
 
+msgid "wg.bag.key_sell"
+msgstr ": sell"
+
 msgid "wg.bag.key_info"
 msgstr ": info"
 

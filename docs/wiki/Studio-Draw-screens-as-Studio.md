@@ -4,7 +4,7 @@ This page covers the Studio module's screens: the message box, the pause menu an
 
 ## Principle
 
-The engine's screens are plain and replaceable ([Replace a screen](Replace-a-screen)). The Studio module gives sixteen of them drawn as Studio draws them, on 320 × 240: each a scene that **inherits the engine's screen**, so what the screen shows and does stays the engine's (the bag's pockets, the menu's entries and conditions, the save slots…); only how it is drawn changes.
+The engine's screens are plain and replaceable ([Replace a screen](Replace-a-screen)). The Studio module gives seventeen of them drawn as Studio draws them, on 320 × 240: each a scene that **inherits the engine's screen**, so what the screen shows and does stays the engine's (the bag's pockets, the menu's entries and conditions, the save slots…); only how it is drawn changes.
 
 - A screen is used once its setting *wildgrass/screens/<id>* names its scene. Nothing changes until you set it; you may set some and not others.
 - They are drawn with the **`look` config** (a `WgStudioLookConfig`): Studio's fonts, its windowskins cut in nine, and the pictures of `graphics/interface/`. The maps import writes it and copies the files; a Studio project read in place gets it from its `Data/` folder.
@@ -26,7 +26,7 @@ The engine's screens are plain and replaceable ([Replace a screen](Replace-a-scr
 
 ## Steps
 
-1. **Import the maps** ([Studio: import a project](Studio-Import-a-project)). Among its lines: `Studio's look: res://config/look.json; point Project Settings > …`, and the sixteen settings. It copied the fonts, windowskins and pictures and had Godot import them.
+1. **Import the maps** ([Studio: import a project](Studio-Import-a-project)). Among its lines: `Studio's look: res://config/look.json; point Project Settings > …`, and the seventeen settings. It copied the fonts, windowskins and pictures and had Godot import them.
 2. **Point the screens.** In *Project Settings → General*, add each setting of the table below, type *String*, and give it its scene's path, for example *wildgrass/screens/menu* = `res://addons/wildgrass/studio/look/studio_menu_screen.tscn`. Or paste the lines into `project.godot`:
 
    ```ini
@@ -59,6 +59,7 @@ Each scene is `res://addons/wildgrass/studio/look/<scene>.tscn`.
 | `save` | `studio_save_screen` | `WgStudioSaveScreen` | a row of save cards; confirm writes at once |
 | `save_slots` | `studio_save_slots_screen` | `WgStudioSaveSlotsScreen` | the load screen: a row of cards going round; confirm plays at once |
 | `trainer_card` | `studio_trainer_card_screen` | `WgStudioTrainerCardScreen` | the panels, the player's picture, region 1's eight badges won, the start date, money, name, id, badges and play time; quit alone, cancel or a click on it |
+| `shop` | `studio_shop_screen` | `WgStudioShopScreen` | the money window, the banner in the game's language, three buttons sliding a line at a time (four for Pokémon), the item's or Pokémon's window, the scroll bar; the background unless a script hides it |
 | `naming` | `studio_naming_screen` | `WgStudioNamingScreen` | the name typed, the character's sheet or the Pokémon's icon, the hint |
 | `location_banner` | `studio_location_banner` | `WgStudioLocationBanner` | the place's panel (windowskin `panel_<id>`) moving down from the top |
 
@@ -68,7 +69,7 @@ The quests' banner keeps the engine's screen: the import writes `config/quest_ba
 
 | Class | Fields |
 |---|---|
-| `WgStudioBagScreen` | `key_action_text`, `key_give_text`, `key_plant_text`, `key_info_text`, `key_sort_text`, `key_quit_text`, `key_cancel_text` (`wg.bag.key_…`) |
+| `WgStudioBagScreen` | `key_action_text`, `key_give_text`, `key_plant_text`, `key_sell_text`, `key_info_text`, `key_sort_text`, `key_quit_text`, `key_cancel_text` (`wg.bag.key_…`) |
 | `WgStudioPartyScreen` | `key_info_text`, `key_move_text`, `key_move_item_text`, `key_cancel_text`, `key_confirm_text` (`wg.party.key_…`) |
 | `WgStudioSummaryScreen` | `button_next_text`, `button_memo_text`, `button_stats_text`, `button_moves_text`, `button_quit_text`, `button_select_text`, `button_switch_text`, `button_confirm_text`, `button_cancel_text`, `button_contest_text`, `button_ribbons_text`, `button_title_text` (`wg.summary.button_…`) |
 | `WgStudioPokedexScreen` | `button_infos_text`, `button_list_text`, `button_quit_text`, `seen_text`, `caught_text` |
@@ -76,6 +77,7 @@ The quests' banner keeps the engine's screen: the import writes `config/quest_ba
 | `WgStudioOptionsScreen` | `key_quit_text` (`wg.options.key_quit`) |
 | `WgStudioSaveScreen` | `card_title_text`, `damaged_title_text`, `new_card_text`, `badges_text`, `pokedex_text`, `time_text` (`wg.slots.…`), `key_save_text` (`wg.save.key_save`), `key_quit_text` |
 | `WgStudioSaveSlotsScreen` | `card_title_text`, `damaged_title_text`, `badges_text`, `pokedex_text`, `time_text`, `key_quit_text` (`wg.slots.…`) |
+| `WgStudioShopScreen` | `money_title_text` (`wg.money.title`, written before " :") |
 | `WgStudioTrainerCardScreen` | `started_word_text`, `id_word_text`, `time_separator_text`, `key_quit_text` (`wg.card.…`), `badges_word_text`, `time_word_text` (`wg.slots.badges`, `wg.slots.time`) |
 
 ## The look config

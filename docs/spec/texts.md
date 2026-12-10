@@ -462,6 +462,7 @@ The words before a quest's name on the banner over the map.
 | `wg.bag.key_action` | : action | `9000:152` |
 | `wg.bag.key_give` | : give | `9000:157` |
 | `wg.bag.key_plant` | : plant | `9000:156` |
+| `wg.bag.key_sell` | : sell | `9000:155` |
 | `wg.bag.key_info` | : info | `9000:153` |
 | `wg.bag.key_sort` | : sort | `9000:154` |
 | `wg.bag.key_quit` | : quit | `9000:115` |

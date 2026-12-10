@@ -1,9 +1,10 @@
 # Feature 34 — Shops
 
-Status: approved by Ludovic, 2026-12-10; money as the language writes it,
-a number's cost, the shops for items and for Pokémon and selling are
-built (TXT-019, MSG-080, SLK-030, SHP), and the Studio layer's words and
-texts (SHP-029 to SHP-037); Studio's look is left.
+Status: approved by Ludovic, 2026-12-10; built: money as the language
+writes it, a number's cost, the shops for items and for Pokémon and
+selling (TXT-019, MSG-080, SLK-030, SHP), the Studio layer's words and
+texts (SHP-029 to SHP-037), and Studio's look of the shop and of the bag's
+`sell` mode (SSC-082 to SSC-089).
 
 Buying items and Pokémon in shops and selling items from the bag. As the
 reference's: its rules, its words, its look in a Studio project; better
@@ -63,9 +64,9 @@ or null; a script awaits its `closed`.
 ### The Studio layer
 
 Built: the words for scripts after `shop.` (`studio_shop_words.gd`), the
-`wg.shop.*` keys on Studio's lines (SHP-029 to SHP-037). Left:
+`wg.shop.*` keys on Studio's lines (SHP-029 to SHP-037), and:
 
-- The look: `WgStudioShopScreen`, the reference's pictures and places (the
+- The look (SSC-082 to SSC-089): `WgStudioShopScreen`, the reference's pictures and places (the
   money window at 7, 4; the list's buttons at 128, 30 every 38, the chosen
   one 14 to the left; the arrow at 105, 79; the description at 7, 144; the
   scroll bar at 310, 33; the banner by language; the generic background
@@ -109,7 +110,7 @@ Built: the words for scripts after `shop.` (`studio_shop_words.gd`), the
 4. Selling: the bag's `sell` mode: built.
 5. The Pokémon shop: built.
 6. The Studio layer's words and texts: built.
-7. Studio's look of the shop and of the bag's `sell` mode.
+7. Studio's look of the shop and of the bag's `sell` mode: built.
 
 Files outside `bag/` and the shops: `dialogue/dialogue.gd`,
 `dialogue/message_box.gd` and `studio/look/studio_message_box.gd` (2),
