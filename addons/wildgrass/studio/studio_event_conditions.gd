@@ -66,7 +66,7 @@ func conditional_branch(p: Array) -> WgEventIf:
 			made.on = int(p[2]) == 0
 		8:
 			made.kind = WgEventIf.Kind.ITEM
-			made.item = _item(int(p[1]))
+			made.item = item_of(int(p[1]))
 		11:
 			made.kind = WgEventIf.Kind.KEY
 			made.action = _StudioEvents.BUTTONS.get(int(p[1]), &"ui_accept")
@@ -121,7 +121,7 @@ func control_variables(p: Array) -> WgEventSetVariables:
 			made.value_max = int(p[5])
 		3:
 			made.operand = operands.ITEM
-			made.item = _item(int(p[4]))
+			made.item = item_of(int(p[4]))
 		6:
 			made.operand = operands.CHARACTER
 			made.value = int(p[4])
@@ -139,7 +139,7 @@ func control_variables(p: Array) -> WgEventSetVariables:
 
 
 ## The item numbered `id` in Studio, by its dbSymbol.
-func _item(id: int) -> StringName:
+func item_of(id: int) -> StringName:
 	if _items.is_empty():
 		var folder := _reader().data_folder.path_join("Studio/items")
 		for file in (

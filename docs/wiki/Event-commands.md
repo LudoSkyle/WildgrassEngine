@@ -113,6 +113,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `WgEventMessageStyle` | `style` | the frame of every message of the lists from now on, until changed; empty gives the player's frame back (see [Show a message](Show-a-message)) |
 | `WgEventMessageWindow` | `style`, `speaker_style`, `skip` | the next message alone: its frame, its speaker's frame, and whether it goes on by itself once written (see [Show a message](Show-a-message)) |
 | `WgEventNameInput` | `letters` (8) | opens the `naming` screen on the player's name; the name confirmed is the trainer's (see [Set up the introduction](Set-up-the-introduction)) |
+| `WgEventShop` | `goods` (item ids), `prices` (item id → price) | opens the shop; the list waits until it closes (see [Open a shop](Open-a-shop)) |
 
 A message may turn the player toward an event of the list's map: `[look_to=3]`.
 

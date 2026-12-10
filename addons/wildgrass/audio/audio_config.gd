@@ -13,6 +13,7 @@ const ROLES: Dictionary[String, String] = {
 	"bump": "effect",
 	"jump": "effect",
 	"door": "effect",
+	"buy": "effect",
 	"save": "jingle",
 	"item": "jingle",
 	"key_item": "jingle",

@@ -478,6 +478,21 @@ The words before a quest's name on the banner over the map.
 | `wg.berries.dry` | The soil is dry... Would you like to water it? | `100038:8` |
 | `wg.berries.watered` | You watered the soil, and now it's nice and damp. | `100038:9` |
 
+**Shops**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.shop.held` | In bag: {count} (how many the bag holds) | none yet |
+| `wg.shop.in_stock` | Left: {count} (how many a limited shop has left) | none yet |
+| `wg.shop.no_money` | Not enough money. | none yet |
+| `wg.shop.full` | The bag takes no more of it. | none yet |
+| `wg.shop.one` | {count} {item} for ${money}? (an item bought one at a time) | none yet |
+| `wg.shop.tm` | TM{number} {move} for ${money}? (a TM, bought one at a time) | none yet |
+| `wg.shop.how_many` | How many {item}? (`{vowel}` true if its name begins with a vowel) | none yet |
+| `wg.shop.confirm` | {count} {item} for ${money}? | none yet |
+| `wg.shop.thanks` | Thank you. | none yet |
+| `wg.shop.bonus` | And {count} {item} as a gift. | none yet |
+
 **Pockets**
 
 | Key | English | Studio line |

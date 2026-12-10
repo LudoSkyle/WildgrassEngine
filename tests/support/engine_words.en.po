@@ -273,6 +273,36 @@ msgstr "The soil is dry... Would you like to water it?"
 msgid "wg.berries.watered"
 msgstr "You watered the soil, and now it's nice and damp."
 
+msgid "wg.shop.held"
+msgstr "In bag: {count}"
+
+msgid "wg.shop.in_stock"
+msgstr "Left: {count}"
+
+msgid "wg.shop.no_money"
+msgstr "Not enough money."
+
+msgid "wg.shop.full"
+msgstr "The bag takes no more of it."
+
+msgid "wg.shop.one"
+msgstr "{count} {item} for ${money}?"
+
+msgid "wg.shop.tm"
+msgstr "TM{number} {move} for ${money}?"
+
+msgid "wg.shop.how_many"
+msgstr "How many {item}?"
+
+msgid "wg.shop.confirm"
+msgstr "{count} {item} for ${money}?"
+
+msgid "wg.shop.thanks"
+msgstr "Thank you."
+
+msgid "wg.shop.bonus"
+msgstr "And {count} {item} as a gift."
+
 msgid "wg.pocket.items"
 msgstr "Items"
 

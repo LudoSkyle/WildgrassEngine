@@ -1,0 +1,190 @@
+# Shops
+
+This page states what the engine does for shops today, and why where it
+differs from the reference. How to use them: the wiki's
+[Open a shop](../wiki/Open-a-shop.md).
+
+## What a shop shows
+
+### SHP-001 A shop shows its known goods at their prices, or those given; not one at 0, nor one not consumed already held
+
+Its goods are item ids, or a limited shop's id. A price given (by id)
+replaces the item's. An unknown item is left out and logged by the items
+service.
+
+- **Given** a Poké Ball, an Antidote with no price, an unknown Nugget, a
+  Potion, the Bell and TM06, **when** their lines are read, **then** the
+  Poké Ball, the Potion, the Bell and TM06 at their prices, and the Nugget
+  logged.
+- **Given** the Antidote priced 50 and the Potion 0, **then** the Antidote
+  shows and the Potion does not.
+- **Given** the Bell (not consumed) and a Potion in the bag, **then** the
+  Potion shows and the Bell does not.
+
+Tests: `tests/shops/shops_test.gd::test_a_shop_shows_its_known_goods_at_their_prices_or_those_given`
+
+Why: the reference drops an unknown item in silence; we log it.
+
+### SHP-002 A shop unknown, or with nothing to show, opens nothing
+
+- **Given** no limited shop `collector`, **when** it is opened, **then**
+  nothing opens and it is logged.
+- **Given** a shop of an Antidote with no price, **when** it is opened,
+  **then** nothing opens.
+
+Tests: `tests/shops/shops_test.gd::test_opening_a_shop_unknown_or_with_nothing_to_show_opens_nothing`
+
+Why: the reference stops the game on a limited shop never made; we log it
+and open nothing, as for a shop with nothing to show.
+
+### SHP-003 The screen shows the goods and their prices, the money, and the good under the cursor
+
+Below the list: the good's icon, name and description, how many the bag
+holds, and in a limited shop how many are left. Up and down go round the
+list, the rows in view following the cursor. Without its `background`,
+the screen's backdrop is hidden.
+
+- **Given** $12,000 and two Poké Balls held, **when** a shop of five goods
+  opens, **then** four rows show, the money "$12,000", and "Poké Ball",
+  its description and "In bag: 2" below; up shows the Antidote, the last.
+- **Given** money added while it is open, **then** the money shown follows.
+
+Tests: `tests/shops/shop_screen_test.gd::test_the_shop_shows_its_goods_the_money_and_the_good_under_the_cursor`,
+`tests/shops/shop_screen_test.gd::test_a_shop_opened_without_its_background_hides_it`
+
+## Buying
+
+### SHP-004 A good the money does not pay for, or the bag cannot take, is refused
+
+- **Given** $100, **when** a Poké Ball at 200 is chosen, **then** "Not
+  enough money." and nothing is asked.
+- **Given** the bag at its most of Poké Balls, **then** "The bag takes no
+  more of it."
+
+Tests: `tests/shops/shop_screen_test.gd::test_a_good_the_money_does_not_pay_for_or_the_bag_cannot_take_is_refused`
+
+### SHP-005 An item consumed asks how many from 1, its cost beside it, then Yes or No
+
+The most is what the money pays for, no more than the bag still takes,
+nor than is left in a limited shop. Cancel or No buys nothing. The
+question is given `{vowel}`: whether the name begins with a vowel, for a
+language's article.
+
+- **Given** $1,000, **when** Poké Balls at 200 are chosen, **then** "How
+  many Poké Balls?" with 1 and "$200"; up twice, 3 and "$600"; then "3
+  Poké Balls for $600?".
+- **Given** $500, **when** down is pressed on 1, **then** 2, the most.
+- **Given** French words "Combien {vowel?d'|de }{item} ?", **when** Poké
+  Balls then Antidotes are chosen, **then** "Combien de Poké Balls ?" and
+  "Combien d'Antidote ?".
+
+Tests: `tests/shops/shop_screen_test.gd::test_buying_asks_how_many_with_their_cost_then_yes_the_money_taken_after_thanks`,
+`tests/shops/shop_screen_test.gd::test_how_many_says_whether_the_name_begins_with_a_vowel_for_an_article`,
+`tests/shops/shop_screen_test.gd::test_the_most_asked_is_what_the_money_pays_for_down_from_1_goes_to_it`,
+`tests/shops/shop_screen_test.gd::test_no_and_cancel_buy_nothing`,
+`tests/shops/shops_test.gd::test_the_most_one_may_buy_is_what_the_money_pays_for_the_bag_takes_and_is_left`
+
+Why: the reference's number starts at 0, and 0 does nothing; ours goes
+from 1, cancel leaving it, as every number the engine asks. Chosen by
+Ludovic, 2026-12-10.
+
+### SHP-006 Bought: "thank you", then the money taken, the `buy` sound, the items in the bag without a jingle
+
+- **Given** three Poké Balls chosen and Yes, **when** "Thank you." is
+  read, **then** $600 is taken, `buy` sounds, the bag holds three, and
+  "In bag: 3" shows.
+
+Tests: `tests/shops/shop_screen_test.gd::test_buying_asks_how_many_with_their_cost_then_yes_the_money_taken_after_thanks`
+
+### SHP-007 An item not consumed is bought one at a time, its count said; a TM by its number and move
+
+Once held, it leaves the list; the cursor keeps its line.
+
+- **Given** $4,000, **when** the Bell is chosen, **then** "1 Bell for
+  $500?"; bought, the list shows TM06 and the Potion, TM06 under the
+  cursor; chosen, "TM06 Toxic for $3,000?".
+
+Tests: `tests/shops/shop_screen_test.gd::test_an_item_not_consumed_is_bought_one_at_a_time_then_leaves_the_list`
+
+Why: the reference leaves the count of this line empty ("So  Bell..."); we
+fill it. Chosen by Ludovic, 2026-12-10.
+
+### SHP-008 Ten balls bought at once bring a bonus item for every ten
+
+The shops config's `bonus`: the kind that earns it, how many earn one, the
+item given (a Premier Ball); empty, none. Given only if the bag takes it.
+
+- **Given** the bonus of a Premier Ball every ten balls, **when** 21 Poké
+  Balls are bought, **then** "And 2 Premier Balls as a gift." and two
+  Premier Balls; ten Potions, or ten balls with no bonus, none.
+
+Tests: `tests/shops/shop_screen_test.gd::test_ten_balls_bought_at_once_bring_a_premier_ball_for_every_ten`
+
+### SHP-009 The screen keeps what was bought, each once, and whether it closed sold out
+
+- **Given** a limited shop of a Potion and three Poké Balls, **when** the
+  Potion, one Poké Ball, then the two left are bought, **then** it closes
+  itself, `bought` [Potion, Poké Ball] and `sold_out`.
+- **Given** a shop, **when** it is left by cancel, **then** nothing
+  bought, not sold out.
+
+Tests: `tests/shops/shop_screen_test.gd::test_a_limited_shop_says_what_is_left_counts_it_down_and_closes_sold_out`,
+`tests/shops/shop_screen_test.gd::test_the_shop_shows_its_goods_the_money_and_the_good_under_the_cursor`
+
+## Limited shops
+
+### SHP-010 A limited shop adds the counts stocked: one when none is given, one for an item not consumed
+
+`replace` empties it first. Its lines keep the order stocked.
+
+- **Given** Potions 3, Poké Balls 10, the Bell 4 stocked, **when** the
+  Potion and the Bell are stocked again with no count, **then** Potions
+  4, Poké Balls 10, the Bell 1.
+- **Given** that shop, **when** Poké Balls 2 are stocked with `replace`,
+  **then** only Poké Balls 2.
+
+Tests: `tests/shops/shops_test.gd::test_a_limited_shop_adds_counts_one_when_none_and_one_for_an_item_not_consumed`
+
+### SHP-011 Unstocking takes counts away, all of an item given with no count; an item at 0 leaves
+
+- **Given** Potions 3, Poké Balls 10, **when** one Potion and ten Poké
+  Balls are taken, **then** Potions 2 and no Poké Balls.
+
+Tests: `tests/shops/shops_test.gd::test_unstocking_takes_counts_away_all_of_an_id_alone_an_item_at_0_leaves`
+
+### SHP-012 A limited shop says what is left, sells no more, and counts down
+
+- **Given** one Potion left, **when** it is chosen, **then** "Left: 1"
+  shows and the number asked goes no higher than 1; bought, the Potion
+  leaves the shop.
+
+Tests: `tests/shops/shop_screen_test.gd::test_a_limited_shop_says_what_is_left_counts_it_down_and_closes_sold_out`
+
+### SHP-013 The stocks are saved with the game; a save without them has none
+
+- **Given** a shop stocked, **when** saved, reset and restored, **then**
+  the same stock; restored from a save with none, or broken, no shop.
+
+Tests: `tests/shops/shops_test.gd::test_the_stocks_are_saved_and_restored_an_old_save_has_none`
+
+## Events
+
+### SHP-014 An event's shop waits until it closes; one with nothing to show lets the list go on
+
+- **Given** an event opening a shop then setting switch 9, **when** it
+  runs, **then** the shop shows and switch 9 waits until it closes.
+
+Tests: `tests/shops/shop_screen_test.gd::test_an_event_s_shop_waits_until_it_closes`,
+`tests/shops/shop_screen_test.gd::test_an_event_s_shop_with_nothing_to_show_opens_nothing_the_list_going_on`
+
+### SHP-015 Studio's Shop Processing and its goods are a shop of its items
+
+Its 605 lines are its goods; weapons and armors are left out.
+
+- **Given** 302 with item 4, then 605 lines of a weapon and item 17,
+  **when** read, **then** one shop of items 4 and 17.
+
+Tests: `tests/studio/events_test.gd::test_shop_processing_is_a_shop_of_its_items_its_goods_lines_taken_with_it`
+
+Why: the reference reads every good's number as an item's, a weapon's or
+an armor's too; a Studio project has none of those.

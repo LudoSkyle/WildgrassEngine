@@ -175,6 +175,16 @@ func test_a_message_s_values_are_translated_as_labels() -> void:
 	assert_str(_box().shown_text()).is_equal("Clochette!")
 	TranslationServer.remove_translation(french)
 	TranslationServer.set_locale("en")
+	# A number stays one: money grouped.
+	_press("ui_accept")
+	_world.dialogue.say("${money}", {"values": {"money": 1500}})
+	_box().advance(10.0)
+	assert_str(_box().shown_text()).is_equal("$1,500")
+	# A truth stays one: false takes the second form.
+	_press("ui_accept")
+	_world.dialogue.say("{held?Kept|Gone}", {"values": {"held": false}})
+	_box().advance(10.0)
+	assert_str(_box().shown_text()).is_equal("Gone")
 
 
 func test_a_number_that_cannot_be_cancelled_waits_for_confirm() -> void:
