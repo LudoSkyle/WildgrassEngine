@@ -66,6 +66,7 @@ Domains with a page:
 | [Events](events.md) | EVT | an event's pages, lists of commands, common events, the screen |
 | [Event scripts](event-scripts.md) | SCR | scripts, emotions, quests, a Studio project's events and scripts |
 | [Bag](bag.md) | BAG | items, the bag and its screen, berry trees |
+| [Shops](shops.md) | SHP | buying in shops, limited shops' stocks |
 | [Save](save.md) | SAV | slots, files, the save's parts and screens |
 | [Menus](menus.md) | MNU | the pause menu, options, title, introduction, naming, crossfades |
 | [Debug](debug.md) | DBG | the debug tools and the log's levels |

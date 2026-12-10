@@ -271,6 +271,12 @@ var berries: WgBerriesService:
 	set(_value):
 		_refuse_replace(&"berries")
 
+var shops: WgShopsService:
+	get:
+		return services.shops
+	set(_value):
+		_refuse_replace(&"shops")
+
 var weather: WgWeatherService:
 	get:
 		return services.weather

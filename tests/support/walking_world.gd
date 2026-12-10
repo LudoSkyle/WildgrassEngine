@@ -205,6 +205,10 @@ var berries: WgBerriesService:
 	get:
 		return services.berries
 
+var shops: WgShopsService:
+	get:
+		return services.shops
+
 var weather: WgWeatherService:
 	get:
 		return services.weather

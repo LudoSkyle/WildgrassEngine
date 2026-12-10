@@ -1,6 +1,6 @@
 This page covers what the engine runs of an imported Studio project, and how it tells you what it does not run yet: the events report, the warnings while playing, and the scripts left to write.
 
-> **Example:** after importing your project, a shopkeeper says his line but no shop opens. `maps/events.txt` lists `1 Shop Processing`, and the log said `not handled yet: command 302` when you talked to him: the engine has no shop yet, so you open your own from his event.
+> **Example:** after importing your project, a man promises a Potion but none comes. `maps/events.txt` lists `1 Change Items`, and the log said `not handled yet: command 126` when you talked to him: the engine has no class for that command yet, so you give the item from his event.
 
 ## Principle
 
@@ -38,13 +38,13 @@ Three places tell you what waits:
    What the engine does not run yet, by count:
      6 Play SE: a sound with no file Godot plays
      3 script open_shop
-     1 Shop Processing
+     1 Change Items
      1 condition: script any?
      1 message: writing speed
    Scripts to translate: 12, in res://studio/scripts/to_translate/ (each to fill, then move up a folder).
    ```
 
-   A line is a Studio command's name (`Shop Processing`), `script <method>` for a script not written (by the method it calls), `route script <method>` for a route's step, `condition: …` for a condition not read, `operand: …` for a value not read, `message: …` for a message code not shown.
+   A line is a Studio command's name (`Change Items`), `script <method>` for a script not written (by the method it calls), `route script <method>` for a route's step, `condition: …` for a condition not read, `operand: …` for a value not read, `message: …` for a message code not shown.
 3. **Write the scripts** of the commonest lines first, then import the maps again: their counts go down.
 4. **Play**, the log open, through the maps you care about. Each `not handled yet:` line names what that event needed: `command <code>` (the codes are in the tables below), or the file of a script not written.
 5. **Fill each gap your way**: an event command of the engine in its place ([Event commands](Event-commands)), a script, or a feature of your own.
@@ -80,6 +80,7 @@ Three places tell you what waits:
 | Play BGM, BGS, ME, SE (241, 245, 249, 250) | `WgEventSound` |
 | Fade Out BGM, BGS (242, 246), Memorize (247), Restore (248), Stop SE (251) | `WgEventFadeSound`, `WgEventMemorizeSound`, `WgEventRestoreSound`, `WgEventStopEffects` |
 | Battle Processing (301) with Studio's wild troops 1 and 30 | `WgEventWildBattle` |
+| Shop Processing (302) with its goods (605), items only | `WgEventShop` (see [Open a shop](Open-a-shop)) |
 | Name Input Processing (303), Change Actor Graphic (322), for the player | `WgEventNameInput`, `WgEventPlayerGraphic` |
 | Script (355) | `WgEventScript`, once written |
 
@@ -122,7 +123,7 @@ The Studio box writes each text between two of these tags as wide as the referen
 
 | Kind | Reported as | Does |
 |---|---|---|
-| A command with no engine class: Button Input (105), Control Timer (124), Change Items (126), Change Party Member (129), Change Windowskin (131), Change Battle End ME (133), Change Save Access (134), Change Menu Access (135), Change Encounter (136), Change Map Settings (204), Change Fog Color Tone (205), Change Fog Opacity (206), Show Animation (207), Change Transparent Flag (208), Shop Processing (302), Change HP to Change Actor Class (311–321), Abort Battle (340), Call Menu Screen (351), Call Save Screen (352), Game Over (353), Return to Title Screen (354) | its name (`Return to Title Screen`) | nothing; a `WgEventRaw`, logged as `command <code>` |
+| A command with no engine class: Button Input (105), Control Timer (124), Change Items (126), Change Party Member (129), Change Windowskin (131), Change Battle End ME (133), Change Save Access (134), Change Menu Access (135), Change Encounter (136), Change Map Settings (204), Change Fog Color Tone (205), Change Fog Opacity (206), Show Animation (207), Change Transparent Flag (208), Change HP to Change Actor Class (311–321), Abort Battle (340), Call Menu Screen (351), Call Save Screen (352), Game Over (353), Return to Title Screen (354) | its name (`Return to Title Screen`) | nothing; a `WgEventRaw`, logged as `command <code>` |
 | A battle with a trainer (Battle Processing, another troop than 1 and 30) | not counted in `events.txt`; logged as `command 301` | nothing |
 | A transfer to a map not in the project | `Transfer Player to a map not in the project` | nothing |
 | A sound with no file Godot plays (MIDI, a file missing), in a command or a route | `Play SE: a sound with no file Godot plays`, `route: a sound with no file Godot plays`… | nothing |

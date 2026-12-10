@@ -33,6 +33,18 @@ func _init(events: _StudioEvents) -> void:
 	_conditions = _Conditions.new(events)
 
 
+## RPG Maker's Shop Processing (302) with its goods (605 lines), each
+## `[kind, number]`: a shop of its items, by Studio's numbers. Weapons and
+## armors are left out: a Studio project has none.
+func shop(goods: Array) -> WgEventShop:
+	var made := WgEventShop.new()
+	for good: Variant in goods:
+		var p: Array = good if good is Array else []
+		if p.size() > 1 and int(p[0]) == 0:
+			made.goods.append(_conditions.item_of(int(p[1])))
+	return made
+
+
 # One return per case of a single match: a table would read worse.
 # gdlint: disable=max-returns
 func build_command(command: Dictionary) -> WgEventCommand:
