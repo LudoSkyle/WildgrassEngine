@@ -106,7 +106,8 @@ Each turn, each of its Pokémon weighs every move it may use, plus a switch and 
 | `items` | it may use a boost from its bag |
 | `heal` | it may also use an HP item from its bag at `ai_heal_threshold` of its HP or less (10 %), and a cure for its status |
 | `read_moves` | the danger of `switch` is the heaviest move its foes used, not a draw |
-| `mega`, `target` | kept for later: the engine does not use them yet |
+| `target` | in a double, a move on one target is weighed on each foe it may aim at, and aims at the one it weighs most on (a tie drawn); below it, the foe is drawn |
+| `mega` | kept for later: the engine does not use it yet |
 
 At every level:
 

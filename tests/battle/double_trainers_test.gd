@@ -259,3 +259,52 @@ func test_each_one_withdraws_its_own_by_its_name() -> void:
 	BattleTrainer.withdrew(battle, battle.active(1, 1))
 	var said := _message(battle._take_events(), "wg.battle.trainer.withdrew")
 	assert_dict(said.values).is_equal({"title": "Ace", "name": "Lou", "pokemon": "Icemon"})
+
+
+## What Amy's Aquamon (knowing `known`, its mind at `level`) chooses
+## against `own`, beside Lou's `beside`, over twenty seeds: each
+## `[move, target side, target position]`. `fainted`: the player's at that
+## place has fallen.
+func _aims(own: Array, known: Array, beside: StringName, level: int, fainted := -1) -> Array:
+	var aimed := []
+	for seed in 20:
+		var battle := _two(
+			_team(own, [&"splash"], 50),
+			_team([&"aquamon"], known, 50),
+			_team([beside], [&"splash"], 50)
+		)
+		battle.setup.trainers[0].ai = level
+		battle.start()
+		if fainted >= 0:
+			battle.active(0, fainted).hp = 0
+		battle.seed_all(seed)
+		var choice := BattleAi.choose(battle, battle.active(1, 0))
+		aimed.append([choice.move, choice.target_side, choice.target_position])
+	return aimed
+
+
+func test_from_level_5_its_mind_aims_at_the_foe_its_move_weighs_most_on() -> void:
+	# Water Gun weighs twice on Flamon, half on Leafmon beside it: level 5
+	# always aims at Flamon, level 4 draws between the two.
+	var both := [&"leafmon", &"flamon"]
+	assert_bool(_aims(both, [&"water_gun"], &"icemon", 5).all(_at.bind([0, 1]))).is_true()
+	var drawn := _aims(both, [&"water_gun"], &"icemon", 4)
+	assert_bool(drawn.any(_at.bind([0, 0])) and drawn.any(_at.bind([0, 1]))).is_true()
+	# The move weighs as on the foe it aims at: Water Gun on Flamon over
+	# Tackle, whatever stands first.
+	var water := _aims([&"flamon", &"leafmon"], [&"tackle", &"water_gun"], &"icemon", 5)
+	assert_bool(water.all(func(each: Array) -> bool: return each == [1, 0, 0])).is_true()
+	# Its own partner, weaker still to Water Gun, is never aimed at; nor a
+	# foe that fell.
+	var partner := _aims([&"plainmon", &"leafmon"], [&"water_gun"], &"flamon", 5)
+	assert_bool(partner.all(_at.bind([0, 0]))).is_true()
+	var fallen := _aims(both, [&"water_gun"], &"icemon", 5, 1)
+	assert_bool(fallen.any(_at.bind([0, 0]))).is_true()
+	# Two it weighs the same: drawn between them.
+	var same := _aims([&"plainmon", &"plainmon"], [&"water_gun"], &"icemon", 5)
+	assert_bool(same.any(_at.bind([0, 0])) and same.any(_at.bind([0, 1]))).is_true()
+
+
+## Whether `each` aims at the place `place` (`[side, position]`).
+func _at(each: Array, place: Array) -> bool:
+	return each.slice(1) == place
