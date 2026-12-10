@@ -1,7 +1,7 @@
 ## How the player looks (feature 24): its own sheet, a `WgPlayerLook` (the
 ## sheet of its state, `walk` or `run`, or its ride's, `surf`, `bike`,
-## `acro_bike`, standing `surf_stop`, `bike_stop`, `acro_bike_stop`, and of
-## the trainer played, again whenever either changes), or a sheet a list set
+## `acro_bike`, a bike standing `bike_stop`, `acro_bike_stop`, and of the
+## trainer played, again whenever either changes), or a sheet a list set
 ## (RPG Maker's Change Actor Graphic: shown until a look is set, or, with a
 ## look, until its state changes, as the reference's). Kept by the save.
 class_name WgPlayerLookService
@@ -55,9 +55,12 @@ func advance() -> void:
 		return
 	# Running only while it runs: stopped, it stands as it walks.
 	var state: StringName = &"run" if player.is_running and player.is_moving else &"walk"
-	# Riding: the ride's state; standing, its `_stop` one.
+	# Riding: the ride's state; a bike standing, its `_stop` one. Surfing
+	# has one state: a sheet a list set stays as the player swims.
 	if ride != null and not ride.mode.is_empty():
-		state = ride.mode if player.is_moving else StringName(ride.mode + "_stop")
+		state = (
+			ride.mode if ride.surfing() or player.is_moving else StringName(ride.mode + "_stop")
+		)
 	if state != _state:
 		_state = state
 		if look != null:

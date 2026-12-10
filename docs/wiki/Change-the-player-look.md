@@ -7,7 +7,7 @@ This page covers the player's look: its sheets as it walks and runs, for a boy a
 `Wildgrass.player_look` (a `WgPlayerLookService`) sets the `sheet` of the player's `Sprite`, a `WgCharacterSprite`, each frame once every walker has moved. It shows, in this order of priority:
 
 1. **a sheet a scene set** (`show_graphic()`), until a look is set or, with a look, until the player starts or stops running;
-2. **the look** (`set_look()`), a `WgPlayerLook` resource: the sheet of the player's state, `walk` or `run`, or riding `surf`, `bike`, `acro_bike` and standing on it `surf_stop`, `bike_stop`, `acro_bike_stop` ([Surf and ride a bike](Surf-and-ride-a-bike)), for the trainer played, `Wildgrass.trainer.girl` ([Set up the introduction](Set-up-the-introduction)); a state with no sheet shows the `walk` one;
+2. **the look** (`set_look()`), a `WgPlayerLook` resource: the sheet of the player's state, `walk` or `run`, or riding `surf`, `bike`, `acro_bike` and a bike standing `bike_stop`, `acro_bike_stop` ([Surf and ride a bike](Surf-and-ride-a-bike)), for the trainer played, `Wildgrass.trainer.girl` ([Set up the introduction](Set-up-the-introduction)); a state with no sheet shows the `walk` one;
 3. **the player scene's own sheet**, with no look.
 
 - The player runs only while it moves running: standing, it shows its `walk` sheet.

@@ -158,6 +158,26 @@ func test_no_shadow_shows_under_a_swimmer_jumping_a_ledge() -> void:
 	assert_bool(shadow.visible).is_true()
 
 
+func test_a_sheet_set_while_surfing_stays_as_the_player_swims() -> void:
+	_lake()
+	var player := _player(WATER)
+	var look := WgPlayerLook.new()
+	look.boy[&"walk"] = _sheet()
+	look.boy[&"surf"] = _sheet()
+	var looks := _world.services.player_look
+	looks.set_look(look)
+	_ride.surf()
+	looks.advance()
+	var set_sheet := _sheet()
+	looks.show_graphic(set_sheet)
+	player.facing = DOWN
+	assert_bool(player.step(DOWN)).is_true()
+	looks.advance()
+	player.advance(1.0)
+	looks.advance()
+	assert_object((player.get_node("Sprite") as WgCharacterSprite).sheet).is_same(set_sheet)
+
+
 func test_the_followers_hide_while_riding_and_show_again_on_foot() -> void:
 	_lake()
 	var player := _player()
