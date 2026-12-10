@@ -912,6 +912,46 @@ Tests: `tests/battle/battle_screen_test.gd::test_the_description_key_on_the_move
 `tests/battle/battle_screen_test.gd::test_the_description_s_key_is_its_own_even_one_the_moves_read`,
 `tests/battle/battle_screen_test.gd::test_a_description_key_the_input_map_lacks_does_nothing_quietly`
 
+### BTL-104 On the menu, X shows the last item used and uses it again
+
+The bag keeps the last item the player used in a battle (BAG-009): a
+ball or a fleeing item as it is chosen, another as its turn uses it; one
+taken back or refused, none; a trainer's or the ally's, none. On the
+menu, the `battle` config's `description_action` (the reference's X)
+shows it on the screen's `last_item` panel, over the rest: its icon,
+name, how many the bag holds and its description; the engine's look
+draws it as a plain panel at the description's place. The box hides and
+the player's bars show, as the reference's. Confirm or X uses it as the
+bag would (on the Pokémon choosing, or the party screen's); Cancel takes
+it away. It fades in and out in 0.1 s, and the keys wait for the fade.
+None kept, none left in the bag or a screen without the panel gives the
+buzzer; the player's bars shown, X does nothing.
+
+Why: As the reference's; the main games keep the last ball used in
+battle too, so the engine's look has it.
+
+- **Given** 4 X Attacks, the last used, **when** X is pressed on the
+  menu, **then** the confirm sound, the panel over the box, the box
+  hidden, the player's bar shown, its icon, "X Attack", "4" and its
+  description; Cancel and Confirm during the fade do nothing; Cancel
+  brings the menu back with the cancel sound; Confirm and X during the
+  fade out do nothing.
+- **Given** 2 X Attacks, **when** Confirm, then X again, use them,
+  **then** the Attack up 2, none left; X then gives the buzzer; in a
+  double, on the second as it chooses.
+- **Given** none kept, or a screen without the panel, **then** the
+  buzzer; the player's bars shown, or no `description_action`, nothing.
+- **Given** a Potion used, a Poké Ball and a Poké Doll chosen, **then**
+  each the last in turn; one taken back or refused, none; a trainer's
+  X Attack, none.
+
+Tests: `tests/battle/battle_screen_last_item_test.gd::test_its_key_on_the_menu_shows_the_last_item_over_the_player_s_bars`,
+`tests/battle/battle_screen_last_item_test.gd::test_confirm_or_its_key_again_uses_it_on_the_pokemon_choosing`,
+`tests/battle/battle_screen_last_item_test.gd::test_none_kept_no_panel_or_the_bars_shown_its_key_does_nothing`,
+`tests/battle/battle_screen_last_item_test.gd::test_in_a_double_it_goes_on_the_pokemon_choosing`,
+`tests/battle/battle_items_test.gd::test_the_player_s_last_item_used_a_ball_or_a_doll_as_chosen_another_as_used`,
+`tests/battle/battle_ai_test.gd::test_from_level_4_a_boost_from_its_trainer_s_bag_used_on_it_its_words_said`
+
 ### BTL-095 A battle screen freed while it plays lets its battle go
 
 The game quitting mid-battle can also free the screen as it plays: a

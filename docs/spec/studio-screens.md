@@ -203,9 +203,12 @@ Tests: `tests/studio/bag_look_test.gd::test_while_asking_the_screen_is_shaded_as
 
 - **Given** the bag, **when** it is opened plainly, **then** action, info,
   sort, quit; to hold, give, info, sort, cancel; to plant, plant; in a
-  battle, action and cancel.
+  battle, use and cancel.
 
 Tests: `tests/studio/bag_look_test.gd::test_the_key_buttons_say_what_each_key_does_in_the_mode`
+
+Why: In a battle as the reference's (9000:159), which uses the item at
+once.
 
 ### SSC-019 An item's choices are in button windows, its question on the bottom line
 
@@ -1590,3 +1593,31 @@ Tests: `tests/studio/battle_experience_look_test.gd::test_its_numbers_as_the_ref
 Why: As the reference's. The engine's look keeps each gain's line and
 the level's screen: the battle screen hands Studio's a run through its
 `_experiences` hook, the events and their order unchanged.
+
+### SSC-105 The last item used is the reference's X button and panel
+
+Studio's battle screen draws BTL-104 as the reference: on the menu,
+`battle/button_x` at (12, 214), the X key's cell and the last item's
+name at (23, 4) in colour 10 ("None" without one), read each time the
+menu shows; its panel, under the description and over the bars, is
+`battle/background` with `battle/last_item_box` at y 61, the item's
+name at (14, 74), its icon at (240, 63), how many the bag holds at
+(287, 74), its description at (14, 95) wrapped in 284 pixels, the X key
+at (129, 149) and "Use" at (151, 149), all in colour 0.
+
+- **Given** the menu, **then** the button at (12, 214), "None"; an X
+  Attack used since, "X Attack" once the menu shows again.
+- **Given** 3 X Attacks, **when** X is pressed, **then** the panel
+  fades in over 0.1 s, its texts and pictures at the reference's places.
+- **Given** 2 X Attacks, **when** X, then X again, **then** one used;
+  Cancel during the fade does nothing, after it takes it away.
+- **Given** none kept, none left, or the player's bars shown, **then**
+  X shows nothing.
+
+Tests: `tests/studio/battle_last_item_look_test.gd::test_the_x_button_on_the_menu_says_the_last_item_s_name_none_without`,
+`tests/studio/battle_last_item_look_test.gd::test_x_shows_the_last_item_over_the_bars_where_the_reference_writes_it`,
+`tests/studio/battle_last_item_look_test.gd::test_confirm_or_x_again_uses_it_cancel_takes_it_away`,
+`tests/studio/battle_last_item_look_test.gd::test_none_kept_none_left_or_the_bars_up_the_x_key_does_nothing`,
+`tests/studio/battle_look_test.gd::test_the_importer_copies_the_battle_screen_s_pictures`
+
+Why: As the reference's.

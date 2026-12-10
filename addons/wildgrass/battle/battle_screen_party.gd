@@ -16,7 +16,6 @@ static func bag(screen: WgBattleScreen) -> void:
 	if screens == null or str(screens.scene_path(&"bag")).is_empty():
 		screen._sound(&"buzzer")
 		return
-	var battle := screen.battle
 	var choosing := screen._choosing
 	while still(screen, choosing):
 		var refusal := func(id: StringName) -> String:
@@ -31,17 +30,25 @@ static func bag(screen: WgBattleScreen) -> void:
 		var id := bag_screen.result
 		if id.is_empty():
 			return
-		var choice: WgBattleChoice = null
-		match _BattleBag.item_target(battle, id):
-			&"none":
-				choice = WgBattleChoice.use_item(id)
-			&"active":
-				var own := choosing if choosing != null else battle.active(0)
-				choice = WgBattleChoice.use_item(id, own.party_index if own != null else 0)
-			_:
-				choice = await _item_on_party(screen, id)
-		if choice != null:
-			await screen._play(battle.choose(choice))
+		await use(screen, id)
+
+
+## The player's Pokémon choosing uses `id`: at once for a ball or a fleeing
+## item, on itself for an item on the one on the field, else on the one
+## the party screen chooses; the logic gets the choice, none if the party
+## screen was left.
+static func use(screen: WgBattleScreen, id: StringName) -> void:
+	var battle := screen.battle
+	var choice: WgBattleChoice = null
+	match _BattleBag.item_target(battle, id):
+		&"none":
+			choice = WgBattleChoice.use_item(id)
+		&"active":
+			choice = WgBattleChoice.use_item(id, screen._choosing.party_index)
+		_:
+			choice = await _item_on_party(screen, id)
+	if choice != null:
+		await screen._play(battle.choose(choice))
 
 
 ## The party screen in its `battle` mode: the index of the Pokémon chosen,

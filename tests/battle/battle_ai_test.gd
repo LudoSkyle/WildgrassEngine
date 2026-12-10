@@ -676,6 +676,8 @@ func test_from_level_4_a_boost_from_its_trainer_s_bag_used_on_it_its_words_said(
 	assert_int(battle.active(1).stages[&"attack"]).is_equal(2)
 	assert_dict(battle.setup.trainer_bags[0]).is_equal({&"x_attack": 1})
 	assert_int(_world.bag.count(&"x_attack")).is_equal(player_bag)
+	# Not the player's last item.
+	assert_str(_world.bag.last_battle_item()).is_empty()
 	# One that did nothing is not given to the player's bag.
 	_world.battles.add_item_use(
 		&"dud",

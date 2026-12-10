@@ -37,6 +37,9 @@ msgstr ": action"
 msgid "wg.bag.key_give"
 msgstr ": give"
 
+msgid "wg.bag.key_use"
+msgstr ": use"
+
 msgid "wg.bag.key_plant"
 msgstr ": plant"
 

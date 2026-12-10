@@ -35,6 +35,7 @@ const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_tra
 const _ScreenChoice := preload("res://addons/wildgrass/battle/battle_screen_choice.gd")
 const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
 const _ScreenDescription := preload("res://addons/wildgrass/battle/battle_screen_description.gd")
+const _ScreenLastItem := preload("res://addons/wildgrass/battle/battle_screen_last_item.gd")
 const _ScreenIntro := preload("res://addons/wildgrass/battle/battle_screen_intro.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
@@ -123,6 +124,9 @@ const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
 ## `Type`, `Category`, `Power`, `Accuracy`, `Pp` and `Text` labels. None:
 ## the buzzer.
 @export var description: NodePath = ^"Description"
+## The last item the player used (step 9), over the screen, written by
+## `_show_last_item()`. None: the buzzer.
+@export var last_item: NodePath = ^"LastItem"
 
 @export_group("Texts")
 @export var menu_texts: Array[String] = [
@@ -221,7 +225,7 @@ var lose_money := Callable()
 var sent_away := false
 ## What it waits for: `playing` (nothing), `message` (Confirm, or time),
 ## `menu`, `moves` or `targets` (the player's choice), `description` (a
-## move's, over the moves).
+## move's, over the moves), `last_item` (over the menu).
 var phase: StringName = &"playing"
 ## True: plays `fast_factor` times faster, as the fast key held.
 var fast := false
@@ -329,6 +333,7 @@ func advance(delta: float) -> void:
 	_tint()
 	_ScreenBanner.update(self)
 	_ScreenDescription.update(self, seconds)
+	_ScreenLastItem.update(self, seconds)
 	_ScreenTrainer.update(self)
 	ticked.emit(seconds)
 
@@ -747,7 +752,7 @@ func _on_input(event: InputEvent) -> bool:
 		&"message":
 			if dialogue.is_action(event, "confirm"):
 				_confirmed = true
-		&"menu", &"moves", &"targets", &"description":
+		&"menu", &"moves", &"targets", &"description", &"last_item":
 			_ScreenChoice.input(self, event)
 	return true
 
@@ -822,6 +827,23 @@ func _show_move(own: WgBattler) -> void:
 ## the `description` panel.
 func _show_description(move: WgMove) -> void:
 	_ScreenDescription.write(self, move)
+
+
+## `item`'s icon, name, count in the bag and description on the
+## `last_item` panel's `Icon`, `Name`, `Count` and `Text`.
+func _show_last_item(item: WgItem) -> void:
+	var at := String(last_item) + "/"
+	var icon := get_node_or_null(at + "Icon") as TextureRect
+	if icon != null:
+		icon.texture = item.icon
+	_set_text(at + "Name", _label(item.name))
+	_set_text(at + "Count", str(battle.procedures.bag.count(item.id)))
+	_set_text(at + "Text", _label(item.description))
+
+
+## The menu shows for the Pokémon choosing.
+func _show_menu() -> void:
+	pass
 
 
 ## The targets of `move` the player may choose (`_targets`), on the box's
