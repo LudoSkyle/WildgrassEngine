@@ -42,15 +42,15 @@ ally's picture stands beside the player's and leaves with it (TRN-069);
 one sent out mid-battle comes out of its ball as its words are said
 (BTL-102). A trainer's battle of another transition id than 0 opens as
 the first games' in both looks, no VS (BTL-103. Why: the reference's
-screen follows its transition's generation).
+screen follows its transition's generation). Studio's transitions into
+a battle are drawn over the map, every id of the reference's, wild and
+trainer's, chosen by variable 31 (BTL-097, SSC-101); a gym leader's and
+Team Rocket's read the trainer's `vs_bar` and `mugshot`, empty until
+step 10's import.
 Studio's setting goes in the import's message and the wiki's table once
 nothing of the engine's look is left in it. Left:
 - **The buttons' and the moves' way out** (0.1 s to the right).
 - **The bars' slides** (0.2 s in and out) and **the box's fade**.
-- **The transitions** (chosen by id, BTL-097; Studio's two defaults over
-  the map, SSC-101; the screen's opening, BTL-098; the VS, BTL-100):
-  its other 11 transitions, in batches (wild ids 1 to 12 and
-  trainer ids 1, 2, a trainer's default, 3 to 10, done, SSC-101).
 - **The experience screen** (the engine's EXP gauge in the player's bar
   until then).
 - **The bag in battle**, and **the last item used**: the reference's X

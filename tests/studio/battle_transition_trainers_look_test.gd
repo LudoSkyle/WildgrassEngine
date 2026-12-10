@@ -6,11 +6,13 @@ extends GdUnitTestSuite
 # and the Battle Frontier's going black as a cave, the fourth games' a
 # cell grown, turned, then their sheets played, Red's a ball then
 # Crystal's sheet, the fifth generation's zoomed then pinched, Diamond's
-# gym leaders' a bar, the VS, a mugshot and a name.
+# gym leaders' a bar, the VS, a mugshot and a name, Team Rocket's strobes,
+# the map opening, a mugshot and a name passing.
 
 const Transitions := preload("res://tests/studio/support/studio_transition_world.gd")
 const Pinch := preload("res://addons/wildgrass/studio/look/studio_transition_pinch.gd")
 const Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
+const Rocket := preload("res://addons/wildgrass/studio/look/studio_transition_rocket.gd")
 
 var _transitions: Transitions
 var _world: Transitions.World
@@ -513,5 +515,142 @@ func test_the_fourth_games_gym_leaders_one_runs_its_bar_faster_its_vs_half_and_s
 	assert_array((shown.call() as Array).slice(1)).is_equal([0.5, Vector2(21, 66)])
 	assert_that(_veil(transition)).is_equal(Color(1, 1, 1, 0))
 	transition.draw_at(4.25)
+	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 1))
+	transition.close()
+
+
+func test_team_rocket_s_one_runs_strobes_opens_the_map_and_passes_its_mugshot_and_name() -> void:
+	var trainer := WgTrainer.new()
+	trainer.name = "Proton"
+	trainer.mugshot = ImageTexture.create_from_image(
+		Image.create(100, 80, false, Image.FORMAT_RGBA8)
+	)
+	var transition := _opened(&"trainer", 11, trainer)
+	var rocket := transition.get_node(^"Rocket") as Control
+	assert_int(rocket.get_index()).is_less(transition.get_node(transition.veil).get_index())
+	var parts := []
+	for child: Node in rocket.get_children():
+		parts.append(child.name)
+	assert_array(parts).is_equal(["Top", "Bottom", "Behind", "Strobes", "Mugshot", "Name"])
+	var top := rocket.get_node(^"Top") as ColorRect
+	var bottom := rocket.get_node(^"Bottom") as ColorRect
+	var behind := rocket.get_node(^"Behind") as Control
+	var first := behind.get_node(^"First") as TextureRect
+	var second := behind.get_node(^"Second") as TextureRect
+	var strobes := rocket.get_node(^"Strobes") as TextureRect
+	var mugshot := rocket.get_node(^"Mugshot") as TextureRect
+	var written := rocket.get_node(^"Name") as Label
+	var look := _world.config.get_config(&"look") as WgStudioLookConfig
+	var written_so := Frame.new(look, _world.services.texts).label(
+		rocket, Vector2(0, 198), 0, HORIZONTAL_ALIGNMENT_LEFT, 10
+	)
+	(
+		assert_array(
+			[
+				rocket.size,
+				rocket.mouse_filter,
+				top.size,
+				top.mouse_filter,
+				(top.material as ShaderMaterial).shader.code,
+				behind.clip_contents,
+				behind.mouse_filter,
+				first.texture,
+				first.size,
+				first.mouse_filter,
+				second.texture,
+				strobes.texture,
+				strobes.size,
+				mugshot.texture,
+				mugshot.size,
+				written.text,
+				written.position.y,
+			]
+		)
+		. is_equal(
+			[
+				Vector2(320, 240),
+				Control.MOUSE_FILTER_IGNORE,
+				Vector2(320, 120),
+				Control.MOUSE_FILTER_IGNORE,
+				Rocket.HALF_SHADER,
+				true,
+				Control.MOUSE_FILTER_IGNORE,
+				_picture("transitions/hgss_bg_1"),
+				Vector2(320, 240),
+				Control.MOUSE_FILTER_IGNORE,
+				_picture("transitions/hgss_bg_2"),
+				_picture("transitions/hgss_strobes"),
+				Vector2(320, 120),
+				trainer.mugshot,
+				Vector2(140, 112),
+				"Proton",
+				written_so.position.y,
+			]
+		)
+	)
+	var halves := func() -> Array:
+		return [
+			snappedf(top.position.y, 0.0001),
+			snappedf((top.material as ShaderMaterial).get_shader_parameter(&"shift"), 0.0001),
+			snappedf(bottom.position.y, 0.0001),
+			snappedf((bottom.material as ShaderMaterial).get_shader_parameter(&"shift"), 0.0001),
+			snappedf(behind.position.y, 0.0001),
+			behind.size.snapped(Vector2(0.0001, 0.0001)),
+			snappedf(first.position.y, 0.0001),
+		]
+	var passing := func() -> Array:
+		return [
+			mugshot.position.snapped(Vector2(0.0001, 0.0001)),
+			snappedf(written.position.x + written.size.x, 0.0001),
+		]
+	# The strobes run left as it flashes, white then black.
+	transition.draw_at(0.125)
+	assert_array([strobes.visible, strobes.position.x, _veil(transition)]).is_equal(
+		[true, -80.0, Color(1, 1, 1, 180 / 255.0)]
+	)
+	assert_array(halves.call()).is_equal([0.0, 0.0, 120.0, 0.0, 120.0, Vector2(320, 0), -120.0])
+	assert_array(passing.call()).is_equal([Vector2(320, 115), -1.0])
+	transition.draw_at(0.375)
+	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 180 / 255.0))
+	# The map's halves open on the first background.
+	transition.draw_at(0.55)
+	assert_array([strobes.visible, _veil(transition)]).is_equal([false, Color(1, 1, 1, 0)])
+	assert_array(halves.call()).is_equal(
+		[-60.0, 0.25, 180.0, -0.25, 60.0, Vector2(320, 120), -60.0]
+	)
+	transition.draw_at(0.7)
+	assert_array(halves.call()).is_equal([-120.0, 0.5, 240.0, -0.5, 0.0, Vector2(320, 240), 0.0])
+	# The second over it; the mugshot and the name come to the middle.
+	transition.draw_at(0.95)
+	assert_array([second.modulate.a, passing.call()]).is_equal([0.0, [Vector2(320, 115), -1.0]])
+	transition.draw_at(1.075)
+	assert_array([snappedf(second.modulate.a, 0.0001), passing.call()]).is_equal(
+		[0.5, [Vector2(205, 115), 257.0]]
+	)
+	transition.draw_at(1.25)
+	(
+		assert_array(
+			[
+				snappedf(second.modulate.a, 0.0001),
+				passing.call(),
+				roundf(_veil(transition).a * 100.0)
+			]
+		)
+		. is_equal([1.0, [Vector2(90, 115), 195.0], 70.0])
+	)
+	transition.draw_at(2.0)
+	assert_array([passing.call(), _veil(transition).a]).is_equal([[Vector2(90, 115), 195.0], 0.0])
+	# They leave left; white, then black.
+	transition.draw_at(2.225)
+	assert_array(passing.call()).is_equal([Vector2(-25, 115), 27.0])
+	transition.draw_at(2.4)
+	assert_array(passing.call()).is_equal([Vector2(-140, 115), -140.0])
+	transition.draw_at(2.575)
+	assert_that(_veil(transition)).is_equal(Color(1, 1, 1, 0.5))
+	transition.draw_at(2.7)
+	assert_that(_veil(transition)).is_equal(Color(1, 1, 1, 1))
+	transition.draw_at(2.75)
+	assert_that(_veil(transition)).is_equal(Color(1, 1, 1, 1))
+	transition.draw_at(2.8)
 	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 1))
 	transition.close()

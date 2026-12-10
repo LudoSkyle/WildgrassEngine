@@ -20,7 +20,9 @@
 ## sheet's; Red's flash as the wild ones over a ball, then Crystal's
 ## sheet; the fifth generation's, the map zoomed a little, then pinched;
 ## the gym leaders', Diamond's and the fourth games', the trainer's bar,
-## the VS beating, its mugshot and its name, then white. It stays black:
+## the VS beating, its mugshot and its name, then white; Team Rocket's,
+## strobes, the map opening on its backgrounds, its mugshot and name
+## passing, then white. It stays black:
 ## the battle screen opens over it.
 class_name WgStudioBattleTransition
 extends WgBattleTransition
@@ -32,6 +34,7 @@ const _Sea := preload("res://addons/wildgrass/studio/look/studio_transition_sea.
 const _Pinch := preload("res://addons/wildgrass/studio/look/studio_transition_pinch.gd")
 const _Spin := preload("res://addons/wildgrass/studio/look/studio_transition_spin.gd")
 const _Gym := preload("res://addons/wildgrass/studio/look/studio_transition_gym.gd")
+const _Rocket := preload("res://addons/wildgrass/studio/look/studio_transition_rocket.gd")
 const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 
 ## A wild battle's default, and a trainer's.
@@ -64,6 +67,7 @@ const TRAINER_IDS: Dictionary[int, StringName] = {
 	8: &"red_trainer",
 	9: &"black_white_trainer",
 	10: &"heartgold_gym_trainer",
+	11: &"rocket_trainer",
 }
 ## The ones of a picture sheet, as the first games' wild one: their
 ## flashes, their count and their strongest alpha; each one's sheet and
@@ -91,6 +95,12 @@ const GYMS: Dictionary[StringName, String] = {
 	&"heartgold_gym_trainer": "transitions/vs_red_crossed",
 }
 const GYM_NAME_COLOR := 10
+## Team Rocket's: its two backgrounds and its strobes; its flashes' count
+## as the strobes run.
+const ROCKET_PICTURES: Array[String] = [
+	"transitions/hgss_bg_1", "transitions/hgss_bg_2", "transitions/hgss_strobes"
+]
+const ROCKET_FLASH_HALVES := 2
 const SHEET_CELLS := Vector2i(10, 3)
 const BLACK_SECONDS := 0.25
 ## The ones splitting the map after their flashes: each one's lines to a
@@ -165,6 +175,7 @@ var _pinch: _Pinch
 var _spin: _Spin
 var _ball: TextureRect
 var _gym: _Gym
+var _rocket: _Rocket
 
 
 ## Reads its pictures as the game starts (foundation: Screens).
@@ -174,7 +185,7 @@ static func _prepare(services: WgServices) -> void:
 		_Look.picture(look_config, look_config.interface_folder, sheet[0])
 	_Look.picture(look_config, look_config.interface_folder, CELLS_PICTURE)
 	_Look.picture(look_config, look_config.interface_folder, BALL_PICTURE)
-	for vs: String in GYMS.values():
+	for vs: String in GYMS.values() + ROCKET_PICTURES:
 		_Look.picture(look_config, look_config.interface_folder, vs)
 	_Look.picture(look_config, look_config.interface_folder, SPLIT_PICTURE)
 	for cave: Array in CAVES.values():
@@ -240,6 +251,8 @@ func _on_open(args: Dictionary) -> void:
 		_open_ball()
 	if GYMS.has(style()):
 		_open_gym()
+	if style() == &"rocket_trainer":
+		_open_rocket()
 	if style() in [&"black_white_wild", &"black_white_trainer"]:
 		_pinch = _Pinch.new()
 		_pinch.name = "Pinch"
@@ -276,8 +289,7 @@ func _on_open(args: Dictionary) -> void:
 
 ## The gym leaders' bar, VS, mugshot and name, of its first trainer.
 func _open_gym() -> void:
-	var trainers := battle.setup.trainers
-	var trainer: WgTrainer = trainers[0] if not trainers.is_empty() else WgTrainer.new()
+	var trainer := _first_trainer()
 	_gym = _Gym.new()
 	_gym.name = "Gym"
 	var hgss := style() == &"heartgold_gym_trainer"
@@ -289,12 +301,38 @@ func _open_gym() -> void:
 	)
 	add_child(_gym)
 	move_child(_gym, 0)
-	var frame := _Frame.new(look, services.texts)
-	_gym.written = frame.label(
-		_gym, Vector2(0, _Gym.name_y(hgss)), 0, HORIZONTAL_ALIGNMENT_LEFT, GYM_NAME_COLOR
+	_gym.written = _trainer_name(_gym, _Gym.name_y(hgss), trainer)
+
+
+## Team Rocket's strobes, map halves, backgrounds, mugshot and name, of its
+## first trainer.
+func _open_rocket() -> void:
+	var trainer := _first_trainer()
+	var pictures: Array[Texture2D] = []
+	for picture_name in ROCKET_PICTURES:
+		pictures.append(_Look.picture(look, look.interface_folder, picture_name))
+	_rocket = _Rocket.new()
+	_rocket.name = "Rocket"
+	_rocket.setup(pictures.slice(0, 2), pictures[2], trainer.mugshot)
+	add_child(_rocket)
+	move_child(_rocket, 0)
+	_rocket.written = _trainer_name(_rocket, _Rocket.NAME_Y, trainer)
+
+
+## Its battle's first trainer; none: a trainer of nothing.
+func _first_trainer() -> WgTrainer:
+	var trainers := battle.setup.trainers
+	return trainers[0] if not trainers.is_empty() else WgTrainer.new()
+
+
+## `trainer`'s name under `parent` on line `y`, as Studio writes it.
+func _trainer_name(parent: Control, y: float, trainer: WgTrainer) -> Label:
+	var written := _Frame.new(look, services.texts).label(
+		parent, Vector2(0, y), 0, HORIZONTAL_ALIGNMENT_LEFT, GYM_NAME_COLOR
 	)
-	_gym.written.name = "Name"
-	_gym.written.text = services.texts.label(trainer.name)
+	written.name = "Name"
+	written.text = services.texts.label(trainer.name)
+	return written
 
 
 ## Red's ball, under its sheet.
@@ -353,6 +391,8 @@ func length() -> float:
 		return CELLS_SECONDS + BLACK_SECONDS
 	if GYMS.has(style()):
 		return _Gym.SECONDS
+	if style() == &"rocket_trainer":
+		return _Rocket.SECONDS
 	return _flash_seconds() + _cells_seconds() + BLACK_SECONDS
 
 
@@ -400,18 +440,32 @@ func draw_at(seconds: float) -> void:
 		_gym.show_at(seconds)
 		shown.color = _Gym.veil_at(seconds)
 		return
+	if _rocket != null:
+		_rocket.show_at(seconds)
+		shown.color = (
+			flash_at(seconds, _Rocket.STROBES, ROCKET_FLASH_HALVES)
+			if seconds < _Rocket.STROBES
+			else _Rocket.veil_at(seconds)
+		)
+		return
 	var flash := _flash_seconds()
 	for part: Control in [_sheet, _split, _cave, _sea, _pinch, _spin]:
 		if part != null:
 			part.visible = seconds >= flash
 	if seconds < flash:
 		var halves := SPIN_FLASH_HALVES if SPINS.has(style()) else FLASH_HALVES
-		var wave := sin(seconds / flash * halves / 2.0 * TAU)
-		var lit := 1.0 if wave > 0.0 else 0.0
-		shown.color = Color(lit, lit, lit, int(snappedf(wave * wave, 0.01) * FLASH_ALPHA) / 255.0)
+		shown.color = flash_at(seconds, flash, halves)
 		return
 	shown.color = Color(0, 0, 0, 1.0 if seconds >= flash + _cells_seconds() else 0.0)
 	_draw_after_flashes(seconds - flash)
+
+
+## Its flashes `seconds` in, `halves` of them, white then black, in
+## `flash`, as the reference's.
+static func flash_at(seconds: float, flash: float, halves: int) -> Color:
+	var wave := sin(seconds / flash * halves / 2.0 * TAU)
+	var lit := 1.0 if wave > 0.0 else 0.0
+	return Color(lit, lit, lit, int(snappedf(wave * wave, 0.01) * FLASH_ALPHA) / 255.0)
 
 
 ## Its sheet's cells, its split, its cave's, its sea's, its pinch or its
