@@ -63,7 +63,7 @@ Each scene is `res://addons/wildgrass/studio/look/<scene>.tscn`.
 | `naming` | `studio_naming_screen` | `WgStudioNamingScreen` | the name typed, the character's sheet or the Pokémon's icon, the hint |
 | `location_banner` | `studio_location_banner` | `WgStudioLocationBanner` | the place's panel (windowskin `panel_<id>`) moving down from the top |
 
-The quests' banner keeps the engine's screen: the import writes `config/quest_banner.json` from the look (its picture, colors and font). The title, the shortcuts and the item reveal are the engine's own. Studio's battle screen is under way: `studio_battle_screen` (`WgStudioBattleScreen`, setting `battle`) draws the box, the bars, the four buttons, the moves, a double's targets, an ability's or an item's banners and the party balls as Studio's, its ball and trainers still the engine's; the import copies its pictures, but its setting joins the table once it is whole.
+The quests' banner keeps the engine's screen: the import writes `config/quest_banner.json` from the look (its picture, colors and font). The title, the shortcuts and the item reveal are the engine's own. Studio's battle screen is under way: `studio_battle_screen` (`WgStudioBattleScreen`, setting `battle`) draws the box, the bars, the four buttons, the moves, a double's targets, an ability's or an item's banners, the party balls and the ball thrown (its item's sheet in `graphics/ball/`, read from the project) as Studio's, its trainers still the engine's; the import copies its pictures, but its setting joins the table once it is whole.
 
 **Their words**, in the Inspector under *Texts* (the defaults are keys):
 

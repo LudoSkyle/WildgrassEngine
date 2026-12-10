@@ -18,13 +18,15 @@ The engine's look stays the main games' single screen (decision 5). Step
 88 pixels), the four buttons, the moves and a double's targets as the
 reference's, "What will {pokemon} do?" unsaid, the Y and X buttons and
 X's move description, an ability's and an item's banner by its
-Pokémon's place, the party balls (Studio screens' page, SSC-090 to 099;
-the engine's look has the description too, a plain panel at the reference's
-place with the type and the PP: BTL-094. Why: the engine handles all the
-reference does, and the main games show a move's details in battle too);
-its
-setting goes in the import's message and the wiki's table once nothing
-of the engine's look is left in it. Left:
+Pokémon's place, the party balls and the ball thrown on its item's
+sheet (Studio screens' page, SSC-090 to 100). The engine's look has the
+description too, a plain panel at the reference's place with the type
+and the PP (BTL-094. Why: the engine handles all the reference does, and
+the main games show a move's details in battle too). Both looks throw
+the ball the reference's way at its timings (BTL-096. Why: step 4's
+throw had no opening, closing nor breaking, which the reference and the
+main games have). Studio's setting goes in the import's message and the
+wiki's table once nothing of the engine's look is left in it. Left:
 - **The buttons' and the moves' way out** (0.1 s to the right).
 - **The bars' slides** (0.2 s in and out) and **the box's fade**.
 - **The transitions**: Studio's sheets, the wild one's (three white and
@@ -32,8 +34,8 @@ of the engine's look is left in it. Left:
   a game's own through `wildgrass/screens/battle_transition`.
 - **The experience screen** (the engine's EXP gauge in the player's bar
   until then).
-- **The ball** (`graphics/ball/`, 32 cells) at the catch's timings
-  (step 4).
+- **A Pokémon sent out**: its ball's way out (it shows its own ball,
+  closed, until then), with the transitions.
 - **The trainer's picture**: its slide in Studio's look, with the
   transitions (each of the reference's has its own).
 - **The bag in battle**, and **the last item used**: the reference's X

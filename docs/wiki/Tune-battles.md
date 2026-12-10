@@ -185,7 +185,7 @@ Its fields, in the Inspector:
 
 | Group | Field | Default |
 |---|---|---|
-| Nodes | `background` (a `TextureRect`), `pictures` (four `Sprite2D`: the player's, the foe's, then a double's second of each), `bars` (four `WgBattleBar`, in the same order), `banners` (four `WgBattleBanner`, in the same order: an ability's banner by its Pokémon's place), `item_banners` (four more: a held item's, at the same places, the one shown last over the other), `ball`, `message`, `prompt`, `menu`, `menu_labels`, `menu_cursor`, `moves_panel`, `move_labels`, `move_cursor`, `move_info`, `targets_panel`, `target_labels` (a double's targets: the foes on top, the player's side below), `target_cursor`, `description` (the move's description: `Name`, `Type`, `Category`, `Power`, `Accuracy`, `Pp` and `Text` labels; none: X gives the buzzer) | the scene's nodes |
+| Nodes | `background` (a `TextureRect`), `pictures` (four `Sprite2D`: the player's, the foe's, then a double's second of each), `bars` (four `WgBattleBar`, in the same order), `banners` (four `WgBattleBanner`, in the same order: an ability's banner by its Pokémon's place), `item_banners` (four more: a held item's, at the same places, the one shown last over the other), `ball` (a `WgBattleBall`), `message`, `prompt`, `menu`, `menu_labels`, `menu_cursor`, `moves_panel`, `move_labels`, `move_cursor`, `move_info`, `targets_panel`, `target_labels` (a double's targets: the foes on top, the player's side below), `target_cursor`, `description` (the move's description: `Name`, `Type`, `Category`, `Power`, `Accuracy`, `Pp` and `Text` labels; none: X gives the buzzer) | the scene's nodes |
 | Texts | `menu_texts` | `wg.battle.menu.fight`, `.bag`, `.pokemon`, `.run` |
 | | `what_will_text`, `pp_text` | `wg.battle.what_will`, `wg.battle.pp` |
 | | `lost_texts`, `trainer_lost_texts` | a defeat's three lines |
@@ -198,6 +198,8 @@ Its fields, in the Inspector:
 | | `unreachable` | a target out of the move's reach, dimmed |
 
 Each place has two banners, the ability's and the item's: both may show at once, each its own time, the one shown last drawn over the other. A banner is a `WgBattleBanner` (a `Panel`): its `write(battler, what)` shows the Pokémon's ability or item (by default its name over the ability's or the item's, in its `text_label`, `Text`), and its `slide_to(x)` moves it on its way in or out, from the edge of the screen nearer to it. A look of your own extends it to draw it its own way.
+
+The ball is a `WgBattleBall` (a `Panel`), moved by its middle: a ball thrown goes the reference's way at its timings, and the screen tells the ball each step, 0 to 1, to draw it: `hold(item)` as it is thrown (the ball's item) or as a Pokémon comes out (its own ball's), then `throwing(t)`, `opening(t)`, `closing(t)`, `shaking(t)`, `catching(t)` and `breaking(t)`. The engine's rocks as it shakes, sparkles then dims once it caught, and fades as it breaks. A look of your own extends it to draw it its own way.
 
 Each side's bar is a `WgBattleBar` (`addons/wildgrass/battle/battle_bar.tscn`): name, gender, level, status, the HP gauge (92 pixels; green from half the HP, yellow from a sixth, red under), the player's HP as numbers and its experience gauge. Its fields: the nodes (`name_label`, `gender_label`, `level_label`, `status_label`, `fill`, `hp_label`, `experience_gauge`, `experience_fill`), `gauge_colors`, and the texts `level_text`, `hp_text`, `male_text`, `female_text`, `status_texts`.
 

@@ -26,6 +26,7 @@ signal _freeing
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
 const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
+const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _ScreenBall := preload("res://addons/wildgrass/battle/battle_screen_ball.gd")
 const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
 const _ScreenWelcome := preload("res://addons/wildgrass/battle/battle_screen_welcome.gd")
@@ -60,23 +61,6 @@ const EXPERIENCE_FILL := 2.0
 ## Where each side's Pokémon stands: the middle of its picture's bottom
 ## (a double's: `double_anchors`).
 const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
-## A ball thrown at the foe (step 4), the reference's timings: its flight
-## and arc, the foe going into it, its fall and bounces, then each shake and
-## the still time after it.
-const CATCH_THROW := 0.4
-const CATCH_ARC := 64.0
-const CATCH_SHRINK := 0.2
-const CATCH_DROP := 48.0
-const CATCH_BOUNCES: Array[float] = [0.2, 0.6, 1.0]
-const CATCH_BOUNCE_HEIGHTS: Array[float] = [24.0, 8.0]
-const CATCH_PAUSE := 0.5
-const CATCH_SHAKE := 0.5
-const CATCH_STILL := 0.5
-const CATCH_TILT := 0.35
-const CATCH_SPARKLE := 0.5
-const DEFLECT := 0.3
-const DEFLECT_ARC := 48.0
-const SPARKLE_DOTS := 6
 
 @export_group("Nodes")
 ## A `TextureRect` showing the background given; hidden when none.
@@ -94,7 +78,7 @@ const SPARKLE_DOTS := 6
 @export var item_banners: Array[NodePath] = [
 	^"OwnItemBanner", ^"FoeItemBanner", ^"OwnItemBanner2", ^"FoeItemBanner2"
 ]
-## The ball thrown and opened: any `Control`.
+## The ball thrown and opened: a `WgBattleBall`.
 @export var ball: NodePath = ^"Ball"
 ## Each trainer's picture, where its Pokémon will stand (step 7c): the
 ## first's, the second's (two trainers, step 8).
@@ -255,8 +239,6 @@ var _held := 0.0
 var _ran := false
 ## Whether the screen is being freed: its helpers stop at once.
 var _freed := false
-## The sparkle of a ball that caught, 0 to 1; 0: none.
-var _sparkle := 0.0
 ## Stands for a node the scene does not have.
 var _spare: Control
 
@@ -567,7 +549,8 @@ func _send_out(event: WgBattleEvent) -> void:
 		)
 		sprite.modulate = Color.WHITE
 	else:
-		var thrown := _node(ball) as Control
+		var thrown := _node(ball) as WgBattleBall
+		thrown.hold(_BattleBag.item_of(battle, battler.pokemon.ball))
 		thrown.visible = true
 		if side == 0:
 			_sound(&"send_out")
@@ -798,17 +781,6 @@ func _draw() -> void:
 		for side in 2:
 			var anchor := ANCHORS[side]
 			_draw_ellipse(anchor + Vector2(0, -6), Vector2(64, 14))
-	if _sparkle > 0.0:
-		# A ball that caught: a few dots going out from it.
-		var thrown := _node(ball) as Control
-		var centre := thrown.position + thrown.size / 2.0
-		for dot in SPARKLE_DOTS:
-			var direction := Vector2.UP.rotated(TAU * dot / SPARKLE_DOTS)
-			draw_circle(
-				centre + direction * (8.0 + 16.0 * _sparkle),
-				1.5,
-				Color(1.0, 1.0, 0.8, 1.0 - _sparkle)
-			)
 
 
 func _draw_ellipse(centre: Vector2, radius: Vector2) -> void:
