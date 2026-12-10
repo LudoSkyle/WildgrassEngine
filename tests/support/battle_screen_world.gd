@@ -22,6 +22,9 @@ var picture: Texture2D
 var nickname := ""
 ## How many Pokédex entries showed.
 var entries := 0
+## `run` stops there, the battle unended, once a screen of this script
+## comes up with nothing left to press.
+var stop_on: Script
 ## Called with the battle screen as it opens, before it says anything.
 var opened := Callable()
 ## The suite the world is built for: `play` asserts and waits through it.
@@ -102,6 +105,8 @@ func run(starting: Callable) -> StringName:
 		if ended[0]:
 			break
 		var top := screens.top()
+		if stop_on != null and is_instance_of(top, stop_on) and inputs.is_empty():
+			return &""
 		if top is WgBattleScreen and not connected:
 			(top as WgBattleScreen).said.connect(func(text: String) -> void: heard.append(text))
 			if opened.is_valid():

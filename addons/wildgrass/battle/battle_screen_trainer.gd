@@ -94,7 +94,8 @@ static func offer(screen: WgBattleScreen) -> void:
 		)
 	):
 		index = await _ScreenParty.party(screen, false)
-	await screen._play(battle.replace(index))
+	if not screen._freed:
+		await screen._play(battle.replace(index))
 
 
 ## The music once the player won: the trainer's `won_music`, else the
