@@ -925,9 +925,7 @@ func test_the_battles_sounds_switches_and_variables_are_the_reference_s() -> voi
 				rules.night_condition
 			]
 		)
-		. is_equal(
-			["switch_43", "on:system_tag=cave", "on:system_tag=pond|on:system_tag=sea", "switch_12"]
-		)
+		. is_equal(["switch_43", "on:system_tag=cave", "ride:surf", "switch_12"])
 	)
 	(
 		assert_array(

@@ -140,6 +140,25 @@ func test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_field
 	assert_float(written["cadence"][2][1]).is_equal_approx(60.0 / 9.0, 0.0001)
 
 
+# An imported game surfs as the reference: its common events, switch 4.
+func test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept() -> void:
+	_world.sandbox.write_json("config/ride.json", {"paces": {"surf": 5.0}, "surf_event": 3})
+	var configs := _world.sandbox.root + "config"
+	assert_str(_importer.configs.write_ride(configs)).is_equal(configs + "/ride.json")
+	var written: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(configs + "/ride.json")
+	)
+	assert_dict(written).is_equal(
+		{
+			"paces": {"surf": 5.0},
+			"surf_event": 9.0,
+			"land_event": 10.0,
+			"water_events": {"waterfall": 26.0, "whirlpool": 28.0},
+			"surf_on_bump": "switch_4"
+		}
+	)
+
+
 # An imported game's Pokédex lists the species seen and shows in the menu
 # while the reference's switch 100 is on.
 func test_the_pokedex_s_list_and_menu_switch_go_into_its_config_its_other_fields_kept() -> void:

@@ -72,9 +72,18 @@ const BATTLE := {
 	"defeat_common_event": 3,
 	"no_catch_flag": "switch_43",
 	"cave_condition": "on:system_tag=cave",
-	"surfing_condition": "on:system_tag=pond|on:system_tag=sea",
+	"surfing_condition": "ride:surf",
 	"night_condition": "switch_12",
 	"transition_variable": "variable_31",
+}
+## The reference's surfing (feature 36): its common events 9 and 10 start
+## and end it, 26 climbs a waterfall, 28 crosses a whirlpool; walking into
+## water starts it too while switch 4 is on.
+const RIDE := {
+	"surf_event": 9,
+	"land_event": 10,
+	"water_events": {"waterfall": 26, "whirlpool": 28},
+	"surf_on_bump": "switch_4",
 }
 ## The reference's messages write 60 letters a second times their speed, 1
 ## to 3, the third at first.
@@ -577,6 +586,7 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"daytime", _daytime)
 	_config.add_source(&"battle", func() -> Dictionary: return BATTLE.duplicate(true))
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
+	_config.add_source(&"ride", func() -> Dictionary: return RIDE.duplicate(true))
 	_keys_done = _StudioKeys.add_to_input_map()
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)
 	texts.language_of = engine_texts.reading_language

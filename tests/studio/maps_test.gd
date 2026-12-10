@@ -222,6 +222,50 @@ func test_every_system_tag_names_the_terrain_the_reference_s_groups_read() -> vo
 	)
 
 
+func test_the_water_tags_are_water_a_waterfall_and_a_whirlpool_their_own_event() -> void:
+	_world.import_map()
+	var tags := _tags(_importer.tile_set())
+	var water := {}
+	var events := {}
+	for tag: int in [399, 405, 406, 393, 394, 395, 396, 387, 445, 389, 403, 422]:
+		var data := _tag_data(tags, tag)
+		water[tag] = data.get_custom_data("water")
+		events[tag] = data.get_custom_data("water_event")
+	assert_dict(water).is_equal(
+		{
+			399: true,
+			405: true,
+			406: true,
+			393: true,
+			394: true,
+			395: true,
+			396: true,
+			387: true,
+			445: true,
+			389: false,
+			403: false,
+			422: false
+		}
+	)
+	assert_array([events[387], events[445], events[399], events[389]]).is_equal(
+		["waterfall", "whirlpool", "", ""]
+	)
+
+
+## The system tags' source of `tile_set`.
+static func _tags(tile_set: TileSet) -> TileSetAtlasSource:
+	return (
+		tile_set.get_source(tile_set.get_meta(&"studio_sources")["systemtags.tsx"])
+		as TileSetAtlasSource
+	)
+
+
+static func _tag_data(tags: TileSetAtlasSource, tag: int) -> TileData:
+	var index := tag - 384
+	var columns := tags.get_atlas_grid_size().x
+	return tags.get_tile_data(Vector2i(index % columns, index / columns), 0)
+
+
 func test_a_map_is_outside_as_its_zone_lets_the_player_fly_and_warp_out() -> void:
 	assert_bool(_world.import_map().outside).is_false()
 	# A map in no zone: inside.
@@ -561,6 +605,8 @@ func test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags() ->
 	var tile_set := _importer.tile_set()
 	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("ramp"))
 	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("floor"))
+	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("water"))
+	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("water_event"))
 	_importer.save_tile_set()
 	var again := StudioMaps.new(_data, _world.sandbox.root + "maps")
 	var reloaded := again.tile_set()
@@ -575,6 +621,16 @@ func test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags() ->
 			tags.get_tile_data(Vector2i(height_4 % 8, height_4 / 8), 0).get_custom_data("ramp")
 		)
 		. is_true()
+	)
+	# The water's too (feature 36).
+	(
+		assert_array(
+			[
+				_tag_data(tags, 405).get_custom_data("water"),
+				_tag_data(tags, 387).get_custom_data("water_event")
+			]
+		)
+		. is_equal([true, "waterfall"])
 	)
 
 

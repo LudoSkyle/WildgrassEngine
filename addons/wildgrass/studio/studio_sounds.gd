@@ -30,6 +30,7 @@ const ROLES: Dictionary[String, String] = {
 	"statRiseUp": "stat_rise",
 	"statFallDown": "stat_fall",
 	"catchCreature": "caught",
+	"machBike": "bike",
 }
 ## The sound a Pokémon fainting makes: not in the sound design, the
 ## reference plays this one.

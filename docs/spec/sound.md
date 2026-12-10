@@ -372,9 +372,12 @@ one with no name left out.
   `berry` is `receiveBerry`'s, `tm` the reference's file,
   `battle_start` plays `battleStart`'s file, `acro_bike` is a music, and
   there is no `game_over`.
+- **Given** Studio's `machBike` and `surf` musics, **then** they are the
+  rides' `bike` and `surf` (feature 36), and there is no `mach_bike`.
 
 Tests: `tests/studio/layer_test.gd::test_studio_s_sound_design_becomes_the_engine_s_named_sounds`,
 `tests/studio/layer_test.gd::test_a_menu_sound_the_project_names_is_kept`,
+`tests/studio/surfing_test.gd::test_studio_s_ride_musics_are_the_rides_roles_the_mach_bike_s_the_bike_s`,
 `tests/studio/sounds_test.gd::test_a_berry_s_jingle_is_receive_berry_s_and_a_tm_s_the_reference_s_own_file`
 
 ### SND-036 A Studio sound is found whatever the case of its name

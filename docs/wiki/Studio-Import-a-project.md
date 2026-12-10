@@ -100,6 +100,7 @@ Rules:
 | `config/title.json` `start_map`, `start_cell`, `start_direction` | Studio's start |
 | `config/movement.json` | Studio's walk and run paces and the walking cadence; the `menu` and `run` actions |
 | `config/battle.json` | the battles' switches and variables, common event 3 after a defeat (see [Studio's switches and variables](#studios-switches-and-variables)) |
+| `config/ride.json` | the surfing events: common events 9 and 10, 26 for a waterfall and 28 for a whirlpool; walking into water surfs while switch 4 is on ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `config/pokedex.json` | the list opening on the species seen; the menu's entry shown while switch 100 is on |
 | `config/options.json`, `config/dialogue.json` | Studio's options in its order, its message speeds, its text colors and frames |
 | `config/berries.json` | the berry trees' sheets |
@@ -131,6 +132,8 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `ice` | bool | the ice tag |
 | `encounter` | String | the tags wild Pokémon live on: `ice`, `headbutt`, `grass`, `tall_grass`, `cave`, `mountain`, `sand`, `pond`, `puddle`, `ocean`, `under_water`, `snow` |
 | `jump` | Vector2i | the four ledge tags: `(1, 0)`, `(-1, 0)`, `(0, 1)`, `(0, -1)` |
+| `water` | bool | the pond, the sea, under water, the four rapids, the waterfall and the whirlpool ([Surf and ride a bike](Surf-and-ride-a-bike)) |
+| `water_event` | String | `waterfall`, `whirlpool` |
 | `floor` | int | 1 on a bridge's deck and its ramps |
 | `ramp` | bool | the height tags 2 to 6: where a walker climbs onto a deck |
 | `terrain_tag` | int | the terrain tag |
@@ -147,6 +150,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `battle` | `no_escape_flag`, `no_experience_flag`, `scaled_experience_flag`, `hard_experience_flag`, `no_catch_flag` | `switch_41`, `switch_42`, `switch_50`, `switch_40`, `switch_43` |
 | `battle` | `return_map_variable`, `return_x_variable`, `return_y_variable` | `variable_47`, `variable_48`, `variable_49` (set by the nurse's common event) |
 | `battle` | `defeat_common_event`, `night_condition` | 3, `switch_12` |
+| `ride` | `surf_on_bump` | `switch_4` (walking into water surfs) |
 | `battle` | `transition_variable` | `variable_31` (the transition into a battle) |
 | `pokedex` | `condition` | `switch_100` |
 | `boxes` | `current_value` | `variable_4` |
@@ -163,7 +167,7 @@ Run a command again after changing the Studio project or a script. What it does 
 | resources (`res://pokemon/`, `res://items/`…), maps, common events, `data.csv`, `dialogs.csv`, `look.json`, `quest_banner.json`, `berries.json`, `events.txt` | written over |
 | the TileSet | keeps the tiles of every map, adds the new ones |
 | pictures, sounds, fonts copied | copied again only when Studio's file is newer |
-| `map.json`, `title.json`, `movement.json`, `battle.json`, `pokedex.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
+| `map.json`, `title.json`, `movement.json`, `battle.json`, `ride.json`, `pokedex.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
 | `pokemon.json`, `daytime.json` | left alone once the game has one |
 | `bag.json`, `party.json` | left alone once the game has one, but `bag.json` gets `battle_pockets` and `party.json` gets `stored_flag` if they lack them |
 | `audio.json`, `boxes.json`, `summary.json`, `weather.json` | only the fields the game's file lacks are added |

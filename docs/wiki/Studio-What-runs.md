@@ -53,7 +53,7 @@ Three places tell you what waits:
 
 **Data and configs**: every species, type, move, ability, nature, item, zone, wild group, quest and ribbon, and Studio's configs ([Studio: import a project](Studio-Import-a-project)). Studio's trainers are not imported yet.
 
-**Maps**: tiles at 16 px, layers and what hides whom, passages (blocked sides, bushes, counters), system tags and terrain tags as tile data, ledges, bridges and their ramps, animated tiles, links to the maps beside them, music and ambience, the zone and its wild encounters (see [Set up tiles](Set-up-tiles), [Link two maps](Link-two-maps)).
+**Maps**: tiles at 16 px, layers and what hides whom, passages (blocked sides, bushes, counters), system tags and terrain tags as tile data, ledges, bridges and their ramps, the water and its events (see [Surf and ride a bike](Surf-and-ride-a-bike)), animated tiles, links to the maps beside them, music and ambience, the zone and its wild encounters (see [Set up tiles](Set-up-tiles), [Link two maps](Link-two-maps)).
 
 **Events**: each a `WgEvent` (`Event<id>`) on its cell, its pages `WgEventPage`s with their conditions, sheet, trigger, moves and route ([Add an event](Add-an-event)). Their commands:
 

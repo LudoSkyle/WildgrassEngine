@@ -1,0 +1,75 @@
+extends GdUnitTestSuite
+
+# Studio's surfing (feature 36): its events as the ride config's, the
+# rides' music.
+
+const EngineWords := preload("res://tests/support/engine_words.gd")
+const World := preload("res://tests/support/walking_world.gd")
+const StudioProject := preload("res://tests/studio/support/studio_project.gd")
+const StudioWords := preload("res://tests/studio/support/studio_words.gd")
+
+var _world: World
+var _studio: StudioProject.Studio
+
+
+func before_test() -> void:
+	StudioWords.add()
+	_world = World.new(self)
+
+
+func after_test() -> void:
+	StudioWords.remove()
+	if _studio != null:
+		_studio.uninstall()
+	EngineWords.reset()
+	_world.root.free()
+	_world.cleanup()
+
+
+func test_studio_s_surfing_events_are_the_ride_config_s() -> void:
+	_studio = StudioProject.install(_world)
+	var ride := _world.config.get_config(&"ride") as WgRideConfig
+	assert_array([ride.surf_event, ride.land_event, ride.water_events, ride.surf_on_bump]).is_equal(
+		[9, 10, {"waterfall": 26, "whirlpool": 28}, "switch_4"]
+	)
+
+
+func test_studio_s_ride_musics_are_the_rides_roles_the_mach_bike_s_the_bike_s() -> void:
+	_world.sandbox.write_json(
+		"Data/configs/sound_design_config.json",
+		{
+			"klass": "Configs::Project::SoundDesign",
+			"backgroundMusic":
+			{
+				"acroBike": {"name": "audio/bgm/bicycle.ogg", "volume": 100, "pitch": 100},
+				"machBike": {"name": "audio/bgm/bicycle.ogg", "volume": 90, "pitch": 100},
+				"surf": {"name": "audio/bgm/surfing.ogg", "volume": 100, "pitch": 100}
+			}
+		}
+	)
+	_studio = StudioProject.install(_world)
+	var sounds := _world.audio.config().sounds
+	var root := _world.sandbox.root
+	(
+		assert_array(
+			[
+				sounds["bike"],
+				sounds["surf"]["name"],
+				sounds["acro_bike"]["kind"],
+				sounds.has("mach_bike")
+			]
+		)
+		. is_equal(
+			[
+				{
+					"kind": "music",
+					"name": root + "audio/bgm/bicycle.ogg",
+					"volume": 90.0,
+					"pitch": 100.0
+				},
+				root + "audio/bgm/surfing.ogg",
+				"music",
+				false
+			]
+		)
+	)
