@@ -3,6 +3,8 @@
 ## screen; it holds nothing.
 extends RefCounted
 
+const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
+
 
 ## A caught Pokémon welcomed (step 4): a species new to the Pokédex shows
 ## its entry if the Pokédex is open; its nickname asked; then the party,
@@ -30,11 +32,14 @@ static func welcome(screen: WgBattleScreen) -> void:
 				"caught": true
 			}
 			await _open(screen, &"pokedex_entry", {"rows": [row], "index": 0})
-	if (
+	var named := (
 		battle.config.nickname_question
 		and dialogue != null
 		and await dialogue.confirm(screen.nickname_text, {"values": {"pokemon": called}})
-	):
+	)
+	if not await _ScreenParty.back(screen):
+		return
+	if named:
 		var naming := (
 			await _open(
 				screen,
@@ -48,6 +53,8 @@ static func welcome(screen: WgBattleScreen) -> void:
 			)
 			as WgNamingScreen
 		)
+		if screen._freed:
+			return
 		if naming != null and not naming.result.is_empty() and naming.result != called:
 			pokemon.nickname = naming.result
 	var kept := battles.keep_caught(battle)
@@ -65,7 +72,8 @@ static func welcome(screen: WgBattleScreen) -> void:
 
 
 ## Opens the screen `screen_name` over the battle with `args` and waits for
-## it to close; null if the game has none.
+## it to close; null if the game has none, or if the battle screen is
+## freed meanwhile.
 static func _open(screen: WgBattleScreen, screen_name: StringName, args: Dictionary) -> WgScreen:
 	var screens := screen.screens
 	if screens == null or str(screens.scene_path(screen_name)).is_empty():
@@ -73,4 +81,6 @@ static func _open(screen: WgBattleScreen, screen_name: StringName, args: Diction
 	var opened := screens.open(screen_name, args)
 	if opened != null and not opened.is_closed():
 		await opened.closed
+		if not await _ScreenParty.back(screen):
+			return null
 	return opened

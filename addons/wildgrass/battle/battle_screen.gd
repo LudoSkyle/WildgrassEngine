@@ -365,7 +365,7 @@ func speed() -> float:
 
 func _wait(seconds: float) -> void:
 	var left := seconds
-	while left > EPSILON:
+	while left > EPSILON and not _freed:
 		left -= await ticked
 
 
@@ -373,8 +373,8 @@ func _wait(seconds: float) -> void:
 func _animate(seconds: float, step: Callable) -> void:
 	var passed := 0.0
 	step.call(0.0)
-	while passed < seconds - EPSILON:
-		passed += await ticked
+	while passed < seconds - EPSILON and not _freed:
+		passed += await _await(ticked, 0.0)
 		step.call(minf(passed / seconds, 1.0))
 
 
@@ -383,7 +383,7 @@ func _animate(seconds: float, step: Callable) -> void:
 
 func _play(events: Array[WgBattleEvent]) -> void:
 	var at := 0
-	while at < events.size():
+	while at < events.size() and not _freed:
 		var event := events[at]
 		at += 1
 		match event.kind:
@@ -476,7 +476,9 @@ func say(text: String) -> void:
 			shown.visible_characters = -1 if written >= total else int(written)
 		if written >= total and (_confirmed or waited >= lasts):
 			break
-		var seconds: float = await ticked
+		var seconds: float = await _await(ticked, 0.0)
+		if _freed:
+			return
 		if written < total:
 			written = float(total) if _confirmed else _write(written, seconds, rate, total)
 			_confirmed = false
@@ -690,6 +692,7 @@ func _level(event: WgBattleEvent) -> void:
 	)
 	if opened != null and not opened.is_closed():
 		await opened.closed
+		await _ScreenParty.back(self)
 
 
 ## A move of the level gained: the party teaches it (feature 29: learnt in
@@ -901,7 +904,7 @@ func _cry(battler: WgBattler) -> void:
 
 
 func _sound(role: StringName) -> void:
-	if audio != null:
+	if audio != null and not _freed:
 		audio.play(role)
 
 
@@ -945,9 +948,12 @@ func _set_text(path: NodePath, text: String) -> void:
 
 
 ## What `what` sends (null if nothing), waited for by the static helpers;
-## `gone` if the screen is freed first: the player's pick cancelled. A
-## wait left as the screen goes would keep its battle until the game ends.
+## `gone` if the screen is freed first, or already: the player's pick
+## cancelled. A wait left as the screen goes would keep its battle until
+## the game ends.
 func _await(what: Signal, gone: Variant = -1) -> Variant:
+	if _freed:
+		return gone
 	var wait := _Wait.new(what, _freeing, gone)
 	return await wait.done
 

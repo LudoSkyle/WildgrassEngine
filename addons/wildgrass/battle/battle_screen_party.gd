@@ -80,10 +80,16 @@ static func party(screen: WgBattleScreen, forced: bool) -> int:
 		await opened.closed
 	var chosen := opened.chosen
 	if chosen < 0:
-		# A tick later: a party screen closed as the game quits leaves the
-		# battle screen freed, which then opens nothing more.
-		await screen._await(screen.ticked)
+		await back(screen)
 	return chosen
+
+
+## The battle screen back a tick after a screen over it closed with nothing
+## chosen: false if it is being freed then. Screens close before it as the
+## game quits; it then opens, says and plays nothing more.
+static func back(screen: WgBattleScreen) -> bool:
+	await screen._await(screen.ticked, 0.0)
+	return not screen._freed
 
 
 ## The player's Pokémon fainted: they send another, the party screen asked
@@ -138,7 +144,6 @@ static func _item_on_party(screen: WgBattleScreen, id: StringName) -> WgBattleCh
 	if not opened.is_closed():
 		await opened.closed
 	if opened.chosen < 0:
-		# The bag back a tick later, as for `party`.
-		await screen._await(screen.ticked)
+		await back(screen)
 		return null
 	return WgBattleChoice.use_item(id, opened.chosen, opened.chosen_move)

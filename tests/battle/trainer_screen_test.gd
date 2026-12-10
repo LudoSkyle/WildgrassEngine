@@ -436,3 +436,27 @@ func test_a_screen_freed_on_the_party_offered_lets_its_battle_go() -> void:
 	_world.root = Node2D.new()
 	add_child(_world.root)
 	assert_object(kept.get_ref()).is_null()
+
+
+func test_a_screen_freed_as_a_switch_is_offered_lets_its_battle_go() -> void:
+	_two_on_two()
+	# FIGHT, Tackle; "Switch?" stays asked.
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	_world.stop_on = WgMessageBox
+	await _start()
+	assert_object(_world.screens.top()).is_instanceof(WgMessageBox)
+	var battle := _world.battle_screen().battle
+	assert_object(battle.offered).is_not_null()
+	var kept: WeakRef = weakref(battle)
+	battle = null
+	var heard := _world.fake_audio.played.duplicate()
+	var said := _world.heard.duplicate()
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	_world.root.free()
+	assert_array(_world.fake_audio.played).is_equal(heard)
+	assert_array(_world.heard).is_equal(said)
+	assert_float(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)).is_equal(orphans)
+	# The next root, freed after the test.
+	_world.root = Node2D.new()
+	add_child(_world.root)
+	assert_object(kept.get_ref()).is_null()
