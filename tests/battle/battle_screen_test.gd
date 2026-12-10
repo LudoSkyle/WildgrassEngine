@@ -753,3 +753,153 @@ func test_a_screen_freed_on_a_forced_party_lets_its_battle_go() -> void:
 	_world.root = Node2D.new()
 	add_child(_world.root)
 	assert_object(kept.get_ref()).is_null()
+
+
+## The screen on the moves of Plainmon knowing Tackle; without `panel`,
+## the scene's description panel taken away.
+func _on_the_moves(panel := true) -> WgBattleScreen:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 30)])
+	var battle := _world.battle(_world.party.all(), [_world.make(&"flamon", [&"tackle"], 5)])
+	var screen: WgBattleScreen = _world.screens.open(&"battle", {"battle": battle})
+	var shown := screen.get_node(screen.description) as Control
+	if not panel:
+		shown.free()
+	screen.run()
+	if panel:
+		# Unseen as the battle begins.
+		screen.advance(0.05)
+		assert_bool(shown.visible).is_false()
+	for _step in 400:
+		if screen.phase == &"menu":
+			break
+		screen.advance(0.1)
+	_world.press("ui_accept")
+	assert_str(screen.phase).is_equal(&"moves")
+	_world.fake_audio.played.clear()
+	return screen
+
+
+func _written(screen: WgBattleScreen) -> Array:
+	var panel := screen.get_node(screen.description)
+	return ["Name", "Type", "Category", "Power", "Accuracy", "Pp", "Text"].map(
+		func(part: String) -> String: return (panel.get_node(part) as Label).text
+	)
+
+
+func test_the_description_key_on_the_moves_shows_the_move_s_over_the_player_s_bars() -> void:
+	var tackle: WgMove = _world.moves.find(&"tackle")
+	tackle.description = "A full-body charge."
+	_world.types.find(&"normal").name = "Normal"
+	var screen := _on_the_moves()
+	var slot := screen._choosing.moves[0]
+	slot.pp -= 1
+	var panel := screen.get_node(screen.description) as Control
+	assert_int(panel.get_index()).is_greater(screen._node(screen.box).get_index())
+	var own_bar := screen._bar(0)
+	assert_bool(own_bar.visible).is_false()
+	_world.press("ui_focus_next")
+	assert_str(screen.phase).is_equal(&"description")
+	assert_array(_world.fake_audio.played).is_equal(["play confirm"])
+	assert_bool(screen._node(screen.box).visible).is_false()
+	assert_bool(own_bar.visible).is_true()
+	assert_array(_written(screen)).is_equal(
+		[
+			"Tackle",
+			"Type Normal",
+			"Category Physical",
+			"Power 40",
+			"Accuracy 100",
+			"PP %d/%d" % [slot.pp, slot.max_pp],
+			"A full-body charge."
+		]
+	)
+	# It fades in in 0.1 s, the keys waiting for it.
+	screen.advance(0.0)
+	assert_bool(panel.visible).is_false()
+	screen.advance(0.05)
+	assert_bool(panel.visible).is_true()
+	assert_float(panel.modulate.a).is_equal_approx(0.5, 0.001)
+	_world.press("ui_cancel")
+	_world.press("ui_down")
+	_world.press("ui_accept")
+	assert_str(screen.phase).is_equal(&"description")
+	assert_array(_world.fake_audio.played).is_equal(["play confirm"])
+	screen.advance(0.05)
+	assert_float(panel.modulate.a).is_equal(1.0)
+	_world.press("ui_cancel")
+	assert_str(screen.phase).is_equal(&"moves")
+	assert_array(_world.fake_audio.played).is_equal(["play confirm", "play cancel"])
+	assert_bool(screen._node(screen.box).visible).is_true()
+	assert_bool(own_bar.visible).is_false()
+	# It fades out in 0.1 s, the moves waiting for it.
+	screen.advance(0.05)
+	assert_float(panel.modulate.a).is_equal_approx(0.5, 0.001)
+	_world.press("ui_accept")
+	_world.press("ui_focus_next")
+	assert_str(screen.phase).is_equal(&"moves")
+	screen.advance(0.05)
+	assert_bool(panel.visible).is_false()
+	# Its key takes it away too.
+	_world.press("ui_focus_next")
+	screen.advance(0.1)
+	_world.press("ui_focus_next")
+	assert_str(screen.phase).is_equal(&"moves")
+	assert_array(_world.fake_audio.played.slice(2)).is_equal(["play confirm", "play cancel"])
+
+
+func test_a_move_without_power_nor_accuracy_shows_none_its_category_s_word() -> void:
+	var tackle: WgMove = _world.moves.find(&"tackle")
+	tackle.power = 0
+	tackle.accuracy = 0
+	tackle.category = WgMove.Category.STATUS
+	# Its name a key of the engine's words; no type.
+	tackle.name = "wg.summary.status"
+	tackle.type = &""
+	var screen := _on_the_moves()
+	var logged := _world.logged.size()
+	_world.press("ui_focus_next")
+	assert_array(_written(screen).slice(0, 5)).is_equal(
+		["Status", "Type ", "Category Status", "Power ---", "Accuracy ---"]
+	)
+	assert_int(_world.logged.size()).is_equal(logged)
+
+
+func test_without_a_description_panel_or_its_key_the_moves_stay() -> void:
+	var screen := _on_the_moves(false)
+	_world.press("ui_focus_next")
+	assert_str(screen.phase).is_equal(&"moves")
+	assert_array(_world.fake_audio.played).is_equal(["play buzzer"])
+	assert_bool(screen._node(screen.box).visible).is_true()
+	_world.press("ui_accept")
+	assert_str(screen.phase).is_not_equal(&"moves")
+
+
+func test_the_description_s_key_none_it_does_nothing() -> void:
+	var screen := _on_the_moves()
+	screen.battle.config.description_action = ""
+	_world.press("ui_focus_next")
+	assert_str(screen.phase).is_equal(&"moves")
+	assert_array(_world.fake_audio.played).is_empty()
+
+
+func test_a_move_the_game_does_not_know_has_no_description() -> void:
+	var screen := _on_the_moves()
+	screen._choosing.moves[0].move = &"unknown"
+	_world.press("ui_focus_next")
+	assert_str(screen.phase).is_equal(&"moves")
+	assert_array(_world.fake_audio.played).is_equal(["play buzzer"])
+
+
+func test_the_description_s_key_is_its_own_even_one_the_moves_read() -> void:
+	var screen := _on_the_moves()
+	screen.battle.config.description_action = "ui_cancel"
+	_world.press("ui_cancel")
+	assert_str(screen.phase).is_equal(&"description")
+	assert_array(_world.fake_audio.played).is_equal(["play confirm"])
+
+
+func test_a_description_key_the_input_map_lacks_does_nothing_quietly() -> void:
+	var screen := _on_the_moves()
+	screen.battle.config.description_action = "wg_no_such_action"
+	assert_error(func() -> void: _world.press("ui_focus_next")).is_success()
+	assert_str(screen.phase).is_equal(&"moves")

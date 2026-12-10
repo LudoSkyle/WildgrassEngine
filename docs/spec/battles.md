@@ -617,6 +617,48 @@ Tests: `tests/battle/battle_screen_test.gd::test_a_screen_freed_on_the_menu_lets
 Why: a wait left as the screen goes kept the battle and its Pokémon to
 the game's end, where Godot crashed freeing them.
 
+### BTL-094 On the moves, X shows the chosen move's description over the player's bars
+
+On the moves, the `battle` config's `description_action` (the
+reference's X) shows the chosen move's description on the screen's
+`description` panel, over the rest: its name, type, category, power,
+accuracy, PP and description, "---" for a power or an accuracy of none.
+The engine's look draws it as a plain panel at the reference's place
+(y 61 to 180). The box hides and the player's bars show, as the
+reference's. X or Cancel takes it away; the key is the description's
+alone, even one the moves read. It fades in and out in 0.1 s, unseen as
+the battle begins, and the keys wait for the fade. A screen without the
+panel, or a move the game does not know, gives the buzzer; an empty
+`description_action`, or one the Input Map lacks, is no key.
+
+Why: As the reference's; the main games show a move's details in battle
+too, so the engine's look has it, with the type and the PP they show.
+
+- **Given** Tackle on the moves, **when** X is pressed, **then** the
+  confirm sound, the panel over the box, the box hidden, the player's
+  bar shown, "Tackle", "Type Normal", "Category
+  Physical", "Power 40", "Accuracy 100", "PP 9/10", its description;
+  Cancel, Down and Confirm during the fade do nothing; Cancel then
+  brings the moves back with the cancel sound; Confirm and X during the
+  fade out do nothing; X shows it again and X takes it away.
+- **Given** a status move of no power nor accuracy nor type, named by a
+  key of the engine's words, **then** its word, no type's name, "Category
+  Status", "Power ---", "Accuracy ---", nothing logged.
+- **Given** Cancel as the description's key, **when** it is pressed on
+  the moves, **then** the description, the moves not cancelled.
+- **Given** a key the Input Map lacks, **then** nothing, no error.
+- **Given** a screen without the panel, or a move the game does not
+  know, **when** X is pressed, **then** the buzzer, the moves stay; with
+  no `description_action`, nothing.
+
+Tests: `tests/battle/battle_screen_test.gd::test_the_description_key_on_the_moves_shows_the_move_s_over_the_player_s_bars`,
+`tests/battle/battle_screen_test.gd::test_a_move_without_power_nor_accuracy_shows_none_its_category_s_word`,
+`tests/battle/battle_screen_test.gd::test_without_a_description_panel_or_its_key_the_moves_stay`,
+`tests/battle/battle_screen_test.gd::test_the_description_s_key_none_it_does_nothing`,
+`tests/battle/battle_screen_test.gd::test_a_move_the_game_does_not_know_has_no_description`,
+`tests/battle/battle_screen_test.gd::test_the_description_s_key_is_its_own_even_one_the_moves_read`,
+`tests/battle/battle_screen_test.gd::test_a_description_key_the_input_map_lacks_does_nothing_quietly`
+
 ## Experience
 
 ### BTL-062 A foe knocked out gives its experience to the whole able party: whole shares to who fought, halves to the others

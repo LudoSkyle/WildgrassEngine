@@ -13,7 +13,7 @@ The engine reads Godot's **input actions**, not keys (except for typing, below),
 
 So there are two ways to change a control. To change a **key**, bind it to the action in the Input Map. To change an **action**, name another one in the config. Most actions are Godot's own `ui_*`, which every project has.
 
-An action the Input Map lacks never fires. For the movement, dialogue, bag and pokedex configs, it is logged once: `no input action 'run' (movement config, actions.run)`; the party keys, `fast_action` and `bars_action` say nothing. In a config's `actions`, a key name you leave out keeps its default; an empty action is no key; an unknown key name is dropped, logged on the `config` channel.
+An action the Input Map lacks never fires. For the movement, dialogue, bag and pokedex configs, it is logged once: `no input action 'run' (movement config, actions.run)`; the party keys, `fast_action`, `bars_action` and `description_action` say nothing. In a config's `actions`, a key name you leave out keeps its default; an empty action is no key; an unknown key name is dropped, logged on the `config` channel.
 
 ## Where things go
 
@@ -22,7 +22,7 @@ An action the Input Map lacks never fires. For the movement, dialogue, bag and p
 | The keys of each action | *Project Settings → Input Map* | Godot input actions |
 | The map's actions | `res://config/movement.json` or `.tres` | `WgMovementConfig`, `actions` |
 | The screens' moves, keys held | `res://config/dialogue.json` or `.tres` | `WgDialogueConfig`, `actions`, `repeating` |
-| The screens' own keys | `bag`, `pokedex`, `party`, `battle` configs | `actions`, `switch`, `fast_action`, `bars_action` |
+| The screens' own keys | `bag`, `pokedex`, `party`, `battle` configs | `actions`, `switch`, `fast_action`, `bars_action`, `description_action` |
 | A key per menu entry | `res://config/menu.json` or `.tres` | `WgMenuConfig`, `keys` |
 
 ## Steps
@@ -82,6 +82,7 @@ A key held on a screen goes again after `repeat_delay` seconds (0.35), then ever
 | | | `move_item` | `""` | starts moving a held item |
 | `battle` | `fast_action` | | `""` | held: the battle plays `fast_factor` (4.0) times faster |
 | | `bars_action` | | `ui_focus_prev` | on the menu: shows the player's bars, and back (the reference's Y) |
+| | `description_action` | | `ui_focus_next` | on the moves: shows the chosen move's description, and back (the reference's X) |
 | `menu` | `keys` | an entry id | none | on the map, runs that entry, the menu not shown |
 
 `""` is no key. A pokedex key name and a bag one may share an action: they are on different screens.

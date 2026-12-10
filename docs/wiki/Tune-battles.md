@@ -122,6 +122,7 @@ This page covers the battles' settings: every field of the `battle` config, the 
 |---|---|---|
 | `fast_action` | empty | an input action held to play the screen faster |
 | `bars_action` | `ui_focus_prev` | on the menu: hides the box to show the player's bars, and back |
+| `description_action` | `ui_focus_next` | on the moves: shows the chosen move's description over the player's bars, and back |
 | `fast_factor` | `4.0` | how much faster |
 | `message_seconds` | `2.0` | a message goes on by itself after this |
 
@@ -184,11 +185,12 @@ Its fields, in the Inspector:
 
 | Group | Field | Default |
 |---|---|---|
-| Nodes | `background` (a `TextureRect`), `pictures` (four `Sprite2D`: the player's, the foe's, then a double's second of each), `bars` (four `WgBattleBar`, in the same order), `banners`, `ball`, `message`, `prompt`, `menu`, `menu_labels`, `menu_cursor`, `moves_panel`, `move_labels`, `move_cursor`, `move_info`, `targets_panel`, `target_labels` (a double's targets: the foes on top, the player's side below), `target_cursor` | the scene's nodes |
+| Nodes | `background` (a `TextureRect`), `pictures` (four `Sprite2D`: the player's, the foe's, then a double's second of each), `bars` (four `WgBattleBar`, in the same order), `banners`, `ball`, `message`, `prompt`, `menu`, `menu_labels`, `menu_cursor`, `moves_panel`, `move_labels`, `move_cursor`, `move_info`, `targets_panel`, `target_labels` (a double's targets: the foes on top, the player's side below), `target_cursor`, `description` (the move's description: `Name`, `Type`, `Category`, `Power`, `Accuracy`, `Pp` and `Text` labels; none: X gives the buzzer) | the scene's nodes |
 | Texts | `menu_texts` | `wg.battle.menu.fight`, `.bag`, `.pokemon`, `.run` |
 | | `what_will_text`, `pp_text` | `wg.battle.what_will`, `wg.battle.pp` |
 | | `lost_texts`, `trainer_lost_texts` | a defeat's three lines |
 | | `grew_text`, `dex_added_text`, `nickname_text`, `naming_text`, `box_sent_text` | `wg.party.grew`, `wg.battle.dex_added`, `wg.battle.nickname`, `wg.naming.nickname`, `wg.box.sent` |
+| | `description_texts`, `category_texts` | the description's words: `wg.summary.type`, `.category`, `.power`, `.accuracy`, `.none`; `wg.summary.physical`, `.special`, `.status` |
 | | `nickname_letters` | `12` |
 | Look | `sky`, `ground`, `platform` | the colours drawn without a background |
 | | `tints` | each status's tint on the picture |

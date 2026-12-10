@@ -272,6 +272,10 @@ const _SKY_REACHING: Array[String] = [
 ## to show the player's bars, and back (step 8): the reference's Y. Empty:
 ## none.
 @export var bars_action := "ui_focus_prev"
+## The key (an action of the input map) that, on the moves, shows the
+## chosen move's description, and back (step 9): the reference's X. Empty:
+## none.
+@export var description_action := "ui_focus_next"
 ## A message in the battle's box goes on by itself after these seconds
 ## (the reference's 120 frames).
 @export var message_seconds := 2.0
