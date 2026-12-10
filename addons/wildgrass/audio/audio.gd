@@ -35,15 +35,18 @@ var battle_music: Dictionary = {}
 ## A role of the config's `sounds` whose music plays instead of each map's
 ## while it is set: the player's ride (`surf`, `bike`, `acro_bike`; feature
 ## 36), as it changes and on each arrival. A role with no sound the engine
-## can play leaves the map's. Empty: the map's again.
+## can play changes nothing. Empty: the map's again, or the music under the
+## role on a map that keeps the music playing.
 var map_role: StringName = &"":
 	set(value):
 		if value == map_role:
 			return
-		if map_role.is_empty() and _maps != null and music != null:
+		var was_playing := not _role_sound().is_empty()
+		if not was_playing and _maps != null and music != null:
 			_role_under = music_name()
 		map_role = value
-		_play_map_music(value.is_empty())
+		if was_playing or not _role_sound().is_empty():
+			_play_map_music(true)
 
 var _paths: _Paths
 var _config: _ConfigRegistry
@@ -148,22 +151,31 @@ func _on_map_changed(map: WgMap) -> void:
 ## `cleared` gives back the one under it.
 func _play_map_music(cleared := false) -> void:
 	var map := _maps.current if _maps != null else null
-	if not map_role.is_empty():
-		var sound: Dictionary = config().sounds.get(str(map_role), {})
-		var sound_name := StringName(str(sound.get("name", "")))
-		if not sound_name.is_empty() and _stream(&"music", sound_name, true) != null:
-			play_music(
-				sound_name,
-				float(sound.get("volume", 100)) / 100.0,
-				float(sound.get("pitch", 100)) / 100.0
-			)
-			return
+	var sound := _role_sound()
+	if not sound.is_empty():
+		play_music(
+			StringName(str(sound["name"])),
+			float(sound.get("volume", 100)) / 100.0,
+			float(sound.get("pitch", 100)) / 100.0
+		)
+		return
 	if map == null:
 		return
 	if not map.music.is_empty() or not map.keep_music:
 		play_music(map.music)
 	elif cleared:
 		play_music(_role_under)
+
+
+## The sound of `map_role` the engine can play; {} none.
+func _role_sound() -> Dictionary:
+	if map_role.is_empty():
+		return {}
+	var sound: Dictionary = config().sounds.get(str(map_role), {})
+	var sound_name := StringName(str(sound.get("name", "")))
+	if sound_name.is_empty() or _stream(&"music", sound_name, true) == null:
+		return {}
+	return sound
 
 
 func _on_traveller_arrived(_direction: Vector2i, _point: Node2D) -> void:

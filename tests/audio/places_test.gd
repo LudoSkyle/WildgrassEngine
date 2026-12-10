@@ -159,6 +159,21 @@ func test_a_role_with_no_music_the_engine_plays_leaves_the_map_s() -> void:
 	assert_str(audio.music.name).is_equal("house")
 
 
+func test_a_role_with_no_music_leaves_the_music_an_event_played() -> void:
+	var audio := _world.audio
+	await _world.maps.go_to(&"town", &"Spawn")
+	audio.play_music(&"title")
+	audio.map_role = &"bike"
+	assert_str(audio.music.name).is_equal("title")
+	audio.map_role = &""
+	assert_str(audio.music.name).is_equal("title")
+	# From a role with music to one with none: the map's, as cleared.
+	audio.map_role = &"surf"
+	assert_str(audio.music.name).is_equal("surfing")
+	audio.map_role = &"bike"
+	assert_str(audio.music.name).is_equal("town")
+
+
 func test_a_role_cleared_on_a_map_keeping_the_music_gives_back_the_one_under() -> void:
 	var audio := _world.audio
 	await _world.maps.go_to(&"town", &"Spawn")

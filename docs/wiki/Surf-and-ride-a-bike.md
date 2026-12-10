@@ -58,10 +58,10 @@ This page covers the player's ride: water on the map, surfing onto it and back t
 ## How it looks and sounds
 
 - **Pace**: riding, the player goes at its ride's pace and never runs.
-- **The sheets**: a `WgPlayerLook` gives the sheet of each ride, `surf`, `bike`, `acro_bike`, and of the player standing on it, `surf_stop`, `bike_stop`, `acro_bike_stop` ([Change the player's look](Change-the-player-look)). A missing `_stop` sheet shows the ride's; a missing ride's, the walk's.
+- **The sheets**: a `WgPlayerLook` gives the sheet of each ride, `surf`, `bike`, `acro_bike`, and of a bike standing, `bike_stop`, `acro_bike_stop` ([Change the player's look](Change-the-player-look)). A missing `_stop` sheet shows the ride's; a missing ride's, the walk's.
 - **Surfing**, the player bobs on the water (`surf_bob`) and casts no shadow.
 - **Followers** hide while the player rides and come back on foot ([Add a follower](Add-a-follower)).
-- **The music**: the `audio` config's `surf`, `bike` and `acro_bike` sounds play instead of each map's music while the player rides, warps included. A ride with no sound the engine can play leaves the map's ([Play music and sounds](Play-music-and-sounds)).
+- **The music**: the `audio` config's `surf`, `bike` and `acro_bike` sounds play instead of each map's music while the player rides, warps included. A ride with no sound the engine can play changes nothing: the map's music, or the one an event played, goes on ([Play music and sounds](Play-music-and-sounds)).
 
 ## The `WgEventRide` command
 
