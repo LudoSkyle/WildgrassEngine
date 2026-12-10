@@ -1533,3 +1533,60 @@ Tests: `tests/studio/battle_vs_look_test.gd::test_its_pictures_under_the_artwork
 
 Why: As the reference's sixth generation trainer transition; its artworks
 come with the trainers' import (step 10).
+
+### SSC-104 Experience gained shows the reference's screen
+
+Studio's battle screen (`WgStudioBattleScreen`) plays a run of
+experience (the gains of the foes one action, or the end of a turn,
+knocked out, with their levels and moves learnt, BTL-062) on the
+reference's screen, over the battle blurred and under the box, in place
+of each gain's line and the level's screen: "Your Pokémon gained Exp.
+Points!" (`wg.battle.experience_screen`), then a `battle/expbar` panel
+for each of the player's Pokémon in the battle's order (one sent out
+takes the place of the one at its place): its icon's first drawing, its
+name and gender's mark, its level, "+gain" (none if it gained none) and
+its `battle/bars_exp_distrib` gauge. Every gauge fills at once to its
+next level or its gain, each as long as the player's bar would take
+(BTL-068), with the `experience_gain` sound, stopped after; then each
+level in turn: the `level_up` sound, `battle/exp_level_up` blinking on
+its panel, its new level, the stats' panel (`battle/exp_stats_bar`: each
+stat, its value and "+gain") coming up in 0.1 s, its moves learnt, then
+at Confirm going down as fast, the arrows gone. Once done, the player's
+bars show the levels and experience reached.
+
+- **Given** a party of two at level 5, **when** a foe knocked out gives
+  142 and 71, **then** its line, the panels at (17, 10) and (162, 20),
+  "Lv.5", "+142" and "+71"; at 1.2 s the gauges 63 and 62 wide; the
+  first's level 6 with its arrow, its stats' panel at 192 after 0.05 s
+  and 144 after 0.1, until Confirm; then its bar at level 6 and 267.
+- **Given** a Pokémon's gains up to a level and past it, **then** one
+  step up to the level with its moves, one after; its level and
+  experience as the run begins, those before it.
+- **Given** one sent out at another's place, **then** they swap in the
+  order, for the runs after it; a foe's, another event's or one past the
+  order, nothing; an ally's Pokémon, not in it.
+- **Given** the look's fonts, **when** the panels and the stats show,
+  **then** each text at the reference's place, color and font, the gain
+  right-aligned, the gender's mark 5 after the name; one that gained
+  nothing, no "+".
+- **Given** a level reached with the last point, **then** no arrow left.
+- **Given** a gain alone, **then** the screen's line once, not the
+  gain's.
+- **Given** a battle won, **then** the screen's line, no gain's line, no
+  level's screen, the move learnt.
+
+Tests: `tests/studio/battle_experience_look_test.gd::test_its_numbers_as_the_reference_counts_them`,
+`tests/studio/battle_experience_look_test.gd::test_a_run_s_steps_up_to_each_level_its_gains_summed`,
+`tests/studio/battle_experience_look_test.gd::test_two_runs_of_one_pokemon_merge_up_to_a_level`,
+`tests/studio/battle_experience_look_test.gd::test_the_battle_s_order_swaps_the_one_sent_out_with_the_one_at_its_place`,
+`tests/studio/battle_experience_look_test.gd::test_its_line_then_every_gauge_at_once_then_the_level_s_stats_until_confirm`,
+`tests/studio/battle_experience_look_test.gd::test_its_panels_and_stats_as_the_reference_lays_them_out`,
+`tests/studio/battle_experience_look_test.gd::test_the_screen_s_order_its_own_pokemon_the_one_sent_out_at_its_place`,
+`tests/studio/battle_experience_look_test.gd::test_a_gain_alone_is_said_once_on_its_screen`,
+`tests/studio/battle_experience_look_test.gd::test_a_level_reached_last_leaves_no_arrow`,
+`tests/studio/battle_experience_look_test.gd::test_a_battle_won_shows_its_screen_not_each_gain_s_line_nor_the_level_up_screen`,
+`tests/studio/battle_look_test.gd::test_the_importer_copies_the_battle_screen_s_pictures`
+
+Why: As the reference's. The engine's look keeps each gain's line and
+the level's screen: the battle screen hands Studio's a run through its
+`_experiences` hook, the events and their order unchanged.

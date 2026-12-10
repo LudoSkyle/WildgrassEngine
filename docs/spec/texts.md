@@ -825,6 +825,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.ball.blocked` | The Trainer blocked your Poké Ball! Don't be a thief! | `100018:69` |
 | `wg.battle.caught` | Gotcha! {pokemon} was caught! | `100018:67` |
 | `wg.battle.dex_added` | {pokemon}'s data was added to the Pokédex. | `100018:68` |
+| `wg.battle.experience_screen` | Your Pokémon gained Exp. Points! (Studio's experience screen) | `8999:21` |
 | `wg.battle.nickname` | Give a nickname to the {pokemon} you caught? | `100030:0` |
 | `wg.naming.nickname` | What is {pokemon}'s nickname? (the naming screen's phrase) | `100043:5` |
 | `wg.box.sent` | {pokemon} has been transferred to {box}! | `100030:1` |

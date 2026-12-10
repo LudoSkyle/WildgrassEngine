@@ -438,3 +438,24 @@ func test_fainting_takes_1_friendship_5_or_10_against_a_foe_30_levels_higher() -
 		)
 		. is_equal([99, 95, 194, 190, 0])
 	)
+
+
+func test_a_foe_knocked_out_at_the_end_of_the_turn_gives_before_its_trainer_sends_the_next(
+) -> void:
+	var battle := _world.battle(
+		[_world.make(&"plainmon", [&"splash"], 30)],
+		[_world.make(&"flamon", [&"splash"], 10), _world.make(&"flamon", [&"splash"], 10)],
+		1,
+		&"trainer"
+	)
+	battle.setup.offers_switch = false
+	battle.start()
+	var foe := battle.active(1)
+	foe.status = &"poison"
+	foe.status_effect = WgBattle.STATUS_EFFECTS[&"poison"].new(battle, foe)
+	foe.hp = 1
+	var shown := World.said(battle.choose(WgBattleChoice.use(0)))
+	shown.append_array(World.said(battle.play_turn()))
+	var gained := shown.find("wg.battle.gained")
+	assert_int(gained).is_greater(shown.find("faint flamon"))
+	assert_int(gained).is_less(shown.rfind("send_out flamon"))

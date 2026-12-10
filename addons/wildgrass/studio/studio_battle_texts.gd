@@ -213,6 +213,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.ball.shake_3": "100018:66",
 	"wg.battle.caught": "100018:67",
 	"wg.battle.dex_added": "100018:68",
+	"wg.battle.experience_screen": "8999:21",
 	"wg.battle.ball.blocked": "100018:69",
 	"wg.battle.nickname": "100030:0",
 	"wg.box.sent": "100030:1",

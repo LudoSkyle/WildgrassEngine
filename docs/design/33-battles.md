@@ -46,13 +46,15 @@ screen follows its transition's generation). Studio's transitions into
 a battle are drawn over the map, every id of the reference's, wild and
 trainer's, chosen by variable 31 (BTL-097, SSC-101); a gym leader's and
 Team Rocket's read the trainer's `vs_bar` and `mugshot`, empty until
-step 10's import.
+step 10's import. Studio's experience screen shows the gains of an
+action, or of the end of a turn, at once, as the reference's (SSC-104);
+the end of the turn gives together after its last effect in both looks
+(BTL-062. Why: it gave each foe's as it fell; the reference groups
+them).
 Studio's setting goes in the import's message and the wiki's table once
 nothing of the engine's look is left in it. Left:
 - **The buttons' and the moves' way out** (0.1 s to the right).
 - **The bars' slides** (0.2 s in and out) and **the box's fade**.
-- **The experience screen** (the engine's EXP gauge in the player's bar
-  until then).
 - **The bag in battle**, and **the last item used**: the reference's X
   key in the choice uses the last ball or item again, with Studio's
   choice screen; the bag keeps nothing until then.

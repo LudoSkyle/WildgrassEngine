@@ -10,7 +10,9 @@
 ## come from the look's `interface_folder` (`WgStudioLookConfig`). An
 ## ability's or an item's banner is the reference's, by its Pokémon's place;
 ## the party balls too, and the ball thrown, its item's sheet. The
-## trainers are still the engine's (step 9 goes on).
+## experience gained is the reference's screen, a run at a time
+## (`studio_battle_experience.gd`). The trainers are still the engine's
+## (step 9 goes on).
 class_name WgStudioBattleScreen
 extends WgBattleScreen
 
@@ -22,6 +24,7 @@ const _Description := preload("res://addons/wildgrass/studio/look/studio_battle_
 const _Banner := preload("res://addons/wildgrass/studio/look/studio_battle_banner.gd")
 const _PartyBalls := preload("res://addons/wildgrass/studio/look/studio_battle_party_balls.gd")
 const _Ball := preload("res://addons/wildgrass/studio/look/studio_battle_ball.gd")
+const _Experience := preload("res://addons/wildgrass/studio/look/studio_battle_experience.gd")
 
 ## The message window, the `message_box` skin cut by the reference's
 ## builder for it, across the bottom; its text 16 in and 10 down, two
@@ -89,6 +92,10 @@ const PICTURES: Array[String] = [
 	"battle/ball_null",
 	"pokedex/key_short",
 	"skill_categories",
+	"battle/expbar",
+	"battle/bars_exp_distrib",
+	"battle/exp_level_up",
+	"battle/exp_stats_bar",
 ]
 
 @export_group("Studio texts")
@@ -115,6 +122,9 @@ var _arrows: Dictionary[NodePath, _Arrow] = {}
 ## and whether it showed at the last tick.
 var _slides: Dictionary[NodePath, float] = {}
 var _shown_before: Dictionary[NodePath, bool] = {}
+## The player's Pokémon in the battle's order as the events played begin.
+var _order: Array = []
+var _run_screen: _Experience
 
 
 ## Builds Studio's look as the game starts (foundation: Screens): its
@@ -145,6 +155,10 @@ func _on_open(args: Dictionary) -> void:
 	super._on_open(args)
 	# Nothing said yet: no window.
 	_show_box(false)
+	if battle != null:
+		_order = battle.sides[0].filter(
+			func(battler: WgBattler) -> bool: return battler.trainer_index == 0
+		)
 
 
 ## The screen's clock moves the arrows and the panels too; one starting
@@ -156,6 +170,8 @@ func advance(delta: float) -> void:
 			_slides[panel] += seconds
 	for arrow: _Arrow in _arrows.values():
 		arrow.time += seconds
+	if _run_screen != null:
+		_run_screen.advance(seconds)
 	super.advance(delta)
 	_Frame.follow_shadow_of(get_node_or_null(message))
 	for panel: NodePath in _shown_before:
@@ -289,6 +305,44 @@ func _build() -> void:
 	add_child(balls)
 	move_child(balls, get_node(box).get_index())
 	_Description.build(self)
+	_run_screen = _Experience.new()
+	_run_screen.setup(_frame)
+	add_child(_run_screen)
+	move_child(_run_screen, get_node(box).get_index())
+
+
+## Studio's experience screen, over the battle under the box.
+func experience_screen() -> _Experience:
+	return _run_screen
+
+
+## Waits for Confirm, as the reference's stats' panel does.
+func wait_confirm() -> void:
+	phase = &"stats"
+	_confirmed = false
+	while not _confirmed and not _freed:
+		await _await(ticked, 0.0)
+
+
+func _on_input(event: InputEvent) -> bool:
+	if phase == &"stats" and dialogue != null and dialogue.is_action(event, "confirm"):
+		_confirmed = true
+		phase = &"playing"
+		return true
+	return super._on_input(event)
+
+
+## The events played, the battle's order kept through their Pokémon sent
+## out.
+func _play(events: Array[WgBattleEvent]) -> void:
+	await super._play(events)
+	_order = _Experience.order_after(_order, events, events.size())
+
+
+## A run of experience shown in the reference's screen.
+func _experiences(events: Array[WgBattleEvent], start: int) -> int:
+	var order := _Experience.order_after(_order, events, start)
+	return await _Experience.play(self, order, events, start)
 
 
 ## The message window behind `written`, over the bottom of the screen.
