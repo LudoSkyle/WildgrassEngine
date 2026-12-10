@@ -118,6 +118,8 @@ Tests: `tests/studio/maps_test.gd::test_a_bridge_s_deck_is_a_floor_its_ends_ramp
 
 - **Given** a tile set saved with no `floor` and `ramp`, **when** read
   again, **then** it has `floor`, and the ramp's tag says `ramp`.
+- **Given** one saved with no `water` and `water_event`, **then** the sea's
+  tag says `water`, the waterfall's `water_event`.
 
 Tests: `tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`
 
@@ -303,3 +305,41 @@ Tests: `tests/studio/marshal_reader_test.gd::test_integers_small_large_and_negat
   missing file each their error.
 
 Tests: `tests/studio/marshal_reader_test.gd::test_what_is_not_marshal_data_or_ends_too_soon_is_an_error_and_null`
+
+### SMP-030 The water tags are water, a waterfall and a whirlpool their own event
+
+The reference's swimmer stays on the pond, the sea, the rapids, under
+water, a waterfall and a whirlpool (feature 36): each is `water`. A bridge
+or a ledge over the water keeps the water of the layer under it, as the
+engine reads a cell's data through its layers. The waterfall and the
+whirlpool also name their `water_event`.
+
+**Why** under water is water from the bank too, where the reference starts
+surfing on the pond, the sea and the rapids only: the engine has one
+water; a diving spot lies out at sea.
+
+- **Given** the tags, **when** imported, **then** the pond, the sea, under
+  water, the four rapids, the waterfall and the whirlpool are `water`;
+  grass, a puddle and the deep swamp are not. The waterfall's
+  `water_event` is `waterfall`, the whirlpool's `whirlpool`.
+
+Tests: `tests/studio/maps_test.gd::test_the_water_tags_are_water_a_waterfall_and_a_whirlpool_their_own_event`,
+`tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`
+
+### SMP-031 Studio's surfing events are the ride config's
+
+The reference's common events start and end surfing (9, 10), climb a
+waterfall (26) and cross a whirlpool (28); walking into water starts it
+while switch 4 is on. The Studio layer gives them as the `ride` config;
+the import writes them into `ride.json`, its other fields kept. A ball
+reading whether the player surfs reads the ride (`ride:surf`).
+
+- **Given** the layer installed, **then** the `ride` config's events are
+  9, 10, {waterfall: 26, whirlpool: 28}, `surf_on_bump` `switch_4`; the
+  battles' `surfing_condition` is `ride:surf`.
+- **Given** a game's `ride.json` with its paces and event 3, **when**
+  imported, **then** its paces stay and the events are Studio's.
+
+Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
+`tests/studio/layer_test.gd::test_the_battles_sounds_switches_and_variables_are_the_reference_s`,
+`tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`

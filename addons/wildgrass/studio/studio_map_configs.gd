@@ -352,6 +352,14 @@ func write_battle(config_folder: String) -> String:
 	return _merge_config(config_folder, "battle.json", _Studio.BATTLE, "the battles' switches")
 
 
+## Writes the reference's surfing (`_Studio.RIDE`: its common events 9,
+## 10, 26 and 28, switch 4) into the game's `ride` config, its other fields
+## kept: an imported game runs without the Studio layer. Returns its path,
+## or "".
+func write_ride(config_folder: String) -> String:
+	return _merge_config(config_folder, "ride.json", _Studio.RIDE, "the surfing events")
+
+
 ## Writes the reference's Pokédex (`_Studio.POKEDEX`: the list of the
 ## species seen, the menu's switch) into the game's `pokedex` config, its
 ## other fields kept: an imported game runs without the Studio layer.

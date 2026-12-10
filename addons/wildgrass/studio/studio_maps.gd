@@ -122,6 +122,12 @@ const ENCOUNTERS: Dictionary[int, String] = {
 const JUMPS: Dictionary[int, Vector2i] = {
 	392: Vector2i.RIGHT, 400: Vector2i.LEFT, 408: Vector2i.DOWN, 416: Vector2i.UP
 }
+## Water (feature 36): the pond, the sea, under water, the rapids, the
+## waterfall and the whirlpool; a swimmer's, a wall to a walker.
+const WATER: Array[int] = [399, 405, 406, 393, 394, 395, 396, 387, 445]
+## The water whose cell runs its own common event when a swimmer walks into
+## it (the `ride` config's `water_events`).
+const WATER_EVENTS: Dictionary[int, String] = {387: "waterfall", 445: "whirlpool"}
 ## A bridge's deck: crossed up and down, or left and right.
 const BRIDGES: Array[int] = [402, 404]
 ## The height tags; from height 2 up, a walker on them stands above the
@@ -145,6 +151,8 @@ const DATA: Dictionary[String, int] = {
 	"floor": TYPE_INT,
 	"ramp": TYPE_BOOL,
 	"encounter_area": TYPE_INT,
+	"water": TYPE_BOOL,
+	"water_event": TYPE_STRING,
 }
 
 ## Problems met, each a line: a map or a tileset missing, a layer unread.
@@ -725,6 +733,10 @@ func _make_tags(source: TileSetAtlasSource) -> void:
 			data.set_custom_data("ice", true)
 		if JUMPS.has(tag):
 			data.set_custom_data("jump", JUMPS[tag])
+		if tag in WATER:
+			data.set_custom_data("water", true)
+		if WATER_EVENTS.has(tag):
+			data.set_custom_data("water_event", WATER_EVENTS[tag])
 		# A bridge's deck is a floor above the ground; a height from 2 up is
 		# the ramp to it: a walker steps onto the deck from there, and off it
 		# back there, as in Studio.
