@@ -168,6 +168,7 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"transitions/spritesheets/heartgold_soulsilver_wild": "transitions/heartgold_soulsilver_wild",
 	"transitions/spritesheets/heartgold_soulsilver_cave_wild":
 	"transitions/heartgold_soulsilver_cave_wild",
+	"transitions/shaders/rby_trainer": "transitions/rby_trainer",
 	"transitions/black_out00": "transitions/black_out00",
 	"transitions/black_out01": "transitions/black_out01",
 	"transitions/black_out02": "transitions/black_out02",

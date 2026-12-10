@@ -5,9 +5,12 @@
 ## six flashes, white then black, then its picture sheet
 ## (`transitions/rby_wild`, 10 × 3 cells) over the whole screen, then
 ## black; its second and fourth games' are the same with their own sheet.
-## A trainer's is its sixth generation's: the screen going black in tiles
-## of `transitions/black_out00` to `05`, a column at a time from the right.
-## It stays black: the battle screen opens over it.
+## A trainer's default is the reference's first games': the screen going
+## black a cell of `transitions/rby_trainer` at a time, as each cell's
+## red and green say, then black; its id 0, the sixth generation's: the
+## screen going black in tiles of `transitions/black_out00` to `05`, a
+## column at a time from the right. It stays black: the battle screen
+## opens over it.
 class_name WgStudioBattleTransition
 extends WgBattleTransition
 
@@ -15,8 +18,8 @@ const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 
 ## A wild battle's default, and a trainer's.
 const WILD := &"first_wild"
-const TRAINER := &"sixth_trainer"
-## The reference's wild ones by their id.
+const TRAINER := &"first_trainer"
+## The reference's ones by their id, each kind its own.
 const WILD_IDS: Dictionary[int, StringName] = {
 	0: &"first_wild",
 	1: &"gold_wild",
@@ -24,6 +27,7 @@ const WILD_IDS: Dictionary[int, StringName] = {
 	5: &"heartgold_wild",
 	6: &"heartgold_cave_wild",
 }
+const TRAINER_IDS: Dictionary[int, StringName] = {0: &"sixth_trainer"}
 ## The wild ones of a picture sheet, as the first games': their flashes,
 ## their count and their strongest alpha; each one's sheet and how long
 ## its cells play; its cells; black after it.
@@ -39,6 +43,10 @@ const SHEETS: Dictionary[StringName, Array] = {
 }
 const SHEET_CELLS := Vector2i(10, 3)
 const BLACK_SECONDS := 0.25
+## The first games' trainer one: its picture, each cell's time to go
+## black; how long they take; black after.
+const CELLS_PICTURE := "transitions/rby_trainer"
+const CELLS_SECONDS := 2.75
 ## The sixth generation's trainer one: its tiles, how long they take, and
 ## the pictures each tile goes through, the last black.
 const TILES := Vector2i(10, 8)
@@ -56,6 +64,9 @@ var _atlas := AtlasTexture.new()
 var _cell := Vector2()
 var _tiles: Control
 var _tile_pictures: Array[Texture2D] = []
+var _cells: TextureRect
+var _times := PackedFloat32Array()
+var _cells_image: Image
 
 
 ## Reads its pictures as the game starts (foundation: Screens).
@@ -63,6 +74,7 @@ static func _prepare(services: WgServices) -> void:
 	var look_config := _Look.config_of(services.config)
 	for sheet: Array in SHEETS.values():
 		_Look.picture(look_config, look_config.interface_folder, sheet[0])
+	_Look.picture(look_config, look_config.interface_folder, CELLS_PICTURE)
 	for step in TILE_STEPS:
 		_Look.picture(look_config, look_config.interface_folder, TILE_PICTURE % step)
 
@@ -89,6 +101,8 @@ func _on_open(args: Dictionary) -> void:
 		_sheet.position.y = (SCREEN.y - _sheet.size.y) / 2.0
 	add_child(_sheet)
 	move_child(_sheet, 0)
+	if style() == &"first_trainer":
+		_open_cells()
 	for step in TILE_STEPS:
 		_tile_pictures.append(_Look.picture(look, look.interface_folder, TILE_PICTURE % step))
 	_tiles = Control.new()
@@ -108,17 +122,46 @@ func _on_open(args: Dictionary) -> void:
 	super._on_open(args)
 
 
-## The one it plays: a wild one's id's, else its kind's default (a
-## trainer's the sixth generation's whatever its id until the others come).
+## The first games' trainer one's cells, the screen's width in its middle,
+## each pixel of its picture a cell; each cell's time to go black.
+func _open_cells() -> void:
+	_cells = TextureRect.new()
+	_cells.name = "Cells"
+	_cells.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cells.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_cells.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_cells)
+	var picture := _Look.picture(look, look.interface_folder, CELLS_PICTURE)
+	if picture == null:
+		return
+	var image := picture.get_image()
+	for y in image.get_height():
+		for x in image.get_width():
+			_times.append(cell_time(image.get_pixel(x, y)))
+	_cells_image = Image.create(image.get_width(), image.get_height(), false, Image.FORMAT_RGBA8)
+	_cells.texture = ImageTexture.create_from_image(_cells_image)
+	_cells.size = Vector2(image.get_size()) * SCREEN.x / image.get_width()
+	_cells.position.y = (SCREEN.y - _cells.size.y) / 2.0
+
+
+## When a cell of the first games' trainer one goes black, 0 to 1 of the
+## way: its red, then its green a 256th as much.
+static func cell_time(color: Color) -> float:
+	return color.r + color.g / 256.0
+
+
+## The one it plays: its id's, else its kind's default.
 func style() -> StringName:
 	if trainer():
-		return TRAINER
+		return TRAINER_IDS.get(id(), TRAINER)
 	return WILD_IDS.get(id(), WILD)
 
 
 func length() -> float:
 	if style() == &"sixth_trainer":
 		return TILE_SECONDS
+	if style() == &"first_trainer":
+		return CELLS_SECONDS + BLACK_SECONDS
 	return FLASH_SECONDS + _cells_seconds() + BLACK_SECONDS
 
 
@@ -140,6 +183,10 @@ func draw_at(seconds: float) -> void:
 				var tile := _tiles.get_child(column * TILES.y + row) as TextureRect
 				tile.texture = _tile_pictures[step] if step >= 0 else null
 		return
+	if style() == &"first_trainer":
+		_draw_cells(seconds)
+		shown.color = Color(0, 0, 0, 1.0 if seconds >= CELLS_SECONDS else 0.0)
+		return
 	_sheet.visible = seconds >= FLASH_SECONDS
 	if seconds < FLASH_SECONDS:
 		var wave := sin(seconds / FLASH_SECONDS * FLASH_HALVES / 2.0 * TAU)
@@ -150,6 +197,19 @@ func draw_at(seconds: float) -> void:
 	var at := mini(int((seconds - FLASH_SECONDS) / _cells_seconds() * cells), cells - 1)
 	_atlas.region = Rect2(Vector2(at % SHEET_CELLS.x, at / SHEET_CELLS.x) * _cell, _cell)
 	shown.color = Color(0, 0, 0, 1.0 if seconds >= FLASH_SECONDS + _cells_seconds() else 0.0)
+
+
+func _draw_cells(seconds: float) -> void:
+	if _cells_image == null:
+		return
+	var at := seconds / CELLS_SECONDS
+	var width := _cells_image.get_width()
+	for index in _times.size():
+		var black := _times[index] < at
+		_cells_image.set_pixel(
+			index % width, index / width, Color.BLACK if black else Color(0, 0, 0, 0)
+		)
+	_cells.texture = ImageTexture.create_from_image(_cells_image)
 
 
 ## The picture of the tile in `column` (from the left) `at` of the way, 0

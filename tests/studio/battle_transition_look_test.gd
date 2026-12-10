@@ -2,8 +2,8 @@ extends GdUnitTestSuite
 
 # Studio's transition into a battle (feature 33, step 9), drawn over the
 # map as the reference's, by its id: the first games' wild one, its second
-# and fourth games' with their own sheet, the sixth generation's trainer
-# one; an id it does not know, its kind's default.
+# and fourth games' with their own sheet; the first games' trainer one,
+# the sixth generation's; an id it does not know, its kind's default.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
 const StudioBattleLook := preload("res://tests/support/studio_battle_look.gd")
@@ -34,6 +34,15 @@ func before_test() -> void:
 		Image.create(32, 32 + step, false, Image.FORMAT_RGBA8).save_png(
 			folder + "black_out%02d.png" % step
 		)
+	# The first games' trainer one: 4 × 2 cells, each its time to go black
+	# in its red, then its green.
+	var cells := Image.create(4, 2, false, Image.FORMAT_RGB8)
+	cells.fill(Color8(255, 0, 0))
+	cells.set_pixel(0, 0, Color8(0, 0, 0))
+	cells.set_pixel(1, 0, Color8(128, 0, 0))
+	cells.set_pixel(2, 0, Color8(128, 255, 0))
+	cells.set_pixel(3, 0, Color8(64, 0, 0))
+	cells.save_png(folder + "rby_trainer.png")
 	_world.screens.set_scene(&"battle_transition", SCENE)
 
 
@@ -71,6 +80,7 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 		[&"wild", 6],
 		[&"wild", 99],
 		[&"trainer", 0],
+		[&"trainer", 2],
 		[&"trainer", 99],
 	]:
 		var transition := _opened(chosen[0], chosen[1])
@@ -85,7 +95,8 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 			[&"heartgold_cave_wild", 3.25],
 			[&"first_wild", 2.25],
 			[&"sixth_trainer", 1.2],
-			[&"sixth_trainer", 1.2]
+			[&"first_trainer", 3.0],
+			[&"first_trainer", 3.0]
 		]
 	)
 
@@ -195,6 +206,34 @@ func test_the_sixth_generation_s_trainer_one_goes_black_in_tiles_from_the_right(
 	transition.close()
 
 
+func test_the_first_games_trainer_one_goes_black_a_cell_at_a_time() -> void:
+	var transition := _opened(&"trainer", 2)
+	var cells := transition.get_node(^"Cells") as TextureRect
+	# Each pixel of its picture a cell, the screen's width, in its middle.
+	assert_array([cells.position, cells.size, cells.texture_filter]).is_equal(
+		[Vector2(0, 40), Vector2(320, 160), CanvasItem.TEXTURE_FILTER_NEAREST]
+	)
+	var run := func() -> void: await transition.run()
+	run.call()
+	var image := cells.texture.get_image()
+	assert_array([image.get_pixel(0, 0).a, image.get_pixel(3, 0).a]).is_equal([0.0, 0.0])
+	# Each black once its time passed, 0 to 1 in 2.75 s.
+	transition.advance(2.75 * 0.503)
+	image = cells.texture.get_image()
+	var row := []
+	for x in 4:
+		row.append(image.get_pixel(x, 0))
+	assert_array(row).is_equal([Color.BLACK, Color.BLACK, Color(0, 0, 0, 0), Color.BLACK])
+	assert_float(_veil(transition).a).is_equal(0.0)
+	# Then black 0.25 s.
+	transition.advance(2.75 - 2.75 * 0.503)
+	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 1))
+	assert_float(WgStudioBattleTransition.cell_time(Color8(128, 255, 0))).is_equal_approx(
+		128.0 / 255.0 + 1.0 / 256.0, 0.00001
+	)
+	transition.close()
+
+
 func test_it_is_black_at_its_end_its_time_drifted_or_not() -> void:
 	var transition := _opened(&"trainer", 0)
 	# Its clock a hair short of the end, it ends all the same.
@@ -207,8 +246,9 @@ func test_without_its_pictures_it_still_goes_black() -> void:
 	var folder := _world.sandbox.root + "graphics/interface/transitions/"
 	for file in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder + file)
-	for kind: StringName in [&"wild", &"trainer"]:
-		var transition := _opened(kind, 0)
+	for chosen: Array in [[&"wild", 0], [&"trainer", 0], [&"trainer", 2]]:
+		var kind: StringName = chosen[0]
+		var transition := _opened(kind, chosen[1])
 		var run := func() -> void: await transition.run()
 		run.call()
 		transition.advance(transition.length())
@@ -236,6 +276,7 @@ func test_its_pictures_are_read_as_the_game_starts() -> void:
 		"crystal_wild",
 		"heartgold_soulsilver_wild",
 		"heartgold_soulsilver_cave_wild",
+		"rby_trainer",
 		"black_out00",
 		"black_out01",
 		"black_out02",
@@ -274,6 +315,8 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 		Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(
 			sample + "black_out%02d.png" % step
 		)
+	DirAccess.make_dir_recursive_absolute(sample + "shaders")
+	Image.create(40, 30, false, Image.FORMAT_RGB8).save_png(sample + "shaders/rby_trainer.png")
 	for vs_picture: String in ["battle_bg", "battle_deg", "battle_halo1", "battle_halo2"]:
 		Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(sample + vs_picture + ".png")
 	var importer := StudioMaps.new(_world.sandbox.root + "Data", _world.sandbox.root + "maps")
@@ -293,6 +336,7 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 				"crystal_wild.png",
 				"heartgold_soulsilver_wild.png",
 				"heartgold_soulsilver_cave_wild.png",
+				"rby_trainer.png",
 				"black_out00.png",
 				"black_out01.png",
 				"black_out02.png",
