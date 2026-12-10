@@ -146,6 +146,19 @@ func _on_map_changed(map: WgMap) -> void:
 		play_ambience(map.ambience)
 
 
+## The map's sounds again, as on arrival: the music of `map_role` if the
+## engine plays it, else the map's own, and its ambience; a map naming none
+## leaves the one playing (the reference's `autoplay`, feature 36).
+func play_map_sounds() -> void:
+	var map := _maps.current if _maps != null else null
+	if map == null:
+		return
+	if not _role_sound().is_empty() or not map.music.is_empty():
+		_play_map_music()
+	if not map.ambience.is_empty():
+		play_ambience(map.ambience)
+
+
 ## The music of `map_role` if it has one the engine plays, else the current
 ## map's; a map keeping the music playing keeps it, but the role just
 ## `cleared` gives back the one under it.

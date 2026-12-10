@@ -124,6 +124,7 @@ Other features name a role you add yourself: the quest banner's `quest_progressi
 | `play_over(role, name)` | music `name`, else the `role`'s sound, over the music playing: `memorize()` keeps the one under until another music is asked (a trainer's eye music over the map's) |
 | `battle_music` | `{"name", "volume", "pitch"}`: the music battles play; empty: the battle config's; saved |
 | `map_role` | a role whose music plays instead of each map's, as it changes and on each arrival (the ride sets `surf`, `bike`, `acro_bike`); a role with no sound the engine plays changes nothing; empty: the map's again, or on a map keeping the music, the one before the role |
+| `play_map_sounds()` | the map's sounds again, as on arrival: the `map_role`'s music if the engine plays it, else the map's, and its ambience; a map naming none keeps the one playing |
 | `path_of(kind, name)` | the file a name finds; `kind` is a folder key (`music`, `jingles`…) |
 | `load_stream(path)` | a stream from a file, imported or not |
 

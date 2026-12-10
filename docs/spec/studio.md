@@ -879,3 +879,77 @@ sheets found for each gender.
   and the girl walks and runs; on an event, nothing.
 
 Tests: `tests/studio/script_context_characters_test.gd::test_the_trainer_and_the_player_s_look_as_studio_s_scripts_set_them`
+
+### STU-081 Studio's surfing words are the ride's: the player enters it, another character swims
+
+`gp.enter_in_surfing_state` surfs the player onto the water ahead, the
+ride's surf with its step; `set_surfing` on the player changes nothing
+(its surfing is the ride's), on another character it swims;
+`leave_surfing_state` does nothing, the engine ending surfing on land;
+`move_forward` steps the way the character faces, nothing while it moves.
+
+- **Given** the player on a shore facing water, **when** a script calls
+  `gp.enter_in_surfing_state()` then `gp.move_forward()`, **then** it
+  surfs and takes one step, onto the water; `gp.surfing()` holds.
+- **Given** an event, **when** `set_surfing` is called on it, **then** it
+  swims and `surfing()` holds for it.
+
+- **Given** the player surfing into the shore with the landing event 10,
+  **when** its words run, `leave_surfing_state`, `gm.autoplay`,
+  `move_forward`, **then** it steps ashore on foot, the ride's music role
+  cleared.
+
+Tests: `tests/studio/surfing_words_test.gd::test_the_player_enters_surfing_onto_the_water_ahead_another_character_swims`,
+`tests/studio/surfing_words_test.gd::test_a_step_forward_goes_the_way_the_character_faces`,
+`tests/studio/surfing_words_test.gd::test_studio_s_landing_event_brings_the_player_ashore_on_foot`
+
+### STU-082 The Pokémon using a move on the map is the one chosen in the party menu, else the first knowing it
+
+`pokemon_party.has_skill(move)` holds if a party member, not an egg, knows
+the move; with `true`, it is the first one's index, false if none.
+`pokemon_index` gives variable 43 unless below 0 or never set, else that
+index; -1 if none, and a method other than `has_skill` is reported.
+
+- **Given** the second Pokémon knowing Surf and variable 43 at -1,
+  **when** `pokemon_index(:has_skill, :surf)`, **then** 1; with variable
+  43 at 0, 0; for Fly, -1.
+- **Given** an egg knowing Surf first and variable 43 never set, **then**
+  the index is the first Pokémon after it knowing Surf.
+
+Tests: `tests/studio/surfing_words_test.gd::test_the_party_knowing_a_move_its_first_one_and_the_pokemon_chosen`,
+`tests/studio/surfing_words_test.gd::test_an_egg_knowing_the_move_is_left_out_and_no_pokemon_is_chosen_before_the_menu`
+
+Why: the reference counts an egg, which could then surf, and reads
+variable 43 never set as 0, the first Pokémon, knowing the move or not.
+
+### STU-083 A Pokémon's name is said in messages; the field move bar shows it, the script waiting
+
+`text.set_pknick(pokemon, n)` fills `[VAR PKNICK(000n)]` with its name
+(a Pokémon or a text) until the variables are reset.
+`await hm_bar_animation_on_map(pokemon)` shows the field move bar; with no
+Pokémon, nothing, and no wait.
+
+- **Given** Lapras and Seel nicknamed Splash, **when** both are set at 0
+  and 1, **then** messages say "Lapras Splash".
+- **Given** the bar shown for Seel, **then** the script goes on only once
+  it closes.
+
+Tests: `tests/studio/surfing_words_test.gd::test_the_pokemon_s_name_said_in_messages_by_its_index`,
+`tests/studio/surfing_words_test.gd::test_the_field_move_bar_shows_the_pokemon_and_the_script_waits`
+
+### STU-084 `gm.autoplay` plays the map's sounds again; the player's look takes its surf and bike sheets
+
+`set_appearance_set` reads `<base>_<m|f>_surf` for surfing,
+`_cycle_roll` for both bikes moving and `_cycle_stop` for both standing,
+as the reference names them; the import copies them with the walk's.
+
+- **Given** a script calling `gm.autoplay()`, **then** the audio plays
+  the map's sounds again.
+- **Given** the sheets `hero_m_walk`, `_surf`, `_cycle_roll` and
+  `_cycle_stop`, **when** the look is set to "hero", **then** the boy has
+  the walk, the surf, the bike and Acro Bike sheets and their standing
+  ones.
+
+Tests: `tests/studio/surfing_words_test.gd::test_the_map_plays_its_sounds_again`,
+`tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_surf_and_bike_sheets_for_the_rides`,
+`tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`

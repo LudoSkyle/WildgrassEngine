@@ -73,6 +73,10 @@ Wildgrass.screens.open(&"field_move", {"pokemon": Wildgrass.party.at(0)})
 
 Its steps are its exported times, `fade_in` (0.1), `slide_in` (1), `hold` (0.5), `slide_out` (1), `fade_out` (0.1); its nodes `Band` and `Picture`. To draw your own, point `wildgrass/screens/field_move` to your scene ([Replace a screen](Replace-a-screen)).
 
+## A Studio project
+
+The import names Studio's events in the `ride` config (9 and 10, 26 and 28 for the waterfall and whirlpool) and marks its water tiles ([Studio: Import a project](Studio-Import-a-project)). Its common events call Studio's words, written by hand in GDScript: `gp.enter_in_surfing_state()`, `pokemon_index(&"has_skill", &"surf")`, `text.set_pknick(…)`, `await hm_bar_animation_on_map(…)`, `gm.autoplay()` ([Studio: Write scripts by hand](Studio-Write-scripts-by-hand)). A look set by `set_appearance_set` takes the `_surf`, `_cycle_roll` and `_cycle_stop` sheets.
+
 ## The `WgEventRide` command
 
 | `mode` | Does |

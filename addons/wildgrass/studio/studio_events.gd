@@ -105,9 +105,17 @@ const EVENT_SOUNDS: Dictionary[int, Array] = {
 	249: [WgEventSound.Kind.JINGLE, "jingles", "me"],
 	250: [WgEventSound.Kind.EFFECT, "effects", "se"],
 }
-## The states a player's look has sheets for, by Studio's names: its walk,
-## its run, its Pokémon centre pose.
-const LOOK_STATES: Array[String] = ["walk", "run", "pokecenter"]
+## A player's look's sheets by the end of Studio's names, and the states
+## each one is: its walk, its run, its Pokémon centre pose, surfing, a bike
+## moving and standing (feature 36).
+const LOOK_SHEETS: Dictionary[String, Array] = {
+	"walk": ["walk"],
+	"run": ["run"],
+	"pokecenter": ["pokecenter"],
+	"surf": ["surf"],
+	"cycle_roll": ["bike", "acro_bike"],
+	"cycle_stop": ["bike_stop", "acro_bike_stop"],
+}
 ## RPG Maker's weathers by number.
 ## The reference's troops of a wild battle (Battle Processing).
 const WILD_TROOPS: Array[int] = [1, 30]
@@ -304,8 +312,8 @@ static func sheets_of(events: Array[Dictionary], lists: Array = []) -> Array[Str
 			elif code_of(command) in [355, 655] and not parameters.is_empty():
 				for found_set in _appearance_set.search_all(str(parameters[0])):
 					for who: String in ["m", "f"]:
-						for state: String in LOOK_STATES:
-							names.append("%s_%s_%s" % [found_set.get_string(1), who, state])
+						for suffix: String in LOOK_SHEETS:
+							names.append("%s_%s_%s" % [found_set.get_string(1), who, suffix])
 			for name in names:
 				if not name.is_empty() and not name in found:
 					found.append(name)

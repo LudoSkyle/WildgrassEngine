@@ -91,9 +91,11 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 | `animate_from_charset(lines, duration, options)`, `cancel_charset_animation()`, `wait_charset_animation()` | plays rows of its sheet (0 down, 1 left, 2 right, 3 up) over `duration` ticks (60 a second); options `reverse`, `repeat`, `last_frame_delay`, `reset_at_end` |
 | `emotion(type, wait := 34, params := {})` | an emotion over it (`res://particles/<type>.tres`) |
 | `set_follower(other)`, `reset_follower()` | `other` follows it a step behind; its followers let go |
-| `set_appearance_set(base)` | the player's sheets from now: `<base>_m_walk`, `<base>_m_run`, `<base>_f_walk`, `<base>_f_run` |
+| `set_appearance_set(base)` | the player's sheets from now: `<base>_m_walk`, `<base>_m_run`, `<base>_f_walk`, `<base>_f_run`; `_surf` while it surfs, `_cycle_roll` and `_cycle_stop` on a bike moving and standing ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `enter_in_giving_pokemon_state()`, `enter_in_taking_pokemon_state()` | the player hands its Pokémon over at a counter, or takes them back |
 | `offset_screen_x`, `offset_screen_y`, `offset_shadow_screen_x`, `offset_shadow_screen_y`, `shadow_disabled`, `front_system_tag` | where it shows from its cell, its shadow, the system tag of the cell it faces |
+| `surfing()`, `set_surfing()`, `enter_in_surfing_state()`, `leave_surfing_state()` | the player surfs: `gp.enter_in_surfing_state()` takes it onto the water ahead, its step included; `set_surfing()` makes another character swim, and on the player does nothing; `leave_surfing_state()` does nothing, surfing ends once the player stands on land |
+| `move_forward()` | a step the way it faces; nothing while it moves |
 | `enter_in_fishing_state()`, `leave_fishing_state()`, `leave_cycling_state()` | accepted, do nothing yet |
 
 The same moves on this event (or, in a route's step, on the character moving): `moveto`, `move_random_within_zone`, `move_random_within_systemtag`, `find_path`, `stop_path`, `animate_from_charset`.
@@ -135,6 +137,9 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `actors.at(i)`, `actors.size()`, `actors.empty()`, `actors.all()`, `actors.any(test)`, `actors.find(test)`, `actors.index(test)`, `actors.count(test)` | the party, each Pokémon as Studio sees it |
 | on such a Pokémon: `id`, `db_symbol`, `form`, `level`, `loyalty`, `shiny`, `hp`, `max_hp`, `name`, `given_name`, `egg()`, `dead()`, `cure()` | its number, species, values; true while an egg, while it cannot fight; its status ended |
 | `pokemon_party.heal_party()`, `pokemon_alive(among := -1)`, `size()`, `empty()`, `full()`, `has_pokemon(id, level, form, shiny)` | the party healed, counted, searched |
+| `pokemon_party.has_skill(move, index := false)` | a party member, not an egg, knows `move`; with `true`, the first one's index; false if none |
+| `pokemon_index(&"has_skill", move)` | the Pokémon chosen in the party menu (variable 43) unless below 0 or never set, else the first knowing `move`; -1 if none |
+| `await hm_bar_animation_on_map(pokemon)` | the field move bar for that Pokémon, the script waiting until it closes ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `pokemon_party.tint_time_set` | the day's set of tones |
 | `game_temp` | `{"temp_team": […]}`: the team the party screen last chose |
 | `game_trainer.name`, `game_trainer.define_gender(girl)`, `set_gender(girl)` | the player's name and gender |
@@ -148,6 +153,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `ext_text(file, line)` | that line of Studio's texts, in the language shown |
 | `say(words)`, `ask(words, choices)` | the engine's: Studio's markers are read in its dialog files only, so a script's own words use the engine's tags, `\img[713,icon]` as `[picture=icons/713]`, `\spd[1]` as `[speed=60/s]`: `say("[picture=icons/713]It is perfect to store a\n             Bike.")` ([Show a message](Show-a-message)) |
 | `text.set_variable("[TEAM]", value)`, `text.unset_variable(token)`, `text.reset_variables()`, `text.set_plural(…)` | the values Studio's messages show |
+| `text.set_pknick(pokemon, n := 0)` | `[VAR PKNICK(000n)]` says the Pokémon's name (a Pokémon of `actors`, or a text) |
 | `scene.message_window.windowskin_overwrite`, `nameskin_overwrite`, `auto_skip`, `position_overwrite` | the next message only: its frame's skin, its name's skin, going on once written, its place (`&"top"`, `&"middle"`, `&"bottom"`) |
 | `game_system.windowskin_name` | the frame of every message of the events from now on, until changed (`"m_22"`); `null` or `""` gives the player's frame back; read, that skin, else the player's frame. A message's own frame wins; kept by the save, a new game starts without it |
 | `apply_message_font(5)`, `reset_message_font()` | every message of the events from now on written in Studio's font 5 (its file at the text's size), until reset; also `scene.message_window.apply_font(5)`, `.reset_font()`. Not saved |
@@ -164,6 +170,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `shop.add_limited_shop(shop, items, quantities, options)`, `add_items_to_limited_shop`, `remove_items_from_limited_shop`, `shop_list(shop)`; `shop.add_new_pokemon_shop(shop, ids, prices, params, quantities, options)` (also `create_new_pokemon_shop`), `add_pokemon_to_shop` (also `refill_pokemon_shop`), `remove_pokemon_from_shop`, `pokemon_shop_list(shop)` | the limited shops, saved with the game; `{"shop_rewrite": true}` empties one first, `{"pkm_rewrite": true}` puts a Pokémon in place of its species and form's |
 | `wild_battle.check_fishing_chances(rod)`, `any_fish(rod, start)`, `any_hidden_pokemon(rod, start)` | a fish bites; a rod, Rock Smash (`&"rock"`) or Headbutt (`&"headbutt"`) finds a Pokémon |
 | `gm.scroll_up(distance)`, `scroll_down`, `scroll_left`, `scroll_right` | the view nudged |
+| `gm.autoplay()` | the map's music and ambience again, the ride's music while the player rides; a map naming none keeps the one playing |
 
 ## From Ruby to GDScript
 
@@ -174,6 +181,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `<module>::Var::TMP5`, `<module>::Sw::Gender`, `<module>::SystemTags::TGrass` | `Var.TMP5`, `Sw.Gender`, `SystemTags.TGrass` |
 | `$game_player`, `$bag`, `$actors`, `$quests`, `$user_data`, `$scene`, `$game_system`, `$trainer`, `$game_temp` | `gp`, `bag`, `actors`, `quests`, `user_data`, `scene`, `game_system`, `game_trainer`, `game_temp` |
 | `open_shop(…)`, `pokemon_shop_open(…)`, `add_limited_shop(…)`, `PFM.game_state.shop.refill_pokemon_shop(…)`, `GamePlay::Bag.new(:shop).main` | `await shop.open_shop(…)`, `await shop.pokemon_shop_open(…)`, `shop.add_limited_shop(…)`, `shop.refill_pokemon_shop(…)`, `await shop.sell_items()` |
+| `hm_bar_animation_on_map(@pokemon)`, `pfm_text.set_pknick($actors[index])`, `$game_map.autoplay`, `gp.surfing?` | `await hm_bar_animation_on_map(memory.pokemon)`, `text.set_pknick(actors.at(index))`, `gm.autoplay()`, `gp.surfing()` |
 | `$user_data[:wins][3] = true` | `user_data.set_value("wins.3", true)` |
 | a method ending in `?` | the same without it: `player_spotted(3)`, `bag.contain_item(&"potion")` |
 | `:town_map` | `&"town_map"` |

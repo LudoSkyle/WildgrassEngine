@@ -1,3 +1,5 @@
+# gdlint: disable=max-public-methods
+# Studio's script API: each public method is a word Studio's scripts call.
 ## A character as Studio's scripts see it (feature 22): its cell from its
 ## map's origin (`x`, `y`), its direction numbered 2, 4, 6, 8 (down, left,
 ## right, up), how far it shows from its cell and its shadow (Studio's
@@ -102,6 +104,43 @@ func leave_fishing_state() -> void:
 	pass
 
 
+## The reference's `surfing?`: it swims (feature 36), the player while it
+## surfs.
+func surfing() -> bool:
+	return walker.swims
+
+
+## The reference's `set_surfing`: another character swims from now; the
+## player's surfing starts with `enter_in_surfing_state()`.
+func set_surfing() -> void:
+	if not _is_player():
+		walker.swims = true
+
+
+## The player onto the water ahead, surfing (`Wildgrass.ride.surf()`): its
+## surf sheet on the bank, then its step. Where it cannot, the ride logs it.
+func enter_in_surfing_state() -> void:
+	var events: WgEventsService = _events.get_ref()
+	if events != null and events.ride != null and _is_player():
+		events.ride.surf()
+
+
+## Nothing: once the player stands on land, through the way its bump
+## opened, the engine ends surfing.
+func leave_surfing_state() -> void:
+	pass
+
+
+## A step the way it faces; nothing while it moves (the surf's own step).
+func move_forward() -> void:
+	walker.step(walker.facing)
+
+
+func _is_player() -> bool:
+	var events: WgEventsService = _events.get_ref()
+	return events != null and walker == events.maps.traveller
+
+
 ## The reference's Pokémon centre poses, on the look's `pokecenter` sheet,
 ## a drawing each 12 ticks, then the player stands as before: it hands its
 ## Pokémon over (facing down, its four drawings, then left) or takes them
@@ -195,8 +234,10 @@ func emotion(type: Variant, wait: Variant = 34, params: Variant = {}) -> void:
 
 ## The player's look from now: the sheets `<base>_m_walk`, `<base>_m_run`,
 ## `<base>_f_walk`, `<base>_f_run` of the game's characters, as the
-## reference's names them, and the trainer card's pictures, `<base>_m` and
-## `<base>_f` of `interface/tcard/`, else `<base>` for both (feature 35);
+## reference's names them, its surf and bike ones too (`_surf`,
+## `_cycle_roll`, `_cycle_stop`, feature 36), and the trainer card's
+## pictures, `<base>_m` and `<base>_f` of `interface/tcard/`, else `<base>`
+## for both (feature 35);
 ## its picture in battle, `battlers/<base>`, read as a battle starts
 ## (step 9: the base kept in the story). Nothing on another character.
 func set_appearance_set(base: Variant) -> void:
@@ -216,9 +257,10 @@ func set_appearance_set(base: Variant) -> void:
 	for who: String in ["boy", "girl"]:
 		var sheets: Dictionary[StringName, Texture2D] = {}
 		var gender := "f" if who == "girl" else "m"
-		for state: String in _StudioMaps._StudioEvents.LOOK_STATES:
-			var sheet := _sheet(folder + "%s_%s_%s.png" % [base, gender, state])
-			if sheet != null:
+		var named: Dictionary = _StudioMaps._StudioEvents.LOOK_SHEETS
+		for suffix: String in named:
+			var sheet := _sheet(folder + "%s_%s_%s.png" % [base, gender, suffix])
+			for state: String in named[suffix] if sheet != null else []:
 				sheets[StringName(state)] = sheet
 		var card := _sheet(cards + "%s_%s.png" % [base, gender])
 		if card == null:

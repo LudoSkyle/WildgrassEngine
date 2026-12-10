@@ -4,6 +4,7 @@
 extends RefCounted
 
 const _Codes := preload("res://addons/wildgrass/studio/studio_codes.gd")
+const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
 
 ## How many plural branches a text has at most, as the reference's.
 const PLURALS := 8
@@ -25,6 +26,23 @@ func set_variable(token: String, value: Variant) -> void:
 	var name := name_of(token)
 	texts.set_value(name, str(value))
 	_set[name] = true
+
+
+## The reference's `set_pknick`: `[VAR PKNICK(000n)]`, `index` n, says
+## `pokemon`'s name (a Pokémon as Studio's scripts see it, the engine's, or
+## a text; feature 36).
+func set_pknick(pokemon: Variant, index := 0) -> void:
+	var texts: WgTextsService = _texts.get_ref()
+	if texts == null:
+		return
+	var named: Variant = pokemon
+	if named is _StudioPokemon:
+		named = (named as _StudioPokemon).pokemon
+	if named is WgPokemon:
+		named = texts.label((named as WgPokemon).display_name())
+	var value_name := StringName(_Codes.value_name("PKNICK", "%04x" % index))
+	texts.set_value(value_name, str(named))
+	_set[value_name] = true
 
 
 ## Studio's plural branches (`{plural_n?…|…}`): branch `value_or_index` (a
