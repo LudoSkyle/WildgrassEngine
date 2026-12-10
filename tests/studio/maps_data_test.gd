@@ -173,7 +173,8 @@ func test_the_battles_switches_and_return_point_go_into_the_battle_config_its_ot
 				written["return_map_variable"],
 				written["return_x_variable"],
 				written["return_y_variable"],
-				written["defeat_common_event"]
+				written["defeat_common_event"],
+				written["transition_variable"]
 			]
 		)
 		. is_equal(
@@ -184,7 +185,8 @@ func test_the_battles_switches_and_return_point_go_into_the_battle_config_its_ot
 				"variable_47",
 				"variable_48",
 				"variable_49",
-				3.0
+				3.0,
+				"variable_31"
 			]
 		)
 	)

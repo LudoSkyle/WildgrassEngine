@@ -61,6 +61,10 @@ var caught := Callable()
 ## Whether the player is asked to switch when the trainer's Pokémon fainted
 ## (step 7c): the `battle_style` option.
 var offers_switch := true
+## The id of its transition (step 9), a wild one's or a trainer's; one the
+## transition does not know is its default. `play()` sets the `battle`
+## config's `transition_variable`.
+var transition := 0
 
 
 ## A wild battle against `foe`, the party's Pokémon on the player's side.

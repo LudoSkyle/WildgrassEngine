@@ -1,9 +1,11 @@
 ## The engine's transition into a wild battle (feature 33), the reference's
 ## of its first games without their picture sheet: three white and three
 ## black flashes in `FLASHES` seconds (alpha `sin²`), then a fade to black
-## in `FADE` seconds. It stays black: the battle screen opens over it, and
-## the battle closes it. A game points `wildgrass/screens/battle_transition`
-## to its own: a `WgScreen` whose `run()` returns once the screen is hidden.
+## in `FADE` seconds, whatever the battle's transition id. It stays black:
+## the battle screen opens over it, and the battle closes it. A game points
+## `wildgrass/screens/battle_transition` to its own, which may extend this
+## one: it opens with the battle (`battle`), its `id()` and `trainer()`
+## saying which to play, and draws it `length()` long in `draw_at()`.
 class_name WgBattleTransition
 extends WgScreen
 
@@ -20,13 +22,28 @@ const FLASH_COUNT := 6
 
 ## Seconds into it; -1 before `run()` and once over.
 var clock := -1.0
+## The battle it leads to; none: a wild one's default.
+var battle: WgBattle
 
 
-func _on_open(_args: Dictionary) -> void:
+func _on_open(args: Dictionary) -> void:
+	battle = args.get("battle") as WgBattle
 	draw_at(0.0)
-	var shown := get_node_or_null(veil) as CanvasItem
-	if shown != null:
-		shown.modulate.a = 0.0
+
+
+## The battle's transition id (`WgBattleSetup.transition`); 0 without one.
+func id() -> int:
+	return battle.setup.transition if battle != null else 0
+
+
+## Whether it leads to a trainer's battle, not a wild one.
+func trainer() -> bool:
+	return battle != null and battle.setup.kind == &"trainer"
+
+
+## How long it plays, in seconds.
+func length() -> float:
+	return FLASHES + FADE
 
 
 ## Plays it; returns once the screen is black.
@@ -58,7 +75,7 @@ func advance(delta: float) -> void:
 	clock += delta
 	draw_at(clock)
 	# Time sums drift: it ends this close to its end.
-	if clock >= FLASHES + FADE - 0.0001:
+	if clock >= length() - 0.0001:
 		clock = -1.0
 		finished.emit()
 

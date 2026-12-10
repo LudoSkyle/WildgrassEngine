@@ -445,7 +445,9 @@ func return_point() -> Dictionary:
 ## battle lost, unless it may be, costs money and sends the player to the
 ## return point (`_send_back()`), or with none heals the party where the
 ## player stands; one that may be lost leaves it as it is, as the
-## reference. After a battle won or fled, who gained a level evolves.
+## reference. After a battle won or fled, who gained a level evolves. Its
+## transition is the `battle` config's `transition_variable`'s, if it has
+## one.
 func play(battle: WgBattle, music := &"") -> StringName:
 	if screens == null or str(screens.scene_path(&"battle")).is_empty():
 		log.warn(&"battle", "no battle screen: the battle is not played")
@@ -472,9 +474,12 @@ func play(battle: WgBattle, music := &"") -> StringName:
 				float(chosen.get("volume", 1.0)),
 				float(chosen.get("pitch", 1.0))
 			)
+	var chosen_transition := config().transition_variable
+	if not chosen_transition.is_empty():
+		battle.setup.transition = int(_value(chosen_transition))
 	var transition: WgBattleTransition = null
 	if not str(screens.scene_path(&"battle_transition")).is_empty():
-		transition = screens.open(&"battle_transition") as WgBattleTransition
+		transition = screens.open(&"battle_transition", {"battle": battle}) as WgBattleTransition
 	if transition != null and not transition.is_closed():
 		await transition.run()
 	if battle.setup.player.is_empty() and player != null:

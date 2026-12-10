@@ -59,7 +59,7 @@ const POKEDEX := {"seen_only": true, "condition": "switch_100"}
 ## experience, its scaled and hard ways; the return point a defeat sends the
 ## player to (set by the nurse's common event), then common event 3; no
 ## catching (feature 33), and what the balls read: a cave or water under
-## the player, the night's switch.
+## the player, the night's switch; the transition's id (step 9).
 const BATTLE := {
 	"no_escape_flag": "switch_41",
 	"no_experience_flag": "switch_42",
@@ -73,6 +73,7 @@ const BATTLE := {
 	"cave_condition": "on:system_tag=cave",
 	"surfing_condition": "on:system_tag=pond|on:system_tag=sea",
 	"night_condition": "switch_12",
+	"transition_variable": "variable_31",
 }
 ## The reference's messages write 60 letters a second times their speed, 1
 ## to 3, the third at first.

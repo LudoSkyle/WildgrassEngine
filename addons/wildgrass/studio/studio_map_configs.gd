@@ -162,6 +162,13 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/load/frame_load": "load/frame_load",
 	"interface/load/frame_save": "load/frame_save",
 	"interface/quest/quest_bg": "quest/quest_bg",
+	"transitions/spritesheets/rby_wild": "transitions/rby_wild",
+	"transitions/black_out00": "transitions/black_out00",
+	"transitions/black_out01": "transitions/black_out01",
+	"transitions/black_out02": "transitions/black_out02",
+	"transitions/black_out03": "transitions/black_out03",
+	"transitions/black_out04": "transitions/black_out04",
+	"transitions/black_out05": "transitions/black_out05",
 }
 
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")

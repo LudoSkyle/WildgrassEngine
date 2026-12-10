@@ -1,0 +1,224 @@
+extends GdUnitTestSuite
+
+# Studio's transition into a battle (feature 33, step 9), drawn over the
+# map as the reference's: each kind's default until the reference's other
+# ids come, the first games' wild one and the sixth generation's trainer
+# one.
+
+const World := preload("res://tests/support/battle_screen_world.gd")
+const StudioBattleLook := preload("res://tests/support/studio_battle_look.gd")
+const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
+const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
+const SCENE := "res://addons/wildgrass/studio/look/studio_battle_transition.tscn"
+
+var _world: World
+
+
+func before_test() -> void:
+	_world = World.new(self)
+	StudioBattleLook.prepare(_world)
+	var folder := _world.sandbox.root + "graphics/interface/transitions/"
+	DirAccess.make_dir_recursive_absolute(folder)
+	Image.create(200, 45, false, Image.FORMAT_RGBA8).save_png(folder + "rby_wild.png")
+	for step in 6:
+		Image.create(32, 32 + step, false, Image.FORMAT_RGBA8).save_png(
+			folder + "black_out%02d.png" % step
+		)
+	_world.screens.set_scene(&"battle_transition", SCENE)
+
+
+func after_test() -> void:
+	_world.root.free()
+	_world.cleanup()
+
+
+func _picture(picture_name: String) -> Texture2D:
+	var look := _world.config.get_config(&"look") as WgStudioLookConfig
+	return Look.picture(look, look.interface_folder, picture_name)
+
+
+## The transition opened for a battle of `kind` whose id is `id`.
+func _opened(kind: StringName, id: int) -> WgStudioBattleTransition:
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	battle.setup.kind = kind
+	battle.setup.transition = id
+	return _world.screens.open(&"battle_transition", {"battle": battle}) as WgStudioBattleTransition
+
+
+## The transition's veil, its colour with its alpha.
+func _veil(transition: WgBattleTransition) -> Color:
+	var veil := transition.get_node(transition.veil) as ColorRect
+	return Color(veil.color, veil.color.a * veil.modulate.a)
+
+
+func test_each_kind_s_default_whatever_its_id() -> void:
+	var styles := []
+	for chosen: Array in [[&"wild", 0], [&"wild", 4], [&"trainer", 0], [&"trainer", 4]]:
+		var transition := _opened(chosen[0], chosen[1])
+		styles.append([transition.style(), transition.length()])
+		transition.close()
+	assert_array(styles).is_equal(
+		[
+			[&"first_wild", 2.25],
+			[&"first_wild", 2.25],
+			[&"sixth_trainer", 1.2],
+			[&"sixth_trainer", 1.2]
+		]
+	)
+
+
+func test_the_first_games_wild_one_flashes_then_its_sheet_then_black() -> void:
+	var transition := _opened(&"wild", 0)
+	var sheet := transition.get_node(^"Sheet") as TextureRect
+	# Under the veil, the whole screen: its cells 20 × 15, 16 times bigger.
+	assert_int(sheet.get_index()).is_less(transition.get_node(transition.veil).get_index())
+	assert_array([sheet.position, sheet.size]).is_equal([Vector2(0, 0), Vector2(320, 240)])
+	assert_object((sheet.texture as AtlasTexture).atlas).is_same(_picture("transitions/rby_wild"))
+	var done := [false]
+	var run := func() -> void:
+		await transition.run()
+		done[0] = true
+	run.call()
+	# A white flash at its strongest, then a black one; 180 of 255.
+	transition.advance(0.125)
+	assert_that(_veil(transition)).is_equal(Color(1, 1, 1, 180 / 255.0))
+	assert_bool(sheet.visible).is_false()
+	transition.advance(0.25)
+	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 180 / 255.0))
+	# Between them, none.
+	transition.advance(0.125)
+	assert_float(_veil(transition).a).is_equal(0.0)
+	# Its cells in order in 0.5 s, the row's next after the tenth.
+	transition.advance(1.0 + 0.5 / 30 * 11.5)
+	assert_bool(sheet.visible).is_true()
+	assert_float(_veil(transition).a).is_equal(0.0)
+	assert_that((sheet.texture as AtlasTexture).region).is_equal(Rect2(20, 15, 20, 15))
+	transition.advance(0.5 / 30 * 18)
+	assert_that((sheet.texture as AtlasTexture).region).is_equal(Rect2(180, 30, 20, 15))
+	assert_float(_veil(transition).a).is_equal(0.0)
+	# Then black, 0.25 s more, its last cell under it.
+	transition.advance(0.5 / 30)
+	assert_that((sheet.texture as AtlasTexture).region).is_equal(Rect2(180, 30, 20, 15))
+	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 1))
+	assert_bool(done[0]).is_false()
+	transition.advance(0.25)
+	assert_bool(done[0]).is_true()
+	transition.close()
+
+
+func test_the_sixth_generation_s_trainer_one_goes_black_in_tiles_from_the_right() -> void:
+	var transition := _opened(&"trainer", 0)
+	var tiles := transition.get_node(^"Tiles") as Control
+	assert_int(tiles.get_index()).is_greater(transition.get_node(transition.veil).get_index())
+	var first := tiles.get_node(^"0_0") as TextureRect
+	var last := tiles.get_node(^"9_7") as TextureRect
+	assert_array([last.position, last.size]).is_equal([Vector2(288, 210), Vector2(32, 30)])
+	var run := func() -> void: await transition.run()
+	run.call()
+	# 1.2 s in 16 steps: the right column's first after one.
+	transition.advance(1.2 / 16 * 1.5)
+	assert_object(last.texture).is_same(_picture("transitions/black_out05"))
+	assert_object(first.texture).is_null()
+	assert_float(_veil(transition).a).is_equal(0.0)
+	transition.advance(1.2 / 16 * 2)
+	assert_object(last.texture).is_same(_picture("transitions/black_out03"))
+	assert_object((tiles.get_node(^"8_4") as TextureRect).texture).is_same(
+		_picture("transitions/black_out04")
+	)
+	# The left column's last at the end, then black.
+	transition.advance(1.2 / 16 * 12.5)
+	assert_array([first.texture, last.texture]).is_equal(
+		[_picture("transitions/black_out00"), _picture("transitions/black_out00")]
+	)
+	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 1))
+	transition.close()
+
+
+func test_it_is_black_at_its_end_its_time_drifted_or_not() -> void:
+	var transition := _opened(&"trainer", 0)
+	# Its clock a hair short of the end, it ends all the same.
+	transition.draw_at(WgStudioBattleTransition.TILE_SECONDS - 0.00005)
+	assert_that(_veil(transition)).is_equal(Color(0, 0, 0, 1))
+	transition.close()
+
+
+func test_without_its_pictures_it_still_goes_black() -> void:
+	var folder := _world.sandbox.root + "graphics/interface/transitions/"
+	for file in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder + file)
+	for kind: StringName in [&"wild", &"trainer"]:
+		var transition := _opened(kind, 0)
+		var run := func() -> void: await transition.run()
+		run.call()
+		transition.advance(transition.length())
+		assert_that(_veil(transition)).override_failure_message(kind).is_equal(Color(0, 0, 0, 1))
+		assert_object((transition.get_node(^"Sheet") as TextureRect).texture).is_null()
+		transition.close()
+
+
+func test_a_tile_s_steps_the_right_column_first() -> void:
+	var steps := []
+	for at: float in [0.0, 0.0625, 0.6, 0.625, 0.99]:
+		steps.append(
+			[WgStudioBattleTransition.tile_step(at, 9), WgStudioBattleTransition.tile_step(at, 0)]
+		)
+	assert_array(steps).is_equal([[-1, -1], [5, -1], [0, -1], [0, 5], [0, 0]])
+
+
+func test_its_pictures_are_read_as_the_game_starts() -> void:
+	var look := _world.config.get_config(&"look") as WgStudioLookConfig
+	WgStudioBattleTransition._prepare(_world.services)
+	var keys := look.built.keys()
+	for picture_name: String in [
+		"rby_wild",
+		"black_out00",
+		"black_out01",
+		"black_out02",
+		"black_out03",
+		"black_out04",
+		"black_out05"
+	]:
+		(
+			assert_bool(
+				keys.has(
+					(
+						"picture "
+						+ look.interface_folder.path_join("transitions/%s.png" % picture_name)
+					)
+				)
+			)
+			. override_failure_message(picture_name)
+			. is_true()
+		)
+
+
+func test_the_importer_copies_the_transitions_pictures() -> void:
+	var sample := _world.sandbox.root + "graphics/transitions/"
+	DirAccess.make_dir_recursive_absolute(sample + "spritesheets")
+	Image.create(400, 90, false, Image.FORMAT_RGBA8).save_png(sample + "spritesheets/rby_wild.png")
+	for step in 6:
+		Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(
+			sample + "black_out%02d.png" % step
+		)
+	var importer := StudioMaps.new(_world.sandbox.root + "Data", _world.sandbox.root + "maps")
+	importer.config_folder = _world.sandbox.root + "config"
+	importer.fonts_folder = _world.sandbox.root + "game/fonts/"
+	importer.skins_folder = _world.sandbox.root + "game/skins/"
+	importer.interface_folder = _world.sandbox.root + "game/interface/"
+	importer.write_look()
+	(
+		assert_array(
+			Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/transitions/"))
+		)
+		. contains_exactly_in_any_order(
+			[
+				"rby_wild.png",
+				"black_out00.png",
+				"black_out01.png",
+				"black_out02.png",
+				"black_out03.png",
+				"black_out04.png",
+				"black_out05.png"
+			]
+		)
+	)
