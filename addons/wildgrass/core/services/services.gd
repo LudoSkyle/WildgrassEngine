@@ -72,6 +72,8 @@ var shops: WgShopsService
 var weather: WgWeatherService
 var grass: WgGrassService
 var footprints: WgFootprintsService
+## The player's ride: on foot, surfing, on a bike (feature 36).
+var ride: WgRideService
 var reflections: WgReflectionsService
 var zones: WgZonesService
 ## Tells over the map each quest started, finished or failed (feature 7).
@@ -184,6 +186,10 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.particles = particles
 	player_look = make(&"player_look", WgPlayerLookService, [maps, trainer])
 	events.player_look = player_look
+	ride = make(&"ride", WgRideService, [log, config, hooks, maps, tiles, walkers])
+	ride.start_common = events.start_common
+	ride.story = story
+	events.ride = ride
 	grass = make(&"grass", WgGrassService, [hooks, walkers, tiles])
 	footprints = make(&"footprints", WgFootprintsService, [paths, config, maps, walkers, tiles])
 	reflections = make(&"reflections", WgReflectionsService, [config, walkers, tiles])
@@ -306,6 +312,7 @@ func _register_configs() -> void:
 	config.register(&"berries", WgBerriesConfig, "berries")
 	config.register(&"shops", WgShopsConfig, "shops")
 	config.register(&"footprints", WgFootprintsConfig, "footprints")
+	config.register(&"ride", WgRideConfig, "ride")
 	config.register(&"reflections", WgReflectionsConfig, "reflections")
 	config.register(&"debug", WgDebugConfig, "debug")
 
@@ -361,6 +368,7 @@ func _add_parts() -> void:
 	save.add_part(&"pokedex", pokedex.state, pokedex.restore, pokedex.reset)
 	save.add_part(&"encounters", encounters.state, encounters.restore, encounters.reset)
 	save.add_part(&"followers", followers.state, followers.restore, followers.reset)
+	save.add_part(&"ride", ride.state, ride.restore, ride.reset)
 	save.add_part(
 		&"map", walkers.map_state, walkers.restore_map, walkers.reset_map, walkers.check_map
 	)

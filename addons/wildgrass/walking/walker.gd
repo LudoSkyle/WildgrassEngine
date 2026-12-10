@@ -36,6 +36,9 @@ const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
 @export var shadow: NodePath = ^"Shadow"
 ## Jumps ledges.
 @export var jumps := true
+## Swims: steps onto water (the tile data `water`) and never off it, but
+## onto a ledge it jumps (feature 36). The player while surfing.
+@export var swims := false
 ## Slides on ice.
 @export var slides := true
 ## Blocks no one, and no character blocks it.
@@ -350,7 +353,7 @@ func can_step(direction: Vector2i) -> bool:
 ## false. A diagonal step goes where either way round the corner is free,
 ## facing to the side only when it faced the other side, as RPG Maker's.
 ## Returns false if refused: moving already, a warp under way, or something
-## in the way (then `bumped`).
+## in the way (then `bumped`, unless the `bump` filter hook takes it).
 func step(direction: Vector2i, run := false, face := true) -> bool:
 	if not _valid(direction, true) or is_moving or walkers.maps.is_changing:
 		return false
@@ -368,10 +371,16 @@ func step(direction: Vector2i, run := false, face := true) -> bool:
 		return true
 	if _is_traveller() and walkers.events != null:
 		walkers.events.triggers.touch_there(self, direction)
-	if not _pushing and not _pushed:
+	if not _pushing and not _pushed and not _bump_taken(direction):
 		bumped.emit(direction)
 	_pushed = true
 	return false
+
+
+## True if the `bump` filter hook takes the traveller's refused step: a
+## moment starts instead of the bump (feature 36), and `bumped` is not sent.
+func _bump_taken(direction: Vector2i) -> bool:
+	return _is_traveller() and bool(walkers.hooks.filter(&"bump", false, [self, direction]))
 
 
 func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:

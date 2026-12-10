@@ -80,7 +80,9 @@ A hook is a named point where the engine calls every handler added to it. `Wildg
 | `step_pace` | `pace: float`, `walker: WgWalker`, `direction: Vector2i`, `running: bool` | the step's pace, in cells per second |
 | `walker_animation` | `state: String`, `walker: WgWalker` | the animation a walker shows: `idle`, `walk`, `run`, `jump`, `turn`, or one of yours |
 | `path_cost` | `cost: int` (10), `cell: Vector2i`, `walker: Node` | what stepping on a cell costs a path search (see [Make an NPC move](Make-an-NPC-move)) |
-| `interact` | `handled: bool`, `cell: Vector2i`, `walker: WgWalker` | after the player interacted with what it faces; what you return is not used |
+| `interact` | `handled: bool`, `cell: Vector2i`, `walker: WgWalker` | after the player interacted with what it faces: return true if you handled it, so that handlers after yours leave it (the ride starts surfing there) |
+| `bump` | `taken: bool`, `walker: WgWalker`, `direction: Vector2i` | the player's step was refused, once a push: return true to take it, a moment of yours instead of the bump (no sound, no `bumped`) (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
+| `map_move_usable` | `usable: bool`, `pokemon: WgPokemon`, `common_event: int` | whether a move used from the party may run its common event; false: "It won't have any effect.", the party screen stays (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `followers_shown` | `shown: bool`, `map: WgMap` | whether the followers show on this map (see [Add a follower](Add-a-follower)) |
 | `wild_encounter` | `pokemon: Dictionary` | the wild Pokémon about to appear, changed; `{}` cancels it (see [Add wild Pokémon](Add-wild-Pokemon)) |
 | `quest_match` | `matches: bool`, `objective: WgQuestObjective`, `target: Variant` | whether what was recorded counts toward the objective (see [Set up a quest](Set-up-a-quest)) |
@@ -94,8 +96,9 @@ Add yours under one of these names to replace the engine's.
 | Hook | Handlers |
 |---|---|
 | `save_summary` | `wildgrass_clock` (play time), `wildgrass_map`, `wildgrass_zone`, `wildgrass_trainer`, `wildgrass_party`, `wildgrass_pokedex`, `wildgrass_look` |
-| `story_term` | `wildgrass_maps`, `wildgrass_walkers`, `wildgrass_daytime`, `wildgrass_bag`, `wildgrass_quests`, `wildgrass_party` |
-| `can_step` | `wildgrass_walkers` (walkers do not walk into each other), `wildgrass_debug_walls` (priority 1000) |
+| `story_term` | `wildgrass_maps`, `wildgrass_walkers`, `wildgrass_daytime`, `wildgrass_bag`, `wildgrass_quests`, `wildgrass_party`, `wildgrass_ride` |
+| `can_step` | `wildgrass_walkers` (walkers do not walk into each other), `wildgrass_ride` (the water), `wildgrass_debug_walls` (priority 1000) |
+| `interact`, `bump`, `map_move_usable` | `wildgrass_ride` (surfing and landing) |
 | `step_pace` | `wildgrass_debug_speed` (priority 1000) |
 | `map_built` | `wildgrass_tiles`, `wildgrass_events`, `wildgrass_story` |
 | `map_loaded` | `wildgrass_tall_grass` |

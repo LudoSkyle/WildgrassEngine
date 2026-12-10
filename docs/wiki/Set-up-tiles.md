@@ -52,6 +52,8 @@ A bridge's deck is level 1:
 | `covers` | bool | hides the data of every tile below it (a jetty over the sea is no water) | this page |
 | `jump` | Vector2i | a ledge, jumped in this direction | [Make the player walk](Make-the-player-walk) |
 | `ice` | bool | a step onto it slides on | [Make the player walk](Make-the-player-walk) |
+| `water` | bool | water: only a swimmer steps onto it, and never off it | [Surf and ride a bike](Surf-and-ride-a-bike) |
+| `water_event` | String | what a swimmer walking into it runs (`waterfall`…) | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `counter` | bool | the action key reaches across it, to the cell beyond | [Add a sign](Add-a-sign) |
 | `message` | String | what the tile says when the player faces it (a bookshelf) | [Add a sign](Add-a-sign) |
 | `encounter` | String | the terrain wild Pokémon come out of (`grass`…) | [Add wild Pokémon](Add-wild-Pokemon) |
@@ -85,16 +87,16 @@ if Wildgrass.tiles.data(cell, &"footprints") == true:
 	print("sand under the player")
 ```
 
-The filter hook `can_step(allowed, cell, direction, level, walker)` has the last word on every step: a game's surfing or bike adds its rule there ([Hook into the engine](Hook-into-the-engine)).
+The filter hook `can_step(allowed, cell, direction, level, walker)` has the last word on every step: the engine's water rule is there, and a game adds its own ([Hook into the engine](Hook-into-the-engine)).
 
 ```gdscript
-Wildgrass.hooks.add(&"can_step", &"no_water", _keep_off_water)
+Wildgrass.hooks.add(&"can_step", &"no_lava", _keep_off_lava)
 
 
-func _keep_off_water(
+func _keep_off_lava(
 	allowed: bool, cell: Vector2i, direction: Vector2i, _level: int, _walker: Node
 ) -> bool:
-	return allowed and Wildgrass.tiles.data(cell + direction, &"reflects") != true
+	return allowed and Wildgrass.tiles.data(cell + direction, &"lava") != true
 ```
 
 ## The levels in the `map` config
