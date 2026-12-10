@@ -959,3 +959,47 @@ as the reference names them; the import copies them with the walk's.
 Tests: `tests/studio/surfing_words_test.gd::test_the_map_plays_its_sounds_again`,
 `tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_surf_and_bike_sheets_for_the_rides`,
 `tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`
+
+### STU-085 Studio's bike words are the ride's, the player's alone
+
+`gp.cycling` holds while the player rides a bike, the Acro Bike too;
+`enter_in_cycling_state` and `enter_in_acro_bike_state` get it on them;
+`leave_cycling_state` and `leave_acro_bike_state` get it off, refused
+while held on it, silent on foot. On another character they do nothing.
+
+- **Given** an event, **when** a script gets it on the bike, **then** the
+  player stays on foot; `gp.enter_in_cycling_state()` gets the player on
+  the bike, `gp.cycling()` holds, `ge(4).cycling()` does not; leaving it,
+  on foot.
+- **Given** the player on the Acro Bike, **then** `gp.cycling()` holds,
+  and `leave_acro_bike_state` gets it off.
+- **Given** the player held on the bike, **when** a script leaves it,
+  **then** it stays on; released, it gets off.
+- **Given** the player on foot, or surfing, **when** a script leaves
+  the bike, **then** it stays as it is and nothing is logged.
+
+Tests: `tests/studio/bike_words_test.gd::test_the_player_gets_on_the_bike_and_off_it_another_character_never`,
+`tests/studio/bike_words_test.gd::test_the_acro_bike_is_cycling_too_and_left_as_the_bike`,
+`tests/studio/bike_words_test.gd::test_held_on_the_bike_the_player_stays_on_it`,
+`tests/studio/bike_words_test.gd::test_leaving_the_bike_on_foot_or_surfing_logs_nothing`
+
+### STU-086 Switches 23, 17 and 76 are the ride's while the layer is installed
+
+The reference's scripts read and set switch 23 (on the bike), 17 (on the
+Acro Bike) and 76 (held on it). The layer makes them views of the ride:
+read, they say its state; set, they change it, as the reference's
+scripts expect. Uninstalled, they are the story's again.
+
+- **Given** the layer installed and the player on the bike, **then**
+  switch 23 is on and 17 off; on the Acro Bike, the other way.
+- **Given** the player on the Acro Bike, **when** a script turns 23 off,
+  **then** it stays on; turning 17 off gets it off; turning 23 on gets it
+  on the bike.
+- **Given** the player on the bike, **when** a script turns 76 on,
+  **then** it is held and turning 23 off leaves it on.
+- **Given** the layer uninstalled, **then** riding leaves switch 23 off
+  and switch 76 is the story's own.
+
+Tests: `tests/studio/bike_words_test.gd::test_switches_23_and_17_say_the_bike_ridden_and_ride_it`,
+`tests/studio/bike_words_test.gd::test_switch_76_holds_the_player_on_the_bike`,
+`tests/studio/bike_words_test.gd::test_uninstalled_the_switches_are_the_story_s_again`

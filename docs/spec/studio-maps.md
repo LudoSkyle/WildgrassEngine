@@ -332,14 +332,15 @@ Tests: `tests/studio/maps_test.gd::test_the_water_tags_are_water_a_waterfall_and
 
 The reference's common events start and end surfing (9, 10), climb a
 waterfall (26) and cross a whirlpool (28); walking into water starts it
-while switch 4 is on; the rapids turn the player while switch 54 is. The
+while switch 4 is on; the rapids turn the player while switch 54 is; the
+player falls through a hole with 8. The
 Studio layer gives them as the `ride` config;
 the import writes them into `ride.json`, its other fields kept. A ball
 reading whether the player surfs reads the ride (`ride:surf`).
 
 - **Given** the layer installed, **then** the `ride` config's events are
   9, 10, {waterfall: 26, whirlpool: 28}, `surf_on_bump` `switch_4`,
-  `current_turns` `switch_54`; the
+  `current_turns` `switch_54`, `hole_event` 8; the
   battles' `surfing_condition` is `ride:surf`.
 - **Given** a game's `ride.json` with its paces and event 3, **when**
   imported, **then** its paces stay and the events are Studio's.
@@ -347,3 +348,22 @@ reading whether the player surfs reads the ride (`ride:surf`).
 Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
 `tests/studio/layer_test.gd::test_the_battles_sounds_switches_and_variables_are_the_reference_s`,
 `tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
+
+### SMP-032 The bike tags keep bikes off, slope, crack and open into holes
+
+The reference refuses a bike on tall grass (390) and the swamps (421,
+422), slides a walker down the Mach Bike's slope (413) unless it climbs
+on the bike, and turns a cracked floor (409) into a hole (410) once the
+player steps on it. The import gives these tags the engine's data:
+`no_bike`, `slope` down, `cracks_to` the hole's offset in the system
+tags' atlas, `hole`.
+
+- **Given** the tags, **when** imported, **then** tall grass, the swamp
+  border and the deep swamp are `no_bike`, grass is not; the Mach Bike
+  tag's `slope` is down; the cracked floor's `cracks_to` leads to the
+  hole tag's tile, which is a `hole`.
+- **Given** a tile set from an older import, **when** imported again,
+  **then** it gets the `no_bike` and `hole` layers and their tags.
+
+Tests: `tests/studio/maps_test.gd::test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_and_its_hole`,
+`tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`

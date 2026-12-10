@@ -259,6 +259,41 @@ func test_the_water_tags_are_water_a_waterfall_and_a_whirlpool_their_own_event()
 	)
 
 
+func test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_and_its_hole() -> void:
+	_world.import_map()
+	var tags := _tags(_importer.tile_set())
+	var no_bike: Array = [390, 421, 422, 389, 409].map(
+		func(tag: int) -> bool: return _tag_data(tags, tag).get_custom_data("no_bike")
+	)
+	assert_array(no_bike).is_equal([true, true, true, false, false])
+	(
+		assert_array(
+			[
+				_tag_data(tags, 413).get_custom_data("slope"),
+				_tag_data(tags, 414).get_custom_data("slope")
+			]
+		)
+		. is_equal([Vector2i.DOWN, Vector2i.ZERO])
+	)
+	# The cracked floor turns into the hole: the next tile, wherever the
+	# atlas's rows end.
+	var cracked := 409 - 384
+	var columns := tags.get_atlas_grid_size().x
+	var from := Vector2i(cracked % columns, cracked / columns)
+	var offset: Vector2i = _tag_data(tags, 409).get_custom_data("cracks_to")
+	assert_object(tags.get_tile_data(from + offset, 0)).is_same(_tag_data(tags, 410))
+	(
+		assert_array(
+			[
+				_tag_data(tags, 410).get_custom_data("hole"),
+				_tag_data(tags, 409).get_custom_data("hole"),
+				_tag_data(tags, 410).get_custom_data("cracks_to")
+			]
+		)
+		. is_equal([true, false, Vector2i.ZERO])
+	)
+
+
 ## The system tags' source of `tile_set`.
 static func _tags(tile_set: TileSet) -> TileSetAtlasSource:
 	return (
@@ -615,6 +650,8 @@ func test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags() ->
 	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("water"))
 	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("water_event"))
 	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("current"))
+	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("no_bike"))
+	tile_set.remove_custom_data_layer(tile_set.get_custom_data_layer_by_name("hole"))
 	_importer.save_tile_set()
 	var again := StudioMaps.new(_data, _world.sandbox.root + "maps")
 	var reloaded := again.tile_set()
@@ -636,10 +673,12 @@ func test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags() ->
 			[
 				_tag_data(tags, 405).get_custom_data("water"),
 				_tag_data(tags, 387).get_custom_data("water_event"),
-				_tag_data(tags, 396).get_custom_data("current")
+				_tag_data(tags, 396).get_custom_data("current"),
+				_tag_data(tags, 421).get_custom_data("no_bike"),
+				_tag_data(tags, 410).get_custom_data("hole")
 			]
 		)
-		. is_equal([true, "waterfall", Vector2i.RIGHT])
+		. is_equal([true, "waterfall", Vector2i.RIGHT, true, true])
 	)
 
 

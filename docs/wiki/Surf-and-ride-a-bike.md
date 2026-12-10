@@ -90,7 +90,7 @@ Its steps are its exported times, `fade_in` (0.1), `slide_in` (1), `hold` (0.5),
 
 ## A Studio project
 
-The import names Studio's events in the `ride` config (9 and 10, 26 and 28 for the waterfall and whirlpool) and marks its water tiles ([Studio: Import a project](Studio-Import-a-project)). Its common events call Studio's words, written by hand in GDScript: `gp.enter_in_surfing_state()`, `pokemon_index(&"has_skill", &"surf")`, `text.set_pknick(…)`, `await hm_bar_animation_on_map(…)`, `gm.autoplay()` ([Studio: Write scripts by hand](Studio-Write-scripts-by-hand)). A look set by `set_appearance_set` takes the `_surf`, `_cycle_roll` and `_cycle_stop` sheets.
+The import names Studio's events in the `ride` config (9 and 10, 26 and 28 for the waterfall and whirlpool) and marks its water tiles ([Studio: Import a project](Studio-Import-a-project)). Its common events call Studio's words, written by hand in GDScript: `gp.enter_in_surfing_state()`, `pokemon_index(&"has_skill", &"surf")`, `text.set_pknick(…)`, `await hm_bar_animation_on_map(…)`, `gm.autoplay()` ([Studio: Write scripts by hand](Studio-Write-scripts-by-hand)). A look set by `set_appearance_set` takes the `_surf`, `_cycle_roll` and `_cycle_stop` sheets. The bike tags get the engine's data: tall grass and the swamps `no_bike`, the Mach Bike tag a `slope` down, the cracked floor `cracks_to` the hole, the hole `hole`, falling through it runs common event 8. The bike's words are `gp.cycling()`, `gp.enter_in_cycling_state()`, `gp.leave_cycling_state()`; switches 23, 17 and 76 read and set the ride (on the bike, on the Acro Bike, held on it).
 
 ## The `WgEventRide` command
 

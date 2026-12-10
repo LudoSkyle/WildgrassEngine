@@ -36,10 +36,11 @@ func test_studio_s_surfing_events_are_the_ride_config_s() -> void:
 				ride.land_event,
 				ride.water_events,
 				ride.surf_on_bump,
-				ride.current_turns
+				ride.current_turns,
+				ride.hole_event
 			]
 		)
-		. is_equal([9, 10, {"waterfall": 26, "whirlpool": 28}, "switch_4", "switch_54"])
+		. is_equal([9, 10, {"waterfall": 26, "whirlpool": 28}, "switch_4", "switch_54", 8])
 	)
 
 

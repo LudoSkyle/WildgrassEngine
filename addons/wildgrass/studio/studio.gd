@@ -24,6 +24,7 @@ const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
 const _StudioCodes := preload("res://addons/wildgrass/studio/studio_codes.gd")
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
+const _StudioFieldSwitches := preload("res://addons/wildgrass/studio/studio_field_switches.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
 
 ## Studio's words for events' scripts (feature 22).
@@ -79,13 +80,14 @@ const BATTLE := {
 ## The reference's surfing (feature 36): its common events 9 and 10 start
 ## and end it, 26 climbs a waterfall, 28 crosses a whirlpool; walking into
 ## water starts it too while switch 4 is on; rapids turn the player while
-## switch 54 is.
+## switch 54 is; a hole the player falls through runs 8.
 const RIDE := {
 	"surf_event": 9,
 	"land_event": 10,
 	"water_events": {"waterfall": 26, "whirlpool": 28},
 	"surf_on_bump": "switch_4",
 	"current_turns": "switch_54",
+	"hole_event": 8,
 }
 ## The reference's messages write 60 letters a second times their speed, 1
 ## to 3, the third at first.
@@ -494,6 +496,8 @@ var _named_context := false
 var _keys_done := {}
 ## The story whose gender switch the trainer holds, while installed.
 var _gender_story: WeakRef
+## The bike switches the ride holds, while installed.
+var _field_switches := _StudioFieldSwitches.new()
 ## The player's picture in battle, the `battle_player_picture` hook's.
 var _battle_player: _StudioBattlePlayer
 
@@ -609,6 +613,7 @@ func install(services: WgServices) -> void:
 	services.zones.add_source(_zones.read, _zones.ids)
 	services.ribbons.add_source(_ribbons.read, _ribbons.ids)
 	_hold_gender(services.story, services.trainer)
+	_field_switches.hold(services.story, services.ride)
 	_add_translations()
 
 
@@ -635,6 +640,7 @@ func uninstall() -> void:
 	if story != null:
 		story.release_flag(_StudioTrainer.GENDER_SWITCH)
 	_gender_story = null
+	_field_switches.release()
 
 
 ## Studio's gender switch read from the trainer and written to it: one
