@@ -461,6 +461,7 @@ The words before a quest's name on the banner over the map.
 | `wg.bag.searching` | Searching... | `9000:160` |
 | `wg.bag.key_action` | : action | `9000:152` |
 | `wg.bag.key_give` | : give | `9000:157` |
+| `wg.bag.key_use` | : use (in a battle) | `9000:159` |
 | `wg.bag.key_plant` | : plant | `9000:156` |
 | `wg.bag.key_sell` | : sell | `9000:155` |
 | `wg.bag.key_info` | : info | `9000:153` |

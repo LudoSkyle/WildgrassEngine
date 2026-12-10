@@ -50,14 +50,14 @@ step 10's import. Studio's experience screen shows the gains of an
 action, or of the end of a turn, at once, as the reference's (SSC-104);
 the end of the turn gives together after its last effect in both looks
 (BTL-062. Why: it gave each foe's as it fell; the reference groups
-them).
+them). The bag keeps the last item used in a battle; X on the menu shows
+it and uses it again in both looks (BTL-104, SSC-105. Why: the bag kept
+nothing; the reference and the recent main games have the shortcut);
+Studio's bag says "Use" in a battle (SSC-018).
 Studio's setting goes in the import's message and the wiki's table once
 nothing of the engine's look is left in it. Left:
 - **The buttons' and the moves' way out** (0.1 s to the right).
 - **The bars' slides** (0.2 s in and out) and **the box's fade**.
-- **The bag in battle**, and **the last item used**: the reference's X
-  key in the choice uses the last ball or item again, with Studio's
-  choice screen; the bag keeps nothing until then.
 
 ## Step 10: Studio's trainers and the battle words
 

@@ -122,7 +122,7 @@ This page covers the battles' settings: every field of the `battle` config, the 
 |---|---|---|
 | `fast_action` | empty | an input action held to play the screen faster |
 | `bars_action` | `ui_focus_prev` | on the menu: hides the box to show the player's bars, and back |
-| `description_action` | `ui_focus_next` | on the moves: shows the chosen move's description over the player's bars, and back |
+| `description_action` | `ui_focus_next` | on the moves: shows the chosen move's description over the player's bars, and back; on the menu: shows the last item used, which Confirm or the key again uses |
 | `transition_variable` | empty | a story value holding the id of the transition into a battle; empty: the battle's own (`setup.transition`, 0) |
 | `player_picture` | empty | the player's picture from behind on the battle screen, its frames one under the other, each as wide as high (the first standing, the next its throw): a texture's path or a picture's file; the battle's own (`setup.player_picture`) comes first, and the `battle_player_picture` hook may give another (see [Hook into the engine](Hook-into-the-engine)); empty: none |
 | `fast_factor` | `4.0` | how much faster |
@@ -187,7 +187,7 @@ Its fields, in the Inspector:
 
 | Group | Field | Default |
 |---|---|---|
-| Nodes | `background` (a `TextureRect`), `pictures` (four `Sprite2D`: the player's, the foe's, then a double's second of each), `bars` (four `WgBattleBar`, in the same order), `banners` (four `WgBattleBanner`, in the same order: an ability's banner by its Pokémon's place), `item_banners` (four more: a held item's, at the same places, the one shown last over the other), `ball` (a `WgBattleBall`), `player_sprite` (a `Sprite2D`: the player's picture from behind), `fade` (a `ColorRect`: the black the screen opens from, over all), `message`, `prompt`, `menu`, `menu_labels`, `menu_cursor`, `moves_panel`, `move_labels`, `move_cursor`, `move_info`, `targets_panel`, `target_labels` (a double's targets: the foes on top, the player's side below), `target_cursor`, `description` (the move's description: `Name`, `Type`, `Category`, `Power`, `Accuracy`, `Pp` and `Text` labels; none: X gives the buzzer) | the scene's nodes |
+| Nodes | `background` (a `TextureRect`), `pictures` (four `Sprite2D`: the player's, the foe's, then a double's second of each), `bars` (four `WgBattleBar`, in the same order), `banners` (four `WgBattleBanner`, in the same order: an ability's banner by its Pokémon's place), `item_banners` (four more: a held item's, at the same places, the one shown last over the other), `ball` (a `WgBattleBall`), `player_sprite` (a `Sprite2D`: the player's picture from behind), `fade` (a `ColorRect`: the black the screen opens from, over all), `message`, `prompt`, `menu`, `menu_labels`, `menu_cursor`, `moves_panel`, `move_labels`, `move_cursor`, `move_info`, `targets_panel`, `target_labels` (a double's targets: the foes on top, the player's side below), `target_cursor`, `description` (the move's description: `Name`, `Type`, `Category`, `Power`, `Accuracy`, `Pp` and `Text` labels; none: X gives the buzzer), `last_item` (the last item used: an `Icon` and `Name`, `Count` and `Text` labels; none: X on the menu gives the buzzer) | the scene's nodes |
 | Texts | `menu_texts` | `wg.battle.menu.fight`, `.bag`, `.pokemon`, `.run` |
 | | `what_will_text`, `pp_text` | `wg.battle.what_will`, `wg.battle.pp` |
 | | `lost_texts`, `trainer_lost_texts` | a defeat's three lines |

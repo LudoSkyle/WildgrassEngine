@@ -89,6 +89,7 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/battle/exp_level_up": "battle/exp_level_up",
 	"interface/battle/exp_stats_bar": "battle/exp_stats_bar",
 	"interface/battle/expbar": "battle/expbar",
+	"interface/battle/last_item_box": "battle/last_item_box",
 	"interface/battle/pp_box": "battle/pp_box",
 	"interface/battle/target_bar_ally": "battle/target_bar_ally",
 	"interface/battle/target_bar_enemy": "battle/target_bar_enemy",

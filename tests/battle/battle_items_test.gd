@@ -266,6 +266,25 @@ func test_a_poke_doll_runs_away_at_once_never_from_a_trainer() -> void:
 	assert_str(BattleBag.item_refusal(trainer, &"poke_doll")).is_equal("wg.bag.not_now")
 
 
+func test_the_player_s_last_item_used_a_ball_or_a_doll_as_chosen_another_as_used() -> void:
+	_item(&"potion", &"heal", {"hp": 20})
+	_item(&"poke_doll", &"fleeing")
+	_item(&"poke_ball", &"ball")
+	var battle := _battle([_world.make(&"plainmon")])
+	# Taken back, or refused: none.
+	battle.choose(WgBattleChoice.use_item(&"potion", 0))
+	battle.take_back()
+	battle.choose(WgBattleChoice.use_item(&"rare_candy", 0))
+	assert_str(_world.bag.last_battle_item()).is_empty()
+	battle.sides[0][0].hp -= 50
+	_turn(battle, WgBattleChoice.use_item(&"potion", 0))
+	assert_str(_world.bag.last_battle_item()).is_equal("potion")
+	battle.choose(WgBattleChoice.use_item(&"poke_ball"))
+	assert_str(_world.bag.last_battle_item()).is_equal("poke_ball")
+	_battle([_world.make(&"plainmon")]).choose(WgBattleChoice.use_item(&"poke_doll"))
+	assert_str(_world.bag.last_battle_item()).is_equal("poke_doll")
+
+
 func test_an_item_not_used_up_stays_in_the_bag() -> void:
 	var flute := _item(&"blue_flute", &"heal", {"statuses": [&"sleep"]}, 1)
 	flute.consumed = false

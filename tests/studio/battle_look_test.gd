@@ -399,6 +399,7 @@ func test_the_importer_copies_the_battle_screen_s_pictures() -> void:
 				"exp_level_up.png",
 				"exp_stats_bar.png",
 				"expbar.png",
+				"last_item_box.png",
 				"pp_box.png",
 				"target_bar_ally.png",
 				"target_bar_enemy.png",

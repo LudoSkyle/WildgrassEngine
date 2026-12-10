@@ -87,10 +87,12 @@ Tests: `tests/bag/bag_test.gd::test_money_stays_between_zero_and_its_maximum`
 
 See STY-014.
 
-### BAG-009 The bag is saved whole: items in their order, money, places, registered items, info
+### BAG-009 The bag is saved whole: items in their order, money, places, registered items, info, the last battle item
 
 A game saved before places or registered items were kept loads with none;
-a broken entry keeps each known item once, at its first place.
+a broken entry keeps each known item once, at its first place. The last
+item the player used in a battle (BTL-104) is saved once there is one; an
+item the game no longer knows loads as none.
 
 - **Given** 3 Potions, a Bell and 1,200 money, **when** the bag goes
   through JSON and back, **then** the same.
@@ -101,7 +103,8 @@ Tests: `tests/bag/bag_test.gd::test_the_bag_goes_through_json_and_back`,
 `tests/bag/bag_test.gd::test_the_places_left_go_through_json_each_mode_its_own`,
 `tests/bag/bag_test.gd::test_a_game_saved_before_places_were_kept_loads_with_none`,
 `tests/bag/bag_test.gd::test_the_registered_go_through_json_each_item_once`,
-`tests/bag/bag_test.gd::test_how_the_screen_shows_an_item_is_kept_and_saved_the_config_s_until_turned`
+`tests/bag/bag_test.gd::test_how_the_screen_shows_an_item_is_kept_and_saved_the_config_s_until_turned`,
+`tests/bag/bag_test.gd::test_the_last_battle_item_goes_through_json_none_or_unknown_none`
 
 ## Receiving
 

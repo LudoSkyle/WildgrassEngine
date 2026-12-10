@@ -82,7 +82,7 @@ A key held on a screen goes again after `repeat_delay` seconds (0.35), then ever
 | | | `move_item` | `""` | starts moving a held item |
 | `battle` | `fast_action` | | `""` | held: the battle plays `fast_factor` (4.0) times faster |
 | | `bars_action` | | `ui_focus_prev` | on the menu: shows the player's bars, and back (the reference's Y) |
-| | `description_action` | | `ui_focus_next` | on the moves: shows the chosen move's description, and back (the reference's X) |
+| | `description_action` | | `ui_focus_next` | on the moves: shows the chosen move's description, and back; on the menu: the last item used, used again (the reference's X) |
 | `menu` | `keys` | an entry id | none | on the map, runs that entry, the menu not shown |
 
 `""` is no key. A pokedex key name and a bag one may share an action: they are on different screens.

@@ -436,7 +436,8 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 
 ## "{player} used {item}.", then its kind's use on the Pokémon chosen. One
 ## that can no longer do anything: "But it had no effect!", the item back in
-## the bag, as the reference's Dire Hit.
+## the bag, as the reference's Dire Hit. The player's is its bag's last
+## battle item.
 func _use_item(user: WgBattler, choice: WgBattleChoice) -> void:
 	var item := _BattleBag.item_of(self, choice.item)
 	var target: WgBattler = (
@@ -445,6 +446,8 @@ func _use_item(user: WgBattler, choice: WgBattleChoice) -> void:
 		else null
 	)
 	_BattleTrainer.used_item(self, user, item.name if item != null else String(choice.item))
+	if item != null and procedures.bag != null and _BattleTrainer.is_player_s(user):
+		procedures.bag.set_last_battle_item(item.id)
 	var use := procedures.item_use_of(item.kind) if item != null else {}
 	var worked := false
 	if target != null and not use.is_empty():

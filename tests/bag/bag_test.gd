@@ -209,6 +209,20 @@ func test_the_places_left_go_through_json_each_mode_its_own() -> void:
 	assert_int(bag.place(&"menu")["line"]).is_equal(4)
 
 
+func test_the_last_battle_item_goes_through_json_none_or_unknown_none() -> void:
+	var bag := _world.bag
+	assert_str(bag.last_battle_item()).is_empty()
+	assert_bool(bag.state().has("last_battle_item")).is_false()
+	bag.set_last_battle_item(&"potion")
+	var saved: Variant = JSON.parse_string(JSON.stringify(bag.state()))
+	bag.reset()
+	assert_str(bag.last_battle_item()).is_empty()
+	bag.restore(saved)
+	assert_str(bag.last_battle_item()).is_equal("potion")
+	bag.restore({"last_battle_item": "nothing_known"})
+	assert_str(bag.last_battle_item()).is_empty()
+
+
 func test_a_game_saved_before_places_were_kept_loads_with_none() -> void:
 	var bag := _world.bag
 	bag.set_place(&"menu", &"balls", 4)

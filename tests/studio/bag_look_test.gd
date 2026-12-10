@@ -374,9 +374,9 @@ func test_the_key_buttons_say_what_each_key_does_in_the_mode() -> void:
 	var plant := _open({"mode": &"plant"})
 	assert_array(words.call(plant)).is_equal([": plant", ": info", ": sort", ": cancel"])
 	_press("ui_cancel")
-	# In a battle (feature 33): used, as on the map, or cancelled.
+	# In a battle (feature 33): used, or cancelled.
 	var battle := _open({"mode": &"battle"})
-	assert_array(words.call(battle)).is_equal([": action", ": info", ": sort", ": cancel"])
+	assert_array(words.call(battle)).is_equal([": use", ": info", ": sort", ": cancel"])
 
 
 func test_selling_its_price_ends_at_140_of_the_compact_info_and_its_key_says_sell() -> void:

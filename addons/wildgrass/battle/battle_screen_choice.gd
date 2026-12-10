@@ -8,6 +8,7 @@ const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party
 const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
 const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
 const _ScreenDescription := preload("res://addons/wildgrass/battle/battle_screen_description.gd")
+const _ScreenLastItem := preload("res://addons/wildgrass/battle/battle_screen_last_item.gd")
 
 ## The target places in the box's 2×2 grid, by place: the foes on top, the
 ## player's side below, each left to right as they stand.
@@ -32,6 +33,8 @@ static func choose(screen: WgBattleScreen) -> void:
 				await _fight(screen, own)
 			1:
 				await _ScreenParty.bag(screen)
+			_ScreenLastItem.PICKED:
+				await _ScreenParty.use(screen, _ScreenLastItem.item_of(screen))
 			2:
 				var index := await _ScreenParty.party(screen, false)
 				if index >= 0:
@@ -66,6 +69,7 @@ static func _menu(screen: WgBattleScreen, own: WgBattler) -> int:
 	screen._node(screen.menu).visible = true
 	screen._show_box(true)
 	screen._show_cursor(screen.menu_cursor, screen.menu_labels, screen._menu_at)
+	screen._show_menu()
 	screen.phase = &"menu"
 	var chosen: int = await screen._await(screen.picked)
 	screen.phase = &"playing"
@@ -194,7 +198,11 @@ static func input(screen: WgBattleScreen, event: InputEvent) -> void:
 	var confirm := dialogue.is_action(event, "confirm")
 	var cancel := dialogue.is_action(event, "cancel")
 	match screen.phase:
-		&"menu":
+		&"menu", &"last_item":
+			if screen.phase == &"last_item" or screen._node(screen.box).visible:
+				# The last item's key, or the last item shown: no more.
+				if _ScreenLastItem.input(screen, event):
+					return
 			if not screen._node(screen.box).visible:
 				# The player's bars shown: Y, Confirm or Cancel back to the menu,
 				# as the reference's.
