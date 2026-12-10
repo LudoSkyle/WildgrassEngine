@@ -115,6 +115,82 @@ func test_shown_again_while_up_it_stays_its_full_time_again() -> void:
 	assert_bool(banner.visible).is_false()
 
 
+## The battle screen of a double of a plainmon and an aquamon against a
+## flamon and a birdmon, played to the menu.
+func _double() -> WgBattleScreen:
+	_world.add_party(
+		[_world.make(&"plainmon", [&"tackle"], 50), _world.make(&"aquamon", [&"tackle"], 50)]
+	)
+	var battle := _world.battle(
+		_world.party.all(),
+		[_world.make(&"flamon", [&"tackle"], 5), _world.make(&"birdmon", [&"tackle"], 5)]
+	)
+	battle.setup.double = true
+	var screen := _world.screens.open(&"battle", {"battle": battle}) as WgBattleScreen
+	screen.run()
+	for _step in 2000:
+		if screen.phase == &"menu":
+			break
+		screen.advance(0.05)
+	assert_str(screen.phase).is_equal(&"menu")
+	return screen
+
+
+func test_in_a_double_each_place_shows_its_own_the_player_s_from_the_left() -> void:
+	var screen := _double()
+	Banner.show(screen, _event_of(&"ability", screen.battle.sides[0][1], &"intimidate"))
+	Banner.show(screen, _event_of(&"item", screen.battle.sides[1][0], &"potion"))
+	var own := screen.get_node(screen.banners[2]) as Control
+	var foe := screen.get_node(screen.banners[1]) as Control
+	assert_float(own.position.x).is_equal(-own.size.x)
+	assert_float(foe.position.x).is_equal(screen.size.x)
+	assert_str((own.get_node(^"Text") as Label).text).is_equal("Aquamon\nIntimidate")
+	assert_str((foe.get_node(^"Text") as Label).text).is_equal("Flamon\nPotion")
+	_run(screen, 0.1)
+	assert_array([own.position, foe.position]).is_equal(
+		[screen.double_banners[2], screen.double_banners[1]]
+	)
+	for slot: int in [0, 3]:
+		assert_bool((screen.get_node(screen.banners[slot]) as Control).visible).is_false()
+	_run(screen, 1.4)
+	assert_bool(own.visible).is_false()
+	assert_float(own.position.x).is_equal(-own.size.x)
+
+
+func test_a_place_without_its_banner_only_sounds() -> void:
+	var screen := _double()
+	screen.banners.resize(2)
+	Banner.show(screen, _event_of(&"ability", screen.battle.sides[0][1], &"intimidate"))
+	assert_array(_world.fake_audio.played.slice(-1)).is_equal(["play ability"])
+	assert_bool((screen.get_node(^"OwnBanner2") as Control).visible).is_false()
+	# A place's node that is no banner, or none: no banner either.
+	screen.banners.assign([^"OwnBanner", ^"FoeBanner", ^"Ball", ^"None"])
+	screen.double_banners.resize(2)
+	Banner.setup(screen)
+	Banner.show(screen, _event_of(&"ability", screen.battle.sides[0][1], &"intimidate"))
+	assert_array(_world.fake_audio.played.slice(-2)).is_equal(["play ability", "play ability"])
+	assert_bool((screen.get_node(^"OwnBanner") as Control).visible).is_false()
+
+
+func test_it_comes_from_the_edge_nearer_its_middle_the_engine_s_smoothly() -> void:
+	var screen := _screen()
+	var banner := _banner(screen, 1)
+	# Its left edge left of the middle, its middle right of it.
+	banner.position.x = 101.0
+	Banner.show(screen, _event(screen, &"ability", 1, &"intimidate"))
+	assert_float(banner.position.x).is_equal(screen.size.x)
+	screen.advance(0.025)
+	assert_float(banner.position.x).is_equal_approx(
+		screen.size.x - (screen.size.x - 101.0) / 4.0, 0.001
+	)
+
+
+func _event_of(kind: StringName, battler: WgBattler, what: StringName) -> WgBattleEvent:
+	var event := WgBattleEvent.of(kind, battler)
+	event.what = what
+	return event
+
+
 ## `seconds` on the screen's clock, a 20th at a time.
 func _run(screen: WgBattleScreen, seconds: float) -> void:
 	for _step in roundi(seconds * 20.0):

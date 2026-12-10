@@ -7,6 +7,8 @@ extends GdUnitTestSuite
 const World := preload("res://tests/support/battle_screen_world.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const Bar := preload("res://addons/wildgrass/studio/look/studio_battle_bar.gd")
+const Banner := preload("res://addons/wildgrass/battle/battle_screen_banner.gd")
+const StudioBanner := preload("res://addons/wildgrass/studio/look/studio_battle_banner.gd")
 const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const Text := preload("res://addons/wildgrass/studio/look/studio_text.gd")
@@ -50,6 +52,9 @@ func before_test() -> void:
 		["battle/button_x", 104, 24],
 		["battle/button_y", 104, 24],
 		["battle/description_box", 320, 119],
+		["battle/ability_bar_actor", 141, 36],
+		["battle/ability_bar_ally", 141, 36],
+		["battle/ability_bar_enemy", 141, 36],
 		["pokedex/key_short", 160, 80],
 		["skill_categories", 32, 42],
 	]:
@@ -415,6 +420,9 @@ func test_the_importer_copies_the_battle_screen_s_pictures() -> void:
 		assert_array(Array(DirAccess.get_files_at(_world.sandbox.root + "game/interface/battle/")))
 		. contains_exactly_in_any_order(
 			[
+				"ability_bar_actor.png",
+				"ability_bar_ally.png",
+				"ability_bar_enemy.png",
 				"actions_en.png",
 				"actions_fr.png",
 				"arrow.png",
@@ -880,3 +888,108 @@ func test_a_move_of_no_power_nor_accuracy_shows_none_on_studio_s_description() -
 	var panel := screen.get_node(screen.description)
 	assert_array([_text_of(panel, "Power"), _text_of(panel, "Accuracy")]).is_equal(["---", "---"])
 	assert_that(_region(panel.get_node(^"Category") as TextureRect)).is_equal(Rect2(0, 28, 32, 14))
+
+
+## `battler`'s banner of `what`, an ability (or an item, `kind`).
+func _show_banner(
+	screen: WgBattleScreen, battler: WgBattler, what: StringName, kind := &"ability"
+) -> void:
+	var event := WgBattleEvent.of(kind, battler)
+	event.what = what
+	Banner.show(screen, event)
+
+
+## Where the screen's frame puts a banner's text of the reference's `at`.
+func _written_at(screen: WgStudioBattleScreen, at: Vector2) -> Vector2:
+	var made := screen._frame.label(screen, at, 0, HORIZONTAL_ALIGNMENT_LEFT, 10, "0", false, 16)
+	var place := made.position
+	made.free()
+	return place
+
+
+## A banner's place, background, text, text's place and colour, icon and
+## icon's place.
+func _banner_seen(banner: Control) -> Array:
+	var text := banner.get_node(^"Text") as Label
+	var icon := banner.get_node(^"Icon") as TextureRect
+	return [
+		banner.position,
+		(banner.get_node(^"Background") as TextureRect).texture,
+		text.text,
+		text.position,
+		_red_of(text),
+		icon.texture,
+		icon.position
+	]
+
+
+func test_an_ability_s_banner_is_the_reference_s_its_name_alone_by_its_pokemon_s_icon() -> void:
+	_with_font()
+	_icon = ImageTexture.create_from_image(Image.create(64, 32, false, Image.FORMAT_RGBA8))
+	_world.species.find(&"plainmon").forms[0].pictures[&"icon"] = _icon
+	var intimidate := WgAbility.new()
+	intimidate.id = &"intimidate"
+	intimidate.name = "Intimidate"
+	_world.abilities.register(intimidate)
+	var screen := _choosing()
+	var banner := screen.get_node(screen.banners[0]) as Control
+	assert_object(banner.get_script()).is_same(StudioBanner)
+	assert_vector(banner.size).is_equal(Vector2(141, 36))
+	assert_object(banner.get_theme_stylebox(&"panel")).is_instanceof(StyleBoxEmpty)
+	# Under the box, as the engine's.
+	assert_int(banner.get_index()).is_less(screen._node(screen.box).get_index())
+	_show_banner(screen, screen.battle.active(0, 0), &"intimidate")
+	# From the left edge, a whole pixel at a time.
+	assert_float(banner.position.x).is_equal(-141.0)
+	screen.advance(0.05)
+	assert_float(banner.position.x).is_equal(-69.0)
+	screen.advance(0.05)
+	var seen := _banner_seen(banner)
+	assert_object(seen[1]).is_same(_picture("battle/ability_bar_actor"))
+	assert_object((seen[5] as AtlasTexture).atlas).is_same(_icon)
+	assert_that((seen[5] as AtlasTexture).region).is_equal(Rect2(0, 0, 32, 32))
+	seen[1] = null
+	seen[5] = null
+	assert_array(seen).is_equal(
+		[
+			Vector2(2, 59),
+			null,
+			"Intimidate",
+			_written_at(screen, Vector2(14, 10)),
+			_red(10),
+			null,
+			Vector2(107, 1)
+		]
+	)
+
+
+func test_a_foe_s_banner_comes_from_the_right_its_icon_first() -> void:
+	var screen := _choosing()
+	var banner := screen.get_node(screen.banners[1]) as Control
+	_show_banner(screen, screen.battle.active(1, 0), &"potion", &"item")
+	assert_float(banner.position.x).is_equal(320.0)
+	screen.advance(0.05)
+	assert_float(banner.position.x).is_equal(248.0)
+	screen.advance(0.05)
+	var seen := _banner_seen(banner)
+	assert_object(seen[1]).is_same(_picture("battle/ability_bar_enemy"))
+	assert_array([seen[0], seen[3], seen[6]]).is_equal(
+		[Vector2(177, 145), _written_at(screen, Vector2(41, 10)), Vector2(2, 1)]
+	)
+
+
+func test_in_a_double_each_place_s_banner_a_partner_s_the_ally_s() -> void:
+	var screen := _choosing(true)
+	screen.battle.active(0, 1).trainer_index = 1
+	for slot in 4:
+		var battler := screen.battle.active(slot % 2, slot / 2)
+		_show_banner(screen, battler, &"intimidate")
+	screen.advance(0.1)
+	var places := []
+	for slot in 4:
+		places.append((screen.get_node(screen.banners[slot]) as Control).position)
+	assert_array(places).is_equal(
+		[Vector2(2, 59), Vector2(177, 115), Vector2(2, 94), Vector2(177, 150)]
+	)
+	var second := screen.get_node(screen.banners[2]) as Control
+	assert_object(_banner_seen(second)[1]).is_same(_picture("battle/ability_bar_ally"))

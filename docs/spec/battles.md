@@ -951,7 +951,7 @@ Tests: `tests/battle/double_battle_test.gd::test_both_of_the_player_s_gain_from_
 ### BTL-091 In a double, the bars stand where the reference's do; the player's lie under the box, seen between messages and at Y
 
 The foes' bars side by side at the top, the player's side by side at the
-bottom, where the box stands; each side's banner where the reference
+bottom, where the box stands; each place's banner where the reference
 puts it. The box goes once a message is said and comes back for the next
 one or for the player's choice. On the menu, the `battle` config's
 `bars_action` (the reference's Y) hides the box to show the player's

@@ -87,9 +87,9 @@ const SPARKLE_DOTS := 6
 @export var pictures: Array[NodePath] = [^"Own", ^"Foe", ^"Own2", ^"Foe2"]
 ## Each place's `WgBattleBar`, by slot.
 @export var bars: Array[NodePath] = [^"OwnBar", ^"FoeBar", ^"OwnBar2", ^"FoeBar2"]
-## Each side's banner of an ability or an item (step 6): a `Control`
-## with a `Text` `Label`, hidden until shown.
-@export var banners: Array[NodePath] = [^"OwnBanner", ^"FoeBanner"]
+## Each place's `WgBattleBanner` of an ability or an item (step 6), by
+## slot, hidden until shown.
+@export var banners: Array[NodePath] = [^"OwnBanner", ^"FoeBanner", ^"OwnBanner2", ^"FoeBanner2"]
 ## The ball thrown and opened: any `Control`.
 @export var ball: NodePath = ^"Ball"
 ## Each trainer's picture, where its Pokémon will stand (step 7c): the
@@ -184,8 +184,10 @@ const SPARKLE_DOTS := 6
 @export var double_bars: Array[Vector2] = [
 	Vector2(2, 195), Vector2(48, 9), Vector2(138, 192), Vector2(184, 12)
 ]
-## Where each side's banner goes in a double, the reference's.
-@export var double_banners: Array[Vector2] = [Vector2(2, 59), Vector2(177, 115)]
+## Where each place's banner goes in a double, by slot, the reference's.
+@export var double_banners: Array[Vector2] = [
+	Vector2(2, 59), Vector2(177, 115), Vector2(2, 94), Vector2(177, 150)
+]
 ## A target the move cannot reach, dimmed.
 @export var unreachable := Color(1.0, 1.0, 1.0, 0.35)
 ## The sky and the ground drawn when no background is given, and the
@@ -294,11 +296,7 @@ func _on_open(args: Dictionary) -> void:
 				hidden.visible = false
 	_node(ball).visible = false
 	_ScreenTrainer.setup(self)
-	for side in banners.size():
-		var banner := _node(banners[side])
-		banner.visible = false
-		if battle.setup.double and banner is Control and side < double_banners.size():
-			(banner as Control).position = double_banners[side]
+	_ScreenBanner.setup(self)
 	_node(menu).visible = false
 	_node(moves_panel).visible = false
 	_node(targets_panel).visible = false

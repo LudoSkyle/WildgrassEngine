@@ -7,9 +7,9 @@
 ## move on its type's button (`battle/types`) beside its PP, then a target
 ## on Studio's target bars, the arrow swaying beside the chosen one,
 ## nothing said meanwhile ("What will {pokemon} do?" is not). Its pictures
-## come from the look's `interface_folder` (`WgStudioLookConfig`). The
-## ball, the banners and the trainers are still the engine's (step 9 goes
-## on).
+## come from the look's `interface_folder` (`WgStudioLookConfig`). An
+## ability's or an item's banner is the reference's, by its Pokémon's place.
+## The ball and the trainers are still the engine's (step 9 goes on).
 class_name WgStudioBattleScreen
 extends WgBattleScreen
 
@@ -18,6 +18,7 @@ const _Frame := preload("res://addons/wildgrass/studio/look/studio_frame.gd")
 const _Bar := preload("res://addons/wildgrass/studio/look/studio_battle_bar.gd")
 const _Choices := preload("res://addons/wildgrass/studio/look/studio_battle_choices.gd")
 const _Description := preload("res://addons/wildgrass/studio/look/studio_battle_description.gd")
+const _Banner := preload("res://addons/wildgrass/studio/look/studio_battle_banner.gd")
 
 ## The message window, the `message_box` skin cut by the reference's
 ## builder for it, across the bottom; its text 16 in and 10 down, two
@@ -30,6 +31,9 @@ const TEXT_COLOR := 10
 ## Where a single battle's bars stand: the player's under the box, the
 ## foe's at the top right (a double's: `double_bars`, the reference's too).
 const BARS: Array[Vector2] = [Vector2(2, 198), Vector2(184, 9)]
+## Where a single battle's banners stand: the player's at the left, the
+## foe's at the right (a double's: `double_banners`, the reference's too).
+const BANNERS: Array[Vector2] = [Vector2(2, 59), Vector2(177, 145)]
 ## The four buttons, FIGHT, BAG, POKÉMON, RUN, the cells of
 ## `battle/actions_`; all but the chosen one at 179 of 255.
 const BUTTONS: Array[Vector2] = [
@@ -71,6 +75,9 @@ const PICTURES: Array[String] = [
 	"battle/button_x",
 	"battle/button_y",
 	"battle/description_box",
+	"battle/ability_bar_actor",
+	"battle/ability_bar_ally",
+	"battle/ability_bar_enemy",
 	"pokedex/key_short",
 	"skill_categories",
 ]
@@ -240,6 +247,15 @@ func _build() -> void:
 		made.name = String(bars[slot]).get_file()
 		made.position = BARS[slot % 2]
 		made.setup(_frame, services.pokedex)
+		add_child(made)
+		move_child(made, at)
+	for slot in banners.size():
+		var at := get_node(banners[slot]).get_index()
+		_drop(banners[slot])
+		var made := _Banner.new()
+		made.name = String(banners[slot]).get_file()
+		made.position = BANNERS[slot % 2]
+		made.setup(_frame, slot % 2 == 1)
 		add_child(made)
 		move_child(made, at)
 	_Description.build(self)
