@@ -495,6 +495,36 @@ func test_the_trainer_and_the_player_s_look_as_studio_s_scripts_set_them() -> vo
 	assert_array([look.boy.keys(), look.girl.keys()]).is_equal([[&"walk"], [&"walk", &"run"]])
 
 
+func test_the_look_set_gives_the_trainer_card_s_picture_a_boy_s_a_girl_s_or_one_for_both() -> void:
+	var graphics := _world.sandbox.root + "graphics/"
+	DirAccess.make_dir_recursive_absolute(graphics + "characters")
+	DirAccess.make_dir_recursive_absolute(graphics + "interface/tcard")
+	Image.create(64, 64, false, Image.FORMAT_RGBA8).save_png(
+		graphics + "characters/player_m_walk.png"
+	)
+	for picture: Array in [["player_m", 80], ["player_f", 96], ["hero", 72]]:
+		Image.create(picture[1], picture[1], false, Image.FORMAT_RGBA8).save_png(
+			graphics + "interface/tcard/%s.png" % picture[0]
+		)
+	_world.sandbox.set_setting("wildgrass/paths/graphics", graphics)
+	var event := _world.event_at(Vector2i(2, 3), 4)
+	await _world.run_script('gp.set_appearance_set("player")', event)
+	var look := _world.player_look.look
+	assert_array([look.boy.keys(), look.girl.keys()]).is_equal([[&"walk", &"card"], [&"card"]])
+	assert_array([look.boy[&"card"].get_size(), look.girl[&"card"].get_size()]).is_equal(
+		[Vector2(80, 80), Vector2(96, 96)]
+	)
+	# The card's is not a sheet: a look without its walk keeps none.
+	assert_object(look.sheet(true, &"walk")).is_null()
+	await _world.run_script('gp.set_appearance_set("hero")', event)
+	look = _world.player_look.look
+	assert_array([look.boy[&"card"].get_size(), look.girl[&"card"].get_size()]).is_equal(
+		[Vector2(72, 72), Vector2(72, 72)]
+	)
+	await _world.run_script('gp.set_appearance_set("nobody")', event)
+	assert_bool(_world.player_look.look.boy.has(&"card")).is_false()
+
+
 func _shadow_of() -> Sprite2D:
 	var shadow := Sprite2D.new()
 	shadow.name = "Shadow"

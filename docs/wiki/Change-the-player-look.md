@@ -25,7 +25,7 @@ This page covers the player's look: its sheets as it walks and runs, for a boy a
 ## Steps
 
 1. **Make the look.** In the FileSystem dock, right-click a folder, *New Resource…*, choose `WgPlayerLook`, save it as `player_look.tres`.
-2. **Fill its sheets.** In `boy`, add the key `walk` with the boy's walking sheet, `run` with his running sheet. In `girl`, the same with hers. A key of your own (`pokecenter`) holds a pose's sheet.
+2. **Fill its sheets.** In `boy`, add the key `walk` with the boy's walking sheet, `run` with his running sheet. In `girl`, the same with hers. A key of your own (`pokecenter`) holds a pose's sheet. The key `card` holds the trainer card's picture, not a sheet (see [Show the trainer card](Show-the-trainer-card)).
 3. **Set it**, as the new game starts or once the player has chosen:
 
    ```gdscript
@@ -53,13 +53,14 @@ This page covers the player's look: its sheets as it walks and runs, for a boy a
 | `apply()` | shows now the sheet it should |
 | `WgPlayerLook.sheet(girl, state)` | the sheet of a state, else the `walk` one |
 | `WgPlayerLook.own_sheet(girl, state)` | the sheet of a state, or null |
+| `card_picture()` | the trainer card's picture of the trainer played, or null |
 
 To show a pose's sheet while a character animates, pass it as the `sheet` option of `animate_sheet()` ([Make an NPC move](Make-an-NPC-move)): the look waits until the pose ends.
 
-A saved game's card shows the player's walking sheet (the `save_summary` hook, `character`): see [Save the game](Save-the-game).
+A saved game's card shows the player's walking sheet (the `save_summary` hook, `character`): see [Save the game](Save-the-game). The trainer card shows the look's `card` picture (`Wildgrass.player_look.card_picture()`, null without one): see [Show the trainer card](Show-the-trainer-card).
 
 ## See also
 
 - [Set up the introduction](Set-up-the-introduction): choosing to play a boy or a girl.
 - [Add an NPC](Add-an-NPC): `WgCharacterSprite` and its sheet.
-- [Studio: write scripts by hand](Studio-Write-scripts-by-hand): in a Studio project, `$game_player.set_appearance_set` makes the look.
+- [Studio: write scripts by hand](Studio-Write-scripts-by-hand): in a Studio project, `$game_player.set_appearance_set` makes the look, its card picture too.

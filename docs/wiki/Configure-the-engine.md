@@ -88,6 +88,7 @@ screens/title="res://screens/title_screen.tscn"
 | `title` | `WgTitleConfig` | [Set up the title screen](Set-up-the-title-screen) |
 | `save` | `WgSaveConfig` | [Save the game](Save-the-game) |
 | `menu` | `WgMenuConfig` | [Add a menu entry](Add-a-menu-entry) |
+| `trainer` | `WgTrainerConfig` | [Give badges](Give-badges), [Show the trainer card](Show-the-trainer-card) |
 | `options` | `WgOptionsConfig` | [Add an option](Add-an-option) |
 | `debug` | `WgDebugConfig` | [Add a debug option](Add-a-debug-option) |
 | `map` | `WgMapConfig` | [Add a map](Add-a-map) |

@@ -2816,3 +2816,21 @@ msgstr "The battlefield got weird!"
 
 msgid "wg.battle.psychic_terrain.ended"
 msgstr "The weirdness disappeared from the battlefield!"
+
+msgid "wg.menu.trainer_card"
+msgstr "{player}"
+
+msgid "wg.card.id"
+msgstr "ID No. {id}"
+
+msgid "wg.card.money"
+msgstr "Money: {money}"
+
+msgid "wg.card.badges"
+msgstr "Badges: {badges}"
+
+msgid "wg.card.time"
+msgstr "Time: {time}"
+
+msgid "wg.card.started"
+msgstr "Started on {day}/{month}/{year}"

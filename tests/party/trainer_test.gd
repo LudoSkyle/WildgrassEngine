@@ -144,3 +144,33 @@ func test_conditions_read_a_badge_won_and_at_least_a_count() -> void:
 	assert_bool(story.check("badges:two")).is_false()
 	# A game's own story value `badges` is not the count.
 	assert_bool(story.check("badges >= 1")).is_false()
+
+
+func test_a_new_trainer_is_started_now_and_the_save_keeps_it() -> void:
+	_world.trainer.now = func() -> int: return 1773576000
+	_world.trainer.reset()
+	assert_int(_world.trainer.started).is_equal(1773576000)
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(_world.trainer.state()))
+	_world.trainer.now = func() -> int: return 5
+	_world.trainer.reset()
+	assert_int(_world.trainer.started).is_equal(5)
+	_world.trainer.restore(saved)
+	assert_int(_world.trainer.started).is_equal(1773576000)
+
+
+func test_the_start_date_is_the_day_in_the_computer_s_time_zone() -> void:
+	# 15 March 2026, half past midnight UTC.
+	_world.trainer.started = 1773532800 + 30 * 60
+	_world.trainer.time_zone = func() -> int: return 60
+	assert_dict(_world.trainer.started_date()).is_equal({"day": 15, "month": 3, "year": 2026})
+	_world.trainer.time_zone = func() -> int: return -60
+	assert_dict(_world.trainer.started_date()).is_equal({"day": 14, "month": 3, "year": 2026})
+
+
+func test_a_game_saved_before_the_start_was_kept_has_no_start_date() -> void:
+	_world.trainer.reset()
+	var saved := _world.trainer.state()
+	saved.erase("started")
+	_world.trainer.restore(saved)
+	assert_int(_world.trainer.started).is_equal(0)
+	assert_dict(_world.trainer.started_date()).is_empty()

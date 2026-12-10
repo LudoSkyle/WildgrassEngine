@@ -194,7 +194,9 @@ func emotion(type: Variant, wait: Variant = 34, params: Variant = {}) -> void:
 
 ## The player's look from now: the sheets `<base>_m_walk`, `<base>_m_run`,
 ## `<base>_f_walk`, `<base>_f_run` of the game's characters, as the
-## reference's names them. Nothing on another character.
+## reference's names them, and the trainer card's pictures, `<base>_m` and
+## `<base>_f` of `interface/tcard/`, else `<base>` for both (feature 35).
+## Nothing on another character.
 func set_appearance_set(base: Variant) -> void:
 	var events: WgEventsService = _events.get_ref()
 	if events == null or base == null or walker != events.maps.traveller:
@@ -203,19 +205,22 @@ func set_appearance_set(base: Variant) -> void:
 	if looks == null:
 		return
 	var look := WgPlayerLook.new()
-	var folder := (
-		str(ProjectSettings.get_setting("wildgrass/paths/graphics", "res://graphics/")).trim_suffix(
-			"/"
-		)
-		+ "/characters/"
-	)
+	var setting := str(ProjectSettings.get_setting("wildgrass/paths/graphics", "res://graphics/"))
+	var graphics := setting.trim_suffix("/")
+	var folder := graphics + "/characters/"
+	var cards := graphics + "/interface/tcard/"
 	for who: String in ["boy", "girl"]:
 		var sheets: Dictionary[StringName, Texture2D] = {}
+		var gender := "f" if who == "girl" else "m"
 		for state: String in _StudioMaps._StudioEvents.LOOK_STATES:
-			var path := folder + "%s_%s_%s.png" % [base, "f" if who == "girl" else "m", state]
-			var sheet := _sheet(path)
+			var sheet := _sheet(folder + "%s_%s_%s.png" % [base, gender, state])
 			if sheet != null:
 				sheets[StringName(state)] = sheet
+		var card := _sheet(cards + "%s_%s.png" % [base, gender])
+		if card == null:
+			card = _sheet(cards + "%s.png" % base)
+		if card != null:
+			sheets[&"card"] = card
 		look.set(who, sheets)
 	looks.set_look(look)
 

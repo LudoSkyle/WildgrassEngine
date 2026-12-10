@@ -27,6 +27,13 @@ var girl_name := ""
 var boy_id := 0
 ## Draws the id; seeded by a test.
 var random := RandomNumberGenerator.new()
+## The computer's time when the game was started, in seconds (Unix); 0:
+## unknown (a game saved before the engine kept it).
+var started := 0
+## The computer's time now, in seconds; a test gives its own.
+var now := func() -> int: return int(Time.get_unix_time_from_system())
+## The computer's time zone, in minutes east of UTC; a test gives its own.
+var time_zone := func() -> int: return int(Time.get_time_zone_from_system().get("bias", 0))
 
 ## The name of the one played.
 var name: String:
@@ -99,13 +106,27 @@ func shown_id() -> int:
 	return id % SHOWN_ID_MODULO
 
 
+## The day the game was started, in the computer's time zone: `day`,
+## `month`, `year`; empty when unknown.
+func started_date() -> Dictionary:
+	if started <= 0:
+		return {}
+	var day := Time.get_datetime_dict_from_unix_time(started + int(time_zone.call()) * 60)
+	return {"day": day["day"], "month": day["month"], "year": day["year"]}
+
+
 func state() -> Dictionary:
 	var won: Array[String] = []
 	for id: String in config().badges:
 		if _badges.has(StringName(id)):
 			won.append(id)
 	return {
-		"girl": girl, "boy_name": boy_name, "girl_name": girl_name, "boy_id": boy_id, "badges": won
+		"girl": girl,
+		"boy_name": boy_name,
+		"girl_name": girl_name,
+		"boy_id": boy_id,
+		"started": started,
+		"badges": won,
 	}
 
 
@@ -116,6 +137,7 @@ func restore(saved: Dictionary) -> void:
 	boy_name = str(saved.get("boy_name", ""))
 	girl_name = str(saved.get("girl_name", ""))
 	boy_id = int(saved.get("boy_id", 0))
+	started = int(saved.get("started", 0))
 	_badges.clear()
 	var won: Variant = saved.get("badges", [])
 	for id: Variant in won if won is Array else []:
@@ -156,8 +178,9 @@ func _is_listed(id: StringName) -> bool:
 
 
 ## A new trainer: a boy, the default names in the language shown, an id
-## drawn, no badge.
+## drawn, no badge, started now.
 func reset() -> void:
+	started = int(now.call())
 	_badges.clear()
 	badges_changed.emit()
 	girl = false

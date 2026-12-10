@@ -36,10 +36,11 @@ Tests: `tests/menu/menu_test.gd::test_the_menu_key_opens_it_with_the_entries_who
 Tests: `tests/menu/menu_test.gd::test_it_stays_shut_while_disabled`,
 `tests/menu/menu_test.gd::test_the_menu_key_opens_it_with_the_entries_whose_condition_holds`
 
-### MNU-003 The engine's entries: Pokédex, Pokémon, Bag, Options, Save, Exit
+### MNU-003 The engine's entries: Pokédex, Pokémon, Bag, Trainer card, Options, Save, Exit
 
 Pokémon shows while the party has a Pokémon, the Bag unless the flag
-`bag_locked`, Save unless the flag `save_disabled`. In a Studio project,
+`bag_locked`, the trainer card while the `trainer` config's
+`card_condition` holds (MNU-073), Save unless the flag `save_disabled`. In a Studio project,
 its scripts' `bag.locked` sets `bag_locked`.
 
 - **Given** an empty party, **when** the menu's entries are shown,
@@ -53,7 +54,8 @@ Tests: `tests/menu/menu_test.gd::test_entries_go_before_exit_or_another_and_an_i
 `tests/menu/menu_test.gd::test_a_locked_bag_hides_the_bag_entry`,
 `tests/menu/menu_test.gd::test_the_engine_s_bag_entry_hides_while_the_bag_is_locked`,
 `tests/studio/script_context_party_test.gd::test_a_bag_locked_by_studio_s_scripts_hides_the_menu_s_bag_until_unlocked`,
-`tests/menu/menu_test.gd::test_the_menu_key_opens_it_with_the_entries_whose_condition_holds`
+`tests/menu/menu_test.gd::test_the_menu_key_opens_it_with_the_entries_whose_condition_holds`,
+`tests/core/wildgrass_test.gd::test_the_autoload_provides_every_service`
 
 ### MNU-004 A game's entry goes before Exit, or before the entry it names; an id added again stays in its place
 
@@ -690,6 +692,68 @@ Tests: `tests/naming/naming_screen_test.gd::test_a_list_names_the_player_and_wai
 ### MNU-061 In a Studio project, the naming screen's words are Studio's
 
 See STU-019.
+
+## The trainer card
+
+### MNU-073 The trainer card's entry comes before the Options, while the `trainer` config's `card_condition` holds
+
+Its text, `wg.menu.trainer_card`, is the trainer's name by default
+(`{player}`). Empty, the condition always holds. Chosen, it opens the
+screen `trainer_card`, then comes back to the menu.
+
+- **Given** `card_condition` `card_given`, **when** the menu's entries
+  are shown, **then** no card; the flag set, the card, after the Bag and
+  before the Options.
+
+Tests: `tests/core/wildgrass_test.gd::test_the_trainer_card_entry_shows_while_the_trainer_config_s_condition_holds`,
+`tests/core/wildgrass_test.gd::test_the_autoload_provides_every_service`
+
+### MNU-074 The card writes the trainer's name, id, money, badges, play time and start date as it opens
+
+The id with its five digits, the play time the clock's (`h:mm`), the
+start date in the computer's time zone (PKM-091); a game saved before the
+date was kept writes none. `card()` gives what it shows, for a look of a
+game's own.
+
+- **Given** Remi, id 123456789, 950 of money, one badge, 3725 seconds
+  played, **when** the card opens, **then** "Remi", "ID No. 56789",
+  "Money: 950", "Badges: 1", "Time: 1:02" and "Started on" the day.
+- **Given** an older save, **when** the card opens, **then** no date.
+
+Tests: `tests/party/trainer_card_screen_test.gd::test_the_card_writes_the_name_the_id_the_money_the_badges_the_time_and_the_start`,
+`tests/party/trainer_card_screen_test.gd::test_a_short_id_keeps_its_five_digits`,
+`tests/party/trainer_card_screen_test.gd::test_card_gives_what_the_card_shows`,
+`tests/party/trainer_card_screen_test.gd::test_a_game_saved_before_the_start_was_kept_writes_no_date`
+
+### MNU-075 Each badge the config lists has a slot, a won one showing its picture
+
+The pictures are the screen's `badge_pictures`, by id.
+
+- **Given** the badges `boulder`, `cascade` and `thunder`, cascade and
+  thunder won, only boulder's and cascade's pictures given, **when** the
+  card opens, **then** three slots in that order, only cascade's picture
+  shown.
+
+Tests: `tests/party/trainer_card_screen_test.gd::test_each_badge_of_the_config_has_a_slot_a_won_one_showing_its_picture`
+
+### MNU-076 The player's picture is the look's `card`, the boy's or the girl's; none without it
+
+Not the walking sheet: a look without `card` shows no picture.
+
+- **Given** a look with a boy's and a girl's `card`, **when** the card
+  opens for each, **then** their own; the girl's taken away, none.
+
+Tests: `tests/party/trainer_card_screen_test.gd::test_the_player_s_picture_is_the_look_s_card_a_boy_s_or_a_girl_s`
+
+Why: one tool for how the player looks; the save card draws its `walk`
+sheet, the trainer card its `card` picture. Chosen by Ludovic,
+10/12/2026.
+
+### MNU-077 Cancel closes the card
+
+- **Given** the card open, **when** cancel is pressed, **then** it closes.
+
+Tests: `tests/party/trainer_card_screen_test.gd::test_cancel_closes_it`
 
 ## Screens
 
