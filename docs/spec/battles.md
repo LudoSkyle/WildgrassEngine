@@ -604,14 +604,14 @@ as the game quits opens nothing more.
   potion over it, the party for a fainted Pokémon and the party for a
   trainer's switch offered.
 
-Tests: `tests/battle/battle_screen_test.gd::test_a_screen_freed_on_the_menu_lets_its_battle_go`,
-`tests/battle/battle_screen_test.gd::test_a_screen_freed_on_the_moves_lets_its_battle_go`,
-`tests/battle/battle_screen_test.gd::test_a_screen_freed_on_a_double_s_targets_lets_its_battle_go`,
-`tests/battle/battle_screen_test.gd::test_a_screen_freed_on_the_party_lets_its_battle_go`,
-`tests/battle/battle_screen_test.gd::test_a_screen_freed_on_the_bag_lets_its_battle_go`,
-`tests/battle/battle_screen_test.gd::test_a_screen_freed_on_the_party_for_a_potion_lets_its_battle_go`,
-`tests/battle/battle_screen_test.gd::test_a_screen_freed_as_the_battles_play_it_lets_its_battle_go`,
-`tests/battle/battle_screen_test.gd::test_a_screen_freed_on_a_forced_party_lets_its_battle_go`,
+Tests: `tests/battle/freed_screen_test.gd::test_a_screen_freed_on_the_menu_lets_its_battle_go`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_on_the_moves_lets_its_battle_go`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_on_a_double_s_targets_lets_its_battle_go`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_on_the_party_lets_its_battle_go`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_on_the_bag_lets_its_battle_go`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_on_the_party_for_a_potion_lets_its_battle_go`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_as_the_battles_play_it_lets_its_battle_go`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_on_a_forced_party_lets_its_battle_go`,
 `tests/battle/trainer_screen_test.gd::test_a_screen_freed_on_the_party_offered_lets_its_battle_go`
 
 Why: a wait left as the screen goes kept the battle and its Pokémon to
@@ -658,6 +658,39 @@ Tests: `tests/battle/battle_screen_test.gd::test_the_description_key_on_the_move
 `tests/battle/battle_screen_test.gd::test_a_move_the_game_does_not_know_has_no_description`,
 `tests/battle/battle_screen_test.gd::test_the_description_s_key_is_its_own_even_one_the_moves_read`,
 `tests/battle/battle_screen_test.gd::test_a_description_key_the_input_map_lacks_does_nothing_quietly`
+
+### BTL-095 A battle screen freed while it plays lets its battle go
+
+The game quitting mid-battle can also free the screen as it plays: a
+message written, the player running away, a ball flying or shaking, a
+caught Pokémon's Pokédex entry, nickname asked or naming screen, the
+level-up screen over it, or a trainer's switch offered. Its clock's
+waits end, it says, plays, hears and opens nothing more, and nothing is
+kept, named or switched. A screen over it closed as the game quits gives the battle
+screen back a tick later, so it opens nothing more in a tree torn down.
+
+- **Given** a wild battle as "A wild Flamon appeared!" is written,
+  **when** the screen is freed, **then** no Pokémon sent out after it,
+  no node left over.
+- **Given** a wild battle as the player runs away, **when** the screen
+  is freed, **then** the battle is gone, nothing more heard nor said,
+  the party and the boxes unchanged, no node left over; the same as a
+  ball flies, as a Pokémon is caught, under its Pokédex entry, as its
+  nickname is asked, under its naming screen, under the level-up screen,
+  and as a trainer's switch is offered.
+
+Tests: `tests/battle/freed_screen_test.gd::test_a_screen_freed_as_a_message_is_written_plays_nothing_more`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_as_the_player_runs_away_lets_its_battle_go`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_as_a_ball_flies_lets_its_battle_go`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_as_a_pokemon_is_caught_lets_its_battle_go`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_under_a_caught_pokemon_s_entry_lets_its_battle_go`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_as_a_caught_pokemon_s_nickname_is_asked_lets_its_battle_go`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_under_a_caught_pokemon_s_naming_lets_its_battle_go`,
+`tests/battle/freed_screen_test.gd::test_a_screen_freed_under_the_level_up_screen_lets_its_battle_go`,
+`tests/battle/trainer_screen_test.gd::test_a_screen_freed_as_a_switch_is_offered_lets_its_battle_go`
+
+Why: as for BTL-093. A move to learn is not covered: its question
+belongs to the party's service, which asks again as its box closes.
 
 ## Experience
 

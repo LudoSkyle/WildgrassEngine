@@ -87,12 +87,16 @@ static func offer(screen: WgBattleScreen) -> void:
 	var trainer := _BattleTrainer.trainer_of(battle, battle.offered)
 	var values := {"title": trainer.title, "name": trainer.name, "pokemon": battle.offered.name()}
 	var index := -1
-	if (
+	var yes := (
 		screen.dialogue != null
 		and await screen.dialogue.confirm(
 			screen.switch_offer_text, {"values": screen._labels(values)}
 		)
-	):
+	)
+	# The question's box closes before the screen as the game quits.
+	if not await _ScreenParty.back(screen):
+		return
+	if yes:
 		index = await _ScreenParty.party(screen, false)
 	if not screen._freed:
 		await screen._play(battle.replace(index))
