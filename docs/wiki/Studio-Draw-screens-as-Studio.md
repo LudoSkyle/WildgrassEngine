@@ -55,6 +55,7 @@ Each scene is `res://addons/wildgrass/studio/look/<scene>.tscn`.
 | `level_up` | `studio_level_up_screen` | `WgStudioLevelUpScreen` | the stats' window, 140 × 180, on the right |
 | `move_teaching` | `studio_move_teaching_screen` | `WgStudioMoveTeachingScreen` | the move to forget, over the blurred map |
 | `evolution` | `studio_evolution_screen` | `WgStudioEvolutionScreen` | the front pictures over a battle background chosen by the system tag under the player |
+| `field_move` | `studio_field_move_screen` | `WgStudioFieldMoveScreen` | the field move bar: five bands, the player handing its Pokémon over (its look's `pokecenter` sheet), the strobes, the front picture crossing ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `options` | `studio_options_screen` | `WgStudioOptionsScreen` | the description window, four option buttons, the list scrolling |
 | `save` | `studio_save_screen` | `WgStudioSaveScreen` | a row of save cards; confirm writes at once |
 | `save_slots` | `studio_save_slots_screen` | `WgStudioSaveSlotsScreen` | the load screen: a row of cards going round; confirm plays at once |

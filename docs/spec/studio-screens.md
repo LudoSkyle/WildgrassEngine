@@ -795,6 +795,30 @@ Tests: `tests/studio/growing_look_test.gd::test_studio_s_screen_where_the_refere
 
 Tests: `tests/studio/growing_look_test.gd::test_studio_s_background_by_the_tag_under_the_player_snow_and_ice_each_their_own`
 
+## The field move bar
+
+### SSC-106 The field move bar shows as the reference's: bands, the player, strobes, the picture crossing
+
+Its pictures are the look's `transitions/hidden_move_*`, copied by the
+import; the player's cell (3, 2) of its look's `pokecenter` sheet, none
+without one.
+
+- **Given** the bar, **when** it opens, **then** its five bands fade in one after the
+  other, 0.01 s each after 0.01 s, then the player at (145, 102) in
+  0.04 s; at 0.1 s the strobes show, scrolling from x -320 to 0 each
+  half second.
+- **Given** the bar, **when** the picture crosses, **then** its foot's middle goes from
+  (416, 168) to (160, 168) in 1 s, eased as the reference's, stays
+  0.51 s, then goes to (-96, 168) in 1 s; it is lifted by its front offset.
+- **Given** the bar, **when** it ends, **then** the strobes fade out, then the player, then
+  the bands from the last to the first, 0.04 s each; it closes at 2.84 s.
+
+Tests: `tests/studio/field_move_look_test.gd::test_the_bands_fade_in_one_after_the_other_then_the_player_then_the_strobes`,
+`tests/studio/field_move_look_test.gd::test_the_picture_s_foot_crosses_from_416_to_160_then_minus_96_at_168`,
+`tests/studio/field_move_look_test.gd::test_it_fades_out_the_strobes_the_player_then_the_bands_last_to_first`,
+`tests/studio/field_move_look_test.gd::test_the_player_hands_its_pokemon_over_from_its_look_s_pokecenter_sheet`,
+`tests/studio/field_move_look_test.gd::test_the_pictures_are_the_look_s_read_as_the_game_starts_and_the_import_copies_them`
+
 ## The trainer card
 
 ### SSC-077 The card's texts stand where the reference writes them, in its colour 9

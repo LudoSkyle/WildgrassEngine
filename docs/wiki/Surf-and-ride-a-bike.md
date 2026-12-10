@@ -71,7 +71,7 @@ The screen `field_move` (`WgFieldMoveScreen`) shows a Pokémon using a move on t
 Wildgrass.screens.open(&"field_move", {"pokemon": Wildgrass.party.at(0)})
 ```
 
-Its steps are its exported times, `fade_in` (0.1), `slide_in` (1), `hold` (0.5), `slide_out` (1), `fade_out` (0.1); its nodes `Band` and `Picture`. To draw your own, point `wildgrass/screens/field_move` to your scene ([Replace a screen](Replace-a-screen)).
+Its steps are its exported times, `fade_in` (0.1), `slide_in` (1), `hold` (0.5), `slide_out` (1), `fade_out` (0.1); its nodes `Band` and `Picture`. To draw your own, point `wildgrass/screens/field_move` to your scene ([Replace a screen](Replace-a-screen)); Studio's is `studio_field_move_screen.tscn` ([Studio: Draw screens as Studio](Studio-Draw-screens-as-Studio)).
 
 ## A Studio project
 
