@@ -141,7 +141,7 @@ func test_a_ball_broken_free_breaks_on_its_cells() -> void:
 	)
 
 
-func test_a_pokemon_comes_out_of_its_own_ball_closed() -> void:
+func test_a_pokemon_comes_out_of_its_own_ball_thrown_then_opening() -> void:
 	_ball(&"poke_ball", "ball_1.png")
 	var great := _ball(&"great_ball", "ball_2.png")
 	var screen := _screen()
@@ -153,7 +153,10 @@ func test_a_pokemon_comes_out_of_its_own_ball_closed() -> void:
 	assert_object((cell.texture as AtlasTexture).atlas).is_same(
 		StudioBall._sheet(great.data["ball_sheet"])
 	)
-	assert_int(thrown.cell()).is_equal(3)
+	# Thrown from the hand: its first cell; landed, it opens.
+	assert_int(thrown.cell()).is_equal(0)
+	screen.advance(WgBattleScreen._ScreenIntro.THROW)
+	assert_int(thrown.cell()).is_equal(4)
 
 
 func test_a_ball_without_its_sheet_shows_nothing() -> void:

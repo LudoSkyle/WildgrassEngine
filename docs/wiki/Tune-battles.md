@@ -124,6 +124,7 @@ This page covers the battles' settings: every field of the `battle` config, the 
 | `bars_action` | `ui_focus_prev` | on the menu: hides the box to show the player's bars, and back |
 | `description_action` | `ui_focus_next` | on the moves: shows the chosen move's description over the player's bars, and back |
 | `transition_variable` | empty | a story value holding the id of the transition into a battle; empty: the battle's own (`setup.transition`, 0) |
+| `player_picture` | empty | the player's picture from behind on the battle screen, its frames one under the other, each as wide as high (the first standing, the next its throw): a texture's path or a picture's file; the battle's own (`setup.player_picture`) comes first, and the `battle_player_picture` hook may give another (see [Hook into the engine](Hook-into-the-engine)); empty: none |
 | `fast_factor` | `4.0` | how much faster |
 | `message_seconds` | `2.0` | a message goes on by itself after this |
 
@@ -186,7 +187,7 @@ Its fields, in the Inspector:
 
 | Group | Field | Default |
 |---|---|---|
-| Nodes | `background` (a `TextureRect`), `pictures` (four `Sprite2D`: the player's, the foe's, then a double's second of each), `bars` (four `WgBattleBar`, in the same order), `banners` (four `WgBattleBanner`, in the same order: an ability's banner by its Pokémon's place), `item_banners` (four more: a held item's, at the same places, the one shown last over the other), `ball` (a `WgBattleBall`), `message`, `prompt`, `menu`, `menu_labels`, `menu_cursor`, `moves_panel`, `move_labels`, `move_cursor`, `move_info`, `targets_panel`, `target_labels` (a double's targets: the foes on top, the player's side below), `target_cursor`, `description` (the move's description: `Name`, `Type`, `Category`, `Power`, `Accuracy`, `Pp` and `Text` labels; none: X gives the buzzer) | the scene's nodes |
+| Nodes | `background` (a `TextureRect`), `pictures` (four `Sprite2D`: the player's, the foe's, then a double's second of each), `bars` (four `WgBattleBar`, in the same order), `banners` (four `WgBattleBanner`, in the same order: an ability's banner by its Pokémon's place), `item_banners` (four more: a held item's, at the same places, the one shown last over the other), `ball` (a `WgBattleBall`), `player_sprite` (a `Sprite2D`: the player's picture from behind), `fade` (a `ColorRect`: the black the screen opens from, over all), `message`, `prompt`, `menu`, `menu_labels`, `menu_cursor`, `moves_panel`, `move_labels`, `move_cursor`, `move_info`, `targets_panel`, `target_labels` (a double's targets: the foes on top, the player's side below), `target_cursor`, `description` (the move's description: `Name`, `Type`, `Category`, `Power`, `Accuracy`, `Pp` and `Text` labels; none: X gives the buzzer) | the scene's nodes |
 | Texts | `menu_texts` | `wg.battle.menu.fight`, `.bag`, `.pokemon`, `.run` |
 | | `what_will_text`, `pp_text` | `wg.battle.what_will`, `wg.battle.pp` |
 | | `lost_texts`, `trainer_lost_texts` | a defeat's three lines |
@@ -199,6 +200,8 @@ Its fields, in the Inspector:
 | | `unreachable` | a target out of the move's reach, dimmed |
 
 Each place has two banners, the ability's and the item's: both may show at once, each its own time, the one shown last drawn over the other. A banner is a `WgBattleBanner` (a `Panel`): its `write(battler, what)` shows the Pokémon's ability or item (by default its name over the ability's or the item's, in its `text_label`, `Text`), and its `slide_to(x)` moves it on its way in or out, from the edge of the screen nearer to it. A look of your own extends it to draw it its own way.
+
+The screen opens from black (15 frames for a wild battle, 8 for a trainer's), as the reference's. In a wild battle the foes slide in from the left, black, while the player's picture slides in from the right; then the player's picture leaves to the left, a frame of its throw each 0.1 s, as its first Pokémon is thrown and its words said. Each Pokémon goes out of its ball: the player's thrown from the hand in 0.5 s, a foe's lying at its place 0.2 s; the ball opens in 0.1 s and the Pokémon grows out of it in 0.1 s, then cries.
 
 The ball is a `WgBattleBall` (a `Panel`), moved by its middle: a ball thrown goes the reference's way at its timings, and the screen tells the ball each step, 0 to 1, to draw it: `hold(item)` as it is thrown (the ball's item) or as a Pokémon comes out (its own ball's), then `throwing(t)`, `opening(t)`, `closing(t)`, `shaking(t)`, `catching(t)` and `breaking(t)`. The engine's rocks as it shakes, sparkles then dims once it caught, and fades as it breaks. A look of your own extends it to draw it its own way.
 

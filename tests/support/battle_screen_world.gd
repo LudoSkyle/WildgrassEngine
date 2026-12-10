@@ -53,6 +53,7 @@ func _init(suite: GdUnitTestSuite) -> void:
 	battles.pokedex = pokedex
 	battles.events = events
 	battles.encounters = encounters
+	battles.hooks = hooks
 	# The screens play on the recorder too.
 	services.audio = fake_audio
 	party.audio = fake_audio

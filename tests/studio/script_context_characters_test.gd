@@ -8,6 +8,7 @@ const World := preload("res://tests/studio/support/studio_script_world.gd")
 const Moves := preload("res://tests/events/moves_test.gd")
 const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 const StudioScene := preload("res://addons/wildgrass/studio/studio_scene.gd")
+const StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
 
 var _world: World
 var _player: WgWalker
@@ -490,8 +491,11 @@ func test_the_trainer_and_the_player_s_look_as_studio_s_scripts_set_them() -> vo
 	var event := _world.event_at(Vector2i(2, 3), 4)
 	await _world.run_script('ge(4).set_appearance_set("player")', event)
 	assert_object(_world.player_look.look).is_null()
+	assert_bool(_world.story.has_value(StudioBattlePlayer.APPEARANCE_SET)).is_false()
 	await _world.run_script('gp.set_appearance_set("player")', event)
 	var look := _world.player_look.look
+	# Kept for the player's picture in battle.
+	assert_str(str(_world.story.value(StudioBattlePlayer.APPEARANCE_SET))).is_equal("player")
 	assert_array([look.boy.keys(), look.girl.keys()]).is_equal([[&"walk"], [&"walk", &"run"]])
 
 

@@ -35,11 +35,9 @@ const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_tra
 const _ScreenChoice := preload("res://addons/wildgrass/battle/battle_screen_choice.gd")
 const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
 const _ScreenDescription := preload("res://addons/wildgrass/battle/battle_screen_description.gd")
+const _ScreenIntro := preload("res://addons/wildgrass/battle/battle_screen_intro.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
-const INTRO_SLIDE := 0.8
-const THROW := 0.5
-const GROW := 0.1
 const SHRINK := 0.1
 const BLINKS := 3
 const BLINK := 0.2
@@ -80,6 +78,10 @@ const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
 ]
 ## The ball thrown and opened: a `WgBattleBall`.
 @export var ball: NodePath = ^"Ball"
+## The player's picture from behind (step 9), a `Sprite2D`.
+@export var player_sprite: NodePath = ^"Player"
+## A `ColorRect` over all: the screen comes from black (step 9).
+@export var fade: NodePath = ^"Fade"
 ## Each trainer's picture, where its Pokémon will stand (step 7c): the
 ## first's, the second's (two trainers, step 8).
 @export var trainer_pictures: Array[NodePath] = [^"Trainer", ^"Trainer2"]
@@ -237,6 +239,8 @@ var _stops: Array[Array] = []
 ## What is left of the pause holding the message.
 var _held := 0.0
 var _ran := false
+## Whether the player's picture left, its first Pokémon sent (step 9).
+var _player_left := false
 ## Whether the screen is being freed: its helpers stop at once.
 var _freed := false
 ## Stands for a node the scene does not have.
@@ -270,6 +274,7 @@ func _on_open(args: Dictionary) -> void:
 	_node(ball).visible = false
 	_ScreenTrainer.setup(self)
 	_ScreenBanner.setup(self)
+	_ScreenIntro.setup(self)
 	_node(menu).visible = false
 	_node(moves_panel).visible = false
 	_node(targets_panel).visible = false
@@ -286,6 +291,7 @@ func run() -> StringName:
 	if _ran or is_closed() or battle == null:
 		return &""
 	_ran = true
+	await _ScreenIntro.fade(self)
 	await _play(battle.start())
 	while not battle.is_over() and not _freed:
 		var kind: StringName = battle.needs()["kind"]
@@ -337,7 +343,7 @@ func speed() -> float:
 func _wait(seconds: float) -> void:
 	var left := seconds
 	while left > EPSILON and not _freed:
-		left -= await ticked
+		left -= await _await(ticked, 0.0)
 
 
 ## Calls `step` with 0 to 1 over `seconds`.
@@ -361,23 +367,18 @@ func _play(events: Array[WgBattleEvent]) -> void:
 			&"message":
 				if event.key == "wg.battle.got_away":
 					_sound(&"escape")
-				var text := _label(event.key, _labels(event.values))
-				# Lines said together (step 8), one under the other in a box.
-				while (
-					at < events.size()
-					and events[at].kind == &"message"
-					and events[at].what == &"joined"
-				):
-					text += "\n" + _label(events[at].key, _labels(events[at].values))
-					at += 1
-				await say(text)
+				var words := _words_at(events, at - 1)
+				at = int(words[1])
+				await say(str(words[0]))
 			&"send_out":
 				var next: WgBattleEvent = events[at] if at < events.size() else null
-				if (
-					_slides_in(event)
+				if _ScreenIntro.sent_with_words(self, events, at - 1):
+					at = await _ScreenIntro.send_with_words(self, events, at - 1)
+				elif (
+					_ScreenIntro.slides_in(self, event)
 					and next != null
 					and next.kind == &"send_out"
-					and _slides_in(next)
+					and _ScreenIntro.slides_in(self, next)
 				):
 					# A wild double's two slide in together.
 					_send_out(event)
@@ -414,6 +415,17 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				await _ScreenTrainer.move(self, event.what)
 			&"moved":
 				_ScreenBars.moved(self)
+
+
+## The words of the message at `at` and of the lines said with it (step 8),
+## one under the other; and the index after them.
+func _words_at(events: Array[WgBattleEvent], at: int) -> Array:
+	var text := _label(events[at].key, _labels(events[at].values))
+	at += 1
+	while at < events.size() and events[at].kind == &"message" and events[at].what == &"joined":
+		text += "\n" + _label(events[at].key, _labels(events[at].values))
+		at += 1
+	return [text, at]
 
 
 ## Writes `text` in the box at the player's message speed, holding at its
@@ -512,65 +524,9 @@ func _slot_out(event: WgBattleEvent) -> int:
 	return event.battler.side + 2 * clampi(int(event.values.get("position", 0)), 0, 1)
 
 
-## True if the `send_out` event is a wild foe's coming as the battle
-## starts: it slides in.
-func _slides_in(event: WgBattleEvent) -> bool:
-	var bar := _bar(_slot_out(event))
-	return (
-		event.battler.side == 1
-		and (bar == null or not bar.visible)
-		and battle.turn == 0
-		and battle.setup.trainers.is_empty()
-	)
-
-
+## A Pokémon sent out (`_ScreenIntro.send_out()`).
 func _send_out(event: WgBattleEvent) -> void:
-	var battler := event.battler
-	var side := battler.side
-	var slot := _slot_out(event)
-	var sprite := _picture(slot)
-	if sprite == null:
-		return
-	var sliding := _slides_in(event)
-	_shown[slot] = battler
-	_set_picture(slot, _textures.get(battler))
-	var anchor := _anchor(slot)
-	sprite.position = anchor
-	sprite.modulate = Color.WHITE
-	sprite.scale = Vector2.ONE
-	if sliding:
-		# The intro: the wild foe slides in, black, then shows; a
-		# trainer's comes out of its ball.
-		sprite.visible = true
-		sprite.modulate = Color.BLACK
-		await _animate(
-			INTRO_SLIDE,
-			func(t: float) -> void: sprite.position = anchor + Vector2(-320.0 * (1.0 - t), 0.0)
-		)
-		sprite.modulate = Color.WHITE
-	else:
-		var thrown := _node(ball) as WgBattleBall
-		thrown.hold(_BattleBag.item_of(battle, battler.pokemon.ball))
-		thrown.visible = true
-		if side == 0:
-			_sound(&"send_out")
-			var start := Vector2(-thrown.size.x, anchor.y - 80.0)
-			var end := anchor - Vector2(thrown.size.x / 2.0, thrown.size.y)
-			await _animate(
-				THROW,
-				func(t: float) -> void:
-					thrown.position = start.lerp(end, t) + Vector2(0.0, -40.0 * sin(PI * t))
-			)
-		else:
-			thrown.position = anchor - Vector2(thrown.size.x / 2.0, thrown.size.y)
-		_sound(&"ball_open")
-		thrown.visible = false
-		sprite.visible = true
-		await _animate(GROW, func(t: float) -> void: sprite.scale = Vector2(t, t))
-	_cry(battler)
-	if _bar(slot) != null:
-		_bar(slot).show_battler(battler)
-		_bar(slot).visible = true
+	await _ScreenIntro.send_out(self, event)
 
 
 ## A move's hit sounds by its effectiveness; its target blinks; the gauge

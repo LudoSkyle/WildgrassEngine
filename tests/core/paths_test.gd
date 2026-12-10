@@ -73,6 +73,26 @@ func test_exists_finds_plain_files_only() -> void:
 	assert_bool(paths.exists("")).is_false()
 
 
+func test_a_texture_is_an_imported_resource_else_read_from_its_file() -> void:
+	var paths := Paths.new(false)
+	var picture := _sandbox.root + "a.png"
+	Image.create(8, 4, false, Image.FORMAT_RGBA8).save_png(picture)
+	var saved := _sandbox.root + "b.res"
+	ResourceSaver.save(
+		ImageTexture.create_from_image(Image.create(2, 6, false, Image.FORMAT_RGBA8)), saved
+	)
+	var other := _sandbox.write("c.png", "no picture")
+	assert_array([paths.texture(picture).get_size(), paths.texture(saved).get_size()]).is_equal(
+		[Vector2(8, 4), Vector2(2, 6)]
+	)
+	# Not a picture, missing, none: null.
+	for path: String in [other, _sandbox.root + "missing.png", ""]:
+		assert_object(paths.texture(path)).is_null()
+	# A missing file is no error: a game asks for pictures it may lack.
+	var missing := _sandbox.root + "missing.png"
+	await assert_error(func() -> void: paths.texture(missing)).is_success()
+
+
 func test_a_missing_asset_is_reported_once_per_path() -> void:
 	var paths := Paths.new(false)
 	var reports: Array[String] = []

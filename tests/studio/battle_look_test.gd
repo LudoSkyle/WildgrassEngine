@@ -750,7 +750,9 @@ func test_the_description_over_the_bars_the_move_s_words_where_the_reference_wri
 	_world.press("ui_focus_next")
 	assert_str(screen.phase).is_equal(&"description")
 	var panel := screen.get_node(screen.description) as Control
-	assert_int(panel.get_index()).is_equal(screen.get_child_count() - 1)
+	# Over all but the black the screen came from, gone.
+	assert_int(panel.get_index()).is_equal(screen.get_child_count() - 2)
+	assert_bool((screen.get_node(screen.fade) as CanvasItem).visible).is_false()
 	assert_bool(screen._bar(0).visible).is_true()
 	screen.advance(0.05)
 	assert_float(panel.modulate.a).is_equal_approx(0.5, 0.001)
