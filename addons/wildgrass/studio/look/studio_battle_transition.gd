@@ -17,7 +17,9 @@
 ## Frontier's flash as the wild ones, then a picture goes black as its
 ## pixels say, as the caves'; its fourth games' flash twice, then a
 ## sheet's cell grows and turns, then its cells play, then a second
-## sheet's. It stays black: the battle screen
+## sheet's; Red's flash as the wild ones over a ball, then Crystal's
+## sheet; the fifth generation's, the map zoomed a little, then pinched.
+## It stays black: the battle screen
 ## opens over it.
 class_name WgStudioBattleTransition
 extends WgBattleTransition
@@ -55,10 +57,13 @@ const TRAINER_IDS: Dictionary[int, StringName] = {
 	5: &"ruby_trainer",
 	6: &"frontier_vertical_trainer",
 	7: &"frontier_horizontal_trainer",
+	8: &"red_trainer",
+	9: &"black_white_trainer",
 }
-## The wild ones of a picture sheet, as the first games': their flashes,
-## their count and their strongest alpha; each one's sheet and how long
-## its cells play; its cells; black after it.
+## The ones of a picture sheet, as the first games' wild one: their
+## flashes, their count and their strongest alpha; each one's sheet and
+## how long its cells play, each the nearest to the time passed, as the
+## reference's; its cells; black after it.
 const FLASH_SECONDS := 1.5
 const FLASH_HALVES := 6
 const FLASH_ALPHA := 180
@@ -68,7 +73,12 @@ const SHEETS: Dictionary[StringName, Array] = {
 	&"crystal_wild": ["transitions/crystal_wild", 0.5],
 	&"heartgold_wild": ["transitions/heartgold_soulsilver_wild", 1.5],
 	&"heartgold_cave_wild": ["transitions/heartgold_soulsilver_cave_wild", 1.5],
+	&"red_trainer": ["transitions/crystal_wild", 1.0],
 }
+## Red's: a ball the whole time, under its sheet, three quarters as big
+## in the screen's middle.
+const BALL_PICTURE := "transitions/pokeball_gold"
+const BALL_ZOOM := 0.75
 const SHEET_CELLS := Vector2i(10, 3)
 const BLACK_SECONDS := 0.25
 ## The ones splitting the map after their flashes: each one's lines to a
@@ -141,6 +151,7 @@ var _cave: _Cave
 var _sea: _Sea
 var _pinch: _Pinch
 var _spin: _Spin
+var _ball: TextureRect
 
 
 ## Reads its pictures as the game starts (foundation: Screens).
@@ -149,6 +160,7 @@ static func _prepare(services: WgServices) -> void:
 	for sheet: Array in SHEETS.values():
 		_Look.picture(look_config, look_config.interface_folder, sheet[0])
 	_Look.picture(look_config, look_config.interface_folder, CELLS_PICTURE)
+	_Look.picture(look_config, look_config.interface_folder, BALL_PICTURE)
 	_Look.picture(look_config, look_config.interface_folder, SPLIT_PICTURE)
 	for cave: Array in CAVES.values():
 		_Look.picture(look_config, look_config.interface_folder, cave[0])
@@ -209,10 +221,12 @@ func _on_open(args: Dictionary) -> void:
 		_sea.setup(sea[0], pictures)
 		add_child(_sea)
 		move_child(_sea, 0)
-	if style() == &"black_white_wild":
+	if style() == &"red_trainer":
+		_open_ball()
+	if style() in [&"black_white_wild", &"black_white_trainer"]:
 		_pinch = _Pinch.new()
 		_pinch.name = "Pinch"
-		_pinch.setup()
+		_pinch.setup(trainer())
 		add_child(_pinch)
 		move_child(_pinch, 0)
 	if SPINS.has(style()):
@@ -241,6 +255,20 @@ func _on_open(args: Dictionary) -> void:
 			_tiles.add_child(made)
 	add_child(_tiles)
 	super._on_open(args)
+
+
+## Red's ball, under its sheet.
+func _open_ball() -> void:
+	_ball = TextureRect.new()
+	_ball.name = "Ball"
+	_ball.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ball.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_ball.texture = _Look.picture(look, look.interface_folder, BALL_PICTURE)
+	if _ball.texture != null:
+		_ball.size = _ball.texture.get_size() * BALL_ZOOM
+		_ball.position = (SCREEN - _ball.size) / 2.0
+	add_child(_ball)
+	move_child(_ball, 0)
 
 
 ## The first games' trainer one's cells, the screen's width in its middle,
@@ -286,9 +314,11 @@ func length() -> float:
 	return _flash_seconds() + _cells_seconds() + BLACK_SECONDS
 
 
-## How long its flashes take: the fourth games' trainer ones', else the
-## wild ones'.
+## How long its flashes take: the fourth games' trainer ones', none for
+## the fifth generation's, else the wild ones'.
 func _flash_seconds() -> float:
+	if style() == &"black_white_trainer":
+		return 0.0
 	return SPIN_FLASH_SECONDS if SPINS.has(style()) else FLASH_SECONDS
 
 
@@ -300,8 +330,8 @@ func _cells_seconds() -> float:
 		return CAVE_SECONDS
 	if SEAS.has(style()):
 		return _Sea.SECONDS
-	if style() == &"black_white_wild":
-		return _Pinch.PINCH + _Pinch.ZOOM
+	if style() in [&"black_white_wild", &"black_white_trainer"]:
+		return _Pinch.length_of(trainer())
 	if SPINS.has(style()):
 		return _Spin.SECONDS
 	return SHEETS[style()][1]
@@ -353,7 +383,7 @@ func _draw_after_flashes(passed: float) -> void:
 		_spin.show_at(passed)
 	else:
 		var cells := SHEET_CELLS.x * SHEET_CELLS.y
-		var at := mini(int(passed / _cells_seconds() * cells), cells - 1)
+		var at := roundi(minf(passed / _cells_seconds(), 1.0) * (cells - 1))
 		_atlas.region = Rect2(Vector2(at % SHEET_CELLS.x, at / SHEET_CELLS.x) * _cell, _cell)
 
 
