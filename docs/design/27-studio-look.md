@@ -13,7 +13,6 @@ the look's own buttons and cards.
 
 ## The bag
 
-- **The shop's price**: the engine has no shop yet. With the shops.
 - **A locked bag's counts**: the reference's locked bag reads every count
   as 0 (an engine part, feature 8).
 

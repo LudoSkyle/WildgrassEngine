@@ -340,6 +340,21 @@ const LABELS: Dictionary[String, String] = {
 	"wg.evolution.evolving": "100031:0",
 	"wg.evolution.stopped": "100031:1",
 	"wg.evolution.evolved": "100031:2",
+	"wg.shop.held": "100011:17",
+	"wg.shop.in_stock": "9003:0",
+	"wg.shop.no_money": "100011:24",
+	"wg.shop.full": "100011:31",
+	"wg.shop.one": "100011:94",
+	"wg.shop.tm": "100011:35",
+	"wg.shop.how_many": "100011:23",
+	"wg.shop.confirm": "100011:25",
+	"wg.shop.thanks": "100011:29",
+	"wg.shop.bonus": "100011:32",
+	"wg.shop.sell_how_many": "100022:170",
+	"wg.shop.sell_confirm": "100022:171",
+	"wg.shop.sold": "100022:172",
+	"wg.shop.cannot_sell": "100022:174",
+	"wg.shop.no_room": "100055:16",
 }
 ## The engine's placeholders that Studio's `[VAR …]` codes of a label's line
 ## say; every other code of the line says nothing, as Studio's text parser
@@ -380,6 +395,14 @@ const LABEL_VALUES: Dictionary[String, Dictionary] = {
 	"wg.evolution.evolving": {"PKNICK(0000)": "pokemon"},
 	"wg.evolution.stopped": {"PKNICK(0000)": "pokemon"},
 	"wg.evolution.evolved": {"PKNICK(0000)": "pokemon", "PKNAME(0001)": "species"},
+	"wg.shop.one": {"NUM2(0001)": "count", "ITEM2(0000)": "item", "NUM7(0002)": "money"},
+	"wg.shop.confirm": {"NUM2(0001)": "count", "ITEM2(0000)": "item", "NUM7(0002)": "money"},
+	"wg.shop.tm": {"NUM3(0000)": "number", "MOVE(0001)": "move", "NUM7(0002)": "money"},
+	"wg.shop.how_many": {"ITEM2(0000)": "item"},
+	"wg.shop.sell_how_many": {"ITEM2(0000)": "item"},
+	"wg.shop.sell_confirm": {"NUM7(0000)": "money"},
+	"wg.shop.sold": {"ITEM2(0000)": "item", "NUM7(0001)": "money"},
+	"wg.shop.cannot_sell": {"ITEM2(0000)": "item"},
 	"wg.summary.met":
 	{
 		"NUM2(0000)": "year",
@@ -399,8 +422,10 @@ const LABEL_BREAKS: Array[String] = ["wg.summary.met"]
 ## `.foe` lines too: the player is one (feature 33's "{player} used
 ## {item}.", a plural in French); a held item is one (Quick Claw's and
 ## White Herb's words, step 6fc); the trainer is one (step 7; two at step
-## 8).
+## 8); one item bought at a time, one refused (feature 34).
 const LABEL_SINGULAR: Array[String] = [
+	"wg.shop.one",
+	"wg.shop.cannot_sell",
 	"wg.battle.item.used",
 	"wg.battle.quick_claw",
 	"wg.battle.white_herb",
@@ -418,6 +443,16 @@ const LABEL_NUMBERS: Dictionary[String, String] = {"wg.box.name": "number"}
 const LABEL_FORMATS: Dictionary[String, String] = {
 	"wg.pokedex.weight": "weight", "wg.pokedex.height": "height"
 }
+## The labels whose line the placeholder given follows, as the reference
+## writes the number after it: "In Bag: 3", "In stock : 2".
+const LABEL_COUNTS: Dictionary[String, String] = {
+	"wg.shop.held": "count", "wg.shop.in_stock": "count"
+}
+## The labels whose line says French's "de" before the item's name
+## (`[VAR 1408(0000)]`): "d’" before a vowel, as `{vowel}` tells.
+const LABEL_ARTICLES: Array[String] = ["wg.shop.how_many", "wg.shop.sell_how_many"]
+## What a label of `LABEL_ARTICLES` says for its article code.
+const ARTICLE := "{vowel?d’|de }"
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## Studio's text files.
@@ -462,6 +497,8 @@ var _colored := RegEx.create_from_string(
 var _last_number := RegEx.create_from_string("[0-9０-９]+(?!.*[0-9０-９])")
 ## A number written as `printf` writes it: `%d`, `%.2f`.
 var _printf := RegEx.create_from_string("%[-+ 0#]*[0-9]*(?:\\.[0-9]+)?[dfi]")
+## French's article before a name: `[VAR 1408(0000)]`.
+var _article := RegEx.create_from_string("\\[VAR 1408\\([^)]*\\)\\]")
 ## A number or a full stop, then spaces before a word and its colon.
 var _breaks := RegEx.create_from_string("([\\d.}])\\s+(?=[^\\s:]+ ?:)")
 
@@ -826,7 +863,8 @@ func _add_translations() -> void:
 	var money := texts.cells(int(MONEY_LINE.get_slice(":", 0)), int(MONEY_LINE.get_slice(":", 1)))
 	for column: String in money:
 		var found := _group.search(money[column])
-		if found != null and by_column.has(column):
+		# Code 0000 (Korean, Japanese): the fallback language's group.
+		if found != null and by_column.has(column) and found.get_string(1).hex_to_int() != 0:
 			var code := found.get_string(1).to_upper()
 			by_column[column].add_message(
 				_Texts.GROUP_KEY, GROUPS.get(code, char(code.hex_to_int()))
@@ -858,6 +896,10 @@ func _label_codes(label: String, line: String) -> String:
 		said = _last_number.sub(said, "{%s}" % LABEL_NUMBERS[label])
 	if LABEL_FORMATS.has(label):
 		said = _printf.sub(said, "{%s}" % LABEL_FORMATS[label])
+	if LABEL_COUNTS.has(label):
+		said = "%s {%s}" % [said.rstrip(" "), LABEL_COUNTS[label]]
+	if label in LABEL_ARTICLES:
+		said = _article.sub(said, ARTICLE, true)
 	for found: RegExMatch in _codes.search_all(line):
 		var value: Variant = _named(named, found.get_string(1))
 		# Several names: each one's placeholder, spaced (a trainer's class and

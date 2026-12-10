@@ -116,6 +116,10 @@ This page covers shops: opening one from an event or a script, the prices, limit
 
 Signal `changed(shop)`: a limited shop's stock changed. Once closed, the screen's `bought` lists the items (or species) bought, each once, in order; `sold_out` says it closed itself. A price given at opening a limited shop is for that visit: the stock keeps its own.
 
+## In a Studio project
+
+The `wg.shop.*` keys say Studio's lines (file 11's buying, file 22's selling, "In stock : " of 9003), in each of its languages: nothing to translate. Studio's scripts open and stock shops with the words after `shop.`: `await shop.open_shop([&"poke_ball", &"potion"], {&"poke_ball": 180})`, then `gv(Var.TMP1)` says what was bought (see [Studio: write scripts by hand](Studio-Write-scripts-by-hand)).
+
 ## Check it
 
 Give the player money (`Wildgrass.bag.add_money(5000)` in a script), open the shop, and buy: the money shown follows. A limited shop's counts survive a save and a load. Open the bag to sell: the money comes back, half the price.

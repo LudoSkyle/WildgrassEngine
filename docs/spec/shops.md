@@ -353,3 +353,139 @@ Tests: `tests/shops/pokemon_shop_test.gd::test_a_limited_pokemon_shop_counts_dow
 Tests: `tests/shops/pokemon_shop_test.gd::test_a_pokemon_shop_unknown_or_with_nothing_to_show_opens_nothing`
 
 Why: the reference stops the game on a limited Pokémon shop never made.
+
+## In a Studio project
+
+### SHP-029 The shops' words are Studio's lines, their codes the engine's placeholders
+
+Each `wg.shop.*` key says its line of Studio's texts (the table of
+[texts](texts.md#every-key-the-engine-writes)); its `[VAR …]` codes say
+`{count}`, `{item}`, `{money}`, `{number}`, `{move}`, the others nothing.
+
+- **Given** Studio's English lines, **when** buying's and selling's words
+  are said, **then** "Potions? Certainly. How many would you like?", "You
+  want 3 Potions. That will be $900. Is that OK?", "So 1 Bell... Your
+  total comes to $500, OK?", "No. 06, Toxic? That will be $3,000. OK?",
+  "Turned over the Potion and received $1,500.", and the lines with no
+  code as written.
+
+Tests: `tests/studio/shop_texts_test.gd::test_buying_says_studio_s_lines_their_codes_the_engine_s_placeholders`,
+`tests/studio/shop_texts_test.gd::test_selling_says_studio_s_lines_a_refused_item_said_singular`
+
+Why: the reference leaves 11:94's count out (choice 3) and the item out of
+selling's question and refusal; we fill them.
+
+### SHP-030 French says "de" or "d’" before the item's name; one bought and one refused are said singular
+
+The code `[VAR 1408(0000)]` of the questions how many says `{vowel?d’|de }`.
+A plural branch of `wg.shop.one` and `wg.shop.cannot_sell` says its
+singular.
+
+- **Given** Studio's French lines, **when** how many Potions, then
+  Antidotes, are asked, **then** "Combien de Potions vous faut-il ?",
+  "Combien d’Antidotes vous faut-il ?"; selling, "Combien voulez-vous
+  vendre d’Antidotes ?".
+- **Given** Spanish's "te saldrá[VAR NUMBRNCH(0001,0100)]n", **when** one
+  Poké Ball is bought, **then** "te saldrá"; English's refusal of the
+  Bell, "I can’t buy that.".
+
+Tests: `tests/studio/shop_texts_test.gd::test_french_says_its_article_by_the_vowel_and_one_bought_is_said_singular`,
+`tests/studio/shop_texts_test.gd::test_selling_says_studio_s_lines_a_refused_item_said_singular`
+
+Why: the reference chooses the article when buying only, with an ASCII
+apostrophe; Studio's French lines write "’", selling asks the same.
+
+### SHP-031 The count held and the count left follow their line, one space between
+
+- **Given** "In Bag:" and "In stock : ", **when** 3 held and 2 left are
+  shown, **then** "In Bag: 3" and "In stock : 2"; Korean, with no line of
+  its own for the stock, English's.
+
+Tests: `tests/studio/shop_texts_test.gd::test_the_counts_follow_their_line_spaced_once`
+
+Why: the reference writes the number after the line (9003:0), or beside
+it (11:17); one label holds both here.
+
+### SHP-032 A script opens a shop with `shop.open_shop()`, items by symbol or number, and waits until it closes
+
+`shop.open_shop(goods, prices := {}, options := {})`: Studio's
+`open_shop`, its keywords in `options`; `{"show_background": false}` hides
+the background.
+
+- **Given** a script opening a Poké Ball, number 17 (the Potion) and an
+  Antidote, the Poké Ball at 180 and 17 at 250, without background,
+  **when** it runs, **then** the Poké Ball at $180 and the Potion at $250, no background,
+  and the script waits until the shop closes; with none said, the
+  background shows.
+
+Tests: `tests/studio/script_context_shops_test.gd::test_a_shop_opens_on_symbols_and_numbers_at_the_prices_given_and_waits`
+
+### SHP-033 Leaving a shop writes `TMP1`: the items bought, 3 sold out, -1 nothing shown
+
+`TMP1` (variable 26): 0, 1, or 2 for two items or more bought; 3 if the
+shop closed itself sold out; -1 if it showed nothing. The script then
+waits two ticks.
+
+- **Given** one item bought, then three, then a shop sold out, then a shop
+  of an Antidote with no price, **when** each is left, **then** `TMP1` 1,
+  2, 3, -1.
+
+Tests: `tests/studio/script_context_shops_test.gd::test_leaving_writes_tmp1_the_items_bought_or_sold_out_or_nothing_shown`,
+`tests/studio/script_context_shops_test.gd::test_a_shop_opens_on_symbols_and_numbers_at_the_prices_given_and_waits`
+
+### SHP-034 Scripts make, refill and empty limited shops
+
+`shop.add_limited_shop(shop, items, quantities, shop_rewrite)`,
+`shop.add_items_to_limited_shop(shop, items, quantities)` (1 of an item
+with no quantity), `shop.remove_items_from_limited_shop(shop, items,
+quantities)` (all of an item with none), `shop.shop_list(shop)`.
+
+- **Given** Potions 2, the Bell 3 and a Poké Ball, **when** the shop is
+  made, **then** 2, 1 (not consumed) and 1; 17 then a Potion added, 4; 17 twice, then a Potion,
+  and all the Poké Balls taken, Potion 1 and Bell 1; rewritten with a Poké Ball, only it.
+
+Tests: `tests/studio/script_context_shops_test.gd::test_limited_shops_are_made_refilled_and_emptied_by_scripts`
+
+### SHP-035 A script opens a Pokémon shop with `shop.pokemon_shop_open()`; a species with no price or no param is left out
+
+`shop.pokemon_shop_open(goods, prices, params, options := {})`:
+species by symbol or national number, each param a level or Studio's
+hash; or a limited Pokémon shop's symbol, then species -> price.
+
+- **Given** 25 at 750 level 15, Eevee at 7000 `{level: 20}`, 999 (no
+  species), Meowth at 500 with no param and Pikachu with no price, **when**
+  the shop opens, **then** Pikachu at $750 level 15 and Eevee at $7,000
+  level 20; one bought, `TMP1` 1; an unknown shop, -1.
+
+Tests: `tests/studio/script_context_shops_test.gd::test_a_pokemon_shop_opens_on_species_with_their_prices_and_params`
+
+### SHP-036 Scripts make, refill, rewrite and empty limited Pokémon shops
+
+`shop.add_new_pokemon_shop` and `shop.create_new_pokemon_shop`,
+`shop.add_pokemon_to_shop` and `shop.refill_pokemon_shop` (`{"pkm_rewrite":
+true}` puts one in place of its species and form's),
+`shop.remove_pokemon_from_shop` (the form a hash names; all with no
+quantity), `shop.pokemon_shop_list(shop)`.
+
+- **Given** a farm of Meowth (52) twice and a shiny Pikachu level 30,
+  Meowth of form 1 added, then rewritten at 800 three times, **when** its
+  stock is read, **then** Pikachu, Meowth, Meowth of form 1 (at 800, 3)
+  in that order; form 1 all taken and one Meowth, Pikachu 1
+  and Meowth 1.
+
+Tests: `tests/studio/script_context_shops_test.gd::test_limited_pokemon_shops_are_made_refilled_and_emptied_by_scripts`
+
+### SHP-037 A script sells with `shop.sell_items()`, once `shop.has_items_to_sell()`
+
+`shop.sell_items()` opens the bag's `sell` mode and waits; Studio's
+`GamePlay::Bag.new(:shop).main`. `shop.has_items_to_sell()` is true if the
+bag holds an item a shop pays for.
+
+- **Given** an Antidote with no price, **when** the cashier asks,
+  **then** nothing to sell; the Bell
+  too, something; the bag opens to sell and the script waits for it.
+
+Tests: `tests/studio/script_context_shops_test.gd::test_selling_opens_the_bag_to_sell_and_waits_once_there_is_something_to_sell`
+
+Why: the cashier's check asks whether an item has a price, whatever a
+shop pays; this one asks what a shop pays.
