@@ -19,6 +19,11 @@ var trainer_indexes: Array[Array] = [[], []]
 ## The items each trainer's AI may use and how many (step 7b), by
 ## `trainers`' order: a copy of its bag, which the battle uses up.
 var trainer_bags: Array[Dictionary] = []
+## The trainer fighting beside the player (step 8): its Pokémon after the
+## party's on the player's side (`trainer_indexes` 1), in the second place,
+## thinking at its AI level, using `ally_bag`; none, the player alone.
+var ally: WgTrainer
+var ally_bag: Dictionary[StringName, int] = {}
 ## The player may run away.
 var can_flee := true
 ## Losing does not send the player back (step 3).

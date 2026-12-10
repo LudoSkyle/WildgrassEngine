@@ -143,6 +143,9 @@ static func ball_states(battle: WgBattle, side: int) -> Array[StringName]:
 	for battler: WgBattler in battle.sides[side]:
 		if states.size() == 6:
 			break
+		# The player's own, not the ally's (step 8).
+		if side == 0 and battler.trainer_index != 0:
+			continue
 		if battler.pokemon.is_egg():
 			states.append(&"none")
 		elif not battler.is_alive():

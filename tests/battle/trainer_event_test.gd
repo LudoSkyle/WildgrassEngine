@@ -218,16 +218,17 @@ func test_its_music_plays_for_its_battle() -> void:
 	assert_array(_world.fake_audio.played).contains(["music duel 1.0"])
 
 
-func test_beside_an_unknown_second_trainer_no_battle_is_played() -> void:
+func test_beside_an_unknown_second_trainer_or_ally_no_battle_is_played() -> void:
 	_joey(5)
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
-	var command := _command()
-	command.with_trainer = &"nobody"
-	var running := _list(command, Peek.new())
-	var a := running.local_switch("A")
-	_world.story.set_flag(a)
-	assert_bool(await _play(running)).is_false()
-	assert_bool(_world.story.has(a)).is_true()
+	for beside: String in ["with_trainer", "ally_trainer"]:
+		var command := _command()
+		command.set(beside, &"nobody")
+		var running := _list(command, Peek.new())
+		var a := running.local_switch("A")
+		_world.story.set_flag(a)
+		assert_bool(await _play(running)).is_false()
+		assert_bool(_world.story.has(a)).is_true()
 
 
 func test_with_no_battles_it_is_reported_and_the_list_goes_on() -> void:

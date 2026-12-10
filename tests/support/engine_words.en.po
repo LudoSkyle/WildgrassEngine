@@ -1071,6 +1071,9 @@ msgstr "{title} {name} sent out {pokemon}!"
 msgid "wg.battle.trainer.sent_out.two"
 msgstr "{title} {name} sent out {pokemon} and {other}!"
 
+msgid "wg.battle.player.sent_out"
+msgstr "{player} sent out {pokemon}!"
+
 msgid "wg.battle.trainer.withdrew"
 msgstr "{title} {name} withdrew {pokemon}!"
 

@@ -178,7 +178,9 @@ func start() -> Array[WgBattleEvent]:
 		_BattleTrainer.challenge(self)
 		_BattleTrainer.came_all(self, _send_first(1))
 	var own := _send_first(0)
-	if not own.is_empty():
+	if setup.ally != null:
+		_BattleTrainer.came_beside(self, own)
+	elif not own.is_empty():
 		_say_go(own)
 	_BattleField.start(self)
 	_check_over()
@@ -227,12 +229,13 @@ func needs() -> Dictionary:
 	return {"kind": &"choice", "battler": next}
 
 
-## The player's Pokémon on the field, alive or not, by their place.
+## The player's Pokémon on the field, alive or not, by their place; not
+## the ally's (step 8).
 func _own_on_field() -> Array[WgBattler]:
 	var found: Array[WgBattler] = []
 	for position in places():
 		var own := active(0, position)
-		if own != null:
+		if own != null and own.trainer_index == 0:
 			found.append(own)
 	return found
 
@@ -240,7 +243,7 @@ func _own_on_field() -> Array[WgBattler]:
 ## The first of the player's Pokémon fainted on the field that another can
 ## replace; null if none (in a double, a place stays empty with none left).
 func _fainted_own() -> WgBattler:
-	if _first_able(0) == null:
+	if _BattleTrainer.first_able(self, 0, 0) == null:
 		return null
 	for own in _own_on_field():
 		if not own.is_alive():
@@ -358,10 +361,13 @@ func play_turn() -> Array[WgBattleEvent]:
 			own_choice = _choices.get(own)
 		if own_choice != null:
 			actions.append(_action(own, own_choice))
-	for foe: WgBattler in sides[1]:
-		if foe.on_field() and foe.is_alive():
-			var forced := _forced(foe)
-			actions.append(_action(foe, forced if forced != null else _BattleAi.choose(self, foe)))
+	for side in 2:
+		for other: WgBattler in sides[side]:
+			if other.on_field() and other.is_alive() and not _BattleTrainer.is_player_s(other):
+				var forced := _forced(other)
+				actions.append(
+					_action(other, forced if forced != null else _BattleAi.choose(self, other))
+				)
 	actions.sort_custom(_before)
 	var order := 0
 	for action in actions:
@@ -403,6 +409,7 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 	if (
 		gone == null
 		or next == null
+		or next.trainer_index != 0
 		or not next.is_alive()
 		or next.on_field()
 		or next.pokemon.is_egg()
@@ -448,7 +455,12 @@ func _use_item(user: WgBattler, choice: WgBattleChoice) -> void:
 		)
 	if not worked:
 		say("wg.battle.item.no_effect")
-		if item != null and item.consumed and procedures.bag != null and user.side == 0:
+		if (
+			item != null
+			and item.consumed
+			and procedures.bag != null
+			and _BattleTrainer.is_player_s(user)
+		):
 			procedures.bag.add(item.id)
 
 
@@ -733,13 +745,13 @@ func _switch(gone: WgBattler, next: WgBattler) -> void:
 			if taken < words[0]:
 				word = words[1]
 				break
-	if gone.side == 0:
+	if _BattleTrainer.is_player_s(gone):
 		say("wg.battle.come_back" + word, {"pokemon": gone.name()}, gone)
 	else:
 		_BattleTrainer.withdrew(self, gone)
 	_recall(gone)
 	_send_out(next, position)
-	if next.side == 0:
+	if _BattleTrainer.is_player_s(next):
 		_say_go([next])
 	else:
 		_BattleTrainer.came(self, next)
@@ -776,12 +788,16 @@ func _foe_share() -> float:
 
 
 ## `battler` comes on the field at `position`. A foe is seen in the
-## Pokédex as it comes: a trainer's each one.
+## Pokédex as it comes: a trainer's each one, an ally's too (step 8).
 func _send_out(battler: WgBattler, position: int) -> void:
 	battler.position = position
 	battler.last_battle_turn = turn
 	battler.came_out = turn
-	if battler.side == 1 and procedures != null and procedures.pokedex != null:
+	if (
+		not _BattleTrainer.is_player_s(battler)
+		and procedures != null
+		and procedures.pokedex != null
+	):
 		procedures.pokedex.see(battler.pokemon.species, battler.pokemon.form)
 	var event := WgBattleEvent.of(&"send_out", battler)
 	event.values = {"position": position}
@@ -823,7 +839,7 @@ func _faint(battler: WgBattler) -> void:
 	battler.effects.clear()
 	events.append(WgBattleEvent.of(&"faint", battler))
 	say("wg.battle.fainted", {"pokemon": battler.name()}, battler)
-	if battler.side == 0:
+	if _BattleTrainer.is_player_s(battler):
 		# Friendship lost, as the reference's: more to a foe far stronger.
 		var by := _acting if _acting != null and _acting.side != battler.side else null
 		var lost := 1
@@ -857,14 +873,17 @@ func _end_turn() -> void:
 	if is_over():
 		return
 	_BattleField.count_down(self)
-	for position in places():
-		var foe := active(1, position)
-		if foe != null and not foe.is_alive():
-			var next := _BattleAi.replacement(self, foe)
+	for side: int in [1, 0]:
+		for position in places():
+			var gone := active(side, position)
+			if gone == null or gone.is_alive() or _BattleTrainer.is_player_s(gone):
+				continue
+			var next := _BattleAi.replacement(self, gone)
+			# Never asked in a double, so never for an ally's.
 			if next != null and _BattleTrainer.asks_switch(self):
 				offered = next
 			elif next != null:
-				_BattleTrainer.send_next(self, foe, next)
+				_BattleTrainer.send_next(self, gone, next)
 	_check_over()
 
 
@@ -880,17 +899,13 @@ func _switch_as_asked() -> bool:
 		var bench := _BattleTrainer.bench(self, who)
 		if bench.is_empty():
 			continue
-		if who.side == 0 and not request.get("dragged", false):
+		if _BattleTrainer.is_player_s(who) and not request.get("dragged", false):
 			_leaving = who
 			switch_requests.clear()
 			return true
 		var next: WgBattler = (
 			_BattleAi.replacement(self, who)
-			if (
-				who.side == 1
-				and not request.get("dragged", false)
-				and _BattleTrainer.has_trainer(self)
-			)
+			if (not request.get("dragged", false) and _BattleTrainer.trainer_of(self, who) != null)
 			else bench[random.randi_range(0, bench.size() - 1)]
 		)
 		var position := who.position
@@ -921,9 +936,16 @@ func _check_over() -> void:
 		_finish(&"won")
 
 
+## Whether `side` has a Pokémon able to fight: the player's own only, not
+## the ally's (step 8).
 func _able(side: int) -> bool:
 	return sides[side].any(
-		func(battler: WgBattler) -> bool: return battler.is_alive() and not battler.pokemon.is_egg()
+		func(battler: WgBattler) -> bool:
+			return (
+				battler.is_alive()
+				and not battler.pokemon.is_egg()
+				and (side == 1 or battler.trainer_index == 0)
+			)
 	)
 
 
