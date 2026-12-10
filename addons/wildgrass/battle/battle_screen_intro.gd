@@ -1,20 +1,20 @@
 ## The battle screen's opening and its Pokémon sent out and called back
 ## (feature 33, steps 4 and 9), as the reference's: the screen from black;
-## a wild battle's foes and the player's picture sliding in from either
-## side; the player's picture, and its ally's, leaving as their first
-## Pokémon are thrown, their words said meanwhile; each Pokémon out of its
-## ball, and back into it as its words are said. Each takes the screen; it
-## holds nothing.
+## a wild battle's foes, or a trainer's opening as the first games', and
+## the player's picture sliding in from either side; the player's picture,
+## and its ally's, leaving as their first Pokémon are thrown, their words
+## said meanwhile; each Pokémon out of its ball, and back into it as its
+## words are said. Each takes the screen; it holds nothing.
 extends RefCounted
 
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _ScreenBall := preload("res://addons/wildgrass/battle/battle_screen_ball.gd")
 
-## The screen from black: a wild battle's in 15 frames, a trainer's in 8.
+## The screen from black: in 15 frames, a trainer's on the VS in 8.
 const FADE_WILD := 15.0 / 60.0
 const FADE_TRAINER := 8.0 / 60.0
-## A wild battle's foes from the left and the player's picture from the
-## right, both this far.
+## A wild battle's foes, or the first games' trainers, from the left and
+## the player's picture from the right, all this far.
 const SLIDE := 0.8
 const SLIDE_X := 360.0
 ## The player's picture leaving to the left, a frame of its throw each
@@ -57,13 +57,14 @@ const EPSILON := 0.0001
 ## The screen as it opens: black over all; the player's picture
 ## (`WgBattleSetup.player_picture`) at its place, and its ally's (its
 ## trainer's `picture`, cut in frames as the player's) beside it, their
-## first frame, a wild battle's to the right, off the screen.
+## first frame, to the right off the screen unless the battle opens on the
+## VS.
 static func setup(screen: WgBattleScreen) -> void:
 	var black := screen.get_node_or_null(screen.fade) as ColorRect
 	if black != null:
 		screen.move_child(black, -1)
 	var shown := screen.battle.setup
-	var shift := Vector2(SLIDE_X if shown.trainers.is_empty() else 0.0, 0.0)
+	var shift := Vector2(0.0 if on_vs(screen.battle) else SLIDE_X, 0.0)
 	_stand(
 		screen.get_node_or_null(screen.player_sprite) as Sprite2D,
 		shown.player_picture,
@@ -93,6 +94,12 @@ static func _stand(sprite: Sprite2D, picture: Texture2D, at: Vector2) -> void:
 	sprite.position = at
 
 
+## True if `battle` opens on the sixth generation's VS (BTL-100): a
+## trainer's, its transition id 0; else as the first games' (BTL-103).
+static func on_vs(battle: WgBattle) -> bool:
+	return not battle.setup.trainers.is_empty() and battle.setup.transition == 0
+
+
 ## The pictures of the player's side shown: the player's, its ally's.
 static func _pictures(screen: WgBattleScreen) -> Array[Sprite2D]:
 	var shown: Array[Sprite2D] = []
@@ -120,7 +127,7 @@ static func frame_at(seconds: float, count: int) -> int:
 ## The screen from black.
 static func fade(screen: WgBattleScreen) -> void:
 	var black := screen.get_node_or_null(screen.fade) as ColorRect
-	var seconds := FADE_WILD if screen.battle.setup.trainers.is_empty() else FADE_TRAINER
+	var seconds := FADE_TRAINER if on_vs(screen.battle) else FADE_WILD
 	if black == null:
 		await screen._wait(seconds)
 		return
@@ -270,20 +277,32 @@ static func _show_bar(screen: WgBattleScreen, slot: int, battler: WgBattler) -> 
 
 
 static func _slide(screen: WgBattleScreen, sprite: Sprite2D, anchor: Vector2) -> void:
+	sprite.visible = true
+	sprite.modulate = Color.BLACK
+	var sprites: Array[Sprite2D] = [sprite]
+	var places: Array[Vector2] = [anchor]
+	await slide_sides(screen, sprites, places)
+	sprite.modulate = Color.WHITE
+
+
+## The foes' `sprites` from the left to `places` and the player's pictures
+## from the right to theirs, `SLIDE_X` each, in `SLIDE`.
+static func slide_sides(
+	screen: WgBattleScreen, sprites: Array[Sprite2D], places: Array[Vector2]
+) -> void:
 	var own := _pictures(screen)
 	var own_at: Array[Vector2] = []
 	for picture in own:
 		own_at.append(picture.position - Vector2(SLIDE_X, 0.0))
-	sprite.visible = true
-	sprite.modulate = Color.BLACK
 	await screen._animate(
 		SLIDE,
 		func(t: float) -> void:
-			sprite.position = anchor + Vector2(-SLIDE_X * (1.0 - t), 0.0)
+			var shift := Vector2(SLIDE_X * (1.0 - t), 0.0)
+			for index in sprites.size():
+				sprites[index].position = places[index] - shift
 			for index in own.size():
-				own[index].position = own_at[index] + Vector2(SLIDE_X * (1.0 - t), 0.0)
+				own[index].position = own_at[index] + shift
 	)
-	sprite.modulate = Color.WHITE
 
 
 static func _out_of_ball(

@@ -88,13 +88,14 @@ Tests: `tests/battle/transition_test.gd::test_a_wild_battle_s_transition_is_the_
 
 ### BTL-098 The battle screen comes from black, the player's picture leaving as its first Pokémon is thrown
 
-The screen opens black and clears in 15 frames for a wild battle, 8 for
-a trainer's. The player's picture from behind (BTL-099) stands with its
+The screen opens black and clears in 15 frames, 8 for a trainer's on the
+VS (BTL-100). The player's picture from behind (BTL-099) stands with its
 feet at (78, 188), (58, 188) in a double, its first frame. In a wild
 battle the foes slide in from 360 to the left, black, while the
 player's picture slides in from as far to the right, in 0.8 s; then the
-foes show and cry. In a trainer's, the player's picture is there from
-the start. As the player's first Pokémon go out, their words are said
+foes show and cry. In a trainer's on the VS, the player's picture is
+there from the start; in one as the first games', it slides in with the
+trainers' (BTL-103). As the player's first Pokémon go out, their words are said
 meanwhile: the picture leaves to the left in 1 s, its first frame, then
 the next each 0.1 s from 0.2 s, its last kept, and is gone; the
 Pokémon are thrown 0.3 s in; all done, 0.2 s still. A trainer's first
@@ -217,7 +218,8 @@ Tests: `tests/battle/intro_screen_test.gd::test_the_player_s_picture_is_the_batt
 
 ### BTL-100 A trainer's battle opens on the sixth generation's VS, its artwork leaving as it sends out
 
-As the reference's default trainer transition, for both looks. The VS
+As the reference's trainer transition 0 (BTL-097), for both looks; its
+other ids open as the first games' (BTL-103). The VS
 (the screen's `vs`, a `WgBattleVs`) is over the field from the screen's
 opening, under the box and the trainers' artworks; its band grows from
 its row 90: 0.1 high and 0.1 seen, then after 0.1 s to 1.25 high in 0.4
@@ -272,6 +274,49 @@ from the sixth on: the trainer shown big for its challenge, leaving as
 its first is sent out. A trainer without artworks shows its picture, on
 the box so the box hides none of it, rather than nothing, as the
 reference would.
+
+### BTL-103 A trainer's battle of another transition opens as the first games'
+
+As the reference's trainer transitions other than 0 (BTL-097), the ones
+it does not know with them, for both looks: no VS; the screen clears in
+15 frames. Each trainer's `picture`, whole, stands with its feet at
+(242, 108), two trainers' at (202, 103) and (262, 113); it starts 360
+to the left while the player's picture starts as far to the right, and
+both slide to their places in 0.8 s; the challenge is said. As the
+trainers send their first out, their words said meanwhile, their
+pictures go right in 0.8 s, each its width off the screen; then their
+Pokémon come out of their balls (BTL-098). At the end they come back
+from 160 right of their places in 0.5 s, a pixel at a time.
+
+- **Given** transition 0, **then** the VS; 2, 11 or 99, or a wild
+  battle, **then** not.
+- **Given** Joey's picture of 64 × 80, transition 2, **when** the screen
+  opens, **then** no VS, the picture at (−118, 108), the player's 360
+  right of its place; from black, 0.4 seen 0.15 s in; both half way
+  0.65 s in, at their places 1.05 s in, the challenge said.
+- **Given** "Youngster Joey sent out Flamon!" said, **then** the picture
+  at x 313 0.4 s later, 384 0.8 s, `ball_open` 1 s.
+- **Given** the end, **then** from x 402, a whole x 0.033 s in, at 242
+  0.5 s.
+- **Given** two trainers, **then** at (−158, 103) and (−98, 113).
+- **Given** a trainer with no picture, or a screen of its own with no
+  trainer picture nor VS, **then** none shown, the battle the same;
+  **given** a screen whose VS shows and whose pictures are centred and
+  unseen, **then** the VS hidden, the pictures from their feet, seen.
+
+Tests: `tests/battle/first_games_trainer_screen_test.gd::test_only_a_trainer_s_battle_of_id_0_opens_on_the_vs`,
+`tests/battle/first_games_trainer_screen_test.gd::test_its_picture_slides_in_from_the_left_as_the_player_s_from_the_right`,
+`tests/battle/first_games_trainer_screen_test.gd::test_it_goes_right_as_it_sends_its_first_out_then_its_ball`,
+`tests/battle/first_games_trainer_screen_test.gd::test_it_comes_back_from_the_right_at_the_end_a_pixel_at_a_time`,
+`tests/battle/first_games_trainer_screen_test.gd::test_two_trainers_side_by_side`,
+`tests/battle/first_games_trainer_screen_test.gd::test_a_trainer_with_no_picture_shows_none_and_the_battle_opens_the_same`,
+`tests/battle/first_games_trainer_screen_test.gd::test_a_screen_of_its_own_with_no_trainer_picture_nor_vs_opens_the_same`,
+`tests/battle/first_games_trainer_screen_test.gd::test_a_screen_whose_vs_shows_and_pictures_differ_is_set_the_same`
+
+Why: The reference opens the battle screen as its transition's
+generation: only the sixth's has the VS; its others, and the ones it
+does not know, the first games' slide. A game that picks an older
+generation's transition gets that era's screen.
 
 ### BTL-006 The foe comes first, then the player's first Pokémon able to fight
 

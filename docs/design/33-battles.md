@@ -40,7 +40,9 @@ sixth on). A Pokémon called back goes into its ball as its words are said
 (BTL-101. Why: step 4 shrank it after its words, with no ball); the
 ally's picture stands beside the player's and leaves with it (TRN-069);
 one sent out mid-battle comes out of its ball as its words are said
-(BTL-102).
+(BTL-102). A trainer's battle of another transition id than 0 opens as
+the first games' in both looks, no VS (BTL-103. Why: the reference's
+screen follows its transition's generation).
 Studio's setting goes in the import's message and the wiki's table once
 nothing of the engine's look is left in it. Left:
 - **The buttons' and the moves' way out** (0.1 s to the right).
