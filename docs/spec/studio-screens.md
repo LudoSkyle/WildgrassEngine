@@ -1090,7 +1090,7 @@ import copies the pictures under `interface/battle/` it draws.
 - **Given** the look prepared, **when** a battle opens, **then** nothing
   more read.
 - **Given** a Studio project, **when** the look is imported, **then** its
-  twenty-four battle pictures copied.
+  thirty battle pictures copied.
 
 Tests: `tests/studio/battle_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
 `tests/studio/battle_look_test.gd::test_the_importer_copies_the_battle_screen_s_pictures`
@@ -1207,3 +1207,29 @@ Why: As the reference's, but one banner a place: the reference has an
 ability's bar and an item's bar at each place, the item's over the
 ability's if both show at once; here the second shown takes the place's
 banner, its full time again (ABL-007).
+
+### SSC-099 The party balls are the reference's: the player's with the battle's first words and at each choice, a trainer's with them
+
+Each side's window, `battle/ball_win_actor` at (0, 173) and
+`battle/ball_win_enemy` at (227, 48), carries six balls 14 apart from
+(3, -3) (a foe's from (7, -3)): `battle/ball_normal`, `_sick` with a
+status, `_dead` fainted, `_null` none (TRN-019's states). The player's
+come in as the battle begins, in a wild battle too, and again as the
+player chooses, their balls as they are then; they go once the player
+has chosen. A trainer's come and go with them; a wild foe's are never
+seen. Each slides in 0.2 s from its side's edge, a whole pixel at a
+time.
+
+- **Given** a wild battle, a fine Plainmon, a poisoned one and a fainted
+  one, **when** it opens, **then** the player's window from x -93, at
+  -46 0.1 s later, at (0, 173) 0.2 s later, under the box; its balls
+  normal, sick, dead, then three null; the foe's unseen. Chosen, back to
+  -93 in 0.2 s; choosing again, in again, a newly burned one's ball sick.
+- **Given** a trainer's battle, **then** its window from x 320, at
+  (227, 48) 0.2 s later; out with the player's.
+
+Tests: `tests/studio/battle_balls_look_test.gd::test_the_player_s_come_with_the_first_words_in_a_wild_battle_too_and_go_once_chosen`,
+`tests/studio/battle_balls_look_test.gd::test_a_trainer_s_come_from_the_right_with_the_player_s`
+
+Why: As the reference's, where the team's info shows with the battle's
+first words and at each choice, and goes with the moves.

@@ -460,3 +460,18 @@ func test_a_screen_freed_as_a_switch_is_offered_lets_its_battle_go() -> void:
 	_world.root = Node2D.new()
 	add_child(_world.root)
 	assert_object(kept.get_ref()).is_null()
+
+
+func test_the_party_balls_are_drawn_again_at_each_choice() -> void:
+	var battle := _world.battle([_world.make(&"plainmon")], [_world.make(&"flamon")])
+	battle.setup.trainers.append(WgTrainer.new())
+	var screen := _world.screens.open(&"battle", {"battle": battle}) as WgBattleScreen
+	var balls := screen.get_node(^"PartyBalls") as WgBattlePartyBalls
+	ScreenTrainer.balls(screen, true)
+	await await_idle_frame()
+	assert_str(balls.drawn[0][0]).is_equal("fine")
+	ScreenTrainer.balls(screen, false)
+	battle.sides[0][0].status = &"poison"
+	ScreenTrainer.balls(screen, true)
+	await await_idle_frame()
+	assert_str(balls.drawn[0][0]).is_equal("status")

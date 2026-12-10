@@ -8,8 +8,9 @@
 ## on Studio's target bars, the arrow swaying beside the chosen one,
 ## nothing said meanwhile ("What will {pokemon} do?" is not). Its pictures
 ## come from the look's `interface_folder` (`WgStudioLookConfig`). An
-## ability's or an item's banner is the reference's, by its Pokémon's place.
-## The ball and the trainers are still the engine's (step 9 goes on).
+## ability's or an item's banner is the reference's, by its Pokémon's place;
+## the party balls too. The ball and the trainers are still the engine's
+## (step 9 goes on).
 class_name WgStudioBattleScreen
 extends WgBattleScreen
 
@@ -19,6 +20,7 @@ const _Bar := preload("res://addons/wildgrass/studio/look/studio_battle_bar.gd")
 const _Choices := preload("res://addons/wildgrass/studio/look/studio_battle_choices.gd")
 const _Description := preload("res://addons/wildgrass/studio/look/studio_battle_description.gd")
 const _Banner := preload("res://addons/wildgrass/studio/look/studio_battle_banner.gd")
+const _PartyBalls := preload("res://addons/wildgrass/studio/look/studio_battle_party_balls.gd")
 
 ## The message window, the `message_box` skin cut by the reference's
 ## builder for it, across the bottom; its text 16 in and 10 down, two
@@ -78,6 +80,12 @@ const PICTURES: Array[String] = [
 	"battle/ability_bar_actor",
 	"battle/ability_bar_ally",
 	"battle/ability_bar_enemy",
+	"battle/ball_win_actor",
+	"battle/ball_win_enemy",
+	"battle/ball_normal",
+	"battle/ball_sick",
+	"battle/ball_dead",
+	"battle/ball_null",
 	"pokedex/key_short",
 	"skill_categories",
 ]
@@ -258,6 +266,11 @@ func _build() -> void:
 		made.setup(_frame, slot % 2 == 1)
 		add_child(made)
 		move_child(made, at)
+	var balls := _PartyBalls.new()
+	balls.name = "PartyBalls"
+	balls.setup(_frame)
+	add_child(balls)
+	move_child(balls, get_node(box).get_index())
 	_Description.build(self)
 
 
