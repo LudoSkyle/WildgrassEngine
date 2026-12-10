@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 # map as the reference's, by its id: the first games' wild one, its second
 # and fourth games' with their own sheet, its third and fourth games' map
 # split in lines, their caves' pictures going black, the sea's map
-# waving; the first games'
+# waving, the fifth generation's pinched then zoomed; the first games'
 # trainer one,
 # the sixth generation's; an id it does not know, its kind's default.
 
@@ -13,6 +13,7 @@ const StudioBattleLook := preload("res://tests/support/studio_battle_look.gd")
 const Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const StudioMaps := preload("res://addons/wildgrass/studio/studio_maps.gd")
 const Sea := preload("res://addons/wildgrass/studio/look/studio_transition_sea.gd")
+const Pinch := preload("res://addons/wildgrass/studio/look/studio_transition_pinch.gd")
 const SCENE := "res://addons/wildgrass/studio/look/studio_battle_transition.tscn"
 
 var _world: World
@@ -94,6 +95,7 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 		[&"wild", 5],
 		[&"wild", 6],
 		[&"wild", 7],
+		[&"wild", 8],
 		[&"wild", 9],
 		[&"wild", 10],
 		[&"wild", 11],
@@ -116,6 +118,7 @@ func test_its_id_s_else_its_kind_s_default() -> void:
 			[&"heartgold_wild", 3.25],
 			[&"heartgold_cave_wild", 3.25],
 			[&"heartgold_sea_wild", 3.25],
+			[&"black_white_wild", 2.75],
 			[&"diamond_cave_wild", 2.75],
 			[&"ruby_cave_wild", 2.75],
 			[&"black_white_sea_wild", 3.25],
@@ -449,6 +452,42 @@ func test_diamond_s_sea_one_sways_its_picture_going_black_and_the_fifth_s_ripple
 		. is_equal([1, Sea.RIPPLE_SHADER])
 	)
 	fifth.close()
+
+
+func test_the_fifth_generation_s_wild_one_pinches_the_map_then_zooms_it() -> void:
+	var transition := _opened(&"wild", 8)
+	var pinch := transition.get_node(^"Pinch") as ColorRect
+	assert_int(pinch.get_index()).is_less(transition.get_node(transition.veil).get_index())
+	(
+		assert_array(
+			[pinch.size, pinch.mouse_filter, (pinch.material as ShaderMaterial).shader.code]
+		)
+		. is_equal([Vector2(320, 240), Control.MOUSE_FILTER_IGNORE, Pinch.PINCH_SHADER])
+	)
+	var drawn := func() -> Array:
+		var shown := []
+		for parameter: StringName in [&"radius", &"strength", &"fall", &"zoom"]:
+			shown.append(
+				snappedf((pinch.material as ShaderMaterial).get_shader_parameter(parameter), 0.0001)
+			)
+		return shown
+	transition.draw_at(1.4)
+	assert_bool(pinch.visible).is_false()
+	# Pinched in 0.6 s, then zoomed in 0.4 s; then black.
+	transition.draw_at(1.5 + 0.3)
+	assert_array([pinch.visible, drawn.call(), _veil(transition).a]).is_equal(
+		[true, [0.25, 0.75, 0.75, 1.0], 0.0]
+	)
+	transition.draw_at(1.5 + 0.8)
+	assert_array(drawn.call()).is_equal([0.5, 0.5, 1.0, 2.0])
+	transition.draw_at(1.5 + 1.0)
+	assert_array([drawn.call(), _veil(transition)]).is_equal(
+		[[0.5, 0.5, 1.0, 3.0], Color(0, 0, 0, 1)]
+	)
+	transition.draw_at(2.75)
+	assert_array(drawn.call()).is_equal([0.5, 0.5, 1.0, 3.0])
+	assert_array(Pinch.pinch_at(-0.1)).is_equal([0.0, 1.0, 0.5, 1.0])
+	transition.close()
 
 
 func test_the_first_games_trainer_one_goes_black_a_cell_at_a_time() -> void:
