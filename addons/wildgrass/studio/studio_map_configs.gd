@@ -163,6 +163,11 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/load/frame_save": "load/frame_save",
 	"interface/quest/quest_bg": "quest/quest_bg",
 	"transitions/spritesheets/rby_wild": "transitions/rby_wild",
+	"transitions/spritesheets/gold_wild": "transitions/gold_wild",
+	"transitions/spritesheets/crystal_wild": "transitions/crystal_wild",
+	"transitions/spritesheets/heartgold_soulsilver_wild": "transitions/heartgold_soulsilver_wild",
+	"transitions/spritesheets/heartgold_soulsilver_cave_wild":
+	"transitions/heartgold_soulsilver_cave_wild",
 	"transitions/black_out00": "transitions/black_out00",
 	"transitions/black_out01": "transitions/black_out01",
 	"transitions/black_out02": "transitions/black_out02",

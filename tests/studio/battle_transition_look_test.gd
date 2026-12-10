@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
 
 # Studio's transition into a battle (feature 33, step 9), drawn over the
-# map as the reference's: each kind's default until the reference's other
-# ids come, the first games' wild one and the sixth generation's trainer
-# one.
+# map as the reference's, by its id: the first games' wild one, its second
+# and fourth games' with their own sheet, the sixth generation's trainer
+# one; an id it does not know, its kind's default.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
 const StudioBattleLook := preload("res://tests/support/studio_battle_look.gd")
@@ -20,6 +20,16 @@ func before_test() -> void:
 	var folder := _world.sandbox.root + "graphics/interface/transitions/"
 	DirAccess.make_dir_recursive_absolute(folder)
 	Image.create(200, 45, false, Image.FORMAT_RGBA8).save_png(folder + "rby_wild.png")
+	# Each sheet its own cells: 20 × 20, 40 × 30, 64 × 48, 80 × 60.
+	for sheet: Array in [
+		["gold_wild", 200, 60],
+		["crystal_wild", 400, 90],
+		["heartgold_soulsilver_wild", 640, 144],
+		["heartgold_soulsilver_cave_wild", 800, 180],
+	]:
+		Image.create(sheet[1], sheet[2], false, Image.FORMAT_RGBA8).save_png(
+			folder + sheet[0] + ".png"
+		)
 	for step in 6:
 		Image.create(32, 32 + step, false, Image.FORMAT_RGBA8).save_png(
 			folder + "black_out%02d.png" % step
@@ -51,20 +61,71 @@ func _veil(transition: WgBattleTransition) -> Color:
 	return Color(veil.color, veil.color.a * veil.modulate.a)
 
 
-func test_each_kind_s_default_whatever_its_id() -> void:
+func test_its_id_s_else_its_kind_s_default() -> void:
 	var styles := []
-	for chosen: Array in [[&"wild", 0], [&"wild", 4], [&"trainer", 0], [&"trainer", 4]]:
+	for chosen: Array in [
+		[&"wild", 0],
+		[&"wild", 1],
+		[&"wild", 2],
+		[&"wild", 5],
+		[&"wild", 6],
+		[&"wild", 99],
+		[&"trainer", 0],
+		[&"trainer", 99],
+	]:
 		var transition := _opened(chosen[0], chosen[1])
 		styles.append([transition.style(), transition.length()])
 		transition.close()
 	assert_array(styles).is_equal(
 		[
 			[&"first_wild", 2.25],
+			[&"gold_wild", 2.75],
+			[&"crystal_wild", 2.25],
+			[&"heartgold_wild", 3.25],
+			[&"heartgold_cave_wild", 3.25],
 			[&"first_wild", 2.25],
 			[&"sixth_trainer", 1.2],
 			[&"sixth_trainer", 1.2]
 		]
 	)
+
+
+func test_its_second_and_fourth_games_wild_ones_play_their_own_sheet() -> void:
+	var sheets := []
+	for chosen: Array in [
+		[1, "gold_wild"],
+		[2, "crystal_wild"],
+		[5, "heartgold_soulsilver_wild"],
+		[6, "heartgold_soulsilver_cave_wild"],
+	]:
+		var transition := _opened(&"wild", chosen[0])
+		var sheet := transition.get_node(^"Sheet") as TextureRect
+		assert_object((sheet.texture as AtlasTexture).atlas).is_same(
+			_picture("transitions/" + chosen[1])
+		)
+		sheets.append([sheet.position, sheet.size])
+		transition.close()
+	# The screen's width, in its middle.
+	(
+		assert_array(sheets)
+		. is_equal(
+			[
+				[Vector2(0, -40), Vector2(320, 320)],
+				[Vector2(0, 0), Vector2(320, 240)],
+				[Vector2(0, 0), Vector2(320, 240)],
+				[Vector2(0, 0), Vector2(320, 240)],
+			]
+		)
+	)
+	# The fourth games' cells in 1.5 s: half of them 0.75 s in, then black.
+	var fourth := _opened(&"wild", 5)
+	fourth.draw_at(1.5 + 0.75)
+	var region := ((fourth.get_node(^"Sheet") as TextureRect).texture as AtlasTexture).region
+	assert_that(region).is_equal(Rect2(320, 48, 64, 48))
+	assert_float(_veil(fourth).a).is_equal(0.0)
+	fourth.draw_at(3.0)
+	assert_that(_veil(fourth)).is_equal(Color(0, 0, 0, 1))
+	fourth.close()
 
 
 func test_the_first_games_wild_one_flashes_then_its_sheet_then_black() -> void:
@@ -171,6 +232,10 @@ func test_its_pictures_are_read_as_the_game_starts() -> void:
 	var keys := look.built.keys()
 	for picture_name: String in [
 		"rby_wild",
+		"gold_wild",
+		"crystal_wild",
+		"heartgold_soulsilver_wild",
+		"heartgold_soulsilver_cave_wild",
 		"black_out00",
 		"black_out01",
 		"black_out02",
@@ -195,7 +260,16 @@ func test_its_pictures_are_read_as_the_game_starts() -> void:
 func test_the_importer_copies_the_transitions_pictures() -> void:
 	var sample := _world.sandbox.root + "graphics/transitions/"
 	DirAccess.make_dir_recursive_absolute(sample + "spritesheets")
-	Image.create(400, 90, false, Image.FORMAT_RGBA8).save_png(sample + "spritesheets/rby_wild.png")
+	for sheet: String in [
+		"rby_wild",
+		"gold_wild",
+		"crystal_wild",
+		"heartgold_soulsilver_wild",
+		"heartgold_soulsilver_cave_wild",
+	]:
+		Image.create(400, 90, false, Image.FORMAT_RGBA8).save_png(
+			sample + "spritesheets/" + sheet + ".png"
+		)
 	for step in 6:
 		Image.create(32, 32, false, Image.FORMAT_RGBA8).save_png(
 			sample + "black_out%02d.png" % step
@@ -215,6 +289,10 @@ func test_the_importer_copies_the_transitions_pictures() -> void:
 		. contains_exactly_in_any_order(
 			[
 				"rby_wild.png",
+				"gold_wild.png",
+				"crystal_wild.png",
+				"heartgold_soulsilver_wild.png",
+				"heartgold_soulsilver_cave_wild.png",
 				"black_out00.png",
 				"black_out01.png",
 				"black_out02.png",

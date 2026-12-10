@@ -1267,19 +1267,28 @@ going out.
 
 ### SSC-101 The transition into a battle is the reference's, chosen by variable 31
 
-Drawn over the map; its id is Studio's variable 31 (BTL-097). Until the
-reference's other ids come, each kind plays its default, whatever the
-id, as the reference does for an id it does not know. A wild battle's default is the first games': six flashes in
-1.5 s, white then black, each at most 180 of 255; then the picture sheet
-`transitions/rby_wild` (10 × 3 cells) over the whole screen, its cells
-in reading order in 0.5 s; then black 0.25 s. A trainer's is the sixth
+Drawn over the map; its id is Studio's variable 31 (BTL-097), each kind
+its own ids; an id it does not know plays its kind's default, as the
+reference's (a trainer's: the sixth generation's until the first games'
+trainer one comes). A wild battle's default, id 0, is the first games':
+six flashes in 1.5 s, white then black, each at most 180 of 255; then
+the picture sheet `transitions/rby_wild` (10 × 3 cells) the screen's
+width, in its middle, its cells in reading order in 0.5 s; then black
+0.25 s. Ids 1, 2, 5 and 6 are the same with their own sheet and time:
+`gold_wild` 1 s, `crystal_wild` 0.5 s, `heartgold_soulsilver_wild` and
+`heartgold_soulsilver_cave_wild` 1.5 s. A trainer's, id 0, is the sixth
 generation's: in 1.2 s, the screen goes black in 10 × 8 tiles, a column
 at a time from the right, each through `transitions/black_out05` to
 `00`. It stays black; the battle screen opens over it. Its pictures are
 read as the game starts; the import copies them from `graphics/transitions/`.
 
-- **Given** a wild battle or a trainer's, its id 0 or 4, **then** its
-  kind's default.
+- **Given** a wild battle, its id 0, 1, 2, 5, 6 or 99, **then** the
+  first games' 2.25 s, the second games' 2.75 s, Crystal's 2.25 s, the
+  fourth games' and their cave's 3.25 s, the first games'; a trainer's,
+  0 or 99, the sixth generation's.
+- **Given** ids 1, 2, 5 and 6, **then** each its sheet, the screen's
+  width, in its middle (a sheet of cells 20 × 20 from y −40); the fourth
+  games' cell 15 of 30 0.75 s into its cells, black once they end.
 - **Given** a wild battle, **when** its transition plays, **then** white
   0.125 s in, black 0.375 s in, none between; the sheet's cells in
   order, then black at 2 s, done at 2.25 s.
@@ -1288,10 +1297,11 @@ read as the game starts; the import copies them from `graphics/transitions/`.
   a hair short of its end.
 - **Given** its pictures missing, **then** it still ends black.
 - **Given** a Studio project, **when** the look is imported, **then**
-  its eleven transition pictures copied (the VS's four with them), and the `battle` config's
+  its fifteen transition pictures copied (the VS's four with them), and the `battle` config's
   `transition_variable` is `variable_31`.
 
-Tests: `tests/studio/battle_transition_look_test.gd::test_each_kind_s_default_whatever_its_id`,
+Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind_s_default`,
+`tests/studio/battle_transition_look_test.gd::test_its_second_and_fourth_games_wild_ones_play_their_own_sheet`,
 `tests/studio/battle_transition_look_test.gd::test_the_first_games_wild_one_flashes_then_its_sheet_then_black`,
 `tests/studio/battle_transition_look_test.gd::test_the_sixth_generation_s_trainer_one_goes_black_in_tiles_from_the_right`,
 `tests/studio/battle_transition_look_test.gd::test_it_is_black_at_its_end_its_time_drifted_or_not`,
@@ -1301,8 +1311,7 @@ Tests: `tests/studio/battle_transition_look_test.gd::test_each_kind_s_default_wh
 `tests/studio/battle_transition_look_test.gd::test_the_importer_copies_the_transitions_pictures`,
 `tests/studio/maps_data_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
 
-Why: As the reference's two defaults. Its other 23 come with the rest
-of step 9; the screen's own opening is BTL-098's, a trainer's VS
+Why: As the reference's. Its other 19 come with the rest of step 9; the screen's own opening is BTL-098's, a trainer's VS
 BTL-100's and SSC-103's.
 
 ### SSC-102 The player's picture in battle is the reference's: actor 1's battler, else its appearance set
