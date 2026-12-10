@@ -37,7 +37,8 @@ const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
 ## Jumps ledges.
 @export var jumps := true
 ## Swims: steps onto water (the tile data `water`) and never off it, but
-## onto a ledge it jumps (feature 36). The player while surfing.
+## onto a ledge it jumps (feature 36). The player while surfing. No shadow
+## shows under a swimmer.
 @export var swims := false
 ## Slides on ice.
 @export var slides := true
@@ -83,6 +84,13 @@ const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
 var look_offset := Vector2.ZERO:
 	set(value):
 		look_offset = value
+		if is_node_ready():
+			_lift()
+## Moves what it shows too, added to `look_offset`, in game pixels: the
+## ride's bob (feature 36), never saved.
+var bob_offset := Vector2.ZERO:
+	set(value):
+		bob_offset = value
 		if is_node_ready():
 			_lift()
 ## Moves its shadow, in game pixels.
@@ -429,7 +437,7 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 	walkers.hold(self, landing, next_level)
 	if slides and tiles.data(landing, &"ice") == true:
 		is_sliding = true
-	if is_jumping and _shadow != null and shadow_shown:
+	if is_jumping and _shadow != null and shadow_shown and not swims:
 		_shadow.show()
 	step_started.emit(_cell, landing)
 	return true
@@ -563,7 +571,7 @@ func jump_by(offset: Vector2i, seconds: float, height := 0.0) -> bool:
 	_to_cell = landing
 	_to_level = level
 	walkers.hold(self, landing, level)
-	if _shadow != null and shadow_shown:
+	if _shadow != null and shadow_shown and not swims:
 		_shadow.show()
 	step_started.emit(_cell, landing)
 	return true
@@ -631,7 +639,7 @@ func _lift() -> void:
 				* _progress
 				* (1.0 - _progress)
 			)
-		_sprite.position = _sprite_rest + look_offset - Vector2(0.0, height)
+		_sprite.position = _sprite_rest + look_offset + bob_offset - Vector2(0.0, height)
 	if _shadow != null:
 		if _shadow is Node2D:
 			(_shadow as Node2D).position = _shadow_rest + shadow_offset

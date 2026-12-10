@@ -221,3 +221,103 @@ Tests: `tests/ride/ride_test.gd::test_the_ride_command_changes_the_ride`
   `bumped` is sent; another walker bumps as before.
 
 Tests: `tests/walking/walker_test.gd::test_the_bump_hook_takes_the_traveller_s_bump_only_and_once_a_push`
+
+## How the player rides
+
+### RID-019 Riding, the player goes at its ride's pace and never runs
+
+The `ride` config's `paces` answer the `step_pace` filter hook for the
+player only; `can_run` says no while it rides. A ride the config leaves
+out walks.
+
+- **Given** the player surfing, **when** its pace is asked, running or
+  not, **then** it is the surf's 7.5 cells a second; another walker keeps
+  its own, and may run.
+- **Given** the player on the bike, **then** 15; the bike left out of
+  `paces`, the walk's.
+
+Tests: `tests/ride/ride_look_test.gd::test_riding_the_player_goes_at_its_ride_s_pace_and_never_runs`
+
+### RID-020 Riding, the player holds its ride's time before a step
+
+The `hold_seconds` filter hook gives the player input's hold before a step
+(a shorter tap only turns); the ride answers with its config's
+`hold_seconds`.
+
+- **Given** the player surfing, then on the bike, **when** the hold is
+  asked, **then** 0.1, then 0.083; a ride left out keeps the movement's.
+- **Given** the player on the bike holding a direction 0.09 s, **when** it
+  advances, **then** it steps, never running, though the walk's hold is
+  0.12.
+
+Tests: `tests/ride/ride_look_test.gd::test_riding_the_player_holds_its_ride_s_time_before_a_step`,
+`tests/ride/ride_look_test.gd::test_the_input_asks_the_hold_and_the_run_of_the_ride`
+
+### RID-021 The surfing player bobs, but not stepping ashore
+
+The surfing player's picture moves by `surf_bob`, one value every
+`bob_seconds`, as the reference's mount rocks. Not while the way ashore is
+open, nor on foot.
+
+- **Given** the player on foot, **then** it does not move.
+- **Given** it surfing, **when** time passes, **then** it is lifted by
+  each value in turn.
+- **Given** it stepping ashore, **then** it is still.
+
+Tests: `tests/ride/ride_look_test.gd::test_the_surfing_player_bobs_but_not_stepping_ashore_and_on_foot_is_still`
+
+### RID-022 No shadow shows under a swimmer
+
+- **Given** a swimmer jumping in place, then a ledge in the water, **when**
+  it is in the air, **then** its shadow stays hidden; on foot, a jump shows
+  it.
+
+Tests: `tests/ride/ride_look_test.gd::test_no_shadow_shows_under_a_swimmer_jumping_a_ledge`
+
+### RID-023 The followers hide while riding
+
+As the reference, nothing follows a player surfing or on a bike; on foot
+again, they are back behind it.
+
+- **Given** a follower beside the player, **when** the player gets on the
+  bike, **then** the line is off the map; off the bike, back beside it.
+
+Tests: `tests/ride/ride_look_test.gd::test_the_followers_hide_while_riding_and_show_again_on_foot`
+
+### RID-024 The look shows the ride's sheet, standing its stop one
+
+The player's look state is the ride's while it moves, `<ride>_stop` while
+it stands. A missing `_stop` sheet falls back to the ride's (the surf has
+none in the reference), a missing ride's to the walk's.
+
+- **Given** a look with `surf`, `bike`, `acro_bike` and `acro_bike_stop`,
+  **when** the player surfs, stands on the bike, stands on the Acro Bike,
+  steps on it, then gets off, **then** the sheets shown are `surf`,
+  `bike`, `acro_bike_stop`, `acro_bike`, `walk`.
+
+Tests: `tests/ride/ride_look_test.gd::test_the_look_shows_the_ride_s_sheet_a_bike_standing_its_stop_one`
+
+### RID-025 A ride's music plays instead of each map's until it ends
+
+The audio's `map_role` is the ride: the config's `surf`, `bike` or
+`acro_bike` sound plays instead of each map's music, on each arrival too
+(the reference keeps it across warps). A role with no music the engine
+can play leaves the map's.
+
+**Why** the map's music then, where the reference plays nothing: a game
+with no ride music keeps its map's, as the owner chose.
+
+- **Given** the surf role set on a map, **when** the player warps, **then**
+  the surf music goes on; cleared, the map's plays.
+- **Given** the bike role with a missing sound, **then** each map plays
+  its own.
+- **Given** the role cleared on a map that keeps the music playing,
+  **then** the music under the role comes back: the last map's own.
+
+- **Given** the player surfing, on foot, then on the bike, **then** the
+  audio's `map_role` is `surf`, empty, then `bike`.
+
+Tests: `tests/ride/ride_look_test.gd::test_the_ride_s_music_role_follows_the_ride`,
+`tests/audio/places_test.gd::test_a_role_s_music_plays_instead_of_each_map_s_until_it_is_cleared`,
+`tests/audio/places_test.gd::test_a_role_with_no_music_the_engine_plays_leaves_the_map_s`,
+`tests/audio/places_test.gd::test_a_role_cleared_on_a_map_keeping_the_music_gives_back_the_one_under`

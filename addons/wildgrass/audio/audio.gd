@@ -32,6 +32,18 @@ var voices: Array[AudioStreamPlayer] = []
 ## The music battles play, as a list set it: `name`, `volume`, `pitch`;
 ## empty: the config's. Kept by the save.
 var battle_music: Dictionary = {}
+## A role of the config's `sounds` whose music plays instead of each map's
+## while it is set: the player's ride (`surf`, `bike`, `acro_bike`; feature
+## 36), as it changes and on each arrival. A role with no sound the engine
+## can play leaves the map's. Empty: the map's again.
+var map_role: StringName = &"":
+	set(value):
+		if value == map_role:
+			return
+		if map_role.is_empty() and _maps != null and music != null:
+			_role_under = music_name()
+		map_role = value
+		_play_map_music(value.is_empty())
 
 var _paths: _Paths
 var _config: _ConfigRegistry
@@ -52,6 +64,9 @@ var _dialogue: WgDialogueService
 var _items: WgItemsService
 var _traveller: WgWalker
 var _bump_left := 0.0
+## The music playing when `map_role` was set: back once it is cleared on a
+## map that keeps the music playing.
+var _role_under: StringName = &""
 
 
 func _init(
@@ -121,10 +136,34 @@ func _on_map_changed(map: WgMap) -> void:
 	_watch_traveller()
 	if map == null:
 		return
-	if not (map.music.is_empty() and map.keep_music):
-		play_music(map.music)
+	if not map.music.is_empty():
+		_role_under = map.music
+	_play_map_music()
 	if not (map.ambience.is_empty() and map.keep_ambience):
 		play_ambience(map.ambience)
+
+
+## The music of `map_role` if it has one the engine plays, else the current
+## map's; a map keeping the music playing keeps it, but the role just
+## `cleared` gives back the one under it.
+func _play_map_music(cleared := false) -> void:
+	var map := _maps.current if _maps != null else null
+	if not map_role.is_empty():
+		var sound: Dictionary = config().sounds.get(str(map_role), {})
+		var sound_name := StringName(str(sound.get("name", "")))
+		if not sound_name.is_empty() and _stream(&"music", sound_name, true) != null:
+			play_music(
+				sound_name,
+				float(sound.get("volume", 100)) / 100.0,
+				float(sound.get("pitch", 100)) / 100.0
+			)
+			return
+	if map == null:
+		return
+	if not map.music.is_empty() or not map.keep_music:
+		play_music(map.music)
+	elif cleared:
+		play_music(_role_under)
 
 
 func _on_traveller_arrived(_direction: Vector2i, _point: Node2D) -> void:

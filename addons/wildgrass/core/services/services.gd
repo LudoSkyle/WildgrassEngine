@@ -190,6 +190,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	ride.start_common = events.start_common
 	ride.story = story
 	events.ride = ride
+	ride.changed.connect(followers.put_back.unbind(1))
+	player_look.ride = ride
 	grass = make(&"grass", WgGrassService, [hooks, walkers, tiles])
 	footprints = make(&"footprints", WgFootprintsService, [paths, config, maps, walkers, tiles])
 	reflections = make(&"reflections", WgReflectionsService, [config, walkers, tiles])
@@ -200,6 +202,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	events.audio = audio
 	particles.audio = audio
 	audio.follow(maps)
+	ride.audio = audio
 	story.add_tags(dialogue)
 	bag.add_tags(dialogue, screens)
 	save = make(&"save", WgSaveService, [paths, log, config, hooks])

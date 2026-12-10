@@ -9,9 +9,12 @@ extends Resource
 @export var girl: Dictionary[StringName, Texture2D] = {}
 
 
-## The sheet of `state` for a girl or a boy; its walk's if it has none.
+## The sheet of `state` for a girl or a boy; a `_stop` state with none, its
+## moving one's (`bike` for `bike_stop`); else its walk's.
 func sheet(girl_played: bool, state: StringName) -> Texture2D:
 	var sheets := girl if girl_played else boy
+	if not sheets.has(state) and String(state).ends_with("_stop"):
+		state = StringName(String(state).trim_suffix("_stop"))
 	return sheets.get(state, sheets.get(&"walk"))
 
 
