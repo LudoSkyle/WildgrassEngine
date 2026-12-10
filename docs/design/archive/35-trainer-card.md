@@ -1,6 +1,6 @@
 # Feature 35 — The trainer card and badges
 
-Status: proposed, waiting for Ludovic's agreement.
+Status: agreed (Ludovic, 10/12); implemented. Studio's card is built from the reference's code: its places wait for Studio's pictures.
 
 The player's own card, opened from the pause menu: who they are, since
 when, how long they have played, their money and their badges. Badges are

@@ -57,6 +57,7 @@ A story value named `badges` (`badges >= 3`) is your own, set with `Wildgrass.st
 | Field | Default | Meaning |
 |---|---|---|
 | `badges` | `["badge_1", …, "badge_8"]` | the badges a player can win, in a card's order |
+| `card_condition` | `""` | the pause menu's trainer card entry shows while it holds (see [Show the trainer card](Show-the-trainer-card)) |
 
 ## The badges in code
 
@@ -84,3 +85,4 @@ Give a badge from an event or your code, then save: the save card shows 1 badge.
 - [Set story flags](Set-story-flags): conditions and their terms.
 - [Save the game](Save-the-game): what the save cards show.
 - [Tune battles](Tune-battles): the money lost by the badges.
+- [Show the trainer card](Show-the-trainer-card): the badges' pictures on the card.

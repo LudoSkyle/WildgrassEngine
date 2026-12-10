@@ -74,6 +74,14 @@ func apply() -> void:
 		sprite.sheet = wanted
 
 
+## The trainer card's picture of the one played: the look's `card`; null
+## without one.
+func card_picture() -> Texture2D:
+	if look == null:
+		return null
+	return look.own_sheet(bool(_trainer.girl) if _trainer != null else false, &"card")
+
+
 ## The `save_summary` hook: a game's card shows the player's sheet as it
 ## walks (a sheet a list set while it shows), its path; none: "".
 func save_summary(summary: Dictionary, _slot: int) -> Dictionary:

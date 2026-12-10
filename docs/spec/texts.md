@@ -196,7 +196,9 @@ no Studio line is the game's to give, in a Studio project too.
 
 A text may hold placeholders, filled when shown: `{item}`, `{count}`,
 `{slot}`, `{place}`, `{time}`, `{name}`, `{dex}`, `{seen}`, `{caught}`,
-`{height}`, `{weight}`, `{key:action}`, `{player}` (the trainer's name);
+`{height}`, `{weight}`, `{key:action}`, `{player}` (the trainer's name),
+`{id}`, `{money}`, `{badges}`, `{day}`, `{month}`, `{year}` (the trainer
+card);
 the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 `{missing}`.
 
@@ -238,6 +240,21 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.menu.debug` | Debug | — |
 | `wg.menu.exit` | Exit | `9000:26` |
 | `wg.menu.pokemon` | Pokémon | `100014:0` |
+| `wg.menu.trainer_card` | {player} (the trainer card's entry) | — (Studio's menu writes the name) |
+
+**Trainer card**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.card.id` | ID No. {id} (`{id}`: five digits) | — |
+| `wg.card.money` | Money: {money} | — |
+| `wg.card.badges` | Badges: {badges} | — |
+| `wg.card.time` | Time: {time} (`{time}`: `h:mm`) | — |
+| `wg.card.started` | Started on {day}/{month}/{year} | — |
+| `wg.card.started_word` | Adventure started on: (Studio's card) | `100034:14` |
+| `wg.card.id_word` | ID No.: (Studio's card) | `100034:2` |
+| `wg.card.time_separator` | : (between the hours and the minutes of Studio's card) | `100025:6` |
+| `wg.card.key_quit` | : quit (Studio's card) | `9000:115` |
 
 **Party screen**
 

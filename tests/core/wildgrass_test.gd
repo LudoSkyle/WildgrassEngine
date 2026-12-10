@@ -129,7 +129,10 @@ func test_the_autoload_provides_every_service() -> void:
 	)
 	# The tests run in a debug build: the Debug entry shows.
 	assert_array(engine.menu.entries()).is_equal(
-		[&"pokedex", &"pokemon", &"bag", &"options", &"save", &"debug", &"exit"]
+		[&"pokedex", &"pokemon", &"bag", &"trainer_card", &"options", &"save", &"debug", &"exit"]
+	)
+	assert_str(engine.screens.scene_path(&"trainer_card")).is_equal(
+		"res://addons/wildgrass/party/trainer_card_screen.tscn"
 	)
 	assert_bool(engine.config.is_registered(&"debug")).is_true()
 	assert_str(engine.screens.scene_path(&"debug")).is_equal(
@@ -210,6 +213,37 @@ func test_a_window_chosen_in_godot_s_settings_stands_unless_a_display_config_is_
 	var applied := (engine.display as RecordingDisplay).applied
 	assert_array(applied).has_size(1)
 	assert_int(applied[0].window_scale).is_equal(3)
+
+
+func test_the_trainer_card_entry_shows_while_the_trainer_config_s_condition_holds() -> void:
+	_sandbox.write_json("config/trainer.json", {"card_condition": "card_given"})
+	var engine := _start_engine()
+	var shown := func() -> Array:
+		return engine.menu.shown().map(func(entry: Dictionary) -> StringName: return entry["id"])
+	assert_array(shown.call()).not_contains([&"trainer_card"])
+	engine.story.set_flag(&"card_given")
+	assert_array(shown.call()).contains([&"trainer_card"])
+
+
+func test_the_trainer_card_entry_opens_the_card_then_comes_back_to_the_menu() -> void:
+	var engine := _start_engine()
+	add_child(engine)
+	var entry := {}
+	for shown: Dictionary in engine.menu.shown():
+		if shown["id"] == &"trainer_card":
+			entry = shown
+	var done := [null]
+	var run := func() -> void: done[0] = await (entry["callable"] as Callable).call()
+	run.call()
+	var card := engine.screens.top()
+	assert_object(card).is_instanceof(WgTrainerCardScreen)
+	assert_object(done[0]).is_null()
+	card.close()
+	await await_idle_frame()
+	assert_object(engine.screens.top()).is_null()
+	# False: back to the menu.
+	assert_that(done[0]).is_equal(false)
+	remove_child(engine)
 
 
 func test_game_time_advances_with_frames() -> void:
@@ -483,6 +517,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgTitleScreen",
 			"WgTitleService",
 			"WgTrainer",
+			"WgTrainerCardScreen",
 			"WgTrainerConfig",
 			"WgTrainerService",
 			"WgTransition",
