@@ -1,5 +1,6 @@
 ## The banner of an ability or a held item (feature 33, step 6), by its
-## Pokémon's place: a `WgBattleBanner` for each place, as the reference's.
+## Pokémon's place: a `WgBattleBanner` for each place's ability and one for
+## its item, as the reference's, the one shown last over the other.
 ## It slides in from the nearer edge of the screen in 0.1 s, stays 1.2 s
 ## and slides back in 0.1 s, as the reference's, with the `ability` sound
 ## (the reference's `effect_activation_se`). The battle doesn't wait for
@@ -12,31 +13,34 @@ const SLIDE := 0.1
 const STAY := 1.2
 
 
-## Hides each place's banner; in a double, each at its `double_banners`
+## Hides each place's banners; in a double, each at its `double_banners`
 ## place.
 static func setup(screen: WgBattleScreen) -> void:
-	for slot in screen.banners.size():
-		var banner := screen.get_node_or_null(screen.banners[slot]) as Control
-		if banner == null:
-			continue
-		banner.visible = false
-		if screen.battle.setup.double and slot < screen.double_banners.size():
-			banner.position = screen.double_banners[slot]
+	for paths: Array[NodePath] in [screen.banners, screen.item_banners]:
+		for slot in paths.size():
+			var banner := screen.get_node_or_null(paths[slot]) as Control
+			if banner == null:
+				continue
+			banner.visible = false
+			if screen.battle.setup.double and slot < screen.double_banners.size():
+				banner.position = screen.double_banners[slot]
 
 
 ## Shows `event`'s banner (`ability` or `item`) from now, by its Pokémon's
-## place (its side's first one if it stands on none); one up already
-## starts again.
+## place (its side's first one if it stands on none), over the place's
+## other; one up already starts again.
 static func show(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 	var slot := screen._shown.find(event.battler)
 	if slot < 0:
 		slot = event.battler.side
 	screen._sound(&"ability")
-	if slot >= screen.banners.size():
-		return
-	var banner := screen.get_node_or_null(screen.banners[slot]) as WgBattleBanner
+	var item := event.kind == &"item"
+	var banner := _at(screen, screen.item_banners if item else screen.banners, slot)
 	if banner == null:
 		return
+	var other := _at(screen, screen.banners if item else screen.item_banners, slot)
+	if other != null and other.get_index() > banner.get_index():
+		banner.get_parent().move_child(banner, other.get_index())
 	banner.write(event.battler, _name_of(screen, event))
 	if not banner.has_meta(&"rest"):
 		banner.set_meta(&"rest", banner.position.x)
@@ -50,10 +54,17 @@ static func show(screen: WgBattleScreen, event: WgBattleEvent) -> void:
 
 ## Moves each banner up to the screen's clock; hides one whose time is over.
 static func update(screen: WgBattleScreen) -> void:
-	for path in screen.banners:
+	for path in screen.banners + screen.item_banners:
 		var banner := screen.get_node_or_null(path) as WgBattleBanner
 		if banner != null and banner.visible and banner.has_meta(&"since"):
 			_place(screen, banner)
+
+
+## The banner of `paths` at `slot`, if there is one.
+static func _at(screen: WgBattleScreen, paths: Array[NodePath], slot: int) -> WgBattleBanner:
+	if slot >= paths.size():
+		return null
+	return screen.get_node_or_null(paths[slot]) as WgBattleBanner
 
 
 static func _place(screen: WgBattleScreen, banner: WgBattleBanner) -> void:

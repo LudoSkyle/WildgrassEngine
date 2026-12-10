@@ -42,18 +42,19 @@ func _event(screen: WgBattleScreen, kind: StringName, side: int, what: StringNam
 	return event
 
 
-func _banner(screen: WgBattleScreen, side: int) -> Control:
-	return screen.get_node(screen.banners[side]) as Control
+func _banner(screen: WgBattleScreen, side: int, item := false) -> Control:
+	return screen.get_node((screen.item_banners if item else screen.banners)[side]) as Control
 
 
-func _text(screen: WgBattleScreen, side: int) -> String:
-	return (_banner(screen, side).get_node(^"Text") as Label).text
+func _text(screen: WgBattleScreen, side: int, item := false) -> String:
+	return (_banner(screen, side, item).get_node(^"Text") as Label).text
 
 
 func test_hidden_until_shown() -> void:
 	var screen := _screen()
 	for side in 2:
 		assert_bool(_banner(screen, side).visible).is_false()
+		assert_bool(_banner(screen, side, true).visible).is_false()
 
 
 func test_an_ability_slides_in_stays_and_slides_out_with_its_sound() -> void:
@@ -98,7 +99,9 @@ func test_a_foe_s_slides_in_from_the_left() -> void:
 func test_an_item_s_names_the_item_an_unknown_ability_its_symbol() -> void:
 	var screen := _screen()
 	Banner.show(screen, _event(screen, &"item", 0, &"potion"))
-	assert_str(_text(screen, 0)).is_equal("Plainmon\nPotion")
+	assert_str(_text(screen, 0, true)).is_equal("Plainmon\nPotion")
+	assert_bool(_banner(screen, 0, true).visible).is_true()
+	assert_bool(_banner(screen, 0).visible).is_false()
 	Banner.show(screen, _event(screen, &"ability", 1, &"pressure"))
 	assert_str(_text(screen, 1)).is_equal("Flamon\npressure")
 
@@ -108,11 +111,36 @@ func test_shown_again_while_up_it_stays_its_full_time_again() -> void:
 	var banner := _banner(screen, 0)
 	Banner.show(screen, _event(screen, &"ability", 0, &"intimidate"))
 	_run(screen, 1.0)
-	Banner.show(screen, _event(screen, &"item", 0, &"potion"))
+	Banner.show(screen, _event(screen, &"ability", 0, &"intimidate"))
 	_run(screen, 1.3)
 	assert_bool(banner.visible).is_true()
 	_run(screen, 0.15)
 	assert_bool(banner.visible).is_false()
+
+
+func test_an_item_s_banner_over_the_ability_s_each_its_own_time() -> void:
+	var screen := _screen()
+	var ability := _banner(screen, 0)
+	var item := _banner(screen, 0, true)
+	# The item's under the ability's in the scene: shown last, it comes over.
+	screen.move_child(item, ability.get_index())
+	Banner.show(screen, _event(screen, &"ability", 0, &"intimidate"))
+	assert_int(ability.get_index()).is_greater(item.get_index())
+	_run(screen, 1.0)
+	Banner.show(screen, _event(screen, &"item", 0, &"potion"))
+	_run(screen, 0.1)
+	assert_array([ability.visible, item.visible]).is_equal([true, true])
+	assert_int(item.get_index()).is_greater(ability.get_index())
+	assert_array([_text(screen, 0), _text(screen, 0, true)]).is_equal(
+		["Plainmon\nIntimidate", "Plainmon\nPotion"]
+	)
+	_run(screen, 0.35)
+	assert_array([ability.visible, item.visible]).is_equal([false, true])
+	# The ability's again while the item's is up: over it.
+	Banner.show(screen, _event(screen, &"ability", 0, &"intimidate"))
+	assert_int(ability.get_index()).is_greater(item.get_index())
+	_run(screen, 1.0)
+	assert_array([ability.visible, item.visible]).is_equal([true, false])
 
 
 ## The battle screen of a double of a plainmon and an aquamon against a
@@ -141,7 +169,7 @@ func test_in_a_double_each_place_shows_its_own_the_player_s_from_the_left() -> v
 	Banner.show(screen, _event_of(&"ability", screen.battle.sides[0][1], &"intimidate"))
 	Banner.show(screen, _event_of(&"item", screen.battle.sides[1][0], &"potion"))
 	var own := screen.get_node(screen.banners[2]) as Control
-	var foe := screen.get_node(screen.banners[1]) as Control
+	var foe := screen.get_node(screen.item_banners[1]) as Control
 	assert_float(own.position.x).is_equal(-own.size.x)
 	assert_float(foe.position.x).is_equal(screen.size.x)
 	assert_str((own.get_node(^"Text") as Label).text).is_equal("Aquamon\nIntimidate")
@@ -152,6 +180,14 @@ func test_in_a_double_each_place_shows_its_own_the_player_s_from_the_left() -> v
 	)
 	for slot: int in [0, 3]:
 		assert_bool((screen.get_node(screen.banners[slot]) as Control).visible).is_false()
+		assert_bool((screen.get_node(screen.item_banners[slot]) as Control).visible).is_false()
+	assert_bool((screen.get_node(screen.banners[1]) as Control).visible).is_false()
+	assert_bool((screen.get_node(screen.item_banners[2]) as Control).visible).is_false()
+	# Each item banner at its place too.
+	var places := []
+	for slot in 4:
+		places.append((screen.get_node(screen.item_banners[slot]) as Control).position)
+	assert_array(places).is_equal(screen.double_banners)
 	_run(screen, 1.4)
 	assert_bool(own.visible).is_false()
 	assert_float(own.position.x).is_equal(-own.size.x)
@@ -160,9 +196,12 @@ func test_in_a_double_each_place_shows_its_own_the_player_s_from_the_left() -> v
 func test_a_place_without_its_banner_only_sounds() -> void:
 	var screen := _double()
 	screen.banners.resize(2)
+	screen.item_banners.resize(2)
 	Banner.show(screen, _event_of(&"ability", screen.battle.sides[0][1], &"intimidate"))
-	assert_array(_world.fake_audio.played.slice(-1)).is_equal(["play ability"])
+	Banner.show(screen, _event_of(&"item", screen.battle.sides[0][1], &"potion"))
+	assert_array(_world.fake_audio.played.slice(-2)).is_equal(["play ability", "play ability"])
 	assert_bool((screen.get_node(^"OwnBanner2") as Control).visible).is_false()
+	assert_bool((screen.get_node(^"OwnItemBanner2") as Control).visible).is_false()
 	# A place's node that is no banner, or none: no banner either.
 	screen.banners.assign([^"OwnBanner", ^"FoeBanner", ^"Ball", ^"None"])
 	screen.double_banners.resize(2)

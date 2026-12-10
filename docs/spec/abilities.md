@@ -83,7 +83,9 @@ Tests: `tests/battle/abilities_items_test.gd::test_intimidate_after_the_words_se
 ### ABL-007 An ability's banner slides in by its Pokémon's place with the `ability` sound, and the battle goes on
 
 Its Pokémon's name and the ability's, on its place's banner (a
-`WgBattleBanner`), the side's first if it stands on none; from the edge
+`WgBattleBanner`), the side's first if it stands on none; a held item's
+on its place's item banner, the same way. Both may be up at once, each
+its own time, the one shown last over the other; from the edge
 of the screen nearer to it (in the engine's look, the player's from the
 right, the foe's from the left; in a double, the player's from the
 left); 0.1 s in, 1.2 s shown, 0.1 s out; shown again while up, it stays
@@ -98,6 +100,10 @@ banner only sounds.
   the first foe's item show, **then** each on its place's banner, the
   player's from the left, the foe's from the right, both seen at once;
   the others hidden. Without the second place's banner, only the sound.
+- **Given** the player's ability shown, **when** its item shows 1 s
+  later, **then** both are seen, the item's over the ability's; the
+  ability's goes 1.4 s after it came, the item's 1.4 s after its own;
+  the ability shown again while the item's is up comes over it.
 - **Given** a banner whose middle is right of the screen's, its left edge
   left of it, **then** it comes from the right edge, smoothly in the
   engine's look.
@@ -110,6 +116,7 @@ Tests: `tests/battle/battle_banner_test.gd::test_hidden_until_shown`,
 `tests/battle/battle_banner_test.gd::test_a_foe_s_slides_in_from_the_left`,
 `tests/battle/battle_banner_test.gd::test_an_item_s_names_the_item_an_unknown_ability_its_symbol`,
 `tests/battle/battle_banner_test.gd::test_shown_again_while_up_it_stays_its_full_time_again`,
+`tests/battle/battle_banner_test.gd::test_an_item_s_banner_over_the_ability_s_each_its_own_time`,
 `tests/battle/battle_banner_test.gd::test_intimidate_in_a_battle_played_shows_its_banner_and_the_battle_goes_on`
 
 ### ABL-008 An ability is named in the words by the game's name, else by its id

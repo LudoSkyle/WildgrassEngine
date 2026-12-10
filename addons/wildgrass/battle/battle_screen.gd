@@ -87,9 +87,13 @@ const SPARKLE_DOTS := 6
 @export var pictures: Array[NodePath] = [^"Own", ^"Foe", ^"Own2", ^"Foe2"]
 ## Each place's `WgBattleBar`, by slot.
 @export var bars: Array[NodePath] = [^"OwnBar", ^"FoeBar", ^"OwnBar2", ^"FoeBar2"]
-## Each place's `WgBattleBanner` of an ability or an item (step 6), by
-## slot, hidden until shown.
+## Each place's `WgBattleBanner` of an ability (step 6), by slot, hidden
+## until shown; and of a held item, at the same place, the one shown last
+## over the other.
 @export var banners: Array[NodePath] = [^"OwnBanner", ^"FoeBanner", ^"OwnBanner2", ^"FoeBanner2"]
+@export var item_banners: Array[NodePath] = [
+	^"OwnItemBanner", ^"FoeItemBanner", ^"OwnItemBanner2", ^"FoeItemBanner2"
+]
 ## The ball thrown and opened: any `Control`.
 @export var ball: NodePath = ^"Ball"
 ## Each trainer's picture, where its Pokémon will stand (step 7c): the
@@ -280,20 +284,7 @@ func _on_open(args: Dictionary) -> void:
 	for side in 2:
 		for battler: WgBattler in battle.sides[side]:
 			_textures[battler] = battler.picture(&"back" if side == 0 else &"front")
-	for slot in pictures.size():
-		if _picture(slot) != null:
-			_picture(slot).visible = false
-		var bar := _bar(slot)
-		if bar == null:
-			continue
-		bar.visible = false
-		bar.texts = texts
-		if battle.setup.double and slot < double_bars.size():
-			bar.position = double_bars[slot]
-		for path: NodePath in [bar.hp_label, bar.experience_gauge] if slot % 2 == 1 else []:
-			var hidden := bar.get_node_or_null(path) as CanvasItem
-			if hidden != null:
-				hidden.visible = false
+	_ScreenBars.setup(self)
 	_node(ball).visible = false
 	_ScreenTrainer.setup(self)
 	_ScreenBanner.setup(self)

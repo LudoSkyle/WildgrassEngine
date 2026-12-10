@@ -257,15 +257,16 @@ func _build() -> void:
 		made.setup(_frame, services.pokedex)
 		add_child(made)
 		move_child(made, at)
-	for slot in banners.size():
-		var at := get_node(banners[slot]).get_index()
-		_drop(banners[slot])
-		var made := _Banner.new()
-		made.name = String(banners[slot]).get_file()
-		made.position = BANNERS[slot % 2]
-		made.setup(_frame, slot % 2 == 1)
-		add_child(made)
-		move_child(made, at)
+	for paths: Array[NodePath] in [banners, item_banners]:
+		for slot in paths.size():
+			var at := get_node(paths[slot]).get_index()
+			_drop(paths[slot])
+			var made := _Banner.new()
+			made.name = String(paths[slot]).get_file()
+			made.position = BANNERS[slot % 2]
+			made.setup(_frame, slot % 2 == 1)
+			add_child(made)
+			move_child(made, at)
 	var balls := _PartyBalls.new()
 	balls.name = "PartyBalls"
 	balls.setup(_frame)

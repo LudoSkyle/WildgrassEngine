@@ -17,10 +17,9 @@ The engine's look stays the main games' single screen (decision 5). Step
 `WgStudioBattleScreen` draws the box, the bars (the EXP gauge across its
 88 pixels), the four buttons, the moves and a double's targets as the
 reference's, "What will {pokemon} do?" unsaid, the Y and X buttons and
-X's move description, an ability's or an item's banner by its
+X's move description, an ability's and an item's banner by its
 Pokémon's place, the party balls (Studio screens' page, SSC-090 to 099;
-the
-engine's look has the description too, a plain panel at the reference's
+the engine's look has the description too, a plain panel at the reference's
 place with the type and the PP: BTL-094. Why: the engine handles all the
 reference does, and the main games show a move's details in battle too);
 its

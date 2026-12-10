@@ -67,3 +67,13 @@ func test_the_foe_s_bar_while_choosing_all_gone_after_a_move_one_back_with_its_h
 	assert_array(seen["It's super effective on the wild Flamon!"]).is_equal([false, true])
 	# The experience gained: the player's bar back while its gauge fills.
 	assert_bool(ended.is_empty()).is_false()
+
+
+func test_a_bar_writes_the_game_s_words() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 50)])
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	battle.start()
+	var screen := _world.screens.open(&"battle", {"battle": battle}) as WgBattleScreen
+	var bar := screen._bar(0)
+	bar.show_battler(battle.active(0, 0))
+	assert_str((bar.get_node(bar.level_label) as Label).text).is_equal("Lv. 50")

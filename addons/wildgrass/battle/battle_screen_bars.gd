@@ -6,6 +6,25 @@
 extends RefCounted
 
 
+## Hides each place's picture and bar; in a double, each bar at its
+## `double_bars` place; a foe's without its HP in figures nor experience.
+static func setup(screen: WgBattleScreen) -> void:
+	for slot in screen.pictures.size():
+		if screen._picture(slot) != null:
+			screen._picture(slot).visible = false
+		var bar := screen._bar(slot)
+		if bar == null:
+			continue
+		bar.visible = false
+		bar.texts = screen.texts
+		if screen.battle.setup.double and slot < screen.double_bars.size():
+			bar.position = screen.double_bars[slot]
+		for path: NodePath in [bar.hp_label, bar.experience_gauge] if slot % 2 == 1 else []:
+			var hidden := bar.get_node_or_null(path) as CanvasItem
+			if hidden != null:
+				hidden.visible = false
+
+
 ## The player chooses: the foes' bars shown, the player's hidden.
 static func choosing(screen: WgBattleScreen) -> void:
 	for slot in screen._shown.size():
