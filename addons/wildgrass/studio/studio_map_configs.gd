@@ -207,6 +207,12 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"transitions/battle_deg": "transitions/battle_deg",
 	"transitions/battle_halo1": "transitions/battle_halo1",
 	"transitions/battle_halo2": "transitions/battle_halo2",
+	"transitions/hidden_move_background_01": "transitions/hidden_move_background_01",
+	"transitions/hidden_move_background_02": "transitions/hidden_move_background_02",
+	"transitions/hidden_move_background_03": "transitions/hidden_move_background_03",
+	"transitions/hidden_move_background_04": "transitions/hidden_move_background_04",
+	"transitions/hidden_move_background_05": "transitions/hidden_move_background_05",
+	"transitions/hidden_move_strobes_01": "transitions/hidden_move_strobes_01",
 }
 
 const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
