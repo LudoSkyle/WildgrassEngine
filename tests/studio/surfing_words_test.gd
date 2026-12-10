@@ -37,8 +37,9 @@ func _lake() -> WgWalker:
 	return player
 
 
-## Lapras and Seel; `surfer`, from 0, knows Surf.
-func _party(surfer: int) -> void:
+## Lapras and Seel; `surfer`, from 0, knows Surf. `egg`: first, an egg
+## knowing Surf.
+func _party(surfer: int, egg := false) -> void:
 	var front := ImageTexture.create_from_image(Image.create(40, 40, false, Image.FORMAT_RGBA8))
 	for id: StringName in [&"lapras", &"seel"]:
 		var species := WgSpecies.new()
@@ -68,9 +69,14 @@ func _party(surfer: int) -> void:
 	move.pp = 15
 	_world.moves.register(move)
 	_world.pokemon.reset()
+	if egg:
+		var made := _world.pokemon.make(&"lapras", 1, {"nature": &"hardy"})
+		made.steps_left = 100
+		made.learn(&"surf")
+		_world.party.add(made)
 	for id: StringName in [&"lapras", &"seel"]:
 		_world.party.add(_world.pokemon.make(id, 20, {"nature": &"hardy"}))
-	_world.party.at(surfer).learn(&"surf")
+	_world.party.at(surfer + int(egg)).learn(&"surf")
 
 
 func test_the_player_enters_surfing_onto_the_water_ahead_another_character_swims() -> void:
@@ -123,6 +129,34 @@ func test_the_party_knowing_a_move_its_first_one_and_the_pokemon_chosen() -> voi
 	await _world.run_script('set_gv(53, pokemon_index(&"has_pokemon", &"seel"))')
 	assert_array([_value(50), _value(51), _value(52), _value(53)]).is_equal([1, 0, -1, -1])
 	assert_array(_world.logged_lines("pokemon_index with has_pokemon")).is_not_empty()
+
+
+func test_an_egg_knowing_the_move_is_left_out_and_no_pokemon_is_chosen_before_the_menu() -> void:
+	_party(1, true)
+	assert_bool(_world.party.at(0).is_egg()).is_true()
+	assert_bool(_world.holds('pokemon_party.has_skill(&"surf", true) == 2', null)).is_true()
+	# Variable 43 never set: none chosen; set to 0, the first.
+	await _world.run_script('set_gv(50, pokemon_index(&"has_skill", &"surf", true))')
+	assert_int(_value(50)).is_equal(2)
+	_world.story.set_value(&"variable_43", 0)
+	await _world.run_script('set_gv(50, pokemon_index(&"has_skill", &"surf", true))')
+	assert_int(_value(50)).is_equal(0)
+
+
+func test_studio_s_landing_event_brings_the_player_ashore_on_foot() -> void:
+	var player := _lake()
+	var ride := _world.services.ride
+	ride.config().land_event = 10
+	await _world.run_script("gp.enter_in_surfing_state()")
+	player.advance(1.0)
+	player.facing = Vector2i.LEFT
+	# Walking into the shore opens the way and asks for event 10, which says:
+	assert_bool(player.step(Vector2i.LEFT)).is_false()
+	await _world.run_script("gp.leave_surfing_state()\ngm.autoplay()\ngp.move_forward()")
+	assert_bool(ride.surfing()).is_true()
+	player.advance(1.0)
+	assert_array([player.cell, ride.mode, player.swims]).is_equal([SHORE, &"", false])
+	assert_str(_world.audio.map_role).is_empty()
 
 
 func test_the_pokemon_s_name_said_in_messages_by_its_index() -> void:

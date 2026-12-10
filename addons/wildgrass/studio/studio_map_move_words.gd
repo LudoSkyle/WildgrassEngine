@@ -12,8 +12,9 @@ const CHOSEN := &"variable_43"
 ## The reference's `pokemon_index`: the Pokémon chosen in the party menu
 ## (variable 43) unless below 0, else the index `method` of the party's words
 ## gives: `has_skill`, the first one knowing the move `argument`. -1 if none.
+## Variable 43 never set is none chosen (the reference's reads 0: the first).
 func pokemon_index(method: StringName, argument: Variant = null, _index: Variant = true) -> int:
-	var chosen := int(value(CHOSEN))
+	var chosen := int(value(CHOSEN)) if _story().has_value(CHOSEN) else -1
 	if chosen >= 0:
 		return chosen
 	var found: Variant = false

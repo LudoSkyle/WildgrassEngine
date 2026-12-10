@@ -46,14 +46,14 @@ func full() -> bool:
 	return party != null and bool(party.is_full())
 
 
-## The reference's `has_skill?`: true if a Pokémon of the party, an egg
-## too, knows `move` (feature 36); with `index`, the first one's index;
-## false if none.
+## The reference's `has_skill?`: true if a Pokémon of the party knows
+## `move` (feature 36); with `index`, the first one's index; false if none.
+## Not an egg: the reference's counts one, which could then use the move.
 func has_skill(move: Variant, index := false) -> Variant:
 	var party: WgPartyService = _party.get_ref()
 	var all: Array[WgPokemon] = party.all() if party != null else []
 	for at in all.size():
-		if all[at].knows(StringName(str(move))):
+		if not all[at].is_egg() and all[at].knows(StringName(str(move))):
 			return at if index else true
 	return false
 

@@ -894,21 +894,33 @@ ride's surf with its step; `set_surfing` on the player changes nothing
 - **Given** an event, **when** `set_surfing` is called on it, **then** it
   swims and `surfing()` holds for it.
 
+- **Given** the player surfing into the shore with the landing event 10,
+  **when** its words run, `leave_surfing_state`, `gm.autoplay`,
+  `move_forward`, **then** it steps ashore on foot, the ride's music role
+  cleared.
+
 Tests: `tests/studio/surfing_words_test.gd::test_the_player_enters_surfing_onto_the_water_ahead_another_character_swims`,
-`tests/studio/surfing_words_test.gd::test_a_step_forward_goes_the_way_the_character_faces`
+`tests/studio/surfing_words_test.gd::test_a_step_forward_goes_the_way_the_character_faces`,
+`tests/studio/surfing_words_test.gd::test_studio_s_landing_event_brings_the_player_ashore_on_foot`
 
 ### STU-082 The Pokémon using a move on the map is the one chosen in the party menu, else the first knowing it
 
-`pokemon_party.has_skill(move)` holds if a party member, an egg too, knows
+`pokemon_party.has_skill(move)` holds if a party member, not an egg, knows
 the move; with `true`, it is the first one's index, false if none.
-`pokemon_index` gives variable 43 unless below 0, else that index; -1 if
-none, and a method other than `has_skill` is reported.
+`pokemon_index` gives variable 43 unless below 0 or never set, else that
+index; -1 if none, and a method other than `has_skill` is reported.
 
 - **Given** the second Pokémon knowing Surf and variable 43 at -1,
   **when** `pokemon_index(:has_skill, :surf)`, **then** 1; with variable
   43 at 0, 0; for Fly, -1.
+- **Given** an egg knowing Surf first and variable 43 never set, **then**
+  the index is the first Pokémon after it knowing Surf.
 
-Tests: `tests/studio/surfing_words_test.gd::test_the_party_knowing_a_move_its_first_one_and_the_pokemon_chosen`
+Tests: `tests/studio/surfing_words_test.gd::test_the_party_knowing_a_move_its_first_one_and_the_pokemon_chosen`,
+`tests/studio/surfing_words_test.gd::test_an_egg_knowing_the_move_is_left_out_and_no_pokemon_is_chosen_before_the_menu`
+
+Why: the reference counts an egg, which could then surf, and reads
+variable 43 never set as 0, the first Pokémon, knowing the move or not.
 
 ### STU-083 A Pokémon's name is said in messages; the field move bar shows it, the script waiting
 
