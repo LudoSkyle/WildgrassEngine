@@ -40,7 +40,7 @@ const DIRECTION_NAMES: Dictionary[Vector2i, String] = {
 ## onto a ledge it jumps (feature 36). The player while surfing. No shadow
 ## shows under a swimmer.
 @export var swims := false
-## Slides on ice.
+## Slides on ice, and down the currents of rapids (feature 36).
 @export var slides := true
 ## Blocks no one, and no character blocks it.
 @export var through := false
@@ -228,7 +228,7 @@ func advance(delta: float) -> void:
 	for _round in 64:
 		if not is_moving:
 			if is_sliding:
-				if not _start_step(_heading, _pace, false):
+				if not _slide():
 					is_sliding = false
 			elif walkers.is_scripted(self):
 				walkers.drive_script(self, left)
@@ -435,7 +435,7 @@ func _start_step(direction: Vector2i, pace: float, run: bool) -> bool:
 	_to_cell = landing
 	_to_level = next_level
 	walkers.hold(self, landing, next_level)
-	if slides and tiles.data(landing, &"ice") == true:
+	if slides and (tiles.data(landing, &"ice") == true or current_at(landing) != Vector2i.ZERO):
 		is_sliding = true
 	if is_jumping and _shadow != null and shadow_shown and not swims:
 		_shadow.show()
@@ -469,7 +469,11 @@ func _finish_step() -> void:
 	is_jumping = false
 	_lift()
 	walkers.settle(self, _cell, level)
-	if is_sliding and walkers.tiles.data(_cell, &"ice") != true:
+	if (
+		is_sliding
+		and walkers.tiles.data(_cell, &"ice") != true
+		and current_at(_cell) == Vector2i.ZERO
+	):
 		is_sliding = false
 	step_finished.emit(_cell)
 	if _is_traveller():
@@ -485,6 +489,24 @@ func _finish_step() -> void:
 		else:
 			walkers.trigger_at(self)
 			walkers.encounter_at(self, counted)
+
+
+## The way a current pushes a walker on `at` (its tile data `current`, as
+## rapids, feature 36); zero: none.
+func current_at(at: Vector2i) -> Vector2i:
+	var found: Variant = walkers.tiles.data(at, &"current")
+	return found if found is Vector2i else Vector2i.ZERO
+
+
+## A slide's next step: a current's way, facing as the `slide_facing`
+## filter hook says (that way by default); off one, on the way it went.
+func _slide() -> bool:
+	var push := current_at(_cell)
+	if push == Vector2i.ZERO:
+		return _start_step(_heading, _pace, false)
+	var facing: Variant = walkers.hooks.filter(&"slide_facing", push, [self])
+	_face(facing if facing is Vector2i else push)
+	return _start_step(push, _pace, false)
 
 
 ## Puts the walker on `at` of the current map's grid, at once, on `on_level`,

@@ -1,6 +1,6 @@
 ## Wanders: after each pause, turns to a random direction and, most of the
 ## time, steps that way, never leaving its map, its area or its tiles, never
-## onto a ledge or ice.
+## onto a ledge, ice or a current.
 class_name WgWander
 extends WgWalkerController
 
@@ -47,7 +47,11 @@ func _allowed(walker: WgWalker, direction: Vector2i) -> bool:
 	var tiles := walkers.tiles
 	var cell := walker.cell + direction
 	var jump: Variant = tiles.data(cell, &"jump")
-	if tiles.data(cell, &"ice") == true or (jump is Vector2i and jump != Vector2i.ZERO):
+	if (
+		tiles.data(cell, &"ice") == true
+		or walker.current_at(cell) != Vector2i.ZERO
+		or (jump is Vector2i and jump != Vector2i.ZERO)
+	):
 		return false
 	if not tiles.can_step(walker.cell, direction, walker.level, walker):
 		return false

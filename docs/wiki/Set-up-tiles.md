@@ -54,6 +54,7 @@ A bridge's deck is level 1:
 | `ice` | bool | a step onto it slides on | [Make the player walk](Make-the-player-walk) |
 | `water` | bool | water: only a swimmer steps onto it, and never off it | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `water_event` | String | what a swimmer walking into it runs (`waterfall`…) | [Surf and ride a bike](Surf-and-ride-a-bike) |
+| `current` | Vector2i | rapids: a walker ending a step on it slides that way, as on ice | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `counter` | bool | the action key reaches across it, to the cell beyond | [Add a sign](Add-a-sign) |
 | `message` | String | what the tile says when the player faces it (a bookshelf) | [Add a sign](Add-a-sign) |
 | `encounter` | String | the terrain wild Pokémon come out of (`grass`…) | [Add wild Pokémon](Add-wild-Pokemon) |

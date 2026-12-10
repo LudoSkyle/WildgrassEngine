@@ -29,8 +29,17 @@ func after_test() -> void:
 func test_studio_s_surfing_events_are_the_ride_config_s() -> void:
 	_studio = StudioProject.install(_world)
 	var ride := _world.config.get_config(&"ride") as WgRideConfig
-	assert_array([ride.surf_event, ride.land_event, ride.water_events, ride.surf_on_bump]).is_equal(
-		[9, 10, {"waterfall": 26, "whirlpool": 28}, "switch_4"]
+	(
+		assert_array(
+			[
+				ride.surf_event,
+				ride.land_event,
+				ride.water_events,
+				ride.surf_on_bump,
+				ride.current_turns
+			]
+		)
+		. is_equal([9, 10, {"waterfall": 26, "whirlpool": 28}, "switch_4", "switch_54"])
 	)
 
 

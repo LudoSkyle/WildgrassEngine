@@ -78,12 +78,14 @@ const BATTLE := {
 }
 ## The reference's surfing (feature 36): its common events 9 and 10 start
 ## and end it, 26 climbs a waterfall, 28 crosses a whirlpool; walking into
-## water starts it too while switch 4 is on.
+## water starts it too while switch 4 is on; rapids turn the player while
+## switch 54 is.
 const RIDE := {
 	"surf_event": 9,
 	"land_event": 10,
 	"water_events": {"waterfall": 26, "whirlpool": 28},
 	"surf_on_bump": "switch_4",
+	"current_turns": "switch_54",
 }
 ## The reference's messages write 60 letters a second times their speed, 1
 ## to 3, the third at first.
