@@ -2,31 +2,85 @@
 ## reference's: the trainer's words as it starts, as it sends a Pokémon
 ## out or withdraws one, as it uses an item, as it ends, and the money
 ## won. A battle with no trainer in its setup (a wild one, or one a test
-## makes) says a wild Pokémon's words. Each takes the battle.
+## makes) says a wild Pokémon's words. Two trainers (step 8) each send
+## their own, use their own bag, and are beaten together. Each takes the
+## battle.
 extends RefCounted
 
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 
 
-## The trainer the player fights; null if none.
-static func trainer_of(battle: WgBattle) -> WgTrainer:
-	return battle.setup.trainers[0] if not battle.setup.trainers.is_empty() else null
+## True in a trainer's battle: its setup has the foe's trainers.
+static func has_trainer(battle: WgBattle) -> bool:
+	return not battle.setup.trainers.is_empty()
+
+
+## The trainer of `battler`, a foe: the one its `trainer_index` says (two
+## trainers, step 8); null for the player's and in a wild battle.
+static func trainer_of(battle: WgBattle, battler: WgBattler) -> WgTrainer:
+	var trainers := battle.setup.trainers
+	if battler == null or battler.side != 1 or trainers.is_empty():
+		return null
+	return trainers[clampi(battler.trainer_index, 0, trainers.size() - 1)]
+
+
+## The items `battler`'s trainer may still use (step 7b): its bag in the
+## setup's `trainer_bags`; none, an empty one.
+static func bag_of(battle: WgBattle, battler: WgBattler) -> Dictionary:
+	var bags := battle.setup.trainer_bags
+	var index := battler.trainer_index if battler != null else 0
+	return bags[index] if index < bags.size() else {}
+
+
+## Those of `battler`'s side that could come in its place: of its trainer
+## (two trainers each send their own, step 8), alive, not out, not an egg,
+## in party order.
+static func bench(battle: WgBattle, battler: WgBattler) -> Array[WgBattler]:
+	var found: Array[WgBattler] = []
+	for other: WgBattler in battle.sides[battler.side]:
+		if (
+			other.trainer_index == battler.trainer_index
+			and other.is_alive()
+			and not other.on_field()
+			and not other.pokemon.is_egg()
+		):
+			found.append(other)
+	return found
+
+
+## The first of `side` able to fight, not out: with two trainers on the
+## side (step 8), the first of the one whose place is `position`; null
+## with none.
+static func first_able(battle: WgBattle, side: int, position: int) -> WgBattler:
+	var split := battle.sides[side].any(
+		func(battler: WgBattler) -> bool: return battler.trainer_index > 0
+	)
+	for battler: WgBattler in battle.sides[side]:
+		if (
+			(not split or battler.trainer_index == position)
+			and battler.is_alive()
+			and not battler.on_field()
+			and not battler.pokemon.is_egg()
+		):
+			return battler
+	return null
 
 
 ## Before its first Pokémon comes: its picture in, "You are challenged by
-## {title} {name}!", its picture out.
+## {title} {name}!", its picture out; two trainers (step 8), "You are
+## challenged by {title} {name} and {other_title} {other_name}!".
 static func challenge(battle: WgBattle) -> void:
-	var trainer := trainer_of(battle)
-	if trainer != null:
-		_picture(battle, &"in")
-		battle.say("wg.battle.trainer.challenge", _who(trainer))
-		_picture(battle, &"out")
+	if not has_trainer(battle):
+		return
+	_picture(battle, &"in")
+	battle.say(_two("wg.battle.trainer.challenge", battle), _all(battle))
+	_picture(battle, &"out")
 
 
 ## The foe `battler` came: the trainer sent it out, else a wild Pokémon
 ## appeared (`first`, the battle's start, only).
 static func came(battle: WgBattle, battler: WgBattler, first := false) -> void:
-	var trainer := trainer_of(battle)
+	var trainer := trainer_of(battle, battler)
 	if trainer != null:
 		var values := _who(trainer)
 		values["pokemon"] = battler.name()
@@ -37,12 +91,14 @@ static func came(battle: WgBattle, battler: WgBattler, first := false) -> void:
 
 ## The foes `sent` came as the battle starts: one alone as `came()`; two
 ## (a double, step 8) in one line, "{title} {name} sent out {pokemon} and
-## {other}!", or "A wild {name} and {other} appeared!".
+## {other}!", or "A wild {name} and {other} appeared!"; two trainers', each
+## its own as `came()`.
 static func came_all(battle: WgBattle, sent: Array[WgBattler]) -> void:
-	if sent.size() == 1:
-		came(battle, sent[0], true)
+	if sent.size() == 1 or battle.setup.trainers.size() > 1:
+		for each in sent:
+			came(battle, each, true)
 		return
-	var trainer := trainer_of(battle)
+	var trainer := trainer_of(battle, sent[0])
 	if trainer != null:
 		var values := _who(trainer)
 		values["pokemon"] = sent[0].name()
@@ -65,7 +121,7 @@ static func _species(battler: WgBattler) -> String:
 static func asks_switch(battle: WgBattle) -> bool:
 	var own := battle.active(0)
 	if (
-		trainer_of(battle) == null
+		not has_trainer(battle)
 		or battle.setup.double
 		or not battle.setup.offers_switch
 		or own == null
@@ -110,7 +166,7 @@ static func answer(battle: WgBattle, index: int) -> Array[WgBattleEvent]:
 ## The trainer withdrew the foe `battler` to send another: "{title} {name}
 ## withdrew {pokemon}!". Without a trainer, nothing is said.
 static func withdrew(battle: WgBattle, battler: WgBattler) -> void:
-	var trainer := trainer_of(battle)
+	var trainer := trainer_of(battle, battler)
 	if trainer != null:
 		var values := _who(trainer)
 		values["pokemon"] = battler.name()
@@ -118,45 +174,51 @@ static func withdrew(battle: WgBattle, battler: WgBattler) -> void:
 
 
 ## `user`'s side used the item named `item`: "{player} used {item}.", the
-## player's name, or the trainer's (its name alone, as the reference).
+## player's name, or its trainer's (its name alone, as the reference).
 static func used_item(battle: WgBattle, user: WgBattler, item: String) -> void:
-	var trainer := trainer_of(battle)
-	var player := trainer.name if user.side == 1 and trainer != null else battle.setup.player
+	var trainer := trainer_of(battle, user)
+	var player := trainer.name if trainer != null else battle.setup.player
 	battle.say("wg.battle.item.used", {"player": player, "item": item})
 
 
 ## The battle ended `how`. Won: its picture back, "You defeated {title}
-## {name}!", its `won_text`, the money won (`battle.prize`) and its words.
-## Lost: its picture back, its `lost_text` (the screen then says what the
-## player loses).
+## {name}!" (two trainers, step 8: "You beat {title} {name} and
+## {other_title} {other_name}!"), each one's `won_text`, the money won
+## (`battle.prize`) and its words. Lost: its picture back, each one's
+## `lost_text` (the screen then says what the player loses).
 static func finish(battle: WgBattle, how: StringName) -> void:
-	var trainer := trainer_of(battle)
-	if trainer == null:
+	if not has_trainer(battle):
 		return
-	var values := _who(trainer)
+	var values := _all(battle)
 	values["player"] = battle.setup.player
 	_picture(battle, &"back")
 	if how == &"won":
-		battle.say("wg.battle.trainer.defeated", values)
-		if not trainer.won_text.is_empty():
-			battle.say(trainer.won_text, values)
-		battle.prize = prize(battle, trainer)
+		battle.say(_two("wg.battle.trainer.defeated", battle), values)
+	for trainer in battle.setup.trainers:
+		var text := trainer.won_text if how == &"won" else trainer.lost_text
+		if how in [&"won", &"lost"] and not text.is_empty():
+			var own := _who(trainer)
+			own["player"] = battle.setup.player
+			battle.say(text, own)
+	if how == &"won":
+		battle.prize = prize(battle)
 		if battle.prize > 0:
 			values["money"] = battle.prize
 			battle.say("wg.battle.trainer.prize", values)
-	elif how == &"lost" and not trainer.lost_text.is_empty():
-		battle.say(trainer.lost_text, values)
 
 
-## The money won, as the reference's: the trainer's `money` times the level
-## of its Pokémon last on the field, twice if one of the player's Pokémon
-## that met a foe holds one of the `battle` config's `prize_items` (the
-## Amulet Coin).
-static func prize(battle: WgBattle, trainer: WgTrainer) -> int:
-	var last := battle.active(1)
-	if last == null:
-		return 0
-	var money := trainer.money * last.level
+## The money won, as the reference's: for each place of the foe's side,
+## its trainer's `money` times the level of its Pokémon last there (a
+## single battle's one, a double's two, step 8); twice if one of the
+## player's Pokémon that met a foe holds one of the `battle` config's
+## `prize_items` (the Amulet Coin).
+static func prize(battle: WgBattle) -> int:
+	var money := 0
+	for position in battle.places():
+		var last := battle.active(1, position)
+		var trainer := trainer_of(battle, last)
+		if trainer != null:
+			money += trainer.money * last.level
 	for own: WgBattler in battle.sides[0]:
 		if not own.met.is_empty() and String(own.held_item) in battle.config.prize_items:
 			return money * 2
@@ -172,3 +234,19 @@ static func _picture(battle: WgBattle, what: StringName) -> void:
 
 static func _who(trainer: WgTrainer) -> Dictionary:
 	return {"title": trainer.title, "name": trainer.name}
+
+
+## The words' values of the battle's trainers: the first's `title`,
+## `name`; the second's `other_title`, `other_name`.
+static func _all(battle: WgBattle) -> Dictionary:
+	var trainers := battle.setup.trainers
+	var values := _who(trainers[0])
+	if trainers.size() > 1:
+		values["other_title"] = trainers[1].title
+		values["other_name"] = trainers[1].name
+	return values
+
+
+## `key`, or its `.two` with two trainers.
+static func _two(key: String, battle: WgBattle) -> String:
+	return key + ".two" if battle.setup.trainers.size() > 1 else key

@@ -164,11 +164,13 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.lost.blacked_out": "100018:59",
 	"wg.battle.lost.dropped": "100018:57",
 	"wg.battle.trainer.challenge": "100018:8",
+	"wg.battle.trainer.challenge.two": "100018:10",
 	"wg.battle.trainer.sent_out": "100018:15",
 	"wg.battle.trainer.sent_out.two": "100018:16",
 	"wg.battle.trainer.withdrew": "100018:31",
 	"wg.battle.trainer.switch_offer": "100018:21",
 	"wg.battle.trainer.defeated": "100018:46",
+	"wg.battle.trainer.defeated.two": "100018:47",
 	"wg.battle.trainer.prize": "100018:60",
 	"wg.battle.trainer.paid": "100018:58",
 	"wg.battle.gained": "100018:43",
@@ -314,13 +316,17 @@ static func values() -> Dictionary[String, Dictionary]:
 		elif key == "wg.battle.trainer.prize":
 			all[key] = {"TRNAME(0000)": "player", "NUM6(0001)": "money"}
 		elif key.begins_with("wg.battle.trainer."):
-			# French says the class and the name in one code.
+			# French says the class and the name in one code; two trainers
+			# (step 8), the second's after.
 			all[key] = {
 				"010E(0000)": "title",
 				"TRNAME(0001)": "name",
 				"019E(0000)": "title name",
 				"PKNICK(0002)": "pokemon",
-				"PKNICK(0003)": "other"
+				"PKNICK(0003)": "other",
+				"010E(0002)": "other_title",
+				"TRNAME(0003)": "other_name",
+				"019E(0002)": "other_title other_name"
 			}
 		elif key.begins_with("wg.battle.gained"):
 			all[key] = {"010C(0000)": "pokemon", "NUM7(0001)": "exp", "NUMBRNCH(0001)": "plural"}

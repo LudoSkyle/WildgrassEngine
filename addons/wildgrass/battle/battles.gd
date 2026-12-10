@@ -255,31 +255,44 @@ func start_wild(found: Dictionary) -> StringName:
 ## A battle against the trainer `id` (step 7, `trainers`), its Pokémon
 ## made fresh, played on the battle screen; its result (`won`, `lost`), or
 ## &"" if it could not be played: an unknown trainer, one with no Pokémon,
-## a party with none able to fight. `options`: `can_lose` (false), losing
-## then not sending the player back; `music` (none), its battle's music
-## (`play`). No running away, no ball; the money won (`battle.prize`) goes
-## to the bag.
+## a party with none able to fight. A trainer whose `double` is on fights
+## two at a time (step 8). `options`: `with` (none), a second trainer's id,
+## the two fighting together, two at a time, each its own in its place
+## (step 8); `can_lose` (false), losing then not sending the player back;
+## `music` (none), its battle's music (`play`). No running away, no ball;
+## the money won (`battle.prize`) goes to the bag.
 func start_trainer(id: StringName, options := {}) -> StringName:
-	var trainer := trainers.find(id)
-	var made: Array[WgPokemon] = []
-	if trainer != null and maker != null:
-		made = trainer.make_party(maker)
-	var able := (
-		party != null
-		and party.all().any(
-			func(pokemon: WgPokemon) -> bool: return not pokemon.is_egg() and pokemon.hp > 0
-		)
+	var ids: Array[StringName] = [id]
+	if not str(options.get("with", "")).is_empty():
+		ids.append(StringName(str(options["with"])))
+	var setup := WgBattleSetup.wild(party.all() if party != null else [], [])
+	setup.kind = &"trainer"
+	for index in ids.size():
+		var trainer := trainers.find(ids[index])
+		var made: Array[WgPokemon] = []
+		if trainer != null and maker != null:
+			made = trainer.make_party(maker)
+		if made.is_empty():
+			setup.trainers.clear()
+			break
+		setup.trainers.append(trainer)
+		setup.trainer_bags.append(trainer.bag.duplicate())
+		setup.sides[1].append_array(made)
+		for _at in made.size():
+			setup.trainer_indexes[1].append(index)
+	var able := setup.sides[0].any(
+		func(pokemon: WgPokemon) -> bool: return not pokemon.is_egg() and pokemon.hp > 0
 	)
-	if made.is_empty() or not able:
+	if setup.trainers.is_empty() or not able:
 		log.warn(
 			&"battle",
-			"no battle against trainer %s: unknown, no Pokémon, or none able in the party" % id
+			(
+				"no battle against trainer %s: unknown, no Pokémon, or none able in the party"
+				% " and ".join(PackedStringArray(ids))
+			)
 		)
 		return &""
-	var setup := WgBattleSetup.wild(party.all(), made)
-	setup.kind = &"trainer"
-	setup.trainers = [trainer]
-	setup.trainer_bag = trainer.bag.duplicate()
+	setup.double = ids.size() > 1 or setup.trainers[0].double
 	setup.offers_switch = offers_switch
 	setup.can_flee = false
 	setup.can_lose = bool(options.get("can_lose", false))

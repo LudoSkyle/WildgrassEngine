@@ -19,6 +19,9 @@ extends Resource
 ## The items it may use in battle and how many: its AI's (a copy each
 ## battle).
 @export var bag: Dictionary[StringName, int] = {}
+## It fights two at a time (step 8): its first two come together, each
+## replaced by its next.
+@export var double := false
 ## Its AI's level, 0 to 7: what it sees and may do (the `battle` config's
 ## `ai_levels`).
 @export_range(0, 7) var ai := 1

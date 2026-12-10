@@ -135,7 +135,7 @@ func test_no_battle_against_an_unknown_trainer_one_with_no_pokemon_nor_with_no_a
 func _watch_picture() -> Array:
 	var seen := []
 	_world.opened = func(screen: WgBattleScreen) -> void:
-		var sprite := screen.get_node(screen.trainer_picture) as Sprite2D
+		var sprite := screen.get_node(screen.trainer_pictures[0]) as Sprite2D
 		seen.append([sprite.visible, sprite.modulate == Color.BLACK])
 		screen.said.connect(
 			func(text: String) -> void:

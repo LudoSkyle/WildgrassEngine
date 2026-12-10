@@ -1050,6 +1050,9 @@ msgstr "{player} blacked out!"
 msgid "wg.battle.trainer.challenge"
 msgstr "You are challenged by {title} {name}!"
 
+msgid "wg.battle.trainer.challenge.two"
+msgstr "You are challenged by {title} {name} and {other_title} {other_name}!"
+
 msgid "wg.battle.trainer.sent_out"
 msgstr "{title} {name} sent out {pokemon}!"
 
@@ -1064,6 +1067,9 @@ msgstr "{title} {name} is about to send in {pokemon}. Will you switch your Poké
 
 msgid "wg.battle.trainer.defeated"
 msgstr "You defeated {title} {name}!"
+
+msgid "wg.battle.trainer.defeated.two"
+msgstr "You beat {title} {name} and {other_title} {other_name}!"
 
 msgid "wg.battle.trainer.prize"
 msgstr "{player} received ${money} for winning!"
