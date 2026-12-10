@@ -2,7 +2,7 @@
 
 This page states how Studio's look draws the engine's screens today: the
 pause menu, the bag, the party, the summary, the Pokédex, the options,
-saving and loading, naming, the growing screens, and how long Studio's
+saving and loading, naming, the growing screens, the shop, and how long Studio's
 screens take to come and go; and why where it differs from the reference.
 How to use it: the wiki's
 [Studio: draw screens as Studio](../wiki/Studio-Draw-screens-as-Studio.md).
@@ -866,3 +866,128 @@ Tests: `tests/studio/trainer_card_look_test.gd::test_cancel_closes_without_a_sou
 `tests/studio/trainer_card_look_test.gd::test_a_click_released_on_the_quit_key_closes_the_card`
 
 Why: as the reference. Chosen by Ludovic, 10/12/2026.
+
+## The shop
+
+### SSC-082 The shop's pictures stand where the reference draws them; the background unless a script hides it
+
+The money window at (7, 4), the banner (`shop/banner_<language>`, else
+`_en`) at (0, 0), the arrow at (105, 79) stepping a pixel left every other
+half second, the item's window at (7, 144), the scroll bar at (310, 33);
+the drifting background under them, gone with `{"show_background":
+false}` (the map behind). The import copies the shop's pictures, both
+banners too.
+
+- **Given** a shop, **when** it opens, **then** each picture in its place,
+  back to front: the background, the buttons, the money, the banner, the
+  arrow, the window, the scroll bar; in French, `banner_fr`.
+- **Given** no background asked, **then** none, the rest shown.
+
+Tests: `tests/studio/shop_look_test.gd::test_the_pictures_stand_where_the_reference_draws_them`,
+`tests/studio/shop_look_test.gd::test_in_french_the_banner_is_french_s`,
+`tests/studio/shop_look_test.gd::test_with_no_background_asked_the_map_shows_behind`,
+`tests/studio/shop_look_test.gd::test_the_arrow_steps_aside_every_other_half_second`,
+`tests/studio/shop_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`,
+`tests/studio/shop_look_test.gd::test_the_importer_copies_the_shop_s_pictures_both_banners_too`
+
+### SSC-083 Three buttons about the cursor's line, the chosen one the second, each its icon, name and price in figures
+
+Button `i` at (128, 30 + 38 × i), the second 14 to the left; the line
+before the cursor's in the first, none past either end. In each, the icon
+at (3, 2), the name centred in (37, 8, 92) in colour 10, the price ending
+at 170 in colour 0, unshadowed.
+
+- **Given** a Poké Ball, a Potion, the Bell and TM06, **when** the shop
+  opens, **then** no first button, "Poké Ball" "200" chosen, "Potion"
+  "300"; on TM06, "Bell" "500", "TM06" "3000" chosen, no third.
+
+Tests: `tests/studio/shop_look_test.gd::test_three_buttons_about_the_cursor_s_line_the_second_chosen_their_prices_bare`
+
+Why: the reference writes a button's price as bare figures, in a box
+37 wide; the money window says the money as the language writes it.
+
+### SSC-084 A line on, the list slides as the reference's; going round jumps
+
+Down the list, every button 13 up on each of the first two frames; up,
+12 down, the chosen one 3 to the right; on the fourth frame, drawn about
+the new line. The item's window shows the new line at once; no key is
+taken until the list is drawn again.
+
+- **Given** the first line, **when** down is pressed, **then** the buttons
+  at 17, 55, 93, then 4, 42, 80 twice, then in their places about the
+  Potion; a down meanwhile, nothing.
+- **Given** the second line, **when** up, **then** the chosen one at
+  (120, 92) after two frames; from the first, up goes to the last at once.
+
+Tests: `tests/studio/shop_look_test.gd::test_a_line_down_slides_the_buttons_up_13_twice_holds_then_draws_them_again`,
+`tests/studio/shop_look_test.gd::test_a_line_up_slides_them_down_12_twice_the_chosen_one_3_right_and_round_jumps`
+
+### SSC-085 The item's window: its name, its description wrapped, the count held bare, what is left in a limited shop
+
+The name at (22, 8), the description wrapped in (10, 22, 286), lines 16
+apart, what is left at (23, 73) in colour 10 in a limited shop only, the
+bag's picture at (256, 76) and the count held beside it at (276, 76) in
+colour 10; none shadowed.
+
+- **Given** 7 Poké Balls held, **when** the shop opens on it, **then**
+  "Poké Ball", "A ball.", "7"; nothing left told.
+- **Given** a limited shop of 2 Potions, **then** "Left: 2" (the
+  `wg.shop.in_stock` key; Studio's "In stock : 2").
+
+Tests: `tests/studio/shop_look_test.gd::test_the_item_s_details_its_count_held_bare_beside_the_bag_s_picture`,
+`tests/studio/shop_look_test.gd::test_a_limited_shop_tells_what_is_left_in_colour_10`,
+`tests/studio/shop_look_test.gd::test_the_reference_s_unshadowed_texts_have_no_shadow_its_names_theirs`
+
+Why: the reference draws the count held beside its picture, no words;
+the engine's scene says it with `wg.shop.held`.
+
+### SSC-086 The money window: the money's title and the amount ending at 118, in white
+
+"<title> :" at (5, 7), the amount (`wg.money.amount`) ending at 118,
+both white, unshadowed; the amount follows the money.
+
+- **Given** $1,000, **when** the shop opens, **then** "Money :" and
+  "$1,000" from 83; $500 spent, "$500" from 95.
+
+Tests: `tests/studio/shop_look_test.gd::test_the_money_window_its_title_and_the_amount_against_the_right_in_white`
+
+### SSC-087 The scroll bar's thumb goes down 90 from the first line to the last, and stays at the cursor after a purchase
+
+At y 36 + 90 × line / (lines − 1), rounded down; a Pokémon shop's 128.
+
+- **Given** four lines, **when** down is pressed, **then** 66; on the
+  last, 126.
+- **Given** the Bell bought on the third line of four, **then** the list
+  drawn again about TM06, the thumb at 126.
+
+Tests: `tests/studio/shop_look_test.gd::test_the_scroll_bar_s_thumb_goes_down_90_from_the_first_line_to_the_last`,
+`tests/studio/shop_look_test.gd::test_bought_the_list_is_drawn_again_and_the_thumb_stays_at_the_cursor`
+
+Why: after each purchase, the reference puts the thumb back at the top
+whatever the line chosen.
+
+### SSC-088 A Pokémon shop: four buttons, its window below them
+
+Four buttons, each the Pokémon's icon (its first drawing) at (2, 0); the
+window at (7, 184): the name at (20, 9) in white, the level at (14, 26)
+(`wg.party.level`), the genus at (58, 26), what is left at (205, 27) in
+colour 10 in a limited shop; its own scroll bar, `shop/pkm_scroll`.
+
+- **Given** Pikachu at 2500 level 50, Meowth at 500 and Eevee at 300,
+  **when** the shop opens, **then** three buttons shown, "Pikachu",
+  "Lv. 50", "Mouse Pokémon"; up, the thumb at 164.
+- **Given** a farm of two Eevee, **then** "Left: 2" at (205, 27).
+
+Tests: `tests/studio/shop_look_test.gd::test_a_pokemon_shop_four_buttons_its_window_below_them`,
+`tests/studio/shop_look_test.gd::test_a_limited_pokemon_shop_tells_what_is_left_where_the_reference_writes_it`
+
+### SSC-089 Selling, the bag shows the price ending at 140 of the compact info and its key says sell
+
+In the `sell` mode, the selling price (`wg.money.amount`) ends at 140,
+1 of the compact info, in colour 10; the first key ": sell"
+(`wg.bag.key_sell`, 9000:155), the last ": cancel".
+
+- **Given** a Potion priced 300, **when** the bag opens to sell, **then**
+  "$150"; opened plainly, no price.
+
+Tests: `tests/studio/bag_look_test.gd::test_selling_its_price_ends_at_140_of_the_compact_info_and_its_key_says_sell`

@@ -120,6 +120,8 @@ Signal `changed(shop)`: a limited shop's stock changed. Once closed, the screen'
 
 The `wg.shop.*` keys say Studio's lines (file 11's buying, file 22's selling, "In stock : " of 9003), in each of its languages: nothing to translate. Studio's scripts open and stock shops with the words after `shop.`: `await shop.open_shop([&"poke_ball", &"potion"], {&"poke_ball": 180})`, then `gv(Var.TMP1)` says what was bought (see [Studio: write scripts by hand](Studio-Write-scripts-by-hand)).
 
+To draw the shop as Studio does, point *wildgrass/screens/shop* to `res://addons/wildgrass/studio/look/studio_shop_screen.tscn` ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)); Studio's bag then shows the selling price and ": sell" when it opens to sell.
+
 ## Check it
 
 Give the player money (`Wildgrass.bag.add_money(5000)` in a script), open the shop, and buy: the money shown follows. A limited shop's counts survive a save and a load. Open the bag to sell: the money comes back, half the price.

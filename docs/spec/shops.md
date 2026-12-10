@@ -404,7 +404,10 @@ apostrophe; Studio's French lines write "’", selling asks the same.
 Tests: `tests/studio/shop_texts_test.gd::test_the_counts_follow_their_line_spaced_once`
 
 Why: the reference writes the number after the line (9003:0), or beside
-it (11:17); one label holds both here.
+it (11:17); one label holds both here. The engine's scene says the count
+held with these words; Studio's look draws it bare beside the bag's
+picture, as the reference
+([Studio screens](studio-screens.md), SSC-085).
 
 ### SHP-032 A script opens a shop with `shop.open_shop()`, items by symbol or number, and waits until it closes
 
