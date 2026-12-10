@@ -8,6 +8,8 @@ extends WgConfig
 @export var size := 30
 ## Each box's name, a label; past them, `wg.box.name` with its `number`.
 @export var names: Array[String] = []
+## How many wallpapers a box may take; a new game's box *n* starts on *n*.
+@export var wallpapers := 16
 ## A new box when all are full (the reference's); else a Pokémon has
 ## nowhere to go and a ball is refused (the main games').
 @export var grows := true
@@ -26,4 +28,7 @@ func _validate() -> PackedStringArray:
 	if size < 1:
 		problems.append("size must be 1 or more, got %d; using 30" % size)
 		size = 30
+	if wallpapers < 1:
+		problems.append("wallpapers must be 1 or more, got %d; using 16" % wallpapers)
+		wallpapers = 16
 	return problems

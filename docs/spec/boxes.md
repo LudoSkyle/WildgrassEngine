@@ -101,6 +101,82 @@ replaced by the number, which misses a fullwidth digit: "ボックス２" again.
 
 Tests: `tests/studio/data_import_test.gd::test_the_boxes_names_keyed_with_their_words_and_the_current_box_s_variable`
 
+## The PC's moves
+
+### BOX-012 A Pokémon is put in an empty place only, healed unless the config says not
+
+- **Given** a Pokémon at 1 HP, **when** it is put in box 2's second place,
+  **then** it is there, its HP full; another put there, or past the box's
+  size, or in no box, is refused.
+
+Tests: `tests/party/boxes_test.gd::test_put_fills_an_empty_place_healed_and_refuses_a_taken_one_or_none`
+
+Why: the reference heals a Pokémon the game stores, but not one the PC's
+screen moves into a box. One rule: whatever goes into a box is healed,
+as the main games. Chosen by Ludovic, 10/12/2026.
+
+### BOX-013 Two places swap what they hold, empty ones too
+
+- **Given** a Pokémon in box 1 and one in box 2, **when** their places
+  swap, **then** each is in the other's; swapped with an empty place, it
+  moves there. A place past the box or in no box is refused.
+
+Tests: `tests/party/boxes_test.gd::test_swap_exchanges_two_places_empty_ones_too_and_refuses_none`
+
+## Boxes
+
+### BOX-014 A box renamed shows its name; renamed empty, the config's again
+
+- **Given** box 1 renamed "Team", **when** it is named, **then** "Team";
+  renamed "", its name from the config.
+
+Tests: `tests/party/boxes_test.gd::test_a_box_renamed_shows_its_name_and_empty_gives_back_the_config_s`
+
+### BOX-015 A new game's box starts on its number's wallpaper, wrapping; a box added or grown on the first
+
+A wallpaper is 1 to the config's `wallpapers`; another is refused.
+
+- **Given** three boxes and two wallpapers, **when** a new game starts,
+  **then** the boxes are on 1, 2, 1; a box added is on 1.
+
+Tests: `tests/party/boxes_test.gd::test_a_new_game_s_box_starts_on_its_number_s_wallpaper_wrapping_an_added_one_on_the_first`
+
+Why: past its sixteen wallpapers the reference draws one at random; a
+game with more boxes than wallpapers gets them in turn.
+
+### BOX-016 A box added comes last, named as given
+
+- **Given** two boxes, **when** "Extra" is added, **then** it is box 3;
+  one added with no name is "Box 4".
+
+Tests: `tests/party/boxes_test.gd::test_a_box_added_comes_last_named_as_given_and_one_grown_on_the_first_wallpaper`
+
+### BOX-017 Only an empty box is removed, never the last one left; the current box stays the one it was
+
+- **Given** four boxes, the fourth current, **when** the third is removed,
+  **then** three are left and the current one, now third, is the same
+  box; a box holding a Pokémon, or the last box left, is not removed.
+
+Tests: `tests/party/boxes_test.gd::test_only_an_empty_box_is_removed_never_the_last_the_current_one_kept`,
+`tests/party/boxes_test.gd::test_a_box_removed_before_the_current_one_or_never_used_keeps_the_others`
+
+Why: the reference removes the last box left and keeps a current box past
+the end, which stops the game.
+
+### BOX-018 A box sorted is packed from its first place by the Pokédex, then species, then form
+
+A species the Pokédex shown does not list comes last. Sorting every box
+packs them all from the first box; with none stored, nothing changes.
+
+- **Given** a box holding, in its last places, a species not in the
+  Pokédex, the second and the first, **when** it is sorted, **then** it
+  holds the first, the second, then the other.
+
+Tests: `tests/party/boxes_test.gd::test_sorted_by_the_pokedex_then_species_then_form_packed_from_the_first_place`,
+`tests/party/boxes_test.gd::test_sorting_every_box_packs_them_all_from_the_first_and_none_is_nothing`
+
+Why: the reference stops the game sorting every box with none stored.
+
 ## Saved
 
 ### BOX-011 The save keeps the boxes; a stored Pokémon is made when it is first asked for
@@ -110,3 +186,12 @@ Tests: `tests/studio/data_import_test.gd::test_the_boxes_names_keyed_with_their_
   its nickname, the first time it is asked for.
 
 Tests: `tests/party/boxes_test.gd::test_saved_and_restored_each_pokemon_made_when_asked_for`
+
+### BOX-019 The save keeps the boxes' names, wallpapers and count; an older save reads as before
+
+- **Given** box 2 renamed and on wallpaper 5, two boxes added then one
+  removed, **when** the game is saved and loaded, **then** three boxes,
+  box 2's name and wallpaper kept; a save from before reads its boxes on
+  their first wallpapers.
+
+Tests: `tests/party/boxes_test.gd::test_names_wallpapers_and_the_count_are_saved_an_older_save_reads_as_before`

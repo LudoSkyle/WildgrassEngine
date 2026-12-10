@@ -215,6 +215,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party.story = story
 	boxes.story = story
 	boxes.texts = texts
+	boxes.pokedex = pokedex
 	party.evolutions.daytime = daytime
 	daytime.story = story
 	encounters.party = party
