@@ -18,20 +18,26 @@ func after_test() -> void:
 	_world.cleanup()
 
 
-## The transitions opened while `battle` is played: each `[battle, id,
-## trainer, length]`.
+## The transitions opened while `battle` is played: each `[opened with it,
+## id, trainer, length]`. Its watch lets go of the battle once played: held
+## on, the battle leaks at exit.
 func _transitions_of(battle: WgBattle) -> Array:
 	var seen := []
-	_world.screens.screen_opened.connect(
-		func(screen_name: StringName, screen: WgScreen) -> void:
-			if screen_name == &"battle_transition":
-				var transition := screen as WgBattleTransition
-				seen.append(
-					[transition.battle, transition.id(), transition.trainer(), transition.length()]
-				)
-	)
+	var watch := func(screen_name: StringName, screen: WgScreen) -> void:
+		if screen_name == &"battle_transition":
+			var transition := screen as WgBattleTransition
+			seen.append(
+				[
+					is_same(transition.battle, battle),
+					transition.id(),
+					transition.trainer(),
+					transition.length()
+				]
+			)
+	_world.screens.screen_opened.connect(watch)
 	_world.inputs.assign(["ui_down", "ui_right", "ui_accept"])
 	await _world.play(battle)
+	_world.screens.screen_opened.disconnect(watch)
 	return seen
 
 
@@ -40,14 +46,14 @@ func test_a_wild_battle_s_transition_is_the_config_s_story_value_s() -> void:
 	_world.battles.config().transition_variable = "variable_31"
 	_world.story.set_value(&"variable_31", 5)
 	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
-	assert_array(await _transitions_of(battle)).is_equal([[battle, 5, false, 2.0]])
+	assert_array(await _transitions_of(battle)).is_equal([[true, 5, false, 2.0]])
 
 
 func test_without_its_story_value_the_id_stays_the_battle_s() -> void:
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 50)])
 	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
 	battle.setup.transition = 3
-	assert_array(await _transitions_of(battle)).is_equal([[battle, 3, false, 2.0]])
+	assert_array(await _transitions_of(battle)).is_equal([[true, 3, false, 2.0]])
 
 
 func test_a_trainer_s_battle_says_so_and_none_is_a_wild_one_s_default() -> void:
