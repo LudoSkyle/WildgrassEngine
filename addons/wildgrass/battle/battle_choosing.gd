@@ -27,7 +27,13 @@ static func choose(battle: WgBattle, own: WgBattler, choice: WgBattleChoice) -> 
 				if choice.party_index >= 0 and choice.party_index < battle.sides[0].size()
 				else null
 			)
-			if next == null or not next.is_alive() or next.on_field() or held(battle, own, false):
+			if (
+				next == null
+				or next.trainer_index != 0
+				or not next.is_alive()
+				or next.on_field()
+				or held(battle, own, false)
+			):
 				return
 			if _switching_to(battle, next):
 				battle.say("wg.battle.already_chosen", {"pokemon": next.name()})

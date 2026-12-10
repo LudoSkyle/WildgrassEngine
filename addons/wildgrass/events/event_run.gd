@@ -267,7 +267,8 @@ func say(text: String) -> void:
 
 ## A battle the list waits for (feature 33): against the trainer `rules`
 ## names (`trainer`, an id; `can_lose`, `music`: step 7; `with`, a second
-## trainer's id fighting beside it: step 8), else the wild
+## trainer's id fighting beside it, `ally`, one beside the player: step 8),
+## else the wild
 ## Pokémon a tool brought out (feature 31; `can_flee`, `can_lose`), nothing
 ## if none waits. A trainer's battle's result (`won`, `lost`); &"" if none
 ## was played, and for a wild one. A battle lost that sent the player back

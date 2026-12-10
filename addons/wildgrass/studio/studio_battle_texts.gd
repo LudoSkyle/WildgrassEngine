@@ -167,6 +167,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.trainer.challenge.two": "100018:10",
 	"wg.battle.trainer.sent_out": "100018:15",
 	"wg.battle.trainer.sent_out.two": "100018:16",
+	"wg.battle.player.sent_out": "100018:18",
 	"wg.battle.trainer.withdrew": "100018:31",
 	"wg.battle.trainer.switch_offer": "100018:21",
 	"wg.battle.trainer.defeated": "100018:46",
@@ -313,6 +314,8 @@ static func values() -> Dictionary[String, Dictionary]:
 			all[key] = {"010C(0000)": "pokemon"}
 		elif key.begins_with("wg.battle.lost.") or key == "wg.battle.trainer.paid":
 			all[key] = {"TRNAME(0000)": "player", "NUM5(0001)": "money"}
+		elif key == "wg.battle.player.sent_out":
+			all[key] = {"TRNAME(0000)": "player", "PKNICK(0001)": "pokemon"}
 		elif key == "wg.battle.trainer.prize":
 			all[key] = {"TRNAME(0000)": "player", "NUM6(0001)": "money"}
 		elif key.begins_with("wg.battle.trainer."):

@@ -129,3 +129,25 @@ func test_no_battle_beside_an_unknown_trainer_nor_one_with_no_pokemon() -> void:
 	assert_str(await _start(&"amy", {"with": &"lou"})).is_empty()
 	assert_object(_world.battle_screen()).is_null()
 	assert_array(_world.fake_audio.played).is_empty()
+
+
+func test_beside_an_ally_the_player_chooses_for_their_own_and_wins_with_it() -> void:
+	# Amy alone would fight single: the ally makes it a double.
+	_trainer("Twins", "Amy", [&"flamon", &"birdmon"], 10)
+	var lou := _trainer("Ace", "Lou", [&"aquamon"], 0)
+	lou.party[0]["level"] = 100
+	lou.bag[&"x_attack"] = 1
+	_world.add_party([_world.make(&"plainmon", [&"pound"], 100)])
+	var bags := []
+	_world.opened = func(screen: WgBattleScreen) -> void:
+		bags.append(screen.battle.setup.ally_bag.duplicate())
+	# Plainmon alone chooses: FIGHT, Pound, the first foe.
+	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept"])
+	assert_str(await _start(&"amy", {"ally": &"lou"})).is_equal("won")
+	# The ally's bag, a copy of Lou's.
+	assert_array(bags).is_equal([{&"x_attack": 1}])
+	assert_array(_world.heard).contains(
+		["Red sent out Plainmon!", "Ace Lou sent out Aquamon!", "You defeated Twins Amy!"]
+	)
+	assert_int(_world.party.size()).is_equal(1)
+	assert_str(await _start(&"amy", {"ally": &"nobody"})).is_empty()

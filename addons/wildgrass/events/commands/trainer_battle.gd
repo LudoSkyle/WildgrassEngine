@@ -17,6 +17,9 @@ extends WgEventCommand
 ## A second trainer's id, fighting beside the first, two at a time (step
 ## 8); empty: none.
 @export var with_trainer: StringName
+## A trainer's id fighting beside the player, two at a time (step 8);
+## empty: none.
+@export var ally_trainer: StringName
 ## The local switch turned off once a battle was played; empty: none.
 @export var disable := "A"
 ## The local switch turned on when the battle is won; empty: none.
@@ -28,7 +31,13 @@ func run(running: _Run) -> bool:
 	# the event's map.
 	_fight(
 		running,
-		{"trainer": trainer, "can_lose": can_lose, "music": music, "with": with_trainer},
+		{
+			"trainer": trainer,
+			"can_lose": can_lose,
+			"music": music,
+			"with": with_trainer,
+			"ally": ally_trainer
+		},
 		running.local_switch(disable) if not disable.is_empty() else &"",
 		running.local_switch(enable) if not enable.is_empty() else &""
 	)

@@ -40,7 +40,11 @@ static func use_up(
 ## half its level in 100, it keeps Honey; an egg draws but finds none.
 static func gather_honey(battle: WgBattle) -> void:
 	for battler: WgBattler in battle.sides[0]:
-		if battler.pokemon.ability != &"honey_gather" or not battler.kept_item.is_empty():
+		if (
+			battler.trainer_index != 0
+			or battler.pokemon.ability != &"honey_gather"
+			or not battler.kept_item.is_empty()
+		):
 			continue
 		@warning_ignore("integer_division")
 		if battle.random.randi_range(0, 99) < battler.level / 2 and not battler.pokemon.is_egg():

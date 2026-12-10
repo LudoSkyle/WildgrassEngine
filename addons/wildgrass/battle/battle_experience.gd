@@ -120,7 +120,8 @@ static func _experience_factor(battle: WgBattle, receiver: WgBattler) -> float:
 static func _receivers(battle: WgBattle, foe: WgBattler, for_experience: bool) -> Array[WgBattler]:
 	var found: Array[WgBattler] = []
 	for receiver: WgBattler in battle.sides[0]:
-		if not receiver.is_alive() or receiver.pokemon.is_egg():
+		# Not the ally's (step 8).
+		if not receiver.is_alive() or receiver.pokemon.is_egg() or receiver.trainer_index != 0:
 			continue
 		if (
 			for_experience
