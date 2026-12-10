@@ -38,11 +38,11 @@ it sends out, back at the end, a trainer without artworks showing its
 slid the picture in and out, black; the main games show the VS from the
 sixth on). A Pokémon called back goes into its ball as its words are said
 (BTL-101. Why: step 4 shrank it after its words, with no ball); the
-ally's picture stands beside the player's and leaves with it (TRN-069).
+ally's picture stands beside the player's and leaves with it (TRN-069);
+one sent out mid-battle comes out of its ball as its words are said
+(BTL-102).
 Studio's setting goes in the import's message and the wiki's table once
 nothing of the engine's look is left in it. Left:
-- **A Pokémon sent out mid-battle** comes out of its ball as its words
-  are said (they are said once it is out until then).
 - **The buttons' and the moves' way out** (0.1 s to the right).
 - **The bars' slides** (0.2 s in and out) and **the box's fade**.
 - **The transitions** (chosen by id, BTL-097; Studio's two defaults over

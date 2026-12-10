@@ -301,21 +301,37 @@ func test_the_player_s_picture_is_the_battle_s_else_the_config_s_through_the_hoo
 	_world.hooks.remove(&"battle_player_picture", &"test")
 
 
-func test_only_the_player_s_first_or_a_trainer_s_go_out_as_their_words_are_said() -> void:
+func test_sent_out_with_the_words_sending_it_at_the_start_or_later() -> void:
 	var screen := _wild(null)
 	var own := WgBattleEvent.of(&"send_out", screen.battle.sides[0][0])
-	var said := WgBattleEvent.message("wg.battle.go", {})
-	var with_words: Array[WgBattleEvent] = [own, said]
+	var cases := []
+	for key: String in [
+		"wg.battle.go",
+		"wg.battle.go.two",
+		"wg.battle.trainer.sent_out",
+		"wg.battle.player.sent_out",
+		"wg.battle.dragged_out",
+		"wg.battle.spikes",
+		"wg.wild.appeared",
+	]:
+		var events: Array[WgBattleEvent] = [own, own, WgBattleEvent.message(key, {})]
+		cases.append(Intro.sent_with_words(events, 0))
+	assert_array(cases).is_equal([true, true, true, true, true, false, false])
 	var alone: Array[WgBattleEvent] = [own, WgBattleEvent.of(&"recall", own.battler)]
+	var last: Array[WgBattleEvent] = [own]
+	# Words alone, not sent: none.
+	var go := WgBattleEvent.message("wg.battle.go", {})
+	var words: Array[WgBattleEvent] = [go, go]
 	(
 		assert_array(
-			[Intro.sent_with_words(screen, with_words, 0), Intro.sent_with_words(screen, alone, 0)]
+			[
+				Intro.sent_with_words(alone, 0),
+				Intro.sent_with_words(last, 0),
+				Intro.sent_with_words(words, 0)
+			]
 		)
-		. is_equal([true, false])
+		. is_equal([false, false, false])
 	)
-	# Once the player's picture left, not again.
-	screen._player_left = true
-	assert_bool(Intro.sent_with_words(screen, with_words, 0)).is_false()
 
 
 func test_the_pokemon_going_out_together_end_once_the_screen_is_freed() -> void:

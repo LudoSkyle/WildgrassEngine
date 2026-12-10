@@ -385,7 +385,7 @@ func _play(events: Array[WgBattleEvent]) -> void:
 					await say(str(words[0]))
 			&"send_out":
 				var next: WgBattleEvent = events[at] if at < events.size() else null
-				if _ScreenIntro.sent_with_words(self, events, at - 1):
+				if _ScreenIntro.sent_with_words(events, at - 1):
 					at = await _ScreenIntro.send_with_words(self, events, at - 1)
 				elif (
 					_ScreenIntro.slides_in(self, event)
@@ -426,7 +426,7 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				_change_form(event.battler)
 			&"trainer":
 				# Its first sent as it leaves (step 9).
-				if event.what == &"out" and _ScreenIntro.sent_with_words(self, events, at):
+				if event.what == &"out" and _ScreenIntro.sent_with_words(events, at):
 					var leaving := _ScreenTrainer.move.bind(self, event.what)
 					at = await _ScreenIntro.send_with_words(self, events, at, leaving)
 				else:
