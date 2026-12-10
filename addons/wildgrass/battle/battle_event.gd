@@ -12,7 +12,8 @@ extends RefCounted
 ## `shakes`, and `caught`, `critical`, `blocked`), `caught` (the foe caught,
 ## step 4); `ability` and `item` (`what` the ability or item: its banner,
 ## step 6); `trainer` (`what`: `in` as the battle starts, `out` before its
-## first Pokémon, `back` at the end: its picture, step 7c).
+## first Pokémon, `back` at the end: its picture, step 7c); `moved` (a move
+## went through, its user: the bars go, step 8).
 var kind: StringName = &"message"
 ## The battler concerned; null for a message about none.
 var battler: WgBattler

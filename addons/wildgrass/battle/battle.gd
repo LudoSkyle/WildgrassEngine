@@ -728,6 +728,9 @@ func use_move(
 	var reached := procedure.proceed(self, user, played, targets)
 	_spread = false
 	user.remember(move, turn, reached)
+	# Gone through: the screen's bars go (step 8, the reference's).
+	if reached:
+		events.append(WgBattleEvent.of(&"moved", user))
 
 
 func _targets(user: WgBattler, move: WgMove, side: int, position: int) -> Array[WgBattler]:

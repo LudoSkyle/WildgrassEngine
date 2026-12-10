@@ -6,6 +6,7 @@ extends RefCounted
 
 const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
 const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
+const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
 
 ## The target places in the box's 2×2 grid, by place: the foes on top, the
 ## player's side below, each left to right as they stand.
@@ -18,6 +19,7 @@ const GRID_POSITIONS: Array[int] = [0, 1, 0, 1]
 static func choose(screen: WgBattleScreen) -> void:
 	var battle := screen.battle
 	_ScreenTrainer.balls(screen, true)
+	_ScreenBars.choosing(screen)
 	while not battle.is_over() and not battle.has_chosen():
 		var own: WgBattler = battle.needs().get("battler")
 		screen._choosing = own
@@ -173,13 +175,13 @@ static func input(screen: WgBattleScreen, event: InputEvent) -> void:
 	var cancel := dialogue.is_action(event, "cancel")
 	match screen.phase:
 		&"menu":
-			var box := screen._node(screen.box)
-			if not box.visible:
+			if not screen._node(screen.box).visible:
 				# The player's bars shown: Y, Confirm or Cancel back to the menu,
 				# as the reference's.
-				box.visible = confirm or cancel or _bars_key(screen, event)
+				if confirm or cancel or _bars_key(screen, event):
+					_ScreenBars.own(screen, false)
 			elif _bars_key(screen, event):
-				box.visible = false
+				_ScreenBars.own(screen, true)
 			elif confirm:
 				screen._sound(&"confirm")
 				screen.picked.emit(screen._menu_at)
@@ -208,16 +210,11 @@ static func input(screen: WgBattleScreen, event: InputEvent) -> void:
 				screen._show_cursor(screen.target_cursor, screen.target_labels, screen._target_at)
 
 
-## Whether `event` is the `battle` config's `bars_action`, in a double
-## (step 8): the box hidden, the player's bars under it are seen.
+## Whether `event` is the `battle` config's `bars_action` (step 8): the
+## box hidden, the player's bars are seen.
 static func _bars_key(screen: WgBattleScreen, event: InputEvent) -> bool:
 	var action := screen.battle.config.bars_action
-	return (
-		screen.battle.setup.double
-		and not action.is_empty()
-		and InputMap.has_action(action)
-		and event.is_action_pressed(action)
-	)
+	return not action.is_empty() and InputMap.has_action(action) and event.is_action_pressed(action)
 
 
 ## Moves the cursor of the menu, the moves or the targets in its 2×2 grid;

@@ -29,6 +29,7 @@ const _ScreenWelcome := preload("res://addons/wildgrass/battle/battle_screen_wel
 const _ScreenBanner := preload("res://addons/wildgrass/battle/battle_screen_banner.gd")
 const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
 const _ScreenChoice := preload("res://addons/wildgrass/battle/battle_screen_choice.gd")
+const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const INTRO_SLIDE := 0.8
@@ -385,6 +386,7 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				else:
 					await _send_out(event)
 			&"hp":
+				_ScreenBars.show(self, event.battler)
 				await _hp(event)
 			&"faint":
 				await _faint(event.battler)
@@ -395,6 +397,7 @@ func _play(events: Array[WgBattleEvent]) -> void:
 			&"recall":
 				await _recall(event.battler)
 			&"experience":
+				_ScreenBars.show(self, event.battler)
 				await _experience(event)
 			&"level":
 				await _level(event)
@@ -411,6 +414,8 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				_change_form(event.battler)
 			&"trainer":
 				await _ScreenTrainer.move(self, event.what)
+			&"moved":
+				_ScreenBars.moved(self)
 
 
 ## Writes `text` in the box at the player's message speed, holding at its

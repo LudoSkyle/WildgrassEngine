@@ -268,9 +268,9 @@ const _SKY_REACHING: Array[String] = [
 ## `fast_factor` times faster: the reference's HOME. Empty: none.
 @export var fast_action := ""
 @export var fast_factor := 4.0
-## The key (an action of the input map) that, on a double's menu, hides
-## the box to show the player's bars under it, and back (step 8): the
-## reference's Y. Empty: none.
+## The key (an action of the input map) that, on the menu, hides the box
+## to show the player's bars, and back (step 8): the reference's Y. Empty:
+## none.
 @export var bars_action := "ui_focus_prev"
 ## A message in the battle's box goes on by itself after these seconds
 ## (the reference's 120 frames).
