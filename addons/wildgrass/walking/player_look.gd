@@ -1,7 +1,7 @@
 ## The player's sheets (feature 24): one for each state it knows (`walk`,
 ## `run`; a pose's too, as `pokecenter`), for a boy and for a girl;
 ## `Wildgrass.player_look` shows the one of its state and of the trainer
-## played.
+## played. `card` is the trainer card's picture (feature 35), not a sheet.
 class_name WgPlayerLook
 extends Resource
 

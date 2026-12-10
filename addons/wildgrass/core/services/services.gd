@@ -67,6 +67,8 @@ var audio: WgAudioService
 var daytime: WgDaytimeService
 ## Berry trees (feature 28).
 var berries: WgBerriesService
+## Shops (feature 34).
+var shops: WgShopsService
 var weather: WgWeatherService
 var grass: WgGrassService
 var footprints: WgFootprintsService
@@ -172,6 +174,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	berries.follow(maps, events, dialogue)
 	events.berries = berries
 	items.add_use(&"watering_can", berries.use_watering_can)
+	shops = make(&"shops", WgShopsService, [log, config, items, bag, screens])
+	events.shops = shops
 	followers = make(&"followers", WgFollowersService, [log, hooks, maps, walkers, species])
 	followers.watch_party(party)
 	events.followers = followers
@@ -298,6 +302,7 @@ func _register_configs() -> void:
 	config.register(&"daytime", WgDaytimeConfig, "daytime")
 	config.register(&"weather", WgWeatherConfig, "weather")
 	config.register(&"berries", WgBerriesConfig, "berries")
+	config.register(&"shops", WgShopsConfig, "shops")
 	config.register(&"footprints", WgFootprintsConfig, "footprints")
 	config.register(&"reflections", WgReflectionsConfig, "reflections")
 	config.register(&"debug", WgDebugConfig, "debug")
@@ -321,6 +326,7 @@ func _register_screens() -> void:
 	screens.register(&"item_reveal", "res://addons/wildgrass/bag/item_reveal.tscn")
 	screens.register(&"bag", "res://addons/wildgrass/bag/bag_screen.tscn")
 	screens.register(&"shortcuts", "res://addons/wildgrass/bag/shortcuts_screen.tscn")
+	screens.register(&"shop", "res://addons/wildgrass/shops/shop_screen.tscn")
 	screens.register(&"save", "res://addons/wildgrass/save/save_screen.tscn")
 	screens.register(&"save_slots", "res://addons/wildgrass/save/save_slots_screen.tscn")
 	screens.register(&"menu", "res://addons/wildgrass/menu/menu_screen.tscn")
@@ -329,6 +335,7 @@ func _register_screens() -> void:
 	screens.register(&"title", "res://addons/wildgrass/title/title_screen.tscn")
 	screens.register(&"language_choice", "res://addons/wildgrass/title/language_choice_screen.tscn")
 	screens.register(&"pokedex", "res://addons/wildgrass/pokedex/pokedex_screen.tscn")
+	screens.register(&"trainer_card", "res://addons/wildgrass/party/trainer_card_screen.tscn")
 	screens.register(&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn")
 	screens.register(&"location_banner", "res://addons/wildgrass/maps/location_banner.tscn")
 	screens.register(&"quest_banner", "res://addons/wildgrass/story/quest_banner.tscn")
@@ -342,6 +349,7 @@ func _add_parts() -> void:
 	save.add_part(&"quests", quests.state, quests.restore, quests.reset)
 	save.add_part(&"bag", bag.state, bag.restore, bag.reset)
 	save.add_part(&"berries", berries.state, berries.restore, berries.reset)
+	save.add_part(&"shops", shops.state, shops.restore, shops.reset)
 	save.add_part(&"trainer", trainer.state, trainer.restore, trainer.reset)
 	save.add_part(&"pokemon", pokemon.state, pokemon.restore, pokemon.reset)
 	save.add_part(&"party", party.state, party.restore, party.reset)

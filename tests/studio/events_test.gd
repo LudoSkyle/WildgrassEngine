@@ -64,6 +64,17 @@ func _built(code: int, parameters: Array, indent := 0) -> WgEventCommand:
 	return made[0]
 
 
+# Shop Processing with its goods (605): a shop of its items by number,
+# weapons and armors left out; no longer kept raw.
+func test_shop_processing_is_a_shop_of_its_items_its_goods_lines_taken_with_it() -> void:
+	var built := _events.build_commands(
+		[command(302, [0, 4]), command(605, [1, 2]), command(605, [0, 17]), command(101, ["Hi"])]
+	)
+	assert_int(built.size()).is_equal(2)
+	assert_array((built[0] as WgEventShop).goods).is_equal([&"item_4", &"item_17"])
+	assert_object(built[1] as WgEventSay).is_not_null()
+
+
 func test_an_event_is_written_with_every_page_its_condition_look_and_trigger() -> void:
 	var sheet := ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
 	_events.texture_of = func(path: String) -> Texture2D:

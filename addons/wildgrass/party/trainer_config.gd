@@ -1,5 +1,5 @@
 ## The `trainer` config: the badges a player can win, in the order a
-## trainer card shows them.
+## trainer card shows them, and the pause menu's trainer card entry.
 class_name WgTrainerConfig
 extends WgConfig
 
@@ -7,6 +7,9 @@ extends WgConfig
 @export var badges: Array[String] = [
 	"badge_1", "badge_2", "badge_3", "badge_4", "badge_5", "badge_6", "badge_7", "badge_8"
 ]
+## The menu's trainer card entry shows while this story condition holds;
+## empty: always.
+@export var card_condition := ""
 
 
 func _validate() -> PackedStringArray:

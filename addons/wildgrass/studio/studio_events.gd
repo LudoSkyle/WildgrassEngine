@@ -446,6 +446,12 @@ func build_commands(list: Array) -> Array[WgEventCommand]:
 			var say := WgEventSay.new()
 			say.text = messages.text_of(text)
 			made = say
+		elif code_of(command) == 302:
+			var goods := [parameters_of(command)]
+			while at < list.size() and list[at] is Dictionary and code_of(list[at]) == 605:
+				goods.append(parameters_of(list[at]))
+				at += 1
+			made = _commands.shop(goods)
 		elif code_of(command) == 355:
 			var lines := [str(parameters_of(command, [""])[0])]
 			var next := at

@@ -252,6 +252,27 @@ Tests: `tests/studio/script_context_test.gd::test_studio_s_badges_are_six_region
 Why: the reference takes a region below 1 as an index from the end of
 its list; here it is logged, as a region past 6.
 
+### PKM-091 A new game keeps the day it started; an older save has none
+
+The computer's time when the game is made, kept by the save; the card
+shows its day in the computer's time zone.
+
+- **Given** a game made on 15 March 2026 at noon UTC, **when** it is
+  saved and loaded, **then** the same time.
+- **Given** a game made at half past midnight UTC on 15 March 2026,
+  **when** its day is read at UTC+1, **then** 15/3/2026; at UTC−1,
+  14/3/2026.
+- **Given** a save made before the date was kept, **when** it is loaded,
+  **then** no date.
+
+Tests: `tests/party/trainer_test.gd::test_a_new_trainer_is_started_now_and_the_save_keeps_it`,
+`tests/party/trainer_test.gd::test_the_start_date_is_the_day_in_the_computer_s_time_zone`,
+`tests/party/trainer_test.gd::test_a_game_saved_before_the_start_was_kept_has_no_start_date`
+
+Why: the reference writes the day its game started on the card; its old
+saves had it from the start, an engine's older ones cannot. Chosen by
+Ludovic, 10/12/2026.
+
 ## Making a Pokémon
 
 ### PKM-018 A Pokémon is made in the reference's order, each draw from one generator

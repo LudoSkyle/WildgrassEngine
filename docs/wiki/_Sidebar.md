@@ -13,6 +13,7 @@
 - [Set up the introduction](Set-up-the-introduction)
 - [Save the game](Save-the-game)
 - [Add a menu entry](Add-a-menu-entry)
+- [Show the trainer card](Show-the-trainer-card)
 - [Add an option](Add-an-option)
 - [Change the controls](Change-the-controls)
 - [Add a debug option](Add-a-debug-option)
@@ -50,6 +51,7 @@
 - [Make an item usable](Make-an-item-usable)
 - [Set up the bag](Set-up-the-bag)
 - [Plant berries](Plant-berries)
+- [Open a shop](Open-a-shop)
 
 **Sound and screen**
 - [Play music and sounds](Play-music-and-sounds)

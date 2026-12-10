@@ -1,0 +1,94 @@
+This page covers shops: opening one from an event or a script, the prices, limited shops and their stocks, what the screen asks, and what the player bought.
+
+> **Example:** the Viridian Mart's clerk sells Poké Balls, Potions and Antidotes at their prices. On the second floor of a department store, a collector sells one Choice Scarf and three Life Orbs: once sold, they are gone, even after a save.
+
+## Principle
+
+`Wildgrass.shops` (a `WgShopsService`) works out what a shop shows and how many the player may buy; the `shop` screen (`WgShopScreen`) asks and buys. The money is the bag's (`Wildgrass.bag.money`).
+
+- **A shop's goods** are item ids, or the id of a **limited shop** you stocked. Each shows at its item's `price`, or the one you give.
+- **Not shown:** an unknown item (logged), one at a price of 0 or less, and one not `consumed` the bag already holds (a TM, a key item). A shop with nothing to show does not open.
+- **Buying an item `consumed`** asks how many, from 1 to the most (what the money pays for, no more than the bag takes, nor than is left), the cost shown beside the number; then Yes or No.
+- **Buying an item not consumed** asks Yes or No for one; a TM (kind `tech`) says its number and move.
+- **Bought:** "thank you", then the money taken, the `buy` sound, the items in the bag (silently: no jingle), and the bonus: one Premier Ball for every ten balls bought at once (the `shops` config's `bonus`).
+- **A limited shop** keeps a count of each item; buying counts down, an item at 0 leaves. Its stocks are saved with the game (part `shops`).
+- Cancel leaves. The screen closes itself once nothing is left to show (sold out).
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| An item's price | the item's `price` (see [Add an item](Add-an-item)) | whole number |
+| The bonus | `res://config/shops.json` or `.tres` | `WgShopsConfig`: `bonus` |
+| The `buy` sound | `res://config/audio.json` (see [Play music and sounds](Play-music-and-sounds)) | role `buy` |
+| The screen | `wildgrass/screens/shop` (see [Replace a screen](Replace-a-screen)) | a scene whose root extends `WgShopScreen` |
+| The words | your translations | keys `wg.shop.*` (below) and `wg.money.amount` |
+
+## Steps
+
+1. **Price your items.** Give each item sold a `price` above 0.
+2. **Open a shop from an event.** Add the command `WgEventShop` to the clerk's page: `goods` (item ids), `prices` (item id → price, to sell some cheaper or dearer). The event waits until the shop closes (see [Event commands](Event-commands)).
+3. **Or from a script**, to know what was bought:
+
+   ```gdscript
+   var shop := Wildgrass.shops.open([&"poke_ball", &"potion"], {"prices": {&"poke_ball": 180}})
+   if shop != null:
+   	await shop.closed
+   	if shop.bought.is_empty():
+   		await say("Come again!")
+   ```
+
+   `open()` returns the screen, or null when there is nothing to show.
+4. **Make a limited shop**, once, before it opens (a script run at the start of the game, or by the event the first time):
+
+   ```gdscript
+   if not Wildgrass.shops.has(&"collector"):
+   	Wildgrass.shops.stock(&"collector", {&"choice_scarf": 1, &"life_orb": 3})
+   var shop := Wildgrass.shops.open(&"collector", {"background": false})
+   ```
+
+5. **Write the words** in your translations:
+
+   | Key | Said | Values |
+   |---|---|---|
+   | `wg.shop.no_money` | a good the money does not pay for | |
+   | `wg.shop.full` | the bag takes no more of it | |
+   | `wg.shop.how_many` | how many, with the number | `{item}` (plural), `{vowel}` (its name begins with A, E, I, O, U, Y: for an article) |
+   | `wg.shop.confirm` | once the number is chosen | `{count}`, `{item}` (its name for the count), `{money}` |
+   | `wg.shop.one` | an item not consumed | `{count}` (1), `{item}`, `{money}` |
+   | `wg.shop.tm` | a TM | `{number}` (the figures of its name), `{move}`, `{money}` |
+   | `wg.shop.thanks` | as the money is taken | |
+   | `wg.shop.bonus` | with the bonus | `{count}`, `{item}` |
+   | `wg.shop.held`, `wg.shop.in_stock` | below the list: held, left | `{count}` |
+
+   A value `{money}` is written as your language writes money (see [Translate your game](Translate-your-game)).
+
+## The `shops` config
+
+| Field | Default | Meaning |
+|---|---|---|
+| `bonus` | `{"kind": "ball", "every": 10, "item": "premier_ball"}` | one `item` for every `every` items of kind `kind` bought at once, if the bag takes it; `{}`: none |
+
+## Shops in code
+
+| Call on `Wildgrass.shops` | Does |
+|---|---|
+| `open(goods, options)` | opens the `shop` screen and returns it, or null; options `prices`, `background` (true) |
+| `lines(goods, prices)` | what it would show: `{id, price, count}`, `count` -1 outside a limited shop |
+| `most(line)` | how many of a line the player may buy now |
+| `stock(shop, counts, replace)` | makes a limited shop or adds to it: `{id: count}`, or `[ids]` for one each; one for an item not consumed |
+| `unstock(shop, counts)` | takes counts away; `[ids]`: all of each |
+| `stock_of(shop)`, `has(shop)` | its items and counts left; whether it was made |
+
+Signal `changed(shop)`: a limited shop's stock changed. Once closed, the screen's `bought` lists the items bought, each once, in order; `sold_out` says it closed itself.
+
+## Check it
+
+Give the player money (`Wildgrass.bag.add_money(5000)` in a script), open the shop, and buy: the money shown follows. A limited shop's counts survive a save and a load.
+
+## See also
+
+- [Add an item](Add-an-item): an item's `price`, `consumed`, `kind`.
+- [Show a message](Show-a-message): the number asked and its `cost`.
+- [Event commands](Event-commands): `WgEventShop`.
+- [Studio: what runs](Studio-What-runs): a Studio project's Shop Processing.

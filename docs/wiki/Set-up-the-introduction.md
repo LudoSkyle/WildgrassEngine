@@ -80,7 +80,8 @@ Once `closed`, its `result` is the name confirmed. A Pokémon's nickname opens t
 | `id` | the id of the one played: the girl's is drawn from the boy's |
 | `boy_id` | the id drawn at a new game |
 | `shown_id()` | the id as a trainer card shows it: its last five digits |
-| `reset()` | a new trainer: a boy, the default names, a new id (a new game calls it) |
+| `reset()` | a new trainer: a boy, the default names, a new id, no badge, started now (a new game calls it) |
+| `started`, `started_date()` | the computer's time when the game was made (Unix seconds; 0: a game saved before it was kept); its day, `{day, month, year}`, in the computer's time zone (`time_zone`, minutes east of UTC; a test gives its own, as `now`), empty for 0 (see [Show the trainer card](Show-the-trainer-card)) |
 | `state()`, `restore(state)`, `save_summary(summary, slot)` | what the save keeps and its card shows (`name`, `girl`, `badges`) |
 | `give_badge(id)`, `take_badge(id)`, `has_badge(id)`, `badge_count()` | the badges (see [Give badges](Give-badges)) |
 
