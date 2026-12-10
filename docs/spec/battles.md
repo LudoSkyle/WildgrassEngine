@@ -993,18 +993,32 @@ plain ball, its rocking and its sparkle.
 
 ### BTL-062 A foe knocked out gives its experience to the whole able party: whole shares to who fought, halves to the others
 
-Who fought this turn share theirs. Given at once, and at the end of the
-turn for a foe not counted yet; once each.
+Who fought this turn share theirs. Given once each: after each action,
+for the foes it knocked out together; at the end of the turn, once all
+its effects are done and before the foes are replaced, for those they
+knocked out together.
 
 - **Given** a wild foe giving 1,000 and a party of two, **when** it is
   knocked out, **then** 142 to the one that fought, 71 to the other.
+- **Given** a double, **when** one move knocks out both foes, **then**
+  their gains one after the other, nothing between; **when** poison
+  knocks out both at the end of the turn, **then** their gains after the
+  turn's last effect, together.
+- **Given** a trainer's foe knocked out at the end of the turn, **then**
+  its gains before the trainer sends the next.
 
 Tests: `tests/battle/experience_test.gd::test_a_wild_foe_gives_base_times_level_over_7_to_who_fought_over_14_to_the_others`,
 `tests/battle/experience_test.gd::test_those_that_fought_this_turn_share_their_part`,
-`tests/battle/experience_test.gd::test_a_foe_gives_once_while_the_battle_goes_on`
+`tests/battle/experience_test.gd::test_a_foe_gives_once_while_the_battle_goes_on`,
+`tests/battle/experience_test.gd::test_a_foe_knocked_out_at_the_end_of_the_turn_gives_before_its_trainer_sends_the_next`,
+`tests/battle/double_battle_test.gd::test_foes_knocked_out_by_one_move_give_in_one_run`,
+`tests/battle/double_battle_test.gd::test_foes_knocked_out_at_the_end_of_the_turn_give_together_after_its_effects`
 
 Why: the reference's rule (the whole party gains each time), kept by
-default; the hard rule below is the other way.
+default; the hard rule below is the other way. The end of the turn gave
+each foe's as it fell, between the turn's effects; the reference gives
+them together after its last effect, which Studio's experience screen
+(SSC-104) shows as one.
 
 ### BTL-063 A Lucky Egg, a Pokémon not caught by the player, a fond one and one past its evolving level gain more
 

@@ -55,6 +55,8 @@ const EPSILON := 0.0001
 ## The experience gauge fills its whole width in this many seconds at most,
 ## 1 point a frame at least (the reference's).
 const EXPERIENCE_FILL := 2.0
+## A gain said starts a run of experience: its key starts so.
+const GAINED_KEY := "wg.battle.gained"
 ## Where each side's Pokémon stands: the middle of its picture's bottom
 ## (a double's: `double_anchors`).
 const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
@@ -368,6 +370,11 @@ func _play(events: Array[WgBattleEvent]) -> void:
 	while at < events.size() and not _freed:
 		var event := events[at]
 		at += 1
+		if event.kind == &"message" and event.key.begins_with(GAINED_KEY):
+			var past: int = await _experiences(events, at - 1)
+			if past >= at:
+				at = past
+				continue
 		match event.kind:
 			&"message":
 				if event.key == "wg.battle.got_away":
@@ -433,6 +440,13 @@ func _play(events: Array[WgBattleEvent]) -> void:
 					await _ScreenTrainer.move(self, event.what)
 			&"moved":
 				_ScreenBars.moved(self)
+
+
+## A run of experience from `start` (its gains said, its experience, levels
+## and moves learnt) played as one: the index after it. The engine's look
+## plays each event: `start`.
+func _experiences(_events: Array[WgBattleEvent], start: int) -> int:
+	return start
 
 
 ## The words of the message at `at` and of the lines said with it (step 8),

@@ -115,7 +115,7 @@ func run(starting: Callable) -> StringName:
 			connected = true
 		if (
 			top is WgBattleScreen
-			and (top as WgBattleScreen).phase in [&"menu", &"moves", &"targets"]
+			and (top as WgBattleScreen).phase in [&"menu", &"moves", &"targets", &"stats"]
 		):
 			(
 				_suite
@@ -184,6 +184,9 @@ class FakeAudio:
 
 	func play_over(role: StringName, sound_name := &"") -> void:
 		played.append("over %s %s" % [role, sound_name])
+
+	func stop_effects() -> void:
+		played.append("stop effects")
 
 	func cry(species: StringName, _form := 0, _volume := 1.0, _force := false) -> bool:
 		played.append("cry %s" % species)

@@ -2409,6 +2409,9 @@ msgstr "Gotcha! {pokemon} was caught!"
 msgid "wg.battle.dex_added"
 msgstr "{pokemon}'s data was added to the Pokédex."
 
+msgid "wg.battle.experience_screen"
+msgstr "Your Pokémon gained Exp. Points!"
+
 msgid "wg.battle.nickname"
 msgstr "Give a nickname to the {pokemon} you caught?"
 

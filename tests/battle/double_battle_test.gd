@@ -373,3 +373,85 @@ func test_both_of_the_player_s_gain_from_each_foe_that_fell() -> void:
 	assert_dict(gains).is_equal({&"plainmon": 2, &"leafmon": 2})
 	for at in 2:
 		assert_int(own[at].experience).is_greater(before[at])
+
+
+## The kinds of `events` from the first gain said to the last experience
+## event: a run the Studio look shows in one screen.
+static func _gained_run(events: Array[WgBattleEvent]) -> Array:
+	var first := events.find_custom(
+		func(event: WgBattleEvent) -> bool: return event.key.begins_with("wg.battle.gained")
+	)
+	var last := 0
+	for at in events.size():
+		if events[at].kind == &"experience":
+			last = at
+	return events.slice(first, last + 1).map(
+		func(event: WgBattleEvent) -> String:
+			return event.key if event.kind == &"message" else String(event.kind)
+	)
+
+
+func test_foes_knocked_out_by_one_move_give_in_one_run() -> void:
+	for id: StringName in [&"flamon", &"aquamon"]:
+		_world.species.find(id).forms[0].base_experience = 100
+	var battle := _double(
+		_pair([&"plainmon", &"leafmon"], [&"surf"], 30),
+		_pair([&"flamon", &"aquamon"], [&"splash"], 2)
+	)
+	battle.start()
+	battle.choose(WgBattleChoice.use(0))
+	battle.choose(WgBattleChoice.use(0))
+	(
+		assert_array(_gained_run(battle.play_turn()))
+		. is_equal(
+			[
+				"wg.battle.gained",
+				"experience",
+				"wg.battle.gained",
+				"experience",
+				"wg.battle.gained",
+				"experience",
+				"wg.battle.gained",
+				"experience",
+			]
+		)
+	)
+
+
+func test_foes_knocked_out_at_the_end_of_the_turn_give_together_after_its_effects() -> void:
+	for id: StringName in [&"flamon", &"aquamon"]:
+		_world.species.find(id).forms[0].base_experience = 100
+	var battle := _double(
+		_pair([&"plainmon", &"leafmon"], [&"splash"], 30),
+		_pair([&"flamon", &"aquamon"], [&"splash"], 2)
+	)
+	battle.start()
+	for foe: WgBattler in battle.sides[1]:
+		foe.status = &"poison"
+		foe.status_effect = WgBattle.STATUS_EFFECTS[&"poison"].new(battle, foe)
+		foe.hp = 1
+	battle.choose(WgBattleChoice.use(0))
+	battle.choose(WgBattleChoice.use(0))
+	var events := battle.play_turn()
+	var faints := events.filter(func(event: WgBattleEvent) -> bool: return event.kind == &"faint")
+	assert_int(faints.size()).is_equal(2)
+	assert_int(events.find(faints[1])).is_less(
+		events.find_custom(
+			func(event: WgBattleEvent) -> bool: return event.key.begins_with("wg.battle.gained")
+		)
+	)
+	(
+		assert_array(_gained_run(events))
+		. is_equal(
+			[
+				"wg.battle.gained",
+				"experience",
+				"wg.battle.gained",
+				"experience",
+				"wg.battle.gained",
+				"experience",
+				"wg.battle.gained",
+				"experience",
+			]
+		)
+	)
