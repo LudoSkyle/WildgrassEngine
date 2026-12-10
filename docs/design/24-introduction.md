@@ -2,13 +2,6 @@
 
 The rest is built and stated in [the spec](../spec/menus.md); the original design is [archived](archive/24-introduction.md).
 
-## The shops
-
-The sample's introduction sets its shops (`add_limited_shop`, the farmer's
-Pokémon shop), and RPG Maker's *Shop Processing* (302) opens one. The
-engine has no shop: the importer reports them, and they wait for the shops'
-feature.
-
 ## The player's other looks
 
 `WgPlayerLook` knows the `walk` and `run` sheets (and a pose's). Studio's

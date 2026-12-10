@@ -160,6 +160,8 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `quests.start(n)`, `speak_to_npc(n, npc)`, `beat_npc(n, npc)`, `complete_custom_objective(n, objective)`, `show_goal(n, index)`, `goal_shown(n, index)`, `fail_quest(n)`, `finished(n)`, `failed(n)`, `get_earnings(n)`, `earnings_got(n)`, `check_up_signal()`, `id_of(n)` | the quests, by Studio's numbers ([Set up a quest](Set-up-a-quest)) |
 | `user_data.value(key)`, `user_data.set_value(key, kept)` | what Studio's scripts keep for the game, saved with it: `"wins.3"` reaches into a list |
 | `follow_me.smart_disable()`, `smart_enable()`, `reset_position()`, `update()` | the followers' line off, back as it was, back on the player's cell; `update()` needs nothing |
+| `await shop.open_shop(goods, prices, options)`, `await shop.pokemon_shop_open(goods, prices, params, options)`, `await shop.sell_items()`, `shop.has_items_to_sell()` | a shop opened, the script waiting until it closes; `TMP1` then -1 (nothing shown), 0, 1, 2 (items or species bought), 3 (sold out). Goods by symbol or Studio's number; `{"show_background": false}` hides the background ([Open a shop](Open-a-shop)) |
+| `shop.add_limited_shop(shop, items, quantities, options)`, `add_items_to_limited_shop`, `remove_items_from_limited_shop`, `shop_list(shop)`; `shop.add_new_pokemon_shop(shop, ids, prices, params, quantities, options)` (also `create_new_pokemon_shop`), `add_pokemon_to_shop` (also `refill_pokemon_shop`), `remove_pokemon_from_shop`, `pokemon_shop_list(shop)` | the limited shops, saved with the game; `{"shop_rewrite": true}` empties one first, `{"pkm_rewrite": true}` puts a Pokémon in place of its species and form's |
 | `wild_battle.check_fishing_chances(rod)`, `any_fish(rod, start)`, `any_hidden_pokemon(rod, start)` | a fish bites; a rod, Rock Smash (`&"rock"`) or Headbutt (`&"headbutt"`) finds a Pokémon |
 | `gm.scroll_up(distance)`, `scroll_down`, `scroll_left`, `scroll_right` | the view nudged |
 
@@ -171,6 +173,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `gs[12]`, `$game_switches[12]`; `gs[12] = true` | `gs(12)`; `set_gs(12, true)` |
 | `<module>::Var::TMP5`, `<module>::Sw::Gender`, `<module>::SystemTags::TGrass` | `Var.TMP5`, `Sw.Gender`, `SystemTags.TGrass` |
 | `$game_player`, `$bag`, `$actors`, `$quests`, `$user_data`, `$scene`, `$game_system`, `$trainer`, `$game_temp` | `gp`, `bag`, `actors`, `quests`, `user_data`, `scene`, `game_system`, `game_trainer`, `game_temp` |
+| `open_shop(…)`, `pokemon_shop_open(…)`, `add_limited_shop(…)`, `PFM.game_state.shop.refill_pokemon_shop(…)`, `GamePlay::Bag.new(:shop).main` | `await shop.open_shop(…)`, `await shop.pokemon_shop_open(…)`, `shop.add_limited_shop(…)`, `shop.refill_pokemon_shop(…)`, `await shop.sell_items()` |
 | `$user_data[:wins][3] = true` | `user_data.set_value("wins.3", true)` |
 | a method ending in `?` | the same without it: `player_spotted(3)`, `bag.contain_item(&"potion")` |
 | `:town_map` | `&"town_map"` |

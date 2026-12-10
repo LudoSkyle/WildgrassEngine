@@ -2,7 +2,8 @@
 
 Status: approved by Ludovic, 2026-12-10; money as the language writes it,
 a number's cost, the shops for items and for Pokémon and selling are
-built (TXT-019, MSG-080, SLK-030, SHP); the Studio layer is left.
+built (TXT-019, MSG-080, SLK-030, SHP), and the Studio layer's words and
+texts (SHP-029 to SHP-037); Studio's look is left.
 
 Buying items and Pokémon in shops and selling items from the bag. As the
 reference's: its rules, its words, its look in a Studio project; better
@@ -61,22 +62,9 @@ or null; a script awaits its `closed`.
 
 ### The Studio layer
 
-- Words for scripts, in a helper of the script context
-  (`studio_shop_words.gd`, the context being at 989 lines):
-  `open_shop(list, prices := {}, show_background := true)`, which waits
-  and writes `TMP1` as the reference (-1, 0, 1, 2, 3);
-  `add_limited_shop`, `add_items_to_limited_shop`,
-  `remove_items_from_limited_shop`; `pokemon_shop_open`,
-  `add_new_pokemon_shop`, `add_pokemon_to_shop`, `remove_pokemon_from_shop`
-  and their Pokémon `TMP1`; `shop` as `PFM.game_state.shop`
-  (`create_new_pokemon_shop`, `refill_pokemon_shop`, `shop_list(symbol)`,
-  `pokemon_shop_list(symbol)`); `sell_items()` for `GamePlay::Bag.new(:shop)
-  .main`; `has_items_to_sell()` for the cashier's
-  `each_data_item.none? { |item| item.price > 0 && $bag.contain_item?(…) }`.
-- Texts: the `wg.shop.*` keys on Studio's lines (11:9, 23–36, 94; 22:170–174;
-  9000:155; 9003:0; `no_room` on 55:16, "There's no room for another
-  Pokémon…": 9003:1 says the shop is unavailable, not that there is no
-  room).
+Built: the words for scripts after `shop.` (`studio_shop_words.gd`), the
+`wg.shop.*` keys on Studio's lines (SHP-029 to SHP-037). Left:
+
 - The look: `WgStudioShopScreen`, the reference's pictures and places (the
   money window at 7, 4; the list's buttons at 128, 30 every 38, the chosen
   one 14 to the left; the arrow at 105, 79; the description at 7, 144; the
@@ -120,8 +108,8 @@ or null; a script awaits its `closed`.
    save part, the `buy` sound; spec page `shops.md` (prefix `SHP`): built.
 4. Selling: the bag's `sell` mode: built.
 5. The Pokémon shop: built.
-6. The Studio layer: words, texts, the look of the shop and of the bag's
-   `sell` mode.
+6. The Studio layer's words and texts: built.
+7. Studio's look of the shop and of the bag's `sell` mode.
 
 Files outside `bag/` and the shops: `dialogue/dialogue.gd`,
 `dialogue/message_box.gd` and `studio/look/studio_message_box.gd` (2),

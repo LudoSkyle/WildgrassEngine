@@ -168,7 +168,8 @@ Tests: `tests/texts/placeholder_test.gd::test_a_plugin_adds_placeholders_and_rew
 `Wildgrass.texts.money(amount)`, and a value `{money}` that is a whole
 number. With no `wg.number.group` given, digits only. A Studio project's
 groups come from its money's code (`100011:9`): a comma in English, a
-narrow no-break space in French.
+narrow no-break space in French; code `0000` (Korean, Japanese), the
+fallback language's.
 
 - **Given** `wg.number.group` "," in English and a narrow no-break space
   in French, **when** 12000 is written as money, **then** "12,000" and
@@ -177,14 +178,16 @@ narrow no-break space in French.
 - **Given** no translation at all, **when** 12000 is written as money,
   **then** "12000".
 - **Given** a Studio project, **when** the money beside the box shows
-  12000, **then** "$12,000" in English and "12 000 $" in French.
+  12000, **then** "$12,000" in English, "12 000 $" in French, and in
+  Korean (code `0000`) the fallback English's "12,000".
 
 Tests: `tests/texts/placeholder_test.gd::test_money_is_grouped_as_the_language_writes_it_and_digits_only_with_no_group`,
 `tests/studio/layer_test.gd::test_the_money_beside_the_box_says_studio_s_words_each_language_its_own`
 
 Why: the reference writes the digits alone ("$12000"), though Studio's
 texts carry the separator of each language. Chosen by Ludovic,
-2026-12-10.
+2026-12-10. Code `0000` names no separator; Korean and Japanese group
+thousands by a comma, the fallback's. Chosen 2026-12-10.
 
 ## Every key the engine writes
 
@@ -499,21 +502,21 @@ The words before a quest's name on the banner over the map.
 
 | Key | English | Studio line |
 |---|---|---|
-| `wg.shop.held` | In bag: {count} (how many the bag holds) | none yet |
-| `wg.shop.in_stock` | Left: {count} (how many a limited shop has left) | none yet |
-| `wg.shop.no_money` | Not enough money. | none yet |
-| `wg.shop.full` | The bag takes no more of it. | none yet |
-| `wg.shop.one` | {count} {item} for ${money}? (an item bought one at a time) | none yet |
-| `wg.shop.tm` | TM{number} {move} for ${money}? (a TM, bought one at a time) | none yet |
-| `wg.shop.how_many` | How many {item}? (`{vowel}` true if its name begins with a vowel) | none yet |
-| `wg.shop.confirm` | {count} {item} for ${money}? | none yet |
-| `wg.shop.thanks` | Thank you. | none yet |
-| `wg.shop.bonus` | And {count} {item} as a gift. | none yet |
-| `wg.shop.sell_how_many` | How many {item} will you sell? (`{vowel}` as for buying) | none yet |
-| `wg.shop.sell_confirm` | I can pay ${money}. Would that be OK? | none yet |
-| `wg.shop.sold` | Turned over the {item} and received ${money}. | none yet |
-| `wg.shop.cannot_sell` | {item}? Oh no, I can't buy that. | none yet |
-| `wg.shop.no_room` | There's no room for another Pokémon. | none yet |
+| `wg.shop.held` | In bag: {count} (how many the bag holds) | `100011:17`, the count after it |
+| `wg.shop.in_stock` | Left: {count} (how many a limited shop has left) | `9003:0`, the count after it |
+| `wg.shop.no_money` | Not enough money. | `100011:24` |
+| `wg.shop.full` | The bag takes no more of it. | `100011:31` |
+| `wg.shop.one` | {count} {item} for ${money}? (an item bought one at a time) | `100011:94` |
+| `wg.shop.tm` | TM{number} {move} for ${money}? (a TM, bought one at a time) | `100011:35` |
+| `wg.shop.how_many` | How many {item}? (`{vowel}` true if its name begins with a vowel) | `100011:23` |
+| `wg.shop.confirm` | {count} {item} for ${money}? | `100011:25` |
+| `wg.shop.thanks` | Thank you. | `100011:29` |
+| `wg.shop.bonus` | And {count} {item} as a gift. | `100011:32` |
+| `wg.shop.sell_how_many` | How many {item} will you sell? (`{vowel}` as for buying) | `100022:170` |
+| `wg.shop.sell_confirm` | I can pay ${money}. Would that be OK? | `100022:171` |
+| `wg.shop.sold` | Turned over the {item} and received ${money}. | `100022:172` |
+| `wg.shop.cannot_sell` | {item}? Oh no, I can't buy that. | `100022:174` |
+| `wg.shop.no_room` | There's no room for another Pokémon. | `100055:16` |
 
 **Pockets**
 

@@ -144,6 +144,7 @@ const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd
 const _StudioBag := preload("res://addons/wildgrass/studio/studio_bag.gd")
 const _StudioWildBattle := preload("res://addons/wildgrass/studio/studio_wild_battle.gd")
 const _StudioQuestWords := preload("res://addons/wildgrass/studio/studio_quest_words.gd")
+const _StudioShopWords := preload("res://addons/wildgrass/studio/studio_shop_words.gd")
 const _StudioUserData := preload("res://addons/wildgrass/studio/studio_user_data.gd")
 const _StudioScene := preload("res://addons/wildgrass/studio/studio_scene.gd")
 const _StudioGameSystem := preload("res://addons/wildgrass/studio/studio_game_system.gd")
@@ -229,6 +230,11 @@ var quests: _StudioQuestWords:
 	get:
 		var found: WgQuestsService = _events().quests
 		return _StudioQuestWords.new(found) if found != null else null
+## The shops, as Studio's scripts open and stock them (feature 34):
+## `await shop.open_shop([&"potion"])`.
+var shop: _StudioShopWords:
+	get:
+		return _StudioShopWords.new(self, _events(), _hash_options)
 ## The followers' line, as Studio's scripts turn it off and back.
 var follow_me: _StudioFollowMe:
 	get:
