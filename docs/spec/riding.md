@@ -321,3 +321,41 @@ Tests: `tests/ride/ride_look_test.gd::test_the_ride_s_music_role_follows_the_rid
 `tests/audio/places_test.gd::test_a_role_s_music_plays_instead_of_each_map_s_until_it_is_cleared`,
 `tests/audio/places_test.gd::test_a_role_with_no_music_the_engine_plays_leaves_the_map_s`,
 `tests/audio/places_test.gd::test_a_role_cleared_on_a_map_keeping_the_music_gives_back_the_one_under`
+
+## The field move bar
+
+### RID-026 The bar shows the Pokémon crossing a band with its cry, and closes
+
+The screen `field_move` shows a party Pokémon using a move on the map, as
+the reference's: a band fades in, the front picture slides in from the
+right, eased, cries as it stops, waits, slides out to the left; the band
+fades out and the screen closes by itself. Its steps are its exported
+times; a step of no length is done at once. It takes every key.
+
+- **Given** the bar open for a Pokémon, **when** time passes, **then** the
+  band fades in, the picture crosses, one cry as it stops in the middle,
+  the band fades out, and it closes.
+- **Given** times of 0, **then** those steps are done at once.
+- **Given** no Pokémon, **then** it closes at once.
+
+Tests: `tests/party/field_move_screen_test.gd::test_the_pokemon_crosses_a_band_cries_as_it_stops_and_the_bar_closes_by_itself`,
+`tests/party/field_move_screen_test.gd::test_its_steps_take_the_times_a_game_gives_none_done_at_once`,
+`tests/party/field_move_screen_test.gd::test_with_no_pokemon_the_bar_closes_at_once`,
+`tests/party/field_move_screen_test.gd::test_the_bar_takes_every_key_while_it_shows`
+
+### RID-027 The `field_move` command shows the bar for a party Pokémon
+
+The game's event chooses the Pokémon (Studio's script word picks the one
+used from the party, else the first knowing the move); the command shows
+the bar for the one at `index`, or at the index a story value holds.
+
+- **Given** the value `party_chosen` at 1, **when** the command reads it,
+  **then** the bar shows the second Pokémon and the list waits until it
+  closes.
+- **Given** no value named, **then** the one at `index`.
+- **Given** no Pokémon at the index, **then** it is logged and the list
+  goes on.
+
+Tests: `tests/party/field_move_screen_test.gd::test_the_command_shows_the_bar_for_the_party_pokemon_chosen_and_the_list_waits`,
+`tests/party/field_move_screen_test.gd::test_the_command_shows_the_bar_for_the_pokemon_at_its_index`,
+`tests/party/field_move_screen_test.gd::test_with_no_pokemon_at_the_index_the_command_logs_and_the_list_goes_on`

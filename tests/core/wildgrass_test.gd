@@ -158,6 +158,9 @@ func test_the_autoload_provides_every_service() -> void:
 	assert_str(engine.screens.scene_path(&"location_banner")).is_equal(
 		"res://addons/wildgrass/maps/location_banner.tscn"
 	)
+	assert_str(engine.screens.scene_path(&"field_move")).is_equal(
+		"res://addons/wildgrass/party/field_move_screen.tscn"
+	)
 
 
 func test_engine_ready_hooks_run_after_the_scene_is_ready_then_the_signal() -> void:
@@ -378,6 +381,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgEventErase",
 			"WgEventExit",
 			"WgEventFadeSound",
+			"WgEventFieldMove",
 			"WgEventFreezeScreen",
 			"WgEventIf",
 			"WgEventInputNumber",
@@ -423,6 +427,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgEventsService",
 			"WgEvolutionScreen",
 			"WgExperience",
+			"WgFieldMoveScreen",
 			"WgFlyer",
 			"WgFollower",
 			"WgFollowersService",
