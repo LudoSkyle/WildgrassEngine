@@ -59,9 +59,23 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	_end_choice()
 	TranslationServer.set_locale("en")
 	_world.root.free()
 	_world.cleanup()
+
+
+## A battle left at the player's choice ends first: the choice's coroutine,
+## waiting for the pick, would outlive the screen and the test, and Godot
+## would crash as it ends. Over, each choice cancelled gives up.
+func _end_choice() -> void:
+	var screen := _world.battle_screen()
+	if screen == null:
+		return
+	screen.battle.result = &"fled"
+	for _step in 3:
+		if screen.phase in [&"menu", &"moves", &"targets"]:
+			screen.picked.emit(-1)
 
 
 func _look() -> WgStudioLookConfig:
