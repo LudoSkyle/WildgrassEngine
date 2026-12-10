@@ -784,3 +784,23 @@ Tests: `tests/battle/double_ally_test.gd::test_the_ally_uses_its_own_bag_by_its_
   balls are drawn, **then** one ball.
 
 Tests: `tests/battle/double_ally_test.gd::test_the_party_balls_show_the_player_s_own`
+
+## Its mind in a double
+
+### TRN-068 From AI level 5, a move on one target aims at the foe it weighs most on
+
+The `battle` config's `ai_levels` word `target`, as the reference's: in a
+double, each foe the move may reach is weighed, the heaviest aimed at, a
+tie drawn; below it, the foe is drawn.
+
+- **Given** Water Gun against Leafmon and Flamon beside it, **when** a
+  level 5 mind chooses over twenty seeds, **then** always Flamon; at level
+  4, both are aimed at.
+- **Given** Tackle and Water Gun against Flamon then Leafmon, **when** a
+  level 5 mind chooses, **then** Water Gun at Flamon.
+- **Given** its partner weaker still to Water Gun, or the foe it would
+  rather hit fallen, **when** it chooses, **then** neither is aimed at.
+- **Given** two foes it weighs the same, **when** a level 5 mind chooses,
+  **then** either is aimed at.
+
+Tests: `tests/battle/double_trainers_test.gd::test_from_level_5_its_mind_aims_at_the_foe_its_move_weighs_most_on`

@@ -35,21 +35,20 @@ static func can(battle: WgBattle, what: String, mind: WgBattler) -> bool:
 
 
 ## What `battler` does this turn: each usable move weighed on its target
-## (itself for a move on its own side), a switch and an item when its
-## level may; the heaviest, a tie drawn. When every one weighs the same
-## (the wild AI), one draw over the moves, as before the AI. With no
-## move: Struggle.
+## (itself for a move on its own side; at a level that weighs targets, on
+## each foe it may aim at, step 8), a switch and an item when its level
+## may; the heaviest, a tie drawn. When every one weighs the same (the wild
+## AI), one draw over the moves, as before the AI. With no move: Struggle.
 static func choose(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
 	var foe_side := 1 - battler.side
 	var weighed: Array[Array] = []
+	var aimed: Array[WgBattleChoice] = []
 	for index in usable(battle, battler):
 		var move: WgMove = battle.moves.find(battler.moves[index].move)
-		weighed.append(
-			[
-				move_weight(battle, move, battler, aim(battle, move, battler)),
-				WgBattleChoice.use(index, foe_side, 0)
-			]
-		)
+		var each := _weigh_move(battle, battler, move, index)
+		weighed.append(each)
+		if each.size() > 2:
+			aimed.append(each[1])
 	if weighed.is_empty():
 		var struggle := battle.struggle()
 		weighed.append(
@@ -66,7 +65,7 @@ static func choose(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
 	if can(battle, "items", battler):
 		weighed.append_array(_items(battle, battler))
 	var chosen: WgBattleChoice = _heaviest(battle, weighed)
-	if chosen.kind == &"move":
+	if chosen.kind == &"move" and chosen not in aimed:
 		_aim_at_one(battle, battler, chosen)
 	if chosen.kind == &"item":
 		var bag := _BattleTrainer.bag_of(battle, battler)
@@ -318,6 +317,27 @@ static func _aim_at_one(battle: WgBattle, battler: WgBattler, chosen: WgBattleCh
 	)
 	chosen.target_side = aimed.side
 	chosen.target_position = aimed.position
+
+
+## `move`'s weight and choice (`[weight, choice]`), its `index` among
+## `battler`'s moves: weighed on its foe; at a level that weighs targets
+## (`target`, step 8), on each foe it may aim at, the heaviest aimed at, a
+## tie drawn, as the reference's (`[weight, choice, true]`).
+static func _weigh_move(battle: WgBattle, battler: WgBattler, move: WgMove, index: int) -> Array:
+	var choice := WgBattleChoice.use(index, 1 - battler.side, 0)
+	var foes: Array[Array] = []
+	if can(battle, "target", battler):
+		for other in battle.choosable_targets(battler, move):
+			if other.side != battler.side:
+				foes.append([move_weight(battle, move, battler, other), other])
+	if foes.size() < 2:
+		return [move_weight(battle, move, battler, aim(battle, move, battler)), choice]
+	var best: WgBattler = _heaviest(battle, foes)
+	choice.target_position = best.position
+	var top := -INF
+	for each in foes:
+		top = maxf(top, each[0])
+	return [top, choice, true]
 
 
 ## The heaviest of `weighed` (`[weight, what]`), drawn among the ties in
