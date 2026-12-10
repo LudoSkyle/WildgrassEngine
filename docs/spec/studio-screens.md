@@ -1293,8 +1293,11 @@ the screen to as far over it, swaying 10 aside, eased to the left in
 0.3 s then a sine's turn 20 wide each 0.6 s; from 0.5 s, `_02`, a wave,
 and `black_screen` under it rise as far in 1 s. Over Diamond's (12),
 `transitions/diamant_perle_sea_wild` goes black as the caves' pictures,
-its time 0 to 2 in 1 s from 0.5 s. Then black 0.25 s. A trainer's
-default, id 2, is
+its time 0 to 2 in 1 s from 0.5 s. Then black 0.25 s. Id 8, the fifth
+generation's, flashes the same, then the map under it is pinched toward
+the screen's middle in 0.6 s, its radius 0 to 0.5, its strength 1 to
+0.5 and its fall 0.5 to 1, then zoomed from once to three times about
+the middle in 0.4 s; then black 0.25 s. A trainer's default, id 2, is
 the first games': each pixel of `transitions/rby_trainer` (40 × 30) a
 cell, the picture the screen's width, in its middle; a cell goes black
 once its red, plus its green a 256th as much, is under the time passed,
@@ -1304,11 +1307,11 @@ at a time from the right, each through `transitions/black_out05` to
 `00`. It stays black; the battle screen opens over it. Its pictures are
 read as the game starts; the import copies them from `graphics/transitions/`.
 
-- **Given** a wild battle, its id 0 to 7, 9 to 12 or 99, **then** the
+- **Given** a wild battle, its id 0 to 12 or 99, **then** the
   first games' 2.25 s, the second games' 2.75 s, Crystal's 2.25 s, the
   third and fourth games' 2.45 s, the fourth games' and their cave's
   3.25 s, the fourth and third games' caves' 2.75 s, the
-  sea's 3.25 s, the first games'; a trainer's,
+  sea's 3.25 s, the fifth generation's 2.75 s, the first games'; a trainer's,
   0, the sixth generation's 1.2 s; 2 or 99, the first games' 3 s.
 - **Given** id 2, its picture of 4 × 2 cells, **then** cells 80 wide
   from y 40, none black; at 0.503 of 2.75 s, the cells of times 0,
@@ -1329,6 +1332,10 @@ read as the game starts; the import copies them from `graphics/transitions/`.
 - **Given** id 12, **then** the map swaying, the picture at (0, −40)
   320 × 320, its time 0 0.3 s and 0.5 s after the flashes, 1 1 s after, 2 at the
   end; **given** id 11, **then** the map rippling, nothing over it.
+- **Given** id 8, **then** the map pinched, under the veil, over the
+  screen; unseen 1.4 s in; 0.3 s after the flashes its radius 0.25, its
+  strength 0.75, its fall 0.75, unzoomed; 0.8 s after, zoomed twice;
+  1 s after, three times, then black.
 - **Given** ids 1, 2, 5 and 6, **then** each its sheet, the screen's
   width, in its middle (a sheet of cells 20 × 20 from y −40); the fourth
   games' cell 15 of 30 0.75 s into its cells, black once they end.
@@ -1354,6 +1361,7 @@ Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind
 `tests/studio/battle_transition_look_test.gd::test_the_fourth_games_sea_one_bubbles_rise_then_a_wave_and_black`,
 `tests/studio/battle_transition_look_test.gd::test_the_fourth_games_bubbles_sway_eased_then_a_sine_s_turn_twice`,
 `tests/studio/battle_transition_look_test.gd::test_diamond_s_sea_one_sways_its_picture_going_black_and_the_fifth_s_ripples`,
+`tests/studio/battle_transition_look_test.gd::test_the_fifth_generation_s_wild_one_pinches_the_map_then_zooms_it`,
 `tests/studio/battle_transition_look_test.gd::test_it_is_black_at_its_end_its_time_drifted_or_not`,
 `tests/studio/battle_transition_look_test.gd::test_without_its_pictures_it_still_goes_black`,
 `tests/studio/battle_transition_look_test.gd::test_a_tile_s_steps_the_right_column_first`,
@@ -1364,7 +1372,7 @@ Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind
 Why: As the reference's. Its fourth games' wild one sends its bands
 either way, as its third games' do their lines. Better than the
 reference: its shader ignores the line offset it is given, so half the
-bands go black at once. Its other 11 come with the rest of step 9; the screen's own opening is BTL-098's, a trainer's VS
+bands go black at once. Its other 10 come with the rest of step 9; the screen's own opening is BTL-098's, a trainer's VS
 BTL-100's and SSC-103's.
 
 ### SSC-102 The player's picture in battle is the reference's: actor 1's battler, else its appearance set

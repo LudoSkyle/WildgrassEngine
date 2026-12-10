@@ -8,7 +8,7 @@
 ## its third and fourth games' flash the same, then the map splits in
 ## lines going either way, or, in a cave, a picture goes black as its
 ## pixels say, the fourth games' map zooming meanwhile, or, on the sea,
-## the map waves.
+## the map waves; the fifth generation's, the map pinched then zoomed.
 ## A trainer's default is the reference's first games': the screen going
 ## black a cell of `transitions/rby_trainer` at a time, as each cell's
 ## red and green say, then black; its id 0, the sixth generation's: the
@@ -22,6 +22,7 @@ const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Split := preload("res://addons/wildgrass/studio/look/studio_transition_split.gd")
 const _Cave := preload("res://addons/wildgrass/studio/look/studio_transition_cave.gd")
 const _Sea := preload("res://addons/wildgrass/studio/look/studio_transition_sea.gd")
+const _Pinch := preload("res://addons/wildgrass/studio/look/studio_transition_pinch.gd")
 
 ## A wild battle's default, and a trainer's.
 const WILD := &"first_wild"
@@ -36,6 +37,7 @@ const WILD_IDS: Dictionary[int, StringName] = {
 	5: &"heartgold_wild",
 	6: &"heartgold_cave_wild",
 	7: &"heartgold_sea_wild",
+	8: &"black_white_wild",
 	9: &"diamond_cave_wild",
 	10: &"ruby_cave_wild",
 	11: &"black_white_sea_wild",
@@ -111,6 +113,7 @@ var _cells_image: Image
 var _split: _Split
 var _cave: _Cave
 var _sea: _Sea
+var _pinch: _Pinch
 
 
 ## Reads its pictures as the game starts (foundation: Screens).
@@ -176,6 +179,12 @@ func _on_open(args: Dictionary) -> void:
 		_sea.setup(sea[0], pictures)
 		add_child(_sea)
 		move_child(_sea, 0)
+	if style() == &"black_white_wild":
+		_pinch = _Pinch.new()
+		_pinch.name = "Pinch"
+		_pinch.setup()
+		add_child(_pinch)
+		move_child(_pinch, 0)
 	for step in TILE_STEPS:
 		_tile_pictures.append(_Look.picture(look, look.interface_folder, TILE_PICTURE % step))
 	_tiles = Control.new()
@@ -238,7 +247,7 @@ func length() -> float:
 	return FLASH_SECONDS + _cells_seconds() + BLACK_SECONDS
 
 
-## How long its sheet's cells, its split or its cave's picture play.
+## How long its part after its flashes plays.
 func _cells_seconds() -> float:
 	if SPLITS.has(style()):
 		return SPLIT_SECONDS
@@ -246,6 +255,8 @@ func _cells_seconds() -> float:
 		return CAVE_SECONDS
 	if SEAS.has(style()):
 		return _Sea.SECONDS
+	if style() == &"black_white_wild":
+		return _Pinch.PINCH + _Pinch.ZOOM
 	return SHEETS[style()][1]
 
 
@@ -273,6 +284,8 @@ func draw_at(seconds: float) -> void:
 		_cave.visible = seconds >= FLASH_SECONDS
 	if _sea != null:
 		_sea.visible = seconds >= FLASH_SECONDS
+	if _pinch != null:
+		_pinch.visible = seconds >= FLASH_SECONDS
 	if seconds < FLASH_SECONDS:
 		var wave := sin(seconds / FLASH_SECONDS * FLASH_HALVES / 2.0 * TAU)
 		var lit := 1.0 if wave > 0.0 else 0.0
@@ -282,7 +295,7 @@ func draw_at(seconds: float) -> void:
 	_draw_after_flashes(seconds - FLASH_SECONDS)
 
 
-## Its sheet's cells, its split, its cave's or its sea's, `passed` after
+## Its sheet's cells, its split, its cave's, its sea's or its pinch, `passed` after
 ## its flashes.
 func _draw_after_flashes(passed: float) -> void:
 	if _split != null:
@@ -291,6 +304,8 @@ func _draw_after_flashes(passed: float) -> void:
 		_cave.show_at(minf(passed / CAVE_SECONDS, 1.0))
 	elif _sea != null:
 		_sea.show_at(minf(passed, _Sea.SECONDS))
+	elif _pinch != null:
+		_pinch.show_at(passed)
 	else:
 		var cells := SHEET_CELLS.x * SHEET_CELLS.y
 		var at := mini(int(passed / _cells_seconds() * cells), cells - 1)

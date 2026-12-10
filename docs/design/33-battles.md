@@ -49,7 +49,7 @@ nothing of the engine's look is left in it. Left:
 - **The bars' slides** (0.2 s in and out) and **the box's fade**.
 - **The transitions** (chosen by id, BTL-097; Studio's two defaults over
   the map, SSC-101; the screen's opening, BTL-098; the VS, BTL-100):
-  its other 11 transitions, in batches (wild ids 1 to 7 and 9 to 12 and
+  its other 11 transitions, in batches (wild ids 1 to 12 and
   trainer id 2, a trainer's default, done, SSC-101).
 - **The experience screen** (the engine's EXP gauge in the player's bar
   until then).
