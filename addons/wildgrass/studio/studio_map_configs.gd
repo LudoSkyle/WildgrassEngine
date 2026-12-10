@@ -172,6 +172,9 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"transitions/pokeball_gold": "transitions/pokeball_gold",
 	"battlebacks/vs_bar/vs_white": "transitions/vs_white",
 	"battlebacks/vs_bar/vs_red_crossed": "transitions/vs_red_crossed",
+	"transitions/assets/team_rocket/hgss_bg_1": "transitions/hgss_bg_1",
+	"transitions/assets/team_rocket/hgss_bg_2": "transitions/hgss_bg_2",
+	"transitions/assets/team_rocket/hgss_strobes": "transitions/hgss_strobes",
 	"transitions/spritesheets/diamant_perle_trainer_01": "transitions/diamant_perle_trainer_01",
 	"transitions/spritesheets/diamant_perle_trainer_02": "transitions/diamant_perle_trainer_02",
 	"transitions/spritesheets/heartgold_soulsilver_trainer_01":

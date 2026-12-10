@@ -1337,7 +1337,16 @@ fourth games' gym leaders', is the same, but its bar runs 256 left each
 0.15 s, its VS is `transitions/vs_red_crossed` about (64, 99), beating
 from once its size to half and staying half, then shaking down and
 right from −1, a sine's turn 2 wide each 0.05 s, and the
-name stands on line 105. It stays
+name stands on line 105. Id 11, Team Rocket's, runs
+`transitions/hgss_strobes`, the screen's width, from x 0 to −320 in
+0.5 s as it flashes twice, white then black; then the map's halves open
+up and down in 0.1 s on `transitions/hgss_bg_1`, the screen's width, in
+its middle; from 1 s, `hgss_bg_2` comes over it in 0.15 s, and the first
+trainer's `mugshot`, 1.4 times as big, at y 115, and its name in color
+10 on line 198, its right edge 105 right of the mugshot's left, come from
+the right to the middle in 0.15 s, the name in whole pixels; a white
+flash gone in 20 frames as they stop; 1 s later both leave left as fast;
+from 2.45 s the screen goes white in 0.25 s; black at 2.8 s. It stays
 black; the
 battle screen opens over it. Its pictures are
 read as the game starts; the import copies them from `graphics/transitions/`.
@@ -1349,7 +1358,7 @@ read as the game starts; the import copies them from `graphics/transitions/`.
   sea's 3.25 s, the fifth generation's 2.75 s, the first games'; a trainer's,
   0, the sixth generation's 1.2 s; 1 and 4, the fourth games' 2.15 s;
   3 and 10, the gym leaders' 4.25 s; 8, Red's 2.75 s; 9, the fifth
-  generation's 1.75 s;
+  generation's 1.75 s; 11, Team Rocket's 3.05 s;
   2 or 99, the first games' 3 s; 5, 6
   and 7, the third games' and the Battle Frontier's 2.75 s.
 - **Given** id 2, its picture of 4 × 2 cells, **then** cells 80 wide
@@ -1385,6 +1394,17 @@ read as the game starts; the import copies them from `graphics/transitions/`.
   name on line 105; 0.325 s in, the bar at −128; 0.825 s in, at −213.33,
   the VS 0.75 its size; 1.2125 s in, half, at (25, 70); 1.2375 s in, at
   (21, 66); black 4.25 s in.
+- **Given** Proton's id 11, his mugshot 100 × 80, **then** under the
+  veil the halves, the backgrounds behind them, the strobes, his
+  mugshot 140 × 112 and his name; 0.125 s in, the strobes at x −80, the
+  map whole, white flashing; 0.375 s in, black flashing; 0.55 s in, the
+  halves 60 off, the first background in the 120 between them; 0.7 s
+  in, wide open; 0.95 s in, the second background unseen, the mugshot
+  and the name off the screen; 1.075 s in, the second half seen, the
+  mugshot at 205, the name's right edge at 257; 1.25 s in, at 90 and
+  195, the flash 0.7; 2 s in, still there, no flash; 2.225 s in, at −25
+  and 27; 2.4 s in, gone; 2.575 s in, half white; white 2.7 and 2.75
+  s in; black 2.8 s in.
 - **Given** a trainer's id 9, **then** no flash: 0.05 s in the map 1.05
   times as big, unpinched; 0.8 s in, 1.1 times, its radius 0.25; 1.5 s
   in, its radius 0.5, then black.
@@ -1421,7 +1441,7 @@ read as the game starts; the import copies them from `graphics/transitions/`.
 - **Given** its pictures missing, **then** it still ends black, the
   split over plain black.
 - **Given** a Studio project, **when** the look is imported, **then**
-  its thirty-two transition pictures copied (the VS's four with them), and the `battle` config's
+  its thirty-five transition pictures copied (the VS's four with them), and the `battle` config's
   `transition_variable` is `variable_31`.
 
 Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind_s_default`,
@@ -1436,6 +1456,7 @@ Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind
 `tests/studio/battle_transition_trainers_look_test.gd::test_the_fourth_games_trainer_ones_flash_twice_then_a_cell_grows_turns_and_plays`,
 `tests/studio/battle_transition_trainers_look_test.gd::test_diamond_s_gym_leaders_one_shows_its_bar_the_vs_its_mugshot_and_name`,
 `tests/studio/battle_transition_trainers_look_test.gd::test_the_fourth_games_gym_leaders_one_runs_its_bar_faster_its_vs_half_and_shaking`,
+`tests/studio/battle_transition_trainers_look_test.gd::test_team_rocket_s_one_runs_strobes_opens_the_map_and_passes_its_mugshot_and_name`,
 `tests/studio/battle_transition_trainers_look_test.gd::test_the_third_games_and_the_frontier_s_trainer_ones_flash_then_go_black_as_a_cave`,
 `tests/studio/battle_transition_look_test.gd::test_the_third_and_fourth_games_cave_ones_go_black_as_their_picture_says`,
 `tests/studio/battle_transition_look_test.gd::test_the_fourth_games_sea_one_bubbles_rise_then_a_wave_and_black`,
@@ -1452,7 +1473,7 @@ Tests: `tests/studio/battle_transition_look_test.gd::test_its_id_s_else_its_kind
 Why: As the reference's. Its fourth games' wild one sends its bands
 either way, as its third games' do their lines. Better than the
 reference: its shader ignores the line offset it is given, so half the
-bands go black at once. Its other one comes with the rest of step 9; the screen's own opening is BTL-098's, a trainer's VS
+bands go black at once. The screen's own opening is BTL-098's, a trainer's VS
 BTL-100's and SSC-103's.
 
 ### SSC-102 The player's picture in battle is the reference's: actor 1's battler, else its appearance set
