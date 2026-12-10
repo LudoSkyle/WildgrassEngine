@@ -692,6 +692,50 @@ Tests: `tests/battle/freed_screen_test.gd::test_a_screen_freed_as_a_message_is_w
 Why: as for BTL-093. A move to learn is not covered: its question
 belongs to the party's service, which asks again as its box closes.
 
+### BTL-096 A ball thrown at the foe goes the reference's way at its timings
+
+The ball (a `WgBattleBall`, moved by its middle) leaves the player's
+hand, 40 above its first Pokémon's feet and 8 left of the screen, with
+the `send_out` sound; it flies 0.4 s to 40 above the foe's feet in an
+arc 64 high. Blocked, it goes back where it came from in 0.3 s in an arc
+48 high, with the `ball_deflect` sound, and is gone. Otherwise it opens
+0.2 s; the foe shrinks into it in 0.2 s; `ball_open` is heard; it closes
+0.5 s, then falls 1 s to 8 above the foe's feet, bouncing lower each
+time (its height |cos(2.5πt)·e^(−2t)|), a `ball_bounce` at 0.2, 0.6 and
+1 s. Still 0.5 s, it shakes, at most three times, each 0.5 s with
+`ball_shake`, then still 0.5 s. Caught: `ball_caught`, 0.5 s held, the
+foe's bar gone, the ball left where it is. Else: `ball_break`, 0.5 s
+breaking, then the foe grows back in 0.2 s and the ball is gone. The
+engine's ball rocks as it shakes, sparkles then dims once it caught, and
+fades as it breaks.
+
+- **Given** a ball that catches after three shakes, **when** thrown,
+  **then** `send_out` at once, `ball_open` 0.8 s in, the bounces 1.5, 1.9 and 2.3 s in, the
+  shakes 2.8, 3.8 and 4.8 s in, `ball_caught` 5.8 s in; the ball 64
+  above the middle of its way 0.2 s in, on the ground at each bounce,
+  higher between them, the second bounce lower than the first.
+- **Given** a ball broken free after one shake, **then** `ball_break`
+  3.8 s in, the foe seen again 4.3 s in, whole and the ball gone 4.5 s
+  in.
+- **Given** a blocked ball, **then** `ball_deflect` 0.4 s in, 48 above
+  the middle of its way back 0.15 s later, gone 0.7 s in.
+- **Given** four shakes drawn, **then** three seen.
+
+Tests: `tests/battle/ball_screen_test.gd::test_a_ball_caught_its_way_and_timings_are_the_reference_s`,
+`tests/battle/ball_screen_test.gd::test_a_ball_broken_free_breaks_then_the_foe_grows_back`,
+`tests/battle/ball_screen_test.gd::test_at_most_three_shakes`,
+`tests/battle/ball_screen_test.gd::test_a_ball_blocked_goes_back_where_it_came_from`,
+`tests/battle/ball_screen_test.gd::test_the_engine_s_ball_rocks_sparkles_dims_and_fades`,
+`tests/battle/ball_screen_test.gd::test_its_fall_starts_where_it_closed_and_ends_on_the_ground`,
+`tests/battle/double_screen_test.gd::test_a_ball_at_the_foe_left_in_the_second_place_goes_there`
+
+Why: Step 4 gave the engine's look its own throw, without the ball
+opening, closing or breaking, its sound before the foe went in and a
+fall of its own. Both looks now take the reference's way and timings,
+as the main games do (open, the Pokémon in, closed, falling and
+bouncing, broken then the Pokémon back); the engine's look keeps its
+plain ball, its rocking and its sparkle.
+
 ## Experience
 
 ### BTL-062 A foe knocked out gives its experience to the whole able party: whole shares to who fought, halves to the others

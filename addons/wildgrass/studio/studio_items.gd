@@ -24,6 +24,7 @@ const BATTLE_POCKETS: Array[String] = ["items", "balls", "medicine", "berries"]
 const FOLDER := "Studio/items/"
 ## The item icons, inside the graphics folder: `<icon>.png`.
 const ICONS := "icons/"
+const BALLS := "ball/"
 ## Studio's berries' short names ("Oran"), by `berry_line`.
 const BERRY_TEXTS := 100040
 ## Studio's watering cans: the engine's kind `watering_can` (feature 28).
@@ -354,6 +355,14 @@ func read(id: StringName) -> WgItem:
 		item.data.merge(works["fields"], true)
 	if item.kind == &"ball":
 		item.data.merge(ball(id, item.data), true)
+		# Its sheet in battle (feature 33, step 9), read once it is thrown;
+		# a missing one is reported.
+		if data.has("spriteFilename"):
+			var sheet := _paths.resolve(&"graphics", BALLS + "%s.png" % data["spriteFilename"])
+			if _paths.exists(sheet):
+				item.data["ball_sheet"] = sheet
+			else:
+				_paths.report_missing(sheet, "ball %s" % id)
 	# A berry as the engine's berry trees read it (feature 28): its growth
 	# and drain rate in hours, its yields.
 	if bool(data.get("isBerry", false)) and data.get("berryData") is Dictionary:

@@ -1230,3 +1230,36 @@ Tests: `tests/studio/battle_balls_look_test.gd::test_the_player_s_come_with_the_
 
 Why: As the reference's, where the team's info shows with the battle's
 first words and at each choice, and goes with the moves.
+
+### SSC-100 The ball is the reference's: its item's sheet, each step of a throw on its cells
+
+The ball thrown (BTL-096) is a cell of its item's sheet,
+`graphics/ball/<spriteFilename>` (one column of 32, 64 × 64 each),
+read from the project the first time it shows: on its way, cells 0 to 3;
+opening, 4 and 5; closing, 6 to 14, then 3, closed; each shake 17, 16,
+15, 16, 17, 18, 19, 18, then 17; breaking, 20 to 26; caught, 27 to 31,
+then 17. It neither rocks, sparkles nor dims. A Pokémon sent out shows
+its own ball's sheet, closed. A ball without its sheet (a missing file
+is reported) shows nothing.
+
+- **Given** a Poké Ball (`ball_1`) that catches after three shakes,
+  **when** thrown, **then** cell 0 at once, 1 at 0.1 s, 4 as it opens, 6 as it closes, 3
+  closed, 17 as it shakes, 16 then 15, 17 after; 27 as it holds the
+  Pokémon, 29 0.2 s later, 17 at the end, 8 above the foe's feet.
+- **Given** a ball broken free, **then** 20 as it breaks to 26.
+- **Given** a ball blocked, **then** 3, closed, on its way back.
+- **Given** a Pokémon in a Great Ball sent out, **then** the Great
+  Ball's sheet, cell 3.
+- **Given** a Studio ball, **then** its `ball_sheet` is its
+  `spriteFilename` in `graphics/ball/`; none without one, nor for a
+  missing file, reported.
+
+Tests: `tests/studio/battle_ball_look_test.gd::test_the_ball_thrown_is_its_item_s_sheet_each_step_on_the_reference_s_cells`,
+`tests/studio/battle_ball_look_test.gd::test_a_ball_broken_free_breaks_on_its_cells`,
+`tests/studio/battle_ball_look_test.gd::test_a_ball_blocked_goes_back_closed`,
+`tests/studio/battle_ball_look_test.gd::test_a_pokemon_comes_out_of_its_own_ball_closed`,
+`tests/studio/battle_ball_look_test.gd::test_a_ball_without_its_sheet_shows_nothing`,
+`tests/studio/items_test.gd::test_a_ball_names_its_sheet_in_battle_a_missing_one_reported`
+
+Why: As the reference's sprite of a ball thrown. Its way out with a
+Pokémon sent out is the transitions' (step 9).

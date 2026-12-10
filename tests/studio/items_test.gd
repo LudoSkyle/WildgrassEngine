@@ -473,3 +473,23 @@ func test_a_kind_not_made_yet_says_it_would_have_no_effect_and_is_not_used() -> 
 		await get_tree().process_frame
 	assert_array(got).is_equal([false])
 	assert_int(_world.bag.count(&"exp_candy_xs")).is_equal(1)
+
+
+func test_a_ball_names_its_sheet_in_battle_a_missing_one_reported() -> void:
+	var sheet := _world.sandbox.root + "graphics/ball/ball_1.png"
+	DirAccess.make_dir_recursive_absolute(sheet.get_base_dir())
+	Image.create(64, 2048, false, Image.FORMAT_RGBA8).save_png(sheet)
+	for named: Array in [
+		["poke_ball", 4, {"spriteFilename": "ball_1"}],
+		["odd_ball", 5, {}],
+		["lost_ball", 6, {"spriteFilename": "ball_9"}]
+	]:
+		var data := {"id": named[1], "dbSymbol": named[0], "socket": 3, "klass": "BallItem"}
+		data.merge(named[2])
+		_world.sandbox.write_json("Data/Studio/items/%s.json" % named[0], data)
+	var ball := _world.items.item(&"poke_ball")
+	assert_str(ball.kind).is_equal("ball")
+	assert_str(str(ball.data["ball_sheet"])).ends_with("graphics/ball/ball_1.png")
+	for none: StringName in [&"odd_ball", &"lost_ball"]:
+		assert_bool(_world.items.item(none).data.has("ball_sheet")).is_false()
+	assert_array(_missing).is_equal(["ball_9.png ball lost_ball"])

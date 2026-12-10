@@ -9,8 +9,8 @@
 ## nothing said meanwhile ("What will {pokemon} do?" is not). Its pictures
 ## come from the look's `interface_folder` (`WgStudioLookConfig`). An
 ## ability's or an item's banner is the reference's, by its Pokémon's place;
-## the party balls too. The ball and the trainers are still the engine's
-## (step 9 goes on).
+## the party balls too, and the ball thrown, its item's sheet. The
+## trainers are still the engine's (step 9 goes on).
 class_name WgStudioBattleScreen
 extends WgBattleScreen
 
@@ -21,6 +21,7 @@ const _Choices := preload("res://addons/wildgrass/studio/look/studio_battle_choi
 const _Description := preload("res://addons/wildgrass/studio/look/studio_battle_description.gd")
 const _Banner := preload("res://addons/wildgrass/studio/look/studio_battle_banner.gd")
 const _PartyBalls := preload("res://addons/wildgrass/studio/look/studio_battle_party_balls.gd")
+const _Ball := preload("res://addons/wildgrass/studio/look/studio_battle_ball.gd")
 
 ## The message window, the `message_box` skin cut by the reference's
 ## builder for it, across the bottom; its text 16 in and 10 down, two
@@ -267,6 +268,12 @@ func _build() -> void:
 			made.setup(_frame, slot % 2 == 1)
 			add_child(made)
 			move_child(made, at)
+	var at_ball := get_node(ball).get_index()
+	_drop(ball)
+	var thrown := _Ball.new()
+	thrown.name = String(ball).get_file()
+	add_child(thrown)
+	move_child(thrown, at_ball)
 	var balls := _PartyBalls.new()
 	balls.name = "PartyBalls"
 	balls.setup(_frame)

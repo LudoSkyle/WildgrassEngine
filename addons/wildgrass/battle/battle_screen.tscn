@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://addons/wildgrass/battle/battle_screen.gd" id="1"]
 [ext_resource type="PackedScene" path="res://addons/wildgrass/battle/battle_bar.tscn" id="2"]
 [ext_resource type="Script" path="res://addons/wildgrass/battle/battle_banner.gd" id="3"]
+[ext_resource type="Script" path="res://addons/wildgrass/battle/battle_ball.gd" id="4"]
 
 [sub_resource type="StyleBoxFlat" id="Box"]
 bg_color = Color(0.16, 0.22, 0.36, 1)
@@ -104,6 +105,7 @@ offset_right = 12.0
 offset_bottom = 12.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Ball")
+script = ExtResource("4")
 
 [node name="FoeBar" parent="." instance=ExtResource("2")]
 offset_left = 8.0

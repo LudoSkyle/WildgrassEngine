@@ -298,11 +298,11 @@ func test_a_ball_at_the_foe_left_in_the_second_place_goes_there() -> void:
 		screen.said.connect(
 			func(text: String) -> void:
 				if text.begins_with("Gotcha!"):
-					var thrown := screen.get_node(screen.ball) as Control
+					var thrown := screen.get_node(screen.ball) as WgBattleBall
 					caught.append(
 						[
-							thrown.position + Vector2(thrown.size.x / 2.0, thrown.size.y),
-							screen.double_anchors[3],
+							thrown.centre(),
+							screen.double_anchors[3] - Vector2(0, 8),
 							screen._bar(3).visible,
 							screen._picture(3).visible
 						]
