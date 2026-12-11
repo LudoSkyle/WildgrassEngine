@@ -1177,10 +1177,37 @@ msgid "wg.pc.remove_ask"
 msgstr "Remove {box}?"
 
 msgid "wg.pc.keys"
-msgstr "A: Select  B: Quit"
+msgstr "Confirm: select  Cancel: quit"
 
 msgid "wg.pc.keys_moving"
-msgstr "A: OK  B: Cancel"
+msgstr "Confirm: place  Cancel: stop"
+
+msgid "wg.pc.keys_marking"
+msgstr "Confirm: mark  Cancel: clear"
+
+msgid "wg.pc.selected_count"
+msgstr "What to do with {count} Pokémon?"
+
+msgid "wg.pc.move_where_count"
+msgstr "Choose where to move {count} Pokémon."
+
+msgid "wg.pc.release_count_ask"
+msgstr "Do you want to release {count} Pokémon?"
+
+msgid "wg.pc.view_pokemon"
+msgstr "Pokémon"
+
+msgid "wg.pc.view_items"
+msgstr "Items"
+
+msgid "wg.pc.mode_one"
+msgstr "One at a time"
+
+msgid "wg.pc.mode_quick"
+msgstr "Quick"
+
+msgid "wg.pc.mode_grouped"
+msgstr "Grouped"
 
 msgid "wg.battle.failed"
 msgstr "But it failed!"

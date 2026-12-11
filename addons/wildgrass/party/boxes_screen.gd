@@ -8,15 +8,25 @@
 ## box's name. On the name, left and right change the box shown (the
 ## current box, wrapping) and confirm asks what to do with the box. In the
 ## party, up and down wrap; sideways goes back to the box's row. No key
-## repeats. Cancel stops a move, else closes.
+## repeats. Cancel stops a move or clears the marks, else closes.
 ##
-## Confirm on a Pokémon asks what to do with it, in the message box: move
-## it (the next confirm swaps it with the place under the cursor, refused if
-## the party would lose its last able Pokémon), see its summary, give it an
-## item, take its own, or, in a box while the party has an able one,
-## release it. On the box's name: name it, choose its wallpaper (left and
-## right show them, confirm keeps one, cancel the one it had), add a box,
-## sort this box or all, remove it while it is empty and not the last.
+## Three ways of choosing, the `boxes` config's `switch_mode` key going to
+## the next. One at a time: confirm on a Pokémon asks what to do with it,
+## in the message box: move it (the next confirm swaps it with the place
+## under the cursor, refused if the party would lose its last able
+## Pokémon), see its summary, give it an item, take its own, or, in a box
+## while the party has an able one, release it; with Pokémon marked, what
+## to do with them. Quick: confirm lifts a Pokémon, the next lays it down.
+## Grouped: confirm marks Pokémon, in any box and the party, and
+## `move_marked` lays them down from the cursor into free places.
+##
+## Two views, `switch_view` going to the next: the Pokémon, and their
+## items, where confirm lifts a Pokémon's item and the next gives it to the
+## Pokémon under the cursor, swapped with its own.
+##
+## On the box's name: name it, choose its wallpaper (left and right show
+## them, confirm keeps one, cancel the one it had), add a box, sort this box
+## or all, remove it while it is empty and not the last.
 ##
 ## `Wildgrass.screens.open(&"boxes")`. The audio roles `pc_on` and `pc_off`
 ## play as it opens and closes. The engine's scene uses Godot's default
@@ -26,8 +36,14 @@ extends WgScreen
 
 ## Where the cursor stands: a box's place, the box's name, a party's place.
 enum Zone { BOX, NAME, PARTY }
-## What the screen does: looking, moving a Pokémon, choosing a wallpaper.
-enum Step { NORMAL, MOVE, WALLPAPER }
+## What the screen does: looking, moving Pokémon or an item, choosing a
+## wallpaper.
+enum Step { NORMAL, MOVE, MOVE_ITEM, WALLPAPER }
+## How Pokémon are chosen: one at a time with its choices, quickly (lifted
+## and laid down), or grouped (marked, then moved).
+enum Mode { ONE, QUICK, GROUPED }
+## What the places show and move: the Pokémon, or their items.
+enum View { POKEMON, ITEM }
 
 @export_group("Nodes")
 ## The `Control` the box's places go in.
@@ -44,6 +60,9 @@ enum Step { NORMAL, MOVE, WALLPAPER }
 @export var prompt: NodePath = ^"Prompt"
 ## The `Label` of the keys and what they do.
 @export var keys: NodePath = ^"Keys"
+## The `Label` of the view shown, and of the way of choosing.
+@export var view_label: NodePath = ^"View"
+@export var mode_label: NodePath = ^"Mode"
 ## A place: a `WgBoxPlace`.
 @export var place_scene: PackedScene = preload("res://addons/wildgrass/party/box_place.tscn")
 
@@ -95,8 +114,20 @@ enum Step { NORMAL, MOVE, WALLPAPER }
 @export_multiline var wallpaper_text := "wg.pc.wallpaper_ask"
 @export_multiline var remove_text := "wg.pc.remove_ask"
 @export var keys_text := "wg.pc.keys"
-## The keys while a Pokémon is moved or a wallpaper chosen.
+## The keys while a Pokémon or an item is moved, or a wallpaper chosen.
 @export var moving_keys_text := "wg.pc.keys_moving"
+## The keys while Pokémon are marked.
+@export var marking_keys_text := "wg.pc.keys_marking"
+## Asked with the marked Pokémon's choices; `{count}`, how many.
+@export_multiline var selected_count_text := "wg.pc.selected_count"
+## `{count}`, each.
+@export_multiline var move_where_count_text := "wg.pc.move_where_count"
+@export_multiline var release_count_text := "wg.pc.release_count_ask"
+## Asked while an item is moved.
+@export_multiline var item_where_text := "wg.party.move_item_where"
+## Each view's name, in `View`'s order; each way of choosing's, in `Mode`'s.
+@export var view_names: Array[String] = ["wg.pc.view_pokemon", "wg.pc.view_items"]
+@export var mode_names: Array[String] = ["wg.pc.mode_one", "wg.pc.mode_quick", "wg.pc.mode_grouped"]
 
 var party: WgPartyService
 var boxes: WgBoxesService
@@ -113,13 +144,17 @@ var zone := Zone.BOX
 ## The place under the cursor, in its zone.
 var index := 0
 var step := Step.NORMAL
+## The way of choosing and the view: one at a time and the Pokémon, as it
+## opens.
+var mode := Mode.ONE
+var view := View.POKEMON
 
 var _box_places: Array[WgBoxPlace] = []
 var _party_places: Array[WgBoxPlace] = []
-## The Pokémon being moved: its zone, box and place; `_picked_slot` -1: none.
-var _picked_zone := Zone.BOX
-var _picked_box := 0
-var _picked_slot := -1
+## The places picked: lifted to be moved, or marked; an item's place
+## while it is moved. Each `Vector3i(zone, box, slot)`, a party's place with
+## box -1.
+var _selection: Array[Vector3i] = []
 ## The box's place at the end of the row the cursor left the box from: the
 ## way back from the party.
 var _row_end := 0
@@ -187,6 +222,12 @@ func _on_input(event: InputEvent) -> bool:
 		_left()
 	elif dialogue.is_action(event, "right"):
 		_right()
+	elif _is_key(event, "switch_view"):
+		_switch_view()
+	elif _is_key(event, "switch_mode"):
+		_switch_mode()
+	elif _is_key(event, "move_marked"):
+		_move_marked()
 	else:
 		return false
 	_show_cursor()
@@ -220,9 +261,11 @@ func _fill() -> void:
 	for slot in _box_places.size():
 		_box_places[slot].show_pokemon(boxes.at(box, slot))
 		_box_places[slot].picked = _is_picked(Zone.BOX, slot)
+		_box_places[slot].dimmed = view == View.ITEM
 	for slot in _party_places.size():
 		_party_places[slot].show_pokemon(party.at(slot))
 		_party_places[slot].picked = _is_picked(Zone.PARTY, slot)
+		_party_places[slot].dimmed = view == View.ITEM
 	_set_label(box_name, boxes.name(box))
 	_show_wallpaper(boxes.wallpaper(box))
 
@@ -236,11 +279,12 @@ func _show_wallpaper(number: int) -> void:
 
 
 func _is_picked(where: Zone, slot: int) -> bool:
-	return (
-		_picked_slot == slot
-		and _picked_zone == where
-		and (where == Zone.PARTY or _picked_box == box)
-	)
+	return _place(where, box, slot) in _selection
+
+
+## Place `slot` of zone `where`, in box `in_box` for a box's.
+func _place(where: Zone, in_box: int, slot: int) -> Vector3i:
+	return Vector3i(where, in_box if where == Zone.BOX else -1, slot)
 
 
 func _at(where: Zone, in_box: int, slot: int) -> WgPokemon:
@@ -334,8 +378,10 @@ func _show_box(shown: int) -> void:
 	_fill()
 
 
+## Stops a move, or clears the marks (what is moved is picked too); with
+## neither, closes, in every way of choosing.
 func _back() -> void:
-	if step == Step.MOVE:
+	if not _selection.is_empty():
 		_reset()
 		_fill()
 		return
@@ -345,20 +391,27 @@ func _back() -> void:
 
 func _confirm() -> void:
 	if zone == Zone.NAME:
-		_busy = true
-		await _box_options()
-		_busy = false
-		return
-	if step == Step.MOVE:
-		_busy = true
-		await _lay_down()
-		_busy = false
-		return
-	if pokemon_under_cursor() == null:
+		await _hold(_box_options)
+	elif view == View.ITEM:
+		_confirm_item()
+	elif step == Step.MOVE or (mode == Mode.QUICK and not _selection.is_empty()):
+		await _hold(_lay_down)
+	elif mode == Mode.GROUPED:
+		_mark()
+	elif not _selection.is_empty():
+		await _hold(_ask_group)
+	elif pokemon_under_cursor() == null:
 		_buzz()
-		return
+	elif mode == Mode.QUICK:
+		_pick()
+	else:
+		await _hold(_ask_what)
+
+
+## Runs `act`, the keys held until it ends.
+func _hold(act: Callable) -> void:
 	_busy = true
-	await _ask_what()
+	await act.call()
 	_busy = false
 
 
@@ -385,39 +438,150 @@ func _ask_what() -> void:
 		await acts[picked].call()
 
 
+## Asks what to do with the Pokémon marked, and does it.
+func _ask_group() -> void:
+	var choices: Array = [move_choice]
+	var acts: Array[Callable] = [_pick_group]
+	if screens != null and not screens.scene_path(&"summary").is_empty():
+		choices.append(summary_choice)
+		acts.append(_summary_group)
+	var in_boxes := _selection.all(func(place: Vector3i) -> bool: return place.x == Zone.BOX)
+	if in_boxes and party.alive_count() > 0:
+		choices.append(release_choice)
+		acts.append(_release_group)
+	var picked := await _choose(
+		selected_count_text, choices, {"count": _selection.size()}, choices.size()
+	)
+	if picked >= 0 and picked < acts.size():
+		await acts[picked].call()
+
+
 ## Lifts the Pokémon under the cursor: the next confirm lays it down.
 func _pick() -> void:
-	_picked_zone = zone
-	_picked_box = box
-	_picked_slot = index
+	_selection = [_place(zone, box, index)]
 	step = Step.MOVE
 	_ask(move_where_text, {"pokemon": texts.label(pokemon_under_cursor().display_name())})
-	_set_label(keys, texts.label(moving_keys_text))
+	_show_keys()
 	_fill()
 
 
-## Lays the Pokémon lifted down under the cursor, swapped with the one
-## there; on its own place, put back. Refused, said, the move going on, if
-## the party would be left empty or lose its last able Pokémon.
+## Lifts the Pokémon marked: the next confirm lays them down.
+func _pick_group() -> void:
+	step = Step.MOVE
+	_ask(move_where_count_text, {"count": _selection.size()})
+	_show_keys()
+
+
+## Marks the Pokémon under the cursor, or unmarks it; an empty place buzzes.
+func _mark() -> void:
+	var place := _place(zone, box, index)
+	if place in _selection:
+		_selection.erase(place)
+	elif pokemon_under_cursor() == null:
+		_buzz()
+		return
+	else:
+		_selection.append(place)
+	_show_keys()
+	_fill()
+
+
+## `move_marked`: the Pokémon marked laid down from the cursor, quick or
+## grouped; else the buzzer.
+func _move_marked() -> void:
+	if step != Step.NORMAL or mode == Mode.ONE or zone == Zone.NAME or _selection.is_empty():
+		_buzz()
+		return
+	await _hold(_lay_down)
+
+
+## Lays the Pokémon lifted or marked down from the cursor: one swapped with
+## the place under it, several into free places.
 func _lay_down() -> void:
-	var lifted := _at(_picked_zone, _picked_box, _picked_slot)
+	if _selection.size() > 1:
+		await _lay_group()
+		return
+	var from := _selection[0]
+	var lifted := _at(from.x as Zone, from.y, from.z)
 	var under := pokemon_under_cursor()
-	var after := _party_after(lifted, under)
-	if after.is_empty() or (party.alive_count() > 0 and _able(after) == 0):
+	var after := _party_after(from, lifted, under)
+	if not _keeps_healthy(after):
 		await dialogue.say(keep_healthy_text)
 		return
-	_apply(lifted, under)
+	_apply(from, lifted, under)
 	_reset()
 	_fill()
+
+
+## Lays the Pokémon picked down from the cursor into free places of its
+## zone, the places they leave free too, in order of their places (boxes,
+## then the party): in a box, from the place under the cursor on, wrapping;
+## in the party, after the last. Refused, the buzzer, the move going on, if
+## the places lack; said, if the party would be left empty or lose its last
+## able Pokémon.
+func _lay_group() -> void:
+	var picked := _selection.duplicate()
+	picked.sort()
+	var lifted: Array[WgPokemon] = []
+	for place: Vector3i in picked:
+		lifted.append(_at(place.x as Zone, place.y, place.z))
+	var after := party.all()
+	for place: Vector3i in picked:
+		if place.x == Zone.PARTY:
+			after.erase(_at(Zone.PARTY, -1, place.z))
+	var slots: Array[int] = []
+	if zone == Zone.PARTY:
+		after.append_array(lifted)
+		if after.size() > _party_places.size():
+			_buzz()
+			return
+	else:
+		slots = _free_slots()
+		if slots.size() < lifted.size():
+			_buzz()
+			return
+	if not _keeps_healthy(after):
+		await dialogue.say(keep_healthy_text)
+		return
+	_reset()
+	for taken in picked.size():
+		var place: Vector3i = picked[taken]
+		if place.x == Zone.BOX:
+			boxes.take(place.y, place.z)
+		else:
+			party.remove(party.all().find(lifted[taken]))
+	for laid in lifted.size():
+		if zone == Zone.PARTY:
+			party.put(party.size(), lifted[laid])
+		else:
+			boxes.put(box, slots[laid], lifted[laid])
+	_fill()
+
+
+## The box's places free from the cursor on, wrapping: empty, or left by
+## a Pokémon picked.
+func _free_slots() -> Array[int]:
+	var slots: Array[int] = []
+	for step_on in boxes.size():
+		var slot := (index + step_on) % boxes.size()
+		if boxes.at(box, slot) == null or _place(Zone.BOX, box, slot) in _selection:
+			slots.append(slot)
+	return slots
+
+
+## False if the party `after` a move would be empty, or would lose its last
+## able Pokémon; a party with none able may take any.
+func _keeps_healthy(after: Array[WgPokemon]) -> bool:
+	return not after.is_empty() and (party.alive_count() == 0 or _able(after) > 0)
 
 
 ## Who is in the party once the Pokémon lifted is laid down under the
 ## cursor: between a box and the party, the one leaving the party is out,
 ## the one coming in is in.
-func _party_after(lifted: WgPokemon, under: WgPokemon) -> Array[WgPokemon]:
+func _party_after(from: Vector3i, lifted: WgPokemon, under: WgPokemon) -> Array[WgPokemon]:
 	var after := party.all()
-	if (_picked_zone == Zone.PARTY) != (zone == Zone.PARTY):
-		var from_party := _picked_zone == Zone.PARTY
+	if (from.x == Zone.PARTY) != (zone == Zone.PARTY):
+		var from_party := from.x == Zone.PARTY
 		after.erase(lifted if from_party else under)
 		var coming := under if from_party else lifted
 		if coming != null:
@@ -431,29 +595,52 @@ func _able(among: Array[WgPokemon]) -> int:
 
 ## Moves the Pokémon lifted under the cursor, as `_party_after()` plans it:
 ## a Pokémon laid in a box healed (`Wildgrass.boxes.put()`).
-func _apply(lifted: WgPokemon, under: WgPokemon) -> void:
-	if _picked_zone == Zone.BOX and zone == Zone.BOX:
-		boxes.swap(_picked_box, _picked_slot, box, index)
-	elif _picked_zone == Zone.PARTY and zone == Zone.PARTY:
+func _apply(from: Vector3i, lifted: WgPokemon, under: WgPokemon) -> void:
+	if from.x == Zone.BOX and zone == Zone.BOX:
+		boxes.swap(from.y, from.z, box, index)
+	elif from.x == Zone.PARTY and zone == Zone.PARTY:
 		if under != null:
-			party.swap(_picked_slot, index)
+			party.swap(from.z, index)
 		else:
-			party.remove(_picked_slot)
+			party.remove(from.z)
 			party.put(party.size(), lifted)
-	elif _picked_zone == Zone.PARTY:
+	elif from.x == Zone.PARTY:
 		if under != null:
 			boxes.take(box, index)
-			party.put(_picked_slot, under)
+			party.put(from.z, under)
 		else:
-			party.remove(_picked_slot)
+			party.remove(from.z)
 		boxes.put(box, index, lifted)
 	else:
-		boxes.take(_picked_box, _picked_slot)
+		boxes.take(from.y, from.z)
 		if under != null:
 			party.put(index, lifted)
-			boxes.put(_picked_box, _picked_slot, under)
+			boxes.put(from.y, from.z, under)
 		else:
 			party.put(party.size(), lifted)
+
+
+## The summary of the first Pokémon marked, the marked to browse.
+func _summary_group() -> void:
+	var picked := _selection.duplicate()
+	picked.sort()
+	var list: Array[WgPokemon] = []
+	for place: Vector3i in picked:
+		list.append(_at(place.x as Zone, place.y, place.z))
+	var opened := screens.open(&"summary", {"pokemon": list[0], "list": list})
+	if opened != null and not opened.is_closed():
+		await opened.closed
+
+
+## Releases the Pokémon marked, all in boxes, asked first.
+func _release_group() -> void:
+	if not await dialogue.confirm(release_count_text, {"values": {"count": _selection.size()}}):
+		return
+	var picked := _selection.duplicate()
+	_reset()
+	for place: Vector3i in picked:
+		boxes.take(place.y, place.z)
+	_fill()
 
 
 func _summary() -> void:
@@ -527,11 +714,10 @@ func _release() -> void:
 
 
 ## Asks what to do with the box shown, and does it. A Pokémon being moved
-## is put back first.
+## is put back first, the marks cleared.
 func _box_options() -> void:
-	if step == Step.MOVE:
-		_reset()
-		_fill()
+	_reset()
+	_fill()
 	var choices: Array = [name_choice, wallpaper_choice, add_choice, sort_choice, sort_all_choice]
 	var acts: Array[Callable] = [_rename, _start_wallpaper, _add_box, _sort, boxes.sort_all]
 	if boxes.filled(box) == 0 and boxes.count() > 1:
@@ -590,7 +776,7 @@ func _start_wallpaper() -> void:
 	step = Step.WALLPAPER
 	_wallpaper_was = boxes.wallpaper(box)
 	_ask(wallpaper_text, {"box": boxes.name(box)})
-	_set_label(keys, texts.label(moving_keys_text))
+	_show_keys()
 
 
 ## Left and right show the wallpapers, wrapping; confirm keeps the one
@@ -612,11 +798,79 @@ func _choose_wallpaper(event: InputEvent) -> bool:
 	return true
 
 
-## Back to looking: nothing lifted, nothing asked.
+## Confirm in the item view: lifts the item of the Pokémon under the
+## cursor, or lays the one lifted down.
+func _confirm_item() -> void:
+	if step == Step.MOVE_ITEM:
+		_lay_item()
+		return
+	var pokemon := pokemon_under_cursor()
+	if pokemon == null or pokemon.is_egg() or pokemon.held_item.is_empty():
+		_buzz()
+		return
+	_selection = [_place(zone, box, index)]
+	step = Step.MOVE_ITEM
+	_ask(item_where_text)
+	_show_keys()
+	_fill()
+
+
+## Gives the item lifted to the Pokémon under the cursor, swapped with its
+## own; on its own place, put back. An empty place or an egg buzzes.
+func _lay_item() -> void:
+	var from := _selection[0]
+	var source := _at(from.x as Zone, from.y, from.z)
+	var target := pokemon_under_cursor()
+	if target == null or target.is_egg():
+		_buzz()
+		return
+	var held := target.held_item
+	target.held_item = source.held_item
+	source.held_item = held
+	_reset()
+	_fill()
+
+
+## The next view; refused while Pokémon are picked: marked or moved.
+func _switch_view() -> void:
+	if not _selection.is_empty():
+		_buzz()
+		return
+	view = wrapi(view + 1, 0, View.size()) as View
+	_show_modes()
+	_fill()
+
+
+## The next way of choosing, the marks kept; refused while something is
+## moved.
+func _switch_mode() -> void:
+	if step != Step.NORMAL:
+		_buzz()
+		return
+	mode = wrapi(mode + 1, 0, Mode.size()) as Mode
+	_show_modes()
+
+
+func _show_modes() -> void:
+	_set_label(view_label, texts.label(view_names[view]) if view < view_names.size() else "")
+	_set_label(mode_label, texts.label(mode_names[mode]) if mode < mode_names.size() else "")
+
+
+func _show_keys() -> void:
+	var shown := keys_text
+	if step != Step.NORMAL:
+		shown = moving_keys_text
+	elif not _selection.is_empty():
+		shown = marking_keys_text
+	_set_label(keys, texts.label(shown))
+
+
+## Back to looking: nothing lifted or marked, nothing asked.
 func _reset() -> void:
-	_picked_slot = -1
+	_selection.clear()
 	step = Step.NORMAL
-	_set_label(keys, texts.label(keys_text))
+	_show_keys()
+	_show_modes()
 	var node := get_node_or_null(prompt) as CanvasItem
 	if node != null:
 		node.hide()
@@ -665,6 +919,13 @@ func _buzz() -> void:
 	take_quietly()
 	if audio != null:
 		audio.play(&"buzzer")
+
+
+## True if `event` presses the `boxes` config's key `key`, an action of the
+## input map (none: never).
+func _is_key(event: InputEvent, key: String) -> bool:
+	var action := str(boxes.config().actions.get(key, ""))
+	return InputMap.has_action(action) and event.is_action_pressed(action)
 
 
 func _set_label(path: NodePath, text: String) -> void:

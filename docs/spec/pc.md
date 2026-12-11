@@ -9,9 +9,9 @@ names and wallpapers, are on the [Boxes](boxes.md) page.
 
 ### PCS-001 The `boxes` screen opens on the current box, the PC's sounds as it opens and closes
 
-The cursor starts on the box's first place. The audio role `pc_on` plays as
-it opens, `pc_off` as it closes; the cancel key that leaves plays nothing
-of its own.
+The cursor starts on the box's first place, choosing one Pokémon at a time
+in the Pokémon view. The audio role `pc_on` plays as it opens, `pc_off` as
+it closes; the cancel key that leaves plays nothing of its own.
 
 - **Given** the current box 3, **when** the screen opens, **then** box 3
   shows, its name and wallpaper, the cursor on its first place, and
@@ -51,7 +51,12 @@ item.
 Tests: `tests/party/boxes_screen_test.gd::test_its_places_are_made_once_a_box_shown_fills_them_again`, `tests/party/boxes_screen_test.gd::test_the_box_shown_is_the_current_one_its_places_the_party_s_its_name_and_wallpaper`
 
 Why: the reference builds every sprite again at each opening and every
-icon at each box change.
+icon at each box change. Made as it opens, they fit in a frame: on a full
+box and a full party, the screens prepared as the game starts, the screen
+opens in 9 to 13 ms (measured headless, the Sample's 808 species). A place
+marks a held item without text, which took three times as long to enter
+the screen. Each Pokémon's icon is read once a game, about 1 ms the first
+time it shows.
 
 ### PCS-005 A place's icon moves as on the party screen; an egg's and an empty place's do not
 
@@ -99,8 +104,8 @@ Tests: `tests/party/boxes_screen_test.gd::test_down_wraps_up_from_the_top_row_re
 
 Tests: `tests/party/boxes_screen_test.gd::test_on_the_name_left_and_right_change_the_current_box_wrapping`
 
-Why: the reference's current box variable is not updated by browsing;
-events reading it see the box shown here.
+Why: Better than the reference: its current box variable is not updated
+by browsing; events reading it see the box shown here.
 
 ## A Pokémon's choices
 
@@ -195,8 +200,9 @@ able Pokémon may take any.
 
 Tests: `tests/party/boxes_screen_test.gd::test_a_move_that_takes_the_last_able_pokemon_out_of_the_party_is_refused`, `tests/party/boxes_screen_test.gd::test_a_party_with_none_able_may_take_any_but_is_never_emptied`
 
-Why: the reference lets the party be emptied, then refuses leaving the
-screen while the boxes hold an able Pokémon, which can trap the player.
+Why: Better than the reference, which lets the party be emptied, then
+refuses leaving the screen while the boxes hold an able Pokémon, which
+can trap the player.
 The screen is always left here.
 
 ### PCS-016 A Pokémon put back in the party is not obtained again
@@ -224,9 +230,9 @@ while the box is empty and not the last.
 
 Tests: `tests/party/boxes_screen_test.gd::test_the_box_s_choices_remove_only_an_empty_box_while_another_is_left`, `tests/party/boxes_screen_test.gd::test_the_box_s_choices_while_a_pokemon_is_moved_put_it_back_first`
 
-Why: in the reference, confirm on the name while moving drops the Pokémon
-into the party; its Remove entry says its line for withdrawing, here a
-word of the game's.
+Why: Better than the reference: there, confirm on the name while moving
+drops the Pokémon into the party; its Remove entry says its line for
+withdrawing, here a word of the game's.
 
 ### PCS-018 Name renames the box on the naming screen; left as shown, it keeps its name
 
@@ -239,8 +245,8 @@ stays the box's key, said in the language played.
 
 Tests: `tests/party/boxes_screen_test.gd::test_naming_a_box_renames_it_its_name_left_as_shown_stays_a_key`
 
-Why: the reference writes the name back each time, freezing it in the
-language of that moment.
+Why: Better than the reference, which writes the name back each time,
+freezing it in the language of that moment.
 
 ### PCS-019 Add box names a new box after the last, then shows it
 
@@ -276,3 +282,138 @@ Tests: `tests/party/boxes_screen_test.gd::test_sort_packs_this_box_or_all_boxes`
   current box.
 
 Tests: `tests/party/boxes_screen_test.gd::test_remove_box_asks_then_removes_the_empty_box_shown`
+
+## Ways of choosing and views
+
+### PCS-023 The `boxes` config's keys go to the next view and the next way of choosing, their names shown
+
+`switch_view`: the Pokémon, then their items. `switch_mode`: one at a
+time, quick, grouped. None by default (`actions`). Each opening starts
+one at a time in the Pokémon view.
+
+- **Given** the screen open, **when** `switch_mode` is pressed three
+  times, **then** "Quick", "Grouped", "One at a time" show in turn;
+  `switch_view`, **then** "Items", then "Pokémon" again.
+
+Tests: `tests/party/boxes_screen_ways_test.gd::test_the_keys_go_to_the_next_view_and_way_of_choosing_their_names_shown`
+
+### PCS-024 While something is moved, the view and the way of choosing stay; while Pokémon are marked, the view
+
+The buzzer answers. Marks are kept from one way of choosing to the next.
+
+- **Given** a Pokémon lifted, **when** `switch_view` or `switch_mode` is
+  pressed, **then** the buzzer plays and both stay.
+- **Given** Pokémon marked, **when** `switch_view` is pressed, **then** the
+  view stays; `switch_mode`, **then** the way changes, the marks kept.
+
+Tests: `tests/party/boxes_screen_ways_test.gd::test_while_moving_the_view_and_mode_keys_buzz_marks_keep_the_view`
+
+Why: Better than the reference, which lets the view change while a
+Pokémon is moved: the next confirm then moves items instead.
+
+### PCS-025 Quick: confirm lifts a Pokémon, the next lays it down
+
+No choices are asked. It is laid as a Pokémon moved (PCS-013 to PCS-015).
+
+- **Given** the quick way, **when** confirm is pressed on an empty place,
+  **then** the buzzer plays; on Ralts, **then** it is lifted, "Choose
+  where to move Ralts." shown; on another Pokémon, **then** the two swap.
+
+Tests: `tests/party/boxes_screen_ways_test.gd::test_quick_confirm_lifts_a_pokemon_the_next_lays_it_an_empty_place_buzzes`
+
+### PCS-026 Grouped: confirm marks a Pokémon or unmarks it; `move_marked` lays the marked down from the cursor
+
+Pokémon of any box and the party may be marked. `move_marked` buzzes one
+at a time, with none marked, on the box's name, or while something is
+moved. One Pokémon marked is
+laid as a Pokémon moved; several, as PCS-027 says.
+
+- **Given** the grouped way, **when** confirm is pressed on places 0, 1, 2
+  and an empty place 5, then on 2 again, **then** 0 and 1 are marked, the
+  buzzer for 5.
+- **Given** 0 and 1 marked, **when** `move_marked` is pressed on place 10,
+  **then** they are in 10 and 11.
+
+Tests: `tests/party/boxes_screen_ways_test.gd::test_grouped_confirm_marks_or_unmarks_move_marked_lays_them_from_the_cursor`
+
+### PCS-027 Several Pokémon are laid from the cursor into free places, or refused
+
+They are lifted together, then laid in the order of their places (boxes
+first, then the party). In a box: from the place under the cursor on,
+wrapping past the last, into each place empty or left by one of them,
+none swapped. In the party: after the last. Too few places, or more than
+the party holds: the buzzer, nothing moved, the marks kept.
+
+- **Given** A, B, C in places 0, 1, 2, A and B marked, **when** laid on
+  place 1, **then** A is in 1, C stays in 2, B in 3.
+- **Given** two marked and a box with one free place, **when** laid there,
+  **then** the buzzer plays and nothing moves.
+- **Given** a fainted party, a box's Pokémon and a party's marked, **when**
+  laid in the party, **then** the box's come after the last, then the
+  party's, unhealed.
+
+Tests: `tests/party/boxes_screen_ways_test.gd::test_several_laid_on_their_own_places_go_to_those_freed_not_shuffled`, `tests/party/boxes_screen_ways_test.gd::test_several_with_too_few_free_places_buzz_nothing_moved_the_marks_kept`, `tests/party/boxes_screen_ways_test.gd::test_several_laid_in_the_party_come_after_the_last_box_s_first`
+
+Why: Better than the reference, which swaps each with the place it
+reaches in turn: places that overlap shuffle the Pokémon.
+
+### PCS-028 Several Pokémon that take the party's last able Pokémon out are refused, judged on them all
+
+"You need to keep a healthy Pokémon!", the marks kept (PCS-015).
+
+- **Given** a party's only able Pokémon and a box's marked, **when** laid
+  in a box, **then** it is refused.
+
+Tests: `tests/party/boxes_screen_ways_test.gd::test_several_that_take_the_last_able_pokemon_out_of_the_party_are_refused`
+
+### PCS-029 Cancel stops a move or clears the marks; with neither, it leaves, in every way of choosing
+
+- **Given** Pokémon marked, **when** cancel is pressed, **then** the marks
+  are cleared; again, **then** the screen closes.
+
+Tests: `tests/party/boxes_screen_ways_test.gd::test_cancel_clears_the_marks_or_stops_a_move_then_leaves_in_every_way`
+
+Why: Better than the reference, where cancel never leaves the quick and
+grouped ways: the player must go back to one at a time first.
+
+### PCS-030 One at a time with Pokémon marked, confirm asks what to do with them
+
+"What to do with 2 Pokémon?": Move ("Choose where to move 2 Pokémon.",
+the next confirm lays them down), Summary (the first marked, the marked to
+browse), Release (all in boxes, while the party has an able Pokémon). The
+cancel key answers none, the marks kept.
+
+- **Given** two box Pokémon marked, **when** confirm is pressed, **then**
+  Move and Release are asked; with a party's marked too, Move only.
+- **Given** Release chosen, **when** "Do you want to release 2 Pokémon?"
+  is answered yes, **then** both are gone, nothing more said.
+
+Tests: `tests/party/boxes_screen_ways_test.gd::test_one_at_a_time_with_pokemon_marked_asks_what_to_do_with_them`, `tests/party/boxes_screen_ways_test.gd::test_the_marked_released_together_asked_first_their_summary_browses_them`
+
+### PCS-031 The box's choices clear the marks
+
+- **Given** Pokémon marked, **when** the box's choices are asked, **then**
+  no Pokémon is marked any more.
+
+Tests: `tests/party/boxes_screen_ways_test.gd::test_the_box_s_choices_clear_the_marks`
+
+## The item view
+
+### PCS-032 In the item view, confirm lifts the item of the Pokémon under the cursor; the next gives it to another
+
+The icons dim. The item is given to the Pokémon under the cursor, swapped
+with the one it holds; laid on its own place, put back. A Pokémon without
+an item, an egg or an empty place buzzes, the move going on; cancel puts
+it back.
+
+- **Given** the item view, **when** confirm is pressed on Ralts holding a
+  Potion, then on Eevee, **then** Eevee holds the Potion; on a Pokémon
+  holding an Oran Berry, **then** the two swap.
+- **Given** a Potion lifted, **when** confirm is pressed on an empty place
+  or an egg, **then** the buzzer plays and the Potion stays lifted.
+
+Tests: `tests/party/boxes_screen_ways_test.gd::test_the_item_view_dims_the_icons_confirm_lifts_an_item_the_next_gives_it`, `tests/party/boxes_screen_ways_test.gd::test_in_the_item_view_no_item_an_egg_or_an_empty_place_buzz_its_own_place_puts_back`
+
+Why: Better than the reference, which looks for the Pokémon to give it to
+among the box's first places: with the cursor on an empty place it can
+loop forever, or give the item to another Pokémon.
