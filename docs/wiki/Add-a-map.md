@@ -90,7 +90,7 @@ A tile size below 1, a negative length or a negative `kept_maps` is logged and r
 | `prepare(map_id)` | reads a map ahead, in the background, then the maps it links to: the warp to come reads no file |
 | `has_map(map_id)`, `map_of_number(number)`, `maps_folder()`, `tile_size()` | what the game asks |
 | `current`, `current_id`, `id_of(map)` | the map on screen, its id; the id of any map built |
-| `traveller`, `host`, `is_changing` | what moves from map to map; the parent of the maps (a y-sorted node of the engine; set your own to draw the maps elsewhere); true while a warp runs |
+| `traveller`, `host`, `is_changing` | what moves from map to map; the parent of the maps (a y-sorted node of the engine; set your own, at any time and inside a `SubViewport` too, to draw the maps elsewhere: the day's tint and the weather follow them); true while a warp runs |
 
 Warps are awaited: `await Wildgrass.maps.warp(...)` returns once the transition has uncovered the new map.
 
