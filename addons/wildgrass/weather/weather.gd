@@ -126,6 +126,9 @@ func _refresh() -> void:
 	if not is_instance_valid(layer):
 		layer = WgWeatherLayer.new()
 		_maps.host.add_child(layer)
+	elif layer.get_parent() != _maps.host:
+		# A game gave its own host (a SubViewport's): the weather goes with it.
+		layer.reparent(_maps.host, false)
 	layer.daytime = daytime
 	layer.power = power
 	var map: WgMap = _maps.current

@@ -1,5 +1,7 @@
 extends GdUnitTestSuite
 
+const PartyScreenTest := preload("res://tests/party/party_screen_test.gd")
+
 # Learning a move (feature 29): a form's moves by level and by evolution,
 # the party's `teach` with every answer, the `move_teaching` screen's keys,
 # and growing a level teaching that level's moves.
@@ -271,7 +273,7 @@ func test_not_forgotten_back_to_choosing_cancel_asks_to_give_up_no_chooses_again
 	)
 
 
-func test_a_move_kept_by_the_config_is_refused_with_the_buzzer() -> void:
+func test_a_move_kept_by_the_config_is_refused_with_the_buzzer_alone() -> void:
 	(_world.config.get_config(&"party") as WgPartyConfig).kept_moves.assign(["cut"])
 	var pichu := _pichu([&"cut", &"growl"])
 	pichu.moves.append(WgMoveSlot.of(&"tackle", 5))
@@ -280,6 +282,16 @@ func test_a_move_kept_by_the_config_is_refused_with_the_buzzer() -> void:
 	await _answer(true)
 	await _read()
 	var screen := await _screen()
+	var sounds := PartyScreenTest.Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	screen.audio = sounds
+	var loud: Array[String] = []
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void:
+			if not event.has_meta(&"quiet"):
+				loud.append(str((event as InputEventAction).action))
+	)
 	_press("ui_down")
 	_press("ui_accept")
 	await await_idle_frame()
@@ -287,12 +299,33 @@ func test_a_move_kept_by_the_config_is_refused_with_the_buzzer() -> void:
 	assert_array([screen.marked, screen.choosing, _world.dialogue.is_busy()]).is_equal(
 		[-1, true, false]
 	)
+	# The buzzer alone: the key taken quietly, no confirm sound with it.
+	assert_array(sounds.played).is_equal([&"buzzer"])
+	assert_array(loud).is_equal(["ui_down"])
 	_press("ui_right")
 	_press("ui_accept")
 	await await_idle_frame()
 	await _answer(true)
 	await _read()
 	assert_array(_names(pichu)).is_equal([&"cut", &"surf", &"tackle", &"spark"])
+
+
+func test_by_default_no_move_is_kept_cut_is_forgotten_as_any() -> void:
+	var pichu := _pichu([&"cut", &"growl", &"tackle", &"spark"])
+	_teach(pichu, &"surf")
+	await _answer(true)
+	await _read()
+	var screen := await _screen()
+	_press("ui_down")
+	assert_int(screen.cursor).is_equal(0)
+	_press("ui_accept")
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_int(screen.marked).is_equal(0)
+	assert_str(await _said()).is_equal("You're good with having it forget Cut?")
+	await _answer(true)
+	await _read()
+	assert_array(_names(pichu)).is_equal([&"surf", &"growl", &"tackle", &"spark"])
 
 
 func test_the_screen_shows_the_moves_the_one_under_the_cursor_and_moves_as_the_reference() -> void:

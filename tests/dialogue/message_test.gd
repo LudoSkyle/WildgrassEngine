@@ -73,6 +73,25 @@ func test_text_is_written_letter_by_letter_then_the_key_shows_it_all_then_ends_i
 	assert_int(finished[0]).is_equal(1)
 
 
+func test_advanced_tells_each_key_that_takes_the_text_on_not_one_that_hurries_it() -> void:
+	var advanced := [0]
+	_world.dialogue.advanced.connect(func() -> void: advanced[0] += 1)
+	var done := _say("one[wait] two\nthree\nfive")
+	_box().advance(0.01)
+	# Hurried: written up to its wait, not taken on.
+	_press("ui_accept")
+	assert_array([_shown(), advanced[0]]).is_equal(["one", 0])
+	# From the wait, from a page written, from the end: each taken on.
+	_press("ui_accept")
+	_box().advance(10.0)
+	assert_int(advanced[0]).is_equal(1)
+	_press("ui_accept")
+	_box().advance(10.0)
+	assert_array([_shown(), advanced[0]]).is_equal(["five", 2])
+	_press("ui_accept")
+	assert_array([done[0], advanced[0]]).is_equal([true, 3])
+
+
 func test_the_box_stays_open_between_messages_and_closes_at_the_end_of_the_frame() -> void:
 	var events: Array[String] = []
 	_world.dialogue.opened.connect(func() -> void: events.append("opened"))

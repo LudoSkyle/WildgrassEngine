@@ -179,6 +179,22 @@ func test_bike_flags_name_bikes_and_flags() -> void:
 	assert_int(problems.size()).is_equal(2)
 
 
+func test_blacking_out_gets_the_player_off_its_bike_held_or_not_surfing_left_as_it_is() -> void:
+	_world.map({Vector2i(5, 5): T.LAKE})
+	var player := _player(Vector2i(4, 5))
+	for bike: StringName in [&"bike", &"acro_bike"]:
+		_ride.ride(bike)
+		_ride.held = true
+		_world.hooks.run(&"blacked_out", [null])
+		assert_array([_ride.mode, _ride.held]).is_equal([&"", true])
+		_ride.held = false
+	# Surfing: the warp that sends it back lands it.
+	player.place_at(Vector2i(5, 5))
+	_ride.restore({"mode": "surf"})
+	_world.hooks.run(&"blacked_out", [null])
+	assert_bool(_ride.surfing()).is_true()
+
+
 func test_a_walker_stepping_onto_a_slope_slides_down_it_facing_down() -> void:
 	_hill()
 	var player := _player(Vector2i(5, 6), UP)

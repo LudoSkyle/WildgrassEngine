@@ -135,11 +135,16 @@ Tests: `tests/pokedex/pokedex_test.gd::test_a_pokedex_numbers_its_species_from_i
 
 ### DEX-013 A Pokédex is the game's registered one, else its folder's, else a source's
 
+Of the same id, the game's wins over a source's.
+
 - **Given** `johto` in the `dex` folder and `hoenn` given by a source,
   **when** each and `sinnoh` are asked for, **then** both are found and
   `sinnoh` is null, logged.
+- **Given** a source that also gives `johto` and a registered `kanto`,
+  **when** they are asked for, **then** the folder's `johto` and the
+  registered `kanto`.
 
-Tests: `tests/pokedex/pokedex_test.gd::test_registered_then_the_folder_s_then_a_source_s_and_an_unknown_one_logged`
+Tests: `tests/pokedex/pokedex_test.gd::test_registered_then_the_folder_s_then_a_source_s_the_game_s_win_an_unknown_one_logged`
 
 ### DEX-014 The national Pokédex is every species by national number, unless the game has its own
 
@@ -232,11 +237,16 @@ Tests: `tests/pokedex/pokedex_test.gd::test_saved_and_restored_whole_a_new_game_
 
 ### DEX-023 The pause menu opens the Pokédex, its entry before the party's
 
+The entry shows only while the `pokedex` config's `condition` holds.
+
 - **Given** the engine, **when** the pause menu's entries are read,
   **then** `pokedex` comes first, then `pokemon`, and opens the list.
+- **Given** a `condition` of `dex_given`, **when** the flag is set,
+  **then** the entry shows, not before.
 
 Tests: `tests/pokedex/pokedex_screen_test.gd::test_opened_by_the_pause_menu_from_the_engine`,
-`tests/menu/menu_test.gd::test_the_pokemon_entry_follows_the_pokedex_shows_with_a_party_map_move_runs_common_event`
+`tests/menu/menu_test.gd::test_the_pokemon_entry_follows_the_pokedex_shows_with_a_party_map_move_runs_common_event`,
+`tests/core/wildgrass_test.gd::test_the_pokedex_entry_shows_while_the_pokedex_config_s_condition_holds`
 
 ### DEX-024 The list stops at the last species seen; one never seen is a row of dashes
 

@@ -142,6 +142,33 @@ func test_an_unknown_point_falls_back_to_the_first_spawn_point_then_the_origin()
 	assert_that(_traveller.global_position).is_equal(Vector2.ZERO)
 
 
+func test_an_empty_point_is_the_first_spawn_point_not_logged() -> void:
+	_town_and_house()
+	await _maps.go_to(&"town", &"")
+	assert_that(_traveller.global_position).is_equal(Vector2(32, 32))
+	assert_array(_logged).is_empty()
+
+
+func test_door_used_is_told_before_the_door_s_warp() -> void:
+	_town_and_house()
+	await _maps.go_to(&"town", &"Spawn")
+	_maps.door_used.connect(
+		func(door: WgDoor) -> void:
+			_events.append(
+				"door %s on %s changing=%s" % [door.name, _maps.current_id, _maps.is_changing]
+			)
+	)
+	_events.clear()
+	await _maps.use(_maps.current.find_point(&"HouseDoor") as WgDoor)
+	assert_str(_events[0]).is_equal("door HouseDoor on town changing=false")
+	(
+		assert_int(
+			_events.filter(func(told: String) -> bool: return told.begins_with("door")).size()
+		)
+		. is_equal(1)
+	)
+
+
 func test_an_unknown_map_or_a_scene_that_is_not_a_map_changes_nothing() -> void:
 	_town_and_house()
 	_sandbox.scene("maps/plain.tscn")
@@ -183,6 +210,14 @@ func test_hooks_and_signals_run_in_order_and_the_old_map_is_freed() -> void:
 			_events.append("leaving %s inside=%s" % [map.zone, map.is_inside_tree()])
 	)
 	_hooks.add(
+		&"map_built",
+		&"test",
+		func(map: WgMap, id: StringName) -> void:
+			_events.append(
+				"built %s inside=%s id_of=%s" % [id, map.is_inside_tree(), _maps.id_of(map)]
+			)
+	)
+	_hooks.add(
 		&"map_loaded",
 		&"test",
 		func(map: WgMap) -> void: _events.append("loaded inside=%s" % map.is_inside_tree())
@@ -190,7 +225,13 @@ func test_hooks_and_signals_run_in_order_and_the_old_map_is_freed() -> void:
 	_events.clear()
 	await _maps.go_to(&"house", &"Mat")
 	assert_array(_events).is_equal(
-		["leaving town inside=true", "loaded inside=true", "arrived (0, -1) Mat", "changed"]
+		[
+			"built house inside=false id_of=house",
+			"leaving town inside=true",
+			"loaded inside=true",
+			"arrived (0, -1) Mat",
+			"changed"
+		]
 	)
 	assert_bool(is_instance_valid(town)).is_false()
 
@@ -233,6 +274,10 @@ func test_a_map_left_stays_read_and_comes_back_fresh() -> void:
 	assert_bool(is_instance_valid(town)).is_false()
 	assert_that(_maps.current_id).is_equal(&"town")
 	assert_object(_maps.current.find_point(&"HouseDoor")).is_not_null()
+
+
+func test_kept_maps_is_12_by_default() -> void:
+	assert_int(WgMapConfig.new().kept_maps).is_equal(12)
 
 
 func test_kept_maps_says_how_many_maps_stay_read() -> void:

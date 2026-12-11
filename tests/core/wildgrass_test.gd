@@ -256,6 +256,16 @@ func test_the_trainer_card_entry_shows_while_the_trainer_config_s_condition_hold
 	assert_array(shown.call()).contains([&"trainer_card"])
 
 
+func test_the_pokedex_entry_shows_while_the_pokedex_config_s_condition_holds() -> void:
+	_sandbox.write_json("config/pokedex.json", {"condition": "dex_given"})
+	var engine := _start_engine()
+	var shown := func() -> Array:
+		return engine.menu.shown().map(func(entry: Dictionary) -> StringName: return entry["id"])
+	assert_array(shown.call()).not_contains([&"pokedex"])
+	engine.story.set_flag(&"dex_given")
+	assert_array(shown.call()).contains([&"pokedex"])
+
+
 func test_the_trainer_card_entry_opens_the_card_then_comes_back_to_the_menu() -> void:
 	var engine := _start_engine()
 	add_child(engine)
