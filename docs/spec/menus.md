@@ -188,11 +188,17 @@ See SSC-004.
 A value set with `keep` false is applied, and written by the next
 `write()`.
 
+Not saved with a game: a game loaded keeps the options as they are.
+
 - **Given** `auto_run` set on, **when** the game is launched again,
   **then** it is on, applied as it is added.
 
 Tests: `tests/options/options_test.gd::test_each_change_applies_and_is_kept_then_comes_back_on_the_next_launch`,
-`tests/options/options_test.gd::test_a_change_not_kept_applies_and_waits_for_a_write`
+`tests/options/options_test.gd::test_a_change_not_kept_applies_and_waits_for_a_write`,
+`tests/save/save_test.gd::test_the_options_are_not_saved_with_a_game`
+
+Why: Better than the reference: it saves the options with each game; here
+they are the player's, one set for every game.
 
 ### MNU-017 A wrong option or value is refused, logged; a kept value no longer allowed takes the default
 

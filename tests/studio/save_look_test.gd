@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # Studio's, and a bitmap font whose letters' advances and ink the test
 # knows: each 6 wide, its ink 5 from its start; a space 3.
 
+const BagSortTest := preload("res://tests/bag/bag_screen_sort_test.gd")
 const World := preload("res://tests/support/walking_world.gd")
 const Cards := preload("res://addons/wildgrass/studio/look/studio_save_cards.gd")
 
@@ -410,6 +411,31 @@ func test_save_writes_the_middle_file_asking_nothing_cancel_writes_none() -> voi
 	await get_tree().process_frame
 	assert_float(float(_world.save.summary(1)["seconds"])).is_equal(1800.0)
 	assert_bool(not is_instance_valid(screen) or screen.is_closed()).is_true()
+
+
+func test_cancel_plays_the_decision_sound_on_the_save_and_load_screens() -> void:
+	_game(1)
+	_world.save.new_game(1)
+	var sounds := BagSortTest.Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	_world.services.audio = sounds
+	var loud := [0]
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void: loud[0] += 0 if event.has_meta(&"quiet") else 1
+	)
+	var screen: WgScreen = _world.screens.open(&"save")
+	await get_tree().process_frame
+	_press("ui_cancel")
+	await get_tree().process_frame
+	assert_bool(not is_instance_valid(screen) or screen.is_closed()).is_true()
+	assert_array([sounds.played, loud[0]]).is_equal([[&"confirm"], 0])
+	sounds.played.clear()
+	screen = _load()
+	await get_tree().process_frame
+	_press("ui_cancel")
+	await get_tree().process_frame
+	assert_array([_chosen, sounds.played, loud[0]]).is_equal([[[0, &"cancel"]], [&"confirm"], 0])
 
 
 func test_save_moves_along_the_files_when_any_may_be_written() -> void:

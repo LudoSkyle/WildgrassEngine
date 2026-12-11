@@ -667,6 +667,15 @@ Tests: `tests/studio/options_look_test.gd::test_cancel_closes_without_a_sound_an
 
 ## Saving and loading
 
+### SSC-111 Cancel plays the decision sound on the save and load screens
+
+As the reference; the engine's own screens play the cancel sound.
+
+- **Given** the save screen, then the load screen, **when** cancel is
+  pressed, **then** each closes with the confirm sound alone.
+
+Tests: `tests/studio/save_look_test.gd::test_cancel_plays_the_decision_sound_on_the_save_and_load_screens`
+
 ### SSC-064 A game's card stands in the middle as the reference draws it
 
 A free file is a "New game" card.
