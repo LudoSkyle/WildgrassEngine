@@ -69,6 +69,14 @@ func test_a_game_s_tools_go_to_its_page_before_another_hidden_or_removed() -> vo
 	assert_int(_labels(&"engine").find("Always sunny")).is_equal(
 		_labels(&"engine").find("Hour: real") - 1
 	)
+	# An engine tool or page too.
+	assert_bool(_world.debug.remove_tool(&"speed")).is_true()
+	assert_bool(_world.debug.remove_tool(&"warp")).is_true()
+	var ids := _world.debug.lines(&"engine").map(
+		func(line: Dictionary) -> StringName: return line["id"]
+	)
+	assert_array(ids).contains([&"hour"])
+	assert_array(ids).not_contains([&"speed", &"warp"])
 
 
 func test_the_first_page_keeps_the_engine_and_the_game_apart_the_game_hidden_while_empty() -> void:
@@ -111,6 +119,28 @@ func test_pages_open_and_back_and_cancel_go_up_then_close() -> void:
 	_press("ui_cancel")
 	assert_bool(screen.is_closed()).is_true()
 	assert_bool(screen.closed_by_tool).is_false()
+
+
+func test_a_line_made_with_lines_opens_a_page_of_them_one_with_an_action_runs_it() -> void:
+	var ring := {"label": "Ring", "action": _mark.bind("ring", true)}
+	var steps := func() -> Array: return [ring]
+	var both := {"label": "Both", "lines": steps, "action": _mark.bind("both", true)}
+	var quest := func() -> Array: return [{"label": "Steps", "lines": steps}, both]
+	_world.debug.add_page(&"bell", "Bell quest", {"lines": quest})
+	var screen := _open()
+	_press("ui_down")
+	_press("ui_accept")
+	_press("ui_accept")
+	assert_array(screen.labels()).is_equal(["Steps", "Both", "Back"])
+	_press("ui_accept")
+	assert_array(screen.labels()).is_equal(["Ring", "Back"])
+	assert_str((screen.get_node("Panel/Margin/Column/Title") as Label).text).is_equal("Steps")
+	_press("ui_cancel")
+	assert_array(screen.labels()).is_equal(["Steps", "Both", "Back"])
+	_press("ui_down")
+	_press("ui_accept")
+	assert_array(_calls).is_equal(["both"])
+	assert_array(screen.labels()).is_equal(["Steps", "Both", "Back"])
 
 
 func test_a_tool_keeping_the_page_has_its_label_read_again_and_one_closing_runs_what_it_asked_after(

@@ -37,6 +37,9 @@ Tests: `tests/debug/debug_test.gd::test_a_wrong_config_is_corrected`,
 
 ## Pages and tools
 
+The tools are the `debug` screen and the species view, `species_view`,
+each replaceable as any screen (FND-023).
+
 ### DBG-004 The first page keeps the engine's tools and the game's apart, the game's hidden while it has none
 
 The first page, titled Debug, has two lines: Engine and Game. With no
@@ -61,9 +64,13 @@ Tests: `tests/debug/debug_test.gd::test_a_game_s_tools_go_to_its_page_before_ano
 
 ### DBG-006 A tool added again under its id replaces it; a tool removed is gone
 
+An engine tool or page may be removed too, not the Engine and Game pages.
+
 - **Given** the rod tool, **when** a tool of the same id is added,
   **then** one line, the new one; Heal removed, it is gone, and removing
   it again answers false.
+- **Given** the engine's tools, **when** Speed and the Warp page are
+  removed, **then** neither shows on the engine's page; Hour still does.
 
 Tests: `tests/debug/debug_test.gd::test_a_game_s_tools_go_to_its_page_before_another_hidden_or_removed`
 
@@ -79,10 +86,17 @@ Tests: `tests/debug/debug_test.gd::test_a_game_s_tools_go_to_its_page_before_ano
 
 ### DBG-008 A page's lines may be made by the game when it is shown
 
+A line made with `lines` instead of an action opens a page of them, its
+label the title; one with both runs its action.
+
 - **Given** a page Bell quest whose lines give Ring, **when** the page is
   read, **then** Ring.
+- **Given** a made line Steps whose lines give Ring, **when** it is
+  chosen, **then** a page titled Steps shows Ring and Back; cancel comes
+  back.
 
-Tests: `tests/debug/debug_test.gd::test_the_first_page_keeps_the_engine_and_the_game_apart_the_game_hidden_while_empty`
+Tests: `tests/debug/debug_test.gd::test_the_first_page_keeps_the_engine_and_the_game_apart_the_game_hidden_while_empty`,
+`tests/debug/debug_test.gd::test_a_line_made_with_lines_opens_a_page_of_them_one_with_an_action_runs_it`
 
 ### DBG-009 A page lists its lines then Back; Back and cancel go up a page, then close the tools
 
@@ -184,24 +198,29 @@ Tests: `tests/debug/engine_tools_test.gd::test_the_hour_cycles_the_config_s_then
 
 Tests: `tests/debug/engine_tools_test.gd::test_the_weather_cycles_and_stays_open`
 
-### DBG-021 Fill the Pokédex catches one species in three, sees the next, leaves the next; Empty the Pokédex forgets them
+### DBG-021 Fill the Pokédex catches one species in three of the dex shown, sees the next, leaves the next; Empty the Pokédex forgets them
 
 - **Given** four species, **when** the Pokédex is filled, **then** the
   first caught, the second seen, the third not seen, the fourth caught,
   and "The Pokédex was filled."; emptied, none is seen.
+- **Given** a regional dex of Ivysaur then Charmander shown, **when** it
+  is filled, **then** Ivysaur caught, Charmander seen, Bulbasaur unseen.
 
 Tests: `tests/debug/engine_tools_test.gd::test_fill_the_pokedex_catches_one_in_three_sees_the_next_and_empty_forgets_them`
 
 ### DBG-022 The Speed cycles the config's speeds for the player's steps only, the page kept open
 
-Running too; not another walker's steps, nor the game's time. A speed off
-the list goes back to the first.
+Running too, its followers keeping up; not another walker's steps, nor
+the game's time. A speed off the list goes back to the first.
 
 - **Given** Speed x2, **when** the player steps, walking or running,
   **then** twice as fast; another walker as before, the game's time
   scale 1.
+- **Given** Speed x2 and a follower, **when** the player steps, **then**
+  the follower's step is as fast as the player's.
 
-Tests: `tests/debug/engine_tools_test.gd::test_the_speed_cycles_the_config_s_speeds_for_the_player_s_steps_only`
+Tests: `tests/debug/engine_tools_test.gd::test_the_speed_cycles_the_config_s_speeds_for_the_player_s_steps_only`,
+`tests/debug/engine_tools_test.gd::test_with_speed_the_player_s_followers_keep_up`
 
 ### DBG-023 Quests lists a line per quest: Start over, Next objective, Finish, each said, then the map reloaded
 
@@ -251,12 +270,19 @@ Past a game's own rule on steps too; another walker is still blocked.
 
 Tests: `tests/debug/engine_tools_test.gd::test_through_walls_the_traveller_alone_walks_anywhere`
 
-### DBG-028 Through walls, doors still work
+### DBG-028 Through walls, doors, triggers and wild steps still work
 
 - **Given** Through walls on, **when** the player walks into a door,
   **then** it warps to the cave.
+- **Given** Through walls on and a trigger on a wall's cell, **when** the
+  player steps there, **then** the trigger runs and the step counts for
+  the wild Pokémon (a Repel's steps go down).
 
-Tests: `tests/debug/engine_tools_test.gd::test_through_walls_doors_still_work`
+Tests: `tests/debug/engine_tools_test.gd::test_through_walls_doors_triggers_and_wild_steps_still_work`
+
+Why: the reference's walk through walls counts no step for the wild
+Pokémon. Here the Encounters tool (never) silences them on its own: the
+two tools stay apart.
 
 ### DBG-029 Encounters cycle chance, always, never; Followers turn on and off; the page kept open
 
@@ -268,13 +294,27 @@ Tests: `tests/debug/engine_tools_test.gd::test_encounters_and_followers_cycle_in
 ### DBG-030 Save here writes the game even where saving is off, and nothing a tool forces is saved
 
 The hour, the weather, the speed, the walls, the encounters forced stay
-out of the saved game.
+out of the saved game; they last until changed or the game quits, a new
+game or a game loaded too. What a tool changes in the game (the
+followers off) is the game's, saved with it.
 
 - **Given** saving off and every setting forced, **when** Save here is
   chosen, **then** "The game was saved.", the slot written, and none of
-  them in its file.
+  them in its file; a new game, then the game loaded, each still forced.
+- **Given** the followers turned off and the game saved, **when** they
+  are turned on and the game loaded, **then** they are off.
 
 Tests: `tests/debug/engine_tools_test.gd::test_save_here_writes_even_where_saving_is_off_and_nothing_forced_is_saved`
+
+### DBG-042 In a Studio project, the same tools, its items and quests listed
+
+- **Given** a Studio project's Potion, **when** Fill the bag is chosen,
+  **then** Potions are in the bag.
+- **Given** its quest "A ghost's regrets", **when** Quests is opened,
+  **then** a line for it.
+
+Tests: `tests/studio/items_test.gd::test_the_debug_tools_fill_the_bag_with_the_project_s_items`,
+`tests/studio/quests_test.gd::test_the_debug_tools_list_studio_s_quests`
 
 ## The species view
 
@@ -360,9 +400,22 @@ Tests: `tests/core/log_test.gd::test_a_channel_level_overrides_the_global_level_
 Tests: `tests/core/wildgrass_test.gd::test_display_config_and_log_config_are_applied_at_start`,
 `tests/core/log_test.gd::test_configure_applies_the_levels_of_log_config`
 
-### DBG-040 An unknown level for a channel is dropped and reported
+### DBG-040 An unknown level, global or a channel's, is dropped and reported
 
 - **Given** `screens` at `loud` and `map` at `info`, **when** the config
   is read, **then** one problem, and `map` alone kept.
+- **Given** the level `loud`, **when** the config is read, **then** one
+  problem, and the level stays `INFO`.
 
-Tests: `tests/core/log_test.gd::test_log_config_drops_an_unknown_channel_level`
+Tests: `tests/core/log_test.gd::test_log_config_drops_an_unknown_level_global_or_a_channel_s`
+
+### DBG-041 Echoed, a warning also reaches the debugger as a warning, an error as an error
+
+With `echo` off, nothing is printed or pushed; the game still hears each
+message (`logged`).
+
+- **Given** the log echoed, **when** a warning, an error and an info are
+  logged, **then** a warning pushed, an error pushed, nothing for the
+  info; echo off, an error pushes nothing and is still heard.
+
+Tests: `tests/core/log_test.gd::test_echoed_a_warning_and_an_error_reach_the_debugger_as_such_not_without_echo`

@@ -198,6 +198,27 @@ func test_fill_the_pokedex_catches_one_in_three_sees_the_next_and_empty_forgets_
 	assert_str(_said()).is_equal("The Pokédex was filled.")
 	_tools.empty_pokedex()
 	assert_int(pokedex.seen_count()).is_equal(0)
+	# The dex shown, a regional one: its species in its order.
+	var local := WgDex.new()
+	local.id = &"local"
+	local.creatures.assign(
+		[{"species": &"ivysaur", "form": 0}, {"species": &"charmander", "form": 0}]
+	)
+	pokedex.register(local)
+	pokedex.add_dex(&"local")
+	pokedex.dex = &"local"
+	_tools.fill_pokedex()
+	(
+		assert_array(
+			[
+				pokedex.is_caught(&"ivysaur"),
+				pokedex.is_seen(&"charmander"),
+				pokedex.is_caught(&"charmander"),
+				pokedex.is_seen(&"bulbasaur")
+			]
+		)
+		. is_equal([true, true, false, false])
+	)
 
 
 func test_the_speed_cycles_the_config_s_speeds_for_the_player_s_steps_only() -> void:
@@ -220,6 +241,23 @@ func test_the_speed_cycles_the_config_s_speeds_for_the_player_s_steps_only() -> 
 	]
 	other.free()
 	assert_array(paces + [Engine.time_scale]).is_equal([8.0, 16.0, 4.0, 1.0])
+
+
+func test_with_speed_the_player_s_followers_keep_up() -> void:
+	await _world.maps.go_to(&"town", &"Spawn")
+	_player.set_process(false)
+	var follower := WgFollower.new()
+	_world.followers.add(follower)
+	follower.set_process(false)
+	_player.step(Vector2i.DOWN)
+	var normal := _player.step_seconds
+	_player.advance(1.0)
+	follower.advance(1.0)
+	_tools.next_speed()
+	_player.step(Vector2i.DOWN)
+	assert_float(_player.step_seconds).is_equal_approx(normal / 2.0, 0.0001)
+	assert_bool(follower.is_moving).is_true()
+	assert_float(follower.step_seconds).is_equal_approx(_player.step_seconds, 0.0001)
 
 
 func test_a_quest_moves_on_finishes_and_starts_over_each_said_then_the_map_reloaded() -> void:
@@ -325,13 +363,22 @@ func test_through_walls_the_traveller_alone_walks_anywhere() -> void:
 	assert_bool(_player.can_step(Vector2i.RIGHT)).is_false()
 
 
-func test_through_walls_doors_still_work() -> void:
+func test_through_walls_doors_triggers_and_wild_steps_still_work() -> void:
 	await _world.maps.go_to(&"town", &"Spawn")
 	_player.set_process(false)
 	_player.place_at(Vector2i(2, 2))
+	# A trigger on the wall's cell; a Repel counting the wild steps down.
+	var trigger := WgTrigger.new()
+	trigger.position = _world.tiles.center_of(Vector2i(3, 2))
+	_world.maps.current.entities_node().add_child(trigger)
+	var triggered: Array[WgWalker] = []
+	trigger.triggered.connect(func(walker: WgWalker) -> void: triggered.append(walker))
+	_world.encounters.repel_steps = 5
 	_tools.toggle_walls()
 	_player.step(Vector2i.RIGHT)
 	_player.advance(1.0)
+	assert_array(triggered).is_equal([_player])
+	assert_int(_world.encounters.repel_steps).is_equal(4)
 	_player.step(Vector2i.RIGHT)
 	_player.advance(1.0)
 	for frame in 30:
@@ -370,3 +417,23 @@ func test_save_here_writes_even_where_saving_is_off_and_nothing_forced_is_saved(
 	var text := FileAccess.get_file_as_string(_world.save.path_of(1))
 	for word: String in ["forced", "speed", "walls", "weather"]:
 		assert_bool(text.contains(word)).override_failure_message(word).is_false()
+	# What they force lasts through a new game and a game loaded.
+	var forced := func() -> Array:
+		return [
+			_world.daytime.forced_hour,
+			_tools.speed,
+			_tools.through_walls,
+			_world.encounters.forced,
+			_world.weather.current
+		]
+	var before: Array = forced.call()
+	_world.save.new_game(2)
+	assert_array(forced.call()).is_equal(before)
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_array(forced.call()).is_equal(before)
+	# The followers turned off are the game's: saved with it.
+	_tools.toggle_followers()
+	_world.save.write(1)
+	_tools.toggle_followers()
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_bool(_world.followers.enabled).is_false()
