@@ -82,7 +82,11 @@ What step 1 to 8's effects will do once these come:
 - Attract and Taunt: Oblivious's cures after an action.
 - Rest and Yawn: their own checks against Sweet Veil.
 - The move Disable (its effect is built, given by Cursed Body).
-- Leech Seed: Big Root strengthens its drain.
+- Leech Seed: Big Root strengthens its drain, where the reference leaves
+  it as it is.
+- Heal Block: Water Absorb and Volt Absorb take the move and heal nothing,
+  where the reference lets the move hit; Leftovers and the other heals
+  refuse it.
 - Pay Day and Happy Hour: their money added to the money won.
 - A berry asking for a move (Leppa): its own rule; eaten with no effect
   today (Pluck).

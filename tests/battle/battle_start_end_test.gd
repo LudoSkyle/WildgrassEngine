@@ -325,6 +325,8 @@ func test_a_parallel_list_s_battle_lost_ends_that_list_too() -> void:
 
 func test_a_list_s_battle_that_may_be_lost_lets_it_go_on() -> void:
 	await _parallel_list_lost(true)
+	# An event's wild battle plays the battle's start sound, as any battle.
+	assert_str(_world.fake_audio.played[0]).is_equal("play battle_start")
 	assert_str(_world.maps.current_id).is_equal("field")
 	assert_bool(_world.story.has(&"switch_8")).is_true()
 	assert_int(_world.events.sent_back).is_equal(0)

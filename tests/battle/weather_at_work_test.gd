@@ -185,6 +185,12 @@ func test_hail_spares_ice_types_and_its_abilities_but_not_rock() -> void:
 	var rock := _battle([_mon(&"shademon")], [_mon()], &"hail")
 	_turn(rock)
 	assert_int(rock.sides[0][0].hp).is_less(rock.sides[0][0].max_hp)
+	# Out of reach (Fly, Dig…), spared as by a sandstorm.
+	var reached := _battle([_mon()], [_mon()], &"hail")
+	var away: WgBattler = reached.sides[0][0]
+	away.add_effect(OutOfReach.new([], []))
+	assert_bool((reached.weather as Weather).spares(away)).is_true()
+	assert_bool((reached.weather as Weather).spares(reached.sides[1][0])).is_false()
 
 
 func test_rain_and_sun_hurt_no_one_and_the_last_turn_says_only_its_end() -> void:
@@ -358,6 +364,23 @@ func test_solar_beam_hits_at_once_in_the_sun_and_with_half_power_in_rain_sand_ha
 	assert_int(beam.power_of(battle, own, foe, move)).is_equal(120)
 	# With no sun, it charges first.
 	var charging := _battle([_mon(&"plainmon", {}, [&"solar_beam"])], [_mon()], &"rain")
+	_turn(charging)
+	assert_int(charging.sides[1][0].hp).is_equal(charging.sides[1][0].max_hp)
+
+
+func test_solar_blade_charges_and_is_halved_as_solar_beam_its_half_rounded_down() -> void:
+	var battle := _battle([_mon(&"plainmon", {}, [&"solar_blade"])], [_mon()], &"sunny")
+	var foe: WgBattler = battle.sides[1][0]
+	_turn(battle)
+	assert_int(foe.hp).is_less(foe.max_hp)
+	var blade := _procedure(battle, &"solar_blade")
+	var own: WgBattler = battle.sides[0][0]
+	var move := _move(battle, &"solar_blade")
+	assert_int(blade.power_of(battle, own, foe, move)).is_equal(125)
+	for weather: StringName in [&"rain", &"sandstorm", &"hail"]:
+		battle.weather = Weather.new(weather, 5)
+		assert_int(blade.power_of(battle, own, foe, move)).is_equal(62)
+	var charging := _battle([_mon(&"plainmon", {}, [&"solar_blade"])], [_mon()], &"rain")
 	_turn(charging)
 	assert_int(charging.sides[1][0].hp).is_equal(charging.sides[1][0].max_hp)
 

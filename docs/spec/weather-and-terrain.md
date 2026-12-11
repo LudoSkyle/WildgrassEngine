@@ -17,15 +17,22 @@ and [Tune battles](../wiki/Tune-battles.md).
 
 Rain, harsh sunlight, a sandstorm or hail, by the weather's category;
 fog or none, no weather; a map inside, none. A weather already set on
-the battle stays.
+the battle stays. Whatever the battle's weather becomes, the map's is
+the same after.
 
 - **Given** a map outside in the rain, **when** a wild battle is played,
   **then** it starts in the rain, "It started to rain!" is never said,
   and the rain never ends.
+- **Given** a map in the rain, **when** Sunny Day is used in its battle,
+  **then** the map is still in the rain after.
 
 Tests: `tests/battle/weather_at_work_test.gd::test_play_takes_the_weather_shown_on_a_map_outside`,
 `tests/battle/weather_at_work_test.gd::test_the_setup_s_weather_is_on_for_the_whole_battle_unsaid`,
 `tests/battle/battle_banner_test.gd::test_a_battle_played_on_a_map_in_the_rain_starts_in_the_rain_unsaid`
+
+Why: the reference sets the map back to its zone's forced weather, or
+none, once a battle is over, so a rain the map was in may stop. The
+engine leaves the map's weather alone.
 
 ## Rain and sun
 
@@ -67,10 +74,11 @@ Tests: `tests/battle/weather_at_work_test.gd::test_a_sandstorm_spares_rock_groun
 
 ### WTR-005 Hail spares Ice types, four abilities and the Safety Goggles, not a Rock type
 
-Magic Guard, Ice Body, Snow Cloak and Overcoat.
+Magic Guard, Ice Body, Snow Cloak and Overcoat. A Pokémon out of reach
+(Dig, Dive) is spared too.
 
 - **Given** a Rock type in hail, **when** the turn ends, **then** it is
-  hurt; an Ice type, not.
+  hurt; an Ice type, not; one out of reach, not.
 
 Tests: `tests/battle/weather_at_work_test.gd::test_hail_spares_ice_types_and_its_abilities_but_not_rock`
 
@@ -163,19 +171,24 @@ Tests: `tests/battle/weather_at_work_test.gd::test_a_weather_ability_entering_af
 
 ## The moves that read the weather
 
-### WTR-015 Solar Beam hits at once in harsh sunlight; in any other weather or none it charges first
+### WTR-015 Solar Beam and Solar Blade hit at once in harsh sunlight; in any other weather or none they charge first
 
 - **Given** harsh sunlight, **when** Solar Beam is used, **then** the foe
   is hit the same turn.
+- **Given** rain, **when** Solar Blade is used, **then** it charges first.
 
-Tests: `tests/battle/weather_at_work_test.gd::test_solar_beam_hits_at_once_in_the_sun_and_with_half_power_in_rain_sand_hail`
+Tests: `tests/battle/weather_at_work_test.gd::test_solar_beam_hits_at_once_in_the_sun_and_with_half_power_in_rain_sand_hail`,
+`tests/battle/weather_at_work_test.gd::test_solar_blade_charges_and_is_halved_as_solar_beam_its_half_rounded_down`
 
-### WTR-016 Solar Beam's power is halved in rain, a sandstorm or hail
+### WTR-016 Solar Beam's and Solar Blade's power is halved in rain, a sandstorm or hail, rounded down
 
 - **Given** hail, **when** Solar Beam's power is counted, **then** 60; with
   no weather, 120.
+- **Given** Solar Blade of 125, **when** its power is counted in rain, a
+  sandstorm or hail, **then** 62.
 
-Tests: `tests/battle/weather_at_work_test.gd::test_solar_beam_hits_at_once_in_the_sun_and_with_half_power_in_rain_sand_hail`
+Tests: `tests/battle/weather_at_work_test.gd::test_solar_beam_hits_at_once_in_the_sun_and_with_half_power_in_rain_sand_hail`,
+`tests/battle/weather_at_work_test.gd::test_solar_blade_charges_and_is_halved_as_solar_beam_its_half_rounded_down`
 
 ### WTR-017 Thunder and Hurricane never miss in rain, and aim at 50 in harsh sunlight
 
@@ -194,18 +207,27 @@ Rain changes nothing; another move keeps its own accuracy.
 
 Tests: `tests/battle/weather_at_work_test.gd::test_blizzard_never_misses_in_hail`
 
-### WTR-019 Weather Ball takes the weather's type and power 100, and the weather's factors read that type
+### WTR-019 Weather Ball takes the weather's type and power 100, and the weather's factors read the type a move is played with
 
 With no weather, it is a Normal move of 50 that does nothing to a Ghost.
-The move itself is left as it is.
+The move itself is left as it is. Any move whose type changes as it is
+played is counted so: a sound move of a Liquid Voice holder is Water,
+strengthened by the rain.
 
 - **Given** harsh sunlight, **when** Weather Ball hits a Grass foe,
   **then** a Fire move of 100, strengthened by the sun.
 - **Given** rain, **when** Weather Ball is used, **then** it is played as
   Water, and the move stays Normal of 50 after.
+- **Given** a Liquid Voice holder, **when** it uses a sound move in the
+  rain, **then** about 1.5 times the damage it does with no weather.
 
 Tests: `tests/battle/weather_at_work_test.gd::test_weather_ball_takes_the_weather_s_type_and_power_100`,
-`tests/battle/abilities_traced_test.gd::test_weather_ball_is_played_with_the_weather_s_type_and_the_move_left_alone`
+`tests/battle/abilities_traced_test.gd::test_weather_ball_is_played_with_the_weather_s_type_and_the_move_left_alone`,
+`tests/battle/abilities_traced_test.gd::test_the_rain_strengthens_a_sound_move_liquid_voice_makes_water`
+
+Why: the reference reads the move's own type for the weather's factors,
+so a move played as Water by an ability is not strengthened by the rain.
+The engine counts the type it is played with, as for its effectiveness.
 
 ### WTR-020 Growth raises the Attack and the Special Attack one stage, two in harsh sunlight
 
@@ -352,7 +374,10 @@ Tests: `tests/battle/aurora_veil_test.gd::test_aurora_veil_doesn_t_add_up_with_r
 Why: the reference adds them up, quartering a physical move under both.
 The engine follows the main games. Chosen by Ludovic, 2026-12-07.
 
-### WTR-034 Brick Break breaks an Aurora Veil
+### WTR-034 A move of effect `brick_break` breaks an Aurora Veil
+
+Brick Break, and Psychic Fangs, which has the same effect in Studio's
+data.
 
 - **Given** the foe's Aurora Veil, **when** Brick Break is used, **then**
   "The opposing team's Aurora Veil wore off!".

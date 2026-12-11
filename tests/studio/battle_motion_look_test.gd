@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 # reference's: the buttons and the moves go out to the right edge in 0.1 s
 # once chosen on, their arrow still, before what the choice does; the bars
 # slide in and out in 0.2 s; the message window's words fade in, the whole
-# window out.
+# window out; a status's tint goes and comes back on the picture.
 
 const World := preload("res://tests/support/battle_screen_world.gd")
 const StudioBattleLook := preload("res://tests/support/studio_battle_look.gd")
@@ -365,3 +365,27 @@ func test_the_window_stays_through_the_words_of_a_battle_lost() -> void:
 	assert_int(words.size()).is_equal(2)
 	for line: String in words:
 		assert_bool(goes[line]).override_failure_message(line).is_false()
+
+
+func test_a_status_s_tint_is_the_reference_s_blended_over_the_picture_the_freeze_steady() -> void:
+	var screen := _choosing()
+	var foe := screen.battle.active(1, 0)
+	var sprite := screen._picture(1)
+	var tint_at := func(clock: float) -> Color:
+		screen.clock = clock
+		screen.advance(0.0)
+		return (sprite.material as ShaderMaterial).get_shader_parameter(&"tint")
+	foe.status = &"burn"
+	assert_that(tint_at.call(0.0)).is_equal(Color(0.45, 0.0, 0.0, 0.0))
+	assert_that(tint_at.call(2.0)).is_equal(Color(0.45, 0.0, 0.0, 0.8))
+	assert_that(sprite.modulate).is_equal(Color.WHITE)
+	foe.status = &"freeze"
+	assert_that(tint_at.call(0.0)).is_equal(Color(0.23, 0.56, 1.0, 0.6))
+	assert_that(tint_at.call(1.0)).is_equal(Color(0.23, 0.56, 1.0, 0.6))
+	foe.status = &""
+	assert_float(tint_at.call(2.0).a).is_equal(0.0)
+	# Hidden, its tint is taken off.
+	foe.status = &"burn"
+	assert_float(tint_at.call(2.0).a).is_equal_approx(0.8, 0.001)
+	sprite.visible = false
+	assert_float(tint_at.call(2.0).a).is_equal(0.0)

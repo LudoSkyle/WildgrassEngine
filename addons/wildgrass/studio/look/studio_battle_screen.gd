@@ -53,6 +53,15 @@ const BUTTONS: Array[Vector2] = [
 	Vector2(172, 172), Vector2(246, 182), Vector2(162, 201), Vector2(236, 211)
 ]
 const DIMMED := 179.0 / 255.0
+## Each status's tint, its alpha how far it is blended at its strongest:
+## the reference's.
+const STATUS_TINTS: Dictionary[StringName, Color] = {
+	&"poison": Color(0.4, 0.0, 0.49, 0.6),
+	&"toxic": Color(0.4, 0.0, 0.49, 0.6),
+	&"freeze": Color(0.23, 0.56, 1.0, 0.6),
+	&"paralysis": Color(0.39, 0.47, 0.0, 0.6),
+	&"burn": Color(0.45, 0.0, 0.0, 0.8),
+}
 ## The arrow, 10 to the left of the chosen button and 6 down: to a new one
 ## in 0.1 s (a target in 0.2 s), its button lit then; then 5 pixels to the
 ## left in 0.5 s and back, again and again.
@@ -161,6 +170,10 @@ func _init() -> void:
 
 func _on_open(args: Dictionary) -> void:
 	look = _Look.config_of(services.config)
+	# The reference's tints: blended over the picture, the freeze steady.
+	tint_blend = true
+	tints = STATUS_TINTS.duplicate()
+	tint_lows = {&"freeze": 1.0}
 	theme = _Look.text_theme(look)
 	_frame = _Frame.new(look, services.texts)
 	_build()

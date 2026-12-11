@@ -18,6 +18,9 @@ A move that reaches no target fails with its reason: `immunity`,
 - **Given** Tackle on a Ghost, **when** it is used, **then** it fails for
   `immunity`; on a target behind a shield, for `blocked`; missed, for
   `accuracy`.
+- **Given** an immune target whose evasion is +6, **when** a move of
+  accuracy 1 is used on it, **then** "It doesn't affect…", never
+  "avoided".
 
 Tests: `tests/battle/procedure_damage_test.gd::test_a_failure_is_given_its_reason`
 
@@ -224,10 +227,11 @@ halves it, Reflect reduces it.
 
 ### MOV-018 A fixed damage, a level's or half the HP: no critical hit, no effectiveness, and nothing where its type does nothing
 
-Sonic Boom 20, a move not in the `battle` config's `fixed_damages` 1; Seismic Toss its user's level; Super Fang half the
+Sonic Boom 20, Dragon Rage 40, a move not in the `battle` config's `fixed_damages` 1; Seismic Toss its user's level; Super Fang half the
 target's HP, at least 1.
 
-- **Given** Sonic Boom, **when** it hits, **then** 20, never critical.
+- **Given** Sonic Boom, **when** it hits, **then** 20, never critical;
+  the config's defaults, Sonic Boom 20 and Dragon Rage 40.
 - **Given** Sonic Boom on a Ghost, **when** it is used, **then** "It
   doesn't affect…".
 

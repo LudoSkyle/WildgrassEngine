@@ -217,6 +217,8 @@ func test_a_fixed_damage_is_its_own_with_no_critical_hit() -> void:
 	assert_array(World.keys(events)).not_contains(
 		["wg.battle.not_very_effective.wild", "wg.battle.super_effective.wild"]
 	)
+	# Dragon Rage's 40, the config's other default.
+	assert_dict(WgBattleConfig.new().fixed_damages).is_equal({"sonic_boom": 20, "dragon_rage": 40})
 
 
 func test_a_fixed_damage_does_nothing_where_its_type_does_nothing() -> void:
@@ -505,8 +507,18 @@ func test_a_failure_is_given_its_reason() -> void:
 	var tackle := _world.moves.find(&"tackle")
 	var targets: Array[WgBattler] = [foe]
 	var recorder := Recorder.new()
+	# Immune before the accuracy is drawn: a move that would miss is not
+	# "avoided".
+	tackle.accuracy = 1
+	foe.stages[&"evasion"] = 6
+	battle.events.clear()
 	assert_bool(recorder.proceed(battle, own, tackle, targets)).is_false()
 	assert_str(String(recorder.reason)).is_equal("immunity")
+	var said := " ".join(World.keys(battle.events))
+	assert_str(said).contains("wg.battle.no_effect")
+	assert_str(said).not_contains("wg.battle.avoided")
+	foe.stages[&"evasion"] = 0
+	tackle.accuracy = 100
 	var shield := Shield.new()
 	shield.name = &"shield"
 	own.add_effect(shield)

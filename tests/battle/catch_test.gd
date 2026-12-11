@@ -66,8 +66,11 @@ func test_the_rate_by_hp_and_status_as_the_reference_s() -> void:
 	foe.hp = foe.max_hp
 	foe.status = &"sleep"
 	assert_int(_rate(battle, poke)).is_equal(37)
-	foe.status = &"burn"
-	assert_int(_rate(battle, poke)).is_equal(22)
+	foe.status = &"freeze"
+	assert_int(_rate(battle, poke)).is_equal(37)
+	for status: StringName in [&"burn", &"poison", &"toxic", &"paralysis"]:
+		foe.status = status
+		assert_int(_rate(battle, poke)).override_failure_message(status).is_equal(22)
 	foe.status = &""
 	assert_int(_rate(battle, _ball(&"great_ball", {"catch_rate": 1.5}))).is_equal(22)
 
@@ -114,6 +117,19 @@ func test_each_ball_s_rule_alone() -> void:
 	assert_int(rule.call(&"timer")).is_equal(floori(15.0 * minf(1.0 + 10 * 1229.0 / 4096.0, 4.0)))
 	battle.turn = 30
 	assert_int(rule.call(&"timer")).is_equal(60)
+	# The Quick Ball after the first turn, the Net Ball on a Bug type and on
+	# neither, the Fast Ball on a species under 100 Speed.
+	battle.turn = 1
+	assert_int(rule.call(&"quick")).is_equal(15)
+	var form := battle.active(1).pokemon.form_data()
+	form.types.assign([&"bug"])
+	battle.active(1).types.assign([&"bug"])
+	assert_int(rule.call(&"net")).is_equal(45)
+	form.types.assign([&"fire"])
+	battle.active(1).types.assign([&"fire"])
+	assert_int(rule.call(&"net")).is_equal(15)
+	form.base_stats[&"speed"] = 99
+	assert_int(rule.call(&"fast")).is_equal(15)
 
 
 func test_the_level_ball_by_how_far_above_the_heavy_ball_added_and_bounded() -> void:
@@ -310,6 +326,14 @@ func test_blocked_by_a_trainer_a_species_never_caught_or_the_flag_the_ball_back(
 	var never := _battle()
 	never.active(1).pokemon.form_data().catch_rate = 0
 	assert_bool(never.choose(WgBattleChoice.use_item(&"poke_ball"))[0].values["blocked"]).is_true()
+	# A thief's ball (Studio's Rocket Ball) takes a trainer's Pokémon.
+	_ball(&"rocket_ball", {"thief": true, "always": true})
+	var stolen := _battle(&"aquamon", 50, &"trainer")
+	var foe := stolen.active(1)
+	var thrown := stolen.choose(WgBattleChoice.use_item(&"rocket_ball"))
+	assert_bool(thrown[0].values["blocked"]).is_false()
+	assert_str(stolen.result).is_equal("caught")
+	assert_object(stolen.caught).is_same(foe)
 
 
 func test_a_ball_refused_with_no_room_anywhere() -> void:

@@ -777,3 +777,34 @@ func test_a_description_key_the_input_map_lacks_does_nothing_quietly() -> void:
 	screen.battle.config.description_action = "wg_no_such_action"
 	assert_error(func() -> void: _world.press("ui_focus_next")).is_success()
 	assert_str(screen.phase).is_equal(&"moves")
+
+
+func test_a_status_tints_the_pokemon_s_picture_going_and_coming_back() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 50)])
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	battle.start()
+	var screen := _world.screens.open(&"battle", {"battle": battle}) as WgBattleScreen
+	var foe := battle.active(1, 0)
+	screen._shown[1] = foe
+	var sprite := screen._picture(1)
+	sprite.visible = true
+	sprite.modulate = Color(1, 1, 1, 0.5)
+	foe.status = &"burn"
+	screen.clock = 0.0
+	screen.advance(0.0)
+	assert_that(sprite.modulate).is_equal(Color(1, 1, 1, 0.5))
+	# Hidden, it is not tinted.
+	screen.clock = 2.0
+	sprite.visible = false
+	screen.advance(0.0)
+	assert_that(sprite.modulate).is_equal(Color(1, 1, 1, 0.5))
+	# At its strongest halfway through the loop, the picture's alpha kept.
+	sprite.visible = true
+	screen.advance(0.0)
+	var burnt := screen.tints[&"burn"]
+	burnt.a = 0.5
+	assert_bool(sprite.modulate.is_equal_approx(burnt)).is_true()
+	foe.status = &""
+	screen.advance(0.0)
+	assert_that(sprite.modulate).is_equal(Color(1, 1, 1, 0.5))
+	assert_object(sprite.material).is_null()

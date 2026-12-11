@@ -198,7 +198,9 @@ Its fields, in the Inspector:
 | | `description_texts`, `category_texts` | the description's words: `wg.summary.type`, `.category`, `.power`, `.accuracy`, `.none`; `wg.summary.physical`, `.special`, `.status` |
 | | `nickname_letters` | `12` |
 | Look | `sky`, `ground`, `platform` | the colours drawn without a background |
-| | `tints` | each status's tint on the picture |
+| | `tints` | each status's tint on the picture at its strongest, going and coming back every 4 s |
+| | `tint_blend` | off: the picture is multiplied by the tint; on: the tint is blended over it, as far as its alpha (Studio's look, the reference's colours) |
+| | `tint_lows` | the share of its strength a status's tint goes back to (1: steady, as Studio's freeze); 0 if not named |
 | | `double_anchors`, `double_bars`, `double_banners` | in a double, where each Pokémon stands, its bar and its banner, all the reference's places: the player's bars lie under the box, hidden between messages |
 | | `unreachable` | a target out of the move's reach, dimmed |
 

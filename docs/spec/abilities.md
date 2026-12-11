@@ -290,14 +290,23 @@ Tests: `tests/battle/abilities_first_test.gd::test_hydration_cures_in_the_rain_f
 Tests: `tests/battle/abilities_first_test.gd::test_rain_dish_gives_a_16th_back_in_the_rain_felt_not_at_full_hp`,
 `tests/battle/abilities_power_test.gd::test_ice_body_heals_in_hail`
 
-### ABL-026 Speed Boost raises Speed by one each end of turn, but not on the turn its Pokémon was switched in
+### ABL-026 Speed Boost raises Speed by one each end of turn, but not on the turn its Pokémon came out
 
-Nothing at +6.
+Nothing at +6. Any coming out within the turn counts: a switch chosen,
+U-turn, a foe's Roar. A Pokémon sent out after a faint, once the turn is
+over, is boosted at the next.
 
 - **Given** a Speed Boost switched in, **when** that turn ends, **then**
   Speed 0; at the next, +1.
+- **Given** a Speed Boost sent out by U-turn or dragged out by Roar,
+  **when** that turn ends, **then** Speed 0; sent out after a faint,
+  **then** +1 at the next turn's end.
 
-Tests: `tests/battle/abilities_first_test.gd::test_speed_boost_raises_speed_at_each_end_of_turn_but_its_coming_out_s`
+Tests: `tests/battle/abilities_first_test.gd::test_speed_boost_raises_speed_at_each_end_of_turn_but_its_coming_out_s`,
+`tests/battle/abilities_first_test.gd::test_speed_boost_spares_u_turn_and_roar_s_coming_out_not_a_faint_s_replacement`
+
+Why: the reference spares only a switch the player chose; a Pokémon
+brought in by U-turn or Roar is boosted at once, before it could act.
 
 ### ABL-027 Solar Power raises Special Attack by half in the sun, and costs an eighth of the max HP each end of turn there
 
