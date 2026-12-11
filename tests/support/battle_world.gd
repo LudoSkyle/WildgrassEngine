@@ -486,6 +486,7 @@ func _weather_moves() -> void:
 	# Those that read the weather (step 6b).
 	var special := WgMove.Category.SPECIAL
 	_move(&"solar_beam", &"grass", special, 120, {"effect": &"solar_beam"})
+	_move(&"solar_blade", &"grass", WgMove.Category.PHYSICAL, 125, {"effect": &"solar_beam"})
 	_move(&"thunder", &"electric", special, 110, {"accuracy": 70, "effect": &"thunder"})
 	_move(&"hurricane", &"flying", special, 110, {"accuracy": 70, "effect": &"hurricane"})
 	_move(&"blizzard", &"ice", special, 110, {"accuracy": 70})

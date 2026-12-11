@@ -258,11 +258,17 @@ func test_a_battle_played_on_a_map_in_the_rain_starts_in_the_rain_unsaid() -> vo
 	_world.weather.register(rain)
 	map.weather = &"downpour"
 	_world.maps.current = map
-	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
-	_world.inputs.assign(["ui_accept", "ui_accept"])
+	_world.add_party([_world.make(&"plainmon", [&"sunny_day", &"tackle"], 100)])
+	# Sunny Day, then Tackle.
+	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept", "ui_right", "ui_accept"])
 	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
 	assert_str(await _world.play(battle)).is_equal("won")
 	assert_str(String(battle.setup.weather)).is_equal("rain")
 	assert_array(_world.heard).not_contains(["It started to rain!"])
+	assert_str(battle.weather.name if battle.weather != null else &"").is_equal("sunny")
+	# The map keeps its own weather after the battle, and the weather on.
+	assert_str(map.weather).is_equal("downpour")
+	assert_str(_world.weather.current).is_equal("none")
+	assert_str(_world.weather.weather().id).is_equal("downpour")
 	_world.maps.current = null
 	map.free()

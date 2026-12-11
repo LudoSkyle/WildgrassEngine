@@ -305,6 +305,43 @@ func test_speed_boost_raises_speed_at_each_end_of_turn_but_its_coming_out_s() ->
 	assert_int(coming.stages[&"speed"]).is_equal(1)
 
 
+func test_speed_boost_spares_u_turn_and_roar_s_coming_out_not_a_faint_s_replacement() -> void:
+	# U-turn: the one it brings is spared that turn, boosted the next.
+	var boost := {"ability": &"speed_boost"}
+	var turned := _battle([_mon(&"plainmon", {}, [&"u_turn"]), _mon(&"plainmon", boost)], [_mon()])
+	var coming: WgBattler = turned.sides[0][1]
+	_turn(turned)
+	turned.replace(1)
+	assert_bool(coming.on_field()).is_true()
+	assert_int(coming.stages[&"speed"]).is_equal(0)
+	_turn(turned)
+	assert_int(coming.stages[&"speed"]).is_equal(1)
+	# Dragged out by a foe's Roar: spared that turn.
+	var roared := _battle([_mon(), _mon(&"plainmon", boost)], [_mon(&"plainmon", {}, [&"roar"])])
+	var dragged: WgBattler = roared.sides[0][1]
+	_turn(roared)
+	assert_bool(dragged.on_field()).is_true()
+	assert_int(dragged.stages[&"speed"]).is_equal(0)
+	# No Roar left: it struggles.
+	(roared.sides[1][0] as WgBattler).moves[0].pp = 0
+	_turn(roared)
+	assert_int(dragged.stages[&"speed"]).is_equal(1)
+	# Sent after a faint at the end of the turn: its first at the next.
+	var fainted := _battle(
+		[_mon(&"plainmon", {}, [&"splash"], 1), _mon(&"plainmon", boost)],
+		[_mon(&"plainmon", {}, [&"tackle"], 100)]
+	)
+	var replacing: WgBattler = fainted.sides[0][1]
+	_turn(fainted)
+	assert_str(String(fainted.needs()["kind"])).is_equal("replace")
+	fainted.replace(1)
+	assert_int(replacing.stages[&"speed"]).is_equal(0)
+	# No Tackle left: it struggles.
+	(fainted.sides[1][0] as WgBattler).moves[0].pp = 0
+	_turn(fainted)
+	assert_int(replacing.stages[&"speed"]).is_equal(1)
+
+
 func test_solar_power_strengthens_special_attack_and_costs_an_8th_in_the_sun() -> void:
 	var battle := _battle([_mon(&"plainmon", {"ability": &"solar_power"})], [_mon()], &"sunny")
 	var own: WgBattler = battle.sides[0][0]

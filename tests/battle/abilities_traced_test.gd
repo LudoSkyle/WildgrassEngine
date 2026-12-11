@@ -314,6 +314,21 @@ func test_liquid_voice_makes_its_holder_s_sound_moves_water() -> void:
 	assert_array(told).contains(["wg.battle.no_effect"])
 
 
+func test_the_rain_strengthens_a_sound_move_liquid_voice_makes_water() -> void:
+	var lost: Array[int] = []
+	for rain: bool in [false, true]:
+		var battle := _battle(
+			[_mon(&"liquid_voice", [&"hyper_voice"])], [_mon(&"", [&"splash"], &"plainmon", 100)]
+		)
+		if rain:
+			battle.weather = Weather.new(&"rain", 5)
+		var hp := _foe(battle).hp
+		_turn(battle)
+		lost.append(hp - _foe(battle).hp)
+	assert_int(lost[0]).is_greater(0)
+	assert_int(lost[1]).is_between(floori(lost[0] * 1.45), ceili(lost[0] * 1.55))
+
+
 func test_liquid_voice_leaves_other_moves_alone() -> void:
 	var battle := _battle(
 		[_mon(&"liquid_voice", [&"tackle"])], [_mon(&"", [&"splash"], &"spookmon")]

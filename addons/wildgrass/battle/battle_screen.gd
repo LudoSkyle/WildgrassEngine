@@ -51,6 +51,7 @@ const FRAME := 1.0 / 60.0
 const END_FADE := 16.0 / 60.0
 ## A status's tint goes and comes back in this many seconds.
 const TINT_LOOP := 4.0
+const TINT_SHADER := preload("res://addons/wildgrass/battle/tint_blend.gdshader")
 ## Time sums drift: a wait ends this close to its end.
 const EPSILON := 0.0001
 ## The experience gauge fills its whole width in this many seconds at most,
@@ -195,6 +196,13 @@ const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
 @export var sky := Color(0.62, 0.82, 0.95)
 @export var ground := Color(0.55, 0.78, 0.45)
 @export var platform := Color(0.42, 0.65, 0.33)
+## True: a tint is blended over the picture, its alpha how far at its
+## strongest, as the reference's (Studio's look); false: the picture is
+## multiplied by it.
+@export var tint_blend := false
+## The share of its strength each status's tint goes back to, 0 if not
+## named; 1: a steady tint (the reference's freeze).
+@export var tint_lows: Dictionary[StringName, float] = {}
 ## Each status's tint at its strongest.
 @export var tints: Dictionary[StringName, Color] = {
 	&"poison": Color(0.75, 0.45, 0.9),
@@ -699,17 +707,27 @@ func _tint() -> void:
 	for slot in _shown.size():
 		var battler := _shown[slot]
 		var sprite := _picture(slot)
-		if (
-			battler == null
-			or sprite == null
-			or not sprite.visible
-			or sprite.modulate == Color.BLACK
-		):
+		if sprite == null:
+			continue
+		if battler == null or not sprite.visible or sprite.modulate == Color.BLACK:
+			if sprite.material is ShaderMaterial:
+				(sprite.material as ShaderMaterial).set_shader_parameter(&"tint", Color(0, 0, 0, 0))
 			continue
 		var tint: Color = tints.get(battler.status, Color.WHITE)
+		var wave := (1.0 - cos(TAU * clock / TINT_LOOP)) / 2.0
 		var strength := (
-			(1.0 - cos(TAU * clock / TINT_LOOP)) / 2.0 if tints.has(battler.status) else 0.0
+			lerpf(float(tint_lows.get(battler.status, 0.0)), 1.0, wave)
+			if tints.has(battler.status)
+			else 0.0
 		)
+		if tint_blend:
+			if not sprite.material is ShaderMaterial:
+				var blending := ShaderMaterial.new()
+				blending.shader = TINT_SHADER
+				sprite.material = blending
+			tint.a *= strength
+			(sprite.material as ShaderMaterial).set_shader_parameter(&"tint", tint)
+			continue
 		var alpha := sprite.modulate.a
 		sprite.modulate = Color.WHITE.lerp(tint, strength)
 		sprite.modulate.a = alpha

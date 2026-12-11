@@ -163,11 +163,11 @@ Tests: `tests/battle/battle_items_test.gd::test_an_item_not_used_up_stays_in_the
 
 ### CAT-016 A ball's chance follows the HP left, the status and the ball's rate
 
-Sleep weighs more than a burn.
+Sleep and the freeze weigh more than a burn, poison or paralysis.
 
 - **Given** a Poké Ball on a Pokémon of catch rate 45 at full HP, **when**
-  its chance is counted, **then** 15; asleep, 37; burnt, 22; a Great Ball
-  of 1.5, 22.
+  its chance is counted, **then** 15; asleep or frozen, 37; burnt,
+  poisoned, badly poisoned or paralysed, 22; a Great Ball of 1.5, 22.
 
 Tests: `tests/battle/catch_test.gd::test_the_rate_by_hp_and_status_as_the_reference_s`
 
@@ -183,6 +183,9 @@ turns), Love (the same species, the other gender), Heavy (weight), Moon
   night's chance is higher.
 - **Given** a Heavy Ball on a light Pokémon of a low catch rate, **when**
   its chance is counted, **then** it may fall to 0.
+- **Given** a Quick Ball, **when** thrown at the first turn, **then**
+  raised; later, 15. A Net Ball against a Bug type, raised; against a
+  Fire type, 15. A Fast Ball against a species of base Speed 99, 15.
 
 Tests: `tests/battle/catch_test.gd::test_each_ball_s_rule_alone`,
 `tests/battle/catch_test.gd::test_the_level_ball_by_how_far_above_the_heavy_ball_added_and_bounded`,
@@ -255,9 +258,12 @@ Tests: `tests/battle/catch_test.gd::test_broken_free_the_foe_s_turn_after`,
 
 "The Trainer blocked your Poké Ball! Don't be a thief!"; the turn is
 spent. With the `battle` config's `blocked_ball_lost`, the ball is lost.
+A ball of the `thief` flag (Studio's Rocket Ball) is not blocked by a
+trainer and takes the Pokémon.
 
 - **Given** a trainer battle, **when** a Poké Ball is thrown, **then** it
-  is blocked and the bag still holds it.
+  is blocked and the bag still holds it; a thief's ball, **then** the
+  Pokémon is caught.
 
 Tests: `tests/battle/catch_test.gd::test_blocked_by_a_trainer_a_species_never_caught_or_the_flag_the_ball_back`
 

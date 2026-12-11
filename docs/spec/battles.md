@@ -53,8 +53,12 @@ The map's music is kept and comes back after the battle.
 - **Given** an event that changed the battle music to `gym`, **when** a
   battle starts, **then** `gym` plays instead.
 
+- **Given** an event's list that starts a wild battle, **when** it plays,
+  **then** `battle_start` is the first sound.
+
 Tests: `tests/battle/battle_screen_test.gd::test_a_battle_won_from_the_transition_to_the_map`,
-`tests/battle/battle_start_end_test.gd::test_the_music_an_event_chose_plays_instead`
+`tests/battle/battle_start_end_test.gd::test_the_music_an_event_chose_plays_instead`,
+`tests/battle/battle_start_end_test.gd::test_a_list_s_battle_that_may_be_lost_lets_it_go_on`
 
 ### BTL-005 The engine's transition flashes three times white and black, then fades to black
 
@@ -220,6 +224,27 @@ handler may give another. None: no picture.
   its own; without, **then** the handler's.
 
 Tests: `tests/battle/intro_screen_test.gd::test_the_player_s_picture_is_the_battle_s_else_the_config_s_through_the_hook`
+
+### BTL-107 A status tints its Pokémon's picture, going and coming back every 4 seconds
+
+Poison, toxic, freeze, paralysis and burn, each its colour (the screen's
+`tints`). The engine's look multiplies the picture by it, its alpha
+kept; Studio's look blends the reference's colours over it, each as far
+as its alpha (`tint_blend`), the freeze steady (`tint_lows`). A Pokémon
+without a status, hidden or black, is not tinted.
+
+- **Given** a burnt foe, **when** the loop starts, **then** its picture
+  is as it is; halfway, the burn's tint; its status healed, as it is
+  again.
+- **Given** Studio's look, **when** the foe is burnt, **then** the
+  reference's burn blended from nothing to 0.8 and back; frozen, its
+  blue at 0.6 all along.
+
+Tests: `tests/battle/battle_screen_test.gd::test_a_status_tints_the_pokemon_s_picture_going_and_coming_back`,
+`tests/studio/battle_motion_look_test.gd::test_a_status_s_tint_is_the_reference_s_blended_over_the_picture_the_freeze_steady`
+
+Why: Studio's look takes the reference's tints, blended rather than
+multiplied, so a Studio game's Pokémon look as they did there.
 
 ### BTL-100 A trainer's battle opens on the sixth generation's VS, its artwork leaving as it sends out
 
@@ -544,10 +569,10 @@ the main games' (1 in 24 at the first stage). Chosen by Ludovic,
 
 ### BTL-028 A burn halves physical damage
 
-Not a special move's, nor Facade's.
+Not a special move's, nor Facade's, nor with Guts.
 
 - **Given** a burnt Pokémon, **when** it uses Tackle, **then** half the
-  damage; with Thunder Shock or Facade, the whole.
+  damage; with Thunder Shock or Facade, the whole; with Guts, the whole.
 
 Tests: `tests/battle/damage_test.gd::test_a_burn_halves_physical_damage_but_with_guts_or_facade`
 
@@ -1213,10 +1238,13 @@ Tests: `tests/battle/double_screen_test.gd::test_a_wild_double_from_an_encounter
 
 ### BTL-082 Each of the player's Pokémon chooses in turn; Cancel on the menu takes back the one before's
 
-The turn waits for both. An item taken back goes back to the bag.
+The turn waits for both. While one chooses, "What will {pokemon} do?"
+is said beside the menu, with its name. An item taken back goes back
+to the bag.
 
 - **Given** a double, **when** Plainmon chose and Aquamon's menu is
-  cancelled, **then** Plainmon chooses again, then Aquamon, then the turn.
+  cancelled, **then** Plainmon chooses again, then Aquamon, then the turn,
+  "What will Plainmon do?" and "What will Aquamon do?" said by turns.
 - **Given** a Potion chosen by the first, **when** it is taken back,
   **then** the bag has it again.
 - **Given** an X Attack from the bag for each, **when** the turn plays,
