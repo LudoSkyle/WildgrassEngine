@@ -862,6 +862,24 @@ Why: Godot names built-in resources after what the run has read, so two
 saves of one file in one run gave two names; named by their place, an
 import run again changes no file. Chosen 2026-12-08.
 
+## Studio's follower
+
+### STU-094 Talked to, the line's Pokémon turns toward the player and common event 5 runs
+
+As the reference's follower speech; a project without common event 5
+leaves it silent, as the engine's Pokémon is.
+
+- **Given** common event 5 and the line's Pokémon shown beside the
+  player, **when** the player talks to it, **then** it turns toward the
+  player and common event 5 is the one wanted next; facing away from it,
+  nothing.
+- **Given** no common event 5, **when** the player talks to it, **then**
+  it does not turn and nothing starts; without the layer, nothing starts
+  either.
+
+Tests: `tests/studio/follower_talk_test.gd::test_talked_to_it_turns_toward_the_player_and_common_event_5_runs`,
+`tests/studio/follower_talk_test.gd::test_without_common_event_5_it_says_nothing_and_without_the_layer_too`
+
 ## Studio's script words
 
 The words below run in events' scripts with the layer installed; the

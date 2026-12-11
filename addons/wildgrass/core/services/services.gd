@@ -251,6 +251,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	# is open, as the reference's scenes.
 	events.paused = is_map_still
 	screen.paused = is_map_still
+	walkers.in_battle = battles.is_playing
 	battles.encounters = encounters
 	battles.quests = quests
 	battles.abilities = abilities

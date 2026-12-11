@@ -196,13 +196,11 @@ func _move_by_itself() -> void:
 
 
 ## An event moves by itself unless it runs its list for the player, or a
-## warp or a screen other than a message holds the game.
+## screen other than a message holds the game (a warp holds its walker).
 func _may_move_by_itself() -> bool:
 	if walker is WgEvent and ((walker as WgEvent).starting or (walker as WgEvent).is_locked()):
 		return false
 	var walkers := walker.walkers
-	if walkers.maps.is_changing:
-		return false
 	for screen: Node in walkers.screens.stack():
 		if not screen is WgMessageBox:
 			return false
