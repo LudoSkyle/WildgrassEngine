@@ -14,7 +14,8 @@
 ## `blacked_out` hook). The bike holds the player on a slope
 ## while it presses the way up. A cracked floor (`cracks_to`) stepped on by
 ## the player turns into its next tile; a hole (`hole`) it falls through
-## runs `hole_event`.
+## runs `hole_event`, which `hole_warp()` takes below and `tread()` lets
+## fall again where it lands.
 class_name WgRideService
 extends RefCounted
 
@@ -258,6 +259,38 @@ func advance(delta: float) -> void:
 		_fall(player)
 
 
+## Takes the player down the holes of the map shown, as the `hole_warps`
+## say: onto its cell, counted from the map's origin and moved by the
+## offset, on the map below, facing as it faces, with no transition (a
+## frozen screen hides it). The map below may be the same one, not built
+## again. False, nothing done, where the map has none or the warp is
+## refused.
+func hole_warp() -> bool:
+	var player := _player()
+	if player == null or _maps.current == null:
+		return false
+	var below: Array = _holes_of(_maps.current_id)
+	if below.is_empty():
+		return false
+	var target := _map_named(below[0])
+	if target.is_empty():
+		_log.warn(&"ride", "hole_warps: no map '%s' to fall to" % str(below[0]))
+		return false
+	var origin := Vector2i((_maps.current.global_position / _maps.tile_size()).floor())
+	var cell: Vector2i = player.cell - origin + Vector2i(int(below[1]), int(below[2]))
+	return await _maps.transfer(target, cell, player.facing, &"none", 0.0)
+
+
+## The player treads the cell it stands on as a step of its own onto it
+## (the reference's after a fall): a cracked floor turns into its next tile;
+## it falls into a hole already there, or into the one the floor became if
+## its pace (its ride's, else its walking pace) is under `hole_pace`.
+func tread() -> void:
+	var player := _player()
+	if player != null and _crack(player.cell, _walking_pace(player)):
+		_fall(player)
+
+
 ## The `ride` part of a saved game: the ride, the one before surfing, held.
 func state() -> Dictionary:
 	return {"mode": String(_mode), "before": String(_before), "held": held}
@@ -290,6 +323,35 @@ func reset() -> void:
 func _start(number: int) -> void:
 	if start_common.is_valid():
 		start_common.call(number)
+
+
+## The `hole_warps` entry of map `map_id`, by its id or its number; [] if
+## none.
+func _holes_of(map_id: StringName) -> Array:
+	var warps := config().hole_warps
+	if warps.has(String(map_id)):
+		return warps[String(map_id)]
+	var number: Variant = _map_rules().numbers.find_key(map_id)
+	return warps.get(str(number), []) if number != null else []
+
+
+## The map id `named` gives: a map id, or a number in the `map` config's
+## `numbers`; "" if none.
+func _map_named(named: Variant) -> StringName:
+	if named is String:
+		return StringName(named)
+	return _maps.map_of_number(int(named))
+
+
+func _map_rules() -> WgMapConfig:
+	return _config.get_config(&"map") as WgMapConfig
+
+
+## The pace the player steps at, at rest: its ride's, else its own walking
+## pace, else the movement's.
+func _walking_pace(player: WgWalker) -> float:
+	var walking := player.pace if player.pace > 0.0 else _walkers.movement().walk_pace
+	return config().paces.get(String(_mode), walking)
 
 
 func _player() -> WgWalker:
@@ -397,6 +459,17 @@ func _way_pressed() -> Vector2i:
 		if _walkers.is_held(action_key):
 			return WgPlayerInput.DIRECTIONS[action_key]
 	return Vector2i.ZERO
+
+
+## A cracked floor on `cell` turns into its next tile. True if the player
+## at `pace` falls there: a hole already, or one the floor became, if
+## slower than `hole_pace`.
+func _crack(cell: Vector2i, pace: float) -> bool:
+	var was_hole := _is_hole(cell)
+	var cracks: Variant = _tiles.data(cell, &"cracks_to")
+	if cracks is Vector2i and cracks != Vector2i.ZERO:
+		_tiles.turn_tile(cell, &"cracks_to")
+	return was_hole or (_is_hole(cell) and pace < config().hole_pace)
 
 
 ## The player falls through the hole it stands on: `hole_event` runs, the
@@ -617,11 +690,7 @@ func _on_step_started(_from: Vector2i, to: Vector2i) -> void:
 	_falling = false
 	if not _free(_traveller):
 		return
-	var was_hole := _is_hole(to)
-	var cracks: Variant = _tiles.data(to, &"cracks_to")
-	if cracks is Vector2i and cracks != Vector2i.ZERO:
-		_tiles.turn_tile(to, &"cracks_to")
-	_falling = was_hole or (_is_hole(to) and _traveller.step_pace < config().hole_pace)
+	_falling = _crack(to, _traveller.step_pace)
 
 
 ## A step of the player ended on `cell`: the way out closes; surfing, on

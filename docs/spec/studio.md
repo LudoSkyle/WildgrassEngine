@@ -1017,3 +1017,21 @@ another character it does nothing.
   level 0, not held, still on its bike.
 
 Tests: `tests/studio/bike_words_test.gd::test_before_flying_the_player_is_back_on_the_ground_not_held_still_on_its_bike`
+
+### STU-090 Studio's hole words are the ride's; its holes are the reference's
+
+`falling_hole_warp` takes the player down the holes of the map shown
+(`WgRideService.hole_warp()`), the script waiting until it is there;
+`player_move_on_cracked_floor_update` treads where it landed
+(`tread()`). On another character they do nothing. Studio's `ride`
+config gives the reference's only falling holes: map 7, 35 cells down
+itself.
+
+- **Given** the cave's holes leading 3 cells down it, **when** a script
+  calls the warp on another character, **then** nothing moves; on the
+  player, it is 3 cells down, facing as it faced; treading the cracked
+  floor there makes a hole it falls through.
+
+Tests: `tests/studio/bike_words_test.gd::test_the_player_falls_down_the_holes_then_treads_the_cracked_floor_it_lands_on`,
+`tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
+`tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`

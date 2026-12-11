@@ -456,6 +456,24 @@ func fly_reset_attributes() -> void:
 	ride.held = false
 
 
+## The reference's `falling_hole_warp`: the player down the holes of the
+## map shown, onto the map below (`Wildgrass.ride.hole_warp()`, the `ride`
+## config's `hole_warps`); waits until it is there.
+func falling_hole_warp() -> void:
+	var ride := _player_ride()
+	if ride != null:
+		await ride.hole_warp()
+
+
+## The reference's `player_move_on_cracked_floor_update`: the player treads
+## the cell it landed on (`Wildgrass.ride.tread()`): a cracked floor turns,
+## a hole there lets it fall again.
+func player_move_on_cracked_floor_update() -> void:
+	var ride := _player_ride()
+	if ride != null:
+		ride.tread()
+
+
 ## The ride, when this character is the player; else null.
 func _player_ride() -> WgRideService:
 	var events: WgEventsService = _events.get_ref()

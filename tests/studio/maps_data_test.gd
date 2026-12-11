@@ -164,6 +164,7 @@ func test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept() -> 
 			"surf_on_bump": "switch_4",
 			"current_turns": "switch_54",
 			"hole_event": 8.0,
+			"hole_warps": {"7": [7.0, 0.0, 35.0]},
 			"bike_condition": "switch_20|switch_21",
 			"bike_flags": {"bike": "switch_23", "acro_bike": "switch_17"},
 			"held_flag": "switch_76"

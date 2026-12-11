@@ -97,6 +97,8 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 | `surfing()`, `set_surfing()`, `enter_in_surfing_state()`, `leave_surfing_state()` | the player surfs: `gp.enter_in_surfing_state()` takes it onto the water ahead, its step included; `set_surfing()` makes another character swim, and on the player does nothing; `leave_surfing_state()` does nothing, surfing ends once the player stands on land |
 | `move_forward()` | a step the way it faces; nothing while it moves |
 | `cycling()`, `enter_in_cycling_state()`, `enter_in_acro_bike_state()`, `leave_cycling_state()`, `leave_acro_bike_state()` | the player rides a bike (the Acro Bike too), gets on one, gets off it; off is refused while held on it; on another character, nothing |
+| `await falling_hole_warp()` | the player down the holes of the map shown (the `ride` config's `hole_warps`), waiting until it is there |
+| `player_move_on_cracked_floor_update()` | the player treads where it landed: a cracked floor turns, a hole lets it fall again |
 | `fly_reset_attributes()` | before flying or an Escape Rope: the player back on the ground, no more held on its bike, which it keeps |
 | `enter_in_fishing_state()`, `leave_fishing_state()` | accepted, do nothing yet |
 

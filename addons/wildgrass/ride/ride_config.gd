@@ -34,6 +34,11 @@ extends WgConfig
 ## The common event run when the player falls through a hole (tile data
 ## `hole`); 0: none falls.
 @export var hole_event := 0
+## Each map with holes -> where they lead: [the map below, x offset, y
+## offset]; the player falls onto its cell there moved by the offset
+## (`WgRideService.hole_warp()`, the reference's `FALLING_HOLES`). A map is
+## its id, or its number in the `map` config's `numbers`.
+@export var hole_warps: Dictionary[String, Array] = {}
 ## A player stepping slower than this, in cells a second, onto a cracked
 ## floor that becomes a hole falls; a hole already one, at any pace.
 @export var hole_pace := 15.0
@@ -77,6 +82,16 @@ func _validate() -> PackedStringArray:
 		if kind not in ["bike", "acro_bike"] or bike_flags[kind].is_empty():
 			problems.append("bike_flags.%s: no bike or no flag; left out" % kind)
 			bike_flags.erase(kind)
+	for map: String in hole_warps.keys():
+		var below: Array = hole_warps[map]
+		if (
+			below.size() != 3
+			or not (below[0] is String or below[0] is float or below[0] is int)
+			or not (below[1] is float or below[1] is int)
+			or not (below[2] is float or below[2] is int)
+		):
+			problems.append("hole_warps.%s wants [map, x offset, y offset]; left out" % map)
+			hole_warps.erase(map)
 	if hole_event < 0:
 		problems.append("hole_event must be 0 or more, got %d; using 0" % hole_event)
 		hole_event = 0

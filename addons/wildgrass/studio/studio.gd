@@ -80,7 +80,8 @@ const BATTLE := {
 ## The reference's surfing (feature 36): its common events 9 and 10 start
 ## and end it, 26 climbs a waterfall, 28 crosses a whirlpool; walking into
 ## water starts it too while switch 4 is on; rapids turn the player while
-## switch 54 is; a hole the player falls through runs 8. A bike is ridden
+## switch 54 is; a hole the player falls through runs 8, which takes it
+## 35 cells down map 7, the reference's only holes. A bike is ridden
 ## where one may fly or dig out (switches 20 and 21, `MAP`); switches 23
 ## and 17 say the bike ridden, 76 the player held on it.
 const RIDE := {
@@ -90,6 +91,7 @@ const RIDE := {
 	"surf_on_bump": "switch_4",
 	"current_turns": "switch_54",
 	"hole_event": 8,
+	"hole_warps": {"7": [7, 0, 35]},
 	"bike_condition": "switch_20|switch_21",
 	"bike_flags": {"bike": "switch_23", "acro_bike": "switch_17"},
 	"held_flag": "switch_76",
