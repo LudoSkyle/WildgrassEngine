@@ -297,6 +297,7 @@ func import_map(symbol: String) -> bool:
 			entry["animated_source"] = _sources[name + ANIMATED]
 		firsts.append(entry)
 	firsts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["first"] > b["first"])
+	_crack_pictures(symbol, record, firsts)
 	var width: int = map["width"]
 	var height: int = map["height"]
 	var regular: Array[Dictionary] = []
@@ -595,6 +596,72 @@ func _paint(
 			source.create_tile(coords)
 		node.set_cell(cell, entry["source"], coords, _alternative(flips))
 		return
+
+
+## The pictures of the cracked floors of map `symbol` turn into their holes'
+## (`cracks_to`), as the reference turns a cracked floor's tile into the
+## next of the map's tiles (Studio's `tileMetadata`): each picture of a
+## tile tagged cracked becomes the next tile's, which must be a hole's, of
+## the same Tiled tileset.
+func _crack_pictures(symbol: String, record: Dictionary, firsts: Array[Dictionary]) -> void:
+	var meta: Variant = record.get("tileMetadata")
+	var tiles: Variant = (meta as Dictionary).get("tileByTileId") if meta is Dictionary else null
+	if not tiles is Array:
+		return
+	var listed: Array = tiles
+	for index in listed.size():
+		var cracks: Variant = CRACKS.get(_tag_of(listed[index]))
+		if cracks == null:
+			continue
+		var next: Array = listed[index + 1] if index + 1 < listed.size() else []
+		if _tag_of(next) != cracks:
+			problems.append(
+				(
+					"%s: the cracked floor's tile %d is followed by no hole; drawn whole"
+					% [symbol, index]
+				)
+			)
+			continue
+		var from := _pictures_of(listed[index])
+		var to := _pictures_of(next)
+		for at in mini(from.size(), to.size()):
+			if from[at] != to[at]:
+				_crack_picture(symbol, from[at], to[at], firsts)
+
+
+## Gives the picture `from` (a gid) the offset to `to` as `cracks_to`.
+func _crack_picture(symbol: String, from: int, to: int, firsts: Array[Dictionary]) -> void:
+	for entry in firsts:
+		var first := int(entry["first"])
+		if from < first:
+			continue
+		var source := _tile_set.get_source(entry["source"]) as TileSetAtlasSource
+		var grid := source.get_atlas_grid_size()
+		if to < first or to - first >= grid.x * grid.y:
+			var said := "%s: the cracked floor's picture %d and its hole's %d are in two tilesets"
+			problems.append((said + "; drawn whole") % [symbol, from, to])
+			return
+		_tile(source, from - first).set_custom_data(
+			"cracks_to", _coords(source, to - first) - _coords(source, from - first)
+		)
+		return
+
+
+## The system tag of one of Studio's map tiles, 0 if none.
+static func _tag_of(tile: Variant) -> int:
+	for part: Variant in tile as Array if tile is Array else []:
+		if part is Dictionary and (part as Dictionary).has("systemTag"):
+			return int(part["systemTag"])
+	return 0
+
+
+## The pictures (gids) of one of Studio's map tiles, bottom first.
+static func _pictures_of(tile: Variant) -> Array[int]:
+	var found: Array[int] = []
+	for part: Variant in tile as Array if tile is Array else []:
+		if part is Dictionary and (part as Dictionary).has("globalId"):
+			found.append(int(part["globalId"]))
+	return found
 
 
 ## Tiled's flips as a Godot alternative tile.
