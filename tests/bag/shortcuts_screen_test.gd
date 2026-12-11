@@ -122,15 +122,20 @@ func test_a_direction_uses_its_key_s_item_and_closes() -> void:
 	assert_bool(screen.is_closed()).is_true()
 
 
-func test_an_empty_key_an_item_not_held_or_without_a_use_is_refused_with_the_buzzer() -> void:
+func test_an_empty_key_an_item_not_held_or_without_a_use_is_refused_with_the_buzzer_alone() -> void:
 	_world.bag.add(&"potion")
 	_world.bag.register(&"repel", &"up")
 	_world.bag.register(&"potion", &"left")
 	var screen := _open()
+	# The key's own sound goes through the engine's audio: counted apart.
+	var loud := [0]
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void: loud[0] += 0 if event.has_meta(&"quiet") else 1
+	)
 	_press("ui_up")
 	_press("ui_left")
 	_press("ui_right")
-	assert_array(_sounds.played).is_equal([&"buzzer", &"buzzer", &"buzzer"])
+	assert_array([_sounds.played, loud[0]]).is_equal([[&"buzzer", &"buzzer", &"buzzer"], 0])
 	assert_array(_used).is_empty()
 	assert_bool(screen.is_closed()).is_false()
 

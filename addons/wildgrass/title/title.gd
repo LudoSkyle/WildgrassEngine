@@ -70,8 +70,14 @@ func _init(
 	_choices = _Entries.new(story)
 	add_choice(&"play", "wg.title.play", play, "", &"")
 	add_choice(&"options", "wg.title.options", open_options, "", &"")
-	if not OS.has_feature("web") and not OS.has_feature("mobile"):
+	if _quits_here():
 		add_choice(&"quit", "wg.title.quit", quit, "", &"")
+
+
+## Seam for the tests: false on the web and on a phone, where a game is not
+## quit; the title has no Quit there.
+func _quits_here() -> bool:
+	return not OS.has_feature("web") and not OS.has_feature("mobile")
 
 
 func config() -> WgTitleConfig:
