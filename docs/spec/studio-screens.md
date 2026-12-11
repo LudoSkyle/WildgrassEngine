@@ -1748,3 +1748,55 @@ Tests: `tests/studio/battle_motion_look_test.gd::test_the_window_s_frame_comes_a
 `tests/studio/battle_look_test.gd::test_nothing_is_said_while_the_player_chooses_the_box_gone_between_messages`
 
 Why: As the reference's.
+
+### SSC-110 The battle background is the reference's: the event's, then the tag's, each in its moment's and its trainers' forms first
+
+`studio_battle_background.gd` names the pictures of the `battlebacks`
+folder beside the look's interface folder, in order: the background an
+event chose (BTL-105, its file's name), then the system tag's under the
+player (SSC-076's choice for the evolution: grass outside, a building
+inside); each first in its moment's forms (`_morning` then `_day`,
+`_day`, `_sunset` then `_night`, `_night`: switches 13, 11, 14 and 12,
+with 10 on, outside), each of these and the name itself first in the
+foe trainers' (`_<picture>`). The first the game has shows; with none,
+the background given stays, else the engine's sky and ground. The look's
+import copies every battle background of the project; Studio's `battle`
+config keeps the event's across a warp while switch 49 is on
+(`background_kept_condition`). No GIF background, no terrain picture,
+no 3D camera.
+
+- **Given** `back_forest` and `back_grass`, two trainers `youngster`
+  and `lass`, the morning, **then** `back_forest_morning_youngster`,
+  `…_lass`, `back_forest_day_youngster`, `…_lass`,
+  `back_forest_morning`, `back_forest_day`, `back_forest_youngster`,
+  `back_forest_lass`, `back_forest`, then the same for `back_grass`.
+- **Given** switch 10 on, **then** the night's form with 12, the
+  evening's and the night's with 14, the day's with 11, the morning's and
+  the day's with 13; none inside or with 10 off.
+- **Given** the player on a cave outside, **then** `back_cave`; on no
+  tag outside, `back_grass`; inside, `back_building`.
+- **Given** an event's `back_forest` the game has, **then** it; one it
+  lacks, the tag's.
+- **Given** the evening outside and `back_grass_night`, **then** it;
+  inside, `back_building`.
+- **Given** a trainer `youngster` and `back_grass_youngster`, **then**
+  it; at night with `back_grass_night_youngster`, that one.
+- **Given** none of its names, **then** the background given, else none.
+- **Given** a Studio project with `back_forest_night`, **when** the look
+  is imported, **then** it is copied.
+
+Tests: `tests/studio/battle_background_look_test.gd::test_each_name_first_in_its_moment_s_forms_each_in_the_trainers_then_in_theirs`,
+`tests/studio/battle_background_look_test.gd::test_the_moment_s_forms_by_the_reference_s_switches_outside_with_the_day_and_night_on`,
+`tests/studio/battle_background_look_test.gd::test_the_foe_trainers_forms_their_pictures_names_each_once`,
+`tests/studio/battle_background_look_test.gd::test_the_tag_s_background_under_the_player_grass_outside_a_building_inside`,
+`tests/studio/battle_background_look_test.gd::test_inside_with_no_tag_a_building`,
+`tests/studio/battle_background_look_test.gd::test_the_event_s_background_first_then_the_tag_s`,
+`tests/studio/battle_background_look_test.gd::test_an_event_s_background_the_game_does_not_have_the_tag_s`,
+`tests/studio/battle_background_look_test.gd::test_the_moment_s_form_first_outside_the_name_itself_inside`,
+`tests/studio/battle_background_look_test.gd::test_a_trainer_s_form_first_its_moment_s_before`,
+`tests/studio/battle_background_look_test.gd::test_none_the_game_has_the_background_given_stays_none_the_engine_s`,
+`tests/studio/battle_background_look_test.gd::test_the_look_s_import_copies_every_battle_background_its_forms_too`
+
+Why: As the reference's, its snow and ice each their own as for the
+evolution (SSC-076). Its GIF backgrounds, terrain pictures and 3D camera
+wait for a game that needs them.

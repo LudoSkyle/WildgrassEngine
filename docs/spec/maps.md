@@ -582,3 +582,54 @@ Tests: `tests/tiles/tiles_test.gd::test_data_comes_from_the_first_tile_from_the_
   the jetty is on top.
 
 Tests: `tests/tiles/tiles_test.gd::test_the_top_is_the_highest_effective_z_index_then_the_last_in_the_tree`
+
+### MAP-059 The `fly_flag` is on where one flies out of the map shown, the `dig_flag` where one digs out
+
+Feature 36. As the player arrives on a map, by a warp or walking into a
+linked one, the maps set the `map` config's `fly_flag` while it is outside
+and lets one warp out (`WgMap.warp_out`), its `dig_flag` while it is
+inside and lets one; both off where no one warps out. A script may set
+them, until the next arrival. Set before `traveller_arrived`: the ride's
+`bike_condition` reads them then. No name, no flag.
+
+- **Given** the player outside, **then** the fly flag is on and the dig
+  flag off; inside, the other way; on a map no one warps out of, both off;
+  a script setting one is undone at the next arrival.
+- **Given** the player walking into a linked map inside, **then** the dig
+  flag is on.
+- **Given** a `bike_condition` of both flags and the player on the bike,
+  **when** it warps inside, **then** it stays on; onto a map no one warps
+  out of, it gets off.
+- **Given** no flag named, **then** the story is left alone.
+
+Tests: `tests/maps/warp_out_test.gd::test_the_fly_flag_is_outside_the_dig_flag_inside_both_off_where_no_one_warps_out`,
+`tests/maps/warp_out_test.gd::test_walking_into_a_linked_map_sets_them_too`,
+`tests/maps/warp_out_test.gd::test_the_bike_is_ridden_where_one_flies_or_digs_out_and_left_elsewhere`,
+`tests/maps/warp_out_test.gd::test_with_no_flags_or_values_named_the_story_is_left_alone`
+
+### MAP-060 A warp from outside inside keeps the way back in the `way_back_values`
+
+As the reference's, a warp from a map the fly flag holds on onto one the
+dig flag holds on keeps, in the `map` config's three `way_back_values`,
+the number of the map left (its `numbers`) and the player's cell on it,
+counted from its origin: a transfer by those values, an Escape Rope's,
+takes it back there. A warp from inside, or onto a map no one warps out
+of, keeps them as they are. A map left with no number keeps none and
+says so. Other than three values is logged and none kept.
+
+- **Given** the player on cell (3, 3) of map 19, outside, shown off the
+  origin, **when** it warps inside, **then** the values are 19, 3 and 3;
+  further warps inside keep them; a transfer by them brings it back to
+  that cell of map 19.
+- **Given** a warp from inside to inside, from outside onto a map no one
+  warps out of, or from a map inside onto one, **then** none is kept.
+- **Given** an outside map with no number, **then** none is kept and
+  "map 'field' has no number" is logged.
+- **Given** two values, **then** "way_back_values needs three story
+  values" and none.
+
+Tests: `tests/maps/warp_out_test.gd::test_a_warp_from_outside_inside_keeps_the_way_back_a_transfer_takes`,
+`tests/maps/warp_out_test.gd::test_no_way_back_from_inside_nor_onto_a_map_no_one_warps_out_of`,
+`tests/maps/warp_out_test.gd::test_an_outside_map_with_no_number_leaves_no_way_back_and_says_so`,
+`tests/maps/warp_out_test.gd::test_with_no_flags_or_values_named_the_story_is_left_alone`,
+`tests/maps/warp_out_test.gd::test_way_back_values_need_three`

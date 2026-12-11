@@ -128,6 +128,11 @@ var weather: WgWeatherService
 ## Whether the player is asked to switch when a trainer's Pokémon fainted
 ## (step 7c): the `battle_style` option sets it.
 var offers_switch := true
+## The background the battles show over the map's, as an event chose it
+## (step 9, `WgEventBattleBackground`); a warp forgets it, unless the
+## `battle` config's `background_kept_condition` holds. Not saved, as the
+## reference's.
+var background: Texture2D
 
 var _config: _ConfigRegistry
 var _types: _Types
@@ -389,6 +394,13 @@ func catch_rules_of(setup: WgBattleSetup, found := {}) -> void:
 		setup.caught = func(species: StringName) -> bool: return dex.is_caught(species)
 
 
+## A warp or a reload: the background an event chose is forgotten, unless
+## the `battle` config's `background_kept_condition` holds.
+func forget_background() -> void:
+	if not _holds(config().background_kept_condition):
+		background = null
+
+
 func _holds(condition: String) -> bool:
 	return story != null and not condition.is_empty() and story.check(condition)
 
@@ -451,7 +463,8 @@ func return_point() -> Dictionary:
 ## player stands; one that may be lost leaves it as it is, as the
 ## reference. After a battle won or fled, who gained a level evolves. Its
 ## transition is the `battle` config's `transition_variable`'s, if it has
-## one; the player's picture its own, else `player_picture()`'s.
+## one; the player's picture its own, else `player_picture()`'s; its
+## background the one an event chose (`background`), else the map's.
 func play(battle: WgBattle, music := &"") -> StringName:
 	if screens == null or str(screens.scene_path(&"battle")).is_empty():
 		log.warn(&"battle", "no battle screen: the battle is not played")
@@ -493,14 +506,16 @@ func play(battle: WgBattle, music := &"") -> StringName:
 	if battle.setup.weather.is_empty():
 		battle.setup.weather = _map_weather()
 	var current: Variant = maps.current if maps != null else null
-	var background: Texture2D = current.battle_background if current is WgMap else null
+	var shown := background
+	if shown == null and current is WgMap:
+		shown = current.battle_background
 	var point := return_point()
 	var screen := (
 		screens.open(
 			&"battle",
 			{
 				"battle": battle,
-				"background": background,
+				"background": shown,
 				"player": str(player.name) if player != null else "",
 				"lose_money": lose_money,
 				"sent_away": not point.is_empty()

@@ -265,6 +265,27 @@ func test_moving_by_itself_waits_its_frequency_and_stops_while_its_list_runs() -
 	assert_that(event.cell).is_equal(held)
 
 
+func test_an_event_moving_by_itself_stands_still_in_a_warp_or_under_a_screen_but_a_message(
+) -> void:
+	var page := Events.page()
+	page.move_type = WgEventPage.MoveType.RANDOM
+	page.move_frequency = 6
+	var event := _event(Vector2i(5, 5), page)
+	_world.screens.register(&"plain", _world.sandbox.scene("plain.tscn", WgScreen))
+	var screen := _world.screens.open(&"plain")
+	var held := event.cell
+	_run(3.0)
+	assert_that(event.cell).is_equal(held)
+	screen.close()
+	_world.maps.is_changing = true
+	_run(3.0)
+	assert_that(event.cell).is_equal(held)
+	_world.maps.is_changing = false
+	_world.dialogue.say("Hello.")
+	_run(3.0)
+	assert_that(event.cell).is_not_equal(held)
+
+
 func test_an_event_of_a_map_just_built_moves_by_itself() -> void:
 	var page := Events.page()
 	page.move_type = WgEventPage.MoveType.RANDOM

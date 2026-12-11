@@ -150,6 +150,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	items.pokemon_user = party.use_item
 	walkers.dialogue = dialogue
 	walkers.story = story
+	maps.story = story
 	walkers.bag = bag
 	bag.texts = texts
 	encounters = make(
@@ -235,6 +236,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	battles.maker = pokemon
 	battles.player = trainer
 	battles.maps = maps
+	maps.covered.connect(battles.forget_background)
 	battles.story = story
 	battles.bag = bag
 	battles.pokedex = pokedex

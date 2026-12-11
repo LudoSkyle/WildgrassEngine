@@ -160,6 +160,8 @@ var sheets_folder := "res://graphics/characters"
 ## Where the pictures and transition pictures the events show go.
 var pictures_folder := "res://graphics/pictures"
 var transitions_folder := "res://graphics/transitions"
+## Where the battle backgrounds an event chooses go (feature 33).
+var battlebacks_folder := "res://graphics/battlebacks"
 ## The commands kept raw, by what they are: "Show Text", "script give_item".
 var raw_counts: Dictionary[String, int] = {}
 ## The words of messages and choices.
@@ -350,17 +352,22 @@ static func event_sounds_of(lists: Array) -> Array[Array]:
 	return found
 
 
-## The pictures (231) and transition pictures (222) the commands of `lists`
-## show: `[kind, name]` each (`pictures`, `transitions`), once.
+## The pictures (231), transition pictures (222) and battle backgrounds
+## (204's) the commands of `lists` show: `[kind, name]` each (`pictures`,
+## `transitions`, `battlebacks`), once.
 static func pictures_of(lists: Array) -> Array[Array]:
 	var found: Array[Array] = []
 	for list: Variant in lists:
 		for command: Variant in list if list is Array else []:
-			if not command is Dictionary or code_of(command) not in [222, 231]:
+			if not command is Dictionary or code_of(command) not in [204, 222, 231]:
 				continue
 			var p: Array = parameters_of(command)
-			var kind := "transitions" if code_of(command) == 222 else "pictures"
-			var named := str(p[0] if kind == "transitions" else p[1])
+			var kind: String = {204: "battlebacks", 222: "transitions"}.get(
+				code_of(command), "pictures"
+			)
+			if kind == "battlebacks" and int(p[0]) != 2:
+				continue
+			var named := str(p[1] if kind != "transitions" else p[0])
 			if not named.is_empty() and not [kind, named] in found:
 				found.append([kind, named])
 	return found
@@ -370,6 +377,14 @@ static func pictures_of(lists: Array) -> Array[Array]:
 ## finds it (`_StudioSounds.sound_file`). "" if none.
 static func sound_file(data: String, folder: String, name: String) -> String:
 	return _StudioSounds.sound_file(data, folder, name)
+
+
+## Where the pictures of `kind` (`pictures`, `transitions`,
+## `battlebacks`) go in the game.
+func folder_of(kind: String) -> String:
+	return {"transitions": transitions_folder, "battlebacks": battlebacks_folder}.get(
+		kind, pictures_folder
+	)
 
 
 ## Where the sheet `name` goes in the game.

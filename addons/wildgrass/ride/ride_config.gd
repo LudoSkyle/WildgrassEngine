@@ -24,6 +24,13 @@ extends WgConfig
 ## A story condition: where a bike may be ridden. A warp onto a map where it
 ## fails gets the player off its bike, unless `held`. Empty: anywhere.
 @export var bike_condition := ""
+## Each bike (`bike`, `acro_bike`) -> a story flag on while the player rides
+## it; a script setting it gets the player on or off it (the reference's
+## switches 23 and 17).
+@export var bike_flags: Dictionary[String, String] = {}
+## A story flag that is `held`: set, the player stays on its bike (the
+## reference's switch 76). Empty: none.
+@export var held_flag := ""
 ## The common event run when the player falls through a hole (tile data
 ## `hole`); 0: none falls.
 @export var hole_event := 0
@@ -66,6 +73,10 @@ func _validate() -> PackedStringArray:
 				"hold_seconds.%s cannot be negative, got %s; left out" % [kind, hold_seconds[kind]]
 			)
 			hold_seconds.erase(kind)
+	for kind: String in bike_flags.keys():
+		if kind not in ["bike", "acro_bike"] or bike_flags[kind].is_empty():
+			problems.append("bike_flags.%s: no bike or no flag; left out" % kind)
+			bike_flags.erase(kind)
 	if hole_event < 0:
 		problems.append("hole_event must be 0 or more, got %d; using 0" % hole_event)
 		hole_event = 0

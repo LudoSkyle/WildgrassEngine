@@ -34,14 +34,23 @@ const MODES: Array[StringName] = [&"", &"surf", &"bike", &"acro_bike"]
 const BIKES: Array[StringName] = [&"bike", &"acro_bike"]
 
 ## Keeps the player on its bike: `get_off()` is refused (the reference's
-## switch 76).
-var held := false
+## switch 76); the `held_flag` says it.
+var held := false:
+	set(value):
+		held = value
+		_write_flag(config().held_flag, value)
 ## Runs a moment's common event by its number (`Wildgrass.events`'
 ## `start_common`): a callable, so the events, which hold the ride, are not
 ## held back.
 var start_common: Callable
-## Reads `surf_on_bump`.
-var story: WgStoryService
+## Reads `surf_on_bump`; keeps `bike_flags` and `held_flag`.
+var story: WgStoryService:
+	set(value):
+		if story != null and story.changed.is_connected(_on_story_changed):
+			story.changed.disconnect(_on_story_changed)
+		story = value
+		if story != null:
+			story.changed.connect(_on_story_changed)
 ## Plays the ride's music (its `map_role`): the audio holds no ride.
 var audio: WgAudioService
 
@@ -292,9 +301,46 @@ func _set_mode(wanted: StringName) -> void:
 	if wanted == _mode:
 		return
 	_mode = wanted
+	_write_bike_flags()
 	if audio != null:
 		audio.map_role = wanted
 	changed.emit(wanted)
+
+
+## The `bike_flags` as the ride is.
+func _write_bike_flags() -> void:
+	var flags := config().bike_flags
+	for kind: String in flags:
+		_write_flag(flags[kind], _mode == StringName(kind))
+
+
+func _write_flag(flag: String, on: bool) -> void:
+	if story == null or flag.is_empty():
+		return
+	if on:
+		story.set_flag(StringName(flag))
+	else:
+		story.clear_flag(StringName(flag))
+
+
+## A script set a `bike_flags` flag (on: onto that bike; off: off it) or the
+## `held_flag`. Refused, the flags say the ride again.
+func _on_story_changed(flag: StringName) -> void:
+	var rules := config()
+	if String(flag) == rules.held_flag:
+		if held != story.has(flag):
+			held = story.has(flag)
+		return
+	var kind: Variant = rules.bike_flags.find_key(String(flag))
+	if kind == null:
+		return
+	var bike := StringName(str(kind))
+	var on := story.has(flag)
+	if on and _mode != bike:
+		ride(bike)
+	elif not on and _mode == bike:
+		get_off()
+	_write_bike_flags()
 
 
 ## The bob now, in game pixels: surfing, not stepping ashore.

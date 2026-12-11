@@ -69,6 +69,22 @@ func _pressed(screen: WgSaveSlotsScreen) -> int:
 	)
 
 
+func test_a_card_s_words_are_another_key_or_the_game_s_own_text() -> void:
+	var words := Translation.new()
+	words.locale = TranslationServer.get_locale()
+	words.add_message("game.card", "Card {slot}")
+	TranslationServer.add_translation(words)
+	_world.save.write(2)
+	var screen := _open()
+	screen.card_text = "game.card"
+	assert_str(screen.card_of(2)).is_equal("Card 2")
+	screen.card_text = "Slot {slot}, the game's own"
+	assert_str(screen.card_of(2)).is_equal("Slot 2, the game's own")
+	TranslationServer.remove_translation(words)
+	var missing := _world.logged.filter(func(line: String) -> bool: return line.contains("no text"))
+	assert_array(missing).is_empty()
+
+
 func test_each_slot_shows_a_card_from_its_summary_the_game_s_selected() -> void:
 	_world.sandbox.write_json("config/save.json", {"slots": 3})
 	_world.hooks.add(

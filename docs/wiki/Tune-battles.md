@@ -126,6 +126,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `bars_action` | `ui_focus_prev` | on the menu: hides the box to show the player's bars, and back |
 | `description_action` | `ui_focus_next` | on the moves: shows the chosen move's description over the player's bars, and back; on the menu: shows the last item used, which Confirm or the key again uses |
 | `transition_variable` | empty | a story value holding the id of the transition into a battle; empty: the battle's own (`setup.transition`, 0) |
+| `background_kept_condition` | empty | a story condition keeping the background an event chose (`WgEventBattleBackground`) across a warp; empty: a warp forgets it |
 | `player_picture` | empty | the player's picture from behind on the battle screen, its frames one under the other, each as wide as high (the first standing, the next its throw): a texture's path or a picture's file; the battle's own (`setup.player_picture`) comes first, and the `battle_player_picture` hook may give another (see [Hook into the engine](Hook-into-the-engine)); empty: none |
 | `fast_factor` | `4.0` | how much faster |
 | `message_seconds` | `2.0` | a message goes on by itself after this |

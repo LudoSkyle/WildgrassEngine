@@ -23,6 +23,9 @@ extends Node2D
 @export var keep_ambience := false
 ## Outside: tinted by the moment of the day (feature 16).
 @export var outside := false
+## Flying, digging or an Escape Rope may take the player out of it (the
+## `map` config's `fly_flag` and `dig_flag`, feature 36).
+@export var warp_out := true
 ## Multiplies the moment's tint outside: a wood in half-light.
 @export var shade := Color.WHITE
 ## Its own weather (feature 17); empty: the one on.

@@ -103,7 +103,8 @@ func test_a_map_naming_no_sound_keeps_the_one_playing_one_missing_or_unplayed_is
 	)
 
 
-func test_the_map_numbers_go_into_the_game_s_map_config_its_other_fields_kept() -> void:
+func test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept(
+) -> void:
 	_world.sandbox.write_json(
 		"Data/Studio/maps/harbour.json",
 		{"klass": "Map", "id": 5, "dbSymbol": "harbour", "tiledFilename": "005 Harbour"}
@@ -115,7 +116,13 @@ func test_the_map_numbers_go_into_the_game_s_map_config_its_other_fields_kept() 
 		FileAccess.get_file_as_string(_world.sandbox.root + "config/map.json")
 	)
 	assert_dict(written).is_equal(
-		{"tile_size": 32.0, "numbers": {"1": "map001", "2": "map002", "5": "harbour"}}
+		{
+			"tile_size": 32.0,
+			"numbers": {"1": "map001", "2": "map002", "5": "harbour"},
+			"fly_flag": "switch_20",
+			"dig_flag": "switch_21",
+			"way_back_values": ["variable_23", "variable_24", "variable_25"]
+		}
 	)
 
 
@@ -155,7 +162,11 @@ func test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept() -> 
 			"land_event": 10.0,
 			"water_events": {"waterfall": 26.0, "whirlpool": 28.0},
 			"surf_on_bump": "switch_4",
-			"current_turns": "switch_54"
+			"current_turns": "switch_54",
+			"hole_event": 8.0,
+			"bike_condition": "switch_20|switch_21",
+			"bike_flags": {"bike": "switch_23", "acro_bike": "switch_17"},
+			"held_flag": "switch_76"
 		}
 	)
 
@@ -608,6 +619,7 @@ func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 		"graphics/pictures/spin.png",
 		"graphics/transitions/swirl.png",
 		"graphics/transitions/swirl.gif",
+		"graphics/battlebacks/back_forest.png",
 		"audio/se/door.ogg",
 		"audio/bgm/Town.ogg",
 		"audio/me/Old.mid"
@@ -623,6 +635,7 @@ func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 						[
 							Events.command(231, [1, "intro", 0, 0, 0, 0, 100, 100, 255, 0]),
 							Events.command(222, ["swirl"]),
+							Events.command(204, [2, "back_forest"]),
 							Events.command(231, [2, "lost", 0, 0, 0, 0, 100, 100, 255, 0]),
 							Events.command(231, [3, "spin", 0, 0, 0, 0, 100, 100, 255, 0]),
 							Events.command(250, [{"name": "door"}]),
@@ -640,6 +653,7 @@ func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 	_importer.audio_folder = _world.sandbox.root + "game_audio"
 	_importer._events_reader().pictures_folder = _world.sandbox.root + "game_pictures"
 	_importer._events_reader().transitions_folder = _world.sandbox.root + "game_transitions"
+	_importer._events_reader().battlebacks_folder = _world.sandbox.root + "game_battlebacks"
 	var written := _importer.write_media(["map001"])
 	written.sort()
 	(
@@ -648,6 +662,7 @@ func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 			[
 				_world.sandbox.root + "game_audio/effects/door.ogg",
 				_world.sandbox.root + "game_audio/music/Town.ogg",
+				_world.sandbox.root + "game_battlebacks/back_forest.png",
 				_world.sandbox.root + "game_pictures/intro.png",
 				_world.sandbox.root + "game_pictures/spin.gif",
 				_world.sandbox.root + "game_transitions/swirl.png",

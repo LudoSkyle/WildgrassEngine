@@ -122,18 +122,6 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/skill_learn/skill_learn": "skill_learn/skill_learn",
 	"interface/skill_learn/move_selector": "skill_learn/move_selector",
 	"interface/skill_learn/new_move_selector": "skill_learn/new_move_selector",
-	"battlebacks/back_building": "../battlebacks/back_building",
-	"battlebacks/back_grass": "../battlebacks/back_grass",
-	"battlebacks/back_tall_grass": "../battlebacks/back_tall_grass",
-	"battlebacks/back_taller_grass": "../battlebacks/back_taller_grass",
-	"battlebacks/back_cave": "../battlebacks/back_cave",
-	"battlebacks/back_mount": "../battlebacks/back_mount",
-	"battlebacks/back_sand": "../battlebacks/back_sand",
-	"battlebacks/back_pond": "../battlebacks/back_pond",
-	"battlebacks/back_sea": "../battlebacks/back_sea",
-	"battlebacks/back_under_water": "../battlebacks/back_under_water",
-	"battlebacks/back_snow": "../battlebacks/back_snow",
-	"battlebacks/back_ice": "../battlebacks/back_ice",
 	"interface/shiny": "shiny",
 	"interface/icon_pokerus_affected": "icon_pokerus_affected",
 	"interface/icon_pokerus_cured": "icon_pokerus_cured",
@@ -238,7 +226,8 @@ func _init(data: String, problems_list: Array[String], records: _StudioMapRecord
 
 
 ## Writes each Studio map's number and id into the game's map config
-## (`numbers`, its other fields kept), for transfers by variables. Returns
+## (`numbers`, its other fields kept), for transfers by variables, and the
+## reference's warps out of a map (`_Studio.MAP`). Returns
 ## its path, or "" if it could not be written.
 func write_map_numbers(config_folder: String) -> String:
 	var path := config_folder.path_join("map.json")
@@ -255,6 +244,8 @@ func write_map_numbers(config_folder: String) -> String:
 		if record.has("id"):
 			numbers[str(int(record["id"]))] = symbol
 	data["numbers"] = numbers
+	# The warps out of a map: an imported game runs without the Studio layer.
+	data.merge(_Studio.MAP.duplicate(true), true)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(config_folder))
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
@@ -427,8 +418,9 @@ func write_text_colors(events: _StudioEvents, config_folder: String) -> String:
 
 ## Studio's look (feature 27): copies its fonts into `fonts_folder`, its
 ## windowskins into `skins_folder`, the interface pictures its screens
-## use (`INTERFACE_PICTURES`) into `interface_folder` and every trainer
-## card picture into its `tcard/` (feature 35), writes the `look`
+## use (`INTERFACE_PICTURES`) into `interface_folder`, every trainer
+## card picture into its `tcard/` (feature 35) and every battle background
+## into `battlebacks/` beside it (feature 33), writes the `look`
 ## and `quest_banner` configs, and Studio's frames, scrolling advance and speed into the
 ## `dialogue` config, the rest of it kept. Returns the look's path, or "".
 func write_look(
@@ -439,6 +431,12 @@ func write_look(
 		[root.path_join("Fonts"), fonts_folder, ".ttf"],
 		[root.path_join("graphics/windowskins"), skins_folder, ".png"],
 		[root.path_join("graphics/interface/tcard"), interface_folder.path_join("tcard"), ".png"],
+		# Every battle background, its times' and its trainers' too (feature 33).
+		[
+			root.path_join("graphics/battlebacks"),
+			interface_folder.path_join("../battlebacks").simplify_path(),
+			".png"
+		],
 	]:
 		if not DirAccess.dir_exists_absolute(copied[0]):
 			continue

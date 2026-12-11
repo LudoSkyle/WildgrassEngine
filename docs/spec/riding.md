@@ -488,6 +488,27 @@ Tests: `tests/ride/bikes_test.gd::test_walking_onto_a_cracked_floor_makes_a_hole
 `tests/ride/bikes_test.gd::test_a_player_held_cracks_nothing_and_no_event_no_fall`,
 `tests/ride/bikes_test.gd::test_turn_tile_turns_the_top_tile_setting_the_data_only`
 
+### RID-034 The `bike_flags` say the bike ridden, the `held_flag` the hold; a script setting them rides
+
+The ride keeps the `ride` config's flags as it changes: each bike's flag
+on while the player rides it, the `held_flag` while `held`. A script
+setting a bike's flag gets the player on it; clearing it, off it; setting
+the held flag holds it. Refused (surfing, held), the flags say the ride
+again. A flag of no bike, or empty, is logged and left out.
+
+- **Given** the flags, **when** the player gets on the bike then the Acro
+  Bike, **then** each flag in turn; the bike's cleared on the Acro Bike
+  changes nothing; the Acro Bike's cleared gets it off; the bike's set
+  gets it on.
+- **Given** the player surfing, **when** a script sets a bike's flag,
+  **then** it surfs on, the flag off.
+- **Given** the held flag set, **then** the player is held and a bike's
+  flag cleared is set again; released, the flag is off.
+
+Tests: `tests/ride/bikes_test.gd::test_the_bike_flags_say_the_bike_ridden_and_a_script_setting_them_rides_it`,
+`tests/ride/bikes_test.gd::test_the_held_flag_is_held_and_keeps_the_player_on_its_bike`,
+`tests/ride/bikes_test.gd::test_bike_flags_name_bikes_and_flags`
+
 ### RID-035 Blacking out gets the player off its bike, held or not
 
 On the `blacked_out` hook (BTL-105), the ride gets the player off the

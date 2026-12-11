@@ -11,7 +11,7 @@ A battle, in order:
 1. The `battle_start` sound plays on the map. The map's music and ambience are kept.
 2. The battle music starts: the one an event chose (the event command `WgEventBattleMusic`, kept in `Wildgrass.audio.battle_music` and saved), else the `wild_battle` sound.
 3. The screen `battle_transition` flashes three times white and three times black (1.5 s), then fades to black (0.5 s).
-4. The screen `battle` opens: the map's `battle_background` picture, or a sky and a ground drawn by the engine. A map marked `outside` gives the battle its weather: rain, harsh sunlight, a sandstorm or hail.
+4. The screen `battle` opens: the picture an event chose (`WgEventBattleBackground`, until the next warp), else the map's `battle_background`, or a sky and a ground drawn by the engine. A map marked `outside` gives the battle its weather: rain, harsh sunlight, a sandstorm or hail.
 5. "A wild … appeared!", the player's first able Pokémon is sent out. Each turn the player picks **FIGHT**, **BAG**, **POKÉMON** or **RUN**. In a double, both foes slide in together, the player's first two able come out, and each chooses in turn: a move that may hit more than one asks its target, Cancel on the menu goes back to the first one's choice; a ball is refused while two foes stand.
 6. The battle ends. The map's music comes back.
 
