@@ -42,7 +42,9 @@ func test_studio_s_surfing_events_are_the_ride_config_s() -> void:
 		)
 		. is_equal([9, 10, {"waterfall": 26, "whirlpool": 28}, "switch_4", "switch_54", 8])
 	)
-	# The bike's switches; the map's warps out (feature 36).
+	# The holes of map 7, 35 cells down it; the bike's switches; the map's
+	# warps out (feature 36).
+	assert_dict(ride.hole_warps).is_equal({"7": [7, 0, 35]})
 	assert_array([ride.bike_condition, ride.bike_flags, ride.held_flag]).is_equal(
 		["switch_20|switch_21", {"bike": "switch_23", "acro_bike": "switch_17"}, "switch_76"]
 	)

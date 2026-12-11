@@ -155,7 +155,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `battle` | `no_escape_flag`, `no_experience_flag`, `scaled_experience_flag`, `hard_experience_flag`, `no_catch_flag` | `switch_41`, `switch_42`, `switch_50`, `switch_40`, `switch_43` |
 | `battle` | `return_map_variable`, `return_x_variable`, `return_y_variable` | `variable_47`, `variable_48`, `variable_49` (set by the nurse's common event) |
 | `battle` | `defeat_common_event`, `night_condition` | 3, `switch_12` |
-| `ride` | `surf_on_bump`, `current_turns`, `hole_event` | `switch_4` (walking into water surfs), `switch_54` (the rapids turn the player), 8 (falling through a hole) |
+| `ride` | `surf_on_bump`, `current_turns`, `hole_event`, `hole_warps` | `switch_4` (walking into water surfs), `switch_54` (the rapids turn the player), 8 (falling through a hole), map 7's holes 35 cells down it (the reference's only ones) |
 | `ride` | `bike_flags`, `held_flag` | `switch_23` (on the bike), `switch_17` (on the Acro Bike), `switch_76` (held on it): read and set, they are the ride's |
 | `map` | `fly_flag`, `dig_flag` | `switch_20` (outside), `switch_21` (inside, warps allowed), set at each arrival; `ride`'s `bike_condition` is `switch_20\|switch_21` |
 | `map` | `way_back_values` | `variable_23`, `variable_24`, `variable_25`: a warp from outside inside keeps the map left's number and the player's cell on it, as the Escape Rope's and Dig's common events read them |

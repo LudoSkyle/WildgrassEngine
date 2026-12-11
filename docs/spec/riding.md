@@ -488,6 +488,36 @@ Tests: `tests/ride/bikes_test.gd::test_walking_onto_a_cracked_floor_makes_a_hole
 `tests/ride/bikes_test.gd::test_a_player_held_cracks_nothing_and_no_event_no_fall`,
 `tests/ride/bikes_test.gd::test_turn_tile_turns_the_top_tile_setting_the_data_only`
 
+### RID-037 `hole_warp()` takes the player below a map's holes; `tread()` lets it fall where it lands
+
+The `ride` config's `hole_warps` names, for a map (its id or its number in
+the `map` config's `numbers`), the map below and an offset, as the
+reference's falling holes. `hole_warp()`, which the hole event calls,
+takes the player onto its cell there, counted from the map's origin and
+moved by the offset, facing as it faces, with no transition; onto the
+same map, the map is not built again, its holes kept. With no entry, or
+no map below (logged), nothing moves. `tread()`, called where it lands,
+treads the cell as a step of its own: a cracked floor turns; the player
+falls into a hole already there, or into the one the floor became if its
+pace at rest (its ride's, else its walking pace) is under `hole_pace`.
+An entry that is not a map and two offsets is logged and left out.
+
+- **Given** map 7's holes leading 5 cells down it, **when** the player
+  falls, **then** it is there on the same map, a hole made before kept.
+- **Given** the cave's holes leading to another map by id, **then** the
+  player lands on its cell there moved by the offset.
+- **Given** a slow player landing on a cracked floor, **when** it treads,
+  **then** the floor is a hole and it falls, once; on the bike, the floor
+  turns and it does not; on a hole, it falls whatever its pace.
+
+Tests: `tests/ride/holes_test.gd::test_down_the_holes_of_a_map_by_its_number_onto_the_same_map_not_built_again`,
+`tests/ride/holes_test.gd::test_down_the_holes_of_a_map_by_its_id_onto_another`,
+`tests/ride/holes_test.gd::test_no_holes_named_or_no_map_below_nothing_done`,
+`tests/ride/holes_test.gd::test_treading_a_cracked_floor_turns_it_the_slow_player_falling_once`,
+`tests/ride/holes_test.gd::test_on_the_bike_treading_a_cracked_floor_turns_it_but_a_hole_already_one_lets_it_fall`,
+`tests/ride/holes_test.gd::test_a_player_with_a_walking_pace_of_its_own_as_fast_as_the_bike_does_not_fall`,
+`tests/ride/holes_test.gd::test_hole_warps_want_a_map_and_two_offsets`
+
 ### RID-034 The `bike_flags` say the bike ridden, the `held_flag` the hold; a script setting them rides
 
 The ride keeps the `ride` config's flags as it changes: each bike's flag

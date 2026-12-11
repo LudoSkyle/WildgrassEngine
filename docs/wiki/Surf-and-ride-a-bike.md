@@ -55,6 +55,7 @@ This page covers the player's ride: water on the map, surfing onto it and back t
 | `held_flag` | empty | a story flag that is `held` |
 | `bike_condition` | empty | a condition: where a bike may be ridden; a warp where it fails gets the player off, unless held; empty: anywhere |
 | `hole_event` | 0 | the common event run when the player falls through a hole; 0: none falls |
+| `hole_warps` | `{}` | each map with holes (its id, or its number in the `map` config's `numbers`) and where they lead, `[map below, x offset, y offset]`: `{"7": [7, 0, 35]}` drops the player 35 cells down map 7 |
 | `hole_pace` | 15.0 | a player slower than this, in cells a second, falls through the hole a cracked floor becomes |
 | `paces` | `{"surf": 7.5, "bike": 15.0, "acro_bike": 7.5}` | each ride's pace, in cells a second; a ride left out walks |
 | `hold_seconds` | `{"surf": 0.1, "bike": 0.083, "acro_bike": 0.1}` | each ride's hold before a step: a shorter tap only turns; left out: the movement's |
@@ -79,7 +80,7 @@ Give a water tile the custom data `current` (Vector2i), the way it pushes. A wal
 - **No prints**: on a bike, the player leaves no prints in sand ([Add life to a map](Add-life-to-a-map)); off it, it leaves them again, unless its `prints` was off before.
 - **Where a bike goes**: the `ride` config's `bike_condition`. A warp where it fails gets the player off its bike, unless `held`; `can_ride()` says whether one may be ridden here, for your bike item's condition.
 - **Slopes**: give a tile the custom data `slope` (Vector2i), its way down. A walker ending a step on it, or standing on it, slides down it until off it, facing down. The player on the bike (not the Acro Bike) pressing the way up climbs it and stands on it; the `slope_holds` filter hook lets your game hold others ([Hook into the engine](Hook-into-the-engine)).
-- **Cracked floors**: give a cracked floor's tile the custom data `cracks_to` (Vector2i), the offset in its atlas of the tile it becomes, and that tile the custom data `hole` (bool). The player walking onto the floor turns it at once; at the step's end it falls, running `hole_event`, if it was slower than `hole_pace`. Walking onto a hole, or standing on one with no way pressed, it falls whatever its pace. Your hole event warps it below. The floor comes back when the map is shown again.
+- **Cracked floors**: give a cracked floor's tile the custom data `cracks_to` (Vector2i), the offset in its atlas of the tile it becomes, and that tile the custom data `hole` (bool). The player walking onto the floor turns it at once; at the step's end it falls, running `hole_event`, if it was slower than `hole_pace`. Walking onto a hole, or standing on one with no way pressed, it falls whatever its pace. Your hole event calls `hole_warp()` to take it below, then `tread()` where it lands: a cracked floor there turns, and it falls again through a hole. The floor comes back when the map is shown again.
 
 ## The field move bar
 
@@ -116,6 +117,8 @@ What cannot be is logged on the `ride` channel and the list goes on.
 | `ride(bike)`, `get_off()` | on a bike, off it; refused while surfing; `get_off()` refused while `held` |
 | `can_ride()` | a bike may be ridden here: not surfing, `bike_condition` holds |
 | `held` | keeps the player on its bike |
+| `await hole_warp()` | the player down the holes of the map shown, as `hole_warps` says, with no transition (freeze the screen before); false if the map has none |
+| `tread()` | the player treads the cell it stands on: a cracked floor turns, a hole lets it fall (`hole_event`) |
 | `changed(mode)` | signal: the ride changed |
 
 ```gdscript
