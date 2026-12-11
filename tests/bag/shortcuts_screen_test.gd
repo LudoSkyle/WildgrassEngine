@@ -183,13 +183,17 @@ func test_cancel_or_the_shortcuts_key_closes_it_without_opening_it_again() -> vo
 	assert_int(_world.bag.registered_changed.get_connections().size()).is_equal(listeners)
 
 
-func test_it_does_not_open_while_the_menu_is_shut_a_screen_is_open_or_the_bag_locked() -> void:
+func test_it_does_not_open_while_the_menu_is_shut_a_warp_runs_a_screen_is_open_or_the_bag_locked(
+) -> void:
 	_world.menu.enabled = false
 	assert_object(_open()).is_null()
 	_world.menu.enabled = true
 	_world.story.set_flag(&"bag_locked")
 	assert_object(_open()).is_null()
 	_world.story.clear_flag(&"bag_locked")
+	_world.maps.is_changing = true
+	assert_object(_open()).is_null()
+	_world.maps.is_changing = false
 	_world.screens.open(&"bag")
 	assert_object(_world.menu.open_shortcuts()).is_null()
 

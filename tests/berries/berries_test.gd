@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const Events := preload("res://tests/events/events_test.gd")
+const SortTest := preload("res://tests/bag/bag_screen_sort_test.gd")
 
 const MAP := &"garden"
 
@@ -460,8 +461,18 @@ func test_the_bag_s_plant_mode_gives_back_a_berry_only() -> void:
 	_world.bag.add(&"oran_berry")
 	_world.bag.add(&"stone")
 	var screen := _world.screens.open(&"bag", {"mode": &"plant", "pocket": &"items"}) as WgBagScreen
+	var sounds := SortTest.Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	screen.audio = sounds
+	var loud := [0]
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void: loud[0] += 0 if event.has_meta(&"quiet") else 1
+	)
+	# Not a berry: the buzzer alone, still open.
 	_press("ui_accept")
 	assert_bool(screen.is_closed()).is_false()
+	assert_array([sounds.played, loud[0]]).is_equal([[&"buzzer"], 0])
 	_press("ui_right")
 	_press("ui_accept")
 	assert_bool(screen.is_closed()).is_true()
@@ -478,6 +489,18 @@ func test_minutes_follow_the_game_s_own_time_or_the_player_s_clock() -> void:
 	assert_float(_world.daytime.minutes()).is_equal_approx(
 		Time.get_unix_time_from_system() / 60.0, 0.1
 	)
+
+
+func test_with_the_player_s_clock_a_tree_grows_while_the_game_is_shut() -> void:
+	_world.daytime.forced_minutes = -1.0
+	(_world.config.get_config(&"daytime") as WgDaytimeConfig).source = "real"
+	# Planted 4 hours ago by the clock, the game shut since: a stage of an
+	# Oran Berry's 16 hours gone.
+	var now := Time.get_unix_time_from_system() / 60.0
+	_berries.restore(
+		{"trees": {"garden": {"Event1": {"berry": "oran_berry", "stage": 0, "at": now - 245.0}}}}
+	)
+	assert_int(_berries.stage(MAP, "Event1")).is_equal(1)
 
 
 func _press(action: String) -> void:

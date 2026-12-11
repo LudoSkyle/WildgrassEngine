@@ -242,7 +242,7 @@ Ludovic, 2026-12-10.
 - **Given** an Antidote with no price, **when** it is chosen, **then**
   "Antidote? Oh no, I can't buy that."
 - **Given** the money at its most, **when** a Potion is chosen, **then**
-  the `buzzer` sounds and nothing is asked.
+  the `buzzer` sounds alone and nothing is asked.
 
 Tests: `tests/shops/sell_test.gd::test_an_item_at_0_cannot_be_sold_the_money_full_buzzes`
 
