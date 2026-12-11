@@ -446,16 +446,12 @@ func is_jingle_playing() -> bool:
 
 
 ## The `audio` part of a saved game: the music and the ambience playing,
-## as `memorize()` keeps them, the music under the ride's (`map_role`), and
-## the battles' music.
+## as `memorize()` keeps them, what `memorize()` kept, the music under the
+## ride's (`map_role`), and the battles' music.
 func state() -> Dictionary:
-	var now := _playing_now()
-	var saved := {}
-	for kind: String in ["music", "ambience"]:
-		var sound: Dictionary = now[kind]
-		saved[kind] = {
-			"name": str(sound["name"]), "volume": sound["volume"], "pitch": sound["pitch"]
-		}
+	var saved := _saved_sounds(_playing_now())
+	if not _memorized.is_empty():
+		saved["memorized"] = _saved_sounds(_memorized)
 	if not map_role.is_empty():
 		saved["role_under"] = str(_role_under)
 	if not battle_music.is_empty():
@@ -467,10 +463,30 @@ func state() -> Dictionary:
 	return saved
 
 
+## `sounds`' music and ambience as a save writes them.
+static func _saved_sounds(sounds: Dictionary) -> Dictionary:
+	var saved := {}
+	for kind: String in ["music", "ambience"]:
+		var sound: Dictionary = sounds.get(kind, {"name": &""})
+		saved[kind] = {
+			"name": str(sound["name"]),
+			"volume": sound.get("volume", 1.0),
+			"pitch": sound.get("pitch", 1.0)
+		}
+	return saved
+
+
 ## Plays the music and the ambience a saved game kept, over its map's: the
-## map part comes first. A save that kept none leaves the map's.
+## map part comes first. A save that kept none leaves the map's. What
+## `memorize()` kept is the save's: none if it kept none.
 func restore_state(saved: Dictionary) -> void:
 	battle_music = _sound_of(saved.get("battle_music"))
+	_memorized = {}
+	var memorized: Variant = saved.get("memorized")
+	if memorized is Dictionary:
+		for kind: String in ["music", "ambience"]:
+			var kept := _sound_of((memorized as Dictionary).get(kind))
+			_memorized[kind] = kept if not kept.is_empty() else {"name": &""}
 	if saved.has("music"):
 		var kept := _sound_of(saved["music"])
 		play_music(kept.get("name", &""), kept.get("volume", 1.0), kept.get("pitch", 1.0))
@@ -495,6 +511,7 @@ static func _sound_of(found: Variant) -> Dictionary:
 
 func reset_state() -> void:
 	battle_music = {}
+	_memorized = {}
 
 
 ## Plays effect `sound_name` over everything, on a free voice, else the first.

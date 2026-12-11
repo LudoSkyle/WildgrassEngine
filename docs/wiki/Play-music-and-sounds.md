@@ -120,10 +120,10 @@ Other features name a role you add yourself: the quest banner's `quest_progressi
 | `effect(name, volume, pitch)`, `stop_effects()` | an effect |
 | `cry(species, form, volume, force)` | a cry; false if one plays (unless `force`) or there is none |
 | `play(role)` | a named sound, as its kind; awaited for a jingle |
-| `memorize()`, `restore()` | keeps the music and ambience playing, plays them again |
+| `memorize()`, `restore()` | keeps the music and ambience playing, plays them again; what is kept is saved with the game, and a new game keeps none |
 | `play_over(role, name)` | music `name`, else the `role`'s sound, over the music playing: `memorize()` keeps the one under until another music is asked (a trainer's eye music over the map's) |
 | `battle_music` | `{"name", "volume", "pitch"}`: the music battles play; empty: the battle config's; saved |
-| `state()`, `restore_state(saved)` | the save's `audio` part: the music and ambience playing (as `memorize()` keeps them) and `battle_music`; restored after the map's, played over it |
+| `state()`, `restore_state(saved)` | the save's `audio` part: the music and ambience playing (as `memorize()` keeps them), what `memorize()` kept, and `battle_music`; restored after the map's, played over it |
 | `map_role` | a role whose music plays instead of each map's, as it changes and on each arrival (the ride sets `surf`, `bike`, `acro_bike`); a role with no sound the engine plays changes nothing; empty: the map's again, or on a map keeping the music, the one before the role |
 | `play_map_sounds()` | the map's sounds again, as on arrival: the `map_role`'s music if the engine plays it, else the map's, and its ambience; a map naming none keeps the one playing |
 | `path_of(kind, name)` | the file a name finds; `kind` is a folder key (`music`, `jingles`…) |
