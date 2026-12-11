@@ -49,7 +49,12 @@ A node on a neighbour map is named after that map, not the one shown.
   **when** their `taken` flags are named, **then**
   `route/Entities/Ball:taken` and `island/Entities/Ball:taken`.
 
+- **Given** `WgStoryService.local_on(&"route", "Entities/Ball", &"taken")`
+  set while `route` is not loaded, **when** `route` is shown and
+  `local:taken` is checked for its ball, **then** it holds.
+
 Tests: `tests/story/story_test.gd::test_a_local_flag_names_the_node_on_its_own_map_shown_as_a_neighbour_too`,
+`tests/story/story_test.gd::test_a_local_flag_of_a_map_not_loaded_is_the_one_its_node_reads_there`,
 `tests/story/show_if_test.gd::test_a_local_flag_of_the_node_kept_off_on_its_own_map`
 
 ## Conditions
@@ -71,6 +76,9 @@ Tests: `tests/story/story_test.gd::test_a_condition_holds_when_every_term_does`
 - **Given** `badges` 3 and `rival` `Gary`, **when** `badges < 3.5`,
   `rival != Blue` and `rival > 1` are checked, **then** the first two
   hold and the last does not.
+- **Given** no `steps`, **when** `steps = 0`, `steps <= 0` and
+  `steps != 1` are checked, **then** all hold: an unset value compares
+  as 0.
 
 Tests: `tests/story/story_test.gd::test_a_condition_holds_when_every_term_does`
 
@@ -125,6 +133,17 @@ with no player, it does not hold.
   `faces:encounter=grass` holds.
 
 Tests: `tests/story/story_test.gd::test_faces_reads_the_tile_data_of_the_cell_the_player_faces`
+
+### STY-037 `on:` reads the tile data of the cell the player stands on
+
+`on:water` when it is set, `on:encounter=grass` when set to that; with no
+player, it does not hold. A Studio project's battle reads its cave so.
+
+- **Given** the player standing on water, facing grass, **when**
+  `on:water` and `!on:grass` are checked, **then** both hold; moved onto
+  the grass, `on:encounter=grass` holds and `on:water` does not.
+
+Tests: `tests/story/story_test.gd::test_on_reads_the_tile_data_of_the_cell_the_player_stands_on`
 
 ### STY-013 `time:` reads the moment of the day
 
@@ -191,6 +210,16 @@ shows a girl with the boy's bag.
   told twice and the restore told no `changed`.
 
 Tests: `tests/story/story_test.gd::test_the_state_goes_through_json_and_back`
+
+### STY-038 A restored value of another kind is logged and dropped, the rest kept
+
+A damaged save loses that value only.
+
+- **Given** a saved state holding `badges` 3, `rival` `Gary` and `bad` a
+  list, **when** it is restored, **then** `badges` and `rival` are back,
+  `bad` is not, and an error names it.
+
+Tests: `tests/story/story_test.gd::test_a_restored_value_of_another_kind_is_logged_and_dropped_the_rest_kept`
 
 ### STY-019 The story is saved with the game, and a new game empties it
 
@@ -267,13 +296,13 @@ Tests: `tests/story/story_text_test.gd::test_a_state_without_its_arrow_is_logged
 
 Tests: `tests/story/story_text_test.gd::test_a_sign_follows_the_story_and_a_local_flag_of_its_own`
 
-### STY-027 A question comes before the text; cancelled, nothing is said
+### STY-027 A question comes before the text; answered No or cancelled, nothing is said
 
 - **Given** a nurse asking "Heal your Pokémon?", **when** the player
-  confirms, **then** "Healed!"; when the player cancels, the dialogue
-  closes.
+  confirms, **then** "Healed!"; when the player answers No or cancels,
+  the dialogue closes.
 
-Tests: `tests/story/story_text_test.gd::test_a_question_comes_before_its_text_and_no_says_nothing`
+Tests: `tests/story/story_text_test.gd::test_a_question_comes_before_its_text_and_no_or_cancel_says_nothing`
 
 ### STY-028 A question for one state is asked in that state only
 
@@ -328,6 +357,16 @@ An unset one stays as written.
   value `badges` to "eight", "eight".
 
 Tests: `tests/story/story_test.gd::test_a_value_shows_in_texts_unless_a_text_value_has_its_name`
+
+### STY-036 `{value:name}` in a text gives the story's value, 0 when unset
+
+It reads the story even where the game set a text value of that name.
+
+- **Given** `badges` 3 and a text value `badges` "eight", **when**
+  "{value:badges} badges, {value:steps} steps" is shown, **then** "3
+  badges, 0 steps".
+
+Tests: `tests/story/story_test.gd::test_value_in_a_text_gives_the_story_s_value_and_0_when_unset`
 
 ### STY-034 `{flag:name?yes|no}` in a text says one or the other by the flag
 

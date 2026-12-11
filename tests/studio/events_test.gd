@@ -774,6 +774,35 @@ func test_the_screen_and_sound_commands_are_written_as_the_engine_s() -> void:
 		DirAccess.remove_absolute(root.path_join(folder))
 
 
+func test_a_battle_background_is_the_engine_s_the_panorama_and_the_fog_stay_raw() -> void:
+	var picture := ImageTexture.create_from_image(Image.create(2, 2, false, Image.FORMAT_RGBA8))
+	_events.texture_of = func(path: String) -> Texture2D:
+		return picture if path == "res://graphics/battlebacks/back_forest.png" else null
+	assert_object((_built(204, [2, "back_forest"]) as WgEventBattleBackground).background).is_same(
+		picture
+	)
+	# None: the map's again.
+	assert_object((_built(204, [2, ""]) as WgEventBattleBackground).background).is_null()
+	assert_array(_events.problems).is_empty()
+	assert_object(_built(204, [0, "sky", 0]) as WgEventRaw).is_not_null()
+	assert_object(_built(204, [1, "mist", 0, 64, 0, 100, 0, 0]) as WgEventRaw).is_not_null()
+	# The one missing, reported.
+	assert_object((_built(204, [2, "back_lost"]) as WgEventBattleBackground).background).is_null()
+	(
+		assert_bool(_events.problems.has("no picture res://graphics/battlebacks/back_lost.png"))
+		. is_true()
+	)
+	var lists := [
+		[
+			command(204, [2, "back_forest"]),
+			command(204, [0, "sky", 0]),
+			command(204, [2, ""]),
+			command(204, [2, "back_forest"]),
+		]
+	]
+	assert_array(StudioEvents.pictures_of(lists)).is_equal([["battlebacks", "back_forest"]])
+
+
 func test_a_script_s_method_drops_its_modules_and_receivers() -> void:
 	assert_str(_events.script_method("Mod::Follow.smart_disable")).is_equal("smart_disable")
 	assert_str(_events.script_method("ge(2).animate_from_charset([0,1],20)")).is_equal(

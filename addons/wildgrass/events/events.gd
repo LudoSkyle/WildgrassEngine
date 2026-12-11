@@ -178,10 +178,7 @@ func _init(
 ## Each frame: pages chosen again if the story changed, events started by
 ## themselves, the parallel lists and the one holding the player advanced.
 func advance(delta: float) -> void:
-	if _refresh_wanted:
-		_refresh_wanted = false
-		for event in shown():
-			refresh(event)
+	_refresh_if_wanted()
 	routes.prune()
 	# While a map changes, its scripts wait for the screen covered.
 	if not maps.is_changing:
@@ -201,10 +198,22 @@ func advance(delta: float) -> void:
 	if main.is_running():
 		lists.hold_player()
 		main.advance(delta)
+		# The next list starts as this one ends, the pages chosen again first:
+		# an autorun never lets the player go between its runs.
+		if not main.is_running():
+			_refresh_if_wanted()
+			_start_next()
 		# A transfer ends every hold: the list still running holds the player
 		# again before it can step.
 		if main.is_running():
 			lists.hold_player()
+
+
+func _refresh_if_wanted() -> void:
+	if _refresh_wanted:
+		_refresh_wanted = false
+		for event in shown():
+			refresh(event)
 
 
 ## Every event of the maps shown.

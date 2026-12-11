@@ -171,6 +171,7 @@ A message may turn the player toward an event of the list's map: `[look_to=3]`.
 | `WgEventMemorizeSound` / `WgEventRestoreSound` | | keeps the music and ambience playing / plays them again |
 | `WgEventStopEffects` | | stops every effect playing |
 | `WgEventBattleMusic` | `music`, `volume`, `pitch` | the music the next battles play (`Wildgrass.audio.battle_music`), saved |
+| `WgEventBattleBackground` | `background` | the background the next battles show over the map's (`Wildgrass.battles.background`), until a warp; none: the map's again; not saved |
 
 See [Play music and sounds](Play-music-and-sounds).
 

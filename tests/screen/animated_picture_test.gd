@@ -378,3 +378,19 @@ func test_the_view_lays_each_frame_s_part_on_one_texture() -> void:
 	_screen.erase_picture(3)
 	view.draw()
 	assert_bool(view._playing.has(3)).is_false()
+
+
+func test_a_still_picture_shown_over_an_animation_replaces_it() -> void:
+	var view := ScreenView.new(_screen)
+	_world.root.add_child(view)
+	_screen.show_picture(3, _animation(SAMPLE_DELAYS))
+	_played(5, 3)
+	view.draw()
+	var still := ImageTexture.create_from_image(_image(Color.GREEN))
+	_screen.show_picture(3, still)
+	assert_object(_screen.picture(3)["animation"]).is_null()
+	var sprite := view.get_node("Pictures/Pictures/Picture3") as Sprite2D
+	for _tick in 30:
+		_screen.advance(TICK)
+		view.draw()
+		assert_object(sprite.texture).is_same(still)
