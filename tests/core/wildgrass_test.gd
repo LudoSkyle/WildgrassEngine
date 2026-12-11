@@ -107,6 +107,7 @@ func test_the_autoload_provides_every_service() -> void:
 			&"boxes",
 			&"clock",
 			&"daytime",
+			&"weather",
 			&"pokedex",
 			&"encounters",
 			&"followers",
@@ -302,6 +303,16 @@ func test_the_screen_draws_the_day_s_tone_each_frame() -> void:
 	await await_idle_frame()
 	await await_idle_frame()
 	assert_that(engine.screen.day_tone).is_equal(engine.daytime.map_tone())
+	# A scene's tone takes the day's tint's place, which comes back as it goes.
+	engine.screen.tone_to(Vector4(10, 0, 0, 200))
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_array([engine.daytime.tint_share, engine.screen.day_share]).is_equal([0.0, 0.0])
+	assert_that(engine.daytime.map_tone()).is_equal(Vector4.ZERO)
+	engine.screen.tone_to(Vector4.ZERO)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_float(engine.daytime.tint_share).is_equal(1.0)
 
 
 func test_berry_trees_follow_the_maps_the_events_and_the_frames_and_water_from_the_bag() -> void:

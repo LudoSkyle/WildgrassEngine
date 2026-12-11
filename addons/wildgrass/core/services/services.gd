@@ -119,6 +119,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 		func(_direction: Vector2i, _point: Node2D) -> void: scrolled.reset_scroll()
 	)
 	weather.daytime = daytime
+	weather.zones = zones
 	weather.follow(maps)
 	tiles = make(&"tiles", WgTilesService, [log, config, hooks, maps])
 	story = make(&"story", WgStoryService, [log, hooks, maps])
@@ -379,6 +380,7 @@ func _add_parts() -> void:
 	save.add_part(&"boxes", boxes.state, boxes.restore, boxes.reset)
 	save.add_part(&"clock", clock.state, clock.restore, clock.reset)
 	save.add_part(&"daytime", daytime.state, daytime.restore, daytime.reset)
+	save.add_part(&"weather", weather.state, weather.restore, weather.reset)
 	save.add_part(&"pokedex", pokedex.state, pokedex.restore, pokedex.reset)
 	save.add_part(&"encounters", encounters.state, encounters.restore, encounters.reset)
 	save.add_part(&"followers", followers.state, followers.restore, followers.reset)

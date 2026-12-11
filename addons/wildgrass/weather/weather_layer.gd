@@ -41,7 +41,8 @@ var _scene_from: PackedScene
 
 
 func _init() -> void:
-	z_index = 51
+	# Over the maps and over a walker always on top, as the reference draws it.
+	z_index = WgWalker.ON_TOP_Z + 1
 	tone_rect = ColorRect.new()
 	tone_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tone_rect.material = ShaderMaterial.new()

@@ -101,9 +101,9 @@ Tests: `tests/save/save_test.gd::test_a_part_no_one_added_is_kept_and_one_the_fi
 
 Parts are restored in the order added, each awaited. The engine's parts:
 `story`, `quests`, `bag`, `berries`, `shops`, `trainer`, `pokemon`,
-`party`, `boxes`, `clock`, `daytime`, `pokedex`, `encounters`,
-`followers`, `ride`, `map`, `screen`, `look`, `audio`, `lists`,
-`messages`. A name added twice is refused, logged.
+`party`, `boxes`, `clock`, `daytime`, `weather`, `pokedex`,
+`encounters`, `followers`, `ride`, `map`, `screen`, `look`, `audio`,
+`lists`, `messages`. A name added twice is refused, logged.
 
 - **Given** a game's part whose restore waits on a signal, and one added
   after it, **when** the game is loaded, **then** the second, the load

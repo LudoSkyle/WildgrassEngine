@@ -11,10 +11,3 @@ game asks for it.
 ## A storm's lightning
 
 This comes when a game asks for it.
-
-## A Studio zone's forced weather
-
-A Studio zone's `forcedWeather` becomes the `weather` of its maps, written
-by the map importer: Studio's number as the engine's id (0 `none`, 1
-`rain`, 2 `sun`, 3 `sandstorm`, 4 `snow`, 5 `fog`). No code reads `forcedWeather`
-today.

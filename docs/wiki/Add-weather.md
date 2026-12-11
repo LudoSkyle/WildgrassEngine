@@ -6,9 +6,9 @@ This page covers weather: making a weather (what falls, what drifts, the tone it
 
 A weather is a `WgWeather` resource, with your game's pictures: the engine ships none. `Wildgrass.weather` (a `WgWeatherService`) says which one is on; a `WgWeatherLayer`, made by the engine above the maps, draws it.
 
-- **The weather on** is `Wildgrass.weather.current`, `none` at the start. It is not saved: keep it in your story if it must survive a save.
+- **The weather on** is `Wildgrass.weather.current`, `none` at the start of a game. It is saved with the game, its `power` too. A zone's `weather` puts it on as the player enters the zone, and it stays after ([Name places](Name-places)).
 - **A map's own `weather`** wins over it while that map shows ([Add a map](Add-a-map)).
-- **Drawn only on maps `outside`**, unless the `weather` config's `outside_only` is false. Never on screens.
+- **Drawn only on maps `outside`**, unless the `weather` config's `outside_only` is false. Above the maps and the walkers always on top; never on screens.
 - **Each particle lives on its own**, anchored to the map: born at a random place in the view, it falls along its velocity, dies after a random distance and is born again elsewhere. Walking, the rain stays where it falls.
 - **The strength**, `power` from 0 to 9 (9 at the start): (power + 1) tenths of the particles fall.
 - **The tone** darkens or tints the world as it is by day: rain darkens night as much as day ([Set up day and night](Set-up-day-and-night)).
@@ -82,7 +82,7 @@ The folder is the project setting *wildgrass/paths/weather*. A Studio project's 
 | `cycle()` | the next weather known, then `none` |
 | `layer` | the `WgWeatherLayer` drawing it |
 
-`none` is the engine's own weather (nothing falls, nothing tints) unless your game has a `none.tres`. Signal `changed(old, new)` when the weather shown changes. `WgWeatherLayer` draws under the maps' host at `z_index` 51, above the maps; it reads its `view` from the camera, and `seed(value)` fixes its chance (for a test).
+`none` is the engine's own weather (nothing falls, nothing tints) unless your game has a `none.tres`. Signal `changed(old, new)` when the weather shown changes. `WgWeatherLayer` draws under the maps' host at `z_index` 101, above the maps and the walkers always on top (`WgWalker.ON_TOP_Z`); it reads its `view` from the camera, and `seed(value)` fixes its chance (for a test).
 
 ## Check it
 

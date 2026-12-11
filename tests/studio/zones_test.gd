@@ -79,3 +79,19 @@ func test_a_broken_zone_file_is_logged_once() -> void:
 		)
 		. has_size(1)
 	)
+
+
+func test_a_studio_zone_s_forced_weather_is_the_engine_s_by_its_number() -> void:
+	var names := ["none", "rain", "sunny", "sandstorm", "snow", "fog"]
+	for number in names.size() + 1:
+		_world.sandbox.write_json(
+			"Data/Studio/zones/zone_%d.json" % (40 + number),
+			{"id": 40 + number, "dbSymbol": "zone_%d" % (40 + number), "forcedWeather": number}
+		)
+	var found: Array[String] = []
+	for number in names.size() + 1:
+		found.append(String(_world.zones.find(StringName("zone_%d" % (40 + number))).weather))
+	assert_array(found).is_equal(names + [""])
+	assert_array(_world.logged).contains(["ERROR zone_46.json: no weather 6"])
+	# None forced: the weather on stays.
+	assert_str(_world.zones.find(&"zone_2").weather).is_empty()
