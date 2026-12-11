@@ -174,10 +174,10 @@ func test_the_battles_music_is_kept_and_saved() -> void:
 	assert_dict(audio.battle_music).is_equal(
 		{"name": &"Wild Battle.ogg", "volume": 0.9, "pitch": 1.0}
 	)
-	var saved := audio.battle_state()
-	audio.reset_battle()
+	var saved := audio.state()
+	audio.reset_state()
 	assert_dict(audio.battle_music).is_empty()
-	audio.restore_battle(JSON.parse_string(JSON.stringify(saved)))
+	audio.restore_state(JSON.parse_string(JSON.stringify(saved)))
 	assert_dict(audio.battle_music).is_equal(
 		{"name": &"Wild Battle.ogg", "volume": 0.9, "pitch": 1.0}
 	)

@@ -319,9 +319,9 @@ Tests: `tests/options/options_test.gd::test_the_engine_s_options_apply_to_the_di
 
 ### MNU-021 Each volume sets its audio bus's, muted at 0
 
-`volume`, 0 to 100 by one, the `Master` bus; `music_volume`,
+Each 0 to 100 by one: `volume` the `Master` bus; `music_volume`,
 `effects_volume`, `cries_volume` the `Music`, `Effects` and `Cries`
-buses.
+buses (SND-004).
 
 - **Given** the music's volume set to 50 and the cries' to 0, **when** the
   buses are read, **then** the music at half, the cries muted, the

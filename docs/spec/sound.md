@@ -9,14 +9,19 @@ music, played over the map's: [trainers](trainers.md), TRN-049 and TRN-051.
 
 ### SND-001 A sound is its file's name in its kind's folder, a path inside it, or a full path
 
-The folders are the `audio` config's, inside paths `audio`.
+The folders are the `audio` config's, inside paths `audio`. A name with
+no extension is looked for as `.ogg`, then `.mp3`, then `.wav`, as the
+reference does.
 
 - **Given** the effect `a`, `sub/b.wav` and `res://sounds/x.ogg`, **when**
   each is looked for, **then** it is `audio/effects/a.wav`,
   `audio/effects/sub/b.wav` and `res://sounds/x.ogg`; the effects' folder
   set to `se`, `a` is looked for in `audio/se/`.
+- **Given** `x.ogg` and `x.wav`, `y.wav` and `y.mp3`, **when** `x` and `y`
+  are looked for, **then** `x.ogg` and `y.mp3`.
 
-Tests: `tests/audio/audio_test.gd::test_a_sound_is_its_file_s_name_a_path_inside_its_folder_or_a_full_path`
+Tests: `tests/audio/audio_test.gd::test_a_sound_is_its_file_s_name_a_path_inside_its_folder_or_a_full_path`,
+`tests/audio/audio_test.gd::test_a_sound_s_file_is_looked_for_as_ogg_then_mp3_then_wav`
 
 ### SND-002 A missing sound is silence, reported once; a MIDI file is never played
 
@@ -53,20 +58,31 @@ where they are.
 
 - **Given** a game whose bus layout has `Master` only, **when** the sound
   starts, **then** `Music`, `Effects` and `Cries` exist, sending to
-  `Master`; the music plays on `Music`, the jingles on `Effects`, the
-  cries on `Cries`.
+  `Master`; the music and the jingles play on `Music`, the ambience and
+  the effects on `Effects`, the cries on `Cries`.
 
 Tests: `tests/audio/audio_test.gd::test_it_adds_the_buses_a_game_lacks_and_plays_on_them`
+
+Why: as the reference: a player who turns the music down expects the
+fanfares to go down with it, and wind or rain are sound effects. Chosen by
+Ludovic, 2026-12-11.
 
 ## Music and ambience
 
 ### SND-005 A new music crossfades with the one playing; the same one asked again goes on
 
+Asked again, the music, or the ambience, takes the volume and pitch
+asked, as the reference does; so does the one leaving, asked back
+(SND-006).
+
 - **Given** music `a` half faded in, **when** `a` is asked again, **then**
   it goes on, not restarted; **when** `b` is asked, **then** `b` fades in
   as `a` fades out.
+- **Given** music `a` playing, **when** `a` is asked at volume 0.5 and
+  pitch 1.5, **then** it goes on, not restarted, at 0.5 and 1.5.
 
-Tests: `tests/audio/audio_test.gd::test_music_crossfades_comes_back_where_it_was_and_a_third_cuts_the_leaving`
+Tests: `tests/audio/audio_test.gd::test_music_crossfades_comes_back_where_it_was_and_a_third_cuts_the_leaving`,
+`tests/audio/audio_test.gd::test_a_music_asked_again_goes_on_at_the_volume_and_pitch_asked`
 
 ### SND-006 The music leaving, asked again, comes back up from where it was; a third one cuts it
 
@@ -76,12 +92,13 @@ Tests: `tests/audio/audio_test.gd::test_music_crossfades_comes_back_where_it_was
 
 Tests: `tests/audio/audio_test.gd::test_music_crossfades_comes_back_where_it_was_and_a_third_cuts_the_leaving`
 
-### SND-007 Music loops
+### SND-007 Music and ambience loop
 
-- **Given** a music file with no loop of its own, **when** it plays,
-  **then** it loops.
+- **Given** a music file, or an ambience file, with no loop of its own,
+  **when** it plays, **then** it loops.
 
-Tests: `tests/audio/audio_test.gd::test_music_crossfades_comes_back_where_it_was_and_a_third_cuts_the_leaving`
+Tests: `tests/audio/audio_test.gd::test_music_crossfades_comes_back_where_it_was_and_a_third_cuts_the_leaving`,
+`tests/audio/audio_test.gd::test_ambience_crossfades_apart_from_the_music`
 
 ### SND-008 The music and the ambience fade out over the time asked, or at once
 
@@ -132,8 +149,12 @@ Tests: `tests/audio/audio_test.gd::test_a_music_over_another_lets_it_come_back_a
 
 - **Given** music `a` playing, **when** a jingle plays, **then** `a` is
   paused; the jingle over, the music plays again.
+- **Given** music `a` faded in, **when** a jingle plays and ends with no
+  music asked meanwhile, **then** `a` goes on where it was, on the same
+  player, at its level, not faded in again.
 
-Tests: `tests/audio/audio_test.gd::test_a_jingle_pauses_the_music_which_goes_on_after_it_and_the_music_asked_meanwhile_starts`
+Tests: `tests/audio/audio_test.gd::test_a_jingle_pauses_the_music_which_goes_on_after_it_and_the_music_asked_meanwhile_starts`,
+`tests/audio/audio_test.gd::test_a_jingle_with_no_music_asked_lets_the_same_music_go_on_where_it_was`
 
 ### SND-013 A music asked during a jingle starts once it ends
 
@@ -278,8 +299,8 @@ Tests: `tests/audio/roles_test.gd::test_the_jingle_and_sound_tags_of_a_message`
 
 ### SND-027 A message's cry tag plays the cry
 
-- **Given** "Goélise ![cry=wingull]", **when** it is written, **then**
-  Wingull's cry plays.
+- **Given** Pikachu's cry playing, **when** "Goélise ![cry=wingull]" is
+  written, **then** Wingull's cry plays over it.
 
 Tests: `tests/audio/audio_test.gd::test_a_message_s_cry_tag_plays_the_cry`
 
@@ -313,6 +334,9 @@ Tests: `tests/audio/places_test.gd::test_a_map_without_music_of_its_own_may_keep
 
 ### SND-030 A map's own music wins over keeping; the first map keeping nothing is silent
 
+The first map of a new game; a game loaded plays what it was saved with
+(SND-043).
+
 - **Given** a game just started, **when** the player arrives on a porch
   keeping the music, **then** nothing plays; on a map with music `house`
   and `keep_music`, `house` plays.
@@ -332,6 +356,27 @@ Tests: `tests/audio/places_test.gd::test_the_title_plays_its_music_crossfaded_in
   **when** the player crosses, **then** `house` plays.
 
 Tests: `tests/audio/places_test.gd::test_crossing_into_a_linked_map_plays_its_music`
+
+### SND-043 A game loaded plays the music and the ambience it was saved with
+
+Over its map's: those playing when it was saved, at their volume and
+pitch, silence too; the music under a music played over, or asked during a
+jingle, as `memorize()` keeps it; the music under the ride's, given back
+when the ride ends. A save that kept none leaves the map's.
+
+- **Given** a game saved on a porch keeping the town's music, **when** it
+  is loaded from the title, **then** the town's music plays, not the
+  title's.
+- **Given** a game saved in the house with an event's music at 0.5 and
+  pitch 1.5, and the wind at 0.25, **when** it is loaded, **then** that
+  music plays at 0.5 and 1.5, not the house's, and the wind at 0.25.
+- **Given** a game saved surfing on the porch, the town's music under the
+  ride's, **when** it is loaded from the title and the ride ends, **then**
+  the town's music plays.
+
+Tests: `tests/audio/places_test.gd::test_a_game_loaded_plays_the_music_and_ambience_it_was_saved_with`,
+`tests/audio/places_test.gd::test_a_save_that_kept_no_music_leaves_the_map_s`,
+`tests/audio/places_test.gd::test_a_game_saved_on_a_ride_gives_back_the_music_under_it_once_loaded`
 
 ### SND-042 The map's sounds play again as on arrival; a map naming none keeps them
 
@@ -448,15 +493,16 @@ Tests: `tests/studio/data_import_test.gd::test_the_sound_design_s_files_copied_i
 ### SND-040 Each sound the import copies is written decoded when it is in MS ADPCM
 
 Copied once; written again when an older import left it undecoded. A
-broken one is not written; another codec Godot does not read (IMA ADPCM)
-is left out and said. The sound design's, the cries, the maps', their
+broken one is not written; another codec Godot does not read (IMA ADPCM,
+µ-law, A-law, a WAV with an extensible header) is left out and said. The sound design's, the cries, the maps', their
 events' and routes', and the particles' sounds alike.
 
 - **Given** a Studio effect in MS ADPCM, **when** it is imported, **then**
   the game's copy is 16-bit PCM; imported again, it is not written again;
   an undecoded copy left by an older import, it is written decoded.
 - **Given** Studio's buzzer in IMA ADPCM, **when** the sound design is
-  imported, **then** it is not copied, and said once.
+  imported, **then** it is not copied, and said once; a WAV in µ-law,
+  A-law or with an extensible header is not played either.
 
 Tests: `tests/studio/sounds_test.gd::test_a_wav_in_ms_adpcm_is_written_decoded_once_and_a_copy_left_undecoded_written_again`,
 `tests/studio/sounds_test.gd::test_godot_plays_oggs_mp3s_and_the_wavs_it_reads_or_the_import_decodes`,
