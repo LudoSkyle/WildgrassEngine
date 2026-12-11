@@ -2,7 +2,8 @@
 ## Its Pokémon's icon, its drawings moving as on the party screen (slower
 ## with less HP or a status, still asleep or fainted; an egg's still), a
 ## mark when it holds an item. Empty, it shows nothing and does not run.
-## Its look says picked (being moved) or not. The engine's scene draws it in
+## Its look says picked (being moved or marked) or not; its icon dims in
+## the screen's item view. The engine's scene draws it in
 ## Godot's theme; a game's box screen may use its own
 ## (`WgBoxesScreen.place_scene`).
 class_name WgBoxPlace
@@ -11,21 +12,28 @@ extends Panel
 @export_group("Nodes")
 ## The `TextureRect` of its icon.
 @export var icon: NodePath = ^"Icon"
-## Shown when it holds an item.
+## Shown when it holds an item: no text, a place enters the screen at once.
 @export var held: NodePath = ^"Held"
 
 @export_group("Look")
 ## The panel's color, picked or not.
 @export var normal_color := Color(0.2, 0.32, 0.5)
 @export var picked_color := Color(0.55, 0.4, 0.15)
+## The icon's opacity while dimmed.
+@export var dimmed_alpha := 0.4
 
 ## Its Pokémon; null: an empty place.
 var pokemon: WgPokemon
-## Picked: being moved.
+## Picked: being moved, or marked.
 var picked := false:
 	set(value):
 		picked = value
 		_paint()
+## Dimmed: its icon faded, its item shown over it (the item view).
+var dimmed := false:
+	set(value):
+		dimmed = value
+		_dim()
 
 ## Drawings of the icon side by side, and the time of each (0: still).
 var _drawings := 1
@@ -33,6 +41,8 @@ var _step := 0.0
 var _clock := 0.0
 var _drawing := 0
 var _sheet: Texture2D
+## Its panel's look, colored picked or not.
+var _look: StyleBoxFlat
 
 
 func _ready() -> void:
@@ -97,8 +107,17 @@ func _show_drawing() -> void:
 	icon_node.texture = cut
 
 
+func _dim() -> void:
+	var icon_node := get_node_or_null(icon) as CanvasItem
+	if icon_node != null:
+		icon_node.modulate.a = dimmed_alpha if dimmed else 1.0
+
+
+## Colors its panel, a flat one: its own, made once.
 func _paint() -> void:
-	var style := get_theme_stylebox(&"panel").duplicate() as StyleBox
-	if style is StyleBoxFlat:
-		(style as StyleBoxFlat).bg_color = picked_color if picked else normal_color
-	add_theme_stylebox_override(&"panel", style)
+	if _look == null:
+		_look = get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat
+		if _look == null:
+			return
+		add_theme_stylebox_override(&"panel", _look)
+	_look.bg_color = picked_color if picked else normal_color

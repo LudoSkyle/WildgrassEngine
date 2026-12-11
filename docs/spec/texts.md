@@ -378,8 +378,17 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.pc.name_phrase` | What would you like to name this Box? | `100043:10` |
 | `wg.pc.wallpaper_ask` | Choose the theme for {box}. | `9007:5` (`%<box>s` read as `{box}`) |
 | `wg.pc.remove_ask` | Remove {box}? | `9007:8` (`%<box>s` read as `{box}`) |
-| `wg.pc.keys` | A: Select  B: Quit | — |
-| `wg.pc.keys_moving` | A: OK  B: Cancel | — |
+| `wg.pc.keys` | Confirm: select  Cancel: quit | — |
+| `wg.pc.keys_moving` | Confirm: place  Cancel: stop | — |
+| `wg.pc.keys_marking` | Confirm: mark  Cancel: clear | — |
+| `wg.pc.selected_count` | What to do with {count} Pokémon? | `9007:2` (`%<count>d` read as `{count}`) |
+| `wg.pc.move_where_count` | Choose where to move {count} Pokémon. | `9007:10` (`%<count>d` read as `{count}`) |
+| `wg.pc.release_count_ask` | Do you want to release {count} Pokémon? | `9007:12` (`%<count>d` read as `{count}`) |
+| `wg.pc.view_pokemon` | Pokémon | — (Studio's views are pictures) |
+| `wg.pc.view_items` | Items | — |
+| `wg.pc.mode_one` | One at a time | — (Studio's ways of choosing are pictures) |
+| `wg.pc.mode_quick` | Quick | — |
+| `wg.pc.mode_grouped` | Grouped | — |
 
 **Title**
 
