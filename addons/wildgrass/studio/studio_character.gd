@@ -120,9 +120,9 @@ func set_surfing() -> void:
 ## The player onto the water ahead, surfing (`Wildgrass.ride.surf()`): its
 ## surf sheet on the bank, then its step. Where it cannot, the ride logs it.
 func enter_in_surfing_state() -> void:
-	var events: WgEventsService = _events.get_ref()
-	if events != null and events.ride != null and _is_player():
-		events.ride.surf()
+	var ride := _player_ride()
+	if ride != null:
+		ride.surf()
 
 
 ## Nothing: once the player stands on land, through the way its bump
@@ -414,9 +414,52 @@ func stop_path() -> void:
 		events.routes.stop_path(walker)
 
 
-## Nothing: the engine has no bike yet, the player never rides.
+## The reference's `cycling?`: the player rides a bike, the Acro Bike too.
+func cycling() -> bool:
+	var ride := _player_ride()
+	return ride != null and ride.riding()
+
+
+## The player gets on the bike (`Wildgrass.ride.ride(&"bike")`).
+func enter_in_cycling_state() -> void:
+	var ride := _player_ride()
+	if ride != null:
+		ride.ride(&"bike")
+
+
+## The player gets on the Acro Bike.
+func enter_in_acro_bike_state() -> void:
+	var ride := _player_ride()
+	if ride != null:
+		ride.ride(&"acro_bike")
+
+
+## The player gets off its bike, back on foot; refused while held on it.
 func leave_cycling_state() -> void:
-	pass
+	var ride := _player_ride()
+	if ride != null and ride.riding():
+		ride.get_off()
+
+
+func leave_acro_bike_state() -> void:
+	leave_cycling_state()
+
+
+## Before flying, an Escape Rope or Teleport: the player back on the
+## ground, no more held on its bike, which it keeps. Surfing ends where the
+## warp lands it.
+func fly_reset_attributes() -> void:
+	var ride := _player_ride()
+	if ride == null:
+		return
+	walker.level = 0
+	ride.held = false
+
+
+## The ride, when this character is the player; else null.
+func _player_ride() -> WgRideService:
+	var events: WgEventsService = _events.get_ref()
+	return events.ride if events != null and _is_player() else null
 
 
 ## Game pixels a Studio screen unit is: a cell is 32 of them.

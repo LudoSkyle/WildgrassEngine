@@ -959,3 +959,61 @@ as the reference names them; the import copies them with the walk's.
 Tests: `tests/studio/surfing_words_test.gd::test_the_map_plays_its_sounds_again`,
 `tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_surf_and_bike_sheets_for_the_rides`,
 `tests/studio/events_test.gd::test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s`
+
+### STU-085 Studio's bike words are the ride's, the player's alone
+
+`gp.cycling` holds while the player rides a bike, the Acro Bike too;
+`enter_in_cycling_state` and `enter_in_acro_bike_state` get it on them;
+`leave_cycling_state` and `leave_acro_bike_state` get it off, refused
+while held on it, silent on foot. On another character they do nothing.
+
+- **Given** an event, **when** a script gets it on the bike, **then** the
+  player stays on foot; `gp.enter_in_cycling_state()` gets the player on
+  the bike, `gp.cycling()` holds, `ge(4).cycling()` does not; leaving it,
+  on foot.
+- **Given** the player on the Acro Bike, **then** `gp.cycling()` holds,
+  and `leave_acro_bike_state` gets it off.
+- **Given** the player held on the bike, **when** a script leaves it,
+  **then** it stays on; released, it gets off.
+- **Given** the player on foot, or surfing, **when** a script leaves
+  the bike, **then** it stays as it is and nothing is logged.
+
+Tests: `tests/studio/bike_words_test.gd::test_the_player_gets_on_the_bike_and_off_it_another_character_never`,
+`tests/studio/bike_words_test.gd::test_the_acro_bike_is_cycling_too_and_left_as_the_bike`,
+`tests/studio/bike_words_test.gd::test_held_on_the_bike_the_player_stays_on_it`,
+`tests/studio/bike_words_test.gd::test_leaving_the_bike_on_foot_or_surfing_logs_nothing`
+
+### STU-086 Switches 23, 17, 76, 20, 21 and variables 23 to 25 are the engine's, named by the Studio configs
+
+The reference's switches 23 and 17 (on the bike, the Acro Bike) and 76
+(held on it) are the `ride` config's `bike_flags` and `held_flag`; 20 and
+21 (fly or dig out of the map) the `map` config's `fly_flag` and
+`dig_flag`, read by its `bike_condition`; variables 23 to 25 its
+`way_back_values` (RID-034, MAP-059, MAP-060). The layer gives them as
+config sources; the import writes them into `ride.json` and `map.json`:
+an imported game runs without the layer.
+
+- **Given** the layer installed, **then** the `ride` config's
+  `bike_condition` is `switch_20|switch_21`, its `bike_flags` 23 and 17,
+  its `held_flag` 76; the `map` config's flags 20 and 21, its way back
+  variables 23 to 25.
+- **Given** a game's `map.json` with its tile size, **when** the map
+  numbers are imported, **then** its tile size stays and the flags and
+  values are Studio's; `ride.json` likewise.
+
+Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
+`tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
+`tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
+
+### STU-089 Before flying or an Escape Rope, the player is back on the ground, no more held
+
+`fly_reset_attributes`, the reference's word before flying, an Escape
+Rope or Teleport, puts the player back on level 0 and releases its hold
+on the bike, which it keeps; surfing ends where the warp lands it. On
+another character it does nothing.
+
+- **Given** the player on a bridge, held on its bike, **when** an event
+  calls it on itself, **then** nothing changes; on the player, it is on
+  level 0, not held, still on its bike.
+
+Tests: `tests/studio/bike_words_test.gd::test_before_flying_the_player_is_back_on_the_ground_not_held_still_on_its_bike`

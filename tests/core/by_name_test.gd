@@ -44,6 +44,11 @@ const KEPT: Array[Array] = [
 		'facing = traveller.get(&"facing")',
 		"the traveller is any Node2D: a game's own player gives its facing"
 	],
+	[
+		"maps/maps.gd",
+		'var at: Variant = traveller.get(&"cell") if traveller != null else null',
+		"the traveller is any Node2D: a game's own player gives its cell"
+	],
 	# The items service and a catalog read alike, with no class in common.
 	[
 		"core/data/data_loader.gd",

@@ -80,13 +80,27 @@ const BATTLE := {
 ## The reference's surfing (feature 36): its common events 9 and 10 start
 ## and end it, 26 climbs a waterfall, 28 crosses a whirlpool; walking into
 ## water starts it too while switch 4 is on; rapids turn the player while
-## switch 54 is.
+## switch 54 is; a hole the player falls through runs 8. A bike is ridden
+## where one may fly or dig out (switches 20 and 21, `MAP`); switches 23
+## and 17 say the bike ridden, 76 the player held on it.
 const RIDE := {
 	"surf_event": 9,
 	"land_event": 10,
 	"water_events": {"waterfall": 26, "whirlpool": 28},
 	"surf_on_bump": "switch_4",
 	"current_turns": "switch_54",
+	"hole_event": 8,
+	"bike_condition": "switch_20|switch_21",
+	"bike_flags": {"bike": "switch_23", "acro_bike": "switch_17"},
+	"held_flag": "switch_76",
+}
+## The reference's warps out of a map (feature 36): switch 20 where one
+## flies out (outside), 21 where one digs out (inside); a warp from outside
+## inside keeps the way back in variables 23 to 25.
+const MAP := {
+	"fly_flag": "switch_20",
+	"dig_flag": "switch_21",
+	"way_back_values": ["variable_23", "variable_24", "variable_25"],
 }
 ## The reference's messages write 60 letters a second times their speed, 1
 ## to 3, the third at first.
@@ -591,6 +605,7 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"battle", func() -> Dictionary: return BATTLE.duplicate(true))
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
 	_config.add_source(&"ride", func() -> Dictionary: return RIDE.duplicate(true))
+	_config.add_source(&"map", func() -> Dictionary: return MAP.duplicate(true))
 	_keys_done = _StudioKeys.add_to_input_map()
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)
 	texts.language_of = engine_texts.reading_language

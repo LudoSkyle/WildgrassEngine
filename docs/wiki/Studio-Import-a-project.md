@@ -92,7 +92,7 @@ Rules:
 
 | Written | From Studio |
 |---|---|
-| each map's scene: its layers, passages, system tags, terrain tags, bridges, animated tiles, links to the maps beside it, music and ambience, zone, wild encounters, events | `Data/Studio/maps/`, `Data/Studio/maplinks/`, the Tiled maps, the map files' events |
+| each map's scene: its layers, passages, system tags, terrain tags, bridges, animated tiles, links to the maps beside it, music and ambience, zone (outside where it lets the player fly and warp out; `warp_out` off where it lets no one warp out), wild encounters, events | `Data/Studio/maps/`, `Data/Studio/maplinks/`, the Tiled maps, the map files' events |
 | the TileSet and its textures | Studio's tilesets, halved to 16 px |
 | common events | the project's common events |
 | emotions (`res://particles/`) | Studio's particles |
@@ -135,6 +135,10 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `water` | bool | the pond, the sea, under water, the four rapids, the waterfall and the whirlpool ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `water_event` | String | `waterfall`, `whirlpool` |
 | `current` | Vector2i | the four rapids: left, down, up, right |
+| `no_bike` | bool | tall grass, the swamp border, the deep swamp |
+| `slope` | Vector2i | the Mach Bike tag: down |
+| `cracks_to` | Vector2i | the cracked floor: the hole tag's tile |
+| `hole` | bool | the hole tag |
 | `floor` | int | 1 on a bridge's deck and its ramps |
 | `ramp` | bool | the height tags 2 to 6: where a walker climbs onto a deck |
 | `terrain_tag` | int | the terrain tag |
@@ -151,7 +155,10 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `battle` | `no_escape_flag`, `no_experience_flag`, `scaled_experience_flag`, `hard_experience_flag`, `no_catch_flag` | `switch_41`, `switch_42`, `switch_50`, `switch_40`, `switch_43` |
 | `battle` | `return_map_variable`, `return_x_variable`, `return_y_variable` | `variable_47`, `variable_48`, `variable_49` (set by the nurse's common event) |
 | `battle` | `defeat_common_event`, `night_condition` | 3, `switch_12` |
-| `ride` | `surf_on_bump`, `current_turns` | `switch_4` (walking into water surfs), `switch_54` (the rapids turn the player) |
+| `ride` | `surf_on_bump`, `current_turns`, `hole_event` | `switch_4` (walking into water surfs), `switch_54` (the rapids turn the player), 8 (falling through a hole) |
+| `ride` | `bike_flags`, `held_flag` | `switch_23` (on the bike), `switch_17` (on the Acro Bike), `switch_76` (held on it): read and set, they are the ride's |
+| `map` | `fly_flag`, `dig_flag` | `switch_20` (outside), `switch_21` (inside, warps allowed), set at each arrival; `ride`'s `bike_condition` is `switch_20\|switch_21` |
+| `map` | `way_back_values` | `variable_23`, `variable_24`, `variable_25`: a warp from outside inside keeps the map left's number and the player's cell on it, as the Escape Rope's and Dig's common events read them |
 | `battle` | `transition_variable` | `variable_31` (the transition into a battle) |
 | `battle` | `background_kept_condition` | `switch_49` (a warp keeps the background an event chose) |
 | `pokedex` | `condition` | `switch_100` |

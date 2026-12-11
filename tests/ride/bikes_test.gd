@@ -127,6 +127,58 @@ func test_a_warp_where_the_bike_condition_fails_gets_off_unless_held() -> void:
 	assert_bool(_ride.can_ride()).is_false()
 
 
+func test_the_bike_flags_say_the_bike_ridden_and_a_script_setting_them_rides_it() -> void:
+	_world.map({Vector2i(5, 5): T.LAKE})
+	_player(Vector2i(4, 5))
+	var rules := _ride.config()
+	rules.bike_flags = {"bike": "cycling", "acro_bike": "acro"}
+	var story := _world.story
+	var flags := func() -> Array: return [story.has(&"cycling"), story.has(&"acro")]
+	_ride.ride(&"bike")
+	assert_array(flags.call()).is_equal([true, false])
+	_ride.ride(&"acro_bike")
+	assert_array(flags.call()).is_equal([false, true])
+	# Off the bike not ridden: the ride stays.
+	story.clear_flag(&"cycling")
+	assert_str(_ride.mode).is_equal("acro_bike")
+	story.clear_flag(&"acro")
+	assert_str(_ride.mode).is_equal("")
+	story.set_flag(&"cycling")
+	assert_str(_ride.mode).is_equal("bike")
+	# Surfing, a bike flag set is refused, and turned off again.
+	_ride.restore({"mode": "surf"})
+	assert_array(flags.call()).is_equal([false, false])
+	story.set_flag(&"acro")
+	assert_array([_ride.mode, flags.call()]).is_equal([&"surf", [false, false]])
+
+
+func test_the_held_flag_is_held_and_keeps_the_player_on_its_bike() -> void:
+	_world.map()
+	_player(Vector2i(4, 5))
+	var rules := _ride.config()
+	rules.bike_flags = {"bike": "cycling"}
+	rules.held_flag = "held"
+	_ride.ride(&"bike")
+	_world.story.set_flag(&"held")
+	assert_bool(_ride.held).is_true()
+	# Off refused: the flag on again.
+	_world.story.clear_flag(&"cycling")
+	assert_array([_ride.mode, _world.story.has(&"cycling")]).is_equal([&"bike", true])
+	_ride.held = false
+	assert_bool(_world.story.has(&"held")).is_false()
+	_world.story.clear_flag(&"cycling")
+	assert_str(_ride.mode).is_equal("")
+
+
+func test_bike_flags_name_bikes_and_flags() -> void:
+	var rules := WgRideConfig.new()
+	var problems := rules.load_data(
+		{"bike_flags": {"bike": "cycling", "surf": "swimming", "acro_bike": ""}}, "ride"
+	)
+	assert_dict(rules.bike_flags).is_equal({"bike": "cycling"})
+	assert_int(problems.size()).is_equal(2)
+
+
 func test_a_walker_stepping_onto_a_slope_slides_down_it_facing_down() -> void:
 	_hill()
 	var player := _player(Vector2i(5, 6), UP)

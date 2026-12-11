@@ -132,6 +132,13 @@ const WATER_EVENTS: Dictionary[int, String] = {387: "waterfall", 445: "whirlpool
 const CURRENTS: Dictionary[int, Vector2i] = {
 	393: Vector2i.LEFT, 394: Vector2i.DOWN, 395: Vector2i.UP, 396: Vector2i.RIGHT
 }
+## The bikes (feature 36): the taller grass and both swamps no bike enters;
+## the Mach Bike's slope, its way down down; the cracked floor, turning
+## into the hole once stepped on, and the hole.
+const NO_BIKE: Array[int] = [390, 421, 422]
+const SLOPES: Dictionary[int, Vector2i] = {413: Vector2i.DOWN}
+const CRACKS: Dictionary[int, int] = {409: 410}
+const HOLE := 410
 ## A bridge's deck: crossed up and down, or left and right.
 const BRIDGES: Array[int] = [402, 404]
 ## The height tags; from height 2 up, a walker on them stands above the
@@ -158,6 +165,10 @@ const DATA: Dictionary[String, int] = {
 	"water": TYPE_BOOL,
 	"water_event": TYPE_STRING,
 	"current": TYPE_VECTOR2I,
+	"no_bike": TYPE_BOOL,
+	"slope": TYPE_VECTOR2I,
+	"cracks_to": TYPE_VECTOR2I,
+	"hole": TYPE_BOOL,
 }
 
 ## Problems met, each a line: a map or a tileset missing, a layer unread.
@@ -304,6 +315,7 @@ func import_map(symbol: String) -> bool:
 	root.size = Vector2i(width, height)
 	root.zone = records.zone_of(int(record.get("id", 0)))
 	root.outside = records.outside_of(int(record.get("id", 0)))
+	root.warp_out = not records.no_warp_of(int(record.get("id", 0)))
 	root.links = records.links_of(symbol, int(record.get("id", 0)))
 	_set_sounds(root, symbol, record)
 	# The entities of neighbouring maps sort together, as Studio draws its
@@ -654,11 +666,16 @@ func _tiles_in(source: TileSetAtlasSource) -> Array[int]:
 
 
 func _tile(source: TileSetAtlasSource, index: int) -> TileData:
-	var columns := source.get_atlas_grid_size().x
-	var coords := Vector2i(index % columns, index / columns)
+	var coords := _coords(source, index)
 	if not source.has_tile(coords):
 		source.create_tile(coords)
 	return source.get_tile_data(coords, 0)
+
+
+## The atlas coordinates of tile `index` of `source`, row by row.
+static func _coords(source: TileSetAtlasSource, index: int) -> Vector2i:
+	var columns := source.get_atlas_grid_size().x
+	return Vector2i(index % columns, index / columns)
 
 
 func _make_passages(source: TileSetAtlasSource) -> void:
@@ -744,6 +761,16 @@ func _make_tags(source: TileSetAtlasSource) -> void:
 			data.set_custom_data("water_event", WATER_EVENTS[tag])
 		if CURRENTS.has(tag):
 			data.set_custom_data("current", CURRENTS[tag])
+		if tag in NO_BIKE:
+			data.set_custom_data("no_bike", true)
+		if SLOPES.has(tag):
+			data.set_custom_data("slope", SLOPES[tag])
+		if CRACKS.has(tag):
+			data.set_custom_data(
+				"cracks_to", _coords(source, CRACKS[tag] - TAG_BASE) - _coords(source, index)
+			)
+		if tag == HOLE:
+			data.set_custom_data("hole", true)
 		# A bridge's deck is a floor above the ground; a height from 2 up is
 		# the ramp to it: a walker steps onto the deck from there, and off it
 		# back there, as in Studio.
