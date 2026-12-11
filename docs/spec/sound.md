@@ -490,22 +490,31 @@ added. No sound design writes no config.
 Tests: `tests/studio/data_import_test.gd::test_the_sound_design_s_files_copied_into_the_game_unless_it_has_its_own`,
 `tests/studio/data_import_test.gd::test_no_sound_design_writes_no_audio_config`
 
-### SND-040 Each sound the import copies is written decoded when it is in MS ADPCM
+### SND-040 Each sound the import copies is written decoded when it is in MS ADPCM, plain when its header is extensible
 
-Copied once; written again when an older import left it undecoded. A
-broken one is not written; another codec Godot does not read (IMA ADPCM,
-µ-law, A-law, a WAV with an extensible header) is left out and said. The sound design's, the cries, the maps', their
-events' and routes', and the particles' sounds alike.
+Copied once; written again when an older import left it as it was. A WAV
+whose extensible header holds PCM or float is written with a plain
+header, its samples the same. A broken one is not written; another codec
+Godot does not read (IMA ADPCM, µ-law, A-law, an extensible header holding
+another) is left out and said. The sound design's, the cries, the maps',
+their events' and routes', and the particles' sounds alike.
 
 - **Given** a Studio effect in MS ADPCM, **when** it is imported, **then**
   the game's copy is 16-bit PCM; imported again, it is not written again;
   an undecoded copy left by an older import, it is written decoded.
 - **Given** Studio's buzzer in IMA ADPCM, **when** the sound design is
   imported, **then** it is not copied, and said once; a WAV in µ-law,
-  A-law or with an extensible header is not played either.
+  A-law, or with an extensible header holding µ-law or too short to say,
+  is not played either.
+- **Given** a WAV whose extensible header holds PCM, a `fact` chunk before
+  its samples, **when** it is written, **then** a plain PCM header, the
+  same rate and size, its samples, which Godot reads; written again, not;
+  a copy an older import left as it was, written again plain. Float stays
+  float.
 
 Tests: `tests/studio/sounds_test.gd::test_a_wav_in_ms_adpcm_is_written_decoded_once_and_a_copy_left_undecoded_written_again`,
 `tests/studio/sounds_test.gd::test_godot_plays_oggs_mp3s_and_the_wavs_it_reads_or_the_import_decodes`,
+`tests/studio/sounds_test.gd::test_a_wav_with_an_extensible_header_is_written_plain_once_and_a_copy_left_written_again`,
 `tests/studio/sounds_test.gd::test_another_sound_is_copied_as_it_is_once`,
 `tests/studio/sounds_test.gd::test_a_broken_wav_in_ms_adpcm_is_not_written`,
 `tests/studio/sounds_test.gd::test_the_sound_design_and_cries_are_written_decoded_and_decoded_again_on_a_new_import`,

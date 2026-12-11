@@ -58,16 +58,30 @@ Tests: `tests/studio/layer_test.gd::test_installed_once_only`
 
 ### STU-005 The layer's public classes are all in its own folder
 
-Nineteen classes, from `WgStudioBagScreen` to `WgStudioSummaryScreen`, and
-no other global class has its file there.
+Twenty-five classes, from `WgStudioBagScreen` to
+`WgStudioTrainerCardScreen`, and no other global class has its file there.
 
 - **Given** the project's global classes, **when** those whose file is in
-  the layer's folder are listed, **then** they are exactly the nineteen.
+  the layer's folder are listed, **then** they are exactly the twenty-five.
 
 Tests: `tests/studio/module_test.gd::test_the_layer_declares_exactly_its_public_classes_in_its_folder`
 
 Why: Studio is a module added to the engine, and deleting its folder
 must leave an engine that works. Chosen by Ludovic, 2026-12-08.
+
+### STU-093 No engine file outside the layer names it or one of its classes
+
+So deleting `addons/wildgrass/studio/` leaves an engine that runs: no
+script, scene or resource of the engine loads a path of the layer's or
+names a class of it, comments aside.
+
+- **Given** every `.gd`, `.tscn` and `.tres` under `addons/wildgrass/`
+  outside the layer, **when** their lines are read, **then** none names
+  `addons/wildgrass/studio` or one of the layer's twenty-five classes.
+
+Tests: `tests/studio/module_test.gd::test_no_engine_file_outside_the_layer_names_it_or_one_of_its_classes`
+
+Why: Chosen by Ludovic, 2026-12-08 (STU-005).
 
 ### STU-006 Nothing in the layer is called by name but the places kept, each with its reason
 
@@ -167,6 +181,12 @@ Tests: `tests/studio/keys_test.gd::test_a_key_already_there_is_one_on_the_same_s
 
 ### STU-015 Studio's keys are added to Godot's input map once and taken back as they were
 
+Uninstalling takes back what the layer gave Godot and the story: its
+translations, the script context it named, its keys and the gender
+switch it held. The configs, data sources and hooks it gave the services
+stay until the services are built again: the movement config still
+names `menu`.
+
 - **Given** the input map, **when** Studio's keys are added, **then** the
   `menu` action exists with V, the menu key, the keypad's 3 and Escape,
   and C accepts; added again,
@@ -174,7 +194,7 @@ Tests: `tests/studio/keys_test.gd::test_a_key_already_there_is_one_on_the_same_s
 - **Given** a Studio project, **then** the movement's menu, run, shortcut
   and interact actions are `menu`, `ui_cancel`, `ui_focus_prev` and
   `ui_accept`; after the layer is uninstalled, `menu` is gone and V no
-  longer is `ui_focus_next`.
+  longer is `ui_focus_next`, while the movement's menu is still `menu`.
 
 Tests: `tests/studio/keys_test.gd::test_added_to_godot_s_input_map_then_taken_back_as_it_was`,
 `tests/studio/layer_test.gd::test_studio_s_keys_and_its_map_s_menu_and_run_then_taken_back`
@@ -194,16 +214,22 @@ Tests: `tests/studio/keys_test.gd::test_written_into_a_project_s_input_settings_
 
 A label in another language reads Studio's texts in that language; a
 language Studio names another way is mapped in `config/studio.json`; a
-key Studio has no line for reads as its key.
+key Studio has no line for reads as its key. A game's own text for a key,
+given to Godot before the layer (as a project's translations are), wins
+in the languages it gives.
 
 - **Given** the bag's line "BAG/Sac/バッグ", **when** the menu's bag is
   labelled in English, French and Japanese, **then** it says "BAG", "Sac",
   "バッグ"; uninstalled, it says its key.
 - **Given** English, **when** Bulbasaur's text is labelled in French,
   **then** it says "Bulbizarre".
+- **Given** the game's English "Satchel" for the menu's bag, **when** it
+  is labelled, **then** "Satchel" in English, the Pokédex Studio's
+  "POKÉDEX", and in French Studio's "Sac".
 
 Tests: `tests/studio/layer_test.gd::test_the_engine_s_labels_say_studio_s_words_until_uninstalled`,
-`tests/studio/layer_test.gd::test_a_label_in_another_language_reads_studio_s_texts_in_it`
+`tests/studio/layer_test.gd::test_a_label_in_another_language_reads_studio_s_texts_in_it`,
+`tests/studio/game_words_test.gd::test_a_game_s_own_text_for_a_key_wins_over_studio_s_line_in_its_language`
 
 ### STU-018 A Studio text is given in a language when its cell there is not empty
 
@@ -476,11 +502,12 @@ Tests: `tests/studio/messages_test.gd::test_big_text_is_its_font_1_s_size_to_the
 
 Tests: `tests/studio/messages_test.gd::test_studio_s_speed_is_its_letters_a_second_none_the_player_s_again`
 
-### STU-045 The translation file holds the keys and takes the words as written
+### STU-045 The translation file holds every key and nothing else, and takes the words as written
 
-- **Given** two keys written, **when** the file is made, **then** its
-  header is keys, en, fr, its rows begin with the keys, and Godot imports
-  it with no unescaping.
+- **Given** two keys written and a message with a name inline, **when**
+  the file is made, **then** its header is keys, en, fr, then one row per
+  key in order and nothing else, each with its words in both languages,
+  and Godot imports it with no unescaping.
 
 Tests: `tests/studio/messages_test.gd::test_the_translation_file_holds_every_key_and_takes_the_words_as_written`
 
@@ -580,6 +607,26 @@ Tests: `tests/studio/script_context_message_window_test.gd::test_with_no_dialogu
   `reset_message_font` after it changes nothing and reports nothing.
 
 Tests: `tests/studio/script_context_message_font_test.gd::test_the_window_s_font_given_again_is_the_last_reset_alone_changes_nothing`
+
+
+### STU-092 Change Save Access and Change Menu Access are the scripts' `game_system.save_disabled` and `menu_disabled`
+
+134 and 135 forbid with 0, allow with 1. `save_disabled` is the story
+flag `save_disabled`; `menu_disabled` is the menu's `enabled`, read back
+the same way. With no events, nothing changes and both read false.
+
+- **Given** 134 and 135 with 0 then 1, **when** built, **then** scripts
+  setting `save_disabled` and `menu_disabled` true then false, nothing
+  kept raw.
+- **Given** both set true by a script, **then** the flag is set and the
+  menu shut, and a condition reads both back; set false, both are gone.
+
+Tests: `tests/studio/events_test.gd::test_save_and_menu_access_are_the_scripts_game_system_words`,
+`tests/studio/script_context_game_system_test.gd::test_save_and_menu_access_the_flag_and_the_menu_read_back`
+
+Why: the reference saves `menu_disabled` with the game; here the menu's
+lock belongs to the scene and opens again at a new game, a load and the
+title (MNU-002). Save's lock is a story flag, saved, as the reference's.
 
 ## Items
 
@@ -823,13 +870,15 @@ Tests: `tests/studio/script_context_test.gd::test_text_variables_fill_messages_u
 ### STU-075 `choice` asks with the next message into its variable; `ext_text` reads a dialog line by its key
 
 A choice's value is its place from 1; Studio's colour codes are stripped
-and reported; a line with no key stays `{text:file:line}`.
+and reported; a line with no key is that line of Studio's texts, in the
+language shown, or `{text:file:line}` without the layer.
 
 - **Given** `choice(26, -1, …)` then "Where?", **when** cancel, down and
   accept are pressed, **then** the choices showed with "Where?" and
   variable 26 is 2.
 - **Given** `ext_text(3, 147)` with the key `dialogs.3.147`, **then**
-  "South"; `ext_text(3, 148)` with none, `{text:3:148}`.
+  "South"; `ext_text(3, 148)` with none, `{text:3:148}`; with the layer
+  and Studio's line 148 "North/Nord", "North", and "Nord" in French.
 
 Tests: `tests/studio/script_context_test.gd::test_a_choice_asked_by_the_next_message_into_its_variable`,
 `tests/studio/script_context_test.gd::test_ext_text_reads_studio_s_own_text_when_the_game_has_no_key`

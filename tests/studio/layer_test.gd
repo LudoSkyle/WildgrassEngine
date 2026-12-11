@@ -278,7 +278,6 @@ func test_the_engine_s_labels_say_studio_s_words_until_uninstalled() -> void:
 		"en,fr,kana\nPOKÉMON,Pokémon,x\nPOKÉDEX,Pokédex,x\nBAG,Sac,バッグ\n"
 	)
 	_world.sandbox.write_json("config/studio.json", {"columns": {"ja": "kana"}})
-	# A game's own text for a key wins over Studio's line: none here.
 	TranslationServer.clear()
 	_studio = StudioProject.install(_world)
 	assert_str(_world.texts.label("wg.menu.bag")).is_equal("BAG")
@@ -769,6 +768,8 @@ func test_studio_s_keys_and_its_map_s_menu_and_run_then_taken_back() -> void:
 	_studio = null
 	assert_bool(InputMap.has_action("menu")).is_false()
 	assert_bool(InputMap.event_is_action(v, "ui_focus_next", true)).is_false()
+	var kept := _world.config.get_config(&"movement") as WgMovementConfig
+	assert_str(kept.actions["menu"]).is_equal("menu")
 
 
 func test_studio_s_berry_trees_sheets_are_its_characters() -> void:

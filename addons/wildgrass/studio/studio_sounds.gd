@@ -85,41 +85,49 @@ static func design_file(data: String, design_name: String) -> String:
 
 ## Whether the game plays Studio's sound `source` once written into it: an
 ## Ogg, an MP3 or a WAV, unless that WAV's codec is one Godot does not read
-## and the import does not decode.
+## and the import does not decode. An extensible header is played when it
+## holds PCM or float.
 static func is_played(source: String) -> bool:
 	var format := source.get_extension().to_lower()
 	if format != "wav":
 		return format in PLAYED_FORMATS
 	var codec := _WavDecoder.codec_of(source)
+	if codec == _WavDecoder.EXTENSIBLE:
+		return _WavDecoder.codec_of(source, true) in [_WavDecoder.PCM, _WavDecoder.FLOAT]
 	return codec == -1 or codec in _WavDecoder.PLAYED
 
 
 ## Whether Studio's sound `source` is a WAV Godot cannot read, which the
-## import decodes (Microsoft ADPCM).
+## import writes again: decoded (Microsoft ADPCM), or its header written
+## plain (an extensible one holding PCM or float).
 static func is_decoded(source: String) -> bool:
-	return (
-		source.get_extension().to_lower() == "wav"
-		and _WavDecoder.codec_of(source) == _WavDecoder.MS_ADPCM
-	)
+	if source.get_extension().to_lower() != "wav":
+		return false
+	var codec := _WavDecoder.codec_of(source)
+	return codec == _WavDecoder.MS_ADPCM or (codec == _WavDecoder.EXTENSIBLE and is_played(source))
 
 
 ## Writes Studio's sound `source` into the game at `target` as Godot plays
-## it: copied, or decoded to 16-bit PCM (`is_decoded`). Unless it is there
-## already: newer than `source`, and not a copy an older import left
-## undecoded. OK if written, ERR_ALREADY_EXISTS if there already.
+## it: copied, decoded to 16-bit PCM or its header written plain
+## (`is_decoded`). Unless it is there already: newer than `source`, and not
+## a copy an older import left as it was. OK if written, ERR_ALREADY_EXISTS
+## if there already.
 static func write(source: String, target: String) -> Error:
 	var path := ProjectSettings.globalize_path(target)
 	var decoded := is_decoded(source)
 	if (
 		FileAccess.file_exists(path)
 		and FileAccess.get_modified_time(path) >= FileAccess.get_modified_time(source)
-		and not (decoded and _WavDecoder.codec_of(path) == _WavDecoder.MS_ADPCM)
+		and not (decoded and _WavDecoder.codec_of(path) == _WavDecoder.codec_of(source))
 	):
 		return ERR_ALREADY_EXISTS
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	if not decoded:
 		return DirAccess.copy_absolute(source, path)
-	var pcm := _WavDecoder.to_pcm(FileAccess.get_file_as_bytes(source))
+	var bytes := FileAccess.get_file_as_bytes(source)
+	var pcm := _WavDecoder.to_pcm(bytes)
+	if pcm.is_empty():
+		pcm = _WavDecoder.to_plain(bytes)
 	if pcm.is_empty():
 		return ERR_FILE_CORRUPT
 	var file := FileAccess.open(path, FileAccess.WRITE)

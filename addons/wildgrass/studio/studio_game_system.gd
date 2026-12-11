@@ -19,6 +19,31 @@ var windowskin_name: Variant:
 		if events != null:
 			events.message_style = str(skin) if skin != null else ""
 
+## Save kept out of the menu (`save_disabled = true`, Change Save Access):
+## the story flag `save_disabled`, saved with the game.
+var save_disabled: bool:
+	get:
+		var events: WgEventsService = _events.get_ref()
+		return events != null and events.story.has(&"save_disabled")
+	set(disabled):
+		var events: WgEventsService = _events.get_ref()
+		if events == null:
+			return
+		if disabled:
+			events.story.set_flag(&"save_disabled")
+		else:
+			events.story.clear_flag(&"save_disabled")
+## The menu kept shut (`menu_disabled = true`, Change Menu Access): the
+## menu's `enabled`, open again at a new game, a game loaded and the title.
+var menu_disabled: bool:
+	get:
+		var events: WgEventsService = _events.get_ref()
+		return events != null and events.menu != null and not events.menu.enabled
+	set(disabled):
+		var events: WgEventsService = _events.get_ref()
+		if events != null and events.menu != null:
+			events.menu.enabled = not disabled
+
 var _events: WeakRef
 
 

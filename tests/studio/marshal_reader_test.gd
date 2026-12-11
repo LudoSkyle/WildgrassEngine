@@ -53,6 +53,7 @@ func test_an_object_is_a_dictionary_of_its_class_and_fields_a_hash_keeps_its_key
 	var read: Dictionary = _round_trip(events)
 	assert_dict(read[3]).is_equal(event)
 	assert_bool(read.has(7)).is_true()
+	assert_object(read[7]).is_null()
 
 
 func test_an_object_met_twice_is_the_same_dictionary() -> void:

@@ -31,7 +31,7 @@ Rules:
 | Messages and choices of the events | `res://maps/dialogs.csv` | a translation file (`dialogs.<lang>.translation`) |
 | Common events | `res://common_events/<number>.tres` | `WgCommonEvent` |
 | Character sheets, pictures, transitions | `res://graphics/characters/`, `res://graphics/pictures/`… | PNG |
-| Music, ambiences, jingles, effects | `res://audio/music/`, `ambience/`, `jingles/`, `effects/` | as Studio has them |
+| Music, ambiences, jingles, effects | `res://audio/music/`, `ambience/`, `jingles/`, `effects/` | as Studio has them; a WAV Godot cannot read written so it can (Microsoft ADPCM decoded, an extensible header holding PCM or float written plain), another left out and said |
 | Emotions | `res://particles/`, `res://graphics/particles/`, `res://audio/effects/particles/` | `WgParticle` |
 | Studio's fonts, windowskins, screen pictures | `res://fonts/`, `res://graphics/windowskins/`, `res://graphics/interface/` | TTF, PNG |
 | Configs | `res://config/*.json` | see [What each command writes](#what-each-command-writes) |
@@ -236,7 +236,7 @@ if studio != null and studio.is_installed():
 | `installed` | true once installed |
 | `config_file(name)` | `Data/configs/<name>.json` as a Dictionary, `{}` if missing |
 | `texts.line(file, line)`, `texts.file_lines(file)`, `texts.cells(file, line)` | Studio's text files, in the language shown, each language's cell |
-| `install(services)`, `uninstall()` | done by the engine; `uninstall()` takes back the translations, keys and script context it added |
+| `install(services)`, `uninstall()` | done by the engine; `uninstall()` takes back the translations, keys, script context and gender switch it added; the configs, data sources and hooks stay until the services are built again |
 
 ## See also
 

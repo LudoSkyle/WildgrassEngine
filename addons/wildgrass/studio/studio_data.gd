@@ -259,7 +259,7 @@ func write_audio_config() -> String:
 			if not own.has(role):
 				sounds[role] = found[role]
 				continue
-			# Its own kept, but a copy left in MS ADPCM written again decoded.
+			# Its own kept, but a copy left as Godot cannot read it written again.
 			var name := str(found[role]["name"])
 			var target := game.resolve(
 				&"audio", folders[SOUND_FOLDERS[str(found[role]["kind"])]] + "/" + name

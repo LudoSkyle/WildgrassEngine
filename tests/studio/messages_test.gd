@@ -290,10 +290,20 @@ func test_the_translation_file_holds_every_key_and_takes_the_words_as_written() 
 	assert_bool(_messages.write_translations(path)).is_true()
 	var file := FileAccess.open(path, FileAccess.READ)
 	assert_array(Array(file.get_csv_line())).is_equal(["keys", "en", "fr"])
-	assert_array(Array(file.get_csv_line()).slice(0, 2)).is_equal(
+	var rows: Array[PackedStringArray] = []
+	while file.get_position() < file.get_length():
+		rows.append(file.get_csv_line())
+	# Every key once, in order, and nothing else: the inline name makes none.
+	(
+		assert_array(rows.map(func(row: PackedStringArray) -> String: return row[0]))
+		. is_equal(["dialogs.3.0", "dialogs.100011.1"])
+	)
+	assert_array(Array(rows[0]).slice(0, 2)).is_equal(
 		["dialogs.3.0", "[speaker=Ann][speaker_color=#ff0000]Hi [color=#ff0000]there[/color]."]
 	)
-	assert_str(file.get_csv_line()[0]).is_equal("dialogs.100011.1")
+	assert_array(Array(rows[1])).is_equal(
+		["dialogs.100011.1", "[color=#ff0000]No[/color]", "[color=#ff0000]Non[/color]"]
+	)
 	var settings := ConfigFile.new()
 	settings.load(path + ".import")
 	(

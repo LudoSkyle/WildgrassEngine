@@ -103,8 +103,10 @@ line 3 pixels too high on Studio's own picture.
 - **Given** "Bag", **when** shadowed, **then** two copies behind it at (1,
   0) and (0, 1) in the shadow's colour, the label's own shadow not grown;
   resized or written again, they follow.
+- **Given** Studio's text theme, **then** the diagonal (1, 1) is Godot's
+  own shadow, for labels and rich texts, in the shadow's colour.
 
-Tests: `tests/studio/look_test.gd::test_a_text_s_shadow_is_drawn_right_down_and_both_as_studio_s_never_grown`
+Tests: `tests/studio/text_shadow_look_test.gd::test_a_text_s_shadow_is_drawn_right_down_and_both_as_studio_s_never_grown`
 
 ### SLK-009 A rich text's shadow follows its words, its letters shown and its scroll, with no fade of its own
 
@@ -112,7 +114,7 @@ Tests: `tests/studio/look_test.gd::test_a_text_s_shadow_is_drawn_right_down_and_
   copies are not faded themselves; given five letters shown and a scroll of
   16, the copy shows as much.
 
-Tests: `tests/studio/look_test.gd::test_a_rich_text_s_shadow_follows_its_words_its_letters_shown_and_its_scroll`
+Tests: `tests/studio/text_shadow_look_test.gd::test_a_rich_text_s_shadow_follows_its_words_its_letters_shown_and_its_scroll`
 
 ## Measuring a text
 
@@ -231,18 +233,20 @@ Tests: `tests/studio/look_test.gd::test_a_skin_no_frame_names_dresses_the_box_s_
 ### SLK-021 An inset stands at the frame's corner as a city's picture, the text beside it
 
 - **Given** a 60 by 32 picture, **when** a message shows it at the bottom or
-  the top, **then** it stands 16 and 8 inside the frame and the text starts
-  62 in; the next message hides it.
+  the top, **then** it stands 16 and 8 inside the frame and the text and
+  both its shadow copies start 62 in; the next message hides it and gives
+  them their margin back.
 
 Tests: `tests/studio/look_test.gd::test_an_inset_stands_at_the_frame_s_corner_as_a_city_s_picture`
 
 ### SLK-022 A portrait given an x stands on the screen's bottom, behind the box
 
-Centred on its x; a negative x counts from the right.
+Centred on its x; a negative x counts from the right. Every portrait is
+drawn behind the frame and the speaker's window.
 
 - **Given** a face 169 wide at 160, **when** it shows, **then** its left at
   76, its bottom the screen's; given 30 wide at −50, its centre 50 from the
-  right.
+  right; both before the frame and the speaker's window, on their layer.
 - **Given** no x, **then** it stands on the frame.
 
 Tests: `tests/studio/look_test.gd::test_a_portrait_given_an_x_stands_on_the_screen_s_bottom_behind_the_box`

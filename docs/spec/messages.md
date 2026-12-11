@@ -348,13 +348,18 @@ Tests: `tests/dialogue/message_extras_test.gd::test_a_message_asking_the_money_s
 ### MSG-031 As a conversation opens the box, the text and what is beside the frame fade in, the frame drawn at once
 
 The speaker, the portraits (their opacity kept), the inset and the money
-fade in; the next messages of the conversation show at once.
+fade in; the choices, the number asked and the waiting arrow show at once;
+the next messages of the conversation show at once.
 
 - **Given** a fade-in of 0.2 seconds, **when** a message with a speaker
   opens the box, **then** after 0.05 the frame is drawn and the text and
   speaker are a quarter drawn.
+- **Given** the same fade, **when** a question or a number opens the box,
+  **then** after 0.05 the text is a quarter drawn, the choices, the arrow
+  and the number whole.
 
 Tests: `tests/dialogue/box_fades_test.gd::test_the_text_and_the_windows_beside_the_frame_appear_the_frame_at_once`,
+`tests/dialogue/box_fades_test.gd::test_the_choices_the_number_and_the_arrow_show_at_once`,
 `tests/dialogue/box_fades_test.gd::test_every_portrait_fades_in_its_opacity_kept`,
 `tests/dialogue/message_extras_test.gd::test_the_money_fades_in_with_the_text`
 

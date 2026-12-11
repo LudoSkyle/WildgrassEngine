@@ -66,8 +66,11 @@ static func at(command: WgEventCommand, indent: int) -> WgEventCommand:
 
 ## An event numbered `number` on `cell` of the map shown, `shown` giving it a
 ## sheet on each page.
-func _event(cell: Vector2i, pages: Array[WgEventPage], shown := true, number := 1) -> WgEvent:
+func _event(
+	cell: Vector2i, pages: Array[WgEventPage], shown := true, number := 1, blocker := false
+) -> WgEvent:
 	var event := WgEvent.new()
+	event.invisible_blocker = blocker
 	event.name = "Event%d" % number
 	event.event_id = number
 	event.walkers = _world.walkers
@@ -148,10 +151,14 @@ func test_no_page_hides_it_it_neither_blocks_nor_starts_but_stays() -> void:
 func test_it_blocks_when_it_shows_and_is_not_through() -> void:
 	_event(Vector2i(5, 4), [page()], true, 1)
 	_event(Vector2i(6, 4), [page([], {"through": true})], true, 2)
-	_event(Vector2i(7, 4), [page()], false, 3)
+	var bare := _event(Vector2i(7, 4), [page()], false, 3)
+	# An invisible blocker blocks with nothing shown, faced, not stepped on.
+	var blocker := _event(Vector2i(8, 4), [page()], false, 4, true)
 	assert_object(_world.walkers.at(Vector2i(5, 4))).is_not_null()
 	assert_object(_world.walkers.at(Vector2i(6, 4))).is_null()
 	assert_object(_world.walkers.at(Vector2i(7, 4))).is_null()
+	assert_object(_world.walkers.at(Vector2i(8, 4))).is_same(blocker)
+	assert_array([bare.is_stepped_on(), blocker.is_stepped_on()]).is_equal([true, false])
 
 
 func test_the_action_key_starts_the_event_faced_which_turns_to_the_player_then_back() -> void:
