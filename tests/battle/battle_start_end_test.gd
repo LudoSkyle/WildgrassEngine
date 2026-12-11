@@ -19,6 +19,8 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	# The handler keeps the battles it was given: let them go.
+	_world.hooks.remove(&"blacked_out", &"test")
 	_world.root.free()
 	_world.cleanup()
 

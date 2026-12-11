@@ -488,7 +488,7 @@ Tests: `tests/ride/bikes_test.gd::test_walking_onto_a_cracked_floor_makes_a_hole
 `tests/ride/bikes_test.gd::test_a_player_held_cracks_nothing_and_no_event_no_fall`,
 `tests/ride/bikes_test.gd::test_turn_tile_turns_the_top_tile_setting_the_data_only`
 
-### RID-034 Blacking out gets the player off its bike, held or not
+### RID-035 Blacking out gets the player off its bike, held or not
 
 On the `blacked_out` hook (BTL-105), the ride gets the player off the
 bike or the Acro Bike, even held on it, its hold kept, as the
