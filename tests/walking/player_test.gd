@@ -103,6 +103,26 @@ func test_the_run_action_runs() -> void:
 	assert_bool(walker.is_running).is_true()
 
 
+func test_a_step_the_step_taken_hook_takes_is_not_walked() -> void:
+	_field()
+	var walker: WgWalker = await _player(&"field", &"Spawn")
+	var asked: Array = []
+	_world.hooks.add(
+		&"step_taken",
+		&"test",
+		func(taken: bool, who: WgWalker, direction: Vector2i) -> bool:
+			asked.append([who, direction])
+			return taken or asked.size() == 1
+	)
+	Input.action_press("ui_right")
+	walker.advance(0.12)
+	assert_bool(walker.is_moving).is_false()
+	assert_array(asked).is_equal([[walker, Vector2i.RIGHT]])
+	walker.advance(0.01)
+	assert_bool(walker.is_moving).is_true()
+	_world.hooks.remove(&"step_taken", &"test")
+
+
 func test_with_auto_run_walking_runs_the_run_action_not_held() -> void:
 	_field()
 	var walker: WgWalker = await _player(&"field", &"Spawn")

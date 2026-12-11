@@ -275,6 +275,17 @@ them through their existing hooks.
   config's `hole_event`).
 - **The Acro Bike**: the wheelie, the hops, the rails (tile data `rail`, an
   axis, above the ground) and the hop spots (`hop`), as the reference's.
+  Its B is the movement's `run` action. The ride config's
+  `wheelie_seconds` (0.4, the player held still while it rears up or
+  comes down), `hop_wait` (35 frames), `hop_every` (5 frames) and
+  `hop_seconds` (12, 14, 16 frames by the cells hopped). Hops in place run
+  in the ride's frame; a hop a way pressed goes through a filter hook
+  `step_taken` the player's input asks before each step, so walking does
+  not know the ride. A hop lands through `WgWalker.jump_by`, onto a solid
+  hop spot too. The hold on a hop spot (and on a rail) is derived, not
+  saved: `holding()` is `held` or the spot, and the `held_flag` says it.
+  The look's states `wheelie_start` (its four drawings played) and
+  `wheelie`.
 
 ### The Studio layer
 

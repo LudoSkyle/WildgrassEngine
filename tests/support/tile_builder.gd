@@ -57,6 +57,8 @@ const CRACKED := Vector2i(7, 3)
 const HOLE := Vector2i(8, 3)
 ## A slope, its way down down.
 const SLOPE := Vector2i(9, 3)
+## An Acro Bike hop spot (`hop`), solid as the reference's: hopped onto.
+const HOP := Vector2i(0, 4)
 ## 3×3, centred on its cell; blocks its two lower rows.
 const TREE := Vector2i(0, 1)
 
@@ -94,14 +96,15 @@ static func tile_set(size := 16) -> TileSet:
 		["no_bike", TYPE_BOOL],
 		["slope", TYPE_VECTOR2I],
 		["cracks_to", TYPE_VECTOR2I],
-		["hole", TYPE_BOOL]
+		["hole", TYPE_BOOL],
+		["hop", TYPE_BOOL]
 	]:
 		tiles.add_custom_data_layer()
 		tiles.set_custom_data_layer_name(tiles.get_custom_data_layers_count() - 1, data[0])
 		tiles.set_custom_data_layer_type(tiles.get_custom_data_layers_count() - 1, data[1])
 	var source := TileSetAtlasSource.new()
 	source.texture = ImageTexture.create_from_image(
-		Image.create(size * 10, size * 4, false, Image.FORMAT_RGBA8)
+		Image.create(size * 10, size * 5, false, Image.FORMAT_RGBA8)
 	)
 	source.texture_region_size = Vector2i(size, size)
 	for coords: Vector2i in [
@@ -135,7 +138,8 @@ static func tile_set(size := 16) -> TileSet:
 		MUD,
 		CRACKED,
 		HOLE,
-		SLOPE
+		SLOPE,
+		HOP
 	]:
 		source.create_tile(coords)
 	source.create_tile(TREE, Vector2i(3, 3))
@@ -150,6 +154,7 @@ static func tile_set(size := 16) -> TileSet:
 	_polygon(source, WALL, 0, FULL, k)
 	_polygon(source, WATER, 0, FULL, k)
 	_polygon(source, LEDGE, 0, FULL, k)
+	_polygon(source, HOP, 0, FULL, k)
 	_polygon(source, COUNTER, 0, FULL, k)
 	_polygon(source, SHELF, 0, FULL, k)
 	_polygon(
@@ -206,6 +211,7 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, MUD, "no_bike", true)
 	_data(source, CRACKED, "cracks_to", HOLE - CRACKED)
 	_data(source, HOLE, "hole", true)
+	_data(source, HOP, "hop", true)
 	_data(source, SLOPE, "slope", Vector2i.DOWN)
 	_data(source, TUFT, "front_source", 1)
 	_data(source, TUFT, "rustle", [TUFT_PARTING, TUFT_PARTED, TUFT_PARTED, TUFT_PARTING])

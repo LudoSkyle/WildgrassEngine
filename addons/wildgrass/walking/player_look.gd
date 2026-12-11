@@ -5,16 +5,24 @@
 class_name WgPlayerLook
 extends Resource
 
+## A state with no sheet shows the one it falls back on.
+const FALLBACKS: Dictionary[StringName, StringName] = {
+	&"wheelie_start": &"wheelie", &"wheelie": &"acro_bike"
+}
+
 @export var boy: Dictionary[StringName, Texture2D] = {}
 @export var girl: Dictionary[StringName, Texture2D] = {}
 
 
 ## The sheet of `state` for a girl or a boy; a `_stop` state with none, its
-## moving one's (`bike` for `bike_stop`); else its walk's.
+## moving one's (`bike` for `bike_stop`); a wheelie's with none, the next one
+## back (`wheelie_start`, `wheelie`, `acro_bike`); else its walk's.
 func sheet(girl_played: bool, state: StringName) -> Texture2D:
 	var sheets := girl if girl_played else boy
 	if not sheets.has(state) and String(state).ends_with("_stop"):
 		state = StringName(String(state).trim_suffix("_stop"))
+	while not sheets.has(state) and FALLBACKS.has(state):
+		state = FALLBACKS[state]
 	return sheets.get(state, sheets.get(&"walk"))
 
 

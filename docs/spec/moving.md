@@ -319,6 +319,17 @@ Tests: `tests/walking/player_test.gd::test_the_run_action_runs`,
 
 Tests: `tests/walking/player_test.gd::test_nothing_is_read_while_a_screen_is_open_or_a_warp_runs`
 
+### MVE-097 The `step_taken` filter hook may take the player's step
+
+When the player's input is about to step, the `step_taken` filter hook
+(the step's walker and way) may take it: nothing is walked (the Acro Bike
+hops instead, feature 36).
+
+- **Given** a hook taking the first step asked, **when** Right is held,
+  **then** the player does not move; asked again, refused, it walks.
+
+Tests: `tests/walking/player_test.gd::test_a_step_the_step_taken_hook_takes_is_not_walked`
+
 ### MVE-031 The `movement` config resets impossible values; an action missing from the input map is logged once
 
 - **Given** a walk pace of 0, **when** the config is read, **then** it is
