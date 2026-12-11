@@ -521,3 +521,16 @@ reference's. Surfing is left to the warp sending the player back.
   surfs.
 
 Tests: `tests/ride/bikes_test.gd::test_blacking_out_gets_the_player_off_its_bike_held_or_not_surfing_left_as_it_is`
+
+### RID-036 On a bike the player leaves no prints in sand
+
+As in the reference, the player on a bike or the Acro Bike leaves no
+footprints; off it, its `prints` is as it was before.
+
+- **Given** sand, **when** the player rides across it, **then** no prints;
+  on foot again, a pair a cell.
+- **Given** the player surfing, **then** its `prints` is on.
+- **Given** a player whose `prints` is off, **when** it rides then gets
+  off, **then** its `prints` stays off.
+
+Tests: `tests/ride/bikes_test.gd::test_on_a_bike_the_player_leaves_no_prints_in_sand_off_it_as_before`

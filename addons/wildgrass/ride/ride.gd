@@ -66,6 +66,8 @@ var _maps: _Maps
 var _tiles: _Tiles
 var _walkers: _Walkers
 var _mode := &""
+## The player's `prints` before it got on a bike, while it is on one.
+var _prints_before: Variant = null
 ## The ride before surfing: a bike is kept across the water.
 var _before := &""
 ## The traveller whose steps are watched.
@@ -298,6 +300,7 @@ func _set_mode(wanted: StringName) -> void:
 	var player := _player()
 	if player != null:
 		player.swims = wanted == &"surf"
+		_keep_prints(player, wanted in BIKES)
 	if wanted == _mode:
 		return
 	_mode = wanted
@@ -305,6 +308,17 @@ func _set_mode(wanted: StringName) -> void:
 	if audio != null:
 		audio.map_role = wanted
 	changed.emit(wanted)
+
+
+## On a bike the player leaves no prints in sand, as in the reference; off
+## it, it leaves them as it did before.
+func _keep_prints(player: WgWalker, on_bike: bool) -> void:
+	if on_bike and _prints_before == null:
+		_prints_before = player.prints
+		player.prints = false
+	elif not on_bike and _prints_before != null:
+		player.prints = _prints_before
+		_prints_before = null
 
 
 ## The `bike_flags` as the ride is.

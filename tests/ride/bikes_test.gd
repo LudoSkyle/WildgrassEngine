@@ -370,3 +370,30 @@ func test_turn_tile_turns_the_top_tile_setting_the_data_only() -> void:
 	_world.tiles.forget_layers()
 	assert_bool(_world.tiles.turn_tile(Vector2i(6, 6), &"cracks_to")).is_false()
 	assert_bool(_world.tiles.turn_tile(Vector2i(6, 6), &"no_such_data")).is_false()
+
+
+func test_on_a_bike_the_player_leaves_no_prints_in_sand_off_it_as_before() -> void:
+	var cells := {}
+	for x in range(1, 9):
+		cells[Vector2i(x, 5)] = T.SAND
+	_world.map(cells, Vector2i(10, 10))
+	var player := _player(Vector2i(1, 5))
+	_ride.ride(&"bike")
+	player.step(RIGHT)
+	player.advance(0.5)
+	assert_array(_world.footprints.prints).is_empty()
+	_ride.ride(&"acro_bike")
+	assert_bool(player.prints).is_false()
+	_ride.get_off()
+	player.step(RIGHT)
+	player.advance(0.5)
+	assert_int(_world.footprints.prints.size()).is_equal(2)
+	# Surfing is no bike.
+	_ride.restore({"mode": "surf"})
+	assert_bool(player.prints).is_true()
+	_ride.reset()
+	# A player that left none leaves none after its ride.
+	player.prints = false
+	_ride.ride(&"bike")
+	_ride.get_off()
+	assert_bool(player.prints).is_false()
