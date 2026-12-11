@@ -12,7 +12,7 @@ This page covers the player as a trainer: its name, its gender and its id, set a
 - It is saved with the game (the part `trainer`).
 - The player's sheets follow `girl` when you give a look for each (see [Change the player look](Change-the-player-look)).
 
-The **naming screen** (`naming`, a `WgNamingScreen`) asks a name: the map stays behind; a window shows a character, a phrase, and the name so far, one slot per letter, the next one blinking. The player types on a keyboard: a letter adds itself, *Backspace* erases, *Ctrl+V* (*Cmd+V* on a Mac) pastes, *Enter* confirms. There is no cancel: *Enter* with nothing typed keeps the name it started with.
+The **naming screen** (`naming`, a `WgNamingScreen`) asks a name: the map stays behind; a window shows a character, a phrase, and the name so far, one slot per letter, the next one blinking. The player types on a keyboard: a letter adds itself, *Backspace* erases, *Ctrl+V* (*Cmd+V* on a Mac) pastes, *Enter* confirms. There is no cancel: *Enter* with nothing typed keeps the name it started with. On a joypad, a button the game gives its confirm action (`ui_accept` by default) accepts the name shown.
 
 ## Where things go
 

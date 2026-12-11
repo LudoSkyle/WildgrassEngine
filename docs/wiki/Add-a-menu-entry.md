@@ -8,7 +8,7 @@ On the map, the `menu` action (`ui_cancel`, Escape, by default) opens the `menu`
 
 - An entry is an **id**, a **text** (a key of your translations, or plain text), a **callable**, and a **story condition**: the entry shows only while its condition holds, checked each time the menu shows.
 - Choosing an entry awaits its callable. It returns **true to close the menu**, false to come back to it.
-- The menu opens only when the player is free: no screen open, no map changing, and `Wildgrass.menu.enabled` on.
+- The menu opens only when the player is free: standing still, held by no interaction or event list, no screen open, no map changing, and `Wildgrass.menu.enabled` on.
 - The game stands still while the menu is open, as with any screen.
 
 The engine's entries, in order:
@@ -65,7 +65,7 @@ The engine's entries, in order:
    Wildgrass.menu.enabled = true
    ```
 
-   It is not saved. To keep only *Save* or the *Bag* away for a while, and saved with the game, set the story flags `save_disabled` or `bag_locked` (see [Set story flags](Set-story-flags)).
+   It is not saved: a new game, a game loaded and back to the title open the menu again. To keep only *Save* or the *Bag* away for a while, and saved with the game, set the story flags `save_disabled` or `bag_locked` (see [Set story flags](Set-story-flags)).
 
 ## The menu config
 

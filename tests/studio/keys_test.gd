@@ -72,7 +72,9 @@ func test_each_button_gets_studio_s_keys_by_their_place_godot_s_kept_once() -> v
 			]
 		)
 	)
-	assert_array(_codes(all["menu"])).is_equal([[KEY_V, 0], [KEY_ESCAPE, 0]])
+	assert_array(_codes(all["menu"])).is_equal(
+		[[KEY_V, 0], [KEY_MENU, 0], [KEY_KP_3, 0], [KEY_ESCAPE, 0]]
+	)
 
 
 func test_a_key_already_there_is_one_on_the_same_side_alone() -> void:
@@ -102,7 +104,9 @@ func test_added_to_godot_s_input_map_then_taken_back_as_it_was() -> void:
 	assert_bool(InputMap.has_action("menu")).is_false()
 	var done := StudioKeys.add_to_input_map()
 	assert_bool(InputMap.has_action("menu")).is_true()
-	assert_array(_codes(InputMap.action_get_events("menu"))).is_equal([[KEY_V, 0], [KEY_ESCAPE, 0]])
+	assert_array(_codes(InputMap.action_get_events("menu"))).is_equal(
+		[[KEY_V, 0], [KEY_MENU, 0], [KEY_KP_3, 0], [KEY_ESCAPE, 0]]
+	)
 	var press := InputEventKey.new()
 	press.physical_keycode = KEY_C
 	press.keycode = KEY_C

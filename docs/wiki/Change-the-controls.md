@@ -95,11 +95,11 @@ A key held on a screen goes again after `repeat_delay` seconds (0.35), then ever
 
 ## Typing
 
-The naming screen types letters from the keyboard: *Enter* ends, *Backspace* takes a letter back, *Ctrl+V* (*Cmd+V*) pastes. The bag's search reads the letters typed and *Backspace* the same way. Everything else goes through actions.
+The naming screen types letters from the keyboard: *Enter* ends, *Backspace* takes a letter back, *Ctrl+V* (*Cmd+V*) pastes; a joypad button on the confirm action accepts the name shown. The bag's search reads the letters typed and *Backspace* the same way. Everything else goes through actions.
 
 ## Studio
 
-A Studio project gets Studio's keys on Godot's actions, and a `menu` action (*V*, *Escape*) for the pause menu: see [Studio: import a project](Studio-Import-a-project).
+A Studio project gets Studio's keys on Godot's actions, and a `menu` action (*V*, the *Menu* key, the keypad's *3*, *Escape*) for the pause menu: see [Studio: import a project](Studio-Import-a-project).
 
 ## Check it
 

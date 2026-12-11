@@ -116,6 +116,8 @@ func refresh() -> void:
 func _use(key: StringName) -> void:
 	var id := bag.on_key(key)
 	if id.is_empty() or not bag.can_use(id):
+		# The buzzer alone, as the reference: the key without its sound.
+		take_quietly()
 		if audio != null:
 			audio.play(&"buzzer")
 		return
