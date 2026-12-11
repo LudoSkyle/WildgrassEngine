@@ -34,6 +34,10 @@ extends WgConfig
 ## switches 10 to 14, its groups and events reading them); the flags of the
 ## other moments are cleared. None by default.
 @export var moment_flags: Dictionary = {}
+## A story flag that turns the day and night on (a Studio project's switch
+## 10): while it is off, the maps are neither tinted nor toned, and the
+## moments' flags and values are left as they are. Empty: always on.
+@export var on_flag := ""
 ## moment -> the story values set as it starts (`{"variable_17": 0}`). None by
 ## default.
 @export var moment_values: Dictionary = {}

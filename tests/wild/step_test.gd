@@ -26,6 +26,8 @@ func before_test() -> void:
 	cells[Vector2i(5, 4)] = T.NORTH_GRASS
 	cells[Vector2i(8, 6)] = T.LEDGE
 	cells[Vector2i(2, 7)] = T.GROUND
+	for x in range(3, 6):
+		cells[Vector2i(x, 7)] = T.ICE
 	_world.map(cells, Vector2i(12, 12))
 	_player = _world.walker(Vector2i(1, 5), WgPlayerInput.new())
 	_world.maps.traveller = _player
@@ -176,6 +178,50 @@ func test_forced_always_or_never_and_a_jump_counts_no_step() -> void:
 	_step(Vector2i.DOWN)
 	assert_array([_player.cell, _world.encounters.countdown(&"grass")]).is_equal(
 		[Vector2i(8, 7), left]
+	)
+	_step(Vector2i.RIGHT)
+	assert_int(_world.encounters.countdown(&"grass")).is_equal(left - 1)
+
+
+func test_a_step_a_script_makes_the_player_take_counts_nothing_and_brings_no_one() -> void:
+	_node.steps = 30
+	_world.encounters.redraw()
+	var left := _world.encounters.countdown(&"grass")
+	_world.encounters.forced = 1
+	_world.walkers.walk(_player, [Vector2i.RIGHT])
+	_player.advance(0.5)
+	assert_array([_player.cell, _met, _world.encounters.countdown(&"grass")]).is_equal(
+		[Vector2i(2, 5), [], left]
+	)
+	# Its own step after: one comes out.
+	await get_tree().process_frame
+	_step(Vector2i.RIGHT)
+	assert_array(_met).is_equal(["rattata 3"])
+
+
+func test_none_comes_out_while_the_map_changes() -> void:
+	_node.steps = 30
+	_world.encounters.redraw()
+	var left := _world.encounters.countdown(&"grass")
+	_player.place_at(Vector2i(3, 5))
+	_world.encounters.forced = 1
+	_world.maps.is_changing = true
+	_world.walkers.encounter_at(_player)
+	assert_array([_met, _world.encounters.countdown(&"grass")]).is_equal([[], left])
+	_world.maps.is_changing = false
+	_world.walkers.encounter_at(_player)
+	assert_array(_met).is_equal(["rattata 3"])
+
+
+func test_a_slide_on_ice_counts_no_step() -> void:
+	_node.steps = 30
+	_world.encounters.redraw()
+	var left := _world.encounters.countdown(&"grass")
+	_player.place_at(Vector2i(2, 7))
+	_player.step(Vector2i.RIGHT)
+	_player.advance(3.0)
+	assert_array([_player.cell, _world.encounters.countdown(&"grass")]).is_equal(
+		[Vector2i(6, 7), left]
 	)
 	_step(Vector2i.RIGHT)
 	assert_int(_world.encounters.countdown(&"grass")).is_equal(left - 1)
