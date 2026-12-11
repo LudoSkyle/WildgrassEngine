@@ -108,16 +108,16 @@ Rules:
 | `project.godot` *Input Map* | Studio's keys, see below |
 | `maps/dialogs.csv`, `maps/events.txt`, `studio/scripts/to_translate/` | the events' words, the report, the scripts to write |
 
-**Studio's keys.** Each of Studio's buttons is the action the engine already uses for it, with Studio's keys added (by their place on the keyboard: W A S D are Z Q S D on an AZERTY keyboard). An action keeps its own keys.
+**Studio's keys.** Each of Studio's buttons is the action the engine already uses for it, with Studio's keys added (by their place on the keyboard: W A S D are Z Q S D on an AZERTY keyboard) and the reference's joypad button. An action keeps its own keys and buttons.
 
-| Action | Studio's button | Keys added |
-|---|---|---|
-| `ui_accept` | A | C, Space, Enter, numpad Enter |
-| `ui_cancel` | B (held: run) | X, Backspace, Escape, left Shift |
-| `ui_focus_next` | X | V, Menu, numpad 3 |
-| `ui_focus_prev` | Y | B, numpad 1, right Shift |
-| `ui_up`, `ui_down`, `ui_left`, `ui_right` | the directions | the arrows, W A S D, numpad 8 2 4 6 |
-| `menu` | the map's menu | V, Menu, keypad 3, Escape |
+| Action | Studio's button | Keys added | Joypad added |
+|---|---|---|---|
+| `ui_accept` | A | C, Space, Enter, numpad Enter | A |
+| `ui_cancel` | B (held: run) | X, Backspace, Escape, left Shift | B |
+| `ui_focus_next` | X | V, Menu, numpad 3 | X |
+| `ui_focus_prev` | Y | B, numpad 1, right Shift | Y |
+| `ui_up`, `ui_down`, `ui_left`, `ui_right` | the directions | the arrows, W A S D, numpad 8 2 4 6 | the pad's directions, the left stick |
+| `menu` | the map's menu | V, Menu, keypad 3, Escape | X |
 
 ## What the tiles carry
 
