@@ -52,7 +52,7 @@ This page covers the player's ride: water on the map, surfing onto it and back t
 | `surf_on_bump` | empty | a condition: while it holds, walking into water runs `surf_event`; empty: never |
 | `current_turns` | empty | a condition: while it holds, the player pushed by rapids turns a quarter left at each cell; empty: never |
 | `bike_flags` | none | each bike (`bike`, `acro_bike`) → a story flag on while the player rides it; a script setting it gets the player on or off it |
-| `held_flag` | empty | a story flag that is `held`; it also says `holding()` (on while the player stands on a hop spot) |
+| `held_flag` | empty | a story flag that is `held`; it also says `holding()` (on while the player stands on a hop spot or a rail) |
 | `bike_condition` | empty | a condition: where a bike may be ridden; a warp where it fails gets the player off, unless held; empty: anywhere |
 | `hole_event` | 0 | the common event run when the player falls through a hole; 0: none falls |
 | `hole_warps` | `{}` | each map with holes (its id, or its number in the `map` config's `numbers`) and where they lead, `[map below, x offset, y offset]`: `{"7": [7, 0, 35]}` drops the player 35 cells down map 7 |
@@ -94,6 +94,7 @@ On the Acro Bike, as in the reference, the `run` action ([Make the player walk](
 - **Hops**: held still in a wheelie for `hop_wait`, the player hops in place. While the action stays held it hops again each `hop_every` on the ground. Once it hops, a way pressed hops a cell that way: where a step could go, onto a hop spot, or two cells over a ledge. Onto ice, a current or a slope, or where it cannot hop, it steps. It hops no more once it stands still with the action released.
 - **Hop spots**: give a tile the custom data `hop` (bool). On the Acro Bike, a hop lands on it even if it is solid. Standing on it, the player hops in place by itself each `hop_every` and is held on the bike (`holding()`, the `held_flag` on) until it hops off.
 - A hop is no step: no wild Pokémon comes out, and a hop in place sets off nothing under the player. A hop onto a cracked floor turns it, and the player, slower than `hole_pace`, falls through it.
+- **Rails**: give a rail's tile the custom data `rail` (Vector2i), its axis: `(0, 1)` up and down, `(1, 0)` left and right, with `floor` 1 (a deck) and solid ground under it; reach it from a ramp. Above the ground, only the player on either bike steps onto a rail, along it; hopping on the Acro Bike, it hops onto one any way. From a rail it goes on only onto a rail or a ramp. On a rail the player is held on its bike (`holding()`) and faces along it, or toward a ramp beside it; nothing to save, the hold comes from where it stands.
 - **The sheets**: `wheelie`, and `wheelie_start`, whose four drawings play over `wheelie_seconds` as the player rears up, and backwards as it comes down. A missing `wheelie_start` sheet shows the `wheelie` one, still; a missing `wheelie` sheet, the `acro_bike` one.
 
 ## The field move bar
@@ -131,7 +132,7 @@ What cannot be is logged on the `ride` channel and the list goes on.
 | `ride(bike)`, `get_off()` | on a bike, off it; refused while surfing; `get_off()` refused while `holding()` |
 | `can_ride()` | a bike may be ridden here: not surfing, `bike_condition` holds |
 | `held` | keeps the player on its bike |
-| `holding()` | the player is kept on its bike: `held`, or standing on a hop spot on the Acro Bike |
+| `holding()` | the player is kept on its bike: `held`, standing on a hop spot on the Acro Bike, or on a rail |
 | `wheelie` | the Acro Bike's wheelie: `&""`, `&"rising"`, `&"up"`, `&"lowering"` |
 | `await hole_warp()` | the player down the holes of the map shown, as `hole_warps` says, with no transition (freeze the screen before); false if the map has none |
 | `tread()` | the player treads the cell it stands on: a cracked floor turns, a hole lets it fall (`hole_event`) |

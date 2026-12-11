@@ -615,6 +615,30 @@ func test_a_fixed_direction_keeps_its_facing_and_no_walk_animation_glides() -> v
 	)
 
 
+func test_the_walker_facing_hook_decides_the_way_a_walker_turns_to() -> void:
+	_world.map()
+	var walker := _world.walker(
+		Vector2i(5, 5), null, World.frames(["idle_down", "turn_down", "idle_up", "turn_up"])
+	)
+	var turned: Array[Vector2i] = []
+	walker.turned.connect(func(way: Vector2i) -> void: turned.append(way))
+	_world.hooks.add(
+		&"walker_facing",
+		&"test",
+		func(way: Vector2i, _walker: WgWalker) -> Vector2i: return DOWN if way.x != 0 else way
+	)
+	walker.turn(LEFT)
+	walker.advance(0.01)
+	assert_that(walker.facing).is_equal(DOWN)
+	assert_str(_sprite(walker).animation).is_equal("idle_down")
+	walker.step(LEFT)
+	assert_that(walker.facing).is_equal(DOWN)
+	walker.advance(1.0)
+	walker.turn(UP)
+	assert_that(walker.facing).is_equal(UP)
+	assert_array(turned).is_equal([UP])
+
+
 func test_its_looks_and_shadow_move_apart_from_its_cell_and_its_shadow_may_hide() -> void:
 	_world.map({Vector2i(2, 2): T.LEDGE})
 	var walker := _world.walker(Vector2i(2, 1), null, World.frames(["walk_down"]))

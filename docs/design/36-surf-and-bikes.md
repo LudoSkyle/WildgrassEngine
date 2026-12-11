@@ -285,7 +285,12 @@ them through their existing hooks.
   hop spot too. The hold on a hop spot (and on a rail) is derived, not
   saved: `holding()` is `held` or the spot, and the `held_flag` says it.
   The look's states `wheelie_start` (its four drawings played) and
-  `wheelie`.
+  `wheelie`. The rails (`rails.gd`): the ride's own `can_step` rule, above
+  the ground only, lets the player on either bike onto a rail along it and
+  off it onto a rail or a ramp; the Acro Bike hops onto one any way, as
+  the reference's sideways hops between rails. A filter hook
+  `walker_facing` keeps the player on a rail facing along it, or toward a
+  ramp beside it.
 
 ### The Studio layer
 

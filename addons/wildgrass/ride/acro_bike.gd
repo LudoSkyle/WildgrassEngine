@@ -9,11 +9,13 @@
 ## while held. Hopping, a way pressed hops a cell that way where a step could
 ## go or onto a hop spot, two over a ledge; onto ice, a current or a slope
 ## it steps. On a hop spot (tile data `hop`), standing, it hops in place by
-## itself each `hop_every`, held on the bike meanwhile (`on_spot`).
+## itself each `hop_every`, held on the bike meanwhile (`on_spot`). Above
+## the ground, it hops onto a rail any way (`rails.gd`).
 extends RefCounted
 
 const _Tiles := preload("res://addons/wildgrass/tiles/tiles.gd")
 const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
+const _Rails := preload("res://addons/wildgrass/ride/rails.gd")
 
 ## `&""` on both wheels, `&"rising"` onto the back one, `&"up"` on it,
 ## `&"lowering"` back down.
@@ -24,6 +26,7 @@ var on_spot := false
 
 var _tiles: _Tiles
 var _walkers: _Walkers
+var _rails: _Rails
 ## Hopping (the reference's bunny hop): a way pressed hops.
 var _hopping := false
 ## Seconds counted toward the next hop.
@@ -33,9 +36,10 @@ var _wheel_time := 0.0
 var _hold := 0
 
 
-func _init(tiles: _Tiles, walkers: _Walkers) -> void:
+func _init(tiles: _Tiles, walkers: _Walkers, rails: _Rails) -> void:
 	_tiles = tiles
 	_walkers = walkers
+	_rails = rails
 
 
 ## Each frame: `mode` is the ride's. Off the Acro Bike, all ends.
@@ -122,13 +126,15 @@ func _hop_in_place(player: WgWalker, delta: float, wait: float, rules: WgRideCon
 
 
 ## The cells a hop `direction` goes: two over a ledge it may jump, one onto
-## a hop spot (on the ground) or a cell it could step onto on its level;
-## 0 where it cannot hop, onto ice, a current or a slope.
+## a hop spot (on the ground), a rail (above it) or a cell it could step
+## onto on its level; 0 where it cannot hop, onto ice, a current or a slope.
 func _hop_cells(player: WgWalker, direction: Vector2i) -> int:
 	var cell := player.cell
 	var level := player.level
 	if direction == Vector2i.ZERO or _slippery(cell + direction):
 		return 0
+	if _rails.can_hop_onto(cell, direction, level):
+		return 1
 	if _tiles.is_ledge(cell, direction, level):
 		return 2 if _tiles.can_jump(cell, direction, level, player) else 0
 	if _tiles.level_after(cell, direction, level) != level:

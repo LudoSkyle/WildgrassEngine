@@ -90,6 +90,7 @@ A hook is a named point where the engine calls every handler added to it. `Wildg
 | `slide_facing` | `facing: Vector2i`, `walker: WgWalker` | where a walker pushed by a current faces as it slides on (the current's way by default) |
 | `slope_holds` | `holds: bool`, `walker: WgWalker`, `slope: Vector2i` | true holds a walker on a slope instead of sliding down it (the ride holds the player on the bike pressing up) (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `step_taken` | `taken: bool`, `walker: WgWalker`, `direction: Vector2i` | the player's input is about to step `direction`: return true to take the step, nothing walked (the Acro Bike hops instead, or waits to) |
+| `walker_facing` | `way: Vector2i`, `walker: WgWalker` | the way a walker faces as it turns, steps or jumps toward `way`; return another to keep it from turning so (the ride keeps the player on a rail facing along it) |
 | `wild_encounter` | `pokemon: Dictionary` | the wild Pokémon about to appear, changed; `{}` cancels it (see [Add wild Pokémon](Add-wild-Pokemon)) |
 | `quest_match` | `matches: bool`, `objective: WgQuestObjective`, `target: Variant` | whether what was recorded counts toward the objective (see [Set up a quest](Set-up-a-quest)) |
 | `battle_player_picture` | `picture: Texture2D`, `battle: WgBattle` | the player's picture from behind as a battle plays, the `battle` config's `player_picture` or null; another for a hero whose look changed (see [Tune battles](Tune-battles)) |
@@ -103,9 +104,9 @@ Add yours under one of these names to replace the engine's.
 |---|---|
 | `save_summary` | `wildgrass_clock` (play time), `wildgrass_map`, `wildgrass_zone`, `wildgrass_trainer`, `wildgrass_party`, `wildgrass_pokedex`, `wildgrass_look` |
 | `story_term` | `wildgrass_maps`, `wildgrass_walkers`, `wildgrass_daytime`, `wildgrass_bag`, `wildgrass_quests`, `wildgrass_party`, `wildgrass_ride` |
-| `can_step` | `wildgrass_walkers` (walkers do not walk into each other), `wildgrass_ride` (the water), `wildgrass_debug_walls` (priority 1000) |
+| `can_step` | `wildgrass_walkers` (walkers do not walk into each other), `wildgrass_ride` (the water), `wildgrass_ride_rails` (the rails), `wildgrass_debug_walls` (priority 1000) |
 | `interact`, `bump`, `map_move_usable` | `wildgrass_ride` (surfing and landing) |
-| `step_pace`, `hold_seconds`, `can_run`, `followers_shown`, `slide_facing`, `step_taken` | `wildgrass_ride` (the ride's paces, no running, the line hidden, the player turning on rapids, the Acro Bike hopping) |
+| `step_pace`, `hold_seconds`, `can_run`, `followers_shown`, `slide_facing`, `step_taken`, `walker_facing` | `wildgrass_ride` (the ride's paces, no running, the line hidden, the player turning on rapids, the Acro Bike hopping, the player facing along a rail) |
 | `step_pace` | `wildgrass_debug_speed` (priority 1000) |
 | `map_built` | `wildgrass_tiles`, `wildgrass_events`, `wildgrass_story` |
 | `map_loaded` | `wildgrass_tall_grass` |

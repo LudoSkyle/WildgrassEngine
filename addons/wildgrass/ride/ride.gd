@@ -16,7 +16,7 @@
 ## the player turns into its next tile; a hole (`hole`) it falls through
 ## runs `hole_event`, which `hole_warp()` takes below and `tread()` lets
 ## fall again where it lands. The Acro Bike rears up, hops and holds on its
-## hop spots (`acro_bike.gd`).
+## hop spots (`acro_bike.gd`); either bike rides the rails (`rails.gd`).
 class_name WgRideService
 extends RefCounted
 
@@ -30,6 +30,7 @@ const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
 const _Tiles := preload("res://addons/wildgrass/tiles/tiles.gd")
 const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
 const _AcroBike := preload("res://addons/wildgrass/ride/acro_bike.gd")
+const _Rails := preload("res://addons/wildgrass/ride/rails.gd")
 
 ## Every ride: on foot, surfing, the bike, the Acro Bike.
 const MODES: Array[StringName] = [&"", &"surf", &"bike", &"acro_bike"]
@@ -37,7 +38,8 @@ const MODES: Array[StringName] = [&"", &"surf", &"bike", &"acro_bike"]
 const BIKES: Array[StringName] = [&"bike", &"acro_bike"]
 
 ## Keeps the player on its bike: `get_off()` is refused (the reference's
-## switch 76). The `held_flag` says `holding()`: this, or a hop spot.
+## switch 76). The `held_flag` says `holding()`: this, a hop spot or a
+## rail.
 var held := false:
 	set(value):
 		held = value
@@ -98,6 +100,9 @@ var _fell := false
 ## The hold that keeps the player still in the frame it falls; 0: none.
 var _fall_hold := 0
 var _acro: _AcroBike
+var _rails: _Rails
+## `holding()` as the `held_flag` last said it.
+var _holding := false
 
 
 func _init(
@@ -113,8 +118,11 @@ func _init(
 	_maps = maps
 	_tiles = tiles
 	_walkers = walkers
-	_acro = _AcroBike.new(tiles, walkers)
+	_rails = _Rails.new(tiles)
+	_acro = _AcroBike.new(tiles, walkers, _rails)
 	hooks.add(&"can_step", &"wildgrass_ride", _water_rule)
+	hooks.add(&"can_step", &"wildgrass_ride_rails", _rail_rule)
+	hooks.add(&"walker_facing", &"wildgrass_ride", _rail_facing)
 	hooks.add(&"bump", &"wildgrass_ride", _on_bump)
 	hooks.add(&"interact", &"wildgrass_ride", _on_interact)
 	hooks.add(&"story_term", &"wildgrass_ride", _read_term)
@@ -210,10 +218,14 @@ func land() -> bool:
 	return true
 
 
-## True if the player is kept on its bike: `held`, or standing on a hop spot
-## on the Acro Bike, as the reference's.
+## True if the player is kept on its bike: `held`, standing on a hop spot
+## on the Acro Bike, or on a rail on either bike, as the reference's.
 func holding() -> bool:
-	return held or (_acro != null and _acro.on_spot)
+	return (
+		held
+		or (_acro != null and _acro.on_spot)
+		or (_rails != null and riding() and _rails.is_on(_player()))
+	)
 
 
 ## True if a bike may be ridden here: not surfing, and `bike_condition`
@@ -273,9 +285,8 @@ func advance(delta: float) -> void:
 		and _way_pressed() == Vector2i.ZERO
 	):
 		_fall(player)
-	var spot: bool = _acro.on_spot
 	_acro.advance(player, _mode, config(), delta)
-	if _acro.on_spot != spot:
+	if holding() != _holding:
 		_write_flag(config().held_flag, holding())
 
 
@@ -412,6 +423,8 @@ func _write_bike_flags() -> void:
 
 
 func _write_flag(flag: String, on: bool) -> void:
+	if flag == config().held_flag:
+		_holding = on
 	if story == null or flag.is_empty():
 		return
 	if on:
@@ -660,6 +673,23 @@ static func _action_of(direction: Vector2i) -> String:
 		if WgPlayerInput.DIRECTIONS[action_key] == direction:
 			return action_key
 	return ""
+
+
+## The `can_step` filter: the rails' rule, the player on a bike riding
+## them (`rails.gd`).
+func _rail_rule(
+	allowed: bool, cell: Vector2i, direction: Vector2i, level: int, walker: Node
+) -> bool:
+	var rider := walker != null and walker == _player() and riding()
+	return _rails.can_step(allowed, cell, direction, level, rider)
+
+
+## The `walker_facing` filter: on a rail, the player on a bike faces along
+## it.
+func _rail_facing(way: Vector2i, walker: WgWalker) -> Vector2i:
+	if walker != _player() or not riding() or not _rails.is_on(walker):
+		return way
+	return _rails.facing(way, walker)
 
 
 ## The `step_taken` filter: the player hopping on the Acro Bike hops (or
