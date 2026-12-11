@@ -753,6 +753,7 @@ func _sell(id: StringName, item: WgItem) -> void:
 		return
 	var most := shops.most_sold(id)
 	if most <= 0:
+		take_quietly()
 		if audio != null:
 			audio.play(&"buzzer")
 		return

@@ -139,6 +139,13 @@ func test_an_item_at_0_cannot_be_sold_the_money_full_buzzes() -> void:
 		_world.paths, _world.logger, _world.config, _world.species, _world.root
 	)
 	_world.services.audio = sounds
+	# The key's own sound goes through the engine's audio: counted apart.
+	var loud: Array[String] = []
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void:
+			if not event.has_meta(&"quiet"):
+				loud.append(str((event as InputEventAction).action))
+	)
 	_world.bag.add(&"antidote")
 	_world.bag.add(&"potion")
 	_world.open_in(&"sell")
@@ -147,10 +154,12 @@ func test_an_item_at_0_cannot_be_sold_the_money_full_buzzes() -> void:
 	_world.press("ui_accept")
 	await get_tree().process_frame
 	_world.bag.add_money(_world.items.bag_config().max_money)
+	loud.clear()
 	_world.press("ui_down")
 	_world.press("ui_accept")
 	assert_bool(_world.dialogue.is_open()).is_false()
-	assert_array(sounds.played).is_equal([&"buzzer"])
+	# The buzzer alone: the key taken quietly.
+	assert_array([sounds.played, loud]).is_equal([[&"buzzer"], ["ui_down"]])
 	assert_int(_world.bag.count(&"potion")).is_equal(1)
 
 
