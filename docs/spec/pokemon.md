@@ -492,10 +492,11 @@ Tests: `tests/party/pokemon_test.gd::test_a_pokemon_written_by_hand_works_once_b
 
 ### PKM-039 An egg shows its form's egg, else the game's, else none: never its species
 
-Hatched, it shows its own pictures, shiny if it is.
+An egg has one picture, shiny or not. Hatched, it shows its own pictures,
+shiny if it is.
 
 - **Given** a shiny Pichu egg, **when** its icon is shown, **then** its
-  form's egg icon; none there, the `pokemon` config's `egg_pictures`; none
+  form's egg icon, not a shiny egg icon; none there, the `pokemon` config's `egg_pictures`; none
   at all, no picture.
 
 Tests: `tests/party/pokemon_test.gd::test_an_egg_shows_its_form_s_egg_else_the_game_s_never_its_species`,
@@ -739,12 +740,16 @@ Tests: `tests/party/teach_test.gd::test_not_forgotten_back_to_choosing_cancel_as
 
 ### PKM-065 A move the `party` config keeps cannot be forgotten
 
-Chosen, it is refused, and the player chooses again.
+None by default. Chosen, it is refused with the buzzer alone, and the
+player chooses again.
 
 - **Given** `kept_moves` naming Cut, **when** Cut is chosen, **then**
-  nothing is asked and the player chooses again.
+  the buzzer alone, nothing is asked and the player chooses again.
+- **Given** the default `party` config, **when** Cut is chosen and
+  confirmed, **then** it is forgotten.
 
-Tests: `tests/party/teach_test.gd::test_a_move_kept_by_the_config_is_refused_with_the_buzzer`
+Tests: `tests/party/teach_test.gd::test_a_move_kept_by_the_config_is_refused_with_the_buzzer_alone`,
+`tests/party/teach_test.gd::test_by_default_no_move_is_kept_cut_is_forgotten_as_any`
 
 Why: the reference lets any move be forgotten, HMs too; a game that wants
 to keep some lists them. Chosen by Ludovic, 2026-12-03.
@@ -817,15 +822,16 @@ Tests: `tests/party/evolution_test.gd::test_a_check_asks_the_config_s_script_the
 ### PKM-073 Evolved, it keeps its ability's place, the HP it lost, and learns its new moves
 
 Its species and form (form 0 if the new species has not its form); seen
-and caught in the Pokédex; its level's moves and its evolution moves
-taught.
+and caught in the Pokédex, never counted as a catch for the quests; its
+level's moves and its evolution moves taught.
 
 - **Given** Nincada at 20 with its second ability, missing 5 HP, **when**
   it evolves into Ninjask, **then** Ninjask's second ability, still
   missing 5 HP, "Ninjask learned Screech!", "Ninjask learned Fury
   Cutter!".
 
-Tests: `tests/party/evolution_test.gd::test_evolving_changes_its_species_and_ability_by_index_keeps_the_hp_lost_and_teaches`
+Tests: `tests/party/evolution_test.gd::test_evolving_changes_its_species_and_ability_by_index_keeps_the_hp_lost_and_teaches`,
+`tests/party/evolution_test.gd::test_ninjask_leaves_a_shedinja_behind_with_a_place_and_a_poke_ball`
 
 ### PKM-074 Only the held item that made it evolve is given up
 
@@ -840,12 +846,14 @@ it.
 
 ### PKM-075 Ninjask leaves a Shedinja behind, with a place and a Poké Ball
 
-A copy, but its name, held item and ribbons, healed, in a Poké
-Ball used up from the bag.
+A copy, but its name, held item, ribbons and status, healed, in a Poké
+Ball used up from the bag. A Pokémon obtained, the quests count it seen
+and caught, as the reference's.
 
-- **Given** Buzz the Nincada and two Poké Balls, **when** it becomes
-  Ninjask, **then** a Shedinja with no nickname joins the party and one
-  Poké Ball is left; with no ball or no place, none.
+- **Given** Buzz the Nincada, burnt, and two Poké Balls, **when** it
+  becomes Ninjask, **then** a Shedinja with no nickname and no status
+  joins the party, seen and caught for the quests, and one Poké Ball is
+  left; with no ball or no place, none.
 
 Tests: `tests/party/evolution_test.gd::test_ninjask_leaves_a_shedinja_behind_with_a_place_and_a_poke_ball`
 

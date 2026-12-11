@@ -94,19 +94,22 @@ func test_a_pokedex_numbers_its_species_from_its_start_and_skips_unknown_ones() 
 	assert_array(_world.logged).is_equal(["WARN Pokédex 'kanto' lists an unknown species 'glitch'"])
 
 
-func test_registered_then_the_folder_s_then_a_source_s_and_an_unknown_one_logged() -> void:
+func test_registered_then_the_folder_s_then_a_source_s_the_game_s_win_an_unknown_one_logged(
+) -> void:
 	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "dex")
 	ResourceSaver.save(_dex(&"johto", [&"mew"]), _world.sandbox.root + "dex/johto.tres")
+	_world.pokedex.register(_dex(&"kanto", [&"pikachu"]))
+	# The source also answers the game's own ids: the game's win.
 	_world.pokedex.add_source(
-		func(id: StringName) -> WgDex: return _dex(&"", [&"bulbasaur"]) if id == &"hoenn" else null
+		func(id: StringName) -> WgDex:
+			return _dex(&"", [&"bulbasaur"]) if id in [&"hoenn", &"johto", &"kanto"] else null
 	)
-	(
-		assert_array(
-			_world.pokedex.entries(&"johto").map(
-				func(entry: Dictionary) -> StringName: return entry["species"]
-			)
+	var species := func(id: StringName) -> Array:
+		return _world.pokedex.entries(id).map(
+			func(entry: Dictionary) -> StringName: return entry["species"]
 		)
-		. is_equal([&"mew"])
+	assert_array([species.call(&"johto"), species.call(&"kanto")]).is_equal(
+		[[&"mew"], [&"pikachu"]]
 	)
 	assert_str(_world.pokedex.find(&"hoenn").id).is_equal("hoenn")
 	assert_object(_world.pokedex.find(&"sinnoh")).is_null()

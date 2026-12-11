@@ -221,7 +221,8 @@ func evolve(pokemon: WgPokemon, evolution: Dictionary, forced := false) -> bool:
 
 
 ## What `pokemon`, just evolved, leaves behind (`left_behind`): a copy of
-## it in the item used up, when the party has a place and the bag the item.
+## it in the item used up, when the party has a place and the bag the item;
+## the quests count it seen and caught.
 func _leave_behind(pokemon: WgPokemon) -> void:
 	var found: Variant = config().left_behind.get(String(pokemon.species))
 	if not found is Dictionary or is_full() or bag == null:
@@ -244,6 +245,10 @@ func _leave_behind(pokemon: WgPokemon) -> void:
 	copy.heal()
 	bag.remove(item, 1)
 	add(copy)
+	# A Pokémon obtained, as the reference counts it: seen and caught.
+	if quests != null:
+		quests.record(&"see_pokemon", copy.species)
+		quests.record(&"catch_pokemon", copy)
 
 
 ## Teaches `move` to `pokemon` (feature 29), as the reference asks it:
