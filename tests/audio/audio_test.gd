@@ -47,9 +47,15 @@ func test_it_adds_the_buses_a_game_lacks_and_plays_on_them() -> void:
 		var index := AudioServer.get_bus_index(bus)
 		assert_int(index).is_greater(0)
 		assert_str(AudioServer.get_bus_send(index)).is_equal("Master")
-	assert_str(_world.audio.music.current.bus).is_equal("Music")
-	assert_str(_world.audio.jingle_player.bus).is_equal("Effects")
-	assert_str(_world.audio.cry_player.bus).is_equal("Cries")
+	var audio := _world.audio
+	assert_str(audio.music.current.bus).is_equal("Music")
+	assert_str(audio.music.leaving.bus).is_equal("Music")
+	assert_str(audio.jingle_player.bus).is_equal("Music")
+	assert_str(audio.ambience.current.bus).is_equal("Effects")
+	assert_str(audio.ambience.leaving.bus).is_equal("Effects")
+	var buses := audio.voices.map(func(voice: AudioStreamPlayer) -> String: return voice.bus)
+	assert_array(buses).is_equal(["Effects", "Effects", "Effects", "Effects"])
+	assert_str(audio.cry_player.bus).is_equal("Cries")
 
 
 func test_music_crossfades_comes_back_where_it_was_and_a_third_cuts_the_leaving() -> void:
@@ -91,6 +97,26 @@ func test_music_crossfades_comes_back_where_it_was_and_a_third_cuts_the_leaving(
 	)
 
 
+func test_a_music_asked_again_goes_on_at_the_volume_and_pitch_asked() -> void:
+	var audio := _world.audio
+	audio.play_music(&"a")
+	audio.advance(0.5)
+	var player := audio.music.current
+	audio.play_music(&"a", 0.5, 1.5)
+	assert_object(audio.music.current).is_same(player)
+	assert_float(audio.music.level).is_equal(0.5)
+	assert_dict(audio.music.playing()).is_equal({"name": &"a", "volume": 0.5, "pitch": 1.5})
+	# The one leaving, asked back.
+	audio.play_music(&"b")
+	audio.play_music(&"a", 0.25, 0.5)
+	assert_object(audio.music.current).is_same(player)
+	assert_dict(audio.music.playing()).is_equal({"name": &"a", "volume": 0.25, "pitch": 0.5})
+	assert_float(player.volume_db).is_equal_approx(linear_to_db(0.5 * 0.25), 0.001)
+	audio.play_ambience(&"c")
+	audio.play_ambience(&"c", 0.5)
+	assert_float(audio.ambience.playing()["volume"]).is_equal(0.5)
+
+
 func test_ambience_crossfades_apart_from_the_music() -> void:
 	_world.audio.play_music(&"a")
 	_world.audio.play_ambience(&"b")
@@ -98,6 +124,15 @@ func test_ambience_crossfades_apart_from_the_music() -> void:
 	assert_str(_world.audio.ambience.name).is_equal("b")
 	assert_float(_world.audio.ambience.level).is_equal(1.0)
 	assert_str(_world.audio.music.name).is_equal("a")
+	(
+		assert_bool(
+			(
+				(_world.audio.ambience.current.stream as AudioStreamWAV).loop_mode
+				!= AudioStreamWAV.LOOP_DISABLED
+			)
+		)
+		. is_true()
+	)
 
 
 func test_a_sound_is_its_file_s_name_a_path_inside_its_folder_or_a_full_path() -> void:
@@ -108,6 +143,14 @@ func test_a_sound_is_its_file_s_name_a_path_inside_its_folder_or_a_full_path() -
 	assert_str(audio.path_of(&"effects", &"res://sounds/x.ogg")).is_equal("res://sounds/x.ogg")
 	audio.config().folders["effects"] = "se"
 	assert_str(audio.path_of(&"effects", &"a")).is_equal(root + "se/a.ogg")
+
+
+func test_a_sound_s_file_is_looked_for_as_ogg_then_mp3_then_wav() -> void:
+	var root := _world.sandbox.root + "audio/effects/"
+	for file: String in ["x.ogg", "x.wav", "y.wav", "y.mp3"]:
+		_world.sandbox.write("audio/effects/" + file, "x")
+	assert_str(_world.audio.path_of(&"effects", &"x")).is_equal(root + "x.ogg")
+	assert_str(_world.audio.path_of(&"effects", &"y")).is_equal(root + "y.mp3")
 
 
 func test_a_missing_sound_is_reported_once_and_midi_is_not_played() -> void:
@@ -145,6 +188,29 @@ func test_a_jingle_pauses_the_music_which_goes_on_after_it_and_the_music_asked_m
 	assert_array(ended).is_equal(["a"])
 	assert_bool(audio.music.leaving.stream_paused).is_false()
 	assert_str(audio.music.name).is_equal("b")
+
+
+func test_a_jingle_with_no_music_asked_lets_the_same_music_go_on_where_it_was() -> void:
+	var audio := _world.audio
+	audio.play_music(&"a")
+	audio.advance(1.0)
+	var player := audio.music.current
+	var playing := [true]
+	var waiting := func() -> void:
+		await audio.jingle(&"b")
+		playing[0] = false
+	waiting.call()
+	assert_bool(player.stream_paused).is_true()
+	for frame in 120:
+		if not playing[0]:
+			break
+		await get_tree().process_frame
+	assert_bool(playing[0]).is_false()
+	assert_object(audio.music.current).is_same(player)
+	assert_bool(player.playing).is_true()
+	assert_bool(player.stream_paused).is_false()
+	assert_str(audio.music.name).is_equal("a")
+	assert_float(audio.music.level).is_equal(1.0)
 
 
 func test_a_jingle_cuts_a_crossfade_short_the_music_leaving_stops() -> void:
@@ -284,10 +350,20 @@ func test_a_message_s_cry_tag_plays_the_cry() -> void:
 	wingull.forms.append(WgSpeciesForm.new())
 	wingull.forms[0].pictures[&"cry"] = _world.sandbox.root + "cries/wingull.wav"
 	_world.species.register(wingull)
+	_wav("cries/pikachu.wav", 0.5)
+	var pikachu := WgSpecies.new()
+	pikachu.id = &"pikachu"
+	pikachu.forms.append(WgSpeciesForm.new())
+	pikachu.forms[0].pictures[&"cry"] = _world.sandbox.root + "cries/pikachu.wav"
+	_world.species.register(pikachu)
+	# Over a cry already playing.
+	assert_bool(_world.audio.cry(&"pikachu")).is_true()
+	var pikachu_cry := _world.audio.cry_player.stream
 	_world.dialogue.say("Goélise ![cry=wingull]")
 	_world.dialogue.box.set_process(false)
 	_world.dialogue.box.advance(10.0)
 	assert_bool(_world.audio.cry_player.playing).is_true()
+	assert_object(_world.audio.cry_player.stream).is_not_same(pikachu_cry)
 	_world.audio.cry_player.stop()
 	_world.dialogue.close()
 

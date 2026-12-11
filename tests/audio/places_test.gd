@@ -227,3 +227,67 @@ func test_the_map_s_sounds_play_again_its_role_s_music_and_a_map_naming_none_kee
 	audio.play_music(&"title")
 	audio.play_map_sounds()
 	assert_str(audio.music.name).is_equal("house")
+
+
+## A player who can be saved where it stands.
+func _player() -> void:
+	_world.maps.traveller.free()
+	var player := WgWalker.new()
+	player.name = "Player"
+	player.walkers = _world.walkers
+	_world.maps.traveller = player
+
+
+func test_a_game_loaded_plays_the_music_and_ambience_it_was_saved_with() -> void:
+	var audio := _world.audio
+	_player()
+	await _world.maps.go_to(&"town", &"Spawn")
+	await _world.maps.go_to(&"porch", &"Spawn")
+	_world.save.write(1)
+	audio.play_music(&"title")
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_str(audio.music_name()).is_equal("town")
+	assert_str(audio.ambience.name).is_empty()
+	# An event's music over the map's own, at its volume and pitch.
+	await _world.maps.go_to(&"house", &"Spawn")
+	audio.play_music(&"surfing", 0.5, 1.5)
+	audio.play_ambience(&"wind", 0.25)
+	_world.save.write(2)
+	audio.play_music(&"title")
+	audio.stop_ambience()
+	assert_bool(await _world.save.load_game(2)).is_true()
+	var music := audio.music.playing()
+	assert_array([music["name"], music["volume"], music["pitch"]]).is_equal([&"surfing", 0.5, 1.5])
+	var ambience := audio.ambience.playing()
+	assert_array([ambience["name"], ambience["volume"]]).is_equal([&"wind", 0.25])
+	# Saved silent, loaded silent.
+	audio.stop_music()
+	_world.save.write(3)
+	audio.play_music(&"title")
+	assert_bool(await _world.save.load_game(3)).is_true()
+	assert_str(audio.music_name()).is_empty()
+
+
+func test_a_save_that_kept_no_music_leaves_the_map_s() -> void:
+	var audio := _world.audio
+	await _world.maps.go_to(&"house", &"Spawn")
+	audio.restore_state({"battle_music": {"name": "battle"}})
+	assert_str(audio.music_name()).is_equal("house")
+	assert_str(audio.battle_music["name"]).is_equal("battle")
+
+
+func test_a_game_saved_on_a_ride_gives_back_the_music_under_it_once_loaded() -> void:
+	var audio := _world.audio
+	_player()
+	await _world.maps.go_to(&"town", &"Spawn")
+	audio.map_role = &"surf"
+	await _world.maps.go_to(&"porch", &"Spawn")
+	_world.save.write(1)
+	audio.map_role = &""
+	audio.play_music(&"title")
+	# The ride set again as the game loads, the title's music still playing.
+	audio.map_role = &"surf"
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_str(audio.music_name()).is_equal("surfing")
+	audio.map_role = &""
+	assert_str(audio.music_name()).is_equal("town")
