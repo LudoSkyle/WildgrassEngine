@@ -154,6 +154,20 @@ stays on the ground; it cannot be climbed back.
 
 Tests: `tests/walking/walker_test.gd::test_a_ledge_is_jumped_its_way_in_one_step_of_two_cells`
 
+### MVE-100 The walkers service tells each step left as it starts, and its last cell entered halfway in
+
+`walker_left(walker, cell, direction, running)` as a step starts, running
+only for a one-cell run; `walker_entered(walker, cell)` once the walker is
+halfway into its last cell: halfway for a step, three quarters of a jump.
+Tall grass and footprints listen to them.
+
+- **Given** a walker, **when** it runs a step right, **then** left at once
+  with running true, and entered at 0.0625 s of its 0.125, not before.
+- **Given** a ledge, **when** it is jumped asked running, **then** left
+  with running false, and its landing cell entered at 0.3 s of its 0.4.
+
+Tests: `tests/walking/walker_test.gd::test_the_service_tells_a_step_left_as_it_starts_and_its_last_cell_entered_halfway`
+
 ### MVE-016 No landing, an edge before it, or a walker that does not jump: a ledge is a bump
 
 - **Given** a ledge with a wall beyond it, **when** a walker steps onto it,
@@ -449,6 +463,9 @@ Tests: `tests/walking/characters_test.gd::test_a_wanderer_never_steps_onto_a_led
 
 ### MVE-041 A wanderer waits its pause, and may only turn
 
+Its gesture is a step `step_chance` of the time, 0.7 by default, else a
+turn.
+
 - **Given** a wanderer of pause 1 s that never steps, **when** 0.9 s pass,
   **then** it has not turned; later it turns and stays on its cell.
 
@@ -476,11 +493,14 @@ Tests: `tests/walking/characters_test.gd::test_a_patrol_waits_while_someone_is_i
 
 ### MVE-044 Nobody moves by themselves while a screen is open, a warp runs or the player is held
 
-The `movement` config's `still_during_dialogue` off lets them move; the
-traveller's controller is always asked.
+The `movement` config's `still_during_dialogue` off lets them move, but
+not under a battle; the traveller's controller is always asked.
 
 - **Given** a wanderer, **when** a menu is open, a warp runs, or the player
   reads a sign, **then** it stays; the sign done, it wanders again.
+- **Given** `still_during_dialogue` off, **when** a battle is played,
+  **then** the wanderer stays while the traveller may act; the battle
+  over, it wanders again.
 
 Tests: `tests/walking/characters_test.gd::test_nobody_moves_by_themselves_during_a_screen_a_warp_or_an_interaction`,
 `tests/walking/characters_test.gd::test_characters_may_move_during_dialogue_if_the_config_says_so`,
@@ -682,6 +702,16 @@ Tests: `tests/walking/followers_test.gd::test_a_slide_is_replayed_legs_still`,
 Tests: `tests/walking/followers_test.gd::test_nothing_stops_it_and_the_leader_walks_back_through_it`,
 `tests/walking/followers_test.gd::test_a_character_in_the_way_does_not_stop_it`
 
+### MVE-099 A follower sets off nothing it steps on
+
+Only the traveller's steps run a trigger, a contact door or a wild
+encounter; a follower's replayed step ends with none, as the reference's.
+
+- **Given** a trigger the player has passed, **when** the follower steps
+  onto it, **then** it does not go off.
+
+Tests: `tests/walking/followers_test.gd::test_it_sets_off_no_trigger_it_steps_on`
+
 ### MVE-064 A turn, a bump or an exit door does not move a follower
 
 - **Given** the player bumping a wall, **when** frames pass, **then** the
@@ -751,6 +781,8 @@ Tests: `tests/walking/followers_test.gd::test_a_warp_puts_the_line_on_the_new_ma
 Tests: `tests/walking/followers_test.gd::test_the_hook_and_enabled_keep_the_line_off_the_map`
 
 ### MVE-070 A follower is talked to like any character
+
+The engine's Pokémon has nothing to say; in a Studio project, see STU-094.
 
 - **Given** a follower with a `WgTalk`, **when** the player faces it,
   **then** its talk is what is found there.

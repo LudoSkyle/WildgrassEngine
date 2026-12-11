@@ -114,9 +114,10 @@ func warp(
 
 
 ## Moves the traveller to `cell` of map `map_id`, with no transition, facing
-## `direction` (down if zero): a loaded game.
+## `direction` (down if zero): a loaded game. The map is built again from
+## its scene, with its neighbours, even when it is the one shown.
 func go_to_cell(map_id: StringName, cell: Vector2i, direction := Vector2i.ZERO) -> bool:
-	return await _warp(map_id, &"", &"none", cell, direction, true)
+	return await _warp(map_id, &"", &"none", cell, direction, true, -1.0, true)
 
 
 ## Moves the traveller to `cell` of map `map_id` (empty: this map, not built
@@ -162,12 +163,13 @@ func _warp(
 	offset: Vector2i,
 	direction: Vector2i,
 	at_cell: bool,
-	seconds := -1.0
+	seconds := -1.0,
+	rebuild := false
 ) -> bool:
 	if is_changing:
 		return false
 	var target_id := current_id if map_id.is_empty() else map_id
-	var same_map := current != null and target_id == current_id
+	var same_map := current != null and target_id == current_id and not rebuild
 	var next: WgMap = null
 	if not same_map:
 		next = _instantiate(target_id)

@@ -360,6 +360,24 @@ func _travel(map_id: StringName, point: StringName) -> void:
 	_player.set_process(false)
 
 
+func test_it_sets_off_no_trigger_it_steps_on() -> void:
+	_field()
+	var follower := _follower()
+	var trigger := WgTrigger.new()
+	trigger.position = _centre(Vector2i(6, 5))
+	trigger.enabled = false
+	_world.maps.current.entities_node().add_child(trigger)
+	var triggered: Array[WgWalker] = []
+	trigger.triggered.connect(func(walker: WgWalker) -> void: triggered.append(walker))
+	_step(RIGHT)
+	# The player gone on, the follower steps onto it.
+	trigger.enabled = true
+	_step(RIGHT)
+	_tick(0.1)
+	assert_that(follower.cell).is_equal(Vector2i(6, 5))
+	assert_array(triggered).is_empty()
+
+
 func test_a_warp_puts_the_line_on_the_new_map_hidden_on_the_travellers_cell() -> void:
 	_town()
 	await _travel(&"field", &"Spawn")

@@ -290,13 +290,19 @@ See MVE-075 and MVE-074.
 
 By cell, level and facing, cells of the map's own; a map reached by its
 scene path comes back by it; the player's looks (offset, shadow) too. A
-walker no longer on the map is skipped.
+walker no longer on the map is skipped. The saved map and its neighbours
+start again from their scenes, even the map shown, so nothing the session
+changed and the save does not keep stays.
 
 - **Given** the player at (3, 4) facing left and a guard moved, **when**
   the game is saved, the player goes elsewhere, and it is loaded, **then**
   both are back on their cells facing their way.
+- **Given** the guard moved and the game saved, **when** the guard is
+  freed and the game loaded on that same map, **then** the map is built
+  again and the guard is back on its cell.
 
 Tests: `tests/save/map_part_test.gd::test_the_player_and_the_walkers_of_the_map_come_back_where_they_stood`,
+`tests/save/map_part_test.gd::test_loaded_on_the_map_shown_the_map_starts_again_from_its_scene`,
 `tests/save/map_part_test.gd::test_cells_are_the_map_s_own_and_a_walker_gone_from_it_is_skipped`,
 `tests/save/map_part_test.gd::test_a_map_reached_by_its_scene_path_is_saved_and_loaded_by_it`,
 `tests/save/map_part_test.gd::test_the_player_s_looks_are_kept_and_a_new_game_shows_it_as_it_stands`,

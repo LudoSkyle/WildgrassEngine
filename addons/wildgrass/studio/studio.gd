@@ -12,6 +12,7 @@ const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _StudioTexts := preload("res://addons/wildgrass/studio/studio_texts.gd")
 const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
+const _StudioFollowerTalk := preload("res://addons/wildgrass/studio/studio_follower_talk.gd")
 const _StudioBattleTexts := preload("res://addons/wildgrass/studio/studio_battle_texts.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
@@ -513,6 +514,7 @@ var _keys_done := {}
 var _gender_story: WeakRef
 ## The player's picture in battle, the `battle_player_picture` hook's.
 var _battle_player: _StudioBattlePlayer
+var _follower_talk: _StudioFollowerTalk
 
 ## The battles' placeholders (feature 33).
 var _battle_values: Dictionary[String, Dictionary] = _StudioBattleTexts.values()
@@ -615,6 +617,8 @@ func install(services: WgServices) -> void:
 	_hooks.add(&"path_cost", &"wildgrass_studio", path_cost)
 	_battle_player = _StudioBattlePlayer.new(_paths, services.story)
 	_hooks.add(&"battle_player_picture", &"wildgrass_studio", _battle_player.picture)
+	_follower_talk = _StudioFollowerTalk.new(services.followers, services.events)
+	_hooks.add(&"interact", &"wildgrass_studio", _follower_talk.on_interact)
 	services.items.add_source(_items.read, _items.ids)
 	services.quests.add_source(_quests.read_all)
 	services.species.add_source(_species.read_species, _species.species_ids)

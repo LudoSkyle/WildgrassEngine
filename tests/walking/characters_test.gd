@@ -165,6 +165,8 @@ func test_a_swimming_wanderer_never_steps_onto_a_current() -> void:
 
 
 func test_a_wanderer_waits_its_pause_and_may_only_turn() -> void:
+	# A step 0.7 of the time by default, else a turn.
+	assert_float((auto_free(WgWander.new()) as WgWander).step_chance).is_equal(0.7)
 	_world.map({}, Vector2i(20, 20))
 	var wander := _wander(Rect2i(), &"", 0.0)
 	wander.pause = Vector2(1.0, 1.0)
@@ -273,7 +275,18 @@ func test_characters_may_move_during_dialogue_if_the_config_says_so() -> void:
 	_world.map({}, Vector2i(20, 20))
 	var walker := _world.walker(Vector2i(5, 5), _wander())
 	_world.screens.register(&"menu", _world.sandbox.scene("menu.tscn", RecordingScreen))
-	_world.screens.open(&"menu")
+	var menu := _world.screens.open(&"menu")
+	assert_int(_run(walker, 2.0).size()).is_greater(1)
+	# Under a battle, nobody but the traveller, whatever the config says.
+	menu.close()
+	var player := _world.walker(Vector2i(15, 15))
+	_world.maps.traveller = player
+	_world.battles.playing = true
+	_run(walker, 0.5)
+	var stays := walker.cell
+	assert_array(_run(walker, 2.0)).is_equal([stays])
+	assert_bool(_world.walkers.may_act(player)).is_true()
+	_world.battles.playing = false
 	assert_int(_run(walker, 2.0).size()).is_greater(1)
 
 
