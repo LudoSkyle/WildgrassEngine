@@ -17,12 +17,13 @@ const _Channel := preload("res://addons/wildgrass/audio/channel.gd")
 const _WavDecoder := preload("res://addons/wildgrass/audio/wav_decoder.gd")
 
 ## The formats looked for, in order.
-const FORMATS: Array[String] = ["ogg", "wav", "mp3"]
+const FORMATS: Array[String] = ["ogg", "mp3", "wav"]
 ## Effects playing at once.
 const VOICES := 4
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
-## The music and the ambience.
+## The music and the ambience: the music on the music's bus, the ambience on
+## the effects'.
 var music: _Channel
 var ambience: _Channel
 var jingle_player: AudioStreamPlayer
@@ -98,8 +99,8 @@ func setup() -> void:
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus_name)
 			AudioServer.set_bus_send(AudioServer.bus_count - 1, &"Master")
 	music = _Channel.new(_host, StringName(buses.get("music", "Master")))
-	ambience = _Channel.new(_host, StringName(buses.get("music", "Master")))
-	jingle_player = _Channel.player_on(_host, StringName(buses.get("effects", "Master")))
+	ambience = _Channel.new(_host, StringName(buses.get("effects", "Master")))
+	jingle_player = _Channel.player_on(_host, StringName(buses.get("music", "Master")))
 	cry_player = _Channel.player_on(_host, StringName(buses.get("cries", "Master")))
 	for voice in VOICES:
 		voices.append(_Channel.player_on(_host, StringName(buses.get("effects", "Master"))))
@@ -367,12 +368,20 @@ func stop_effects() -> void:
 
 ## Keeps the music and ambience playing, for `restore()`.
 func memorize() -> void:
+	_memorized = _playing_now()
+
+
+## The music and the ambience playing, `{name, volume, pitch}` each: the
+## music asked during a jingle, else the one under a music played over,
+## else the one playing.
+func _playing_now() -> Dictionary:
 	setup()
-	_memorized = {"music": music.playing(), "ambience": ambience.playing()}
+	var now := {"music": music.playing(), "ambience": ambience.playing()}
 	if not _jingle.is_empty() and not _pending_music.is_empty():
-		_memorized["music"] = _pending_music.duplicate()
+		now["music"] = _pending_music.duplicate()
 	if not _under.is_empty():
-		_memorized["music"] = _under.duplicate()
+		now["music"] = _under.duplicate()
+	return now
 
 
 ## Plays again the music and ambience `memorize()` kept; nothing kept:
@@ -436,35 +445,55 @@ func is_jingle_playing() -> bool:
 	return not _jingle.is_empty()
 
 
-## The `audio` part of a saved game: the battles' music.
-func battle_state() -> Dictionary:
-	return (
-		{
-			"battle_music":
-			{
-				"name": str(battle_music.get("name", "")),
-				"volume": battle_music.get("volume", 1.0),
-				"pitch": battle_music.get("pitch", 1.0)
-			}
+## The `audio` part of a saved game: the music and the ambience playing,
+## as `memorize()` keeps them, the music under the ride's (`map_role`), and
+## the battles' music.
+func state() -> Dictionary:
+	var now := _playing_now()
+	var saved := {}
+	for kind: String in ["music", "ambience"]:
+		var sound: Dictionary = now[kind]
+		saved[kind] = {
+			"name": str(sound["name"]), "volume": sound["volume"], "pitch": sound["pitch"]
 		}
-		if not battle_music.is_empty()
-		else {}
-	)
-
-
-func restore_battle(saved: Dictionary) -> void:
-	var found: Variant = saved.get("battle_music", {})
-	var music: Dictionary = found if found is Dictionary else {}
-	battle_music = {}
-	if not music.is_empty():
-		battle_music = {
-			"name": StringName(str(music.get("name", ""))),
-			"volume": float(music.get("volume", 1.0)),
-			"pitch": float(music.get("pitch", 1.0))
+	if not map_role.is_empty():
+		saved["role_under"] = str(_role_under)
+	if not battle_music.is_empty():
+		saved["battle_music"] = {
+			"name": str(battle_music.get("name", "")),
+			"volume": battle_music.get("volume", 1.0),
+			"pitch": battle_music.get("pitch", 1.0)
 		}
+	return saved
 
 
-func reset_battle() -> void:
+## Plays the music and the ambience a saved game kept, over its map's: the
+## map part comes first. A save that kept none leaves the map's.
+func restore_state(saved: Dictionary) -> void:
+	battle_music = _sound_of(saved.get("battle_music"))
+	if saved.has("music"):
+		var kept := _sound_of(saved["music"])
+		play_music(kept.get("name", &""), kept.get("volume", 1.0), kept.get("pitch", 1.0))
+	if saved.has("ambience"):
+		var kept := _sound_of(saved["ambience"])
+		play_ambience(kept.get("name", &""), kept.get("volume", 1.0), kept.get("pitch", 1.0))
+	if saved.has("role_under"):
+		_role_under = StringName(str(saved["role_under"]))
+
+
+## A sound a save kept, as `{name, volume, pitch}`; {} none.
+static func _sound_of(found: Variant) -> Dictionary:
+	if not found is Dictionary or (found as Dictionary).is_empty():
+		return {}
+	var sound: Dictionary = found
+	return {
+		"name": StringName(str(sound.get("name", ""))),
+		"volume": float(sound.get("volume", 1.0)),
+		"pitch": float(sound.get("pitch", 1.0))
+	}
+
+
+func reset_state() -> void:
 	battle_music = {}
 
 

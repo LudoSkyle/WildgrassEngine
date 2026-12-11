@@ -94,13 +94,13 @@ msgid "wg.options.music"
 msgstr "Music"
 
 msgid "wg.options.music_help"
-msgstr "Set the volume of the music."
+msgstr "Set the volume of the music and the jingles."
 
 msgid "wg.options.effects"
 msgstr "Sound effects"
 
 msgid "wg.options.effects_help"
-msgstr "Set the volume of the sound effects and jingles."
+msgstr "Set the volume of the sound effects and the ambience."
 
 msgid "wg.options.cries"
 msgstr "Cries"

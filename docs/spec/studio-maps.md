@@ -381,3 +381,21 @@ The import sets such a map's `warp_out` off (MAP-059).
   zone with warps allowed, on.
 
 Tests: `tests/studio/maps_test.gd::test_a_map_is_outside_as_its_zone_lets_the_player_fly_and_warp_out`
+
+### SMP-034 A cracked floor's picture turns into its hole's, as the reference draws it
+
+The reference turns a cracked floor's tile into the next of the map's
+tiles, which Studio orders so that it is the hole's picture. The import
+reads that order in the map's record (`tileMetadata`): each picture of a
+tile tagged cracked gets `cracks_to` the next tile's picture, so that the
+floor's tag and picture both turn (`turn_tile()`, RID-033). A next tile
+that is no hole, or a picture of another tileset, is told and drawn whole.
+
+- **Given** a map whose cracked tile is followed by a hole's, **when**
+  imported, **then** the cracked picture's `cracks_to` leads to the hole's
+  picture, and the floor shown turns into it.
+- **Given** a cracked tile followed by no hole, or by a hole of another
+  tileset, **then** it is told and its picture stays whole.
+
+Tests: `tests/studio/maps_test.gd::test_a_cracked_floor_s_picture_turns_into_the_next_of_studio_s_tiles_its_hole_s`,
+`tests/studio/maps_test.gd::test_a_cracked_floor_with_no_hole_next_or_one_of_another_tileset_stays_drawn_whole`

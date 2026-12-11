@@ -15,10 +15,10 @@ This page covers sound: music and ambience, jingles, effects and cries, the name
 
 A Pokémon's cry is its species' (see [Add a Pokémon](Add-a-Pokemon)); one plays at a time.
 
-- **A sound is its file's name** without the extension, in its kind's folder: `pallet_town` finds `music/pallet_town.ogg`, `.wav` or `.mp3`. A path inside the folder (`towns/pallet`) or a full path (`res://…`) works too. A missing file is reported once and plays nothing. MIDI files do not play.
-- **Music:** asking for the music already playing changes nothing; coming back to the one fading out brings it back where it was. Music asked for during a jingle starts once the jingle ends.
+- **A sound is its file's name** without the extension, in its kind's folder: `pallet_town` finds `music/pallet_town.ogg`, else `.mp3`, else `.wav`. A path inside the folder (`towns/pallet`) or a full path (`res://…`) works too. A missing file is reported once and plays nothing. MIDI files do not play.
+- **Music:** asking for the music already playing goes on with it, at the volume and pitch asked; coming back to the one fading out brings it back where it was. Music asked for during a jingle starts once the jingle ends.
 - **Named sounds** (roles): the `audio` config gives each role a file. The engine plays its roles itself (a cursor, a door, a save…); all are silent until given a name. Add your own roles and play them by name.
-- Each kind plays on an audio bus: `Music` (music, ambience), `Effects` (effects, jingles), `Cries`. The engine adds the buses your layout lacks. The options `music_volume`, `effects_volume` and `cries_volume` set their volumes (see [Add an option](Add-an-option)).
+- Each kind plays on an audio bus: `Music` (music, jingles), `Effects` (ambience, effects), `Cries`. The engine adds the buses your layout lacks. The options `music_volume`, `effects_volume` and `cries_volume` set their volumes (see [Add an option](Add-an-option)).
 
 ## Where things go
 
@@ -36,7 +36,7 @@ The root folder is the project setting *wildgrass/paths/audio*.
 ## Steps
 
 1. **Drop the files** in their kind's folder: `res://audio/music/pallet_town.ogg`, `res://audio/effects/cursor.wav`.
-2. **Give the map its music.** Select the map's root (`WgMap`) and set `music` to `pallet_town`, `ambience` to `birds`. Each warp, reload or crossing into a linked map plays them; two maps with the same music keep it going.
+2. **Give the map its music.** Select the map's root (`WgMap`) and set `music` to `pallet_town`, `ambience` to `birds`. Each warp, reload or crossing into a linked map plays them; two maps with the same music keep it going. A game loaded plays the music and ambience it was saved with instead.
 3. **Name the engine's sounds.** Write `res://config/audio.json`:
 
    ```json
@@ -123,6 +123,7 @@ Other features name a role you add yourself: the quest banner's `quest_progressi
 | `memorize()`, `restore()` | keeps the music and ambience playing, plays them again |
 | `play_over(role, name)` | music `name`, else the `role`'s sound, over the music playing: `memorize()` keeps the one under until another music is asked (a trainer's eye music over the map's) |
 | `battle_music` | `{"name", "volume", "pitch"}`: the music battles play; empty: the battle config's; saved |
+| `state()`, `restore_state(saved)` | the save's `audio` part: the music and ambience playing (as `memorize()` keeps them) and `battle_music`; restored after the map's, played over it |
 | `map_role` | a role whose music plays instead of each map's, as it changes and on each arrival (the ride sets `surf`, `bike`, `acro_bike`); a role with no sound the engine plays changes nothing; empty: the map's again, or on a map keeping the music, the one before the role |
 | `play_map_sounds()` | the map's sounds again, as on arrival: the `map_role`'s music if the engine plays it, else the map's, and its ambience; a map naming none keeps the one playing |
 | `path_of(kind, name)` | the file a name finds; `kind` is a folder key (`music`, `jingles`…) |

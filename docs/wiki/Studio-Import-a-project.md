@@ -137,7 +137,7 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `current` | Vector2i | the four rapids: left, down, up, right |
 | `no_bike` | bool | tall grass, the swamp border, the deep swamp |
 | `slope` | Vector2i | the Mach Bike tag: down |
-| `cracks_to` | Vector2i | the cracked floor: the hole tag's tile |
+| `cracks_to` | Vector2i | the cracked floor: the hole tag's tile; the floor's picture: the hole's picture, the next of the map's tiles in Studio, so that both turn |
 | `hole` | bool | the hole tag |
 | `floor` | int | 1 on a bridge's deck and its ramps |
 | `ramp` | bool | the height tags 2 to 6: where a walker climbs onto a deck |

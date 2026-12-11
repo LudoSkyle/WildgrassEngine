@@ -71,6 +71,9 @@ func test_godot_plays_oggs_mp3s_and_the_wavs_it_reads_or_the_import_decodes() ->
 		"float.wav": _wav_of(WavDecoder.FLOAT),
 		"adpcm.wav": Wavs.bytes(Wavs.MONO),
 		"ima.wav": _wav_of(IMA_ADPCM),
+		"mulaw.wav": _wav_of(7),
+		"alaw.wav": _wav_of(6),
+		"extensible.wav": _wav_of(0xFFFE),
 		"unread.wav": "x".to_ascii_buffer(),
 	}
 	var played := []

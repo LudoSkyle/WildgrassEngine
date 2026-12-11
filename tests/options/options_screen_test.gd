@@ -217,7 +217,9 @@ func test_a_key_that_changes_nothing_makes_no_sound_and_a_value_at_its_end_buzze
 
 
 func test_the_volume_goes_by_one() -> void:
-	assert_array(_world.options.values_of(&"volume")).is_equal(range(0, 101))
+	_world.options.add_volume_options({})
+	for volume: StringName in [&"volume", &"music_volume", &"effects_volume", &"cries_volume"]:
+		assert_array(_world.options.values_of(volume)).is_equal(range(0, 101))
 
 
 ## The audio service, what the screen asks of it recorded instead of played.

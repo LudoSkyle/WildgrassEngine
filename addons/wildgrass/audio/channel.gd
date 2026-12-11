@@ -25,8 +25,10 @@ func _init(host: Node, bus: StringName) -> void:
 
 ## Starts `stream` as `sound_name`, the one playing fading out; coming back to
 ## the one leaving brings it up where it was; a third one cuts the one leaving.
+## The one playing, or the one leaving, takes the volume and pitch asked.
 func change(sound_name: StringName, stream: AudioStream, volume := 1.0, pitch := 1.0) -> void:
 	if sound_name == name:
+		_set_sound(volume, pitch)
 		return
 	_leaving_seconds = -1.0
 	if not sound_name.is_empty() and sound_name == leaving_name and leaving.playing:
@@ -41,6 +43,7 @@ func change(sound_name: StringName, stream: AudioStream, volume := 1.0, pitch :=
 		_volume = back_volume
 		leaving_name = name
 		name = sound_name
+		_set_sound(volume, pitch)
 		return
 	var old := leaving
 	leaving = current
@@ -56,6 +59,13 @@ func change(sound_name: StringName, stream: AudioStream, volume := 1.0, pitch :=
 	current.pitch_scale = pitch
 	if stream != null:
 		current.play()
+	_apply()
+
+
+## The one playing at `volume` and `pitch`, not restarted.
+func _set_sound(volume: float, pitch: float) -> void:
+	_volume = volume
+	current.pitch_scale = pitch
 	_apply()
 
 

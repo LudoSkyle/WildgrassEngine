@@ -381,9 +381,9 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.options.volume` | Volume | `9000:29` |
 | `wg.options.volume_help` | Set the volume of the music and sound effects. | `9000:30` |
 | `wg.options.music` | Music | — |
-| `wg.options.music_help` | Set the volume of the music. | — |
+| `wg.options.music_help` | Set the volume of the music and the jingles. | — |
 | `wg.options.effects` | Sound effects | — |
-| `wg.options.effects_help` | Set the volume of the sound effects and jingles. | — |
+| `wg.options.effects_help` | Set the volume of the sound effects and the ambience. | — |
 | `wg.options.cries` | Cries | — |
 | `wg.options.cries_help` | Set the volume of the Pokémon's cries. | — |
 | `wg.options.language` | Language | `9000:167` |
