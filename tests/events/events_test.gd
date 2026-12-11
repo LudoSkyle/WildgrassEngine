@@ -646,6 +646,41 @@ func test_a_common_event_is_called_and_runs_by_itself_while_its_switch_is_on() -
 	assert_int(_value(1)).is_equal(1)
 
 
+func test_while_a_battle_is_played_the_map_stands_still() -> void:
+	_world.sandbox.set_setting(
+		"wildgrass/paths/common_events", _world.sandbox.root + "common_events/"
+	)
+	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "common_events")
+	var counting := WgCommonEvent.new()
+	counting.trigger = WgCommonEvent.Trigger.PARALLEL
+	counting.switch = &"switch_8"
+	counting.commands = [variable(2, WgEventSetVariables.Operation.ADD, 1)]
+	ResourceSaver.save(counting, _world.sandbox.root + "common_events/9.tres")
+	_world.story.set_flag(&"switch_8")
+	var add := variable(1, WgEventSetVariables.Operation.ADD, 1)
+	_event(Vector2i(5, 4), [page([add], {"trigger": WgEventPage.Trigger.PARALLEL})])
+	_event(
+		Vector2i(7, 4), [page([switch_on(3)], {"trigger": WgEventPage.Trigger.AUTORUN})], true, 2
+	)
+	var screen := _world.screen
+	_world.battles.playing = true
+	screen.tone_to(Vector4(-255, 0, 0, 0), 1.0)
+	screen.flash(Color.WHITE, 1.0)
+	_advance(30)
+	screen.advance(0.5)
+	# A parallel list, a common event's, an event starting by itself: none
+	# moved on; nor the tone and the flash.
+	assert_array([_value(1), _value(2), _flag(3), screen.tone.x, screen.flash_color.a]).is_equal(
+		[0, 0, false, 0.0, 1.0]
+	)
+	_world.battles.playing = false
+	_advance(2)
+	screen.advance(0.5)
+	assert_array([_value(1) > 0, _value(2) > 0, _flag(3)]).is_equal([true, true, true])
+	assert_float(screen.tone.x).is_less(0.0)
+	assert_float(screen.flash_color.a).is_less(1.0)
+
+
 func test_common_event_calls_nest_100_deep_a_deeper_one_refused_and_the_list_goes_on() -> void:
 	_world.sandbox.set_setting(
 		"wildgrass/paths/common_events", _world.sandbox.root + "common_events/"

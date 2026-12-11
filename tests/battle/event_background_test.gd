@@ -50,6 +50,11 @@ func _shown() -> Texture2D:
 	var screen := _world.battle_screen()
 	var shown := (screen.get_node(screen.background) as TextureRect).texture
 	screen.close()
+	# The battle ends as its screen has closed: the map moves again.
+	for _frame in 60:
+		if not _world.battles.playing:
+			break
+		await get_tree().process_frame
 	return shown
 
 

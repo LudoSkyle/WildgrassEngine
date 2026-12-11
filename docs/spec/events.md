@@ -226,6 +226,23 @@ Tests: `tests/events/events_test.gd::test_a_game_started_or_loaded_keeps_no_list
 `tests/events/events_test.gd::test_a_game_loaded_ends_every_route_though_a_walker_with_one_was_freed`,
 `tests/events/events_test.gd::test_an_event_moving_by_itself_goes_on_after_a_game_is_loaded`
 
+### EVT-139 While a battle is played, the map stands still
+
+From the battle's start to its end, its transition and the evolutions
+after included, no list, route or event starting by itself moves on, nor
+the screen's tone, flash, shake, scroll and pictures. They go on from
+where they were once it is over.
+
+- **Given** a parallel event, a parallel common event, an autorun event,
+  a tone and a flash under way, **when** a battle is played, **then**
+  none moves on; the battle over, each does.
+- **Given** a battle won after which a Pokémon evolves, **when** it is
+  played, **then** the map stands still from the battle screen to the
+  evolution, and moves again after.
+
+Tests: `tests/events/events_test.gd::test_while_a_battle_is_played_the_map_stands_still`,
+`tests/battle/battle_start_end_test.gd::test_the_map_stands_still_from_a_battle_s_start_to_its_evolutions_after`
+
 ## The lists' flow
 
 ### EVT-018 A branch runs its block or its else

@@ -245,6 +245,9 @@ func build(parent: Node, screen_layer: Node) -> void:
 	battles.bag = bag
 	battles.pokedex = pokedex
 	battles.events = events
+	# The map stands still while a battle is played, as the reference's.
+	events.paused = battles.is_playing
+	screen.paused = battles.is_playing
 	battles.encounters = encounters
 	battles.quests = quests
 	battles.abilities = abilities

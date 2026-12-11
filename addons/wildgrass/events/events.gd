@@ -128,6 +128,10 @@ var item_used_text := "wg.bag.used"
 ## Said instead when its condition does not hold.
 var not_now_text := "wg.bag.not_now"
 
+## True while the map stands still (a battle played, given by the engine):
+## no list, route or event starting moves on.
+var paused: Callable = func() -> bool: return false
+
 var _hooks: _Hooks
 var _refresh_wanted := false
 var _parallel: Dictionary[WgEvent, _Run] = {}
@@ -178,6 +182,8 @@ func _init(
 ## Each frame: pages chosen again if the story changed, events started by
 ## themselves, the parallel lists and the one holding the player advanced.
 func advance(delta: float) -> void:
+	if paused.call():
+		return
 	_refresh_if_wanted()
 	routes.prune()
 	# While a map changes, its scripts wait for the screen covered.

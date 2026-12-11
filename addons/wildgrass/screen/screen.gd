@@ -55,6 +55,10 @@ var frozen := false
 var transition_texture: Texture2D
 var transition_progress := 0.0
 
+## True while the map stands still (a battle played, given by the engine):
+## its tone, flash, shake, scroll and pictures wait.
+var paused: Callable = func() -> bool: return false
+
 var _config: _ConfigRegistry
 var _time := 0.0
 var _tone_target := Vector4.ZERO
@@ -280,6 +284,8 @@ func is_transitioning() -> bool:
 
 ## Moves everything on by `delta` seconds, tick by tick.
 func advance(delta: float) -> void:
+	if paused.call():
+		return
 	_time += delta
 	while _time >= TICK * 0.999:
 		_time -= TICK
