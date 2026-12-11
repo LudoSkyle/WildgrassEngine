@@ -120,8 +120,6 @@ var followers: WgFollowersService
 var particles: WgParticlesService
 ## How the player looks (feature 24).
 var player_look: WgPlayerLookService
-## The pause menu, for scripts' words (shut or open).
-var menu: WgMenuService
 ## The player's ride, for the `ride` command (feature 36).
 var ride: WgRideService
 ## Said as an item of kind `event` is used (feature 32): `{item}` is its

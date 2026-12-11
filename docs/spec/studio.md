@@ -633,21 +633,22 @@ Tests: `tests/studio/script_context_message_font_test.gd::test_the_window_s_font
 ### STU-092 Change Save Access and Change Menu Access are the scripts' `game_system.save_disabled` and `menu_disabled`
 
 134 and 135 forbid with 0, allow with 1. `save_disabled` is the story
-flag `save_disabled`; `menu_disabled` is the menu's `enabled`, read back
-the same way. With no events, nothing changes and both read false.
+flag `save_disabled`, `menu_disabled` the story flag `menu_disabled`
+(MNU-078); both read back the same way, the menu's own `enabled` left
+alone. With no events, nothing changes and both read false.
 
 - **Given** 134 and 135 with 0 then 1, **when** built, **then** scripts
   setting `save_disabled` and `menu_disabled` true then false, nothing
   kept raw.
-- **Given** both set true by a script, **then** the flag is set and the
-  menu shut, and a condition reads both back; set false, both are gone.
+- **Given** both set true by a script, **then** both flags are set and
+  the menu shut, `enabled` still true, and a condition reads both back;
+  set false, both are gone.
 
 Tests: `tests/studio/events_test.gd::test_save_and_menu_access_are_the_scripts_game_system_words`,
 `tests/studio/script_context_game_system_test.gd::test_save_and_menu_access_the_flag_and_the_menu_read_back`
 
-Why: the reference saves `menu_disabled` with the game; here the menu's
-lock belongs to the scene and opens again at a new game, a load and the
-title (MNU-002). Save's lock is a story flag, saved, as the reference's.
+Why: the reference saves both with the game; story flags are saved, as
+the reference's.
 
 ## Items
 

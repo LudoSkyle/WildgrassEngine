@@ -11,7 +11,8 @@ const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## False keeps the menu shut: a scene sets it back. Not saved: a new game,
-## a game loaded and back to the title open it again (`unlock()`).
+## a game loaded and back to the title open it again (`unlock()`). The
+## story flag `menu_disabled` shuts it too, saved with the game.
 var enabled := true
 ## False puts the cursor back on the first entry at each opening (the
 ## `menu` config's `keep_cursor`).
@@ -67,9 +68,15 @@ func took_key() -> bool:
 	return _screens.took_input()
 
 
+## True while the menu is shut: `enabled` false, or the story flag
+## `menu_disabled`.
+func is_shut() -> bool:
+	return not enabled or _story.check("menu_disabled")
+
+
 ## Opens the `menu` screen, unless it is shut or a screen is open. Null if not.
 func open() -> WgScreen:
-	if not enabled or not _screens.stack().is_empty():
+	if is_shut() or not _screens.stack().is_empty():
 		return null
 	if not keep_cursor:
 		cursor = &""
@@ -103,7 +110,7 @@ func pressed_entry() -> StringName:
 ## not shown: not while it is shut or a screen is open, nor for an entry not
 ## there or not shown now (its condition). False if not.
 func open_entry(id: StringName) -> bool:
-	if not enabled or not _screens.stack().is_empty():
+	if is_shut() or not _screens.stack().is_empty():
 		return false
 	for entry: Dictionary in shown():
 		var callable: Callable = entry["callable"]
@@ -118,7 +125,7 @@ func open_entry(id: StringName) -> bool:
 ## locked (`bag_locked`) or a bag config without `register`. Null if not.
 ## `args` go to the screen.
 func open_shortcuts(args := {}) -> WgScreen:
-	if not enabled or not _screens.stack().is_empty() or _story.check("bag_locked"):
+	if is_shut() or not _screens.stack().is_empty() or _story.check("bag_locked"):
 		return null
 	if bag == null or not bag.config().register:
 		return null

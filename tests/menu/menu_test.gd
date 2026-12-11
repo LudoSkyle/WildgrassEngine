@@ -201,6 +201,28 @@ func test_it_stays_shut_while_disabled() -> void:
 	assert_array(_world.screens.stack()).is_empty()
 
 
+func test_the_flag_menu_disabled_shuts_it_saved_with_the_game() -> void:
+	var menu := _world.menu
+	_world.story.set_flag(&"menu_disabled")
+	assert_bool(menu.is_shut()).is_true()
+	assert_object(menu.open()).is_null()
+	assert_bool(menu.open_entry(&"bag")).is_false()
+	assert_object(menu.open_shortcuts()).is_null()
+	assert_array(_world.screens.stack()).is_empty()
+	# Saved with the game, unlike `enabled`; a new game starts without it.
+	_world.save.write(1)
+	_world.save.new_game(2)
+	assert_bool(menu.is_shut()).is_false()
+	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.save.path_of(1)))
+	(file["parts"] as Dictionary).erase("map")
+	FileAccess.open(_world.save.path_of(1), FileAccess.WRITE).store_string(JSON.stringify(file))
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_bool(menu.is_shut()).is_true()
+	assert_bool(menu.enabled).is_true()
+	_world.story.clear_flag(&"menu_disabled")
+	assert_object(menu.open()).is_not_null()
+
+
 func test_a_new_game_a_game_loaded_or_back_to_the_title_opens_it_again() -> void:
 	var menu := _world.menu
 	# A game saved; its map, built here with no id, left out of the file.

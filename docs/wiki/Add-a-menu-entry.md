@@ -65,7 +65,7 @@ The engine's entries, in order:
    Wildgrass.menu.enabled = true
    ```
 
-   It is not saved: a new game, a game loaded and back to the title open the menu again. To keep only *Save* or the *Bag* away for a while, and saved with the game, set the story flags `save_disabled` or `bag_locked` (see [Set story flags](Set-story-flags)).
+   It is not saved: a new game, a game loaded and back to the title open the menu again. To keep the menu shut for a while and saved with the game, set the story flag `menu_disabled`; to keep only *Save* or the *Bag* away, `save_disabled` or `bag_locked` (see [Set story flags](Set-story-flags)). `Wildgrass.menu.is_shut()` tells whether either lock holds.
 
 ## The menu config
 

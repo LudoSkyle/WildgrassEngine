@@ -212,7 +212,6 @@ func build(parent: Node, screen_layer: Node) -> void:
 	menu = make(&"menu", WgMenuService, [log, screens, story])
 	menu.bag = bag
 	walkers.menu = menu
-	events.menu = menu
 	options = make(&"options", WgOptionsService, [paths, log, config])
 	_add_entries()
 	title = make(
