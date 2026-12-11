@@ -3,7 +3,8 @@
 ## `ui_focus_prev`, the directions `ui_up`… The map's menu has its own
 ## action, `menu`. Each gets Studio's keyboard keys, by their place on the
 ## keyboard: Z Q S D on an AZERTY keyboard are W A S D on a QWERTY one.
-## Godot's own keys stay.
+## Each gets the reference's joypad button too: A, B, X, Y, the pad's
+## directions and the left stick. Godot's own keys stay.
 extends RefCounted
 
 ## The map's menu action: Studio's X (V, the menu key, the keypad's 3), and
@@ -21,6 +22,49 @@ const KEYS: Dictionary[String, Array] = {
 	"ui_right": [KEY_RIGHT, KEY_D, KEY_KP_6],
 	MENU: [KEY_V, KEY_MENU, KEY_KP_3, KEY_ESCAPE],
 }
+
+## Each action's joypad buttons, the reference's (its A -1, B -2, X -3,
+## Y -4, the directions -13 to -16), by their place on the pad; an
+## [axis, side] is the left stick pushed that way, as the reference reads.
+const BUTTONS: Dictionary[String, Array] = {
+	"ui_accept": [JOY_BUTTON_A],
+	"ui_cancel": [JOY_BUTTON_B],
+	"ui_focus_next": [JOY_BUTTON_X],
+	"ui_focus_prev": [JOY_BUTTON_Y],
+	"ui_up": [JOY_BUTTON_DPAD_UP, [JOY_AXIS_LEFT_Y, -1.0]],
+	"ui_down": [JOY_BUTTON_DPAD_DOWN, [JOY_AXIS_LEFT_Y, 1.0]],
+	"ui_left": [JOY_BUTTON_DPAD_LEFT, [JOY_AXIS_LEFT_X, -1.0]],
+	"ui_right": [JOY_BUTTON_DPAD_RIGHT, [JOY_AXIS_LEFT_X, 1.0]],
+	MENU: [JOY_BUTTON_X],
+}
+
+
+## The joypad event of `button`, an entry of `BUTTONS`.
+static func button_event(button: Variant) -> InputEvent:
+	if button is Array:
+		var motion := InputEventJoypadMotion.new()
+		motion.axis = button[0] as JoyAxis
+		motion.axis_value = float(button[1])
+		return motion
+	var pressed := InputEventJoypadButton.new()
+	pressed.button_index = button as JoyButton
+	return pressed
+
+
+## True if `events` has the joypad `event` already: its button, or its
+## axis that way.
+static func has_button(events: Array, event: InputEvent) -> bool:
+	var button := event as InputEventJoypadButton
+	var push := event as InputEventJoypadMotion
+	for given: Variant in events:
+		if given is InputEventJoypadButton and button != null:
+			if (given as InputEventJoypadButton).button_index == button.button_index:
+				return true
+		elif given is InputEventJoypadMotion and push != null:
+			var motion := given as InputEventJoypadMotion
+			if motion.axis == push.axis and signf(motion.axis_value) == signf(push.axis_value):
+				return true
+	return false
 
 
 ## The key event of `key`, an entry of `KEYS`.
@@ -63,6 +107,10 @@ static func added(events_of: Callable) -> Dictionary[String, Array]:
 			var event := key_event(key)
 			if not has_key(events, event):
 				events.append(event)
+		for button: Variant in BUTTONS.get(action, []):
+			var pad := button_event(button)
+			if not has_button(events, pad):
+				events.append(pad)
 		given[action] = events
 	return given
 
