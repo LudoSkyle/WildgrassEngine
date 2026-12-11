@@ -1125,6 +1125,63 @@ msgstr "{pokemon} has no energy left to battle!"
 msgid "wg.party.egg_cannot_battle"
 msgstr "An Egg can't battle!"
 
+msgid "wg.pc.selected"
+msgstr "What to do with {pokemon}?"
+
+msgid "wg.pc.release"
+msgstr "Release"
+
+msgid "wg.pc.move_where"
+msgstr "Choose where to move {pokemon}."
+
+msgid "wg.pc.keep_healthy"
+msgstr "You need to keep a healthy Pokémon!"
+
+msgid "wg.pc.release_ask"
+msgstr "Do you want to release {pokemon}?"
+
+msgid "wg.pc.released"
+msgstr "{pokemon} was released."
+
+msgid "wg.pc.bye"
+msgstr "Bye-bye, {pokemon}!"
+
+msgid "wg.pc.box_options"
+msgstr "What to do with {box}?"
+
+msgid "wg.pc.name"
+msgstr "Name"
+
+msgid "wg.pc.wallpaper"
+msgstr "Wallpaper"
+
+msgid "wg.pc.add_box"
+msgstr "Add box"
+
+msgid "wg.pc.sort_box"
+msgstr "Sort this box"
+
+msgid "wg.pc.sort_all"
+msgstr "Sort all boxes"
+
+msgid "wg.pc.remove_box"
+msgstr "Remove box"
+
+msgid "wg.pc.name_phrase"
+msgstr "What would you like to name this Box?"
+
+msgid "wg.pc.wallpaper_ask"
+msgstr "Choose the theme for {box}."
+
+msgid "wg.pc.remove_ask"
+msgstr "Remove {box}?"
+
+msgid "wg.pc.keys"
+msgstr "A: Select  B: Quit"
+
+msgid "wg.pc.keys_moving"
+msgstr "A: OK  B: Cancel"
+
 msgid "wg.battle.failed"
 msgstr "But it failed!"
 

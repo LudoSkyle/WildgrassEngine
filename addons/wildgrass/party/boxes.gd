@@ -3,8 +3,8 @@
 ## The boxes (feature 33, step 4): where a Pokémon goes when the party has
 ## no room, as the reference's storage. `Wildgrass.boxes`. Its methods move
 ## Pokémon between the boxes and the party, name the boxes, change their
-## wallpapers, add, remove and sort them, for a game's screen; the engine's
-## PC screen (feature 37) is still to come. The battle boxes (the config's
+## wallpapers, add, remove and sort them, for the PC's screen (`boxes`,
+## `WgBoxesScreen`, feature 37) or a game's own. The battle boxes (the config's
 ## `battle_boxes`), a few Pokémon each, are kept apart from the boxes.
 ##
 ## Saved with the game. A stored Pokémon is kept as its saved data and made

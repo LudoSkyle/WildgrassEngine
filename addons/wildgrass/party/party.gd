@@ -456,6 +456,25 @@ func remove(index: int) -> WgPokemon:
 	return removed
 
 
+## Puts `pokemon`, come back from a box (the PC, feature 37), at `index`:
+## in place of the one there, which leaves the party (the caller keeps it),
+## or after the last at `size()` while the party has room. Bound; not
+## obtained again: the Pokédex and the quests were told as it came. False,
+## nothing changed, for another index, none, or one in the party already.
+func put(index: int, pokemon: WgPokemon) -> bool:
+	if pokemon == null or _pokemon.has(pokemon) or index < 0 or index > _pokemon.size():
+		return false
+	if index == _pokemon.size():
+		if is_full():
+			return false
+		_pokemon.append(pokemon)
+	else:
+		_pokemon[index] = pokemon
+	_maker.bind(pokemon)
+	changed.emit()
+	return true
+
+
 ## Swaps the Pokémon at `a` and `b`; false if either has none.
 func swap(a: int, b: int) -> bool:
 	if a < 0 or b < 0 or a >= _pokemon.size() or b >= _pokemon.size():

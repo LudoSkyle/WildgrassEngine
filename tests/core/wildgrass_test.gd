@@ -162,6 +162,9 @@ func test_the_autoload_provides_every_service() -> void:
 	assert_str(engine.screens.scene_path(&"field_move")).is_equal(
 		"res://addons/wildgrass/party/field_move_screen.tscn"
 	)
+	assert_str(engine.screens.scene_path(&"boxes")).is_equal(
+		"res://addons/wildgrass/party/boxes_screen.tscn"
+	)
 
 
 func test_engine_ready_hooks_run_once_after_the_scene_is_ready_then_the_signal() -> void:
@@ -389,7 +392,9 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgBattlesService",
 			"WgBerriesConfig",
 			"WgBerriesService",
+			"WgBoxPlace",
 			"WgBoxesConfig",
+			"WgBoxesScreen",
 			"WgBoxesService",
 			"WgCamera",
 			"WgCharacterSprite",
@@ -418,6 +423,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgEventBattleBackground",
 			"WgEventBattleMusic",
 			"WgEventBlockEnd",
+			"WgEventBoxes",
 			"WgEventBreak",
 			"WgEventCallCommon",
 			"WgEventChangeMoney",

@@ -10,7 +10,7 @@ This page covers the boxes: where a Pokémon goes when the party is full, the `b
 - A stored Pokémon is fully healed, unless the config's `heal_stored` is off.
 - The boxes are saved with the game (part `boxes`). A stored Pokémon is kept as its saved data and made the first time it is asked for: a save with hundreds stored loads as fast as one with none.
 - Each box has a name (the config's, until renamed) and a wallpaper: a new game's box *n* starts on wallpaper *n*, a box added on the first.
-- The engine has no PC screen yet (feature 37 will add one): the service already moves, names, decorates, adds, removes and sorts, so your game shows the boxes and moves Pokémon with the calls below.
+- The PC's screen shows the boxes and moves Pokémon (see [Use the PC](Use-the-PC)); a screen of your own does it with the calls below.
 
 ## Where things go
 

@@ -357,6 +357,30 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.party.no_more_four` | No more than four Pokémon may enter. | `100023:119` |
 | `wg.party.no_more_five` | No more than five Pokémon may enter. | `100023:120` |
 
+**The PC**
+
+| Key | English | Studio line |
+|---|---|---|
+| `wg.pc.selected` | What to do with {pokemon}? | `9007:1` (`%<name>s` read as `{pokemon}`) |
+| `wg.pc.release` | Release | `100033:81` |
+| `wg.pc.move_where` | Choose where to move {pokemon}. | `9007:9` (`%<name>s` read as `{pokemon}`) |
+| `wg.pc.keep_healthy` | You need to keep a healthy Pokémon! | `100033:88` |
+| `wg.pc.release_ask` | Do you want to release {pokemon}? | `9007:11` (`%<name>s` read as `{pokemon}`) |
+| `wg.pc.released` | {pokemon} was released. | `100033:102` (`[VAR PKNICK(0000)]` read as `{pokemon}`) |
+| `wg.pc.bye` | Bye-bye, {pokemon}! | `100033:103` (`[VAR PKNICK(0000)]` read as `{pokemon}`) |
+| `wg.pc.box_options` | What to do with {box}? | `9007:0` (`%<box>s` read as `{box}`) |
+| `wg.pc.name` | Name | `100033:45` |
+| `wg.pc.wallpaper` | Wallpaper | `100033:44` |
+| `wg.pc.add_box` | Add box | `9007:3` |
+| `wg.pc.sort_box` | Sort this box | `100033:207` |
+| `wg.pc.sort_all` | Sort all boxes | `100033:208` |
+| `wg.pc.remove_box` | Remove box | — (Studio's entry says its line for withdrawing, `100033:38`) |
+| `wg.pc.name_phrase` | What would you like to name this Box? | `100043:10` |
+| `wg.pc.wallpaper_ask` | Choose the theme for {box}. | `9007:5` (`%<box>s` read as `{box}`) |
+| `wg.pc.remove_ask` | Remove {box}? | `9007:8` (`%<box>s` read as `{box}`) |
+| `wg.pc.keys` | A: Select  B: Quit | — |
+| `wg.pc.keys_moving` | A: OK  B: Cancel | — |
+
 **Title**
 
 | Key | English | Studio line |
