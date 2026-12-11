@@ -122,8 +122,12 @@ func test_the_map_stands_still_from_a_battle_s_start_to_its_evolutions_after() -
 	assert_array(seen).contains_exactly([true, true])
 	assert_bool(battles.playing).is_false()
 	# The events and the screen are told so by the engine.
-	assert_bool(_world.events.paused == battles.is_playing).is_true()
-	assert_bool(_world.screen.paused == battles.is_playing).is_true()
+	assert_array([_world.events.paused.call(), _world.screen.paused.call()]).is_equal(
+		[false, false]
+	)
+	battles.playing = true
+	assert_array([_world.events.paused.call(), _world.screen.paused.call()]).is_equal([true, true])
+	battles.playing = false
 
 
 func test_lost_money_by_the_badges_payout_and_the_highest_level_at_most_what_is_held() -> void:

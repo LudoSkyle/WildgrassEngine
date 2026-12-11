@@ -82,6 +82,8 @@ A screen is a scene whose root is a `WgScreen` (a `Control`). `Wildgrass.screens
    	await credits.closed
    ```
 
+3. **The map stands still under it**, as under a scene of the reference: no event list, route or event starting by itself moves on, nor the screen's tone, flash, shake and pictures, until it closes. A screen that shows over the map and lets it go on (a banner, a picture beside a message) sets `stills_map = false` in its `_init()`. The engine's message box, item shown, field move's bar and map transitions leave the map going.
+
 ## Every screen
 
 The engine's scenes are in `res://addons/wildgrass/`.

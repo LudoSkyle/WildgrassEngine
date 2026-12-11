@@ -7,6 +7,11 @@ extends WgScreen
 var seconds := 0.0
 
 
+func _init() -> void:
+	# A map's transition: the warp runs under it.
+	stills_map = false
+
+
 func _on_open(args: Dictionary) -> void:
 	seconds = float(args.get("seconds", 0.0))
 

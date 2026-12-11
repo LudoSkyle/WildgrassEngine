@@ -464,6 +464,8 @@ func _open_box(screen_name: StringName) -> bool:
 	box = screen
 	box.closed.connect(_on_box_closed.bind(box))
 	box.keep_on_close = true
+	# The map goes on under the words, as under the reference's window.
+	box.stills_map = false
 	box.set_meta(&"scene", _screens.scene_path(screen_name))
 	_kept[screen_name] = box
 	opened.emit()
