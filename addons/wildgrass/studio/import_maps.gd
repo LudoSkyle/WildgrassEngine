@@ -145,7 +145,11 @@ func _initialize() -> void:
 					+ "and wildgrass/screens/location_banner to "
 					+ "res://addons/wildgrass/studio/look/studio_location_banner.tscn; "
 					+ "wildgrass/screens/naming to "
-					+ "res://addons/wildgrass/studio/look/studio_naming_screen.tscn"
+					+ "res://addons/wildgrass/studio/look/studio_naming_screen.tscn; "
+					+ "wildgrass/screens/battle to "
+					+ "res://addons/wildgrass/studio/look/studio_battle_screen.tscn "
+					+ "and wildgrass/screens/battle_transition to "
+					+ "res://addons/wildgrass/studio/look/studio_battle_transition.tscn"
 				)
 				% look
 			)

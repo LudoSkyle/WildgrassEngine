@@ -75,6 +75,7 @@ const BATTLE := {
 	"surfing_condition": "ride:surf",
 	"night_condition": "switch_12",
 	"transition_variable": "variable_31",
+	"background_kept_condition": "switch_49",
 }
 ## The reference's surfing (feature 36): its common events 9 and 10 start
 ## and end it, 26 climbs a waterfall, 28 crosses a whirlpool; walking into

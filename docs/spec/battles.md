@@ -957,6 +957,26 @@ Tests: `tests/battle/battle_screen_last_item_test.gd::test_its_key_on_the_menu_s
 `tests/battle/battle_items_test.gd::test_the_player_s_last_item_used_a_ball_or_a_doll_as_chosen_another_as_used`,
 `tests/battle/battle_ai_test.gd::test_from_level_4_a_boost_from_its_trainer_s_bag_used_on_it_its_words_said`
 
+### BTL-105 An event's battle background is shown over the map's until a warp
+
+`WgEventBattleBackground` sets `Wildgrass.battles.background`; the
+battles open on it, else on the map's `battle_background`. A warp or a
+reload forgets it, unless the `battle` config's
+`background_kept_condition` holds. It is not saved.
+
+- **Given** a map's background, **when** an event chooses another,
+  **then** the next battle opens on the event's; chosen none, on the
+  map's again.
+- **Given** a background chosen, **when** the player warps, **then** it
+  is forgotten; with `background_kept_condition` `switch_49`, kept while
+  the switch is on.
+
+Tests: `tests/battle/event_background_test.gd::test_an_event_s_background_over_the_map_s_none_the_map_s_again`,
+`tests/battle/event_background_test.gd::test_a_warp_forgets_it_unless_the_config_keeps_it`
+
+Why: As the reference's (RPG Maker's Change Map Settings), which keeps
+it for the battles until the next warp.
+
 ### BTL-095 A battle screen freed while it plays lets its battle go
 
 The game quitting mid-battle can also free the screen as it plays: a

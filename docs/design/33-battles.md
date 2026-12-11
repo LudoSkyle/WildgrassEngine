@@ -59,12 +59,6 @@ Two steps are left, one PR each, in this order:
 
 ## Left from steps 1 to 9
 
-- **Studio's battle background**: Studio's battle still draws the
-  engine's sky, ground and platforms. The reference's is a
-  `graphics/battlebacks/` picture: the event's background name, else the
-  zone's by the system tag under the player, each first in its time of
-  day's and its trainer's forms. With it, `battle` (`studio_battle_screen`)
-  goes in the import's message and the wiki's table of Studio's screens.
 - **A wild battle beside an ally**: the reference turns it on with a game
   variable naming the ally; today an ally fights in a trainer's battle
   only.

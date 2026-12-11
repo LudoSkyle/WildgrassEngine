@@ -638,3 +638,19 @@ Tests: `tests/studio/script_context_user_data_test.gd::test_what_cannot_be_kept_
 Why: a value the save cannot hold is refused with a clear error, rather
 than a new part of the save made for it. Chosen
 2026-12-08.
+
+### SCR-059 In a Studio project, Change Map Settings' battle background is the engine's, its picture copied
+
+Its panorama and its fog stay raw. The picture goes to
+`graphics/battlebacks/`, copied with the maps' pictures.
+
+- **Given** Change Map Settings 2, `back_forest`, **when** it is
+  imported, **then** a `WgEventBattleBackground` showing the game's
+  `back_forest`; an empty name, none; a name the game lacks, none and a
+  problem.
+- **Given** Change Map Settings 0 or 1, **then** a raw command.
+- **Given** an event choosing `back_forest`, **when** the maps' pictures
+  are copied, **then** `battlebacks/back_forest.png` once.
+
+Tests: `tests/studio/events_test.gd::test_a_battle_background_is_the_engine_s_the_panorama_and_the_fog_stay_raw`,
+`tests/studio/maps_data_test.gd::test_the_pictures_and_sounds_events_use_are_copied_once`

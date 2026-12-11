@@ -58,14 +58,13 @@ func _on_open(args: Dictionary) -> void:
 	if not args.has("background"):
 		args = args.duplicate()
 		args["background"] = background_picture(
-			look, background_name(_tag_under_player(args), _outside(args))
+			look, background_name(tag_under_player(services.maps), outside(services.maps))
 		)
 	super._on_open(args)
 
 
 ## The system tag of the cell the player stands on; empty if none.
-func _tag_under_player(_args: Dictionary) -> String:
-	var maps: WgMapsService = services.maps
+static func tag_under_player(maps: WgMapsService) -> String:
 	var player := maps.traveller as WgWalker if maps != null else null
 	if player == null or player.walkers == null or player.walkers.tiles == null:
 		return ""
@@ -73,7 +72,7 @@ func _tag_under_player(_args: Dictionary) -> String:
 	return str(tag) if tag != null else ""
 
 
-func _outside(_args: Dictionary) -> bool:
-	var maps: WgMapsService = services.maps
+## Whether the map the player is on is outside.
+static func outside(maps: WgMapsService) -> bool:
 	var map: WgMap = maps.current if maps != null else null
 	return map != null and map.outside
