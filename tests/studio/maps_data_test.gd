@@ -620,6 +620,7 @@ func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 		"graphics/pictures/spin.png",
 		"graphics/transitions/swirl.png",
 		"graphics/transitions/swirl.gif",
+		"graphics/battlebacks/back_forest.png",
 		"audio/se/door.ogg",
 		"audio/bgm/Town.ogg",
 		"audio/me/Old.mid"
@@ -635,6 +636,7 @@ func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 						[
 							Events.command(231, [1, "intro", 0, 0, 0, 0, 100, 100, 255, 0]),
 							Events.command(222, ["swirl"]),
+							Events.command(204, [2, "back_forest"]),
 							Events.command(231, [2, "lost", 0, 0, 0, 0, 100, 100, 255, 0]),
 							Events.command(231, [3, "spin", 0, 0, 0, 0, 100, 100, 255, 0]),
 							Events.command(250, [{"name": "door"}]),
@@ -652,6 +654,7 @@ func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 	_importer.audio_folder = _world.sandbox.root + "game_audio"
 	_importer._events_reader().pictures_folder = _world.sandbox.root + "game_pictures"
 	_importer._events_reader().transitions_folder = _world.sandbox.root + "game_transitions"
+	_importer._events_reader().battlebacks_folder = _world.sandbox.root + "game_battlebacks"
 	var written := _importer.write_media(["map001"])
 	written.sort()
 	(
@@ -660,6 +663,7 @@ func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 			[
 				_world.sandbox.root + "game_audio/effects/door.ogg",
 				_world.sandbox.root + "game_audio/music/Town.ogg",
+				_world.sandbox.root + "game_battlebacks/back_forest.png",
 				_world.sandbox.root + "game_pictures/intro.png",
 				_world.sandbox.root + "game_pictures/spin.gif",
 				_world.sandbox.root + "game_transitions/swirl.png",

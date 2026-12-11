@@ -53,6 +53,15 @@ Tests: `tests/texts/engine_words_test.gd::test_a_message_and_its_choices_say_a_k
 
 Tests: `tests/texts/placeholder_test.gd::test_a_label_is_translated_then_filled`
 
+### TXT-020 A screen's words are exports holding keys: a game puts another key or its own text there
+
+- **Given** the save screen's card set to the game's key `game.card`,
+  given as "Card {slot}", **when** slot 2's card shows, **then** "Card
+  2"; set to "Slot {slot}, the game's own", it shows as written, nothing
+  logged.
+
+Tests: `tests/save/save_slots_screen_test.gd::test_a_card_s_words_are_another_key_or_the_game_s_own_text`
+
 ## The language
 
 ### TXT-006 Setting the language sets Godot's locale and announces it once

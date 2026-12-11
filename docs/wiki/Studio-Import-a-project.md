@@ -160,6 +160,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `map` | `fly_flag`, `dig_flag` | `switch_20` (outside), `switch_21` (inside, warps allowed), set at each arrival; `ride`'s `bike_condition` is `switch_20\|switch_21` |
 | `map` | `way_back_values` | `variable_23`, `variable_24`, `variable_25`: a warp from outside inside keeps the map left's number and the player's cell on it, as the Escape Rope's and Dig's common events read them |
 | `battle` | `transition_variable` | `variable_31` (the transition into a battle) |
+| `battle` | `background_kept_condition` | `switch_49` (a warp keeps the background an event chose) |
 | `pokedex` | `condition` | `switch_100` |
 | `boxes` | `current_value` | `variable_4` |
 | `daytime` | `moment_flags`, `moment_values` | `switch_10` (time on), `switch_11` day, `switch_12` night, `switch_13` morning, `switch_14` evening; `variable_17` (0 night, 1 evening, 2 morning, 3 day) |

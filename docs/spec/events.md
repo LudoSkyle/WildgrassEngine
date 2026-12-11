@@ -31,6 +31,17 @@ chosen again changes nothing.
 
 Tests: `tests/events/events_test.gd::test_an_event_shows_its_last_page_whose_condition_holds_chosen_again_as_the_story_changes`
 
+### EVT-081 A new page turns its event only when its direction differs from the page before's
+
+A turn the event took (toward the player, by a route) stays while the
+pages chosen face the same way.
+
+- **Given** an event on a page facing left, turned right, **when** a
+  page also facing left shows, **then** it still faces right; when a
+  page facing up shows, it faces up.
+
+Tests: `tests/events/events_test.gd::test_a_new_page_turns_its_event_only_when_its_direction_differs_from_the_one_before`
+
 ### EVT-002 With no page, an event is not there, but stays in the tree
 
 - **Given** an event whose only page's condition fails, **when** the
@@ -153,11 +164,23 @@ cell.
 
 ### EVT-013 An autorun holds the player until its page changes
 
+Its list starts again as it ends, in the same frame, the pages chosen
+again first: the player is never let go between two runs.
+
 - **Given** an `AUTORUN` page whose list sets its local switch, **when**
   it runs, **then** the player is held, then the next page shows and the
   player is free.
+- **Given** an `AUTORUN` page whose list adds 1 then waits 0.1 s,
+  **when** 40 frames go by, **then** it has run at least three times
+  and the player was held at every frame; once its page changes, it
+  stops and the player is free.
 
-Tests: `tests/events/events_test.gd::test_an_autorun_runs_again_until_its_page_changes_holding_the_player`
+Tests: `tests/events/events_test.gd::test_an_autorun_runs_again_until_its_page_changes_holding_the_player`,
+`tests/events/events_test.gd::test_an_autorun_starts_again_each_time_its_list_ends_while_its_page_shows`
+
+Why: the engine let the player go for one frame between two runs, long
+enough to start a step; the reference starts the next list as one ends,
+in the same update.
 
 ### EVT-014 A parallel list runs beside the player, again and again, until its page changes
 
@@ -253,6 +276,18 @@ The list that erases it goes on to its end.
 
 Tests: `tests/events/events_test.gd::test_a_local_switch_belongs_to_its_event_and_erasing_hides_it`
 
+### EVT-082 An event erased for good stays erased in the game saved, not in a new one
+
+`Wildgrass.events.erase_forever()` keeps it as the event's local flag
+`deleted`, so with the story.
+
+- **Given** an event erased for good, **when** the story is saved, a
+  new game's map built, then the saved story restored and the map built
+  again, **then** the event shows in the new game and is erased once
+  restored.
+
+Tests: `tests/events/events_test.gd::test_an_event_erased_for_good_stays_erased_in_the_game_saved_not_in_a_new_one`
+
 ### EVT-023 A command the engine has no class for is told once and the list goes on
 
 One that says what it is (a script to write) is told by that, not by
@@ -275,6 +310,18 @@ A common event that does not exist is logged once, and the list goes on.
   event 77" is logged once and the list ends; setting `switch_8` runs 9.
 
 Tests: `tests/events/events_test.gd::test_a_common_event_is_called_and_runs_by_itself_while_its_switch_is_on`
+
+### EVT-083 Common event calls nest 100 deep; a deeper one is refused and logged, and the list goes on
+
+- **Given** common event 1 adding 1 to variable 1 then calling itself,
+  **when** a list calls it then sets a switch, **then** variable 1 is
+  100, one error says the calls nested deeper than 100, and the switch is
+  set.
+
+Tests: `tests/events/events_test.gd::test_common_event_calls_nest_100_deep_a_deeper_one_refused_and_the_list_goes_on`
+
+Why: the reference ends the game on the 101st call; the engine refuses
+that call only.
 
 ### EVT-025 A common event wanted waits while a screen is open, and goes first
 
@@ -453,7 +500,7 @@ Tests: `tests/events/moves_test.gd::test_a_route_changes_pace_look_through_and_m
 
 Tests: `tests/events/moves_test.gd::test_a_page_route_repeats_or_runs_once`
 
-### EVT-044 An event moving by itself stands its frequency between moves, and never while its list runs
+### EVT-044 An event moving by itself stands its frequency between moves, and never while its list runs, a warp or a screen but a message
 
 A route that only turns stands it between turns too.
 
@@ -461,8 +508,11 @@ A route that only turns stands it between turns too.
   turns twice in 3.5 seconds (102 ticks between).
 - **Given** an event wandering, **when** its list starts, **then** it
   stands still until the list ends.
+- **Given** an event wandering, **when** a screen is open, then a warp
+  is under way, **then** it stands still; under a message, it moves.
 
 Tests: `tests/events/moves_test.gd::test_moving_by_itself_waits_its_frequency_and_stops_while_its_list_runs`,
+`tests/events/moves_test.gd::test_an_event_moving_by_itself_stands_still_in_a_warp_or_under_a_screen_but_a_message`,
 `tests/events/moves_test.gd::test_a_page_route_that_only_turns_stands_its_frequency_between_turns`,
 `tests/events/moves_test.gd::test_an_event_of_a_map_just_built_moves_by_itself`
 
@@ -812,3 +862,14 @@ Tests: `tests/screen/gif_reader_test.gd::test_imported_a_gif_is_an_animated_pict
 
 Why: the reference's reader fills a cleared part with a wrong colour, and
 puts back over the current frame.
+
+### EVT-084 A still picture shown on a number that played an animation replaces it
+
+- **Given** picture 3 playing an animation, **when** a still picture is
+  shown as 3, **then** 3 holds no animation and shows the still picture,
+  tick after tick.
+
+Tests: `tests/screen/animated_picture_test.gd::test_a_still_picture_shown_over_an_animation_replaces_it`
+
+Why: the reference keeps the animation's player and goes on drawing its
+frames over the still picture.

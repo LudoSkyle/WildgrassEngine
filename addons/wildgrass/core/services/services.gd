@@ -236,6 +236,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	battles.maker = pokemon
 	battles.player = trainer
 	battles.maps = maps
+	maps.covered.connect(battles.forget_background)
 	battles.story = story
 	battles.bag = bag
 	battles.pokedex = pokedex

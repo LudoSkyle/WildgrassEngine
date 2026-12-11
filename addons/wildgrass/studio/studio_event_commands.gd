@@ -210,6 +210,13 @@ func build_command(command: Dictionary) -> WgEventCommand:
 					else null
 				)
 				return graphic
+		204:
+			# Its battle background (2); the panorama's and the fog's stay raw.
+			if int(p[0]) == 2:
+				var chosen := WgEventBattleBackground.new()
+				if not str(p[1]).is_empty():
+					chosen.background = _picture("battlebacks", str(p[1]))
+				return chosen
 		221:
 			return WgEventFreezeScreen.new()
 		222:
@@ -382,14 +389,11 @@ func _picture_command(code: int, p: Array) -> WgEventPicture:
 	return made
 
 
-## Picture `name` of `kind` (`pictures`, `transitions`) where the game has
-## it; null, reported, if it has none.
+## Picture `name` of `kind` (`pictures`, `transitions`, `battlebacks`)
+## where the game has it; null, reported, if it has none.
 func _picture(kind: String, name: String) -> Texture2D:
 	var events := _reader()
-	var path := (
-		(events.pictures_folder if kind == "pictures" else events.transitions_folder)
-		. path_join(name + ".png")
-	)
+	var path := events.folder_of(kind).path_join(name + ".png")
 	var found: Texture2D = events.texture_of.call(path) if events.texture_of.is_valid() else null
 	if found == null:
 		events.problems.append("no picture %s" % path)

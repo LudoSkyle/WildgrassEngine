@@ -51,6 +51,20 @@ func test_a_studio_project_is_read_through_the_layer_from_the_start() -> void:
 	module.stop()
 
 
+func test_a_module_is_started_before_the_data_is_read_so_its_items_are_read_too() -> void:
+	_sandbox.set_setting("wildgrass/paths/studio", _sandbox.root)
+	_sandbox.write("project.studio", "{}")
+	_sandbox.write_json(
+		"Data/Studio/items/stardust.json", {"klass": "Item", "id": 90, "dbSymbol": "stardust"}
+	)
+	var engine := _start_engine()
+	add_child(engine)
+	await engine.data.wait()
+	assert_array(engine.items.source_ids()).is_empty()
+	assert_bool(engine.items.has(&"stardust")).is_true()
+	engine.module(&"studio").stop()
+
+
 func test_another_project_leaves_the_layer_uninstalled() -> void:
 	_sandbox.set_setting("wildgrass/paths/studio", _sandbox.root)
 	var engine := _start_engine()
