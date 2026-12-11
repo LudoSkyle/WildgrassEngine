@@ -291,3 +291,36 @@ func test_a_game_saved_on_a_ride_gives_back_the_music_under_it_once_loaded() -> 
 	assert_str(audio.music_name()).is_equal("surfing")
 	audio.map_role = &""
 	assert_str(audio.music_name()).is_equal("town")
+
+
+func test_what_memorize_kept_is_saved_and_a_new_game_keeps_none() -> void:
+	var audio := _world.audio
+	_player()
+	await _world.maps.go_to(&"house", &"Spawn")
+	audio.play_music(&"surfing", 0.5, 1.5)
+	audio.play_ambience(&"wind", 0.25)
+	audio.memorize()
+	audio.play_music(&"town")
+	audio.stop_ambience()
+	_world.save.write(1)
+	# Another memorized meanwhile: the save's comes back.
+	audio.play_music(&"title")
+	audio.memorize()
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_str(audio.music_name()).is_equal("town")
+	audio.restore()
+	var music := audio.music.playing()
+	assert_array([music["name"], music["volume"], music["pitch"]]).is_equal([&"surfing", 0.5, 1.5])
+	var ambience := audio.ambience.playing()
+	assert_array([ambience["name"], ambience["volume"]]).is_equal([&"wind", 0.25])
+	# A save that memorized nothing, then a new game: nothing kept, silence.
+	audio.play_music(&"title")
+	audio.memorize()
+	audio.restore_state({"music": {"name": "town"}})
+	audio.restore()
+	assert_str(audio.music_name()).is_empty()
+	audio.play_music(&"title")
+	audio.memorize()
+	audio.reset_state()
+	audio.restore()
+	assert_str(audio.music_name()).is_empty()

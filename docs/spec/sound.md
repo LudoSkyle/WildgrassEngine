@@ -378,6 +378,24 @@ Tests: `tests/audio/places_test.gd::test_a_game_loaded_plays_the_music_and_ambie
 `tests/audio/places_test.gd::test_a_save_that_kept_no_music_leaves_the_map_s`,
 `tests/audio/places_test.gd::test_a_game_saved_on_a_ride_gives_back_the_music_under_it_once_loaded`
 
+### SND-044 What `memorize()` kept is saved with the game; a new game keeps none
+
+A game loaded gives back what it had memorized, whatever was memorized
+since; a save that memorized nothing, or a new game, keeps nothing, and
+`restore()` then plays silence.
+
+- **Given** an event's music at 0.5 and pitch 1.5 and the wind at 0.25
+  memorized, then the town's music, **when** saved, another memorized,
+  and loaded, **then** the town's plays, and `restore()` gives back that
+  music and the wind.
+- **Given** something memorized, **when** a save that kept nothing is
+  loaded, or a new game starts, **then** `restore()` plays nothing.
+
+Tests: `tests/audio/places_test.gd::test_what_memorize_kept_is_saved_and_a_new_game_keeps_none`
+
+Why: the reference keeps its memorized music and ambience in the game's
+system state, which it saves.
+
 ### SND-042 The map's sounds play again as on arrival; a map naming none keeps them
 
 `play_map_sounds()`, the reference's `autoplay`: the music of the map's
