@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 
 const World := preload("res://tests/support/walking_world.gd")
 const MapBuilder := preload("res://tests/support/map_builder.gd")
+const T := preload("res://tests/support/tile_builder.gd")
 
 var _world: World
 var _changes: Array[String] = []
@@ -78,6 +79,23 @@ func test_a_local_flag_names_the_node_on_its_own_map_shown_as_a_neighbour_too() 
 	assert_str(_world.story.local(there, &"taken")).is_equal("island/Entities/Ball:taken")
 
 
+func test_a_local_flag_of_a_map_not_loaded_is_the_one_its_node_reads_there() -> void:
+	var story := _world.story
+	story.set_flag(WgStoryService.local_on(&"route", "Entities/Ball", &"taken"))
+	var build := MapBuilder.new(_world.sandbox)
+	var built := build.map(&"route")
+	var ball := Node2D.new()
+	ball.name = "Ball"
+	built.entities_node().add_child(ball)
+	MapBuilder.spawn(built, "Spawn", Vector2(8, 8))
+	build.save("route", built)
+	_world.maps.traveller = Node2D.new()
+	await _world.maps.go_to(&"route", &"Spawn")
+	var shown := _world.maps.current.get_node("Entities/Ball")
+	assert_bool(story.check("local:taken", shown)).is_true()
+	assert_bool(story.check("local:given", shown)).is_false()
+
+
 func test_a_condition_holds_when_every_term_does() -> void:
 	var story := _world.story
 	story.set_flag(&"bell_told")
@@ -100,6 +118,8 @@ func test_a_condition_holds_when_every_term_does() -> void:
 		"!badges > 3"
 	]:
 		assert_bool(story.check(passing)).override_failure_message(passing).is_true()
+	for unset: String in ["steps = 0", "steps <= 0", "steps != 1", "steps < 1"]:
+		assert_bool(story.check(unset)).override_failure_message(unset).is_true()
 	for failing: String in ["badges > 3", "badges < 3", "rival = Blue", "rival > 1", "steps > 0"]:
 		assert_bool(story.check(failing)).override_failure_message(failing).is_false()
 
@@ -124,7 +144,6 @@ func test_alternatives_hold_if_one_does_each_with_its_own_denial() -> void:
 
 
 func test_faces_reads_the_tile_data_of_the_cell_the_player_faces() -> void:
-	const T := preload("res://tests/support/tile_builder.gd")
 	_world.map({Vector2i(5, 4): T.WATER, Vector2i(6, 5): T.GRASS}, Vector2i(12, 12))
 	var story := _world.story
 	assert_bool(story.check("faces:water")).override_failure_message("no player").is_false()
@@ -150,6 +169,22 @@ func test_faces_reads_the_tile_data_of_the_cell_the_player_faces() -> void:
 		assert_bool(story.check(failing)).override_failure_message(failing).is_false()
 	player.facing = Vector2i.LEFT
 	assert_bool(story.check("faces:water|faces:grass|faces:encounter")).is_false()
+
+
+func test_on_reads_the_tile_data_of_the_cell_the_player_stands_on() -> void:
+	_world.map({Vector2i(5, 5): T.WATER, Vector2i(6, 5): T.GRASS}, Vector2i(12, 12))
+	var story := _world.story
+	assert_bool(story.check("on:water")).override_failure_message("no player").is_false()
+	var player := _world.walker(Vector2i(5, 5))
+	_world.maps.traveller = player
+	player.facing = Vector2i.RIGHT
+	for passing: String in ["on:water", "on:water=true", "!on:grass", "!on:encounter"]:
+		assert_bool(story.check(passing)).override_failure_message(passing).is_true()
+	player.place_at(Vector2i(6, 5), player.level, Vector2i.LEFT)
+	for passing: String in ["on:encounter=grass", "on:grass", "!on:water"]:
+		assert_bool(story.check(passing)).override_failure_message(passing).is_true()
+	for failing: String in ["on:encounter=cave", "on:water=true", "on:nothing"]:
+		assert_bool(story.check(failing)).override_failure_message(failing).is_false()
 
 
 func test_local_and_game_terms() -> void:
@@ -182,6 +217,16 @@ func test_local_and_game_terms() -> void:
 	)
 
 
+func test_a_restored_value_of_another_kind_is_logged_and_dropped_the_rest_kept() -> void:
+	var story := _world.story
+	story.restore({"flags": ["bell_told"], "values": {"badges": 3, "bad": [1], "rival": "Gary"}})
+	assert_int(story.value(&"badges")).is_equal(3)
+	assert_str(story.value(&"rival")).is_equal("Gary")
+	assert_bool(story.has_value(&"bad")).is_false()
+	assert_bool(story.has(&"bell_told")).is_true()
+	assert_array(_world.logged).is_equal(["ERROR bad: a value is a number or a text"])
+
+
 func test_the_state_goes_through_json_and_back() -> void:
 	var story := _world.story
 	story.set_flag(&"bell_told")
@@ -207,6 +252,14 @@ func test_a_value_shows_in_texts_unless_a_text_value_has_its_name() -> void:
 	)
 	_world.texts.set_value(&"badges", "eight")
 	assert_str(_world.texts.format("{badges}")).is_equal("eight")
+
+
+func test_value_in_a_text_gives_the_story_s_value_and_0_when_unset() -> void:
+	_world.story.set_value(&"badges", 3)
+	_world.texts.set_value(&"badges", "eight")
+	assert_str(_world.texts.format("{value:badges} badges, {value:steps} steps")).is_equal(
+		"3 badges, 0 steps"
+	)
 
 
 func test_a_map_term_holds_on_that_map_only() -> void:

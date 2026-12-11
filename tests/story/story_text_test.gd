@@ -111,7 +111,7 @@ func test_a_sign_follows_the_story_and_a_local_flag_of_its_own() -> void:
 	assert_str(_shown()).is_equal("Route 1, still.")
 
 
-func test_a_question_comes_before_its_text_and_no_says_nothing() -> void:
+func test_a_question_comes_before_its_text_and_no_or_cancel_says_nothing() -> void:
 	_field()
 	_talker("Healed!", [], "Heal your Pokémon?")
 	_talk()
@@ -121,6 +121,12 @@ func test_a_question_comes_before_its_text_and_no_says_nothing() -> void:
 	await _close()
 	_talk()
 	_press("ui_cancel")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(_world.dialogue.is_open()).is_false()
+	_talk()
+	_press("ui_down")
+	_press("ui_accept")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_bool(_world.dialogue.is_open()).is_false()
