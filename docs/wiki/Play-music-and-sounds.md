@@ -85,6 +85,7 @@ The root folder is the project setting *wildgrass/paths/audio*.
 | `jump` | effect | a ledge jump starts |
 | `door` | effect | a door is used |
 | `buy` | effect | something is bought in a shop (see [Open a shop](Open-a-shop)) |
+| `pc_on`, `pc_off` | effect | the PC's box screen opens; it closes (see [Use the PC](Use-the-PC)) |
 | `save` | jingle | the game is written |
 | `item`, `key_item`, `tm`, `berry` | jingle | an item is received: `key_item` for a pocket that reveals, else `tm` for an item of kind `tech`, else `berry` for a berry (its `data` has `berry`), else `item`; one with no sound named plays `item` |
 | `level_up` | jingle | a Pokémon grows a level |

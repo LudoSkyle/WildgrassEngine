@@ -111,6 +111,39 @@ func test_removed_swapped_and_read_in_order_each_change_told() -> void:
 	assert_int(_world.party.size()).is_equal(2)
 
 
+func test_put_back_from_a_box_in_place_of_one_or_after_the_last_not_obtained_again() -> void:
+	var objective := WgQuestObjective.new()
+	objective.kind = &"obtain_egg"
+	objective.amount = 9
+	var quest := WgQuest.new()
+	quest.id = &"eggs"
+	quest.objectives = [objective]
+	_world.quests.register(quest)
+	_world.quests.start(&"eggs")
+	var told := [0]
+	_world.party.changed.connect(func() -> void: told[0] += 1)
+	var pichu := _made(&"pichu")
+	_world.party.add(pichu)
+	var egg := _made(&"ralts", 1)
+	egg.steps_left = 10
+	egg.maker = null
+	assert_bool(_world.party.put(1, egg)).is_true()
+	assert_object(egg.maker).is_not_null()
+	var eevee := _made(&"eevee")
+	assert_bool(_world.party.put(0, eevee)).is_true()
+	assert_array(_world.party.all()).is_equal([eevee, egg])
+	assert_int(_world.quests.progress(&"eggs", 0)).is_equal(0)
+	assert_bool(_world.pokedex.is_caught(&"eevee")).is_false()
+	assert_int(told[0]).is_equal(3)
+	for refused: Array in [[3, pichu], [-1, pichu], [0, egg], [2, null]]:
+		assert_bool(_world.party.put(refused[0], refused[1])).is_false()
+	for species: StringName in [&"pichu", &"pichu", &"pichu", &"pichu"]:
+		_world.party.add(_made(species))
+	assert_bool(_world.party.put(6, pichu)).is_false()
+	assert_int(_world.party.size()).is_equal(6)
+	assert_int(told[0]).is_equal(7)
+
+
 func test_found_by_species_alive_counted_among_the_first_healed() -> void:
 	for species: StringName in [&"pichu", &"eevee", &"ralts", &"eevee"]:
 		_world.party.add(_made(species))

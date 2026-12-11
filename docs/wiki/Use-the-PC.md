@@ -1,0 +1,32 @@
+This page covers the PC's box screen: opening it from an event or a script, moving Pokémon between the boxes and the party, their items, releasing them, and naming, decorating, adding, sorting and removing boxes.
+
+> **Example:** in the Pokémon Center, the player turns on the PC, puts their hurt Pidgey in box 1, where it is healed, and takes out the Oddish they caught yesterday. Then they name box 2 "Water" and give it the third wallpaper.
+
+## Principle
+
+The `boxes` screen (`WgBoxesScreen`) shows a box of `Wildgrass.boxes` (see [Store Pokémon in boxes](Store-Pokemon-in-boxes)) on the left, its name above it, and the party's places on the right. It opens on the current box; the audio role `pc_on` plays as it opens, `pc_off` as it closes.
+
+- **Moving around:** inside the box, left and right step, past an edge into the party's nearer column; down wraps to the top row; up from the top row goes to the box's name. On the name, left and right show another box, which becomes the current box. In the party, up and down wrap; sideways goes back to the box. No key repeats. Cancel stops a move, else leaves.
+- **A Pokémon's choices** (confirm on it): Move, Summary (once a `summary` screen is there), Give, Take (with an item held), and, in a box while the party has an able Pokémon, Release. Release asks first; the Pokémon and its item are gone.
+- **Move** lifts the Pokémon: the next confirm swaps it with the place under the cursor, in any box (go there by its name) or the party; on its own place, it is put back. A Pokémon laid in a box is healed; one laid on an empty party place comes after the last. A move that would take the party's last able Pokémon out, or empty it, is refused: "You need to keep a healthy Pokémon!".
+- **The box's choices** (confirm on its name): Name (the `naming` screen, 12 letters; a name left as shown stays the box's own key, said in the language played), Wallpaper (left and right show them, confirm keeps one, cancel puts back the old), Add box (after the last, then shown), Sort this box, Sort all boxes, Remove box (an empty box, never the last). A Pokémon being moved is put back first.
+- A Pokémon put back in the party (`Wildgrass.party.put()`) is not obtained again: the Pokédex and the quests counted it when it came.
+
+## Where things go
+
+| What | Where | Format |
+|---|---|---|
+| The boxes: count, size, wallpapers | `res://config/boxes.json` or `.tres` (see [Store Pokémon in boxes](Store-Pokemon-in-boxes)) | `WgBoxesConfig` |
+| The PC's sounds | `res://config/audio.json` (see [Play music and sounds](Play-music-and-sounds)) | roles `pc_on`, `pc_off` |
+| The screen | `wildgrass/screens/boxes` (see [Replace a screen](Replace-a-screen)) | a scene whose root extends `WgBoxesScreen`; its places a scene whose root extends `WgBoxPlace` |
+| The words | your translations | keys `wg.pc.*`, and the party screen's `wg.party.move`, `summary`, `give`, `take`, `given`, `swapped_item`, `taken`, `egg_holds_nothing` |
+
+## Steps
+
+1. Give an event on the computer the command `WgEventBoxes`: the list waits until the screen closes (see [Event commands](Event-commands)). From a script: `Wildgrass.screens.open(&"boxes")`.
+2. Name the sounds `pc_on` and `pc_off` in `res://config/audio.json`.
+3. To draw it your way, make a scene whose root extends `WgBoxesScreen`: its `columns`, `place_step` and `party_positions` lay the places out; override `_show_wallpaper(number)` to draw a wallpaper; point `place_scene` to your place. `WgBoxesScreen.pokemon_under_cursor()` says what the cursor is on.
+
+## Check it works
+
+Open the PC with a party of two and a Pokémon in box 1. Move the party's first Pokémon onto the box's: they swap, and the one now in the box has its HP full. Try to put the last able one in an empty place: refused. Name box 1, leave, open again: the name stayed.

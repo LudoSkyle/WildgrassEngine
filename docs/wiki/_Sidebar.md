@@ -68,6 +68,7 @@
 - [Add a ribbon](Add-a-ribbon)
 - [Give the player a Pokémon](Give-the-player-a-Pokemon)
 - [Store Pokémon in boxes](Store-Pokemon-in-boxes)
+- [Use the PC](Use-the-PC)
 - [Make Pokémon grow](Make-Pokemon-grow)
 - [Show the party and summary](Show-the-party-and-summary)
 - [Set up the Pokédex](Set-up-the-Pokedex)
