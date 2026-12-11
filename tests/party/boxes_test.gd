@@ -281,3 +281,63 @@ func test_names_wallpapers_and_the_count_are_saved_an_older_save_reads_as_before
 	assert_array([_world.boxes.count(), _world.boxes.name(0), _world.boxes.wallpaper(0)]).is_equal(
 		[2, "Old", 1]
 	)
+
+
+func test_the_battle_boxes_hold_pokemon_apart_named_by_their_number() -> void:
+	assert_int(_world.boxes.battle_count()).is_equal(0)
+	assert_bool(_world.boxes.battle_put(0, 0, _world.make(&"aquamon"))).is_false()
+	_world.boxes.config().battle_boxes = 2
+	_world.boxes.config().battle_size = 4
+	assert_array([_world.boxes.battle_count(), _world.boxes.battle_size()]).is_equal([2, 4])
+	assert_str(_world.boxes.battle_name(1)).is_equal("#2")
+	var hurt := _world.make(&"aquamon")
+	hurt.hp = 1
+	assert_bool(_world.boxes.battle_put(1, 3, hurt)).is_true()
+	assert_object(_world.boxes.battle_at(1, 3)).is_same(hurt)
+	assert_object(_world.boxes.battle_at(-1, 3)).is_null()
+	assert_bool(_world.boxes.battle_put(0, 0, null)).is_false()
+	assert_int(hurt.hp).is_equal(hurt.max_hp())
+	var other := _world.make(&"leafmon")
+	for place: Vector2i in [Vector2i(1, 3), Vector2i(1, 4), Vector2i(2, 0), Vector2i(-1, 0)]:
+		assert_bool(_world.boxes.battle_put(place.x, place.y, other)).is_false()
+	# Apart from the boxes.
+	assert_int(_world.boxes.filled(1)).is_equal(0)
+	assert_object(_world.boxes.at(1, 2)).is_null()
+	assert_bool(_world.boxes.battle_swap(1, 3, 0, 0)).is_true()
+	assert_array([_world.boxes.battle_at(0, 0), _world.boxes.battle_at(1, 3)]).is_equal(
+		[hurt, null]
+	)
+	assert_bool(_world.boxes.battle_swap(0, 0, 0, 4)).is_false()
+	assert_bool(_world.boxes.battle_swap(2, 0, 0, 0)).is_false()
+	assert_object(_world.boxes.battle_take(0, 0)).is_same(hurt)
+	assert_object(_world.boxes.battle_at(0, 0)).is_null()
+	assert_object(_world.boxes.battle_take(0, 0)).is_null()
+
+
+func test_the_battle_boxes_are_saved_an_older_save_has_them_empty() -> void:
+	_world.boxes.config().battle_boxes = 2
+	var kept := _world.make(&"aquamon")
+	kept.nickname = "Bubbles"
+	_world.boxes.battle_put(1, 1, kept)
+	_world.boxes.current_battle = 1
+	var saved := _world.boxes.state()
+	_world.boxes.reset()
+	assert_object(_world.boxes.battle_at(1, 1)).is_null()
+	assert_int(_world.boxes.current_battle).is_equal(0)
+	_world.boxes.restore(saved)
+	assert_int(_world.boxes.current_battle).is_equal(1)
+	var back := _world.boxes.battle_at(1, 1)
+	assert_array([back.species, back.nickname]).is_equal([&"aquamon", "Bubbles"])
+	_world.boxes.restore({"boxes": [], "current": 0})
+	assert_object(_world.boxes.battle_at(1, 1)).is_null()
+	assert_int(_world.boxes.current_battle).is_equal(0)
+	# One shown past the battle boxes: the last.
+	_world.boxes.restore({"battle": [], "battle_current": 5})
+	assert_int(_world.boxes.current_battle).is_equal(1)
+
+
+func test_battle_boxes_cannot_be_negative_nor_empty() -> void:
+	var rules := WgBoxesConfig.new()
+	var problems := rules.load_data({"battle_boxes": -1, "battle_size": 0}, "boxes")
+	assert_int(problems.size()).is_equal(2)
+	assert_array([rules.battle_boxes, rules.battle_size]).is_equal([0, 6])

@@ -65,6 +65,7 @@ This page covers the boxes: where a Pokémon goes when the party is full, the `b
 | `heal_stored` | a Pokémon stored or put in a box is fully healed | `true` |
 | `wallpapers` | how many wallpapers a box may take | `16` |
 | `current_value` | story value that gets the current box's index; empty: none | `""` |
+| `battle_boxes`, `battle_size` | how many battle boxes, a third view of the PC, and how many Pokémon each holds; named `wg.box.battle_name` with their `number` | `0`, `6` |
 
 ## The boxes in code
 
@@ -85,6 +86,9 @@ This page covers the boxes: where a Pokémon goes when the party is full, the `b
 | `remove_box(box)` | removes it, if empty and not the last left; false otherwise |
 | `sort(box)`, `sort_all()` | packs the box (or every box) by the Pokédex shown, then species, then form |
 | `current` | the box stored to first; set it to choose |
+| `battle_count()`, `battle_size()`, `battle_name(box)` | the battle boxes: how many, places each, a name |
+| `battle_at`, `battle_take`, `battle_put`, `battle_swap` | as `at`, `take`, `put`, `swap`, in the battle boxes |
+| `current_battle` | the battle box shown last |
 | `config()` | the `WgBoxesConfig` |
 
 Signal `changed`: a Pokémon came or left.

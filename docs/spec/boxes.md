@@ -177,6 +177,32 @@ Tests: `tests/party/boxes_test.gd::test_sorted_by_the_pokedex_then_species_then_
 
 Why: the reference stops the game sorting every box with none stored.
 
+## Battle boxes
+
+### BOX-020 The battle boxes hold a few Pokémon each, apart from the boxes, named by their number
+
+The `boxes` config's `battle_boxes` of `battle_size` each (none by
+default; the reference's 16 of 6), a third view of the PC (feature 37).
+A Pokémon is moved into one, as the reference's, healed as a box's.
+
+- **Given** no battle box, **when** one is put in, **then** it is refused.
+- **Given** two battle boxes of four, **when** a hurt Pokémon is put in
+  the second's last place, **then** it is there, healed, and named "#2";
+  a taken place, one that is none or no Pokémon is refused; the boxes
+  hold nothing.
+- **Given** it there, **when** it is swapped with the first's first place,
+  **then** they exchange; a place that is none is refused; taken out, the
+  place is empty.
+
+Tests: `tests/party/boxes_test.gd::test_the_battle_boxes_hold_pokemon_apart_named_by_their_number`
+
+### BOX-021 The battle boxes cannot be negative nor empty
+
+- **Given** `battle_boxes` -1 and `battle_size` 0, **when** the config is
+  read, **then** two problems, and none of 6.
+
+Tests: `tests/party/boxes_test.gd::test_battle_boxes_cannot_be_negative_nor_empty`
+
 ## Saved
 
 ### BOX-011 The save keeps the boxes; a stored Pokémon is made when it is first asked for
@@ -195,3 +221,12 @@ Tests: `tests/party/boxes_test.gd::test_saved_and_restored_each_pokemon_made_whe
   their first wallpapers.
 
 Tests: `tests/party/boxes_test.gd::test_names_wallpapers_and_the_count_are_saved_an_older_save_reads_as_before`
+
+### BOX-022 The save keeps the battle boxes and the one shown; an older save has them empty
+
+- **Given** Bubbles in the second battle box, shown, **when** the game is
+  saved and loaded, **then** it is there and the second is shown; a save
+  from before has them empty, the first shown; one shown past them is the
+  last.
+
+Tests: `tests/party/boxes_test.gd::test_the_battle_boxes_are_saved_an_older_save_has_them_empty`
