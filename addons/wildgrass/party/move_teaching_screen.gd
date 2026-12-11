@@ -86,8 +86,9 @@ func mark(index: int) -> void:
 	refresh()
 
 
-## The move chosen may not be forgotten: the buzzer, back to choosing.
+## The move chosen may not be forgotten: the buzzer alone, back to choosing.
 func refuse() -> void:
+	take_quietly()
 	if audio != null:
 		audio.play(&"buzzer")
 

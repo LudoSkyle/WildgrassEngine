@@ -41,7 +41,12 @@ func before_test() -> void:
 		type.id = id
 		type.name = "type.%s" % id
 		_world.types.register(type)
-	for pair: Array in [[&"pichu", 172, [&"electric"]], [&"ralts", 280, [&"electric", &"fairy"]]]:
+	for pair: Array in [
+		[&"pichu", 172, [&"electric"]],
+		[&"ralts", 280, [&"electric", &"fairy"]],
+		[&"nidoranf", 29, [&"poison"]],
+		[&"nidoranm", 32, [&"poison"]]
+	]:
 		var species := WgSpecies.new()
 		species.id = pair[0]
 		species.number = pair[1]
@@ -513,6 +518,21 @@ func test_a_shiny_one_is_marked_and_a_species_naming_its_gender_shows_no_sign() 
 	assert_array([_top(screen, "Gender"), _top(screen, "Marks")]).is_equal(["", "Poké Ball  ★"])
 	_press("ui_down")
 	assert_str(_top(screen, "Gender")).is_equal("♀")
+
+
+func test_by_default_the_two_nidoran_show_no_gender_sign() -> void:
+	var female := _made(&"nidoranf")
+	female.gender = WgPokemon.Gender.FEMALE
+	var male := _made(&"nidoranm")
+	male.gender = WgPokemon.Gender.MALE
+	var pichu := _made(&"pichu")
+	pichu.gender = WgPokemon.Gender.MALE
+	var screen := _open(female, [female, male, pichu])
+	var signs: Array[String] = [_top(screen, "Gender")]
+	for _next in 2:
+		_press("ui_down")
+		signs.append(_top(screen, "Gender"))
+	assert_array(signs).is_equal(["", "", "♂"])
 
 
 func test_the_memo_s_date_is_the_machine_s_day() -> void:

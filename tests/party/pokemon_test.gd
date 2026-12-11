@@ -653,7 +653,10 @@ func test_the_engine_s_maker_draws_by_its_generator() -> void:
 func test_an_egg_shows_its_form_s_egg_else_the_game_s_never_its_species() -> void:
 	var form := _world.species.form(&"pichu", 0)
 	var pictures := {}
-	for kind: StringName in [&"icon", &"icon_shiny", &"front", &"egg_icon", &"egg_front"]:
+	var kinds: Array[StringName] = [
+		&"icon", &"icon_shiny", &"front", &"egg_icon", &"egg_icon_shiny", &"egg_front"
+	]
+	for kind: StringName in kinds:
 		pictures[kind] = ImageTexture.create_from_image(
 			Image.create(8, 8, false, Image.FORMAT_RGBA8)
 		)
@@ -661,7 +664,7 @@ func test_an_egg_shows_its_form_s_egg_else_the_game_s_never_its_species() -> voi
 	var pichu := _world.pokemon.make(&"pichu", 5)
 	pichu.code = 3
 	assert_object(pichu.picture(&"icon")).is_same(pictures[&"icon_shiny"])
-	# An egg, shiny or not: its form's egg.
+	# An egg, shiny or not: its form's egg, one picture, never a shiny egg.
 	pichu.steps_left = 100
 	assert_array([pichu.picture(&"icon"), pichu.picture(&"front")]).is_equal(
 		[pictures[&"egg_icon"], pictures[&"egg_front"]]
