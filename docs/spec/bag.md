@@ -514,7 +514,7 @@ The `bag` config's `actions.sort` names the key; empty, it does nothing; an
 action Godot lacks is logged once.
 
 - **Given** an empty bag, **when** the sort key is pressed, **then** the
-  `buzzer`, nothing asked; with one Potion, Search and Cancel only.
+  `buzzer` alone, nothing asked; with one Potion, Search and Cancel only.
 
 Tests: `tests/bag/bag_screen_sort_test.gd::test_one_item_offers_the_search_only_and_nothing_at_all_the_buzzer`,
 `tests/bag/bag_screen_sort_test.gd::test_a_sort_key_left_empty_does_nothing`,
@@ -633,8 +633,9 @@ menu.
 ### BAG-044 On the map, the shortcuts key shows the four keys' items; a direction uses one
 
 As the bag's Use, through the party for an item for a Pokémon. An empty
-key, an item not held, or one without a use gives the `buzzer`; an item
-used closes the screen, one refused leaves it open.
+key, an item not held, or one without a use gives the `buzzer` alone, the
+key without its sound; an item used closes the screen, one refused leaves
+it open.
 
 - **Given** a Repel ×3 on up and the Bicycle on right, **when** the
   shortcuts key is pressed, **then** ↑ Repel ×3, ← None, ↓ None, →
@@ -644,7 +645,7 @@ used closes the screen, one refused leaves it open.
 
 Tests: `tests/bag/shortcuts_screen_test.gd::test_the_shortcuts_key_shows_the_four_keys_items_from_the_top`,
 `tests/bag/shortcuts_screen_test.gd::test_a_direction_uses_its_key_s_item_and_closes`,
-`tests/bag/shortcuts_screen_test.gd::test_an_empty_key_an_item_not_held_or_without_a_use_is_refused_with_the_buzzer`,
+`tests/bag/shortcuts_screen_test.gd::test_an_empty_key_an_item_not_held_or_without_a_use_is_refused_with_the_buzzer_alone`,
 `tests/bag/shortcuts_screen_test.gd::test_a_use_refused_leaves_it_open_and_keys_wait_meanwhile`,
 `tests/party/item_use_test.gd::test_a_shortcut_s_key_uses_its_item_through_the_party_and_closes_once_used`
 

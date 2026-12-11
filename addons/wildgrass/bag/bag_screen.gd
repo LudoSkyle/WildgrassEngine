@@ -606,6 +606,8 @@ func _sort() -> void:
 		choices.append(search_choice)
 		ways.append(&"search")
 	if choices.is_empty():
+		# The buzzer alone: the key refused is taken without its own sound.
+		take_quietly()
 		if audio != null:
 			audio.play(&"buzzer")
 		return

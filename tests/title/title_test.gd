@@ -4,6 +4,7 @@ const World := preload("res://tests/support/walking_world.gd")
 const MapBuilder := preload("res://tests/support/map_builder.gd")
 const RecordingScreen := preload("res://tests/support/recording_screen.gd")
 const RecordingTransition := preload("res://tests/support/recording_transition.gd")
+const TitleOnTheWeb := preload("res://tests/support/title_on_the_web.gd")
 
 var _world: World
 var _player: WgWalker
@@ -409,6 +410,24 @@ func test_a_free_slot_chosen_starts_a_new_game_in_it() -> void:
 	assert_int(_world.save.slot).is_equal(2)
 	assert_array(_events.slice(-2)).is_equal(["new game hook 2", "started 2 new=true"])
 	assert_array(_open_names()).is_empty()
+
+
+func test_quit_is_not_a_choice_on_the_web_or_a_phone() -> void:
+	var services := _world.services
+	var title := TitleOnTheWeb.new(
+		services.paths,
+		services.log,
+		services.config,
+		services.screens,
+		services.story,
+		services.maps,
+		services.dialogue,
+		services.save,
+		services.options,
+		services.texts
+	)
+	assert_array(title.choices()).is_equal([&"play", &"options"])
+	assert_array(_world.title.choices()).contains([&"quit"])
 
 
 func test_options_opens_its_screen_over_the_title_and_quit_quits() -> void:
