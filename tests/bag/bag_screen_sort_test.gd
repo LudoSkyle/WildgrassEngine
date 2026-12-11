@@ -207,7 +207,7 @@ func test_a_letter_that_finds_nothing_stands_for_any_and_a_key_held_types_once()
 	assert_int((screen.get_node("Box/Search") as Label).text.length()).is_equal(25)
 
 
-func test_shift_types_an_upper_case_letter_even_when_it_cancels() -> void:
+func test_a_modifier_alone_neither_types_nor_cancels_shift_types_an_upper_case_letter() -> void:
 	var screen := await _searching_bag()
 	var shift := InputEventKey.new()
 	shift.keycode = KEY_SHIFT
@@ -220,6 +220,17 @@ func test_shift_types_an_upper_case_letter_even_when_it_cancels() -> void:
 	InputMap.action_erase_event("ui_cancel", shift)
 	assert_bool(screen.is_searching()).is_true()
 	assert_str((screen.get_node("Box/Search") as Label).text).is_equal("P")
+	# Any modifier alone, even one that cancels: nothing typed, still searching.
+	for keycode: Key in [KEY_CTRL, KEY_ALT, KEY_META, KEY_CAPSLOCK]:
+		var modifier := InputEventKey.new()
+		modifier.keycode = keycode
+		modifier.physical_keycode = keycode
+		modifier.pressed = true
+		InputMap.action_add_event("ui_cancel", modifier)
+		_world.screens.handle_input(modifier)
+		InputMap.action_erase_event("ui_cancel", modifier)
+		assert_bool(screen.is_searching()).is_true()
+		assert_str((screen.get_node("Box/Search") as Label).text).is_equal("P")
 
 
 func test_enter_goes_to_the_item_in_its_pocket_and_keys_do_nothing_meanwhile() -> void:

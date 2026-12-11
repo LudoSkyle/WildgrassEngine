@@ -326,6 +326,26 @@ func test_ev_items_ask_how_many_and_stop_at_the_limits() -> void:
 	)
 
 
+func test_an_ev_item_stops_at_its_stat_s_max_ev() -> void:
+	var config := _world.config.get_config(&"pokemon") as WgPokemonConfig
+	config.max_ev = 30
+	var pichu := _make(&"pichu")
+	pichu.evs[&"attack"] = 25
+	_world.bag.add(&"protein", 5)
+	# One enough, not asked: Attack at 30, not 35, and no more.
+	assert_array(await _apply(&"protein", pichu)).is_equal([true, 1, ["Pichu's base Attack rose!"]])
+	var protein := _world.items.item(&"protein")
+	(
+		assert_array(
+			[
+				pichu.evs[&"attack"],
+				(_world.items.pokemon_use_of(protein)["can"] as Callable).call(protein, pichu)
+			]
+		)
+		. is_equal([30, false])
+	)
+
+
 func test_a_mint_changes_the_nature() -> void:
 	var pichu := _make(&"pichu", {"nature": 0})
 	assert_array(await _apply(&"adamant_mint", pichu)).is_equal(

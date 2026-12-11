@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 
 signal used_up
 
+const SortTest := preload("res://tests/bag/bag_screen_sort_test.gd")
 const World := preload("res://tests/support/bag_screen_world.gd")
 
 var _world: World
@@ -129,10 +130,19 @@ func test_the_hold_mode_shows_the_pockets_asked_and_closes_with_an_item_a_pokemo
 		. has_size(1)
 	)
 	assert_str(_world.pocket_name(screen)).is_equal("Key Items")
-	# Not holdable: refused, nothing asked, still open.
+	var sounds := SortTest.Sounds.new(
+		_world.paths, _world.logger, _world.config, _world.species, _world.root
+	)
+	screen.audio = sounds
+	var loud := [0]
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void: loud[0] += 0 if event.has_meta(&"quiet") else 1
+	)
+	# Not holdable: refused with the buzzer alone, nothing asked, still open.
 	_world.press("ui_accept")
 	assert_bool(screen.is_closed()).is_false()
 	assert_bool(_world.dialogue.is_open()).is_false()
+	assert_array([sounds.played, loud[0]]).is_equal([[&"buzzer"], 0])
 	_world.press("ui_right")
 	_world.press("ui_accept")
 	assert_bool(screen.is_closed()).is_false()
