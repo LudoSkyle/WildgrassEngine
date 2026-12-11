@@ -71,6 +71,46 @@ func test_a_module_file_that_is_no_import_module_is_left_out() -> void:
 	assert_str(found[0].id).is_equal("maker")
 
 
+func test_a_module_file_that_is_no_import_module_is_said_in_an_error() -> void:
+	_sandbox.write("first/odd/wildgrass_module.gd", "extends RefCounted\n")
+	await (
+		assert_error(func() -> void: _Modules.find(_roots))
+		. is_push_error(
+			"Wildgrass: %sodd/wildgrass_module.gd does not extend WgImportModule" % _roots[0]
+		)
+	)
+
+
+## Removing a module's folder leaves an engine that builds: no script or
+## scene of the engine outside a module's folder names that folder or a
+## class declared in it.
+func test_no_file_of_the_engine_outside_a_module_names_it() -> void:
+	var found: Array[String] = []
+	for folder: String in _Modules.folders():
+		var names: Array[String] = [folder]
+		for entry: Dictionary in ProjectSettings.get_global_class_list():
+			if str(entry["path"]).begins_with(folder):
+				names.append(str(entry["class"]))
+		for path: String in _files("res://addons/wildgrass/"):
+			if path.begins_with(folder) or path.get_extension() not in ["gd", "tscn"]:
+				continue
+			for line: String in FileAccess.get_file_as_string(path).split("\n"):
+				var code := line.get_slice("#", 0)
+				for named: String in names:
+					if code.contains(named):
+						found.append("%s names %s" % [path, named])
+	assert_array(found).is_empty()
+
+
+static func _files(folder: String) -> Array[String]:
+	var found: Array[String] = []
+	for file in DirAccess.get_files_at(folder):
+		found.append(folder + file)
+	for sub in DirAccess.get_directories_at(folder):
+		found.append_array(_files(folder + sub + "/"))
+	return found
+
+
 func test_the_engine_finds_a_module_by_its_id() -> void:
 	var engine: _Engine = auto_free(_Engine.new())
 	engine.log.echo = false
