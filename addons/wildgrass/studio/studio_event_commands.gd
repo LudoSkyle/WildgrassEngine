@@ -134,6 +134,18 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			var styled := WgEventMessageStyle.new()
 			styled.style = str(p[0]) if not p.is_empty() else ""
 			return styled
+		134, 135:
+			# Change Save Access, Change Menu Access: 0 forbids, as the
+			# scripts' `game_system.save_disabled`, `menu_disabled`.
+			var access := WgEventScript.new()
+			access.source = (
+				"game_system.%s = %s"
+				% [
+					"save_disabled" if code == 134 else "menu_disabled",
+					"true" if p.is_empty() or int(p[0]) == 0 else "false"
+				]
+			)
+			return access
 		209:
 			var move := WgEventMoveRoute.new()
 			move.character = int(p[0])

@@ -222,6 +222,14 @@ func test_a_choice_asked_by_the_next_message_into_its_variable() -> void:
 
 func test_ext_text_reads_studio_s_own_text_when_the_game_has_no_key() -> void:
 	assert_bool(_world.holds('ext_text(3, 148) == "{text:3:148}"', null)).is_true()
+	# With the layer: that line of Studio's texts, in the language shown.
+	var rows := "en,fr\n" + "x,x\n".repeat(148) + "North,Nord\n"
+	_world.sandbox.write("Data/Text/Dialogs/3.csv", rows)
+	_studio = StudioProject.install(_world)
+	assert_bool(_world.holds('ext_text(3, 148) == "North"', null)).is_true()
+	_world.texts.language = "fr"
+	assert_bool(_world.holds('ext_text(3, 148) == "Nord"', null)).is_true()
+	_world.texts.language = "en"
 
 
 func _berries_world() -> WgEvent:

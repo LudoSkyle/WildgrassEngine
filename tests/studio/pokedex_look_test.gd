@@ -520,8 +520,11 @@ func test_the_bold_text_is_four_inks_over_seven_shadows_centred_by_its_ink() -> 
 		func(copy: Node) -> Color: return (copy as Label).get_theme_color(&"font_color")
 	)
 	var palette := Image.load_from_file(_world.sandbox.root + "skins/_colors.png")
-	assert_object(colors[0]).is_equal(palette.get_pixel(10, 2))
-	assert_object(colors[10]).is_equal(palette.get_pixel(10, 1))
+	var shadow := palette.get_pixel(10, 2)
+	var ink := palette.get_pixel(10, 1)
+	assert_array(colors).is_equal(
+		[shadow, shadow, shadow, shadow, shadow, shadow, shadow, ink, ink, ink, ink]
+	)
 	# "MON 0": 3 letters of 6, a space of 3, the last's ink 5, a pixel a
 	# letter more: 31, centred in 116 from 3.
 	assert_float(group.position.x).is_equal(3.0 + 42)

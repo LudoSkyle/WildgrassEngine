@@ -17,8 +17,9 @@ fonts, windowskins and the message box are on the Studio look's page.
 ### SSC-001 Studio's screens crossfade in 16 ticks; its menu takes them back in 8
 
 The bag, the move to forget, naming, the options, the party, the
-Pokédex's list, saving, loading and the summary: 16. Not the level-up
-window, the Pokédex's entry, the evolution, nor the menu, which slides.
+Pokédex's list, saving, loading, the summary, the trainer card, the shop
+and the battle: 16. Not the level-up window, the Pokédex's entry, the
+evolution, nor the menu, which slides.
 
 - **Given** each of Studio's screens, **then** its crossfade is 16 ticks, or
   none for those four; the menu's way back is 8.
@@ -105,10 +106,11 @@ Tests: `tests/studio/menu_look_test.gd::test_an_entry_s_screen_opens_once_the_me
 
 Tests: `tests/studio/menu_look_test.gd::test_the_pointer_chooses_and_a_click_runs_once_the_slide_is_over_and_no_key_was_taken`
 
-### SSC-008 The menu's blur grows in whole steps of opacity
+### SSC-008 The menu's blur covers the whole game and grows in whole steps of opacity
 
 - **Given** a game of 256 by 192, **when** the menu has opened for 0.03 s,
-  **then** the blur's opacity is 30 of 255, 30.6 rounded down.
+  **then** the blur covers the 256 by 192 and its opacity is 30 of 255,
+  30.6 rounded down.
 
 Tests: `tests/studio/menu_look_test.gd::test_its_blur_covers_the_game_its_opacity_in_whole_steps`
 
@@ -118,7 +120,8 @@ Tests: `tests/studio/menu_look_test.gd::test_its_blur_covers_the_game_its_opacit
 
 - **Given** the bag on Medicine, **when** it opens, **then** the pocket at
   (15, 4), its name at (48, 4), the arrow at (166, 72), the scroll bar at
-  (309, 36), the keys at (0, 214), each text at its place in its box.
+  (309, 36), the keys at (0, 214), each text at its place in its box; the
+  shade drawn over the infos, the keys over it, the search bar over all.
 
 Tests: `tests/studio/bag_look_test.gd::test_the_pictures_stand_where_the_reference_draws_them`,
 `tests/studio/bag_look_test.gd::test_each_text_stands_in_its_box_as_the_reference_gives_it`
@@ -161,17 +164,21 @@ Tests: `tests/studio/bag_look_test.gd::test_turning_a_pocket_shakes_the_bag_and_
 
 Why: the reference's bag drifts to 72 after a shake.
 
-### SSC-014 The arrow steps aside every other half second
+### SSC-014 The background drifts right and down every half second; the arrow steps aside every other one
 
-- **Given** the bag, **when** 0.25 s pass, **then** the arrow at 166; at
-  0.75 s, 165.
+The background goes from (-16, -16) to (0, 0) over half a second, again
+and again.
+
+- **Given** the bag, **when** 0.25 s pass, **then** the background at
+  (-8, -8) and the arrow at 166; at 0.75 s, (-8, -8) and 165.
 
 Tests: `tests/studio/bag_look_test.gd::test_the_background_drifts_and_the_arrow_steps_aside_every_other_half_second`
 
 ### SSC-015 The compact info or the wide one, as the bag shows items
 
-The Cancel line shows an icon and nothing else; an item not
-consumed shows no count; a favourite is marked.
+The Cancel line shows `icons/return` and nothing else, in the compact
+info and the wide one; an item not consumed shows no count; a favourite
+is marked.
 
 - **Given** Potion 1, **when** it is on the cursor's line, **then** the
   compact info with its name and count; switched, the wide one with "Heals."
@@ -301,7 +308,8 @@ Tests: `tests/studio/party_look_test.gd::test_a_mode_s_question_on_the_bottom_li
 ### SSC-027 Notes show in the item frame, each kind its colour
 
 - **Given** "ABLE!", **when** it is noted, **then** the item frame with it,
-  in colour 1; unable 2, learned 3, an item's name 0.
+  in colour 1, its ink and its shadow the palette's, the shadow's copies
+  too; unable and banned 2, a rank 1, learned 3, an item's name 0.
 
 Tests: `tests/studio/party_look_test.gd::test_notes_in_the_item_frame_in_their_colors`,
 `tests/studio/party_look_test.gd::test_a_note_s_color_by_its_kind_and_the_item_s_after_it`
@@ -550,7 +558,7 @@ Tests: `tests/studio/pokedex_look_test.gd::test_every_species_shows_the_numbers_
 
 - **Given** 4 seen and 3 caught, **when** the list opens, **then** "4" after
   "SEEN:", "3" after its word; the word drawn in eleven copies, centred by
-  its ink.
+  its ink: seven in the palette's shadow, then four in its ink.
 
 Tests: `tests/studio/pokedex_look_test.gd::test_the_counts_follow_their_bold_words`,
 `tests/studio/pokedex_look_test.gd::test_the_bold_text_is_four_inks_over_seven_shadows_centred_by_its_ink`

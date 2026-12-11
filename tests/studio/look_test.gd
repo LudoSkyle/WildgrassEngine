@@ -237,78 +237,6 @@ func test_studio_s_configs_give_the_fonts_the_box_s_lines_the_builders_and_the_f
 	)
 
 
-func test_a_text_s_shadow_is_drawn_right_down_and_both_as_studio_s_never_grown() -> void:
-	var look := _look()
-	# Under Studio's theme, whose shadow the copies must not draw again.
-	var holder := Control.new()
-	holder.theme = Look.text_theme(look)
-	add_child(holder)
-	var label := Look.shadowed_label("Bag", look)
-	holder.add_child(label)
-	assert_int(label.get_theme_constant(&"shadow_outline_size")).is_equal(0)
-	var copies: Array = []
-	for copy: Label in label.get_children():
-		copies.append(
-			[
-				copy.text,
-				copy.position,
-				copy.show_behind_parent,
-				(copy.material as ShaderMaterial).get_shader_parameter(&"shadow"),
-				copy.get_theme_color(&"font_shadow_color").a
-			]
-		)
-	assert_array(copies).is_equal(
-		[
-			["Bag", Vector2(1, 0), true, look.shadow_color, 0.0],
-			["Bag", Vector2(0, 1), true, look.shadow_color, 0.0]
-		]
-	)
-	# Sized as the text, whatever its size later.
-	label.size = Vector2(60, 40)
-	assert_that((label.get_child(0) as Control).get_rect()).is_equal(Rect2(1, 0, 60, 40))
-	label.text = "Sac"
-	Look.follow_shadow(label)
-	assert_str((label.get_child(1) as Label).text).is_equal("Sac")
-	holder.free()
-	# Godot's own shadow never grown, in the theme too.
-	var theme := Look.text_theme(look)
-	for type: StringName in [&"Label", &"RichTextLabel"]:
-		assert_bool(theme.has_constant(&"shadow_outline_size", type)).is_true()
-		assert_int(theme.get_constant(&"shadow_outline_size", type)).is_equal(0)
-
-
-func test_a_rich_text_s_shadow_follows_its_words_its_letters_shown_and_its_scroll() -> void:
-	var rich := RichTextLabel.new()
-	rich.bbcode_enabled = true
-	rich.size = Vector2(80, 16)
-	rich.text = "[color=red]One[/color] two three four five six"
-	add_child(rich)
-	# Shadowed while fading in: the copies seen through the text's fade.
-	rich.modulate.a = 0.0
-	rich.self_modulate.a = 0.5
-	Look.add_shadow(rich, _look())
-	for copy: CanvasItem in [rich.get_node("Shadow10"), rich.get_node("Shadow01")]:
-		assert_array([copy.modulate, copy.self_modulate]).is_equal([Color.WHITE, Color.WHITE])
-	rich.modulate.a = 1.0
-	rich.text = "Hello there, again and again and again."
-	rich.visible_characters = 5
-	rich.get_v_scroll_bar().max_value = 100
-	rich.get_v_scroll_bar().page = 16
-	rich.get_v_scroll_bar().value = 16
-	Look.follow_shadow(rich)
-	var copy := rich.get_node("Shadow01") as RichTextLabel
-	copy.get_v_scroll_bar().max_value = 100
-	copy.get_v_scroll_bar().page = 16
-	Look.follow_shadow(rich)
-	(
-		assert_array(
-			[copy.text, copy.visible_characters, copy.get_v_scroll_bar().value, copy.bbcode_enabled]
-		)
-		. is_equal([rich.text, 5, 16.0, true])
-	)
-	rich.free()
-
-
 func test_the_arrow_shows_its_four_drawings_each_16_frames_and_the_cursor_pulses() -> void:
 	(
 		assert_array(
@@ -472,13 +400,15 @@ func test_an_inset_stands_at_the_frame_s_corner_as_a_city_s_picture() -> void:
 		assert_float(frame.position.y).is_equal(190.0 if place == "bottom" else 2.0)
 		var text := box.get_node("Frame/Margin/Text") as Control
 		var shadow := text.get_node("Shadow10") as Control
-		for written: Control in [text, shadow]:
+		var under := text.get_node("Shadow01") as Control
+		for written: Control in [text, shadow, under]:
 			assert_float(written.get_theme_stylebox(&"normal").get_margin(SIDE_LEFT)).is_equal(62.0)
 		box.advance(10.0)
 		_press("ui_accept")
 		_world.dialogue.say("Plain.")
 		assert_bool((box.get_node("Inset") as CanvasItem).visible).is_false()
 		assert_bool(shadow.has_theme_stylebox_override(&"normal")).is_false()
+		assert_bool(under.has_theme_stylebox_override(&"normal")).is_false()
 		box.advance(10.0)
 		_press("ui_accept")
 		_world.dialogue.close()
@@ -989,7 +919,10 @@ func test_a_portrait_given_an_x_stands_on_the_screen_s_bottom_behind_the_box() -
 	assert_that(first.get_rect()).is_equal(Rect2(160 - 84, box.size.y - 231, 169, 231))
 	assert_that(second.get_rect()).is_equal(Rect2(box.size.x - 50 - 15, box.size.y - 40, 30, 40))
 	# Behind the frame and the speaker's window.
+	var speaker := box.get_node("Speaker") as CanvasItem
 	assert_int(second.get_index()).is_less(box.get_node("Frame").get_index())
+	assert_int(second.get_index()).is_less(speaker.get_index())
+	assert_int(speaker.z_index).is_equal(first.z_index)
 	# Without x, beside the frame as the engine's.
 	_world.dialogue.close()
 	_world.dialogue.say("Bye.", {"portrait": small})

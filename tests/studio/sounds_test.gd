@@ -51,6 +51,32 @@ static func _wav_of(codec: int) -> PackedByteArray:
 	return bytes
 
 
+## A WAV file whose extensible header holds `codec`, its samples `samples`,
+## a `fact` chunk between its header and its samples.
+static func _extensible(codec: int, samples: PackedByteArray) -> PackedByteArray:
+	var bytes := "RIFF....WAVEfmt ".to_ascii_buffer()
+	bytes.resize(20 + 40)
+	bytes.encode_u32(16, 40)
+	bytes.encode_u16(20, WavDecoder.EXTENSIBLE)
+	bytes.encode_u16(22, 1)
+	bytes.encode_u32(24, 8000)
+	bytes.encode_u32(28, 16000)
+	bytes.encode_u16(32, 2)
+	bytes.encode_u16(34, 16)
+	bytes.encode_u16(36, 22)
+	bytes.encode_u16(38, 16)
+	bytes.encode_u16(44, codec)
+	bytes.append_array("fact".to_ascii_buffer())
+	bytes.append_array(PackedByteArray([4, 0, 0, 0, 2, 0, 0, 0]))
+	bytes.append_array("data".to_ascii_buffer())
+	var size := PackedByteArray([0, 0, 0, 0])
+	size.encode_u32(0, samples.size())
+	bytes.append_array(size)
+	bytes.append_array(samples)
+	bytes.encode_u32(4, bytes.size() - 8)
+	return bytes
+
+
 ## The mono sound's PCM, as the game has it.
 static func _decoded() -> PackedByteArray:
 	return Wavs.bytes(Wavs.MONO_PCM).slice(0, Wavs.MONO_FRAMES * 2)
@@ -74,6 +100,9 @@ func test_godot_plays_oggs_mp3s_and_the_wavs_it_reads_or_the_import_decodes() ->
 		"mulaw.wav": _wav_of(7),
 		"alaw.wav": _wav_of(6),
 		"extensible.wav": _wav_of(0xFFFE),
+		"ext_pcm.wav": _extensible(WavDecoder.PCM, PackedByteArray([1, 2])),
+		"ext_float.wav": _extensible(WavDecoder.FLOAT, PackedByteArray([1, 2, 3, 4])),
+		"ext_mulaw.wav": _extensible(7, PackedByteArray([1])),
 		"unread.wav": "x".to_ascii_buffer(),
 	}
 	var played := []
@@ -81,10 +110,57 @@ func test_godot_plays_oggs_mp3s_and_the_wavs_it_reads_or_the_import_decodes() ->
 		if StudioSounds.is_played(_file("audio/se/" + file, files[file])):
 			played.append(file)
 	assert_array(played).is_equal(
-		["a.ogg", "a.mp3", "pcm.wav", "float.wav", "adpcm.wav", "unread.wav"]
+		[
+			"a.ogg",
+			"a.mp3",
+			"pcm.wav",
+			"float.wav",
+			"adpcm.wav",
+			"ext_pcm.wav",
+			"ext_float.wav",
+			"unread.wav"
+		]
 	)
-	assert_bool(StudioSounds.is_decoded(_root + "audio/se/adpcm.wav")).is_true()
-	assert_bool(StudioSounds.is_decoded(_root + "audio/se/pcm.wav")).is_false()
+	var decoded := []
+	for file: String in files:
+		if StudioSounds.is_decoded(_root + "audio/se/" + file):
+			decoded.append(file)
+	assert_array(decoded).is_equal(["adpcm.wav", "ext_pcm.wav", "ext_float.wav"])
+
+
+func test_a_wav_with_an_extensible_header_is_written_plain_once_and_a_copy_left_written_again(
+) -> void:
+	var samples := PackedByteArray([1, 0, 255, 127, 0, 128])
+	var source := _file("audio/se/hum.wav", _extensible(WavDecoder.PCM, samples))
+	var target := _root + "game/audio/effects/hum.wav"
+	assert_int(StudioSounds.write(source, target)).is_equal(OK)
+	var bytes := FileAccess.get_file_as_bytes(target)
+	(
+		assert_array(
+			[
+				WavDecoder.codec_of(target),
+				bytes.decode_u32(4),
+				bytes.decode_u32(16),
+				bytes.decode_u32(24),
+				bytes.decode_u16(34),
+				bytes.decode_u32(40),
+				bytes.slice(44)
+			]
+		)
+		. is_equal([WavDecoder.PCM, 36 + 6, 16, 8000, 16, 6, samples])
+	)
+	assert_object(AudioStreamWAV.load_from_buffer(bytes)).is_not_null()
+	assert_int(StudioSounds.write(source, target)).is_equal(ERR_ALREADY_EXISTS)
+	# An older import copied it as it was, after the source was made.
+	_file("game/audio/effects/hum.wav", _extensible(WavDecoder.PCM, samples))
+	assert_int(StudioSounds.write(source, target)).is_equal(OK)
+	assert_int(WavDecoder.codec_of(target)).is_equal(WavDecoder.PCM)
+	# Float stays float.
+	var floats := _file("audio/se/air.wav", _extensible(WavDecoder.FLOAT, samples.slice(0, 4)))
+	assert_int(StudioSounds.write(floats, _root + "game/air.wav")).is_equal(OK)
+	assert_int(WavDecoder.codec_of(_root + "game/air.wav")).is_equal(WavDecoder.FLOAT)
+	# Another chunk's header: nothing to write plain.
+	assert_bool(WavDecoder.to_plain(Wavs.bytes(Wavs.MONO)).is_empty()).is_true()
 
 
 func test_a_wav_in_ms_adpcm_is_written_decoded_once_and_a_copy_left_undecoded_written_again(

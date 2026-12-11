@@ -158,6 +158,7 @@ func test_the_pictures_stand_where_the_reference_draws_them() -> void:
 	var order := screen.get_children().map(func(child: Node) -> String: return child.name)
 	assert_int(order.find("Overlay")).is_greater(order.find("Wide"))
 	assert_int(order.find("Keys")).is_greater(order.find("Overlay"))
+	assert_int(order.find("SearchBar")).is_greater(order.find("Keys"))
 
 
 func test_the_pockets_bar_the_shown_one_raised_and_the_bag_s_drawing_its_own() -> void:
@@ -287,6 +288,9 @@ func test_the_cancel_line_shows_the_return_icon_and_nothing_else() -> void:
 	assert_that(icon.get_size()).is_equal(Vector2(32, 32))
 	assert_str((_node(screen, "Compact/Name") as Label).text).is_empty()
 	assert_bool(_node(screen, "Compact/Times").visible).is_false()
+	# The wide info shows the same icon, not the last item's.
+	_press("ui_focus_next")
+	assert_object((_node(screen, "Wide/Icon") as TextureRect).texture).is_same(icon)
 
 
 func test_an_item_not_consumed_shows_no_count() -> void:

@@ -106,3 +106,38 @@ func test_the_layer_declares_exactly_its_public_classes_in_its_folder() -> void:
 			"WgStudioTrainerCardScreen"
 		]
 	)
+
+
+## Every file of the engine under `folder`, the layer's left out.
+static func _engine_files(folder: String) -> Array[String]:
+	var files: Array[String] = []
+	for name: String in DirAccess.get_files_at(folder):
+		if name.get_extension() in ["gd", "tscn", "tres"]:
+			files.append(folder.path_join(name))
+	for sub: String in DirAccess.get_directories_at(folder):
+		var path := folder.path_join(sub)
+		if path + "/" != FOLDER:
+			files.append_array(_engine_files(path))
+	return files
+
+
+func test_no_engine_file_outside_the_layer_names_it_or_one_of_its_classes() -> void:
+	var names: Array[String] = []
+	for entry: Dictionary in ProjectSettings.get_global_class_list():
+		if str(entry["path"]).begins_with(FOLDER):
+			names.append(str(entry["class"]))
+	var naming := RegEx.create_from_string(
+		"addons/wildgrass/studio|\\b(%s)\\b" % "|".join(PackedStringArray(names))
+	)
+	var files := _engine_files("res://addons/wildgrass")
+	assert_int(files.size()).is_greater(100)
+	var found: Array[String] = []
+	for path: String in files:
+		var number := 0
+		for line: String in FileAccess.get_file_as_string(path).split("\n"):
+			number += 1
+			if not line.strip_edges().begins_with("#") and naming.search(line) != null:
+				found.append("%s:%d" % [path, number])
+	assert_array(found).is_empty()
+	# A name of the layer's in an engine line is seen.
+	assert_object(naming.search("var box := WgStudioMessageBox.new()")).is_not_null()

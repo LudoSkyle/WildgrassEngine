@@ -64,6 +64,31 @@ func test_the_text_and_the_windows_beside_the_frame_appear_the_frame_at_once() -
 	assert_array(_alphas(box)).is_equal([1.0, 1.0, 1.0, 1.0])
 
 
+## How much of `node` is drawn: its fade and every parent's, up to the box.
+static func _drawn(box: WgMessageBox, path: String) -> float:
+	var item := box.get_node(path) as CanvasItem
+	var alpha := 1.0
+	while item != null:
+		alpha *= item.modulate.a
+		item = null if item == box else item.get_parent() as CanvasItem
+	return alpha
+
+
+func test_the_choices_the_number_and_the_arrow_show_at_once() -> void:
+	var box := _faded_box(0.2, 0.0)
+	_world.dialogue.ask("Which?", ["Yes", "No"])
+	box.set_process(false)
+	box.advance(0.05)
+	assert_float(_drawn(box, "Frame/Margin/Text")).is_equal(0.25)
+	assert_array([_drawn(box, "Choices"), _drawn(box, "Waiting")]).is_equal([1.0, 1.0])
+	_press("ui_accept")
+	_world.dialogue.close()
+	_world.dialogue.ask_number("How many?", {"max": 5})
+	box.advance(0.05)
+	assert_float(_drawn(box, "Frame/Margin/Text")).is_equal(0.25)
+	assert_float(_drawn(box, "Number")).is_equal(1.0)
+
+
 func test_every_portrait_fades_in_its_opacity_kept() -> void:
 	var box := _faded_box(0.2, 0.0)
 	var portrait := ImageTexture.create_from_image(Image.create(4, 4, false, Image.FORMAT_RGBA8))

@@ -315,23 +315,38 @@ func test_notes_in_the_item_frame_in_their_colors() -> void:
 	assert_bool((place.get_node("ItemFrame") as CanvasItem).visible).is_false()
 
 
+## The shadow's colours of `written`: its own, then each copy's.
+func _shadows(written: Node) -> Array[Color]:
+	var shadows: Array[Color] = [(written as Label).get_theme_color(&"font_shadow_color")]
+	for copy: Node in written.get_children():
+		var material := (copy as CanvasItem).material as ShaderMaterial
+		if material != null:
+			shadows.append(material.get_shader_parameter(&"shadow"))
+	return shadows
+
+
 func test_a_note_s_color_by_its_kind_and_the_item_s_after_it() -> void:
 	_party(1)
 	var screen := _open()
 	var place := _place(screen, 0)
 	var note := place.get_node("Item")
-	place.show_note("ABLE!", &"able")
-	assert_that(_fill(note)).is_equal(screen._frame.color_pair(1)[0])
-	place.show_note("NOT ABLE!", &"unable")
-	assert_that(_fill(note)).is_equal(screen._frame.color_pair(2)[0])
-	place.show_note("1st", &"rank")
-	assert_that(_fill(note)).is_equal(screen._frame.color_pair(1)[0])
-	# A TM's move known: color 3, as the reference's.
-	place.show_note("LEARNED", &"learned")
-	assert_that(_fill(note)).is_equal(screen._frame.color_pair(3)[0])
+	# Each kind its colour; a TM's move known, 3, as the reference's.
+	for kind: Array in [
+		["ABLE!", &"able", 1],
+		["NOT ABLE!", &"unable", 2],
+		["BANNED", &"banned", 2],
+		["1st", &"rank", 1],
+		["LEARNED", &"learned", 3],
+	]:
+		place.show_note(kind[0], kind[1])
+		var pair := screen._frame.color_pair(kind[2])
+		assert_that(_fill(note)).is_equal(pair[0])
+		assert_array(_shadows(note)).is_equal([pair[1], pair[1], pair[1]])
 	# The held item's name: color 0 again.
 	place.show_item(true)
-	assert_that(_fill(note)).is_equal(screen._frame.color_pair(0)[0])
+	var plain := screen._frame.color_pair(0)
+	assert_that(_fill(note)).is_equal(plain[0])
+	assert_array(_shadows(note)).is_equal([plain[1], plain[1], plain[1]])
 
 
 func test_pictures_are_found_as_the_reference_finds_them_in_the_game_s_language() -> void:

@@ -1,11 +1,15 @@
 ## WAV files Godot does not read: those in Microsoft ADPCM (mono or
-## stereo), decoded to 16-bit PCM. Godot reads the PCM and float ones itself.
+## stereo), decoded to 16-bit PCM; those whose extensible header holds PCM
+## or float, their header written plain. Godot reads the PCM and float ones
+## itself.
 extends RefCounted
 
 ## A WAV's codec (its format tag).
 const PCM := 1
 const MS_ADPCM := 2
 const FLOAT := 3
+## An extensible header: its codec is its sub-format's.
+const EXTENSIBLE := 0xFFFE
 ## The codecs played: Godot's, and the one decoded here.
 const PLAYED: Array[int] = [PCM, MS_ADPCM, FLOAT]
 ## How the step changes after each nibble, by nibble, in 256ths.
@@ -18,8 +22,9 @@ const MAX_DELTA := 2796202  # 0x7fffffff / 768
 
 
 ## The codec of the WAV at `path`: its format tag; -1 if it is not a WAV.
-## Reads its chunks' headers only.
-static func codec_of(path: String) -> int:
+## With `inner`, an extensible header's sub-format instead (EXTENSIBLE if
+## its header is too short to hold one). Reads its chunks' headers only.
+static func codec_of(path: String, inner := false) -> int:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if (
 		file == null
@@ -34,7 +39,11 @@ static func codec_of(path: String) -> int:
 		var id := file.get_buffer(4).get_string_from_ascii()
 		var size := file.get_32()
 		if id == "fmt ":
-			return file.get_16() if size >= 2 else -1
+			var tag := file.get_16() if size >= 2 else -1
+			if not inner or tag != EXTENSIBLE or size < 26:
+				return tag
+			file.seek(file.get_position() + 22)
+			return file.get_16()
 		file.seek(file.get_position() + size + (size & 1))
 	return -1
 
@@ -174,6 +183,34 @@ static func _codec(bytes: PackedByteArray) -> int:
 	return (
 		bytes.decode_u16(chunks["fmt "].x) if chunks.has("fmt ") and chunks["fmt "].y >= 2 else -1
 	)
+
+
+## The WAV file `bytes`, its extensible header holding PCM or float, with
+## its header written plain: the same samples, its other chunks left out.
+## Empty if it has no such header, or is broken.
+static func to_plain(bytes: PackedByteArray) -> PackedByteArray:
+	var chunks := _chunks(bytes)
+	if not chunks.has("fmt ") or not chunks.has("data") or chunks["fmt "].y < 26:
+		return PackedByteArray()
+	var fmt := chunks["fmt "].x
+	var codec := bytes.decode_u16(fmt + 24)
+	if bytes.decode_u16(fmt) != EXTENSIBLE or codec not in [PCM, FLOAT]:
+		return PackedByteArray()
+	var data := chunks["data"]
+	var out := PackedByteArray()
+	out.resize(44)
+	out.append_array(bytes.slice(data.x, data.x + data.y))
+	out.encode_u32(0, 0x46464952)  # "RIFF"
+	out.encode_u32(4, 36 + data.y)
+	out.encode_u32(8, 0x45564157)  # "WAVE"
+	out.encode_u32(12, 0x20746d66)  # "fmt "
+	out.encode_u32(16, 16)
+	for at in range(0, 16, 2):
+		out.encode_u16(20 + at, bytes.decode_u16(fmt + at))
+	out.encode_u16(20, codec)
+	out.encode_u32(36, 0x61746164)  # "data"
+	out.encode_u32(40, data.y)
+	return out
 
 
 ## The chunks of the WAV file `bytes`, the first of each name: {name:

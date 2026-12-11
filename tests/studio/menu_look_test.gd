@@ -261,6 +261,8 @@ func test_studio_s_screens_crossfade_in_16_ticks_its_menu_takes_them_back_in_8()
 		WgStudioSaveSlotsScreen,
 		WgStudioSummaryScreen,
 		WgStudioTrainerCardScreen,
+		WgStudioShopScreen,
+		WgStudioBattleScreen,
 		# Not the reference's own screens: a window, a page of the list's, and
 		# the evolution's, its transition not studied yet.
 		WgStudioLevelUpScreen,
@@ -272,7 +274,7 @@ func test_studio_s_screens_crossfade_in_16_ticks_its_menu_takes_them_back_in_8()
 		crossfades.append(snappedf(made.crossfade * 60.0, 0.001))
 		made.free()
 	assert_array(crossfades).is_equal(
-		[16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 0.0, 0.0, 0.0, 0.0]
+		[16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 16.0, 0.0, 0.0, 0.0, 0.0]
 	)
 	var menu := WgStudioMenuScreen.new()
 	assert_float(menu.crossfade_back * 60.0).is_equal_approx(8.0, 0.001)
@@ -343,6 +345,8 @@ func test_its_blur_covers_the_game_its_opacity_in_whole_steps() -> void:
 	_after(screen, 0.03)
 	var blur := screen.get_node("Blur") as ColorRect
 	assert_float(blur.color.a).is_equal_approx(30.0 / 255.0, 0.0001)
+	# Over the whole game.
+	assert_that(blur.get_rect()).is_equal(Rect2(0, 0, 256, 192))
 	assert_that((blur.material as ShaderMaterial).get_shader_parameter(&"game_size")).is_equal(
 		Vector2(256, 192)
 	)

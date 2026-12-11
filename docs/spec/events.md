@@ -52,10 +52,13 @@ Tests: `tests/events/events_test.gd::test_no_page_hides_it_it_neither_blocks_nor
 
 ### EVT-003 An event blocks its cell when it shows something and is not through
 
-`invisible_blocker` blocks with nothing shown.
+`invisible_blocker` blocks with nothing shown, and is faced, not stepped
+on.
 
 - **Given** three events, one showing, one `through`, one showing
   nothing, **when** the cells are asked, **then** only the first blocks.
+- **Given** an invisible blocker showing nothing, **then** it blocks its
+  cell and is not stepped on, while the event showing nothing is.
 
 Tests: `tests/events/events_test.gd::test_it_blocks_when_it_shows_and_is_not_through`
 

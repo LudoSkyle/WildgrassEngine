@@ -9,7 +9,7 @@ The engine's screens are plain and replaceable ([Replace a screen](Replace-a-scr
 - A screen is used once its setting *wildgrass/screens/<id>* names its scene. Nothing changes until you set it; you may set some and not others.
 - They are drawn with the **`look` config** (a `WgStudioLookConfig`): Studio's fonts, its windowskins cut in nine, and the pictures of `graphics/interface/`. The maps import writes it and copies the files; a Studio project read in place gets it from its `Data/` folder.
 - Every font and picture is read once, then kept for the game.
-- Studio's screens come and go as Studio's do: the party, bag, summary, Pokédex list, options, save, load, naming, trainer card and move-teaching screens crossfade over 16 ticks from what was shown; back to the menu, 8 ticks; the menu slides instead.
+- Studio's screens come and go as Studio's do: the party, bag, summary, Pokédex list, options, save, load, naming, trainer card, move-teaching, shop and battle screens crossfade over 16 ticks from what was shown; back to the menu, 8 ticks; the menu slides instead.
 - Their words are the engine's keys (`wg.bag.key_quit`…): each scene names them in the Inspector, under *Texts*.
 
 ## Where things go

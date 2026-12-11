@@ -123,3 +123,25 @@ func test_stopping_every_list_drops_the_skin() -> void:
 	_world.events.stop_all()
 	assert_str(_world.events.message_style).is_empty()
 	assert_bool(_world.events.message_options().has("style")).is_false()
+
+
+func test_save_and_menu_access_the_flag_and_the_menu_read_back() -> void:
+	await _world.run_script("game_system.save_disabled = true")
+	await _world.run_script("game_system.menu_disabled = true")
+	assert_array([_world.story.has(&"save_disabled"), _world.menu.enabled]).is_equal([true, false])
+	(
+		assert_bool(_world.holds("game_system.save_disabled and game_system.menu_disabled", null))
+		. is_true()
+	)
+	await _world.run_script("game_system.save_disabled = false")
+	await _world.run_script("game_system.menu_disabled = false")
+	assert_array([_world.story.has(&"save_disabled"), _world.menu.enabled]).is_equal([false, true])
+	(
+		assert_bool(_world.holds("game_system.save_disabled or game_system.menu_disabled", null))
+		. is_false()
+	)
+	# With no events: nothing changed, both read false.
+	var alone := StudioGameSystem.new(null)
+	alone.save_disabled = true
+	alone.menu_disabled = true
+	assert_array([alone.save_disabled, alone.menu_disabled]).is_equal([false, false])

@@ -374,6 +374,26 @@ func test_a_wild_troop_s_battle_is_a_wild_battle_another_kept() -> void:
 	)
 
 
+func test_save_and_menu_access_are_the_scripts_game_system_words() -> void:
+	var built := _events.build_commands(
+		[command(134, [0]), command(134, [1]), command(135, [0]), command(135, [1])]
+	)
+	(
+		assert_array(
+			built.map(func(made: WgEventCommand) -> String: return (made as WgEventScript).source)
+		)
+		. is_equal(
+			[
+				"game_system.save_disabled = true",
+				"game_system.save_disabled = false",
+				"game_system.menu_disabled = true",
+				"game_system.menu_disabled = false",
+			]
+		)
+	)
+	assert_dict(_events.raw_counts).is_empty()
+
+
 func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() -> void:
 	var root := "user://studio_intro_test"
 	for file: String in ["audio/bgm/Wild Battle.ogg", "Data/x"]:

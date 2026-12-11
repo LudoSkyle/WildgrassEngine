@@ -177,6 +177,9 @@ Tests: `tests/studio/maps_data_test.gd::test_studio_s_options_and_message_speeds
 
 ### SMP-017 An event calling a berry tree's common event is solid
 
+As an invisible blocker it blocks its cell and is faced, planted or not
+(EVT-003).
+
 - **Given** common events asking whether a berry is here or planting one,
   **when** read, **then** they are the berry trees' commons, and an event
   calling one is an invisible blocker; a healer is not.
@@ -285,7 +288,7 @@ Tests: `tests/studio/sounds_test.gd::test_an_event_s_sound_in_a_codec_godot_does
 
 Integers small, large and negative; UTF-8 text; symbols as names; `nil`
 and booleans; an object as a dictionary of its class and fields; a hash
-with its keys; an object met twice as the same dictionary; an object that
+with its keys, a `nil` value read back as `null`; an object met twice as the same dictionary; an object that
 dumps itself as its bytes.
 
 - **Given** an event with its pages written as Marshal data, **when** read,
