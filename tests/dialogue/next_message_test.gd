@@ -62,6 +62,21 @@ func test_the_next_message_s_options_add_up_win_over_its_own_and_go_with_it() ->
 	assert_array(_world.logged).is_empty()
 
 
+func test_the_next_options_are_kept_through_a_warp_and_dropped_by_a_battle() -> void:
+	_world.dialogue.style = "dark"
+	_world.dialogue.next_message({"style": "sign"})
+	_world.maps.map_changed.emit(_world.maps.current)
+	_said("After the warp.")
+	assert_str(_variations()[0]).is_equal("MessageFrame_sign")
+	_box().advance(10.0)
+	_press("ui_accept")
+	_world.dialogue.next_message({"style": "sign"})
+	_world.screens.set_scene(&"battle", _world.sandbox.scene("plain.tscn", WgScreen))
+	_world.screens.open(&"battle", {}).close()
+	_said("After the battle.")
+	assert_str(_variations()[0]).is_equal("MessageFrame_dark")
+
+
 func test_a_skipped_message_goes_on_once_written_without_the_key_or_its_arrow() -> void:
 	_world.dialogue.letters_per_second = 100.0
 	_world.dialogue.next_message({"skip": true})
