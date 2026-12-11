@@ -26,15 +26,39 @@ the `menu` sound.
 Tests: `tests/menu/menu_test.gd::test_the_menu_key_opens_it_with_the_entries_whose_condition_holds`,
 `tests/audio/roles_test.gd::test_a_screen_s_keys_and_the_menu_opening_sound`
 
-### MNU-002 The menu does not open while it is shut, nor over itself
+### MNU-002 The menu does not open while it is shut, nor over itself, nor while the player is not free
+
+The `menu` key opens it only with the player standing still, held by no
+interaction or event list, and no warp running.
 
 - **Given** `Wildgrass.menu.enabled` false, **when** the menu is opened,
   **then** nothing opens.
 - **Given** the menu open, **when** it is opened again, **then** nothing
   more opens.
+- **Given** the player mid-step, held by an interaction, or a warp
+  running, **when** the `menu` key is pressed, **then** nothing opens;
+  once free, it opens.
 
 Tests: `tests/menu/menu_test.gd::test_it_stays_shut_while_disabled`,
-`tests/menu/menu_test.gd::test_the_menu_key_opens_it_with_the_entries_whose_condition_holds`
+`tests/menu/menu_test.gd::test_the_menu_key_opens_it_with_the_entries_whose_condition_holds`,
+`tests/menu/menu_test.gd::test_the_menu_key_opens_it_only_standing_still_held_by_nothing_with_no_warp`
+
+### MNU-078 A new game, a game loaded or back to the title opens the menu again
+
+`Wildgrass.menu.enabled` is not saved. The engine opens it before a
+game's own `new_game` handlers, which may still shut it.
+
+- **Given** the menu shut, **when** a new game starts, a game is loaded,
+  or the game goes back to the title, **then** the menu is open again.
+- **Given** a game's `new_game` handler that shuts the menu, **when** a
+  new game starts, **then** the menu stays shut.
+
+Why: the reference saves this lock with the game. Here the locks a game
+keeps are the story flags `save_disabled` and `bag_locked`; `enabled`
+belongs to the scene that set it, and must not stay set into another
+game.
+
+Tests: `tests/menu/menu_test.gd::test_a_new_game_a_game_loaded_or_back_to_the_title_opens_it_again`
 
 ### MNU-003 The engine's entries: Pokédex, Pokémon, Bag, Trainer card, Options, Save, Exit
 
@@ -79,8 +103,15 @@ and still kept through an entry's screen. Cancel closes the menu.
   **then** Exit is chosen.
 - **Given** the menu closed on Save, **when** it opens again, **then**
   Save is chosen; with `save_disabled`, the Bag.
+- **Given** the menu closed on Save, **when** an entry is added before
+  the Bag and the menu opens again, **then** Save is still chosen.
+
+Why: Better than the reference: it keeps the cursor's position, so an
+entry appearing before it (Pokémon, once the party has one) moves the
+cursor onto another entry. The player finds here the entry they left.
 
 Tests: `tests/menu/menu_test.gd::test_the_cursor_moves_round_and_is_kept_then_falls_back_when_its_entry_is_gone`,
+`tests/menu/menu_test.gd::test_the_cursor_stays_on_its_entry_when_one_is_added_before_it`,
 `tests/menu/menu_test.gd::test_a_cursor_not_kept_starts_on_the_first_entry_at_each_opening_but_stays_through_an_entry`,
 `tests/menu/menu_test.gd::test_the_menu_config_keeps_the_cursor_by_default`
 
@@ -108,6 +139,28 @@ Exit closes the menu.
 Tests: `tests/menu/menu_test.gd::test_bag_opens_above_and_comes_back_to_the_menu_and_exit_closes`,
 `tests/menu/menu_test.gd::test_a_screen_crossfading_back_to_the_menu_keeps_it_hidden_until_it_has_gone`,
 `tests/options/options_screen_test.gd::test_the_menu_opens_it_and_comes_back`
+
+### MNU-079 A game's menu scene moves through four awaited hooks, keys waiting quietly meanwhile
+
+`_appear()` as it opens, `_leave()` on cancel and before Exit closes it,
+`_hide_for_entry()` before an entry's screen opens, `_show_after_entry()`
+once that screen has gone. An entry that closes the menu, other than
+Exit, closes it at once.
+
+- **Given** Studio's menu, whose hooks slide it, **when** it opens and
+  down is pressed, **then** the key is taken without a sound and the
+  cursor moves only once the slide is over.
+- **Given** the menu open, **when** cancel is pressed, **then** it slides
+  out, then closes.
+- **Given** the Bag chosen, **when** the menu has slid out, **then** the
+  bag opens; once it has gone, the menu slides back, keys waiting.
+- **Given** an entry returning true, **when** it is chosen, **then** the
+  menu closes at once; Exit chosen, it slides out first.
+
+Tests: `tests/studio/menu_look_test.gd::test_opening_slides_the_buttons_in_on_whole_pixels_with_the_blur_then_marks_the_chosen`,
+`tests/studio/menu_look_test.gd::test_cancel_slides_out_with_the_blur_without_a_sound_then_closes`,
+`tests/studio/menu_look_test.gd::test_an_entry_s_screen_opens_once_the_menu_has_left_and_the_menu_slides_back_after_it`,
+`tests/studio/menu_look_test.gd::test_an_entry_that_ends_the_menu_closes_it_at_once_exit_leaves_first`
 
 ### MNU-008 Save closes the menu once a game is saved, the Pokémon entry once a move is used on the map
 
@@ -159,15 +212,16 @@ Tests: `tests/menu/menu_test.gd::test_an_entry_s_key_opens_it_from_the_map_the_m
 
 Why: the reference has no key for an entry; a game names its own.
 
-### MNU-012 In a Studio project, V opens the pause menu
+### MNU-012 In a Studio project, V and Escape open the pause menu
 
 Studio's `menu` action is the `movement` config's `menu`; it goes with the
-Studio layer.
+Studio layer. Its keys: see STU-013.
 
 - **Given** a Studio project, **when** V is pressed, **then** it is the
   `menu` action.
 
-Tests: `tests/studio/layer_test.gd::test_studio_s_keys_and_its_map_s_menu_and_run_then_taken_back`
+Tests: `tests/studio/layer_test.gd::test_studio_s_keys_and_its_map_s_menu_and_run_then_taken_back`,
+`tests/studio/keys_test.gd::test_added_to_godot_s_input_map_then_taken_back_as_it_was`
 
 ### MNU-013 In a Studio project, the menu slides in and out, keys waiting
 
@@ -188,11 +242,17 @@ See SSC-004.
 A value set with `keep` false is applied, and written by the next
 `write()`.
 
+Not saved with a game: a game loaded keeps the options as they are.
+
 - **Given** `auto_run` set on, **when** the game is launched again,
   **then** it is on, applied as it is added.
 
 Tests: `tests/options/options_test.gd::test_each_change_applies_and_is_kept_then_comes_back_on_the_next_launch`,
-`tests/options/options_test.gd::test_a_change_not_kept_applies_and_waits_for_a_write`
+`tests/options/options_test.gd::test_a_change_not_kept_applies_and_waits_for_a_write`,
+`tests/save/save_test.gd::test_the_options_are_not_saved_with_a_game`
+
+Why: Better than the reference: it saves the options with each game; here
+they are the player's, one set for every game.
 
 ### MNU-017 A wrong option or value is refused, logged; a kept value no longer allowed takes the default
 
@@ -501,12 +561,16 @@ Tests: `tests/title/title_screen_test.gd::test_a_choice_hides_the_logo_and_the_p
 
 ### MNU-043 Options opens its screen over the title, then back; Quit quits
 
-`quit_game` may be replaced to say goodbye first.
+`quit_game` may be replaced to say goodbye first. On the web and on a
+phone, where a game is not quit, there is no Quit.
 
 - **Given** the title, **when** Options is chosen and its screen closed,
   **then** the title is back, still open.
+- **Given** a game on the web, **when** the title's choices are made,
+  **then** Play and Options only.
 
-Tests: `tests/title/title_test.gd::test_options_opens_its_screen_over_the_title_and_quit_quits`
+Tests: `tests/title/title_test.gd::test_options_opens_its_screen_over_the_title_and_quit_quits`,
+`tests/title/title_test.gd::test_quit_is_not_a_choice_on_the_web_or_a_phone`
 
 ### MNU-044 In a Studio project, the title is set from Studio's title config, the project's own winning field by field
 
@@ -657,16 +721,29 @@ Tests: `tests/naming/naming_screen_test.gd::test_it_starts_with_the_name_given_i
 
 ### MNU-058 Letters typed add themselves up to its most; Backspace erases; Enter confirms
 
-A paste adds its letters and confirms nothing. Nothing typed, Enter
-confirms the name it started with; a name longer than its most starts
-cut.
+A paste (Ctrl+V, or Cmd+V on a Mac) adds its letters and confirms
+nothing. Nothing typed, Enter confirms the name it started with; a name
+longer than its most starts cut. There is no cancel. A joypad button the
+game gives its confirm action accepts the name shown; no other joypad
+button does anything.
 
 - **Given** Ethan, at most 7, **when** "Max" is typed, **then** "EthanMa".
 - **Given** Lyra all erased, **when** Enter is pressed, **then** Lyra.
+- **Given** a name typed, **when** Escape, the cancel action or a joypad
+  button is pressed, **then** the screen stays, the name unchanged.
+- **Given** the joypad's A given to `ui_accept`, **when** it is pressed,
+  **then** the name shown is accepted.
+
+Why: the reference reads the keyboard only. Chosen by Ludovic,
+2026-12-11: a joypad player, who cannot type, must not be stuck on the
+screen; a letter grid can come later. Cmd+V is better than the
+reference, which pastes with Ctrl+V only, a Mac's habit lost.
 
 Tests: `tests/naming/naming_screen_test.gd::test_letters_are_added_up_to_its_most_erased_then_confirmed`,
 `tests/naming/naming_screen_test.gd::test_a_paste_adds_its_letters_and_confirms_nothing`,
-`tests/naming/naming_screen_test.gd::test_nothing_typed_keeps_the_name_it_started_with`
+`tests/naming/naming_screen_test.gd::test_nothing_typed_keeps_the_name_it_started_with`,
+`tests/naming/naming_screen_test.gd::test_there_is_no_cancel_escape_and_the_cancel_action_change_nothing`,
+`tests/naming/naming_screen_test.gd::test_a_joypad_s_confirm_accepts_the_name_shown`
 
 ### MNU-059 A Pokémon named shows its icon, moving as on the party screen
 

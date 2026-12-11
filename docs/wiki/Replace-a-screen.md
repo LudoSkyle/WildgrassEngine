@@ -8,7 +8,7 @@ A screen is a scene whose root is a `WgScreen` (a `Control`). `Wildgrass.screens
 
 - **Which scene opens**, first match wins: a scene set while playing (`set_scene()`), the project setting *wildgrass/screens/&lt;id&gt;*, the engine's default.
 - Screens **stack**. Only the top one gets the keys, the mouse and focus. While any screen is open, the player does not walk.
-- Every screen's scene is read once as the game starts, while the title shows, and kept: none is read as it opens.
+- Every screen's scene is read once as the game starts, in the background, and kept: none is read as it opens.
 - The engine's scenes use Godot's default theme. Replace their look, keep what their script needs.
 - A screen reads the engine's services through its `services` field (`services.dialogue`), set before it enters the tree.
 

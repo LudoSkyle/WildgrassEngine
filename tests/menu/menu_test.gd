@@ -82,6 +82,46 @@ func test_the_menu_key_opens_it_with_the_entries_whose_condition_holds() -> void
 	assert_object(_world.menu.open()).is_null()
 
 
+func test_the_menu_key_opens_it_only_standing_still_held_by_nothing_with_no_warp() -> void:
+	# A key pressed by a test before, in this frame, still counts as just pressed.
+	await await_idle_frame()
+	# Mid-step: not before the step ends.
+	assert_bool(_player.step(Vector2i.RIGHT)).is_true()
+	_player.advance(0.01)
+	assert_bool(await _menu_by_key()).is_false()
+	_player.advance(1.0)
+	assert_bool(_player.is_moving).is_false()
+	# Held by an interaction or a list.
+	var hold := _world.walkers.occupy(_player, self)
+	assert_bool(await _menu_by_key()).is_false()
+	_world.walkers.release(_player, hold)
+	# A warp running.
+	_world.maps.is_changing = true
+	assert_bool(await _menu_by_key()).is_false()
+	_world.maps.is_changing = false
+	assert_bool(await _menu_by_key()).is_true()
+
+
+## True if the menu key pressed on the map opens a screen, closed then.
+func _menu_by_key() -> bool:
+	await _key_on_map("ui_cancel")
+	var top := _world.screens.top()
+	if top != null:
+		top.close()
+	return top != null
+
+
+func test_the_cursor_stays_on_its_entry_when_one_is_added_before_it() -> void:
+	var screen := _world.menu.open() as WgMenuScreen
+	_press("ui_down")
+	_press("ui_down")
+	assert_str(screen.selected()).is_equal("save")
+	screen.close()
+	_world.menu.add_entry(&"dex", "Dex", func() -> bool: return false, "", &"bag")
+	screen = _world.menu.open() as WgMenuScreen
+	assert_str(screen.selected()).is_equal("save")
+
+
 ## Presses `action` for one frame of the player's: its key on the map; the
 ## next frame, it no longer counts as just pressed.
 func _key_on_map(action: String) -> void:
@@ -159,6 +199,30 @@ func test_it_stays_shut_while_disabled() -> void:
 	_world.menu.enabled = false
 	assert_object(_world.menu.open()).is_null()
 	assert_array(_world.screens.stack()).is_empty()
+
+
+func test_a_new_game_a_game_loaded_or_back_to_the_title_opens_it_again() -> void:
+	var menu := _world.menu
+	# A game saved; its map, built here with no id, left out of the file.
+	_world.save.write(1)
+	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.save.path_of(1)))
+	(file["parts"] as Dictionary).erase("map")
+	FileAccess.open(_world.save.path_of(1), FileAccess.WRITE).store_string(JSON.stringify(file))
+	menu.enabled = false
+	_world.save.new_game(2)
+	assert_bool(menu.enabled).is_true()
+	menu.enabled = false
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_bool(menu.enabled).is_true()
+	# Back to the title emits it (MNU-050).
+	menu.enabled = false
+	_world.title.back_to_title.emit()
+	assert_bool(menu.enabled).is_true()
+	# A game's own new_game handler may shut it: it runs after the engine's.
+	_world.hooks.add(&"new_game", &"test", func(_slot: int) -> void: menu.enabled = false)
+	_world.save.new_game(2)
+	assert_bool(menu.enabled).is_false()
+	_world.hooks.remove(&"new_game", &"test")
 
 
 func test_the_cursor_moves_round_and_is_kept_then_falls_back_when_its_entry_is_gone() -> void:

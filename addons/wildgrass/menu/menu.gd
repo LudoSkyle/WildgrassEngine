@@ -10,7 +10,8 @@ const _Entries := preload("res://addons/wildgrass/menu/entries.gd")
 const _Bag := preload("res://addons/wildgrass/bag/bag.gd")
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
-## False keeps the menu shut: a scene sets it back. Not saved.
+## False keeps the menu shut: a scene sets it back. Not saved: a new game,
+## a game loaded and back to the title open it again (`unlock()`).
 var enabled := true
 ## False puts the cursor back on the first entry at each opening (the
 ## `menu` config's `keep_cursor`).
@@ -74,6 +75,11 @@ func open() -> WgScreen:
 		cursor = &""
 	screen = _screens.open(&"menu")
 	return screen
+
+
+## Opens the menu again: a scene's lock does not outlive its game.
+func unlock() -> void:
+	enabled = true
 
 
 ## The entry whose key (`keys`) was just pressed; "" if none. An action

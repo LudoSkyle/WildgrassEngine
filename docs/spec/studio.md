@@ -144,14 +144,18 @@ Tests: `tests/studio/layer_test.gd::test_studio_s_berry_trees_sheets_are_its_cha
 C and the keypad's Enter accept; X, Backspace, Escape and left Shift
 cancel; V, the menu key and the keypad's 3 are `ui_focus_next`; Tab, B,
 the keypad's 1 and right Shift are `ui_focus_prev`; WASD and the keypad's
-arrows move; the `menu` action is V and Escape. C is placed by its
-physical place.
+arrows move; the `menu` action is Studio's X (V, the menu key, the
+keypad's 3) and Escape. C is placed by its physical place.
 
 - **Given** accept with Enter and Space, **when** Studio's keys are added,
   **then** accept is Enter, Space, C by its place and the keypad's Enter;
   cancel is X, Backspace, Escape and left Shift.
 
 Tests: `tests/studio/keys_test.gd::test_each_button_gets_studio_s_keys_by_their_place_godot_s_kept_once`
+
+Why: in the reference Escape cancels and does not open the menu; Pokémon
+Mirage, the Studio project the layer is made for, opens it with Escape
+too.
 
 ### STU-014 A key already there is the same key on the same side, alone
 
@@ -164,7 +168,8 @@ Tests: `tests/studio/keys_test.gd::test_a_key_already_there_is_one_on_the_same_s
 ### STU-015 Studio's keys are added to Godot's input map once and taken back as they were
 
 - **Given** the input map, **when** Studio's keys are added, **then** the
-  `menu` action exists with V and Escape and C accepts; added again,
+  `menu` action exists with V, the menu key, the keypad's 3 and Escape,
+  and C accepts; added again,
   nothing more; taken back, `menu` is gone and accept is as it was.
 - **Given** a Studio project, **then** the movement's menu, run, shortcut
   and interact actions are `menu`, `ui_cancel`, `ui_focus_prev` and

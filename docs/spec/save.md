@@ -99,14 +99,15 @@ Tests: `tests/save/save_test.gd::test_a_part_no_one_added_is_kept_and_one_the_fi
 
 ### SAV-011 A part's restore is awaited before the game is told it is loaded
 
-The engine's parts, in the order added: `story`, `quests`, `bag`, `berries`,
-`trainer`, `pokemon`, `party`, `boxes`, `clock`, `daytime`, `pokedex`,
-`encounters`, `followers`, `map`, `screen`, `look`, `audio`, `lists`,
+Parts are restored in the order added, each awaited. The engine's parts:
+`story`, `quests`, `bag`, `berries`, `shops`, `trainer`, `pokemon`,
+`party`, `boxes`, `clock`, `daytime`, `pokedex`, `encounters`,
+`followers`, `ride`, `map`, `screen`, `look`, `audio`, `lists`,
 `messages`. A name added twice is refused, logged.
 
-- **Given** a game's part whose restore waits on a signal, **when** the
-  game is loaded, **then** the load and the `game_loaded` hook wait for
-  it.
+- **Given** a game's part whose restore waits on a signal, and one added
+  after it, **when** the game is loaded, **then** the second, the load
+  and the `game_loaded` hook wait for it.
 
 Tests: `tests/save/save_test.gd::test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_told`
 
@@ -120,14 +121,20 @@ Tests: `tests/save/save_test.gd::test_a_check_may_refuse_a_load_before_anything_
 
 ### SAV-013 A game of an older version is upgraded by the game before it is restored
 
+The file keeps the game's version (`application/config/version`) as it is
+written, given to the `save_upgrade` hook.
+
+- **Given** the game at 1.2.3, **when** it is saved then loaded, **then**
+  the file says 1.2.3 and the hook is given it.
 - **Given** a `save_upgrade` hook renaming a flag of version 0.9, **when**
   a game of 0.9 is loaded, **then** the renamed flag is set.
 
-Tests: `tests/save/save_test.gd::test_an_older_game_is_upgraded_and_a_newer_or_broken_one_refused`
+Tests: `tests/save/save_test.gd::test_an_older_game_is_upgraded_and_a_newer_or_broken_one_refused`,
+`tests/save/save_test.gd::test_the_file_keeps_the_game_s_version_given_to_the_upgrade`
 
 ### SAV-014 A newer, broken or missing file is refused, logged, restoring nothing
 
-A broken file's summary says it is damaged.
+A broken file's summary says it is damaged; the file is left as it is.
 
 - **Given** a file of a newer `format`, one that is no JSON, and an empty
   slot, **when** each is loaded, **then** each answers false, each is
@@ -146,23 +153,45 @@ part or in the summary.
 
 Tests: `tests/save/save_test.gd::test_what_json_cannot_hold_refuses_the_write_and_leaves_the_old_file`
 
-### SAV-016 A file that cannot be replaced answers false, logged
+### SAV-016 A file that cannot be replaced answers false, logged, the old game left as it was
 
 - **Given** the slot's file blocked by a folder, **when** the game is
   saved, **then** it answers false, leaves no `.tmp` behind, and no slot
   is taken.
+- **Given** a game in slot 1, **when** it cannot be written over, **then**
+  its file is unchanged and loads as it was.
 
-Tests: `tests/save/save_test.gd::test_a_file_that_cannot_be_replaced_stays_as_it_was`
+Tests: `tests/save/save_test.gd::test_a_file_that_cannot_be_replaced_stays_as_it_was`,
+`tests/save/save_test.gd::test_a_file_that_cannot_be_replaced_leaves_the_old_game_as_it_was`
 
 Why: the reference counts a failed write as saved; a script asking whether
-the game was saved is told yes.
+the game was saved is told yes. Better than the reference: it moves the
+old game aside before writing and, when writing fails, leaves it there,
+lost to the load screen.
 
 ### SAV-017 A game written plays the save sound
 
-- **Given** the `save` sound, **when** a game is written, **then** it
-  plays.
+A write that fails plays nothing.
 
-Tests: `tests/audio/roles_test.gd::test_a_door_and_a_save_sound`
+- **Given** the `save` sound, **when** a game is written, **then** it
+  plays; when the write fails, it does not.
+
+Tests: `tests/audio/roles_test.gd::test_a_door_and_a_save_sound`,
+`tests/audio/roles_test.gd::test_a_write_that_fails_plays_no_save_sound`
+
+### SAV-062 The game is not written while a battle is open
+
+A list running under the battle (a parallel event) is answered false,
+told.
+
+- **Given** the battle screen open, **when** the game is saved, **then**
+  it answers false, "the game is not written while a battle is open" is
+  logged and no file is written; the battle over, it is written.
+
+Tests: `tests/save/save_test.gd::test_the_game_is_not_written_while_a_battle_is_open`
+
+Why: in the reference no map list runs during a battle, so none can save
+one half fought; here a parallel list goes on under the battle screen.
 
 ## The summary
 
@@ -237,13 +266,14 @@ See PKM-014 and ENC-037.
 
 ### SAV-029 The play time, the game's own hour and its set of tones are kept
 
-The play time is never below 0; a new game starts at the `daytime`
-config's start hour and set.
+The play time is never below 0, and a continued game's goes on from the
+saved one; a new game starts at the `daytime` config's start hour and set.
 
 - **Given** a game's own hour at 10:00, **when** it is saved, a new game
   started, then loaded, **then** 8:00 in the new game, 10:00 once loaded.
 
 Tests: `tests/core/clock_test.gd::test_play_time_is_kept_with_a_game_never_below_zero`,
+`tests/save/save_test.gd::test_a_game_written_comes_back_whole`,
 `tests/daytime/daytime_test.gd::test_the_game_s_own_hour_is_saved_and_a_new_game_starts_at_the_start_hour`,
 `tests/daytime/tone_sets_test.gd::test_the_set_is_chosen_saved_and_a_new_game_takes_the_config_s`
 

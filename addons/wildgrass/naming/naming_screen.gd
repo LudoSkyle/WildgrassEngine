@@ -122,6 +122,9 @@ func confirm() -> void:
 func _on_input(event: InputEvent) -> bool:
 	var key := event as InputEventKey
 	if key == null:
+		# A joypad cannot type: its confirm accepts the name shown.
+		if event is InputEventJoypadButton and _confirms(event):
+			confirm()
 		# Nothing else acts while it shows.
 		return event is InputEventAction or event is InputEventJoypadButton
 	if not key.pressed:
@@ -138,6 +141,10 @@ func _on_input(event: InputEvent) -> bool:
 	elif key.unicode >= 32:
 		add_char(char(key.unicode))
 	return true
+
+
+func _confirms(event: InputEvent) -> bool:
+	return services.dialogue != null and services.dialogue.is_action(event, "confirm")
 
 
 func _process(delta: float) -> void:

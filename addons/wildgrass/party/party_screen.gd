@@ -835,7 +835,9 @@ func _ask_nothing() -> void:
 		node.hide()
 
 
+## The `buzzer` alone: the key refused is taken without its own sound.
 func _buzz() -> void:
+	take_quietly()
 	if audio != null:
 		audio.play(&"buzzer")
 

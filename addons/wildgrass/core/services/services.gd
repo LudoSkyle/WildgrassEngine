@@ -219,6 +219,10 @@ func build(parent: Node, screen_layer: Node) -> void:
 		[paths, log, config, screens, story, maps, dialogue, save, options, texts]
 	)
 	title.audio = audio
+	# Before a game's own handlers: a new game may shut the menu itself.
+	hooks.add(&"new_game", &"wildgrass_menu", menu.unlock.unbind(1))
+	hooks.add(&"game_loaded", &"wildgrass_menu", menu.unlock.unbind(1))
+	title.back_to_title.connect(menu.unlock)
 	audio.follow_game(screens, dialogue, save, bag, items)
 	hooks.add(&"story_term", &"wildgrass_party", party.read_term)
 	party.screens = screens
@@ -360,6 +364,7 @@ func _register_screens() -> void:
 
 ## The engine's parts of a saved game, in the order they are restored.
 func _add_parts() -> void:
+	save.refused_now = screens.is_open.bind(&"battle")
 	save.add_part(&"story", story.state, story.restore, story.reset)
 	save.add_part(&"quests", quests.state, quests.restore, quests.reset)
 	save.add_part(&"bag", bag.state, bag.restore, bag.reset)

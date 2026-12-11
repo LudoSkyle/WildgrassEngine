@@ -25,11 +25,12 @@ func _open(args := {}) -> WgNamingScreen:
 	return _world.screens.open(&"naming", args) as WgNamingScreen
 
 
-func _key(keycode: Key, unicode := 0, ctrl := false) -> void:
+func _key(keycode: Key, unicode := 0, ctrl := false, meta := false) -> void:
 	var event := InputEventKey.new()
 	event.keycode = keycode
 	event.unicode = unicode
 	event.ctrl_pressed = ctrl
+	event.meta_pressed = meta
 	event.pressed = true
 	_world.screens.handle_input(event)
 
@@ -152,6 +153,47 @@ func test_a_paste_adds_its_letters_and_confirms_nothing() -> void:
 	screen.clipboard = func() -> String: return "Zed\nIris"
 	_key(KEY_V, 0, true)
 	assert_array([_slots(screen), screen.is_closed()]).is_equal(["ZedIri", false])
+	# Cmd+V on a Mac.
+	for _erased in 6:
+		_key(KEY_BACKSPACE)
+	_key(KEY_V, 0, false, true)
+	assert_array([_slots(screen), screen.is_closed()]).is_equal(["ZedIri", false])
+
+
+func _joypad(button: JoyButton) -> void:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = true
+	_world.screens.handle_input(event)
+
+
+func test_there_is_no_cancel_escape_and_the_cancel_action_change_nothing() -> void:
+	var screen := _open({"name": "Lyra", "max": 6})
+	_type("Max")
+	_key(KEY_ESCAPE)
+	var cancel := InputEventAction.new()
+	cancel.action = "ui_cancel"
+	cancel.pressed = true
+	_world.screens.handle_input(cancel)
+	_joypad(JOY_BUTTON_B)
+	assert_array([_slots(screen), screen.is_closed()]).is_equal(["LyraMa", false])
+
+
+func test_a_joypad_s_confirm_accepts_the_name_shown() -> void:
+	# The game gives its confirm action a joypad button; Godot gives none.
+	var button := InputEventJoypadButton.new()
+	button.button_index = JOY_BUTTON_A
+	InputMap.action_add_event("ui_accept", button)
+	var screen := _open({"name": "Lyra", "max": 6})
+	_joypad(JOY_BUTTON_Y)
+	assert_bool(screen.is_closed()).is_false()
+	_joypad(JOY_BUTTON_A)
+	assert_array([screen.is_closed(), screen.result]).is_equal([true, "Lyra"])
+	screen = _open({"name": "", "max": 6})
+	_type("Max")
+	_joypad(JOY_BUTTON_A)
+	InputMap.action_erase_event("ui_accept", button)
+	assert_array([screen.is_closed(), screen.result]).is_equal([true, "Max"])
 
 
 func test_nothing_typed_keeps_the_name_it_started_with() -> void:

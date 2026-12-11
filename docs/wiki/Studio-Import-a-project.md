@@ -117,7 +117,7 @@ Rules:
 | `ui_focus_next` | X | V, Menu, numpad 3 |
 | `ui_focus_prev` | Y | B, numpad 1, right Shift |
 | `ui_up`, `ui_down`, `ui_left`, `ui_right` | the directions | the arrows, W A S D, numpad 8 2 4 6 |
-| `menu` | the map's menu | V, Escape |
+| `menu` | the map's menu | V, Menu, keypad 3, Escape |
 
 ## What the tiles carry
 

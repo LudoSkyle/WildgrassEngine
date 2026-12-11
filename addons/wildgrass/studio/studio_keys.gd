@@ -6,7 +6,8 @@
 ## Godot's own keys stay.
 extends RefCounted
 
-## The map's menu action: Studio's X (V), and Escape, as in Pokémon Mirage.
+## The map's menu action: Studio's X (V, the menu key, the keypad's 3), and
+## Escape, as in Pokémon Mirage.
 const MENU := "menu"
 ## Each action's keys: a physical key, or [key, side] for one side's.
 const KEYS: Dictionary[String, Array] = {
@@ -18,7 +19,7 @@ const KEYS: Dictionary[String, Array] = {
 	"ui_down": [KEY_DOWN, KEY_S, KEY_KP_2],
 	"ui_left": [KEY_LEFT, KEY_A, KEY_KP_4],
 	"ui_right": [KEY_RIGHT, KEY_D, KEY_KP_6],
-	MENU: [KEY_V, KEY_ESCAPE],
+	MENU: [KEY_V, KEY_MENU, KEY_KP_3, KEY_ESCAPE],
 }
 
 

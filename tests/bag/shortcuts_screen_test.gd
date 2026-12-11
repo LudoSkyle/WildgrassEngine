@@ -122,15 +122,20 @@ func test_a_direction_uses_its_key_s_item_and_closes() -> void:
 	assert_bool(screen.is_closed()).is_true()
 
 
-func test_an_empty_key_an_item_not_held_or_without_a_use_is_refused_with_the_buzzer() -> void:
+func test_an_empty_key_an_item_not_held_or_without_a_use_is_refused_with_the_buzzer_alone() -> void:
 	_world.bag.add(&"potion")
 	_world.bag.register(&"repel", &"up")
 	_world.bag.register(&"potion", &"left")
 	var screen := _open()
+	# The key's own sound goes through the engine's audio: counted apart.
+	var loud := [0]
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void: loud[0] += 0 if event.has_meta(&"quiet") else 1
+	)
 	_press("ui_up")
 	_press("ui_left")
 	_press("ui_right")
-	assert_array(_sounds.played).is_equal([&"buzzer", &"buzzer", &"buzzer"])
+	assert_array([_sounds.played, loud[0]]).is_equal([[&"buzzer", &"buzzer", &"buzzer"], 0])
 	assert_array(_used).is_empty()
 	assert_bool(screen.is_closed()).is_false()
 
@@ -183,13 +188,17 @@ func test_cancel_or_the_shortcuts_key_closes_it_without_opening_it_again() -> vo
 	assert_int(_world.bag.registered_changed.get_connections().size()).is_equal(listeners)
 
 
-func test_it_does_not_open_while_the_menu_is_shut_a_screen_is_open_or_the_bag_locked() -> void:
+func test_it_does_not_open_while_the_menu_is_shut_a_warp_runs_a_screen_is_open_or_the_bag_locked(
+) -> void:
 	_world.menu.enabled = false
 	assert_object(_open()).is_null()
 	_world.menu.enabled = true
 	_world.story.set_flag(&"bag_locked")
 	assert_object(_open()).is_null()
 	_world.story.clear_flag(&"bag_locked")
+	_world.maps.is_changing = true
+	assert_object(_open()).is_null()
+	_world.maps.is_changing = false
 	_world.screens.open(&"bag")
 	assert_object(_world.menu.open_shortcuts()).is_null()
 
