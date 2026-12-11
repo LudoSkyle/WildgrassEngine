@@ -511,7 +511,7 @@ Tests: `tests/ride/bikes_test.gd::test_the_bike_flags_say_the_bike_ridden_and_a_
 
 ### RID-035 Blacking out gets the player off its bike, held or not
 
-On the `blacked_out` hook (BTL-105), the ride gets the player off the
+On the `blacked_out` hook (BTL-106), the ride gets the player off the
 bike or the Acro Bike, even held on it, its hold kept, as the
 reference's. Surfing is left to the warp sending the player back.
 

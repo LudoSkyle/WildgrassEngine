@@ -1471,7 +1471,7 @@ Why: a game with no centre is never stuck. Chosen by Ludovic, 2026-12-04.
 Tests: `tests/battle/battle_start_end_test.gd::test_a_battle_that_may_be_lost_leaves_the_party_as_it_is`,
 `tests/battle/battle_start_end_test.gd::test_a_list_s_battle_that_may_be_lost_lets_it_go_on`
 
-### BTL-105 Blacking out runs the `blacked_out` hook, before the player is sent back
+### BTL-106 Blacking out runs the `blacked_out` hook, before the player is sent back
 
 The engine's one moment of a defeat for the rest of the game to act on:
 the run hook `blacked_out`, given the battle, once the screen is done,
