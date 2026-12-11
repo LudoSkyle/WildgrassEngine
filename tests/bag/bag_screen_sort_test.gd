@@ -72,10 +72,17 @@ func test_one_item_offers_the_search_only_and_nothing_at_all_the_buzzer() -> voi
 		_world.paths, _world.logger, _world.config, _world.species, _world.root
 	)
 	_world.services.audio = sounds
+	# The keys taken with their own sound, which the sounds replaced miss.
+	var loud: Array[String] = []
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void:
+			if not event.has_meta(&"quiet"):
+				loud.append(str((event as InputEventAction).action))
+	)
 	_world.screens.open(&"bag")
 	_press_sort()
 	assert_bool(_world.dialogue.is_open()).is_false()
-	assert_array(sounds.played).is_equal([&"buzzer"])
+	assert_array([sounds.played, loud]).is_equal([[&"buzzer"], []])
 	_world.bag.add(&"potion")
 	_press_sort()
 	_world.write()

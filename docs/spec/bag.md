@@ -514,7 +514,7 @@ The `bag` config's `actions.sort` names the key; empty, it does nothing; an
 action Godot lacks is logged once.
 
 - **Given** an empty bag, **when** the sort key is pressed, **then** the
-  `buzzer`, nothing asked; with one Potion, Search and Cancel only.
+  `buzzer` alone, nothing asked; with one Potion, Search and Cancel only.
 
 Tests: `tests/bag/bag_screen_sort_test.gd::test_one_item_offers_the_search_only_and_nothing_at_all_the_buzzer`,
 `tests/bag/bag_screen_sort_test.gd::test_a_sort_key_left_empty_does_nothing`,
