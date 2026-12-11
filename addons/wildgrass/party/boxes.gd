@@ -4,7 +4,8 @@
 ## no room, as the reference's storage. `Wildgrass.boxes`. Its methods move
 ## Pokémon between the boxes and the party, name the boxes, change their
 ## wallpapers, add, remove and sort them, for a game's screen; the engine's
-## PC screen (feature 37) is still to come.
+## PC screen (feature 37) is still to come. The battle boxes (the config's
+## `battle_boxes`), a few Pokémon each, are kept apart from the boxes.
 ##
 ## Saved with the game. A stored Pokémon is kept as its saved data and made
 ## the first time it is asked for: a save with hundreds stored loads as
@@ -31,6 +32,8 @@ var current := 0:
 	set(value):
 		current = value
 		_write_current()
+## The battle box shown last.
+var current_battle := 0
 
 var _config: _ConfigRegistry
 var _maker: _PokemonMaker
@@ -40,6 +43,8 @@ var _maker: _PokemonMaker
 var _boxes: Array[Dictionary] = []
 ## How many boxes, once grown, added or removed; -1: the config's count.
 var _count := -1
+## Each battle box's slots, as a box's; only those used so far.
+var _battles: Array[Array] = []
 
 
 func _init(logger: _Log, config_registry: _ConfigRegistry, maker: _PokemonMaker) -> void:
@@ -114,7 +119,72 @@ func set_wallpaper(box: int, chosen: int) -> bool:
 func at(box: int, slot: int) -> WgPokemon:
 	if box < 0 or box >= _boxes.size():
 		return null
-	var slots: Array = _boxes[box]["slots"]
+	return _made(_boxes[box]["slots"], slot)
+
+
+## How many battle boxes there are: the config's `battle_boxes`.
+func battle_count() -> int:
+	return config().battle_boxes
+
+
+## How many Pokémon a battle box holds.
+func battle_size() -> int:
+	return config().battle_size
+
+
+## Battle box `box`'s name: `wg.box.battle_name` with its number (from 1),
+## as the reference's "#1".
+func battle_name(box: int) -> String:
+	var values := {"number": box + 1}
+	return texts.label("wg.box.battle_name", values) if texts != null else "#%d" % (box + 1)
+
+
+## The Pokémon in battle box `box` at `slot`; null if none.
+func battle_at(box: int, slot: int) -> WgPokemon:
+	if box < 0 or box >= _battles.size():
+		return null
+	return _made(_battles[box], slot)
+
+
+## Takes the Pokémon out of battle box `box` at `slot`; null if none.
+func battle_take(box: int, slot: int) -> WgPokemon:
+	var found := battle_at(box, slot)
+	if found != null:
+		_battles[box][slot] = null
+		changed.emit()
+	return found
+
+
+## Puts `pokemon` in battle box `box` at `slot`, an empty place: bound,
+## healed as a box's. False, nothing changed, for a place taken or none.
+func battle_put(box: int, slot: int, pokemon: WgPokemon) -> bool:
+	if pokemon == null or not _is_battle_place(box, slot):
+		return false
+	_ensure_battle(box)
+	if _battles[box][slot] != null:
+		return false
+	_keep(pokemon)
+	_battles[box][slot] = pokemon
+	changed.emit()
+	return true
+
+
+## Swaps two places of the battle boxes, empty ones included. False for a
+## place that is none.
+func battle_swap(box: int, slot: int, other_box: int, other_slot: int) -> bool:
+	if not (_is_battle_place(box, slot) and _is_battle_place(other_box, other_slot)):
+		return false
+	_ensure_battle(maxi(box, other_box))
+	var held: Variant = _battles[box][slot]
+	_battles[box][slot] = _battles[other_box][other_slot]
+	_battles[other_box][other_slot] = held
+	changed.emit()
+	return true
+
+
+## The Pokémon `slots` holds at `slot`, made from its data the first time;
+## null if none.
+func _made(slots: Array, slot: int) -> WgPokemon:
 	if slot < 0 or slot >= slots.size():
 		return null
 	var held: Variant = slots[slot]
@@ -264,15 +334,24 @@ func store(pokemon: WgPokemon) -> int:
 
 
 ## The `boxes` part of a saved game: each box's name given, wallpaper and
-## Pokémon as data; how many boxes; the current box.
+## Pokémon as data; how many boxes; the current box; the battle boxes'
+## Pokémon and the one shown.
 func state() -> Dictionary:
 	var saved := []
 	for box in _boxes:
-		var slots := []
-		for held: Variant in box["slots"]:
-			slots.append((held as WgPokemon).to_data() if held is WgPokemon else held)
-		saved.append({"name": box["name"], "wallpaper": box["wallpaper"], "slots": slots})
-	return {"boxes": saved, "count": _count, "current": current}
+		saved.append(
+			{"name": box["name"], "wallpaper": box["wallpaper"], "slots": _saved(box["slots"])}
+		)
+	var battles := []
+	for slots in _battles:
+		battles.append(_saved(slots))
+	return {
+		"boxes": saved,
+		"count": _count,
+		"current": current,
+		"battle": battles,
+		"battle_current": current_battle
+	}
 
 
 ## Puts back what `state()` saw; its Pokémon are made when asked for.
@@ -296,6 +375,15 @@ func restore(saved: Dictionary) -> void:
 	elif _boxes.size() > config().count:
 		_count = _boxes.size()
 	current = clampi(int(saved.get("current", 0)), 0, maxi(count() - 1, 0))
+	_battles.clear()
+	var battles: Variant = saved.get("battle", [])
+	for entry: Variant in battles if battles is Array else []:
+		var slots := []
+		for held: Variant in entry if entry is Array else []:
+			slots.append(held if held is Dictionary else null)
+		slots.resize(maxi(slots.size(), battle_size()))
+		_battles.append(slots)
+	current_battle = clampi(int(saved.get("battle_current", 0)), 0, maxi(battle_count() - 1, 0))
 	changed.emit()
 
 
@@ -304,6 +392,8 @@ func reset() -> void:
 	_boxes.clear()
 	_count = -1
 	current = 0
+	_battles.clear()
+	current_battle = 0
 	changed.emit()
 
 
@@ -317,6 +407,26 @@ func _is_box(box: int) -> bool:
 
 func _is_place(box: int, slot: int) -> bool:
 	return _is_box(box) and slot >= 0 and slot < size()
+
+
+func _is_battle_place(box: int, slot: int) -> bool:
+	return box >= 0 and box < battle_count() and slot >= 0 and slot < battle_size()
+
+
+## The battle boxes up to `box` made, empty.
+func _ensure_battle(box: int) -> void:
+	while _battles.size() <= box:
+		var slots := []
+		slots.resize(battle_size())
+		_battles.append(slots)
+
+
+## `slots` as saved: each Pokémon as its data.
+static func _saved(slots: Array) -> Array:
+	var saved := []
+	for held: Variant in slots:
+		saved.append((held as WgPokemon).to_data() if held is WgPokemon else held)
+	return saved
 
 
 ## The boxes up to `box` made, those past the count grown on wallpaper 1.

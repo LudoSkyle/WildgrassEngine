@@ -18,6 +18,11 @@ extends WgConfig
 ## A story value that gets the current box's index; empty: none (the
 ## reference's variable 4).
 @export var current_value := ""
+## How many battle boxes, a third view of the PC (feature 37), and how many
+## Pokémon each holds; none by default (the reference's 16 of 6). Each is
+## named `wg.box.battle_name` with its `number`.
+@export var battle_boxes := 0
+@export var battle_size := 6
 
 
 func _validate() -> PackedStringArray:
@@ -31,4 +36,10 @@ func _validate() -> PackedStringArray:
 	if wallpapers < 1:
 		problems.append("wallpapers must be 1 or more, got %d; using 16" % wallpapers)
 		wallpapers = 16
+	if battle_boxes < 0:
+		problems.append("battle_boxes must be 0 or more, got %d; using 0" % battle_boxes)
+		battle_boxes = 0
+	if battle_size < 1:
+		problems.append("battle_size must be 1 or more, got %d; using 6" % battle_size)
+		battle_size = 6
 	return problems
