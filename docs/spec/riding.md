@@ -487,3 +487,16 @@ Tests: `tests/ride/bikes_test.gd::test_walking_onto_a_cracked_floor_makes_a_hole
 `tests/ride/bikes_test.gd::test_standing_on_a_hole_with_no_way_pressed_the_player_falls_once`,
 `tests/ride/bikes_test.gd::test_a_player_held_cracks_nothing_and_no_event_no_fall`,
 `tests/ride/bikes_test.gd::test_turn_tile_turns_the_top_tile_setting_the_data_only`
+
+### RID-034 Blacking out gets the player off its bike, held or not
+
+On the `blacked_out` hook (BTL-105), the ride gets the player off the
+bike or the Acro Bike, even held on it, its hold kept, as the
+reference's. Surfing is left to the warp sending the player back.
+
+- **Given** the player on the bike, then the Acro Bike, held, **when** it
+  blacks out, **then** it is on foot, still held.
+- **Given** the player surfing, **when** it blacks out, **then** it still
+  surfs.
+
+Tests: `tests/ride/bikes_test.gd::test_blacking_out_gets_the_player_off_its_bike_held_or_not_surfing_left_as_it_is`

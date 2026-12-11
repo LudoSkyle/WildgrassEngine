@@ -519,6 +519,10 @@ func play(battle: WgBattle, music := &"") -> StringName:
 	if battle.prize > 0 and bag != null:
 		bag.add_money(battle.prize)
 	var blacked_out := battle.result == &"lost" and not battle.setup.can_lose
+	# Before the player is sent back: what it was doing ends there (the ride
+	# gets it off its bike).
+	if blacked_out and hooks != null:
+		hooks.run(&"blacked_out", [battle])
 	if audio != null:
 		audio.restore()
 	if blacked_out and not point.is_empty():

@@ -63,6 +63,7 @@ A hook is a named point where the engine calls every handler added to it. `Wildg
 | `map_built` | `map: WgMap`, `map_id: StringName` | a map's scene was made, before it enters the tree |
 | `map_loaded` | `map: WgMap` | a map entered the tree: the current one, or a linked one shown beside it |
 | `map_leaving` | `map: WgMap` | a map is about to be freed |
+| `blacked_out` | `battle: WgBattle` | the player lost a battle it may not lose, its screen done, before it is sent back to its return point (see [Tune battles](Tune-battles)) |
 
 ## Filter hooks
 
@@ -108,6 +109,7 @@ Add yours under one of these names to replace the engine's.
 | `map_built` | `wildgrass_tiles`, `wildgrass_events`, `wildgrass_story` |
 | `map_loaded` | `wildgrass_tall_grass` |
 | `map_leaving` | `wildgrass_tiles`, `wildgrass_followers` |
+| `blacked_out` | `wildgrass_ride` (off the bike) |
 | `text_value` | `wildgrass_story` (story values as `{name}`) |
 
 A Studio project adds `wildgrass_studio` to `text_tokens`, `path_cost` and `battle_player_picture`.
