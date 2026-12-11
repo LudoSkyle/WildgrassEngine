@@ -184,6 +184,28 @@ func test_can_step_needs_a_map_no_solid_and_no_edge() -> void:
 	assert_bool(_tiles.can_step(Vector2i(2, 1), DOWN)).is_true()
 
 
+func test_the_cells_answers_follow_the_maps_shown() -> void:
+	assert_bool(_tiles.is_solid(Vector2i(2, 2))).is_true()
+	var map := _map()
+	T.layer(map, _set, {Vector2i(1, 1): T.WALL})
+	_maps.map_changed.emit(map)
+	assert_bool(_tiles.is_solid(Vector2i(2, 2))).is_false()
+	assert_bool(_tiles.is_solid(Vector2i(12, 2))).is_true()
+	var east := _map(Vector2(160, 0), true)
+	T.layer(east, _set, {Vector2i(1, 1): T.WALL})
+	_maps.neighbours_loaded.emit()
+	assert_bool(_tiles.is_solid(Vector2i(12, 2))).is_false()
+
+
+func test_a_cell_is_asked_on_the_ground_unless_a_level_is_given() -> void:
+	_bridge()
+	assert_bool(_tiles.is_solid(Vector2i(2, 2))).is_equal(_tiles.is_solid(Vector2i(2, 2), 0))
+	assert_bool(_tiles.is_solid(Vector2i(2, 2))).is_not_equal(_tiles.is_solid(Vector2i(2, 2), 1))
+	assert_bool(_tiles.can_step(Vector2i(2, 3), DOWN)).is_equal(
+		_tiles.can_step(Vector2i(2, 3), DOWN, 0)
+	)
+
+
 ## A deck along x = 2, rows 2 to 4, ramps at rows 1 and 5. Under it, water at
 ## rows 2 and 4, and a path at row 3.
 func _bridge() -> void:

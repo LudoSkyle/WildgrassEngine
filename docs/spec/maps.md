@@ -95,25 +95,36 @@ Tests: `tests/maps/maps_test.gd::test_warp_adds_its_offset_in_tiles_and_may_forc
 
 ### MAP-010 An unknown point is logged and the map's first spawn point is used, else its origin
 
+An empty point is the first spawn point too, not logged.
+
 - **Given** a town with a spawn point, **when** the player goes to its
   point `Nope`, **then** a warning names it and the traveller stands on
   the spawn point; on a map with no spawn point, at its origin.
+- **Given** the same town, **when** the player goes to its point `""`,
+  **then** the traveller stands on the spawn point and nothing is logged.
 
-Tests: `tests/maps/maps_test.gd::test_an_unknown_point_falls_back_to_the_first_spawn_point_then_the_origin`
+Tests: `tests/maps/maps_test.gd::test_an_unknown_point_falls_back_to_the_first_spawn_point_then_the_origin`,
+`tests/maps/maps_test.gd::test_an_empty_point_is_the_first_spawn_point_not_logged`
 
 ## Warps
 
 ### MAP-011 A warp frees the old map, sets up the new one, places the traveller, then shows it
 
-The order a game's code sees: `map_leaving` on the old map, `map_loaded`
-on the new one, the traveller's arrival, then `map_changed`.
+The order a game's code sees: `door_used` for a door, `map_built` on the
+new map as it is made, before it enters the tree (`id_of()` gives its id
+then), `map_leaving` on the old map, `map_loaded` on the new one, the
+traveller's arrival, then `map_changed`.
 
 - **Given** the player in the town, **when** they go to the house,
-  **then** the town is left while in the tree, the house loaded in the
-  tree, the traveller arrives, the map change is said, and the town is
-  freed.
+  **then** the house is built out of the tree, its id known, the town is
+  left while in the tree, the house loaded in the tree, the traveller
+  arrives, the map change is said, and the town is freed.
+- **Given** the player in the town, **when** they take the house's door,
+  **then** `door_used` is told once, the town still shown and no warp
+  under way.
 
-Tests: `tests/maps/maps_test.gd::test_hooks_and_signals_run_in_order_and_the_old_map_is_freed`
+Tests: `tests/maps/maps_test.gd::test_hooks_and_signals_run_in_order_and_the_old_map_is_freed`,
+`tests/maps/maps_test.gd::test_door_used_is_told_before_the_door_s_warp`
 
 ### MAP-012 A warp within the current map only moves the traveller
 
@@ -217,7 +228,8 @@ See EVT-055.
 
 ### MAP-023 The maps read last stay read: going back to one reads no file, the map built fresh
 
-The `map` config's `kept_maps` says how many; 0 keeps none.
+The `map` config's `kept_maps` says how many, 12 by default; 0 keeps
+none.
 
 - **Given** the town left for the house, **when** the player goes back,
   **then** neither file is read again and the town is a new instance.
@@ -225,6 +237,7 @@ The `map` config's `kept_maps` says how many; 0 keeps none.
   **then** only the map read last stays read.
 
 Tests: `tests/maps/maps_test.gd::test_a_map_left_stays_read_and_comes_back_fresh`,
+`tests/maps/maps_test.gd::test_kept_maps_is_12_by_default`,
 `tests/maps/maps_test.gd::test_kept_maps_says_how_many_maps_stay_read`,
 `tests/maps/maps_test.gd::test_no_map_stays_read_with_kept_maps_0`
 
@@ -303,6 +316,19 @@ Tests: `tests/maps/linked_maps_test.gd::test_neighbours_run_like_the_current_map
   **then** it is y-sorted.
 
 Tests: `tests/core/wildgrass_test.gd::test_the_map_host_is_y_sorted_so_the_lower_map_draws_on_top`
+
+### MAP-061 A game's own map host takes the day's tint and the weather with the maps
+
+`maps.host` may be set at any time, inside a `SubViewport` too.
+
+- **Given** the day's tint and the weather drawn, **when** the game sets
+  its own host inside a `SubViewport` and the map changes, **then** the
+  tint and the weather are under the new host.
+
+Tests: `tests/maps/map_host_test.gd::test_a_host_given_later_takes_the_day_s_tint_and_the_weather_with_the_maps`
+
+Why: the tint and the weather stayed in the first host they were made
+in: a host given after the first frame showed the maps without them.
 
 ### MAP-030 A position is in the map shown there, edges included; a map with no size covers everything
 
@@ -472,11 +498,21 @@ Tests: `tests/tiles/tiles_test.gd::test_an_edge_stands_between_two_cells_seen_fr
 
 ### MAP-047 A step needs a cell in a map, not solid, with no edge on the way
 
+A cell is asked on the ground, level 0, unless a level is given; the
+answers follow the maps shown, the current one and its neighbours.
+
 - **Given** a wall and an edge, **when** steps are asked into the wall,
   across the edge, off the map, and onto free ground, **then** only the
   last is allowed.
+- **Given** a cell solid off every map, **when** a map open there is
+  shown, then a neighbour, **then** the cell and the neighbour's are
+  free.
+- **Given** a deck over water, **when** its cell is asked with no level,
+  **then** the answer is the ground's, not the deck's.
 
-Tests: `tests/tiles/tiles_test.gd::test_can_step_needs_a_map_no_solid_and_no_edge`
+Tests: `tests/tiles/tiles_test.gd::test_can_step_needs_a_map_no_solid_and_no_edge`,
+`tests/tiles/tiles_test.gd::test_the_cells_answers_follow_the_maps_shown`,
+`tests/tiles/tiles_test.gd::test_a_cell_is_asked_on_the_ground_unless_a_level_is_given`
 
 ### MAP-048 A game has the last word on each step
 
