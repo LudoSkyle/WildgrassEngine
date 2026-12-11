@@ -215,7 +215,8 @@ Tests: `tests/core/wildgrass_test.gd::test_the_screen_draws_the_day_s_tone_each_
 ### TIM-022 A scene's tone takes the day's place as it comes, and gives it back as it goes
 
 The day's tint, light and tone go by the share the scene's tone leaves
-them (`screen.day_share`), and come back as it goes neutral.
+them (`screen.day_share`, given to the day each frame), and come back as
+it goes neutral.
 
 - **Given** a scene's tone a quarter of its way, **when** the screen is
   drawn, **then** the day keeps three quarters; at a half, its tint, its
@@ -223,6 +224,7 @@ them (`screen.day_share`), and come back as it goes neutral.
 
 Tests: `tests/screen/screen_test.gd::test_a_tone_goes_a_share_of_the_way_left_each_tick_the_day_s_tint_giving_way`,
 `tests/daytime/outside_test.gd::test_a_screen_tone_takes_the_tint_s_place_by_its_share`,
+`tests/core/wildgrass_test.gd::test_the_screen_draws_the_day_s_tone_each_frame`,
 `tests/daytime/tone_sets_test.gd::test_outside_the_tone_shows_at_once_then_changes_over_a_third_of_a_second`
 
 Why: the reference writes the day's tone and a scene's into the same tone,
@@ -284,7 +286,8 @@ Tests: `tests/studio/maps_test.gd::test_a_map_is_outside_as_its_zone_lets_the_pl
 
 ### TIM-028 `none` is the engine's own and the weather at the start
 
-Nothing falls, nothing tints; a game may register its own `none`.
+Nothing falls, nothing tints; a game may register its own `none`. A new
+game starts with it, at power 9 (TIM-049).
 
 - **Given** a new engine, **when** the weather is asked, **then** it is
   `none`, with no particle.
@@ -329,12 +332,50 @@ Tests: `tests/weather/weather_test.gd::test_cycle_goes_through_every_weather_the
 
 Tests: `tests/events/screen_commands_test.gd::test_the_weather_is_set`
 
+### TIM-049 The weather on and its power are saved; a new game has `none` at 9
+
+- **Given** the rain on at power 3, **when** the game is saved, a new game
+  started, then the save loaded, **then** the new game has `none` at 9,
+  and the save the rain at 3.
+
+Tests: `tests/weather/weather_test.gd::test_the_weather_on_and_its_power_are_saved_and_a_new_game_has_none_at_9`
+
+Why: as the reference, which keeps the weather in the game saved: a rain
+an event sets is there again after a load, and a new game never shows the
+last game's. Chosen by Ludovic, 2026-12-11.
+
+### TIM-050 Entering a zone with a weather of its own puts it on, at full power, kept after it
+
+The zone's `weather`, as the reference's forced weather: `none` takes the
+weather on off; a zone with none leaves it.
+
+- **Given** the rain asked by a zone, **when** the player enters it at
+  power 2, **then** the rain is on at 9; it stays in a zone asking none,
+  and goes in one asking `none`.
+
+Tests: `tests/weather/weather_test.gd::test_entering_a_zone_with_a_weather_puts_it_on_at_full_power_kept_after_it`
+
+### TIM-051 A Studio zone's forced weather is the engine's by its number
+
+0 `none`, 1 `rain`, 2 `sunny`, 3 `sandstorm`, 4 `snow`, 5 `fog`; the
+game's weathers of those ids. Another number is said, and forces none.
+
+- **Given** Studio zones forcing 0 to 6, and one forcing none, **when**
+  they are read, **then** their weathers are `none` to `fog`, then none,
+  6 said; the last, none.
+
+Tests: `tests/studio/zones_test.gd::test_a_studio_zone_s_forced_weather_is_the_engine_s_by_its_number`
+
 ## The weather on the map
 
 ### TIM-034 The weather shows on maps outside only, unless the config says every map
 
+Above the maps, and above a walker always on top, as the reference draws
+it; under the screens.
+
 - **Given** the rain on, **when** the player is on a map outside, then
-  inside, **then** sixty particles fall, then none.
+  inside, **then** sixty particles fall, then none; the layer is drawn
+  above a walker always on top.
 - **Given** the `weather` config's `outside_only` false, **when** the
   player is inside, **then** the rain falls there too.
 
@@ -384,10 +425,16 @@ Tests: `tests/weather/layer_test.gd::test_particles_stay_anchored_to_the_map_whe
 
 ### TIM-039 A splash is hidden most of its life and shows at its end
 
+It lives 0.3 to 0.5 seconds, and shows its last 0.2.
+
 - **Given** a rain, **when** it falls a while, **then** splashes are seen,
   but hidden more often than shown.
+- **Given** a splash followed for 15 seconds, **when** it is born again
+  each time, **then** each life lasts 0.3 to 0.5 seconds, its last 0.2
+  shown.
 
-Tests: `tests/weather/layer_test.gd::test_drops_are_born_around_the_view_and_splashes_show_only_their_last_moment`
+Tests: `tests/weather/layer_test.gd::test_drops_are_born_around_the_view_and_splashes_show_only_their_last_moment`,
+`tests/weather/layer_test.gd::test_a_splash_lives_0_3_to_0_5_s_and_shows_its_last_0_2`
 
 ### TIM-040 Snow floats off its line
 
@@ -456,6 +503,9 @@ sub-emitter of Godot's particles; the game's own scene gives it. Chosen 2026-12-
 
 ### TIM-046 A weather's tone is added to the screen; none without one
 
+The tone works on the world as it is by day: the day's tint is taken off
+first and put back after, so rain darkens the night as much as the day.
+
 - **Given** a rain of tone -30 / 255 and gray 10 / 255, **when** it is
   shown, **then** its tone covers the view; a weather with none, or no
   weather, shows no tone.
@@ -466,8 +516,11 @@ Tests: `tests/weather/layer_test.gd::test_the_tone_is_set_shown_and_hidden_witho
 
 - **Given** a sunny weather at noon on a map outside, **when** time
   passes, **then** its tone rises and falls; at 23:00, it is gone.
+- **Given** a set of tones at 9:00 and the sun, **when** the sun shows,
+  **then** the set's tone stays, and the sun's is drawn over it.
 
-Tests: `tests/weather/layer_test.gd::test_the_sun_beats_and_fades_as_night_falls`
+Tests: `tests/weather/layer_test.gd::test_the_sun_beats_and_fades_as_night_falls`,
+`tests/weather/layer_test.gd::test_the_sun_s_tone_is_drawn_over_a_set_of_tones_which_stays`
 
 Why: the reference's sun puts its tone in place of the day's at every
 hour, so a sunny map is as bright at midnight as at noon; ours fades with

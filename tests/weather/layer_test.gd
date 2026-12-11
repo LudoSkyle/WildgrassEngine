@@ -91,6 +91,38 @@ func test_drops_are_born_around_the_view_and_splashes_show_only_their_last_momen
 	assert_int(hidden_splash).is_greater(shown_splash)
 
 
+func test_a_splash_lives_0_3_to_0_5_s_and_shows_its_last_0_2() -> void:
+	_layer.show_weather(_rain())
+	_layer.view = Rect2(0, 0, 320, 240)
+	var splash := _layer.sprites[1]
+	var place := splash.position
+	var lives: Array[int] = []
+	var shows: Array[int] = []
+	var steps := 0
+	var shown := 0
+	var births := 0
+	for step in 1500:
+		_layer.advance(0.01)
+		if splash.position != place:
+			if births > 0:
+				lives.append(steps)
+				shows.append(shown)
+			births += 1
+			steps = 0
+			shown = 0
+			place = splash.position
+		steps += 1
+		if splash.modulate.a > 0.0:
+			shown += 1
+	assert_int(lives.size()).is_greater(25)
+	for life in lives:
+		assert_int(life).is_between(30, 50)
+	assert_int(lives.min()).is_less(34)
+	assert_int(lives.max()).is_greater(45)
+	for count in shows:
+		assert_int(count).is_between(19, 21)
+
+
 func test_particles_stay_anchored_to_the_map_when_the_view_moves() -> void:
 	var still := _rain()
 	still.particle_velocity = Vector2(0, 0.0001)
@@ -208,6 +240,28 @@ func test_the_sun_beats_and_fades_as_night_falls() -> void:
 	assert_bool(_layer.tone_rect.visible).is_false()
 
 
+func test_the_sun_s_tone_is_drawn_over_a_set_of_tones_which_stays() -> void:
+	var daytime := _world.daytime
+	var tones := [[0, [-85, -85, -20, 0]], [7, [17, -17, -34, 0]], [11, [0, 0, 0, 0]]]
+	var problems := daytime.config().load_data({"tone_sets": {"steps": {"tones": tones}}}, "test")
+	assert_array(Array(problems)).is_empty()
+	daytime.tone_set = &"steps"
+	_world.map().outside = true
+	daytime.forced_hour = 9.0
+	daytime.advance(0.0)
+	var sun := WgWeather.new()
+	sun.tone = Vector3(64, 64, 32) / 255.0
+	sun.sunlight = true
+	_layer.daytime = daytime
+	_layer.show_weather(sun)
+	_layer.advance(0.1)
+	assert_that(daytime.map_tone()).is_equal(Vector4(17, -17, -34, 0))
+	var tone: Vector3 = (_layer.tone_rect.material as ShaderMaterial).get_shader_parameter(&"tone")
+	var wanted := sun.tone * (1.0 - daytime.map_light())
+	assert_vector(tone).is_equal_approx(wanted, Vector3.ONE * 0.0001)
+	assert_bool(tone == Vector3.ZERO).is_false()
+
+
 func test_the_weather_shows_on_maps_outside_only() -> void:
 	_world.weather.register(_rain())
 	_world.weather.current = &"rain"
@@ -216,6 +270,13 @@ func test_the_weather_shows_on_maps_outside_only() -> void:
 	_world.maps.map_changed.emit(map)
 	var layer := _world.weather.layer
 	assert_object(layer.get_parent()).is_same(_world.maps.host)
+	# Over a walker always on top; the screens' layer over both.
+	var walker := WgWalker.new()
+	walker.on_top = true
+	_world.root.add_child(walker)
+	assert_int(layer.z_index).is_greater(walker.z_index)
+	assert_bool(layer.z_as_relative).is_true()
+	assert_object(_world.maps.host.get_parent() as CanvasLayer).is_null()
 	assert_int(layer.sprites.size()).is_equal(60)
 	map.outside = false
 	_world.maps.map_changed.emit(map)

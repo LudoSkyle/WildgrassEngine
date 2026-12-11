@@ -29,6 +29,7 @@ The folder is the project setting *wildgrass/paths/zones*. A Studio project's zo
    - `name`: `zone.bell_town.name`, a key your translations give ([Translate your game](Translate-your-game));
    - `banner`: `wood`, the style your banner draws (the engine's draws every style alike);
    - `shows_banner`: on. Off: arriving shows no banner, though the place keeps its name.
+   - `weather`: empty. A weather's id (`rain`) puts it on as the player enters the zone, at full power, and it stays after; `none` takes the weather off ([Add weather](Add-weather)). A Studio zone's forced weather becomes it.
 2. **Put the maps in it.** On the root of `town.tscn` and of each of its houses, set `zone` to `bell_town`.
 3. **Try it.** Walk from Route 1 (zone `route_1`) into town: the banner slides in over `slide_seconds`, stays `stay_seconds`, slides up. A new name while it shows slides it in again.
 

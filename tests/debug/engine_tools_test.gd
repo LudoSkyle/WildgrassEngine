@@ -415,25 +415,28 @@ func test_save_here_writes_even_where_saving_is_off_and_nothing_forced_is_saved(
 	assert_str(_said()).is_equal("The game was saved.")
 	assert_bool(_world.save.has(1)).is_true()
 	var text := FileAccess.get_file_as_string(_world.save.path_of(1))
-	for word: String in ["forced", "speed", "walls", "weather"]:
+	for word: String in ["forced", "speed", "walls"]:
 		assert_bool(text.contains(word)).override_failure_message(word).is_false()
 	# What they force lasts through a new game and a game loaded.
 	var forced := func() -> Array:
 		return [
-			_world.daytime.forced_hour,
-			_tools.speed,
-			_tools.through_walls,
-			_world.encounters.forced,
-			_world.weather.current
+			_world.daytime.forced_hour, _tools.speed, _tools.through_walls, _world.encounters.forced
 		]
 	var before: Array = forced.call()
 	_world.save.new_game(2)
 	assert_array(forced.call()).is_equal(before)
 	assert_bool(await _world.save.load_game(1)).is_true()
 	assert_array(forced.call()).is_equal(before)
-	# The followers turned off are the game's: saved with it.
+	# The followers turned off and the weather on are the game's: saved with it.
+	var rain := WgWeather.new()
+	rain.id = &"rain"
+	_world.weather.register(rain)
 	_tools.toggle_followers()
+	_tools.next_weather()
+	assert_str(_world.weather.current).is_equal("rain")
 	_world.save.write(1)
 	_tools.toggle_followers()
+	_tools.next_weather()
 	assert_bool(await _world.save.load_game(1)).is_true()
 	assert_bool(_world.followers.enabled).is_false()
+	assert_str(_world.weather.current).is_equal("rain")

@@ -76,6 +76,45 @@ func test_a_map_s_own_weather_wins_while_it_is_current() -> void:
 	assert_array(_changes).is_equal(["none>rain", "rain>sandstorm", "sandstorm>none"])
 
 
+func test_the_weather_on_and_its_power_are_saved_and_a_new_game_has_none_at_9() -> void:
+	_world.weather.register(_weather(&"rain"))
+	_world.weather.current = &"rain"
+	_world.weather.power = 3
+	_world.save.write(1)
+	_world.save.new_game()
+	assert_array([_world.weather.current, _world.weather.power]).is_equal([&"none", 9])
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_array([_world.weather.current, _world.weather.power]).is_equal([&"rain", 3])
+	var saved: Dictionary = (
+		JSON.parse_string(FileAccess.get_file_as_string(_world.save.path_of(1)))["parts"]["weather"]
+	)
+	assert_dict(saved).is_equal({"current": "rain", "power": 3.0})
+
+
+func test_entering_a_zone_with_a_weather_puts_it_on_at_full_power_kept_after_it() -> void:
+	_world.weather.register(_weather(&"rain"))
+	var wet := WgZone.new()
+	wet.id = &"wet"
+	wet.weather = &"rain"
+	var clear := WgZone.new()
+	clear.id = &"clear"
+	clear.weather = &"none"
+	var town := WgZone.new()
+	town.id = &"town"
+	for zone: WgZone in [wet, clear, town]:
+		_world.zones.register(zone)
+	_world.weather.power = 2
+	_world.maps.zone_changed.emit(&"", &"wet")
+	assert_array([_world.weather.current, _world.weather.power]).is_equal([&"rain", 9])
+	# A zone with none keeps it; one asking `none` takes it off.
+	_world.maps.zone_changed.emit(&"wet", &"town")
+	assert_str(_world.weather.current).is_equal("rain")
+	_world.maps.zone_changed.emit(&"town", &"clear")
+	assert_str(_world.weather.current).is_equal("none")
+	_world.maps.zone_changed.emit(&"clear", &"")
+	assert_str(_world.weather.current).is_equal("none")
+
+
 func test_cycle_goes_through_every_weather_then_none() -> void:
 	_world.weather.register(_weather(&"rain"))
 	_world.weather.register(_weather(&"snow"))

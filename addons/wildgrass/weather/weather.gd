@@ -17,13 +17,15 @@ const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_regi
 var layer: WgWeatherLayer
 ## The day and night the sun's tone fades with.
 var daytime: WgDaytimeService
-## The weather on, unless the current map has its own; not saved.
+## The zones whose weather is put on as the player enters them.
+var zones: WgZonesService
+## The weather on, unless the current map has its own; saved.
 var current: StringName = &"none":
 	set(value):
 		current = value
 		_tell()
 ## How strong the weather on is, 0 to 9 (an event's): how many of its
-## particles fall and how opaque its layer (`WgWeatherLayer.power`).
+## particles fall and how opaque its layer (`WgWeatherLayer.power`); saved.
 var power := 9:
 	set(value):
 		power = clampi(value, 0, 9)
@@ -82,6 +84,32 @@ func follow(maps: WgMapsService) -> void:
 	_maps = maps
 	_shown = shown()
 	maps.map_changed.connect(_on_map_changed)
+	maps.zone_changed.connect(_on_zone_changed)
+
+
+## The `weather` part of a saved game: the weather on and its power.
+func state() -> Dictionary:
+	return {"current": str(current), "power": power}
+
+
+func restore(saved: Dictionary) -> void:
+	power = int(saved.get("power", 9))
+	current = StringName(str(saved.get("current", "none")))
+
+
+## A new game: no weather, at full power.
+func reset() -> void:
+	power = 9
+	current = &"none"
+
+
+## Entering a zone with a weather of its own puts it on, at full power.
+func _on_zone_changed(_old: StringName, new_zone: StringName) -> void:
+	var zone: WgZone = zones.find(new_zone) if zones != null and zones.has(new_zone) else null
+	if zone == null or zone.weather.is_empty():
+		return
+	power = 9
+	current = zone.weather
 
 
 func _on_map_changed(_map: WgMap) -> void:

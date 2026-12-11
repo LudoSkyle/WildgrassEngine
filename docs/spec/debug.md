@@ -293,16 +293,17 @@ Tests: `tests/debug/engine_tools_test.gd::test_encounters_and_followers_cycle_in
 
 ### DBG-030 Save here writes the game even where saving is off, and nothing a tool forces is saved
 
-The hour, the weather, the speed, the walls, the encounters forced stay
-out of the saved game; they last until changed or the game quits, a new
-game or a game loaded too. What a tool changes in the game (the
-followers off) is the game's, saved with it.
+The hour, the speed, the walls, the encounters forced stay out of the
+saved game; they last until changed or the game quits, a new game or a
+game loaded too. What a tool changes in the game (the followers off, the
+weather on, TIM-049) is the game's, saved with it.
 
 - **Given** saving off and every setting forced, **when** Save here is
   chosen, **then** "The game was saved.", the slot written, and none of
   them in its file; a new game, then the game loaded, each still forced.
-- **Given** the followers turned off and the game saved, **when** they
-  are turned on and the game loaded, **then** they are off.
+- **Given** the followers turned off and a weather on, the game saved,
+  **when** they are turned on, the next weather chosen, and the game
+  loaded, **then** they are off, and the saved weather is on.
 
 Tests: `tests/debug/engine_tools_test.gd::test_save_here_writes_even_where_saving_is_off_and_nothing_forced_is_saved`
 

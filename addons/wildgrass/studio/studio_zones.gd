@@ -9,6 +9,8 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 
 const FOLDER := "Studio/zones/"
 const NAME_TEXTS := 100010
+## The weather a zone forces (`forcedWeather`), by Studio's number.
+const WEATHERS: Array[StringName] = [&"none", &"rain", &"sunny", &"sandstorm", &"snow", &"fog"]
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 
@@ -46,6 +48,12 @@ func read(id: StringName) -> WgZone:
 	zone.banner = StringName("panel_%d" % int(data.get("panelId", 0)))
 	# Studio's panel 0: none (feature 30).
 	zone.shows_banner = int(data.get("panelId", 0)) > 0
+	var forced: Variant = data.get("forcedWeather")
+	if forced is float and int(forced) >= 0 and int(forced) < WEATHERS.size():
+		zone.weather = WEATHERS[int(forced)]
+	elif forced != null:
+		var number := str(int(forced)) if forced is float else str(forced)
+		log.error(&"studio", "%s: no weather %s" % [path.get_file(), number])
 	return zone
 
 

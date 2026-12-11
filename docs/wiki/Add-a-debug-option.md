@@ -16,7 +16,7 @@ A tool is an **id**, a **label**, and an **action** (a callable, awaited):
 
 A page lists its tools, then *Back*. Up and down move round, confirm runs a line, cancel goes back a page.
 
-What a tool forces outside the game's state (the hour, the weather, the speed, walls, encounters) lasts until changed or the game quits, and is never saved. What it changes in the game's state (the bag, the Pokédex, quests) is saved with it.
+What a tool forces outside the game's state (the hour, the speed, walls, encounters) lasts until changed or the game quits, and is never saved. What it changes in the game's state (the bag, the Pokédex, quests, the followers, the weather on) is saved with it.
 
 ## Where things go
 

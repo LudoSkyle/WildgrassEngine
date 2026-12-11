@@ -10,3 +10,7 @@ extends Resource
 ## False: arriving shows no banner, its name still the place's (the
 ## summary's memo): a Studio zone without a panel (feature 30).
 @export var shows_banner := true
+## The weather put on (`WgWeatherService.current`, at power 9) as the player
+## enters the zone, and kept after it, as the reference's forced weather:
+## `none` takes it off; empty, the weather on stays.
+@export var weather: StringName = &""
