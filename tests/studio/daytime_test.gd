@@ -61,6 +61,18 @@ func test_the_switches_and_variable_17_follow_the_moment() -> void:
 		seen.append([_world.story.value(&"variable_17"), _world.story.has(&"switch_10")])
 	assert_array(seen).is_equal([[0, true], [2, true], [3, true], [1, true]])
 	assert_bool(_world.story.has(&"switch_14")).is_true()
+	# Each moment's own switch, the others off: night 12, morning 13, day 11,
+	# evening 14.
+	var flags := []
+	for hour: float in [3.0, 8.0, 12.0, 20.0]:
+		daytime.forced_hour = hour
+		daytime.advance(0.0)
+		flags.append(
+			[11, 12, 13, 14].filter(
+				func(n: int) -> bool: return _world.story.has(StringName("switch_%d" % n))
+			)
+		)
+	assert_array(flags).is_equal([[12], [13], [11], [14]])
 
 
 func test_the_seasons_hours_and_the_winter_s_hourly_tones() -> void:

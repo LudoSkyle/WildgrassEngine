@@ -163,6 +163,35 @@ func test_it_wears_off_said_and_another_used_on_yes() -> void:
 	assert_array([_world.encounters.repel_steps, _world.bag.count(&"repel")]).is_equal([3, 1])
 
 
+func test_no_to_another_loses_no_encounter_after_even_fishing() -> void:
+	_world.bag.add(&"repel", 2)
+	_world.encounters.repel_item = &"repel"
+	_world.encounters.repel_steps = 1
+	_world.encounters.forced = 1
+	await _step()
+	await _read(true)
+	await get_tree().process_frame
+	# The step's own comes out after the words, the Repel over.
+	assert_array([_world.encounters.repel_steps, _met.size()]).is_equal([0, 1])
+	_world.dialogue.close()
+	await _step()
+	assert_int(_met.size()).is_equal(2)
+	# A fish after No bites and is met.
+	_world.encounters.repel_steps = 1
+	await _step()
+	await _read(true)
+	await get_tree().process_frame
+	var rod := WgEncounterTable.new()
+	rod.id = &"rod"
+	rod.terrain = &"water"
+	rod.tool = &"old_rod"
+	rod.pokemon.assign([{"species": &"rattata", "min_level": 2}])
+	_node.tables.append(rod)
+	var fished := _world.encounters.draw(&"water", &"old_rod", 0)
+	assert_bool(await _world.encounters.meet(fished)).is_true()
+	assert_int(_met.back()).is_equal(2)
+
+
 func test_kept_by_the_save() -> void:
 	_world.encounters.repel_steps = 42
 	_world.encounters.repel_item = &"repel"

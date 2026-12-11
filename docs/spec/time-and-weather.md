@@ -249,8 +249,8 @@ Tests: `tests/studio/daytime_test.gd::test_a_new_game_takes_the_default_set_its_
 ### TIM-024 Its switches and its variable 17 follow the moment
 
 - **Given** Studio's day, **when** it is 3:00, 8:00, noon and 20:00,
-  **then** variable 17 is 0, 2, 3 and 1, switch 10 on each time, switch
-  14 on at dusk.
+  **then** variable 17 is 0, 2, 3 and 1, switch 10 on each time, and
+  only switch 12, 13, 11 and 14 of the moments' four on.
 
 Tests: `tests/studio/daytime_test.gd::test_the_switches_and_variable_17_follow_the_moment`
 
