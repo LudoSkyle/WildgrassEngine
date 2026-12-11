@@ -10,6 +10,7 @@ This page covers followers: the Pokémon walking behind the player, people who w
 - **It is `through`**: it blocks no one, triggers nothing, opens no door, meets no wild Pokémon.
 - **Arriving on a map** (a door, a warp, a loaded game), the line waits hidden on the player's cell and unfolds as the player walks. Across a linked map's seam, it goes on in step.
 - **It never belongs to a map**: as a map leaves, the line is taken out of it and put back beside the player.
+- **The Pokémon says nothing** when talked to; in a Studio project, it turns toward the player and common event 5 runs, as Studio's follower speech.
 - **The Pokémon shows its species' `character` sheet** ([Add a Pokémon](Add-a-Pokemon)): four rows, down, left, right, up, of four columns. Its walk plays all the time (`always_stepping`), it leaves no prints.
 - The line, `enabled`, `follow_party` and who is in it are saved with the game (the part `followers`); where they stand is not.
 

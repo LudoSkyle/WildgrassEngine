@@ -85,7 +85,7 @@ A tile size below 1, a negative length or a negative `kept_maps` is logged and r
 |---|---|
 | `go_to(map_id, point)` | warps with no transition: a new game |
 | `warp(map_id, point, transition, offset, direction)` | warps to a point of a map (empty id: this map), `offset` tiles away, through a transition (`&"fade"`), facing `direction` if not zero |
-| `go_to_cell(map_id, cell, direction)` | warps to a cell, with no transition: a loaded game |
+| `go_to_cell(map_id, cell, direction)` | warps to a cell, with no transition, the map built again from its scene even when shown: a loaded game |
 | `transfer(map_id, cell, direction, transition, seconds)` | warps to a cell counted from the map's origin, through `&"dissolve"` by default, keeping the facing if `direction` is zero: an event's transfer |
 | `use(door)` | warps through a door ([Connect maps with doors](Connect-maps-with-doors)) |
 | `reload(transition)` | builds the current map and its neighbours again, in place; the traveller keeps its place |

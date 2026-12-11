@@ -840,6 +840,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.naming.nickname` | What is {pokemon}'s nickname? (the naming screen's phrase) | `100043:5` |
 | `wg.box.sent` | {pokemon} has been transferred to {box}! | `100030:1` |
 | `wg.box.name` | Box {number} (a box without a name; Studio's line's last number, ASCII or fullwidth, read as `{number}`) | `100016:1` |
+| `wg.box.battle_name` | #{number} (a battle box, feature 37; the reference writes it, no Studio line) | — |
 | `wg.bag.out_of_sight` | It's no good! It's impossible to aim at a Pokémon that's not in sight! | `100020:52` |
 | `wg.bag.no_room` | There's no room left for another Pokémon! (a ball, the party and the boxes full) | — |
 | `wg.bag.two_foes` | It's no good! It's impossible to aim unless there is only one Pokémon! (a ball in a double) | `100020:50` |

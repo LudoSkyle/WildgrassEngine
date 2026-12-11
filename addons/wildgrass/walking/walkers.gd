@@ -52,6 +52,9 @@ var encounters: WgEncountersService
 ## The player runs as it walks, the run action not held (the `auto_run`
 ## option, feature 10).
 var auto_run := false
+## True while a battle is played: nobody but the traveller moves by
+## themselves then, whatever the config says.
+var in_battle: Callable = func() -> bool: return false
 
 var _events: WeakRef
 ## Who drives each driven walker (`drive()`).
@@ -683,12 +686,16 @@ func set_still(walker: WgWalker, still: bool) -> void:
 
 ## True if `walker`'s controller may act now: not while kept still. The
 ## traveller's otherwise always may: its input keeps track of the keys. Others
-## stand still while a screen is open, a warp runs, or the player is held,
-## unless the config says otherwise.
+## stand still under a battle; and while a screen is open, a warp runs, or the
+## player is held, unless the config says otherwise.
 func may_act(walker: WgWalker) -> bool:
 	if _still.has(walker):
 		return false
-	if walker == maps.traveller or not movement().still_during_dialogue:
+	if walker == maps.traveller:
+		return true
+	if in_battle.call():
+		return false
+	if not movement().still_during_dialogue:
 		return true
 	if maps.is_changing or not screens.stack().is_empty():
 		return false

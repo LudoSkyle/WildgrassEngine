@@ -67,6 +67,19 @@ func test_the_player_and_the_walkers_of_the_map_come_back_where_they_stood() -> 
 	)
 
 
+func test_loaded_on_the_map_shown_the_map_starts_again_from_its_scene() -> void:
+	await _world.maps.go_to(&"town", &"Spawn")
+	_guard().place_at(Vector2i(6, 2), 0, Vector2i.UP)
+	_world.save.write(1)
+	# What the session changed and the save does not keep: a walker freed.
+	var shown := _world.maps.current
+	_guard().free()
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_object(_world.maps.current).is_not_same(shown)
+	assert_that(_guard().cell).is_equal(Vector2i(6, 2))
+	assert_object(_world.walkers.at(Vector2i(6, 2))).is_same(_guard())
+
+
 func test_cells_are_the_map_s_own_and_a_walker_gone_from_it_is_skipped() -> void:
 	await _world.maps.go_to(&"town", &"Spawn")
 	_world.maps.current.position = Vector2(80, 0)

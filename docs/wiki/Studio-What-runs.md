@@ -119,6 +119,8 @@ The Studio box writes each text between two of these tags as wide as the referen
 
 **Scripts**: those written, with Studio's words.
 
+**The follower's speech**: talked to, the line's Pokémon turns toward the player and common event 5 runs.
+
 **Screens**: fifteen drawn as Studio's ([Studio: draw screens as Studio](Studio-Draw-screens-as-Studio)).
 
 ## What waits

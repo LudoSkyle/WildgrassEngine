@@ -177,6 +177,36 @@ func test_a_ledge_is_jumped_its_way_in_one_step_of_two_cells() -> void:
 	assert_bool(walker.step(UP)).is_false()
 
 
+func test_the_service_tells_a_step_left_as_it_starts_and_its_last_cell_entered_halfway() -> void:
+	_world.map({Vector2i(2, 2): T.LEDGE})
+	var runner := _world.walker(Vector2i(5, 5))
+	var jumper := _world.walker(Vector2i(2, 1))
+	var heard: Array = []
+	_world.walkers.walker_left.connect(
+		func(walker: WgWalker, cell: Vector2i, direction: Vector2i, running: bool) -> void:
+			heard.append(["left", walker.name, cell, direction, running])
+	)
+	_world.walkers.walker_entered.connect(
+		func(walker: WgWalker, cell: Vector2i) -> void: heard.append(["entered", walker.name, cell])
+	)
+	# A run step: left as it starts, entered halfway (0.0625 s of 0.125).
+	assert_bool(runner.step(RIGHT, true)).is_true()
+	assert_array(heard).is_equal([["left", runner.name, Vector2i(5, 5), RIGHT, true]])
+	runner.advance(0.06)
+	assert_int(heard.size()).is_equal(1)
+	runner.advance(0.01)
+	assert_array(heard[1]).is_equal(["entered", runner.name, Vector2i(6, 5)])
+	# A jump asked running is no run; entered halfway into its landing
+	# cell, three quarters of the way (0.3 s of 0.4).
+	heard.clear()
+	assert_bool(jumper.step(DOWN, true)).is_true()
+	assert_array(heard).is_equal([["left", jumper.name, Vector2i(2, 1), DOWN, false]])
+	jumper.advance(0.29)
+	assert_int(heard.size()).is_equal(1)
+	jumper.advance(0.02)
+	assert_array(heard[1]).is_equal(["entered", jumper.name, Vector2i(2, 3)])
+
+
 func test_a_ledge_with_nowhere_to_land_or_a_walker_that_does_not_jump_bumps() -> void:
 	_world.map({Vector2i(2, 2): T.LEDGE, Vector2i(2, 3): T.WALL, Vector2i(5, 2): T.LEDGE})
 	assert_bool(_world.walker(Vector2i(2, 1)).step(DOWN)).is_false()
