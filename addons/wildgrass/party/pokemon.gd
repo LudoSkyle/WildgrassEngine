@@ -366,6 +366,19 @@ func picture(kind: StringName) -> Texture2D:
 	return found
 
 
+## Asks `fetcher` (`Wildgrass.data.fetch()`) for its picture of `kind` in
+## Godot's threads, so that it is there when it shows; an egg's, its form's
+## own egg picture only.
+func fetch_picture(kind: StringName, fetcher: Callable) -> void:
+	var form := form_data()
+	if form == null:
+		return
+	if is_egg():
+		form.fetch_picture(StringName("egg_%s" % kind), false, false, fetcher)
+	else:
+		form.fetch_picture(kind, is_shiny(), gender == Gender.FEMALE, fetcher)
+
+
 ## Its cry; null if none or not bound.
 func cry() -> AudioStream:
 	var data := form_data()

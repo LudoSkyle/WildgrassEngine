@@ -374,6 +374,10 @@ func _init() -> void:
 		]
 	)
 	title.data = data
+	# The icons of the party and of the boxes about to show: read in
+	# Godot's threads before they show.
+	party.fetch = data.fetch
+	boxes.fetch = data.fetch
 	menu.add_entry(
 		&"pokedex",
 		"wg.menu.pokedex",
@@ -488,6 +492,7 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	data.advance()
+	boxes.advance()
 	screens.advance(delta)
 	clock.advance(delta)
 	events.advance(delta)

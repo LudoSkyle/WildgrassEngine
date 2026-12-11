@@ -3,7 +3,9 @@
 ## shows, then what the sources give, a little each frame. A catalog is
 ## anything with `pending_loads()` (`[[id, path]]` of its files not read
 ## yet), `source_ids()` (the ids its sources list and nothing gave yet),
-## `adopt(id, resource)` and `find(id, report)`.
+## `adopt(id, resource)` and `find(id, report)`. Apart from them, a file
+## wanted soon is read in Godot's threads too (`fetch()`): a Pokémon's
+## icon before its box shows.
 class_name WgDataService
 extends RefCounted
 
@@ -23,6 +25,8 @@ var source_budget_usec := SOURCE_BUDGET_USEC
 var _pending: Array[Array] = []
 ## Each `[catalog, id]` a source gives.
 var _sourced: Array[Array] = []
+## Each `[path, done]` fetched and not taken yet.
+var _fetching: Array[Array] = []
 var _done := true
 var _stopped := false
 var _count := 0
@@ -48,10 +52,26 @@ func start(catalogs: Array) -> void:
 	advance()
 
 
+## Asks Godot's threads for the file at `path`; `done` gets what is read,
+## the frame it is taken (`advance()`). False, nothing asked, for a file
+## Godot cannot read so (not imported, or none) or once stopped. Apart from
+## the catalogs: `is_loaded()` and `loaded` do not wait for it.
+func fetch(path: String, done: Callable) -> bool:
+	if _stopped or not ResourceLoader.exists(path):
+		return false
+	if ResourceLoader.load_threaded_request(path) != OK:
+		return false
+	_fetching.append([path, done])
+	return true
+
+
 ## Takes what Godot's threads have read, then what the sources give for a
 ## frame's budget; the engine calls it each frame.
 func advance() -> void:
-	if _done or _stopped:
+	if _stopped:
+		return
+	_take_fetched()
+	if _done:
 		return
 	# What the threads have read is taken for a frame's budget, one at
 	# least: taking a thousand at once held a frame 150 ms.
@@ -100,6 +120,9 @@ func stop() -> void:
 	for entry in _pending:
 		ResourceLoader.load_threaded_get(entry[2])
 	_pending.clear()
+	for entry in _fetching:
+		ResourceLoader.load_threaded_get(entry[0])
+	_fetching.clear()
 
 
 func is_loaded() -> bool:
@@ -110,3 +133,20 @@ func is_loaded() -> bool:
 func wait() -> void:
 	if not _done:
 		await loaded
+
+
+## Gives each file fetched and read to whoever asked; one that cannot be
+## read is taken all the same (Godot keeps a request until it is), its
+## `done` not called.
+func _take_fetched() -> void:
+	var reading: Array[Array] = []
+	for entry in _fetching:
+		var status := ResourceLoader.load_threaded_get_status(entry[0])
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			reading.append(entry)
+			continue
+		var read := ResourceLoader.load_threaded_get(entry[0])
+		var done: Callable = entry[1]
+		if read != null and done.is_valid():
+			done.call(read)
+	_fetching = reading

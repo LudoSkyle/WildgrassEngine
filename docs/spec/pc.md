@@ -53,10 +53,10 @@ Tests: `tests/party/boxes_screen_test.gd::test_its_places_are_made_once_a_box_sh
 Why: the reference builds every sprite again at each opening and every
 icon at each box change. Made as it opens, they fit in a frame: on a full
 box and a full party, the screens prepared as the game starts, the screen
-opens in 9 to 13 ms (measured headless, the Sample's 808 species). A place
-marks a held item without text, which took three times as long to enter
-the screen. Each Pokémon's icon is read once a game, about 1 ms the first
-time it shows.
+opens in 3 to 4 ms and changes box in 3 to 6 ms, the first time too, their
+icons read ahead (PCS-033; measured headless, the Sample's 808 species,
+without the drawing). A place marks a held item without text, which took
+three times as long to enter the screen.
 
 ### PCS-005 A place's icon moves as on the party screen; an egg's and an empty place's do not
 
@@ -67,6 +67,33 @@ Tests: `tests/party/boxes_screen_test.gd::test_a_box_place_s_icon_moves_unless_i
 
 Why: Better than the reference, whose icons never move (their update is
 never called).
+
+### PCS-033 The icons of the party and of the boxes about to show are read ahead, in Godot's threads
+
+The party's icons are asked for as a game is loaded and as a Pokémon joins
+it; a Pokémon stored has its own asked for. The Pokémon of the current box
+and of the boxes either side of it, wrapping, are made in the frames after
+the box changes or the game is loaded, 2 ms a frame at most, and their
+icons asked for. Each form's icon is asked once, the one the Pokémon
+shows: shiny, female, or an egg's.
+
+- **Given** a game of four boxes saved on box 1, **when** it is loaded,
+  **then** nothing is made at once; frame after frame, the Pokémon of box
+  1, then box 2, then box 4 are made, box 3's never, each form's icon
+  asked once.
+- **Given** box 3 shown, **when** a frame comes, **then** the Pokémon of
+  boxes 2, 3 and 4 are made, a place emptied meanwhile skipped.
+- **Given** a Pokémon stored, one added to the party, or a party loaded,
+  **then** its icon is asked for.
+- **Given** an icon asked of Godot's threads, **when** it is read,
+  **then** the Pokémon shows that one.
+
+Tests: `tests/party/pictures_ahead_test.gd::test_the_current_box_and_those_beside_it_are_made_after_a_frame_s_budget_at_a_time`, `tests/party/pictures_ahead_test.gd::test_a_box_changed_lists_its_places_in_place_of_the_others_an_empty_one_skipped`, `tests/party/pictures_ahead_test.gd::test_one_box_or_two_are_listed_once_each`, `tests/party/pictures_ahead_test.gd::test_without_a_fetcher_nothing_is_made_ahead`, `tests/party/pictures_ahead_test.gd::test_a_pokemon_stored_added_to_the_party_or_restored_with_it_has_its_icon_asked_for`, `tests/party/pictures_ahead_test.gd::test_a_form_s_picture_is_asked_once_as_picture_would_show_it_and_kept_once_given`, `tests/party/pictures_ahead_test.gd::test_a_picture_the_fetcher_refuses_is_asked_again_next_time`, `tests/party/pictures_ahead_test.gd::test_an_egg_asks_for_its_form_s_egg_picture_only_one_unbound_for_none`, `tests/party/pictures_ahead_test.gd::test_an_icon_asked_of_godot_s_threads_is_the_one_shown_once_read`, `tests/core/wildgrass_test.gd::test_the_party_and_the_boxes_ask_the_data_for_icons_and_the_boxes_prepare_each_frame`
+
+Why: read as they showed, the icons of a box and a party never seen made
+the first opening after a load take 76 to 100 ms, five frames or six lost. Making
+thirty stored Pokémon from their saved data takes 2 to 10 ms, too much for
+the frame a box changes, a catch, or a battle: it is spread over frames.
 
 ## Moving around
 

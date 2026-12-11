@@ -26,6 +26,10 @@ var evolutions: _EvolutionConditions
 var screens: WgScreensService
 ## Gets the index chosen (`choose`): the story.
 var story: WgStoryService
+## Asks for a file in Godot's threads (`Wildgrass.data.fetch()`): the
+## icons of a saved party and of a Pokémon added, read before they show.
+## None: read as they show.
+var fetch := Callable()
 ## Said when an item is used with no Pokémon in the party.
 var no_pokemon_text := "wg.bag.no_pokemon"
 ## Said as a Pokémon grows a level (feature 29): `{pokemon}`, `{level}`.
@@ -366,6 +370,7 @@ func add(pokemon: WgPokemon) -> bool:
 		log.warn(&"party", "%s not added: the party is full (no PC yet)" % pokemon.species)
 		return false
 	_maker.bind(pokemon)
+	pokemon.fetch_picture(&"icon", fetch)
 	if not pokemon.is_egg():
 		_pokedex.catch(pokemon.species, pokemon.form)
 	_pokemon.append(pokemon)
@@ -584,6 +589,7 @@ func restore(saved: Dictionary) -> void:
 				&"party", "the saved Pokémon's species '%s' is not in the game" % pokemon.species
 			)
 		_pokemon.append(pokemon)
+		pokemon.fetch_picture(&"icon", fetch)
 	changed.emit()
 
 
