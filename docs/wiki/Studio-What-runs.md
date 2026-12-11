@@ -70,7 +70,7 @@ Three places tell you what waits:
 | Change Gold (125) | `WgEventChangeMoney` |
 | Change Windowskin (131) | `WgEventMessageStyle`, as the scripts' `game_system.windowskin_name` |
 | Change Battle BGM (132) | `WgEventBattleMusic` |
-| Change Save Access (134), Change Menu Access (135) | `WgEventScript`, as the scripts' `game_system.save_disabled`, `menu_disabled`: the story flag `save_disabled`, the menu shut |
+| Change Save Access (134), Change Menu Access (135) | `WgEventScript`, as the scripts' `game_system.save_disabled`, `menu_disabled`: the story flags `save_disabled` and `menu_disabled`, saved |
 | Transfer Player (201) | `WgEventTransfer`, to the map's dbSymbol or by variables |
 | Set Event Location (202), Scroll Map (203) | `WgEventSetEventLocation`, `WgEventScrollMap` |
 | Change Map Settings (204), its battle background | `WgEventBattleBackground`, its picture copied into `graphics/battlebacks/`; the panorama's and the fog's stay raw |

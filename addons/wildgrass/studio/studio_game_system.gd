@@ -34,15 +34,19 @@ var save_disabled: bool:
 		else:
 			events.story.clear_flag(&"save_disabled")
 ## The menu kept shut (`menu_disabled = true`, Change Menu Access): the
-## menu's `enabled`, open again at a new game, a game loaded and the title.
+## story flag `menu_disabled`, saved with the game.
 var menu_disabled: bool:
 	get:
 		var events: WgEventsService = _events.get_ref()
-		return events != null and events.menu != null and not events.menu.enabled
+		return events != null and events.story.has(&"menu_disabled")
 	set(disabled):
 		var events: WgEventsService = _events.get_ref()
-		if events != null and events.menu != null:
-			events.menu.enabled = not disabled
+		if events == null:
+			return
+		if disabled:
+			events.story.set_flag(&"menu_disabled")
+		else:
+			events.story.clear_flag(&"menu_disabled")
 
 var _events: WeakRef
 

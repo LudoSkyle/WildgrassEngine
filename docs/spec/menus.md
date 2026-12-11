@@ -43,22 +43,28 @@ Tests: `tests/menu/menu_test.gd::test_it_stays_shut_while_disabled`,
 `tests/menu/menu_test.gd::test_the_menu_key_opens_it_with_the_entries_whose_condition_holds`,
 `tests/menu/menu_test.gd::test_the_menu_key_opens_it_only_standing_still_held_by_nothing_with_no_warp`
 
-### MNU-078 A new game, a game loaded or back to the title opens the menu again
+### MNU-078 A new game, a game loaded or back to the title opens the menu again, unless the saved flag `menu_disabled` shuts it
 
 `Wildgrass.menu.enabled` is not saved. The engine opens it before a
-game's own `new_game` handlers, which may still shut it.
+game's own `new_game` handlers, which may still shut it. The story flag
+`menu_disabled` shuts the menu too (`is_shut()`), its entries' keys and
+the shortcuts as well, and is saved with the game.
 
 - **Given** the menu shut, **when** a new game starts, a game is loaded,
   or the game goes back to the title, **then** the menu is open again.
 - **Given** a game's `new_game` handler that shuts the menu, **when** a
   new game starts, **then** the menu stays shut.
+- **Given** the flag `menu_disabled`, **when** the menu, an entry's key or
+  the shortcuts are opened, **then** nothing opens; saved, then a new
+  game, the menu opens; the save loaded, it is shut again, `enabled`
+  still true.
 
-Why: the reference saves this lock with the game. Here the locks a game
-keeps are the story flags `save_disabled` and `bag_locked`; `enabled`
-belongs to the scene that set it, and must not stay set into another
-game.
+Why: the reference saves this lock with the game: the flag `menu_disabled`
+is that lock, saved, as `save_disabled` and `bag_locked` are. `enabled`
+is a scene's own, and must not stay set into another game.
 
-Tests: `tests/menu/menu_test.gd::test_a_new_game_a_game_loaded_or_back_to_the_title_opens_it_again`
+Tests: `tests/menu/menu_test.gd::test_a_new_game_a_game_loaded_or_back_to_the_title_opens_it_again`,
+`tests/menu/menu_test.gd::test_the_flag_menu_disabled_shuts_it_saved_with_the_game`
 
 ### MNU-003 The engine's entries: Pokédex, Pokémon, Bag, Trainer card, Options, Save, Exit
 
