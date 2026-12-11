@@ -86,11 +86,15 @@ loudly beats a game half on the old one.
 
 ### FND-006 `engine_ready` hooks run once the main scene is ready, then `ready_for_game`
 
+They run once: the engine taken out of the tree and put back starts
+nothing again.
+
 - **Given** an `engine_ready` hook and a handler of `ready_for_game`,
   **when** the engine and the scene are ready, **then** the hook runs,
-  then the signal is emitted, both after the scene's own `_ready`.
+  then the signal is emitted, both after the scene's own `_ready`; the
+  engine put back in the tree, neither comes again.
 
-Tests: `tests/core/wildgrass_test.gd::test_engine_ready_hooks_run_after_the_scene_is_ready_then_the_signal`
+Tests: `tests/core/wildgrass_test.gd::test_engine_ready_hooks_run_once_after_the_scene_is_ready_then_the_signal`
 
 ## Configs
 
@@ -334,11 +338,15 @@ screen opened before its scene is read waits for it then.
 - **Given** the bag, a screen set during play and one in the settings,
   **when** the screens are prepared, **then** the three scenes are kept,
   and the bag opened and closed is never read again.
+- **Given** a screen registered by an `engine_ready` hook, **when** the
+  engine is ready, **then** its scene is read too: the screens are
+  prepared after those hooks.
 
 Tests: `tests/core/screens_test.gd::test_every_screen_known_is_read_at_start_once_a_scene_and_kept_after_it_closes`,
 `tests/core/screens_test.gd::test_a_screen_opened_before_its_scene_is_read_waits_for_it_once`,
 `tests/core/screens_test.gd::test_a_screen_known_as_the_engines_thread_ends_is_read_too`,
-`tests/core/wildgrass_test.gd::test_the_engine_reads_every_screen_as_it_starts_and_ends_leaving_none_in_godot_s_threads`
+`tests/core/wildgrass_test.gd::test_the_engine_reads_every_screen_as_it_starts_and_ends_leaving_none_in_godot_s_threads`,
+`tests/core/wildgrass_test.gd::test_a_screen_registered_by_an_engine_ready_hook_is_read_as_the_engine_starts`
 
 Why: the engine is never slower than the reference, and faster where it
 can be; nothing heavy is read again each time it is used (Ludovic,
@@ -536,7 +544,7 @@ Tests: `tests/core/paths_test.gd::test_player_files_are_redirected_in_test_mode`
 
 A `wildgrass_module.gd` extending `WgImportModule`, in a folder of
 `res://addons/wildgrass/` or `res://addons/`; another script there is left
-out. The game finds it by its id.
+out, said in an error. The game finds it by its id.
 
 - **Given** modules in two roots and one two folders deep, **when** the
   engine looks, **then** it finds those one folder deep, root by root, in
@@ -544,11 +552,27 @@ out. The game finds it by its id.
 
 Tests: `tests/core/modules_test.gd::test_a_module_is_found_one_folder_deep_in_each_root_in_order`,
 `tests/core/modules_test.gd::test_a_module_file_that_is_no_import_module_is_left_out`,
+`tests/core/modules_test.gd::test_a_module_file_that_is_no_import_module_is_said_in_an_error`,
 `tests/core/modules_test.gd::test_the_engine_finds_a_module_by_its_id`
 
 Why: the Studio layer is a module the engine never names; any other
 import tool plugs in the same way (Ludovic, 2026-12-08: Studio is a module
 on top, never a dependency).
+
+### FND-055 The engine names no module: removing a module's folder leaves an engine that builds
+
+- **Given** each module found, **when** every script and scene of the
+  engine outside its folder is read, **then** none names that folder nor
+  a class declared in it.
+
+Tests: `tests/core/modules_test.gd::test_no_file_of_the_engine_outside_a_module_names_it`
+
+### FND-056 A module starts before the data is read, so what it adds is read at start too
+
+- **Given** a Studio project with one item, **when** the engine has read
+  its data, **then** the item is read, none left to its first use.
+
+Tests: `tests/studio/module_test.gd::test_a_module_is_started_before_the_data_is_read_so_its_items_are_read_too`
 
 ### FND-048 A module adds its kinds of folder, which the settings move and which cannot take an engine's
 
@@ -567,11 +591,19 @@ Tests: `tests/core/modules_test.gd::test_a_module_s_kinds_of_folder_are_added_to
 
 Tests: `tests/core/modules_test.gd::test_an_import_module_does_nothing_of_itself`
 
-## No word in the engine
+## No asset nor word in the engine
 
 ### FND-050 The engine shows no word of its own: each text is a key the game gives
 
 See TXT-001, TXT-002 and TXT-003.
+
+### FND-057 The engine holds no picture, sound or font: the game gives them
+
+- **Given** the engine's folder, **when** its files are read, **then**
+  each is a script, a scene, a shader or Godot's own, and no scene holds
+  a picture, a sound or a font.
+
+Tests: `tests/core/names_test.gd::test_the_engine_holds_no_picture_sound_or_font`
 
 ## The clock
 

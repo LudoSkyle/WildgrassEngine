@@ -12,6 +12,33 @@ func test_no_preloaded_script_of_the_engine_can_meet_a_game_s_class_name() -> vo
 	assert_array(found).is_empty()
 
 
+## No asset in the engine: no picture, sound or font, as a file or held in
+## a scene; the game gives them.
+func test_the_engine_holds_no_picture_sound_or_font() -> void:
+	var found: Array[String] = []
+	var kinds := RegEx.create_from_string(
+		(
+			'\\[(ext|sub)_resource type="'
+			+ '(\\w*Texture\\w*|AudioStream\\w*|FontFile|SystemFont|FontVariation)"'
+		)
+	)
+	for path: String in _files("res://addons/wildgrass/"):
+		if path.get_extension() not in ["gd", "tscn", "gdshader", "uid", "cfg"]:
+			found.append(path)
+		elif path.ends_with(".tscn") and kinds.search(FileAccess.get_file_as_string(path)) != null:
+			found.append(path)
+	assert_array(found).is_empty()
+
+
+static func _files(folder: String) -> Array[String]:
+	var found: Array[String] = []
+	for file in DirAccess.get_files_at(folder):
+		found.append(folder + file)
+	for sub in DirAccess.get_directories_at(folder):
+		found.append_array(_files(folder + sub + "/"))
+	return found
+
+
 static func _scripts(folder: String) -> Array[String]:
 	var found: Array[String] = []
 	for file in DirAccess.get_files_at(folder):

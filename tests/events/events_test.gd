@@ -113,6 +113,27 @@ func test_an_event_shows_its_last_page_whose_condition_holds_chosen_again_as_the
 	assert_object(event.page).is_same(third)
 
 
+func test_a_new_page_turns_its_event_only_when_its_direction_differs_from_the_one_before() -> void:
+	var event := _event(
+		Vector2i(2, 2),
+		[
+			page([], {"direction": Vector2i.LEFT}),
+			page([], {"direction": Vector2i.LEFT, "condition": "switch_2"}),
+			page([], {"direction": Vector2i.UP, "condition": "switch_3"}),
+		]
+	)
+	assert_that(event.facing).is_equal(Vector2i.LEFT)
+	event.facing = Vector2i.RIGHT
+	_world.story.set_flag(&"switch_2")
+	_advance()
+	assert_object(event.page).is_same(event.pages[1])
+	assert_that(event.facing).is_equal(Vector2i.RIGHT)
+	_world.story.set_flag(&"switch_3")
+	_advance()
+	assert_object(event.page).is_same(event.pages[2])
+	assert_that(event.facing).is_equal(Vector2i.UP)
+
+
 func test_no_page_hides_it_it_neither_blocks_nor_starts_but_stays() -> void:
 	var event := _event(Vector2i(5, 4), [page([switch_on()], {"condition": "switch_9"})])
 	assert_object(event.page).is_null()
@@ -391,6 +412,35 @@ func test_an_autorun_runs_again_until_its_page_changes_holding_the_player() -> v
 	assert_bool(_world.walkers.is_busy(_player)).is_false()
 
 
+func test_an_autorun_starts_again_each_time_its_list_ends_while_its_page_shows() -> void:
+	var wait := WgEventWait.new()
+	wait.seconds = 0.1
+	var event := _event(
+		Vector2i(2, 2),
+		[
+			page(
+				[variable(1, WgEventSetVariables.Operation.ADD, 1), wait] as Array[WgEventCommand],
+				{"trigger": WgEventPage.Trigger.AUTORUN}
+			),
+			page([], {"condition": "switch_5"}),
+		]
+	)
+	var free_frames := 0
+	for _frame in 40:
+		_advance()
+		if not _world.walkers.is_busy(_player):
+			free_frames += 1
+	assert_int(_value(1)).is_greater_equal(3)
+	assert_int(free_frames).is_equal(0)
+	_world.story.set_flag(&"switch_5")
+	_advance(20)
+	var reached := _value(1)
+	_advance(20)
+	assert_object(event.page).is_same(event.pages[1])
+	assert_int(_value(1)).is_equal(reached)
+	assert_bool(_world.walkers.is_busy(_player)).is_false()
+
+
 func test_a_parallel_list_runs_beside_and_again_and_stops_with_its_page() -> void:
 	var wait := WgEventWait.new()
 	wait.seconds = 0.1
@@ -549,6 +599,19 @@ func test_a_local_switch_belongs_to_its_event_and_erasing_hides_it() -> void:
 	assert_bool(_flag()).is_true()
 
 
+func test_an_event_erased_for_good_stays_erased_in_the_game_saved_not_in_a_new_one() -> void:
+	var event := _event(Vector2i(5, 4), [page()])
+	_world.events.erase_forever(event)
+	var saved: Variant = JSON.parse_string(JSON.stringify(_world.story.state()))
+	_world.story.reset()
+	event.erased = false
+	_world.hooks.run(&"map_built", [_world.maps.current, &""])
+	assert_bool(event.erased).is_false()
+	_world.story.restore(saved)
+	_world.hooks.run(&"map_built", [_world.maps.current, &""])
+	assert_bool(event.erased).is_true()
+
+
 func test_a_common_event_is_called_and_runs_by_itself_while_its_switch_is_on() -> void:
 	_world.sandbox.set_setting(
 		"wildgrass/paths/common_events", _world.sandbox.root + "common_events/"
@@ -581,6 +644,33 @@ func test_a_common_event_is_called_and_runs_by_itself_while_its_switch_is_on() -
 	_world.story.set_flag(&"switch_8")
 	_advance(3)
 	assert_int(_value(1)).is_equal(1)
+
+
+func test_common_event_calls_nest_100_deep_a_deeper_one_refused_and_the_list_goes_on() -> void:
+	_world.sandbox.set_setting(
+		"wildgrass/paths/common_events", _world.sandbox.root + "common_events/"
+	)
+	DirAccess.make_dir_recursive_absolute(_world.sandbox.root + "common_events")
+	var again := WgEventCallCommon.new()
+	again.common_event = 1
+	var calling := WgCommonEvent.new()
+	calling.commands = [variable(1, WgEventSetVariables.Operation.ADD, 1), again]
+	ResourceSaver.save(calling, _world.sandbox.root + "common_events/1.tres")
+	var call := WgEventCallCommon.new()
+	call.common_event = 1
+	_event(Vector2i(5, 4), [page([call, switch_on(3)] as Array[WgEventCommand])])
+	_world.walkers.interact(_player)
+	_advance(4)
+	assert_int(_value(1)).is_equal(100)
+	assert_bool(_flag(3)).is_true()
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.contains("nested deeper than 100")
+			)
+		)
+		. has_size(1)
+	)
 
 
 func test_a_command_with_no_class_yet_is_told_once_and_the_list_goes_on() -> void:

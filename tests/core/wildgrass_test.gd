@@ -163,7 +163,7 @@ func test_the_autoload_provides_every_service() -> void:
 	)
 
 
-func test_engine_ready_hooks_run_after_the_scene_is_ready_then_the_signal() -> void:
+func test_engine_ready_hooks_run_once_after_the_scene_is_ready_then_the_signal() -> void:
 	var engine := _start_engine()
 	var order: Array[String] = []
 	engine.hooks.add(&"engine_ready", &"test", func() -> void: order.append("hook"))
@@ -172,6 +172,31 @@ func test_engine_ready_hooks_run_after_the_scene_is_ready_then_the_signal() -> v
 	order.append("ready")
 	await engine.ready_for_game
 	assert_array(order).is_equal(["ready", "hook", "signal"])
+	# Once: the engine taken out of the tree and put back starts nothing again.
+	remove_child(engine)
+	add_child(engine)
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_array(order).is_equal(["ready", "hook", "signal"])
+
+
+func test_a_screen_registered_by_an_engine_ready_hook_is_read_as_the_engine_starts() -> void:
+	var engine := _start_engine()
+	var path := _sandbox.scene("probe.tscn", WgScreen)
+	engine.hooks.add(
+		&"engine_ready", &"test", func() -> void: engine.screens.register(&"probe", path)
+	)
+	add_child(engine)
+	await engine.ready_for_game
+	(
+		assert_bool(
+			(
+				(engine.screens.get(&"_requested") as Dictionary).has(path)
+				or (engine.screens.get(&"_kept") as Dictionary).has(path)
+			)
+		)
+		. is_true()
+	)
 
 
 func test_a_project_setting_replaces_a_service() -> void:
@@ -369,6 +394,7 @@ func test_the_engine_declares_exactly_its_public_classes_none_of_them_godot_ones
 			"WgEncountersConfig",
 			"WgEncountersService",
 			"WgEvent",
+			"WgEventBattleBackground",
 			"WgEventBattleMusic",
 			"WgEventBlockEnd",
 			"WgEventBreak",

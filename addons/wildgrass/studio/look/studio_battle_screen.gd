@@ -11,8 +11,11 @@
 ## ability's or an item's banner is the reference's, by its Pokémon's place;
 ## the party balls too, and the ball thrown, its item's sheet. The
 ## experience gained is the reference's screen, a run at a time
-## (`studio_battle_experience.gd`). The trainers are still the engine's
-## (step 9 goes on).
+## (`studio_battle_experience.gd`); the background the reference's
+## (`studio_battle_background.gd`); a trainer's VS the reference's
+## (`WgStudioBattleVs`). The buttons, the moves, the bars and the window
+## come and go as the reference's. Point `wildgrass/screens/battle` to its
+## scene.
 class_name WgStudioBattleScreen
 extends WgBattleScreen
 
@@ -28,6 +31,7 @@ const _Ball := preload("res://addons/wildgrass/studio/look/studio_battle_ball.gd
 const _Experience := preload("res://addons/wildgrass/studio/look/studio_battle_experience.gd")
 const _Motion := preload("res://addons/wildgrass/studio/look/studio_battle_motion.gd")
 const _Fade := preload("res://addons/wildgrass/studio/look/studio_battle_fade.gd")
+const _Background := preload("res://addons/wildgrass/studio/look/studio_battle_background.gd")
 
 ## The message window, the `message_box` skin cut by the reference's
 ## builder for it, across the bottom; its text 16 in and 10 down, two
@@ -160,7 +164,11 @@ func _on_open(args: Dictionary) -> void:
 	theme = _Look.text_theme(look)
 	_frame = _Frame.new(look, services.texts)
 	_build()
-	super._on_open(args)
+	var shown := args.duplicate()
+	shown["background"] = _Background.picture(
+		self, args.get("battle") as WgBattle, args.get("background") as Texture2D
+	)
+	super._on_open(shown)
 	# Nothing said yet: no window.
 	super._show_box(false)
 	if battle != null:
