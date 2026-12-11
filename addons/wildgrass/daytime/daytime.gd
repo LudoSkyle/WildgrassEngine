@@ -132,11 +132,18 @@ static func declare_shader_globals() -> void:
 		)
 
 
+## True while the day and night are on: always, unless the config's
+## `on_flag` names a story flag that is off.
+func is_on() -> bool:
+	var flag := config().on_flag
+	return flag.is_empty() or story == null or story.has(StringName(flag))
+
+
 ## The tint of the maps now: the moment's times the current map's shade
-## outside, white inside.
+## outside, white inside or with the day and night off.
 func map_tint() -> Color:
 	var map: WgMap = _maps.current if _maps != null else null
-	if map == null or not map.outside:
+	if map == null or not map.outside or not is_on():
 		return Color.WHITE
 	return Color.WHITE.lerp(tint() * map.shade, clampf(tint_share, 0.0, 1.0))
 
@@ -150,7 +157,9 @@ func map_tone() -> Vector4:
 ## The light of lights now: the moment's outside, 0 inside.
 func map_light() -> float:
 	var map: WgMap = _maps.current if _maps != null else null
-	return light() * clampf(tint_share, 0.0, 1.0) if map != null and map.outside else 0.0
+	if map == null or not map.outside or not is_on():
+		return 0.0
+	return light() * clampf(tint_share, 0.0, 1.0)
 
 
 ## Moves the game's own hour on by `delta` seconds of the game clock, tints
@@ -171,10 +180,13 @@ func advance(delta: float) -> void:
 
 ## Sets the story flags of moment `now` (`moment_flags`), those of the
 ## other moments cleared, and its values (`moment_values`); once a moment,
-## again after the story is restored.
+## again after the story is restored or the day and night turned on.
 func _flag_moment(now: StringName) -> void:
 	var flags: Dictionary = config().moment_flags
-	if story == null or now == _flagged:
+	if story == null or not is_on():
+		_flagged = &""
+		return
+	if now == _flagged:
 		return
 	_flagged = now
 	var on: Array = flags.get(String(now), [])
@@ -236,7 +248,7 @@ func tone(at := -1.0) -> Vector4:
 ## changes; at once on another map, a new game or a game loaded.
 func _tone_toward(delta: float) -> void:
 	var map: WgMap = _maps.current if _maps != null else null
-	var target := tone() if map != null and map.outside else Vector4.ZERO
+	var target := tone() if map != null and map.outside and is_on() else Vector4.ZERO
 	if _tone_at_once or map != _toned_map:
 		_tone_at_once = false
 		_toned_map = map

@@ -41,6 +41,7 @@ This page covers day and night: the hour of the game, the moments of the day, th
 | `minutes_per_second` | `1` | game minutes for each second of play (`game`) |
 | `moments` | below | moment → `{"tint": …, "light": …}`: a colour (`"#rrggbb"`), and the lights' strength, 0 to 1 |
 | `keys` | below | the day as marks `[hour, moment]`, in order; two marks of one moment make a plateau |
+| `on_flag` | empty | a story flag that turns the day and night on: while it is off, no tint, no tone, no light, and the moments' flags and values stay as they are; empty: always on |
 | `moment_flags` | none | moment → the story flags on during it; the other moments' flags are cleared |
 | `moment_values` | none | moment → the story values set as it starts (`{"night": {"light_level": 0}}`) |
 | `tone_sets` | none | name → a set of tones (below) |

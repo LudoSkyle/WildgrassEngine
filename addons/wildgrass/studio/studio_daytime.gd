@@ -4,13 +4,16 @@
 ## on it.
 extends RefCounted
 
-## The reference's switches of the moments of the day (feature 31): 10 the
-## day and night on, 11 day, 12 night, 13 morning, 14 evening.
+## The reference's switch of the day and night on, the game's own: off, no
+## tone, the moments' switches and variable left as they are.
+const ON_FLAG := "switch_10"
+## Its switches of the moments of the day (feature 31): 11 day, 12 night,
+## 13 morning, 14 evening.
 const MOMENT_FLAGS := {
-	"day": ["switch_10", "switch_11"],
-	"night": ["switch_10", "switch_12"],
-	"dawn": ["switch_10", "switch_13"],
-	"dusk": ["switch_10", "switch_14"],
+	"day": ["switch_11"],
+	"night": ["switch_12"],
+	"dawn": ["switch_13"],
+	"dusk": ["switch_14"],
 }
 ## Its variable of the moment, 17: 0 night, 1 evening, 2 morning, 3 day.
 const MOMENT_VALUES := {
@@ -92,6 +95,7 @@ const NEW_GAME_SET := "default"
 ## untinted (its tones do the work), its six sets.
 static func config() -> Dictionary:
 	return {
+		"on_flag": ON_FLAG,
 		"moment_flags": MOMENT_FLAGS.duplicate(true),
 		"moment_values": MOMENT_VALUES.duplicate(true),
 		"moments":

@@ -97,6 +97,20 @@ A story restored, by a new game or a load, gets them again.
 Tests: `tests/daytime/daytime_test.gd::test_each_moment_sets_its_story_flags_and_clears_the_others`,
 `tests/daytime/tone_sets_test.gd::test_a_set_s_own_marks_give_the_moments_and_each_moment_its_values`
 
+### TIM-052 A story flag may turn the day and night on and off
+
+The config's `on_flag`: while it is off, the maps are neither tinted nor
+toned, the lights are off, and the moments' flags and values are left as
+they are; on again, the moment's are set at once. Empty, the default:
+always on.
+
+- **Given** `on_flag` `lit` off and a map outside at night, **when** the
+  day goes on, **then** no tint, no light, the night's flag not set;
+  `lit` on, **then** the night's tint, its light and its flag.
+
+Tests: `tests/daytime/outside_test.gd::test_with_its_on_flag_off_the_day_and_night_tint_nothing_and_set_no_flag`,
+`tests/studio/daytime_test.gd::test_the_switches_and_variable_17_follow_the_moment_while_switch_10_is_on`
+
 ### TIM-010 A wrong daytime config is corrected, each fault named
 
 A tint may be written `"#rrggbb"` or as numbers. A mark out of order, or
@@ -246,13 +260,25 @@ has its own.
 Tests: `tests/studio/daytime_test.gd::test_a_new_game_takes_the_default_set_its_five_tones_at_the_reference_s_hours`,
 `tests/studio/data_import_test.gd::test_the_moments_switches_as_the_reference_s_unless_the_game_has_its_own`
 
-### TIM-024 Its switches and its variable 17 follow the moment
+### TIM-024 While its switch 10 is on, its switches and its variable 17 follow the moment
 
-- **Given** Studio's day, **when** it is 3:00, 8:00, noon and 20:00,
-  **then** variable 17 is 0, 2, 3 and 1, switch 10 on each time, and
-  only switch 12, 13, 11 and 14 of the moments' four on.
+Switch 10 is the game's own: off, no tone, and switches 11 to 14 and
+variable 17 stay as they are (TIM-052).
 
-Tests: `tests/studio/daytime_test.gd::test_the_switches_and_variable_17_follow_the_moment`
+- **Given** Studio's day and switch 10 off, **when** it is 3:00, **then**
+  no tone and nothing set.
+- **Given** switch 10 on, **when** it is 3:00, 8:00, noon and 20:00,
+  **then** variable 17 is 0, 2, 3 and 1, and only switch 12, 13, 11 and
+  14 of the moments' four on; switch 10 stays on.
+- **Given** switch 10 turned off at dusk, **when** the night comes,
+  **then** the tone goes, switch 14 and variable 17's 1 stay; on again,
+  the night's at once.
+
+Tests: `tests/studio/daytime_test.gd::test_the_switches_and_variable_17_follow_the_moment_while_switch_10_is_on`,
+`tests/studio/data_import_test.gd::test_the_moments_switches_as_the_reference_s_unless_the_game_has_its_own`
+
+Why: as the reference's, whose switch 10 turns its day and night on: a
+game turns it off in a cave or a scene, and turns it on at its start.
 
 ### TIM-025 Its seasons' sets have their own hours; winter a tone each hour
 
