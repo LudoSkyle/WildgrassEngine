@@ -12,6 +12,8 @@ var _world: World
 var _sheet: Texture2D
 var _egg_icon: Texture2D
 var _names := Translation.new()
+## The keys taken with their own sound (not quietly), in order.
+var _loud: Array[String] = []
 
 
 class Sounds:
@@ -93,6 +95,13 @@ func before_test() -> void:
 	_item(&"potion", "Potion", &"medicine", true)
 	_item(&"oran_berry", "Oran Berry", &"berries", true)
 	_item(&"bell", "Bell", &"key_items", false).consumed = false
+	_loud.clear()
+	var loud := _loud
+	_world.screens.input_taken.connect(
+		func(event: InputEvent) -> void:
+			if not event.has_meta(&"quiet") and event is InputEventAction:
+				loud.append(str((event as InputEventAction).action))
+	)
 
 
 func after_test() -> void:
@@ -366,10 +375,12 @@ func test_without_a_cancel_choice_the_cancel_key_answers_and_nothing_to_offer_bu
 	_world.logger.logged.connect(
 		func(_level: int, _channel: StringName, message: String) -> void: logged.append(message)
 	)
+	_loud.clear()
 	_press("ui_accept")
 	await _settle()
 	assert_bool(_world.dialogue.is_open()).is_false()
-	assert_array(sounds.played).is_equal([&"buzzer"])
+	# The buzzer alone: the key taken quietly.
+	assert_array([sounds.played, _loud]).is_equal([[&"buzzer"], []])
 	assert_array(logged).is_empty()
 	assert_object(_world.screens.top()).is_same(screen)
 
@@ -436,7 +447,10 @@ func test_move_swaps_two_pokemon_cancel_lets_go_and_on_itself_nothing() -> void:
 	await _choose(0)
 	assert_str(_prompt(screen)).is_equal("Move to where?")
 	assert_bool(_place(screen, 0).picked).is_true()
+	# On itself: the buzzer alone, the key taken quietly.
+	_loud.clear()
 	_press("ui_accept")
+	assert_array(_loud).is_empty()
 	assert_int(_world.party.size()).is_equal(3)
 	assert_str(_world.party.at(0).species).is_equal("pichu")
 	_press("ui_right")
@@ -481,7 +495,10 @@ func test_held_items_move_between_two_pokemon_one_holding_none_not_picked() -> v
 	assert_bool((_place(screen, 0).get_node("Item") as CanvasItem).visible).is_true()
 	assert_str(_text(_place(screen, 0), "Item")).is_equal("Potion")
 	_press("ui_right")
+	# Holding none: refused, the buzzer alone.
+	_loud.clear()
 	_press("ui_accept")
+	assert_array(_loud).is_empty()
 	assert_int(screen.step).is_equal(WgPartyScreen.Step.ITEM_WHICH)
 	_press("ui_left")
 	_press("ui_accept")
@@ -621,9 +638,11 @@ func test_choose_without_leave_keeps_cancel_from_closing() -> void:
 	var answer := []
 	_choosing({"leave": false}, answer)
 	await _settle()
+	_loud.clear()
 	_press("ui_cancel")
 	await _settle()
-	assert_array(answer).is_empty()
+	# The buzzer alone, not the cancel sound with it.
+	assert_array([answer, _loud]).is_equal([[], []])
 	await _choose(0)
 	assert_array(answer).is_equal([0])
 
