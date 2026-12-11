@@ -667,6 +667,15 @@ Tests: `tests/studio/options_look_test.gd::test_cancel_closes_without_a_sound_an
 
 ## Saving and loading
 
+### SSC-111 Cancel plays the decision sound on the save and load screens
+
+As the reference; the engine's own screens play the cancel sound.
+
+- **Given** the save screen, then the load screen, **when** cancel is
+  pressed, **then** each closes with the confirm sound alone.
+
+Tests: `tests/studio/save_look_test.gd::test_cancel_plays_the_decision_sound_on_the_save_and_load_screens`
+
 ### SSC-064 A game's card stands in the middle as the reference draws it
 
 A free file is a "New game" card.
@@ -1603,6 +1612,8 @@ bars show the levels and experience reached.
   gain's.
 - **Given** a battle won, **then** the screen's line, no gain's line, no
   level's screen, the move learnt.
+- **Given** a trainer's first Pokémon knocked out, **then** after the
+  screen his next one sent out with his words, the battle won.
 
 Tests: `tests/studio/battle_experience_look_test.gd::test_its_numbers_as_the_reference_counts_them`,
 `tests/studio/battle_experience_look_test.gd::test_a_run_s_steps_up_to_each_level_its_gains_summed`,
@@ -1614,6 +1625,7 @@ Tests: `tests/studio/battle_experience_look_test.gd::test_its_numbers_as_the_ref
 `tests/studio/battle_experience_look_test.gd::test_a_gain_alone_is_said_once_on_its_screen`,
 `tests/studio/battle_experience_look_test.gd::test_a_level_reached_last_leaves_no_arrow`,
 `tests/studio/battle_experience_look_test.gd::test_a_battle_won_shows_its_screen_not_each_gain_s_line_nor_the_level_up_screen`,
+`tests/studio/battle_experience_look_test.gd::test_a_trainer_s_next_pokemon_sent_out_after_its_screen`,
 `tests/studio/battle_look_test.gd::test_the_importer_copies_the_battle_screen_s_pictures`
 
 Why: As the reference's. The engine's look keeps each gain's line and

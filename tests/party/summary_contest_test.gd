@@ -251,6 +251,25 @@ func test_no_ribbon_says_so_and_confirm_buzzes_without_the_key_s_sound() -> void
 	)
 
 
+func test_cancel_sounds_once_on_the_moves_and_the_ribbons_pages() -> void:
+	var screen := _open(_made({"moves": [&"cut", &"growl"], "ribbons": [&"effort"]}))
+	_on(screen, &"moves")
+	_press("ui_accept")
+	_press("ui_accept")
+	# Lets the move go, then stops picking: the key's sound once each, the
+	# screen playing none of its own.
+	var sounded := _sounded[0]
+	_press("ui_cancel")
+	assert_array([screen.picking, screen.move_held, _sounded[0]]).is_equal([true, -1, sounded + 1])
+	_press("ui_cancel")
+	assert_array([screen.picking, _sounded[0]]).is_equal([false, sounded + 2])
+	_on(screen, &"ribbons")
+	_press("ui_accept")
+	sounded = _sounded[0]
+	_press("ui_cancel")
+	assert_array([screen.picking_ribbon, _sounded[0], _played]).is_equal([false, sounded + 1, []])
+
+
 func test_the_ribbons_show_twelve_at_a_time_and_confirm_picks_the_first() -> void:
 	var pichu := _made({"ribbons": _ribbons(13)})
 	pichu.title_ribbon = &"champion"

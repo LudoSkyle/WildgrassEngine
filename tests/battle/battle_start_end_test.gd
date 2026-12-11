@@ -19,8 +19,22 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	# The handler keeps the battles it was given: let them go.
+	_world.hooks.remove(&"blacked_out", &"test")
 	_world.root.free()
 	_world.cleanup()
+
+
+## What the `blacked_out` hook is given, each time: [the battle, the map
+## shown then].
+func _blacked_out() -> Array:
+	var blacked := []
+	_world.hooks.add(
+		&"blacked_out",
+		&"test",
+		func(battle: WgBattle) -> void: blacked.append([battle, _world.maps.current_id])
+	)
+	return blacked
 
 
 func test_a_foe_knocked_out_counts_as_seen_defeated_and_beaten() -> void:
@@ -44,10 +58,13 @@ func test_the_music_an_event_chose_plays_instead() -> void:
 
 
 func test_lost_its_words_then_the_party_healed_where_it_stands() -> void:
+	var blacked := _blacked_out()
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 5)])
 	_world.inputs.assign(["ui_accept", "ui_accept"])
 	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 100))
 	assert_str(await _world.play(battle)).is_equal("lost")
+	# The `blacked_out` hook, once, with the battle.
+	assert_array(blacked).is_equal([[battle, &""]])
 	assert_array(_world.heard.slice(-3)).is_equal(
 		[
 			"Red has no more Pokémon that can fight!",
@@ -131,6 +148,7 @@ func _return_point() -> WgWalker:
 
 func test_a_defeat_sends_the_player_to_the_return_point_list_stopped_common_event_wanted() -> void:
 	var player := await _return_point()
+	var blacked := _blacked_out()
 	assert_dict(_world.battles.return_point()).is_equal({"map": &"town", "cell": Vector2i(5, 6)})
 	_world.bag.add_money(500)
 	# The list that started the battle.
@@ -150,6 +168,9 @@ func test_a_defeat_sends_the_player_to_the_return_point_list_stopped_common_even
 	)
 	assert_int(_world.bag.money).is_equal(460)
 	assert_str(_world.maps.current_id).is_equal("town")
+	# The hook ran on the map the player lost on, before it was sent back.
+	assert_int(blacked.size()).is_equal(1)
+	assert_str(blacked[0][1]).is_equal("field")
 	assert_array([player.cell, player.facing]).is_equal([Vector2i(5, 6), Vector2i.UP])
 	assert_bool(_world.events.main.is_running()).is_false()
 	assert_bool(_world.events.commons.is_common_wanted()).is_true()
@@ -347,8 +368,10 @@ func test_a_battle_that_may_be_lost_leaves_the_party_as_it_is() -> void:
 	_world.inputs.assign(["ui_accept", "ui_accept"])
 	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 100))
 	battle.setup.can_lose = true
+	var blacked := _blacked_out()
 	assert_str(await _world.play(battle)).is_equal("lost")
 	assert_bool(_world.heard.has("Red blacked out!")).is_false()
+	assert_array(blacked).is_empty()
 	assert_int(_world.party.at(0).hp).is_equal(0)
 
 

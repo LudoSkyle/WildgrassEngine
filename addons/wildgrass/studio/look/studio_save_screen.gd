@@ -89,6 +89,10 @@ func _on_input(event: InputEvent) -> bool:
 	if dialogue.is_action(event, "confirm"):
 		_choose(cards.selected())
 	elif dialogue.is_action(event, "cancel"):
+		# The reference's decision sound, not the cancel one.
+		take_quietly()
+		if services.audio != null:
+			services.audio.play(&"confirm")
 		_choose(0)
 	elif dialogue.is_action(event, "left") or dialogue.is_action(event, "right"):
 		if not save.config().save_anywhere:

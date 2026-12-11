@@ -16,6 +16,17 @@ speaking (`WgTalk`), is on [Moving](moving.md).
 
 Tests: `tests/dialogue/message_test.gd::test_text_is_written_letter_by_letter_then_the_key_shows_it_all_then_ends_it`
 
+### MSG-081 `advanced` tells each key that takes the text on
+
+From a `[wait]`, from a page written, from the end; never for a key that
+only hurries the writing.
+
+- **Given** "one[wait] two" then two more lines, **when** the key hurries
+  it, then takes it on three times, **then** `advanced` is told 0, 1, 2,
+  then 3 times as the message ends.
+
+Tests: `tests/dialogue/message_test.gd::test_advanced_tells_each_key_that_takes_the_text_on_not_one_that_hurries_it`
+
 ### MSG-002 The box stays open between two messages and closes at the end of the frame after the last
 
 `await say(a)` then `await say(b)` never makes it flicker: it opens once
@@ -239,15 +250,22 @@ Tests: `tests/dialogue/message_extras_test.gd::test_a_message_holding_a_narratin
 
 ### MSG-023 The next message's options add up, win over its own and go with it
 
-A question takes them too.
+A question takes them too. They are kept through a warp; a battle drops
+them, its messages its own, as the reference's battle has its own message
+window.
 
 - **Given** `next_message({"style": "sign"})` then
   `next_message({"speaker_style": "gold"})`, **when** a message of style
   "own" is said, **then** it has the sign's frame and the gold speaker;
   the message after has the default ones.
 
+- **Given** a sign's frame for the next message, **when** a warp comes
+  first, **then** the message after it has the sign's frame; when a
+  battle comes first, the default one.
+
 Tests: `tests/dialogue/next_message_test.gd::test_the_next_message_s_options_add_up_win_over_its_own_and_go_with_it`,
-`tests/dialogue/next_message_test.gd::test_a_question_takes_the_next_options_and_still_waits_for_its_answer`
+`tests/dialogue/next_message_test.gd::test_a_question_takes_the_next_options_and_still_waits_for_its_answer`,
+`tests/dialogue/next_message_test.gd::test_the_next_options_are_kept_through_a_warp_and_dropped_by_a_battle`
 
 ### MSG-024 A skipped message goes on once written, without the key or its arrow
 

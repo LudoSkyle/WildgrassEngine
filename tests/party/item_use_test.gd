@@ -371,10 +371,12 @@ func _notes(screen: WgPartyScreen) -> Array:
 	)
 
 
-func test_the_bag_s_use_opens_the_party_says_who_it_helps_and_uses_it_up() -> void:
+func test_the_bag_s_use_opens_the_party_says_who_it_helps_an_egg_unable_and_uses_it_up() -> void:
 	var pichu := _make(&"pichu")
 	var eevee := _make(&"eevee")
 	eevee.hp = 1
+	var egg := _make(&"pichu", {"steps_left": 10})
+	egg.hp = 1
 	_world.bag.add(&"potion", 2)
 	assert_bool(_world.bag.can_use(&"potion")).is_true()
 	var got := []
@@ -383,7 +385,8 @@ func test_the_bag_s_use_opens_the_party_says_who_it_helps_and_uses_it_up() -> vo
 	var screen := _party_screen()
 	assert_str(screen.mode).is_equal("use")
 	assert_str((screen.get_node("Prompt") as Label).text).is_equal("Use on which Pokémon?")
-	assert_array(_notes(screen)).is_equal(["UNABLE!", "ABLE!"])
+	# An egg's place answers too: Unable.
+	assert_array(_notes(screen)).is_equal(["UNABLE!", "ABLE!", "UNABLE!"])
 	# One it can't help: said, and the screen stays.
 	_press("ui_accept")
 	_write()
@@ -731,6 +734,45 @@ func test_the_party_says_who_a_stone_works_on_and_stays_while_one_is_left() -> v
 	_press("ui_cancel")
 	await _settle()
 	assert_array([got, _world.bag.count(&"thunder_stone")]).is_equal([[true], 1])
+
+
+func test_the_party_stays_after_a_rare_candy_while_the_bag_holds_one_more() -> void:
+	_world.screens.register(&"level_up", "res://addons/wildgrass/party/level_up_screen.tscn")
+	var pichu := _make(&"pichu")
+	_world.bag.add(&"rare_candy", 2)
+	var got := []
+	_using(&"rare_candy", got)
+	await _settle()
+	var screen := _party_screen()
+	assert_array(_notes(screen)).is_equal(["ABLE!"])
+	await _take_candy(func() -> bool: return pichu.level == 11)
+	assert_object(_party_screen()).is_same(screen)
+	assert_array([_notes(screen), pichu.level, got]).is_equal([["ABLE!"], 11, []])
+	# The last one: the screen closes.
+	await _take_candy(func() -> bool: return not got.is_empty())
+	assert_bool(is_instance_valid(screen)).is_false()
+	assert_array([got, pichu.level, _world.bag.count(&"rare_candy")]).is_equal([[true], 12, 0])
+
+
+## Takes one Rare Candy on the place under the cursor, through the party
+## screen: one asked for, every message and stats window read, until `done`.
+func _take_candy(done: Callable) -> void:
+	_press("ui_accept")
+	# 30 seconds by the clock at most, however busy the machine.
+	var deadline := Time.get_ticks_msec() + 30_000
+	while Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+		if _world.screens.top() is WgLevelUpScreen:
+			_press("ui_accept")
+			continue
+		var box := _world.dialogue.box
+		if _world.dialogue.is_open() and box != null and box.state != WgMessageBox.State.IDLE:
+			_write()
+			_press("ui_accept")
+			continue
+		if done.call() and not _world.dialogue.is_open():
+			break
+	await _settle()
 
 
 ## Uses `id` on `pokemon` through its use, answering how many with `ups`

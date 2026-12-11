@@ -55,10 +55,15 @@ func _process(delta: float) -> void:
 		cards.advance(delta)
 
 
-## Keys wait while the cards slide.
+## Keys wait while the cards slide. Cancel plays the reference's decision
+## sound, not the cancel one.
 func _on_input(event: InputEvent) -> bool:
 	if cards != null and cards.is_moving():
 		return true
+	if dialogue.is_action(event, "cancel") and not _busy:
+		take_quietly()
+		if services.audio != null:
+			services.audio.play(&"confirm")
 	return super._on_input(event)
 
 
