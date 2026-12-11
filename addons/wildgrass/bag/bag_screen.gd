@@ -499,8 +499,10 @@ func _act() -> void:
 		if item.holdable if mode == &"hold" else item.data.has("berry"):
 			result = id
 			close()
-		elif audio != null:
-			audio.play(&"buzzer")
+		else:
+			take_quietly()
+			if audio != null:
+				audio.play(&"buzzer")
 		return
 	if mode == &"sell":
 		_busy = true
@@ -751,6 +753,7 @@ func _sell(id: StringName, item: WgItem) -> void:
 		return
 	var most := shops.most_sold(id)
 	if most <= 0:
+		take_quietly()
 		if audio != null:
 			audio.play(&"buzzer")
 		return

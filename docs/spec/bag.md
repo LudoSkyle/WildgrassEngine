@@ -65,7 +65,9 @@ Tests: `tests/bag/bag_test.gd::test_items_are_added_and_removed_all_or_nothing`,
 
 ### BAG-006 A pocket lists its items in the order received; sorted by number, by their positions
 
-Ties keep the order they had; the order changes as items come and go.
+Ties keep the order they had; the order changes as items come and go. An
+item of a pocket the config lacks is held, counted, and shown in no pocket
+nor found by a search, as the reference's Letters.
 
 - **Given** a Potion (position 2), a Poké Ball, an Antidote and a Super
   Potion (both 1) received in that order, **when** Medicine is read,
@@ -73,6 +75,7 @@ Ties keep the order they had; the order changes as items come and go.
   Super Potion, Potion.
 
 Tests: `tests/bag/bag_test.gd::test_a_pocket_lists_its_items_in_the_order_received_or_by_position`,
+`tests/bag/bag_test.gd::test_an_item_of_a_pocket_the_config_lacks_is_held_and_shown_in_none`,
 `tests/bag/bag_test.gd::test_ties_keep_the_order_received_in_a_long_pocket`,
 `tests/bag/bag_test.gd::test_a_pocket_s_items_follow_what_is_added_tossed_and_sorted`
 
@@ -202,10 +205,15 @@ Tests: `tests/bag/give_take_test.gd::test_an_item_of_a_reveal_pocket_shows_while
 
 ### BAG-016 A visible item ball blocks its cell; an invisible one shows nothing and blocks nothing
 
+An invisible one is found by facing it, as a visible one.
+
 - **Given** a ball on the cell ahead, **when** the player steps, **then**
   it cannot; made invisible, it is hidden and the step is free.
+- **Given** an invisible ball of a Potion ahead, **when** the player
+  interacts, **then** "Found Potion!" and the Potion is in the bag.
 
-Tests: `tests/bag/item_ball_test.gd::test_a_visible_ball_blocks_its_cell_and_an_invisible_one_does_not`
+Tests: `tests/bag/item_ball_test.gd::test_a_visible_ball_blocks_its_cell_and_an_invisible_one_does_not`,
+`tests/bag/item_ball_test.gd::test_an_invisible_ball_is_found_by_facing_it`
 
 ### BAG-017 Taken, a ball's item goes in the bag, its text names it, and the ball is gone for good
 
@@ -252,7 +260,8 @@ Pokémon, nothing is used.
 
 Tests: `tests/party/item_use_test.gd::test_the_bag_s_use_opens_the_party_says_who_it_helps_an_egg_unable_and_uses_it_up`,
 `tests/party/item_use_test.gd::test_cancelled_nothing_is_used_and_with_no_pokemon_it_says_so`,
-`tests/party/item_use_test.gd::test_an_ev_item_takes_from_the_bag_as_many_as_used`
+`tests/party/item_use_test.gd::test_an_ev_item_takes_from_the_bag_as_many_as_used`,
+`tests/party/item_use_test.gd::test_an_ev_item_stops_at_its_stat_s_max_ev`
 
 ### BAG-020 A `heal` item restores HP and cures its statuses; only one that revives works on a fainted Pokémon
 
@@ -285,8 +294,8 @@ Tests: `tests/party/item_use_test.gd::test_a_move_is_chosen_on_the_summary_one_i
 
 ### BAG-022 An EV item asks how many, at most those that still change something
 
-Never past the `pokemon` config's `max_ev_total`, nor below 0; one enough
-is used without asking.
+Never past the `pokemon` config's `max_ev_total`, nor past `max_ev` for
+its stat, nor below 0; one enough is used without asking.
 
 - **Given** `max_ev_total` 50, Pichu's HP at 25 EVs and 5 Proteins,
   **when** a Protein is used, **then** "How many Proteins would you like to
@@ -433,8 +442,8 @@ Tests: `tests/party/party_screen_test.gd::test_the_bag_s_give_opens_the_party_to
 ### BAG-033 A game may open the bag to choose an item: the `hold` mode, a holdable one; the `plant` mode, a berry
 
 The `pockets` asked are shown (one the config lacks is logged); confirm on
-another item does nothing; cancel closes with none. The item chosen stays
-in the bag.
+another item plays the buzzer alone; cancel closes with none. The item
+chosen stays in the bag.
 
 - **Given** the `hold` mode on Key Items and Medicine, **when** confirm on
   the Bell, then on a holdable Antidote, **then** the bag stays open, then
@@ -445,6 +454,9 @@ in the bag.
 Tests: `tests/bag/bag_screen_actions_test.gd::test_the_hold_mode_shows_the_pockets_asked_and_closes_with_an_item_a_pokemon_can_hold`,
 `tests/bag/bag_screen_actions_test.gd::test_the_hold_mode_cancelled_closes_with_no_item`,
 `tests/berries/berries_test.gd::test_the_bag_s_plant_mode_gives_back_a_berry_only`
+
+Why: Better than the reference: its plant mode takes any item under the
+cursor, and planting it then does nothing.
 
 ### BAG-034 The info key shows or hides the description; the bag keeps the choice
 
@@ -531,7 +543,8 @@ Why: the reference offers it in Favourites, where it does nothing.
 
 Letters are matched as they are; a letter that would leave nothing found
 stands for any; 25 letters at most; a key held types once, Backspace goes
-on. Shift alone neither types nor cancels.
+on. A modifier alone (Shift, Ctrl, Alt, Meta, Caps Lock) neither types
+nor cancels.
 
 - **Given** Potion, Super Potion, Élixir, **when** "pot" is typed, **then**
   Potion, Super Potion; "eli", Élixir.
@@ -540,7 +553,7 @@ on. Shift alone neither types nor cancels.
 
 Tests: `tests/bag/bag_screen_sort_test.gd::test_search_lists_what_the_letters_typed_find`,
 `tests/bag/bag_screen_sort_test.gd::test_a_letter_that_finds_nothing_stands_for_any_and_a_key_held_types_once`,
-`tests/bag/bag_screen_sort_test.gd::test_shift_types_an_upper_case_letter_even_when_it_cancels`,
+`tests/bag/bag_screen_sort_test.gd::test_a_modifier_alone_neither_types_nor_cancels_shift_types_an_upper_case_letter`,
 `tests/bag/bag_test.gd::test_find_reads_the_names_as_shown_accents_and_case_aside`,
 `tests/bag/bag_test.gd::test_find_reads_the_names_again_in_another_language`
 
@@ -637,14 +650,14 @@ Tests: `tests/bag/shortcuts_screen_test.gd::test_the_shortcuts_key_shows_the_fou
 
 ### BAG-045 The shortcuts open as the menu does, and not without `register`
 
-Not while the menu is shut, a screen is open or `bag_locked` is set; an
-empty action opens nothing and logs nothing. Cancel or the shortcuts key
-closes it without opening it again.
+Not while the menu is shut, a warp runs, a screen is open or `bag_locked`
+is set; an empty action opens nothing and logs nothing. Cancel or the
+shortcuts key closes it without opening it again.
 
 - **Given** `bag_locked`, **when** the shortcuts key is pressed, **then**
   nothing opens.
 
-Tests: `tests/bag/shortcuts_screen_test.gd::test_it_does_not_open_while_the_menu_is_shut_a_screen_is_open_or_the_bag_locked`,
+Tests: `tests/bag/shortcuts_screen_test.gd::test_it_does_not_open_while_the_menu_is_shut_a_warp_runs_a_screen_is_open_or_the_bag_locked`,
 `tests/bag/shortcuts_screen_test.gd::test_a_bag_that_does_not_register_has_no_shortcuts`,
 `tests/bag/shortcuts_screen_test.gd::test_an_empty_shortcuts_action_is_no_key_and_logs_nothing`,
 `tests/bag/shortcuts_screen_test.gd::test_cancel_or_the_shortcuts_key_closes_it_without_opening_it_again`
@@ -691,8 +704,12 @@ The `daytime` config's `source`: `game` (paused with the game) or `real`.
 
 - **Given** `source` `game`, **when** the game runs 30 minutes, **then**
   30 minutes are counted; `real`, the clock's minutes.
+- **Given** `real` and an Oran Berry (16 hours) planted 4 hours ago by the
+  clock, the game shut since, **when** it is loaded, **then** it is at
+  its second stage.
 
-Tests: `tests/berries/berries_test.gd::test_minutes_follow_the_game_s_own_time_or_the_player_s_clock`
+Tests: `tests/berries/berries_test.gd::test_minutes_follow_the_game_s_own_time_or_the_player_s_clock`,
+`tests/berries/berries_test.gd::test_with_the_player_s_clock_a_tree_grows_while_the_game_is_shut`
 
 Why: the reference counts only the minutes the game runs; the player's
 clock goes on while the game is shut, as in the main games.

@@ -721,17 +721,27 @@ func test_a_game_started_or_loaded_keeps_no_list_nor_route_of_the_one_before() -
 	var event := _event(
 		Vector2i(5, 4), [page([moving, loop, at(wait, 1), at(WgEventRepeat.new(), 0)])]
 	)
-	_world.walkers.interact(_player)
-	_advance(3)
-	assert_bool(_world.events.main.is_running()).is_true()
-	assert_bool(_world.events.routes.any_forced_route()).is_true()
-	_world.events.stop_all()
-	assert_bool(_world.events.main.is_running()).is_false()
-	assert_bool(_world.events.routes.any_forced_route()).is_false()
-	assert_bool(_world.walkers.is_scripted(event)).is_false()
-	assert_bool(event.is_locked()).is_false()
-	assert_bool(_world.walkers.is_busy(_player)).is_false()
-	assert_dict(_world.events.lists.state()).is_empty()
+	# A game saved; its map, built here with no id, left out of the file.
+	_world.save.write(1)
+	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_world.save.path_of(1)))
+	(file["parts"] as Dictionary).erase("map")
+	FileAccess.open(_world.save.path_of(1), FileAccess.WRITE).store_string(JSON.stringify(file))
+	# A new game, then a game loaded: each stops them.
+	for loading: bool in [false, true]:
+		_world.walkers.interact(_player)
+		_advance(3)
+		assert_bool(_world.events.main.is_running()).is_true()
+		assert_bool(_world.events.routes.any_forced_route()).is_true()
+		if loading:
+			assert_bool(await _world.save.load_game(1)).is_true()
+		else:
+			_world.save.new_game(2)
+		assert_bool(_world.events.main.is_running()).is_false()
+		assert_bool(_world.events.routes.any_forced_route()).is_false()
+		assert_bool(_world.walkers.is_scripted(event)).is_false()
+		assert_bool(event.is_locked()).is_false()
+		assert_bool(_world.walkers.is_busy(_player)).is_false()
+		assert_dict(_world.events.lists.state()).is_empty()
 
 
 func test_a_game_loaded_ends_every_route_though_a_walker_with_one_was_freed() -> void:

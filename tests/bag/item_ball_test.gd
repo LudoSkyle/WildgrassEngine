@@ -69,6 +69,15 @@ func test_a_visible_ball_blocks_its_cell_and_an_invisible_one_does_not() -> void
 	assert_bool(_player.can_step(Vector2i.UP)).is_true()
 
 
+func test_an_invisible_ball_is_found_by_facing_it() -> void:
+	_field()
+	_ball(Vector2i(5, 4), 1, true)
+	_interact()
+	assert_int(_world.bag.count(&"potion")).is_equal(1)
+	assert_str(_world.dialogue.box.shown_text()).is_equal("Found Potion!")
+	await _close()
+
+
 func test_what_blocks_covers_its_cells_on_its_level_and_never_from_inside_a_walker() -> void:
 	_field()
 	var stand := WgInteractable.new()

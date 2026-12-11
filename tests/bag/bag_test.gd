@@ -72,6 +72,16 @@ func test_a_pocket_lists_its_items_in_the_order_received_or_by_position() -> voi
 	assert_array(bag.items(&"balls")).is_equal([&"poke_ball"])
 
 
+func test_an_item_of_a_pocket_the_config_lacks_is_held_and_shown_in_none() -> void:
+	var letter := _item(&"letter", &"letters", 0)
+	letter.name = "Letter"
+	assert_bool(_world.bag.add(&"letter")).is_true()
+	assert_array([_world.bag.has(&"letter"), _world.bag.count(&"letter")]).is_equal([true, 1])
+	for entry: Dictionary in _world.bag.config().pockets:
+		assert_array(_world.bag.items(StringName(entry["id"]))).not_contains([&"letter"])
+	assert_array(_world.bag.find(PackedStringArray(["l"]))).not_contains([&"letter"])
+
+
 func test_ties_keep_the_order_received_in_a_long_pocket() -> void:
 	var received: Array[StringName] = []
 	for index in 20:

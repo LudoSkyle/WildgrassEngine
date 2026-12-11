@@ -181,6 +181,13 @@ func test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_tol
 			order.append("late"),
 		func() -> void: pass
 	)
+	# Added after it: restored after it, once it is done.
+	_world.save.add_part(
+		&"after",
+		func() -> Dictionary: return {"x": 1},
+		func(_state: Dictionary) -> void: order.append("after"),
+		func() -> void: pass
+	)
 	_world.hooks.add(
 		&"game_loaded", &"test", func(slot: int) -> void: order.append("loaded %d" % slot)
 	)
@@ -192,7 +199,7 @@ func test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_tol
 	assert_array(order).is_empty()
 	restored_late.emit()
 	assert_bool(done[0]).is_true()
-	assert_array(order).is_equal(["late", "loaded 1"])
+	assert_array(order).is_equal(["late", "after", "loaded 1"])
 	assert_bool(_world.save.add_part(&"bag", Callable(), Callable(), Callable())).is_false()
 	assert_array(_world.save.part_names()).is_equal(
 		[
@@ -217,7 +224,8 @@ func test_parts_are_restored_in_order_a_coroutine_awaited_before_the_game_is_tol
 			&"audio",
 			&"lists",
 			&"messages",
-			&"late"
+			&"late",
+			&"after"
 		]
 	)
 	assert_array(_world.logged).is_equal(["ERROR a part 'bag' is already added"])
@@ -266,6 +274,11 @@ func test_an_older_game_is_upgraded_and_a_newer_or_broken_one_refused() -> void:
 	assert_bool(_world.story.has(&"later")).is_false()
 	assert_int(_world.save.slot).is_equal(1)
 	assert_that(_world.save.summary(3)).is_equal({"damaged": true})
+	# The broken file is left as it is.
+	(
+		assert_array([FileAccess.get_file_as_string(_world.save.path_of(3)), _world.save.has(3)])
+		. is_equal(["{ not json", true])
+	)
 	(
 		assert_array(_world.logged)
 		. is_equal(
@@ -276,6 +289,24 @@ func test_an_older_game_is_upgraded_and_a_newer_or_broken_one_refused() -> void:
 			]
 		)
 	)
+
+
+func test_the_file_keeps_the_game_s_version_given_to_the_upgrade() -> void:
+	var before: Variant = ProjectSettings.get_setting("application/config/version", "")
+	ProjectSettings.set_setting("application/config/version", "1.2.3")
+	var given: Array[String] = []
+	_world.hooks.add(
+		&"save_upgrade",
+		&"test",
+		func(parts: Dictionary, version: String) -> Dictionary:
+			given.append(version)
+			return parts
+	)
+	_world.save.write(1)
+	ProjectSettings.set_setting("application/config/version", before)
+	assert_str(_file(1)["game_version"]).is_equal("1.2.3")
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_array(given).is_equal(["1.2.3"])
 
 
 func test_a_summary_shows_the_play_time_and_what_the_game_adds() -> void:
@@ -425,6 +456,40 @@ func test_a_file_that_cannot_be_replaced_stays_as_it_was() -> void:
 	assert_bool(FileAccess.file_exists(path + ".tmp")).is_false()
 	assert_int(_world.save.slot).is_equal(0)
 	assert_int(_world.logged.size()).is_equal(2)
+
+
+func test_a_file_that_cannot_be_replaced_leaves_the_old_game_as_it_was() -> void:
+	_world.story.set_flag(&"saved")
+	assert_bool(_world.save.write(1)).is_true()
+	var path := _world.save.path_of(1)
+	var old := FileAccess.get_file_as_string(path)
+	DirAccess.make_dir_recursive_absolute(path + ".tmp")
+	_world.story.set_flag(&"later")
+	assert_bool(_world.save.write(1)).is_false()
+	DirAccess.remove_absolute(path + ".tmp")
+	assert_str(FileAccess.get_file_as_string(path)).is_equal(old)
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_array([_world.story.has(&"saved"), _world.story.has(&"later")]).is_equal([true, false])
+
+
+func test_the_options_are_not_saved_with_a_game() -> void:
+	_world.options.add_option(&"pace", {"values": [1, 2], "default": 1})
+	_world.options.set_value(&"pace", 1)
+	assert_bool(_world.save.write(1)).is_true()
+	_world.options.set_value(&"pace", 2)
+	assert_bool(await _world.save.load_game(1)).is_true()
+	assert_int(_world.options.value(&"pace")).is_equal(2)
+
+
+func test_the_game_is_not_written_while_a_battle_is_open() -> void:
+	_world.screens.set_scene(&"battle", _world.sandbox.scene("plain.tscn", WgScreen))
+	var battle := _world.screens.open(&"battle", {})
+	# A list running under the battle asks to save: refused, told.
+	assert_bool(_world.save.write(1)).is_false()
+	assert_array([_world.save.has(1), _events]).is_equal([false, []])
+	assert_array(_world.logged).is_equal(["WARN the game is not written while a battle is open"])
+	battle.close()
+	assert_bool(_world.save.write(1)).is_true()
 
 
 func test_erasing_empties_a_slot_and_the_game_played_keeps_its_own() -> void:
