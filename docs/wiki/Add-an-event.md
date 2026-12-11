@@ -8,7 +8,7 @@ An event is a character with **pages**. It shows the **last page whose condition
 
 - A page says how the event looks (`sheet`, `direction`, `pattern`), **what starts it** (`trigger`), how it moves by itself, and the **list of commands** it runs.
 - **One list at a time holds the player**: the player reads no input until it ends. `PARALLEL` lists run beside it.
-- **The map stands still while a battle is played**, from its transition to the evolutions after: no list, route or event starting by itself moves on, nor the screen's tone, flash, shake and pictures. All go on once it is over.
+- **The map stands still while a battle is played**, from its transition to the evolutions after: no list, route or event starting by itself moves on, nor the screen's tone, flash, shake and pictures. All go on once it is over. It stands still too under a screen of its own (the menu, the bag, the party, the Pokédex, a save, a shop…), not under the message box, its choices and its number, nor what shows over the map (`WgScreen.stills_map`, see [Replace a screen](Replace-a-screen)).
 - The list runs in `Wildgrass.events`, not in the event: it goes on after a transfer to another map, its event forgotten.
 - Each event has four **local switches**, `A` to `D`: flags of its own, saved, read with `local:A` in a condition.
 - An event is a `WgWalker`: it walks, is blocked and blocks like any character. It blocks when it shows a sheet and is not `through`.

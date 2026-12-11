@@ -34,6 +34,11 @@ var clock := -1.0
 var _cried := false
 
 
+func _init() -> void:
+	# Played over the map, as the reference's.
+	stills_map = false
+
+
 func _on_open(args: Dictionary) -> void:
 	audio = services.audio if services != null else null
 	pokemon = args.get("pokemon") as WgPokemon
