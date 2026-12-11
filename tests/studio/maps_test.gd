@@ -295,6 +295,67 @@ func test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_and_its_hole() -> vo
 	)
 
 
+## Map 2's record with Studio's tiles: `tiles`, each [gid or 0, tag].
+func _studio_tiles(tiles: Array) -> void:
+	var listed := []
+	for tile: Array in tiles:
+		listed.append([{"globalId": tile[0], "transformId": 0}, {"systemTag": tile[1]}])
+	(
+		_world
+		. sandbox
+		. write_json(
+			"Data/Studio/maps/map002.json",
+			{
+				"klass": "Map",
+				"id": 2,
+				"dbSymbol": "map002",
+				"tiledFilename": "002 Twin",
+				"tileMetadata": {"tileByTileId": listed},
+			}
+		)
+	)
+
+
+func test_a_cracked_floor_s_picture_turns_into_the_next_of_studio_s_tiles_its_hole_s() -> void:
+	_studio_tiles([[World.ART, 0], [World.ART + 1, 409], [World.ART, 410]])
+	var map := _world.import_map("map002")
+	var art := _importer.tile_set().get_source(0) as TileSetAtlasSource
+	var cracks := [Vector2i(1, 0), Vector2i(0, 0)].map(
+		func(coords: Vector2i) -> Variant:
+			return art.get_tile_data(coords, 0).get_custom_data("cracks_to")
+	)
+	assert_array(cracks).is_equal([Vector2i(-1, 0), Vector2i.ZERO])
+	# Shown, the floor's picture turns: the roof's on (2, 1).
+	assert_bool(_world.tiles.turn_tile(Vector2i(2, 1), &"cracks_to")).is_true()
+	var roof := map.find_children("Roof*", "TileMapLayer", true, false)[0] as TileMapLayer
+	assert_that(roof.get_cell_atlas_coords(Vector2i(2, 1))).is_equal(Vector2i(0, 0))
+	assert_array(_importer.problems).is_empty()
+
+
+func test_a_cracked_floor_with_no_hole_next_or_one_of_another_tileset_stays_drawn_whole() -> void:
+	_studio_tiles([[World.ART, 409], [World.ART + 1, 0], [World.ART, 409]])
+	_world.import_map("map002")
+	_studio_tiles([[World.ART, 409], [World.PASSAGES, 410]])
+	_world.import_map("map002")
+	var art := _importer.tile_set().get_source(0) as TileSetAtlasSource
+	assert_that(art.get_tile_data(Vector2i(0, 0), 0).get_custom_data("cracks_to")).is_equal(
+		Vector2i.ZERO
+	)
+	(
+		assert_array(_importer.problems)
+		. is_equal(
+			[
+				"map002: the cracked floor's tile 0 is followed by no hole; drawn whole",
+				"map002: the cracked floor's tile 2 is followed by no hole; drawn whole",
+				(
+					"map002: the cracked floor's picture 1 and its hole's 3 are in two"
+					+ " tilesets; drawn whole"
+				),
+			]
+		)
+	)
+
+
 ## The system tags' source of `tile_set`.
 static func _tags(tile_set: TileSet) -> TileSetAtlasSource:
 	return (

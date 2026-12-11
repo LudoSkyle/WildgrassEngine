@@ -468,7 +468,8 @@ Tests: `tests/ride/bikes_test.gd::test_a_walker_stepping_onto_a_slope_slides_dow
 
 The player walking by its own input onto a cell whose tile data
 `cracks_to` (an offset in its atlas) is set turns it into that tile at
-once (`WgTilesService.turn_tile()`). At the step's end it falls, running
+once (`WgTilesService.turn_tile()`: every tile of the cell setting it,
+its tag and its picture both). At the step's end it falls, running
 the config's `hole_event`: into a hole (tile data `hole`) there already,
 or one the floor became if its pace was under `hole_pace`. Standing on a
 hole with no way pressed, it falls, once until it steps or arrives again.
@@ -486,7 +487,8 @@ Tests: `tests/ride/bikes_test.gd::test_walking_onto_a_cracked_floor_makes_a_hole
 `tests/ride/bikes_test.gd::test_the_bike_crosses_a_cracked_floor_but_falls_into_a_hole_already_one`,
 `tests/ride/bikes_test.gd::test_standing_on_a_hole_with_no_way_pressed_the_player_falls_once`,
 `tests/ride/bikes_test.gd::test_a_player_held_cracks_nothing_and_no_event_no_fall`,
-`tests/ride/bikes_test.gd::test_turn_tile_turns_the_top_tile_setting_the_data_only`
+`tests/ride/bikes_test.gd::test_turn_tile_turns_the_top_tile_setting_the_data_only`,
+`tests/ride/bikes_test.gd::test_turn_tile_turns_every_tile_of_the_cell_setting_the_data_tag_and_picture`
 
 ### RID-037 `hole_warp()` takes the player below a map's holes; `tread()` lets it fall where it lands
 

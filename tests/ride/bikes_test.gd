@@ -372,6 +372,24 @@ func test_turn_tile_turns_the_top_tile_setting_the_data_only() -> void:
 	assert_bool(_world.tiles.turn_tile(Vector2i(6, 6), &"no_such_data")).is_false()
 
 
+func test_turn_tile_turns_every_tile_of_the_cell_setting_the_data_tag_and_picture() -> void:
+	var map := _world.map({Vector2i(5, 5): T.CRACKED})
+	var layers := map.get_children().filter(func(node: Node) -> bool: return node is TileMapLayer)
+	var tag: TileMapLayer = layers[0]
+	var picture := T.layer(map, _world.tile_set, {Vector2i(5, 5): T.CRACKED}, 1)
+	_world.tiles.forget_layers()
+	assert_bool(_world.tiles.turn_tile(Vector2i(5, 5), &"cracks_to")).is_true()
+	(
+		assert_array(
+			[
+				tag.get_cell_atlas_coords(Vector2i(5, 5)),
+				picture.get_cell_atlas_coords(Vector2i(5, 5))
+			]
+		)
+		. is_equal([T.HOLE, T.HOLE])
+	)
+
+
 func test_on_a_bike_the_player_leaves_no_prints_in_sand_off_it_as_before() -> void:
 	var cells := {}
 	for x in range(1, 9):
