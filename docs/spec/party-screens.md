@@ -102,7 +102,7 @@ The cancel key answers: nothing done, no sound, the screen stays.
 - **Given** Pichu's choices shown, **when** cancel is pressed, **then**
   they go, nothing changes and the party screen is still open.
 - **Given** an egg alone and no summary screen, **when** it is confirmed,
-  **then** the buzzer, nothing asked.
+  **then** the buzzer alone, the key taken quietly, nothing asked.
 
 Tests: `tests/party/party_screen_test.gd::test_without_a_cancel_choice_the_cancel_key_answers_and_nothing_to_offer_buzzes`
 
@@ -131,7 +131,7 @@ Tests: `tests/party/party_screen_test.gd::test_a_map_move_closes_the_screen_with
 ### PTY-012 Move swaps two Pokémon; on itself, nothing; cancel lets go
 
 "Move to where?" once one is picked; the `move` key starts at "Move which
-Pokémon?".
+Pokémon?". On itself, the buzzer alone.
 
 - **Given** Pichu picked by Move, **when** Eevee is confirmed, **then**
   Eevee is first and Pichu second.
@@ -139,6 +139,9 @@ Pokémon?".
   let go and the screen stays; cancel again closes it.
 
 Tests: `tests/party/party_screen_test.gd::test_move_swaps_two_pokemon_cancel_lets_go_and_on_itself_nothing`
+
+Why: Better than the reference: on itself it plays the buzzer, then the
+decision sound too.
 
 ### PTY-013 The keys that move a Pokémon or an item wait for two Pokémon
 
@@ -149,7 +152,8 @@ Tests: `tests/party/party_screen_test.gd::test_the_move_keys_wait_for_two_pokemo
 
 ### PTY-014 The `move_item` key swaps two Pokémon's held items; one holding none can't be picked
 
-Each place shows its item meanwhile; the other may hold none.
+Each place shows its item meanwhile; the other may hold none. One holding
+none, confirmed, plays the buzzer alone.
 
 - **Given** Pichu holding a Potion and Ralts an Oran Berry, **when** the
   key picks Pichu's then Ralts is confirmed, **then** Pichu holds the Oran
@@ -288,7 +292,7 @@ Tests: `tests/party/party_screen_test.gd::test_choose_selects_a_pokemon_into_the
 ### PTY-027 With `leave` false, cancel does not close the screen
 
 - **Given** `choose({"leave": false})`, **when** cancel is pressed,
-  **then** the screen stays.
+  **then** the screen stays, the buzzer alone.
 
 Tests: `tests/party/party_screen_test.gd::test_choose_without_leave_keeps_cancel_from_closing`
 
