@@ -505,3 +505,25 @@ func test_a_battle_won_shows_its_screen_not_each_gain_s_line_nor_the_level_up_sc
 	assert_int(plainmon.level).is_equal(6)
 	# Its move learnt as its stats show.
 	assert_bool(plainmon.knows(&"growl")).is_true()
+
+
+func test_a_trainer_s_next_pokemon_sent_out_after_its_screen() -> void:
+	var plainmon := _world.make(&"plainmon", [&"tackle"], 5)
+	plainmon.experience = WgExperience.total(WgExperience.Growth.NORMAL, 5)
+	_world.add_party([plainmon])
+	var foes := [_world.make(&"flamon", [&"splash"], 10), _world.make(&"flamon", [&"splash"], 10)]
+	for foe: WgPokemon in foes:
+		foe.hp = 1
+	var joey := WgTrainer.new()
+	joey.title = "Youngster"
+	joey.name = "Joey"
+	var battle := _world.battle(_world.party.all(), foes, 1, &"trainer")
+	battle.config.critical_rates.assign([0])
+	battle.setup.trainers.assign([joey])
+	# FIGHT, Tackle, the stats' panel; again for the next one.
+	var presses: Array[String] = []
+	presses.resize(12)
+	presses.fill("ui_accept")
+	_world.inputs.assign(presses)
+	assert_str(await _world.play(battle)).is_equal("won")
+	assert_array(_world.heard).contains(["Youngster Joey sent out Flamon!"])
