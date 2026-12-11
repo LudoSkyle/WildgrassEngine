@@ -220,8 +220,6 @@ func next_weather() -> bool:
 	return true
 
 
-## In the dex shown: one species in three caught, the next seen, the next
-## left unknown.
 ## The species view, over the tools, until it closes.
 func show_species() -> bool:
 	var opened: WgScreen = _s.screens.open(&"species_view")
@@ -234,6 +232,8 @@ func _has_species() -> bool:
 	return not _s.species.ids().is_empty()
 
 
+## In the dex shown: one species in three caught, the next seen, the next
+## left unknown.
 func fill_pokedex() -> bool:
 	var pokedex := _s.pokedex
 	var entries: Array = pokedex.entries()

@@ -187,6 +187,11 @@ func test_the_project_s_items_are_listed_by_their_files() -> void:
 	assert_array(_world.items.ids()).contains([&"potion", &"tm56", &"letter"])
 
 
+func test_the_debug_tools_fill_the_bag_with_the_project_s_items() -> void:
+	_world.debug_tools.fill_bag()
+	assert_int(_world.bag.count(&"potion")).is_greater(0)
+
+
 func test_studio_s_kinds_that_work_on_a_pokemon_are_read_as_the_engine_s() -> void:
 	var potion := _world.items.item(&"potion")
 	(

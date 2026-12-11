@@ -150,6 +150,13 @@ func test_a_studio_quest_name_follows_the_language() -> void:
 	assert_str(_world.texts.format(second.name)).is_equal("A ghost's regrets")
 
 
+func test_the_debug_tools_list_studio_s_quests() -> void:
+	var labels: Array = _world.debug_tools.quest_lines().map(
+		func(line: Dictionary) -> String: return line["label"]
+	)
+	assert_array(labels).contains(["A ghost's regrets"])
+
+
 func test_a_studio_quest_plays_like_any_other() -> void:
 	var given: Array[String] = []
 	_world.quests.add_earning(

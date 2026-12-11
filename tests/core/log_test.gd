@@ -43,8 +43,24 @@ func test_configure_applies_the_levels_of_log_config() -> void:
 	assert_array(_received).is_equal(["DEBUG screens 2"])
 
 
-func test_log_config_drops_an_unknown_channel_level() -> void:
+func test_log_config_drops_an_unknown_level_global_or_a_channel_s() -> void:
 	var config := WgLogConfig.new()
 	var problems := config.load_data({"channels": {"screens": "loud", "map": "info"}}, "log.json")
 	assert_array(problems).has_size(1)
 	assert_dict(config.channels).is_equal({"map": "info"})
+	# The global level too.
+	var other := WgLogConfig.new()
+	assert_array(Array(other.load_data({"level": "loud"}, "log.json"))).has_size(1)
+	assert_int(other.level).is_equal(Log.Level.INFO)
+
+
+func test_echoed_a_warning_and_an_error_reach_the_debugger_as_such_not_without_echo() -> void:
+	_log.echo = true
+	await assert_error(func() -> void: _log.warn(&"t", "careful")).is_push_warning(any_string())
+	await assert_error(func() -> void: _log.error(&"t", "broken")).is_push_error(any_string())
+	await assert_error(func() -> void: _log.info(&"t", "fine")).is_success()
+	_log.echo = false
+	await assert_error(func() -> void: _log.error(&"t", "quiet")).is_success()
+	assert_array(_received).is_equal(
+		["WARN t careful", "ERROR t broken", "INFO t fine", "ERROR t quiet"]
+	)
