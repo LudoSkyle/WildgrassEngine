@@ -216,8 +216,8 @@ Tests: `tests/events/scripts_test.gd::test_an_event_freed_by_a_list_before_its_t
 
 The events' own ways of moving go on.
 
-- **Given** a list looping and a route imposed, **when** every list is
-  stopped (a new game, a game loaded), **then** no list runs, no route is
+- **Given** a list looping and a route imposed, **when** a new game
+  starts, or a game is loaded, **then** no list runs, no route is
   imposed, the player is free.
 - **Given** an event wandering by itself, **when** every list is stopped,
   **then** it still wanders.

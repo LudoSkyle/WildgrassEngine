@@ -18,6 +18,10 @@ const FORMAT := 1
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## The slot of the game played; 0: none yet.
 var slot := 0
+## True while the game may not be written: a battle open (the engine sets
+## it). A parallel list goes on under the battle screen; the reference runs
+## none during a battle, so none saves one half fought.
+var refused_now: Callable = func() -> bool: return false
 
 var _paths: _Paths
 var _config: _ConfigRegistry
@@ -132,8 +136,12 @@ func summary_now(game_slot := slot) -> Variant:
 
 
 ## Writes the game in `game_slot`, else in `slot`, else in the first empty
-## one. False, logged, leaving the old file as it was, if it cannot.
+## one. False, logged, leaving the old file as it was, if it cannot, or
+## while a battle is open (`refused_now`).
 func write(game_slot := 0) -> bool:
+	if refused_now.call():
+		log.warn(&"save", "the game is not written while a battle is open")
+		return false
 	var target := game_slot if game_slot > 0 else (slot if slot > 0 else first_empty())
 	if not _valid(target):
 		log.error(&"save", "no slot %d to write in (slots %d)" % [target, config().slots])

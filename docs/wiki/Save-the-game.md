@@ -10,9 +10,10 @@ This page covers saved games: slots and their files, what is saved, saving and l
 - **Loading** restores every part, in the order they were added, the map among them; then the hook `game_loaded` runs.
 - **A new game** resets every part (the hook `new_game` runs) and writes nothing.
 - The game played keeps its slot (`Wildgrass.save.slot`, 0 before any): saving again writes there.
+- The game is not written while a battle is open: `write()` answers false (a parallel event asking to save during a battle).
 - Options are not saved with a game: they are the player's, for every game (see [Add an option](Add-an-option)).
 
-The engine's parts, in the order they are restored: `story`, `quests`, `bag`, `berries`, `trainer`, `pokemon`, `party`, `boxes`, `clock`, `daytime`, `pokedex`, `encounters`, `followers`, `map`, `screen`, `look`, `audio`, `lists`, `messages`. A part in a file that no one added (a plugin removed) is kept and written back as it was.
+The engine's parts, in the order they are restored: `story`, `quests`, `bag`, `berries`, `shops`, `trainer`, `pokemon`, `party`, `boxes`, `clock`, `daytime`, `pokedex`, `encounters`, `followers`, `ride`, `map`, `screen`, `look`, `audio`, `lists`, `messages`. A part in a file that no one added (a plugin removed) is kept and written back as it was.
 
 ## Where things go
 

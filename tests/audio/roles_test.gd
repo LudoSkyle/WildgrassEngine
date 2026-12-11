@@ -116,6 +116,17 @@ func test_a_door_and_a_save_sound() -> void:
 	assert_array(_played()).contains(["save"])
 
 
+func test_a_write_that_fails_plays_no_save_sound() -> void:
+	_world.save.add_part(
+		&"bad",
+		func() -> Dictionary: return {"x": Vector2i.ONE},
+		func(_state: Dictionary) -> void: pass,
+		func() -> void: pass
+	)
+	assert_bool(_world.save.write(1)).is_false()
+	assert_array(_played()).not_contains(["save"])
+
+
 func test_an_item_given_plays_its_jingle_and_the_message_waits_for_it() -> void:
 	for spec: Array in [[&"potion", &"items"], [&"bell", &"key_items"]]:
 		var item := WgItem.new()
