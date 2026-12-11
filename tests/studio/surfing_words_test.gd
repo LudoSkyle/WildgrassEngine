@@ -205,14 +205,31 @@ func test_the_map_plays_its_sounds_again() -> void:
 func test_the_look_takes_studio_s_surf_and_bike_sheets_for_the_rides() -> void:
 	var folder := _world.sandbox.root + "graphics/characters/"
 	DirAccess.make_dir_recursive_absolute(folder)
-	for name: String in ["hero_m_walk", "hero_m_surf", "hero_m_cycle_roll", "hero_m_cycle_stop"]:
+	for name: String in [
+		"hero_m_walk",
+		"hero_m_surf",
+		"hero_m_cycle_roll",
+		"hero_m_cycle_stop",
+		"hero_m_cycle_roll_to_wheel",
+		"hero_m_cycle_wheel"
+	]:
 		Image.create(64, 64, false, Image.FORMAT_RGBA8).save_png(folder + name + ".png")
 	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "graphics/")
 	await _world.run_script('gp.set_appearance_set("hero")')
 	var look := _world.player_look.look
 	assert_array(look.boy.keys()).is_equal(
-		[&"walk", &"surf", &"bike", &"acro_bike", &"bike_stop", &"acro_bike_stop"]
+		[
+			&"walk",
+			&"surf",
+			&"bike",
+			&"acro_bike",
+			&"bike_stop",
+			&"acro_bike_stop",
+			&"wheelie_start",
+			&"wheelie"
+		]
 	)
+	assert_object(look.boy[&"wheelie"]).is_not_same(look.boy[&"wheelie_start"])
 	assert_object(look.boy[&"bike"]).is_same(look.boy[&"acro_bike"])
 	assert_object(look.boy[&"bike_stop"]).is_same(look.boy[&"acro_bike_stop"])
 	assert_object(look.boy[&"bike"]).is_not_same(look.boy[&"bike_stop"])
