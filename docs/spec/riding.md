@@ -566,3 +566,115 @@ footprints; off it, its `prints` is as it was before.
   off, **then** its `prints` stays off.
 
 Tests: `tests/ride/bikes_test.gd::test_on_a_bike_the_player_leaves_no_prints_in_sand_off_it_as_before`
+
+## The Acro Bike
+
+### RID-038 The run action held rears the player up on the Acro Bike, held still; released, it comes down
+
+As the reference's B: on the Acro Bike, the player standing with the
+movement's `run` action held rears up onto its back wheel (`wheelie`
+`rising`, then `up`), held still `wheelie_seconds`; released, standing,
+not hopping nor in the air, it comes down the same way (`lowering`, then
+`""`). Riding, the `step_taken` hook (MVE-097) does the same at the next
+cell: that step is taken, the player held still there. On the bike, the action does nothing. Off the Acro Bike (a
+black-out), all ends and the player is let go.
+
+- **Given** the Acro Bike, **when** run is held, **then** the player is
+  held still 0.4 s, then up; released, held still 0.4 s, then down.
+- **Given** the player held by a talk, or on the bike, **when** run is
+  held, **then** no wheelie.
+- **Given** the player rearing up, **when** it blacks out, **then** no
+  wheelie and it is let go.
+- **Given** the player riding right, **when** run is pressed, **then** it
+  rears up at the next cell, held there, then rides on in a wheelie;
+  released, it comes down at the next cell.
+
+Tests: `tests/ride/acro_bike_test.gd::test_the_run_action_held_rears_the_player_up_held_still_released_it_comes_down`,
+`tests/ride/acro_bike_test.gd::test_blacking_out_mid_wheelie_lets_the_player_go`,
+`tests/ride/acro_bike_test.gd::test_riding_on_the_run_action_rears_up_at_the_next_cell_and_comes_down_at_another`,
+`tests/ride/acro_bike_test.gd::test_at_a_cell_ridden_onto_the_run_action_released_brings_the_player_down`,
+`tests/ride/acro_bike_test.gd::test_no_trick_while_a_screen_is_open_or_a_warp_runs`
+
+### RID-039 Held still in a wheelie, the player hops in place, then each `hop_every`; hopping, a way pressed hops
+
+Still and held `hop_wait` (the reference's 35 frames), the player hops in
+place for `hop_seconds[0]`; then, the action held, again each `hop_every`
+on the ground, but on ice, a current or a slope. Once it hops, the
+`step_taken` hook (MVE-097) turns its steps into hops after `hop_every` on
+the ground: a cell where a step could go, two over a ledge it may jump;
+onto ice, a current or a slope, into a wall, or not hopping, it steps.
+Standing with the action released, it hops no more. Nothing of this while
+a screen is open, a warp runs, a script walks the player or something
+holds it. A hop is no step: no wild Pokémon comes out; a hop in place
+sets off nothing under the player (`WgWalker.jump_by`), a hop onto a cell
+does; a hop onto a cracked floor turns it and the player falls (RID-033).
+A hop onto a cell of another level (a ramp) is a step.
+
+- **Given** a wheelie, **when** held 0.41 s, **then** no hop; at 0.51 s, a
+  hop in place of 0.2 s; landed, the next after 0.1 s.
+- **Given** ice, **when** a wheelie is held 1 s, **then** no hop in place.
+- **Given** the player hopping, Right pressed, **then** it waits on the
+  ground, then hops to the next cell; Down over a ledge, two cells; onto
+  ice or into a wall, it steps; on the bike again, it steps at once.
+- **Given** the player hopping, walled to the right, **when** Up is
+  pressed too, **then** it hops up.
+- **Given** a current, a slope, **then** no hop in place; a ramp ahead, a
+  step.
+- **Given** triggers under the player and on the next cell, **when** it
+  hops in place, then onto the next cell, **then** only the next one
+  reacts.
+- **Given** a cracked floor ahead, **when** the player hops onto it,
+  **then** it is a hole and `hole_event` runs.
+- **Given** a screen open or a warp, **when** run is held, **then** no
+  wheelie nor hop.
+
+Tests: `tests/ride/acro_bike_test.gd::test_held_still_in_a_wheelie_it_hops_in_place_then_again_each_hop_every`,
+`tests/ride/acro_bike_test.gd::test_no_hop_in_place_on_ice`,
+`tests/ride/acro_bike_test.gd::test_hopping_a_way_pressed_hops_a_cell_once_it_waited_on_the_ground`,
+`tests/ride/acro_bike_test.gd::test_hopping_it_goes_two_over_a_ledge_and_steps_onto_ice_or_into_a_wall`,
+`tests/ride/acro_bike_test.gd::test_hopping_a_new_way_pressed_hops_though_the_way_faced_is_walled`,
+`tests/ride/acro_bike_test.gd::test_no_hop_in_place_on_a_current_or_a_slope_and_a_ramp_ahead_is_stepped_onto`,
+`tests/ride/acro_bike_test.gd::test_a_hop_in_place_sets_off_nothing_under_the_player_a_hop_onto_a_cell_does`,
+`tests/ride/acro_bike_test.gd::test_a_hop_onto_a_cracked_floor_turns_it_the_player_falling_through`
+
+### RID-040 A hop spot is hopped onto, hops the player by itself and holds it on the bike
+
+A hop spot (tile data `hop`) is hopped onto on the ground, solid or not.
+Standing on it on the Acro Bike, the player hops in place each
+`hop_every`, the action held or not, and is held on the bike:
+`holding()` is true and the `held_flag` on, a script clearing it refused,
+`get_off()` refused. Hopped off it, it is let go. The hold is the spot's,
+not `held`: it is not saved. On the bike, a spot does nothing.
+
+- **Given** the player hopping beside a solid spot, **when** Right is
+  pressed, **then** it lands on it, held, hopping by itself; hopped back
+  off, let go, and it may get off.
+- **Given** the bike on a spot, **then** no hold and no hop.
+
+Tests: `tests/ride/acro_bike_test.gd::test_a_hop_spot_is_hopped_onto_holds_the_player_and_hops_it_by_itself`,
+`tests/ride/acro_bike_test.gd::test_a_hop_spot_holds_no_one_on_the_bike_and_the_hold_is_not_saved`
+
+### RID-041 The look shows the wheelie, its four drawings played rearing up and back down
+
+The look's state is `wheelie_start` while the player rears up or comes
+down, its four drawings played across `wheelie_seconds` on the row it
+faces (backwards coming down), and `wheelie` once up. A look with no
+`wheelie_start` sheet shows the `wheelie` one, no drawing played; with no
+`wheelie` sheet, the `acro_bike` one.
+
+- **Given** the sheets, **when** run is held, **then** `wheelie_start`
+  shows drawings 0, 1, 2, 3, 0.1 s each, then `wheelie`; released,
+  `wheelie_start` from drawing 3, then `acro_bike`; off the bike while
+  rearing up, the drawings stop and it walks.
+
+Tests: `tests/ride/ride_look_test.gd::test_the_look_shows_the_wheelie_its_drawings_played_rearing_up_and_back_down`,
+`tests/ride/ride_look_test.gd::test_a_look_with_no_wheelie_sheets_shows_the_acro_bike_s`,
+`tests/ride/ride_look_test.gd::test_with_no_rearing_sheet_of_its_own_no_drawings_play`
+
+### RID-042 The Acro Bike's times cannot be negative; `hop_seconds` wants three
+
+- **Given** `hop_wait` -1 and `hop_seconds` [0.2, 0.3], **when** the
+  config is read, **then** two problems, `hop_wait` 0 and the reference's
+  hops; `hop_seconds` [0.2, 0, 0.3], one, the reference's hops.
+
+Tests: `tests/ride/acro_bike_test.gd::test_the_acro_bike_s_times_cannot_be_negative_and_hops_want_three`

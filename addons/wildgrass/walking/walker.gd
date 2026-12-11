@@ -478,6 +478,8 @@ func _move(delta: float) -> float:
 func _finish_step() -> void:
 	# A jump or a slide brings out no wild Pokémon, nor counts (feature 31).
 	var counted := not is_jumping and not is_sliding
+	# A hop in place is no move: nothing on its cell reacts again.
+	var moved := _to_cell != _cell
 	_cell = _to_cell
 	level = _to_level
 	_place_z()
@@ -495,7 +497,7 @@ func _finish_step() -> void:
 	):
 		is_sliding = false
 	step_finished.emit(_cell)
-	if _is_traveller():
+	if _is_traveller() and moved:
 		_crossing = true
 		walkers.maps.cross()
 		_crossing = false
@@ -598,9 +600,11 @@ func _is_traveller() -> bool:
 
 ## Jumps by `offset` cells, none for a hop in place, as RPG Maker's jump:
 ## it faces the way it jumps furthest, and lands on a cell it may stand on,
-## else does not jump. `seconds` in the air, `height` px at the top (0: the
-## config's). Returns false if it does not jump.
-func jump_by(offset: Vector2i, seconds: float, height := 0.0) -> bool:
+## else does not jump; `onto_solid` lands on a solid cell too (an Acro Bike
+## hop spot, feature 36). `seconds` in the air, `height` px at the top (0:
+## the config's). A hop in place sets off nothing under it once landed.
+## Returns false if it does not jump.
+func jump_by(offset: Vector2i, seconds: float, height := 0.0, onto_solid := false) -> bool:
 	if is_moving or walkers.maps.is_changing or seconds <= 0.0:
 		return false
 	var tiles := walkers.tiles
@@ -615,7 +619,7 @@ func jump_by(offset: Vector2i, seconds: float, height := 0.0) -> bool:
 		)
 		if walkers.maps.map_at(tiles.center_of(landing)) == null:
 			return false
-		if not passes_walls and tiles.is_solid(landing, level):
+		if not passes_walls and not onto_solid and tiles.is_solid(landing, level):
 			return false
 		var other := walkers.at(landing, level)
 		if not through and other != null and other != self:

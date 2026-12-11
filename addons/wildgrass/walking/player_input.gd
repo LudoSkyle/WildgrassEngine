@@ -1,7 +1,8 @@
 ## Drives its walker from the input actions of the `movement` config: tap to
 ## turn, hold to walk, the last direction pressed wins, run while held (or
 ## always, with `auto_run`); the filter hooks `hold_seconds` and `can_run`
-## have their say (a ride's, feature 36); the
+## have their say (a ride's, feature 36), and `step_taken` may take the step
+## (the Acro Bike hopping instead); the
 ## interact action talks to what the walker faces, the menu action opens the
 ## pause menu, the shortcuts action the registered items' shortcuts.
 class_name WgPlayerInput
@@ -60,6 +61,8 @@ func _drive(walker: WgWalker, delta: float) -> void:
 		_active = wanted
 	_held_for += delta
 	if _held_for >= hold:
+		if bool(walkers.hooks.filter(&"step_taken", false, [walker, _active])):
+			return
 		var run := walkers.auto_run or walkers.is_held("run")
 		walker.step(_active, run and bool(walkers.hooks.filter(&"can_run", true, [walker])))
 

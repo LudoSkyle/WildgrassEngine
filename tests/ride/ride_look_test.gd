@@ -10,14 +10,22 @@ const WATER := Vector2i(5, 5)
 
 var _world: World
 var _ride: WgRideService
+var _added_run := false
 
 
 func before_test() -> void:
 	_world = World.new(self)
 	_ride = _world.services.ride
+	_added_run = not InputMap.has_action("run")
+	if _added_run:
+		InputMap.add_action("run")
 
 
 func after_test() -> void:
+	if InputMap.has_action("run"):
+		Input.action_release("run")
+	if _added_run:
+		InputMap.erase_action("run")
 	_world.root.free()
 	_world.cleanup()
 
@@ -237,3 +245,92 @@ func test_the_look_shows_the_ride_s_sheet_a_bike_standing_its_stop_one() -> void
 	player.advance(1.0)
 	looks.advance()
 	assert_object(sprite.sheet).is_same(sheets[&"walk"])
+
+
+func test_the_look_shows_the_wheelie_its_drawings_played_rearing_up_and_back_down() -> void:
+	_lake()
+	# Drawn from its sheet from the start: the walker knows its sprite.
+	var player := WgWalker.new()
+	player.walkers = _world.walkers
+	player.position = _world.tiles.center_of(SHORE)
+	var drawn := WgCharacterSprite.new()
+	drawn.name = "Sprite"
+	drawn.sheet = _sheet()
+	player.add_child(drawn)
+	_world.maps.current.entities_node().add_child(player)
+	player.set_process(false)
+	player.facing = DOWN
+	_world.maps.traveller = player
+	_world.maps.traveller_arrived.emit(DOWN, null)
+	var look := WgPlayerLook.new()
+	var sheets := {}
+	for state: StringName in [&"walk", &"acro_bike", &"wheelie_start", &"wheelie"]:
+		sheets[state] = _sheet()
+		look.boy[state] = sheets[state]
+	var looks := _world.services.player_look
+	looks.set_look(look)
+	var sprite := player.get_node("Sprite") as WgCharacterSprite
+	_ride.config().wheelie_seconds = 0.4
+	_ride.ride(&"acro_bike")
+	Input.action_press("run")
+	_ride.advance(0.01)
+	looks.advance()
+	assert_object(sprite.sheet).is_same(sheets[&"wheelie_start"])
+	assert_bool(player.is_sheet_animating()).is_true()
+	# Its four drawings, 0.1 s each, on the row it faces (down: the first).
+	var shown: Array[int] = []
+	for tick in 24:
+		player.advance(WgWalker.SHEET_TICK)
+		if tick % 6 == 0:
+			shown.append((player.get_node("Sprite") as AnimatedSprite2D).frame)
+	assert_array(shown).is_equal([0, 1, 2, 3])
+	_ride.advance(0.4)
+	looks.advance()
+	assert_object(sprite.sheet).is_same(sheets[&"wheelie"])
+	assert_bool(player.is_sheet_animating()).is_false()
+	Input.action_release("run")
+	_ride.advance(0.01)
+	looks.advance()
+	assert_object(sprite.sheet).is_same(sheets[&"wheelie_start"])
+	assert_int((player.get_node("Sprite") as AnimatedSprite2D).frame).is_equal(3)
+	_ride.advance(0.4)
+	looks.advance()
+	assert_object(sprite.sheet).is_same(sheets[&"acro_bike"])
+	# Off the bike while rearing up: the drawings stop with it.
+	Input.action_press("run")
+	_ride.advance(0.01)
+	looks.advance()
+	assert_bool(player.is_sheet_animating()).is_true()
+	_world.hooks.run(&"blacked_out", [null])
+	_ride.advance(0.01)
+	looks.advance()
+	assert_bool(player.is_sheet_animating()).is_false()
+	assert_object(sprite.sheet).is_same(sheets[&"walk"])
+
+
+func test_a_look_with_no_wheelie_sheets_shows_the_acro_bike_s() -> void:
+	var look := WgPlayerLook.new()
+	var acro := _sheet()
+	look.boy[&"walk"] = _sheet()
+	look.boy[&"acro_bike"] = acro
+	assert_object(look.sheet(false, &"wheelie_start")).is_same(acro)
+	assert_object(look.sheet(false, &"wheelie")).is_same(acro)
+	var up := _sheet()
+	look.boy[&"wheelie"] = up
+	assert_object(look.sheet(false, &"wheelie_start")).is_same(up)
+
+
+func test_with_no_rearing_sheet_of_its_own_no_drawings_play() -> void:
+	_lake()
+	var player := _player(SHORE, DOWN)
+	var look := WgPlayerLook.new()
+	look.boy[&"walk"] = _sheet()
+	look.boy[&"acro_bike"] = _sheet()
+	_world.services.player_look.set_look(look)
+	_ride.config().wheelie_seconds = 0.4
+	_ride.ride(&"acro_bike")
+	Input.action_press("run")
+	_ride.advance(0.01)
+	_world.services.player_look.advance()
+	assert_str(_ride.wheelie).is_equal("rising")
+	assert_bool(player.is_sheet_animating()).is_false()

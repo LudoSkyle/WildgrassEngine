@@ -52,6 +52,18 @@ extends WgConfig
 ## `bob_seconds`, over and over; empty: still.
 @export var surf_bob: Array[int] = [1, 1, 0, 0, 0, -1, -1, 0, 0, 0]
 @export var bob_seconds := 0.1
+## The Acro Bike (the movement's `run` action held, the reference's B): the
+## player rears up onto its back wheel, or comes down, in this many seconds,
+## held still meanwhile (the reference's four drawings of 6 frames).
+@export var wheelie_seconds := 0.4
+## Held still in a wheelie this long, it hops in place (35 frames).
+@export var hop_wait := 0.583
+## Hopping, it waits this long on the ground before the next hop (5
+## frames); on a hop spot (tile data `hop`), the same.
+@export var hop_every := 0.083
+## How long a hop lasts in the air, by the cells it goes: in place, one,
+## two over a ledge (the reference's 12, 14 and 16 frames).
+@export var hop_seconds: Array[float] = [0.2, 0.233, 0.267]
 
 
 func _validate() -> PackedStringArray:
@@ -95,6 +107,17 @@ func _validate() -> PackedStringArray:
 	if hole_event < 0:
 		problems.append("hole_event must be 0 or more, got %d; using 0" % hole_event)
 		hole_event = 0
+	if wheelie_seconds < 0.0 or hop_wait < 0.0 or hop_every < 0.0:
+		var times := [wheelie_seconds, hop_wait, hop_every]
+		problems.append("wheelie_seconds, hop_wait, hop_every %s: a negative one is 0" % [times])
+		wheelie_seconds = maxf(wheelie_seconds, 0.0)
+		hop_wait = maxf(hop_wait, 0.0)
+		hop_every = maxf(hop_every, 0.0)
+	if hop_seconds.size() != 3 or hop_seconds.min() <= 0.0:
+		problems.append(
+			"hop_seconds wants three times above 0, got %s; using the reference's" % [hop_seconds]
+		)
+		hop_seconds = [0.2, 0.233, 0.267]
 	if bob_seconds <= 0.0:
 		problems.append("bob_seconds must be above 0, got %s; using 0.1" % bob_seconds)
 		bob_seconds = 0.1

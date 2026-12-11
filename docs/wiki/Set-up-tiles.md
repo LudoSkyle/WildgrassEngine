@@ -59,6 +59,7 @@ A bridge's deck is level 1:
 | `slope` | Vector2i | its way down: a walker on it slides down, but the player on the bike pressing up | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `cracks_to` | Vector2i | a cracked floor: the offset in its atlas of the tile it becomes once the player steps on it | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `hole` | bool | a hole the player falls through (the `ride` config's `hole_event`) | [Surf and ride a bike](Surf-and-ride-a-bike) |
+| `hop` | bool | an Acro Bike hop spot: hopped onto, solid or not; the player standing on it hops by itself, held on the bike | [Surf and ride a bike](Surf-and-ride-a-bike) |
 | `counter` | bool | the action key reaches across it, to the cell beyond | [Add a sign](Add-a-sign) |
 | `message` | String | what the tile says when the player faces it (a bookshelf) | [Add a sign](Add-a-sign) |
 | `encounter` | String | the terrain wild Pokémon come out of (`grass`…) | [Add wild Pokémon](Add-wild-Pokemon) |

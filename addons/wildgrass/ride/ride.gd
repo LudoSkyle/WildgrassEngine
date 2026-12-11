@@ -15,7 +15,8 @@
 ## while it presses the way up. A cracked floor (`cracks_to`) stepped on by
 ## the player turns into its next tile; a hole (`hole`) it falls through
 ## runs `hole_event`, which `hole_warp()` takes below and `tread()` lets
-## fall again where it lands.
+## fall again where it lands. The Acro Bike rears up, hops and holds on its
+## hop spots (`acro_bike.gd`).
 class_name WgRideService
 extends RefCounted
 
@@ -28,6 +29,7 @@ const _Hooks := preload("res://addons/wildgrass/core/hooks/hooks.gd")
 const _Maps := preload("res://addons/wildgrass/maps/maps.gd")
 const _Tiles := preload("res://addons/wildgrass/tiles/tiles.gd")
 const _Walkers := preload("res://addons/wildgrass/walking/walkers.gd")
+const _AcroBike := preload("res://addons/wildgrass/ride/acro_bike.gd")
 
 ## Every ride: on foot, surfing, the bike, the Acro Bike.
 const MODES: Array[StringName] = [&"", &"surf", &"bike", &"acro_bike"]
@@ -35,11 +37,11 @@ const MODES: Array[StringName] = [&"", &"surf", &"bike", &"acro_bike"]
 const BIKES: Array[StringName] = [&"bike", &"acro_bike"]
 
 ## Keeps the player on its bike: `get_off()` is refused (the reference's
-## switch 76); the `held_flag` says it.
+## switch 76). The `held_flag` says `holding()`: this, or a hop spot.
 var held := false:
 	set(value):
 		held = value
-		_write_flag(config().held_flag, value)
+		_write_flag(config().held_flag, holding())
 ## Runs a moment's common event by its number (`Wildgrass.events`'
 ## `start_common`): a callable, so the events, which hold the ride, are not
 ## held back.
@@ -60,6 +62,11 @@ var audio: WgAudioService
 var mode: StringName:
 	get:
 		return _mode
+## The Acro Bike's wheelie: `&""` on both wheels, `&"rising"`, `&"up"` on
+## the back one, `&"lowering"`; the look shows it.
+var wheelie: StringName:
+	get:
+		return _acro.wheelie
 
 var _log: _Log
 var _config: _ConfigRegistry
@@ -90,6 +97,7 @@ var _fell_at := Vector2i.ZERO
 var _fell := false
 ## The hold that keeps the player still in the frame it falls; 0: none.
 var _fall_hold := 0
+var _acro: _AcroBike
 
 
 func _init(
@@ -105,6 +113,7 @@ func _init(
 	_maps = maps
 	_tiles = tiles
 	_walkers = walkers
+	_acro = _AcroBike.new(tiles, walkers)
 	hooks.add(&"can_step", &"wildgrass_ride", _water_rule)
 	hooks.add(&"bump", &"wildgrass_ride", _on_bump)
 	hooks.add(&"interact", &"wildgrass_ride", _on_interact)
@@ -117,6 +126,7 @@ func _init(
 	hooks.add(&"slide_facing", &"wildgrass_ride", _slide_facing)
 	hooks.add(&"slope_holds", &"wildgrass_ride", _slope_holds)
 	hooks.add(&"blacked_out", &"wildgrass_ride", _on_blacked_out)
+	hooks.add(&"step_taken", &"wildgrass_ride", _step_taken)
 	maps.traveller_arrived.connect(_on_traveller_arrived)
 
 
@@ -200,6 +210,12 @@ func land() -> bool:
 	return true
 
 
+## True if the player is kept on its bike: `held`, or standing on a hop spot
+## on the Acro Bike, as the reference's.
+func holding() -> bool:
+	return held or (_acro != null and _acro.on_spot)
+
+
 ## True if a bike may be ridden here: not surfing, and `bike_condition`
 ## holds (or is empty).
 func can_ride() -> bool:
@@ -226,7 +242,7 @@ func get_off() -> bool:
 	if surfing():
 		_log.warn(&"ride", "get_off: surfing; land instead")
 		return false
-	if held and riding():
+	if holding() and riding():
 		_log.warn(&"ride", "get_off: held on the bike")
 		return false
 	_set_mode(&"")
@@ -235,7 +251,7 @@ func get_off() -> bool:
 
 ## Each frame: the surfing player's bob; the engine's landing at the
 ## player's first free frame; the player standing on a hole, no way
-## pressed, falls.
+## pressed, falls; the Acro Bike's tricks.
 func advance(delta: float) -> void:
 	var player := _player()
 	if player == null:
@@ -257,6 +273,10 @@ func advance(delta: float) -> void:
 		and _way_pressed() == Vector2i.ZERO
 	):
 		_fall(player)
+	var spot: bool = _acro.on_spot
+	_acro.advance(player, _mode, config(), delta)
+	if _acro.on_spot != spot:
+		_write_flag(config().held_flag, holding())
 
 
 ## Takes the player down the holes of the map shown, as the `hole_warps`
@@ -311,6 +331,7 @@ func restore(saved: Dictionary) -> void:
 
 ## On foot, not held: a new game.
 func reset() -> void:
+	_acro.reset(_player())
 	held = false
 	_before = &""
 	_way_open = false
@@ -404,7 +425,7 @@ func _write_flag(flag: String, on: bool) -> void:
 func _on_story_changed(flag: StringName) -> void:
 	var rules := config()
 	if String(flag) == rules.held_flag:
-		if held != story.has(flag):
+		if holding() != story.has(flag):
 			held = story.has(flag)
 		return
 	var kind: Variant = rules.bike_flags.find_key(String(flag))
@@ -641,6 +662,14 @@ static func _action_of(direction: Vector2i) -> String:
 	return ""
 
 
+## The `step_taken` filter: the player hopping on the Acro Bike hops (or
+## waits to) instead of stepping.
+func _step_taken(taken: bool, walker: WgWalker, direction: Vector2i) -> bool:
+	if taken or walker != _player() or _mode != &"acro_bike":
+		return taken
+	return _acro.take_step(walker, direction, config())
+
+
 ## The `can_run` filter: no running while riding or surfing.
 func _can_run(can: bool, walker: WgWalker) -> bool:
 	return can and (_mode.is_empty() or walker != _player())
@@ -677,7 +706,7 @@ func _on_traveller_arrived(_direction: Vector2i, _point: Node2D) -> void:
 	player.swims = surfing()
 	if surfing() and (player.level != 0 or not _is_water(player.cell)):
 		_leave_surf()
-	elif riding() and not held and not can_ride():
+	elif riding() and not holding() and not can_ride():
 		_set_mode(&"")
 
 

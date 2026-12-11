@@ -1,6 +1,8 @@
 ## How the player looks (feature 24): its own sheet, a `WgPlayerLook` (the
 ## sheet of its state, `walk` or `run`, or its ride's, `surf`, `bike`,
-## `acro_bike`, a bike standing `bike_stop`, `acro_bike_stop`, and of the
+## `acro_bike`, a bike standing `bike_stop`, `acro_bike_stop`, the Acro
+## Bike's wheelie `wheelie`, rearing up or coming down `wheelie_start` (its
+## four drawings played one way or back), and of the
 ## trainer played, again whenever either changes), or a sheet a list set
 ## (RPG Maker's Change Actor Graphic: shown until a look is set, or, with a
 ## look, until its state changes, as the reference's). Kept by the save.
@@ -61,11 +63,22 @@ func advance() -> void:
 		state = (
 			ride.mode if ride.surfing() or player.is_moving else StringName(ride.mode + "_stop")
 		)
-	if state != _state:
-		_state = state
-		if look != null:
-			graphic_set = false
+		if ride.wheelie == &"up":
+			state = &"wheelie"
+		elif not ride.wheelie.is_empty():
+			state = &"wheelie_start"
+	if state == _state:
+		apply()
+		return
+	var was := _state
+	_state = state
+	if look != null:
+		graphic_set = false
 	apply()
+	if state == &"wheelie_start" and _has_own(&"wheelie_start"):
+		_roll_wheel(player, ride.wheelie == &"lowering", ride.config().wheelie_seconds)
+	elif was == &"wheelie_start":
+		player.stop_sheet_animation()
 
 
 ## Shows the sheet it should on the player's sprite now.
@@ -142,6 +155,28 @@ func reset() -> void:
 	graphic_set = false
 	_state = &"walk"
 	apply()
+
+
+## True if the look has a sheet of its own for `state`.
+func _has_own(state: StringName) -> bool:
+	return (
+		look != null
+		and look.own_sheet(bool(_trainer.girl) if _trainer != null else false, state) != null
+	)
+
+
+## Plays the four drawings of the rearing sheet across `seconds`, on the row
+## the player faces; backwards, coming down. Its last drawing holds till the
+## end.
+func _roll_wheel(player: WgWalker, backwards: bool, seconds: float) -> void:
+	var shown := player.get_node_or_null(player.sprite) as WgCharacterSprite
+	if shown == null:
+		return
+	var row := shown.rows_order.find(WgWalker.DIRECTION_NAMES[player.facing])
+	var cells: Array[Vector2i] = []
+	for column: int in [3, 2, 1, 0, 0] if backwards else [0, 1, 2, 3, 3]:
+		cells.append(Vector2i(column, maxi(row, 0)))
+	player.animate_sheet(cells, maxi(roundi(seconds / 4.0 / WgWalker.SHEET_TICK), 1))
 
 
 func _sprite() -> WgCharacterSprite:

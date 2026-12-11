@@ -120,7 +120,7 @@ The option `auto_run` (off by default) makes the player run without the key ([Ad
 |---|---|
 | `step(direction, run, face)` | starts a step, running or not, turning to it unless `face` is false; false if refused. A diagonal goes if one way round its corner is free |
 | `turn(direction)`, `turn_toward(node)` | turns in place |
-| `jump_by(offset, seconds, height)` | jumps any number of cells (none: a hop in place), if it can land there |
+| `jump_by(offset, seconds, height, onto_solid)` | jumps any number of cells (none: a hop in place), if it can land there; `onto_solid` lands on a solid cell too (an Acro Bike hop spot). A hop in place sets off nothing under the walker |
 | `place_at(cell, level, direction)` | puts it on a cell at once |
 | `can_step(direction)` | true if a step would start now |
 | `cell`, `destination`, `heading`, `is_moving`, `is_running`, `is_jumping`, `is_sliding` | where it is and what it does |
