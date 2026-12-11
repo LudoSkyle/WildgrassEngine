@@ -168,6 +168,51 @@ ended it already.
 
 Tests: `tests/ride/ride_test.gd::test_a_bike_is_refused_while_surfing_and_held_keeps_the_player_on_it`
 
+### RID-043 Above the ground, only the player on a bike steps onto a rail, along it; off it, only onto a rail or a ramp
+
+A rail is the tile data `rail`, its axis: a deck above the ground, as the
+reference's bike rails. On the ground, the rule is the ground's.
+
+- **Given** the player on either bike on a ramp above the ground, **when**
+  it steps along the rail ahead, **then** it may; across a rail, it may
+  not; along a left-right rail met at the foot of an up-down one, it may.
+- **Given** the player on a rail, **when** it steps onto a ramp, **then** it
+  may; onto a deck, it may not.
+- **Given** another walker, or the player on foot, **when** it steps onto a
+  rail, **then** it may not.
+
+Tests: `tests/ride/rails_test.gd::test_above_the_ground_only_the_player_on_a_bike_steps_onto_a_rail_along_it`
+
+### RID-044 On a rail the player is held on its bike and faces along it
+
+The hold comes from where the player stands, never saved; the `held_flag`
+says it. Blacking out still gets the player off (RID-035).
+
+- **Given** the player on a bike stepping onto a rail, **when** it gets
+  off, **then** it is refused, the `held_flag` set; a script clearing the
+  flag is refused. Off the rail onto a ramp, it is let go.
+- **Given** the player on a rail, **when** it turns across it, **then** it
+  keeps its facing, a step that way refused; along it, or toward a ramp, it
+  turns. Tapped or held across through its input, it never turns.
+- **Given** a game loaded with the player on a rail on a bike, **then** it
+  is held; `held` is not.
+- **Given** the player on a rail, **when** it blacks out, **then** it is off
+  its bike.
+
+Tests: `tests/ride/rails_test.gd::test_on_a_rail_the_player_is_held_on_its_bike_and_the_flag_says_so`,
+`tests/ride/rails_test.gd::test_on_a_rail_the_player_faces_along_it_or_toward_a_ramp`,
+`tests/ride/rails_test.gd::test_tapped_or_held_across_a_rail_the_player_s_input_never_turns_it`,
+`tests/ride/rails_test.gd::test_saved_on_a_rail_the_hold_comes_back_from_where_the_player_stands`,
+`tests/ride/rails_test.gd::test_blacking_out_on_a_rail_gets_the_player_off_its_bike`
+
+### RID-045 Hopping, the Acro Bike hops onto a rail any way, facing along its own
+
+- **Given** the player hopping on a rail, **when** a way across it is
+  pressed toward another rail, **then** it hops onto it, still facing along
+  its rail; along it, it hops on; toward a deck, it neither hops nor steps.
+
+Tests: `tests/ride/rails_test.gd::test_hopping_the_acro_bike_hops_onto_a_rail_any_way_facing_along_its_own`
+
 ## The ride in the game
 
 ### RID-013 The ride is a story term

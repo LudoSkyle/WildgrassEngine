@@ -3,7 +3,7 @@
 ## Physics layers: 0 = level 0 solid (layer 1), 1 = level 0 edges (layer 4),
 ## 2 = level 1 solid (layer 2), 3 = level 1 edges (layer 5).
 ## Data layers: sand, water, covers, ramp, ice, counter, grass, no_bike,
-## hole (bool), floor (int), jump, current, slope, cracks_to (Vector2i),
+## hole, hop (bool), floor (int), jump, current, slope, cracks_to, rail (Vector2i),
 ## message (String), encounter (String), encounter_area (int), water_event
 ## (String).
 extends RefCounted
@@ -59,6 +59,10 @@ const HOLE := Vector2i(8, 3)
 const SLOPE := Vector2i(9, 3)
 ## An Acro Bike hop spot (`hop`), solid as the reference's: hopped onto.
 const HOP := Vector2i(0, 4)
+## A rail up and down, and one left and right: a deck above solid ground,
+## ridden on a bike (feature 36).
+const RAIL_UD := Vector2i(1, 4)
+const RAIL_LR := Vector2i(2, 4)
 ## 3×3, centred on its cell; blocks its two lower rows.
 const TREE := Vector2i(0, 1)
 
@@ -97,7 +101,8 @@ static func tile_set(size := 16) -> TileSet:
 		["slope", TYPE_VECTOR2I],
 		["cracks_to", TYPE_VECTOR2I],
 		["hole", TYPE_BOOL],
-		["hop", TYPE_BOOL]
+		["hop", TYPE_BOOL],
+		["rail", TYPE_VECTOR2I]
 	]:
 		tiles.add_custom_data_layer()
 		tiles.set_custom_data_layer_name(tiles.get_custom_data_layers_count() - 1, data[0])
@@ -139,7 +144,9 @@ static func tile_set(size := 16) -> TileSet:
 		CRACKED,
 		HOLE,
 		SLOPE,
-		HOP
+		HOP,
+		RAIL_UD,
+		RAIL_LR
 	]:
 		source.create_tile(coords)
 	source.create_tile(TREE, Vector2i(3, 3))
@@ -155,6 +162,8 @@ static func tile_set(size := 16) -> TileSet:
 	_polygon(source, WATER, 0, FULL, k)
 	_polygon(source, LEDGE, 0, FULL, k)
 	_polygon(source, HOP, 0, FULL, k)
+	_polygon(source, RAIL_UD, 0, FULL, k)
+	_polygon(source, RAIL_LR, 0, FULL, k)
 	_polygon(source, COUNTER, 0, FULL, k)
 	_polygon(source, SHELF, 0, FULL, k)
 	_polygon(
@@ -212,6 +221,10 @@ static func tile_set(size := 16) -> TileSet:
 	_data(source, CRACKED, "cracks_to", HOLE - CRACKED)
 	_data(source, HOLE, "hole", true)
 	_data(source, HOP, "hop", true)
+	_data(source, RAIL_UD, "floor", 1)
+	_data(source, RAIL_UD, "rail", Vector2i(0, 1))
+	_data(source, RAIL_LR, "floor", 1)
+	_data(source, RAIL_LR, "rail", Vector2i(1, 0))
 	_data(source, SLOPE, "slope", Vector2i.DOWN)
 	_data(source, TUFT, "front_source", 1)
 	_data(source, TUFT, "rustle", [TUFT_PARTING, TUFT_PARTED, TUFT_PARTED, TUFT_PARTING])

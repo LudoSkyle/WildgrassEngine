@@ -269,6 +269,18 @@ Tests: `tests/walking/walker_test.gd::test_a_walker_always_stepping_plays_its_wa
 
 Tests: `tests/walking/walker_test.gd::test_a_fixed_direction_keeps_its_facing_and_no_walk_animation_glides`
 
+### MVE-098 The `walker_facing` filter hook decides the way a walker turns to
+
+Each time a walker turns, by a turn, a step or a jump, the `walker_facing`
+filter hook (the way, the walker) may give another way (the ride keeps the
+player on a rail facing along it, feature 36).
+
+- **Given** a hook keeping a walker from facing left or right, **when** it
+  turns or steps left, **then** it still faces down, with no turn drawn;
+  **when** it turns up, **then** it faces up.
+
+Tests: `tests/walking/walker_test.gd::test_the_walker_facing_hook_decides_the_way_a_walker_turns_to`
+
 ### MVE-026 A character sheet gives a standing and a walking animation for each direction
 
 Four columns, rows down, left, right, up, at 8 drawings a second by

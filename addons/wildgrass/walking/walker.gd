@@ -331,11 +331,12 @@ func is_pushing() -> bool:
 	return _pushing or _pushed
 
 
-## Turns in place, if not moving.
+## Turns in place, if not moving, as the `walker_facing` filter hook lets
+## it.
 func turn(direction: Vector2i) -> void:
 	if not _valid(direction) or is_moving:
 		return
-	if facing != direction:
+	if facing != direction and _facing_for(direction) == direction:
 		_turning = true
 	_face(direction)
 
@@ -656,10 +657,19 @@ func _face(direction: Vector2i) -> void:
 			way = Vector2i(0, way.y)
 		else:
 			return
+	way = _facing_for(way)
 	if facing == way:
 		return
 	facing = way
 	turned.emit(way)
+
+
+## The way the walker faces when it turns to `way`: the `walker_facing`
+## filter hook's say (the ride keeps the player on a rail along it,
+## feature 36).
+func _facing_for(way: Vector2i) -> Vector2i:
+	var wanted: Variant = walkers.hooks.filter(&"walker_facing", way, [self])
+	return wanted if wanted is Vector2i else way
 
 
 func _valid(direction: Vector2i, diagonal := false) -> bool:
