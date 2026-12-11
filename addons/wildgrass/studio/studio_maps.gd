@@ -139,8 +139,6 @@ const NO_BIKE: Array[int] = [390, 421, 422]
 const SLOPES: Dictionary[int, Vector2i] = {413: Vector2i.DOWN}
 const CRACKS: Dictionary[int, int] = {409: 410}
 const HOLE := 410
-## The meta a map no one warps out of carries (switches 20 and 21 off).
-const NO_WARP := &"studio_no_warp"
 ## A bridge's deck: crossed up and down, or left and right.
 const BRIDGES: Array[int] = [402, 404]
 ## The height tags; from height 2 up, a walker on them stands above the
@@ -317,8 +315,7 @@ func import_map(symbol: String) -> bool:
 	root.size = Vector2i(width, height)
 	root.zone = records.zone_of(int(record.get("id", 0)))
 	root.outside = records.outside_of(int(record.get("id", 0)))
-	if records.no_warp_of(int(record.get("id", 0))):
-		root.set_meta(NO_WARP, true)
+	root.warp_out = not records.no_warp_of(int(record.get("id", 0)))
 	root.links = records.links_of(symbol, int(record.get("id", 0)))
 	_set_sounds(root, symbol, record)
 	# The entities of neighbouring maps sort together, as Studio draws its

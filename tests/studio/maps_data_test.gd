@@ -103,7 +103,8 @@ func test_a_map_naming_no_sound_keeps_the_one_playing_one_missing_or_unplayed_is
 	)
 
 
-func test_the_map_numbers_go_into_the_game_s_map_config_its_other_fields_kept() -> void:
+func test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept(
+) -> void:
 	_world.sandbox.write_json(
 		"Data/Studio/maps/harbour.json",
 		{"klass": "Map", "id": 5, "dbSymbol": "harbour", "tiledFilename": "005 Harbour"}
@@ -115,7 +116,13 @@ func test_the_map_numbers_go_into_the_game_s_map_config_its_other_fields_kept() 
 		FileAccess.get_file_as_string(_world.sandbox.root + "config/map.json")
 	)
 	assert_dict(written).is_equal(
-		{"tile_size": 32.0, "numbers": {"1": "map001", "2": "map002", "5": "harbour"}}
+		{
+			"tile_size": 32.0,
+			"numbers": {"1": "map001", "2": "map002", "5": "harbour"},
+			"fly_flag": "switch_20",
+			"dig_flag": "switch_21",
+			"way_back_values": ["variable_23", "variable_24", "variable_25"]
+		}
 	)
 
 
@@ -157,7 +164,9 @@ func test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept() -> 
 			"surf_on_bump": "switch_4",
 			"current_turns": "switch_54",
 			"hole_event": 8.0,
-			"bike_condition": "switch_20|switch_21"
+			"bike_condition": "switch_20|switch_21",
+			"bike_flags": {"bike": "switch_23", "acro_bike": "switch_17"},
+			"held_flag": "switch_76"
 		}
 	)
 

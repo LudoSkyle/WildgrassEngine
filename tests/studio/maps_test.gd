@@ -342,16 +342,16 @@ func test_a_map_is_outside_as_its_zone_lets_the_player_fly_and_warp_out() -> voi
 		)
 		. is_true()
 	)
-	# No warp out of the snowfield: the meta switches 20 and 21 read.
+	# No warp out of the snowfield: switches 20 and 21 off there.
 	var snowfield := fresh.import_map()
 	assert_bool(snowfield.outside).is_false()
-	assert_bool(snowfield.get_meta(StudioMaps.NO_WARP, false)).is_true()
+	assert_bool(snowfield.warp_out).is_false()
 	fresh.importer.import_map("map002")
 	var route := (
 		(load(fresh.sandbox.root + "maps/map002.tscn") as PackedScene).instantiate() as WgMap
 	)
 	assert_bool(route.outside).is_true()
-	assert_bool(route.has_meta(StudioMaps.NO_WARP)).is_false()
+	assert_bool(route.warp_out).is_true()
 	assert_bool(fresh.importer.records.no_warp_of(1)).is_true()
 	route.free()
 	fresh.root.free()

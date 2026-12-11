@@ -983,73 +983,27 @@ Tests: `tests/studio/bike_words_test.gd::test_the_player_gets_on_the_bike_and_of
 `tests/studio/bike_words_test.gd::test_held_on_the_bike_the_player_stays_on_it`,
 `tests/studio/bike_words_test.gd::test_leaving_the_bike_on_foot_or_surfing_logs_nothing`
 
-### STU-086 Switches 23, 17 and 76 are the ride's while the layer is installed
+### STU-086 Switches 23, 17, 76, 20, 21 and variables 23 to 25 are the engine's, named by the Studio configs
 
-The reference's scripts read and set switch 23 (on the bike), 17 (on the
-Acro Bike) and 76 (held on it). The layer makes them views of the ride:
-read, they say its state; set, they change it, as the reference's
-scripts expect. Uninstalled, they are the story's again.
+The reference's switches 23 and 17 (on the bike, the Acro Bike) and 76
+(held on it) are the `ride` config's `bike_flags` and `held_flag`; 20 and
+21 (fly or dig out of the map) the `map` config's `fly_flag` and
+`dig_flag`, read by its `bike_condition`; variables 23 to 25 its
+`way_back_values` (RID-034, MAP-059, MAP-060). The layer gives them as
+config sources; the import writes them into `ride.json` and `map.json`:
+an imported game runs without the layer.
 
-- **Given** the layer installed and the player on the bike, **then**
-  switch 23 is on and 17 off; on the Acro Bike, the other way.
-- **Given** the player on the Acro Bike, **when** a script turns 23 off,
-  **then** it stays on; turning 17 off gets it off; turning 23 on gets it
-  on the bike.
-- **Given** the player on the bike, **when** a script turns 76 on,
-  **then** it is held and turning 23 off leaves it on.
-- **Given** the layer uninstalled, **then** riding leaves switch 23 off
-  and switch 76 is the story's own.
+- **Given** the layer installed, **then** the `ride` config's
+  `bike_condition` is `switch_20|switch_21`, its `bike_flags` 23 and 17,
+  its `held_flag` 76; the `map` config's flags 20 and 21, its way back
+  variables 23 to 25.
+- **Given** a game's `map.json` with its tile size, **when** the map
+  numbers are imported, **then** its tile size stays and the flags and
+  values are Studio's; `ride.json` likewise.
 
-Tests: `tests/studio/bike_words_test.gd::test_switches_23_and_17_say_the_bike_ridden_and_ride_it`,
-`tests/studio/bike_words_test.gd::test_switch_76_holds_the_player_on_the_bike`,
-`tests/studio/bike_words_test.gd::test_uninstalled_the_switches_are_the_story_s_again`
-
-### STU-087 Switches 20 and 21 are the map's: one flies out of it, or digs out of it
-
-The reference sets switch 20 where its zone lets the player fly out and
-warp out (outside), 21 where it may warp out but not fly (a cave); the
-bike is ridden where either holds. The layer makes them views of the map
-shown: 20 its `outside`, 21 neither outside nor carrying `studio_no_warp`.
-A script setting them changes nothing. The `ride` config's
-`bike_condition` is `switch_20|switch_21`.
-
-- **Given** the player outside, **then** 20 is on and 21 off; inside, 21
-  on and 20 off; on a map no one warps out of, both off, even once a
-  script sets them.
-- **Given** the player on the bike, **when** it warps inside, **then** it
-  stays on; onto a map no one warps out of, it gets off. The bike item's
-  condition holds inside.
-- **Given** the layer uninstalled, **then** switch 20 is the story's.
-
-Tests: `tests/studio/field_switches_test.gd::test_switch_20_is_outside_21_inside_both_off_where_no_one_warps_out`,
-`tests/studio/field_switches_test.gd::test_the_bike_is_ridden_where_one_flies_or_digs_out_and_left_elsewhere`,
-`tests/studio/field_switches_test.gd::test_uninstalled_switches_20_and_21_are_the_story_s_and_no_way_back_is_kept`
-
-### STU-088 A warp from outside inside keeps the way back in variables 23 to 25
-
-As the reference's, a warp from a map switch 20 holds on onto one switch
-21 holds on keeps the map left's number (the `map` config's `numbers`)
-and the player's cell on it, counted from its origin, in variables 23, 24
-and 25: the Escape Rope's and Dig's transfer by variables takes the
-player back there. A warp from inside, or onto a map no one warps out of,
-keeps them as they are. A map left with no number keeps none and says
-so.
-
-- **Given** the player on cell (3, 3) of map 19, outside, shown off the
-  origin, **when** it warps inside, **then** variables 23 to 25 are 19, 3
-  and 3; further warps inside keep them; a transfer by them brings it
-  back to that cell of map 19.
-- **Given** a warp from inside to inside, or from outside onto a map no
-  one warps out of, **then** variable 23 stays unset.
-- **Given** an outside map with no number, **when** the player warps
-  inside from it, **then** none is kept and "map 'field' has no number"
-  is logged.
-- **Given** the layer uninstalled, **then** none is kept.
-
-Tests: `tests/studio/field_switches_test.gd::test_a_warp_from_outside_inside_keeps_the_way_back_the_escape_rope_takes`,
-`tests/studio/field_switches_test.gd::test_no_way_back_from_inside_nor_onto_a_map_no_one_warps_out_of`,
-`tests/studio/field_switches_test.gd::test_an_outside_map_with_no_number_leaves_no_way_back_and_says_so`,
-`tests/studio/field_switches_test.gd::test_uninstalled_switches_20_and_21_are_the_story_s_and_no_way_back_is_kept`
+Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
+`tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
+`tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
 
 ### STU-089 Before flying or an Escape Rope, the player is back on the ground, no more held
 
@@ -1062,4 +1016,4 @@ another character it does nothing.
   calls it on itself, **then** nothing changes; on the player, it is on
   level 0, not held, still on its bike.
 
-Tests: `tests/studio/field_switches_test.gd::test_before_flying_the_player_is_back_on_the_ground_not_held_still_on_its_bike`
+Tests: `tests/studio/bike_words_test.gd::test_before_flying_the_player_is_back_on_the_ground_not_held_still_on_its_bike`

@@ -42,7 +42,15 @@ var is_changing := false
 var is_loading_neighbours := false
 ## True while `map_changed` announces a crossing, not a warp or a reload.
 var is_crossing := false
+## Takes the flags and values of the `map` config's `fly_flag`, `dig_flag`
+## and `way_back_values` (feature 36). Held weakly: the story holds the maps.
+var story: WgStoryService:
+	get:
+		return _story_ref.get_ref() if _story_ref != null else null
+	set(value):
+		_story_ref = weakref(value) if value != null else null
 
+var _story_ref: WeakRef
 var _paths: _Paths
 var _log: _Log
 var _config: _ConfigRegistry
@@ -167,6 +175,7 @@ func _warp(
 			return false
 	is_changing = true
 	var screen := await _cover(transition, seconds)
+	var way_back := _way_back()
 	covered.emit()
 	if not same_map:
 		_replace(next, target_id, Vector2.ZERO)
@@ -177,6 +186,11 @@ func _warp(
 		else _arrival(current, point)
 	)
 	_place(arrival["position"] + Vector2(offset * _tile_size()))
+	_set_warp_flags()
+	if not way_back.is_empty() and _can_dig():
+		var names := _map_config().way_back_values
+		for index in names.size():
+			story.set_value(StringName(names[index]), way_back[index])
 	traveller_arrived.emit(
 		direction if direction != Vector2i.ZERO else arrival["direction"], arrival["point"]
 	)
@@ -185,6 +199,47 @@ func _warp(
 	is_changing = false
 	map_changed.emit(current)
 	return true
+
+
+## Where the player stands before a warp, outside with `way_back_values`
+## named: [the map's number, x, y] from its origin; else [].
+func _way_back() -> Array:
+	var names := _map_config().way_back_values
+	var at: Variant = traveller.get(&"cell") if traveller != null else null
+	if story == null or names.is_empty() or not at is Vector2i or not _can_fly():
+		return []
+	var number: Variant = _map_config().numbers.find_key(current_id)
+	if number == null:
+		_log.warn(&"maps", "the way back: map '%s' has no number in the map config" % current_id)
+		return []
+	var origin := Vector2i((current.global_position / _tile_size()).floor())
+	var cell: Vector2i = at - origin
+	return [number, cell.x, cell.y]
+
+
+## The map shown is outside and one may warp out of it.
+func _can_fly() -> bool:
+	return current != null and current.outside and current.warp_out
+
+
+## The map shown is inside and one may warp out of it.
+func _can_dig() -> bool:
+	return current != null and not current.outside and current.warp_out
+
+
+## Sets the `map` config's `fly_flag` and `dig_flag` for the map shown.
+func _set_warp_flags() -> void:
+	if story == null:
+		return
+	var rules := _map_config()
+	for pair: Array in [[rules.fly_flag, _can_fly()], [rules.dig_flag, _can_dig()]]:
+		var flag: String = pair[0]
+		if flag.is_empty():
+			continue
+		if pair[1]:
+			story.set_flag(StringName(flag))
+		else:
+			story.clear_flag(StringName(flag))
 
 
 ## Drops every map on screen and the traveller's place in them: back to the
@@ -263,6 +318,7 @@ func cross() -> bool:
 		neighbours.append(shown)
 		_neighbour_ids[shown] = link.map
 	_place(at)
+	_set_warp_flags()
 	_announce_zone(next)
 	is_crossing = true
 	map_changed.emit(current)
@@ -669,7 +725,11 @@ func tile_size() -> int:
 
 
 func _tile_size() -> int:
-	return (_config.get_config(&"map") as WgMapConfig).tile_size
+	return _map_config().tile_size
+
+
+func _map_config() -> WgMapConfig:
+	return _config.get_config(&"map") as WgMapConfig
 
 
 func _fade_seconds() -> float:

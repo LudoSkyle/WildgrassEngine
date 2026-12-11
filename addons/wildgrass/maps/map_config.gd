@@ -17,6 +17,16 @@ extends WgConfig
 @export var solid_layers: Array[int] = [1, 2]
 ## Physics layer number (1 to 32) whose polygons are edges, per level.
 @export var edge_layers: Array[int] = [4, 5]
+## Story flags the maps set as the player arrives (feature 36): on while the
+## map shown is outside and one may warp out of it (flying), and while it is
+## inside and one may (digging, an Escape Rope). Empty: none.
+@export var fly_flag := ""
+@export var dig_flag := ""
+## Three story values (the map's number, x, y): a warp from a map
+## `fly_flag` holds on onto one `dig_flag` holds on keeps where the player
+## stood, counted from the map's origin, the way an Escape Rope takes back.
+## Empty: kept nowhere.
+@export var way_back_values: Array[String] = []
 
 
 func _validate() -> PackedStringArray:
@@ -43,6 +53,11 @@ func _validate() -> PackedStringArray:
 		)
 		solid_layers = [1, 2]
 		edge_layers = [4, 5]
+	if not way_back_values.is_empty() and way_back_values.size() != 3:
+		problems.append(
+			"way_back_values needs three story values, got %s; kept nowhere" % [way_back_values]
+		)
+		way_back_values = []
 	return problems
 
 

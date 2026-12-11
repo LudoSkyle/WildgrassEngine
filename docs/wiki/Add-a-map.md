@@ -52,6 +52,7 @@ The maps folder is the project setting *wildgrass/paths/maps*. A Studio project'
 | `ambience` | empty | the ambience under the music; empty: none, unless `keep_ambience` |
 | `keep_ambience` | off | with no `ambience`, the ambience playing goes on |
 | `outside` | off | tinted by the moment of the day, and shows the weather ([Set up day and night](Set-up-day-and-night)) |
+| `warp_out` | on | flying, digging or an Escape Rope may take the player out of it (the config's `fly_flag` and `dig_flag`) |
 | `shade` | white | multiplies the day's tint outside: a dark wood |
 | `weather` | empty | its own weather, whatever is on elsewhere ([Add weather](Add-weather)) |
 | `battle_background` | none | the background of the battles fought on it, 320×240; none: the battle screen draws its own |
@@ -73,8 +74,10 @@ A setting a zone does not carry, and that only some maps need, is a node of your
 | `numbers` | none | the map each number names, for an event's transfer by variables |
 | `kept_maps` | `12` | how many map scenes stay read once left; `0` keeps none |
 | `solid_layers`, `edge_layers` | `[1, 2]`, `[4, 5]` | the physics layers of each level ([Set up tiles](Set-up-tiles)) |
+| `fly_flag`, `dig_flag` | empty | story flags set at each arrival: on while the map is outside and `warp_out` (one flies out), while it is inside and `warp_out` (one digs out); a script may set them until the next arrival |
+| `way_back_values` | none | three story values: a warp from a map the `fly_flag` holds on onto one the `dig_flag` holds on keeps the map left's number and the player's cell on it, from its origin; an Escape Rope's transfer by variables takes it back there |
 
-A tile size below 1, a negative length or a negative `kept_maps` is logged and reset.
+A tile size below 1, a negative length or a negative `kept_maps` is logged and reset; `way_back_values` other than three, logged and left empty.
 
 ## The maps in code
 

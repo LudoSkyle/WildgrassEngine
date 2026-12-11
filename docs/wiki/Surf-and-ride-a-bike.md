@@ -51,6 +51,8 @@ This page covers the player's ride: water on the map, surfing onto it and back t
 | `water_events` | `{}` | each `water_event` tile data → the common event a swimmer walking into it runs |
 | `surf_on_bump` | empty | a condition: while it holds, walking into water runs `surf_event`; empty: never |
 | `current_turns` | empty | a condition: while it holds, the player pushed by rapids turns a quarter left at each cell; empty: never |
+| `bike_flags` | none | each bike (`bike`, `acro_bike`) → a story flag on while the player rides it; a script setting it gets the player on or off it |
+| `held_flag` | empty | a story flag that is `held` |
 | `bike_condition` | empty | a condition: where a bike may be ridden; a warp where it fails gets the player off, unless held; empty: anywhere |
 | `hole_event` | 0 | the common event run when the player falls through a hole; 0: none falls |
 | `hole_pace` | 15.0 | a player slower than this, in cells a second, falls through the hole a cracked floor becomes |

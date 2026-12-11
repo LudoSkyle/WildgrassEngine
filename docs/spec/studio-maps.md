@@ -156,7 +156,7 @@ Tests: `tests/studio/maps_test.gd::test_linked_maps_are_shown_against_the_map_an
 - **Given** the game's movement config, **then** the walk pace is 3.75, the
   run pace 7.5, its patience kept.
 
-Tests: `tests/studio/maps_data_test.gd::test_the_map_numbers_go_into_the_game_s_map_config_its_other_fields_kept`,
+Tests: `tests/studio/maps_data_test.gd::test_the_map_numbers_and_warps_out_go_into_the_game_s_map_config_its_other_fields_kept`,
 `tests/studio/maps_data_test.gd::test_studio_s_paces_and_cadence_go_into_the_movement_config_its_other_fields_kept`
 
 ### SMP-016 Studio's options and message speeds go into the options and dialogue configs
@@ -370,15 +370,14 @@ tags' atlas, `hole`.
 Tests: `tests/studio/maps_test.gd::test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_and_its_hole`,
 `tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`
 
-### SMP-033 A map no one warps out of carries it
+### SMP-033 A map no one warps out of is imported so
 
 A Studio zone may forbid warping out of its maps (`isWarpDisallowed`):
 no flying, digging or Escape Rope from them, and switches 20 and 21 off.
-The import marks such a map's scene with the meta `studio_no_warp`; other
-maps carry none, so a map imported twice is the same file.
+The import sets such a map's `warp_out` off (MAP-059).
 
 - **Given** a zone the player may fly from but not warp out of, **when**
-  its map is imported, **then** it is inside and carries the meta; a map
-  of a zone with warps allowed carries none.
+  its map is imported, **then** it is inside, `warp_out` off; a map of a
+  zone with warps allowed, on.
 
 Tests: `tests/studio/maps_test.gd::test_a_map_is_outside_as_its_zone_lets_the_player_fly_and_warp_out`

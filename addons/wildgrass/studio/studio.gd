@@ -24,7 +24,6 @@ const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
 const _StudioCodes := preload("res://addons/wildgrass/studio/studio_codes.gd")
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
-const _StudioFieldSwitches := preload("res://addons/wildgrass/studio/studio_field_switches.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
 
 ## Studio's words for events' scripts (feature 22).
@@ -81,7 +80,8 @@ const BATTLE := {
 ## and end it, 26 climbs a waterfall, 28 crosses a whirlpool; walking into
 ## water starts it too while switch 4 is on; rapids turn the player while
 ## switch 54 is; a hole the player falls through runs 8. A bike is ridden
-## where one may fly or dig out (switches 20 and 21).
+## where one may fly or dig out (switches 20 and 21, `MAP`); switches 23
+## and 17 say the bike ridden, 76 the player held on it.
 const RIDE := {
 	"surf_event": 9,
 	"land_event": 10,
@@ -90,6 +90,16 @@ const RIDE := {
 	"current_turns": "switch_54",
 	"hole_event": 8,
 	"bike_condition": "switch_20|switch_21",
+	"bike_flags": {"bike": "switch_23", "acro_bike": "switch_17"},
+	"held_flag": "switch_76",
+}
+## The reference's warps out of a map (feature 36): switch 20 where one
+## flies out (outside), 21 where one digs out (inside); a warp from outside
+## inside keeps the way back in variables 23 to 25.
+const MAP := {
+	"fly_flag": "switch_20",
+	"dig_flag": "switch_21",
+	"way_back_values": ["variable_23", "variable_24", "variable_25"],
 }
 ## The reference's messages write 60 letters a second times their speed, 1
 ## to 3, the third at first.
@@ -498,8 +508,6 @@ var _named_context := false
 var _keys_done := {}
 ## The story whose gender switch the trainer holds, while installed.
 var _gender_story: WeakRef
-## The bike switches the ride holds, while installed.
-var _field_switches := _StudioFieldSwitches.new()
 ## The player's picture in battle, the `battle_player_picture` hook's.
 var _battle_player: _StudioBattlePlayer
 
@@ -596,6 +604,7 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"battle", func() -> Dictionary: return BATTLE.duplicate(true))
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
 	_config.add_source(&"ride", func() -> Dictionary: return RIDE.duplicate(true))
+	_config.add_source(&"map", func() -> Dictionary: return MAP.duplicate(true))
 	_keys_done = _StudioKeys.add_to_input_map()
 	engine_texts.add_placeholder("text", texts.text_reference, texts.text_given)
 	texts.language_of = engine_texts.reading_language
@@ -615,7 +624,6 @@ func install(services: WgServices) -> void:
 	services.zones.add_source(_zones.read, _zones.ids)
 	services.ribbons.add_source(_ribbons.read, _ribbons.ids)
 	_hold_gender(services.story, services.trainer)
-	_field_switches.hold(services)
 	_add_translations()
 
 
@@ -642,7 +650,6 @@ func uninstall() -> void:
 	if story != null:
 		story.release_flag(_StudioTrainer.GENDER_SWITCH)
 	_gender_story = null
-	_field_switches.release()
 
 
 ## Studio's gender switch read from the trainer and written to it: one

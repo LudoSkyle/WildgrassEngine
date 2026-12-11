@@ -238,7 +238,8 @@ func _init(data: String, problems_list: Array[String], records: _StudioMapRecord
 
 
 ## Writes each Studio map's number and id into the game's map config
-## (`numbers`, its other fields kept), for transfers by variables. Returns
+## (`numbers`, its other fields kept), for transfers by variables, and the
+## reference's warps out of a map (`_Studio.MAP`). Returns
 ## its path, or "" if it could not be written.
 func write_map_numbers(config_folder: String) -> String:
 	var path := config_folder.path_join("map.json")
@@ -255,6 +256,8 @@ func write_map_numbers(config_folder: String) -> String:
 		if record.has("id"):
 			numbers[str(int(record["id"]))] = symbol
 	data["numbers"] = numbers
+	# The warps out of a map: an imported game runs without the Studio layer.
+	data.merge(_Studio.MAP.duplicate(true), true)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(config_folder))
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
