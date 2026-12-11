@@ -93,6 +93,8 @@ This page covers the battles' settings: every field of the `battle` config, the 
 | `return_map_variable`, `return_x_variable`, `return_y_variable` | empty | story values: the map's number and the cell a defeat sends to |
 | `defeat_common_event` | `0` | the common event started there; 0: none |
 
+Before the player is sent back, the run hook `blacked_out` (given the battle) lets your systems end what the player was doing; the ride gets it off its bike ([Hook into the engine](Hook-into-the-engine)).
+
 **Trainers**
 
 | Field | Default | Meaning |

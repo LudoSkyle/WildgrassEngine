@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 # tests/studio/evolution_test.gd.
 
 const World := preload("res://tests/support/walking_world.gd")
+const CatchTest := preload("res://tests/battle/catch_test.gd")
 
 const GAME_CHECKS := "res://tests/support/game_evolution_checks.gd"
 
@@ -501,9 +502,15 @@ func test_ninjask_leaves_a_shedinja_behind_with_a_place_and_a_poke_ball() -> voi
 	nincada.title_ribbon = &"effort"
 	_world.party.add(nincada)
 	nincada.set_hp(nincada.max_hp() - 10)
+	nincada.status = &"burn"
 	_world.bag.add(&"poke_ball", 2)
+	var quests := CatchTest.FakeQuests.new(_world.logger, _world.hooks, _world.paths)
+	_world.party.quests = quests
 	await _evolve(nincada, {"species": &"ninjask", "form": 0, "conditions": []})
 	var shed := _world.party.at(1)
+	# Ninjask, evolved, is no catch for the quests; Shedinja, obtained, is.
+	assert_array(quests.recorded).is_equal(["see_pokemon shedinja", "catch_pokemon shedinja L20"])
+	assert_array([shed.status, nincada.status]).is_equal([&"", &"burn"])
 	assert_object(shed).is_not_null()
 	(
 		assert_array(

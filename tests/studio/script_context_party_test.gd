@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 const World := preload("res://tests/studio/support/studio_script_world.gd")
 const Events := preload("res://tests/events/events_test.gd")
 const _PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
+const _Run := preload("res://addons/wildgrass/events/event_run.gd")
 
 
 ## A maker whose draws the test writes, in order; none left: 0.
@@ -681,7 +682,12 @@ func test_call_party_menu_chooses_into_its_variable_and_the_list_waits() -> void
 	for id: StringName in [&"pikachu", &"eevee"]:
 		_world.party.add(_world.pokemon.make(id, 5))
 	var ended := []
-	_running("await call_party_menu(45)", ended)
+	var run := _Run.new(_world.events)
+	run.setup([] as Array[WgEventCommand], null)
+	var running := func() -> void:
+		await run.run_script("await call_party_menu(45)")
+		ended.append(true)
+	running.call()
 	await _settle()
 	assert_array(ended).is_empty()
 	assert_str((_world.screens.top() as WgPartyScreen).mode).is_equal("choose")
@@ -693,6 +699,8 @@ func test_call_party_menu_chooses_into_its_variable_and_the_list_waits() -> void
 		assert_array([_world.story.value(&"variable_45"), _world.story.value(&"party_chosen")])
 		. is_equal([1, 1])
 	)
+	# Then two ticks, as the reference.
+	assert_float(run.wait_left).is_equal_approx(2.0 / 60.0, 0.0001)
 
 
 func test_call_party_menu_s_select_makes_a_team_of_variable_6_s_count_in_game_temp() -> void:

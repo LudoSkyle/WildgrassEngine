@@ -152,6 +152,7 @@ func _init(
 	_maps = maps_service
 	_maps.map_changed.connect(_on_map_changed)
 	_screens.input_taken.connect(_on_input_taken)
+	_screens.screen_opened.connect(_on_screen_opened)
 
 
 ## Says `text`; returns once the player has read it. See the options in the
@@ -206,7 +207,8 @@ func confirm(text: String, options := {}) -> bool:
 ## Options for the next message only, over its own: a script's frame for
 ## the message after it (`style`), its speaker's (`speaker_style`), or
 ## `skip`. Given again before that message, they add up; kept until a
-## message takes them, whichever comes next, a question included.
+## message takes them, whichever comes next, a question included, through a
+## warp too. A battle drops them: its messages are its own.
 func next_message(options: Dictionary) -> void:
 	_next_options.merge(options, true)
 
@@ -527,6 +529,13 @@ func _drop_all() -> void:
 	_queue.clear()
 	for request in pending:
 		request.finish(request.cancelled())
+
+
+## The battle screen opened: the next message's options are dropped, as the
+## reference's battle has its own message window.
+func _on_screen_opened(screen_name: StringName, _screen: WgScreen) -> void:
+	if screen_name == &"battle":
+		_next_options = {}
 
 
 ## A warp or a reload closes the box; crossing a seam does not.

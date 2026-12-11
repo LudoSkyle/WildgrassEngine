@@ -256,6 +256,9 @@ func _apply() -> void:
 		if not is_instance_valid(canvas_modulate):
 			canvas_modulate = CanvasModulate.new()
 			_maps.host.add_child(canvas_modulate)
+		elif canvas_modulate.get_parent() != _maps.host:
+			# A game gave its own host (a SubViewport's): the tint goes with it.
+			canvas_modulate.reparent(_maps.host, false)
 		canvas_modulate.color = color
 	if updates_shader_globals:
 		_set_shader_globals(color, map_light())

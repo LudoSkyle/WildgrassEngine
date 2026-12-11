@@ -250,7 +250,7 @@ Pokémon, nothing is used.
 - **Given** an empty party, **when** a Potion is used, **then** "There's no
   Pokémon." and nothing is used.
 
-Tests: `tests/party/item_use_test.gd::test_the_bag_s_use_opens_the_party_says_who_it_helps_and_uses_it_up`,
+Tests: `tests/party/item_use_test.gd::test_the_bag_s_use_opens_the_party_says_who_it_helps_an_egg_unable_and_uses_it_up`,
 `tests/party/item_use_test.gd::test_cancelled_nothing_is_used_and_with_no_pokemon_it_says_so`,
 `tests/party/item_use_test.gd::test_an_ev_item_takes_from_the_bag_as_many_as_used`
 

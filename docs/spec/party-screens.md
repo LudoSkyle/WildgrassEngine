@@ -210,12 +210,18 @@ then has to start again.
 
 ### PTY-020 An item used from the bag: each place says Able or Unable; one it can't help is told so, the screen staying
 
-- **Given** a Potion, Pichu at full HP and Eevee hurt, **when** the Potion
-  is used, **then** Pichu's place says "UNABLE!", Eevee's "ABLE!"; on
-  Pichu, "It won't have any effect." and the screen stays; on Eevee, it
-  heals and the screen closes.
+An egg's place says "UNABLE!" too.
 
-Tests: `tests/party/item_use_test.gd::test_the_bag_s_use_opens_the_party_says_who_it_helps_and_uses_it_up`
+- **Given** a Potion, Pichu at full HP, Eevee hurt and an egg, **when**
+  the Potion is used, **then** Pichu's place says "UNABLE!", Eevee's
+  "ABLE!", the egg's "UNABLE!"; on Pichu, "It won't have any effect." and
+  the screen stays; on Eevee, it heals and the screen closes.
+
+Tests: `tests/party/item_use_test.gd::test_the_bag_s_use_opens_the_party_says_who_it_helps_an_egg_unable_and_uses_it_up`
+
+Why: Better than the reference: an egg's place shows no note there. Here
+every place answers the question asked, none is left blank. Chosen by
+Ludovic, 2026-12-11.
 
 ### PTY-021 With no Pokémon, the item is not used and nothing opens; cancelled, nothing is used
 
@@ -239,17 +245,20 @@ Tests: `tests/party/item_use_test.gd::test_an_item_without_a_use_on_a_pokemon_is
 
 Tests: `tests/party/item_use_test.gd::test_the_party_says_able_unable_learned_and_stays_open_after_a_tm`
 
-### PTY-024 After a TM or a stone worked, the screen stays while the bag holds one more
+### PTY-024 After a TM, a stone or a Rare Candy worked, the screen stays while the bag holds one more
 
 Its places are told again.
 
 - **Given** two Thunder Stones, **when** one makes Pichu evolve, **then**
   the screen stays, its notes told again; with the last one used, it
   closes.
+- **Given** two Rare Candies, **when** one makes Pichu grow, **then** the
+  screen stays; with the last one used, it closes.
 
 Tests: `tests/party/item_use_test.gd::test_the_party_says_able_unable_learned_and_stays_open_after_a_tm`,
 `tests/party/item_use_test.gd::test_a_consumed_tm_stays_while_one_is_left_and_closes_with_the_last`,
-`tests/party/item_use_test.gd::test_the_party_says_who_a_stone_works_on_and_stays_while_one_is_left`
+`tests/party/item_use_test.gd::test_the_party_says_who_a_stone_works_on_and_stays_while_one_is_left`,
+`tests/party/item_use_test.gd::test_the_party_stays_after_a_rare_candy_while_the_bag_holds_one_more`
 
 Why: the reference always closes back to the bag, so a second Pokémon
 can't be chosen.
@@ -311,7 +320,7 @@ Tests: `tests/party/party_screen_test.gd::test_a_team_of_no_pokemon_or_more_than
 
 ### PTY-031 In a Studio project, `call_party_menu` chooses into its variable, or a team into `temp_team`
 
-The script waits for the screen. `:select` makes a team of variable 6's
+The script waits for the screen, then 2 ticks, as the reference. `:select` makes a team of variable 6's
 count, species excluded by Studio's numbers; the modes not handled yet are
 logged, the variable -1.
 
@@ -368,12 +377,16 @@ Tests: `tests/party/summary_screen_test.gd::test_memo_shows_where_it_comes_from_
 
 ### PTY-036 A species whose name says its gender shows no gender sign
 
-The `summary` config's `gender_in_name`.
+The `summary` config's `gender_in_name`, by default the two Nidoran, as
+the reference's.
 
 - **Given** Pichu named in `gender_in_name`, **when** a male Pichu's
   summary opens, **then** no sign.
+- **Given** no `summary` config, **when** a female Nidoran, a male one
+  and a male Pichu are shown, **then** no sign, no sign, ♂.
 
-Tests: `tests/party/summary_screen_test.gd::test_a_shiny_one_is_marked_and_a_species_naming_its_gender_shows_no_sign`
+Tests: `tests/party/summary_screen_test.gd::test_a_shiny_one_is_marked_and_a_species_naming_its_gender_shows_no_sign`,
+`tests/party/summary_screen_test.gd::test_by_default_the_two_nidoran_show_no_gender_sign`
 
 ### PTY-037 Memo says where the Pokémon comes from, its level, experience and item, then its memo
 
@@ -550,6 +563,17 @@ Tests: `tests/party/summary_contest_test.gd::test_confirm_gives_the_ribbon_s_tit
   **then** "lost".
 
 Tests: `tests/party/summary_contest_test.gd::test_cancel_stops_picking_and_an_unknown_ribbon_shows_its_id`
+
+### PTY-059 Cancel sounds once on the Moves and Ribbons pages
+
+- **Given** a move held on Moves, **when** cancel lets it go, then stops
+  picking, **then** one cancel sound each; on Ribbons, cancel stops
+  picking with one.
+
+Tests: `tests/party/summary_contest_test.gd::test_cancel_sounds_once_on_the_moves_and_the_ribbons_pages`
+
+Why: Better than the reference: it plays the cancel sound twice there,
+once for any page and once for the page's own cancel.
 
 ## Choosing a move for an item
 

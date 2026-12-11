@@ -452,8 +452,10 @@ func _play(events: Array[WgBattleEvent]) -> void:
 
 ## A run of experience from `start` (its gains said, its experience, levels
 ## and moves learnt) played as one: the index after it. The engine's look
-## plays each event: `start`.
-func _experiences(_events: Array[WgBattleEvent], start: int) -> int:
+## plays each event: `start`. A Variant: a look awaits in it while this one
+## does not, and a call typed `int` here would leave the state it returns
+## in a slot the play's next `int` reuses.
+func _experiences(_events: Array[WgBattleEvent], start: int) -> Variant:
 	return start
 
 
