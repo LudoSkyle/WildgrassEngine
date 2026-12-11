@@ -100,6 +100,10 @@ const PROCEDURES: Dictionary[StringName, GDScript] = {
 ## The trainers the player fights (step 7): `register`, `add_source`,
 ## `find`, `ids`.
 var trainers: _Trainers
+## True from a battle's start to its end, its transition and the evolutions
+## after included (`play()`): the map stands still meanwhile, as the
+## reference's, which leaves the map for the battle.
+var playing := false
 
 ## What a battle on the screen needs, given by the engine: the party, the
 ## music, the screens, the Pokémon maker (`Wildgrass.pokemon`), the player
@@ -466,6 +470,17 @@ func return_point() -> Dictionary:
 ## one; the player's picture its own, else `player_picture()`'s; its
 ## background the one an event chose (`background`), else the map's.
 func play(battle: WgBattle, music := &"") -> StringName:
+	playing = true
+	var result: StringName = await _play(battle, music)
+	playing = false
+	return result
+
+
+func is_playing() -> bool:
+	return playing
+
+
+func _play(battle: WgBattle, music: StringName) -> StringName:
 	if screens == null or str(screens.scene_path(&"battle")).is_empty():
 		log.warn(&"battle", "no battle screen: the battle is not played")
 		return &""

@@ -181,8 +181,8 @@ Tests: `tests/audio/roles_test.gd::test_a_door_and_a_save_sound`,
 
 ### SAV-062 The game is not written while a battle is open
 
-A list running under the battle (a parallel event) is answered false,
-told.
+A game's own code saving then (a hook, a script of its own) is answered
+false, told.
 
 - **Given** the battle screen open, **when** the game is saved, **then**
   it answers false, "the game is not written while a battle is open" is
@@ -191,7 +191,8 @@ told.
 Tests: `tests/save/save_test.gd::test_the_game_is_not_written_while_a_battle_is_open`
 
 Why: in the reference no map list runs during a battle, so none can save
-one half fought; here a parallel list goes on under the battle screen.
+one half fought. The engine's lists stand still too (EVT-139); this
+guards a game's own code.
 
 ## The summary
 

@@ -99,6 +99,33 @@ func test_after_a_battle_won_or_fled_who_gained_a_level_evolves_not_after_one_lo
 		assert_str(own.species).override_failure_message(case[0]).is_equal(case[3])
 
 
+func test_the_map_stands_still_from_a_battle_s_start_to_its_evolutions_after() -> void:
+	_world.species.find(&"plainmon").forms[0].evolutions.assign(
+		[{"species": &"aquamon", "form": 0, "conditions": [{"type": &"min_level", "value": 6}]}]
+	)
+	var own := _world.make(&"plainmon", [&"tackle"], 6)
+	_world.add_party([own])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	battle.sides[1][0].hp = 1
+	battle.leveled.append(own)
+	# Seen as the battle screen opens, and as the Pokémon evolves after it.
+	var seen: Array[bool] = []
+	var battles := _world.battles
+	_world.opened = func(_screen: WgBattleScreen) -> void: seen.append(battles.playing)
+	var evolving := func() -> void: seen.append(battles.playing)
+	_world.party.changed.connect(evolving)
+	assert_bool(battles.playing).is_false()
+	assert_str(await _world.play(battle)).is_equal("won")
+	_world.party.changed.disconnect(evolving)
+	assert_str(own.species).is_equal("aquamon")
+	assert_array(seen).contains_exactly([true, true])
+	assert_bool(battles.playing).is_false()
+	# The events and the screen are told so by the engine.
+	assert_bool(_world.events.paused == battles.is_playing).is_true()
+	assert_bool(_world.screen.paused == battles.is_playing).is_true()
+
+
 func test_lost_money_by_the_badges_payout_and_the_highest_level_at_most_what_is_held() -> void:
 	var fainted := _world.make(&"aquamon", [&"tackle"], 12)
 	fainted.hp = 0
