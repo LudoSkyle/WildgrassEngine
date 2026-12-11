@@ -1,9 +1,10 @@
 # gdlint: disable=max-public-methods
 # A service's face: games call its methods, so it stays one service.
 ## The boxes (feature 33, step 4): where a Pokémon goes when the party has
-## no room, as the reference's storage. `Wildgrass.boxes`. The PC's screen
-## (feature 37) moves Pokémon between the boxes and the party, names the
-## boxes, changes their wallpapers, adds, removes and sorts them.
+## no room, as the reference's storage. `Wildgrass.boxes`. Its methods move
+## Pokémon between the boxes and the party, name the boxes, change their
+## wallpapers, add, remove and sort them, for a game's screen; the engine's
+## PC screen (feature 37) is still to come.
 ##
 ## Saved with the game. A stored Pokémon is kept as its saved data and made
 ## the first time it is asked for: a save with hundreds stored loads as

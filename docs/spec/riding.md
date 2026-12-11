@@ -508,3 +508,16 @@ again. A flag of no bike, or empty, is logged and left out.
 Tests: `tests/ride/bikes_test.gd::test_the_bike_flags_say_the_bike_ridden_and_a_script_setting_them_rides_it`,
 `tests/ride/bikes_test.gd::test_the_held_flag_is_held_and_keeps_the_player_on_its_bike`,
 `tests/ride/bikes_test.gd::test_bike_flags_name_bikes_and_flags`
+
+### RID-036 On a bike the player leaves no prints in sand
+
+As in the reference, the player on a bike or the Acro Bike leaves no
+footprints; off it, its `prints` is as it was before.
+
+- **Given** sand, **when** the player rides across it, **then** no prints;
+  on foot again, a pair a cell.
+- **Given** the player surfing, **then** its `prints` is on.
+- **Given** a player whose `prints` is off, **when** it rides then gets
+  off, **then** its `prints` stays off.
+
+Tests: `tests/ride/bikes_test.gd::test_on_a_bike_the_player_leaves_no_prints_in_sand_off_it_as_before`
