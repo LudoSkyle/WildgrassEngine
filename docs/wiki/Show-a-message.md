@@ -86,7 +86,7 @@ The last argument of `say()`, `ask()`, `confirm()` and `ask_number()`. An unknow
 | `can_cancel` | true | `ask_number()`: false, cancel does nothing |
 | `cost` | none | `ask_number()`: the price of one; the number × it shown at the number's right, as money (a shop's count) |
 
-`next_message(options)` gives options to the next message only, over its own (a frame for one message, `skip` for a gift's line).
+`next_message(options)` gives options to the next message only, over its own (a frame for one message, `skip` for a gift's line). They wait for it through a warp; a battle drops them.
 
 In an event's list, `WgEventMessageWindow` does the same for one message, and `WgEventMessageStyle` gives a frame to every message of the lists until changed (`Wildgrass.events.message_style`; empty for the player's).
 
