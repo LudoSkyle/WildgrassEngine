@@ -56,6 +56,45 @@ func test_a_map_inside_or_no_map_is_never_tinted() -> void:
 	assert_str(_color(_world.daytime.map_tint())).is_equal("1.00 1.00 1.00")
 
 
+func test_with_its_on_flag_off_the_day_and_night_tint_nothing_and_set_no_flag() -> void:
+	(
+		assert_array(
+			Array(
+				_world.daytime.config().load_data(
+					{"on_flag": "lit", "moment_flags": {"night": ["dark"]}}, "test"
+				)
+			)
+		)
+		. is_empty()
+	)
+	var map := _world.map()
+	map.outside = true
+	_world.daytime.advance(0.0)
+	(
+		assert_array(
+			[
+				_color(_world.daytime.canvas_modulate.color),
+				_world.daytime.map_light(),
+				_world.story.has(&"dark"),
+				_world.daytime.is_on(),
+			]
+		)
+		. is_equal(["1.00 1.00 1.00", 0.0, false, false])
+	)
+	_world.story.set_flag(&"lit")
+	_world.daytime.advance(0.0)
+	(
+		assert_array(
+			[
+				_color(_world.daytime.canvas_modulate.color),
+				_world.daytime.map_light() > 0.0,
+				_world.story.has(&"dark"),
+			]
+		)
+		. is_equal(["0.38 0.44 0.78", true, true])
+	)
+
+
 func test_the_shader_globals_follow_once_enabled() -> void:
 	var daytime := RecordingDaytime.new(_world.logger, _world.config, _world.hooks)
 	daytime.follow(_world.maps)

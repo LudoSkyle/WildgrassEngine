@@ -75,23 +75,39 @@ Tests: `tests/wild/step_test.gd::test_tables_of_one_terrain_share_the_first_s_st
 
 ### ENC-007 Only the player's own step brings one out
 
-Not turning on the spot, not another walker's step, not a jump, which
-counts no step.
+Not turning on the spot, not another walker's step, not a step an event
+or a script makes the player take, not a jump nor a slide, which count no
+step.
 
 - **Given** a grass map, **when** the player turns in the grass, or another
   walker steps into it, **then** none comes out.
 - **Given** a ledge, **when** the player jumps it, **then** the countdown
   stays as it was.
+- **Given** a script that walks the player into the grass, **when** the
+  step ends, **then** none comes out and the countdown stays; the
+  player's own next step brings one.
+- **Given** ice, **when** the player slides over it, **then** the
+  countdown stays as it was.
 
 Tests: `tests/wild/step_test.gd::test_off_the_grass_turning_or_another_walker_bring_no_one`,
-`tests/wild/step_test.gd::test_forced_always_or_never_and_a_jump_counts_no_step`
+`tests/wild/step_test.gd::test_forced_always_or_never_and_a_jump_counts_no_step`,
+`tests/wild/step_test.gd::test_a_step_a_script_makes_the_player_take_counts_nothing_and_brings_no_one`,
+`tests/wild/step_test.gd::test_a_slide_on_ice_counts_no_step`
 
-### ENC-008 A trigger or an open screen comes first
+Why: the reference counts every step the player ends, a forced one too,
+and only waits with the battle while an event runs. The engine counts
+only the player's own steps, so a scene that walks the player never
+spends its countdown.
+
+### ENC-008 A trigger or an open screen comes first; none comes out while the map changes
 
 - **Given** a trigger on the grass cell, **when** the player steps on it,
   **then** the trigger runs and no Pokémon comes out.
+- **Given** the map changing, **when** the player's step ends in the
+  grass, **then** none comes out and the countdown stays.
 
-Tests: `tests/wild/step_test.gd::test_a_trigger_or_a_screen_comes_first`
+Tests: `tests/wild/step_test.gd::test_a_trigger_or_a_screen_comes_first`,
+`tests/wild/step_test.gd::test_none_comes_out_while_the_map_changes`
 
 ### ENC-009 `forced` brings one out at every step that can, or never
 
@@ -384,8 +400,15 @@ Why: the reference's draw may never end then.
 - **Given** a Repel's last step and another in the bag, **when** the
   player walks, **then** "The repellent's effect wore off! Use another?";
   No: none used.
+- **Given** No, **when** the step drew a Pokémon, **then** it comes out
+  after the words; the next step's too, and a fish.
 
-Tests: `tests/wild/repel_test.gd::test_it_wears_off_said_and_another_used_on_yes`
+Tests: `tests/wild/repel_test.gd::test_it_wears_off_said_and_another_used_on_yes`,
+`tests/wild/repel_test.gd::test_no_to_another_loses_no_encounter_after_even_fishing`
+
+Why: the reference's No loses the next encounter, a fish too, as if to
+spare the player one. The engine's No only ends the Repel: the player
+said no to a Repel, not to the encounter.
 
 ### ENC-037 Its steps left are kept by the save
 
@@ -521,3 +544,14 @@ The faced cell's system tag reads as the reference's number.
 Tests: `tests/studio/wild_battle_test.gd::test_the_reference_s_script_words_fish_and_smash`,
 `tests/studio/wild_battle_test.gd::test_rock_smash_on_regular_ground_and_rods_only_in_water_faced`,
 `tests/studio/wild_battle_test.gd::test_the_system_tag_faced_by_the_reference_s_number`
+
+### ENC-051 Studio's wild and Repel words are the project's lines
+
+"A wild {name} appeared!" is its line 1 of file 100018; the Repel's
+"still lingers" its line 47 of 100022; "wore off" and "Use another?"
+lines 0 and 1 of 100039.
+
+- **Given** a Studio project's dialog files, **when** the words are
+  read, **then** each is the project's line, the name filled in.
+
+Tests: `tests/studio/wild_words_test.gd::test_the_wild_one_s_and_the_repel_s_words_are_studio_s_lines`
