@@ -952,14 +952,16 @@ Tests: `tests/studio/surfing_words_test.gd::test_the_pokemon_s_name_said_in_mess
 
 `set_appearance_set` reads `<base>_<m|f>_surf` for surfing,
 `_cycle_roll` for both bikes moving and `_cycle_stop` for both standing,
-as the reference names them; the import copies them with the walk's.
+`_cycle_roll_to_wheel` for the Acro Bike rearing up (`wheelie_start`) and
+`_cycle_wheel` on its back wheel (`wheelie`), as the reference names them;
+the import copies them with the walk's.
 
 - **Given** a script calling `gm.autoplay()`, **then** the audio plays
   the map's sounds again.
-- **Given** the sheets `hero_m_walk`, `_surf`, `_cycle_roll` and
-  `_cycle_stop`, **when** the look is set to "hero", **then** the boy has
-  the walk, the surf, the bike and Acro Bike sheets and their standing
-  ones.
+- **Given** the sheets `hero_m_walk`, `_surf`, `_cycle_roll`,
+  `_cycle_stop`, `_cycle_roll_to_wheel` and `_cycle_wheel`, **when** the
+  look is set to "hero", **then** the boy has the walk, the surf, the bike
+  and Acro Bike sheets, their standing ones and the two wheelie ones.
 
 Tests: `tests/studio/surfing_words_test.gd::test_the_map_plays_its_sounds_again`,
 `tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_surf_and_bike_sheets_for_the_rides`,

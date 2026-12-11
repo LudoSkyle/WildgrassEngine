@@ -436,12 +436,16 @@ func test_money_the_battles_music_and_the_player_s_graphic_are_the_engine_s() ->
 			"player_m_surf",
 			"player_m_cycle_roll",
 			"player_m_cycle_stop",
+			"player_m_cycle_roll_to_wheel",
+			"player_m_cycle_wheel",
 			"player_f_walk",
 			"player_f_run",
 			"player_f_pokecenter",
 			"player_f_surf",
 			"player_f_cycle_roll",
-			"player_f_cycle_stop"
+			"player_f_cycle_stop",
+			"player_f_cycle_roll_to_wheel",
+			"player_f_cycle_wheel"
 		]
 	)
 

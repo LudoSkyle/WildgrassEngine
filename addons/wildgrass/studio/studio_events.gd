@@ -107,7 +107,8 @@ const EVENT_SOUNDS: Dictionary[int, Array] = {
 }
 ## A player's look's sheets by the end of Studio's names, and the states
 ## each one is: its walk, its run, its Pokémon centre pose, surfing, a bike
-## moving and standing (feature 36).
+## moving and standing, the Acro Bike rearing up and on its back wheel
+## (feature 36).
 const LOOK_SHEETS: Dictionary[String, Array] = {
 	"walk": ["walk"],
 	"run": ["run"],
@@ -115,6 +116,8 @@ const LOOK_SHEETS: Dictionary[String, Array] = {
 	"surf": ["surf"],
 	"cycle_roll": ["bike", "acro_bike"],
 	"cycle_stop": ["bike_stop", "acro_bike_stop"],
+	"cycle_roll_to_wheel": ["wheelie_start"],
+	"cycle_wheel": ["wheelie"],
 }
 ## RPG Maker's weathers by number.
 ## The reference's troops of a wild battle (Battle Processing).

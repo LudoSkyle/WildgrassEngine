@@ -141,6 +141,10 @@ const CRACKS: Dictionary[int, int] = {409: 410}
 const HOLE := 410
 ## A bridge's deck: crossed up and down, or left and right.
 const BRIDGES: Array[int] = [402, 404]
+## The Acro Bike's rails, by their axis: decks above the ground ridden on a
+## bike; and its hop spot.
+const RAILS: Dictionary[int, Vector2i] = {411: Vector2i(0, 1), 412: Vector2i(1, 0)}
+const HOP := 414
 ## The height tags; from height 2 up, a walker on them stands above the
 ## ground, as at a bridge's end.
 const HEIGHT_0 := 424
@@ -169,6 +173,8 @@ const DATA: Dictionary[String, int] = {
 	"slope": TYPE_VECTOR2I,
 	"cracks_to": TYPE_VECTOR2I,
 	"hole": TYPE_BOOL,
+	"hop": TYPE_BOOL,
+	"rail": TYPE_VECTOR2I,
 }
 
 ## Problems met, each a line: a map or a tileset missing, a layer unread.
@@ -843,6 +849,11 @@ func _make_tags(source: TileSetAtlasSource) -> void:
 		# back there, as in Studio.
 		if tag in BRIDGES:
 			data.set_custom_data("floor", DECK)
+		if RAILS.has(tag):
+			data.set_custom_data("floor", DECK)
+			data.set_custom_data("rail", RAILS[tag])
+		if tag == HOP:
+			data.set_custom_data("hop", true)
 		if tag >= HEIGHT_0 + 2 and tag <= HEIGHT_6:
 			data.set_custom_data("floor", DECK)
 			data.set_custom_data("ramp", true)

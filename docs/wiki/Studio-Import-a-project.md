@@ -139,7 +139,9 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `slope` | Vector2i | the Mach Bike tag: down |
 | `cracks_to` | Vector2i | the cracked floor: the hole tag's tile; the floor's picture: the hole's picture, the next of the map's tiles in Studio, so that both turn |
 | `hole` | bool | the hole tag |
-| `floor` | int | 1 on a bridge's deck and its ramps |
+| `rail` | Vector2i | the Acro Bike's rails: `(0, 1)` up and down, `(1, 0)` left and right |
+| `hop` | bool | the Acro Bike's hop spot |
+| `floor` | int | 1 on a bridge's deck, a rail and its ramps |
 | `ramp` | bool | the height tags 2 to 6: where a walker climbs onto a deck |
 | `terrain_tag` | int | the terrain tag |
 | `encounter_area` | int | the terrain tag, for wild encounters |
