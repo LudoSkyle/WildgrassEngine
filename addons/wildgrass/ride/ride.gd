@@ -10,7 +10,8 @@
 ## The rule is the ground's: a walker ending its step on a deck walks over.
 ##
 ## The bikes: never onto the tile data `no_bike`; off by themselves on a
-## warp where `bike_condition` fails. The bike holds the player on a slope
+## warp where `bike_condition` fails, and when the player blacks out (the
+## `blacked_out` hook). The bike holds the player on a slope
 ## while it presses the way up. A cracked floor (`cracks_to`) stepped on by
 ## the player turns into its next tile; a hole (`hole`) it falls through
 ## runs `hole_event`.
@@ -112,6 +113,7 @@ func _init(
 	hooks.add(&"followers_shown", &"wildgrass_ride", _followers_shown)
 	hooks.add(&"slide_facing", &"wildgrass_ride", _slide_facing)
 	hooks.add(&"slope_holds", &"wildgrass_ride", _slope_holds)
+	hooks.add(&"blacked_out", &"wildgrass_ride", _on_blacked_out)
 	maps.traveller_arrived.connect(_on_traveller_arrived)
 
 
@@ -560,6 +562,13 @@ func _can_run(can: bool, walker: WgWalker) -> bool:
 ## The `followers_shown` filter: the line hides while riding or surfing.
 func _followers_shown(shown: bool, _map: WgMap) -> bool:
 	return shown and _mode.is_empty()
+
+
+## The player blacked out: off its bike, held or not, as the reference's.
+## Surfing ends where it is sent back.
+func _on_blacked_out(_battle: Object) -> void:
+	if riding():
+		_set_mode(&"")
 
 
 func _on_traveller_arrived(_direction: Vector2i, _point: Node2D) -> void:

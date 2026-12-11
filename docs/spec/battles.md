@@ -1470,3 +1470,23 @@ Why: a game with no centre is never stuck. Chosen by Ludovic, 2026-12-04.
 
 Tests: `tests/battle/battle_start_end_test.gd::test_a_battle_that_may_be_lost_leaves_the_party_as_it_is`,
 `tests/battle/battle_start_end_test.gd::test_a_list_s_battle_that_may_be_lost_lets_it_go_on`
+
+### BTL-106 Blacking out runs the `blacked_out` hook, before the player is sent back
+
+The engine's one moment of a defeat for the rest of the game to act on:
+the run hook `blacked_out`, given the battle, once the screen is done,
+on the map the player lost on, with or without a return point. A battle
+that may be lost runs none.
+
+- **Given** a wild battle lost with no return point, **then** the hook
+  runs once, with the battle.
+- **Given** a return point in town, **when** the battle on the field is
+  lost, **then** the hook ran with the field shown, before the transfer.
+- **Given** a battle with `can_lose`, **when** it is lost, **then** none.
+
+Tests: `tests/battle/battle_start_end_test.gd::test_lost_its_words_then_the_party_healed_where_it_stands`,
+`tests/battle/battle_start_end_test.gd::test_a_defeat_sends_the_player_to_the_return_point_list_stopped_common_event_wanted`,
+`tests/battle/battle_start_end_test.gd::test_a_battle_that_may_be_lost_leaves_the_party_as_it_is`
+
+Why: the ride, and a game's own systems, end what the player was doing
+without the battles knowing them.

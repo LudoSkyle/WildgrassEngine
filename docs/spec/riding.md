@@ -508,3 +508,16 @@ again. A flag of no bike, or empty, is logged and left out.
 Tests: `tests/ride/bikes_test.gd::test_the_bike_flags_say_the_bike_ridden_and_a_script_setting_them_rides_it`,
 `tests/ride/bikes_test.gd::test_the_held_flag_is_held_and_keeps_the_player_on_its_bike`,
 `tests/ride/bikes_test.gd::test_bike_flags_name_bikes_and_flags`
+
+### RID-035 Blacking out gets the player off its bike, held or not
+
+On the `blacked_out` hook (BTL-106), the ride gets the player off the
+bike or the Acro Bike, even held on it, its hold kept, as the
+reference's. Surfing is left to the warp sending the player back.
+
+- **Given** the player on the bike, then the Acro Bike, held, **when** it
+  blacks out, **then** it is on foot, still held.
+- **Given** the player surfing, **when** it blacks out, **then** it still
+  surfs.
+
+Tests: `tests/ride/bikes_test.gd::test_blacking_out_gets_the_player_off_its_bike_held_or_not_surfing_left_as_it_is`
