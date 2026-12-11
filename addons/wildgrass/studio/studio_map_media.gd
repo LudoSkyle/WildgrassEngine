@@ -175,11 +175,13 @@ func write_media(lists: Array, events: _StudioEvents, audio_folder: String) -> A
 		if source.is_empty():
 			problems.append("no picture graphics/%s/%s.png" % entry)
 			continue
-		var folder: String = (
-			events.pictures_folder if entry[0] == "pictures" else events.transitions_folder
-		)
 		copies.append(
-			[source, folder.path_join(entry[1] + "." + source.get_extension().to_lower())]
+			[
+				source,
+				events.folder_of(entry[0]).path_join(
+					entry[1] + "." + source.get_extension().to_lower()
+				)
+			]
 		)
 	written.append_array(_write_copies(copies))
 	return written

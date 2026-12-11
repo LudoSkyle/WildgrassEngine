@@ -72,6 +72,7 @@ Three places tell you what waits:
 | Change Battle BGM (132) | `WgEventBattleMusic` |
 | Transfer Player (201) | `WgEventTransfer`, to the map's dbSymbol or by variables |
 | Set Event Location (202), Scroll Map (203) | `WgEventSetEventLocation`, `WgEventScrollMap` |
+| Change Map Settings (204), its battle background | `WgEventBattleBackground`, its picture copied into `graphics/battlebacks/`; the panorama's and the fog's stay raw |
 | Set Move Route (209), Wait for Move's Completion (210) | `WgEventMoveRoute`, `WgEventWaitForMoves` |
 | Prepare for Transition (221), Execute Transition (222) | `WgEventFreezeScreen`, `WgEventScreenTransition` |
 | Change Screen Color Tone (223), Screen Flash (224), Screen Shake (225) | `WgEventScreenTone`, `WgEventScreenFlash`, `WgEventScreenShake` |
@@ -123,7 +124,7 @@ The Studio box writes each text between two of these tags as wide as the referen
 
 | Kind | Reported as | Does |
 |---|---|---|
-| A command with no engine class: Button Input (105), Control Timer (124), Change Items (126), Change Party Member (129), Change Windowskin (131), Change Battle End ME (133), Change Save Access (134), Change Menu Access (135), Change Encounter (136), Change Map Settings (204), Change Fog Color Tone (205), Change Fog Opacity (206), Show Animation (207), Change Transparent Flag (208), Change HP to Change Actor Class (311–321), Abort Battle (340), Call Menu Screen (351), Call Save Screen (352), Game Over (353), Return to Title Screen (354) | its name (`Return to Title Screen`) | nothing; a `WgEventRaw`, logged as `command <code>` |
+| A command with no engine class: Button Input (105), Control Timer (124), Change Items (126), Change Party Member (129), Change Windowskin (131), Change Battle End ME (133), Change Save Access (134), Change Menu Access (135), Change Encounter (136), Change Map Settings (204: the panorama, the fog), Change Fog Color Tone (205), Change Fog Opacity (206), Show Animation (207), Change Transparent Flag (208), Change HP to Change Actor Class (311–321), Abort Battle (340), Call Menu Screen (351), Call Save Screen (352), Game Over (353), Return to Title Screen (354) | its name (`Return to Title Screen`) | nothing; a `WgEventRaw`, logged as `command <code>` |
 | A battle with a trainer (Battle Processing, another troop than 1 and 30) | not counted in `events.txt`; logged as `command 301` | nothing |
 | A transfer to a map not in the project | `Transfer Player to a map not in the project` | nothing |
 | A sound with no file Godot plays (MIDI, a file missing), in a command or a route | `Play SE: a sound with no file Godot plays`, `route: a sound with no file Godot plays`… | nothing |

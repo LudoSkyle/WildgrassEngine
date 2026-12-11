@@ -153,6 +153,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `battle` | `defeat_common_event`, `night_condition` | 3, `switch_12` |
 | `ride` | `surf_on_bump`, `current_turns` | `switch_4` (walking into water surfs), `switch_54` (the rapids turn the player) |
 | `battle` | `transition_variable` | `variable_31` (the transition into a battle) |
+| `battle` | `background_kept_condition` | `switch_49` (a warp keeps the background an event chose) |
 | `pokedex` | `condition` | `switch_100` |
 | `boxes` | `current_value` | `variable_4` |
 | `daytime` | `moment_flags`, `moment_values` | `switch_10` (time on), `switch_11` day, `switch_12` night, `switch_13` morning, `switch_14` evening; `variable_17` (0 night, 1 evening, 2 morning, 3 day) |
