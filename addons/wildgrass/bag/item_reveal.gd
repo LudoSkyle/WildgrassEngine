@@ -13,6 +13,11 @@ var item: WgItem
 var forward: WgScreen
 
 
+func _init() -> void:
+	# Shown over the map, with its message.
+	stills_map = false
+
+
 func _on_open(args: Dictionary) -> void:
 	item = args.get("item")
 	forward = args.get("forward")

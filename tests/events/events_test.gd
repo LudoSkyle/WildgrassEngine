@@ -688,6 +688,40 @@ func test_while_a_battle_is_played_the_map_stands_still() -> void:
 	assert_float(screen.flash_color.a).is_less(1.0)
 
 
+func test_under_a_screen_of_its_own_the_map_stands_still_not_under_the_words() -> void:
+	var add := variable(1, WgEventSetVariables.Operation.ADD, 1)
+	_event(Vector2i(5, 4), [page([add], {"trigger": WgEventPage.Trigger.PARALLEL})])
+	var screen := _world.screen
+	screen.flash(Color.WHITE, 1.0)
+	var bag := _world.screens.open(&"bag")
+	_advance(10)
+	screen.advance(0.5)
+	assert_array([_value(1), screen.flash_color.a]).is_equal([0, 1.0])
+	bag.close()
+	await get_tree().process_frame
+	_advance(2)
+	assert_int(_value(1)).is_greater(0)
+	# The message box: the map goes on under the words.
+	var before := _value(1)
+	_world.dialogue.say("Hello.")
+	await get_tree().process_frame
+	assert_bool(_world.screens.is_open(&"message_box")).is_true()
+	_advance(2)
+	screen.advance(0.5)
+	assert_int(_value(1)).is_greater(before)
+	assert_float(screen.flash_color.a).is_less(1.0)
+	# What shows over the map leaves it going: an item shown, a field
+	# move's bar, a map's transition.
+	for scene: String in [
+		"res://addons/wildgrass/bag/item_reveal.tscn",
+		"res://addons/wildgrass/party/field_move_screen.tscn",
+		"res://addons/wildgrass/maps/transitions/fade.tscn",
+	]:
+		var shown := (load(scene) as PackedScene).instantiate() as WgScreen
+		assert_bool(shown.stills_map).override_failure_message(scene).is_false()
+		shown.free()
+
+
 func test_common_event_calls_nest_100_deep_a_deeper_one_refused_and_the_list_goes_on() -> void:
 	_world.sandbox.set_setting(
 		"wildgrass/paths/common_events", _world.sandbox.root + "common_events/"

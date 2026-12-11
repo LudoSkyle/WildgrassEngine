@@ -260,7 +260,7 @@ func test_the_water_tags_are_water_a_waterfall_and_a_whirlpool_their_own_event()
 	)
 
 
-func test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_and_its_hole() -> void:
+func test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_its_hole_rails_and_hop_spots() -> void:
 	_world.import_map()
 	var tags := _tags(_importer.tile_set())
 	var no_bike: Array = [390, 421, 422, 389, 409].map(
@@ -292,6 +292,25 @@ func test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_and_its_hole() -> vo
 			]
 		)
 		. is_equal([true, false, Vector2i.ZERO])
+	)
+	# The Acro Bike's rails, decks by their axis, and its hop spot.
+	var acro := []
+	for tag: int in [411, 412, 414, 402]:
+		var data := _tag_data(tags, tag)
+		acro.append(
+			[
+				data.get_custom_data("rail"),
+				data.get_custom_data("floor"),
+				data.get_custom_data("hop")
+			]
+		)
+	assert_array(acro).is_equal(
+		[
+			[Vector2i(0, 1), 1, false],
+			[Vector2i(1, 0), 1, false],
+			[Vector2i.ZERO, 0, true],
+			[Vector2i.ZERO, 1, false]
+		]
 	)
 
 

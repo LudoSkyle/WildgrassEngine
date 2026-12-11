@@ -320,6 +320,13 @@ func top() -> WgScreen:
 	return null if _stack.is_empty() else _stack.back()
 
 
+## True while an open screen stills the map (its `stills_map`).
+func stills_map() -> bool:
+	return _stack.any(
+		func(screen: WgScreen) -> bool: return is_instance_valid(screen) and screen.stills_map
+	)
+
+
 ## Open screens, bottom first.
 func stack() -> Array[WgScreen]:
 	return _stack.duplicate()

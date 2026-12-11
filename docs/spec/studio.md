@@ -171,6 +171,27 @@ Why: in the reference Escape cancels and does not open the menu; Pokémon
 Mirage, the Studio project the layer is made for, opens it with Escape
 too.
 
+### STU-091 Each of Studio's buttons gets the reference's joypad button, Godot's own kept once
+
+A is the pad's A, B its B, X its X (`ui_focus_next` and `menu`), Y its Y;
+the directions are the pad's directions and the left stick pushed that
+way, as the reference reads them. A button or a stick side already there
+is not added again.
+
+- **Given** up with the pad's up and the stick pushed up at 0.8, **when**
+  Studio's keys are added, **then** accept, cancel, `ui_focus_next`,
+  `ui_focus_prev` and `menu` get A, B, X, Y and X; up keeps its two and
+  gets nothing more; down, left and right get the pad's direction and the
+  stick that way.
+- **Given** the stick pushed up, **then** the stick pushed down is not
+  already there, nor is A among the keys or beside B.
+
+Tests: `tests/studio/keys_test.gd::test_each_button_gets_the_reference_s_joypad_button_and_the_stick_godot_s_kept_once`
+
+Why: the reference plays with a joypad as well as the keyboard (its A is
+joystick button 0, B 1, X 2, Y 3); Godot's `ui_accept` has no joypad
+button.
+
 ### STU-014 A key already there is the same key on the same side, alone
 
 - **Given** physical C, **when** asked whether C by place or by code is
@@ -189,8 +210,8 @@ names `menu`.
 
 - **Given** the input map, **when** Studio's keys are added, **then** the
   `menu` action exists with V, the menu key, the keypad's 3 and Escape,
-  and C accepts; added again,
-  nothing more; taken back, `menu` is gone and accept is as it was.
+  and C and the pad's A accept; added again,
+  nothing more; taken back, `menu` is gone and accept is as it was, A no longer in it.
 - **Given** a Studio project, **then** the movement's menu, run, shortcut
   and interact actions are `menu`, `ui_cancel`, `ui_focus_prev` and
   `ui_accept`; after the layer is uninstalled, `menu` is gone and V no
@@ -1001,14 +1022,16 @@ Tests: `tests/studio/surfing_words_test.gd::test_the_pokemon_s_name_said_in_mess
 
 `set_appearance_set` reads `<base>_<m|f>_surf` for surfing,
 `_cycle_roll` for both bikes moving and `_cycle_stop` for both standing,
-as the reference names them; the import copies them with the walk's.
+`_cycle_roll_to_wheel` for the Acro Bike rearing up (`wheelie_start`) and
+`_cycle_wheel` on its back wheel (`wheelie`), as the reference names them;
+the import copies them with the walk's.
 
 - **Given** a script calling `gm.autoplay()`, **then** the audio plays
   the map's sounds again.
-- **Given** the sheets `hero_m_walk`, `_surf`, `_cycle_roll` and
-  `_cycle_stop`, **when** the look is set to "hero", **then** the boy has
-  the walk, the surf, the bike and Acro Bike sheets and their standing
-  ones.
+- **Given** the sheets `hero_m_walk`, `_surf`, `_cycle_roll`,
+  `_cycle_stop`, `_cycle_roll_to_wheel` and `_cycle_wheel`, **when** the
+  look is set to "hero", **then** the boy has the walk, the surf, the bike
+  and Acro Bike sheets, their standing ones and the two wheelie ones.
 
 Tests: `tests/studio/surfing_words_test.gd::test_the_map_plays_its_sounds_again`,
 `tests/studio/surfing_words_test.gd::test_the_look_takes_studio_s_surf_and_bike_sheets_for_the_rides`,

@@ -354,23 +354,26 @@ Tests: `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_
 `tests/studio/layer_test.gd::test_the_battles_sounds_switches_and_variables_are_the_reference_s`,
 `tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
 
-### SMP-032 The bike tags keep bikes off, slope, crack and open into holes
+### SMP-032 The bike tags keep bikes off, slope, crack, open into holes, lay rails and hop spots
 
 The reference refuses a bike on tall grass (390) and the swamps (421,
 422), slides a walker down the Mach Bike's slope (413) unless it climbs
 on the bike, and turns a cracked floor (409) into a hole (410) once the
-player steps on it. The import gives these tags the engine's data:
-`no_bike`, `slope` down, `cracks_to` the hole's offset in the system
-tags' atlas, `hole`.
+player steps on it; the Acro Bike rides its rails up and down (411) and
+left and right (412) above the ground, and hops on its hop spots (414).
+The import gives these tags the engine's data: `no_bike`, `slope` down,
+`cracks_to` the hole's offset in the system tags' atlas, `hole`; `rail`,
+its axis, on a deck (`floor` 1); `hop`.
 
 - **Given** the tags, **when** imported, **then** tall grass, the swamp
   border and the deep swamp are `no_bike`, grass is not; the Mach Bike
   tag's `slope` is down; the cracked floor's `cracks_to` leads to the
-  hole tag's tile, which is a `hole`.
+  hole tag's tile, which is a `hole`; the rails are decks with their
+  axis, the hop spot a `hop`, a bridge no rail.
 - **Given** a tile set from an older import, **when** imported again,
   **then** it gets the `no_bike` and `hole` layers and their tags.
 
-Tests: `tests/studio/maps_test.gd::test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_and_its_hole`,
+Tests: `tests/studio/maps_test.gd::test_the_bike_tags_are_no_bike_a_slope_a_cracked_floor_its_hole_rails_and_hop_spots`,
 `tests/studio/maps_test.gd::test_a_tile_set_from_an_older_import_gets_the_new_data_layers_and_tags`
 
 ### SMP-033 A map no one warps out of is imported so

@@ -18,14 +18,27 @@ static func _key(
 	return event
 
 
+## The joypad's of `events`: a button's index, or [axis, side].
+static func _pads(events: Array) -> Array:
+	var pads := []
+	for event: InputEvent in events:
+		if event is InputEventJoypadButton:
+			pads.append((event as InputEventJoypadButton).button_index)
+		elif event is InputEventJoypadMotion:
+			var motion := event as InputEventJoypadMotion
+			pads.append([motion.axis, signf(motion.axis_value)])
+	return pads
+
+
+## The keys of `events`, its joypad's left out: [code, side].
 static func _codes(events: Array) -> Array:
-	return events.map(
-		func(event: InputEventKey) -> Array:
-			return [
-				event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode,
-				event.location
-			]
-	)
+	var codes := []
+	for event: InputEvent in events:
+		var key := event as InputEventKey
+		if key != null:
+			var code := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+			codes.append([code, key.location])
+	return codes
 
 
 func test_each_button_gets_studio_s_keys_by_their_place_godot_s_kept_once() -> void:
@@ -77,6 +90,56 @@ func test_each_button_gets_studio_s_keys_by_their_place_godot_s_kept_once() -> v
 	)
 
 
+func test_each_button_gets_the_reference_s_joypad_button_and_the_stick_godot_s_kept_once() -> void:
+	var stick := InputEventJoypadMotion.new()
+	stick.axis = JOY_AXIS_LEFT_Y
+	stick.axis_value = -0.8
+	var now := {"ui_up": [StudioKeys.button_event(JOY_BUTTON_DPAD_UP), stick]}
+	var all := StudioKeys.added(func(action: String) -> Array: return now.get(action, []))
+	(
+		assert_array(
+			[
+				_pads(all["ui_accept"]),
+				_pads(all["ui_cancel"]),
+				_pads(all["ui_focus_next"]),
+				_pads(all["ui_focus_prev"]),
+				_pads(all["menu"]),
+			]
+		)
+		. is_equal([[JOY_BUTTON_A], [JOY_BUTTON_B], [JOY_BUTTON_X], [JOY_BUTTON_Y], [JOY_BUTTON_X]])
+	)
+	# The pad's directions and the left stick, those there kept once.
+	(
+		assert_array(
+			[
+				_pads(all["ui_up"]),
+				_pads(all["ui_down"]),
+				_pads(all["ui_left"]),
+				_pads(all["ui_right"])
+			]
+		)
+		. is_equal(
+			[
+				[JOY_BUTTON_DPAD_UP, [JOY_AXIS_LEFT_Y, -1.0]],
+				[JOY_BUTTON_DPAD_DOWN, [JOY_AXIS_LEFT_Y, 1.0]],
+				[JOY_BUTTON_DPAD_LEFT, [JOY_AXIS_LEFT_X, -1.0]],
+				[JOY_BUTTON_DPAD_RIGHT, [JOY_AXIS_LEFT_X, 1.0]]
+			]
+		)
+	)
+	# The stick pushed the other way is another.
+	(
+		assert_bool(StudioKeys.has_button([stick], StudioKeys.button_event([JOY_AXIS_LEFT_Y, 1.0])))
+		. is_false()
+	)
+	(
+		assert_bool(StudioKeys.has_button([_key(KEY_C)], StudioKeys.button_event(JOY_BUTTON_A)))
+		. is_false()
+	)
+	var b := StudioKeys.button_event(JOY_BUTTON_B)
+	assert_bool(StudioKeys.has_button([b], StudioKeys.button_event(JOY_BUTTON_A))).is_false()
+
+
 func test_a_key_already_there_is_one_on_the_same_side_alone() -> void:
 	assert_bool(StudioKeys.has_key([_key(KEY_C, true)], _key(KEY_C, true))).is_true()
 	assert_bool(StudioKeys.has_key([_key(KEY_C)], _key(KEY_C, true))).is_true()
@@ -112,6 +175,10 @@ func test_added_to_godot_s_input_map_then_taken_back_as_it_was() -> void:
 	press.keycode = KEY_C
 	press.pressed = true
 	assert_bool(InputMap.event_is_action(press, "ui_accept", true)).is_true()
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_A
+	pad.pressed = true
+	assert_bool(InputMap.event_is_action(pad, "ui_accept", true)).is_true()
 	# Twice adds nothing more.
 	var again := StudioKeys.add_to_input_map()
 	assert_array([again["made"], again["added"]]).is_equal([[], {}])
@@ -119,6 +186,7 @@ func test_added_to_godot_s_input_map_then_taken_back_as_it_was() -> void:
 	assert_bool(InputMap.has_action("menu")).is_false()
 	assert_int(InputMap.action_get_events("ui_accept").size()).is_equal(before)
 	assert_bool(InputMap.event_is_action(press, "ui_accept", true)).is_false()
+	assert_bool(InputMap.event_is_action(pad, "ui_accept", true)).is_false()
 
 
 func test_written_into_a_project_s_input_settings_its_dead_zones_kept_once() -> void:
@@ -126,7 +194,14 @@ func test_written_into_a_project_s_input_settings_its_dead_zones_kept_once() -> 
 		"input/ui_accept":
 		{
 			"deadzone": 0.5,
-			"events": [_key(KEY_ENTER), _key(KEY_C, true), _key(KEY_SPACE), _key(KEY_KP_ENTER)]
+			"events":
+			[
+				_key(KEY_ENTER),
+				_key(KEY_C, true),
+				_key(KEY_SPACE),
+				_key(KEY_KP_ENTER),
+				StudioKeys.button_event(JOY_BUTTON_A)
+			]
 		},
 		"input/ui_cancel": {"deadzone": 0.5, "events": [_key(KEY_ESCAPE)]}
 	}

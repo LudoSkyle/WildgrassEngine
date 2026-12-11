@@ -97,9 +97,13 @@ A key held on a screen goes again after `repeat_delay` seconds (0.35), then ever
 
 The naming screen types letters from the keyboard: *Enter* ends, *Backspace* takes a letter back, *Ctrl+V* (*Cmd+V*) pastes; a joypad button on the confirm action accepts the name shown. The bag's search reads the letters typed and *Backspace* the same way. Everything else goes through actions.
 
+## Joypad
+
+The engine adds no button of its own. Godot's `ui_up`, `ui_down`, `ui_left` and `ui_right` already have the pad's directions and the left stick; `ui_accept`, `ui_cancel` and the others have no button. To play with a joypad, add its buttons in the Input Map: **+** beside `ui_accept`, then press the pad's *A*; *B* on `ui_cancel`, *X* and *Y* on `ui_focus_next` and `ui_focus_prev`. Every config names actions, so a button added to an action does what that action does.
+
 ## Studio
 
-A Studio project gets Studio's keys on Godot's actions, and a `menu` action (*V*, the *Menu* key, the keypad's *3*, *Escape*) for the pause menu: see [Studio: import a project](Studio-Import-a-project).
+A Studio project gets Studio's keys and the reference's joypad buttons on Godot's actions, and a `menu` action (*V*, the *Menu* key, the keypad's *3*, *Escape*) for the pause menu: see [Studio: import a project](Studio-Import-a-project).
 
 ## Check it
 

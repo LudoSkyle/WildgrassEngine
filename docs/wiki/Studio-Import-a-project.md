@@ -108,16 +108,16 @@ Rules:
 | `project.godot` *Input Map* | Studio's keys, see below |
 | `maps/dialogs.csv`, `maps/events.txt`, `studio/scripts/to_translate/` | the events' words, the report, the scripts to write |
 
-**Studio's keys.** Each of Studio's buttons is the action the engine already uses for it, with Studio's keys added (by their place on the keyboard: W A S D are Z Q S D on an AZERTY keyboard). An action keeps its own keys.
+**Studio's keys.** Each of Studio's buttons is the action the engine already uses for it, with Studio's keys added (by their place on the keyboard: W A S D are Z Q S D on an AZERTY keyboard) and the reference's joypad button. An action keeps its own keys and buttons.
 
-| Action | Studio's button | Keys added |
-|---|---|---|
-| `ui_accept` | A | C, Space, Enter, numpad Enter |
-| `ui_cancel` | B (held: run) | X, Backspace, Escape, left Shift |
-| `ui_focus_next` | X | V, Menu, numpad 3 |
-| `ui_focus_prev` | Y | B, numpad 1, right Shift |
-| `ui_up`, `ui_down`, `ui_left`, `ui_right` | the directions | the arrows, W A S D, numpad 8 2 4 6 |
-| `menu` | the map's menu | V, Menu, keypad 3, Escape |
+| Action | Studio's button | Keys added | Joypad added |
+|---|---|---|---|
+| `ui_accept` | A | C, Space, Enter, numpad Enter | A |
+| `ui_cancel` | B (held: run) | X, Backspace, Escape, left Shift | B |
+| `ui_focus_next` | X | V, Menu, numpad 3 | X |
+| `ui_focus_prev` | Y | B, numpad 1, right Shift | Y |
+| `ui_up`, `ui_down`, `ui_left`, `ui_right` | the directions | the arrows, W A S D, numpad 8 2 4 6 | the pad's directions, the left stick |
+| `menu` | the map's menu | V, Menu, keypad 3, Escape | X |
 
 ## What the tiles carry
 
@@ -139,7 +139,9 @@ The maps import gives the TileSet these custom data layers (see [Set up tiles](S
 | `slope` | Vector2i | the Mach Bike tag: down |
 | `cracks_to` | Vector2i | the cracked floor: the hole tag's tile; the floor's picture: the hole's picture, the next of the map's tiles in Studio, so that both turn |
 | `hole` | bool | the hole tag |
-| `floor` | int | 1 on a bridge's deck and its ramps |
+| `rail` | Vector2i | the Acro Bike's rails: `(0, 1)` up and down, `(1, 0)` left and right |
+| `hop` | bool | the Acro Bike's hop spot |
+| `floor` | int | 1 on a bridge's deck, a rail and its ramps |
 | `ramp` | bool | the height tags 2 to 6: where a walker climbs onto a deck |
 | `terrain_tag` | int | the terrain tag |
 | `encounter_area` | int | the terrain tag, for wild encounters |

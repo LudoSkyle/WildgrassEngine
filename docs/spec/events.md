@@ -246,6 +246,21 @@ where they were once it is over.
 Tests: `tests/events/events_test.gd::test_while_a_battle_is_played_the_map_stands_still`,
 `tests/battle/battle_start_end_test.gd::test_the_map_stands_still_from_a_battle_s_start_to_its_evolutions_after`
 
+### EVT-140 Under a screen of its own, the map stands still; under the words, it goes on
+
+A screen stills the map while it is open (its `stills_map`, true by
+default), as a scene of the reference: the menu, the bag, the party, the
+Pokédex, a save, a shop. The message box, with its choices and its
+number, an item shown, a field move's bar and a map's transition leave
+it going, as on the reference's map.
+
+- **Given** a parallel event and a flash under way, **when** the bag is
+  open, **then** neither moves on; closed, the list does.
+- **Given** a message shown, **when** the frames pass, **then** the
+  parallel list and the flash go on.
+
+Tests: `tests/events/events_test.gd::test_under_a_screen_of_its_own_the_map_stands_still_not_under_the_words`
+
 ## The lists' flow
 
 ### EVT-018 A branch runs its block or its else

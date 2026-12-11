@@ -247,9 +247,10 @@ func build(parent: Node, screen_layer: Node) -> void:
 	battles.bag = bag
 	battles.pokedex = pokedex
 	battles.events = events
-	# The map stands still while a battle is played, as the reference's.
-	events.paused = battles.is_playing
-	screen.paused = battles.is_playing
+	# The map stands still while a battle is played or a screen of its own
+	# is open, as the reference's scenes.
+	events.paused = is_map_still
+	screen.paused = is_map_still
 	battles.encounters = encounters
 	battles.quests = quests
 	battles.abilities = abilities
@@ -282,6 +283,12 @@ func build(parent: Node, screen_layer: Node) -> void:
 
 ## Service `service_name`: the project's subclass if its setting names one
 ## that extends `default`, else `default`; made with `args`.
+## True while the map stands still: a battle played, or a screen open that
+## stills it (`WgScreen.stills_map`), as the reference's scenes.
+func is_map_still() -> bool:
+	return battles.is_playing() or screens.stills_map()
+
+
 func make(service_name: StringName, default: GDScript, args: Array = []) -> Object:
 	var script := default
 	var path := str(ProjectSettings.get_setting(SETTING_PREFIX + service_name, ""))

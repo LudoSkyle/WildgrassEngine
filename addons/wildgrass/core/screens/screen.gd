@@ -16,6 +16,12 @@ signal closed
 ## Below 0: its own.
 @export var crossfade_back := -1.0
 
+## True: the map stands still while it is open, as under a scene of the
+## reference (the menu, the bag, the party…): no event list, route or event
+## starting by itself moves on, nor the screen's effects. False for what
+## shows over the map: the message box, an item shown, a field move's bar,
+## a map's transition.
+var stills_map := true
 ## The name it was opened under.
 var screen_name: StringName
 ## True: closing hides it and stops it, kept in the tree, instead of freeing
