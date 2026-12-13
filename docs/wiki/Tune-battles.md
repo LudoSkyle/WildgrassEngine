@@ -70,6 +70,18 @@ This page covers the battles' settings: every field of the `battle` config, the 
 | `flee_speed`, `flee_try` | `32`, `30` | it works if `rand(256) < speed × flee_speed / (foe's speed / 4) + flee_try × tries` |
 | `no_escape_flag` | empty | a story flag that forbids running; cleared after the battle |
 
+**Results**
+
+| Field | Default | Meaning |
+|---|---|---|
+| `result_flags` | none | a story flag for each result (`won`, `lost`, `fled`, `caught`, `blown_away`): once a battle is played, its result's flag is on, the others off |
+
+An event's list can then branch on how its battle ended:
+
+```json
+{"result_flags": {"won": "beat_rival", "lost": "lost_to_rival"}}
+```
+
 **Experience**
 
 | Field | Default | Meaning |

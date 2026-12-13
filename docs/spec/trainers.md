@@ -514,6 +514,34 @@ again and again.
 
 Tests: `tests/battle/trainer_event_test.gd::test_its_switches_left_empty_change_nothing`
 
+### TRN-074 By variables, its trainers are the values its variables hold as the battle starts
+
+`by_variables` reads `trainer_variable`, `with_variable` and
+`ally_variable` as the command runs, each value `n` naming the trainer
+`id_format % n`: the first always, a second one or an ally of 0, none.
+
+- **Given** variable 8 at 7 and `trainer_%d`, **when** the command runs,
+  **then** the battle is against `trainer_7`; with variable 35 at 3, an
+  unknown `trainer_3` beside it: no battle.
+
+Tests: `tests/battle/trainer_event_test.gd::test_by_variables_its_trainers_are_the_values_named_as_the_battle_starts`
+
+### TRN-075 A list's branches read how its own battle ended, none if it played none
+
+A list keeps the result of the last battle it started (`battle_result`),
+a trainer's or a wild one's, as the battle ends; a condition
+`BATTLE_RESULT` holds for the results it names.
+
+- **Given** a list that won its battle, then started one against an
+  unknown trainer, **when** it checks after each, **then** won, then no
+  result: neither branch.
+
+Tests: `tests/battle/trainer_event_test.gd::test_its_branches_read_how_its_own_battle_ended_none_if_not_played`
+
+Why: the reference's battle gives its result to the list that started it
+as the battle ends; no other event can change it before the list reads it,
+and a battle not played gives none.
+
 ## Sight and walking up
 
 ### TRN-046 A wall or a character in the way stops a trainer's sight, in a band as on a line
@@ -887,12 +915,9 @@ is the `won_text` and file 47 the `lost_text`.
   **then** those places keep the moves learned by level; four unset are
   no moves given.
 - **Given** a move Studio takes away (`__remove__`), **when** imported,
-  **then** its place keeps its move, and the import reports it.
+  **then** an empty move: the maker takes that place away (PKM-030).
 
 Tests: `tests/studio/trainers_import_test.gd::test_its_party_as_studio_s_levels_shininess_and_extra_settings`
-
-Why: the maker has no way to leave a place empty; no Studio trainer of the
-sample takes a move away.
 
 ### TRN-072 Its pictures and musics are Studio's files, copied into the game
 

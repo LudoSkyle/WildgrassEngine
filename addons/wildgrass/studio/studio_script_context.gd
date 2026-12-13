@@ -962,11 +962,11 @@ func _hash_options(hash: Dictionary) -> Dictionary:
 			"moves":
 				var moves := []
 				for move: Variant in value as Array if value is Array else []:
-					if move is StringName and not move in [&"__undef__", &"__remove__"]:
+					if move is StringName and move == &"__remove__":
+						moves.append(&"")
+					elif move is StringName and move != &"__undef__":
 						moves.append(move)
 					else:
-						if move is StringName and move == &"__remove__":
-							_unsupported("a move removed by a Pokémon's hash (__remove__)")
 						moves.append(null)
 				options["moves"] = moves
 			_:

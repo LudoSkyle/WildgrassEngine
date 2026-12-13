@@ -50,6 +50,9 @@ enum Kind {
 	## `source`, a GDScript expression in the project's script words (feature
 	## 22), is true.
 	SCRIPT,
+	## The last battle the list started ended with one of `results` (`won`,
+	## `lost`, `fled`, `caught`, `blown_away`); none played: false.
+	BATTLE_RESULT,
 }
 enum Comparison { EQUAL, AT_LEAST, AT_MOST, MORE, LESS, NOT_EQUAL }
 
@@ -86,6 +89,8 @@ const DIRECTIONS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGH
 @export var able_to_fight := false
 ## SCRIPT: the expression.
 @export_multiline var source := ""
+## BATTLE_RESULT: the results it holds for.
+@export var results: Array[StringName] = []
 
 
 func run(running: _Run) -> bool:
@@ -167,6 +172,8 @@ func _holds(running: _Run) -> bool:
 			return bool(running.events.sight.player_in_circle(running.character(number), value))
 		Kind.SCRIPT:
 			return running.check_script(source)
+		Kind.BATTLE_RESULT:
+			return running.battle_result in results
 		Kind.CELL:
 			var walker := running.character(number)
 			if walker == null:

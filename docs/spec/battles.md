@@ -1518,3 +1518,27 @@ Tests: `tests/battle/battle_start_end_test.gd::test_lost_its_words_then_the_part
 
 Why: the ride, and a game's own systems, end what the player was doing
 without the battles knowing them.
+
+### BTL-108 A battle's result turns its story flag on and the others off
+
+The `battle` config's `result_flags`: a flag for each result (`won`,
+`lost`, `fled`, `caught`, `blown_away`), two results may share one. Once a
+battle is played, the flag of its result is on and every other listed is
+off, before the player is sent back. A battle not played changes none; no
+flags listed, nothing changes. The battles service's `ended` is then
+emitted with the result (TRN-075).
+
+- **Given** the four flags on, **when** a battle is won, fled or lost
+  (one that may be lost), **then** only the won, fled or lost flag is on.
+- **Given** the won flag on, **when** the foe is caught, **then** only
+  the caught flag is on.
+- **Given** no flags listed and one on, **when** a battle is won,
+  **then** it stays on.
+
+Tests: `tests/battle/battle_start_end_test.gd::test_a_battle_s_result_turns_its_flag_on_and_the_others_off`,
+`tests/battle/battle_start_end_test.gd::test_no_result_flags_leave_the_story_as_it_is`,
+`tests/battle/battle_screen_test.gd::test_a_ball_from_the_bag_catches_the_pokemon_its_entry_its_nickname_then_the_party`
+
+Why: a list branches on how its battle ended, as the reference's events
+do on its switches. In the reference a catch leaves the result unset, so
+only its catch switch is on; the engine gives it its own result.

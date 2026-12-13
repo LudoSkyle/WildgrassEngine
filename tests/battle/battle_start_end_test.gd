@@ -459,6 +459,51 @@ func test_a_step_in_the_grass_starts_a_wild_battle_with_the_event_s_rules_and_ra
 	assert_array(_world.heard).contains(["You can't escape!"])
 
 
+func test_a_battle_s_result_turns_its_flag_on_and_the_others_off() -> void:
+	_world.battles.config().result_flags.assign(
+		{
+			"won": "switch_37",
+			"lost": "switch_36",
+			"fled": "switch_35",
+			"blown_away": "switch_35",
+			"caught": "switch_38"
+		}
+	)
+	for case: Array in [
+		["won", ["ui_accept", "ui_accept"], 5, &"switch_37"],
+		["fled", ["ui_down", "ui_right", "ui_accept"], 5, &"switch_35"],
+		["lost", ["ui_accept", "ui_accept"], 100, &"switch_36"],
+	]:
+		_world.party.reset()
+		_world.add_party([_world.make(&"plainmon", [&"tackle"], 6)])
+		for flag: StringName in [&"switch_35", &"switch_36", &"switch_37", &"switch_38"]:
+			_world.story.set_flag(flag)
+		_world.inputs.assign(case[1])
+		var battle := _world.wild(_world.make(&"flamon", [&"tackle"], case[2]))
+		battle.sides[1][0].hp = 1
+		battle.setup.can_lose = true
+		assert_str(await _world.play(battle)).is_equal(case[0])
+		(
+			assert_array(
+				[&"switch_35", &"switch_36", &"switch_37", &"switch_38"].filter(
+					func(flag: StringName) -> bool: return _world.story.has(flag)
+				)
+			)
+			. override_failure_message(case[0])
+			. is_equal([case[3]])
+		)
+
+
+func test_no_result_flags_leave_the_story_as_it_is() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.story.set_flag(&"switch_37")
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _world.play(_world.wild(_world.make(&"flamon", [&"tackle"], 5)))).is_equal(
+		"won"
+	)
+	assert_bool(_world.story.has(&"switch_37")).is_true()
+
+
 func test_the_no_escape_flag_keeps_the_player_from_running_and_is_cleared() -> void:
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_world.battles.config().no_escape_flag = "switch_41"

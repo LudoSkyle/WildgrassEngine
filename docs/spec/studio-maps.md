@@ -246,14 +246,35 @@ Tests: `tests/studio/maps_data_test.gd::test_the_pictures_messages_show_are_copi
 
 ## Studio's events
 
-### SMP-024 A wild troop's battle is a wild battle; another troop is kept raw
+### SMP-024 A wild troop's battle is a wild battle; another troop's, a trainer's by Studio's variables
 
-Studio's "can escape" flag is left out.
+Studio's "can escape" flag is left out. Another troop than 1 and 30 is a
+trainer battle (`WgEventTrainerBattle`, TRN-074): its trainers read as it
+starts from variables 8, 35 and 36, each `trainer_<number>`, its "can
+lose" kept, no local switch of its event changed.
 
-- **Given** battles with troops 1, 30 and 5, **when** written, **then** two
-  wild battles, the second one that can be lost, and a raw command.
+- **Given** battles with troops 1, 30, 5 and 2, **when** written, **then**
+  two wild battles, the second one that can be lost, and two trainer
+  battles by variables 8, 35 and 36, the first one that can be lost.
 
-Tests: `tests/studio/events_test.gd::test_a_wild_troop_s_battle_is_a_wild_battle_another_kept`
+Tests: `tests/studio/events_test.gd::test_a_wild_troop_s_battle_is_a_wild_battle_another_a_trainer_s`
+
+Why: the reference reads only whether the troop is a wild one; its third
+trainer and second ally (variables 37 and 38) wait for triple battles.
+
+### SMP-035 A battle's branches read how its battle ended
+
+If Win, If Escape and If Lose are conditions on the list's last battle
+(TRN-075): won; fled or roared away; lost.
+
+- **Given** If Win, If Escape, If Lose and the branches' end, **when**
+  written, **then** conditions on `won`, on `fled` and `blown_away`, on
+  `lost`, and a block's end.
+
+Tests: `tests/studio/events_test.gd::test_a_battle_s_branches_are_its_result_s`
+
+Why: the reference gives the result to the list as the battle ends; a
+catch, a foe that fled, take no branch, nor a battle not played.
 
 ### SMP-025 Money, the battles' music, the player's graphic and naming are the engine's commands
 

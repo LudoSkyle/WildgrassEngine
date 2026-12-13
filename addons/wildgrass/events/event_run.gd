@@ -27,6 +27,9 @@ var waiting := false
 var holds: Array[Callable] = []
 ## Messages a script asked to be said once it ends: each [text, options].
 var said_after: Array[Array] = []
+## How the last battle it started ended (`won`, `lost`, `fled`, `caught`,
+## `blown_away`): its branches read it. Empty: none played.
+var battle_result: StringName = &""
 ## The list of a common event it called, running first.
 var child: _Run
 var depth := 0
@@ -80,6 +83,7 @@ func setup(commands: Array[WgEventCommand], by: WgEvent) -> void:
 		_map_id = maps.current_id
 	wait_left = 0.0
 	said_after.clear()
+	battle_result = &""
 	waiting = false
 	holds.clear()
 	child = null
@@ -271,13 +275,18 @@ func say(text: String) -> void:
 ## else the wild
 ## Pokémon a tool brought out (feature 31; `can_flee`, `can_lose`), nothing
 ## if none waits. A trainer's battle's result (`won`, `lost`); &"" if none
-## was played, and for a wild one. A battle lost that sent the player back
-## ends the list, the main one or a parallel one.
+## was played, and for a wild one. Either's result is kept in
+## `battle_result`. A battle lost that sent the player back ends the list,
+## the main one or a parallel one.
 func meet(rules := {}) -> StringName:
 	var defeats := events.sent_back
 	var result := &""
+	battle_result = &""
+	var battles: WgBattlesService = events.battles
+	var record := func(how: StringName) -> void: battle_result = how
+	if battles != null:
+		battles.ended.connect(record)
 	if rules.has("trainer"):
-		var battles: WgBattlesService = events.battles
 		if battles == null:
 			_unsupported("a trainer battle (no battles)")
 			return &""
@@ -286,16 +295,16 @@ func meet(rules := {}) -> StringName:
 		_end_wait(mine)
 	else:
 		var wild := events.encounters
+		var pokemon := wild.take_pending() if wild != null else {}
 		if wild == null:
 			_unsupported("a wild battle (no encounters)")
-			return &""
-		var pokemon := wild.take_pending()
-		if pokemon.is_empty():
-			return &""
-		pokemon.merge(rules, true)
-		var mine := _start_wait()
-		await wild.meet(pokemon)
-		_end_wait(mine)
+		elif not pokemon.is_empty():
+			pokemon.merge(rules, true)
+			var mine := _start_wait()
+			await wild.meet(pokemon)
+			_end_wait(mine)
+	if battles != null:
+		battles.ended.disconnect(record)
 	if events.sent_back != defeats and is_running():
 		finish()
 	return result

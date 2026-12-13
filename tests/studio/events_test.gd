@@ -346,19 +346,25 @@ func test_an_event_location_is_set_by_cell_by_variables_or_by_swapping() -> void
 	)
 
 
-func test_a_wild_troop_s_battle_is_a_wild_battle_another_kept() -> void:
+func test_a_wild_troop_s_battle_is_a_wild_battle_another_a_trainer_s() -> void:
 	var built := _events.build_commands(
 		[
 			command(301, [1, true, false]),
 			command(301, [30, false, true]),
-			command(301, [5, false, false])
+			command(301, [5, false, true]),
+			command(301, [2, true, false])
 		]
 	)
 	(
 		assert_array(
-			[built[0] is WgEventWildBattle, built[1] is WgEventWildBattle, built[2] is WgEventRaw]
+			[
+				built[0] is WgEventWildBattle,
+				built[1] is WgEventWildBattle,
+				built[2] is WgEventTrainerBattle,
+				built[3] is WgEventTrainerBattle
+			]
 		)
-		. is_equal([true, true, true])
+		. is_equal([true, true, true, true])
 	)
 	# Its "can lose" kept; its "can escape" left out, as the reference: a
 	# switch keeps the player from running away.
@@ -372,6 +378,41 @@ func test_a_wild_troop_s_battle_is_a_wild_battle_another_kept() -> void:
 		)
 		. is_equal([false, true, true])
 	)
+	# Another troop's trainers read from variables 8, 35 and 36 as it
+	# starts, by Studio's number; no local switch changed.
+	var trainer := built[2] as WgEventTrainerBattle
+	(
+		assert_array(
+			[
+				trainer.by_variables,
+				trainer.trainer_variable,
+				trainer.with_variable,
+				trainer.ally_variable,
+				trainer.id_format,
+				trainer.can_lose,
+				(built[3] as WgEventTrainerBattle).can_lose,
+				trainer.disable,
+				trainer.enable
+			]
+		)
+		. is_equal([true, 8, 35, 36, "trainer_%d", true, false, "", ""])
+	)
+
+
+func test_a_battle_s_branches_are_its_result_s() -> void:
+	var built := _events.build_commands([command(601), command(602), command(603), command(604)])
+	var branches := []
+	for branch: WgEventCommand in built.slice(0, 3):
+		var condition := branch as WgEventIf
+		branches.append([condition.kind, condition.results])
+	assert_array(branches).is_equal(
+		[
+			[WgEventIf.Kind.BATTLE_RESULT, [&"won"]],
+			[WgEventIf.Kind.BATTLE_RESULT, [&"fled", &"blown_away"]],
+			[WgEventIf.Kind.BATTLE_RESULT, [&"lost"]]
+		]
+	)
+	assert_bool(built[3] is WgEventBlockEnd).is_true()
 
 
 func test_save_and_menu_access_are_the_scripts_game_system_words() -> void:

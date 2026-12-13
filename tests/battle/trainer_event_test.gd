@@ -249,6 +249,54 @@ func test_with_no_battles_it_is_reported_and_the_list_goes_on() -> void:
 	assert_array(warned).contains(["not handled yet: a trainer battle (no battles)"])
 
 
+func test_by_variables_its_trainers_are_the_values_named_as_the_battle_starts() -> void:
+	_joey(100, &"trainer_0")
+	_joey(5, &"trainer_7")
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	var command := WgEventTrainerBattle.new()
+	command.by_variables = true
+	command.trainer_variable = 8
+	command.with_variable = 35
+	command.ally_variable = 36
+	command.id_format = "trainer_%d"
+	command.trainer = &"trainer_0"
+	var peek := Peek.new()
+	var running := _list(command, peek)
+	peek.look = func() -> StringName: return running.battle_result
+	# Its own `trainer` aside: the variable's, read as the battle starts; a
+	# second one and an ally of 0, none.
+	_world.story.set_value(&"variable_8", 7)
+	assert_bool(await _play(running)).is_true()
+	assert_array(peek.seen).is_equal([&"won"])
+	# A second one named: one unknown, no battle.
+	_world.story.set_value(&"variable_35", 3)
+	_world.party.at(0).hp = _world.party.at(0).max_hp()
+	peek.seen.clear()
+	running.setup([command, peek] as Array[WgEventCommand], running.event)
+	assert_bool(await _play(running)).is_false()
+	assert_array(peek.seen).is_equal([&""])
+
+
+func test_its_branches_read_how_its_own_battle_ended_none_if_not_played() -> void:
+	_joey(5)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	var won := WgEventIf.new()
+	won.kind = WgEventIf.Kind.BATTLE_RESULT
+	won.results.assign([&"won"])
+	var fled := WgEventIf.new()
+	fled.kind = WgEventIf.Kind.BATTLE_RESULT
+	fled.results.assign([&"fled", &"blown_away"])
+	var peek := Peek.new()
+	var running := _list(_command(), peek)
+	# Then a battle not played, after the one won: no branch.
+	var unknown := _command()
+	unknown.trainer = &"nobody"
+	running.list.append_array([unknown, peek])
+	peek.look = func() -> Array: return [won.holds(running), fled.holds(running)]
+	assert_bool(await _play(running)).is_true()
+	assert_array(peek.seen).is_equal([[true, false], [false, false]])
+
+
 ## Records what `look` answers when the list reaches it.
 class Peek:
 	extends WgEventCommand

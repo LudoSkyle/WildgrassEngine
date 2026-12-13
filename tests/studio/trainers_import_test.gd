@@ -237,16 +237,14 @@ func test_its_party_as_studio_s_levels_shininess_and_extra_settings() -> void:
 					"form": 0,
 					"level": 29,
 					"shiny_rate": 4,
-					"moves": [null, &"poison_sting"]
+					"moves": [&"", &"poison_sting"]
 				},
 			]
 		)
 	)
-	# Studio's `__undef__` keeps the move learned by level; `__remove__`
-	# the maker cannot do.
-	assert_array(_importer.problems).is_equal(
-		["whirlipede: a move removed (__remove__), its move kept"]
-	)
+	# Studio's `__undef__` keeps the move learned by level, `__remove__`
+	# takes its place away.
+	assert_bool(trainer.party[2]["moves"][0] is StringName).is_true()
 
 
 func test_its_pictures_and_musics_copied_into_the_game_as_studio_finds_them() -> void:

@@ -157,6 +157,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | Config | Field | Studio's |
 |---|---|---|
 | `battle` | `no_escape_flag`, `no_experience_flag`, `scaled_experience_flag`, `hard_experience_flag`, `no_catch_flag` | `switch_41`, `switch_42`, `switch_50`, `switch_40`, `switch_43` |
+| `battle` | `result_flags`: `won`, `lost`, `fled` and `blown_away`, `caught` | `switch_37`, `switch_36`, `switch_35`, `switch_38` |
 | `battle` | `return_map_variable`, `return_x_variable`, `return_y_variable` | `variable_47`, `variable_48`, `variable_49` (set by the nurse's common event) |
 | `battle` | `defeat_common_event`, `night_condition` | 3, `switch_12` |
 | `ride` | `surf_on_bump`, `current_turns`, `hole_event`, `hole_warps` | `switch_4` (walking into water surfs), `switch_54` (the rapids turn the player), 8 (falling through a hole), map 7's holes 35 cells down it (the reference's only ones) |

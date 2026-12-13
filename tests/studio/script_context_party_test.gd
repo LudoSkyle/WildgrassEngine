@@ -438,6 +438,21 @@ func test_has_pokemon_looks_for_a_species_by_name_or_number_its_level_form_and_s
 	assert_dict(found).is_equal(asked)
 
 
+func test_a_hash_s_move_removed_takes_its_place_away() -> void:
+	_party_data()
+	await _world.run_script(
+		(
+			'add_pokemon(pokemon_from_hash({id = &"pikachu", level = 30, moves = '
+			+ '[&"__remove__", &"__undef__", &"thunderbolt"]}))'
+		)
+	)
+	var moves := _world.party.at(0).moves.map(
+		func(slot: WgMoveSlot) -> StringName: return slot.move
+	)
+	# It knew three: the first taken away, the third Thunderbolt.
+	assert_array(moves).is_equal([&"tail_whip", &"thunderbolt"])
+
+
 func test_a_pokemon_from_studio_s_hash() -> void:
 	_party_data()
 	await _world.run_script(

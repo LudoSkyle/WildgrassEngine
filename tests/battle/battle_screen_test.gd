@@ -115,10 +115,16 @@ func test_a_ball_from_the_bag_catches_the_pokemon_its_entry_its_nickname_then_th
 	_world.nickname = "Sparky"
 	var quests := CatchTest.FakeQuests.new(_world.logger, _world.hooks, _world.paths)
 	_world.battles.quests = quests
+	# A catch is its own result: its flag alone, the won one cleared.
+	_world.battles.config().result_flags.assign({"won": "switch_37", "caught": "switch_38"})
+	_world.story.set_flag(&"switch_37")
 	# BAG, the ball; Yes to a nickname.
 	_world.inputs.assign(["ui_right", "ui_accept", "ui_accept"])
 	var foe := _world.make(&"flamon", [&"tackle"], 5)
 	assert_str(await _world.play(_world.wild(foe))).is_equal("caught")
+	assert_array([_world.story.has(&"switch_37"), _world.story.has(&"switch_38")]).is_equal(
+		[false, true]
+	)
 	# At level 100, no experience.
 	assert_array(_world.heard.slice(2)).is_equal(
 		["Gotcha! Flamon was caught!", "Flamon's data was added to the Pokédex."]

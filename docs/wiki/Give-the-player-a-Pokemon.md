@@ -59,7 +59,7 @@ In an event's script the same is one word: `give_pokemon(&"eevee", 5, {"ball": &
 | `nature` | a nature's id, or its number | drawn from the code |
 | `ivs`, `evs` | `{stat: value}`, stats of `WgPokemon.STATS` | IVs drawn 0 to 31; EVs 0 |
 | `friendship` | 0 to 255 | the form's `base_friendship` |
-| `moves` | move ids, replacing from the first; `null` keeps one | the last four learnt by level up to its level |
+| `moves` | move ids, replacing from the first; `null` keeps one; `""` takes its place away, those after it moving up | the last four learnt by level up to its level |
 | `held_item` | an item id; `""`: none | drawn from the form's `held_items` |
 | `ability` | an ability id | drawn from the form's `abilities` (49%, 49%, 2%) |
 | `conditions` | `{cool, beautiful, cute, clever, tough, sheen}` | 0 each |
