@@ -14,6 +14,7 @@ const _StudioItems := preload("res://addons/wildgrass/studio/studio_items.gd")
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 const _StudioFollowerTalk := preload("res://addons/wildgrass/studio/studio_follower_talk.gd")
 const _StudioBattleTexts := preload("res://addons/wildgrass/studio/studio_battle_texts.gd")
+const _StudioPcTexts := preload("res://addons/wildgrass/studio/studio_pc_texts.gd")
 const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
@@ -518,7 +519,8 @@ var _follower_talk: _StudioFollowerTalk
 
 ## The battles' placeholders (feature 33).
 var _battle_values: Dictionary[String, Dictionary] = _StudioBattleTexts.values()
-var _placeholders := RegEx.create_from_string("%<(\\w+)>s")
+## Studio's `%<name>s`, and a number's `%<count>d`.
+var _placeholders := RegEx.create_from_string("%<(\\w+)>[sd]")
 ## Studio's text codes: `[VAR PKNICK(0000)]`.
 var _codes := RegEx.create_from_string("\\[VAR ([^\\]]+)\\]")
 ## The separator a number's code gives: `NUM7(0000,002C)`.
@@ -888,7 +890,9 @@ func _trainer_config() -> Dictionary:
 func _add_translations() -> void:
 	var by_column: Dictionary[String, Translation] = {}
 	var columns := (_config.get_config(&"studio") as WgStudioConfig).columns
-	var labels: Dictionary[String, String] = LABELS.merged(_StudioBattleTexts.labels())
+	var labels: Dictionary[String, String] = LABELS.merged(_StudioBattleTexts.labels()).merged(
+		_StudioPcTexts.LABELS
+	)
 	for label: String in labels:
 		var place := labels[label].split(":")
 		var cells := texts.cells(int(place[0]), int(place[1]))
@@ -897,10 +901,12 @@ func _add_translations() -> void:
 				var translation := Translation.new()
 				translation.locale = _locale_of(column, columns)
 				by_column[column] = translation
-			# Studio's `%<name>s` is the engine's `{name}`.
-			by_column[column].add_message(
-				label, _label_codes(label, _placeholders.sub(cells[column], "{$1}", true))
-			)
+			# Studio's `%<name>s` is the engine's `{name}`, unless renamed.
+			var line := _placeholders.sub(cells[column], "{$1}", true)
+			var renamed: Dictionary = _StudioPcTexts.RENAMES.get(label, {})
+			for studio_name: String in renamed:
+				line = line.replace("{%s}" % studio_name, "{%s}" % renamed[studio_name])
+			by_column[column].add_message(label, _label_codes(label, line))
 	# Each language groups its money's digits as its code says.
 	var money := texts.cells(int(MONEY_LINE.get_slice(":", 0)), int(MONEY_LINE.get_slice(":", 1)))
 	for column: String in money:
@@ -921,7 +927,9 @@ func _add_translations() -> void:
 ## out. Its pauses (`[WAIT n]`) are the
 ## game's texts' (`text_tokens`), as any Studio text's.
 func _label_codes(label: String, line: String) -> String:
-	var named: Dictionary = LABEL_VALUES.get(label, _battle_values.get(label, {}))
+	var named: Dictionary = LABEL_VALUES.get(
+		label, _battle_values.get(label, _StudioPcTexts.VALUES.get(label, {}))
+	)
 	var said := _StudioCodes.genders(line)
 	# A plural branch on a value the label names: that value's choice.
 	said = _StudioCodes.plurals(

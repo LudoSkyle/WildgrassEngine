@@ -1,7 +1,7 @@
 ## Studio's words for events' scripts of the moves used on the map (feature
 ## 36): the script context extends it, its own file being full. The Studio
 ## layer's; nothing of the engine depends on it.
-extends WgScriptContext
+extends "res://addons/wildgrass/studio/studio_screen_words.gd"
 
 const _Pokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
 const _Party := preload("res://addons/wildgrass/studio/studio_party.gd")

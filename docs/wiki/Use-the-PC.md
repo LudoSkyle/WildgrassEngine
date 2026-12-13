@@ -28,6 +28,8 @@ The `boxes` screen (`WgBoxesScreen`) shows a box of `Wildgrass.boxes` (see [Stor
 | The screen | `wildgrass/screens/boxes` (see [Replace a screen](Replace-a-screen)) | a scene whose root extends `WgBoxesScreen`; its places a scene whose root extends `WgBoxPlace` |
 | The words | your translations | keys `wg.pc.*`, `wg.box.battle_name`, the summary screen's `wg.summary.dex_number`, `level`, `shiny`, `pokerus`, `cured` for the details panel, and the party screen's `wg.party.move`, `summary`, `give`, `take`, `given`, `swapped_item`, `taken`, `egg_holds_nothing`, `move_item_where` |
 
+In a Studio project (see [Studio: import a project](Studio-Import-a-project)), the computers' script `start_pc` opens it (`await start_pc()`, see [Studio: write scripts by hand](Studio-Write-scripts-by-hand)); the `boxes` config has the reference's 16 battle boxes of 6 and its keys (R2, L2, X, L, R, Y: L on F, R on G, L2 on R, R2 on T); `pcStart` and `pcShutdown` are `pc_on` and `pc_off`; the screen says Studio's lines.
+
 ## Steps
 
 1. Give an event on the computer the command `WgEventBoxes`: the list waits until the screen closes (see [Event commands](Event-commands)). From a script: `Wildgrass.screens.open(&"boxes")`.

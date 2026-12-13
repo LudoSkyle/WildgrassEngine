@@ -1131,3 +1131,48 @@ itself.
 Tests: `tests/studio/bike_words_test.gd::test_the_player_falls_down_the_holes_then_treads_the_cracked_floor_it_lands_on`,
 `tests/studio/surfing_test.gd::test_studio_s_surfing_events_are_the_ride_config_s`,
 `tests/studio/maps_data_test.gd::test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept`
+
+## Studio's PC
+
+### STU-095 Studio's PC has 16 battle boxes of 6, the reference's keys and its sounds
+
+The `boxes` config of a Studio project has the reference's 16 battle
+boxes of 6 and the PC's keys: R2 the next view, L2 the next way of
+choosing, X the marked Pokémon moved, L and R another battle box, Y the
+details. Studio's keys get the reference's L, R, L2 and R2 (`button_l`,
+`button_r`, `button_l2`, `button_r2`): F, G, R and T on the keyboard, the
+shoulders and triggers on a pad, taken back on uninstall. The sound
+design's `pcStart` and `pcShutdown` are the roles `pc_on` and `pc_off`.
+
+- **Given** a Studio project, **when** the layer is installed, **then**
+  the boxes have 16 battle boxes of 6 and those keys; F is `button_l`,
+  the right trigger `button_r2`; uninstalled, `button_l` is gone.
+- **Given** the sound design's `pcStart` and `pcShutdown`, **then** they
+  are `pc_on` and `pc_off`.
+
+Tests: `tests/studio/studio_pc_test.gd::test_studio_s_pc_has_16_battle_boxes_of_6_and_the_reference_s_keys`, `tests/studio/studio_pc_test.gd::test_studio_s_pc_sounds_are_the_engine_s_pc_on_and_pc_off`, `tests/studio/keys_test.gd::test_written_into_a_project_s_input_settings_its_dead_zones_kept_once`
+
+### STU-096 The PC's words are Studio's lines, its names and counts the engine's placeholders
+
+The box screen's words say Studio's lines (file 9007's, file 33's, file
+43's 10th), as `texts.md` lists them; Studio's `%<name>s` is the
+engine's `{pokemon}` there, its `%<count>d` and `%<box>s` the engine's
+`{count}` and `{box}`, its `[VAR PKNICK(0000)]` `{pokemon}`. Remove box,
+the keys and the views and ways of choosing stay the game's.
+
+- **Given** file 9007's lines and file 33's, **when** the layer is
+  installed, **then** "What to do with Pichu?", "What to do with 3
+  Pokémon?", "ADD BOX", "Pichu was released."; in French, "Que faire
+  avec Pichu ?".
+
+Tests: `tests/studio/studio_pc_test.gd::test_the_pc_s_words_are_studio_s_lines_its_names_and_counts_the_engine_s`
+
+### STU-097 `start_pc` opens the box screen, the script waiting until it closes
+
+The box screen plays its own sounds (`pc_on`, `pc_off`): the reference's
+`pcStart` and `pcShutdown`. Without screens, it is reported unsupported.
+
+- **Given** a script `await start_pc()`, **when** it runs, **then** the
+  box screen is open and the script waits; closed, the script ends.
+
+Tests: `tests/studio/script_context_pc_test.gd::test_start_pc_opens_the_box_screen_and_the_list_waits_until_it_closes`

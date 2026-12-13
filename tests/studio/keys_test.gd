@@ -224,7 +224,11 @@ func test_written_into_a_project_s_input_settings_its_dead_zones_kept_once() -> 
 			"input/ui_down",
 			"input/ui_left",
 			"input/ui_right",
-			"input/menu"
+			"input/menu",
+			"input/button_l",
+			"input/button_r",
+			"input/button_l2",
+			"input/button_r2"
 		]
 	)
 	project.merge(written, true)

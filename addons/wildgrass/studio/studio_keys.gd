@@ -1,8 +1,9 @@
 ## Studio's keys. Its buttons are the Godot actions the engine already takes
 ## for them: A `ui_accept`, B `ui_cancel`, X `ui_focus_next`, Y
 ## `ui_focus_prev`, the directions `ui_up`… The map's menu has its own
-## action, `menu`. Each gets Studio's keyboard keys, by their place on the
-## keyboard: Z Q S D on an AZERTY keyboard are W A S D on a QWERTY one.
+## action, `menu`; L, R, L2 and R2 theirs, `button_l`… (the PC's). Each
+## gets Studio's keyboard keys, by their place on the keyboard: Z Q S D on
+## an AZERTY keyboard are W A S D on a QWERTY one.
 ## Each gets the reference's joypad button too: A, B, X, Y, the pad's
 ## directions and the left stick. Godot's own keys stay.
 extends RefCounted
@@ -21,6 +22,10 @@ const KEYS: Dictionary[String, Array] = {
 	"ui_left": [KEY_LEFT, KEY_A, KEY_KP_4],
 	"ui_right": [KEY_RIGHT, KEY_D, KEY_KP_6],
 	MENU: [KEY_V, KEY_MENU, KEY_KP_3, KEY_ESCAPE],
+	"button_l": [KEY_F, KEY_1, KEY_KP_7],
+	"button_r": [KEY_G, KEY_3, KEY_KP_9],
+	"button_l2": [KEY_R],
+	"button_r2": [KEY_T],
 }
 
 ## Each action's joypad buttons, the reference's (its A -1, B -2, X -3,
@@ -36,6 +41,10 @@ const BUTTONS: Dictionary[String, Array] = {
 	"ui_left": [JOY_BUTTON_DPAD_LEFT, [JOY_AXIS_LEFT_X, -1.0]],
 	"ui_right": [JOY_BUTTON_DPAD_RIGHT, [JOY_AXIS_LEFT_X, 1.0]],
 	MENU: [JOY_BUTTON_X],
+	"button_l": [JOY_BUTTON_LEFT_SHOULDER],
+	"button_r": [JOY_BUTTON_RIGHT_SHOULDER],
+	"button_l2": [[JOY_AXIS_TRIGGER_LEFT, 1.0]],
+	"button_r2": [[JOY_AXIS_TRIGGER_RIGHT, 1.0]],
 }
 
 
