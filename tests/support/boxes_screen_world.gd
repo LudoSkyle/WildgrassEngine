@@ -8,6 +8,9 @@ extends "res://tests/support/walking_world.gd"
 const VIEW_KEY := "test_pc_view"
 const MODE_KEY := "test_pc_mode"
 const MARKED_KEY := "test_pc_marked"
+const PREVIOUS_KEY := "test_pc_previous_battle"
+const NEXT_KEY := "test_pc_next_battle"
+const KEYS: Array[String] = [VIEW_KEY, MODE_KEY, MARKED_KEY, PREVIOUS_KEY, NEXT_KEY]
 
 ## The keys taken with their own sound (not quietly), in order.
 var loud: Array[String] = []
@@ -36,11 +39,15 @@ func _init(suite: GdUnitTestSuite) -> void:
 		{"pockets": [{"id": "medicine", "name": "Medicine"}, {"id": "berries", "name": "Berries"}]}
 	)
 	sandbox.write_json("config/party.json", {"hold_pockets": ["berries", "medicine"]})
-	sandbox.write_json(
-		"config/boxes.json",
-		{"actions": {"switch_view": VIEW_KEY, "switch_mode": MODE_KEY, "move_marked": MARKED_KEY}}
-	)
-	for action: String in [VIEW_KEY, MODE_KEY, MARKED_KEY]:
+	var actions := {
+		"switch_view": VIEW_KEY,
+		"switch_mode": MODE_KEY,
+		"move_marked": MARKED_KEY,
+		"previous_battle": PREVIOUS_KEY,
+		"next_battle": NEXT_KEY,
+	}
+	sandbox.write_json("config/boxes.json", {"actions": actions})
+	for action: String in KEYS:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
 	_names.locale = "en"
@@ -75,7 +82,7 @@ func _init(suite: GdUnitTestSuite) -> void:
 
 
 func cleanup() -> void:
-	for action: String in [VIEW_KEY, MODE_KEY, MARKED_KEY]:
+	for action: String in KEYS:
 		InputMap.erase_action(action)
 	TranslationServer.remove_translation(_names)
 	super()
@@ -172,6 +179,8 @@ func where(screen: WgBoxesScreen) -> String:
 			return "box %d" % screen.index
 		WgBoxesScreen.Zone.PARTY:
 			return "party %d" % screen.index
+		WgBoxesScreen.Zone.BATTLE:
+			return "battle %d" % screen.index
 	return "name"
 
 
