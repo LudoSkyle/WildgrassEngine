@@ -144,6 +144,21 @@ func test_a_studio_item_is_read_as_it_is_the_first_time_it_is_asked_for() -> voi
 	assert_str(tm.name).is_equal("{text:100012:383} {text:100006:374}")
 	assert_str(_world.items.item(&"letter").pocket).is_empty()
 	assert_str(_world.items.item(&"letter").kind).is_empty()
+	# An item allowing Mega Evolution says so (feature 33, step 11); others
+	# do not.
+	assert_bool(potion.data.has("allows_mega")).is_false()
+	assert_bool(potion.data.has("is_allowing_mega")).is_false()
+	_world.sandbox.write_json(
+		"Data/Studio/items/mega_bracelet.json",
+		{
+			"id": 700,
+			"dbSymbol": "mega_bracelet",
+			"socket": 5,
+			"klass": "Item",
+			"isAllowingMega": true
+		}
+	)
+	assert_bool(_world.items.item(&"mega_bracelet").data.get("allows_mega", false)).is_true()
 
 
 func test_an_icon_loads_when_it_shows_and_a_missing_one_is_reported_once() -> void:

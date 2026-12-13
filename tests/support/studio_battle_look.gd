@@ -32,6 +32,8 @@ static func prepare(world: World) -> void:
 		["battle/target_bar_enemy", 131, 53],
 		["battle/target_bar_ally", 131, 53],
 		["battle/target_bar_player", 131, 53],
+		["battle/button_mega", 111, 30],
+		["battle/button_mega_activated", 111, 30],
 		["battle/button_x", 104, 24],
 		["battle/button_y", 104, 24],
 		["battle/description_box", 320, 119],

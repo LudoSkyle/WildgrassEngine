@@ -4,6 +4,8 @@
 ## battle; `battle_items.gd` holds the uses themselves.
 extends RefCounted
 
+const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
+
 
 ## Why the bag's item `id` cannot be used now: a key, "" if it can.
 ## `party_index`: on that Pokémon of the player's (-1: not chosen yet, or a
@@ -90,3 +92,37 @@ static func _refusal_on(
 		return "wg.bag.no_effect"
 	var refusal: Callable = use["refusal"]
 	return str(refusal.call(battle, battler, item))
+
+
+## "{player} used {item}.", then its kind's use on the Pokémon chosen. One
+## that can no longer do anything: "But it had no effect!", the item back in
+## the bag, as the reference's Dire Hit. The player's is its bag's last
+## battle item.
+static func use_item(battle: WgBattle, user: WgBattler, choice: WgBattleChoice) -> void:
+	var item := item_of(battle, choice.item)
+	var target: WgBattler = (
+		battle.sides[user.side][choice.party_index]
+		if choice.party_index >= 0 and choice.party_index < battle.sides[user.side].size()
+		else null
+	)
+	_BattleTrainer.used_item(battle, user, item.name if item != null else String(choice.item))
+	if item != null and battle.procedures.bag != null and _BattleTrainer.is_player_s(user):
+		battle.procedures.bag.set_last_battle_item(item.id)
+	var use := battle.procedures.item_use_of(item.kind) if item != null else {}
+	var worked := false
+	if target != null and not use.is_empty():
+		var refusal: Callable = use["refusal"]
+		var used: Callable = use["use"]
+		worked = (
+			str(refusal.call(battle, target, item)).is_empty()
+			and bool(used.call(battle, target, item, choice.move))
+		)
+	if not worked:
+		battle.say("wg.battle.item.no_effect")
+		if (
+			item != null
+			and item.consumed
+			and battle.procedures.bag != null
+			and _BattleTrainer.is_player_s(user)
+		):
+			battle.procedures.bag.add(item.id)

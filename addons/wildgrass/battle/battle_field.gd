@@ -278,7 +278,7 @@ static func start(battle: WgBattle) -> void:
 
 ## `with` comes onto the field in place of `who` (the same at the start):
 ## the `on_switch_event` of both's effects, but a fainted `with`'s ability
-## and item. Then `who`, gone, has its Pokémon's ability and its form's
+## and item. Then `who`, gone, has its own ability (`own_ability`) and its form's
 ## types back (a traced ability, Protean's type: step 6e'''b), once its
 ## own effects acted (a traced Regenerator heals it); not once the battle
 ## is over. Last, as after an action, every effect on the field is told
@@ -296,7 +296,7 @@ static func enter(battle: WgBattle, who: WgBattler, with: WgBattler) -> void:
 			continue
 		effect.on_switch_event(battle, who, with)
 	if who != null and who != with:
-		who.ability = who.pokemon.ability
+		who.ability = who.own_ability
 		var form := who.form_data()
 		if form != null:
 			who.types.assign(form.types)

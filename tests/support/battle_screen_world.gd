@@ -169,6 +169,8 @@ func run(starting: Callable) -> StringName:
 class FakeAudio:
 	extends WgAudioService
 	var played: Array = []
+	## The form of each cry, in order.
+	var cry_forms: Array[int] = []
 
 	func memorize() -> void:
 		played.append("memorize")
@@ -188,6 +190,7 @@ class FakeAudio:
 	func stop_effects() -> void:
 		played.append("stop effects")
 
-	func cry(species: StringName, _form := 0, _volume := 1.0, _force := false) -> bool:
+	func cry(species: StringName, form := 0, _volume := 1.0, _force := false) -> bool:
 		played.append("cry %s" % species)
+		cry_forms.append(form)
 		return true

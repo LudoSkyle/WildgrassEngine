@@ -152,6 +152,11 @@ func has(id: StringName, at_least := 1) -> bool:
 	return count(id) >= at_least
 
 
+## Every item held, in the order received or sorted.
+func held() -> Array[StringName]:
+	return _order.duplicate()
+
+
 ## The items held in a pocket, in the order received or sorted; in a
 ## `registered` pocket, the items registered that are held.
 func items(pocket: StringName) -> Array[StringName]:

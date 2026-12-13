@@ -474,6 +474,7 @@ const LABEL_SINGULAR: Array[String] = [
 	"wg.battle.item.used",
 	"wg.battle.quick_claw",
 	"wg.battle.white_herb",
+	"wg.battle.mega.reacting",
 	"wg.battle.trainer.challenge",
 	"wg.battle.trainer.sent_out",
 	"wg.battle.trainer.sent_out.two",

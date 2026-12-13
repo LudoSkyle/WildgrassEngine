@@ -37,6 +37,8 @@ const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.g
 const _ScreenDescription := preload("res://addons/wildgrass/battle/battle_screen_description.gd")
 const _ScreenLastItem := preload("res://addons/wildgrass/battle/battle_screen_last_item.gd")
 const _ScreenIntro := preload("res://addons/wildgrass/battle/battle_screen_intro.gd")
+const _ScreenPictures := preload("res://addons/wildgrass/battle/battle_screen_pictures.gd")
+const _ScreenMega := preload("res://addons/wildgrass/battle/battle_screen_mega.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const BLINKS := 3
@@ -114,6 +116,9 @@ const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
 ]
 @export var move_cursor: NodePath = ^"Box/Moves/Cursor"
 @export var move_info: NodePath = ^"Box/Moves/Info"
+## The `Label` asking the chosen Pokémon to Mega Evolve (step 11): shown
+## when it may, lit once asked (the `battle` config's `mega_action`).
+@export var mega_button: NodePath = ^"Box/Moves/Mega"
 ## A double's targets (step 8), their four `Label`s (the foes on top, the
 ## player's side below) and their cursor.
 @export var targets_panel: NodePath = ^"Box/Targets"
@@ -135,6 +140,8 @@ const ANCHORS: Array[Vector2] = [Vector2(78, 184), Vector2(242, 138)]
 ]
 ## `{pokemon}`.
 @export var what_will_text := "wg.battle.what_will"
+## The Mega button's word (step 11).
+@export var mega_text := "wg.battle.mega.button"
 ## `{pp}`, `{max}`: shown over the move's type.
 @export var pp_text := "wg.battle.pp"
 ## The move's description (step 9): its type's, category's, power's and
@@ -239,6 +246,8 @@ var phase: StringName = &"playing"
 var fast := false
 ## Seconds since it opened, sped up: the tints' clock.
 var clock := 0.0
+## The player asked the chosen Pokémon to Mega Evolve with its move (step 11).
+var mega_asked := false
 
 ## Each battler's picture, read as it opened.
 var _textures: Dictionary[WgBattler, Texture2D] = {}
@@ -341,7 +350,7 @@ func _process(delta: float) -> void:
 func advance(delta: float) -> void:
 	var seconds := delta * speed()
 	clock += seconds
-	_tint()
+	_ScreenPictures.tint_pictures(self)
 	_ScreenBanner.update(self)
 	_ScreenDescription.update(self, seconds)
 	_ScreenLastItem.update(self, seconds)
@@ -446,7 +455,7 @@ func _play(events: Array[WgBattleEvent]) -> void:
 			&"ability", &"item":
 				_ScreenBanner.show(self, event)
 			&"form":
-				_change_form(event.battler)
+				await _change_form(event)
 			&"trainer":
 				# Its first sent as it leaves (step 9).
 				if event.what == &"out" and _ScreenIntro.sent_with_words(events, at):
@@ -562,11 +571,8 @@ func _write(written: float, seconds: float, rate: float, total: int) -> float:
 
 ## `battler` changed its form (Schooling): its picture, shown at once if
 ## it is on the field.
-func _change_form(battler: WgBattler) -> void:
-	_textures[battler] = battler.picture(&"back" if battler.side == 0 else &"front")
-	var slot := _shown.find(battler)
-	if slot >= 0:
-		_set_picture(slot, _textures[battler])
+func _change_form(event: WgBattleEvent) -> void:
+	await _ScreenPictures.change_form(self, event)
 
 
 ## The slot of the place a `send_out` event's battler comes to.
@@ -702,37 +708,6 @@ func _refresh_bar(battler: WgBattler) -> void:
 		_bar(slot).refresh()
 
 
-## The status tint of each Pokémon shown, going and coming back.
-func _tint() -> void:
-	for slot in _shown.size():
-		var battler := _shown[slot]
-		var sprite := _picture(slot)
-		if sprite == null:
-			continue
-		if battler == null or not sprite.visible or sprite.modulate == Color.BLACK:
-			if sprite.material is ShaderMaterial:
-				(sprite.material as ShaderMaterial).set_shader_parameter(&"tint", Color(0, 0, 0, 0))
-			continue
-		var tint: Color = tints.get(battler.status, Color.WHITE)
-		var wave := (1.0 - cos(TAU * clock / TINT_LOOP)) / 2.0
-		var strength := (
-			lerpf(float(tint_lows.get(battler.status, 0.0)), 1.0, wave)
-			if tints.has(battler.status)
-			else 0.0
-		)
-		if tint_blend:
-			if not sprite.material is ShaderMaterial:
-				var blending := ShaderMaterial.new()
-				blending.shader = TINT_SHADER
-				sprite.material = blending
-			tint.a *= strength
-			(sprite.material as ShaderMaterial).set_shader_parameter(&"tint", tint)
-			continue
-		var alpha := sprite.modulate.a
-		sprite.modulate = Color.WHITE.lerp(tint, strength)
-		sprite.modulate.a = alpha
-
-
 # --- The player's choice -----------------------------------------------------
 
 
@@ -846,6 +821,12 @@ func _show_move(own: WgBattler) -> void:
 	_ScreenChoice.show_move(self, own)
 
 
+## The Mega button for `own` (step 11): shown if it may Mega Evolve, lit
+## once asked.
+func _show_mega(own: WgBattler) -> void:
+	_ScreenMega.show(self, own)
+
+
 ## `move`'s name, type, category, power, accuracy, PP and description on
 ## the `description` panel.
 func _show_description(move: WgMove) -> void:
@@ -897,7 +878,7 @@ func _show_cursor(cursor: NodePath, labels: Array[NodePath], at: int) -> void:
 
 func _cry(battler: WgBattler) -> void:
 	if audio != null:
-		audio.cry(battler.pokemon.species, battler.pokemon.form, 1.0, true)
+		audio.cry(battler.pokemon.species, battler.form, 1.0, true)
 
 
 func _sound(role: StringName) -> void:

@@ -46,10 +46,12 @@ func test_items_are_added_and_removed_all_or_nothing() -> void:
 	assert_bool(bag.add(&"bell")).is_false()
 	assert_bool(bag.add(&"potion", 0)).is_false()
 	assert_bool(bag.add(&"nope")).is_false()
+	assert_array(bag.held()).is_equal([&"potion", &"bell"])
 	assert_bool(bag.remove(&"potion", 100)).is_false()
 	assert_bool(bag.remove(&"potion", 99)).is_true()
 	assert_bool(bag.has(&"potion")).is_false()
 	assert_bool(bag.has(&"bell")).is_true()
+	assert_array(bag.held()).is_equal([&"bell"])
 	assert_array(_changes).is_equal(["potion 98", "potion 99", "bell 1", "potion 0"])
 	# Not consumed but stacking (Studio's): held as many times as given.
 	(_world.items.item(&"bell") as WgItem).stacks = true

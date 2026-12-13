@@ -1405,6 +1405,161 @@ Tests: `tests/battle/battle_bars_test.gd::test_the_foe_s_bar_while_choosing_all_
 `tests/battle/battle_test.gd::test_a_fainted_foe_is_replaced_by_its_next_at_the_end_of_turn`,
 `tests/battle/battle_test.gd::test_a_missed_move_is_avoided`
 
+## Mega Evolution
+
+### BTL-110 A Pokémon holding its stone may Mega Evolve once its trainer holds an item allowing it
+
+Its form's evolutions name its Mega form: one whose `mega` condition is
+the item it holds. Its trainer's bag (the player's, an ally's, a foe
+trainer's) holds an item whose data says `allows_mega` (a Mega Bracelet,
+Mega Glasses…). A wild Pokémon never Mega Evolves.
+
+- **Given** a Megamon holding its Megastone, **when** the player's bag
+  holds a Potion only, **then** it may not; with a Mega Bracelet, it may;
+  holding a Potion or fainted, it may not.
+- **Given** a wild Megamon holding its stone, **when** it attacks, **then**
+  it never Mega Evolves.
+
+Tests: `tests/battle/mega_test.gd::test_a_pokemon_holding_its_stone_may_mega_evolve_once_its_trainer_holds_an_item_allowing_it`,
+`tests/battle/mega_test.gd::test_a_wild_pokemon_never_mega_evolves`
+
+### BTL-111 It Mega Evolves after the switches and the items, before the moves, into its Mega form's types, stats and ability
+
+Asked with its move (`WgBattleChoice.mega`), it Mega Evolves the fastest
+first, after every switch and item of the turn and before every move:
+"Megamon's Megastone is reacting to Red's Mega Bracelet!" (19:1165), its
+form, types, stats (not its HP) and ability become its Mega form's (a
+`form` event, `what` `mega`), "Megamon has Mega Evolved into Mega
+Megamon!" (19:1168), then its new ability comes in as on entering
+(Intimidate scares the foe). Its Pokémon keeps its own form after the
+battle.
+
+- **Given** the player's Megamon asked to Mega Evolve and a faster foe,
+  **when** the turn is played, **then** the reacting words, its form, the
+  evolved words, then the foe's move; Fire, its attack its Mega form's,
+  Intimidate lowering the foe's attack.
+
+- **Given** a double, a slow Pokémon switching and a fast one asked to
+  Mega Evolve, **when** the turn is played, **then** the switch first.
+
+Tests: `tests/battle/mega_test.gd::test_it_mega_evolves_after_switches_and_items_before_moves_into_its_mega_form`,
+`tests/battle/mega_test.gd::test_in_a_double_a_switch_comes_before_a_faster_mega_evolution`
+
+Why: the reference draws its Mega ability among its form's; the engine
+takes the first, which Studio's Mega forms give thrice. The reference
+says "Mega" before the Pokémon's nickname; the engine names its species.
+
+### BTL-112 Its Mega form's speed counts from the next turn
+
+- **Given** a Megamon Mega Evolving into a speed of 200, slower than the
+  foe before, **when** the turn is played, **then** the foe moves first;
+  the next turn, the Megamon does.
+
+Tests: `tests/battle/mega_test.gd::test_its_new_speed_counts_from_the_next_turn`
+
+Why: the order of a turn is made before it, as the reference's and the
+sixth generation's.
+
+### BTL-113 Each trainer Mega Evolves once a battle; the Pokémon stays Mega when called back
+
+A Mega Evolution asked that can no longer happen is left out.
+
+- **Given** the player's Megamon Mega Evolved, **when** a second Megamon
+  is sent out and asked to, **then** it does not; the first, sent back
+  out, is still Mega, its Mega ability (not one taken in battle) and
+  types too.
+- **Given** a Megamon asked to with no Mega Bracelet, **when** the turn
+  is played, **then** nothing.
+- **Given** two foes of one trainer able to, **when** the turn is played,
+  **then** one Mega Evolves.
+- **Given** the player's Megamon asked to and an ally's beside it, the
+  ally holding Mega Glasses, **when** the turn is played, **then** both
+  Mega Evolve, each naming its trainer.
+
+Tests: `tests/battle/mega_test.gd::test_once_a_battle_for_each_trainer_and_it_stays_mega_called_back`,
+`tests/battle/mega_test.gd::test_a_mega_evolution_asked_that_cannot_happen_is_left_out`,
+`tests/battle/mega_test.gd::test_two_foes_of_one_trainer_mega_evolve_once`,
+`tests/battle/mega_test.gd::test_an_ally_mega_evolves_with_its_own_bag_its_name_said_once_for_it`
+
+Why: the reference marks a trainer's bag once its Pokémon Mega Evolves,
+but its AI may choose two in a double before, and both happen; the engine
+checks again as each one comes, so the second does not.
+
+### BTL-114 A move the `battle` config names Mega Evolves its species with no stone
+
+`mega_moves`: a species, the move it must know and its Mega form
+(`rayquaza`: Dragon Ascent, form 30). Its words: "Red's fervent wish has
+reached Megamon!" (19:1247).
+
+- **Given** a Megamon knowing Slash, holding nothing, **when**
+  `mega_moves` names Slash for it, **then** it may, and Mega Evolves with
+  the wish's words; naming Ember, it may not.
+
+Tests: `tests/battle/mega_test.gd::test_a_move_of_mega_moves_mega_evolves_with_no_stone_its_trainer_s_wish`,
+`tests/battle/mega_test.gd::test_rayquaza_mega_evolves_knowing_dragon_ascent_by_default`
+
+Why: the reference names Rayquaza and its move in its code; a game's
+config names them here.
+
+### BTL-115 In a double, the player asks one Pokémon to Mega Evolve; the choice taken back, the other may
+
+- **Given** two Megamon, the first asked to, **when** the second chooses,
+  **then** it may not; the first's choice taken back and made again
+  without, the second may, and only it Mega Evolves.
+- **Given** the first, which may not, asking to, **when** the second
+  chooses, **then** it may.
+
+Tests: `tests/battle/mega_test.gd::test_in_a_double_the_player_mega_evolves_one_taken_back_the_other_may`,
+`tests/battle/mega_test.gd::test_a_pokemon_that_may_not_asking_leaves_its_partner_free_to`
+
+### BTL-116 A trainer's AI from level 4 Mega Evolves whenever it can, unless it switches
+
+`mega` in the `battle` config's `ai_levels`. Its words name its trainer
+and its item.
+
+- **Given** a trainer of AI 4 holding Mega Glasses, **when** its Megamon
+  attacks, **then** it Mega Evolves, "Marie's Mega Glasses"; of AI 3, or
+  without the glasses, it never does; switching, it does not.
+
+Tests: `tests/battle/mega_test.gd::test_a_trainer_s_ai_from_level_4_mega_evolves_whenever_it_can_with_its_own_item`,
+`tests/battle/mega_test.gd::test_a_trainer_s_ai_switching_does_not_mega_evolve`,
+`tests/battle/mega_test.gd::test_a_trainer_s_mega_evolution_names_the_trainer_and_its_item`
+
+Why: the reference names the Pokémon's original trainer, the player's
+name for a foe's; the engine names the trainer it fights for.
+
+### BTL-117 On the moves, the Mega key asks the chosen Pokémon to Mega Evolve, and back
+
+The `battle` config's `mega_action` (Y). The screen's `mega_button`
+shows `mega_text` when the Pokémon may, dimmed until asked; the key
+sounds `confirm`, or `buzzer` when it may not. The moves open again
+unasked. The move chosen carries it.
+
+- **Given** the moves of a Megamon that may, **when** Y is pressed twice,
+  **then** the button lights then dims, `confirm` each time.
+- **Given** it asked, **when** a move is chosen, **then** it Mega Evolves;
+  **given** the moves left and opened again, **then** unasked.
+- **Given** no Mega Bracelet, **then** no button, and Y buzzes.
+- **Given** the key none or unknown, **then** Y does nothing.
+
+Tests: `tests/battle/mega_screen_test.gd::test_the_button_shows_dimmed_when_it_may_its_key_lights_it_and_back`,
+`tests/battle/mega_screen_test.gd::test_asked_the_move_chosen_carries_it_and_it_mega_evolves`,
+`tests/battle/mega_screen_test.gd::test_not_asked_it_does_not_and_the_moves_open_again_unasked`,
+`tests/battle/mega_screen_test.gd::test_without_the_bracelet_the_button_is_hidden_its_key_buzzes`,
+`tests/battle/mega_screen_test.gd::test_its_key_none_or_unknown_does_nothing`
+
+Why: the reference labels its button in English for every language; the
+engine's is a key.
+
+### BTL-118 A Mega Evolution sounds `mega_evolve`, shows its new picture, then cries
+
+Even with the battle's animations off, as the reference's.
+
+- **Given** a `form` event of `what` `mega`, **when** it plays, **then**
+  `mega_evolve`, the Mega form's picture, the Mega form's cry.
+
+Tests: `tests/battle/mega_screen_test.gd::test_a_mega_evolution_sounds_shows_its_new_picture_then_cries`
+
 ## The end
 
 ### BTL-072 Won once the foe has no Pokémon able to fight, lost once the player has none

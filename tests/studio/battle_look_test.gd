@@ -405,6 +405,8 @@ func test_the_importer_copies_the_battle_screen_s_pictures() -> void:
 				"battlebar_enemy.png",
 				"battlebar_exp.png",
 				"battlebar_fr.png",
+				"button_mega.png",
+				"button_mega_activated.png",
 				"button_x.png",
 				"button_y.png",
 				"description_box.png",

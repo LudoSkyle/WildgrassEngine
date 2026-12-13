@@ -6,15 +6,10 @@ One step is left:
 
 | # | Step | The sample after it |
 |---|---|---|
-| 11 | **Mega Evolution and battle scripts**: the Mega Bracelet, Palbolsky's script, the arena's level cap | the arena's last battles |
+| 11 | **Battle scripts and the level cap**: Palbolsky's script, the arena's level cap (Mega Evolution is built: [Battles](../spec/battles.md#mega-evolution)) | the arena's last battles |
 
-## Step 11: Mega Evolution and battle scripts
+## Step 11: battle scripts and the level cap
 
-- **Mega Evolution**:
-  - allowed by the Mega Bracelet;
-  - in the turn after switches and items, before moves;
-  - the AI may Mega Evolve from level 4 (`mega` in `ai_levels`, already
-    listed, read by nothing yet).
 - **Battle scripts**: Palbolsky's script and the hooks it needs.
 - **The arena's level cap** (32): a level-capped battle (Marie) writes
   nothing back to the party.

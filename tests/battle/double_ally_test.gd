@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 # down, gaining alone. On the screen: double_trainers_screen_test.gd.
 
 const World := preload("res://tests/support/battle_world.gd")
+const BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
 const ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_trainer.gd")
 const BattleItems := preload("res://addons/wildgrass/battle/battle_items.gd")
@@ -243,7 +244,7 @@ func test_the_ally_uses_its_own_bag_by_its_name_none_back_in_the_player_s() -> v
 	assert_dict(battle.setup.ally_bag).is_empty()
 	# An item of its with no effect goes back to no one's bag.
 	lou.stages[&"attack"] = 6
-	battle._use_item(lou, WgBattleChoice.use_item(&"x_attack", lou.party_index))
+	BattleBag.use_item(battle, lou, WgBattleChoice.use_item(&"x_attack", lou.party_index))
 	assert_int(_world.bag.count(&"x_attack")).is_equal(0)
 
 

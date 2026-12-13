@@ -110,7 +110,7 @@ Each turn, each of its Pokémon weighs every move it may use, plus a switch and 
 | `heal` | it may also use an HP item from its bag at `ai_heal_threshold` of its HP or less (10 %), and a cure for its status |
 | `read_moves` | the danger of `switch` is the heaviest move its foes used, not a draw |
 | `target` | in a double, a move on one target is weighed on each foe it may aim at, and aims at the one it weighs most on (a tie drawn); below it, the foe is drawn |
-| `mega` | kept for later: the engine does not use it yet |
+| `mega` | it Mega Evolves whenever it can, unless it switches: once a battle, with an item of its trainer's bag allowing it (see [Tune battles](Tune-battles)) |
 
 At every level:
 

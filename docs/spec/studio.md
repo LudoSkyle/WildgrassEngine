@@ -344,6 +344,21 @@ Tests: `tests/studio/layer_test.gd::test_a_word_s_pauses_wait_as_studio_s_a_bran
 
 Tests: `tests/studio/held_item_words_test.gd::test_a_held_item_s_words_take_studio_s_singular_its_wild_line_too`
 
+### STU-105 A Mega Evolution's words are Studio's, the stone said as one
+
+19:1165 to 1170 and 1247 to 1249, their `.wild` and `.foe` lines; the
+wild line's item is the trainer's.
+
+- **Given** Studio's lines, **when** Razor's Scizorite reacts to Red's
+  Bracelet, **then** "Razor’s Scizorite is reacting to Red’s Bracelet!",
+  the wild line "The wild Razor is reacting to Red’s Bracelet!", in
+  French "Scizorite de Razor réagit Bracelet de Red !".
+
+Tests: `tests/studio/held_item_words_test.gd::test_a_mega_evolution_s_words_are_studio_s_the_stone_s_plural_said_for_one`
+
+Why: the reference's French article codes before an item's name are not
+read yet; the line is said without them.
+
 ## Studio's texts
 
 ### STU-027 A Studio text line is read in the current language, a regional locale in its language

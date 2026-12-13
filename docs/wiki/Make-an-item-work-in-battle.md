@@ -91,6 +91,10 @@ The rules (`catch_rule`):
 
 Any other ball works at 0.1 against an Ultra Beast. Fishing is an encounter brought by a rod of the `encounters` config's `rod_bites`; surfing, a cave and night are the `battle` config's `surfing_condition`, `cave_condition` (empty: never) and `night_condition` (`time:night`), story conditions such as `on:encounter=cave` (see [Set story flags](Set-story-flags)).
 
+## Mega Evolution
+
+A Pokémon Mega Evolves with the stone it holds: its form's `evolutions` hold an entry whose condition is `{"type": "mega", "value": "<the stone's id>"}`, its `form` the Mega form (Studio's Mega forms are form 30). Its trainer's bag must hold an item whose `data` has `"allows_mega": true` (a Mega Bracelet); the player asks for it on the moves (`mega_action`), a trainer's AI from level 4 does it whenever it can. Once a battle for each trainer; its words are `wg.battle.mega.reacting`, `wg.battle.mega.wish` (no stone: the `battle` config's `mega_moves`) and `wg.battle.mega.evolved`, its sound the `mega_evolve` role (see [Tune battles](Tune-battles)).
+
 ## A kind of your own
 
 A Poké Flute that wakes the Pokémon on the field:

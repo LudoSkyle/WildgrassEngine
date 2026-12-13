@@ -105,7 +105,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `WgBattleChoice.use_item(id, index, move_index)` | an item from the bag on the party's Pokémon `index` (-1: none, a ball), a move's PP `move_index` |
 | `WgBattleChoice.force(move, side, position)` | a move an effect forces, no PP spent |
 
-Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `target_position`, `party_index`, `item`, `forced`. A refused choice (a move without PP, a switch while held) is said in the events and `has_chosen()` stays false: choose again.
+Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `target_position`, `party_index`, `item`, `forced`, `mega` (with a move: Mega Evolve first; left out if it may not). A refused choice (a move without PP, a switch while held) is said in the events and `has_chosen()` stays false: choose again.
 
 ## `WgBattle`
 
@@ -124,6 +124,7 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | `is_over()`, `result` | `won`, `lost`, `fled`, `caught`, `blown_away`; empty while it goes on |
 | `active(side, position)`, `fighting()`, `foes_of(battler)` | who is on the field |
 | `usable_moves(battler)` | the moves it may choose |
+| `can_mega_evolve(battler)`, `mega_used` | it may Mega Evolve this turn; the trainers who did (`player`, `ally`, `foe0`…) |
 | `turn`, `prize`, `flee_tries`, `sides`, `leveled`, `caught`, `caught_ball` | its state: the turn, money won, run tries, battlers, Pokémon that levelled, the foe caught and its ball |
 | `weather`, `terrain`, `side_effects`, `field_effects` | effects on the field |
 | `say(key, values, about)`, `hurt(battler, amount)`, `damage(…)`, `cure(battler, told)`, `struggle()`, `use_move(…)`, `each_effects(battlers)` | what procedures and effects use |

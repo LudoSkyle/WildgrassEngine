@@ -586,13 +586,13 @@ func test_a_form_changed_shows_its_picture_on_the_field() -> void:
 	var screen: WgBattleScreen = _world.screens.open(&"battle", {"battle": battle})
 	assert_object(screen._textures[foe]).is_same(shapes[1])
 	foe.change_form(0)
-	screen._change_form(foe)
+	screen._change_form(WgBattleEvent.of(&"form", foe))
 	assert_object(screen._textures[foe]).is_same(shapes[0])
 	assert_object(screen._picture(1).texture).is_not_same(shapes[0])
 	foe.change_form(1)
 	screen._shown[1] = foe
 	foe.change_form(0)
-	screen._change_form(foe)
+	screen._change_form(WgBattleEvent.of(&"form", foe))
 	assert_object(screen._picture(1).texture).is_same(shapes[0])
 	# Through the events.
 	foe.change_form(1)

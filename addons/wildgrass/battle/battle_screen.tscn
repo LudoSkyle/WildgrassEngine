@@ -455,6 +455,16 @@ auto_translate_mode = 2
 label_settings = SubResource("Small")
 autowrap_mode = 3
 
+[node name="Mega" type="Label" parent="Box/Moves"]
+visible = false
+layout_mode = 0
+offset_left = 232.0
+offset_top = 32.0
+offset_right = 312.0
+offset_bottom = 46.0
+auto_translate_mode = 2
+label_settings = SubResource("Small")
+
 [node name="Targets" type="Panel" parent="Box"]
 visible = false
 layout_mode = 0

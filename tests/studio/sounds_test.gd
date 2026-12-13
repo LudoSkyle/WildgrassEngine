@@ -282,6 +282,25 @@ func test_the_sound_design_and_cries_are_written_decoded_and_decoded_again_on_a_
 	)
 
 
+func test_the_mega_evolution_s_sound_is_the_mega_evolve_role() -> void:
+	var importer := StudioData.new(_root + "Data")
+	_world.sandbox.set_setting("wildgrass/paths/audio", _root + "game/audio/")
+	_world.sandbox.write_json(
+		"Data/configs/sound_design_config.json",
+		{
+			"soundEffects":
+			{"megaEvolve": {"name": "audio/se/mega-evolution.ogg", "pitch": 100, "volume": 100}}
+		}
+	)
+	_world.sandbox.write("audio/se/mega-evolution.ogg", "Studio's")
+	var path := importer.write_audio_config()
+	var written := JSON.parse_string(FileAccess.get_file_as_string(path)) as Dictionary
+	var sounds: Dictionary = written["sounds"]
+	assert_str(str((sounds.get("mega_evolve", {}) as Dictionary).get("name", ""))).is_equal(
+		"mega-evolution.ogg"
+	)
+
+
 func test_a_cry_in_ms_adpcm_is_written_decoded() -> void:
 	var importer := StudioData.new(_root + "Data")
 	_world.sandbox.set_setting("wildgrass/paths/graphics", _root + "game/graphics/")

@@ -53,12 +53,15 @@ See STU-020.
 ### BAG-005 Items are added and taken all or nothing; one not consumed is held once
 
 An item not consumed that `stacks` (Studio's) is held as many times as
-given. `max_count` 0 is no limit.
+given. `max_count` 0 is no limit. `held()` lists every item held, in the
+order received or sorted.
 
 - **Given** 98 Potions and a `max_count` of 99, **when** 2 more are added,
   **then** it is refused and 98 stay; taking 100 of 99 is refused too.
 - **Given** a Bell, not consumed, held, **when** another is added, **then**
   it is refused.
+- **Given** Potions then a Bell, **when** the Potions are all taken,
+  **then** `held()` is the Bell alone.
 
 Tests: `tests/bag/bag_test.gd::test_items_are_added_and_removed_all_or_nothing`,
 `tests/bag/bag_test.gd::test_no_limit_when_max_count_is_zero`
