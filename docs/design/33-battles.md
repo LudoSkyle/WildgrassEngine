@@ -14,11 +14,12 @@ Two steps are left, one PR each, in this order:
 - **The trainers imported**: built, stated in the spec ([Trainers](../spec/trainers.md), TRN-070 to TRN-073).
 - **The battle words in GDScript**, for a developer's scripts:
   `start_trainer_battle` and its variants (two trainers, an ally),
-  `trainer_eye_sequence`, `call_battle_wild`. Studio's trainer battle
-  command, read raw today, becomes `WgEventTrainerBattle`.
-- **The result switches** (Studio's wild fled, player fled, defeat,
-  victory, catch): `caught` is its own result and sets the switch `38`;
-  the reference takes no branch after a catch.
+  `trainer_eye_sequence`, `call_battle_wild`.
+- **The result switches, Studio's trainer battle command and its
+  branches**: built, stated in the spec ([Battles](../spec/battles.md)
+  BTL-108, [Trainers](../spec/trainers.md) TRN-074 and TRN-075, [Studio's
+  maps](../spec/studio-maps.md) SMP-024 and SMP-035). Studio's switch 34, a
+  wild Pokémon that fled, waits for `foe_fled`.
 - **The sample's battle scripts** written by hand (feature 22b).
 - **Common event 3's Nuzlocke branch** (the PC).
 - **The sample**:
@@ -47,6 +48,22 @@ Two steps are left, one PR each, in this order:
   only.
 - **`foe_fled`**: a result for a wild Pokémon that runs away; and a
   `sound` event kind.
+- **Triple battles** (three against three). The reference plays them:
+  - A trainer whose battle kind is three, or three trainers on the foe's
+    side, makes a triple; its scripts start one with a third trainer, and
+    a second ally beside the player (variables 37 and 38, read with 8, 35
+    and 36 by its trainer battle command).
+  - Its middle place reaches every foe; the side places only the foes in
+    front and next to them (a move hitting one foe, the allies an ally
+    move can help, Ally Switch failing from the middle).
+  - A Pokémon may shift to the middle as its action (its "Shift" choice).
+    Once a single Pokémon is left on each side, two places apart, both
+    move to the middle by themselves at the end of the turn.
+  - Its screen draws smaller HP bars, the camera and the throw of a ball
+    by place.
+  - Today the engine plays one or two at a time: a third trainer or a
+    second ally is not read, and an imported trainer of kind three fights
+    one at a time.
 - **A frozen Pokémon hit by a Fire move thaws**, as the main games (the
   reference keeps it frozen). Today only Flash Fire thaws its holder.
 - **Ground moves on the grounded**: Levitate keeps Ground moves off even

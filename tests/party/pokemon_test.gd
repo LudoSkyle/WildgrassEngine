@@ -336,6 +336,25 @@ func test_moves_given_replace_from_the_first() -> void:
 	assert_bool(&"thunderbolt" in pichu.learnt_moves).is_true()
 
 
+func test_a_move_given_empty_takes_its_place_away_those_after_moving_up() -> void:
+	_maker.rolls = _rolls(0)
+	var pichu := _maker.make(&"pichu", 10, {"moves": [&"", null, &"nasty_plot"]})
+	(
+		assert_array(pichu.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal([&"tail_whip", &"nasty_plot", &"charm"])
+	)
+	# Past its last move: nothing to take away.
+	_maker.rolls = _rolls(0)
+	var young := _maker.make(&"pichu", 1, {"moves": [null, null, null, &""]})
+	_maker.rolls = _rolls(0)
+	var as_made := _maker.make(&"pichu", 1)
+	(
+		assert_array(young.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+		. is_equal(as_made.moves.map(func(slot: WgMoveSlot) -> StringName: return slot.move))
+	)
+	assert_int(young.moves.size()).is_less(4)
+
+
 func test_a_move_given_already_known_moves_there_and_the_one_there_takes_its_place() -> void:
 	_maker.rolls = _rolls(0)
 	var pichu := _maker.make(&"pichu", 10, {"moves": [&"charm"]})

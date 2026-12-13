@@ -12,8 +12,7 @@ a Pokémon from Studio's keys. These are not read yet, each logged once
 - `rareness`;
 - `memo_text`;
 - the egg's keys;
-- the Pokérus's keys;
-- a move removed (`__remove__` in `moves`): its place kept as it is.
+- the Pokérus's keys.
 
 Each is read into the engine's `WgPokemon` field when the engine has it
 (the zone caught in, the Pokérus, the egg's steps).

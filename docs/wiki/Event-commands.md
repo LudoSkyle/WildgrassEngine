@@ -96,6 +96,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `CELL` | `number`, `axis`, `comparison`, `value` | character `number`'s cell on the map, x (`axis` 0) or y (1), compares to `value` |
 | `ALL` / `ANY` | `terms` | each / one of `terms` (other `WgEventIf`) holds |
 | `SCRIPT` | `source` | a GDScript expression in the script words is `true` |
+| `BATTLE_RESULT` | `results` | the last battle this list started ended with one of `results` (`won`, `lost`, `fled`, `caught`, `blown_away`); none played: never. Put it after a `WgEventTrainerBattle` or `WgEventWildBattle` to branch on how it ended |
 | `UNSUPPORTED` | `about` | never: logs "not handled yet" once; makes a whole `ALL` or `ANY` false |
 
 `comparison`: `EQUAL`, `AT_LEAST`, `AT_MOST`, `MORE`, `LESS`, `NOT_EQUAL`. Defaults: `number` 1, `on` true, `letter` `A`, `reach` 1, `direction` down.
@@ -182,7 +183,7 @@ See [Play music and sounds](Play-music-and-sounds).
 |---|---|---|
 | `WgEventWildBattle` | `can_flee` (true), `can_lose` (false) | the wild Pokémon a tool brought out (a rod, Rock Smash) comes out; nothing if none waits. A battle lost that sends the player back ends the list (see [Start a wild battle](Start-a-wild-battle)) |
 | `WgEventTrainerSight` | `trainer` (an id), `music` (none), `text` | the event walks up to the player who was seen: it turns to it; unless already next to it, the `exclamation` sound and emotion, 54 frames; its eye music (`music`, else the trainer's `eye_music`, else the `trainer_eye` sound) over the map's, which comes back after the battle; it walks a step at a time, the longer way first, the other when blocked, and stops where it is when both are; both face each other and `text` is said (see [Add a trainer](Add-a-trainer)) |
-| `WgEventTrainerBattle` | `trainer` (an id), `can_lose` (false), `music` (none), `disable` (`"A"`), `enable` (`"B"`) | the battle against that trainer; the list waits for it. Once a battle was played, the event's local switch `disable` is off and, won, `enable` is on; empty: none. Nothing changes when no battle could be played. A battle lost that sends the player back ends the list (see [Add a trainer](Add-a-trainer)) |
+| `WgEventTrainerBattle` | `trainer` (an id), `can_lose` (false), `music` (none), `disable` (`"A"`), `enable` (`"B"`) | the battle against that trainer; the list waits for it. Once a battle was played, the event's local switch `disable` is off and, won, `enable` is on; empty: none. Nothing changes when no battle could be played. A battle lost that sends the player back ends the list (see [Add a trainer](Add-a-trainer)). `by_variables`: its trainers are read as it runs from `trainer_variable`, `with_variable` and `ally_variable`, a value `n` naming `id_format % n` (`"%d"`); a second one or an ally of 0, none |
 
 ## A command of your own
 

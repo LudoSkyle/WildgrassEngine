@@ -97,7 +97,12 @@ const COMMANDS: Dictionary[int, String] = {
 }
 ## The lines that go on a command before them: text, choices' and branches'
 ## ends, comments, move routes, scripts.
-const CONTINUATIONS: Array[int] = [401, 402, 403, 408, 509, 601, 602, 603, 655]
+const CONTINUATIONS: Array[int] = [401, 402, 403, 408, 509, 655]
+## A battle's branches, If Win, If Escape, If Lose: the results each runs
+## its block for (step 10). A Pokémon roared away counts as fled.
+const BATTLE_BRANCHES: Dictionary[int, Array] = {
+	601: [&"won"], 602: [&"fled", &"blown_away"], 603: [&"lost"]
+}
 ## The sound commands: the engine's kind, its folder, Studio's folder.
 const EVENT_SOUNDS: Dictionary[int, Array] = {
 	241: [WgEventSound.Kind.MUSIC, "music", "bgm"],
@@ -122,6 +127,12 @@ const LOOK_SHEETS: Dictionary[String, Array] = {
 ## RPG Maker's weathers by number.
 ## The reference's troops of a wild battle (Battle Processing).
 const WILD_TROOPS: Array[int] = [1, 30]
+## The variables a trainer battle of another troop reads its trainers from
+## (the trainer, a second one, one beside the player), and the id a number
+## names (`trainer_<number>`, step 10). The reference's third trainer and
+## second ally (37, 38) wait for triples.
+const TRAINER_VARIABLES: Array[int] = [8, 35, 36]
+const TRAINER_ID := "trainer_%d"
 const WEATHERS: Array[StringName] = [&"none", &"rain", &"storm", &"snow"]
 ## RPG Maker's directions.
 const DIRECTIONS: Dictionary[int, Vector2i] = {

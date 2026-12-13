@@ -24,20 +24,31 @@ extends WgEventCommand
 @export var disable := "A"
 ## The local switch turned on when the battle is won; empty: none.
 @export var enable := "B"
+@export_group("By variables")
+## The trainers are read from variables as the battle starts, each value
+## `n` naming the trainer `id_format % n`: `trainer_variable`'s always,
+## `with_variable`'s and `ally_variable`'s unless 0 (none). A variable 0:
+## not read.
+@export var by_variables := false
+@export var trainer_variable := 0
+@export var with_variable := 0
+@export var ally_variable := 0
+@export var id_format := "%d"
 
 
 func run(running: _Run) -> bool:
+	var ids := [trainer, with_trainer, ally_trainer]
+	if by_variables:
+		ids = [
+			_by_variable(running, trainer_variable, true),
+			_by_variable(running, with_variable, false),
+			_by_variable(running, ally_variable, false)
+		]
 	# The flags named before the battle: a defeat may take the player off
 	# the event's map.
 	_fight(
 		running,
-		{
-			"trainer": trainer,
-			"can_lose": can_lose,
-			"music": music,
-			"with": with_trainer,
-			"ally": ally_trainer
-		},
+		{"trainer": ids[0], "can_lose": can_lose, "music": music, "with": ids[1], "ally": ids[2]},
 		running.local_switch(disable) if not disable.is_empty() else &"",
 		running.local_switch(enable) if not enable.is_empty() else &""
 	)
@@ -54,3 +65,13 @@ static func _fight(running: _Run, rules: Dictionary, off: StringName, on: String
 	running.story.clear_flag(off)
 	if result == &"won" and not on.is_empty():
 		running.story.set_flag(on)
+
+
+## The trainer variable `number`'s value names; none for 0 if not `always`.
+func _by_variable(running: _Run, number: int, always: bool) -> StringName:
+	if number <= 0:
+		return &""
+	var value := int(running.story.value(StringName("variable_%d" % number)))
+	if value == 0 and not always:
+		return &""
+	return StringName(id_format % value)

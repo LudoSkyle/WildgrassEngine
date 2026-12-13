@@ -5,6 +5,10 @@
 class_name WgBattlesService
 extends RefCounted
 
+## A battle was played to its end, with `result` (`won`, `lost`, `fled`,
+## `caught`, `blown_away`), before the player is sent back.
+signal ended(result: StringName)
+
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _Types := preload("res://addons/wildgrass/pokemon/types.gd")
@@ -546,6 +550,9 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 		if screen.is_freed():
 			return &""
 	_count_defeated(battle)
+	if not battle.result.is_empty():
+		_mark_result(battle.result)
+		ended.emit(battle.result)
 	if battle.prize > 0 and bag != null:
 		bag.add_money(battle.prize)
 	var blacked_out := battle.result == &"lost" and not battle.setup.can_lose
@@ -591,6 +598,19 @@ func _count_defeated(battle: WgBattle) -> void:
 			if pokedex != null:
 				pokedex.defeat(foe.pokemon.species)
 			_record(&"beat_pokemon", foe.pokemon.species)
+
+
+## Turns on the `battle` config's flag for `result` and off the others
+## listed: a list branches on how the battle ended.
+func _mark_result(result: StringName) -> void:
+	if story == null:
+		return
+	var flags := config().result_flags
+	for flag: String in flags.values():
+		story.clear_flag(StringName(flag))
+	var marked := str(flags.get(str(result), ""))
+	if not marked.is_empty():
+		story.set_flag(StringName(marked))
 
 
 ## Counts `target` (a species, or the Pokémon) toward the quests.

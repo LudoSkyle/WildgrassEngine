@@ -81,8 +81,9 @@ func config() -> WgPokemonConfig:
 ## `caught_at`, `caught_level`, `caught_in`, `trainer_name`, `trainer_id`,
 ## `gender` (`WgPokemon.Gender`), `friendship`, `evs` and `ivs` (`{stat:
 ## value}`), `conditions`, `nature` (a number or a nature's id), `moves`
-## (move ids, replacing from the first; null leaves one; one already known
-## moves there, never twice), `held_item` (empty: none), `ability`,
+## (move ids, replacing from the first; null leaves one; an empty id takes
+## it away, those after it moving up; one already known moves there, never
+## twice), `held_item` (empty: none), `ability`,
 ## `pokerus`. Null, logged, if the species is unknown.
 func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 	var species := _species.find(species_id)
@@ -128,9 +129,18 @@ func make(species_id: StringName, level: int, options := {}) -> WgPokemon:
 	# 6. Its moves.
 	_learn_by_level(pokemon, data)
 	var given_moves: Array = options.get("moves", [])
+	var taken: Array[WgMoveSlot] = []
 	for index in mini(given_moves.size(), WgPokemon.MOVES):
-		if given_moves[index] != null:
-			_replace_move(pokemon, index, StringName(str(given_moves[index])))
+		if given_moves[index] == null:
+			continue
+		var move := StringName(str(given_moves[index]))
+		if move.is_empty():
+			if index < pokemon.moves.size():
+				taken.append(pokemon.moves[index])
+		else:
+			_replace_move(pokemon, index, move)
+	for slot in taken:
+		pokemon.moves.erase(slot)
 	# 7. Its held item.
 	pokemon.held_item = (
 		StringName(str(options["held_item"])) if options.has("held_item") else _held_item(data)

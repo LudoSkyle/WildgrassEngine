@@ -64,6 +64,13 @@ const _SKY_REACHING: Array[String] = [
 ## battle ends (the reference's switch 41); empty: none.
 @export var no_escape_flag := ""
 
+@export_group("Results")
+## A story flag for each result a battle ends with (`won`, `lost`, `fled`,
+## `caught`, `blown_away`): once a battle is played, the flag of its result
+## is on and the others listed are off. Two results may share a flag. Empty:
+## none.
+@export var result_flags: Dictionary[String, String] = {}
+
 @export_group("Experience")
 ## Story flags, each set by the game: no experience at all (the reference's
 ## switch 42); the scaled formula, `((2Ne + 10) / (Ne + Nr + 10))^2.5`, its

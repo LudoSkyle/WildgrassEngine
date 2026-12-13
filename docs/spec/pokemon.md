@@ -396,7 +396,7 @@ A move the game does not have is left out, logged.
 Tests: `tests/party/pokemon_test.gd::test_the_moves_learnt_by_level_the_last_four_in_level_order`,
 `tests/party/pokemon_test.gd::test_a_move_the_game_has_not_is_left_out`
 
-### PKM-030 A move given takes its place; one it knows already moves there
+### PKM-030 A move given takes its place, an empty one takes it away; one it knows already moves there
 
 The move there takes the old place; past its last move it stays where it
 is; given twice, it ends at its last place. It never knows a move twice.
@@ -404,11 +404,16 @@ is; given twice, it ends at its last place. It never knows a move twice.
 - **Given** Pichu knowing Thunder Shock, Tail Whip, Sweet Kiss, Charm,
   **when** it is made with Charm first, **then** Charm, Tail Whip, Sweet
   Kiss, Thunder Shock.
+- **Given** the same Pichu, **when** it is made with an empty move first
+  and Nasty Plot third, **then** Tail Whip, Nasty Plot, Charm: the empty
+  one takes its place away, those after it move up, as the reference's
+  `__remove__`.
 
 Tests: `tests/party/pokemon_test.gd::test_moves_given_replace_from_the_first`,
 `tests/party/pokemon_test.gd::test_a_move_given_already_known_moves_there_and_the_one_there_takes_its_place`,
 `tests/party/pokemon_test.gd::test_a_move_given_already_known_past_the_last_stays_where_it_is`,
-`tests/party/pokemon_test.gd::test_a_move_given_twice_is_known_once_at_its_last_place`
+`tests/party/pokemon_test.gd::test_a_move_given_twice_is_known_once_at_its_last_place`,
+`tests/party/pokemon_test.gd::test_a_move_given_empty_takes_its_place_away_those_after_moving_up`
 
 Why: the reference replaces by place alone, and the Pokémon may know a
 move twice.
@@ -598,8 +603,12 @@ Each key Studio has; one not handled yet logged once.
 
 - **Given** a hash with a level, a nature, IVs, EVs and moves, **when**
   the Pokémon is made, **then** it has them all.
+- **Given** moves `__remove__`, `__undef__`, Thunderbolt, **when** the
+  Pokémon is made, **then** its first move is taken away, its second kept,
+  Thunderbolt in the third's place, the rest moving up (PKM-030).
 
-Tests: `tests/studio/script_context_party_test.gd::test_a_pokemon_from_studio_s_hash`
+Tests: `tests/studio/script_context_party_test.gd::test_a_pokemon_from_studio_s_hash`,
+`tests/studio/script_context_party_test.gd::test_a_hash_s_move_removed_takes_its_place_away`
 
 ### PKM-051 `add_pokemon` makes one and adds it; full, it goes to a box
 

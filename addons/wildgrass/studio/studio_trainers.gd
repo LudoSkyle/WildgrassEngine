@@ -171,7 +171,7 @@ func pokemon_of(encounter: Dictionary) -> Dictionary:
 						stats[STATS[stat]] = int(value[stat])
 				value = stats
 			"moves":
-				value = _moves(value if value is Array else [], drawn["species"])
+				value = _moves(value if value is Array else [])
 				if value == null:
 					continue
 			"gender", "loyalty", "originalTrainerId":
@@ -185,16 +185,13 @@ func pokemon_of(encounter: Dictionary) -> Dictionary:
 
 
 ## Studio's moves as the maker's: a move by its id, null where Studio
-## says `__undef__` (the move learned by level stays); null for none set.
-## `__remove__`, which empties its place in the reference, the maker cannot
-## do: that place keeps its move, reported.
-func _moves(moves: Array, species: Variant) -> Variant:
+## says `__undef__` (the move learned by level stays), an empty id where it
+## says `__remove__` (that place taken away); null for none set.
+static func _moves(moves: Array) -> Variant:
 	var given := []
 	for move: Variant in moves:
 		var id := str(move) if move != null else UNSET
-		if id == REMOVED:
-			_warn_once("%s: a move removed (%s), its move kept" % [species, REMOVED])
-		given.append(null if id in [UNSET, REMOVED] else StringName(id))
+		given.append(null if id == UNSET else (&"" if id == REMOVED else StringName(id)))
 	return given if given.any(func(move: Variant) -> bool: return move != null) else null
 
 

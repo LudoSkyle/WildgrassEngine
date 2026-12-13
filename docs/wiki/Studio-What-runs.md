@@ -82,6 +82,8 @@ Three places tell you what waits:
 | Play BGM, BGS, ME, SE (241, 245, 249, 250) | `WgEventSound` |
 | Fade Out BGM, BGS (242, 246), Memorize (247), Restore (248), Stop SE (251) | `WgEventFadeSound`, `WgEventMemorizeSound`, `WgEventRestoreSound`, `WgEventStopEffects` |
 | Battle Processing (301) with Studio's wild troops 1 and 30 | `WgEventWildBattle` |
+| Battle Processing (301) with another troop | `WgEventTrainerBattle` by variables 8, 35 and 36, `trainer_<number>`, no local switch changed |
+| If Win, If Escape, If Lose (601–603) | `WgEventIf` of kind `BATTLE_RESULT`: won; fled or roared away; lost |
 | Shop Processing (302) with its goods (605), items only | `WgEventShop` (see [Open a shop](Open-a-shop)) |
 | Name Input Processing (303), Change Actor Graphic (322), for the player | `WgEventNameInput`, `WgEventPlayerGraphic` |
 | Script (355) | `WgEventScript`, once written |
@@ -128,7 +130,6 @@ The Studio box writes each text between two of these tags as wide as the referen
 | Kind | Reported as | Does |
 |---|---|---|
 | A command with no engine class: Button Input (105), Control Timer (124), Change Items (126), Change Party Member (129), Change Battle End ME (133), Change Encounter (136), Change Map Settings (204: the panorama, the fog), Change Fog Color Tone (205), Change Fog Opacity (206), Show Animation (207), Change Transparent Flag (208), Change HP to Change Actor Class (311–321), Abort Battle (340), Call Menu Screen (351), Call Save Screen (352), Game Over (353), Return to Title Screen (354) | its name (`Return to Title Screen`) | nothing; a `WgEventRaw`, logged as `command <code>` |
-| A battle with a trainer (Battle Processing, another troop than 1 and 30) | not counted in `events.txt`; logged as `command 301` | nothing |
 | A transfer to a map not in the project | `Transfer Player to a map not in the project` | nothing |
 | A sound with no file Godot plays (MIDI, a file missing), in a command or a route | `Play SE: a sound with no file Godot plays`, `route: a sound with no file Godot plays`… | nothing |
 | A script not written | `script <method>` | nothing, warns with its file |

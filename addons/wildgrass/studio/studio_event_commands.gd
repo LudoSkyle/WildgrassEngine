@@ -68,6 +68,11 @@ func build_command(command: Dictionary) -> WgEventCommand:
 				return made
 		411:
 			return WgEventElse.new()
+		601, 602, 603:
+			var branch := WgEventIf.new()
+			branch.kind = WgEventIf.Kind.BATTLE_RESULT
+			branch.results.assign(_StudioEvents.BATTLE_BRANCHES[code])
+			return branch
 		112:
 			return WgEventLoop.new()
 		413:
@@ -194,9 +199,17 @@ func build_command(command: Dictionary) -> WgEventCommand:
 				var wild_battle := WgEventWildBattle.new()
 				wild_battle.can_lose = p.size() > 2 and bool(p[2])
 				return wild_battle
-			var trainer_battle := WgEventRaw.new()
-			trainer_battle.code = code
-			trainer_battle.parameters = p
+			# Another troop: a trainer battle, its trainers in the reference's
+			# variables as it starts; no local switch of its event changed.
+			var trainer_battle := WgEventTrainerBattle.new()
+			trainer_battle.by_variables = true
+			trainer_battle.trainer_variable = _StudioEvents.TRAINER_VARIABLES[0]
+			trainer_battle.with_variable = _StudioEvents.TRAINER_VARIABLES[1]
+			trainer_battle.ally_variable = _StudioEvents.TRAINER_VARIABLES[2]
+			trainer_battle.id_format = _StudioEvents.TRAINER_ID
+			trainer_battle.can_lose = p.size() > 2 and bool(p[2])
+			trainer_battle.disable = ""
+			trainer_battle.enable = ""
 			return trainer_battle
 		132:
 			var battle := _battle_music(p[0] if p[0] is Dictionary else {})

@@ -222,6 +222,16 @@ func test_the_battles_switches_and_return_point_go_into_the_battle_config_its_ot
 			]
 		)
 	)
+	# A battle's result, its switch (step 10): a catch its own.
+	assert_dict(written["result_flags"]).is_equal(
+		{
+			"won": "switch_37",
+			"lost": "switch_36",
+			"fled": "switch_35",
+			"blown_away": "switch_35",
+			"caught": "switch_38"
+		}
+	)
 	# A file that is not a JSON object stays as it is, said.
 	_world.sandbox.write("config/battle.json", "[1]")
 	assert_str(_importer.write_battle()).is_empty()
