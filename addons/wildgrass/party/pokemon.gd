@@ -379,6 +379,17 @@ func fetch_picture(kind: StringName, fetcher: Callable) -> void:
 		form.fetch_picture(kind, is_shiny(), gender == Gender.FEMALE, fetcher)
 
 
+## True while its picture of `kind` is read in Godot's threads
+## (`fetch_picture()`).
+func is_fetching_picture(kind: StringName) -> bool:
+	var form := form_data()
+	if form == null:
+		return false
+	if is_egg():
+		return form.is_fetching(StringName("egg_%s" % kind))
+	return form.is_fetching(kind, is_shiny(), gender == Gender.FEMALE)
+
+
 ## Its cry; null if none or not bound.
 func cry() -> AudioStream:
 	var data := form_data()

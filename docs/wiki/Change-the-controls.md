@@ -84,6 +84,7 @@ A key held on a screen goes again after `repeat_delay` seconds (0.35), then ever
 | | | `switch_mode` | `""` | the PC's next way of choosing: one at a time, quick, grouped |
 | | | `move_marked` | `""` | the PC's marked Pokémon laid down from the cursor |
 | | | `previous_battle`, `next_battle` | `""` | the PC's battle view: the battle box before, after |
+| | | `details` | `""` | the PC's details panel, shown or hidden |
 | `battle` | `fast_action` | | `""` | held: the battle plays `fast_factor` (4.0) times faster |
 | | `bars_action` | | `ui_focus_prev` | on the menu: shows the player's bars, and back (the reference's Y) |
 | | `description_action` | | `ui_focus_next` | on the moves: shows the chosen move's description, and back; on the menu: the last item used, used again (the reference's X) |

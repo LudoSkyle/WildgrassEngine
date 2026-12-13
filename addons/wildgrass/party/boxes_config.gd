@@ -26,14 +26,15 @@ extends WgConfig
 ## The PC screen's keys (actions of the input map): `switch_view` goes to
 ## the next view, `switch_mode` to the next way of choosing, `move_marked`
 ## moves the Pokémon marked to the cursor, `previous_battle` and
-## `next_battle` show another battle box; the reference's R2, L2, X, L and
-## R. Empty: none.
+## `next_battle` show another battle box, `details` shows or hides the
+## details panel; the reference's R2, L2, X, L, R and Y. Empty: none.
 @export var actions := {
 	"switch_view": "",
 	"switch_mode": "",
 	"move_marked": "",
 	"previous_battle": "",
 	"next_battle": "",
+	"details": "",
 }
 
 
