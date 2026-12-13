@@ -567,6 +567,22 @@ func play(role: StringName) -> void:
 			effect(sound_name, volume, pitch)
 
 
+## Reads the sound of `role` now (a screen's, as the game starts): playing
+## it later reads nothing. Silent if it has no name; missing, reported.
+func prepare(role: StringName) -> void:
+	var sound: Dictionary = config().sounds.get(str(role), {})
+	var sound_name := StringName(str(sound.get("name", "")))
+	match str(sound.get("kind", "effect")):
+		"music":
+			_stream(&"music", sound_name, true)
+		"ambience":
+			_stream(&"ambience", sound_name, true)
+		"jingle":
+			_stream(&"jingles", sound_name, false)
+		_:
+			_stream(&"effects", sound_name, false)
+
+
 ## The file of `sound_name` in the folder of `kind`: its name without the
 ## extension, a path inside it, or a full path; "" if none.
 func path_of(kind: StringName, sound_name: StringName) -> String:

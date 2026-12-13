@@ -554,3 +554,15 @@ said.
 
 Tests: `tests/studio/maps_data_test.gd::test_a_map_s_music_and_ambience_are_the_files_studio_finds_copied_into_the_game`,
 `tests/studio/maps_data_test.gd::test_a_map_naming_no_sound_keeps_the_one_playing_one_missing_or_unplayed_is_silent`
+
+### SND-045 A role prepared is read then, and played as read
+
+`prepare(role)` reads the role's sound into the kept streams, as its kind
+does (music and ambience looping); a role without a sound does nothing.
+
+- **Given** the roles door, save, a music and an ambience, a role erased
+  and one unknown, **when** each is prepared, **then** the four are read,
+  the music and the ambience looping; door played after plays the stream
+  read, nothing read again.
+
+Tests: `tests/audio/roles_test.gd::test_a_role_prepared_is_read_then_played_as_read`

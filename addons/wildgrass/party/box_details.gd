@@ -3,8 +3,8 @@
 ## front picture, number, species, name, gender, level, types, marks (shiny,
 ## Pokérus or cured), nature, ability and item; an egg shows its picture
 ## and its name only; an empty place, nothing. The box screen shows it and
-## hides it (`WgBoxesScreen.details`); a look may slide it or cycle its last
-## lines (`_show_details()`). Its front picture is read in Godot's threads
+## hides it (`WgBoxesScreen.details`, `show_panel()`); a look may slide it
+## or cycle its last lines (`_show_details()`). Its front picture is read in Godot's threads
 ## and shown once read.
 class_name WgBoxDetails
 extends Panel
@@ -50,6 +50,12 @@ func show_pokemon(shown: WgPokemon) -> void:
 
 func _ready() -> void:
 	set_process(false)
+
+
+## Shows the panel or hides it (the box screen's `details` key): at once;
+## a look may slide it.
+func show_panel(shown: bool) -> void:
+	visible = shown
 
 
 ## Its front picture, once Godot's threads have read it.

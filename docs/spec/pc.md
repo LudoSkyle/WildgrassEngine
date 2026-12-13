@@ -157,7 +157,7 @@ key answers none.
 Tests: `tests/party/boxes_screen_test.gd::test_a_pokemon_s_choices_release_only_in_a_box_while_the_party_has_an_able_one`, `tests/party/boxes_screen_test.gd::test_confirm_on_an_empty_place_buzzes`
 
 Why: the reference greys a choice that can't be taken; the engine leaves
-it out, as on its party screen.
+it out, as on its party screen. A look may grey them instead (PCS-041).
 
 ### PCS-010 The summary browses the box's Pokémon, or the party
 
@@ -570,3 +570,37 @@ forgotten, never asked again.
   **then** it is reported, forgotten, and the plain one asked next.
 
 Tests: `tests/party/boxes_screen_details_test.gd::test_a_front_not_read_yet_is_asked_of_godot_s_threads_and_shown_once_read`, `tests/party/pictures_ahead_test.gd::test_a_picture_the_threads_could_not_read_is_reported_and_never_asked_again`
+
+### PCS-041 With `grey_impossible`, the choices that can't be taken are shown greyed, never taken
+
+Take without an item, Release where it is refused (a party's Pokémon, no
+able one in the party, a mark in the party) and Remove box (the box not
+empty, or the last) stay in the list, greyed: confirmed, nothing is taken
+and the question stays. Summary without a summary screen is still left
+out: the game has none. Off by default (PCS-009); Studio's look turns it
+on.
+
+- **Given** `grey_impossible` and a party's Pokémon holding nothing,
+  **when** confirm is pressed, **then** Move, Give, Take, Release are
+  asked, Take and Release greyed; Take confirmed, still asking.
+- **Given** a box with a Pokémon, **then** Remove box is greyed; a
+  Pokémon marked while the party has no able one, Release.
+
+Tests: `tests/party/boxes_screen_test.gd::test_with_grey_impossible_the_impossible_choices_are_shown_greyed`
+
+Why: the reference greys them (`disable_detect`) and buzzes when one is
+confirmed; the engine's message box shows a disabled choice and never
+takes it (MSG-048).
+
+### PCS-042 The PC's sounds are read as the game starts
+
+Its opening, closing and buzzer sounds (`pc_on`, `pc_off`, `buzzer`) are
+read by its screen's preparing (`_prepare()`): opening reads none.
+
+- **Given** the game starting, **when** the PC's screen is prepared,
+  **then** it asks its three sounds read; without audio, nothing.
+
+Tests: `tests/party/boxes_screen_test.gd::test_its_sounds_are_read_as_the_game_starts`
+
+Why: read as the PC opened, `pc_on` held its first opening 2 to 3 ms on
+the sample game.

@@ -391,6 +391,16 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.pc.mode_one` | One at a time | — (Studio's ways of choosing are pictures) |
 | `wg.pc.mode_quick` | Quick | — |
 | `wg.pc.mode_grouped` | Grouped | — |
+| `wg.pc.key_select` | : Select (Studio's PC) | `9007:14` |
+| `wg.pc.key_quit` | : Quit (Studio's PC) | `9007:15` |
+| `wg.pc.key_details` | : Details (Studio's PC) | `9007:16` |
+| `wg.pc.key_swap` | : Swap (Studio's PC) | `9007:17` |
+| `wg.pc.key_previous` | : Previous (Studio's PC) | `9007:18` |
+| `wg.pc.key_next` | : Next (Studio's PC) | `9007:19` |
+| `wg.pc.key_clear` | : Clear (Studio's PC) | `9007:20` |
+| `wg.pc.key_options` | : Options (Studio's PC) | `9007:21` |
+| `wg.pc.key_cancel` | : Cancel (Studio's PC) | `9007:22` |
+| `wg.pc.key_move` | : Move (Studio's PC) | `9007:23` |
 
 **Title**
 
