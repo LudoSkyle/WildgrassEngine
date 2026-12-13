@@ -7,6 +7,9 @@ extends RefCounted
 
 ## Emitted with the choice taken (or the cancel key's answer).
 signal chosen(picked: int)
+## Emitted when confirm is pressed on a greyed choice: none taken, the
+## screen plays its buzzer, as the reference.
+signal refused
 
 const _Look := preload("res://addons/wildgrass/studio/look/studio_look.gd")
 const _Pace := preload("res://addons/wildgrass/studio/look/studio_choice_pace.gd")
@@ -63,6 +66,8 @@ var _line: Control
 var _choices: Control
 var _cursor: TextureRect
 var _choice_count := 0
+## The choices greyed (`{"disabled": true}`), by their place.
+var _greyed: Array[bool] = []
 var _cancel_answer := -1
 var _pace := _Pace.new()
 
@@ -190,10 +195,10 @@ func ask(text: String, choices: Array, values: Dictionary, cancel: int, place: C
 	return picked
 
 
-## A key while choosing: up and down go round, confirm takes, cancel
-## answers as asked; none taken in the first `CHOICE_WAIT` seconds, and up
-## and down resting `CHOICE_REST` after a move, as the reference. False when
-## not choosing.
+## A key while choosing: up and down go round, confirm takes (a greyed
+## choice refused: `refused`), cancel answers as asked; none taken in the
+## first `CHOICE_WAIT` seconds, and up and down resting `CHOICE_REST` after
+## a move, as the reference. False when not choosing.
 func handle(event: InputEvent, dialogue: WgDialogueService) -> bool:
 	if choice < 0:
 		return false
@@ -208,7 +213,10 @@ func handle(event: InputEvent, dialogue: WgDialogueService) -> bool:
 		if _pace.take_move():
 			point(wrapi(choice + step, 0, _choice_count))
 	elif dialogue.is_action(event, "confirm"):
-		chosen.emit(choice)
+		if choice < _greyed.size() and _greyed[choice]:
+			refused.emit()
+		else:
+			chosen.emit(choice)
 	elif dialogue.is_action(event, "cancel"):
 		chosen.emit(_cancel_answer)
 	return true
@@ -243,10 +251,12 @@ func _open(choices: Array, values: Dictionary, place: Callable) -> void:
 	var font := _Look.font(look, "0")
 	var font_size := _Look.font_size(look, "0")
 	var widest := 0.0
+	_greyed.clear()
 	for at in choices.size():
 		var given: Variant = choices[at]
 		var choice: Dictionary = given if given is Dictionary else {"text": str(given)}
 		var shown := str(texts.label(str(choice.get("text", "")), values))
+		_greyed.append(bool(choice.get("disabled", false)))
 		var written := label(
 			_choices,
 			Vector2(24, 3 + CHOICE_LINE * at),

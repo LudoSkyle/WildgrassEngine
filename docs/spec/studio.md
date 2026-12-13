@@ -1176,3 +1176,121 @@ The box screen plays its own sounds (`pc_on`, `pc_off`): the reference's
   box screen is open and the script waits; closed, the script ends.
 
 Tests: `tests/studio/script_context_pc_test.gd::test_start_pc_opens_the_box_screen_and_the_list_waits_until_it_closes`
+
+### STU-098 Studio's PC is drawn as the reference draws it
+
+`WgStudioBoxesScreen` (`studio_boxes_screen.tscn`): the box's wallpaper
+`pc/f_<n>` and name on `pc/t_<n>`, its places 32 apart from (8, 54) on
+`pc/slots`, the arrows `pc/arrow_frame_l` and `_r` nudged 2 pixels out
+and back as the box changes; the party's places at the reference's six
+corners on `pc/party_pkmn` (`_items`, `_battle` by view), under "Party"
+or, in the battle view, the battle box's name between L and R; the view's
+band (`pc/win_modes`) and the view and way of choosing (`pc/modes`); the
+frame `pc/frame` over all but the key bar. A picked Pokémon's icon rises
+4 pixels over its shadow in `pc/select`; in the item view the icons fade
+to half, grey without an item, their items' icons over them. Its pictures
+are read as the game starts, the 16 wallpapers too; the import copies
+every picture of `graphics/interface/pc`.
+
+- **Given** a Pokémon in place 7, **then** it stands at (40, 86), 32
+  wide; party place 1 at (272, 80); the band its first row.
+- **Given** the cursor on the box's name, **when** right is pressed,
+  **then** the next box shows and the right arrow goes to 136 and back.
+- **Given** the item view, **then** Pichu holding a Potion shows its icon
+  half faded, the Potion over it; Ralts holding nothing, grey.
+
+Tests: `tests/studio/boxes_look_test.gd::test_the_box_and_the_party_stand_where_the_reference_draws_them`, `tests/studio/boxes_look_test.gd::test_the_box_s_arrows_are_nudged_as_the_box_changes`, `tests/studio/boxes_look_test.gd::test_the_item_view_fades_the_icons_greys_those_holding_nothing_and_shows_items`, `tests/studio/boxes_look_test.gd::test_a_picked_pokemon_s_icon_rises_over_its_shadow_in_its_frame`, `tests/studio/boxes_look_test.gd::test_its_look_is_built_as_the_game_starts_its_first_opening_reading_nothing`, `tests/studio/boxes_look_test.gd::test_the_importer_copies_every_pc_picture`, `tests/studio/boxes_look_test.gd::test_a_second_opening_builds_nothing_again`
+
+### STU-099 The hand bobs, glides and takes its view's colour; keys wait while things move
+
+The cursor is the reference's hand: blue in the Pokémon view, yellow in
+the item view, red in the battle view, green while grouping; over a place
+it bobs 0 to 5 pixels up and down every 1.2 seconds, and glides to a new
+place in 0.05 seconds; on the box's name it is hidden. While it glides,
+an arrow is nudged or the details panel slides, keys are dropped,
+quietly.
+
+- **Given** the hand on the first place, **when** right is pressed,
+  **then** it glides to (49, 42), a key pressed meanwhile dropped; half a
+  second on, it stands 5 pixels up.
+
+Tests: `tests/studio/boxes_look_test.gd::test_the_hand_glides_bobs_and_takes_its_view_s_colour`
+
+Why: the reference takes no key until its composition is done.
+
+### STU-100 The key bar says what the keys do there; a question asks by the bottom right, impossible choices greyed
+
+Select, Details, Quit; on the box's name Options, Previous, Next; in the
+battle view (one at a time) Select, Previous, Next on L and R; quick with
+a Pokémon lifted, Swap; grouped, Move on X; Clear on B while something is
+lifted or marked. While choosing, Cancel alone. A question is asked on the
+bottom line (none when lifting the quick way), its choices by the bottom
+right; the impossible ones greyed (PCS-041): confirmed, the buzzer and the
+question stays. Yes or no is asked No first, cancel saying no.
+
+- **Given** a party's Pokémon holding nothing, **when** confirm is
+  pressed, **then** Take and Release are greyed, the key bar says Cancel
+  alone; Take confirmed, the buzzer.
+- **Given** an empty box, **when** Remove box is chosen, **then** "No",
+  "Yes" are asked by the bottom right.
+
+Tests: `tests/studio/boxes_look_test.gd::test_the_key_bar_says_what_the_keys_do_there`, `tests/studio/boxes_look_test.gd::test_impossible_choices_are_greyed_and_confirm_on_one_buzzes`, `tests/studio/boxes_look_test.gd::test_removing_a_box_asks_no_or_yes_by_the_bottom_right`
+
+Why: the reference's key bar (file 9007's 14 to 23) says Clear on B in
+the quick and grouped ways even with nothing selected, where its B does
+nothing; the engine's B leaves there (feature 37's decisions), so the bar
+says Quit.
+
+### STU-101 The details panel slides up and down and turns its last line every 2 seconds
+
+`WgStudioBoxDetails` on `pc/resume`: the number, the species, the front
+standing centred on (55, 142), the name, the gender, the level after
+`pc/lv_` at (62, 161), the types, shiny and Pokérus; its last line the
+nature, then the ability, then the item, each 2 seconds. An egg shows its
+species, picture and name only. Hidden, it stands at (210, 200), its top
+showing; shown, it slides to (210, 10) in 0.2 seconds, and back down as
+the cursor leaves the box. Down and with nothing turning, it does nothing
+each frame.
+
+- **Given** Pichu holding a Potion, **when** details is pressed, **then**
+  the panel is halfway in 0.1 seconds, up in 0.2; "172", "Pichu", "10";
+  its last line "Hardy", 2 seconds on "Static", then "Potion".
+- **Given** an egg, **then** no number, level, nature nor marks.
+
+Tests: `tests/studio/boxes_look_test.gd::test_the_details_panel_slides_up_and_down_and_turns_its_last_line`, `tests/studio/boxes_look_test.gd::test_an_egg_s_details_show_its_species_picture_and_name_only`
+
+Why: the reference draws its level under the panel's background, never
+seen; feature 37's decisions show it where its designer placed it.
+
+### STU-102 The PC's first opening holds a frame under 16 ms; the rest follows a frame each
+
+The first opening draws the box, the party, the panel's background and the
+hand; the frames after make the key bar, then the panel's texts with the
+bottom line and the choices, then the places' item icons, each made at
+once if needed sooner (a question, the details). An item's icon not read
+yet is asked once of Godot's threads (`Wildgrass.boxes.fetch`), shown on
+every place waiting for it once read; one the threads cannot read is read
+at once, reported if missing, never asked again.
+
+- **Given** the PC opened the first time, **then** no key bar; a frame
+  on, the key bar, no panel texts; a frame on, the texts and the choices;
+  a frame on, every place's item icon, hidden.
+- **Given** two Pokémon holding a Potion whose icon is not read, **when**
+  the item view shows, **then** it is asked once, no icon shows; once
+  read, both show it.
+- **Given** a Potion's icon the threads cannot read, **when** they give
+  nothing, **then** it is read at once, reported missing, asked no more.
+- **Given** a Potion's icon read already and a Berry's the threads refuse,
+  **when** the item view shows, **then** both show at once.
+- **Given** the PC just opened, **when** the box's options are asked or a
+  line said, **then** the key bar and the choices are made first.
+- **Given** the game starting, **when** the look is prepared, **then** the
+  PC's sounds are read (PCS-042).
+
+Tests: `tests/studio/boxes_look_test.gd::test_the_first_opening_leaves_its_key_bar_texts_and_item_icons_to_the_frames_after`, `tests/studio/boxes_look_test.gd::test_an_item_icon_not_read_yet_is_asked_of_the_threads_once_and_shown_once_read`, `tests/studio/boxes_look_test.gd::test_an_item_icon_the_threads_cannot_read_is_read_at_once`, `tests/studio/boxes_look_test.gd::test_an_item_icon_read_already_or_the_threads_refuse_shows_at_once`, `tests/studio/boxes_look_test.gd::test_a_question_asked_before_the_look_is_finished_finishes_it`, `tests/studio/boxes_look_test.gd::test_a_line_said_before_the_look_is_finished_finishes_it`, `tests/studio/boxes_look_test.gd::test_its_look_reads_the_pc_s_sounds_as_the_game_starts`
+
+Why: built at once, the first opening held the frame 17 to 19 ms on the
+sample game (the key bar's words 3 to 5 ms, the panel's texts 6, the PC's
+sound 2 to 3); spread, it holds it 11 to 12 ms, no frame after over
+10 ms, and the item view's first showing 5 to 9 ms where its icons read at
+once held it 19 to 65 ms.

@@ -31,9 +31,13 @@ var _names := Translation.new()
 class Sounds:
 	extends WgAudioService
 	var played: Array[StringName] = []
+	var prepared: Array[StringName] = []
 
 	func play(role: StringName) -> void:
 		played.append(role)
+
+	func prepare(role: StringName) -> void:
+		prepared.append(role)
 
 
 func _init(suite: GdUnitTestSuite) -> void:

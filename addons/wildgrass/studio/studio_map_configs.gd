@@ -419,7 +419,8 @@ func write_text_colors(events: _StudioEvents, config_folder: String) -> String:
 ## Studio's look (feature 27): copies its fonts into `fonts_folder`, its
 ## windowskins into `skins_folder`, the interface pictures its screens
 ## use (`INTERFACE_PICTURES`) into `interface_folder`, every trainer
-## card picture into its `tcard/` (feature 35) and every battle background
+## card picture into its `tcard/` (feature 35), every PC picture into its
+## `pc/` (feature 37) and every battle background
 ## into `battlebacks/` beside it (feature 33), writes the `look`
 ## and `quest_banner` configs, and Studio's frames, scrolling advance and speed into the
 ## `dialogue` config, the rest of it kept. Returns the look's path, or "".
@@ -431,6 +432,8 @@ func write_look(
 		[root.path_join("Fonts"), fonts_folder, ".ttf"],
 		[root.path_join("graphics/windowskins"), skins_folder, ".png"],
 		[root.path_join("graphics/interface/tcard"), interface_folder.path_join("tcard"), ".png"],
+		# The PC's every picture: its 16 wallpapers and their names' (feature 37).
+		[root.path_join("graphics/interface/pc"), interface_folder.path_join("pc"), ".png"],
 		# Every battle background, its times' and its trainers' too (feature 33).
 		[
 			root.path_join("graphics/battlebacks"),

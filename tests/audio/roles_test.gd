@@ -18,6 +18,9 @@ func before_test() -> void:
 	for role: String in ["save", "item", "key_item", "tm", "berry", "fanfare"]:
 		_paths[_wav("audio/jingles/%s.wav" % role, 0.3)] = role
 		sounds[role] = {"kind": "jingle", "name": role}
+	for kind: String in ["music", "ambience"]:
+		_paths[_wav("audio/%s/%s_role.wav" % [kind, kind], 0.3)] = kind
+		sounds[kind + "_role"] = {"kind": kind, "name": kind + "_role"}
 	sounds.erase("bell")
 	sounds.erase("fanfare")
 	_world.sandbox.write_json("config/audio.json", {"sounds": sounds})
@@ -97,6 +100,25 @@ func test_a_key_a_screen_takes_quietly_makes_no_sound() -> void:
 	probe.set(&"quiet", false)
 	_press("ui_cancel")
 	assert_array(_played()).is_equal(["cancel"])
+
+
+func test_a_role_prepared_is_read_then_played_as_read() -> void:
+	for role: StringName in [&"door", &"save", &"music_role", &"ambience_role", &"bell", &"none"]:
+		_world.audio.prepare(role)
+	var read: Array[String] = []
+	var looping: Array[String] = []
+	for path: String in _world.audio._streams:
+		read.append(_paths[path])
+		var stream := _world.audio._streams[path] as AudioStreamWAV
+		if stream.loop_mode != AudioStreamWAV.LOOP_DISABLED:
+			looping.append(_paths[path])
+	assert_array(read).contains_exactly_in_any_order(["door", "save", "music", "ambience"])
+	assert_array(looping).contains_exactly_in_any_order(["music", "ambience"])
+	var prepared: Array[AudioStream] = _world.audio._streams.values()
+	_stop_all()
+	_world.audio.play(&"door")
+	assert_array(_played()).is_equal(["door"])
+	assert_array(_world.audio._streams.values()).is_equal(prepared)
 
 
 func test_a_door_and_a_save_sound() -> void:

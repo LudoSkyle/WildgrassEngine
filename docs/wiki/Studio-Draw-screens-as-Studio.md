@@ -26,7 +26,7 @@ The engine's screens are plain and replaceable ([Replace a screen](Replace-a-scr
 
 ## Steps
 
-1. **Import the maps** ([Studio: import a project](Studio-Import-a-project)). Among its lines: `Studio's look: res://config/look.json; point Project Settings > …`, and the seventeen settings. It copied the fonts, windowskins and pictures and had Godot import them.
+1. **Import the maps** ([Studio: import a project](Studio-Import-a-project)). Among its lines: `Studio's look: res://config/look.json; point Project Settings > …`, and the settings to point. It copied the fonts, windowskins and pictures and had Godot import them.
 2. **Point the screens.** In *Project Settings → General*, add each setting of the table below, type *String*, and give it its scene's path, for example *wildgrass/screens/menu* = `res://addons/wildgrass/studio/look/studio_menu_screen.tscn`. Or paste the lines into `project.godot`:
 
    ```ini
@@ -49,6 +49,7 @@ Each scene is `res://addons/wildgrass/studio/look/<scene>.tscn`.
 | `menu` | `studio_menu_screen` | `WgStudioMenuScreen` | a button per entry against the right, its icon rocking while chosen, the map blurred |
 | `bag` | `studio_bag_screen` | `WgStudioBagScreen` | the pockets' bar, the bag's drawing, a sliding list, the item's compact or wide info, the search bar |
 | `party` | `studio_party_screen` | `WgStudioPartyScreen` | six places in two columns, each a `WgStudioPartyPlace` (the screen's `place_scene`, `studio_party_place.tscn`) |
+| `boxes` | `studio_boxes_screen` | `WgStudioBoxesScreen` | the PC ([Use the PC](Use-the-PC)): the box on its wallpaper (`pc/f_<n>`, its name on `pc/t_<n>`), the party's or battle box's places, each a `WgStudioBoxPlace` (`studio_box_place.tscn`), the view's band, the hand bobbing and gliding, the details panel (`WgStudioBoxDetails`) sliding up, the key bar, the impossible choices greyed |
 | `summary` | `studio_summary_screen` | `WgStudioSummaryScreen` | the memo, stats, moves, contest and ribbons pages |
 | `pokedex` | `studio_pokedex_screen` | `WgStudioPokedexScreen` | the list, the face panel, seen and caught |
 | `pokedex_entry` | `studio_pokedex_entry_screen` | `WgStudioPokedexEntryScreen` | a species' entry |
@@ -74,6 +75,8 @@ The quests' banner keeps the engine's screen: the import writes `config/quest_ba
 |---|---|
 | `WgStudioBagScreen` | `key_action_text`, `key_give_text`, `key_use_text` (in a battle), `key_plant_text`, `key_sell_text`, `key_info_text`, `key_sort_text`, `key_quit_text`, `key_cancel_text` (`wg.bag.key_…`) |
 | `WgStudioPartyScreen` | `key_info_text`, `key_move_text`, `key_move_item_text`, `key_cancel_text`, `key_confirm_text` (`wg.party.key_…`) |
+| `WgStudioBoxesScreen` | `key_select_text`, `key_quit_text`, `key_details_text`, `key_swap_text`, `key_previous_text`, `key_next_text`, `key_clear_text`, `key_options_text`, `key_cancel_text`, `key_move_text` (`wg.pc.key_…`) |
+| `WgStudioBoxDetails` | `no_item_text` (`wg.summary.no_item`) |
 | `WgStudioSummaryScreen` | `button_next_text`, `button_memo_text`, `button_stats_text`, `button_moves_text`, `button_quit_text`, `button_select_text`, `button_switch_text`, `button_confirm_text`, `button_cancel_text`, `button_contest_text`, `button_ribbons_text`, `button_title_text` (`wg.summary.button_…`) |
 | `WgStudioPokedexScreen` | `button_infos_text`, `button_list_text`, `button_quit_text`, `seen_text`, `caught_text` |
 | `WgStudioPokedexEntryScreen` | `number_word` (`wg.pokedex.number`), `button_habitat_text`, `button_forms_text`, `button_cry_text`, `button_back_text` |

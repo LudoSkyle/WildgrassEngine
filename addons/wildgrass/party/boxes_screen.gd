@@ -96,6 +96,10 @@ const _BoxMoves := preload("res://addons/wildgrass/party/box_moves.gd")
 	Color(0.25, 0.45, 0.3), Color(0.45, 0.35, 0.2), Color(0.25, 0.35, 0.55), Color(0.5, 0.3, 0.45)
 ]
 
+## Impossible choices (Take without an item, Release, removing a box)
+## shown greyed, never taken, as the reference; left out when false.
+@export var grey_impossible := false
+
 @export_group("Texts")
 ## Asked with a Pokémon's choices; `{pokemon}` is its name.
 @export_multiline var selected_text := "wg.pc.selected"
@@ -187,6 +191,13 @@ var _name_column := 0
 var _wallpaper_was := 0
 var _busy := false
 var _moves: _BoxMoves
+
+
+## Reads its sounds as the game starts: opening reads none.
+static func _prepare(services: WgServices) -> void:
+	if services.audio != null:
+		for role: StringName in [&"pc_on", &"pc_off", &"buzzer"]:
+			services.audio.prepare(role)
 
 
 func _on_open(_args: Dictionary) -> void:
@@ -483,16 +494,10 @@ func _ask_what() -> void:
 	var choices: Array = [move_choice]
 	var acts: Array[Callable] = [_pick]
 	if screens != null and not screens.scene_path(&"summary").is_empty():
-		choices.append(summary_choice)
-		acts.append(_summary)
-	choices.append(give_choice)
-	acts.append(_give)
-	if not pokemon.held_item.is_empty():
-		choices.append(take_choice)
-		acts.append(_take)
-	if zone != Zone.PARTY and party.alive_count() > 0:
-		choices.append(release_choice)
-		acts.append(_release)
+		_offer(choices, acts, summary_choice, _summary, true)
+	_offer(choices, acts, give_choice, _give, true)
+	_offer(choices, acts, take_choice, _take, not pokemon.held_item.is_empty())
+	_offer(choices, acts, release_choice, _release, zone != Zone.PARTY and party.alive_count() > 0)
 	var picked := await _choose(
 		selected_text, choices, {"pokemon": pokemon.display_name()}, choices.size()
 	)
@@ -505,17 +510,24 @@ func _ask_group() -> void:
 	var choices: Array = [move_choice]
 	var acts: Array[Callable] = [_pick_group]
 	if screens != null and not screens.scene_path(&"summary").is_empty():
-		choices.append(summary_choice)
-		acts.append(_summary_group)
+		_offer(choices, acts, summary_choice, _summary_group, true)
 	var in_boxes := _selection.all(func(place: Vector3i) -> bool: return place.x != Zone.PARTY)
-	if in_boxes and party.alive_count() > 0:
-		choices.append(release_choice)
-		acts.append(_release_group)
+	_offer(choices, acts, release_choice, _release_group, in_boxes and party.alive_count() > 0)
 	var picked := await _choose(
 		selected_count_text, choices, {"count": _selection.size()}, choices.size()
 	)
 	if picked >= 0 and picked < acts.size():
 		await acts[picked].call()
+
+
+## Adds choice `text`, doing `act`, when `possible`; else greyed (shown,
+## never taken) with `grey_impossible`, left out without.
+func _offer(
+	choices: Array, acts: Array[Callable], text: String, act: Callable, possible: bool
+) -> void:
+	if possible or grey_impossible:
+		choices.append(text if possible else {"text": text, "disabled": true})
+		acts.append(act)
 
 
 ## Lifts the Pokémon under the cursor: the next confirm lays it down.
@@ -646,7 +658,7 @@ func _summary_group() -> void:
 
 ## Releases the Pokémon marked, all in boxes or battle boxes, asked first.
 func _release_group() -> void:
-	if not await dialogue.confirm(release_count_text, {"values": {"count": _selection.size()}}):
+	if not await _agree(release_count_text, {"count": _selection.size()}):
 		return
 	var picked := _selection.duplicate()
 	_reset()
@@ -721,7 +733,7 @@ func _take() -> void:
 ## first; its item goes with it, as the reference's.
 func _release() -> void:
 	var values := {"values": {"pokemon": pokemon_under_cursor().display_name()}}
-	if not await dialogue.confirm(release_text, values):
+	if not await _agree(release_text, values["values"]):
 		return
 	await dialogue.say(released_text, values)
 	_moves.take(_place(zone, index))
@@ -735,9 +747,7 @@ func _box_options() -> void:
 	_fill()
 	var choices: Array = [name_choice, wallpaper_choice, add_choice, sort_choice, sort_all_choice]
 	var acts: Array[Callable] = [_rename, _start_wallpaper, _add_box, _sort, boxes.sort_all]
-	if boxes.filled(box) == 0 and boxes.count() > 1:
-		choices.append(remove_choice)
-		acts.append(_remove_box)
+	_offer(choices, acts, remove_choice, _remove_box, boxes.filled(box) == 0 and boxes.count() > 1)
 	var picked := await _choose(box_text, choices, {"box": boxes.name(box)}, choices.size())
 	if picked >= 0 and picked < acts.size():
 		await acts[picked].call()
@@ -781,7 +791,7 @@ func _sort() -> void:
 
 
 func _remove_box() -> void:
-	if not await dialogue.confirm(remove_text, {"values": {"box": boxes.name(box)}}):
+	if not await _agree(remove_text, {"box": boxes.name(box)}):
 		return
 	if boxes.remove_box(box):
 		_show_box(boxes.current)
@@ -935,7 +945,7 @@ func _show_details() -> void:
 	var panel := get_node_or_null(details) as WgBoxDetails
 	if panel == null:
 		return
-	panel.visible = details_shown
+	panel.show_panel(details_shown)
 	if details_shown:
 		panel.show_pokemon(pokemon_under_cursor())
 
@@ -945,6 +955,12 @@ func _show_details() -> void:
 ## `cancel`, what the cancel key answers. A look asks its own way.
 func _choose(text: String, choices: Array, values: Dictionary, cancel: int) -> int:
 	return await dialogue.ask(text, choices, {"values": values, "cancel": cancel})
+
+
+## Asks `text` (its placeholders `values`) yes or no: true for yes. In the
+## message box (`Wildgrass.dialogue.confirm()`); a look asks its own way.
+func _agree(text: String, values: Dictionary) -> bool:
+	return await dialogue.confirm(text, {"values": values})
 
 
 func _item_name(id: StringName) -> String:

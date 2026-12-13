@@ -1,7 +1,8 @@
 ## The PC's words in Studio's lines (feature 37): each key of the box
 ## screen's words and its line, as `texts.md` lists them; the placeholders
 ## of Studio's codes, and Studio's `%<name>s` the engine names otherwise.
-## Remove box, the keys, the views and the ways of choosing are the game's.
+## Remove box, the engine's key line, the views and the ways of choosing
+## are the game's; Studio's key buttons are the reference's.
 extends RefCounted
 
 const LABELS: Dictionary[String, String] = {
@@ -24,6 +25,16 @@ const LABELS: Dictionary[String, String] = {
 	"wg.pc.selected_count": "9007:2",
 	"wg.pc.move_where_count": "9007:10",
 	"wg.pc.release_count_ask": "9007:12",
+	"wg.pc.key_select": "9007:14",
+	"wg.pc.key_quit": "9007:15",
+	"wg.pc.key_details": "9007:16",
+	"wg.pc.key_swap": "9007:17",
+	"wg.pc.key_previous": "9007:18",
+	"wg.pc.key_next": "9007:19",
+	"wg.pc.key_clear": "9007:20",
+	"wg.pc.key_options": "9007:21",
+	"wg.pc.key_cancel": "9007:22",
+	"wg.pc.key_move": "9007:23",
 }
 ## The engine's placeholders that Studio's `[VAR …]` codes say.
 const VALUES: Dictionary[String, Dictionary] = {

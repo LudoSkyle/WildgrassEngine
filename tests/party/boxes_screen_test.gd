@@ -217,6 +217,50 @@ func test_a_pokemon_s_choices_release_only_in_a_box_while_the_party_has_an_able_
 	assert_array(_world.choices()).is_equal(["Move", "Give"])
 
 
+## The choices greyed (shown, never taken), in the order asked.
+func _greyed() -> Array[String]:
+	var found: Array[String] = []
+	for button: Node in _world.dialogue.box.get_node("Choices").find_children(
+		"*", "Button", true, false
+	):
+		if (button as Button).toggle_mode and (button as Button).disabled:
+			found.append((button as Button).text)
+	return found
+
+
+func test_with_grey_impossible_the_impossible_choices_are_shown_greyed() -> void:
+	_world.fill_party([&"pichu"])
+	_world.stored(0, 0, &"ralts")
+	var screen := _world.open()
+	screen.grey_impossible = true
+	screen.zone = WgBoxesScreen.Zone.PARTY
+	_world.press("ui_accept")
+	_world.write()
+	assert_array(_world.choices()).is_equal(["Move", "Give", "Take", "Release"])
+	assert_array(_greyed()).is_equal(["Take", "Release"])
+	# Confirmed, a greyed choice is not taken: still asking.
+	_world.press("ui_down", 2)
+	_world.press("ui_accept")
+	await _world.settle()
+	assert_bool(_world.dialogue.is_open()).is_true()
+	_world.press("ui_cancel")
+	await _world.settle()
+	screen.zone = WgBoxesScreen.Zone.BOX
+	_world.press("ui_up")
+	_world.press("ui_accept")
+	_world.write()
+	assert_array(_greyed()).is_equal(["Remove box"])
+	_world.press("ui_cancel")
+	await _world.settle()
+	# Marked in a box while the party has no able one: Release greyed.
+	_world.party.at(0).hp = 0
+	_world.mark(screen, [0])
+	_world.choose_mode(screen, WgBoxesScreen.Mode.ONE)
+	_world.press("ui_accept")
+	_world.write()
+	assert_array(_greyed()).is_equal(["Release"])
+
+
 func test_confirm_on_an_empty_place_buzzes() -> void:
 	_world.fill_party([&"pichu"])
 	var sounds := _world.sounds()
@@ -682,6 +726,14 @@ func test_it_opens_and_closes_with_the_pc_s_sounds_cancel_silent() -> void:
 	assert_bool(screen.is_closed()).is_true()
 	assert_array(sounds.played).is_equal([&"pc_on", &"pc_off"])
 	assert_array(_world.loud).is_empty()
+
+
+func test_its_sounds_are_read_as_the_game_starts() -> void:
+	var sounds := _world.sounds()
+	WgBoxesScreen._prepare(_world.services)
+	assert_array(sounds.prepared).is_equal([&"pc_on", &"pc_off", &"buzzer"])
+	_world.services.audio = null
+	WgBoxesScreen._prepare(_world.services)
 
 
 func test_a_box_place_s_icon_moves_unless_it_is_an_egg_or_empty() -> void:

@@ -150,3 +150,33 @@ msgstr ":"
 
 msgid "wg.card.key_quit"
 msgstr ": quit"
+
+msgid "wg.pc.key_select"
+msgstr ": Select"
+
+msgid "wg.pc.key_quit"
+msgstr ": Quit"
+
+msgid "wg.pc.key_details"
+msgstr ": Details"
+
+msgid "wg.pc.key_swap"
+msgstr ": Swap"
+
+msgid "wg.pc.key_previous"
+msgstr ": Previous"
+
+msgid "wg.pc.key_next"
+msgstr ": Next"
+
+msgid "wg.pc.key_clear"
+msgstr ": Clear"
+
+msgid "wg.pc.key_options"
+msgstr ": Options"
+
+msgid "wg.pc.key_cancel"
+msgstr ": Cancel"
+
+msgid "wg.pc.key_move"
+msgstr ": Move"
