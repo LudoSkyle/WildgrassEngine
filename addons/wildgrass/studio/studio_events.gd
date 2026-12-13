@@ -11,6 +11,7 @@ const _StudioSounds := preload("res://addons/wildgrass/studio/studio_sounds.gd")
 const _Routes := preload("res://addons/wildgrass/studio/studio_event_routes.gd")
 const _Commands := preload("res://addons/wildgrass/studio/studio_event_commands.gd")
 const _Conditions := preload("res://addons/wildgrass/studio/studio_event_conditions.gd")
+const _StudioReceiving := preload("res://addons/wildgrass/studio/studio_receiving.gd")
 
 ## RPG Maker's commands, by code, as the report names them.
 const COMMANDS: Dictionary[int, String] = {
@@ -208,6 +209,12 @@ var _ext_text := RegEx.create_from_string("ext_text\\((\\d+), *(\\d+)\\)")
 var _text_reference := RegEx.create_from_string('"([0-9]+),( |)([0-9]+)')
 ## A script saying Studio's item messages.
 var _item_words := RegEx.create_from_string("(^|[^.\\w])(pick_item|give_item|add_item)\\(")
+## A script giving a Pokémon as the reference's sequence does.
+var _received_words := RegEx.create_from_string("(^|[^.\\w])receive_pokemon_sequence\\(")
+## A script setting a text variable: `set_variable('[PLAYER]', …)`.
+var _set_variable := RegEx.create_from_string("set_variable\\(\\s*[\"'](\\[[A-Za-z0-9_]+\\])[\"']")
+## A battle script of Studio's: `00003 PalbolskyBattle.rb`.
+var _battle_file := RegEx.create_from_string("^([0-9]+) .*\\.rb$")
 
 var _reader := _Reader.new()
 var _script_method := RegEx.create_from_string(
@@ -565,17 +572,17 @@ func build_commands(list: Array) -> Array[WgEventCommand]:
 
 ## The text variables (`[POKE]`) scripts set in `lists`, for messages to read.
 func gather_text_variables(lists: Array) -> void:
-	var set_variable := RegEx.create_from_string(
-		"set_variable\\(\\s*[\"'](\\[[A-Za-z0-9_]+\\])[\"']"
-	)
 	for list: Variant in lists:
 		for command: Variant in list if list is Array else []:
 			if command is Dictionary and code_of(command) in [355, 655]:
-				for found: RegExMatch in set_variable.search_all(
-					str(parameters_of(command, [""])[0])
-				):
-					if not found.get_string(1) in messages.text_variables:
-						messages.text_variables.append(found.get_string(1))
+				_gather_text_variables_of(str(parameters_of(command, [""])[0]))
+
+
+## The text variables (`[PLAYER]`) Ruby `ruby` sets, for messages to read.
+func _gather_text_variables_of(ruby: String) -> void:
+	for found: RegExMatch in _set_variable.search_all(ruby):
+		if not found.get_string(1) in messages.text_variables:
+			messages.text_variables.append(found.get_string(1))
 
 
 ## The GDScript of Studio's Ruby `ruby`, a condition's (`condition`) or
@@ -629,6 +636,9 @@ static func masked(ruby: String) -> String:
 func _keep_texts_of(script: String) -> void:
 	if _item_words.search(script) != null:
 		messages.item_keys()
+	if _received_words.search(script) != null:
+		for at in range(_StudioReceiving.RECEIVED, _StudioReceiving.STORED + 1):
+			messages.text_key(_StudioReceiving.FILE, at)
 	for found in _ext_text.search_all(script):
 		messages.text_key(found.get_string(1).to_int(), found.get_string(2).to_int())
 	for found in _text_reference.search_all(script):
@@ -693,6 +703,54 @@ func _write_to_translate(name: String, ruby: String, condition: bool) -> void:
 	text += (
 		"\n\nfunc check():\n\treturn false\n" if condition else "\n\nfunc run() -> void:\n\tpass\n"
 	)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file != null:
+		file.store_string(text)
+
+
+## Studio's battle scripts (`Data/Events/Battle/<number> <name>.rb`,
+## feature 33 step 11) for the game to write in `folder`: one written
+## (`00003.gd`) keeps the lines of Studio's files it says; one not written
+## gets its file to write, `to_translate/00003.gd`, its Ruby quoted, its
+## comments dropped (written again at each import until a `func` is
+## written in it). Returns how many are still to write.
+func write_battle_scripts(folder: String) -> int:
+	var studio := data_folder.path_join("Events/Battle")
+	if folder.is_empty() or not DirAccess.dir_exists_absolute(studio):
+		return 0
+	var count := 0
+	for file in DirAccess.get_files_at(studio):
+		var found := _battle_file.search(file)
+		if found == null:
+			continue
+		var ruby := FileAccess.get_file_as_string(studio.path_join(file))
+		_gather_text_variables_of(ruby)
+		var name := "%05d.gd" % found.get_string(1).to_int()
+		var own := folder.path_join(name)
+		if FileAccess.file_exists(own):
+			_keep_texts_of(FileAccess.get_file_as_string(own))
+			continue
+		count += 1
+		_write_battle_script(folder.path_join("to_translate"), name, file.get_basename(), ruby)
+	return count
+
+
+func _write_battle_script(folder: String, name: String, title: String, ruby: String) -> void:
+	var path := folder.path_join(name)
+	if FileAccess.file_exists(path) and "\nfunc " in FileAccess.get_file_as_string(path):
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+	var text := (
+		(
+			'extends "%s"\n# Studio\'s battle script %s, in Ruby, to write in '
+			+ "GDScript below with\n# Studio's words at the battle's moments; then "
+			+ "move this file up a folder.\n#\n"
+		)
+		% [_Studio.BATTLE_SCRIPT, title]
+	)
+	for line in masked(ruby).split("\n"):
+		if not line.strip_edges().begins_with("#"):
+			text += ("#   " + line).strip_edges(false, true) + "\n"
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(text)

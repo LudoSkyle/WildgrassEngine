@@ -19,6 +19,12 @@ var name: String:
 		if trainer != null:
 			trainer.name = str(value)
 
+## A girl played (`$trainer.playing_girl`, step 11 of feature 33).
+var playing_girl: bool:
+	get:
+		var trainer := _trainer()
+		return trainer != null and trainer.girl
+
 var _events: WeakRef
 
 
