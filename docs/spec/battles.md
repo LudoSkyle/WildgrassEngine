@@ -1534,11 +1534,30 @@ emitted with the result (TRN-075).
   the caught flag is on.
 - **Given** no flags listed and one on, **when** a battle is won,
   **then** it stays on.
+- **Given** the won flag on, **when** a battle's screen never shows,
+  **then** it stays on and `ended` is not emitted.
 
 Tests: `tests/battle/battle_start_end_test.gd::test_a_battle_s_result_turns_its_flag_on_and_the_others_off`,
 `tests/battle/battle_start_end_test.gd::test_no_result_flags_leave_the_story_as_it_is`,
+`tests/battle/battle_start_end_test.gd::test_a_battle_its_screen_never_showed_turns_no_flag_and_ends_nothing`,
 `tests/battle/battle_screen_test.gd::test_a_ball_from_the_bag_catches_the_pokemon_its_entry_its_nickname_then_the_party`
 
 Why: a list branches on how its battle ended, as the reference's events
 do on its switches. In the reference a catch leaves the result unset, so
 only its catch switch is on; the engine gives it its own result.
+
+### BTL-109 A wild battle against a Pokémon ready fights it, which keeps what the battle did to it
+
+`start_wild`'s `pokemon`: a Pokémon a script made or kept, fought instead
+of one made from the species; its HP, status and PP after the battle are
+its own.
+
+- **Given** a level 5 Flamon ready, **when** the player wins against it,
+  **then** that Flamon has 0 HP.
+
+Tests: `tests/battle/battle_start_end_test.gd::test_a_wild_battle_against_a_pokemon_ready_fights_that_pokemon_itself`
+
+Why: the reference's scripts start a wild battle against a Pokémon they
+keep (a quest's, healed or not between tries), and its battle fights that
+Pokémon itself.
+

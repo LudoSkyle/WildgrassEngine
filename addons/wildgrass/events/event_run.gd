@@ -27,6 +27,10 @@ var waiting := false
 var holds: Array[Callable] = []
 ## Messages a script asked to be said once it ends: each [text, options].
 var said_after: Array[Array] = []
+## What a script asked to do once it ends, after its messages, each awaited
+## in turn: a battle its words prepared, as the reference's interpreter
+## gives the hand back before the battle starts.
+var done_after: Array[Callable] = []
 ## How the last battle it started ended (`won`, `lost`, `fled`, `caught`,
 ## `blown_away`): its branches read it. Empty: none played.
 var battle_result: StringName = &""
@@ -83,6 +87,7 @@ func setup(commands: Array[WgEventCommand], by: WgEvent) -> void:
 		_map_id = maps.current_id
 	wait_left = 0.0
 	said_after.clear()
+	done_after.clear()
 	battle_result = &""
 	waiting = false
 	holds.clear()
@@ -186,6 +191,13 @@ func run_script(source: String) -> void:
 		var options: Dictionary = events.message_options()
 		options.merge(said[1], true)
 		await dialogue.say(said[0], options)
+	# Then what it asked to do; none once the list ended (a battle lost that
+	# sent the player back).
+	while not done_after.is_empty() and is_running():
+		var action: Callable = done_after.pop_front()
+		mine = _start_wait()
+		await action.call()
+	done_after.clear()
 	_end_wait(mine)
 
 

@@ -51,6 +51,19 @@ Tests: `tests/events/scripts_test.gd::test_a_script_that_does_not_compile_is_log
 
 Tests: `tests/events/scripts_test.gd::test_a_message_asked_for_after_a_script_is_said_once_it_ends_the_list_waiting`
 
+### SCR-060 What a script asks to do after it is done once it ends, in turn, the list waiting
+
+A word prepares a battle the list plays once the script ends, after its
+messages, as the reference's interpreter gives the hand back before the
+battle starts: what the script sets after the word still applies to it.
+
+- **Given** `do_after(wait.bind(0.3))`, `do_after(set_flag.bind(…5))`,
+  then switch 3 set, then a command setting switch 4, **when** the script
+  runs, **then** switch 3 is set at once, switch 5 only after the wait,
+  and the list goes on to switch 4 only after both.
+
+Tests: `tests/events/scripts_test.gd::test_what_a_script_asks_to_do_after_it_is_done_once_it_ends_in_turn_the_list_waiting`
+
 ### SCR-005 A script prepares the choices the next message asks
 
 - **Given** `next_message_asks(["A", "B", "C"], …)` then "Which?",

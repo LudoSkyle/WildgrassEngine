@@ -316,6 +316,22 @@ func test_its_branches_read_its_own_wild_battle_s_result_too() -> void:
 	assert_str(running.battle_result).is_empty()
 
 
+func test_a_trainer_battle_s_team_fights_for_the_player_the_rest_of_the_party_aside() -> void:
+	_joey(5)
+	var aside := _world.make(&"plainmon", [&"tackle"], 50)
+	var chosen := _world.make(&"plainmon", [&"tackle"], 50)
+	_world.add_party([aside, chosen])
+	var before := [aside.moves[0].pp, chosen.moves[0].pp]
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var result := await _world.run(
+		func() -> StringName: return await _world.battles.start_trainer(&"joey", {"team": [chosen]})
+	)
+	assert_str(result).is_equal("won")
+	# Only the team's Pokémon used its move.
+	assert_int(aside.moves[0].pp).is_equal(before[0])
+	assert_int(chosen.moves[0].pp).is_less(before[1])
+
+
 ## Records what `look` answers when the list reaches it.
 class Peek:
 	extends WgEventCommand

@@ -1,0 +1,297 @@
+## Studio's words for events' scripts that start battles (feature 33, step
+## 10): a trainer's, two trainers', one beside a friend, a trainer walking
+## up to the player, a wild Pokémon's, and `$game_temp`. The battle a word
+## prepares is played once the script ends, after its messages
+## (`do_after`), as the reference's: what the script sets after the word
+## (`game_temp.battle_can_lose`, `game_temp.battle_proc`) applies to it. The
+## script context extends it, its own file being full. The Studio layer's;
+## nothing of the engine depends on it.
+extends "res://addons/wildgrass/studio/studio_map_move_words.gd"
+
+const _GameTemp := preload("res://addons/wildgrass/studio/studio_game_temp.gd")
+const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
+const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
+## A text naming a line of Studio's files, as Studio reads it: `19, 168 …`.
+const TEXT_REFERENCE := "^([0-9]+),( |)([0-9]+)"
+## The reference's numbers of how a battle ended, given to
+## `game_temp.battle_proc`.
+const ENDINGS: Dictionary[StringName, int] = {
+	&"won": 0, &"fled": 1, &"blown_away": 1, &"lost": 2, &"caught": -1
+}
+
+## Studio's temporary state (`$game_temp`): the team the party screen last
+## chose, the battle a word prepared, the battles' background.
+var game_temp: _GameTemp:
+	get:
+		if _game_temp == null:
+			var events := _events()
+			_game_temp = _GameTemp.new(party, events.texts, events.battles)
+		return _game_temp
+
+var _game_temp: _GameTemp
+
+
+## The reference's `start_trainer_battle`: a battle against Studio's trainer
+## `trainer_id` (`trainer_<id>`), played once the script ends. At once, its
+## event's local switch `disable` ("A") is off, the trainer in variable 8
+## and `game_temp.battle_can_lose` false. Once it ended, variables 8, 35 and
+## 36 are back to 0 and, if won, `enable` ("B") is on, then
+## `game_temp.battle_proc` is called. `bgm`: its music, else the trainer's.
+## `troop_id` (a gym leader's, the Elite Four's) is not read.
+func start_trainer_battle(trainer_id: int, options := {}) -> void:
+	_trainer_battle([trainer_id], options)
+
+
+## The reference's `start_double_trainer_battle`: as `start_trainer_battle`,
+## the second trainer in variable 35, fighting beside the first.
+func start_double_trainer_battle(trainer_id: int, second_trainer_id: int, options := {}) -> void:
+	_trainer_battle([trainer_id, second_trainer_id], options)
+
+
+## The reference's `start_double_trainer_battle_with_friend`: as
+## `start_double_trainer_battle` (a second trainer 0: none), the friend in
+## variable 36 fighting beside the player.
+func start_double_trainer_battle_with_friend(
+	trainer_id: int, second_trainer_id: int, friend_trainer_id: int, options := {}
+) -> void:
+	_trainer_battle([trainer_id, second_trainer_id, friend_trainer_id], options)
+
+
+## The reference's `trainer_eye_sequence`: its event's trainer walks up to
+## the player (`WgEventTrainerSight`), the list's next command waiting for
+## it, then says `phrase` (a line of Studio's files, `"10, 28 …"`, or its
+## words). `eye_bgm`: a music the game has, or Studio's trainer whose
+## encounter music plays (a number); none, the `audio` config's
+## `trainer_eye`. Another `exclamation_se` than the `exclamation` sound is
+## not played (logged).
+func trainer_eye_sequence(phrase: String, options := {}) -> void:
+	var run := _run()
+	if run == null:
+		_unsupported("a trainer walking up in a route's step")
+		return
+	if options.has("exclamation_se"):
+		_unsupported("trainer_eye_sequence's own exclamation sound")
+	var sight := WgEventTrainerSight.new()
+	var eye: Variant = options.get("eye_bgm")
+	if eye is Array and not (eye as Array).is_empty():
+		eye = eye[0]
+	if eye is int:
+		sight.trainer = StringName(_StudioEvents.TRAINER_ID % eye)
+	elif eye != null:
+		sight.music = StringName(str(eye))
+	sight.text = _studio_text(phrase)
+	sight.run(run)
+
+
+## The reference's `call_battle_wild`, played once the script ends:
+## `call_battle_wild(:rattata, 30)`, a Pokémon of that species and level,
+## shiny if `args[0]` is true, never if `args[1]` is; `(:metapod, 12,
+## :kakuna, 12)`, both together; `(pokemon, null)`, a Pokémon ready (as
+## Studio's scripts see it, or the engine's), which keeps what the battle
+## does to it (`start_wild`'s `pokemon`). At once
+## `game_temp.battle_can_lose` is false; once it ended,
+## `game_temp.battle_proc` is called. Then two ticks' wait, as the
+## reference.
+func call_battle_wild(id: Variant, level: Variant, ...args: Array) -> void:
+	var run := _run()
+	if run == null:
+		_unsupported("a wild battle in a route's step")
+		return
+	var found := {}
+	var others := []
+	if _ready(id) != null:
+		found = {"pokemon": _ready(id)}
+		for other: Variant in args:
+			if _ready(other) != null:
+				others.append({"pokemon": _ready(other)})
+	elif not args.is_empty() and (args[0] is int or args[0] is StringName or args[0] is String):
+		found = {"species": _species_id(id), "level": int(level)}
+		for at in range(0, args.size() - 1, 2):
+			others.append({"species": _species_id(args[at]), "level": int(args[at + 1])})
+	else:
+		found = {"species": _species_id(id), "level": int(level)}
+		if not args.is_empty() and args[0] == true:
+			found["shiny"] = true
+		elif args.size() > 1 and args[1] == true:
+			found["shiny"] = false
+	if found.get("pokemon") is WgPokemon:
+		found["species"] = (found["pokemon"] as WgPokemon).species
+	if not others.is_empty():
+		found["others"] = others
+	game_temp.battle_can_lose = false
+	do_after(_play_wild.bind(found))
+	wait_after(2.0 / 60.0)
+
+
+## A battle as the reference's scripts describe it
+## (`BattleInfo.from_old_settings(trainer_id, second_trainer_id,
+## friend_trainer_id)`): Studio's trainers (0: none), the player's party
+## (`parties[0][0]`, a team may replace it), its music (`battle_bgm`).
+## Played by `setup_start_battle`.
+func battle_info_of(trainer_id: int, second_trainer_id := 0, friend_trainer_id := 0) -> BattleInfo:
+	var info := BattleInfo.new()
+	info.trainers.assign([trainer_id, second_trainer_id, friend_trainer_id])
+	var team := []
+	for pokemon: WgPokemon in party.all() if party != null else []:
+		team.append(_StudioPokemon.new(pokemon, _events().texts))
+	info.parties = [[team], []]
+	return info
+
+
+## The reference's `$scene.setup_start_battle(Battle::Scene, info)`: the
+## battle `info` describes, played once the script ends, as the script left
+## `game_temp` (`battle_can_lose`, `battle_proc`); the player's team its
+## `parties[0][0]`, its music its `battle_bgm`, else the trainer's.
+func setup_start_battle(info: BattleInfo) -> void:
+	var run := _run()
+	if run == null:
+		_unsupported("a battle in a route's step")
+		return
+	var ids: Array[StringName] = []
+	for number: int in info.trainers:
+		ids.append(StringName(_StudioEvents.TRAINER_ID % number) if number != 0 else &"")
+	var team: Array[WgPokemon] = []
+	var player_side: Array = info.parties[0]
+	for pokemon: Variant in player_side[0] if not player_side.is_empty() else []:
+		if _ready(pokemon) != null:
+			team.append(_ready(pokemon))
+	var rules := {
+		"trainer": ids[0], "with": ids[1], "ally": ids[2], "music": StringName(info.battle_bgm)
+	}
+	if not team.is_empty():
+		rules["team"] = team
+	do_after(_play_described.bind(rules))
+
+
+## Variable `number` (`gv[number]`, `$game_variables[number]`): 0 if never set.
+func gv(number: int) -> Variant:
+	return value(StringName("variable_%d" % number))
+
+
+## `gv[number] = new_value`.
+func set_gv(number: int, new_value: Variant) -> void:
+	set_value(StringName("variable_%d" % number), new_value)
+
+
+## Line `line` of Studio's text file `file`, in the language shown: the key
+## `dialogs.<file>.<line>` an imported game has, else Studio's text itself.
+func ext_text(file: int, line: int) -> String:
+	var texts: WgTextsService = _events().texts
+	if texts == null:
+		return ""
+	var key := "dialogs.%d.%d" % [file, line]
+	var shown := str(texts.label(key))
+	return shown if shown != key else str(texts.label("{text:%d:%d}" % [file, line]))
+
+
+## `text`, or the line of Studio's file it names (`"19, 168 …"`). Its
+## colors (`\c[18]`) are left out: a script's own text has no palette
+## (logged once).
+func _studio_text(text: String) -> String:
+	var found := RegEx.create_from_string(TEXT_REFERENCE).search(text)
+	if found != null:
+		return ext_text(found.get_string(1).to_int(), found.get_string(3).to_int())
+	var plain := RegEx.create_from_string("\\\\[cC]\\[[0-9]+\\]").sub(text, "", true)
+	if plain != text:
+		_unsupported("Studio's colors in a script's text")
+	return plain
+
+
+## Studio's trainers `ids` (the first, the second, the friend; 0: none) in
+## variables 8, 35 and 36, their battle played once the script ends.
+func _trainer_battle(ids: Array[int], options: Dictionary) -> void:
+	var run := _run()
+	if run == null:
+		_unsupported("a trainer battle in a route's step")
+		return
+	var disable := str(options.get("disable", "A"))
+	var enable := str(options.get("enable", "B"))
+	# As the reference: off at once, whatever the battle.
+	if not disable.is_empty():
+		run.set_local_switch(disable, false)
+	for index in ids.size():
+		set_gv(_StudioEvents.TRAINER_VARIABLES[index], ids[index])
+	game_temp.battle_can_lose = false
+	var command := WgEventTrainerBattle.new()
+	command.by_variables = true
+	command.trainer_variable = _StudioEvents.TRAINER_VARIABLES[0]
+	command.with_variable = _StudioEvents.TRAINER_VARIABLES[1]
+	command.ally_variable = _StudioEvents.TRAINER_VARIABLES[2]
+	command.id_format = _StudioEvents.TRAINER_ID
+	command.music = StringName(str(options.get("bgm", "")))
+	var won := run.local_switch(enable) if not enable.is_empty() else &""
+	do_after(_play_trainer.bind(command, won))
+
+
+## Plays the trainer battle `command` names, as the script left
+## `game_temp`; `won`, the flag turned on if it is won.
+func _play_trainer(command: WgEventTrainerBattle, won: StringName) -> void:
+	var run := _run()
+	if run == null:
+		return
+	command.can_lose = game_temp.battle_can_lose
+	var result := await run.meet(command.rules(run))
+	for number: int in _StudioEvents.TRAINER_VARIABLES:
+		set_gv(number, 0)
+	if result == &"won" and not won.is_empty():
+		set_flag(won)
+	_ended(run)
+
+
+## Plays the battle `rules` describe (`setup_start_battle`), as the script
+## left `game_temp`.
+func _play_described(rules: Dictionary) -> void:
+	var run := _run()
+	if run == null:
+		return
+	rules["can_lose"] = game_temp.battle_can_lose
+	await run.meet(rules)
+	_ended(run)
+
+
+## Plays the wild battle against `found`, as the script left `game_temp`.
+func _play_wild(found: Dictionary) -> void:
+	var run := _run()
+	var wild: WgEncountersService = _events().encounters if run != null else null
+	if wild == null:
+		_unsupported("a wild battle (no encounters)")
+		return
+	wild.pending = found
+	await run.meet({"can_lose": game_temp.battle_can_lose})
+	_ended(run)
+
+
+## Calls `game_temp.battle_proc` with how the list's battle ended, not if
+## none was played; then forgets it, as the reference.
+func _ended(run: _Run) -> void:
+	var proc := game_temp.battle_proc
+	game_temp.battle_proc = Callable()
+	if ENDINGS.has(run.battle_result) and proc.is_valid():
+		proc.call(ENDINGS[run.battle_result])
+
+
+## `pokemon` as the engine's Pokémon if it is one; null otherwise.
+static func _ready(pokemon: Variant) -> WgPokemon:
+	if pokemon is _StudioPokemon:
+		return (pokemon as _StudioPokemon).pokemon
+	return pokemon as WgPokemon if pokemon is WgPokemon else null
+
+
+## The species `id` names (a symbol or a national number), as its id;
+## `id` itself if there is none.
+func _species_id(id: Variant) -> StringName:
+	var species: WgSpeciesService = _events().species
+	var found: WgSpecies = species.of_number(id) if id is int and species != null else null
+	return found.id if found != null else StringName(str(id))
+
+
+## A battle as the reference's scripts describe it (`BattleInfo`).
+class BattleInfo:
+	extends RefCounted
+	## Each side's parties, Studio's Pokémon each: the player's first
+	## (`parties[0][0]`).
+	var parties: Array = [[], []]
+	## Its music; empty: the trainer's.
+	var battle_bgm := ""
+	## Studio's trainers: the first, the second, the friend (0: none).
+	var trainers: Array[int] = [0, 0, 0]

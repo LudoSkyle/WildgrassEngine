@@ -225,6 +225,8 @@ func seed(value: int) -> void:
 
 ## A wild battle against `found`, an encounter's Pokémon (`{species, form,
 ## level, shiny_rate, gender, nature, held_item}`, `shiny` forcing it;
+## `pokemon`, a Pokémon ready, fought instead, as a script's: it keeps
+## what the battle did to it (HP, status, PP), as the reference's;
 ## `can_flee`, true, and `can_lose`, false, from the event that starts it);
 ## a double against it and the first of its `others` (step 8),
 ## played on the battle screen; its result (`won`, `lost`, `fled`), or &""
@@ -264,6 +266,12 @@ func start_wild(found: Dictionary) -> StringName:
 	var result := await play(battle)
 	if story != null and not flag.is_empty():
 		story.clear_flag(flag)
+	var ready: Array = [found.get("pokemon")]
+	if not others.is_empty() and others[0] is Dictionary:
+		ready.append((others[0] as Dictionary).get("pokemon"))
+	for battler: WgBattler in battle.sides[1]:
+		if battler.pokemon in ready:
+			battler.write_back()
 	return result
 
 
@@ -274,15 +282,17 @@ func start_wild(found: Dictionary) -> StringName:
 ## two at a time (step 8). `options`: `with` (none), a second trainer's id,
 ## the two fighting together, two at a time, each its own in its place
 ## (step 8); `ally` (none), a trainer's id fighting beside the player, two
-## at a time, its Pokémon in the second place (step 8); `can_lose` (false),
-## losing then not sending the player back;
+## at a time, its Pokémon in the second place (step 8); `team` (the
+## party's), the Pokémon fighting for the player, as a team the party
+## screen chose; `can_lose` (false), losing then not sending the player back;
 ## `music` (none), its battle's music (`play`). No running away, no ball;
 ## the money won (`battle.prize`) goes to the bag.
 func start_trainer(id: StringName, options := {}) -> StringName:
 	var ids: Array[StringName] = [id]
 	if not str(options.get("with", "")).is_empty():
 		ids.append(StringName(str(options["with"])))
-	var setup := WgBattleSetup.wild(party.all() if party != null else [], [])
+	var team: Array = options.get("team", party.all() if party != null else [])
+	var setup := WgBattleSetup.wild(team, [])
 	setup.kind = &"trainer"
 	for index in ids.size():
 		var trainer := trainers.find(ids[index])
@@ -348,6 +358,8 @@ func _add_ally(setup: WgBattleSetup, id: StringName) -> bool:
 ## shiny_rate, gender, nature, held_item}`, `shiny` forcing it); null if
 ## none can be made.
 func _wild_pokemon(found: Dictionary) -> WgPokemon:
+	if found.get("pokemon") is WgPokemon:
+		return found["pokemon"]
 	if maker == null or not found.has("species"):
 		return null
 	var options := {

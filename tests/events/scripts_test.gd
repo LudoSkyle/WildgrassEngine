@@ -312,6 +312,33 @@ func test_a_message_asked_for_after_a_script_is_said_once_it_ends_the_list_waiti
 	assert_bool(_world.story.has(&"switch_4")).is_true()
 
 
+func test_what_a_script_asks_to_do_after_it_is_done_once_it_ends_in_turn_the_list_waiting() -> void:
+	_autorun(
+		(
+			[
+				_script(
+					(
+						'do_after(wait.bind(0.3))\ndo_after(set_flag.bind(&"switch_5"))\n'
+						+ 'set_flag(&"switch_3")'
+					)
+				),
+				Events.switch_on(4),
+			]
+			as Array[WgEventCommand]
+		)
+	)
+	await _run(6)
+	(
+		assert_array([&"switch_3", &"switch_5", &"switch_4"].map(_world.story.has))
+		. is_equal([true, false, false])
+	)
+	await _run(30)
+	(
+		assert_array([&"switch_3", &"switch_5", &"switch_4"].map(_world.story.has))
+		. is_equal([true, true, true])
+	)
+
+
 func test_the_list_waits_for_its_script_and_its_scripts_share_their_memory() -> void:
 	_autorun(
 		(

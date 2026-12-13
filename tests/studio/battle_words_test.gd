@@ -1,0 +1,356 @@
+extends GdUnitTestSuite
+
+# Studio's battle words in events' scripts (feature 33, step 10): the
+# battle a word prepares, played once the script ends, as the script left
+# `game_temp`; a trainer walking up; the battles' background.
+
+const World := preload("res://tests/support/battle_screen_world.gd")
+const EventRun := preload("res://addons/wildgrass/events/event_run.gd")
+const Events := preload("res://tests/events/events_test.gd")
+const _Studio := preload("res://addons/wildgrass/studio/studio.gd")
+
+const FRAME := 1.0 / 60.0
+
+var _world: World
+var _player: WgWalker
+## The battles played, as their screens showed them.
+var _battles: Array[WgBattle] = []
+var _said: Array[String] = []
+
+
+func before_test() -> void:
+	_world = World.new(self)
+	_world.sandbox.set_setting(WgScriptContext.SETTING, _Studio.SCRIPT_CONTEXT)
+	_world.events.battles = _world.battles
+	_world.events.audio = _world.fake_audio
+	_world.encounters.start = _world.battles.start_wild
+	_world.particles._loaded[&"exclamation"] = WgParticle.new()
+	_battles.clear()
+	_said.clear()
+	_world.map({}, Vector2i(12, 12))
+	_player = _world.walker(Vector2i(5, 7), WgPlayerInput.new())
+	_player.turn(Vector2i.UP)
+	_world.maps.traveller = _player
+
+
+func after_test() -> void:
+	_world.root.free()
+	_world.cleanup()
+
+
+## Studio's trainer `number` (`trainer_<number>`), one Flamon of `level`.
+func _trainer(number: int, level: int) -> void:
+	var trainer := WgTrainer.new()
+	trainer.id = StringName("trainer_%d" % number)
+	trainer.name = "Trainer %d" % number
+	trainer.eye_music = StringName("eye_%d" % number)
+	trainer.party.assign([{"species": &"flamon", "level": level, "moves": [&"tackle"]}])
+	_world.battles.trainers.register(trainer)
+
+
+## Event 1 on `cell`, facing down.
+func _event(cell := Vector2i(5, 2)) -> WgEvent:
+	var event := WgEvent.new()
+	event.name = "Event1"
+	event.event_id = 1
+	event.walkers = _world.walkers
+	event.position = _world.tiles.center_of(cell)
+	var page := Events.page()
+	page.sheet = ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
+	event.pages = [page]
+	var sprite := WgCharacterSprite.new()
+	sprite.name = "Sprite"
+	event.add_child(sprite)
+	_world.maps.current.entities_node().add_child(event)
+	event.set_process(false)
+	_world.events.refresh(event)
+	return event
+
+
+## `count` presses of `ui_accept`.
+static func _accepts(count: int) -> Array:
+	var pressed := []
+	pressed.resize(count)
+	pressed.fill("ui_accept")
+	return pressed
+
+
+static func _script(source: String) -> WgEventScript:
+	var made := WgEventScript.new()
+	made.source = source
+	return made
+
+
+## Runs `commands` as event `event`'s list until it ends, playing its
+## battles with `inputs` and reading what is said; the list.
+func _play(commands: Array[WgEventCommand], event: WgEvent, inputs: Array) -> EventRun:
+	var running := EventRun.new(_world.events)
+	running.setup(commands, event)
+	_world.inputs.assign(inputs)
+	for _step in 4000:
+		running.advance(FRAME)
+		if event != null and is_instance_valid(event):
+			event.advance(FRAME)
+		_player.advance(FRAME)
+		var top := _world.screens.top()
+		if top is WgBattleScreen:
+			var battle := (top as WgBattleScreen).battle
+			if not battle in _battles:
+				_battles.append(battle)
+			if (
+				(top as WgBattleScreen).phase in [&"menu", &"moves", &"targets"]
+				and not _world.inputs.is_empty()
+			):
+				_world.press(_world.inputs.pop_front())
+			else:
+				top.call(&"advance", FRAME * 6)
+		elif top != null and top == _world.dialogue.box and top.visible:
+			var box := _world.dialogue.box
+			box.set_process(false)
+			box.advance(10.0)
+			_said.append(box.shown_text())
+			_world.press("ui_accept")
+		elif top != null and top.has_method(&"advance"):
+			top.call(&"advance", FRAME * 6)
+		elif not running.is_running():
+			break
+		await get_tree().process_frame
+	return running
+
+
+func test_a_trainer_battle_word_is_played_once_the_script_ends_its_switches_and_variables() -> void:
+	_trainer(13, 5)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	var event := _event()
+	var running := EventRun.new(_world.events)
+	running.setup([] as Array[WgEventCommand], event)
+	_world.story.set_flag(running.local_switch("A"))
+	await _play(
+		(
+			[
+				_script(
+					(
+						"start_trainer_battle(13)\n"
+						+ 'set_flag(&"switch_9", not local("A"))\n'
+						+ 'set_value(&"variable_9", gv(8))\n'
+						+ 'game_temp.battle_proc = func(n): set_value(&"variable_6", n + 10)'
+					)
+				),
+			]
+			as Array[WgEventCommand]
+		),
+		event,
+		["ui_accept", "ui_accept"]
+	)
+	assert_int(_battles.size()).is_equal(1)
+	# At once: A off, the trainer in variable 8; after: 8 back to 0, B on.
+	(
+		assert_array(
+			[
+				_world.story.has(&"switch_9"),
+				_world.story.value(&"variable_9"),
+				_world.story.value(&"variable_8"),
+				_world.story.has(running.local_switch("A")),
+				_world.story.has(running.local_switch("B")),
+				_world.story.value(&"variable_6"),
+			]
+		)
+		. is_equal([true, 13, 0, false, true, 10])
+	)
+
+
+func test_set_after_the_word_a_battle_may_be_lost_and_the_list_goes_on() -> void:
+	_trainer(10, 100)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 5)])
+	var event := _event()
+	var after := WgEventSetSwitches.new()
+	after.first = 4
+	after.last = 4
+	var running := await _play(
+		(
+			[
+				_script(
+					(
+						"start_trainer_battle(10)\ngame_temp.battle_can_lose = true\n"
+						+ 'game_temp.battle_proc = func(n): set_value(&"variable_6", n)'
+					)
+				),
+				after,
+			]
+			as Array[WgEventCommand]
+		),
+		event,
+		["ui_accept", "ui_accept", "ui_accept", "ui_accept"]
+	)
+	assert_str(running.battle_result).is_equal("lost")
+	assert_bool(_world.story.has(&"switch_4")).is_true()
+	assert_int(int(_world.story.value(&"variable_6"))).is_equal(2)
+	assert_bool(_world.story.has(running.local_switch("B"))).is_false()
+
+
+func test_a_trainer_and_a_friend_fight_together_a_second_trainer_0_none() -> void:
+	_trainer(6, 5)
+	_trainer(5, 5)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	await _play(
+		[_script("start_double_trainer_battle_with_friend(6, 0, 5)")] as Array[WgEventCommand],
+		_event(),
+		_accepts(20)
+	)
+	assert_int(_battles.size()).is_equal(1)
+	var setup := _battles[0].setup
+	assert_array([setup.trainers.size(), setup.ally.id, setup.double]).is_equal(
+		[1, &"trainer_5", true]
+	)
+	(
+		assert_array(
+			[35, 36].map(
+				func(n: int) -> int: return int(_world.story.value(StringName("variable_%d" % n)))
+			)
+		)
+		. is_equal([0, 0])
+	)
+
+
+func test_two_trainers_fight_side_by_side() -> void:
+	_trainer(3, 5)
+	_trainer(4, 5)
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	await _play(
+		[_script("start_double_trainer_battle(3, 4)")] as Array[WgEventCommand],
+		_event(),
+		_accepts(20)
+	)
+	assert_int(_battles.size()).is_equal(1)
+	var ids := _battles[0].setup.trainers.map(
+		func(trainer: WgTrainer) -> StringName: return trainer.id
+	)
+	assert_array(ids).is_equal([&"trainer_3", &"trainer_4"])
+
+
+func test_a_wild_battle_word_of_a_species_or_two_together() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	await _play(
+		(
+			[
+				_script(
+					(
+						'call_battle_wild(&"flamon", 3)\n'
+						+ 'game_temp.battle_proc = func(n): set_value(&"variable_6", n + 10)'
+					)
+				),
+				_script('call_battle_wild(&"flamon", 4, &"plainmon", 6)'),
+			]
+			as Array[WgEventCommand]
+		),
+		_event(),
+		_accepts(20)
+	)
+	assert_int(_battles.size()).is_equal(2)
+	var foes := _battles.map(
+		func(battle: WgBattle) -> Array:
+			return battle.setup.sides[1].map(
+				func(pokemon: WgPokemon) -> String:
+					return "%s %d" % [pokemon.species, pokemon.level]
+			)
+	)
+	assert_array(foes).is_equal([["flamon 3"], ["flamon 4", "plainmon 6"]])
+	assert_int(int(_world.story.value(&"variable_6"))).is_equal(10)
+
+
+func test_a_wild_battle_word_against_a_pokemon_made_it_keeps_what_the_battle_did() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	await _play(
+		(
+			[
+				_script(
+					(
+						'var kept = pokemon_from_hash({id = &"flamon", level = 3})\n'
+						+ "call_battle_wild(kept, null)\n"
+						+ 'game_temp.battle_proc = func(n): set_value(&"variable_6", kept.hp + 10)'
+					)
+				),
+			]
+			as Array[WgEventCommand]
+		),
+		_event(),
+		["ui_accept", "ui_accept"]
+	)
+	assert_int(_battles.size()).is_equal(1)
+	var fought: WgPokemon = _battles[0].setup.sides[1][0]
+	assert_array([fought.species, fought.hp, _world.story.value(&"variable_6")]).is_equal(
+		[&"flamon", 0, 10]
+	)
+
+
+func test_a_battle_described_is_played_its_team_its_music_as_the_script_left_it() -> void:
+	_trainer(1, 5)
+	var aside := _world.make(&"plainmon", [&"tackle"], 50)
+	var chosen := _world.make(&"plainmon", [&"tackle"], 50)
+	_world.add_party([aside, chosen])
+	_world.party._team.assign([chosen])
+	await _play(
+		(
+			[
+				_script(
+					(
+						"var bi = battle_info_of(1)\n"
+						+ "bi.parties[0][0] = game_temp.temp_team\n"
+						+ 'bi.battle_bgm = "xy_trainer_battle"\n'
+						+ "game_temp.battle_can_lose = true\n"
+						+ "setup_start_battle(bi)"
+					)
+				),
+			]
+			as Array[WgEventCommand]
+		),
+		_event(),
+		_accepts(4)
+	)
+	assert_int(_battles.size()).is_equal(1)
+	var setup := _battles[0].setup
+	assert_array([setup.sides[0], setup.can_lose, setup.trainers[0].id]).is_equal(
+		[[chosen], true, &"trainer_1"]
+	)
+	assert_array(_world.fake_audio.played).contains(["music xy_trainer_battle 1.0"])
+
+
+func test_a_trainer_walks_up_its_eye_music_a_file_or_a_trainer_s_then_speaks() -> void:
+	_trainer(13, 5)
+	var event := _event(Vector2i(5, 2))
+	await _play(
+		(
+			[_script('trainer_eye_sequence("Hey, you!", {eye_bgm = "spotted - lass.ogg"})')]
+			as Array[WgEventCommand]
+		),
+		event,
+		[]
+	)
+	assert_array(_said).is_equal(["Hey, you!"])
+	assert_array([event.cell, event.facing, _player.facing]).is_equal(
+		[Vector2i(5, 6), Vector2i.DOWN, Vector2i.UP]
+	)
+	assert_array(_world.fake_audio.played).contains(["over trainer_eye spotted - lass.ogg"])
+	_world.fake_audio.played.clear()
+	_said.clear()
+	await _play(
+		[_script('trainer_eye_sequence("Again!", {eye_bgm = 13})')] as Array[WgEventCommand],
+		event,
+		[]
+	)
+	assert_array(_said).is_equal(["Again!"])
+	assert_array(_world.fake_audio.played).contains(["over trainer_eye eye_13"])
+
+
+func test_the_battles_background_a_script_names_until_the_next_warp() -> void:
+	var picture := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	var folder := _world.sandbox.root + "graphics/battlebacks/"
+	DirAccess.make_dir_recursive_absolute(folder)
+	picture.save_png(folder + "back_ice.png")
+	_world.sandbox.set_setting("wildgrass/paths/graphics", _world.sandbox.root + "graphics/")
+	await _play(
+		[_script("game_temp.battleback_name = 'back_ice'")] as Array[WgEventCommand], null, []
+	)
+	assert_object(_world.battles.background).is_not_null()
+	await _play([_script("game_temp.battleback_name = ''")] as Array[WgEventCommand], null, [])
+	assert_object(_world.battles.background).is_null()

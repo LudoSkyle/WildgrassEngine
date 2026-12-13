@@ -5,7 +5,7 @@
 ## developer writes each Studio script in GDScript with them (the importer
 ## translates none). The Studio layer's: a project uses it through the setting
 ## `wildgrass/events/script_context`; nothing of the engine depends on it.
-extends "res://addons/wildgrass/studio/studio_map_move_words.gd"
+extends "res://addons/wildgrass/studio/studio_battle_words.gd"
 
 # Studio's own spelling, which its scripts write: not CONSTANT_CASE.
 # gdlint: disable=enum-element-name
@@ -135,7 +135,6 @@ enum Sw {
 const _StudioCharacter := preload("res://addons/wildgrass/studio/studio_character.gd")
 const _StudioSystemTags := preload("res://addons/wildgrass/studio/studio_system_tags.gd")
 const _StudioText := preload("res://addons/wildgrass/studio/studio_text.gd")
-const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
 const _StudioActors := preload("res://addons/wildgrass/studio/studio_actors.gd")
 const _StudioParty := preload("res://addons/wildgrass/studio/studio_party.gd")
 const _StudioMap := preload("res://addons/wildgrass/studio/studio_map.gd")
@@ -174,8 +173,6 @@ const HASH_OPTIONS: Dictionary[String, String] = {
 	"ability": "ability",
 	"loyalty": "friendship",
 }
-## A text naming a line of Studio's files, as Studio reads it: `19, 168 …`.
-const TEXT_REFERENCE := "^([0-9]+),( |)([0-9]+)"
 ## Studio's names of the directions.
 const NAMED_DIRECTIONS: Dictionary[StringName, int] = {
 	&"down": 2, &"left": 4, &"right": 6, &"up": 8
@@ -261,19 +258,6 @@ var pokemon_party: _StudioParty:
 var user_data: _StudioUserData:
 	get:
 		return _StudioUserData.new(_events())
-## Studio's temporary state (`$game_temp`): `temp_team`, the team the party
-## screen last chose, each Pokémon as Studio's scripts see it.
-var game_temp: Dictionary:
-	get:
-		var team := []
-		for chosen: WgPokemon in party.chosen_team():
-			team.append(_StudioPokemon.new(chosen, _events().texts))
-		return {"temp_team": team}
-
-
-## Variable `number` (`gv[number]`, `$game_variables[number]`): 0 if never set.
-func gv(number: int) -> Variant:
-	return value(StringName("variable_%d" % number))
 
 
 ## Opens the party screen as Studio's `call_party_menu` (feature 25): `:map`
@@ -319,11 +303,6 @@ func _species_ids(listed: Variant) -> Array[StringName]:
 		else:
 			ids.append(StringName(str(entry)))
 	return ids
-
-
-## `gv[number] = new_value`.
-func set_gv(number: int, new_value: Variant) -> void:
-	set_value(StringName("variable_%d" % number), new_value)
 
 
 ## Switch `number` (`gs[number]`, `$game_switches[number]`).
@@ -902,30 +881,6 @@ func choice(variable_id: int, cancel_type: int, ...choices: Array) -> void:
 		func(answer: int) -> void: set_gv(variable_id, answer + 1),
 		cancel_type - 1 if cancel_type > 0 else -1
 	)
-
-
-## Line `line` of Studio's text file `file`, in the language shown: the key
-## `dialogs.<file>.<line>` an imported game has, else Studio's text itself.
-func ext_text(file: int, line: int) -> String:
-	var texts: WgTextsService = _events().texts
-	if texts == null:
-		return ""
-	var key := "dialogs.%d.%d" % [file, line]
-	var shown := str(texts.label(key))
-	return shown if shown != key else str(texts.label("{text:%d:%d}" % [file, line]))
-
-
-## `text`, or the line of Studio's file it names (`"19, 168 …"`). Its
-## colors (`\c[18]`) are left out: a script's own text has no palette
-## (logged once).
-func _studio_text(text: String) -> String:
-	var found := RegEx.create_from_string(TEXT_REFERENCE).search(text)
-	if found != null:
-		return ext_text(found.get_string(1).to_int(), found.get_string(3).to_int())
-	var plain := RegEx.create_from_string("\\\\[cC]\\[[0-9]+\\]").sub(text, "", true)
-	if plain != text:
-		_unsupported("Studio's colors in a script's text")
-	return plain
 
 
 ## The engine's options from Studio's hash.

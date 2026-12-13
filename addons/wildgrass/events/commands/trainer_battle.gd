@@ -37,6 +37,20 @@ extends WgEventCommand
 
 
 func run(running: _Run) -> bool:
+	# The flags named before the battle: a defeat may take the player off
+	# the event's map.
+	_fight(
+		running,
+		rules(running),
+		running.local_switch(disable) if not disable.is_empty() else &"",
+		running.local_switch(enable) if not enable.is_empty() else &""
+	)
+	return true
+
+
+## Its battle's rules for `_Run.meet()` (`trainer`, `with`, `ally`,
+## `can_lose`, `music`), its trainers read now if by variables.
+func rules(running: _Run) -> Dictionary:
 	var ids := [trainer, with_trainer, ally_trainer]
 	if by_variables:
 		ids = [
@@ -44,15 +58,7 @@ func run(running: _Run) -> bool:
 			_by_variable(running, with_variable, false),
 			_by_variable(running, ally_variable, false)
 		]
-	# The flags named before the battle: a defeat may take the player off
-	# the event's map.
-	_fight(
-		running,
-		{"trainer": ids[0], "can_lose": can_lose, "music": music, "with": ids[1], "ally": ids[2]},
-		running.local_switch(disable) if not disable.is_empty() else &"",
-		running.local_switch(enable) if not enable.is_empty() else &""
-	)
-	return true
+	return {"trainer": ids[0], "can_lose": can_lose, "music": music, "with": ids[1], "ally": ids[2]}
 
 
 ## Static: a defeat that sends the player back ends the list, which lets

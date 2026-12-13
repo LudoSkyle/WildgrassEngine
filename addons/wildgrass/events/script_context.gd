@@ -294,6 +294,17 @@ func wait_after(seconds: float) -> void:
 		run.wait_left = seconds
 
 
+## Calls `action` once this script ends, after its messages, the list
+## waiting until it returns (awaited): a battle a word prepares, played
+## after the script as the reference's. Nothing in a route's step (logged).
+func do_after(action: Callable) -> void:
+	var run := _run()
+	if run == null:
+		_unsupported("an action after a route's step")
+		return
+	run.done_after.append(action)
+
+
 ## Plays sound effect `sound_name`.
 func play_effect(sound_name: StringName, volume := 1.0, pitch := 1.0) -> void:
 	var audio: WgAudioService = _events().audio

@@ -160,6 +160,15 @@ static var _appearance_set := RegEx.create_from_string(
 	"set_appearance_set\\(\\s*['\"]([^'\"]+)['\"]"
 )
 static var _module := RegEx.create_from_string("(?<![\\w:])(?:::)?[A-Z]\\w*::")
+## Studio's scripts naming a music: a battle word's `bgm:` or `eye_bgm:`, a
+## battle's `battle_bgm = …`.
+static var _script_music := RegEx.create_from_string(
+	"(?:\\b(?:eye_)?bgm:|\\bbattle_bgm\\s*=)\\s*['\"]([^'\"]+)['\"]"
+)
+## Studio's scripts naming the battles' background: `battleback_name = …`.
+static var _script_battleback := RegEx.create_from_string(
+	"\\bbattleback_name\\s*=\\s*['\"]([^'\"]+)['\"]"
+)
 
 ## Problems met: a map file unread.
 var problems: Array[String] = []
@@ -347,8 +356,9 @@ static func effects_of(lists: Array) -> Array[String]:
 	return found
 
 
-## The sounds the sound commands of `lists` play: `[Studio's folder, name]`
-## each, once.
+## The sounds the sound commands of `lists` play, and the musics their
+## scripts name (`eye_bgm: 'spotted - lass'`, `battle_bgm = …`): `[Studio's
+## folder, name]` each, once.
 static func event_sounds_of(lists: Array) -> Array[Array]:
 	var found: Array[Array] = []
 	for list: Variant in lists:
@@ -363,11 +373,44 @@ static func event_sounds_of(lists: Array) -> Array[Array]:
 				var entry := [EVENT_SOUNDS[241 if code == 132 else code][2], name]
 				if not name.is_empty() and not entry in found:
 					found.append(entry)
+	for script in scripts_of(lists):
+		for named: RegExMatch in _script_music.search_all(script):
+			var entry := ["bgm", _uncut(named.get_string(1))]
+			if not entry in found:
+				found.append(entry)
 	return found
 
 
+## The scripts of `lists`, each its lines (355, then 655) joined.
+static func scripts_of(lists: Array) -> Array[String]:
+	var found: Array[String] = []
+	for list: Variant in lists:
+		var commands: Array = list if list is Array else []
+		for at in commands.size():
+			if not commands[at] is Dictionary or code_of(commands[at]) != 355:
+				continue
+			var lines := [str(parameters_of(commands[at], [""])[0])]
+			var next := at + 1
+			while (
+				next < commands.size()
+				and commands[next] is Dictionary
+				and code_of(commands[next]) == 655
+			):
+				lines.append(str(parameters_of(commands[next], [""])[0]))
+				next += 1
+			found.append("\n".join(lines))
+	return found
+
+
+## A name Studio's editor cut over two lines, whole again, as its author
+## wrote it (the reference reads the line break in it, and finds nothing).
+static func _uncut(name: String) -> String:
+	return name.replace("\n", "")
+
+
 ## The pictures (231), transition pictures (222) and battle backgrounds
-## (204's) the commands of `lists` show: `[kind, name]` each (`pictures`,
+## (204's, and those scripts name: `battleback_name = 'back_ice'`) the
+## commands of `lists` show: `[kind, name]` each (`pictures`,
 ## `transitions`, `battlebacks`), once.
 static func pictures_of(lists: Array) -> Array[Array]:
 	var found: Array[Array] = []
@@ -384,6 +427,11 @@ static func pictures_of(lists: Array) -> Array[Array]:
 			var named := str(p[1] if kind != "transitions" else p[0])
 			if not named.is_empty() and not [kind, named] in found:
 				found.append([kind, named])
+	for script in scripts_of(lists):
+		for named: RegExMatch in _script_battleback.search_all(script):
+			var entry := ["battlebacks", _uncut(named.get_string(1))]
+			if not entry in found:
+				found.append(entry)
 	return found
 
 
