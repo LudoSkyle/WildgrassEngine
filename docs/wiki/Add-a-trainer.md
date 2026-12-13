@@ -25,7 +25,7 @@ A trainer is a `WgTrainer` resource. `Wildgrass.battles.start_trainer(id)` fight
 | The battle's words | your translations | keys `wg.battle.trainer.challenge`, `.sent_out`, `.withdrew`, `.switch_offer`, `.defeated`, `.prize`, `.paid`, `wg.battle.item.used`, `wg.battle.no_running` |
 | What each AI level does | `res://config/battle.json`, `ai_levels` | lists of words (below) |
 
-The folder is the project setting *wildgrass/paths/trainers*. A Studio project's trainers are not imported yet: make them here.
+The folder is the project setting *wildgrass/paths/trainers*. A Studio project's trainers come with its data import ([Studio: import a project](Studio-Import-a-project)), `trainer_<number>` each.
 
 ## Steps
 

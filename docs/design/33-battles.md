@@ -11,24 +11,7 @@ Two steps are left, one PR each, in this order:
 
 ## Step 10: Studio's trainers and the battle words
 
-- **The trainers imported**: a source of `Wildgrass.battles.trainers`
-  (`add_source()`), each `WgTrainer` field from Studio's:
-
-  | Field | Studio's |
-  |---|---|
-  | `id` | `dbSymbol` |
-  | `title` | `classSymbol`'s class, file 78 |
-  | `name` | file 62 |
-  | `party` | `party` |
-  | `bag` | `bagEntries` |
-  | `ai` | `ai` |
-  | `money` | `baseMoney` |
-  | `won_text`, `lost_text` | files 48 and 47 (`won_text` is the reference's `defeat_text`) |
-  | `picture` | `resources.sprite` |
-  | `artwork_big`, `artwork_small` | `resources.artworkFull`, `resources.artworkSmall` |
-  | `vs_bar`, `mugshot` | `graphics/battlebacks/vs_bar/`: `bar_dpp_<battler>`, else `bar_hgss_<battler>`; `mugshot_<battler>` (`<battler>`: `resources.sprite`), as the reference finds them |
-  | `music`, `won_music`, `lost_music`, `eye_music` | `resources.musics` |
-
+- **The trainers imported**: built, stated in the spec ([Trainers](../spec/trainers.md), TRN-070 to TRN-073).
 - **The battle words in GDScript**, for a developer's scripts:
   `start_trainer_battle` and its variants (two trainers, an ally),
   `trainer_eye_sequence`, `call_battle_wild`. Studio's trainer battle

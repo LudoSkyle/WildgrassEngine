@@ -178,6 +178,16 @@ func _map_id(number: int) -> StringName:
 
 
 func _pokemon(encounter: Dictionary) -> Dictionary:
+	var drawn := drawn_pokemon(encounter)
+	drawn["weight"] = float(encounter.get("randomEncounterChance", 1))
+	return drawn
+
+
+## A Pokémon of Studio's (a group's encounter, a trainer's party): its
+## `species`, `form`, `min_level` and `max_level` (a fixed level is both),
+## its `shiny_rate`: 0 Studio's automatic draw, -1 never (a rate of 0),
+## else one chance in 1 ÷ the rate.
+static func drawn_pokemon(encounter: Dictionary) -> Dictionary:
 	var found_setup: Variant = encounter.get("levelSetup", {})
 	var low := 1
 	var high := 1
@@ -202,7 +212,6 @@ func _pokemon(encounter: Dictionary) -> Dictionary:
 		"form": int(encounter.get("form", 0)),
 		"min_level": low,
 		"max_level": high,
-		"weight": float(encounter.get("randomEncounterChance", 1)),
 		"shiny_rate": shiny_rate,
 	}
 

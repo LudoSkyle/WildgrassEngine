@@ -35,6 +35,7 @@ func use_data_folder() -> String:
 	set_setting("wildgrass/paths/abilities", root + "abilities/")
 	set_setting("wildgrass/paths/natures", root + "natures/")
 	set_setting("wildgrass/paths/ribbons", root + "ribbons/")
+	set_setting("wildgrass/paths/trainers", root + "trainers/")
 	set_setting("wildgrass/paths/dex", root + "dex/")
 	set_setting("wildgrass/paths/encounters", root + "encounters/")
 	set_setting("wildgrass/paths/audio", root + "audio/")

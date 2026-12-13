@@ -21,6 +21,7 @@ const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
 const _StudioSave := preload("res://addons/wildgrass/studio/studio_save.gd")
 const _StudioRibbons := preload("res://addons/wildgrass/studio/studio_ribbons.gd")
+const _StudioTrainers := preload("res://addons/wildgrass/studio/studio_trainers.gd")
 const _SpeciesData := preload("res://addons/wildgrass/pokemon/species_data.gd")
 ## The party screen as the reference's (feature 25): the Pokémon chosen into
 ## variable 43, an item to hold chosen among the items, balls, medicine and
@@ -48,6 +49,7 @@ const TEXT_FIELDS: Dictionary[StringName, Array] = {
 	&"quest": [&"name", &"description"],
 	&"ribbon": [&"name", &"description", &"title"],
 	&"encounters": [],
+	&"trainer": [&"name", &"won_text", &"lost_text"],
 }
 ## Where the cries go, in the game's `audio` folder.
 const CRIES := "cries/"
@@ -94,6 +96,7 @@ var _zones: _StudioZones
 var _quests: _StudioQuests
 var _groups: _StudioEncounters
 var _ribbons: _StudioRibbons
+var _trainers: _StudioTrainers
 var _label := RegEx.create_from_string("^\\{text:([0-9]+):([0-9]+)\\}( \\{text:[0-9]+:[0-9]+\\})*$")
 var _part := RegEx.create_from_string("\\{text:([0-9]+):([0-9]+)\\}")
 
@@ -130,6 +133,7 @@ func _init(data: String) -> void:
 	_quests = _StudioQuests.new(_paths, logger)
 	_groups = _StudioEncounters.new(_paths, logger)
 	_ribbons = _StudioRibbons.new(_paths)
+	_trainers = _StudioTrainers.new(_paths, logger)
 
 
 ## Writes every species, its pictures and cries copied; returns how many.
@@ -172,6 +176,15 @@ func write_items() -> int:
 ## many.
 func write_encounters() -> int:
 	return _write(&"encounters", &"encounters", _groups.ids(), _groups.read)
+
+
+## Writes every trainer (feature 33): its texts keyed (its class's once,
+## `trainer_class.<class>.name`), its pictures copied into the game's
+## `graphics/` and its musics into its music folder. Returns how many.
+## Its pictures are named by their game's path: Godot reads them once it
+## imported them.
+func write_trainers() -> int:
+	return _write(&"trainers", &"trainer", _trainers.ids(), _trainer_with_files)
 
 
 ## Writes every zone (feature 30), its name keyed; returns how many.
@@ -504,6 +517,44 @@ func _species_with_files(id: StringName) -> WgSpecies:
 			else:
 				form.pictures[key] = target
 	return species
+
+
+## The trainer of `id`, its class keyed, its Studio files copied into the
+## game; a file that cannot be copied is left out.
+func _trainer_with_files(id: StringName) -> WgTrainer:
+	var trainer := _trainers.read(id)
+	if trainer == null:
+		return null
+	trainer.title = _keyed(
+		trainer.title, "trainer_class.%s.name" % trainer.get_meta(_StudioTrainers.CLASS, "")
+	)
+	trainer.remove_meta(_StudioTrainers.CLASS)
+	var files: Dictionary = trainer.get_meta(_StudioTrainers.FILES, {})
+	trainer.remove_meta(_StudioTrainers.FILES)
+	var game := _Paths.new(false)
+	var music_folder := WgAudioConfig.new().folders["music"]
+	for field: StringName in files:
+		var source := str(files[field])
+		if field in _StudioTrainers.MUSICS.values():
+			var target := game.resolve(&"audio", music_folder + "/" + source.get_file())
+			if _copy(source, target):
+				trainer.set(field, StringName(source.get_file()))
+			continue
+		var picture := _into_graphics(source)
+		if not picture.is_empty():
+			trainer.set(field, _picture_at(picture))
+	return trainer
+
+
+## The picture at the game's `path`: the one Godot imported, else one named
+## by that path alone, which a resource written now refers to and Godot
+## reads once it imported it.
+static func _picture_at(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	var named := CompressedTexture2D.new()
+	named.take_over_path(path)
+	return named
 
 
 ## The item of `id`, its icon copied into the game's `graphics/icons/`

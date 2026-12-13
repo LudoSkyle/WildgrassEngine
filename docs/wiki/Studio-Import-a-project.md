@@ -22,9 +22,10 @@ Rules:
 | What | Where | Format |
 |---|---|---|
 | The Studio project you import from | anywhere; you give its `Data` folder to the commands | Studio's folders: `Data/`, `graphics/`, `audio/`, `Fonts/` beside each other |
-| Species, types, moves, abilities, natures, items, zones, wild groups, quests, ribbons | `res://pokemon/`, `res://types/`, `res://moves/`, `res://abilities/`, `res://natures/`, `res://items/`, `res://zones/`, `res://encounters/`, `res://quests/`, `res://ribbons/` | one `<id>.tres` each, `id` Studio's dbSymbol |
+| Species, types, moves, abilities, natures, items, zones, wild groups, quests, ribbons, trainers | `res://pokemon/`, `res://types/`, `res://moves/`, `res://abilities/`, `res://natures/`, `res://items/`, `res://zones/`, `res://encounters/`, `res://quests/`, `res://ribbons/`, `res://trainers/` | one `<id>.tres` each, `id` Studio's dbSymbol |
 | Their words, every language | `res://locale/data.csv` | a translation file Godot imports (`data.<lang>.translation`) |
-| Species' pictures, item icons, ribbons | `res://graphics/` (Studio's sub-folders kept) | PNG, as Studio has them |
+| Species' pictures, item icons, ribbons, trainers' pictures | `res://graphics/` (Studio's sub-folders kept) | PNG, as Studio has them |
+| Trainers' musics | `res://audio/music/` | as Studio has them |
 | Cries | `res://audio/cries/` | as Studio has them |
 | Maps | `res://maps/<dbSymbol>.tscn` | `WgMap` scenes |
 | The maps' tiles | `res://maps/studio_tiles.tres`, `res://maps/tiles/` | one TileSet for every map; 16 px textures |
@@ -81,6 +82,7 @@ Rules:
 |---|---|
 | species, types, moves, abilities, natures, items, zones, encounter tables (`WgEncounterTable`), quests | `Data/Studio/<kind>/`; each text a key (`item.potion.name`) with its words in `data.csv` |
 | ribbons | Studio's own list of ribbons, named by its text files, pictures from `graphics/interface/ribbons/` |
+| trainers (`WgTrainer`) | `Data/Studio/trainers/`: party, bag, AI level, base money, two at a time (`vsType` 2); name, class, won and lost texts as keys (`trainer.trainer_10.name`, `trainer_class.scout.name`); picture and artworks from `graphics/battlers/`, bar and mugshot from `graphics/battlebacks/vs_bar/`, musics from `audio/bgm/`. Studio's scripts name a trainer by its number: `trainer_<number>`; a trainer whose `dbSymbol` is not that is a problem the import prints |
 | `res://pokemon/index.json` | the species' index the engine reads |
 | `config/pokemon.json` | highest level, effort limits (when Studio's settings give a highest level) |
 | `config/bag.json` | Studio's pockets in its order, its item limit, the compact info, the battle pockets |
@@ -193,7 +195,7 @@ So: change a map, a resource or a look in Godot only if you will not import it a
 When the Godot project is itself a Studio project (Studio's folders and `project.godot` side by side), the layer installs as the engine starts and gives it, while it runs, what the data command would have written:
 
 - **Configs** from `Data/configs/*.json`, each the source of an engine config: `display`, `language`, `save`, `options`, `dialogue`, `bag`, `boxes`, `title`, `pokemon`, `party`, `summary`, `look`, `quest_banner`, `pokedex`, `audio`, `berries`, `daytime`, `battle`, `movement` (see [Configure the engine](Configure-the-engine)).
-- **Data** from `Data/Studio/`: items, quests, species, types, moves, abilities, natures, ribbons, Pokédexes, wild groups, zones, read when first asked for.
+- **Data** from `Data/Studio/`: items, quests, species, types, moves, abilities, natures, ribbons, Pokédexes, wild groups, zones, trainers, read when first asked for.
 - **Texts** from `Data/Text/Dialogs/*.csv`, in the language shown; `{text:file:line}` in any text says line `line` of file `file`; Studio's text codes (`[VAR PKNICK(0000)]`, `[WAIT n]`…) become the engine's. Most of the engine's `wg.*` keys are said with Studio's own lines; the others are the game's to give.
 - **Keys** added to the input map, as above. Studio's gender switch (switch 1) is the trainer's gender.
 - **The script context**: *wildgrass/events/script_context* is set to Studio's, unless the game set its own.
