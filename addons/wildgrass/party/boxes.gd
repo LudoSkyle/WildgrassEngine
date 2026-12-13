@@ -19,6 +19,9 @@ signal changed
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _PokemonMaker := preload("res://addons/wildgrass/party/pokemon_maker.gd")
+## How long a frame makes Pokémon of the boxes about to show (`advance()`):
+## thirty of them took 2 to 10 ms, too much for the frame a box changes.
+const PREPARE_BUDGET_USEC := 2_000
 
 @warning_ignore("shadowed_global_identifier") var log: _Log
 ## Gets the current box's index (the `boxes` config's `current_value`).
@@ -27,13 +30,22 @@ var story: WgStoryService
 var texts: WgTextsService
 ## Orders the boxes sorted: by the Pokédex shown.
 var pokedex: WgPokedexService
-## The box stored to first; it follows where the last Pokémon went.
+## The box stored to first; it follows where the last Pokémon went. Set,
+## its Pokémon and those of the boxes beside it are made and their icons
+## asked for (`fetch`) the next frames (`advance()`).
 var current := 0:
 	set(value):
 		current = value
 		_write_current()
+		_prepare_shown()
+## Asks for a file in Godot's threads (`Wildgrass.data.fetch()`): the
+## icons of the Pokémon stored and of the boxes about to show. None: they
+## are read as they show, and nothing is made before.
+var fetch := Callable()
 ## The battle box shown last.
 var current_battle := 0
+## How long a frame makes Pokémon about to show; -1: one a frame.
+var prepare_budget_usec := PREPARE_BUDGET_USEC
 
 var _config: _ConfigRegistry
 var _maker: _PokemonMaker
@@ -45,6 +57,8 @@ var _boxes: Array[Dictionary] = []
 var _count := -1
 ## Each battle box's slots, as a box's; only those used so far.
 var _battles: Array[Array] = []
+## The places `(box, slot)` whose Pokémon are made the next frames.
+var _preparing: Array[Vector2i] = []
 
 
 func _init(logger: _Log, config_registry: _ConfigRegistry, maker: _PokemonMaker) -> void:
@@ -113,6 +127,21 @@ func set_wallpaper(box: int, chosen: int) -> bool:
 	_boxes[box]["wallpaper"] = chosen
 	changed.emit()
 	return true
+
+
+## Makes, a frame's budget at a time, the Pokémon of the current box and
+## of the boxes either side of it, and asks for their icons: on the PC's
+## screen, a box shown or browsed to is there at once. The engine calls it
+## each frame.
+func advance() -> void:
+	var began := Time.get_ticks_usec()
+	while not _preparing.is_empty():
+		var place: Vector2i = _preparing.pop_front()
+		var pokemon := at(place.x, place.y)
+		if pokemon != null:
+			pokemon.fetch_picture(&"icon", fetch)
+		if Time.get_ticks_usec() - began >= prepare_budget_usec:
+			return
 
 
 ## The Pokémon in `box` at `slot`, made the first time; null if none.
@@ -450,11 +479,30 @@ func _first_wallpaper(box: int) -> int:
 	return box % config().wallpapers + 1
 
 
-## Healed if the config says so, and bound.
+## Lists the places of the current box and of the boxes either side of
+## it for `advance()`, in place of those listed before.
+func _prepare_shown() -> void:
+	_preparing.clear()
+	if not fetch.is_valid():
+		return
+	var listed: Array[int] = []
+	for beside: int in [0, 1, -1]:
+		var box := wrapi(current + beside, 0, count())
+		if box >= _boxes.size() or listed.has(box):
+			continue
+		listed.append(box)
+		var slots: Array = _boxes[box]["slots"]
+		for slot in slots.size():
+			if slots[slot] != null:
+				_preparing.append(Vector2i(box, slot))
+
+
+## Healed if the config says so, bound, and its icon asked for.
 func _keep(pokemon: WgPokemon) -> void:
 	if config().heal_stored:
 		pokemon.heal()
 	_maker.bind(pokemon)
+	pokemon.fetch_picture(&"icon", fetch)
 
 
 ## The Pokémon of `box`, made, in order of their places.

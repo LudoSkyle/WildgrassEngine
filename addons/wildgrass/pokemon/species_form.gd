@@ -56,6 +56,9 @@ const KINDS: Array[StringName] = [
 ## Called with the path of a picture or a cry that is missing.
 var on_missing := Callable()
 
+## The pictures asked of a fetcher and not given yet, by key.
+var _fetching: Dictionary[StringName, bool] = {}
+
 
 ## The moves it learns by level at `level` exactly, in its order (feature
 ## 29).
@@ -91,19 +94,27 @@ func learns_by_tm(move: StringName) -> bool:
 ## `_shiny`, else the plain one; null if none. A path is loaded the first
 ## time it shows.
 func picture(kind: StringName, shiny := false, female := false) -> Texture2D:
-	var names: Array[StringName] = []
-	if shiny and female:
-		names.append(StringName("%s_shiny_female" % kind))
-	if shiny:
-		names.append(StringName("%s_shiny" % kind))
-	if female:
-		names.append(StringName("%s_female" % kind))
-	names.append(kind)
-	for key in names:
+	for key in _picture_keys(kind, shiny, female):
 		var found := _loaded(key) as Texture2D
 		if found != null:
 			return found
 	return null
+
+
+## Asks `fetcher` (`Wildgrass.data.fetch()`: a path and what to call with
+## the file read) for the picture `picture()` would show, so that it is
+## there when it does: unless it is loaded, asked already, or not a path.
+func fetch_picture(kind: StringName, shiny: bool, female: bool, fetcher: Callable) -> void:
+	for key in _picture_keys(kind, shiny, female):
+		if not pictures.has(key):
+			continue
+		var held: Variant = pictures[key]
+		if held is Resource or _fetching.has(key) or not fetcher.is_valid():
+			return
+		var path := str(held)
+		if fetcher.call(path, _fetched.bind(key, path)):
+			_fetching[key] = true
+		return
 
 
 ## True if a picture of `kind` is given and there: a texture, or a file
@@ -140,6 +151,27 @@ func _loaded(key: StringName) -> Resource:
 		return null
 	pictures[key] = found
 	return found
+
+
+## The keys `picture()` looks for, in order: with `_shiny_female`,
+## `_shiny`, `_female` as asked, then plain.
+func _picture_keys(kind: StringName, shiny: bool, female: bool) -> Array[StringName]:
+	var names: Array[StringName] = []
+	if shiny and female:
+		names.append(StringName("%s_shiny_female" % kind))
+	if shiny:
+		names.append(StringName("%s_shiny" % kind))
+	if female:
+		names.append(StringName("%s_female" % kind))
+	names.append(kind)
+	return names
+
+
+## Keeps a picture fetched, unless its key holds something else now.
+func _fetched(read: Resource, key: StringName, path: String) -> void:
+	_fetching.erase(key)
+	if str(pictures.get(key, "")) == path:
+		pictures[key] = read
 
 
 static func _load(path: String) -> Resource:

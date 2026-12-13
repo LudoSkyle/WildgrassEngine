@@ -14,6 +14,7 @@ The `boxes` screen (`WgBoxesScreen`) shows a box of `Wildgrass.boxes` (see [Stor
 - **The item view**, the `switch_view` key going to it and back: the icons dim; confirm lifts the item of the Pokémon under the cursor, the next gives it to the Pokémon there, swapped with its own. A Pokémon without an item, an egg or an empty place buzzes. The view stays while Pokémon are marked or something is moved.
 - **The box's choices** (confirm on its name): Name (the `naming` screen, 12 letters; a name left as shown stays the box's own key, said in the language played), Wallpaper (left and right show them, confirm keeps one, cancel puts back the old), Add box (after the last, then shown), Sort this box, Sort all boxes, Remove box (an empty box, never the last). A Pokémon being moved is put back first, the marks cleared.
 - A Pokémon put back in the party (`Wildgrass.party.put()`) is not obtained again: the Pokédex and the quests counted it when it came.
+- **Icons are read ahead**, in Godot's threads: the party's as a game loads or a Pokémon joins it, a stored Pokémon's, and those of the current box and of the boxes either side of it, made a few each frame after the box changes. The screen opens and changes box within a frame, the first time too.
 
 ## Where things go
 

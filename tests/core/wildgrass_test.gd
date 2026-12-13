@@ -793,3 +793,13 @@ static func _in_module(path: String, modules: Array[String]) -> bool:
 		if path.begins_with(folder):
 			return true
 	return false
+
+
+func test_the_party_and_the_boxes_ask_the_data_for_icons_and_the_boxes_prepare_each_frame() -> void:
+	var engine := _start_engine()
+	assert_bool(engine.party.fetch == Callable(engine.data, &"fetch")).is_true()
+	assert_bool(engine.boxes.fetch == Callable(engine.data, &"fetch")).is_true()
+	add_child(engine)
+	engine.boxes._preparing.append(Vector2i(0, 0))
+	await await_idle_frame()
+	assert_array(engine.boxes._preparing).is_empty()
