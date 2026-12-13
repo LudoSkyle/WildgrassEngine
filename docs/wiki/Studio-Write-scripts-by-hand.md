@@ -88,6 +88,7 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 | `moveto(x, y)` | put on that cell at once |
 | `move_random_within_zone(lx, rx, ty, dy)`, `move_random_within_systemtag(tag)` | a step at random within columns `lx`–`rx` and rows `ty`–`dy`, or onto cells of that system tag |
 | `find_path({"to": [x, y]})`, `stop_path()` | finds its way to a cell (or a character) and walks it; `radius`, `tries`, `running` as options |
+| `look_to(target)` | turns toward event `target` of the map shown, or toward a character, along the longer gap |
 | `animate_from_charset(lines, duration, options)`, `cancel_charset_animation()`, `wait_charset_animation()` | plays rows of its sheet (0 down, 1 left, 2 right, 3 up) over `duration` ticks (60 a second); options `reverse`, `repeat`, `last_frame_delay`, `reset_at_end` |
 | `emotion(type, wait := 34, params := {})` | an emotion over it (`res://particles/<type>.tres`) |
 | `set_follower(other)`, `reset_follower()` | `other` follows it a step behind; its followers let go |
@@ -140,6 +141,8 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `cry_pokemon(id, options := {})` | its cry; `volume`, `tempo`, `form` |
 | `call_party_menu(id_var := 43, shown := null, mode := &"map", extend_data := null)` | the party screen: `&"map"` chooses one into variable `id_var`; `&"select"` chooses a team into `game_temp` |
 | `start_pc()` | the PC's box screen (see [Use the PC](Use-the-PC)), its sounds `pcStart` and `pcShutdown`; `await` it to wait until it closes |
+| `open_pokemon_storage_system()` | the same screen without `pcStart` (`GamePlay.open_pokemon_storage_system`) |
+| `storage.any_pokemon_alive()` | a Pokémon of the boxes or the battle boxes can fight (`$storage.any_pokemon_alive?`) |
 | `actors.at(i)`, `actors.size()`, `actors.empty()`, `actors.all()`, `actors.any(test)`, `actors.find(test)`, `actors.index(test)`, `actors.count(test)` | the party, each Pokémon as Studio sees it |
 | on such a Pokémon: `id`, `db_symbol`, `form`, `level`, `loyalty`, `shiny`, `hp`, `max_hp`, `name`, `given_name`, `egg()`, `dead()`, `cure()` | its number, species, values; true while an egg, while it cannot fight; its status ended |
 | on such a Pokémon: `skills_set`, each move `null` or with `pp` and `ppmax` | its moves; `pp` set stays between 0 and `ppmax` |

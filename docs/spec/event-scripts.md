@@ -786,3 +786,20 @@ Tests: `tests/studio/script_context_characters_test.gd::test_a_character_s_opaci
 Why: the reference's scripts hide a Pokémon's event once it is caught or
 beaten; its page's opacity comes back when the event is refreshed.
 
+### SCR-068 In a Studio project, a character looks to an event by its number, or to a character
+
+`look_to(target)` turns it along the longer gap to event `target` of the
+map shown, or to a character; up or down when the gaps are equal. An
+event it does not find, nothing.
+
+- **Given** the player at (5, 6), event 5 at (9, 5), event 6 at (1, 7)
+  and event 4 at (2, 3), **when** `gp.look_to(5)`, **then** it faces
+  right; **when** `gp.look_to(6)`, **then** left; **when**
+  `gp.look_to(get_character(4))`, **then** up; **when** `gp.look_to(9)`
+  or `gp.look_to(nil)`, **then** still up.
+
+Tests: `tests/studio/script_context_characters_test.gd::test_a_character_looks_to_an_event_by_its_number_or_itself_along_the_longer_gap`
+
+Why: Better than the reference: it looks only for an event's number, so
+a script giving it an event, as the sample's common event 3 does, turns
+nobody; the engine turns toward that event.

@@ -418,6 +418,25 @@ func find_path(options: Dictionary) -> void:
 	events.walk_path(walker, target, walking)
 
 
+## Turns toward event `target` of the map shown, or toward a character
+## (`look_to`): along the longer gap, up or down when they are equal. An
+## event it does not find, nothing.
+func look_to(target: Variant) -> void:
+	var events: WgEventsService = _events.get_ref()
+	var other: WgWalker = _walker_of(target)
+	# Better than the reference: it looks only for an event's number, so a
+	# script giving it an event turns nobody.
+	if other == null and target is int and int(target) > 0 and events != null:
+		other = events.character(int(target), null)
+	if other == null:
+		return
+	var gap := other.cell - walker.cell
+	if absi(gap.x) <= absi(gap.y):
+		walker.turn(Vector2i.UP if gap.y < 0 else Vector2i.DOWN)
+	else:
+		walker.turn(Vector2i.LEFT if gap.x < 0 else Vector2i.RIGHT)
+
+
 func stop_path() -> void:
 	var events: WgEventsService = _events.get_ref()
 	if events != null:

@@ -81,6 +81,8 @@ func build_command(command: Dictionary) -> WgEventCommand:
 			return WgEventBreak.new()
 		115:
 			return WgEventExit.new()
+		354:
+			return WgEventReturnToTitle.new()
 		116:
 			return WgEventErase.new()
 		117:

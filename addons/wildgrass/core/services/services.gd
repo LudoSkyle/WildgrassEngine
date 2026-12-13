@@ -220,6 +220,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 		[paths, log, config, screens, story, maps, dialogue, save, options, texts]
 	)
 	title.audio = audio
+	events.title = title
 	# Before a game's own handlers: a new game may shut the menu itself.
 	hooks.add(&"new_game", &"wildgrass_menu", menu.unlock.unbind(1))
 	hooks.add(&"game_loaded", &"wildgrass_menu", menu.unlock.unbind(1))

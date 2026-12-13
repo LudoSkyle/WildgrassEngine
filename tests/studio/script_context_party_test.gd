@@ -780,3 +780,23 @@ func _gifts() -> Array[String]:
 		func(id: StringName, count: int) -> void: gifts.append("%s %d" % [id, count])
 	)
 	return gifts
+
+
+func test_the_pc_holds_a_pokemon_able_to_fight_as_studio_s_scripts_ask_battle_boxes_too() -> void:
+	_party_data()
+	var boxes := _world.party.boxes
+	boxes.config().battle_boxes = 1
+	var asks := func() -> bool: return _world.holds("storage.any_pokemon_alive()", null)
+	assert_bool(asks.call()).is_false()
+	var fainted := _world.pokemon.make(&"pikachu", 10)
+	boxes.put(0, 0, fainted)
+	fainted.hp = 0
+	var egg := _world.pokemon.make(&"eevee", 1)
+	egg.steps_left = 100
+	boxes.put(1, 3, egg)
+	assert_bool(asks.call()).is_false()
+	boxes.battle_put(0, 2, _world.pokemon.make(&"eevee", 5))
+	assert_bool(asks.call()).is_true()
+	boxes.battle_take(0, 2)
+	fainted.hp = 1
+	assert_bool(asks.call()).is_true()

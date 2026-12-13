@@ -5,6 +5,7 @@ const MapBuilder := preload("res://tests/support/map_builder.gd")
 const RecordingScreen := preload("res://tests/support/recording_screen.gd")
 const RecordingTransition := preload("res://tests/support/recording_transition.gd")
 const TitleOnTheWeb := preload("res://tests/support/title_on_the_web.gd")
+const EventRun := preload("res://addons/wildgrass/events/event_run.gd")
 
 var _world: World
 var _player: WgWalker
@@ -491,3 +492,35 @@ func test_back_is_refused_while_the_map_changes() -> void:
 	assert_bool(_world.title.back()).is_false()
 	assert_str(_world.maps.current_id).is_equal("home")
 	_world.maps.is_changing = false
+
+
+func test_a_list_going_back_to_the_title_ends_there_and_the_title_shows() -> void:
+	await _saved_game()
+	var after := WgEventSetSwitches.new()
+	after.first = 4
+	after.last = 4
+	var run := EventRun.new(_world.events)
+	run.setup([WgEventReturnToTitle.new(), after] as Array[WgEventCommand], null)
+	run.advance(0.1)
+	assert_bool(run.is_running()).is_false()
+	assert_bool(_world.story.has(&"switch_4")).is_false()
+	assert_object(_world.maps.current).is_null()
+	assert_array(_open_names()).is_equal([&"title"])
+
+
+func test_with_no_title_a_list_going_back_to_it_ends_and_says_so() -> void:
+	await _saved_game()
+	_world.events.title = null
+	var run := EventRun.new(_world.events)
+	run.setup([WgEventReturnToTitle.new()] as Array[WgEventCommand], null)
+	run.advance(0.1)
+	assert_bool(run.is_running()).is_false()
+	assert_object(_world.maps.current).is_not_null()
+	(
+		assert_array(
+			_world.logged.filter(
+				func(line: String) -> bool: return line.ends_with("back to the title (no title)")
+			)
+		)
+		. has_size(1)
+	)

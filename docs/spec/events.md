@@ -908,3 +908,21 @@ Tests: `tests/screen/animated_picture_test.gd::test_a_still_picture_shown_over_a
 
 Why: the reference keeps the animation's player and goes on drawing its
 frames over the still picture.
+
+### EVT-085 A list going back to the title ends there, and the title shows
+
+Return to Title Screen (`WgEventReturnToTitle`) ends its list, then the
+game goes back to its title (MNU-050). Without a title, it is reported
+unsupported and the list still ends.
+
+- **Given** a game and a list going back to the title then turning
+  switch 4 on, **when** it runs, **then** the list ended, switch 4 off,
+  no map, the title alone.
+- **Given** no title, **when** it runs, **then** the list ended, the map
+  stays, reported once.
+
+Tests: `tests/title/title_test.gd::test_a_list_going_back_to_the_title_ends_there_and_the_title_shows`,
+`tests/title/title_test.gd::test_with_no_title_a_list_going_back_to_it_ends_and_says_so`
+
+Why: the reference's command stops its interpreter, and the map's scene
+then goes to the title.

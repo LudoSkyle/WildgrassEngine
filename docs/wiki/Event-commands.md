@@ -67,6 +67,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `WgEventLabel` | `label` | a place to jump to |
 | `WgEventJump` | `label` | goes on from the first `WgEventLabel` of that name; none: goes on |
 | `WgEventExit` | | ends the list |
+| `WgEventReturnToTitle` | | ends the list, then the game goes back to its title (`Wildgrass.title.back()`) |
 | `WgEventErase` | | removes the running event until its map is built again; ends the frame |
 | `WgEventCallCommon` | `common_event` (a number) | runs that common event's list, then goes on (see [Add a common event](Add-a-common-event)) |
 | `WgEventWait` | `seconds` (0) | waits; the player stays held |

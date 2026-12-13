@@ -23,7 +23,13 @@ Two steps are left, one PR each, in this order:
   maps](../spec/studio-maps.md) SMP-024 and SMP-035). Studio's switch 34, a
   wild Pokémon that fled, waits for `foe_fled`.
 - **The sample's battle scripts** written by hand (feature 22b).
-- **Common event 3's Nuzlocke branch** (the PC).
+- **Common event 3's Nuzlocke branch**: built, stated in the spec
+  ([Events](../spec/events.md) EVT-085, [The PC](../spec/pc.md) PCS-043,
+  [Studio](../spec/studio.md) STU-103 and STU-104, [Event
+  scripts](../spec/event-scripts.md) SCR-068, [Studio's
+  maps](../spec/studio-maps.md) SMP-037). An event found by its Studio
+  name (the branch's `§ Computer`) is not: the import keeps no names, and
+  the sample has no such event.
 - **The sample**:
   - John, Lucie and Robin see the player, walk up and fight; losing sends
     the player back to the centre;

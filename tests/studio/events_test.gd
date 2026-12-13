@@ -964,3 +964,7 @@ func test_the_sheets_and_sounds_routes_name_are_listed_to_be_copied() -> void:
 		["walker_a", "walker_b", "walker_c"]
 	)
 	assert_array(StudioEvents.effects_of([[command(209, [0, graphic])]])).is_equal(["door"])
+
+
+func test_back_to_the_title_is_the_engine_s_command() -> void:
+	assert_object(_built(354, [])).is_instanceof(WgEventReturnToTitle)
