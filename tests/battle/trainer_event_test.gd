@@ -297,6 +297,25 @@ func test_its_branches_read_how_its_own_battle_ended_none_if_not_played() -> voi
 	assert_array(peek.seen).is_equal([[true, false], [false, false]])
 
 
+func test_its_branches_read_its_own_wild_battle_s_result_too() -> void:
+	_world.encounters.start = _world.battles.start_wild
+	_world.encounters.pending = {"species": &"flamon", "level": 2, "nature": &"hardy"}
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	var won := WgEventIf.new()
+	won.kind = WgEventIf.Kind.BATTLE_RESULT
+	won.results.assign([&"won"])
+	var peek := Peek.new()
+	var running := _list(WgEventWildBattle.new(), peek)
+	# Then a wild battle with no Pokémon met: none played, no branch.
+	running.list.append_array([WgEventWildBattle.new(), peek])
+	peek.look = func() -> Array: return [won.holds(running), running.battle_result]
+	assert_bool(await _play(running)).is_true()
+	assert_array(peek.seen).is_equal([[true, &"won"], [false, &""]])
+	# Another's battle, ended after: not its own.
+	_world.battles.ended.emit(&"lost")
+	assert_str(running.battle_result).is_empty()
+
+
 ## Records what `look` answers when the list reaches it.
 class Peek:
 	extends WgEventCommand

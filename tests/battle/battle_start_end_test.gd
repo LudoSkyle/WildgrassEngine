@@ -504,6 +504,18 @@ func test_no_result_flags_leave_the_story_as_it_is() -> void:
 	assert_bool(_world.story.has(&"switch_37")).is_true()
 
 
+func test_a_battle_its_screen_never_showed_turns_no_flag_and_ends_nothing() -> void:
+	_world.battles.config().result_flags.assign({"won": "switch_37", "lost": "switch_36"})
+	_world.screens.register(&"battle", _world.sandbox.root + "missing.tscn")
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.story.set_flag(&"switch_37")
+	var ended: Array[StringName] = []
+	_world.battles.ended.connect(func(how: StringName) -> void: ended.append(how))
+	assert_str(await _world.play(_world.wild(_world.make(&"flamon", [&"tackle"], 5)))).is_empty()
+	assert_bool(_world.story.has(&"switch_37")).is_true()
+	assert_array(ended).is_empty()
+
+
 func test_the_no_escape_flag_keeps_the_player_from_running_and_is_cleared() -> void:
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_world.battles.config().no_escape_flag = "switch_41"
