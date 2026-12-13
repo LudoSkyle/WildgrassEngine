@@ -13,6 +13,7 @@ extends RefCounted
 const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
 const _ScreenIntro := preload("res://addons/wildgrass/battle/battle_screen_intro.gd")
 const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
+const _ScreenScript := preload("res://addons/wildgrass/battle/battle_screen_script.gd")
 
 ## The screen, as the reference's.
 const SCREEN := Vector2(320, 240)
@@ -138,8 +139,13 @@ static func positions(count: int) -> Array[float]:
 
 ## Plays the trainers' move `what`, all together: `in`, the small artworks
 ## sliding in, then the big ones shown; `out`, the big ones aside then
-## gone, the VS fading; `back`, the big ones coming back.
+## gone, the VS fading; `back`, the big ones coming back. `speak` and
+## `spoken` (step 11): the first's picture comes in to speak and goes
+## (`battle_screen_script.gd`).
 static func move(screen: WgBattleScreen, what: StringName) -> void:
+	if what in [&"speak", &"spoken"]:
+		await _ScreenScript.speak(screen, _sprite(screen, 0), what == &"speak")
+		return
 	if not _ScreenIntro.on_vs(screen.battle):
 		await _move_first_games(screen, what)
 		return

@@ -92,6 +92,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `weather` | the weather at the start: `rain`, `sunny`, `sandstorm`, `hail` | none |
 | `double` | two against two: the first two able of each side come out (`start_wild` sets it for an encounter with another) | `false` |
 | `caught_count`, `caught` | species caught; `func(species) -> bool` | `0`, none |
+| `battle_script` | the battle's own script (`WgBattleScript`, below) | none |
 
 `WgBattleSetup.wild(party, foes)` fills `sides`. `Wildgrass.battles.experience_rules(setup)` and `catch_rules_of(setup, found)` fill the rest from the configs, the bag and the Pokédex, as `start_wild` does.
 
@@ -127,6 +128,8 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | `can_mega_evolve(battler)`, `mega_used` | it may Mega Evolve this turn; the trainers who did (`player`, `ally`, `foe0`…) |
 | `turn`, `prize`, `flee_tries`, `sides`, `leveled`, `caught`, `caught_ball` | its state: the turn, money won, run tries, battlers, Pokémon that levelled, the foe caught and its ball |
 | `weather`, `terrain`, `side_effects`, `field_effects` | effects on the field |
+| `blows` | the blows of the move being played: `{target, critical, effectiveness}` each (what a battle's script reads after an attack) |
+| `scripted(moment, values)` | calls the battle's script's `moment`, given the battle then `values`; nothing once it is over |
 | `say(key, values, about)`, `hurt(battler, amount)`, `damage(…)`, `cure(battler, told)`, `struggle()`, `use_move(…)`, `each_effects(battlers)` | what procedures and effects use |
 | `write_back_party()` | writes the battle's HP, status, PP and items back now |
 | `setup`, `config`, `events`, `switch_requests` | its setup, the `battle` config, the events not yet taken, switches asked |
@@ -145,17 +148,69 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 
 | `kind` | When |
 |---|---|
-| `message` | words to show |
+| `message` | words to show (`what` `held`: they wait for Confirm) |
 | `send_out`, `recall` | a Pokémon comes out (`values` its `position`), is called back |
 | `hp`, `faint` | HP changes, a Pokémon faints |
 | `stat`, `status` | a stage changes; a status is given, or cured (`what` empty) |
 | `experience`, `level`, `learn` | experience gained; a level (`values`: stats `before` and `after`); a move to learn with four known |
 | `throw`, `caught` | a ball (`values`: `shakes`, `caught`, `critical`, `blocked`); the foe caught |
-| `trainer` | the trainer's picture (`what`: `in` as the battle starts, `out` before its first Pokémon, `back` at the end); no `battler` |
+| `trainer` | the trainer's picture (`what`: `in` as the battle starts, `out` before its first Pokémon, `back` at the end; `speak` and `spoken`, a battle's script's trainer coming in to speak and going); no `battler` |
+| `ambience`, `music`, `wait` | a battle's script's: an ambience (`what`, `values` its `volume` and `pitch`; `what` empty: it fades out over `values`' `seconds`); the battle's music goes on at `values`' `pitch`; the screen waits `values`' `seconds` |
 | `ability`, `item` | an ability's or a held item's banner |
 | `form` | a Pokémon changes form (Schooling) |
 
 `WgBattleEvent.message(key, values, battler)` and `WgBattleEvent.of(kind, battler)` make one, for an effect that writes its own.
+
+## A battle's own script
+
+A trainer who talks while it fights, the crowd cheering the player: extend `WgBattleScript` and give it to the battle, `start_trainer(id, {"battle_script": MyScript.new()})` or `setup.battle_script`. The battle calls its moments; each is empty unless you write it:
+
+| Moment | When |
+|---|---|
+| `prepare(battle)` | as the battle starts, before anything is said: add its effects there |
+| `before_sending(battle)` | once the trainer has challenged the player, its picture still there, before the first Pokémon come out |
+| `on_begin(battle)` | once every first Pokémon is out, before the first choice |
+| `after_attack(battle, user, move)` | after each Pokémon's move, used or failed, `user` fainted or not, before the battle may end; its blows in `battle.blows` |
+| `on_turn_end(battle)` | at each turn's end, after its effects, before the foe's fainted Pokémon are replaced |
+
+None is called once the battle is over. What a moment shows, it adds as events, which the screen plays in their turn:
+
+| Call | Shows |
+|---|---|
+| `speak(battle, keys, values)` | the foe's first trainer slides in from the right, the bars going; each line waits for Confirm; it slides back out |
+| `say_held(battle, keys, values)` | lines waiting for Confirm, nothing moving |
+| `play_ambience(battle, name, volume, pitch)`, `fade_ambience(battle, seconds)` | an ambience of the `ambience` folder, and its fading |
+| `music_pitch(battle, pitch)` | the battle's music goes on at `pitch`, from where it is |
+| `wait(battle, seconds)` | the screen waits |
+
+```gdscript
+extends WgBattleScript
+
+const Cheering := preload("res://battle/cheering.gd")
+
+var _spoken := false
+
+
+func prepare(battle: WgBattle) -> void:
+	# The crowd doubles the player's stats (an effect on the player's side).
+	battle.side_effects[0].append(Cheering.new())
+
+
+func on_begin(battle: WgBattle) -> void:
+	speak(battle, ["arena.master.first"])
+
+
+func after_attack(battle: WgBattle, user: WgBattler, _move: WgMove) -> void:
+	if _spoken or user.side != 0 or not user.is_alive():
+		return
+	for blow: Dictionary in battle.blows:
+		if blow["effectiveness"] >= 2.0:
+			_spoken = true
+			speak(battle, ["arena.master.well_aimed"])
+			return
+```
+
+A script's state lives in its own fields: give each battle a new one. It changes the battle as an effect does; its draws, if any, are its own, the battle's four left alone.
 
 ## `WgBattler`
 

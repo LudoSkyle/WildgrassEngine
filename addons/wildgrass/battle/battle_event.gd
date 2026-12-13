@@ -12,8 +12,14 @@ extends RefCounted
 ## `shakes`, and `caught`, `critical`, `blocked`), `caught` (the foe caught,
 ## step 4); `ability` and `item` (`what` the ability or item: its banner,
 ## step 6); `trainer` (`what`: `in` as the battle starts, `out` before its
-## first Pokémon, `back` at the end: its picture, step 7c); `moved` (a move
-## went through, its user: the bars go, step 8).
+## first Pokémon, `back` at the end: its picture, step 7c; `speak` and
+## `spoken`, a battle's script's trainer coming in to say its lines and
+## going, step 11); `moved` (a move went through, its user: the bars go,
+## step 8). A battle's script's (step 11): a message of `what` `held`
+## waits for Confirm; `ambience` (`what` the sound, `values` its `volume`
+## and `pitch`; none: it fades out over `values`' `seconds`), `music` (the
+## battle's music goes on at `values`' `pitch`), `wait` (`values`'
+## `seconds`).
 var kind: StringName = &"message"
 ## The battler concerned; null for a message about none.
 var battler: WgBattler

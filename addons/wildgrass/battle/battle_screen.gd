@@ -39,6 +39,7 @@ const _ScreenLastItem := preload("res://addons/wildgrass/battle/battle_screen_la
 const _ScreenIntro := preload("res://addons/wildgrass/battle/battle_screen_intro.gd")
 const _ScreenPictures := preload("res://addons/wildgrass/battle/battle_screen_pictures.gd")
 const _ScreenMega := preload("res://addons/wildgrass/battle/battle_screen_mega.gd")
+const _ScreenScript := preload("res://addons/wildgrass/battle/battle_screen_script.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const BLINKS := 3
@@ -414,7 +415,7 @@ func _play(events: Array[WgBattleEvent]) -> void:
 					at += 1
 					await _ScreenIntro.together(self, jobs)
 				else:
-					await say(str(words[0]))
+					await say(str(words[0]), event.what == &"held")
 			&"send_out":
 				var next: WgBattleEvent = events[at] if at < events.size() else null
 				if _ScreenIntro.sent_with_words(events, at - 1):
@@ -465,6 +466,8 @@ func _play(events: Array[WgBattleEvent]) -> void:
 					await _ScreenTrainer.move(self, event.what)
 			&"moved":
 				_ScreenBars.moved(self)
+			&"ambience", &"music", &"wait":
+				await _ScreenScript.play(self, event)
 
 
 ## A run of experience from `start` (its gains said, its experience, levels
@@ -490,9 +493,10 @@ func _words_at(events: Array[WgBattleEvent], at: int) -> Array:
 ## Writes `text` in the box at the player's message speed, holding at its
 ## `[pause=seconds]`, as a message box does (the engine's and the game's
 ## other tags are taken out); it goes on at Confirm, or by itself after the
-## `battle` config's `message_seconds`. Confirm while it is written writes
-## it all.
-func say(text: String) -> void:
+## `battle` config's `message_seconds`; `held` (a battle's script's, step
+## 11), only at Confirm, the prompt shown. Confirm while it is written
+## writes it all.
+func say(text: String, held := false) -> void:
 	var split := _MessageTags.split(text, dialogue.tag_names() if dialogue != null else [], [])
 	text = split["text"]
 	said.emit(text)
@@ -516,7 +520,8 @@ func say(text: String) -> void:
 	while true:
 		if shown != null:
 			shown.visible_characters = -1 if written >= total else int(written)
-		if written >= total and (_confirmed or waited >= lasts):
+		_node(prompt).visible = held and written >= total
+		if written >= total and (_confirmed or (waited >= lasts and not held)):
 			break
 		var seconds: float = await _await(ticked, 0.0)
 		if _freed:
@@ -527,6 +532,7 @@ func say(text: String) -> void:
 		else:
 			waited += seconds
 	phase = &"playing"
+	_node(prompt).visible = false
 	if _box_goes():
 		_show_box(false)
 

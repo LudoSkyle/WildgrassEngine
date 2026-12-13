@@ -78,13 +78,17 @@ static func first_able(battle: WgBattle, side: int, position: int) -> WgBattler:
 
 
 ## Before its first Pokémon comes: its picture in, "You are challenged by
-## {title} {name}!", its picture out; two trainers (step 8), "You are
-## challenged by {title} {name} and {other_title} {other_name}!".
+## {title} {name}!", the battle's script's `before_sending` (step 11), its
+## picture out; two trainers (step 8), "You are challenged by {title}
+## {name} and {other_title} {other_name}!". A wild battle: the script's
+## `before_sending` only.
 static func challenge(battle: WgBattle) -> void:
 	if not has_trainer(battle):
+		battle.scripted(&"before_sending")
 		return
 	_picture(battle, &"in")
 	battle.say(_two("wg.battle.trainer.challenge", battle), _all(battle))
+	battle.scripted(&"before_sending")
 	_picture(battle, &"out")
 
 

@@ -6,11 +6,16 @@ One step is left:
 
 | # | Step | The sample after it |
 |---|---|---|
-| 11 | **Battle scripts**: Palbolsky's script (Mega Evolution, the level cap and a trainer described by hand are built: [Battles](../spec/battles.md#mega-evolution), [Trainers](../spec/trainers.md)) | the arena's last battle |
+| 11 | **Battle scripts**: Studio's words for Palbolsky's script (Mega Evolution, the level cap, a trainer described by hand and a battle's own script are built: [Battles](../spec/battles.md#mega-evolution), [Battle scripts](../spec/battles.md#battle-scripts), [Trainers](../spec/trainers.md)) | the arena's last battle |
 
 ## Step 11: battle scripts
 
-- **Battle scripts**: Palbolsky's script and the hooks it needs.
+- **Studio's words for a battle's script**: `BattleInfo.battle_id` naming
+  the game's battle script written by hand, the import writing those to
+  write and keeping the lines they say; `BattleInfo.add_trainer`, its
+  party a list a script edits; `receive_pokemon_sequence` (the reward, its
+  PP full); the reference's `@name` shared by a list's scripts;
+  `$trainer.playing_girl`.
 - The sample: the arena's last battle (Palbolsky's) and its reward.
 
 ## Left from steps 1 to 10
@@ -50,6 +55,13 @@ One step is left:
   when its holder is grounded (Gravity, Smack Down, an Iron Ball), and a
   Flying type under Gravity or an Iron Ball too. The reference lets them
   hit both; it waits for one change of the types' factors.
+- **A speaker in a battle's message**: a battle's script's line naming
+  its speaker (`[speaker=Palbolsky]`) shows no name; the reference's
+  battle box shows it.
+- **An effect tied to a place**: an effect's stat modifier does not know
+  whose stat it is, so a battle's script doubling the player's first
+  place's stats (the reference's crowd) doubles its side's, the same in a
+  single battle.
 - **Thief's user knocked out** by a Rocky Helmet (or Rough Skin, Iron
   Barbs) takes nothing; the target keeps its item. Today Thief only asks
   whether the target can lose its item.

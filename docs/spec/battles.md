@@ -1560,6 +1560,83 @@ Even with the battle's animations off, as the reference's.
 
 Tests: `tests/battle/mega_screen_test.gd::test_a_mega_evolution_sounds_shows_its_new_picture_then_cries`
 
+## Battle scripts
+
+A game gives a battle its own script (`WgBattleScript`, the setup's and
+`start_trainer`'s `battle_script`): a trainer who talks while
+it fights, the crowd cheering the player. Its moments are the logic's:
+what it shows, it adds as events, which the screen plays in their turn.
+
+### BTL-119 A battle's script is called at the battle's moments, in order
+
+`prepare` as the battle starts, before anything is said (its effects
+added); `before_sending` once the trainer has challenged the player,
+before the first Pokémon come out; `on_begin` once every first Pokémon is
+out, before the first choice; `after_attack` after each Pokémon's move,
+used or failed, its user fainted or not, before the battle ends, the
+move's blows in `battle.blows` (`{target, critical, effectiveness}`
+each); `on_turn_end` at each turn's end, after its effects and counters,
+before the foe's fainted Pokémon are replaced; never once the battle is
+over.
+
+- **Given** a trainer's battle with a script, **when** it starts and a
+  turn is played, **then** `prepare`, the challenge, `before_sending`,
+  the first sent out, `on_begin`; the player's move, `after_attack` with
+  its user and move, the foe's, `after_attack`; then `on_turn_end`.
+- **Given** a critical, super effective blow, **then** `battle.blows`
+  holds it, critical, its effectiveness 2.
+- **Given** the foe's last Pokémon knocked out, **then** `after_attack`
+  is called, `on_turn_end` is not.
+- **Given** a wild battle, **then** `before_sending` comes before "A wild
+  … appeared!".
+- **Given** the player with no Pokémon able to fight, **when** the battle
+  starts, **then** it is over and `on_begin` is not called.
+- **Given** `start_trainer`'s `battle_script`, **then** its battle calls
+  it.
+
+Tests: `tests/battle/battle_script_test.gd::test_its_hooks_are_called_at_the_battle_s_moments_in_order`,
+`tests/battle/battle_script_test.gd::test_after_an_attack_the_move_s_blows_are_kept`,
+`tests/battle/battle_script_test.gd::test_once_the_battle_is_over_the_turn_s_end_is_not_called`,
+`tests/battle/battle_script_test.gd::test_in_a_wild_battle_before_sending_comes_first`,
+`tests/battle/battle_script_test.gd::test_a_battle_over_as_it_starts_does_not_begin`,
+`tests/battle/battle_script_screen_test.gd::test_start_trainer_gives_the_battle_its_script`
+
+### BTL-120 A script's trainer comes in to say its lines, which wait for Confirm
+
+`speak(battle, keys)`: the foe's first trainer's picture slides in from
+the right to 290 in 0.4 seconds, the bars going; each line is said and
+waits for Confirm; then the picture slides back out. `say_held(battle,
+keys)` says lines that wait, no picture moving (the trainer still on the
+field before the first Pokémon come out).
+
+- **Given** a script speaking two lines, **when** they play, **then** a
+  `trainer` event `speak`, the two lines (`what` `held`), a `trainer`
+  event `spoken`.
+- **Given** a held line on the screen, **when** the message time has
+  passed, **then** it is still shown; Confirm ends it.
+- **Given** a `speak` event, **when** it plays, **then** the trainer's
+  picture stands at 290, the bars gone; after `spoken`, off the screen.
+
+Tests: `tests/battle/battle_script_test.gd::test_a_trainer_speaks_its_lines_held_between_its_coming_and_going`,
+`tests/battle/battle_script_screen_test.gd::test_a_held_line_waits_for_confirm`,
+`tests/battle/battle_script_screen_test.gd::test_the_trainer_comes_in_to_speak_and_goes`
+
+Why: the reference's battle message waits for the player whatever it
+says; the engine's battle words go on by themselves, a script's wait.
+
+### BTL-121 A script plays an ambience and fades it, waits, and changes the music's pitch from where it is
+
+`play_ambience(battle, name, volume, pitch)`, `fade_ambience(battle,
+seconds)`, `wait(battle, seconds)` and `music_pitch(battle, pitch)`: an
+`ambience`, `wait` or `music` event each.
+
+- **Given** these events, **when** they play, **then** the ambience
+  plays, then fades over its seconds; the screen waits; the battle's
+  music plays on at its new pitch, not started again.
+
+Tests: `tests/battle/battle_script_test.gd::test_its_sounds_and_waits_are_events`,
+`tests/battle/battle_script_screen_test.gd::test_its_ambience_its_wait_and_its_music_s_pitch_play`
+
 ## The end
 
 ### BTL-072 Won once the foe has no Pokémon able to fight, lost once the player has none
