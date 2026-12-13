@@ -19,6 +19,7 @@ const _StudioSpecies := preload("res://addons/wildgrass/studio/studio_species.gd
 const _StudioEncounters := preload("res://addons/wildgrass/studio/studio_encounters.gd")
 const _StudioZones := preload("res://addons/wildgrass/studio/studio_zones.gd")
 const _StudioRibbons := preload("res://addons/wildgrass/studio/studio_ribbons.gd")
+const _StudioTrainers := preload("res://addons/wildgrass/studio/studio_trainers.gd")
 const _StudioData := preload("res://addons/wildgrass/studio/studio_data.gd")
 const _StudioDaytime := preload("res://addons/wildgrass/studio/studio_daytime.gd")
 const _StudioLookSource := preload("res://addons/wildgrass/studio/look/studio_look_source.gd")
@@ -504,6 +505,7 @@ var _species: _StudioSpecies
 var _encounters: _StudioEncounters
 var _zones: _StudioZones
 var _ribbons: _StudioRibbons
+var _trainers: _StudioTrainers
 ## Studio config file -> its data, read once.
 var _files: Dictionary[String, Dictionary] = {}
 var _translations: Array[Translation] = []
@@ -555,6 +557,7 @@ func _init(
 	_encounters = _StudioEncounters.new(paths, logger)
 	_zones = _StudioZones.new(paths, logger)
 	_ribbons = _StudioRibbons.new(paths, texts.says)
+	_trainers = _StudioTrainers.new(paths, logger)
 
 
 ## True when the project is a Studio project, as the setting says.
@@ -632,6 +635,8 @@ func install(services: WgServices) -> void:
 	services.encounters.add_source(_encounters.read, _encounters.ids)
 	services.zones.add_source(_zones.read, _zones.ids)
 	services.ribbons.add_source(_ribbons.read, _ribbons.ids)
+	if services.battles != null:
+		services.battles.trainers.add_source(_trainers.read_in_place, _trainers.ids)
 	_hold_gender(services.story, services.trainer)
 	_add_translations()
 

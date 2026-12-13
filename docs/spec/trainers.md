@@ -845,3 +845,82 @@ tie drawn; below it, the foe is drawn.
   **then** either is aimed at.
 
 Tests: `tests/battle/double_trainers_test.gd::test_from_level_5_its_mind_aims_at_the_foe_its_move_weighs_most_on`
+
+## A Studio project's trainers
+
+### TRN-070 In a Studio project, its trainers are the game's, as Studio describes them
+
+The data import writes each of Studio's trainers as the game's
+(`res://trainers/<dbSymbol>.tres`), its texts keyed, its class's words
+once for all its trainers; a project read in place gives them to the
+catalog as its source.
+
+- **Given** Studio's Gary, a scout of AI level 3 with 30 of base money
+  and two Full Heals, **when** the data is imported, **then** his
+  trainer has that mind, money and bag, his name and texts keyed
+  (`trainer.trainer_10.name`), his class `trainer_class.scout.name`, and
+  their words in each language; a text line saying nothing is no text.
+- **Given** a trainer whose `vsType` is 2, **when** it is imported,
+  **then** it fights two at a time.
+- **Given** a Studio project read in place, **when** the catalog is
+  asked for `trainer_13`, **then** Studio's John comes, his picture read
+  from Studio's file.
+
+Tests: `tests/studio/trainers_import_test.gd::test_a_trainer_becomes_the_game_s_its_texts_keyed_its_class_once`,
+`tests/studio/trainers_import_test.gd::test_its_party_as_studio_s_levels_shininess_and_extra_settings`,
+`tests/studio/trainers_import_test.gd::test_a_studio_project_read_in_place_gives_its_trainers_their_files_read_there`
+
+Why: the reference says a won text, Studio's file 48, as its
+`defeat_text`; the engine's texts are from the player's side, so file 48
+is the `won_text` and file 47 the `lost_text`.
+
+### TRN-071 Its Pokémon are Studio's rows: a fixed level or a range, its shininess, its extra settings
+
+- **Given** a Gallade of level 33 with its moves, item, ability, nature,
+  gender, friendship, IVs, EVs, nickname, ball and original trainer,
+  **when** it is imported, **then** the row gives each to the maker.
+- **Given** a Beedrill of levels 30 to 32 with a shiny rate of 0, and a
+  Whirlipede with a rate of 0.25, **when** they are imported, **then**
+  the Beedrill's level is drawn from 30 to 32 and it is never shiny, the
+  Whirlipede shiny once in 4; an automatic one draws as any Pokémon.
+- **Given** moves Studio leaves unset (`__undef__`), **when** imported,
+  **then** those places keep the moves learned by level; four unset are
+  no moves given.
+- **Given** a move Studio takes away (`__remove__`), **when** imported,
+  **then** its place keeps its move, and the import reports it.
+
+Tests: `tests/studio/trainers_import_test.gd::test_its_party_as_studio_s_levels_shininess_and_extra_settings`
+
+Why: the maker has no way to leave a place empty; no Studio trainer of the
+sample takes a move away.
+
+### TRN-072 Its pictures and musics are Studio's files, copied into the game
+
+Its picture and artworks from `graphics/battlers/`; its bar from
+`graphics/battlebacks/vs_bar/`, `bar_dpp_<picture>` else
+`bar_hgss_<picture>`, and its mugshot `mugshot_<picture>`, as the
+reference finds them, the case of the names aside; its musics from
+`audio/bgm/`. A file not found is none.
+
+- **Given** Studio's sprite `Dragon-tamer-02`, an `hgss` bar and a
+  mugshot, **when** the trainer is imported, **then** its picture, big
+  artwork, bar and mugshot are the game's copies; no small artwork.
+- **Given** a battle music and an eye music Studio has, and a victory
+  music it lacks, **when** it is imported, **then** both are copied into
+  the game's music folder and named, the third left out and said.
+- **Given** both bars, **when** it is imported, **then** the fourth
+  games' one; with no picture, no bar nor mugshot.
+
+Tests: `tests/studio/trainers_import_test.gd::test_its_pictures_and_musics_copied_into_the_game_as_studio_finds_them`,
+`tests/studio/trainers_import_test.gd::test_its_bar_of_the_fourth_games_first_and_none_with_no_picture`
+
+### TRN-073 A trainer Studio's scripts could not name by its number is said by the import
+
+Studio's scripts name a trainer by its number, `trainer_<number>` in the
+game.
+
+- **Given** a file that is no trainer, a trainer `trainer_5` numbered 6,
+  and a class Studio lacks, **when** the data is imported, **then** each
+  is a problem the import prints; the class's id stands for its words.
+
+Tests: `tests/studio/trainers_import_test.gd::test_a_file_not_a_trainer_and_a_number_not_its_symbol_s_are_problems`
