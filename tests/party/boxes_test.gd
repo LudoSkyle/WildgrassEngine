@@ -24,6 +24,11 @@ func _fill_party() -> void:
 		_world.party.add(_world.make(&"plainmon"))
 
 
+func test_fifteen_boxes_of_thirty_and_sixteen_wallpapers_by_default() -> void:
+	var defaults := WgBoxesConfig.new()
+	assert_array([defaults.count, defaults.size, defaults.wallpapers]).is_equal([15, 30, 16])
+
+
 func test_stored_in_the_current_box_then_the_next_with_room_then_a_new_one() -> void:
 	var made: Array[WgPokemon] = []
 	for index in 5:

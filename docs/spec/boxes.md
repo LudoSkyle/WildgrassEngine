@@ -8,6 +8,15 @@ on [Pokémon](pokemon.md); a Pokémon caught with a full party, on
 
 ## Storing
 
+### BOX-023 Fifteen boxes of thirty by default, each taking one of sixteen wallpapers
+
+As the reference's; the `boxes` config gives others.
+
+- **Given** the `boxes` config untouched, **when** it is read, **then** 15
+  boxes, 30 Pokémon to a box, 16 wallpapers.
+
+Tests: `tests/party/boxes_test.gd::test_fifteen_boxes_of_thirty_and_sixteen_wallpapers_by_default`
+
 ### BOX-001 A Pokémon is stored in the current box, else the first with room, else a new box
 
 The box it goes to becomes the current one.
