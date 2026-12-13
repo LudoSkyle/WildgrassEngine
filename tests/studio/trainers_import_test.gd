@@ -289,14 +289,11 @@ func test_its_pictures_and_musics_copied_into_the_game_as_studio_finds_them() ->
 	)
 	var music := _world.sandbox.root + "game/audio/music/"
 	assert_str(FileAccess.get_file_as_string(music + "xy_trainer_battle.ogg")).is_equal("battle")
-	(
-		assert_array(_importer.problems)
-		. contains_exactly_in_any_order(
-			[
-				"music win.ogg: no file Godot plays, left out",
-				"music lose.mid: no file Godot plays, left out"
-			]
-		)
+	assert_array(_importer.problems).contains_exactly_in_any_order(
+		[
+			"music win.ogg: no file Godot plays, left out",
+			"music lose.mid: no file Godot plays, left out"
+		]
 	)
 
 
