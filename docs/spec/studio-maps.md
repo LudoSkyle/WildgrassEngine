@@ -441,7 +441,8 @@ pictures (SCR-059), found as Studio finds them (its case aside).
 
 Tests: `tests/studio/maps_data_test.gd::test_the_musics_and_battle_backgrounds_scripts_name_are_copied_a_cut_name_whole`
 
-Why: Studio's editor cuts a long script line, and the reference joins the
-lines with a line break: such a name finds no file there and its music
-does not play. The engine reads the name as its author wrote it.
+Why: Better than the reference: Studio's editor cuts a long script line
+and the reference joins the lines with a line break, so such a name finds
+no file and its music does not play; the engine reads the name as its
+author wrote it.
 
