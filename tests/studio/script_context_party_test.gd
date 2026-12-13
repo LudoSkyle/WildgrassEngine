@@ -381,6 +381,12 @@ func test_actors_as_studio_s_scripts_see_the_party() -> void:
 	pikachu.status = &"burn"
 	await _world.run_script("actors.at(0).cure()")
 	assert_that(pikachu.status).is_equal(&"")
+	pikachu.moves.assign([WgMoveSlot.of(&"thunder_shock", 30)])
+	pikachu.moves[0].pp = 1
+	await _world.run_script(
+		"for skill in actors.at(0).skills_set:\n\tif skill != null:\n\t\tskill.pp = skill.ppmax + 5"
+	)
+	assert_int(pikachu.moves[0].pp).is_equal(pikachu.moves[0].max_pp)
 
 
 func test_the_party_s_words_as_studio_calls_them() -> void:

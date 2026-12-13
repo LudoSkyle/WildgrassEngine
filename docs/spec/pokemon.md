@@ -584,6 +584,8 @@ Tests: `tests/party/party_test.gd::test_a_text_s_party_placeholder_is_a_pokemon_
 - **Given** Sparky the Pikachu and an Eevee egg, **when** a script reads
   `actors`, **then** two, the first's name "Pikachu", given name
   "Sparky", number 25; `actors.at(-1).egg()`.
+- **Given** Sparky's first move at 1 PP, **when** a script sets each of
+  its `skills_set` to its `ppmax` + 5, **then** it has its most PP.
 
 Tests: `tests/studio/script_context_party_test.gd::test_actors_as_studio_s_scripts_see_the_party`
 

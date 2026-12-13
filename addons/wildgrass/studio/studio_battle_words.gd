@@ -13,22 +13,23 @@ const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
 ## A text naming a line of Studio's files, as Studio reads it: `19, 168 …`.
 const TEXT_REFERENCE := "^([0-9]+),( |)([0-9]+)"
+## Where the events keep Studio's `game_temp`.
+const GAME_TEMP := &"studio_game_temp"
 ## The reference's numbers of how a battle ended, given to
 ## `game_temp.battle_proc`.
 const ENDINGS: Dictionary[StringName, int] = {
 	&"won": 0, &"fled": 1, &"blown_away": 1, &"lost": 2, &"caught": -1
 }
 
-## Studio's temporary state (`$game_temp`): the team the party screen last
-## chose, the battle a word prepared, the battles' background.
+## Studio's temporary state (`$game_temp`), one the game's scripts share:
+## the team the party screen last chose, the battle a word prepared, the
+## battles' background.
 var game_temp: _GameTemp:
 	get:
-		if _game_temp == null:
-			var events := _events()
-			_game_temp = _GameTemp.new(party, events.texts, events.battles)
-		return _game_temp
-
-var _game_temp: _GameTemp
+		var events := _events()
+		if not events.has_meta(GAME_TEMP):
+			events.set_meta(GAME_TEMP, _GameTemp.new(events))
+		return events.get_meta(GAME_TEMP)
 
 
 ## The reference's `start_trainer_battle`: a battle against Studio's trainer

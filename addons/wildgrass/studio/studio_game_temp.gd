@@ -18,9 +18,10 @@ var battle_proc: Callable
 var temp_team: Array:
 	get:
 		var team := []
-		if _party != null:
-			for chosen: WgPokemon in _party.chosen_team():
-				team.append(_StudioPokemon.new(chosen, _texts))
+		var events := _events()
+		if events != null and events.party != null:
+			for chosen: WgPokemon in events.party.chosen_team():
+				team.append(_StudioPokemon.new(chosen, events.texts))
 		return team
 ## The background of the battles to come, a picture of the game's
 ## `graphics/battlebacks/`, until the next warp (`Wildgrass.battles
@@ -29,20 +30,22 @@ var temp_team: Array:
 var battleback_name := "":
 	set(value):
 		battleback_name = value
-		if _battles == null:
+		var events := _events()
+		if events == null or events.battles == null:
 			return
 		var setting := str(
 			ProjectSettings.get_setting("wildgrass/paths/graphics", "res://graphics/")
 		)
 		var path := setting.trim_suffix("/") + "/battlebacks/%s.png" % value
-		_battles.background = _StudioCharacter._sheet(path) if not value.is_empty() else null
+		events.battles.background = _StudioCharacter._sheet(path)
 
-var _party: WgPartyService
-var _texts: WgTextsService
-var _battles: WgBattlesService
+## The events keeping it, not kept by it: they hold it.
+var _events_ref: WeakRef
 
 
-func _init(party: WgPartyService, texts: WgTextsService, battles: WgBattlesService) -> void:
-	_party = party
-	_texts = texts
-	_battles = battles
+func _init(events: WgEventsService) -> void:
+	_events_ref = weakref(events)
+
+
+func _events() -> WgEventsService:
+	return _events_ref.get_ref() as WgEventsService

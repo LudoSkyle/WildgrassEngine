@@ -130,7 +130,8 @@ func test_a_trainer_battle_word_is_played_once_the_script_ends_its_switches_and_
 			[
 				_script(
 					(
-						"start_trainer_battle(13)\n"
+						"game_temp.battle_can_lose = true\n"
+						+ 'start_trainer_battle(13, {bgm = "battle_13"})\n'
 						+ 'set_flag(&"switch_9", not local("A"))\n'
 						+ 'set_value(&"variable_9", gv(8))\n'
 						+ 'game_temp.battle_proc = func(n): set_value(&"variable_6", n + 10)'
@@ -157,6 +158,9 @@ func test_a_trainer_battle_word_is_played_once_the_script_ends_its_switches_and_
 		)
 		. is_equal([true, 13, 0, false, true, 10])
 	)
+	# Set before the word, a battle that may be lost is not this one.
+	assert_bool(_battles[0].setup.can_lose).is_false()
+	assert_array(_world.fake_audio.played).contains(["music battle_13 1.0"])
 
 
 func test_set_after_the_word_a_battle_may_be_lost_and_the_list_goes_on() -> void:
@@ -183,6 +187,7 @@ func test_set_after_the_word_a_battle_may_be_lost_and_the_list_goes_on() -> void
 		["ui_accept", "ui_accept", "ui_accept", "ui_accept"]
 	)
 	assert_str(running.battle_result).is_equal("lost")
+	assert_bool(_battles[0].setup.can_lose).is_true()
 	assert_bool(_world.story.has(&"switch_4")).is_true()
 	assert_int(int(_world.story.value(&"variable_6"))).is_equal(2)
 	assert_bool(_world.story.has(running.local_switch("B"))).is_false()
@@ -230,16 +235,24 @@ func test_two_trainers_fight_side_by_side() -> void:
 
 func test_a_wild_battle_word_of_a_species_or_two_together() -> void:
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.story.set_value(&"variable_6", 0)
 	await _play(
 		(
 			[
 				_script(
 					(
-						'call_battle_wild(&"flamon", 3)\n'
-						+ 'game_temp.battle_proc = func(n): set_value(&"variable_6", n + 10)'
+						"game_temp.battle_can_lose = true\n"
+						+ 'call_battle_wild(&"flamon", 3)\n'
+						+ "game_temp.battle_proc = func(n):\n"
+						+ '\tset_value(&"variable_6", gv(6) + n + 10)'
 					)
 				),
-				_script('call_battle_wild(&"flamon", 4, &"plainmon", 6)'),
+				_script(
+					(
+						'call_battle_wild(&"flamon", 4, &"plainmon", 6)\n'
+						+ "game_temp.battle_can_lose = true"
+					)
+				),
 			]
 			as Array[WgEventCommand]
 		),
@@ -255,6 +268,12 @@ func test_a_wild_battle_word_of_a_species_or_two_together() -> void:
 			)
 	)
 	assert_array(foes).is_equal([["flamon 3"], ["flamon 4", "plainmon 6"]])
+	# Reset by the word, read once the script ends.
+	(
+		assert_array(_battles.map(func(battle: WgBattle) -> bool: return battle.setup.can_lose))
+		. is_equal([false, true])
+	)
+	# Called once: the next battle calls none.
 	assert_int(int(_world.story.value(&"variable_6"))).is_equal(10)
 
 

@@ -142,12 +142,13 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `start_pc()` | the PC's box screen (see [Use the PC](Use-the-PC)), its sounds `pcStart` and `pcShutdown`; `await` it to wait until it closes |
 | `actors.at(i)`, `actors.size()`, `actors.empty()`, `actors.all()`, `actors.any(test)`, `actors.find(test)`, `actors.index(test)`, `actors.count(test)` | the party, each Pokémon as Studio sees it |
 | on such a Pokémon: `id`, `db_symbol`, `form`, `level`, `loyalty`, `shiny`, `hp`, `max_hp`, `name`, `given_name`, `egg()`, `dead()`, `cure()` | its number, species, values; true while an egg, while it cannot fight; its status ended |
+| on such a Pokémon: `skills_set`, each move `null` or with `pp` and `ppmax` | its moves; `pp` set stays between 0 and `ppmax` |
 | `pokemon_party.heal_party()`, `pokemon_alive(among := -1)`, `size()`, `empty()`, `full()`, `has_pokemon(id, level, form, shiny)` | the party healed, counted, searched |
 | `pokemon_party.has_skill(move, index := false)` | a party member, not an egg, knows `move`; with `true`, the first one's index; false if none |
 | `pokemon_index(&"has_skill", move)` | the Pokémon chosen in the party menu (variable 43) unless below 0 or never set, else the first knowing `move`; -1 if none |
 | `await hm_bar_animation_on_map(pokemon)` | the field move bar for that Pokémon, the script waiting until it closes ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `pokemon_party.tint_time_set` | the day's set of tones |
-| `game_temp.temp_team` | the team the party screen last chose |
+| `game_temp.temp_team` | the team the party screen last chose (`game_temp` is one for the game, every script shares it) |
 | `game_trainer.name`, `game_trainer.define_gender(girl)`, `set_gender(girl)` | the player's name and gender |
 | `game_trainer.set_badge(n, region = 1, value = true)`, `has_badge(n, region = 1)`, `badge_obtained(…)`, `badge_counter()` | the badges, 8 a region (see [Give badges](Give-badges)) |
 

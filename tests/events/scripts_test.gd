@@ -318,7 +318,10 @@ func test_what_a_script_asks_to_do_after_it_is_done_once_it_ends_in_turn_the_lis
 			[
 				_script(
 					(
-						'do_after(wait.bind(0.3))\ndo_after(set_flag.bind(&"switch_5"))\n'
+						# The first's own wait ended, the list still waits for the next.
+						"var own := func() -> void:\n\t_run()._end_wait(_run()._start_wait())\n"
+						+ "do_after(own)\n"
+						+ 'do_after(wait.bind(0.3))\ndo_after(set_flag.bind(&"switch_5"))\n'
 						+ 'set_flag(&"switch_3")'
 					)
 				),
@@ -335,6 +338,30 @@ func test_what_a_script_asks_to_do_after_it_is_done_once_it_ends_in_turn_the_lis
 	assert_array([&"switch_3", &"switch_5", &"switch_4"].map(_world.story.has)).is_equal(
 		[true, true, true]
 	)
+
+
+func test_a_list_set_up_again_forgets_what_its_last_script_asked_to_do_after() -> void:
+	# Ended while its script waits, the list starts again; the first run
+	# of the script, ending during the second, does nothing more.
+	_autorun(
+		(
+			[
+				_script(
+					(
+						'if not flag(&"switch_7"):\n\tset_flag(&"switch_7")\n'
+						+ '\tdo_after(set_flag.bind(&"switch_5"))\n\tawait wait(0.3)\n'
+						+ "else:\n\tawait wait(0.6)"
+					)
+				),
+			]
+			as Array[WgEventCommand]
+		)
+	)
+	await _run(6)
+	_world.events.main.finish()
+	await _run(50)
+	assert_bool(_world.story.has(&"switch_7")).is_true()
+	assert_bool(_world.story.has(&"switch_5")).is_false()
 
 
 func test_once_its_list_ended_what_a_script_asked_to_do_after_is_not_done() -> void:

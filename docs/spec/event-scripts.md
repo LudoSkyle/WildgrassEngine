@@ -680,15 +680,18 @@ variables as it starts (TRN-074). Once it ended, variables 8, 35 and 36
 are 0, `B` is on if it was won, then `game_temp.battle_proc` is called
 with the reference's number of how it ended (0 won, 1 fled or blown away,
 2 lost, -1 caught) and forgotten. `bgm` is its music, else the trainer's;
-`disable` and `enable` name other switches.
+`disable` and `enable` name other switches. `game_temp` is one for the
+game, its scripts share it.
 
-- **Given** `A` on, `start_trainer_battle(13)`, then the script reads `A`
+- **Given** `A` on and `battle_can_lose` true,
+  `start_trainer_battle(13, bgm: "battle_13")`, then the script reads `A`
   and variable 8 and sets a `battle_proc`, **when** the battle is won,
-  **then** `A` was already off and 8 was 13; after it, 8 is 0, `A` off,
-  `B` on, and the proc got 0.
+  **then** `A` was already off and 8 was 13; the battle could not be
+  lost and `battle_13` played; after it, 8 is 0, `A` off, `B` on, and
+  the proc got 0.
 - **Given** `game_temp.battle_can_lose = true` after the word, **when**
-  the battle is lost, **then** the player is not sent back, the list goes
-  on, `B` stays off and the proc got 2.
+  the battle is lost, **then** it could be lost: the player is not sent
+  back, the list goes on, `B` stays off and the proc got 2.
 
 Tests: `tests/studio/battle_words_test.gd::test_a_trainer_battle_word_is_played_once_the_script_ends_its_switches_and_variables`,
 `tests/studio/battle_words_test.gd::test_set_after_the_word_a_battle_may_be_lost_and_the_list_goes_on`
@@ -716,9 +719,12 @@ Tests: `tests/studio/battle_words_test.gd::test_two_trainers_fight_side_by_side`
 false at once; a Pokémon made or kept by the script is fought itself and
 keeps what the battle did to it (BTL-109). Then two ticks' wait.
 
-- **Given** `call_battle_wild(:flamon, 3)` and a `battle_proc`, then
-  `call_battle_wild(:flamon, 4, :plainmon, 6)`, **when** both are won,
-  **then** a Flamon level 3 alone, then both together; the proc got 0.
+- **Given** `battle_can_lose` true, `call_battle_wild(:flamon, 3)` and a
+  `battle_proc` adding to a variable, then another script's
+  `call_battle_wild(:flamon, 4, :plainmon, 6)` and `battle_can_lose` true
+  after it, **when** both are won, **then** a Flamon level 3 alone, which
+  could not be lost, then both together, which could; the proc was
+  called once, with 0.
 - **Given** a Flamon made by `pokemon_from_hash` and
   `call_battle_wild(it, nil)`, **when** won, **then** that Flamon was
   fought and the proc reads its 0 HP.
