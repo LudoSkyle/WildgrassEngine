@@ -117,6 +117,15 @@ func fetch_picture(kind: StringName, shiny: bool, female: bool, fetcher: Callabl
 		return
 
 
+## True while the picture `picture()` would show is read in Godot's
+## threads (`fetch_picture()`): `picture()` would read it again, at once.
+func is_fetching(kind: StringName, shiny := false, female := false) -> bool:
+	for key in _picture_keys(kind, shiny, female):
+		if pictures.has(key):
+			return _fetching.has(key)
+	return false
+
+
 ## True if a picture of `kind` is given and there: a texture, or a file
 ## that exists. Nothing is loaded.
 func has_picture(kind: StringName) -> bool:
@@ -167,11 +176,17 @@ func _picture_keys(kind: StringName, shiny: bool, female: bool) -> Array[StringN
 	return names
 
 
-## Keeps a picture fetched, unless its key holds something else now.
+## Keeps a picture fetched, unless its key holds something else now; one
+## the threads could not read is read at once, reported and forgotten if it
+## still cannot be, never asked again.
 func _fetched(read: Resource, key: StringName, path: String) -> void:
 	_fetching.erase(key)
-	if str(pictures.get(key, "")) == path:
+	if str(pictures.get(key, "")) != path:
+		return
+	if read != null:
 		pictures[key] = read
+	else:
+		_loaded(key)
 
 
 static func _load(path: String) -> Resource:

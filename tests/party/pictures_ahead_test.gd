@@ -165,6 +165,26 @@ func test_a_picture_the_fetcher_refuses_is_asked_again_next_time() -> void:
 	assert_array(tries).is_equal(["plain.png", "plain.png"])
 
 
+func test_a_picture_the_threads_could_not_read_is_reported_and_never_asked_again() -> void:
+	var form := WgSpeciesForm.new()
+	form.pictures = {&"icon": "plain.png", &"icon_shiny": "broken.png"}
+	var told: Array[String] = []
+	form.on_missing = func(path: String) -> void: told.append(path)
+	var fetcher := _fetcher()
+	assert_bool(form.is_fetching(&"icon", true)).is_false()
+	form.fetch_picture(&"icon", true, false, fetcher)
+	# Asked: the shiny one, not the plain one, is being read.
+	assert_bool(form.is_fetching(&"icon", true)).is_true()
+	assert_bool(form.is_fetching(&"icon")).is_false()
+	assert_bool(form.is_fetching(&"front")).is_false()
+	(_asked[0][1] as Callable).call(null)
+	assert_bool(form.is_fetching(&"icon", true)).is_false()
+	assert_array(told).is_equal(["broken.png"])
+	assert_bool(form.pictures.has(&"icon_shiny")).is_false()
+	form.fetch_picture(&"icon", true, false, fetcher)
+	assert_array(_asked_paths()).is_equal(["broken.png", "plain.png"])
+
+
 func test_an_egg_asks_for_its_form_s_egg_picture_only_one_unbound_for_none() -> void:
 	var form := _world.species.form(&"aquamon")
 	form.pictures[&"egg_icon"] = "egg.png"

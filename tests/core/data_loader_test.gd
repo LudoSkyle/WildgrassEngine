@@ -193,7 +193,7 @@ func test_a_file_fetched_is_given_once_read_after_the_catalogs_and_taken_back() 
 	assert_int(seen.size()).is_equal(1)
 
 
-func test_a_file_fetched_that_cannot_be_read_is_taken_back_and_given_to_nobody() -> void:
+func test_a_file_fetched_that_cannot_be_read_is_taken_back_and_given_as_null() -> void:
 	_world.sandbox.write("items/broken.tres", "not a resource")
 	var path := _world.sandbox.root + "items/broken.tres"
 	_loader.start([])
@@ -207,7 +207,8 @@ func test_a_file_fetched_that_cannot_be_read_is_taken_back_and_given_to_nobody()
 		_loader.advance()
 		await get_tree().process_frame
 	_loader.advance()
-	assert_array(seen).is_empty()
+	assert_int(seen.size()).is_equal(1)
+	assert_object(seen[0]).is_null()
 	assert_int(ResourceLoader.load_threaded_get_status(path)).is_equal(
 		ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
 	)

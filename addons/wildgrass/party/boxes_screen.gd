@@ -26,6 +26,10 @@
 ## config has battle boxes, a battle box in place of the party, its name
 ## shown, `previous_battle` and `next_battle` showing another.
 ##
+## With the cursor in the box, `details` shows the details panel
+## (`WgBoxDetails`): the Pokémon under the cursor, followed as it moves;
+## leaving the box hides it, and it opens hidden. Elsewhere, the buzzer.
+##
 ## On the box's name: name it, choose its wallpaper (left and right show
 ## them, confirm keeps one, cancel the one it had), add a box, sort this box
 ## or all, remove it while it is empty and not the last.
@@ -63,6 +67,8 @@ const _BoxMoves := preload("res://addons/wildgrass/party/box_moves.gd")
 @export var party_places: NodePath = ^"Party"
 ## The `Label` of the battle box's name, shown in the battle view only.
 @export var battle_name: NodePath = ^"BattleName"
+## The details panel: a `WgBoxDetails`.
+@export var details: NodePath = ^"Details"
 ## Put over the place under the cursor, or the box's name.
 @export var cursor: NodePath = ^"Cursor"
 ## The `Label` that says what the player is asked; hidden when nothing is.
@@ -163,6 +169,8 @@ var step := Step.NORMAL
 ## opens.
 var mode := Mode.ONE
 var view := View.POKEMON
+## The details panel is shown.
+var details_shown := false
 
 var _box_places: Array[WgBoxPlace] = []
 var _party_places: Array[WgBoxPlace] = []
@@ -202,6 +210,10 @@ func _on_open(_args: Dictionary) -> void:
 	zone = Zone.BOX
 	index = 0
 	_row_end = columns - 1
+	details_shown = false
+	var panel := get_node_or_null(details) as WgBoxDetails
+	if panel != null:
+		panel.services = services
 	party.changed.connect(_fill)
 	boxes.changed.connect(_fill)
 	_fill()
@@ -250,6 +262,8 @@ func _on_input(event: InputEvent) -> bool:
 		_show_battle(battle - 1)
 	elif _is_key(event, "next_battle"):
 		_show_battle(battle + 1)
+	elif _is_key(event, "details"):
+		_toggle_details()
 	else:
 		return false
 	_show_cursor()
@@ -301,6 +315,7 @@ func _fill() -> void:
 	if named != null:
 		named.visible = view == View.BATTLE
 	_show_wallpaper(boxes.wallpaper(box))
+	_show_details()
 
 
 ## Shows wallpaper `number`, from 1: the box's backdrop colored. A look
@@ -884,6 +899,7 @@ func _reset() -> void:
 
 
 func _show_cursor() -> void:
+	_show_details()
 	var mark := get_node_or_null(cursor) as Control
 	if mark == null:
 		return
@@ -899,6 +915,29 @@ func _show_cursor() -> void:
 		return
 	mark.global_position = over.global_position - Vector2(1, 1)
 	mark.size = over.size + Vector2(2, 2)
+
+
+## Shows the details panel or hides it, with the cursor in the box; else
+## the buzzer.
+func _toggle_details() -> void:
+	if zone != Zone.BOX:
+		_buzz()
+		return
+	details_shown = not details_shown
+	_show_details()
+
+
+## Shows the details panel with the Pokémon under the cursor while it is
+## shown and the cursor in the box; else hides it. A look slides it.
+func _show_details() -> void:
+	if zone != Zone.BOX:
+		details_shown = false
+	var panel := get_node_or_null(details) as WgBoxDetails
+	if panel == null:
+		return
+	panel.visible = details_shown
+	if details_shown:
+		panel.show_pokemon(pokemon_under_cursor())
 
 
 ## Asks `text` (its placeholders `values`) with `choices`, returning the

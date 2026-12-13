@@ -510,3 +510,63 @@ summary browses its battle box.
   is gone from the battle box, box 1 untouched.
 
 Tests: `tests/party/boxes_screen_battle_test.gd::test_a_pokemon_moves_between_a_box_and_battle_boxes_healed_swapped_with_one_there`, `tests/party/boxes_screen_battle_test.gd::test_a_battle_box_s_pokemon_is_released_its_summary_browses_its_battle_box`, `tests/party/boxes_screen_battle_test.gd::test_marks_in_battle_boxes_stay_across_them_and_are_laid_or_released_together`
+
+## The details panel
+
+### PCS-038 `details` shows the Pokémon under the cursor in the box, all at once
+
+The panel shows its front picture, number, species, name, gender, level,
+types, marks (shiny, Pokérus or cured), nature, ability and item. An egg
+shows its picture and its name only, never what hatches; a species whose
+name says its gender (the `summary` config's `gender_in_name`) no sign. A
+name the services lack is left out, a type's shown as its id.
+
+- **Given** Pichu holding a Potion in box 1's first place, **when**
+  `details` is pressed, **then** the panel shows "Dex No. 172", "Pichu",
+  "♂", "Lv. 10", "Electric", "Hardy", "Static", "Potion" and its front;
+  pressed again, it hides.
+- **Given** a shiny egg holding a Potion, **when** the panel shows it,
+  **then** "Egg" and the egg's front only.
+- **Given** a shiny Pichu with Pokérus and an Eevee cured of it, **when**
+  the panel shows each, **then** "★  PKRS", then "PKRS ✓".
+- **Given** no types, abilities or items service, **when** the panel shows
+  Pichu, **then** "electric", no ability, no item.
+
+Tests: `tests/party/boxes_screen_details_test.gd::test_the_details_key_shows_the_pokemon_under_the_cursor_and_hides_it`, `tests/party/boxes_screen_details_test.gd::test_an_egg_shows_its_picture_and_name_only`, `tests/party/boxes_screen_details_test.gd::test_its_marks_say_shiny_pokerus_or_cured`, `tests/party/boxes_screen_details_test.gd::test_a_species_whose_name_says_its_gender_shows_no_sign`, `tests/party/boxes_screen_details_test.gd::test_names_missing_from_the_services_are_left_out_or_shown_as_ids`
+
+### PCS-039 The panel follows the cursor in the box; leaving the box hides it
+
+It shows the Pokémon under the cursor as it moves, nothing on an empty
+place, and a change under it (a Pokémon moved, released, given an item).
+The cursor leaving the box hides it, and coming back does not show it;
+the screen opens with it hidden. Pressed on the box's name, the party or
+a battle box, the buzzer; with no `details` key, nothing.
+
+- **Given** the panel on Pichu, **when** right is pressed, **then** it
+  shows Ralts, "Dex No. 028", "Psychic / Fairy"; right again, on an empty
+  place, nothing.
+- **Given** the panel shown, **when** the cursor goes up to the box's
+  name and back, **then** it is hidden.
+- **Given** the panel shown, **when** the screen is closed and opened
+  again, **then** it is hidden.
+
+Tests: `tests/party/boxes_screen_details_test.gd::test_the_panel_follows_the_cursor_an_empty_place_showing_nothing`, `tests/party/boxes_screen_details_test.gd::test_leaving_the_box_hides_the_panel_and_coming_back_does_not_show_it`, `tests/party/boxes_screen_details_test.gd::test_the_key_buzzes_outside_the_box`, `tests/party/boxes_screen_details_test.gd::test_the_screen_opens_with_the_panel_hidden_each_time`, `tests/party/boxes_screen_details_test.gd::test_the_panel_shows_a_change_under_the_cursor`, `tests/party/boxes_screen_details_test.gd::test_without_its_key_the_panel_stays_hidden`
+
+### PCS-040 The panel's front picture is read in Godot's threads, shown once read
+
+**Why:** read at once, a front held the frame 3 to 19 ms on the sample
+game; asked of Godot's threads (`Wildgrass.boxes.fetch`), a step of the
+cursor costs under 2 ms and the front shows a frame or two later.
+
+A front not read yet is asked once; the panel waits for it, then shows
+it. One the threads could not read is read at once, reported and
+forgotten, never asked again.
+
+- **Given** Pichu's front not read, **when** the panel shows Pichu,
+  **then** it is asked once, no picture shows, and once read it shows.
+- **Given** an egg's own front that cannot be read, **when** the threads
+  give nothing, **then** the panel stops waiting.
+- **Given** a form's shiny icon asked, **when** the threads give nothing,
+  **then** it is reported, forgotten, and the plain one asked next.
+
+Tests: `tests/party/boxes_screen_details_test.gd::test_a_front_not_read_yet_is_asked_of_godot_s_threads_and_shown_once_read`, `tests/party/pictures_ahead_test.gd::test_a_picture_the_threads_could_not_read_is_reported_and_never_asked_again`

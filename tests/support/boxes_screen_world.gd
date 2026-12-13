@@ -1,7 +1,7 @@
 ## A world for the PC's box screen's tests (feature 37): Pichu, Eevee and
-## Ralts with a two-drawing icon, a Potion and an Oran Berry to hold, the
-## screen's keys in the `boxes` config; and what the tests do on the screen
-## and read from it.
+## Ralts with a two-drawing icon, a front picture, a number and a type, a
+## Potion and an Oran Berry to hold, the screen's keys in the `boxes`
+## config; and what the tests do on the screen and read from it.
 extends "res://tests/support/walking_world.gd"
 
 ## The `boxes` config's keys, actions added to the input map for the test.
@@ -10,12 +10,19 @@ const MODE_KEY := "test_pc_mode"
 const MARKED_KEY := "test_pc_marked"
 const PREVIOUS_KEY := "test_pc_previous_battle"
 const NEXT_KEY := "test_pc_next_battle"
-const KEYS: Array[String] = [VIEW_KEY, MODE_KEY, MARKED_KEY, PREVIOUS_KEY, NEXT_KEY]
+const DETAILS_KEY := "test_pc_details"
+const KEYS: Array[String] = [VIEW_KEY, MODE_KEY, MARKED_KEY, PREVIOUS_KEY, NEXT_KEY, DETAILS_KEY]
+## Each species' number (Ralts' made short) and types.
+const NUMBERS := {&"pichu": 172, &"eevee": 133, &"ralts": 28}
+const TYPES := {&"pichu": [&"electric"], &"eevee": [&"normal"], &"ralts": [&"psychic", &"fairy"]}
 
 ## The keys taken with their own sound (not quietly), in order.
 var loud: Array[String] = []
 ## Two drawings side by side, 16 pixels each: every species' icon.
 var sheet: Texture2D
+## Every species' front picture, and every egg's.
+var front: Texture2D
+var egg_front: Texture2D
 ## The suite the world is built for: `choose()` asserts through it.
 var _suite: GdUnitTestSuite
 var _names := Translation.new()
@@ -45,6 +52,7 @@ func _init(suite: GdUnitTestSuite) -> void:
 		"move_marked": MARKED_KEY,
 		"previous_battle": PREVIOUS_KEY,
 		"next_battle": NEXT_KEY,
+		"details": DETAILS_KEY,
 	}
 	sandbox.write_json("config/boxes.json", {"actions": actions})
 	for action: String in KEYS:
@@ -55,6 +63,17 @@ func _init(suite: GdUnitTestSuite) -> void:
 		_names.add_message("test.species.%s" % id, id.capitalize())
 	TranslationServer.add_translation(_names)
 	sheet = ImageTexture.create_from_image(Image.create(32, 16, false, Image.FORMAT_RGBA8))
+	front = ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
+	egg_front = ImageTexture.create_from_image(Image.create(64, 64, false, Image.FORMAT_RGBA8))
+	for id: StringName in [&"electric", &"normal", &"psychic", &"fairy"]:
+		var type := WgType.new()
+		type.id = id
+		type.name = String(id).capitalize()
+		types.register(type)
+	var ability := WgAbility.new()
+	ability.id = &"static"
+	ability.name = "Static"
+	abilities.register(ability)
 	for id: StringName in [&"pichu", &"eevee", &"ralts"]:
 		_species(id)
 	var move := WgMove.new()
@@ -63,6 +82,7 @@ func _init(suite: GdUnitTestSuite) -> void:
 	moves.register(move)
 	var nature := WgNature.new()
 	nature.id = &"hardy"
+	nature.name = "Hardy"
 	natures.register(nature)
 	for item: Array in [
 		[&"potion", "Potion", &"medicine"], [&"oran_berry", "Oran Berry", &"berries"]
@@ -242,6 +262,7 @@ func _species(id: StringName) -> void:
 	var made_species := WgSpecies.new()
 	made_species.id = id
 	made_species.name = "test.species.%s" % id
+	made_species.number = NUMBERS[id]
 	var form := WgSpeciesForm.new()
 	form.base_stats.assign(
 		{
@@ -257,5 +278,8 @@ func _species(id: StringName) -> void:
 	form.female_rate = -1.0
 	form.pictures[&"icon"] = sheet
 	form.pictures[&"egg_icon"] = sheet
+	form.pictures[&"front"] = front
+	form.pictures[&"egg_front"] = egg_front
+	form.types.assign(TYPES[id])
 	made_species.forms.append(form)
 	species.register(made_species)

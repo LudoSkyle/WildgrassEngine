@@ -295,18 +295,18 @@ leaks, and may hang.
 
 `Wildgrass.data.fetch(path, done)` asks Godot's threads for a file, apart
 from the catalogs: `done` gets it the frame it is taken. A file that cannot
-be read is taken all the same, given to nobody.
+be read is taken all the same, given as null.
 
 - **Given** the data read, **when** a potion's file is fetched, **then**
   it is given once, and no longer in Godot's threads.
-- **Given** a broken file fetched, **when** it is taken, **then** nothing
-  is given and it is no longer in Godot's threads.
+- **Given** a broken file fetched, **when** it is taken, **then** null is
+  given and it is no longer in Godot's threads.
 - **Given** no file, or the loader stopped, **when** a file is fetched,
   **then** nothing is asked; a file fetched before the stop is taken back,
   given to nobody.
 
 Tests: `tests/core/data_loader_test.gd::test_a_file_fetched_is_given_once_read_after_the_catalogs_and_taken_back`,
-`tests/core/data_loader_test.gd::test_a_file_fetched_that_cannot_be_read_is_taken_back_and_given_to_nobody`,
+`tests/core/data_loader_test.gd::test_a_file_fetched_that_cannot_be_read_is_taken_back_and_given_as_null`,
 `tests/core/data_loader_test.gd::test_no_file_or_a_stopped_loader_fetches_nothing_and_a_stop_takes_back_what_was`
 
 ## Screens

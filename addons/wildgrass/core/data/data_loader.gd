@@ -53,7 +53,7 @@ func start(catalogs: Array) -> void:
 
 
 ## Asks Godot's threads for the file at `path`; `done` gets what is read,
-## the frame it is taken (`advance()`). False, nothing asked, for a file
+## null if it cannot be, the frame it is taken (`advance()`). False, nothing asked, for a file
 ## Godot cannot read so (not imported, or none) or once stopped. Apart from
 ## the catalogs: `is_loaded()` and `loaded` do not wait for it.
 func fetch(path: String, done: Callable) -> bool:
@@ -147,6 +147,6 @@ func _take_fetched() -> void:
 			continue
 		var read := ResourceLoader.load_threaded_get(entry[0])
 		var done: Callable = entry[1]
-		if read != null and done.is_valid():
+		if done.is_valid():
 			done.call(read)
 	_fetching = reading
