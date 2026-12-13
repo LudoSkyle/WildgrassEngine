@@ -138,6 +138,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `add_rename_pokemon(pokemon_or_id, level := 5, shiny := false, letters := 12)` | added, then its nickname asked |
 | `cry_pokemon(id, options := {})` | its cry; `volume`, `tempo`, `form` |
 | `call_party_menu(id_var := 43, shown := null, mode := &"map", extend_data := null)` | the party screen: `&"map"` chooses one into variable `id_var`; `&"select"` chooses a team into `game_temp` |
+| `start_pc()` | the PC's box screen (see [Use the PC](Use-the-PC)), its sounds `pcStart` and `pcShutdown`; `await` it to wait until it closes |
 | `actors.at(i)`, `actors.size()`, `actors.empty()`, `actors.all()`, `actors.any(test)`, `actors.find(test)`, `actors.index(test)`, `actors.count(test)` | the party, each Pokémon as Studio sees it |
 | on such a Pokémon: `id`, `db_symbol`, `form`, `level`, `loyalty`, `shiny`, `hp`, `max_hp`, `name`, `given_name`, `egg()`, `dead()`, `cure()` | its number, species, values; true while an egg, while it cannot fight; its status ended |
 | `pokemon_party.heal_party()`, `pokemon_alive(among := -1)`, `size()`, `empty()`, `full()`, `has_pokemon(id, level, form, shiny)` | the party healed, counted, searched |

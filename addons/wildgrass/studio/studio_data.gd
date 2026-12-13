@@ -57,10 +57,25 @@ const SOUND_FOLDERS: Dictionary[String, String] = {
 }
 
 ## The boxes' names, Studio's fifteen lines (feature 33), and the current
-## box's variable, as the reference's.
+## box's variable, as the reference's; its 16 battle boxes of 6 and the PC's
+## keys (feature 37): R2 the next view, L2 the next way of choosing, X the
+## marked Pokémon moved, L and R another battle box, Y the details.
 const BOX_NAMES := 100016
 const BOX_COUNT := 15
-const BOXES_CONFIG := {"current_value": "variable_4"}
+const BOXES_CONFIG := {
+	"current_value": "variable_4",
+	"battle_boxes": 16,
+	"battle_size": 6,
+	"actions":
+	{
+		"switch_view": "button_r2",
+		"switch_mode": "button_l2",
+		"move_marked": "ui_focus_next",
+		"previous_battle": "button_l",
+		"next_battle": "button_r",
+		"details": "ui_focus_prev",
+	},
+}
 
 ## The Studio project's `Data` folder.
 var data_folder := ""

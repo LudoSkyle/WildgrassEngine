@@ -108,7 +108,14 @@ The engine adds no button of its own. Godot's `ui_up`, `ui_down`, `ui_left` and 
 
 ## Studio
 
-A Studio project gets Studio's keys and the reference's joypad buttons on Godot's actions, and a `menu` action (*V*, the *Menu* key, the keypad's *3*, *Escape*) for the pause menu: see [Studio: import a project](Studio-Import-a-project).
+A Studio project gets Studio's keys and the reference's joypad buttons on Godot's actions, and a `menu` action (*V*, the *Menu* key, the keypad's *3*, *Escape*) for the pause menu: see [Studio: import a project](Studio-Import-a-project). The reference's L, R, L2 and R2 get actions of their own, which the PC's `boxes` config names (see [Use the PC](Use-the-PC)):
+
+| Action | Keys | Joypad |
+|---|---|---|
+| `button_l` | *F*, *1*, the keypad's *7* | the left shoulder |
+| `button_r` | *G*, *3*, the keypad's *9* | the right shoulder |
+| `button_l2` | *R* | the left trigger |
+| `button_r2` | *T* | the right trigger |
 
 ## Check it
 
