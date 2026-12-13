@@ -27,6 +27,9 @@ const FILES := &"studio_files"
 const CLASS := &"studio_class"
 ## Studio's `vsType` of a trainer fighting two at a time.
 const DOUBLE := 2
+## Studio's move left as it is, and its move taken away.
+const UNSET := "__undef__"
+const REMOVED := "__remove__"
 ## Studio's musics, as the trainer's fields.
 const MUSICS: Dictionary[String, StringName] = {
 	"bgm": &"music", "victory": &"won_music", "defeat": &"lost_music", "encounter": &"eye_music"
@@ -139,7 +142,7 @@ func ids() -> Array[StringName]:
 ## settings (`expandPokemonSetup`) as the maker's options. Contest
 ## conditions and rareness, which a trainer's Pokémon does not use, are
 ## left out.
-static func pokemon_of(encounter: Dictionary) -> Dictionary:
+func pokemon_of(encounter: Dictionary) -> Dictionary:
 	var drawn := _StudioEncounters.drawn_pokemon(encounter)
 	var row := {"species": drawn["species"], "form": drawn["form"]}
 	if drawn["min_level"] == drawn["max_level"]:
@@ -168,10 +171,9 @@ static func pokemon_of(encounter: Dictionary) -> Dictionary:
 						stats[STATS[stat]] = int(value[stat])
 				value = stats
 			"moves":
-				var moves := []
-				for move: Variant in value if value is Array else []:
-					moves.append(StringName(str(move)) if move != null else null)
-				value = moves
+				value = _moves(value if value is Array else [], drawn["species"])
+				if value == null:
+					continue
 			"gender", "loyalty", "originalTrainerId":
 				value = int(value)
 			"givenName", "originalTrainerName":
@@ -180,6 +182,20 @@ static func pokemon_of(encounter: Dictionary) -> Dictionary:
 				value = StringName(str(value))
 		row[EXTRAS[kind]] = value
 	return row
+
+
+## Studio's moves as the maker's: a move by its id, null where Studio
+## says `__undef__` (the move learned by level stays); null for none set.
+## `__remove__`, which empties its place in the reference, the maker cannot
+## do: that place keeps its move, reported.
+func _moves(moves: Array, species: Variant) -> Variant:
+	var given := []
+	for move: Variant in moves:
+		var id := str(move) if move != null else UNSET
+		if id == REMOVED:
+			_warn_once("%s: a move removed (%s), its move kept" % [species, REMOVED])
+		given.append(null if id in [UNSET, REMOVED] else StringName(id))
+	return given if given.any(func(move: Variant) -> bool: return move != null) else null
 
 
 ## Its class as a label of Studio's line: the class's number in file 78;

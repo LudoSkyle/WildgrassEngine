@@ -145,7 +145,7 @@ func test_its_party_as_studio_s_levels_shininess_and_extra_settings() -> void:
 		{"type": "ivs", "value": {"hp": 15, "atk": 15, "dfe": 15, "spd": 15, "ats": 15, "dfs": 15}},
 		{"type": "itemHeld", "value": "life_orb"},
 		{"type": "loyalty", "value": 150},
-		{"type": "moves", "value": ["psychic", "psycho_cut"]},
+		{"type": "moves", "value": ["psychic", "__undef__", "psycho_cut", "__undef__"]},
 		{"type": "originalTrainerName", "value": "Jeanne"},
 		{"type": "originalTrainerId", "value": 7},
 		{"type": "ability", "value": "steadfast"},
@@ -171,7 +171,8 @@ func test_its_party_as_studio_s_levels_shininess_and_extra_settings() -> void:
 			"shinySetup": {"kind": "rate", "rate": 0},
 			"levelSetup": {"kind": "minmax", "level": {"minimumLevel": 30, "maximumLevel": 32}},
 			"randomEncounterChance": 1,
-			"expandPokemonSetup": []
+			"expandPokemonSetup":
+			[{"type": "moves", "value": ["__undef__", "__undef__", "__undef__", "__undef__"]}]
 		},
 		{
 			"specie": "whirlipede",
@@ -179,7 +180,7 @@ func test_its_party_as_studio_s_levels_shininess_and_extra_settings() -> void:
 			"shinySetup": {"kind": "rate", "rate": 0.25},
 			"levelSetup": {"kind": "fixed", "level": 29},
 			"randomEncounterChance": 1,
-			"expandPokemonSetup": []
+			"expandPokemonSetup": [{"type": "moves", "value": ["__remove__", "poison_sting"]}]
 		},
 	]
 	_trainer(1, {"party": party, "vsType": 2})
@@ -215,7 +216,7 @@ func test_its_party_as_studio_s_levels_shininess_and_extra_settings() -> void:
 					},
 					"held_item": &"life_orb",
 					"friendship": 150,
-					"moves": [&"psychic", &"psycho_cut"],
+					"moves": [&"psychic", null, &"psycho_cut", null],
 					"trainer_name": "Jeanne",
 					"trainer_id": 7,
 					"ability": &"steadfast",
@@ -231,9 +232,20 @@ func test_its_party_as_studio_s_levels_shininess_and_extra_settings() -> void:
 					"max_level": 32,
 					"shiny": false
 				},
-				{"species": &"whirlipede", "form": 0, "level": 29, "shiny_rate": 4},
+				{
+					"species": &"whirlipede",
+					"form": 0,
+					"level": 29,
+					"shiny_rate": 4,
+					"moves": [null, &"poison_sting"]
+				},
 			]
 		)
+	)
+	# Studio's `__undef__` keeps the move learned by level; `__remove__`
+	# the maker cannot do.
+	assert_array(_importer.problems).is_equal(
+		["whirlipede: a move removed (__remove__), its move kept"]
 	)
 
 

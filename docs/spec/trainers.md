@@ -883,8 +883,16 @@ is the `won_text` and file 47 the `lost_text`.
   Whirlipede with a rate of 0.25, **when** they are imported, **then**
   the Beedrill's level is drawn from 30 to 32 and it is never shiny, the
   Whirlipede shiny once in 4; an automatic one draws as any Pokémon.
+- **Given** moves Studio leaves unset (`__undef__`), **when** imported,
+  **then** those places keep the moves learned by level; four unset are
+  no moves given.
+- **Given** a move Studio takes away (`__remove__`), **when** imported,
+  **then** its place keeps its move, and the import reports it.
 
 Tests: `tests/studio/trainers_import_test.gd::test_its_party_as_studio_s_levels_shininess_and_extra_settings`
+
+Why: the maker has no way to leave a place empty; no Studio trainer of the
+sample takes a move away.
 
 ### TRN-072 Its pictures and musics are Studio's files, copied into the game
 
