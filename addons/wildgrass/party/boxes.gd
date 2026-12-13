@@ -42,8 +42,12 @@ var current := 0:
 ## icons of the Pokémon stored and of the boxes about to show. None: they
 ## are read as they show, and nothing is made before.
 var fetch := Callable()
-## The battle box shown last.
-var current_battle := 0
+## The battle box shown last. Set, its Pokémon and those of the battle
+## boxes beside it are made and their icons asked for, as the current box's.
+var current_battle := 0:
+	set(value):
+		current_battle = value
+		_prepare_shown()
 ## How long a frame makes Pokémon about to show; -1: one a frame.
 var prepare_budget_usec := PREPARE_BUDGET_USEC
 
@@ -57,8 +61,9 @@ var _boxes: Array[Dictionary] = []
 var _count := -1
 ## Each battle box's slots, as a box's; only those used so far.
 var _battles: Array[Array] = []
-## The places `(box, slot)` whose Pokémon are made the next frames.
-var _preparing: Array[Vector2i] = []
+## The places whose Pokémon are made the next frames: `(0, box, slot)`, or
+## `(1, battle box, slot)`.
+var _preparing: Array[Vector3i] = []
 
 
 func _init(logger: _Log, config_registry: _ConfigRegistry, maker: _PokemonMaker) -> void:
@@ -136,8 +141,8 @@ func set_wallpaper(box: int, chosen: int) -> bool:
 func advance() -> void:
 	var began := Time.get_ticks_usec()
 	while not _preparing.is_empty():
-		var place: Vector2i = _preparing.pop_front()
-		var pokemon := at(place.x, place.y)
+		var place: Vector3i = _preparing.pop_front()
+		var pokemon := at(place.y, place.z) if place.x == 0 else battle_at(place.y, place.z)
 		if pokemon != null:
 			pokemon.fetch_picture(&"icon", fetch)
 		if Time.get_ticks_usec() - began >= prepare_budget_usec:
@@ -480,21 +485,32 @@ func _first_wallpaper(box: int) -> int:
 
 
 ## Lists the places of the current box and of the boxes either side of
-## it for `advance()`, in place of those listed before.
+## it, then the battle boxes' the same, for `advance()`, in place of those
+## listed before.
 func _prepare_shown() -> void:
 	_preparing.clear()
 	if not fetch.is_valid():
 		return
+	var all_slots: Array[Array] = []
+	for entry in _boxes:
+		all_slots.append(entry["slots"])
+	_list_beside(0, current, count(), all_slots)
+	_list_beside(1, current_battle, battle_count(), _battles)
+
+
+## Lists the places held in `shown` of `all_slots` and either side of it,
+## wrapping over `total`, as `(kind, box, slot)`.
+func _list_beside(kind: int, shown: int, total: int, all_slots: Array[Array]) -> void:
 	var listed: Array[int] = []
 	for beside: int in [0, 1, -1]:
-		var box := wrapi(current + beside, 0, count())
-		if box >= _boxes.size() or listed.has(box):
+		var box := wrapi(shown + beside, 0, total)
+		if box >= all_slots.size() or listed.has(box):
 			continue
 		listed.append(box)
-		var slots: Array = _boxes[box]["slots"]
+		var slots: Array = all_slots[box]
 		for slot in slots.size():
 			if slots[slot] != null:
-				_preparing.append(Vector2i(box, slot))
+				_preparing.append(Vector3i(kind, box, slot))
 
 
 ## Healed if the config says so, bound, and its icon asked for.

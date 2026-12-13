@@ -1185,6 +1185,9 @@ msgstr "Confirm: place  Cancel: stop"
 msgid "wg.pc.keys_marking"
 msgstr "Confirm: mark  Cancel: clear"
 
+msgid "wg.pc.keys_battle"
+msgstr "Confirm: select  Battle box: previous, next  Cancel: quit"
+
 msgid "wg.pc.selected_count"
 msgstr "What to do with {count} Pokémon?"
 
@@ -1199,6 +1202,9 @@ msgstr "Pokémon"
 
 msgid "wg.pc.view_items"
 msgstr "Items"
+
+msgid "wg.pc.view_battle"
+msgstr "Battle boxes"
 
 msgid "wg.pc.mode_one"
 msgstr "One at a time"

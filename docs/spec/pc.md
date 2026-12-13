@@ -74,8 +74,9 @@ The party's icons are asked for as a game is loaded and as a Pokémon joins
 it; a Pokémon stored has its own asked for. The Pokémon of the current box
 and of the boxes either side of it, wrapping, are made in the frames after
 the box changes or the game is loaded, 2 ms a frame at most, and their
-icons asked for. Each form's icon is asked once, the one the Pokémon
-shows: shiny, female, or an egg's.
+icons asked for; then those of the battle box shown last and of the
+battle boxes either side of it, the same. Each form's icon is asked once,
+the one the Pokémon shows: shiny, female, or an egg's.
 
 - **Given** a game of four boxes saved on box 1, **when** it is loaded,
   **then** nothing is made at once; frame after frame, the Pokémon of box
@@ -83,12 +84,15 @@ shows: shiny, female, or an egg's.
   asked once.
 - **Given** box 3 shown, **when** a frame comes, **then** the Pokémon of
   boxes 2, 3 and 4 are made, a place emptied meanwhile skipped.
+- **Given** four battle boxes saved on the first, **when** the game is
+  loaded, **then** after the box's, the Pokémon of battle boxes 1, 2 and
+  4 are made; battle box 3 shown, those of 3, 4 and 2 are listed.
 - **Given** a Pokémon stored, one added to the party, or a party loaded,
   **then** its icon is asked for.
 - **Given** an icon asked of Godot's threads, **when** it is read,
   **then** the Pokémon shows that one.
 
-Tests: `tests/party/pictures_ahead_test.gd::test_the_current_box_and_those_beside_it_are_made_after_a_frame_s_budget_at_a_time`, `tests/party/pictures_ahead_test.gd::test_a_box_changed_lists_its_places_in_place_of_the_others_an_empty_one_skipped`, `tests/party/pictures_ahead_test.gd::test_one_box_or_two_are_listed_once_each`, `tests/party/pictures_ahead_test.gd::test_without_a_fetcher_nothing_is_made_ahead`, `tests/party/pictures_ahead_test.gd::test_a_pokemon_stored_added_to_the_party_or_restored_with_it_has_its_icon_asked_for`, `tests/party/pictures_ahead_test.gd::test_a_form_s_picture_is_asked_once_as_picture_would_show_it_and_kept_once_given`, `tests/party/pictures_ahead_test.gd::test_a_picture_the_fetcher_refuses_is_asked_again_next_time`, `tests/party/pictures_ahead_test.gd::test_an_egg_asks_for_its_form_s_egg_picture_only_one_unbound_for_none`, `tests/party/pictures_ahead_test.gd::test_an_icon_asked_of_godot_s_threads_is_the_one_shown_once_read`, `tests/core/wildgrass_test.gd::test_the_party_and_the_boxes_ask_the_data_for_icons_and_the_boxes_prepare_each_frame`
+Tests: `tests/party/pictures_ahead_test.gd::test_the_current_box_and_those_beside_it_are_made_after_a_frame_s_budget_at_a_time`, `tests/party/pictures_ahead_test.gd::test_a_box_changed_lists_its_places_in_place_of_the_others_an_empty_one_skipped`, `tests/party/pictures_ahead_test.gd::test_one_box_or_two_are_listed_once_each`, `tests/party/pictures_ahead_test.gd::test_without_a_fetcher_nothing_is_made_ahead`, `tests/party/pictures_ahead_test.gd::test_a_pokemon_stored_added_to_the_party_or_restored_with_it_has_its_icon_asked_for`, `tests/party/pictures_ahead_test.gd::test_a_form_s_picture_is_asked_once_as_picture_would_show_it_and_kept_once_given`, `tests/party/pictures_ahead_test.gd::test_a_picture_the_fetcher_refuses_is_asked_again_next_time`, `tests/party/pictures_ahead_test.gd::test_an_egg_asks_for_its_form_s_egg_picture_only_one_unbound_for_none`, `tests/party/pictures_ahead_test.gd::test_an_icon_asked_of_godot_s_threads_is_the_one_shown_once_read`, `tests/party/pictures_ahead_test.gd::test_the_battle_box_shown_and_those_beside_it_are_made_after_the_boxes`, `tests/core/wildgrass_test.gd::test_the_party_and_the_boxes_ask_the_data_for_icons_and_the_boxes_prepare_each_frame`
 
 Why: read as they showed, the icons of a box and a party never seen made
 the first opening after a load take 76 to 100 ms, five frames or six lost. Making
@@ -444,3 +448,65 @@ Tests: `tests/party/boxes_screen_ways_test.gd::test_the_item_view_dims_the_icons
 Why: Better than the reference, which looks for the Pokémon to give it to
 among the box's first places: with the cursor on an empty place it can
 loop forever, or give the item to another Pokémon.
+
+## The battle view
+
+### PCS-034 With battle boxes, a third view shows a battle box in place of the party
+
+The view after the items' while the `boxes` config has battle boxes, else
+the Pokémon's again. The right shows the battle box shown last, as many
+places as a battle box holds, its name above them, and the keys for
+another; the Pokémon view shows the party again.
+
+- **Given** three battle boxes of four, Eevee in the first's second place,
+  **when** the view key is pressed twice, **then** "Battle boxes" shows,
+  four places on the right, Eevee in the second, "#1" above them, and
+  "Confirm: select  Battle box: previous, next  Cancel: quit".
+- **Given** no battle boxes, **when** the view key is pressed, **then**
+  the views are the items', then the Pokémon's.
+
+Tests: `tests/party/boxes_screen_battle_test.gd::test_the_battle_view_shows_a_battle_box_in_place_of_the_party_its_name_and_keys`, `tests/party/boxes_screen_battle_test.gd::test_without_battle_boxes_the_views_are_the_pokemon_and_the_items`
+
+### PCS-035 `previous_battle` and `next_battle` show another battle box, kept as the one shown
+
+They wrap, and the battle box shown is `Wildgrass.boxes.current_battle`:
+the screen opens on it again. Outside the battle view, the buzzer.
+
+- **Given** the battle view on battle box 1 of 3, **when** `next_battle`
+  is pressed, **then** battle box 2 shows, "#2"; `previous_battle` twice,
+  battle box 3.
+- **Given** the Pokémon view, **when** `next_battle` is pressed, **then**
+  the buzzer plays.
+
+Tests: `tests/party/boxes_screen_battle_test.gd::test_previous_and_next_show_another_battle_box_wrapping_the_one_shown_kept`
+
+### PCS-036 The cursor on the right moves among the battle box's places
+
+As among the party's: two staggered columns, up and down wrapping. A
+place with none beside it goes back to the box. The view changed, the
+cursor on the right stays there, on the nearest place.
+
+- **Given** the cursor on the party's sixth place and battle boxes of
+  three, **when** the battle view shows, **then** the cursor is on the
+  battle box's third place; right goes back to the box.
+
+Tests: `tests/party/boxes_screen_battle_test.gd::test_the_cursor_on_the_right_goes_to_the_battle_box_and_its_places_only`
+
+### PCS-037 Pokémon move between the boxes and the battle boxes, marked, released, browsed
+
+A Pokémon moved into a battle box is healed, as into a box; one swaps
+with the Pokémon there. Marks stay on each battle box as another shows;
+several are laid down from the cursor into free places. A Pokémon of a
+battle box can be released while the party has an able one, and its
+summary browses its battle box.
+
+- **Given** Ralts in box 1, **when** it is moved to battle box 1's second
+  place, **then** it is there, healed; moved onto Eevee in battle box 2,
+  they swap.
+- **Given** Eevee marked in battle box 1 and Ralts in battle box 2,
+  **when** `move_marked` is pressed on box 1's fifth place, **then** they
+  are in its fifth and sixth.
+- **Given** Ralts in battle box 1, **when** Release is chosen, **then** it
+  is gone from the battle box, box 1 untouched.
+
+Tests: `tests/party/boxes_screen_battle_test.gd::test_a_pokemon_moves_between_a_box_and_battle_boxes_healed_swapped_with_one_there`, `tests/party/boxes_screen_battle_test.gd::test_a_battle_box_s_pokemon_is_released_its_summary_browses_its_battle_box`, `tests/party/boxes_screen_battle_test.gd::test_marks_in_battle_boxes_stay_across_them_and_are_laid_or_released_together`

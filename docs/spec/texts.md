@@ -381,11 +381,13 @@ the debug tools add `{quest}`, `{moment}`, `{speed}`, `{count}`,
 | `wg.pc.keys` | Confirm: select  Cancel: quit | — |
 | `wg.pc.keys_moving` | Confirm: place  Cancel: stop | — |
 | `wg.pc.keys_marking` | Confirm: mark  Cancel: clear | — |
+| `wg.pc.keys_battle` | Confirm: select  Battle box: previous, next  Cancel: quit | — |
 | `wg.pc.selected_count` | What to do with {count} Pokémon? | `9007:2` (`%<count>d` read as `{count}`) |
 | `wg.pc.move_where_count` | Choose where to move {count} Pokémon. | `9007:10` (`%<count>d` read as `{count}`) |
 | `wg.pc.release_count_ask` | Do you want to release {count} Pokémon? | `9007:12` (`%<count>d` read as `{count}`) |
 | `wg.pc.view_pokemon` | Pokémon | — (Studio's views are pictures) |
 | `wg.pc.view_items` | Items | — |
+| `wg.pc.view_battle` | Battle boxes | — |
 | `wg.pc.mode_one` | One at a time | — (Studio's ways of choosing are pictures) |
 | `wg.pc.mode_quick` | Quick | — |
 | `wg.pc.mode_grouped` | Grouped | — |

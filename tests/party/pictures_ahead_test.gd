@@ -94,15 +94,15 @@ func test_one_box_or_two_are_listed_once_each() -> void:
 	_world.boxes.put(0, 0, _world.make(&"aquamon"))
 	_world.boxes.fetch = _fetcher()
 	_world.boxes.current = 0
-	assert_array(_world.boxes._preparing).is_equal([Vector2i(0, 0)])
+	assert_array(_world.boxes._preparing).is_equal([Vector3i(0, 0, 0)])
 	_world.boxes.config().count = 2
 	_world.boxes.put(1, 1, _world.make(&"leafmon"))
 	_world.boxes.current = 1
-	assert_array(_world.boxes._preparing).is_equal([Vector2i(1, 1), Vector2i(0, 0)])
+	assert_array(_world.boxes._preparing).is_equal([Vector3i(0, 1, 1), Vector3i(0, 0, 0)])
 	# Boxes never used: none listed.
 	_world.boxes.config().count = 4
 	_world.boxes.current = 1
-	assert_array(_world.boxes._preparing).is_equal([Vector2i(1, 1), Vector2i(0, 0)])
+	assert_array(_world.boxes._preparing).is_equal([Vector3i(0, 1, 1), Vector3i(0, 0, 0)])
 
 
 func test_without_a_fetcher_nothing_is_made_ahead() -> void:
@@ -205,4 +205,32 @@ func test_an_icon_asked_of_godot_s_threads_is_the_one_shown_once_read() -> void:
 	assert_int(added.picture(&"icon").get_width()).is_equal(6)
 	assert_int(ResourceLoader.load_threaded_get_status(path)).is_equal(
 		ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
+	)
+
+
+func test_the_battle_box_shown_and_those_beside_it_are_made_after_the_boxes() -> void:
+	_world.boxes.config().battle_boxes = 4
+	_world.boxes.config().battle_size = 2
+	_world.boxes.put(0, 0, _world.make(&"plainmon"))
+	for battle in 4:
+		_world.boxes.battle_put(battle, 1, _world.make(SPECIES[battle]))
+	var saved := _world.boxes.state()
+	_world.boxes.reset()
+	_world.boxes.fetch = _fetcher()
+	_world.boxes.prepare_budget_usec = 1_000_000
+	_world.boxes.restore(saved)
+	assert_array(_world.boxes._preparing).is_equal(
+		[Vector3i(0, 0, 0), Vector3i(1, 0, 1), Vector3i(1, 1, 1), Vector3i(1, 3, 1)]
+	)
+	_world.boxes.advance()
+	var made := []
+	for battle in 4:
+		made.append(_world.boxes._battles[battle][1] is WgPokemon)
+	assert_array(made).is_equal([true, true, false, true])
+	# Plainmon's icon asked once, for the box's.
+	assert_array(_asked_paths()).is_equal(["plainmon.png", "aquamon.png", "leafmon.png"])
+	# Another shown: listed in place of the others.
+	_world.boxes.current_battle = 2
+	assert_array(_world.boxes._preparing).is_equal(
+		[Vector3i(0, 0, 0), Vector3i(1, 2, 1), Vector3i(1, 3, 1), Vector3i(1, 1, 1)]
 	)

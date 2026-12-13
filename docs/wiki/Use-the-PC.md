@@ -12,6 +12,7 @@ The `boxes` screen (`WgBoxesScreen`) shows a box of `Wildgrass.boxes` (see [Stor
 - **Ways of choosing**, the `switch_mode` key going to the next: one at a time (the choices above), quick (confirm lifts a Pokémon, the next lays it down, no choices asked), grouped (confirm marks Pokémon of any box and the party, or unmarks one; `move_marked` lays them down from the cursor). One at a time with Pokémon marked, confirm asks what to do with them: Move, Summary, and Release while all are in boxes. The way changes while Pokémon are marked, the marks kept; not while something is moved.
 - **Several Pokémon** are laid down together from the cursor, in the order of their places, boxes first: in a box, into the places empty or left by them, from the cursor on, wrapping, none swapped; in the party, after the last. Too few places, or more than the party holds: the buzzer, nothing moved. The last able Pokémon rule counts them all.
 - **The item view**, the `switch_view` key going to it and back: the icons dim; confirm lifts the item of the Pokémon under the cursor, the next gives it to the Pokémon there, swapped with its own. A Pokémon without an item, an egg or an empty place buzzes. The view stays while Pokémon are marked or something is moved.
+- **The battle view**, after the item view while the `boxes` config has battle boxes (see [Store Pokémon in boxes](Store-Pokemon-in-boxes)): a battle box in place of the party, its name above it; `previous_battle` and `next_battle` show another, which the screen opens on next time. Pokémon move, are marked and released there as in a box, healed as they come in.
 - **The box's choices** (confirm on its name): Name (the `naming` screen, 12 letters; a name left as shown stays the box's own key, said in the language played), Wallpaper (left and right show them, confirm keeps one, cancel puts back the old), Add box (after the last, then shown), Sort this box, Sort all boxes, Remove box (an empty box, never the last). A Pokémon being moved is put back first, the marks cleared.
 - A Pokémon put back in the party (`Wildgrass.party.put()`) is not obtained again: the Pokédex and the quests counted it when it came.
 - **Icons are read ahead**, in Godot's threads: the party's as a game loads or a Pokémon joins it, a stored Pokémon's, and those of the current box and of the boxes either side of it, made a few each frame after the box changes. The screen opens and changes box within a frame, the first time too.
@@ -21,19 +22,25 @@ The `boxes` screen (`WgBoxesScreen`) shows a box of `Wildgrass.boxes` (see [Stor
 | What | Where | Format |
 |---|---|---|
 | The boxes: count, size, wallpapers | `res://config/boxes.json` or `.tres` (see [Store Pokémon in boxes](Store-Pokemon-in-boxes)) | `WgBoxesConfig` |
-| The screen's keys | `res://config/boxes.json` or `.tres` (see [Change the controls](Change-the-controls)) | `actions`: `switch_view`, `switch_mode`, `move_marked`, none by default |
+| The screen's keys | `res://config/boxes.json` or `.tres` (see [Change the controls](Change-the-controls)) | `actions`: `switch_view`, `switch_mode`, `move_marked`, `previous_battle`, `next_battle`, none by default |
 | The PC's sounds | `res://config/audio.json` (see [Play music and sounds](Play-music-and-sounds)) | roles `pc_on`, `pc_off` |
 | The screen | `wildgrass/screens/boxes` (see [Replace a screen](Replace-a-screen)) | a scene whose root extends `WgBoxesScreen`; its places a scene whose root extends `WgBoxPlace` |
-| The words | your translations | keys `wg.pc.*`, and the party screen's `wg.party.move`, `summary`, `give`, `take`, `given`, `swapped_item`, `taken`, `egg_holds_nothing`, `move_item_where` |
+| The words | your translations | keys `wg.pc.*`, `wg.box.battle_name`, and the party screen's `wg.party.move`, `summary`, `give`, `take`, `given`, `swapped_item`, `taken`, `egg_holds_nothing`, `move_item_where` |
 
 ## Steps
 
 1. Give an event on the computer the command `WgEventBoxes`: the list waits until the screen closes (see [Event commands](Event-commands)). From a script: `Wildgrass.screens.open(&"boxes")`.
 2. Name the sounds `pc_on` and `pc_off` in `res://config/audio.json`.
-3. Give the screen its keys, actions of the Input Map, in `res://config/boxes.json`, here the reference's R2, L2 and X:
+3. Give the screen its keys, actions of the Input Map, in `res://config/boxes.json`, here the reference's R2, L2, X, L and R, with its 16 battle boxes:
 
    ```json
-   { "actions": { "switch_view": "pc_view", "switch_mode": "pc_mode", "move_marked": "pc_move" } }
+   {
+     "battle_boxes": 16,
+     "actions": {
+       "switch_view": "pc_view", "switch_mode": "pc_mode", "move_marked": "pc_move",
+       "previous_battle": "pc_previous", "next_battle": "pc_next"
+     }
+   }
    ```
 4. To draw it your way, make a scene whose root extends `WgBoxesScreen`: its `columns`, `place_step` and `party_positions` lay the places out; override `_show_wallpaper(number)` to draw a wallpaper; point `place_scene` to your place. `WgBoxesScreen.pokemon_under_cursor()` says what the cursor is on.
 
