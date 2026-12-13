@@ -684,6 +684,53 @@ func test_the_pictures_and_sounds_events_use_are_copied_once() -> void:
 	assert_array(_importer.write_media(["map001"])).is_empty()
 
 
+func test_the_musics_and_battle_backgrounds_scripts_name_are_copied_a_cut_name_whole() -> void:
+	for file: String in [
+		"audio/bgm/spotted - tough guy.ogg",
+		"audio/bgm/xy_trainer_battle.ogg",
+		"graphics/battlebacks/back_ice.png"
+	]:
+		_world.sandbox.write(file, "x")
+	var shows := (
+		Events
+		. event(
+			[
+				(
+					Events
+					. page(
+						[
+							Events.command(
+								355, ["trainer_eye_sequence('Hey!', eye_bgm: 'Spotted - Tough "]
+							),
+							Events.command(655, ["Guy.ogg')"]),
+							Events.command(355, ["trainer_eye_sequence('Hey!', eye_bgm: 13)"]),
+							Events.command(355, ["bi.battle_bgm = 'xy_trainer_battle'"]),
+							Events.command(355, ["$game_temp.battleback_name = 'back_ice'"]),
+						]
+					)
+				)
+			]
+		)
+	)
+	var file := FileAccess.open(_data + "Map001.rxdata", FileAccess.WRITE)
+	file.store_buffer(Writer.bytes_of({"class": "RPG::Map", "events": {1: shows}}))
+	file.close()
+	_importer.audio_folder = _world.sandbox.root + "game_audio"
+	_importer._events_reader().battlebacks_folder = _world.sandbox.root + "game_battlebacks"
+	var written := _importer.write_media(["map001"])
+	written.sort()
+	(
+		assert_array(written)
+		. is_equal(
+			[
+				_world.sandbox.root + "game_audio/music/spotted - tough guy.ogg",
+				_world.sandbox.root + "game_audio/music/xy_trainer_battle.ogg",
+				_world.sandbox.root + "game_battlebacks/back_ice.png",
+			]
+		)
+	)
+
+
 func test_a_map_s_wild_groups_are_its_zone_s_but_those_of_another_map() -> void:
 	_world.sandbox.write_json(
 		"Data/Studio/zones/zone_0.json",

@@ -312,6 +312,72 @@ func test_a_message_asked_for_after_a_script_is_said_once_it_ends_the_list_waiti
 	assert_bool(_world.story.has(&"switch_4")).is_true()
 
 
+func test_what_a_script_asks_to_do_after_it_is_done_once_it_ends_in_turn_the_list_waiting() -> void:
+	_autorun(
+		(
+			[
+				_script(
+					(
+						# The first's own wait ended, the list still waits for the next.
+						"var own := func() -> void:\n\t_run()._end_wait(_run()._start_wait())\n"
+						+ "do_after(own)\n"
+						+ 'do_after(wait.bind(0.3))\ndo_after(set_flag.bind(&"switch_5"))\n'
+						+ 'set_flag(&"switch_3")'
+					)
+				),
+				Events.switch_on(4),
+			]
+			as Array[WgEventCommand]
+		)
+	)
+	await _run(6)
+	assert_array([&"switch_3", &"switch_5", &"switch_4"].map(_world.story.has)).is_equal(
+		[true, false, false]
+	)
+	await _run(30)
+	assert_array([&"switch_3", &"switch_5", &"switch_4"].map(_world.story.has)).is_equal(
+		[true, true, true]
+	)
+
+
+func test_a_list_set_up_again_forgets_what_its_last_script_asked_to_do_after() -> void:
+	# Ended while its script waits, the list starts again; the first run
+	# of the script, ending during the second, does nothing more.
+	_autorun(
+		(
+			[
+				_script(
+					(
+						'if not flag(&"switch_7"):\n\tset_flag(&"switch_7")\n'
+						+ '\tdo_after(set_flag.bind(&"switch_5"))\n\tawait wait(0.3)\n'
+						+ "else:\n\tawait wait(0.6)"
+					)
+				),
+			]
+			as Array[WgEventCommand]
+		)
+	)
+	await _run(6)
+	_world.events.main.finish()
+	await _run(50)
+	assert_bool(_world.story.has(&"switch_7")).is_true()
+	assert_bool(_world.story.has(&"switch_5")).is_false()
+
+
+func test_once_its_list_ended_what_a_script_asked_to_do_after_is_not_done() -> void:
+	_autorun(
+		(
+			[
+				_script('do_after(_run().finish)\ndo_after(set_flag.bind(&"switch_5"))'),
+				Events.switch_on(4),
+			]
+			as Array[WgEventCommand]
+		)
+	)
+	await _run(10)
+	assert_array([&"switch_5", &"switch_4"].map(_world.story.has)).is_equal([false, false])
+
+
 func test_the_list_waits_for_its_script_and_its_scripts_share_their_memory() -> void:
 	_autorun(
 		(

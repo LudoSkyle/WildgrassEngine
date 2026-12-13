@@ -51,6 +51,22 @@ Tests: `tests/events/scripts_test.gd::test_a_script_that_does_not_compile_is_log
 
 Tests: `tests/events/scripts_test.gd::test_a_message_asked_for_after_a_script_is_said_once_it_ends_the_list_waiting`
 
+### SCR-060 What a script asks to do after it is done once it ends, in turn, the list waiting
+
+A word prepares a battle the list plays once the script ends, after its
+messages, as the reference's interpreter gives the hand back before the
+battle starts: what the script sets after the word still applies to it.
+
+- **Given** `do_after(wait.bind(0.3))`, `do_after(set_flag.bind(…5))`,
+  then switch 3 set, then a command setting switch 4, **when** the script
+  runs, **then** switch 3 is set at once, switch 5 only after the wait,
+  and the list goes on to switch 4 only after both.
+- **Given** a first action ending the list (a battle lost that sent the
+  player back), then one setting switch 5, **then** switch 5 stays off.
+
+Tests: `tests/events/scripts_test.gd::test_what_a_script_asks_to_do_after_it_is_done_once_it_ends_in_turn_the_list_waiting`,
+`tests/events/scripts_test.gd::test_once_its_list_ended_what_a_script_asked_to_do_after_is_not_done`
+
 ### SCR-005 A script prepares the choices the next message asks
 
 - **Given** `next_message_asks(["A", "B", "C"], …)` then "Which?",
@@ -654,3 +670,119 @@ Its panorama and its fog stay raw. The picture goes to
 
 Tests: `tests/studio/events_test.gd::test_a_battle_background_is_the_engine_s_the_panorama_and_the_fog_stay_raw`,
 `tests/studio/maps_data_test.gd::test_the_pictures_and_sounds_events_use_are_copied_once`
+
+### SCR-061 In a Studio project, a trainer battle word is played once the script ends
+
+`start_trainer_battle(13)` turns its event's local switch `A` off at
+once, puts 13 in variable 8 and `game_temp.battle_can_lose` false, and
+prepares the battle (SCR-060) against `trainer_13`, read from the
+variables as it starts (TRN-074). Once it ended, variables 8, 35 and 36
+are 0, `B` is on if it was won, then `game_temp.battle_proc` is called
+with the reference's number of how it ended (0 won, 1 fled or blown away,
+2 lost, -1 caught) and forgotten. `bgm` is its music, else the trainer's;
+`disable` and `enable` name other switches. `game_temp` is one for the
+game, its scripts share it.
+
+- **Given** `A` on and `battle_can_lose` true,
+  `start_trainer_battle(13, bgm: "battle_13")`, then the script reads `A`
+  and variable 8 and sets a `battle_proc`, **when** the battle is won,
+  **then** `A` was already off and 8 was 13; the battle could not be
+  lost and `battle_13` played; after it, 8 is 0, `A` off, `B` on, and
+  the proc got 0.
+- **Given** `game_temp.battle_can_lose = true` after the word, **when**
+  the battle is lost, **then** it could be lost: the player is not sent
+  back, the list goes on, `B` stays off and the proc got 2.
+
+Tests: `tests/studio/battle_words_test.gd::test_a_trainer_battle_word_is_played_once_the_script_ends_its_switches_and_variables`,
+`tests/studio/battle_words_test.gd::test_set_after_the_word_a_battle_may_be_lost_and_the_list_goes_on`
+
+Why: the reference's word only prepares the battle, which starts as its
+interpreter gives the hand back: its scripts set `battle_can_lose` after
+the word. Its variables are reset after a battle played; the engine
+resets them after a battle not played too (an unknown trainer), so a
+later trainer battle command does not read them.
+
+### SCR-062 In a Studio project, two trainers fight side by side, a friend beside the player
+
+- **Given** `start_double_trainer_battle(3, 4)`, **when** played,
+  **then** `trainer_3` and `trainer_4` fight together.
+- **Given** `start_double_trainer_battle_with_friend(6, 0, 5)`, **when**
+  played, **then** `trainer_6` alone, `trainer_5` beside the player, two
+  at a time; variables 35 and 36 are 0 after.
+
+Tests: `tests/studio/battle_words_test.gd::test_two_trainers_fight_side_by_side`,
+`tests/studio/battle_words_test.gd::test_a_trainer_and_a_friend_fight_together_a_second_trainer_0_none`
+
+### SCR-063 In a Studio project, a wild battle word fights a species, two together, or a Pokémon made
+
+`call_battle_wild` is played once the script ends, `battle_can_lose`
+false at once; a Pokémon made or kept by the script is fought itself and
+keeps what the battle did to it (BTL-109). Then two ticks' wait.
+
+- **Given** `battle_can_lose` true, `call_battle_wild(:flamon, 3)` and a
+  `battle_proc` adding to a variable, then another script's
+  `call_battle_wild(:flamon, 4, :plainmon, 6)` and `battle_can_lose` true
+  after it, **when** both are won, **then** a Flamon level 3 alone, which
+  could not be lost, then both together, which could; the proc was
+  called once, with 0.
+- **Given** a Flamon made by `pokemon_from_hash` and
+  `call_battle_wild(it, nil)`, **when** won, **then** that Flamon was
+  fought and the proc reads its 0 HP.
+
+Tests: `tests/studio/battle_words_test.gd::test_a_wild_battle_word_of_a_species_or_two_together`,
+`tests/studio/battle_words_test.gd::test_a_wild_battle_word_against_a_pokemon_made_it_keeps_what_the_battle_did`
+
+### SCR-064 In a Studio project, a trainer walks up to the player, its eye music a file or a trainer's
+
+`trainer_eye_sequence(phrase, eye_bgm: …)` is the trainer's sight
+(`WgEventTrainerSight`), the list's next command waiting for it: a music
+the game has, or Studio's trainer whose encounter music plays (a
+number); none, the `audio` config's `trainer_eye`. Its phrase may name a
+line of Studio's files.
+
+- **Given** event 1 three cells above the player, **when**
+  `trainer_eye_sequence("Hey, you!", eye_bgm: "spotted - lass.ogg")` runs,
+  **then** it walks up next to the player, both face each other, that
+  music plays over the map's and "Hey, you!" is said.
+- **Given** `eye_bgm: 13`, **then** `trainer_13`'s eye music plays.
+
+Tests: `tests/studio/battle_words_test.gd::test_a_trainer_walks_up_its_eye_music_a_file_or_a_trainer_s_then_speaks`
+
+### SCR-065 In a Studio project, a battle a script describes is played with its team and its music
+
+`battle_info_of(1)` describes a battle against `trainer_1`, the player's
+party in `parties[0][0]`; `setup_start_battle(info)` plays it once the
+script ends, as the script left `game_temp`.
+
+- **Given** the party screen's team the second of two Pokémon, the
+  description's party that team, its music `xy_trainer_battle` and
+  `battle_can_lose` true, **when** played, **then** only that Pokémon
+  fights for the player, the music plays and the battle may be lost.
+
+Tests: `tests/studio/battle_words_test.gd::test_a_battle_described_is_played_its_team_its_music_as_the_script_left_it`
+
+Why: the reference's arena gives a battle the team the player chose
+(TRN-076).
+
+### SCR-066 In a Studio project, the battles' background a script names is the engine's
+
+`game_temp.battleback_name = 'back_ice'` is Change Map Settings'
+background (SCR-059): the game's `graphics/battlebacks/back_ice.png`
+until the next warp; an empty name, the map's.
+
+- **Given** `back_ice` in the game, **when** a script names it, **then**
+  the battles show it; **when** a script names "", **then** none.
+
+Tests: `tests/studio/battle_words_test.gd::test_the_battles_background_a_script_names_until_the_next_warp`
+
+### SCR-067 In a Studio project, a character's opacity is set as Studio's scripts set it, until its page is set again
+
+- **Given** event 4, **when** a script sets `get_character(4).opacity = 0`,
+  **then** it shows not at all and reads 0, the player 255; **when** its
+  page is set again, **then** it shows whole.
+
+Tests: `tests/studio/script_context_characters_test.gd::test_a_character_s_opacity_as_studio_s_scripts_set_it_its_page_set_again_gives_it_back`
+
+Why: the reference's scripts hide a Pokémon's event once it is caught or
+beaten; its page's opacity comes back when the event is refreshed.
+

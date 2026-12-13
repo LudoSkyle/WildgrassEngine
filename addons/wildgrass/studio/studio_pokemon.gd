@@ -54,6 +54,15 @@ var given_name: String:
 	set(value):
 		pokemon.nickname = "" if value == name else value
 
+## Its moves as Studio's scripts see them (`skills_set`): each one's `pp`
+## and `ppmax`.
+var skills_set: Array:
+	get:
+		var seen := []
+		for slot: WgMoveSlot in pokemon.moves:
+			seen.append(Skill.new(slot) if slot != null else null)
+		return seen
+
 var _texts: WeakRef
 
 
@@ -90,3 +99,23 @@ static func engine_of(given: Variant) -> WgPokemon:
 func _label(text: String) -> String:
 	var texts: WgTextsService = _texts.get_ref()
 	return str(texts.label(text)) if texts != null else text
+
+
+## A move as Studio's scripts see it (`PFM::Skill`): its PP, within 0 and
+## its most (`ppmax`).
+class Skill:
+	extends RefCounted
+
+	var pp: int:
+		get:
+			return _slot.pp
+		set(value):
+			_slot.pp = clampi(value, 0, _slot.max_pp)
+	var ppmax: int:
+		get:
+			return _slot.max_pp
+
+	var _slot: WgMoveSlot
+
+	func _init(slot: WgMoveSlot) -> void:
+		_slot = slot

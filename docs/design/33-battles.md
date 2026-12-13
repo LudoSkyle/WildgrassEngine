@@ -12,9 +12,11 @@ Two steps are left, one PR each, in this order:
 ## Step 10: Studio's trainers and the battle words
 
 - **The trainers imported**: built, stated in the spec ([Trainers](../spec/trainers.md), TRN-070 to TRN-073).
-- **The battle words in GDScript**, for a developer's scripts:
-  `start_trainer_battle` and its variants (two trainers, an ally),
-  `trainer_eye_sequence`, `call_battle_wild`.
+- **The battle words**: built, stated in the spec ([Event
+  scripts](../spec/event-scripts.md) SCR-060 to SCR-066, [Battles](../spec/battles.md)
+  BTL-109, [Trainers](../spec/trainers.md) TRN-076, [Studio's
+  maps](../spec/studio-maps.md) SMP-036). A gym leader's or the Elite
+  Four's troop (`troop_id`) is not read.
 - **The result switches, Studio's trainer battle command and its
   branches**: built, stated in the spec ([Battles](../spec/battles.md)
   BTL-108, [Trainers](../spec/trainers.md) TRN-074 and TRN-075, [Studio's

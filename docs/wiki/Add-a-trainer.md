@@ -150,7 +150,7 @@ Wildgrass.battles.trainers.register(trainer)
 | `trainers.add_source(read, ids)` | trainers from another origin: `read(id)` returns a `WgTrainer` or null, `ids()` the ids it has |
 | `trainers.find(id)` | the trainer, or null (logged once) |
 | `trainers.ids()` | every trainer known |
-| `start_trainer(id, options)` | its battle; `options`: `can_lose` (`false`), `music` (none), `with` (none: a second trainer's id, fighting beside it), `ally` (none: a trainer's id fighting beside the player) |
+| `start_trainer(id, options)` | its battle; `options`: `can_lose` (`false`), `music` (none), `with` (none: a second trainer's id, fighting beside it), `ally` (none: a trainer's id fighting beside the player), `team` (the party: the Pokémon fighting for the player, as `Wildgrass.party.chosen_team()` after the party screen chose a team) |
 | `trainer.make_party(Wildgrass.pokemon)` | its Pokémon, made as a battle makes them |
 
 ## See also

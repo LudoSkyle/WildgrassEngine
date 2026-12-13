@@ -536,13 +536,27 @@ a trainer's or a wild one's, as the battle ends; a condition
   unknown trainer, **when** it checks after each, **then** won, then no
   result: neither branch.
 
-Tests: `tests/battle/trainer_event_test.gd::test_its_branches_read_how_its_own_battle_ended_none_if_not_played`
+Tests: `tests/battle/trainer_event_test.gd::test_its_branches_read_how_its_own_battle_ended_none_if_not_played`,
+`tests/battle/trainer_event_test.gd::test_its_branches_read_its_own_wild_battle_s_result_too`
 
 Why: the reference's battle gives its result to the list that started it
 as the battle ends; no other event can change it before the list reads it,
 and a battle not played gives none.
 
 ## Sight and walking up
+
+### TRN-076 A trainer battle's team fights for the player, the rest of the party aside
+
+`start_trainer`'s `team`: the Pokémon fighting for the player, as a team
+the party screen chose (`chosen_team()`); the others stay aside.
+
+- **Given** two Pokémon in the party and the second as the team, **when**
+  the battle is won, **then** only the second used its move.
+
+Tests: `tests/battle/trainer_event_test.gd::test_a_trainer_battle_s_team_fights_for_the_player_the_rest_of_the_party_aside`
+
+Why: the reference's scripts give a battle the team the player chose for
+an arena's battle.
 
 ### TRN-046 A wall or a character in the way stops a trainer's sight, in a band as on a line
 

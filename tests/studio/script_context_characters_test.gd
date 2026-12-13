@@ -169,6 +169,17 @@ func test_a_character_lifted_and_its_shadow_in_studio_s_screen_units() -> void:
 	)
 
 
+func test_a_character_s_opacity_as_studio_s_scripts_set_it_its_page_set_again_gives_it_back(
+) -> void:
+	var event := _world.event_at(Vector2i(2, 3), 4)
+	var sprite := event.get_node(event.sprite) as CanvasItem
+	await _world.run_script("get_character(4).opacity = 0", event)
+	assert_float(sprite.modulate.a).is_equal(0.0)
+	assert_bool(_world.holds("ge(4).opacity == 0 and gp.opacity == 255", event)).is_true()
+	event.apply_page(event.page)
+	assert_float(sprite.modulate.a).is_equal(1.0)
+
+
 func test_a_character_s_z_under_1_draws_it_below_from_1_up_puts_it_on_a_level() -> void:
 	var event := _world.event_at(Vector2i(2, 3), 7)
 	await _world.run_script("ge(7).z = 0", event)

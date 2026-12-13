@@ -516,6 +516,18 @@ func test_a_battle_its_screen_never_showed_turns_no_flag_and_ends_nothing() -> v
 	assert_array(ended).is_empty()
 
 
+func test_a_wild_battle_against_a_pokemon_ready_fights_that_pokemon_itself() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	var ready := _world.make(&"flamon", [&"tackle"], 5)
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var result := await _world.run(
+		func() -> StringName:
+			return await _world.battles.start_wild({"species": &"flamon", "pokemon": ready})
+	)
+	assert_str(result).is_equal("won")
+	assert_int(ready.hp).is_equal(0)
+
+
 func test_the_no_escape_flag_keeps_the_player_from_running_and_is_cleared() -> void:
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_world.battles.config().no_escape_flag = "switch_41"
