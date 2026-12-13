@@ -13,6 +13,7 @@ const _Log := preload("res://addons/wildgrass/core/log/log.gd")
 const _ConfigRegistry := preload("res://addons/wildgrass/core/config/config_registry.gd")
 const _Types := preload("res://addons/wildgrass/pokemon/types.gd")
 const _Moves := preload("res://addons/wildgrass/pokemon/moves.gd")
+const _BattleCap := preload("res://addons/wildgrass/battle/battle_cap.gd")
 const _Basic := preload("res://addons/wildgrass/battle/procedures/basic.gd")
 const _Roar := preload("res://addons/wildgrass/battle/procedures/roar.gd")
 const _Failing := preload("res://addons/wildgrass/battle/procedures/failing.gd")
@@ -285,17 +286,24 @@ func start_wild(found: Dictionary) -> StringName:
 ## at a time, its Pokémon in the second place (step 8); `team` (the
 ## party's), the Pokémon fighting for the player, as a team the party
 ## screen chose; `can_lose` (false), losing then not sending the player back;
-## `music` (none), its battle's music (`play`). No running away, no ball;
-## the money won (`battle.prize`) goes to the bag.
-func start_trainer(id: StringName, options := {}) -> StringName:
-	var ids: Array[StringName] = [id]
+## `music` (none), its battle's music (`play`); `max_level` (0, none), the
+## level cap (step 11): every Pokémon above it fights at it, the party's
+## as copies, and no experience is gained. No running away, no ball;
+## the money won (`battle.prize`) goes to the bag. `id`, `with` and `ally`
+## may each be a trainer described by hand (`WgTrainer`), in no
+## `trainers` folder (step 11).
+func start_trainer(id: Variant, options := {}) -> StringName:
+	var ids: Array = [id]
 	if not str(options.get("with", "")).is_empty():
-		ids.append(StringName(str(options["with"])))
+		ids.append(options["with"])
+	var cap := int(options.get("max_level", 0))
 	var team: Array = options.get("team", party.all() if party != null else [])
+	if cap > 0:
+		team = team.map(func(pokemon: WgPokemon) -> WgPokemon: return _BattleCap.copy(pokemon, cap))
 	var setup := WgBattleSetup.wild(team, [])
 	setup.kind = &"trainer"
 	for index in ids.size():
-		var trainer := trainers.find(ids[index])
+		var trainer := _trainer_of(ids[index])
 		var made: Array[WgPokemon] = []
 		if trainer != null and maker != null:
 			made = trainer.make_party(maker)
@@ -304,22 +312,24 @@ func start_trainer(id: StringName, options := {}) -> StringName:
 			break
 		setup.trainers.append(trainer)
 		setup.trainer_bags.append(trainer.bag.duplicate())
+		for pokemon in made:
+			_BattleCap.capped(pokemon, cap)
 		setup.sides[1].append_array(made)
 		for _at in made.size():
 			setup.trainer_indexes[1].append(index)
 	var able := setup.sides[0].any(
 		func(pokemon: WgPokemon) -> bool: return not pokemon.is_egg() and pokemon.hp > 0
 	)
-	var ally_id := StringName(str(options.get("ally", "")))
-	if not ally_id.is_empty():
+	var ally_id: Variant = options.get("ally", "")
+	if not str(ally_id).is_empty():
 		ids.append(ally_id)
-		able = able and _add_ally(setup, ally_id)
+		able = able and _add_ally(setup, ally_id, cap)
 	if setup.trainers.is_empty() or not able:
 		log.warn(
 			&"battle",
 			(
 				"no battle against trainer %s: unknown, no Pokémon, or none able in the party"
-				% " and ".join(PackedStringArray(ids))
+				% " and ".join(PackedStringArray(ids.map(_trainer_name)))
 			)
 		)
 		return &""
@@ -328,22 +338,39 @@ func start_trainer(id: StringName, options := {}) -> StringName:
 	setup.can_flee = false
 	setup.can_lose = bool(options.get("can_lose", false))
 	experience_rules(setup)
+	if cap > 0:
+		setup.experience = false
 	catch_rules_of(setup)
 	var battle := create(setup)
 	battle.seed_all(_rng.randi())
 	return await play(battle, StringName(str(options.get("music", ""))))
 
 
-## Puts the trainer `id` beside the player in `setup` (step 8): its Pokémon
-## made fresh after the party's, its bag a copy; false if it is unknown or
-## has none.
-func _add_ally(setup: WgBattleSetup, id: StringName) -> bool:
-	var ally := trainers.find(id)
+## The trainer `id` names: itself if one described by hand, else the
+## game's of that id; null if none.
+func _trainer_of(id: Variant) -> WgTrainer:
+	if id is WgTrainer:
+		return id
+	return trainers.find(StringName(str(id))) if trainers != null else null
+
+
+## How the log names the trainer `id` names.
+static func _trainer_name(id: Variant) -> String:
+	return str((id as WgTrainer).name) if id is WgTrainer else str(id)
+
+
+## Puts the trainer `id` names beside the player in `setup` (step 8): its
+## Pokémon made fresh after the party's, at most at level `cap`, its bag a
+## copy; false if it is unknown or has none.
+func _add_ally(setup: WgBattleSetup, id: Variant, cap := 0) -> bool:
+	var ally := _trainer_of(id)
 	var made: Array[WgPokemon] = []
 	if ally != null and maker != null:
 		made = ally.make_party(maker)
 	if made.is_empty():
 		return false
+	for pokemon in made:
+		_BattleCap.capped(pokemon, cap)
 	setup.ally = ally
 	setup.ally_bag = ally.bag.duplicate()
 	setup.trainer_indexes[0].resize(setup.sides[0].size())

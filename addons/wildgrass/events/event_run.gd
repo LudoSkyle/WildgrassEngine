@@ -282,8 +282,9 @@ func say(text: String) -> void:
 
 
 ## A battle the list waits for (feature 33): against the trainer `rules`
-## names (`trainer`, an id; `can_lose`, `music`: step 7; `with`, a second
-## trainer's id fighting beside it, `ally`, one beside the player: step 8),
+## names (`trainer`, an id or a trainer described by hand; `can_lose`,
+## `music`: step 7; `with`, a second trainer's id fighting beside it,
+## `ally`, one beside the player: step 8; `max_level`: step 11),
 ## else the wild
 ## Pokémon a tool brought out (feature 31; `can_flee`, `can_lose`), nothing
 ## if none waits. A trainer's battle's result (`won`, `lost`); &"" if none
@@ -303,7 +304,7 @@ func meet(rules := {}) -> StringName:
 			_unsupported("a trainer battle (no battles)")
 			return &""
 		var mine := _start_wait()
-		result = await battles.start_trainer(StringName(str(rules["trainer"])), rules)
+		result = await battles.start_trainer(rules["trainer"], rules)
 		_end_wait(mine)
 	else:
 		var wild := events.encounters

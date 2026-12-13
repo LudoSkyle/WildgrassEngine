@@ -558,6 +558,47 @@ Tests: `tests/battle/trainer_event_test.gd::test_a_trainer_battle_s_team_fights_
 Why: the reference's scripts give a battle the team the player chose for
 an arena's battle.
 
+### TRN-077 A trainer described by hand is fought as one of the game's, its ready Pokémon as copies
+
+`start_trainer` takes a trainer (`WgTrainer`) instead of an id, as `with`
+and `ally` do: one a script made, in no `trainers` folder. A row of its
+party may hold a Pokémon ready (`pokemon`). The battle fights a copy of it,
+so the next battle finds it as it was.
+
+- **Given** a trainer made by hand, its party one Pokémon ready, **when**
+  its battle is won, **then** the battle was a trainer's (its money given),
+  and the Pokémon ready has its HP and PP as before.
+
+Tests: `tests/battle/level_cap_test.gd::test_a_trainer_described_by_hand_is_fought_its_ready_pokemon_as_copies`
+
+Why: the reference's scripts describe a battle by hand: a party of Pokémon
+made there, a name, a class, a picture, a bag, money, an AI level and
+words.
+
+### TRN-078 A level-capped battle fights at the cap and writes nothing back
+
+`start_trainer`'s `max_level` (0: none). Each Pokémon above it, on either
+side, fights at that level. Its stats are recomputed, and its HP keeps its
+share of the most, at least 1 if it is alive.
+
+The player's Pokémon fight as copies. Once the battle ends, the party is as
+it was: HP, status, PP, held item, friendship and form. No experience and
+no EVs are gained, and none evolves after. What the bag spent stays spent,
+and the money is won or lost as in any battle.
+
+- **Given** a party's level-40 Pokémon and a cap of 32, **when** the battle
+  starts, **then** it fights at 32 with its stats at 32.
+- **Given** a capped battle where the Pokémon was hurt, spent PP and Mega
+  Evolved, **when** it ends, **then** the party's Pokémon is the same as
+  before it, field by field.
+
+Tests: `tests/battle/level_cap_test.gd::test_a_capped_battle_fights_at_the_cap_its_hp_share_kept`,
+`tests/battle/level_cap_test.gd::test_a_capped_battle_writes_nothing_back`,
+`tests/battle/level_cap_test.gd::test_a_capped_mega_evolution_has_the_mega_form_s_stats_at_the_cap`
+
+Why: the reference's arena caps a battle at 32 (Marie's). Its battle copies
+the Pokémon at the cap and gives the party nothing back.
+
 ### TRN-046 A wall or a character in the way stops a trainer's sight, in a band as on a line
 
 In a band, the way across to the player's line and then ahead on it must

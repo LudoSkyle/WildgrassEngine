@@ -48,7 +48,7 @@ The folder is the project setting *wildgrass/paths/trainers*. A Studio project's
    | `vs_bar`, `mugshot` | its bar and its mugshot as a gym leader's or Team Rocket's battle starts (Studio's look, transitions 3, 10 and 11); none: not drawn, the rest plays | none |
    | `music`, `won_music`, `lost_music` | music names (see [Play music and sounds](Play-music-and-sounds)); empty: the `audio` config's | empty |
 
-2. **Give it its Pokémon.** Each row of `party` is a Dictionary: `species` and `level`, or a level drawn between `min_level` and `max_level`, plus any option of `Wildgrass.pokemon.make()`: `form`, `shiny`, `shiny_rate`, `gender`, `nature`, `ability`, `held_item`, `moves`, `ivs`, `evs`, `friendship`, `nickname`, `ball` (see [Give the player a Pokémon](Give-the-player-a-Pokemon)). A row of an unknown species is left out and logged.
+2. **Give it its Pokémon.** Each row of `party` is a Dictionary: `species` and `level`, or a level drawn between `min_level` and `max_level`, plus any option of `Wildgrass.pokemon.make()`: `form`, `shiny`, `shiny_rate`, `gender`, `nature`, `ability`, `held_item`, `moves`, `ivs`, `evs`, `friendship`, `nickname`, `ball` (see [Give the player a Pokémon](Give-the-player-a-Pokemon)). A row of an unknown species is left out and logged. A row may instead hold a Pokémon ready, `{"pokemon": made}`: each battle fights a copy of it, so it is the same in the next one.
 
    | Key | Joey's Rattata |
    |---|---|
@@ -70,6 +70,18 @@ The folder is the project setting *wildgrass/paths/trainers*. A Studio project's
 
    **Beside an ally**: `start_trainer(&"amy", {"ally": &"lou"})`, or the command's `ally_trainer`: Lou fights beside the player, two at a time ("Red sent out Plainmon!" and "Ace Lou sent out Aquamon!", one under the other in one box). The player chooses for their own; Lou's Pokémon think at Lou's AI level, use Lou's bag, and are replaced from Lou's party. The battle is lost once the player's own are down; only theirs gain experience. On the screen, Lou's `picture` stands beside the player's from behind, cut in frames as the player's, and leaves with it. Not for wild battles yet.
 4. **Hide the battle once won** from a script: give the trainer's talk a state with the condition `joey_beaten` (see [Add an NPC](Add-an-NPC) and [Set story flags](Set-story-flags)).
+
+**A trainer made in code**: `start_trainer` also takes a `WgTrainer` you built, in no `trainers` folder, as do `with` and `ally`:
+
+```gdscript
+var marie := WgTrainer.new()
+marie.title = "Scientist"
+marie.name = "Marie"
+marie.party.assign([{"pokemon": razor}])
+var result := await Wildgrass.battles.start_trainer(marie, {"max_level": 32})
+```
+
+**A level cap**: `{"max_level": 32}`. Every Pokémon above 32, on both sides, fights at 32: its stats are recomputed, and it keeps its share of its HP. The player's Pokémon fight as copies, and no experience is gained. Once the battle ends, the party is as it was: HP, status, PP, held items, friendship and forms. Items used from the bag stay used, and money is won or lost as usual.
 
 `start_trainer` returns empty, logged, when the trainer (or the one `with` names) is unknown, has no Pokémon, or the party has none able to fight.
 
@@ -150,7 +162,7 @@ Wildgrass.battles.trainers.register(trainer)
 | `trainers.add_source(read, ids)` | trainers from another origin: `read(id)` returns a `WgTrainer` or null, `ids()` the ids it has |
 | `trainers.find(id)` | the trainer, or null (logged once) |
 | `trainers.ids()` | every trainer known |
-| `start_trainer(id, options)` | its battle; `options`: `can_lose` (`false`), `music` (none), `with` (none: a second trainer's id, fighting beside it), `ally` (none: a trainer's id fighting beside the player), `team` (the party: the Pokémon fighting for the player, as `Wildgrass.party.chosen_team()` after the party screen chose a team) |
+| `start_trainer(id, options)` | its battle (`id` an id, or a `WgTrainer` made in code); `options`: `can_lose` (`false`), `music` (none), `with` (none: a second trainer's id or `WgTrainer`, fighting beside it), `ally` (none: a trainer's id or `WgTrainer` fighting beside the player), `team` (the party: the Pokémon fighting for the player, as `Wildgrass.party.chosen_team()` after the party screen chose a team), `max_level` (`0`, none: the level cap, the party given nothing back) |
 | `trainer.make_party(Wildgrass.pokemon)` | its Pokémon, made as a battle makes them |
 
 ## See also

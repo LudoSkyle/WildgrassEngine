@@ -6,6 +6,8 @@
 class_name WgTrainer
 extends Resource
 
+const _BattleCap := preload("res://addons/wildgrass/battle/battle_cap.gd")
+
 @export var id: StringName = &""
 ## Its class ("Youngster") and its name ("Joey").
 @export var title := ""
@@ -14,7 +16,8 @@ extends Resource
 ## with its `species` and its `level`, or a level drawn from `min_level` to
 ## `max_level`: `form`, `shiny`, `shiny_rate`, `gender`, `nature`,
 ## `ability`, `held_item`, `moves`, `ivs`, `evs`, `friendship`,
-## `nickname`, `ball`.
+## `nickname`, `ball`. A row may hold a Pokémon ready instead
+## (`pokemon`, a `WgPokemon`, as a script's): each battle fights a copy.
 @export var party: Array[Dictionary] = []
 ## The items it may use in battle and how many: its AI's (a copy each
 ## battle).
@@ -52,11 +55,15 @@ extends Resource
 @export var eye_music: StringName = &""
 
 
-## Its Pokémon, made by `maker` as its rows say: a range's level drawn.
-## A row of an unknown species is left out, logged by the maker.
+## Its Pokémon, made by `maker` as its rows say: a range's level drawn;
+## a Pokémon ready, a copy. A row of an unknown species is left out,
+## logged by the maker.
 func make_party(maker: WgPokemonService) -> Array[WgPokemon]:
 	var made: Array[WgPokemon] = []
 	for row in party:
+		if row.get("pokemon") is WgPokemon:
+			made.append(_BattleCap.copy(row["pokemon"]))
+			continue
 		var level := int(row.get("level", 0))
 		if row.has("min_level"):
 			var lowest := int(row["min_level"])

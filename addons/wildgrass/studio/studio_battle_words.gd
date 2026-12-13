@@ -11,6 +11,7 @@ extends "res://addons/wildgrass/studio/studio_map_move_words.gd"
 const _GameTemp := preload("res://addons/wildgrass/studio/studio_game_temp.gd")
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _StudioPokemon := preload("res://addons/wildgrass/studio/studio_pokemon.gd")
+const _Paths := preload("res://addons/wildgrass/core/paths/paths.gd")
 ## A text naming a line of Studio's files, as Studio reads it: `19, 168 …`.
 const TEXT_REFERENCE := "^([0-9]+),( |)([0-9]+)"
 ## Where the events keep Studio's `game_temp`.
@@ -142,22 +143,39 @@ func battle_info_of(trainer_id: int, second_trainer_id := 0, friend_trainer_id :
 ## The reference's `$scene.setup_start_battle(Battle::Scene, info)`: the
 ## battle `info` describes, played once the script ends, as the script left
 ## `game_temp` (`battle_can_lose`, `battle_proc`); the player's team its
-## `parties[0][0]`, its music its `battle_bgm`, else the trainer's.
+## `parties[0][0]`, its music its `battle_bgm`, else the trainer's. A foe
+## described by hand (`add_party(1, …)`, step 11) fights where Studio's
+## trainers are 0, the first, then the second; `max_level` caps the levels.
 func setup_start_battle(info: BattleInfo) -> void:
 	var run := _run()
 	if run == null:
 		_unsupported("a battle in a route's step")
 		return
-	var ids: Array[StringName] = []
-	for number: int in info.trainers:
-		ids.append(StringName(_StudioEvents.TRAINER_ID % number) if number != 0 else &"")
+	var described: Array[WgTrainer] = []
+	var foe_parties: Array = info.parties[1]
+	for at in info.foes.size():
+		var foe_party: Array = foe_parties[at] if at < foe_parties.size() else []
+		described.append(_described(info.foes[at], foe_party))
+	var ids: Array = []
+	for at in info.trainers.size():
+		var number := info.trainers[at]
+		if number != 0:
+			ids.append(StringName(_StudioEvents.TRAINER_ID % number))
+		elif at < 2 and not described.is_empty():
+			ids.append(described.pop_front())
+		else:
+			ids.append(&"")
 	var team: Array[WgPokemon] = []
 	var player_side: Array = info.parties[0]
 	for pokemon: Variant in player_side[0] if not player_side.is_empty() else []:
 		if _ready(pokemon) != null:
 			team.append(_ready(pokemon))
 	var rules := {
-		"trainer": ids[0], "with": ids[1], "ally": ids[2], "music": StringName(info.battle_bgm)
+		"trainer": ids[0],
+		"with": ids[1],
+		"ally": ids[2],
+		"music": StringName(info.battle_bgm),
+		"max_level": info.max_level,
 	}
 	if not team.is_empty():
 		rules["team"] = team
@@ -239,6 +257,43 @@ func _play_trainer(command: WgEventTrainerBattle, won: StringName) -> void:
 	_ended(run)
 
 
+## The trainer `foe` describes (`BattleInfo.add_party`), its Pokémon
+## `foe_party`'s, as a copy each battle: its picture the game's
+## `graphics/battlers/` one, by its name in any case; its words Studio's
+## lines if they name one.
+func _described(foe: Dictionary, foe_party: Array) -> WgTrainer:
+	var trainer := WgTrainer.new()
+	trainer.name = str(foe.get("name", ""))
+	trainer.title = str(foe.get("klass", ""))
+	trainer.picture = _battler_picture(str(foe.get("battler", "")))
+	for pokemon: Variant in foe_party:
+		if _ready(pokemon) != null:
+			trainer.party.append({"pokemon": _ready(pokemon)})
+	var bag: Variant = foe.get("bag", {})
+	for item: Variant in bag as Dictionary if bag is Dictionary else {}:
+		trainer.bag[StringName(str(item))] = int(bag[item])
+	trainer.money = int(foe.get("base_money", 1))
+	trainer.ai = clampi(int(foe.get("ai_level", 1)), 0, 7)
+	# The reference's victory is the trainer's, once the player lost.
+	trainer.won_text = _studio_text(str(foe.get("defeat_text", "")))
+	trainer.lost_text = _studio_text(str(foe.get("victory_text", "")))
+	return trainer
+
+
+## The game's `graphics/battlers/<name>.png`, else its name in lower case;
+## null, logged once, if neither is there.
+func _battler_picture(name: String) -> Texture2D:
+	if name.is_empty():
+		return null
+	var paths := _Paths.new(false)
+	for candidate: String in [name, name.to_lower()]:
+		var path := paths.resolve(&"graphics", "battlers/%s.png" % candidate)
+		if paths.exists(path):
+			return paths.texture(path)
+	_unsupported("a trainer's picture the game has not: battlers/%s" % name)
+	return null
+
+
 ## Plays the battle `rules` describe (`setup_start_battle`), as the script
 ## left `game_temp`.
 func _play_described(rules: Dictionary) -> void:
@@ -296,3 +351,45 @@ class BattleInfo:
 	var battle_bgm := ""
 	## Studio's trainers: the first, the second, the friend (0: none).
 	var trainers: Array[int] = [0, 0, 0]
+	## The level cap (step 11): 0, none.
+	var max_level := 0
+	## The foes described by hand (`add_party(1, …)`), in order.
+	var foes: Array[Dictionary] = []
+
+	## The reference's `add_party`: a party for side `bank`, the player's
+	## (0) or the foe's (1). The foe's describes a trainer (step 11):
+	## `name`, `klass`, `battler` (its picture's name in
+	## `graphics/battlers/`), `bag` (`{item: count}`), `base_money` (its
+	## money per level), `ai_level`, `victory_text` (said once it won) and
+	## `defeat_text` (once it lost), each a line of Studio's files
+	## (`"17, 225 …"`) or words.
+	func add_party(
+		bank: int,
+		party: Array,
+		name := "",
+		klass := "",
+		battler := "",
+		bag: Variant = {},
+		base_money := 1,
+		ai_level := 1,
+		victory_text := "",
+		defeat_text := ""
+	) -> void:
+		(parties[bank] as Array).append(party)
+		if bank != 1:
+			return
+		(
+			foes
+			. append(
+				{
+					"name": name,
+					"klass": klass,
+					"battler": battler,
+					"bag": bag,
+					"base_money": base_money,
+					"ai_level": ai_level,
+					"victory_text": victory_text,
+					"defeat_text": defeat_text,
+				}
+			)
+		)
