@@ -1177,6 +1177,27 @@ The box screen plays its own sounds (`pc_on`, `pc_off`): the reference's
 
 Tests: `tests/studio/script_context_pc_test.gd::test_start_pc_opens_the_box_screen_and_the_list_waits_until_it_closes`
 
+### STU-103 `open_pokemon_storage_system` opens the box screen without its start sound, the script waiting until it closes
+
+As the reference's storage screen alone (PCS-043).
+
+- **Given** a script `await open_pokemon_storage_system()`, **when** it
+  runs, **then** the box screen is open and the script waits; closed,
+  the script ends.
+
+Tests: `tests/studio/script_context_pc_test.gd::test_the_storage_system_opens_the_box_screen_without_its_start_sound`
+
+### STU-104 `storage.any_pokemon_alive()` says whether the PC holds a Pokémon able to fight
+
+Its boxes and its battle boxes: a Pokémon with HP, not an egg.
+
+- **Given** an empty PC, a fainted Pikachu and an egg in its boxes,
+  **when** a script asks, **then** false.
+- **Given** an Eevee in a battle box, or the Pikachu with 1 HP, **when** a
+  script asks, **then** true.
+
+Tests: `tests/studio/script_context_party_test.gd::test_the_pc_holds_a_pokemon_able_to_fight_as_studio_s_scripts_ask_battle_boxes_too`
+
 ### STU-098 Studio's PC is drawn as the reference draws it
 
 `WgStudioBoxesScreen` (`studio_boxes_screen.tscn`): the box's wallpaper

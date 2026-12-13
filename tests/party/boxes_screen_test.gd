@@ -728,6 +728,16 @@ func test_it_opens_and_closes_with_the_pc_s_sounds_cancel_silent() -> void:
 	assert_array(_world.loud).is_empty()
 
 
+func test_opened_without_its_start_sound_it_plays_only_its_closing_one() -> void:
+	_world.fill_party([&"pichu"])
+	var sounds := _world.sounds()
+	var screen := _world.screens.open(&"boxes", {"start_sound": false})
+	assert_array(sounds.played).is_empty()
+	_world.press("ui_cancel")
+	assert_bool(screen.is_closed()).is_true()
+	assert_array(sounds.played).is_equal([&"pc_off"])
+
+
 func test_its_sounds_are_read_as_the_game_starts() -> void:
 	var sounds := _world.sounds()
 	WgBoxesScreen._prepare(_world.services)

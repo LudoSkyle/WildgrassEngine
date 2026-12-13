@@ -103,6 +103,13 @@ var battles: WgBattlesService:
 		return _battles.get_ref() as WgBattlesService if _battles != null else null
 	set(value):
 		_battles = weakref(value) if value != null else null
+## The title a list goes back to (`WgEventReturnToTitle`), held weakly: it
+## holds the maps the events hold.
+var title: WgTitleService:
+	get:
+		return _title.get_ref() as WgTitleService if _title != null else null
+	set(value):
+		_title = weakref(value) if value != null else null
 ## Battles lost that sent the player back (feature 33): a list whose
 ## battle ended so stops, a parallel one too (its run's `meet()`).
 var sent_back := 0
@@ -138,6 +145,7 @@ var _parallel: Dictionary[WgEvent, _Run] = {}
 var _common_parallel: Dictionary[int, _Run] = {}
 var _reported: Dictionary[String, bool] = {}
 var _battles: WeakRef
+var _title: WeakRef
 ## [source, condition] of the maps' scripts not yet compiled.
 var _to_compile: Array[Array] = []
 ## Scripts compiled together that did not all compile: each half compiled

@@ -35,7 +35,8 @@
 ## or all, remove it while it is empty and not the last.
 ##
 ## `Wildgrass.screens.open(&"boxes")`. The audio roles `pc_on` and `pc_off`
-## play as it opens and closes. The engine's scene uses Godot's default
+## play as it opens and closes; opened with `{"start_sound": false}`, only
+## `pc_off`. The engine's scene uses Godot's default
 ## theme; a game points `wildgrass/screens/boxes` to its own.
 class_name WgBoxesScreen
 extends WgScreen
@@ -200,7 +201,7 @@ static func _prepare(services: WgServices) -> void:
 			services.audio.prepare(role)
 
 
-func _on_open(_args: Dictionary) -> void:
+func _on_open(args: Dictionary) -> void:
 	party = services.party
 	boxes = services.boxes
 	bag = services.bag
@@ -229,7 +230,7 @@ func _on_open(_args: Dictionary) -> void:
 	boxes.changed.connect(_fill)
 	_fill()
 	_reset()
-	if audio != null:
+	if audio != null and args.get("start_sound", true):
 		audio.play(&"pc_on")
 
 

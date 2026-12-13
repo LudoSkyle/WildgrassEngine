@@ -446,3 +446,11 @@ and the reference joins the lines with a line break, so such a name finds
 no file and its music does not play; the engine reads the name as its
 author wrote it.
 
+### SMP-037 Studio's Return to Title Screen is the engine's
+
+Command 354 becomes `WgEventReturnToTitle` (EVT-085).
+
+- **Given** command 354, **when** it is built, **then** a
+  `WgEventReturnToTitle`.
+
+Tests: `tests/studio/events_test.gd::test_back_to_the_title_is_the_engine_s_command`

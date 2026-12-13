@@ -180,6 +180,21 @@ func test_a_character_s_opacity_as_studio_s_scripts_set_it_its_page_set_again_gi
 	assert_float(sprite.modulate.a).is_equal(1.0)
 
 
+func test_a_character_looks_to_an_event_by_its_number_or_itself_along_the_longer_gap() -> void:
+	var near := _world.event_at(Vector2i(2, 3), 4)
+	_world.event_at(Vector2i(9, 5), 5)
+	_world.event_at(Vector2i(1, 7), 6)
+	await _world.run_script("gp.look_to(5)", near)
+	assert_that(_player.facing).is_equal(Vector2i.RIGHT)
+	await _world.run_script("gp.look_to(6)", near)
+	assert_that(_player.facing).is_equal(Vector2i.LEFT)
+	# As far across as down: up.
+	await _world.run_script("gp.look_to(get_character(4))", near)
+	assert_that(_player.facing).is_equal(Vector2i.UP)
+	await _world.run_script("gp.look_to(9)\ngp.look_to(null)", near)
+	assert_that(_player.facing).is_equal(Vector2i.UP)
+
+
 func test_a_character_s_z_under_1_draws_it_below_from_1_up_puts_it_on_a_level() -> void:
 	var event := _world.event_at(Vector2i(2, 3), 7)
 	await _world.run_script("ge(7).z = 0", event)

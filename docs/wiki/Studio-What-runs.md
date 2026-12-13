@@ -66,6 +66,7 @@ Three places tell you what waits:
 | Conditional Branch (111), Else (411), ends of blocks | `WgEventIf`, `WgEventElse`, `WgEventBlockEnd` |
 | Loop (112), Repeat (413), Break Loop (113), Exit (115), Label (118), Jump to Label (119) | `WgEventLoop`, `WgEventRepeat`, `WgEventBreak`, `WgEventExit`, `WgEventLabel`, `WgEventJump` |
 | Erase Event (116), Call Common Event (117) | `WgEventErase`, `WgEventCallCommon` |
+| Return to Title Screen (354) | `WgEventReturnToTitle` |
 | Control Switches (121), Control Variables (122), Control Self Switch (123) | `WgEventSetSwitches`, `WgEventSetVariables`, `WgEventSetLocalSwitch` |
 | Change Gold (125) | `WgEventChangeMoney` |
 | Change Windowskin (131) | `WgEventMessageStyle`, as the scripts' `game_system.windowskin_name` |
@@ -129,7 +130,7 @@ The Studio box writes each text between two of these tags as wide as the referen
 
 | Kind | Reported as | Does |
 |---|---|---|
-| A command with no engine class: Button Input (105), Control Timer (124), Change Items (126), Change Party Member (129), Change Battle End ME (133), Change Encounter (136), Change Map Settings (204: the panorama, the fog), Change Fog Color Tone (205), Change Fog Opacity (206), Show Animation (207), Change Transparent Flag (208), Change HP to Change Actor Class (311–321), Abort Battle (340), Call Menu Screen (351), Call Save Screen (352), Game Over (353), Return to Title Screen (354) | its name (`Return to Title Screen`) | nothing; a `WgEventRaw`, logged as `command <code>` |
+| A command with no engine class: Button Input (105), Control Timer (124), Change Items (126), Change Party Member (129), Change Battle End ME (133), Change Encounter (136), Change Map Settings (204: the panorama, the fog), Change Fog Color Tone (205), Change Fog Opacity (206), Show Animation (207), Change Transparent Flag (208), Change HP to Change Actor Class (311–321), Abort Battle (340), Call Menu Screen (351), Call Save Screen (352), Game Over (353) | its name (`Game Over`) | nothing; a `WgEventRaw`, logged as `command <code>` |
 | A transfer to a map not in the project | `Transfer Player to a map not in the project` | nothing |
 | A sound with no file Godot plays (MIDI, a file missing), in a command or a route | `Play SE: a sound with no file Godot plays`, `route: a sound with no file Godot plays`… | nothing |
 | A script not written | `script <method>` | nothing, warns with its file |

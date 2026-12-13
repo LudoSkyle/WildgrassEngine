@@ -604,3 +604,17 @@ Tests: `tests/party/boxes_screen_test.gd::test_its_sounds_are_read_as_the_game_s
 
 Why: read as the PC opened, `pc_on` held its first opening 2 to 3 ms on
 the sample game.
+
+### PCS-043 Opened without its start sound, the PC plays only its closing one
+
+`Wildgrass.screens.open(&"boxes", {"start_sound": false})`: no `pc_on`,
+`pc_off` as it closes.
+
+- **Given** the PC opened so, **when** it is closed, **then** only
+  `pc_off` played.
+
+Tests: `tests/party/boxes_screen_test.gd::test_opened_without_its_start_sound_it_plays_only_its_closing_one`
+
+Why: the reference's PC plays its start sound in the word that opens it
+from a map (`start_pc`); its storage screen alone plays only its closing
+one.
