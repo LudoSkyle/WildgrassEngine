@@ -426,3 +426,22 @@ that is no hole, or a picture of another tileset, is told and drawn whole.
 
 Tests: `tests/studio/maps_test.gd::test_a_cracked_floor_s_picture_turns_into_the_next_of_studio_s_tiles_its_hole_s`,
 `tests/studio/maps_test.gd::test_a_cracked_floor_with_no_hole_next_or_one_of_another_tileset_stays_drawn_whole`
+
+### SMP-036 The musics and battle backgrounds scripts name are copied, a name cut over two lines whole
+
+A battle word's `bgm:` or `eye_bgm:`, a battle's `battle_bgm = …` and
+`battleback_name = …` name files copied with the events' sounds and
+pictures (SCR-059), found as Studio finds them (its case aside).
+
+- **Given** `eye_bgm: 'Spotted - Tough ` cut before `Guy.ogg'`,
+  `battle_bgm = 'xy_trainer_battle'`, `eye_bgm: 13` and
+  `battleback_name = 'back_ice'`, **when** the maps' media are copied,
+  **then** `spotted - tough guy.ogg` and `xy_trainer_battle.ogg` as
+  music, and `back_ice.png` as a battle background.
+
+Tests: `tests/studio/maps_data_test.gd::test_the_musics_and_battle_backgrounds_scripts_name_are_copied_a_cut_name_whole`
+
+Why: Studio's editor cuts a long script line, and the reference joins the
+lines with a line break: such a name finds no file there and its music
+does not play. The engine reads the name as its author wrote it.
+

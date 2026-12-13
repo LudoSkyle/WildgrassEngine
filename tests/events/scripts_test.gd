@@ -328,15 +328,27 @@ func test_what_a_script_asks_to_do_after_it_is_done_once_it_ends_in_turn_the_lis
 		)
 	)
 	await _run(6)
-	(
-		assert_array([&"switch_3", &"switch_5", &"switch_4"].map(_world.story.has))
-		. is_equal([true, false, false])
+	assert_array([&"switch_3", &"switch_5", &"switch_4"].map(_world.story.has)).is_equal(
+		[true, false, false]
 	)
 	await _run(30)
-	(
-		assert_array([&"switch_3", &"switch_5", &"switch_4"].map(_world.story.has))
-		. is_equal([true, true, true])
+	assert_array([&"switch_3", &"switch_5", &"switch_4"].map(_world.story.has)).is_equal(
+		[true, true, true]
 	)
+
+
+func test_once_its_list_ended_what_a_script_asked_to_do_after_is_not_done() -> void:
+	_autorun(
+		(
+			[
+				_script('do_after(_run().finish)\ndo_after(set_flag.bind(&"switch_5"))'),
+				Events.switch_on(4),
+			]
+			as Array[WgEventCommand]
+		)
+	)
+	await _run(10)
+	assert_array([&"switch_5", &"switch_4"].map(_world.story.has)).is_equal([false, false])
 
 
 func test_the_list_waits_for_its_script_and_its_scripts_share_their_memory() -> void:

@@ -73,6 +73,7 @@ What commands cannot say, a script says. A script is GDScript written in the Ins
 | `player_in_line(reach, direction, watcher = this)`, `player_in_rect(size, watcher = this)`, `player_in_circle(distance_squared, watcher = this)` | where the player stands from the watcher |
 | `wait(seconds)` | waits that many seconds of game time; `await` it |
 | `wait_after(seconds)` | the list waits that long once the script ends |
+| `do_after(action)` | calls `action` once the script ends, after its messages, the list waiting until it returns (`await`ed): a battle a word prepares |
 | `transfer(map, cell, facing := Vector2i.ZERO)` | takes the player to `cell` of `map` (empty: this map), with a dissolve; `await` it |
 | `erase(event = this)`, `erase_forever(event = this)` | removes an event until its map is built again, or for good |
 | `start_common(number)` | runs a common event as soon as no list holds the player |

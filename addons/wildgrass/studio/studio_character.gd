@@ -86,6 +86,16 @@ var shadow_disabled: bool:
 		return not walker.shadow_shown
 	set(value):
 		walker.shadow_shown = not value
+## How much it shows, 0 (not at all) to 255, as its page's opacity: its
+## page set again gives the page's back, as the reference's refresh.
+var opacity: int:
+	get:
+		var shown := walker.get_node_or_null(walker.sprite) as CanvasItem
+		return roundi(shown.modulate.a * 255.0) if shown != null else 255
+	set(value):
+		var shown := walker.get_node_or_null(walker.sprite) as CanvasItem
+		if shown != null:
+			shown.modulate.a = clampi(value, 0, 255) / 255.0
 
 var _events: WeakRef
 

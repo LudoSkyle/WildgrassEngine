@@ -82,6 +82,7 @@ The result:
 | `form`, `gender` | its form, its `WgPokemon.Gender` (`MALE`, `FEMALE`): give it, else a species with genders comes out genderless | `0`, `NONE` |
 | `shiny_rate`, `shiny` | its chance to be shiny, or `true` to force it | the maker's |
 | `nature`, `held_item` | given to it | drawn, none |
+| `pokemon` | a Pokémon you made or kept, fought instead of one made from the species: it keeps its HP, status and PP after the battle, so a quest's Pokémon stays hurt between tries | none |
 | `can_flee` | the player may run away | `true` |
 | `can_lose` | losing does not send the player back | `false` |
 | `tool` | a rod (`old_rod`…): the Lure and Dive Balls read it | empty |

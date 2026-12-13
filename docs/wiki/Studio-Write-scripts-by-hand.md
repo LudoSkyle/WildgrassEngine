@@ -94,6 +94,7 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 | `set_appearance_set(base)` | the player's sheets from now: `<base>_m_walk`, `<base>_m_run`, `<base>_f_walk`, `<base>_f_run`; `_surf` while it surfs, `_cycle_roll` and `_cycle_stop` on a bike moving and standing, `_cycle_roll_to_wheel` and `_cycle_wheel` for the Acro Bike's wheelie ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `enter_in_giving_pokemon_state()`, `enter_in_taking_pokemon_state()` | the player hands its Pokémon over at a counter, or takes them back |
 | `offset_screen_x`, `offset_screen_y`, `offset_shadow_screen_x`, `offset_shadow_screen_y`, `shadow_disabled`, `front_system_tag` | where it shows from its cell, its shadow, the system tag of the cell it faces |
+| `opacity` | how much it shows, 0 to 255, until its page is set again |
 | `surfing()`, `set_surfing()`, `enter_in_surfing_state()`, `leave_surfing_state()` | the player surfs: `gp.enter_in_surfing_state()` takes it onto the water ahead, its step included; `set_surfing()` makes another character swim, and on the player does nothing; `leave_surfing_state()` does nothing, surfing ends once the player stands on land |
 | `move_forward()` | a step the way it faces; nothing while it moves |
 | `cycling()`, `enter_in_cycling_state()`, `enter_in_acro_bike_state()`, `leave_cycling_state()`, `leave_acro_bike_state()` | the player rides a bike (the Acro Bike too), gets on one, gets off it; off is refused while held on it; on another character, nothing |
@@ -146,9 +147,22 @@ The same moves on this event (or, in a route's step, on the character moving): `
 | `pokemon_index(&"has_skill", move)` | the Pokémon chosen in the party menu (variable 43) unless below 0 or never set, else the first knowing `move`; -1 if none |
 | `await hm_bar_animation_on_map(pokemon)` | the field move bar for that Pokémon, the script waiting until it closes ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `pokemon_party.tint_time_set` | the day's set of tones |
-| `game_temp` | `{"temp_team": […]}`: the team the party screen last chose |
+| `game_temp.temp_team` | the team the party screen last chose |
 | `game_trainer.name`, `game_trainer.define_gender(girl)`, `set_gender(girl)` | the player's name and gender |
 | `game_trainer.set_badge(n, region = 1, value = true)`, `has_badge(n, region = 1)`, `badge_obtained(…)`, `badge_counter()` | the badges, 8 a region (see [Give badges](Give-badges)) |
+
+**Battles.** A word prepares the battle, played once the script ends, after its messages, as Studio's: what the script sets after the word applies to it. Studio's trainer `n` is the game's `trainer_n`.
+
+| Word | Does |
+|---|---|
+| `start_trainer_battle(n, options := {})` | a battle against trainer `n`: its event's switch `A` off at once, `B` on if won; `options`: `bgm` (its music, else the trainer's), `disable`, `enable` (other switches). Variables 8, 35 and 36 hold the trainers until it ends |
+| `start_double_trainer_battle(n, second, options := {})`, `start_double_trainer_battle_with_friend(n, second, friend, options := {})` | two trainers side by side; a friend beside the player (a second trainer 0: one foe) |
+| `call_battle_wild(&"rattata", 30)`, `call_battle_wild(&"metapod", 12, &"kakuna", 12)`, `call_battle_wild(pokemon, null)` | a wild battle: a species and level (`true` after them: shiny), two together, or a Pokémon the script made or kept, which keeps what the battle did to it |
+| `trainer_eye_sequence(phrase, {"eye_bgm": …})` | the event's trainer walks up to the player, then says `phrase` (`"10, 28 …"` a line of Studio's files); `eye_bgm` a music file the game has, or a trainer's number for its encounter music; none, the `audio` config's `trainer_eye` |
+| `battle_info_of(n, second := 0, friend := 0)`, `setup_start_battle(info)` | a battle described, then played: `info.parties[0][0] = game_temp.temp_team` gives it the team chosen, `info.battle_bgm` its music |
+| `game_temp.battle_can_lose = true` | after the word: losing does not send the player back, the list goes on |
+| `game_temp.battle_proc = func(n): …` | after the word: called once the battle ends, `n` 0 won, 1 fled, 2 lost, -1 caught; not if none was played |
+| `game_temp.battleback_name = "back_ice"` | the battles' background until the next warp, from `graphics/battlebacks/`; `""` the map's |
 
 **Texts and messages.**
 
