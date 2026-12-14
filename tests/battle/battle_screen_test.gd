@@ -71,6 +71,8 @@ func test_run_away_back_at_once() -> void:
 func test_a_foe_that_runs_away_ends_the_battle_at_once_with_no_victory() -> void:
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 5)])
 	_world.battles.config().result_flags.assign({"fled": "switch_35", "foe_fled": "switch_34"})
+	# No critical hit drawn.
+	_world.battles.config().critical_rates.assign([0])
 	_world.inputs.assign(["ui_accept", "ui_accept"])
 	var shown: Array[WgBattleScreen] = []
 	_world.opened = func(screen: WgBattleScreen) -> void: shown.append(screen)
