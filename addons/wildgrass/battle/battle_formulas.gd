@@ -25,8 +25,11 @@ static func type_factors(battle: WgBattle, type: StringName, battler: WgBattler)
 	if type.is_empty():
 		return factors
 	var effects := battle.each_effects([battler])
+	var grounded := type == &"ground" and battle.is_grounded(battler)
 	for defending in battler.types:
 		var one := battle.types.factor(type, [defending])
+		if grounded and defending == &"flying":
+			one = 1.0
 		for effect in effects:
 			var replaced := effect.type_factor(type, defending)
 			if replaced >= 0.0:

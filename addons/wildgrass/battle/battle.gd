@@ -471,6 +471,12 @@ func place_effects_at(side: int, position: int) -> Array:
 	return place_effects[side][position]
 
 
+## True if `battler` is on the ground (`battle_field.gd`): Gravity, an
+## Iron Ball, Smack Down, Ingrain; not a Flying type, Levitate…
+func is_grounded(battler: WgBattler) -> bool:
+	return _BattleField.is_grounded(self, battler)
+
+
 ## Every effect on `battlers`, in the reference's order (`battle_field.gd`).
 func each_effects(battlers: Array[WgBattler]) -> Array[WgBattleEffect]:
 	return _BattleField.each_effects(self, battlers)

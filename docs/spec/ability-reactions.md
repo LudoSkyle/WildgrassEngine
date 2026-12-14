@@ -103,12 +103,16 @@ every burn off too.
 
 ### RCT-010 Levitate keeps Ground moves off, but not status ones, with no banner
 
-Not against a mold breaker.
+Not against a mold breaker, nor once its holder is held on the ground
+(WTR-035).
 
 - **Given** Levitate, **when** Earthquake is used, **then** "It doesn't
   affect the wild …"; Sand Attack lowers its accuracy.
+- **Given** Levitate under Gravity, or holding an Iron Ball, **when**
+  Earthquake is used, **then** it is hit.
 
-Tests: `tests/battle/abilities_hooks_test.gd::test_levitate_keeps_ground_moves_off_but_status_ones`
+Tests: `tests/battle/abilities_hooks_test.gd::test_levitate_keeps_ground_moves_off_but_status_ones`,
+`tests/battle/terrain_at_work_test.gd::test_levitate_held_on_the_ground_is_hit_by_ground_moves`
 
 ### RCT-011 Bulletproof keeps another's ballistic moves off, Soundproof its sound moves, status ones too
 

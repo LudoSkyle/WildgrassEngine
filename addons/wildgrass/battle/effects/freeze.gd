@@ -1,5 +1,6 @@
 ## Freeze (feature 33): 1 in 5 thaws at each try to act (`thaw_chance`); a
-## thawing move thaws its user and is used.
+## thawing move thaws its user and is used; a blow of a Fire move or of a
+## thawing one (Scald) thaws its holder, as the main games'.
 extends "res://addons/wildgrass/battle/effects/status_base.gd"
 
 const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
@@ -29,3 +30,12 @@ func on_move_prevention_user(
 		battle.say("wg.battle.thawed", {"pokemon": user.name()}, user)
 	battle.cure(user)
 	return &""
+
+
+func on_post_damage(
+	battle: WgBattle, target: WgBattler, _lost: int, launcher: WgBattler, move: WgMove
+) -> void:
+	if target != holder or launcher == holder or move == null:
+		return
+	if move.type == &"fire" or move.has_flag(&"thaws"):
+		battle.cure(holder, true)
