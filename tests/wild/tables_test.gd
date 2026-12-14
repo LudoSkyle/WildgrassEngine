@@ -225,3 +225,26 @@ func test_a_bad_shiny_rate_is_corrected() -> void:
 	var settings := WgEncountersConfig.new()
 	assert_int(settings.load_data({"shiny_rate": 0}, "encounters.json").size()).is_equal(1)
 	assert_int(settings.shiny_rate).is_equal(4096)
+
+
+func test_a_trainer_beside_the_player_makes_a_single_table_a_double() -> void:
+	_node.tables.append(
+		_table(
+			&"route",
+			[
+				{"species": &"rattata", "min_level": 2, "weight": 3},
+				{"species": &"pidgey", "min_level": 3, "weight": 1}
+			]
+		)
+	)
+	var ally := [&""]
+	_world.encounters.allied = func() -> StringName: return ally[0]
+	assert_bool(_world.encounters.draw(&"grass").has("others")).is_false()
+	ally[0] = &"trainer_5"
+	for _draw in 20:
+		var pokemon := _world.encounters.draw(&"grass")
+		assert_array(pokemon["others"]).has_size(1)
+		assert_str(pokemon["others"][0]["table"]).is_equal("route")
+	# A double's table stays a double.
+	_node.tables[0].count = 3
+	assert_array(_world.encounters.draw(&"grass")["others"]).has_size(2)

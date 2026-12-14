@@ -206,7 +206,9 @@ func test_the_battles_switches_and_return_point_go_into_the_battle_config_its_ot
 				written["return_x_variable"],
 				written["return_y_variable"],
 				written["defeat_common_event"],
-				written["transition_variable"]
+				written["transition_variable"],
+				written["wild_ally_variable"],
+				written["wild_ally_format"]
 			]
 		)
 		. is_equal(
@@ -218,7 +220,9 @@ func test_the_battles_switches_and_return_point_go_into_the_battle_config_its_ot
 				"variable_48",
 				"variable_49",
 				3.0,
-				"variable_31"
+				"variable_31",
+				"variable_36",
+				"trainer_%d"
 			]
 		)
 	)

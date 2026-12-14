@@ -82,6 +82,12 @@ An event's list can then branch on how its battle ended:
 {"result_flags": {"won": "beat_rival", "lost": "lost_to_rival"}}
 ```
 
+**An ally in the wild**
+
+| Field | Default | Meaning |
+|---|---|---|
+| `wild_ally_variable`, `wild_ally_format` | empty, `%d` | a story value naming the trainer who walks with the player: its value `n` names the trainer `wild_ally_format % n` (0: none). While it names one, every wild encounter brings two Pokémon, fought two at a time with the trainer beside the player (see [Start a wild battle](Start-a-wild-battle)) |
+
 **Experience**
 
 | Field | Default | Meaning |

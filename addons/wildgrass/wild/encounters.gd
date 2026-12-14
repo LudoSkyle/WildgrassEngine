@@ -36,6 +36,10 @@ var last := {}
 ## battle (`Wildgrass.battles.start_wild`); `announce` only says it
 ## appeared.
 var start: Callable
+## Whether a trainer fights beside the player in the wild (`func() ->
+## StringName`, the battles service's `wild_ally`): a table then brings at
+## least two Pokémon. None: never.
+var allied: Callable
 ## The party, whose lead changes what comes out (feature 31), and the
 ## weather some of its abilities need: given by the engine.
 var party: WgPartyService
@@ -155,7 +159,8 @@ func tables_for(terrain: StringName, tool := &"", area := 0) -> Array[WgEncounte
 ## first (its level, its gender), then weighed by what the lead favours
 ## (feature 31). A table of a `count` above 1 brings `others` with it, the
 ## rest of its double, triple or horde, each as the first without
-## `terrain` and `tool`; or no one if too few can.
+## `terrain` and `tool`; or no one if too few can. A trainer beside the
+## player (`allied`) makes a single table's a double.
 func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 	var rules := config()
 	var leader := lead()
@@ -172,8 +177,11 @@ func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 		return {}
 	var chosen: Dictionary = pool[at][0]
 	var drawn_from: WgEncounterTable = pool[at][2]
-	var others := _others(drawn_from, pool[at][3], tool, leader, ability, highest)
-	if others.size() < drawn_from.count - 1:
+	var wanted := drawn_from.count
+	if wanted < 2 and allied.is_valid() and not str(allied.call()).is_empty():
+		wanted = 2
+	var others := _others(drawn_from, wanted, pool[at][3], tool, leader, ability, highest)
+	if others.size() < wanted - 1:
 		return {}
 	var all: Array[Dictionary] = [chosen]
 	all.append_array(others)
@@ -189,7 +197,7 @@ func draw(terrain: StringName, tool := &"", area := 0) -> Dictionary:
 			made["nature"] = leader.nature
 		if leader != null and ability in rules.item_abilities:
 			made["held_item"] = _held_item(made)
-	if drawn_from.count > 1:
+	if wanted > 1:
 		chosen["others"] = others
 	# What a battle's balls read (feature 33): the terrain, the tool.
 	chosen["terrain"] = terrain
@@ -380,12 +388,13 @@ func _pick(pool: Array[Array]) -> int:
 	return pool.size() - 1
 
 
-## The others of a double, a triple or a horde (`table.count`), as the
+## The others of a double, a triple or a horde (`wanted` in all), as the
 ## reference: its entries that many times over, each drawn on its own,
 ## the first's copy of entry `first` taken out; then drawn by weight, none
 ## twice. Fewer than wanted if too few can come out.
 func _others(
 	table: WgEncounterTable,
+	wanted: int,
 	first: int,
 	tool: StringName,
 	leader: WgPokemon,
@@ -393,16 +402,16 @@ func _others(
 	highest: bool
 ) -> Array[Dictionary]:
 	var others: Array[Dictionary] = []
-	if table.count <= 1:
+	if wanted <= 1:
 		return others
 	var pool: Array[Array] = []
-	for copy in table.count:
+	for copy in wanted:
 		for index in table.pokemon.size():
 			if copy > 0 or index != first:
 				var row := _weighed(table, index, tool, leader, ability, highest)
 				if not row.is_empty():
 					pool.append(row)
-	while others.size() < table.count - 1:
+	while others.size() < wanted - 1:
 		var at := _pick(pool)
 		if at < 0:
 			break

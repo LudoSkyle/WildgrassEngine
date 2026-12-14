@@ -8,9 +8,6 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
   a battle lost, is played.
 - **A gym leader's or the Elite Four's troop** (`troop_id` of the battle
   words) is not read.
-- **A wild battle beside an ally**: the reference turns it on with a game
-  variable naming the ally; today an ally fights in a trainer's battle
-  only.
 - **`foe_fled`**: a result for a wild Pokémon that runs away; and a
   `sound` event kind.
 - **Triple battles** (three against three). The reference plays them:
