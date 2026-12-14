@@ -248,6 +248,24 @@ Telekinesis. Gravity ended holds nothing.
 
 Tests: `tests/battle/terrain_at_work_test.gd::test_grounded_unless_flying_levitating_or_lifted_held_down_by_what_holds_it`
 
+### WTR-035 Ground moves hit a Flying type held on the ground
+
+Gravity, an Iron Ball, Ingrain or Smack Down: a Ground move hits its
+Flying type as a neutral one; its other type, and other moves, as the
+types say.
+
+- **Given** a Flying foe under Gravity, holding an Iron Ball, rooted or
+  smacked down, **when** a Ground move's factors are counted, **then**
+  its Flying type ×1, an Electric move's as before; Electric and Flying,
+  ×2 then ×1.
+
+Tests: `tests/battle/terrain_at_work_test.gd::test_ground_moves_hit_a_flying_type_held_on_the_ground_other_types_as_they_are`,
+`tests/battle/terrain_at_work_test.gd::test_levitate_held_on_the_ground_is_hit_by_ground_moves`
+
+Why: Better than the reference: as the main games; the reference also
+hits a grounded Flying type ×1 with every move (its check reads "on the
+ground or a Ground move"), so a Grass move hits it ×1, not ×0.5.
+
 ### WTR-022 A terrain reaches only a Pokémon on the ground and in reach
 
 - **Given** a Pokémon that used Dig, **when** a terrain is on, **then** it

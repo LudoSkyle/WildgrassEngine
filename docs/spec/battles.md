@@ -683,6 +683,22 @@ config. Chosen by Ludovic, 2026-12-04.
 Tests: `tests/battle/status_test.gd::test_freeze_stops_until_it_thaws_or_a_thawing_move_is_used`,
 `tests/studio/battle_moves_test.gd::test_studio_s_flags_work_in_a_battle`
 
+### BTL-124 A frozen Pokémon hit by a Fire move, or a thawing one, thaws
+
+A blow of a Fire move (its type as played), or of a move that thaws
+(Scald), on a frozen Pokémon: "… thawed out!", then the move's added
+effects (a burn may follow). A status move does not thaw it.
+
+- **Given** a frozen foe, **when** Ember hits it, or a Water move that
+  thaws, **then** it thaws, said; a Thunder Shock leaves it frozen.
+- **Given** the blow on another Pokémon, **then** the frozen one stays
+  frozen.
+
+Tests: `tests/battle/status_test.gd::test_a_fire_blow_or_a_thawing_one_thaws_its_frozen_target`
+
+Why: Better than the reference: as the main games; the reference keeps
+a Pokémon hit by a Fire move frozen.
+
 ### BTL-041 Types keep statuses out: Electric paralysis, Fire burn, Poison and Steel poison, Ice freeze
 
 A Grass Pokémon is unaffected by a powder.

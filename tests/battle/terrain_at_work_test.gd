@@ -8,6 +8,7 @@ const BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
 const Terrain := preload("res://addons/wildgrass/battle/effects/terrain.gd")
 const OutOfReach := preload("res://addons/wildgrass/battle/effects/out_of_reach.gd")
 const Statuses := preload("res://addons/wildgrass/battle/battle_statuses.gd")
+const Formulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
 
 var _world: World
 
@@ -93,6 +94,44 @@ func test_grounded_unless_flying_levitating_or_lifted_held_down_by_what_holds_it
 	gravity.kill()
 	assert_bool(BattleField.is_grounded(flying, bird)).is_false()
 	assert_bool(BattleField.is_grounded(null, bird)).is_false()
+
+
+func test_ground_moves_hit_a_flying_type_held_on_the_ground_other_types_as_they_are() -> void:
+	var held := [
+		func(one: WgBattler, _on: WgBattle) -> void: one.held_item = &"iron_ball",
+		func(one: WgBattler, _on: WgBattle) -> void: one.add_effect(_Named.new(&"ingrain")),
+		func(one: WgBattler, _on: WgBattle) -> void: one.add_effect(_Named.new(&"smack_down")),
+		func(_one: WgBattler, on: WgBattle) -> void:
+			on.field_effects.append(_Named.new(&"gravity")),
+	]
+	# Electric strong on Flying: held on the ground, it stays so.
+	_world.types.find(&"electric").damage[&"flying"] = 2.0
+	for hold: Callable in held:
+		var battle := _battle([_mon()], [_mon(&"birdmon")])
+		var bird: WgBattler = battle.sides[1][0]
+		assert_array(Formulas.type_factors(battle, &"ground", bird)).is_equal([0.0])
+		hold.call(bird, battle)
+		assert_array(Formulas.type_factors(battle, &"ground", bird)).is_equal([1.0])
+		assert_array(Formulas.type_factors(battle, &"electric", bird)).is_equal([2.0])
+		# Its other type as it is.
+		bird.types.assign([&"electric", &"flying"])
+		assert_array(Formulas.type_factors(battle, &"ground", bird)).is_equal([2.0, 1.0])
+
+
+func test_levitate_held_on_the_ground_is_hit_by_ground_moves() -> void:
+	var battle := _battle(
+		[_mon(&"plainmon", {}, [&"earthquake"])], [_mon(&"plainmon", {"ability": &"levitate"})]
+	)
+	var foe: WgBattler = battle.sides[1][0]
+	battle.field_effects.append(_Named.new(&"gravity"))
+	assert_array(_turn(battle)).not_contains(["wg.battle.no_effect.wild"])
+	assert_int(foe.hp).is_less(foe.max_hp)
+	var own: WgBattler = battle.sides[0][0]
+	var quake := battle.moves.find(&"earthquake")
+	battle.field_effects.clear()
+	assert_bool(foe.ability_effect.on_move_ability_immunity(battle, own, foe, quake)).is_true()
+	foe.held_item = &"iron_ball"
+	assert_bool(foe.ability_effect.on_move_ability_immunity(battle, own, foe, quake)).is_false()
 
 
 func test_a_terrain_reaches_the_grounded_not_those_out_of_reach() -> void:

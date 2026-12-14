@@ -1,12 +1,12 @@
 ## `smack_down` (feature 33, step 5c): `basic`; once it has hit, a target
 ## flying (Fly, Bounce) falls, "{pokemon} kept going and crashed!", its
 ## charge lost; a Flying type, or one that fell, is grounded, "{pokemon}
-## fell straight down!": until it leaves the field, Ground moves hit its
-## Flying type. Thousand Arrows hits a Flying type.
+## fell straight down!": until it leaves the field, it is on the ground,
+## and Ground moves hit its Flying type (`type_factors()` of the
+## formulas). Thousand Arrows hits a Flying type.
 extends "res://addons/wildgrass/battle/procedures/basic.gd"
 
 const _ForcedMove := preload("res://addons/wildgrass/battle/effects/forced_move.gd")
-const _TypeChange := preload("res://addons/wildgrass/battle/effects/type_change.gd")
 ## The two-turn moves that take their user up in the air.
 const IN_THE_AIR: Array[StringName] = [&"fly", &"bounce"]
 
@@ -44,7 +44,8 @@ func deal_effect(
 			if away != null:
 				away.kill()
 			battle.say("wg.battle.crashed", {"pokemon": target.name()}, target)
-		var by: Array[StringName] = [&"ground"]
-		target.add_effect(_TypeChange.new(&"smack_down", &"flying", by))
+		var grounded := WgBattleEffect.new()
+		grounded.name = &"smack_down"
+		target.add_effect(grounded)
 		battle.say("wg.battle.fell_down", {"pokemon": target.name()}, target)
 	return true

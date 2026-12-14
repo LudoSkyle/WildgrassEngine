@@ -162,6 +162,36 @@ func test_freeze_stops_until_it_thaws_or_a_thawing_move_is_used() -> void:
 	assert_array(_turn(battle)).contains(["wg.battle.thawed", "wg.battle.used"])
 
 
+func test_a_fire_blow_or_a_thawing_one_thaws_its_frozen_target() -> void:
+	_world.moves.find(&"water_gun").flags.assign([&"thaws"])
+	var ember := WgMove.new()
+	ember.id = &"ember"
+	ember.name = "Ember"
+	ember.type = &"fire"
+	ember.category = WgMove.Category.SPECIAL
+	ember.power = 40
+	ember.pp = 25
+	_world.moves.register(ember)
+	for case: Array in [[&"ember", true], [&"water_gun", true], [&"thunder_shock", false]]:
+		var battle := _battle(
+			_world.make(&"plainmon", [case[0]], 100), _world.make(&"plainmon", [&"swords_dance"])
+		)
+		battle.config.thaw_chance = 0
+		var foe: WgBattler = battle.sides[1][0]
+		BattleStatuses.give_status(battle, foe, &"freeze")
+		var keys := _turn(battle)
+		assert_bool(foe.status.is_empty()).is_equal(case[1])
+		assert_bool(keys.has("wg.battle.thawed.wild")).is_equal(case[1])
+		# A blow on another leaves it frozen.
+		if case[1]:
+			var own: WgBattler = battle.sides[0][0]
+			BattleStatuses.give_status(battle, foe, &"freeze")
+			var move := battle.moves.find(case[0])
+			foe.status_effect.on_post_damage(battle, own, 10, own, move)
+			assert_str(foe.status).is_equal("freeze")
+	_world.moves.find(&"water_gun").flags.clear()
+
+
 func test_who_cannot_have_a_status_and_the_words_of_a_status_move() -> void:
 	var cases := [
 		[&"sparkmon", &"thunder_wave", "wg.battle.cannot.paralysis.wild"],

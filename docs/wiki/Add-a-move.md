@@ -77,7 +77,7 @@ The folder is the project setting *wildgrass/paths/moves*.
 | `punch`, `bite`, `pulse`, `slicing`, `sound`, `wind`, `dance`, `powder`, `ballistic`, `mental` | its kind, which some abilities and items read |
 | `heal` | heals |
 | `gravity` | unusable under gravity |
-| `thaws` | usable frozen, and thaws its user |
+| `thaws` | usable frozen, and thaws its user; its blow thaws a frozen target, as a Fire move's |
 | `distance` | reaches any target |
 | `bypasses_substitute` | goes through a substitute |
 | `non_sky_battle` | not in a sky battle |

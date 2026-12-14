@@ -33,12 +33,6 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
   - Today the engine plays one or two at a time: a third trainer or a
     second ally is not read, and an imported trainer of kind three fights
     one at a time.
-- **A frozen Pokémon hit by a Fire move thaws**, as the main games (the
-  reference keeps it frozen). Today only Flash Fire thaws its holder.
-- **Ground moves on the grounded**: Levitate keeps Ground moves off even
-  when its holder is grounded (Gravity, Smack Down, an Iron Ball), and a
-  Flying type under Gravity or an Iron Ball too. The reference lets them
-  hit both; it waits for one change of the types' factors.
 - **An effect tied to a place**: an effect's stat modifier does not know
   whose stat it is, so a battle's script doubling the player's first
   place's stats (the reference's crowd) doubles its side's, the same in a
