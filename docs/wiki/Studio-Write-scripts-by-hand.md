@@ -160,7 +160,7 @@ The same moves on this event (or, in a route's step, on the character moving): `
 
 | Word | Does |
 |---|---|
-| `start_trainer_battle(n, options := {})` | a battle against trainer `n`: its event's switch `A` off at once, `B` on if won; `options`: `bgm` (its music, else the trainer's), `disable`, `enable` (other switches). Variables 8, 35 and 36 hold the trainers until it ends |
+| `start_trainer_battle(n, options := {})` | a battle against trainer `n`: its event's switch `A` off at once, `B` on if won; `options`: `bgm` (its music, else the trainer's), `disable`, `enable` (other switches); `troop_id` changes nothing. Variables 8, 35 and 36 hold the trainers until it ends |
 | `start_double_trainer_battle(n, second, options := {})`, `start_double_trainer_battle_with_friend(n, second, friend, options := {})` | two trainers side by side; a friend beside the player (a second trainer 0: one foe) |
 | `call_battle_wild(&"rattata", 30)`, `call_battle_wild(&"metapod", 12, &"kakuna", 12)`, `call_battle_wild(pokemon, null)` | a wild battle: a species and level (`true` after them: shiny), two together, or a Pokémon the script made or kept, which keeps what the battle did to it |
 | `trainer_eye_sequence(phrase, {"eye_bgm": …})` | the event's trainer walks up to the player, then says `phrase` (`"10, 28 …"` a line of Studio's files); `eye_bgm` a music file the game has, or a trainer's number for its encounter music; none, the `audio` config's `trainer_eye` |
