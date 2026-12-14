@@ -51,7 +51,8 @@ enum Kind {
 	## 22), is true.
 	SCRIPT,
 	## The last battle the list started ended with one of `results` (`won`,
-	## `lost`, `fled`, `caught`, `blown_away`); none played: false.
+	## `lost`, `fled`, `caught`, `blown_away`, `foe_fled`); none played:
+	## false.
 	BATTLE_RESULT,
 }
 enum Comparison { EQUAL, AT_LEAST, AT_MOST, MORE, LESS, NOT_EQUAL }

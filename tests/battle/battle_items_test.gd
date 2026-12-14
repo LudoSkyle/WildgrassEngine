@@ -256,7 +256,9 @@ func test_a_poke_doll_runs_away_at_once_never_from_a_trainer() -> void:
 	_item(&"poke_doll", &"fleeing")
 	var battle := _battle([_world.make(&"plainmon")])
 	var events := battle.choose(WgBattleChoice.use_item(&"poke_doll"))
-	assert_array(World.keys(events)).is_equal(["wg.battle.item.fled", "wg.battle.got_away"])
+	assert_array(World.said(events)).is_equal(
+		["wg.battle.item.fled", "sound escape", "wg.battle.got_away"]
+	)
 	assert_str(battle.result).is_equal("fled")
 	assert_int(_world.bag.count(&"poke_doll")).is_equal(2)
 	var trainer := _battle([_world.make(&"plainmon")], [&"splash"], &"trainer")

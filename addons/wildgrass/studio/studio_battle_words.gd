@@ -24,9 +24,10 @@ const BATTLE_SCRIPT_FILE := "%05d.gd"
 ## Where a list's run keeps its scripts' `@name`s.
 const IVARS := &"studio_ivars"
 ## The reference's numbers of how a battle ended, given to
-## `game_temp.battle_proc`.
+## `game_temp.battle_proc`: a wild foe that ran away, 3, which no branch
+## of the battle command reads.
 const ENDINGS: Dictionary[StringName, int] = {
-	&"won": 0, &"fled": 1, &"blown_away": 1, &"lost": 2, &"caught": -1
+	&"won": 0, &"fled": 1, &"blown_away": 1, &"lost": 2, &"caught": -1, &"foe_fled": 3
 }
 
 ## Studio's temporary state (`$game_temp`), one the game's scripts share:

@@ -11,7 +11,7 @@ extends RefCounted
 const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd")
 const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
 const _BattleField := preload("res://addons/wildgrass/battle/battle_field.gd")
-const _BattleFormulas := preload("res://addons/wildgrass/battle/battle_formulas.gd")
+const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
 
 
 ## The form `battler` would Mega Evolve into; -1 if none: no
@@ -85,20 +85,7 @@ static func add_actions(battle: WgBattle, actions: Array[Dictionary]) -> void:
 			continue
 		var mega := WgBattleChoice.new()
 		mega.kind = &"mega"
-		(
-			added
-			. append(
-				{
-					"battler": battler,
-					"choice": mega,
-					"move": null,
-					"priority": 0,
-					"speed": _BattleFormulas.stat_of(battle, battler, &"speed"),
-					"tie": battle.random.randf(),
-					"first": [],
-				}
-			)
-		)
+		added.append(_BattleOrder.action(battle, battler, mega))
 	actions.append_array(added)
 
 

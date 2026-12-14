@@ -697,9 +697,10 @@ prepares the battle (SCR-060) against `trainer_13`, read from the
 variables as it starts (TRN-074). Once it ended, variables 8, 35 and 36
 are 0, `B` is on if it was won, then `game_temp.battle_proc` is called
 with the reference's number of how it ended (0 won, 1 fled or blown away,
-2 lost, -1 caught) and forgotten. `bgm` is its music, else the trainer's;
-`disable` and `enable` name other switches; `troop_id` changes nothing.
-`game_temp` is one for the game, its scripts share it.
+2 lost, -1 caught, 3 a wild foe that ran away, BTL-125) and forgotten.
+`bgm` is its music, else the trainer's; `disable` and `enable` name other
+switches; `troop_id` changes nothing. `game_temp` is one for the game, its
+scripts share it.
 
 - **Given** `A` on and `battle_can_lose` true,
   `start_trainer_battle(13, bgm: "battle_13")`, then the script reads `A`

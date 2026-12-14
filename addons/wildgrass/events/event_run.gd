@@ -32,7 +32,7 @@ var said_after: Array[Array] = []
 ## gives the hand back before the battle starts.
 var done_after: Array[Callable] = []
 ## How the last battle it started ended (`won`, `lost`, `fled`, `caught`,
-## `blown_away`): its branches read it. Empty: none played.
+## `blown_away`, `foe_fled`): its branches read it. Empty: none played.
 var battle_result: StringName = &""
 ## The list of a common event it called, running first.
 var child: _Run
