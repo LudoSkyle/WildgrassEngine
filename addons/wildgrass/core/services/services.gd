@@ -264,6 +264,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	quest_informer.audio = audio
 	battles.weather = weather
 	encounters.start = battles.start_wild
+	encounters.allied = battles.wild_ally
 	events.encounters = encounters
 	events.battles = battles
 	encounters.items = items

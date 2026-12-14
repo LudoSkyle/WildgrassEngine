@@ -211,6 +211,7 @@ const _Reader := preload("res://addons/wildgrass/studio/marshal_reader.gd")
 const _StudioEvents := preload("res://addons/wildgrass/studio/studio_events.gd")
 const _StudioMapRecords := preload("res://addons/wildgrass/studio/studio_map_records.gd")
 const _StudioMapMedia := preload("res://addons/wildgrass/studio/studio_map_media.gd")
+const _StudioBattleConfig := preload("res://addons/wildgrass/studio/studio_battle_config.gd")
 const _StudioQuests := preload("res://addons/wildgrass/studio/studio_quests.gd")
 
 ## Problems met, each a line: the importer's list, appended to.
@@ -343,12 +344,14 @@ func write_movement(config_folder: String) -> String:
 
 
 ## Writes the reference's switches and variables for battles
-## (`_Studio.BATTLE`: no escape, experience, the return point and common
-## event 3) into the game's battle config (`battle.json`, its other fields
-## kept): an imported game runs without the Studio layer. Returns its path,
-## or "".
+## (`_StudioBattleConfig.BATTLE`: no escape, experience, the return point
+## and common event 3, the ally in the wild) into the game's battle config
+## (`battle.json`, its other fields kept): an imported game runs without
+## the Studio layer. Returns its path, or "".
 func write_battle(config_folder: String) -> String:
-	return _merge_config(config_folder, "battle.json", _Studio.BATTLE, "the battles' switches")
+	return _merge_config(
+		config_folder, "battle.json", _StudioBattleConfig.BATTLE, "the battles' switches"
+	)
 
 
 ## Writes the reference's surfing (`_Studio.RIDE`: its common events 9,

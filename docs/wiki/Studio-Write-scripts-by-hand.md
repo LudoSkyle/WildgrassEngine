@@ -80,7 +80,7 @@ The context extends the engine's own (`WgScriptContext`, see [Write an event scr
 | `SystemTags.<Name>` | Studio's system tags: `SystemTags.TGrass` is 389 |
 | `set_self_switch(on, letter, event_id := 0, map_id := 0)`, `get_self_switch(letter, event_id := 0, map_id := 0)` | local switch `letter` of an event (0: this one) of the map numbered `map_id` (0: the map the list started on) |
 
-**Characters.** `gp` is the player, `ge()` this event, `ge(n)` event `n` of the map, `get_character(n)` (-1 the player, 0 this event); null if there is none.
+**Characters.** `gp` is the player, `ge()` this event, `ge(n)` event `n` of the map, `get_character(n)` (-1 the player, 0 this event); null if there is none. An event looked up by its name (`$game_map.events.values.find { |e| e&.event&.name == "§ Computer" }`) is `event_titled("§ Computer")`: the import keeps each event's name as its `title`.
 
 | Word on a character | Does |
 |---|---|

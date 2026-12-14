@@ -684,7 +684,7 @@ func _level(event: WgBattleEvent) -> void:
 		bar.hp = event.battler.hp
 		bar.refresh()
 	_sound(&"level_up")
-	await say(_label(grew_text, {"pokemon": _label(event.battler.name()), "level": str(event.to)}))
+	await say(_label(grew_text, _labels({"pokemon": event.battler.name(), "level": str(event.to)})))
 	if screens == null or str(screens.scene_path(&"level_up")).is_empty():
 		return
 	var opened: WgScreen = screens.open(

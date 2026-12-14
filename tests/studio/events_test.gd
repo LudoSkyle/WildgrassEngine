@@ -106,6 +106,7 @@ func test_an_event_is_written_with_every_page_its_condition_look_and_trigger() -
 	assert_array([node.name, node.event_id, node.position, node.invisible_blocker]).is_equal(
 		[&"Event4", 4, Vector2(40, 56), true]
 	)
+	assert_str(node.title).is_equal("invisible_box")
 	assert_object(node.get_node("Sprite")).is_instanceof(WgCharacterSprite)
 	(
 		assert_array(node.pages.map(func(each: WgEventPage) -> String: return each.condition))

@@ -4,15 +4,8 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
 
 ## Left from steps 1 to 11
 
-- **An event found by its Studio name**: the reference's scripts look for
-  an event by its name (common event 3's Nuzlocke branch walks the player
-  to `§ Computer`); the import keeps no names. The sample has no such
-  event.
 - **The Nuzlocke mode itself**: today only common event 3's branch, after
   a battle lost, is played.
-- **A wild battle beside an ally**: the reference turns it on with a game
-  variable naming the ally; today an ally fights in a trainer's battle
-  only.
 - **`foe_fled`**: a result for a wild Pokémon that runs away; and a
   `sound` event kind.
 - **Triple battles** (three against three). The reference plays them:

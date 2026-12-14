@@ -229,9 +229,10 @@ func seed(value: int) -> void:
 ## `pokemon`, a Pokémon ready, fought instead, as a script's: it keeps
 ## what the battle did to it (HP, status, PP), as the reference's;
 ## `can_flee`, true, and `can_lose`, false, from the event that starts it);
-## a double against it and the first of its `others` (step 8),
-## played on the battle screen; its result (`won`, `lost`, `fled`), or &""
-## if it could not be played. The engine's `Wildgrass.encounters.start`.
+## a double against it and the first of its `others` (step 8), the trainer
+## `wild_ally()` names beside the player in it; played on the battle
+## screen; its result (`won`, `lost`, `fled`), or &"" if it could not be
+## played. The engine's `Wildgrass.encounters.start`.
 ## The `battle` config's `no_escape_flag` keeps the player from running
 ## away; the battle clears it.
 func start_wild(found: Dictionary) -> StringName:
@@ -254,6 +255,9 @@ func start_wild(found: Dictionary) -> StringName:
 			foes.append(other)
 	var setup := WgBattleSetup.wild(party.all(), foes)
 	setup.double = foes.size() > 1
+	var ally := wild_ally() if setup.double else &""
+	if not ally.is_empty() and not _add_ally(setup, ally):
+		log.warn(&"battle", "no ally in the wild: %s unknown or with no Pokémon" % ally)
 	var flag := StringName(config().no_escape_flag)
 	setup.can_flee = (
 		bool(found.get("can_flee", true))
@@ -359,6 +363,17 @@ func _trainer_of(id: Variant) -> WgTrainer:
 ## How the log names the trainer `id` names.
 static func _trainer_name(id: Variant) -> String:
 	return str((id as WgTrainer).name) if id is WgTrainer else str(id)
+
+
+## The trainer who fights beside the player in the wild, as the `battle`
+## config's `wild_ally_variable` names it now; empty: none.
+func wild_ally() -> StringName:
+	var rules := config()
+	if story == null:
+		return &""
+	# None named: an unset value, 0.
+	var value := int(story.value(StringName(rules.wild_ally_variable)))
+	return StringName(rules.wild_ally_format % value) if value > 0 else &""
 
 
 ## Puts the trainer `id` names beside the player in `setup` (step 8): its

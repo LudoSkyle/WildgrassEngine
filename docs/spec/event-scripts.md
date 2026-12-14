@@ -139,6 +139,24 @@ It is told with its place when it runs, once.
 
 Tests: `tests/events/scripts_test.gd::test_a_script_that_does_not_compile_leaves_the_others_compiled_by_halves`
 
+### SCR-076 A script finds an event by its title, a Studio event's name
+
+`event_titled(title)` is the first event, by number, of the script's
+event's map (the map shown for a common event) whose `title` is `title`,
+erased or not; null if none. A Studio event's title is its name, kept as
+it is imported: the reference's scripts find an event so
+(`$game_map.events.values.find { |e| e.event.name == "§ Computer" }`).
+
+- **Given** events 4 and 3 titled `§ Computer`, 3 erased, and 2 titled
+  `Other`, **when** a script asks for `§ Computer`, then `Nobody`,
+  **then** it gets 3, then null; a script with no event of its own,
+  asking for `Other`, gets 2 on the map shown; outside the game, null.
+- **Given** a Studio event named `invisible_box`, **when** imported,
+  **then** its title is `invisible_box`.
+
+Tests: `tests/events/scripts_test.gd::test_a_script_finds_an_event_by_its_title_the_first_by_number_erased_or_not`,
+`tests/studio/events_test.gd::test_an_event_is_written_with_every_page_its_condition_look_and_trigger`
+
 ## Emotions, sheets, leaders and paths
 
 ### SCR-013 A particle enters, stays while its character stays, and leaves once it moves

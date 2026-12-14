@@ -82,6 +82,7 @@ The engine's simpler nodes (`WgTalk`, `WgSign`, `WgDoor`, `WgItemBall`) do commo
 | `event_id` | its number on the map; 0: its local flags are named by its path instead |
 | `pages` | its pages, in order; the last that holds wins |
 | `invisible_blocker` | blocks and is bumped into even with nothing to show |
+| `title` | the name its maker gave it (a Studio event's name): what `event_titled()` finds it by |
 
 The rest is `WgWalker`'s (see [Make the player walk](Make-the-player-walk)).
 

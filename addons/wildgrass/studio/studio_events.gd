@@ -472,6 +472,7 @@ func build_event(event: Dictionary, cell_size: int) -> WgEvent:
 		int(event.get("y", 0)) * cell_size + cell_size / 2.0
 	)
 	var name := str(event.get("name", ""))
+	node.title = name
 	# A berry tree's place is solid and faced, planted or not (feature 28):
 	# the reference's, never planted, shows nothing and is stepped on.
 	node.invisible_blocker = name.contains(INVISIBLE) or is_berry_tree(event)

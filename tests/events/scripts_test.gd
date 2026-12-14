@@ -275,6 +275,38 @@ func test_a_script_runs_its_lines_with_the_engine_s_words() -> void:
 	assert_bool(_world.story.has(_world.story.local(event, &"B"))).is_true()
 
 
+func test_a_script_finds_an_event_by_its_title_the_first_by_number_erased_or_not() -> void:
+	var titled: Array[WgEvent] = []
+	for number: int in [4, 3, 2]:
+		titled.append(_event(Vector2i(number, 8), [Events.page()], number))
+	titled[0].title = "§ Computer"
+	titled[1].title = "§ Computer"
+	titled[2].title = "Other"
+	titled[1].erased = true
+	_autorun(
+		(
+			[
+				_script(
+					(
+						'set_value(&"variable_1", event_titled("§ Computer").event_id)\n'
+						+ 'set_flag(&"switch_1", event_titled("Nobody") == null)'
+					)
+				)
+			]
+			as Array[WgEventCommand]
+		)
+	)
+	await _run(3)
+	assert_int(int(_world.story.value(&"variable_1"))).is_equal(3)
+	assert_bool(_world.story.has(&"switch_1")).is_true()
+	# A common event's script looks on the map shown.
+	var context := WgScriptContext.new()
+	context.bind(_world.events, null, null, {})
+	assert_object(context.event_titled("Other")).is_same(titled[2])
+	# Outside the game, none.
+	assert_object(WgScriptContext.new().event_titled("Other")).is_null()
+
+
 func test_a_message_asked_for_after_a_script_is_said_once_it_ends_the_list_waiting() -> void:
 	_autorun(
 		(
