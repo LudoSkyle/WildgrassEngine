@@ -890,9 +890,11 @@ Tests: `tests/battle/foe_flees_test.gd::test_a_foe_that_runs_away_flees_after_th
 
 Why: the reference's roaming Pokémon, its Flee action, its words
 (19:767) and its switch 34 (`BT_Wild_Flee`); roaming itself is its own
-feature, which sets `foe_flees`. Better than the reference: no victory
-music when the foe ran away, as the main games; the reference plays its
-wild victory's for a result of 3.
+feature, which sets `foe_flees`.
+
+Why: Better than the reference: no victory music when the foe ran away,
+as the main games; the reference plays its wild victory's for a result
+of 3. Chosen by Ludovic, 2026-12-14.
 
 ## The screen
 
