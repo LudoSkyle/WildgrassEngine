@@ -832,7 +832,8 @@ Tests: `tests/battle/procedure_switches_test.gd::test_dragon_tail_hits_then_blow
 ### MOV-074 Thief takes its target's item when its user holds none, said by both Pokémon's sides
 
 Not from one knocked out, nor an item held for good (the `battle`
-config's `held_for_good` and `held_by_species`).
+config's `held_for_good` and `held_by_species`); nothing for a user
+knocked out by the blow's contact (a Rocky Helmet).
 
 - **Given** a wild foe holding Leftovers, **when** Thief hits, **then**
   "… stole the wild …'s Leftovers!" and the user holds it.
@@ -840,9 +841,19 @@ config's `held_for_good` and `held_by_species`).
 Tests: `tests/battle/procedure_held_items_test.gd::test_thief_on_a_wild_pokemon_keeps_its_item_for_good`,
 `tests/battle/procedure_held_items_test.gd::test_thief_takes_nothing_held_already_or_from_nothing`,
 `tests/battle/procedure_held_items_test.gd::test_thief_takes_nothing_from_one_knocked_out`,
-`tests/battle/procedure_held_items_test.gd::test_thief_takes_nothing_held_for_good`
+`tests/battle/procedure_held_items_test.gd::test_thief_takes_nothing_held_for_good`,
+`tests/battle/procedure_held_items_test.gd::test_thief_s_user_knocked_out_by_a_rocky_helmet_takes_nothing`
 
-Why: the reference reads the line by its user's side alone.
+- **Given** Thief's user at 1 HP against a foe holding a Rocky Helmet,
+  **when** it hits, **then** the user faints and takes nothing, the foe
+  keeps its helmet; at full HP, it takes the helmet.
+
+Why: Better than the reference: the line is chosen by both Pokémon's
+sides (the reference reads its user's alone); any user knocked out takes
+nothing (Rough Skin and Iron Barbs too once they come), where the
+reference's check (`dead and Rocky Helmet or Rough Skin or Iron Barbs`,
+its precedence) also spares a Rough Skin or Iron Barbs target whose
+Thief's user still stands.
 
 ### MOV-075 An item stolen goes back after the battle, but one taken from a wild Pokémon is the player's
 

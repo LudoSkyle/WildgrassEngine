@@ -46,9 +46,6 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
   whose stat it is, so a battle's script doubling the player's first
   place's stats (the reference's crowd) doubles its side's, the same in a
   single battle.
-- **Thief's user knocked out** by a Rocky Helmet (or Rough Skin, Iron
-  Barbs) takes nothing; the target keeps its item. Today Thief only asks
-  whether the target can lose its item.
 
 ## Waiting on moves and effects of other features
 

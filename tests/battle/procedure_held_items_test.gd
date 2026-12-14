@@ -13,6 +13,7 @@ func before_test() -> void:
 	for made: Array in [
 		[&"leftovers", &"", {}],
 		[&"letter", &"", {}],
+		[&"rocky_helmet", &"", {}],
 		[&"oran_berry", &"heal", {"berry": {}, "hp": 10}],
 		[&"leppa_berry", &"pp", {"berry": {}, "pp": 10}],
 		[&"liechi_berry", &"stat_boost", {"berry": {}, "stat": "attack", "count": 1}],
@@ -123,6 +124,22 @@ func test_thief_takes_nothing_from_one_knocked_out() -> void:
 	battle.sides[1][0].hp = 1
 	assert_object(_said(_turn(battle), "wg.battle.stole")).is_null()
 	assert_str(String(battle.sides[0][0].held_item)).is_empty()
+
+
+func test_thief_s_user_knocked_out_by_a_rocky_helmet_takes_nothing() -> void:
+	var battle := _battle(_mon([&"thief"]), _mon([&"growl"], &"rocky_helmet"))
+	var user: WgBattler = battle.sides[0][0]
+	user.hp = 1
+	var events := _turn(battle)
+	assert_bool(user.is_alive()).is_false()
+	assert_object(_said(events, "wg.battle.stole")).is_null()
+	assert_str(String(user.held_item)).is_empty()
+	assert_str(String(battle.sides[1][0].held_item)).is_equal("rocky_helmet")
+	# Standing after the helmet's blow, it takes the helmet.
+	battle = _battle(_mon([&"thief"]), _mon([&"growl"], &"rocky_helmet"))
+	events = _turn(battle)
+	assert_object(_said(events, "wg.battle.stole")).is_not_null()
+	assert_str(String(battle.sides[0][0].held_item)).is_equal("rocky_helmet")
 
 
 func test_thief_takes_nothing_held_for_good() -> void:

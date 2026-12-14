@@ -1,5 +1,6 @@
 ## `thief` (feature 33, step 5f): Thief, Covet; `basic`, then, once it has
-## hit, a user holding nothing takes its target's item, "{pokemon} stole
+## hit, a user holding nothing and still standing takes its target's item
+## (knocked out by its Rocky Helmet: nothing), "{pokemon} stole
 ## {target}'s {item}!", by the two Pokémon's sides as Bind's words. The
 ## item goes back after the battle (`kept_item`), but the player's Pokémon
 ## keeps one taken from a wild Pokémon, as the reference's (`steal()` of
@@ -19,7 +20,9 @@ func deal_effect(
 	battle: WgBattle, user: WgBattler, move: WgMove, targets: Array[WgBattler]
 ) -> bool:
 	for target in targets:
-		if not user.held_item.is_empty() or not _Items.can_lose(battle, target, user):
+		if not user.is_alive() or not user.held_item.is_empty():
+			continue
+		if not _Items.can_lose(battle, target, user):
 			continue
 		_Items.say_stolen(battle, user, target)
 		_Items.steal(battle, user, target, user, move)
