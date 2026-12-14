@@ -446,3 +446,12 @@ func test_the_battles_background_a_script_names_until_the_next_warp() -> void:
 	assert_object(_world.battles.background).is_not_null()
 	await _play([_script("game_temp.battleback_name = ''")] as Array[WgEventCommand], null, [])
 	assert_object(_world.battles.background).is_null()
+
+
+func test_a_battle_s_end_is_given_to_battle_proc_as_the_reference_s_number() -> void:
+	# A wild foe that ran away: 3, which none of If Win, If Escape, If Lose
+	# reads.
+	var Words := preload("res://addons/wildgrass/studio/studio_battle_words.gd")
+	assert_dict(Words.ENDINGS).is_equal(
+		{&"won": 0, &"fled": 1, &"blown_away": 1, &"lost": 2, &"caught": -1, &"foe_fled": 3}
+	)

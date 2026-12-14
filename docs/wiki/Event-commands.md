@@ -97,7 +97,7 @@ A loop: `WgEventLoop` at indent 0, its body at 1, `WgEventRepeat` at 0. A `WgEve
 | `CELL` | `number`, `axis`, `comparison`, `value` | character `number`'s cell on the map, x (`axis` 0) or y (1), compares to `value` |
 | `ALL` / `ANY` | `terms` | each / one of `terms` (other `WgEventIf`) holds |
 | `SCRIPT` | `source` | a GDScript expression in the script words is `true` |
-| `BATTLE_RESULT` | `results` | the last battle this list started ended with one of `results` (`won`, `lost`, `fled`, `caught`, `blown_away`); none played: never. Put it after a `WgEventTrainerBattle` or `WgEventWildBattle` to branch on how it ended |
+| `BATTLE_RESULT` | `results` | the last battle this list started ended with one of `results` (`won`, `lost`, `fled`, `caught`, `blown_away`, `foe_fled`); none played: never. Put it after a `WgEventTrainerBattle` or `WgEventWildBattle` to branch on how it ended |
 | `UNSUPPORTED` | `about` | never: logs "not handled yet" once; makes a whole `ALL` or `ANY` false |
 
 `comparison`: `EQUAL`, `AT_LEAST`, `AT_MOST`, `MORE`, `LESS`, `NOT_EQUAL`. Defaults: `number` 1, `on` true, `letter` `A`, `reach` 1, `direction` down.

@@ -17,13 +17,20 @@ const CURE_WEIGHTS: Dictionary[StringName, float] = {
 }
 ## The turns out a switch's draw counts at most (from 4, it always may).
 const SWITCH_TURNS := 5
+## A wild foe that runs away (`WgBattleSetup.foe_flees`): its AI's level,
+## and its running's priority against moves, the reference's roaming one's.
+const FLEEING_LEVEL := 3
+const FLEEING_PRIORITY := -7
 
 
 ## The level of `mind`'s AI: its trainer's, 0 to 7 (two trainers, each
-## its own, step 8); 0 with none.
+## its own, step 8); a wild foe that runs away, `FLEEING_LEVEL`; 0 with
+## none.
 static func level_of(battle: WgBattle, mind: WgBattler) -> int:
 	var trainer := _BattleTrainer.trainer_of(battle, mind)
-	return clampi(trainer.ai, 0, 7) if trainer != null else 0
+	if trainer != null:
+		return clampi(trainer.ai, 0, 7)
+	return FLEEING_LEVEL if _runs_away(battle, mind) else 0
 
 
 ## True if the level of `mind`'s AI sees or may do `what` (`power`,
@@ -39,7 +46,10 @@ static func can(battle: WgBattle, what: String, mind: WgBattler) -> bool:
 ## each foe it may aim at, step 8), a switch and an item when its level
 ## may; the heaviest, a tie drawn. When every one weighs the same (the wild
 ## AI), one draw over the moves, as before the AI. With no move: Struggle.
+## A wild foe that runs away runs, unless held.
 static func choose(battle: WgBattle, battler: WgBattler) -> WgBattleChoice:
+	if _runs_away(battle, battler) and not _held(battle, battler):
+		return WgBattleChoice.run()
 	var foe_side := 1 - battler.side
 	var weighed: Array[Array] = []
 	var aimed: Array[WgBattleChoice] = []
@@ -201,6 +211,21 @@ static func _danger(battle: WgBattle, battler: WgBattler) -> float:
 static func _may_switch(battle: WgBattle, battler: WgBattler) -> bool:
 	var turns := clampi(battle.turn - battler.came_out, 1, SWITCH_TURNS)
 	return battle.random.randi_range(0, floori(10.0 / pow(turns, 1.2)) - 1) < 1
+
+
+## A wild foe that runs away (`WgBattleSetup.foe_flees`) runs, its
+## action's turn come: still held by then, it does nothing; else "{pokemon}
+## fled from battle!", the battle over, `foe_fled`. As the reference's,
+## nothing else stops it (asleep, flinching).
+static func run_away(battle: WgBattle, battler: WgBattler) -> void:
+	if not _runs_away(battle, battler) or _held(battle, battler):
+		return
+	battle.say("wg.battle.fled", {"pokemon": battler.name()}, battler)
+	battle._finish(&"foe_fled")
+
+
+static func _runs_away(battle: WgBattle, battler: WgBattler) -> bool:
+	return battle.setup.foe_flees and battler.wild
 
 
 ## True if an effect holds `battler` in (Wrap, Mean Look), its words

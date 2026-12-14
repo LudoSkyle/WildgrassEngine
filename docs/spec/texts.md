@@ -832,7 +832,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.disable_ended` | {pokemon}’s move is no longer disabled! | `100019:598` |
 | `wg.battle.quick_claw` | {pokemon}’s {item} let it move first! (Quick Claw) | `100019:1031` |
 | `wg.battle.white_herb` | {pokemon} returned its status to normal using its {item}! (White Herb) | `100019:1016` |
-| `wg.battle.fled` | {pokemon} fled from battle! (Run Away) | `100019:767` |
+| `wg.battle.fled` | {pokemon} fled from battle! (Run Away; a wild foe running away) | `100019:767` |
 | `wg.battle.schooling` | {pokemon} formed a school! (Schooling) | `100059:1864` |
 | `wg.battle.schooling.ended` | {pokemon} stopped schooling! | `100059:1868` |
 | `wg.battle.electric_terrain` | An electric current ran across the battlefield! | `100060:226` |

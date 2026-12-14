@@ -9,7 +9,7 @@ extends RefCounted
 ## catching (feature 33), and what the balls read: a cave or water under
 ## the player, the night's switch; the transition's id (step 9); the
 ## switches of a battle's result: won 37, lost 36, the player fled 35 (a
-## roar too), a catch 38 (step 10); variable 36, Studio's trainer fighting
+## roar too), the wild foe fled 34, a catch 38 (step 10); variable 36, Studio's trainer fighting
 ## beside the player in the wild (`trainer_<number>`).
 const BATTLE := {
 	"no_escape_flag": "switch_41",
@@ -34,6 +34,7 @@ const BATTLE := {
 		"lost": "switch_36",
 		"fled": "switch_35",
 		"blown_away": "switch_35",
+		"foe_fled": "switch_34",
 		"caught": "switch_38",
 	},
 }

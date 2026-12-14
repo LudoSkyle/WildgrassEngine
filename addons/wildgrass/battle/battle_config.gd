@@ -66,9 +66,9 @@ const _SKY_REACHING: Array[String] = [
 
 @export_group("Results")
 ## A story flag for each result a battle ends with (`won`, `lost`, `fled`,
-## `caught`, `blown_away`): once a battle is played, the flag of its result
-## is on and the others listed are off. Two results may share a flag. Empty:
-## none.
+## `caught`, `blown_away`, `foe_fled`): once a battle is played, the flag of
+## its result is on and the others listed are off. Two results may share a
+## flag. Empty: none.
 @export var result_flags: Dictionary[String, String] = {}
 
 @export_group("An ally in the wild")

@@ -95,8 +95,7 @@ static func _choose_item(battle: WgBattle, own: WgBattler, choice: WgBattleChoic
 		&"fleeing":
 			battle.procedures.bag.set_last_battle_item(item.id)
 			battle.say("wg.battle.item.fled", {"item": item.name})
-			battle.say("wg.battle.got_away")
-			battle._finish(&"fled")
+			_got_away(battle)
 		_:
 			battle._choices[own] = choice
 
@@ -183,11 +182,20 @@ static func flee(battle: WgBattle, own: WgBattler) -> void:
 		)
 		battle.flee_tries += 1
 	if fled:
-		battle.say("wg.battle.got_away")
-		battle._finish(&"fled")
+		_got_away(battle)
 	else:
 		battle.say("wg.battle.no_escape")
 		battle._turn_lost = true
+
+
+## The player got away: the `escape` sound, "You got away safely!", the
+## battle over.
+static func _got_away(battle: WgBattle) -> void:
+	var sound := WgBattleEvent.of(&"sound", null)
+	sound.what = &"escape"
+	battle.events.append(sound)
+	battle.say("wg.battle.got_away")
+	battle._finish(&"fled")
 
 
 ## True if an effect of a battler on the field keeps `battler` from

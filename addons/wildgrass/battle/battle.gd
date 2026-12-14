@@ -28,6 +28,7 @@ const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
 const _BattleTargets := preload("res://addons/wildgrass/battle/battle_targets.gd")
 const _BattleChoosing := preload("res://addons/wildgrass/battle/battle_choosing.gd")
 const _BattleMega := preload("res://addons/wildgrass/battle/battle_mega.gd")
+const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
 
 ## The statuses a Pokémon keeps, and their effects.
 const STATUS_EFFECTS: Dictionary[StringName, GDScript] = {
@@ -82,7 +83,7 @@ var random := RandomNumberGenerator.new()
 ## The turn being played; 0 before the first.
 var turn := 0
 ## &"" while it goes on; then `won`, `lost`, `fled`, `caught` (step 4),
-## `blown_away` (a wild Pokémon roared away, step 5f).
+## `blown_away` (roared away, step 5f), `foe_fled` (the wild foe ran away).
 var result: StringName = &""
 ## The money won from the trainer once won (step 7).
 var prize := 0
@@ -380,16 +381,18 @@ func play_turn() -> Array[WgBattleEvent]:
 		if own_choice == null:
 			own_choice = _choices.get(own)
 		if own_choice != null:
-			actions.append(_action(own, own_choice))
+			actions.append(_BattleOrder.action(self, own, own_choice))
 	for side in 2:
 		for other: WgBattler in sides[side]:
 			if other.on_field() and other.is_alive() and not _BattleTrainer.is_player_s(other):
 				var forced := _forced(other)
 				actions.append(
-					_action(other, forced if forced != null else _BattleAi.choose(self, other))
+					_BattleOrder.action(
+						self, other, forced if forced != null else _BattleAi.choose(self, other)
+					)
 				)
 	_BattleMega.add_actions(self, actions)
-	actions.sort_custom(_before)
+	actions.sort_custom(_BattleOrder.before)
 	var order := 0
 	for action in actions:
 		action["battler"].planned_move = action["move"]
@@ -628,48 +631,6 @@ func struggle() -> WgMove:
 # --- The turn --------------------------------------------------------------
 
 
-func _action(battler: WgBattler, choice: WgBattleChoice) -> Dictionary:
-	var move := _move_of(battler, choice)
-	return {
-		"battler": battler,
-		"choice": choice,
-		"move": move,
-		"priority": _BattleField.priority_of(self, battler, move) if move != null else 0,
-		"speed": _BattleFormulas.stat_of(self, battler, &"speed"),
-		"tie": random.randf(),
-		"first": _BattleField.first_in_priority(self, battler, move) if move != null else [],
-	}
-
-
-## Switches first, then items, Mega Evolutions, then moves by priority, then the ones an
-## effect lets go first (Quick Claw), then speed; a tie drawn.
-static func _before(a: Dictionary, b: Dictionary) -> bool:
-	var bracket_a: int = BRACKETS.get(a["choice"].kind, 3)
-	var bracket_b: int = BRACKETS.get(b["choice"].kind, 3)
-	if bracket_a != bracket_b:
-		return bracket_a < bracket_b
-	if a["priority"] != b["priority"]:
-		return a["priority"] > b["priority"]
-	var first_a: Array = a["first"]
-	var first_b: Array = b["first"]
-	if first_a.is_empty() != first_b.is_empty():
-		return not first_a.is_empty()
-	if a["speed"] != b["speed"]:
-		return a["speed"] > b["speed"]
-	return a["tie"] < b["tie"]
-
-
-func _move_of(battler: WgBattler, choice: WgBattleChoice) -> WgMove:
-	if choice.kind != &"move":
-		return null
-	if choice.forced != null:
-		return choice.forced
-	if choice.move < 0 or choice.move >= battler.moves.size():
-		return struggle()
-	var found: WgMove = moves.find(battler.moves[choice.move].move) if moves != null else null
-	return found
-
-
 func _act(action: Dictionary) -> void:
 	var battler: WgBattler = action["battler"]
 	var choice: WgBattleChoice = action["choice"]
@@ -684,6 +645,9 @@ func _act(action: Dictionary) -> void:
 		return
 	if choice.kind == &"mega":
 		_BattleMega.evolve(self, battler)
+		return
+	if choice.kind == &"run":
+		_BattleAi.run_away(self, battler)
 		return
 	var move: WgMove = action["move"]
 	if move == null:

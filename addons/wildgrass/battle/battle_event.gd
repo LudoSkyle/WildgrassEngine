@@ -19,7 +19,8 @@ extends RefCounted
 ## waits for Confirm; `ambience` (`what` the sound, `values` its `volume`
 ## and `pitch`; none: it fades out over `values`' `seconds`), `music` (the
 ## battle's music goes on at `values`' `pitch`), `wait` (`values`'
-## `seconds`).
+## `seconds`). `sound` (`what` the audio role an effect plays: the
+## player's escape).
 var kind: StringName = &"message"
 ## The battler concerned; null for a message about none.
 var battler: WgBattler

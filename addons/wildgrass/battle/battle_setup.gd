@@ -26,6 +26,10 @@ var ally: WgTrainer
 var ally_bag: Dictionary[StringName, int] = {}
 ## The player may run away.
 var can_flee := true
+## The wild foe runs away as soon as it may, as the reference's roaming
+## Pokémon: its AI thinks at level 3 while held, and the
+## battle ends `foe_fled`.
+var foe_flees := false
 ## Losing does not send the player back (step 3).
 var can_lose := false
 ## Experience (step 3): gained at all; by the scaled formula; only by those

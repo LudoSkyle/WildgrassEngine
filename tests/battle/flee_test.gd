@@ -31,8 +31,9 @@ func test_the_faster_always_gets_away_and_its_stages_do_not_count() -> void:
 			_world.make(&"plainmon", [&"tackle"], 51), _world.make(&"flamon"), seed
 		)
 		battle.sides[0][0].stages[&"speed"] = -6
-		assert_array(World.keys(battle.choose(WgBattleChoice.run()))).is_equal(
-			["wg.battle.got_away"]
+		# The escape's sound, then its words.
+		assert_array(World.said(battle.choose(WgBattleChoice.run()))).is_equal(
+			["sound escape", "wg.battle.got_away"]
 		)
 		assert_str(battle.result).is_equal("fled")
 		assert_bool(battle.is_over()).is_true()
