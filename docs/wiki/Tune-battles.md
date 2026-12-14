@@ -179,6 +179,24 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | `held_for_good`, `held_by_species` | the Exp. Share, Lucky Egg, Amulet Coin, letters and mail; Griseous Orb and the like, by species | items no move takes or gives |
 | `copycat_excluded` | | moves Copycat does not use |
 
+## The Nuzlocke mode
+
+The `nuzlocke` config (`WgNuzlockeConfig`, `config/nuzlocke.json`) turns it on by a story flag; `WgNuzlockeService` (`Wildgrass.nuzlocke`) plays it. While it is on:
+- a Pokémon knocked out at a battle's end leaves the party for the graveyard (`Wildgrass.nuzlocke.graveyard`), its held item back in the bag;
+- the first wild battle in a zone locks it: a ball there is refused (`wg.bag.catch_locked`);
+- a fainted Pokémon is not revived in a battle;
+- a battle that may be lost is a blackout all the same.
+
+The zone is the last one entered that shows its banner, so a house without one keeps its town's. The locks and the graveyard are saved with the game.
+
+| Field | Default | |
+|---|---|---|
+| `on_flag` | `""` | the story flag turning the mode on; empty: never |
+| `defeat_allowed_flag` | `""` | on, a battle that may be lost may be lost |
+| `duplicates_free` | `false` | a species caught before does not lock its zone, unless caught again |
+
+In a Studio project they are switch 16 and switch 46.
+
 ## The sounds
 
 The `audio` config's roles a battle plays:

@@ -193,6 +193,7 @@ const OTHERS: Dictionary[String, String] = {
 	"wg.battle.target.no_effect": "8999:24",
 	"wg.battle.target.not_very_effective": "8999:25",
 	"wg.battle.target.effective": "8999:22",
+	"wg.bag.catch_locked": "8999:20",
 	"wg.battle.failed": "100018:74",
 	"wg.battle.got_away": "100018:75",
 	"wg.battle.no_escape": "100018:76",

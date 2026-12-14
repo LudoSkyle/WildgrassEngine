@@ -1903,6 +1903,61 @@ Tests: `tests/battle/double_trainers_screen_test.gd::test_beside_an_ally_in_the_
 Why: the reference's wild battles read variable 36 (`Allied_Trainer_ID`)
 to draw two Pokémon and add the ally's party; with one Pokémon its battle
 is a single one, the ally never sent.
+### BTL-127 The Nuzlocke mode buries the knocked out, locks a zone after its first wild battle, and makes a defeat a blackout
+
+While the `nuzlocke` config's `on_flag` is on, each battle played:
+- may not be lost (`can_lose` false) unless `defeat_allowed_flag` is on;
+- refuses a revive on a fainted Pokémon, and a ball in a locked zone
+  (`wg.bag.catch_locked`, the ball kept);
+- at its end, takes each knocked out Pokémon of the party (not an egg) to
+  the graveyard, its held item back in the bag;
+- after a wild battle, locks the zone for every Pokémon met beside the
+  player or against it, unless the zone is locked already. With
+  `duplicates_free`, a species caught before does not lock it, unless
+  this battle caught one.
+
+The zone is the last one entered that shows its banner: a house without
+one keeps its town's. The locks, that zone and the graveyard are saved;
+a new game has none. Off, nothing changes.
+
+- **Given** the mode on and a party of a knocked out Flamon holding a
+  Potion, a Plainmon at 1 HP, an egg at 0 HP and a knocked out Aquamon,
+  **when** a battle ends, **then** the party is the Plainmon and the
+  egg, the graveyard the Flamon then the Aquamon, and the Potion is in
+  the bag.
+- **Given** the mode off, **when** a battle that may be lost ends with a
+  knocked out Pokémon, **then** nothing is buried or locked, and the
+  battle may be lost.
+- **Given** a trainer battle, then a wild one on the route, **when** each
+  ends, **then** only the wild one locks the route; a ball there is
+  refused. In a house with no banner it stays refused; in the cave, not.
+- **Given** the duplicates clause and an Aquamon caught before, **when**
+  one is fought, **then** the zone is not locked; when one is caught,
+  it is. Without the clause, it is locked at once.
+- **Given** a battle that may be lost, **when** prepared, **then** it may
+  not, unless switch 46 is on. A Revive on a fainted one is refused, and
+  allowed with the mode off.
+- **Given** a wild battle lost by the only Pokémon, **when** played,
+  **then** the party is empty, the Pokémon is in the graveyard and the
+  zone is locked.
+- **Given** a zone locked and a Pokémon buried, **when** saved, reset and
+  restored, **then** the reset game has none, and the restored one has
+  both back.
+
+Tests: `tests/battle/nuzlocke_test.gd::test_the_knocked_out_leave_the_party_for_the_graveyard_their_items_in_the_bag`,
+`tests/battle/nuzlocke_test.gd::test_off_the_mode_buries_none_locks_nothing_changes_no_battle`,
+`tests/battle/nuzlocke_test.gd::test_the_first_wild_battle_locks_its_zone_a_trainer_s_does_not`,
+`tests/battle/nuzlocke_test.gd::test_with_the_duplicates_clause_a_species_caught_before_locks_only_when_caught_again`,
+`tests/battle/nuzlocke_test.gd::test_a_defeat_is_a_blackout_unless_its_flag_allows_it_no_fainted_one_revived`,
+`tests/battle/nuzlocke_test.gd::test_a_wild_battle_lost_buries_the_party_and_locks_the_zone`,
+`tests/battle/nuzlocke_test.gd::test_its_locks_zone_and_graveyard_are_saved_a_new_game_has_none`
+
+Why: the reference's Nuzlocke, read from its switch 16 and 46, its
+zone the last one with a panel. Its rules chosen by Ludovic, 2026-12-14.
+
+Why: Better than the reference: a ball refused in a locked zone is said
+in the bag, which stays open, as the other refusals of a ball, rather
+than closing the bag and giving the ball back.
 
 ### BTL-108 A battle's result turns its story flag on and the others off
 

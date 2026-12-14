@@ -4,8 +4,9 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
 
 ## Left from steps 1 to 11
 
-- **The Nuzlocke mode itself**: today only common event 3's branch, after
-  a battle lost, is played.
+- **The Nuzlocke graveyard's screen**: the reference's Hall of Fame shows
+  the Pokémon the mode buried; the engine keeps them, with no Hall of
+  Fame to show them.
 - **A gym leader's or the Elite Four's troop** (`troop_id` of the battle
   words) is not read.
 - **Triple battles** (three against three). The reference plays them:

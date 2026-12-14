@@ -49,6 +49,10 @@ var player := ""
 ## what the balls' rules read: the encounter came from a rod, the player
 ## surfs, stands in a cave, it is night.
 var no_catch := false
+## The Nuzlocke mode (`WgNuzlockeService`): on, no fainted Pokémon revived;
+## the zone locked, no ball thrown.
+var nuzlocke := false
+var catch_locked := false
 var fishing := false
 var surfing := false
 var in_cave := false
