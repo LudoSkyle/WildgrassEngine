@@ -5,6 +5,7 @@ const EngineWords := preload("res://tests/support/engine_words.gd")
 
 var _world: TextWorld
 var _added_actions: Array[String] = []
+var _french: Translation
 
 
 func before_test() -> void:
@@ -13,6 +14,9 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	if _french != null:
+		TranslationServer.remove_translation(_french)
+		_french = null
 	for action in _added_actions:
 		InputMap.erase_action(action)
 	_world.cleanup()
@@ -219,3 +223,90 @@ func test_an_article_follows_its_name_s_gender_elided_before_a_vowel() -> void:
 	assert_bool(_world.texts.named({"item": "item.potion"}).has("item_gender")).is_false()
 	assert_array(_world.logged).is_empty()
 	TranslationServer.remove_translation(french)
+
+
+func test_a_vowel_said_as_a_consonant_marked_star_does_not_elide() -> void:
+	_french_names(
+		{
+			"species.eevee": ["Évoli", "m"],
+			"species.yanma": ["Yanma", "m*"],
+			"species.chimchar": ["Ouisticram", "m*"],
+			"species.yveltal": ["Yveltal", "m"],
+		}
+	)
+	(
+		assert_array(
+			_said_with_article(
+				["species.eevee", "species.yanma", "species.chimchar", "species.yveltal"]
+			)
+		)
+		. is_equal(["L’Évoli", "Le Yanma", "Le Ouisticram", "L’Yveltal"])
+	)
+	assert_array(_world.logged).is_empty()
+
+
+func test_a_species_and_a_trainer_class_take_the_gender_beside_their_name() -> void:
+	var names := {
+		"species.pichu": ["Pichu", "m"],
+		"species.swellow": ["Hélédelle", "m'"],
+		"species.hoothoot": ["Hoothoot", "m"],
+		"species.stantler": ["Cerfrousse", ""],
+		"trainer_class.youngster": ["Gamin", "m"],
+		"trainer_class.ace_trainer": ["Topdresseuse", "f"],
+		"trainer_class.expert": ["Expert", "m"],
+		"trainer_class.staff": ["Staff", ""],
+	}
+	_french_names(names)
+	(
+		assert_array(_said_with_article(names.keys()))
+		. is_equal(
+			[
+				"Le Pichu",
+				"L’Hélédelle",
+				"Le Hoothoot",
+				"Cerfrousse",
+				"Le Gamin",
+				"La Topdresseuse",
+				"L’Expert",
+				"Staff",
+			]
+		)
+	)
+	# A nickname is no key: no gender, no article.
+	var nicknamed := _world.texts.named({"name": "Razor"})
+	assert_bool(nicknamed.has("name_gender")).is_false()
+	(
+		assert_str(_world.texts.format("{article:definite_capital:name}{name}", false, nicknamed))
+		. is_equal("Razor")
+	)
+	assert_array(_world.logged).is_empty()
+
+
+## The game's French definite articles, and `names` (a key before `.name`:
+## [its French name, its gender, none if empty]), French shown.
+func _french_names(names: Dictionary) -> void:
+	_french = Translation.new()
+	_french.locale = "fr"
+	var words := {
+		"wg.article.definite_capital.m": "Le ",
+		"wg.article.definite_capital.f": "La ",
+		"wg.article.definite_capital.elided": "L’",
+		"wg.article.definite_capital.plural": "Les ",
+	}
+	for key: String in names:
+		words[key + ".name"] = names[key][0]
+		if not str(names[key][1]).is_empty():
+			words[key + ".gender"] = names[key][1]
+	for key: String in words:
+		_french.add_message(key, words[key])
+	TranslationServer.add_translation(_french)
+	_world.texts.language = "fr"
+
+
+## Each name key `keys` (before `.name`) named, then said with its article.
+func _said_with_article(keys: Array) -> Array[String]:
+	var said: Array[String] = []
+	for key: String in keys:
+		var values := _world.texts.named({"name": key + ".name"})
+		said.append(_world.texts.format("{article:definite_capital:name}{name}", false, values))
+	return said
