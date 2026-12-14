@@ -1918,7 +1918,9 @@ While the `nuzlocke` config's `on_flag` is on, each battle played:
 
 The zone is the last one entered that shows its banner: a house without
 one keeps its town's. The locks, that zone and the graveyard are saved;
-a new game has none. Off, nothing changes.
+a new game has none. Off, nothing changes. In a Studio project the flags
+are switch 16 and switch 46, and the map import writes them into
+`nuzlocke.json`.
 
 - **Given** the mode on and a party of a knocked out Flamon holding a
   Potion, a Plainmon at 1 HP, an egg at 0 HP and a knocked out Aquamon,
@@ -1943,6 +1945,9 @@ a new game has none. Off, nothing changes.
 - **Given** a zone locked and a Pokémon buried, **when** saved, reset and
   restored, **then** the reset game has none, and the restored one has
   both back.
+- **Given** a Studio project, **when** installed or its maps imported,
+  **then** the mode reads switch 16 and switch 46; `nuzlocke.json` keeps
+  its other fields.
 
 Tests: `tests/battle/nuzlocke_test.gd::test_the_knocked_out_leave_the_party_for_the_graveyard_their_items_in_the_bag`,
 `tests/battle/nuzlocke_test.gd::test_off_the_mode_buries_none_locks_nothing_changes_no_battle`,
@@ -1950,7 +1955,9 @@ Tests: `tests/battle/nuzlocke_test.gd::test_the_knocked_out_leave_the_party_for_
 `tests/battle/nuzlocke_test.gd::test_with_the_duplicates_clause_a_species_caught_before_locks_only_when_caught_again`,
 `tests/battle/nuzlocke_test.gd::test_a_defeat_is_a_blackout_unless_its_flag_allows_it_no_fainted_one_revived`,
 `tests/battle/nuzlocke_test.gd::test_a_wild_battle_lost_buries_the_party_and_locks_the_zone`,
-`tests/battle/nuzlocke_test.gd::test_its_locks_zone_and_graveyard_are_saved_a_new_game_has_none`
+`tests/battle/nuzlocke_test.gd::test_its_locks_zone_and_graveyard_are_saved_a_new_game_has_none`,
+`tests/studio/nuzlocke_switches_test.gd::test_studio_s_nuzlocke_reads_switches_16_and_46`,
+`tests/studio/maps_data_test.gd::test_the_nuzlocke_switches_go_into_its_config_its_other_fields_kept`
 
 Why: the reference's Nuzlocke, read from its switch 16 and 46, its
 zone the last one with a panel. Its rules chosen by Ludovic, 2026-12-14.

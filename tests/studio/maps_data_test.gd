@@ -172,6 +172,19 @@ func test_the_surfing_events_go_into_the_ride_config_its_other_fields_kept() -> 
 	)
 
 
+# An imported game's Nuzlocke mode reads the reference's switches 16 and 46.
+func test_the_nuzlocke_switches_go_into_its_config_its_other_fields_kept() -> void:
+	_world.sandbox.write_json("config/nuzlocke.json", {"duplicates_free": true})
+	var configs := _world.sandbox.root + "config"
+	assert_str(_importer.configs.write_nuzlocke(configs)).is_equal(configs + "/nuzlocke.json")
+	var written: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string(configs + "/nuzlocke.json")
+	)
+	assert_dict(written).is_equal(
+		{"duplicates_free": true, "on_flag": "switch_16", "defeat_allowed_flag": "switch_46"}
+	)
+
+
 # An imported game's Pokédex lists the species seen and shows in the menu
 # while the reference's switch 100 is on.
 func test_the_pokedex_s_list_and_menu_switch_go_into_its_config_its_other_fields_kept() -> void:

@@ -38,3 +38,7 @@ const BATTLE := {
 		"caught": "switch_38",
 	},
 }
+
+## The reference's Nuzlocke mode (feature 33): on while switch 16 is, a
+## defeat allowed while switch 46 is.
+const NUZLOCKE := {"on_flag": "switch_16", "defeat_allowed_flag": "switch_46"}

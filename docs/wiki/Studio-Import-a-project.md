@@ -102,6 +102,7 @@ Rules:
 | `config/title.json` `start_map`, `start_cell`, `start_direction` | Studio's start |
 | `config/movement.json` | Studio's walk and run paces and the walking cadence; the `menu` and `run` actions |
 | `config/battle.json` | the battles' switches and variables, common event 3 after a defeat (see [Studio's switches and variables](#studios-switches-and-variables)) |
+| `config/nuzlocke.json` | the Nuzlocke mode on while switch 16 is, a defeat allowed while switch 46 is ([Tune battles](Tune-battles)) |
 | `config/ride.json` | the surfing events: common events 9 and 10, 26 for a waterfall and 28 for a whirlpool; walking into water surfs while switch 4 is on ([Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `config/pokedex.json` | the list opening on the species seen; the menu's entry shown while switch 100 is on |
 | `config/options.json`, `config/dialogue.json` | Studio's options in its order, its message speeds, its text colors and frames |
@@ -167,6 +168,7 @@ An imported game keeps Studio's numbering: switch `n` is the flag `switch_n`, va
 | `battle` | `transition_variable` | `variable_31` (the transition into a battle) |
 | `battle` | `background_kept_condition` | `switch_49` (a warp keeps the background an event chose) |
 | `battle` | `wild_ally_variable`, `wild_ally_format` | `variable_36`, `trainer_%d` (Studio's trainer fighting beside the player in the wild) |
+| `nuzlocke` | `on_flag`, `defeat_allowed_flag` | `switch_16` (the Nuzlocke mode on), `switch_46` (a defeat allowed in it) |
 | `pokedex` | `condition` | `switch_100` |
 | `boxes` | `current_value` | `variable_4` |
 | `daytime` | `on_flag`, `moment_flags`, `moment_values` | `switch_10` (the day and night on, the game's own: off, no tone and nothing set), `switch_11` day, `switch_12` night, `switch_13` morning, `switch_14` evening; `variable_17` (0 night, 1 evening, 2 morning, 3 day) |
@@ -182,7 +184,7 @@ Run a command again after changing the Studio project or a script. What it does 
 | resources (`res://pokemon/`, `res://items/`…), maps, common events, `data.csv`, `dialogs.csv`, `look.json`, `quest_banner.json`, `berries.json`, `events.txt` | written over |
 | the TileSet | keeps the tiles of every map, adds the new ones |
 | pictures, sounds, fonts copied | copied again only when Studio's file is newer |
-| `map.json`, `title.json`, `movement.json`, `battle.json`, `ride.json`, `pokedex.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
+| `map.json`, `title.json`, `movement.json`, `battle.json`, `nuzlocke.json`, `ride.json`, `pokedex.json`, `options.json`, `dialogue.json` | Studio's fields set again; the other fields of the file kept |
 | `pokemon.json`, `daytime.json` | left alone once the game has one |
 | `bag.json`, `party.json` | left alone once the game has one, but `bag.json` gets `battle_pockets` and `party.json` gets `stored_flag` if they lack them |
 | `audio.json`, `boxes.json`, `summary.json`, `weather.json` | only the fields the game's file lacks are added |

@@ -598,6 +598,9 @@ func install(services: WgServices) -> void:
 	_config.add_source(
 		&"battle", func() -> Dictionary: return _StudioBattleConfig.BATTLE.duplicate(true)
 	)
+	_config.add_source(
+		&"nuzlocke", func() -> Dictionary: return _StudioBattleConfig.NUZLOCKE.duplicate(true)
+	)
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
 	_config.add_source(&"ride", func() -> Dictionary: return RIDE.duplicate(true))
 	_config.add_source(&"map", func() -> Dictionary: return MAP.duplicate(true))
