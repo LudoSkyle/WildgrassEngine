@@ -335,29 +335,71 @@ Tests: `tests/studio/layer_test.gd::test_the_money_beside_the_box_says_studio_s_
 
 Tests: `tests/studio/layer_test.gd::test_a_word_s_pauses_wait_as_studio_s_a_branch_it_does_not_name_keeps_its_forms`
 
-### STU-026 A held item's battle words take Studio's singular, its wild line too
+### STU-026 A held item's battle words agree with the item, its wild line too
 
-- **Given** Studio's French line with a plural branch, **when** a White
-  Herb is named, **then** "Herbe Blanche de Pichu le fait revenir à la
-  normale."; for a wild Pichu's Quick Claw, "Vive Griffe du Pichu sauvage
-  lui permet d’agir en premier !".
+The item's article and the verb its line says follow its gender and its
+number (STU-106).
 
-Tests: `tests/studio/held_item_words_test.gd::test_a_held_item_s_words_take_studio_s_singular_its_wild_line_too`
+- **Given** Studio's French lines with a plural branch, **when** a White
+  Herb (`f'`) is named, **then** "L’Herbe Blanche de Pichu le fait revenir
+  à la normale."; Leftovers (`mp`), "Les Restes de Pichu le font revenir à
+  la normale."; for a wild Pichu's Quick Claw (`f`), "La Vive Griffe du
+  Pichu sauvage lui permet d’agir en premier !"; a Silk Scarf with no
+  gender, "Mouchoir Soie du Pichu sauvage lui permet d’agir en premier !";
+  a Sitrus Berry (`f`) restoring Pichu, "La Baie Sitrus de Pichu restaure
+  son énergie !", Leftovers, "Les Restes de Pichu restaurent son
+  énergie !".
 
-### STU-105 A Mega Evolution's words are Studio's, the stone said as one
+Tests: `tests/studio/held_item_words_test.gd::test_a_held_item_s_words_agree_with_the_item_its_wild_line_too`
+
+### STU-105 A Mega Evolution's words are Studio's, the stone and the tool with their articles
 
 19:1165 to 1170 and 1247 to 1249, their `.wild` and `.foe` lines; the
-wild line's item is the trainer's.
+wild line's item is the trainer's. The stone and the trainer's tool take
+their articles (STU-106).
 
 - **Given** Studio's lines, **when** Razor's Scizorite reacts to Red's
   Bracelet, **then** "Razor’s Scizorite is reacting to Red’s Bracelet!",
   the wild line "The wild Razor is reacting to Red’s Bracelet!", in
-  French "Scizorite de Razor réagit Bracelet de Red !".
+  French "La Scizorite de Razor réagit au Bracelet de Red !"; to Marie's
+  Mega Glasses (`fp`), "… réagit aux Méga-Lunettes de Marie !".
 
-Tests: `tests/studio/held_item_words_test.gd::test_a_mega_evolution_s_words_are_studio_s_the_stone_s_plural_said_for_one`
+Tests: `tests/studio/held_item_words_test.gd::test_a_mega_evolution_s_words_are_studio_s_the_stone_and_the_tool_with_their_articles`
 
-Why: the reference's French article codes before an item's name are not
-read yet; the line is said without them.
+### STU-106 In a Studio project, the French article codes before a name are said as its gender asks
+
+In an engine word's Studio line, Studio's code 1400 to 1407 before a
+value becomes `{article:<form>:<value>}` (TXT-021), 1400 and 1401 the
+definite article (`definite`, `definite_capital`: le, la, l’, les), 1402
+and 1403 the indefinite (`indefinite`, `indefinite_capital`: un, une,
+des), 1404 and 1405 "à" with it (`to_definite`, `to_definite_capital`:
+au, à la, à l’, aux), 1406 and 1407 "de" with it (`of_definite`,
+`of_definite_capital`: du, de la, de l’, des). The even ones are written
+inside a sentence, the odd ones open it. The words are the game's
+`wg.article.<form>.…` keys. A plural branch on an item in a line said
+for one follows the item's number. The game's own dialogs still say no
+article.
+
+The battle screen, the party and box screens and an item used from the
+bag give their names' genders (`texts.named`); a game gives an item's
+gender as `item.<id>.gender` in each language that has one.
+
+- **Given** a line with each code 1400 to 1408 before an item, **when**
+  it is said of the Scizorite (`f`), **then** "la Scizorite|La
+  Scizorite|une Scizorite|Une Scizorite|à la Scizorite|À la Scizorite|de
+  la Scizorite|De la Scizorite|Scizorite"; of the Bracelet (`m`), "le
+  Bracelet|…|au Bracelet|…|du Bracelet|…"; of the Elixir (`m`), "l’Élixir|…|à
+  l’Élixir|…"; of the Mega Glasses (`fp`), "les Méga-Lunettes|…|aux
+  Méga-Lunettes|…|des Méga-Lunettes|…"; of a Silk Scarf with no gender, no
+  article, as the reference; code 1401 before a Pokémon's nickname, which
+  has no gender, says nothing.
+
+Tests: `tests/studio/held_item_words_test.gd::test_studio_s_article_codes_are_said_as_the_name_s_gender_asks`
+
+Why: Better than the reference: it erases these codes, and its French
+lines lose their articles ("Cizayoxite de Razor réagit Méga-Bracelet de Red !").
+Chosen by Ludovic, 2026-12-14. The reference keeps no gender; the game
+gives it in its words.
 
 ## Studio's texts
 

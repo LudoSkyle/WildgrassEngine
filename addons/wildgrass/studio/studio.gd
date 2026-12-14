@@ -476,6 +476,7 @@ const LABEL_SINGULAR: Array[String] = [
 	"wg.battle.item.used",
 	"wg.battle.quick_claw",
 	"wg.battle.white_herb",
+	"wg.battle.restored_with_item",
 	"wg.battle.mega.reacting",
 	"wg.battle.trainer.challenge",
 	"wg.battle.trainer.sent_out",
@@ -954,7 +955,7 @@ func _label_codes(label: String, line: String) -> String:
 		said,
 		func(value: String, lengths: int, after: String) -> Variant:
 			if label.trim_suffix(".wild").trim_suffix(".foe") in LABEL_SINGULAR:
-				return _StudioCodes.singular(lengths, after)
+				return _StudioCodes.for_one(_named(named, "ITEM2(%s)" % value), lengths, after)
 			var plural: Variant = _named(named, "NUMBRNCH(%s)" % value)
 			return _StudioCodes.plural(str(plural), lengths, after) if plural != null else null
 	)
@@ -968,6 +969,7 @@ func _label_codes(label: String, line: String) -> String:
 		said = "%s {%s}" % [said.rstrip(" "), LABEL_COUNTS[label]]
 	if label in LABEL_ARTICLES:
 		said = _article.sub(said, ARTICLE, true)
+	said = _StudioCodes.articles(said, func(code: String) -> Variant: return _named(named, code))
 	for found: RegExMatch in _codes.search_all(line):
 		var value: Variant = _named(named, found.get_string(1))
 		# Several names: each one's placeholder, spaced (a trainer's class and

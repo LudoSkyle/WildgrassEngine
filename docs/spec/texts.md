@@ -198,6 +198,38 @@ texts carry the separator of each language. Chosen by Ludovic,
 2026-12-10. Code `0000` names no separator; Korean and Japanese group
 thousands by a comma, the fallback's. Chosen 2026-12-10.
 
+### TXT-021 `{article:form:name}` says the article value `name` asks, as its gender says, elided before a vowel
+
+The article of the noun a value names, in the language shown: `form` is
+one of the game's articles, its words the game's `wg.article.<form>.m`,
+`.f`, `.elided` and `.plural`. The value's gender is the value
+`<name>_gender`: `m` or `f`, then `p` when the noun is plural, and `'`
+when it elides though it begins with an h (`f'`: "l’Herbe Blanche"). A
+plural takes `.plural`; else a name beginning with a vowel, accented or
+not, or marked `'`, takes `.elided` when the game gives it; else `.m` or
+`.f`. With no gender, no article: a language without them says none, as
+does a name nobody gave a gender.
+
+`texts.named(values)` gives a text's values as labels, each name's gender
+beside it: for a value that is a key ending `.name`
+(`item.scizorite.name`) whose `.gender` beside it (`item.scizorite.gender`)
+the language gives, `<name>_gender`, and `<name>_plural` true when plural.
+A gender is looked for quietly: most names have none.
+
+- **Given** French words "le ", "la ", "l’", "les " for `definite`, and
+  genders `f` for the Scizorite, `fp` for the Mega Glasses, `f'` for the
+  White Herb, `m` for the Elixir and the Mega Bracelet, none for the
+  Potion, **when** `{article:definite:item}{item}` is filled with each,
+  named, **then** "la Cizayoxite", "les Méga-Lunettes", "l’Herbe Blanche",
+  "l’Élixir", "le Méga-Bracelet" and "Potion"; the glasses' `item_plural`
+  is true, nothing logged; `item.potion`, a key that does not end `.name`,
+  has no gender beside it.
+- **Given** a potion named by its key, `f`, **when** the player uses it
+  in a battle, **then** the battle screen says "Red utilise la Potion !".
+
+Tests: `tests/texts/placeholder_test.gd::test_an_article_follows_its_name_s_gender_elided_before_a_vowel`,
+`tests/battle/battle_screen_test.gd::test_the_battle_s_words_take_the_gender_of_an_item_named_by_its_key`
+
 ## Every key the engine writes
 
 Each word is a key; the game gives its text in each language, in its
