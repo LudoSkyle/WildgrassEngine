@@ -13,7 +13,8 @@ const _BattleExperience := preload("res://addons/wildgrass/battle/battle_experie
 ## refused, the player chooses again; failed, the player's Pokémon not
 ## chosen yet do nothing this turn. A switch is refused while an effect
 ## holds the Pokémon in (Wrap), or to a Pokémon the other one already
-## chose. A Mega Evolution asked with a move that cannot happen is left
+## chose. A Shift is refused where it may not be (`WgBattle.can_shift()`).
+## A Mega Evolution asked with a move that cannot happen is left
 ## out (step 11). A move without PP is refused, or one an effect refuses (its words
 ## said); with none left, Struggle.
 static func choose(battle: WgBattle, own: WgBattler, choice: WgBattleChoice) -> void:
@@ -22,6 +23,9 @@ static func choose(battle: WgBattle, own: WgBattler, choice: WgBattleChoice) -> 
 			flee(battle, own)
 		&"item":
 			_choose_item(battle, own, choice)
+		&"shift":
+			if battle.can_shift(own):
+				battle._choices[own] = choice
 		&"switch":
 			var next: WgBattler = (
 				battle.sides[0][choice.party_index]

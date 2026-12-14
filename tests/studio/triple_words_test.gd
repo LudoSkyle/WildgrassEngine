@@ -103,3 +103,71 @@ func test_a_triple_s_words_are_studio_s_lines() -> void:
 			if key == "wg.wild.appeared.three":
 				given = {"name": "Rattata", "other": "Pidgey", "third": "Abra"}
 			assert_str(_world.texts.label(key, given)).is_equal(expected[key][language])
+
+
+func test_a_shift_s_and_ally_switch_s_words_are_studio_s_lines() -> void:
+	_write(
+		100059,
+		{
+			316:
+			[
+				"[VAR PKNICK(0000)] moved to the center!",
+				"[VAR BD06(0000)][VAR PKNICK(0000)] s’est déplacé au milieu !"
+			],
+			318:
+			[
+				"The opposing [VAR PKNICK(0000)] moved to the center!",
+				(
+					"[VAR BD06(0000)][VAR 1002][VAR 1401(0000,0001)][VAR PKNICK(0000)]"
+					+ " ennemi s’est déplacé au milieu !"
+				)
+			],
+		},
+		320
+	)
+	_write(
+		100019,
+		{
+			1143:
+			[
+				"[VAR PKNICK(0000)] and [VAR PKNICK(0001)] switched places!",
+				"[VAR PKNICK(0000)] et [VAR PKNICK(0001)] échangent leur place !"
+			],
+			1144:
+			[
+				"The wild [VAR PKNICK(0000)] and [VAR PKNICK(0001)] switched places!",
+				"Les [VAR PKNICK(0000)] et [VAR PKNICK(0001)] sauvages échangent leur place !"
+			],
+			1145:
+			[
+				"The opposing [VAR PKNICK(0000)] and [VAR PKNICK(0001)] switched places!",
+				"Les [VAR PKNICK(0000)] et [VAR PKNICK(0001)] ennemis échangent leur place !"
+			],
+		},
+		1146
+	)
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var values := {"pokemon": "Pikachu", "other": "Évoli"}
+	var expected := {
+		"wg.battle.shift": ["Pikachu moved to the center!", "Pikachu s’est déplacé au milieu !"],
+		"wg.battle.shift.foe":
+		# A Pokémon's name has no gender given: no article before it.
+		["The opposing Pikachu moved to the center!", "Pikachu ennemi s’est déplacé au milieu !"],
+		"wg.battle.ally_switch":
+		["Pikachu and Évoli switched places!", "Pikachu et Évoli échangent leur place !"],
+		"wg.battle.ally_switch.wild":
+		[
+			"The wild Pikachu and Évoli switched places!",
+			"Les Pikachu et Évoli sauvages échangent leur place !"
+		],
+		"wg.battle.ally_switch.foe":
+		[
+			"The opposing Pikachu and Évoli switched places!",
+			"Les Pikachu et Évoli ennemis échangent leur place !"
+		],
+	}
+	for language: int in 2:
+		_world.texts.language = ["en", "fr"][language]
+		for key: String in expected:
+			assert_str(_world.texts.label(key, values)).is_equal(expected[key][language])

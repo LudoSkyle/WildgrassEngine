@@ -123,6 +123,9 @@ static func targets(
 	if kind == &"random_foe" and reached.size() > 1:
 		found.append(reached[battle.random.randi_range(0, reached.size() - 1)])
 		return _drawn(battle, user, move, found)
+	# Aimed at the place it shifted to this turn: none, as the reference.
+	if user.shifted and side == user.side and position == user.position:
+		return found
 	var aimed := _aimed(reached, side, position)
 	if aimed == null:
 		return found

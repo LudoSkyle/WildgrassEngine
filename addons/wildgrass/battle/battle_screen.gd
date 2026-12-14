@@ -40,6 +40,7 @@ const _ScreenIntro := preload("res://addons/wildgrass/battle/battle_screen_intro
 const _ScreenPictures := preload("res://addons/wildgrass/battle/battle_screen_pictures.gd")
 const _ScreenMega := preload("res://addons/wildgrass/battle/battle_screen_mega.gd")
 const _ScreenScript := preload("res://addons/wildgrass/battle/battle_screen_script.gd")
+const _ScreenGrowth := preload("res://addons/wildgrass/battle/battle_screen_growth.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const BLINKS := 3
@@ -461,6 +462,8 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				_ScreenBanner.show(self, event)
 			&"form":
 				await _change_form(event)
+			&"swap":
+				_ScreenPictures.swap(self, event)
 			&"trainer":
 				# Its first sent as it leaves (step 9).
 				if event.what == &"out" and _ScreenIntro.sent_with_words(events, at):
@@ -651,68 +654,19 @@ func _faint(battler: WgBattler) -> void:
 		_shown[slot] = null
 
 
-## The player's bar fills from `from` to `to` experience, as the
-## reference's: in twice the gauge's share in seconds, 1 point a frame at
-## least; with the `experience_gain` sound. A Pokémon not shown: nothing.
+## The player's bar fills with experience (`battle_screen_growth.gd`).
 func _experience(event: WgBattleEvent) -> void:
-	var slot := _shown.find(event.battler)
-	var bar := _bar(slot) if slot >= 0 and slot % 2 == 0 else null
-	if bar == null:
-		return
-	var low := bar.experience_share(event.from)
-	# Up to the next level's threshold: the gauge goes full.
-	var high := (
-		1.0
-		if event.to >= WgExperience.total(_curve(event.battler), bar.level + 1)
-		else bar.experience_share(event.to)
-	)
-	var seconds := minf(EXPERIENCE_FILL * absf(high - low), absi(event.to - event.from) * FRAME)
-	_sound(&"experience_gain")
-	await _animate(
-		seconds, func(t: float) -> void: bar.show_experience(roundi(lerpf(event.from, event.to, t)))
-	)
-	bar.show_experience(event.to)
+	await _ScreenGrowth.experience(self, event)
 
 
-## A level gained: the bar shows it, the `level_up` sound, the words, then
-## the `level_up` screen (feature 29) over the battle until confirmed.
+## A level gained (`battle_screen_growth.gd`).
 func _level(event: WgBattleEvent) -> void:
-	var slot := _shown.find(event.battler)
-	var bar := _bar(slot) if slot >= 0 and slot % 2 == 0 else null
-	if bar != null:
-		bar.level = event.to
-		bar.hp = event.battler.hp
-		bar.refresh()
-	_sound(&"level_up")
-	await say(_label(grew_text, _labels({"pokemon": event.battler.name(), "level": str(event.to)})))
-	if screens == null or str(screens.scene_path(&"level_up")).is_empty():
-		return
-	var opened: WgScreen = screens.open(
-		&"level_up",
-		{
-			"pokemon": event.battler.pokemon,
-			"before": event.values.get("before", []),
-			"after": event.values.get("after", [])
-		}
-	)
-	if opened != null and not opened.is_closed():
-		await opened.closed
-		await _ScreenParty.back(self)
+	await _ScreenGrowth.level(self, event)
 
 
-## A move of the level gained: the party teaches it (feature 29: learnt in
-## a free place, else the player chooses one to forget); the battler takes
-## its moves after.
+## A move of the level gained (`battle_screen_growth.gd`).
 func _learn(event: WgBattleEvent) -> void:
-	if party == null:
-		return
-	await party.teach(event.battler.pokemon, event.what)
-	event.battler.refresh_moves()
-
-
-func _curve(battler: WgBattler) -> int:
-	var form := battler.pokemon.form_data()
-	return form.growth_rate if form != null else WgExperience.Growth.NORMAL
+	await _ScreenGrowth.learn(self, event)
 
 
 func _recall(battler: WgBattler) -> void:

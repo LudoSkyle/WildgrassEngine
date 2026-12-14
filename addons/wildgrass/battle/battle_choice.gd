@@ -4,7 +4,7 @@ class_name WgBattleChoice
 extends RefCounted
 
 ## `move`, `switch`, `run` or `item`; `mega`, a Mega Evolution the battle
-## plays (step 11).
+## plays (step 11); `shift`, a triple's end to the middle.
 var kind: StringName = &"move"
 ## The move's index among its moves; -1: Struggle. An item's: the move it
 ## gives PP to, -1 if none.
@@ -38,6 +38,13 @@ static func switch_to(index: int) -> WgBattleChoice:
 	var choice := WgBattleChoice.new()
 	choice.kind = &"switch"
 	choice.party_index = index
+	return choice
+
+
+## Move to a triple's middle (`WgBattle.can_shift()`).
+static func shift() -> WgBattleChoice:
+	var choice := WgBattleChoice.new()
+	choice.kind = &"shift"
 	return choice
 
 

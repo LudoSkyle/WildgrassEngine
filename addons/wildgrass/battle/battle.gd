@@ -29,6 +29,8 @@ const _BattleTargets := preload("res://addons/wildgrass/battle/battle_targets.gd
 const _BattleChoosing := preload("res://addons/wildgrass/battle/battle_choosing.gd")
 const _BattleMega := preload("res://addons/wildgrass/battle/battle_mega.gd")
 const _BattleOrder := preload("res://addons/wildgrass/battle/battle_order.gd")
+const _BattleShift := preload("res://addons/wildgrass/battle/battle_shift.gd")
+const _BattleGo := preload("res://addons/wildgrass/battle/battle_go.gd")
 
 ## The statuses a Pokémon keeps, and their effects.
 const STATUS_EFFECTS: Dictionary[StringName, GDScript] = {
@@ -49,14 +51,6 @@ const STAT_KEY := "wg.battle.stat."
 const STAT_CHANGES: Array[StringName] = [
 	&"rose", &"rose_sharply", &"rose_drastically", &"fell", &"fell_harshly", &"fell_severely"
 ]
-## The player's words sending a Pokémon out, by the foe's HP share: the
-## first share it reaches, as the main games.
-const GO_WORDS := [
-	[0.7, ""], [0.4, ".in_charge"], [0.25, ".for_it"], [0.1, ".little_more"], [0.0, ".weak"]
-]
-## Calling one back, by the share of the foe's HP taken since it came out
-## (none: `.switch`): the first share it is under.
-const COME_BACK_WORDS := [[0.25, ""], [0.5, ".enough"], [0.7, ".ok"], [INF, ".good_job"]]
 ## The words of a status cured by an item (step 4).
 const CURED_WORDS: Dictionary[StringName, String] = {
 	&"poison": "wg.battle.cured.poison",
@@ -195,7 +189,7 @@ func start() -> Array[WgBattleEvent]:
 	if setup.ally != null:
 		_BattleTrainer.came_beside(self, own)
 	elif not own.is_empty():
-		_say_go(own)
+		_BattleGo.say_go(self, own)
 	_BattleField.start(self)
 	_check_over()
 	scripted(&"on_begin")
@@ -348,6 +342,13 @@ func can_mega_evolve(battler: WgBattler) -> bool:
 	return _BattleMega.can_evolve(self, battler)
 
 
+## True if `battler` may move to a triple's middle this turn
+## (`WgBattleChoice.shift()`, `battle_shift.gd`): at an end, nothing
+## holding it in.
+func can_shift(battler: WgBattler) -> bool:
+	return _BattleShift.can_shift(self, battler)
+
+
 ## Takes back the last choice the player made this turn (in a double, the
 ## first Pokémon's, to choose it again); an item chosen goes back to the
 ## bag. False if there was none.
@@ -454,7 +455,7 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 	var position := gone.position
 	gone.position = -1
 	_send_out(next, position)
-	_say_go([next])
+	_BattleGo.say_go(self, [next])
 	_BattleField.enter(self, gone, next)
 	return _take_events()
 
@@ -640,19 +641,27 @@ func _act(action: Dictionary) -> void:
 	var choice: WgBattleChoice = action["choice"]
 	if not battler.on_field() or not battler.is_alive():
 		return
-	if choice.kind == &"switch":
-		_switch(battler, sides[battler.side][choice.party_index])
-		return
-	if choice.kind == &"item":
-		_BattleBag.use_item(self, battler, choice)
-		_check_over()
-		return
-	if choice.kind == &"mega":
-		_BattleMega.evolve(self, battler)
-		return
-	if choice.kind == &"run":
-		_BattleAi.run_away(self, battler)
-		return
+	match choice.kind:
+		&"switch":
+			_switch(battler, sides[battler.side][choice.party_index])
+		&"item":
+			_BattleBag.use_item(self, battler, choice)
+			_check_over()
+		&"mega":
+			_BattleMega.evolve(self, battler)
+		&"run":
+			_BattleAi.run_away(self, battler)
+		&"shift":
+			_BattleShift.shift(self, battler)
+		_:
+			_attack(action)
+
+
+## The action's move, used: its "first" (Quick Claw) said, then the move
+## on its target, then the battle's script's `after_attack`.
+func _attack(action: Dictionary) -> void:
+	var battler: WgBattler = action["battler"]
+	var choice: WgBattleChoice = action["choice"]
 	var move: WgMove = action["move"]
 	if move == null:
 		log.warn(&"battle", "%s: unknown move '%s'" % [battler, battler.moves[choice.move].move])
@@ -723,57 +732,17 @@ func _switch(gone: WgBattler, next: WgBattler) -> void:
 	if not next.is_alive() or next.on_field():
 		return
 	var position := gone.position
-	var taken := gone.foe_share_seen - _foe_share()
-	var word := ".switch"
-	if taken > 0.0:
-		for words: Array in COME_BACK_WORDS:
-			if taken < words[0]:
-				word = words[1]
-				break
 	if _BattleTrainer.is_player_s(gone):
-		say("wg.battle.come_back" + word, {"pokemon": gone.name()}, gone)
+		_BattleGo.come_back(self, gone)
 	else:
 		_BattleTrainer.withdrew(self, gone)
 	_recall(gone)
 	_send_out(next, position)
 	if _BattleTrainer.is_player_s(next):
-		_say_go([next])
+		_BattleGo.say_go(self, [next])
 	else:
 		_BattleTrainer.came(self, next)
 	_BattleField.enter(self, gone, next)
-
-
-## "Go! {pokemon}!" or another word by the foe's HP; that share is kept for
-## its recall (the reference draws them by HP modulo 5 and 2: two never
-## show). Two sent together (a double's start): "Go! {pokemon} and
-## {other}!"; three (a triple's): "Go! {pokemon}, {other}, and {third}!".
-func _say_go(sent: Array[WgBattler]) -> void:
-	var share := _foe_share()
-	for battler in sent:
-		battler.foe_share_seen = share
-	if sent.size() > 2:
-		var values := {"pokemon": sent[0].name(), "other": sent[1].name(), "third": sent[2].name()}
-		say("wg.battle.go.three", values)
-		return
-	if sent.size() > 1:
-		say("wg.battle.go.two", {"pokemon": sent[0].name(), "other": sent[1].name()})
-		return
-	for words: Array in GO_WORDS:
-		if share >= words[0]:
-			say("wg.battle.go" + words[1], {"pokemon": sent[0].name()}, sent[0])
-			return
-
-
-## The foe's HP share now: its first standing on the field, else its
-## first; 1 with none.
-func _foe_share() -> float:
-	var foe := active(1)
-	for position in places():
-		var standing := active(1, position)
-		if standing != null and standing.is_alive():
-			foe = standing
-			break
-	return float(foe.hp) / foe.max_hp if foe != null and foe.max_hp > 0 else 1.0
 
 
 ## `battler` comes on the field at `position`. A foe is seen in the
@@ -877,6 +846,7 @@ func _end_turn() -> void:
 				offered = next
 			elif next != null:
 				_BattleTrainer.send_next(self, gone, next)
+	_BattleShift.end_turn(self, _fainted_own() != null)
 	_check_over()
 
 

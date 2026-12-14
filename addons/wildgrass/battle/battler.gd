@@ -70,6 +70,9 @@ var attack_order := -1
 var planned_move: WgMove
 ## It has acted this turn.
 var acted := false
+## It changed places this turn (a triple's Shift): a move it aimed at the
+## place it now stands on has no target.
+var shifted := false
 ## The foe's HP share when it came out: its recall's words.
 var foe_share_seen := 1.0
 ## The foes it met on the field (the reference's `encountered?`): only they
