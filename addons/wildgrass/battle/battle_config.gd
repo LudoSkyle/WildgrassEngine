@@ -71,6 +71,14 @@ const _SKY_REACHING: Array[String] = [
 ## none.
 @export var result_flags: Dictionary[String, String] = {}
 
+@export_group("An ally in the wild")
+## A story value naming the trainer who fights beside the player in the
+## wild (the reference's variable 36): its value `n` names the trainer
+## `wild_ally_format % n`, 0 none. While it names one, a wild encounter
+## brings two Pokémon, fought two at a time beside it. Empty: never.
+@export var wild_ally_variable := ""
+@export var wild_ally_format := "%d"
+
 @export_group("Experience")
 ## Story flags, each set by the game: no experience at all (the reference's
 ## switch 42); the scaled formula, `((2Ne + 10) / (Ne + Nr + 10))^2.5`, its
