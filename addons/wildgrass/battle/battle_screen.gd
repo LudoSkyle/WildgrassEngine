@@ -25,7 +25,6 @@ signal _freeing
 
 const _Texts := preload("res://addons/wildgrass/texts/texts.gd")
 const _Dialogue := preload("res://addons/wildgrass/dialogue/dialogue.gd")
-const _MessageTags := preload("res://addons/wildgrass/dialogue/message_tags.gd")
 const _BattleBag := preload("res://addons/wildgrass/battle/battle_bag.gd")
 const _ScreenBall := preload("res://addons/wildgrass/battle/battle_screen_ball.gd")
 const _ScreenParty := preload("res://addons/wildgrass/battle/battle_screen_party.gd")
@@ -41,6 +40,7 @@ const _ScreenPictures := preload("res://addons/wildgrass/battle/battle_screen_pi
 const _ScreenMega := preload("res://addons/wildgrass/battle/battle_screen_mega.gd")
 const _ScreenScript := preload("res://addons/wildgrass/battle/battle_screen_script.gd")
 const _ScreenGrowth := preload("res://addons/wildgrass/battle/battle_screen_growth.gd")
+const _ScreenMessage := preload("res://addons/wildgrass/battle/battle_screen_message.gd")
 
 ## The reference's timings, in seconds (60 frames a second).
 const BLINKS := 3
@@ -513,84 +513,13 @@ func _words_at(events: Array[WgBattleEvent], at: int) -> Array:
 ## writes it all. Its speaker (`[speaker=Name]`) is named over the box
 ## while it shows.
 func say(text: String, held := false) -> void:
-	text = _ScreenScript.show_speaker(self, text)
-	var split := _MessageTags.split(text, dialogue.tag_names() if dialogue != null else [], [])
-	text = split["text"]
-	said.emit(text)
-	_set_text(message, text)
-	_show_box(true)
-	var shown := get_node_or_null(message) as Label
-	_stops = _pauses(split["tags"])
-	_held = 0.0
-	_node(prompt).visible = false
-	_node(menu).visible = false
-	_node(moves_panel).visible = false
-	if shown != null:
-		shown.visible = true
-	var total := shown.get_total_character_count() if shown != null else 0
-	var rate: float = dialogue.letters_per_second if dialogue != null else 0.0
-	var written := 0.0 if rate > 0.0 else float(total)
-	var waited := 0.0
-	var lasts := battle.config.message_seconds if battle != null else 2.0
-	phase = &"message"
-	_confirmed = false
-	while true:
-		if shown != null:
-			shown.visible_characters = -1 if written >= total else int(written)
-		_node(prompt).visible = held and written >= total
-		if written >= total and (_confirmed or (waited >= lasts and not held)):
-			break
-		var seconds: float = await _await(ticked, 0.0)
-		if _freed:
-			return
-		if written < total:
-			written = float(total) if _confirmed else _write(written, seconds, rate, total)
-			_confirmed = false
-		else:
-			waited += seconds
-	phase = &"playing"
-	_node(prompt).visible = false
-	_node(speaker).visible = false
-	if _box_goes():
-		_show_box(false)
+	await _ScreenMessage.say(self, text, held)
 
 
 ## True if the box goes between messages, the player's bars under it seen:
 ## a double's (step 8).
 func _box_goes() -> bool:
 	return battle != null and battle.setup.double
-
-
-## The pauses of `tags`, each `[letter, seconds]` (a label counts every
-## character of its text).
-static func _pauses(tags: Array) -> Array[Array]:
-	var found: Array[Array] = []
-	for tag: Dictionary in tags:
-		if tag["name"] == "pause":
-			found.append([tag["index"], maxf(str(tag["value"]).to_float(), 0.0)])
-	return found
-
-
-## `written` letters, `seconds` later at `rate` a second: the writing holds
-## at each pause it reaches, for its time.
-func _write(written: float, seconds: float, rate: float, total: int) -> float:
-	var left := seconds
-	while left > 0.0 and written < total:
-		if _held > 0.0:
-			var used := minf(left, _held)
-			_held -= used
-			left -= used
-		elif not _stops.is_empty() and written >= _stops[0][0]:
-			_held = _stops.pop_front()[1]
-		else:
-			var stop := minf(float(_stops[0][0]) if not _stops.is_empty() else float(total), total)
-			if stop - written > left * rate:
-				written += left * rate
-				left = 0.0
-			else:
-				left -= (stop - written) / rate
-				written = stop
-	return written
 
 
 ## `battler` changed its form (Schooling): its picture, shown at once if
