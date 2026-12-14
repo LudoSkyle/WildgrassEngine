@@ -59,6 +59,20 @@ func character(number: int) -> WgWalker:
 	return _events().character(number, this) if _events() != null else null
 
 
+## The first event, by number, of this event's map (the map shown for a
+## common event) whose `title` is `title`, erased or not; null if none.
+func event_titled(title: String) -> WgEvent:
+	if _events() == null:
+		return null
+	var map: Node = this if this != null else _events().maps.current
+	while map != null and not map is WgMap:
+		map = map.get_parent()
+	for event in _events().events_of(map as WgMap):
+		if event.title == title:
+			return event
+	return null
+
+
 ## True if story flag `flag_name` is on (feature 7).
 func flag(flag_name: StringName) -> bool:
 	return _story().has(flag_name)

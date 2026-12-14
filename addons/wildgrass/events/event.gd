@@ -9,6 +9,9 @@ extends WgWalker
 @export var pages: Array[WgEventPage] = []
 ## Blocks and is bumped into, even with nothing to show.
 @export var invisible_blocker := false
+## The name its maker gave it, as the editor it came from shows it (a
+## Studio event's name): what a script finds it by (`event_titled`).
+@export var title := ""
 
 ## The page shown, or null.
 var page: WgEventPage
