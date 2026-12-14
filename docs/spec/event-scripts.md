@@ -705,11 +705,14 @@ interpreter gives the hand back: its scripts set `battle_can_lose` after
 the word. Its variables are reset after a battle played; the engine
 resets them after a battle not played too (an unknown trainer), so a
 later trainer battle command does not read them.
-The reference reads its `troop_id` only to tell a wild battle (troops 1
-and 30) from a trainer's: 4, 5 and 6 (a gym leader's, the Elite Four's,
-the champion's) play as 3. Better than the reference: troop 1 or 30 does
-not turn the word into a wild encounter drawn where the player stands, or
-into no battle at all where none is drawn.
+
+Why: the reference reads its `troop_id` only to tell a wild battle
+(troops 1 and 30) from a trainer's: 4, 5 and 6 (a gym leader's, the
+Elite Four's, the champion's) play as 3.
+
+Why: Better than the reference: troop 1 or 30 does not turn the word
+into a wild encounter drawn where the player stands, or into no battle at
+all where none is drawn.
 
 ### SCR-062 In a Studio project, two trainers fight side by side, a friend beside the player
 
