@@ -33,10 +33,6 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
   - Today the engine plays one or two at a time: a third trainer or a
     second ally is not read, and an imported trainer of kind three fights
     one at a time.
-- **An effect tied to a place**: an effect's stat modifier does not know
-  whose stat it is, so a battle's script doubling the player's first
-  place's stats (the reference's crowd) doubles its side's, the same in a
-  single battle.
 
 ## Waiting on moves and effects of other features
 

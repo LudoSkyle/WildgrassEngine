@@ -498,6 +498,28 @@ Its draws come from seeded generators.
 
 Tests: `tests/battle/battle_test.gd::test_the_same_seed_plays_the_same_battle`
 
+### BTL-123 A place's effects are felt by whoever stands there, and stay through a switch
+
+`battle.place_effects_at(side, position)`: the effects of a place, as
+the reference's. Each effect of the battlers asked about, in order:
+their own, their statuses, their places', their sides', the field's,
+their abilities, their items. A Pokémon off the field feels none. At
+the turn's end they count down after the sides' effects, before the
+battlers'.
+
+- **Given** an effect doubling the attack on the player's first place
+  in a double, **then** its Pokémon's attack is doubled, its partner's
+  and the foes' not.
+- **Given** that Pokémon switched, **then** the one sent out feels it,
+  the one called back not.
+- **Given** effects of one turn on the field, a side, a place and a
+  battler, **when** the turn ends, **then** they end in that order.
+
+Tests: `tests/battle/place_effects_test.gd::test_a_place_s_effect_is_felt_by_whoever_stands_there_only`,
+`tests/battle/place_effects_test.gd::test_it_stays_when_its_pokemon_is_switched_the_one_gone_feels_none`,
+`tests/battle/place_effects_test.gd::test_it_counts_down_after_the_sides_effects_before_the_battlers`,
+`tests/battle/procedure_turns_test.gd::test_a_foreseen_attack_falls_two_turns_later`
+
 ## A move
 
 ### BTL-021 Each message about a Pokémon has the player's, a wild one's and a trainer's words

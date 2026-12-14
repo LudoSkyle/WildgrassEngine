@@ -213,7 +213,7 @@ The maps import ends saying how many wait. A written one's lines of Studio's fil
 
 | Studio's event | Moment |
 |---|---|
-| `:logic_init` | `prepare(battle)`: an effect added (`battle.side_effects[0].append(…)`) |
+| `:logic_init` | `prepare(battle)`: an effect added, to a side's (`bank_effects[0].add`: `battle.side_effects[0].append(…)`) or a place's (`add_position_effect`: `battle.place_effects_at(0, 0).append(…)`) |
 | `:pre_battle_begin` | `before_sending(battle)`, after the challenge words |
 | `:battle_begin` | `on_begin(battle)`, everyone sent out |
 | `:after_attack` | `after_attack(battle, user, move)`; `battle.blows` says each target hit, critical and effectiveness |
