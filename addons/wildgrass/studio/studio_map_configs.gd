@@ -83,6 +83,8 @@ const INTERFACE_PICTURES: Dictionary[String, String] = {
 	"interface/battle/battlebar_enemy": "battle/battlebar_enemy",
 	"interface/battle/battlebar_exp": "battle/battlebar_exp",
 	"interface/battle/battlebar_fr": "battle/battlebar_fr",
+	"interface/battle/button_mega": "battle/button_mega",
+	"interface/battle/button_mega_activated": "battle/button_mega_activated",
 	"interface/battle/button_x": "battle/button_x",
 	"interface/battle/button_y": "battle/button_y",
 	"interface/battle/description_box": "battle/description_box",
@@ -434,6 +436,12 @@ func write_look(
 		[root.path_join("graphics/interface/tcard"), interface_folder.path_join("tcard"), ".png"],
 		# The PC's every picture: its 16 wallpapers and their names' (feature 37).
 		[root.path_join("graphics/interface/pc"), interface_folder.path_join("pc"), ".png"],
+		# The Mega Evolution's animation (feature 33, step 11).
+		[
+			root.path_join("graphics/animations/mega-evolution"),
+			interface_folder.path_join("../animations/mega-evolution").simplify_path(),
+			".png"
+		],
 		# Every battle background, its times' and its trainers' too (feature 33).
 		[
 			root.path_join("graphics/battlebacks"),

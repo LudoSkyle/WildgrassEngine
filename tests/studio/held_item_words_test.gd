@@ -1,8 +1,8 @@
 extends GdUnitTestSuite
 
 # A held item's battle words in Studio's French (feature 33, step 6g): its
-# plural branch said for one item, its `.wild` and `.foe` lines too; the
-# trainer card's words (feature 35).
+# plural branch said for one item, its `.wild` and `.foe` lines too; a
+# Mega Evolution's (step 11); the trainer card's words (feature 35).
 
 const EngineWords := preload("res://tests/support/engine_words.gd")
 const World := preload("res://tests/support/walking_world.gd")
@@ -61,6 +61,57 @@ func test_a_held_item_s_words_take_studio_s_singular_its_wild_line_too() -> void
 	values["item"] = "Vive Griffe"
 	assert_str(_world.texts.label("wg.battle.quick_claw.wild", values)).is_equal(
 		"Vive Griffe du Pichu sauvage lui permet d’agir en premier !"
+	)
+
+
+func test_a_mega_evolution_s_words_are_studio_s_the_stone_s_plural_said_for_one() -> void:
+	var lines := {
+		1165:
+		[
+			(
+				"[VAR PKNICK(0000)]’s [VAR ITEM2(0002)] is reacting to "
+				+ "[VAR TRNAME(0001)]’s [VAR ITEM2(0003)]!"
+			),
+			(
+				"[VAR 1401(0002)][VAR ITEM2(0002)] de [VAR PKNICK(0000)] "
+				+ "réagi[VAR NUMBRNCH(0002,0400)]ssent [VAR 1404(0003)][VAR ITEM2(0003)] "
+				+ "de [VAR TRNAME(0001)] !"
+			)
+		],
+		1166:
+		["The wild [VAR PKNICK(0000)] is reacting to [VAR TRNAME(0001)]’s [VAR ITEM2(0002)]!", "x"],
+		1170:
+		["The opposing [VAR PKNICK(0000)] has Mega Evolved into Mega [VAR PKNAME(0001)]!", "x"],
+		1247: ["[VAR TRNAME(0001)]’s fervent wish has reached [VAR PKNICK(0000)]!", "x"],
+	}
+	var rows := PackedStringArray(["en,fr"])
+	for line in 1250:
+		rows.append('"%s","%s"' % lines.get(line, ["x", "x"]))
+	_world.sandbox.write("Data/Text/Dialogs/100019.csv", "\n".join(rows) + "\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var values := {"pokemon": "Razor", "trainer": "Red", "item": "Scizorite", "tool": "Bracelet"}
+	_world.texts.language = "en"
+	assert_str(_world.texts.label("wg.battle.mega.reacting", values)).is_equal(
+		"Razor’s Scizorite is reacting to Red’s Bracelet!"
+	)
+	assert_str(_world.texts.label("wg.battle.mega.reacting.wild", values)).is_equal(
+		"The wild Razor is reacting to Red’s Bracelet!"
+	)
+	assert_str(_world.texts.label("wg.battle.mega.wish", values)).is_equal(
+		"Red’s fervent wish has reached Razor!"
+	)
+	(
+		assert_str(
+			_world.texts.label(
+				"wg.battle.mega.evolved.foe", {"pokemon": "Razor", "species": "Scizor"}
+			)
+		)
+		. is_equal("The opposing Razor has Mega Evolved into Mega Scizor!")
+	)
+	_world.texts.language = "fr"
+	assert_str(_world.texts.label("wg.battle.mega.reacting", values)).is_equal(
+		"Scizorite de Razor réagit Bracelet de Red !"
 	)
 
 

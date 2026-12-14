@@ -9,6 +9,7 @@ const _ScreenTrainer := preload("res://addons/wildgrass/battle/battle_screen_tra
 const _ScreenBars := preload("res://addons/wildgrass/battle/battle_screen_bars.gd")
 const _ScreenDescription := preload("res://addons/wildgrass/battle/battle_screen_description.gd")
 const _ScreenLastItem := preload("res://addons/wildgrass/battle/battle_screen_last_item.gd")
+const _ScreenMega := preload("res://addons/wildgrass/battle/battle_screen_mega.gd")
 
 ## The target places in the box's 2×2 grid, by place: the foes on top, the
 ## player's side below, each left to right as they stand.
@@ -50,7 +51,8 @@ static func choose(screen: WgBattleScreen) -> void:
 
 
 ## The moves, then the target: Cancel on the target goes back to the
-## moves, on the moves to the menu. A move refused (no PP left) leaves the
+## moves, on the moves to the menu. The Mega button asked goes with the
+## move (step 11). A move refused (no PP left) leaves the
 ## moves shown.
 static func _fight(screen: WgBattleScreen, own: WgBattler) -> void:
 	while _ScreenParty.still(screen, own):
@@ -60,7 +62,9 @@ static func _fight(screen: WgBattleScreen, own: WgBattler) -> void:
 		var target := await _target(screen, own, move)
 		if target.is_empty():
 			continue
-		await screen._play(screen.battle.choose(WgBattleChoice.use(move, target[0], target[1])))
+		var choice := WgBattleChoice.use(move, target[0], target[1])
+		choice.mega = screen.mega_asked
+		await screen._play(screen.battle.choose(choice))
 
 
 ## The menu beside "What will {pokemon} do?"; the entry chosen, -1 if
@@ -104,6 +108,7 @@ static func _move(screen: WgBattleScreen, own: WgBattler) -> int:
 	screen._node(screen.moves_panel).visible = true
 	screen._show_box(true)
 	screen._show_move(own)
+	_ScreenMega.reset(screen, own)
 	screen.phase = &"moves"
 	var chosen: int = await screen._await(screen.picked)
 	screen.phase = &"playing"
@@ -228,7 +233,9 @@ static func input(screen: WgBattleScreen, event: InputEvent) -> void:
 			if _ScreenDescription.input(screen, event):
 				return
 			var own := screen._choosing
-			if confirm:
+			if screen.phase == &"moves" and _ScreenMega.is_key(screen, event):
+				_ScreenMega.toggle(screen, own)
+			elif confirm:
 				screen._sound(&"confirm")
 				screen.picked.emit(screen._move_at)
 			elif cancel:

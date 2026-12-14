@@ -123,6 +123,7 @@ To draw either screen your way, see [Replace a screen](Replace-a-screen).
 | `unregister(id)`, `is_registered(id)` | |
 | `on_key(key)`, `key_of(id)`, `registered()` | the item on a key, the key of an item, every item registered (the keys', then the favourites) |
 | `sort(pocket, by)` | `by`: `number`, `name` or `favourites` |
+| `held()` | every item held, in the order received or sorted |
 | `find(letters, pockets)` | the items held whose names hold `letters` in a row, accents and case aside |
 | `place(mode)`, `set_place(mode, pocket, line)` | where the screen was left in a mode |
 | `info()`, `set_info(shown)` | `compact` or `wide` |

@@ -47,6 +47,7 @@ const FIELDS: Array[String] = [
 	"isMapUsable",
 	"isHoldable",
 	"isBattleUsable",
+	"isAllowingMega",
 ]
 ## The balls' catch rules (feature 33), by Studio's id: `<rule>_ball`.
 const CATCH_RULES: Array[StringName] = [
@@ -340,6 +341,9 @@ func read(id: StringName) -> WgItem:
 	item.usable = bool(data.get("isMapUsable", false))
 	item.holdable = bool(data.get("isHoldable", false))
 	item.battle_usable = bool(data.get("isBattleUsable", false))
+	# A Mega Bracelet's, Mega Glasses' (feature 33, step 11).
+	if bool(data.get("isAllowingMega", false)):
+		item.data["allows_mega"] = true
 	if data.has("icon"):
 		item.icon_path = _paths.resolve(&"graphics", ICONS + "%s.png" % data["icon"])
 		item.on_missing_icon = _paths.report_missing.bind("item %s" % id)

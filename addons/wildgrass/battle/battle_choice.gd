@@ -3,7 +3,8 @@
 class_name WgBattleChoice
 extends RefCounted
 
-## `move`, `switch`, `run` or `item`.
+## `move`, `switch`, `run` or `item`; `mega`, a Mega Evolution the battle
+## plays (step 11).
 var kind: StringName = &"move"
 ## The move's index among its moves; -1: Struggle. An item's: the move it
 ## gives PP to, -1 if none.
@@ -19,6 +20,9 @@ var item: StringName = &""
 ## The move an effect forces (a two-turn move's second turn): used without
 ## its PP, whatever `move` says.
 var forced: WgMove = null
+## A move's user Mega Evolves first (step 11), if it may
+## (`WgBattle.can_mega_evolve()`).
+var mega := false
 
 
 ## Use its move `index` on the foe at `position` (side 1).

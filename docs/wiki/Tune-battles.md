@@ -112,7 +112,8 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 | Field | Default | Meaning |
 |---|---|---|
 | `prize_items` | `["amulet_coin", "luck_incense"]` | held, the money won ×2 |
-| `ai_levels` | 8 lists, level 0 (empty) to 7 | what each AI level sees and may do: `power`, `effectiveness`, `kind`, `switch`, `items`, `heal`, `read_moves` (see [Add a trainer](Add-a-trainer)) |
+| `ai_levels` | 8 lists, level 0 (empty) to 7 | what each AI level sees and may do: `power`, `effectiveness`, `kind`, `switch`, `items`, `heal`, `read_moves`, `mega` (see [Add a trainer](Add-a-trainer)) |
+| `mega_moves` | `{"rayquaza": {"move": "dragon_ascent", "form": 30}}` | a species that Mega Evolves with no stone: the move it must know and its Mega form |
 | `ai_heal_threshold` | `0.1` | the share of its HP at or under which the AI uses an HP item |
 | `ai_boost_items` | the X items, `dire_hit`, `guard_spec` | the boosts the AI may use from its trainer's bag |
 | `ai_heal_items` | `full_restore`, `hyper_potion` … `potion`, `sitrus_berry`, `oran_berry` (14) | the HP items it may use; each weighs twice the share of its max HP it gives back, against its moves |
@@ -136,6 +137,7 @@ Before the player is sent back, the run hook `blacked_out` (given the battle) le
 |---|---|---|
 | `fast_action` | empty | an input action held to play the screen faster |
 | `bars_action` | `ui_focus_prev` | on the menu: hides the box to show the player's bars, and back |
+| `mega_action` | `ui_focus_prev` | on the moves: asks the chosen Pokémon to Mega Evolve with its move, and back; the buzzer when it may not |
 | `description_action` | `ui_focus_next` | on the moves: shows the chosen move's description over the player's bars, and back; on the menu: shows the last item used, which Confirm or the key again uses |
 | `transition_variable` | empty | a story value holding the id of the transition into a battle; empty: the battle's own (`setup.transition`, 0) |
 | `background_kept_condition` | empty | a story condition keeping the background an event chose (`WgEventBattleBackground`) across a warp; empty: a warp forgets it |
@@ -202,9 +204,9 @@ Its fields, in the Inspector:
 
 | Group | Field | Default |
 |---|---|---|
-| Nodes | `background` (a `TextureRect`), `pictures` (four `Sprite2D`: the player's, the foe's, then a double's second of each), `bars` (four `WgBattleBar`, in the same order), `banners` (four `WgBattleBanner`, in the same order: an ability's banner by its Pokémon's place), `item_banners` (four more: a held item's, at the same places, the one shown last over the other), `ball` (a `WgBattleBall`), `player_sprite` (a `Sprite2D`: the player's picture from behind), `fade` (a `ColorRect`: the black the screen opens from, over all), `message`, `prompt`, `menu`, `menu_labels`, `menu_cursor`, `moves_panel`, `move_labels`, `move_cursor`, `move_info`, `targets_panel`, `target_labels` (a double's targets: the foes on top, the player's side below), `target_cursor`, `description` (the move's description: `Name`, `Type`, `Category`, `Power`, `Accuracy`, `Pp` and `Text` labels; none: X gives the buzzer), `last_item` (the last item used: an `Icon` and `Name`, `Count` and `Text` labels; none: X on the menu gives the buzzer) | the scene's nodes |
+| Nodes | `background` (a `TextureRect`), `pictures` (four `Sprite2D`: the player's, the foe's, then a double's second of each), `bars` (four `WgBattleBar`, in the same order), `banners` (four `WgBattleBanner`, in the same order: an ability's banner by its Pokémon's place), `item_banners` (four more: a held item's, at the same places, the one shown last over the other), `ball` (a `WgBattleBall`), `player_sprite` (a `Sprite2D`: the player's picture from behind), `fade` (a `ColorRect`: the black the screen opens from, over all), `message`, `prompt`, `menu`, `menu_labels`, `menu_cursor`, `moves_panel`, `move_labels`, `move_cursor`, `move_info`, `targets_panel`, `target_labels` (a double's targets: the foes on top, the player's side below), `target_cursor`, `description` (the move's description: `Name`, `Type`, `Category`, `Power`, `Accuracy`, `Pp` and `Text` labels; none: X gives the buzzer), `last_item` (the last item used: an `Icon` and `Name`, `Count` and `Text` labels; none: X on the menu gives the buzzer), `mega_button` (a `Label` on the moves, shown when the Pokémon may Mega Evolve, dimmed until asked) | the scene's nodes |
 | Texts | `menu_texts` | `wg.battle.menu.fight`, `.bag`, `.pokemon`, `.run` |
-| | `what_will_text`, `pp_text` | `wg.battle.what_will`, `wg.battle.pp` |
+| | `what_will_text`, `pp_text`, `mega_text` | `wg.battle.what_will`, `wg.battle.pp`, `wg.battle.mega.button` |
 | | `lost_texts`, `trainer_lost_texts` | a defeat's three lines |
 | | `grew_text`, `dex_added_text`, `nickname_text`, `naming_text`, `box_sent_text` | `wg.party.grew`, `wg.battle.dex_added`, `wg.battle.nickname`, `wg.naming.nickname`, `wg.box.sent` |
 | | `description_texts`, `category_texts` | the description's words: `wg.summary.type`, `.category`, `.power`, `.accuracy`, `.none`; `wg.summary.physical`, `.special`, `.status` |

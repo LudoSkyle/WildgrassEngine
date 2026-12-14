@@ -122,7 +122,8 @@ const _SKY_REACHING: Array[String] = [
 @export var prize_items: Array[String] = ["amulet_coin", "luck_incense"]
 ## What each AI level sees and may do, 0 (the wild one) to 7, as the
 ## reference's: `power`, `effectiveness`, `kind` (the move's own
-## weighing), `switch`, `items` (a boost), `mega` (step 11), `target`
+## weighing), `switch`, `items` (a boost), `mega` (Mega Evolve whenever it
+## can, step 11), `target`
 ## (step 8), `heal` (an HP item, a cure), `read_moves` (the moves the
 ## player's Pokémon used, to switch). A trainer's `ai` is its level.
 @export var ai_levels: Array[Array] = [
@@ -135,6 +136,9 @@ const _SKY_REACHING: Array[String] = [
 	["power", "effectiveness", "kind", "switch", "items", "mega", "target", "heal"],
 	["power", "effectiveness", "kind", "switch", "items", "mega", "target", "heal", "read_moves"],
 ]
+## The species that Mega Evolve knowing a move, with no stone (step 11):
+## species → `{move, form}`, as the reference's Rayquaza.
+@export var mega_moves: Dictionary = {"rayquaza": {"move": "dragon_ascent", "form": 30}}
 ## The share of its HP at or under which the AI uses an HP item.
 @export var ai_heal_threshold := 0.1
 ## The items the AI may use from its bag: the boosts; the HP items; the
@@ -279,6 +283,10 @@ const _SKY_REACHING: Array[String] = [
 ## to show the player's bars, and back (step 8): the reference's Y. Empty:
 ## none.
 @export var bars_action := "ui_focus_prev"
+## The key (an action of the input map) that, on the moves, asks the
+## chosen Pokémon to Mega Evolve with its move, and back (step 11): the
+## reference's Y. Empty: none.
+@export var mega_action := "ui_focus_prev"
 ## The key (an action of the input map) that, on the moves, shows the
 ## chosen move's description, and back (step 9): the reference's X. Empty:
 ## none.

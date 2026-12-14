@@ -1062,6 +1062,36 @@ msgstr "Information"
 msgid "wg.battle.button.description"
 msgstr "Description"
 
+msgid "wg.battle.mega.button"
+msgstr "Mega Evolution"
+
+msgid "wg.battle.mega.reacting"
+msgstr "{pokemon}'s {item} is reacting to {trainer}'s {tool}!"
+
+msgid "wg.battle.mega.reacting.wild"
+msgstr "The wild {pokemon}'s {item} is reacting to {trainer}'s {tool}!"
+
+msgid "wg.battle.mega.reacting.foe"
+msgstr "The foe's {pokemon}'s {item} is reacting to {trainer}'s {tool}!"
+
+msgid "wg.battle.mega.wish"
+msgstr "{trainer}'s fervent wish has reached {pokemon}!"
+
+msgid "wg.battle.mega.wish.wild"
+msgstr "{trainer}'s fervent wish has reached the wild {pokemon}!"
+
+msgid "wg.battle.mega.wish.foe"
+msgstr "{trainer}'s fervent wish has reached the foe's {pokemon}!"
+
+msgid "wg.battle.mega.evolved"
+msgstr "{pokemon} has Mega Evolved into Mega {species}!"
+
+msgid "wg.battle.mega.evolved.wild"
+msgstr "The wild {pokemon} has Mega Evolved into Mega {species}!"
+
+msgid "wg.battle.mega.evolved.foe"
+msgstr "The foe's {pokemon} has Mega Evolved into Mega {species}!"
+
 msgid "wg.battle.lost.no_more"
 msgstr "{player} has no more Pokémon that can fight!"
 

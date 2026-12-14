@@ -1820,3 +1820,42 @@ Tests: `tests/studio/battle_background_look_test.gd::test_each_name_first_in_its
 Why: As the reference's, its snow and ice each their own as for the
 evolution (SSC-076). Its GIF backgrounds, terrain pictures and 3D camera
 wait for a game that needs them.
+
+### SSC-112 The Mega button is the reference's, lit once asked
+
+On the moves, `battle/button_mega` at (2, 183), `battle/button_mega_activated`
+once asked; Y's key cell of `pokedex/key_short` at (3, 9), its word at
+(23, 9) in colour 10. Hidden when the Pokémon may not Mega Evolve
+(BTL-117).
+
+- **Given** a Megamon that may, **when** its moves open, **then** the
+  button at (2, 183), Y's key, "Mega Evolution"; Y lights it, Y again dims
+  it.
+- **Given** no Mega Bracelet, **when** the moves open, **then** no button.
+
+Tests: `tests/studio/battle_mega_look_test.gd::test_the_mega_button_stands_where_the_reference_puts_it_lit_once_asked`,
+`tests/studio/battle_mega_look_test.gd::test_without_the_bracelet_no_mega_button`
+
+### SSC-113 A Mega Evolution plays the reference's animation over its Pokémon
+
+From `animations/mega-evolution/` beside the interface's pictures, over
+the Pokémon's place: the sound, then `mega-evolution`'s 64 cells (8 by 8,
+twice as large, their origin at (64, 90)) in 0.8 s, `-1`'s first 56 in
+0.7 s, `-2`'s first 48 in 0.6 s; the Pokémon's new picture; then `-3`'s
+first 32 in 0.5 s with the stars (zoom 1 to 1.5, fading out in 0.25 s),
+the ring (zoom 0.7 to 2.5 in 0.5 s, fading out in 0.25 s), both at
+(95, 148), and `icon_mega` at (128, 140), fading out in 1.5 s; then its
+cry. Without the sheet, the engine's (BTL-118). The importer copies the
+pictures.
+
+- **Given** a Mega Evolution, **when** it plays, **then** each sheet's
+  cells in its time, the new picture before the last, the stars, ring and
+  icon as the reference's, the cry at 3.6 s.
+- **Given** no sheet, **then** the sound, the new picture, the cry.
+- **Given** Studio's `graphics/animations/mega-evolution/`, **when** the
+  look is imported, **then** its seven pictures are copied.
+
+Tests: `tests/studio/battle_mega_look_test.gd::test_the_mega_evolution_plays_the_reference_s_animation_then_cries`,
+`tests/studio/battle_mega_look_test.gd::test_without_its_pictures_the_engine_s_form_change`,
+`tests/studio/battle_mega_look_test.gd::test_the_importer_copies_the_animation_s_pictures`
+

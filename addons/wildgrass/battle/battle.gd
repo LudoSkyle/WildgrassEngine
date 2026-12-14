@@ -27,6 +27,7 @@ const _BattleTrainer := preload("res://addons/wildgrass/battle/battle_trainer.gd
 const _BattleAi := preload("res://addons/wildgrass/battle/battle_ai.gd")
 const _BattleTargets := preload("res://addons/wildgrass/battle/battle_targets.gd")
 const _BattleChoosing := preload("res://addons/wildgrass/battle/battle_choosing.gd")
+const _BattleMega := preload("res://addons/wildgrass/battle/battle_mega.gd")
 
 ## The statuses a Pokémon keeps, and their effects.
 const STATUS_EFFECTS: Dictionary[StringName, GDScript] = {
@@ -64,8 +65,9 @@ const CURED_WORDS: Dictionary[StringName, String] = {
 	&"freeze": "wg.battle.thawed",
 	&"sleep": "wg.battle.woke_up",
 }
-## The order of actions: switches, items, then moves.
-const BRACKETS: Dictionary[StringName, int] = {&"switch": 0, &"item": 1, &"move": 2}
+## The order of actions: switches, items, Mega Evolutions (step 11), then
+## moves.
+const BRACKETS: Dictionary[StringName, int] = {&"switch": 0, &"item": 1, &"mega": 2, &"move": 3}
 ## The moves a sleeping Pokémon still uses.
 const SLEEPING_MOVES: Array[StringName] = [&"snore", &"sleep_talk"]
 
@@ -120,6 +122,9 @@ var procedures: WgBattlesService
 ## What happened since the last call, not yet given to the screen: the
 ## battle and its helpers add to it.
 var events: Array[WgBattleEvent] = []
+## The trainers who Mega Evolved in this battle (step 11): `player`,
+## `ally`, `foe0`…
+var mega_used: Array[StringName] = []
 
 ## The choice of each of the player's Pokémon this turn, in the order
 ## made; after a failed escape or a ball, those not chosen yet do nothing.
@@ -323,6 +328,12 @@ func choose(choice: WgBattleChoice) -> Array[WgBattleEvent]:
 	return _take_events()
 
 
+## True if `battler`, the player's next to choose, may Mega Evolve with
+## its move this turn (step 11): `WgBattleChoice.mega` asks it.
+func can_mega_evolve(battler: WgBattler) -> bool:
+	return _BattleMega.can_evolve(self, battler)
+
+
 ## Takes back the last choice the player made this turn (in a double, the
 ## first Pokémon's, to choose it again); an item chosen goes back to the
 ## bag. False if there was none.
@@ -368,6 +379,7 @@ func play_turn() -> Array[WgBattleEvent]:
 				actions.append(
 					_action(other, forced if forced != null else _BattleAi.choose(self, other))
 				)
+	_BattleMega.add_actions(self, actions)
 	actions.sort_custom(_before)
 	var order := 0
 	for action in actions:
@@ -432,41 +444,6 @@ func replace(party_index: int) -> Array[WgBattleEvent]:
 
 
 # --- Items and catching (step 4) ------------------------------------------
-
-
-## "{player} used {item}.", then its kind's use on the Pokémon chosen. One
-## that can no longer do anything: "But it had no effect!", the item back in
-## the bag, as the reference's Dire Hit. The player's is its bag's last
-## battle item.
-func _use_item(user: WgBattler, choice: WgBattleChoice) -> void:
-	var item := _BattleBag.item_of(self, choice.item)
-	var target: WgBattler = (
-		sides[user.side][choice.party_index]
-		if choice.party_index >= 0 and choice.party_index < sides[user.side].size()
-		else null
-	)
-	_BattleTrainer.used_item(self, user, item.name if item != null else String(choice.item))
-	if item != null and procedures.bag != null and _BattleTrainer.is_player_s(user):
-		procedures.bag.set_last_battle_item(item.id)
-	var use := procedures.item_use_of(item.kind) if item != null else {}
-	var worked := false
-	if target != null and not use.is_empty():
-		var refusal: Callable = use["refusal"]
-		var used: Callable = use["use"]
-		worked = (
-			str(refusal.call(self, target, item)).is_empty()
-			and bool(used.call(self, target, item, choice.move))
-		)
-	if not worked:
-		say("wg.battle.item.no_effect")
-		if (
-			item != null
-			and item.consumed
-			and procedures.bag != null
-			and _BattleTrainer.is_player_s(user)
-		):
-			procedures.bag.add(item.id)
-
 
 # --- What effects and procedures use -------------------------------------
 
@@ -636,11 +613,11 @@ func _action(battler: WgBattler, choice: WgBattleChoice) -> Dictionary:
 	}
 
 
-## Switches first, then items, then moves by priority, then the ones an
+## Switches first, then items, Mega Evolutions, then moves by priority, then the ones an
 ## effect lets go first (Quick Claw), then speed; a tie drawn.
 static func _before(a: Dictionary, b: Dictionary) -> bool:
-	var bracket_a: int = BRACKETS.get(a["choice"].kind, 2)
-	var bracket_b: int = BRACKETS.get(b["choice"].kind, 2)
+	var bracket_a: int = BRACKETS.get(a["choice"].kind, 3)
+	var bracket_b: int = BRACKETS.get(b["choice"].kind, 3)
 	if bracket_a != bracket_b:
 		return bracket_a < bracket_b
 	if a["priority"] != b["priority"]:
@@ -674,8 +651,11 @@ func _act(action: Dictionary) -> void:
 		_switch(battler, sides[battler.side][choice.party_index])
 		return
 	if choice.kind == &"item":
-		_use_item(battler, choice)
+		_BattleBag.use_item(self, battler, choice)
 		_check_over()
+		return
+	if choice.kind == &"mega":
+		_BattleMega.evolve(self, battler)
 		return
 	var move: WgMove = action["move"]
 	if move == null:

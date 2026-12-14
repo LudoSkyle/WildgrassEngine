@@ -8,6 +8,9 @@ extends RefCounted
 const ABOUT_POKEMON: Dictionary[String, String] = {
 	"wg.battle.used": "8999:12",
 	"wg.battle.fainted": "100019:0",
+	"wg.battle.mega.reacting": "100019:1165",
+	"wg.battle.mega.evolved": "100019:1168",
+	"wg.battle.mega.wish": "100019:1247",
 	"wg.battle.super_effective": "100019:6",
 	"wg.battle.not_very_effective": "100019:15",
 	"wg.battle.no_effect": "100019:210",
@@ -372,6 +375,15 @@ static func values() -> Dictionary[String, Dictionary]:
 			or key.begins_with("wg.battle.white_herb")
 		):
 			all[key] = {"PKNICK(0000)": "pokemon", "ITEM2(0001)": "item"}
+		elif key.begins_with("wg.battle.mega.reacting"):
+			# The wild line names the trainer's item in the stone's place.
+			var tool := "ITEM2(0002)" if key.ends_with(".wild") else "ITEM2(0003)"
+			all[key] = {"PKNICK(0000)": "pokemon", "TRNAME(0001)": "trainer", "ITEM2(0002)": "item"}
+			all[key][tool] = "tool"
+		elif key.begins_with("wg.battle.mega.wish"):
+			all[key] = {"PKNICK(0000)": "pokemon", "TRNAME(0001)": "trainer"}
+		elif key.begins_with("wg.battle.mega.evolved"):
+			all[key] = {"PKNICK(0000)": "pokemon", "PKNAME(0001)": "species"}
 		elif key == "wg.battle.item.used":
 			all[key] = {"TRNAME(0000)": "player", "ITEM2(0001)": "item"}
 		elif key == "wg.battle.item.fled":

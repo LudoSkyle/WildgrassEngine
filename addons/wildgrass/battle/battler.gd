@@ -39,6 +39,11 @@ var held_item: StringName = &""
 ## player's Thief).
 var kept_item: StringName = &""
 var ability: StringName = &""
+## The ability it has back as it leaves the field: its Pokémon's, its Mega
+## form's once Mega Evolved (step 11).
+var own_ability: StringName = &""
+## It Mega Evolved (step 11): it stays so until the battle ends.
+var mega := false
 ## The effects of its ability and its held item, made by the battle
 ## (`battle_field.gd`); null until asked, or with none.
 var ability_effect: WgAbilityEffect
@@ -97,6 +102,7 @@ static func of(made_from: WgPokemon, on_side: int, index: int) -> WgBattler:
 	battler.held_item = made_from.held_item
 	battler.kept_item = made_from.held_item
 	battler.ability = made_from.ability
+	battler.own_ability = made_from.ability
 	battler.form = made_from.form
 	var form := made_from.form_data()
 	if form != null:

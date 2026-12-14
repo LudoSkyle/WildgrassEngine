@@ -96,7 +96,7 @@ The root folder is the project setting *wildgrass/paths/audio*.
 | `surf`, `bike`, `acro_bike` | music | while the player surfs or rides, instead of each map's music; with no sound the engine plays, the map's goes on (see [Surf and ride a bike](Surf-and-ride-a-bike)) |
 | `exclamation` | effect | a trainer sees the player |
 | `caught` | jingle | a Pokémon is caught |
-| `battle_start`, `send_out`, `ball_open`, `recall`, `faint`, `stat_rise`, `stat_fall`, `move_effective`, `move_very_effective`, `move_not_very_effective`, `escape`, `experience_gain`, `ball_bounce`, `ball_shake`, `ball_caught`, `ball_break`, `ball_deflect` | effect | in a battle, as their names say |
+| `battle_start`, `send_out`, `ball_open`, `recall`, `faint`, `stat_rise`, `stat_fall`, `move_effective`, `move_very_effective`, `move_not_very_effective`, `escape`, `experience_gain`, `ball_bounce`, `ball_shake`, `ball_caught`, `ball_break`, `ball_deflect`, `mega_evolve` | effect | in a battle, as their names say |
 
 Other features name a role you add yourself: the quest banner's `quest_progression` ([Set up a quest](Set-up-a-quest)), the battle's `ability`.
 

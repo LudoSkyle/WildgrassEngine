@@ -32,6 +32,7 @@ const _Experience := preload("res://addons/wildgrass/studio/look/studio_battle_e
 const _Motion := preload("res://addons/wildgrass/studio/look/studio_battle_motion.gd")
 const _Fade := preload("res://addons/wildgrass/studio/look/studio_battle_fade.gd")
 const _Background := preload("res://addons/wildgrass/studio/look/studio_battle_background.gd")
+const _Mega := preload("res://addons/wildgrass/studio/look/studio_battle_mega.gd")
 
 ## The message window, the `message_box` skin cut by the reference's
 ## builder for it, across the bottom; its text 16 in and 10 down, two
@@ -104,6 +105,8 @@ const PICTURES: Array[String] = [
 	"battle/ball_dead",
 	"battle/ball_null",
 	"pokedex/key_short",
+	"battle/button_mega",
+	"battle/button_mega_activated",
 	"skill_categories",
 	"battle/expbar",
 	"battle/bars_exp_distrib",
@@ -263,6 +266,18 @@ func _show_description(move: WgMove) -> void:
 	_Description.show(self, move)
 
 
+func _show_mega(own: WgBattler) -> void:
+	_Mega.show(self, own)
+
+
+## A Mega Evolution plays the reference's animation (step 11).
+func _change_form(event: WgBattleEvent) -> void:
+	if event.what == &"mega":
+		await _Mega.play(self, event)
+	else:
+		await super._change_form(event)
+
+
 func _show_last_item(item: WgItem) -> void:
 	_LastItem.show(self, item)
 
@@ -364,6 +379,7 @@ func _build() -> void:
 	move_child(balls, get_node(box).get_index())
 	_Description.build(self)
 	_LastItem.build(self)
+	_Mega.build(self)
 	_run_screen = _Experience.new()
 	_run_screen.setup(_frame)
 	add_child(_run_screen)

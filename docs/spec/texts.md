@@ -659,6 +659,7 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.target.effective` | Effective (a target's line, by the move's efficiency on it) | `8999:22` |
 | `wg.battle.button.information` | Information (Studio's Y button on the menu: the player's bars) | — |
 | `wg.battle.button.description` | Description (Studio's X button on the moves: the move's description) | — |
+| `wg.battle.mega.button` | Mega Evolution (the Mega button on the moves) | — |
 | `wg.battle.lost.no_more` | {player} has no more Pokémon that can fight! | `100018:56` |
 | `wg.battle.lost.dropped` | {player} panicked and dropped ${money}... | `100018:57` |
 | `wg.battle.lost.blacked_out` | {player} blacked out! | `100018:59` |
@@ -770,6 +771,9 @@ or `.foe` (a trainer's): Studio's next two lines. A stat's change is
 | `wg.battle.psychic_terrain` | The battlefield got weird! | `100060:346` |
 | `wg.battle.psychic_terrain.ended` | The weirdness disappeared from the battlefield! | `100060:347` |
 | `wg.battle.used` | {pokemon} used {move}! | `8999:12` |
+| `wg.battle.mega.reacting` | {pokemon}'s {item} is reacting to {trainer}'s {tool}! | `100019:1165` |
+| `wg.battle.mega.wish` | {trainer}'s fervent wish has reached {pokemon}! | `100019:1247` |
+| `wg.battle.mega.evolved` | {pokemon} has Mega Evolved into Mega {species}! | `100019:1168` |
 | `wg.battle.fainted` | {pokemon} fainted! | `100019:0` |
 | `wg.battle.super_effective` | It's super effective on {pokemon}! | `100019:6` |
 | `wg.battle.not_very_effective` | It's not very effective on {pokemon}. | `100019:15` |
