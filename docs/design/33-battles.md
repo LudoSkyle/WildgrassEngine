@@ -4,17 +4,10 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
 
 ## Left from steps 1 to 11
 
-- **An event found by its Studio name**: the reference's scripts look for
-  an event by its name (common event 3's Nuzlocke branch walks the player
-  to `§ Computer`); the import keeps no names. The sample has no such
-  event.
 - **The Nuzlocke mode itself**: today only common event 3's branch, after
   a battle lost, is played.
 - **A gym leader's or the Elite Four's troop** (`troop_id` of the battle
   words) is not read.
-- **A wild battle beside an ally**: the reference turns it on with a game
-  variable naming the ally; today an ally fights in a trainer's battle
-  only.
 - **Triple battles** (three against three). The reference plays them:
   - A trainer whose battle kind is three, or three trainers on the foe's
     side, makes a triple; its scripts start one with a third trainer, and

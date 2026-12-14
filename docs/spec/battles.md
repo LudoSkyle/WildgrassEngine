@@ -1869,6 +1869,41 @@ Tests: `tests/battle/battle_start_end_test.gd::test_lost_its_words_then_the_part
 Why: the ride, and a game's own systems, end what the player was doing
 without the battles knowing them.
 
+### BTL-126 A trainer a variable names fights beside the player in the wild
+
+The `battle` config's `wild_ally_variable`: a story value, its value `n`
+naming the trainer `wild_ally_format % n`, 0 none. While it names one,
+every wild encounter brings two Pokémon (a single table's draws a pair as
+a double's, none twice), and the trainer fights beside the player, two at
+a time, as in a trainer's battle (step 8): its Pokémon after the party's,
+its AI, a copy of its bag. One wild Pokémon is fought alone. An unknown
+trainer, or one with no Pokémon, is logged and the battle fought without
+it. In a Studio project the value is variable 36, `trainer_%d`.
+
+- **Given** variable 36 at 5 and `trainer_5` with an Aquamon, **when**
+  two wild Pokémon come out, **then** Lou fights beside the player: "Red
+  sent out Plainmon! Ace Lou sent out Aquamon!", and the battle is won,
+  the party unchanged.
+- **Given** the value 0, one wild Pokémon, or an unknown `trainer_7`,
+  **when** the battle is played, **then** no ally; the unknown one
+  logged.
+- **Given** a trainer named, **when** a single table is drawn from,
+  **then** two Pokémon of it; none named, one; a table of three, three.
+- **Given** the engine built, **when** its services are linked, **then**
+  the encounters ask the battles' `wild_ally`.
+- **Given** a Studio project, **when** its maps are imported, **then**
+  `battle.json` names variable 36 and `trainer_%d`.
+
+Tests: `tests/battle/double_trainers_screen_test.gd::test_beside_an_ally_in_the_wild_its_trainer_named_by_a_variable`,
+`tests/battle/double_trainers_screen_test.gd::test_no_ally_in_the_wild_for_0_one_foe_or_an_unknown_trainer`,
+`tests/wild/tables_test.gd::test_a_trainer_beside_the_player_makes_a_single_table_a_double`,
+`tests/core/services_test.gd::test_a_wild_encounter_starts_a_battle`,
+`tests/studio/maps_data_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
+
+Why: the reference's wild battles read variable 36 (`Allied_Trainer_ID`)
+to draw two Pokémon and add the ally's party; with one Pokémon its battle
+is a single one, the ally never sent.
+
 ### BTL-108 A battle's result turns its story flag on and the others off
 
 The `battle` config's `result_flags`: a flag for each result (`won`,

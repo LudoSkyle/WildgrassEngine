@@ -95,6 +95,7 @@ func test_a_link_holds_the_service_the_holder_holds() -> void:
 func test_a_wild_encounter_starts_a_battle() -> void:
 	var services := _build()
 	assert_bool(services.encounters.start == services.battles.start_wild).is_true()
+	assert_bool(services.encounters.allied == services.battles.wild_ally).is_true()
 
 
 func test_the_screen_s_scroll_goes_back_when_the_player_reaches_a_map() -> void:

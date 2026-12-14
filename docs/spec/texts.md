@@ -256,8 +256,13 @@ no article.
   **then** "Le Pichu", "L’Hélédelle", "Le Hoothoot", "Cerfrousse", "Le
   Gamin", "La Topdresseuse", "L’Expert" and "Staff", nothing logged;
   filled with the nickname "Razor", "Razor".
+- **Given** French `m` for Flamon, **when** the battle screen says a
+  level gained or a caught Flamon sent to a box with
+  `{article:definite:pokemon}{pokemon}`, **then** "le Flamon".
 
-Tests: `tests/texts/placeholder_test.gd::test_a_species_and_a_trainer_class_take_the_gender_beside_their_name`
+Tests: `tests/texts/placeholder_test.gd::test_a_species_and_a_trainer_class_take_the_gender_beside_their_name`,
+`tests/battle/battle_screen_test.gd::test_the_box_s_line_takes_the_article_of_the_caught_one_s_species`,
+`tests/battle/battle_screen_test.gd::test_the_level_s_line_takes_the_article_of_the_pokemon_s_species`
 
 Why: Studio's French lines write the article before a Pokémon's name by
 hand, masculine and never elided ("Le [VAR PKNICK(0000)] sauvage", "du …

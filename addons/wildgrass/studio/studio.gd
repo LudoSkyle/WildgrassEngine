@@ -28,6 +28,7 @@ const _StudioKeys := preload("res://addons/wildgrass/studio/studio_keys.gd")
 const _StudioCodes := preload("res://addons/wildgrass/studio/studio_codes.gd")
 const _StudioTrainer := preload("res://addons/wildgrass/studio/studio_trainer.gd")
 const _StudioBattlePlayer := preload("res://addons/wildgrass/studio/studio_battle_player.gd")
+const _StudioBattleConfig := preload("res://addons/wildgrass/studio/studio_battle_config.gd")
 
 ## Studio's words for events' scripts (feature 22).
 const SCRIPT_CONTEXT := "res://addons/wildgrass/studio/studio_script_context.gd"
@@ -61,37 +62,6 @@ const MOVEMENT := {
 ## The reference's Pokédex: the list opening on the species seen, the
 ## menu's entry shown while its switch 100 is on.
 const POKEDEX := {"seen_only": true, "condition": "switch_100"}
-## The reference's switches and variables for battles: no escape, no experience,
-## its scaled and hard ways; the return point a defeat sends the player to (set
-## by the nurse's common event), then common event 3; no catching (feature 33),
-## and what the balls read: a cave or water under the player, the night's
-## switch; the transition's id (step 9); a battle's result: won 37, lost 36,
-## fled 35 (roared away too), the wild foe fled 34, caught 38 (step 10).
-const BATTLE := {
-	"no_escape_flag": "switch_41",
-	"no_experience_flag": "switch_42",
-	"scaled_experience_flag": "switch_50",
-	"hard_experience_flag": "switch_40",
-	"return_map_variable": "variable_47",
-	"return_x_variable": "variable_48",
-	"return_y_variable": "variable_49",
-	"defeat_common_event": 3,
-	"no_catch_flag": "switch_43",
-	"cave_condition": "on:system_tag=cave",
-	"surfing_condition": "ride:surf",
-	"night_condition": "switch_12",
-	"transition_variable": "variable_31",
-	"background_kept_condition": "switch_49",
-	"result_flags":
-	{
-		"won": "switch_37",
-		"lost": "switch_36",
-		"fled": "switch_35",
-		"blown_away": "switch_35",
-		"foe_fled": "switch_34",
-		"caught": "switch_38",
-	},
-}
 ## The reference's surfing (feature 36): its common events 9 and 10 start
 ## and end it, 26 climbs a waterfall, 28 crosses a whirlpool; walking into
 ## water starts it too while switch 4 is on; rapids turn the player while
@@ -625,7 +595,9 @@ func install(services: WgServices) -> void:
 	_config.add_source(&"audio", _audio)
 	_config.add_source(&"berries", _berries)
 	_config.add_source(&"daytime", _daytime)
-	_config.add_source(&"battle", func() -> Dictionary: return BATTLE.duplicate(true))
+	_config.add_source(
+		&"battle", func() -> Dictionary: return _StudioBattleConfig.BATTLE.duplicate(true)
+	)
 	_config.add_source(&"movement", func() -> Dictionary: return MOVEMENT.duplicate(true))
 	_config.add_source(&"ride", func() -> Dictionary: return RIDE.duplicate(true))
 	_config.add_source(&"map", func() -> Dictionary: return MAP.duplicate(true))

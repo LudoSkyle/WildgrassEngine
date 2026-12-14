@@ -157,3 +157,60 @@ func test_beside_an_ally_the_player_chooses_for_their_own_and_wins_with_it() -> 
 	)
 	assert_int(_world.party.size()).is_equal(1)
 	assert_str(await _start(&"amy", {"ally": &"nobody"})).is_empty()
+
+
+## Two wild foes at level 2 as an encounter brings them, the trainer the
+## variable names beside the player.
+func _wild_beside(value: int, found := {}) -> StringName:
+	var rules := _world.battles.config()
+	rules.wild_ally_variable = "variable_36"
+	rules.wild_ally_format = "trainer_%d"
+	_world.story.set_value(&"variable_36", value)
+	var pair := {"species": &"flamon", "level": 2, "others": [{"species": &"birdmon", "level": 2}]}
+	pair.merge(found, true)
+	return await _world.run(func() -> StringName: return await _world.battles.start_wild(pair))
+
+
+## Ace Lou registered as `id`, an Aquamon at level 100.
+func _lou_as(id: StringName) -> WgTrainer:
+	var lou := WgTrainer.new()
+	lou.id = id
+	lou.title = "Ace"
+	lou.name = "Lou"
+	lou.picture = _world.picture
+	lou.party.append({"species": &"aquamon", "level": 100, "moves": [&"pound"]})
+	_world.battles.trainers.register(lou)
+	return lou
+
+
+func test_beside_an_ally_in_the_wild_its_trainer_named_by_a_variable() -> void:
+	var lou := _lou_as(&"trainer_5")
+	_world.add_party([_world.make(&"plainmon", [&"pound"], 100)])
+	var allies := []
+	_world.opened = func(screen: WgBattleScreen) -> void: allies.append(screen.battle.setup.ally)
+	# Plainmon alone chooses: FIGHT, Pound, the first foe.
+	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept"])
+	assert_str(await _wild_beside(5)).is_equal("won")
+	assert_array(allies).is_equal([lou])
+	assert_array(_world.heard).contains(["Red sent out Plainmon!\nAce Lou sent out Aquamon!"])
+	assert_int(_world.party.size()).is_equal(1)
+
+
+func test_no_ally_in_the_wild_for_0_one_foe_or_an_unknown_trainer() -> void:
+	_lou_as(&"trainer_5")
+	_world.add_party([_world.make(&"plainmon", [&"pound"], 100)])
+	var allies := []
+	_world.opened = func(screen: WgBattleScreen) -> void: allies.append(screen.battle.setup.ally)
+	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_accept"])
+	assert_str(await _wild_beside(0)).is_equal("won")
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	assert_str(await _wild_beside(5, {"others": []})).is_equal("won")
+	_world.inputs.assign(["ui_accept", "ui_accept", "ui_accept", "ui_accept", "ui_accept"])
+	assert_str(await _wild_beside(7)).is_equal("won")
+	assert_array(allies).is_equal([null, null, null])
+	assert_array(_world.logged).contains(
+		["WARN no ally in the wild: trainer_7 unknown or with no Pokémon"]
+	)
+	assert_array(_world.logged).not_contains(
+		["WARN no ally in the wild: trainer_0 unknown or with no Pokémon"]
+	)

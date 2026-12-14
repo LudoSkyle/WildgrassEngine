@@ -209,6 +209,50 @@ func test_a_full_party_boxes_the_caught_one_no_nickname_no_entry_with_the_pokede
 	assert_bool(_world.pokedex.is_caught(&"flamon")).is_true()
 
 
+## A French line with the species' article, its gender given (TXT-022).
+func _french_species(key: String, line: String) -> Translation:
+	var french := Translation.new()
+	french.locale = "fr"
+	french.add_message(key, line)
+	french.add_message("species.flamon.name", "Flamon")
+	french.add_message("species.flamon.gender", "m")
+	french.add_message("wg.article.definite.m", "le ")
+	TranslationServer.add_translation(french)
+	TranslationServer.set_locale("fr")
+	_world.species.find(&"flamon").name = "species.flamon.name"
+	return french
+
+
+func test_the_box_s_line_takes_the_article_of_the_caught_one_s_species() -> void:
+	var french := _french_species("wg.box.sent", "{article:definite:pokemon}{pokemon} va en {box}.")
+	for _index in 6:
+		_world.party.add(_world.make(&"plainmon", [&"tackle"], 100))
+	_bag_item(&"master_ball", &"ball", &"balls", {"always": true})
+	_world.bag.config().battle_pockets.assign(["balls"])
+	_world.inputs.assign(["ui_right", "ui_accept", "ui_accept", "ui_cancel"])
+	var result := await _world.play(_world.wild(_world.make(&"flamon", [&"tackle"], 5)))
+	TranslationServer.remove_translation(french)
+	TranslationServer.set_locale("en")
+	assert_str(result).is_equal("caught")
+	assert_array(_world.heard.slice(-1)).is_equal(["le Flamon va en Box 1."])
+
+
+func test_the_level_s_line_takes_the_article_of_the_pokemon_s_species() -> void:
+	var french := _french_species(
+		"wg.party.grew", "{article:definite:pokemon}{pokemon} monte au N. {level} !"
+	)
+	_world.species.find(&"plainmon").forms[0].base_experience = 100
+	_world.add_party([_world.make(&"flamon", [&"tackle"], 5)])
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var battle := _world.wild(_world.make(&"plainmon", [&"splash"], 10))
+	battle.sides[1][0].hp = 1
+	var result := await _world.play(battle)
+	TranslationServer.remove_translation(french)
+	TranslationServer.set_locale("en")
+	assert_str(result).is_equal("won")
+	assert_array(_world.heard).contains(["le Flamon monte au N. 6 !"])
+
+
 func test_a_species_already_caught_no_entry_its_name_kept_no_nickname() -> void:
 	_world.screens.register(
 		&"pokedex_entry", "res://addons/wildgrass/pokedex/pokedex_entry_screen.tscn"
