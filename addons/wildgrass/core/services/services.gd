@@ -237,6 +237,8 @@ func build(parent: Node, screen_layer: Node) -> void:
 	party.evolutions.daytime = daytime
 	daytime.story = story
 	encounters.party = party
+	encounters.roaming.maker = pokemon
+	hooks.add(WgRoaming.MOVE_HOOK, &"wildgrass_roaming", encounters.roaming.move_as_the_reference)
 	encounters.weather = weather
 	battles.party = party
 	battles.audio = audio

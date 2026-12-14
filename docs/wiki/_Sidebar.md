@@ -75,6 +75,7 @@
 
 **Battles**
 - [Add wild Pokémon](Add-wild-Pokemon)
+- [Make a Pokémon roam](Make-a-Pokemon-roam)
 - [Start a wild battle](Start-a-wild-battle)
 - [Add a trainer](Add-a-trainer)
 - [Tune battles](Tune-battles)

@@ -446,6 +446,108 @@ Always with three or more of them.
 
 Tests: `tests/wild/tools_test.gd::test_a_bite_by_the_rod_the_lead_and_the_cells_around`
 
+## Roaming Pokémon
+
+### ENC-052 A roaming Pokémon is placed at once on one of its maps, the map on screen as any other
+
+- **Given** a Pokémon made to roam over routes 5 and 20, the player on
+  route 5, **when** it is added, **then** it is on route 5 or route 20,
+  not spotted.
+
+Tests: `tests/wild/roaming_test.gd::test_it_is_placed_at_once_on_one_of_its_maps_the_one_on_screen_as_any`
+
+### ENC-053 On its map, terrain and area, it comes out first on a step that brings one out, itself, running away
+
+On the step a countdown brings a wild Pokémon out, a roaming Pokémon
+alive on that map, terrain and area comes out instead, one chance in its
+`chance`; the battle is against the Pokémon itself, which runs away as
+soon as it may. A Repel does not keep it away. Elsewhere, or fainted, the
+tables' Pokémon come out.
+
+- **Given** Latias roaming route 5's grass, **when** the player steps into
+  it there, **then** Latias comes out, seen in the Pokédex, `foe_flees`.
+- **Given** a Repel on and Latias below the lead's level, **when** the
+  step brings one out, **then** Latias.
+- **Given** a chance of 4, **when** 400 steps bring one out, **then** about
+  100 times Latias.
+
+Tests: `tests/wild/roaming_test.gd::test_it_comes_out_instead_of_a_wild_one_itself_running_away`,
+`tests/wild/roaming_test.gd::test_a_repel_does_not_keep_it_away`,
+`tests/wild/roaming_test.gd::test_not_on_another_map_terrain_or_area_nor_fainted`,
+`tests/wild/roaming_test.gd::test_its_area_counts_where_it_comes_out`,
+`tests/wild/roaming_test.gd::test_its_terrain_and_area_are_the_ones_given`,
+`tests/wild/roaming_test.gd::test_one_chance_in_its_chance`
+
+Why: as the reference's, whose roaming Pokémon is looked for before the
+Repel and the lead's abilities.
+
+### ENC-054 It keeps what its battles did to it
+
+- **Given** Latias that ran away at 12 HP, **when** it is met again,
+  **then** it has 12 HP.
+
+Tests: `tests/wild/roaming_test.gd::test_after_a_battle_it_keeps_what_was_done_to_it_and_goes_elsewhere`,
+`tests/battle/roaming_battle_test.gd::test_it_runs_away_keeping_the_hp_the_battle_left_it`
+
+### ENC-055 Arriving on its map once spotted sends it to another of its maps
+
+A battle against it spots it (so does `spot()`, a world map seen); each
+arrival on a map, and each battle against a roaming Pokémon, sends a
+spotted one on the player's map to another of its maps, drawn, unspotted.
+A roaming Pokémon not spotted, or on another map, stays. The hook
+`roamer_move` replaces that rule.
+
+- **Given** Latias spotted on route 20, **when** the player arrives on
+  route 7, **then** it stays; on route 20, it goes to route 5 or 7.
+- **Given** Latias that ran away on route 5, **when** the battle is over,
+  **then** it is on route 20.
+
+Tests: `tests/wild/roaming_test.gd::test_arriving_on_its_map_once_spotted_sends_it_to_another`,
+`tests/wild/roaming_test.gd::test_spot_marks_every_roamer`,
+`tests/wild/roaming_test.gd::test_after_a_battle_it_keeps_what_was_done_to_it_and_goes_elsewhere`,
+`tests/wild/roaming_test.gd::test_a_battle_cancelled_by_the_hook_changes_nothing`,
+`tests/wild/roaming_test.gd::test_the_hook_roamer_move_chooses_where_it_goes`
+
+### ENC-056 One roaming a single map stays on it
+
+- **Given** Latias roaming route 5 alone, spotted, **when** the player
+  arrives on route 5, **then** it stays there.
+
+Tests: `tests/wild/roaming_test.gd::test_a_roamer_of_a_single_map_stays_on_it`
+
+Why: Better than the reference: its roaming Pokémon of a single map goes
+to "another" of none, lost on no map, never met again.
+
+### ENC-057 Caught or fainted, it roams no more
+
+- **Given** Latias roaming, **when** it is caught, or fainted, **then** it
+  is no longer roaming.
+
+Tests: `tests/wild/roaming_test.gd::test_caught_or_fainted_it_roams_no_more`,
+`tests/battle/roaming_battle_test.gd::test_fainted_it_roams_no_more`
+
+### ENC-058 A Pokémon made to roam again roams once
+
+- **Given** Latias roaming, **when** a copy of it (the same code) is made
+  to roam, **then** only the copy roams.
+
+Tests: `tests/wild/roaming_test.gd::test_a_pokemon_added_again_roams_once`,
+`tests/wild/roaming_test.gd::test_no_map_or_no_pokemon_roams_not`
+
+Why: Better than the reference: it adds the same Pokémon a second time,
+which then roams twice, on two maps at once.
+
+### ENC-059 The save keeps the roaming Pokémon; a loaded game's map moves none
+
+- **Given** Latias spotted on route 5 at 20 HP, **when** the game is saved
+  and loaded on route 5, **then** it is there at 20 HP; the next arrival
+  there sends it to route 20. A fainted one is gone once loaded.
+
+Tests: `tests/wild/roaming_test.gd::test_saved_and_loaded_the_first_arrival_moving_none`,
+`tests/wild/roaming_test.gd::test_a_saved_roamer_without_its_pokemon_is_left_out`
+
+Why: as the reference's, whose loaded game does not warp.
+
 ## A Studio project
 
 ### ENC-041 Studio's groups become tables found by id, every field read
