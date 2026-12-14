@@ -229,6 +229,7 @@ func test_the_battles_switches_and_return_point_go_into_the_battle_config_its_ot
 			"lost": "switch_36",
 			"fled": "switch_35",
 			"blown_away": "switch_35",
+			"foe_fled": "switch_34",
 			"caught": "switch_38"
 		}
 	)

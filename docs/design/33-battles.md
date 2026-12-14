@@ -15,8 +15,6 @@ Steps 1 to 11 are built and stated in the spec ([Battles](../spec/battles.md), [
 - **A wild battle beside an ally**: the reference turns it on with a game
   variable naming the ally; today an ally fights in a trainer's battle
   only.
-- **`foe_fled`**: a result for a wild Pokémon that runs away; and a
-  `sound` event kind.
 - **Triple battles** (three against three). The reference plays them:
   - A trainer whose battle kind is three, or three trainers on the foe's
     side, makes a triple; its scripts start one with a third trainer, and
@@ -63,5 +61,5 @@ What step 1 to 8's effects will do once these come:
 Each its own feature: the procedures used by a single move (about 200
 moves), the rest of the abilities and items, move animations (none: the
 reference's "battle animations off" plays a complete battle), triples
-and hordes, roaming Pokémon, the Safari Zone, contests, Z-moves, Dynamax,
-the PC's screen.
+and hordes, roaming Pokémon (a battle against one sets `foe_flees`), the
+Safari Zone, contests, Z-moves, Dynamax, the PC's screen.

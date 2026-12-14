@@ -68,6 +68,29 @@ func test_run_away_back_at_once() -> void:
 	assert_array(_world.fake_audio.played).contains(["play escape"])
 
 
+func test_a_foe_that_runs_away_ends_the_battle_at_once_with_no_victory() -> void:
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 5)])
+	_world.battles.config().result_flags.assign({"fled": "switch_35", "foe_fled": "switch_34"})
+	_world.inputs.assign(["ui_accept", "ui_accept"])
+	var shown: Array[WgBattleScreen] = []
+	_world.opened = func(screen: WgBattleScreen) -> void: shown.append(screen)
+	var found := {"species": &"flamon", "level": 50, "foe_flees": true}
+	(
+		assert_str(
+			await _world.run(func() -> StringName: return await _world.battles.start_wild(found))
+		)
+		. is_equal("foe_fled")
+	)
+	# Not faded out: back at once.
+	assert_float(shown[0].modulate.a).is_equal(1.0)
+	assert_bool(_world.story.has(&"switch_34")).is_true()
+	assert_bool(_world.story.has(&"switch_35")).is_false()
+	assert_array(_world.heard.slice(-2)).is_equal(
+		["Plainmon used Tackle!", "The wild Flamon fled from battle!"]
+	)
+	assert_array(_world.fake_audio.played).not_contains(["play wild_victory", "play escape"])
+
+
 func test_fight_s_moves_cancel_back_to_the_menu_and_a_move_without_pp_says_so() -> void:
 	_world.add_party([_world.make(&"plainmon", [&"tackle", &"growl"], 100)])
 	_world.party.at(0).moves[1].pp = 0

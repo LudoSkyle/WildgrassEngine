@@ -6,7 +6,7 @@ class_name WgBattlesService
 extends RefCounted
 
 ## A battle was played to its end, with `result` (`won`, `lost`, `fled`,
-## `caught`, `blown_away`), before the player is sent back.
+## `caught`, `blown_away`, `foe_fled`), before the player is sent back.
 signal ended(result: StringName)
 
 const _Log := preload("res://addons/wildgrass/core/log/log.gd")
@@ -228,9 +228,10 @@ func seed(value: int) -> void:
 ## level, shiny_rate, gender, nature, held_item}`, `shiny` forcing it;
 ## `pokemon`, a Pokémon ready, fought instead, as a script's: it keeps
 ## what the battle did to it (HP, status, PP), as the reference's;
-## `can_flee`, true, and `can_lose`, false, from the event that starts it);
-## a double against it and the first of its `others` (step 8),
-## played on the battle screen; its result (`won`, `lost`, `fled`), or &""
+## `can_flee`, true, and `can_lose`, false, from the event that starts it;
+## `foe_flees`, false, a foe running away as soon as it may); a double
+## against it and the first of its `others` (step 8), played on the battle
+## screen; its result (`won`, `lost`, `fled`, `foe_fled`…), or &""
 ## if it could not be played. The engine's `Wildgrass.encounters.start`.
 ## The `battle` config's `no_escape_flag` keeps the player from running
 ## away; the battle clears it.
@@ -260,6 +261,7 @@ func start_wild(found: Dictionary) -> StringName:
 		and not (story != null and not flag.is_empty() and story.has(flag))
 	)
 	setup.can_lose = bool(found.get("can_lose", false))
+	setup.foe_flees = bool(found.get("foe_flees", false))
 	experience_rules(setup)
 	catch_rules_of(setup, found)
 	var battle := create(setup)

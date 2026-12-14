@@ -74,7 +74,7 @@ This page covers the battles' settings: every field of the `battle` config, the 
 
 | Field | Default | Meaning |
 |---|---|---|
-| `result_flags` | none | a story flag for each result (`won`, `lost`, `fled`, `caught`, `blown_away`): once a battle is played, its result's flag is on, the others off |
+| `result_flags` | none | a story flag for each result (`won`, `lost`, `fled`, `caught`, `blown_away`, `foe_fled`): once a battle is played, its result's flag is on, the others off |
 
 An event's list can then branch on how its battle ended:
 

@@ -13,7 +13,7 @@ A battle's logic is a `WgBattle`: no node, no screen. The battle screen only pla
 - The battle works on `WgBattler`s, copies of the Pokémon. At its end, it writes back on each Pokémon its HP, status, PP and held item; experience and levels are written as they come.
 - Its four draws (damage, critical hits, accuracy, the rest) are seeded by `seed_all(value)`: the same seed plays the same battle.
 
-A battle made in code does nothing around it: no transition, no music, no money, no evolution, no return point. It only uses the bag's items the player chooses, and sees each foe in the Pokédex as it comes out. `await Wildgrass.battles.play(battle)` plays it on the screens with all of that (see [Start a wild battle](Start-a-wild-battle)). Once a battle so played ends, `Wildgrass.battles.ended` is emitted with its result (`won`, `lost`, `fled`, `caught`, `blown_away`), before the player is sent back.
+A battle made in code does nothing around it: no transition, no music, no money, no evolution, no return point. It only uses the bag's items the player chooses, and sees each foe in the Pokédex as it comes out. `await Wildgrass.battles.play(battle)` plays it on the screens with all of that (see [Start a wild battle](Start-a-wild-battle)). Once a battle so played ends, `Wildgrass.battles.ended` is emitted with its result (`won`, `lost`, `fled`, `caught`, `blown_away`, `foe_fled`), before the player is sent back.
 
 ## Where things go
 
@@ -65,7 +65,7 @@ A battle made in code does nothing around it: no transition, no music, no money,
    		print(Wildgrass.texts.label(event.key, event.values))
    	elif event.kind == &"hp":
    		print("%s: %d → %d HP" % [event.battler.name(), event.from, event.to])
-   print(battle.result)   # won, lost, fled, caught, blown_away
+   print(battle.result)   # won, lost, fled, caught, blown_away, foe_fled
    ```
 
 A double in code: `setup.double = true`, two foes or more in the setup's foe side. Each of the player's Pokémon on the field chooses in turn, `needs()["battler"]` the one choosing; `take_back()` undoes the last choice (an item goes back to the bag); `play_turn()` once `has_chosen()`. A move on one target asks its place, `WgBattleChoice.use(index, side, position)`; `choosable_targets(user, move)` lists who it may aim at (none: it needs no aim).
@@ -83,6 +83,7 @@ A trainer's battle in code: `setup.kind = &"trainer"` and `setup.trainers.assign
 | `trainer_indexes` | each side's Pokémon's trainer, by party order: on the foe's side, an index into `trainers`; on the player's, 1 for the ally's | none: the first's |
 | `ally`, `ally_bag` | the trainer beside the player and its items (its Pokémon after the party's on the player's side) | none |
 | `can_flee`, `can_lose` | the player may run; losing sends nobody back | `true`, `false` |
+| `foe_flees` | the wild foe runs away as soon as it may (see [Start a wild battle](Start-a-wild-battle)) | `false` |
 | `offers_switch` | in a trainer's battle, the player is asked to switch before its next Pokémon comes (`start_trainer` puts the `battle_style` option's) | `true` |
 | `experience`, `scaled_experience`, `hard_experience`, `exp_share` | the experience rules | `true`, `false`, `false`, `false` |
 | `evolves` | `func(pokemon) -> bool`: it would evolve now (the experience bonus) | none |
@@ -122,7 +123,7 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | `allies_of(battler)`, `choosable_targets(user, move)` | its partner on the field; who a move may aim at (empty: it asks none) |
 | `play_turn()` | the foe chooses, every action in order, the end of the turn |
 | `replace(party_index)` | sends out a Pokémon in place of a fainted one, or one leaving (U-turn); for an offer, the player's switch (-1: none), then the trainer's Pokémon |
-| `is_over()`, `result` | `won`, `lost`, `fled`, `caught`, `blown_away`; empty while it goes on |
+| `is_over()`, `result` | `won`, `lost`, `fled`, `caught`, `blown_away`, `foe_fled`; empty while it goes on |
 | `active(side, position)`, `fighting()`, `foes_of(battler)` | who is on the field |
 | `usable_moves(battler)` | the moves it may choose |
 | `can_mega_evolve(battler)`, `mega_used` | it may Mega Evolve this turn; the trainers who did (`player`, `ally`, `foe0`…) |
@@ -157,6 +158,7 @@ Its fields: `kind` (`move`, `switch`, `run`, `item`), `move`, `target_side`, `ta
 | `throw`, `caught` | a ball (`values`: `shakes`, `caught`, `critical`, `blocked`); the foe caught |
 | `trainer` | the trainer's picture (`what`: `in` as the battle starts, `out` before its first Pokémon, `back` at the end; `speak` and `spoken`, a battle's script's trainer coming in to speak and going); no `battler` |
 | `ambience`, `music`, `wait` | a battle's script's: an ambience (`what`, `values` its `volume` and `pitch`; `what` empty: it fades out over `values`' `seconds`); the battle's music goes on at `values`' `pitch`; the screen waits `values`' `seconds` |
+| `sound` | a sound effect the screen plays, `what` its audio role (`escape` as the player gets away) |
 | `ability`, `item` | an ability's or a held item's banner |
 | `form` | a Pokémon changes form (Schooling) |
 

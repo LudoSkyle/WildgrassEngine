@@ -318,7 +318,7 @@ func _on_open(args: Dictionary) -> void:
 
 
 ## Plays the battle to its end; its result (`won`, `lost`, `fled`,
-## `caught`, `blown_away`). Once.
+## `caught`, `blown_away`, `foe_fled`). Once.
 func run() -> StringName:
 	if _ran or is_closed() or battle == null:
 		return &""
@@ -406,9 +406,9 @@ func _play(events: Array[WgBattleEvent]) -> void:
 				at = past
 				continue
 		match event.kind:
+			&"sound":
+				_sound(event.what)
 			&"message":
-				if event.key == "wg.battle.got_away":
-					_sound(&"escape")
 				var words := _words_at(events, at - 1)
 				at = int(words[1])
 				# Called back as its words are said (step 9).
@@ -754,7 +754,7 @@ func _end() -> void:
 				END_FADE, func(t: float) -> void: modulate = Color(1.0 - t, 1.0 - t, 1.0 - t)
 			)
 			return
-	if battle.result == &"fled":
+	if battle.result in [&"fled", &"foe_fled"]:
 		return
 	if battle.result == &"caught":
 		await _ScreenWelcome.welcome(self)

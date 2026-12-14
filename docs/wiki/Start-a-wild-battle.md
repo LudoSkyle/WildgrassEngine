@@ -24,6 +24,7 @@ The result:
 | `fled` | the player ran away, or used a fleeing item |
 | `caught` | a ball caught the foe |
 | `blown_away` | a move (Roar, Whirlwind) blew the wild Pokémon away |
+| `foe_fled` | the foe ran away ("The wild … fled from battle!", `foe_flees`) |
 | empty | it could not be played: no species, no party, or no battle screen |
 
 ## Where things go
@@ -85,6 +86,7 @@ The result:
 | `pokemon` | a Pokémon you made or kept, fought instead of one made from the species: it keeps its HP, status and PP after the battle, so a quest's Pokémon stays hurt between tries | none |
 | `can_flee` | the player may run away | `true` |
 | `can_lose` | losing does not send the player back | `false` |
+| `foe_flees` | the foe runs away as soon as nothing holds it in (Mean Look, Wrap), after the moves of priority −7 and up, by speed against those of −7; held, it thinks as a trainer's AI of level 3 | `false` |
 | `tool` | a rod (`old_rod`…): the Lure and Dive Balls read it | empty |
 
 The `battle` config's `no_escape_flag`, a story flag, also keeps the player from running away; the battle clears it once over.

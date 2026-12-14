@@ -61,13 +61,12 @@ const MOVEMENT := {
 ## The reference's Pokédex: the list opening on the species seen, the
 ## menu's entry shown while its switch 100 is on.
 const POKEDEX := {"seen_only": true, "condition": "switch_100"}
-## The reference's switches and variables for battles: no escape, no
-## experience, its scaled and hard ways; the return point a defeat sends the
-## player to (set by the nurse's common event), then common event 3; no
-## catching (feature 33), and what the balls read: a cave or water under
-## the player, the night's switch; the transition's id (step 9); the
-## switches of a battle's result: won 37, lost 36, the player fled 35 (a
-## roar too), a catch 38 (step 10).
+## The reference's switches and variables for battles: no escape, no experience,
+## its scaled and hard ways; the return point a defeat sends the player to (set
+## by the nurse's common event), then common event 3; no catching (feature 33),
+## and what the balls read: a cave or water under the player, the night's
+## switch; the transition's id (step 9); a battle's result: won 37, lost 36,
+## fled 35 (roared away too), the wild foe fled 34, caught 38 (step 10).
 const BATTLE := {
 	"no_escape_flag": "switch_41",
 	"no_experience_flag": "switch_42",
@@ -89,6 +88,7 @@ const BATTLE := {
 		"lost": "switch_36",
 		"fled": "switch_35",
 		"blown_away": "switch_35",
+		"foe_fled": "switch_34",
 		"caught": "switch_38",
 	},
 }

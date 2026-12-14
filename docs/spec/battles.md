@@ -841,10 +841,58 @@ Tests: `tests/battle/flee_test.gd::test_no_running_from_a_trainer_nor_when_not_a
 
 ### BTL-054 Got away, the escape sound plays and the map is back at once
 
+The battle's logic asks for the sound: a `sound` event, its `what` the
+audio role, which the screen plays.
+
 - **Given** a wild battle, **when** the player gets away, **then** "You
   got away safely!", the `escape` sound, and no victory music.
+- **Given** a wild battle, **when** the player gets away by speed or by a
+  Poké Doll, **then** a `sound` event of `escape` comes before the words.
 
-Tests: `tests/battle/battle_screen_test.gd::test_run_away_back_at_once`
+Tests: `tests/battle/battle_screen_test.gd::test_run_away_back_at_once`,
+`tests/battle/flee_test.gd::test_the_faster_always_gets_away_and_its_stages_do_not_count`,
+`tests/battle/battle_items_test.gd::test_a_poke_doll_runs_away_at_once_never_from_a_trainer`
+
+### BTL-125 A wild foe that runs away flees at its turn, the battle ending `foe_fled`
+
+A wild battle's `foe_flees` (the encounter's `foe_flees`): its foe runs
+as soon as nothing holds it in (Mean Look, Wrap), its action after the
+moves of priority above −7, by speed against those of −7; held by then,
+it does nothing; nothing else stops it. Else "The wild … fled from
+battle!" and the battle ends `foe_fled`, at once, with no victory music.
+Held, it fights, thinking as a trainer's AI of level 3. A trainer's
+Pokémon, or a wild battle without `foe_flees`, never runs. In a Studio
+project, switch 34 is the result's flag, and `game_temp.battle_proc`
+gets 3, which none of If Win, If Escape and If Lose reads.
+
+- **Given** a faster foe that runs away, **when** the player uses
+  Tackle, **then** Tackle hits, then it flees and the battle is over,
+  `foe_fled`.
+- **Given** a move of priority −7, **when** the foe is faster, **then**
+  it flees first; slower, the move comes first.
+- **Given** the foe held, **when** it chooses, **then** a move, at level
+  3; held as its turn comes, nothing is said and the battle goes on.
+- **Given** a trainer's battle, or a wild one without `foe_flees`, **when**
+  its foe chooses, **then** a move; the player's Pokémon never runs so.
+- **Given** a foe that runs away on the screen, **when** the player uses
+  Tackle, **then** "The wild Flamon fled from battle!", the battle is
+  `foe_fled`, with neither the victory music nor the escape's sound.
+- **Given** Studio's battle words, **when** a battle ends, **then** its
+  number is 0 won, 1 fled or blown away, 2 lost, -1 caught, 3 `foe_fled`.
+
+Tests: `tests/battle/foe_flees_test.gd::test_a_foe_that_runs_away_flees_after_the_player_s_move_the_battle_over`,
+`tests/battle/foe_flees_test.gd::test_against_a_move_of_priority_minus_7_the_faster_goes_first`,
+`tests/battle/foe_flees_test.gd::test_held_it_fights_thinking_at_level_3_and_does_not_run_once_held`,
+`tests/battle/foe_flees_test.gd::test_only_a_wild_foe_runs_and_only_when_its_battle_says_so`,
+`tests/battle/battle_screen_test.gd::test_a_foe_that_runs_away_ends_the_battle_at_once_with_no_victory`,
+`tests/studio/battle_words_test.gd::test_a_battle_s_end_is_given_to_battle_proc_as_the_reference_s_number`,
+`tests/studio/maps_data_test.gd::test_the_battles_switches_and_return_point_go_into_the_battle_config_its_other_fields_kept`
+
+Why: the reference's roaming Pokémon, its Flee action, its words
+(19:767) and its switch 34 (`BT_Wild_Flee`); roaming itself is its own
+feature, which sets `foe_flees`. Better than the reference: no victory
+music when the foe ran away, as the main games; the reference plays its
+wild victory's for a result of 3.
 
 ## The screen
 
@@ -1822,7 +1870,8 @@ without the battles knowing them.
 ### BTL-108 A battle's result turns its story flag on and the others off
 
 The `battle` config's `result_flags`: a flag for each result (`won`,
-`lost`, `fled`, `caught`, `blown_away`), two results may share one. Once a
+`lost`, `fled`, `caught`, `blown_away`, `foe_fled`), two results may
+share one. Once a
 battle is played, the flag of its result is on and every other listed is
 off, before the player is sent back. A battle not played changes none; no
 flags listed, nothing changes. The battles service's `ended` is then
