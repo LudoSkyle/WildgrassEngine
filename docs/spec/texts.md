@@ -198,7 +198,7 @@ texts carry the separator of each language. Chosen by Ludovic,
 2026-12-10. Code `0000` names no separator; Korean and Japanese group
 thousands by a comma, the fallback's. Chosen 2026-12-10.
 
-### TXT-021 `{article:form:name}` says the article value `name` asks, as its gender says, elided before a vowel
+### TXT-021 `{article:form:name}` says the article value `name` asks, as its gender says, elided before a vowel unless marked `*`
 
 The article of the noun a value names, in the language shown: `form` is
 one of the game's articles, its words the game's `wg.article.<form>.m`,

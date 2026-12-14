@@ -248,7 +248,7 @@ func test_a_vowel_said_as_a_consonant_marked_star_does_not_elide() -> void:
 func test_a_species_and_a_trainer_class_take_the_gender_beside_their_name() -> void:
 	var names := {
 		"species.pichu": ["Pichu", "m"],
-		"species.taillow": ["Hélédelle", "m'"],
+		"species.swellow": ["Hélédelle", "m'"],
 		"species.hoothoot": ["Hoothoot", "m"],
 		"species.stantler": ["Cerfrousse", ""],
 		"trainer_class.youngster": ["Gamin", "m"],
