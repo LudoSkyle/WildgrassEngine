@@ -59,6 +59,9 @@ func _initialize() -> void:
 	var battle := importer.write_battle()
 	if not battle.is_empty():
 		print("the battles' switches and variables, the return point: %s" % battle)
+	var nuzlocke := importer.configs.write_nuzlocke(importer.config_folder)
+	if not nuzlocke.is_empty():
+		print("the Nuzlocke mode's switches 16 and 46: %s" % nuzlocke)
 	var ride := importer.configs.write_ride(importer.config_folder)
 	if not ride.is_empty():
 		print("the surfing events, waterfall and whirlpool, switch 4: %s" % ride)

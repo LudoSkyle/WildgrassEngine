@@ -133,6 +133,8 @@ var abilities: WgAbilitiesService
 var hooks: WgHooksService
 ## The weather shown on the map, which a battle starts with (step 6b).
 var weather: WgWeatherService
+## The Nuzlocke mode, its rules on each battle played; null: none.
+var nuzlocke: WgNuzlockeService
 
 ## Whether the player is asked to switch when a trainer's Pokémon fainted
 ## (step 7c): the `battle_style` option sets it.
@@ -546,6 +548,8 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 	if screens == null or str(screens.scene_path(&"battle")).is_empty():
 		log.warn(&"battle", "no battle screen: the battle is not played")
 		return &""
+	if nuzlocke != null:
+		nuzlocke.prepare(battle.setup)
 	if audio != null:
 		audio.play(&"battle_start")
 		audio.memorize()
@@ -608,6 +612,8 @@ func _play(battle: WgBattle, music: StringName) -> StringName:
 		if screen.is_freed():
 			return &""
 	_count_defeated(battle)
+	if nuzlocke != null:
+		nuzlocke.after(battle)
 	if not battle.result.is_empty():
 		_mark_result(battle.result)
 		ended.emit(battle.result)

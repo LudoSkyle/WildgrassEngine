@@ -63,6 +63,7 @@ var pokedex: WgPokedexService
 var encounters: WgEncountersService
 ## Battles and the moves' procedures (feature 33).
 var battles: WgBattlesService
+var nuzlocke: WgNuzlockeService
 var audio: WgAudioService
 var daytime: WgDaytimeService
 ## Berry trees (feature 28).
@@ -134,6 +135,7 @@ func build(parent: Node, screen_layer: Node) -> void:
 	natures = make(&"natures", WgNaturesService, [paths, log])
 	ribbons = make(&"ribbons", WgRibbonsService, [paths, log])
 	battles = make(&"battles", WgBattlesService, [log, config, types, moves, paths])
+	nuzlocke = make(&"nuzlocke", WgNuzlockeService, [log, config])
 	pokedex = make(&"pokedex", WgPokedexService, [paths, log, config, species])
 	bag = make(&"bag", WgBagService, [log, hooks, items, quests])
 	trainer = make(&"trainer", WgTrainerService, [log, texts, config, hooks])
@@ -263,6 +265,13 @@ func build(parent: Node, screen_layer: Node) -> void:
 	quest_informer.config = config
 	quest_informer.audio = audio
 	battles.weather = weather
+	battles.nuzlocke = nuzlocke
+	nuzlocke.story = story
+	nuzlocke.party = party
+	nuzlocke.bag = bag
+	nuzlocke.pokedex = pokedex
+	nuzlocke.maker = pokemon
+	nuzlocke.follow(maps, zones)
 	encounters.start = battles.start_wild
 	encounters.allied = battles.wild_ally
 	events.encounters = encounters
@@ -329,6 +338,7 @@ func _register_configs() -> void:
 	config.register(&"trainer", WgTrainerConfig, "trainer")
 	config.register(&"encounters", WgEncountersConfig, "encounters")
 	config.register(&"battle", WgBattleConfig, "battle")
+	config.register(&"nuzlocke", WgNuzlockeConfig, "nuzlocke")
 	config.register(&"audio", WgAudioConfig, "audio")
 	config.register(&"daytime", WgDaytimeConfig, "daytime")
 	config.register(&"weather", WgWeatherConfig, "weather")
@@ -394,6 +404,7 @@ func _add_parts() -> void:
 	save.add_part(&"weather", weather.state, weather.restore, weather.reset)
 	save.add_part(&"pokedex", pokedex.state, pokedex.restore, pokedex.reset)
 	save.add_part(&"encounters", encounters.state, encounters.restore, encounters.reset)
+	save.add_part(&"nuzlocke", nuzlocke.state, nuzlocke.restore, nuzlocke.reset)
 	save.add_part(&"followers", followers.state, followers.restore, followers.reset)
 	save.add_part(&"ride", ride.state, ride.restore, ride.reset)
 	save.add_part(

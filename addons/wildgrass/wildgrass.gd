@@ -253,6 +253,12 @@ var battles: WgBattlesService:
 	set(_value):
 		_refuse_replace(&"battles")
 
+var nuzlocke: WgNuzlockeService:
+	get:
+		return services.nuzlocke
+	set(_value):
+		_refuse_replace(&"nuzlocke")
+
 var audio: WgAudioService:
 	get:
 		return services.audio

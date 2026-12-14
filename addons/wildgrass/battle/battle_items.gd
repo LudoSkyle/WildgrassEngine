@@ -165,8 +165,11 @@ static func register(battles: WgBattlesService) -> void:
 
 
 ## The item's rule (`item_rules.gd`), or confusion it cures: an item that
-## does several (Full Restore) is refused only when it does none.
-static func _heal_refusal(_battle: WgBattle, battler: WgBattler, item: WgItem) -> String:
+## does several (Full Restore) is refused only when it does none. In the
+## Nuzlocke mode, a fainted one is not revived.
+static func _heal_refusal(battle: WgBattle, battler: WgBattler, item: WgItem) -> String:
+	if battle.setup.nuzlocke and not battler.is_alive():
+		return NO_EFFECT
 	if _ItemRules.helps(item.data, battler.is_alive(), battler.hp, battler.max_hp, battler.status):
 		return ""
 	var confused := battler.is_alive() and battler.effect(&"confusion") != null

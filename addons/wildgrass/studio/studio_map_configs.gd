@@ -354,6 +354,15 @@ func write_battle(config_folder: String) -> String:
 	)
 
 
+## Writes the reference's Nuzlocke switches (`_StudioBattleConfig.NUZLOCKE`:
+## 16 turns it on, 46 allows a defeat) into the game's `nuzlocke.json`, its
+## other fields kept. Returns its path, or "".
+func write_nuzlocke(config_folder: String) -> String:
+	return _merge_config(
+		config_folder, "nuzlocke.json", _StudioBattleConfig.NUZLOCKE, "the Nuzlocke switches"
+	)
+
+
 ## Writes the reference's surfing (`_Studio.RIDE`: its common events 9,
 ## 10, 26 and 28, switch 4) into the game's `ride` config, its other fields
 ## kept: an imported game runs without the Studio layer. Returns its path,
