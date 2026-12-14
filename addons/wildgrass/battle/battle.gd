@@ -125,6 +125,9 @@ var events: Array[WgBattleEvent] = []
 ## The trainers who Mega Evolved in this battle (step 11): `player`,
 ## `ally`, `foe0`…
 var mega_used: Array[StringName] = []
+## The blows of the move being played, for the battle's script (step 11):
+## `{target, critical, effectiveness}` each.
+var blows: Array[Dictionary] = []
 
 ## The choice of each of the player's Pokémon this turn, in the order
 ## made; after a failed escape or a ball, those not chosen yet do nothing.
@@ -179,6 +182,7 @@ func seed_all(value: int) -> void:
 ## The battle starts: the foe appears, the player's first Pokémon is sent
 ## out; in a double (step 8), the first two of each side able to fight.
 func start() -> Array[WgBattleEvent]:
+	scripted(&"prepare")
 	if _first_able(1) != null:
 		_BattleTrainer.challenge(self)
 		_BattleTrainer.came_all(self, _send_first(1))
@@ -189,6 +193,7 @@ func start() -> Array[WgBattleEvent]:
 		_say_go(own)
 	_BattleField.start(self)
 	_check_over()
+	scripted(&"on_begin")
 	return _take_events()
 
 
@@ -461,6 +466,13 @@ func each_effects(battlers: Array[WgBattler]) -> Array[WgBattleEffect]:
 	return _BattleField.each_effects(self, battlers)
 
 
+## The battle's script's `moment` (step 11), given the battle then
+## `values`; none once the battle is over.
+func scripted(moment: StringName, values := []) -> void:
+	if setup.battle_script != null and not is_over():
+		setup.battle_script.callv(moment, [self] + values)
+
+
 ## `battler` loses `amount` HP (at most its HP; 0 only when asked: False
 ## Swipe on a Pokémon at 1 HP); it may faint.
 ## `hit`: a move's, by its effectiveness (the event's `what`). `said`
@@ -667,9 +679,11 @@ func _act(action: Dictionary) -> void:
 	var first: Array = action["first"]
 	events.append_array(first)
 	_acting = battler
+	blows.clear()
 	use_move(battler, move, choice.move, choice.target_side, choice.target_position)
 	_acting = null
 	battler.acted = true
+	scripted(&"after_attack", [battler, move])
 	_check_over()
 
 
@@ -863,6 +877,7 @@ func _end_turn() -> void:
 		return
 	_BattleExperience.give_experience(self)
 	_BattleField.count_down(self)
+	scripted(&"on_turn_end")
 	for side: int in [1, 0]:
 		for position in places():
 			var gone := active(side, position)

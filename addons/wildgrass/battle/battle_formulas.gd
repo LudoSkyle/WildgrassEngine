@@ -150,6 +150,7 @@ static func hurt_by_move(
 	effectiveness: float,
 	told := true
 ) -> int:
+	battle.blows.append({"target": target, "critical": critical, "effectiveness": effectiveness})
 	var said: Array[WgBattleEvent] = []
 	if critical:
 		said.append(WgBattleEvent.message("wg.battle.critical"))

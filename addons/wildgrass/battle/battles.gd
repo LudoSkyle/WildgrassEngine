@@ -291,7 +291,8 @@ func start_wild(found: Dictionary) -> StringName:
 ## as copies, and no experience is gained. No running away, no ball;
 ## the money won (`battle.prize`) goes to the bag. `id`, `with` and `ally`
 ## may each be a trainer described by hand (`WgTrainer`), in no
-## `trainers` folder (step 11).
+## `trainers` folder (step 11); `battle_script` (none), the battle's own
+## script (`WgBattleScript`, step 11).
 func start_trainer(id: Variant, options := {}) -> StringName:
 	var ids: Array = [id]
 	if not str(options.get("with", "")).is_empty():
@@ -337,6 +338,7 @@ func start_trainer(id: Variant, options := {}) -> StringName:
 	setup.offers_switch = offers_switch
 	setup.can_flee = false
 	setup.can_lose = bool(options.get("can_lose", false))
+	setup.battle_script = options.get("battle_script") as WgBattleScript
 	experience_rules(setup)
 	if cap > 0:
 		setup.experience = false

@@ -69,6 +69,8 @@ var transition := 0
 ## other; null: `play()` takes the `battle` config's `player_picture`,
 ## through the `battle_player_picture` hook.
 var player_picture: Texture2D
+## Its own script (step 11), called at its moments; null: none.
+var battle_script: WgBattleScript
 
 
 ## A wild battle against `foe`, the party's Pokémon on the player's side.

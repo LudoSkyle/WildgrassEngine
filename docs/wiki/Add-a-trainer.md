@@ -162,7 +162,7 @@ Wildgrass.battles.trainers.register(trainer)
 | `trainers.add_source(read, ids)` | trainers from another origin: `read(id)` returns a `WgTrainer` or null, `ids()` the ids it has |
 | `trainers.find(id)` | the trainer, or null (logged once) |
 | `trainers.ids()` | every trainer known |
-| `start_trainer(id, options)` | its battle (`id` an id, or a `WgTrainer` made in code); `options`: `can_lose` (`false`), `music` (none), `with` (none: a second trainer's id or `WgTrainer`, fighting beside it), `ally` (none: a trainer's id or `WgTrainer` fighting beside the player), `team` (the party: the Pokémon fighting for the player, as `Wildgrass.party.chosen_team()` after the party screen chose a team), `max_level` (`0`, none: the level cap, the party given nothing back) |
+| `start_trainer(id, options)` | its battle (`id` an id, or a `WgTrainer` made in code); `options`: `can_lose` (`false`), `music` (none), `with` (none: a second trainer's id or `WgTrainer`, fighting beside it), `ally` (none: a trainer's id or `WgTrainer` fighting beside the player), `team` (the party: the Pokémon fighting for the player, as `Wildgrass.party.chosen_team()` after the party screen chose a team), `max_level` (`0`, none: the level cap, the party given nothing back), `battle_script` (none: the battle's own script, see [Drive a battle in code](Drive-a-battle-in-code)) |
 | `trainer.make_party(Wildgrass.pokemon)` | its Pokémon, made as a battle makes them |
 
 ## See also
