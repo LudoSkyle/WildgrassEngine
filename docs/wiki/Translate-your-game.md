@@ -68,8 +68,17 @@ The engine translates through **Godot's translations**: `.po` files listed in *P
 | `{party:1}` | the name of the party's first Pokémon (its nickname, else its species'); empty without one there |
 | `{name:argument}` | a placeholder of yours: `add_placeholder(name, callable)` |
 | `{money}` | an amount of money (a whole number), its digits grouped as the language writes it: `wg.number.group` in your translations ("," in English, a narrow no-break space in French); none given, digits only |
+| `{article:form:name}` | the article the noun of value `name` takes, as its gender says (see [Articles](#articles)): `{article:definite:item}{item}` is "la Cizayoxite"; no gender, no article |
 
 A name with no value shows as written, logged once. What a value puts into a message is escaped: a name never reads as a message tag. Screens give their own values too (`{item}`, `{count}`, `{slot}`…): each page says which.
+
+## Articles
+
+A language with articles gives the words of each form, and each name its gender; a line then says `{article:definite:item}{item}`, and the engine picks the word.
+
+- **The words**: `wg.article.<form>.m`, `.f`, `.elided` (before a vowel) and `.plural`, in each language that has them. The forms are yours to name; Studio's lines use `definite` (le, la, l’, les), `definite_capital`, `indefinite` (un, une, des), `indefinite_capital`, `to_definite` (au, à la, à l’, aux), `to_definite_capital`, `of_definite` (du, de la, de l’, des) and `of_definite_capital`. Give `.elided` only where the language elides.
+- **A name's gender**: beside its name key, the same key ending `.gender` instead of `.name` (`item.scizorite.gender` beside `item.scizorite.name`), in each language: `m` or `f`, then `p` when the noun is plural (`fp`: "les Méga-Lunettes"), and `'` when it elides though it begins with an h (`f'`: "l’Herbe Blanche"). A name beginning with a vowel elides by itself.
+- **Who gives the gender**: `named(values)` adds it beside a value that is a name key, as `<name>_gender` (and `<name>_plural`); a message, the battle screen, the party and box screens and an item used from the bag do so. A name with no gender in a language says no article: give a gender only where you are sure of it.
 
 ## The texts in code
 
@@ -84,6 +93,7 @@ A name with no value shows as written, logged once. What a value puts into a mes
 | `is_given_in(code, text)` | true if a text has words of its own in that language |
 | `set_value(name, value)`, `value(name)` | a value for `{name}` |
 | `money(amount)` | an amount of money as the language writes it ("12,000") |
+| `named(values)` | `values` as a text takes them: each text a label, each name key's gender beside it (`item_gender`, `item_plural`) for `{article:form:name}` |
 | `add_placeholder(name, callable, given = Callable())` | adds `{name:argument}`: `callable` gets the argument and returns what shows, or null |
 | `is_key(text)` | true for a key of the engine's words (`KEY_PREFIX`, `wg.`) |
 | `reading_language()` | the language a text is read in now (for a placeholder that picks one) |

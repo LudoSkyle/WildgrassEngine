@@ -89,13 +89,16 @@ Tests: `tests/dialogue/message_test.gd::test_a_message_goes_through_tr_then_the_
 
 ### MSG-007 A message's own values fill its placeholders before the texts' own
 
-Each text is translated as a label and may hold placeholders; a whole
-number or a truth stays one, so `{money}` is grouped (TXT-019).
+Each text is translated as a label and may hold placeholders, a name
+key's gender beside it (TXT-021); a whole number or a truth stays one, so
+`{money}` is grouped (TXT-019).
 
 - **Given** `{"item": "{rival}'s Potion"}`, **when** "Found {item}!" is
   said, **then** "Found Gary's Potion!" shows.
 - **Given** `{"item": "Bell"}` in French, **when** "{item}!" is said,
-  **then** "Clochette!" shows.
+  **then** "Clochette!" shows; given `{"item": "item.bell.name"}`, the
+  bell `f` in French, "{article:definite:item}{item}!" shows "la
+  Clochette!".
 - **Given** `{"money": 1500}`, **when** "${money}" is said, **then**
   "$1,500" shows.
 - **Given** `{"held": false}`, **when** "{held?Kept|Gone}" is said,

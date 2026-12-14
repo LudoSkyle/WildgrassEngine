@@ -1445,9 +1445,10 @@ battle.
 Tests: `tests/battle/mega_test.gd::test_it_mega_evolves_after_switches_and_items_before_moves_into_its_mega_form`,
 `tests/battle/mega_test.gd::test_in_a_double_a_switch_comes_before_a_faster_mega_evolution`
 
-Why: the reference draws its Mega ability among its form's; the engine
-takes the first, which Studio's Mega forms give thrice. The reference
-says "Mega" before the Pokémon's nickname; the engine names its species.
+Why: Better than the reference: it draws its Mega ability among its
+form's; the engine takes the first, which Studio's Mega forms give
+thrice. The reference says "Mega" before the Pokémon's nickname; the
+engine names its species.
 
 ### BTL-112 Its Mega form's speed counts from the next turn
 
@@ -1481,9 +1482,10 @@ Tests: `tests/battle/mega_test.gd::test_once_a_battle_for_each_trainer_and_it_st
 `tests/battle/mega_test.gd::test_two_foes_of_one_trainer_mega_evolve_once`,
 `tests/battle/mega_test.gd::test_an_ally_mega_evolves_with_its_own_bag_its_name_said_once_for_it`
 
-Why: the reference marks a trainer's bag once its Pokémon Mega Evolves,
-but its AI may choose two in a double before, and both happen; the engine
-checks again as each one comes, so the second does not.
+Why: Better than the reference: it marks a trainer's bag once its
+Pokémon Mega Evolves, but its AI may choose two in a double before, and
+both happen; the engine checks again as each one comes, so the second
+does not.
 
 ### BTL-114 A move the `battle` config names Mega Evolves its species with no stone
 
@@ -1525,8 +1527,9 @@ Tests: `tests/battle/mega_test.gd::test_a_trainer_s_ai_from_level_4_mega_evolves
 `tests/battle/mega_test.gd::test_a_trainer_s_ai_switching_does_not_mega_evolve`,
 `tests/battle/mega_test.gd::test_a_trainer_s_mega_evolution_names_the_trainer_and_its_item`
 
-Why: the reference names the Pokémon's original trainer, the player's
-name for a foe's; the engine names the trainer it fights for.
+Why: Better than the reference: it names the Pokémon's original trainer,
+the player's name for a foe's; the engine names the trainer it fights
+for.
 
 ### BTL-117 On the moves, the Mega key asks the chosen Pokémon to Mega Evolve, and back
 
@@ -1548,8 +1551,8 @@ Tests: `tests/battle/mega_screen_test.gd::test_the_button_shows_dimmed_when_it_m
 `tests/battle/mega_screen_test.gd::test_without_the_bracelet_the_button_is_hidden_its_key_buzzes`,
 `tests/battle/mega_screen_test.gd::test_its_key_none_or_unknown_does_nothing`
 
-Why: the reference labels its button in English for every language; the
-engine's is a key.
+Why: Better than the reference: it labels its button in English for
+every language; the engine's is a key.
 
 ### BTL-118 A Mega Evolution sounds `mega_evolve`, shows its new picture, then cries
 
@@ -1621,8 +1624,9 @@ Tests: `tests/battle/battle_script_test.gd::test_a_trainer_speaks_its_lines_held
 `tests/battle/battle_script_screen_test.gd::test_a_held_line_waits_for_confirm`,
 `tests/battle/battle_script_screen_test.gd::test_the_trainer_comes_in_to_speak_and_goes`
 
-Why: the reference's battle message waits for the player whatever it
-says; the engine's battle words go on by themselves, a script's wait.
+Why: Better than the reference: its battle message waits for the player
+whatever it says; the engine's battle words go on by themselves, a
+script's wait.
 
 ### BTL-121 A script plays an ambience and fades it, waits, and changes the music's pitch from where it is
 

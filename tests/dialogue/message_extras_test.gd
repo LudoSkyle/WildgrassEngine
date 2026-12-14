@@ -168,11 +168,19 @@ func test_a_message_s_values_are_translated_as_labels() -> void:
 	var french := Translation.new()
 	french.locale = "fr"
 	french.add_message("Bell", "Clochette")
+	french.add_message("item.bell.name", "Clochette")
+	french.add_message("item.bell.gender", "f")
+	french.add_message("wg.article.definite.f", "la ")
 	TranslationServer.add_translation(french)
 	TranslationServer.set_locale("fr")
 	_world.dialogue.say("{item}!", {"values": {"item": "Bell"}})
 	_box().advance(10.0)
 	assert_str(_box().shown_text()).is_equal("Clochette!")
+	# A name key's gender beside it: its article (TXT-021).
+	_press("ui_accept")
+	_world.dialogue.say("{article:definite:item}{item}!", {"values": {"item": "item.bell.name"}})
+	_box().advance(10.0)
+	assert_str(_box().shown_text()).is_equal("la Clochette!")
 	TranslationServer.remove_translation(french)
 	TranslationServer.set_locale("en")
 	# A number stays one: money grouped.

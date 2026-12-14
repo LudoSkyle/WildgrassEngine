@@ -1,13 +1,39 @@
 extends GdUnitTestSuite
 
 # A held item's battle words in Studio's French (feature 33, step 6g): its
-# plural branch said for one item, its `.wild` and `.foe` lines too; a
-# Mega Evolution's (step 11); the trainer card's words (feature 35).
+# article and its plural branch as the item's gender and number say, its
+# `.wild` and `.foe` lines too; a Mega Evolution's (step 11); the trainer
+# card's words (feature 35).
 
 const EngineWords := preload("res://tests/support/engine_words.gd")
 const World := preload("res://tests/support/walking_world.gd")
 const StudioProject := preload("res://tests/studio/support/studio_project.gd")
 const StudioWords := preload("res://tests/studio/support/studio_words.gd")
+
+const GENDERS: Array[String] = ["m", "f", "elided", "plural"]
+## The game's French articles, `wg.article.<form>.m`, `.f`, `.elided`, `.plural`.
+const ARTICLES := {
+	"definite": ["le ", "la ", "l’", "les "],
+	"definite_capital": ["Le ", "La ", "L’", "Les "],
+	"indefinite": ["un ", "une ", "un ", "des "],
+	"indefinite_capital": ["Un ", "Une ", "Un ", "Des "],
+	"to_definite": ["au ", "à la ", "à l’", "aux "],
+	"to_definite_capital": ["Au ", "À la ", "À l’", "Aux "],
+	"of_definite": ["du ", "de la ", "de l’", "des "],
+	"of_definite_capital": ["Du ", "De la ", "De l’", "Des "],
+}
+## The game's French items: name, gender (none for the scarf).
+const ITEMS := {
+	"white_herb": ["Herbe Blanche", "f'"],
+	"leftovers": ["Restes", "mp"],
+	"quick_claw": ["Vive Griffe", "f"],
+	"silk_scarf": ["Mouchoir Soie", ""],
+	"sitrus_berry": ["Baie Sitrus", "f"],
+	"scizorite": ["Scizorite", "f"],
+	"bracelet": ["Bracelet", "m"],
+	"elixir": ["Élixir", "m"],
+	"mega_glasses": ["Méga-Lunettes", "fp"],
+}
 
 var _world: World
 var _studio: StudioProject.Studio
@@ -28,8 +54,16 @@ func after_test() -> void:
 	_world.cleanup()
 
 
-func test_a_held_item_s_words_take_studio_s_singular_its_wild_line_too() -> void:
+func test_a_held_item_s_words_agree_with_the_item_its_wild_line_too() -> void:
 	var lines := {
+		914:
+		[
+			"x",
+			(
+				"[VAR 1401(0001)][VAR ITEM2(0001)] de [VAR PKNICK(0000)] "
+				+ "restaure[VAR NUMBRNCH(0001,0200)]nt son énergie !"
+			)
+		],
 		1016:
 		[
 			"[VAR PKNICK(0000)] returned its status to normal using its [VAR ITEM2(0001)]!",
@@ -47,24 +81,32 @@ func test_a_held_item_s_words_take_studio_s_singular_its_wild_line_too() -> void
 			)
 		],
 	}
-	var rows := PackedStringArray(["en,fr"])
-	for line in 1034:
-		rows.append('"%s","%s"' % lines.get(line, ["x", "x"]))
-	_world.sandbox.write("Data/Text/Dialogs/100019.csv", "\n".join(rows) + "\n")
-	TranslationServer.clear()
-	_studio = StudioProject.install(_world)
-	var values := {"pokemon": "Pichu", "item": "Herbe Blanche"}
+	_install(lines, 1034)
 	_world.texts.language = "fr"
-	assert_str(_world.texts.label("wg.battle.white_herb", values)).is_equal(
-		"Herbe Blanche de Pichu le fait revenir à la normale."
-	)
-	values["item"] = "Vive Griffe"
-	assert_str(_world.texts.label("wg.battle.quick_claw.wild", values)).is_equal(
-		"Vive Griffe du Pichu sauvage lui permet d’agir en premier !"
+	var said: Array[String] = []
+	for item: String in ["white_herb", "leftovers"]:
+		said.append(_said("wg.battle.white_herb", {"pokemon": "Pichu", "item": item}))
+	for item: String in ["quick_claw", "silk_scarf"]:
+		said.append(_said("wg.battle.quick_claw.wild", {"pokemon": "Pichu", "item": item}))
+	for item: String in ["sitrus_berry", "leftovers"]:
+		said.append(_said("wg.battle.restored_with_item", {"pokemon": "Pichu", "item": item}))
+	(
+		assert_array(said)
+		. is_equal(
+			[
+				"L’Herbe Blanche de Pichu le fait revenir à la normale.",
+				"Les Restes de Pichu le font revenir à la normale.",
+				"La Vive Griffe du Pichu sauvage lui permet d’agir en premier !",
+				"Mouchoir Soie du Pichu sauvage lui permet d’agir en premier !",
+				"La Baie Sitrus de Pichu restaure son énergie !",
+				"Les Restes de Pichu restaurent son énergie !",
+			]
+		)
 	)
 
 
-func test_a_mega_evolution_s_words_are_studio_s_the_stone_s_plural_said_for_one() -> void:
+func test_a_mega_evolution_s_words_are_studio_s_the_stone_and_the_tool_with_their_articles(
+) -> void:
 	var lines := {
 		1165:
 		[
@@ -84,12 +126,7 @@ func test_a_mega_evolution_s_words_are_studio_s_the_stone_s_plural_said_for_one(
 		["The opposing [VAR PKNICK(0000)] has Mega Evolved into Mega [VAR PKNAME(0001)]!", "x"],
 		1247: ["[VAR TRNAME(0001)]’s fervent wish has reached [VAR PKNICK(0000)]!", "x"],
 	}
-	var rows := PackedStringArray(["en,fr"])
-	for line in 1250:
-		rows.append('"%s","%s"' % lines.get(line, ["x", "x"]))
-	_world.sandbox.write("Data/Text/Dialogs/100019.csv", "\n".join(rows) + "\n")
-	TranslationServer.clear()
-	_studio = StudioProject.install(_world)
+	_install(lines, 1250)
 	var values := {"pokemon": "Razor", "trainer": "Red", "item": "Scizorite", "tool": "Bracelet"}
 	_world.texts.language = "en"
 	assert_str(_world.texts.label("wg.battle.mega.reacting", values)).is_equal(
@@ -110,8 +147,68 @@ func test_a_mega_evolution_s_words_are_studio_s_the_stone_s_plural_said_for_one(
 		. is_equal("The opposing Razor has Mega Evolved into Mega Scizor!")
 	)
 	_world.texts.language = "fr"
-	assert_str(_world.texts.label("wg.battle.mega.reacting", values)).is_equal(
-		"Scizorite de Razor réagit Bracelet de Red !"
+	var said: Array[String] = []
+	for tool: Array in [["Red", "bracelet"], ["Marie", "mega_glasses"]]:
+		said.append(
+			_said(
+				"wg.battle.mega.reacting",
+				{"pokemon": "Razor", "trainer": tool[0], "item": "scizorite", "tool": tool[1]}
+			)
+		)
+	(
+		assert_array(said)
+		. is_equal(
+			[
+				"La Scizorite de Razor réagit au Bracelet de Red !",
+				"La Scizorite de Razor réagit aux Méga-Lunettes de Marie !",
+			]
+		)
+	)
+
+
+func test_studio_s_article_codes_are_said_as_the_name_s_gender_asks() -> void:
+	var codes := PackedStringArray()
+	for code in range(1400, 1409):
+		codes.append("[VAR %d(0001)][VAR ITEM2(0001)]" % code)
+	var lines := {
+		1016:
+		[
+			"[VAR PKNICK(0000)] returned its status to normal using its [VAR ITEM2(0001)]!",
+			"|".join(codes) + "|[VAR 1401(0000)][VAR PKNICK(0000)]"
+		],
+	}
+	_install(lines, 1017)
+	_world.texts.language = "fr"
+	var said: Array[String] = []
+	for item: String in ["scizorite", "bracelet", "elixir", "mega_glasses", "silk_scarf"]:
+		said.append(_said("wg.battle.white_herb", {"pokemon": "Pichu", "item": item}))
+	(
+		assert_array(said)
+		. is_equal(
+			[
+				(
+					"la Scizorite|La Scizorite|une Scizorite|Une Scizorite|à la Scizorite"
+					+ "|À la Scizorite|de la Scizorite|De la Scizorite|Scizorite|Pichu"
+				),
+				(
+					"le Bracelet|Le Bracelet|un Bracelet|Un Bracelet|au Bracelet"
+					+ "|Au Bracelet|du Bracelet|Du Bracelet|Bracelet|Pichu"
+				),
+				(
+					"l’Élixir|L’Élixir|un Élixir|Un Élixir|à l’Élixir"
+					+ "|À l’Élixir|de l’Élixir|De l’Élixir|Élixir|Pichu"
+				),
+				(
+					"les Méga-Lunettes|Les Méga-Lunettes|des Méga-Lunettes|Des Méga-Lunettes"
+					+ "|aux Méga-Lunettes|Aux Méga-Lunettes|des Méga-Lunettes"
+					+ "|Des Méga-Lunettes|Méga-Lunettes|Pichu"
+				),
+				(
+					"Mouchoir Soie|Mouchoir Soie|Mouchoir Soie|Mouchoir Soie|Mouchoir Soie"
+					+ "|Mouchoir Soie|Mouchoir Soie|Mouchoir Soie|Mouchoir Soie|Pichu"
+				),
+			]
+		)
 	)
 
 
@@ -136,3 +233,35 @@ func test_the_trainer_card_s_words_are_studio_s() -> void:
 	]:
 		words.append(_world.texts.label(key))
 	assert_array(words).is_equal(["Début de l’aventure :", "Nº ID :", "h", ": quitter"])
+
+
+## Studio's lines `lines` (line: [English, French]) in a dialog file of
+## `count` lines, Studio installed, then the game's French articles and
+## items, as a game gives them in its words.
+func _install(lines: Dictionary, count: int) -> void:
+	var rows := PackedStringArray(["en,fr"])
+	for line in count:
+		rows.append('"%s","%s"' % lines.get(line, ["x", "x"]))
+	_world.sandbox.write("Data/Text/Dialogs/100019.csv", "\n".join(rows) + "\n")
+	TranslationServer.clear()
+	_studio = StudioProject.install(_world)
+	var french := Translation.new()
+	french.locale = "fr"
+	for form: String in ARTICLES:
+		for at in 4:
+			french.add_message("wg.article.%s.%s" % [form, GENDERS[at]], ARTICLES[form][at])
+	for item: String in ITEMS:
+		french.add_message("item.%s.name" % item, ITEMS[item][0])
+		if not str(ITEMS[item][1]).is_empty():
+			french.add_message("item.%s.gender" % item, ITEMS[item][1])
+	TranslationServer.add_translation(french)
+
+
+## `label` said with `values`, each item an item's id: named, as the
+## battle screen names them.
+func _said(label: String, values: Dictionary) -> String:
+	var keyed := values.duplicate()
+	for value_name: String in ["item", "tool"]:
+		if keyed.has(value_name):
+			keyed[value_name] = "item.%s.name" % keyed[value_name]
+	return _world.texts.label(label, _world.texts.named(keyed))

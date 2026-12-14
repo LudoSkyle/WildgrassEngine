@@ -409,14 +409,13 @@ func _next() -> void:
 		var translated := _translated(request.text)
 		if translated != request.text:
 			_check_translation(request.text, translated)
-		# A text is a label; a number or a truth stays one, `{money}` grouped
-		# (TXT-019).
-		var values := {}
+		# A text is a label, a name's gender beside it (TXT-021); a number or
+		# a truth stays one, `{money}` grouped (TXT-019).
+		var given_values := {}
 		for value_name: Variant in request.options.get("values", {}):
 			var given: Variant = request.options["values"][value_name]
-			values[str(value_name)] = (
-				given if given is int or given is bool else _texts.label(str(given))
-			)
+			given_values[str(value_name)] = given if given is int or given is bool else str(given)
+		var values := _texts.named(given_values)
 		var text := _take_properties(_texts.format(translated, true, values), request.options)
 		if request.options.has("speaker"):
 			request.options["speaker"] = _texts.format(

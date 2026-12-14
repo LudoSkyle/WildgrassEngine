@@ -896,12 +896,10 @@ func _find_move(id: StringName) -> WgMove:
 	return moves.find(id) if moves != null and moves.has(id) else null
 
 
-## Each value a label: a name may be a key of the engine's words.
+## Each value a label: a name may be a key of the engine's words; a name's
+## gender beside it (TXT-021).
 func _labels(values: Dictionary) -> Dictionary:
-	var labelled := {}
-	for key: Variant in values:
-		labelled[key] = _label(values[key]) if values[key] is String else values[key]
-	return labelled
+	return texts.named(values) if texts != null else values
 
 
 func _label(text: String, values := {}) -> String:

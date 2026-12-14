@@ -20,12 +20,28 @@ const GENDER_BRANCH := "\\[VAR GENDBR\\([0-9A-Fa-f]{4},([0-9A-Fa-f]{4})\\)\\]([^
 const SILENT := "(?i)\\[VAR (?:ITEMPLUR[0-9]|ICOLOR[0-9]*(?:\\([^)]*\\))?)\\]"
 ## Studio's pause in frames, `[WAIT 20]`.
 const WAIT := "\\[WAIT ([0-9]+)\\]"
+## Studio's French article codes, 1400 to 1407 (STU-106), as the engine's
+## article forms (`{article:<form>:<value>}`, TXT-021): the even ones
+## inside a sentence, the odd ones opening it.
+const ARTICLE_FORMS: Dictionary[String, String] = {
+	"1400": "definite",
+	"1401": "definite_capital",
+	"1402": "indefinite",
+	"1403": "indefinite_capital",
+	"1404": "to_definite",
+	"1405": "to_definite_capital",
+	"1406": "of_definite",
+	"1407": "of_definite_capital",
+}
+## An article code, then the code of the value it is said before.
+const ARTICLE_CODE := "\\[VAR (140[0-7])\\([^)]*\\)\\](?=\\[VAR ([^\\]]+)\\])"
 
 static var _code := RegEx.create_from_string(CODE)
 static var _plural_branch := RegEx.create_from_string(PLURAL_BRANCH)
 static var _gender_branch := RegEx.create_from_string(GENDER_BRANCH)
 static var _silent := RegEx.create_from_string(SILENT)
 static var _wait := RegEx.create_from_string(WAIT)
+static var _article_code := RegEx.create_from_string(ARTICLE_CODE)
 
 
 ## Every code of `text` the engine's way: branches, the silent codes, the
@@ -52,6 +68,21 @@ static func plurals(text: String, fill := Callable()) -> String:
 				return plural("plural_%d" % value.hex_to_int(), lengths, after)
 			var given: Variant = fill.call(value, lengths, after)
 			return str(given) if given != null else found.get_string()
+	)
+
+
+## Each article code of `text` before a value `name_of(code)` names (the
+## value's code, `ITEM2(0002)`, gives `item`, or null) as that value's
+## article, `{article:definite_capital:item}`; the others left as written.
+static func articles(text: String, name_of: Callable) -> String:
+	return _replace(
+		_article_code,
+		text,
+		func(found: RegExMatch) -> String:
+			var named: Variant = name_of.call(found.get_string(2))
+			if named == null:
+				return found.get_string()
+			return "{article:%s:%s}" % [ARTICLE_FORMS[found.get_string(1)], named]
 	)
 
 
@@ -111,6 +142,15 @@ static func plural(choice: String, lengths: int, after: String) -> String:
 ## A plural branch said for one, always.
 static func singular(lengths: int, after: String) -> String:
 	return after.substr(0, lengths & 0xFF) + after.substr((lengths & 0xFF) + (lengths >> 8))
+
+
+## A plural branch in a line said for one: an item's (`item`, the value
+## the branch is on, or null) number, `{item_plural?more|one}` (STU-106);
+## else one, always.
+static func for_one(item: Variant, lengths: int, after: String) -> String:
+	if item == null:
+		return singular(lengths, after)
+	return plural("%s_plural" % item, lengths, after)
 
 
 ## A gender branch as the player's gender: `lengths`, the girl's letters

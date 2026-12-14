@@ -97,13 +97,33 @@ func value(value_name: StringName) -> Variant:
 
 
 ## `text` with its placeholders filled: `{name}`, `{name?yes|no}`,
-## `{key:action}`, and those plugins add; the filter hook `text_tokens(text)`
-## may rewrite it first.
+## `{key:action}`, `{article:form:name}`, and those plugins add; the filter
+## hook `text_tokens(text)` may rewrite it first.
 ## With `escape`, what values put in is escaped for messages: it never reads
 ## as a tag. `values` come first: one text's own.
 func format(text: String, escape := false, values := {}) -> String:
 	text = str(_hooks.filter(&"text_tokens", text))
 	return _replace(_pattern(), text, _fill_placeholder.bind(escape, values))
+
+
+## `values` as a text takes them: each text a label, a name's gender beside
+## it. A value that is a key ending `.name` (`item.scizorite.name`) whose
+## `.gender` the language gives (`item.scizorite.gender`: `m`, `f`, then `p`
+## when plural, `'` when it elides on an h) adds `<name>_gender`, and
+## `<name>_plural` true when plural, for `{article:form:name}`.
+func named(values: Dictionary) -> Dictionary:
+	var made := {}
+	for value_name: Variant in values:
+		var given: Variant = values[value_name]
+		made[value_name] = label(given) if given is String else given
+		if not given is String or not str(given).ends_with(".name"):
+			continue
+		var gender_key := str(given).trim_suffix(".name") + ".gender"
+		var gender := String(TranslationServer.translate(gender_key))
+		if gender != gender_key and not gender.is_empty():
+			made["%s_gender" % value_name] = gender
+			made["%s_plural" % value_name] = gender.contains("p")
+	return made
 
 
 ## `amount` of money as the language read writes it: its digits grouped by
@@ -238,6 +258,8 @@ func _fill_placeholder(found: RegExMatch, escape: bool, values: Dictionary) -> S
 		shown = (_placeholders[value_name] as Callable).call(argument)
 	elif value_name == "key" and not argument.is_empty():
 		shown = _key_name(argument)
+	elif value_name == "article" and not argument.is_empty():
+		shown = _article(argument.get_slice(":", 0), argument.get_slice(":", 1), values)
 	elif argument.is_empty():
 		shown = values[value_name] if values.has(value_name) else value(StringName(value_name))
 	if shown == null and found.get_start(3) >= 0 and argument.is_empty():
@@ -252,6 +274,34 @@ func _fill_placeholder(found: RegExMatch, escape: bool, values: Dictionary) -> S
 	if value_name == "money" and shown is int:
 		return _escaped(money(shown), escape)
 	return _escaped(str(shown), escape)
+
+
+## The article `form` of the noun value `named` gives (TXT-021): the
+## game's `wg.article.<form>.plural`, `.elided`, `.f` or `.m`, as the
+## value's `<named>_gender` asks; "" with no gender.
+func _article(form: String, named: String, values: Dictionary) -> String:
+	var gender_name := "%s_gender" % named
+	var given: Variant = (
+		values[gender_name] if values.has(gender_name) else value(StringName(gender_name))
+	)
+	var gender := str(given) if given != null else ""
+	if gender.is_empty():
+		return ""
+	var base := "wg.article.%s." % form
+	if gender.contains("p"):
+		return translate(base + "plural")
+	var noun := str(values[named] if values.has(named) else value(StringName(named)))
+	if gender.contains("'") or elides(noun):
+		var elided := String(TranslationServer.translate(base + "elided"))
+		if elided != base + "elided":
+			return elided
+	return translate(base + ("f" if gender.begins_with("f") else "m"))
+
+
+## True if `noun` begins with a vowel, accented or not, whatever its case:
+## an article before it elides.
+static func elides(noun: String) -> bool:
+	return not noun.is_empty() and noun[0].to_lower() in "aeiouyàâäéèêëîïôöùûüÿœæ"
 
 
 ## The key bound to `action`, else its first input, through the `key_name`

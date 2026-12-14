@@ -255,6 +255,29 @@ func test_a_potion_from_the_bag_on_the_pokemon_the_party_screen_gives_then_the_f
 	assert_int(_world.bag.count(&"potion")).is_equal(1)
 
 
+func test_the_battle_s_words_take_the_gender_of_an_item_named_by_its_key() -> void:
+	var french := Translation.new()
+	french.locale = "fr"
+	french.add_message("wg.battle.item.used", "{player} utilise {article:definite:item}{item} !")
+	french.add_message("item.potion.name", "Potion")
+	french.add_message("item.potion.gender", "f")
+	french.add_message("wg.article.definite.f", "la ")
+	TranslationServer.add_translation(french)
+	TranslationServer.set_locale("fr")
+	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
+	_world.party.at(0).hp -= 30
+	_bag_item(&"potion", &"heal", &"medicine", {"hp": 20}, 2).name = "item.potion.name"
+	_world.bag.config().battle_pockets.assign(["medicine"])
+	_world.inputs.assign(
+		["ui_right", "ui_accept", "ui_accept", "ui_accept", "ui_left", "ui_accept", "ui_accept"]
+	)
+	var battle := _world.wild(_world.make(&"flamon", [&"tackle"], 5))
+	assert_str(await _world.play(battle)).is_equal("won")
+	TranslationServer.remove_translation(french)
+	TranslationServer.set_locale("en")
+	assert_array(_world.heard).contains(["Red utilise la Potion !"])
+
+
 func test_cancel_on_the_party_goes_back_to_the_bag_and_on_the_bag_to_the_menu() -> void:
 	_world.add_party([_world.make(&"plainmon", [&"tackle"], 100)])
 	_world.party.at(0).hp -= 30

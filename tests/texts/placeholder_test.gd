@@ -167,3 +167,55 @@ func test_money_is_grouped_as_the_language_writes_it_and_digits_only_with_no_gro
 	TranslationServer.clear()
 	assert_str(texts.money(12000)).is_equal("12000")
 	EngineWords.reset()
+
+
+func test_an_article_follows_its_name_s_gender_elided_before_a_vowel() -> void:
+	var french := Translation.new()
+	french.locale = "fr"
+	var words := {
+		"wg.article.definite.m": "le ",
+		"wg.article.definite.f": "la ",
+		"wg.article.definite.elided": "l’",
+		"wg.article.definite.plural": "les ",
+	}
+	var items := {
+		"scizorite": ["Cizayoxite", "f"],
+		"mega_glasses": ["Méga-Lunettes", "fp"],
+		"white_herb": ["Herbe Blanche", "f'"],
+		"elixir": ["Élixir", "m"],
+		"mega_bracelet": ["Méga-Bracelet", "m"],
+		"potion": ["Potion", ""],
+	}
+	for item: String in items:
+		words["item.%s.name" % item] = items[item][0]
+		if not str(items[item][1]).is_empty():
+			words["item.%s.gender" % item] = items[item][1]
+	for key: String in words:
+		french.add_message(key, words[key])
+	TranslationServer.add_translation(french)
+	_world.texts.language = "fr"
+	var said: Array[String] = []
+	for item: String in items:
+		var values := _world.texts.named({"item": "item.%s.name" % item})
+		said.append(_world.texts.format("{article:definite:item}{item}", false, values))
+	(
+		assert_array(said)
+		. is_equal(
+			[
+				"la Cizayoxite",
+				"les Méga-Lunettes",
+				"l’Herbe Blanche",
+				"l’Élixir",
+				"le Méga-Bracelet",
+				"Potion",
+			]
+		)
+	)
+	assert_bool(_world.texts.named({"item": "item.mega_glasses.name"})["item_plural"]).is_true()
+	assert_bool(_world.texts.named({"item": "item.scizorite.name"})["item_plural"]).is_false()
+	assert_bool(_world.texts.named({"item": "item.potion.name"}).has("item_gender")).is_false()
+	# Only a name key: a key that does not end `.name` has no gender beside it.
+	french.add_message("item.potion.gender", "f")
+	assert_bool(_world.texts.named({"item": "item.potion"}).has("item_gender")).is_false()
+	assert_array(_world.logged).is_empty()
+	TranslationServer.remove_translation(french)
