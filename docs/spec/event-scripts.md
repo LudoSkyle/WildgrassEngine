@@ -697,9 +697,10 @@ prepares the battle (SCR-060) against `trainer_13`, read from the
 variables as it starts (TRN-074). Once it ended, variables 8, 35 and 36
 are 0, `B` is on if it was won, then `game_temp.battle_proc` is called
 with the reference's number of how it ended (0 won, 1 fled or blown away,
-2 lost, -1 caught, 3 a wild foe that ran away, BTL-125) and forgotten. `bgm` is its music, else the trainer's;
-`disable` and `enable` name other switches. `game_temp` is one for the
-game, its scripts share it.
+2 lost, -1 caught, 3 a wild foe that ran away, BTL-125) and forgotten.
+`bgm` is its music, else the trainer's; `disable` and `enable` name other
+switches; `troop_id` changes nothing. `game_temp` is one for the game, its
+scripts share it.
 
 - **Given** `A` on and `battle_can_lose` true,
   `start_trainer_battle(13, bgm: "battle_13")`, then the script reads `A`
@@ -710,15 +711,27 @@ game, its scripts share it.
 - **Given** `game_temp.battle_can_lose = true` after the word, **when**
   the battle is lost, **then** it could be lost: the player is not sent
   back, the list goes on, `B` stays off and the proc got 2.
+- **Given** `start_trainer_battle(13, troop_id: 4)`, then
+  `troop_id: 1`, **when** played, **then** both are the battle against
+  `trainer_13`.
 
 Tests: `tests/studio/battle_words_test.gd::test_a_trainer_battle_word_is_played_once_the_script_ends_its_switches_and_variables`,
-`tests/studio/battle_words_test.gd::test_set_after_the_word_a_battle_may_be_lost_and_the_list_goes_on`
+`tests/studio/battle_words_test.gd::test_set_after_the_word_a_battle_may_be_lost_and_the_list_goes_on`,
+`tests/studio/battle_words_test.gd::test_a_gym_leader_s_or_a_wild_troop_changes_nothing_in_a_trainer_battle_word`
 
 Why: the reference's word only prepares the battle, which starts as its
 interpreter gives the hand back: its scripts set `battle_can_lose` after
 the word. Its variables are reset after a battle played; the engine
 resets them after a battle not played too (an unknown trainer), so a
 later trainer battle command does not read them.
+
+Why: the reference reads its `troop_id` only to tell a wild battle
+(troops 1 and 30) from a trainer's: 4, 5 and 6 (a gym leader's, the
+Elite Four's, the champion's) play as 3.
+
+Why: Better than the reference: troop 1 or 30 does not turn the word
+into a wild encounter drawn where the player stands, or into no battle at
+all where none is drawn.
 
 ### SCR-062 In a Studio project, two trainers fight side by side, a friend beside the player
 
