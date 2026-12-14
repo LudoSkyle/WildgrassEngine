@@ -109,7 +109,8 @@ func format(text: String, escape := false, values := {}) -> String:
 ## `values` as a text takes them: each text a label, a name's gender beside
 ## it. A value that is a key ending `.name` (`item.scizorite.name`) whose
 ## `.gender` the language gives (`item.scizorite.gender`: `m`, `f`, then `p`
-## when plural, `'` when it elides on an h) adds `<name>_gender`, and
+## when plural, `'` when it elides on an h, `*` when it does not on a
+## vowel) adds `<name>_gender`, and
 ## `<name>_plural` true when plural, for `{article:form:name}`.
 func named(values: Dictionary) -> Dictionary:
 	var made := {}
@@ -291,7 +292,7 @@ func _article(form: String, named: String, values: Dictionary) -> String:
 	if gender.contains("p"):
 		return translate(base + "plural")
 	var noun := str(values[named] if values.has(named) else value(StringName(named)))
-	if gender.contains("'") or elides(noun):
+	if gender.contains("'") or (elides(noun) and not gender.contains("*")):
 		var elided := String(TranslationServer.translate(base + "elided"))
 		if elided != base + "elided":
 			return elided

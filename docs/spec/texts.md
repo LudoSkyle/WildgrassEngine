@@ -203,12 +203,13 @@ thousands by a comma, the fallback's. Chosen 2026-12-10.
 The article of the noun a value names, in the language shown: `form` is
 one of the game's articles, its words the game's `wg.article.<form>.m`,
 `.f`, `.elided` and `.plural`. The value's gender is the value
-`<name>_gender`: `m` or `f`, then `p` when the noun is plural, and `'`
-when it elides though it begins with an h (`f'`: "l’Herbe Blanche"). A
+`<name>_gender`: `m` or `f`, then `p` when the noun is plural, `'` when
+it elides though it begins with an h (`f'`: "l’Herbe Blanche"), and `*`
+when it does not though it begins with a vowel (`m*`: "le Yanma"). A
 plural takes `.plural`; else a name beginning with a vowel, accented or
-not, or marked `'`, takes `.elided` when the game gives it; else `.m` or
-`.f`. With no gender, no article: a language without them says none, as
-does a name nobody gave a gender.
+not, unless marked `*`, or marked `'`, takes `.elided` when the game gives
+it; else `.m` or `.f`. With no gender, no article: a language without
+them says none, as does a name nobody gave a gender.
 
 `texts.named(values)` gives a text's values as labels, each name's gender
 beside it: for a value that is a key ending `.name`
@@ -226,9 +227,44 @@ A gender is looked for quietly: most names have none.
   has no gender beside it.
 - **Given** a potion named by its key, `f`, **when** the player uses it
   in a battle, **then** the battle screen says "Red utilise la Potion !".
+- **Given** "Le ", "L’" for `definite_capital`, and genders `m` for Évoli
+  and Yveltal, `m*` for Yanma and Ouisticram, **when**
+  `{article:definite_capital:name}{name}` is filled with each, named,
+  **then** "L’Évoli", "Le Yanma", "Le Ouisticram" and "L’Yveltal".
 
 Tests: `tests/texts/placeholder_test.gd::test_an_article_follows_its_name_s_gender_elided_before_a_vowel`,
-`tests/battle/battle_screen_test.gd::test_the_battle_s_words_take_the_gender_of_an_item_named_by_its_key`
+`tests/battle/battle_screen_test.gd::test_the_battle_s_words_take_the_gender_of_an_item_named_by_its_key`,
+`tests/texts/placeholder_test.gd::test_a_vowel_said_as_a_consonant_marked_star_does_not_elide`
+
+Why: a vowel said as a consonant ("Yanma", "Ouisticram", as "le
+ouistiti") does not elide; the reference keeps no gender, so no name of
+it is marked.
+
+### TXT-022 A species and a trainer class take the gender beside their name; a nickname takes none
+
+A species' name (`species.<id>.name`) and a trainer class's
+(`trainer_class.<id>.name`) are name keys: `texts.named(values)` gives the
+gender the language gives beside them (`species.pichu.gender`,
+`trainer_class.youngster.gender`), as an item's (TXT-021). A Pokémon's
+nickname, which the player writes, is no key: it has no gender, and says
+no article.
+
+- **Given** French genders `m` for Pichu and Hoothoot, `m'` for
+  Hélédelle, none for Cerfrousse, `m` for the Gamin and the Expert, `f`
+  for the Topdresseuse, none for the Staff, **when**
+  `{article:definite_capital:name}{name}` is filled with each, named,
+  **then** "Le Pichu", "L’Hélédelle", "Le Hoothoot", "Cerfrousse", "Le
+  Gamin", "La Topdresseuse", "L’Expert" and "Staff", nothing logged;
+  filled with the nickname "Razor", "Razor".
+
+Tests: `tests/texts/placeholder_test.gd::test_a_species_and_a_trainer_class_take_the_gender_beside_their_name`
+
+Why: Studio's French lines write the article before a Pokémon's name by
+hand, masculine and never elided ("Le [VAR PKNICK(0000)] sauvage", "du …
+ennemi", a nickname's too), and none before a trainer's; the engine says
+them as written, as the reference ("Le Évoli sauvage"). Chosen by
+Ludovic, 2026-12-14: these lines stay as Studio writes them; the genders
+are there for a game's own lines.
 
 ## Every key the engine writes
 
